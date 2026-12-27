@@ -34,7 +34,7 @@ const BQL_ROOM_CSS = `
 .mhqg .mhqg-cx p,.mhqg .mhqg-none,.mhqg .mhqg-line small{color:#fff3d6;text-shadow:0 1px 2px #0d0905,0 0 3px #0d0905}
 .mhqg.bqq .sc{background-image:linear-gradient(#17120c26,#17120c4d),url(${BEAT_QUEST_LAB_BG});background-size:auto,auto 165%;background-position:0 0,34% 82%}
 .mhqg.bqq .sc .m{filter:drop-shadow(0 3px 3px #0009)}
-.mhqg .bqc{background:none}.mhqg .bqc article.s0{opacity:1;background:#a8936d}.mhqg .bqc article.s0 .pic{background:#7d6b49}.mhqg .bqc .how,.mhqg .bqc .none{color:#fff3d6;text-shadow:0 1px 2px #0d0905}
+.mhqg .bqc{background:none}.mhqg .bqc .none{color:#fff3d6;text-shadow:0 1px 2px #0d0905}
 @media(orientation:landscape) and (max-width:600px){.mhqg[data-beat-quest-gear=inv]>.mhqg-hd .mh-screen-head :is(h1,h2){font-size:13px;letter-spacing:-.5px}}`;
 // 鍛えている間は、押す前の記録(st)のまま見せて、成功・失敗の印と一緒に、名前・数字・かけらの残りを変える(社長 12/26)。保存は押した時に済んでいて、変えるのは見せ方だけ
 //   run(保存する関数) … 保存を始めると同時に「鍛えている」にする。保存できなかった時は、すぐ戻す / skip … 待たずに結果を見せる / on … 研究所の時だけ

@@ -156,47 +156,85 @@ const BeatQuestExPanel = ({ b, list, spark, book, why, onFire, onCancel }) => {
 };
 
 // ── 合体技の一覧。まだの技は、その組の子が EX を撃つほど見えてくる(beatQuestComboStep) ──
-const BQC_CSS = `
+// 効果の帯: 1つの効果を1行に「だれに・何が・いくつ・何ラウンド」。合体技の一覧と「編み出した!」の窓で同じ物を使う(39-beat-quest-ex-show.jsx)
+const BQC_FX_CSS = `
+.bqcf{list-style:none;margin:0;padding:0;display:grid;grid-auto-rows:max-content;gap:3px;text-align:left}
+.bqcf[data-more]{-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),#0004);mask-image:linear-gradient(#000 calc(100% - 22px),#0004)}
+.bqcf li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px;min-height:36px;padding:2px 10px 2px 6px;color:#fff;background:#205b45}.bqcf .to-hit{background:#8f2a1c}.bqcf .to-foe{background:#4a3a7c}
+.bqcf .w{display:flex;justify-content:center}.bqcf .w>*{box-sizing:border-box;flex:none;width:28px!important;height:28px!important;object-fit:contain;border-radius:50%;background:#fff5dd;border:2px solid #fff5dd}.bqcf .w>*+*{margin-left:-8px}
+.bqcf .w>.t{width:auto!important;height:auto!important;padding:1px 6px;border-radius:0;font-size:13px;line-height:1.4;font-weight:900;color:#2c1a0c}
+.bqcf .m{font-size:13px;line-height:1.25;font-weight:900;color:#fff;word-break:auto-phrase;text-wrap:balance}.bqcf .v{font-size:20px;line-height:1;font-weight:900;color:#ffe25c;white-space:nowrap}
+.bqcf .n{padding-left:8px;border-left:2px solid #fff6;font-size:10px;line-height:1.1;font-weight:700;text-align:center}.bqcf .n b{display:block;font-size:16px}
 .bqk{display:inline-block;align-self:flex-start;padding:2px 9px;color:#fff;font:900 12px/17px inherit;font-style:normal}.bqk.atk{background:#a8281c}.bqk.mix{background:#7a4a1c}.bqk.aid{background:#205b45}
-.bqc{position:absolute;inset:0;display:flex;flex-direction:column;background:#cda777 url('images/ui/beat-quest-battle/battle-party-cloth.png') center/cover;color:#2c1a0c;overflow:hidden}
+.bqcsee{box-sizing:border-box;flex:none;min-height:44px;padding:0 14px;border:2px solid #6b430f;border-radius:10px;background:linear-gradient(#f6d27a 0 48%,#dfa638 48%);box-shadow:0 3px 0 #5a3508,inset 0 2px 0 #fff0b8;color:#2f1b02;font-size:15px;font-weight:900;white-space:nowrap}.bqcsee:active{transform:translateY(3px);box-shadow:0 0 0 #5a3508,inset 0 2px 0 #fff0b8}
+`;
+// 合体技の一覧(図鑑の見開き・社長 r1226-286 → r1226-306 案2): 上(横は左)に選んだ1つを大きく、下(横は右)に全部の絵を並べる。大きさは器で決めるので、横画面ボタンで回しても同じ形
+const BQC_CSS = BQC_FX_CSS + `
+.bqc{position:absolute;inset:0;display:flex;flex-direction:column;container:bqcz / size;background:#cda777 url('images/ui/beat-quest-battle/battle-party-cloth.png') center/cover;color:#2c1a0c;overflow:hidden}
 .bqc .tabs{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 12px 0;background:#3a2517}.bqc .tabs button{min-height:44px;border:0;background:#28180e;color:#c9b68c;font-size:16px;font-weight:900}.bqc .tabs button[aria-pressed=true]{background:#ecd7ac;color:#2c1a0c;border-top:4px solid #f5cf3f}.bqc .tabs small{font-size:13px;margin-left:8px}
-.bqc .list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 12px calc(16px + var(--mh-sa-bottom,0px));display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px;align-content:start;grid-auto-rows:max-content}
-.bqc article{display:grid;grid-template-columns:38% minmax(0,1fr);min-height:96px;background:#dcc79c;border:1px solid #a78250;position:relative}
-.bqc article.on{background:#fff5dd}.bqc article.new{outline:3px solid #f5cf3f;outline-offset:-2px}.bqc article.s0{background:#b7a077;opacity:.8}
-.bqc .pic{position:relative;overflow:hidden;background:#8a7650;display:flex;justify-content:center;align-items:flex-end;padding:0;border:0}.bqc .on .pic,.bqc .s5 .pic{background:url('images/ui/beat-quest-battle/battle-bg.png') center 70%/cover}
-.bqc .pic:has(.badge) img{height:70%}.bqc .pic img{flex:0 1 58%;min-width:0;height:84%;object-fit:contain;object-position:center bottom;margin:0 -5%}.bqc .pic .dark{filter:brightness(0) opacity(.86)}.bqc .pic .q{align-self:center;font-size:34px;font-weight:900;color:#55452a}
-.bqc .pic .see{position:absolute;left:4px;bottom:4px;padding:3px 9px;background:#205b45;color:#fff;font-size:12px;font-weight:900}.bqc .badge{position:absolute;left:0;top:0;padding:3px 8px;background:#c22a1d;color:#fff;font-size:12px;font-weight:900}
-.bqc .tx{min-width:0;display:flex;flex-direction:column;padding:8px 10px}.bqc .tx b{font-size:16px;line-height:1.3;overflow-wrap:anywhere;word-break:auto-phrase}.bqc .tx p{margin:3px 0 6px;font-size:13px;line-height:1.4;font-weight:700;word-break:auto-phrase}
-.bqc .tx .ft{margin-top:auto;display:flex;justify-content:space-between;align-items:end;gap:6px;font-size:11px;font-weight:700;color:#6b4d2a}.bqc .dia{flex:none;font-size:14px;letter-spacing:-1px;color:#c98a1d}.bqc .on .dia{color:#c22a1d}
-.bqc .how{grid-column:1/-1;margin:0;font-size:14px;line-height:1.5;font-weight:900;word-break:auto-phrase}
-.bqc .none{padding:24px 16px;font-size:15px;font-weight:700;text-align:center}`;
+.bqc .bk{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:8px max(10px,var(--mh-sa-right,0px)) 0 max(10px,var(--mh-sa-left,0px))}
+.bqc .po{position:relative;overflow:hidden;display:flex;justify-content:center;align-items:flex-end;background:#171029}
+.bqc .po img{position:relative;z-index:1;flex:0 1 44%;min-width:0;height:88%;margin:0 -3%;object-fit:contain;object-position:center bottom}.bqc .po .dark{filter:brightness(0)}
+.bqc .po .q{align-self:center;font-size:32px;font-weight:900;color:#8d7bc0}
+.bqc .po:has(.dark)::before{content:'';position:absolute;left:8%;right:8%;bottom:-32%;height:120%;background:radial-gradient(50% 50%,#c9a4ff,#6d47c8 55%,#0000)}
+.bqc :is(.s5,.s6) .po{background:url('images/ui/beat-quest-battle/battle-bg.png') center 72%/cover}
+.bqc .badge{position:absolute;z-index:2;right:0;top:0;padding:0 5px;background:#c22a1d;color:#fff;font-size:10px;line-height:15px;font-weight:900}
+.bqc .dia{font-size:12px;line-height:1.3;letter-spacing:-1px;color:#c98a1d}
+/* 選んだ1つ */
+.bqc .look{position:relative;flex:none;display:flex;flex-direction:column;max-height:68%;padding-bottom:4px;background:#2a1a10;border:2px solid #6b430f;color:#fff}
+.bqc .look>*{flex:none}.bqc .look .po{flex:0 999 150px;min-height:88px;padding-right:92px}.bqc .look .po>.bqk{position:absolute;z-index:2;right:0;top:0;padding:3px 10px} /* 絵は左へ寄せてあるので、種類の札は右の角。顔に掛けない */
+.bqc .look .nm{position:relative;z-index:3;display:flex;align-items:flex-end;gap:8px;min-height:64px;margin-top:-64px;padding:0 8px 6px;background:linear-gradient(#0000,#1a0a08d0)}
+.bqc .look .nm>div{flex:1;min-width:0}.bqc .look .nm small{display:block;font-size:11px;line-height:1.3;font-weight:800;color:#ffe9c4;text-shadow:0 0 3px #000,0 1px 2px #000}
+.bqc .look .nm b{display:block;font-size:min(28px,calc((100cqw - 140px)/var(--n)));line-height:1.2;font-weight:900;white-space:nowrap;-webkit-text-stroke:6px #3a1a6e;paint-order:stroke;transform:skewX(-6deg);transform-origin:0 100%}
+.bqc .look .bqcf,.bqc .look .tip{flex:0 1 auto;min-height:36px;margin:4px 4px 0;overflow-y:auto}
+.bqc .look .tip p{margin:0;padding:2px 6px;font-size:14px;line-height:1.45;font-weight:900;word-break:auto-phrase}.bqc .look .tip .how{font-size:12px;font-weight:700;color:#e2cda5}
+/* 全部の絵 */
+.bqc .all{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content;gap:6px;align-content:start;padding:3px 3px calc(16px + var(--mh-sa-bottom,0px))}
+.bqc .ti{display:flex;flex-direction:column;justify-content:flex-start;width:100%;min-width:0;padding:0 0 5px;border:1px solid #a78250;background:#f3e3bd;color:#2c1a0c;text-align:center}.bqc .ti .po{flex:none;height:72px;margin-bottom:4px}
+.bqc .ti b{display:block;margin:0 4px;font-size:11px;line-height:1.3;font-weight:900;word-break:auto-phrase;text-wrap:balance}.bqc .ti .dia{display:block}.bqc .ti[aria-pressed=true]{outline:3px solid #fde047;outline-offset:-1px}
+.bqc .none{padding:24px 16px;font-size:15px;font-weight:700;text-align:center}
+@container bqcz (max-width:340px){.bqc .look .po{flex-basis:120px;padding-right:80px}.bqc .ti .po{height:58px}.bqc .ti b{margin-inline:1px;letter-spacing:-.05em}.bqcf li{gap:5px;padding-right:6px}.bqcf .m{font-size:12px}.bqcf .v{font-size:17px}}
+/* 横: 名前と「見る」は絵の下の段に置き、顔に掛けない。高さが足りない時は絵から縮める */
+@container bqcz (min-aspect-ratio:1/1){.bqc .bk{flex-direction:row;gap:10px}.bqc .look{flex:0 0 50%;align-self:stretch;max-height:none;margin-bottom:max(6px,var(--mh-sa-bottom,0px))}.bqc .look .po{flex:1 999 150px;min-height:56px;max-height:190px;padding-right:66px}
+ .bqc .look .nm{min-height:0;margin:0;padding:4px 6px 3px 8px;align-items:center;background:none}.bqc .look .nm b{font-size:min(22px,calc((50cqw - 120px)/var(--n)));-webkit-text-stroke-width:5px}.bqcf li{min-height:32px}}
+@container bqcz (min-aspect-ratio:1/1) and (max-height:340px){.bqc .look .po{min-height:44px}.bqc .tabs{padding-top:4px}.bqc .tabs button{min-height:40px;font-size:14px}.bqc .bk{padding-top:4px}.bqc .look .nm small{display:none}.bqcf li{gap:5px;min-height:28px;padding-right:6px}.bqcf .m{font-size:12px;line-height:1.2}.bqcf .v{font-size:16px}.bqcf .n b{font-size:14px}.bqcf .w>*{width:24px!important;height:24px!important}.bqc .ti .po{height:54px}.bqc .ti b{margin-inline:1px;letter-spacing:-.05em}.bqcsee{min-height:40px}}`;
 // 種類の印(攻め・合わせ・サポート)。色だけに頼らず、字でも分かる形
 const BeatQuestComboKind = ({ c }) => <em className={`bqk ${c.kind}`} data-beat-quest-combo-kind={c.kind}>{BEAT_QUEST_COMBO_KINDS[c.kind]}</em>;
 // 一覧に出す組(体験版は3体だけで出せる組。数の「/」も同じ)
 const beatQuestComboShown = () => (beatQuestTrialForm() ? BEAT_QUEST_COMBOS.filter((c) => c.sps.every((sp) => BEAT_QUEST_TRIAL_TEAM.includes(sp))) : BEAT_QUEST_COMBOS);
+// 効果1つ分の行。中身は効果の板と同じ部品(39-beat-quest-fx-board.jsx の beatQuestFxRowOf)から作る。一撃だけは、数字がまだ無いので大きさの言葉で出す
+const beatQuestComboRowOf = (c, p) => {
+  if (p[0] === 'hit') return { who: 'foe', what: `${p[3] ? '連続の' : ''}ダメージ${p[2] === 'crit' ? '・必ずクリティカル' : ''}`, v: p[1] >= 50 ? '特大' : p[1] >= 28 ? '大' : '', t: 0, k: 'to-hit' };
+  const r = beatQuestFxRowOf(p); return r && { ...r, ...(p[0] === 'relay' && c.sps.length > 2 ? { what: '続けて撃つ仲間の技' } : {}), k: r.who === 'foe' ? 'to-foe' : 'to-us' };
+};
+const BEAT_QUEST_COMBO_WHO = Object.freeze({ foe: '敵', all: '全員', weak: '弱った1体', mates: '仲間' });
+const BeatQuestComboFx = ({ c, memOf = (sp) => ({ sp }) }) => <ul className="bqcf" aria-label={beatQuestComboSay(c)} data-beat-quest-combo-fx ref={beatQuestMoreRef}>{c.parts.map((p, i) => { const r = beatQuestComboRowOf(c, p), who = r && (r.who === 'we' && c.sps.length > 2 ? 'all' : r.who); return r ? (
+  <li key={i} className={r.k}><span className="w">{BEAT_QUEST_COMBO_WHO[who] ? <b className="t">{BEAT_QUEST_COMBO_WHO[who]}</b> : c.sps.map((sp) => <BeatQuestFace key={sp} m={memOf(sp)} size={56} />)}</span><span className="m">{r.what}</span>{r.v ? <b className="v">{r.v}{r.unit || ''}</b> : null}{r.t ? <span className="n"><b>{r.t}</b>ラウンド</span> : null}</li>) : null; })}</ul>;
+// 絵: 見えてきた段に合わせて、?・影・絵
+const BeatQuestComboArt = ({ c, s }) => { const show = s >= 3 ? c.sps : s === 2 ? c.sps.slice(0, 1) : []; return show.length ? show.map((sp) => <img key={sp} className={s >= 5 ? '' : 'dark'} src={beatQuestMonImg(sp)} alt="" loading="lazy" draggable={false} />) : <span className="q" aria-hidden="true">?</span>; };
 const BeatQuestComboList = ({ st, onBack, backLabel = '装備へ', lab = '' }) => {
-  const [size, setSize] = React.useState(2), [play, setPlay] = React.useState(null), book = st.combo, first = React.useRef(book.seen).current; // 開いた時の「見た段」を覚えておき、見ている間は印を残す
+  const [size, setSize] = React.useState(2), [sel, setSel] = React.useState(''), [play, setPlay] = React.useState(null), book = st.combo, first = React.useRef(book.seen).current; // 開いた時の「見た段」を覚えておき、見ている間は印を残す
   React.useEffect(() => { void beatQuestComboSeen(); }, []);
   const rows = beatQuestComboShown().filter((c) => c.sps.length === size).map((c, i) => { const s = beatQuestComboStep(book, c); return { c, i, s, fresh: s > 0 && s < 6 && s > beatQuestComboNum(first, c.id) }; }).sort((x, y) => y.fresh - x.fresh || y.s - x.s || x.i - y.i);
   const got = (n) => { const l = beatQuestComboShown().filter((c) => c.sps.length === n); return `${l.filter((c) => beatQuestComboFound(book, c.id)).length} / ${l.length}`; };
   const see = (c) => { const members = c.sps.map((sp) => st.party.members.find((m) => m.sp === sp) || { sp }), team = c.sps.map((_, i) => i); setPlay({ b: { members, foe: { sp: 'Mocchi', look: 'Golem', hp: 1 } }, log: { k: 'ex', list: team.map((i) => ({ i, name: beatQuestExOf(c.sps[i]).name })), combo: c.id, team, v: c.parts.some((p) => p[0] === 'hit') ? 1 : 0 } }); };
   const dia = (n) => '◆'.repeat(Math.min(5, n)) + '◇'.repeat(Math.max(0, 5 - n));
+  const cur = rows.find((x) => x.c.id === sel) || rows[0], nameOf = (c, s) => (s >= 4 ? c.name : '？？？');
   return (
     <div data-mh-screen data-beat-quest-gear="combo" data-beat-quest-combo-list className="mhqg"><BeatQuestGearStyle /><style>{BQC_CSS + (lab ? BQL_ROOM_CSS : '')}</style>
       <div className="bqc">
         <div className="mhqg-hd"><ScreenHead title="合体技" onBack={onBack} backLabel={backLabel} compact right={beatQuestGearHeadRight(null)} /></div>
-        <div className="tabs">{[2, 3].map((n) => <button key={n} type="button" aria-pressed={size === n} onClick={() => setSize(n)}>{n}体<small>{got(n)}</small></button>)}</div>
-        {book.locked ? <p className="none" role="alert">合体技の記録が読めません。記録を守るため、一覧は出していません。</p> : <div className="list" key={size}>
-          <p className="how" data-beat-quest-combo-how>2体か3体の EX を同時に使うと、合体技が見つかります</p>
-          {rows.map(({ c, s, fresh }) => { const on = s === 6, names = c.sps.map((sp) => beatQuestMonName(sp)).join('×'), show = s >= 3 ? c.sps : s === 2 ? c.sps.slice(0, 1) : [];
-            return (
-              <article key={c.id} className={`s${s}${on ? ' on' : ''}${fresh ? ' new' : ''}`} data-beat-quest-combo={c.id} data-step={s}>
-                {on ? <button type="button" className="pic" aria-label={`${c.name}を見る`} onClick={() => see(c)}>{show.map((sp) => <img key={sp} src={beatQuestMonImg(sp)} alt="" loading="lazy" draggable={false} />)}<span className="see">▶ 見る</span></button>
-                  : <div className="pic" aria-hidden="true">{show.length ? show.map((sp) => <img key={sp} className={s >= 5 ? '' : 'dark'} src={beatQuestMonImg(sp)} alt="" loading="lazy" draggable={false} />) : <span className="q">?</span>}{fresh ? <span className="badge">見えてきた</span> : null}</div>}
-                <div className="tx"><b>{s >= 4 ? c.name : '? ? ?'}</b>{s >= 5 ? <BeatQuestComboKind c={c} /> : null}<p>{s >= 5 ? beatQuestComboSay(c) : s >= 1 ? c.hint : ''}</p><div className="ft"><span>{on ? names : s === 5 ? `${c.sps.length}体で撃てば、編み出せます` : ''}</span><span className="dia" aria-label={`見えてきた段 ${Math.min(5, s)}/5`}>{dia(s)}</span></div></div>
-              </article>
-            ); })}
-        </div>}
+        <div className="tabs">{[2, 3].map((n) => <button key={n} type="button" aria-pressed={size === n} onClick={() => { setSize(n); setSel(''); }}>{n}体<small>{got(n)}</small></button>)}</div>
+        {book.locked ? <p className="none" role="alert">合体技の記録が読めません。記録を守るため、一覧は出していません。</p> : cur ? <div className="bk" key={size}>
+          <section className={`look s${cur.s}`} data-beat-quest-combo-look={cur.c.id} aria-live="polite">
+            <div className="po"><BeatQuestComboArt c={cur.c} s={cur.s} />{cur.s >= 5 ? <BeatQuestComboKind c={cur.c} /> : null}</div>
+            <div className="nm"><div>{cur.s >= 5 ? <small>{cur.c.sps.map((sp) => beatQuestMonName(sp)).join(' × ')}</small> : null}<b style={{ '--n': Array.from(nameOf(cur.c, cur.s)).length }}>{nameOf(cur.c, cur.s)}</b></div>{cur.s === 6 ? <button type="button" className="bqcsee" data-beat-quest-combo-see aria-label={`${cur.c.name}を見る`} onClick={() => see(cur.c)}>▶ 見る</button> : null}</div>
+            {cur.s >= 5 ? <BeatQuestComboFx c={cur.c} memOf={(sp) => st.party.members.find((m) => m.sp === sp) || { sp }} /> : null}
+            {cur.s < 6 ? <div className="tip">{cur.s >= 1 && cur.s < 5 ? <p>{cur.c.hint}</p> : null}<p className="how" data-beat-quest-combo-how>{cur.s === 5 ? `${cur.c.sps.length}体で撃てば、編み出せます` : '2体か3体の EX を同時に使うと、合体技が見つかります'}</p></div> : null}
+          </section>
+          <div className="all">{rows.map(({ c, s, fresh }) => <button key={c.id} type="button" className={`ti s${s}`} data-beat-quest-combo={c.id} data-step={s} aria-pressed={c === cur.c} onClick={() => setSel(c.id)}>
+            <span className="po"><BeatQuestComboArt c={c} s={s} />{fresh ? <span className="badge" aria-label="見えてきた">NEW</span> : null}</span><b>{nameOf(c, s)}</b>{s < 6 ? <span className="dia" aria-label={`見えてきた段 ${Math.min(5, s)}/5`}>{dia(s)}</span> : null}</button>)}</div>
+        </div> : null}
       </div>
       {play ? <BeatQuestExShow b={play.b} log={play.log} demo onDone={() => setPlay(null)} /> : null}
     </div>
