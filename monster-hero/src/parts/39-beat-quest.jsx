@@ -430,8 +430,9 @@ const BEAT_QUEST_BGM = Object.freeze({ home: 'melo_emerald_rush', gear: 'melo_em
 //   技が当たる場面・合体技の見返しは、前の大きさのまま(同じ大きさにすると、当たる音が曲に埋もれる)。技を選ぶ画面に戻ったら、なめらかに上げる。
 //   ビートクエストの外の「ボステーマ」も前のまま。見張り: tools/mode/beat-quest-battle-loud-check.js
 const BEAT_QUEST_BGM_EVEN = Object.freeze({ melo_first_clash: 1.1, melo_titans_march: 0.5, melo_fatebreaker: 1.3, original_boss: 5.0 });
-let beatQuestChoosing = false;
-const beatQuestBgmEvenApply = () => { if (typeof Audio_ !== 'undefined' && Audio_ && Audio_.setBgmEven) { const on = beatQuestChoosing && !beatQuestViewScene; Audio_.setBgmEven(on ? BEAT_QUEST_BGM_EVEN : null, on ? 0.8 : 0.4); } };
+let beatQuestChoosing = false, beatQuestSongVolume = 100; // 後ろは「モンヒロビートの曲」の目盛り(60-app.jsx が入れる・r1226-335)
+const beatQuestBgmEvenApply = () => { if (typeof Audio_ !== 'undefined' && Audio_ && Audio_.setBgmEven) { const on = beatQuestChoosing && !beatQuestViewScene; Audio_.setBgmEven(on ? BEAT_QUEST_BGM_EVEN : null, on ? 0.8 : 0.4, beatQuestSongVolume); } };
+const beatQuestSetSongVolume = (pct) => { beatQuestSongVolume = Number.isFinite(pct) ? pct : 100; beatQuestBgmEvenApply(); };
 const beatQuestSetChoosing = (on) => { beatQuestChoosing = !!on; beatQuestBgmEvenApply(); };
 const BEAT_QUEST_BGM_FADE_MS = 600;
 // ムーの3つの姿。曲は前のまま(2026-12-27 社長「ムーはムーの曲を残す」r1226-267)。名前は3つとも同じ「ムー」なので、見た目の印で見分ける

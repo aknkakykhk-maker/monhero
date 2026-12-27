@@ -7419,6 +7419,7 @@ function MonsterHeroGame() {
     return { music, amb, cues: rows[eventReplay.step]?.bq0Se || null };
   })();
   const bq0MemoryCues = bqStorySound?.cues || null;
+  const bqHushRef = useRef(false); bqHushRef.current = (bq0Sound || bqStorySound)?.music === '__silence_bgm__'; // お話が環境音だけの場面か(「次へ」の音を小さくする)
   // お話を流していない間は、地図で選んでいる場所の音(まだ曲の戻っていない場所だけ)
   const bqSceneAmb = gameState === 'RHYTHM_QUEST' && !eventReplay && typeof beatQuestSceneAmb === 'function' ? beatQuestSceneAmb() : 'none';
   const bq0AmbRoute = bq0AudioRoute || bq0MemoryRoute || gameState === 'RHYTHM_QUEST';
@@ -7732,6 +7733,7 @@ function MonsterHeroGame() {
   // モンヒロサクセスの画面も裏の音を止める印が立つので、ボタンの音は fgSe で鳴らす(立てたままだとモンサクのボタンが全部無音だった・2026-11-19 点検 Q-1-3)
   quickAnywhereSeQuietRef.current = (quickAnywhereScreenOpen && !cardScreenOpen) || successScreenOpen;
   useEffect(() => { Audio_.setBgmVolume(bgmVolume); }, [bgmVolume]);
+  useEffect(() => { if (typeof beatQuestSetSongVolume === 'function') beatQuestSetSongVolume(rhythmSettings.bgmVolume); }, [rhythmSettings.bgmVolume]); // 技を選ぶ間の戦いの曲は、演奏の曲と同じ目盛りで(r1226-335)
   // 「音が出ないとき」を開いているあいだだけ、出口の状態と実際に出ている音を見張る。
   // 閉じたら必ず止める(鳴らしているあいだ中ずっと測り続けない)
   useEffect(() => {
@@ -8177,7 +8179,7 @@ function MonsterHeroGame() {
       if (Audio_.uiTap) {
         const kind = uiSeKindOf(btn);
         if (kind === 'none') return;   // 専用の音を自分で鳴らすボタン(data-ui-se="none")。二重に鳴らさない
-        Audio_.uiTap(kind);
+        Audio_.uiTap(kind, false, bqHushRef.current && Audio_.quietTapDb && btn.closest('[data-event-story]') ? Audio_.quietTapDb() : 0);
         if (kind === 'tap') {
           const before = document.querySelectorAll(UI_SE_WINDOW).length;
           setTimeout(() => { if (document.querySelectorAll(UI_SE_WINDOW).length > before) Audio_.uiTap('open'); }, 60);

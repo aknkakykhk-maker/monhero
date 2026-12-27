@@ -4,9 +4,12 @@
 //  本物の画面で、同じ曲を「技を選ぶ間の曲」と「演奏の曲」の2つの道で鳴らし、出口の波形を比べる。
 //  大きさの比べは、曲の中身を同じ高さの音へ差し替えて測る(曲のままだと、測る位置のわずかなずれで 0.8dB ぶれる)。音割れだけは曲のまま測る
 //  ① 目盛り 30・50・80・100 のどれでも、音量の曲線が同じ(音源の大きさをそろえる分 EVEN だけ大きい)・いちばん大きい所を 100 で鳴らしても波形が 1 を超えない
+//     見る目盛りは「モンヒロビートの曲」(r1226-335)。BGM の目盛りでは変わらない。BGM が 0 の人には鳴らさない
 //  ② ビートクエストの外と、技が当たる場面では、同じ曲も前の大きさ(目盛りの4乗 × 0.55)のまま(当たる音を埋もれさせない)
 //  ③ 技を選ぶ画面と、技が当たる場面の行き来で、いきなり変えず、なめらかに動く
 //  ④ 本物の戦いの画面で、技を選ぶ間だけ印が立つ。演奏・場面・戦いの外では下りる
+//  ⑤ 環境音: ビートクエストの物だけゆるい曲線(最初の設定 34 で、前の 80 と同じ大きさ・0 は無音)。事件簿の環境音は前のまま
+//  ⑥ お話で環境音だけの場面の「次へ」の音は、環境音より小さくなる所まで下げる(多くて 8dB)
 'use strict';
 const { passTitle } = require('../boot/pass-boot'), { eventStorySeed } = require('../boot/quiet-boot-seed'), path = require('path'), http = require('http'), fs = require('fs');
 const argOf = (k, d) => { const i = process.argv.indexOf(k); return i >= 0 ? process.argv[i + 1] : d; }, ROOT = path.resolve(argOf('--root', path.join(__dirname, '..', '..')));
@@ -37,10 +40,10 @@ const SEC = 0.6, REAL = 5, FROM = { melo_first_clash: 45, melo_titans_march: 40,
 // 音源の大きさをそろえる分(dB)と、曲のいちばん大きい所(秒)。技を選ぶ間に聞こえる所(頭の2.5〜17.5秒)を、演奏で流れる273か所の真ん中(-13.9 LUFS)に合わせた数。曲を差し替えたら測り直す
 const EVEN = { melo_first_clash: 1.1, melo_titans_march: 0.5, melo_fatebreaker: 1.3, original_boss: 5 }, TOP = { melo_first_clash: 23, melo_titans_march: 95.1, melo_fatebreaker: 70.8, original_boss: 196.6 };
 // 1つの曲を、way の道で鳴らして、鳴り始めから SEC 秒の大きさ(dB)と波の山を返す
-const PLAY = async ([id, way, pct, from, sec]) => {
-  const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)); Audio_.setBgmVolume(pct); Audio_.stopBGM(); await wait(120); window.__starts.length = 0; window.__rows.length = 0; let a = null;
+const PLAY = async ([id, way, pct, from, sec, bgm = pct]) => {
+  const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)); beatQuestSetSongVolume(pct); Audio_.setBgmVolume(bgm); Audio_.stopBGM(); await wait(120); window.__starts.length = 0; window.__rows.length = 0; let a = null;
   if (way === 'beat') a = await Audio_.startRhythmTrack(id, pct, { atMs: from * 1000, chunked: true }); else { window.__mhTestLongBgmFromSec = from; Audio_.playBGM(id); }
-  for (let i = 0; i < 100 && !window.__starts.length; i++) await wait(30); if (!window.__starts.length) return null; const t0 = window.__starts[0] + 0.1;
+  for (let i = 0; i < (bgm ? 100 : 30) && !window.__starts.length; i++) await wait(30); if (!window.__starts.length) return null; const t0 = window.__starts[0] + 0.1;
   for (let i = 0; i < 200 && !(window.__rows.length && window.__rows[window.__rows.length - 1][0] > t0 + sec); i++) await wait(30);
   const r = window.__rows.filter((x) => x[0] >= t0 && x[0] < t0 + sec); if (a) a.stop(); else Audio_.stopBGM(); delete window.__mhTestLongBgmFromSec;
   return r.length < 8 ? null : { db: 10 * Math.log10(r.reduce((q, x) => q + x[1], 0) / r.length), top: Math.max(...r.map((x) => x[2])) };
@@ -60,9 +63,10 @@ const old = (pct) => 20 * Math.log10((pct / 100) ** 4 * 0.55);
 const same = async (browser, ids, pcts) => {
   const P = await open(browser, true); await toQuest(P); await P.page.evaluate(() => beatQuestSetChoosing(true));
   for (const id of ids) for (const pct of pcts) {
-    const up = EVEN[id], a = await P.page.evaluate(PLAY, [id, 'bgm', pct, FROM[id], SEC]), b = await P.page.evaluate(PLAY, [id, 'beat', pct, FROM[id], SEC]);
+    const up = EVEN[id], a = await P.page.evaluate(PLAY, [id, 'bgm', pct, FROM[id], SEC, 38]), b = await P.page.evaluate(PLAY, [id, 'beat', pct, FROM[id], SEC]);
     must(!!a && !!b && Math.abs(a.db - b.db - up) < 0.3, `① ${id} 目盛り${pct}: 技を選ぶ間 ${a && a.db.toFixed(1)}dB・演奏 ${b && b.db.toFixed(1)}dB(音源の差 ${up}dB を引いて ${a && b && (a.db - b.db - up).toFixed(2)}dB)`);
   }
+  if (ids.includes('melo_first_clash')) { const a = await P.page.evaluate(PLAY, ['melo_first_clash', 'bgm', 100, FROM.melo_first_clash, SEC, 0]); must(a === null, '① BGM が 0 の人には、技を選ぶ間の曲を鳴らさない'); }
   await P.page.close();
 };
 const real = async (browser, ids) => { const P = await open(browser, false); await toQuest(P); await P.page.evaluate(() => beatQuestSetChoosing(true)); for (const id of ids) { const a = await P.page.evaluate(PLAY, [id, 'bgm', 100, TOP[id] - 2.5, REAL]); must(!!a && a.top > 0.7 && a.top < 1, `① ${id} 目盛り100: いちばん大きい所の波の山 ${a && a.top.toFixed(3)}(1 を超えると音割れ)`); } await P.page.close(); };
@@ -77,8 +81,17 @@ const outside = async (browser) => {
     const t = window.__rows[window.__rows.length - 1][0]; beatQuestSetChoosing(false); await wait(1300); const db = (a, b) => { const r = window.__rows.filter((x) => x[0] >= t + a && x[0] < t + b); return 10 * Math.log10(r.reduce((q, x) => q + x[1], 0) / r.length); }; const out = [db(-0.5, 0), db(0.1, 0.25), db(0.7, 1.2)]; Audio_.stopBGM(); return out;
   }, FROM.melo_first_clash);
   must(gain[0] - gain[2] > 7 && gain[1] < gain[0] + 2 && gain[1] > gain[2] + 1.5, `③ 鳴っている途中で決めが替わっても、なめらかに動く(${gain.map((x) => x.toFixed(1)).join(' → ')}dB)`);
+  // ⑤⑥ 環境音の口の大きさと、「次へ」の音
+  const amb = await P.page.evaluate(async () => {
+    const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), out = { bq: {}, novel: {}, tap: {} };
+    for (const [k, kind] of [['bq', 'bqRoom'], ['novel', 'wind']]) { await Audio_.nvAmbient(kind); for (const v of [0, 10, 34, 60, 80, 100]) { Audio_.setSeVolume(v); Audio_.setUiSeVolume(v); await wait(200); out[k][v] = Audio_.novelOutLevels().node.amb; if (k === 'bq') out.tap[v] = v ? Audio_.quietTapDb() : 0; } }
+    Audio_.setSeVolume(0); Audio_.setUiSeVolume(0); await Audio_.nvAmbient('none'); return out;
+  }), db = (g) => (g > 0 ? 20 * Math.log10(g) : -Infinity), show = (o) => Object.entries(o).map(([v, g]) => `${v}: ${g > 1e-4 ? db(g).toFixed(1) : '無音'}`).join(' / ');
+  must(amb.bq[0] < 1e-4 && Math.abs(db(amb.bq[34]) - db(0.8 ** 3)) < 0.3 && [10, 34, 60, 80, 100].every((v, i, l) => !i || amb.bq[v] > amb.bq[l[i - 1]]) && amb.bq[100] <= 1, `⑤ ビートクエストの環境音の口 dB(${show(amb.bq)}・前の 80 は ${db(0.8 ** 3).toFixed(1)})`);
+  must([10, 34, 60, 80, 100].every((v) => Math.abs(amb.novel[v] - (v / 100) ** 3) < 0.002) && amb.novel[0] < 1e-4, `⑤ 事件簿の環境音の口は前のまま dB(${show(amb.novel)})`);
+  must(amb.tap[34] === 0 && Object.values(amb.tap).every((x) => x <= 0 && x >= -8) && amb.tap[100] === -8, `⑥ 「次へ」の音の下げ幅 dB(${Object.entries(amb.tap).map(([v, x]) => `${v}: ${x.toFixed(1)}`).join(' / ')})`);
   // ④ 本物の戦い
-  await P.page.evaluate(() => { window.__ch = []; const f = Audio_.setBgmEven; Audio_.setBgmEven = (m, s) => { window.__ch.push(!!m); return f(m, s); }; }); await toQuest(P);
+  await P.page.evaluate(() => { window.__ch = []; const f = Audio_.setBgmEven; Audio_.setBgmEven = (m, ...a) => { window.__ch.push(!!m); return f(m, ...a); }; }); await toQuest(P);
   const now = () => P.page.evaluate(() => beatQuestChoosing); must(!await now(), '④ 地図では、印が下りている');
   await P.page.evaluate(() => { BEAT_QUEST_BOSS_SEEN.key = ''; return beatQuestStoryBegin(4, 2, true); }); await P.page.waitForSelector('[data-beat-quest-battle]');
   await P.page.waitForFunction(() => beatQuestChoosing && window.__ch[window.__ch.length - 1] === true, null, { timeout: 15000 }).then(() => must(true, '④ 技を選ぶ画面で、印が立つ')).catch(() => must(false, '④ 技を選ぶ画面で、印が立つ'));
