@@ -31,7 +31,7 @@ const BeatQuestArmTechLine = ({ w, style = null }) => {
   return <small className="bqa-tl" data-beat-quest-arm-tech-line={w.uid} style={{ ...BQA_TL_STYLE, ...style }}>{m ? <BeatQuestFace m={m} size={18} style={bqaFaceStyle(18)} /> : null}<span style={JA_WRAP_STYLE}>{m ? <><span style={BQA_NB}>{beatQuestArmName(w, m.sp)}</span> </> : null}<span style={BQA_NB}>{say}</span></span></small>;
 };
 const BQA_NB = Object.freeze({ whiteSpace: 'nowrap' });
-const BQA_TL_STYLE = Object.freeze({ display: 'flex', alignItems: 'center', justifySelf: 'start', gridColumn: '1/-1', gap: 4, fontSize: 11, lineHeight: 1.35, textAlign: 'left' });
+const BQA_TL_STYLE = Object.freeze({ display: 'flex', whiteSpace: 'normal', alignItems: 'center', justifySelf: 'start', gridColumn: '1/-1', gap: 4, fontSize: 11, lineHeight: 1.35, textAlign: 'left' });
 const BQA_TL_STAGE = Object.freeze({ gridColumn: '1', fontSize: 12, lineHeight: '18px', whiteSpace: 'nowrap' }); // 育てる・作るの、品の名前の下
 const bqaFaceStyle = (n) => ({ width: n, height: n, maxWidth: n, maxHeight: n, minWidth: 0, margin: 0, flex: 'none' }); // 札の中の絵の大きさの決まり(戦利品の絵は32pxなど)に負けないよう、じかに決める
 // 並べる形(持ち物の詳細・育てる・作る): 持てる子ごとに1行。技の名前と効果
