@@ -138,7 +138,6 @@ const SCENES = [
   S('raid-result', 'レイドの結果(バトル)', { ok: true, before: async (s) => { await s.page.evaluate(raidResultKit); }, sel: '[data-raid-jack-result]', wait: 5500, run: () => __S.raidJackResult[1](raidResult({})), after: async (s) => s.page.evaluate(() => __S.raidJackResult[1](null)) }),
   S('raid-result-win', 'レイドの結果(倒した・クイック周回ぶんつき)', { ok: true, before: async (s) => { await s.page.evaluate(raidResultKit); }, sel: '[data-raid-jack-result]', wait: 5500, run: () => __S.raidJackResult[1](raidResult({ reason: 'defeated', defeated: true, opened: true, lifeLeft: 0, turns: 7, quickAward: { loops: 12, xp: 34560, gold: 7200, bond: 480, psyche: 24, shard: 2 } })), after: async (s) => s.page.evaluate(() => __S.raidJackResult[1](null)) }),
   S('raid-result-beat', 'レイドの結果(モンヒロビート)', { ok: true, before: async (s) => { await s.page.evaluate(raidResultKit); }, sel: '[data-raid-jack-result]', wait: 5500, run: () => __S.raidJackResult[1](raidResult({ way: 'rhythm', reason: 'rhythm', songName: 'モンスターヒーロー', difficultyName: 'HARD', score: 987654, lifeBefore: 16240000, lifeLeft: 16005433, lifeMax: 30000000 })), after: async (s) => s.page.evaluate(() => __S.raidJackResult[1](null)) }),
-  S('raid-growth', 'レイドの戦い → 強化の内訳', { ok: true, before: at('battle-play'), sel: '[data-raid-growth-detail]', run: () => { window.__mode = __S.runMode[0]; __S.runMode[1](BATTLE_MODE_RAID_JACK_A); __S.turnCount[1](6); setTimeout(() => __S.raidGrowthOpen[1](true), 4000); }, wait: 4800, after: async (s) => s.page.evaluate(() => { __S.raidGrowthOpen[1](false); __S.runMode[1](window.__mode); __S.turnCount[1](1); }) }),
   S('atsu', 'あつ～る', { run: () => __mount(() => React.createElement(AtsutoolOverlay, { onClose() {} })) }),
   S('stamp', 'マイスタンプ', { run: () => __mount(() => React.createElement(MultiStampEditor, { onClose() {} })) }),
   // ---- 起動の紹介・告知(1件) ----
@@ -182,6 +181,8 @@ const SCENES = [
   S('notice-save', '保存できなかった時の知らせ', { ok: true, set: { noticeText: 'AUTO設定を保存できませんでした。もう1度お試しください。' } }),
   S('asset-remove', '設定 → ダウンロード → 端末から消す', { ok: true, sel: '.mh-mframe', before: nav('SETTINGS'), run: () => { __S.assetDownloadOpen[1](true); setTimeout(() => __S.removeAsk[1](assetPacksShown()[0]), 300); }, after: async (s) => s.page.evaluate(() => { __S.removeAsk[1](null); __S.assetDownloadOpen[1](false); }) }),
   S('fight-busy', 'バトル → クリア結果を処理中', { ok: true, before: at('battle-play'), set: { resultProcessing: true } }),
+  // 戦いをレイドの状態に変えるので、戦いの場面の最後に置く(後ろに置いた場面は、戦いへ入り直せない)
+  S('raid-growth', 'レイドの戦い → 強化の内訳', { ok: true, before: inFight('battle-play'), sel: '[data-raid-growth-detail]', run: () => { window.__mode = __S.runMode[0]; __S.runMode[1](BATTLE_MODE_RAID_JACK_A); __S.turnCount[1](6); setTimeout(() => __S.raidGrowthOpen[1](true), 4000); }, wait: 4800, after: async (s) => s.page.evaluate(() => { __S.raidGrowthOpen[1](false); __S.runMode[1](window.__mode); __S.turnCount[1](1); }) }),
   // ---- 助手ライフ ----
   S('life-place', '助手ライフ → 町の場所', { before: at('life-top') }),
 ];
