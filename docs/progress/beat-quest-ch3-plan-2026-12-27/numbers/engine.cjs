@@ -41,4 +41,9 @@ function load(id) {
     return vm.runInNewContext(body, { ...globals, island });
   } };
 }
-module.exports = vm.runInNewContext(text.slice(0, cut) + '\nQ;', { require: load, __dirname: path.dirname(file), console });
+// 港の計測器がある版だけ、島でも同じ20種類を使う計測用の入り口を渡す。
+const view = vm.runInNewContext(text.slice(0, cut) +
+  '\n({ Q, port: typeof measurePort === "function" ? measurePort : null });',
+  { require: load, __dirname: path.dirname(file), console });
+if (view.port) Object.defineProperty(view.Q, 'measureIsland', { value: view.port });
+module.exports = view.Q;

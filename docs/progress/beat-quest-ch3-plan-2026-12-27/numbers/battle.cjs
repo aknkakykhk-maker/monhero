@@ -42,10 +42,10 @@ function best(st, rnd, rate, harder, tries) {
   }
   return result;
 }
-function tune(enemy, no, scale) {
+function tune(enemy, no, scale, { hp = 1, attack = 1, base } = {}) {
   const [life, atk] = island.stats(no, enemy.kind);
-  const ratio = scale * atk / enemy.atk;
-  enemy.hp = enemy.hpMax = Math.round(scale * life);
+  const ratio = scale * attack * (base ?? atk) / enemy.atk;
+  enemy.hp = enemy.hpMax = Math.round(scale * hp * life);
   for (const key of ['atk', 'pow', 'wise']) enemy[key] = Math.max(1, Math.round(enemy[key] * ratio));
   enemy.adventureTaken = 1;
   assert.equal(Math.max(enemy.pow, enemy.wise), enemy.atk);

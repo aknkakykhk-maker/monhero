@@ -144,7 +144,7 @@ for (const group of summary) {
   assert.equal(teamRows.filter(x=>x.手順1案勝敗==='勝').length,+group.手順1案勝);
   assert.equal(teamRows.filter(x=>x.勝敗==='勝').length,+group.物語勝);
 }
-const numbers = read('README.md'), equipment = read('rewards.md');
+const numbers = read('comparison.md'), equipment = read('rewards.md');
 const amount = (rows, name) => rows.reduce((total, row) => total + Number(row[name]), 0);
 const showdown = csv('spear');
 for (const no of Object.keys(island.rows).map(Number)) {
@@ -184,12 +184,14 @@ for (const pct of [60, 80, 95]) {
   assert(equipment.includes('|' + pct + '％|' + avg('通常槍番') + ' → ' + avg('グラビティ・プレッシャー番') +
     '|' + avg('通常槍残ライフ%') + '％ → ' + avg('烈火舞槍残ライフ%') + '％|'));
 }
+require('./check-voyage.cjs')(csv);
 for (const file of ['rewards.cjs', 'spear.cjs', 'run.cjs']) {
   execFileSync(process.execPath, [path.join(__dirname, file)], { stdio: 'inherit' });
 }
 if (require('./draw.cjs').hasPort) {
   execFileSync(process.execPath,[path.join(__dirname,'port.cjs')],{stdio:'inherit'});
-  console.log('港の戦いを含む9表の再計算が一致');
+  execFileSync(process.execPath,[path.join(__dirname,'voyage.cjs')],{stdio:'inherit'});
+  console.log('港の戦い・持ち越しと島の比較を含む15表の再計算が一致');
 } else {
-  console.log('島の8表の再計算と港の224件の接続が一致。港の戦闘の再計算は別の作業場所を指定');
+  console.log('手元で8表を再計算。港からの接続と残りの表を照合。港の戦闘からの再計算は別の作業場所を指定');
 }

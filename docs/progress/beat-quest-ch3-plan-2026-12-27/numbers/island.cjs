@@ -13,6 +13,13 @@ const rows = {
   29: [8100, 445, 16, [20, -26, 44]],
   30: [9650, 580, -22, [20, -28, -42, 16]]
 };
+// 上は下ごしらえの育成案での初期値。港の32隊をそのまま引き継ぐ本案は次の4体だけ攻撃を調整。
+const adjusted = Object.freeze({24:465,26:410,29:355,30:520});
+const proposal = no => adjusted[no] || rows[no][1];
+// 全オートの比較も演奏する周回も同じ敵。初勝利の戦いには使わない。
+const lapCases = [[80,60],[80,50],[75,50],[70,45],[70,40],[65,40]]
+  .map(([h,a])=>({hp:h/100,attack:a/100}));
+const lapsFor = no => no<28 ? lapCases[0] : lapCases[3];
 function stats(no, kind) {
   if (kind === 'boss') return rows[no].slice(0, 2);
   const [h, a] = { minion: [1, 1], elite: [1.55, 1.35], mimic: [1.2, 1.2] }[kind];
@@ -61,4 +68,4 @@ function beforeRecovery(st) {
     for (const m of st.members) if (m.hp > 0) m.guts = Math.max(0, m.guts - 8);
   }
 }
-module.exports = { rows, stats, attack, strike, harm, beforeRecovery };
+module.exports = { rows, stats, attack, strike, harm, beforeRecovery, adjusted, proposal, lapCases, lapsFor };

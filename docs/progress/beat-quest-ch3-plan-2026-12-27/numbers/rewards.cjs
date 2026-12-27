@@ -27,6 +27,14 @@ function loop(n) {
     arms: total(drops('rate')), ticket: total(drops('ticket')), direct: .005 * last
   };
 }
+// 港で装備を持ち替えた試算では、島で話数＋2を超えず経験値の減少がない。
+// 減少を含む育成案の列も別に残す。港の32隊の実測値とは検査で照合する。
+function currentExp(no,j,n,rate) {
+  if (!j) return Math.round(Q.beatQuestAdventureBaseExp(no)*(rate/.8));
+  return sum([1,2,3,4].map(i=>Q.beatQuestLapExp({
+    no,kind:i===4?'boss':'minion',rate,fade:1,mul:Q.beatQuestLapMul(4*(n-1)+i)
+  })));
+}
 function route(mode) {
   const plan = schedules[mode], bag = Object.fromEntries(Object.keys(Q.BEAT_QUEST_MATS).map(key => [key, []]));
   const records = [60, 80, 95].map(pct => grow(starter, 1, pct / 100, plan, true));
@@ -49,6 +57,7 @@ function route(mode) {
       other.forEach((v, k) => cols[k].push(v));
       rows.push([mode, 1 + Math.floor(i / 2), no, j ? ordinal : '初勝利', Q.BEAT_QUEST_MATS[a],
         total(prize.small), Q.BEAT_QUEST_MATS[b], total(prize.boss), ...other, +(100 * direct).toFixed(4),
+        ...[.60,.80,.95].map(rate=>currentExp(no,j,ordinal,rate)),
         ...records.map(r => j ? r[no].loopExp[j - 1] : r[no].initial)]);
     }
   }
@@ -128,6 +137,6 @@ craft.push(...routes.flatMap(carry));
 assert.deepEqual(routes[1].totals.slice(0, 11), [18.03, 11.3, 20.52, 13, 25.70, 11.30, 4.90, 571, 48.37, 1.525, 1.9374]);
 assert.deepEqual(craft.find(row => row[0] === '目安' && row[3] === 80).slice(7, 10), [59, 62, 65]);
 assert.deepEqual([.6, .8, .95].map(spear), [[60, 40, 54.72, 22.8], [80, 50, 68.4, 28.5], [95, 63, 85, 35.625]]);
-table('rewards', '配分 日 話 当日通算周 手下素材 手下数 ボス素材 ボス数 かけら 通常武器 修行チケット 槍の抽選% 経験値60% 経験値80% 経験値95%', routes.flatMap(r => r.rows));
+table('rewards', '配分 日 話 当日通算周 手下素材 手下数 ボス素材 ボス数 かけら 通常武器 修行チケット 槍の抽選% 経験値60% 経験値80% 経験値95% 育成案60% 育成案80% 育成案95%', routes.flatMap(r => r.rows));
 table('craft', '配分 武器 ボス素材 必要数 ひびき石 かけら 条件 作製10% 作製50% 作製90% 抽選込み10% 抽選込み50% 抽選込み90% 作製半数の日 当日周', craft);
 for (const r of routes) console.log(r.mode, r.totals.join('／'));
