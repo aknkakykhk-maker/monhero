@@ -45,19 +45,18 @@ const beatQuestExBeats = (log, c, st) => { const n = [...(c ? c.parts : []), ...
 const BQE_CSS = `
 .bqe{position:fixed;inset:0;z-index:62;overflow:hidden;background:#0b0820 var(--bq-ch2-battle-bg,url('images/ui/beat-quest-battle/battle-bg.png')) center/cover no-repeat;color:#fff;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .bqe canvas{position:absolute;inset:0;width:100%;height:100%}
-.bqe .skip{position:absolute;right:10px;top:calc(8px + var(--mh-sa-top,0px));min-width:64px;min-height:44px;border:0;background:#140d08b8;color:#ffe9b8;font:900 14px/1 inherit;border-bottom:2px solid #d8a24a}
-.bqe .talk{position:absolute;left:12px;right:12px;bottom:calc(22px + var(--mh-sa-bottom,0px));min-height:92px;padding:12px 16px 14px;background:#fff6dc;color:#2c1a0c;border-bottom:4px solid var(--c,#d8a24a);animation:bqeIn .14s ease-out}
-.bqe .talk b{display:inline-block;margin:-26px 0 6px -4px;padding:4px 12px;background:var(--c,#7a4a1c);color:#fff;font-size:14px;line-height:18px;font-weight:900}
-.bqe .talk p{margin:0;font-size:19px;line-height:1.5;font-weight:900;word-break:auto-phrase;overflow-wrap:anywhere}
-.bqe .talk.act{min-height:0;background:#140d08cc;color:#ffe9b8;border:0;text-align:center}.bqe .talk.act p{font-size:15px;font-weight:700}
-.bqe .got{position:absolute;left:0;right:0;bottom:0;padding:14px 16px calc(14px + var(--mh-sa-bottom,0px));background:#2a1c12;border-top:3px solid #d8a24a;animation:bqeUp .22s ease-out;text-align:center}
-.bqe .got .who{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px;font-weight:900}.bqe .got .who u{display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap}.bqe .got .who.n3{flex-wrap:nowrap;font-size:12px}.bqe .got .who.n3 u{flex-direction:column;gap:2px}.bqe .got .who i{font-style:normal;color:#d8a24a}
-.bqe .got p{margin:10px 0 12px;font-size:16px;line-height:1.55;font-weight:900;word-break:auto-phrase}
-.bqe .got .bqk{vertical-align:2px;padding:2px 9px;color:#fff;font:900 12px/17px inherit;font-style:normal}.bqe .got .bqk.atk{background:#a8281c}.bqe .got .bqk.mix{background:#7a4a1c}.bqe .got .bqk.aid{background:#205b45}
-.bqe .got small{display:flex;justify-content:space-between;font-size:13px;font-weight:900;color:#ffd970}
+.bqe .skip{position:absolute;right:10px;top:calc(8px + var(--mh-sa-top,0px));min-width:72px;min-height:44px;padding:0 12px;border:0 solid transparent;border-image:url('images/ui/beat-quest-combo/title.webp') 32 fill / 14px / 0 stretch;background:none;color:#ffe9b8;font-size:14px;line-height:1;font-weight:900;text-shadow:0 1px 0 #1a0a04}.bqe .skip:active{transform:translateY(2px)}
+.bqe .talk{position:absolute;display:flex;flex-direction:column;left:12px;right:12px;bottom:calc(22px + var(--mh-sa-bottom,0px));box-sizing:border-box;min-height:96px;padding:14px 20px 16px;color:#2c1a0c;border:0 solid transparent;border-image:url('images/ui/beat-quest-combo/card.webp') 24 fill / 14px / 0 stretch;filter:drop-shadow(0 4px 0 #1a0d0680);animation:bqeIn .14s ease-out} /* お話と同じ紙。名前は木の札で、丸い石がそのモンスターの属性の色 */
+.bqe .talk b{align-self:flex-start;margin:-30px 0 5px -8px;padding:5px 14px 6px 11px;border:0 solid transparent;border-image:url('images/ui/beat-quest-combo/title.webp') 32 fill / 11px / 0 stretch;color:#ffe9b8;font-size:14px;line-height:18px;font-weight:900;text-shadow:0 1px 0 #1a0a04}.bqe .talk b::before{content:'';display:inline-block;width:9px;height:9px;margin-right:6px;border:1.5px solid #f0cd78;border-radius:50%;background:var(--c,#7a4a1c);vertical-align:0}
+.bqe .talk p{margin:auto 0;font-size:19px;line-height:1.5;font-weight:900;word-break:auto-phrase;overflow-wrap:anywhere}
+.bqe .talk.act{min-height:0;padding:12px 20px 13px;color:#ffe9b8;border-image:url('images/ui/beat-quest-combo/title.webp') 32 fill / 14px / 0 stretch;text-align:center}.bqe .talk.act p{font-size:15px;font-weight:700}
+.bqe .got{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;max-height:50%;display:flex;flex-direction:column;gap:8px;padding:10px max(12px,var(--mh-sa-right,0px)) calc(14px + var(--mh-sa-bottom,0px)) max(12px,var(--mh-sa-left,0px));background:#1b0f0a;border-top:4px solid #ffd23f;animation:bqeUp .22s ease-out}.bqe .got>*{flex:none}.bqe .got .bqcf{flex:0 1 auto;min-height:36px;overflow-y:auto}
+.bqe .got .hd{display:flex;align-items:center;gap:10px}.bqe .got .hd .bqk{align-self:center;flex:none}
+.bqe .got .who{display:flex;align-items:center;gap:6px;min-width:0;font-size:14px;font-weight:900}.bqe .got .who u{display:inline-flex;align-items:center;gap:4px;min-width:0;text-decoration:none;white-space:nowrap}.bqe .got .who u>:first-child{flex:none;width:36px!important;height:36px!important;object-fit:contain}.bqe .got .who.n3{gap:3px;font-size:11px}.bqe .got .who.n3 u{gap:2px}.bqe .got .who i{font-style:normal;color:#ffb03a}
+.bqe .got .ft{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:3px}.bqe .got .ft small{font-size:11px;line-height:1.4;font-weight:700;color:#ffe08a;word-break:auto-phrase}.bqe .got .bqcsee{min-height:48px;padding:0 22px;font-size:17px}
 @keyframes bqeIn{from{transform:translateY(8px);opacity:0}}@keyframes bqeUp{from{transform:translateY(100%)}}
-.bqe.wide .talk{left:14%;right:14%;min-height:70px;padding:8px 16px 10px;bottom:calc(10px + var(--mh-sa-bottom,0px))}.bqe.wide .talk p{font-size:17px}
-.bqe.wide .got{padding-block:8px calc(8px + var(--mh-sa-bottom,0px))}.bqe.wide .got .who.n3 u{flex-direction:row}.bqe.wide .got p{margin:4px 0;font-size:14px}
+.bqe.wide .talk{left:14%;right:14%;min-height:74px;padding:9px 20px 11px;bottom:calc(10px + var(--mh-sa-bottom,0px))}.bqe.wide .talk b{margin-top:-25px}.bqe.wide .talk p{font-size:17px}
+.bqe.wide .got{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) auto;gap:6px 10px;padding-block:6px calc(8px + var(--mh-sa-bottom,0px))}.bqe.wide .got .ft{grid-area:1/2;padding:0 0 3px}.bqe.wide .got .bqcf{grid-area:2/1/3/3;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}.bqe.wide .got .bqcf li{min-height:36px}.bqe.wide .got .bqcsee{min-height:44px}@media(max-width:340px){.bqe:not(.wide) .got{gap:6px;padding-block:8px calc(8px + var(--mh-sa-bottom,0px))}.bqe:not(.wide) .got .hd{gap:6px}.bqe:not(.wide) .got .hd .bqk{padding-inline:6px}.bqe:not(.wide) .got .who{gap:3px;font-size:11px}.bqe:not(.wide) .got .who u{gap:2px}.bqe:not(.wide) .got .who u>:first-child{width:28px!important;height:28px!important}.bqe:not(.wide) .got .who.n3{font-size:10px;letter-spacing:-.04em}}@media(max-height:340px),(max-width:340px) and (orientation:portrait){.bqe.wide .got .ft small{display:none}} /* 横は「次へ」を名前の段の右に置き、効果の行を全部見せる */
 @media(prefers-reduced-motion:reduce){.bqe *{animation:none!important}}`;
 
 // 絵: 子の絵(染めた色のまま)・敵の絵・光の絵。絵のある範囲を測っておき、足もとをそろえて重ねる
@@ -193,7 +192,7 @@ const beatQuestExSe = (ph, A) => {
 // 場面。log は k:'ex' の記録。fresh … 今はじめて編み出した時だけ真(全部を見せる)
 const BeatQuestExShow = ({ b, log, fresh = false, demo = false, onDone }) => {
   const wide = useBeatQuestWideView(), P = React.useMemo(() => beatQuestExPlan(log, fresh), []), cv = React.useRef(null), done = React.useRef(false), run = React.useRef({ k: 0, at: 0, t0: 0 }), [k, setK] = React.useState(-1), timers = React.useRef([]);
-  const nameOf = (m) => m.name || beatQuestMonName(m.sp), ph = k >= 0 ? P.phases[k] : null;
+  const nameOf = (m) => m.name || beatQuestMonName(m.sp), memOf = (sp) => b.members.find((x, j) => x.sp === sp && (log.team || []).includes(j)) || { sp }, ph = k >= 0 ? P.phases[k] : null;
   // 場面の後に、効果の板(39-beat-quest-fx-board.jsx)。場面の絵は消して、戦いの背景だけにする(最後の白い光が残って灰色に見えるため)。戦いが終わった時は出さない
   const rows = React.useMemo(() => (b.over ? [] : beatQuestFxRows(b, log)), []), [board, setBoard] = React.useState(false);
   const finish = () => { if (done.current) return; done.current = true; timers.current.forEach(clearTimeout); if (rows.length) setBoard(true); else onDone(); };
@@ -201,6 +200,7 @@ const BeatQuestExShow = ({ b, log, fresh = false, demo = false, onDone }) => {
   // 一覧から見返す時は、戦いの先読みが無いので、場面の音をここで読む(絵を用意している間に届く)
   React.useEffect(() => { if (demo && P.sc && Array.isArray(P.sc.se)) beatQuestSeLine(P.sc.se.map((x) => beatQuestSeFile(x[1])), 8); }, []);
   React.useEffect(() => {
+    for (const k of ['card', 'title', 'band-us', 'band-foe', 'board-us', 'board-foe', 'marks', 'button']) new Image().src = `images/ui/beat-quest-combo/${k}.webp`; // 札の絵を先に読む(最初の台詞で、紙が遅れて出ないように)
     let alive = true, raf = 0; const c = P.c, first = b.members[log.list[0].i], look = c ? BEAT_QUEST_COMBO_LOOK[c.id] : BEAT_QUEST_EX_LOOK_OF[first.sp] || BEAT_QUEST_EX_LOOK_OF.Mocchi, L = BEAT_QUEST_EX_LOOKS[look.el], team = (log.team || []);
     const note = c ? beatQuestComboSay({ ...c, parts: c.parts.filter((p) => p[0] !== 'hit') }) : log.list.length === 1 ? (beatQuestExOf(first.sp) || {}).say : '', head = String(note || '').split(/[・。]/).filter(Boolean).slice(0, 2).join('・');
     (async () => {
@@ -222,10 +222,10 @@ const BeatQuestExShow = ({ b, log, fresh = false, demo = false, onDone }) => {
   const row = talking(ph) >= 0 ? P.talk[ph[2]] : null, sp = row && Number.isInteger(row[0]) ? P.c.sps[row[0]] : '', who = row ? (row[0] === '*' ? 'みんな' : sp ? row[2] || nameOf(b.members.find((m, i) => m.sp === sp && log.team.includes(i)) || { sp }) : '') : '';
   return (
     <div className={`bqe${wide ? ' wide' : ''}`} data-beat-quest-ex-show={ph ? ph[0] : 'load'} role="dialog" aria-label={P.c ? P.c.name : 'EX'} style={beatQuestStoryBattleBgStyle(b)} onClick={tap}>
-      <style>{BQE_CSS}</style><canvas ref={cv} aria-hidden="true" style={board ? { display: 'none' } : undefined} />
+      <style>{BQE_CSS + BQC_FX_CSS}</style><canvas ref={cv} aria-hidden="true" style={board ? { display: 'none' } : undefined} />
       {board ? <BeatQuestFxBoard b={b} log={log} rows={rows} wide={wide} onDone={onDone} /> : null}
       {row && !board ? <div key={k} className={`talk${who ? '' : ' act'}`} style={sp ? { '--c': beatQuestExElOf(sp)[1] } : undefined}>{who ? <b>{who}</b> : null}<p>{row[1].replace('{名}', P.c.name)}</p></div> : null}
-      {ph && !board && ph[0] === 'found' ? <div className="got"><div className={`who n${P.c.sps.length}`}>{P.c.sps.map((s, i) => { const m = b.members.find((x, j) => x.sp === s && log.team.includes(j)) || { sp: s }; return <React.Fragment key={s}>{i ? <i>×</i> : null}<u><BeatQuestFace m={m} size={30} /><span>{nameOf(m)}</span></u></React.Fragment>; })}</div><p><BeatQuestComboKind c={P.c} /> {beatQuestComboSay(P.c)}</p><small><span>合体技の一覧に載った</span><span>▼</span></small></div> : null}
+      {ph && !board && ph[0] === 'found' ? <div className="got"><div className="hd"><BeatQuestComboKind c={P.c} /><div className={`who n${P.c.sps.length}`}>{P.c.sps.map((s, i) => { const m = memOf(s); return <React.Fragment key={s}>{i ? <i>×</i> : null}<u><BeatQuestFace m={m} size={36} /><span>{nameOf(m)}</span></u></React.Fragment>; })}</div></div><BeatQuestComboFx c={P.c} memOf={memOf} /><div className="ft"><small>合体技の一覧で、いつでも見返せます</small><button type="button" className="bqcsee" data-beat-quest-ex-next onClick={(e) => { e.stopPropagation(); go(k + 1); }}>次へ ▶</button></div></div> : null}
       {fresh && ph && !board && ph[0] !== 'found' ? <button type="button" className="skip" data-beat-quest-ex-skip onClick={(e) => { e.stopPropagation(); finish(); }}>飛ばす</button> : null}
     </div>
   );
