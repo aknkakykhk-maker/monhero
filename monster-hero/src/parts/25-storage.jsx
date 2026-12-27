@@ -83,6 +83,7 @@ let _storageWriteBlocked = false;
 let _otherTabAhead = false; // 同じ端末の別の画面が先に進んだ(下の「2つ開いたとき」)。この印は、開き直すまで外れない
 let _unreadableHeld = false; // 大事な保存が読めず、窓を出して保存を止めているあいだ(上の holdUnreadableSave)
 const _unreadableKeys = new Set(); // その読めなかったキー
+const _shutKeys = new Set(); // そのうち、保存の場所が開かなくて中身を見られていないキー。開き直すまで外さない
 const setStorageWriteBlocked = (blocked) => { _storageWriteBlocked = !!blocked || _otherTabAhead; };
 const isStorageWriteBlocked = () => _storageWriteBlocked || _unreadableHeld;
 // 復元(data/mhsave-backup.js)が終わったあと、開き直すまで保存を止める。画面が持っている前の値で、戻したばかりの保存を上書きしないため
@@ -182,6 +183,7 @@ const noteGoodSave = (key, raw, value) => { if (key in SAVE_MUST_READ && saveVal
 const unreadableSaveNames = () => (_unreadableHeld ? [..._unreadableKeys].map((key) => SAVE_MUST_READ[key]) : []);
 const holdUnreadableSave = (key, where) => {
   _unreadableKeys.add(key);
+  if (where === 'closed') _shutKeys.add(key);
   if (!_unreadableHeld && typeof CRASH_WATCH !== 'undefined' && CRASH_WATCH.fault) CRASH_WATCH.fault('save.read', new Error(`${where}:${key}`));
   _unreadableHeld = true;
   try { window.dispatchEvent(new CustomEvent(SAVE_UNREADABLE_EVENT)); } catch { /* 窓は次の描き直しで出る */ }
@@ -214,7 +216,7 @@ const keepUnreadableSave = async () => {
 // 「このまま始める」。もう読めるようになっていたら始めない(false。呼んだ側が開き直す)
 const startWithoutUnreadableSave = async () => {
   const states = await Promise.all([..._unreadableKeys].map(async (key) => [key, await saveReadState(key)]));
-  if (states.some(([, state]) => state === 'ok' || state === 'none')) return false;
+  if (states.some(([key, state]) => state === 'ok' || state === 'none' || (_shutKeys.has(key) && state !== 'closed'))) return false;
   await keepUnreadableSave(); // 残せなくても始められる(窓の文は、残せた時だけ「残します」と出る)
   if (typeof cloudHoldAuto === 'function') cloudHoldAuto(); // クラウドの元のデータを、自動の保存で上書きしない
   _unreadableHeld = false;
@@ -225,11 +227,33 @@ const startWithoutUnreadableSave = async () => {
 //   正しい中身を1度も読めていない … 書かずに窓を出す
 const brokenSaveBeforeWrite = (key) => {
   let raw = null;
-  try { if (hasWinStorage() || typeof window === 'undefined' || !window.localStorage) return ''; raw = window.localStorage.getItem(key); } catch { return ''; }
+  try { if (hasWinStorage() || typeof window === 'undefined' || !window.localStorage) return ''; raw = window.localStorage.getItem(key); } catch { return key in _goodSaveRaw ? '' : 'closed'; }
   if (raw === null || raw === _goodSaveRaw[key] || saveRawState(key, raw) !== 'broken') return '';
   if (key in _goodSaveRaw) return stashBrokenSave(key, raw) ? '' : 'full';
   holdUnreadableSave(key, 'write');
   return 'held';
+};
+// 保存を書く前に、読めていない元のデータを上書きしないかを見る。書いてよければ true
+// ふだん(読めない物が無い時)は待たずに答える。storeSet は、呼んだその場で書き終わる作りなので
+const savingNeedsLook = (key) => _shutKeys.size > 0 || _unreadableKeys.has(key);
+const maySaveNow = (key, val, state = key in SAVE_MUST_READ ? brokenSaveBeforeWrite(key) : '') => {
+  // まだ見えない: 端末には書かず、進んだ分はメモリに持つ(「保存できていない」の知らせに回す)
+  if (state === 'closed') _memStore[key] = val;
+  if (state === 'closed' || state === 'full') noteStorageWriteFailure(key, 'save-unreadable');
+  return !['closed', 'full', 'held'].includes(state);
+};
+const maySaveAfterLook = async (key, val) => {
+  // 中身を見られていない物が見えるようになったら、どのキーも書かずに窓を出す(ほかの保存も、既定値から始まっていることがある)
+  for (const shut of _shutKeys) {
+    if ((await saveReadState(shut)) !== 'closed') { holdUnreadableSave(shut, 'back'); return false; }
+  }
+  if (!_unreadableKeys.has(key)) return !_unreadableHeld && maySaveNow(key, val);
+  const state = await saveReadState(key);
+  // 読めないまま始めたあとで、元の保存が読めるようになっていたら、上書きしないでもう1度窓を出す
+  if (state === 'ok') holdUnreadableSave(key, 'back');
+  if (_unreadableHeld) return false;
+  if (state !== 'closed') _unreadableKeys.delete(key); // 「このまま始める」を選んだ物。ここから新しい中身を書く
+  return maySaveNow(key, val, state === 'closed' ? state : '');
 };
 // ===== 持ち物の見張り(2026-12-27) =====
 // 書く前に端末の中身と見比べ、持ち物として読めない中身では上書きしない(「保存できていない」の扱いにする)。使い切って0になるのは今までどおり。
@@ -306,15 +330,7 @@ const storeSet = async (key, val, shared=false) => {
   if (_storageWriteBlocked) return true;
   if (_unreadableHeld) return true;
   if (_otherTabCheckNeeded && document.visibilityState !== 'hidden') { checkOtherTab(); if (_storageWriteBlocked) return true; }
-  if (_unreadableKeys.has(key)) {
-    // 読めないまま始めたあとで、元の保存が読めるようになっていたら、上書きしないでもう1度窓を出す
-    if ((await saveReadState(key)) === 'ok') { holdUnreadableSave(key, 'back'); return false; }
-    _unreadableKeys.delete(key); // 「このまま始める」を選んだ物。ここから新しい中身を書く
-  } else if (key in SAVE_MUST_READ) {
-    const broken = brokenSaveBeforeWrite(key);
-    if (broken === 'full') noteStorageWriteFailure(key, 'save-unreadable');
-    if (broken) return false;
-  }
+  if (savingNeedsLook(key) ? !(await maySaveAfterLook(key, val)) : !maySaveNow(key, val)) return false;
   const itemsRaw = key === OWNED_ITEMS_KEY ? readItemMapRaw() : null;
   const itemsBefore = parseItemMap(itemsRaw) || (itemsRaw === null ? null : parseItemMap(_goodSaveRaw[key])); // 端末の中身が壊れていたら、最後に正しく読み書きした中身と比べる
   if (key === OWNED_ITEMS_KEY && !(itemMapOf(val) && _ownedItemsUndoRaw !== undefined && JSON.stringify(val) === (_ownedItemsUndoRaw || '{}'))) {
@@ -389,6 +405,7 @@ const storeSetCompacted = async (key, val) => {
       const raw = JSON.stringify(val);
       const now = window.localStorage.getItem(key);
       if (typeof raw === 'string' && now !== null && raw.length < now.length) {
+        if (savingNeedsLook(key) ? !(await maySaveAfterLook(key, val)) : !maySaveNow(key, val)) return false;
         window.localStorage.setItem(key, raw);
         _memStore[key] = val;
         noteStorageWriteOk(raw.length, key);

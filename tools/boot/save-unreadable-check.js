@@ -18,7 +18,7 @@ const open = (data, closed = () => false) => {
     removeItem: (k) => map.delete(k),
   };
   const api = new Function('window', 'CRASH_WATCH', 'cloudHoldAuto', 'CustomEvent', `${layer.replace('SAVE_READ_AGAIN_MS = 300', 'SAVE_READ_AGAIN_MS = 1')}
-  return { storeGet, storeSet, unreadableSaveNames, startWithoutUnreadableSave, keepUnreadableSave, setStorageWriteBlocked, isStorageWriteBlocked, SAVE_MUST_READ };`)(
+  return { storeGet, storeSet, storeSetCompacted, retryFailedStorageWrites, unreadableSaveNames, startWithoutUnreadableSave, keepUnreadableSave, setStorageWriteBlocked, isStorageWriteBlocked, SAVE_MUST_READ };`)(
     { localStorage: ls, dispatchEvent: (e) => events.push(e.type) }, { fault: (w, e) => faults.push(e.message) }, () => { cloudHeld++; }, class { constructor(type) { this.type = type; } });
   return { ...api, map, events, faults, cloudHeld: () => cloudHeld };
 };
@@ -87,5 +87,45 @@ const open = (data, closed = () => false) => {
   shut = true; await s.startWithoutUnreadableSave(); shut = false;
   await s.storeSet('mh_gold', 3);
   check('始めたあとで元の保存が読めるようになったら、上書きせずにまた窓を出す', s.map.get('mh_gold') === '500' && s.isStorageWriteBlocked() && s.unreadableSaveNames().length === 1);
+
+  s = open({ mh_gold: '500', mh_missions: '1' }); await s.storeGet('mh_gold', 0);
+  void s.storeSet('mh_gold', 7); void s.storeSet('mh_missions', 8);
+  check('ふだんの保存は、待たずにその場で書き終わる', s.map.get('mh_gold') === '7' && s.map.get('mh_missions') === '8');
+  // 元のデータを上書きしない
+  const full6 = { mh_owned_items: '{"a":9}', mh_gold: '500', mh_masu_mons: '[{"id":"m"}]', mh_breeder_points: '7', mh_breeder_xp: '70', mh_gifts: '[{"id":"g"}]' };
+  const other = { mh_missions: '{"daily":{"a":1}}' };
+  const small = { mh_owned_items: {}, mh_masu_mons: [], mh_gifts: [] };
+  const started = async (isShut) => {
+    let closed = true;
+    const t = open({ ...full6, ...other }, (k) => closed && isShut(k));
+    for (const key of Object.keys(full6)) await t.storeGet(key, small[key] || 0);
+    await t.storeGet('mh_missions', {});
+    const ok = await t.startWithoutUnreadableSave();
+    return { ...t, ok, openAgain: () => { closed = false; } };
+  };
+  const intact = (t) => Object.entries({ ...full6, ...other }).every(([key, raw]) => t.map.get(key) === raw);
+  for (const key of Object.keys(full6)) {
+    for (const [how, isShut] of [['1', () => true], ['2', (k) => k === key]]) {
+      const t = await started(isShut);
+      const first = await t.storeSet(key, small[key] || 4);
+      t.openAgain();
+      await t.retryFailedStorageWrites(); await t.storeSet(key, small[key] || 12); await t.storeSetCompacted(key, small[key] || 1);
+      check(`${key}(${how}): 元のデータを上書きせず、また窓を出す`, t.ok === true && first === false && intact(t) && t.unreadableSaveNames().length > 0 && t.isStorageWriteBlocked());
+    }
+  }
+  let t = await started(() => true); t.openAgain();
+  const wroteOther = await t.storeSet('mh_missions', {});
+  check('ほかの物も、上書きせずに窓を出す', wroteOther === false && intact(t) && t.unreadableSaveNames().length > 0);
+  t = await started(() => true); t.openAgain(); await t.storeSetCompacted('mh_missions', {});
+  check('整理の書き直しでも、上書きしない', intact(t) && t.unreadableSaveNames().length > 0);
+  t = await started((k) => k === 'mh_gold');
+  check('読めない物があるあいだも、ほかの物は保存できる', await t.storeSet('mh_missions', { a: 2 }) === true && t.map.get('mh_missions') === '{"a":2}' && t.unreadableSaveNames().length === 0);
+  check('進んだ分は、その場では残る', await t.storeSet('mh_gold', 4) === false && await t.storeGet('mh_gold', 0) === 4 && t.map.get('mh_gold') === '500');
+  t.openAgain(); t.map.set('mh_gold', '{こわれた');
+  await t.storeSet('mh_gold', 5);
+  check('上書きせず、開き直してもらう', t.map.get('mh_gold') === '{こわれた' && t.isStorageWriteBlocked() && await t.startWithoutUnreadableSave() === false);
+  s = open({ mh_gifts: '[{"id":"g"}]' }); await s.storeGet('mh_gifts', []); s.map.set('mh_gifts', '{"こわれた":"ながいながい中身"}');
+  await s.storeSetCompacted('mh_gifts', []);
+  check('整理の書き直しも、読めない中身は控えを残してから', s.map.get('mh_gifts') === '[]' && s.map.get('mh_corrupt_mh_gifts_v1') === '{"こわれた":"ながいながい中身"}');
   process.exit(failed ? 1 : 0);
 })();
