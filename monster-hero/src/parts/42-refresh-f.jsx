@@ -127,11 +127,11 @@ ${S} [data-rhythm-song-list]{padding:4px 8px 10px!important}
 ${S} [data-rhythm-song-block]{display:flex;flex-direction:column}${S} [data-rhythm-song-block]>li{margin:0!important}
 ${S} .rbt-row{position:relative;isolation:isolate;min-height:58px!important;gap:42px!important;padding:4px 10px 4px 8px!important;border:solid!important;border-width:0 0 1px!important;border-color:#352b66!important;border-radius:0!important;background:none!important;box-shadow:none!important}
 ${S} .rbt-j{z-index:1;width:49px;border:1px solid #05030c;border-radius:0;box-shadow:none}
-${S} .rbt-t{height:auto!important;min-height:30px!important}${S} .rbt-c{display:none!important}
+${S} .rbt-t{height:auto!important;min-height:30px!important;overflow:visible!important}${S} .rbt-t>b{margin-block:-2.5px}${S} .rbt-c{display:none!important}
 ${S} .rbt-r{color:#d9d0f6!important;font-size:12px!important}${S} .rbt-s{color:#d9d0f6!important}
 ${S} .rbt-k{border:1px solid #8b6a2b!important;border-radius:0!important;background:#241a33!important;color:#ffe09a!important}
 ${S} .rbt-v{display:block!important;padding:0!important;border:0!important;background:none!important;color:#b9aede!important}
-@container(max-width:130px){${S} .rbt-t b{font-size:10.5px!important;line-height:1.25!important;letter-spacing:-.03em}${S} .rbt-t b>span:last-child{font-size:10px;letter-spacing:-.05em}${S} .rbt-r{font-size:10.5px!important;letter-spacing:-.06em}${S} b.rbt-l{font-size:13px}${S} [data-rhythm-song-row-level-tone]{padding-inline:3px!important;margin-right:-2px!important}${S} small.text-rose-300{margin-right:-5px}}
+@container(max-width:130px){${S} .rbt-t{height:30px!important;overflow:hidden!important}${S} .rbt-t b{font-size:10.5px!important;line-height:1.25!important;letter-spacing:-.03em}${S} .rbt-t b>span:last-child{font-size:10px;letter-spacing:-.05em}${S} .rbt-r{font-size:10.5px!important;letter-spacing:-.06em}${S} b.rbt-l{font-size:13px}${S} [data-rhythm-song-row-level-tone]{padding-inline:3px!important;margin-right:-2px!important}${S} small.text-rose-300{margin-right:-5px}}
 @media(max-width:359px){${S} [data-rhythm-beat-point-campaign]{gap:6px!important;padding-inline:9px!important;letter-spacing:-.055em}}
 @container(max-width:112px){${S} .rbt-row[aria-pressed=true] [data-rhythm-song-row-level-tone]>small,${S} .rbt-row[aria-pressed=true] small.text-rose-300{display:none!important}}
 @container(max-width:150px){${S} .rbt-v{display:none!important}${S} [data-rhythm-song-row-level-tone]{margin-right:0!important;padding-inline:4px!important}}
