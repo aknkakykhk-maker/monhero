@@ -1422,7 +1422,8 @@ const beatQuestStarterSave = (sp) => BEAT_QUEST_STORE.update((s) => {
 const beatQuestStarterJoinSave = (list) => BEAT_QUEST_STORE.update((s) => {
   if (!s.starter) return null;
   const next = beatQuestNormalizeStarter({ ...s.starter, joined: [...s.starter.joined, ...list] });
-  return next && next.joined.length > s.starter.joined.length ? { starter: next, party: beatQuestLookAskMark(s.party, next.joined.slice(s.starter.joined.length)) } : null;
+  const add = next ? next.joined.slice(s.starter.joined.length) : [];
+  return add.length ? { starter: next, party: beatQuestLookAskMark(beatQuestStarterJoinLv(s.party, next.pick, add), add) } : null;
 });
 // 終わりのお話を流す。その話で仲間になる子にまだ名前と色を聞いていなければ、前半 → 名前 → 色 → 後半
 const beatQuestStoryEnding = (no, after) => {
@@ -2179,14 +2180,14 @@ const beatQuestGearRoom = (s) => {
   }));
 };
 // 出発の前と修行の Lv を選ぶ所: チーム総合力(3体の総合力の合計・社長 r1223-922)・推奨の総合力・譜面がやさしくなるか(社長 r1223-895)。戦いに出た時と同じ隊・同じ計算(39-beat-quest-force.jsx)
-//   lv … 物語は話の番号・修行は選んだ Lv / join … その話を始める時に入る仲間(第2・3話)も数える
+//   lv … 物語は話の番号・修行は選んだ Lv / join … その話を始める時に入る仲間(第3・5話)も、入る時の Lv で数える
 const BEAT_QUEST_DAN_SAY = Object.freeze({ '-1': ['やさしい', 'easy'], '-0.5': ['少しやさしい', 'easy'], 0: ['ふつう', ''], 0.5: ['少しむずかしい', 'hard'] });
 const BeatQuestForceNote = ({ lv, no = 0, party, starter, equip }) => {
   const v = React.useMemo(() => {
     if (no === 1 && !starter) return null; // 相棒を選ぶ前
     try {
-      const st = starter && no ? { ...starter, joined: [...starter.joined, ...beatQuestStarterJoinFor(starter, no)] } : starter;
-      const team = beatQuestForceTeam(beatQuestFieldParty(party, st), equip), now = beatQuestForceSum(team), need = beatQuestForceNeed(lv, team.length, beatQuestForceGot(equip && equip.arms, lv));
+      const add = starter && no ? beatQuestStarterJoinFor(starter, no) : [], st = add.length ? { ...starter, joined: [...starter.joined, ...add] } : starter;
+      const team = beatQuestForceTeam(beatQuestFieldParty(add.length ? beatQuestStarterJoinLv(party, starter.pick, add) : party, st), equip), now = beatQuestForceSum(team), need = beatQuestForceNeed(lv, team.length, beatQuestForceGot(equip && equip.arms, lv));
       return now > 0 && need > 0 ? { now, need, shift: beatQuestDanShift(now / need) } : null;
     } catch (e) { return null; }
   }, [lv, no, party, starter, equip && equip.arms, equip && equip.armWield, equip && equip.loadout, equip && equip.gear]);
