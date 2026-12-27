@@ -1567,6 +1567,31 @@ const grantGiftOnce = (gifts, gift, now = Date.now()) => {
   if (!normalizeGiftRewards(next)) return { granted:false, gifts:list };
   return { granted:true, gifts:[next, ...list] };
 };
+// その人だけに届くギフト(2026-12-27)。宛先と中身はサーバーに置き、自分あての分だけを読む(34 の friendsFetchPrivateGifts)。
+// 宛先をソースに書く PLAYER_COMPENSATION_GIFTS は、もう足さない。
+//   ・id の頭は必ず private_gift_(ほかのギフトの id と重ならない)。形がおかしい物・知らない報酬は入れない(次の起動でまた読むので、失われない)
+//   ・source は 'compensation'。受け取った後も控えが残るので(GIFT_HISTORY_KEEP_SOURCES)、同じ id は二度入らない
+const PRIVATE_GIFT_ID_RE = /^private_gift_[a-z0-9_]{1,60}$/;
+const PRIVATE_GIFT_MAX = 20; // 1回に入れる数の上限
+const normalizePrivateGift = (row) => {
+  if (!row || typeof row !== 'object' || Array.isArray(row) || typeof row.id !== 'string' || !PRIVATE_GIFT_ID_RE.test(row.id)) return null;
+  const text = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
+  const title = text(row.title, 40), rewards = normalizeGiftRewards(row);
+  if (!title || !rewards || rewards.length > 10 || !rewards.every(r => Number.isSafeInteger(r.amount))) return null;
+  const until = row.expiresAt == null ? null : Date.parse(row.expiresAt);
+  if (until !== null && !Number.isFinite(until)) return null;
+  return { id:row.id, source:'compensation', title, description:text(row.description, 200), rewards, ...(until === null ? {} : { expiresAt:new Date(until).toISOString() }) };
+};
+const grantPrivateGifts = (gifts, rows, now = Date.now()) => {
+  let list = Array.isArray(gifts) ? gifts : [], granted = 0;
+  for (const row of (Array.isArray(rows) ? rows : []).slice(0, PRIVATE_GIFT_MAX)) {
+    const gift = normalizePrivateGift(row);
+    if (!gift || giftIsExpired(gift, now)) continue;
+    const grant = grantGiftOnce(list, gift, now);
+    if (grant.granted) { list = grant.gifts; granted += 1; }
+  }
+  return { granted, gifts:list };
+};
 
 const normalizeGiftRewards = (gift) => {
   if (!gift || !Array.isArray(gift.rewards) || gift.rewards.length === 0) return null;

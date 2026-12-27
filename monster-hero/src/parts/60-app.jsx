@@ -3177,10 +3177,32 @@ function MonsterHeroGame() {
   const [friendRequestInfo, setFriendRequestInfo] = useState({ count: 0, names: [], ids: [] });
   const [friendNoticeDismissed, setFriendNoticeDismissed] = useState('');   // 今回の起動で閉じた申請の組み合わせ(保存しない)
   const friendsActive = RELEASE_FLAGS.friends === true && dataLoaded && onboarded && !onboardingPreview;
+  // その人だけに届くギフト(17 の grantPrivateGifts)。起動の後に1回だけ読む。読めない・保存できない時は何もせず、次の起動でまた読む(遊びは待たせない)
+  const privateGiftsDoneRef = useRef(false);
+  const receivePrivateGifts = async (id) => {
+    if (privateGiftsDoneRef.current) return;
+    privateGiftsDoneRef.current = true;
+    const ok = await (async () => {
+      const rows = await friendsFetchPrivateGifts(id);
+      if (!rows) return false;
+      if (!rows.length) return true;
+      return runGiftWrite(async () => {
+        const before = await storeGet('mh_gifts', null, false);
+        // ギフトの一覧が読めない時・読んでいる間に番号が入れ替わった時(引き継ぎ)は、書かない
+        if (!Array.isArray(before) || (await ensureBreederId()) !== id) return false;
+        const grant = grantPrivateGifts(before, rows);
+        if (!grant.granted) return true;
+        const saved = await saveStoredValuesOrRollback([{ key:'mh_gifts', before, next:grant.gifts }], storeGet, storeSet);
+        if (saved) setGifts(grant.gifts);
+        return saved;
+      });
+    })().catch(() => false);
+    if (!ok) privateGiftsDoneRef.current = false; // 開いたままクラウドにログインした時に、もう1度だけ試せる
+  };
   // フレンドの印(34-friends-api の friendsKeyStart)を、起動してすぐ用意する。ホーム画面のアプリで、開いたままクラウドにログインした時も、もう1度
   useEffect(() => {
     if (!friendsActive || typeof window === 'undefined') return undefined;
-    const start = async () => { const id = await ensureBreederId(); if (id) await friendsKeyStart(id); };
+    const start = async () => { const id = await ensureBreederId(); if (id) { await friendsKeyStart(id); await receivePrivateGifts(id); } };
     const onLogin = (event) => { if (event && event.detail && event.detail.ok) start(); };
     start();
     window.addEventListener('mh-cloud-auth', onLogin);

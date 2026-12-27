@@ -369,6 +369,15 @@ const friendsWithKey = async (id, call) => {
   }
   return { used: false, value: null };
 };
+// 自分あてのギフトを読む(2026-12-27。形の確かめと入れ方は 17 の grantPrivateGifts)。読めた時だけ配列。印が無い・つながらない・関数が無い時は null(次の起動でまた読む)
+// ★friendsWithKey は通さない。あちらは関数が無い時に「印は使えない」と覚えるので、この関数だけが無い時に、フレンドの機能まで古い道へ戻ってしまう
+const friendsFetchPrivateGifts = async (id) => {
+  try {
+    const key = await friendsKeyFor(id);
+    const rows = key ? await friendsRpc('private_gift_list', { p_id: id, p_key: key }) : null;
+    return Array.isArray(rows) ? rows : null;
+  } catch (error) { return null; }
+};
 // 自分がブロックしている相手のうち、行に出ていない分。読めない時は空(今までどおりの一覧)
 const friendsFetchOwnBlocks = async (id) => {
   try { const { value } = await friendsWithKey(id, (key) => friendsRpc('friend_blocks_list', { p_id: id, p_key: key })); return Array.isArray(value) ? value : []; } catch (error) { return []; }
