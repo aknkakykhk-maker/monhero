@@ -1,0 +1,207 @@
+{
+  "0-start": {
+    "photo": {
+      "px": "5c405c63adf46e0cea57aa9c339d36fdf316a8d4ff416f12b24e32de333166c0",
+      "size": [
+        390,
+        844
+      ]
+    },
+    "memory": {
+      "live": 12,
+      "px": 793506,
+      "gl": [
+        [
+          "webgl",
+          390,
+          844,
+          1
+        ],
+        [
+          "webgl",
+          390,
+          844,
+          1
+        ]
+      ],
+      "resources": {
+        "textures": 170,
+        "deleted": 0,
+        "emptyTex": 7,
+        "emptyPx": 1687156,
+        "upload": 167
+      },
+      "renderer": true,
+      "active": true,
+      "status": "演奏"
+    },
+    "state": {
+      "paused": false,
+      "counts": {
+        "MARVELOUS": 0,
+        "EXCELLENT": 0,
+        "GREAT": 0,
+        "GOOD": 0,
+        "BAD": 0,
+        "MISS": 0
+      },
+      "combo": 0,
+      "time": 200,
+      "results": "25aab04b856a13a81b63355029da3c78e2531e71c83525d1467b5e2d5029708c"
+    }
+  },
+  "0-pause": {
+    "photo": {
+      "px": "dff5740181e9d4d4f4fe03ae153c853cdb4056bb84d3583127f71a0c77ac85d5",
+      "size": [
+        390,
+        844
+      ]
+    },
+    "memory": {
+      "live": 17,
+      "px": 861631,
+      "gl": [
+        [
+          "webgl",
+          390,
+          844,
+          1
+        ],
+        [
+          "webgl",
+          390,
+          844,
+          1
+        ]
+      ],
+      "resources": {
+        "textures": 170,
+        "deleted": 0,
+        "emptyTex": 7,
+        "emptyPx": 1687156,
+        "upload": 167
+      },
+      "renderer": true,
+      "active": true,
+      "status": "演奏"
+    },
+    "state": {
+      "paused": true,
+      "counts": {
+        "MARVELOUS": 1,
+        "EXCELLENT": 0,
+        "GREAT": 0,
+        "GOOD": 0,
+        "BAD": 0,
+        "MISS": 0
+      },
+      "combo": 1,
+      "time": 2200,
+      "results": "662108bd913735d1f271ab321517fc3fbd242d111c691c3a2c7b01734f7c4ae6"
+    }
+  },
+  "0-resume": {
+    "photo": {
+      "px": "3282028899002ee97f927c750201768a1bac0958b4f8403f11f06cd5c9468f15",
+      "size": [
+        390,
+        844
+      ]
+    },
+    "memory": {
+      "live": 17,
+      "px": 861631,
+      "gl": [
+        [
+          "webgl",
+          390,
+          844,
+          1
+        ],
+        [
+          "webgl",
+          390,
+          844,
+          1
+        ]
+      ],
+      "resources": {
+        "textures": 170,
+        "deleted": 0,
+        "emptyTex": 7,
+        "emptyPx": 1687156,
+        "upload": 167
+      },
+      "renderer": true,
+      "active": true,
+      "status": "演奏"
+    },
+    "state": {
+      "paused": false,
+      "counts": {
+        "MARVELOUS": 2,
+        "EXCELLENT": 0,
+        "GREAT": 0,
+        "GOOD": 0,
+        "BAD": 0,
+        "MISS": 0
+      },
+      "combo": 2,
+      "time": 2400,
+      "results": "fbf9d476a0feca231ce0852fd8ec312faafa7cee75da4600d086e88ed4a75b3e"
+    }
+  },
+  "0-result": {
+    "photo": {
+      "px": "ebfb36a7675075da83e84b15d3a2f634a3de888c61075f8b36c4beb0ddcfc8af",
+      "size": [
+        390,
+        844
+      ]
+    },
+    "memory": {
+      "live": 16,
+      "px": 849211,
+      "gl": [
+        [
+          "webgl",
+          390,
+          844,
+          0
+        ],
+        [
+          "webgl",
+          390,
+          844,
+          0
+        ]
+      ],
+      "resources": {
+        "textures": 184,
+        "deleted": 0,
+        "emptyTex": 7,
+        "emptyPx": 1687156,
+        "upload": 181
+      },
+      "renderer": true,
+      "active": false,
+      "status": "終了"
+    },
+    "state": {
+      "paused": false,
+      "counts": {
+        "MARVELOUS": 2,
+        "EXCELLENT": 0,
+        "GREAT": 0,
+        "GOOD": 0,
+        "BAD": 0,
+        "MISS": 0
+      },
+      "combo": 2,
+      "time": 109940,
+      "score": 3208,
+      "results": "ed686dc6469fc692cfb2d3c7ebb1ff743aa569bb3d92ee95994b80eba1809625"
+    }
+  }
+}

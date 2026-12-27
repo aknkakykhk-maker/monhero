@@ -1,0 +1,404 @@
+{
+  "index": 0,
+  "version": "151.0.7922.34",
+  "cfg": {
+    "id": "almagest",
+    "diff": "HELL",
+    "from": 33500,
+    "style": "ECLIPSE",
+    "view": true,
+    "preset": "FULL"
+  },
+  "info": {
+    "durationMs": 99840,
+    "count": 613,
+    "sky": true,
+    "view": {
+      "tilt": true,
+      "view": true,
+      "clear": true
+    }
+  },
+  "initial": {
+    "textures": 170,
+    "deleted": 0,
+    "emptyTex": 5,
+    "emptyPx": 1028836,
+    "upload": 167
+  },
+  "rows": [
+    [
+      {
+        "time": 35000,
+        "frames": 90,
+        "interval": [
+          250.1,
+          666.7,
+          916.7
+        ],
+        "work": [
+          11.1,
+          58.1,
+          94.7
+        ],
+        "draws": {
+          "strokeText": 20,
+          "fillText": 20,
+          "clear": 180,
+          "drawImage": 12,
+          "clearRect": 10,
+          "fillRect": 0,
+          "stroke": 0,
+          "fill": 0,
+          "drawElements": 280,
+          "drawArrays": 6226
+        },
+        "attachedPx": 685518,
+        "livePx": 898319,
+        "taskMs": 26054.695,
+        "heapMiB": [
+          30.203,
+          32.63
+        ],
+        "gc": [
+          21,
+          71.986,
+          11.942
+        ],
+        "samples": 26657,
+        "self": [
+          [
+            "(program)@0",
+            16864
+          ],
+          [
+            "(idle)@0",
+            6809
+          ],
+          [
+            "getBoundingClientRect@0",
+            179
+          ],
+          [
+            "(garbage collector)@0",
+            83
+          ],
+          [
+            "dispatchEvent@0",
+            72
+          ],
+          [
+            "tick@83673",
+            53
+          ],
+          [
+            "bufferData@0",
+            47
+          ],
+          [
+            "crashTrailHead@58369",
+            45
+          ],
+          [
+            "V.frame@26",
+            36
+          ],
+          [
+            "draw@15843",
+            35
+          ],
+          [
+            "c.port1.onmessage@13",
+            33
+          ],
+          [
+            "submit@16958",
+            28
+          ],
+          [
+            "applyState@16801",
+            23
+          ],
+          [
+            "uniform1f@0",
+            20
+          ],
+          [
+            "drawSlideGpu@20029",
+            18
+          ],
+          [
+            "onTouchStart@85676",
+            18
+          ],
+          [
+            "匿名@121",
+            17
+          ],
+          [
+            "postMessage@0",
+            16
+          ],
+          [
+            "drawNote@21509",
+            15
+          ],
+          [
+            "bloomFinish@17580",
+            14
+          ],
+          [
+            "drawArrays@0",
+            13
+          ],
+          [
+            "animate@0",
+            12
+          ],
+          [
+            "匿名@1",
+            11
+          ],
+          [
+            "匿名@65",
+            11
+          ],
+          [
+            "includeRun@16887",
+            10
+          ],
+          [
+            "smoothStroke@17269",
+            10
+          ],
+          [
+            "tap@75894",
+            10
+          ],
+          [
+            "Ce@64",
+            10
+          ],
+          [
+            "smoothShape@17147",
+            9
+          ],
+          [
+            "visitNote@84067",
+            9
+          ],
+          [
+            "arcTo@17443",
+            9
+          ],
+          [
+            "rhythmProjectionDepth@1311",
+            9
+          ],
+          [
+            "flush@75361",
+            9
+          ],
+          [
+            "u1f@16232",
+            9
+          ],
+          [
+            "rect@1785",
+            9
+          ],
+          [
+            "uniform4f@0",
+            8
+          ],
+          [
+            "mine@200",
+            8
+          ],
+          [
+            "end@21696",
+            8
+          ],
+          [
+            "draw@77208",
+            8
+          ],
+          [
+            "drawFrame@77217",
+            8
+          ],
+          [
+            "b@50",
+            8
+          ],
+          [
+            "syncTouches@85823",
+            8
+          ],
+          [
+            "parseColor@16777",
+            7
+          ],
+          [
+            "loadLine@17220",
+            7
+          ],
+          [
+            "measureText@0",
+            7
+          ],
+          [
+            "匿名@85310",
+            7
+          ],
+          [
+            "匿名@79444",
+            7
+          ],
+          [
+            "匿名@13",
+            7
+          ],
+          [
+            "querySelector@0",
+            7
+          ],
+          [
+            "requestAnimationFrame@0",
+            7
+          ],
+          [
+            "crashWatchWrite@58309",
+            7
+          ],
+          [
+            "fill@17469",
+            6
+          ],
+          [
+            "paintCanvasNote@83953",
+            6
+          ],
+          [
+            "uniform1i@0",
+            6
+          ],
+          [
+            "sprites.get@17911",
+            6
+          ],
+          [
+            "useProgram@0",
+            6
+          ],
+          [
+            "rgba@16051",
+            6
+          ],
+          [
+            "匿名@29",
+            6
+          ],
+          [
+            "匿名@6027",
+            6
+          ],
+          [
+            "匿名@82716",
+            6
+          ],
+          [
+            "build@16",
+            6
+          ],
+          [
+            "setItem@0",
+            6
+          ],
+          [
+            "setProperty@0",
+            5
+          ],
+          [
+            "queueMicrotask@0",
+            5
+          ],
+          [
+            "draw@76354",
+            5
+          ],
+          [
+            "bindTexture@0",
+            5
+          ],
+          [
+            "rhythmNoteCanvasGeometry@15409",
+            5
+          ],
+          [
+            "glints@75183",
+            5
+          ],
+          [
+            "rhythmScrollPos@2342",
+            5
+          ],
+          [
+            "vertexAttribPointer@0",
+            5
+          ],
+          [
+            "riseWindow@19934",
+            5
+          ],
+          [
+            "loop@82131",
+            5
+          ],
+          [
+            "re@32",
+            5
+          ],
+          [
+            "drawRoadFx@21268",
+            4
+          ],
+          [
+            "clear@0",
+            4
+          ],
+          [
+            "row@74787",
+            4
+          ],
+          [
+            "drawEndBar@20134",
+            4
+          ],
+          [
+            "drawHead@18663",
+            4
+          ],
+          [
+            "rhythmProjectionEdgeRatios@1532",
+            4
+          ],
+          [
+            "drawHits@21204",
+            4
+          ]
+        ],
+        "judgments": "3d3692617977f7057852f2ccffb7e0131ce5661249580c5f7ea2c9edd3ee7fea"
+      }
+    ]
+  ],
+  "photos": [
+    {
+      "px": "de40810a834145ae5e86d84ed90272ee99e32a94f45df7526d5f4a6b626cdbf3",
+      "size": [
+        390,
+        844
+      ]
+    }
+  ]
+}
