@@ -218,8 +218,6 @@ const BQC_CSS = BQC_FX_CSS + `
 // 種類の印(攻め・合わせ・サポート)。色だけに頼らず、字でも分かる形
 const BEAT_QUEST_COMBO_MARK = Object.freeze({ hit: 0, guard: 1, life: 2, guts: 3, up: 4, down: 5, stop: 6, mix: 7, atk: 0, aid: 2 }); // 印の絵(marks.webp)の並び
 const BeatQuestComboKind = ({ c }) => <em className={`bqk ${c.kind}`} data-beat-quest-combo-kind={c.kind}><i style={{ '--k': BEAT_QUEST_COMBO_MARK[c.kind] }} aria-hidden="true" />{BEAT_QUEST_COMBO_KINDS[c.kind]}</em>;
-// 一覧に出す組(体験版は3体だけで出せる組。数の「/」も同じ)
-const beatQuestComboShown = () => (beatQuestTrialForm() ? BEAT_QUEST_COMBOS.filter((c) => c.sps.every((sp) => BEAT_QUEST_TRIAL_TEAM.includes(sp))) : BEAT_QUEST_COMBOS);
 // 効果1つ分の行。中身は効果の板と同じ部品(39-beat-quest-fx-board.jsx の beatQuestFxRowOf)から作る。一撃だけは、数字がまだ無いので大きさの言葉で出す
 const beatQuestComboRowOf = (c, p) => {
   if (p[0] === 'hit') return { who: 'foe', what: `${p[3] ? '連続の' : ''}ダメージ${p[2] === 'crit' ? '・必ずクリティカル' : ''}`, v: p[1] >= 50 ? '特大' : p[1] >= 28 ? '大' : '', t: 0, k: 'to-hit', ic: 'hit' };
@@ -241,6 +239,8 @@ const BeatQuestComboArt = ({ c, s }) => s === 6 && BEAT_QUEST_COMBO_CUT[c.id] ? 
 // 升の名前の折り目: 漢字・カタカナの言葉の頭で折る(最後の1字だけが次の行へ落ちない)。ひらがなが続く名前は、何字目で折るかを印で決める
 const BEAT_QUEST_COMBO_FOLD = Object.freeze({ d41: [5], d42: [3], d44: [3, 8], d48: [5], d50: [4, 8] });
 const beatQuestComboFold = (id, name) => (BEAT_QUEST_COMBO_FOLD[id] && name !== '？？？' ? Array.from(name).map((x, i) => (BEAT_QUEST_COMBO_FOLD[id].includes(i) ? '\n' : '') + x).join('') : name.replace(/([^一-龥々])(?=[一-龥])/g, '$1\n').replace(/([^ァ-ヶー\n])(?=[ァ-ヶ])/g, '$1\n')).split('\n').map((t, i) => <React.Fragment key={i}>{i ? <wbr /> : null}{t}</React.Fragment>);
+// 一覧に出す組(体験版は3体だけで出せる組。数の「/」も同じ)
+const beatQuestComboShown = () => (beatQuestTrialForm() ? BEAT_QUEST_COMBOS.filter((c) => c.sps.every((sp) => BEAT_QUEST_TRIAL_TEAM.includes(sp))) : BEAT_QUEST_COMBOS);
 const BeatQuestComboList = ({ st, onBack, backLabel = '装備へ', lab = '' }) => {
   const [size, setSize] = React.useState(2), [sel, setSel] = React.useState(''), [play, setPlay] = React.useState(null), [looked, setLooked] = React.useState([]), book = st.combo, was = React.useRef(book).current; // NEW は開いた時の記録と比べて付ける。押して見た物は、すぐ消す
   React.useEffect(() => { void beatQuestComboSeen(); }, []);
