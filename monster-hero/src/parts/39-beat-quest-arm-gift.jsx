@@ -81,8 +81,9 @@ let beatQuestRunGoBusy = false;
 const beatQuestRunGo = () => {
   if (beatQuestRunGoBusy) return; // お話や、武器を装備する窓が済むまで、次の戦いへ進めない
   const x = beatQuestRunScene(BEAT_QUEST_STORE.get()); if (!x) { void beatQuestRunAdvance(); return; }
+  // お話の写し(切り替えの演出が閉じるまで持つ)は、武器を装備する窓が出る時は、窓が閉じてから。先に置くと、写しが窓の後ろに残る
   beatQuestRunGoBusy = true;
-  beatQuestPlayStory(x.id, () => { beatQuestSceneSeen.add(x.key); void (x.no ? beatQuestGiftWear(x.no).then((done) => done || beatQuestArmGiftTake(x.no, 'before')).catch(() => false) : Promise.resolve()).then(() => beatQuestRunAdvance()).finally(() => { beatQuestRunGoBusy = false; }); });
+  beatQuestPlayStory(x.id, () => { const wear = !!x.no && beatQuestGiftWearOn(x.no); if (!wear) beatQuestCutHold(); beatQuestSceneSeen.add(x.key); void (x.no ? beatQuestGiftWear(x.no).then((done) => done || beatQuestArmGiftTake(x.no, 'before')).catch(() => false) : Promise.resolve()).then(() => { if (wear) beatQuestCutHold(); return beatQuestRunAdvance(); }).finally(() => { beatQuestRunGoBusy = false; }); });
 };
 
 // 台詞は data/assistants.js の BEAT_QUEST_ARM_GIFT_LINES(お話の台本の置き場)
