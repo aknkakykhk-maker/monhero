@@ -14,7 +14,7 @@ const BEAT_QUEST_LVUP_T = Object.freeze({
   still: { g0: 0, fill: 0, lap: 0, rest: 1100, hit: 0, title: 0, letter: 0, num: 0, st: 0, gap: 0, force: 0, roll: 0, end: 1700, out: 0 },
 });
 const BEAT_QUEST_LVUP_SE = Object.freeze({ gain: ['audio/se-bq-bit-coin.mp3', -4], tick: ['audio/se-bq-bit-note.mp3', -7], full: ['audio/se-bq-crit-ring.mp3', -6], done: ['audio/se-bq-bit-note.mp3', -3], rise: ['audio/se-bq-rise.mp3', -6], hit: ['audio/se-bq-boss-slam.mp3', -3], song: ['audio/se-su-levelup.mp3', -3], num: ['audio/se-bq-crit-ring.mp3', -8], stat: ['audio/se-bq-bit-note.mp3', -5], force: ['audio/se-su-levelup-s-2.mp3', -5] });
-const beatQuestLvupWarm = () => { try { Object.values(BEAT_QUEST_LVUP_ART).forEach((s) => { const i = new Image(); i.src = s; }); if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.preloadSE === 'function') new Set(Object.values(BEAT_QUEST_LVUP_SE).map(([f]) => f)).forEach((f) => Audio_.preloadSE(f)); } catch (_) { /* 先に読めないだけ */ } };
+const beatQuestLvupWarm = () => { try { Object.values(BEAT_QUEST_LVUP_ART).forEach((s) => { const i = new Image(); i.src = s; }); if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.preloadSE === 'function') new Set(Object.values(BEAT_QUEST_LVUP_SE).map(([f]) => f)).forEach((f) => { if (/\/se-su-/.test(f)) beatQuestSeTame(f); /* 戦いの音の名前(se-bq-)でない物も、結果を開いた時・戦いを閉じた時に一緒に手放す */ Audio_.preloadSE(f); }); } catch (_) { /* 先に読めないだけ */ } };
 // 喜ぶ動き(Lv の数字が替わる時)。顔は描き足さず、体の向きと跳ね方だけで、そのモンスターらしくする。足もとを軸に動く。y は体の高さの何倍か
 const BEAT_QUEST_LVUP_JOY = Object.freeze({
   hop: [[0, 0, 1, 1, 0], [0.12, 0, 1.1, 0.86, 0], [0.32, -0.1, 0.94, 1.08, 0], [0.5, 0, 1.12, 0.86, 0], [0.68, -0.055, 0.97, 1.05, 0], [0.84, 0, 1.05, 0.95, 0], [1, 0, 1, 1, 0]], // ぴょんぴょん
