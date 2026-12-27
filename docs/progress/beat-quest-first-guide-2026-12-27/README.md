@@ -1,6 +1,6 @@
 # ビートクエスト 第1話の案内(r1226-222・224・230・234・235・236・239・246・247・256)
 
-枝 `claude/annai-bq-first-guide`。**社長の OK まで main へ入れない・PR を出さない・公開の印は切のまま。** 物語の側の表はエンくんの `GUIDE-TABLE.md`(枝 `claude/beat-quest-nakama-enkun`)。
+枝 `claude/annai-bq-first-guide`。**公開の印は切のまま。見た目の OK が出てからマージする。** 作り方の決まりは [`KIME.md`](KIME.md)。 物語の側の表はエンくんの `GUIDE-TABLE.md`(枝 `claude/beat-quest-nakama-enkun`)。
 
 動く見本: `guide-tate.mp4`(縦390)・`guide-yoko.mp4`(横844)。お話と演奏は飛ばし、案内の段だけをつないである。
 
@@ -16,7 +16,7 @@
 - 縛るのは、第1話をまだ終えていない所から始めた人が、第3話へ進むまで。もう進めている人には出さない
 - 保存: 見た印は今の `mh_beat_quest_tutorial_v2` に段の名前を足すだけ。やめた印は新しいキー `mh_beat_quest_guide_v1`
 
-## 段(表は `BEAT_QUEST_TUTORIAL_STEPS`・80-screen-rhythm-quest.jsx)
+## 段(表は `BEAT_QUEST_TUTORIAL_STEPS`・39-beat-quest-guide.jsx)
 
 | 場面 | 段 |
 | --- | --- |
@@ -24,34 +24,32 @@
 | 敵の番 | b2-idle 何もしない(押す)→ b2-num そのまま受ける数字(読む)→ b2-guard 防御(押す)→ b2-go 防御する(押す) |
 | ハム戦の前 | b3-wear もらった槍の「装備する」(押す・総合力が上がる) |
 | ハム戦 | b3-arm 槍の技(押す)→ b3-go 攻撃する(押す) |
-| 地図 | next2-spot・next2-go(第2話)/ next3-spot・next3-go(第3話) |
+| 地図 | map-rec 推奨の数字(読む・1回)→ next2-go(第2話)/ next3-go(第3話)。ほかの話を選んでいる時だけ next2-spot・next3-spot |
+| 演奏の頭 | ep1-notes ほか(前からある説明)/ note-hold・note-slide・note-flick・note-sky 初めて来る音符の動く見本 |
 | 初めて出た時に1回 | guts-low・kill-able・ex-full・ex-gauge・ep1-exp・ep2-order・ep3-techs・wpn-drop・drops・gear・element・装備の仕組み |
+
+## 土台の直し(12/27 夜・アンナイくん2)で変えた事
+
+- 枠・矢印・吹き出し・「次へ ▶」・「案内をやめる」を1つの部品に(`39-beat-quest-guide.jsx`)。演奏の頭の説明と結果の画面も同じ部品
+- 吹き出しは、顔・名前・ライフ・窓の文を避けた場所を計算で選ぶ
+- **第1話の1戦目は、必ず味方から始める。** 前は敵が速くて敵の番から始まり、OK の順と逆だった(見本は戦いを直接作っていたので気づけなかった)。敵の素早さを相棒と同じまで下げる(`beatQuestAllyFirst`)
+- 「撃破可能」の案内は、本当に「撃破可能」と出た時だけ。EX ゲージの説明は、第1話では山場の技の後
+- 武器を装備する窓が開いている間は、次の戦いへ進めない
+- 通し点検の N9・N23・N30(負けた後の「修行の場へ」で、開いている修行を選んで開く)・N36(推奨の説明)
 
 ## 確かめた事
 
-`node tools/mode/beat-quest-first-guide-shots.js --out <フォルダ> --sizes 390x844 --flow --part 1`(2・3 も)
+- 本物の演奏をはさんだ通し: 縦390(全部の番を演奏)で第2話の終わりまで・横844(第1話の後で開き直し)で第2話の終わりまで。OK の順どおり
+- 流れの検査42項目・置き場所の検査(実際の並び6つと、1500通り)
+- 写真: 縦390・縦320・横844・横568・縦横ボタンで回した横
 
-- 41項目が通った: 段の順・ほかを押しても動かない・端末と縦横ボタンで回しても続く・画面の外へ出ない・途中で戻れる・6回で外れる・保存失敗で外れる・やめる・また見る・槍の装備が保存される
-- 予測と結果が同じ事: `tools/mode/beat-quest-predict-check.js`(選んだ行動ごと。直す前は赤)
-- 構文・未定義・字の波かっこ・描く時のエラー・武器の受け取り・体験版の形の検査
+## 残り
 
-## 残り(まだしていない・確かめていない)
-
-1. 地図の段(next2・next3)は、書いただけで画面では見ていない
-2. 本物の演奏をはさんだ通し(演奏の頭の説明 → 叩く → 戻って次の段)。閉じて開き直した後の続き
-3. 戦利品は「札を選ぶ → 受け取る」の2段に替わる(ゴホウビくん)。目印の名前が決まったら合わせる
-4. 装備・戦利品・技セットの画面で、案内の位置を縦・横・回した横で見る。位置の計算はゴホウビくんと1つにする
-5. 縦320・横568・字を大きくした端末で、新しい形を見る
+1. 字を大きくした端末では見ていない(吹き出しは大きさを測ってから置くので、はみ出さない作り。写真は未確認)
+2. 装備の画面の案内(gear-slots・gear-sub・tech-wpn・forge)は、画面が作り直し中(ソウビくん2)。印の名前が `data-beat-quest-gear="board"`・`data-beat-quest-board-slot` に変わる見込みで、決まったら合わせる
+3. 戦利品は「札を選ぶ → 受け取る」に替わる(ゴホウビくん2)。札 `data-beat-quest-result-drop`・受け取る `data-beat-quest-drop-confirm`(戦いの中は `data-beat-quest-loot`・`data-beat-quest-loot-take`)
+4. 土1・土3が main に入った後の差し替え(KIME.md の「後で替える所」)
+5. 槍の窓に `useBeatQuestCalm`・`BeatQuestCalmGuard`(エンくんの枝・39-beat-quest-starter.jsx)を使う。お話の「手に入れた」の行は、`beatQuestGiftWearOn(1)` が true の時に出さない(エンくん2)
 6. EX・合体技の「撃つ」を、金の決めるボタンとそろえるか(見本を作って聞く)
-7. `ep1-pick` を見た事にしている道具(約28本)は、新しい段も見た事にする直しが要る(縛りで道具が止まる)。`run-checks.js --changed` は、まだ回していない
-8. 更新履歴とヘルプ(公開の印が切なので、出す時に)
-9. カゲンくんの「撃破可能」とガッツの直しに、b1-dmg・kill-able・play-guts の言葉を合わせる
-
-## 見本を出した後に決まった事(次の担当が最初に読む)
-
-- **案内の順は社長 OK**(r1226-280「この順でいい」)。動く見本の見た目の返事は、まだ届いていない
-- **土台から直す**(r1226-287)。整理表は枝 `chappy/beat-quest-handoff` の `docs/progress/beat-quest-handoff/dodai-1227/README.md`。ここは「土5 物語と案内の1本の流れ」で、エンくんと2人で持つ
-  - 枠・矢印・「次へ」・「案内をやめる」を1つの部品にまとめ、どの画面でも同じにする。今は `BeatQuestCoach` の中と、演奏の頭の説明 `BeatQuestPlayGateView` に分かれている
-  - ボタンの見た目はソウビくんの共通の部品、位置の計算はゴホウビくんの共通の計算を使う
-- 槍の窓 `BeatQuestGiftWearHost` は、お話の直後に出る。続けて押した勢いで「装備する」を押さないよう、エンくんの `useBeatQuestCalm`・`BeatQuestCalmGuard`(39-beat-quest-starter.jsx・枝 `claude/beat-quest-nakama-enkun`)を使う(r1226-270)
-- カゲンくんの直しで、第1話の1・2戦目も始まりのガッツが変わり、EX のゲージもこの2戦から動く。ガッツが毎ラウンド戻る事は変わらない。`ex-gauge` の案内が1戦目に割り込まないかを見る(教えるのは1つの場面で1つか2つ)
+7. 更新履歴とヘルプ(公開の印が切なので、出す時に)
+8. カゲンくんのガッツ・EX・予測の直しが入ったら、b1-dmg・kill-able・play-guts の文が画面の数字と合うかを見る。文は画面の値から出している

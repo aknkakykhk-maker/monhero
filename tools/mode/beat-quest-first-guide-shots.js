@@ -4,6 +4,7 @@
 // 【場面】 はじめての人(縛る案内): pick 技を選ぶ / dmg 予測ダメージ / go 攻撃する / idle 何もしない / guard 防御 / guardgo 防御する / arm 槍の技
 //          案内を見終えた人: usual いつもの番 / rest ためる / u-guard 敵の番 / u-idle 何もしない / u-sup は無し
 //          gate 演奏の頭の説明 / gift 槍の窓の「装備する」 / map2・map2go・map3 次の話を地図で指す
+//          exp 話の結果の「経験値が入ります」
 //          note-◯◯ 初めて来る音符の動く見本(6コマ)
 //          そのほかの案内: low ガッツが足りない / kill 撃破可能 / ex EX ゲージ / quit 「案内をやめる」の確かめ
 // --flow … 写真でなく、指で押して進む流れ(選び直し・回す・窓・戻る・開き直す・演奏の頭の説明まで)を確かめる
@@ -16,7 +17,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const OUT = path.resolve(argOf('--out', '.')), SCALE = Number(argOf('--scale', 2)), WEB = path.resolve(argOf('--root', ROOT));
 const SIZES = argOf('--sizes', '390x844,844x390').split(',').map((s) => [...s.replace(/r$/, '').split('x').map(Number), s.endsWith('r')]);
-const ALL = ['pick', 'dmg', 'go', 'idle', 'guard', 'guardgo', 'usual', 'rest', 'u-guard', 'u-idle', 'low', 'kill', 'ex', 'quit', 'gate', 'gift', 'map2', 'map2go', 'map3', 'map2rec', 'map3train', 'note-tap', 'note-hold', 'note-slide', 'note-flick', 'note-sky'], ONLY = argOf('--only', '') ? argOf('--only', '').split(',') : ALL;
+const ALL = ['pick', 'dmg', 'go', 'idle', 'guard', 'guardgo', 'usual', 'rest', 'u-guard', 'u-idle', 'low', 'kill', 'ex', 'quit', 'gate', 'gift', 'map2', 'map2go', 'map3', 'map2rec', 'map3train', 'exp', 'note-tap', 'note-hold', 'note-slide', 'note-flick', 'note-sky'], ONLY = argOf('--only', '') ? argOf('--only', '').split(',') : ALL;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 // 場面ごとに、まだ見ていない事にする案内(書いていない場面は全部見た人)
 const LEFT = { pick: 'b1', dmg: 'b1', go: 'b1', idle: 'b2', guard: 'b2', guardgo: 'b2-go', low: 'guts-low', kill: 'kill-able', ex: 'ex-gauge', quit: 'b1' }, FOE = ['idle', 'guard', 'guardgo', 'u-guard', 'u-idle'];
@@ -160,6 +161,7 @@ fs.mkdirSync(OUT, { recursive: true });
         if (sc === 'gate' || note) await page.evaluate((id) => { beatQuestRhythmPlayed = id === 'gate'; BEAT_QUEST_PLAY_GATE.cur = { step: BEAT_QUEST_NOTE_STEPS.find((x) => x.id === id) || BEAT_QUEST_PLAY_GATE_STEPS[0], quest: { ep: 1 }, resolve: () => {} }; const d = document.createElement('div'); d.id = 'gate-shot'; document.body.append(d); window.__gate = ReactDOM.createRoot(d); window.__gate.render(React.createElement(BeatQuestPlayGateView)); }, sc);
         if (note) { await page.waitForSelector('[data-bq-note-demo]'); for (const [i, at] of [0.3, 0.42, 0.5, 0.58, 0.7, 0.82].entries()) { await page.evaluate((k) => { document.querySelectorAll('.bqnd *').forEach((e) => e.getAnimations().forEach((a) => { a.pause(); a.currentTime = k * a.effect.getTiming().duration; })); }, at); await page.locator('.mhbq-gate-box').screenshot({ path: path.join(OUT, `${sc}-${W}x${H}${ROT ? 'r' : ''}-k${i}.png`) }); } }
         if (sc === 'gift') await page.evaluate(() => { window.__tut.seen = window.__tut.seen.filter((x) => x !== 'b3-wear'); void beatQuestGiftWear(1); });
+        if (sc === 'exp') { await page.evaluate(async () => { window.__tut.seen.splice(0, 99, ...window.__tut.seen.filter((x) => x !== 'ep1-exp')); await BEAT_QUEST_STORE.update((s) => { const b = s.battle; return { battle: { ...b, over: 'win', foe: { ...b.foe, hp: 0 }, run: { ...b.run, step: 2, ended: true, settled: 3, firstClear: false, exp: 60, gained: 60, drop: [], dropTaken: '' } }, last: { exp: 60 } }; }); }); await page.waitForTimeout(1500); }
         if (sc === 'quit') await tap('[data-beat-quest-guide-quit]');
         await page.waitForTimeout(1000);
         await page.screenshot({ path: path.join(OUT, `${sc}-${W}x${H}${ROT ? 'r' : ''}.png`) });

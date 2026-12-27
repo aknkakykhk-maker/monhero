@@ -103,7 +103,9 @@ const BEAT_QUEST_TUTORIAL_WHO = Object.freeze({ takt: 'タクト', mua: 'みゅ�
 const beatQuestFirstPickOn = (run) => !!(run && run.story === 1 && run.firstClear && !run.ended && beatQuestGuideCache && !beatQuestGuideCache.stop && beatQuestTutorialCache && (!beatQuestTutorialCache.seen.includes('b1-go') || (run.step === run.foes.length - 1 && !beatQuestTutorialCache.seen.includes('b3-go'))));
 // 出ている物のうち、見えている最初の1つ(隠れた要素・大きさ0は指さない)
 // 画面の名前の所(「案内をやめる」をここに重ねて出す。押す物が無い所)
-const beatQuestCoachHead = () => { const el = document.querySelector('.mhbq .mh-screen-head h2,.mhbq-map .mh-screen-head h2,.mhqg .mh-screen-head h2,.mh-screen-head h2'), q = el ? beatQuestCoachRectOf(el) : null; return q && q.width > 4 ? { left: q.left, top: q.top, width: q.width, height: q.height } : null; };
+const beatQuestCoachHead = () => { const el = document.querySelector('.mhbq .mh-screen-head h2,.mhbq-map .mh-screen-head h2,.mhqg .mh-screen-head h2,.mh-screen-head h2'), q = el ? beatQuestCoachRectOf(el) : null; if (q && q.width > 4) return { left: q.left, top: q.top, width: q.width, height: q.height };
+  const t = document.querySelector('.bqr-head [data-rhythm-orientation-toggle]'), b = t ? beatQuestCoachRectOf(t) : null; return b && b.width > 4 ? { left: b.left - 124, top: b.top, width: 116, height: b.height } : null; // 話の結果は、縦横ボタンの左どなり
+};
 // 吹き出しをのせたくない物。w … のせた時の重さ(大きいほど避ける)。head … 絵の上の何割を顔として見るか
 const BEAT_QUEST_GUIDE_KEEP = Object.freeze([
   { sel: '.bqp-foe-art', w: 6 }, { sel: '.bqp-allies .f', w: 6, head: 0.6 }, { sel: '.bqp-allies .f', w: 1 },
@@ -372,7 +374,7 @@ const BeatQuestCoach = () => {
   const { step, r, text } = show, sign = { text, tap: !!step.tap, onNext: step.read ? () => nextRef.current && nextRef.current() : null, onAsk: (v) => { askRef.current = v; }, onStop: () => setShow(null) };
   // 結果の経験値に限り、その欄の隣の席に置く
   const expSeat = step.id === 'ep1-exp' && document.querySelector('[data-beat-quest-result-exp-coach]');
-  if (expSeat && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal) return <>{ReactDOM.createPortal(<div data-beat-quest-coach={step.id} data-beat-quest-guide="" aria-live="polite"><BeatQuestGuideSign inline {...sign} /></div>, expSeat)}</>;
+  if (expSeat && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal) return <>{ReactDOM.createPortal(<div data-beat-quest-coach={step.id} data-beat-quest-guide="" aria-live="polite"><BeatQuestGuideSign inline {...sign} /></div>, expSeat)}{ReactDOM.createPortal(<div style={{ position: 'fixed', inset: 0, zIndex: 80, pointerEvents: 'none' }}><BeatQuestGuideQuit head={r.head} onAsk={sign.onAsk} onStop={sign.onStop} /></div>, beatQuestCoachHost())}</>;
   const node = (
     <div data-beat-quest-coach={step.id} aria-live="polite" style={{ position: 'fixed', inset: 0, zIndex: r.dlg && typeof MODAL_Z === 'object' ? MODAL_Z.dialog : 80, pointerEvents: 'none' }}>
       {r.dlg ? <style>{BEAT_QUEST_COACH_CSS}</style> : null}
