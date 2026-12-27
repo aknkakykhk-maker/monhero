@@ -121,6 +121,9 @@ const clickByText = (page, text) => page.evaluate((t) => {
     localStorage.setItem('mh_se_volume', JSON.stringify(50));
     localStorage.setItem('mh_bgm_volume', JSON.stringify(50));
   });
+  // メモリの少ない台(deviceMemory が4以下)では、ゲームは短めの曲も区切って鳴らす。区切ると音源にファイル名が付かず、ここの見分け方では全部赤になる(2026-12-27)。
+  // 回す台で結果が変わらないように、丸ごと鳴らす側に決めておく。区切る側は long-song-chunk-check.js が、弱い端末のまねをして見る
+  await page.addInitScript(() => { Object.defineProperty(navigator, 'deviceMemory', { get: () => 8 }); });
   await page.addInitScript(INSTRUMENT);
 
   // 音声ファイルが実際に配信されているか(オリジナル・いちかの両方)
