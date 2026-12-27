@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-10:50 JST 確認 · 12月27日
+11:10 JST 確認 · 12月27日
 
 ## 最新状況（以下の過去の記録より優先）
+- **11:10 JST 確認**：束[#11149](https://github.com/aknkakykhk-maker/monhero/pull/11149) main `412f13cf` [Pages 52040812272](https://github.com/aknkakykhk-maker/monhero/actions/runs/52040812272) 成功。BGM復帰[#11144](https://github.com/aknkakykhk-maker/monhero/pull/11144) は修正済みの先端 `5a26d995` がマージされ、この束で配信。窓の見た目5本目（MB管理・選ぶ窓）と台帳も統合。実機での動作は未確認。助手ライフ[#11146](https://github.com/aknkakykhk-maker/monhero/pull/11146) は小画面調整後の先端 `029d609f`、[CI 52041373931](https://github.com/aknkakykhk-maker/monhero/actions/runs/52041373931) 進行中・未マージ。新しい窓口返事なし。合体技停止とあつ～るV6公開承認待ちを継続、ぽっけ稼働0体。
 - **10:50 JST 確認**：束[#11145](https://github.com/aknkakykhk-maker/monhero/pull/11145) main `66b96ba3` [Pages 52036367997](https://github.com/aknkakykhk-maker/monhero/actions/runs/52036367997) 成功。BGM復帰[#11144](https://github.com/aknkakykhk-maker/monhero/pull/11144) の追加指摘は窓口が確認・修正、先端 `5a26d995` の250ms音量操作・消音回帰試験を確認、[CI 52036869556](https://github.com/aknkakykhk-maker/monhero/actions/runs/52036869556) 成功、未マージ/実機未確認。助手ライフ[#11146](https://github.com/aknkakykhk-maker/monhero/pull/11146) 小画面2点はナカヨシくん8が修正中、窓口へ追加の実タップ確認を共有。[10:45窓口返事](requests/reply-life-house-20261227-1045.md) で週間ランキング報酬の保留案は見送り。既存担当と重複しない。合体技停止を継続、あつ～る最終V6を最優先のまま公開承認待ち。ぽっけ側稼働0体。
 - **10:10 JST 確認**：束[#11145](https://github.com/aknkakykhk-maker/monhero/pull/11145) main `66b96ba3` に統合。ビークエの曲くじ2曲追加（印は切）、技/カード/ダンジョン/レイド等の説明修正、台帳。[Pages 52036367997](https://github.com/aknkakykhk-maker/monhero/actions/runs/52036367997) 進行中、配信未確認。#11143はタッチ橋の検査が赤で同束に含まれない。#11144は前回と同じ先端・未マージ。新規窓口返事なし。合体技の全制作停止とあつ～るV6公開承認待ちは継続、ぽっけ稼働0体。
 - **09:50 JST 確認**：束[#11142](https://github.com/aknkakykhk-maker/monhero/pull/11142) main `a26f7fbf` [Pages 52032955630](https://github.com/aknkakykhk-maker/monhero/actions/runs/52032955630) 成功。戦いの途中のメニュー、石の板にそろえた窓8つ、助手の顔/アシストカード、検査の道具等。実機未確認。別候補[#11144](https://github.com/aknkakykhk-maker/monhero/pull/11144) ではBGM復帰途中に音量を変えると0.8秒のフェードを早く終える経路を隔離試験で確認し、[追加検査を窓口へ提出](requests/pokke-bgm-recovery-fade-volume-20261227.md)。未マージ・実音/実機未確認。新しい窓口返事なし、合体技全制作停止を継続、あつ～るV6公開承認待ち。ぽっけ稼働0体。
