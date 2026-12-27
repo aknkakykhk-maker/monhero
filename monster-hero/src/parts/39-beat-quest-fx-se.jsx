@@ -50,6 +50,8 @@ const beatQuestSeAfter = (f) => { BEAT_QUEST_SE_LINE.then.push(f); beatQuestSeLi
 // 1本を、決めた瞬間に鳴らす。読み終わっていれば待たずに鳴る。まだなら、その音は遅れて鳴らさず、当たり・守りの音だけ代わりを鳴らす
 //   mem … 1手ぶんの控え(続けて当たる技で、代わりが重なり過ぎないように)/ waitMs … 待つ長さ。先に読んでいない、前の場面の音だけ長め
 const BEAT_QUEST_SE_WAIT_MS = 60, BEAT_QUEST_SE_SPARE_GAP_MS = 90;
+// 演出だけの音(切り替え・倒した時・ガッツをためる)の wanted。読み終わりが遅れたら、後からは鳴らさない
+const beatQuestSeSoon = (ok = null) => { const t = performance.now(); return () => performance.now() - t < 150 && (!ok || ok()); };
 const beatQuestSeNow = (src, opts, mem, waitMs = BEAT_QUEST_SE_WAIT_MS) => {
   let state = 'wait'; const kind = /\/se-(?:bq-g-|mb-guard|mb-p-bell|mb-p-glass|bt-guard)/.test(src) ? 'guard' : /\/se-(?:bq-h-|bq-k-(?!quake)|bq-foe-hit|bq-boss-slam|bt2-|bt-(?!guard|magic-cast|swing|card)|ms-strike|ms-slash)/.test(src) ? 'hit' : '';
   Promise.resolve(Audio_.fgPlaySeFile(src, { ...opts, now: true, wanted: () => { if (state === 'late') return false; state = 'on'; return true; } })).catch(() => {});
@@ -66,11 +68,12 @@ const beatQuestFxSeOf = (b, m, id, late = false) => {
 };
 const beatQuestFxSeLoad = (b) => {
   if (typeof Audio_ === 'undefined' || !Audio_ || typeof Audio_.preloadSE !== 'function' || !b || !b.foe) return;
-  const need = new Set(['rise', 'low-1', 'low-2', 'low-3', 'crit-ring', 'ko-shatter']);
+  const need = new Set(['rise', 'low-1', 'low-2', 'low-3', 'crit-ring', 'ko-shatter', 'bit-note', 'k-sound-1', 'k-sound-2', 'k-body-1', 'k-gust-1' /* 倒した時・ガッツをためる・切り替え */]);
   if (b.foe.kind === 'boss' || (b.run && !b.run.ended && (b.run.foes || []).some((f) => f && f.kind === 'boss'))) ['boss-rise', 'boss-slam', 'foe-wave', 'k-quake-1', 'k-quake-2'].forEach((n) => need.add(n)); // 登場の音(39-beat-quest-foe-look.jsx)。戦いを開いた瞬間に鳴るので、その遠征の1戦目から読んでおく。foe-wave は2回目から
   [...b.members, b.foe].forEach((m) => (m.techs || []).forEach((id) => beatQuestFxSeOf(b, m, id).forEach((n) => need.add(n))));
   const line = [...Object.values(BEAT_QUEST_SE_SPARE), beatQuestSeFile('low-1'), beatQuestSeFile('rise')]; let open = true; beatQuestHitSeLoad(b, (f) => { if (open) line.push(f); else beatQuestSeLine([f]); }); open = false; // 種類ごとの当たりの音(39-beat-quest-hit-se.jsx)。後から分かる武器の振り付けの音は、分かった時に足す
-  beatQuestSeLine([...line, ...[...need].map(beatQuestSeFile)], 16);
+  const shine = beatQuestVanishFile('xmas-love-shimmer'); beatQuestSeTame(shine); // 倒した敵が消える時の音
+  beatQuestSeLine([...line, ...[...need].map(beatQuestSeFile), shine], 16);
 };
 // サクセスの舞台の用意が長引いた時・作れなかった時: 前の場面へ切り替わるので、その1手の音をここで読む(ふだんは鳴らないので、戦いの始めには読まない)
 const beatQuestFxSeLate = (b) => {
