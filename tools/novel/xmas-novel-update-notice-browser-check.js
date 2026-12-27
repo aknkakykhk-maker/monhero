@@ -61,17 +61,23 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       await page.waitForTimeout(500);
     }
     // HOME に出る窓(ログインボーナス・お話など)を閉じきる。窓があるあいだは、知らせは従来どおり閉じるまで待つため
+    //   「お詫びの配布」は、束100(#11122)で新しい形の窓(role="dialog"・ボタンは「確認」)になり、知らせはその窓が閉じるまで待つようになった(2026-12-27)
     const clearOverlays = async () => {
-    let calm = 0;
+    let calm = 0, stuck = 0;
     for (let i = 0; i < 400 && calm < 6; i++) {
       if (await page.evaluate(() => !!document.querySelector('[data-update-notice]'))) return;
       const open = await page.evaluate(() => {
         const any = !!document.querySelector('[data-story-stage],[aria-modal="true"],[role="dialog"]');
-        const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && !x.closest('[data-update-notice]') && /^(スキップ|受け取る|閉じる|あとで読む|あとで|あとでやる|今はいい|いまはいい|今は見ない|(?:分|わ)かった！?|OK|次へ|×|✕)$/.test(((x.innerText || '').trim().split('\n')[0] || x.getAttribute('aria-label') || '').trim()));
+        const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && !x.closest('[data-update-notice]') && /^(スキップ|受け取る|閉じる|あとで読む|あとで|あとでやる|今はいい|いまはいい|今は見ない|(?:分|わ)かった！?|OK|確認|次へ|×|✕)$/.test(((x.innerText || '').trim().split('\n')[0] || x.getAttribute('aria-label') || '').trim()));
         if (b) b.click();
-        return any || !!b;
+        return { any, hit: !!b };
       });
-      calm = open ? 0 : calm + 1;
+      calm = open.any || open.hit ? 0 : calm + 1;
+      stuck = open.any && !open.hit ? stuck + 1 : 0;
+      if (stuck >= 60) { // 押せるボタンが30秒見つからない窓。名前を出して止める(前は200秒回り続け、訳の分からない赤になった)
+        check('HOME に出る窓を閉じきれる', false, await page.evaluate(() => [...document.querySelectorAll('[data-story-stage],[aria-modal="true"],[role="dialog"]')].map((e) => (e.innerText || e.getAttribute('aria-label') || e.className || '').replace(/\s+/g, ' ').slice(0, 60)).join(' / ')));
+        return;
+      }
       await page.waitForTimeout(500);
     }
     };
