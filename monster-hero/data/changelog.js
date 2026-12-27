@@ -40,6 +40,14 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-27 23:00", type:'update', title:'最初の音量を、少し大きくしました', status:'new', group:'ui', helpId:'tips',
+    items:[
+      '音量を一度も変えていない人は、曲と効果音が少し大きくなります。',
+      '最初の目盛りは、BGMが 30 → 38、効果音が 30 → 34 です。',
+      '自分で合わせた音量は変わりません。',
+    ],
+  },
+  {
     date: "2026-12-27 22:22", type:'fix', group:'ui', title:'iPhoneのアイコンから開くと、下が黒く空くのを直しました', status:'new', helpId:'homescreen',
     items:[
       'iPhone のホーム画面のアイコンから開いた時に、画面が下の端まで広がります。一覧や絵が、前より大きく見えます。',
