@@ -13,6 +13,7 @@
 //     数字と同じだけ光が伸び、起動が絵を待たない。片方だけ本物に替えない。遅れて届いたら本物に替わる(2026-12-26 ぽっけの点検)
 //  ⑧ お正月の横長・四角の絵で、3体の顔と題字が、画面の外や円盤石の下に入らない(横・タブレット横・折りたたみ・PC)
 //  ⑨ 正方形に近い画面(折りたたみを開いた時など)で、どの絵でも題字が円盤石の枠に隠れない(2026-12-27 実機で「HERO」に円盤石がかぶっていた)。読み込みの画面と、読み終わった画面の両方
+//  ⑩ 押せるようになった後の「TAP TO START」の板と、円盤石の枠・版の字が重ならない(2026-12-27 実機の縦長の画面で枠の下が隠れていた。横のスマホは、わざと重ねる)
 // 安全域(env)と 100svh は、配る index.html の中で実機の値に書き換えて再現する。実機の WebKit が、はみ出した所を本当に描くかはここでは分からない
 require('./first-tap').byHand(); // 「画面をタップ」が出ている形を見る
 const path = require('path'), fs = require('fs'), http = require('http');
@@ -68,7 +69,7 @@ const FOLD = [[600, 640], [600, 720], [717, 751], [800, 730], [884, 930], [884, 
       await ctx.addCookies([{ name: 'sa', value: `${c.top || 0}_${c.bottom || 0}_${h}`, domain: 'localhost', path: '/' }]);
       await ctx.route((u) => u.hostname !== 'localhost', (r) => r.abort());
       // 静的な画面だけを見る時は、本体を届けない(早く済む)
-      if (!whole) await ctx.route(/game-system\.compiled|\/monster-hero\/game\//, (r) => r.abort());
+      if (!whole) await ctx.route(/game-system\.compiled|\/monster-hero\/game\//, () => {}); // 返事をしない(断ると「読み込みに失敗しました」の画面に替わる)
       await ctx.addInitScript(quietBootSeed());
       await ctx.addInitScript(([a, app, sw, sh]) => {
         Object.defineProperty(navigator, 'standalone', { value: app, configurable: true });
@@ -96,6 +97,14 @@ const FOLD = [[600, 640], [600, 720], [717, 751], [800, 730], [884, 930], [884, 
         check(`${label}: 絵の上が切れない・左右も切りすぎない`, at(ART[art].top) >= -0.5 && m.art.l >= -w * 0.02 && m.art.r <= w * 1.02, m.art);
         check(`${label}: 題字と円盤石が重ならない`, at(ART[art].logo) <= m.seat.t + 1, [at(ART[art].logo), m.seat.t]);
         check(`${label}: 絵が小さくなりすぎない`, m.art.r - m.art.l >= w * 0.6, m.art);
+      }
+      // 押せるようになった後の「TAP TO START」の板。横のスマホだけは、高さが足りないので円盤石に重ねる作り
+      if (!(w > h && h < 620)) {
+        const plate = await page.evaluate((root) => {
+          const s = document.querySelector(root + ' .bd-slab'), had = s.querySelector('.bd-start'), b = had || s.appendChild(Object.assign(document.createElement('button'), { className: 'mhg-plate mhb-start bd-start', textContent: 'TAP TO START' }));
+          const r = b.getBoundingClientRect(), v = document.querySelector(root + ' .bd-ver').getBoundingClientRect(); if (!had) b.remove(); return { t: r.top, b: r.bottom, ver: v.top };
+        }, whole ? '#root .is-door' : '#loading.is-door');
+        check(`${label}: 「TAP TO START」の板に、円盤石の枠も版の字も隠れない`, plate.t - m.seat.b >= 4 && plate.ver - plate.b >= 4, [m.seat.b, plate]);
       }
       if (c.near) {
         const n = NEAR[art];

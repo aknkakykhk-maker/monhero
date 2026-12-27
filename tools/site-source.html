@@ -1562,13 +1562,13 @@ var TITLE_THUMBS = {"newyear":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFR
      ・縦の画面では、題字を円盤石に隠さない所へ絵を置くと、下に絵の無い所ができる。そこは絵の下の端のぼかし(--bd-thumb。もう届いている小さい絵)を折り返して、暗がりに溶かす。
        --end は絵を見せる下の端(1=全部)。クラシックは絵に描かれた「TAP TO START」と飾りが下にあるので、その手前まで
      ・絵は、題字が円盤石に隠れない所まで上へずらす。押すと円盤石が大きくなりながら回り、真ん中が開いて HOME が見える */
-  .mhb.is-door { --sh:190px; --d:150px; --gy:18px; --room:74px; --ar:1.7768; --logo:.85; --more:0px; --end:1; --up:calc(-1 * clamp(0px, calc(var(--ih) * var(--logo) - var(--box) + var(--room)), calc(var(--ih) - var(--box) + var(--more)))); --sb:env(safe-area-inset-bottom,0px); --box:calc(var(--mh-vh) - var(--sh) - var(--sb) + 8px); --iw:max(100vw,calc(var(--box) / var(--ar))); --ih:calc(var(--iw) * var(--ar)); background:#0a1512; color:#fff6dc; font-weight:900; }
+  .mhb.is-door { --sh:190px; --d:150px; --gy:11px; --room:81px; --ar:1.7768; --logo:.85; --more:0px; --end:1; --up:calc(-1 * clamp(0px, calc(var(--ih) * var(--logo) - var(--box) + var(--room)), calc(var(--ih) - var(--box) + var(--more)))); --sb:env(safe-area-inset-bottom,0px); --box:calc(var(--mh-vh) - var(--sh) - var(--sb) + 8px); --iw:max(100vw,calc(var(--box) / var(--ar))); --ih:calc(var(--iw) * var(--ar)); background:#0a1512; color:#fff6dc; font-weight:900; }
   .mhb.is-door[data-door-art="halloween"] { --logo:.93; --more:26px; }
   /* クラシックは縦長の絵だけ。横や四角い画面では、題字が入る幅までにして、左右は絵のぼかし(--bd-thumb)で受ける */
   .mhb.is-door[data-door-art="classic"] { --logo:.66; --end:.87; --iw:min(max(100vw,calc(var(--box) / var(--ar))),calc((var(--box) - var(--room)) / .47)); }
   /* お正月は題字の下に、しめ縄の結びと房まである */
   .mhb.is-door[data-door-art="newyear"] { --logo:.74; }
-  @media(max-height:619px){ .mhb.is-door { --sh:164px; --d:122px; --gy:12px; --room:66px; } }
+  @media(max-height:619px){ .mhb.is-door { --sh:164px; --d:122px; --gy:5px; --room:73px; } }
   .bd-art { position:absolute; inset:0; z-index:0; overflow:hidden; background:#0a1512 var(--bd-thumb,none) 50% var(--up)/var(--iw) var(--ih) no-repeat; }
   .bd-art .mhb-art, .bd-art .mhb-thumb { left:50%; right:auto; bottom:auto; width:var(--iw); height:var(--ih); max-width:none; margin-left:calc(var(--iw) / -2); top:var(--up); object-fit:fill!important; }
   .bd-art::before { content:""; position:absolute; left:50%; top:calc(var(--up) + var(--ih) * var(--end) - 1px); width:var(--iw); height:calc(var(--ih) * .13); margin-left:calc(var(--iw) / -2); background:var(--bd-thumb,none) 0 calc(var(--ih) * (.13 - var(--end)))/var(--iw) var(--ih) no-repeat; transform:scaleY(-1); -webkit-mask-image:linear-gradient(#0000,#000 80%); mask-image:linear-gradient(#0000,#000 80%); }
@@ -1607,9 +1607,12 @@ var TITLE_THUMBS = {"newyear":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFR
   .bd-btn.is-news { left:16px; } .bd-btn.is-set { right:16px; }
   .bd-btn:active { transform:translateY(3px); box-shadow:0 0 0 1.5px #0a0d0c,0 1px 0 1.5px #3b2a12; }
   .bd-btn em { position:absolute; right:-8px; top:-9px; min-width:22px; padding:0 5px; border-radius:11px; background:#dc2626; color:#fff; font-size:11px; font-style:normal; line-height:20px; text-align:center; text-shadow:none; }
-  .bd-start.mhg-plate { position:absolute; left:calc(50% - 120px); bottom:calc(30px + var(--sb)); width:240px; margin:0; animation:none; min-height:46px; letter-spacing:.08em; padding:0 8px; }
+  /* 板の上の端と円盤石の枠の下の端は 4px 以上あける(2026-12-27 実機で枠の下が板に隠れていた。枠の絵は円盤石の1.29倍あるので、--gy と --d を変える時は一緒に見る)。横のスマホだけは、高さが足りないので重ねる */
+  /* 本体の板の決まり(下の余白8px・高さ52px)が後から当たり、押せるようになると板が上へ14px 出ていたので、余白と高さはここで決め切る */
+  .mhb.is-door .bd-slab > .bd-start.mhg-plate { margin:0; min-height:46px; }
+  .bd-start.mhg-plate { position:absolute; left:calc(50% - 120px); bottom:calc(27px + var(--sb)); width:240px; margin:0; animation:none; min-height:46px; letter-spacing:.08em; padding:0 8px; }
   /* 1回目の「画面をタップ」。どこを押してもよいので、板のボタンにしない。場所は「TAP TO START」と同じ */
-  .bd-tap { position:absolute; left:calc(50% - 120px); bottom:calc(30px + var(--sb)); width:240px; height:46px; margin:0; padding:0; border:0; background:none; color:#fff6dc; font-size:16px; font-weight:900; letter-spacing:.08em; white-space:nowrap; text-shadow:0 0 4px #000,0 1px 3px #000; animation:bdTap 1.8s ease-in-out infinite; touch-action:manipulation; }
+  .bd-tap { position:absolute; left:calc(50% - 120px); bottom:calc(27px + var(--sb)); width:240px; height:46px; margin:0; padding:0; border:0; background:none; color:#fff6dc; font-size:16px; font-weight:900; letter-spacing:.08em; white-space:nowrap; text-shadow:0 0 4px #000,0 1px 3px #000; animation:bdTap 1.8s ease-in-out infinite; touch-action:manipulation; }
   .bd-tap.is-off { animation:none; opacity:0; transition:opacity .2s; }
   @keyframes bdTap { 50% { opacity:.55; } }
   .mhb.is-door.is-ready .bd-veil { opacity:0; }
@@ -1628,7 +1631,8 @@ var TITLE_THUMBS = {"newyear":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFR
     .bd-tip { bottom:calc(8px + var(--sb)); font-size:11px; } .bd-ver { left:auto; right:14px; bottom:calc(8px + var(--sb)); }
     .mhb.is-loading-door .bd-tip { right:calc(50% + 90px); left:14px; text-align:left; }
     .bd-btn { top:6px; } .bd-btn.is-news { left:calc(50% - 250px); } .bd-btn.is-set { right:calc(50% - 250px); }
-    .bd-start.mhg-plate { bottom:calc(6px + var(--sb)); left:calc(50% - 110px); width:220px; min-height:44px; } /* 横は円盤石が下まであるので、字の下に濃い帯を敷く */ .bd-tap { bottom:calc(8px + var(--sb)); left:calc(50% - 90px); width:180px; height:44px; border:1px solid #d9a441; border-radius:12px; background:#0a1512e6; animation:none; }
+    .mhb.is-door .bd-slab > .bd-start.mhg-plate { margin:2px 2px 8px; min-height:52px; }
+    .bd-start.mhg-plate { bottom:calc(6px + var(--sb)); left:calc(50% - 110px); width:220px; } /* 横は円盤石が下まであるので、字の下に濃い帯を敷く */ .bd-tap { bottom:calc(8px + var(--sb)); left:calc(50% - 90px); width:180px; height:44px; border:1px solid #d9a441; border-radius:12px; background:#0a1512e6; animation:none; }
     .mhb.is-ready .bd-ver { max-width:calc(50% - 124px); white-space:normal; text-align:right; }
   }
   @media(min-aspect-ratio:81/100) and (max-aspect-ratio:144/100){ .mhb.is-door[data-door-shape="square"] { --ar:.8582; --logo:.96; } }
@@ -1647,7 +1651,7 @@ var TITLE_THUMBS = {"newyear":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFR
     .mhb.is-door, .mhb.is-door[data-door-art] { --room:calc(var(--d) * .645 - var(--gy) + 14px); }
     .mhb.is-door[data-door-shape="square"][data-door-art] { --logo:.985; --keep:0; --fade:96.5%; --more:100px; --iw:min(max(100vw,calc(var(--box) / var(--ar))),calc((var(--box) - var(--room)) / (var(--ar) * (var(--logo) - var(--keep))))); --side:min(calc(100vw - var(--iw)),calc(var(--iw) * .09)); }
     .mhb.is-door[data-door-shape="square"][data-door-art="halloween"] { --logo:.945; --keep:.02; --fade:93%; }
-    .mhb.is-door[data-door-shape="square"][data-door-art="newyear"] { --room:74px; --more:60px; --keep:.125; --fade:88%; }
+    .mhb.is-door[data-door-shape="square"][data-door-art="newyear"] { --room:84px; --more:68px; --keep:.125; --fade:88%; }
     .is-door[data-door-shape="square"] .bd-art { background:#0a1512 var(--bd-thumb,none) 50% 45%/cover no-repeat; }
     .is-door[data-door-shape="square"] :is(.mhb-art,.mhb-thumb) { --m1:linear-gradient(#000 var(--fade),#0000); --m2:linear-gradient(90deg,#0000,#000 var(--side),#000 calc(100% - var(--side)),#0000); -webkit-mask-image:var(--m1),var(--m2); -webkit-mask-composite:source-in; mask-image:var(--m1),var(--m2); mask-composite:intersect; }
     .is-door[data-door-shape="square"] .bd-art::before { display:none; }
@@ -1659,7 +1663,7 @@ var TITLE_THUMBS = {"newyear":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFR
      ・--mh-gap は、ホーム画面から開いた iPhone で画面の高さが時計の帯のぶん短く測られた時の、足りない長さ(上の __mhDoorGap が決める。ふだんは無い = 0)。
        扉の背景だけを下へその分のばす。字とボタンは測られた高さの中に置いたままなので、のばした所が端末に描かれなくても押せる */
   @media(max-aspect-ratio:81/100){
-    .mhb.is-door, .mhb.is-door[data-door-art] { --gap:var(--mh-gap,0px); --cut:.011; --sh:161px; --d:116px; --gy:12px; --room:68px; --sb:max(0px,calc(env(safe-area-inset-bottom,0px) - var(--gap) - 12px)); --iw:min(max(100vw,calc(var(--box) / var(--ar))),calc((var(--box) - var(--room)) / (var(--ar) * (var(--logo) - var(--cut))))); --up:calc(var(--ih) * var(--cut) * -1); --side:min(calc(100vw - var(--iw)),calc(var(--iw) * .09)); bottom:calc(-1 * var(--gap)); }
+    .mhb.is-door, .mhb.is-door[data-door-art] { --gap:var(--mh-gap,0px); --cut:.011; --sh:161px; --d:116px; --gy:5px; --room:75px; --sb:max(0px,calc(env(safe-area-inset-bottom,0px) - var(--gap) - 12px)); --iw:min(max(100vw,calc(var(--box) / var(--ar))),calc((var(--box) - var(--room)) / (var(--ar) * (var(--logo) - var(--cut))))); --up:calc(var(--ih) * var(--cut) * -1); --side:min(calc(100vw - var(--iw)),calc(var(--iw) * .09)); bottom:calc(-1 * var(--gap)); }
     .mhb.is-door .bd-slab { bottom:var(--gap); }
     .bd-art::after { height:calc(var(--sh) + var(--sb) + var(--gap) + 40px); }
     .bd-btn { top:-4px; }
@@ -1667,7 +1671,7 @@ var TITLE_THUMBS = {"newyear":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFR
     .bd-art::before { left:0; width:100vw; margin-left:0; background:linear-gradient(90deg,#0a1512b3,#0a151200 24%,#0a151200 76%,#0a1512b3),var(--bd-thumb,none) 0 calc(var(--ih) * (.13 - var(--end)))/100vw var(--ih) no-repeat; }
     .bd-art .mhb-art, .bd-art .mhb-thumb { --m1:linear-gradient(#000 calc(100% * (var(--end) - .1)),#0000 calc(100% * var(--end))); --m2:linear-gradient(90deg,#0000,#000 var(--side),#000 calc(100% - var(--side)),#0000); -webkit-mask-image:var(--m1),var(--m2); -webkit-mask-composite:source-in; mask-image:var(--m1),var(--m2); mask-composite:intersect; }
   }
-  @media(max-aspect-ratio:81/100) and (max-height:700px){ .mhb.is-door, .mhb.is-door[data-door-art] { --sh:147px; --d:100px; --gy:6px; --room:66px; } .bd-btn { top:-18px; } }
+  @media(max-aspect-ratio:81/100) and (max-height:700px){ .mhb.is-door, .mhb.is-door[data-door-art] { --sh:147px; --d:100px; --gy:1px; --room:71px; } .bd-btn { top:-18px; } }
   /* 押したあと: この画面の写し(.bd-opening)が上に残り、下で HOME を組み立てる。動かすのは transform と opacity だけ、最後に真ん中を開く */
   .bd-opening { z-index:99998!important; }
   .bd-opening .bd-seat, .bd-opening .bd-ring, .bd-opening .bd-btn, .bd-opening .bd-start, .bd-opening .bd-ver, .bd-opening .bd-tip, .bd-opening .bd-label, .bd-opening .bd-pct { opacity:0; transition:opacity .3s ease .1s; pointer-events:none; }
