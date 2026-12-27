@@ -3890,7 +3890,7 @@ const BeatQuestDropFlip = ({ baseId, i, armor = null, taken = false, fresh = fal
         <span className="back" aria-hidden="true" />
         <span className="face">
           <i>{rarity.name}</i>
-          <span className="pic" aria-hidden="true"><BeatQuestResultDropArt info={info} /></span>
+          <span className="pic" data-bq-rank={(info.w ? beatQuestWeaponTierOf(info.w) : info.item ? beatQuestGearRankOf(info.item) : 0) || 0} aria-hidden="true"><BeatQuestResultDropArt info={info} /></span>
           <b style={JA_WRAP_STYLE}>{beatQuestFoeNameWrap(base.name)}</b><small>{beatQuestGainWrap(base.gain)}</small>{taken ? <em>入手</em> : null}
         </span>
       </span>

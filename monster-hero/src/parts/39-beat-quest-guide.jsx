@@ -82,6 +82,9 @@ const beatQuestCoachAlly = (c) => { if (!beatQuestCoachTurn(c)) return false; co
 // 1つの番に教えるのは1つだけ(表 SHIKUMI-HYOU.md)。段の表で one を付けた物は、同じ番に2つ続けて出さない。番のしるし … 話・何戦目か・そこまでに起きた事の数
 const beatQuestCoachTurnKey = (c) => (c.b && c.b.run ? `${c.ep}|${c.b.run.step}|${c.b.log.length}` : '');
 const beatQuestCoachHits = (c) => (c.b ? c.b.log.filter((l) => l.k === 'ally').length : 0); // この戦いで、味方が技を出した回数
+const beatQuestCoachExPicked = () => document.querySelectorAll('[data-beat-quest-ex-pick][aria-pressed="true"]').length; // いま選んでいる EX の数
+const beatQuestCoachWide = () => !!document.querySelector('.bqp-wide'); // 横の並び(味方の札に、印の行が無い)
+const beatQuestCoachSelected = (q, c) => c.ep >= 6 || !!document.querySelector(`[data-beat-quest-techs] .bqv-tech${q}[aria-pressed="true"]`);
 const beatQuestCoachEp1Ex = (c) => c.guide && c.ep === 1 && c.boss && beatQuestCoachTurn(c) && c.seen.includes('b3-go');
 // もらう武器の種類の名前(その話の山場の前の物。渡す物が替わっても、文はそのまま合う)
 const beatQuestGuideGiftKind = (no = 1) => { try { return beatQuestArmKindName({ form: beatQuestArmGiftsOf(no, 'before')[0][0] }); } catch (_) { return '武器'; } };
@@ -117,25 +120,36 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   { id: 'ep2-guts', one: true, t: '技を出すと、|ガッツが減ります。||強い技ほど、|多く使います', read: true, sel: '[data-beat-quest-mem].now .gt', when: (c) => c.guide && c.ep === 2 && beatQuestCoachAlly(c) && beatQuestCoachHits(c) >= 1 },
   { id: 'ep2-gift', one: true, also: 'help-tech', t: () => `${beatQuestGuideGiftKind(2)}の技です。||味方を|助けます。||上手に叩くほど、|よく効きます`, read: true, sel: '[data-beat-quest-techs] .bqv-tech[data-tech-from="arm"]:has([data-beat-quest-help]):enabled', when: (c) => c.guide && c.ep === 2 && c.boss && beatQuestCoachAlly(c) },
   { id: 'help-tech', one: true, t: '味方を|助ける技です。||上手に叩くほど、|よく効きます', read: true, sel: '[data-beat-quest-techs] .bqv-tech:has([data-beat-quest-help]):enabled', when: (c) => c.guide && c.ep >= 2 && beatQuestCoachAlly(c) && beatQuestCoachHits(c) >= 1 },
+  { id: 'ep2-order', one: true, t: 'すばやさの|高い順に|動きます', read: true, near: 6, sel: ':is([data-beat-quest-order-wide],[data-beat-quest-order]):has(>:nth-child(2))', when: (c) => c.ep >= 2 && c.ep <= 5 && beatQuestCoachAlly(c) && c.b.members.length >= 2 }, // 仲間が入って2体になった話(r1226-347)
   { id: 'element', one: true, t: () => `得意な相手です。||ダメージが|${BEAT_QUEST_EL_MUL.good}倍に|なります`, read: true, sel: '[data-beat-quest-mem].now [data-beat-quest-vs="good"],.bqp-wide [data-beat-quest-mem].now .nm[data-beat-quest-el-vs="good"]>b+*', when: (c) => c.ep >= 2 && beatQuestCoachAlly(c) && beatQuestCoachHits(c) >= 1 },
   { id: 'el-bad', one: true, t: () => `苦手な相手です。||ダメージが|${BEAT_QUEST_EL_MUL.bad}倍に|なります`, read: true, sel: '[data-beat-quest-mem].now [data-beat-quest-vs="bad"],.bqp-wide [data-beat-quest-mem].now .nm[data-beat-quest-el-vs="bad"]>b+*', when: (c) => c.ep >= 2 && beatQuestCoachAlly(c) && beatQuestCoachHits(c) >= 1 },
   // 得意も苦手も出ないまま第4話まで来た人には、敵の苦手な属性の札で教える(教わらないまま進む人を作らない)
   { id: 'el-weak', one: true, t: () => `敵の苦手な|属性です。||この属性の|モンスターは、|ダメージが|${BEAT_QUEST_EL_MUL.good}倍です`, read: true, sel: '[data-beat-quest-weak]', when: (c) => c.ep >= 4 && beatQuestCoachAlly(c) && beatQuestCoachHits(c) >= 1 && !c.seen.includes('element') && !c.seen.includes('el-bad') },
+  // 第3話から先(r1226-344)。初めて起きた番に教える。first … その話を初めて遊んでいる時だけ。selected … 選んでいる技だけを指す(選ばないまま第6話まで来た人には、選ぶ前でも教える)
+  { id: 'hate', one: true, t: () => (beatQuestCoachWide() ? '敵が|次に狙う|仲間です。||活躍した|仲間ほど、|狙われます' : '火の印が|多い仲間ほど、||敵に|狙われます'), read: true, near: 3, sel: '[data-beat-quest-mem] [data-beat-quest-hate]:has(svg:nth-of-type(2)),.bqp-wide .bqp-next img', when: (c) => c.first && c.ep >= 3 && beatQuestCoachAlly(c) && c.b.members.length >= 2 && (c.b.hate || []).some((h) => beatQuestHateLevel(h) >= 2) },
+  { id: 'cover', one: true, t: 'ほかの仲間の|ダメージを、||代わりに|受ける技です', read: true, sel: '[data-beat-quest-techs] .bqv-tech[data-bq-cover]', when: (c) => c.first && c.ep >= 3 && beatQuestCoachAlly(c) && c.b.members.length >= 2 && beatQuestCoachSelected('[data-bq-cover]', c) },
+  { id: 'weaken', one: true, t: '敵を|弱らせる|技です。||印が付いている間、|効きます', read: true, sel: '[data-beat-quest-techs] .bqv-tech[data-bq-tone="debuff"]', when: (c) => c.first && c.ep >= 3 && beatQuestCoachAlly(c) && beatQuestCoachSelected('[data-bq-tone="debuff"]', c) },
   { id: 'kill-able', one: true, t: '撃破可能||その技で|倒せます', read: true, sel: '.bqp-pred.kill em', when: (c) => c.ep >= 2 && c.ep <= 3 && beatQuestCoachAlly(c) && c.b.log.length >= 1 }, // 第1話はクリティカルと EX を先に教える(表 SHIKUMI-HYOU.md)
   { id: 'ex-full', t: 'EX が満タン。|押すと|撃てます', tap: true, sel: '[data-beat-quest-ex-pick]', when: (c) => beatQuestCoachTurn(c) && !(c.guide && c.ep === 1) },
+  // 合体技(r1226-344・347)。2体の EX が初めて一緒に満タンになった番: 2体とも押す → 撃つ
+  { id: 'combo', t: '2体とも|満タンです。||両方|押すと、|合体技！', tap: true, later: true, sel: '[data-beat-quest-ex-pick][aria-pressed="false"]', when: (c) => beatQuestCoachTurn(c) && beatQuestExReady(c.b).length >= 2 && beatQuestCoachExPicked() < 2 },
+  { id: 'combo-fire', t: () => `「${beatQuestCoachExPicked()}体で撃つ」を|押す`, tap: true, also: 'combo', sel: '[data-beat-quest-ex-fire]', when: (c) => beatQuestCoachTurn(c) && beatQuestCoachExPicked() >= 2 },
   { id: 'ex-gauge', one: true, t: 'EX ゲージ。|叩くとたまり、|満タンで|大技を撃てます', read: true, sel: '[data-beat-quest-ex-gauge]:not([data-beat-quest-ex-gauge="0"])', when: (c) => beatQuestCoachTurn(c) && c.b.log.length >= 1 && !(c.guide && c.ep === 1) }, // 第1話は、山場の b3-gauge で教える
   { id: 'ep1-exp', t: '叩いた分だけ、|経験値が入ります', read: true, sel: '[data-beat-quest-run-result] .exps', when: (c) => c.resultStory === 1 },
-  { id: 'ep2-order', one: true, t: 'すばやさの|高い順に|動きます', read: true, sel: '[data-beat-quest-order-wide],[data-beat-quest-order]', when: (c) => c.ep >= 2 && c.ep <= 5 && beatQuestCoachTurn(c) && c.b.members.length >= 2 && c.b.log.length >= 1 }, // 仲間が入って2体になった話(r1226-347)
   // 次の話へ(第3話の入口まで): 地図を開く → 話の点 → 出発
   // 推奨の数字(通し点検 N36)。地図に初めて出た時に1回
   { id: 'map-rec', t: '総合力が|「推奨」より|高いと、|譜面が|やさしくなります', read: true, sel: '[data-beat-quest-map-card] [data-beat-quest-force]', when: (c) => c.guide && c.next >= 2 },
   { id: 'next2-spot', t: '次は|第2話を|押す', tap: true, lock: true, later: true, sel: '[data-beat-quest-story-ep="2"][data-open]:not([data-done]):not([aria-pressed="true"])', when: (c) => c.guide && c.next === 2 },
   { id: 'next2-go', t: '「出発」を|押す', tap: true, lock: true, also: 'next2-spot', sel: '.mhbq-map:has([data-beat-quest-story-ep="2"][data-open][aria-pressed="true"]) [data-beat-quest-map-go]:enabled', when: (c) => c.guide && c.next === 2 },
+  { id: 'ep3-techs', t: '戦いで使う技は、|ここで選べます', tap: true, sel: '[data-beat-quest-techs-open],[data-beat-quest-map-techs-open]', when: (c) => c.story && c.story.cleared.includes(2) },
   { id: 'next3-spot', t: '次は|第3話を|押す', tap: true, lock: true, later: true, sel: '[data-beat-quest-story-ep="3"][data-open]:not([data-done]):not([aria-pressed="true"])', when: (c) => c.guide && c.next === 3 },
   { id: 'next3-go', t: '「出発」を|押す', tap: true, lock: true, also: 'next3-spot', sel: '.mhbq-map:has([data-beat-quest-story-ep="3"][data-open][aria-pressed="true"]) [data-beat-quest-map-go]:enabled', when: (c) => c.guide && c.next === 3 },
-  { id: 'ep3-techs', t: '戦いで使う技は、|ここで選べます', tap: true, sel: '[data-beat-quest-techs-open]', when: (c) => c.story && c.story.cleared.includes(2) },
   { id: 'wpn-drop', t: '初めての武器。|装備すると、|この武器の技を|使えます', read: true, sel: '[data-beat-quest-drop-weapon]', when: (c) => !c.noGear && c.ep !== 1 },
   { id: 'drops', t: '戦利品を|1つ選ぶ', tap: '[data-beat-quest-result-drop]:not([disabled])', sel: '[data-beat-quest-result-drops]:has(.flip:not(.taken))', when: (c) => !c.noGear },
+  // 結果と地図(第4話から先)
+  { id: 'rank', t: '絵の数字が|大きいほど、|強い装備です。||Ⅰ → Ⅱ → Ⅲ', read: true, sel: '[data-beat-quest-result-drops] [data-bq-rank]:not([data-bq-rank="0"]):not([data-bq-rank="1"])', when: (c) => !c.noGear && c.resultStory >= 2 },
+  { id: 'shared-exp', t: '共有経験値は、|好きな仲間に|分けられます', read: true, sel: '[data-beat-quest-shared-exp]', when: () => true },
+  { id: 'lap', t: 'クリアした話は、|何度でも|戦えます', read: true, sel: '[data-beat-quest-story-ep="5"][data-done]', when: (c) => !!c.story && c.story.cleared.includes(5) },
   { id: 'gear', t: '拾った物は、|「装備」で|付けられます', tap: true, sel: '[data-beat-quest-gear-open]', when: (c) => !c.noGear && c.seen.includes('drops') },
   { id: 'train', t: '修行の場。|Lv を上げられます', read: true, sel: '[data-beat-quest-train][data-open]', when: () => false },
   { id: 'weekly', t: '週替わりの|強い相手です。|ダメージで|順位が付きます', read: true, sel: '[data-beat-quest-start]', when: (c) => c.story && c.story.cleared.includes(10) },
@@ -197,7 +211,7 @@ const beatQuestTutorialTarget = (sel, stepId, tapSel, full = false) => {
 //   at 指す物 / box 吹き出しの大きさ / vw・vh 見えている画面 / head 画面の頭の下の端 / keep 避ける物
 //   返す値: 押す { bubble:[左,上], arrow:[左,上], up … 矢印が下向き } / 読む { bubble:[左,上], line … 指す物とつなぐ線 }
 //   side … 左右の切り欠きの幅 [左, 右]。吹き出しは、その内側に置く
-const beatQuestGuidePlace = ({ tap, at, pad = 4, box, vw, vh, head = 0, keep = [], side: [SL, SR] = [0, 0] }) => {
+const beatQuestGuidePlace = ({ tap, at, pad = 4, box, vw, vh, head = 0, keep = [], side: [SL, SR] = [0, 0], near: NEAR = 1 }) => { // near … 読む紙を、指す物の近くへ寄せる強さ(遠くの小さな物を指す時に、線が画面を縦に横切らないように)
   const a = { l: at.left - pad, t: at.top - pad, r: at.left + at.width + pad, b: at.top + at.height + pad }, M = 8, AW = 44, AH = 40;
   const over = (x, y, w, h) => { let sum = 0; for (const k of [...keep, { ...a, w: 8 }]) { const ow = Math.min(x + w, k.r) - Math.max(x, k.l), oh = Math.min(y + h, k.b) - Math.max(y, k.t); if (ow > 0 && oh > 0) sum += k.w * ((ow * oh) / (w * h) + 0.15); } return sum; };
   const X0 = M + SL, X1 = vw - M - SR, fits = (x, y, w, h) => x >= X0 && y >= 4 && x + w <= X1 && y + h <= vh - 4, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -219,7 +233,7 @@ const beatQuestGuidePlace = ({ tap, at, pad = 4, box, vw, vh, head = 0, keep = [
   for (const x of xs) for (const y of ys) {
     if (!fits(x, y, box.w, box.h) || (y < head && y + box.h > 0)) continue;
     const dx = Math.max(0, a.l - x - box.w, x - a.r), dy = Math.max(0, a.t - y - box.h, y - a.b), mid = Math.abs(x + box.w / 2 - (a.l + a.r) / 2) / vw;
-    take(over(x, y, box.w, box.h) + (dx + dy) / Math.max(vw, vh) + (dx && dy ? 0.5 : 0) + mid * 0.1, { bubble: [x, y] });
+    take(over(x, y, box.w, box.h) + NEAR * (dx + dy) / Math.max(vw, vh) + (dx && dy ? 0.5 : 0) + mid * 0.1, { bubble: [x, y] });
   }
   if (!best) best = { bubble: [clamp(a.l, X0, Math.max(X0, X1 - box.w)), clamp(a.b + 10, 4, Math.max(4, vh - 4 - box.h))] };
   // 指す物から離れた時だけ、細い線でつなぐ
@@ -323,7 +337,7 @@ const beatQuestGuideSides = () => {
   const probe = document.createElement('i'); probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;width:0;height:0;padding-left:var(--mh-sa-left,0px);padding-right:var(--mh-sa-right,0px)'; document.body.appendChild(probe);
   const c = getComputedStyle(probe), out = [n(c.paddingLeft), n(c.paddingRight)]; probe.remove(); return out;
 };
-const BeatQuestGuideSign = ({ low = false, demo = '', at = null, tap = false, inline = false, who = '', text = '', hint = '', flash = 0, onNext = null, nextProps = null, onAsk = null, onStop = null }) => {
+const BeatQuestGuideSign = ({ low = false, demo = '', at = null, tap = false, inline = false, who = '', text = '', hint = '', flash = 0, onNext = null, nextProps = null, onAsk = null, onStop = null, near }) => {
   const ref = React.useRef(null), [box, setBox] = React.useState(null);
   // 吹き出しの本当の大きさを測ってから置く(字を大きくした端末・長い名前でも、はみ出さない)
   React.useLayoutEffect(() => {
@@ -340,7 +354,7 @@ const BeatQuestGuideSign = ({ low = false, demo = '', at = null, tap = false, in
   if (!at) return <div className="mhbq-gate"><div className={`mhbq-coach-bubble mhbq-gate-box${demo ? ` demo${wide ? ' wide' : ''}` : ''}`} role="dialog" aria-label="遊び方">{demo ? <BeatQuestNoteDemo kind={demo} /> : null}{body}</div><BeatQuestGuideQuit onAsk={onAsk} onStop={onStop} /></div>;
   const vh = at.turned ? window.innerWidth : window.innerHeight, vw = at.turned ? window.innerHeight : window.innerWidth, pad = tap ? 4 : 3, head = at.head ? at.head.top + at.head.height : 0;
   const rl = Math.max(1, at.left - pad), rt = Math.max(1, at.top - pad); // 枠は画面の中に収める
-  const p = box ? beatQuestGuidePlace({ tap, at: at.at || at, pad, box, vw, vh, head, keep: low ? [...(at.keep || []), { l: vw > vh ? side[0] : vw / 2 - 62, t: vh - 58, r: vw > vh ? side[0] + 132 : vw / 2 + 62, b: vh, w: 40 }] /* 下に出す「案内をやめる」には、決して重ねない */ : at.keep || [], side }) : null;
+  const p = box ? beatQuestGuidePlace({ tap, at: at.at || at, pad, box, vw, vh, head, keep: low ? [...(at.keep || []), { l: vw > vh ? side[0] : vw / 2 - 62, t: vh - 58, r: vw > vh ? side[0] + 132 : vw / 2 + 62, b: vh, w: 40 }] /* 下に出す「案内をやめる」には、決して重ねない */ : at.keep || [], side, near }) : null;
   return (<>
     <div key={`r${flash}`} className={`mhbq-coach-ring${tap ? flash ? ' again' : '' : ' read'}`} style={{ left: rl, top: rt, width: Math.min(vw - 1, at.left + at.width + pad) - rl, height: Math.min(vh - 1, at.top + at.height + pad) - rt }} />
     {p && p.arrow ? <i className="mhbq-coach-arrow" style={{ left: p.arrow[0], top: p.arrow[1], '--r': p.up ? '0deg' : '180deg' }}>{beatQuestCoachArrow}</i> : null}
@@ -388,6 +402,7 @@ const BeatQuestCoach = () => {
       // guide … 第1〜3話を初めて進めている人(もう進めている人・やり直しの人には縛りを出さない)
       const c = { b: b && !(run && run.ended) ? b : null, ep: run && !run.ended ? Number(run.story) || 0 : 0, resultStory: run && run.ended ? Number(run.story) || 0 : 0,
         guide: !!story && !done.includes(3) && (!done.length || tut.seen.includes('b1-go')) && (!run || run.ended || run.firstClear === true), next: done.includes(2) ? 3 : done.includes(1) ? 2 : 0,
+        first: !!run && run.firstClear === true && !run.lap && !run.replayPlan,
         boss: !!(run && Array.isArray(run.foes) && run.step === run.foes.length - 1), story, live, hold: BEAT_QUEST_GUIDE_HOLD.id, noGear: beatQuestNoGear(), seen: tut.seen, wup: !!(s.wup && s.wup.n > 0) };
       // 全部見終わったら見回りをやめる(ミハリ 12/13: 演奏中の重さ)
       if (!cur && BEAT_QUEST_TUTORIAL_STEPS.every((x) => tut.seen.includes(x.id))) { clearInterval(id); return; }
@@ -435,7 +450,7 @@ const BeatQuestCoach = () => {
   const node = (
     <div data-beat-quest-coach={step.id} data-hold={step.hold} aria-live="polite" style={{ position: 'fixed', inset: 0, zIndex: r.dlg && typeof MODAL_Z === 'object' ? MODAL_Z.dialog : 80, pointerEvents: 'none' }}>
       {r.dlg ? <style>{BEAT_QUEST_COACH_CSS}</style> : null}
-      <BeatQuestGuideSign key={step.id} at={r} low={!!step.hold} flash={flash} {...sign} />
+      <BeatQuestGuideSign key={step.id} at={r} low={!!step.hold} near={step.near} flash={flash} {...sign} />
     </div>
   );
   // 窓の中を指すときは、窓と同じ出し先へ後から出す(同じ重なりの段で後に足した物が手前になる)

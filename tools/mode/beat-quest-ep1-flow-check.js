@@ -2,6 +2,8 @@
 // ビートクエスト 第1話の3戦(--ep で第2話から先も)の教え方(r1226-344・346)を、本物の画面で通す。お話を飛ばし、演奏は「押したら、決めた成績で終わる」に替える(計算・場面・案内・保存は本物)。
 //   node tools/mode/beat-quest-ep1-flow-check.js [--pick Mocchi|Tiger|Suezo] [--size 390x844] [--rate 0.6] [--resume] [--turn] [--out <フォルダ>] [--port 8991]
 //     --ep 2 --state <json> … 第2話から先を通す(前の話の後の保存から始める)/ --save <json> … 話を終えて地図へ戻った所の保存を残す(次の話の --state に渡す)
+//     --low … 2戦目で1度ガッツを3にして、「ガッツが足りない → ためる → 戻った」を通す
+//     --both … 2戦目で1度、全員の EX を満タンにして、合体技の案内を通す
 //     --turn … 戦いの画面の「横画面」ボタンで、画面だけを回してから進む
 //     --resume … 1戦目と2戦目の後に開き直して、「続きから」で進む / --out … 案内の段ごとに止め絵を残す
 // 見張る事: 案内の段がどの相棒でも同じ順に出る / 指す物が見えている / 読み終えるまで場面が進まない / 第1話を最後まで通せる / 画面のエラーが無い
@@ -14,7 +16,8 @@ let failed = 0; const check = (name, ok, d = '') => { console.log(`${ok ? 'OK' :
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg' };
 // 出る順(演奏の頭の説明は、演奏を通らないのでここには出ない)
 const WANT = { 1: ['b1-pick', 'b1-dmg', 'b1-go', 'judge', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'crit', 'crit-how', 'super', 'super-how', 'b3-wear', 'b3-arm', 'b3-go', 'b3-gauge', 'b3-ex', 'b3-fire', 'b3-last'],
-  2: ['map-rec', 'next2-go', 'ep2-guts', 'ep2-gift'] }[EP] || [];
+  2: ['map-rec', 'next2-go', 'ep2-guts', ...(args.includes('--low') ? ['guts-low', 'guts-back'] : []), 'ep2-gift'],
+  3: ['ep3-techs', 'next3-go', 'ep2-order', ...(args.includes('--both') ? ['combo', 'combo-fire'] : [])] }[EP] || [];
 (async () => {
   let chromium; try { ({ chromium } = require('playwright')); } catch (_) { try { ({ chromium } = require(path.join(ROOT, 'tools', 'node_modules', 'playwright'))); } catch (_e) { console.log('SKIP: playwright が入っていないので確かめられません'); process.exit(0); } }
   const server = http.createServer((q, res) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; } res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); });
@@ -60,7 +63,7 @@ const WANT = { 1: ['b1-pick', 'b1-dmg', 'b1-go', 'judge', 'b2-idle', 'b2-num', '
       const on = m ? [...document.querySelectorAll('[data-beat-quest-techs] .bqv-tech:not(.rest)')].findIndex((x) => x.getAttribute('aria-pressed') === 'true') : -1, techId = m ? (m.techs.includes(id) ? id : m.techs[on]) : null, N = 40, marv = Math.round(N * Math.max(0, r - 0.1)), great = Math.round(N * 0.15), miss = Math.max(0, N - marv - great);
       [...document.querySelectorAll('[data-beat-quest-coach]')].forEach((c) => { const k = c.getAttribute('data-beat-quest-coach'), s = BEAT_QUEST_TUTORIAL_STEPS.find((x) => x.id === k); if (s && s.tap) { void beatQuestTutorialMark(s.id); if (s.also) void beatQuestTutorialMark(s.also); } }); window.dispatchEvent(new Event('mh-beat-quest-guide'));
       await beatQuestTurnDone({ judgments: { MARVELOUS: marv, GREAT: great, MISS: miss }, fullCombo: false, cleared: true, precise: 0 }, { turn: true, techId }); return techId || 'foe'; }, [sel, RATE]);
-    const got = [], bad = [], ones = {}, two = [], times = {}, t0 = Date.now(); let lastId = '', opened = 0, shots = 0, stuck = 0, held = '', turned = false;
+    const got = [], bad = [], ones = {}, two = [], times = {}, t0 = Date.now(); let lastId = '', opened = 0, shots = 0, stuck = 0, held = '', turned = false, lowed = false, idle = false;
     await open();
     for (let i = 0; i < 900 && Date.now() - t0 < 150000; i++) {
       const s = await look(); if (args.includes('--trace')) console.log(`${Math.round((Date.now() - t0) / 100) / 10}s ${JSON.stringify(s)}`);
@@ -75,14 +78,18 @@ const WANT = { 1: ['b1-pick', 'b1-dmg', 'b1-go', 'judge', 'b2-idle', 'b2-num', '
       }
       lastId = '';
       if (s.resume) { await press('[data-beat-quest-resume-yes]'); await page.waitForTimeout(500); continue; }
-      if (s.scene) { await page.waitForTimeout(200); continue; }
+      if (s.scene) { if (EP > 1) await page.evaluate(() => [...document.querySelectorAll('button')].find((x) => x.offsetParent && !x.closest('[data-beat-quest-coach]') && /^次へ/.test((x.innerText || '').trim()))?.click()); await page.waitForTimeout(200); continue; } // 初めての合体技の「編み出した!」は、次へで進む
       if (s.event) { await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')]; (b.find((x) => /^スキップ/.test(x.textContent.trim())) || b[b.length - 1])?.click(); }); await page.waitForTimeout(150); continue; }
       if (s.starter) { await press(`[data-beat-quest-starter-card="${PICK}"]`); await page.waitForTimeout(200); await press('[data-beat-quest-starter-go]'); await page.waitForTimeout(300); continue; }
       if ((s.giftGo || s.wear) && OUT && !got.includes('gift')) { got.push('gift'); await page.waitForTimeout(500); await page.screenshot({ path: path.join(OUT, `${String(++shots).padStart(2, '0')}-gift.png`) }); }
       if (s.giftGo) { await press('[data-beat-quest-gift-go]'); await page.waitForTimeout(300); continue; }
       if (s.over === 'win' && !s.ended) { if (s.drop) { await press('[data-beat-quest-drops] button'); await page.waitForTimeout(400); continue; } if (RESUME && opened < s.step + 1) { const saved = await page.evaluate(() => !!JSON.parse(localStorage.getItem('mh_beat_quest_resume_v1') || 'null')); if (saved) { opened = s.step + 1; await open(); continue; } } await press('[data-beat-quest-next],[data-beat-quest-result-next]'); await page.waitForTimeout(400); continue; }
+      if (args.includes('--low') && !lowed && s.step === 1 && s.go && !s.over) { lowed = true; await page.evaluate(() => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, members: x.battle.members.map((m) => ({ ...m, guts: 3, x: 0 })) } }))); await page.waitForTimeout(400); continue; }
+      if (args.includes('--both') && !lowed && s.step === 1 && s.go && !s.over) { lowed = true; await page.evaluate(() => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, members: x.battle.members.map((m) => ({ ...m, x: 100 })) } }))); await page.waitForTimeout(400); continue; }
+      if (!s.over && await press('[data-beat-quest-rest]')) { await page.waitForTimeout(400); continue; }
       if (EP > 1 && !s.over && await press('[data-beat-quest-ex-fire]')) { await page.waitForTimeout(400); continue; }
       if (!s.over && (s.go || s.guard)) { await page.waitForTimeout(500); if ((await look()).id) continue; await perform('[data-beat-quest-go],[data-beat-quest-guard]'); times[s.step] = (times[s.step] || 0) + 1; await page.waitForTimeout(250); continue; }
+      if ((EP > 1 || SAVE) && !idle) { idle = true; await page.waitForTimeout(700); continue; } idle = false; // 案内は少し遅れて出るので、1度待ってから
       if (EP > 1 || SAVE) { // 話の外の画面(結果・戦利品・装備・地図・入口)。人と同じに、出ている先へ進むボタンを1つ押す
         const hit = await page.evaluate(() => { const v = (q) => [...document.querySelectorAll(q)].find((x) => x.offsetParent && !x.disabled), by = (re, root = document) => [...root.querySelectorAll('button')].find((x) => x.offsetParent && !x.disabled && re.test((x.innerText || '').trim()));
           const res = document.querySelector('[data-beat-quest-run-result]'), nx = [...document.querySelectorAll('[data-beat-quest-story-ep][data-open]:not([data-done])')].find((x) => x.offsetParent);
