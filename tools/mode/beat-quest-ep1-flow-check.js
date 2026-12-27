@@ -2,6 +2,7 @@
 // ビートクエスト 第1話の3戦の教え方(r1226-344・346)を、本物の画面で通す。お話を飛ばし、演奏は「押したら、決めた成績で終わる」に替える(計算・場面・案内・保存は本物)。
 //   node tools/mode/beat-quest-ep1-flow-check.js … 相棒3体を並べて通す(約90秒)
 //   node tools/mode/beat-quest-ep1-flow-check.js [--pick Mocchi|Tiger|Suezo] [--size 390x844] [--rate 0.6] [--resume] [--turn] [--out <フォルダ>] [--port 8991]
+//     --slow 6 … 端末の速さを6分の1にして通す(遅い端末でも、止めて教える説明が抜けないか)
 //     --turn … 戦いの画面の「横画面」ボタンで、画面だけを回してから進む
 //     --resume … 1戦目と2戦目の後に開き直して、「続きから」で進む / --out … 案内の段ごとに止め絵を残す
 // 見張る事: 案内の段がどの相棒でも同じ順に出る / 指す物が見えている / 読み終えるまで場面が進まない / 第1話を最後まで通せる / 画面のエラーが無い
@@ -9,7 +10,7 @@
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs'), seeds = require('../boot/quiet-boot-seed');
 const args = process.argv.slice(2), opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d), ROOT = path.resolve(__dirname, '..', '..');
-const PICK = opt('--pick', 'Mocchi'), [W, H] = opt('--size', '390x844').split('x').map(Number), RATE = Number(opt('--rate', 0.6)), RESUME = args.includes('--resume'), OUT = opt('--out', ''), PORT = Number(opt('--port', 0));
+const PICK = opt('--pick', 'Mocchi'), [W, H] = opt('--size', '390x844').split('x').map(Number), RATE = Number(opt('--rate', 0.6)), RESUME = args.includes('--resume'), OUT = opt('--out', ''), PORT = Number(opt('--port', 0)), SLOW = Number(opt('--slow', 1));
 let failed = 0; const check = (name, ok, d = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${d ? ` — ${d}` : ''}`); if (!ok) failed++; };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg' };
 // 出る順(演奏の頭の説明は、演奏を通らないのでここには出ない)
@@ -25,7 +26,7 @@ if (!args.includes('--pick')) {
   await new Promise((r) => server.listen(PORT, r)); const url = `http://localhost:${server.address().port}/monster-hero/index.html`;
   const browser = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}); if (OUT) fs.mkdirSync(OUT, { recursive: true });
   try {
-    const page = await (await browser.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, serviceWorkers: 'block' })).newPage(), errors = []; page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
+    const page = await (await browser.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, serviceWorkers: 'block' })).newPage(), errors = []; page.on('pageerror', (e) => errors.push(String(e).slice(0, 200))); if (SLOW > 1) await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: SLOW });
     await page.route(/supabase\.co|functions\/v1/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
     // 公開の印は、この手元のブラウザに配る JS の中だけ真にする(ファイルは書き換えない)。出した時と同じ画面で見る
     await page.route(/monster-hero\/.*\.js(\?|$)/, async (route) => { const res = await route.fetch(); let body = await res.text(); const a = 'const BEAT_QUEST_RELEASE = false;'; if (body.includes(a)) body = body.replace(a, 'const BEAT_QUEST_RELEASE = true;'); await route.fulfill({ response: res, body }); });
@@ -62,10 +63,10 @@ if (!args.includes('--pick')) {
     const perform = (sel) => page.evaluate(async ([q, r]) => { const e = [...document.querySelectorAll(q)].find((x) => x.offsetParent && !x.disabled); if (!e) return ''; const b = BEAT_QUEST_STORE.get().battle, now = beatQuestTurnNow(b), id = document.querySelector('[data-beat-quest-techs] .bqv-tech[aria-pressed="true"]')?.getAttribute('data-beat-quest-tech') || '', m = now.who === 'ally' ? b.members[now.i] : null;
       const on = m ? [...document.querySelectorAll('[data-beat-quest-techs] .bqv-tech:not(.rest)')].findIndex((x) => x.getAttribute('aria-pressed') === 'true') : -1, techId = m ? (m.techs.includes(id) ? id : m.techs[on]) : null, N = 40, marv = Math.round(N * Math.max(0, r - 0.1)), great = Math.round(N * 0.15), miss = Math.max(0, N - marv - great);
       [...document.querySelectorAll('[data-beat-quest-coach]')].forEach((c) => { const k = c.getAttribute('data-beat-quest-coach'), s = BEAT_QUEST_TUTORIAL_STEPS.find((x) => x.id === k); if (s && s.tap) { void beatQuestTutorialMark(s.id); if (s.also) void beatQuestTutorialMark(s.also); } }); window.dispatchEvent(new Event('mh-beat-quest-guide'));
-      await beatQuestTurnDone({ judgments: { MARVELOUS: marv, GREAT: great, MISS: miss }, fullCombo: false, cleared: true, precise: 0 }, { turn: true, techId }); return techId || 'foe'; }, [sel, RATE]);
+      const scene = () => !!document.querySelector('[data-beat-quest-scene],[data-beat-quest-ex-show],[data-bq-plain]'); await beatQuestTurnDone({ judgments: { MARVELOUS: marv, GREAT: great, MISS: miss }, fullCombo: false, cleared: true, precise: 0 }, { turn: true, techId }); for (let i = 0; i < 100 && !scene(); i++) await new Promise((r) => setTimeout(r, 50)); /* 技の場面が出るまで待つ(台が混むと遅れる。待たずに次を押すと、人には起きない順になる) */ return techId || 'foe'; }, [sel, RATE]);
     const got = [], bad = [], times = {}, t0 = Date.now(); let lastId = '', opened = 0, shots = 0, stuck = 0, held = '', turned = false;
     await open();
-    for (let i = 0; i < 900 && Date.now() - t0 < 150000; i++) {
+    for (let i = 0; i < 900 && Date.now() - t0 < 150000 * Math.max(1, SLOW / 2); i++) {
       const s = await look(); if (args.includes('--trace')) console.log(`${Math.round((Date.now() - t0) / 100) / 10}s ${JSON.stringify(s)}`);
       if (args.includes('--turn') && !turned && s.go) { turned = true; await press('[data-rhythm-orientation-toggle]'); await page.waitForTimeout(700); continue; }
       if (s.cleared && !s.scene) break;
@@ -83,7 +84,7 @@ if (!args.includes('--pick')) {
       if (s.starter) { await press(`[data-beat-quest-starter-card="${PICK}"]`); await page.waitForTimeout(200); await press('[data-beat-quest-starter-go]'); await page.waitForTimeout(300); continue; }
       if (s.giftGo) { await press('[data-beat-quest-gift-go]'); await page.waitForTimeout(300); continue; }
       if (s.over === 'win' && !s.ended) { if (s.drop) { await press('[data-beat-quest-drops] button'); await page.waitForTimeout(400); continue; } if (RESUME && opened < s.step + 1) { const saved = await page.evaluate(() => !!JSON.parse(localStorage.getItem('mh_beat_quest_resume_v1') || 'null')); if (saved) { opened = s.step + 1; await open(); continue; } } await press('[data-beat-quest-next],[data-beat-quest-result-next]'); await page.waitForTimeout(400); continue; }
-      if (!s.over && (s.go || s.guard)) { await page.waitForTimeout(500); if ((await look()).id) continue; await perform('[data-beat-quest-go],[data-beat-quest-guard]'); times[s.step] = (times[s.step] || 0) + 1; await page.waitForTimeout(250); continue; }
+      if (!s.over && (s.go || s.guard)) { await page.evaluate(() => new Promise((done) => { let n = 0; const id = setInterval(() => { if (++n >= 4) { clearInterval(id); done(); } }, 200); })); /* 案内の見回り(0.2秒ごと)が、同じ画面の中で何度か回るまで待つ */ if ((await look()).id) continue; await perform('[data-beat-quest-go],[data-beat-quest-guard]'); times[s.step] = (times[s.step] || 0) + 1; await page.waitForTimeout(250); continue; }
       if (++stuck > 300) break; await page.waitForTimeout(150);
     }
     const end = await look(), skipped = WANT.filter((x) => !got.includes(x)), order = got.filter((x) => WANT.includes(x));

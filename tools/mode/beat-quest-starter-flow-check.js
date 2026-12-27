@@ -112,9 +112,10 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     check('③ 隊は 相棒・スエゾー・モッチー(水の相棒なので水のライガーは入らない)', saved1.party.join(',') === 'Undine,Suezo,Mocchi', saved1.party.join(','));
     await skipStory();
     await waitFor(() => !!(BEAT_QUEST_STORE.get().battle && BEAT_QUEST_STORE.get().battle.run));
-    const b1 = await page.evaluate(() => { const b = BEAT_QUEST_STORE.get().battle; const full = beatQuestFoeStats(b.run.foes[0], b.tier); return { story: b.run.story, members: b.members.map((m) => m.sp), hp: b.foe.hpMax, full: full.hpMax }; });
+    const b1 = await page.evaluate(() => { const b = BEAT_QUEST_STORE.get().battle; const full = beatQuestFoeStats(b.run.foes[0], b.tier); return { story: b.run.story, members: b.members.map((m) => m.sp), hp: b.foe.hpMax, full: full.hpMax, teach: BEAT_QUEST_LESSON3.hp[0], next: (() => { const s = BEAT_QUEST_STORE.get(), x = beatQuestRunStart({ party: beatQuestFieldParty(s.party, s.starter), boss: beatQuestStoryBossOf(2), tier: 1, seed: 11, equip: null, progression: true, ch: 1 }); return x.foe.hpMax / beatQuestFoeStats(x.run.foes[0], x.tier).hpMax; })() }; });
     check('④ 第1話の戦いは相棒1体', b1.story === 1 && b1.members.join(',') === 'Undine', JSON.stringify(b1));
-    check('④ 敵の体力は ×0.45', Math.abs(b1.hp / b1.full - 0.45) < 0.01, `${b1.hp}/${b1.full}`);
+    check('④ 第1話の1戦目の敵のライフは、教えるための数', b1.hp === b1.teach && b1.hp < b1.full, `${b1.hp} / ${b1.teach}`); // r1226-346
+    check('④ ほかの話の敵の体力は、相棒1体なら ×0.45', Math.abs(b1.next - 0.45) < 0.01, String(b1.next));
     await page.waitForTimeout(1500);
     await shot(page, '5-battle-1');
     // 勝ったことにして閉じる(勝った時と同じく進み具合の知らせを出す)→ 入口が開く → 今週のボスの札からクエストの画面へ。隊は相棒1体・入れ替えは開かない
