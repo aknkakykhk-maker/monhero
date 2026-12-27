@@ -50,6 +50,13 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-27 17:52", type:'fix', group:'rhythm', title:'モンヒロビートで、演奏が始まらずに止まることがあるのを直しました', status:'new',
+    items:[
+      '曲を選んだあと、3・2・1 が終わっても曲が鳴らず、ノーツも流れてこないことがありました。音の準備をやり直してから始まるように直しました。',
+      '音がどうしても出せないときは、止まったままにならず、「もう一度」と「曲選びへ戻る」が出ます。',
+    ],
+  },
+  {
     date: "2026-12-27 14:10", seenAliases:['fix-7oysiy'], type:'fix', group:'rhythm', status:'new', minor:true, helpId:'rhythm-dungeon', title:'ダンジョンの知らせと、曲名まわりなどの表示を直しました',
     items:[
       '■モード選び',

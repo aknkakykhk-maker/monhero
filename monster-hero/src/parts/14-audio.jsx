@@ -1859,6 +1859,13 @@ const Audio_ = (() => {
   // 「running なのに時計が止まっている」「resume しても戻らない」状態は、
   // いまのAudioContextを捨てて新しく作る以外に戻す手がない(Androidで実際に起きる)。
   // 音ゲーの演奏中だけは作り直さない(鳴っている曲のハンドルが死に、譜面とずれるため)。
+  // 演奏の前に出口が死んでいた時の直し。止まったまま(時計だけ動かない)なら作り直す。眠っている・取り上げられている出口は、押した処理の外で作り直しても
+  // iPhone では鳴らないので、次のタップで作り直す印だけ付ける。演奏・試聴が鳴っている間は何もしない(2026-12-27)
+  const healBeforeRhythm = async () => {
+    if (activeRhythmGains.size || pageHidden || !audioCtx) return false;
+    if (audioCtx.state === 'running') { await rebuildAudioCtx(); if (audioCtx && audioCtx.state === 'running') return true; }
+    healOnGesture = true; return false;
+  };
   const rebuildAudioCtx = async (quest = null) => {
     if (activeRhythmGains.size) return false;
     const old = audioCtx, resumeKey = currentKey;
@@ -2497,6 +2504,16 @@ const Audio_ = (() => {
         // autoStart:false で用意したぶんを鳴らし始める(atMs があればその位置から・無ければ頭から)。
         // すでに鳴っている・止めたあとなら何もしない(二重に鳴らさない)
         start:()=>{if(playing||stopped||naturallyEnded)return playing;return startSource(startAt);},
+        // 用意した曲を、いまの出口で鳴らせるか。用意してから鳴らすまでの数秒(幕と 3・2・1)の間に、触った時・表へ戻った時の直しが出口を作り直すと、
+        // この曲は閉じた古い出口に残る。そのまま鳴らすと、つなぐ所で失敗し、曲も譜面も 0:00 のまま止まる(2026-12-27)
+        usable:()=>!stopped&&ctx===audioCtx&&ctx.state!=='closed',
+        // 上に加えて、出口の時計が本当に進んでいるか。画面を隠している間は時計を見ない
+        clockMoves:async(limitMs=850)=>{
+          const mine=()=>!stopped&&ctx===audioCtx&&ctx.state!=='closed';
+          if(!mine())return false; if(pageHidden)return true;
+          if(ctx.state!=='running')resumeAudioCtxNoWait();
+          return await questClockMoves({current:()=>mine()&&!pageHidden},limitMs)||(pageHidden&&mine());
+        },
         questValid: quest ? canStartQuest : null,
         // 用意に成功しても、最後の確認や実際の発音までに止まることがある。
         // この番だけが発音を始められたときに限り、復帰後の確認を済んだ扱いにする。
@@ -3303,7 +3320,7 @@ const Audio_ = (() => {
     enabled,
     ambient: { kind: nvAmb.kind, clockOnClockBus: !!nvAmb.clockOnClockBus },
   });
-  return { prepareQuestClip, keepQuestClips, dropQuestParts, hasQuestClip, isQuestPartKept, isQuestNetFull: () => questNet >= QUEST_NET_MAX, questClipStart: (id) => { const c = questClips.get(id); return c && c.buffer ? c.startSec : null; }, questWholeSong: () => (questWhole ? questWhole.url : null), setBgmScene, setAmbientUnder, primeBGM, releaseSE, playSeFileAt, nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, uiBusSeList: () => [...UI_BUS_SE], setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  return { healBeforeRhythm, prepareQuestClip, keepQuestClips, dropQuestParts, hasQuestClip, isQuestPartKept, isQuestNetFull: () => questNet >= QUEST_NET_MAX, questClipStart: (id) => { const c = questClips.get(id); return c && c.buffer ? c.startSec : null; }, questWholeSong: () => (questWhole ? questWhole.url : null), setBgmScene, setAmbientUnder, primeBGM, releaseSE, playSeFileAt, nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, uiBusSeList: () => [...UI_BUS_SE], setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();
 
 // 押したボタンの種類(Audio_.uiTap に渡す名前)。画面ごとに書かず、ここ1か所で見分ける。
