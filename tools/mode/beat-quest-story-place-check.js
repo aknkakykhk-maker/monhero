@@ -65,6 +65,14 @@ const quiet = (line) => line?.bgm === '__silence_bgm__';
 const night = lines(17, 'end');
 check('第17話は窓を開けてから、座って灯台を見られると分かるまで無音', quiet(night[0]) && night[0].bq0Se?.includes('window') && /座っても/.test(night.find((row) => row.bgm && !quiet(row))?.t));
 const pause = lines(19, 'boss'), motif = lines(20, 'mid'), sea = lines(20, 'end');
+const bound = [...lines(19,'mid'),...pause].filter((row) => row.stand?.includes('npc_minion'));
+const loose = lines(19,'end');
+check('第19話で団員の足と弓をほどき、ひれには最後のひと結びが残る',
+  bound.length === 3 && bound.every((row) => row.portFx === 'binding') &&
+  loose[0]?.portFx === 'loosen' && loose[0]?.stand?.includes('npc_minion') &&
+  /足の糸.*弓から.*ひれの下には、まだ黒い結び目/.test(loose[0]?.fxText) &&
+  loose[2]?.portArt === 'port_knot' && /右の糸から/.test(loose[2]?.t) &&
+  lines(20,'boss').some(row => row.portArt === 'port_knot') && !sea.some(row => row.portArt === 'port_knot'));
 check('第19話でみゅあが黙る1行、第20話のひと休みで曲が止まる', quiet(pause.find((line) => /すぐには答えなかった/.test(line.fxText))) && quiet(motif.find((line) => /そこで止まります/.test(line.t))));
 check('第20話の勝利後は静かな1拍からミーアの「おかえり」へ', quiet(sea[0]) && sea[0].bq0Se?.includes('pearl') && sea[1]?.who === 'npc_mia' && sea[1]?.bgm === 'kaze_ga_soyogu' && seaSong.join(',') === '20');
 console.log(failed ? `\n${failed}件 NG` : '\nすべてOK'); process.exit(failed ? 1 : 0);

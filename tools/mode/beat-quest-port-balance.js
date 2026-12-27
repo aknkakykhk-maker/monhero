@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // 第2章の計測。node tools/mode/beat-quest-port-balance.js > 成績.json
+// 連勝の計測。node tools/mode/beat-quest-port-balance.js --through > 通し.json
 // 戦いは物語・クエストバトルとも本体の手番を最後まで回す。端末・通信には触れない。
 'use strict';
 const assert = require('node:assert/strict');
@@ -58,7 +59,7 @@ function setup(team, rate, seed) {
     return { party, equip: { arms, armWield, armSlots: Q.beatQuestArmSlotsAt(no), gear: { items:[] }, loadout:{} } };
   }
   function grow(no, lap, kinds) {
-    // 各話は独立に比較。前の話を終えて予定の周回数を済ませた状態から始める。
+    // 1回の勝利ぶんだけ育てる。2話ごとに周回の「今日の勝利」を戻す。
     if (lap) laps++;
     else if (no % 2) wins = 0;
     assert.equal(kinds.length,lap ? 4 : 3);
@@ -161,6 +162,41 @@ function run(plan,rate) {
     ...(k===9 ? {spout:a.filter(x=>x.story.spout).length,untied:a.filter(x=>x.story.untied).length} : {}),
     losses:a.map((x,i)=>x.story.win ? null : i+1).filter(Boolean) }));
 }
-const data = { parties, plans, results:[] };
-for (const [label,plan] of Object.entries(plans)) for (const rate of [60,80,95]) data.results.push({label,rate,episodes:run(plan,rate/100)});
+// 話ごとの比較と別に、負けた所で打ち切る。目安や半分の周回も1周ごとに戦って勝った分だけ持ち越す。
+// 同じ隊・同じ試行なら3つの周回計画で出会う相手は同じ。2周目以降は別の相手の並びにする。
+function through(plan,rate) {
+  const trials = 5, total = trials * parties.length;
+  const episodes = plan.map((laps,i) => ({ no:i+11, laps, entered:0, cleared:0, after:0, wonLaps:0 }));
+  const losses = [];
+  for (let j=0;j<trials;j++) parties.forEach((team,i) => {
+    const offset = j*1000003, c = setup(team,rate,i*7919+13+offset);
+    for (const e of episodes) {
+      e.entered++;
+      for (let n=0;n<=e.laps;n++) {
+        const seed = e.no*10000 + i*73 + n*500 + offset;
+        const result = fight(c,e.no,rate,seed,n>0);
+        if (!result.win) {
+          losses.push({trial:j+1,team:i+1,no:e.no,lap:n});
+          return;
+        }
+        if (!n) e.cleared++; else e.wonLaps++;
+        c.grow(e.no,n>0,result.kinds);
+      }
+      e.after++;
+    }
+    assert.equal(c.info().laps,sum(plan));
+  });
+  for (const [i,e] of episodes.entries()) {
+    assert.equal(e.entered,i ? episodes[i-1].after : total);
+    assert(e.entered >= e.cleared && e.cleared >= e.after);
+    assert(e.wonLaps >= e.after*e.laps && e.wonLaps <= e.cleared*e.laps);
+  }
+  assert.equal(episodes.at(-1).after + losses.length,total);
+  return {trials,total,episodes,losses};
+}
+const data = { parties, plans, results:[] }, sequential = process.argv.includes('--through');
+for (const [label,plan] of Object.entries(plans)) for (const rate of [60,80,95]) {
+  const result = sequential ? through(plan,rate/100) : {episodes:run(plan,rate/100)};
+  data.results.push({label,rate,...result});
+}
 console.log(JSON.stringify(data,null,2));

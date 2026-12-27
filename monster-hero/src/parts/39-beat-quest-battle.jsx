@@ -1133,6 +1133,18 @@ const BeatQuestPortActor = ({ b, log }) => {
   </div>;
 };
 const BEAT_QUEST_PORT_HIT_CSS = `
+/* 港の技は、白い帯が追いつく間も幅を固定する。枠の左側へ隠す分だけ動かし、3本の再配置を避ける。 */
+.mhqs.bqp[data-port-move] .hp i:is(.ghost,.cur){width:100%;transform:translateX(calc(var(--b) - 100%));animation-name:bqptLife}
+@keyframes bqptLife{to{transform:translateX(calc(var(--a) - 100%))}}
+/* 当たり始めの数字は横の下端に収める。「ノーダメージ」は数字6桁より幅の広い全角6文字。 */
+.mhqs.bqp.mhqs-ally[data-port-move] .hit-readout .num{animation-name:bqptNumber}
+.mhqs.bqp.mhqs-foe[data-port-move] .party .num.bqpt-no-hit{--bqpt-center:-50%;font:900 min(11cqw,10cqh)/1.15 sans-serif;color:#d6fcff;-webkit-text-stroke-color:#162d53;animation-name:bqptNumber}
+@keyframes bqptNumber{
+ 0%{transform:translate(var(--bqpt-center,0),var(--bqpt-center,0)) scale(1.22);opacity:0}
+ 12%{transform:translate(var(--bqpt-center,0),var(--bqpt-center,0)) scale(.86);opacity:1}
+ 24%{transform:translate(var(--bqpt-center,0),var(--bqpt-center,0)) scale(1.1)}
+ 36%,100%{transform:translate(var(--bqpt-center,0),var(--bqpt-center,0));opacity:1}
+}
 .bqpt-effect{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;z-index:2}
 .bqpt-dim{position:absolute;inset:-18px;background:radial-gradient(ellipse at 50% 55%,#1016311a 27%,#1213319c),linear-gradient(0deg,#17103744,#12203e18);pointer-events:none;animation:bqptDim 2.31s ease-in-out both}
 @keyframes bqptDim{0%,100%{opacity:0}26%,65%{opacity:.81}76%{opacity:.26}}
@@ -1165,6 +1177,8 @@ const BEAT_QUEST_PORT_HIT_CSS = `
  .mhqs.bqp[data-port-move] .bqp-hurt{bottom:12cqh}
  .mhqs.bqp[data-port-move] .bqp-hurt.all{left:7cqw;right:4cqw}
  .mhqs.bqp[data-port-move] .bqp-hurt:not(.all) .h{width:60cqw}
+ /* 潮吹きは頭上の分だけひれも低い。味方の帯の高さと下の余白を戻し、合計を照準と味方の間（上から62％）に置く。 */
+ .mhqs.bqp.mhqs-foe[data-port-move="spout"] .party .num{top:calc(100% + 16px + var(--mh-sa-bottom,0px) - 38cqh);font-size:min(26cqw,calc(110cqw / var(--bqp-n)),12cqh)}
  .mhqs.bqp[data-port-move] .hit-readout{right:6cqw;top:54%!important}
  .mhqs.bqp[data-port-move] .hit-readout .num{font-size:min(26cqw,calc(120cqw / var(--bqp-n)),15cqh)}
 }
@@ -1214,7 +1228,7 @@ const BeatQuestScene = ({ b, onDone }) => {
   const big = beatQuestSceneBig(last);
   const portLook = polish && beatQuestPortMoveLook(b, last);
   const rescue = beatQuestPortBoss(b)?.no === 20;
-  const ko = beatQuestSceneKo(b, last), floriel = portLook || polish && beatQuestFxKit() && BEAT_QUEST_BOUT.state(b) === 'ready' ? null : beatQuestFlorielScene(b,last); // 舞台で描ける時は、フロリエルもほかの子と同じ
+  const ko = beatQuestSceneKo(b, last), floriel = portLook || polish && beatQuestFxKit() && BEAT_QUEST_BOUT.state(b) === 'ready' ? null : beatQuestFlorielScene(b,last); // 舞台で描ける時は、フロリエルもほかの仲間と同じ
   // 磨きの版は構えを短くする。動き・音・数字を同じ割合で速めるので、当たる瞬間はずれない(専用の音が溜めから1本のフロリエルはそのまま)
   const spd = polish && !floriel ? BEAT_QUEST_POLISH_SPD : 1;
   // 技の演出の共通の部品(バトル部)への継ぎ目。部品があるときだけ、当たる時刻・敵の絵・光をそちらに任せる。無い・使えないときは今までの場面のまま
@@ -1258,7 +1272,7 @@ const BeatQuestScene = ({ b, onDone }) => {
       const t = performance.now() - t0;
       const u = Math.max(0, Math.min(1, (t - from) / (to - from)));
       const value = Math.round(shown * (fx && fx.tally ? fx.tally.at(t - from) : u));
-      const key = shown === 0 && last.k !== 'heal' ? (u > 0 ? 'miss' : '') : value;
+      const key = shown === 0 && last.k !== 'heal' ? (u > 0 ? 'miss' : '') : portLook && value === 0 ? '' : value;
       if (numRef.current && key !== lastNumber) {
         lastNumber = key; if (fx) numRef.current.style.visibility = key === '' || key === 0 ? 'hidden' : ''; // 0 の間は出さない
         numRef.current.textContent = key === 'miss' ? (last.k === 'ally' ? '' : 'ノーダメージ') : key === '' ? '' : numText(value);
@@ -1319,7 +1333,7 @@ const BeatQuestScene = ({ b, onDone }) => {
               ? <span className="critlbl s" data-beat-quest-crit="super"><b>SUPER</b>{' '}<b>CRITICAL!</b></span>
               : <span className="critlbl n" data-beat-quest-crit="crit"><b>CRITICAL!</b></span>) : null}
             {polish && big && !last.crit && shown > 0 ? <span className="critlbl n jp"><b>パーフェクト!</b></span> : null}
-            <b className="num" ref={numRef}>0</b>
+            <b className="num" ref={numRef}>{portLook ? '' : '0'}</b>
             {polish && split.notes > 0 ? <span className="bqp-brk">ノーツ <b>{split.notes.toLocaleString()}</b> ＋ フィニッシュ <b>{split.fin.toLocaleString()}</b></span> : null}
           </div> : null}
           {polish && last.k !== 'heal' ? <p className="bqp-foe-nm">{b.foe.name}</p> : null}
@@ -1338,7 +1352,7 @@ const BeatQuestScene = ({ b, onDone }) => {
                 </div>
               );
             })}
-            <b className="num" ref={numRef}>0</b>
+            <b className={portLook && shown === 0 ? 'num bqpt-no-hit' : 'num'} ref={numRef}>{portLook ? '' : '0'}</b>
           </div>
         ) : null}
       </div>
@@ -2253,6 +2267,14 @@ const BeatQuestPortKnot = ({ aim, pull = false }) => (
     </g>
   </g>
 );
+const BeatQuestPortThreads = () => (
+  <g fill="none" strokeLinecap="round">
+    {BEAT_QUEST_PORT_STRANDS.map((d,i) => <g key={d} data-port-thread={i ? 'bow' : 'feet'}>
+      <path d={d} pathLength="1" stroke="#29142e" strokeWidth="13" />
+      <path d={d} pathLength="1" stroke="#ce76ae" strokeWidth="4" />
+    </g>)}
+  </g>
+);
 const BeatQuestPortSign = ({ foe, lit }) => {
   const p = foe.port;
   if (p.no === 20 && p.untied && !p.rest) return null;
@@ -2270,9 +2292,7 @@ const BeatQuestPortSign = ({ foe, lit }) => {
       <path d="M103 869Q169 840 256 858T397 891M620 859Q719 836 775 866T902 887" fill="none" stroke={foe.el === 'water' ? '#94faff' : '#c6ffdd'} strokeWidth="7" />
       <path d="M211 903q52 17 104 9M694 901q40 14 91 15" fill="none" stroke="#ffffffb0" strokeWidth="5" />
     </g>,
-    19: () => foe.hp > 0 ? <g fill="none" strokeLinecap="round">
-      {BEAT_QUEST_PORT_STRANDS.map(d => <g key={d}><path d={d} stroke="#29142e" strokeWidth="13" /><path d={d} stroke="#ce76ae" strokeWidth="4" /></g>)}
-    </g> : null,
+    19: () => foe.hp > 0 ? <BeatQuestPortThreads /> : null,
     20: () => p.untied ? <g stroke="#b4f6ff" strokeWidth="7" fill="#65d4ff55"><circle cx="773" cy="702" r="67" /><circle cx="868" cy="607" r="31" /></g> : <BeatQuestPortKnot aim={p.rest} />,
   }[p.no];
   return sign ? <svg className="bqpt-sign" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax meet" aria-hidden="true">{sign()}</svg> : null;
@@ -2312,14 +2332,19 @@ const BEAT_QUEST_PORT_BATTLE_CSS = `
    高い縦は手前の2体を左に寄せ、低い縦は左から予測・仲間・敵の順。 */
 .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-foe-art.bqfl{width:var(--z);height:var(--z)}
 @container bqcamp (min-height:656px) and (max-aspect-ratio:1/1){
- .bqp-main[data-port-boss] .bqp-field .bqp-foe-art.bqfl{left:min(calc(100cqw - var(--z)),calc(66cqw - var(--z)/2))}
+ /* 足元を保ち、前へ出た時の拡大も含めて頭と耳がライフの下に収まる大きさにする。 */
+ .bqp-main[data-port-boss] .bqp-field .bqp-foe-art.bqfl{--z:min(calc(var(--s)*1cqh),97cqw,calc(var(--ft)*1cqh - 47px));left:min(calc(100cqw - var(--z)),calc(66cqw - var(--z)/2))}
+ .bqp-main[data-port-boss] .bqp-field.foeturn .bqp-foe-art.bqfl{--z:min(calc(var(--s)*1cqh),93cqw,calc(var(--ft)*1cqh - 60px));left:min(calc(99cqw - var(--z)*1.03),calc(66cqw - var(--z)/2))}
  .bqp-main[data-port-boss] .bqp-field .bqp-allies :is(.p1,.p2){height:21cqh;width:22cqw;bottom:10cqh}
  .bqp-main[data-port-boss] .bqp-field .bqp-allies .p1{left:40cqw;bottom:21cqh}
  .bqp-main[data-port-boss] .bqp-field .bqp-allies .p2{left:55cqw;bottom:12cqh}
- .bqp-main[data-port-boss] .bqp-field .bqp-allies .p0{width:43cqw;height:45cqh;bottom:9cqh}
- .bqp-main[data-port-boss="14"] .bqp-field .bqp-foe-art.bqfl{--z:min(69cqh,64cqw);top:16cqh;left:calc(99cqw - var(--z))}
+ .bqp-main[data-port-boss] .bqp-field .bqp-allies .p0{width:43cqw;height:min(45cqh,calc(91cqh - 152px));bottom:9cqh}
+ .bqp-main[data-port-boss="14"] .bqp-field .bqp-foe-art.bqfl{--z:min(69cqh,64cqw);top:max(55px,16cqh);left:calc(99cqw - var(--z))}
+ .bqp-main[data-port-boss="14"] .bqp-field.foeturn .bqp-foe-art.bqfl{--z:min(69cqh,63cqw);top:max(65px,16cqh);left:calc(98cqw - var(--z))}
  .bqp-main[data-port-boss="14"] .bqp-field .bqp-allies .p2{left:44cqw;bottom:2cqh}
- .bqp-main[data-port-boss] .bqp-field .bqp-order{left:33cqw;right:auto;gap:2px}
+ .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-order{left:auto;right:5px;flex-direction:column;gap:1px}
+ .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-order img{width:23px;height:23px}
+ .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-order :is(.now img,img.now){width:30px;height:30px}
  .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-pred{display:flex;flex-wrap:wrap;bottom:1cqh;left:6px;right:auto;max-width:52cqw;gap:1px 4px;align-items:center;text-align:left}
  .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-pred small i{display:none}
  .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-pred b{font-size:min(25px,calc(184px/var(--n)))}
@@ -2330,23 +2355,47 @@ const BEAT_QUEST_PORT_BATTLE_CSS = `
  .bqv-camp .bqp-main[data-port-boss] .bqv-panel{gap:3px;padding-block:3px max(4px,var(--mh-sa-bottom,0px))}
  .bqv-camp .bqp-main[data-port-boss] .bqv-techs{row-gap:3px}
  .bqv-camp .bqp-main[data-port-boss] .bqv-tech:has(>.arm):not(.rest){padding-block:3px}
- .bqv-camp .bqp-main[data-port-boss] .bqp-field:not(.foeturn) .bqp-foe-art.bqfl{--z:min(36cqw,calc(100cqh - 64px));left:calc(98cqw - var(--z));top:calc(99cqh - var(--z))}
- .bqv-camp .bqp-main[data-port-boss] .bqp-field:not(.foeturn) .p0{left:32cqw;width:32cqw;height:min(56cqh,calc(100cqh - 72px));bottom:1cqh}
- .bqv-camp .bqp-main[data-port-boss] .bqp-field:not(.foeturn) .bqp-order{top:48px;left:38cqw}
- .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-order img{width:18px;height:18px}
- .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-order :is(.now img,img.now){width:23px;height:23px}
- .bqv-camp .bqp-main[data-port-boss] .bqp-field:not(.foeturn) .bqp-sub{top:47px;gap:0}
- .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-sub .bqp-next{margin-top:1px;padding:1px 5px;line-height:1.05;row-gap:0}
- .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-sub .bqp-next img{width:15px;height:15px}
- .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-sub .bqp-next strong{font-size:13px}
- .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-pred{left:4px;bottom:2px;right:auto;text-align:left;align-items:flex-start;flex-flow:column nowrap;gap:0;max-width:33cqw}
- .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-pred em{position:absolute;top:0;left:43px;padding:0 3px;border-width:1px;font-size:10px;line-height:1.1}
- .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-pred b{font-size:min(19px,calc(149px/var(--n)));line-height:1.12}
- .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-pred small{font-size:10px;line-height:1.13}
- .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-pred .x{display:contents}
- .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-pred small.cr{white-space:normal;text-wrap:balance;max-width:32cqw;word-break:keep-all;letter-spacing:-.02em}
- .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-pred small.cr strong{margin-left:1px;font-size:12px}
- .bqv-camp .bqp-main[data-port-boss] .bqp-field.foeturn .bqp-foe-art.bqfl{--z:min(40cqw,calc(100cqh - 73px));top:calc(100cqh - var(--z) - 22px);left:calc(66cqw - var(--z)/2)}
+ .bqv-camp .bqp-main[data-port-boss] .bqp-mem{padding-block:2px}
+}
+/* 隊や武器の札が高い時も含め、戦場そのものの高さで切り替える。 */
+@container bqpf (max-height:294px){
+ /* EX満タンのときも押す面は保つ。左上に戦数と次の攻撃、右上に行動順。弱体の印は空きに応じて下の行へ。 */
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-plate .nm>b{--fs:16px}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-plate .hpn b{font-size:16px}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-allies :is(.p1,.p2){display:none}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-sub .bqp-next :is(b,.bqv-dan){display:none}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-sub>.tag [data-beat-quest-el] svg{height:13px}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-pred small i{display:none}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-foe-art.bqfl{--z:min(36cqw,calc(100cqh - 72px));left:calc(98cqw - var(--z));top:calc(99cqh - var(--z))}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field:not(.foeturn) .p0{left:32cqw;width:32cqw;height:min(56cqh,calc(100cqh - 72px));bottom:1cqh}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field:not(.foeturn):has(.bqp-sub>.tag) .p0{height:min(56cqh,calc(100cqh - 85px))}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-order{top:46px;left:auto;right:5px;flex-direction:row;gap:1px}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-order img{width:18px;height:18px}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-order :is(.now img,img.now){width:23px;height:23px}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-sub{left:6px;right:88px;top:47px;max-width:none;flex-flow:row wrap;align-items:center;gap:1px 4px}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-sub>.steps{order:-2;gap:4px}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-sub>.tag{position:static;padding:0 3px;white-space:nowrap;font-size:10px;line-height:1.3}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-sub .bqp-next{order:-1;display:flex;max-width:none;align-items:center;gap:3px;margin:0;padding:0 6px;line-height:1}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-sub .bqp-next small i{display:none}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-sub .bqp-next img{width:15px;height:15px}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-sub .bqp-next strong{font-size:13px}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-pred{display:flex;justify-content:flex-start;left:4px;bottom:2px;right:auto;text-align:left;align-items:flex-start;flex-flow:column nowrap;gap:0;max-width:33cqw}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-pred em{position:absolute;top:0;left:43px;padding:0 3px;border-width:1px;font-size:10px;line-height:1.1}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-pred b{font-size:min(19px,calc(149px/var(--n)));line-height:1.12}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-pred small{font-size:10px;line-height:1.13}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-pred .x{display:contents}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-pred small.cr{white-space:normal;text-wrap:balance;max-width:32cqw;word-break:keep-all;letter-spacing:-.02em}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-sub:has(.tag)~.bqp-pred small.cr{white-space:nowrap;max-width:none}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-pred small.cr strong{margin-left:1px;font-size:12px}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field.foeturn .bqp-sub{left:10px;right:6px;top:47px;max-width:none;flex-flow:row;justify-content:flex-end}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field.foeturn .bqp-sub>.steps{position:absolute;left:-7px;top:0;flex-direction:column}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field.foeturn .bqp-sub>.tag{position:static}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field.foeturn .bqp-order{top:70px;right:4px;left:auto;flex-direction:column;gap:1px}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field.foeturn .p0{bottom:18cqh;height:50cqh}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field.foeturn .bqp-next.now{bottom:0;padding:1px 10px}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field.foeturn .bqp-next.now strong{font-size:20px}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field.foeturn .bqp-next.now img{width:24px;height:24px}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field.foeturn .bqp-foe-art.bqfl{--z:min(40cqw,calc(95cqh - 72px));top:calc(100cqh - var(--z) - 22px);left:calc(66cqw - var(--z)/2)}
 }
 @media(max-width:359px){.bqv-mast .bqpt-cue small{font-size:10px;letter-spacing:-.04em}}
 @media(prefers-reduced-motion:reduce){.bqpt-aim{animation:none}}
