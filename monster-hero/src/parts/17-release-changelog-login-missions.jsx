@@ -1404,6 +1404,7 @@ const PLAYER_COMPENSATION_GIFTS = [
     markSalt: '81d064b699cb4ee3bcde9452f8597460',
     playerMarks: [
       '8237349e4f15e17f5024a7d3a21ea8e29530ce6e19c9920a92b95873ab8a8c46',
+      '5652f0dc5cbf6d5e448f8c1f762078a89fcc064779de16ae74fbfab89857567a',
     ],
     title: 'お詫びのしるし',
     description: 'セッション券についてのお詫びです。ご迷惑をおかけしました。',
