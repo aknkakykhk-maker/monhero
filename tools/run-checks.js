@@ -564,6 +564,7 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
 
   const times = readTimes();
   const hitAreas = new Set();
+  const wordRank = new Map();     // 語だけで当たった後に「変えた行の名前を見ている」と分かった検査 -> 語だけの時の順位
   const identSkipped = new Set(); // 変えた行に関わらないので選ばなかった検査(数だけ出す)
   // 選ばれた理由の種類(2026-12-05 r1205-033: 手元で回すか CI に回すかを分けるのに使う)と、名指しで読まれたファイルの読み手の数
   const kind = new Map();
@@ -604,6 +605,7 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
       if (touched) {
         const hit = [...(deps.identNames.get(f).get(c) || [])].find(n => touched.has(n));
         if (!hit) { if (!reasons.has(c)) identSkipped.add(c); continue; }
+        if (kind.get(c) === 'token') wordRank.set(c, rank.get(c)); // 上限の数え方では、語だけで当たった時の順位のまま
         reasons.set(c, `変えた所に関わる名前 ${hit} を見ている（${f}）`); rank.set(c, 0.5); kind.set(c, 'ident');
         continue;
       }
@@ -613,6 +615,7 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
       const matched = tokenIndex.filter(x => x.t.has(token));
       for (const x of matched) {
         hitAreas.add(x.area);
+        if (wordRank.has(x.c)) { if (matched.length < wordRank.get(x.c)) wordRank.set(x.c, matched.length); continue; }
         if (!reasons.has(x.c) || matched.length < rank.get(x.c)) { reasons.set(x.c, `${token}（${f}）`); rank.set(x.c, matched.length); kind.set(x.c, 'token'); }
       }
     }
@@ -643,15 +646,17 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
     kind.set(c, costly ? 'costlyAlways' : 'always');
   }
   const mustList = [...must].filter(c => !required.includes(c)).sort();
+  const capRank = c => (wordRank.has(c) ? wordRank.get(c) : rank.get(c));
   const rest = [...reasons.keys()].filter(c => !required.includes(c) && !must.has(c))
-    .sort((a, b) => (rank.get(a) - rank.get(b)) || ((kind.get(b) === 'ident') - (kind.get(a) === 'ident')) || a.localeCompare(b));
+    .sort((a, b) => (capRank(a) - capRank(b)) || a.localeCompare(b));
   // 上限(--limit)から引くのは必須検査だけ。いつも回す短い検査と、上の must(確実に要るもの)は数に入れない
-  // 変えた行の名前を見ている検査は、変更の多い束で上限を超えても落とさない(2026-12-27)
-  const room = wide ? rest.length : Math.max(0, limit - (core ? areas.get('required').length : 0), rest.filter(c => kind.get(c) === 'ident').length);
-  const picked = [...required, ...mustList, ...rest.slice(0, room)];
+  const room = wide ? rest.length : Math.max(0, limit - (core ? areas.get('required').length : 0));
+  // 変えた行の名前を見ている検査は、変更の多い束で上限を超えても落とさない。上限の中へ割り込ませると別の検査が押し出されるので、上限の外に足す(2026-12-27)
+  const inRoom = rest.filter((c, i) => i < room || kind.get(c) === 'ident');
+  const picked = [...required, ...mustList, ...inRoom];
   for (const c of picked) identSkipped.delete(c);
   const forceBroad = new Set([...kind].filter(([c, k]) => k === 'force' && !forcedSpecific.has(c)).map(([c]) => c));
-  return { picked, reasons, core, dropped: rest.length - Math.min(room, rest.length), identSkipped: identSkipped.size, kind, readers, rank, forceBroad, reads, forcedSpecific };
+  return { picked, reasons, core, dropped: rest.length - inRoom.length, identSkipped: identSkipped.size, kind, readers, rank, forceBroad, reads, forcedSpecific };
 }
 
 // どの parts を変えても当たる FORCE_CHECKS の決まり(parts の半分より多くに当たる)か(2026-12-06)。

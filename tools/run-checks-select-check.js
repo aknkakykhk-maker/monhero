@@ -210,6 +210,9 @@ ck('run-checks-deps.js を変えたら、この検査が選ばれる', own);
   const night = new Set(rc.nightlyOnly(p.picked, p.kind, Object.fromEntries(seen.map(c => [c, 300])), p.reads, p.forcedSpecific));
   const gone = seen.filter(c => !p.picked.includes(c) || night.has(c));
   ck(`変えた行の名前を見ている検査は、上限を超えても落ちず、夜へも送られない(${seen.length}本)`, line > 0 && seen.length === 90 && !gone.length, `${gone.length}本: ${gone.slice(0, 6).join(', ')}`);
+  // その分が上限の中へ割り込むと、語の当たりで選ばれていた別の検査が押し出される(2026-12-27 に送る前に見つけた。混ぜた変更70件のうち36件)
+  const before = rc.planForChanges([pic, f], areas, false, 60, { ...fake, ident: new Map() }, new Map()).picked, out = before.filter(c => !p.picked.includes(c));
+  ck(`変えた行の名前を見ている検査を足しても、それまで選ばれていた検査が1本も外れない(${before.length}本)`, before.some(c => !seen.includes(c) && p.kind.get(c) === 'token') && !out.length, `${out.length}本: ${out.slice(0, 6).join(', ')}`);
 }
 
 // 重い検査(実測 60 秒超)は公開では回さず夜だけ(2026-12-08 r1207-012 追記3 案3)。残す物は重くても公開で回す
