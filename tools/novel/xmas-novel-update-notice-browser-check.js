@@ -68,7 +68,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       if (await page.evaluate(() => !!document.querySelector('[data-update-notice]'))) return;
       const open = await page.evaluate(() => {
         const any = !!document.querySelector('[data-story-stage],[aria-modal="true"],[role="dialog"]');
-        const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && !x.closest('[data-update-notice]') && /^(スキップ|受け取る|閉じる|あとで読む|あとで|あとでやる|今はいい|いまはいい|今は見ない|(?:分|わ)かった！?|OK|確認|次へ|×|✕)$/.test(((x.innerText || '').trim().split('\n')[0] || x.getAttribute('aria-label') || '').trim()));
+        const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && !x.closest('[data-update-notice]') && /^(スキップ|受け取る|確認|閉じる|あとで読む|あとで|あとでやる|今はいい|いまはいい|今は見ない|(?:分|わ)かった！?|OK|次へ|×|✕)$/.test(((x.innerText || '').trim().split('\n')[0] || x.getAttribute('aria-label') || '').trim()));
         if (b) b.click();
         return { any, hit: !!b };
       });
