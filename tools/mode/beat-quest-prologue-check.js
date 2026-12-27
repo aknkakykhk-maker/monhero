@@ -72,5 +72,5 @@ const silent = pro.findIndex(l=>l.bq0Amb==='none');
 assert.ok(silent>pro.findIndex(l=>l.bq0Motion==='silence'));
 assert.ok(!pro.slice(silent).some(l=>l.bq0Se||l.bgm));
 assert.ok(!pro.slice(silent).some(l=>l.fxText?.includes('鍵を回した')));
-assert.ok(app.includes("if (bq0Sound?.music === '__silence_bgm__')")&&app.includes('beatQuestPrologueNo(eventReplay?.id) > 0'));
+assert.ok(app.includes("if ((bq0Sound || bqStorySound)?.music === '__silence_bgm__') return '__silence_bgm__';")&&app.includes("const bq0AudioRoute = typeof beatQuestPrologueNo === 'function' && beatQuestPrologueNo(eventReplay?.id) > 0;")&&app.includes('beatQuestPrologueNo(eventReplay?.id) > 0'));
 console.log(`第0章${pro.length}行・3つの回想・第1話の戦いの間・声の順番・無音 OK`);

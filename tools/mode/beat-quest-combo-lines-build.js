@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// 合体技の台詞の部品(monster-hero/src/parts/39-beat-quest-combo-lines.jsx)を、台詞の資料(COMBO-LINES.md・COMBO-LINES-2.md)から作る。文は資料だけを直す。
-//   node tools/mode/beat-quest-combo-lines-build.js <COMBO-LINES.md> <COMBO-LINES-2.md>
+// 合体技の台詞の部品(monster-hero/src/parts/39-beat-quest-combo-lines.jsx)を、台詞の資料 docs/spec/BEAT_QUEST_COMBO_LINES.md から作る。文は資料だけを直す。
+//   node tools/mode/beat-quest-combo-lines-build.js [ほかの資料.md …]
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const P = path.resolve(__dirname, '..', '..', 'monster-hero', 'src', 'parts');
@@ -22,7 +22,8 @@ const parse = (text, c) => { // 「だれ「文」」と(しぐさ)の並び
   }
   return rows;
 };
-for (const f of process.argv.slice(2)) for (const part of fs.readFileSync(f, 'utf8').split(/^### /m).slice(1)) {
+const FILES = process.argv.length > 2 ? process.argv.slice(2) : [path.resolve(__dirname, '..', '..', 'docs', 'spec', 'BEAT_QUEST_COMBO_LINES.md')];
+for (const f of FILES) for (const part of fs.readFileSync(f, 'utf8').split(/^### /m).slice(1)) {
   const name = (/「(.+?)」/.exec(part.split('\n')[0]) || [])[1], c = byName.get(name); if (!c) { bad.push(`名前が表に無い: ${part.split('\n')[0]}`); continue; }
   const first = [...part.matchAll(/^- (.+)$/gm)].flatMap((m) => parse(m[1], c)), short = (/^短い: (.+)$/m.exec(part) || ['', ''])[1].split(/(?<=[」))])\//).filter(Boolean).map((x) => parse(x, c));
   if (!first.length || !short.length) bad.push(`文が足りない: ${name}`); if (out[c.id]) bad.push(`2つある: ${name}`); out[c.id] = JSON.parse(JSON.stringify([first, short]).split(c.name).join('{名}')); // 名前は 39-beat-quest-combo.jsx の表だけに置く
