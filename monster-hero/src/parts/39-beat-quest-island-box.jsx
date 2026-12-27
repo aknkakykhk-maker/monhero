@@ -30,7 +30,7 @@ const beatQuestIslandBoxLine = (kind, s, line) => {
   if (kind === 'cape') {
     if (ready) return ['みゅあ', '……あっ！ チェレ！'];
     if (s.opened === 7) return ['あつ', line.t];
-    if (s.opened) return ['ミーア', ['ラン！', 'リ！', 'ラ！', 'リ！', 'ラン！', 'リ！'][s.opened - 1] + '　' + ['ひとつ目の石が上がったわ。', 'ふたつ目。次は少し高くね。', 'あら、また薬草がひとつ。', 'もう半分、海に道ができたわ。', 'ここまでみんな、薬草ね。', 'もうすぐ向こうの岸ね。'][s.opened - 1]];
+    if (s.opened) return ['ミーア', ['ラン！', 'リ！', 'ラ！', 'リ！', 'ラン！', 'リ！'][s.opened - 1] + '　' + ['一つ目の石が上がったわ。', '二つ目。次は少し高くね。', 'あら、また薬草が一つ。', 'もう半分、海に道ができたわ。', 'ここまでみんな、薬草ね。', 'もうすぐ向こうの岸ね。'][s.opened - 1]];
     return ['ミーア', '今度は鈴の音に合わせて、低い台から順にね。'];
   }
   if (kind === 'lesson') return ready ? ['あつ', 'おっ、今度は指が届くよ！'] : ['みゅあ', s.tip ? '茎をもうちょっと、あつのほうへ！' : '茎を手前に向けてみよ！ あつの指、届くかな？'];
@@ -132,8 +132,8 @@ const BEAT_QUEST_ISLAND_BOX_CSS = `
 [data-bq-box] button:active:not(:disabled){transform:translateY(2px)}
 [data-bq-box] img{display:block;object-fit:contain;width:100%;height:100%;user-select:none;pointer-events:none}
 .bqi-room{width:min(100%,1260px);height:100%;min-height:0;margin:auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
-.bqi-head,.bqi-desk{background:var(--bqi-wood);padding-inline:max(12px,var(--mh-sa-left,env(safe-area-inset-left,0px))) max(12px,var(--mh-sa-right,env(safe-area-inset-right,0px)))}
-.bqi-head{display:flex;gap:8px;align-items:center;justify-content:center;border-bottom:2px solid #cea457;padding-block:calc(8px + var(--mh-sa-top,env(safe-area-inset-top,0px))) 8px;color:#fff4cf;text-shadow:0 2px #291607}
+.bqi-head,.bqi-desk{background:var(--bqi-wood);padding-inline:max(12px,var(--mh-sa-left,0px)) max(12px,var(--mh-sa-right,0px))}
+.bqi-head{display:flex;gap:8px;align-items:center;justify-content:center;border-bottom:2px solid #cea457;padding-block:calc(8px + var(--mh-sa-top,0px)) 8px;color:#fff4cf;text-shadow:0 2px #291607}
 .bqi-head img{width:36px;height:36px}
 .bqi-head span{color:#ffda83;margin-left:12px;font-size:15px}
 .bqi-stage{position:relative;overflow:hidden;min-height:0;container-type:size}
@@ -155,14 +155,14 @@ const BEAT_QUEST_ISLAND_BOX_CSS = `
 .bqi-approach{position:relative;flex:1;pointer-events:none}
 .bqi-sea{position:absolute;left:50%;top:100%;transform:translate(-50%,-46%);width:max(100cqw,175cqh);aspect-ratio:1;background-size:cover}
 .bqi-sea>div{position:absolute;inset:0;background-size:cover;mask-image:linear-gradient(90deg,transparent 41%,#000 43.6%,#000 55.6%,transparent 58%);transition:clip-path .24s ease-out}
-.bqi-eight{position:relative;margin-inline:max(3%,var(--mh-sa-left,env(safe-area-inset-left,0px))) max(3%,var(--mh-sa-right,env(safe-area-inset-right,0px)));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:min(21cqw,31cqh);align-content:center;gap:18px 5px;padding:20px 9px 14px;border:2px solid #dbb269;border-radius:13px;background:var(--bqi-wood);box-shadow:0 4px #321c12,0 5px 16px #23160b80}
+.bqi-eight{position:relative;margin-inline:max(3%,var(--mh-sa-left,0px)) max(3%,var(--mh-sa-right,0px));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:min(21cqw,31cqh);align-content:center;gap:18px 5px;padding:20px 9px 14px;border:2px solid #dbb269;border-radius:13px;background:var(--bqi-wood);box-shadow:0 4px #321c12,0 5px 16px #23160b80}
 .bqi-eight button{position:relative;min-width:0;min-height:0;padding:3px;border:0;background:transparent;filter:drop-shadow(0 4px 3px #2f150c99)}
 .bqi-eight button:disabled{cursor:default}
 .bqi-eight button:not(:disabled){background:#fff0accc;outline:3px solid #885121;border-radius:13px}
 .bqi-eight span{position:absolute;top:-12px;left:-3px;min-width:26px;text-align:center;border:2px solid #fee491;border-radius:8px;background:#1a463d;color:#fff8d9;font-size:15px}
 .bqi-eight button[data-open] img{animation:bqiUp .32s ease-out}
 @keyframes bqiUp{from{transform:translateY(12px) scale(.55)}70%{transform:translateY(-5px) scale(1.04)}to{transform:none}}
-.bqi-desk{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:9px;border-top:2px solid #c19d53;padding-block:12px max(12px,var(--mh-sa-bottom,env(safe-area-inset-bottom,0px)))}
+.bqi-desk{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:9px;border-top:2px solid #c19d53;padding-block:12px max(12px,var(--mh-sa-bottom,0px))}
 .bqi-paper{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:101px;min-width:0;background:#f3e2b8 url("images/ui/beat-quest-battle/battle-foe-note.png") center/100% 100%;border:1px solid #b18f58;border-radius:6px;color:#3b2418;padding:9px 15px;box-shadow:inset 0 0 0 2px #f4e6c7}
 .bqi-paper b{font-size:14px;color:#823715}
 .bqi-paper p{margin:0;font-size:16px;line-height:1.42;overflow-wrap:anywhere}
@@ -177,18 +177,18 @@ const BEAT_QUEST_ISLAND_BOX_CSS = `
   .bqi-box{left:60%;width:min(38cqw,54cqh,320px)}
   .bqi-sea{width:max(100cqw,433cqh)}
   .bqi-eight{grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:max(44px,min(10cqw,38cqh));padding-block:15px 8px}
-  .bqi-desk{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:14px;padding-block:9px max(10px,var(--mh-sa-bottom,env(safe-area-inset-bottom,0px)))}
+  .bqi-desk{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:14px;padding-block:9px max(10px,var(--mh-sa-bottom,0px))}
   .bqi-paper{min-height:96px}
   .bqi-actions:has([data-bq-box-one]){grid-template-columns:1fr}
 }
 @container bqi (max-width:365px) or ((aspect-ratio > 1/1) and (max-width:730px)) or (max-height:355px){
-  .bqi-desk{gap:7px;padding-inline:max(7px,var(--mh-sa-left,env(safe-area-inset-left,0px))) max(7px,var(--mh-sa-right,env(safe-area-inset-right,0px)));padding-block:6px max(6px,var(--mh-sa-bottom,env(safe-area-inset-bottom,0px)))}
+  .bqi-desk{gap:7px;padding-inline:max(7px,var(--mh-sa-left,0px)) max(7px,var(--mh-sa-right,0px));padding-block:6px max(6px,var(--mh-sa-bottom,0px))}
   .bqi-paper{padding:7px 10px;min-height:94px}
   .bqi-paper p,.bqi-actions button{font-size:14px}
   .bqi-actions{gap:6px}
   .bqi-actions img{height:20px;width:20px}
   .bqi-seat,.bqi-near{font-size:13px;padding:1px 9px}
-  .bqi-head{padding-block:calc(4px + var(--mh-sa-top,env(safe-area-inset-top,0px))) 4px;font-size:14px}
+  .bqi-head{padding-block:calc(4px + var(--mh-sa-top,0px)) 4px;font-size:14px}
   .bqi-head img{width:28px;height:28px}
   .bqi-head span{margin-left:4px;font-size:14px}
 }
