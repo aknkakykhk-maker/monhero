@@ -55,7 +55,9 @@ const PLAY = async ([id, way, pct, from, sec, bgm = pct]) => {
   const r = window.__rows.filter((x) => x[0] >= t0 && x[0] < t0 + sec); if (a) a.stop(); else Audio_.stopBGM(); delete window.__mhTestLongBgmFromSec;
   return r.length < 8 ? null : { db: 10 * Math.log10(r.reduce((q, x) => q + x[1], 0) / r.length), top: Math.max(...r.map((x) => x[2])) };
 };
-const open = async (browser, steady) => {
+// 画面は1枚ずつ開く。5枚を同時に起こすと、混んだ台では起動だけで60秒を超える(測るのは、開いた物から同時に)
+let gate = Promise.resolve(); const open = (...a) => { const p = gate.then(() => openOne(...a)); gate = p.catch(() => {}); return p; };
+const openOne = async (browser, steady) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }); page.on('pageerror', (e) => must(false, '画面のエラー ' + String((e && e.message) || e).slice(0, 300)));
   await page.route((u) => u.hostname !== 'localhost' && /^https?:$/.test(u.protocol), (r) => (/\/Tone\.js$/.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'text/javascript', body: TONE, headers: { 'access-control-allow-origin': '*' } }) : r.abort()));
   await page.addInitScript(SEED, { sps: ['Mocchi', 'Tiger', 'Suezo'], book: null }); await page.addInitScript(TAP); await page.addInitScript((v) => { window.__steady = v; }, steady); await page.addInitScript(eventStorySeed());
