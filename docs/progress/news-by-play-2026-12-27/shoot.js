@@ -54,7 +54,13 @@ async function run(port, kind) {
       await size('tate');
       const row = card.locator('[data-news-row] [data-changelog-toggle]').first();
       if (await row.count()) { await row.click(); await shot('4detail', 'tate'); await card.locator('[data-changelog-fold-bottom]').first().click(); }
-      if (kind !== 'zero') { await card.locator('.mhn-playhead').click(); await top(); await shot('5after', 'tate'); }
+      if (kind !== 'zero') { // 中の題を3つだけ押した所(大きい知らせ・更新・直した所を1つずつ)
+        const press = async (l) => { await l.click(); await p.waitForTimeout(150); await card.locator('[data-changelog-fold-bottom]').first().click(); await p.waitForTimeout(150); };
+        await press(card.locator('[data-news-big] [data-changelog-toggle]').first());
+        const fix = card.locator('[data-news-fixes]>button'); if (await fix.count()) { await fix.click(); await press(card.locator('[data-news-fixes] [data-news-row] [data-changelog-toggle]').first()); }
+        for (const z of SIZES.split(',')) { await size(z); await top(); await card.evaluate(e => { const l = document.querySelector('[data-changelog-list]'); l.scrollTop += e.getBoundingClientRect().top - l.getBoundingClientRect().top - 8; }); await shot('8part', z);
+          if (await fix.count()) { await fix.evaluate(e => { const l = document.querySelector('[data-changelog-list]'); l.scrollTop += e.getBoundingClientRect().top - l.getBoundingClientRect().top - l.clientHeight * .4; }); await shot('9partfix', z); } }
+        await size('tate'); await card.locator('.mhn-playhead').click(); await top(); await shot('5after', 'tate'); }
     }
     if (kind !== 'zero') { await p.locator('.mh-changelog-tabs button', { hasText: '更新情報' }).click(); for (const z of SIZES.split(',')) { await size(z); await top(); await shot('6update', z); } }
     await size('tate'); await p.locator('.mh-changelog-tabs button', { hasText: '不具合情報' }).click(); await shot('7issue', 'tate');
