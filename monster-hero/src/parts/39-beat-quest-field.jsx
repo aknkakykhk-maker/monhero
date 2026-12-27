@@ -121,8 +121,9 @@ const BEAT_QUEST_FIELD_CSS = `
 }
 /* 技が4つになって、戦場がもっと縮んだ縦(味方の番): 奥の2体を下げて左右へ広げ、次の攻撃の帯に顔を掛けない。見込みは見出しと数を1行にし、敵の足に掛けない */
 @container bqpf (max-height:210px){
+ .bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-sub .tag{padding:0 7px}
  .bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-sub{top:47px;row-gap:2px}.bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-order{top:45px;gap:1px;--o:22px;--on:28px}
- .bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-allies .p0{--l:3cqw;--b:4cqh;--w:42cqw;--h:33cqh}.bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-allies .p1{--l:-3cqw!important;--b:27cqh;--h:21cqh}.bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-allies .p2{--l:29cqw;--b:27cqh;--h:21cqh}
+ .bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-allies .p0{--l:3cqw;--b:4cqh;--w:42cqw;--h:33cqh}.bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-allies .p1{--l:-3cqw!important;--b:23cqh;--h:19cqh}.bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-allies .p2{--l:29cqw;--b:23cqh;--h:19cqh}
  .bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-foe-art{--fb:29cqh;--fbb:29cqh;--fh:34cqh;--bh:36cqh}
  .bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-pred{--pb:2px;--pf:20px;gap:0 4px}.bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-pred small{font-size:10px;line-height:1.1}.bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-pred b{flex:0 0 auto;-webkit-text-stroke-width:4px}.bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-pred em{padding:0 6px;font-size:11px;line-height:1.3}
 }

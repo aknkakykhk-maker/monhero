@@ -230,6 +230,7 @@ const BEAT_QUEST_DAMAGE_CSS = `
  .bqd-sheet.many .lives{grid-row:2/6}.bqd-sheet.many .big{grid-row:3}.bqd-sheet.many dl{grid-column:1;grid-row:4}}
 /* 横の低い画面: 次の攻撃の札は「顔と、2行(見出し・数)」に畳んで、ダメージの札の下へ隠さない。敵は札の上に立たせる */
 @container bqcamp (max-width:700px) and (max-height:380px) and (min-aspect-ratio:1/1){.bqv-camp .bqp-sub .bqp-next{display:grid;grid-template-columns:auto auto;gap:0 4px;padding:4px 9px 3px 5px}.bqv-camp .bqp-sub .bqp-next>:is(img,canvas,.all){grid-row:1/3;align-self:center}.bqv-camp .bqp-sub .bqp-next>div>*,.bqv-camp .bqp-sub .bqp-next strong{grid-column:2;line-height:1.1}
- .bqp-main .bqp-field{--fb:33cqh;--fbb:33cqh;--fh:41cqh;--bh:45cqh}
+ .bqv-camp .bqp-sub .bqp-next .guard{position:absolute;right:8px;top:3px}.bqv-camp .bqp-sub .bqp-next .guard i{width:11px;height:15px} /* 盾の印は、見出しの行の右の端 */
+ .bqp-main .bqp-field{--fb:33cqh;--fbb:33cqh;--fh:41cqh;--bh:45cqh}.bqp-main .bqp-field.foeturn{--fb:38cqh;--fbb:38cqh;--fh:37cqh;--bh:40cqh}
  .bqv-camp .bqd-tag.def{right:4px;max-width:72cqw;--pd:18px}.bqv-camp .bqd-tag.def .t :is(img,canvas){width:22px!important;height:22px!important}}
 `;
