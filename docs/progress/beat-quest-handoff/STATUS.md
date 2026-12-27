@@ -3,6 +3,7 @@
 22:10 JST 確認 · 12月27日
 
 ## 最新状況（以下の過去の記録より優先）
+- **22:59 JST 完了**：装備アイコン全6品24枚完成。2〜6番を各4枚、番号順の5コミットでart/inboxへ追加。腕章4枚のSHA不変、追加20枚は生成原画とGit blob一致。[全コミット・引き継ぎ](https://github.com/aknkakykhk-maker/monhero/blob/1cb5daf89fa966c2360ed7be913e9ff1299b7788/tools/art-sources/beat-quest/item-icons-2026-12-27/received/HANDOFF.md)、[窓口報告](requests/pokke-item-icons-20261227-all-done.md)済み。全品公式手本を開き直し、60px・透過・造形点検済み。5体担当完了、稼働0体。ゲーム側組み込みとランク検査は担当窓口、main未変更。
 - **22:50 JST 確認**：束[#11211](https://github.com/aknkakykhk-maker/monhero/pull/11211) main `6ae499a3`、Pages52117822977 進行中（配信未確認）。大きい文字端末・ビークエ技セット[#11206](https://github.com/aknkakykhk-maker/monhero/pull/11206)等の束。効果音[#11204](https://github.com/aknkakykhk-maker/monhero/pull/11204)修正頭48a83a50 CI52114925708成功・未マージ、戦利品[#11207](https://github.com/aknkakykhk-maker/monhero/pull/11207)CI52112559490成功・未マージ、武器防具名称[#11210](https://github.com/aknkakykhk-maker/monhero/pull/11210)CI52113410091成功・未マージ。新絵の組込は未確認、公開印切・実機未確認。制作5品は継続中。
 - **22:45 JST 本人承認**：腕章4枚のまま採用、残り5品20枚を制作。6.2 Ultra 5体（指ぬき、二つ鈴、音叉、羽根守り、大盾）稼働、ぽっけ進行・独立目視点検・番号順コミット。各品の公式4段を開き直す。art/inboxのみ、main変更なし。
 - **22:27 JST 確認**：新装備アイコン1番腕章4段階完成。[絵のコミット](https://github.com/aknkakykhk-maker/monhero/commit/46a048d4e269b700b5783ca5a1ddb0eaf32e0e11)、[窓口報告](requests/pokke-item-icons-20261227-01-done.md) 渡し済み。1024角透過、縮小なし、公式4段比較・60px確認。残り5品20枚は次へ指示待ち。制作担当6.2 Ultra 1体完了、現在稼働0体、ぽっけが差分とコミットを点検。main変更なし。
