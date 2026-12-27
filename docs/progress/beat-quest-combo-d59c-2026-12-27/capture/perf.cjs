@@ -121,7 +121,7 @@ async function main(){
   const cdp=await page.context().newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
   log('Chromium',browser.version(),end,'5 repeats, alternate order, minimum per time, CPU x4, 844x390 @1.5');
-  const times=quick?[0,2400,4600]:Array.from({length:Math.ceil(Math.max(...Object.values(end))/200)},(_,i)=>200*i);
+  const times=process.env.BQ_TIMES?process.env.BQ_TIMES.split(",").map(Number):quick?[0,2400,4600]:Array.from({length:Math.ceil(Math.max(...Object.values(end))/200)},(_,i)=>200*i);
   const data=await page.evaluate(async ({times,ids,end})=>{
     const data=Object.fromEntries(ids.map(id=>[id,[]]));
     for(const t of times){
