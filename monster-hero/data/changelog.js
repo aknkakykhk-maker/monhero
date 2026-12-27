@@ -40,7 +40,7 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
-    date: "2026-12-27 15:11", type:'fix', group:'ui', minor:true, title:'タイトル画面の円盤石まわりの見え方を直しました', status:'new',
+    date: "2026-12-27 15:11", seenAliases:['fix-gi55l6'], type:'fix', group:'ui', minor:true, title:'タイトル画面の円盤石まわりの見え方を直しました', status:'new',
     items:[
       '折りたたみの端末を開いた時のような正方形に近い画面で、ロゴに円盤石がかぶって読めなかったのを直しました。',
       '「TAP TO START」のボタンに、円盤石の枠の下が隠れていたのを直しました。',
