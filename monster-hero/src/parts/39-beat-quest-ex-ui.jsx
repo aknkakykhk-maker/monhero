@@ -125,7 +125,8 @@ const BQC_CSS = `
 .bqk{display:inline-block;align-self:flex-start;padding:2px 9px;color:#fff;font:900 12px/17px inherit;font-style:normal}.bqk.atk{background:#a8281c}.bqk.mix{background:#7a4a1c}.bqk.aid{background:#205b45}
 .bqc{position:absolute;inset:0;display:flex;flex-direction:column;background:#cda777 url('images/ui/beat-quest-battle/battle-party-cloth.png') center/cover;color:#2c1a0c;overflow:hidden}
 .bqc .tabs{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 12px 0;background:#3a2517}.bqc .tabs button{min-height:44px;border:0;background:#28180e;color:#c9b68c;font-size:16px;font-weight:900}.bqc .tabs button[aria-pressed=true]{background:#ecd7ac;color:#2c1a0c;border-top:4px solid #f5cf3f}.bqc .tabs small{font-size:13px;margin-left:8px}
-.bqc .list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 12px calc(16px + var(--mh-sa-bottom,0px));display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px;align-content:start;grid-auto-rows:max-content}
+.bqc .list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 12px calc(16px + var(--mh-sa-bottom,0px))}
+.bqc .cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));grid-auto-rows:1fr;gap:8px;margin-top:8px} /* どの組も同じ幅と高さ(見つけた組だけ高くしない・r1226-260) */
 .bqc article{display:grid;grid-template-columns:38% minmax(0,1fr);min-height:96px;background:#dcc79c;border:1px solid #a78250;position:relative}
 .bqc article.on{background:#fff5dd}.bqc article.new{outline:3px solid #f5cf3f;outline-offset:-2px}.bqc article.s0{background:#b7a077;opacity:.8}
 .bqc .pic{position:relative;overflow:hidden;background:#8a7650;display:flex;justify-content:center;align-items:flex-end;padding:0;border:0}.bqc .on .pic,.bqc .s5 .pic{background:url('images/ui/beat-quest-battle/battle-bg.png') center 70%/cover}
@@ -153,14 +154,14 @@ const BeatQuestComboList = ({ st, onBack, backLabel = '装備へ', lab = '' }) =
         <div className="tabs">{[2, 3].map((n) => <button key={n} type="button" aria-pressed={size === n} onClick={() => setSize(n)}>{n}体<small>{got(n)}</small></button>)}</div>
         {book.locked ? <p className="none" role="alert">合体技の記録が読めません。記録を守るため、一覧は出していません。</p> : <div className="list" key={size}>
           <p className="how" data-beat-quest-combo-how>2体か3体の EX を同時に使うと、合体技が見つかります</p>
-          {rows.map(({ c, s, fresh }) => { const on = s === 6, names = c.sps.map((sp) => beatQuestMonName(sp)).join('×'), show = s >= 3 ? c.sps : s === 2 ? c.sps.slice(0, 1) : [];
+          <div className="cells">{rows.map(({ c, s, fresh }) => { const on = s === 6, names = c.sps.map((sp) => beatQuestMonName(sp)).join('×'), show = s >= 3 ? c.sps : s === 2 ? c.sps.slice(0, 1) : [];
             return (
               <article key={c.id} className={`s${s}${on ? ' on' : ''}${fresh ? ' new' : ''}`} data-beat-quest-combo={c.id} data-step={s}>
                 {on ? <button type="button" className="pic" aria-label={`${c.name}を見る`} onClick={() => see(c)}>{show.map((sp) => <img key={sp} src={beatQuestMonImg(sp)} alt="" loading="lazy" draggable={false} />)}<span className="see">▶ 見る</span></button>
                   : <div className="pic" aria-hidden="true">{show.length ? show.map((sp) => <img key={sp} className={s >= 5 ? '' : 'dark'} src={beatQuestMonImg(sp)} alt="" loading="lazy" draggable={false} />) : <span className="q">?</span>}{fresh ? <span className="badge">見えてきた</span> : null}</div>}
-                <div className="tx"><b>{s >= 4 ? c.name : '? ? ?'}</b>{s >= 5 ? <BeatQuestComboKind c={c} /> : null}<p>{s >= 5 ? beatQuestComboSay(c) : s >= 1 ? c.hint : ''}</p><div className="ft"><span>{on ? names : s === 5 ? `${c.sps.length}体で撃てば、編み出せます` : ''}</span><span className="dia" aria-label={`見えてきた段 ${Math.min(5, s)}/5`}>{dia(s)}</span></div></div>
+                <div className="tx"><b>{s >= 4 ? c.name : '? ? ?'}</b>{s >= 5 ? <BeatQuestComboKind c={c} /> : null}<p style={JA_WRAP_STYLE}>{s >= 5 ? beatQuestComboSay(c).split(/(\(\d+ラウンド\))/).map((x, k) => (k % 2 ? <span key={k} style={{ whiteSpace: 'nowrap' }}>{x}</span> : <React.Fragment key={k}>{jaWrap(x)}</React.Fragment>)) : s >= 1 ? c.hint : ''}</p><div className="ft"><span>{on ? names : s === 5 ? `${c.sps.length}体で撃てば、編み出せます` : ''}</span><span className="dia" aria-label={`見えてきた段 ${Math.min(5, s)}/5`}>{dia(s)}</span></div></div>
               </article>
-            ); })}
+            ); })}</div>
         </div>}
       </div>
       {play ? <BeatQuestExShow b={play.b} log={play.log} demo onDone={() => setPlay(null)} /> : null}

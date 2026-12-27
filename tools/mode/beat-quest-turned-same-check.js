@@ -8,16 +8,20 @@ const { spawn } = require('child_process');
 const arg = (k, d = '') => { const i = process.argv.indexOf(k); return i >= 0 ? process.argv[i + 1] : d; };
 const put = (over, extra) => `(async()=>{const s=BEAT_QUEST_STORE.get(),b=s.battle,last=b.run.foes.length-1;const nb={...b,over:'${over}',foe:{...b.foe,hp:0},run:{...b.run,...(${extra})}};BEAT_QUEST_SCENE_SEEN.key=beatQuestSceneKey(nb);await BEAT_QUEST_STORE.update(()=>({battle:nb,last:{won:${over === 'win'},dealt:2345,exp:120}}));})()`;
 const END = `step:last,settled:last,ended:true`;
-// 窓は、向きを替えるたびに閉じて開き直す(向きのボタンは窓の下にあり、開けたまま回す事は無い)。3つ目が、その開き直しの手
+// 窓は、向きを替えるたびに閉じて開き直す(向きのボタンは窓の下にあり、開けたまま回す事は無い)。3つ目が、閉じる手(1 は「閉じる」)・4つ目が、開き直す手(無ければ2つ目と同じ)
 // 画面の名前と、そこへ行く手(選ぶ印・「t:」は字・「js:」は画面の中で走らせる物)
 const GROUPS = {
   map: [['地図', ''], ['技セットの窓', '[data-beat-quest-map-techs-open]', 1], ['地図に戻る', 't:閉じる'], ['落ちる物の窓', 't:落ちる物', 1], ['修行の場', ['t:閉じる', '[data-beat-quest-train="c1_wheat"]']], ['クリアした話', ['js:[...document.querySelectorAll("button")].find(b=>b.innerText.trim()==="9").click()']], ['確率の窓', '[data-beat-quest-farm-odds]', 1]],
   hub: [['入口', 't:クエストへ'], ['酒場', '[data-rhythm-hub-masmon]', 1]],
-  lab: [['研究所', ['t:クエストへ', '[data-rhythm-hub-gear]']]],
+  look: [['名前の窓', ['t:クエストへ', '[data-rhythm-hub-masmon]', '[data-beat-quest-look-open=name]'], '[data-beat-quest-look-skip]', ['[data-rhythm-hub-masmon]', '[data-beat-quest-look-open=name]']], ['染める窓', ['[data-beat-quest-look-skip]', '[data-rhythm-hub-masmon]', '[data-beat-quest-look-open=dye]'], '[data-beat-quest-look-skip]', ['[data-rhythm-hub-masmon]', '[data-beat-quest-look-open=dye]']]],
+  lab: [['研究所', ['t:クエストへ', '[data-rhythm-hub-gear]']], ['防具を選ぶ', '[data-beat-quest-gear-slot=armor]'], ['持ち物', '[data-beat-quest-gear-inv-open]']],
+  lab2: [['合体技の一覧', ['js:BEAT_QUEST_STORE.update((s)=>({combo:{...s.combo,found:[beatQuestComboShown()[0].id]}}))', 't:クエストへ', '[data-rhythm-hub-gear]', '[data-beat-quest-combo-open]']]],
+  lab3: [['育てる', ['t:クエストへ', '[data-rhythm-hub-gear]', '[data-beat-quest-farm-open]']]],
+  coach: [['案内 技を選ぶ', ['js:beatQuestTutorialCache.seen.splice(beatQuestTutorialCache.seen.indexOf("ep1-pick"),1)', 'fresh:1']], ['案内 戦利品', [`js:beatQuestTutorialCache.seen.splice(beatQuestTutorialCache.seen.indexOf("drops"),1)`, `js:${put('win', `{${END},got:[],drop:['traveler_scarf','heal_flower','mu_horn'],dropTaken:''}`)}`]]],
   fight: [['戦い 味方の番', 'fresh:5'], ['戦い 効果の窓', '[data-bq-battle-effect]', 1], ['戦い 守る番', ['t:閉じる', 'js:beatQuestTurnRest()']], ['戦利品 3つ', `js:${put('win', "{drop:['kiki_ribbon_n','heal_flower','mu_horn'],dropTaken:''}")}`]],
   end: [['勝ち 選ぶ物3', ['fresh:1', `js:${put('win', `{${END},got:['bell_charm'],drop:['traveler_scarf','heal_flower','mu_horn'],dropTaken:''}`)}`]], ['勝ち 受け取った後', `js:${put('win', `{${END},got:['bell_charm','mu_horn'],drop:[],dropTaken:'mu_horn'}`)}`], ['負け', ['fresh:4', `js:${put('lose', `{${END},drop:[],dropTaken:''}`)}`]]],
   perk: [['アビリティ', 't:アビリティ']],
-  talk: [['お話', 'js:void beatQuestPlayStory("bq_ch1_ep5_start",null)']],
+  talk: [['お話 題の帯', 'js:void beatQuestPlayStory("bq_ch1_ep5_start",null)'], ['お話 台詞', ['t:次へ', 't:次へ', 't:次へ']]],
 };
 if (!process.env.BQ_SAME_GROUP) {
   // 組ごとに別のブラウザで同時に(4つまで)
@@ -54,17 +58,17 @@ if (!process.env.BQ_SAME_GROUP) {
       await page.waitForTimeout(500); }
   };
   let no = 0;
-  for (const [name, go, win] of GROUPS[group]) {
+  for (const [name, go, win, again = go] of GROUPS[group]) {
     await walk(name, go);
     for (const [w, h] of sizes) {
-      await turn(w, h, false); if (win) await walk(name, ['t:閉じる', go]); const a = await measure(), f = `${SHOTS}/${group}-${++no}-${w}x${h}`;
+      await turn(w, h, false); if (win) await walk(name, [win === 1 ? 't:閉じる' : win, again].flat()); const a = await measure(), f = `${SHOTS}/${group}-${++no}-${w}x${h}`;
       if (SHOTS) { require('fs').mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: `${f}-yoko.png` }); }
-      await turn(w, h, true); if (win) await walk(name, ['t:閉じる', go]); const b = await measure(); if (SHOTS) await page.screenshot({ path: `${f}-rot.png` });
+      await turn(w, h, true); if (win) await walk(name, [win === 1 ? 't:閉じる' : win, again].flat()); const b = await measure(); if (SHOTS) await page.screenshot({ path: `${f}-rot.png` });
       const B = new Map(b.map((x) => [x[0], x])), A = new Map(a.map((x) => [x[0], x])), diff = [];
       for (const x of a) { const y = B.get(x[0]); if (!y) diff.push(`${x[0]} 回すと無い`); else { const d = Math.max(...[1, 2, 3, 4].map((i) => Math.abs(x[i] - y[i]))); if (d > 3) diff.push(`${x[0]} ${x.slice(1)} → ${y.slice(1)}`); } }
       for (const y of b) if (!A.has(y[0])) diff.push(`${y[0]} 回した時だけ出る`);
       must(!diff.length, `${name} ${w}×${h}: 部品 ${a.length} のうち、ずれた物 ${diff.length}${diff.length ? '\n    ' + diff.slice(0, list ? 400 : 4).join('\n    ') : ''}`);
     }
-    await turn(sizes[0][0], sizes[0][1], false); if (win) await walk(name, ['t:閉じる', go]);
+    await turn(sizes[0][0], sizes[0][1], false); if (win) await walk(name, [win === 1 ? 't:閉じる' : win, again].flat());
   }
 });

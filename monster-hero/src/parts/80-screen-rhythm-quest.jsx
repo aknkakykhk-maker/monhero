@@ -2713,7 +2713,12 @@ const BEAT_QUEST_TRAVEL_CSS = `
 .mhbq-wide.mhbq-map .mhbq-map-card{max-height:calc(100% - 16px);overflow-y:auto;overscroll-behavior:contain}
 .mhbq-wide.mhbq-map .mhbq-map-card:has([data-beat-quest-train-card])>[data-beat-quest-map-continue]{display:none}
 .mhbq-wide.mhbq-map .mhbq-map-card:has([data-beat-quest-train-card]){gap:4px;padding-block:6px}.mhbq-wide.mhbq-map .mhbq-map-card:has([data-beat-quest-train-card]) .mhbq-train-options{margin:0;gap:0}
-.mhbq-wide.mhbq-map .mhbq-map-card:has([data-beat-quest-train-card])>[data-beat-quest-map-go]{position:sticky;bottom:0;z-index:1;flex-shrink:0}
+/* 紙は右の列の高さいっぱいまで使い、「修行に出る」はその一番下。上の行に重ねない(r1226-262) */
+.mhbq-wide.mhbq-map .mhbq-map-card:has([data-beat-quest-train-card]){align-self:stretch;max-height:none;min-height:0}
+.mhbq-wide.mhbq-map .mhbq-map-card:has([data-beat-quest-train-card])>:not([data-beat-quest-map-go]){flex-shrink:0}
+.mhbq-wide.mhbq-map .mhbq-map-card .bqq-tk{gap:2px;font-size:12px}.mhbq-wide.mhbq-map .mhbq-map-card .bqq-tk>span{gap:2px}.mhbq-wide.mhbq-map .mhbq-map-card .bqq-tk i{width:10px;height:10px;border-width:1px}.mhbq-wide.mhbq-map .mhbq-map-card .bqq-tk img{width:24px;height:24px}
+.mhbq-wide.mhbq-map .mhbq-map-card [data-beat-quest-train-card] .face{width:42px;height:42px;flex-basis:42px}.mhbq-wide.mhbq-map .mhbq-map-card [data-beat-quest-train-song]{margin:0;line-height:1.25}
+.mhbq-wide.mhbq-map .mhbq-map-card:has([data-beat-quest-train-card])>[data-beat-quest-map-go]{flex-shrink:0;margin-top:auto}
 /* 320px の画面では、札を詰める。札が高くなると、地図の話の印の端が隠れて押しにくい */
 @media (orientation:landscape) and (max-height:345px),(orientation:portrait) and (max-width:345px){.mhbq-wide.mhbq-map .mhbq-map-card:has([data-beat-quest-train-card]){gap:2px;padding:3px 10px}.mhbq-wide.mhbq-map .mhbq-map-card [data-beat-quest-train-card]{gap:2px 8px}.mhbq-wide.mhbq-map .mhbq-map-card [data-beat-quest-train-card] .txt small{display:none}.mhbq-wide.mhbq-map .mhbq-map-card [data-beat-quest-train-card] .face{width:34px!important;height:34px!important;flex-basis:34px}.mhbq-wide.mhbq-map .mhbq-map-card:has([data-beat-quest-train-card])>[data-beat-quest-map-go]{min-height:44px;height:44px}.mhbq-wide.mhbq-map .mhbq-map-card [data-beat-quest-train-song]{margin:0;font-size:11px;line-height:1.3}.mhbq-wide.mhbq-map .mhbq-map-card .bqq-tk{gap:4px;padding:0;font-size:11px}.mhbq-wide.mhbq-map .mhbq-map-card .bqq-tk>span{gap:2px}.mhbq-wide.mhbq-map .mhbq-map-card .bqq-tk i{width:9px;height:9px;border-width:1px}.mhbq-wide.mhbq-map .mhbq-map-card .bqq-tk img{width:22px;height:22px}}
 /* 横の幅が700まで(縦のまま回した時は高さが700まで): 札の右の列は字が1字ずつになるほど狭い。「落ちる物」を次の段へ下ろし、「出発」まで送らずに見せる */
@@ -4581,7 +4586,8 @@ const beatQuestTutorialTarget = (sel, stepId) => {
     // 結果の戦利品: 囲みは、送れる本文の見えている所まで。下の「受け取らない」を囲まない
     const pane = stepId === 'drops' ? el.closest('.mhbq-body') : null, box = pane ? viewRectOf(pane) : null;
     if (box) { const top = Math.max(shown.top, box.top), bottom = Math.min(shown.bottom, box.bottom); if (bottom - top > 24) shown = { left: shown.left, right: shown.right, width: shown.width, top, bottom, height: bottom - top }; }
-    return { left: shown.left, top: shown.top, width: shown.width, height: shown.height, bottom: shown.bottom, right: shown.right, mapSeat, dlg: !!el.closest('[role="dialog"]') };
+    const panel = el.closest('.bqv-panel'), pb = panel && viewRectOf(panel); // 吹き出しを収める欄。向きを替えた直後に欄だけ後から動くので、これも比べて描き直す
+    return { vw: viewSize().w, panel: pb ? { left: pb.left, width: pb.width } : null, left: shown.left, top: shown.top, width: shown.width, height: shown.height, bottom: shown.bottom, right: shown.right, mapSeat, dlg: !!el.closest('[role="dialog"]') };
   }
   return null;
 };
@@ -4677,8 +4683,7 @@ const BeatQuestCoach = () => {
         const r = beatQuestTutorialTarget(cur.sel, cur.id);
         const off = !r || (cur.until ? cur.until(c) : !cur.when(c));
         if (off) { void beatQuestTutorialMark(cur.id); tut.seen.push(cur.id); cur = null; setShow(null); }
-        else { setShow((o) => (o && o.step === cur && o.r.top === r.top && o.r.left === r.left && o.r.width === r.width
-          && o.r.mapSeat?.top === r.mapSeat?.top && o.r.mapSeat?.left === r.mapSeat?.left && o.r.mapSeat?.width === r.mapSeat?.width && o.r.mapSeat?.turned === r.mapSeat?.turned && o.r.mapSeat?.compact === r.mapSeat?.compact ? o : { step: cur, r })); return; }
+        else { setShow((o) => (o && o.step === cur && JSON.stringify(o.r) === JSON.stringify(r) ? o : { step: cur, r })); return; }
       }
       for (const step of BEAT_QUEST_TUTORIAL_STEPS) {
         if (tut.seen.includes(step.id)) continue;
@@ -4710,7 +4715,7 @@ const BeatQuestCoach = () => {
   const pad = 4;
   const seat = r.mapSeat;
   // 横の戦いの右の欄を指す時は、吹き出しも欄の中に収める(左の戦いの絵に出ている、敵の攻撃の数字を隠さない)
-  const box = !seat && vw > vh && r.left > vw * 0.5 ? viewRectOf(document.querySelector(step.sel)?.closest('.bqv-panel') || document.body) : null, inBox = box && box.width > 150 && box.left > vw * 0.4 ? { left: box.left + 8, width: Math.min(bw, box.width - 16) } : null;
+  const box = !seat && vw > vh && r.left > vw * 0.5 ? r.panel : null, inBox = box && box.width > 150 && box.left > vw * 0.4 ? { left: box.left + 8, width: Math.min(bw, box.width - 16) } : null;
   // 低い横の結果の戦利品: 上にも下にも空きが無いので、囲みの左(絵の上)へ置く。札と「受け取らない」にかぶせない
   const side = step.id === 'drops' && !seat && r.left > 200 && vh - r.bottom < 140 ? { left: 12, width: Math.min(bw, r.left - 28), bottom: Math.max(8, vh - r.bottom) } : null;
   const bubble = side || (seat ? { left: seat.left, width: seat.width, top: seat.top, ...(seat.compact ? { padding: '3px 6px', gap: 0 } : {}) } : { left, width: bw, ...inBox, ...(below ? { top: Math.min(vh - 96, r.bottom + 12) } : { bottom: Math.max(8, vh - r.top + 12) }) });
