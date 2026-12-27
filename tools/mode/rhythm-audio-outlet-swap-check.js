@@ -1,7 +1,7 @@
 // 曲の用意ができてから鳴らすまでの間に、音の出口が作り直されても、曲と譜面が 0:00 のまま止まらないか(2026-12-27 社長の iPhone「1回目は曲が鳴らず、ノーツも来なかった」)。
 //
 //   node tools/mode/rhythm-audio-outlet-swap-check.js      (先に node tools/build.js)
-//   MH_CHECK_ROOT=<フォルダ> で、別の版(直す前の版など)を見る
+//   MH_CHECK_OVER=<フォルダ> で、そこにあるファイルだけを差し替えて見る(直す前の版の monster-hero/index.html・game/・data/ などを置く)
 //
 // 【なぜ要るか】触った時・表へ戻った時、音の時計が止まっていると、出口を作り直して直す仕組みがある。用意を済ませた曲は古い出口に残るので、
 // そのまま鳴らすと失敗し、案内も出ずに止まっていた。初めて取り寄せる曲は試聴がまだ鳴っていないので、選んだ直後に触ると当たりやすい。
@@ -14,7 +14,8 @@
 'use strict';
 const path = require('path'), fs = require('fs');
 const { passTitle } = require('../boot/pass-boot');
-const ROOT = path.resolve(process.env.MH_CHECK_ROOT || path.join(__dirname, '../..'));
+const ROOT = path.resolve(__dirname, '../..'), OVER = process.env.MH_CHECK_OVER ? path.resolve(process.env.MH_CHECK_OVER) : '';
+const fileOf = (rel) => [OVER, ROOT].filter(Boolean).map((d) => path.join(d, rel)).find((f, i, all) => fs.existsSync(f) || i === all.length - 1);
 let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('SKIP: playwright が入っていないので確認できません'); process.exit(0); }
 const { createFakeSupabase } = require('../playbot/lib/fake-supabase.js');
 const MIME = { '.js': 'application/javascript', '.html': 'text/html', '.css': 'text/css', '.json': 'application/json', '.mp3': 'audio/mpeg', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
@@ -40,8 +41,8 @@ const main = async (browser, name, script) => {
     await c.route('**/*', async (route) => {
       const u = route.request().url(), m = u.match(/^https:\/\/sky\.test\/(.*)$/);
       if (/supabase\.co/.test(u)) return sb.handle(route); if (!m) return route.abort();
-      const rel = decodeURIComponent(m[1].split('?')[0]), f = path.join(ROOT, rel); if (late && /\.mp3$/.test(rel)) await new Promise((r) => setTimeout(r, late));
-      return (f.startsWith(ROOT) && fs.existsSync(f) && !fs.statSync(f).isDirectory() ? route.fulfill({ status: 200, body: fs.readFileSync(f), headers: { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' } }) : route.fulfill({ status: 404, body: '' })).catch(() => {});
+      const rel = decodeURIComponent(m[1].split('?')[0]), f = fileOf(rel); if (late && /\.mp3$/.test(rel)) await new Promise((r) => setTimeout(r, late));
+      return (!rel.includes('..') && fs.existsSync(f) && !fs.statSync(f).isDirectory() ? route.fulfill({ status: 200, body: fs.readFileSync(f), headers: { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' } }) : route.fulfill({ status: 404, body: '' })).catch(() => {});
     });
     await c.addInitScript(seed); await c.addInitScript(require('../boot/quiet-boot-seed').eventStorySeed());
     const p = await c.newPage(), errors = []; p.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
