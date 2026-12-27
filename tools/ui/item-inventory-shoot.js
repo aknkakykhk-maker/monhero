@@ -19,7 +19,7 @@ const BAGS = {
   few: { training_ticket: 12, skip_ticket_jo: 3, rainbow_psyche: 5, session_ticket: 2, peer_cake: 1 },
 };
 // 幅・高さ・切り欠き [上, 下, 左右]
-const SIZES = { tate: [390, 844], notch: [390, 844, 47, 34], s320: [320, 568], yoko: [844, 390], yokonotch: [844, 390, 0, 21, 47] };
+const SIZES = { tate: [390, 844], t360: [360, 780], t375: [375, 667], notch: [390, 844, 47, 34], s320: [320, 568], yoko: [844, 390], yokonotch: [844, 390, 0, 21, 47], yoko568: [568, 320] };
 const pick = (env, all) => (process.env[env] ? process.env[env].split(',') : all);
 const STATES = process.env.STATES ? JSON.parse(process.env.STATES) : [['now', null, '']];
 const live = () => {
@@ -70,6 +70,8 @@ const live = () => {
           const box = document.querySelector('[data-rfb="items"] .mh-scroll'); if (!box) return null; const b = box.getBoundingClientRect();
           const all = [...box.querySelectorAll('[data-item]')], seen = all.filter((x) => { const r = x.getBoundingClientRect(); return r.top >= b.top - 1 && r.bottom <= Math.min(b.bottom, innerHeight) + 1; });
           const cut = [...document.querySelectorAll('[data-rfb="items"] :is(b,h3,button,.own,small),[data-item-window] :is(b,p,.own,button)')].filter((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline').map((x) => x.textContent.slice(0, 16));
+          // 名前が言葉の途中で折れていないか(切れ目と切れ目の間の字が2行に分かれたら NG)
+          for (const b of document.querySelectorAll('.rfb-tile>b')) for (const w = document.createTreeWalker(b, 4); w.nextNode();) { const g = document.createRange(); g.selectNodeContents(w.currentNode); if (new Set([...g.getClientRects()].map((x) => Math.round(x.top))).size > 1) cut.push(`折れ:${b.textContent}`); }
           const wide = document.documentElement.scrollWidth > innerWidth + 1;
           return { all: all.length, seen: seen.length, screens: +(box.scrollHeight / box.clientHeight).toFixed(1), swipes: Math.ceil(Math.max(0, box.scrollHeight - box.clientHeight) / (box.clientHeight * 0.8)), box: Math.round(b.height), cut: [...new Set(cut)], wide };
         });
