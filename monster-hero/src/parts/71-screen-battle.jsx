@@ -50,8 +50,7 @@ const BATTLE_LANDSCAPE_CSS = `[data-enemy-intent],[data-enemy-intent-move],[data
 }
 /* 高さ320の画面は、選んで浮いた札が上のボタンの字にかかるので、ほかのすき間を詰めて場所を空ける */
 @media (orientation: landscape) and (max-height: 339px) and (max-width: 800px) {
-[data-battle-speed] > [data-battle-hand]:has(> div > div > [data-battle-view-button]) { padding-top: 1px; }
-[data-battle-hand] > div:has(> div > [data-battle-view-button]) { row-gap: 0; }
+[data-battle-hand] > div:has(> div > [data-battle-view-button]) { row-gap: 0; margin-bottom: 5px !important; }
 [data-battle-hand]:has([data-battle-view-button]) > div:last-child { row-gap: 3px; }
 }
 @media (orientation: landscape) and (max-height: 520px) and (min-width: 640px) and (max-width: 800px) {
