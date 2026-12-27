@@ -3,7 +3,7 @@
 //   node tools/changelog/news-board-check.js                       確かめるだけ(下の回を同時に)
 //   node tools/changelog/news-board-check.js --shots <フォルダ> [--sizes 390,320,844] [--dsf 2]   止め絵も撮る
 //   node tools/changelog/news-board-check.js --weight --sizes 390   開く重さを測る
-// 回: 390・320・360・844・568=12/22 から後を見ていない人 / few=見本の5件だけ見ていない人 / many=何か月も開いていない人(未読100件超) / minor=細かい直しの印 / unpin=留める期限が過ぎた形
+// 回: 390・320・360・844・568=12/22 から後を見ていない人 / few=見本の5件だけ見ていない人 / many=何か月も開いていない人(未読100件超) / minor=細かい直しの印 / unpin=留める期限が過ぎた形 / edge=開いたまま、留める期限とイベントの終わりをまたぐ人
 // 見ること: ① 同じ遊びは何件あっても札1枚。ホームの丸・「NEW」・各タブの数は、どれも札の枚数 ② 札を開いただけでは既読にならない。押した題の1件だけ「見た」になり、全部押した時に札の NEW と数が消える
 //   ③「直した所」のたたみにも、中に見ていない題があれば NEW ④「次の NEW」は、札の中の次の題 → 次の札。札の下の「次の NEW」は、見ていない題が残っていても次の札へ
 //   ⑤ 押した札・題が画面の上で動かない ⑥ 留める物 → イベント → 大きい知らせのある遊び → ほか ⑦ 全部ひらくと項目が全部出る(消えた物が無い) ⑧ 44px・字の切れ・横はみ出し・字の重なり・絵の欠け
@@ -19,7 +19,7 @@ const args = process.argv.slice(2);
 const val = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
 const SHOTS = val('--shots', ''), OUT = path.resolve(SHOTS || path.join(ROOT, 'tools/out/news-board'));
 process.env.SHOT_DSF = val('--dsf', '1');
-const SIZE = { 390: [390, 844], 320: [320, 568], 844: [844, 390], 568: [568, 320], 360: [360, 640], few: [390, 844], minor: [390, 844], many: [390, 844], unpin: [390, 844] };
+const SIZE = { 390: [390, 844], 320: [320, 568], 844: [844, 390], 568: [568, 320], 360: [360, 640], few: [390, 844], edge: [390, 844], minor: [390, 844], many: [390, 844], unpin: [390, 844] };
 const LAST_SEEN = '2026-12-22 00:00'; // この時刻までのお知らせは見た人、として開く(昔の既読の形で入れて、読み替えも一緒に通す)
 // few の回だけ、本物を全部見た人に、いちばん新しい所へ見本を足して配る(本物のデータは変えない)。モンヒロビート4件(新曲・更新・直した所2)・バトル1件・開催中のイベント1件
 const FEW = [['content', 'rhythm'], ['update', 'rhythm'], ['fix', 'rhythm'], ['fix', 'rhythm'], ['update', 'battle'], ['event', 'other']];
@@ -37,7 +37,7 @@ async function run(tag, port) {
   const report = { headed: false, shotNo: 0, issues: [], issueKeys: new Set(), steps: [], screens: new Map() };
   const s = await openSession({ playwright, pageUrl: `http://localhost:${port}/monster-hero/index.html`, port, out: path.join(OUT, '_bot', tag), rand: () => 0.4, persona: `news-${tag}`, report, viewport: { width: 390, height: 844 } });
   const p = s.page, errs = []; p.on('pageerror', e => errs.push(String(e.message || e)));
-  const more = { few: FEW_DATA, unpin: "\n;CHANGELOG.forEach(e => { if (e.newsPin) e.newsPin = '2026-12-23T00:00:00+09:00'; });",
+  const more = { few: FEW_DATA, edge: `${FEW_DATA}\n;(() => { const e = CHANGELOG.find(x => x.title === '${SAMPLE} 1'); e.newsPin = new Date(Date.now() + 36e5).toISOString(); })();`, unpin: "\n;CHANGELOG.forEach(e => { if (e.newsPin) e.newsPin = '2026-12-23T00:00:00+09:00'; });",
     // 細かい直し: MFバトルカードは全部、モンヒロビートは1件おきに印を付ける
     minor: "\n;CHANGELOG.forEach((e, i) => { delete e.minor; if (e.date > '2026-12-22' && (e.group === 'cardBattle' || (e.group === 'rhythm' && i % 2))) { e.minor = true; delete e.image; } });" }[tag];
   if (more) await p.route(/\/data\/changelog(?:-list)?\.js/, r => r.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, 'monster-hero/data/changelog.js'), 'utf8') + more }));
@@ -104,6 +104,13 @@ async function run(tag, port) {
     check(`${tag} 留める物 → イベント → 遊びの順`, order.every((x, i) => !i || order[i - 1] <= x), order.join(''));
     const texts = await p.evaluate(() => [...document.querySelectorAll('.mh-changelog-tabs button')].every(x => { const t = document.createRange(); t.selectNodeContents(x.childNodes[0]); const q = t.getBoundingClientRect(), r = x.getBoundingClientRect(), e = x.querySelector('em')?.getBoundingClientRect(); return q.left >= r.left && q.right <= r.right && r.height >= 44 && r.width >= 44 && !(e && e.left < q.right - .5 && e.bottom > q.top + 4); }));
     check(`${tag} タブの字と数が重ならない`, texts);
+    if (tag === 'edge') { // 開いたまま4日進める(留める期限は1時間後・イベントの終わりは3日後) → 1件押しても、並んでいる札と外の数がそろったまま。開き直すと今の時刻で数える
+      await p.evaluate(() => { const real = Date.now.bind(Date); Date.now = () => real() + 4 * 864e5; }); await p.locator('[data-news-play="battle"] .mhn-playhead').click(); await p.locator('[data-news-play="battle"] [data-news-id] [data-changelog-toggle]').first().click(); await wait(250);
+      const b = await look(), saved = b.ids.length; check('edge 期限をまたいで1件押しても、札の NEW と「NEW」・ホームの数が同じ', a.fresh > 2 && b.fresh === a.fresh - 1 && b.got.all === b.fresh && b.home === b.fresh && b.left === b.fresh && same(b.keys, a.keys), JSON.stringify({ 前: a.got, 後: b.got, 札: b.fresh }));
+      await tab('更新情報'); const u = await look(); check('edge ほかのタブの数も、並んでいる札と同じ', u.got.update === u.fresh, `${u.got.update}/${u.fresh}`);
+      await close(); await open(); const c = await look(); check('edge 開き直すと、今の時刻の数でそろう・既読は減らない', same(c.want, c.got) && c.home === c.want.all && c.fresh === c.want.all && c.ids.length <= saved, JSON.stringify(c.got));
+      check('edge JSのエラーが無い', !errs.length, errs.slice(0, 2).join(' / ')); return;
+    }
     if (tag === 'many') { check('many 未読が100件を超えても、数は札の枚数のまま', a.ids.length > 50 && a.want.all <= 20, `${a.ids.length}件・${a.want.all}枚`); }
     if (tag === 'unpin') { check('unpin 期限が過ぎたら留めない', await p.evaluate(() => !CHANGELOG_ENTRIES.some(e => newsPinned(e, Date.now())))); }
     if (tag === 'minor') {
@@ -208,6 +215,6 @@ async function run(tag, port) {
     res.writeHead(200, { 'Content-Type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
   });
   await new Promise(r => server.listen(0, r));
-  await Promise.all(val('--sizes', '390,320,360,844,568,few,minor,many,unpin').split(',').map(t => run(t, server.address().port)));
+  await Promise.all(val('--sizes', '390,320,360,844,568,few,edge,minor,many,unpin').split(',').map(t => run(t, server.address().port)));
   server.close(); console.log(bad ? `NG ${bad}件` : 'OK 全部通りました'); process.exit(bad ? 1 : 0);
 })();

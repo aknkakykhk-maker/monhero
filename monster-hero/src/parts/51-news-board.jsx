@@ -337,8 +337,9 @@ const NewsPlayCard = ({ playId, fresh, past, unread, open, onToggle, openId, fix
 // ・tab='new' は、お知らせを開いた時にまだ見ていなかった物(3つのタブの合計)だけ。ほかの2つは、そのタブの物の全部で、まだ見ていない遊びが上
 // ・見た事にするのは、押した題の1件だけ。札を開いただけでは変えない。見た物は、タブを替えるか閉じるまで同じ所に残る
 // ・細かい直し(minor)は NEW に数えないので「前の更新」に入る
+// ・openedAt=お知らせを開いた時刻。留める期限・イベントの終わりは、外の数(60-app.jsx)と同じこの時刻で見る
 // ・押した札が画面の上で動かないよう、開け閉めのたびに送りの位置を合わせる
-const NewsPlaysBoard = ({ tab, ids, unreadIds, eventCards, clock, openId, onOpen, onReadAll, onSeen, onZoom, onHelp, listRef }) => {
+const NewsPlaysBoard = ({ tab, openedAt, ids, unreadIds, eventCards, clock, openId, onOpen, onReadAll, onSeen, onZoom, onHelp, listRef }) => {
   const [askAll, setAskAll] = useState(false);
   const [openKeys, setOpenKeys] = useState(() => new Set()); // ひらいている遊びの札(いくつでも)
   const [fixOpen, setFixOpen] = useState(() => new Set()); // 「直した所」をひらいている札
@@ -348,12 +349,12 @@ const NewsPlaysBoard = ({ tab, ids, unreadIds, eventCards, clock, openId, onOpen
   const [freshIds] = useState(() => new Set(isNewTab ? ids : unreadIds[tab] || []));
   const [firstEvents] = useState(() => new Set(events));
   const { cards, pins, past } = useMemo(() => {
-    const now = Date.now(), all = isNewTab ? CHANGELOG_ENTRIES : changelogEntriesOfTab(tab);
+    const now = openedAt, all = isNewTab ? CHANGELOG_ENTRIES : changelogEntriesOfTab(tab);
     const fresh = all.filter(e => freshIds.has(e.id)), taken = freshIds;
     const byPlay = new Map();
     all.forEach(e => { if (taken.has(e.id) || newsPinned(e, now) || (isNewTab && firstEvents.has(e.id))) return; /* 開催中のイベントは、更新情報の「イベント」の札でも読める(開けばイベントの既読になる) */ const id = newsPlayOf(e); if (!byPlay.has(id)) byPlay.set(id, []); byPlay.get(id).push(e); });
     return { cards: newsCards(fresh, firstEvents, now), pins: isNewTab ? [] : all.filter(e => newsPinned(e, now) && !taken.has(e.id)), past: byPlay };
-  }, [tab, isNewTab, freshIds, firstEvents]);
+  }, [tab, isNewTab, freshIds, firstEvents, openedAt]);
   const unread = useMemo(() => new Set(Object.values(unreadIds).flat()), [unreadIds]);
   const cardNew = (card) => newsCardEntries(card).some(e => unread.has(e.id));
   const left = cards.filter(cardNew).length;

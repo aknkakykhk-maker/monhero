@@ -3763,9 +3763,12 @@ function MonsterHeroGame() {
   //   (タブを見ただけでは消さない)。タブの印の数と札の「NEW」の数は、どちらもここの changelogUnreadIds.event から作るので必ず合う。
   //   並べる札(changelogEventCards)もここで1回だけ作り、描画はそれを使う(時刻の境目で札の顔ぶれと印がずれないように)。
   //   開催中かは時刻で変わるので、窓を開くたびに数え直す(showChangelog を依存に入れている)
-  const countChangelogUnread = () => {
+  // お知らせを開いている間は、開いた時の時刻で数え続ける(2026-12-27)。留める期限やイベントの終わりを開いたまままたいでも、並んでいる札と外の数がずれない。閉じている間・開き直した時は今の時刻
+  const changelogOpenedAtRef = useRef(0);
+  const changelogNow = showChangelog && changelogOpenedAtRef.current ? changelogOpenedAtRef.current : Date.now();
+  const countChangelogUnread = (nowMs) => {
     const readIds = new Set(changelogRead ? changelogRead.ids : []);
-    const eventCards = changelogPinnedEntries();
+    const eventCards = changelogPinnedEntries(nowMs);
     const pinnedIds = eventCards.map(entry => entry.id);
     const pinnedSet = new Set(pinnedIds);
     const unreadIds = Object.fromEntries(CHANGELOG_TYPES.map(type => [type, CHANGELOG_IDS_BY_TYPE[type].filter(id=>!pinnedSet.has(id) && changelogIsUnread(changelogRead, readIds, id))]));
@@ -3777,7 +3780,7 @@ function MonsterHeroGame() {
     const unread = Object.fromEntries(Object.keys(unreadIds).map(type => [type, unreadIds[type].length>0]));
     return { changelogUnreadIds: unreadIds, changelogUnread: unread, changelogMinorUnreadIds: minorUnread, changelogPinnedIds: pinnedSet, changelogEventCards: eventCards };
   };
-  const { changelogUnreadIds, changelogUnread, changelogMinorUnreadIds, changelogPinnedIds, changelogEventCards } = useMemo(() => countChangelogUnread(), [changelogRead, showChangelog]);
+  const { changelogUnreadIds, changelogUnread, changelogMinorUnreadIds, changelogPinnedIds, changelogEventCards } = useMemo(() => countChangelogUnread(changelogNow), [changelogRead, showChangelog]);
   // 本文(16-late-text.jsx の LATE_TEXT)は、窓を開いた時に読む。読めたらこの部品ごと描き直す
   useLateText('changelog');
   useEffect(() => { if (showChangelog) LATE_TEXT.load('changelog'); }, [showChangelog]);
@@ -3787,7 +3790,7 @@ function MonsterHeroGame() {
   // 入口(タイトル・HOME)の印は「!」「NEW」ではなく未読の数(2026-11-27 r1126-074 小5。隣のミッション・ギフトと同じく数で出す)
   // 数えるのは件数でなく、お知らせの札の枚数。同じ遊びの更新は何件来ても1(2026-12-27 r1226-181。newsCardKeys は 51-news-board.jsx)。入口・「NEW」のタブ・各タブが同じ数え方
   const { changelogUnreadCount, changelogTabCounts, changelogNewLeft } = useMemo(() => {
-    const now = Date.now(), all = Object.values(changelogUnreadIds).flat(), left = new Set(all), count = (ids) => newsCardKeys(ids, changelogPinnedIds, now).length;
+    const now = changelogNow, all = Object.values(changelogUnreadIds).flat(), left = new Set(all), count = (ids) => newsCardKeys(ids, changelogPinnedIds, now).length;
     return { changelogUnreadCount: count(all), changelogTabCounts: Object.fromEntries(Object.keys(changelogUnreadIds).map(type => [type, count(changelogUnreadIds[type])])), changelogNewLeft: count(changelogNewIds.filter(id => left.has(id))) };
   }, [changelogNewIds, changelogUnreadIds, changelogPinnedIds]);
   // 既読は、開いた物だけに付ける(2026-12-25 r1223-828 社長「NEW は全部、開くまで残す」)。閉じた時・タブを替えた時に、まとめて既読にしない。
@@ -3824,7 +3827,8 @@ function MonsterHeroGame() {
   };
   const openChangelog = () => {
     // まだ開いていない物があれば「NEW」のタブから、無ければ今までどおり「更新情報」から出す(2026-12-26 r1223-864)
-    const newIds = homeRefreshOn() ? Object.values(countChangelogUnread().changelogUnreadIds).flat() : [], first = newIds.length ? 'new' : 'update';
+    changelogOpenedAtRef.current = Date.now();
+    const newIds = homeRefreshOn() ? Object.values(countChangelogUnread(changelogOpenedAtRef.current).changelogUnreadIds).flat() : [], first = newIds.length ? 'new' : 'update';
     setChangelogNewIds(newIds);
     displayedChangelogTabRef.current = first;
     setChangelogTab(first);
@@ -21845,7 +21849,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         <div className="mh-changelog-list" data-changelog-list ref={changelogListRef} onScroll={e=>{const far=e.currentTarget.scrollTop>600;if(far!==changelogScrolled)setChangelogScrolled(far);}}>{CHANGELOG_ENTRIES.length===0
           ? <p className="mh-changelog-empty" data-changelog-empty>更新履歴を読み込めませんでした。通信状況を確かめてから、設定の「ゲームを更新」で読み込み直してください。</p>
           // 新しい見た目(51-news-board.jsx)。印が切の間は、下の今までの一覧のまま。既読の足し方はどちらも同じ
-          : homeRefreshOn() ? <NewsBoard key={changelogTab} tab={changelogTab} ids={changelogNewIds} unreadIds={changelogUnreadIds} eventCards={changelogEventCards} clock={changelogClock} listRef={changelogListRef}
+          : homeRefreshOn() ? <NewsBoard key={changelogTab} tab={changelogTab} openedAt={changelogNow} ids={changelogNewIds} unreadIds={changelogUnreadIds} eventCards={changelogEventCards} clock={changelogClock} listRef={changelogListRef}
               openId={changelogOpenId} onOpen={setChangelogOpenId} onReadAll={hasUnreadChangelog?markChangelogAllRead:null} onSeen={markChangelogOneSeen} onZoom={setChangelogZoomImage}
               onHelp={loc=>{closeChangelog();setHelpCatId(loc.catId);setHelpTopicId(loc.topicId);setShowHelp(true);}}/>
           : (()=>{
