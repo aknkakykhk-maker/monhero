@@ -34,7 +34,9 @@ const beatQuestFxSe = ({ heard, what, lv, ally, all, crit, ko, hit, boom, hits =
 // 当たりの音が、まだ届いていない時の代わり(2026-12-27 r1226-220)。4G で控えの無い端末だと、最初の1手に間に合わず、無音か、何秒も遅れて鳴っていた
 //   小さい2本(合わせて数十KB)だけを、地図を開いた時に読んで、戦いの音を手放す時も持ったままにする
 const BEAT_QUEST_SE_SPARE = Object.freeze({ hit: 'audio/se-bq-k-strike-1.mp3', guard: 'audio/se-mb-guard-hit.mp3' });
-const beatQuestSeSpareLoad = () => { if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.preloadSE === 'function') Object.values(BEAT_QUEST_SE_SPARE).forEach((f) => Audio_.preloadSE(f)); };
+// ボスの登場の音は、戦いを開いた瞬間に鳴る。お話を飛ばす再戦で最初の相手がボスだと、戦いを開いてからでは間に合わず捨てられるので、これも地図を開いた時に読む(beatQuestSeLeave でも手放さない)
+const BEAT_QUEST_SE_ENTRY = Object.freeze(['boss-rise', 'k-quake-1', 'k-quake-2', 'boss-slam', 'low-3']);
+const beatQuestSeSpareLoad = () => { if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.preloadSE === 'function') [...Object.values(BEAT_QUEST_SE_SPARE), ...BEAT_QUEST_SE_ENTRY.map(beatQuestSeFile)].forEach((f) => Audio_.preloadSE(f)); };
 // 戦いの音の順番待ち。前は 40〜80本を一度に頼み、細い回線を分け合っていた。最初の1手に要る分(first 本)は一度に頼み、残りは同時に4本まで、頼んだ順に読む。残りが無くなったら then を呼ぶ
 //   はじめから4本ずつにすると、絵や曲に回線を取られて、かえって遅い(1.6Mbps で、最初の技の6本がそろうまで 4.8秒 → 9.5秒。2026-12-27 に測った)
 const BEAT_QUEST_SE_LINE = { list: [], busy: 0, then: [] };

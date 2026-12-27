@@ -142,6 +142,9 @@ const beatQuestComboShown = () => (beatQuestTrialForm() ? BEAT_QUEST_COMBOS.filt
 const BeatQuestComboList = ({ st, onBack, backLabel = '装備へ', lab = '' }) => {
   const [size, setSize] = React.useState(2), [play, setPlay] = React.useState(null), book = st.combo, first = React.useRef(book.seen).current; // 開いた時の「見た段」を覚えておき、見ている間は印を残す
   React.useEffect(() => { void beatQuestComboSeen(); }, []);
+  // 見返す間は、その技に合う戦いの曲(2026-12-27 社長 r1226-286)。見終わったら、元の曲へなめらかに戻る
+  const playId = play ? play.log.combo : '';
+  React.useEffect(() => { const c = playId && BEAT_QUEST_COMBOS.find((x) => x.id === playId); if (!c) return undefined; beatQuestSetViewScene(beatQuestComboBgmScene(c)); return () => { beatQuestSetViewScene(null); beatQuestSeLeave(); }; }, [playId]);
   const rows = beatQuestComboShown().filter((c) => c.sps.length === size).map((c, i) => { const s = beatQuestComboStep(book, c); return { c, i, s, fresh: s > 0 && s < 6 && s > beatQuestComboNum(first, c.id) }; }).sort((x, y) => y.fresh - x.fresh || y.s - x.s || x.i - y.i);
   const got = (n) => { const l = beatQuestComboShown().filter((c) => c.sps.length === n); return `${l.filter((c) => beatQuestComboFound(book, c.id)).length} / ${l.length}`; };
   const see = (c) => { const members = c.sps.map((sp) => st.party.members.find((m) => m.sp === sp) || { sp }), team = c.sps.map((_, i) => i); setPlay({ b: { members, foe: { sp: 'Mocchi', look: 'Golem', hp: 1 } }, log: { k: 'ex', list: team.map((i) => ({ i, name: beatQuestExOf(c.sps[i]).name })), combo: c.id, team, v: c.parts.some((p) => p[0] === 'hit') ? 1 : 0 } }); };

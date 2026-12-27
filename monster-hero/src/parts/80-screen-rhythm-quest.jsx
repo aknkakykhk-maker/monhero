@@ -1265,8 +1265,8 @@ const beatQuestLiveStoryOf = (id) => {
   // 武器を受け取る場面(山場の前)。始まりの終わりの背景と曲のまま流す。勝った後に受け取る話(第3話)は、受け取った時だけ終わりの頭に足す
   if (m[2] === 'gift') {
     const boss = Array.isArray(ep.mid) && !beatQuestSceneSeen.has(`${no}-boss`) ? beatQuestStoryLines(no, 'boss') : [], before = boss.length ? boss : full;
-    const last = (k) => before.reduce((x, l) => (l && l[k]) || x, ''), bg = last('bg'), bgm = last('bgm'), s = BEAT_QUEST_STORE.get(), rows = s.armOk && beatQuestArmGiftLeft(s.arms, no, 'before').length ? beatQuestArmGiftScript(no) : [];
-    script = boss.length ? [...boss, ...rows] : rows.length ? [{ ...rows[0], ...(bg ? { bg } : {}), ...(bgm ? { bgm } : {}) }, ...rows.slice(1)] : []; if (!script.length) return null;
+    const last = (k) => before.reduce((x, l) => (l && l[k]) || x, ''), bg = last('bg'), bgm = last('bgm'), bq0Amb = last('bq0Amb'), s = BEAT_QUEST_STORE.get(), rows = s.armOk && beatQuestArmGiftLeft(s.arms, no, 'before').length ? beatQuestArmGiftScript(no) : [];
+    script = boss.length ? [...boss, ...rows] : rows.length ? [{ ...rows[0], ...(bg ? { bg } : {}), ...(bgm ? { bgm } : {}), ...(bq0Amb ? { bq0Amb } : {}) }, ...rows.slice(1)] : []; if (!script.length) return null;
   }
   if (m[2] === 'end' && beatQuestArmGiftFresh.has(no)) { const rows = beatQuestArmGiftScript(no, 'after'); if (rows.length) script = [{ ...rows[0], ...(full[0] && full[0].bg ? { bg: full[0].bg } : {}), ...(full[0] && full[0].bgm ? { bgm: full[0].bgm } : {}) }, ...rows.slice(1), ...full]; }
   if (m[2] === 'pre') {
@@ -2223,6 +2223,9 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
   if (!ch) return null;
   const nextClosed = beatQuestStoryNextClosed(ch.chapter);
   const epNo = cur && cur.ep ? cur.ep : 0; // 通し番号
+  // 選んでいる場所の音(クリアした場所は戻った曲・まだの場所は環境音・39-beat-quest-story-sound.jsx)。進み具合を読み終わるまでは、前の場所のまま(初めてなら音の無い第1話)
+  const spotWon = !!(p && epNo && p.cleared.includes(epNo));
+  React.useLayoutEffect(() => { if (p) beatQuestSetMapSpot(epNo, spotWon); else if (!beatQuestMapSpot) beatQuestSetMapSpot(1, false); }, [!!p, epNo, spotWon]);
   const ep = epNo ? ch.episodes.find((e) => base + e.no === epNo) : null;
   const spot = cur && cur.train ? beatQuestTrainSpot(cur.train) : null;
   const trainLevels = spot ? beatQuestTrainLevels(p, spot) : [];
@@ -4443,8 +4446,8 @@ const BEAT_QUEST_RESULT_CSS = `
 
 // 60-app.jsx が使う(ビートクエストの画面の曲の場面が替わったら BGM の effect を走り直させる・r1213-005。場面は 39-beat-quest.jsx の beatQuestSetBgmScene)
 const useBeatQuestBgmScene = () => {
-  const [scene, setScene] = React.useState(beatQuestBgmSceneNow);
-  React.useEffect(() => { beatQuestBgmListeners.add(setScene); setScene(beatQuestBgmSceneNow); return () => { beatQuestBgmListeners.delete(setScene); }; }, []);
+  const [scene, setScene] = React.useState(beatQuestBgmTag);
+  React.useEffect(() => { beatQuestBgmListeners.add(setScene); setScene(beatQuestBgmTag()); return () => { beatQuestBgmListeners.delete(setScene); }; }, []);
   return scene;
 };
 // 今週のボスが替わるまでの日数(月曜4時に替わる・1日を切っても「あと1日」)
@@ -4754,10 +4757,10 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   React.useEffect(() => { beatQuestSeSpareLoad(); }, []); // 当たりの音が届いていない時の代わり(39-beat-quest-fx-se.jsx)
   React.useEffect(() => () => beatQuestSeLeave(), []);
   // 曲の場面(手下戦・ボス戦・勝ち/負け・地図・クエストの画面)。画面を出たらクエストの画面の曲に戻しておく(r1213-005)
-  // 装備の画面は入口と同じ曲のまま(gear・39-beat-quest.jsx の BEAT_QUEST_BGM_KEEP_HUB)
+  // 装備の画面は入口と同じ曲のまま(gear)
   const bgmScene = beatQuestBattleBgmScene(st.battle) || (gearOpen && !beatQuestNoGear() ? 'gear' : mapOpen || beatQuestTrialForm() ? 'map' : 'home');
   React.useEffect(() => { beatQuestSetBgmScene(bgmScene); }, [bgmScene]);
-  React.useEffect(() => () => beatQuestSetBgmScene('home'), []);
+  React.useEffect(() => () => { beatQuestSetBgmScene('home'); beatQuestSetMapSpot(0); }, []);
   const party = st.party;
   const qLocked = beatQuestStarterLocked(st.starter), qField = new Set(beatQuestFieldParty(party, st.starter).members);
   const el = BEAT_QUEST_ELEMENTS[boss.weak];

@@ -221,6 +221,8 @@ const Audio_ = (() => {
     "audio/bgm-evans.mp3": "37c5c9e21113",
     "audio/bgm-event-01.mp3": "c57069b5ad2f",
     "audio/bgm-event-02.mp3": "d572118c203e",
+    "audio/bgm-fatebreaker.mp3": "aa901c6ddb7a",
+    "audio/bgm-first-clash.mp3": "ab43de64f9d9",
     "audio/bgm-freedom-dive.mp3": "34616b2fccd3",
     "audio/bgm-fusion.mp3": "6f0d4675789f",
     "audio/bgm-game-over.mp3": "d9fb75a7c827",
@@ -313,6 +315,7 @@ const Audio_ = (() => {
     "audio/bgm-the-kiosk-beat.mp3": "36f844c9cfab",
     "audio/bgm-three-y-three-s.mp3": "904d75645164",
     "audio/bgm-thunderbolt.mp3": "83edd9692808",
+    "audio/bgm-titans-march.mp3": "c3580afa46b0",
     "audio/bgm-title-theme.mp3": "8af0684e79e7",
     "audio/bgm-title.mp3": "b7bdc68bb0c0",
     "audio/bgm-toriko.mp3": "3870d26f6322",
@@ -492,6 +495,13 @@ const Audio_ = (() => {
     "audio/se-bq-low-2.mp3": "c4be4646868a",
     "audio/se-bq-low-3.mp3": "18559ac366ca",
     "audio/se-bq-rise.mp3": "edb8ae969e1b",
+    "audio/se-bq-s-beat.mp3": "53222d7c0e31",
+    "audio/se-bq-s-clap.mp3": "dd5c92182069",
+    "audio/se-bq-s-grass.mp3": "a32c96abbf08",
+    "audio/se-bq-s-mill.mp3": "7f46ed70c1ca",
+    "audio/se-bq-s-pots.mp3": "8ed72f218eaf",
+    "audio/se-bq-s-stick.mp3": "e1eb290c2fd3",
+    "audio/se-bq-s-taiko.mp3": "e2d01a583d20",
     "audio/se-bq-w-2.mp3": "adaee91ee162",
     "audio/se-bq-w-3.mp3": "b78e69aed046",
     "audio/se-bt-blade-1.mp3": "97cf36993d66",
@@ -1573,6 +1583,7 @@ const Audio_ = (() => {
     // 頭の無音を飛ばす曲(裏で流す時だけ)。試聴のあとは丸ごと解いた音が残っていて、区切らずにここから鳴らす
     const headSkip = once ? 0 : headSkipOf(track);
     if (headSkip) { source.loopStart = headSkip; source.loopEnd = buffer.duration; }
+    if (source.loop && track.loopTo > track.loopFrom && track.loopTo < buffer.duration) { source.loopStart = track.loopFrom; source.loopEnd = track.loopTo; } // 途中から途中へ戻る曲
     bgmSource = source; bgmSourceKey = key; bgmSoundId = track.id;
     if (track.id !== key) watchStandIn(key);
     // 止めるとき(stopSource)は onended を外してから止めるので、ここへ来るのは最後まで流れたときだけ
@@ -1647,7 +1658,7 @@ const Audio_ = (() => {
       if (bgmSource !== holder) { long.release(); return; }
       if (unwanted()) { stopOthers(); return; }
     }
-    const t0 = long.playFrom(fromSec, bgmGain, () => { const f = holder.onended; if (f) f(); }, { loop: once ? false : track.loop !== false, loopFrom: headSkip });
+    const t0 = long.playFrom(fromSec, bgmGain, () => { const f = holder.onended; if (f) f(); }, { loop: once ? false : track.loop !== false, loopFrom: track.loopTo ? track.loopFrom : headSkip, loopTo: track.loopTo });
     if (t0 === false) { stopOthers(); return; }
     if (ctx.state !== 'running') resumeAudioCtxNoWait();
   };
@@ -2031,7 +2042,7 @@ const Audio_ = (() => {
   //   ・つなぎ目は LONG_FADE_SEC だけ重ねて入れ替える(同じ波形どうしなので音量は変わらない。音切れ・二重鳴りを出さない)
   //   ・曲の時刻(判定・譜面の進み)は丸ごとのときと同じ式(再生を始めた ctx の時刻と offset)で、区切りに関係なく進む
   //   これより短い曲は、これまでどおり丸ごと広げる(長さは mp3 のフレームの数から先に分かる)
-  const LONG_SONG_SEC = 480, LONG_START_LEAD_SEC = 0.03, LONG_CHUNK_SEC = 20, LONG_PRE_FRAMES = 16, LONG_POST_FRAMES = 16, LONG_FADE_SEC = 0.02;
+  const LONG_SONG_SEC = 480, LONG_START_LEAD_SEC = 0.03, LONG_CHUNK_SEC = 20, LONG_PRE_FRAMES = 16, LONG_POST_FRAMES = 16, LONG_FADE_SEC = 0.02, LONG_LOOP_FADE_SEC = 0.012;
   // 長い曲の mp3 の中身(圧縮したまま。1曲で十数MB)。いちばん新しい1曲だけ持つ
   const longSongBytes = new Map();
   // ★場面の曲(playBGM・先読み)は、BGM_LONG_SEC より長ければ丸ごと広げず区切って鳴らす(2026-12-03 プレイヤー報告
@@ -2291,32 +2302,41 @@ const Audio_ = (() => {
     const tick = () => {
       if (!play) return;
       const my = session, s = play.o + (ctx.currentTime - play.t0), cur = Math.max(chunkIndexAt(Math.max(s, play.o)), live.length ? live[0].k : 0), next = cur + 1;
-      if (next < count && !live.some((x) => x.k === next)) {
+      if (next < count && !(play.loop && next > play.kEnd) && !live.some((x) => x.k === next)) {
         getChunk(next).then(() => { if (my === session && play && !live.some((x) => x.k === next) && live.some((x) => x.k === next - 1)) scheduleChunk(next, false); }).catch(() => { stats.failed++; });
       }
       // 輪にする(BGM): 最後の区切りが入ったら、曲の終わりの時刻ちょうどに頭の区切りを予約する(丸ごとの loop と同じく、終わりから頭へそのまま続ける)
-      if (play.loop && !play.loopAt && cur === count - 1 && count > 1 && chunks.has(0)) {
-        const lastLive = live.find((x) => x.k === count - 1);
+      // loopTo のある曲(BGM_TRACKS の loopFrom・loopTo)は、曲の終わりではなく loopTo の時刻に、loopFrom へ戻る。違う場所の音へ移るので LONG_LOOP_FADE_SEC だけ重ねて入れ替える
+      if (play.loop && !play.loopAt && cur >= play.kEnd && !chunks.has(play.kBack)) getChunk(play.kBack).catch(() => { stats.failed++; });
+      if (play.loop && !play.loopAt && cur >= play.kEnd && count > 1 && chunks.has(play.kBack)) {
+        const lastLive = live.find((x) => x.k === cur), back = chunks.get(play.kBack);
         if (lastLive) {
-          const endAt = Math.round((play.t0 + (duration - play.o)) * ctx.sampleRate) / ctx.sampleRate;
+          const inner = play.loopTo < duration, fade = inner ? LONG_LOOP_FADE_SEC : 0;
+          const wantAt = Math.round((play.t0 + (play.loopTo - play.o)) * ctx.sampleRate) / ctx.sampleRate;
+          // 途中へ戻る曲で予約が間に合わなかったとき(本来は起きない)は、拍を保ったまま、遅れた分だけ先の所へ戻る
+          const lateBy = inner ? Math.ceil(Math.max(0, ctx.currentTime + fade + 0.03 - wantAt) * ctx.sampleRate) / ctx.sampleRate : 0, endAt = wantAt + lateBy;
           if (endAt > ctx.currentTime) {
             const g = ctx.createGain(), src = ctx.createBufferSource();
-            src.buffer = chunks.get(0).buffer; src.connect(g); g.connect(play.out); g.gain.value = 1;
-            play.loopAt = endAt; lastLive.src.onended = null;
+            src.buffer = back.buffer; src.connect(g); g.connect(play.out); g.gain.value = 1;
+            play.loopAt = endAt; play.backTo = play.loopFrom + lateBy; lastLive.src.onended = null;
+            if (fade) {
+              g.gain.setValueAtTime(0, endAt - fade); g.gain.linearRampToValueAtTime(1, endAt);
+              lastLive.gain.gain.setValueAtTime(1, endAt - fade); lastLive.gain.gain.linearRampToValueAtTime(0, endAt);
+            }
             try { lastLive.src.stop(endAt); } catch (e) {}
-            src.start(endAt, play.loopFrom); live.push({ k: 0, src, gain: g, loopNew: true });
+            src.start(endAt - fade, Math.max(0, play.backTo - fade - back.startSec)); live.push({ k: play.kBack, src, gain: g, loopNew: true });
             stats.loops = (stats.loops || 0) + 1;
           }
         }
       }
       // 頭へ戻った: 時刻の起点を頭に置き直し、前の周の区切りを捨てる
       if (play.loopAt && ctx.currentTime >= play.loopAt) {
-        play.t0 = play.loopAt; play.o = play.loopFrom; play.loopAt = null;
+        play.t0 = play.loopAt; play.o = play.backTo; play.loopAt = null;
         live = live.filter((x) => { if (x.loopNew) { x.loopNew = false; return true; } dropLive(x); return false; });
         return;
       }
       live = live.filter((x) => { if (x.loopNew) return true; if (x.k < cur && s > seamSec(x.k + 1) + LONG_FADE_SEC + 0.2) { dropLive(x); return false; } return true; });
-      for (const k of Array.from(chunks.keys())) if ((k !== 0 || play.freeHead) && (k < cur || k > next) && !live.some((x) => x.k === k)) chunks.delete(k);
+      for (const k of Array.from(chunks.keys())) if ((k !== (play.loop ? play.kBack : 0) || play.freeHead) && (k < cur || k > next) && !live.some((x) => x.k === k)) chunks.delete(k);
     };
     return {
       // 診断用の頭を別の参照で保持しない。再生済みなら解放できるようにする。
@@ -2326,11 +2346,17 @@ const Audio_ = (() => {
       // 「いまの時刻」で入れると、ブラウザがその時刻をもう過ぎていて数ms〜十数ms遅れて鳴り始めることがある
       // (Chromium で seek のあとにたまに 512 サンプル遅れた)。続く区切りはこの起点から時刻を決めるので、
       // 少し先(LONG_START_LEAD_SEC)のサンプルの切れ目に予約して、起点と鳴り始めを必ず一致させる
-      // opts.loop … 終わりまで鳴ったら、すき間なく頭へ戻って鳴り続ける(BGM)。opts.loopFrom … 戻る先の秒(頭の無音を飛ばす曲)
+      // opts.loop … 終わりまで鳴ったら、すき間なく頭へ戻って鳴り続ける(BGM)。opts.loopFrom … 戻る先の秒(頭の無音を飛ばす曲)。opts.loopTo … 終わりより手前で戻る曲の、戻る時刻(秒)
       playFrom: (o, out, onEnd, opts = null) => {
         halt(); const k = chunkIndexAt(o); if (!chunks.has(k)) return false;
         const t0 = Math.ceil((ctx.currentTime + LONG_START_LEAD_SEC) * ctx.sampleRate) / ctx.sampleRate;
-        play = { t0, o, out, onEnd, freeHead: !!opts?.freeHead && !opts.loop, loop: !!(opts && opts.loop), loopFrom: Math.max(0, Number(opts?.loopFrom) || 0), loopAt: null }; scheduleChunk(k, true);
+        play = { t0, o, out, onEnd, freeHead: !!opts?.freeHead && !opts.loop, loop: !!(opts && opts.loop), loopFrom: Math.max(0, Number(opts?.loopFrom) || 0), loopTo: duration, kBack: 0, kEnd: count - 1, loopAt: null };
+        if (play.loop) {
+          const to = Number(opts.loopTo);
+          if (to > play.loopFrom && to < duration) { play.loopTo = to; play.kEnd = chunkIndexAt(to); }
+          play.kBack = chunkIndexAt(play.loopFrom);
+        }
+        scheduleChunk(k, true);
         timer = setInterval(tick, 250); tick(); return t0;
       },
       halt,
@@ -3160,6 +3186,8 @@ const Audio_ = (() => {
         corridor: ['rec:draft-', 'floor'], corridorNight: ['rec:wallWind', 'floor'],
         // ステップ1(3場面の試し)で使った名前。今は hall・snowCalm と同じ中身
         hallWarm: ['rec:fire'], hallWarmClock: ['clock', 'rec:fire-'], snowMorning: ['rec:windSoft'],
+        // ビートクエスト第1章の場所(39-beat-quest-story-sound.jsx)。bqAir は「音が無い」場面の、ごく小さい空気の音
+        bqAir: ['rec:draft-'], bqRoom: ['rec:draft'], bqCellar: ['rec:hollow', 'rec:drip-'], bqInn: ['rec:fire'], bqWind: ['rec:windSoft'], bqGale: ['rec:wind'], bqCave: ['rec:dungeon', 'rec:drip'], bqNight: ['rec:windSoft-', 'rec:fire-'], bqLow: ['rec:hollow'],
         bq0Out: ['rec:windSoft'], bq0Room: ['rec:draft'], // 部屋は館の room と同じすきま風(小さい層 draft- だと環境音の幅 -42dB を下回った・12/19)
       };
       //  録音の環境音(輪にした mp3)
