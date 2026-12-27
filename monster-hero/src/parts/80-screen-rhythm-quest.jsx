@@ -1460,14 +1460,14 @@ const BeatQuestOptionsButton = ({ onOpen }) => (
 //   経験値は選んだLvに応じて調整。落とし物は旧修行の3回分を1画面にまとめる。
 //   今週の最大ダメージ・ランキング・覚醒の魂には数えない。
 //   開くのは after の話の山場に勝ったら(物語の進み具合 mh_beat_quest_story_v2 を読むだけ・その進行データはそのまま)。全会場で1日5回まで
-//   ahead … 選べる上限が、終えた話のいくつ先までか(社長 12/28 r1226-332)。話を進めるほど上限が伸び、hi で止まる。書いていない場所は、開いた時から hi まで選べる
+//   ahead … 選べる上限が、終えた話のいくつ先までか(社長 12/28 r1226-332・339「2つ先まで」)。話を進めるほど上限が伸び、hi で止まる。書いていない場所は、開いた時から hi まで選べる
 //   foes … 手下の顔ぶれ(最後の1体が、その土地の主の種族)。lv … 旧3連戦の基準。現在の主の強さは選んだ Lv で決まる(beatQuestTrainLord)
 const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
   1: Object.freeze([
-    Object.freeze({ id: 'c1_gate', ahead: 1, lo: 1, hi: 8, name: '城門の外の草原', lord: '草原のボス', after: 2, lv: 3, pic: 'images/story-bg/bq_field_gate.webp', foes: Object.freeze(['Mocchi', 'Plant', 'Ham']) }),
-    Object.freeze({ id: 'c1_windmill', ahead: 1, lo: 4, hi: 11, name: '風車の丘', lord: '丘のボス', after: 4, lv: 5, pic: 'images/story-bg/bq_windmill_hill.webp', foes: Object.freeze(['Plant', 'Mocchi', 'Pixie']) }),
-    Object.freeze({ id: 'c1_wheat', ahead: 1, lo: 6, hi: 14, name: '麦畑の迷路', lord: '迷路のボス', after: 5, lv: 7, pic: 'images/story-bg/bq_wheat_maze.webp', foes: Object.freeze(['Ham', 'Mocchi', 'Suezo']) }),
-    Object.freeze({ id: 'c1_cave', ahead: 1, lo: 8, hi: 16, name: 'ささやきの洞くつ', lord: '洞くつのボス', after: 7, lv: 9, pic: 'images/story-bg/bq_whisper_cave.webp', foes: Object.freeze(['Ghost', 'Plant', 'Spooky']) }),
+    Object.freeze({ id: 'c1_gate', ahead: 2, lo: 1, hi: 8, name: '城門の外の草原', lord: '草原のボス', after: 2, lv: 3, pic: 'images/story-bg/bq_field_gate.webp', foes: Object.freeze(['Mocchi', 'Plant', 'Ham']) }),
+    Object.freeze({ id: 'c1_windmill', ahead: 2, lo: 4, hi: 11, name: '風車の丘', lord: '丘のボス', after: 4, lv: 5, pic: 'images/story-bg/bq_windmill_hill.webp', foes: Object.freeze(['Plant', 'Mocchi', 'Pixie']) }),
+    Object.freeze({ id: 'c1_wheat', ahead: 2, lo: 6, hi: 14, name: '麦畑の迷路', lord: '迷路のボス', after: 5, lv: 7, pic: 'images/story-bg/bq_wheat_maze.webp', foes: Object.freeze(['Ham', 'Mocchi', 'Suezo']) }),
+    Object.freeze({ id: 'c1_cave', ahead: 2, lo: 8, hi: 16, name: 'ささやきの洞くつ', lord: '洞くつのボス', after: 7, lv: 9, pic: 'images/story-bg/bq_whisper_cave.webp', foes: Object.freeze(['Ghost', 'Plant', 'Spooky']) }),
   ]),
   // 第2章 港町ミナトーン(2026-12-13)。after・lv は通し番号(第2章第1話 = 11)。絵はチャッピー作の港町の絵(原本 tools/art-sources/beat-quest-ch2/received/)の小さい版
   2: Object.freeze([

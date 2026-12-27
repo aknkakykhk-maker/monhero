@@ -12,16 +12,16 @@ for (const [i, spot] of spots.entries()) {
   const [lo, hi] = ranges[i];
   assert.deepEqual([spot.lo, spot.hi], [lo, hi]);
   assert.equal(Q.beatQuestTrainLevels(progress(spot.after - 1), spot).length, 0);
-  // 全部の話を終えたら lo〜hi の全部。第1章の場所は、終えた話の1つ先まで(社長 r1226-332)。進むほど伸び、減る事は無い
+  // 全部の話を終えたら lo〜hi の全部。第1章の場所は、終えた話の2つ先まで(社長 r1226-339)。進むほど伸び、減る事は無い
   const open = Q.beatQuestTrainLevels(progress(Math.max(...spots.map(x => x.after))), spot);
   assert.equal(open.length, hi - lo + 1);
   assert.equal(open[0], lo); assert.equal(open.at(-1), hi);
   const ch1 = Q.BEAT_QUEST_TRAIN_SPOTS[1].includes(spot);
-  assert.equal(spot.ahead, ch1 ? 1 : undefined);
+  assert.equal(spot.ahead, ch1 ? 2 : undefined);
   for (let n = spot.after, was = 0; n <= 20; n++) {
     const at = Q.beatQuestTrainLevels(progress(n), spot);
     assert.deepEqual(at, open.slice(0, at.length)); assert(at.length >= 1 && at.length >= was); was = at.length;
-    if (ch1) assert.equal(at.at(-1), Math.max(lo, Math.min(hi, n + 1)), `${spot.id} 第${n}話の後の上限`);
+    if (ch1) assert.equal(at.at(-1), Math.max(lo, Math.min(hi, n + 2)), `${spot.id} 第${n}話の後の上限`);
     else assert.deepEqual(at, open);
   }
   for (const lv of open) {
