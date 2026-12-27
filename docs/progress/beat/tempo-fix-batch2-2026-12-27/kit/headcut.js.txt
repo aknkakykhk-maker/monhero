@@ -1,0 +1,5 @@
+// headcut.js <曲> <marker> … HELL の2秒より前の単発を外す(長押し・スライド・モンスターノーツがあれば止まる)
+const fs=require('fs'),X=require(process.cwd()+'/tools/mode/rhythm-held-cross.js'),F='monster-hero/data/rhythm-mode.js',[id,mk]=process.argv.slice(2);const E=X.loadCharts().chartOf(id,'HELL').notes.filter(n=>n.timeMs<2000);
+if(E.some(n=>!['TAP','FLICK'].includes(n.type)||n.monsterSlot))throw Error(JSON.stringify(E.map(n=>[n.type,n.timeMs])));let s=fs.readFileSync(F,'utf8');const a=s.indexOf(`// <${mk}-notes>`),e=s.indexOf(`// </${mk}-notes>`);let B=s.slice(a,e);
+for(const n of E){const re=new RegExp(`[tTfF]\\(${n.timeMs},${n.subLane},[^()]*\\),?`,'g'),h=B.match(re);if(!h||h.length!==1)throw Error(n.timeMs+' '+h);B=B.replace(re,'');}
+fs.writeFileSync(F,s.slice(0,a)+B+s.slice(e));console.log(id,'外した',E.length);

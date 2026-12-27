@@ -1,0 +1,5 @@
+// 2つの全曲版で中身の違うマーカーを出す
+const fs=require('fs'),crypto=require('crypto'),[a,b]=process.argv.slice(2).map(f=>fs.readFileSync(f,'utf8'));
+const m=s=>new Map([...s.matchAll(/\/\/ <([\w-]+-notes)>([\s\S]*?)\/\/ <\/\1>/g)].map(x=>[x[1],x[2]]));const A=m(a),B=m(b);
+for(const [k,v] of B)if(A.get(k)!==v){const n=t=>new Set((t||'').match(/[a-zA-Z]+\([^()]*\)/g)||[]),x=n(A.get(k)),y=n(v);console.log(k,'消えた',[...x].filter(z=>!y.has(z)).length,'増えた',[...y].filter(z=>!x.has(z)).length,[...x].filter(z=>!y.has(z)).slice(0,6).join(' '));}
+const st=s=>s.replace(/\/\/ <([\w-]+-notes)>[\s\S]*?\/\/ <\/\1>/g,'').split('\n');const p=st(a),q=st(b);console.log('ほかの行',p.length,q.length);q.forEach((l,i)=>{if(l!==p[i]&&p.length===q.length)console.log(' ',l.slice(0,200));});

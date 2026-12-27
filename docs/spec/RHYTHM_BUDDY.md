@@ -33,7 +33,8 @@
   - 部屋を出たとき(呼んだ人が抜けた・部屋が解散した。`RHYTHM_MULTI.leave` → `cpuBrain.ended`)、印が無ければ払ったものを返して控えを消す。印があれば消すだけ(`rhythmBuddySettleCall(…,'end')`)。
   - 人が来て席をゆずったとき(`cpuBrain.refund`)は、いままでどおり印があっても返す(`'bump'`)。返し方はこの1本(`rhythmBuddySettle`)だけ。
   - 控えを消すのと無料1回を返すのは同じ書き込みなので、二重に返らない。券で呼んだ分も、控えと券の枚数(`mh_owned_items`)をひとまとまりで書く(`RHYTHM_BUDDY_STORE.save` に `consumeBuddyTicket`・`refundBuddyTicket` を渡す。2026-12-27)。
-  - 端末に書けなかったときは、控えも回数も券も前のまま(戻り値 `'save'`)。払えなければ呼ばず、画面の上の赤い知らせで伝える。返せなければ控えを残し、次に画面を開いたときに返す。検査 `tools/mode/rhythm-buddy-ticket-save-check.js`。
+  - 端末に書けなかったときは、控えも回数も券も前のまま(戻り値 `'save'`)。払えなければ呼ばず、画面の上の赤い知らせで伝える。返せなければ控えを残し、次に画面を開いたときに返す。返せなかった分は、「空きを作る」のあとにもその場で返す。検査 `tools/mode/rhythm-buddy-ticket-save-check.js`。
+  - 性格の種(性格と種の数)・セッションLv の節目の券(育ち・渡した印・券)も同じひとまとまり(2026-12-27)。節目の券は、書けなければ育ちだけ進めて節目を「まだ」のまま残し、次に一緒に遊んだときに届く(`rhythmAssistSessionSaveGrowth`)。
   - 無料1回は**払った日と同じ日だけ**返す(朝5:00を過ぎたら回数はもう戻っているので、返すと増えすぎる)。券は日付に関係なく返す。
   - アプリを閉じた・通信が切れたまま終わったときは控えが残る。次にモンヒロビートの画面を開いたとき、ほかの起動の控え(`load` がいまの起動 `RHYTHM_BUDDY_LOAD_ID` と違うもの)を一度だけ片づけて返す(`rhythmBuddySettleLeftoversOnce`)。
   - 返したときは、モードえらびの画面に「演奏しなかったので、無料1回を返しました」と数秒出す(`RHYTHM_BUDDY_REFUND_NOTE`)。

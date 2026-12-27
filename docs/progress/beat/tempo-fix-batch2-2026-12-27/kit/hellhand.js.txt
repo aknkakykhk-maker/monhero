@@ -1,0 +1,13 @@
+// 残りを1か所ずつ。候補を順に試し、押せない・同じ位置が減り、ほかの決まりが1つも増えない最初の形を使う
+const fs=require('fs'),R=process.cwd()+'/tools/mode/',HR=require(R+'rhythm-chart-hand-rules.js'),T=require(R+'rhythm-ref-tiers.js'),SP=require(R+'rhythm-hell-sameplace-fix.js'),X=require(R+'rhythm-held-cross.js');
+const F='monster-hero/data/rhythm-mode.js';let src=fs.readFileSync(F,'utf8');const {chartOf}=X.loadCharts();
+const MK={stay_with_me:'pandora-boss-v3-hell',stay_with_me_short:'stay-with-me-short-v3-hell'};
+const m=N=>{const d=T.fromRuntime(N),c=HR.countsOf(N);return {...Object.fromEntries(Object.entries(c).filter(([,v])=>typeof v==='number')),confuse:HR.skyConfusable(N).length,flat:HR.flatCross(N).length,band:HR.heldBandBlocked(N).length,held:X.heldCrosses(N).list.length,L:T.thumbCheck(d,T.THUMB_PROFILES.landscape).issues.filter(i=>i.kind==='impossible').length,P:T.thumbCheck(d,T.THUMB_PROFILES.portrait).issues.filter(i=>i.kind==='impossible').length,same:SP.skyHits(N).length}};
+const edit=(N,ops)=>{const O=N.map(n=>({...n}));for(const [t,from,to,sky] of ops){const n=O.find(x=>x.timeMs===t&&x.subLane===from);if(!n)throw Error(t+' '+from);if(to==null){O.splice(O.indexOf(n),1);continue;}n.subLane=to;n.lane=Math.floor(to/2);if(sky!=null)n.skyHeight=sky;}return O;};
+const J=[['stay_with_me','58122',[[[58122,2,4],[58122,4,8]],[[58122,0,4],[58122,4,8]],[[58122,0,3],[58122,4,8]],[[58122,0,3],[58122,4,7]],[[58122,2,4],[58122,4,7]],[[58122,4,8]],[[58122,2,null]],[[58122,0,null]],[[58122,4,null]]]],
+['stay_with_me','248551',[[[248551,7,9]],[[248551,7,9,1]],[[248551,7,8,1]],[[248551,7,7,1]],[[248551,7,null]]]],
+['stay_with_me_short','107123',[[[107123,10,10,0]],[[107123,10,9,0]],[[107123,10,8,0]],[[107123,10,8]],[[107123,10,null]]]],
+['stay_with_me_short','131616',[[[131616,1,6]],[[131616,1,8]],[[131616,1,null]]]]];
+for(const [id,nm,cs] of J){const N=Array.from(chartOf(id,'HELL').notes,n=>({...n})),b=m(N);let ok=null;for(const c of cs){let O;try{O=edit(N,c)}catch(e){continue}const a=m(O),dec=a.L+a.P+a.same<b.L+b.P+b.same,worse=Object.keys(b).filter(k=>a[k]>b[k]);console.log(id,nm,JSON.stringify(c),'押せない',b.L+'/'+b.P+'→'+a.L+'/'+a.P,'同じ位置',b.same+'→'+a.same,'増えた',worse.join()||'なし');if(dec&&!worse.length&&!ok)ok=c;}
+ if(ok&&process.argv.includes('--write')){const o=`// <${MK[id]}-notes>`,a=src.indexOf(o)+o.length,e=src.indexOf(`// </${MK[id]}-notes>`);let B=src.slice(a,e);for(const [t,f,to,sky] of ok){const re=new RegExp(`([tTfF])\\(${t},${f},([^()]*)\\)(,?)`),k=re.exec(B);if(!k)throw Error('x');const call=sky==null?k[1]:sky?k[1].toUpperCase():k[1].toLowerCase();B=B.replace(re,()=>to==null?'':`${call}(${t},${to},${k[2]})${k[3]}`);}src=src.slice(0,a)+B+src.slice(e);console.log('  書く',JSON.stringify(ok));}}
+if(process.argv.includes('--write'))fs.writeFileSync(F,src);

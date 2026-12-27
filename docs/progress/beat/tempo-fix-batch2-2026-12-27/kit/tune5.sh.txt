@@ -1,0 +1,5 @@
+T="bash /tmp/claude-0/s/239763179475/scratchpad/kit/tune.sh"
+$T /tmp/claude-0/s/239763179475/scratchpad/lab2 sparkling_pink_overture a EASY:level=13 NORMAL:level=16 HARD:level=24 EXPERT:level=30 MASTER:level=39
+$T /tmp/claude-0/s/239763179475/scratchpad/lab2 kimimachi_loop a EASY:level=6 NORMAL:level=7 HARD:level=14 EXPERT:level=21 MASTER:level=26
+$T /tmp/claude-0/s/239763179475/scratchpad/lab2 erfolg a EASY:level=9 NORMAL:level=10 HARD:level=19 EXPERT:level=34 MASTER:level=40
+$T /tmp/claude-0/s/239763179475/scratchpad/lab2 mou_hitotsu_no_sekai_e a EASY:level=8 NORMAL:level=10 HARD:level=14 EXPERT:level=21 MASTER:level=26

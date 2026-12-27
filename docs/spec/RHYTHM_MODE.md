@@ -8779,5 +8779,8 @@ songId `the_kiosk_beat`。元の音源(mp3)とジャケットは `tools/art-sour
 
 - 登録の速さが 156.25 BPM で、音(176 BPM)とずれていた。`departure` は 176 BPM・拍の頭 876ms、`departure_short` は 176 BPM・拍の頭 899ms で全難易度を作り直した
 - **歯ごたえ**: 社長の決め「今と同じ難しさで公開」に合わせ、`departure` は `challengeFactor:0.76`、`departure_short` は `challengeFactor:0.78`。自動のままだと MASTER が Lv.25 / 28 になり、前の 22 / 24 より重くなる
+- **歯ごたえ(1回目の束・2026-12-27)**: 難しさは今と同じに(r1226-118)。`pandora_boss`(Stay With Me)は `challengeFactor:0.85`、`stay_with_me_short` は `challengeFactor:0.93`。どちらも今の Lv. との差が3以内になる値
+- **歯ごたえ(2回目の束・2026-12-27)**: 難しさは今と同じに(r1226-118)。`rhythm-chart-tune.js` で今の Lv. にいちばん近い組み合わせを選んだ。`sparkling_pink_overture` は `challengeFactor:1.08`、
+  `kimimachi_loop` は `challengeFactor:1.08`・`masterDensity:1.15`、`erfolg` は `challengeFactor:1.18`・`chartIntensity:'strong'`、`mou_hitotsu_no_sekai_e` は `challengeFactor:0.93`。自動のままだと Erfolg の MASTER が Lv.31(今は40)まで軽くなる
 - HELL の `variant` は 3 / 0。4通りのうち、測った Lv. が前と同じ 36 で、交差と届きにくい所が少ない物を選んだ
 - 比べた数字と見本: `docs/progress/beat/departure-remake-2026-12-26/README.md`

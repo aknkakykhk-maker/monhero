@@ -1,0 +1,8 @@
+// ワルキューレ short: 奇数番の打点でずれの曲線を作り、偶数番で確かめる(逆も)
+const fs=require('fs'),a=JSON.parse(fs.readFileSync('tools/mode/authoring/walkure-short-v3-audio.json')),g=a.timing.gridMs,z=96;const S=a.onsets.map(o=>o.strength).sort((x,y)=>x-y),ms=S[S.length>>1];const O=a.onsets.filter(o=>o.strength>=ms).map(o=>({t:o.timeMs,w:o.strength}));
+const res=(t,s)=>((t-z-s)%(2*g)+3*g)%(2*g)-g;
+const curve=(L,win)=>{const P=[];for(let c=30000;c<=175000;c+=8000){let b=[-1,0];for(let s=-30;s<=40;s++){let v=0;for(const o of L){const d=(o.t-c)/win;if(Math.abs(d)>2)continue;const r=res(o.t,s);v+=Math.exp(-d*d)*Math.exp(-r*r/200);}if(v>b[0])b=[v,s];}P.push([c,b[1]]);}return P.map((p,i)=>[p[0],Math.round((P[Math.max(0,i-1)][1]+2*p[1]+P[Math.min(P.length-1,i+1)][1])/4)]);};
+const at=(P,t)=>{if(t<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(t<=P[i][0])return P[i-1][1]+(P[i][1]-P[i-1][1])*(t-P[i-1][0])/(P[i][0]-P[i-1][0]);return P[P.length-1][1]};
+const hit=(L,f)=>(L.filter(o=>Math.abs(res(o.t,f(o.t)))<=15).length/L.length*2*g/30).toFixed(2);
+const A=O.filter((_,i)=>i%2),B=O.filter((_,i)=>!(i%2));
+for(const win of [6000,9000,14000]){const ca=curve(A,win),cb=curve(B,win);const best=k=>{let b=[0,0];for(let s=-15;s<=25;s++){const v=+hit(k,()=>s);if(v>b[0])b=[v,s]}return b};console.log(win,'曲線なし(いちばん良い頭)',best(A),best(B),'相手で作った曲線',hit(A,t=>at(cb,t)),hit(B,t=>at(ca,t)),JSON.stringify(curve(O,win)))}

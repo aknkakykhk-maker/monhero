@@ -65,7 +65,7 @@ const Audio_ = (() => {
   // previewRequest は試聴の「この呼び出しが今も最新か」を見るための番号。
   // 通常BGM(bgmRequest)と同じ役目で、読み込みを待っているあいだに止められたり
   // 押し直されたりした古い呼び出しが、あとから音を鳴らし始めるのを防ぐ
-  let bgmSource = null, bgmSourceKey = null, bgmRequest = 0, previewSource = null, previewKey = null, previewRequest = 0;
+  let bgmSource = null, bgmSourceKey = null, bgmSoundId = null /* 実際に鳴らしている曲(代わりの曲なら HOME の曲) */, bgmRequest = 0, previewSource = null, previewKey = null, previewRequest = 0;
   let jingleSource = null, jingleTimer = null;
   // 1回だけ流す曲(MFバトルカードの助手と対戦の曲の並び。2026-10-26)。{ key, onEnd, onFail }
   //   この曲だけ繰り返さずに流し、最後まで流れ終わったときだけ onEnd を呼ぶ(止めた・別の曲にした・裏へ回ったときは呼ばない)。
@@ -1438,7 +1438,7 @@ const Audio_ = (() => {
     let timer = null, t0 = null;
     const holder = { buffer: null, onended: null, disconnect: () => { try { out.disconnect(); } catch (e) {} },
       stop: () => { clearTimeout(timer); if (t0 !== null && !run.done) run.pos = Math.max(from, Math.min(plan.end, from + ctx.currentTime - t0)); halt(); } };
-    bgmSource = holder; bgmSourceKey = track.id;
+    bgmSource = holder; bgmSourceKey = bgmSoundId = track.id;
     t0 = start(out);
     if (t0 === false || t0 === null) { t0 = null; stopOthers(); return; }
     const [liftDb, liftTo, liftOff] = plan.lift || [0, 0, 0], up = Math.pow(10, liftDb / 20), at = sec => t0 + sec - from;
@@ -1490,7 +1490,7 @@ const Audio_ = (() => {
     // 頭の無音を飛ばす曲(裏で流す時だけ)。試聴のあとは丸ごと解いた音が残っていて、区切らずにここから鳴らす
     const headSkip = once ? 0 : headSkipOf(track);
     if (headSkip) { source.loopStart = headSkip; source.loopEnd = buffer.duration; }
-    bgmSource = source; bgmSourceKey = key;
+    bgmSource = source; bgmSourceKey = key; bgmSoundId = track.id;
     if (track.id !== key) watchStandIn(key);
     // 止めるとき(stopSource)は onended を外してから止めるので、ここへ来るのは最後まで流れたときだけ
     source.onended = () => {
@@ -1545,7 +1545,7 @@ const Audio_ = (() => {
       return;
     }
     const holder = { buffer: null, longSong: long, onended: null, stop: () => long.release(), disconnect: () => {} };
-    bgmSource = holder; bgmSourceKey = key;
+    bgmSource = holder; bgmSourceKey = key; bgmSoundId = track.id;
     if (track.id !== key) watchStandIn(key);
     holder.onended = () => {
       if (bgmSource !== holder) return;
@@ -1578,7 +1578,7 @@ const Audio_ = (() => {
     if (!key) return;
     if (key !== currentKey) { missedKey = null; clearTimeout(missTimer); return; }
     // 試聴・ジングルの読み込み中(previewKey・jingleWaiting)も割り込まない。どちらも、終わると場面の曲を頼み直す
-    if (bgmSource || jingleSource || jingleWaiting || previewKey || !enabled || pageHidden || bgmVolumePct <= 0) return;
+    if ((bgmSource && !bgmHolding()) || jingleSource || jingleWaiting || previewKey || !enabled || pageHidden || bgmVolumePct <= 0) return;
     missedKey = null; clearTimeout(missTimer);
     if (fresh) missCount = 0;
     playBGM(key);
@@ -1625,7 +1625,11 @@ const Audio_ = (() => {
     } catch (e) { ready = !!(e && e.longEntry); } finally { s.busy = false; }
     if (!standInLive(s)) return;
     if (!ready) { armStandIn(s); return; }
-    // 代わりの曲を下げてから替える。下げている間に止まったり別の曲になったりしたら、何もしない
+    swapStandIn(s);
+  };
+  // 代わりの曲を下げてから、頼まれた曲へ替える。下げている間に止まったり別の曲になったりしたら、何もしない
+  const swapStandIn = (s) => {
+    clearTimeout(s.timer);
     s.busy = s.swapping = true;
     try {
       const at = getAudioCtx().currentTime;
@@ -1642,7 +1646,45 @@ const Audio_ = (() => {
     armStandIn(s, Math.max(waits[0] / 15, s.at + gap - Date.now()));
   });
   let fadingKey = null; // fadeToBGM が、前の曲を下げている間だけ、次の曲
-  const playBGM = (key) => {
+  // 次の曲が届くまで、前の曲を流したまま待つ(2026-12-27 r1226-168 社長「前の曲を流して待つ」)。前は、頼んだ時に前の曲を止め、届くまで無音だった。
+  // BGM_HOLD_MS 待っても届かなければ HOME の曲を代わりに流し、そのあと届いたら頼まれた曲へ替える(代わりの曲と同じ替え方)。
+  // 待っている間も currentKey は次の曲。鳴っている方は bgmSourceKey・bgmSoundId で見る
+  const BGM_HOLD_MS = 12000;
+  let bgmWait = null; // { key, source: 流したままの前の曲(無音で待っているなら null), fade: 届いたら前の曲を下げる長さ, timer, late: 待ち切れて HOME の曲を用意している頼みの番号 }
+  const bgmHolding = () => !!bgmWait && !!bgmSource && bgmWait.source === bgmSource && bgmWait.key === currentKey && bgmSourceKey !== currentKey;
+  // 音量の設定を、いま鳴っている曲の大きさで入れ直す(待っている間は、流したままの前の曲)
+  const applyNowGain = () => (bgmHolding() ? applyTrackGain(resolveTrack(bgmSoundId)) : applyTrackGain(resolveTrack(previewKey || currentKey)));
+  // 前の曲を残してよいか。わざと消している途中(fadeOutBGM は currentKey を空にする)・1回だけ流す曲・特別編の曲は残さない。
+  // 勝ち負けの短い曲(loop:false)も残さない。勝ち負けのあとに、前の戦いの曲が流れ続けるのは変なので(2026-12-27 r1226-168)
+  const canHoldBgm = (track, before = currentKey) => !!bgmSource && !!before && bgmSourceKey !== track.id && track.loop !== false && !bgmOnce && !onceOf(track) && !onceOf(resolveTrack(bgmSoundId));
+  const endBgmWait = () => { if (bgmWait) clearTimeout(bgmWait.timer); bgmWait = null; };
+  const waitForBgm = (track, fade) => {
+    const source = bgmSource && bgmSourceKey !== track.id ? bgmSource : null;
+    // 同じ曲の頼み直し(画面の描き直し・音量)では、待つ長さを延ばさない
+    if (bgmWait && bgmWait.key === track.id && !bgmWait.late) { bgmWait.source = source; return; }
+    endBgmWait();
+    const w = bgmWait = { key: track.id, source, fade: fade || 0, timer: 0 };
+    // 検査だけが window.__mhTestBgmHoldMs で待つ長さを縮める
+    w.timer = setTimeout(() => {
+      if (bgmWait !== w) return;
+      if (currentKey !== w.key || standInLive() || (bgmSource && bgmSourceKey === w.key) || !enabled || bgmVolumePct <= 0 || pageHidden || jingleSource || jingleWaiting || previewKey) { bgmWait = null; return; } // ジングル・試聴は、終わると頼み直す
+      w.late = bgmRequest;
+      playStandIn(track, () => currentKey === track.id && w.late === bgmRequest && (!bgmSource || bgmSourceKey !== track.id)).finally(() => { if (bgmWait === w) endBgmWait(); });
+    }, (typeof window !== 'undefined' && window.__mhTestBgmHoldMs) || BGM_HOLD_MS);
+  };
+  // 頼まれた曲の代わりに HOME の曲を流す。頼まれた曲の名前のまま鳴らすので、場面が替わればいつもどおり替わる
+  const playStandIn = (track, wanted) => {
+    const other = resolveTrack('original_home'), miss = () => { if (!wanted()) return; endBgmWait(); if (bgmSource) stopOthers(); noteBgmMiss(track.id); };
+    if (other.id === track.id) { miss(); return Promise.resolve(); }
+    // もう HOME の曲が鳴っているなら、頭へ戻さず、そのまま代わりにする
+    if (bgmSource && bgmSoundId === other.id && !bgmLowering) { endBgmWait(); bgmSourceKey = track.id; watchStandIn(track.id); return Promise.resolve(); }
+    const key2 = sceneBufferKey(other.src);
+    return loadBuffer(key2, null, true).then((buffer) => { if (!wanted()) return; rememberSongBuffer(key2); startBgmBuffer(track.id, other, buffer, bgmRequest); })
+      .catch((e) => (e && e.longEntry ? (wanted() ? startBgmLong(track.id, other, e.longEntry, bgmRequest) : null) : miss())); // これも読めなければ、頼まれた曲から頼み直す
+  };
+  // fade … 前の曲を流したまま待った時だけ使う。届いたら、この長さで前の曲を下げてから替える(fadeToBGM が渡す)
+  // hold:false … 前の曲を残さず、止めて待つ(戦いの勝ち負け・結果の画面。60-app.jsx が渡す)
+  const playBGM = (key, { fade = 0, hold = true } = {}) => {
     // 場面の曲へ移ったら、区切って鳴らしたビートクエストの曲の中身(mp3・数MB)を手放す(戦いの間は演奏画面から曲を預かるので、ここへは来ない・2026-12-13)
     forcedSongBytes.clear();
     const track = resolveTrack(key);
@@ -1650,13 +1692,29 @@ const Audio_ = (() => {
     // 下げている途中に同じ曲を頼まれても、前の曲をぶつ切りにしない(下げ終わったら fadeToBGM が鳴らす)
     if (fadingKey === track.id && currentKey === track.id && enabled && bgmVolumePct > 0 && !pageHidden && bgmSource) return Promise.resolve();
     if (standInSwapping(track.id) && enabled && bgmVolumePct > 0 && !pageHidden && !bgmOnce && !onceOf(track)) return Promise.resolve();
+    // 待ち切れて HOME の曲を用意している途中に、同じ曲をまた頼まれた(画面の描き直し)。やり直すと HOME の曲がいつまでも始まらない
+    if (bgmWait && bgmWait.late === bgmRequest && bgmWait.key === track.id && currentKey === track.id && enabled && bgmVolumePct > 0 && !pageHidden && !bgmOnce && !onceOf(track) && !buffers.has(sceneBufferKey(track.src)) && !bgmLongEntry(track.src)) return Promise.resolve();
     fadingKey = null;
     if (bgmOnce && bgmOnce.key !== track.id) bgmOnce = null;
     if (onceRun && onceRun.id !== track.id) onceRun = null;
+    const before = currentKey;
+    // 代わりの曲を流したまま、別の曲を頼まれた。鳴っている音を本当の名前(HOME の曲)へ戻し、取り直しの数え方もここで終わりにする。
+    // 残しておくと、同じ画面へまた来た時に、すぐ取りに行かず、前の間あけの続きを待ってしまう(2026-12-27 ミハリの指摘)
+    if (standIn && before !== track.id) {
+      clearTimeout(standIn.timer);
+      const mine = !!bgmSource && bgmSource === standIn.source && bgmSourceKey === standIn.key, back = bgmSoundId === track.id;
+      standIn = null;
+      // 頼まれたのが HOME の曲なら、頭へ戻さず、そのまま流す
+      if (mine && !(back && (bgmOnce || onceOf(track)))) { bgmSourceKey = bgmSoundId; if (back && enabled && bgmVolumePct > 0 && !pageHidden) easeTrackGain(track); }
+    }
     currentKey = track.id;
+    if (bgmWait && bgmWait.key !== track.id) endBgmWait();
     missedKey = null; clearTimeout(missTimer); // いまから頼むので、前の取り直しの予約は消す
     const request = ++bgmRequest;
-    if (bgmSourceKey && bgmSourceKey !== track.id) stopOthers();
+    if (bgmSourceKey && bgmSourceKey !== track.id) {
+      if (!enabled || bgmVolumePct <= 0 || pageHidden || buffers.has(sceneBufferKey(track.src)) || !hold || !canHoldBgm(track, before)) stopOthers();
+      else if (bgmLowering) easeTrackGain(resolveTrack(bgmSoundId)); // 別の曲へ替えようと下げていた途中。残す曲を元の大きさへ
+    }
     else if (bgmSource && bgmLowering) easeTrackGain(track); // 下げている途中の曲へ戻った。止めずに元の大きさへ(戻さないと、無音のまま流れ続ける)
     if (!enabled || bgmVolumePct <= 0 || pageHidden) { stopOthers(); stopJingles(); return Promise.resolve(); }
     if (onceRun?.done) return Promise.resolve();
@@ -1666,32 +1724,40 @@ const Audio_ = (() => {
     // 起動タップ前にdecode済みなら、user activation中に同期的に再生開始する。
     const bufKey = sceneBufferKey(track.src);
     if (buffers.has(bufKey)) {
+      endBgmWait();
       startBgmBuffer(track.id, track, buffers.get(bufKey), request);
       rememberSongBuffer(bufKey);
       return Promise.resolve();
     }
+    if (bgmSource && bgmSourceKey !== track.id) waitForBgm(track, fade);
     if (bgmLongEntry(track.src)) return startBgmLong(track.id, track, bgmLongEntry(track.src), request);
     if (standInLive()) { if (!standIn.timer && !standIn.busy) armStandIn(standIn); return Promise.resolve(); } // 取り直しは refetchStandIn が間をあけてする
-    const started = (buffer) => { rememberSongBuffer(bufKey); startBgmBuffer(track.id, track, buffer, request); };
+    // 無音で待っている時(ジングルのあと・勝ち負けの画面など)も、置き場だけにある曲は、同じ長さで HOME の曲へ替える
+    if (!bgmSource && !bgmOnce && !onceOf(track) && (!hold || (typeof MH_ASSET_NET !== 'undefined' && MH_ASSET_NET.alone(track.src)))) waitForBgm(track, 0);
+    // 届いた。もう代わりの曲に替わっていたら、下げてから替える。前の曲を流して待っていて、なめらかに替える頼みなら、ここで下げ始める
+    const arrive = (start) => {
+      if (standInLive() && standIn.key === track.id) { if (!standIn.busy && !jingleWaiting && !activeRhythmGains.size) swapStandIn(standIn); return undefined; }
+      if (request === bgmRequest && bgmHolding() && bgmWait.fade) { const ms = bgmWait.fade; endBgmWait(); return fadeToBGM(track.id, ms); }
+      return start();
+    };
+    const started = (buffer) => { rememberSongBuffer(bufKey); return arrive(() => startBgmBuffer(track.id, track, buffer, request)); };
+    const startedLong = (entry) => arrive(() => startBgmLong(track.id, track, entry, request));
     const stillWanted = () => request === bgmRequest && currentKey === track.id;
     return loadBuffer(bufKey, null, true).then(started).catch((e) => {
-      if (e && e.longEntry) return startBgmLong(track.id, track, e.longEntry, request);
+      if (e && e.longEntry) return startedLong(e.longEntry);
       // 解けなかった・取れなかった(スマホのメモリ不足など。2026-11-29 モンサクの BGM が鳴らない): 使っていない曲を手放して1回だけ読み直す
       if (stillWanted()) { releaseIdleSongBuffers(); return loadBuffer(bufKey, null, true).then(started); }
       throw e;
     }).catch((e) => {
-      if (e && e.longEntry) return startBgmLong(track.id, track, e.longEntry, request);
+      if (e && e.longEntry) return startedLong(e.longEntry);
       // 1回だけ流す曲が読み込めなかったら、並びの次へ進めてもらう(この呼び出しが今も最新のときだけ。止めた後には呼ばない)
       const o = bgmOnce;
       if (o && o.key === track.id && request === bgmRequest && currentKey === track.id) { bgmOnce = null; try { o.onFail && o.onFail(); } catch (e) {} return; }
       // 公開物に残していない曲を置き場から読めなかった(止まっている・つながらない): 無音にせず、必ず残してある HOME の曲を代わりに流す(2026-12-26)。
       // 頼まれた曲の名前のまま鳴らすので、場面が替わればいつもどおり替わる。1回だけ流す場面の曲(特別編)には使わない
-      const other = resolveTrack('original_home');
-      if (!stillWanted()) return;
+      if (!stillWanted() || (standInLive() && standIn.key === track.id)) return; // 待ち切れずに、もう代わりの曲へ替えてある
       if (typeof MH_ASSET_NET === 'undefined' || !MH_ASSET_NET.alone(track.src) || onceOf(track)) { noteBgmMiss(track.id); return; } // 残してある曲を取り損ねただけなら、間をあけて頼み直す
-      const key2 = sceneBufferKey(other.src);
-      return loadBuffer(key2, null, true).then((buffer) => { if (!stillWanted()) return; rememberSongBuffer(key2); startBgmBuffer(track.id, other, buffer, request); })
-        .catch((err) => (err && err.longEntry ? startBgmLong(track.id, other, err.longEntry, request) : stillWanted() ? noteBgmMiss(track.id) : null)); // これも読めなければ、頼まれた曲から頼み直す
+      return playStandIn(track, stillWanted);
     });
   };
   // key を1回だけ流す曲にする(鳴らすのは playBGM)。null で外す。handlers … { onEnd(), onFail() }
@@ -1706,6 +1772,8 @@ const Audio_ = (() => {
     const track = resolveTrack(key); if (!track) return Promise.resolve();
     const ctx = getAudioCtx();
     if (!ctx || !bgmGain || !bgmSource || bgmSourceKey === track.id || !enabled || pageHidden) return playBGM(key);
+    // まだ届いていない曲なら、前の曲を下げずに流したまま待つ。届いてから下げて替える
+    if (!buffers.has(sceneBufferKey(track.src)) && !bgmLongEntry(track.src) && canHoldBgm(track)) return playBGM(key, { fade: Math.max(50, Number(ms) || 0) });
     const req = ++fadeRequest;
     const seconds = Math.max(0.05, (Number(ms) || 0) / 1000);
     try {
@@ -1718,6 +1786,7 @@ const Audio_ = (() => {
     return new Promise((resolve) => setTimeout(() => {
       if (req !== fadeRequest || currentKey !== track.id) { resolve(); return; }
       fadingKey = null;
+      if (bgmSourceKey !== track.id) stopOthers(); // 下げ終わった前の曲は残さない
       resolve(playBGM(key));
     }, seconds * 1000));
   };
@@ -2275,7 +2344,7 @@ const Audio_ = (() => {
     let ctx = audioCtx, mark = ctx?.currentTime;
     while (quest.current() && performance.now() < end) {
       await new Promise(resolve => setTimeout(resolve, 40));
-      if (!quest.current() || performance.now() >= end) return false;
+      if (!quest.current()) return false; // 台がつまって見に行くのが limit より遅れても、時計が動いていれば音は生きている。時間だけで断ると、遅い端末で一時停止から戻れない
       if (ctx !== audioCtx) { ctx = audioCtx; mark = ctx?.currentTime; }
       if (ctx?.state === 'running' && ctx.currentTime - mark >= .012) return true;
     }
@@ -2645,7 +2714,7 @@ const Audio_ = (() => {
     // 鳴らしているのは同時に1つ(BGM / 試聴 / ジングル のどれか)
     if (jingleSource) list.push(entry('jingle', currentKey));
     else if (previewSource) list.push(entry('preview', previewKey));
-    else if (bgmSource) list.push({ ...entry('bgm', bgmSourceKey), standIn: standInLive() }); // standIn … 頼まれた曲が読めず、代わりの曲を鳴らしている
+    else if (bgmSource) list.push({ ...entry('bgm', bgmSourceKey), standIn: standInLive(), holding: bgmHolding() }); // standIn … 頼まれた曲が読めず、代わりの曲を鳴らしている / holding … 次の曲が届くまで、前の曲を流したまま待っている
     return { enabled, ctxState: (() => { try { return getAudioCtx()?.state || 'none'; } catch (e) { return 'none'; } })(), playing: list };
   };
   // 「その場面で本来どの曲が鳴るはずか」も外から引けるようにする。
@@ -2781,10 +2850,10 @@ const Audio_ = (() => {
     nvVol = v && typeof v === 'object' ? { bgm: Number(v.bgm), se: Number(v.se), amb: Number(v.amb), clock: Number(v.clock) } : null;
     nvApplyBuses();
     if (bgmLowering && bgmSource) return; // 前の曲を小さくしている途中。大きさは次の曲から効く(ここで入れると、前の曲がいきなり大きく戻る)
-    try { applyTrackGain(resolveTrack(previewKey || currentKey)); } catch (e) {}
+    try { applyNowGain(); } catch (e) {}
   };
   // 代わりの曲を下げている途中は、音量をここで入れない(下げるのが止まり、大きく戻る)。新しい音量は、替わった曲から効く。0 はすぐ止める
-  const setBgmVolume = (pct) => { bgmVolumePct = pct; if (!(pct > 0 && standInSwapping(currentKey))) applyTrackGain(resolveTrack(previewKey || currentKey)); if (nvAmbUnderDb !== null) nvApplyBuses(); if (pct <= 0) { stopPreview(false); stopOthers(); } else if (enabled && currentKey && !previewKey) playBGM(currentKey); };
+  const setBgmVolume = (pct) => { bgmVolumePct = pct; if (!(pct > 0 && standInSwapping(currentKey))) applyNowGain(); if (nvAmbUnderDb !== null) nvApplyBuses(); if (pct <= 0) { stopPreview(false); stopOthers(); } else if (enabled && currentKey && !previewKey) playBGM(currentKey); };
   const resumeIfNeeded = async () => { await ensureAudioCtxRunning(); if (Tone) { try { await Tone.start(); started = true; } catch (e) {} } if (enabled && currentKey && !bgmSource) playBGM(currentKey); if (enabled) nvAmbientResume(); };
   const unlock = async (playTestTone = false) => {
     if (!enabled) { enabled = true; if (typeof window !== 'undefined') window.__mhAudioEnabled = true; applyRhythmMute(); }

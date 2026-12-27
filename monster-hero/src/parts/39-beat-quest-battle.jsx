@@ -758,11 +758,11 @@ const BeatQuestScene = ({ b, onDone }) => {
 
 // 演奏中の札(ターン制のときだけ)。敵の札・だれの何の技か・ここまでのダメージは BeatQuestPlayFront がレーンの外(左右の上の空き)へ出す。
 //   前は技の帯を判定線の下に横いっぱいに出していて、レーンの手前を覆っていた(社長 12/15「完全アウト」)
-const BeatQuestTurnFx = ({ quest }) => {
+const BeatQuestTurnFx = ({ quest, orb = true }) => {
   if (quest && quest.rush) return <BeatQuestRushFront quest={quest} />;
   if (!quest || !quest.turn || !quest.label) return null;
   return (<>
-    {typeof BeatQuestPlayBack === 'function' ? <BeatQuestPlayFront quest={quest} /> : null}
+    {typeof BeatQuestPlayBack === 'function' ? <BeatQuestPlayFront quest={quest} orb={orb} /> : null}
     {typeof BeatQuestPlayGateView === 'function' ? <BeatQuestPlayGateView /> : null}
   </>);
 };
@@ -1841,7 +1841,8 @@ const beatQuestLaneFit = (root) => {
   });
 };
 // 演奏の部品の手前(レーンより上)に出す物。BeatQuestTurnFx(演奏の部品の中の帯)から出す
-const BeatQuestPlayFront = ({ quest }) => {
+// orb … 敵(防ぐ番は味方)へ飛ぶ光の玉を出すか(オプション「ダメージの玉」・r1226-151)。出さない時も、数字・ひるみ・ライフの棒は玉と別に動くので、出る時は同じ
+const BeatQuestPlayFront = ({ quest, orb = true }) => {
   const wide = useBeatQuestWideView();
   const st = typeof useBeatQuestStore === 'function' ? useBeatQuestStore() : null;
   const b = st && st.battle;
@@ -1901,7 +1902,7 @@ const BeatQuestPlayFront = ({ quest }) => {
     };
     BEAT_QUEST_TURN_LIVE.reset = () => { anims.splice(0).forEach((a) => { try { a.cancel(); } catch (_) { /* もう終わっている */ } }); if (quest.foe) sum(); else life(); };
     return () => { BEAT_QUEST_TURN_LIVE.on = null; BEAT_QUEST_TURN_LIVE.reset = null; anims.forEach((a) => { try { a.cancel(); } catch (_) { /* もう終わっている */ } }); };
-  }, [quest, wide]);
+  }, [quest, wide, orb]);
   // 札をレーンの台形の外へ収める。幅を決めてから下端の高さのレーンのふちで測り直す(2回)
   React.useLayoutEffect(() => {
     const root = rootRef.current; if (!root) return undefined;
@@ -1933,7 +1934,7 @@ const BeatQuestPlayFront = ({ quest }) => {
       </div>
       {/* 右上の空き(ポーズの左): ここまでのダメージ / 敵の番は、ここまでの成績(r1223-878) */}
       <div ref={runRef} data-lane-fit="right" data-beat-quest-live className={`bqv-run${quest.foe ? ' foe' : ''}`}><small>{quest.foe ? '成績' : 'ダメージ'}</small><b>{quest.foe ? '0%' : '0'}</b></div>
-      <div ref={fxRef} className="bqv-fx">{Array.from({ length: BEAT_QUEST_BACK_ORBS }, (_, k) => <i key={`o${k}`} />)}{Array.from({ length: BEAT_QUEST_BACK_NUMS }, (_, k) => <b key={`n${k}`} />)}</div>
+      <div ref={fxRef} className="bqv-fx">{Array.from({ length: orb ? BEAT_QUEST_BACK_ORBS : 0 }, (_, k) => <i key={`o${k}`} />)}{Array.from({ length: BEAT_QUEST_BACK_NUMS }, (_, k) => <b key={`n${k}`} />)}</div>
     </div>
   );
 };

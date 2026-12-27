@@ -1,0 +1,3 @@
+# 1曲を、直す前(b1)と直した後(b2)の生成器で作り、ノーツを比べる
+S=/tmp/claude-0/s/222811200812/scratchpad; t=$1; for r in b1 b2; do d=$S/c53/$t-$r; mkdir -p $d; (cd $S/$r; NODE_OPTIONS="--use-openssl-ca" node tools/mode/rhythm-chart-v3-generate.js --track $t --output-dir $d --write > $d/log 2>&1 || echo "$t $r 失敗 $(tail -n 1 $d/log | cut -c1-100)" >> $S/c53.txt); done
+node -e 'const fs=require("fs"),[a,b,t]=process.argv.slice(1);const f=fs.readdirSync(a).filter(x=>/chart-.*json$/.test(x));let bad=[];for(const x of f)if(JSON.stringify(JSON.parse(fs.readFileSync(a+"/"+x)).notes)!==JSON.stringify(JSON.parse(fs.readFileSync(b+"/"+x)).notes))bad.push(x);console.log(t,f.length,bad.length?"違う "+bad.length:"同じ")' $S/c53/$t-b1 $S/c53/$t-b2 $t >> $S/c53.txt; rm -rf $S/c53/$t-b1 $S/c53/$t-b2
