@@ -121,7 +121,18 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   check('アイテム欄にトレーニングチケットがある', inv.includes('トレーニングチケット'));
   // 旧「修行チケット」は表示名だけを「重トレーニングチケット」へ変えた(ID・効果・所持数は据え置き)
   check('アイテム欄に重トレーニングチケットがある', inv.includes('重トレーニングチケット'));
-  check('重トレーニングチケットも絆経験値の用途で説明されている', inv.includes('絆経験値を150'));
+  // 一覧の小さい表示では、説明と「使う」は、品を押して開く窓の中にある(2026-12-27)
+  const openItem = async (id) => {
+    await page.locator(`[data-item="${id}"]`).dispatchEvent('click');
+    const win = page.locator(`[data-item-window="${id}"]`);
+    await win.waitFor({ timeout: 10000 });
+    return (await win.innerText()).replace(/\s+/g, '');
+  };
+  const heavy = await openItem('training_ticket_l');
+  check('重トレーニングチケットも絆経験値の用途で説明されている', heavy.includes('重トレーニングチケット') && heavy.includes('絆経験値を150'), heavy.slice(0, 60));
+  await clickText('^閉じる$');
+  await page.locator('[data-item-window]').waitFor({ state: 'detached', timeout: 10000 });
+  const ticket = await openItem('training_ticket');
   check('旧名称の「修行チケット」が残っていない', !inv.includes('修行チケット'));
 
   // 「使う」ボタンだけを押す(字がぴったり「使う」)。助手の吹き出しも押せるボタンで、セリフが「効果と使う相手を見て…」のときに
@@ -164,7 +175,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   check('チケットが消費される', (remain.training_ticket || 0) === 0, `残り ${remain.training_ticket}枚`);
   // 1枚あたりの絆経験値はアイテムの説明が正本なので、そこから読んだ値×所持数と突き合わせる
   // (数値を検査側へ書き写すと、値を変えたときにここだけ古くなる)
-  const perTicket = Number((inv.match(/トレーニングチケット[^。]*?絆経験値を(\d+)/) || [])[1] || 0);
+  const perTicket = Number((ticket.match(/トレーニングチケット[^。]*?絆経験値を(\d+)/) || [])[1] || 0);
   check('絆経験値が入る', perTicket > 0 && (masu?.bondXp || 0) === perTicket * 30,
     `絆XP ${masu?.bondXp} / 1枚=${perTicket} × 30枚`);
 

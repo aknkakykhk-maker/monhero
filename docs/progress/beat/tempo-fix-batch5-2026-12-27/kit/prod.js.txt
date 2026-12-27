@@ -1,0 +1,5 @@
+// prod.js <曲,曲> <名前=rhythm-mode.js>… … 拍の表・Lv.・ノーツ数と、譜面の指紋を並べる(本番と main・手元の突き合わせ)
+const fs=require('fs'),vm=require('vm'),cr=require('crypto'),[ids,...F]=process.argv.slice(2),R={};
+for(const f of F){const [n,p]=f.split('=');let c;try{c=vm.runInNewContext(fs.readFileSync(p,'utf8')+'\n;({m:RHYTHM_SONGS,h:RHYTHM_HELL_CHARTS,b:RHYTHM_SONG_BEATS})',{});}catch(e){console.log(n,'読めない',e.message.slice(0,200));continue;}
+ for(const id of ids.split(',')){const s=c.m.find(x=>x.songId===id),D={...s.difficulties,HELL:c.h[id]},row=Object.entries(D).map(([d,v])=>`${d[0]}${v.level}/${v.notes.length}`).join(' '),bt=JSON.stringify(c.b[id]),fp=cr.createHash('sha256').update(JSON.stringify([bt,Object.values(D).map(v=>[v.level,v.notes])])).digest('hex').slice(0,12);(R[id]=R[id]||[]).push(fp);console.log(n,id,(60000/c.b[id][0]).toFixed(2),row,fp);}}
+for(const id in R)console.log(id,new Set(R[id]).size===1&&R[id].length===F.length?'全部同じ':'違う');

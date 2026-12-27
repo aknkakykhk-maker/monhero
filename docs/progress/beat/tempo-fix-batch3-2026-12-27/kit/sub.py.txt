@@ -1,0 +1,14 @@
+# Wrath だけ、拍でなく「譜面の刻み」(今=1拍4つ割り・後=1拍3つ割り)に音を重ねる
+import json,os,numpy as np
+from run2 import env,DT
+B=json.load(open('beats5.json'));k='wrath_of_the_thorn_king'
+if True:
+    for i,d in enumerate((4,3)):
+        t=B[k][i]['t'];B[k][i]['t']=[[round(a[0]+(b[0]-a[0])*j/d,1),1 if j==0 else 0] for a,b in zip(t,t[1:]) for j in range(d)]
+    json.dump(B,open('beats5.json','w'))
+S=json.load(open('songs.json'));E=env(np.nan_to_num(np.load('cache/'+os.path.basename(S[k]['audio'])+'.npz')['y'].astype(np.float32)))
+V=lambda t:E[np.clip(((t[:,None]+np.arange(-12,13,4.))/DT).astype(int),0,len(E)-1)].max(1).mean()/E.mean()
+R=[]
+for a in range(5,80,3):
+    v=[V(np.array([m for m,h in B[k][i]['t'] if a*1e3<=m<(a+15)*1e3 and not h])) for i in (0,1)];R.append((round(float(v[1]-v[0]),2),a,round(float(v[0]),2),round(float(v[1]),2)))
+print('拍の間の刻みだけの強さ',sorted(R,reverse=True))

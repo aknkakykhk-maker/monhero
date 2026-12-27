@@ -150,7 +150,8 @@ node tools/render-error-check.js         # 実際に開いて真っ白になら�
   `--changed --full` で**選んだ検査を全部**回す(ブラウザと日本語の字も入れる)。結果の json は Actions の成果物 `wide-checks` に14日残る。
   **4台に分けて同時に回す**(2026-12-07 r1207-018・社長「300分の検査ってどうなの？項目ごとにわけれないの？」): ジョブ `wide-checks-shard`(matrix 1〜4)が
   各台で同じ選び方をし、重さ(`run-checks-times.json`)で分けた自分の分だけ `--shard i/4` で回す。ジョブ `wide-checks` が台ごとの結果を
-  `tools/wide-checks-merge.js` で1つの `wide-checks.json` に合わせ、**台の欠け・漏れ・重複**を確かめて NG にする(検査 `wide-checks-shard-check.js`)。落ちた検査の名前の出方は今まで通り
+  `tools/wide-checks-merge.js` で1つの `wide-checks.json` に合わせ、**台の欠け・漏れ・重複**を確かめて NG にする(検査 `wide-checks-shard-check.js`)。
+  **束(まとめの PR)だけは8台**(2026-12-27。約1,000本を回すので4台だと52〜57分)。文書だけの変更は2台。台の数は枝の名前と差から `tools/ci/shard-count.sh` が決め、使わない台は「休み」の印だけを出す。落ちた検査の名前の出方は今まで通り
 - **60秒を超える検査は夜だけ。ただし、直した画面を見る物は PR で回す**(2026-12-08 r1207-012 追記5 ③ → 2026-12-24 r1223-278 社長「直した画面の分は回す」):
   変えた行の名前を見ている検査・その画面を名指しした決まり(`FORCE_CHECKS`)で選ばれた検査・変えた部品を名指しで読む検査は、長くても PR で回す。
   名前の語が当たっただけの物・更新履歴やヘルプを読むだけの物は夜のまま(`run-checks.js` の `nightlyOnly`)

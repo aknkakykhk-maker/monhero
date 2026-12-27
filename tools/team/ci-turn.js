@@ -11,7 +11,7 @@
 // 【なぜあるか】(2026-12-22 窓口が決めた案1)
 // 直近38回の公開は中央10.4分・10回に1回は18分。1分以上待たされたのは、どれも PR の検査が重なって台(同時に約20)が埋まっていた時だった。
 // はじめは「PR 3本まで・公開の間は待つ」にしたが、公開中の8分間、20台のうち1〜3台しか動いていないのに4本が待っていた。それで台の数で決める。
-// 【数え方】動いている回の終わっていない仕事 = 1台ずつ。送る PR は1本6台(build・広い検査4台・site-compare)、回し直しは落ちた仕事の数。
+// 【数え方】動いている回の終わっていない仕事 = 1台ずつ。送る PR は1本6台(build・広い検査4台・site-compare)、束(まとめの PR)は広い検査が8台なので10台、回し直しは落ちた仕事の数。
 // 【順番】引き継ぎの枝の ci-turn.json に並ぶ。先頭から空きの数だけが進めるので、空いた瞬間に一斉には送られない。
 // 進んだ人は「許可」に残り、GitHub に検査が現れるまでの5分は、その分の台を使っていると数える。許可に無い検査が、道具を通さなかった push。
 'use strict';
@@ -24,6 +24,8 @@ const SLUG = 'aknkakykhk-maker/monhero';
 const FILE = 'docs/progress/beat-quest-handoff/ci-turn.json';
 const CAP = 18;            // 同時に動くのは約20台。残りは公開の分
 const COST = 6;            // PR の検査1本が使う台
+const BATCH_REF = /^claude\/(merge-batch|batch)-/; // 束の枝。広い検査を8台で回す(tools/ci/shard-count.sh と同じ形にする)
+const costOf = ref => (BATCH_REF.test(ref || '') ? COST + 4 : COST);
 const MIN = 60000;
 const HOLD = 5 * MIN;      // 許可してから検査が GitHub に現れるまで
 const DEAD = 12 * MIN;     // 知らせ(4分ごと)が途切れた並びは、いない物として飛ばす
@@ -47,7 +49,7 @@ function running(runs, now) {
     if (r.event === 'push') continue;
     const key = r.event === 'pull_request' ? r.head_branch : `夜の検査 ${r.id}`;
     // 始まったばかりで仕事がまだ見えない回は、1本分とみなす。仕事の切れ目で0に見える時も1台は残す
-    const n = r.jobs && r.jobs.length ? Math.max(1, r.jobs.filter(j => j.status !== 'completed').length) : COST;
+    const n = r.jobs && r.jobs.length ? Math.max(1, r.jobs.filter(j => j.status !== 'completed').length) : costOf(r.head_branch);
     used[key] = Math.max(used[key] || 0, n); // 同じ枝の古い回は GitHub が打ち切る
   }
   return { main: live.some(r => r.event === 'push' && r.head_branch === 'main'), used };
@@ -63,7 +65,7 @@ function decide(table, live, me, now) {
   let mine = t['並び'].find(w => w['枝'] === me.ref);
   if (!mine) { mine = { 枝: me.ref, 時刻: now }; t['並び'].push(mine); }
   // 前の順番は残すが、急ぎの印は打ち直しで付け外しできる
-  const cost = me.cost || COST;
+  const cost = me.cost || costOf(me.ref);
   Object.assign(mine, { 種類: me.kind, 理由: me.why || '', 台: cost, 知らせ: now });
   const used = { ...live.used };
   for (const g of t['許可']) if (now - g['時刻'] < HOLD && !g['取消'] && !(g['枝'] in live.used)) used[g['枝']] = g['台'] || COST;
@@ -135,7 +137,7 @@ function wait(me, x = io()) {
       } catch (e) {
         // 表が使えなくても公開は止めない。台の数だけ見て進む(許可に残らないので「通さなかった」に数えられる)
         const others = { ...live.used }; delete others[me.ref];
-        const busy = sum(others), free = busy + (me.cost || COST) <= CAP;
+        const busy = sum(others), free = busy + (me.cost || costOf(me.ref)) <= CAP;
         x.log(`※検査の順番の表が使えません(${e.message.slice(0, 160)})。動いている台の数だけで決めます`);
         r = { go: free, why: `検査が${busy}台を使っている` };
       }
@@ -210,7 +212,7 @@ function main(argv) {
       if (run.status !== 'completed') throw new TurnStop(`#${n} の検査は動いている途中です`);
       if (run.conclusion === 'success') throw new TurnStop(`#${n} の検査は成功しています`);
       const jobs = gh(`repos/${SLUG}/actions/runs/${run.id}/jobs?filter=latest&per_page=100`).jobs;
-      return { ref: pr.head.ref, sha: pr.head.sha, run: run.id, cost: Math.min(COST, Math.max(1, jobs.filter(j => !['success', 'skipped'].includes(j.conclusion)).length)) };
+      return { ref: pr.head.ref, sha: pr.head.sha, run: run.id, cost: Math.min(costOf(pr.head.ref), Math.max(1, jobs.filter(j => !['success', 'skipped'].includes(j.conclusion)).length)) };
     };
     const at = last(), me = { ref: at.ref, sha: at.sha, kind: o.kind, why: o.why, cost: at.cost };
     wait(me);
@@ -240,7 +242,7 @@ function main(argv) {
     console.log(`PR #${pr.number} を作りました: ${pr.html_url}`);
   } catch (e) { if (needs) release(me); throw e; }
 }
-module.exports = { decide, running, bypassed, wait, release, clash, parse, empty, TurnStop, CAP, COST };
+module.exports = { decide, running, bypassed, wait, release, clash, parse, empty, TurnStop, CAP, COST, costOf };
 if (require.main === module) {
   try { main(process.argv.slice(2)); } catch (e) { console.error('NG(ci-turn):', String(e.stderr || e.message).trim()); process.exitCode = 1; }
 }

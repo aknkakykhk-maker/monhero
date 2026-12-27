@@ -1,4 +1,159 @@
 {
  "note": "撮り比べの「意図した違い」の控え。社長が写真で OK した見た目の変更だけを、その PR の間だけ1画面・1サイズずつ書く。main に入ったら消す。書き方は docs/rules/BUILD_CHECKS.md",
- "entries": []
+ "entries": [
+  {
+   "scene": "life-top",
+   "size": "tate",
+   "maxRate": 65,
+   "reason": "助手ライフの家の最初の画面を「今のふたり」に替えた",
+   "ok": "r1226-160"
+  },
+  {
+   "scene": "life-top",
+   "size": "yoko",
+   "maxRate": 58,
+   "reason": "助手ライフの家の最初の画面を「今のふたり」に替えた",
+   "ok": "r1226-160"
+  },
+  {
+   "scene": "life-top",
+   "size": "pc",
+   "maxRate": 75,
+   "reason": "助手ライフの家の最初の画面を「今のふたり」に替えた",
+   "ok": "r1226-160"
+  },
+  {
+   "scene": "home-changelog",
+   "size": "tate",
+   "maxRate": 1.6,
+   "reason": "お知らせを遊びごとに1枚の札にまとめた(札の並び・NEW の数)",
+   "ok": "r1226-184"
+  },
+  {
+   "scene": "home-changelog",
+   "size": "yoko",
+   "maxRate": 1.6,
+   "reason": "お知らせを遊びごとに1枚の札にまとめた(札の並び・NEW の数)",
+   "ok": "r1226-184"
+  },
+  {
+   "scene": "home-changelog",
+   "size": "pc",
+   "maxRate": 1.1,
+   "reason": "お知らせを遊びごとに1枚の札にまとめた(札の並び・NEW の数)",
+   "ok": "r1226-184"
+  },
+  {
+   "scene": "beat-songs",
+   "size": "tate",
+   "maxRate": 0.2,
+   "reason": "音とのずれを直した曲の Lv. の数字だけが変わる(12曲の公開と、難しさの変化が3以内である事の OK)",
+   "ok": "r1226-166"
+  },
+  {
+   "scene": "beat-songs",
+   "size": "yoko",
+   "maxRate": 0.2,
+   "reason": "音とのずれを直した曲の Lv. の数字だけが変わる(12曲の公開と、難しさの変化が3以内である事の OK)",
+   "ok": "r1226-166"
+  },
+  {
+   "scene": "beat-songs",
+   "size": "pc",
+   "maxRate": 0.2,
+   "reason": "音とのずれを直した曲の Lv. の数字だけが変わる(12曲の公開と、難しさの変化が3以内である事の OK)",
+   "ok": "r1226-166"
+  },
+  {
+   "scene": "beat-play",
+   "size": "pc",
+   "maxRate": 0.7,
+   "reason": "撮る曲 MF × ICHIKA MIX が直した12曲の1つで、流れてくるノーツの場所だけが変わる",
+   "ok": "r1226-166"
+  },
+  {
+   "scene": "beat-play",
+   "size": "rot",
+   "maxRate": 2.6,
+   "reason": "撮る曲 MF × ICHIKA MIX が直した12曲の1つで、流れてくるノーツの場所だけが変わる",
+   "ok": "r1226-166"
+  },
+  {
+   "scene": "beat-play",
+   "size": "tate",
+   "maxRate": 1.4,
+   "reason": "撮る曲 MF × ICHIKA MIX が直した12曲の1つで、流れてくるノーツの場所だけが変わる",
+   "ok": "r1226-166"
+  },
+  {
+   "scene": "beat-play",
+   "size": "yoko",
+   "maxRate": 2.4,
+   "reason": "撮る曲 MF × ICHIKA MIX が直した12曲の1つで、流れてくるノーツの場所だけが変わる",
+   "ok": "r1226-166"
+  },
+  {
+   "scene": "beat-result",
+   "size": "tate",
+   "maxRate": 0.1,
+   "reason": "撮る曲 MF × ICHIKA MIX の譜面を直したので、MISS と刻みの数だけが変わる",
+   "ok": "r1226-166"
+  },
+  {
+   "scene": "beat-result",
+   "size": "yoko",
+   "maxRate": 0.1,
+   "reason": "撮る曲 MF × ICHIKA MIX の譜面を直したので、MISS と刻みの数だけが変わる",
+   "ok": "r1226-166"
+  },
+  {
+   "scene": "beat-result",
+   "size": "rot",
+   "maxRate": 0.1,
+   "reason": "撮る曲 MF × ICHIKA MIX の譜面を直したので、MISS と刻みの数だけが変わる",
+   "ok": "r1226-166"
+  },
+  {
+   "scene": "beat-result-record",
+   "size": "yoko",
+   "maxRate": 0.05,
+   "reason": "撮る曲 MF × ICHIKA MIX の譜面を直したので、MISS と刻みの数だけが変わる",
+   "ok": "r1226-166"
+  },
+  {
+   "scene": "beat-result-fc",
+   "size": "yoko",
+   "maxRate": 0.05,
+   "reason": "撮る曲 MF × ICHIKA MIX の譜面を直したので、MISS と刻みの数だけが変わる",
+   "ok": "r1226-166"
+  },
+  {
+   "scene": "beat-songs-versions-rot",
+   "size": "tate",
+   "maxRate": 0.05,
+   "reason": "音とのずれを直した曲(綺季一閃)の Lv. の数字だけが変わる",
+   "ok": "r1226-166"
+  },
+  {
+   "scene": "beat-result-record",
+   "size": "tate",
+   "maxRate": 0.05,
+   "reason": "撮る曲 MF × ICHIKA MIX の譜面を直したので、MISS と刻みの数だけが変わる",
+   "ok": "r1226-166"
+  },
+  {
+   "scene": "beat-result-fc",
+   "size": "tate",
+   "maxRate": 0.05,
+   "reason": "撮る曲 MF × ICHIKA MIX の譜面を直したので、MISS と刻みの数だけが変わる",
+   "ok": "r1226-166"
+  },
+  {
+   "scene": "beat-songs-versions",
+   "size": "yoko",
+   "maxRate": 0.05,
+   "reason": "音とのずれを直した曲(綺季一閃)の Lv. の数字だけが変わる",
+   "ok": "r1226-166"
+  }
+ ]
 }

@@ -10,6 +10,7 @@
 // 日付とタイトルと本文しか出しておらず、読んでも種類が分からなかった。
 // ここでは実際にタイトル画面の更新履歴を開き、各項目に種類の札が付いていることを見る。
 const { reachNews } = require('../boot/pass-boot');
+const { unfoldNews } = require('./news-unfold'); // お知らせの札を全部ひらく
 const http=require('http'),path=require('path'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'..','..'),PORT=8997;
 let failed=0;
@@ -64,13 +65,13 @@ ok('不具合修正と新機能がどちらも記録されている',(counts.fix
       // 札の代わりに、どの遊びの話か(行の見出しか、大きい札の上の字)が全部の項目に付いていることを見る
       const board=await page.evaluate(()=>!!document.querySelector('[data-changelog-list] [data-news-board]'));
       const readBoard=async()=>{
-        await page.evaluate(()=>document.querySelectorAll('[data-changelog-list] [data-news-fold][aria-expanded="false"]').forEach(b=>b.click()));
+        if(!await unfoldNews(page))throw new Error('お知らせの札を、全部ひらき切れない');
         await page.waitForTimeout(500);
         return page.evaluate(()=>{
           const all=new Map([...changelogEntriesOfTab('update'),...changelogEntriesOfTab('issue')].map(e=>[e.id,e]));
           return [...document.querySelectorAll('[data-changelog-list] [data-news-id]')].map(el=>{
             const entry=all.get(el.dataset.newsId),panel=el.closest('.mhn-panel');
-            const label=(el.querySelector('.mhn-meta')||(panel&&panel.querySelector('header b,[data-news-fold] b'))||{}).textContent||'';
+            const label=(el.querySelector('.mhn-meta')||(panel&&panel.querySelector('.mhn-name strong'))||{}).textContent||'';
             const real=!!entry&&el.getBoundingClientRect().height>0&&(el.innerText||'').replace(/\s/g,'').includes(entry.title.replace(/\s/g,''));
             return {kind:real&&label.trim()?entry.type:'(札なし)',tone:real?entry.type:''};});});
       };

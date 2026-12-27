@@ -90,7 +90,7 @@ const aluClock = (now = Date.now()) => {
 };
 
 // 器の幅を測って2段組かを決める
-const useAluWide = () => {
+const useAluWide = (min = ALU_WIDE_MIN) => {
   const ref = React.useRef(null);
   const [box, setBox] = React.useState({ wide: false, h: 0, w: 0 });
   React.useLayoutEffect(() => {
@@ -106,7 +106,7 @@ const useAluWide = () => {
         if (gap > 0) el.style.setProperty('--alu-sab', `${Math.max(0, sa - gap)}px`);
       } catch (_) {}
     };
-    const measure = () => { sab(); const w = el.clientWidth, h = el.clientHeight; const wide = w >= ALU_WIDE_MIN && w > h * 1.15; setBox(b => (b.wide === wide && b.h === h && b.w === w ? b : { wide, h, w })); };
+    const measure = () => { sab(); const w = el.clientWidth, h = el.clientHeight; const wide = w >= min && w > h * 1.15; setBox(b => (b.wide === wide && b.h === h && b.w === w ? b : { wide, h, w })); };
     measure();
     if (typeof ResizeObserver === 'undefined') { window.addEventListener('resize', measure); return () => window.removeEventListener('resize', measure); }
     const ro = new ResizeObserver(measure); ro.observe(el); return () => ro.disconnect();
@@ -142,8 +142,8 @@ const AluTabBar = ({ tab, onTab, tabs = ALU_TABS }) => {
 //   2段組(PC・横): 左に場面の絵、右に head → 中身
 //   scene に関数を渡すと、枠の大きさ { wide, w, h }(縦の h は使ってよい高さの上限=画面の4割)を受け取って絵を返す(家の絵の幅を高さから決める)
 //   sceneFill … 縦のとき、場面の絵を残りの高さいっぱいに伸ばす(下に空きを残さない・主役を大きく)。もらった物の札が下に出たときだけ、札のぶん絵が縮む(下のボタンを押せる所に残す・2026-12-05)。値は画面の高さに対するいちばん小さい割合(部屋は 0.46・2026-12-05 r1205-028)
-const AluFrame = ({ title, onBack, backProps, tab, onTab, tabs, now, head, scene, sceneH = 300, sceneFill = 0, sceneMax = 0.3, children, overlay, ...rest }) => {
-  const [ref, wide, frameH, frameW] = useAluWide();
+const AluFrame = ({ title, onBack, backProps, tab, onTab, tabs, now, head, scene, sceneH = 300, sceneFill = 0, sceneMax = 0.3, wideMin, children, overlay, ...rest }) => { // wideMin … 2段組にする幅(渡さなければ ALU_WIDE_MIN)
+  const [ref, wide, frameH, frameW] = useAluWide(wideMin);
   // もらった物の札は、下のタブのすぐ上に場所を取って置く(重ねるとボタンを覆う・56-assistant-life-finds.jsx)
   const findFrameId = typeof useAssistantLifeFindFrame === 'function' ? useAssistantLifeFindFrame() : 0; // eslint-disable-line react-hooks/rules-of-hooks
   const fit = typeof scene === 'function';

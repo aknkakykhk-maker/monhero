@@ -428,20 +428,14 @@ const KNOWN_RELEASED_CROSS_EXCEPTIONS=Object.freeze([
   // 2026-11-13 窓口の判断で同じ理由で入れた。公開中の譜面は直さない。生成器(自動修正)の側の件は docs/progress/beat-cross-opposite-side.md
   // ★これより後の新曲の違反は、ここへ足さずに譜面の側を直す
   'monster_hero_theme EXPERT 980',
-  'monster_hero_theme_alt EXPERT 588', 'monster_hero_theme_alt MASTER 256',
   'six_eternel_remix_beat EXPERT 116', 'six_eternel_remix_beat MASTER 380', 'six_eternel_remix_beat MASTER 494', 'six_eternel_remix_beat MASTER 638',
   'six_eternel_beat EXPERT 369', 'six_eternel_beat MASTER 369',
-  'eiki_boss EXPERT 169', 'eiki_boss EXPERT 288', 'eiki_boss MASTER 169', 'eiki_boss MASTER 288', 'eiki_boss MASTER 743', 'eiki_boss MASTER 880', 'eiki_boss MASTER 996', 'eiki_boss MASTER 1051',
   'eiki_boss_remix EXPERT 76', 'eiki_boss_remix EXPERT 308', 'eiki_boss_remix MASTER 76', 'eiki_boss_remix MASTER 216', 'eiki_boss_remix MASTER 308', 'eiki_boss_remix MASTER 580', 'eiki_boss_remix MASTER 660', 'eiki_boss_remix MASTER 916', 'eiki_boss_remix MASTER 1300',
   'pandora_boss_remix EXPERT 736', 'pandora_boss_remix EXPERT 904', 'pandora_boss_remix MASTER 736',
   '4u_hitasura MASTER 372',
   'crossing_field EXPERT 132', 'crossing_field MASTER 132',
-  'freedom_dive EXPERT 625',
   'the_city_beneath_the_comets EXPERT 112', 'the_city_beneath_the_comets MASTER 112', 'the_city_beneath_the_comets MASTER 276', 'the_city_beneath_the_comets MASTER 770', 'the_city_beneath_the_comets MASTER 952',
-  'senjou_no_shippuu EXPERT 580', 'senjou_no_shippuu EXPERT 1362', 'senjou_no_shippuu MASTER 132', 'senjou_no_shippuu MASTER 580', 'senjou_no_shippuu MASTER 1362',
-  'makutsu_no_senritsu EXPERT 150', 'makutsu_no_senritsu EXPERT 234', 'makutsu_no_senritsu MASTER 234', 'makutsu_no_senritsu MASTER 806',
   'haruka EXPERT 228',
-  'kiki_issen_short EXPERT 492',
   'crazy_party_night_full EXPERT 2046', 'crazy_party_night_full MASTER 2046',
   'monster EXPERT 276', 'monster EXPERT 560', 'monster EXPERT 1648', 'monster MASTER 276', 'monster MASTER 580',
   'anima EXPERT 900', 'anima MASTER 900', 'anima MASTER 1366',
@@ -486,10 +480,8 @@ const KNOWN_RELEASED_CROSS_EXCEPTIONS=Object.freeze([
   'sweet_trap EXPERT 454', 'sweet_trap MASTER 454', 'sweet_trap MASTER 1426',
   'sweet_trap_short EXPERT 454', 'sweet_trap_short MASTER 454',
   'neji_wa_ippon EXPERT 616', 'neji_wa_ippon MASTER 614',
-  'datte_sukidamon EXPERT 359', 'datte_sukidamon MASTER 1088',
   'matane_no_atode EXPERT 24',
   'zenbu_hissatsuwaza EXPERT 216', 'zenbu_hissatsuwaza MASTER 216', 'zenbu_hissatsuwaza MASTER 390', 'zenbu_hissatsuwaza MASTER 468',
-  'seasons_of_a_little_plaza EXPERT 156', 'seasons_of_a_little_plaza EXPERT 596', 'seasons_of_a_little_plaza MASTER 266', 'seasons_of_a_little_plaza MASTER 650',
 ]);
 // 上のクロスの確かめは Monster Hero だけを見ていた。Rev.7で作り直したとき、自動修正が押さえっぱなしのHOLDの側を動かして
 // 交差を内側へ入れた譜面が10曲にあった(直したのは rhythm-chart-v2-step7-autofix.js の keepsCoveredCrosses・Rev.7から)。

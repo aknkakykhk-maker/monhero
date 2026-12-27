@@ -1,0 +1,4 @@
+# rel.sh <写し> <SSのJSON> <track>… … 正本(authoring)から書き込み、正本へ戻す
+S=/tmp/claude-0/s/883280899200/scratchpad; export L=$S/$1 SS=$2; . $S/env.sh; shift 2; O=$S/old-$(basename $L); mkdir -p $O/monster-hero/data; node $S/k/asm.js $O/monster-hero/data/rhythm-mode.js; cp $O/monster-hero/data/rhythm-mode.js monster-hero/data/rhythm-mode.js
+for t in "$@"; do node tools/mode/rhythm-chart-v3-pipeline.js --release --from-authoring --track $t --write > $S/rel-$t.log 2>&1; echo 書き込み $t $?; done
+node tools/mode/rhythm-chart-level.js --write > /dev/null; node tools/mode/rhythm-song-climax.js --write >/dev/null; node $S/k/backn.js $L $O | cut -c1-200; node $S/k/asm.js $O/new.js; cmp $O/new.js monster-hero/data/rhythm-mode.js && echo 正本と同じ; git diff --stat | cat

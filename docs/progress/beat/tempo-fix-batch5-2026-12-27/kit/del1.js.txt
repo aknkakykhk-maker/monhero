@@ -1,0 +1,6 @@
+// del1.js <track> <難易度> <ms> [--write] … その時刻(本当の時刻・±3ms)のノーツを、chart と fixed の両方から1つだけ消す
+const fs=require('fs'),R=process.cwd()+'/tools/mode/',{tempoWarpForRevision}=require(R+'rhythm-chart-tempo-warp.js'),[t,d,ms]=process.argv.slice(2),W=process.argv.includes('--write'),f=t.replace(/_/g,'-');
+const au=JSON.parse(fs.readFileSync(`${R}authoring/${f}-v3-audio.json`));
+for(const k of ['fixed','chart']){const p=`${R}authoring/${f}-v3-${k}-${d.toLowerCase()}.json`,raw=fs.readFileSync(p,'utf8'),c=JSON.parse(raw),g=60000/c.bpm/c.subdivisionsPerBeat,w=tempoWarpForRevision(c.chartRevision,au),at=x=>c.beatZeroMs+x*g+(w&&w.active?w.at(x):0);
+ const h=c.notes.filter(n=>Math.abs(at(n.grid)-ms)<=3);console.log(t,d,k,c.notes.length,h.map(n=>`${at(n.grid).toFixed(1)} ${n.type} ${n.lane}/${n.subLane}w${n.subLaneWidth}`).join(' '));if(h.length!==1)throw Error('1つに決まらない');
+ c.notes=c.notes.filter(n=>n!==h[0]);if(c.noteCount!=null)c.noteCount=c.notes.length;if(W){const i=/^\{\n( +)/.exec(raw);fs.writeFileSync(p,JSON.stringify(c,null,i?i[1].length:0)+(raw.endsWith('\n')?'\n':''));}}

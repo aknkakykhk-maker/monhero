@@ -250,7 +250,8 @@ const makeStorage = (localStorage) => new Function('window', `${storageSource}
   check('④-7 保存できずに止めたぶんは、戻ってきても勝手に続けない',
     /const resumeQuickRunAfterVisible = \(\) => \{[\s\S]{0,700}?if \(progress\.reason !== 'hidden'\) return false;/.test(app));
   check('④-8 どの画面にいても知らせが出る(暗幕より上へ)',
-    app.includes('data-storage-trouble') && /data-storage-trouble[\s\S]{0,400}?zIndex:2147483647/.test(app)
+    /const storageTroubleNotice = storageTrouble \? ReactDOM\.createPortal\(\s*<StorageTroubleNotice /.test(app)
+    && /data-storage-trouble[\s\S]{0,600}?zIndex: 2147483647/.test(part('41-storage-trouble.jsx'))
     && (app.match(/\{storageTroubleNotice\}/g) || []).length >= 4);
   check('④-9 保存できる大きさかを自分で見られる', app.includes('data-storage-usage') && app.includes('storageUsageReport()'));
 

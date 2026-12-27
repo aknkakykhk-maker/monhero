@@ -17,6 +17,38 @@ ${RF_H} .mh-mframe.rf .mh-win-hd{margin:-16px -16px 14px;padding:12px 16px 11px;
 ${RF_H} .mh-mframe.rf .mh-win-hd.danger{background:${rfStone('#6e2f26', 60, 0, '#0000')};color:#ffe2d6}
 ${RF_H}[data-mh-card] .mh-mframe.rf .mh-win-hd:not(.danger){background:${rfStone('#28425f', 60, 0, '#0000')}}
 ${RF_H} .mh-mframe.rf .mh-win-hd small{display:block;margin-top:2px;color:#e9dfc4;font-size:11px;font-weight:700;text-shadow:0 1px 2px #000}
+/* お話を読む窓(60-app.jsx の data-story-stone): 石の板。題の帯は地の絵だけで描き、台詞の欄の幅と高さは変えない(折る所・ページの分け方がずれるため) */
+[data-story-stone]{--st-band:33px;--st-top:10px;--st-gap:14px}
+${RF_H} [data-story-stone] [data-story-sheet][data-story-sheet]{padding-top:var(--st-top);border:2px solid transparent;border-bottom-width:0;border-radius:16px 16px 0 0;box-shadow:0 0 0 2px #0a0d0c,0 -8px 28px #000a;background:linear-gradient(#e0ad45,#e0ad45) 0 var(--st-band)/100% 2px no-repeat padding-box,linear-gradient(180deg,#ffffff30,#0000 40%,#0005) 0 0/100% var(--st-band) no-repeat padding-box,var(--rf-st,none) 60px 0/240px var(--st-band) repeat-x padding-box,linear-gradient(#2f5247,#2f5247) 0 0/100% var(--st-band) no-repeat padding-box,linear-gradient(#14231eE0,#101c18E0) padding-box,var(--rf-st,none) 0 0/240px padding-box,linear-gradient(#2d4a40,#2d4a40) padding-box,${RF_GOLD}}
+${RF_H} [data-story-stone] [data-story-title-line][data-story-title-line]{margin-bottom:var(--st-gap);color:#fff3cf;letter-spacing:.02em;font-size:11px;line-height:15px;${RF_CARVE}}
+${RF_H} [data-story-stone] :is([data-story-line-box],[data-story-guest-bubble]){background:#10201b}
+${RF_H} [data-story-stone] [data-story-buttons][data-story-buttons]{margin-top:2px}
+${RF_H} [data-story-stone] [data-story-buttons]{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* 低い横の画面(🔄で回した時も): ボタンの段を52pxに収めて、台詞の見える高さを削らない */
+@media(max-height:500px) and (orientation:landscape){${RF_H} [data-story-stone] [data-story-buttons]>.mhg-plate${RF_NM}{min-height:44px!important;margin:1px 2px 5px!important}}${RF_H} [data-mh-view-rotation="true"] [data-story-stone] [data-story-buttons]>.mhg-plate${RF_NM}{min-height:44px!important;margin:1px 2px 5px!important}
+/* 最後のページも「次へ」は同じ場所・同じ大きさ(続けて押すので動かさない)。スキップの所は空ける */
+${RF_H} [data-story-stone] [data-story-buttons]>:only-child{grid-column:2}
+@media(max-height:500px) and (orientation:landscape){[data-story-stone]{--st-band:24px;--st-top:5px;--st-gap:7px}}[data-mh-view-rotation="true"] [data-story-stone]{--st-band:24px;--st-top:5px;--st-gap:7px}
+/* モンヒロビートの窓(紫の石): HELL の遊び方・マスモンの並べ替え・保存していない時・ジャケットを大きく見る窓 */
+.mh-win-stack{display:grid;gap:10px}.mh-win-stack>.mh-msheet-btn{width:100%;max-width:none}
+.mh-hell-gap{visibility:hidden}${rfLowWide('R .mh-msheet-box.prize .items{grid-template-columns:repeat(4,minmax(0,1fr))}R .mh-msheet-box.prize .mh-win-slab{padding:7px 12px}R .mh-msheet-box.prize .mh-rj-row{padding:6px 0}R .mh-msheet-box.prize .mh-rj-row:first-child{padding-top:0}R .mh-msheet-box.prize .mh-gd-note{margin-top:5px}')}.mh-msheet-box.hell{max-width:760px}
+.mh-hell h2{font-size:20px;font-weight:900;line-height:1.3;color:#fff6dc}.mh-hell p{margin-top:8px;font-size:13px;font-weight:700;line-height:1.7}.mh-hell.pic{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 16px;align-items:start}
+.mh-msheet-box.buddy .mh-msheet-bd{height:calc(var(--mh-vh)*.62)}.mh-msheet-box.buddy .mh-win-pick{min-height:48px;gap:6px;padding:4px 8px;font-size:13px;font-weight:900;justify-content:center;text-align:center}
+${RF_H} .mh-msheet.rf[data-stone=violet] .mh-win-tabs>button{border-color:#5a4d92;background:#1b1338}${RF_H} .mh-msheet.rf[data-stone=violet] .mh-win-tabs>button[aria-pressed=true]{border-color:#fde047;background:${rfStone('#66539a', 60, 0, '#0000')}}
+${RF_H} .mh-msheet.rf[data-stone=violet] :is(.mh-win-rows,.mh-win-slab){border-color:#58457f;background:linear-gradient(#120c22,#1b1338)}
+${RF_H} .mh-msheet.rf[data-stone=violet] .mh-win-btn:enabled{background:${rfStone('#66539a', 120, 40)}}
+${RF_H} [data-rhythm-song-art-modal][data-rhythm-song-art-modal][data-rhythm-song-art-modal]{background:#07040f!important}
+${RF_H} [data-rhythm-song-art-modal][data-rhythm-song-art-modal][data-rhythm-song-art-modal]>:is(img,[data-rhythm-song-art-pages]){border:3px solid transparent;border-bottom-width:0;border-radius:14px 14px 0 0;background:linear-gradient(#120c22,#120c22) padding-box,${RF_GOLD}}
+@media(orientation:landscape){${RF_H} [data-rhythm-song-art-modal][data-rhythm-song-art-modal][data-rhythm-song-art-modal]>:is(img,[data-rhythm-song-art-pages],div:last-child:last-child:last-child:last-child){border-width:3px;border-radius:14px}}${RF_H} [data-mh-view-rotation="true"] [data-rhythm-song-art-modal][data-rhythm-song-art-modal][data-rhythm-song-art-modal]>:is(img,[data-rhythm-song-art-pages],div:last-child:last-child:last-child:last-child){border-width:3px;border-radius:14px}
+${RF_H} [data-rhythm-song-lyric-full-close].mhg-plate.mhg-plate.mhg-plate{min-width:88px;border:3px solid transparent;border-radius:12px;background:${rfStone('#66539a', 150, 40)}!important;color:#fff6dc}
+${RF_H} [data-rhythm-song-art-modal]>div:last-child:last-child:last-child:last-child{border:3px solid transparent;border-top-width:0;border-radius:0 0 14px 14px;background:linear-gradient(#1c1330e6,#120c22e6) padding-box,var(--rf-st,none) 0 0/240px padding-box,linear-gradient(#46346b,#46346b) padding-box,${RF_GOLD}}
+${RF_H} [data-rhythm-song-art-modal] :is([data-rhythm-listen-start],[data-rhythm-listen-start-mv],[data-rhythm-listen-options],[data-rhythm-song-art-close]).mhg-plate.mhg-plate.mhg-plate.mhg-plate{min-height:48px!important;margin:2px 2px 6px;border:3px solid transparent;border-radius:12px;clip-path:none;box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #3b2a12;background:${rfStone('#66539a', 150, 40)}!important;color:#fff6dc;font-size:14px;font-weight:900}
+${RF_H} [data-rhythm-song-art-modal] [data-rhythm-listen-start].mhg-plate.mhg-plate.mhg-plate.mhg-plate{color:#2f1b02;background:${rfStone('#e2b048', 20, 70)}!important}
+/* AIコピーの手札(24-sorashido-copy-view.jsx) */
+.mh-copy-hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:8px;margin-top:10px}.mh-copy-hand>p{grid-column:1/-1;text-align:center}
+.mh-copy-hand>div{display:flex;min-height:84px;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px;border:2px solid #5a443d;border-radius:12px;background:#1b1210;text-align:center}
+.mh-copy-hand b{font-size:13px;font-weight:900;line-height:1.35;color:#fff6dc}.mh-copy-hand small{font-size:11px;font-weight:700;color:#cbb8a6;font-variant-numeric:tabular-nums}
+@media(max-width:359px){.mh-copy-hand{gap:6px}.mh-copy-hand>div{padding:8px 0;border-width:1px}.mh-copy-hand b{letter-spacing:-.02em}.mh-copy-hand b{font-size:11px}}.mh-copy-hand>[data-sorashido-hand-next]{border-color:#fde047;background:#3a2a14}.mh-copy-hand em{font-size:11px;font-style:normal;font-weight:900;color:#fde047}
 /* 横に並ぶ板: 幅・高さ・字・角・余白・厚みを全部同じにして、色だけで主と控えを見分ける */
 ${RF_H} .mhg-row>.mhg-plate${RF_NM}{height:auto;min-height:52px!important;margin:2px 2px 8px!important;padding:0 4px;border-radius:12px!important;font-size:16px!important}
 ${RF_H} .mhg-row>.mhg-plate.thin${RF_NM}:enabled{border-width:3px;box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #3b2a12}
