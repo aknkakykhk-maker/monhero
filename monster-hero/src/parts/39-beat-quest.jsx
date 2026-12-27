@@ -215,7 +215,8 @@ const beatQuestNormalizeLook = (raw) => {
     if (!beatQuestKeyOk(k) || !x || typeof x !== 'object' || Array.isArray(x)) continue;
     const name = beatQuestLookName(x.name);
     const colors = Array.isArray(x.colors) ? x.colors.slice(0, 8).map((c) => (typeof c === 'string' && c.length <= 32 ? c : null)) : null;
-    const v = { ...(name ? { name } : {}), ...(colors ? { colors } : {}) };
+    // ask … 物語の中で、まだ名前(2)・色(1)を聞いていない印(39-beat-quest-starter.jsx)。無ければ聞かない
+    const v = { ...(name ? { name } : {}), ...(colors ? { colors } : {}), ...(x.ask === 1 || x.ask === 2 ? { ask: x.ask } : {}) };
     if (Object.keys(v).length) look[k] = v;
   }
   return look;
