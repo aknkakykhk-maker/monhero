@@ -4,6 +4,7 @@
 //     'foe' … その話のボス / 'foe2' … 今の戦いの2戦目の敵 / 'foe:BqMimic' … その敵 / 'foe:Mocchi:gold' … 金色 / stand:'auto' … ここから先は、話している人が立つ
 //   第1章は、stand の無い場面なら、話している人が自分で立つ(beatQuestStandFill)
 //   台本の行の joy:true … その行だけ、立っている子が光の中を前へ出てくる(相棒に選んだ直後・点検 N7)
+//   台本の行の big … 画面いっぱいの見せ場(39-beat-quest-story-big.jsx)
 //   台本の行の cut:'slide' … その行に入る時、幕が横へ流れて場面が替わる
 // 絵は今ある物だけ。みゅあは全身(表情つき)、王様は胸から上(下の窓で胸元が隠れるように下へ寄せる)
 const BEAT_QUEST_STAND_ART = Object.freeze({
@@ -62,9 +63,10 @@ const beatQuestStoryHurry = () => {
   run.forEach((a) => { try { a.finish(); } catch (_) { /* 終わりの無い動きは残す */ } });
   return true;
 };
-const BeatQuestStoryStand = ({ script, step }) => {
+const BeatQuestStoryStand = ({ script, step, onEnd }) => {
   const wide = useBeatQuestWideView(); // 横画面(縦横ボタンで回した横も)
   const line = script[step] || {}, ids = beatQuestStandAt(script, step), mood = (id) => { for (let i = step; i >= 0; i--) if (script[i] && script[i].who === id) return script[i].e || 'normal'; return 'normal'; };
+  if (beatQuestBigOf(line) && ids.length) return <><style>{BEAT_QUEST_STAND_CSS}</style><BeatQuestStoryBig key={`big${step}`} script={script} step={step} ids={ids} onEnd={onEnd} /></>; // 画面いっぱいの見せ場(39-beat-quest-story-big.jsx)
   const roll = Array.isArray(line.roll) ? line.roll : null; if (!ids.length && !line.cut && !roll && !line.act) return null;
   const hops = beatQuestHopsOf(line), act = beatQuestActOf(line) || {}; // 跳ねる順と動き(39-beat-quest-story-act.jsx)
   return (<>
@@ -78,6 +80,7 @@ const BeatQuestStoryStand = ({ script, step }) => {
 // 地図の札の「回想を読む」: 第0章を持つ話(1・6・9話)を終えた後だけ出す。読むだけで、進み具合には触れない
 const BeatQuestMapPrologue = ({ p, no }) => { const id = `bq_ch1_ep${no}_prologue`; return p && p.cleared.includes(no) && beatQuestPrologueNo(id) ? <PlateButton thin data-beat-quest-map-prologue onClick={() => beatQuestPlayStory(id, null)}>回想を読む</PlateButton> : null; };
 const BEAT_QUEST_STAND_CSS = `
+[data-event-story^="bq_"] [data-story-sheet]{transition:transform .28s ease-out}
 [data-bq-stand]{position:absolute;z-index:2;left:0;right:0;top:calc(var(--mh-sa-top,0px) + 92px);bottom:calc(var(--story-sheet-h,50vh) - 3px);overflow:hidden;pointer-events:none}
 [data-bq-stand] span{position:absolute;bottom:0;transition:filter .25s,transform .25s;transform-origin:50% 100%;animation:bqStandIn .4s ease-out both}
 [data-bq-stand] span img{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 10px #2a140a80)}

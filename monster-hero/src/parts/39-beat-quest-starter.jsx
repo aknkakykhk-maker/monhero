@@ -58,6 +58,14 @@ const beatQuestPartyMend = (raw, starter) => {
   const rest = [starter.pick, ...beatQuestStarterMatesOf(starter.pick)].filter((sp) => !slots.some((m) => m && m.sp === sp));
   return { ...box, members: slots.map((m) => m || { sp: rest.shift() || starter.pick, exp: 0 }) };
 };
+// 仲間が入る時の経験値(社長 r1226-362): 相棒の今の Lv より1つ低い Lv の、始まりの経験値(Lv.1 より下げない)。もう持っている経験値の方が多ければ、そのまま。入る時の1回だけ(beatQuestStarterJoinSave)
+const beatQuestStarterJoinLv = (party, pick, add) => {
+  const bank = { ...((party && party.bank) || {}) }, list = (party && party.members) || [], num = (v) => Math.max(0, Math.floor(Number(v) || 0));
+  const has = (sp) => Math.max(num(bank[sp]), ...list.filter((m) => m && !m.from && m.sp === sp).map((m) => num(m.exp)));
+  const base = beatQuestExpAtLv(Math.max(1, beatQuestLevelOf(has(pick)).lv - 1));
+  add.forEach((sp) => { bank[sp] = Math.max(has(sp), base); });
+  return { ...party, bank, members: list.map((m) => (m && !m.from && add.includes(m.sp) ? { ...m, exp: bank[m.sp] } : m)) };
+};
 // 相棒を選んだときの隊: 左 = 相棒・中と右 = 仲間の2体(育てた経験値・覚醒・付けた技はしまい場所から読む)
 const beatQuestStarterParty = (party, pick) => {
   // 今の隊の子の経験値は、しまい場所へ写してから入れ替える(隊から外れても育てた分は消えない)
