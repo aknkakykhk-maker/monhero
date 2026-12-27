@@ -58,6 +58,8 @@ ${RF_H} [data-item-size-switch].mhg-seg.mhg-seg{display:flex;padding:0}${RF_H} [
 @media(max-width:374px){.rfb-tile>b{letter-spacing:-.1em}}
 @media(max-width:359px){.rfb-tile>b{letter-spacing:-.04em}${RF_H} [data-rfb="items"] .rfb-bag-tabs .mh-tab.mh-tab{padding-inline:0;font-size:12px}.rfb-bag>.rfb-shelf.half{grid-column:1/-1}.rfb-shelf>.tiles,.rfb-shelf.half>.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}${RF_H} [data-item-size-switch].mhg-seg.mhg-seg>button{min-width:48px;font-size:11px}}
 ${rfLand(`R .rfb-shelf>.tiles{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}R .rfb-shelf.half>.tiles{grid-template-columns:repeat(2,minmax(0,100px))}R .rfb-bag>.rfb-shelf.half:nth-child(2){padding-top:9px}R .rfb-bag-win{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 14px}R .rfb-bag-win>.stand{grid-row:1/3}R [data-rfb="items"] .rfb-bag-tabs{gap:5px}R [data-rfb="items"] .rfb-bag-tabs .mh-tab.mh-tab{padding-inline:0;font-size:12px;letter-spacing:-.04em}R [data-item-size-switch].mhg-seg.mhg-seg>button{min-width:46px;padding:0 1px;font-size:11px}`)}
+/* 背の低い横(568×320): 助手のひとことが細長く折れて場所を取るので出さない(ビートP交換所と同じ) */
+@media(orientation:landscape) and (max-height:359px){${RF_H} [data-rfb="items"]>div:has(>[data-assistant-bubble]){display:none}}
 /* 幅の狭い横(568〜700): 題が縦に割れるので、大きさの切り替えを見出しの2段目へ */
 @media(orientation:landscape) and (max-height:600px) and (max-width:700px){${RF_H} [data-rfb="items"]>.mh-screen-head.mh-screen-head{flex-wrap:wrap}${RF_H} [data-rfb="items"]>.mh-screen-head>.flex-1{flex:1 1 88px}${RF_H} [data-rfb="items"] .rfb-bag-tabs.rfb-bag-tabs{gap:3px}${RF_H} [data-rfb="items"] .rfb-bag-tabs .mh-tab.mh-tab{font-size:11px;letter-spacing:-.1em}.rfb-bag>.rfb-shelf.half.half{grid-column:1/-1}}
 `;

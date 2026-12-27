@@ -115,13 +115,13 @@ const RFB_ITEM_SHELF_ORDER = Object.freeze(['use', 'battle', 'masu', 'temple', '
 const rfbItemShelf = (item) => (item.usage === 'transcendFruit' ? 'fruit' : /^furn_/.test(item.id) ? 'room' : rfbItemPlace(item)[0]);
 // タブは「何の品か」。トレーニングチケットは、育てる品でも券でもあるので両方に出す(どちらから探しても見つかる)
 const RFB_ITEM_TABS = Object.freeze([
-  { id: 'all', label: 'すべて', has: () => true },
+  { id: 'all', label: '全て', has: () => true },
   { id: 'grow', label: '育成', has: (item) => ['use', 'temple', 'masu', 'fruit', 'market'].includes(rfbItemShelf(item)) },
   { id: 'ticket', label: '券', has: (item) => /ticket/.test(item.id) && item.id !== 'unique_skill_reset_ticket' },
   { id: 'life', label: '助手', has: (item) => rfbItemShelf(item) === 'life' },
   { id: 'room', label: '家具', has: (item) => rfbItemShelf(item) === 'room' },
 ]);
-// 選んだ大きさとタブは、次に開いた時も同じ(端末だけ・新しい鍵)。読めない値は「小さい・すべて」
+// 選んだ大きさとタブは、次に開いた時も同じ(端末だけ・新しい鍵)。読めない値は「小さい・全て」
 const ITEM_VIEW_KEY = 'mh_item_view_v1';
 const normalizeItemView = (v) => ({ size: v && v.size === 'l' ? 'l' : 's', tab: v && RFB_ITEM_TABS.some((t) => t.id === v.tab) ? v.tab : 'all' });
 const readItemView = () => { try { return JSON.parse(localStorage.getItem(ITEM_VIEW_KEY)); } catch (_) { return null; } };
