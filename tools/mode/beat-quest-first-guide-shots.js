@@ -22,10 +22,10 @@ fs.mkdirSync(OUT, { recursive: true });
   await new Promise((r) => server.listen(0, r));
   const { chromium } = require('playwright');
   const browser = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
-  const errors = [];
+  const errors = []; let page0 = null;
   try {
     const page = await (await browser.newContext({ viewport: { width: SIZES[0][0], height: SIZES[0][1] }, hasTouch: true, isMobile: true, deviceScaleFactor: SCALE })).newPage();
-    page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
+    page0 = page; page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
     await page.route(/supabase\.co|functions\/v1/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
     await page.addInitScript(() => {
       if (sessionStorage.getItem('mh_check_seeded')) return;
@@ -103,6 +103,6 @@ fs.mkdirSync(OUT, { recursive: true });
         console.log(`${sc} ${W}x${H}${ROT ? 'r' : ''} ${JSON.stringify(m)}`);
       }
     }
-  } finally { await browser.close(); server.close(); }
+  } catch (e) { if (page0) await page0.screenshot({ path: path.join(OUT, 'error.png') }).catch(() => {}); throw e; } finally { await browser.close(); server.close(); }
   console.log(errors.length ? `エラー:\n${errors.join('\n')}` : 'エラーなし');
 })().catch((e) => { console.error(e); process.exit(1); });
