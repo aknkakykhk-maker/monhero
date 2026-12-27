@@ -118,6 +118,9 @@ for (const n of [1, 2, 3, 4, 5, 8]) {
     ck('ほかの検査を読んで動く入口は、読む先と同じ組に入る(同じポートを取り合わない)', lanes.some(l => pair.every(c => l.commands.includes(c))));
   }
   ck('元から落ちる一覧にある検査は分けない', same(expand([whole[0]], new Set(whole)), [whole[0]]));
+  // 決まり(FORCE)が小分けの名前で、ほかの道が分けない名前で同じ検査を選ぶ事がある。前は両方が回り、分けない回は5分を超えて回し直しもされなかった(2026-12-27)
+  { const as = 'boot/asset-storage-check.js', three = ['base', 'stand-in', 'hold'].map(n => `${as} --part ${n}`);
+    ck('分けない名前と小分けの名前の両方で選ばれても、小分けを1回ずつ回す', same(expand([three[0], as, three[1], three[2]]), three) && same(expand([as]), three)); }
 }
 // 直近の実績から分ける。古い表に無い重い検査も、初めから別の台へ行く
 {

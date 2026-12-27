@@ -19,14 +19,15 @@ function namesIn(source) {
   const m = DECL.exec(source);
   return m ? [...m[1].matchAll(/'([\w-]+)'/g)].map(x => x[1]) : [];
 }
-// 選んだ検査の並びを、小分けにした並びに替える。元から落ちる一覧にある検査は、控えの名前と合わせるため分けない
+// 選んだ検査の並びを、小分けにした並びに替える。元から落ちる一覧にある検査は、控えの名前と合わせるため分けない。
+// 小分けの名前と、分けない名前の両方で選ばれていたら、同じ物を2度回さない
 function expand(commands, keep = new Set()) {
-  return commands.flatMap(command => {
+  return [...new Set(commands.flatMap(command => {
     if (command.includes(' ') || keep.has(command)) return [command];
     let names = [];
     try { names = namesIn(fs.readFileSync(path.join(__dirname, '..', command), 'utf8')); } catch { /* 無い検査は run-checks が知らせる */ }
     return names.length > 1 ? names.map(n => `${command} --part ${n}`) : [command];
-  });
+  }))];
 }
 // 小分けの実績がまだ無いときは、元の検査の時間を等分して見込む
 function fillTimes(commands, times) {
