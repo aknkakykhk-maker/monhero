@@ -24,11 +24,15 @@ const server = http.createServer((req, res) => {
 // 出口へ行く波形を、すき間なく(1024 サンプルごと)書き留める
 const TAP = () => {
   localStorage.setItem('mh_beat_quest_story_v2', JSON.stringify({ v: 1, started: [1, 2, 3, 4], cleared: [1, 2, 3, 4] })); localStorage.setItem('mh_se_volume', '0'); localStorage.setItem('mh_bgm_volume', '60');
-  window.__rows = []; window.__starts = []; const con = AudioNode.prototype.connect;
+  // 音の出口は1つではないので、曲の出口(__ctx)だけを見る。1つの出口へつながる物は1つにまとめて録る(別々に録ると、無音の物まで平均に混ざる)。
+  //   音の側(AudioWorklet)で録るので、台が混んでも録りこぼさない(前は画面の側で録っていて、混むと 2dB ずれた・2026-12-28 ミハリの指摘)
+  window.__rows = []; window.__starts = []; window.__tapReady = []; const con = AudioNode.prototype.connect, tops = new Map();
+  const src = 'registerProcessor("mh-lv",class extends AudioWorkletProcessor{constructor(){super();this.s=0;this.m=0;this.c=0;this.n=0}process(i){for(const c of i[0])for(const v of c){this.s+=v*v;this.c++;this.m=Math.max(this.m,Math.abs(v))}if(++this.n>=8){this.port.postMessage([currentTime,this.c?this.s/this.c:0,this.m]);this.s=this.m=this.c=this.n=0}return true}})';
   AudioNode.prototype.connect = function (to, ...a) {
     if (to instanceof AudioDestinationNode && !(this.context instanceof OfflineAudioContext)) {
-      const c = this.context, sp = c.createScriptProcessor(1024, 2, 2); con.call(this, sp); con.call(sp, to);
-      sp.onaudioprocess = (e) => { let s = 0, m = 0; for (let k = 0; k < e.inputBuffer.numberOfChannels; k++) for (const v of e.inputBuffer.getChannelData(k)) { s += v * v; m = Math.max(m, Math.abs(v)); } if (window.__ctx === c) window.__rows.push([e.playbackTime, s / (1024 * e.inputBuffer.numberOfChannels), m]); }; // 音の出口は1つではないので、曲の出口だけを見る
+      const c = this.context, me = this;
+      if (!tops.has(c)) { tops.set(c, c.audioWorklet.addModule(URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))).then(() => { const w = new AudioWorkletNode(c, 'mh-lv'); w.port.onmessage = (e) => { if (window.__ctx === c) window.__rows.push(e.data); }; con.call(w, c.destination); return w; })); }
+      window.__tapReady.push(tops.get(c).then((w) => { con.call(me, w); }));
     }
     return con.call(this, to, ...a);
   };
@@ -36,12 +40,12 @@ const TAP = () => {
   BaseAudioContext.prototype.decodeAudioData = function (data, ok, ng) { const q = dec.call(this, data).then(flat); if (ok) q.then(ok, ng); return q; };
   const start = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (when, offset) { if (this.buffer && this.buffer.duration > 5) window.__ctx = this.context, window.__starts.push(Math.max(when || 0, this.context.currentTime)); return start.apply(this, arguments); };
 };
-const SEC = 0.6, REAL = 5, FROM = { melo_first_clash: 45, melo_titans_march: 40, melo_fatebreaker: 70, original_boss: 20 };
+const SEC = 0.6, REAL = 5, FROM = { melo_first_clash: 50, melo_titans_march: 50, melo_fatebreaker: 70, original_boss: 30 }; // 曲は約20秒ごとに区切って鳴る。区切りのつなぎ目(20・40・60 秒の近く)は2つの音が重なって大きさが揺れるので、区切りの真ん中で測る
 // 音源の大きさをそろえる分(dB)と、曲のいちばん大きい所(秒)。技を選ぶ間に聞こえる所(頭の2.5〜17.5秒)を、演奏で流れる273か所の真ん中(-13.9 LUFS)に合わせた数。曲を差し替えたら測り直す
 const EVEN = { melo_first_clash: 1.1, melo_titans_march: 0.5, melo_fatebreaker: 1.3, original_boss: 5 }, TOP = { melo_first_clash: 23, melo_titans_march: 95.1, melo_fatebreaker: 70.8, original_boss: 196.6 };
 // 1つの曲を、way の道で鳴らして、鳴り始めから SEC 秒の大きさ(dB)と波の山を返す
 const PLAY = async ([id, way, pct, from, sec, bgm = pct]) => {
-  const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)); beatQuestSetSongVolume(pct); Audio_.setBgmVolume(bgm); Audio_.stopBGM(); await wait(120); window.__starts.length = 0; window.__rows.length = 0; let a = null;
+  const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)); await Promise.all(window.__tapReady); beatQuestSetSongVolume(pct); Audio_.setBgmVolume(bgm); Audio_.stopBGM(); await wait(120); window.__starts.length = 0; window.__rows.length = 0; let a = null;
   if (way === 'beat') a = await Audio_.startRhythmTrack(id, pct, { atMs: from * 1000, chunked: true }); else { window.__mhTestLongBgmFromSec = from; Audio_.playBGM(id); }
   for (let i = 0; i < (bgm ? 100 : 30) && !window.__starts.length; i++) await wait(30); if (!window.__starts.length) return null; const t0 = window.__starts[0] + 0.1;
   for (let i = 0; i < 200 && !(window.__rows.length && window.__rows[window.__rows.length - 1][0] > t0 + sec); i++) await wait(30);

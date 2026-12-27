@@ -84,6 +84,16 @@ const beatQuestLookSongKeep = (opts) => {
   const next = Object.values(BEAT_QUEST_STORY_SOUND).some((x) => x.back === now) ? now : null;
   if (next !== beatQuestLookSong) { beatQuestLookSong = next; beatQuestBgmTell(); }
 };
+// 技を選ぶ間の戦いの曲は、演奏の曲と同じ大きさ(2026-12-28 社長 r1226-324)。数字は音源の大きさをそろえる dB。
+//   戦いの曲は演奏のたびに頭から流れ直すので、曲全体(-14 LUFS)ではなく、技を選ぶ間に聞こえる所(頭の2.5〜17.5秒: -15.0・-14.4・-15.2)を、演奏で流れる273か所の真ん中(-13.9)に合わせる。
+//   ムーの曲は頭が -21.0・いちばん大きい所の山が -6.0 と差が大きく、目盛り100で割れない +5.0 まで(頭は 2dB ほど小さいまま・30〜70秒の所で同じ大きさ)
+//   技が当たる場面・合体技の見返しは、前の大きさのまま(同じ大きさにすると、当たる音が曲に埋もれる)。技を選ぶ画面に戻ったら、なめらかに上げる。
+//   ビートクエストの外の「ボステーマ」も前のまま。見張り: tools/mode/beat-quest-battle-loud-check.js
+const BEAT_QUEST_BGM_EVEN = Object.freeze({ melo_first_clash: 1.1, melo_titans_march: 0.5, melo_fatebreaker: 1.3, original_boss: 5.0 });
+let beatQuestChoosing = false, beatQuestSongVolume = 100; // 後ろは「モンヒロビートの曲」の目盛り(60-app.jsx が入れる・r1226-335)
+const beatQuestBgmEvenApply = () => { if (typeof Audio_ !== 'undefined' && Audio_ && Audio_.setBgmEven) { const on = beatQuestChoosing && !beatQuestViewScene; Audio_.setBgmEven(on ? BEAT_QUEST_BGM_EVEN : null, on ? 0.8 : 0.4, beatQuestSongVolume); } };
+const beatQuestSetSongVolume = (pct) => { beatQuestSongVolume = Number.isFinite(pct) ? pct : 100; beatQuestBgmEvenApply(); };
+const beatQuestSetChoosing = (on) => { beatQuestChoosing = !!on; beatQuestBgmEvenApply(); };
 // 見返す場面(合体技の「見る」)のあいだだけ、戦いの曲へ替える。null で元へ戻る
 let beatQuestViewScene = null;
 const beatQuestSetViewScene = (scene) => { if (beatQuestViewScene === (scene || null)) return; beatQuestViewScene = scene || null; beatQuestBgmEvenApply(); beatQuestBgmTell(); };
