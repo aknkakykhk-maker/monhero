@@ -126,7 +126,7 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   // 得意も苦手も出ないまま第4話まで来た人には、敵の苦手な属性の札で教える(教わらないまま進む人を作らない)
   { id: 'el-weak', one: true, t: () => `敵の苦手な|属性です。||この属性の|モンスターは、|ダメージが|${BEAT_QUEST_EL_MUL.good}倍です`, read: true, sel: '[data-beat-quest-weak]', when: (c) => c.ep >= 4 && beatQuestCoachAlly(c) && beatQuestCoachHits(c) >= 1 && !c.seen.includes('element') && !c.seen.includes('el-bad') },
   // 第3話から先(r1226-344)。初めて起きた番に教える。first … その話を初めて遊んでいる時だけ。selected … 選んでいる技だけを指す(選ばないまま第6話まで来た人には、選ぶ前でも教える)
-  { id: 'hate', one: true, t: () => (beatQuestCoachWide() ? '敵が|次に狙う|仲間です。||活躍した|仲間ほど、|狙われます' : '火の印が|多い仲間ほど、||敵に|狙われます'), read: true, near: 3, sel: '[data-beat-quest-mem] [data-beat-quest-hate]:has(svg:nth-of-type(2)),.bqp-wide .bqp-next img', when: (c) => c.first && c.ep >= 3 && beatQuestCoachAlly(c) && c.b.members.length >= 2 && (c.b.hate || []).some((h) => beatQuestHateLevel(h) >= 2) },
+  { id: 'hate', one: true, t: () => (beatQuestCoachWide() ? '敵が|次に狙う|仲間です。||活躍した|仲間ほど、|狙われます' : '火の印が|多い仲間ほど、||敵に|狙われます'), read: true, near: 3, sel: '[data-beat-quest-mem] [data-beat-quest-hate],.bqp-wide .bqp-next img', when: (c) => c.first && c.ep >= 4 && beatQuestCoachAlly(c) && beatQuestCoachHits(c) >= 1 && c.b.members.length >= 2 && (c.b.hate || []).some((h) => beatQuestHateLevel(h) >= 1) },
   { id: 'cover', one: true, t: 'ほかの仲間の|ダメージを、||代わりに|受ける技です', read: true, sel: '[data-beat-quest-techs] .bqv-tech[data-bq-cover]', when: (c) => c.first && c.ep >= 3 && beatQuestCoachAlly(c) && c.b.members.length >= 2 && beatQuestCoachSelected('[data-bq-cover]', c) },
   { id: 'weaken', one: true, t: '敵を|弱らせる|技です。||印が付いている間、|効きます', read: true, sel: '[data-beat-quest-techs] .bqv-tech[data-bq-tone="debuff"]', when: (c) => c.first && c.ep >= 3 && beatQuestCoachAlly(c) && beatQuestCoachSelected('[data-bq-tone="debuff"]', c) },
   { id: 'kill-able', one: true, t: '撃破可能||その技で|倒せます', read: true, sel: '.bqp-pred.kill em', when: (c) => c.ep >= 2 && c.ep <= 3 && beatQuestCoachAlly(c) && c.b.log.length >= 1 }, // 第1話はクリティカルと EX を先に教える(表 SHIKUMI-HYOU.md)
@@ -147,9 +147,9 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   { id: 'wpn-drop', t: '初めての武器。|装備すると、|この武器の技を|使えます', read: true, sel: '[data-beat-quest-drop-weapon]', when: (c) => !c.noGear && c.ep !== 1 },
   { id: 'drops', t: '戦利品を|1つ選ぶ', tap: '[data-beat-quest-result-drop]:not([disabled])', sel: '[data-beat-quest-result-drops]:has(.flip:not(.taken))', when: (c) => !c.noGear },
   // 結果と地図(第4話から先)
-  { id: 'rank', t: '絵の数字が|大きいほど、|強い装備です。||Ⅰ → Ⅱ → Ⅲ', read: true, sel: '[data-beat-quest-result-drops] [data-bq-rank]:not([data-bq-rank="0"]):not([data-bq-rank="1"])', when: (c) => !c.noGear && c.resultStory >= 2 },
+  { id: 'rank', t: '数字が|大きいほど、|強い装備です。||Ⅰ → Ⅱ → Ⅲ', read: true, near: 12, sel: '[data-bq-rank],.mhqg-tile .tr', when: (c) => !c.noGear && !!c.story && c.story.cleared.includes(3) },
   { id: 'shared-exp', t: '共有経験値は、|好きな仲間に|分けられます', read: true, sel: '[data-beat-quest-shared-exp]', when: () => true },
-  { id: 'lap', t: 'クリアした話は、|何度でも|戦えます', read: true, sel: '[data-beat-quest-story-ep="5"][data-done]', when: (c) => !!c.story && c.story.cleared.includes(5) },
+  { id: 'lap', t: 'クリアした話は、|何度でも|戦えます', read: true, sel: '.road-dots button.done:nth-child(5)', when: (c) => !!c.story && c.story.cleared.includes(5) },
   { id: 'gear', t: '拾った物は、|「装備」で|付けられます', tap: true, sel: '[data-beat-quest-gear-open]', when: (c) => !c.noGear && c.seen.includes('drops') },
   { id: 'train', t: '修行の場。|Lv を上げられます', read: true, sel: '[data-beat-quest-train][data-open]', when: () => false },
   { id: 'weekly', t: '週替わりの|強い相手です。|ダメージで|順位が付きます', read: true, sel: '[data-beat-quest-start]', when: (c) => c.story && c.story.cleared.includes(10) },
@@ -193,7 +193,7 @@ const beatQuestTutorialTarget = (sel, stepId, tapSel, full = false) => {
     const r = el.getBoundingClientRect(); if (!(r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < window.innerHeight)) continue;
     // 演出などの上に重なった物に隠れていたら指さない(案内の枠と吹き出しは押せない作りなので、下の物が拾える)
     const x = Math.max(1, Math.min(window.innerWidth - 2, r.left + r.width / 2)), y = Math.max(1, Math.min(window.innerHeight - 2, r.top + Math.min(r.height / 2, 24)));
-    const top = document.elementFromPoint(x, y); if (top && !el.contains(top) && !top.contains(el) && !(['kill-able', 'b1-dmg', 'b2-num'].includes(stepId) && el.closest('.bqp-field')?.contains(top)) && !(BEAT_QUEST_GUIDE_HOLD.id && el.closest('.mhqs,[data-bq-plain]')?.contains(top))) continue; // 予想の字・技の場面の字は押せない物なので、下の絵が拾われる
+    const top = document.elementFromPoint(x, y); if (top && !el.contains(top) && !top.contains(el) && !(['kill-able', 'b1-dmg', 'b2-num', 'hate'].includes(stepId) && el.closest('.bqp-field')?.contains(top)) && !(BEAT_QUEST_GUIDE_HOLD.id && el.closest('.mhqs,[data-bq-plain]')?.contains(top))) continue; // 予想の字・技の場面の字は押せない物なので、下の絵が拾われる
     // 窓(技セットなど)の中の物を指すときは、案内を窓より手前に出す(dlg)
     let shown = beatQuestCoachRotated() ? beatQuestCoachRectOf(el) : r;
     // 結果の戦利品: 囲みは、送れる本文の見えている所まで。下の「受け取らない」を囲まない

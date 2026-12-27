@@ -3890,7 +3890,7 @@ const BeatQuestDropFlip = ({ baseId, i, armor = null, taken = false, fresh = fal
         <span className="back" aria-hidden="true" />
         <span className="face">
           <i>{rarity.name}</i>
-          <span className="pic" data-bq-rank={(info.w ? beatQuestWeaponTierOf(info.w) : info.item ? beatQuestGearRankOf(info.item) : 0) || 0} aria-hidden="true"><BeatQuestResultDropArt info={info} /></span>
+          <span className="pic" aria-hidden="true"><BeatQuestResultDropArt info={info} /></span>
           <b style={JA_WRAP_STYLE}>{beatQuestFoeNameWrap(base.name)}</b><small>{beatQuestGainWrap(base.gain)}</small>{taken ? <em>入手</em> : null}
         </span>
       </span>
@@ -3991,7 +3991,7 @@ const BeatQuestResultDropDetail = ({ info, party, equip, busy, blocked, failed, 
         <div className="bqr-detail-hero">
           <div className="bqr-detail-art" aria-hidden="true"><BeatQuestResultDropArt info={info} /></div>
           <div className="bqr-detail-names">
-            <p className="r">{rarity.name}{rank ? <span>装備ランク {rank}</span> : null}</p>
+            <p className="r">{rarity.name}{rank ? <span data-bq-rank={rank}>装備ランク {rank}</span> : null}</p>
             <h4 data-beat-quest-drop-detail-name>{base.name}</h4>
             {w ? <p data-beat-quest-drop-owner>装備できるマスモン：{name}{owns ? '' : '（パーティにいない）'}</p> : slot ? <p>装備する場所：{place}</p> : null}
             {form ? <p>{form.name}{BEAT_QUEST_WEAPON_TYPE_NAME[form.type] ? '・' + BEAT_QUEST_WEAPON_TYPE_NAME[form.type] + '型' : ''}</p> : null}

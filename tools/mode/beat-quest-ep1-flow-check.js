@@ -17,7 +17,8 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 // 出る順(演奏の頭の説明は、演奏を通らないのでここには出ない)
 const WANT = { 1: ['b1-pick', 'b1-dmg', 'b1-go', 'judge', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'crit', 'crit-how', 'super', 'super-how', 'b3-wear', 'b3-arm', 'b3-go', 'b3-gauge', 'b3-ex', 'b3-fire', 'b3-last'],
   2: ['map-rec', 'next2-go', 'ep2-guts', ...(args.includes('--low') ? ['guts-low', 'guts-back'] : []), 'ep2-gift'],
-  3: ['ep3-techs', 'next3-go', 'ep2-order', ...(args.includes('--both') ? ['combo', 'combo-fire'] : [])] }[EP] || [];
+  3: ['ep3-techs', 'next3-go', 'ep2-order', ...(args.includes('--both') ? ['combo', 'combo-fire'] : [])],
+  4: W > H ? [] : ['hate'] /* 横は、敵が1体だけを狙う番に出る */, 6: ['lap', 'cover', 'weaken'] }[EP] || [];
 (async () => {
   let chromium; try { ({ chromium } = require('playwright')); } catch (_) { try { ({ chromium } = require(path.join(ROOT, 'tools', 'node_modules', 'playwright'))); } catch (_e) { console.log('SKIP: playwright が入っていないので確かめられません'); process.exit(0); } }
   const server = http.createServer((q, res) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; } res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); });
@@ -94,7 +95,7 @@ const WANT = { 1: ['b1-pick', 'b1-dmg', 'b1-go', 'judge', 'b2-idle', 'b2-num', '
         const hit = await page.evaluate(() => { const v = (q) => [...document.querySelectorAll(q)].find((x) => x.offsetParent && !x.disabled), by = (re, root = document) => [...root.querySelectorAll('button')].find((x) => x.offsetParent && !x.disabled && re.test((x.innerText || '').trim()));
           const res = document.querySelector('[data-beat-quest-run-result]'), nx = [...document.querySelectorAll('[data-beat-quest-story-ep][data-open]:not([data-done])')].find((x) => x.offsetParent);
           const b = v('[data-beat-quest-story-equip-apply]') || v('[data-beat-quest-look-skip]') || v('[data-beat-quest-drop-confirm]') || (res && (by(/^(地図へ|次へ|閉じる|クエストへ)/, res) || v('[data-beat-quest-result-drop]'))) || v('[data-beat-quest-drops] button') || v('[data-beat-quest-next],[data-beat-quest-result-next],[data-beat-quest-close]')
-            || (nx && nx.getAttribute('aria-pressed') !== 'true' ? nx : null) || v('[data-beat-quest-map-go]') || v('[data-beat-quest-story-open],[data-rhythm-hub-quest],[data-rhythm-hub-story]') || by(/^(付ける|装備する|閉じる|OK|次へ|(?:分|わ)かった)/, document.querySelector('[role="dialog"]') || document.createElement('i'));
+            || (document.querySelector('[role="dialog"]') && by(/^(閉じる|OK|これで決める)/, document.querySelector('[role="dialog"]'))) /* 地図の上に開いた窓(技セット)は、先に閉じる */ || (nx && nx.getAttribute('aria-pressed') !== 'true' ? nx : null) || v('[data-beat-quest-map-go]') || v('[data-beat-quest-story-open],[data-rhythm-hub-quest],[data-rhythm-hub-story]') || by(/^(付ける|装備する|閉じる|OK|次へ|(?:分|わ)かった)/, document.querySelector('[role="dialog"]') || document.createElement('i'));
           if (b) b.click(); return b ? (b.innerText || b.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 24) : ''; });
         if (hit) { if (args.includes('--say')) console.log(`    押した: ${hit}`); await page.waitForTimeout(500); if (++stuck > 60) break; continue; } }
       if (++stuck > 300) break; await page.waitForTimeout(150);

@@ -12,6 +12,12 @@ ok('項目を全部読めた', rows.length === (table.match(/\{ id: /g) || []).l
 // 「1つ・2体・3体・2本・1ラウンド・1日」は数え方の言葉。倍率・割合・量・話の番号は、値から作る
 const raw = rows.filter((r) => /\d/.test(r.text.replace(/\$\{[^}]*\}/g, '').replace(/[1-3](つ|体|本|ラウンド|日)/g, ''))).map((r) => r.name); ok('文に、値から出していない数字が無い', !raw.length, raw.join());
 const NEED = ['tap', 'hold', 'slide', 'flick', 'sky', 'judge', 'order', 'guard', 'crit', 'guts', 'el', 'ex', 'help', 'weak', 'hate', 'exp', 'loot', 'force', 'arm', 'rank', 'techs', 'forge', 'train', 'lap']; ok('案内で教える仕組みが、全部ある', NEED.every((k) => rows.some((r) => r.id === k)), NEED.filter((k) => !rows.some((r) => r.id === k)).join());
+// 「遊び方」の項目ごとに、遊んでいる間に教える所(段の表の id・演奏の頭の説明の id・窓)がある。教わらないまま進む仕組みを作らない(r1226-344)
+{ const guide = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/39-beat-quest-guide.jsx'), 'utf8'), quest = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/80-screen-rhythm-quest.jsx'), 'utf8');
+  const TEACH = { tap: 'ep1-notes', judge: 'judge', order: 'ep2-order', guard: 'b2-go', crit: 'crit', guts: 'ep2-guts', el: 'element', ex: 'b3-ex', help: 'ep2-gift', weak: 'weaken', hate: 'hate', exp: 'ep1-exp', loot: 'drops', force: 'map-rec', arm: 'b3-arm', rank: 'rank', techs: 'ep3-techs', lap: 'lap' };
+  const live = (id) => { const line = guide.split('\n').find((x) => x.includes(`{ id: '${id}',`)); return !!line && !/when: \(\) => false/.test(line); }, by = { hold: /hold:|'hold'/, slide: /slide:|'slide'/, flick: /flick:|'flick'/, sky: /sky:|'sky'/ };
+  const none = rows.map((r) => r.id).filter((k) => !(TEACH[k] ? live(TEACH[k]) : by[k] ? by[k].test(guide) : k === 'forge' ? /\['強化', 'forge'/.test(quest) : k === 'train' ? quest.includes("'data-beat-quest-train-intro'") : false));
+  ok('「遊び方」の全部の項目に、遊んでいる間に教える所がある', !none.length, none.join()); }
 ok('用語: 共有経験値・ボス・モンスター(「共通経験値」「主」「子」を使わない)', !/共通経験値|山場|の子|この子/.test(table));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg' }, seeds = require('../boot/quiet-boot-seed');
 (async () => {
