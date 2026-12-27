@@ -1263,7 +1263,7 @@ const Audio_ = (() => {
       const app = (typeof navigator !== 'undefined' && navigator.standalone === true) || (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches);
       const entry = { at: Date.now(), which, up: Math.round(performance.now() / 1000), app: !!app, build: typeof BUILD_DATE !== 'undefined' ? String(BUILD_DATE) : '', before: outletSnap(), tries: (which === 'se' ? toneWatch : mainWatch).bad, ua: String(navigator.userAgent || '').slice(0, 200) };
       const save = () => { try { localStorage.setItem(OUTLET_LOG_KEY, JSON.stringify([...readOutletLog().filter((x) => !(x.at === entry.at && x.which === which)), entry].slice(-OUTLET_LOG_MAX))); } catch (e) {} };
-      save(); setTimeout(() => { entry.after = outletSnap(); save(); }, 1500); // 作り直して時計が進んだか
+      save(); setTimeout(() => { entry.after = outletSnap(); if (plain) entry.plain = plainState(); save(); }, 1500); // 作り直して時計が進んだか
     } catch (e) {}
   };
   const toneRaw = () => { try { return Tone && Tone.getContext ? Tone.getContext().rawContext : null; } catch (e) { return null; } };
@@ -1284,6 +1284,40 @@ const Audio_ = (() => {
     try { if (old && old.state !== 'closed') { const p = old.close(); if (p && p.catch) p.catch(() => {}); } } catch (e) {}
     return true;
   };
+  // 控えの鳴らし方(デバッグの印を入れた端末だけ・既定は切。2026-12-27 窓口): 曲の出口を2回作り直しても時計が進まない時、ふつうの音声の再生(<audio>)で、場面の曲だけを流す。
+  //   効果音は出ない。iPhone では音量のつまみが効かず、端末の音量のまま鳴る。出口が動き出したら止めて、いつもの鳴らし方へ戻る
+  const PLAIN_BGM_KEY = 'mh_debug_plain_bgm_v1';
+  const plainBgmAllowed = () => { try { return localStorage.getItem(PLAIN_BGM_KEY) === '1'; } catch (e) { return false; } };
+  const setPlainBgmAllowed = (on) => { try { if (on) localStorage.setItem(PLAIN_BGM_KEY, '1'); else localStorage.removeItem(PLAIN_BGM_KEY); } catch (e) {} if (!on) stopPlain(); };
+  let plain = null; // { el, key: 流している曲, url, req, timer, raw・time: 最後に見た曲の出口と時計 }
+  const stopPlain = () => { const p = plain; plain = null; if (!p) return; clearInterval(p.timer); p.req++; try { p.el.pause(); p.el.removeAttribute('src'); p.el.load(); } catch (e) {} if (p.url) URL.revokeObjectURL(p.url); };
+  const syncPlain = async () => {
+    const p = plain; if (!p) return;
+    if (audioCtx && p.raw === audioCtx && audioCtx.currentTime - p.time > 0.3) { stopPlain(); return; } // 出口が動き出した
+    if (p.raw !== audioCtx) { p.raw = audioCtx; p.time = audioCtx ? audioCtx.currentTime : 0; }
+    const track = enabled && !pageHidden && bgmVolumePct > 0 && !activeRhythmGains.size && currentKey ? resolveTrack(currentKey) : null;
+    if (!track) { p.el.pause(); return; }
+    p.el.volume = Math.max(0, Math.min(1, nvBgmBase() * safeTrackGain(track) * nvScale('bgm')));
+    if (p.key !== track.id) {
+      p.key = track.id; const req = ++p.req;
+      try {
+        const bytes = await fetchAudioBytes(track.src); if (plain !== p || p.req !== req) return;
+        if (p.url) URL.revokeObjectURL(p.url);
+        p.url = URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' })); p.el.src = p.url; p.el.loop = track.loop !== false;
+      } catch (e) { if (plain === p && p.req === req) p.key = null; return; }
+    }
+    if (p.el.paused && p.url && !(p.el.ended && !p.el.loop)) { const job = p.el.play(); if (job && job.catch) job.catch(() => {}); }
+  };
+  // 押した処理の中で始める(iPhone は、押した処理の中で1度鳴らした物だけ、あとから曲を替えて鳴らせる)
+  const startPlain = () => {
+    if (plain || typeof document === 'undefined' || !plainBgmAllowed()) return;
+    const el = document.createElement('audio'); el.setAttribute('playsinline', '');
+    el.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+    plain = { el, key: null, url: '', req: 0, timer: setInterval(() => { void syncPlain(); }, 500), raw: audioCtx, time: audioCtx ? audioCtx.currentTime : 0 };
+    try { const job = el.play(); if (job && job.catch) job.catch(() => {}); } catch (e) {}
+    void syncPlain();
+  };
+  const plainState = () => (plain ? `${plain.el.paused ? '止' : '鳴'}/${Math.round(plain.el.currentTime * 10) / 10}/${plain.key || '-'}` : '');
   // 指を離した時に呼ぶ。演奏・試聴の間は触らない(譜面とずれる)。true なら曲の出口を作り直した
   const checkOutlets = () => {
     if (!enabled || pageHidden || activeRhythmGains.size || questAudioWait?.current()) { mainWatch.raw = toneWatch.raw = null; return false; }
@@ -1291,6 +1325,7 @@ const Audio_ = (() => {
     if (tone) { if (outletDead(toneWatch, tone)) { if (rebuildTone()) { noteOutlet('se'); toneWatch.raw = null; } } else if (tone.state !== 'running') { try { const p = Tone.start(); if (p && p.catch) p.catch(() => {}); } catch (e) {} } }
     const main = audioCtx; let rebuilt = false;
     if (main && outletDead(mainWatch, main)) { noteOutlet('bgm'); healOnGesture = false; tapRebuildAt = 0; rebuilt = rebuildOnTap(); }
+    if (mainWatch.bad >= 2) startPlain();
     // 作り直した出口も、次に離した時に確かめる
     const next = ready ? toneRaw() : null; if (next && toneWatch.raw !== next) outletDead(toneWatch, next);
     if (audioCtx && mainWatch.raw !== audioCtx) outletDead(mainWatch, audioCtx);
@@ -3396,7 +3431,7 @@ const Audio_ = (() => {
     enabled,
     ambient: { kind: nvAmb.kind, clockOnClockBus: !!nvAmb.clockOnClockBus },
   });
-  return { readOutletLog, healBeforeRhythm, prepareQuestClip, keepQuestClips, dropQuestParts, hasQuestClip, isQuestPartKept, isQuestNetFull: () => questNet >= QUEST_NET_MAX, questClipStart: (id) => { const c = questClips.get(id); return c && c.buffer ? c.startSec : null; }, questWholeSong: () => (questWhole ? questWhole.url : null), setBgmScene, setAmbientUnder, primeBGM, releaseSE, playSeFileAt, nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, uiBusSeList: () => [...UI_BUS_SE], setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  return { readOutletLog, outletSnap, plainBgmAllowed, setPlainBgmAllowed, plainState, healBeforeRhythm, prepareQuestClip, keepQuestClips, dropQuestParts, hasQuestClip, isQuestPartKept, isQuestNetFull: () => questNet >= QUEST_NET_MAX, questClipStart: (id) => { const c = questClips.get(id); return c && c.buffer ? c.startSec : null; }, questWholeSong: () => (questWhole ? questWhole.url : null), setBgmScene, setAmbientUnder, primeBGM, releaseSE, playSeFileAt, nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, uiBusSeList: () => [...UI_BUS_SE], setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();
 
 // 押したボタンの種類(Audio_.uiTap に渡す名前)。画面ごとに書かず、ここ1か所で見分ける。
