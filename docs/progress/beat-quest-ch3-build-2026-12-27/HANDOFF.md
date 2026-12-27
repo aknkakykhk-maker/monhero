@@ -10,17 +10,17 @@
 
 |場所|内容|
 |---|---|
-|[ch3-script.md](docs/progress/beat-quest-story-2026-12-11/ch3-script.md)|第21〜30話。章の前後・題札込み210行、台詞163行、各話4場面、合図47か所。`islandArt` は登場する相手、`islandFx` は小道具・音、`islandBox` は操作。|
-|[39-beat-quest-island.jsx](monster-hero/src/parts/39-beat-quest-island.jsx)|敵の数値・42技・狙い・仕掛け・予告・素材と伝説の槍の定義。第28〜30話の周回ボスだけライフ70％・攻撃45％。|
-|[island-arm.jsx](monster-hero/src/parts/39-beat-quest-island-arm.jsx)|専用武器10本とグラビティ・プレッシャーの「烈火舞槍」。追い打ち、敵技の軽減、全員の攻撃上昇の順で繰り返す。|
-|[island-box.jsx](monster-hero/src/parts/39-beat-quest-island-box.jsx)|「次に開ける人へ」。23話で薬草、29話で箱と薬草、30話で閉じた小箱の半回転と岬の八つの箱。おまかせと残りの一括開封、8音、飛び石。|
-|[island-stage.jsx](monster-hero/src/parts/39-beat-quest-island-stage.jsx)・[island-story.jsx](monster-hero/src/parts/39-beat-quest-island-story.jsx)|9体の関節、手前の大波、技の動き、足跡と歌、台詞の立ち絵と小道具。「チェレへ」の荷札と開け直すボタン名も用意。|
-|[ART.pdf](docs/progress/beat-quest-ch3-build-2026-12-27/output/pdf/ART.pdf)|欲しい絵、現状の代用、寸法・向き・使う場面を1枚に整理。|
-|[tools/mode/](tools/mode/)|`beat-quest-island-*-check.js` 10本と `beat-quest-island-balance.js`。通し計測の結果はまだ出ていない。|
+|[ch3-script.md](../beat-quest-story-2026-12-11/ch3-script.md)|第21〜30話。章の前後・題札込み210行、台詞163行、各話4場面、合図47か所。`islandArt` は登場する相手、`islandFx` は小道具・音、`islandBox` は操作。|
+|[39-beat-quest-island.jsx](../../../monster-hero/src/parts/39-beat-quest-island.jsx)|敵の数値・42技・狙い・仕掛け・予告・素材と伝説の槍の定義。第28〜30話の周回ボスだけライフ70％・攻撃45％。|
+|[island-arm.jsx](../../../monster-hero/src/parts/39-beat-quest-island-arm.jsx)|専用武器10本とグラビティ・プレッシャーの「烈火舞槍」。追い打ち、敵技の軽減、全員の攻撃上昇の順で繰り返す。|
+|[island-box.jsx](../../../monster-hero/src/parts/39-beat-quest-island-box.jsx)|「次に開ける人へ」。23話で薬草、29話で箱と薬草、30話で閉じた小箱の半回転と岬の八つの箱。おまかせと残りの一括開封、8音、飛び石。|
+|[island-stage.jsx](../../../monster-hero/src/parts/39-beat-quest-island-stage.jsx)・[island-story.jsx](../../../monster-hero/src/parts/39-beat-quest-island-story.jsx)|9体の関節、手前の大波、技の動き、足跡と歌、台詞の立ち絵と小道具。「チェレへ」の荷札と開け直すボタン名も用意。|
+|[ART.pdf](../beat-quest-ch3-build-2026-12-27/output/pdf/ART.pdf)|欲しい絵、現状の代用、寸法・向き・使う場面を1枚に整理。|
+|[tools/mode/](../../../tools/mode/)|`beat-quest-island-*-check.js` 10本と `beat-quest-island-balance.js`。通し計測の結果はまだ出ていない。|
 
 ## 登録の順番
 
-以下はすべて未登録。元の依頼では、第2章が「完了」と書くまで共通部分の変更を保留。第2章側の完了と最終先端を確認してから、その内容をこの作業枝に反映する。港の章末、既存の検査修正、命中直後の数字と全員回避の修正を落とさない。両章の `STATUS.md` など同名の文書に注意。以下の部品は [monster-hero/src/parts/](monster-hero/src/parts/) 内。大きいファイルは `node tools/ctx.js find` と `read` で関数を探す。
+以下はすべて未登録。元の依頼では、第2章が「完了」と書くまで共通部分の変更を保留。第2章側の完了と最終先端を確認してから、その内容をこの作業枝に反映する。港の章末、既存の検査修正、命中直後の数字と全員回避の修正を落とさない。両章の `STATUS.md` など同名の文書に注意。以下の部品は [monster-hero/src/parts/](../../../monster-hero/src/parts/) 内。大きいファイルは `node tools/ctx.js find` と `read` で関数を探す。
 
 1. **部品と入口**　`parts.json` の純粋処理で `39-beat-quest-turn.jsx` の後、港の伝説の表より前に `39-beat-quest-island.jsx`。`39-beat-quest-arm.jsx` の後に `39-beat-quest-island-arm.jsx`。画面側は箱、戦場、物語の順で `foe-look` と `story-stand` より先に読む。`39-beat-quest.jsx` の `beatQuestIslandTryOn()` は港が入かつ `globalThis.__mhBeatQuestIslandTry === true` の時だけ。`81-debug-trials.jsx` に `data-beat-quest-island-try`「第3章を試す」を追加。港や試すを切った時と再読込で島も切。`80-screen-rhythm-quest.jsx` の `beatQuestLastChapter`、地図、話数、結果・周回への案内をつなぐ。第20話クリアから第21話へ。通算21〜30と章内1〜10を区別。
 2. **台本の生成**　`monster-hero/data/assistants.js` の `STORY_GUEST_SPEAKERS` に `suezo`（スエゾー、`images/monster-face-s/Suezo.webp`）を登録。港の曲名変換を3章にも適用。`tools/mode/beat-quest-story-build.js` の読込と書出しの両方で `islandArt`、`islandFx`、`islandBox` を残し、港と同様に中間とボス前も出す。`node tools/mode/beat-quest-story-build.js --ch 3 --write-data` で旧稿を更新。`beatQuestLiveStoryOf` で戦闘の間も確認。島に新規の手渡し武器はない。
