@@ -1700,7 +1700,7 @@ const BeatQuestBossIntro = ({ b, paused }) => {
   const key = b.run ? `${b.run.seed}|${b.run.step}|${b.foe.phase || 0}` : '';
   const due = !!key && b.foe.kind === 'boss' && !b.log.length && !b.over && !paused;
   const [on, setOn] = React.useState(false);
-  React.useEffect(() => { if (!due || BEAT_QUEST_BOSS_SEEN.key === key) return undefined; BEAT_QUEST_BOSS_SEEN.key = key; if (beatQuestFoeStageOf(b.foe)) { setOn(beatQuestFoeFxMode() !== 'none'); return undefined; } /* 見せ方のある敵は、音と時間を BeatQuestFoeEntrance が持つ */ setOn(true); let slam = 0; const se = typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function', dB = BEAT_QUEST_SE.master; if (se && beatQuestFxKit()) { Audio_.fgPlaySeFile(beatQuestSeFile('boss-rise'), { db: dB - 7, now: true }); slam = setTimeout(() => Audio_.fgPlaySeFile(beatQuestSeFile('boss-slam'), { db: dB, now: true }), 300); } else if (se) Audio_.fgPlaySeFile('audio/se-raid-gong.mp3'); const t = setTimeout(() => setOn(false), 1350); return () => { clearTimeout(t); clearTimeout(slam); }; }, [due, key]);
+  React.useEffect(() => { if (!due || BEAT_QUEST_BOSS_SEEN.key === key) return undefined; BEAT_QUEST_BOSS_SEEN.key = key; if (BEAT_QUEST_CUT.on && BEAT_QUEST_CUT.on.boss) return undefined; /* 登場は、切り替えの演出(39-beat-quest-cut.jsx)が見せている */ if (beatQuestFoeStageOf(b.foe)) { setOn(beatQuestFoeFxMode() !== 'none'); return undefined; } /* 見せ方のある敵は、音と時間を BeatQuestFoeEntrance が持つ */ setOn(true); let slam = 0; const se = typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function', dB = BEAT_QUEST_SE.master; if (se && beatQuestFxKit()) { Audio_.fgPlaySeFile(beatQuestSeFile('boss-rise'), { db: dB - 7, now: true }); slam = setTimeout(() => Audio_.fgPlaySeFile(beatQuestSeFile('boss-slam'), { db: dB, now: true }), 300); } else if (se) Audio_.fgPlaySeFile('audio/se-raid-gong.mp3'); const t = setTimeout(() => setOn(false), 1350); return () => { clearTimeout(t); clearTimeout(slam); }; }, [due, key]);
   const stage = on ? beatQuestFoeStageOf(b.foe) : null; if (stage) return <BeatQuestFoeEntrance b={b} stage={stage} onDone={() => setOn(false)} />;
   return on ? <div className="bqp-boss" data-beat-quest-boss-intro onClick={() => setOn(false)}><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} src={beatQuestMonImg(b.foe.look || b.foe.sp)} /><p><small>ボス</small><b>{beatQuestFoeNameWrap(b.foe.name)}</b></p></div> : null;
 };
@@ -3173,7 +3173,9 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   // 決着の場面の間は、画面の外側に出る案内の輪も隠す。body に印を付ける(:has で画面全体を調べる書き方は、演奏まで重さが残る)
   const overScene = !!(fxOn && (sceneWant || scene) && b.over);
   React.useLayoutEffect(() => { if (!overScene) return undefined; document.body.setAttribute('data-bq-scene-over', ''); return () => document.body.removeAttribute('data-bq-scene-over'); }, [overScene]);
-  const sceneDone = () => { BEAT_QUEST_SCENE_SEEN.key = sceneKey; exFresh.current = false; setScene(false);
+  // 遠征の終わりは、切り替えの演出(39-beat-quest-cut.jsx)の裏で結果の画面へ替える
+  const ending = React.useRef(false), sceneDone = () => { if (b.over && b.run && b.run.ended) { if (ending.current) return; ending.current = true; void beatQuestCut({ back: true, quick: !!b.run.lap }, sceneClose); return; } sceneClose(); };
+  const sceneClose = () => { BEAT_QUEST_SCENE_SEEN.key = sceneKey; exFresh.current = false; setScene(false);
     if (b.over && b.run && b.run.ended) { BEAT_QUEST_TURN_LIVE.back = false; if (typeof BEAT_QUEST_SCENE_SEEN.onEnd === 'function') BEAT_QUEST_SCENE_SEEN.onEnd(); return; } // 遠征の終わり: 合計の札は結果の画面が出す
     if (!beatQuestPolishOn() && !sceneEx) setTotal(true); if (BEAT_QUEST_TURN_LIVE.back) { BEAT_QUEST_TURN_LIVE.back = false; setEntering(true); } };
   const notesReady = !!(now && !b.over && !sceneWant && !scene && !total && !charge);

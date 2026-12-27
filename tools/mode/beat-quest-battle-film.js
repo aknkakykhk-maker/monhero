@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // ビートクエスト: 戦いの1手の演出を、30コマ/秒で1コマずつ撮って、音つきの動画にする(時計を止めて1コマずつ進めるので、検査機の描く速さに左右されない)。
 //   node tools/mode/beat-quest-battle-film.js --out <フォルダ> [--size 390x844] [--scenes foe1,foeall] [--rotate] [--ep 5] [--tag now] [--reduce] [--len short|none]
-//   場面: foe1 1体が受ける / foeall 全員が受ける / idle 何もしない(敵の番)/ rest ガッツをためる / heal 回復のわざ / hit 味方の攻撃 / win 手下をたおす / boss ボスをたおす
+//   場面: foe1 1体が受ける / foeall 全員が受ける / idle 何もしない(敵の番)/ rest ガッツをためる / heal 回復のわざ / hit 味方の攻撃 / win 手下をたおす / boss ボスをたおす / burn 敵の番の終わりに倒れる
+//         cutfirst 物語 → はじめての戦い / cutnext 次の戦い / cutboss ボス戦へ / cutquick 周回の始まり / cutslow 用意に3秒かかる時
 //   出す物: <tag>-<場面>-<大きさ>.mp4 とコマの並び(<同じ名前>/f0000.jpg・音と体力の記録 log.json)。保存は撮るブラウザの中だけ
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), ROOT = path.resolve(__dirname, '../..'), G = path.join(ROOT, 'monster-hero');
@@ -26,7 +27,7 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, has, coach, fre
       const due = F.timers.filter((x) => x.at <= F.t); F.timers = F.timers.filter((x) => x.at > F.t); due.sort((x, y) => x.at - y.at).forEach((x) => { try { x.f(...x.a); } catch (e) { console.error(e); } }); const q = F.q; F.q = []; q.forEach((f) => f(F.t)); await F.real(0); await F.real(0); F.hold(); };
     F.end = () => { F.on = false; for (const a of F.seen.keys()) { try { a.play(); } catch (e) { /* 終わった動き */ } } const q = F.q; F.q = []; q.forEach((f) => raf(f)); F.timers.forEach((x) => st(x.f, Math.max(0, x.at - F.t), ...x.a)); F.timers = []; };
   });
-  const SCN = '[data-beat-quest-scene],[data-bq-plain],[data-beat-quest-quick],[data-beat-quest-charge]';
+  const SCN = '[data-beat-quest-cut],[data-beat-quest-scene],[data-bq-plain],[data-beat-quest-quick],[data-beat-quest-charge]';
   const film = async (name, act, max = 6, lead = 0.4, tail = 0.8) => {
     const id = `${TAG}-${name}-${W}x${H}${ROT ? '-kaiten' : ''}`, d = path.join(OUT, id); fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(d, { recursive: true });
     const hp0 = await ev(() => BEAT_QUEST_STORE.get().battle.members.map((m) => m.hp)); await ev(() => window.__film.begin());
@@ -58,6 +59,13 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, has, coach, fre
   const full = (k) => ev((v) => BEAT_QUEST_STORE.update((s) => ({ battle: { ...s.battle, members: s.battle.members.map((m) => ({ ...m, hp: Math.round(m.hpMax * v), guts: 40 })) } })), k);
   await start();
   for (const s of SC) {
+    if (s.startsWith('cut')) { // 画面の切り替え(39-beat-quest-cut.jsx)
+      const last = (n) => ev((k) => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, over: 'win', foe: { ...x.battle.foe, hp: 0 }, run: { ...x.battle.run, step: k < 0 ? x.battle.run.foes.length + k : k, dropTaken: 'x', drop: [] } } })), n);
+      if (s === 'cutfirst') { await ev(() => BEAT_QUEST_STORE.update(() => ({ battle: null }))); await page.waitForTimeout(600); await ev((n) => { void beatQuestStoryBegin(n, 2); }, EP); for (let k = 0; k < 120 && !(await ev(() => !!document.querySelector('[data-event-story]'))); k++) await page.waitForTimeout(100); await page.waitForTimeout(2500); await film(s, () => ev(() => { const b = [...document.querySelectorAll('[data-event-story] button')].find((x) => /^スキップ/.test((x.innerText || '').trim())); if (b) b.click(); }), 5, 0.5, 0.7); }
+      else if (s === 'cutquick') { await ev(() => BEAT_QUEST_STORE.update(() => ({ battle: null }))); await page.waitForTimeout(600); await film(s, () => ev(() => { void beatQuestLapBegin(1, 2); }), 4, 0.4, 0.7); }
+      else { await last(s === 'cutboss' ? -2 : 0); await page.waitForTimeout(600); if (s === 'cutslow') await ev(() => { const f = BEAT_QUEST_STORE.update, F = window.__film; BEAT_QUEST_STORE.update = async (g) => { BEAT_QUEST_STORE.update = f; await new Promise((ok) => setTimeout(ok, 3000)); return f(g); }; }).catch(() => {}); await film(s, () => ev(() => { void beatQuestRunAdvance(); }), 7, 0.4, 0.7); }
+      await page.waitForTimeout(800); await start(); continue;
+    }
     if (s === 'foe1' || s === 'foeall') { must(await foeTurn(s === 'foeall'), `${s} の番が来た`); await full(0.85); await quiet(); await film(s, () => done(0.55)); }
     else if (s === 'cover' || s === 'long') { // かばう(2体が受ける)/ 長い名前と4けたのライフ。記録の1行だけ作って場面を出す(計算は通さない)
       await until('foe'); await full(0.9); if (s === 'long') await ev(() => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, members: x.battle.members.map((m, i) => ({ ...m, name: ['ミケランジェロ', 'さくらもち丸', 'ポチ'][i], hp: 2345, hpMax: 2880 })) } }))); await quiet();
