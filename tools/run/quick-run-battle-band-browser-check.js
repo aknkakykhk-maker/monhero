@@ -168,14 +168,15 @@ const seed = () => {
     }
     await waitEco();
     check('超省エネにできた', (await ecoLabel()) === '省エネ 超', String(await ecoLabel()));
-    await page.waitForFunction(() => !!document.querySelector('[data-ultra-battle-view]'), { timeout: 25000 }).catch(() => {});
+    // 見えた事そのものを結果にする。待って見えた後にもう一度見ると、∞周回が進んで結果の画面へ移った瞬間に「無い」になった(2026-12-27)
     check('超省エネの画面になっている',
-      await page.evaluate(() => !!document.querySelector('[data-ultra-battle-view]')));
+      await page.waitForFunction(() => !!document.querySelector('[data-ultra-battle-view]'), null, { timeout: 30000 }).then(() => true, () => false));
 
     // ---- ここからが本題 ----
     // 帯はバトル画面にいるあいだだけ出る。リザルトを挟んでいたら戻るまで待つ
-    await page.waitForFunction(() => !!document.querySelector('[data-quick-run-battle-band]'), { timeout: 25000 }).catch(() => {});
-    const first = await readBand();
+    //   読めた物を使う(見えたのを待ってから読むと、その間に画面が替わることがある)
+    let first = null;
+    for (let i = 0; i < 100 && !first; i++) { first = await readBand(); if (!first) await page.waitForTimeout(300); }
     check('超省エネの画面に帯が出ている', !!first, first ? first.text.slice(0, 60) : 'なし');
     if (first) {
       // ここへ来るまでに1周終わっていることもあるので「1以上」で見る
