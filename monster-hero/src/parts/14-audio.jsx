@@ -1577,8 +1577,19 @@ const Audio_ = (() => {
   // ビートクエストの決め(questMix)を入れる・外す。効果音の口はすぐ替える。曲は、ここでは動かさない(HOME の曲のまま入ると、次の曲へ替わる前に一瞬だけ 30dB 大きくなる)。
   //   場面の曲を決めた後に settleQuestMix を呼び、同じ曲がそのまま続く時だけ、なめらかに合わせる。替わる曲は、鳴り始めから新しい大きさ
   //   決めが替わった後の1曲目は、mix.rise 秒(無ければ 0.8秒)かけて 0 から大きくする(入口・お話・戦いへ移る時に、いきなり大きく鳴り出さない・r1226-351)
-  let questRise = 0, riseEnd = 0;
-  const setQuestMix = (mix) => { if (questMix === (mix || null)) return; questMix = mix || null; questRise = questMix ? questMix.rise || 0.8 : 0; nvApplyBuses(); };
+  //   mix.own { bgm, amb } … ビートクエスト専用の音量(39-beat-quest-volume.jsx)。立っている間は、曲と環境音の目盛りをこちらに替え、ゲームの目盛りは預かっておいて、外す時に戻す。
+  //   効果音の目盛りは、消す決まり(超省エネなど)と一緒に 60-app.jsx が setSeVolume で渡す。つまみを動かした時(songs が同じまま own だけ替わる)は、鳴っている曲にすぐ効かせる
+  let questRise = 0, riseEnd = 0, questHeldPct = null;
+  const setQuestMix = (mix) => {
+    if (questMix === (mix || null)) return;
+    const was = questMix, before = bgmVolumePct; questMix = mix || null;
+    const same = !!was && !!questMix && was.songs === questMix.songs, own = questMix && questMix.own ? questMix.own : null;
+    if (!same) questRise = questMix ? questMix.rise || 0.8 : 0;
+    if (own) { if (questHeldPct === null) questHeldPct = bgmVolumePct; bgmVolumePct = own.bgm; } else if (questHeldPct !== null) { bgmVolumePct = questHeldPct; questHeldPct = null; }
+    questAmbPct = own ? own.amb : null; nvApplyBuses();
+    if (before === bgmVolumePct) return;
+    if (bgmVolumePct <= 0) { stopPreview(false); stopOthers(); } else if (before <= 0) { if (enabled && currentKey && !previewKey) playBGM(currentKey); } else if (same && bgmSource && !bgmLowering && !standInLive()) { riseEnd = 0; easeTrackGain(resolveTrack(bgmSoundId), 0.08); }
+  };
   const riseTrackGain = (track) => { const sec = questRise; questRise = 0; if (!sec || !bgmGain || !audioCtx) return;
     applyTrackGain(track); const to = bgmGain.gain.value; try { const at = audioCtx.currentTime; bgmGain.gain.cancelScheduledValues(at); bgmGain.gain.setValueAtTime(0, at); bgmGain.gain.linearRampToValueAtTime(to, at + sec); riseEnd = at + sec; } catch (e) { bgmGain.gain.value = to; } };
   const settleQuestMix = (seconds = 1.5) => { if (bgmSource && bgmSourceKey && bgmSourceKey === currentKey && !previewSource && !bgmLowering && !standInLive() && !(audioCtx && audioCtx.currentTime < riseEnd)) easeTrackGain(resolveTrack(bgmSourceKey), seconds); };
@@ -2978,8 +2989,8 @@ const Audio_ = (() => {
   //   事件簿の中はゲームの効果音の音量を掛けない(別枠)。ゲームの効果音の音量が 0(消音・0 にする画面など)のときだけ鳴らさない
   // ビートクエストの環境音(名前が bq で始まる物)だけの、ゆるい曲線(2026-12-28)。物語の始まりは環境音だけで聞かせるのに、効果音と同じ3乗の曲線では、最初の設定(34)で動画(80)より 22dB 小さく、ほとんど聞こえなかった。
   //   大きさ = 0.88 × 目盛りの平方根。34 で前の 80 と同じ・100 で前の 100 より 1dB 小さい・0 は無音。事件簿・特別編の環境音は前のまま。見張り: tools/mode/beat-quest-battle-loud-check.js
-  let ambSoft = false;
-  const ambBase = () => (ambSoft && !nvVol ? 0.88 * mhVolumeCurve(seVolumePct, 0.5) : nvSeBase());
+  let ambSoft = false, questAmbPct = null; // questAmbPct … ビートクエスト専用の環境音の目盛り(無ければ効果音の目盛り)
+  const ambBase = () => (ambSoft && !nvVol ? 0.88 * mhVolumeCurve(questAmbPct ?? seVolumePct, 0.5) : nvSeBase());
   const nvApplyBuses = () => {
     if (!Tone) return;
     const base = nvSeBase();
@@ -3023,7 +3034,7 @@ const Audio_ = (() => {
     try { applyNowGain(); } catch (e) {}
   };
   // 代わりの曲を下げている途中は、音量をここで入れない(下げるのが止まり、大きく戻る)。新しい音量は、替わった曲から効く。0 はすぐ止める
-  const setBgmVolume = (pct) => { bgmVolumePct = pct; if (!(pct > 0 && standInSwapping(currentKey))) applyNowGain(); if (nvAmbUnderDb !== null) nvApplyBuses(); if (pct <= 0) { stopPreview(false); stopOthers(); } else if (enabled && currentKey && !previewKey) playBGM(currentKey); };
+  const setBgmVolume = (pct) => { if (questHeldPct !== null) { questHeldPct = pct; return; } bgmVolumePct = pct; if (!(pct > 0 && standInSwapping(currentKey))) applyNowGain(); if (nvAmbUnderDb !== null) nvApplyBuses(); if (pct <= 0) { stopPreview(false); stopOthers(); } else if (enabled && currentKey && !previewKey) playBGM(currentKey); };
   const resumeIfNeeded = async () => { await ensureAudioCtxRunning(); if (Tone) { try { await Tone.start(); started = true; } catch (e) {} } if (enabled && currentKey && !bgmSource) playBGM(currentKey); if (enabled) nvAmbientResume(); };
   const unlock = async (playTestTone = false) => {
     if (!enabled) { enabled = true; if (typeof window !== 'undefined') window.__mhAudioEnabled = true; applyRhythmMute(); }
@@ -3388,7 +3399,7 @@ const Audio_ = (() => {
   const uiNow = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
   // ビートクエストのお話で環境音だけの場面の「次へ」(2026-12-28)。静かな場面でいちばん目立つ音になるので、環境音より小さくなる所まで、多くて 8dB 下げる。
   //   押す音は3乗・環境音はゆるい曲線なので、目盛りが小さい時は押す音の方がもう小さく、下げない(-33・-41 = 目盛り100でそのまま鳴らした時の大きさ dB)
-  const quietTapDb = () => { const dB = (g) => 20 * Math.log10(Math.max(1e-6, g)), over = -33 + dB(_gainFromPct(uiSeVolumePct)) - (-41 + dB(0.88 * mhVolumeCurve(seVolumePct, 0.5))); return -Math.min(8, Math.max(0, over + 3.5)); };
+  const quietTapDb = () => { const dB = (g) => 20 * Math.log10(Math.max(1e-6, g)), over = -33 + dB(_gainFromPct(uiSeVolumePct)) - (-41 + dB(0.88 * mhVolumeCurve(questAmbPct ?? seVolumePct, 0.5))); return -Math.min(8, Math.max(0, over + 3.5)); };
   const uiTap = async (kind = 'tap', held = false, db = 0) => {
     if (!enabled) return;
     await ensure();

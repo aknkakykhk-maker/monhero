@@ -490,6 +490,7 @@ function AudioSettingsStone({ muted, onToggleMute, seVolume, bgmVolume, onSe, on
           <VolumeSlider label="SE" icon={initialMark.se} value={seVolume} onChange={onSe} gradient="from-cyan-500 to-indigo-500" thumbRing="border-indigo-400"/>
         </div>
       </section>
+      <ContentVolumeCards/>
       <section className="mhs-slab is-help">
         <PlateButton thin wide aria-expanded={helpOpen} onClick={onToggleHelp}>音が出ないとき {helpOpen ? '▲' : '▼'}</PlateButton>
         {helpOpen ? help : null}

@@ -146,7 +146,7 @@ const RbtoLive = React.memo(({ settings, entries, breederName, width, height, sc
 
 // 選んでいた石。「実際の画面で合わせる」「大きく見る」で別の画面へ行って戻った時だけ、同じ石から続ける(「戻る」で閉じたら最初の石へ)
 const RBTO_KEEP = { pick: 'speed' };
-const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink, hellDraft, dirty, message, onReset, onSave, onBack, onBig, previewEntries, breederName, leaveDialog, onLive, openPick = '' }) => {
+const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink, hellDraft, dirty, message, onReset, onSave, onBack, onBig, previewEntries, breederName, leaveDialog, onLive, openPick = '', questVolume = false }) => {
   ensureRefreshBeatCss();
   const rootRef = useRef(null), listRef = useRef(null);
   const [pick, setPickNow] = useState(() => { if (openPick) RBTO_KEEP.pick = openPick; return RBTO_KEEP.pick; }), setPick = (id) => { RBTO_KEEP.pick = id; setPickNow(id); }, [page, setPage] = useState('top'), [sheet, setSheet] = useState(!!openPick); // openPick … タイミング合わせから戻った時に、「○ms にしました」の知らせがある板を開いておく
@@ -253,6 +253,7 @@ const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink,
       <RbtoLive settings={settings} entries={previewEntries} breederName={breederName} width={size.w} height={size.h} scale={scale} poster={poster} onLive={onLive}/></div></div>;
   return <main ref={rootRef} data-rhythm-options data-rbto={page} data-wide={wide ? '1' : undefined} data-low={low ? '1' : undefined} data-sheet={sheet && top ? '1' : undefined}>
     <header><button type="button" aria-label="戻る" onClick={back} className="rbto-back">戻る</button><h2>{pageTitle}</h2>
+      {questVolume && top && <BeatQuestVolumeButton className="rbto-chip"/>}{/* ビートクエストの入口から開いた時だけ(r1226-337) */}
       {onBig && top && <button type="button" data-rhythm-option-preview-open onClick={onBig} aria-label="いまの設定で演奏画面を大きく見る" className="rbto-chip">大きく見る</button>}</header>
     {top && <div className="rbto-title"><p><b>{item.title}</b><small style={JA_WRAP_STYLE}>{jaWrap(item.hint)}</small></p><button type="button" className="rbto-value" aria-expanded={sheet} aria-label={`${item.title} ${textOf(item)}。押すと細かく変えられる`} onClick={() => setSheet((v) => !v)}>{textOf(item)}</button></div>}
     <div ref={midRef} className="rbto-mid">

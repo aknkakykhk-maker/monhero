@@ -34,9 +34,10 @@ const applyBuses = between(au, 'const nvApplyBuses = () => {', '\n  };');
 check('① 効果音の口 = 土台 × 効果音の倍率', /seBus\.gain\.rampTo\(base \* nvScale\('se'\)/.test(applyBuses));
 // 環境音の土台(ambBase)は、ビートクエストの環境音(bq で始まる物)だけ別の曲線。式をそのまま動かして、事件簿の間とほかの環境音は、前と同じ土台(nvSeBase)になる事まで見る
 const ambLine = (au.match(/const ambBase = \(\) => [^\n]*;/) || [''])[0];
-const ambBaseOf = (soft, novel, pct) => { try { return Function('ambSoft', 'nvVol', 'nvSeBase', 'mhVolumeCurve', 'seVolumePct', `${ambLine} return ambBase();`)(soft, novel, () => 0.777, (p, k) => Math.pow(p / 100, k), pct); } catch (e) { return NaN; } };
+const ambBaseOf = (soft, novel, pct, own = null) => { try { return Function('ambSoft', 'nvVol', 'nvSeBase', 'mhVolumeCurve', 'questAmbPct', 'seVolumePct', `${ambLine} return ambBase();`)(soft, novel, () => 0.777, (p, k) => Math.pow(p / 100, k), own, pct); } catch (e) { return NaN; } };
 check('① 環境音の口 = 土台 × 環境音の倍率', /nvAmbBus\.gain\.rampTo\(ambBase\(\) \* nvScale\('amb'\)/.test(applyBuses));
-check('① 事件簿の間の環境音の土台は、効果音と同じ土台(ビートクエストの後でも)', ambBaseOf(true, { amb: 1 }, 34) === 0.777 && ambBaseOf(false, { amb: 1 }, 34) === 0.777);
+check('① 事件簿の間の環境音の土台は、効果音と同じ土台(ビートクエストの後でも)', ambBaseOf(true, { amb: 1 }, 34) === 0.777 && ambBaseOf(false, { amb: 1 }, 34) === 0.777 && ambBaseOf(true, { amb: 1 }, 34, 80) === 0.777);
+check('① ビートクエスト専用の環境音の目盛りは、ビートクエストの環境音だけに効く(0 は無音)', ambBaseOf(false, null, 34, 80) === 0.777 && ambBaseOf(true, null, 34, 80) === ambBaseOf(true, null, 80) && ambBaseOf(true, null, 34, 0) === 0);
 check('① ビートクエストの外の環境音の土台も、効果音と同じ土台。別の曲線は bq で始まる環境音だけ', ambBaseOf(false, null, 34) === 0.777 && ambBaseOf(true, null, 34) !== 0.777 && ambBaseOf(true, null, 0) === 0 && /const soft = \/\^bq\/\.test\(kind\); if \(soft !== ambSoft\) \{ ambSoft = soft;/.test(au) && (au.match(/ambSoft = /g) || []).length === 2);
 check('① 時計の口 = 土台 × 時計の倍率', /nvClockBus\.gain\.rampTo\(base \* nvScale\('clock'\)/.test(applyBuses));
 const busOf = between(au, 'const nvBusOf = (k) => {', '\n  };');
