@@ -22,7 +22,7 @@ const finalizeOrder=['await awardRunRewards(10)','await recordClearOnce()',"adva
 let cursor=-1;
 for(const token of finalizeOrder){const next=victory.indexOf(token,cursor+1);if(next<0)fail(`勝利finalization順序の ${token} がありません`);cursor=next;}
 if(victory.includes('startRunFromRepeatTemplate('))fail('結果表示前の勝利処理から次周を開始しています');
-const rewards=between('const awardRunRewards = async (wavesCleared) => {','// スキップ:');
+const rewards=between('const awardRunRewards = async (wavesCleared, { countTry = true } = {}) => {','// スキップ:');
 for(const token of ['const bondAwards = buildRunBondAwards({','autoRepeatBondAwardMasuIdsRef.current = autoRepeatRef.current','bondAwards.map(award => award.masuId)'])if(!rewards.includes(token))fail(`絆報酬対象IDの引き継ぎ ${token} がありません`);
 if(!source.includes('const getMasuMon = (masuId) => masuMonsRef.current.find'))fail('次周の個体解決が最新masuMonsRefを使っていません');
 const breakthroughExec=between('const executeAutoRepeatBreakthroughs = async (masuIds) => {','// 限界突破: レベルはそのままで上限だけ上げる');
