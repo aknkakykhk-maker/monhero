@@ -468,6 +468,20 @@ const rhythmBakeMonsterFace=async(monster,dpr)=>{
 };
 // 曲の音をこの長さ待っても届かなければ、やめられる窓を出す(読み込みは続ける)
 const RHYTHM_AUDIO_SLOW_MS=8000;
+// 「曲を読み込んでいます」の窓の進み(2026-12-27 r1226-170 社長「この形で足す」)。大きさが分からない時は、数字を出さず、棒が流れて動いている事だけ分かる形にする
+const RhythmSongLoadBar=({src})=>{
+  const read=()=>{const p=src&&typeof MH_LOAD_PROGRESS!=='undefined'?MH_LOAD_PROGRESS.of(src):null;return p&&p.size>0?p:null;};
+  const [p,setP]=useState(read);
+  useEffect(()=>{setP(read());const t=setInterval(()=>setP(read()),250);return()=>clearInterval(t);},[src]);
+  const mb=n=>(n/1e6).toFixed(1),rate=p?Math.max(0,Math.min(1,p.got/p.size)):0;
+  return <div data-rhythm-load-bar={p?'size':'unknown'} role="progressbar" aria-live="off" aria-label="曲の読み込み" {...(p?{'aria-valuemin':0,'aria-valuemax':100,'aria-valuenow':Math.round(rate*100)}:{})} className="mt-4 w-full max-w-sm">
+    <style>{'@keyframes mh-song-load{from{transform:translateX(-100%)}to{transform:translateX(400%)}}'}</style>
+    {p&&<p className="mb-3 whitespace-nowrap font-black leading-none tabular-nums"><span className="text-[20px] text-white">{mb(p.got)}</span><span className="text-[13px] text-slate-300"> / {mb(p.size)}MB</span></p>}
+    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-700">{p
+      ?<div data-rhythm-load-fill className="h-full rounded-full bg-amber-400" style={{width:`${rate*100}%`,transition:'width .25s linear'}}/>
+      :<div data-rhythm-load-fill className="h-full w-1/4 rounded-full bg-amber-400" style={{animation:'mh-song-load 1.4s linear infinite'}}/>}</div>
+  </div>;
+};
 // ポーズから戻るときの数え方。開始のときの READY は要らない(もう構えている)ので 3→2→1 だけ
 const RHYTHM_RESUME_COUNTDOWN_STEPS=Object.freeze(['3','2','1']);
 // 一時停止の窓。ボタンは「金具の板」(41-game-buttons.jsx の .mhgx)。止めているあいだは、演奏中の表示(曲名・点・時間・ライフ)を隠す。
@@ -4734,6 +4748,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
   <style>{'main[data-rhythm-tap-test]:has(> [data-rhythm-audio-wait]) [data-rhythm-judgment-display] > [data-rhythm-judgment-text]{visibility:hidden}'}</style>
   <p className="text-[16px] font-black leading-[1.3]" style={JA_LABEL_STYLE}>{jaWrap(view.status==='error'?'曲を読み込めませんでした':'曲を読み込んでいます')}</p>
   <p className="mt-2 text-[13px] font-bold leading-[1.5] text-slate-300" style={JA_LABEL_STYLE}>{jaWrap(view.status==='error'?'電波のよい所で、もう一度試してください。':'届いたら、このまま始まります。')}</p>
+  {view.status!=='error'&&<RhythmSongLoadBar src={(typeof BGM_TRACK_BY_ID!=='undefined'&&BGM_TRACK_BY_ID[song.bgmTrackId]?.src)||null}/>}
   <div className="mt-4 flex w-full max-w-sm flex-col gap-3">
     {!multi&&<PlateButton data-rhythm-audio-retry onClick={retryAudio}>もう一度</PlateButton>}
     <PlateButton thin data-rhythm-audio-exit onClick={abortNoSong}>{multi?'ルームへ戻る':calibrating?'オプションへ戻る':debugPlay?'音ゲーデバッグへ戻る':dungeon&&dungeon.quest?'クエストへ戻る':dungeon?'ダンジョンへ戻る':rankTrial?'譜面の比較に戻る':'曲選びへ戻る'}</PlateButton>

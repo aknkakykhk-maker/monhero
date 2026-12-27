@@ -40,6 +40,12 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-27 13:25", type:'update', group:'rhythm', status:'new', helpId:'rhythm-score-rank', title:'曲の読み込みが、どこまで進んだか分かるようになりました',
+    items:[
+      'モンヒロビートで曲が届くのに時間がかかるとき、「曲を読み込んでいます」の窓に、届いた大きさと進みの棒が出ます。',
+    ],
+  },
+  {
     date: "2026-12-27 09:35", type:'fix', group:'rhythm', status:'new', helpId:'rhythm-multi', title:'マルチで曲を読めないと、しばらく入れなくなる不具合を直しました',
     items:[
       'マルチの公開ルームで、電波が弱くて曲を読み込めず、始まらないままルームへ戻ったときも、途中でやめた扱いになり、3分間入れなくなっていました。',

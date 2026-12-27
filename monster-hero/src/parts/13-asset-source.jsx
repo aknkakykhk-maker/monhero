@@ -42,6 +42,17 @@ const MH_ASSET_SOURCE = Object.freeze({
   reportMs: 5000,   // 読んだ数をまとめて知らせるまでの長さ
 });
 
+// 音源がどこまで届いたか(2026-12-27 r1226-170)。読む所(下の download・14-audio.jsx の readAudioBody)が書き、演奏画面の「曲を読み込んでいます」の窓が見る。
+// size … 全部の大きさ。分からない時は 0(窓は数字を出さない)
+const MH_LOAD_PROGRESS = (() => {
+  const now = new Map(); // パス → { got, size }
+  return Object.freeze({
+    set: (path, got, size) => { now.set(path, { got, size: size > 0 && size >= got ? size : 0 }); },
+    drop: (path) => { now.delete(path); },
+    of: (path) => now.get(path) || null,
+  });
+})();
+
 const MH_ASSET_NET = (() => {
   const KEY_RE = /^[0-9a-f]{12}$/;
   const running = new Map();    // 印 → { job, users }。選曲時の前もって落としと演奏の読み込みが重なっても1回だけ取る
@@ -95,8 +106,9 @@ const MH_ASSET_NET = (() => {
     return Array.from(d, (b) => b.toString(16).padStart(2, '0')).join('');
   };
   const failure = (reason, onlyThis = false) => { const e = new Error(`asset source: ${reason}`); e.reason = reason; e.onlyThis = onlyThis; return e; };
+  // note(届いた量, 全部の大きさ) … 届くたびに呼ぶ
   // range({ from, to }・to は含まない)を渡すと、その所だけを頼む。返り値は { bytes, whole }(whole … 曲の全部が届いた)
-  const download = async (cfg, name, key, range = null) => {
+  const download = async (cfg, name, key, range = null, note = null) => {
     const abort = new AbortController();
     let timer = null, timedOut = false;
     const arm = (ms) => { clearTimeout(timer); timer = setTimeout(() => { timedOut = true; abort.abort(); }, ms); };
@@ -112,12 +124,14 @@ const MH_ASSET_NET = (() => {
         // 受け皿は1つだけ作って書き足す(細切れをためてからつなぐと、終わりに曲2本ぶんのメモリが要る。14-audio.jsx の readAudioBody と同じ)
         const reader = res.body.getReader(), size = Number(res.headers.get('content-length'));
         let buf = new Uint8Array(size > 0 && size <= 67108864 ? size : 1048576), n = 0;
+        if (note) note(0, size);
         for (;;) {
           const { done, value } = await reader.read();
           if (done) break;
           arm(cfg.stallMs);
           if (n + value.length > buf.length) { const more = new Uint8Array(Math.max(buf.length * 2, n + value.length)); more.set(buf.subarray(0, n)); buf = more; }
           buf.set(value, n); n += value.length;
+          if (note) note(n, size);
         }
         bytes = n === buf.length ? buf.buffer : buf.slice(0, n).buffer;
       } else bytes = await res.arrayBuffer();
@@ -158,13 +172,13 @@ const MH_ASSET_NET = (() => {
     if (kept && kept !== 'late') { stats.cached++; stats.last = 'cache'; return kept; }
     if (serverOff || (resting(key) && (back || !alone(cfg, path)))) return null; // 裏の事前ダウンロード(back)は、戻り先が無い曲でも休む
     try {
-      const { bytes } = await download(cfg, name, key);
+      const { bytes } = await download(cfg, name, key, null, (got, size) => MH_LOAD_PROGRESS.set(path, got, size));
       stats.far++; stats.last = 'supabase';
       okNames.push(name); queueReport();
       // ためるのは待たない(容量いっぱいなどで失敗しても、音は鳴らす)
       if (cache) cache.put(localKey(path, key), asResponse(bytes, kind)).catch(() => {});
       return bytes;
-    } catch (e) { return failed(cfg, key, e); }
+    } catch (e) { MH_LOAD_PROGRESS.drop(path); return failed(cfg, key, e); }
   };
 
   const waitsOf = (cfg, path) => (alone(cfg, path) ? { ...cfg, ...cfg.alone } : cfg);
