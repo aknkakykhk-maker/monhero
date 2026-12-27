@@ -12,7 +12,7 @@ const BeatQuestLifePlates = ({ b, last }) => {
   const R = beatQuestLifeRows(b, last), on = R.filter((r) => r.on), rest = R.filter((r) => !r.on), pct = (v, r) => `${(v / r.max) * 100}%`;
   const one = (r) => {
     const nm = r.m.name || beatQuestMonName(r.m.sp), ch = Array.from(String(nm)).length;
-    return <div key={r.i} className={`pl${r.on ? ' on' : ''}${last.k !== 'foe' ? ' up' : ''}`} data-beat-quest-life={r.i} role="img" aria-label={r.on ? `${nm} ライフ ${r.from} から ${r.to}` : `${nm} ライフ ${r.to}`}>
+    return <div key={r.i} className={`pl${r.on ? ' on' : ''}${last.k !== 'foe' ? ' up' : ''}${(r.on ? r.pre : r.to) <= 0 ? ' dead' : ''}`} data-beat-quest-life={r.i} role="img" aria-label={r.on ? `${nm} ライフ ${r.from} から ${r.to}` : `${nm} ライフ ${r.to}`}>
       <BeatQuestFace m={r.m} />
       <div className="bd">
         {r.on ? <p className="nm"><b style={{ '--n': ch }}>{nm}</b>{r.pre < r.from ? <em className="cure">+{r.from - r.pre}</em> : null}<em className="d">{last.k !== 'foe' ? `+${r.to - r.from}` : r.hurt > 0 ? `−${r.hurt}` : '0'}</em></p> : null}
@@ -38,7 +38,7 @@ const beatQuestLifePlay = (root, b, last, { hit, end, steps = null }) => {
     // 数字は、前の値から次の値へ短く数える
     const count = (t, v0, v1, ms) => { const n = still ? 1 : 5; for (let k = 1; k <= n; k++) at(t + (ms * k) / n, () => { num.textContent = String(Math.round(v0 + ((v1 - v0) * k) / n)); }); };
     const rise = (t, v0, v1, ms) => { count(t, v0, v1, ms); at(t, () => { go(cur, [{ width: W(v0) }, { width: W(v1) }], { duration: ms, easing: 'ease-out' }); go(ghost, [{ width: W(v1) }, { width: W(v1) }], { duration: 1 }); }); };
-    if (last.k !== 'foe') { const t = hit + ((steps && steps[r.i] && steps[r.i][0] || [0])[0]) /* 助ける技は、その子に光が届いた時 */; at(t, () => el.classList.add('done')); rise(t, r.from, r.to, 420); return; }
+    if (last.k !== 'foe') { const t = hit + ((steps && steps[r.i] && steps[r.i][0] || [0])[0]) /* 助ける技は、その子に光が届いた時 */; at(t, () => { el.classList.add('done'); el.classList.remove('dead'); /* 起き上がった */ }); rise(t, r.from, r.to, 420); return; }
     if (r.pre < r.from) { at(100, () => el.classList.add('cured')); rise(100, r.pre, r.from, Math.min(320, hit * 0.4)); }
     const L = (steps && steps[r.i] && steps[r.i].length ? steps[r.i] : [[0, 1]]).map(([t, v]) => [hit + t, v]), t0 = L[0][0], tz = L[L.length - 1][0], left = Math.max(200, end - tz - 120), v = (k) => r.from + (r.to - r.from) * k;
     L.forEach(([t, k], i) => { const was = v(i ? L[i - 1][1] : 0), will = i === L.length - 1 ? r.to : v(k); at(t, () => { go(cur, [{ width: W(will) }, { width: W(will) }], { duration: 1 }); if (i === 0) go(ghost, [{ width: W(r.from) }, { width: W(r.from) }], { duration: 1 }); }); count(t, was, will, L.length > 1 ? 30 : 160); });
