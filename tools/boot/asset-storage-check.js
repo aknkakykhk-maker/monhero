@@ -252,6 +252,10 @@ async function gameSide() {
     const plain = await read(page, TOP);
     const blank = await seen(TOP), full = manifest.files[TOP].size;
     check('届いた量の控え: 大きさの付く返事は全部の大きさまで数え、付かない返事は大きさ 0(分からない)', (!JP || (sized && sized.got === sized.size && sized.size === manifest.files[JP].size)) && !!blank && blank.got === full && blank.size === 0, JSON.stringify({ sized, blank }));
+    // 端末にたまっていない曲を読み直す時、前に読み終えた数字(満タン)を、返事が来るまで見せない
+    farMode = 'hang'; far.length = 0;
+    const again = await page.evaluate(async ([p, v]) => { await caches.delete('mh-assets-v1'); const was = MH_LOAD_PROGRESS.of(p), job = MH_ASSET_NET.fetchBytes(p, v); await new Promise((r) => setTimeout(r, 300)); const now = MH_LOAD_PROGRESS.of(p); await job; return { was, now }; }, [TOP, manifest.files[TOP].v]);
+    check('届いた量の控え: 読み直しを始めたら、前の数字は消える', far.length === 1 && !!again.was && again.was.got === full && again.now === null, `${JSON.stringify(again)}・置き場 ${far.length}`);
     check('大きさの付かない返事でも、いちばん大きい曲が1バイトも違わない', plain.sha === sha(bytesOf(TOP)), `${TOP} ${(manifest.files[TOP].size / 1e6).toFixed(1)}MB`);
     farMode = 'ok'; far.length = 0; near.length = 0;
     // 効果音・声・ジングル。一覧に無い音(モンサクの試合など)も、鳴らす道で読む

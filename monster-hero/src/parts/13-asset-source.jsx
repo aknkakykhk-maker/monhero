@@ -171,6 +171,7 @@ const MH_ASSET_NET = (() => {
     if (kept === 'late' && !alone(cfg, path)) { stats.last = 'cache-late'; return null; }
     if (kept && kept !== 'late') { stats.cached++; stats.last = 'cache'; return kept; }
     if (serverOff || (resting(key) && (back || !alone(cfg, path)))) return null; // 裏の事前ダウンロード(back)は、戻り先が無い曲でも休む
+    MH_LOAD_PROGRESS.drop(path); // 前に読み終えた時の数字を、返事が来るまで見せない
     try {
       const { bytes } = await download(cfg, name, key, null, (got, size) => MH_LOAD_PROGRESS.set(path, got, size));
       stats.far++; stats.last = 'supabase';

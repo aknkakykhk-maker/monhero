@@ -1373,6 +1373,7 @@ const Audio_ = (() => {
   const fetchAudioBytes = async (url, signal) => {
     const far = typeof MH_ASSET_NET !== 'undefined' ? await MH_ASSET_NET.fetchBytes(url, AUDIO_CACHE_KEYS[url]) : null;
     if (far) return far;
+    if (typeof MH_LOAD_PROGRESS !== 'undefined') MH_LOAD_PROGRESS.drop(url); // 前に読み終えた時の数字を、返事が来るまで見せない
     const ac = typeof AbortController === 'function' ? new AbortController() : null;
     let timer = 0;
     const quit = () => { if (ac) ac.abort(); };
