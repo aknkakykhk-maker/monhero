@@ -1,0 +1,3 @@
+const fs=require('fs'),d=process.argv[2],pre=process.argv.slice(3);const all={};for(const p of pre)for(const i of[0,1,2]){try{Object.assign(all,JSON.parse(fs.readFileSync(`${d}/${p}${i}.json`)))}catch(e){}}
+let n=0,err=[];for(const[k,v]of Object.entries(all)){n++;if(v.err||!v.g){err.push(k+(v.err?':'+String(v.err).slice(0,60):''));continue;}const g=v.g,o=[];if(g.fixed!==844&&!process.env.OFF)o.push('fixed '+g.fixed);if(g.app!==844&&!g.rot&&!process.env.OFF)o.push('app '+g.app);if(g.sy)o.push('sy '+g.sy);const u=[...new Set(v.bad.map(b=>`${b.end?'末:':''}${b.edge}${b.px}「${b.label}」`))];if(u.length||o.length)console.log(k,g.rot?'(回)':'',o.join(' '),u.slice(0,8).join(' '),u.length>8?`ほか${u.length-8}`:'');}
+console.log('場面',n,'開けない',err.join(' '));

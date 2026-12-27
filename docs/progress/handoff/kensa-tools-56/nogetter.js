@@ -1,0 +1,9 @@
+// innerHeight が「値だけ」で返る端末をまねて、起動できるかを見る。ROOT=<写し> node nogetter.js
+const path=require('path'),http=require('http'),fs=require('fs'),ROOT=process.env.ROOT,pw=require(path.join(ROOT,'tools/node_modules/playwright'));
+const M={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml'};
+(async()=>{const srv=http.createServer((q,r)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);r.end();return;}r.writeHead(200,{'Content-Type':M[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r);});await new Promise(z=>srv.listen(0,z));
+const b=await pw.chromium.launch({executablePath:'/opt/pw-browsers/chromium'});const one=async m=>{const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,serviceWorkers:'block'});await c.route(u=>u.hostname!=='localhost',r=>r.abort());
+await c.addInitScript(k=>{Object.defineProperty(navigator,'standalone',{value:true,configurable:true});if(k==='value')Object.defineProperty(window,'innerHeight',{value:844,writable:true,configurable:true,enumerable:true});if(k==='locked'){const d=Object.getOwnPropertyDescriptor(window,'innerHeight');Object.defineProperty(window,'innerHeight',{...d,configurable:false});}},m);
+const p=await c.newPage(),e=[];p.on('pageerror',x=>e.push(String(x).slice(0,140)));await p.goto(`http://localhost:${srv.address().port}/monster-hero/index.html`,{waitUntil:'commit'});const ok=await p.locator('#root .bd-tap').waitFor({timeout:25000}).then(()=>true,()=>false);
+console.log(m,'タイトルが出る',ok,'innerHeight',await p.evaluate(()=>{try{return innerHeight}catch(x){return 'ERR '+x.message}}),'エラー',e.length,[...new Set(e)].slice(0,2));await c.close();};
+await Promise.all(['normal','value','locked'].map(one));await b.close();srv.close();})();
