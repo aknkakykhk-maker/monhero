@@ -1992,7 +1992,7 @@ const beatQuestLessonOf = (st) => {
 //   2戦目 … 1回目の攻撃が必ずスーパークリティカル
 //   3戦目 … EX は exFrom から始まり、1回目の攻撃で必ず満タンになる。1回目の攻撃では bossKeep(割合)より下がらない。EX を撃った後の1つ目の技は、足りない時だけ残りのライフまで上げる(必ず倒す)
 //   変えたダメージは、そのまま敵のライフから引き、画面にも出す(出た数字と減ったライフは、いつも同じ)
-const BEAT_QUEST_LESSON3 = Object.freeze({ exFrom: 88, bossKeep: 0.25, hp: Object.freeze([130, 140, 600]) }); // hp … 3戦の敵のライフ(0 … いつもの式のまま)。どの相棒・どの成績でも、ボスが3〜4曲で終わる数(カゲンくん5 12/28)
+const BEAT_QUEST_LESSON3 = Object.freeze({ exFrom: 88, bossKeep: 0.1, hp: Object.freeze([320, 140, 800]) }); // hp … 3戦の敵のライフ(0 … いつもの式のまま)。1戦目とボスは、1回目の攻撃の予測が「止まる所」に当たって1つの数字にならない大きさにする(「上手に叩くほど大きくなる」を見せる所なので)
 const beatQuestLessonFight = (run) => (run && Number(run.story) === 1 && run.firstClear === true && !run.lap && !run.replayPlan && Array.isArray(run.foes) && run.foes.length === 3 ? run.step + 1 : 0);
 // 抽選の結果 k(0・1・2)を、教える戦いの分に置き換える。luck … 必ずではなく、くじで当たった分(1回目の攻撃では外して、2回目に回す。95% 以上などの必ず出る分は外さない)
 const beatQuestLessonCrit = (st, k, luck = false) => {
