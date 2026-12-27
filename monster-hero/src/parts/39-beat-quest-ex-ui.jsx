@@ -182,9 +182,9 @@ const BQC_CSS = BQC_FX_CSS + `
 .bqc .dia{font-size:12px;line-height:1.3;letter-spacing:-1px;color:#c98a1d}
 /* 選んだ1つ */
 .bqc .look{position:relative;flex:none;display:flex;flex-direction:column;max-height:68%;padding-bottom:4px;background:#2a1a10;border:2px solid #6b430f;color:#fff}
-.bqc .look>*{flex:none}.bqc .look .po{flex:0 999 150px;min-height:88px;padding-right:92px}.bqc .look .po>.bqk{position:absolute;z-index:2;right:0;top:0;padding:3px 10px} /* 絵は左へ寄せてあるので、種類の札は右の角。顔に掛けない */
+.bqc .look>*{flex:none}.bqc .look .po{box-sizing:border-box;flex:0 999 158px;min-height:88px;padding:0 92px 24px 0}.bqc .look .po>.bqk{position:absolute;z-index:2;right:0;top:0;padding:3px 10px} /* 絵は左へ寄せてあるので、種類の札は右の角。顔に掛けない */
 .bqc .look .nm{position:relative;z-index:3;display:flex;align-items:flex-end;gap:8px;min-height:64px;margin-top:-64px;padding:0 8px 6px;background:linear-gradient(#0000,#1a0a08d0)}
-.bqc .look .nm>div{flex:1;min-width:0}.bqc .look .nm small{display:block;font-size:11px;line-height:1.3;font-weight:800;color:#ffe9c4;text-shadow:0 0 3px #000,0 1px 2px #000}
+.bqc .look .nm>div{flex:1;min-width:0}.bqc .look .nm small{display:table;padding:1px 7px;margin-left:-2px;background:#1a0a08e6;font-size:12px;line-height:1.35;font-weight:800;color:#ffe9c4;white-space:nowrap}
 .bqc .look .nm b{display:block;font-size:min(28px,calc((100cqw - 140px)/var(--n)));line-height:1.2;font-weight:900;white-space:nowrap;-webkit-text-stroke:6px #3a1a6e;paint-order:stroke;transform:skewX(-6deg);transform-origin:0 100%}
 .bqc .look .bqcf,.bqc .look .tip{flex:0 1 auto;min-height:36px;margin:4px 4px 0;overflow-y:auto}
 .bqc .look .tip p{margin:0;padding:2px 6px;font-size:14px;line-height:1.45;font-weight:900;word-break:auto-phrase}.bqc .look .tip .how{font-size:12px;font-weight:700;color:#e2cda5}
@@ -193,9 +193,9 @@ const BQC_CSS = BQC_FX_CSS + `
 .bqc .ti{display:flex;flex-direction:column;justify-content:flex-start;width:100%;min-width:0;padding:0 0 5px;border:1px solid #a78250;background:#f3e3bd;color:#2c1a0c;text-align:center}.bqc .ti .po{flex:none;height:72px;margin-bottom:4px}
 .bqc .ti b{display:block;margin:0 4px;font-size:11px;line-height:1.3;font-weight:900;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}.bqc .ti .dia{display:block}.bqc .ti[aria-pressed=true]{outline:3px solid #fde047;outline-offset:-1px}
 .bqc .none{padding:24px 16px;font-size:15px;font-weight:700;text-align:center}
-@container bqcz (max-width:340px){.bqc .look .po{flex-basis:120px;padding-right:80px}.bqc .ti .po{height:58px}.bqc .ti b{margin-inline:1px;letter-spacing:-.05em}.bqcf li{gap:5px;padding-right:6px}.bqcf .m{font-size:12px}.bqcf .v{font-size:17px}}
+@container bqcz (max-width:340px){.bqc .look .po{flex-basis:142px;padding:0 80px 30px 0}.bqc .ti .po{height:58px}.bqc .ti b{margin-inline:1px;letter-spacing:-.05em}.bqcf li{gap:5px;padding-right:6px}.bqcf .m{font-size:12px}.bqcf .v{font-size:17px}}
 /* 横: 名前と「見る」は絵の下の段に置き、顔に掛けない。高さが足りない時は絵から縮める */
-@container bqcz (min-aspect-ratio:1/1){.bqc .bk{flex-direction:row;gap:10px}.bqc .look{flex:0 0 50%;align-self:stretch;max-height:none;margin-bottom:max(6px,var(--mh-sa-bottom,0px))}.bqc .look .po{flex:1 999 150px;min-height:56px;max-height:190px;padding-right:66px}
+@container bqcz (min-aspect-ratio:1/1){.bqc .bk{flex-direction:row;gap:10px}.bqc .look{flex:0 0 50%;align-self:stretch;max-height:none;margin-bottom:max(6px,var(--mh-sa-bottom,0px))}.bqc .look .po{flex:1 999 150px;min-height:56px;max-height:190px;padding:0 66px 0 0}
  .bqc .look .nm{min-height:0;margin:0;padding:4px 6px 3px 8px;align-items:center;background:none}.bqc .look .nm b{font-size:min(22px,calc((50cqw - 120px)/var(--n)));-webkit-text-stroke-width:5px}.bqcf li{min-height:32px}}
 @container bqcz (min-aspect-ratio:1/1) and (max-height:340px){.bqc .look .po{min-height:44px}.bqc .tabs{padding-top:4px}.bqc .tabs button{min-height:40px;font-size:14px}.bqc .bk{padding-top:4px}.bqc .look .nm small{display:none}.bqcf li{gap:5px;min-height:28px;padding-right:6px}.bqcf .m{font-size:12px;line-height:1.2}.bqcf .v{font-size:16px}.bqcf .n b{font-size:14px}.bqcf .w>*{width:24px!important;height:24px!important}.bqc .ti .po{height:54px}.bqc .ti b{margin-inline:1px;letter-spacing:-.05em}.bqcsee{min-height:40px}}`;
 // 種類の印(攻め・合わせ・サポート)。色だけに頼らず、字でも分かる形
