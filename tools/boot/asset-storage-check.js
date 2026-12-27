@@ -165,6 +165,8 @@ async function gameSide() {
       P.start = function (...a) { const m = mark(this.buffer); if (m) { const e = { node: this, m }; live.add(e); log.push(m); this.addEventListener('ended', () => live.delete(e)); } return start.apply(this, a); };
       P.stop = function (...a) { for (const e of live) if (e.node === this) live.delete(e); return stop.apply(this, a); };
       const homes = new Set(); // 代わりの曲として鳴った音の印(区切って鳴る曲は、区切りごとに印が違う)
+      // 代わりの曲を下げ始めた時刻と、その音量のつまみを控える
+      const ramp = AudioParam.prototype.linearRampToValueAtTime; AudioParam.prototype.linearRampToValueAtTime = function (v, t) { if (v === 0 && window.__fadeOn) window.__fade = { at: performance.now(), param: this }; return ramp.call(this, v, t); };
       window.__snd = { now: () => { const p = window.__mhAudioDebug().playing[0] || {}, on = [...live].map((e) => e.m); if (p.standIn) on.forEach((m) => homes.add(m)); return { on, home: !!p.standIn, left: !p.standIn && on.some((m) => homes.has(m)), kind: p.kind || null, key: Audio_.currentBgmKey(), n: log.length }; }, since: (n) => log.slice(n) };
     });
     const ids = await page.evaluate((list) => list.map((p) => (BGM_TRACKS.find((t) => t.src === p) || {}).id).filter(Boolean), small.filter((p) => !stay.includes(p) && !/title/.test(p)));
@@ -193,6 +195,24 @@ async function gameSide() {
     farMode = '404'; await ask('original_battle', OFF); const longFirst = (await ask(LONG, [700, 700, 700, 700, 700, 700])).home; farMode = 'ok';
     s = await until((v) => v.on.length > 0 && !v.home && !v.left);
     check('代わりの曲: 長い曲へも替わる(HOME の曲は残らない)', longFirst && s.on.length > 0 && !s.home && !s.left && s.key === LONG, JSON.stringify({ longFirst, s }));
+    // 替えるために下げている0.8秒の途中で、音量を変える・消音する(2026-12-27 ぽっけの指摘)
+    const midSwap = async (id, pct) => { farMode = '404'; await ask('original_battle', OFF); await ask(id, [500, 500, 500, 500, 500, 500]); farMode = 'ok';
+      return page.evaluate(async (v) => { const rest = (ms) => new Promise((r) => setTimeout(r, ms)), T = performance.now(); window.__fade = null; window.__fadeOn = true; while (!window.__fade && performance.now() - T < 10000) await rest(5); window.__fadeOn = false; const f = window.__fade; if (!f) return null;
+        await rest(250); const low = f.param.value; if (v !== null) Audio_.setBgmVolume(v); await rest(60); const after = f.param.value, soon = window.__snd.now();
+        let swap = null; while (performance.now() - f.at < 4000) { const n = window.__snd.now(); if (n.on.length && !n.home && !n.left) { swap = Math.round(performance.now() - f.at); break; } await rest(10); } await rest(500);
+        return { low, after, soon, swap, gain: f.param.value, end: window.__snd.now() }; }, pct); };
+    const plain = await midSwap(ids[11], null), moved = await midSwap(ids[12], 70), want = await page.evaluate(() => { Audio_.setBgmVolume(70); return window.__fade.param.value; }), told = JSON.stringify({ plain: plain && plain.swap, moved, want });
+    check('代わりの曲: 替えている途中で音量を変えても、下げ終わってから1曲だけに替わる(大きく戻らない)', !!plain && !!moved && plain.swap >= 700 && moved.swap >= 700 && moved.soon.home && moved.after <= moved.low && real(moved.end) && moved.end.key === ids[12], told);
+    check('代わりの曲: 替えている途中で変えた音量が、替わった曲に効く', !!moved && !!plain && Math.abs(moved.gain - want) < 0.002 && Math.abs(plain.gain - want) > 0.002, told);
+    const muted = await midSwap(ids[13], 0); await page.evaluate(() => Audio_.setBgmVolume(45)); s = await until(real);
+    check('代わりの曲: 替えている途中で消音したら、すぐ止まり、後から鳴り出さない。音量を戻すと頼んだ曲が鳴る', !!muted && muted.soon.on.length === 0 && muted.swap === null && muted.end.on.length === 0 && real(s) && s.key === ids[13], JSON.stringify({ muted, s }));
+    // 替えるために下げている途中でジングルが始まる。無音にならず、終わったら頼んだ曲が鳴る(2026-12-27 ミハリの指摘)
+    farMode = '404'; await ask('original_battle', OFF); await ask(ids[14], [500, 500, 500, 500, 500, 500]); farMode = 'ok';
+    const ring = await page.evaluate(async () => { const rest = (ms) => new Promise((r) => setTimeout(r, ms)), T = performance.now(); window.__fade = null; window.__fadeOn = true; const full = { v: 0 };
+      while (!window.__fade && performance.now() - T < 10000) await rest(5); window.__fadeOn = false; if (!window.__fade) return null;
+      full.v = window.__fade.param.value; await rest(250); await Audio_.playJingle('victory'); await rest(1200); return { full: full.v, gain: window.__fade.param.value, kind: (window.__mhAudioDebug().playing[0] || {}).kind }; });
+    s = await until((v) => real(v) && v.kind === 'bgm', 20000);
+    check('代わりの曲: 替えている途中のジングルは無音にならず、終わったら頼んだ曲が鳴る', !!ring && ring.kind === 'jingle' && ring.gain > ring.full * 0.5 && real(s) && s.kind === 'bgm' && s.key === ids[14], JSON.stringify({ ring, s }));
     // 取り直しの途中(置き場が返事をしない間)に画面を替える。そのあと届いても、鳴らさない・続けて取りに行かない
     farMode = '404'; await ask(gone5[0], [400, 400, 400]); farMode = 'hang'; far.length = 0; for (let i = 0; i < 40 && !far.length; i++) await wait(50);
     const mid = far.length; await ask('original_battle', OFF); farMode = 'ok'; far.length = 0; await wait(2500); s = await now();

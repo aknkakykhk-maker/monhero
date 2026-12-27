@@ -1597,8 +1597,10 @@ const Audio_ = (() => {
   const STAND_IN_FADE_MS = 800;
   // 検査(tools/boot/asset-storage-check.js)だけが、待つ長さを縮める
   const standInWaits = () => (typeof window !== 'undefined' && window.__mhTestStandInWaits) || STAND_IN_WAITS_MS;
-  let standIn = null; // { key, source, timer, count: 取り直した回数, busy: 取り直している・替えている途中, at: 最後に試した時刻 }
+  let standIn = null; // { key, source, timer, count: 取り直した回数, busy: 取り直している・替えている途中, swapping: 下げて替えている途中, at: 最後に試した時刻 }
   const standInLive = (s = standIn) => !!s && s === standIn && bgmSource === s.source && currentKey === s.key;
+  // 頼まれた曲がもう手元にあり、代わりの曲を下げている途中か。この間に音量を変えても・同じ曲を頼まれても、切り替えを途中で終わらせない
+  const standInSwapping = (key) => standInLive() && standIn.swapping && standIn.key === key;
   const armStandIn = (s, ms = standInWaits()[s.count]) => {
     clearTimeout(s.timer); s.timer = 0;
     if (ms !== undefined) s.timer = setTimeout(() => { s.timer = 0; refetchStandIn(s); }, ms);
@@ -1624,13 +1626,13 @@ const Audio_ = (() => {
     if (!standInLive(s)) return;
     if (!ready) { armStandIn(s); return; }
     // 代わりの曲を下げてから替える。下げている間に止まったり別の曲になったりしたら、何もしない
-    s.busy = true;
+    s.busy = s.swapping = true;
     try {
       const at = getAudioCtx().currentTime;
       bgmGain.gain.cancelScheduledValues(at); bgmGain.gain.setValueAtTime(bgmGain.gain.value, at); bgmGain.gain.linearRampToValueAtTime(0, at + STAND_IN_FADE_MS / 1000);
       bgmLowering = true;
     } catch (e) {}
-    s.timer = setTimeout(() => { s.timer = 0; s.busy = false; if (standInLive(s) && !jingleWaiting) playBGM(s.key); }, STAND_IN_FADE_MS);
+    s.timer = setTimeout(() => { s.timer = 0; s.busy = s.swapping = false; if (standInLive(s) && !jingleWaiting) playBGM(s.key); }, STAND_IN_FADE_MS);
   };
   // 通信が戻った時は、次の順番を待たずに試す。つながったり切れたりをくり返しても、続けては試さない
   if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('online', () => {
@@ -1647,6 +1649,7 @@ const Audio_ = (() => {
     if (!track) { const o = bgmOnce; if (o && o.key === key) { bgmOnce = null; try { o.onFail && o.onFail(); } catch (e) {} } return Promise.resolve(); }
     // 下げている途中に同じ曲を頼まれても、前の曲をぶつ切りにしない(下げ終わったら fadeToBGM が鳴らす)
     if (fadingKey === track.id && currentKey === track.id && enabled && bgmVolumePct > 0 && !pageHidden && bgmSource) return Promise.resolve();
+    if (standInSwapping(track.id) && enabled && bgmVolumePct > 0 && !pageHidden && !bgmOnce && !onceOf(track)) return Promise.resolve();
     fadingKey = null;
     if (bgmOnce && bgmOnce.key !== track.id) bgmOnce = null;
     if (onceRun && onceRun.id !== track.id) onceRun = null;
@@ -2516,6 +2519,7 @@ const Audio_ = (() => {
       try { buffer = await loadBuffer(JINGLE_FILES[key]); } finally { jingleWaiting--; }
       if (request !== bgmRequest || !enabled || pageHidden) return;
       stopJingles(); stopOthers();
+      if (bgmLowering) applyTrackGain(resolveTrack(currentKey)); // 曲を下げている途中なら、音量を元へ。ジングルも同じつまみを通るので、下がったままだと無音になる(2026-12-27 ミハリの指摘)
       const ctx = await ensureAudioCtxRunning(); if (!ctx) return;
       if (request !== bgmRequest || !enabled || pageHidden) return; // 出口を待つ間に別の曲が頼まれたら、重ねない
       const source = ctx.createBufferSource(); source.buffer = buffer; source.connect(bgmGain); jingleSource = source;
@@ -2779,7 +2783,8 @@ const Audio_ = (() => {
     if (bgmLowering && bgmSource) return; // 前の曲を小さくしている途中。大きさは次の曲から効く(ここで入れると、前の曲がいきなり大きく戻る)
     try { applyTrackGain(resolveTrack(previewKey || currentKey)); } catch (e) {}
   };
-  const setBgmVolume = (pct) => { bgmVolumePct = pct; applyTrackGain(resolveTrack(previewKey || currentKey)); if (nvAmbUnderDb !== null) nvApplyBuses(); if (pct <= 0) { stopPreview(false); stopOthers(); } else if (enabled && currentKey && !previewKey) playBGM(currentKey); };
+  // 代わりの曲を下げている途中は、音量をここで入れない(下げるのが止まり、大きく戻る)。新しい音量は、替わった曲から効く。0 はすぐ止める
+  const setBgmVolume = (pct) => { bgmVolumePct = pct; if (!(pct > 0 && standInSwapping(currentKey))) applyTrackGain(resolveTrack(previewKey || currentKey)); if (nvAmbUnderDb !== null) nvApplyBuses(); if (pct <= 0) { stopPreview(false); stopOthers(); } else if (enabled && currentKey && !previewKey) playBGM(currentKey); };
   const resumeIfNeeded = async () => { await ensureAudioCtxRunning(); if (Tone) { try { await Tone.start(); started = true; } catch (e) {} } if (enabled && currentKey && !bgmSource) playBGM(currentKey); if (enabled) nvAmbientResume(); };
   const unlock = async (playTestTone = false) => {
     if (!enabled) { enabled = true; if (typeof window !== 'undefined') window.__mhAudioEnabled = true; applyRhythmMute(); }
