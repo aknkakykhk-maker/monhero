@@ -1763,6 +1763,10 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null }) => 
         </div> : null}
     </section>
   ) : null;
+  const techSheet = weaponTechOpen ? <BeatQuestTechSheet party={{ ...party, members: partyInField }} first={Math.max(0, partyInField.indexOf(m))} equip={beatQuestEquipOf(st, useAdventure)} onGear={() => setWeaponTechOpen(false)} onClose={() => setWeaponTechOpen(false)} /> : null;
+  if (armsOn && beatQuestGearLook()) return <><BeatQuestGearBoard look={beatQuestGearLook()} st={st} m={m} story={story} stats={stats} mine={mine} gc={gc} gcByUid={gcByUid} storyLayout={storyLayout} baseGear={baseGear} party={party} who={who} pick={pick} setPick={(id) => { clearPick(); setPick(id); }}
+    head={<div className="mhqg-hd"><ScreenHead title={beatQuestLabTitle(story, '研究所', '装備')} onBack={onBack} backLabel="クエストへ" compact right={beatQuestGearHeadRight(<ChipButton data-beat-quest-gear-inv-open onClick={() => { clearPick(); setView('inv'); }}>持ち物 {st.gear.items.length}/{BEAT_QUEST_GEAR_MAX}</ChipButton>)} /></div>}
+    onView={(v, uid) => { setDiff(null); if (v === 'grow') { setGrowArm(uid || ''); setGrowTab('plus'); setGrowKind('weapon'); setView('arms'); } else setView(v); }} onTech={() => setWeaponTechOpen(true)} onCombo={() => { clearPick(); setView('combo'); }} onLook={(step) => { setDiff(null); beatQuestLookAsk({ key, steps: [step] }); }} />{techSheet}</>;
   const dnum = (v, unit = '') => (diff && v ? <em className={`num ${v > 0 ? 'up' : 'down'}`}>{v > 0 ? '▲' : '▼'}{Math.abs(v)}{unit}</em> : <em />);
   return (
     <div data-mh-screen data-beat-quest-gear="loadout" data-quest-equip-mode={useAdventure ? 'adventure' : 'weekly'} className="mhqg"><BeatQuestGearStyle />
@@ -1872,7 +1876,7 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null }) => 
         <div className="mhqg-ft"><PlateButton data-beat-quest-gear-auto disabled={!st.gear.items.length} onClick={() => { before.current = { key, stats }; void (gc ? beatQuestEquipAuto5(key) : beatQuestEquipAuto(key)); }}>おすすめで付ける</PlateButton></div>
       ))}
       {detailNode}
-      {weaponTechOpen ? <BeatQuestTechSheet party={{ ...party, members: partyInField }} first={Math.max(0, partyInField.indexOf(m))} equip={beatQuestEquipOf(st, useAdventure)} onGear={() => setWeaponTechOpen(false)} onClose={() => setWeaponTechOpen(false)} /> : null}
+      {techSheet}
     </div>
   );
 };
