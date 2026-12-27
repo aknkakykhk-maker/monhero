@@ -146,10 +146,11 @@ const beatQuestTutorialTarget = (sel, stepId, tapSel, full = false) => {
 // 吹き出しと矢印の置き場所を決める(画面を見ない計算だけ。検査は tools/mode/beat-quest-guide-place-check.js)
 //   at 指す物 / box 吹き出しの大きさ / vw・vh 見えている画面 / head 画面の頭の下の端 / keep 避ける物
 //   返す値: 押す { bubble:[左,上], arrow:[左,上], up … 矢印が下向き } / 読む { bubble:[左,上], line … 指す物とつなぐ線 }
-const beatQuestGuidePlace = ({ tap, at, pad = 4, box, vw, vh, head = 0, keep = [] }) => {
+//   side … 左右の切り欠きの幅 [左, 右]。吹き出しは、その内側に置く
+const beatQuestGuidePlace = ({ tap, at, pad = 4, box, vw, vh, head = 0, keep = [], side: [SL, SR] = [0, 0] }) => {
   const a = { l: at.left - pad, t: at.top - pad, r: at.left + at.width + pad, b: at.top + at.height + pad }, M = 8, AW = 44, AH = 40;
   const over = (x, y, w, h) => { let sum = 0; for (const k of [...keep, { ...a, w: 8 }]) { const ow = Math.min(x + w, k.r) - Math.max(x, k.l), oh = Math.min(y + h, k.b) - Math.max(y, k.t); if (ow > 0 && oh > 0) sum += k.w * ((ow * oh) / (w * h) + 0.15); } return sum; };
-  const fits = (x, y, w, h) => x >= M && y >= 4 && x + w <= vw - M && y + h <= vh - 4, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const X0 = M + SL, X1 = vw - M - SR, fits = (x, y, w, h) => x >= X0 && y >= 4 && x + w <= X1 && y + h <= vh - 4, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   let best = null; const take = (cost, x) => { if (!best || cost < best.cost - 1e-6) best = { cost, ...x }; };
   if (tap) {
     for (const up of [true, false]) for (const f of [a.r - a.l < 170 ? 0.5 : 1, 0.5, 0, 0.9, 0.8, 0.7, 0.6, 0.4, 0.3, 0.2, 0.1]) { // ふつうは初めの所。字に乗る時だけ、すき間へずらす
@@ -157,20 +158,20 @@ const beatQuestGuidePlace = ({ tap, at, pad = 4, box, vw, vh, head = 0, keep = [
       if (ay < 2 || ay + AH > vh - 2) continue;
       const by = clamp(ay + (AH - box.h) / 2, 4, vh - 4 - box.h), near = up ? by + box.h <= a.t : by >= a.b, spots = [];
       if (near) spots.push([ax + AW + 4, by, 0], [ax - 4 - box.w, by, 0]);
-      [0, 12, 24, 36].forEach((d) => spots.push([clamp(ax + AW / 2 - box.w / 2, M, vw - M - box.w), up ? ay - box.h - 4 - d : ay + AH + 4 + d, 0.25 + d / 200])); // 横に入らない時は、矢印の先へ積む
+      [0, 12, 24, 36].forEach((d) => spots.push([clamp(ax + AW / 2 - box.w / 2, X0, X1 - box.w), up ? ay - box.h - 4 - d : ay + AH + 4 + d, 0.25 + d / 200])); // 横に入らない時は、矢印の先へ積む
       spots.forEach(([x, y, c]) => { if (fits(x, y, box.w, box.h)) take(over(x, y, box.w, box.h) + over(ax, ay, AW, AH) * 0.5 + side + c, { bubble: [x, y], arrow: [ax, ay], up }); });
     }
-    if (!best) { const up = a.t > vh - a.b, ax = clamp((a.l + a.r) / 2, 26, vw - 26) - AW / 2; best = { bubble: [clamp(ax + AW + 4, M, Math.max(M, vw - M - box.w)), clamp(up ? a.t - box.h - 4 : a.b + 4, 4, Math.max(4, vh - 4 - box.h))], arrow: [ax, clamp(up ? a.t - AH - 3 : a.b + 3, 2, vh - AH - 2)], up }; }
+    if (!best) { const up = a.t > vh - a.b, ax = clamp((a.l + a.r) / 2, 26, vw - 26) - AW / 2; best = { bubble: [clamp(ax + AW + 4, X0, Math.max(X0, X1 - box.w)), clamp(up ? a.t - box.h - 4 : a.b + 4, 4, Math.max(4, vh - 4 - box.h))], arrow: [ax, clamp(up ? a.t - AH - 3 : a.b + 3, 2, vh - AH - 2)], up }; }
     return best;
   }
-  const xs = [clamp((a.l + a.r) / 2 - box.w / 2, M, vw - M - box.w), a.l, a.r - box.w, a.r + 10, a.l - 10 - box.w], ys = [a.t - 10 - box.h, a.b + 10, (a.t + a.b) / 2 - box.h / 2];
-  for (let x = M; x + box.w <= vw - M; x += 12) xs.push(x); for (let y = 4; y + box.h <= vh - 4; y += 8) ys.push(y);
+  const xs = [clamp((a.l + a.r) / 2 - box.w / 2, X0, X1 - box.w), a.l, a.r - box.w, a.r + 10, a.l - 10 - box.w], ys = [a.t - 10 - box.h, a.b + 10, (a.t + a.b) / 2 - box.h / 2];
+  for (let x = X0; x + box.w <= X1; x += 12) xs.push(x); for (let y = 4; y + box.h <= vh - 4; y += 8) ys.push(y);
   for (const x of xs) for (const y of ys) {
     if (!fits(x, y, box.w, box.h) || (y < head && y + box.h > 0)) continue;
     const dx = Math.max(0, a.l - x - box.w, x - a.r), dy = Math.max(0, a.t - y - box.h, y - a.b), mid = Math.abs(x + box.w / 2 - (a.l + a.r) / 2) / vw;
     take(over(x, y, box.w, box.h) + (dx + dy) / Math.max(vw, vh) + (dx && dy ? 0.5 : 0) + mid * 0.1, { bubble: [x, y] });
   }
-  if (!best) best = { bubble: [clamp(a.l, M, Math.max(M, vw - M - box.w)), clamp(a.b + 10, 4, Math.max(4, vh - 4 - box.h))] };
+  if (!best) best = { bubble: [clamp(a.l, X0, Math.max(X0, X1 - box.w)), clamp(a.b + 10, 4, Math.max(4, vh - 4 - box.h))] };
   // 指す物から離れた時だけ、細い線でつなぐ
   const [x, y] = best.bubble, L = Math.max(a.l, x) + 14, R = Math.min(a.r, x + box.w) - 14, T = Math.max(a.t, y) + 10, B = Math.min(a.b, y + box.h) - 10;
   // 縦の線は、できるだけ字や絵の無い所を通す
@@ -268,6 +269,13 @@ const BeatQuestGuideQuit = ({ head = null, onAsk, onStop }) => {
     </>}><p style={{ margin: 0, fontSize: 13, lineHeight: 1.6 }}>物語と記録は、そのまま残ります。<br />案内は、ビートクエストの入口の「案内」で、また見られます。</p></ModalSheet> : null}
   </>);
 };
+// 左右の切り欠きの幅。画面だけを回した時は、器が取っている余白がその幅
+const beatQuestGuideSides = () => {
+  if (typeof document === 'undefined') return [0, 0]; const n = (v) => Math.max(0, Math.min(80, parseFloat(v) || 0));
+  if (beatQuestCoachRotated()) { const e = document.querySelector('[data-mh-view-rotation="true"]'), c = e ? getComputedStyle(e) : null; return c ? [n(c.paddingLeft), n(c.paddingRight)] : [0, 0]; }
+  const probe = document.createElement('i'); probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;width:0;height:0;padding-left:var(--mh-sa-left,0px);padding-right:var(--mh-sa-right,0px)'; document.body.appendChild(probe);
+  const c = getComputedStyle(probe), out = [n(c.paddingLeft), n(c.paddingRight)]; probe.remove(); return out;
+};
 const BeatQuestGuideSign = ({ demo = '', at = null, tap = false, inline = false, who = '', text = '', hint = '', flash = 0, onNext = null, nextProps = null, onAsk = null, onStop = null }) => {
   const ref = React.useRef(null), [box, setBox] = React.useState(null);
   // 吹き出しの本当の大きさを測ってから置く(字を大きくした端末・長い名前でも、はみ出さない)
@@ -277,6 +285,7 @@ const BeatQuestGuideSign = ({ demo = '', at = null, tap = false, inline = false,
     if (typeof ResizeObserver !== 'function') return undefined;
     const ro = new ResizeObserver(read); ro.observe(el); return () => ro.disconnect();
   }, [text, !!at, inline]);
+  const side = React.useMemo(beatQuestGuideSides, [window.innerWidth, window.innerHeight, at && at.turned]);
   const next = onNext ? <PlateButton data-beat-quest-coach-next="" {...nextProps} onClick={onNext}>次へ ▶</PlateButton> : null;
   const wide = beatQuestCoachRotated() ? window.innerHeight > window.innerWidth : window.innerWidth > window.innerHeight;
   const body = <>{who ? <small>{who}</small> : null}{beatQuestGuideWords(text)}{hint ? <p className="hint">{hint}</p> : null}{next}</>;
@@ -284,7 +293,7 @@ const BeatQuestGuideSign = ({ demo = '', at = null, tap = false, inline = false,
   if (!at) return <div className="mhbq-gate"><div className={`mhbq-coach-bubble mhbq-gate-box${demo ? ` demo${wide ? ' wide' : ''}` : ''}`} role="dialog" aria-label="遊び方">{demo ? <BeatQuestNoteDemo kind={demo} /> : null}{body}</div><BeatQuestGuideQuit onAsk={onAsk} onStop={onStop} /></div>;
   const vh = at.turned ? window.innerWidth : window.innerHeight, vw = at.turned ? window.innerHeight : window.innerWidth, pad = tap ? 4 : 3, head = at.head ? at.head.top + at.head.height : 0;
   const rl = Math.max(1, at.left - pad), rt = Math.max(1, at.top - pad); // 枠は画面の中に収める
-  const p = box ? beatQuestGuidePlace({ tap, at: at.at || at, pad, box, vw, vh, head, keep: at.keep || [] }) : null;
+  const p = box ? beatQuestGuidePlace({ tap, at: at.at || at, pad, box, vw, vh, head, keep: at.keep || [], side }) : null;
   return (<>
     <div key={`r${flash}`} className={`mhbq-coach-ring${tap ? flash ? ' again' : '' : ' read'}`} style={{ left: rl, top: rt, width: Math.min(vw - 1, at.left + at.width + pad) - rl, height: Math.min(vh - 1, at.top + at.height + pad) - rt }} />
     {p && p.arrow ? <i className="mhbq-coach-arrow" style={{ left: p.arrow[0], top: p.arrow[1], '--r': p.up ? '0deg' : '180deg' }}>{beatQuestCoachArrow}</i> : null}

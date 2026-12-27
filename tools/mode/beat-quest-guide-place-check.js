@@ -37,5 +37,6 @@ for (let i = 0; i < 1500; i++) {
   const room = tap ? Math.max(t.top, vh - t.top - h) > 100 : false; if (room && hit(x, y, box.w, box.h, { l: t.left, t: t.top, r: t.left + w, b: t.top + h })) over.push(say);
   if (p.arrow && room) { const gap = p.up ? t.top - p.arrow[1] - 40 : p.arrow[1] - t.top - h; if (gap < 0 || gap > 12) far.push(say); }
 }
+{ const cut = []; for (let i = 0; i < 40; i++) { const o = { tap: i % 2 === 0, at: at(47 + i * 12, 60 + (i % 5) * 50, 120, 44), box: { w: 240, h: i % 2 ? 90 : 40 }, vw: 844, vh: 390, head: 40, side: [47, 34] }, p = place(o); if (p.bubble[0] < 47 || p.bubble[0] + 240 > 844 - 34) cut.push(JSON.stringify({ o, p })); } must('左右の切り欠きの下に、字を入れない', !cut.length, cut[0]); }
 must('どんな場所を指しても、画面の外へ出ない(1500通り)', !out.length, out[0]); must('押す物を、吹き出しで隠さない', !over.length, over[0]); must('矢印は、押す物のすぐ上か下', !far.length, far[0]);
 console.log(bad ? `NG ${bad}件` : 'すべて OK'); process.exit(bad ? 1 : 0);
