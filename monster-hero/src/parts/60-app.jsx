@@ -27667,8 +27667,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // holdMs を書いた行は、出てからその時間はタップしても進まない(2026-10-22 社長「Toward the Stars が流れ出して数秒止まる」。きゅうこの加入のお話)。
         //   行が出た時刻は、次へ進めたときに eventReplay.shownAt へ入れる(最初の行には無いので止まらない)
         const next=()=>{
+          // ビートクエストは待たせない(社長 12/27 r1226-270): 演出の途中なら最後の形まで進め、次の押しで次の行へ。holdMs は使わない
+          if(storyBq&&typeof beatQuestStoryHurry==='function'){ if(beatQuestStoryHurry()) return; }
+          else{
           const holdMs=Number(line.holdMs);
           if(Number.isFinite(holdMs)&&holdMs>0&&Date.now()-(Number(eventReplay.shownAt)||0)<holdMs) return;
+          }
           if (bqOffer) return;
           if (!storyMore && line.bqAskAgain && Number.isInteger(eventReplay.bqReturn)) {
             setEventReplay(r => !r || r.step !== step || r.id !== eventReplay.id ? r : {

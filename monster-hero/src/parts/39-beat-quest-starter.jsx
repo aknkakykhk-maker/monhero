@@ -162,6 +162,20 @@ const BEAT_QUEST_STARTER_CSS = `
 .mhbqs-ft{align-self:center;min-width:0;padding:8px 12px}.mhbqs-sel{flex-direction:column;gap:2px}.mhbqs-sel .art{width:100%;height:clamp(54px,28cqh,124px)}.mhbqs-sel .t{width:100%}.mhbqs-sel .none{padding:14px 0}.mhbqs-sel .n small{display:block}
 }
 `;
+// お話を続けて押している勢いのまま、選ぶ画面や名前・色の窓のボタンを押してしまわないように、開いてすぐは受け付けない
+//   0.5秒たって、指が0.35秒止まったら受け付ける(押し続けても4秒で開く)。それまではボタンを薄くする
+const useBeatQuestCalm = (key) => {
+  const [done, setDone] = React.useState(null);
+  React.useEffect(() => {
+    const t0 = Date.now(); let last = 0, id = 0; const on = () => { last = Date.now(); };
+    window.addEventListener('pointerdown', on, true);
+    const tick = () => { const n = Date.now(); if ((n - t0 >= 500 && n - last >= 350) || n - t0 >= 4000) { window.removeEventListener('pointerdown', on, true); setDone(key); } else id = setTimeout(tick, 50); };
+    id = setTimeout(tick, 50);
+    return () => { clearTimeout(id); window.removeEventListener('pointerdown', on, true); };
+  }, [key]);
+  return done === key;
+};
+const BeatQuestCalmGuard = ({ calm }) => (calm ? null : <div data-beat-quest-calm aria-hidden="true" style={{ position: 'fixed', inset: 0, zIndex: 32500, background: 'transparent', touchAction: 'none' }} />);
 const BeatQuestStarterHost = () => {
   // 関数は React の state にそのまま入れない(更新の関数として呼ばれてしまう)。包んで持つ
   const [box, setBox] = React.useState(() => ({ cb: BEAT_QUEST_STARTER_ASK.get(), err: BEAT_QUEST_STARTER_ASK.err() }));
@@ -172,6 +186,7 @@ const BeatQuestStarterHost = () => {
 const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
   const [el, setEl] = React.useState('all');
   const [sel, setSel] = React.useState('');
+  const calm = useBeatQuestCalm('pick');
   const listRef = React.useRef(null);
   const choices = beatQuestStarterOffer(), few = choices.length <= 3; // few … 体験版の大きい札3枚(能力は札の中・下はボタンだけ)
   const shown = choices.filter((sp) => el === 'all' || beatQuestStarterElOf(sp) === el);
@@ -180,7 +195,8 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
   const sp = sel ? beatQuestSpeciesOf(sel) : null;
   const stats = sel ? beatQuestStatsAtLv(sel, 1) : null;
   return (
-    <div data-beat-quest-starter className={`mhbqs${few ? ' few' : ''}`} role="dialog" aria-label="力を貸してくれるモンスターを選ぶ">
+    <div data-beat-quest-starter className={`mhbqs${few ? ' few' : ''}`} role="dialog" aria-label="力を貸してくれるモンスターを選ぶ" data-calm={calm ? undefined : 'wait'}>
+      <BeatQuestCalmGuard calm={calm} />
       <style>{BEAT_QUEST_STARTER_CSS}</style>
       <div className="mhbqs-bg" aria-hidden="true" />
       <div className="mhbqs-layout">
@@ -407,6 +423,7 @@ const beatQuestSetLook = (key, patch) => BEAT_QUEST_STORE.update((s) => {
   return { party: beatQuestNormalizeParty({ ...s.party, look }) };
 });
 const BEAT_QUEST_LOOK_CSS = `
+[data-calm=wait] .row button,[data-calm=wait] .mhbql-dye-ft button{opacity:.3!important}.mhbql .row button,.mhbql-dye-ft button{transition:opacity .2s}
 .mhbql,.mhbql-dye,[data-beat-quest-look-custom]{--bql-paper:#f6ecd5}
 .mhbql,.mhbql-dye{--bql-way:#595a40 url(images/story-bg/bq_field_gate.webp) center/cover}
 .mhbql{position:fixed;inset:0;z-index:31500;container:look/size;display:flex;align-items:center;justify-content:center;padding:calc(var(--mh-sa-top,0px) + 10px) max(10px,var(--mh-sa-right,0px)) calc(var(--mh-sa-bottom,0px) + 10px) max(10px,var(--mh-sa-left,0px));background:var(--bql-way);color:#342b1d}
@@ -482,6 +499,7 @@ const BeatQuestLookFlow = ({ opts, onEnd }) => {
   const m = (st.party.members.find((x) => beatQuestMemberKey(x) === opts.key)) || { sp: opts.key };
   const base = beatQuestMonName(m.sp), now = m.name || base;
   const [i, setI] = React.useState(0); const step = opts.steps[i];
+  const calm = useBeatQuestCalm(`${opts.key}|${step}`);
   const [name, setName] = React.useState(now);
   const [colors, setColors] = React.useState(() => (Array.isArray(m.colors) ? [...m.colors] : []));
   const [custom, setCustom] = React.useState(null); // { idx, h, s, v }
@@ -496,7 +514,7 @@ const BeatQuestLookFlow = ({ opts, onEnd }) => {
   const lead = opts.lead ? <div className="hd"><img src="images/story-guests/takt_face.webp" alt="" draggable={false} /><p><i>タクト</i>{beatQuestLookChunks(opts.lead)}</p></div> : null;
   if (step === 'name') {
     return (
-      <div data-beat-quest-look="name" className="mhbql" role="dialog" aria-modal="true" aria-label="名前を付ける"><style>{BEAT_QUEST_LOOK_CSS}</style>
+      <div data-beat-quest-look="name" data-calm={calm ? undefined : 'wait'} className="mhbql" role="dialog" aria-modal="true" aria-label="名前を付ける"><style>{BEAT_QUEST_LOOK_CSS}</style><BeatQuestCalmGuard calm={calm} />
         <div className="box">
           {lead}
           <h2>名前を付ける</h2>
@@ -517,7 +535,8 @@ const BeatQuestLookFlow = ({ opts, onEnd }) => {
   const nm = beatQuestLookName(name) || now;
   return (<>
     <style>{BEAT_QUEST_LOOK_CSS}</style>
-    <div className="mhbql-dye">
+    <BeatQuestCalmGuard calm={calm} />
+    <div className="mhbql-dye" data-calm={calm ? undefined : 'wait'}>
     <DyeTabbedSheet plainTitle baseId={m.sp} src={src} name={nm} colors={colors} title={`${nm}を染める`} aria-label={`${nm}を染める`}
       onChange={(idx, c) => setColors((prev) => { const n = [...prev]; n[idx] = c; return n; })}
       onCustom={(idx) => { const p = typeof _parseCustomColorId === 'function' ? _parseCustomColorId(colors[idx]) : null; setCustom({ idx, h: p && p.h != null ? p.h : 210, s: p && p.s != null ? p.s : 0.7, v: p && p.v != null ? p.v : 0.7 }); }}

@@ -1,5 +1,6 @@
 // ビートクエストのお話で、人物を場面に立たせる層と、横へ流れる切り替え(社長 r1223-255 の仕上げ)。60-app.jsx のお話の画面から1行で呼ぶ。見た目だけ。
 //   台本の行の stand:['mua','npc_king'] … その行から、場面(bg)が替わるか次の stand まで立つ([] で居なくなる)。話している人が明るく、ほかは少し沈む
+//     'mon:Tiger' … モンスター(種族)/ 'mon:pick'・'mon:j1'・'mon:j2' … 相棒と仲間(付けた色のまま)/ 'mon:rest' … 中庭に残った子(12/27)
 //   台本の行の cut:'slide' … その行に入る時、幕が横へ流れて場面が替わる
 // 絵は今ある物だけ。みゅあは全身(表情つき)、王様は胸から上(下の窓で胸元が隠れるように下へ寄せる)
 const BEAT_QUEST_STAND_ART = Object.freeze({
@@ -8,10 +9,27 @@ const BEAT_QUEST_STAND_ART = Object.freeze({
 });
 //   台本の行の roll:[[助手の id, 役], …] … ゲーム画面の枠の中に、絵・名前・役が1人ずつ順に映る(押せば待たずに次の行へ)
 const BeatQuestCastRoll = ({ roll, wide }) => <div data-bq-roll data-wide={wide ? '' : undefined}>{roll.map(([id, role], i) => { const w = assistantById(id); return w ? <div key={id} style={{ '--i': i }}><AssistantFace who={w} size={56} accent={w.accent} expression="happy" /><p><b>{w.name}</b><small>{role}</small></p></div> : null; })}</div>;
+// 立たせるモンスターの種族。まだ選んでいない・いない時は空
+const beatQuestStandMons = (id) => {
+  const k = /^mon:(\w+)$/.exec(String(id)); if (!k) return [];
+  const c = beatQuestStarterCast(), at = { pick: c.pickSp, j1: c.j1Sp, j2: c.j2Sp };
+  return k[1] === 'rest' ? (c.has ? BEAT_QUEST_STARTER_MATES.filter((sp) => sp !== c.pickSp) : []) : [Object.prototype.hasOwnProperty.call(at, k[1]) ? at[k[1]] : k[1]].filter((sp) => sp && beatQuestSpeciesOf(sp));
+};
 const beatQuestStandAt = (script, step) => {
   let ids = []; if (!Array.isArray(script)) return ids;
   for (let i = 0; i <= step; i++) { const l = script[i]; if (!l) continue; if (typeof l.bg === 'string') ids = []; if (Array.isArray(l.stand)) ids = l.stand; }
-  return ids.filter((id) => Object.prototype.hasOwnProperty.call(BEAT_QUEST_STAND_ART, id));
+  return ids.flatMap((id) => (Object.prototype.hasOwnProperty.call(BEAT_QUEST_STAND_ART, id) ? [id] : beatQuestStandMons(id).map((sp) => `mon:${sp}`)));
+};
+// 押した時、まだ動いている演出(立ち絵の出入り・幕・場面の替わり・配役の並び)を最後の形まで進める。進めた物があれば true(その押しでは次の行へ行かない)
+//   残りがわずか(BEAT_QUEST_STORY_SOON)なら、待たずに次の行へ。ずっと続く動き(ゆらぎなど)は触らない
+const BEAT_QUEST_STORY_SOON = 250;
+const beatQuestStoryHurry = () => {
+  const root = typeof document !== 'undefined' ? document.querySelector('[data-event-story]') : null; if (!root || typeof root.getAnimations !== 'function') return false;
+  let list = []; try { list = root.getAnimations({ subtree: true }); } catch (_) { return false; }
+  const left = (a) => { try { const t = a.effect.getComputedTiming(); return a.playState === 'running' && Number.isFinite(t.endTime) ? t.endTime - (Number(a.currentTime) || 0) : 0; } catch (_) { return 0; } };
+  const run = list.filter((a) => left(a) > 0); if (!run.some((a) => left(a) > BEAT_QUEST_STORY_SOON)) return false;
+  run.forEach((a) => { try { a.finish(); } catch (_) { /* 終わりの無い動きは残す */ } });
+  return true;
 };
 const BeatQuestStoryStand = ({ script, step }) => {
   const wide = useBeatQuestWideView(); // 横画面(縦横ボタンで回した横も)
@@ -19,7 +37,7 @@ const BeatQuestStoryStand = ({ script, step }) => {
   const roll = Array.isArray(line.roll) ? line.roll : null; if (!ids.length && !line.cut && !roll) return null;
   return (<>
     <style>{BEAT_QUEST_STAND_CSS}</style>
-    {ids.length ? <div data-bq-stand={ids.length} data-wide={wide ? '' : undefined} aria-hidden="true">{ids.map((id) => { const a = BEAT_QUEST_STAND_ART[id], now = line.who === id; return <span key={id} className={`${a.side}${now ? ' now' : line.who ? ' off' : ''}`}><img src={a.src(mood(id))} alt="" draggable={false} /></span>; })}</div> : null}
+    {ids.length ? <div data-bq-stand={ids.length} data-wide={wide ? '' : undefined} data-mons={ids.every((id) => id.startsWith('mon:')) ? '' : undefined} aria-hidden="true">{ids.map((id) => { if (id.startsWith('mon:')) { const sp = id.slice(4), m = (BEAT_QUEST_STORE.get().party.members || []).find((x) => !x.from && x.sp === sp) || { sp }; return <span key={id} className="mon"><BeatQuestBody m={m} size={360} className="art" /></span>; } const a = BEAT_QUEST_STAND_ART[id], now = line.who === id; return <span key={id} className={`${a.side}${now ? ' now' : line.who ? ' off' : ''}`}><img src={a.src(mood(id))} alt="" draggable={false} /></span>; })}</div> : null}
     {roll ? <BeatQuestCastRoll roll={roll} wide={wide} /> : null}
     {line.cut === 'slide' ? <i key={`cut${step}`} data-bq-cut aria-hidden="true" /> : null}
   </>);
@@ -33,8 +51,10 @@ const BEAT_QUEST_STAND_CSS = `
 [data-bq-stand] .r{right:-5%;width:min(74%,calc((var(--mh-vh) - var(--story-sheet-h,50vh)) * .62))}
 [data-bq-stand="1"] .r{right:0;left:0;margin:0 auto}
 [data-bq-stand] .l{left:-1%;width:min(50%,calc((var(--mh-vh) - var(--story-sheet-h,50vh)) * .44));bottom:-11%;z-index:1}
+[data-bq-stand] .mon{right:6%;width:min(48%,calc((var(--mh-vh) - var(--story-sheet-h,50vh)) * .46));bottom:3%}[data-bq-stand] .mon>*{display:block;width:100%!important;height:auto!important;aspect-ratio:1;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 5px 5px #0006)}
+[data-bq-stand][data-mons]{display:flex;justify-content:center;align-items:flex-end;gap:2%;padding:0 3%}[data-bq-stand][data-mons] .mon{position:relative;right:auto;flex:0 1 min(58%,calc((var(--mh-vh) - var(--story-sheet-h,50vh)) * .6));width:auto;min-width:0}
 [data-bq-stand] .off{filter:brightness(.72)}[data-bq-stand] .now{transform:scale(1.025)}
-[data-event-story]:has([data-bq-stand],[data-bq-roll]) [data-story-banner]:not([data-story-banner-big]){top:calc(var(--mh-sa-top,0px) + 54px)!important}
+[data-event-story]:has([data-bq-stand],[data-bq-roll]) [data-story-banner]:not([data-story-banner-big]){top:calc(var(--mh-sa-top,0px) + 54px)!important;translate:0 max(0px,calc(50% - 46px))}
 [data-bq-cut]{position:absolute;z-index:6;inset:0 -40%;pointer-events:none;background:linear-gradient(96deg,transparent 0,#20130a 12% 88%,transparent);transform:translateX(130%);animation:bqStandCut .62s cubic-bezier(.5,.05,.4,1) both}
 [data-bq-roll]{position:absolute;z-index:2;left:50%;top:calc(var(--mh-sa-top,0px) + 112px + (var(--mh-vh) - var(--story-sheet-h,50vh) - 112px)/2);transform:translate(-50%,-50%);width:min(calc(100% - 32px),372px);display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;border:3px solid #a8853f;border-radius:12px;background:#0d1020f2;box-shadow:0 6px 0 #3a2a12,0 0 0 3px #1c140a}
 [data-bq-roll]>div{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:10px 4px 8px;border-radius:8px;background:#1d2440;animation:bqRollIn .38s calc(.25s + var(--i)*1.05s) cubic-bezier(.2,.8,.3,1.2) both}
@@ -44,6 +64,6 @@ const BEAT_QUEST_STAND_CSS = `
 [data-bq-roll][data-wide]{left:0;right:0;top:auto;bottom:12px;transform:none;width:auto;padding:0;border:0;background:none;box-shadow:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:calc(28rem + 12px);margin:0 8px}[data-bq-roll][data-wide]>div{border:2px solid #a8853f}
 @keyframes bqStandIn{from{opacity:0}}
 @keyframes bqStandCut{from{transform:translateX(-20%)}to{transform:translateX(130%)}}
-[data-bq-stand][data-wide]{top:calc(var(--mh-sa-top,0px) + 8px);bottom:0}[data-bq-stand][data-wide] .r,[data-bq-stand="1"][data-wide] .r{left:auto;right:0;margin:0;width:max(110px,calc((var(--mh-vw,100vw) - 28rem) / 2))}[data-bq-stand][data-wide] .l{left:0;width:max(110px,calc((var(--mh-vw,100vw) - 28rem) / 2 - 10px));top:auto;bottom:0}[data-bq-stand][data-wide] .l img{max-height:96%;object-fit:contain}
+[data-bq-stand][data-wide]{top:calc(var(--mh-sa-top,0px) + 8px);bottom:0}[data-bq-stand][data-wide] .r,[data-bq-stand="1"][data-wide] .r{left:auto;right:0;margin:0;width:max(110px,calc((var(--mh-vw,100vw) - 28rem) / 2))}[data-bq-stand][data-wide] .l{left:0;width:max(110px,calc((var(--mh-vw,100vw) - 28rem) / 2 - 10px));top:auto;bottom:0}[data-bq-stand][data-wide] .mon{right:14px;bottom:2%;width:max(96px,calc((var(--mh-vw,100vw) - 28rem) / 2 - 30px))}[data-bq-stand][data-wide][data-mons]{justify-content:space-between;gap:0;padding:0 14px}[data-bq-stand="1"][data-wide][data-mons]{justify-content:flex-end}[data-bq-stand][data-wide][data-mons] .mon{right:auto;flex:none;width:max(96px,calc((var(--mh-vw,100vw) - 28rem) / 2 - 30px))}[data-bq-stand="3"][data-wide][data-mons] .mon:nth-child(2){position:absolute;right:14px;bottom:46%;width:max(80px,calc((var(--mh-vw,100vw) - 28rem) / 2 - 52px))}[data-bq-stand][data-wide] .l img{max-height:96%;object-fit:contain}
 @media(prefers-reduced-motion:reduce){[data-bq-stand] span,[data-bq-roll]>div{animation:none;transition:none}[data-bq-cut]{display:none}}
 `;
