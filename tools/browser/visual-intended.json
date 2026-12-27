@@ -95,21 +95,21 @@
   {
    "scene": "beat-result",
    "size": "tate",
-   "maxRate": 0.06,
+   "maxRate": 0.1,
    "reason": "撮る曲 MF × ICHIKA MIX の譜面を直したので、MISS と刻みの数だけが変わる",
    "ok": "r1226-166"
   },
   {
    "scene": "beat-result",
    "size": "yoko",
-   "maxRate": 0.08,
+   "maxRate": 0.1,
    "reason": "撮る曲 MF × ICHIKA MIX の譜面を直したので、MISS と刻みの数だけが変わる",
    "ok": "r1226-166"
   },
   {
    "scene": "beat-result",
    "size": "rot",
-   "maxRate": 0.06,
+   "maxRate": 0.1,
    "reason": "撮る曲 MF × ICHIKA MIX の譜面を直したので、MISS と刻みの数だけが変わる",
    "ok": "r1226-166"
   },
@@ -130,6 +130,27 @@
   {
    "scene": "beat-songs-versions-rot",
    "size": "tate",
+   "maxRate": 0.05,
+   "reason": "音とのずれを直した曲(綺季一閃)の Lv. の数字だけが変わる",
+   "ok": "r1226-166"
+  },
+  {
+   "scene": "beat-result-record",
+   "size": "tate",
+   "maxRate": 0.05,
+   "reason": "撮る曲 MF × ICHIKA MIX の譜面を直したので、MISS と刻みの数だけが変わる",
+   "ok": "r1226-166"
+  },
+  {
+   "scene": "beat-result-fc",
+   "size": "tate",
+   "maxRate": 0.05,
+   "reason": "撮る曲 MF × ICHIKA MIX の譜面を直したので、MISS と刻みの数だけが変わる",
+   "ok": "r1226-166"
+  },
+  {
+   "scene": "beat-songs-versions",
+   "size": "yoko",
    "maxRate": 0.05,
    "reason": "音とのずれを直した曲(綺季一閃)の Lv. の数字だけが変わる",
    "ok": "r1226-166"
