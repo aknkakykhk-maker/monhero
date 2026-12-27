@@ -31,12 +31,11 @@ function RhythmHistoryBanner({ event }) {
         <img src={src} alt={`${name}の告知`} onError={() => setFailed(true)} loading="lazy" decoding="async" className="block w-full landscape:max-h-[calc(var(--mh-vh)*.45)] landscape:object-contain landscape:bg-black/40"/>
         <span aria-hidden="true" className="absolute bottom-1 right-1 rounded-lg bg-black/60 px-1.5 py-0.5 text-[9px] font-black text-white">🔍 大きく見る</span>
       </button>
-      {zoom && (
-        <div data-rhythm-history-banner-zoom role="dialog" aria-label={`${name}の画像`} onClick={() => setZoom(false)}
-          className="fixed inset-0 z-[300] flex flex-col items-center justify-center gap-2 bg-black/85 p-3">
-          <img src={src} alt={`${name}の告知`} className="max-h-[80%] max-w-full rounded-xl object-contain"/>
-          <button type="button" data-rhythm-history-banner-close onClick={() => setZoom(false)}
-            className="min-h-[44px] rounded-xl bg-white/15 px-6 text-xs font-black text-white">閉じる</button>
+      {/* 画面の箱の外へ出す(箱の中だと、横の画面で絵が切れて「閉じる」が押せなかった) */}
+      {zoom && shellWindow(
+        <div data-rhythm-history-banner-zoom role="dialog" aria-modal="true" aria-label={`${name}の画像`} onClick={() => setZoom(false)} className="mh-pic-zoom">
+          <img src={src} alt={`${name}の告知`}/>
+          <PlateButton thin data-rhythm-history-banner-close onClick={() => setZoom(false)}>閉じる</PlateButton>
         </div>
       )}
     </>

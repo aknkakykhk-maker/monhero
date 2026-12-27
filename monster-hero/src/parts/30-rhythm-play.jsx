@@ -994,28 +994,21 @@ const RhythmMonsterSlotsPanel=({rhythmMonsterSlots,rhythmMonsterSlotIdsInUse,rhy
                 </li>;})}</ol>
               {rhythmMonsterMessage&&<p data-rhythm-monster-message role="status" className="mt-2 text-[11px] font-bold text-amber-200">{rhythmMonsterMessage}</p>}
               {/* 選ぶ一覧。押した枠(target)へ入れる。設定済みの枠から開いたときは、その枠の子と差し替える */}
-              {rhythmMonsterPickerOpen&&<ModalFrame label="モンスターノーツにするマスモンを選ぶ" border="border-fuchsia-400/70" onClose={()=>setRhythmMonsterPickerOpen(false)}>
-                <h3 className="text-center text-base font-black text-fuchsia-100">{target+1}番目に出すマスモン</h3>
-                <p className="mt-1 text-center text-[10px] font-bold text-slate-400">曲の約{Math.round((ratios[target]||0)*100)}%あたりで出ます{targetMasu?`（いまは ${targetMasu.name}）`:''}</p>
-                <ul data-rhythm-monster-picker className="mh-scroll mt-3 max-h-[55vh] [[data-mh-view-rotation=true]_&]:max-h-[55vw] space-y-1.5 overflow-y-auto">
+              {rhythmMonsterPickerOpen&&<ModalSheet title={<>{target+1}番目に出すマスモン<small className="mh-gd-count">曲の約{Math.round((ratios[target]||0)*100)}%あたり{targetMasu?`・いまは ${targetMasu.name}`:''}</small></>} label="モンスターノーツにするマスモンを選ぶ" stone="violet" size="full" onClose={()=>setRhythmMonsterPickerOpen(false)}>
+                <ul data-rhythm-monster-picker className="mh-mon-pick">
                 {candidates.map(masu=>{
                   const base=ALL_PLAYER_MONSTERS[masu.baseId],issue=rhythmMonsterSlotReplaceIssue(rhythmMonsterSlotIdsInUse,target,masu.id,masuMons);
                   const ability=rhythmSlotAbility(masu),at=slotOf(masu);
                   const current=at===target;
-                  const label=at>=0&&!current?`${at+1}番目に設定中`:issue?RHYTHM_MONSTER_SLOT_ISSUE_TEXT[issue]:'';
-                  return <li key={masu.id}><button type="button" disabled={!!issue||current} onClick={()=>{const next=replaceRhythmMonsterSlot(rhythmMonsterSlotIdsInUse,target,masu.id,masuMons);applyRhythmMonsterSlots(next,targetMasu?`${target+1}番目を ${masu.name} に入れ替えました`:`${masu.name}を${target+1}番目に設定しました`);setRhythmMonsterPickerOpen(false);}}
-                    className={`flex min-h-[56px] w-full items-center gap-2.5 rounded-xl border p-2 text-left ${issue||current?'border-white/10 bg-slate-900/40 opacity-50':'border-white/20 bg-slate-900/80 active:scale-[.98]'}`}>
-                    <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-slate-950"><DyedMonsterImage baseId={masu.baseId} src={masuDisplayImageUrl(base)} alt="" masuColors={getMasuColors(masu)} draggable={false} className="h-full w-full object-contain" artRoom={1}/></div>
-                    <div className="min-w-0 flex-1">
-                      <b className="block truncate text-[12px] font-black">{masu.name}<small className="ml-1 text-[10px] font-bold text-slate-400">{base.name}</small></b>
-                      <span className={`mt-0.5 inline-block max-w-full truncate rounded-md border px-1.5 py-0.5 text-[10px] font-black ${rhythmAbilityTone(ability?ability.id:'')}`}>{ability?`${rhythmAbilityEmoji(ability.id)}${ability.name}`:'能力なし'}</span>
-                    </div>
-                    {(label||current)&&<small className="shrink-0 text-right text-[10px] font-bold text-rose-300">{current?'この枠のモンスター':label}</small>}
+                  const label=current?'いまの枠':at>=0?`${at+1}番目に設定中`:issue?RHYTHM_MONSTER_SLOT_ISSUE_TEXT[issue]:'';
+                  return <li key={masu.id}><button type="button" className="mh-pick-row" aria-pressed={current} disabled={!!issue||current} onClick={()=>{const next=replaceRhythmMonsterSlot(rhythmMonsterSlotIdsInUse,target,masu.id,masuMons);applyRhythmMonsterSlots(next,targetMasu?`${target+1}番目を ${masu.name} に入れ替えました`:`${masu.name}を${target+1}番目に設定しました`);setRhythmMonsterPickerOpen(false);}}>
+                    <DyedMonsterImage baseId={masu.baseId} src={masuDisplayImageUrl(base)} alt="" masuColors={getMasuColors(masu)} draggable={false} className="h-11 w-11 shrink-0 object-contain" artRoom={1}/>
+                    <span className="nm"><b>{masu.name}</b><small>{base.name}・{ability?`${rhythmAbilityEmoji(ability.id)}${ability.name}`:'能力なし'}</small></span>
+                    {label&&<em>{label}</em>}
                   </button></li>;})}
-                {candidates.length===0&&<li className="rounded-xl border border-white/10 p-4 text-center text-[11px] font-bold text-slate-500">設定できるマスモンがいません</li>}
+                {candidates.length===0&&<li className="mh-win-slab text-center text-[13px] font-bold">設定できるマスモンがいません</li>}
                 </ul>
-                <div className="mt-3"><ModalCloseButton onClick={()=>setRhythmMonsterPickerOpen(false)}/></div>
-              </ModalFrame>}
+              </ModalSheet>}
             </section>
   );
 };

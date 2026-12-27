@@ -36,6 +36,12 @@ const beatSongs = async (s) => { s.lookAt = ''; await at('beat-songs')(s); await
   window.buddyKit = (tab) => __mount(() => React.createElement(RhythmBuddyListSheet, { tab, settings: { sort: 'level', dir: 'desc', lineage: 'all', played: 'yes', traits: [], moods: [], view: 'card' }, onChange() {}, onTab() {}, onClose() {} })); }); };
 const hellEnd = async (s) => s.page.evaluate(() => __S.rhythmHellGuide[1](null));
 const beatOptions = async (s) => { await beatSongs(s); await s.page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && /^設定$/.test((x.innerText || '').trim())); if (b) b.click(); }); await s.page.waitForTimeout(1500); };
+// 全国ランキング(仮の1人ぶんの成績)・終わったイベントの記録・マスモンの設定は、曲えらびから入り直して開く
+const beatRank = (tab) => async (s) => { s.lookAt = ''; await at('beat-ranking')(s); if (tab) { await s.page.evaluate((t) => document.querySelector(`[data-rhythm-ranking-tab="${t}"]`).click(), tab); await s.page.waitForTimeout(1200); } };
+const rankOne = (o) => `__S.rhythmRankingDetail[1](${JSON.stringify({ userName: 'あいうえおかきくけこ', difficultyId: 'MASTER', score: 987654, detail: { maxCombo: 1234, comboBonus: 12000, precise: 812, fullCombo: true, judgments: { MARVELOUS: 1100, EXCELLENT: 96, GREAT: 30, GOOD: 8, BAD: 0, MISS: 0 } }, ...o })})`;
+const rankEnd = async (s) => s.page.evaluate(() => { __S.rhythmRankingDetail[1](null); __S.eventDetailOpen[1](false); });
+const beatPast = async (s) => { s.lookAt = ''; await s.page.evaluate(() => { const all = rhythmHistoryEntries(Date.now()); __S.rhythmHistoryList[1](all); __S.rhythmHistorySelected[1](all.find((e) => e.kind === 'limited' && rhythmEventBanner(e.event))); __S.gameState[1]('RHYTHM_HISTORY'); }); await s.page.waitForTimeout(1500); };
+const beatMons = async (s) => { s.lookAt = ''; await at('beat-songs')(s); await s.page.evaluate(() => __S.gameState[1]('RHYTHM_DEMO_MONSTERS')); await s.page.waitForTimeout(1200); };
 const partnerFx = () => __mount(() => React.createElement(AssistantPartnerUnlockFx, { who: assistantById('dora'), cardName: assistantPartnerCardName('dora'), line: assistantPartnerUnlockLine('dora'), effects: ASSISTANT_PARTNER_UNLOCK_EFFECTS, onChoose() {}, onLater() {} }));
 const SCENES = [
   // ---- 共通の窓(手本) ----
@@ -124,6 +130,7 @@ const SCENES = [
   S('regist', 'マスモンとして登録', { run: () => __mount(() => React.createElement(MasuRegisterModal, { mon: ALL_PLAYER_MONSTERS.Mocchi, hero: ALL_PLAYER_MONSTERS.Mocchi, masuNameInput: 'モッチー', setMasuNameInput() {}, setMasuRegisterOpen() {} })) }),
   // ---- モンヒロビート ----
   // ---- MFバトルカード ----
+  S('card-stamp', 'カードの対戦 → マイスタンプ', { ok: true, before: at('card-top'), sel: '[data-multi-stamp-editor]', run: () => __mount(() => React.createElement(MultiStampEditor, { stone: '', onClose() {} })) }),
   S('card-teaser', 'MFバトルカード 近日公開', { run: () => __mount(() => React.createElement(CardBattleTeaser, { onClose() {} })) }),
   S('card-void', '対戦 → この試合は続けられません', { run: () => __mount(() => React.createElement(CardPvpVoidDialog, { onExit() {} })) }),
   S('card-status', '対戦 → かかっている効果', { run: () => __mount(() => React.createElement(CardStatusSheet, { name: 'モッチー', list: [], onClose() {} })) }),
@@ -149,7 +156,6 @@ const SCENES = [
   S('raid-result', 'レイドの結果(バトル)', { ok: true, before: async (s) => { await s.page.evaluate(raidResultKit); }, sel: '[data-raid-jack-result]', wait: 5500, run: () => __S.raidJackResult[1](raidResult({})), after: async (s) => s.page.evaluate(() => __S.raidJackResult[1](null)) }),
   S('raid-result-win', 'レイドの結果(倒した・クイック周回ぶんつき)', { ok: true, before: async (s) => { await s.page.evaluate(raidResultKit); }, sel: '[data-raid-jack-result]', wait: 5500, run: () => __S.raidJackResult[1](raidResult({ reason: 'defeated', defeated: true, opened: true, lifeLeft: 0, turns: 7, quickAward: { loops: 12, xp: 34560, gold: 7200, bond: 480, psyche: 24, shard: 2 } })), after: async (s) => s.page.evaluate(() => __S.raidJackResult[1](null)) }),
   S('raid-result-beat', 'レイドの結果(モンヒロビート)', { ok: true, before: async (s) => { await s.page.evaluate(raidResultKit); }, sel: '[data-raid-jack-result]', wait: 5500, run: () => __S.raidJackResult[1](raidResult({ way: 'rhythm', reason: 'rhythm', songName: 'モンスターヒーロー', difficultyName: 'HARD', score: 987654, lifeBefore: 16240000, lifeLeft: 16005433, lifeMax: 30000000 })), after: async (s) => s.page.evaluate(() => __S.raidJackResult[1](null)) }),
-  S('stamp', 'マイスタンプ', { run: () => __mount(() => React.createElement(MultiStampEditor, { onClose() {} })) }),
   // ---- 起動の紹介・告知(1件) ----
   S('guide-notice', 'アップデートのお知らせ(1件)', { ok: true, says: 1, run: () => __S.updateGuideQueue[1]([{ id: 'look-x', title: '大型アップデート！ ゲームが新しい見た目に', pages: ['ホームも、バトルも、マーケットも、ぜんぶ新しい見た目になったよ♪ いっしょに見に行こ！', '2つ目のお話だよ'], destination: 'MARKET', buttonLabel: '見に行く' }]), after: async (s) => s.page.evaluate(() => __S.updateGuideQueue[1]([])) }),
   S('intro-kiki', 'ききの紹介', { ok: true, set: { kikiIntroStep: 0 } }),
@@ -176,6 +182,15 @@ const SCENES = [
   S('beat-leave', 'オプション → 変更が保存されていません', { ok: true, before: beatOptions, set: { leaveAsk: true } }),
   S('beat-art', '曲えらび → ジャケットを大きく見る', { before: beatSongs, sel: '[data-rhythm-song-art-modal]', set: { artZoom: true } }),
   S('beat-lyric', 'ジャケットを原寸で見る', { before: beatSongs, sel: '[data-rhythm-song-lyric-full]', run: () => { __S.artZoom[1](true); setTimeout(() => document.querySelector('[data-rhythm-song-art-open]').click(), 400); }, after: async (s) => s.page.evaluate(() => { __S.lyricFull[1](null); __S.artZoom[1](false); }) }),
+  S('beat-mv', '曲えらび → 曲のMV', { before: beatSongs, sel: '[data-rhythm-song-mv]', run: () => { window.__song = __S.rhythmSelectedSongId[0]; __S.rhythmSelectedSongId[1](RHYTHM_SONGS.find((x) => rhythmSongMv(x)).songId); __S.artZoom[1](true); setTimeout(() => __S.mvOpen[1](true), 500); }, after: async (s) => s.page.evaluate(() => { __S.artZoom[1](false); __S.rhythmSelectedSongId[1](window.__song); }) }),
+  S('beat-stamp', 'マルチ → マイスタンプ', { ok: true, before: beatSongs, sel: '[data-multi-stamp-editor]', run: () => __mount(() => React.createElement(MultiStampEditor, { onClose() {} })) }),
+  S('beat-stamp-mons', 'マイスタンプ(モンスターの顔・鍵の知らせ・空きの枠)', { ok: true, before: beatSongs, sel: '[data-multi-stamp-editor]', run: async () => { window.__stamps = MULTI_STAMP.get(); await new Promise((r) => setTimeout(r, 400)); MULTI_STAMP.replace(normalizeMultiStamps({ owned: ['stamp_slot', 'stamp_words_feel'], slots: [...window.__stamps.slots.slice(0, 7), { f: 'a.kiki.happy', w: 'x', t: '一二三四五六七八九十' }] })); __mount(() => React.createElement(MultiStampEditor, { onClose() {} })); setTimeout(() => { document.querySelector('[data-multi-stamp-tab=monster]').click(); }, 200); setTimeout(() => { const f = document.querySelector('[data-multi-stamp-face]'); f.click(); f.scrollIntoView({ block: 'center' }); }, 450); }, after: async (s) => s.page.evaluate(() => MULTI_STAMP.replace(window.__stamps)) }),
+  S('beat-mons', 'マスモン設定 → 入れるマスモンを選ぶ', { ok: true, before: beatMons, set: { rhythmMonsterPickerOpen: true } }),
+  S('beat-rank-one', '全国ランキング → 1人の詳細', { ok: true, before: beatRank(''), sel: '[data-rhythm-ranking-detail-modal]', run: rankOne({}), after: rankEnd }),
+  S('beat-rank-bonus', '全国ランキング → 1人の内訳(イベント)', { ok: true, before: beatRank(''), sel: '[data-rhythm-ranking-detail-modal]', run: rankOne({ totalScore: 1087654, songCount: 6, baseScore: 987654, bonusScore: 100000, playCount: 42, playCounts: { EASY: 3, NORMAL: 5, HARD: 10, EXPERT: 12, MASTER: 12 } }), after: rankEnd }),
+  S('beat-event', '全国ランキング → 週間ランキングの詳細', { ok: true, before: beatRank('weekly'), sel: '[data-rhythm-event-detail]', run: () => { const w = Date.parse('2026-12-21T05:00:00+09:00'); __S.rhythmEventRanking[1]((v) => ({ ...v, weekly: { status: 'ready', window: { startMs: w, endMs: w + 604800000 }, event: rhythmWeeklyEvent(w), boards: {}, error: null } })); __S.eventDetailOpen[1](true); }, after: rankEnd }),
+  S('beat-event-limited', '全国ランキング → イベント詳細', { ok: true, before: beatRank('event'), sel: '[data-rhythm-event-detail]', run: () => __S.eventDetailOpen[1](true), after: rankEnd }),
+  S('beat-past', 'これまでの記録 → イベントの画像', { before: beatPast, sel: '[data-rhythm-history-banner-zoom]', run: () => document.querySelector('[data-rhythm-history-banner]').click() }),
   S('beat-rank', '曲えらび → 全国ランキング', { before: at('beat-ranking') }),
   // ---- 戦いの中 ----
   S('fight-menu', 'バトル → 設定(歯車)', { before: at('battle-play'), set: { showBattleMenu: true } }),

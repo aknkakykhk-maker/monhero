@@ -1203,77 +1203,13 @@ main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-guide] summary > spa
 main[data-rhythm-demo-monsters-screen] [data-rhythm-ability] {
   border-radius:2px;border-width:0 0 0 2px;
 }
-/* 候補はジャケット一覧のように高さの揃った横レール。範囲は同じ画面の窓だけ。 */
-main[data-rhythm-demo-monsters-screen] [role=dialog]:has([data-rhythm-monster-picker]) {
-  background-color:#090712de !important;
-}
-main[data-rhythm-demo-monsters-screen] [role=dialog]:has([data-rhythm-monster-picker]) > div {
-  display:flex;flex-direction:column;min-height:0;max-height:100%;
-  border:1px solid #79668b;border-radius:7px 7px 2px 2px;background:#171324;
-  padding:10px 10px 5px;
-  box-shadow:inset 0 2px #9682a8,0 8px 28px #0706109c;
-}
-main[data-rhythm-demo-monsters-screen] [role=dialog]:has([data-rhythm-monster-picker]) h3 {
-  flex:none;
-  border-bottom:1px solid #5d4b70;padding:3px 3px 7px;text-align:left;
-  color:#f2e8f8;
-}
-main[data-rhythm-demo-monsters-screen] [role=dialog]:has([data-rhythm-monster-picker]) h3 + p {
-  flex:none;text-align:left;color:#d8c29d;padding:0 3px 0 3px;
-}
-main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] {
-  overflow:auto;overscroll-behavior:contain;min-height:0;flex:auto;margin-top:9px;
-  max-height:min(calc(var(--mh-vh)*.58),490px);
-}
-main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li {
-  margin:0 !important;
-  min-width:0;border-bottom:1px solid #453c54;
-}
-main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button {
-  display:grid; grid-template-columns:50px minmax(0,1fr);grid-template-rows:auto auto;
-  gap:2px 8px;width:100%;min-height:54px;padding:4px 5px;
-  background:#1c182c;color:#f1e7fa;border-color:transparent;border-radius:0;
-}
-main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button:not(:disabled) {
-  border-left-color:var(--team-cyan);
-}
-main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button:disabled {
-  opacity:1;background:#151222;color:#b6a8c4;
-}
-main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button > div:first-child {
-  width:48px;height:48px; grid-area:1 / 1 / span 2 / 2;border-radius:1px;background:#231b35;
-}
-main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button > div:nth-child(2) {
-  grid-column:2;grid-row:1/-1;
-}
-main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button > div:nth-child(2) > span {
-  border-radius:0;border-width:0 0 0 2px;padding:1px 4px;
-}
-main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button > div:nth-child(2) b {
-  white-space:normal; word-break:normal;overflow-wrap:anywhere;
-}
-main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button:has(>small) > div:nth-child(2) { grid-row:1; }
-main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] > li > button > small {
-  grid-area:2 / 2;text-align:left;color:#dec1d4;font-size:10px;line-height:1.25;
-}
-main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] + div {
-  flex:none;border-top:1px solid #6a557e;padding:3px 0 0;margin-top:2px;
-}
-main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] + div .mhg-plate.thin {
-  background:transparent;color:#e8d9f4;border-radius:0;border-color:transparent;box-shadow:none;
-}
-main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] + div .mhg-plate.thin::before { display:none; }
 main[data-rhythm-demo-monsters-screen] :is(button,summary):focus-visible {
   outline:2px solid #c1f7fc;outline-offset:-3px;
 }
 @media (orientation:landscape) and (max-height:540px) {
   main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] > ol:not([data-rhythm-monster-steps]) { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  main[data-rhythm-demo-monsters-screen] [role=dialog]:has([data-rhythm-monster-picker]) > div { max-width:660px; }
-  main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 9px; }
 }
 [data-mh-view-rotation="true"] main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] > ol:not([data-rhythm-monster-steps]) { grid-template-columns:repeat(2,minmax(0,1fr)); }
-[data-mh-view-rotation="true"] main[data-rhythm-demo-monsters-screen] [role=dialog]:has([data-rhythm-monster-picker]) > div { max-width:660px; }
-[data-mh-view-rotation="true"] main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-picker] { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 9px; }
 @media(max-width:355px) {
   main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] { padding-inline:6px; }
   main[data-rhythm-demo-monsters-screen] [data-rhythm-monster-slots] > div:first-child h3 { font-size:13px; }
@@ -1305,11 +1241,15 @@ function RhythmMonstersScreen({
   );
 }
 
+// もらえる物の並び(絵・名前・数)。名前が長い時は「（」の前で折る
+const RhythmPrizeItems = ({ items }) => (
+  <div className="items">{items.map((r, i) => <span key={i} className="it"><i aria-hidden="true"><RfRewardArt reward={r} size={30}/></i><span><small>{String(rfRewardName(r) || '').split(/(?=（)/).map((t, n) => <span key={n} className="inline-block">{t}</span>)}</small><b>×{r.amount.toLocaleString()}</b></span></span>)}</div>
+);
 // もらえる物の1行(順位や条件 → 絵・名前・数)。数はギフトに届く物と同じ(rhythmEventGiftRewards)
 const RhythmPrizeRow = ({ label, note, items, ...rest }) => (
   <div {...rest} className="mh-rj-row">
     <div className="who"><b>{label}</b><small style={JA_WRAP_STYLE}>{jaWrap(note)}</small></div>
-    <div className="items">{items.map((r, i) => <span key={i} className="it"><i aria-hidden="true"><RfRewardArt reward={r} size={30}/></i><span><small>{rfRewardName(r)}</small><b>×{r.amount.toLocaleString()}</b></span></span>)}</div>
+    <RhythmPrizeItems items={items}/>
   </div>
 );
 // モンヒロビートのイベント報酬の受け取り(docs/spec/RHYTHM_RANKING.md §9.1)。
@@ -1483,6 +1423,8 @@ function RhythmRankingScreen({
           })).filter(entry=>!!entry.reward),
         })).filter(entry=>entry.ranks.length>0)
         :[];
+      // 週間のビートPは、週の始まりで付くかどうかが決まる(rhythmWeeklyBeatPointActive)。受け取る時と同じ中身を見せるため、始まりを添える
+      const rewardEvent=eventDefinition&&eventRange?{...eventDefinition,startMs:eventRange.startMs}:eventDefinition;
       // 参加報酬(入賞しなくても、対象曲をすべて遊べばもらえる)
       const eventParticipation=rhythmEventParticipationReward(eventDefinition);
       // 「イベント」の言い回しをするのは、開催中と前回のどちらも(週間だけ別の言い回し)
@@ -1847,156 +1789,121 @@ function RhythmRankingScreen({
           // 難易度ごとの回数(2026-09-12・ユーザー指示「難易度別回数の内訳もあったほうがいい」)。
           // 返ってこない環境(SQL未適用)では空になり、この段は出ない
           const playCountRows=rhythmEventPlayCountRows(rhythmRankingDetail.playCounts,RHYTHM_DEMO_DIFFICULTY_IDS.concat(rhythmScoredDifficultyIds().filter(id=>!RHYTHM_DEMO_DIFFICULTY_IDS.includes(id))));
+          const detail=rhythmRankingDetail.detail;
+          const title=detail?.allMarvelous?'ALL MARVELOUS!!':detail?.allExcellent?'ALL EXCELLENT!!':detail?.fullCombo?'FULL COMBO!':'';
           return (
-          <div data-rhythm-ranking-detail-modal className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3" onClick={()=>setRhythmRankingDetail(null)}>
-            <div className="w-full max-w-md rounded-2xl border border-amber-300/40 bg-slate-900 p-4" onClick={e=>e.stopPropagation()}>
-              <div className="mb-2 flex items-center justify-between">
-                <h3 className="text-sm font-black text-amber-200">{rhythmRankingDetail.userName} のリザルト</h3>
-              </div>
+          <ModalSheet title={`${rhythmRankingDetail.userName} のリザルト`} stone="violet" size="rank" onClose={()=>setRhythmRankingDetail(null)} dataProps={{'data-rhythm-ranking-detail-modal':''}}
+            footer={<ModalSheetButton back data-rhythm-ranking-detail-close onClick={()=>setRhythmRankingDetail(null)}>閉じる</ModalSheetButton>}>
+            <div className={baseScore!==null||!isTotal?'mh-win-cols':''}>
+              <div>
               {isTotal
-                ?<p className="text-[10px] text-slate-400">総合 {rhythmRankingDetail.songCount}曲 / スコア {shownScore.toLocaleString()}</p>
-                :(()=>{const detailRank=rhythmRankForScore(rhythmBareScore(baseScore===null?shownScore:baseScore,rhythmRankingDetail.detail));return (
-                  <p className="text-[10px] text-slate-400">
-                    <b data-rhythm-difficulty-name className={`font-black ${rhythmDifficultyTextColor(rhythmRankingDetail.difficultyId)}`}>{RHYTHM_DEMO_DIFFICULTY_LABELS[rhythmRankingDetail.difficultyId]?.name||rhythmRankingDetail.difficultyId}</b>
-                    {' / スコア '}{shownScore.toLocaleString()}{' / ランク '}
-                    <b data-rhythm-rank-name className={`font-black ${RHYTHM_RANK_COLORS[detailRank]}`}>{detailRank}</b>
-                  </p>);})()}
-              {baseScore!==null&&(
-              <dl data-rhythm-bonus-breakdown className="mt-2 rounded-xl border border-fuchsia-300/30 bg-fuchsia-500/10 p-2 text-[10px]">
-                <div className="flex items-center justify-between"><dt className="text-slate-300">素点（ベスト）</dt><dd className="font-mono text-white">{baseScore.toLocaleString()}</dd></div>
-                <div className="mt-1 flex items-center justify-between"><dt className="text-slate-300">遊んだ回数</dt><dd className="font-mono text-white">{playCount}回</dd></div>
-                {playCountRows.length>0&&<div data-rhythm-bonus-difficulties className="mt-0.5 space-y-0.5 border-l border-white/15 pl-2">
-                  {playCountRows.map(row=>(
-                    <div key={row.id} className="flex items-center justify-between text-[9px]">
-                      <dt className="text-slate-400">{RHYTHM_DEMO_DIFFICULTY_LABELS[row.id]?.name||row.id}<span className="ml-1 text-fuchsia-300/80">{row.rateText}</span></dt>
-                      <dd className="font-mono text-slate-200">{row.count}回</dd>
-                    </div>
-                  ))}
-                </div>}
-                <div className="mt-1 flex items-center justify-between"><dt className="text-slate-300">回数ボーナス</dt><dd className="font-mono font-black text-amber-300">+{bonusScore.toLocaleString()}</dd></div>
-                <div className="mt-1 flex items-center justify-between border-t border-white/15 pt-1"><dt className="font-black text-amber-200">合計（順位に使う点）</dt><dd className="font-mono font-black text-amber-200">{shownScore.toLocaleString()}</dd></div>
-              </dl>)}
+                ?<dl className="mh-win-rows"><div><dt>総合（{rhythmRankingDetail.songCount}曲）</dt><dd>{shownScore.toLocaleString()}</dd></div></dl>
+                :(()=>{const detailRank=rhythmRankForScore(rhythmBareScore(baseScore===null?shownScore:baseScore,detail));return (
+                  <dl className="mh-win-rows">
+                    <div className="big"><dt>スコア</dt><dd>{shownScore.toLocaleString()}</dd></div>
+                    <div><dt>難易度</dt><dd><b data-rhythm-difficulty-name className={rhythmDifficultyTextColor(rhythmRankingDetail.difficultyId)}>{RHYTHM_DEMO_DIFFICULTY_LABELS[rhythmRankingDetail.difficultyId]?.name||rhythmRankingDetail.difficultyId}</b></dd></div>
+                    <div><dt>ランク</dt><dd><b data-rhythm-rank-name className={RHYTHM_RANK_COLORS[detailRank]}>{detailRank}</b></dd></div>
+                    {/* コンボ数も、遊んでいるときの段と同じ色で出す(伸びるほど金へ) */}
+                    <div><dt>最大コンボ</dt><dd><b data-rhythm-max-combo className={rhythmComboTextColor(rhythmRankingDetail.detail?.maxCombo)}>{rhythmRankingDetail.detail?.maxCombo??'—'}</b></dd></div>
+                    {Number(detail?.comboBonus)>0&&<div data-rhythm-ranking-combo-bonus><dt>コンボボーナス</dt><dd>+{Number(detail.comboBonus).toLocaleString()}</dd></div>}
+                  </dl>);})()}
+              {!isTotal&&title&&<p className="mh-rank-title">{title}</p>}
+              {baseScore!==null&&<dl data-rhythm-bonus-breakdown className="mh-win-rows">
+                <div><dt>素点（ベスト）</dt><dd>{baseScore.toLocaleString()}</dd></div>
+                <div><dt>回数ボーナス</dt><dd>+{bonusScore.toLocaleString()}</dd></div>
+                <div className="big"><dt>合計（順位に使う点）</dt><dd>{shownScore.toLocaleString()}</dd></div>
+              </dl>}
+              </div>
+              {(baseScore!==null||!isTotal)&&<div>
+              {baseScore!==null&&<dl className="mh-win-rows">
+                <div><dt>遊んだ回数</dt><dd>{playCount}回</dd></div>
+                {playCountRows.map(row=><div key={row.id} data-rhythm-bonus-difficulties={row.id} className="sub"><dt>{RHYTHM_DEMO_DIFFICULTY_LABELS[row.id]?.name||row.id}<small>{row.rateText}</small></dt><dd>{row.count}回</dd></div>)}
+              </dl>}
               {!isTotal&&(<React.Fragment>
-                {/* コンボ数も、遊んでいるときの段と同じ色で出す(伸びるほど金へ) */}
-                <p className="mt-1 text-[10px] text-slate-400">最大コンボ <b data-rhythm-max-combo className={`font-black tabular-nums ${rhythmComboTextColor(rhythmRankingDetail.detail?.maxCombo)}`}>{rhythmRankingDetail.detail?.maxCombo??'-'}</b>{Number(rhythmRankingDetail.detail?.comboBonus)>0&&<span data-rhythm-ranking-combo-bonus className="ml-2 whitespace-nowrap">コンボボーナス <b className="font-black tabular-nums text-amber-200">+{Number(rhythmRankingDetail.detail.comboBonus).toLocaleString()}</b></span>}</p>
-                <dl className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 text-[9px]">
-                  {RHYTHM_JUDGMENT_IDS.map(id=><React.Fragment key={id}>
-                    {/* ぴったりのMARVELOUSの回数。MARVELOUSの**内数**だが、並びはリザルトとそろえて
-                        MARVELOUSの**上**へ置く(2026-09-13・ユーザー指示)。
-                        ★これより前に送られた記録には precise が無い。
-                          0と出すと「1度も取れていない」に見えるので「—」で分ける。 */}
-                    {id==='MARVELOUS'&&<React.Fragment key="precise">
-                      <dt data-rhythm-ranking-precise-label data-rhythm-judgment-row="JUST">JUST MARVELOUS</dt>
-                      <dd data-rhythm-ranking-precise data-rhythm-judgment-row="JUST" className="text-right font-mono">{Number.isFinite(Number(rhythmRankingDetail.detail?.precise))?Math.max(0,Math.floor(Number(rhythmRankingDetail.detail.precise))):'—'}</dd>
-                    </React.Fragment>}
-                    {/* 判定の内訳はリザルトと同じ判定の色で出す(2026-09-13・ユーザー指示)。
-                        ★この画面は音ゲの設定を知らないので、流れる動きは付けず色だけにする
-                        (「演出量」や軽量モードを守れない動きを出さないため)
-                        白いノーツ(CHAIN SLIDE)の判定はリザルトと同じく合計で出す。nodeJudgments の無い記録(それより前)は judgments のまま(2026-12-10) */}
-                    <dt data-rhythm-judgment-row={id}>{id}</dt><dd data-rhythm-judgment-row={id} className="text-right font-mono">{rhythmJudgmentsWithNodes(rhythmRankingDetail.detail?.judgments,rhythmRankingDetail.detail?.nodeJudgments)[id]??0}</dd>
-                  </React.Fragment>)}
+                {/* 判定の内訳はリザルトと同じ判定の色で出す(2026-09-13・ユーザー指示)。この画面は音ゲの設定を知らないので、流れる動きは付けない。
+                    JUST MARVELOUS は MARVELOUS の内数だが、並びはリザルトとそろえて上へ置く。数えていなかった古い記録は「—」(0 だと「1度も取れていない」に見える)
+                    白いノーツ(CHAIN SLIDE)の判定はリザルトと同じく合計で出す。nodeJudgments の無い記録(それより前)は judgments のまま(2026-12-10) */}
+                <dl className="mh-win-rows judge">
+                  <div><dt><b data-rhythm-ranking-precise-label data-rhythm-judgment-row="JUST">JUST MARVELOUS</b></dt><dd><b data-rhythm-ranking-precise data-rhythm-judgment-row="JUST">{Number.isFinite(Number(rhythmRankingDetail.detail?.precise))?Math.max(0,Math.floor(Number(rhythmRankingDetail.detail.precise))):'—'}</b></dd></div>
+                  {RHYTHM_JUDGMENT_IDS.map(id=><div key={id}><dt><b data-rhythm-judgment-row={id}>{id}</b></dt><dd><b data-rhythm-judgment-row={id}>{rhythmJudgmentsWithNodes(rhythmRankingDetail.detail?.judgments,rhythmRankingDetail.detail?.nodeJudgments)[id]??0}</b></dd></div>)}
                 </dl>
-                {!Number.isFinite(Number(rhythmRankingDetail.detail?.precise))&&<p style={JA_WRAP_STYLE} data-rhythm-ranking-precise-missing className="mt-1 text-[8px] text-slate-500">{jaWrap('JUST MARVELOUSの「—」は、この記録を出したときはまだ数えていなかったことを示します。')}</p>}
-                <p className="mt-2 text-[9px] font-black text-amber-200">
-                  {rhythmRankingDetail.detail?.allMarvelous?'ALL MARVELOUS!!':rhythmRankingDetail.detail?.allExcellent?'ALL EXCELLENT!!':rhythmRankingDetail.detail?.fullCombo?'FULL COMBO!':''}
-                </p>
+                {!Number.isFinite(Number(rhythmRankingDetail.detail?.precise))&&<p style={JA_WRAP_STYLE} data-rhythm-ranking-precise-missing className="mh-gd-note">{jaWrap('「—」は、まだ数えていなかった頃の記録です。')}</p>}
               </React.Fragment>)}
-              <button type="button" data-rhythm-ranking-detail-close onClick={()=>setRhythmRankingDetail(null)} className="mt-3 min-h-[48px] w-full rounded-xl bg-slate-800 text-[13px] font-black text-slate-200 active:scale-[.98]">閉じる</button>
+              </div>}
             </div>
-          </div>);
+          </ModalSheet>);
         })()}
         {boardTab&&eventDetailOpen&&(
-        <div data-rhythm-event-detail role="dialog" aria-modal="true" aria-label="イベント詳細"
-          className="fixed inset-0 z-[80000] flex items-center justify-center bg-slate-950/95 p-4"
-          style={{paddingTop:'calc(1rem + var(--mh-sa-top))',paddingBottom:'calc(1rem + var(--mh-sa-bottom))'}}>
-          {/* ★高さは --mh-vh から引いて決める。%(max-h-full)に頼ると、端末によっては
-              画面より高い箱になり「とじる」が下へはみ出す(2026-09-11・ユーザー指摘「下にずれてる？」)。
-              --mh-vh はiPhoneのアドレスバーを除いた実際の高さを入れてあるもの
-              ★横画面ボタンで絵だけ90度回しているときは、器の高さが「端末の横幅」になる
-              (RHYTHM_VIEW_ROTATION.frameStyle)。--mh-vh(端末の縦)のままだと器より背の高い箱になり、
-              上下が切れて「閉じる」に届かず、開き直すしかなくなっていた(2026-10-06・プレイボットが発見) */}
-          <div className="w-full max-w-md overflow-y-auto mh-scroll rounded-3xl border-2 border-amber-300/60 bg-slate-950 p-4"
-            style={{maxHeight:RHYTHM_VIEW_ROTATION.active()&&typeof window!=='undefined'
-              ?`calc(${window.innerWidth||0}px - 2rem - var(--mh-sa-top) - var(--mh-sa-bottom))`
-              :'calc(var(--mh-vh) - 2rem - var(--mh-sa-top) - var(--mh-sa-bottom))'}}>
-            <p className="mb-2 text-center text-[10px] font-black tracking-widest text-amber-300">{eventWeekly?'WEEKLY':'EVENT'}</p>
+        <ModalSheet title={eventWeekly?'週間ランキングの詳細':'イベント詳細'} stone="violet" size="full" onClose={()=>setEventDetailOpen(false)} dataProps={{'data-rhythm-event-detail':''}}
+          footer={<ModalSheetButton back data-rhythm-event-detail-close onClick={()=>setEventDetailOpen(false)}>閉じる</ModalSheetButton>}>
+          <div className="mh-ev">
             {/* 告知画像。開いたときだけ読むので、ここへ置いても起動は重くならない */}
-            <RhythmEventBanner event={eventDefinition||(boardKind==='limited'?limitedEvent:null)} className="mb-3"/>
-            {eventDefinition&&<div className="mb-3">
-              <p className="text-[12px] font-black text-fuchsia-100">{eventDefinition.name}</p>
-              <p className="text-[9px] text-slate-400">{rhythmEventPeriodText(eventDefinition,eventRange)}</p>
+            <RhythmEventBanner event={eventDefinition||(boardKind==='limited'?limitedEvent:null)} className=""/>
+            {eventDefinition&&<div className="mh-win-slab">
+              <p className="nm" style={JA_WRAP_STYLE}>{jaWrap(eventDefinition.name)}</p>
+              <p className="note">{rhythmEventPeriodText(eventDefinition,eventRange)}</p>
+              {/* 対象曲。曲の名前はデータから引くので、ここに書き写さない */}
+              {eventDivisions.length>1&&<p className="songs"><b>{rhythmEventSongsLabel(eventDefinition)}</b>
+                {eventDivisions.filter(division=>division.songId).map(division=><span key={division.id}>{division.lockedText||rhythmSongFullName(division.song)||division.songId}</span>)}
+              </p>}
             </div>}
-            {/* 対象曲。曲の名前はデータから引くので、ここに書き写さない */}
-            {eventDefinition&&eventDivisions.length>1&&<p className="mb-3 text-[10px] leading-tight text-fuchsia-100">
-              <b className="text-fuchsia-200">{rhythmEventSongsLabel(eventDefinition)}</b>　
-              {eventDivisions.filter(division=>division.songId).map(division=>division.lockedText||rhythmSongFullName(division.song)||division.songId).join(' ／ ')}
-            </p>}
             {/* 部門ごとの報酬。どの部門で何位を狙うと何がもらえるかを、切り替えずに見渡せるようにする */}
-            {eventRewardsByDivision.length>0&&<div data-rhythm-event-rewards className="space-y-2">
-              <p style={JA_WRAP_STYLE} className="text-[10px] font-black text-amber-200">{jaWrap('部門別の報酬（終わったあとに受け取れます）')}</p>
+            {eventRewardsByDivision.length>0&&<div data-rhythm-event-rewards className={`mh-ev-list${eventRewardsByDivision.length===1?' one':''}`}>
+              <p className="mh-win-h">{eventWeekly?'順位の報酬':'部門別の報酬'}</p>
               {eventRewardsByDivision.map(({division,ranks})=>(
-                <div key={division.id} data-rhythm-event-reward-division={division.id}
-                  className="rounded-2xl border border-amber-300/40 bg-amber-500/5 p-2">
-                  <p className="mb-1 truncate text-[10px] font-black text-fuchsia-100">
-                    {division.songId?(division.lockedText||rhythmSongFullName(division.song)||division.songId):(eventWeekly?'その週の累計スコア':'総合（対象曲の合計）')}
-                  </p>
-                  <ul className="space-y-0.5">
-                    {ranks.map(({rank,reward})=>(
-                      <li key={rank} className="flex items-baseline gap-2 text-[10px] leading-tight">
-                        <b className="w-7 shrink-0 text-right font-black text-amber-200">{rank}位</b>
-                        {/* 「／」で分けて、報酬の名前の途中では折らない(320幅で「虹のプ／シュケー」と折れていた・2026-12-24) */}
-                        <span className="min-w-0 flex-1 text-slate-200">{rhythmEventRewardText(reward).split(' ／ ').map((part,i)=><React.Fragment key={i}>{i>0?' ／ ':''}<span className="inline-block">{part}</span></React.Fragment>)}</span>
-                      </li>
-                    ))}
+                <div key={division.id} data-rhythm-event-reward-division={division.id} className="mh-win-slab">
+                  <p className="nm">{division.songId?(division.lockedText||rhythmSongFullName(division.song)||division.songId):(eventWeekly?'その週の累計スコア':'総合（対象曲の合計）')}</p>
+                  <ul>
+                    {/* もらえる物は、受け取る時の窓(RhythmEventRewardModal)と同じ絵・名前・数 */}
+                    {ranks.map(({rank,reward})=><li key={rank} aria-label={`${rank}位 ${rhythmEventRewardText(reward)}`}><b>{rank}位</b><RhythmPrizeItems items={rhythmEventGiftRewards({event:rewardEvent,prizes:[{reward}]})}/></li>)}
                   </ul>
                 </div>
               ))}
               {/* 参加報酬。入賞しなくてももらえるので、順位の表とは分けて出す */}
-              {eventParticipation&&<p data-rhythm-event-participation
-                className="rounded-2xl border border-fuchsia-300/40 bg-fuchsia-500/5 p-2 text-[10px] leading-tight text-slate-200">
-                <b className="text-fuchsia-200">参加報酬</b>　{eventWeekly?`その週に${eventParticipation.plays}回遊ぶと`:`対象曲を${eventParticipation.songs}曲全て遊ぶと`} {rhythmEventParticipationText(eventParticipation)}
-              </p>}
+              {eventParticipation&&<div data-rhythm-event-participation
+                className="mh-win-slab" aria-label={rhythmEventParticipationText(eventParticipation)}>
+                <p className="nm">参加報酬<small>{eventWeekly?`その週に${eventParticipation.plays}回遊ぶと`:`対象曲を${eventParticipation.songs}曲全て遊ぶと`}</small></p>
+                <RhythmPrizeItems items={rhythmEventGiftRewards({event:rewardEvent,prizes:[],participation:eventParticipation})}/>
+              </div>}
               {/* 週間の数え方(2026-09-13・ユーザーが決めた)。「ベストが載る」と思って遊ぶと
                   何度も遊ぶ意味が伝わらないので、報酬の表と同じ場所で先に伝える */}
               {eventWeekly&&<p style={JA_WRAP_STYLE} data-rhythm-week-score-rule
-                className="rounded-2xl border border-fuchsia-300/40 bg-fuchsia-500/5 p-2 text-[10px] leading-tight text-slate-200">
-                <b className="text-fuchsia-200">スコアの数え方</b>　その週に遊んだぶんを<b className="text-white">全て足します</b>{jaWrap('。曲も難易度も問わず、同じ曲を何度遊んでもそのつど積み上がります（上限なし）。満点は難易度ごとに違います（EASY 80万〜MASTER 100万）。「総合」タブが曲ごとのベストを合計するのに対し、こちらは')}<b className="text-white">遊んだ量</b>で競います。
+                className="mh-win-slab rule">
+                <b className="nm">スコアの数え方</b>その週に遊んだぶんを<b>全て足します</b>{jaWrap('。曲も難易度も問わず、同じ曲を何度遊んでもそのつど積み上がります（上限なし）。満点は難易度ごとに違います（EASY 80万〜MASTER 100万）。「総合」タブが曲ごとのベストを合計するのに対し、こちらは')}<b>遊んだ量</b>で競います。
               </p>}
               {/* ∞周回の倍率(2026-09-11・ユーザー指示「イベント時は対象曲は3倍」)。
                   報酬の表と同じ場所に置く。対象曲を遊ぶ理由が順位だけではなくなるため */}
               {!eventWeekly&&<p style={JA_WRAP_STYLE} data-rhythm-event-loop-bonus
-                className="rounded-2xl border border-amber-300/40 bg-amber-500/5 p-2 text-[10px] leading-tight text-slate-200">
+                className="mh-win-slab rule">
                 {/* 周回キャンペーン中は、そちらの倍率が曲を問わず効く(rhythmPlayRunLoopScale)。窓の案内も実際と同じにする(2026-11-02 社長「×3 と出ている」) */}
                 {expeditionOn()
-                  ?<><b className="text-amber-200">遠征 ×{rhythmLoopCampaignAt(Date.now())&&RELEASE_FLAGS.rhythmEventPoints===true?rhythmLoopCampaignAt(Date.now()).loopScale:RHYTHM_PLAY_RUN_LOOP_EVENT_SCALE}</b>　{jaWrap(rhythmLoopCampaignAt(Date.now())&&RELEASE_FLAGS.rhythmEventPoints===true?`キャンペーン中は、どの曲をクリアしても、遠征に入る周回数がいつもの${rhythmLoopCampaignAt(Date.now()).loopBoost}倍になります`:`対象曲をクリアすると、遠征に入る周回数がふだん(×${RHYTHM_PLAY_RUN_LOOP_SCALE})より多い×${RHYTHM_PLAY_RUN_LOOP_EVENT_SCALE}になります`)}</>
+                  ?<><b className="nm">遠征 ×{rhythmLoopCampaignAt(Date.now())&&RELEASE_FLAGS.rhythmEventPoints===true?rhythmLoopCampaignAt(Date.now()).loopScale:RHYTHM_PLAY_RUN_LOOP_EVENT_SCALE}</b>{jaWrap(rhythmLoopCampaignAt(Date.now())&&RELEASE_FLAGS.rhythmEventPoints===true?`キャンペーン中は、どの曲をクリアしても、遠征に入る周回数がいつもの${rhythmLoopCampaignAt(Date.now()).loopBoost}倍になります`:`対象曲をクリアすると、遠征に入る周回数がふだん(×${RHYTHM_PLAY_RUN_LOOP_SCALE})より多い×${RHYTHM_PLAY_RUN_LOOP_EVENT_SCALE}になります`)}</>
                   :rhythmLoopCampaignAt(Date.now())&&RELEASE_FLAGS.rhythmEventPoints===true
-                  ?<><b className="text-amber-200">∞周回 ×{rhythmLoopCampaignAt(Date.now()).loopScale}</b>　{jaWrap(`キャンペーン中は、クイックの∞周回を裏で回しながらモンヒロビートを演奏すると、どの曲でも入る周回数がいつもの${rhythmLoopCampaignAt(Date.now()).loopBoost}倍になります`)}</>
-                  :<><b className="text-amber-200">∞周回 ×{RHYTHM_PLAY_RUN_LOOP_EVENT_SCALE}</b>　{jaWrap('クイックの∞周回を裏で回しながら対象曲を演奏すると、入る周回数がふだん（×')}{RHYTHM_PLAY_RUN_LOOP_SCALE}）の{RHYTHM_PLAY_RUN_LOOP_EVENT_SCALE}倍になります</>}
+                  ?<><b className="nm">∞周回 ×{rhythmLoopCampaignAt(Date.now()).loopScale}</b>{jaWrap(`キャンペーン中は、クイックの∞周回を裏で回しながらモンヒロビートを演奏すると、どの曲でも入る周回数がいつもの${rhythmLoopCampaignAt(Date.now()).loopBoost}倍になります`)}</>
+                  :<><b className="nm">∞周回 ×{RHYTHM_PLAY_RUN_LOOP_EVENT_SCALE}</b>{jaWrap('クイックの∞周回を裏で回しながら対象曲を演奏すると、入る周回数がふだん（×')}{RHYTHM_PLAY_RUN_LOOP_SCALE}）の{RHYTHM_PLAY_RUN_LOOP_EVENT_SCALE}倍になります</>}
               </p>}
               {/* 回数ボーナス(2026-09-11・ユーザー指示)。遊んだ回数が順位に効くことは、
                   ランキングを見ているだけでは分からないので、報酬の表と同じ場所で伝える。
                   割合の表は RHYTHM_EVENT_PLAY_BONUS_RATES から作る(数字を書き写さない) */}
               {rhythmEventPlayBonusRates(eventDefinition)&&<div style={JA_WRAP_STYLE} data-rhythm-event-play-bonus
-                className="rounded-2xl border border-fuchsia-300/40 bg-fuchsia-500/5 p-2 text-[10px] leading-tight text-slate-200">
-                <b className="text-fuchsia-200">回数ボーナス</b>　{jaWrap('対象曲を遊んだ回数ぶん、自分のベストスコアに加点されます（上限なし）。ランキングに出ている点は加点込みで、「詳細」「内訳」から素点との内訳を見られます。')}
-                <ul className="mt-1 space-y-0.5">
-                  {rhythmScoredDifficultyIds().map((id,_,ids)=>(
-                    <li key={id} className="flex items-baseline gap-2">
-                      <b className={`${ids.includes('SINGULARITY')?'w-[76px]':'w-14'} shrink-0 font-black text-fuchsia-200`}>{RHYTHM_DEMO_DIFFICULTY_LABELS[id]?.name||id}</b>
-                      <span className="min-w-0 flex-1 text-slate-200">{rhythmEventPlayBonusPercentText(id)}</span>
+                className="mh-win-slab rule">
+                <b className="nm">回数ボーナス</b>{jaWrap('対象曲を遊んだ回数ぶん、自分のベストスコアに加点されます（上限なし）。ランキングに出ている点は加点込みで、「詳細」「内訳」から素点との内訳を見られます。')}
+                <ul className="rates">
+                  {rhythmScoredDifficultyIds().map(id=>(
+                    <li key={id}>
+                      <b>{RHYTHM_DEMO_DIFFICULTY_LABELS[id]?.name||id}</b>
+                      <span>{rhythmEventPlayBonusPercentText(id)}</span>
                     </li>
                   ))}
                 </ul>
               </div>}
               {/* 受け取り方。いつ・どこで受け取るのかが分からないと、終わったあとに迷う */}
-              <p style={JA_WRAP_STYLE} className="text-[9px] leading-relaxed text-slate-400">
+              <p style={JA_WRAP_STYLE} className="mh-gd-note">
                 報酬は{eventWeekly?'その週が終わったあと':'イベントが終わったあと'}{jaWrap('、ゲームを開いたときに受け取れます。受け取れるのは')}{eventWeekly?'切り替わりから':'終了から'}2週間までです。順位は{eventWeekly?'切り替わった':'終了した'}{jaWrap('時点で決まるので、遅れて受け取っても内容は変わりません。')}
               </p>
             </div>}
-            <button type="button" data-rhythm-event-detail-close onClick={()=>setEventDetailOpen(false)}
-              className="mt-3 w-full min-h-[50px] rounded-2xl bg-white text-sm font-black text-black active:scale-95">閉じる</button>
           </div>
-        </div>
+        </ModalSheet>
       )}
     </main>
       );

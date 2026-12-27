@@ -103,8 +103,8 @@ const RHYTHM_SOLO_GALLERY_CSS=`[data-rhythm-song-select]:has(>style[data-rhythm-
 [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv] video {
  border:1px solid #6f5e97!important;border-top:2px solid #a893df!important;border-radius:0!important;
 }
-[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv]>div:last-child {margin:0;align-items:start;gap:4px;}
-[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv]>div:last-child>b {font-size:18px;text-align:start;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv]>div:last-child {margin:12px 0 0;align-items:center;gap:4px;}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv]>div:last-child>b {font-size:18px;text-align:center;}
 [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv-credit]{margin:0;color:#cebbe7;text-align:left;}
 [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv-close]{margin:5px 0 0;min-height:44px;}
 [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-lyric-full] {
@@ -135,7 +135,7 @@ const RHYTHM_SOLO_GALLERY_CSS=`[data-rhythm-song-select]:has(>style[data-rhythm-
  }
  [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-actions]{grid-template-columns:minmax(0,1fr) max-content;align-items:center; }
  [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-options]{min-width:48px;}
- [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv]{gap:16px;}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv]{gap:28px;}
 }
 /* 見えている幕そのものが横長のときに2列。縦端末の🔄横にも同じ基準を渡せる。 */
 [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]{--gallery-landscape-1:0px;}
@@ -152,7 +152,7 @@ const RHYTHM_SOLO_GALLERY_CSS=`[data-rhythm-song-select]:has(>style[data-rhythm-
 }
 @media (orientation:portrait){
  [data-mh-view-rotation="true"] [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]{grid-template-columns:minmax(0,370px) minmax(0,390px);column-gap:10px;}
- [data-mh-view-rotation="true"] [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv]{flex-direction:row;gap:16px;}
+ [data-mh-view-rotation="true"] [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-mv]{flex-direction:row;gap:28px;}
 }`;
 // ===== 鑑賞専用のオプションの窓(2026-12-11 r1211-032 社長「モンビーの鑑賞でもオプション設定がほしい。鑑賞専用のオプションとして扱いたい」) =====
 // 曲えらびの鑑賞の札(始める前)と、鑑賞中の操作の帯から開く。値は鑑賞専用のキー(mh_rhythm_view_options_v1)にだけ書き、演奏の設定は変えない。
@@ -3008,13 +3008,12 @@ const RhythmSongMvView=({song,onClose,wide=false})=>{ // wide … 見えてい�
           onPointerDown={vol.wire} onTouchEnd={vol.wire} onClick={vol.wire}
           onPlay={()=>hold(true)} onPause={()=>hold(false)} onEnded={()=>hold(false)}
           onError={()=>{hold(false);setFailed(true);}}
-          style={{display:'block',width:'100%',aspectRatio:`${mv.w} / ${mv.h}`,borderRadius:'14px',background:'#000',border:'1px solid rgba(255,255,255,.2)'}}/>}
+          style={{display:'block',width:'100%',aspectRatio:`${mv.w} / ${mv.h}`,borderRadius:'14px',background:'#000',boxShadow:'0 0 0 3px #c9963f,0 0 0 5px #0a0d0c'}}/>}
     </div>
     <div onClick={e=>e.stopPropagation()} className="mt-3 flex flex-col items-center landscape:mt-0 landscape:max-w-[34%]">
       <b className="max-w-full text-center text-sm font-black leading-tight text-white">{name}{mv.label?` (${mv.label})`:''}</b>
       <p data-rhythm-song-mv-credit className="mt-1 text-center text-[12px] font-black text-sky-200">MV:{mv.by}</p>
-      <button type="button" data-rhythm-song-mv-close onClick={onClose}
-        className="mt-3 min-h-[44px] rounded-xl border border-white/25 bg-slate-800 px-6 text-sm font-black text-white" style={{minHeight:'44px'}}>閉じる</button>
+      <PlateButton thin data-rhythm-song-mv-close onClick={onClose} className="mt-3" style={{minHeight:'48px'}}>閉じる</PlateButton>
     </div>
   </div>;
 };
