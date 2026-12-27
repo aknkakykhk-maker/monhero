@@ -91,7 +91,7 @@ check('② つまみは 0〜100 の1刻み(VolumeSlider)', /Math\.max\(0, Math\.
 
 // ③ 口とつまみ
 check('③ 効果音の口(seBus)= 効果音の目盛り(nvSeBase → _gainFromPct(seVolumePct))', /seBus = new Tone\.Gain\(nvSeBase\(\) \* nvScale\('se'\)\)/.test(au) && /nvSeBase = \(\) => \([^\n]*_gainFromPct\(seVolumePct\)\)/.test(au));
-check('③ ボタンの口(uiBus)= 効果音の目盛り(60-app.jsx が seVolume を渡す)', /uiBus = new Tone\.Gain\(_gainFromPct\(uiSeVolumePct\)\)/.test(au) && /uiBus\.gain\.rampTo\(_gainFromPct\(pct\)/.test(au) && /Audio_\.setUiSeVolume\([^\n]*seVolume\)/.test(app));
+check('③ ボタンの口(uiBus)= 効果音の目盛り(60-app.jsx が seVolume を渡す。ビートクエスト専用の音量にした時だけ、その値)', /uiBus = new Tone\.Gain\(_gainFromPct\(uiSeVolumePct\)\)/.test(au) && /uiBus\.gain\.rampTo\(_gainFromPct\(pct\)/.test(au) && /Audio_\.setUiSeVolume\(\(ultraEcoSession && !cardScreenOpen\) \? 0 : bqSeOwn\)/.test(app) && /bqSeOwn = bqMixOn && bqOwn \? bqOwn\.se : seVolume,/.test(app));
 check('③ 曲の口(bgmGain)= BGM の目盛り(nvBgmBase → _bgmGain(bgmVolumePct))', /nvBgmBase = \(\) => \([^\n]*_bgmGain\(bgmVolumePct\)\)/.test(au) && /bgmGain\.gain\.value = nvBgmBase\(\)/.test(au));
 check('③ 効果音・BGM の目盛りは 60-app.jsx の seVolume・bgmVolume から', /Audio_\.setBgmVolume\(bgmVolume\)/.test(app) && /Audio_\.setSeVolume\(/.test(app));
 const jingle = between(au, 'const playJingle = async (key) => {', '\n  };');
