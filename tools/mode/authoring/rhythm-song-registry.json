@@ -1166,6 +1166,7 @@
   },
   "wrath_of_the_thorn_king": {
    "audio": "monster-hero/audio/bgm-wrath-of-the-thorn-king.mp3",
+   "flowPlacement": true,
    "chartRevision": 53,
    "audioSha256": "d1ea326a4ee27057c26a19f9e8e94ba29eca75464470641a982062f064728311",
    "durationMs": 96444,
@@ -1262,9 +1263,6 @@
     "subdivisionsPerBeat": 3
    },
    "challengeFactor": 0.9,
-   "sustainScale": {
-    "EXPERT": 0.7
-   },
    "masterDensity": 1.05
   },
   "monster": {

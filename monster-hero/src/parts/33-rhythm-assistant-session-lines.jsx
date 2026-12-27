@@ -837,7 +837,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:haruka': [['excited', 'BPM200で451ノーツ、Lv.33。数字だけでも燃えてきます笑']],
     'listen:crazy_party_night': [['normal', 'Lv.23で307ノーツ。はじめての人にも、ちょうどいい数ですね']],
     'listen:emerald_rush': [['happy', '415ノーツでLv.25。BPM152なので、落ち着いて数えられますよ']],
-    'listen:wrath_of_the_thorn_king': [['normal', '246ノーツでLv.20。強い音が半分なので、一打一打が重いですね']],
+    'listen:wrath_of_the_thorn_king': [['normal', '251ノーツでLv.21。強い音が半分なので、一打一打が重いですね']],
     'listen:monster': [['happy', '4:25で675ノーツ。長いけど、BPM135なので数えやすいです']],
     'listen:anima': [['excited', 'BPM184で567ノーツ、Lv.44。数字が全部でかいですね・・・！']],
     'listen:journey': [['surprise', 'BPM128なのに731ノーツ、Lv.36。ゆっくりなのに多いのが不思議です笑']],

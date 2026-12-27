@@ -49,15 +49,15 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-27 08:58", type:'fix', group:'rhythm', title:'音とずれていた「魔窟の旋律」など4曲を直しました', status:'new',
+    date: "2026-12-27 09:21", type:'fix', group:'rhythm', title:'音とずれていた「魔窟の旋律」など4曲を直しました', status:'new',
     items:[
       '「だって、すきだもん…」「魔窟の旋律」「Wrath of the Thorn King」「FREEDOM DiVE↓」は、ノーツが曲の音とずれていました。曲の拍に合わせて、全部の難易度の譜面を作り直しました。難しさは今までとほぼ同じです。',
       '「だって、すきだもん…」のレベルは EASY Lv.8 ／ NORMAL Lv.9 ／ HARD Lv.16 ／ EXPERT Lv.25 ／ MASTER Lv.31 ／ HELL Lv.46 です。',
       '「だって、すきだもん…」のノーツ数は 207 ／ 240 ／ 321 ／ 388 ／ 497 ／ 453 です。',
       '「魔窟の旋律」のレベルは EASY Lv.7 ／ NORMAL Lv.9 ／ HARD Lv.17 ／ EXPERT Lv.22 ／ MASTER Lv.28 ／ HELL Lv.36 です。',
       '「魔窟の旋律」のノーツ数は 216 ／ 258 ／ 433 ／ 444 ／ 463 ／ 493 です。',
-      '「Wrath of the Thorn King」のレベルは EASY Lv.6 ／ NORMAL Lv.7 ／ HARD Lv.11 ／ EXPERT Lv.15 ／ MASTER Lv.20 ／ HELL Lv.43 です。',
-      '「Wrath of the Thorn King」のノーツ数は 108 ／ 125 ／ 168 ／ 204 ／ 246 ／ 331 です。',
+      '「Wrath of the Thorn King」のレベルは EASY Lv.6 ／ NORMAL Lv.7 ／ HARD Lv.10 ／ EXPERT Lv.15 ／ MASTER Lv.21 ／ HELL Lv.43 です。',
+      '「Wrath of the Thorn King」のノーツ数は 108 ／ 125 ／ 168 ／ 203 ／ 251 ／ 310 です。',
       '「FREEDOM DiVE↓」のレベルは EASY Lv.17 ／ NORMAL Lv.24 ／ HARD Lv.25 ／ EXPERT Lv.33 ／ MASTER Lv.39 ／ HELL Lv.74 です。',
       '「FREEDOM DiVE↓」のノーツ数は 415 ／ 527 ／ 547 ／ 710 ／ 738 ／ 820 です。',
       '今までの自己ベストとランキングの記録は、そのまま残ります。',
@@ -13935,7 +13935,7 @@ const CHANGELOG = [
     items:[
       'モンヒロビートに「Wrath of the Thorn King」（茨の王の怒り・1分36秒）を追加しました。曲えらびからすぐ遊べます。',
       'レベルは EASY Lv.5 ／ NORMAL Lv.7 ／ HARD Lv.9 ／ EXPERT Lv.16 ／ MASTER Lv.22 です。',
-      'ノーツ数は 108 ／ 125 ／ 168 ／ 204 ／ 246 です。',
+      'ノーツ数は 108 ／ 125 ／ 168 ／ 203 ／ 251 です。',
       '曲が進むにつれてテンポがじわじわ速くなっていく曲です。ノーツもその速さに合わせて流れてきます。',
     ],
     assistantNotice: { id:'update_notice_wrath_of_the_thorn_king_v1', type:'content' },
