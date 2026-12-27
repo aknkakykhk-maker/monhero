@@ -21,6 +21,27 @@
    "maxRate": 75,
    "reason": "助手ライフの家の最初の画面を「今のふたり」に替えた",
    "ok": "r1226-160"
+  },
+  {
+   "scene": "life-room",
+   "size": "tate",
+   "maxRate": 1,
+   "reason": "部屋の「話す」から「仲良し度+」を外した",
+   "ok": "r1226-195"
+  },
+  {
+   "scene": "life-room",
+   "size": "yoko",
+   "maxRate": 1,
+   "reason": "部屋の「話す」から「仲良し度+」を外した",
+   "ok": "r1226-195"
+  },
+  {
+   "scene": "life-room",
+   "size": "pc",
+   "maxRate": 1,
+   "reason": "部屋の「話す」から「仲良し度+」を外した",
+   "ok": "r1226-195"
   }
  ]
 }
