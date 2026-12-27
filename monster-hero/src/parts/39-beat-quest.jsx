@@ -424,10 +424,12 @@ const beatQuestSummarize = (cfg, live, result) => {
 //   minion … 手下との戦い / mid … エリート・ミミック・修行の場のボス / boss … ボス(話の山場・今週のボス)との戦い(新しい3曲・2026-12-27 社長 r1226-267。物語で初めて戦う時も、技を選ぶ間はこの曲 r1226-275) / moo … ムー / win・lose … 遠征が終わったときの短い曲(1回だけ・r1213-005 追記「一連の流れ」)
 //   場面が替わるときは 60-app.jsx が短くフェードしてつなぐ(BEAT_QUEST_BGM_FADE_MS)
 const BEAT_QUEST_BGM = Object.freeze({ home: 'melo_emerald_rush', gear: 'melo_emerald_rush', map: 'melo_emerald_rush', minion: 'melo_first_clash', mid: 'melo_titans_march', boss: 'melo_fatebreaker', moo: 'original_boss', win: 'monsuc_win', lose: 'monsuc_lose' });
-// 技を選ぶ間の戦いの曲は、演奏の曲と同じ大きさ(2026-12-28 社長 r1226-324)。数字は音源の大きさをそろえる dB: 演奏で流れる273か所の真ん中が -13.9 LUFS、3曲は -14、ムーの曲だけ -17.3。
+// 技を選ぶ間の戦いの曲は、演奏の曲と同じ大きさ(2026-12-28 社長 r1226-324)。数字は音源の大きさをそろえる dB。
+//   戦いの曲は演奏のたびに頭から流れ直すので、曲全体(-14 LUFS)ではなく、技を選ぶ間に聞こえる所(頭の2.5〜17.5秒: -15.0・-14.4・-15.2)を、演奏で流れる273か所の真ん中(-13.9)に合わせる。
+//   ムーの曲は頭が -21.0・いちばん大きい所の山が -6.0 と差が大きく、目盛り100で割れない +5.0 まで(頭は 2dB ほど小さいまま・30〜70秒の所で同じ大きさ)
 //   技が当たる場面・合体技の見返しは、前の大きさのまま(同じ大きさにすると、当たる音が曲に埋もれる)。技を選ぶ画面に戻ったら、なめらかに上げる。
 //   ビートクエストの外の「ボステーマ」も前のまま。見張り: tools/mode/beat-quest-battle-loud-check.js
-const BEAT_QUEST_BGM_EVEN = Object.freeze({ melo_first_clash: 0, melo_titans_march: 0, melo_fatebreaker: 0, original_boss: 3.3 });
+const BEAT_QUEST_BGM_EVEN = Object.freeze({ melo_first_clash: 1.1, melo_titans_march: 0.5, melo_fatebreaker: 1.3, original_boss: 5.0 });
 let beatQuestChoosing = false;
 const beatQuestBgmEvenApply = () => { if (typeof Audio_ !== 'undefined' && Audio_ && Audio_.setBgmEven) { const on = beatQuestChoosing && !beatQuestViewScene; Audio_.setBgmEven(on ? BEAT_QUEST_BGM_EVEN : null, on ? 0.8 : 0.4); } };
 const beatQuestSetChoosing = (on) => { beatQuestChoosing = !!on; beatQuestBgmEvenApply(); };
@@ -447,7 +449,7 @@ const beatQuestBattleBgmScene = (b) => {
 let beatQuestBgmSceneNow = 'home';
 const beatQuestBgmListeners = new Set();
 // 曲が替わるきっかけ(場面・地図で選んだ場所・見返している技)を1つの文字にまとめ、替わった時だけ 60-app.jsx の曲の決め方を走り直させる
-const beatQuestBgmTag = () => [beatQuestBgmSceneNow, beatQuestMapSpot ? `${beatQuestMapSpot.no}${beatQuestMapSpot.won ? 'w' : ''}` : '', beatQuestViewScene || '', beatQuestStoryGap ? 'gap' : ''].join('|');
+const beatQuestBgmTag = () => [beatQuestBgmSceneNow, beatQuestMapSpot ? `${beatQuestMapSpot.no}${beatQuestMapSpot.won ? 'w' : ''}` : '', beatQuestViewScene || '', beatQuestStoryGap ? 'gap' : '', beatQuestLookSong || ''].join('|');
 const beatQuestBgmTell = () => { const tag = beatQuestBgmTag(); beatQuestBgmListeners.forEach((f) => { try { f(tag); } catch (_) { /* 曲が替わらないだけ */ } }); };
 // 戦いの間のお話を閉じてから、次の敵が出るまでのわずかな間。まだ前の(倒した)敵のままなので、前の戦いの曲を鳴らさない(ボスの曲の頭に、手下の曲が一瞬だけ混ざっていた)
 let beatQuestStoryGap = false;
@@ -456,5 +458,5 @@ const beatQuestSetBgmScene = (scene, over = false) => {
   if (beatQuestBgmSceneNow === k && beatQuestStoryGap === gap) return;
   beatQuestBgmSceneNow = k; beatQuestStoryGap = gap; beatQuestBgmTell();
 };
-const beatQuestBgmKey = () => (beatQuestStoryGap ? BEAT_QUEST_HUSH : beatQuestViewScene ? BEAT_QUEST_BGM[beatQuestViewScene] : (beatQuestBgmSceneNow === 'map' && beatQuestMapBgm()) || BEAT_QUEST_BGM[beatQuestBgmSceneNow] || BEAT_QUEST_BGM.home);
+const beatQuestBgmKey = () => (beatQuestLookSong ? beatQuestLookSong : beatQuestStoryGap ? BEAT_QUEST_HUSH : beatQuestViewScene ? BEAT_QUEST_BGM[beatQuestViewScene] : (beatQuestBgmSceneNow === 'map' && beatQuestMapBgm()) || BEAT_QUEST_BGM[beatQuestBgmSceneNow] || BEAT_QUEST_BGM.home);
 

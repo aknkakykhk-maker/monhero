@@ -77,6 +77,13 @@ const beatQuestSetMapSpot = (no, won) => {
   if ((beatQuestMapSpot && beatQuestMapSpot.no) === (next && next.no) && (beatQuestMapSpot && beatQuestMapSpot.won) === (next && next.won)) return;
   beatQuestMapSpot = next; beatQuestBgmTell();
 };
+// 勝って戻った土地の曲は、お話の間に開く「名前と色」の窓のあいだも続ける(窓はお話の外なので、放っておくと地図の環境音へ戻り、戻ったばかりの曲がまた消える)
+let beatQuestLookSong = null;
+const beatQuestLookSongKeep = (opts) => {
+  const now = opts && typeof opts.onDone === 'function' && typeof Audio_ !== 'undefined' ? beatQuestLookSong || Audio_.currentBgmKey() : null; // onDone … お話の続きがある窓だけ
+  const next = Object.values(BEAT_QUEST_STORY_SOUND).some((x) => x.back === now) ? now : null;
+  if (next !== beatQuestLookSong) { beatQuestLookSong = next; beatQuestBgmTell(); }
+};
 // 見返す場面(合体技の「見る」)のあいだだけ、戦いの曲へ替える。null で元へ戻る
 let beatQuestViewScene = null;
 const beatQuestSetViewScene = (scene) => { if (beatQuestViewScene === (scene || null)) return; beatQuestViewScene = scene || null; beatQuestBgmEvenApply(); beatQuestBgmTell(); };

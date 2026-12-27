@@ -3,7 +3,7 @@
 //   node tools/mode/beat-quest-battle-loud-check.js [--root <別の版の場所>]
 //  本物の画面で、同じ曲を「技を選ぶ間の曲」と「演奏の曲」の2つの道で鳴らし、出口の波形を比べる。
 //  大きさの比べは、曲の中身を同じ高さの音へ差し替えて測る(曲のままだと、測る位置のわずかなずれで 0.8dB ぶれる)。音割れだけは曲のまま測る
-//  ① 目盛り 30・50・80・100 のどれでも、差が 1dB 以内(ムーの曲は音源が 3.3dB 小さいので、その分だけ大きく鳴る)・100 でも波形が 1 を超えない
+//  ① 目盛り 30・50・80・100 のどれでも、音量の曲線が同じ(音源の大きさをそろえる分 EVEN だけ大きい)・いちばん大きい所を 100 で鳴らしても波形が 1 を超えない
 //  ② ビートクエストの外と、技が当たる場面では、同じ曲も前の大きさ(目盛りの4乗 × 0.55)のまま(当たる音を埋もれさせない)
 //  ③ 技を選ぶ画面と、技が当たる場面の行き来で、いきなり変えず、なめらかに動く
 //  ④ 本物の戦いの画面で、技を選ぶ間だけ印が立つ。演奏・場面・戦いの外では下りる
@@ -34,6 +34,8 @@ const TAP = () => {
   const start = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (when, offset) { if (this.buffer && this.buffer.duration > 5) window.__ctx = this.context, window.__starts.push(Math.max(when || 0, this.context.currentTime)); return start.apply(this, arguments); };
 };
 const SEC = 0.6, REAL = 5, FROM = { melo_first_clash: 45, melo_titans_march: 40, melo_fatebreaker: 70, original_boss: 20 };
+// 音源の大きさをそろえる分(dB)と、曲のいちばん大きい所(秒)。技を選ぶ間に聞こえる所(頭の2.5〜17.5秒)を、演奏で流れる273か所の真ん中(-13.9 LUFS)に合わせた数。曲を差し替えたら測り直す
+const EVEN = { melo_first_clash: 1.1, melo_titans_march: 0.5, melo_fatebreaker: 1.3, original_boss: 5 }, TOP = { melo_first_clash: 23, melo_titans_march: 95.1, melo_fatebreaker: 70.8, original_boss: 196.6 };
 // 1つの曲を、way の道で鳴らして、鳴り始めから SEC 秒の大きさ(dB)と波の山を返す
 const PLAY = async ([id, way, pct, from, sec]) => {
   const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)); Audio_.setBgmVolume(pct); Audio_.stopBGM(); await wait(120); window.__starts.length = 0; window.__rows.length = 0; let a = null;
@@ -58,12 +60,12 @@ const old = (pct) => 20 * Math.log10((pct / 100) ** 4 * 0.55);
 const same = async (browser, ids, pcts) => {
   const P = await open(browser, true); await toQuest(P); await P.page.evaluate(() => beatQuestSetChoosing(true));
   for (const id of ids) for (const pct of pcts) {
-    const up = id === 'original_boss' ? 3.3 : 0, a = await P.page.evaluate(PLAY, [id, 'bgm', pct, FROM[id], SEC]), b = await P.page.evaluate(PLAY, [id, 'beat', pct, FROM[id], SEC]);
+    const up = EVEN[id], a = await P.page.evaluate(PLAY, [id, 'bgm', pct, FROM[id], SEC]), b = await P.page.evaluate(PLAY, [id, 'beat', pct, FROM[id], SEC]);
     must(!!a && !!b && Math.abs(a.db - b.db - up) < 0.3, `① ${id} 目盛り${pct}: 技を選ぶ間 ${a && a.db.toFixed(1)}dB・演奏 ${b && b.db.toFixed(1)}dB(音源の差 ${up}dB を引いて ${a && b && (a.db - b.db - up).toFixed(2)}dB)`);
   }
   await P.page.close();
 };
-const real = async (browser, ids) => { const P = await open(browser, false); await toQuest(P); await P.page.evaluate(() => beatQuestSetChoosing(true)); for (const id of ids) { const a = await P.page.evaluate(PLAY, [id, 'bgm', 100, FROM[id], REAL]); must(!!a && a.top > 0.3 && a.top < 1, `① ${id} 目盛り100: 曲のままの波の山 ${a && a.top.toFixed(3)}(1 を超えると音割れ)`); } await P.page.close(); };
+const real = async (browser, ids) => { const P = await open(browser, false); await toQuest(P); await P.page.evaluate(() => beatQuestSetChoosing(true)); for (const id of ids) { const a = await P.page.evaluate(PLAY, [id, 'bgm', 100, TOP[id] - 2.5, REAL]); must(!!a && a.top > 0.7 && a.top < 1, `① ${id} 目盛り100: いちばん大きい所の波の山 ${a && a.top.toFixed(3)}(1 を超えると音割れ)`); } await P.page.close(); };
 const outside = async (browser) => {
   const P = await open(browser, true); // HOME で鳴らした大きさ
   for (const id of ['original_boss', 'melo_first_clash']) {

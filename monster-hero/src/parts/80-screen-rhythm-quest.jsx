@@ -4806,7 +4806,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   const bgmScene = beatQuestBattleBgmScene(st.battle) || (gearOpen && !beatQuestNoGear() ? 'gear' : mapOpen || beatQuestTrialForm() ? 'map' : 'home');
   const foeDown = !!(st.battle && st.battle.over && st.battle.run && !st.battle.run.ended);
   React.useEffect(() => { beatQuestSetBgmScene(bgmScene, foeDown); }, [bgmScene, foeDown]);
-  React.useEffect(() => () => { beatQuestSetBgmScene('home'); beatQuestSetMapSpot(0); }, []);
+  React.useEffect(() => () => { beatQuestSetBgmScene('home'); beatQuestSetMapSpot(0); beatQuestLookSongKeep(null); }, []);
   // 第1話を始めてからクリアするまでは、地図が開く前(相棒を選ぶ・名前を付ける)も、まだ音の無い場所。ここで元気な曲を鳴らさない
   const noSoundYet = !!(st.story && st.story.started.includes(1) && !st.story.cleared.includes(1));
   React.useLayoutEffect(() => { if (noSoundYet && !beatQuestMapSpot) beatQuestSetMapSpot(1, false); }, [noSoundYet]);

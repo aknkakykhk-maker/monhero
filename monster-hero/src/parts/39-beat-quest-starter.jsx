@@ -360,7 +360,7 @@ const BeatQuestResetDebug = () => {
 //   保存は隊の保存の look(しまい場所ごと・39-beat-quest.jsx の beatQuestNormalizeLook)。名前は育てた子と同じ12字まで。染めはマスモンの染め(部位ごと)と同じ色の id
 const BEAT_QUEST_LOOK_ASK = (() => {
   let cur = null; const ls = new Set();
-  return { get: () => cur, set: (v) => { cur = v; ls.forEach((fn) => fn(cur)); }, subscribe: (fn) => { ls.add(fn); return () => ls.delete(fn); } };
+  return { get: () => cur, set: (v) => { cur = v; beatQuestLookSongKeep(cur); ls.forEach((fn) => fn(cur)); }, subscribe: (fn) => { ls.add(fn); return () => ls.delete(fn); } };
 })();
 // opts … { key(しまい場所), steps(['name','dye'] の並び), lead(促す一言・物語の中だけ), onDone }
 const beatQuestLookAsk = (opts) => BEAT_QUEST_LOOK_ASK.set(opts || null);
