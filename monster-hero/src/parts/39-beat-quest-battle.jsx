@@ -884,8 +884,7 @@ const beatQuestBraceAct = (b, act) => { const l = act && act.techId ? beatQuestT
 //   up … 受ける前に増えるライフ(ライフの帯の予測に使う)
 const beatQuestPredictFoe = (b, act = null) => {
   if (!b || b.over || !(b.foe.hp > 0) || typeof beatQuestFoeTechNow !== 'function') return null;
-  const inQueue = b.queue.some((q) => q.who === 'foe');
-  const bb = inQueue ? b : { ...b, round: b.round + 1 };
+  const at0 = beatQuestFoeRound(b), bb = at0 === b.round ? b : { ...b, round: at0 };
   const t = beatQuestFoeTechNow(bb); if (!t) return null;
   if (act) { // 防御しない行動: 演奏で防がないので、平均の印や「○%以上で耐える」は無い
     const l = beatQuestTry(bb, 'foe', 0, { rate: 0 }, null, act); if (!l) return null;

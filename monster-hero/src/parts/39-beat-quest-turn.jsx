@@ -1962,9 +1962,20 @@ const beatQuestOwnTechNow = (sp, t, m) => (t && m && m.ab && typeof beatQuestArm
 const beatQuestTechById = (sp, id, m = null) => (typeof id === 'string' && /^w[qa]:/.test(id) ? (m && m.wt && m.wt[id]) || null : beatQuestOwnTechNow(sp, beatQuestTechsOf(sp).find((t) => t.id === id), m) || beatQuestFoeLookTechById(id) || null);
 // いまの番(だれ)
 const beatQuestTurnNow = (st) => (st && !st.over && st.queue.length ? st.queue[0] : null);
+// この番が、同じラウンドの2回目か(1ラウンドに2回動く敵だけ)。最後に動いたラウンド(foe.actAt)で見る。
+//   動いた回数(foe.acts)の偶数・奇数では見ない: 1回しか動かない敵は、偶数のラウンドでいつも奇数になり、決め技が全部外れていた(12/28)
+const beatQuestFoeSecond = (st) => !!st.armed && st.foe.actAt === st.round;
+// 次に敵の番が来るラウンド。このラウンドの敵の番が終わっていたら次のラウンド。奇数ラウンドは食べている敵なら、その次
+//   EX で次の番を先に止めてあれば(foeSkip)、もう1回ぶん先(2回動く敵は、残りの1回がある)
+const beatQuestFoeRound = (st) => {
+  if (st.queue.some((q) => q.who === 'foe')) return st.round;
+  const has = (id) => !!st.armed && beatQuestQuirkHas(st, id), step = has('munch') ? 2 : 1, next = st.round + (step === 2 && st.round % 2 === 0 ? 2 : 1);
+  return st.foeSkip && !(has('twice') && st.foe.hp < st.foe.hpMax * BEAT_QUEST_QUIRKS.twice.at) ? next + step : next;
+};
 // 敵が使う技(決まった順で回す。予告に出す)
 const beatQuestFoeTechNow = (st) => {
   const ids = st.foe.techs; if (!ids.length) return null;
+  // くじの '|2' は、同じラウンドの1回目と2回目で違う技を引くための物。続けて動く2回は偶数と奇数に必ず分かれるので、動いた回数で足りる(決め技の番は beatQuestFoeSecond で見る)
   const hash = beatQuestHash(`${st.bossId}|${st.round}${st.armed && st.foe.acts % 2 ? '|2' : ''}`), pick = st.foe.set ? beatQuestFoeSetPick(st, st.foe.set, hash) : null, id = pick ? pick.id : ids[hash % ids.length];
   const originals = beatQuestStoryFoeOriginals(st.bossId, st.foe.sp, st.foe.kind);
   const t = (originals && originals.find((x) => x.chartId === id)) || beatQuestTechById(st.foe.sp, id);
