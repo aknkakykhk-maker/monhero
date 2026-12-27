@@ -49,7 +49,7 @@ const BATTLE = async ([party, tier, ep, side, tech, on]) => {
       const step = async (i) => { const ms = i % 3 === 2 ? 34 : 33; await page.clock.runFor(ms); await page.evaluate((m) => window.__css(m), ms); };
       for (const sc of opt('--film').split(',')) {
         const id = await page.evaluate(BATTLE, [PARTY, tier, ep, sc === 'foe' ? 'foe' : 'ally', sc === 'tech' ? 'wa' : sc === 'tech2' ? 'wa2' : opt('--own', ''), true]);
-        await page.waitForTimeout(900); await page.waitForFunction(() => { const l = [...document.querySelectorAll('.bqp-allies img')]; return l.length && l.every((x) => x.complete && /^blob:/.test(x.src) && (!window.__mhBeatQuestWield || x.hasAttribute('data-wield') || !BEAT_QUEST_GRIP.has(x.dataset.sp || 'Mocchi'))); }, null, { timeout: 20000 }); await page.waitForTimeout(400);
+        await page.waitForTimeout(900); await page.waitForFunction((n) => { const l = [...document.querySelectorAll('.bqp-allies img')]; return l.length && l.every((x) => x.complete && /^blob:/.test(x.src)) && (!window.__mhBeatQuestWield || l.filter((x) => x.hasAttribute('data-wield')).length >= n.filter(([sp, f]) => beatQuestWieldCan(sp, f)).length); }, PARTY.map(([sp, f]) => [sp, f.split('+')[0]]), { timeout: 20000 }); /* 持つ絵が無い組(スエゾーの籠手)は待たない */ await page.waitForTimeout(400);
         await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 700))); const seg = { sc, from: n, hit: -1 }; segs.push(seg);
         if (sc === 'stand') { for (let i = 0; i < Number(opt('--stand', 48)); i++) { await step(i); await shot(); } seg.to = n; seg.se = []; await page.clock.resume(); continue; }
         for (let i = 0; i < 12; i++) { await step(i); await shot(); } // 選ぶ画面を少し見せてから

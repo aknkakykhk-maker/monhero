@@ -177,6 +177,7 @@ const BEAT_QUEST_GRIP_FORMS = {
     chakram: { wd: 44, g: 0.08, len: 0.34, swing: 'swing' }, bell: { wd: 90, g: 0.1, len: 0.24, swing: 'ring' }, claw: { wd: 72, len: 0.25 }, gauntlet: { wd: 80, len: 0.26 } },
   Suezo: {
     baton: { tw: 92, wd: -84, g: 0.13, len: 0.46 }, flute: { tw: 92, wd: -82, g: 0.26, len: 0.46 }, dagger: { tw: 92, wd: -84, g: 0.16, len: 0.36, swing: 'swing' }, fan: { tw: 96, wd: -74, g: 0.07, len: 0.29, C: [250, 858] }, bell: { tw: 96, wd: 92, g: 0.08, len: 0.26, C: [262, 800], swing: 'ring' }, tome: { a: 90, wd: -86, g: 0.05, len: 0.3, C: [288, 852] },
+    axe: { tail: 1, wd: -26, g: 0.15, len: 0.70, swing: 'smash' } /* 「大しっぽ割り」なので、しっぽで持つ */,
     sword: { tail: 1, wd: -42, g: 0.07, len: 0.78, swing: 'swing' }, chakram: { tail: 1, wd: -38, g: 0.05, len: 0.48, swing: 'swing' }, whip: { wd: 92, g: 0.17, len: 0.37, C: [244, 800], swing: 'lash' }, staff: { wd: -88, g: 0.3, len: 0.76, C: [240, 858] }, hammer: { tail: 1, wd: -24, g: 0.13, len: 0.66, swing: 'smash' }, spear: { tail: 1, wd: -38, g: 0.13, len: 1.02, swing: 'thrust' } },
 };
 // ほどいた鞭の形(握る所を 0,0・先の方を右とした座標)。柄の向きに出て、大きな弧で o.t の向き(0 = 相手の方)へ曲がる

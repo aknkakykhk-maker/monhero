@@ -67,7 +67,7 @@ const beatQuestBoutSe = (q0, tier, o) => {
 };
 // この戦いの、隊と敵の技の当たりの音を先に読む(戦いを開いた時)。武器ごとの振り付けの音(row.seArm)も、持っている武器の分だけ
 const beatQuestHitSeLoad = (b) => {
-  if (typeof beatQuestBoutMoveOf !== 'function') return; const load = (f) => Audio_.preloadSE(f), row = (m, t, form) => { const v = t && beatQuestBoutMoveOf(m.sp, t.name, m === b.foe, m.look); if (v) beatQuestHitSeNeed(v, t.name, m === b.foe, form).forEach(load); return v; };
+  if (typeof beatQuestBoutMoveOf !== 'function') return; const load = (f) => Audio_.preloadSE(f), row = (m, t, form) => { const v = t && beatQuestBoutMoveOf(m.sp, t.name, m === b.foe, m.look, t); if (v) beatQuestHitSeNeed(v, t.name, m === b.foe, form).forEach(load); return v; };
   [...b.members, b.foe].forEach((m) => (m.techs || []).forEach((id) => row(m, beatQuestShownTech(b, m, id))));
   b.members.forEach((m) => Object.entries(m.wt || {}).forEach(([id, a]) => { const v = row(m, beatQuestTechById(m.sp, id, m), a && a.form); if (v && v[1].startsWith('bq:')) beatQuestBoutLoad(v).then(() => { const r = msxFxMoveOf(v[0], v[1]), L = r && r.seArm && (r.seArm[a && a.form] || r.seArm.all); (L || []).forEach((x) => load(`audio/se-${x[1]}.mp3`)); }).catch(() => {}); }));
 };

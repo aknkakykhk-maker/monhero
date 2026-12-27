@@ -25,6 +25,8 @@
 
   // ---- 味方へ重ねる物の、共通の組み立て ----
   // D = { reach, end, tex, se なし(音は行の se), cols, shake, pose(p, k, i, V), back・front・ground(c, o, k, i, V, q) }。k = その子に届いてからの ms(届く前は負)
+  //   wordUp … 縦画面で、字をさらに上げる高さ(背に対して)。高く跳ぶ技で、顔に重ねない
+  //   near(c, o, k, i, V, q) … 仲間(i は1から)のすぐ手前・技を出す子より奥。出す子の顔や体にかぶせたくない物を描く
   //   倒れていた子(risen)は、届くまで横たわり、届いたら起き上がる
   const lie = (p, h, u) => ({ ...p, r: (p.r || 0) - 1.42 * u, x: (p.x || 0) + h * 0.42 * u });
   const team = (D) => (x, { short }) => {
@@ -39,11 +41,11 @@
       dim: (V) => (D.dim || 0.3) * msxEnv(qOf(V), -520, D.end - 60, 300, 340),
       pose(id, p, V) { const i = who(V).indexOf(id); if (i < 0) return { ...p, x: 0, y: p.y || 0, r: 0 }; const k = qOf(V) - D.reach[i], h = V.at(id).h; if (id === risen && k < 330) { const u = 1 - msxEz(msxPr(k, 20, 250)); return { ...lie(p, h, u), y: (p.y || 0) * (1 - u) - msxHop(k, 20, 310) * h * 0.30, sx: 1, sy: 1 + 0.06 * msxHop(k, 20, 310) }; } return k > -900 && D.pose ? D.pose(p, k, i, V) : p; },
       back(c, V) { each(V, (o, k, i, q) => { if (D.ground) flat(c, o, () => D.ground(c, o, k, i, V, q)); if (D.back) D.back(c, o, k, i, V, q); }); },
-      glow(c, id, V) { each(V, (o, k, i, q) => { if (o.id !== id) return; if (id === risen) V.body(id, 0.62 * (1 - msxEz(msxPr(k, 0, 200))), '!#2c2840'); if (D.lit) D.lit((a, t) => V.body(id, a, `!${t}`), k); }); },
+      glow(c, id, V) { each(V, (o, k, i, q) => { if (o.id !== id) return; if (id === risen) V.body(id, 0.62 * (1 - msxEz(msxPr(k, 0, 200))), '!#2c2840'); if (D.lit) D.lit((a, t) => V.body(id, a, `!${t}`), k); if (D.near && i) D.near(c, o, k, i, V, q); }); },
       front(c, V) {
         each(V, (o, k, i, q) => { if (D.front) D.front(c, o, k, i, V, q); }); if (D.over) D.over(c, V, qOf(V));
         // 効果の字: 横は、味方と敵のあいだの地面の近く(下の端は、ライフの札が出る)。縦は、味方の頭の上。2つある時は縦にならべる
-        const q = qOf(V), t0 = D.word == null ? Math.max(...who(V).map((_, i) => D.reach[i])) + 60 : D.word, wide = V.W > V.H; if (q < t0 || !words.length) return; const A = who(V).map((m) => V.at(m)), see = K.seen(V.W, V.H, V.eye, 8, -5), foe = V.at(V.od), big = Math.max(...words.map(([, w]) => T[w][0] / T[w][1])), l = Math.max(...A.map((o) => o.x - (o.p.x || 0) + o.w * 0.5)) + 6, r9 = foe.x - foe.w * 0.5 - 4, rh = wide ? Math.max(22, Math.min(40, (r9 - l) / big)) : Math.min(40, V.W * 0.5 / big), X = wide ? (l + r9) / 2 : A.reduce((s, o) => s + o.x - (o.p.x || 0), 0) / A.length, Y = wide ? V.G - rh * 0.9 : Math.min(...A.map((o) => o.y - o.h * (risen ? 1.36 : 1.12))) - rh * 0.6; words.forEach(([id, w], n) => K.word(c, id, X, Y - (words.length - 1 - n) * rh * 1.02, rh, q - t0 - n * 60, D.end - t0, see, { from: 1.35, up: 0 }));
+        const q = qOf(V), t0 = D.word == null ? Math.max(...who(V).map((_, i) => D.reach[i])) + 60 : D.word, wide = V.W > V.H; if (q < t0 || !words.length) return; const A = who(V).map((m) => V.at(m)), see = K.seen(V.W, V.H, V.eye, 8, -5), foe = V.at(V.od), big = Math.max(...words.map(([, w]) => T[w][0] / T[w][1])), l = Math.max(...A.map((o) => o.x - (o.p.x || 0) + o.w * 0.5)) + 6, r9 = foe.x - foe.w * 0.5 - 4, rh = wide ? Math.max(22, Math.min(40, (r9 - l) / big)) : Math.min(40, V.W * 0.5 / big), up9 = (D.wordUp || 0) * V.at(V.sd).h, X = wide ? (l + r9) / 2 : A.reduce((s, o) => s + o.x - (o.p.x || 0), 0) / A.length, Y = wide ? V.G - rh * 0.9 : Math.min(...A.map((o) => o.y - o.h * (risen ? 1.36 : 1.12))) - rh * 0.6 - up9; words.forEach(([id, w], n) => K.word(c, id, X, Y - (words.length - 1 - n) * rh * 1.02, rh, q - t0 - n * 60, D.end - t0, see, { from: 1.35, up: 0 }));
       },
     };
   };
@@ -117,4 +119,6 @@
         front(c, o, k, i) { if (k <= 0) return; const h = o.h; add(c, () => { for (let j = 0; j < 3; j++) { const f = j - 1, L = h * 0.7 * msxO3(k / 130) * (1 - msxPr(k, 200, 340)); msxPic(c, 'hpRise', o.x + f * h * 0.42, o.y + 6 - L * 0.5, L, 0.6, f * 0.2, 1, 1, C[1]); } K.motes(c, k, 12, { k: 'aqGlint', x: o.x, y: o.y, w: h, v: h * 1.6, sp: 0.35, life: 640, lag: 260, s: h * 0.14, c: C, sd: i * 11 + 4 }); }); } }),
     };
   }
+  // モッチー(beat-quest-help-mocchi.js)とスエゾー(beat-quest-help-suezo.js)も、同じ組み立てを使う
+  BQ_FX_KIT.help = { team, ribbon, fitX, grad, add, kit: () => K };
 })();
