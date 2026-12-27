@@ -1268,7 +1268,7 @@ const beatQuestLiveStoryOf = (id) => {
   if (m[2] === 'gift') {
     const boss = Array.isArray(ep.mid) && !beatQuestSceneSeen.has(`${no}-boss`) ? beatQuestStoryLines(no, 'boss') : [], before = boss.length && !ep.giftFirst ? boss : [...full, ...beatQuestStoryLines(no, 'mid')];
     const last = (k) => before.reduce((x, l) => (l && l[k]) || x, ''), bg = last('bg'), bgm = last('bgm'), s = BEAT_QUEST_STORE.get(), rows = s.armOk && beatQuestArmGiftLeft(s.arms, no, 'before').length ? beatQuestArmGiftScript(no) : [];
-    const head = rows.length ? [{ ...rows[0], ...(bg ? { bg } : {}), ...(bgm ? { bgm } : {}) }, ...rows.slice(1)] : [];
+    const head = rows.length ? beatQuestStandFill([{ ...rows[0], ...(bg ? { bg } : {}), ...(bgm ? { bgm } : {}) }, ...rows.slice(1)], no) : [];
     script = boss.length ? (ep.giftFirst ? [...head, ...boss] : [...boss, ...rows]) : rows.length ? [{ ...rows[0], ...(bg ? { bg } : {}), ...(bgm ? { bgm } : {}) }, ...rows.slice(1)] : []; if (!script.length) return null;
   }
   if ((m[2] === 'end' || m[2] === 'end1') && beatQuestArmGiftFresh.has(no)) { const rows = beatQuestArmGiftScript(no, 'after'); if (rows.length) script = [{ ...rows[0], ...(full[0] && full[0].bg ? { bg: full[0].bg } : {}), ...(full[0] && full[0].bgm ? { bgm: full[0].bgm } : {}) }, ...rows.slice(1), ...full]; }
@@ -4214,7 +4214,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
         {retryFail ? <small role="status">もう一度始められませんでした</small> : null}
         {!pending.length && spot && run.trainLv ? <PlateButton thin data-beat-quest-train-again disabled={!trainLeft && !st.farm.ticket} onClick={() => { void beatQuestTrainBegin(spot, b.tier, run.trainLv, run.trainFocus, run.seed); }}>{!trainLeft && st.farm.ticket ? (wide ? `チケットでもう一度（×${st.farm.ticket}）` : <>もう一度<small>チケット×{st.farm.ticket}</small></>) : wide ? `もう一度（残り${trainLeft}回）` : <>もう一度<small>残り{trainLeft}回</small></>}</PlateButton> : null}
         {!pending.length ? (won
-          ? <PlateButton data-beat-quest-close onClick={() => close(fromMap ? onMap : null)}>{fromMap ? '地図へ ▶' : '戻る ▶'}</PlateButton>
+          ? <PlateButton data-beat-quest-close onClick={() => close(fromMap ? onMap : null)}>{kind === 'story' && beatQuestStoryEndingFirst(b) ? '次へ ▶' : fromMap ? '地図へ ▶' : '戻る ▶'}</PlateButton>
           : <PlateButton data-beat-quest-close onClick={() => close(onMap)}>{noTrainingYet ? (firstMode ? '戻る ▶' : '地図へ ▶') : '修行の場へ ▶'}</PlateButton>) : null}
       </div>
       {coach ? <BeatQuestUnlockScene title={coach[0]} label={run.story === 1 ? '装備が解放されました' : `「${coach[0]}」が解放されました`} badge={run.story === 1 ? '装備 解放' : coach[1] === 'lab' ? 'イッサ博士' : coachPlace}
