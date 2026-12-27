@@ -138,6 +138,9 @@ select count(*) as plays, count(distinct device_key) as devices, count(distinct 
   そのために、`'few'` で公開する直前に `docs/sql/game-assets/05_STOP_BY_HAND.sql` を流す(返事を `on_air` だけで決める形)
 - **`on_air` を切ると、ページの側も `sw.js` も読みに行かない。** 端末にためた曲と残す曲は鳴る。無い曲は、画面の曲なら HOME の曲(`bgm-title.mp3`)に替わり、演奏なら「曲を読み込めませんでした」の窓が出て戻れる。
   入れ直した後は、ゲームを開き直した時から、また読む
+- **次の曲が届くまで、前の曲を流したまま待つ(2026-12-27 r1226-168 社長)。** `14-audio.jsx` の `waitForBgm`・`canHoldBgm`・`playStandIn`。12秒(`BGM_HOLD_MS`)届かなければ HOME の曲に替え、そのあと届いたら、取り直しを待たずに頼んだ曲へ替える。
+  戦いの勝ち負け・結果の曲(`playBGM(key, { hold:false })` と `loop:false` の曲)、わざと消している途中(`fadeOutBGM`)、1回だけ流す曲、特別編の決めがある曲は、前の曲を残さない。レイドの戦いからレイドの画面へ戻った時は残す。
+  `fadeToBGM` も、届くまでは下げずに流し、届いてから下げて替える。検査は `tools/boot/asset-storage-check.js --part hold`
 - **代わりの曲から、頼んだ曲へ自分で戻る(2026-12-27)。** HOME の曲を代わりに流している間、`14-audio.jsx` の `refetchStandIn` が裏で取り直し、読めたら代わりの曲を下げてから替える。
   間は 30秒・1分・2分・4分・5分・5分 の6回まで。使い切ったあとは、端末の通信が戻った時(`online`)だけ(前に試してから5分あける)。
   画面を替えた・演奏や試聴を始めた・裏へ回った時は、そこで終わり。同じ曲を頼み直されても(音量を変えた時など)、取りに行かない。`on_air` が切の間は、置き場へは聞きに行かない

@@ -1116,12 +1116,12 @@ const ExDescText = ({ text }) => {
   const lead = isBullet(lines[0]) ? null : lines[0];
   const rest = lead ? lines.slice(1) : lines;
   return (<>
-    {lead ? <p className="ex-desc__lead">{lead}</p> : null}
+    {lead ? <p className="ex-desc__lead">{helpWrap(lead)}</p> : null}
     {rest.length ? <ul className="ex-desc__list">{rest.map((l, i) => {
-      if (/^　/.test(l)) return <li key={i} className="ex-desc__sub">{l.replace(/^[　\s]+/, '')}</li>;
+      if (/^　/.test(l)) return <li key={i} className="ex-desc__sub">{helpWrap(l.replace(/^[　\s]+/, ''))}</li>;
       const body = l.replace(/^・/, '');
       const m = /^([^：]{1,12})：(.*)$/.exec(body);
-      return <li key={i} className="ex-desc__item">{m ? <><b className="text-fuchsia-200">{m[1]}</b>：{m[2]}</> : body}</li>;
+      return <li key={i} className="ex-desc__item">{m ? <><b className="text-fuchsia-200">{m[1]}</b>：{helpWrap(m[2])}</> : helpWrap(body)}</li>;
     })}</ul> : null}
   </>);
 };

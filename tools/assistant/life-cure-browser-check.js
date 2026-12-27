@@ -2,6 +2,7 @@
 //   node tools/assistant/life-cure-browser-check.js [--shots <置き場>]
 //   ① 続けて2回押しても1回分: 1枚減り、病気が消え、その回の記録が cure。「すっかり治りました」が出る。読み直しても同じ
 //   ② 保存できない時: 1枚も減らず、病気も残り、「保存できませんでした」が出る。ボタンはもう1度押せ、空いたらそのまま治る
+//   ④ ほかに書けていない物が残っている時に治ったら、知らせは残るが、「減っていません」の文はふつうの文に替わる
 //   ③ もう1つの窓が先に持ち物を書いていたら、何も書かない
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.resolve(__dirname, '..', '..'), at = process.argv.indexOf('--shots'), SHOTS = at > 0 ? path.resolve(process.argv[at + 1]) : '';
@@ -64,7 +65,16 @@ const check = (n, ok, d = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n}${d ? `
     await page.locator(BTN).evaluate(b => b.click()); await page.waitForTimeout(1200); const s = await state(page);
     check('③ もう1つの窓が先に持ち物を書いていたら、何も書かない', s.items === 7 && s.disk.cond && s.mem.cond && !await page.locator(DONE).count(), JSON.stringify(s)); await page.context().close();
   };
-  try { await Promise.all([run('縦390', 390, 844), run('横844', 844, 390), other()].map(p => p.catch(e => check('最後まで動く', false, String(e.message).split('\n')[0])))); }
+  const mixed = async () => { // ④ 治療の保存と、関係のない保存(mh_zz_probe)の両方が書けない所から、治療だけ書けるようにする
+    const page = await open(390, 844);
+    await page.evaluate(() => { const p = Storage.prototype, set = p.setItem; window.__deny = ['mh_owned_items', ASSISTANT_LIFE_BODY_KEY, 'mh_zz_probe']; p.setItem = function (k, v) { if (window.__deny.includes(k)) throw new DOMException('full', 'QuotaExceededError'); return set.call(this, k, v); }; });
+    await page.evaluate(() => storeSet('mh_zz_probe', 1, false)); await page.locator(BTN).evaluate(b => b.click());
+    const box = page.locator('[data-storage-trouble]'), first = await box.filter({ hasText: '減っていません' }).waitFor({ timeout: 6000 }).then(() => true, () => false);
+    await page.evaluate(() => { window.__deny = ['mh_zz_probe']; }); await page.locator(BTN).evaluate(b => b.click()); await page.locator(DONE).waitFor({ timeout: 6000 }).catch(() => {}); await page.waitForTimeout(300);
+    const s = await state(page), left = await box.count(), text = left ? await box.first().innerText() : '';
+    check('④ ほかに書けていない物が残っている時: 治った後も知らせは残り、文はふつうの文に替わる', first && cured(s, 1) && left === 1 && !/減っていません/.test(text), `${first} ${left} ${text.replace(/\s+/g, ' ').slice(0, 60)}`); await page.context().close();
+  };
+  try { await Promise.all([mixed(), run('縦390', 390, 844), run('横844', 844, 390), other()].map(p => p.catch(e => check('最後まで動く', false, String(e.message).split('\n')[0])))); }
   finally { await browser.close(); server.close(); }
   check('ページのエラーなし', !errors.length, errors.slice(0, 3).join(' / '));
   console.log(failed ? `\nNG ${failed}件` : '\nすべてOK'); process.exit(failed ? 1 : 0);
