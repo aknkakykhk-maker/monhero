@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), ROOT = pat
 let ng = 0; const ok = (name, cond, note = '') => { if (!cond) ng++; console.log(`${cond ? 'OK' : 'NG'} ${name}${note && !cond ? ` (${note})` : ''}`); };
 const data = fs.readFileSync(path.join(ROOT, 'monster-hero/data/ally-monsters.js'), 'utf8'), at = data.indexOf('const HERO_ATK_NAMES = {'), end = data.indexOf('\n};', at);
 const ctx = { console, FLORIEL_OPEN: true, BEAT_QUEST_ARM_TECH_NAMES: { sword: '切り返し' } }; vm.createContext(ctx);
-vm.runInContext(`${data.slice(at, end + 3)}\n${read('39-beat-quest-arm-moves.jsx')}\nthis.Z = { HERO_ATK_NAMES, BEAT_QUEST_ARM_MOVES, BEAT_QUEST_ARM_MOVE_FORMS, BEAT_QUEST_ARM_MOVE_UP, BEAT_QUEST_ARM_STEPS, BEAT_QUEST_ARM_STEP_AT, BEAT_QUEST_ARM_MOVE_FROM, beatQuestArmMoveFrom, beatQuestArmMoveName };`, ctx);
+vm.runInContext(`${data.slice(at, end + 3)}\n${read('39-beat-quest-arm-moves.jsx')}\nthis.Z = { HERO_ATK_NAMES, BEAT_QUEST_ARM_MOVES, BEAT_QUEST_ARM_MOVE_FORMS, BEAT_QUEST_ARM_MOVE_UP, BEAT_QUEST_ARM_STEPS, BEAT_QUEST_ARM_STEP_AT, BEAT_QUEST_ARM_MOVE_FROM, BEAT_QUEST_ARM_LINE_NAMES, beatQuestArmMoveFrom, beatQuestArmMoveName };`, ctx);
 const Z = ctx.Z, sps = Object.keys(Z.HERO_ATK_NAMES), F = Z.BEAT_QUEST_ARM_MOVE_FORMS, bad = [], same = [];
 ok('技の名前を持つ子の全部に表がある', sps.length === 31 && sps.every((s) => Z.BEAT_QUEST_ARM_MOVES[s]), sps.filter((s) => !Z.BEAT_QUEST_ARM_MOVES[s]).join());
 // 固有技の名前は、その子の定義(ALL_PLAYER_MONSTERS の unique.names)から読む
@@ -29,10 +29,15 @@ ok('上の名前は、前と別の技', !same.length, same.join());
   const HELP = new Set(['桜もちの宴', 'もちもちガード', 'もちつき応援', '癒しの遠吠え', '群れの盾', '癒しのまなざし', '見切りの目', '目覚めの歌', 'はげましキッス', 'テレポート', '吸命の牙', '桜の花守り', 'たてがみの守り', '奮い立つ咆哮', '大しっぽ割り', '大べろガード']); // 舞台の振り付けがまだ無い技(今までの場面で出る)。振り付けができたら、ここから外す
   for (const sp of ['Mocchi', 'Tiger', 'Suezo']) {
     const can = F.filter((f) => Q.beatQuestArmCan(sp, f)), rows = Object.entries(S[sp] || {}); if (rows.length !== can.length || can.some((f) => !S[sp][f]) || rows.some(([, v]) => ![3, 4].includes(v.split('|').length))) lack.push(sp);
-    const all = [...Q.beatQuestOwnTechs(sp).map((t) => t.name), ...gift.filter((f) => !can.includes(f)).map((f) => Z.beatQuestArmMoveName(sp, f, 1)), ...rows.flatMap(([, v]) => v.split('|'))]; twin.push(...all.filter((x, i) => all.indexOf(x) !== i).map((x) => `${sp} ${x}`));
+    const all = [...Q.beatQuestOwnTechs(sp).map((t) => t.name), ...gift.filter((f) => !can.includes(f)).map((f) => Z.beatQuestArmMoveName(sp, f, 1)), ...rows.flatMap(([, v]) => v.split('|')), ...Object.values(Z.BEAT_QUEST_ARM_LINE_NAMES[sp]).flatMap((v) => v.split(/[/|]/))]; // 2つめ・3つめの系統(r1226-304)も入れる twin.push(...all.filter((x, i) => all.indexOf(x) !== i).map((x) => `${sp} ${x}`));
     const own = new RegExp(`\\n  ${sp}: \\['beat-quest-[a-z]+', '([^']+)'`).exec(bout)[1].split(' '), near = new RegExp(`\\n  ${sp.toLowerCase()}: '([^']+)'`).exec(bout)[1].split(' ').map((x) => x.split('>')[0]);
     for (const n of all) { const m = Z.beatQuestArmMoveFrom(sp, n); if (!own.includes(m) && !near.includes(m) && !HELP.has(m)) still.push(`${sp} ${n}`); }
     for (const n of Object.keys(Z.BEAT_QUEST_ARM_MOVE_FROM[sp])) if (!all.includes(n)) still.push(`${sp} ${n}(使っていない)`);
+  }
+  { // 系統の名前と数字の表(39-beat-quest-arm.jsx)がそろう・使える武器だけ・9文字まで(幅320pxの札で字が 9.5px を割らない)
+    const odd = [], kinds = Q.BEAT_QUEST_ARM_LINE_KIND; for (const sp of ['Mocchi', 'Tiger', 'Suezo']) { const N = Z.BEAT_QUEST_ARM_LINE_NAMES[sp], R = Q.BEAT_QUEST_ARM_LINES[sp], can = F.filter((f) => Q.beatQuestArmCan(sp, f)); if (Object.keys(N).sort().join() !== can.slice().sort().join() || Object.keys(R).sort().join() !== can.slice().sort().join()) odd.push(`${sp} 武器`);
+      for (const f of can) { const l = N[f].split('/'); if (l.length !== R[f].length || l.length !== kinds[f].split('|').length - 1 || l.some((x) => x.split('|').length !== 2)) odd.push(`${sp} ${f}`); for (const n of [...l.flatMap((x) => x.split('|')), ...S[sp][f].split('|')]) if ([...n].length > 9) odd.push(n); l.forEach((x, i) => { const [a, b] = x.split('|'); if ([1, 2, 3, 14].map((t) => Z.beatQuestArmMoveName(sp, f, t, i + 2)).join() !== [a, a, b, b].join()) odd.push(`${sp} ${f} ${i + 2}`); }); } }
+    ok('系統の名前と数字がそろう・9文字まで', !odd.length, odd.join(' / '));
   }
   ok('体験版の3体は、使える武器の全部に段ごとの名前がある', !lack.length, lack.join()); ok('元の技・お話の武器・ほかの武器の、どの段とも名前が重ならない', !twin.length, twin.join(' / ')); ok('新しい名前の動きが、その子にある', !still.length, still.join(' / '));
   const at = (t) => Z.beatQuestArmMoveName('Mocchi', 'greatsword', t); ok('いちばん弱い大剣はモッチ砲・Ⅲ・Ⅶ・Ⅺで次の技・3つの物は3つ目のまま', [1, 2, 3, 6, 7, 10, 11, 14].map(at).join() === 'モッチ砲,モッチ砲,大モッチ砲,大モッチ砲,超モッチ砲,超モッチ砲,超モッチ砲ゴッド,超モッチ砲ゴッド' && Z.beatQuestArmMoveName('Mocchi', 'bell', 14) === '満開桜の大宴会' && at(undefined) === 'モッチ砲');

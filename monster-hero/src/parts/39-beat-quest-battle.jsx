@@ -826,7 +826,7 @@ const beatQuestFxShort = (fx) => {
   if (fx.atk) out.push(`攻撃+${p(fx.atk)}`);
   if (fx.hp) out.push(`ライフ+${p(fx.hp)}`);
   if (fx.guardUp) out.push(`防御+${p(fx.guardUp)}`);
-  if (fx.streak) out.push('連打の手甲');
+  if (fx.streak) out.push('連打の指ぬき');
   if (fx.gamble) out.push('賭けの指輪');
   if (fx.chain) out.push('打楽器の組');
   if (fx.healer) out.push('癒しの花');
@@ -2068,7 +2068,7 @@ const beatQuestPreLogText = (log) => {
 const BEAT_QUEST_SUPPORT_TEXT = Object.freeze({ heal: '全員のライフ 最大+30%', guts: '全員のガッツ 最大+40', cheer: '全員の次の攻撃 最大+30%', guard: '次に受ける攻撃の防御 最大×2', wind: '味方の素早さを上げる', mend: '味方のライフとガッツを回復' });
 // 種類は種類の表(BEAT_QUEST_TECH_KINDS・社長 12/14「わざごとに管理」)から。ガッツ・守りは強化と同じ紫の板
 const BEAT_QUEST_ACT_TONE = Object.freeze({ atk: 'atk', heal: 'heal', buff: 'buff', guts: 'buff', guard: 'buff', debuff: 'debuff' });
-const BEAT_QUEST_HELP_SORT = Object.freeze({ bell: 'heal', flute: 'heal', fan: 'guard' }); // 味方だけを助ける武器の技の絵
+const BEAT_QUEST_HELP_SORT = Object.freeze({ bell: 'heal', flute: 'heal', fan: 'guard', gauntlet: 'guard', tome: 'guard' }); // 味方だけを助ける武器の技の絵
 const beatQuestActTone = (t) => BEAT_QUEST_ACT_TONE[t && t.help ? BEAT_QUEST_HELP_SORT[t.form] : typeof beatQuestTechSort === 'function' ? beatQuestTechSort(t) : 'atk'] || 'atk';
 const BQB_INK = { stroke: '#1b0f05', strokeWidth: 1.6, strokeLinejoin: 'round' };
 const BEAT_QUEST_ACT_ICON = Object.freeze({
