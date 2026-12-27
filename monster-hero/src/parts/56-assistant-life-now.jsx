@@ -5,14 +5,14 @@
 const assistantLifeNowOn = () => typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.assistantLifeNowHouse === true && homeRefreshOn();
 
 // 絵に出す人を決める。{ kind, ids, place, sleep }
-//   group … 一緒にいる組(まだ見ていない組が先。主ボタンが見る組と同じ)/ solo … 組が無い時の1人(部屋で起きている → 出かけている → 寝ている)/ empty … 声をかけられる助手がだれもいない
+//   group … 一緒にいる組(まだ見ていない組が先。主ボタンが見る組と同じ)/ solo … 組が無い時の1人(部屋で起きている → 出かけている → 寝ている → けんかで距離をおいている)/ empty … 声をかけられる助手がだれもいない
 const assistantLifeNowCast = (life, ids, unwatched, { away = () => false, ok = () => true } = {}) => {
   const g = (unwatched || [])[0] || ((life && life.groups) || [])[0];
   if (g && g.ids.length > 1) return { kind: 'group', ids: g.ids, place: g.place || 'home', sleep: false };
   const solo = Object.entries((life && life.solo) || {}).filter(([id]) => ids.includes(id) && ok(id) && !away(id));
-  const rank = ([, s]) => (s.doing === 'sleep' ? 3 : s.place !== 'home' ? 2 : s.reason === 'lonely' ? 0 : 1);
+  const rank = ([, s]) => (s.reason === 'distance' ? 4 : s.doing === 'sleep' ? 3 : s.place !== 'home' ? 2 : s.reason === 'lonely' ? 0 : 1);
   const one = solo.sort((a, b) => rank(a) - rank(b))[0];
-  return one ? { kind: 'solo', ids: [one[0]], place: one[1].place || 'home', sleep: one[1].doing === 'sleep' } : { kind: 'empty', ids: [], place: 'home', sleep: false };
+  return one ? { kind: 'solo', ids: [one[0]], place: one[1].place || 'home', sleep: one[1].doing === 'sleep', distant: one[1].reason === 'distance' } : { kind: 'empty', ids: [], place: 'home', sleep: false };
 };
 // 2人の次の写真(いまある友情Lv の写真)。何組か渡すと、いちばん近い組。{ pair, title, left, rate, have } / 全部そろっていれば title は null
 const assistantLifeNowPhoto = (peerSt, pairs) => {
@@ -92,6 +92,7 @@ function AssistantLifeNowHouse({ land, life, ids, metSet, look, peerSt, nameOf, 
   //   読まないと、この画面から開いた部屋に「修行を見る・応援する」やマスモンが出ない(2026-12-27)
   useAssistantMasmonSave(); useAssistantLifeGiftState(); useAssistantLifeLayoutState();
   const [view, setView] = React.useState('now'); // 'now' 今のふたり / 'rooms' みんなの部屋(家の断面図)
+  React.useLayoutEffect(() => { const m = document.querySelector('[data-lfn] [data-alu-main]'); if (m) m.scrollTop = 0; }, [view]); // 「みんなの部屋」も「今のふたり」も、いちばん上から開く(下へ送った位置を引き継がない)
   const [pick, setPick] = React.useState(null); // 'talk' | 'play' … だれの部屋へ行くか
   const [album, setAlbum] = React.useState(null);
   const friend = useAssistantLifeFriendState();
@@ -103,9 +104,10 @@ function AssistantLifeNowHouse({ land, life, ids, metSet, look, peerSt, nameOf, 
   const cast = assistantLifeNowCast(life, ids, unwatched, { away: awayFriend, ok: partnerOk }), one = cast.kind === 'solo' ? cast.ids[0] : null;
   const count = cast.ids.length, name = cast.kind === 'empty' ? 'みんなおでかけ中' : assistantLifeTypedGroupName(cast, nameOf);
   const place = cast.kind === 'empty' ? '助手の家' : cast.sleep ? 'おやすみ中' : cast.place === 'home' ? (one ? '部屋' : `${nameOf(assistantLifeHostOf(cast.ids))}の部屋`) : assistantLifePlaceShow(cast.place);
-  const size = `${h < 760 ? 'low' : ''}${w < 356 ? ' thin' : ''}${w > h && w < 700 ? ' slim' : ''}`; // 背の低い画面・細い画面は、余白を詰める(回した横は、回した器の大きさで決まる)
+  // tight … 横で、中身を置ける高さが270pxより低い時(🔄横は下に HOME のメニューも出る・667×375 や 568×320 の横)。4段が送らずに全部見えるように、すきまを詰める
+  const size = `${h < 760 ? 'low' : ''}${w < 356 ? ' thin' : ''}${w > h && w < 700 ? ' slim' : ''}${w > h && mainH > 0 && mainH < 270 ? ' tight' : ''}${w > h && w < 620 ? ' mini' : ''}`; // 背の低い画面・細い画面は、余白を詰める(回した横は、回した器の大きさで決まる)
   const go = (k) => { setView('now'); setPick(null); if (k !== 'house') onTab(k); };
-  const frame = { tab, tabs, onTab: go, wideMin: 600, 'data-assistant-life-typed-house': '1', 'data-lfn': view, 'data-lfn-size': size };
+  const frame = { tab, tabs, onTab: go, wideMin: 560, 'data-assistant-life-typed-house': '1', 'data-lfn': view, 'data-lfn-size': size };
   if (view === 'rooms') return (
     <AluFrame {...frame} title="みんなの部屋" onBack={() => setView('now')} backProps={{ 'data-assistant-life-close': undefined, 'data-lfn-rooms-back': '' }} scene={(box) => <LfnHouseFill key={`${w}x${h}`} box={box} scene={houseScene}/>} overlay={overlay}>
       <div className="lfn-panel" data-lfn-panel><style>{LFN_CSS}</style>
@@ -118,6 +120,7 @@ function AssistantLifeNowHouse({ land, life, ids, metSet, look, peerSt, nameOf, 
   // 主ボタン: 組がいれば「見る」、1人なら「話す」、だれもいなければ部屋へ
   const seen = cast.kind === 'group' && !unwatched.length;
   const main = cast.kind === 'group' ? { label: seen ? '次の時間に見られます' : `${count}人を見る`, gain: seen ? '' : '友情+', on: onWatch, off: seen, act: 'watch' }
+    : one && cast.distant ? { label: 'いまは声が届きません', gain: '', off: true, act: 'talk' } // 部屋の「話す」と同じ決まり(けんかで距離をおいている間は話せない)
     : one ? { label: cast.sleep ? 'そっと話しかける' : `${nameOf(one)}と話す`, gain: '仲良し度+', on: () => onInvite(one), act: 'talk' }
       : { label: 'みんなの部屋', gain: '', on: () => setView('rooms'), act: 'rooms' };
   const goBtn = <PlateButton tone="pink" wide className="lfn-go" disabled={!!main.off} gain={main.gain} onClick={main.on} data-alu-go data-assistant-life-today-act={main.act}>{main.label}</PlateButton>;
@@ -183,7 +186,7 @@ ${RF_H} [data-lfn] .alu-main>.alu-scene.alu-scene{border:0;border-radius:0;margi
 ${RF_H} [data-lfn="rooms"]:not([data-alu-wide]) .alu-main>.alu-scene{flex:1 0 auto;display:flex;align-items:center;justify-content:center}
 ${RF_H} [data-lfn] .alu-main>.lfn-panel.lfn-panel{flex:none;margin:0!important}
 ${RF_H} [data-lfn="now"]:not([data-alu-wide]) .alu-main>.alu-scene.alu-scene{flex:0 0 calc(100% - var(--lfn-panel) - var(--lfn-peek,38px))!important;min-height:150px!important}
-[data-lfn-size~="low"]{--lfn-peek:26px}
+[data-lfn-size~="low"]{--lfn-peek:26px}[data-alu-wide][data-lfn-size~="low"]{--lfn-peek:32px}
 ${RF_H} [data-lfn="now"] .alu-main>.rfl-base{margin:0!important}
 .lfn-panel{display:grid;gap:11px;padding:12px 12px 10px;border-top:3px solid #e0ad45;background:linear-gradient(#2a1220a6,#1a0b1499)}
 .lfn-panel>style,.lfn-panel>:empty{display:none}
@@ -223,6 +226,8 @@ ${RF_H} [data-lfn][data-alu-wide] .alu-main>.lfn-panel.lfn-panel{margin:0 auto!i
 [data-lfn="now"][data-alu-wide] .lfn-panel.lfn-panel{min-height:calc(100% - var(--lfn-peek,38px))}[data-lfn="now"][data-alu-wide][data-lfn-size~="low"] .lfn-panel.lfn-panel{gap:7px;padding-block:6px}
 [data-lfn="now"] .lfn-panel{grid-template-columns:minmax(0,1fr)}[data-lfn="now"][data-alu-wide][data-lfn-size~="low"] button.lfn-photo.lfn-photo{display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:1px 8px;min-height:46px;box-sizing:border-box}[data-lfn="now"][data-alu-wide][data-lfn-size~="low"] button.lfn-photo>.hd{flex:1 1 100%}[data-lfn="now"][data-alu-wide][data-lfn-size~="low"] button.lfn-photo>small{flex:none}[data-lfn="now"][data-alu-wide][data-lfn-size~="low"] button.lfn-photo>i{flex:1 1 0;margin:0}
 ${RF_H} [data-lfn="now"][data-lfn-size~="slim"] .lfn-panel .lfn-go{min-height:44px}[data-lfn="now"][data-lfn-size~="slim"] .rfl-base .hd{gap:5px;padding-inline:8px;font-size:12px}[data-lfn="now"][data-lfn-size~="slim"] .rfl-base .hd small{font-size:10px}[data-lfn="now"] .rfl-base{grid-template-columns:minmax(0,1fr)}
+${RF_H} [data-lfn="now"][data-alu-wide][data-lfn-size~="tight"] .lfn-panel.lfn-panel{gap:1px;padding-block:1px}${RF_H} [data-lfn="now"][data-lfn-size~="tight"] .lfn-panel .lfn-go{min-height:44px}[data-lfn="now"][data-alu-wide][data-lfn-size~="tight"] button.lfn-photo.lfn-photo{min-height:44px;padding-block:2px}
+[data-lfn="now"][data-alu-wide][data-lfn-size~="mini"] .lfn-panel .letter img{display:none}[data-lfn="now"][data-alu-wide][data-lfn-size~="mini"] button.lfn-photo.lfn-photo{padding-inline:8px}[data-lfn="now"][data-alu-wide][data-lfn-size~="mini"] .lfn-photo b{font-size:13px}[data-lfn="now"][data-alu-wide][data-lfn-size~="mini"] .lfn-photo em{font-size:11px}[data-lfn="now"][data-alu-wide][data-lfn-size~="mini"] .lfn-photo big{font-size:16px}[data-lfn="now"][data-alu-wide][data-lfn-size~="mini"] .mhg-plate img{width:22px;height:22px}
 ${RF_H} [data-lfn="now"][data-alu-wide] .alu-main>.rfl-base{border-radius:0}
 ${RF_H} [data-lfn="now"][data-alu-wide] .alu-main>:not(.lfn-panel,.rfl-base){box-sizing:border-box;width:calc(100% - 24px);max-width:536px;margin:10px auto 0!important;flex:none}${RF_H} [data-lfn="now"][data-alu-wide] .alu-main>:last-child{margin-bottom:12px!important}
 [data-lfn-size~="low"] .lfn-panel{gap:9px;padding:9px 10px}${RF_H} [data-lfn-size~="low"] .lfn-panel .lfn-go{min-height:48px}[data-lfn-size~="low"] .lfn-photo.lfn-photo{padding:7px 10px 8px;gap:2px}
