@@ -235,7 +235,7 @@ const infra = async (browser) => {
     for (let i = 0; i < 20 && !(await atHome()); i++) {
       const res = page.locator('[data-raid-jack-result] button').filter({ hasText: /戻る|HOME|閉じる/ }).first();
       if (await res.isVisible().catch(() => false)) { await res.dispatchEvent('click').catch(() => {}); await page.waitForTimeout(900); continue; }
-      if (!(await clickText('^(HOME|ホーム|ホームへ|HOMEへ戻る|ホームに戻る)$')) && !(await clickText('^(閉じる|とじる|OK|あとで)$')) && !(await clickText('^(← ?)?(戻る|もどる)$|^←$|^(モード選び|HOME|ホーム)へ戻る$'))) {
+      if (!(await clickText('^(HOME|ホーム|ホームへ|ホームへ戻る|ホームに戻る)$')) && !(await clickText('^(閉じる|とじる|OK|あとで)$')) && !(await clickText('^(← ?)?(戻る|もどる)$|^←$|^(モード選び|HOME|ホーム)へ戻る$'))) {
         await page.evaluate(() => { const b = [...document.querySelectorAll('button')].filter((x) => x.offsetParent && !x.disabled).map((x) => [x, x.getBoundingClientRect()]).filter(([, r]) => r.top < 120 && r.left < 120 && r.width > 0).sort((a, c) => a[1].top - c[1].top)[0]; if (b) b[0].click(); }).catch(() => {});
       }
       await page.waitForTimeout(800);
@@ -520,7 +520,7 @@ const infra = async (browser) => {
         }
         if (!done && !crashed) {
           await page.locator('[data-battle-menu-button]').first().dispatchEvent('click').catch(() => {}); await page.waitForTimeout(700);
-          await clickText('^あきらめる$'); await page.waitForTimeout(900); await clickText('^降参する$'); await page.waitForTimeout(2500);
+          await clickText('^あきらめる$'); await page.waitForTimeout(900); await clickText('^(あきらめる|降参する)$'); await page.waitForTimeout(2500);
         }
         const foe = await page.evaluate(() => [...document.querySelectorAll('img')].map((im) => (im.currentSrc || im.src).match(/enemies\/([^/?]+)/)).filter(Boolean).map((m) => m[1]).filter((v, k, a) => a.indexOf(v) === k).join(',')).catch(() => '');
         await mark(`${i}戦目の結果(${foe.slice(0, 24)})`);

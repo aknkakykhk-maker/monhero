@@ -75,7 +75,9 @@ const CLIMAX = 'ヒーローズファイナルで、ヒーローになる';
       for (let k = 0, n = await bs.count(); k < n; k++) {
         const b = bs.nth(k);
         const inside = await b.evaluate((el) => !!el.closest('[data-event-story],[data-monsuc-story-skip-notice]')).catch(() => true);
-        if (!inside && await b.isVisible().catch(() => false)) { await b.dispatchEvent('click').catch(() => {}); break; }
+        // 窓の裏に隠れたボタン(HOME の「遠征 始める」など)は、人の指では押せないので押さない
+        const front = await b.evaluate((el) => { const r = el.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!top && (el === top || el.contains(top)); }).catch(() => false);
+        if (!inside && front && await b.isVisible().catch(() => false)) { await b.dispatchEvent('click').catch(() => {}); break; }
       }
       await page.waitForTimeout(500);
     }

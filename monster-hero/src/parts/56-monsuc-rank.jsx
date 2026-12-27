@@ -600,7 +600,7 @@ function MonsucRankLineageSheet({ lineages, tab, lineage, q, setQ, onPick, onClo
   const allSel = tab === 'all';
   // 同じ字だけの行が並ぶので、行の頭にその血統の顔(図鑑と同じ lineageIconUrl)を置く。説明は1行(束8 r1206-011・ui-rules §0b-1・6)
   const iconOf = (l) => (typeof lineageIconUrl === 'function' && typeof MONSTER_LINEAGES !== 'undefined' && MONSTER_LINEAGES && MONSTER_LINEAGES[l] ? lineageIconUrl({ id: l, ...MONSTER_LINEAGES[l] }) : null);
-  return <PickerSheet title="血統を選ぶ" note="血統は 種類のまとまりです" accent="border-amber-400"
+  return <PickerSheet title="血統を選ぶ" note="血統は 種類のまとまりです"
     search={q} onSearch={setQ} searchPlaceholder="血統を名前で探す" onClose={onClose} dataPicker="monsuc-rank-lineage">
     <div className="flex flex-col gap-1.5">
       {allShown && <button type="button" onClick={() => onPick(null)} aria-pressed={allSel}
@@ -704,8 +704,8 @@ function MonsucRankScreen({ onBack }) {
     </div>
     <div className="px-3 pt-2">
       <div className="relative overflow-hidden rounded-[14px] border-2" style={{ aspectRatio: '2.6 / 1', maxHeight: '22vh', borderColor: '#fde68a', background: '#3b2a6b', boxShadow: '0 4px 0 #2a1d52' }} data-monsuc-rank-hero>
-        {/* 絵は縦長(1080×1920)。金の印と客席が入る所だけ見せる(上へ 13% ずらす。幅で変わらないよう割合で) */}
-        <img src="images/success/scenes/venue-hero.png" alt="" draggable={false} className="absolute left-0 top-0 w-full h-auto max-w-none" style={{ transform: 'translateY(-13%)' }} />
+        {/* 絵は縦長(900×1500)。門と金の像と客席が入る所だけ見せる(上へ 28% ずらす。幅で変わらないよう割合で) */}
+        <img src="images/success/venues/hero.webp" alt="" draggable={false} className="absolute left-0 top-0 w-full h-auto max-w-none" style={{ transform: 'translateY(-28%)' }} />
         <div className="absolute inset-x-0 bottom-0 truncate px-2 py-1 text-center text-[11px] font-black text-white" style={{ background: '#0b0920cc' }}>育て終えたときの総合力で並びます</div>
       </div>
       <div className="mt-3">

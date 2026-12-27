@@ -141,10 +141,15 @@ function alwaysChecks() {
   catch { return []; }
 }
 const FORCE_CHECKS = [
+  // マスモンの詳細と固有技の強化は、画面を開いて見る検査が部品を名指ししないので、42-refresh-c.jsx だけを変えた #11023 で選ばれず、束で初めて赤になった(2026-12-26)
+  { re: /^monster-hero\/src\/parts\/(42-refresh-[cd]|63-unique-boost-sheet|66-screen-masu-fusion)\.jsx$/, checks: ['masu/unique-boost-screens-check.js'], why: 'マスモンの詳細・固有技の強化・合体の確認が、縦・横・回した横で潰れないか' },
   // 変更の多い束では、名前だけで当たった検査が上限からあふれる。#10956 の「曲の行が2行に増えて、縦320の地図のボタンが重なる」が、束の CI で回らずに main へ入った(2026-12-26)
+  // 新曲が入ったら、ビートクエストの技の演奏の曲のくじにも足す(2026-12-26 r1226-114)。足すか、外す理由を書くまで赤
+  { re: /^monster-hero\/(rhythm-charts\/|data\/rhythm-list\.js$|src\/parts\/39-beat-quest-(song-(beats|chart|pick)|turn)\.jsx$)|^tools\/mode\/(beat-quest-(song-|attack-onsets|beats\/)|song-files\/)/, checks: ['mode/beat-quest-song-beats-check.js', 'mode/beat-quest-song-chart-check.js'], why: '公開中の曲がビートクエストの曲のくじに有るか(外す理由が書いてあるか)・技の譜面が曲に合うか' },
   { re: /^monster-hero\/src\/parts\/80-screen-rhythm-quest\.jsx$|^tools\/mode\/beat-quest-orient-check\.js$/, checks: ['mode/beat-quest-orient-check.js'], why: 'ビートクエストの地図・装備・戦いのボタンが、縦・横・回した横の全部で押せるか' },
   // 助手の顔アイコンは、社長が選んだ切り方の表(face-icons-crops.json)のとおりに切った物だけ(2026-12-24 r1223-432・465)。顔・切り元の絵・表のどれを変えても回す
   { re: /^monster-hero\/images\/assistant\/(?:[a-z0-9-]+\/)?(?:face\/)?[a-z]+_[a-z]+\.(?:PNG|webp)$|^tools\/assistant\/face-icons-(crops\.json|cut\.py|cut-check\.js)$/, checks: ['assistant/face-icons-cut-check.js', 'assistant-face-check.js'], why: '助手の顔アイコンが、選んだ切り方の表のとおりか・顔が真ん中か' },
+  { re: /^monster-hero\/images\/(assistant\/face|breeder-icons|small-art\/assistant\/face)\/|^monster-hero\/src\/parts\/(15-face-fit|20-market-notices-help|41-home-refresh-battle|42-refresh-b|42-refresh-h)\.jsx$|^monster-hero\/data\/breeder\.js$|^tools\/(site-source\.html|assistant\/face-fit-(lib|check)\.js)$/, checks: ['assistant/face-fit-check.js'], why: '助手の顔の頭の大きさと位置がそろっているか・耳や王冠が切れていないか' },
   { re: /^tools\/ci\/no-production\.js$|^tools\/hooks\/no-production-env|^\.claude\/settings\.json$/, checks: ['hooks/no-production-env-check.js'], why: '直接打った検査も本番へ出ず、道具が無くても node が動くか' },
   { re: /^tools\/ci\/(no-production|block-production)|^monster-hero\/src\/parts\/26-supabase\.jsx$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['repo/no-production-check.js'], why: '検査が本番の Supabase へ通信を出さないか' },
   { re: /^\.github\/workflows\/compiled-check\.yml$|^tools\/repo\/live-age\.js$/, checks: ['repo/deploy-gate-check.js', 'repo/night-news-check.js'], why: '公開を飛ばす条件と、本番が古いままの知らせ' },
@@ -172,6 +177,7 @@ const FORCE_CHECKS = [
   { re: /^tools\/run-checks(-deps)?\.js$|^tools\/run-checks-(always|known-fail)\.json$/, checks: ['run-checks-select-check.js'], why: '--changed の選び方(漏れ・どこにも入らない検査)' },
   { re: /^tools\/(run-checks|wide-checks-merge|wide-checks-shard-check)\.js$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['wide-checks-shard-check.js'], why: '広い検査を台に分けても漏れ・重複が無い(--shard・まとめの道具・ワークフロー)' },
   // 起動の扉の絵の置き方と、画面の高さが短く測られる iPhone(2026-12-26 社長「タイトル上にずれてる」)
+  { re: /^tools\/site-source\.html$|^monster-hero\/src\/parts\/(13-bgm-and-rhythm-settings|17-release-changelog-login-missions|35-raid-xmas)\.jsx$|^monster-hero\/data\/(rhythm-event\.js|images\/(title-screen|home-background)-.+\.jpg)$|^tools\/boot\/season-art-check\.js$/, checks: ['boot/season-art-check.js'], why: '季節のタイトルとホームの絵が決めた時刻に替わる。起動の先読みと本体が同じ絵を選ぶ' },
   { re: /^tools\/site-source\.html$|^monster-hero\/src\/parts\/21-boot-door\.jsx$|^monster-hero\/data\/images\/title-screen-.+\.jpg$|^tools\/boot\/boot-door-fit-check\.js$/, checks: ['boot/boot-door-fit-check.js'], why: 'タイトル(円盤石の扉)で絵の上・題字・円盤石が切れない・重ならない。高さが短く測られた iPhone でも下に黒い帯が残らない' },
   // モンヒロビートの重さ(2026-11-21 r1119-058 社長「モンビーは重さチェックもちゃんとしたほうがいい」)。本物の演奏画面を CPU を遅くして測り、origin/main より止まりが増えたら NG
   { re: /^monster-hero\/src\/parts\/(29-rhythm-screens|30-rhythm-play|58-screen-rhythm)\.jsx$|^tools\/mode\/rhythm-leave-leak-check\.js$/, checks: ['mode/rhythm-leave-leak-check.js'], why: 'モンヒロビートを出入り(曲えらび・演奏・やめる)したあと、HOME の DOM と監視が入る前より増えていないか(r1207-008)' },
@@ -211,6 +217,7 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/src\/parts\/(41-screen-ui|60-app|64-screen-masu-transcend-enhance|67-screen-pick|84-screen-card-battle)\.jsx$|^tools\/ui\/count-guard-.*\.js$/, checks: ['ui/count-guard-browser-check.js', 'boot/count-input-check.js'], why: '数の欄が空・0のまま決めるボタンを押しても、1個ぶんで決まらないこと(チケット・スキップ・AUTOの券・変換)' },
   { re: /^monster-hero\/src\/parts\/53-screen-gift-box\.jsx$|^tools\/ui\/gift-deadline-.*\.js$/, checks: ['ui/gift-deadline-browser-check.js'], why: 'ギフトの期限を開いたまままたいだとき・受け取れなかったときに、画面の数とボタンと知らせが合っていること' },
   { re: /^monster-hero\/src\/parts\/(14-audio|60-app)\.jsx$|^monster-hero\/audio\/se-ui-|^tools\/audio\/ui-se-kind-check\.js$/, checks: ['audio/ui-se-kind-check.js'], why: 'ボタンと画面の音11種類(種類の見分け・重ならない・遅れない・消音)' },
+  { re: /^monster-hero\/data\/mhsave-backup\.js$|^monster-hero\/src\/parts\/(21-boot-door|26-cloud-save|60-app)\.jsx$|^tools\/boot\/hiden-keep-check\.js$/, checks: ['boot/hiden-keep-check.js'], why: '秘伝のツール(別の公開ページ)の保存 lmf_ を、復元で古い内容に戻さない・消さない。前の入口が残っていない(r1226-123)' },
   { re: /^monster-hero\/data\/mhsave-backup\.js$|^monster-hero\/src\/parts\/(25-storage|26-cloud-save|60-app)\.jsx$|^tools\/boot\/restore-migration-marks-check\.js$/, checks: ['boot/restore-migration-marks-check.js'], why: '引き継ぎの復元: 古いバックアップの移し替え・端末の空きが足りないとき・戻した後の上書き' },
   { re: /^monster-hero\/src\/parts\/(35-raid-|36-raid-|39-raid-rhythm)[^/]*$|^tools\/mode\/raid-rhythm-give-back-check\.js$/, checks: ['mode/raid-rhythm-give-back-check.js'], why: '曲を読めず一度も始まらなかったレイドの回数が、1回だけ戻るか' },
   { re: /^monster-hero\/src\/parts\/(36-raid-|39-raid-rhythm|60-app)[^/]*$|^tools\/boot\/after-network-save-check\.js$/, checks: ['boot/after-network-save-check.js'], why: '通信のあとの保存で、待っている間に変わった記録を消さない・送れなくても自己ベストを残す' },
@@ -245,8 +252,9 @@ const FORCE_CHECKS = [
   // 保存キー(mh_*)は docs/spec/SAVE_DATA.md の一覧に載せる決まり。本体・データを触ったら必ず確かめる
   // (2026-10-12・新しいキーを一覧に書き忘れて main で落ちた。ファイル名の語では拾えない)
   { re: /^monster-hero\/(src\/parts\/.+\.jsx|data\/.+\.js|index\.html)$|^docs\/spec\/SAVE_DATA\.md$/, checks: ['boot/save-keys-check.js'], why: '保存キーが SAVE_DATA.md の一覧に載っているか' },
+  { re: /^monster-hero\/src\/parts\/(13-asset-source|13-bgm-and-rhythm-settings)\.jsx$|^tools\/(ci\/pages-songs|repo\/pages-songs-check)\.js$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['repo/pages-songs-check.js'], why: '公開物から外すのは、置き場に同じ中身がある曲だけか・最初に鳴る曲を残しているか' },
   { re: /^monster-hero\/(sw\.js|src\/parts\/13-asset-source\.jsx)$|^tools\/boot\/sw-audio-fallback-check\.js$/, checks: ['boot/sw-audio-fallback-check.js'], why: '同じ場所に無い曲を、sw.js が置き場から読んで返すか・読み先がページの側と同じか' },
-  { re: /^monster-hero\/(sw\.js|src\/parts\/(13-asset-source|14-audio|25-asset-cache)\.jsx)$|^supabase\/functions\/asset-sync\/|^docs\/sql\/game-assets\/|^tools\/boot\/asset-storage-check\.js$/, checks: ['boot/asset-storage-check.js'], why: '音源を Supabase の置き場から読む道(だめなら GitHub Pages・2回目は通信なし・中身の印の照合)と、写す側の関数の守り' },
+  { re: /^monster-hero\/(sw\.js|src\/parts\/(13-asset-source|14-audio|25-asset-cache)\.jsx)$|^supabase\/functions\/asset-sync\/|^docs\/sql\/game-assets\/|^tools\/boot\/asset-storage-check\.js$/, checks: ['boot/asset-storage-check.js --part base', 'boot/asset-storage-check.js --part stand-in'], why: '音源を Supabase の置き場から読む道(だめなら GitHub Pages・2回目は通信なし・中身の印の照合)と、写す側の関数の守り' },
   { re: /^monster-hero\/(sw\.js|src\/parts\/25-asset-cache\.jsx)$|^tools\/(build|stamp-version|stamp-game-build|build-asset-manifest)\.js$|^tools\/boot\/code-prefetch-check\.js$/, checks: ['boot/code-prefetch-check.js'], why: '新しい版を出したら必ず新しい本体が動くか(事前ダウンロードの JS・CSS)' },
   { re: /^(CLAUDE|AGENTS|README)\.md$|^docs\/|^\.claude\/skills\//, checks: ['rules-index-check.js'], why: 'ルールと資料' },
   // ページの拡大・見えている範囲のずれ(押した所と反応する所がずれる)。index.html の touch-action と 10-core.jsx の見張り(2026-11-11)
@@ -351,6 +359,9 @@ const FORCE_CHECKS = [
   // バトルの演出は「出す→待つ→消す」。ランを片付けると**消すほうへ到達しない**ので、
   // 片付けで捨て忘れると次のランの画面に残る(2026-09-20・誰もいない間合いに技名が出た)
   { re: /^monster-hero\/src\/parts\/60-app\.jsx$/, checks: ['battle/run-abandon-fx-check.js'], why: 'ランを片付けたときの演出' },
+  // 選ぶ画面の「メニュー → あきらめる」が、戦いの「あきらめる」と同じ中身か(2026-12-26)
+  { re: /^monster-hero\/src\/parts\/(42-refresh-run|60-app|67-screen-pick|68-screen-run-result|71-screen-battle)\.jsx$|^tools\/run\/run-menu-quit-check\.js$/,
+    checks: ['run/run-menu-quit-check.js'], why: '選ぶ画面の「メニュー」からあきらめたときの中身' },
   // バトル画面の重さ(2026-09-28)。飾りの CSS は 70-bootstrap に、見張りは 71-screen-battle にある。
   // 描き直しになる書き方・マスクは手元の速い端末では分からず、iPhone で熱くなってから気づく(2026-09-24〜25 に踏んだ)
   { re: /^monster-hero\/src\/parts\/(10-core|13-bgm-and-rhythm-settings|70-bootstrap|71-screen-battle)\.jsx$/,
@@ -794,6 +805,7 @@ function parseArgs(argv) {
     else if (a === '--save-times') opts.saveTimes = true;
     else if (a === '--serial') opts.serial = true;
     else if (a === '--lane') opts.lane = String(argv[++i] || '');
+    else if (a === '--queue') opts.queue = String(argv[++i] || '');
     else if (a === '--script') opts.scripts = (opts.scripts || []).concat(String(argv[++i] || '').split(',').filter(Boolean));
     else if (a.startsWith('--area=')) opts.areas.push(...a.slice(7).split(',').filter(Boolean));
     else if (!a.startsWith('--')) opts.areas.push(a);
@@ -1196,14 +1208,14 @@ function planLanes(commands, n, times = readTimes(), prShards = false, separateM
   const groups = new Map();
   metas.forEach((m, i) => { if (m.solo) return; const r = find(i); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(m); });
   // 重い組から、いちばん空いている組へ(LPT)
-  const lanes = Array.from({ length: n }, () => ({ commands: [], sec: 0 }));
+  const lanes = Array.from({ length: n }, () => ({ commands: [], groups: [], sec: 0 }));
   [...groups.values()].map(g => ({ g, sec: g.reduce((a, m) => a + m.sec, 0) })).sort((a, b) => b.sec - a.sec).forEach(({ g, sec }) => {
     const lane = lanes.reduce((min, l) => (l.sec < min.sec ? l : min), lanes[0]);
-    lane.commands.push(...g.map(m => m.c)); lane.sec += sec;
+    lane.commands.push(...g.map(m => m.c)); lane.groups.push({ commands: g.map(m => m.c), sec }); lane.sec += sec;
   });
   // 並びは元の順に戻す(領域ごとのまとまりを保つ)
   const order = new Map(commands.map((c, i) => [c, i]));
-  lanes.forEach(l => l.commands.sort((a, b) => order.get(a) - order.get(b)));
+  lanes.forEach(l => { l.commands.sort((a, b) => order.get(a) - order.get(b)); l.groups.forEach(g => g.commands.sort((a, b) => order.get(a) - order.get(b))); l.groups.sort((a, b) => order.get(a.commands[0]) - order.get(b.commands[0])); });
   const solo = metas.filter(m => m.solo).map(m => m.c);
   return { lanes: lanes.filter(l => l.commands.length), solo, soloSec: metas.filter(m => m.solo).reduce((a, m) => a + m.sec, 0) };
 }
@@ -1240,6 +1252,17 @@ function shardPlan(commands, n, times = buildShardTimes(commands), prShards = fa
   shards.forEach(sh => sh.commands.sort((a, b) => order.get(a) - order.get(b)));
   return shards;
 }
+// 台の中の組が、次に回す検査を1まとまりずつ取る。自分の分を先に取り、無くなったら、ほかの組の残りのうち見込みのいちばん長い物を取る。
+// 見込みと実際の差で、先に終わった組が最大11分遊んでいた(束86・2026-12-26)。同じポートを使う検査は1まとまりなので、分かれて同時に回ることはない。
+// 取った印は mkdir(同時に取りに来ても、1つの組だけが作れる)
+function* takeFromQueue(file, lane) {
+  const units = JSON.parse(fs.readFileSync(file, 'utf8')).map((u, i) => ({ ...u, i }));
+  const mine = units.filter(u => u.lane === lane), others = units.filter(u => u.lane !== lane).sort((a, b) => (b.sec - a.sec) || (a.i - b.i));
+  for (const u of [...mine, ...others]) {
+    try { fs.mkdirSync(`${file}.${u.i}`); } catch (e) { if (e.code === 'EEXIST') continue; throw e; }
+    yield* u.commands;
+  }
+}
 async function runParallel(commands, opts, wanted) {
   const { lanes, solo, soloSec } = planLanes(commands, opts.parallel, opts.prTimes || opts.localTimes);
   if (opts.plan) {
@@ -1253,15 +1276,16 @@ async function runParallel(commands, opts, wanted) {
   console.log(`検査 ${commands.length} 本を ${lanes.length} 組で同時に回す(見込み: ${lanes.map(l => Math.round(l.sec / 60) + '分').join(' / ')})・最後に1本ずつ ${solo.length} 本(${Math.round(soloSec / 60)}分)`);
   let server = null;
   if (opts.server) { server = await startServer(); console.log(`  (${server.note})`); }
+  const queue = path.join(tmp, 'queue.json');
+  fs.writeFileSync(queue, JSON.stringify(lanes.flatMap((l, lane) => l.groups.map(g => ({ lane, sec: g.sec, commands: g.commands })))));
   const runLane = (lane, idx) => new Promise((resolve) => {
-    const list = path.join(tmp, `lane${idx}.txt`), out = path.join(tmp, `lane${idx}.json`);
-    const args = [__filename, '--lane', String(idx), '--no-server', '--timeout', String(opts.timeoutSec), '--json', out, '--script', lane.commands.join(','), ...(opts.recordKey ? ['--record-key', opts.recordKey] : [])];
+    const out = path.join(tmp, `lane${idx}.json`);
+    const args = [__filename, '--lane', String(idx), '--no-server', '--timeout', String(opts.timeoutSec), '--json', out, '--script', lane.commands.join(','), '--queue', queue, ...(opts.recordKey ? ['--record-key', opts.recordKey] : [])];
     const child = spawn(process.execPath, args, { cwd: REPO_ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
     let buf = '';
     const onData = (d) => { buf += d; let k; while ((k = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, k); buf = buf.slice(k + 1); if (/^(OK|NG|TIMEOUT|SKIP|MISSING)\s/.test(line)) console.log(`[組${idx + 1}] ${line}`); } };
     child.stdout.on('data', onData); child.stderr.on('data', () => {});
-    child.on('close', () => { let j = null; try { j = JSON.parse(fs.readFileSync(out, 'utf8')); } catch {} resolve(j ? j.results : lane.commands.map(c => ({ command: c, status: 'NG', sec: 0, output: '組が結果を返さなかった' }))); });
-    void list;
+    child.on('close', () => { let j = null; try { j = JSON.parse(fs.readFileSync(out, 'utf8')); } catch {} resolve(j ? j.results : []); });
   });
   let results = [];
   // 共有の配信は、1本ずつ回す番でも使い続ける。自分で配信を立てる検査の前だけ止め、閉じ切るまで待つ
@@ -1288,7 +1312,9 @@ async function runParallel(commands, opts, wanted) {
   const known = readKnownFail();
   try {
     const laneResults = await Promise.all(lanes.map(runLane));
-    results = (opts.reused || []).map(command => ({ command, status: 'OK', sec: 0, reused: true })).concat(laneResults.flat());
+    const byCommand = new Map(laneResults.flat().map(r => [r.command, r]));
+    // どの組が取ったかに関係なく、選んだ検査を1本ずつ照らす。結果の無い物は、組が途中で止まった物なので赤にする
+    results = (opts.reused || []).map(command => ({ command, status: 'OK', sec: 0, reused: true })).concat(lanes.flatMap(l => l.commands).map(c => byCommand.get(c) || { command: c, status: 'NG', sec: 0, output: '組が結果を返さなかった' }));
     // 自分で配信を立てる検査・時間を測る検査は、ほかが終わってから1本ずつ
     for (const command of solo) results.push(await runSolo(command, '1本ずつ'));
     // 同時に回して落ちたものは、もう一度だけ1本で回す。1本で通ったら「同時に回すと落ちる」として分けて出す(OK に数える)
@@ -1509,7 +1535,7 @@ async function main() {
   const known = readKnownFail();
   const started = Date.now();
   try {
-    for (const command of commands) {
+    for (const command of (opts.lane && opts.queue ? takeFromQueue(opts.queue, Number(opts.lane)) : commands)) {
       const meta = scriptMeta(command);
       let res;
       if (!meta.exists) res = { status: 'MISSING', sec: 0, output: '' };
@@ -1560,5 +1586,5 @@ function printGate(opts) {
 }
 
 // 選び方を見張る検査(run-checks-select-check.js)から読み込めるようにする。直接打ったときだけ回す
-module.exports = { changedFiles, keepVisualCompare, checkEnv, buildShardTimes, executionTimes, localTimes, nightlyOnly, NIGHT_LIST, NIGHTLY_ONLY_SEC, shardPlan, localParts, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, failureText, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, portsOfCheck, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
+module.exports = { changedFiles, keepVisualCompare, checkEnv, buildShardTimes, executionTimes, localTimes, nightlyOnly, NIGHT_LIST, NIGHTLY_ONLY_SEC, shardPlan, takeFromQueue, localParts, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, failureText, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, portsOfCheck, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
 if (require.main === module) main().catch(e => { console.error('NG: run-checks 自体が失敗:', e && e.stack || e); process.exit(2); });

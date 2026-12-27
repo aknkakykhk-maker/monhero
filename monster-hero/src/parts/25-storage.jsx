@@ -79,10 +79,14 @@ if (typeof window !== 'undefined') window.mhBlockStorageWrites = () => setStorag
 //   気づき方は2つ: ①ブラウザの合図(storage。自分が書いたときは来ない) ②裏から戻ったとき、最後に読み書きした中身と見比べる
 //   (スマホは裏の画面を眠らせるので、①が届かないことがある)
 const OTHER_TAB_WATCH_KEYS = Object.freeze(['mh_gold', 'mh_masu_mons', 'mh_owned_items', 'mh_breeder_xp', 'mh_breeder_points', 'mh_rhythm_event_points_v1']);
+// ほかの部品が見張りに足すキー(足すのは部品の読み込みの時に1回だけ)。見張り方は上の一覧と同じ
+const _otherTabMoreKeys = [];
+const watchOtherTabKey = (key) => { if (!OTHER_TAB_WATCH_KEYS.includes(key) && !_otherTabMoreKeys.includes(key)) _otherTabMoreKeys.push(key); };
+const otherTabWatched = () => [...OTHER_TAB_WATCH_KEYS, ..._otherTabMoreKeys];
 const OTHER_TAB_EVENT = 'mh-other-tab';
 const _lastSeenRaw = {};
 let _otherTabCheckNeeded = false; // 裏に回っていた。次に書く前か、戻ったときに見比べる
-const noteSeenRaw = (key, raw, wrote) => { if (OTHER_TAB_WATCH_KEYS.includes(key) && (wrote || !(key in _lastSeenRaw))) _lastSeenRaw[key] = raw; };
+const noteSeenRaw = (key, raw, wrote) => { if (otherTabWatched().includes(key) && (wrote || !(key in _lastSeenRaw))) _lastSeenRaw[key] = raw; };
 const isOtherTabAhead = () => _otherTabAhead;
 const markOtherTabAhead = () => {
   if (_otherTabAhead) return;
@@ -96,7 +100,7 @@ const checkOtherTab = () => {
   try {
     if (hasWinStorage()) return;
     // 保存が消えているだけ(null)は、よそで進んだのではない。書けなかったキーは、端末の中身が古くて当たり前なので見ない
-    if (OTHER_TAB_WATCH_KEYS.some((key) => { const raw = key in _lastSeenRaw && !_storageFailedKeys.has(key) ? window.localStorage.getItem(key) : null; return raw !== null && raw !== _lastSeenRaw[key]; })) markOtherTabAhead();
+    if (otherTabWatched().some((key) => { const raw = key in _lastSeenRaw && !_storageFailedKeys.has(key) ? window.localStorage.getItem(key) : null; return raw !== null && raw !== _lastSeenRaw[key]; })) markOtherTabAhead();
   } catch (_) { /* 読めないときは何もしない */ }
 };
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function' && typeof document !== 'undefined' && typeof document.addEventListener === 'function') {

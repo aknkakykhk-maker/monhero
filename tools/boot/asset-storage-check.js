@@ -68,15 +68,19 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applica
 const rangeOf = (req) => { const m = /^bytes=(\d+)-(\d+)$/.exec(req.headers.range || ''); return m ? { a: Number(m[1]), e: Number(m[2]) } : null; };
 const listen = (fn) => new Promise((ok) => { const s = http.createServer(fn); s.listen(0, '127.0.0.1', () => ok(s)); });
 
+// 2つに分けて同時に回せる(--part base / --part stand-in)。何も付けなければ全部
+const PART = process.argv.includes('--part') ? process.argv[process.argv.indexOf('--part') + 1] : '';
+if (!['', 'base', 'stand-in'].includes(PART)) { console.error(`NG: 知らない --part ${PART}`); process.exit(1); }
 async function gameSide() {
   console.log('② ゲーム(実ブラウザ)');
   const near = [], nearParts = [], far = [], reports = [];
-  let farMode = 'ok', nearAudio = true, reportReply = 'true';
+  let farMode = 'ok', nearAudio = true, songsOff = false, reportReply = 'true';
+  const { stay, re: SONG_RE } = require('../ci/pages-songs.js').config(fs.readFileSync(path.join(GAME, 'src/parts/13-asset-source.jsx'), 'utf8'));
   const page1 = await listen((req, res) => {
     const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '');
     const file = path.join(GAME, rel || 'index.html');
     if (rel.startsWith('audio/')) near.push(rel);
-    if (!file.startsWith(GAME) || !fs.existsSync(file) || fs.statSync(file).isDirectory() || (rel.startsWith('audio/') && !nearAudio)) { res.writeHead(404); res.end(); return; }
+    if (!file.startsWith(GAME) || !fs.existsSync(file) || fs.statSync(file).isDirectory() || (rel.startsWith('audio/') && !nearAudio) || (songsOff && SONG_RE.test(rel) && !stay.includes(rel))) { res.writeHead(404); res.end(); return; }
     const part = rel.startsWith('audio/') && rangeOf(req);
     if (part) { const b = fs.readFileSync(file); nearParts.push(rel); res.writeHead(206, { 'Content-Type': 'audio/mpeg', 'Content-Length': part.e - part.a + 1, 'Content-Range': `bytes ${part.a}-${part.e}/${b.length}` }); res.end(b.subarray(part.a, part.e + 1)); return; }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
@@ -114,17 +118,20 @@ async function gameSide() {
   });
   const base = `http://127.0.0.1:${page1.address().port}/`, farBase = `http://127.0.0.1:${store.address().port}/`;
   const browser = await chromium.launch({ ...(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}), args: ['--autoplay-policy=no-user-gesture-required'] });
-  const test = { mode: 'supabase', host: '127.0.0.1', base: farBase, report: `${farBase}report`, headMs: 700, stallMs: 700, restMs: 0, reportMs: 200 };
+  const test = { mode: 'supabase', pages: 'all', host: '127.0.0.1', base: farBase, report: `${farBase}report`, headMs: 700, stallMs: 700, restMs: 0, reportMs: 200 };
   const errors = [];
   // more が null なら差し替えなし(ふだんの設定のまま)
   const open = async (context, more = {}) => {
     const page = await context.newPage();
     page.on('pageerror', (e) => errors.push(String(e)));
+    let last = Date.now(), ui = false; page.on('request', (q) => { if (/\/audio\//.test(q.url())) { last = Date.now(); ui = ui || /\/audio\/se-ui-/.test(q.url()); } });
     if (more) await page.addInitScript((t) => { window.__mhAssetSourceTest = t; }, { ...test, ...more });
     await page.goto(`${base}index.html`, { waitUntil: 'load' });
     await page.waitForFunction(() => typeof MH_ASSET_NET !== 'undefined' && typeof ASSET_CACHE !== 'undefined' && navigator.serviceWorker.controller, null, { timeout: 90000 });
     if (more && more.wait === false) return page;
-    await page.waitForTimeout(1500); // 起動のときに鳴らす曲を読み終える
+    // 起動のときに鳴らす曲と、その後にまとめて読むボタンの音(se-ui-)を頼み終えて、1.5秒静かになるまで待つ。
+    // 前は1.5秒だけ待っていて、混んだ台ではボタンの音が後から届き、演奏の曲の数に混ざって赤になった(2026-12-27)
+    const from = Date.now(); while (Date.now() - from < 30000 && !(ui && Date.now() - last > 1500)) await page.waitForTimeout(100);
     near.length = 0; far.length = 0;
     return page;
   };
@@ -145,7 +152,85 @@ async function gameSide() {
   const song = 'monster_hero_theme';
   const TOP = Object.keys(manifest.files).filter((p) => p.startsWith('audio/bgm-')).sort((a, b) => manifest.files[b].size - manifest.files[a].size)[0];
   const small = Object.keys(manifest.files).filter((p) => p.startsWith('audio/bgm-')).sort((a, b) => manifest.files[a].size - manifest.files[b].size);
+  // 公開物から外した後の形。「代わりの曲」の所は --part stand-in
+  const FEW = { pages: 'few', alone: { headMs: 700, stallMs: 700 }, restMs: 600000 };
+  const longs = ['audio/bgm-megalovania-sans.mp3', 'audio/bgm-saudade.mp3'].filter((p) => manifest.files[p] && !stay.includes(p));
+  const standInSide = async () => {
+    // 代わりの曲から、頼んだ曲へ自分で戻る(2026-12-27)。鳴っている音は、始めた物と止めた物を全部数えて見る
+    const c16 = await browser.newContext(); farMode = '404'; songsOff = true;
+    const page = await open(c16, FEW);
+    await page.evaluate(() => {
+      const P = AudioBufferSourceNode.prototype, start = P.start, stop = P.stop, live = new Set(), log = [];
+      const mark = (b) => { const d = b && b.duration > 5 && b.getChannelData(0); let n = 0; if (d) for (let i = 0; i < d.length; i += 97) n += Math.abs(d[i]); return d ? n.toFixed(2) : null; };
+      P.start = function (...a) { const m = mark(this.buffer); if (m) { const e = { node: this, m }; live.add(e); log.push(m); this.addEventListener('ended', () => live.delete(e)); } return start.apply(this, a); };
+      P.stop = function (...a) { for (const e of live) if (e.node === this) live.delete(e); return stop.apply(this, a); };
+      const homes = new Set(); // 代わりの曲として鳴った音の印(区切って鳴る曲は、区切りごとに印が違う)
+      // 代わりの曲を下げ始めた時刻と、その音量のつまみを控える
+      const ramp = AudioParam.prototype.linearRampToValueAtTime; AudioParam.prototype.linearRampToValueAtTime = function (v, t) { if (v === 0 && window.__fadeOn) window.__fade = { at: performance.now(), param: this }; return ramp.call(this, v, t); };
+      window.__snd = { now: () => { const p = window.__mhAudioDebug().playing[0] || {}, on = [...live].map((e) => e.m); if (p.standIn) on.forEach((m) => homes.add(m)); return { on, home: !!p.standIn, left: !p.standIn && on.some((m) => homes.has(m)), kind: p.kind || null, key: Audio_.currentBgmKey(), n: log.length }; }, since: (n) => log.slice(n) };
+    });
+    const ids = await page.evaluate((list) => list.map((p) => (BGM_TRACKS.find((t) => t.src === p) || {}).id).filter(Boolean), small.filter((p) => !stay.includes(p) && !/title/.test(p)));
+    // was のあとに、鳴らし直しも割り込みもしていないか。区切って鳴る曲は次の区切りが足されるので、同じ区切りが2回鳴った・HOME の曲が混ざった・別の曲になった、で見る
+    const calmAfter = async (was, seen = was.on) => { const v = await now(), more = [...seen, ...await page.evaluate((n) => window.__snd.since(n), was.n)]; return { ok: real(v) && v.kind === was.kind && v.key === was.key && new Set(more).size === more.length, more, v }; };
+    const idOf = (src) => page.evaluate((s) => BGM_TRACKS.find((t) => t.src === s).id, src), wait = (ms) => page.waitForTimeout(ms);
+    const ask = (id, waits) => page.evaluate(async ([k, w]) => { window.__mhTestStandInWaits = w; await Audio_.playBGM(k); await new Promise((r) => setTimeout(r, 200)); return window.__snd.now(); }, [id, waits]);
+    const now = () => page.evaluate(() => window.__snd.now()), real = (v) => v.on.length === 1 && !v.home && !v.left; // real … 代わりでない曲が1つだけ鳴っている
+    const until = async (ok, ms = 12000) => { const t = Date.now(); let v; do { v = await now(); if (ok(v)) return v; await wait(100); } while (Date.now() - t < ms); return v; };
+    const [A, B, ...gone5] = ids.slice(5), LONG = await idOf(longs[0]), OFF = [600000];
+    const homeOn = (await ask('original_home', OFF)).on, battle = await ask('original_battle', OFF);
+    let s = await ask(A, OFF); far.length = 0;
+    check('代わりの曲: 読めない間は HOME の曲が1つだけ鳴る', real(battle) && s.home && s.on.length === 1 && s.on[0] === homeOn[0], JSON.stringify({ homeOn, battle, s }));
+    await page.evaluate(async (k) => { for (let i = 0; i < 6; i++) { Audio_.setBgmVolume(40 + i); await Audio_.playBGM(k); await new Promise((r) => setTimeout(r, 60)); } }, A); s = await now();
+    check('代わりの曲: 音量を変えても・同じ曲を頼み直しても、取りに行かず、鳴らし直さない', far.length === 0 && s.home && s.on.length === 1, `置き場 ${far.length}・${JSON.stringify(s)}`);
+    far.length = 0; await page.evaluate(async ([a, b]) => { for (let i = 0; i < 6; i++) { Audio_.preloadBGM(a); Audio_.preloadBGM(b); await new Promise((r) => setTimeout(r, 80)); } }, [A, gone5[0]]);
+    check('代わりの曲: 先読みを何度頼まれても、鳴らしている曲は取りに行かず、ほかの読めない曲は1回だけ', far.length === 1, `置き場 ${far.length}`);
+    await ask('original_battle', OFF); far.length = 0; await ask(A, [500, 500, 500]); const firstAsk = far.length; await wait(4500); s = await now();
+    check('代わりの曲: 取り直しは決めた回数まで', far.length - firstAsk === 3 && s.home, `はじめ ${firstAsk}・取り直し ${far.length - firstAsk}`);
+    farMode = 'ok'; far.length = 0; await page.evaluate(() => { for (let i = 0; i < 4; i++) window.dispatchEvent(new Event('online')); });
+    s = await until(real);
+    check('代わりの曲: 通信が戻れば、使い切ったあとでも1回だけ取り直し、頼んだ曲へ替わる(重ならない)', real(s) && s.key === A && far.length === 1, `${JSON.stringify(s)}・置き場 ${far.length}`);
+    farMode = '404'; await ask('original_battle', OFF); s = await ask(B, [700, 700, 700, 700, 700, 700]); const before = s.home; farMode = 'ok';
+    s = await until(real); await wait(1500); const calm = await calmAfter(s);
+    check('代わりの曲: 触らなくても、つながれば頼んだ曲へ替わり、そのあとは鳴らし直さない', before && real(s) && s.key === B && calm.ok, JSON.stringify({ s, calm }));
+    farMode = '404'; await ask('original_battle', OFF); const longFirst = (await ask(LONG, [700, 700, 700, 700, 700, 700])).home; farMode = 'ok';
+    s = await until((v) => v.on.length > 0 && !v.home && !v.left);
+    check('代わりの曲: 長い曲へも替わる(HOME の曲は残らない)', longFirst && s.on.length > 0 && !s.home && !s.left && s.key === LONG, JSON.stringify({ longFirst, s }));
+    // 替えるために下げている0.8秒の途中で、音量を変える・消音する(2026-12-27 ぽっけの指摘)
+    const midSwap = async (id, pct) => { farMode = '404'; await ask('original_battle', OFF); await ask(id, [500, 500, 500, 500, 500, 500]); farMode = 'ok';
+      return page.evaluate(async (v) => { const rest = (ms) => new Promise((r) => setTimeout(r, ms)), T = performance.now(); window.__fade = null; window.__fadeOn = true; while (!window.__fade && performance.now() - T < 10000) await rest(5); window.__fadeOn = false; const f = window.__fade; if (!f) return null;
+        await rest(250); const low = f.param.value; if (v !== null) Audio_.setBgmVolume(v); await rest(60); const after = f.param.value, soon = window.__snd.now();
+        let swap = null; while (performance.now() - f.at < 4000) { const n = window.__snd.now(); if (n.on.length && !n.home && !n.left) { swap = Math.round(performance.now() - f.at); break; } await rest(10); } await rest(500);
+        return { low, after, soon, swap, gain: f.param.value, end: window.__snd.now() }; }, pct); };
+    const plain = await midSwap(ids[11], null), moved = await midSwap(ids[12], 70), want = await page.evaluate(() => { Audio_.setBgmVolume(70); return window.__fade.param.value; }), told = JSON.stringify({ plain: plain && plain.swap, moved, want });
+    check('代わりの曲: 替えている途中で音量を変えても、下げ終わってから1曲だけに替わる(大きく戻らない)', !!plain && !!moved && plain.swap >= 700 && moved.swap >= 700 && moved.soon.home && moved.after <= moved.low && real(moved.end) && moved.end.key === ids[12], told);
+    check('代わりの曲: 替えている途中で変えた音量が、替わった曲に効く', !!moved && !!plain && Math.abs(moved.gain - want) < 0.002 && Math.abs(plain.gain - want) > 0.002, told);
+    const muted = await midSwap(ids[13], 0); await page.evaluate(() => Audio_.setBgmVolume(45)); s = await until(real);
+    check('代わりの曲: 替えている途中で消音したら、すぐ止まり、後から鳴り出さない。音量を戻すと頼んだ曲が鳴る', !!muted && muted.soon.on.length === 0 && muted.swap === null && muted.end.on.length === 0 && real(s) && s.key === ids[13], JSON.stringify({ muted, s }));
+    // 替えるために下げている途中でジングルが始まる。無音にならず、終わったら頼んだ曲が鳴る(2026-12-27 ミハリの指摘)
+    farMode = '404'; await ask('original_battle', OFF); await ask(ids[14], [500, 500, 500, 500, 500, 500]); farMode = 'ok';
+    const ring = await page.evaluate(async () => { const rest = (ms) => new Promise((r) => setTimeout(r, ms)), T = performance.now(); window.__fade = null; window.__fadeOn = true; const full = { v: 0 };
+      while (!window.__fade && performance.now() - T < 10000) await rest(5); window.__fadeOn = false; if (!window.__fade) return null;
+      full.v = window.__fade.param.value; await rest(250); await Audio_.playJingle('victory'); await rest(1200); return { full: full.v, gain: window.__fade.param.value, kind: (window.__mhAudioDebug().playing[0] || {}).kind }; });
+    s = await until((v) => real(v) && v.kind === 'bgm', 20000);
+    check('代わりの曲: 替えている途中のジングルは無音にならず、終わったら頼んだ曲が鳴る', !!ring && ring.kind === 'jingle' && ring.gain > ring.full * 0.5 && real(s) && s.kind === 'bgm' && s.key === ids[14], JSON.stringify({ ring, s }));
+    // 取り直しの途中(置き場が返事をしない間)に画面を替える。そのあと届いても、鳴らさない・続けて取りに行かない
+    farMode = '404'; await ask(gone5[0], [400, 400, 400]); farMode = 'hang'; far.length = 0; for (let i = 0; i < 40 && !far.length; i++) await wait(50);
+    const mid = far.length; await ask('original_battle', OFF); farMode = 'ok'; far.length = 0; await wait(2500); s = await now();
+    check('代わりの曲: 取り直しの途中で画面を替えたら、そこで終わる', mid === 1 && far.length === 0 && real(s) && s.key === 'original_battle', `${mid}・置き場 ${far.length}・${JSON.stringify(s)}`);
+    // 演奏・試聴を始めたら、取り直しも曲の差し替えもしない
+    farMode = '404'; await ask(gone5[1], [800, 800, 800]); farMode = 'ok';
+    const inPlay = await page.evaluate(async (id) => { const t = await Audio_.startRhythmTrack(id, 0, { autoStart: true }); return !!(window.__song = t); }, 'original_battle'); await wait(200); far.length = 0; let was = await now(); await wait(2500); s = await calmAfter(was);
+    check('代わりの曲: 演奏の間は取りに行かず、割り込まない', inPlay && far.length === 0 && s.ok && was.key === null, `${inPlay}・置き場 ${far.length}・${JSON.stringify({ was, s })}`);
+    await page.evaluate(() => { window.__song.stop(); });
+    farMode = '404'; await ask(gone5[2], [800, 800, 800]); farMode = 'ok'; far.length = 0;
+    const heard = await page.evaluate(() => Audio_.previewBGM('original_battle')); was = await now(); await wait(2500); s = await calmAfter(was);
+    check('代わりの曲: 試聴の間は取りに行かず、割り込まない', heard === true && far.length === 0 && s.ok && was.kind === 'preview', `${heard}・置き場 ${far.length}・${JSON.stringify({ was, s })}`);
+    await page.evaluate(() => Audio_.stopPreview(true)); s = await until((v) => real(v) && v.kind === 'bgm');
+    check('代わりの曲: 試聴をやめたら、頼んだ曲を頼み直して鳴る', real(s) && s.kind === 'bgm' && s.on[0] !== was.on[0] && s.key === gone5[2], JSON.stringify(s));
+    await c16.close(); farMode = 'ok';
+  };
   try {
+    if (PART === 'stand-in') { await standInSide(); return; }
     // 場面ごとに別の端末(context)なので並べて動かさず、1つの真似の口を順に使う
     const c1 = await browser.newContext();
     let page = await open(c1);
@@ -231,20 +316,22 @@ async function gameSide() {
       const org = BaseAudioContext.prototype.decodeAudioData; window.__got = [];
       BaseAudioContext.prototype.decodeAudioData = function (b, ok, ng) { window.__got.push(crypto.subtle.digest('SHA-256', b.slice(0)).then((d) => Array.from(new Uint8Array(d), (x) => x.toString(16).padStart(2, '0')).join(''))); return org.call(this, b, ok, ng); };
     });
+    // 裏で効果音なども解かれるので、目当ての音が「1番目」とは限らない(混んだ台で赤になった・2026-12-26)。解いた物の中に、使う所と同じ中身があるかで見る。赤の時は、何を取りに行き、何を解いたかを残す
+    const clipSeen = (c, x) => (x.ok && x.got.includes(sliceOf(c)) && far.length === 1 ? '' : ` / 鳴らせた ${x.ok}・解いた ${x.got.length}本(目当ては${x.got.indexOf(sliceOf(c)) + 1}番目)・置き場 ${JSON.stringify(far.map((f) => [byKey.get(f.key), f.method, f.part]))}・同じ場所 ${JSON.stringify(nearParts)}・ほか ${JSON.stringify(near)}`);
     const clipRun = async (c) => { near.length = 0; nearParts.length = 0; far.length = 0; return page.evaluate(async (spec) => { window.__got.length = 0; const t = performance.now(), ok = !!(await Audio_.prepareQuestClip(spec)); return { ok, got: await Promise.all(window.__got), ms: Math.round(performance.now() - t) }; }, c); };
     r = await clipRun(clips[0]);
-    check('曲の一部: 置き場から、使う所だけを1回で読み、中身が同じ', r.ok && r.got[0] === sliceOf(clips[0]) && far.length === 1 && far[0].part.a === clips[0].from && far[0].part.e === clips[0].to - 1 && nearParts.length === 0, `${clips[0].to - clips[0].from}バイト・${r.ms}ms`);
+    check('曲の一部: 置き場から、使う所だけを1回で読み、中身が同じ', r.ok && r.got.includes(sliceOf(clips[0])) && far.length === 1 && far[0].part.a === clips[0].from && far[0].part.e === clips[0].to - 1 && nearParts.length === 0, `${clips[0].to - clips[0].from}バイト・${r.ms}ms${clipSeen(clips[0], r)}`);
     await page.evaluate(() => Audio_.keepQuestClips([]));
     r = await clipRun(clips[0]);
-    check('曲の一部: 2回目は通信0', r.ok && r.got[0] === sliceOf(clips[0]) && far.length + near.length === 0);
+    check('曲の一部: 2回目は通信0', r.ok && r.got.includes(sliceOf(clips[0])) && far.length + near.length === 0);
     let n2 = 1;
     for (const [mode, label] of [['404', '置き場に無い'], ['hang', '返事が来ない'], ['stall', '途中で止まる'], ['cut', '途中で切れる'], ['short', '頼んだ長さに足りない']]) {
       farMode = mode; const c = clips[n2++]; r = await clipRun(c);
-      check(`曲の一部: ${label}とき、同じ場所から同じ所を読む`, r.ok && r.got[0] === sliceOf(c) && far.length === 1 && nearParts.length === 1, `${r.ms}ms`);
+      check(`曲の一部: ${label}とき、同じ場所から同じ所を読む`, r.ok && r.got.includes(sliceOf(c)) && far.length === 1 && nearParts.length === 1, `${r.ms}ms${clipSeen(c, r)}`);
     }
     farMode = 'norange';
     const w = clips[n2++]; r = await clipRun(w);
-    check('曲の一部: 丸ごと返ってきても、使う所を切り出す', r.ok && r.got[0] === sliceOf(w) && far.length === 1 && nearParts.length === 0);
+    check('曲の一部: 丸ごと返ってきても、使う所を切り出す', r.ok && r.got.includes(sliceOf(w)) && far.length === 1 && nearParts.length === 0);
     farMode = 'ok'; await page.waitForTimeout(600); reports.length = 0;
     const partNet = await page.evaluate(async (list) => { let sum = 0; for (const [url, v, from, to] of list) { const g = await MH_ASSET_NET.fetchPart(url, v, from, to); sum += g ? g.bytes.byteLength : 0; } await new Promise((ok) => setTimeout(ok, 600)); return sum; }, [...clips, ...clips].map((c) => [c.url, manifest.files[c.url].v, c.from, c.to]));
     const counted = reports.flatMap((x) => x.p_ok).length;
@@ -318,6 +405,67 @@ async function gameSide() {
     nearAudio = true;
     await c12.close();
 
+    // 曲を公開物から外した時(MH_ASSET_SOURCE.pages = 'few')。同じ場所には stay の曲しか無い
+    farMode = 'ok'; songsOff = true;
+    const c13 = await browser.newContext();
+    page = await open(c13, FEW);
+    const pair = small.filter((p) => !stay.includes(p) && !/title/.test(p)), kept = stay.find((p) => /bgm-result/.test(p));
+    const tell = (x) => `${x.sha ? '読めた' : 'null'}・置き場 ${far.length}・${Math.round(x.ms)}ms`;
+    farMode = 'hang'; let x = await read(page, pair[0]);
+    check('外した後: 置き場が返事をしなくても、待ち続けない', x.sha === null && x.ms < 3000, tell(x));
+    farMode = 'ok'; far.length = 0; x = await read(page, pair[0]);
+    check('外した後: 一度だめでも休まない。同じ曲も、次に頼めば読む', x.sha === sha(bytesOf(pair[0])) && far.length === 1, tell(x));
+    farMode = '404'; await read(page, pair[1]); farMode = 'ok'; x = await read(page, pair[1]);
+    check('外した後: 置き場に無かった曲も、写った後なら読む', x.sha === sha(bytesOf(pair[1])), tell(x));
+    // 足したばかりの新曲。置き場にはまだ無く、公開物には入っている(写るのは次の毎時17分)
+    farMode = '404'; songsOff = false; near.length = 0; const fresh = await play(page, await page.evaluate((s) => BGM_TRACKS.find((t) => t.src === s).id, longs[1]));
+    farMode = 'ok'; songsOff = true; check('外した後: 置き場にまだ無い新曲は、公開物から読んで鳴る', fresh.got === true && near.includes(longs[1]), `${fresh.got}・${fresh.ms}ms`);
+    far.length = 0; x = await page.evaluate(async ([p, k]) => ({ got: !!(await MH_ASSET_NET.fetchResponse(p, k)) }), [pair[2], manifest.files[pair[2]].v]);
+    check('外した後: 裏の事前ダウンロードは、つながらなかったあと休む', x.got === false && far.length === 0);
+    far.length = 0; x = await page.evaluate(async ([p, k]) => { const back = MH_ASSET_NET.fetchResponse(p, k), own = MH_ASSET_NET.fetchBytes(p, k); return { back: !!(await back), own: !!(await own) }; }, [pair[4], manifest.files[pair[4]].v]);
+    check('外した後: 休んでいる裏のダウンロードと重なっても、演奏の曲は読む', x.back === false && x.own === true && far.length === 1, JSON.stringify(x));
+    far.length = 0; x = await read(page, kept); check('外した後: 残した曲は、休みのあいだ同じ場所から読む', x.sha === null && far.length === 0, tell(x));
+    farMode = 'hang'; far.length = 0; r = await play(page, song);
+    farMode = 'ok'; const r2 = await play(page, song);
+    check('外した後: 曲を読めなければ始めずに返り、つながった後のもう一度で鳴らせる', r.got === false && r.ms < 14000 && r2.got === true, `${r.got}・${r.ms}ms → ${r2.got}`);
+    // 長い曲は、丸ごと受け取ってから区切って鳴らす。受け取りの途中で切れたら HOME の曲に替わり、鳴り始めた後につながらなくなっても続く(2026-12-27)
+    farMode = 'cut';
+    await page.evaluate(() => { const raw = AudioBufferSourceNode.prototype.start; window.__marks = [];
+      AudioBufferSourceNode.prototype.start = function (...a) { const d = this.buffer && this.buffer.getChannelData(0); let n = 0; if (d) for (let i = 0; i < d.length; i += 97) n += Math.abs(d[i]); window.__marks.push({ key: Audio_.currentBgmKey(), n: n.toFixed(2) }); return raw.apply(this, a); };
+      window.__first = async (src) => { const id = BGM_TRACKS.find((t) => t.src === src).id; for (let i = 0; i < 5; i++) { window.__marks.length = 0; await Audio_.playBGM(id); await new Promise((r) => setTimeout(r, 300)); if (Audio_.currentBgmKey() === id) return (window.__marks.find((m) => m.key === id) || {}).n || null; } return null; }; }); // 測り方のわけは、下の「止まっていて曲が無い時」と同じ
+    const first = (src) => page.evaluate((x) => window.__first(x), src), HOME = 'audio/bgm-title.mp3', BATTLE = 'audio/bgm-battle.mp3';
+    const home = await first(HOME); await first(BATTLE); const broken = await first(longs[0]); await first(BATTLE); farMode = 'ok'; const mended = await first(longs[0]);
+    check('外した後: 長い曲の受け取りが途中で切れたら HOME の曲に替わり、つながった後の次の画面では頼んだ曲が鳴る', longs.length === 2 && !!home && broken === home && !!mended && mended !== home, JSON.stringify({ home, broken, mended }));
+    await page.evaluate(() => { window.__mhTestLongBgmFromSec = 12; }); await first(longs[1]); const had = await page.evaluate(() => window.__marks.length);
+    farMode = 'hang'; await c13.setOffline(true); await page.waitForTimeout(24000); const more = await page.evaluate(() => window.__marks.length); await c13.setOffline(false); farMode = 'ok';
+    check('外した後: 長い曲は、鳴り始めた後につながらなくなっても、続きの区切りが鳴る', had > 0 && more > had, `${had} → ${more}`);
+    await c13.close();
+    const c14 = await browser.newContext(); reportReply = 'false';
+    page = await open(c14, FEW); far.length = 0; x = await read(page, pair[3]);
+    check('外した後: サーバーが「止める」と返したら、残していない曲も置き場から読まない(2026-12-26 窓口)', x.sha === null && far.length === 0 && x.ms < 1000, tell(x));
+    r = await play(page, song); check('外した後: 止まっていて曲が無い時、演奏は始めずに返る(窓が出て戻れる)', r.got === false && far.length === 0 && r.ms < 5000, `${r.got}・${r.ms}ms`);
+    // 画面の曲は、残してある HOME の曲に替わる。鳴らし始めた音の中身で見分ける(先に、ふつうに鳴らした時の中身を取っておく)
+    x = await page.evaluate(async (src) => {
+      const raw = AudioBufferSourceNode.prototype.start; let marks = [];
+      AudioBufferSourceNode.prototype.start = function (...a) { const d = this.buffer && this.buffer.getChannelData(0); let n = 0; if (d) for (let i = 0; i < d.length; i += 97) n += Math.abs(d[i]); marks.push({ key: Audio_.currentBgmKey(), n: n.toFixed(2) }); return raw.apply(this, a); };
+      // 頼んだ曲として鳴り始めた音だけを数える。起動のタイトル曲が後から割り込んで曲が替わった時だけ、測り直す(頼んだ曲のまま鳴らない時は null で落とす)
+      const first = async (id) => { for (let i = 0; i < 5; i++) { marks = []; await Audio_.playBGM(id); await new Promise((r) => setTimeout(r, 300)); if (Audio_.currentBgmKey() === id) return (marks.find((m) => m.key === id) || {}).n || null; } return null; };
+      const battle = await first('original_battle'), home = await first('original_home'); await first('original_battle');
+      const instead = await first(BGM_TRACKS.find((t) => t.src === src).id), next = await first('original_battle'); AudioBufferSourceNode.prototype.start = raw;
+      return { home, battle, instead, next };
+    }, pair[3]);
+    check('外した後: 止まっていて曲が無い時、画面の曲は HOME の曲に替わる(無音にしない)', !!x.home && x.home !== x.battle && x.instead === x.home, JSON.stringify(x));
+    check('外した後: 替わった後も、次の画面の曲へはいつもどおり替わる', !!x.battle && x.next === x.battle);
+    reportReply = 'true'; await c14.close();
+    if (PART !== 'base') await standInSide();
+    // 公開物から外した曲を、また戻した時。ブラウザが前の 404 を覚えていても鳴る(SW の無い端末)
+    const c15 = await browser.newContext({ serviceWorkers: 'block' }); page = await c15.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
+    await page.addInitScript((t) => { window.__mhAssetSourceTest = t; }, { ...test, mode: 'pages' });
+    await page.goto(`${base}index.html`, { waitUntil: 'load' }); await page.waitForFunction(() => typeof Audio_ !== 'undefined', null, { timeout: 90000 }); await page.waitForTimeout(1500);
+    const gone = await play(page, song); songsOff = false; const back = await play(page, song);
+    check('外した曲を公開物へ戻すと、開いたままの端末でも鳴る', gone.got === false && back.got === true, `${gone.got} → ${back.got}`);
+    await c15.close();
+
     farMode = 'ok'; reportReply = 'false';
     const c6 = await browser.newContext();
     page = await open(c6);
@@ -332,7 +480,7 @@ async function gameSide() {
 (async () => {
   const src = fs.readFileSync(path.join(GAME, 'src/parts/13-asset-source.jsx'), 'utf8');
   check('読み先の切り替えは1か所で、決まった3つのどれか', (src.match(/^\s*mode: '(pages|trial|supabase)',$/gm) || []).length === 1);
-  await syncSide();
+  if (PART !== 'stand-in') await syncSide();
   await gameSide();
   const ng = results.filter((x) => !x).length;
   console.log(ng ? `NG: ${ng}件` : `OK: ${results.length}件`);

@@ -254,7 +254,7 @@ const AssistantFace = ({ who, size = 88, accent, expression = null }) => {
          style={{ width:`${size}px`, height:`${size}px`, boxSizing:'border-box', border:`${edge}px solid ${accent}`, borderRadius:'22%', boxShadow:`0 ${Math.max(1, Math.round(size * 0.04))}px 0 ${assistantFaceShade(accent)}, 0 0 0 1px #0b1020`, ...(who.secret ? { background:'linear-gradient(180deg, #9a5a4a 0%, #e7a25c 55%, #f4c784 100%)' } : {}) }}>
       {src
         ? <img src={sharedAssistantFace(who, src)} alt={who.name} className={`w-full h-full ${who.imageFit === 'contain' ? 'object-contain p-0.5' : 'object-cover'}`}
-               data-story-secret={who.secret ? '1' : undefined}
+               data-story-secret={who.secret ? '1' : undefined} data-face-small={faceFitSmall(size) ? '1' : undefined}
                // シークレットの話し手(storyVariantWho)は、誰か分からないように影で描く(こげ茶の塗りつぶし)
                style={who.secret ? { filter:'brightness(0) invert(.12) sepia(1) saturate(1.2)' } : undefined}
                onError={()=>setSrc(src === fallback ? null : fallback)}/>
@@ -510,7 +510,7 @@ const BubbleFoldButton = ({ open, onToggle, size = 'md', className = '', who = n
       aria-label={open ? 'ひとことをたたむ' : 'ひとことを開く'} title={open ? '助手のひとことを畳む' : '助手のひとことを出す'} {...attrs}
       className={`mh-bubble-fold mhg-chip shrink-0 ${className}`}
       style={{ flexDirection:'column', justifyContent:'center', gap:'2px', width: size === 'sm' ? '44px' : '52px', height:'44px', padding:'3px 0 2px', borderRadius:'12px', margin:'0 0 2px' }}>
-      {faceSrc && <img src={faceSrc} alt="" aria-hidden="true" draggable={false} className="block shrink-0 rounded-full object-cover" style={{ width:'20px', height:'20px', border:`1px solid ${(face && face.accent) || '#55618a'}` }}/>}
+      {faceSrc && <img src={faceSrc} data-face-small="1" alt="" aria-hidden="true" draggable={false} className="block shrink-0 rounded-full object-cover" style={{ width:'20px', height:'20px', border:`1px solid ${(face && face.accent) || '#55618a'}` }}/>}
       <span style={{ fontSize:'11px', lineHeight:1 }}>{open ? 'たたむ' : '開く'}</span>
     </button>
   );
@@ -693,30 +693,19 @@ const AssistantBubble = ({ scene=null, assistantId=null, line=null, lineBy=null,
         </>}
       </div>}
       {open&&(()=>{
-        // 説明の窓(2026-11-22 点検 #7059 HOME の助手の説明・r1119-080)
-        //  ・閉じるは下の大きな1つだけ(右上の小さい「閉じる」と二重だった)
-        //  ・ゲームの器(.mh-app)の直下へ出す。吹き出しの中に置くと、HOME の札に重ねた助手の顔の束が窓より手前に出て本文に重なった
-        //  ・横の低い画面は顔を小さく・セリフを1行・閉じるを細くし、本文の見える高さを広げる。窓は下に余白を空けて真ん中に置く
-        const low = typeof window !== 'undefined' && window.innerHeight <= 500 && window.innerWidth > window.innerHeight;
-        const sheet = (
-        <div className={`fixed inset-0 flex ${low?'items-center p-2':'items-end'} justify-center`} style={{position:'fixed',inset:0,backgroundColor:'rgba(2,6,23,0.94)',zIndex:70000,...(low?{paddingTop:'max(8px, var(--mh-sa-top))',paddingBottom:'max(8px, var(--mh-sa-bottom))'}:{})}} role="dialog" aria-modal="true" aria-label={`${who.name}の説明`} data-assistant-help-sheet>
-          <div className={`w-full ${low?'max-w-2xl rounded-3xl border-2 max-h-full':'max-w-md rounded-t-3xl border-t-2 border-x-2 max-h-[88vh] [[data-mh-view-rotation=true]_&]:max-h-[88vw]'} bg-slate-950 flex flex-col`} style={{ borderColor:color }}>
-            <div className={`shrink-0 flex items-center border-b border-white/10 ${low?'gap-2 px-3 py-1.5':'gap-3 p-4'}`}>
-              <AssistantFace who={who} size={low?32:68} accent={color} expression={face}/>
-              <div className={`flex-1 min-w-0 ${low?'flex items-baseline gap-2':''}`}>
-                <div className="shrink-0 text-[11px] font-black tracking-widest" style={{ color }}>{who.name}</div>
-                <div className={`text-[12px] text-white leading-relaxed ${low?'min-w-0 truncate':''}`} style={low?{whiteSpace:'nowrap'}:bubbleWrapStyle()}>{low?text:bubbleWrap(text)}</div>
-              </div>
-            </div>
-            <div className={`flex-1 min-h-0 overflow-y-auto mh-scroll space-y-3.5 ${low?'px-4 py-3':'p-4'}`}>
+        // 説明の窓(2026-11-22 点検 #7059 HOME の助手の説明・r1119-080)。閉じるは下の1つだけ。出す先はゲームの器の直下(AssistantGuideSheet)
+        return (
+          <AssistantGuideSheet who={who} expression={face} label={`${who.name}の説明`} title={`${who.name}の説明`} say={bubbleWrap(text)} zIndex={70000} dataProps={{'data-assistant-help-sheet':''}}
+            actions={[{label:'閉じる',back:true,onClick:()=>setOpen(false),props:{'data-assistant-help-close':''}}]}>
+            <div className="mt-3 space-y-3">
               {helpCategory&&Array.isArray(helpCategory.topics)&&helpCategory.topics.length
                 ? <>
                   <div data-assistant-help-index>
                     <div className="text-[14px] font-black text-white">{helpCategory.title}</div>
-                    <div className="mt-0.5 text-[11px] font-bold text-slate-400">知りたい項目を押すと開きます</div>
+                    <div className="mt-0.5 text-[11px] font-bold text-[var(--mh-muted)]">知りたい項目を押すと開きます</div>
                   </div>
                   {helpCategory.topics.map((t)=>{ const on = openTopic===t.id; return (
-                    <div key={t.id} className="rounded-2xl border" style={{ borderColor: on ? color : 'rgba(255,255,255,0.12)' }}>
+                    <div key={t.id} className="rounded-xl border bg-black/20" style={{ borderColor: on ? color : 'rgba(255,255,255,0.12)' }}>
                       <button type="button" onClick={()=>setOpenTopic(on?null:t.id)} aria-expanded={on} data-assistant-help-topic={t.id}
                         className="flex min-h-[48px] w-full items-center gap-2 px-3.5 text-left">
                         <span aria-hidden="true" className="shrink-0 text-[16px]">{t.emoji||'📖'}</span>
@@ -728,16 +717,9 @@ const AssistantBubble = ({ scene=null, assistantId=null, line=null, lineBy=null,
                 </>
                 : topic
                 ? renderHelpBlocks(topic.blocks, color)
-                : (paragraphs || []).map((x,i)=><p key={i} className="text-[12px] text-slate-200 leading-relaxed">{helpWrap(x)}</p>)}
+                : (paragraphs || []).map((x,i)=><p key={i} className="text-[13px] text-slate-100 leading-relaxed">{helpWrap(x)}</p>)}
             </div>
-            <div className={`shrink-0 ${low?'px-3 py-2':'p-4 pt-2'}`} style={low?undefined:{ paddingBottom:'calc(1rem + var(--mh-sa-bottom))' }}>
-              <button onClick={()=>setOpen(false)} data-assistant-help-close className={`w-full ${low?'min-h-[44px]':'min-h-[48px]'} rounded-2xl font-black text-sm text-black active:scale-[.98]`} style={{ backgroundColor:color }}>閉じる</button>
-            </div>
-          </div>
-        </div>);
-        // 出す先はゲームの器(.mh-app)。モンヒロビートで画面を自前で回しているとき(data-mh-view-rotation)も、窓がいっしょに回る
-        const host = typeof document !== 'undefined' ? document.querySelector('.mh-app') : null;
-        return (typeof ReactDOM !== 'undefined' && ReactDOM.createPortal && host) ? ReactDOM.createPortal(sheet, host) : sheet;
+          </AssistantGuideSheet>);
       })()}
     </>
   );

@@ -571,9 +571,10 @@ check('超越の実シートはSafe Area内を縦スクロールでき、ボタ�
   source.includes('data-transcend-fruit-sheet') && source.includes('min-h-[64px]')
   && source.includes('data-transcend-fruit-amount={label}') && source.includes('min-h-[44px]'));
 check('プシュケー変換シートは低い画面でもSafe Area内を縦スクロールできる',
-  source.includes("maxHeight:'calc(100% - env(safe-area-inset-top))'")
-    && source.includes('overflow-y-auto overscroll-contain')
-    && source.includes("paddingBottom:'calc(1rem + env(safe-area-inset-bottom))'"));
+  // 2026-12-26 から共通の窓(ModalSheet)。中身だけが送れて、題と足のボタンはいつも見え、切り欠きの余白は窓の外側が持つ
+  /<ModalSheet title="虹のプシュケーを変換" dataProps=\{\{'data-transcend-exchange-sheet':''\}\}/.test(source)
+    && /\.mh-msheet\{[^}]*padding:max\(14px,env\(safe-area-inset-top\)\)[^}]*env\(safe-area-inset-bottom\)/.test(source)
+    && /\.mh-msheet-box\{[^}]*max-height:100%/.test(source) && /\.mh-msheet-bd\{[^}]*overflow-y:auto;overscroll-behavior:contain/.test(source));
 check('ヘルプに超越の項目がある',
   help.includes("id: 'transcendence'") && help.includes('MASU_TRANSCENDENCE: ') && help.includes('MASU_TRANSCEND_ENHANCE: '));
 check('ヘルプに解放条件・コスト・仕様が書いてある',

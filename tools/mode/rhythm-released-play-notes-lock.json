@@ -152,34 +152,34 @@
    "assist": "10eec31359544e4a"
   },
   "stay_with_me/easy": {
-   "notes": "ac201206933abcb6",
-   "mirror": "9f68993a22f76743",
-   "assist": "ac201206933abcb6"
+   "notes": "e79ca980677014c5",
+   "mirror": "202710e37869ac82",
+   "assist": "e79ca980677014c5"
   },
   "stay_with_me/normal": {
-   "notes": "a19cb0b6e5377516",
-   "mirror": "781a3f1071888a99",
-   "assist": "ee23b7ce8463d41c"
+   "notes": "59fc1887396ab4b6",
+   "mirror": "3f51efaab31be769",
+   "assist": "4db4124046850245"
   },
   "stay_with_me/hard": {
-   "notes": "ee41a67b36468681",
-   "mirror": "22fd2d0be6c47521",
-   "assist": "cdd5103f94f8e6f0"
+   "notes": "36faf5c955354922",
+   "mirror": "2ace6966412dc23a",
+   "assist": "cf369cbecb09b340"
   },
   "stay_with_me/expert": {
-   "notes": "4b5fb3c35977c186",
-   "mirror": "9112b664a3ceb853",
-   "assist": "40708093eb88528d"
+   "notes": "f3d478a14d48a72e",
+   "mirror": "b5312ed35f0402bc",
+   "assist": "4285f3743e1d0bfb"
   },
   "stay_with_me/master": {
-   "notes": "6e71337354665c05",
-   "mirror": "44cbf3c9668c36da",
-   "assist": "5527c303c2313e3d"
+   "notes": "38fbfc5ddd5874b0",
+   "mirror": "d1d3a8deb486b943",
+   "assist": "8ad07034eb018b56"
   },
   "stay_with_me/hell": {
-   "notes": "b12b1c127db24842",
-   "mirror": "5881cdcd947ac817",
-   "assist": "b74e66f2e5328122"
+   "notes": "8bd09234a111f320",
+   "mirror": "1d15a64b5f1066db",
+   "assist": "3244cc05b9cbfe90"
   },
   "kiki_issen/easy": {
    "notes": "3149cc93e4bc89fb",
@@ -812,34 +812,34 @@
    "assist": "de5e84bbf598057f"
   },
   "stay_with_me_short/easy": {
-   "notes": "3c2ffa03fd9e7141",
-   "mirror": "37976ee88366eaba",
-   "assist": "3c2ffa03fd9e7141"
+   "notes": "7f99b41bea9a46c4",
+   "mirror": "89330610ba87ce32",
+   "assist": "7f99b41bea9a46c4"
   },
   "stay_with_me_short/normal": {
-   "notes": "fcff176d4c1c6e40",
-   "mirror": "77f89d538e75344c",
-   "assist": "c1ee021062cf44c5"
+   "notes": "ae50e7ba0500b8ad",
+   "mirror": "98547e269700bfef",
+   "assist": "fb93a65e02dbc648"
   },
   "stay_with_me_short/hard": {
-   "notes": "2537790c01b62bea",
-   "mirror": "df1509ed8a29a124",
-   "assist": "911c6b928167adc9"
+   "notes": "49f11bfff08f1fc6",
+   "mirror": "35ed46451ad22c5e",
+   "assist": "d32929bfa2f43da7"
   },
   "stay_with_me_short/expert": {
-   "notes": "c055775bc574031d",
-   "mirror": "2a091500710467e3",
-   "assist": "68af2001e829b84e"
+   "notes": "9794cb7f99e8e8eb",
+   "mirror": "7402f308d240718e",
+   "assist": "9bb2aba9d93a3920"
   },
   "stay_with_me_short/master": {
-   "notes": "2b31fd14072be01b",
-   "mirror": "d8c6488f680aa1a1",
-   "assist": "f17504c786859f6e"
+   "notes": "b4b58d2e0cdc1342",
+   "mirror": "75ed2781839e3be3",
+   "assist": "4a72d975d7392fe6"
   },
   "stay_with_me_short/hell": {
-   "notes": "15710aaf560d0143",
-   "mirror": "9ae76034a50e41e0",
-   "assist": "0dd52f7e60f9c1f2"
+   "notes": "51d5a7aa1f0827d8",
+   "mirror": "64c8875945adb568",
+   "assist": "832503741a3b9c5d"
   },
   "kiki_issen_short/easy": {
    "notes": "08d0bd5af5decf3a",
@@ -1142,14 +1142,14 @@
    "assist": "a0ea151766697833"
   },
   "grievous_lady/easy": {
-   "notes": "a215e5bd6860767f",
-   "mirror": "cdded8ef4be50ac4",
-   "assist": "a215e5bd6860767f"
+   "notes": "817d54149901479b",
+   "mirror": "b0ad781a207e9518",
+   "assist": "817d54149901479b"
   },
   "grievous_lady/normal": {
-   "notes": "dca714e8cab8b8bd",
-   "mirror": "86f237c9e8e86d58",
-   "assist": "dca714e8cab8b8bd"
+   "notes": "6eac31b6c4f9bee9",
+   "mirror": "b39e751c17aab33e",
+   "assist": "6eac31b6c4f9bee9"
   },
   "grievous_lady/hard": {
    "notes": "02ca117ca8e3faf3",
@@ -1832,64 +1832,64 @@
    "assist": "f5d84709d0a9870e"
   },
   "departure/easy": {
-   "notes": "45e68a2cc1f2b20e",
-   "mirror": "c1a1b97df0152a88",
-   "assist": "45e68a2cc1f2b20e"
+   "notes": "0c620b2487de1be1",
+   "mirror": "5bbef308c4e45515",
+   "assist": "0c620b2487de1be1"
   },
   "departure/normal": {
-   "notes": "b124713bf4c901cd",
-   "mirror": "9b2cea756c03786d",
-   "assist": "7dbd34b7b129b058"
+   "notes": "0f69b7959cfe7eff",
+   "mirror": "b0df4bca1acab395",
+   "assist": "530b628e6791b31d"
   },
   "departure/hard": {
-   "notes": "35fadbeccce51c6a",
-   "mirror": "9a9cfa518b219edf",
-   "assist": "1cb5ea78f7f97951"
+   "notes": "066a570f375f7a9e",
+   "mirror": "c6c4d9bae8d303b5",
+   "assist": "b7b9fa7a8074f597"
   },
   "departure/expert": {
-   "notes": "dd21377e29e83ee8",
-   "mirror": "3dc476c46166f5dd",
-   "assist": "911f6967d3d99045"
+   "notes": "8d4f8e5051867508",
+   "mirror": "2db322a3e628f455",
+   "assist": "b3916cec51ef6cee"
   },
   "departure/master": {
-   "notes": "080285a8b28782a7",
-   "mirror": "18b23c9128f61979",
-   "assist": "4468f296b89f23c1"
+   "notes": "44c630b368940f64",
+   "mirror": "0dc53b5fd418bf2d",
+   "assist": "5aa9d4ac0cdcfe54"
   },
   "departure/hell": {
-   "notes": "fbc4b7ba41790d5e",
-   "mirror": "d961da70420429ca",
-   "assist": "6bdc42a79c12d9ec"
+   "notes": "568729101176cc3e",
+   "mirror": "ab6c8ada03907f8b",
+   "assist": "3b7247a83d9ad1b8"
   },
   "departure_short/easy": {
-   "notes": "1d29b5c232ef49eb",
-   "mirror": "0b2d1e5f5ccdf76a",
-   "assist": "1d29b5c232ef49eb"
+   "notes": "ebc1b1b459892e2e",
+   "mirror": "6dce31d21ed76b43",
+   "assist": "ebc1b1b459892e2e"
   },
   "departure_short/normal": {
-   "notes": "e5b74774164c0956",
-   "mirror": "0a04db5dbd75fbdc",
-   "assist": "b8d934ceeeec256f"
+   "notes": "47f83985e456364f",
+   "mirror": "cb438129b34fabd7",
+   "assist": "d8e7a78871f417fa"
   },
   "departure_short/hard": {
-   "notes": "7ba1f13f27ffff08",
-   "mirror": "135d1efdc0ead396",
-   "assist": "bd7eaceec60dcae1"
+   "notes": "c6d67f9e3ef64522",
+   "mirror": "c9b6ab1510c72aab",
+   "assist": "a8fbb780296f7509"
   },
   "departure_short/expert": {
-   "notes": "f7ece9644e4131a3",
-   "mirror": "63ec2e04623d3234",
-   "assist": "5b4bf4e5a9cf2ea5"
+   "notes": "b52b6e335b117e39",
+   "mirror": "fe4a26759420c5da",
+   "assist": "88cfb392510029e9"
   },
   "departure_short/master": {
-   "notes": "4fc5ebc5c51adeb0",
-   "mirror": "b6c114a12cd2443b",
-   "assist": "1b1bc1e077ccd15d"
+   "notes": "0abf3d15a3523a53",
+   "mirror": "85b0890708c231e9",
+   "assist": "8fbecfce6a0a08db"
   },
   "departure_short/hell": {
-   "notes": "624163a750bdc346",
-   "mirror": "7f1c7556c932309a",
-   "assist": "91708db4a1740494"
+   "notes": "0250449048c65250",
+   "mirror": "e980d4c1c41b02bd",
+   "assist": "fc4616db89e1c533"
   },
   "rpg/easy": {
    "notes": "fd486c3a37dc6313",
@@ -2372,34 +2372,34 @@
    "assist": "c051043009590862"
   },
   "amakakeru_tsubasa/easy": {
-   "notes": "02221f817f586f28",
-   "mirror": "8650e0b8284cefdc",
-   "assist": "02221f817f586f28"
+   "notes": "6ce98d6e6f964d9a",
+   "mirror": "0adf42b307642ec4",
+   "assist": "6ce98d6e6f964d9a"
   },
   "amakakeru_tsubasa/normal": {
-   "notes": "99e5b7e7dbb51854",
-   "mirror": "ae11b33e118a0aba",
-   "assist": "998b16bf4abdc207"
+   "notes": "7ab7d90bf8abd3a8",
+   "mirror": "3c0529bb9371f85a",
+   "assist": "57faf66c0eeb4c8b"
   },
   "amakakeru_tsubasa/hard": {
-   "notes": "afa3eec157d2f968",
-   "mirror": "32f875750a7b9165",
-   "assist": "5649a538d1e7e754"
+   "notes": "91528b7c5578b6b4",
+   "mirror": "8b30b1f082172fda",
+   "assist": "b6db77dabb69ddf6"
   },
   "amakakeru_tsubasa/expert": {
-   "notes": "303cbeaa662b0293",
-   "mirror": "4163d0409edcc405",
-   "assist": "3cdc415db3524572"
+   "notes": "08cd900e95a01356",
+   "mirror": "910a02b8d85a5f0d",
+   "assist": "884f1fe6ab136068"
   },
   "amakakeru_tsubasa/master": {
-   "notes": "d9408d420fa6db6b",
-   "mirror": "24a3fcb618bd83f7",
-   "assist": "5005252aa8672ba0"
+   "notes": "03e547f5d6324e82",
+   "mirror": "4cfaa70ff2673859",
+   "assist": "6d71018155df7324"
   },
   "amakakeru_tsubasa/hell": {
-   "notes": "4a7eb7afd0879ca8",
-   "mirror": "bab86de3102ed349",
-   "assist": "7cd35ad120f03d2e"
+   "notes": "59e28cfb28adcb33",
+   "mirror": "3148a5a083f75e2a",
+   "assist": "6c94c200e5c7e83b"
   },
   "paranoia_revolution/easy": {
    "notes": "40a70d057ab15789",
@@ -2492,6 +2492,16 @@
    "at": "2026-12-22 13:24",
    "reason": "Journey EXPERT のモンスターノーツの枠の番号を上から順(1→2→3→4)に直した。台帳「2026-12-22 r1222-050 ビート部(Journey の譜面」",
    "changedCount": 1
+  },
+  {
+   "at": "2026-12-26 22:35",
+   "reason": "departure! 全編・short ver. を音の速さ(176)で作り直し、Grievous Lady の EASY・NORMAL を16分1つ後ろへずらした。台帳「r1226-115 ビート部(departure の譜面の作り直しの公開」 台帳「r1226-117 ビート部(Grievous Lady の EASY・NORMAL のずれ」",
+   "changedCount": 14
+  },
+  {
+   "at": "2026-12-27 03:52",
+   "reason": "音とずれていた4曲(Stay With Me 全編・short・天翔る翼・ワルキューレ short)を、音の速さに合わせて作り直した。台帳「ビート部(ずれていた曲の1回目の4曲・社長 12/26 23:05 が見本の動画を見て選択「4曲とも公開する」)」",
+   "changedCount": 18
   }
  ]
 }

@@ -37,6 +37,10 @@
       "role": "効果音のファイル(audio/se-*.mp3)を鳴らす共通の口 SeKit。重ねすぎない・組ごとに止める・先に読む"
     },
     {
+      "file": "15-face-fit.jsx",
+      "role": "助手の顔の見え方をそろえる表(頭の大きさと位置)と、それを全画面の顔に効かせる CSS・縮めた写しの描き方"
+    },
+    {
       "file": "15-dye-v2.jsx",
       "role": "染色の大型アップデートの表(印 DYE_V2_OPEN が切のあいだは使わない)"
     },
@@ -905,10 +909,6 @@
       "role": "クラウドに預ける 段2 の窓 CloudBackupSheet(ログイン前・ログイン後・食い違い・戻す前の確認・消す)"
     },
     {
-      "file": "41-atsutool-launch.jsx",
-      "role": "ツール「あつ～る」(monster-hero/atsutool/)の入口(タイトル画面の右下)と全画面の重ね表示(iframe)。開いている間は音を止める"
-    },
-    {
       "file": "42-picker-sheet.jsx",
       "role": "共通部品: 一覧から選ぶ窓(PickerSheet)。アイコン・フレーム・好きなモンスターなど、増えていく一覧から選ぶ窓の共通の形(いまの選択を固定・検索・絞り込み・一覧だけスクロール)"
     },
@@ -1190,6 +1190,10 @@
     {
       "file": "79-xmas-novel-deaths.jsx",
       "role": "クリスマスのミステリーノベルの「遺された影」(見た死の図鑑・r1126-115 追記34)。起動画面の目次と読む画面の≡から開く。台本の〔死:〕の印(row.death)から1人1行の写真を作る。保存は mh_xmas_novel_v1 を読むだけ、「新」の印だけ新しいキー mh_xmas_novel_deaths_seen_v1"
+    },
+    {
+      "file": "79-casebook-skin.jsx",
+      "role": "モンヒロ事件簿の見た目「革の本と封ろう」(2026-12-26・r1226-018)。一覧・事件のページ・読む画面・表紙・窓のボタンの色と材料(CASEBOOK_SKIN_CSS / useCasebookSkin)、押した選択肢に残る封ろう casebookSealGhost、下に続く選択肢の印 CasebookMore。見た目だけで、保存・台本には触らない"
     },
     {
       "file": "79-casebook.jsx",

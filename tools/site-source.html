@@ -196,6 +196,9 @@ try { if (window.localStorage.getItem('mh_home_refresh_preview_proto') === '1') 
 var BOOT_DOOR_DISC = "images/home-refresh/ui/disc.webp?v=accf625dd70f";
 var BOOT_DOOR_CARVE = "images/home-refresh/ui/disc-carve.webp?v=85cab6c7d036";
 var BOOT_DOOR_STONE = "images/home-refresh/ui/stone.webp?v=061c4af8bdac";
+// 円盤石のはまる枠(2026-12-26 社長が決めた「石の輪と金の爪」)。消えている枠の上に、光っている枠を12時から時計回りに出す。2枚は同じ形
+var BOOT_DOOR_FRAME = "images/home-refresh/ui/door-frame-unlit.webp?v=bcff9d66b3bb";
+var BOOT_DOOR_FRAME_LIT = "images/home-refresh/ui/door-frame-lit.webp?v=31d20badf2d6";
 var BOOT_DOOR_TIPS = ['MFバトルカードで勝つとビートPがたまる', 'BGMアレンジで場面ごとの曲を選べる', 'クイックモードは育成のためのモード', 'フリーマッチは最大5人で協力ライブ'];
 if (window.__mhBootDoor) {
   // 扉の輪の進み具合(2026-12-23 社長「滑らかにゲージ動く？」)。届いた量を 0〜80%、届いたあとの組み立てを、済んだ段ごとに 80〜100% にする
@@ -207,15 +210,17 @@ if (window.__mhBootDoor) {
     var now = function () { return performance.now(); };
     var shown = function (t) { return from + (to - from) * Math.min(1, Math.max(0, (t - t0) / span)); };
     // 右の半円が前半(0〜50%)、左の半円が後半(50〜100%)
-    var angle = function (p, left) { return 'rotate(' + ((left ? Math.max(0, p - .5) : Math.min(.5, p)) * 360 - 180).toFixed(2) + 'deg)'; };
+    // 半円(i)を回して見える所を広げ、中の絵(b)は同じだけ逆に回す。絵は止まったまま、光っている所だけが伸びる(どちらも回すだけなので、画面の処理が詰まっていても動く)
+    // まだ出ていない半円は、もう3度だけ奥へ隠す(ちょうど180度だと、端が細い光の線になって見える)
+    var angle = function (p, left, back) { var v = left ? Math.max(0, p - .5) : Math.min(.5, p); return 'rotate(' + ((v > 0 ? v * 360 - 180 : -183) * (back ? -1 : 1)).toFixed(2) + 'deg)'; };
     function draw() {
       var a = from, rings = document.querySelectorAll('.mhb.is-door:not([data-boot-door-opening]) .bd-ring'), boxes = document.querySelectorAll('.mhb.is-door:not([data-boot-door-opening])');
       for (var b = 0; b < boxes.length; b++) boxes[b].style.setProperty('--p', to.toFixed(3));
-      for (var i = 0; i < rings.length; i++) for (var side = 0; side < 2; side++) {
-        var el = rings[i].querySelector(side ? '.l > i' : '.r > i'), frames = [{ transform: angle(a, side) }]; if (!el) continue;
-        if (a < .5 && to > .5) frames.push({ transform: angle(.5, side), offset: (.5 - a) / (to - a) });
-        frames.push({ transform: angle(to, side) });
-        el.style.transform = angle(to, side);
+      for (var i = 0; i < rings.length; i++) for (var side = 0; side < 2; side++) for (var back = 0; back < 2; back++) {
+        var el = rings[i].querySelector((side ? '.l > i' : '.r > i') + (back ? ' > b' : '')), frames = [{ transform: angle(a, side, back) }]; if (!el) continue;
+        if (a < .5 && to > .5) frames.push({ transform: angle(.5, side, back), offset: (.5 - a) / (to - a) });
+        frames.push({ transform: angle(to, side, back) });
+        el.style.transform = angle(to, side, back);
         // 始まりの時刻を t0 に固定する。画面が替わっても、処理が詰まって始まりが遅れても、どの輪も同じ所を指す(替わり目で戻らない)
         try { if (el.__mhTurn) el.__mhTurn.cancel(); el.__mhTurn = el.animate(frames, { duration: span, easing: 'linear', fill: 'backwards' }); el.__mhTurn.startTime = t0; } catch (e) {}
       }
@@ -239,6 +244,19 @@ if (window.__mhBootDoor) {
   (function () {
     var st = document.documentElement.style, abs = function (u) { return 'url("' + new URL(u, document.baseURI).href + '")'; };
     st.setProperty('--bd-disc', abs(BOOT_DOOR_DISC)); st.setProperty('--bd-carve', abs(BOOT_DOOR_CARVE)); st.setProperty('--bd-stone', abs(BOOT_DOOR_STONE));
+    // 枠の絵は2枚そろってから出す(html の bd-framed)。片方だけだと、数字が進んでも光が伸びない(2026-12-26 ぽっけの点検)。
+    // それまで・届かない時は、絵の要らない軽い輪で進み具合を見せる(bd-plain)。絵が手元にある時に軽い輪が一瞬見えないよう、0.4秒は待つ。起動は絵を待たない
+    var root = document.documentElement, left = 2, ims = window.__mhDoorFrames = [], plain = function () { if (left > 0) root.classList.add('bd-plain'); };
+    // 0.4秒たった時に、2枚とも届き終わっていれば(遅い端末で、描く準備だけが残っている)、もう少し待つ
+    var wait = setTimeout(function () { if (ims.every(function (im) { return im.complete && im.naturalWidth > 0; })) wait = setTimeout(plain, 1000); else plain(); }, 400);
+    [['--bd-frame', BOOT_DOOR_FRAME], ['--bd-frame-lit', BOOT_DOOR_FRAME_LIT]].forEach(function (f) {
+      var im = new Image(), ok = function () {
+        st.setProperty(f[0], abs(f[1])); if (--left > 0) return;
+        clearTimeout(wait); root.classList.add('bd-framed'); root.classList.remove('bd-plain');
+      };
+      im.onload = function () { if (im.decode) im.decode().then(ok, ok); else ok(); }; im.onerror = plain; im.src = f[1];
+      ims.push(im); // 替える時まで手放さない
+    });
   })();
   // 豆知識は、静的な画面と React の画面のどちらにも同じ時計で出す(切り替わりで文が変わらない)。画面が消えたら止める
   window.__mhBootTip = function () {
@@ -255,21 +273,27 @@ try { var mhbWalk = new Image(); mhbWalk.fetchPriority = 'high'; mhbWalk.onload 
 // 設定の「タイトル画像アレンジ」で選んだ絵(mh_title_art)を取る。ゲージの重みは既定の絵で数える
 // 背景の絵のぼかし版(1枚 1KB ほど)。本物の絵が届くまで、最初の描画からこれを星空の代わりに出す(2026-12-10 r1210-002)。
 // 作るのは tools/boot/boot-art-thumbs.js(絵を差し替えたら作り直す。--check で合っているかを見る)
-var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVExwaGBgaHCseIR4hHitBKC8oKC8oQTlFODQ4RTlnUUdHUWd3ZF5kd5CAgJC1rLXs7P//2wBDAQwMDAwNDA4PDw4TFRIVExwaGBgaHCseIR4hHitBKC8oKC8oQTlFODQ4RTlnUUdHUWd3ZF5kd5CAgJC1rLXs7P//wgARCAArABgDASIAAhEBAxEB/8QAGQAAAgMBAAAAAAAAAAAAAAAAAAQCAwUB/8QAFwEBAQEBAAAAAAAAAAAAAAAAAwIEAP/aAAwDAQACEAMQAAAAz56OYlWkg9OrZxYX4WE8tUm9qzRHRo//xAAnEAACAQQBAwMFAQAAAAAAAAABAgMABBEhEhMxUQUiQRQyQlJhcf/aAAgBAQABPwCCwWaOVTK68F8YOR3r0KG3smmeaJZHxrPwKvoEknE9uETlH7h2BaoIlVHEpyWA6WDtjWxIVAKkseROst4oRjAwCFVj30KsY4on5GRRlAE/nkCrqO3naN4cls+M7q4huekrXPAB10OGK+nh6cLOEBXtwbYpgiYWGUxvnO2LCsXUsi87sOv7Y7VJbyXPuQKG/JFNdC4LbZf8xXQkgBZ8j5G69MzLFK7klhsHO81zZlDE7IqNRGC6/dX/xAAeEQACAgICAwAAAAAAAAAAAAABAgADBBIRISIxUv/aAAgBAgEBPwCxq6qWH1rxGyKRrxWG69kx8e9wCogressGqY9yld0G4UgdLBj32eW6gT//xAAeEQEAAgICAwEAAAAAAAAAAAABAgMAERIhEyJhUf/aAAgBAwEBPwCouutGZo3LtOs8FsFPInwN5yq3BUdGSs5dxsDLEhL1X7vI3VRNSrV/d5//2Q==","halloween":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVExwaGBgaHCseIR4hHitBKC8oKC8oQTlFODQ4RTlnUUdHUWd3ZF5kd5CAgJC1rLXs7P//2wBDAQwMDAwNDA4PDw4TFRIVExwaGBgaHCseIR4hHitBKC8oKC8oQTlFODQ4RTlnUUdHUWd3ZF5kd5CAgJC1rLXs7P//wgARCAArABgDASIAAhEBAxEB/8QAGQAAAwEBAQAAAAAAAAAAAAAAAAQFBgIB/8QAFwEAAwEAAAAAAAAAAAAAAAAAAQIDBP/aAAwDAQACEAMQAAAAy+rTTlv5GhKLcsU89syWglX1KaY2yOMP/8QAJxAAAgEEAQQCAQUAAAAAAAAAAQIDAAQREiEFEzJBFDEiI1FxgZH/2gAIAQEAAT8Ahs7V0PnzgI2MDPulh6fYQRI9tG7MfzPlXUem2vM0Hg44A+lofGnli3jYLCg3UDir6GeGRJp7kaMc9sH1XUZbOexSO3kCPnkA0k7C2dItxI/nvwDj1U9xEYBmD9Zvx1I4/omoIHWXtzwsrMMLxmoAk0nyGYRuBmJUGQzVeXM2kME8EaNpsrDkZqaebuZdFJKh9wcc49UJWaCGaUIU147ZwRXdt8cyA/yxPFTOGhZmZkt2Ov3n/B+1aqthsoAIVad3CHB9mr53WDg/aAmv/8QAJhEAAQMCAgsAAAAAAAAAAAAAAQIDEQASISIEEyMyQUJRYnGRwf/aAAgBAgEBPwB7XLbbuWbB0ME+aS/KRtDgOYY0pwuiFBWThQKTvhYPbH2tGbaXfclREwBcUx6ptqQc6hjX/8QAIREAAgEDBAMBAAAAAAAAAAAAAQIAAxEhEiIxsQQTQVH/2gAIAQMBAT8AD0/Y6KtnHOOjCPxBDStuW27kxUxnSZ5aVgyaKun6cX7lZ1QqCL4n/9k=","classic":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVExwaGBgaHCseIR4hHitBKC8oKC8oQTlFODQ4RTlnUUdHUWd3ZF5kd5CAgJC1rLXs7P//2wBDAQwMDAwNDA4PDw4TFRIVExwaGBgaHCseIR4hHitBKC8oKC8oQTlFODQ4RTlnUUdHUWd3ZF5kd5CAgJC1rLXs7P//wgARCAArABgDASIAAhEBAxEB/8QAGAAAAwEBAAAAAAAAAAAAAAAAAAQGAwX/xAAZAQACAwEAAAAAAAAAAAAAAAABAgADBQT/2gAMAwEAAhADEAAAAINrpK6ViwyOlPyuhnjdyxkGpF6N2goCbEH/xAAoEAACAQMEAQQBBQAAAAAAAAABAgMABBEFEiExQRMUIiMVQlFhkdH/2gAIAQEAAT8AQWsUgByx6OOhX4os+xeWIyoHkVLa21uVjlk2uexUVtHDIsNtbGWfHyB620NSaG6fbCVk5UD9qcTOwW7i+TcmQjBFXEVpFDG8Zdvctyw4I/gmn0+DdvGd/fLc/wB1LL6qPFMzMNnbVZzNPp/tnyw8n/KfSbf6/txu/TnNahHLb28foyB4XzzmrHVWtiGWIsTUuomaUyiOQOfGOqub1HCoSy4HOajdsdmhNKON7YqVmwefNf/EAB8RAAICAgIDAQAAAAAAAAAAAAECAxEAEiExBEFhgf/aAAgBAgEBPwBfIjSw62a4AGLJsLQx6/cjmkWkDqvfJXa8Mxkohh1RrNE9lvzFhVRS9Z//xAAdEQACAgMAAwAAAAAAAAAAAAABAgARAxMhIlFx/9oACAEDAQE/ANK15EiOuNaBuMhYBq4R8hA9TcxULyhGzEnon//Z"};
+var TITLE_THUMBS = {"newyear":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVExwaGBgaHCseIR4hHitBKC8oKC8oQTlFODQ4RTlnUUdHUWd3ZF5kd5CAgJC1rLXs7P//2wBDAQwMDAwNDA4PDw4TFRIVExwaGBgaHCseIR4hHitBKC8oKC8oQTlFODQ4RTlnUUdHUWd3ZF5kd5CAgJC1rLXs7P//wgARCAArABgDASIAAhEBAxEB/8QAGQAAAwEBAQAAAAAAAAAAAAAAAAQFAgYD/8QAGAEBAQADAAAAAAAAAAAAAAAAAwIAAQX/2gAMAwEAAhADEAAAAFG6prp8+UCVyxO8yh0WMnDEnr2CKICH/8QAIxAAAgEFAAEEAwAAAAAAAAAAAQIDAAQREiETBRQigTFBgv/aAAgBAQABPwC1sg0m0h6Bkk03otquJC0ZB7w1PZIiN4SAF7UdvBHCA/yLICSKltSsJK6FgOVaxm5s2ibhVm+yaSbdNo0LHABFeV/ZlNF8mM6bdpxJHEuuFOmcZ7mldzCgXVCW6w4fumEu2Sn9bUoZ1kVVWRgOM35zTozmLYlWA+StzFT2Vw6LKifeasYpBJKxTbCHmcGrWWSSZS7E9/dLI+gXPMCvUGbyN09Nf//EACARAAICAQMFAAAAAAAAAAAAAAECAAMSESJREyEjMTL/2gAIAQIBAT8AW1lx8zD0I9lhc4MxE2j6Nh4hQZMT1O54luxl0grVwCZ//8QAIREAAgEDAwUAAAAAAAAAAAAAAQIAAxESISIxE1FxcoH/2gAIAQMBAT8Aqa8UV57Sn0sd4QHxA+Nxip+xULa50h7GJvBvGcqbT//Z","xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVExwaGBgaHCseIR4hHitBKC8oKC8oQTlFODQ4RTlnUUdHUWd3ZF5kd5CAgJC1rLXs7P//2wBDAQwMDAwNDA4PDw4TFRIVExwaGBgaHCseIR4hHitBKC8oKC8oQTlFODQ4RTlnUUdHUWd3ZF5kd5CAgJC1rLXs7P//wgARCAArABgDASIAAhEBAxEB/8QAGQAAAgMBAAAAAAAAAAAAAAAAAAQCAwUB/8QAFwEBAQEBAAAAAAAAAAAAAAAAAwIEAP/aAAwDAQACEAMQAAAAz56OYlWkg9OrZxYX4WE8tUm9qzRHRo//xAAnEAACAQQBAwMFAQAAAAAAAAABAgMABBEhEhMxUQUiQRQyQlJhcf/aAAgBAQABPwCCwWaOVTK68F8YOR3r0KG3smmeaJZHxrPwKvoEknE9uETlH7h2BaoIlVHEpyWA6WDtjWxIVAKkseROst4oRjAwCFVj30KsY4on5GRRlAE/nkCrqO3naN4cls+M7q4huekrXPAB10OGK+nh6cLOEBXtwbYpgiYWGUxvnO2LCsXUsi87sOv7Y7VJbyXPuQKG/JFNdC4LbZf8xXQkgBZ8j5G69MzLFK7klhsHO81zZlDE7IqNRGC6/dX/xAAeEQACAgICAwAAAAAAAAAAAAABAgADBBIRISIxUv/aAAgBAgEBPwCxq6qWH1rxGyKRrxWG69kx8e9wCogressGqY9yld0G4UgdLBj32eW6gT//xAAeEQEAAgICAwEAAAAAAAAAAAABAgMAERIhEyJhUf/aAAgBAwEBPwCouutGZo3LtOs8FsFPInwN5yq3BUdGSs5dxsDLEhL1X7vI3VRNSrV/d5//2Q==","halloween":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVExwaGBgaHCseIR4hHitBKC8oKC8oQTlFODQ4RTlnUUdHUWd3ZF5kd5CAgJC1rLXs7P//2wBDAQwMDAwNDA4PDw4TFRIVExwaGBgaHCseIR4hHitBKC8oKC8oQTlFODQ4RTlnUUdHUWd3ZF5kd5CAgJC1rLXs7P//wgARCAArABgDASIAAhEBAxEB/8QAGQAAAwEBAQAAAAAAAAAAAAAAAAQFBgIB/8QAFwEAAwEAAAAAAAAAAAAAAAAAAQIDBP/aAAwDAQACEAMQAAAAy+rTTlv5GhKLcsU89syWglX1KaY2yOMP/8QAJxAAAgEEAQQCAQUAAAAAAAAAAQIDAAQREiEFEzJBFDEiI1FxgZH/2gAIAQEAAT8Ahs7V0PnzgI2MDPulh6fYQRI9tG7MfzPlXUem2vM0Hg44A+lofGnli3jYLCg3UDir6GeGRJp7kaMc9sH1XUZbOexSO3kCPnkA0k7C2dItxI/nvwDj1U9xEYBmD9Zvx1I4/omoIHWXtzwsrMMLxmoAk0nyGYRuBmJUGQzVeXM2kME8EaNpsrDkZqaebuZdFJKh9wcc49UJWaCGaUIU147ZwRXdt8cyA/yxPFTOGhZmZkt2Ov3n/B+1aqthsoAIVad3CHB9mr53WDg/aAmv/8QAJhEAAQMCAgsAAAAAAAAAAAAAAQIDEQASISIEEyMyQUJRYnGRwf/aAAgBAgEBPwB7XLbbuWbB0ME+aS/KRtDgOYY0pwuiFBWThQKTvhYPbH2tGbaXfclREwBcUx6ptqQc6hjX/8QAIREAAgEDBAMBAAAAAAAAAAAAAQIAAxEhEiIxsQQTQVH/2gAIAQMBAT8AD0/Y6KtnHOOjCPxBDStuW27kxUxnSZ5aVgyaKun6cX7lZ1QqCL4n/9k=","classic":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVExwaGBgaHCseIR4hHitBKC8oKC8oQTlFODQ4RTlnUUdHUWd3ZF5kd5CAgJC1rLXs7P//2wBDAQwMDAwNDA4PDw4TFRIVExwaGBgaHCseIR4hHitBKC8oKC8oQTlFODQ4RTlnUUdHUWd3ZF5kd5CAgJC1rLXs7P//wgARCAArABgDASIAAhEBAxEB/8QAGAAAAwEBAAAAAAAAAAAAAAAAAAQGAwX/xAAZAQACAwEAAAAAAAAAAAAAAAABAgADBQT/2gAMAwEAAhADEAAAAINrpK6ViwyOlPyuhnjdyxkGpF6N2goCbEH/xAAoEAACAQMEAQQBBQAAAAAAAAABAgMABBEFEiExQRMUIiMVQlFhkdH/2gAIAQEAAT8AQWsUgByx6OOhX4os+xeWIyoHkVLa21uVjlk2uexUVtHDIsNtbGWfHyB620NSaG6fbCVk5UD9qcTOwW7i+TcmQjBFXEVpFDG8Zdvctyw4I/gmn0+DdvGd/fLc/wB1LL6qPFMzMNnbVZzNPp/tnyw8n/KfSbf6/txu/TnNahHLb28foyB4XzzmrHVWtiGWIsTUuomaUyiOQOfGOqub1HCoSy4HOajdsdmhNKON7YqVmwefNf/EAB8RAAICAgIDAQAAAAAAAAAAAAECAxEAEiExBEFhgf/aAAgBAgEBPwBfIjSw62a4AGLJsLQx6/cjmkWkDqvfJXa8Mxkohh1RrNE9lvzFhVRS9Z//xAAdEQACAgMAAwAAAAAAAAAAAAABAgARAxMhIlFx/9oACAEDAQE/ANK15EiOuNaBuMhYBq4R8hA9TcxULyhGzEnon//Z"};
 (function () {
   // 画面の形に合わせた絵(あるものだけ)。ゲーム側の TITLE_ART_OPTIONS とそろえる
-  var TITLE_ARTS = { xmas: 'data/images/title-screen-xmas.jpg', halloween: 'data/images/title-screen-halloween.jpg', classic: 'data/images/title-screen-clean.jpg' };
-  var TITLE_ARTS_WIDE = { xmas: 'data/images/title-screen-xmas-wide.jpg', halloween: 'data/images/title-screen-halloween-wide.jpg' };
-  var TITLE_ARTS_SQUARE = { xmas: 'data/images/title-screen-xmas-square.jpg', halloween: 'data/images/title-screen-halloween-square.jpg' };
+  var TITLE_ARTS = { newyear: 'data/images/title-screen-newyear.jpg', xmas: 'data/images/title-screen-xmas.jpg', halloween: 'data/images/title-screen-halloween.jpg', classic: 'data/images/title-screen-clean.jpg' };
+  var TITLE_ARTS_WIDE = { newyear: 'data/images/title-screen-newyear-wide.jpg', xmas: 'data/images/title-screen-xmas-wide.jpg', halloween: 'data/images/title-screen-halloween-wide.jpg' };
+  var TITLE_ARTS_SQUARE = { newyear: 'data/images/title-screen-newyear-square.jpg', xmas: 'data/images/title-screen-xmas-square.jpg', halloween: 'data/images/title-screen-halloween-square.jpg' };
   // 保存が無い・'auto'(おまかせ)なら季節で決める。ゲーム側の SCREEN_THEME_HALLOWEEN_UNTIL(=イベントの終わり 11/1 4:00)と、
-  // クリスマス(TITLE_ART_XMAS_FROM〜UNTIL = RAID_XMAS_START_AT〜RAID_XMAS_EVENT.endAt)と同じ時刻
+  // クリスマス(TITLE_ART_XMAS_FROM〜UNTIL = RAID_XMAS_START_AT〜RAID_XMAS_EVENT.endAt)・お正月(NEWYEAR_ART_FROM〜UNTIL)と同じ時刻
   var now = Date.now();
-  var xmasFrom = Date.parse('2026-11-30T10:00:00+09:00'), xmasUntil = Date.parse('2026-12-31T04:00:00+09:00');
-  var id = now < Date.parse('2026-11-01T04:00:00+09:00') ? 'halloween' : (now >= xmasFrom && now < xmasUntil ? 'xmas' : 'classic');
-  try { var raw = window.localStorage.getItem('mh_title_art'); var saved = raw !== null ? JSON.parse(raw) : null; if (TITLE_ARTS[saved] && !(saved === 'xmas' && now < xmasFrom)) id = saved; } catch (e) {}
+  var xmasFrom = Date.parse('2026-11-28T10:00:00+09:00'), xmasUntil = Date.parse('2026-12-31T04:00:00+09:00');
+  var newyearFrom = Date.parse('2027-01-01T00:00:00+09:00'), newyearUntil = Date.parse('2027-01-08T04:00:00+09:00');
+  var id = now < Date.parse('2026-11-01T04:00:00+09:00') ? 'halloween' : (now >= xmasFrom && now < xmasUntil ? 'xmas' : now >= newyearFrom && now < newyearUntil ? 'newyear' : 'classic');
+  try { var raw = window.localStorage.getItem('mh_title_art'); var saved = raw !== null ? JSON.parse(raw) : null; if (TITLE_ARTS[saved] && !(saved === 'xmas' && now < xmasFrom) && !(saved === 'newyear' && now < newyearFrom)) id = saved; } catch (e) {}
+  // 形に合う絵が無い間は、横長・四角の画面ではふだんの絵を出す物(ゲーム側の shapeOnly:true)
+  var TITLE_ARTS_SHAPE_ONLY = { newyear: 1 };
+  // 横長の絵を使いはじめる縦横比。ふつうは 1.44。4:3 のタブレットの横から横長にする物(ゲーム側の broadWide:true)は 1.25
+  var wideFrom = id === 'newyear' && TITLE_ARTS_WIDE[id] ? 1.25 : 1.44;
+  try { var shape = window.innerWidth / window.innerHeight; if (TITLE_ARTS_SHAPE_ONLY[id] && ((shape >= wideFrom && !TITLE_ARTS_WIDE[id]) || (shape >= 0.81 && shape < wideFrom && !TITLE_ARTS_SQUARE[id]))) id = 'classic'; } catch (e) {}
   var url = TITLE_ARTS[id];
   // 画面の縦横比で縦長・ほぼ正方形・横長を選ぶ。境目 0.81 と 1.44 は、ゲーム側の titleArtShapeOf と同じ
-  try { var ratio = window.innerWidth / window.innerHeight; if (ratio >= 1.44 && TITLE_ARTS_WIDE[id]) url = TITLE_ARTS_WIDE[id]; else if (ratio >= 0.81 && ratio < 1.44 && TITLE_ARTS_SQUARE[id]) url = TITLE_ARTS_SQUARE[id]; } catch (e) {}
+  try { var ratio = window.innerWidth / window.innerHeight; if (ratio >= wideFrom && TITLE_ARTS_WIDE[id]) url = TITLE_ARTS_WIDE[id]; else if (ratio >= 0.81 && ratio < wideFrom && TITLE_ARTS_SQUARE[id]) url = TITLE_ARTS_SQUARE[id]; } catch (e) {}
   // ホーム画面から開いた iPhone では、画面の高さ(innerHeight・svh)が時計の帯のぶん短く測られ、下に黒い帯が残ることがある(実機の写真で844の画面が797・2026-12-26)。
   // 扉の画面だけ、端末の画面の高さとの差を --mh-gap で渡して、背景を下まで伸ばす。差が無い時・ブラウザの中・横向き・大きく違う時は渡さない(今までどおり)
   window.__mhDoorGap = function () {
@@ -311,16 +335,25 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
 <link rel="stylesheet" href="tailwind.css?v=000000000000" media="print" fetchpriority="high" onload="this.media='all';__mhBoot.done('tailwind.css','見た目を読み込み中')" onerror="__mhBoot.fail('tailwind.css')">
 <style>
   /* 助手の顔アイコンの地(2026-12-24 r1223-432)。顔の絵は背景が透明なので、その助手の色の地をここで1か所だけ付ける。
-     絵の道(…/assistant/…/face/<名前>_)で選ぶので、どの画面で出しても同じ地になる。縮めた写しで出す所は data-face-bg で付ける。あつは、先に読んだマーケットのアイコン(同じ絵)を使い回すので、その道も足す。
+     絵の道(…/assistant/…/face/<名前>_)で選ぶので、どの画面で出しても同じ地になる。縮めた写しで出す所は data-face-bg で付ける。頭の大きさと位置は 15-face-fit.jsx がそろえる(同じ --fg- の色を使う)。あつは、先に読んだマーケットのアイコン(同じ絵)を使い回すので、その道も足す。
      影で隠す話し手(data-story-secret)には付けない(四角く塗りつぶされる)。ももすけは髪が淡いので、地を少し濃くした */
-  :is(img[src*="/assistant/"][src*="/face/myua_"],[data-face-bg="myua"]):not([data-story-secret]) { background:linear-gradient(118deg,#ffdcec 0 56%,#f8b3d5 56.4%) !important; }
-  :is(img[src*="/assistant/"][src*="/face/atsu_"],img[src*="/breeder-icons/atsu_"],[data-face-bg="atsu"]):not([data-story-secret]) { background:linear-gradient(118deg,#ffdccb 0 56%,#f4a78f 56.4%) !important; }
-  :is(img[src*="/assistant/"][src*="/face/kiki_"],[data-face-bg="kiki"]):not([data-story-secret]) { background:linear-gradient(118deg,#ffe0d6 0 56%,#ffb3a0 56.4%) !important; }
-  :is(img[src*="/assistant/"][src*="/face/dra_"],[data-face-bg="dra"]):not([data-story-secret]) { background:linear-gradient(118deg,#dff7d2 0 56%,#a4e3a0 56.4%) !important; }
-  :is(img[src*="/assistant/"][src*="/face/momosuke_"],[data-face-bg="momosuke"]):not([data-story-secret]) { background:linear-gradient(118deg,#c79be0 0 56%,#a873c8 56.4%) !important; }
-  :is(img[src*="/assistant/"][src*="/face/kyuko_"],[data-face-bg="kyuko"]):not([data-story-secret]) { background:linear-gradient(118deg,#fff0cf 0 56%,#ffd68f 56.4%) !important; }
-  :is(img[src*="/assistant/"][src*="/face/sorashido_"],[data-face-bg="sorashido"]):not([data-story-secret]) { background:linear-gradient(118deg,#d3f7f0 0 56%,#8fe0d6 56.4%) !important; }
-  :is(img[src*="/assistant/"][src*="/face/erubin_"],[data-face-bg="erubin"]):not([data-story-secret]) { background:linear-gradient(118deg,#fbeccb 0 56%,#e8c98c 56.4%) !important; }
+  :root { --fg-myua:linear-gradient(118deg,#ffdcec 0 56%,#f8b3d5 56.4%); --fg-atsu:linear-gradient(118deg,#ffdccb 0 56%,#f4a78f 56.4%); --fg-kiki:linear-gradient(118deg,#ffe0d6 0 56%,#ffb3a0 56.4%); --fg-dra:linear-gradient(118deg,#dff7d2 0 56%,#a4e3a0 56.4%); --fg-momosuke:linear-gradient(118deg,#c79be0 0 56%,#a873c8 56.4%); --fg-kyuko:linear-gradient(118deg,#fff0cf 0 56%,#ffd68f 56.4%); --fg-sorashido:linear-gradient(118deg,#d3f7f0 0 56%,#8fe0d6 56.4%); --fg-erubin:linear-gradient(118deg,#fbeccb 0 56%,#e8c98c 56.4%);
+    /* アシストカードとプロフィールだけに出る人。mua はみゅあのカードの絵の名前 */
+    --fg-mua:var(--fg-myua); --fg-melopanman:linear-gradient(118deg,#fff0cf 0 56%,#ffd68f 56.4%); --fg-poltz:linear-gradient(118deg,#d3f7f0 0 56%,#8fe0d6 56.4%); --fg-nicolao:linear-gradient(118deg,#e3e6ff 0 56%,#b9bff0 56.4%); --fg-cadmium:linear-gradient(118deg,#d9ecff 0 56%,#a9cdf0 56.4%); --fg-myaru:linear-gradient(118deg,#ffe6c8 0 56%,#f3bd86 56.4%); }
+  :is(img[src*="/assistant/"][src*="/face/myua_"],[data-face-bg="myua"]):not([data-story-secret]) { background:var(--fg-myua) !important; }
+  :is(img[src*="/assistant/"][src*="/face/atsu_"],img[src*="/breeder-icons/atsu_"],[data-face-bg="atsu"]):not([data-story-secret]) { background:var(--fg-atsu) !important; }
+  :is(img[src*="/assistant/"][src*="/face/kiki_"],[data-face-bg="kiki"]):not([data-story-secret]) { background:var(--fg-kiki) !important; }
+  :is(img[src*="/assistant/"][src*="/face/dra_"],[data-face-bg="dra"]):not([data-story-secret]) { background:var(--fg-dra) !important; }
+  :is(img[src*="/assistant/"][src*="/face/momosuke_"],[data-face-bg="momosuke"]):not([data-story-secret]) { background:var(--fg-momosuke) !important; }
+  :is(img[src*="/assistant/"][src*="/face/kyuko_"],[data-face-bg="kyuko"]):not([data-story-secret]) { background:var(--fg-kyuko) !important; }
+  :is(img[src*="/assistant/"][src*="/face/sorashido_"],[data-face-bg="sorashido"]):not([data-story-secret]) { background:var(--fg-sorashido) !important; }
+  :is(img[src*="/assistant/"][src*="/face/erubin_"],[data-face-bg="erubin"]):not([data-story-secret]) { background:var(--fg-erubin) !important; }
+  [data-face-bg="mua"] { background:var(--fg-mua) !important; }
+  [data-face-bg="melopanman"] { background:var(--fg-melopanman) !important; }
+  [data-face-bg="poltz"] { background:var(--fg-poltz) !important; }
+  [data-face-bg="nicolao"] { background:var(--fg-nicolao) !important; }
+  [data-face-bg="cadmium"] { background:var(--fg-cadmium) !important; }
+  [data-face-bg="myaru"] { background:var(--fg-myaru) !important; }
   html, body { margin:0; padding:0; background:#000; overscroll-behavior:none; -webkit-tap-highlight-color:transparent; height:100%; }
   /* ページそのものの拡大(2本指のピンチ・連続タップの拡大)を止める(2026-11-11 社長「たまにタップズレが起きる。モンビー中や、起動直後の更新情報を見るとき」)。
      iPhone は viewport の user-scalable=no / maximum-scale を無視するので、演奏中(自前で止めている)以外の画面では拡大できてしまっていた。
@@ -1169,12 +1202,6 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
        それまでは右の箱も左の列と一緒に伸び、下の「決定」が画面の外へ出て、送ることもできなかった(667×375 の編成・放牧) */
     [data-mh-screen]:has(> .mh-scroll) { overflow-x: hidden; overflow-y: auto; }
     [data-mh-screen]:has(> .mh-scroll) > .mh-scroll { position: sticky; top: 0; max-height: calc(var(--mh-vh) - 32px - var(--mh-sa-top, 0px) - var(--mh-sa-bottom, 0px)); }
-    /* 選ぶ窓(42-picker-sheet.jsx): 低い横画面では左に題・検索・閉じる、右に一覧(2026-12-22 総点検197。前は一覧が28〜42pxしか無かった) */
-    [data-picker-box] { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; max-width: 860px; height: 94%; }
-    [data-picker-head] { grid-column: 1; grid-row: 1; min-height: 0; overflow-y: auto; }
-    [data-picker-extra] { grid-column: 1; grid-row: 2; }
-    [data-picker-foot] { grid-column: 1; grid-row: 3; }
-    [data-picker-body] { grid-column: 2; grid-row: 1 / -1; min-height: 0; padding-top: 12px; }
     [data-mh-screen]:has(> .mh-scroll) > .mh-scroll[class*="overflow-y-auto"],
     [data-mh-screen]:has(> .mh-scroll) > .mh-scroll-pane > .mh-scroll[class*="overflow-y-auto"] {
       padding-bottom: 28px;
@@ -1222,11 +1249,6 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-scroll { grid-column: 2; grid-row: 1 / -1; min-height: 0; }
   [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) { overflow: auto; }
   [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-scroll { position: sticky; top: 0; max-height: calc(var(--mh-vh) - 32px - var(--mh-sa-top, 0px) - var(--mh-sa-bottom, 0px)); }
-  [data-mh-view-rotation="true"] [data-picker-box] { display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; max-width: 860px; height: 94%; }
-  [data-mh-view-rotation="true"] [data-picker-head] { grid-column: 1; grid-row: 1; min-height: 0; overflow-y: auto; }
-  [data-mh-view-rotation="true"] [data-picker-extra] { grid-column: 1; grid-row: 2; }
-  [data-mh-view-rotation="true"] [data-picker-foot] { grid-column: 1; grid-row: 3; }
-  [data-mh-view-rotation="true"] [data-picker-body] { grid-column: 2; grid-row: 1 / -1; min-height: 0; padding-top: 12px; }
   [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-scroll[class*="overflow-y-auto"],
   [data-mh-view-rotation="true"] [data-mh-screen]:has(> .mh-scroll) > .mh-scroll-pane > .mh-scroll[class*="overflow-y-auto"] {
     padding-bottom: 28px;
@@ -1545,6 +1567,8 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   .mhb.is-door[data-door-art="halloween"] { --logo:.93; --more:26px; }
   /* クラシックは縦長の絵だけ。横や四角い画面では、題字が入る幅までにして、左右は絵のぼかし(--bd-thumb)で受ける */
   .mhb.is-door[data-door-art="classic"] { --logo:.66; --end:.87; --iw:min(max(100vw,calc(var(--box) / var(--ar))),calc((var(--box) - var(--room)) / .47)); }
+  /* お正月は題字の下に、しめ縄の結びと房まである */
+  .mhb.is-door[data-door-art="newyear"] { --logo:.74; }
   @media(max-height:619px){ .mhb.is-door { --sh:164px; --d:122px; --gy:12px; --room:66px; } }
   .bd-art { position:absolute; inset:0; z-index:0; overflow:hidden; background:#0a1512 var(--bd-thumb,none) 50% var(--up)/var(--iw) var(--ih) no-repeat; }
   .bd-art .mhb-art, .bd-art .mhb-thumb { left:50%; right:auto; bottom:auto; width:var(--iw); height:var(--ih); max-width:none; margin-left:calc(var(--iw) / -2); top:var(--up); object-fit:fill!important; }
@@ -1556,15 +1580,29 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   .bd-veil { position:absolute; inset:0; background:#070d1c; opacity:calc(.42 - var(--p) * .21); transition:opacity .3s linear; }
   .bd-slab { position:absolute; left:0; right:0; bottom:0; height:calc(var(--sh) + var(--sb)); box-sizing:border-box; border-top:3px solid #0000; }
   .bd-seat, .bd-ring, .bd-disc { position:absolute; left:50%; border-radius:50%; }
-  .bd-seat { width:calc(var(--d) + 34px); height:calc(var(--d) + 34px); margin-left:calc(var(--d) / -2 - 17px); top:calc(var(--gy) - var(--d) / 2 - 17px); background:radial-gradient(#050b09 60%,#0b1512); box-shadow:0 0 0 2px #0a0d0c,0 0 0 4px #8a5a18,inset 0 3px 8px #000; }
-  /* 進み具合の輪。半円2枚を回すだけで描く(塗り直しが要らないので、本体の組み立てで画面の処理が詰まっている間も動く)。角度は window.__mhDoorGauge が決める */
-  .bd-ring { width:calc(var(--d) + 28px); height:calc(var(--d) + 28px); margin-left:calc(var(--d) / -2 - 14px); top:calc(var(--gy) - var(--d) / 2 - 14px); background:#2b3a34; overflow:hidden; }
+  /* 円盤石のはまる枠(2026-12-26 社長が決めた「石の輪と金の爪」)。絵は1254角で、穴の直径944・穴の中心は(618,622)。円盤石を穴の1.03倍にして、縁を枠の下へ少し入れる(すき間を出さない)。
+     --fs 絵の箱の大きさ(円盤石の 1254/(944×1.03) 倍)。箱の中心を円盤石の中心に合わせ、絵のほうを穴のずれの分(0.71%・0.39%)動かす */
+  .bd-framed .bd-seat, .bd-framed .bd-ring { visibility:visible; z-index:1; }
+  .bd-seat, .bd-ring { --fs:calc(var(--d) * 1.29); visibility:hidden; width:var(--fs); height:var(--fs); margin-left:calc(var(--fs) / -2); top:calc(var(--gy) - var(--fs) / 2); border-radius:0; pointer-events:none; }
+  .bd-framed .bd-seat, .bd-framed .bd-ring b { background:var(--bd-frame,none) calc(var(--fs) * .0071) calc(var(--fs) * .0039)/var(--fs) var(--fs) no-repeat; }
+  /* 進み具合の光。半円2枚を回すだけで描く(塗り直しが要らないので、本体の組み立てで画面の処理が詰まっている間も動く)。角度は window.__mhDoorGauge が決める。中の絵(b)は逆に回して止めておく */
   .bd-ring > span { position:absolute; top:0; width:50%; height:100%; overflow:hidden; } .bd-ring > .r { left:50%; } .bd-ring > .l { left:0; }
-  .bd-ring > span > i { position:absolute; inset:0; background:#ffd65c; will-change:transform; }
-  .bd-ring > .r > i { border-radius:0 999px 999px 0; transform-origin:0 50%; transform:rotate(-180deg); } .bd-ring > .l > i { border-radius:999px 0 0 999px; transform-origin:100% 50%; transform:rotate(-180deg); }
-  .bd-ring::after { content:""; position:absolute; inset:9px; border-radius:50%; background:#0b1512; }
+  .bd-ring > span > i { position:absolute; inset:0; overflow:hidden; will-change:transform; }
+  .bd-framed .bd-ring b { background-image:var(--bd-frame-lit,none); }
+  .bd-ring b { position:absolute; top:0; width:200%; height:100%; transform:rotate(183deg); will-change:transform; }
+  .bd-ring > .r > i { transform-origin:0 50%; transform:rotate(-183deg); } .bd-ring > .l > i { transform-origin:100% 50%; transform:rotate(-183deg); }
+  .bd-ring > .r b { left:-100%; } .bd-ring > .l b { left:0; }
+  /* 絵がそろうまでの軽い輪(絵を使わない。前の形)。角度は同じ半円2枚なので、絵に替わっても進み具合は続きから */
+  .bd-plain .bd-seat, .bd-plain .bd-ring { visibility:visible; } .bd-plain .bd-seat { border-radius:50%; }
+  .bd-plain .bd-seat { width:calc(var(--d) + 34px); height:calc(var(--d) + 34px); margin-left:calc(var(--d) / -2 - 17px); top:calc(var(--gy) - var(--d) / 2 - 17px); background:radial-gradient(#050b09 60%,#0b1512); box-shadow:0 0 0 2px #0a0d0c,0 0 0 4px #8a5a18,inset 0 3px 8px #000; }
+  /* 輪の箱は絵の枠と同じ大きさのまま、丸く切り抜いて前の輪(円盤石の外14px)にする。替わっても箱が動かない */
+  .bd-plain .bd-ring { background:#2b3a34; clip-path:circle(calc(var(--d) / 2 + 14px)); }
+  .bd-plain .bd-ring > span > i { background:#ffd65c; }
+  .bd-plain .bd-ring::after { content:""; position:absolute; inset:calc((var(--fs) - var(--d)) / 2 - 5px); border-radius:50%; background:#0b1512; }
   .bd-disc { width:var(--d); height:var(--d); margin-left:calc(var(--d) / -2); top:calc(var(--gy) - var(--d) / 2); background:#6f6248 var(--bd-disc,none) 50% 50%/102% no-repeat; box-shadow:0 0 0 1px #3b2f1c; }
   .bd-disc::before { content:""; position:absolute; inset:0; border-radius:50%; background:#0a0d0c; opacity:calc(.3 - var(--p) * .15); transition:opacity .4s; }
+  /* 枠が石の縁に落とす影(石がはまって見える) */
+  .bd-framed .bd-disc::after { content:""; position:absolute; inset:0; border-radius:50%; box-shadow:inset 0 5px 6px -1px #000c,inset 0 0 4px 1px #000a; }
   .bd-disc > i { position:absolute; inset:0; border-radius:50%; background:#ffd65c; opacity:0; transition:opacity .4s; -webkit-mask:var(--bd-carve,none) 50% 50%/100% no-repeat; mask:var(--bd-carve,none) 50% 50%/100% no-repeat; }
   .bd-label, .bd-pct { position:absolute; top:28px; margin:0; text-shadow:0 0 3px #000,0 1px 2px #000; }
   /* 見出しは「を」のうしろだけで折る(字の側に折れ目を入れる)。word-break:auto-phrase は、起動の最中に言葉の辞書を読んで遅くなるので使わない(2026-12-23 計測) */
@@ -1573,6 +1611,7 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   .bd-tip { position:absolute; left:12px; right:12px; bottom:calc(32px + var(--sb)); margin:0; color:#f6efda; font-size:12px; line-height:18px; text-align:center; text-shadow:0 0 3px #000,0 1px 2px #000; }
   .bd-tip b { display:inline-block; margin-right:6px; padding:0 7px; border-radius:6px; background:#e0ad45; color:#1b1206; font-size:11px; text-shadow:none; }
   .bd-ver { position:absolute; left:0; right:0; bottom:calc(7px + var(--sb)); color:#fff6dc; text-shadow:0 0 3px #000,0 1px 2px #000; font:700 10px/12px monospace; letter-spacing:.04em; text-align:center; white-space:nowrap; }
+  .bd-btn, .bd-start.mhg-plate, .bd-tap { z-index:2; }
   .bd-btn { position:absolute; width:70px; height:70px; top:22px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:0; border:2px solid #d9a441; border-radius:13px; background:linear-gradient(#fff3,#0000 30%,#0005),var(--bd-stone,none) 0 0/240px,#587568; box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #3b2a12; color:#fff6dc; font-size:13px; font-weight:900; line-height:1.1; white-space:nowrap; text-shadow:0 1px 1px #000; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
   .bd-btn.is-news { left:16px; } .bd-btn.is-set { right:16px; }
   .bd-btn:active { transform:translateY(3px); box-shadow:0 0 0 1.5px #0a0d0c,0 1px 0 1.5px #3b2a12; }
@@ -1583,9 +1622,10 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   .bd-tap.is-off { animation:none; opacity:0; transition:opacity .2s; }
   @keyframes bdTap { 50% { opacity:.55; } }
   .mhb.is-door.is-ready .bd-veil { opacity:0; }
-  .mhb.is-door.is-ready .bd-ring { filter:drop-shadow(0 0 5px #ffb52e); }
+  /* 押せる時の外側の光。枠は円盤石の上に重なるので、枠に filter を付けると石までにじむ。円盤石の後ろの丸から出す */
+  .bd-slab::before { content:""; position:absolute; left:50%; width:calc(var(--d) * 1.2); height:calc(var(--d) * 1.2); margin-left:calc(var(--d) * -.6); top:calc(var(--gy) - var(--d) * .6); border-radius:50%; box-shadow:0 0 9px 4px #ffb52e; opacity:0; }
+  .mhb.is-door.is-ready .bd-slab::before { opacity:1; }
   .mhb.is-door.is-ready .bd-disc > i { opacity:.7; animation:bdBreathe 2s ease-in-out infinite; }
-  .mhb.is-door [data-atsutool-entry] { top:calc(8px + env(safe-area-inset-top)); bottom:auto!important; }
   @keyframes bdBreathe { 50%{ opacity:.95; } }
   @media(max-height:619px){ .bd-pct { right:8px; font-size:24px; } .bd-start.mhg-plate { left:calc(50% - 105px); width:210px; } .bd-btn { top:-8px; } .bd-btn.is-news { left:6px; } .bd-btn.is-set { right:6px; } .bd-btn em { right:-4px; } }
   @media(orientation:landscape) and (max-height:619px){
@@ -1604,6 +1644,14 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   @media(min-aspect-ratio:144/100){ .mhb.is-door[data-door-shape="wide"] { --ar:.5628; --logo:.55; } }
   @media(min-aspect-ratio:81/100){ .is-door[data-door-art="classic"] .bd-art { background:#0a1512 var(--bd-thumb,none) 50% 45%/cover no-repeat; } .is-door[data-door-art="classic"] .bd-art .mhb-art, .is-door[data-door-art="classic"] .bd-art .mhb-thumb { -webkit-mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000); mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000); } }
   @media(min-aspect-ratio:144/100){ .mhb.is-door[data-door-art="classic"] { --logo:.625; --iw:calc((var(--box) - var(--room)) / .42); } }
+  /* お正月の横長の絵(縦横比 1.25 から)。題字は左上にあるので、題字の上の飾りが切れない所までしかずらさない。
+     四角の絵は、顔と題字がどちらも入る幅まで縮め、左右は同じ絵のぼかしへ溶かす */
+  @media(min-aspect-ratio:81/100){ .mhb.is-door[data-door-art="newyear"][data-door-shape="wide"] { --ar:.5628; --logo:.495; }
+    .is-door[data-door-art="newyear"][data-door-shape="wide"] :is(.mhb-art,.mhb-thumb) { -webkit-mask-image:linear-gradient(#000 88%,#0000); mask-image:linear-gradient(#000 88%,#0000); }
+    .mhb.is-door[data-door-art="newyear"][data-door-shape="square"] { --logo:.985; --more:60px; --iw:min(max(100vw,calc(var(--box) / var(--ar))),calc((var(--box) - var(--room)) / (var(--ar) * .86))); --side:min(calc(100vw - var(--iw)),calc(var(--iw) * .09)); }
+    .is-door[data-door-art="newyear"][data-door-shape="square"] .bd-art { background:#0a1512 var(--bd-thumb,none) 50% 45%/cover no-repeat; }
+    .is-door[data-door-art="newyear"][data-door-shape="square"] :is(.mhb-art,.mhb-thumb) { --m1:linear-gradient(#000 88%,#0000); --m2:linear-gradient(90deg,#0000,#000 var(--side),#000 calc(100% - var(--side)),#0000); -webkit-mask-image:var(--m1),var(--m2); -webkit-mask-composite:source-in; mask-image:var(--m1),var(--m2); mask-composite:intersect; }
+    .is-door[data-door-art="newyear"][data-door-shape="square"] .bd-art::before { display:none; } }
   @media(orientation:landscape) and (max-height:619px) and (max-width:760px){ .mhb.is-door { --d:84px; --gy:28px; --room:47px; } .bd-btn { top:-6px; } .bd-ver > span { white-space:nowrap; } }
   /* ── 縦の画面の絵の置き方(2026-12-26 社長「タイトル上にずれてる」)。絵の上を切らない。
      ・前は、題字を円盤石に隠さないために絵を上へずらしていて、月・お城・左上のモンスターの頭が画面の外へ出ていた(390×844 で35px・高さが797と測られる iPhone で82px・320×568 で137px)
@@ -1622,9 +1670,9 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   @media(max-aspect-ratio:81/100) and (max-height:700px){ .mhb.is-door, .mhb.is-door[data-door-art] { --sh:147px; --d:100px; --gy:6px; --room:66px; } .bd-btn { top:-18px; } }
   /* 押したあと: この画面の写し(.bd-opening)が上に残り、下で HOME を組み立てる。動かすのは transform と opacity だけ、最後に真ん中を開く */
   .bd-opening { z-index:99998!important; }
-  .bd-opening .bd-seat, .bd-opening .bd-ring, .bd-opening .bd-btn, .bd-opening .bd-start, .bd-opening .bd-ver, .bd-opening .bd-tip, .bd-opening .bd-label, .bd-opening .bd-pct, .bd-opening [data-atsutool-entry] { opacity:0; transition:opacity .3s ease .1s; pointer-events:none; }
-  .bd-opening .bd-start { visibility:hidden; }
-  .bd-opening .bd-disc { will-change:transform; box-shadow:none; }
+  .bd-opening .bd-seat, .bd-opening .bd-ring, .bd-opening .bd-btn, .bd-opening .bd-start, .bd-opening .bd-ver, .bd-opening .bd-tip, .bd-opening .bd-label, .bd-opening .bd-pct { opacity:0; transition:opacity .3s ease .1s; pointer-events:none; }
+  .bd-opening .bd-start { visibility:hidden; } .mhb.is-door.bd-opening .bd-slab::before { opacity:0; transition:opacity .3s ease .1s; }
+  .bd-opening .bd-disc { will-change:transform; box-shadow:none; } .bd-opening .bd-disc::after { opacity:0; transition:opacity .3s; }
   .bd-opening .bd-disc > i { animation:none!important; opacity:.8!important; }
   .bd-opening .bd-wait { position:absolute; left:0; right:0; bottom:calc(40px + var(--sb)); z-index:3; color:#fff6dc; font-size:13px; text-align:center; text-shadow:0 1px 3px #000,0 0 8px #000; }
   .bd-rim { position:fixed; left:0; top:0; z-index:99999; border-radius:50%; box-shadow:inset 0 0 0 6px #ffd65c; pointer-events:none; }
@@ -3447,7 +3495,7 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
 if (window.__mhBootDoor) try {
   (function () {
     var l = document.getElementById('loading');
-    l.innerHTML = '<div class="bd-art"><img id="mhb-thumb" class="mhb-thumb" alt=""><img id="mhb-art" class="mhb-art" data-boot-bg alt=""><i class="bd-veil"></i></div><div class="bd-slab"><i class="bd-seat"></i><i class="bd-ring" data-boot-gauge><span class="r"><i></i></span><span class="l"><i></i></span></i><span class="bd-disc" data-boot-art><i></i></span><p class="bd-label" data-boot-label>ゲームシステムを起動中</p><strong class="bd-pct" data-boot-pct>0%</strong><p class="bd-tip"><b>豆知識</b><span data-boot-tip></span></p><small class="bd-ver" id="mhb-ver"></small></div>';
+    l.innerHTML = '<div class="bd-art"><img id="mhb-thumb" class="mhb-thumb" alt=""><img id="mhb-art" class="mhb-art" data-boot-bg alt=""><i class="bd-veil"></i></div><div class="bd-slab"><i class="bd-seat"></i><i class="bd-ring" data-boot-gauge><span class="r"><i><b></b></i></span><span class="l"><i><b></b></i></span></i><span class="bd-disc" data-boot-art><i></i></span><p class="bd-label" data-boot-label>ゲームシステムを起動中</p><strong class="bd-pct" data-boot-pct>0%</strong><p class="bd-tip"><b>豆知識</b><span data-boot-tip></span></p><small class="bd-ver" id="mhb-ver"></small></div>';
     l.className = 'mhb is-door is-loading-door'; l.setAttribute('data-door-art', window.__mhBootArt.id); l.setAttribute('data-door-shape', window.__mhBootArt.shape);
     if (window.__mhBootArt.thumb) document.documentElement.style.setProperty('--bd-thumb', 'url("' + window.__mhBootArt.thumb + '")');
     window.__mhBootTip(); window.__mhBootTipTimer = setInterval(window.__mhBootTip, 500);

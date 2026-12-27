@@ -64,8 +64,8 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   lamia:{marker:'lamia-v3',zero:155.9,beat:301.4621,levelRe:/const lamiaHellChart=rhythmScrollFxChart\(mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   saudade:{marker:'saudade-v3',zero:119.2,beat:499.623,levelRe:/const saudadeHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   saudade_short:{marker:'saudade-short-v3',zero:149.6,beat:499.621,levelRe:/const saudadeShortHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
-  departure:{marker:'departure-v3',zero:621,beat:384.0,levelRe:/const departureHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
-  departure_short:{marker:'departure-short-v3',zero:641,beat:384.0,levelRe:/const departureShortHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
+  departure:{marker:'departure-v3',zero:876,beat:340.9091,levelRe:/const departureHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
+  departure_short:{marker:'departure-short-v3',zero:899,beat:340.9091,levelRe:/const departureShortHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   rpg:{marker:'rpg-v3',zero:575.6,beat:342.861,levelRe:/const rpgHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   rpg_short:{marker:'rpg-short-v3',zero:575.6,beat:342.861,levelRe:/const rpgShortHellChart=mhChart\((\d+),/,source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   midnight_studio:{marker:'midnight-studio-v3',zero:1490,beat:405.49,levelRe:/const midnightStudioHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
@@ -84,7 +84,7 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   erfolg:{marker:'erfolg-v3',zero:2453,beat:281.202,levelRe:/const erfolgHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   erfolg_piano:{marker:'erfolg-piano-v3',zero:2927,beat:365.813,levelRe:/const erfolgPianoHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   // 天翔る翼(2026-11-20)。hellDensity:1.2 は同日あっくん「MASTER に対して HELL が低すぎる」を受けて量を増やした分(付けないと Lv.52 で MASTER 48 と +4 しか開かず、ノーツ数も MASTER 未満だった)
-  amakakeru_tsubasa:{marker:'amakakeru-tsubasa-v3',zero:2021,beat:288.802,levelRe:/const amakakeruTsubasaHellChart=mhChart\((\d+),/,source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,hellDensity:1.2},
+  amakakeru_tsubasa:{marker:'amakakeru-tsubasa-v3',zero:18,beat:337.0787,levelRe:/const amakakeruTsubasaHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,hellDensity:1.2},
   beyond_the_same_sky:{marker:'beyond-the-same-sky-v3',zero:2058,beat:337.0787,levelRe:/const beyondTheSameSkyHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,hellDensity:1.4},
   beyond_the_same_sky_short:{marker:'beyond-the-same-sky-short-v3',zero:2058,beat:337.0787,levelRe:/const beyondTheSameSkyShortHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,hellDensity:1.4},
   desert_crown:{marker:'desert-crown-v3',zero:2392,beat:600.12,levelRe:/const desertCrownHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,hellDensity:1.6},
@@ -98,7 +98,7 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   //   そのあと社長の選択「A＋B＋C＋D 全部」で、必殺技の決め・地上で描く大技・ききの連打を置き直した(776ノーツ・Lv.76。docs/progress/beat/zenbu-hell-remake/README.md)。--write し直すとこれも消える
   zenbu_hissatsuwaza:{marker:'zenbu-hissatsuwaza-v4',zero:1236.1,beat:310.29,levelRe:/const zenbuHissatsuwazaV4HellChart=mhChart\((\d+),/,source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1,phrases:['ground'],hellDensity:1.4},
   walkure:{marker:'walkure-v3',zero:70,beat:277.743,levelRe:/const walkureHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,phrases:['ground','L','ground','R'],levelSettle:true},
-  walkure_short:{marker:'walkure-short-v3',zero:23,beat:277.743,levelRe:/const walkureShortHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
+  walkure_short:{marker:'walkure-short-v3',zero:1207,beat:370.3704,levelRe:/const walkureShortHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,hellDensity:0.78},
   battle_5:{marker:'battle-5-v3',zero:423.9,beat:352.94,levelRe:/const battle5HellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   battle_5_short:{marker:'battle-5-short-v3',zero:423.6,beat:352.943,levelRe:/const battle5ShortHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   kimimachi_loop:{marker:'kimimachi-loop-v3',zero:764.8,beat:360.038,levelRe:/const kimimachiLoopHellChart=mhChart\((\d+),/,source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,levelSettle:true},
@@ -144,7 +144,7 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   six_eternel_beat:{marker:'six-eternel-beat-v3',track:'six_eternel_beat',zero:562.4,beat:217.3992,levelRe:/const sixEternelBeatHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   six_eternel_remix:{marker:'six-eternel-remix-beat-v3',track:'six_eternel_remix_beat',zero:1452.6,beat:368.91,levelRe:/const sixEternelRemixHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   // 2026-10-21 社長「すてぃうぃずみーだけ上げる」(35ぐらい): 量を少し多めに拾う(hellDensity)
-  stay_with_me:{marker:'pandora-boss-v3',track:'pandora_boss',zero:440,beat:352.9619,levelRe:/const stayWithMeHellChart=mhChart\((\d+),/,source:'audio',variant:2,hellDensity:1.02,crosses:'auto',crossUpper:'mover',crossDepth:-1},
+  stay_with_me:{marker:'pandora-boss-v3',track:'pandora_boss',zero:934,beat:468.75,levelRe:/const stayWithMeHellChart=mhChart\((\d+),/,source:'audio',variant:1,hellDensity:1.15,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   kiki_issen:{marker:'eiki-boss-v3',track:'eiki_boss',zero:188.4,beat:387.07,levelRe:/const kikiIssenHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   close_to_your_heart:{marker:'close-to-your-heart-v4',track:'close_to_your_heart',zero:570.5,beat:461.655,levelRe:/const closeToYourHeartHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   eiki_boss_remix:{marker:'eiki-boss-remix-v3',track:'eiki_boss_remix',zero:992.5,beat:389.196,levelRe:/const eikiBossRemixHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1},
@@ -168,6 +168,8 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   beyond_the_falling_sky_full:{marker:'beyond-the-falling-sky-full-v3',track:'beyond_the_falling_sky_full',zero:174,beat:309.87,levelRe:/const mhNew_beyond_the_falling_sky_fullHellChart=mhChart\((\d+),/,source:'audio',variant:0,hellDensity:0.85,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   // 2026-12-26 新曲 HEROES' HORIZON(2期のテーマソング・テンポが少しずつ速くなる曲・拍のずれの曲線は曲の一覧の warpPoints)
   heroes_horizon:{marker:'heroes-horizon-v3',track:'heroes_horizon',zero:2122.5,beat:310.76,levelRe:/const mhNew_heroes_horizonHellChart=mhChart\((\d+),/,source:'audio',variant:1,hellDensity:0.92,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
+  sayonara_no_mae_ni:{marker:'sayonara-no-mae-ni-v3',track:'sayonara_no_mae_ni',zero:2196,beat:612.2449,levelRe:/const mhNew_sayonara_no_mae_niHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
+  burning_flower:require('./song-files/registry').readRegistry().hell.burning_flower,
   freedom_dive:{marker:'freedom-dive-v3',track:'freedom_dive',zero:117,beat:270.0027,levelRe:/const freedomDiveHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   only_my_railgun:{marker:'only-my-railgun-v3',track:'only_my_railgun',zero:152.9,beat:419.5804,levelRe:/const onlyMyRailgunHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   big_bridge_no_shitou:{marker:'big-bridge-no-shitou-v3',track:'big_bridge_no_shitou',zero:349.6,beat:337.6097,levelRe:/const bigBridgeNoShitouHellChart=mhChart\((\d+),/,source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1},
@@ -175,7 +177,7 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   eiyuu_no_akashi_milktea:{marker:'eiyuu-no-akashi-milktea-v3',zero:2391.9,beat:312.321,levelRe:/const eiyuuNoAkashiMilkteaHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   rising_hope:{marker:'rising-hope-v3',track:'rising_hope',zero:551.7,beat:315.7895,levelRe:/const risingHopeHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   haruka:{marker:'haruka-v3',track:'haruka',zero:104,beat:300.06,levelRe:/const harukaHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1},
-  stay_with_me_short:{marker:'stay-with-me-short-v3',track:'stay_with_me_short',zero:474,beat:352.9619,levelRe:/const stayWithMeShortHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1},
+  stay_with_me_short:{marker:'stay-with-me-short-v3',track:'stay_with_me_short',zero:968,beat:468.75,levelRe:/const stayWithMeShortHellChart=mhChart\((\d+),/,source:'audio',variant:0,hellDensity:0.9,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   kiki_issen_short:{marker:'kiki-issen-short-v3',track:'kiki_issen_short',zero:234.4,beat:387.0693,levelRe:/const kikiIssenShortHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   crazy_party_night:{marker:'crazy-party-night-v3',track:'crazy_party_night',zero:434.1,beat:468.777,levelRe:/const crazyPartyNightHellChart=mhChart\((\d+),/,source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   crazy_party_night_full:{marker:'crazy-party-night-full-v3',track:'crazy_party_night_full',zero:456,beat:468.7793,levelRe:/const crazyPartyNightFullHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1},
@@ -378,6 +380,8 @@ const mix=(master,{zero,beat,crosses=[],gentle=false,crossUpper='hold',crossDept
     const laneOf=t=>t<a?laneAt(mover.pts,t):t<=c0?x0:t>=c1?xEnd:x0+(xEnd-x0)*(t-c0)/(c1-c0);
     const times=[...new Set([...mover.pts.map(p=>p[0]),a,c0,c1].filter(t=>t>=startOf(mover)&&t<=endOf(mover)))].sort((x,y)=>x-y);
     mover.pts=times.map(t=>[t,Math.round(laneOf(t)*1000)/1000,mover.pts[0][2],0,0]);mover.profile='ground';mover.fixed=true;
+    // 短い帯では渡り始め(c0)が帯の始まりより前になり、始まりが 1.833 のような途中のレーンになっていた。ゲームは押し始めを半レーン単位で受けるので、押しても取れない(2026-12-26 さよならの前に)
+    if(startOf(mover)===a&&c0<a)mover.pts[0][1]=x0;
     // crossUpper:'mover'(2026-10-13〜・HELL の交差は上の帯が越える): 上下を入れ替え、横へ動いて越える帯を空中、止まっている帯を地上にする。
     //   止まっている空中の帯の下を地上の帯がくぐると、くぐった親指が上の親指の腹に当たる(Grievous Lady HELL の調べ・docs/playbot/shots/2026-10-13-gl-hell-cross/)。
     //   動く帯は、重なりの1拍前から重なりの始まりまでに地上から空へ上げる。書かない曲(Sheriruth・風がそよぐ場所)は今までどおり

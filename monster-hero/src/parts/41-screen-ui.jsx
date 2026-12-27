@@ -220,9 +220,10 @@ const rotationAwarePortalTarget = () => {
 };
 // 新しい見た目(印が入のとき)を当てる窓の印。モンサクは木のまま(2026-12-22 社長)なので、モンサクを開いている間の窓には付けない
 const refreshWindowClass = () => (homeRefreshOn() && typeof document !== 'undefined' && !document.querySelector('[data-monhero-success]') ? ' rf' : '');
+// 画面より高い窓でも上が切れないよう、真ん中寄せは箱の my-auto でする(items-center だと、はみ出した上の分へ送れない・2026-12-26)
 const ModalFrame = ({ label, border='border-amber-400/70', onClose, children, narrow=false, zIndex=MODAL_Z.dialog }) => (
-  <div onClick={onClose||undefined} className={`mh-mframe${refreshWindowClass()} fixed inset-0 flex items-center justify-center overflow-y-auto px-4`} style={{position:'fixed',inset:0,paddingTop:'max(16px, env(safe-area-inset-top))',paddingBottom:'max(16px, env(safe-area-inset-bottom))',backgroundColor:'rgba(2,6,23,0.94)',zIndex}} role="dialog" aria-modal="true" aria-label={label}>
-    <div onClick={e=>e.stopPropagation()} className={`w-full ${narrow?'max-w-[280px]':'max-w-sm'} rounded-3xl border-2 ${border} bg-slate-950 p-4 shadow-2xl`}>{children}</div>
+  <div onClick={onClose||undefined} className={`mh-mframe${refreshWindowClass()} fixed inset-0 flex items-start justify-center overflow-y-auto px-4`} style={{position:'fixed',inset:0,paddingTop:'max(16px, env(safe-area-inset-top))',paddingBottom:'max(16px, env(safe-area-inset-bottom))',backgroundColor:'rgba(2,6,23,0.94)',zIndex}} role="dialog" aria-modal="true" aria-label={label}>
+    <div onClick={e=>e.stopPropagation()} className={`my-auto w-full ${narrow?'max-w-[280px]':'max-w-sm'} rounded-3xl border-2 ${border} bg-slate-950 p-4 shadow-2xl`}>{children}</div>
   </div>
 );
 // 2026-12-06 束1(r1206-004): 全部の窓の「閉じる・キャンセル」を副の薄い板(PlateButton thin)にそろえた
@@ -852,6 +853,7 @@ const JA_LABEL_STYLE = Object.freeze({ ...JA_WRAP_STYLE, textWrap: 'balance' });
 // 切り上げると持っていない数に見えるので、端は切り捨てる。保存値は変えない(出し方だけ)
 // 1億未満の書式は、呼ぶたびに作らず1つを使い回す(toLocaleString() と同じ既定の書式。裏クイック中の HOME で毎秒十数回呼ばれる・2026-11-28 台帳 r1126-104 追記4)
 let compactCountFmt = null;
+// 点は WAVE ごとに掛け算で伸びて1e30 ほどにもなるので、垓より上の単位も持つ(「e+30」と出さない)。1万極からは出ない大きさなので、頭打ちの字にする(2026-12-26 r1226-089)
 // 京(1万兆)・垓(1万京)まで同じ書き方(2026-12-26 r1223-951)。端は「上から3桁ぶんの単位」で先に割って切り捨てる(1.15兆 が 1.14兆 にならない)
 const compactCount = (value) => {
   const n = Math.floor(Number(value));
@@ -859,8 +861,9 @@ const compactCount = (value) => {
   const a = Math.abs(n);
   const group = (x) => { try { if (!compactCountFmt) compactCountFmt = new Intl.NumberFormat(); return compactCountFmt.format(x); } catch (_) { return x.toLocaleString(); } };
   if (a < 1e8) return group(n);
-  const [unit, div] = a >= 1e20 ? ['垓', 1e20] : a >= 1e16 ? ['京', 1e16] : a >= 1e12 ? ['兆', 1e12] : ['億', 1e8];
-  const f = a >= div * 100 ? 1 : a >= div * 10 ? 10 : 100, k = Math.floor(a / (div / f));
+  if (a >= 1e52) return `${n < 0 ? '-' : ''}9,999極以上`;
+  const [unit, div] = [['極', 1e48], ['載', 1e44], ['正', 1e40], ['澗', 1e36], ['溝', 1e32], ['穣', 1e28], ['秭', 1e24], ['垓', 1e20], ['京', 1e16], ['兆', 1e12], ['億', 1e8]].find(u => a >= u[1]);
+  const f = a >= div * 100 ? 1 : a >= div * 10 ? 10 : 100, k = Math.floor(a / (div / f) * (div > 1e22 ? 1 + 1e-15 : 1)); // 1e22 より大きい単位は小数の数でぴったり表せず、割ると 2.5 が 2.4999… になる
   return `${n < 0 ? '-' : ''}${f === 1 ? group(k) : k / f}${unit}`;
 };
 // 設定「ダメージの表示」(2026-12-26 r1223-998 社長「ダメージ表記は設定で変えられるように」)。設定 → バトル設定と、戦いの中の歯車の両方から変えられる。
@@ -879,7 +882,7 @@ const BATTLE_NUM_STYLE = (() => {
     set(next) { style = normalizeBattleNumStyle(next); try { localStorage.setItem(KEY, style); } catch (e) {} return style; },
   };
 })();
-const BATTLE_NUM_STYLE_DESC = '戦いの画面とWAVEリザルトで、1億からのダメージ・回復・ライフなどの出し方を選びます。「細かく」でも、狭くて字が読めない大きさになる所は短く出ます。ログとスコアは、いつも細かい数字です。ダメージの計算は変わりません。';
+const BATTLE_NUM_STYLE_DESC = '戦いの画面とWAVEリザルトで、1億からのダメージ・回復・ライフなどの出し方を選びます。「細かく」でも、狭くて字が読めない大きさになる所は短く出ます。ログは、いつも細かい数字です。スコアは設定にかかわらず細かい数字で、枠に入らない所だけ短く出ます。ダメージの計算は変わりません。';
 // 戦いの数字の出し方(2026-12-26 r1223-951 社長「表記は億から変えて、ログでは細かく出るように」)。
 //   見せる字だけ。計算・保存・ランキングへ送る値には使わない。
 //   battleNumText … 文の中の4桁以上の数を、画面用(1億から短く)か full(ログ用・区切りつきの全部の桁)に直す。
@@ -1057,17 +1060,20 @@ const NameEditModal = ({ title, value, onChange, maxLength, onCancel, onSave, bo
 );
 // 確認の窓。title は問いかけ、message は何が起きるか(取り消せるかどうかも書く)。
 // danger のときは決定ボタンを危険な操作の型(mh-button-danger)にする(削除など、元に戻せない操作)
+// label … 題に部品を渡す時の、読み上げの字
+// cancelLabel … 控えのボタンの字(「いいえ」「戦いを続ける」など)/ children … 文の下に足す物
 // outside=false … 窓の外を押しても閉じない / busy … 処理中(両方のボタンを押せなくする)。busyLabel はその間の字
-const ConfirmSheet = ({ title, message='', confirmLabel='OK', danger=false, onConfirm, onCancel, zIndex=MODAL_Z.confirm, outside=true, busy=false, busyLabel='' }) => (
-  <ModalFrame label={title} border={danger?'border-red-400/70':'border-amber-400/70'} onClose={outside?onCancel:null} zIndex={zIndex}>
+const ConfirmSheet = ({ title, message='', confirmLabel='OK', danger=false, onConfirm, onCancel, zIndex=MODAL_Z.confirm, outside=true, busy=false, busyLabel='', cancelLabel='キャンセル', children=null, label='' }) => (
+  <ModalFrame label={label||title} border={danger?'border-red-400/70':'border-amber-400/70'} onClose={outside?onCancel:null} zIndex={zIndex}>
     <h3 data-confirm-sheet className={`mh-win-hd${danger?' danger':''} text-center text-base font-black leading-snug ${danger?'text-red-200':'text-amber-200'}`} style={JA_LABEL_STYLE}>{typeof title==='string'?jaWrap(title):title}</h3>
     {/* 1行の文は真ん中・折れる文は左そろえ(w-fit で箱ごと真ん中へ) */}
     {message&&<p className="mx-auto mt-3 w-fit whitespace-pre-line text-[13px] font-bold leading-relaxed text-slate-200" style={JA_WRAP_STYLE}>{typeof message==='string'?jaWrap(message):message}</p>}
+    {children}
     {/* 足は「キャンセル(左・副)/ 決める(右・主)」の順(ui-rules §14)。消す操作は赤の板(2026-12-06 束1) */}
     {/* 決める字が長い(7字以上)ときは 320 幅で収まらないので、縦に2段(上が決める) */}
     {String(confirmLabel).length > 6
-      ? <div className="mt-4 grid grid-cols-1 gap-2"><PlateButton wide tone={danger ? 'danger' : 'gold'} disabled={busy} onClick={onConfirm}>{busy && busyLabel ? busyLabel : confirmLabel}</PlateButton><ModalCloseButton onClick={onCancel} disabled={busy} label="キャンセル"/></div>
-      : <PlateRow className="mt-4"><ModalCloseButton onClick={onCancel} disabled={busy} label="キャンセル"/><PlateButton wide tone={danger ? 'danger' : 'gold'} disabled={busy} onClick={onConfirm}>{busy && busyLabel ? busyLabel : confirmLabel}</PlateButton></PlateRow>}
+      ? <div className="mt-4 grid grid-cols-1 gap-2"><PlateButton wide tone={danger ? 'danger' : 'gold'} disabled={busy} onClick={onConfirm}>{busy && busyLabel ? busyLabel : confirmLabel}</PlateButton><ModalCloseButton onClick={onCancel} disabled={busy} label={cancelLabel}/></div>
+      : <PlateRow className="mt-4"><ModalCloseButton onClick={onCancel} disabled={busy} label={cancelLabel}/><PlateButton wide tone={danger ? 'danger' : 'gold'} disabled={busy} onClick={onConfirm}>{busy && busyLabel ? busyLabel : confirmLabel}</PlateButton></PlateRow>}
   </ModalFrame>
 );
 
@@ -1149,8 +1155,13 @@ const TrainingCountUp = ({ from, to, delay = 0, duration = 900, format = null })
 };
 // 大きな数字を、枠の幅に収まるように字の大きさを自動で縮める入れ物(はみ出し防止)。
 //   finalText … 最後に出る文字。これの幅で縮み方を決める(数え上げの途中は短いので、縮み方は途中で変わらない)
-//   子 … 実際に出す数字(TrainingCountUp など)。親の字の大きさ(em)を基準に、倍率だけ掛ける
-const FitNumber = ({ finalText, children, className = '', style = null }) => {
+//   子 … 実際に出す数字(TrainingCountUp など)。親の字の大きさ(em)を基準に、倍率だけ掛ける。無ければ finalText を出す
+//   hug … 中身に合わせて幅が決まる箱(難易度の札)に入れる時。数字の長さで箱が広がらないよう、幅の計算に入らない形(width:0・min-width:100%)で置く
+//   line … 行の高さ。ただの字をこれに置き換えた所は 'inherit'(元の行の高さのまま。1.1 にすると、短い点でも下の物が数ピクセルずれる)
+//   short・min … 縮めた字が min(px)より小さくなる時は、子の代わりに short(「43.1垓」など)を出す(2026-12-26 r1226-089)
+const FitNumber = ({ finalText, children, className = '', style = null, short = null, min = 10, hug = false, line = 1.1 }) => {
+  const shortRef = React.useRef(null);
+  const [useShort, setUseShort] = React.useState(false);
   const outerRef = React.useRef(null);
   const sizerRef = React.useRef(null);
   const [scale, setScale] = React.useState(1);
@@ -1159,8 +1170,11 @@ const FitNumber = ({ finalText, children, className = '', style = null }) => {
     const fit = () => {
       const o = outerRef.current, z = sizerRef.current;
       if (!o || !z) return;
-      const avail = o.clientWidth, need = z.scrollWidth;
+      const avail = o.clientWidth;
+      let need = z.scrollWidth, cut = false;
       if (!(avail > 0) || !(need > 0)) return;
+      if (shortRef.current && need > avail && (parseFloat(getComputedStyle(o).fontSize) || 0) * avail / need < min) { cut = true; need = shortRef.current.scrollWidth; }
+      setUseShort(cut);
       const next = need > avail ? Math.max(0.05, Math.floor((avail / need) * 1000) / 1000) : 1;
       setScale(prev => (Math.abs(prev - next) < 0.002 ? prev : next));
     };
@@ -1169,14 +1183,25 @@ const FitNumber = ({ finalText, children, className = '', style = null }) => {
     try { if (typeof ResizeObserver === 'function') { ro = new ResizeObserver(fit); ro.observe(outerRef.current); } } catch (e) {}
     window.addEventListener('resize', fit);
     return () => { window.removeEventListener('resize', fit); if (ro) ro.disconnect(); };
-  }, [text]);
+  }, [text, short, min]);
+  const hidden = { position: 'absolute', left: 0, top: 0, width: 0, height: 0, overflow: 'hidden', visibility: 'hidden', whiteSpace: 'nowrap', pointerEvents: 'none' };
   return (
-    <div ref={outerRef} data-fit-number className={`relative w-full min-w-0 ${className}`} style={style || undefined}>
-      <span ref={sizerRef} aria-hidden="true" style={{ position: 'absolute', left: 0, top: 0, width: 0, height: 0, overflow: 'hidden', visibility: 'hidden', whiteSpace: 'nowrap', pointerEvents: 'none' }}>{text}</span>
-      <div data-fit-number-inner style={{ fontSize: `${scale}em`, whiteSpace: 'nowrap', lineHeight: 1.1 }}>{children}</div>
+    <div ref={outerRef} data-fit-number data-fit-number-short={useShort ? text : undefined} className={`relative ${hug ? '' : 'w-full min-w-0'} ${className}`} style={hug ? { ...style, width: 0, minWidth: '100%' } : style || undefined}>
+      <span ref={sizerRef} aria-hidden="true" style={hidden}>{text}</span>
+      {short !== null && <span ref={shortRef} aria-hidden="true" style={hidden}>{short}</span>}
+      <div data-fit-number-inner style={{ fontSize: `${scale}em`, whiteSpace: 'nowrap', lineHeight: line }}>{useShort ? short : children == null ? text : children}</div>
     </div>
   );
 };
+// 点の数(2026-12-26 r1226-089)。点は細かい数のまま出す決め(r1223-994)なので、入る所では全部の桁を出し、入らない所だけ短くする。
+//   ScoreFit … 箱の幅を測る(縮めて min より小さくなる時だけ短く)。scoreText … 1行に名前などと並ぶ所。点に使ってよい幅(room・px)と字の大きさから決める
+const ScoreFit = ({ value, unit = '', min = 10, children = null, ...rest }) => {
+  const v = Number(value) || 0;
+  return <FitNumber finalText={`${v.toLocaleString()}${unit}`} short={`${compactCount(v)}${unit}`} min={min} line={children == null ? 'inherit' : 1.1} {...rest}>{children}</FitNumber>;
+};
+const scoreText = (value, room, px = 10) => { const full = (Number(value) || 0).toLocaleString(); return battleNumEm(full) * px <= room ? full : compactCount(value); };
+// 一覧の1行で、点に使ってよい幅(px)。名前が読める幅を残す
+const scoreRowRoom = () => (Math.min(typeof window === 'undefined' ? 390 : window.innerWidth, 620) - 32) * .36;
 // 「いくつから いくつへ」の1項目。元の値を小さく、新しい値を大きく(増えたぶんは駆け上がる)、増えた量を「+○○」で出す。
 const PhaseGrowthCell = ({ row, d = 0, countMs = 900, compact = false, single = false, pace = 1 }) => { // pace … 倍速で全体を縮める時の速さ(44-reward-fx.jsx の useRewardFxPhase)
   const st = TRAINING_FX_STATS[row.key] || TRAINING_FX_STATS.hp;

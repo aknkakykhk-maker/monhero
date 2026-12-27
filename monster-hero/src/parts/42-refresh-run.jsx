@@ -62,6 +62,11 @@ ${RF_H} [data-card-options] [data-rhythm-mode-assistant-toggles]>button[aria-pre
 ${LAMP}:disabled{color:#99a39e;background:#2b302e;box-shadow:inset 0 0 0 1.5px #4a524e;text-shadow:none}
 ${rfLand(`R ${P}{padding-left:max(12px,var(--mh-sa-left,0px));padding-right:max(12px,var(--mh-sa-right,0px))}
 R :is(${T},${C}){display:grid!important;grid-template-columns:minmax(0,38fr) minmax(0,62fr);column-gap:16px;justify-items:center}
+/* 右は選ぶ札なので、メニュー(RunMenuCorner)は左の列の左上へ。題はそのぶん右へ寄せて、重ねない */
+R ${P}>[data-run-menu-button]{right:auto;left:max(8px,var(--mh-sa-left,0px))}
+R ${C}:has(>[data-run-menu-button])>:first-child,R ${T}:has(>[data-run-menu-button])>:first-child>:is(.mh-ph-heading,:has(>.mh-ph-plate)){padding-left:50px}
+R ${T}:has(>[data-run-menu-button]) .mh-ph-title{white-space:nowrap}
+R ${T}:has(>[data-run-menu-button])>:first-child>[data-phase-steps]{margin-top:18px}
 R ${T}{grid-template-rows:auto auto minmax(0,1fr) auto}
 R ${T}>:first-child{grid-area:1/1;padding-top:0!important}
 R ${T}>[data-training-status]{display:block!important;grid-area:2/1;margin-top:6px}

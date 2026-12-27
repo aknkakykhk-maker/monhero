@@ -1,0 +1,10 @@
+# short のつなぎ目: 全編と相関で突き合わせ、short の各所が全編のどこかを出す
+import json,os,numpy as np
+from run2 import env,DT
+S=json.load(open('songs.json'))
+def E(k):return env(np.load('cache/'+os.path.basename(S[k]['audio'])+'.npz')['y'].astype(np.float32))
+for f,s in(('stay_with_me','stay_with_me_short'),('walkure','walkure_short')):
+    a,b=E(f),E(s);a=a-a.mean();N=2**20;FA=np.fft.rfft(a,N);r=[]
+    for t in range(2,int(len(b)*DT/1000)-7,6):
+        i=int(t*1000/DT);q=b[i:i+int(6000/DT)]-b.mean();c=np.fft.irfft(FA*np.conj(np.fft.rfft(q,N)),N)[:len(a)];j=int(c.argmax());n=c[j]/np.linalg.norm(q)/max(1e-6,np.linalg.norm(a[j:j+len(q)]));r.append((t,round((j-i)*DT,0),round(float(n),2)))
+    print(f,s,r)
