@@ -2500,8 +2500,14 @@ const Audio_ = (() => {
         questValid: quest ? canStartQuest : null,
         // 用意に成功しても、最後の確認や実際の発音までに止まることがある。
         // この番だけが発音を始められたときに限り、復帰後の確認を済んだ扱いにする。
-        questDidStart: returning ? () => { if (playing && canStartQuest()) questAudioNeedsClock = false; } : null,
-        canStartQuest: returning ? async () => !stopped && canStartQuest() && await questClockMoves(quest, 200) && !stopped && canStartQuest() : null,
+        questDidStart: quest ? () => { if (playing && canStartQuest()) questAudioNeedsClock = false; } : null,
+        // 鳴らす直前に、時計が進んでいるかを毎回見る。画面を出したままでも、running のまま時計だけ止まる事があり、見ずに鳴らすと 0:00 のまま止まる(2026-12-27)。
+        // 止まっていたら印を立てる。次の用意(30-rhythm-play.jsx が1回だけ自動で頼む・「この番をやり直す」)が、出口を作り直してから始める
+        canStartQuest: quest ? async () => {
+          if (stopped || !canStartQuest()) return false;
+          if (!await questClockMoves(quest, 200)) { if (quest.current() && ctx === audioCtx) questAudioNeedsClock = true; return false; }
+          return !stopped && canStartQuest();
+        } : null,
         started:()=>playing,
         songTimeMs:()=>songTimeSeconds()*1000,
         // 元の時計(なめらかにする前)。診断で「止まったコマ」を数えるためだけに使う(2026-11-11。画面・判定は songTimeMs のまま)
@@ -3303,7 +3309,7 @@ const Audio_ = (() => {
     enabled,
     ambient: { kind: nvAmb.kind, clockOnClockBus: !!nvAmb.clockOnClockBus },
   });
-  return { prepareQuestClip, keepQuestClips, dropQuestParts, hasQuestClip, isQuestPartKept, isQuestNetFull: () => questNet >= QUEST_NET_MAX, questClipStart: (id) => { const c = questClips.get(id); return c && c.buffer ? c.startSec : null; }, questWholeSong: () => (questWhole ? questWhole.url : null), setBgmScene, setAmbientUnder, primeBGM, releaseSE, playSeFileAt, nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, uiBusSeList: () => [...UI_BUS_SE], setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  return { outletMade: () => ctxRebuildCount, prepareQuestClip, keepQuestClips, dropQuestParts, hasQuestClip, isQuestPartKept, isQuestNetFull: () => questNet >= QUEST_NET_MAX, questClipStart: (id) => { const c = questClips.get(id); return c && c.buffer ? c.startSec : null; }, questWholeSong: () => (questWhole ? questWhole.url : null), setBgmScene, setAmbientUnder, primeBGM, releaseSE, playSeFileAt, nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, uiBusSeList: () => [...UI_BUS_SE], setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();
 
 // 押したボタンの種類(Audio_.uiTap に渡す名前)。画面ごとに書かず、ここ1か所で見分ける。
