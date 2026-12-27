@@ -28,16 +28,16 @@ const RFL_FLOOR = (() => {
 const RFL_WOOD = 'linear-gradient(#ffdcae2e,#0000 18%,#0004),repeating-linear-gradient(0deg,#0000 0 25px,#2b120a8c 25px 26.500px,#ffd9a81f 26.500px 27.500px),linear-gradient(90deg,#7a4731,#8d563b 30%,#744330 65%,#865138)'; // 梁・窓台・土台の木(広い面に石の模様を敷くと布に見えるので、石は押す物と縁だけ)
 // 出す大きさまで縮めた写しを <img> で出す(canvas のまま置くと1枚ずつ別の層になり、動く物の多い助手ライフでは重くなる)。写しは元の絵と大きさごとに1枚だけ持つ
 const RFL_PICS = new Map();
-const rflPic = (src, px, cut = null) => { // cut … [上, 下] 使う縦の範囲(0〜1)。見えない所まで持たない
-  const key = `${px}|${cut ? cut.map(v => v.toFixed(3)).join() : ''}|${src}`;
+const rflPic = (src, px, cut = null, small = false) => { // cut … [上, 下] 使う縦の範囲(0〜1)。見えない所まで持たない
+  const key = `${px}${small ? 's' : ''}|${cut ? cut.map(v => v.toFixed(3)).join() : ''}|${src}`, fit = cut ? null : faceFitOf(src, small); // 助手の顔は頭の大きさと位置をそろえて写す
   if (!RFL_PICS.has(key)) RFL_PICS.set(key, new Promise((done) => {
     const image = new Image(); image.decoding = 'async';
     image.onload = () => { try {
       const y0 = cut ? Math.round(image.naturalHeight * cut[0]) : 0, h0 = cut ? Math.max(1, Math.round(image.naturalHeight * cut[1]) - y0) : image.naturalHeight;
       const k = Math.min(1, px / Math.max(1, h0));
-      if (k === 1 && !cut) { done(src); return; }
-      const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(image.naturalWidth * k)); c.height = Math.max(1, Math.round(h0 * k));
-      const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(image, 0, y0, image.naturalWidth, h0, 0, 0, c.width, c.height);
+      if (k === 1 && !cut && !fit) { done(src); return; }
+      const c = document.createElement('canvas'); c.width = fit ? faceFitSide(image, px, fit) : Math.max(1, Math.round(image.naturalWidth * k)); c.height = fit ? c.width : Math.max(1, Math.round(h0 * k));
+      const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; if (fit) faceFitDraw(g, image, c.width, fit); else g.drawImage(image, 0, y0, image.naturalWidth, h0, 0, 0, c.width, c.height);
       c.toBlob((b) => { done(b ? URL.createObjectURL(b) : src); c.width = c.height = 0; }, 'image/webp', 0.9);
     } catch (_) { done(src); } };
     image.onerror = () => { RFL_PICS.delete(key); done(src); };
@@ -45,9 +45,9 @@ const rflPic = (src, px, cut = null) => { // cut … [上, 下] 使う縦の範�
   }));
   return RFL_PICS.get(key);
 };
-function RfLifePic({ src, px, cut = null, ...rest }) { // cut … [上, 下] 使う縦の範囲(rflPic と同じ)。出す高さは呼ぶ側が合わせる
+function RfLifePic({ src, px, cut = null, small = false, ...rest }) { // cut … [上, 下] 使う縦の範囲(rflPic と同じ)。出す高さは呼ぶ側が合わせる
   const [url, setUrl] = React.useState(null);
-  React.useEffect(() => { let live = true; if (src) rflPic(src, px, cut).then(u => { if (live) setUrl(u); }); return () => { live = false; }; }, [src, px, cut && cut[1]]);
+  React.useEffect(() => { let live = true; if (src) rflPic(src, px, cut, small).then(u => { if (live) setUrl(u); }); return () => { live = false; }; }, [src, px, cut && cut[1], small]);
   return <img alt="" draggable={false} decoding="async" {...rest} src={url || undefined} style={{ ...(rest.style || {}), ...(url ? {} : { opacity: 0 }) }}/>;
 }
 const rflDpr = () => Math.min(2, Math.max(1, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
@@ -66,7 +66,7 @@ function RfLifeFigure({ who, src: src0, p, look, onPress = null, hop = null }) {
   const top = h * t, hh = h * (b - t), at = (f) => Math.max(0, Math.min(1, (f * h - top) / hh));
   return <AssistantLifeRoomFigure who={who} src={url} look={look} onPress={onPress} hop={n} p={{ ...p, top: p.top + top, height: hh, clip: [0, 0], fade: p.fade ? [at(p.fade[0]), at(p.fade[1])] : p.fade }}/>;
 }
-const RfLifeFace = ({ id, size = 44, className = '' }) => { const who = assistantById(id); return who ? <span className={`rfl-med${className ? ` ${className}` : ''}`} data-face-bg={who.imagePrefix} style={{ '--ac': who.accent || '#f472b6', width: size, height: size }}><RfLifePic src={assistantFaceSrc(who, null)} px={size > 48 ? 128 : 92}/></span> : null; };
+const RfLifeFace = ({ id, size = 44, className = '' }) => { const who = assistantById(id); return who ? <span className={`rfl-med${className ? ` ${className}` : ''}`} data-face-bg={who.imagePrefix} style={{ '--ac': who.accent || '#f472b6', width: size, height: size }}><RfLifePic src={assistantFaceSrc(who, null)} px={size > 48 ? 128 : 92} small={faceFitSmall(size)}/></span> : null; };
 const rfMark = (t) => (homeRefreshOn() ? '' : t); // 題の頭の絵文字は、新しい見た目では付けない
 // 部屋に置いた家具: 絵文字と同じ場所・同じ大きさの箱に、立体の絵を入れる
 const rfLifeFurnArt = (f) => (homeRefreshOn() && f && f.itemId && itemMarkOf(f.itemId) ? <span className="rfl-furn"><ItemSeal id={f.itemId}/></span> : (f ? f.emoji : ''));
@@ -390,7 +390,7 @@ function RfLifeCellAway({ id, place, look, face }) {
   const who = assistantById(id);
   return (<>
     <RfLifePic className="rfl-out" src={rflPlaceArt(place, look)} px={92} aria-hidden="true"/>
-    {who ? <span className="rfl-face" style={{ '--ac': who.accent || '#f472b6' }}><RfLifePic data-face-bg={who.imagePrefix} src={assistantFaceSrc(who, null)} px={92} style={{ width: face, height: face }}/></span> : null}
+    {who ? <span className="rfl-face" style={{ '--ac': who.accent || '#f472b6' }}><RfLifePic data-face-bg={who.imagePrefix} src={assistantFaceSrc(who, null)} px={92} small={faceFitSmall(face)} style={{ width: face, height: face }}/></span> : null}
   </>);
 }
 
