@@ -67,6 +67,9 @@ for (const [scene, id] of [['minion', 'melo_first_clash'], ['mid', 'melo_titans_
   const row = settings.match(new RegExp(`\\{ id:'${id}'[^}]*\\}`)), t = row && Function(`return (${row[0]})`)();
   check(`④ 戦いの曲 ${scene} = ${id}。音源があり、終わりの手前で途中へ戻る`, G.scene[scene] === id && t && fs.existsSync(path.join(root, 'monster-hero', t.src)) && t.loopFrom > 0 && t.loopTo > t.loopFrom + 30, JSON.stringify(t));
 }
+// 後ろの曲と、技で叩く曲のくじが重なると、同じ曲が続いて聞こえる(検査 beat-quest-audio-fail-check も1曲しか見分けられない)
+const pool = [...read('monster-hero/src/parts/39-beat-quest-song-beats.jsx').matchAll(/^ +'?([a-z_0-9]+)'?:/gm)].map((m) => m[1]), behind = new Set([...Object.values(G.scene), ...Object.values(G.table).map((x) => x.back)]);
+const same = pool.filter((id) => behind.has(id) || behind.has(`melo_${id}`)); check('④ 後ろの曲と、技で叩く曲のくじは重ならない(前からある Emerald Rush だけ)', pool.length > 20 && same.every((id) => id === 'emerald_rush'), same.join(' '));
 const bgmTracks = settings.slice(settings.indexOf('const BGM_TRACKS = ['), settings.indexOf('\n];'));
 check('④ 公開前は、戦いの3曲を BGMアレンジの一覧に出さない', /const BEAT_QUEST_RELEASE = true/.test(quest) || !/melo_(first_clash|titans_march|fatebreaker)/.test(bgmTracks));
 console.log(bad ? `\n${bad}件 NG` : '\nすべてOK'); process.exit(bad ? 1 : 0);

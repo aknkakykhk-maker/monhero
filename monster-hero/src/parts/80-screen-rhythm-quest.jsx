@@ -4761,6 +4761,9 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   const bgmScene = beatQuestBattleBgmScene(st.battle) || (gearOpen && !beatQuestNoGear() ? 'gear' : mapOpen || beatQuestTrialForm() ? 'map' : 'home');
   React.useEffect(() => { beatQuestSetBgmScene(bgmScene); }, [bgmScene]);
   React.useEffect(() => () => { beatQuestSetBgmScene('home'); beatQuestSetMapSpot(0); }, []);
+  // 第1話をクリアする前は、地図が開く前(相棒を選ぶ・名前を付ける)も、まだ音の無い場所。ここで元気な曲を鳴らさない
+  const noSoundYet = !!(st.story && !st.story.cleared.includes(1));
+  React.useLayoutEffect(() => { if (noSoundYet && !beatQuestMapSpot) beatQuestSetMapSpot(1, false); }, [noSoundYet]);
   const party = st.party;
   const qLocked = beatQuestStarterLocked(st.starter), qField = new Set(beatQuestFieldParty(party, st.starter).members);
   const el = BEAT_QUEST_ELEMENTS[boss.weak];
