@@ -286,7 +286,7 @@ const assistantLifeHospitalCureSlotsOf = (aid) => {
 };
 
 // ---------- 🏥 特別な治療(2026-11-12 社長・台帳: ビートP交換所 300P・病院の回に1枚でその場で治る) ----------
-// 持ち物は既存の mh_owned_items に品物 life_cure を足すだけ(キーの意味は変えない)。減らすのは 60-app(cureAssistantLifeBody)。
+// 持ち物は既存の mh_owned_items に品物 life_cure を足すだけ(キーの意味は変えない)。減らす口は 60-app(cureAssistantLifeBody)が渡す。
 // 60-app が持っている数と「使う」口をここへ置き、予定表の体の窓が読む(予定表まで何段も受け渡さないため)
 const ASSISTANT_LIFE_BODY_CURE_ITEM = 'life_cure';
 const ASSISTANT_LIFE_BODY_CURE_HOOK = {
@@ -302,14 +302,20 @@ const assistantLifeBodyCanCure = (id, abs) => {
   const last = (D.log[id] || []).slice(-1)[0];
   return !!last && last.abs === abs && last.place === 'clinic';
 };
-// 治す(持ち物はもう1枚減らしてある)。けが・病気を消し、その回の記録を 'cure' にする。治せなければ false
-const assistantLifeBodyCure = (id, abs) => {
+// その回に治した後の中身(けが・病気を消し、その回の記録を 'cure' にする)
+const assistantLifeBodyCured = (D, id, abs) => ({ ...D, s: { ...D.s, [id]: { ...D.s[id], cond: null } }, log: { ...D.log, [id]: (D.log[id] || []).map(r => (r.abs === abs ? { ...r, ev: 'cure' } : r)) } });
+// 治す。pay … 持ち物を1枚減らす口(assistantPeerUseItem と同じ)。体の記録と持ち物をまとめて保存できた時だけ治り、治せなければ持ち物も減らず false
+const assistantLifeBodyCure = async (id, abs, pay = null) => {
   if (!assistantLifeBodyCanCure(id, abs)) return false;
-  const D = ASSISTANT_LIFE_BODY_STORE.state.data;
-  const list = [...D.log[id]];
-  list[list.length - 1] = { ...list[list.length - 1], ev: 'cure' };
-  assistantLifeBodySave({ ...D, s: { ...D.s, [id]: { ...D.s[id], cond: null } }, log: { ...D.log, [id]: list } });
-  return true;
+  const paid = pay ? pay() : null;
+  if (pay && !paid) return false;
+  const before = ASSISTANT_LIFE_BODY_STORE.state.data, next = assistantLifeBodyCured(before, id, abs);
+  const ok = await assistantGiftSaveTogether([{ key: ASSISTANT_LIFE_BODY_KEY, before, next }], paid, '特別な治療');
+  if (ok && paid) paid.commit();
+  const now = ASSISTANT_LIFE_BODY_STORE.state.data;
+  if (now === before) { if (ok) ASSISTANT_LIFE_BODY_STORE.set({ data: next }); }
+  else assistantLifeBodySave(ok ? assistantLifeBodyCured(now, id, abs) : now); // 保存を待つ間に次の回へ進んでいたら、いまの中身で書き直す
+  return ok;
 };
 const assistantLifeBodyCureUse = () => {
   const [have, setHave] = React.useState(ASSISTANT_LIFE_BODY_CURE_HOOK.have);

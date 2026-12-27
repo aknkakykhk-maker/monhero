@@ -2519,24 +2519,13 @@ function MonsterHeroGame() {
       return await assistantLifeFurnGive(who, key, assistantGiftPay(def.itemId, () => void saveMissionProgress('itemUse')));
     } finally { assistantGiftBusyRef.current = false; }
   };
-  // 🏥 特別な治療を1枚使う(2026-11-12 社長・ビートP交換所 300P)。病院の回でけが・病気が残っているかを先に確かめ、持ち物を1枚減らして保存できたときだけ治す。
-  //   治せなかったときは1枚戻す(56-assistant-life-body.jsx の assistantLifeBodyCure)
+  // 🏥 特別な治療を1枚使う(2026-11-12 社長・ビートP交換所 300P)。病院の回でけが・病気が残っているかを先に確かめ、持ち物を1枚減らすのと治すのをまとめて保存する。
+  //   どちらかが保存できなければ、減らないし治らない(56-assistant-life-body.jsx の assistantLifeBodyCure)
   const cureAssistantLifeBody = async (who, abs) => {
-    if (typeof assistantLifeBodyCanCure !== 'function' || !assistantLifeBodyCanCure(who, abs)) return false;
-    const itemId = ASSISTANT_LIFE_BODY_CURE_ITEM;
-    const have = ownedItemCount(ownedItemsRef.current, itemId);
-    if (have <= 0) return false;
-    const before = ownedItemsRef.current;
-    const nextItems = { ...before, [itemId]: have - 1 };
-    ownedItemsRef.current = nextItems;
-    setOwnedItems(nextItems);
-    try { await storeSet('mh_owned_items', nextItems, false); } catch { ownedItemsRef.current = before; setOwnedItems(before); return false; }
-    if (assistantLifeBodyCure(who, abs)) { void saveMissionProgress('itemUse'); return true; }
-    const back = { ...ownedItemsRef.current, [itemId]: ownedItemCount(ownedItemsRef.current, itemId) + 1 };
-    ownedItemsRef.current = back;
-    setOwnedItems(back);
-    try { await storeSet('mh_owned_items', back, false); } catch {}
-    return false;
+    if (assistantGiftBusyRef.current || typeof assistantLifeBodyCanCure !== 'function' || !assistantLifeBodyCanCure(who, abs)) return false;
+    assistantGiftBusyRef.current = true;
+    try { return await assistantLifeBodyCure(who, abs, assistantGiftPay(ASSISTANT_LIFE_BODY_CURE_ITEM, () => void saveMissionProgress('itemUse'))); }
+    finally { assistantGiftBusyRef.current = false; }
   };
   // 予定表の体の窓が、持っている数と「使う」口を読む(印 assistantLifeBody が偽なら窓が出ないので使われない)
   useEffect(() => {
@@ -24401,7 +24390,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             if(RHYTHM_HELL_STORY_TRIGGER==='after-result')rhythmHellStoryAfterResultRef.current=true;
             else if(RHYTHM_HELL_STORY_TRIGGER==='home'||RHYTHM_HELL_STORY_TRIGGER==='release')setRhythmEventStoryPending(prev=>prev||RHYTHM_HELL_STORY_ID);
           }
-          void recordRhythmAchievements(records,{initialRecords:rhythmBestRecords});if(rhythmPlay.from==='demo'||rhythmPlay.from==='multi'||rhythmPlay.from==='raid')submitRhythmRankingScore(rhythmPlay.song,rhythmPlay.difficulty,result);}} onExit={(info)=>{if(rhythmPlay.from==='raid'){void exitRaidJackRhythmPlay(info?.noSong===true);return;}if(rhythmPlay.from==='quest'){/* 記録を読み終えるまで、演奏の最後の絵を残す(読み込み中の画面をはさまない) */const played=rhythmPlay;beatQuestPlayReturn(()=>{if(gameStateNowRef.current!=='RHYTHM_PLAY')return;if(played.dungeon?.quest?.rush)BEAT_QUEST_OPEN_AT.v='map';setRhythmPlay(null);setGameState('RHYTHM_QUEST');});return;}if(rhythmPlay.from==='dungeon'){/* 結果まで行かずにやめたら、その階は数えずに帰還(終えた後なら何もしない)。曲を読めず一度も始まらなかった時は帰還にせず、同じ曲を選んだ画面へ戻す */if(info?.noSong!==true&&typeof rhythmDungeonAbandonFloor==='function')void rhythmDungeonAbandonFloor();setRhythmPlay(null);setGameState(rhythmPlay.dungeonBack==='RHYTHM_ENDLESS'?'RHYTHM_ENDLESS':'RHYTHM_DUNGEON');return;}if(rhythmPlay.from==='multi'&&!RHYTHM_MULTI.hasReported(rhythmPlay.multiStartId))RHYTHM_MULTI.reportResult(rhythmPlay.multiStartId,null,true,{diffId:rhythmPlay.difficulty.id});if(rhythmPlay.from==='lineAdjust'){rhythmLineAdjustRestore(rhythmLineAdjust?.orig);setRhythmLineAdjust(null);}if(rhythmPlay.from==='preview')setRhythmPreview(null);const back=rhythmPlay.from==='multi'?'RHYTHM_MULTI':rhythmPlay.from==='calibration'||rhythmPlay.from==='lineAdjust'||rhythmPlay.from==='preview'?'RHYTHM_OPTIONS':rhythmPlay.backTo==='RHYTHM_DEBUG_SELECT'?'RHYTHM_DEBUG_SELECT':rhythmPlay.backTo==='RHYTHM_NOTE_DEX'?'RHYTHM_NOTE_DEX':rhythmPlay.from==='debug'||rhythmPlay.from==='proto'?'RHYTHM_DEBUG':'RHYTHM_DEMO_HOME';setRhythmPlay(null);setGameState(back);if(rhythmHellStoryAfterResultRef.current){rhythmHellStoryAfterResultRef.current=false;setEventReplay({id:RHYTHM_HELL_STORY_ID,step:0,live:true});}}} debugPlay={rhythmPlay.from==='debug'||rhythmPlay.from==='proto'} tutorial={rhythmPlay.from==='tutorial'||rhythmPlay.from==='notedex'} calibrating={rhythmPlay.from==='calibration'} lineAdjust={rhythmPlay.from==='lineAdjust'?rhythmLineAdjustProps:rhythmPlay.from==='preview'?rhythmPreviewProps:rhythmPlay.from==='listen'?rhythmListenProps:null} onApplyCalibration={async measured=>{
+          void recordRhythmAchievements(records,{initialRecords:rhythmBestRecords});if(rhythmPlay.from==='demo'||rhythmPlay.from==='multi'||rhythmPlay.from==='raid')submitRhythmRankingScore(rhythmPlay.song,rhythmPlay.difficulty,result);}} onExit={(info)=>{if(rhythmPlay.from==='raid'){void exitRaidJackRhythmPlay(info?.noSong===true);return;}if(rhythmPlay.from==='quest'){/* 記録を読み終えるまで、演奏の最後の絵を残す(読み込み中の画面をはさまない) */const played=rhythmPlay;beatQuestPlayReturn(()=>{if(gameStateNowRef.current!=='RHYTHM_PLAY')return;if(played.dungeon?.quest?.rush)BEAT_QUEST_OPEN_AT.v='map';setRhythmPlay(null);setGameState('RHYTHM_QUEST');});return;}if(rhythmPlay.from==='dungeon'){/* 結果まで行かずにやめたら、その階は数えずに帰還(終えた後なら何もしない)。曲を読めず一度も始まらなかった時は帰還にせず、同じ曲を選んだ画面へ戻す */if(info?.noSong!==true&&typeof rhythmDungeonAbandonFloor==='function')void rhythmDungeonAbandonFloor();setRhythmPlay(null);setGameState(rhythmPlay.dungeonBack==='RHYTHM_ENDLESS'?'RHYTHM_ENDLESS':'RHYTHM_DUNGEON');return;}if(rhythmPlay.from==='multi'&&!RHYTHM_MULTI.hasReported(rhythmPlay.multiStartId))RHYTHM_MULTI.reportResult(rhythmPlay.multiStartId,null,true,{diffId:rhythmPlay.difficulty.id,noPenalty:info?.noSong===true});if(rhythmPlay.from==='lineAdjust'){rhythmLineAdjustRestore(rhythmLineAdjust?.orig);setRhythmLineAdjust(null);}if(rhythmPlay.from==='preview')setRhythmPreview(null);const back=rhythmPlay.from==='multi'?'RHYTHM_MULTI':rhythmPlay.from==='calibration'||rhythmPlay.from==='lineAdjust'||rhythmPlay.from==='preview'?'RHYTHM_OPTIONS':rhythmPlay.backTo==='RHYTHM_DEBUG_SELECT'?'RHYTHM_DEBUG_SELECT':rhythmPlay.backTo==='RHYTHM_NOTE_DEX'?'RHYTHM_NOTE_DEX':rhythmPlay.from==='debug'||rhythmPlay.from==='proto'?'RHYTHM_DEBUG':'RHYTHM_DEMO_HOME';setRhythmPlay(null);setGameState(back);if(rhythmHellStoryAfterResultRef.current){rhythmHellStoryAfterResultRef.current=false;setEventReplay({id:RHYTHM_HELL_STORY_ID,step:0,live:true});}}} debugPlay={rhythmPlay.from==='debug'||rhythmPlay.from==='proto'} tutorial={rhythmPlay.from==='tutorial'||rhythmPlay.from==='notedex'} calibrating={rhythmPlay.from==='calibration'} lineAdjust={rhythmPlay.from==='lineAdjust'?rhythmLineAdjustProps:rhythmPlay.from==='preview'?rhythmPreviewProps:rhythmPlay.from==='listen'?rhythmListenProps:null} onApplyCalibration={async measured=>{
           // 測った値をその場で設定へ入れて保存し、オプションへ戻す。
           // 判定窓・スコア・ランキングには触れない(入れるのは judgmentTimingOffsetMs だけ)
           const offsetMs=Number(measured&&measured.offsetMs);
