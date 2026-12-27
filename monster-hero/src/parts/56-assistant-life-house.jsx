@@ -1217,7 +1217,8 @@ const assistantLifeSceneSnap = (ids) => {
   let peer = 0, me = 0, meOk = false;
   try { const st = typeof ASSISTANT_PEER_STORE !== 'undefined' ? ASSISTANT_PEER_STORE.state : null; for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) peer += Number(assistantPeerPoints(st, list[i], list[j])) || 0; } catch (_) {}
   try { for (const id of list) { const p = typeof assistantLifeBondPointsOf === 'function' ? assistantLifeBondPointsOf(id) : null; if (Number.isFinite(p)) { me += p; meOk = true; } } } catch (_) {}
-  return { peer, me: meOk ? me : null };
+  const have = typeof assistantLifeNowHave === 'function' && typeof ASSISTANT_PEER_STORE !== 'undefined' ? assistantLifeNowHave(ASSISTANT_PEER_STORE.state, list) : {}; // 組ごとの友情の写真の枚数(増えた回だけ「写真を開く」)
+  return { peer, me: meOk ? me : null, have };
 };
 function AssistantLifeScene({ scene, look, onClose, onGive, canGive, watchLeft = 0, nextSlot = '', noResult = false }) {
   const peer = (typeof useAssistantPeerState === 'function') ? useAssistantPeerState() : null;
@@ -1486,7 +1487,7 @@ function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = nu
     const sceneIds = [...new Set([...((ctx && ctx.ids) || []), ...speakers])];
     const sleepIds = ctx && ctx.sleep ? (ctx.ids || []) : [];
     setRoomId(null); setNote(''); // 前の一言を残さない(ミハリ L13)
-    setScene({ ids: sceneIds, place: (ctx && ctx.place) || 'home', key: `${talk.id}-${Date.now()}`, sleep: sleepIds, before: (ctx && ctx.before) || null, resultTitle: (ctx && ctx.resultTitle) || null });
+    setScene({ ids: sceneIds, place: (ctx && ctx.place) || 'home', key: `${talk.id}-${Date.now()}`, sleep: sleepIds, before: (ctx && ctx.before) || null, resultTitle: (ctx && ctx.resultTitle) || null, kind: talk.kind || null });
     if (onReplay) onReplay(talk);
     // 道具を贈った掛け合いは「贈った」だけを残す(見守ったとは書かない・2026-11-08 ミハリ)
     if (sceneIds.length >= 2 && !(ctx && ctx.gift)) void assistantLifeDiaryAdd(`${sceneIds.map(nameOf).join('・')}の様子を見守った`, sceneIds, { kind: 'watch' });
@@ -1847,7 +1848,9 @@ function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = nu
         {masmonId && typeof AssistantMasmonSheet === 'function' && <AssistantMasmonSheet id={masmonId} land={land} bondLv={typeof bondLevelOf === 'function' ? bondLevelOf(masmonId) : null} onClose={() => setMasmonId(null)}/>}
         {typeof AssistantLifeTownPersonCard === 'function' && <AssistantLifeTownPersonCard life={life} land={land}/>}
         {boardOpen && <AssistantLifeDiarySheet items={diary.items || []} land={land} uiV2={uiV2} canWatch={!!(uiV2 && unwatched[0])} onWatch={() => { setBoardOpen(false); watch(unwatched[0]); }} onScene={relView} onClose={() => setBoardOpen(false)}/>}
-        {scene && <AssistantLifeScene key={scene.key} scene={scene} look={look} watchLeft={unwatched.length} nextSlot={(() => { try { return `${assistantLifeSlotAt().to % 24}:00`; } catch (_) { return ''; } })()} canGive={canGive && itemsLeft > 0} noResult={typedHouse || typedFriends} onClose={() => { const sc = scene; setScene(null); const following = !!followAfterRef.current; showFollow(); if ((typedHouse || typedFriends || (uiV2 && roomId)) && sc && sc.before && !following) setAluResult({ ids: sc.ids, before: sc.before, title: sc.resultTitle }); }} onGive={openGive}/>}
+        {scene && (assistantLifeNowTalkOn() ? <AssistantLifeNowTalk key={scene.key} scene={scene} look={look} canGive={canGive && itemsLeft > 0} endLabel={followAfterRef.current ? '部屋へ戻る' : { house: '家へ戻る', where: '町へ戻る', friends: '友情へ戻る' }[tab] || '戻る'}
+          onClose={() => { setScene(null); showFollow(); }} onGive={openGive} onReplay={playTalk} onGivePair={canGive ? (p) => openGive(p) : null} peerItems={peerItems} onUseItem={onUseItem}/>
+          : <AssistantLifeScene key={scene.key} scene={scene} look={look} watchLeft={unwatched.length} nextSlot={(() => { try { return `${assistantLifeSlotAt().to % 24}:00`; } catch (_) { return ''; } })()} canGive={canGive && itemsLeft > 0} noResult={typedHouse || typedFriends} onClose={() => { const sc = scene; setScene(null); const following = !!followAfterRef.current; showFollow(); if ((typedHouse || typedFriends || (uiV2 && roomId)) && sc && sc.before && !following) setAluResult({ ids: sc.ids, before: sc.before, title: sc.resultTitle }); }} onGive={openGive}/>)}
         {dailyScene && typeof AssistantLifeDailySceneView === 'function' && <AssistantLifeDailySceneView plan={dailyScene.plan} place={dailyScene.place} look={look} slotId={dailyScene.slotId} slotLabel={dailyScene.slotLabel} onClose={() => { setDailyScene(null); setDailyKey(k => k + 1); }}/>}
         {intro && (
           <button type="button" className="mhl-intro" data-assistant-life-intro={intro} data-ui-se={rfLifeSeOwn()} onClick={() => { setIntro(null); rfLifeDoorDone(true); rfLifeSeStop(); }} aria-label="とばす">

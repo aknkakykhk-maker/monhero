@@ -1004,6 +1004,11 @@ function AssistantPeerTalk({ screen = '', scene, metIds, selectedId, replay = nu
   const chip = talk.kind === 'event' ? `ミニイベント「${talk.title || ''}」` : talk.kind === 'trio' ? `${names.join('・')}の掛け合い`
     : talk.kind === 'quarrel' ? 'ちょっと言い合い中…' : talk.kind === 'makeup' ? `${names.join('と')}の仲直り` : null;
   const total = talk.lines.length + (cur.phase === 'reply' ? list.length : 0);
+  // 助手ライフの新しい会話の場面(56-assistant-life-now-talk.jsx)が開いている時は、その場面の中へ描く。進める・閉じる・返事の決まりはここのまま
+  if (st.lifeTalk && st.lifeTalk.el && typeof AssistantLifeTalkView === 'function') {
+    const special = cur.special ? `${names.join('と')}の特別なお話${(talk.lv || 5) >= 10 ? '・その2' : ''}` : isTrio ? null : chip;
+    return ReactDOM.createPortal(<AssistantLifeTalkView key={talk.id} at={st.lifeTalk} cur={cur} talk={talk} line={line} speaker={speaker} head={special} headProps={{ 'data-assistant-peer-kind': talk.kind }} pos={cur.phase === 'reply' ? talk.lines.length + cur.step + 1 : cur.phase === 'choice' ? talk.lines.length : cur.step + 1} total={total} onNext={() => advance(cur)} onChoose={choose}/>, st.lifeTalk.el);
+  }
   if (homePanel) {
     const special = cur.special ? `✦ ${names.join('と')}の特別なお話${(talk.lv || 5) >= 10 ? '・その2' : ''}` : isTrio ? '3人の掛け合い' : chip;
     const today1 = daily && !cur.replay ? `今日のペア ${daily.done ? '達成！' : `${Math.min(daily.seen + 1, ASSISTANT_PEER_DAILY_GOAL)}/${ASSISTANT_PEER_DAILY_GOAL}`}` : null;

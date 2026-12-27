@@ -237,6 +237,7 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   assistantMasmonBattleBeta: true, // 2026-11-11 助手マスモンの対戦 β その1(端末の中の対戦・ミセカタ2)。社長「この文で」・ミハリと Fable の最終確認のあと真にした(本番の関数の通しは省く・社長の決め)
   assistantMasmonBattlePvp: true, // 2026-11-11 助手マスモンの対戦 β その2(フレンド対戦+ランキング)。タイセンの表と関数(masmon-pvp)が本番に入ったあと真にした(本番の通しは省く・社長の決め 2026-11-11)
   assistantLifeNowHouse: true, // 2026-12-27 社長「この形で公開する」(r1226-160)。助手ライフの家の作り直し「今のふたり」段1(56-assistant-life-now.jsx・r1226-036)
+  assistantLifeNowTalk: false, // 助手ライフの家の作り直し 段2: 会話の場面と、終わった後の写真(56-assistant-life-now-talk.jsx・r1226-167)。社長が写真を見てから真にする
   assistantLifeBody: true, // 2026-11-12 社長「この文で」・ミハリの最終確認の直し(#5575・#5597)とキズナ #5594 のあと公開。 助手の疲れ・ストレス・けが・病気と🏥病院(56-assistant-life-body.jsx・ナカヨシ)。社長の選択(窓口経由)のあと、ミハリと窓口の最終確認で真にする
   assistantLifePlan: true, // 2026-11-11 助手の行き先の予定(📅 今日の予定表・ナカヨシ19・台帳 #5301)。止め絵と更新履歴の「この文で」・ミハリ・Fable の確認のあと真にする
   assistantMasmonTrain: true, // 2026-11-11 助手のマスモンの修行と助手の成長(仕様書の第②段階・シュギョウ)。2026-11-11 ミハリの最終確認と直した所の確認(ミハリ3)が OK・更新履歴とヘルプは社長「この文で」で公開

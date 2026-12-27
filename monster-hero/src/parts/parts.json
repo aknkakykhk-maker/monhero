@@ -1264,6 +1264,10 @@
       "role": "助手ライフの家の作り直し 段1(r1226-004・r1226-036): 「今のふたり」の最初の画面(今いる2人の絵・見る・贈る・話す・誘う・次の写真・手紙・みんなの部屋。1人・3人・寝ている夜・だれもいない・初めての人の形も)。公開の印 assistantLifeNowHouse が入の時だけ、新UIの家のタブで使う。何も保存しない"
     },
     {
+      "file": "56-assistant-life-now-talk.jsx",
+      "role": "助手ライフの家の作り直し 段2(r1226-167): 会話の場面(大きい助手たち+台詞の札・横は吹き出し)と、終わった後の写真(上がった友情・次の写真までの残り)。公開の印 assistantLifeNowTalk"
+    },
+    {
       "file": "56-assistant-life-guide.jsx",
       "role": "助手ライフ「やると何が得か」の見せ方(2026-11-11 社長が B+C と案1 を選んだ)の新UIだけの部品: 家のいちばん上の3行(AssistantLifeBenefitBoard)・「きずな」先頭のごほうびの道のり(AssistantLifeRewardRoad)・初めて開いた人への1枚(AssistantLifeFirstGuide)。保存は「見た」の印 mh_assistant_life_guide_seen_v1 だけ"
     },

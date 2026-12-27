@@ -40,13 +40,13 @@ function LfnDayWindow({ place, look }) {
 }
 // 今いる人の絵: その場所の絵の前に、全身で立つ。全身の絵が無い助手(顔だけの絵)は、床の近くに顔を大きく
 //   並び方: 絵の幅をそのまま使って、すきまを少しだけあけて真ん中へ寄せる(絵の余白はほとんど無いので、重ならない)。入りきらない時は全員を同じ割合で小さく
-function AssistantLifeNowStage({ cast, look, low = false }) {
+function AssistantLifeNowStage({ cast, look, low = false, photo = false }) { // photo … 会話の後の写真の中(名札が無いので、頭の上の空きは少しだけ)
   const ref = React.useRef(null), [size, setSize] = React.useState({ w: 0, h: 0 }), [ars, setArs] = React.useState({});
   React.useLayoutEffect(() => { const el = ref.current; if (!el) return undefined; const f = () => setSize(p => (p.w === el.clientWidth && p.h === el.clientHeight ? p : { w: el.clientWidth, h: el.clientHeight })); f(); const ro = new ResizeObserver(f); ro.observe(el); return () => ro.disconnect(); }, []);
   const { w: W, h: H } = size;
   const people = cast.ids.slice(0, 4).map(id => { const who = assistantById(id), full = who && assistantFullBodyImage(who, 'happy'); return who && { id, full, src: full || assistantFullImage(who, 'happy') }; }).filter(Boolean);
   // 1人の時は大きく。2人からは、頭が上の名札(下の端が58px・低い画面は1行なので38px)にかからない高さまで
-  const tall = people.length === 1 ? H * 0.86 : Math.min(H * 0.75, Math.max(H * 0.55, H * 0.96 - (low ? 40 : 60))), gap = tall * 0.05;
+  const tall = photo ? H * (people.length === 1 ? 0.92 : 0.86) : people.length === 1 ? H * 0.86 : Math.min(H * 0.75, Math.max(H * 0.55, H * 0.96 - (low ? 40 : 60))), gap = tall * 0.05;
   const tallOf = (p) => tall * (p.full ? 1 : 0.53), wideOf = (p) => tallOf(p) * (ars[p.id] || 0.45);
   const k = Math.min(1, (W * 0.96 - gap * (people.length - 1)) / Math.max(1, people.reduce((n, p) => n + wideOf(p), 0)));
   const host = cast.place === 'home' ? (people.length ? assistantLifeHostOf(people.map(p => p.id)) : null) : null, room = host && rflRoomArt(host);
