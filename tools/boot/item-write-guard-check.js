@@ -29,7 +29,9 @@ const open = (ls) => {
   const api = new Function('window', 'CRASH_WATCH', `${layer}
   return { storeSet, storeGet, getStorageHealth, retryFailedStorageWrites, ownedItemsWriteProblem };`)({ localStorage: ls },
     { fault: (where, e) => faults.push(`${where} ${e.message}`), spot: () => ({ screen: 'HOME', ver: 'test' }) });
-  return { ...api, faults, items: () => JSON.parse(ls.getItem(ITEMS)), log: () => JSON.parse(ls.getItem(LOG) || '[]') };
+  // 記録は取引が終わってから書かれるので、書いたら1回待つ
+  const storeSet = async (...a) => { const ok = await api.storeSet(...a); await new Promise((done) => setTimeout(done, 0)); return ok; };
+  return { ...api, storeSet, raw: api.storeSet, faults, items: () => JSON.parse(ls.getItem(ITEMS)), log: () => JSON.parse(ls.getItem(LOG) || '[]') };
 };
 (async () => {
   let ls = fakeStorage(), s = open(ls);
@@ -45,6 +47,9 @@ const open = (ls) => {
   check('見回りの書き直しで、止めた中身は書かれない', await s.retryFailedStorageWrites() && s.items().a === 3 && s.getStorageHealth().failures === 0);
   check('もともと0の品は、項目が無くても書ける', await s.storeSet(ITEMS, { a: 3 }));
   check('はじめての品を足した取引を、元へ戻せる', await s.storeSet(ITEMS, { a: 3, c: 1 }) && await s.storeSet(ITEMS, { a: 3 }) && !('c' in s.items()));
+  const logged = s.log().length;
+  await s.raw(ITEMS, { a: 1 }); check('取引の途中では、記録を書かない', s.log().length === logged);
+  await s.storeSet(ITEMS, { a: 3 }); check('元へ戻した取引は、減ったと記録しない', s.log().length === logged);
   for (let n = 60; n > 0; n--) await s.storeSet(ITEMS, { ...s.items(), ...Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`item${i}`, n])) });
   check('記録は全部で120件まで・新しい順', s.log().length === 120 && s.log()[0].to === 1);
   for (let n = 40; n > 0; n--) await s.storeSet(ITEMS, { ...s.items(), a: n });

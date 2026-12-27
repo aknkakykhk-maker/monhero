@@ -171,9 +171,17 @@ const normalizeItemLog = (value) => {
   return (Array.isArray(value) ? value : []).filter((e) => e && typeof e === 'object' && typeof e.item === 'string' && Number.isFinite(e.at) && Number.isFinite(e.from) && Number.isFinite(e.to)
     && (counts[e.item] = (counts[e.item] || 0) + 1) <= ITEM_LOG_PER_ITEM).slice(0, ITEM_LOG_MAX);
 };
+// 記録は、まとめて保存する取引が終わってから、始まる前と終わった後を比べて書く。
+// 途中で書くと、いっぱいの端末で元へ戻すための場所を取ってしまい、元へ戻した取引まで「減った」と残る
+let _itemLogBase = null;
+const noteItemsWritten = (before) => {
+  if (!before || _itemLogBase || typeof setTimeout !== 'function') return;
+  _itemLogBase = before;
+  setTimeout(() => { const base = _itemLogBase; _itemLogBase = null; noteItemsDecreased(base, parseItemMap(readItemMapRaw())); }, 0);
+};
 const noteItemsDecreased = (before, next) => {
   try {
-    if (!before || _storageFailedKeys.size > 0) return; // 書けていない保存があるあいだは、場所を取らない
+    if (!before || !next || _storageFailedKeys.size > 0) return; // 書けていない保存があるあいだは、場所を取らない
     const lost = Object.keys(before).filter((id) => Number(before[id]) > (Number(next[id]) || 0));
     if (!lost.length) return;
     const spot = typeof CRASH_WATCH !== 'undefined' && CRASH_WATCH.spot ? CRASH_WATCH.spot() : { screen: '', ver: '' };
@@ -224,7 +232,7 @@ const storeSet = async (key, val, shared=false) => {
     if (hasLocalStorage() || (shrinkItemLog() && hasLocalStorage())) {
       try { window.localStorage.setItem(key, raw); } catch (e) { if (!shrinkItemLog()) throw e; window.localStorage.setItem(key, raw); }
       noteSeenRaw(key, raw, true); noteStorageWriteOk(raw.length, key);
-      if (key === OWNED_ITEMS_KEY) { _ownedItemsUndoRaw = itemsRaw; noteItemsDecreased(itemsBefore, val); }
+      if (key === OWNED_ITEMS_KEY) { _ownedItemsUndoRaw = itemsRaw; noteItemsWritten(itemsBefore); }
       return true;
     }
     noteStorageWriteFailure(key, 'localStorage が使えません');
