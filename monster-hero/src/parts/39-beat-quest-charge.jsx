@@ -59,6 +59,7 @@ const BEAT_QUEST_CHARGE_CSS = `
 .bqc p b{display:block;font:900 30px/1.12 var(--bq-serif);color:#ffe27a;-webkit-text-stroke:5px #3a2208;paint-order:stroke;font-variant-numeric:tabular-nums}
 .bqc p b.hp{color:#b9ffb0;-webkit-text-stroke-color:#0f3a1c}
 .bqc[data-beat-quest-charge="idle"] p b{font-size:16px;-webkit-text-stroke-width:4px}
+@container bqcamp (max-height:655px){.bqc[data-beat-quest-charge="rest"] p b{font-size:23px;-webkit-text-stroke-width:4px}} /* 低い画面と横は、体が小さいので字も小さく */
 .bqv-camp.bqc-on .bqv-panel{opacity:.4}
 .bqv-camp.bqc-on .bqp-next{visibility:hidden} /* 敵の予告は、見せている間だけ下げる */
 `;
