@@ -28,7 +28,7 @@ const beatQuestTutorialMark = async (id) => {
   if (!cur.seen.includes(id)) cur.seen.push(id); beatQuestTutorialSaved.add(id);
   try { await storeSet(BEAT_QUEST_TUTORIAL_KEY, beatQuestTutorialNormalize(cur), false); } catch (_) { /* 書けなくても遊びは止めない(この起動の間は出さない) */ }
 };
-// 案内をやめたか(r1226-247)。{ v: 1, stop }。やめても物語と記録はそのまま。入口の「案内」からまた見られる(beatQuestGuideRestart)。見た印(mh_beat_quest_tutorial_v2)とは別のキー
+// 案内をやめたか(r1226-247)。{ v: 1, stop }。やめても物語と記録はそのまま。「遊び方」の窓からまた見られる(beatQuestGuideRestart)。見た印(mh_beat_quest_tutorial_v2)とは別のキー
 const BEAT_QUEST_GUIDE_KEY = 'mh_beat_quest_guide_v1';
 let beatQuestGuideCache = null; // 読めない間は null(案内を出さない・縛らない)
 const beatQuestGuideLoad = async () => {
@@ -42,13 +42,6 @@ const beatQuestGuideRestart = async () => {
   await beatQuestGuideStop(false); beatQuestTutorialCache = beatQuestTutorialNormalize({ seen: [] }); beatQuestTutorialSaved = new Set();
   try { await storeSet(BEAT_QUEST_TUTORIAL_KEY, beatQuestTutorialCache, false); } catch (_) { /* この起動の間は出る */ }
   window.dispatchEvent(new Event('mh-beat-quest-guide'));
-};
-// 入口の頭の札に、やめた人にだけ出す
-const BeatQuestGuideAgain = () => {
-  const [off, setOff] = React.useState(!!(beatQuestGuideCache && beatQuestGuideCache.stop));
-  React.useEffect(() => { let alive = true; void beatQuestGuideLoad().then((v) => { if (alive) setOff(!!(v && v.stop)); }); return () => { alive = false; }; }, []);
-  return off ? <button type="button" data-beat-quest-guide-again onClick={() => { setOff(false); void beatQuestGuideRestart(); }}
-    className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-white/15 bg-slate-900/80 leading-none text-slate-100" style={{ paddingInline: 7 }}><span className="whitespace-nowrap text-[10px] font-bold">案内</span></button> : null;
 };
 // c … { b(戦い), last, ep(物語の話・戦い中), story(進み具合), live(演奏の状態), noGear, guide(第1〜3話を初めて進めている人), step(何戦目か・0から), boss }
 // 起きたら止めて教える物(r1226-344): 技の場面(BeatQuestScene)が終わる所で止め、出ている字を指して説明する。読み終えたら場面が進む
@@ -309,7 +302,7 @@ const BeatQuestGuideQuit = ({ head = null, low = false, onAsk, onStop }) => { //
     {ask ? <ModalSheet title="案内をやめますか？" onClose={() => set(false)} dataProps={{ 'data-beat-quest-guide': 'ask' }} footer={<>
       <ModalSheetButton data-beat-quest-guide-stop onClick={() => { set(false); void beatQuestGuideStop(true); window.dispatchEvent(new Event('mh-beat-quest-guide')); if (onStop) onStop(); }}>やめる</ModalSheetButton>
       <ModalSheetButton kind="go" back onClick={() => set(false)}>案内を続ける</ModalSheetButton>
-    </>}><p style={{ margin: 0, fontSize: 13, lineHeight: 1.6 }}>物語と記録は、そのまま残ります。<br />案内は、ビートクエストの入口の「案内」で、また見られます。</p></ModalSheet> : null}
+    </>}><p style={{ margin: 0, fontSize: 13, lineHeight: 1.6 }}>物語と記録は、そのまま残ります。<br />案内は、ビートクエストの「遊び方」から、また見られます。</p></ModalSheet> : null}
   </>);
 };
 // 左右の切り欠きの幅。画面だけを回した時は、器が取っている余白がその幅

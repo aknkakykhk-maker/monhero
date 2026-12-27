@@ -56,3 +56,10 @@
   4. 描き直しの比べ(`put` の `key`)に `viewSize().w` を入れる。欄の場所は `r.keep` に入っている
   5. 検査 `beat-quest-turned-same-check.js --only coach`(約1分)の印の名前を `b1-pick` などへ直す
 - 土3の部品ができたら、「次へ ▶」「案内をやめる」と `BEAT_QUEST_COACH_CSS` の枠と地を替える
+
+## 「遊び方」(いつでも見直す窓)
+
+- 置き場所: `monster-hero/src/parts/39-beat-quest-howto.jsx`。入口の絵の右上と、戦いの画面の頭の札から開く。案内をやめた人には、窓の下に「案内を始める」も出る
+- 項目を足す: `BEAT_QUEST_HOWTO` に1行。1つの分け方に9つまで(3段。10個目からは、いちばん小さい画面で文が入らない)
+- 数字は文に書き写さず、計算の側の値から作る。検査 `tools/mode/beat-quest-howto-check.js`(約20秒・`--out` で写真)
+- 予測ダメージ(r1226-342)と大技の構え(r1226-359)は、形が main に入ってから項目を足す
