@@ -4,7 +4,7 @@
 //   node tools/browser/visual-shoot.js                       全場面(モンサク以外) × 4つの大きさ(縦・横・小さい横・PC)
 //   node tools/browser/visual-shoot.js --list                場面の一覧だけ出す
 //   node tools/browser/visual-shoot.js --only home,market    場面を絞る(id。--list で見る)
-//   node tools/browser/visual-shoot.js --sizes tate,pc       大きさを絞る(tate / yoko / yoko-s / pc / tate-s=320×568 は名指しのときだけ)
+//   node tools/browser/visual-shoot.js --sizes tate,pc       大きさを絞る(tate / yoko / yoko-s / pc / tate-s=320×568 と fold=700×820(折りたたみ)は名指しのときだけ)
 //   node tools/browser/visual-shoot.js --with-monsuc         モンサクの入口の場面も撮る(直しの公開のあと)
 //   node tools/browser/visual-shoot.js --monsuc-deep         モンサクの奥の画面を既存の撮影の道具で撮る(約200場面。時間がかかる)
 //   node tools/browser/visual-shoot.js --prev <前の結果のフォルダ>  前の版の止め絵と比べる(既定は tools/out/visual/ の1つ前)
@@ -97,7 +97,8 @@ async function shootSize(size, server) {
   const report = { headed: false, shotNo: 0, issues: [], issueKeys: new Set(), steps: [], screens: new Map() };
   let seed = 12345;
   const rand = () => { seed = (seed * 1103515245 + 12345) >>> 0; return seed / 2 ** 32; };
-  const s = await openSession({ playwright, pageUrl: `http://localhost:${PORT}/monster-hero/index.html`, port: PORT, out: botOut, rand, persona: `visual-${size.tag}`, report, viewport: { width: size.w, height: size.h } });
+  const textScale = Number(process.env.SHOT_TEXT) || 0, textScan = Number(process.env.SHOT_TEXT_SCAN) || 0;
+  const s = await openSession({ playwright, pageUrl: `http://localhost:${PORT}/monster-hero/index.html`, port: PORT, out: botOut, rand, persona: `visual-${size.tag}`, report, viewport: { width: size.w, height: size.h }, ...(textScale || textScan ? { contextOptions: { viewport: { width: size.w, height: size.h }, hasTouch: true, isMobile: true } } : {}) });
   // SHOT_NOTCH=1 … iPhone の切り欠きの余白を入れて撮る(2026-11-22 窓口の決まり: 縦 上47・下34 / 横 左右47・下21)。
   //   画面の余白は var(--mh-safe-*) から入る(index.html の --mh-sa-*)。env() を直に書いた部品には効かない
   if (process.env.SHOT_NOTCH === '1') {
@@ -117,6 +118,8 @@ async function shootSize(size, server) {
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(rows) });
     });
   }
+  // SHOT_TEXT=<%> … 端末の設定で字が大きく出る人の見え方を撮る(例 SHOT_TEXT=120。2026-12-27)
+  if (textScale) await s.page.addInitScript((v) => { const put = () => { const e = document.createElement('style'); e.textContent = `html,body,.alu{-webkit-text-size-adjust:${v}%!important;text-size-adjust:${v}%!important}`; document.head.appendChild(e); }; document.addEventListener('DOMContentLoaded', put); }, textScale);
   // SHOT_LS=<鍵=値,鍵=値> … この端末だけの印(デバッグ設定の「新しいホームを見る」など)を入れて撮る。ボットのまっさらなブラウザの中だけ
   //   例: SHOT_LS=mh_home_refresh_preview_proto=1 で、公開前の新しい見た目を撮る
   if (process.env.SHOT_LS) {
@@ -195,6 +198,8 @@ async function shootSize(size, server) {
           if (rate > 0.25) add(sc, size, '前の版と差', `前の版(${path.basename(PREV)})から ${Math.round(rate * 100)}% 変わった。わざとか崩れかを見る(前: ${path.relative(ROOT, prevPng)})`, rel);
         }
       }
+      // SHOT_TEXT_SCAN=120 … 同じ画面のまま字だけを大きくして、その時だけ出る崩れ(折れ・切れ・はみ出し)を拾う
+      if (textScan) for (const x of await require('./text-scale-scan').scanTextScale(s.page, textScan)) add(sc, size, `字の拡大:${x.kind}`, `「${x.text.replace(/\n/g, ' ')}」${x.detail}`, rel, { priority: x.label ? '中' : '低' });
       done.push({ id: sc.id, ok: true, ms: Date.now() - t0 });
       process.stdout.write(`  ${size.tag} ${sc.id} ${((Date.now() - t0) / 1000).toFixed(1)}秒\n`);
     }
