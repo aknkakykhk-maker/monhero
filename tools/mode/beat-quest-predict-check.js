@@ -10,7 +10,7 @@ const { Q } = require('./beat-quest-measure');
 const { setup, start, perfOf } = require('./beat-quest-arm-balance');
 const src = fs.readFileSync(path.join(__dirname, '../../monster-hero/src/parts/39-beat-quest-battle.jsx'), 'utf8');
 const def = (name) => { const at = src.indexOf(`\nconst ${name} = `), end = src.indexOf('\n};', at); if (at < 0 || end < 0) throw new Error('定義なし: ' + name); return src.slice(at, end + 3); };
-const names = ['beatQuestTurnApply', 'beatQuestFoeTechNow', 'beatQuestTechRank', 'beatQuestHurtOf'];
+const names = ['beatQuestTurnApply', 'beatQuestFoeTechNow', 'beatQuestTechRank', 'beatQuestHurtOf', 'beatQuestHelpWho'];
 const V = new Function(...names, `${['beatQuestTry', 'beatQuestPredictAlly', 'beatQuestPredictFoe'].map(def).join('\n')}\nreturn { ally: beatQuestPredictAlly, foe: beatQuestPredictFoe };`)(...names.map((n) => Q[n]));
 
 let seed = 20261226; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };

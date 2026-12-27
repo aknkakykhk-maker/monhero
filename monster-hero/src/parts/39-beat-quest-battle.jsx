@@ -849,7 +849,7 @@ const beatQuestTry = (b, who, i, perf, techId) => {
 //   予測では抽選しない(critForce)。物語・修行・今週のボスで同じクリティカル(r1218-002)
 const beatQuestPredictAlly = (b, i, tech) => {
   if (!tech) return null;
-  if (tech.help) return { lo: 0, hi: 0, crit: 0, heal: false, sup: '', kill: false, maybe: false, help: tech.help }; // 味方だけを助ける技は、敵へのダメージの代わりに効果の名前を出す
+  if (tech.help) return { lo: 0, hi: 0, crit: 0, heal: false, sup: '', kill: false, maybe: false, help: tech.help, who: beatQuestHelpWho(tech) }; // 味方だけを助ける技は、敵へのダメージの代わりに効果の名前を出す
   const lo = beatQuestTry(b, 'ally', i, { rate: 0.85, base: 0.85, crit: false, critForce: 0, marv: 0.5, full: false }, tech.id);
   const hi = beatQuestTry(b, 'ally', i, { rate: 1, base: 1, crit: false, critForce: 0, marv: 1, just: 1, full: true }, tech.id);
   if (!lo || !hi) return null;
@@ -1546,7 +1546,7 @@ const BeatQuestFoeCard = ({ b, pred, fp, hit, live, active }) => {
           <div data-beat-quest-pred className="bqv-pbox"><small>ダメージ予測<i>(成績85%以上)</i></small>
             <b>{pred.lo === pred.hi ? pred.lo.toLocaleString() : `${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}`}{pred.kill ? <em>撃破可能</em> : pred.maybe ? <em className="may">撃破？</em> : null}</b>{pred.crit ? <small>クリティカル時：最大{pred.crit.toLocaleString()}</small> : null}</div>
         ) : pred && pred.help ? (
-          <div data-beat-quest-pred="help" className="bqv-pbox"><small>味方全員へ</small><b>{pred.help}</b></div>
+          <div data-beat-quest-pred="help" className="bqv-pbox"><small>{pred.who}へ</small><b>{pred.help}</b></div>
         ) : pred && pred.heal ? (
           <div data-beat-quest-pred className="bqv-pbox"><small>{beatQuestPredictionLabel(pred.sup)}</small><b>+{pred.lo}〜{pred.hi}{pred.sup === 'cheer' || pred.sup === 'guard' ? '%' : ''}</b></div>
         ) : (
@@ -1690,7 +1690,7 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide }) => {
       {icons.length ? <div data-beat-quest-order className="bqp-order" role="group" aria-label="行動の順">{icons}</div> : null}
       {stack ? null : next}
       {pred ? <div data-beat-quest-pred className={`bqp-pred${pred.heal || pred.help ? ' heal' : ''}${pred.help ? ' help' : ''}${pred.kill ? ' kill' : ''}`} style={{ '--n': pred.help ? pred.help.length : `${pred.lo.toLocaleString()}${pred.lo === pred.hi ? '' : `〜${pred.hi.toLocaleString()}`}`.length }} key={`${pred.lo}-${pred.hi}-${pred.crit}-${pred.help || ''}`}>
-        <small>{pred.help ? '味方全員へ' : pred.heal ? beatQuestPredictionLabel(pred.sup) : <><i>この技の</i>ダメージ</>}</small>
+        <small>{pred.help ? `${pred.who}へ` : pred.heal ? beatQuestPredictionLabel(pred.sup) : <><i>この技の</i>ダメージ</>}</small>
         <b>{pred.heal ? '+' : ''}{pred.help ? pred.help : pred.lo === pred.hi ? pred.lo.toLocaleString() : `${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}`}{pred.heal && (pred.sup === 'cheer' || pred.sup === 'guard') ? '%' : ''}</b>
         {show && (pred.crit || pred.kill || pred.maybe) ? <span className="x">{pred.kill || pred.maybe ? <em>{pred.kill ? '撃破可能' : '撃破？'}</em> : null}{pred.crit ? <small className="cr" data-beat-quest-pred-crit>クリティカル時：最大<strong>{pred.crit.toLocaleString()}</strong></small> : null}</span> : null}
       </div> : null}
@@ -1975,7 +1975,7 @@ const BeatQuestTotal = ({ b, log, onDone }) => {
     <div data-beat-quest-total={log.k} className="bqv-total" onClick={onDone}>
       <div className="card">
         <small>{nm}の「{log.tech}」</small>
-        <small className="h">{log.k === 'foe' ? '受けたダメージ' : log.help ? '味方全員へ' : support ? support.label : '合計ダメージ'}</small>
+        <small className="h">{log.k === 'foe' ? '受けたダメージ' : log.help ? (log.fx || []).includes('cover') ? 'ほかの味方へ' : '味方全員へ' : support ? support.label : '合計ダメージ'}</small>
         <b className={`sum${log.help ? ' help' : ''}`}>{log.help ? beatQuestFxWords(log).join('・') : support ? support.amount : (log.v || 0).toLocaleString()}</b>
         {support && support.extra ? <small>{support.extra}</small> : null}
         <div className="rows">
@@ -2700,7 +2700,7 @@ const BeatQuestBattleEffect = ({ info, b }) => {
     <p>{allyName(m)}・ガッツ {beatQuestTechCost(t)}</p>
     {side ? <p>{side}。</p> : null}
     {sup && supportRows[sup] ? <p><b>{supportRows[sup][0]}：</b>{supportRows[sup][1]}。回復量や強さは成績で変わります。{mode === 'ally' ? ' 攻める番では敵にもダメージを与えます。' : ''}</p>
-      : forAlly ? <p>対象：味方全員。{t.help && mode !== 'support' ? '敵へのダメージはありません。' : ''}</p>
+      : forAlly ? <p>対象：{beatQuestHelpWho(t)}。{t.help && mode !== 'support' ? '敵へのダメージはありません。' : ''}</p>
       : <p>対象：{b.foe.name}。{pred && !pred.heal ? `ダメージ予測 ${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}（成績85%以上）${pred.crit ? `・クリティカル時：最大${pred.crit.toLocaleString()}` : ''}。` : ''}</p>}
     {!sup && mode === 'ally' && m.fx && m.fx.healer ? <p>「癒しの花」により、技を使うと生きている味方のライフが最大{Math.round(BEAT_QUEST_HEALER_RATE * 150)}%回復します。</p> : null}
     {!sup && !t.own && beatQuestHabitText(t.habit) ? <p><b>技の型：{BEAT_QUEST_HABIT_NAME[t.habit] || 'なし'}。</b> {beatQuestHabitText(t.habit)}。</p> : null}
