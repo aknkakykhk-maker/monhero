@@ -297,7 +297,32 @@ check('モンビーに出かけている助手は回数なし(社長 2026-11-07)
 check('呼ぶシート: モンヒロビートにいる助手の札「🎵 いまモンヒロビートにいる・回数なし」・その人数は回数と券の数に入れない', /data-rhythm-assist-visit aria-label=\"🎵 いまモンヒロビートにいる・回数なし\"/.test(SCREEN) && /const paidPicks = picks\.length - visitPicks;/.test(SHEET));
 check('誘うときも、モンビーにいる助手なら回数が無くても誘える', /if \(!rhythmAssistSessionVisitFree\(id\) && !rhythmAssistSessionCanPayNow\(\)\)/.test(SCREEN));
 check('助手ライフの受け口へ知らせる(typeof で確かめてから assistantLifeOnSessionLive)', /if \(typeof assistantLifeOnSessionLive === 'function'\)/.test(SCREEN) && /assistantLifeOnSessionLive\(\{ assistantId, partnerIds, songId, levelUp, level, duo, at \}\)/.test(SCREEN));
-check('家の部屋の「一緒にモンビー」は rhythmAssistSessionInvite を呼ぶ(ASSISTANT_LIFE_LINKS.beatInvite)', /ASSISTANT_LIFE_LINKS\.beatInvite = \(id\) => rhythmAssistSessionInvite\(id\);/.test(SCREEN));
+check('家の部屋の「モンヒロビートに誘う」は、券を使うときの確かめを通して rhythmAssistSessionInvite を呼ぶ(ASSISTANT_LIFE_LINKS.beatInvite)', /ASSISTANT_LIFE_LINKS\.beatInvite = \(id, before\) => rhythmAssistSessionInviteAsk\(id, before\);/.test(SCREEN) && /return rhythmAssistSessionInvite\(id, \{ ticketOk: ticket \}\);/.test(SCREEN));
+let askDone = Promise.resolve();
+// 2026-12-27: 気づかないうちに券を使わせない。押す前に何を使うかを出し、券を使うときだけ1回確かめる
+{
+  const cutS = (from, to) => { const a = SCREEN.indexOf(from), b = SCREEN.indexOf(to, a); return SCREEN.slice(a, b); };
+  const sb = { Number, Promise, free: 0, tickets: 0, visit: false, asked: [], answer: true, opened: [], closed: 0 };
+  vm.createContext(sb);
+  vm.runInContext(`const RHYTHM_ASSIST_SESSION_INVITE = { app: { tickets: () => tickets, confirm: async (o) => { asked.push(o); return answer; } } };
+    const RHYTHM_BUDDY_STORE = { get: () => null }; const rhythmBuddyFreeLeft = () => free; const rhythmBuddyDayKey = () => 'd'; const rhythmAssistSessionVisitFree = (id) => visit && !!id;
+    const rhythmAssistSessionName = () => 'きき'; const rhythmAssistSessionInvite = (id, o) => { opened.push([id, o.ticketOk]); return { ok: true }; };
+    ${cutS('const rhythmAssistSessionCost = ', 'const rhythmAssistSessionInviteDone')}
+    globalThis.cost = rhythmAssistSessionCost; globalThis.ask = (id) => rhythmAssistSessionInviteAsk(id, () => { closed += 1; });`, sb);
+  const at = (o) => { Object.assign(sb, { free: 0, tickets: 0, visit: false, answer: true, asked: [], opened: [], closed: 0 }, o); return sb.cost('kiki'); };
+  check('押す前の字: 無料の残り・券1枚と今の枚数・どちらも無い・モンヒロビートにいる', at({ free: 2, tickets: 5 }).text === '今日の無料 あと2回' && at({ tickets: 3 }).text === 'セッション券を1枚使います(いま3枚)'
+    && at({}).kind === 'none' && at({ visit: true, tickets: 3 }).kind === 'visit');
+  const HOUSE = fs.readFileSync(path.join(__dirname, '..', '..', 'monster-hero/src/parts/56-assistant-life-house.jsx'), 'utf8');
+  check('家の2つの行とも、その字を出し、どちらも無いときは押せない・閉じるのは誘うと決まってから', /sub=\{beatCost\.text\} disabled=\{beatCost\.kind === 'none'\}/.test(HOUSE) && /sub: beatCost\.text, disabled: beatCost\.kind === 'none'/.test(HOUSE) && /void ASSISTANT_LIFE_LINKS\.beatInvite\(id, close\);/.test(HOUSE));
+  check('誘ってから部屋に入るまでに券が要るようになったら、黙って使わず呼ぶ窓を開く', /if \(!p\.ticketOk && rhythmAssistSessionCost\(p\.id\)\.kind === 'ticket'\) \{ setCallPreselect\(p\.id\); setBuddySheet\('pick'\);/.test(MULTI));
+  check('券で呼んだら「セッション券を◯枚使いました(残り◯枚)」を出す(マスモン・助手の両方)', (MULTI.match(/paid === 'ticket'\) RHYTHM_BUDDY_USED_NOTE\.add\(\);/g) || []).length === 2 && (MULTI.match(/\{buddySheetLayer\}\{buddyUsedLayer\}/g) || []).length === 2);
+  askDone = (async () => {
+    at({ free: 1, tickets: 3 }); await sb.ask('kiki'); const f = sb.asked.length === 0 && sb.closed === 1 && sb.opened.length === 1 && sb.opened[0][1] === false;
+    at({ tickets: 3 }); await sb.ask('kiki'); const t = sb.asked.length === 1 && /1枚使います\(いま3枚\)/.test(sb.asked[0].message) && sb.closed === 1 && sb.opened[0][1] === true;
+    at({ tickets: 3, answer: false }); await sb.ask('kiki'); const n = sb.asked.length === 1 && sb.closed === 0 && sb.opened.length === 0;
+    check('無料なら確かめずにすぐ・券なら1回確かめる・やめたら家も閉じず誘わない', f && t && n, `${f} ${t} ${n}`);
+  })();
+}
 check('助手ライフへ「1曲一緒に遊んだ」を知らせる窓口 rhythmAssistSessionOnLive がある(育ちを保存したあとに1回)', /const rhythmAssistSessionOnLive = \(fn\)/.test(SCREEN) && /rhythmAssistSessionEmitLive\(\{\s*assistantId, partnerIds:/.test(SCREEN) && /gain: outcome\.gain \|\| 0, levelUp: outcome\.levelUp \|\| 0, level, likeUp: outcome\.likeUp \|\| 0,\s*duo:/.test(SCREEN));
 check('「モンビーへ誘う」は払えないとき部屋へ行かずに知らせる(no_ticket)', /if \(!rhythmAssistSessionVisitFree\(id\) && !rhythmAssistSessionCanPayNow\(\)\) return rhythmAssistSessionInviteDone\(onResult, \{ ok: false, reason: 'no_ticket' \}\);/.test(SCREEN));
 check('誘いは5分で消える・1回だけ使う(部屋に入る前にやめたら何もしない)', /RHYTHM_ASSIST_SESSION_INVITE_TTL_MS = 5 \* 60 \* 1000/.test(SCREEN) && /const rhythmAssistSessionTakeInvite = /.test(SCREEN));
@@ -339,5 +364,7 @@ check('友情Lv の上がり方に段の名前を添える「+3(Lv4 いい友だ
     check('助手のひとこと: どの助手・どの場面も、何か話す(黙らない)', !silent.length, silent.slice(0, 5).join(' / '));
   }
 }
-console.log(failed ? `\n${failed}件のNGがあります` : '\nすべてOK');
-process.exit(failed ? 1 : 0);
+askDone.catch((e) => { console.error(e); failed += 1; }).then(() => {
+  console.log(failed ? `\n${failed}件のNGがあります` : '\nすべてOK');
+  process.exit(failed ? 1 : 0);
+});
