@@ -1,4 +1,4 @@
-// ビートクエストの戦いを、本物の画面・本物の演奏で動かす検査の土台(beat-quest-play-return-check.js・beat-quest-audio-fail-check.js が使う)。
+// ビートクエストの戦いを、本物の画面・本物の演奏で動かす検査の土台(beat-quest-play-return-check.js・beat-quest-orb-check.js・beat-quest-audio-fail-check.js が使う)。
 //   入口から地図まで進み、--size 390x844・--cpu 4・--shots <フォルダ>・--base <本番のアドレス> を読む。保存データは見るブラウザの中だけ。ゲームの外への通信は止める
 'use strict';
 const { passTitle } = require('../../boot/pass-boot'), { eventStorySeed } = require('../../boot/quiet-boot-seed'), path = require('path'), http = require('http'), fs = require('fs');
