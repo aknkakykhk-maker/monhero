@@ -1,0 +1,10 @@
+// node eiga.js <根> <名前>  本物の並びのコマ(最後のノーツの前 → 戦いの絵)
+const fs=require('fs'),root=process.argv[2],name=process.argv[3],O='/tmp/claude-0/s/317474909984/scratchpad/eiga/'+name;process.argv=process.argv.slice(0,2);fs.mkdirSync(O,{recursive:true});
+require(root+'/tools/mode/lib/beat-quest-battle-page')(async({page,ev,begin,fresh,until,notes,HANDS,ATK,must})=>{
+  await ev(()=>{localStorage.setItem('mh_rhythm_canvas_v1','webgl');window.__c=[];const q=s=>{const e=document.querySelector(s);return !!(e&&e.getClientRects().length);};let last='';const f=()=>{const n=q('[data-beat-quest-battle]')?'戦い':q('[data-rhythm-play-area]')?'演奏':'?';if(n!==last){window.__c.push([n,Date.now()/1000]);last=n;}requestAnimationFrame(f);};requestAnimationFrame(f);});
+  const cdp=await page.context().newCDPSession(page);const buf=[];cdp.on('Page.screencastFrame',e=>{buf.push([e.metadata.timestamp,e.data]);if(buf.length>240)buf.shift();cdp.send('Page.screencastFrameAck',{sessionId:e.sessionId}).catch(()=>{});});
+  let full=false;for(let i=0;i<3&&!full;i++){await fresh();await until('ally');await begin(ATK,'撮る');const l=await notes();await cdp.send('Page.startScreencast',{format:'jpeg',quality:80,everyNthFrame:1});await ev(HANDS,[0,l]);
+    await page.waitForFunction(()=>window.__c.at(-1)[0]==='戦い',null,{timeout:60000});await page.waitForTimeout(500);await cdp.send('Page.stopScreencast');
+    full=await ev(()=>BEAT_QUEST_STORE.get().battle.log.filter(x=>x.k==='ally').pop().full===true);}
+  const t=await ev(()=>window.__c.at(-1)[1]);const fr=buf.filter(b=>b[0]>t-0.75&&b[0]<t+0.2);fr.forEach((b,i)=>fs.writeFileSync(`${O}/${String(i).padStart(2,'0')}_${Math.round((b[0]-t)*1000)}.jpg`,Buffer.from(b[1],'base64')));must(full,`${name} ${fr.length}コマ`);
+});

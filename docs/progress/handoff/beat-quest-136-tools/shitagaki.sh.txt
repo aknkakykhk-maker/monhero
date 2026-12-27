@@ -1,0 +1,12 @@
+# 公開の下書き(手元だけ・PR なし)を組み立てて検査を回す。S は自分の置き場に直す。先に、手元だけの枝で「main + 記録を捨てる枝の差」を1つのコミットにしておく
+S=/tmp/claude-0/s/XXXX/scratchpad; mkdir -p $S; cd /home/user/monhero
+python3 $S/snap.py $S/open3; cd $S/open3
+echo "process.env.MH_PRODUCTION_SAY='1'; if (process.env.MH_PRODUCTION_OK !== '1') require('$S/open3/tools/ci/no-production.js');" > $S/pre3.cjs
+python3 docs/progress/beat-quest-trial-release-2026-12-25/kokai.py --aizu r0000-000
+rm -rf tools/node_modules; cp -a /home/user/monhero/tools/node_modules tools/
+git init -q . && git add -f README.md monster-hero/version.json version.json index.html && git -c user.name=x -c user.email=x@example.invalid commit -qm x
+export NODE_PATH=$(npm root -g) NODE_OPTIONS="--use-openssl-ca --max-old-space-size=8192 --require=$S/pre3.cjs"
+node tools/build.js
+R=$(node -e "const s=require('fs').readFileSync('tools/run-checks.js','utf8');console.log(eval('['+s.match(/const REQUIRED = \[([\s\S]*?)\n\];/)[1].replace(/\/\/.*/g,'')+']').join(','))")
+L=$(ls tools/mode | grep -E '^(beat-quest.*|rhythm-option.*|rhythm-touch-.*|rhythm-timing-diag|rhythm-fullcombo-(se|celebrate))-?check\.js$' | sed 's#^#mode/#' | paste -sd,)
+node tools/run-checks.js --script "$R,$L,mode/beat-options-back-browser-check.js,boot/save-keys-check.js" --parallel 4 --fresh --timeout 900
