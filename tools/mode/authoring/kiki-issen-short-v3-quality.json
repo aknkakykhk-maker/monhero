@@ -5,9 +5,9 @@
  "difficulties": {
   "EASY": {
    "difficulty": "EASY",
-   "noteCount": 349,
+   "noteCount": 348,
    "seconds": 190.2,
-   "density": 1.84,
+   "density": 1.83,
    "pass": true,
    "gate": {
     "impossible": 0
@@ -21,17 +21,17 @@
     "difficultyFit": 95
    },
    "musicality": {
-    "onsetHitRate": 0.698,
-    "ghostNotes": 101,
+    "onsetHitRate": 0.7,
+    "ghostNotes": 100,
     "importantOnsets": 571,
     "importantHit": 124,
     "importantCoverage": 0.217,
-    "importantReach": 0.585,
+    "importantReach": 0.583,
     "importantNeed": 0.35,
     "beatShare": {
-     "beat": 0.814,
+     "beat": 0.817,
      "eighth": 0.183,
-     "sixteenth": 0.003
+     "sixteenth": 0
     },
     "notesInSilence": 0,
     "phraseTotal": 3,
@@ -112,11 +112,11 @@
       "label": "F",
       "bars": 17,
       "intensity": 0.625,
-      "notes": 54,
-      "perSecond": 2.04,
+      "notes": 53,
+      "perSecond": 2,
       "vocab": 6,
       "chords": 2,
-      "widths": 4.94
+      "widths": 4.81
      },
      {
       "label": "G",
@@ -230,27 +230,27 @@
    "lanes": {
     "laneShare": [
      0.043,
-     0.304,
-     0.192,
-     0.166,
-     0.203,
+     0.305,
+     0.193,
+     0.164,
+     0.204,
      0.092
     ],
-    "leftRightBias": 0.077,
-    "centerShare": 0.358,
+    "leftRightBias": 0.08,
+    "centerShare": 0.356,
     "edgeShare": 0.135,
-    "meanMove": 0.1,
+    "meanMove": 0.11,
     "maxMove": 1.5,
     "moveSpeedPerSecond": 0.03,
     "hardJumps": 0,
-    "fastPairs": 62,
+    "fastPairs": 61,
     "fingerTravel": [
-     86.5,
-     88.5
+     82.5,
+     90.5
     ]
    },
    "types": {
-    "TAP": 327,
+    "TAP": 326,
     "HOLD": 22,
     "SLIDE": 0,
     "FLICK": 0,
@@ -258,7 +258,7 @@
     "chordRuns": 0,
     "sweeps": 0,
     "crosses": 0,
-    "accents": 8,
+    "accents": 7,
     "endFlicks": 0,
     "tapers": 7,
     "tapDuringHold": 0,
@@ -287,7 +287,7 @@
     "maxStrainStreakMs": 0,
     "strainStreaks": 0,
     "alternationRate": 1,
-    "alternationTotal": 1,
+    "alternationTotal": 0,
     "sameFingerMinMs": 194,
     "chordClearMinMs": 389,
     "heldFreeOk": 0,

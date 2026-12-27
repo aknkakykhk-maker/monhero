@@ -662,24 +662,24 @@
    "assist": "9bb39c321f8f5b35"
   },
   "freedom_dive/easy": {
-   "notes": "3cb49dacd3e3f9cc",
-   "mirror": "fa576de764b912c3",
-   "assist": "3cb49dacd3e3f9cc"
+   "notes": "8d223b728389e5e5",
+   "mirror": "9098c701c717f850",
+   "assist": "8d223b728389e5e5"
   },
   "freedom_dive/normal": {
-   "notes": "a77563d7c61b280f",
-   "mirror": "c3fdcf70934b53ea",
-   "assist": "85f01256fadd08d4"
+   "notes": "6080fa302156868b",
+   "mirror": "ebb4e99a35813776",
+   "assist": "2f14e904b61d4d0f"
   },
   "freedom_dive/hard": {
-   "notes": "94936cacb3407741",
-   "mirror": "7292186c6a2a566d",
-   "assist": "2ae2ee51ff8930ac"
+   "notes": "521486d785a1d696",
+   "mirror": "636fe0b51184c4f5",
+   "assist": "d3d2d372965117f2"
   },
   "freedom_dive/expert": {
-   "notes": "ee667bf21d311e5d",
-   "mirror": "8dae1b19b91c1549",
-   "assist": "29bd48f2ea60c506"
+   "notes": "237cb09d18942a09",
+   "mirror": "3a8310f2ae5e7b56",
+   "assist": "0b48f18a5d8f8d39"
   },
   "freedom_dive/master": {
    "notes": "4f8f9e90188fd232",
@@ -842,9 +842,9 @@
    "assist": "832503741a3b9c5d"
   },
   "kiki_issen_short/easy": {
-   "notes": "1dc953ee60cd2e56",
-   "mirror": "1005bcc6675dd613",
-   "assist": "1dc953ee60cd2e56"
+   "notes": "399026c0a63d8fed",
+   "mirror": "3293f416958e1ba8",
+   "assist": "399026c0a63d8fed"
   },
   "kiki_issen_short/normal": {
    "notes": "29c1db665c34536b",
@@ -2509,7 +2509,7 @@
    "changedCount": 18
   },
   {
-   "at": "2026-12-27 16:58",
+   "at": "2026-12-27 17:32",
    "reason": "3〜5回目の12曲の、音とのずれの直し。社長の OK 台帳「r1226-166 ビート部(曲のずれ直し3〜5回目の公開・社長 12/27 の選択): 12曲を公開する」",
    "changedCount": 60
   }

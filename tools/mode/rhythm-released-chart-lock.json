@@ -91,10 +91,10 @@
   "nothing_without_you/hard": "e51fd4a3761d0837",
   "nothing_without_you/expert": "567673f795d2e360",
   "nothing_without_you/master": "41738fa4ba9aef65",
-  "freedom_dive/easy": "c2ef4e027f8ab0c3",
-  "freedom_dive/normal": "b505006766b5a36e",
-  "freedom_dive/hard": "f4a5399a21a136ba",
-  "freedom_dive/expert": "b278e881e003122a",
+  "freedom_dive/easy": "75da428f488f3b3a",
+  "freedom_dive/normal": "d0f28abff7bc7822",
+  "freedom_dive/hard": "e78481cd2792039b",
+  "freedom_dive/expert": "7a6b7f2e760adb48",
   "freedom_dive/master": "1b9d08d1e12977b9",
   "the_city_beneath_the_comets/easy": "2e29877873f2e98e",
   "the_city_beneath_the_comets/normal": "54fff09900477d89",
@@ -146,7 +146,7 @@
   "stay_with_me_short/hard": "2344f760962435c3",
   "stay_with_me_short/expert": "772927103988865f",
   "stay_with_me_short/master": "93f5b09a02bdc8bc",
-  "kiki_issen_short/easy": "9f9c78ed39e3153b",
+  "kiki_issen_short/easy": "9590b15008c05ad4",
   "kiki_issen_short/normal": "b6826d40985bc98c",
   "kiki_issen_short/hard": "435dd01679de2d73",
   "kiki_issen_short/expert": "9efb806cb510046c",
@@ -1962,7 +1962,7 @@
    "changedCount": 24
   },
   {
-   "at": "2026-12-27 16:58",
+   "at": "2026-12-27 17:32",
    "reason": "3〜5回目の12曲の、音とのずれの直し。社長の OK 台帳「r1226-166 ビート部(曲のずれ直し3〜5回目の公開・社長 12/27 の選択): 12曲を公開する」",
    "changedCount": 72
   }

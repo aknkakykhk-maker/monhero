@@ -356,7 +356,7 @@
   }
  },
  "level": 1,
- "noteCount": 349,
+ "noteCount": 348,
  "typeCounts": {
   "TAP": 327,
   "HOLD": 22
@@ -3861,17 +3861,6 @@
    "sourcePeakOffsetMs": 17.7,
    "sourceCharacter": "BODY",
    "durationGrids": 13
-  },
-  {
-   "type": "TAP",
-   "grid": 955,
-   "lane": 0,
-   "subLane": 0,
-   "subLaneWidth": 12,
-   "sourceStrength": 1,
-   "sourcePeakOffsetMs": 37.1,
-   "sourceCharacter": "FULL",
-   "sectionAccent": true
   },
   {
    "type": "HOLD",
