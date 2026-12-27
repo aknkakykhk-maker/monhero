@@ -14,10 +14,12 @@ const beatQuestChargeOf = (prev, b, key) => {
   return { key, kind: idle ? 'idle' : 'rest', who, view: { ...prev, members: prev.members.map((m, i) => { const w = who.find((x) => x.i === i); return w ? { ...m, guts: w.g1, hp: w.h1 } : m; }) } };
 };
 const BeatQuestCharge = ({ charge, onDone }) => {
-  const ref = React.useRef(null), cv = React.useRef(null), done = React.useRef(false), T = BEAT_QUEST_CHARGE_T[beatQuestFxLen() === 'short' ? 'short' : 'full'];
-  const end = () => { if (done.current) return; done.current = true; BEAT_QUEST_CHARGE_SEEN.key = charge.key; onDone(); };
+  const ref = React.useRef(null), cv = React.useRef(null), done = React.useRef(false), fix = React.useRef(null), T = BEAT_QUEST_CHARGE_T[beatQuestFxLen() === 'short' ? 'short' : 'full'];
+  const end = () => { if (done.current) return; done.current = true; if (fix.current) fix.current(); BEAT_QUEST_CHARGE_SEEN.key = charge.key; onDone(); };
   React.useLayoutEffect(() => {
     const el = ref.current, root = el.closest('[data-beat-quest-battle]'), figs = root ? [...root.querySelectorAll('.bqp-allies>.f')] : [], mems = root ? [...root.querySelectorAll('[data-beat-quest-mem]')] : [], anims = [], timers = [], held = []; let id = 0, dead = false;
+    // 数字はじかに書き換えるので、終わる時(途中で押された時も)は、必ず終わりの数字へ戻す。戻さないと、画面の側は書き終えたつもりで、古い数字が残る
+    fix.current = () => { fix.current = null; timers.forEach(clearTimeout); held.forEach(([n, v]) => { n.textContent = String(v); }); };
     const still = (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })(), go = (n, f, o) => { if (n && n.animate) anims.push(n.animate(f, { fill: 'both', ...o })); }, at = (ms, f) => timers.push(setTimeout(f, ms)), pct = (v, m) => `${Math.max(0, Math.min(100, v / Math.max(1, m) * 100))}%`;
     const R0 = beatQuestCoachRectOf(el), box = (n) => { const r = beatQuestCoachRectOf(n); return { x: r.left - R0.left, y: r.top - R0.top, w: r.width, h: r.height }; };
     charge.who.forEach((w) => {
@@ -25,9 +27,9 @@ const BeatQuestCharge = ({ charge, onDone }) => {
       // 帯と数字: 集まり切った瞬間に、ぐんと伸びる
       const bar = m && m.querySelector('.gt .bqv-bar'), fill = bar && bar.querySelector('i'), num = m && m.querySelector('.gt b'), G = BEAT_QUEST_GUTS_MAX, grow = Math.min(260, T.end - T.hit - 60);
       go(fill, [{ width: pct(w.g0, G), offset: 0 }, { width: pct(w.g0, G), offset: T.hit / (T.hit + grow) }, { width: pct(w.g1, G), offset: 1, easing: 'cubic-bezier(.2,1.4,.4,1)' }], { duration: T.hit + grow });
-      if (num) { num.textContent = String(w.g0); for (let k = 1; k <= 6; k++) at(T.hit + grow * k / 6, () => { num.textContent = String(Math.round(w.g0 + (w.g1 - w.g0) * k / 6)); }); }
+      if (num) { held.push([num, w.g1]); num.textContent = String(w.g0); for (let k = 1; k <= 6; k++) at(T.hit + grow * k / 6, () => { num.textContent = String(Math.round(w.g0 + (w.g1 - w.g0) * k / 6)); }); }
       go(bar, [{ boxShadow: '0 0 0 0 #ffe9a000' }, { boxShadow: '0 0 0 3px #ffe9a0', offset: 0.25 }, { boxShadow: '0 0 0 0 #ffe9a000' }], { duration: T.end - T.hit, delay: T.hit });
-      if (w.h1 > w.h0 && m) { const mh = charge.view.members[w.i].hpMax, hf = m.querySelector('[data-beat-quest-mem-hp] i'), hn = m.querySelector('.lf b'); go(hf, [{ width: pct(w.h0, mh), offset: 0 }, { width: pct(w.h0, mh), offset: T.hit / (T.hit + grow) }, { width: pct(w.h1, mh), offset: 1 }], { duration: T.hit + grow }); if (hn) { hn.textContent = String(w.h0); for (let k = 1; k <= 6; k++) at(T.hit + grow * k / 6, () => { hn.textContent = String(Math.round(w.h0 + (w.h1 - w.h0) * k / 6)); }); } }
+      if (w.h1 > w.h0 && m) { const mh = charge.view.members[w.i].hpMax, hf = m.querySelector('[data-beat-quest-mem-hp] i'), hn = m.querySelector('.lf b'); go(hf, [{ width: pct(w.h0, mh), offset: 0 }, { width: pct(w.h0, mh), offset: T.hit / (T.hit + grow) }, { width: pct(w.h1, mh), offset: 1 }], { duration: T.hit + grow }); if (hn) { held.push([hn, w.h1]); hn.textContent = String(w.h0); for (let k = 1; k <= 6; k++) at(T.hit + grow * k / 6, () => { hn.textContent = String(Math.round(w.h0 + (w.h1 - w.h0) * k / 6)); }); } }
       // 体: 形のとおりの光のふち(絵は動かさない)
       if (img && !still) go(img, [{ filter: 'drop-shadow(0 0 0 #ffe9a000) brightness(1)' }, { filter: 'drop-shadow(0 0 7px #ffe08a) brightness(1.12)', offset: T.hit / T.end }, { filter: 'drop-shadow(0 0 13px #fff2c0) brightness(1.45)', offset: Math.min(0.9, (T.hit + 60) / T.end) }, { filter: 'drop-shadow(0 0 0 #ffe9a000) brightness(1)' }], { duration: T.end });
       // 字: 高さは、札のすぐ上(足もと)。どの子の顔にも掛からない。横は、ためた子は体のまん中・3体の時は自分の札のまん中(隣と重ならない)
@@ -48,7 +50,7 @@ const BeatQuestCharge = ({ charge, onDone }) => {
     }
     if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') { const S = BEAT_QUEST_SE.master, se = (ms, n, db, rate) => at(ms, () => { if (!done.current) Audio_.fgPlaySeFile(beatQuestSeFile(n), { db: db + S, now: true, wanted: beatQuestSeSoon(), ...(rate ? { rate } : {}) }); }); se(0, 'rise', -6); se(T.hit, 'bit-note', -1); se(T.hit + 70, 'bit-note', -2, 1.26); se(T.hit, 'low-1', -7); }
     at(T.end, end);
-    return () => { dead = true; if (id) cancelAnimationFrame(id); timers.forEach(clearTimeout); anims.forEach((a) => { try { a.cancel(); } catch (e) { /* もう終わった動き */ } }); if (c) c.width = c.height = 1; };
+    return () => { if (fix.current) fix.current(); dead = true; if (id) cancelAnimationFrame(id); timers.forEach(clearTimeout); anims.forEach((a) => { try { a.cancel(); } catch (e) { /* もう終わった動き */ } }); if (c) c.width = c.height = 1; };
   }, []);
   return <div ref={ref} className="bqc" data-beat-quest-charge={charge.kind} role="status" onClick={end}><canvas ref={cv} aria-hidden="true" />{charge.who.map((w) => <p key={w.i} data-i={w.i}>{w.h1 > w.h0 ? <b className="hp">ライフ +{w.h1 - w.h0}</b> : null}<b>ガッツ +{w.g1 - w.g0}</b></p>)}</div>;
 };

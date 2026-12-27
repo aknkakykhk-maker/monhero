@@ -35,16 +35,16 @@ const open = async (browser, slowMs, seedStory) => {
   await page.waitForTimeout(300); const modeGate = await gate();
   await click('[data-rhythm-mode-hub]'); await wait('[data-rhythm-hub]'); await closeAll(); slow = slowMs; await click('[data-rhythm-hub-story]'); await wait('[data-beat-quest-map]'); await closeAll(); await page.waitForTimeout(600);
   // 出口を流れた波の山を、ずっと控える
-  await ev(() => { const L = window.__out = { peak: 0, late: [] }; Audio_.nvMeter('se'); setInterval(() => { const v = Audio_.nvMeter('se'); if (Number.isFinite(v)) L.peak = Math.max(L.peak, v); }, 12);
-    const o = Audio_.fgPlaySeFile; Audio_.fgPlaySeFile = (s, ...a) => { const t = performance.now(), r = o(s, ...a); Promise.resolve(r).then((h) => { const ms = Math.round(performance.now() - t); if (h && ms > 250 && /\/se-bq-[hgk]-/.test(s)) L.late.push(`${s} ${ms}ms`); }); return r; }; });
+  await ev(() => { const L = window.__out = { peak: 0, late: [], se: [] }; Audio_.nvMeter('se'); setInterval(() => { const v = Audio_.nvMeter('se'); if (Number.isFinite(v)) L.peak = Math.max(L.peak, v); }, 12);
+    const o = Audio_.fgPlaySeFile; Audio_.fgPlaySeFile = (s, ...a) => { const t = performance.now(), r = o(s, ...a); Promise.resolve(r).then((h) => { const ms = Math.round(performance.now() - t); L.se.push(`${s.replace(/.*se-|\.mp3.*/g, '')} ${h ? 'o' : 'x'}${ms}`); if (h && ms > 250 && /\/se-bq-[hgk]-/.test(s)) L.late.push(`${s} ${ms}ms`); }); return r; }; });
   // 1手進めて、その場面で流れた波の山を返す
   const turn = (k) => ev(async (n) => {
     const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)); for (let i = 0; i < 60 && document.querySelector('[data-bq-scene-wait],[data-beat-quest-scene]'); i++) await wait(100);
     const b = BEAT_QUEST_STORE.get().battle; if (!b || b.over) return null; const now = beatQuestTurnNow(b); let techId = null;
     if (now.who === 'ally') { const m = b.members[now.i], T = m.techs.map((id) => beatQuestTechById(m.sp, id, m)).filter((t) => t && beatQuestTechCost(t) <= m.guts && beatQuestTechSort(t) === 'atk'); /* 補助の技には、当たりの音が無い */ techId = T.length ? T[n % T.length].id : null; if (!techId) { await beatQuestTurnRest(); return { who: 'rest', peak: 0 }; } }
-    await wait(150); window.__out.peak = 0; await beatQuestTurnDone({ judgments: { MARVELOUS: 24, GREAT: 6, MISS: 10 }, fullCombo: false, cleared: true, precise: 12 }, { turn: true, techId });
+    await wait(150); window.__out.peak = 0; window.__out.se = []; const t0 = performance.now(); await beatQuestTurnDone({ judgments: { MARVELOUS: 24, GREAT: 6, MISS: 10 }, fullCombo: false, cleared: true, precise: 12 }, { turn: true, techId });
     let seen = false; for (let i = 0; i < 90; i++) { await wait(100); const on = !!document.querySelector('[data-beat-quest-scene]'); seen = seen || on; if (seen && !on) break; }
-    return { who: now.who, peak: window.__out.peak, seen };
+    return { who: now.who, peak: window.__out.peak, seen, why: `場面${seen ? 'あり' : 'なし'}・${Math.round(performance.now() - t0)}ms・出口 ${Audio_.novelOutLevels().node.se}・${window.__out.se.slice(0, 14).join(' ')}` };
   }, k);
   return { page, ev, wait, gate, modeGate, turn, asked, close: async () => { await page.close(); server.close(); } };
 };
@@ -53,7 +53,7 @@ const tough = (P) => P.ev(() => BEAT_QUEST_STORE.update((s) => ({ battle: { ...s
 // 味方の攻撃と敵の攻撃が、両方出るまで
 const both = async (P, name) => {
   const got = {}; for (let i = 0; i < 9 && !(got.ally && got.foe); i++) { const r = await P.turn(i); if (r && r.who !== 'rest' && !got[r.who]) got[r.who] = r; }
-  for (const [k, n] of [['ally', '味方の攻撃'], ['foe', '敵の攻撃を受ける番']]) must(!!got[k] && got[k].seen && got[k].peak > LOUD, `${name}: ${n}で音が聞こえる(出口の波の山 ${got[k] ? got[k].peak.toFixed(4) : '番が来ない'})`);
+  for (const [k, n] of [['ally', '味方の攻撃'], ['foe', '敵の攻撃を受ける番']]) must(!!got[k] && got[k].seen && got[k].peak > LOUD, `${name}: ${n}で音が聞こえる(出口の波の山 ${got[k] ? got[k].peak.toFixed(4) : '番が来ない'}${got[k] && !(got[k].seen && got[k].peak > LOUD) ? `・${got[k].why}` : ''})`); // 落ちた時は、何がいつ鳴ったか(o)・見送ったか(x)も書く
 };
 (async () => {
   const browser = await require('playwright').chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });

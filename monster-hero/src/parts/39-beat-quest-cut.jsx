@@ -97,7 +97,7 @@ const beatQuestCut = async (opt, swap) => {
     el = document.createElement('div'); el.className = `bqcut ${kind}`; el.setAttribute('data-beat-quest-cut', kind); el.setAttribute('aria-hidden', 'true');
     const css = document.createElement('style'); css.textContent = BEAT_QUEST_CUT_CSS; const cv = document.createElement('canvas'); cv.width = W; cv.height = H; el.append(css, cv);
     const put = (cls, tag = 'i', at = el) => { const n = document.createElement(tag); n.className = cls; at.appendChild(n); return n; }, dk = put('dk');
-    const me = { fast: false, boss }; el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); me.fast = true; }); // 押すと飛ばす
+    const me = { fast: false, boss: boss && show }; /* boss … ここで影と名前を見せた印。暗転だけの時(「演出」が短く・動きを減らす)は、戦いの側が登場を見せる */ el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); me.fast = true; }); // 押すと飛ばす
     host.appendChild(el); BEAT_QUEST_CUT.on = me; beatQuestCutSeLoad([kind]);
     const t0 = performance.now(), now = () => performance.now() - t0, frame = () => new Promise((ok) => requestAnimationFrame(ok)), until = async (t) => { while (!me.fast && now() < t) await frame(); };
     const se = BEAT_QUEST_CUT_SE[kind].map((x) => ({ at: (x[0] ? T[x[0]] : 0) + x[1], name: x[2], db: x[3] })), ring = (upto) => { for (const x of se) if (!x.done && x.at <= upto) { x.done = true; if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') Audio_.fgPlaySeFile(beatQuestSeFile(x.name), { db: x.db + BEAT_QUEST_SE.master, now: true, wanted: beatQuestSeSoon() }); } };
@@ -135,7 +135,7 @@ const beatQuestCut = async (opt, swap) => {
     } else if (fg) play(fg, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(1.12)' }], ms * 0.6);
     if (nm) play(nm, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(12%)' }], ms * 0.6); el.querySelectorAll('.hl,.bg').forEach((n) => play(n, [{ opacity: n.className === 'bg' ? 0.6 : 1 }, { opacity: 0 }], ms * 0.7));
     await play(dk, [{ opacity: 1 }, { opacity: 0 }], ms, { easing: 'ease-in' }).finished;
-    return ok;
+    return ok === undefined ? job.then(() => ok) : ok; // 仕事が4秒より長くかかった時は、終わるのを待って本当の答えを返す
   } catch (_) { return once(); } finally { if (el) el.remove(); if (el) BEAT_QUEST_CUT.on = null; }
 };
 // 戦いの場所の絵(次の戦いの記録と同じ引き方)。無ければ今までの戦いの背景
