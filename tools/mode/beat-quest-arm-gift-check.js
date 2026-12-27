@@ -21,7 +21,7 @@ const prog = new vm.Script([
    const storeGet=async(k,d)=>{try{const r=window.localStorage.getItem(k);return r===null?d:JSON.parse(r);}catch(_){return d;}};
    const storeSet=async(k,v)=>{try{window.localStorage.setItem(k,JSON.stringify(v));return true;}catch(_){return false;}};
    const parseStoredOrStash=(_k,raw)=>JSON.parse(raw),beatGearArmorError=()=>new Error('読めない'),beatQuestTurnResolve=(s,battle)=>({battle}),beatQuestTurnAfter=()=>{};
-   let beatQuestArmReachNow=1;const beatQuestStoryAt=(no)=>({ch:{chapter:1},ep:{no}}),beatQuestRunAdvance=async()=>{log.push('advance');},beatQuestPlayStory=(id,after)=>{log.push(id);after();};const log=[];
+   let beatQuestArmReachNow=1;const beatQuestStoryAt=(no)=>({ch:{chapter:1},ep:{no}}),beatQuestRunAdvance=async()=>{log.push('advance');},beatQuestCutHold=()=>{}/* 切り替えの演出は画面が要る */,beatQuestPlayStory=(id,after)=>{log.push(id);after();};const log=[];
    this.z={log,runNext:beatQuestRunNext,runStart:beatQuestRunStart,field:beatQuestFieldParty,slots:beatQuestArmSlotsAt,go:beatQuestRunGo,due:beatQuestArmGiftDue,give:beatQuestArmGiftTake,late:beatQuestArmGiftLate,fresh:beatQuestArmGiftFresh,script:beatQuestArmGiftScript,gifts:BEAT_QUEST_ARM_GIFTS,bag:BEAT_QUEST_WEAPON_BAG_MAX,store:BEAT_QUEST_STORE,set:beatQuestArmSet,use:beatQuestExUse,merge:beatQuestArmMerge,stateOf:beatQuestArmState,start:beatQuestTurnStart,party:beatQuestNormalizeParty,plusMax:beatQuestWeaponPlusMax};`].join('\n'));
 const boot = (rows = {}, fault = () => false) => {
   const disk = new Map(Object.entries(rows).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)])), sets = [];
