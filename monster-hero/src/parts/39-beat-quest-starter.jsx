@@ -149,15 +149,15 @@ const BEAT_QUEST_STARTER_CSS = `
 @media(max-height:640px) and (orientation:portrait){.mhbqs.few .mhbqs-card{column-gap:10px;padding-block:2px}.mhbqs.few .mhbqs-card .ex{display:none}.mhbqs.few .mhbqs-card .tr{font-size:12px;line-height:1.2}.mhbqs.few .mhbqs-card b{font-size:16px;line-height:1.1}.mhbqs.few .mhbqs-card [data-beat-quest-stats]{margin-top:1px}}
 .mhbqs.few .mhbqs-card [data-beat-quest-stats]{grid-area:st;align-self:start;margin-top:4px;max-width:150px!important}
 .mhbqs.few .mhbqs-card i{color:#574328!important}.mhbqs.few .mhbqs-card em{color:#2b2117!important;font-size:13px!important}
-.mhbqs.few .mhbqs-card .el{top:8px;left:8px}.mhbqs.few .mhbqs-card .el img,.mhbqs.few .mhbqs-card .el svg{width:28px;height:28px}
+.mhbqs.few .mhbqs-card .el{top:8px;left:8px;z-index:1}.mhbqs.few .mhbqs-card .art{translate:none!important}
 @container starter (min-aspect-ratio: 6/5){
 .mhbqs.few .mhbqs-layout{grid-template:"title guide" auto "roster roster" minmax(0,1fr) "choice choice" auto/auto minmax(0,1fr)}
 .mhbqs.few .mhbqs-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
-.mhbqs.few .mhbqs-card{column-gap:22px;border-bottom:0;border-right:1px solid #bda378}.mhbqs.few .mhbqs-card:last-child{border-right:0}
+.mhbqs.few .mhbqs-card{grid-template-columns:minmax(0,54%) minmax(0,1fr);column-gap:6px;padding:4px 6px;border-bottom:0;border-right:1px solid #bda378}.mhbqs.few .mhbqs-card .art{transform:scale(1.12);transform-origin:50% 60%}.mhbqs.few .mhbqs-card:last-child{border-right:0}
 .mhbqs.few .mhbqs-ft{align-self:end;padding:4px 10px}.mhbqs.few .mhbqs-ft .mhg-plate{margin:0}
 }
 @container starter (min-aspect-ratio: 6/5) and (max-width: 700px){
-.mhbqs.few .mhbqs-card{grid-template-columns:minmax(0,42%) minmax(0,1fr);column-gap:16px;padding:4px}.mhbqs.few .mhbqs-card b{font-size:16px;white-space:nowrap}.mhbqs.few .mhbqs-card .sk{font-size:11px;white-space:nowrap}
+.mhbqs.few .mhbqs-card{grid-template-columns:minmax(0,46%) minmax(0,1fr);column-gap:6px;padding:4px}.mhbqs.few .mhbqs-card b{font-size:16px;white-space:nowrap}.mhbqs.few .mhbqs-card .sk{font-size:11px;white-space:nowrap}
 }
 @container starter (min-aspect-ratio: 6/5){
 .mhbqs-layout{grid-template:"title guide" auto "roster choice" minmax(0,1fr)/minmax(0,1.45fr) minmax(0,1fr);padding:calc(var(--mh-sa-top,0px) + 6px) max(10px,var(--mh-sa-right,0px)) calc(var(--mh-sa-bottom,0px) + 6px) max(10px,var(--mh-sa-left,0px));align-items:center;gap:5px 10px}
@@ -212,7 +212,7 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
         <div className="mhbqs-grid">
           {shown.map((x) => (
             <button key={x} type="button" data-beat-quest-starter-card={x} className="mhbqs-card" aria-pressed={sel === x} onClick={() => setSel(x)}>
-              <span className="el"><BeatQuestElementIcon el={beatQuestStarterElOf(x)} size={16} /></span>
+              <span className="el"><BeatQuestElementIcon el={beatQuestStarterElOf(x)} size={few ? 34 : 16} /></span>
               <BeatQuestBody m={{ sp: x }} size={200} className="art" />
               <b>{beatQuestMonName(x)}</b>
               {few ? <><small className="sk">{BEAT_QUEST_STARTER_TRAIT[x] ? <span className="tr">{BEAT_QUEST_STARTER_TRAIT[x]}</span> : null}<span className="ex">必殺 {beatQuestSpeciesOf(x).skillName}</span></small><BeatQuestStatRow s={beatQuestStatsAtLv(x, 1)} /></> : null}
