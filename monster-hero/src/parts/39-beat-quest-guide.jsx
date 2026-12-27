@@ -120,9 +120,9 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   { id: 'ep2-guts', one: true, t: '技を出すと、|ガッツが減ります。||強い技ほど、|多く使います', read: true, sel: '[data-beat-quest-mem].now .gt', when: (c) => c.guide && c.ep === 2 && beatQuestCoachAlly(c) && beatQuestCoachHits(c) >= 1 },
   { id: 'ep2-gift', one: true, also: 'help-tech', t: () => `${beatQuestGuideGiftKind(2)}の技です。||味方を|助けます。||上手に叩くほど、|よく効きます`, read: true, sel: '[data-beat-quest-techs] .bqv-tech[data-tech-from="arm"]:has([data-beat-quest-help]):enabled', when: (c) => c.guide && c.ep === 2 && c.boss && beatQuestCoachAlly(c) },
   { id: 'help-tech', one: true, t: '味方を|助ける技です。||上手に叩くほど、|よく効きます', read: true, sel: '[data-beat-quest-techs] .bqv-tech:has([data-beat-quest-help]):enabled', when: (c) => c.guide && c.ep >= 2 && beatQuestCoachAlly(c) && beatQuestCoachHits(c) >= 1 },
-  { id: 'ep2-order', one: true, t: 'すばやさの|高い順に|動きます', read: true, near: 6, sel: ':is([data-beat-quest-order-wide],[data-beat-quest-order]):has(>:nth-child(2))', when: (c) => c.ep >= 2 && c.ep <= 5 && beatQuestCoachAlly(c) && c.b.members.length >= 2 }, // 仲間が入って2体になった話(r1226-347)
-  { id: 'element', one: true, t: () => `得意な相手です。||ダメージが|${BEAT_QUEST_EL_MUL.good}倍に|なります`, read: true, sel: '[data-beat-quest-mem].now [data-beat-quest-vs="good"],.bqp-wide [data-beat-quest-mem].now .nm[data-beat-quest-el-vs="good"]>b+*', when: (c) => c.ep >= 2 && beatQuestCoachAlly(c) && beatQuestCoachHits(c) >= 1 },
-  { id: 'el-bad', one: true, t: () => `苦手な相手です。||ダメージが|${BEAT_QUEST_EL_MUL.bad}倍に|なります`, read: true, sel: '[data-beat-quest-mem].now [data-beat-quest-vs="bad"],.bqp-wide [data-beat-quest-mem].now .nm[data-beat-quest-el-vs="bad"]>b+*', when: (c) => c.ep >= 2 && beatQuestCoachAlly(c) && beatQuestCoachHits(c) >= 1 },
+  { id: 'ep2-order', one: true, t: 'すばやさの|高い順に|動きます', read: true, near: 24, sel: ':is([data-beat-quest-order-wide],[data-beat-quest-order]):has(>:nth-child(2))', when: (c) => c.ep >= 2 && c.ep <= 5 && beatQuestCoachAlly(c) && c.b.members.length >= 2 }, // 仲間が入って2体になった話(r1226-347)
+  { id: 'element', one: true, t: () => `得意な相手です。||ダメージが|${BEAT_QUEST_EL_MUL.good}倍に|なります`, read: true, near: 12, sel: '[data-beat-quest-mem].now [data-beat-quest-vs="good"],.bqp-wide [data-beat-quest-mem].now .nm[data-beat-quest-el-vs="good"]>b+*', when: (c) => c.ep >= 2 && beatQuestCoachAlly(c) && beatQuestCoachHits(c) >= 1 },
+  { id: 'el-bad', one: true, t: () => `苦手な相手です。||ダメージが|${BEAT_QUEST_EL_MUL.bad}倍に|なります`, read: true, near: 12, sel: '[data-beat-quest-mem].now [data-beat-quest-vs="bad"],.bqp-wide [data-beat-quest-mem].now .nm[data-beat-quest-el-vs="bad"]>b+*', when: (c) => c.ep >= 2 && beatQuestCoachAlly(c) && beatQuestCoachHits(c) >= 1 },
   // 得意も苦手も出ないまま第4話まで来た人には、敵の苦手な属性の札で教える(教わらないまま進む人を作らない)
   { id: 'el-weak', one: true, t: () => `敵の苦手な|属性です。||この属性の|モンスターは、|ダメージが|${BEAT_QUEST_EL_MUL.good}倍です`, read: true, sel: '[data-beat-quest-weak]', when: (c) => c.ep >= 4 && beatQuestCoachAlly(c) && beatQuestCoachHits(c) >= 1 && !c.seen.includes('element') && !c.seen.includes('el-bad') },
   // 第3話から先(r1226-344)。初めて起きた番に教える。first … その話を初めて遊んでいる時だけ。selected … 選んでいる技だけを指す(選ばないまま第6話まで来た人には、選ぶ前でも教える)
@@ -132,7 +132,7 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   { id: 'kill-able', one: true, t: '撃破可能||その技で|倒せます', read: true, sel: '.bqp-pred.kill em', when: (c) => c.ep >= 2 && c.ep <= 3 && beatQuestCoachAlly(c) && c.b.log.length >= 1 }, // 第1話はクリティカルと EX を先に教える(表 SHIKUMI-HYOU.md)
   { id: 'ex-full', t: 'EX が満タン。|押すと|撃てます', tap: true, sel: '[data-beat-quest-ex-pick]', when: (c) => beatQuestCoachTurn(c) && !(c.guide && c.ep === 1) },
   // 合体技(r1226-344・347)。2体の EX が初めて一緒に満タンになった番: 2体とも押す → 撃つ
-  { id: 'combo', t: '2体とも|満タンです。||両方|押すと、|合体技！', tap: true, later: true, sel: '[data-beat-quest-ex-pick][aria-pressed="false"]', when: (c) => beatQuestCoachTurn(c) && beatQuestExReady(c.b).length >= 2 && beatQuestCoachExPicked() < 2 },
+  { id: 'combo', t: '2体とも|押すと、|合体技！', tap: true, later: true, sel: '[data-beat-quest-ex-pick][aria-pressed="false"]', when: (c) => beatQuestCoachTurn(c) && beatQuestExReady(c.b).length >= 2 && beatQuestCoachExPicked() < 2 },
   { id: 'combo-fire', t: () => `「${beatQuestCoachExPicked()}体で撃つ」を|押す`, tap: true, also: 'combo', sel: '[data-beat-quest-ex-fire]', when: (c) => beatQuestCoachTurn(c) && beatQuestCoachExPicked() >= 2 },
   { id: 'ex-gauge', one: true, t: 'EX ゲージ。|叩くとたまり、|満タンで|大技を撃てます', read: true, sel: '[data-beat-quest-ex-gauge]:not([data-beat-quest-ex-gauge="0"])', when: (c) => beatQuestCoachTurn(c) && c.b.log.length >= 1 && !(c.guide && c.ep === 1) }, // 第1話は、山場の b3-gauge で教える
   { id: 'ep1-exp', t: '叩いた分だけ、|経験値が入ります', read: true, sel: '[data-beat-quest-run-result] .exps', when: (c) => c.resultStory === 1 },
@@ -213,7 +213,7 @@ const beatQuestTutorialTarget = (sel, stepId, tapSel, full = false) => {
 //   side … 左右の切り欠きの幅 [左, 右]。吹き出しは、その内側に置く
 const beatQuestGuidePlace = ({ tap, at, pad = 4, box, vw, vh, head = 0, keep = [], side: [SL, SR] = [0, 0], near: NEAR = 1 }) => { // near … 読む紙を、指す物の近くへ寄せる強さ(遠くの小さな物を指す時に、線が画面を縦に横切らないように)
   const a = { l: at.left - pad, t: at.top - pad, r: at.left + at.width + pad, b: at.top + at.height + pad }, M = 8, AW = 44, AH = 40;
-  const over = (x, y, w, h) => { let sum = 0; for (const k of [...keep, { ...a, w: 8 }]) { const ow = Math.min(x + w, k.r) - Math.max(x, k.l), oh = Math.min(y + h, k.b) - Math.max(y, k.t); if (ow > 0 && oh > 0) sum += k.w * ((ow * oh) / (w * h) + 0.15); } return sum; };
+  const over = (x, y, w, h) => { let sum = 0; for (const k of [...keep, { ...a, w: NEAR > 1 ? 60 : 8 }]) { const ow = Math.min(x + w, k.r) - Math.max(x, k.l), oh = Math.min(y + h, k.b) - Math.max(y, k.t); if (ow > 0 && oh > 0) sum += k.w * ((ow * oh) / (w * h) + 0.15); } return sum; };
   const X0 = M + SL, X1 = vw - M - SR, fits = (x, y, w, h) => x >= X0 && y >= 4 && x + w <= X1 && y + h <= vh - 4, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   let best = null; const take = (cost, x) => { if (!best || cost < best.cost - 1e-6) best = { cost, ...x }; };
   if (tap) {

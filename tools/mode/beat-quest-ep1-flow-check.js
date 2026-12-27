@@ -32,7 +32,7 @@ if (!args.includes('--pick')) {
   await new Promise((r) => server.listen(PORT, r)); const url = `http://localhost:${server.address().port}/monster-hero/index.html`;
   const browser = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}); if (OUT) fs.mkdirSync(OUT, { recursive: true });
   try {
-    const page = await (await browser.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, serviceWorkers: 'block' })).newPage(), errors = []; page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
+    const page = await (await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: Number(opt('--scale', 1)), hasTouch: true, isMobile: true, serviceWorkers: 'block' })).newPage(), errors = []; page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
     await page.route(/supabase\.co|functions\/v1/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
     // 公開の印は、この手元のブラウザに配る JS の中だけ真にする(ファイルは書き換えない)。出した時と同じ画面で見る
     await page.route(/monster-hero\/.*\.js(\?|$)/, async (route) => { const res = await route.fetch(); let body = await res.text(); const a = 'const BEAT_QUEST_RELEASE = false;'; if (body.includes(a)) body = body.replace(a, 'const BEAT_QUEST_RELEASE = true;'); await route.fulfill({ response: res, body }); });
@@ -78,6 +78,8 @@ if (!args.includes('--pick')) {
       const s = await look(); if (args.includes('--trace')) console.log(`${Math.round((Date.now() - t0) / 100) / 10}s ${JSON.stringify(s)}`);
       if (args.includes('--turn') && !turned && s.go) { turned = true; await press('[data-rhythm-orientation-toggle]'); await page.waitForTimeout(700); continue; }
       if (s.cleared && !s.scene && (SAVE ? s.map : EP === 1 || !s.id)) break;
+      if (args.includes('--low') && !lowed && s.step === 1 && !s.scene && !s.over && (s.go || s.guard)) { lowed = true; await page.evaluate(() => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, members: x.battle.members.map((m) => ({ ...m, guts: 3, x: 0 })) } }))); await page.waitForTimeout(400); continue; }
+      if (args.includes('--both') && !lowed && s.step === 1 && !s.scene && !s.over && (s.go || s.guard)) { lowed = true; await page.evaluate(() => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, members: x.battle.members.map((m) => ({ ...m, x: 100 })) } }))); await page.waitForTimeout(400); continue; }
       if (s.id) {
         if (s.id !== lastId) { lastId = s.id; await page.waitForTimeout(450); continue; } // 出てすぐは押さない(人が読む間)
         if (!got.includes(s.id)) { got.push(s.id); console.log(`  ${s.step + 1}戦目 ${s.id}: ${s.text.replace(/ ?案内をやめる/, '')}`); if (s.one) { const k = `${s.step}|${s.log}`; if (ones[k]) two.push(`${ones[k]}と${s.id}`); ones[k] = s.id; } if (s.bad) bad.push(`${s.id}(${s.bad})`); if (OUT) await page.screenshot({ path: path.join(OUT, `${String(++shots).padStart(2, '0')}-${s.id}.png`) });
@@ -93,8 +95,6 @@ if (!args.includes('--pick')) {
       if ((s.giftGo || s.wear) && OUT && !got.includes('gift')) { got.push('gift'); await page.waitForTimeout(500); await page.screenshot({ path: path.join(OUT, `${String(++shots).padStart(2, '0')}-gift.png`) }); }
       if (s.giftGo) { await press('[data-beat-quest-gift-go]'); await page.waitForTimeout(300); continue; }
       if (s.over === 'win' && !s.ended) { if (s.drop) { await press('[data-beat-quest-drops] button'); await page.waitForTimeout(400); continue; } if (RESUME && opened < s.step + 1) { const saved = await page.evaluate(() => !!JSON.parse(localStorage.getItem('mh_beat_quest_resume_v1') || 'null')); if (saved) { opened = s.step + 1; await open(); continue; } } await press('[data-beat-quest-next],[data-beat-quest-result-next]'); await page.waitForTimeout(400); continue; }
-      if (args.includes('--low') && !lowed && s.step === 1 && s.go && !s.over) { lowed = true; await page.evaluate(() => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, members: x.battle.members.map((m) => ({ ...m, guts: 3, x: 0 })) } }))); await page.waitForTimeout(400); continue; }
-      if (args.includes('--both') && !lowed && s.step === 1 && s.go && !s.over) { lowed = true; await page.evaluate(() => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, members: x.battle.members.map((m) => ({ ...m, x: 100 })) } }))); await page.waitForTimeout(400); continue; }
       if (!s.over && await press('[data-beat-quest-rest]')) { await page.waitForTimeout(400); continue; }
       if (EP > 1 && !s.over && await press('[data-beat-quest-ex-fire]')) { await page.waitForTimeout(400); continue; }
       if (!s.over && (s.go || s.guard)) { await page.waitForTimeout(500); if ((await look()).id) continue; await perform('[data-beat-quest-go],[data-beat-quest-guard]'); times[s.step] = (times[s.step] || 0) + 1; await page.waitForTimeout(250); continue; }
