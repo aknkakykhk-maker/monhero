@@ -64,10 +64,14 @@ const beatQuestRunScene = (s) => {
 // もらった武器を、自分で「装備する」を押して持たせる窓(r1226-234)。第1話を初めて進めている人で、案内をやめていない時だけ
 //   渡し方と保存は beatQuestArmGiftTake のまま。返す値 true … この窓で渡し終えた。false … 窓を出さなかった・渡せなかった・途中で画面を離れた(呼び元が、今までどおり渡して進む)
 const BEAT_QUEST_GIFT_WEAR = { on: null };
+// 窓を出すか(お話の側が「手に入れた」の行を重ねて出さないためにも使う)
+const beatQuestGiftWearOn = (no) => {
+  const run = BEAT_QUEST_STORE.get().battle?.run;
+  return no === 1 && !!run && run.firstClear === true && !!BEAT_QUEST_GIFT_WEAR.on && !!beatQuestGuideCache && !beatQuestGuideCache.stop;
+};
 const beatQuestGiftWear = (no) => {
-  const run = BEAT_QUEST_STORE.get().battle?.run, tell = BEAT_QUEST_GIFT_WEAR.on;
-  if (no !== 1 || !run || run.firstClear !== true || !tell || !beatQuestGuideCache || beatQuestGuideCache.stop) return Promise.resolve(false);
-  return new Promise((done) => tell({ no, done }));
+  if (!beatQuestGiftWearOn(no)) return Promise.resolve(false);
+  return new Promise((done) => BEAT_QUEST_GIFT_WEAR.on({ no, done }));
 };
 // 「次の戦いへ」: 流す場面があれば、場面 → 武器を渡す → 次の戦い。武器を書けなくても戦いへ進む
 let beatQuestRunGoBusy = false;
