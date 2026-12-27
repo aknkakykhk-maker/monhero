@@ -27895,6 +27895,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               <button type="button" onClick={(e)=>{e.stopPropagation();next();}} className={storyBq?'mhg-plate':'min-h-[50px] rounded-2xl bg-fuchsia-500 text-sm font-black text-slate-950 active:scale-[.98]'}>{last&&!(storyEnding&&!eventReplay.ending)?'閉じる':'次へ'}</button>
             </div>}
           </div>
+          {/* ビートクエストのお話は、右上に横向きボタン(社長 12/27・r1226-221)。押しても次の行へは進まない。回しても行(step)はそのまま */}
+          {storyBq&&<div data-bq-story-turn onClick={e=>e.stopPropagation()}>{typeof beatQuestTurnButton==='function'?beatQuestTurnButton():null}</div>}
           {/* お話の締め(終わりの札)。題字のように「第◯話 ～副題～ おわり」を出し、音はゆっくり小さくする。
               'next'・'pull' は、次のお話の予告(題と公開の時刻)と、次にやることのボタン(本編で流したときだけ)も出す。最終話は「おしまい」と、全話を見た印 */}
           {/* お話の始まり(2026-11-04 社長「はじまりもおわりみたいにこだわって」)。暗い画面に「シリーズ名/第◯話/～副題～」が浮かび、

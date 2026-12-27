@@ -3573,6 +3573,7 @@ const createAnimationStyle = () => {
     [data-event-story^="bq_"] [data-story-buttons][data-story-buttons] { margin-top: 8px; gap: 12px; }
     [data-event-story^="bq_"] [data-story-buttons] .mhg-plate { width: 100%; }
     [data-event-story^="bq_"] .bqst-stone { min-height: 48px; margin: 0 0 4px; padding: 0 12px; border: 0 solid transparent; background: none; border-image: url('images/ui/beat-quest-battle/battle-btn-act.png') 32 fill / 16px / 0 stretch; color: #ffedc1; font-size: 13px; font-weight: 900; text-shadow: 0 1px 1px #14241c; white-space: nowrap; filter: drop-shadow(0 3px 0 #12100a); transition: transform 60ms ease-out; touch-action: manipulation; }
+    [data-bq-story-turn] { position: absolute; top: calc(var(--mh-sa-top, 0px) + 8px); right: calc(var(--mh-sa-right, 0px) + 8px); z-index: 6; pointer-events: auto; }
     [data-event-story^="bq_"] .bqst-stone:active { transform: translateY(3px); filter: none; }
     [data-event-story^="bq_"] .bqst-stone:focus-visible { outline: 2px solid #f7e39c; outline-offset: -3px; }
     @media (orientation: portrait), (min-height: 501px) {

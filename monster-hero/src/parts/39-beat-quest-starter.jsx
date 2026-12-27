@@ -96,6 +96,7 @@ const BEAT_QUEST_STARTER_CSS = `
 .mhbqs-bg{position:absolute;inset:0;background:#30291f url(images/story-bg/bq_castle_hall.jpg) center 37%/cover no-repeat;pointer-events:none}
 .mhbqs-layout{position:relative;height:100%;box-sizing:border-box;padding:calc(var(--mh-sa-top,0px) + 8px) max(8px,var(--mh-sa-right,0px)) calc(var(--mh-sa-bottom,0px) + 8px) max(8px,var(--mh-sa-left,0px));display:grid;grid-template:"title" auto "guide" auto "roster" minmax(0,1fr) "choice" auto/ minmax(0,1fr);gap:6px}
 .mhbqs h2{grid-area:title;justify-self:start;margin:0;padding:0 8px;color:#fff9e7;font:900 22px/1.45 serif;letter-spacing:.09em;text-shadow:0 1px 3px #21170d,0 0 5px #21170d}
+.mhbqs-turn{grid-area:title;justify-self:end;align-self:start;z-index:1;margin:-4px 0 -6px}
 .mhbqs-hd{grid-area:guide;display:flex;align-items:center;gap:3px;max-width:34em;min-width:0}
 .mhbqs-hd img{width:43px;height:45px;object-fit:contain;flex:none}
 .mhbqs-hd p{margin:0;min-width:0;flex:1;padding:0 7px 1px;color:#302719;border:6px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-log.png') 12 fill/6px;font-size:13px;line-height:1.35}
@@ -151,6 +152,7 @@ const BEAT_QUEST_STARTER_CSS = `
 .mhbqs.few .mhbqs-card{grid-template-columns:minmax(0,42%) minmax(0,1fr);column-gap:16px;padding:4px}.mhbqs.few .mhbqs-card b{font-size:16px;white-space:nowrap}.mhbqs.few .mhbqs-card .sk{font-size:11px;white-space:nowrap}
 }
 @container starter (min-aspect-ratio: 6/5){
+.mhbqs-turn{grid-area:guide;align-self:center;margin:0}.mhbqs-hd{padding-right:52px;box-sizing:border-box;max-width:none}
 .mhbqs-layout{grid-template:"title guide" auto "roster choice" minmax(0,1fr)/minmax(0,1.45fr) minmax(0,1fr);padding:calc(var(--mh-sa-top,0px) + 6px) max(10px,var(--mh-sa-right,0px)) calc(var(--mh-sa-bottom,0px) + 6px) max(10px,var(--mh-sa-left,0px));align-items:center;gap:5px 10px}
 .mhbqs-roster{height:100%}.mhbqs-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.mhbqs-card .art{height:clamp(41px,15cqh,67px)}
 .mhbqs-hd{width:100%}.mhbqs-hd img{width:34px;height:36px}.mhbqs-hd p{font-size:12px}
@@ -180,6 +182,7 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
       <div className="mhbqs-bg" aria-hidden="true" />
       <div className="mhbqs-layout">
       <h2>相棒を選ぶ</h2>
+      <div className="mhbqs-turn">{typeof beatQuestTurnButton === 'function' ? beatQuestTurnButton() : null}</div>
       <div className="mhbqs-hd"><img src="images/story-guests/takt_face.webp" alt="" draggable={false} /><p data-beat-quest-starter-err={err ? '' : undefined}><i>タクト</i>{err || 'いっしょに行く1体を、好きに選んでください'}</p></div>
       <div className="mhbqs-roster">
       {few ? null : <SegSwitch data-beat-quest-starter-el items={beatQuestPickElItems()} value={el} onChange={chooseEl} style={{ display: 'flex', width: '100%' }} />}
@@ -245,6 +248,7 @@ const BEAT_QUEST_OPENING_CSS = `
 .mhbqo-cap{margin:0;padding:4px 14px;border:6px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-log.png') 12 fill/6px;color:#392b1a;font:800 clamp(18px,5.3cqw,26px)/1.4 serif;letter-spacing:.05em;animation:mhbqoCap .42s ease-out both}
 .mhbqo-step{display:flex;justify-content:center;margin-top:10px;gap:6px}.mhbqo-step i{width:17px;height:3px;background:#544935;border:1px solid #f4e3be}.mhbqo-step i.on{background:#f4e3be}
 .mhbqo-skip{position:absolute;top:calc(var(--mh-sa-top,0px) + 8px);right:max(8px,var(--mh-sa-right,0px));min-height:44px;padding:0 8px;border:9px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 24 fill/11px;background:none;color:#fff6dc;font:bold 13px/1.2 sans-serif}
+.mhbqo-turn{position:absolute;z-index:2;top:calc(var(--mh-sa-top,0px) + 8px);right:max(8px,var(--mh-sa-right,0px))}.mhbqo-turn~.mhbqo-skip{right:calc(max(8px,var(--mh-sa-right,0px)) + 52px)}
 .mhbqo-end{display:grid;grid-template-rows:minmax(0,auto) auto;align-content:center;justify-items:center;gap:12px;padding:calc(var(--mh-sa-top,0px) + 12px) max(12px,var(--mh-sa-right,0px)) calc(var(--mh-sa-bottom,0px) + 12px) max(12px,var(--mh-sa-left,0px))}
 .mhbqo-team{display:flex;flex-direction:column;align-items:center;width:min(100%,410px,81cqh)}
 .mhbqo-row{display:flex;justify-content:center;align-items:flex-end;width:100%;gap:2%;margin-bottom:-3%}.mhbqo-row:last-child{margin-bottom:0}
@@ -307,6 +311,7 @@ const BeatQuestOpening = ({ onDone }) => {
           </div>
         </div>
       )}
+      <div className="mhbqo-turn" onClick={(e) => e.stopPropagation()}>{typeof beatQuestTurnButton === 'function' ? beatQuestTurnButton() : null}</div>
       {i < n ? <button type="button" data-beat-quest-opening-skip className="mhbqo-skip" onClick={(e) => { e.stopPropagation(); finish(); }}>スキップ</button> : null}
     </div>
   );
