@@ -12,7 +12,7 @@ const BEAT_QUEST_ARMS_KEY = 'mh_beat_quest_weapons_v3';
 const BEAT_QUEST_ARM_WIELD_KEY = 'mh_beat_quest_wield_v3';
 const BEAT_QUEST_ARM_SLOTS = 4;
 // 枠が開く話(メインは初めから)。その話に着いたら開く
-const BEAT_QUEST_ARM_SLOT_AT = Object.freeze([1, 4, 6, 8]);
+const BEAT_QUEST_ARM_SLOT_AT = Object.freeze([1, 2, 6, 8]);
 
 // 20種の役割。power 威力(本体の技の威力と同じ物差し)・rank 譜面の難しさ1〜4・guts ガッツ・turns 続くラウンド・ほかは効果の数字(割合)
 //   say … 技の札に出す役割の一言
@@ -382,11 +382,12 @@ const BEAT_QUEST_ARM_LV_UP = 0.02; // 1Lv の攻撃とライフの伸び(今の 
 // 物語の山場の敵の数字(新しい武器で戦う時)。hp … 体力そのもの(人数で下げた後の数)・atk … 今の攻撃に掛ける数。tools/mode/beat-quest-arm-balance.js --tune で合わせた後、第1章は易しめ(強化なしで、成績60%の人がほぼ全勝・80%で第10話が約13番)に合わせ直した(r1223-385・docs/progress/beat-quest-farm-2026-12-24/NUMBERS.md)
 //   12/27: 選ばれている技を押すだけだと、途中で危なくなるよう、第2〜8話と第10話の攻撃を上げた(技・装備・EX を考える理由を作る・窓口 N28)。体力はそのまま
 //   12/28: ボスが2〜3発で終わっていたので、体力を1.3〜2.1倍に。長くなった分だけ攻撃を下げ、苦手な人の勝ちやすさは変えない(社長 r1226-332。測り方 tools/mode/beat-quest-trial-balance.js --hits)
+//   12/28: 仲間が入るのを第3話と第5話に替えたので、第2話(1体)・第3・4話(2体)を測り直した(r1226-347・353)。ここの体力は人数で下げた後の数なので、少ない間の弱め(BEAT_QUEST_FEW_MUL)は攻撃にだけ重なる
 const BEAT_QUEST_ARM_FOE = Object.freeze({
   1: Object.freeze({ hp: 2250, atk: 1.38 }),
-  2: Object.freeze({ hp: 2100, atk: 1.48 }),
-  3: Object.freeze({ hp: 2050, atk: 1.07 }),
-  4: Object.freeze({ hp: 3250, atk: 1.38 }),
+  2: Object.freeze({ hp: 1450, atk: 0.41 }),
+  3: Object.freeze({ hp: 1800, atk: 0.8 }),
+  4: Object.freeze({ hp: 3300, atk: 1.08 }),
   5: Object.freeze({ hp: 3200, atk: 1.12 }),
   6: Object.freeze({ hp: 3500, atk: 0.84 }),
   7: Object.freeze({ hp: 4400, atk: 0.8 }),
