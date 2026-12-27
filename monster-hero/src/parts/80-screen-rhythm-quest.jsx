@@ -2255,7 +2255,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
           <PlateButton thin className="mhbq-map-tech" data-beat-quest-map-techs-open onClick={() => setAdventureTechOpen(true)}>技セット</PlateButton>
         ) : null}
       </div>
-      {adventureTechOpen && typeof BeatQuestTechSheet === 'function' ? <BeatQuestTechSheet party={beatQuestFieldParty(party, starter)} equip={adventureEquip} onClose={() => setAdventureTechOpen(false)} /> : null}
+      {adventureTechOpen && typeof BeatQuestTechSheet === 'function' ? <BeatQuestTechSheet party={beatQuestFieldParty(party, starter)} equip={adventureEquip} onGear={onGear && !beatQuestNoGear() ? () => { setAdventureTechOpen(false); onGear(); } : null} onClose={() => setAdventureTechOpen(false)} /> : null}
       {BEAT_QUEST_ROADS[ch.chapter] ? <BeatQuestRoadMap key={ch.chapter} road={BEAT_QUEST_ROADS[ch.chapter]} base={base} ch={ch} p={p} cur={cur} setSel={(x, auto = false) => { setSel(x); /* auto … クリアの後に地図が自分で選ぶ時。周回の入口は、人が押した時だけ開く */ if (!auto && lapOn && x && x.ep && p && p.cleared.includes(x.ep)) onLap(x.ep); }} starter={starter} party={party}
         onNextChapter={chList.some((c) => c.chapter === ch.chapter + 1) ? () => { setChPick(ch.chapter + 1); setSel(null); } : null} /> : <div className="mhbq-map-area" data-beat-quest-map-area>
         <img className="bg" src={map.terrain || (typeof mhSmallArt === 'function' ? mhSmallArt(map.pic) : map.pic)} alt="" draggable={false} />
@@ -2599,6 +2599,11 @@ const BEAT_QUEST_TRAVEL_CSS = `
 [data-rhythm-hub].mhbh-wide .mhbh-utility .mhp-tile-text>b{font-size:14px;letter-spacing:0}
 [data-rhythm-hub] .mhbh-utility .mhp-tile-text>b span{white-space:nowrap}
 [data-rhythm-hub] .mhbh-utility:disabled .mhp-tile-pic{opacity:.55}
+/* 3枚(酒場・装備・技セット)を1段に。絵を上・名前を下にして、320幅でも名前を切らない */
+[data-rhythm-hub] .mhbh .mhbh-three .mhbh-utility.mhp-tile,[data-rhythm-hub].mhbh-wide .mhbh .mhbh-three .mhbh-utility.mhp-tile{grid-template-columns:minmax(0,1fr);gap:0;padding:4px 2px 5px}
+[data-rhythm-hub] .mhbh .mhbh-three .mhbh-utility .mhp-tile-pic{height:50px;grid-template-rows:50px;overflow:hidden}
+[data-rhythm-hub] .mhbh .mhbh-three .mhbh-utility .mhp-tile-pic :is(.bql-crest,.bqt-crest){box-sizing:border-box;width:46px;height:46px}
+[data-rhythm-hub] .mhbh-three .mhbh-utility .mhp-tile-text>b{font-size:15px;white-space:nowrap}
 [data-rhythm-hub] .mhbh-pics{gap:2px}
 [data-rhythm-hub] .mhbh-pic{border:0;border-radius:0;box-shadow:none}
 [data-rhythm-hub] .mhbh-pic .lb{background:#28231e;flex-wrap:wrap;gap:1px 5px;padding:3px 6px}
@@ -3637,7 +3642,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions 
   const weak = BEAT_QUEST_ELEMENTS[boss.weak];
   const song = beatQuestSongOf(boss);
   const q = useBeatQuestStore(true), trial = beatQuestTrialForm(); // 体験版は、今週のボスの札と今週の最大を出さない
-  const [pickSlot, setPickSlot] = React.useState(null);
+  const [pickSlot, setPickSlot] = React.useState(null), [hubTechOpen, setHubTechOpen] = React.useState(false);
   const hubGear = beatQuestEquipOf(q, true); // 3体に持たせる武器
   const hubStats = beatQuestHubStats(q, hubGear); // 戦いが始まる時の能力(装備の画面・総合力と同じ数)
   const hubArmed = typeof BEAT_QUEST_WIELD === 'object' && q.party.members.some((m) => BEAT_QUEST_WIELD.dress(m, hubGear) !== m);
@@ -3713,12 +3718,14 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions 
             <span><small>今週のボス</small><b>{boss.name}</b><em>あと{beatQuestWeekDaysLeft()}日</em></span>
           </button>}
         </div>
-        <PlaceRow cols={2}>
+        <PlaceRow cols={3} className="mhbh-three">
           <PlaceTile data-rhythm-hub-masmon tone="wood" shape="small" className="mhbh-utility" disabled={!beatQuestTavernOpen(story,q.starter)} onClick={() => { if (beatQuestTavernOpen(story,q.starter)) setPickSlot(0); }} pic={partyCrest} label="酒場" />
           {/* 装備(GAPS 10): 装備を出す形なら押せる。装備なしの体験版の印(BEAT_QUEST_TRIAL_NO_GEAR)のあいだだけ準備中 */}
           {beatQuestNoGear() || !story?.cleared.includes(1) || typeof BeatQuestGearScreen !== 'function'
             ? <PlaceTile data-rhythm-hub-gear tone="wood" shape="small" disabled className="mhbh-utility is-soon" pic={gearCrest} label="装備工房" />
             : <PlaceTile data-rhythm-hub-gear tone="wood" shape="small" className="mhbh-utility" onClick={() => go('gear')} pic={beatQuestLabMode(story) ? <BeatQuestLabCrest /> : gearCrest} label={<>{beatQuestLabHome(story)}<BeatQuestPerkBadge n={beatQuestPerkWaitingAll(q)} className="at" /></>} />}
+          {/* 技セット(社長 r1226-263): 地図の画面と同じ窓を、ここからも開く */}
+          <PlaceTile data-rhythm-hub-techs tone="wood" shape="small" className="mhbh-utility" disabled={!q.starter || !story?.cleared.includes(1)} onClick={() => setHubTechOpen(true)} pic={<BeatQuestTechCrest />} label="技セット" />
         </PlaceRow>
         <div className="mhbh-pics">
           {/* 下の2枚は新しい遊び(ビートアタック・マスモン3体で潜る無限回廊)だけ。旧ダンジョンへは飛ばさない(追記52・53)。作るまでは準備中 */}
@@ -3732,6 +3739,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions 
           </button>
         </div>
       </div>
+      {hubTechOpen ? <BeatQuestTechSheet party={beatQuestFieldParty(q.party, q.starter)} equip={hubGear} onGear={beatQuestNoGear() ? null : () => { setHubTechOpen(false); go('gear'); }} onClose={() => setHubTechOpen(false)} /> : null}
       {pickSlot !== null ? <BeatQuestPickSheet slot={pickSlot} party={q.party} st={q} lookOnly={hubLocked} onClose={() => setPickSlot(null)} /> : null}
       <BeatQuestLookHost />
       {hubIntro ? (
