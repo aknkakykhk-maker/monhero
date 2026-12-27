@@ -25,7 +25,58 @@ const stashCorruptStoreValue = (key, raw) => {
 const parseStoredOrStash = (key, raw) => {
   try { return JSON.parse(raw); } catch (error) { stashCorruptStoreValue(key, raw); throw error; }
 };
+// ===== 大事な保存が読めないとき(2026-12-27) =====
+// 「無い」と「読めない」を分ける。下のキーが読めない時は、少し待ってもう1度読み、それでもだめなら保存を全部止めて窓を出す(41-cloud-backup-ui.jsx の SaveUnreadableNotice)。
+// 既定値のまま遊びを始めて、元の保存を上書きしないため。ほかのキーは今までどおり
+const SAVE_MUST_READ = Object.freeze({ mh_owned_items: 'アイテム', mh_gold: 'ダイヤ', mh_masu_mons: 'マスモン', mh_breeder_points: 'ブリーダーポイント', mh_breeder_xp: 'ブリーダー経験値', mh_gifts: 'ギフト' });
+const SAVE_UNREADABLE_EVENT = 'mh-save-unreadable';
+const SAVE_READ_AGAIN_MS = 300;
+const unreadableSaveNames = () => (_unreadableHeld ? [..._unreadableKeys].map((key) => SAVE_MUST_READ[key]) : []);
+const holdUnreadableSave = (key, where) => {
+  _unreadableKeys.add(key);
+  if (!_unreadableHeld && typeof CRASH_WATCH !== 'undefined' && CRASH_WATCH.fault) CRASH_WATCH.fault('save.read', new Error(`${where}:${key}`));
+  _unreadableHeld = true;
+  try { window.dispatchEvent(new CustomEvent(SAVE_UNREADABLE_EVENT)); } catch { /* 窓は次の描き直しで出る */ }
+};
+// 端末の文字列をそのまま見る。'none'(無い) / 'ok' / 'broken'(中身が壊れている) / 'closed'(保存の場所が開かない)
+const saveReadState = async (key) => {
+  try {
+    const row = hasWinStorage() ? await window.storage.get(key, false) : null;
+    const raw = hasWinStorage() ? (row ? row.value : null) : window.localStorage.getItem(key);
+    if (raw === null || raw === undefined) return 'none';
+    try { JSON.parse(raw); return 'ok'; } catch { return 'broken'; }
+  } catch { return 'closed'; }
+};
+// 「このまま始める」。もう読めるようになっていたら始めない(false。呼んだ側が開き直す)
+const startWithoutUnreadableSave = async () => {
+  const states = await Promise.all([..._unreadableKeys].map(async (key) => [key, await saveReadState(key)]));
+  if (states.some(([, state]) => state === 'ok' || state === 'none')) return false;
+  for (const [key, state] of states) {
+    if (state !== 'broken' || hasWinStorage()) continue;
+    // 壊れた元の文字列を、控えに残してから始める(前の控えと違う時は、別の控えへ)
+    try {
+      const raw = window.localStorage.getItem(key);
+      stashCorruptStoreValue(key, raw);
+      if (window.localStorage.getItem(`${CORRUPT_STORE_PREFIX}${key}_v1`) !== raw) window.localStorage.setItem(`${CORRUPT_STORE_PREFIX}${key}_last_v1`, raw);
+    } catch { /* 控えられなくても始められる */ }
+  }
+  if (typeof cloudHoldAuto === 'function') cloudHoldAuto(); // クラウドの元のデータを、自動の保存で上書きしない
+  _unreadableHeld = false;
+  return true;
+};
+const SAVE_NOT_READ = {}; // 「値が取れなかった」の目印。無いのか、読めないのかは saveReadState で分ける
 const storeGet = async (key, def, shared=false, inspectOnly=false) => {
+  if (inspectOnly || shared || !(key in SAVE_MUST_READ) || _unreadableKeys.has(key) || typeof window === 'undefined' || !(hasWinStorage() || 'localStorage' in window)) return readStored(key, def, shared, inspectOnly);
+  for (let again = false; ; again = true) {
+    const value = await readStored(key, SAVE_NOT_READ);
+    if (value !== SAVE_NOT_READ) return value;
+    const state = await saveReadState(key);
+    if (state === 'none') return def;
+    if (again) { holdUnreadableSave(key, state); return def; }
+    await new Promise((done) => setTimeout(done, SAVE_READ_AGAIN_MS));
+  }
+};
+const readStored = async (key, def, shared=false, inspectOnly=false) => {
   // 古い記録の有無だけ調べる場合は、試し書き・壊れた値の退避・メモリへの保存を行わない。
   // 無いときだけ既定値。読めないときは呼び元が安全な入口を選べるよう例外を返す。
   if (inspectOnly) {
@@ -69,8 +120,10 @@ const storeGet = async (key, def, shared=false, inspectOnly=false) => {
 // 読み込み(storeGet)は止めない。プレビュー中も本物のデータを見て画面を組み立てる。
 let _storageWriteBlocked = false;
 let _otherTabAhead = false; // 同じ端末の別の画面が先に進んだ(下の「2つ開いたとき」)。この印は、開き直すまで外れない
+let _unreadableHeld = false; // 大事な保存が読めず、窓を出して保存を止めているあいだ(上の holdUnreadableSave)
+const _unreadableKeys = new Set(); // その読めなかったキー
 const setStorageWriteBlocked = (blocked) => { _storageWriteBlocked = !!blocked || _otherTabAhead; };
-const isStorageWriteBlocked = () => _storageWriteBlocked;
+const isStorageWriteBlocked = () => _storageWriteBlocked || _unreadableHeld;
 // 復元(data/mhsave-backup.js)が終わったあと、開き直すまで保存を止める。画面が持っている前の値で、戻したばかりの保存を上書きしないため
 if (typeof window !== 'undefined') window.mhBlockStorageWrites = () => setStorageWriteBlocked(true);
 // ===== 同じ端末でゲームを2つ開いたとき(2026-12-22 総点検110番) =====
@@ -207,8 +260,13 @@ const shrinkItemLog = () => {
 const storeSet = async (key, val, shared=false) => {
   // メモリの控えにも書かない。ここへ残すと、プレビューを終えたあとも古い値が読めてしまう
   // (プレビュー中は「保存しないのが正しい」ので、失敗としては数えない)
-  if (_storageWriteBlocked) return true;
-  if (_otherTabCheckNeeded && document.visibilityState !== 'hidden') { checkOtherTab(); if (_storageWriteBlocked) return true; }
+  if (isStorageWriteBlocked()) return true;
+  if (_otherTabCheckNeeded && document.visibilityState !== 'hidden') { checkOtherTab(); if (isStorageWriteBlocked()) return true; }
+  if (_unreadableKeys.has(key)) {
+    // 読めないまま始めたあとで、元の保存が読めるようになっていたら、上書きしないでもう1度窓を出す
+    if ((await saveReadState(key)) === 'ok') { holdUnreadableSave(key, 'back'); return true; }
+    _unreadableKeys.delete(key);
+  }
   const itemsRaw = key === OWNED_ITEMS_KEY ? readItemMapRaw() : null;
   const itemsBefore = parseItemMap(itemsRaw);
   if (key === OWNED_ITEMS_KEY && !(itemMapOf(val) && _ownedItemsUndoRaw !== undefined && JSON.stringify(val) === (_ownedItemsUndoRaw || '{}'))) {
@@ -274,7 +332,7 @@ const restoreStoredRaw = (snap, entries) => {
 // 1文字も空いていない端末でも、短くする書き直しは入るので、整理で空きを作れる。
 // ★storeSet のほうは変えない。いっぱいの端末で「短くなる値だけ書ける」と、減る物(ダイヤ・ポイント)だけ残って、増える物が消える
 const storeSetCompacted = async (key, val) => {
-  if (_storageWriteBlocked) return true;
+  if (isStorageWriteBlocked()) return true;
   try {
     if (!hasWinStorage() && typeof window !== 'undefined' && window.localStorage) {
       const raw = JSON.stringify(val);
