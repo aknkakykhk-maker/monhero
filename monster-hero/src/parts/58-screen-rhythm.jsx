@@ -1305,6 +1305,13 @@ function RhythmMonstersScreen({
   );
 }
 
+// もらえる物の1行(順位や条件 → 絵・名前・数)。数はギフトに届く物と同じ(rhythmEventGiftRewards)
+const RhythmPrizeRow = ({ label, note, items, ...rest }) => (
+  <div {...rest} className="mh-rj-row">
+    <div className="who"><b>{label}</b><small style={JA_WRAP_STYLE}>{jaWrap(note)}</small></div>
+    <div className="items">{items.map((r, i) => <span key={i} className="it"><i aria-hidden="true"><RfRewardArt reward={r} size={30}/></i><span><small>{rfRewardName(r)}</small><b>×{r.amount.toLocaleString()}</b></span></span>)}</div>
+  </div>
+);
 // モンヒロビートのイベント報酬の受け取り(docs/spec/RHYTHM_RANKING.md §9.1)。
 // イベントが終わったあと、入賞していた人にだけ最初の起動で1度だけ出す。
 // ★新しい画面(gameState)は増やさない。重ねて出すだけなので、ヘルプの対応表・戻り先・
@@ -1317,40 +1324,19 @@ function RhythmEventRewardModal({ prize, onClaim, claiming }) {
   // 週間ランキングは「イベント」ではないので、見出しと参加条件の言い方を分ける
   const weekly = event && event.kind === 'weekly';
   return (
-    <div data-rhythm-event-reward className="fixed inset-0 z-[90000] flex items-center justify-center bg-black/80 p-4">
-      <div className="w-full max-w-sm rounded-3xl border-2 border-amber-300/70 bg-slate-950 p-4 shadow-2xl">
-        <p className="text-center text-[10px] font-black tracking-widest text-amber-300">RESULT</p>
-        <h3 style={JA_WRAP_STYLE} className="mt-1 text-center text-base font-black text-amber-100">{won ? jaWrap('入賞おめでとうございます！') : jaWrap('ご参加ありがとうございました！')}</h3>
-        <p className="mt-1 text-center text-[10px] font-bold text-slate-300">{event.name}</p>
-        <ul className="mt-3 space-y-2">
-          {prizes.map(entry => (
-            <li key={entry.divisionId} data-rhythm-event-reward-row className="rounded-2xl border border-amber-300/40 bg-amber-500/5 p-2">
-              <p className="flex items-baseline gap-2 text-[10px] font-black text-amber-200">
-                <span className="min-w-0 flex-1 truncate text-slate-200">
-                  {entry.songId ? (rhythmSongFullName(rhythmEventSong(entry.songId, RHYTHM_SONGS)) || entry.songId) : (weekly ? 'その週の累計スコア' : '総合')}
-                </span>
-                <b className="shrink-0 text-sm text-amber-100">{entry.rank}位</b>
-              </p>
-              <p className="mt-1 text-[10px] leading-tight text-white">{helpWrap(rhythmEventRewardText(entry.reward))}</p>
-            </li>
-          ))}
-        </ul>
-        {participation&&(
-          <div data-rhythm-event-reward-participation className="mt-2 rounded-2xl border border-cyan-300/40 bg-cyan-500/5 p-2">
-            <p className="text-[10px] font-black text-cyan-200">参加報酬（{weekly?`その週に${participation.plays}回遊びました`:`対象曲を${participation.songs}曲全て`}）</p>
-            <p className="mt-1 text-[10px] leading-tight text-white">{helpWrap(rhythmEventParticipationText(participation))}</p>
-          </div>
-        )}
-        <button type="button" data-rhythm-event-reward-claim disabled={claiming} onClick={onClaim}
-          className="mt-4 min-h-[52px] w-full rounded-2xl border-2 border-amber-300 bg-amber-500/20 text-sm font-black text-amber-50 active:scale-[.98] disabled:opacity-50">
-          {claiming ? '受け取っています…' : '🎁 ギフトで受け取る'}
-        </button>
-        {/* ★アイテム欄へ直接入れず、ギフトボックスへ届ける(2026-09-14・ユーザー指摘
-            「イベント報酬が直接アイテム欄に入ってた / ギフト経由して」)。
-            何をもらったかが残るので、あとから見返せる */}
-        <p style={JA_WRAP_STYLE} className="mt-2 text-center text-[9px] leading-relaxed text-slate-400">{jaWrap('報酬はHOMEの「ギフト」へ届きます。ギフトボックスで「受け取る」を押すと、アイテムとダイヤが入ります。')}{weekly&&jaWrap('勇者の証片はマーケットで20個ごとに「勇者の証」1個と交換できます。')}</p>
+    <ModalSheet title={won ? '入賞おめでとうございます！' : 'ご参加ありがとうございました！'} stone="violet" zIndex={90000} dataProps={{ 'data-rhythm-event-reward': '' }}
+      footer={<ModalSheetButton kind="go" data-rhythm-event-reward-claim disabled={claiming} onClick={onClaim}>{claiming ? '受け取っています…' : '受け取る'}</ModalSheetButton>}>
+      <p className="mb-2 text-center text-[13px] font-black" style={JA_WRAP_STYLE}>{jaWrap(event.name)}</p>
+      <div className="mh-win-slab">
+        {prizes.map(entry => <RhythmPrizeRow key={entry.divisionId} data-rhythm-event-reward-row="" label={`${entry.rank}位`}
+          note={entry.songId ? (rhythmSongFullName(rhythmEventSong(entry.songId, RHYTHM_SONGS)) || entry.songId) : (weekly ? 'その週の累計スコア' : '総合')} items={rhythmEventGiftRewards({ event, prizes: [entry] })}/>)}
+        {participation && <RhythmPrizeRow data-rhythm-event-reward-participation="" label="参加報酬" note={weekly ? `その週に${participation.plays}回遊びました` : `対象曲を${participation.songs}曲全て`} items={rhythmEventGiftRewards({ event, participation })}/>}
       </div>
-    </div>
+      {/* ★アイテム欄へ直接入れず、ギフトボックスへ届ける(2026-09-14・ユーザー指摘
+          「イベント報酬が直接アイテム欄に入ってた / ギフト経由して」)。
+          何をもらったかが残るので、あとから見返せる */}
+      <p style={JA_WRAP_STYLE} className="mh-gd-note">{jaWrap('ホームの「ギフト」へ届きます。')}{weekly && jaWrap('勇者の証片は、マーケットで20個ごとに「勇者の証」1個と交換できます。')}</p>
+    </ModalSheet>
   );
 }
 

@@ -30,6 +30,12 @@ const raidRanks = async (s) => {
 const raidResultKit = () => { window.raidResult = (o) => ({ ev: 'xmas', kind: 'a', tierIndex: 1, tierName: raidXmasTierAt('a', 1).name, reason: 'turns', damage: 234567, defeated: false, turns: 10, levelUps: 3, growths: 9, outcome: 'sent', opened: false, eventId: RAID_XMAS_EVENT.id, lifeLeft: 16005433, quickAward: null, hitId: 'look', ...o }); };
 // AIコピーの手札(部品に仮の札を渡すだけ)
 const copyHand = (n) => `(() => { const cards = [['モッチ砲', 20], ['ガード', 10], ['ものすごく長い名前の固有技ぶっとびモッチ砲', 45], ['気合いをためる', 0], ['頭突き', 15]].slice(0, ${n}).map(([name, guts], i) => ({ uid: 'look-' + i, id: 'c' + i, name, guts })); __mount(() => React.createElement(SorashidoCopyHandSheet, { open: true, copyName: 'モッチー', turnsLeft: 2, cards, nextCard: cards[2], guts: 120, maxGuts: 180, onClose() {} })); })()`;
+// 曲えらびは、場面ごとに入り直す(場面の始めにホームへ戻されるため)。報酬と一覧は仮の中身
+const beatSongs = async (s) => { s.lookAt = ''; await at('beat-songs')(s); await s.page.evaluate(() => {
+  window.prizeKit = (won) => ({ event: { id: 'look', kind: 'weekly', name: '第12回 週間ランキング', startMs: Date.parse('2026-12-14T05:00:00+09:00'), endAt: '2026-12-21T04:00:00+09:00' }, prizes: won ? [{ divisionId: 'a', rank: 3, reward: { kind: 'heroProofShard', count: 40, psyche: 1000, gold: 50000, beatPoint: 300 } }] : [], participation: { plays: 24, count: 10, gold: 5000, psyche: 100, beatPoint: 50 } });
+  window.buddyKit = (tab) => __mount(() => React.createElement(RhythmBuddyListSheet, { tab, settings: { sort: 'level', dir: 'desc', lineage: 'all', played: 'yes', traits: [], moods: [], view: 'card' }, onChange() {}, onTab() {}, onClose() {} })); }); };
+const hellEnd = async (s) => s.page.evaluate(() => __S.rhythmHellGuide[1](null));
+const beatOptions = async (s) => { await beatSongs(s); await s.page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && /^設定$/.test((x.innerText || '').trim())); if (b) b.click(); }); await s.page.waitForTimeout(1500); };
 const partnerFx = () => __mount(() => React.createElement(AssistantPartnerUnlockFx, { who: assistantById('dora'), cardName: assistantPartnerCardName('dora'), line: assistantPartnerUnlockLine('dora'), effects: ASSISTANT_PARTNER_UNLOCK_EFFECTS, onChoose() {}, onLater() {} }));
 const SCENES = [
   // ---- 共通の窓(手本) ----
@@ -117,10 +123,6 @@ const SCENES = [
   S('mon-rank', 'ランキング → モンスターの詳細(出せない時)', { ok: true, set: { rankingMonsterDetail: { id: 'none' } } }),
   S('regist', 'マスモンとして登録', { run: () => __mount(() => React.createElement(MasuRegisterModal, { mon: ALL_PLAYER_MONSTERS.Mocchi, hero: ALL_PLAYER_MONSTERS.Mocchi, masuNameInput: 'モッチー', setMasuNameInput() {}, setMasuRegisterOpen() {} })) }),
   // ---- モンヒロビート ----
-  S('beat-hell', '曲えらび → HELL の遊び方', { run: () => __mount(() => React.createElement(RhythmHellGuide, { pageIndex: 0, onPage() {}, onClose() {} })) }),
-  S('beat-prize', '週間ランキングの報酬', { run: () => __mount(() => React.createElement(RhythmEventRewardModal, { prize: { event: { id: 'x', kind: 'weekly', name: '第1回 週間ランキング' }, prizes: [], participation: { rewards: [{ type: 'diamond', amount: 3000 }] } }, onClaim() {}, claiming: false })) }),
-  S('beat-buddy-sort', 'マスモンの一覧 → 並べ替え・絞り込み', { run: () => __mount(() => React.createElement(RhythmBuddyListSheet, { tab: 'sort', settings: {}, onChange() {}, onTab() {}, onClose() {} })) }),
-  S('beat-lyric', '歌詞カードを大きく見る', { run: () => __mount(() => React.createElement(RhythmLyricZoomView, { src: 'images/title.webp', onClose() {} })) }),
   // ---- MFバトルカード ----
   S('card-teaser', 'MFバトルカード 近日公開', { run: () => __mount(() => React.createElement(CardBattleTeaser, { onClose() {} })) }),
   S('card-void', '対戦 → この試合は続けられません', { run: () => __mount(() => React.createElement(CardPvpVoidDialog, { onExit() {} })) }),
@@ -162,10 +164,18 @@ const SCENES = [
   S('clock', '時計 → 時刻表示', { ok: true, set: { formatOpen: true } }),
   S('soul-up', 'M/B管理 → 研究所', { run: () => __mount(() => React.createElement(MonsterLabScreen, { onClose() {}, onOpenDex() {} })) }),
   // ---- 曲えらび(実際の画面の中) ----
-  S('beat-sort', '曲えらび → 並べ替え', { before: at('beat-songs'), set: { sortOpen: true } }),
-  S('beat-genre', '曲えらび → ジャンル', { before: at('beat-songs'), set: { genreOpen: true } }),
-  S('beat-art', '曲えらび → ジャケットを大きく見る', { before: at('beat-songs'), set: { artZoom: true } }),
-  S('beat-ask', '曲えらび → 曲を買いますか？', { before: at('beat-songs'), run: () => { __S.buyAsk[1](Object.assign({}, RHYTHM_SONGS[0])); }, after: async (s) => s.page.evaluate(() => __S.buyAsk[1](null)) }),
+  S('beat-sort', '曲えらび → 並べ替え', { before: beatSongs, set: { sortOpen: true } }),
+  S('beat-genre', '曲えらび → ジャンル', { before: beatSongs, set: { genreOpen: true } }),
+  S('beat-hell', '曲えらび → HELL の遊び方', { ok: true, before: beatSongs, run: () => __S.rhythmHellGuide[1]({ page: 0 }), after: hellEnd }),
+  S('beat-hell-last', '曲えらび → HELL の遊び方(最後)', { ok: true, before: beatSongs, run: () => __S.rhythmHellGuide[1]({ page: 99 }), after: hellEnd }),
+  S('beat-prize', '週間ランキングの報酬', { ok: true, before: beatSongs, run: () => __mount(() => React.createElement(RhythmEventRewardModal, { prize: prizeKit(true), onClaim() {}, claiming: false })) }),
+  S('beat-prize-join', '週間ランキングの報酬(参加だけ)', { ok: true, before: beatSongs, run: () => __mount(() => React.createElement(RhythmEventRewardModal, { prize: prizeKit(false), onClaim() {}, claiming: false })) }),
+  S('beat-buddy-sort', 'マスモンの一覧 → 並べ替え', { ok: true, before: beatSongs, run: () => buddyKit('sort') }),
+  S('beat-buddy-filter', 'マスモンの一覧 → 絞り込み', { ok: true, before: beatSongs, run: () => buddyKit('filter') }),
+  S('beat-ask', '曲えらび → 曲を買いますか？', { ok: true, before: beatSongs, run: () => __S.buyAsk[1](RHYTHM_SONGS.find((s) => rhythmSongPrice(s.songId) > 0 && rhythmSongBundleSongs(s.songId).length > 1) || RHYTHM_SONGS.find((s) => rhythmSongPrice(s.songId) > 0)), after: async (s) => s.page.evaluate(() => __S.buyAsk[1](null)) }),
+  S('beat-leave', 'オプション → 変更が保存されていません', { ok: true, before: beatOptions, set: { leaveAsk: true } }),
+  S('beat-art', '曲えらび → ジャケットを大きく見る', { before: beatSongs, sel: '[data-rhythm-song-art-modal]', set: { artZoom: true } }),
+  S('beat-lyric', 'ジャケットを原寸で見る', { before: beatSongs, sel: '[data-rhythm-song-lyric-full]', run: () => { __S.artZoom[1](true); setTimeout(() => document.querySelector('[data-rhythm-song-art-open]').click(), 400); }, after: async (s) => s.page.evaluate(() => { __S.lyricFull[1](null); __S.artZoom[1](false); }) }),
   S('beat-rank', '曲えらび → 全国ランキング', { before: at('beat-ranking') }),
   // ---- 戦いの中 ----
   S('fight-menu', 'バトル → 設定(歯車)', { before: at('battle-play'), set: { showBattleMenu: true } }),

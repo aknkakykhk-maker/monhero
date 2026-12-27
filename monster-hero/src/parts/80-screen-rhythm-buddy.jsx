@@ -723,27 +723,23 @@ function RhythmBuddyListBar({ settings, onOpen, onChange }) {
 }
 // 並べ替え・種族・しぼりこみの設定の画面(バトル側と同じく、画面いっぱいに重ねる)
 function RhythmBuddyListSheet({ tab, settings, onChange, onTab, onClose }) {
-  const chip = (on) => `min-h-[48px] rounded-2xl text-sm font-black flex items-center justify-center gap-1 active:scale-95 ${on ? 'bg-lime-500 text-slate-950' : 'bg-slate-800 text-slate-300'}`;
+  const chip = 'mh-win-pick center';
   const toggle = (list, id) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
   const lineages = typeof dexMainLineages === 'function' ? dexMainLineages() : [];
   return (
-    <div data-rhythm-buddy-list-sheet className="fixed inset-0 z-[87000] flex flex-col" style={{ backgroundColor: 'rgba(2,6,23,0.98)', paddingTop: 'var(--mh-sa-top)' }}>
-      <div className="flex shrink-0 items-center gap-2 border-b border-white/10 p-4">
-        <h3 className="flex-1 text-base font-black text-white">並べ替え・絞り込み</h3>
-        <button type="button" aria-label="閉じる" onClick={onClose} className="min-h-[44px] min-w-[44px] rounded-full bg-white/5 text-lg font-black">✕</button>
-      </div>
-      <div className="flex shrink-0 gap-2 px-4 pt-3">
+    <ModalSheet title="並べ替え・絞り込み" stone="violet" place="bottom" size="buddy" zIndex={87000} onClose={onClose} dataProps={{ 'data-rhythm-buddy-list-sheet': '' }}>
+      <div className="mh-win-tabs">
         {[{ key: 'sort', label: '並べ替え' }, { key: 'lineage', label: '種族' }, { key: 'filter', label: '絞り込み' }].map((t) => (
-          <button key={t.key} type="button" onClick={() => onTab(t.key)} className={`min-h-[44px] flex-1 rounded-xl text-xs font-black active:scale-95 ${tab === t.key ? 'bg-lime-500 text-slate-950' : 'border border-slate-800 bg-slate-900 text-slate-400'}`}>{t.label}</button>
+          <button key={t.key} type="button" aria-pressed={tab === t.key} onClick={() => onTab(t.key)}>{t.label}</button>
         ))}
       </div>
-      <div className="mh-scroll min-h-0 flex-1 overflow-y-auto p-4" style={{ paddingBottom: 'calc(1rem + var(--mh-sa-bottom))' }}>
+      <div>
         {tab === 'sort' && (
           <div className="grid grid-cols-2 gap-2.5">
             {RHYTHM_BUDDY_SORTS.map((opt) => {
               const active = settings.sort === opt.key;
               return (
-                <button key={opt.key} type="button" onClick={() => onChange(active ? { dir: settings.dir === 'asc' ? 'desc' : 'asc' } : { sort: opt.key, dir: opt.firstDir })} className={chip(active)}>
+                <button key={opt.key} type="button" onClick={() => onChange(active ? { dir: settings.dir === 'asc' ? 'desc' : 'asc' } : { sort: opt.key, dir: opt.firstDir })} aria-pressed={active} className={chip}>
                   {opt.label}{active && <span>{settings.dir === 'asc' ? '▲' : '▼'}</span>}
                 </button>
               );
@@ -752,10 +748,10 @@ function RhythmBuddyListSheet({ tab, settings, onChange, onTab, onClose }) {
         )}
         {tab === 'lineage' && (
           <div>
-            <p className="mb-2.5 text-[10px] leading-relaxed text-slate-400">選んだ種族だけを表示します。並べ替え・絞り込みはそのまま効きます。</p>
+            <p className="mh-win-note small mb-2.5">選んだ種族だけを表示します。並べ替え・絞り込みはそのまま効きます。</p>
             <div className="grid grid-cols-2 gap-2.5">
               {[{ id: 'all', label: '全て' }, ...lineages.map((l) => ({ id: l.id, label: `${l.name}種` }))].map((opt) => (
-                <button key={opt.id} type="button" onClick={() => onChange({ lineage: opt.id })} className={chip(settings.lineage === opt.id)}>{opt.label}</button>
+                <button key={opt.id} type="button" onClick={() => onChange({ lineage: opt.id })} aria-pressed={settings.lineage === opt.id} className={chip}>{opt.label}</button>
               ))}
             </div>
           </div>
@@ -763,36 +759,36 @@ function RhythmBuddyListSheet({ tab, settings, onChange, onTab, onClose }) {
         {tab === 'filter' && (
           <div className="space-y-4">
             <section>
-              <h4 className="mb-1.5 text-[11px] font-black text-slate-300">一緒に遊んだか</h4>
+              <h4 className="mb-1.5 text-[13px] font-black">一緒に遊んだか</h4>
               <div className="grid grid-cols-3 gap-2">
-                {[{ id: 'all', label: '全て' }, { id: 'yes', label: '遊んだモンスター' }, { id: 'no', label: 'まだのモンスター' }].map((opt) => (
-                  <button key={opt.id} type="button" onClick={() => onChange({ played: opt.id })} className={chip(settings.played === opt.id)}>{opt.label}</button>
+                {[{ id: 'all', label: '全て' }, { id: 'yes', label: '遊んだ' }, { id: 'no', label: 'まだ' }].map((opt) => (
+                  <button key={opt.id} type="button" onClick={() => onChange({ played: opt.id })} aria-pressed={settings.played === opt.id} className={chip}>{opt.label}</button>
                 ))}
               </div>
             </section>
             <section>
-              <h4 className="mb-1.5 text-[11px] font-black text-slate-300">性格<small className="ml-1 font-bold text-slate-500">(何も選ばなければ全て)</small></h4>
+              <h4 className="mb-1.5 text-[13px] font-black">性格<small className="ml-1 text-[11px] font-bold opacity-80">(何も選ばなければ全て)</small></h4>
               <div className="grid grid-cols-2 gap-2">
                 {[...RHYTHM_BUDDY_TRAITS.map((t) => ({ id: t.id, label: t.label })), { id: 'none', label: 'まだ見えない' }].map((opt) => (
-                  <button key={opt.id} type="button" onClick={() => onChange({ traits: toggle(settings.traits, opt.id) })} className={chip(settings.traits.includes(opt.id))}>{opt.label}</button>
+                  <button key={opt.id} type="button" onClick={() => onChange({ traits: toggle(settings.traits, opt.id) })} aria-pressed={settings.traits.includes(opt.id)} className={chip}>{opt.label}</button>
                 ))}
               </div>
             </section>
             <section>
-              <h4 className="mb-1.5 text-[11px] font-black text-slate-300">今日の調子<small className="ml-1 font-bold text-slate-500">(何も選ばなければ全て)</small></h4>
+              <h4 className="mb-1.5 text-[13px] font-black">今日の調子<small className="ml-1 text-[11px] font-bold opacity-80">(何も選ばなければ全て)</small></h4>
               <div className="grid grid-cols-2 gap-2">
                 {RHYTHM_BUDDY_MOODS.map((mood) => (
-                  <button key={mood.id} type="button" onClick={() => onChange({ moods: toggle(settings.moods, mood.id) })} className={chip(settings.moods.includes(mood.id))}>
+                  <button key={mood.id} type="button" onClick={() => onChange({ moods: toggle(settings.moods, mood.id) })} aria-pressed={settings.moods.includes(mood.id)} className={chip}>
                     <RhythmBuddyMoodFace moodId={mood.id} size={20} />{mood.label}
                   </button>
                 ))}
               </div>
             </section>
-            <button type="button" onClick={() => onChange({ lineage: 'all', played: 'all', traits: [], moods: [] })} className="min-h-[44px] w-full rounded-xl bg-slate-700 text-sm font-black">絞り込みを全て外す</button>
+            <button type="button" onClick={() => onChange({ lineage: 'all', played: 'all', traits: [], moods: [] })} className="mh-win-btn w-full">絞り込みを全て外す</button>
           </div>
         )}
       </div>
-    </div>
+    </ModalSheet>
   );
 }
 // 一覧に、並べ替え・しぼりこみのバーと設定の画面をまとめて付ける
