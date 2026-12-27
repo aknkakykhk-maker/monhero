@@ -37,6 +37,14 @@
 - [配置の検査](docs/progress/beat-quest-ch2-build-2026-12-27/PLAY.md#命中直後の数字と全員回避)ではChromiumとLinux版WebKitのそれぞれで縦320・375・390と横844の計92場面、ライフの帯192か所を確認しました。全員回避でも数字や文字は画面に収まりました。
 - 初回は検査が想定するブラウザの場所と導入先の違いなどで未合格でした。検査側と同じ版のChromiumを使えるようにし、`node tools/run-checks.js --changed --full --fresh --with-heavy` を実行中です。選択された768本を、長い検査の分割後は782本として実行しています。途中経過は [STATUS.md](STATUS.md) に記録します。
 
+### 単独で再現した不合格
+
+| 検査 | 確かめた内容 |
+| --- | --- |
+| `tools/assistant-check.js` | `39-beat-quest-battle.jsx` の結び目を外す場面の `data-beat-quest-scene="port"` を助手の場面名と判断します。該当箇所は戦闘用の印です。 |
+| `tools/assistant/kyuko-check.js` | `60-app.jsx` の行を進める処理で、第2章の台詞が複数ページに分かれた場合は最初のページだけに待ち時間を使います。既存検査が探す `const holdMs=Number(line.holdMs);` と書き方が異なります。時間内にタップしても進めない判定は直後にあります。 |
+| `tools/viewport-height-check.js` | `39-beat-quest-story-stand.jsx` の港の遠景の合図で、縦の画面高が取れない時の予備値に `100vh` が2か所残っています。 |
+
 ### 第11話から第20話まで
 
 3寸法でそれぞれ第10話まで終えた仮の隊を使い、「試す」から第11話に入りました。新たな周回はせず、物語を読み進め、贈り物を各7本受け取り、全30戦に勝って第20話の後の地図に戻りました。端末の代わりに手元のChromiumを使いました。
