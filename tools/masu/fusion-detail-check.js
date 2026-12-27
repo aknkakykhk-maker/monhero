@@ -183,7 +183,8 @@ for (const [label, code] of [['ソース', source], ['配信用JS', compiled]]) 
   check(`${label}: 0件の言い回しがある`, code.includes('まだ合体履歴はありません'));
   check(`${label}: 古い記録の言い回しがある`, code.includes('詳細な合体履歴はこの記録には保存されていません'));
   check(`${label}: 合体詳細もSafe Areaを見て高さを決める`,
-    /合体詳細[\s\S]{0,2500}safe-area-inset-bottom/.test(code));
+    /ModalSheet/.test(fusionBody) && /\.mh-msheet\{[^}]*padding:max\(14px,env\(safe-area-inset-top\)\)[^}]*env\(safe-area-inset-bottom\)/.test(code) // 共通の窓が上下の余白を取る(5本目 r1226-159)
+   );
   // ランキングは読むだけ。所有者だけの操作を渡していないこと
   const rankStart = code.indexOf('rankingMonsterDetail');
   const rankBlock = rankStart > 0 ? code.slice(code.indexOf('const member = rankingMonsterDetail'), code.indexOf('DECK INFO')) : '';

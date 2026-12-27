@@ -71,8 +71,8 @@ const masu = (id, baseId, more) => ({ id, baseId, name: id, bondXp: 0, colors: [
 
     let start = await items();
     await app("(setGameState('ITEM_INVENTORY'),setXpTicketUse({itemId:'training_ticket',masuId:'もちまる',count:1}))");
-    await page.evaluate(() => { document.querySelector('[data-xp-ticket-count-label], [data-quantity-input]').closest('.fixed').id = 'xp-box'; });
-    await run({ name: 'トレーニングチケット', box: '#xp-box', go: '#xp-box .mh-button-primary', zero: ['+0', '0枚 使う'], word: '1枚以上を入れてください', plus: '+1', done: async (n) => { const v = start.training_ticket - ((await items()).training_ticket || 0); return n ? v === n : v !== 0; } });
+    await page.evaluate(() => { document.querySelector('[data-xp-ticket-count-label], [data-quantity-input]').closest('.mh-msheet').id = 'xp-box'; });
+    await run({ name: 'トレーニングチケット', box: '#xp-box', go: '#xp-box [data-xp-ticket-use]', zero: ['+0', '0枚 使う'], word: '1枚以上を入れてください', plus: '+1', done: async (n) => { const v = start.training_ticket - ((await items()).training_ticket || 0); return n ? v === n : v !== 0; } });
     await app('setXpTicketUse(null)');
 
     const skipId = await app("(BREEDER_MARKET_ITEMS.find(i=>/スキップチケット/.test(i.name))||{}).id");
