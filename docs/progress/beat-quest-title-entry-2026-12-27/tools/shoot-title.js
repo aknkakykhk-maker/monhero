@@ -1,0 +1,5 @@
+const B=require('./boot.js'),fs=require('fs');const path=require('path');(async()=>{const s=await B.serve(),b=await require('playwright').chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await B.open(b,s,390,844);
+await p.route('**/arm/*',r=>r.fulfill({path:path.resolve(process.env.ARM||'.',path.basename(new URL(r.request().url()).pathname)),contentType:'image/png'}));
+const T=require('./title.js'),A=require('./an-title.js');const only=process.argv[2]?process.argv[2].split(','):null;
+for(const [n,v] of Object.entries(A)){if(only&&!only.some(o=>n.startsWith(o)))continue;const [W,H]=n.split('-').pop().split('x').map(Number);await p.setViewportSize({width:W,height:H});await p.evaluate(h=>{document.querySelector('.tt')?.remove();const t=document.createElement('template');t.innerHTML=h;document.body.appendChild(t.content.firstChild);},T.html(v));await p.waitForLoadState('networkidle').catch(()=>{});await p.waitForTimeout(700);await p.screenshot({path:path.resolve(process.env.OUT||'.',n+'.jpg'),type:'jpeg',quality:90});console.log(n);}
+await b.close();s.close();})();
