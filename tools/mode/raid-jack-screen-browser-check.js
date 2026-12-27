@@ -389,9 +389,16 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     await page.locator('[data-raid-jack-result]').getByRole('button', { name: '戻る' }).click();
     await page.locator('[data-raid-jack-debug]').waitFor({ timeout: 20000 });
 
+    // 今日の残りが0の時は、開いている段階の札を「挑戦できる」にしない(下の挑戦ボタンと食い違わせない・2026-12-27)
+    const usedBackup = await page.evaluate(() => { const k = 'mh_raid_jack_v1'; const v = localStorage.getItem(k); const o = JSON.parse(v); o.a.used = 99; localStorage.setItem(k, JSON.stringify(o)); return v; });
     // ⑤ B
     await page.locator('[data-raid-open]').click();
     await page.locator('[data-raid-jack-screen]').waitFor({ timeout: 20000 });
+    await page.waitForFunction(() => /2\. ジャック子爵/.test(document.querySelector('[data-raid-jack-screen]').innerText), null, { timeout: 30000 });
+    t = await raidText();
+    check('A: 今日の残りが0の時は「解放済み」で、「挑戦できる」は出ない', /今日の残り\s*0/.test(t) && /2\. ジャック子爵\s*解放済み/.test(t) && !/挑戦できる/.test(t), t.replace(/\s+/g, ' ').slice(0, 200));
+    if (SHOT) await page.screenshot({ path: `${SHOT}/raid-a-used-up.png` });
+    await page.evaluate((v) => localStorage.setItem('mh_raid_jack_v1', v), usedBackup);
     await page.getByRole('tab', { name: 'グランドスラム' }).click();
     await page.waitForFunction(() => /初級ジャック/.test(document.querySelector('[data-raid-jack-screen]').innerText), null, { timeout: 30000 });
     t = await raidText();
