@@ -24,6 +24,10 @@
 - ソウビくん2: 属性の印は `BeatQuestElementIcon` の中身だけが替わる。印の後ろに丸や枠を敷かない
 - N17(3行の文の箱が画面の上の端に重なる)は、この担当の仕事になった(窓口 12/27・クロオビくんは閉じた)。原因と直す所: 枝 `claude/screen-fill-handoff-1227` の `docs/progress/handoff/dev-screen-fill-2026-12-27.md`。立ち絵の居る枚は `BEAT_QUEST_STAND_CSS` の `[data-story-banner]` の行が勝つ。黒い帯の直し(#11212・束128)が main に入った後で見る
 
+## 公開の PR までに足す物(ミハリくん57)
+- 体験版の記録を捨てる枝 `claude/beat-quest-tameshita-kiroku-134` の名簿 `BEAT_QUEST_TRIED_NAMES` と `beatQuestLiveKeys` に、`mh_beat_quest_resume_v1` を足す。無いと、体験版で選ぶ所まで進んだ人に、公開の後も「続きから」が出て、オープニングが飛ぶ
+- 2つの窓でほぼ同時に同じ続きを始めると、途中までの経験値が両方に入る。止めない(ミハリくん57の判断)
+
 ## 道具と気を付ける事
 - 始まりから1戦目までの時間と動画: `tools/first-battle-time.js`(`ROOT=<作業フォルダ> PORT=49301 MODE=fast|read W= H= [VIDEO=<フォルダ>]`)
 - 配信物の作り直しは1回2〜3分。検査と同時に回すと、音と時間を見る検査が落ちる
