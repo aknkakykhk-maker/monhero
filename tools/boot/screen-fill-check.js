@@ -9,8 +9,9 @@
 //  ② 直しが入なら、短く返っても正しく返っても、途中で変わっても、画面・重ね・🔄横の器・タイトルが下の端(844)まで届き、行き過ぎない
 //  ③ 下の案内のボタンは、ホームへ戻る棒(34)に重ならない
 //  ④ Android・ブラウザの中・切り欠きの無い端末・古いアイコン(時計の帯の下から始まる形)では、直しが入でも高さが変わらない(Android の下のボタンが切れた 2026-09-05 を戻さない)
-//  ⑤ デバッグの「画面の高さを測る」に、写真1枚で要る数字がそろい、閉じられる
-// 実機の WebKit が、短く返した所の外を本当に描くか・押せるかは、ここでは分からない(⑤の板で見る)
+//  ⑤ 設定の「画面を下まで使う」が、アイコンから開いた時だけ1番上に出て、その場で切り替わり、開き直しても残る
+//  ⑥ デバッグの「画面の高さを測る」に、写真1枚で要る数字がそろい、閉じられる
+// 実機の WebKit が、短く返した所の外を本当に描くか・押せるかは、ここでは分からない(⑥の板で見る)
 require('./first-tap').byHand();
 const path = require('path'), fs = require('fs'), http = require('http');
 const { chromium } = require('playwright');
@@ -56,7 +57,7 @@ const CASES = [
         window.__simSet = (v) => { window.__simH = v; put(); window.dispatchEvent(new Event('resize')); };
         const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
         save('mh_breeder_name', 'テスト'); save('mh_breeder_icon', 'Mocchi'); save('mh_onboarded', true); save('mh_intro_done', true); save('mh_tutorial_seen_v1', true); save('mh_masu_migrated', true); save('mh_first_battle_done_v1', true); save('mh_assistant_selected_v1', 'mua');
-        localStorage.setItem('mh_debug_entry_v1', '1'); if (on) localStorage.setItem('mh_screen_fill_proto_v1', 'on');
+        localStorage.setItem('mh_debug_entry_v1', '1'); if (!on) localStorage.setItem('mh_screen_fill_v1', 'off'); // 既定は入
       }, [c.app, c.h, c.on]);
       const page = await ctx.newPage(), errors = []; page.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
       await setSafeArea(ctx, page, { top: c.top, bottom: c.bottom });
@@ -93,6 +94,16 @@ const CASES = [
         say('「画面の高さを測る」に、素の値と直した高さ・余白・移り変わりが出る', s.rows.innerHeight === '797' && s.rows['ゲームの高さ'] === '844' && s.rows['上の余白'] === '47' && s.rows['下の余白'] === '34' && /390×797.*390×844.*390×797/.test(s.log) && s.b === 844, s);
         await page.locator('[data-screen-height-tap]').click(); say('下の端の「ここを押す」が数えられる', /1回/.test(await page.locator('[data-screen-height-tap]').textContent()));
         await page.locator('[data-screen-height-close]').click(); say('板を閉じられる', (await page.locator('[data-screen-height-sheet]').count()) === 0);
+      }
+      // 設定の入り切り
+      await page.evaluate(() => { const h = document.createElement('div'); h.id = 'set-host'; h.style.cssText = 'position:fixed;left:0;top:60px;width:300px;z-index:300000'; document.body.appendChild(h); ReactDOM.createRoot(h).render(React.createElement(ScreenFillToggle)); });
+      await page.waitForTimeout(150); const lamp = page.locator('#set-host [data-screen-fill]'), shown = await lamp.count();
+      say(`設定の「画面を下まで使う」が${c.app ? '出る' : '出ない'}`, shown === (c.app ? 1 : 0), shown);
+      if (c.app && c.top) {
+        const size = () => page.evaluate(() => ({ b: document.body.getBoundingClientRect().height, save: localStorage.getItem('mh_screen_fill_v1') })), first = await lamp.getAttribute('aria-pressed');
+        await lamp.click(); const a = await size(), pa = await lamp.getAttribute('aria-pressed'); await lamp.click(); const b = await size();
+        const on = c.H, off = c.h; // 切なら短く返った高さのまま
+        say('押すとその場で切り替わり、もう一度押すと戻る', first === String(c.on) && pa === String(!c.on) && a.b === (c.on ? off : on) && a.save === (c.on ? 'off' : 'on') && b.b === (c.on ? on : off), { first, pa, a, b });
       }
       say('実行時エラーが出ない', errors.length === 0, errors);
     } catch (e) { say('最後まで見られた', false, String(e).slice(0, 300)); }

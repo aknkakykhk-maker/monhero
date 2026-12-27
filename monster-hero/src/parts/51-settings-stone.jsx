@@ -404,6 +404,21 @@ function SettingsTile({ mark, label, now = '', className = '', children = null, 
   );
 }
 const SETTINGS_BGM_PEEK = Object.freeze([['home', 'HOME'], ['battle', 'バトル'], ['market', 'マーケット']]);
+// 「画面を下まで使う」(2026-12-27 社長「すぐ全員に出す」)。iPhone のホーム画面のアイコンから開いた時だけ効くので、その時だけ出す。
+// 伸ばした所が押せない端末でも自分で戻せるよう、設定の1番上(画面の上のほう)に置く。値は配る HTML の __mhFill が読む('off' のほかは入)
+const SCREEN_FILL_KEY = 'mh_screen_fill_v1';
+const screenFillSet = (on) => {
+  try { localStorage.setItem(SCREEN_FILL_KEY, on ? 'on' : 'off'); } catch (e) {}
+  // 開き直さずその場で切り替える。resize で、画面の大きさを覚えている所(🔄横の器など)に測り直させる
+  try { if (window.__mhFill) window.__mhFill.set(); window.dispatchEvent(new Event('resize')); } catch (e) {}
+};
+function ScreenFillToggle() {
+  const [on, setOn] = useState(() => !!(window.__mhFill && window.__mhFill.on));
+  if (!window.__mhFill || !mhIsIosHomeScreenApp()) return null;
+  return <section className="mhs-sec"><h3>画面</h3>
+    <LampToggle data-screen-fill on={on} onChange={next => { screenFillSet(next); setOn(!!window.__mhFill.on); }} label="画面を下まで使う" sub="下のボタンが押せない時は切に" style={{ width: '100%' }}/>
+  </section>;
+}
 function SettingsStoneTop({ glance, onOpenPage, actions, showHomeScreenGuide, updateDisabled }) {
   const g = glance || {};
   // いまの画面で実際に出ている形の絵を使う(もう読み込んである物なので、設定を開いても増えない)
@@ -415,6 +430,7 @@ function SettingsStoneTop({ glance, onOpenPage, actions, showHomeScreenGuide, up
     </button>
   );
   return <>
+    <ScreenFillToggle/>
     <section className="mhs-sec"><h3>音</h3>
       <SettingsTile className="is-bgm" label="BGMアレンジ" now="場面の曲を選ぶ" onClick={actions.bgm}>
         <span className="mhs-peek" aria-hidden="true">{SETTINGS_BGM_PEEK.map(([id, name]) => <i key={id}><BgmArt trackId={g.arrangement ? g.arrangement[id] : ''}/><small>{name}</small></i>)}</span>

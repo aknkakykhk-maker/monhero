@@ -8,12 +8,6 @@
 // NEW の印は「まだ一度も入/切を押していない試作」に付く(押した試作は mh_debug_trials_seen_v1 に覚える)。
 // デバッグ専用(更新履歴・ヘルプに載せない)。判定・セーブデータの中身には触らない
 const DEBUG_TRIALS = [
-  // 2026-12-27 iPhone のアイコンから開くと、画面の下に黒い帯(縦81・回した横47ポイント)が出る直し。実機でしか確かめられないので、まず入にした端末だけで試す。
-  // 効かせるのは配る HTML の __mhFill(tools/site-source.html)。iPhone のアイコンから開いた時だけ変わる
-  { id: 'screen_fill', added: '2026-12-27', area: '全部の画面', key: 'mh_screen_fill_proto_v1', on: 'on',
-    title: '📱 画面を下まで使う(下の黒い帯をなくす)',
-    note: 'iPhone のホーム画面のアイコンから開いた時に、画面の下の黒い帯をなくして、下の端まで使います。下のボタンが切れて押せない時は、すぐ「切」にして教えてください。ほかの開き方・Android では変わりません',
-    when: '押したらすぐ' },
   // 2026-12-13 社長の選択「社長だけで試す」(窓口より)。ビートクエストは公開しない(公開の印 BEAT_QUEST_RELEASE は切ったまま)。
   // 見る印 mh_beat_quest_preview_proto を '1' にするか消すかだけ(読むのは 80-screen-rhythm-quest.jsx の beatQuestPreviewOn)
   { id: 'beat_quest_preview', added: '2026-12-13', area: 'モンヒロビート', key: 'mh_beat_quest_preview_proto', on: '1',
@@ -93,8 +87,6 @@ const debugTrialsMarkSeen = (id) => { try { const seen = debugTrialsSeen(); if (
 const debugTrialsOrdered = (seen) => DEBUG_TRIALS.map((t, i) => ({ t, i, fresh: !seen.includes(t.id) }))
   .sort((a, b) => (Number(b.fresh) - Number(a.fresh)) || String(b.t.added).localeCompare(String(a.t.added)) || (a.i - b.i)).map((x) => ({ ...x.t, fresh: x.fresh }));
 
-// 「画面を下まで使う」を、開き直さずにその場で切り替える。resize を鳴らし、画面の大きさを覚えている所(🔄横の器など)に測り直させる
-const screenFillApply = () => { try { if (window.__mhFill) window.__mhFill.set(); window.dispatchEvent(new Event('resize')); } catch (e) {} };
 // 画面の高さの数字を、写真1枚で読めるように全部並べる。送信も保存もしない
 const screenHeightRead = () => {
   const box = document.createElement('div'); box.style.cssText = 'position:absolute;left:0;top:0;width:1px;visibility:hidden;pointer-events:none'; document.body.appendChild(box);
@@ -140,7 +132,7 @@ function DebugTrialsPanel({ onChange, bare = false }) {
   const seen = debugTrialsSeen();
   const list = debugTrialsOrdered(seen);
   if (!list.length) return null;
-  const toggle = (trial, on) => { debugTrialWrite(trial, on); debugTrialsMarkSeen(trial.id); if (trial.id === 'screen_fill') screenFillApply(); setTick((n) => n + 1); try { if (onChange) onChange(trial, on); } catch (e) {} };
+  const toggle = (trial, on) => { debugTrialWrite(trial, on); debugTrialsMarkSeen(trial.id); setTick((n) => n + 1); try { if (onChange) onChange(trial, on); } catch (e) {} };
   return (
     <section data-debug-trials className={bare ? '' : 'rounded-2xl border-2 border-lime-400/60 bg-lime-950/30 p-3'}>
       {!bare && <h3 className="text-[12px] font-black text-lime-200">🧪 確認待ちの試作<small className="ml-1 text-[9px] font-bold text-lime-100/70">({list.length})</small></h3>}

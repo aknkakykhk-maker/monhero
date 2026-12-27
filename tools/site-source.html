@@ -306,10 +306,10 @@ var TITLE_THUMBS = {"newyear":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFR
   // innerHeight・svh・dvh・position:fixed の下の端が、時計の帯のぶん短く返る(844 の画面が 797)。lvh だけは本当の高さ。下に黒い帯が残っていた。
   // <html data-mh-fill> の間だけ、下の CSS(「画面の下まで使う」)が --mh-vh を本当の高さにし、body を重ね(fixed)の基準にする。
   // window.innerHeight を読む約140か所(🔄横の器・演出・置き場所)も同じ高さになるよう、短く返った時だけ body の高さを返す。
-  // Android・PC・ブラウザの中では何も変えない。実機で確かめるまでは既定が切で、デバッグ設定の「画面を下まで使う」を入にした端末だけ(mh_screen_fill_proto_v1)
+  // Android・PC・ブラウザの中では何も変えない。既定は入。伸ばした所が押せない端末のために、設定の1番上の「画面を下まで使う」で切れる(mh_screen_fill_v1 が 'off' の時だけ切)
   window.__mhFill = { on: false, native: null, log: [], set: function () {
     var de = document.documentElement, on = false;
-    try { on = window.navigator.standalone === true && window.localStorage.getItem('mh_screen_fill_proto_v1') === 'on' && window.CSS.supports('height', '100lvh'); } catch (e) {}
+    try { on = window.navigator.standalone === true && window.CSS.supports('height', '100lvh'); if (on && window.localStorage.getItem('mh_screen_fill_v1') === 'off') on = false; } catch (e) {}
     this.on = on; if (on) de.setAttribute('data-mh-fill', ''); else de.removeAttribute('data-mh-fill');
     if (on && !this.native) try {
       var d = Object.getOwnPropertyDescriptor(window, 'innerHeight'); this.native = d.get;
