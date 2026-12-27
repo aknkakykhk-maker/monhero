@@ -828,7 +828,7 @@ const beatQuestFxShort = (fx) => {
   if (fx.atk) out.push(`攻撃+${p(fx.atk)}`);
   if (fx.hp) out.push(`ライフ+${p(fx.hp)}`);
   if (fx.guardUp) out.push(`防御+${p(fx.guardUp)}`);
-  if (fx.streak) out.push('連打の手甲');
+  if (fx.streak) out.push('連打の指ぬき');
   if (fx.gamble) out.push('賭けの指輪');
   if (fx.chain) out.push('打楽器の組');
   if (fx.healer) out.push('癒しの花');
@@ -1660,13 +1660,13 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide }) => {
         <strong data-beat-quest-aim style={{ '--n': `${fp.lo < fp.v ? `${fp.lo}〜` : ''}${fp.v}`.length + 1 }}>−{fp.lo < fp.v ? `${fp.lo}〜${fp.v}` : fp.v}</strong>
       </div> : null;
   const foeStage = beatQuestFoeStageOf(b.foe); // 山場の敵の見せ方(39-beat-quest-foe-look.jsx)。無い敵は今までの絵
-  const stack = !foeTurn && !wide; // 縦の味方の番は、左上の札の列の続きに置く
+  const stack = !foeTurn; // 味方の番は、左上の札の列の続きに置く
   return (
     <div className={`bqp-field${foeTurn ? ' foeturn' : ''}`}>
-      <i className="bqp-sky" aria-hidden="true" /><i className="bqp-near" aria-hidden="true" />
-      {foeStage ? <BeatQuestFoeStage foe={b.foe} stage={foeStage} turn={foeTurn} down={b.killed || hp <= 0} /> : <><i className="bqfl-sun" aria-hidden="true" /><div className="bqp-foe-art"><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art${b.killed || hp <= 0 ? ' down' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} />{b.killed || hp <= 0 || Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, b.foe.look || b.foe.sp) ? null : <BeatQuestFoeLight src={beatQuestMonImg(b.foe.look || b.foe.sp)} />}</div></>}
+      <div className="bqp-bg" aria-hidden="true"><i className="bqp-sky" /><i className="bqp-near" /></div>
+      {foeStage ? <BeatQuestFoeStage foe={b.foe} stage={foeStage} turn={foeTurn} down={b.killed || hp <= 0} /> : <><i className="bqfl-sun" aria-hidden="true" /><div className="bqp-foe-art" style={beatQuestFootGap(BEAT_QUEST_FOOT_GAP.FOE, b.foe.look || b.foe.sp, 0.045)}><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art${b.killed || hp <= 0 ? ' down' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} />{b.killed || hp <= 0 || Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, b.foe.look || b.foe.sp) ? null : <BeatQuestFoeLight src={beatQuestMonImg(b.foe.look || b.foe.sp)} />}</div></>}
       <div className="bqp-allies" aria-hidden="true">
-        {b.members.map((m, i) => <div key={i} className={`f p${i === front ? 0 : rest.indexOf(i) + 1}${n === 1 ? ' solo' : ''}${m.wield ? ` armed${m.sp === 'Tiger' ? '' : ' side'}${i !== front && b.members[front].sp === 'Tiger' ? ' hi' : ''}` : ''}`}><BeatQuestSceneArt m={m} size={BEAT_QUEST_POLISH_ART} className={m.hp <= 0 ? 'down' : ''} /></div>)}
+        {b.members.map((m, i) => <div key={i} className={`f p${i === front ? 0 : rest.indexOf(i) + 1}${n === 1 ? ' solo' : ''}${m.wield && m.sp !== 'Tiger' ? ' side' : ''}${fp && !b.over && m.hp > 0 && (fp.target === 'all' || fp.aim === i) ? ' aim' : ''}`} style={beatQuestFootGap(BEAT_QUEST_FOOT_GAP.MEM, m.wield && m.sp !== 'Tiger' ? '' : m.sp, 0)}><BeatQuestSceneArt m={m} size={BEAT_QUEST_POLISH_ART} className={m.hp <= 0 ? 'down' : ''} /></div>)}
       </div>
       <div data-beat-quest-foe className="bqp-plate">
         <p className="nm"><BeatQuestEl el={beatQuestElOf(b.foe.sp)} /><b style={{ '--n': Math.max(1, String(b.foe.name || '').length) }}>{beatQuestFoeNameWrap(b.foe.name)}</b>{kind.label && kind.label !== b.foe.name ? <small>{kind.label}</small> : null}
@@ -2722,20 +2722,10 @@ const BeatQuestBattleEffect = ({ info, b }) => {
 // 磨きの版の見た目(戦いの画面とフィニッシュ)。大きさは器の大きさ(cqw/cqh)で決めるので、横向きボタンで回しても同じ形になる
 const BEAT_QUEST_POLISH_CSS = `
 .bqv-camp .bqp-main{display:flex;flex-direction:column;overflow:hidden;background:#3e2c1d}
-.bqp-field{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;container:bqpf / size;background:#708364 var(--bq-ch2-battle-bg,url('images/ui/beat-quest-battle/battle-bg.png')) center 62%/cover no-repeat}
-.bqp-field::after{content:'';position:absolute;inset:auto 0 0;height:26%;background:linear-gradient(transparent,#1b120ab0);pointer-events:none}
-.bqp-foe-art{position:absolute;right:0;top:max(74px,17cqh);width:70cqw;height:56cqh;filter:drop-shadow(0 10px 5px #1a120a66);transition:transform .35s ease-out;transform-origin:60% 80%}
 .bqp-foe-art img{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none;object-fit:contain;object-position:center bottom}
 .bqp-foe-art img.down{opacity:.4;filter:grayscale(.8)}
-.bqp-field.foeturn .bqp-foe-art{transform:scale(1.08) translate(-4%,3%)}
-.bqp-allies{position:absolute;inset:0;z-index:1;pointer-events:none}
-.bqp-allies .f{position:absolute;bottom:0;transition:left .3s ease-out,height .3s ease-out,width .3s ease-out;filter:drop-shadow(0 6px 3px #1a120a80)}
 .bqp-allies .f img{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none;object-fit:contain;object-position:center bottom}
 .bqp-allies .f img.down{opacity:.45;filter:grayscale(.8)}
-.bqp-allies .p0{left:0;bottom:1.5cqh;width:52cqw;height:51cqh;z-index:3} /* どの種族も足もとまで見える(全31種を --gallery で確かめる) */
-.bqp-allies .p1{left:46cqw;bottom:15cqh;width:27cqw;height:25cqh;z-index:2}
-.bqp-allies .p2{left:71cqw;bottom:15cqh;width:27cqw;height:25cqh;z-index:2}
-.bqp-field.foeturn .p0{height:46cqh;width:50cqw}
 .bqp-plate{position:absolute;z-index:4;left:0;right:0;top:0;padding:5px 10px 9px;background:linear-gradient(#20160dee,#20160dc4 70%,transparent);color:#fff3d6}
 .bqp-plate .nm{display:flex;align-items:center;gap:5px;margin:0;min-width:0}
 .bqp-plate .nm>b{--fs:20px;font:900 clamp(14px,calc((100cqw - 205px) / var(--n,6)),var(--fs))/1.12 var(--bq-serif);min-width:0;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance} /* 長い名前は字を14pxまで小さくし、それでも入らない時だけ「の」のあとで2行(r1222-065) */
@@ -2745,38 +2735,6 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqv-camp .bqp-plate .bqv-bar{height:16px;margin-top:1px}
 .bqv-camp .bqp-plate .bqv-bar i{inset-block:3px}
 .bqv-camp .bqp-plate .bqv-bar i.cur{background:url('images/ui/beat-quest-battle/battle-gauge-enemy.png') center/100% 100%}
-.bqp-sub{position:absolute;z-index:4;left:10px;top:58px;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
-.bqp-sub .bqp-next{position:static;margin:3px 0 0 -10px;display:grid;grid-template-columns:auto auto;gap:1px 5px;justify-content:start;max-width:36cqw;padding:4px 9px 4px 7px} /* 縦は細く積んで、右に立つ敵の顔にかけない */
-.bqp-sub .bqp-next small{flex-wrap:wrap;gap:1px 5px}.bqp-sub .bqp-next .bqv-dan{margin:0}.bqp-next .all{white-space:nowrap}
-.bqp-sub .bqp-next>div{display:contents}
-.bqp-sub .bqp-next>div>b{grid-column:1/-1;font-size:min(12px,calc((36cqw - 17px)/9));max-width:none;white-space:nowrap;font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",sans-serif} /* 技名は9字まで。札の幅いっぱいの1行に置いて、最後の1字だけ折れないように。明朝の無い端末で、英字だけ別の形にならないように */
-.bqp-sub .bqp-next strong{grid-column:1/-1;font-size:15px;line-height:1.2}
-.bqp-sub .steps{display:flex;gap:5px;padding:2px 1px}
-.bqp-sub .steps i{width:10px;height:10px;transform:rotate(45deg);border:2px solid #fff0cb;background:#2b1d12;box-shadow:0 1px 2px #000a}
-.bqp-sub .steps .done{background:#b99a62}
-.bqp-sub .steps .now{background:#e0402c;scale:1.25}
-.bqp-sub .tag{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;font-size:11px;font-weight:800;line-height:1.45;color:#fff1d2;background:#2b1d12d9;border-left:3px solid #c9a56a}
-.bqp-sub .tag.down{border-color:#c58cff}.bqp-sub .tag.up,.bqp-sub .tag.kill{border-color:#ffcf4d}
-.bqp-order{position:absolute;z-index:4;right:8px;top:57px;display:flex;align-items:center;gap:3px}
-.bqv-camp .bqp-order .bqv-order-icon{position:relative;display:flex}
-.bqv-camp .bqp-order img{width:26px;height:26px;object-fit:contain;border-radius:50%;border:2px solid #d8bd8b;background:#3a2b1e}
-.bqv-camp .bqp-order img.foe{border-color:#e2684c;background:#54211a}
-.bqv-camp .bqp-order .now img,.bqv-camp .bqp-order img.now{width:36px;height:36px;border-color:#ffdf6b}
-.bqp-next{position:absolute;z-index:4;left:0;top:max(104px,19cqh);display:flex;align-items:center;gap:6px;width:max-content;padding:5px 12px;color:#fff0d8;border:0 solid transparent;border-image:url('images/ui/beat-quest-battle/battle-threat.png') 24 fill / 12px / 0 stretch}
-.bqp-next img{width:30px;height:30px;flex:none;object-fit:contain}
-.bqp-next .all{flex:none;font:900 13px/1 var(--bq-serif);color:#ffd9b0}
-.bqp-next>div{flex:0 0 auto}
-.bqp-next small{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:#ffd9bd;white-space:nowrap}
-.bqp-next>div>b{display:block;font:900 12px/1.3 var(--bq-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:9.6em} /* 技名は9字まで。最後まで読める幅にする */
-.bqp-next strong{flex:none;font-size:16px;font-weight:900;color:#ffb59c;white-space:nowrap;font-variant-numeric:tabular-nums}
-.bqp-next.now{top:auto;left:50%;bottom:4cqh;transform:translateX(-50%);max-width:94cqw;z-index:5;padding:9px 16px}
-.bqp-next.now>div>b{display:none}.bqp-next.now small{font-size:11px}.bqp-next.now strong{font-size:32px;line-height:1.1;color:#fff}.bqp-next.now img{width:44px;height:44px}.bqp-next.now .all{font-size:20px}
-.bqp-pred{position:absolute;z-index:4;right:10px;bottom:3cqh;text-align:right;color:#fff;pointer-events:none;animation:bqpPop .18s ease-out}
-.bqp-pred small{display:block;font-size:11px;font-weight:800;color:#ffe7b4;text-shadow:0 1px 2px #000,0 0 3px #000}
-.bqp-pred b{display:block;font:900 32px/1 'Arial Black','Noto Sans JP',sans-serif;letter-spacing:-.02em;color:#ffe25c;-webkit-text-stroke:5px #3a1a0c;paint-order:stroke;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bqp-pred.heal b{color:#b9ffb0}
-.bqp-pred .x{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:4px}.bqp-pred small.cr{white-space:nowrap}.bqp-pred small.cr strong{margin-left:4px;font-size:15px;color:#ffe25c;font-variant-numeric:tabular-nums}
-.bqp-pred em{display:inline-block;white-space:nowrap;padding:1px 8px;font:900 13px/1.4 var(--bq-serif);font-style:normal;color:#fff;background:#b3261a;border:2px solid #ffe9c0;transform:rotate(-4deg)}
 @keyframes bqpPop{from{transform:scale(.86);opacity:.3}}
 .bqp-party{flex:none;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));background:#d9c49d url('images/ui/beat-quest-battle/battle-party-cloth.png') center/100% 100%;color:var(--bq-ink);position:relative;z-index:2}
 .bqp-mem{position:relative;min-width:0;padding:5px 9px 4px;border-left:1px solid #ae976d}
@@ -2817,29 +2775,15 @@ const BEAT_QUEST_POLISH_CSS = `
 @container bqcamp (max-height:655px){.bqv-camp .bqp-main .bqv-turn-cue{top:26%}}
 @container bqcamp (max-width:360px){.bqp-mem .nm small{display:none}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech b{font-size:13px;letter-spacing:-.03em}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech b:has(.fit) svg{display:none}} /* 縦320: 6字の技の名前(ライトニング)を「…」で切らない */
 @container bqcamp (max-height:655px){
- .bqp-foe-art{top:56px;height:62cqh;width:62cqw}
- .bqp-allies .p0{height:55cqh;width:46cqw}
- .bqp-field .p1,.bqp-field .p2{display:none}
- .bqp-pred b{font-size:24px}
  .bqp-mem{padding-inline:6px}.bqp-mem .lf b{font-size:16px}
  .bqv-camp .bqp-main .bqb{min-height:46px}
  .bqp-plate .nm>b{--fs:16px}.bqp-plate .hpn b{font-size:16px}
- .bqp-sub,.bqp-order{top:50px}
- .bqp-order{right:auto;left:98px;gap:1px} /* 背の高い敵の顔に、番の順の顔が重ならない所へ */
- .bqp-next{top:78px;padding:3px 8px}.bqp-next:not(.now) :is(b,.bqv-dan){display:none}.bqp-next img{width:24px;height:24px}
- .bqp-sub .bqp-next{max-width:none;padding:3px 8px 3px 6px;margin-top:0;align-items:center}.bqp-sub .bqp-next strong{line-height:1.1}.bqp-sub .bqp-next img{width:20px;height:20px}.bqp-sub .bqp-next .all{font-size:12px}
- .bqp-sub>.tag:first-of-type,.bqp-sub>.steps+.tag{position:absolute;left:102px;top:32px;white-space:nowrap} /* 低い画面は、次の攻撃の札を上げて味方の顔にもかけない */
- .bqp-next.now{padding:5px 12px}.bqp-next.now strong{font-size:24px}.bqp-next.now img{width:36px;height:36px}
- .bqv-camp .bqp-order .now img,.bqv-camp .bqp-order img.now{width:30px;height:30px}
- .bqv-camp .bqp-order img{width:22px;height:22px}
 }
 /* 縦の低い画面(縦320×568 など): 技が4つ並んでも戦場が低くならないよう、技の札を2段に詰める(効果の字は威力の右。入りきらない時だけ3段目へ折れる) */
 @container bqcamp (max-width:425px) and (max-height:620px){
  .bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech:not(.rest){display:flex;flex-flow:row wrap;place-content:center flex-start;align-items:center;gap:0 4px;padding:2px 7px;min-height:44px}
  .bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech:has(>.arm):not(.rest){padding-block:6px}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech:has(>.bqp-cnt):not(.rest){padding-top:9px}
  .bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech:not(.rest)>b{flex:1 0 100%;min-width:0;font-size:14px}
- .bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .p0{left:19cqw;width:42cqw}.bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-foe-art{width:56cqw} /* 次の敵の攻撃の札の右に立つ。顔にかけない */
- .bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-sub{right:8px}.bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) :is(.bqp-sub>.tag:first-of-type,.bqp-sub>.steps+.tag){left:auto;right:0;top:0}
  .bqp-main:not(.bqp-wide) .bqp-nums{gap:4px;font-size:10px;letter-spacing:-.4px;white-space:nowrap}.bqp-main:not(.bqp-wide) .bqp-nums strong{margin-left:1px;font-size:14px;line-height:1.15}
  .bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech .mhqb-fxs{margin-left:auto;flex:none;max-width:100%;column-gap:3px;row-gap:0}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech .mhqb-fxc{line-height:1.1}
  .bqp-main:not(.bqp-wide) .bqp-mem{padding-block:4px 2px}.bqp-main:not(.bqp-wide) .bqp-mem .nm b{line-height:1.15}.bqv-camp .bqp-main:not(.bqp-wide) .bqp-mem .gt{margin-top:0}.bqp-main:not(.bqp-wide) .bqp-mem .marks{min-height:12px;line-height:12px}
@@ -2847,9 +2791,9 @@ const BEAT_QUEST_POLISH_CSS = `
 /* 横: 左に戦場と隊・右に行動 */
 /* 切り欠き: 絵は端まで敷き、字と数字と札だけを内側へ寄せる。行動の欄は、右の切り欠きの分だけ広げて、技の名前の幅を保つ */
 .bqv-camp .bqp-wide{--bq-sl:var(--mh-sa-left,0px);display:grid;grid-template-columns:minmax(0,1fr) calc(36% + var(--mh-sa-right,0px));grid-template-rows:minmax(0,1fr) auto}
-.bqp-wide .bqp-field{grid-area:1/1}.bqp-wide .bqp-party{grid-area:2/1}
+.bqp-wide .bqp-party{grid-area:2/1}
 .bqv-camp .bqp-wide .bqv-panel{grid-area:1/2/3/3;overflow:auto;border-left:2px solid #886540;padding-left:7px}
-.bqp-wide .bqp-plate{padding-left:calc(10px + var(--bq-sl))}.bqp-wide .bqp-sub{left:calc(10px + var(--bq-sl))}.bqp-wide .bqp-party{padding-left:var(--bq-sl)}
+.bqp-wide .bqp-plate{padding-left:calc(10px + var(--bq-sl))}.bqp-wide .bqp-party{padding-left:var(--bq-sl)}
 .bqv-camp .bqp-wide .bqb{padding-inline:5px}.bqv-camp .bqp-wide .bqb .md{flex:none;width:18px;height:18px}
 .bqv-camp .bqp-wide .bqb span,.bqv-camp .bqp-wide .bqb.long span{overflow:visible;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;letter-spacing:0;font-size:15px;line-height:1.15}.bqv-camp .bqp-wide .bqb.long span{font-size:13px} /* 技の名前は「…」にせず、2行で全部出す */
 .bqv-camp .bqp-wide .bqv-panel .bqv-options{margin-top:auto}
@@ -2857,20 +2801,6 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqv-camp .bqp-wide .bqv-panel:has(>[data-beat-quest-drops]){overflow:hidden}
 .bqv-camp .bqp-wide .bqv-panel>[data-beat-quest-drops]{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;grid-auto-rows:auto}
 .bqv-camp .bqp-wide .bqv-panel>:is([data-beat-quest-over],.mhqb-num,.mhqb-acts){flex:none}
-.bqp-wide .bqp-order{left:auto;right:8px}
-.bqp-wide .bqp-foe-art{right:0;top:44px;width:52cqw;height:80cqh}
-.bqp-wide .bqp-allies .p0{left:var(--bq-sl);bottom:2cqh;width:35cqw;height:74cqh}
-.bqp-allies .p1.armed.hi{bottom:21cqh} /* ライガーが先頭の時、しっぽが2番目の仲間の目に重ならないよう、少し奥へ */
-.bqp-allies .p0.armed.side{left:2.5cqw} /* 体の横に持つ武器が、画面の左で切れないように(口でくわえるライガーは、ずらさなくても入る) */
-.bqp-wide .bqp-allies .p0.armed,.bqp-wide .bqp-allies .p0.armed.side{left:calc(var(--bq-sl) + 4.5cqw)} /* 手に持った武器が、左上の札(苦手など)の後ろに入らないように */
-.bqp-wide .bqp-allies .p1{left:calc(29cqw + var(--bq-sl)*.8);width:15cqw;height:42cqh}
-.bqp-wide .bqp-allies .p2{left:calc(41cqw + var(--bq-sl)*.6);width:15cqw;height:42cqh}
-.bqp-wide .bqp-allies .p1.armed{left:calc(33cqw + var(--bq-sl)*.8);bottom:14cqh}.bqp-wide .bqp-allies .p2.armed{left:calc(46cqw + var(--bq-sl)*.6)} /* 体の左に持つ武器が、先頭の1体の後ろに隠れないように */
-.bqp-wide .bqp-allies .p1.armed.hi{left:calc(39cqw + var(--bq-sl)*.8);bottom:15cqh}.bqp-wide .bqp-allies .p2.armed.hi{left:calc(50cqw + var(--bq-sl)*.6)}
-.bqp-wide .foeturn .p0{height:68cqh}
-.bqp-wide .bqp-next:not(.now){left:auto;right:0;top:auto;bottom:5cqh}
-.bqp-wide .bqp-field .p1,.bqp-wide .bqp-field .p2{display:block;bottom:2cqh}
-.bqp-wide .bqp-pred{right:auto;left:29cqw;bottom:auto;top:52px;text-align:left}
 .bqv-camp .bqp-wide .bqv-turn-cue{left:32%}
 .bqp-wide .bqp-mem .marks{display:none}
 .bqp-wide .bqp-mem{padding-block:3px}
@@ -2888,8 +2818,6 @@ const BEAT_QUEST_POLISH_CSS = `
  .bqv-camp .bqp-wide .bqv-tech b{display:flex;font-size:13px}.bqv-camp .bqp-wide .bqv-tech b i,.bqv-camp .bqp-wide .bqv-tech .mhqb-fxs{display:none}
  .bqp-wide .bqp-nums{gap:5px}.bqv-camp .bqp-wide .bqv-tech small.arm{order:1;grid-column:1/-1}
  .bqv-camp .bqp-wide .bqv-tech.rest:nth-child(odd){grid-template-columns:auto minmax(0,1fr);padding-inline:8px}.bqv-camp .bqp-wide .bqv-tech.rest b{font-size:12px;letter-spacing:-.03em;white-space:nowrap}.bqv-camp .bqp-wide .bqv-tech.rest b em{overflow:visible}.bqv-camp .bqp-wide .bqv-tech.rest small:not(.ds){font-size:10px;letter-spacing:-.03em;text-align:right;white-space:nowrap}
- /* 次の敵の攻撃の札が控えの2匹に重ならないように、控えを札の上へ */
- .bqp-wide .bqp-field .p1,.bqp-wide .bqp-field .p2{bottom:19cqh}
 }
 /* 低い横(高さ320〜375): 技の札を2列にし、武器が4本でも「ガッツをためる」まで全部見せる。名前は1行 */
 @container bqcamp (max-width:700px) and (max-height:380px) and (min-aspect-ratio:1/1){
@@ -2899,12 +2827,10 @@ const BEAT_QUEST_POLISH_CSS = `
  .bqv-camp .bqp-wide .bqv-tech small.arm{order:0;font-size:10px;line-height:1.1}.bqv-camp .bqp-wide .bqv-tech:has(>.arm){padding-block:4px}.bqv-camp .bqp-wide [data-beat-quest-guard-tech] small{font-size:10px;letter-spacing:-.06em}
  .bqv-camp .bqp-wide .bqv-tech b svg{display:none}.bqv-camp .bqp-wide .bqv-tech b em{white-space:nowrap;letter-spacing:-.02em}
  .bqv-camp .bqp-main.bqp-wide .bqp-nums{gap:4px;font-size:9px;letter-spacing:-.4px}.bqv-camp .bqp-main.bqp-wide .bqp-nums strong{margin-left:1px;font-size:13px}
- .bqv-camp .bqp-wide .bqp-sub{flex-flow:row wrap;align-items:center;max-width:43cqw}.bqv-camp .bqp-wide .bqp-sub>.steps+.tag{margin-left:22px}.bqv-camp .bqp-wide .bqp-sub>.tag:first-child{margin-left:82px} /* 「苦手」の札は、先頭のモンスターの頭の右へ */
  .bqp-wide .bqp-nums .bqv-flames{position:absolute;right:4px;top:7px;display:flex;flex-direction:column}.bqv-camp .bqp-wide .bqv-tech:has(.fit){padding-inline:5px}.bqv-camp .bqp-wide .bqv-tech b:has(>em>.fit){padding-right:9px}.bqv-camp .bqp-wide .bqv-tech b em .fit{letter-spacing:-.06em;font-size:min(1em,calc(107.7cqi / var(--n)))} /* 狙われやすさの火は右の端に縦に並べ、名前に重ねない */.bqv-camp .bqp-wide .bqv-tech{position:relative}
  .bqv-camp .bqp-wide .bqv-tech.rest small:not(.ds){font-size:9px;letter-spacing:-.05em;text-align:left;overflow:visible;text-overflow:clip}.bqv-camp .bqp-wide .bqv-tech.rest:nth-child(odd) small:not(.ds){text-align:right}
 }
 /* 低い横: 技のダメージの予想を低くまとめ、順番の顔に重ねない */
-@container bqcamp (max-width:700px) and (max-height:380px) and (min-aspect-ratio:1/1){.bqv-camp .bqp-field .bqp-pred small{font-size:9px;line-height:1.1}.bqv-camp .bqp-field .bqp-pred b{font-size:20px}.bqv-camp .bqp-field .bqp-pred em{padding:0 6px;font-size:11px;line-height:1.3}}
 /* 低い横: Lv が2けたになっても、名前を切らない */
 @container bqcamp (max-width:700px) and (min-aspect-ratio:1/1){.bqv-camp .bqp-wide .bqv-mem .r1 b{font-size:12px;letter-spacing:-.05em}.bqv-camp .bqp-wide .bqv-mem .r1 small{font-size:9px;letter-spacing:-.05em;gap:2px}}
 /* 横の戦いの後: 右の欄は空いているので、字を大きくする */
@@ -2971,9 +2897,6 @@ body[data-bq-scene-over] :is(.mhbq-coach-ring,.mhbq-coach-bubble){visibility:hid
 [data-bq-scene-wait="over"] .bqv-panel,[data-bq-scene-wait="over"] .bqv-panel *{visibility:hidden}
 .mhqs.bqx .bqp-hurt .ouch{animation:none}
 /* 動く背景: 空の雲をゆっくり流し、手前を少しずらす。止まった一枚絵に見せない */
-.bqp-sky,.bqp-near{position:absolute;pointer-events:none;background:inherit;will-change:transform}
-.bqp-sky{inset:-4% -9%;-webkit-mask-image:linear-gradient(#000 18%,transparent 46%);mask-image:linear-gradient(#000 18%,transparent 46%);animation:bqpSky 26s ease-in-out infinite alternate}
-.bqp-near{inset:0 -5% -3%;-webkit-mask-image:linear-gradient(transparent 74%,#000 94%);mask-image:linear-gradient(transparent 74%,#000 94%);transform-origin:50% 100%;animation:bqpNear 11s ease-in-out infinite alternate}
 @keyframes bqpSky{from{transform:translate3d(-3.5%,0,0) scale(1.05)}to{transform:translate3d(3.5%,-.6%,0) scale(1.05)}}
 @keyframes bqpNear{from{transform:translate3d(1.6%,0,0) scale(1.07)}to{transform:translate3d(-1.6%,0,0) scale(1.07)}}
 .bqp-stats{margin-top:10px;padding-top:8px;border-top:1px solid #8d6e49}
@@ -3004,7 +2927,6 @@ body[data-bq-scene-over] :is(.mhbq-coach-ring,.mhbq-coach-bubble){visibility:hid
 /* ── 描き込み(どちらの版でも同じ): 足もとの影・日の当たるふち・息づかい・光の差し込み・ゲージの艶 ── */
 .bqp-foe-art,.bqk .bqv-foe .artbox{--bq-rim:drop-shadow(1px 2px 1px #2a1a1059)}
 .bqp-foe-art img,.bqp-allies .f img,.bqv-camp .bqk .bqv-foe .artbox img.art,.bqv-camp .bqk .bqv-cast-figure img{filter:drop-shadow(1px 2px 1px #2a1a1066)}
-.bqp-foe-art,.bqp-allies .f{filter:none}
 .bqp-foe-art::before,.bqp-allies .f::before,.bqv-camp .bqk .bqv-foe .artbox::after,.bqv-camp .bqk .bqv-cast-figure::before{content:'';position:absolute;z-index:0;left:14%;right:14%;bottom:-3%;height:11%;background:radial-gradient(50% 50%,#140c06b8,#140c0657 58%,transparent);pointer-events:none}
 .bqp-foe-art img,.bqp-allies .f img,.bqv-camp .bqk .bqv-foe .artbox img.art:not(.hit):not(.down),.bqv-camp .bqk .bqv-cast-figure img:not(.down){animation:bqBreath 3.1s ease-in-out infinite;transform-origin:50% 100%}
 .bqp-allies .p1 img,.bqv-camp .bqk .bqv-cast-figure:nth-child(2) img{animation-delay:-1.1s}.bqp-allies .p2 img,.bqv-camp .bqk .bqv-cast-figure:nth-child(3) img{animation-delay:-2s}
@@ -3362,7 +3284,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
     </div>
   );
   return (
-    <div data-mh-screen data-beat-quest data-beat-quest-battle data-bq-fx={fxOn ? '' : undefined} data-bq-scene-wait={fxOn && (sceneWant || scene) ? (b.over ? 'over' : '1') : undefined} className={`mhbq bqv-camp${entering ? ' bqv-entering' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS + (beatQuestPolishOn() ? BEAT_QUEST_POLISH_CSS + BEAT_QUEST_FOE_STAGE_CSS + BEAT_QUEST_LIFE_CSS : '') + (b.armed ? BEAT_QUEST_EX_CSS : '') + BQF_CSS + BQQ_CSS + BQQ_BATTLE_CSS + BQ_FIT_CSS}</style>
+    <div data-mh-screen data-beat-quest data-beat-quest-battle data-bq-fx={fxOn ? '' : undefined} data-bq-scene-wait={fxOn && (sceneWant || scene) ? (b.over ? 'over' : '1') : undefined} className={`mhbq bqv-camp${entering ? ' bqv-entering' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS + (beatQuestPolishOn() ? BEAT_QUEST_POLISH_CSS + BEAT_QUEST_FOE_STAGE_CSS + BEAT_QUEST_LIFE_CSS : '') + (b.armed ? BEAT_QUEST_EX_CSS : '') + BQF_CSS + BQQ_CSS + BQQ_BATTLE_CSS + BQ_FIT_CSS + (beatQuestPolishOn() ? BEAT_QUEST_FIELD_CSS : '')}</style>
       <div className="bqv-battle-lock" ref={boardRef}>
         <div className="bqv-mast"><ScreenHead title="ビートクエスト" onBack={back} backLabel="ビートクエストへ" compact right={typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight() : null} /></div>
         <BeatQuestBattleView b={b} pred={exOn.length ? null : pred} exPick={exOn} onEx={notesReady && !lapUi.view ? exToggle : null} panel={panel} cuePaused={sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} />

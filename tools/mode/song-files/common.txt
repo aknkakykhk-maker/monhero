@@ -1250,6 +1250,8 @@ const RHYTHM_VIEW_ROTATION=(()=>{
       '--mh-vh':`${vw()}px`,
       // 幅も同じく、回した器の幅(端末の高さ)。お話の立ち絵の大きさ(70-bootstrap.jsx の🔄横の決まり)が使う(2026-11-08 レフェリーくん)
       '--mh-vw':`${vh()}px`,
+      // 器の右の端にある、端末の下の線の余白。器は端まで描き、押す物だけが避けるのに使う(index.html の data-mh-fill・2026-12-27)
+      '--mh-foot-right':forLeft==='top'?safeInset('bottom'):'0px',
       // 大きさは画面ぴったりのまま、内側だけ削る(box-sizing:border-box)
       boxSizing:'border-box',
       // 右(戻るボタンのある左の反対側)は余白を取らない。端末のホームバー側の余白まで取ると、画面の端に何も描かれていない帯ができて
