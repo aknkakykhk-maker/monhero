@@ -1687,7 +1687,7 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide }) => {
       </div>
       {icons.length ? <div data-beat-quest-order className="bqp-order" role="group" aria-label="行動の順">{icons}</div> : null}
       {stack ? null : next}
-      {pred ? <div data-beat-quest-pred className={`bqp-pred${pred.heal || pred.help ? ' heal' : ''}${pred.help ? ' help' : ''}${pred.kill ? ' kill' : ''}`} style={{ '--n': pred.help ? pred.help.length * 1.8 : `${pred.lo.toLocaleString()}${pred.lo === pred.hi ? '' : `〜${pred.hi.toLocaleString()}`}`.length }} key={`${pred.lo}-${pred.hi}-${pred.crit}-${pred.help || ''}`}>
+      {pred ? <div data-beat-quest-pred className={`bqp-pred${pred.heal || pred.help ? ' heal' : ''}${pred.help ? ' help' : ''}${pred.kill ? ' kill' : ''}`} style={{ '--n': pred.help ? pred.help.length : `${pred.lo.toLocaleString()}${pred.lo === pred.hi ? '' : `〜${pred.hi.toLocaleString()}`}`.length }} key={`${pred.lo}-${pred.hi}-${pred.crit}-${pred.help || ''}`}>
         <small>{pred.help ? '味方全員へ' : pred.heal ? beatQuestPredictionLabel(pred.sup) : <><i>この技の</i>ダメージ</>}</small>
         <b>{pred.heal ? '+' : ''}{pred.help ? pred.help : pred.lo === pred.hi ? pred.lo.toLocaleString() : `${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}`}{pred.heal && (pred.sup === 'cheer' || pred.sup === 'guard') ? '%' : ''}</b>
         {show && (pred.crit || pred.kill || pred.maybe) ? <span className="x">{pred.kill || pred.maybe ? <em>{pred.kill ? '撃破可能' : '撃破？'}</em> : null}{pred.crit ? <small className="cr" data-beat-quest-pred-crit>クリティカル時：最大<strong>{pred.crit.toLocaleString()}</strong></small> : null}</span> : null}
@@ -2709,6 +2709,7 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqp-pred small{display:block;font-size:11px;font-weight:800;color:#ffe7b4;text-shadow:0 1px 2px #000,0 0 3px #000}
 .bqp-pred b{display:block;font:900 32px/1 'Arial Black','Noto Sans JP',sans-serif;letter-spacing:-.02em;color:#ffe25c;-webkit-text-stroke:5px #3a1a0c;paint-order:stroke;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bqp-pred.heal b{color:#b9ffb0}
+.bqp-pred.help b{font-size:min(20px,calc(330px/var(--n)))!important;-webkit-text-stroke-width:4px} /* 効果の文は数字より長いので、長さに合わせて小さくする */
 .bqp-pred .x{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:4px}.bqp-pred small.cr{white-space:nowrap}.bqp-pred small.cr strong{margin-left:4px;font-size:15px;color:#ffe25c;font-variant-numeric:tabular-nums}
 .bqp-pred em{display:inline-block;white-space:nowrap;padding:1px 8px;font:900 13px/1.4 var(--bq-serif);font-style:normal;color:#fff;background:#b3261a;border:2px solid #ffe9c0;transform:rotate(-4deg)}
 @keyframes bqpPop{from{transform:scale(.86);opacity:.3}}
