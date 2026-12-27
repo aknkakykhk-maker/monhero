@@ -125,6 +125,8 @@ function AssistantLifeNowHouse({ land, life, ids, metSet, look, peerSt, nameOf, 
       : { label: 'みんなの部屋', gain: '', on: () => setView('rooms'), act: 'rooms' };
   const goBtn = <PlateButton tone="pink" wide className="lfn-go" disabled={!!main.off} gain={main.gain} onClick={main.on} data-alu-go data-assistant-life-today-act={main.act}>{main.label}</PlateButton>;
   const toRooms = <PlateButton thin wide onClick={() => setView('rooms')} data-lfn-rooms>みんなの部屋</PlateButton>;
+  // 中身を置ける高さがとても低い横(🔄横・568×320)では、下の見出しがのぞかない。続きがある事が分かるように、「みんなの部屋」の横に、下へ送るボタンを並べる
+  const more1 = w > h && mainH > 0 && mainH < 250 && more ? <PlateButton thin wide onClick={() => lfnScrollTo('[data-alu-goal]')} data-lfn-more>今日の目標 ▼</PlateButton> : null;
   const givable = cast.ids.filter(id => partnerOk(id) && !awayFriend(id));
   const talkTo = (k) => (givable.length === 1 ? onRoom(givable[0]) : setPick(k));
 
@@ -173,7 +175,7 @@ function AssistantLifeNowHouse({ land, life, ids, metSet, look, peerSt, nameOf, 
           {roster ? <div className="lfn-roster">
             <button type="button" className="hd" onClick={() => setView('rooms')} data-lfn-rooms>みんなの部屋</button>
             <div>{ASSISTANT_LIFE_HOUSE_ORDER.filter(id => metSet.has(id)).map(id => <button key={id} type="button" onClick={() => onRoom(id)} data-lfn-face={id} aria-label={`${nameOf(id)}の部屋へ`}><RfLifeFace id={id} size={48}/>{nameOf(id)}</button>)}</div>
-          </div> : main.act === 'rooms' ? null : toRooms}
+          </div> : main.act === 'rooms' ? more1 : more1 ? <div className="lfn-row">{toRooms}{more1}</div> : toRooms}
         </>)}
       </div>
       {more}
@@ -219,7 +221,7 @@ ${RF_H} .alu .lfn-panel .mhg-plate{white-space:nowrap}${RF_H} .alu .lfn-panel .l
 @media(prefers-reduced-motion:reduce){.lfn-stage .who{animation:none}}
 ${RF_H} [data-lfn][data-alu-wide] .alu-body{gap:0;padding-top:0;padding-inline:var(--mh-sa-left,0px) var(--mh-sa-right,0px)}
 ${RF_H} [data-lfn][data-alu-wide] .alu-scene{flex:0 0 55%;margin:0;border-radius:0;box-shadow:none}
-${RF_H} [data-lfn="rooms"][data-alu-wide] .alu-scene{flex-basis:min(66%,660px)}[data-lfn="rooms"][data-alu-wide] [data-rfl-house] .mhl-room .bb.bb b{letter-spacing:-.06em}
+${RF_H} [data-lfn="rooms"][data-alu-wide] .alu-scene{flex-basis:min(66%,660px)}[data-lfn="rooms"][data-alu-wide] [data-rfl-house] .mhl-room .bb.bb b{letter-spacing:-.06em}${RF_H} [data-lfn="rooms"][data-alu-wide][data-lfn-size~="mini"] .alu-scene{flex-basis:74%}
 ${RF_H} [data-lfn][data-alu-wide] .alu-main{max-width:none;border-left:3px solid #e0ad45}
 [data-lfn][data-alu-wide] .lfn-panel{align-content:center;min-height:100%;box-sizing:border-box;width:100%;max-width:560px;border-top:0;background:none}
 ${RF_H} [data-lfn][data-alu-wide] .alu-main>.lfn-panel.lfn-panel{margin:0 auto!important}

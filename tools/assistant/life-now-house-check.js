@@ -109,10 +109,14 @@ const STATES = [
   // ⑦ 記録の入れ物(〜_STORE)のうち、いま読み込まれている物の名前
   const STORES = [...new Set(fs.readdirSync(path.join(root, 'monster-hero/src/parts')).filter(f => f.endsWith('.jsx')).flatMap(f => [...fs.readFileSync(path.join(root, 'monster-hero/src/parts', f), 'utf8').matchAll(/^const ([A-Z_0-9]+_STORE)\b/gm)].map(m => m[1])))];
   const LOADED = (names) => names.filter(n => { try { const v = (0, eval)(n); return !!(v && v.loaded === true); } catch { return false; } });
+  // 札と吹き出しの字が、枠からはみ出して切れていないか(回した画面では、縦と横が入れ替わるので器の中の位置で測る)
+  const CUT = () => { const R = (x) => (RHYTHM_VIEW_ROTATION.active() ? RHYTHM_VIEW_ROTATION.rectOf(x) : x.getBoundingClientRect());
+    return [...document.querySelectorAll('.mhl-room :is(.tag,.bb) b')].filter(b => { const p = R(b.parentElement), r = document.createRange(); r.selectNodeContents(b); const t = R({ getBoundingClientRect: () => r.getBoundingClientRect() }); return t.height > p.height + 2 || t.width > p.width + 2; }).map(b => b.textContent); };
   // ⑨ 下へ送ってから「みんなの部屋」を押しても、いちばん上から開く(送る場所が無い大きさでは、そのまま通る)。終わったら最初の画面へ戻す
   const fromTop = async (page, size) => {
     const at = await page.evaluate(() => { const m = document.querySelector('[data-alu-main]'); m.scrollTop = 160; const y = m.scrollTop; document.querySelector('[data-lfn-rooms]').click(); return y; });
     await page.locator('[data-lfn="rooms"]').waitFor({ timeout: 15000 }); await page.waitForTimeout(400); const top = await page.evaluate(() => document.querySelector('[data-alu-main]').scrollTop); await shot(page, size, 'rooms-top');
+    const cut = await page.evaluate(CUT); check(`③ ${size} みんなの部屋(下へ送った後): 札と吹き出しの字が切れない`, !cut.length, cut.join(' / '));
     check(`⑨ ${size} 下へ送ってから「みんなの部屋」を押しても、上から開く`, at > 0 && top === 0, `${at}px → ${top}px`);
     await page.evaluate(() => document.querySelector('[data-lfn-rooms-back]').click()); await page.locator('[data-lfn="now"]').waitFor({ timeout: 15000 });
   };
@@ -123,7 +127,11 @@ const STATES = [
       await put(page, s); await shot(page, size, s[0]); const m = await page.evaluate(measure);
       check(`⑨ ${size} ${s[0]}: 押す物が送らずに全部見える・${s[3]}人・「${s[4]}」`, !m.bad.length && m.who === s[3] && m.go === s[4], [...m.bad, `${m.who}人`, m.go, `絵の高さ ${m.scene}`].join(' / '));
     }
-    await put(page, STATES[0]); await fromTop(page, size); check(`${size} ページのエラーなし`, !page.errs.length, page.errs.join(' / ')); await page.context().close();
+    // 下に続きがある事: 見出しがのぞくか、下へ送るボタンがある。押すと「今日の目標」が見える
+    await put(page, STATES[0]); await page.locator('[data-lfn-more]').click({ timeout: 15000 }); await page.waitForTimeout(400); await shot(page, size, 'more');
+    check(`⑨ ${size} 「今日の目標 ▼」を押すと、今日の目標が見える`, await page.evaluate(() => { const R = RHYTHM_VIEW_ROTATION.active() ? RHYTHM_VIEW_ROTATION.rectOf : (e) => e.getBoundingClientRect(), g = R(document.querySelector('.rfl-base [data-alu-goal]')), m = R(document.querySelector('[data-alu-main]')); return g.top >= m.top - 1 && g.top < m.top + 40; })); await page.evaluate(() => { document.querySelector('[data-alu-main]').scrollTop = 0; });
+    for (const id of ['atsu', 'kyuko']) { await put(page, ['', 15, { groups: [PAIR], solo: Object.fromEntries(['dra', 'sorashido', 'erubin', 'momosuke', 'atsu', 'kyuko'].map((x, i) => [x, { doing: 'idle', place: 'home', reason: (i % 2 === 0) === (id === 'atsu') ? 'lonely' : 'mypace' }])) }]); await fromTop(page, size); }
+    check(`${size} ページのエラーなし`, !page.errs.length, page.errs.join(' / ')); await page.context().close();
   };
   const run = async (size) => {
     let mine = [], stores = [];
@@ -168,7 +176,7 @@ const STATES = [
     await fromTop(page, size);
     await press('[data-lfn-rooms]'); let ok = await see('[data-assistant-life-room="mua"]'); await page.waitForTimeout(500); mine = [...mine, ...await page.evaluate(PRESS)]; await shot(page, size, 'rooms');
     const band = await page.evaluate(() => { const s = document.querySelector('[data-alu-scene]').getBoundingClientRect(), a = document.querySelector('.mhl-house').getBoundingClientRect(); return [Math.round(a.top - s.top), Math.round(s.bottom - a.bottom)]; });
-    const cut = await page.evaluate(() => [...document.querySelectorAll('.mhl-room :is(.tag,.bb) b')].filter(b => { const p = b.parentElement.getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(b); const t = r.getBoundingClientRect(); return t.height > p.height + 2 || t.width > p.width + 2; }).map(b => b.textContent));
+    const cut = await page.evaluate(CUT);
     check(`③ ${size} みんなの部屋: 札と吹き出しの字が切れない`, !cut.length, cut.join(' / '));
     if (['tate', 'notch', 'small'].includes(size)) check(`③ ${size} みんなの部屋: 家の上と下に空の帯が無い`, band.every(v => v >= -1 && v <= 16), `上 ${band[0]}px・下 ${band[1]}px`);
     await press('[data-lfn-rooms-back]'); check(`③ ${size} みんなの部屋 → 家の断面図 → 戻る`, ok && await see('[data-lfn="now"]'));
