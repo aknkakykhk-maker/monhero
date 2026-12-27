@@ -25,7 +25,7 @@ const BEAT_QUEST_EX_CSS = `
 button.bqx-g[aria-pressed=true] .tube{box-shadow:0 0 0 3px #fff,0 0 0 7px #ffd23f}
 .bqp-mem:has(button.bqx-g[aria-pressed=true]){background:#fff6d6;box-shadow:inset 0 0 0 4px #ffe04d}
 .bqp-mem:has(.bqx-g) .marks{flex-wrap:wrap;margin-top:3px;row-gap:1px}.bqp-mem:has(.bqx-g.full) .marks{margin-top:9px} /* 満ちたゲージの太いふちに、苦手・ヘイト・得意の字を隠されない */
-/* ── 撃つ板(円陣)── 光の輪の中に、選んだ子が並ぶ。--cl --cc --cr = 左・まん中・右の光の色 */
+/* ── 撃つ板(円陣)── 光の輪の中に、選んだモンスターが並ぶ。--cl --cc --cr = 左・まん中・右の光の色 */
 .bqx-p{display:flex;flex-direction:column;flex:0 1 auto;min-height:0}.bqx-p>*{flex:none} /* 高さが足りない時は、絵を先に縮める。文字は縮めない */
 .bqv-camp .bqp-main:not(.bqp-wide):has(.bqx-p) .bqp-field{min-height:54px} /* 敵の名前とライフは必ず見せる */
 .bqv-camp .bqp-main:not(.bqp-wide)>.bqv-panel:has(>.bqx-p){display:flex;flex-direction:column;flex:0 1 auto;min-height:0}
