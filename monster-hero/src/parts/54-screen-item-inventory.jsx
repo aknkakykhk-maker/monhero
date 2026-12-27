@@ -109,30 +109,86 @@ const rfbItemPlace = (item) => {
     default: return ['use', null];
   }
 };
+// 棚は「どこで使うか」。数の多い2つ(種族ごとの超越の実・家具)だけは、自分の棚に分ける
+const RFB_ITEM_SHELVES = Object.freeze({ ...RFB_ITEM_PLACES, fruit: ['超越の実', 'grow'], life: ['助手に贈る・使う', 'bond'], room: ['助手の部屋に置く家具', 'home'] });
+const RFB_ITEM_SHELF_ORDER = Object.freeze(['use', 'battle', 'masu', 'temple', 'market', 'beat', 'fruit', 'life', 'room']);
+const rfbItemShelf = (item) => (item.usage === 'transcendFruit' ? 'fruit' : /^furn_/.test(item.id) ? 'room' : rfbItemPlace(item)[0]);
+// タブは「何の品か」。トレーニングチケットは、育てる品でも券でもあるので両方に出す(どちらから探しても見つかる)
+const RFB_ITEM_TABS = Object.freeze([
+  { id: 'all', label: 'すべて', has: () => true },
+  { id: 'grow', label: '育成', has: (item) => ['use', 'temple', 'masu', 'fruit', 'market'].includes(rfbItemShelf(item)) },
+  { id: 'ticket', label: '券', has: (item) => /ticket/.test(item.id) && item.id !== 'unique_skill_reset_ticket' },
+  { id: 'life', label: '助手', has: (item) => rfbItemShelf(item) === 'life' },
+  { id: 'room', label: '家具', has: (item) => rfbItemShelf(item) === 'room' },
+]);
+// 選んだ大きさとタブは、次に開いた時も同じ(端末だけ・新しい鍵)。読めない値は「小さい・すべて」
+const ITEM_VIEW_KEY = 'mh_item_view_v1';
+const normalizeItemView = (v) => ({ size: v && v.size === 'l' ? 'l' : 's', tab: v && RFB_ITEM_TABS.some((t) => t.id === v.tab) ? v.tab : 'all' });
+const readItemView = () => { try { return JSON.parse(localStorage.getItem(ITEM_VIEW_KEY)); } catch (_) { return null; } };
+const writeItemView = (v) => { try { localStorage.setItem(ITEM_VIEW_KEY, JSON.stringify(v)); } catch (_) { /* 覚えられなくても使える */ } };
+const rfbItemCount = (n) => Number(n).toLocaleString();
+// 小さい升の名前。「超越の実（モッチー種）」は、かっこの所で2行に分ける
+const rfbItemTileName = (name) => { const m = /^(.+?)（(.+)）$/.exec(name); return m ? <>{m[1]}<br/>{m[2]}</> : rfRewardNameNodes(name); };
+const rfbItemDesc = (item) => (typeof assistantLifeItemDesc === 'function' ? assistantLifeItemDesc(item) : item.desc);
+// 使う場所の案内か、使うボタン。大きい札・小さい升の窓・見本Bの台で同じ物を出す
+const RfbItemUse = ({ item, onUseItem, onDone = null, thin = true }) => {
+  const [place, where] = rfbItemPlace(item);
+  if (where != null) return <span className="where" style={JA_LABEL_STYLE}>{jaWrap(where)}</span>;
+  return place === 'life' ? <PlateButton thin={thin} data-assistant-life-item-use={item.id} onClick={() => { if (onDone) onDone(); assistantLifeOpenScreen(); }}>使う ▶</PlateButton>
+    : <PlateButton thin={thin} data-item-use={item.id} onClick={() => { if (onDone) onDone(); onUseItem(item.id); }}>使う</PlateButton>;
+};
+const RfbItemWindow = ({ item, count, onUseItem, onClose }) => {
+  const [place, where] = rfbItemPlace(item);
+  return <ModalSheet label={item.name} title={rfRewardNameNodes(item.name)} dataProps={{ 'data-item-window': item.id }} onClose={onClose}
+    footer={where != null ? null : <PlateRow><PlateButton thin data-mh-back="" onClick={onClose}>閉じる</PlateButton><RfbItemUse {...{ item, onUseItem }} onDone={onClose} thin={false}/></PlateRow>}>
+    <div className="rfb-bag-win">
+      <span className="stand"><span className="art"><RfItemArt itemId={item.id} size={104}/></span><span className="own">×{rfbItemCount(count)}</span></span>
+      <p><InventoryItemDescription text={rfbItemDesc(item)}/></p>
+      {where != null && <p className="where"><small>使う所</small><span style={JA_LABEL_STYLE}>{jaWrap(`${RFB_ITEM_PLACES[place][0].replace(/(の.+)?で使う$|に使う$/, '')}${where ? `・${where}` : ''}`)}</span></p>}
+    </div>
+  </ModalSheet>;
+};
 function RefreshItemInventoryScreen({ items, ownedItems, onBack, backLabel, onUseItem }) {
-  const shelves = Object.keys(RFB_ITEM_PLACES).map((id) => ({ id, rows: items.filter((item) => rfbItemPlace(item)[0] === id) })).filter((s) => s.rows.length);
+  const stored = useMemo(readItemView, []), planB = !!(stored && stored.plan === 'b'); // planB は見本の間だけ(社長が選んだら片方を消す)
+  const [view, setView] = useState(() => normalizeItemView(stored)), [openId, setOpenId] = useState(null), listRef = useRef(null);
+  const change = (patch) => { const next = { ...view, ...patch }; setView(next); writeItemView(planB ? { ...next, plan: 'b' } : next); if (listRef.current) listRef.current.scrollTop = 0; };
+  const tab = RFB_ITEM_TABS.find((t) => t.id === view.tab), shown = items.filter(tab.has);
+  const shelves = RFB_ITEM_SHELF_ORDER.map((id) => ({ id, rows: shown.filter((item) => rfbItemShelf(item) === id) })).filter((s) => s.rows.length);
+  const open = items.find((item) => item.id === openId) || null, picked = planB ? (shown.includes(open) ? open : shown[0]) : null;
+  const big = (item) => <article key={item.id} className="rfb-good" data-item={item.id}>
+    <span className="own" aria-label={`所持数 ${ownedItems[item.id]}`}>×{rfbItemCount(ownedItems[item.id])}</span>
+    <span className="art"><RfItemArt itemId={item.id} size={66}/></span>
+    <b style={JA_LABEL_STYLE}>{jaWrap(item.name)}</b>
+    <p><InventoryItemDescription text={rfbItemDesc(item)}/></p>
+    <RfbItemUse {...{ item, onUseItem }}/>
+  </article>;
+  const small = (item) => <button key={item.id} type="button" className={`rfb-tile${picked === item ? ' on' : ''}`} data-item={item.id} aria-label={`${item.name} 所持数 ${ownedItems[item.id]}`} aria-pressed={planB ? picked === item : undefined} onClick={() => setOpenId(item.id)}>
+    <span className="art"><RfItemArt itemId={item.id} size={planB ? 46 : 54}/></span>
+    <span className={`own${ownedItems[item.id] >= 100000 ? ' long' : ''}`}>×{rfbItemCount(ownedItems[item.id])}</span>
+    {!planB && <b style={JA_LABEL_STYLE}>{rfbItemTileName(item.name)}</b>}
+  </button>;
+  const isBig = !planB && view.size === 'l';
   return (
-    <div data-mh-screen data-rfb="items" className={SCREEN_SHELL_CLASS}>
-      <ScreenHead title="アイテム" onBack={onBack} backLabel={backLabel}/>
+    <div data-mh-screen data-rfb="items" data-item-size={planB ? 'b' : view.size} className={SCREEN_SHELL_CLASS}>
+      <ScreenHead title="アイテム" onBack={onBack} backLabel={backLabel}
+        right={!planB && items.length > 0 ? <SegSwitch aria-label="品物の大きさ" data-item-size-switch="" value={view.size} onChange={(size) => change({ size })} items={[{ id: 's', label: '小さい' }, { id: 'l', label: '大きい' }]}/> : null}/>
       <div className="shrink-0 w-full max-w-md mx-auto mb-2"><AssistantBubble scene="inventory" compact/></div>
-      <div className={`${SCREEN_LIST_CLASS} pb-4`}>
-        {!shelves.length ? <ScreenEmpty emoji={<GameMark id="gift" size={44}/>} lines={['まだアイテムを持っていません。', 'マーケットの「アイテム」タブから購入できます。']}/>
-          : shelves.map((s) => <section key={s.id} className="rfb-shelf" data-item-shelf={s.id}>
-            <h3><GameMark id={RFB_ITEM_PLACES[s.id][1]} size={20}/>{RFB_ITEM_PLACES[s.id][0]}</h3>
-            <div className="goods">{s.rows.map((item) => {
-              const [place, where] = rfbItemPlace(item);
-              return <article key={item.id} className="rfb-good" data-item={item.id}>
-                <span className="own" aria-label={`所持数 ${ownedItems[item.id]}`}>×{Number(ownedItems[item.id]).toLocaleString()}</span>
-                <span className="art"><RfItemArt itemId={item.id} size={66}/></span>
-                <b style={JA_LABEL_STYLE}>{jaWrap(item.name)}</b>
-                <p><InventoryItemDescription text={typeof assistantLifeItemDesc === 'function' ? assistantLifeItemDesc(item) : item.desc}/></p>
-                {where != null ? <span className="where" style={JA_LABEL_STYLE}>{jaWrap(where)}</span>
-                  : place === 'life' ? <PlateButton thin data-assistant-life-item-use={item.id} onClick={() => assistantLifeOpenScreen()}>使う ▶</PlateButton>
-                    : <PlateButton thin onClick={() => onUseItem(item.id)}>使う</PlateButton>}
-              </article>;
-            })}</div>
-          </section>)}
+      {items.length > 0 && <ScreenTabs className="rfb-bag-tabs" items={RFB_ITEM_TABS} value={view.tab} onChange={(id) => { setOpenId(null); change({ tab: id }); }}/>}
+      {picked && <div className="rfb-tray" data-item-tray={picked.id}>
+        <span className="art"><RfItemArt itemId={picked.id} size={70}/></span>
+        <div><b style={JA_LABEL_STYLE}>{rfRewardNameNodes(picked.name)}</b><span className="own">×{rfbItemCount(ownedItems[picked.id])}</span></div>
+        <p key={picked.id}><InventoryItemDescription text={rfbItemDesc(picked)}/></p>
+        <RfbItemUse item={picked} onUseItem={onUseItem}/>
+      </div>}
+      <div ref={listRef} className={`${SCREEN_LIST_CLASS} pb-4${isBig || !shelves.length ? '' : ' rfb-bag'}`}>
+        {!items.length ? <ScreenEmpty emoji={<GameMark id="gift" size={44}/>} lines={['まだアイテムを持っていません。', 'マーケットの「アイテム」タブから購入できます。']}/>
+          : !shelves.length ? <ScreenEmpty emoji={<GameMark id="gift" size={44}/>} lines={[`「${tab.label}」の品は、まだ持っていません。`]}/>
+            : shelves.map((s) => <section key={s.id} className={`rfb-shelf${!isBig && s.rows.length <= 2 ? ' half' : ''}`} data-item-shelf={s.id}>
+              <h3><GameMark id={RFB_ITEM_SHELVES[s.id][1]} size={20}/>{RFB_ITEM_SHELVES[s.id][0]}</h3>
+              <div className={isBig ? 'goods' : 'tiles'}>{s.rows.map(isBig ? big : small)}</div>
+            </section>)}
       </div>
+      {!planB && open && <RfbItemWindow item={open} count={ownedItems[open.id]} onUseItem={onUseItem} onClose={() => setOpenId(null)}/>}
     </div>
   );
 }
