@@ -2496,7 +2496,7 @@ const BeatQuestArmTechInfo = ({ set, t, on, label, onPress, onGear }) => {
     <div data-beat-quest-tech-info className="info">
       <p className="nm"><b>{t.name}</b><i>{arm ? '武器の技' : '自分の技'}・ランク{beatQuestTechRank(t)}</i></p>
       <dl>
-        <dt>威力</dt><dd><b className="num">{t.power}</b></dd>
+        <dt>威力</dt><dd><b className="num">{Math.round(t.power)}</b></dd>
         <dt>ガッツ</dt><dd><b className="num">{beatQuestTechCost(t)}</b></dd>
         {arm ? beatQuestArmRows(set.st, set.m, t).map((e, k) => <React.Fragment key={e.id}><dt>{k ? '' : '効果'}</dt><dd>{e.at ? <>{e.name}{e.who ? `(${e.who})` : ''} <b className="num">{e.at[1].s}</b>{e.at[1].turns ? `・${e.at[1].turns}ラウンド` : ''}<small className="at">{e.at.map((x, j) => <span key={x.rate}>{x.rate ? `成績${pct(x.rate)}以上` : `${pct(e.at[j - 1].rate)}未満`} {x.s}</span>)}</small></> : e.text}</dd></React.Fragment>)
           : <><dt>型</dt><dd><b>{BEAT_QUEST_HABIT_NAME[t.habit] || '—'}</b>{beatQuestHabitText(t.habit)}</dd></>}
@@ -2525,7 +2525,7 @@ const BeatQuestArmTechSheet = ({ party, equip, first = 0, onGear = null, onClose
           {all.map((t) => { const used = set.list.includes(t), arm = t.from === 'arm'; return (
             <button key={t.id} type="button" data-beat-quest-tech-row={t.id} data-used={used ? '1' : '0'} className={`mhqb-tech${focus.id === t.id ? ' look' : ''}${used ? '' : ' unused'}`} aria-pressed={used} onClick={() => setFocusId(t.id)}>
               <b>{t.name}<em className={`wp${arm ? '' : used ? ' own' : ' lost'}`}>{arm ? '武器の技' : used ? '自分の技' : '枠の外'}</em></b>
-              <small><i>{`ランク${beatQuestTechRank(t)}`}</i><span>威力 {t.power}</span><span className="gt">ガッツ {beatQuestTechCost(t)}</span></small>
+              <small><i>{`ランク${beatQuestTechRank(t)}`}</i><span>威力 {Math.round(t.power)}</span><span className="gt">ガッツ {beatQuestTechCost(t)}</span></small>
               <small className="fx">{arm ? beatQuestArmTechShort(set, t) : BEAT_QUEST_HABIT_NAME[t.habit] || '—'}</small>
             </button>); })}
         </div>
@@ -3000,8 +3000,8 @@ body[data-bq-scene-over] :is(.mhbq-coach-ring,.mhbq-coach-bubble){visibility:hid
 @keyframes bqpBossName{0%,14%{transform:translateX(-105%)}30%{transform:none}84%{transform:none}100%{transform:translateX(16%)}}
 @media(prefers-reduced-motion:reduce){.bqp-sky,.bqp-near,.bqp-boss img,.bqp-boss p{animation:none}}
 /* ── 描き込み(どちらの版でも同じ): 足もとの影・日の当たるふち・息づかい・光の差し込み・ゲージの艶 ── */
-.bqp-foe-art,.bqk .bqv-foe .artbox{--bq-rim:drop-shadow(-1px -1px 0 #fff8dcb8) drop-shadow(1px 2px 1px #2a1a1059)}
-.bqp-foe-art img,.bqp-allies .f img,.bqv-camp .bqk .bqv-foe .artbox img.art,.bqv-camp .bqk .bqv-cast-figure img{filter:drop-shadow(-1px -1px 0 #fff8dcb8) drop-shadow(1px 2px 1px #2a1a1066)}
+.bqp-foe-art,.bqk .bqv-foe .artbox{--bq-rim:drop-shadow(1px 2px 1px #2a1a1059)}
+.bqp-foe-art img,.bqp-allies .f img,.bqv-camp .bqk .bqv-foe .artbox img.art,.bqv-camp .bqk .bqv-cast-figure img{filter:drop-shadow(1px 2px 1px #2a1a1066)}
 .bqp-foe-art,.bqp-allies .f{filter:none}
 .bqp-foe-art::before,.bqp-allies .f::before,.bqv-camp .bqk .bqv-foe .artbox::after,.bqv-camp .bqk .bqv-cast-figure::before{content:'';position:absolute;z-index:0;left:14%;right:14%;bottom:-3%;height:11%;background:radial-gradient(50% 50%,#140c06b8,#140c0657 58%,transparent);pointer-events:none}
 .bqp-foe-art img,.bqp-allies .f img,.bqv-camp .bqk .bqv-foe .artbox img.art:not(.hit):not(.down),.bqv-camp .bqk .bqv-cast-figure img:not(.down){animation:bqBreath 3.1s ease-in-out infinite;transform-origin:50% 100%}
@@ -3038,7 +3038,7 @@ body[data-bq-scene-over] :is(.mhbq-coach-ring,.mhbq-coach-bubble){visibility:hid
  .bqv-camp .bqk:not(.bqv-wide) .bqv-cast-figure.now img{scale:1.1;transform-origin:50% 100%}
 }
 @container bqcamp (max-height:655px){.bqv-camp .bqk .bqv-foe .bqv-bar{height:11px}.bqv-camp .bqk .bqv-pbox b{font-size:16px}.bqv-camp .bqk .bqv-num b{font-size:13px}.bqv-camp .bqk .bqv-g .bqv-bar[data-beat-quest-mem-hp]{height:9px}.bqv-camp .bqk .bqv-g .lb b{font-size:11px}.bqv-camp .bqk .bqv-next .pd em:not(.aim){font-size:12px}.bqv-camp .bqk .bqv-cast-figure.now{z-index:1}.bqv-camp .bqk .bqv-pbox,.bqv-camp .bqk .bqv-next{padding-block:1px}}
-.mhqs.bqp .shake .foe img.art,.mhqs.bqp .hero,.mhqs.bqp .bqp-hurt .h{filter:drop-shadow(-1px -1px 0 #fff8dcc4) drop-shadow(2px 5px 4px #2a1a1080)}
+.mhqs.bqp .shake .foe img.art,.mhqs.bqp .hero,.mhqs.bqp .bqp-hurt .h{filter:drop-shadow(2px 5px 4px #2a1a1080)}
 .mhqs.bqp .ui .foe .hp::after{content:'';position:absolute;inset:0;background:linear-gradient(#ffffff80,#ffffff14 45%,transparent 52%,#00000040),repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#1a100859 calc(10% - 1px) 10%)}
 @media(prefers-reduced-motion:reduce){.bqp-field img,.bqk .artbox img,.bqk .bqv-cast img{animation:none!important}}
 /* フィニッシュ: 味方が手前・敵が奥。数字を画面の主役にする */
