@@ -34,12 +34,12 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   kaze_ga_soyogu:{marker:'kaze-ga-soyogu-v4',zero:209,beat:60000/118.88,levelRe:/const kazeGaSoyoguHellChart=mhChart\((\d+),/,gentle:true,drawers:false},
   // Against My Own Shadow(2026-10-13 社長「中くらいの HELL」)。拍は解析ファイル(authoring/against-my-own-shadow-v3-audio.json の timing)。
   // crosses は MASTER で両手の長押しが重なる所(10.72・39.23・94.24秒の2本目の始まり)
-  against_my_own_shadow:{marker:'against-my-own-shadow-v3',zero:2022.9,beat:419.1788,levelRe:/const againstMyOwnShadowHellChart=mhChart\((\d+),/,
+  against_my_own_shadow:{marker:'against-my-own-shadow-v3',zero:261.6,beat:419.3351,levelRe:/const againstMyOwnShadowHellChart=mhChart\((\d+),/,
     // 2026-10-13 社長「ヘル用に作り直して」: MASTER を土台にせず、曲の解析から作る(source:'audio')。交差は音から自動で選ぶ
     // crossDepth:-1(前 0.75): 94.2〜94.9秒の左手の空中スライドは、右手の地上スライドの真ん中を越えずに手前1レーン(レーン1.5)で止める。
     //   越えると、交わる所で帯を持ち替える遊び方では親指が空中と地上を入れ替えることになり押せない(テンポくんの bot・持ち替え --freeze 3 で
     //   93.61・94.24秒の2本が3種とも MISS。指を交差させる遊び方 --freeze 0 では MISS 0)。左右が入れ替わらなければ、どちらの遊び方でも押せる
-    source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1,drawers:false},
+    source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1,drawers:false,hellDensity:0.95},
   // ROSE(HANA・2026-10-18 社長「新曲。ショートとフルで両方作って。ヘルもありで」)。拍は解析ファイル(authoring/rose-v3-audio.json・rose-short-v3-audio.json の timing)。
   // 曲の解析から作る(source:'audio')。引き出し(R1〜R5)は曲の区切りを見て道具が使う/使わないを決める(出力に理由が出る)
   rose:{marker:'rose-v3',zero:2116,beat:480,levelRe:/const roseHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1},
@@ -72,8 +72,8 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   midnight_studio_short:{marker:'midnight-studio-short-v3',zero:1730,beat:405.49,levelRe:/const midnightStudioShortHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   hopes_and_dreams:{marker:'hopes-and-dreams-v3',zero:2057.8,beat:351.535,levelRe:/const hopesAndDreamsHellChart=mhChart\((\d+),/,source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   hopes_and_dreams_short:{marker:'hopes-and-dreams-short-v3',zero:1082.2,beat:349.243,levelRe:/const hopesAndDreamsShortHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
-  sparkling_pink_overture:{marker:'sparkling-pink-overture-v3',zero:1149,beat:283.019,levelRe:/const sparklingPinkOvertureHellChart=mhChart\((\d+),/,source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
-  seasons_of_a_little_plaza:{marker:'seasons-of-a-little-plaza-v3',zero:417.8,beat:353.971,levelRe:/const seasonsOfALittlePlazaHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,phrases:['L','ground','R','ground'],hellDensity:1.2},
+  sparkling_pink_overture:{marker:'sparkling-pink-overture-v3',zero:705.7,beat:273.9678,levelRe:/const sparklingPinkOvertureHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
+  seasons_of_a_little_plaza:{marker:'seasons-of-a-little-plaza-v3',zero:474.1,beat:353.2049,levelRe:/const seasonsOfALittlePlazaHellChart=mhChart\((\d+),/,source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,phrases:['L','ground','R','ground']},
   eiyuu_no_akashi:{marker:'eiyuu-no-akashi-v3',zero:1476.3,beat:371.422,levelRe:/const eiyuuNoAkashiHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   eiyuu_no_akashi_milktea:{marker:'eiyuu-no-akashi-milktea-v3',zero:2391.9,beat:312.321,levelRe:/const eiyuuNoAkashiMilkteaHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   // グルメレース(2026-11-18・新曲は基本 HELL あり)。64版は冒頭無音1秒足し済み(zero はずらし後の拍の頭)
@@ -81,7 +81,7 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   gourmet_race_dx:{marker:'gourmet-race-dx-v3',zero:424,beat:374.289,levelRe:/const gourmetRaceDxHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   dr_wily_stage_1:{marker:'dr-wily-stage-1-v3',zero:2377.8,beat:333.354,levelRe:/const drWilyStage1HellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   dr_wily_stage_1_okkussenman:{marker:'dr-wily-stage-1-okkussenman-v3',zero:2731.7,beat:333.532,levelRe:/const drWilyStage1OkkussenmanHellChart=mhChart\((\d+),/,source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,hellDensity:1.3},
-  erfolg:{marker:'erfolg-v3',zero:2453,beat:281.202,levelRe:/const erfolgHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
+  erfolg:{marker:'erfolg-v3',zero:195,beat:375.0,levelRe:/const erfolgHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,hellDensity:1.32},
   erfolg_piano:{marker:'erfolg-piano-v3',zero:2927,beat:365.813,levelRe:/const erfolgPianoHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   // 天翔る翼(2026-11-20)。hellDensity:1.2 は同日あっくん「MASTER に対して HELL が低すぎる」を受けて量を増やした分(付けないと Lv.52 で MASTER 48 と +4 しか開かず、ノーツ数も MASTER 未満だった)
   amakakeru_tsubasa:{marker:'amakakeru-tsubasa-v3',zero:18,beat:337.0787,levelRe:/const amakakeruTsubasaHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,hellDensity:1.2},
@@ -89,7 +89,7 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   beyond_the_same_sky_short:{marker:'beyond-the-same-sky-short-v3',zero:2058,beat:337.0787,levelRe:/const beyondTheSameSkyShortHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,hellDensity:1.4},
   desert_crown:{marker:'desert-crown-v3',zero:2392,beat:600.12,levelRe:/const desertCrownHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,hellDensity:1.6},
   // BRAND NEW SKY(2026-11-22・みゅあの曲・花の女3人のイベント)。段変えの上限(r1119-090)を守るため levelSettle を付ける
-  brand_new_sky:{marker:'brand-new-sky-v3',zero:438.1,beat:410.558,levelRe:/const brandNewSkyHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,levelSettle:true},
+  brand_new_sky:{marker:'brand-new-sky-v3',zero:1644.3,beat:412.1085,levelRe:/const brandNewSkyHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,levelSettle:true,hellDensity:0.6},
   // 全部必殺技でつ: HELL は空(スカイ)なし(2026-11-22 社長・台帳 r1119-109)。この道具で書いたあと空のノーツを同じ時刻・位置の地上へ下ろし、押さえ中の交差を位置だけで0に直した。
   //   --write し直すと空が戻るので、作り直すときは地上へ下ろす手順も通す(歯ごたえは曲の一覧の chartIntensityByDifficulty HELL:extreme)
   // 2026-11-23 作り直し(台帳 r1119-136・社長「スカイないぶんもっと難しく。ノーツ数増やして」): 書く先を -v4- の目印へ移した(旧の -v3- は残して使わない)。
@@ -101,7 +101,7 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   walkure_short:{marker:'walkure-short-v3',zero:1207,beat:370.3704,levelRe:/const walkureShortHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,hellDensity:0.78},
   battle_5:{marker:'battle-5-v3',zero:423.9,beat:352.94,levelRe:/const battle5HellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   battle_5_short:{marker:'battle-5-short-v3',zero:423.6,beat:352.943,levelRe:/const battle5ShortHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
-  kimimachi_loop:{marker:'kimimachi-loop-v3',zero:764.8,beat:360.038,levelRe:/const kimimachiLoopHellChart=mhChart\((\d+),/,source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,levelSettle:true},
+  kimimachi_loop:{marker:'kimimachi-loop-v3',zero:1218.6,beat:468.5184,levelRe:/const kimimachiLoopHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,levelSettle:true},
   kiss_mystery:{marker:'kiss-mystery-v3',zero:2245,beat:535.6665,levelRe:/const kissMysteryHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   kiss_mystery_short:{marker:'kiss-mystery-short-v3',zero:2245,beat:535.6665,levelRe:/const kissMysteryShortHellChart=mhChart\((\d+),/,source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   // 2026-11-26 社長(台帳 r1126-036)「Dear Santa は HELL だけ軽く」(Lv.60 前後): 拾う量を減らす(全編 0.8・ショート 0.73。付けないと Lv.73・75)
@@ -127,7 +127,7 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   sweet_trap_short:{marker:'sweet-trap-short-v3',zero:2072.6,beat:352.9412,levelRe:/const sweetTrapShortHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   // ネジは1本(2026-12-07・イッサ博士の新曲)
   neji_wa_ippon:{marker:'neji-wa-ippon-v3',zero:1477.5,beat:403.495,levelRe:/const nejiWaIpponHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
-  datte_sukidamon:{marker:'datte-sukidamon-v3',zero:910.3,beat:288.3922,levelRe:/const datteSukidamonHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,hellDensity:0.85},
+  datte_sukidamon:{marker:'datte-sukidamon-v3',zero:412.7,beat:289.9387,levelRe:/const datteSukidamonHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,hellDensity:0.85},
   matane_no_atode:{marker:'matane-no-atode-v3',zero:65.5,beat:516.9294,levelRe:/const mataneNoAtodeHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   make_room:{marker:'make-room-v3',zero:2147.7,beat:387.3117,levelRe:/const makeRoomHellChart=mhChart\((\d+),/,source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,hellDensity:0.85},
   // 2026-12-11 r1211-027 社長「ムー曲難易度の割に少し簡単かもね」→「もっと難しく」: variant 3→2・hellDensity 1→1.2(1.15 以上は同じ)・phrases は両手とも地上の小節を作らない(L・R・both)・precision は外す(小節の盛り上がりで地上へ戻さない)・曲の一覧の sustainScale HELL 0.3(長押しを減らしてその間をタップへ)
@@ -138,14 +138,14 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   evans:{marker:'evans-v3',zero:2135,beat:324.3682,levelRe:/const evansHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   // Toward the Stars, Paradise or Truth short ver.(hitoyakyuko・2026-10-19・新曲は基本 HELL あり)
   // 全曲ヘル(2026-10-21 社長「全曲ヘルを実装して」)。marker・track は rhythm-runtime-notes.js の RELEASED_MARKERS・RELEASED_TRACKS、拍の頭と1拍は解析の timing
-  mf_ichika_mix:{marker:'atsu-cup-theme-v3',track:'atsu_cup_theme',zero:40,beat:355.0296,levelRe:/const mfIchikaMixHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1},
+  mf_ichika_mix:{marker:'atsu-cup-theme-v3',track:'atsu_cup_theme',zero:236.1,beat:355.8066,levelRe:/const mfIchikaMixHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1,hellDensity:0.8},
   monster_hero:{marker:'monster-hero-v4',track:'monster_hero_theme',zero:206,beat:346.515,levelRe:/const monsterHeroHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1},
-  monster_hero_another:{marker:'monster-hero-theme-alt-v3',track:'monster_hero_theme_alt',zero:1268.3,beat:350.678,levelRe:/const monsterHeroAnotherHellChart=mhChart\((\d+),/,source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1},
+  monster_hero_another:{marker:'monster-hero-theme-alt-v3',track:'monster_hero_theme_alt',zero:563.8,beat:350.235,levelRe:/const monsterHeroAnotherHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,hellDensity:1.02},
   six_eternel_beat:{marker:'six-eternel-beat-v3',track:'six_eternel_beat',zero:562.4,beat:217.3992,levelRe:/const sixEternelBeatHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   six_eternel_remix:{marker:'six-eternel-remix-beat-v3',track:'six_eternel_remix_beat',zero:1452.6,beat:368.91,levelRe:/const sixEternelRemixHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   // 2026-10-21 社長「すてぃうぃずみーだけ上げる」(35ぐらい): 量を少し多めに拾う(hellDensity)
   stay_with_me:{marker:'pandora-boss-v3',track:'pandora_boss',zero:934,beat:468.75,levelRe:/const stayWithMeHellChart=mhChart\((\d+),/,source:'audio',variant:1,hellDensity:1.15,crosses:'auto',crossUpper:'mover',crossDepth:-1},
-  kiki_issen:{marker:'eiki-boss-v3',track:'eiki_boss',zero:188.4,beat:387.07,levelRe:/const kikiIssenHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1},
+  kiki_issen:{marker:'eiki-boss-v3',track:'eiki_boss',zero:1185.6,beat:388.8465,levelRe:/const kikiIssenHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   close_to_your_heart:{marker:'close-to-your-heart-v4',track:'close_to_your_heart',zero:570.5,beat:461.655,levelRe:/const closeToYourHeartHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   eiki_boss_remix:{marker:'eiki-boss-remix-v3',track:'eiki_boss_remix',zero:992.5,beat:389.196,levelRe:/const eikiBossRemixHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   pandora_boss_remix:{marker:'pandora-boss-remix-v3',track:'pandora_boss_remix',zero:452.7,beat:371.017,levelRe:/const pandoraBossRemixHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1},
@@ -156,9 +156,9 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   kindan_no_resistance:{marker:'kindan-no-resistance-v3',track:'kindan_no_resistance',zero:76.1,beat:333.339,levelRe:/const kindanNoResistanceHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   crossing_field:{marker:'crossing-field-v3',track:'crossing_field',zero:792.7,beat:335.2517,levelRe:/const crossingFieldHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   nothing_without_you:{marker:'nothing-without-you-v3',track:'nothing_without_you',zero:83.1,beat:309.271,levelRe:/const nothingWithoutYouHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1},
-  mou_hitotsu_no_sekai_e:{marker:'mou-hitotsu-no-sekai-e-v3',track:'mou_hitotsu_no_sekai_e',zero:384.1,beat:320,levelRe:/const mouHitotsuNoSekaiEHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1},
-  senjou_no_shippuu:{marker:'senjou-no-shippuu-v3',track:'senjou_no_shippuu',zero:321.3,beat:428.676,levelRe:/const senjouNoShippuuHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1},
-  makutsu_no_senritsu:{marker:'makutsu-no-senritsu-v3',track:'makutsu_no_senritsu',zero:38,beat:416.9475,levelRe:/const makutsuNoSenritsuHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1},
+  mou_hitotsu_no_sekai_e:{marker:'mou-hitotsu-no-sekai-e-v3',track:'mou_hitotsu_no_sekai_e',zero:837.5,beat:322.4253,levelRe:/const mouHitotsuNoSekaiEHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,hellDensity:1.1},
+  senjou_no_shippuu:{marker:'senjou-no-shippuu-v3',track:'senjou_no_shippuu',zero:454.9,beat:427.41,levelRe:/const senjouNoShippuuHellChart=mhChart\((\d+),/,source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1,hellDensity:1.1},
+  makutsu_no_senritsu:{marker:'makutsu-no-senritsu-v3',track:'makutsu_no_senritsu',zero:1104.0,beat:411.3008,levelRe:/const makutsuNoSenritsuHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   // 2026-10-21 社長「ざしてぃを60ぐらいまで下げる」: 量を0.78倍に(hellDensity)
   the_city_beneath_the_comets:{marker:'the-city-beneath-the-comets-v3',track:'the_city_beneath_the_comets',zero:1054.3,beat:351.976,levelRe:/const theCityBeneathTheCometsHellChart=mhChart\((\d+),/,source:'audio',variant:3,hellDensity:0.78,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   the_city_beneath_the_comets_full:{marker:'the-city-beneath-the-comets-full-v3',track:'the_city_beneath_the_comets_full',zero:2644.4,beat:358.4101,levelRe:/const theCityBeneathTheCometsFullHellChart=mhChart\((\d+),/,source:'audio',variant:3,hellDensity:0.69,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
@@ -170,7 +170,7 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   heroes_horizon:{marker:'heroes-horizon-v3',track:'heroes_horizon',zero:2122.5,beat:310.76,levelRe:/const mhNew_heroes_horizonHellChart=mhChart\((\d+),/,source:'audio',variant:1,hellDensity:0.92,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   sayonara_no_mae_ni:{marker:'sayonara-no-mae-ni-v3',track:'sayonara_no_mae_ni',zero:2196,beat:612.2449,levelRe:/const mhNew_sayonara_no_mae_niHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   burning_flower:require('./song-files/registry').readRegistry().hell.burning_flower,
-  freedom_dive:{marker:'freedom-dive-v3',track:'freedom_dive',zero:117,beat:270.0027,levelRe:/const freedomDiveHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1},
+  freedom_dive:{marker:'freedom-dive-v3',track:'freedom_dive',zero:188.0,beat:270.0027,levelRe:/const freedomDiveHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,hellDensity:1.2},
   only_my_railgun:{marker:'only-my-railgun-v3',track:'only_my_railgun',zero:152.9,beat:419.5804,levelRe:/const onlyMyRailgunHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   big_bridge_no_shitou:{marker:'big-bridge-no-shitou-v3',track:'big_bridge_no_shitou',zero:349.6,beat:337.6097,levelRe:/const bigBridgeNoShitouHellChart=mhChart\((\d+),/,source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   eiyuu_no_akashi:{marker:'eiyuu-no-akashi-v3',zero:1476.3,beat:371.422,levelRe:/const eiyuuNoAkashiHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
@@ -178,11 +178,11 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   rising_hope:{marker:'rising-hope-v3',track:'rising_hope',zero:551.7,beat:315.7895,levelRe:/const risingHopeHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   haruka:{marker:'haruka-v3',track:'haruka',zero:104,beat:300.06,levelRe:/const harukaHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   stay_with_me_short:{marker:'stay-with-me-short-v3',track:'stay_with_me_short',zero:968,beat:468.75,levelRe:/const stayWithMeShortHellChart=mhChart\((\d+),/,source:'audio',variant:0,hellDensity:0.9,crosses:'auto',crossUpper:'mover',crossDepth:-1},
-  kiki_issen_short:{marker:'kiki-issen-short-v3',track:'kiki_issen_short',zero:234.4,beat:387.0693,levelRe:/const kikiIssenShortHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1},
+  kiki_issen_short:{marker:'kiki-issen-short-v3',track:'kiki_issen_short',zero:1164.7,beat:388.8754,levelRe:/const kikiIssenShortHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   crazy_party_night:{marker:'crazy-party-night-v3',track:'crazy_party_night',zero:434.1,beat:468.777,levelRe:/const crazyPartyNightHellChart=mhChart\((\d+),/,source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   crazy_party_night_full:{marker:'crazy-party-night-full-v3',track:'crazy_party_night_full',zero:456,beat:468.7793,levelRe:/const crazyPartyNightFullHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   emerald_rush:{marker:'emerald-rush-v3',track:'emerald_rush',zero:487.8,beat:396.021,levelRe:/const emeraldRushHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1},
-  wrath_of_the_thorn_king:{marker:'wrath-of-the-thorn-king-v3',track:'wrath_of_the_thorn_king',zero:234,beat:424.0073,levelRe:/const wrathOfTheThornKingHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1},
+  wrath_of_the_thorn_king:{marker:'wrath-of-the-thorn-king-v3',track:'wrath_of_the_thorn_king',zero:1524.2,beat:423.0402,levelRe:/const wrathOfTheThornKingHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,hellDensity:1.1},
   monster:{marker:'monster-v3',track:'monster',zero:494,beat:444.4115,levelRe:/const monsterHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   monster_short:{marker:'monster-short-v3',track:'monster_short',zero:494,beat:444.4115,levelRe:/const monsterShortHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   // ANiMA・Journey(2026-10-21 社長「ジャーニーとアニマもヘル作って」)。拍の頭と1拍は authoring/<曲>-v3-audio.json の timing。見分けにくい形は山場もなし(mixedWindows なし)

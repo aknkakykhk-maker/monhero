@@ -511,7 +511,7 @@ const CHANGELOG_ALL_IDS = new Set(CHANGELOG_ENTRIES.map(entry => entry.id));
 // 本文の行が「■」で始まるときは、まとめた項目の中の見出し(元の項目の題)。見出しの字を返す(ほかは null)
 //   (2026-12-06 r1206-024 社長「似たジャンルはまとめたとこに書いたほうがいい」。同じ日・同じジャンルの項目を1件にまとめ、元の題を見出しに残す)
 const changelogItemHeading = (x) => (typeof x === 'string' && x.charAt(0) === '■' && x.length > 1 ? x.slice(1) : null);
-// 細かい直しの印(2026-12-23 社長「くだらないおしらせがけっこうあるよね」)。新しいお知らせの画面(51-news-board.jsx)では、その日の「細かい直し」1行にまとめ、NEW・赤い印・件数に数えない。
+// 細かい直しの印(2026-12-23 社長「くだらないおしらせがけっこうあるよね」)。お知らせの画面(51-news-board.jsx)では、NEW・赤い印・件数に数えず、その遊びの札の「前の更新」に並べる(2026-12-27 r1226-181)。
 //   今までの画面では、ふつうの項目と同じに出る。既読の保存も同じ
 const changelogIsMinor = entry => !!entry && entry.minor === true;
 const CHANGELOG_ID_OF_ALIAS = new Map();
@@ -1386,6 +1386,9 @@ const grantOutageCompensationGift = (gifts, now=Date.now()) => {
 // 【期限は付けない】受け取りそこねると取り返しがつかないので expiresAt を書かない。
 // 【項目は消さない】消すと、まだ受け取っていない端末へ再び配られてしまう。
 // 【IDは端末ごと】機種変すると別IDになり届かなくなる。届いたかは本人に確かめる。
+// 【これから足す物は playerMarks】ID をそのまま書かず、計算し直さないと戻せない印で見比べる(2026-12-27)。ID は約2.8兆通りしかなく、
+// ただのハッシュだと総当たりで戻せるので、デバッグ設定の合言葉と同じ PBKDF2 を使う。印は node tools/player-gift-mark.js で作る。
+// 計算に時間がかかるので、起動の途中ではなく、保存を読み終えた後で照らす(60 の playerMarks の useEffect)。印が空の間は、だれにも届かず計算もしない
 const PLAYER_COMPENSATION_GIFTS = [
   {
     id: 'gift_player_compensation_20260921_rebirth_xp',
@@ -1398,23 +1401,58 @@ const PLAYER_COMPENSATION_GIFTS = [
       { type:'diamond', amount:200000000 },
     ],
   },
+  {
+    id: 'gift_player_compensation_20261227_session_ticket',
+    markSalt: '81d064b699cb4ee3bcde9452f8597460',
+    playerMarks: [
+      '8237349e4f15e17f5024a7d3a21ea8e29530ce6e19c9920a92b95873ab8a8c46',
+      '5652f0dc5cbf6d5e448f8c1f762078a89fcc064779de16ae74fbfab89857567a',
+    ],
+    title: 'お詫びのしるし',
+    description: 'セッション券についてのお詫びです。ご迷惑をおかけしました。',
+    rewards: [
+      { type:'gameItem', itemId:'session_ticket', amount:1000 },
+    ],
+  },
 ];
 // PLAYER ID は大文字の決まった形で作っているが、読み違いを避けるため前後の空白と
 // 大小の違いは吸収して見比べる。値が無い・文字列でないときは空文字にする(=対象外)。
 const normalizePlayerIdForGift = (value) => (typeof value === 'string' ? value.trim().toUpperCase() : '');
-// 対象のPLAYER IDと一致したときだけ、まだ届いていないお詫びをギフト一覧の先頭へ足す。
+// PLAYER ID の印(16進64字)。計算できない端末では ''
+const PLAYER_GIFT_MARK_ITERATIONS = 200000;
+const playerGiftMark = async (playerId, salt) => {
+  const id = normalizePlayerIdForGift(playerId);
+  try {
+    const subtle = typeof crypto !== 'undefined' && crypto.subtle;
+    if (!id || !subtle || typeof TextEncoder === 'undefined' || !/^[0-9a-f]{32}$/.test(salt)) return '';
+    const key = await subtle.importKey('raw', new TextEncoder().encode(id), 'PBKDF2', false, ['deriveBits']);
+    const bits = await subtle.deriveBits({ name:'PBKDF2', hash:'SHA-256', salt:new Uint8Array(salt.match(/../g).map(h => parseInt(h, 16))), iterations:PLAYER_GIFT_MARK_ITERATIONS }, key, 256);
+    return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
+  } catch { return ''; }
+};
+// 印が合ったお詫びの id。もう届いている物・印が空の物は計算しない
+const markedPlayerGiftIds = async (gifts, playerId, defs=PLAYER_COMPENSATION_GIFTS) => {
+  const list = Array.isArray(gifts) ? gifts : [], ids = [];
+  for (const def of defs) {
+    if (!Array.isArray(def.playerMarks) || !def.playerMarks.length || list.some(item => item?.id === def.id)) continue;
+    const mark = await playerGiftMark(playerId, def.markSalt);
+    if (mark && def.playerMarks.includes(mark)) ids.push(def.id);
+  }
+  return ids;
+};
+// 対象のPLAYER IDと一致したとき(markedIds は、印が合った物の id)だけ、まだ届いていないお詫びをギフト一覧の先頭へ足す。
 // idが既にあれば足さないので、受取済み・未受取のどちらでも二重には届かない。
-const grantPlayerCompensationGifts = (gifts, playerId, now=Date.now()) => {
+const grantPlayerCompensationGifts = (gifts, playerId, now=Date.now(), markedIds=[]) => {
   const list = Array.isArray(gifts) ? gifts : [];
   const id = normalizePlayerIdForGift(playerId);
   if (!id) return { granted:false, gifts:list };
   const missing = PLAYER_COMPENSATION_GIFTS.filter(def =>
-    (Array.isArray(def.playerIds) ? def.playerIds : []).some(target => normalizePlayerIdForGift(target) === id)
+    ((Array.isArray(def.playerIds) ? def.playerIds : []).some(target => normalizePlayerIdForGift(target) === id) || markedIds.includes(def.id))
     && !list.some(item => item?.id === def.id));
   if (missing.length === 0) return { granted:false, gifts:list };
   const createdAt = new Date(now).toISOString();
-  // playerIds は配る相手を決めるためだけのもの。保存するギフトには持たせない
-  const added = missing.map(({ playerIds, ...def }) => ({ ...def, source:'compensation', rewards:def.rewards.map(r=>({...r})), createdAt, claimedAt:null }));
+  // playerIds・playerMarks は配る相手を決めるためだけのもの。保存するギフトには持たせない
+  const added = missing.map(({ playerIds, playerMarks, markSalt, ...def }) => ({ ...def, source:'compensation', rewards:def.rewards.map(r=>({...r})), createdAt, claimedAt:null }));
   return { granted:true, gifts:[...added, ...list] };
 };
 // ---------- モンヒロビート プレオープン記念 新規プレイヤーキャンペーン ----------
@@ -1570,6 +1608,11 @@ const grantGiftOnce = (gifts, gift, now = Date.now()) => {
   return { granted:true, gifts:[next, ...list] };
 };
 
+// 前に読んだ一覧(before)より後に届いて、いまの保存(latest)にだけ在る物。これから書く一覧(next)に在る id は除く
+const giftsArrivedSince = (before, latest, next) => {
+  const known = new Set([before, next].flatMap(list => (Array.isArray(list) ? list : [])).map(g => g?.id));
+  return (Array.isArray(latest) ? latest : []).filter(g => g && !known.has(g.id));
+};
 const normalizeGiftRewards = (gift) => {
   if (!gift || !Array.isArray(gift.rewards) || gift.rewards.length === 0) return null;
   const supported = Object.keys(GIFT_REWARD_LABELS);

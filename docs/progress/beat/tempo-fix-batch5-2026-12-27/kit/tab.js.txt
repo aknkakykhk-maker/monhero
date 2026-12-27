@@ -1,0 +1,4 @@
+// tab.js <曲,曲> [rhythm-mode.js] … お知らせ用: 曲ごとの Lv. とノーツ数
+const fs=require('fs'),vm=require('vm'),[ids,f='monster-hero/data/rhythm-mode.js']=process.argv.slice(2);
+const c=vm.runInNewContext(fs.readFileSync(f,'utf8')+'\n;({m:RHYTHM_SONGS,h:RHYTHM_HELL_CHARTS,b:RHYTHM_SONG_BEATS})',{});
+for(const id of ids.split(',')){const s=c.m.find(x=>x.songId===id),D={...s.difficulties,HELL:c.h[id]};console.log(id,'|',s.title||s.name,'|',s.version||s.versionLabel||'','|',Object.keys(D).map(d=>d+' Lv.'+D[d].level).join(' ／ '),'|',Object.values(D).map(d=>d.notes.length).join(' ／ '));}

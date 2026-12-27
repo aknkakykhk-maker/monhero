@@ -4,18 +4,19 @@
 // 「相棒」という呼び名は使わない)。コードの名前(rhythmBuddy…)は作りはじめのまま。
 // 保存は新しいキー RHYTHM_BUDDY_KEY だけ。マスモン本体の保存には触れない。セッション券の枚数は本体(60-app)が持ち、props で受け取る
 
-// 保存の窓口。読み書きは1本の列に並べ、同時に書いて片方が消えることを防ぐ。読むときは必ず正規化する
+// ---- 保存の窓口の作り(マスモンの RHYTHM_BUDDY_STORE・助手の RHYTHM_ASSIST_SESSION_STORE が使う) ----
+// 読み書きは1本の列に並べ、同時に書いて片方が消えることを防ぐ。読むときは必ず正規化する
 // 呼んだ1回を払う・返すときの保存。entries を全部書けたら true、1つでも書けなければ全部を前の値へ戻して 'save'
 const rhythmBuddySaveTogether = async (entries) => ((await saveStoredValuesOrRollback(entries, storeGet, msxSetOrThrow)) ? true : 'save');
-const RHYTHM_BUDDY_STORE = (() => {
-  let state = rhythmBuddyNormalize(null);
+const rhythmBuddyMakeStore = (storeKey, normalize) => {
+  let state = normalize(null);
   let kept = null; // 最後に読んだ・書いた中身。save が書けなかったとき、ここへ戻す
   let loaded = false;
   let chain = Promise.resolve();
   const listeners = new Set();
   const emit = () => listeners.forEach((fn) => { try { fn(state); } catch (_) { /* 画面側の失敗で保存を止めない */ } });
   const read = async () => {
-    try { kept = await storeGet(RHYTHM_BUDDY_KEY, null); state = rhythmBuddyNormalize(kept); } catch (_) { /* 読めなければ既定値のまま */ }
+    try { kept = await storeGet(storeKey, null); state = normalize(kept); } catch (_) { /* 読めなければ既定値のまま */ }
     loaded = true;
   };
   const api = {
@@ -34,9 +35,9 @@ const RHYTHM_BUDDY_STORE = (() => {
         if (!loaded) await read();
         const next = fn(state);
         if (!next) return;
-        out = rhythmBuddyNormalize(next);
+        out = normalize(next);
         state = out; kept = out;
-        try { await storeSet(RHYTHM_BUDDY_KEY, state); } catch (_) { /* 保存できなくても遊びは続ける */ }
+        try { await storeSet(storeKey, state); } catch (_) { /* 保存できなくても遊びは続ける */ }
         emit();
       });
       return chain.then(() => out);
@@ -50,8 +51,8 @@ const RHYTHM_BUDDY_STORE = (() => {
         if (!loaded) await read();
         const next = fn(state);
         if (!next) return;
-        const after = rhythmBuddyNormalize(next);
-        try { out = await saver([{ key: RHYTHM_BUDDY_KEY, before: kept, next: after }]); } catch (_) { out = 'save'; }
+        const after = normalize(next);
+        try { out = await saver([{ key: storeKey, before: kept, next: after }]); } catch (_) { out = 'save'; }
         if (out !== true) return;
         state = after; kept = after;
         emit();
@@ -61,7 +62,10 @@ const RHYTHM_BUDDY_STORE = (() => {
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };
   return api;
-})();
+};
+
+// マスモンの保存の窓口
+const RHYTHM_BUDDY_STORE = rhythmBuddyMakeStore(RHYTHM_BUDDY_KEY, rhythmBuddyNormalize);
 
 // ---- 呼んだ1回ごとの控え(2026-10-09・ユーザー指示「1曲も始まらなければ返す」。計算は 33-rhythm-buddy.jsx) ----
 // いまの起動の印。アプリを閉じて残った控え(ほかの起動のもの)と、いま部屋にいる子の控えを見分ける
@@ -83,6 +87,29 @@ const RHYTHM_BUDDY_REFUND_NOTE = (() => {
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };
 })();
+// 使ったときの一言「セッション券を1枚使いました(残り2枚)」。残りの枚数は画面が今の持ち物から出す。まとめて呼んだぶんは足して1行に(保存しない)
+const RHYTHM_BUDDY_USED_NOTE = (() => {
+  let note = null;
+  const listeners = new Set();
+  const live = () => (note && Date.now() < note.until ? note : null);
+  const emit = () => listeners.forEach((fn) => { try { fn(live()); } catch (_) { /* 画面側の失敗は無視 */ } });
+  return {
+    get: live,
+    add(n = 1) { const l = live(); note = { n: (l ? l.n : 0) + n, until: Date.now() + 6000 }; emit(); },
+    clear() { if (note) { note = null; emit(); } },
+    subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+  };
+})();
+const useRhythmBuddyUsedNote = (tickets) => {
+  const [note, setNote] = React.useState(() => RHYTHM_BUDDY_USED_NOTE.get());
+  React.useEffect(() => RHYTHM_BUDDY_USED_NOTE.subscribe(setNote), []);
+  React.useEffect(() => {
+    if (!note) return undefined;
+    const timer = setTimeout(() => setNote(RHYTHM_BUDDY_USED_NOTE.get()), Math.max(0, note.until - Date.now()) + 50);
+    return () => clearTimeout(timer);
+  }, [note]);
+  return note ? `セッション券を${note.n}枚使いました(残り${tickets}枚)` : '';
+};
 const useRhythmBuddyRefundNote = () => {
   const [note, setNote] = React.useState(() => RHYTHM_BUDDY_REFUND_NOTE.get());
   React.useEffect(() => RHYTHM_BUDDY_REFUND_NOTE.subscribe(setNote), []);
@@ -113,14 +140,23 @@ const rhythmBuddySettle = async (callId, how, refundTicket) => {
   const saved = await RHYTHM_BUDDY_STORE.save(
     (st) => { r = rhythmBuddySettleCall(st, callId, how, rhythmBuddyDayKey(Date.now())); return r ? r.next : null; },
     (entries) => (r.refund === 'ticket' && refundTicket ? refundTicket(1, entries) : rhythmBuddySaveTogether(entries)));
-  if (saved === 'save') { RHYTHM_BUDDY_SETTLE_LEFT.set(callId, how); return r.refund ? 'save' : ''; }
+  if (saved === 'save') {
+    RHYTHM_BUDDY_SETTLE_LEFT.set(callId, how);
+    // 席をゆずった分は、1曲始まっていても返す。起動し直したあとの片づけでも返るように、「始まった」の印を外しておく
+    if (how === 'bump') await RHYTHM_BUDDY_STORE.update((st) => rhythmBuddyUnmarkStarted(st, callId));
+    return r.refund ? 'save' : '';
+  }
   RHYTHM_BUDDY_SETTLE_LEFT.delete(callId);
   return saved !== true || (r.refund === 'ticket' && !refundTicket) ? '' : r.refund;
 };
 // アプリを閉じて残った控えを、起動ごとに一度だけ片づける(モンヒロビートの画面を開いたとき)。書けなければ、次に開いたときにもう一度
 let rhythmBuddyLeftoversDone = false;
-const rhythmBuddySettleLeftoversOnce = async (refundTicket) => {
+// 書けずに残っていた控えを、もう一度返す(画面を開いたとき・「空きを作る」を押したあと)
+const rhythmBuddySettleLeft = async (refundTicket) => {
   for (const [callId, how] of [...RHYTHM_BUDDY_SETTLE_LEFT]) RHYTHM_BUDDY_REFUND_NOTE.add(await rhythmBuddySettle(callId, how, refundTicket));
+};
+const rhythmBuddySettleLeftoversOnce = async (refundTicket) => {
+  await rhythmBuddySettleLeft(refundTicket);
   if (rhythmBuddyLeftoversDone) return;
   rhythmBuddyLeftoversDone = true;
   let r = null;
@@ -710,27 +746,23 @@ function RhythmBuddyListBar({ settings, onOpen, onChange }) {
 }
 // 並べ替え・種族・しぼりこみの設定の画面(バトル側と同じく、画面いっぱいに重ねる)
 function RhythmBuddyListSheet({ tab, settings, onChange, onTab, onClose }) {
-  const chip = (on) => `min-h-[48px] rounded-2xl text-sm font-black flex items-center justify-center gap-1 active:scale-95 ${on ? 'bg-lime-500 text-slate-950' : 'bg-slate-800 text-slate-300'}`;
+  const chip = 'mh-win-pick center';
   const toggle = (list, id) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
   const lineages = typeof dexMainLineages === 'function' ? dexMainLineages() : [];
   return (
-    <div data-rhythm-buddy-list-sheet className="fixed inset-0 z-[87000] flex flex-col" style={{ backgroundColor: 'rgba(2,6,23,0.98)', paddingTop: 'var(--mh-sa-top)' }}>
-      <div className="flex shrink-0 items-center gap-2 border-b border-white/10 p-4">
-        <h3 className="flex-1 text-base font-black text-white">並べ替え・絞り込み</h3>
-        <button type="button" aria-label="閉じる" onClick={onClose} className="min-h-[44px] min-w-[44px] rounded-full bg-white/5 text-lg font-black">✕</button>
-      </div>
-      <div className="flex shrink-0 gap-2 px-4 pt-3">
+    <ModalSheet title="並べ替え・絞り込み" stone="violet" place="bottom" size="buddy" zIndex={87000} onClose={onClose} dataProps={{ 'data-rhythm-buddy-list-sheet': '' }}>
+      <div className="mh-win-tabs">
         {[{ key: 'sort', label: '並べ替え' }, { key: 'lineage', label: '種族' }, { key: 'filter', label: '絞り込み' }].map((t) => (
-          <button key={t.key} type="button" onClick={() => onTab(t.key)} className={`min-h-[44px] flex-1 rounded-xl text-xs font-black active:scale-95 ${tab === t.key ? 'bg-lime-500 text-slate-950' : 'border border-slate-800 bg-slate-900 text-slate-400'}`}>{t.label}</button>
+          <button key={t.key} type="button" aria-pressed={tab === t.key} onClick={() => onTab(t.key)}>{t.label}</button>
         ))}
       </div>
-      <div className="mh-scroll min-h-0 flex-1 overflow-y-auto p-4" style={{ paddingBottom: 'calc(1rem + var(--mh-sa-bottom))' }}>
+      <div>
         {tab === 'sort' && (
           <div className="grid grid-cols-2 gap-2.5">
             {RHYTHM_BUDDY_SORTS.map((opt) => {
               const active = settings.sort === opt.key;
               return (
-                <button key={opt.key} type="button" onClick={() => onChange(active ? { dir: settings.dir === 'asc' ? 'desc' : 'asc' } : { sort: opt.key, dir: opt.firstDir })} className={chip(active)}>
+                <button key={opt.key} type="button" onClick={() => onChange(active ? { dir: settings.dir === 'asc' ? 'desc' : 'asc' } : { sort: opt.key, dir: opt.firstDir })} aria-pressed={active} className={chip}>
                   {opt.label}{active && <span>{settings.dir === 'asc' ? '▲' : '▼'}</span>}
                 </button>
               );
@@ -739,10 +771,10 @@ function RhythmBuddyListSheet({ tab, settings, onChange, onTab, onClose }) {
         )}
         {tab === 'lineage' && (
           <div>
-            <p className="mb-2.5 text-[10px] leading-relaxed text-slate-400">選んだ種族だけを表示します。並べ替え・絞り込みはそのまま効きます。</p>
+            <p className="mh-win-note small mb-2.5">選んだ種族だけを表示します。並べ替え・絞り込みはそのまま効きます。</p>
             <div className="grid grid-cols-2 gap-2.5">
               {[{ id: 'all', label: '全て' }, ...lineages.map((l) => ({ id: l.id, label: `${l.name}種` }))].map((opt) => (
-                <button key={opt.id} type="button" onClick={() => onChange({ lineage: opt.id })} className={chip(settings.lineage === opt.id)}>{opt.label}</button>
+                <button key={opt.id} type="button" onClick={() => onChange({ lineage: opt.id })} aria-pressed={settings.lineage === opt.id} className={chip}>{opt.label}</button>
               ))}
             </div>
           </div>
@@ -750,36 +782,36 @@ function RhythmBuddyListSheet({ tab, settings, onChange, onTab, onClose }) {
         {tab === 'filter' && (
           <div className="space-y-4">
             <section>
-              <h4 className="mb-1.5 text-[11px] font-black text-slate-300">一緒に遊んだか</h4>
+              <h4 className="mb-1.5 text-[13px] font-black">一緒に遊んだか</h4>
               <div className="grid grid-cols-3 gap-2">
-                {[{ id: 'all', label: '全て' }, { id: 'yes', label: '遊んだモンスター' }, { id: 'no', label: 'まだのモンスター' }].map((opt) => (
-                  <button key={opt.id} type="button" onClick={() => onChange({ played: opt.id })} className={chip(settings.played === opt.id)}>{opt.label}</button>
+                {[{ id: 'all', label: '全て' }, { id: 'yes', label: '遊んだ' }, { id: 'no', label: 'まだ' }].map((opt) => (
+                  <button key={opt.id} type="button" onClick={() => onChange({ played: opt.id })} aria-pressed={settings.played === opt.id} className={chip}>{opt.label}</button>
                 ))}
               </div>
             </section>
             <section>
-              <h4 className="mb-1.5 text-[11px] font-black text-slate-300">性格<small className="ml-1 font-bold text-slate-500">(何も選ばなければ全て)</small></h4>
+              <h4 className="mb-1.5 text-[13px] font-black">性格<small className="ml-1 text-[11px] font-bold opacity-80">(何も選ばなければ全て)</small></h4>
               <div className="grid grid-cols-2 gap-2">
                 {[...RHYTHM_BUDDY_TRAITS.map((t) => ({ id: t.id, label: t.label })), { id: 'none', label: 'まだ見えない' }].map((opt) => (
-                  <button key={opt.id} type="button" onClick={() => onChange({ traits: toggle(settings.traits, opt.id) })} className={chip(settings.traits.includes(opt.id))}>{opt.label}</button>
+                  <button key={opt.id} type="button" onClick={() => onChange({ traits: toggle(settings.traits, opt.id) })} aria-pressed={settings.traits.includes(opt.id)} className={chip}>{opt.label}</button>
                 ))}
               </div>
             </section>
             <section>
-              <h4 className="mb-1.5 text-[11px] font-black text-slate-300">今日の調子<small className="ml-1 font-bold text-slate-500">(何も選ばなければ全て)</small></h4>
+              <h4 className="mb-1.5 text-[13px] font-black">今日の調子<small className="ml-1 text-[11px] font-bold opacity-80">(何も選ばなければ全て)</small></h4>
               <div className="grid grid-cols-2 gap-2">
                 {RHYTHM_BUDDY_MOODS.map((mood) => (
-                  <button key={mood.id} type="button" onClick={() => onChange({ moods: toggle(settings.moods, mood.id) })} className={chip(settings.moods.includes(mood.id))}>
+                  <button key={mood.id} type="button" onClick={() => onChange({ moods: toggle(settings.moods, mood.id) })} aria-pressed={settings.moods.includes(mood.id)} className={chip}>
                     <RhythmBuddyMoodFace moodId={mood.id} size={20} />{mood.label}
                   </button>
                 ))}
               </div>
             </section>
-            <button type="button" onClick={() => onChange({ lineage: 'all', played: 'all', traits: [], moods: [] })} className="min-h-[44px] w-full rounded-xl bg-slate-700 text-sm font-black">絞り込みを全て外す</button>
+            <button type="button" onClick={() => onChange({ lineage: 'all', played: 'all', traits: [], moods: [] })} className="mh-win-btn w-full">絞り込みを全て外す</button>
           </div>
         )}
       </div>
-    </div>
+    </ModalSheet>
   );
 }
 // 一覧に、並べ替え・しぼりこみのバーと設定の画面をまとめて付ける

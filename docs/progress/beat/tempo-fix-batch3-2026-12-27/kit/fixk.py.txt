@@ -1,0 +1,10 @@
+import json,numpy as np,os
+S=json.load(open('songs.json'));f='c3-kiki_issen-154.2-300.json';d=json.load(open(f));s=np.array(d['s']);N=np.arange(len(s))
+a=int(np.argmin(abs(s-119500)));b=int(np.argmin(abs(s-154500)));pa=np.polyfit(N[a-40:a+1],s[a-40:a+1],1)[0];pb=np.polyfit(N[b:b+40],s[b:b+40],1)[0]
+print('前',round(60000/pa,2),'後',round(60000/pb,2),'間の平均',round(60000*(b-a)/(s[b]-s[a]),2),'拍',b-a,'±1拍なら',round(60000*(b-a-1)/(s[b]-s[a]),2),round(60000*(b-a+1)/(s[b]-s[a]),2))
+z=np.load('cache/'+os.path.basename(S['kiki_issen']['audio'])+'.npz');t,w=z['t'],z['w']
+x=(N[a:b+1]-a)/(b-a);h=(b-a);H=(2*x**3-3*x**2+1)*s[a]+(x**3-2*x**2+x)*h*pa+(-2*x**3+3*x**2)*s[b]+(x**3-x**2)*h*pb
+n=s.copy();n[a:b+1]=H;print('速さ',[round(60000/v,1) for v in np.diff(H)[::10]])
+for nm,q in(('追った拍',s),('つないだ拍',n)):
+    B=np.interp(t,q,N);m=(t>121000)&(t<153000);r=((B[m]*4+.5)%1-.5)*97;W=w[m];print(nm,'16分±12ms の重み',round(float(W[abs(r)<=12].sum()/W.sum()),3),'でたらめ',round(24/97,3),'位相ごと',[round(float(W[abs(((r-p+48.5)%97)-48.5)<=12].sum()/W.sum()),2) for p in range(-48,49,12)])
+d['s']=[round(float(v),1) for v in n];json.dump(d,open(f,'w'))

@@ -1,16 +1,42 @@
 // 窓の見た目の点検の場面の表(window-look-shoot.js が使う)。
 //   ok … 新しい部品へ替え終わった窓(window-look-check.js が見張る)
+//   fresh … 別の戦いの途中からは始められない場面(タクティクス)。見張りは新しいページで開く。写真も、ほかの戦いの場面と分けて撮る
 //   set … 本体の状態(useState の名前 → 値)/ run … ページの中で動かす関数(__mount で窓を組み立てて出す)/ before … 先に開く画面 / sel … 窓の根
 'use strict';
 const nav = (state, wait = 1200) => async (s) => { await s.page.evaluate((g) => window.__S.gameState[1](g), state); await s.page.waitForTimeout(wait); };
 const S = (id, name, o) => ({ id, name, ...o });
 // 見た目の点検の場面(visual-scenes.js)まで、人と同じボタンで進む。続けて同じ場所の窓を撮る時は、進み直さない
 const at = (id) => async (s) => { if (s.lookAt === id) return; s.lookAt = ''; const v = require('../browser/visual-scenes').SCENES.find((x) => x.id === id); await s.backHome(); await s.dismissOverlays(6); if (!(await v.go(s))) throw new Error(`${id} へ進めない`); await s.page.waitForTimeout(700); s.lookAt = id; };
+// 戦いの画面が出ていないと開かない窓: 前の場面のあとホームへ戻っていたら、続きの戦いへ戻す(状態だけ)
+const inFight = (id) => async (s) => { await at(id)(s); await s.page.evaluate(() => { if (__S.runStage && __S.runStage[0] && __S.gameState[0] !== __S.runStage[0]) __S.gameState[1](__S.runStage[0]); }); await s.page.waitForTimeout(500); };
 // 魂格・超越まで育てた子で、その画面を開く(状態だけ。保存はしない)。使う道具は window-look-shoot.js の種に入っている
 const grown = (state) => async (s) => { await s.page.evaluate((g) => {
   __S.masuMons[1]((l) => l.map((m) => (m.id === 'shot-0' ? { ...m, soulRankStage: 2, soulPointMaxReachedLevel: 560, soulPointBonus: 3, soulTraitLevels: { critRate: 3 }, levelCap: 700, transcended: true, transcendPoints: 24, transcendStatPoints: { hp: 6, atk: 4, def: 0, guts: 0 } } : m)));
   __S.masuMonDetail[1]({ ...__S.masuMons[0].find((m) => m.id === 'shot-0') }); __S.gameState[1](g);
 }, state); await s.page.waitForTimeout(1300); };
+// レイド画面は、場面ごとにホームから入り直す(場面の始めにホームへ戻されるため)
+const raidTop = async (s) => { s.lookAt = ''; await at('raid-top')(s); };
+// レイドのランキングに並べる仮の記録(にせの Supabase の表に入れるだけ。自分は4位)
+const raidRanks = async (s) => {
+  const me = await s.page.evaluate(() => ensureBreederId()), t = s.supabase.tables;
+  const names = ['あかつき', 'ルナ', 'マックス', '', 'コタロウ', 'あいうえおかきくけこ', 'そら', 'ミント', 'ゆず', 'かえで', 'はやて', 'ポン太'], ids = names.map((_n, i) => (i === 3 ? me : `look-raid-${i}`));
+  const rows = ids.map((id, i) => ({ event_id: 'raid_xmas_2026', kind: 'a', tier: 1, breeder_id: id, total_damage: Math.round(12345678 / (1 + i * 0.35)), max_damage: Math.round(1234567 / (1 + i * 0.2)), last_hit_at: `2026-12-20T00:00:${10 + i}Z` }));
+  for (const name of ['raid_jack_contributions', 'raid_jack_a_ranking', 'raid_jack_b_ranking', 'raid_jack_max_hit_ranking', 'raid_jack_max_hit_by_tier', 'raid_jack_source_ranking', 'raid_jack_source_by_tier']) t.set(name, rows);
+  t.set('breeder_profiles', ids.map((id, i) => ({ breeder_id: id, user_name: names[i] || 'モンヒロくん', icon: '', profile_frame: '' })));
+  await s.page.evaluate(() => ensureBreederProfiles('look', { force: true }));
+  await raidTop(s);
+};
+// レイドの結果に出す仮の数(状態だけ。送らない)
+const raidResultKit = () => { window.raidResult = (o) => ({ ev: 'xmas', kind: 'a', tierIndex: 1, tierName: raidXmasTierAt('a', 1).name, reason: 'turns', damage: 234567, defeated: false, turns: 10, levelUps: 3, growths: 9, outcome: 'sent', opened: false, eventId: RAID_XMAS_EVENT.id, lifeLeft: 16005433, quickAward: null, hitId: 'look', ...o }); };
+// AIコピーの手札(部品に仮の札を渡すだけ)
+const copyHand = (n) => `(() => { const cards = [['モッチ砲', 20], ['ガード', 10], ['ものすごく長い名前の固有技ぶっとびモッチ砲', 45], ['気合いをためる', 0], ['頭突き', 15]].slice(0, ${n}).map(([name, guts], i) => ({ uid: 'look-' + i, id: 'c' + i, name, guts })); __mount(() => React.createElement(SorashidoCopyHandSheet, { open: true, copyName: 'モッチー', turnsLeft: 2, cards, nextCard: cards[2], guts: 120, maxGuts: 180, onClose() {} })); })()`;
+// 曲えらびは、場面ごとに入り直す(場面の始めにホームへ戻されるため)。報酬と一覧は仮の中身
+const beatSongs = async (s) => { s.lookAt = ''; await at('beat-songs')(s); await s.page.evaluate(() => {
+  window.prizeKit = (won) => ({ event: { id: 'look', kind: 'weekly', name: '第12回 週間ランキング', startMs: Date.parse('2026-12-14T05:00:00+09:00'), endAt: '2026-12-21T04:00:00+09:00' }, prizes: won ? [{ divisionId: 'a', rank: 3, reward: { kind: 'heroProofShard', count: 40, psyche: 1000, gold: 50000, beatPoint: 300 } }] : [], participation: { plays: 24, count: 10, gold: 5000, psyche: 100, beatPoint: 50 } });
+  window.buddyKit = (tab) => __mount(() => React.createElement(RhythmBuddyListSheet, { tab, settings: { sort: 'level', dir: 'desc', lineage: 'all', played: 'yes', traits: [], moods: [], view: 'card' }, onChange() {}, onTab() {}, onClose() {} })); }); };
+const hellEnd = async (s) => s.page.evaluate(() => __S.rhythmHellGuide[1](null));
+const beatOptions = async (s) => { await beatSongs(s); await s.page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && /^設定$/.test((x.innerText || '').trim())); if (b) b.click(); }); await s.page.waitForTimeout(1500); };
+const partnerFx = () => __mount(() => React.createElement(AssistantPartnerUnlockFx, { who: assistantById('dora'), cardName: assistantPartnerCardName('dora'), line: assistantPartnerUnlockLine('dora'), effects: ASSISTANT_PARTNER_UNLOCK_EFFECTS, onChoose() {}, onLater() {} }));
 const SCENES = [
   // ---- 共通の窓(手本) ----
   S('confirm', '共通の確認(askConfirm)', { ok: true, set: { confirmRequest: { title: 'この部屋を出ますか？', message: '出ると、いまの並びは元に戻せません。', confirmLabel: '出る', resolve: null } } }),
@@ -35,7 +61,7 @@ const SCENES = [
   S('login-list', 'ギフト → ログインボーナス一覧', { set: { showLoginBonusList: true } }),
   S('login-pop', 'ログインボーナス', { ok: true, run: () => { __S.loginBonusGuideBusy && __S.loginBonusGuideBusy[1](false); __S.loginBonusPopup[1]({ day: 3, rewards: [{ type: 'diamond', amount: 3000 }] }); }, after: async (s) => s.page.evaluate(() => __S.loginBonusPopup[1](null)) }),
   // ---- 助手の案内 ----
-  S('guide-start', '初めての案内', { set: { tutorialStep: 1 } }),
+  S('guide-start', '初めての案内', { ok: true, set: { tutorialStep: 1 } }),
   S('guide-advice', 'ワンポイントアドバイス', { ok: true, set: { dailyMasuAdvice: { debugCount: null, eligible: true } } }),
   S('guide-battle', 'バトルのれんしゅうの案内', { ok: true, set: { battleTutorialStep: 0 } }),
   S('guide-quick', '画面の案内(1回だけ)', { ok: true, sel: '[data-quick-guide-panel]', run: () => __mount(() => React.createElement(QuickGuideOverlay, { guideId: 'x', pages: Object.keys(ASSISTANT_QUICK_GUIDE_LINES.mua).slice(0, 2).map((id) => ({ id })), assistant: ASSISTANTS[0] || ASSISTANTS.mua, callName: 'モンヒロくん', onDone() {}, onGoAutoSettings() {} })) }),
@@ -43,6 +69,12 @@ const SCENES = [
   S('guide-friend', 'フレンド申請のお知らせ', { ok: true, says: 1, run: () => __mount(() => React.createElement(HomeFriendRequestNotice, { activeAssistant: ASSISTANTS[0] || ASSISTANTS.mua, count: 2, names: ['テスト', 'テスト2'], onOpen() {}, onLater() {} })) }),
   S('guide-update', '新しいお知らせの一覧', { ok: true, run: () => __mount(() => React.createElement(HomeUpdateGuideBundle, { activeAssistant: ASSISTANTS[0] || ASSISTANTS.mua, assistantBondLevelNow: 3, assistantCallStyle: 'kun', breederName: 'モンヒロくん', selectedAssistantId: 'mua', updateGuideQueue: [{ id: 'a', title: '大型アップデート！ ゲームが新しい見た目に', pages: ['画面が新しくなったよ♪'] }, { id: 'b', title: '技の演出を強化', pages: ['技が派手になったよ♪'] }], openUpdateGuideDetail() {}, dismissUpdateGuideAll() {} })) }),
   S('guide-monsuc', 'みゅあからのお知らせ(モンサクの話の埋め合わせ)', { ok: true, set: { monsucStorySkip: { skippedAt: 1, shownAt: 0 } } }),
+  // ---- お話を読む窓 ----
+  S('story', 'お話(助手だけ)', { ok: true, sel: '[data-event-story]', wait: 2600, set: { eventReplay: { id: 'kiki_intro', step: 1, live: true, opened: true } } }),
+  S('story-guest', 'お話(上に話し手)', { ok: true, sel: '[data-event-story]', wait: 2600, set: { eventReplay: { id: 'halloween_night_2026_part1', step: 4, live: true, opened: true } } }),
+  S('story-mon', 'お話(モンスターの絵)', { ok: true, sel: '[data-event-story]', wait: 2600, set: { eventReplay: { id: 'pandora_wings_2026_ep3', step: 6, live: true, opened: true } } }),
+  S('story-xmas', 'お話(全身の絵)', { ok: true, sel: '[data-event-story]', wait: 2600, set: { eventReplay: { id: 'raid_xmas_story_3', step: 4, live: true, opened: true } } }),
+  S('story-end', 'お話(最後の行)', { ok: true, sel: '[data-event-story]', wait: 2600, set: { eventReplay: { id: 'kiki_intro', step: 99, live: true, opened: true } } }),
   // ---- M/B管理 ----
   S('mb-sort', 'M/B管理 → 並べ替え・表示設定', { before: nav('MASUMON_LIST'), set: { showSortFilterModal: true } }),
   S('mb-ticket-pick', 'M/B管理 → アイテムを使う相手', { ok: true, before: nav('MASUMON_LIST'), set: { pendingItemUse: 'training_ticket' } }),
@@ -87,14 +119,10 @@ const SCENES = [
   S('skip-info', 'クイック → スキップの説明', { ok: true, run: () => __S.skipInfoItemId[1]((BREEDER_MARKET_ITEMS.find((i) => /スキップ/.test(i.name)) || {}).id), after: async (s) => s.page.evaluate(() => __S.skipInfoItemId[1](null)) }),
   S('wave', '難易度 → 全WAVE詳細', { ok: true, before: nav('DIFFICULTY_SELECT'), set: { showWaveDetails: true } }),
   S('extreme-rule', '極限 → ルール詳細', { ok: true, before: nav('EXTREME_DIFFICULTY_SELECT'), run: () => __S.extremeRuleDetail[1](ALL_EXTREME_DIFFICULTIES[0].id), after: async (s) => s.page.evaluate(() => __S.extremeRuleDetail[1](null)) }),
-  S('party-rank', 'ランキング → 編成の詳しい情報', { run: () => __S.rankingPartyDetail[1]({ userName: 'テスト', level: 12, score: 12345, party: [{ id: 'Mocchi', name: 'モッチー' }], hero: 'Mocchi' }), after: async (s) => s.page.evaluate(() => __S.rankingPartyDetail[1](null)) }),
-  S('mon-rank', 'ランキング → モンスターの詳細(出せない時)', { set: { rankingMonsterDetail: { id: 'none' } } }),
+  S('party-rank', 'ランキング → 編成の詳しい情報', { ok: true, run: () => __S.rankingPartyDetail[1]({ userName: 'モンヒロくん', level: 128, score: 1234567890, hero: 'モッチー', party: [['Mocchi', 'モッチー', 'hero'], ['Suezo', 'あいうえおかきくけこさし', ''], ['Ham', 'ハム', ''], ['Golem', 'ゴーレム', '']].map(([id, name, role], i) => ({ id, name, role, colors: [], bondLevel: 40 + i, detail: i < 3 ? {} : null })) }), after: async (s) => s.page.evaluate(() => __S.rankingPartyDetail[1](null)) }),
+  S('mon-rank', 'ランキング → モンスターの詳細(出せない時)', { ok: true, set: { rankingMonsterDetail: { id: 'none' } } }),
   S('regist', 'マスモンとして登録', { run: () => __mount(() => React.createElement(MasuRegisterModal, { mon: ALL_PLAYER_MONSTERS.Mocchi, hero: ALL_PLAYER_MONSTERS.Mocchi, masuNameInput: 'モッチー', setMasuNameInput() {}, setMasuRegisterOpen() {} })) }),
   // ---- モンヒロビート ----
-  S('beat-hell', '曲えらび → HELL の遊び方', { run: () => __mount(() => React.createElement(RhythmHellGuide, { pageIndex: 0, onPage() {}, onClose() {} })) }),
-  S('beat-prize', '週間ランキングの報酬', { run: () => __mount(() => React.createElement(RhythmEventRewardModal, { prize: { event: { id: 'x', kind: 'weekly', name: '第1回 週間ランキング' }, prizes: [], participation: { rewards: [{ type: 'diamond', amount: 3000 }] } }, onClaim() {}, claiming: false })) }),
-  S('beat-buddy-sort', 'マスモンの一覧 → 並べ替え・絞り込み', { run: () => __mount(() => React.createElement(RhythmBuddyListSheet, { tab: 'sort', settings: {}, onChange() {}, onTab() {}, onClose() {} })) }),
-  S('beat-lyric', '歌詞カードを大きく見る', { run: () => __mount(() => React.createElement(RhythmLyricZoomView, { src: 'images/title.webp', onClose() {} })) }),
   // ---- MFバトルカード ----
   S('card-teaser', 'MFバトルカード 近日公開', { run: () => __mount(() => React.createElement(CardBattleTeaser, { onClose() {} })) }),
   S('card-void', '対戦 → この試合は続けられません', { run: () => __mount(() => React.createElement(CardPvpVoidDialog, { onExit() {} })) }),
@@ -114,8 +142,13 @@ const SCENES = [
   S('card-result', '対戦の結果 → 下のボタン', { before: at('card-top'), run: () => {
     __S.result[1]({ demo: true, outcome: 'win', reward: 10, opened: null, saved: true, who: 'mua', level: 'normal', loops: 1, quick: null, facts: {}, talk: null, replay: 'look' }); __S.view[1]('result');
   }, after: async (s) => { await s.page.evaluate(() => __S.view[1]('top')); s.lookAt = ''; } }),
-  S('raid-reward', 'レイド → 報酬一覧', { run: () => __mount(() => React.createElement(RaidJackRewardList, { onClose() {}, claimed: {} })) }),
-  S('atsu', 'あつ～る', { run: () => __mount(() => React.createElement(AtsutoolOverlay, { onClose() {} })) }),
+  S('raid-reward', 'レイド → 報酬一覧', { ok: true, before: raidTop, sel: '[data-raid-jack-reward-list]', run: () => document.querySelector('[data-raid-jack-reward-list-open-top]').click(), after: async (s) => s.page.evaluate(() => { const b = document.querySelector('[data-raid-jack-reward-close]'); if (b) b.click(); }) }),
+  S('raid-reward-gs', 'レイド → 報酬一覧(グランドスラム)', { ok: true, before: raidTop, sel: '[data-raid-jack-reward-list]', run: () => { document.querySelector('[data-raid-jack-reward-list-open-top]').click(); setTimeout(() => document.querySelectorAll('[data-raid-jack-reward-list] [data-raid-mode-switch] button')[1].click(), 300); }, after: async (s) => s.page.evaluate(() => { const b = document.querySelector('[data-raid-jack-reward-close]'); if (b) b.click(); }) }),
+  S('raid-ranking', 'レイド → ランキング', { ok: true, before: raidRanks, sel: '[data-raid-jack-ranking-list]', wait: 2000, run: () => document.querySelector('[data-raid-jack-ranking-open]').click(), after: async (s) => s.page.evaluate(() => { const b = document.querySelector('[data-raid-jack-ranking-close]'); if (b) b.click(); }) }),
+  S('raid-ranking-max', 'レイド → ランキング(1戦の最大ダメージ)', { ok: true, before: raidRanks, sel: '[data-raid-jack-ranking-list]', wait: 2000, run: () => { document.querySelector('[data-raid-jack-ranking-open]').click(); setTimeout(() => document.querySelector('[data-raid-jack-ranking-kind=max]').click(), 300); }, after: async (s) => s.page.evaluate(() => { const b = document.querySelector('[data-raid-jack-ranking-close]'); if (b) b.click(); }) }),
+  S('raid-result', 'レイドの結果(バトル)', { ok: true, before: async (s) => { await s.page.evaluate(raidResultKit); }, sel: '[data-raid-jack-result]', wait: 5500, run: () => __S.raidJackResult[1](raidResult({})), after: async (s) => s.page.evaluate(() => __S.raidJackResult[1](null)) }),
+  S('raid-result-win', 'レイドの結果(倒した・クイック周回ぶんつき)', { ok: true, before: async (s) => { await s.page.evaluate(raidResultKit); }, sel: '[data-raid-jack-result]', wait: 5500, run: () => __S.raidJackResult[1](raidResult({ reason: 'defeated', defeated: true, opened: true, lifeLeft: 0, turns: 7, quickAward: { loops: 12, xp: 34560, gold: 7200, bond: 480, psyche: 24, shard: 2 } })), after: async (s) => s.page.evaluate(() => __S.raidJackResult[1](null)) }),
+  S('raid-result-beat', 'レイドの結果(モンヒロビート)', { ok: true, before: async (s) => { await s.page.evaluate(raidResultKit); }, sel: '[data-raid-jack-result]', wait: 5500, run: () => __S.raidJackResult[1](raidResult({ way: 'rhythm', reason: 'rhythm', songName: 'モンスターヒーロー', difficultyName: 'HARD', score: 987654, lifeBefore: 16240000, lifeLeft: 16005433, lifeMax: 30000000 })), after: async (s) => s.page.evaluate(() => __S.raidJackResult[1](null)) }),
   S('stamp', 'マイスタンプ', { run: () => __mount(() => React.createElement(MultiStampEditor, { onClose() {} })) }),
   // ---- 起動の紹介・告知(1件) ----
   S('guide-notice', 'アップデートのお知らせ(1件)', { ok: true, says: 1, run: () => __S.updateGuideQueue[1]([{ id: 'look-x', title: '大型アップデート！ ゲームが新しい見た目に', pages: ['ホームも、バトルも、マーケットも、ぜんぶ新しい見た目になったよ♪ いっしょに見に行こ！', '2つ目のお話だよ'], destination: 'MARKET', buttonLabel: '見に行く' }]), after: async (s) => s.page.evaluate(() => __S.updateGuideQueue[1]([])) }),
@@ -123,17 +156,26 @@ const SCENES = [
   S('intro-momo', 'ももすけの紹介', { ok: true, set: { momosukeIntroStep: 0 } }),
   S('guide-unlock', '助手が増えたお知らせ(吹き出しの説明)', { ok: true, run: () => __mount(() => React.createElement(AssistantGuideSheet, { who: ASSISTANTS[0] || ASSISTANTS.mua, title: '新しい助手に会えるようになりました', count: '1 / 2', say: assistantGuideText('新しい助手に会えるようになったよ♪'), actions: [{ label: '次へ', kind: 'go', onClick() {} }] })) }),
   S('assistant-help', '助手の説明(?)', { ok: true, before: at('home-assistant-help'), sel: '[data-assistant-help-sheet]', after: async (s) => { await s.page.evaluate(() => { const b = document.querySelector('[data-assistant-help-close]'); if (b) b.click(); }); s.lookAt = ''; } }),
-  S('partner', 'NEW PARTNER(助手になりました)', { run: () => __mount(() => React.createElement(AssistantPartnerUnlockFx, { who: assistantById('dora'), line: 'よろしくな！', effects: [], onChoose() {}, onLater() {} })) }),
+  S('partner-line', '助手が加わる演出(立ち絵と一言)', { sel: '[data-assistant-partner-fx]', wait: 3200, run: partnerFx }),
+  S('partner', '助手が加わる演出(できるようになったこと)', { sel: '[data-assistant-partner-fx]', wait: 4400, run: () => { window.partnerFx(); setTimeout(() => document.querySelector('[data-assistant-partner-fx]').click(), 3200); } , before: async (s) => { await s.page.evaluate(`window.partnerFx = ${partnerFx}`); } }),
   S('peer-album', '助手どうしの思い出アルバム', { run: () => __mount(() => React.createElement(AssistantPeerAlbum, { pair: ['mua', 'kiki'], onClose() {}, onReplay() {} })) }),
-  S('life-item', '助手ライフの初めての贈り物', { run: () => __mount(() => React.createElement(AssistantLifeItemIntro, { peerItems: { cookie: 1 } })) }),
+  S('life-item', '助手ライフの初めての贈り物', { ok: true, run: () => { localStorage.removeItem(ASSISTANT_LIFE_ITEM_INTRO_KEY); assistantLifeItemIntroArm(); __mount(() => React.createElement(AssistantLifeItemIntro, { peerItems: { [ASSISTANT_LIFE_ITEM_KINDS[0].kind]: 1 } })); } }),
   S('rank-detail', 'プロフィール → ランクごとのごほうび', { ok: true, run: () => __mount(() => React.createElement(PlayerRankDetail, { kind: 'beat', xp: 1200, rewardsOf: () => [], how: '演奏すると上がります', onClose() {} })) }),
   S('clock', '時計 → 時刻表示', { ok: true, set: { formatOpen: true } }),
   S('soul-up', 'M/B管理 → 研究所', { run: () => __mount(() => React.createElement(MonsterLabScreen, { onClose() {}, onOpenDex() {} })) }),
   // ---- 曲えらび(実際の画面の中) ----
-  S('beat-sort', '曲えらび → 並べ替え', { before: at('beat-songs'), set: { sortOpen: true } }),
-  S('beat-genre', '曲えらび → ジャンル', { before: at('beat-songs'), set: { genreOpen: true } }),
-  S('beat-art', '曲えらび → ジャケットを大きく見る', { before: at('beat-songs'), set: { artZoom: true } }),
-  S('beat-ask', '曲えらび → 曲を買いますか？', { before: at('beat-songs'), run: () => { __S.buyAsk[1](Object.assign({}, RHYTHM_SONGS[0])); }, after: async (s) => s.page.evaluate(() => __S.buyAsk[1](null)) }),
+  S('beat-sort', '曲えらび → 並べ替え', { before: beatSongs, set: { sortOpen: true } }),
+  S('beat-genre', '曲えらび → ジャンル', { before: beatSongs, set: { genreOpen: true } }),
+  S('beat-hell', '曲えらび → HELL の遊び方', { ok: true, before: beatSongs, run: () => __S.rhythmHellGuide[1]({ page: 0 }), after: hellEnd }),
+  S('beat-hell-last', '曲えらび → HELL の遊び方(最後)', { ok: true, before: beatSongs, run: () => __S.rhythmHellGuide[1]({ page: 99 }), after: hellEnd }),
+  S('beat-prize', '週間ランキングの報酬', { ok: true, before: beatSongs, run: () => __mount(() => React.createElement(RhythmEventRewardModal, { prize: prizeKit(true), onClaim() {}, claiming: false })) }),
+  S('beat-prize-join', '週間ランキングの報酬(参加だけ)', { ok: true, before: beatSongs, run: () => __mount(() => React.createElement(RhythmEventRewardModal, { prize: prizeKit(false), onClaim() {}, claiming: false })) }),
+  S('beat-buddy-sort', 'マスモンの一覧 → 並べ替え', { ok: true, before: beatSongs, run: () => buddyKit('sort') }),
+  S('beat-buddy-filter', 'マスモンの一覧 → 絞り込み', { ok: true, before: beatSongs, run: () => buddyKit('filter') }),
+  S('beat-ask', '曲えらび → 曲を買いますか？', { ok: true, before: beatSongs, run: () => __S.buyAsk[1](RHYTHM_SONGS.find((s) => rhythmSongPrice(s.songId) > 0 && rhythmSongBundleSongs(s.songId).length > 1) || RHYTHM_SONGS.find((s) => rhythmSongPrice(s.songId) > 0)), after: async (s) => s.page.evaluate(() => __S.buyAsk[1](null)) }),
+  S('beat-leave', 'オプション → 変更が保存されていません', { ok: true, before: beatOptions, set: { leaveAsk: true } }),
+  S('beat-art', '曲えらび → ジャケットを大きく見る', { before: beatSongs, sel: '[data-rhythm-song-art-modal]', set: { artZoom: true } }),
+  S('beat-lyric', 'ジャケットを原寸で見る', { before: beatSongs, sel: '[data-rhythm-song-lyric-full]', run: () => { __S.artZoom[1](true); setTimeout(() => document.querySelector('[data-rhythm-song-art-open]').click(), 400); }, after: async (s) => s.page.evaluate(() => { __S.lyricFull[1](null); __S.artZoom[1](false); }) }),
   S('beat-rank', '曲えらび → 全国ランキング', { before: at('beat-ranking') }),
   // ---- 戦いの中 ----
   S('fight-menu', 'バトル → 設定(歯車)', { before: at('battle-play'), set: { showBattleMenu: true } }),
@@ -144,10 +186,25 @@ const SCENES = [
   S('fight-enemy-many', 'バトル → 敵を解析(技の多い敵)', { ok: true, before: at('battle-play'), sel: '.mh-msheet', run: () => { __S.waveScanPreview[1]({ enemy: { ...__S.enemy[0], difficulty: 'GOD' }, wave: 1, difficulty: 'GOD', mode: TACTICS_BATTLE_MODES[0] }); }, after: async (s) => s.page.evaluate(() => __S.waveScanPreview[1](null)) }),
   S('fight-enemy-more', 'バトル → 敵を解析(技の多い敵・下へ送った所)', { before: at('battle-play'), sel: '.mh-msheet', run: () => { __S.waveScanPreview[1]({ enemy: { ...__S.enemy[0], difficulty: 'GOD' }, wave: 1, difficulty: 'GOD', mode: TACTICS_BATTLE_MODES[0] }); setTimeout(() => { const b = document.querySelector('.mh-msheet-bd'), a = document.querySelectorAll('.mh-scan-acts>details')[2]; b.scrollTop = a.offsetTop - 60; }, 500); }, after: async (s) => s.page.evaluate(() => __S.waveScanPreview[1](null)) }),
   S('fight-hero', 'バトル → 勇者モンのステータス', { ok: true, before: at('battle-play'), set: { showHeroInfo: true } }),
-  S('fight-bgm', 'バトル → BGM・音量', { before: at('battle-play'), set: { showAutoBgmPicker: true } }),
+  S('fight-bgm', 'バトル → BGM・音量', { ok: true, before: inFight('battle-play'), set: { showAutoBgmPicker: true } }),
   S('fight-quit', 'バトル → 降参しますか？(戦いの上)', { before: at('battle-play'), set: { showQuitConfirm: true } }),
   S('fight-skill', 'バトル → 技を選ぶ', { ok: true, before: at('battle-play'), sel: '.mh-msheet', run: () => { const h = __S.hand[0], i = Math.max(0, h.findIndex((c) => ['atk', 'range_atk', 'unique'].includes(c.type))); __S.skillPicker[1]({ handIndex: i }); }, after: async (s) => s.page.evaluate(() => __S.skillPicker[1](null)) }),
-  S('fight-busy', 'バトル → クリア結果を処理中', { before: at('battle-play'), set: { resultProcessing: true } }),
+  S('fight-ex', 'バトル → EXスキル', { ok: true, fresh: true, before: inFight('tactics-play'), sel: '[data-tactics-ex-panel]', set: { exPanelSlot: 0 } }),
+  S('fight-ex-status', 'バトル → EXの窓の「能力・効果」', { ok: true, fresh: true, before: inFight('tactics-play'), sel: '[data-tactics-ex-panel]', run: () => { __S.exPanelSlot[1](0); setTimeout(() => document.querySelector('[data-unit-detail-tab=status]').click(), 300); }, after: async (s) => s.page.evaluate(() => { __S.exTab[1]('ex'); __S.exPanelSlot[1](null); }) }),
+  S('fight-ex-ally', 'バトル → EXスキル → だれに使う？', { fresh: true, before: inFight('tactics-play'), sel: '[data-tactics-ex-panel]', wait: 1500, run: () => {
+    const all = Array.isArray(ALL_PLAYER_MONSTERS) ? ALL_PLAYER_MONSTERS : Object.values(ALL_PLAYER_MONSTERS), team = ['Undine', 'Mocchi', 'Golem', 'Tiger'].map((id) => all.find((m) => m && m.id === id)), s0 = __S.slots[0].find(Boolean), u0 = __S.tacticsUnits[0].find(Boolean);
+    __S.slots[1](team.map((m) => ({ ...s0, ...m, masuName: '' }))); __S.tacticsUnits[1](team.map((m, i) => ({ ...u0, id: m.id, monId: m.id, slot: i, hp: i === 2 ? 0 : Math.round(u0.maxHp * [1, 0.4, 0, 0.75][i]), downed: i === 2 })));
+    setTimeout(() => __S.exPanelSlot[1](0), 300); setTimeout(() => document.querySelector('[data-tactics-ex-use]').click(), 900); }, after: async (s) => s.page.evaluate(() => __S.exPanelSlot[1](null)) }),
+  S('fight-foe', 'バトル → 敵の詳細(押した時)', { ok: true, fresh: true, before: inFight('tactics-play'), sel: '[data-battle-unit-detail]', set: { unitDetail: { side: 'enemy' } } }),
+  S('fight-soul', 'バトル → 魂格効果', { ok: true, sel: '[data-soul-battle-effects]', run: () => { const m = __S.masuMons[0].find((x) => x.id === 'shot-0'); __mount(() => React.createElement(SoulBattleEffects, { battleIntimidate: 4.5, battleSoulMasus: [{ ...m, soulRankStage: 2, soulTraitLevels: { critRate: 3 } }, { ...m, id: 'b', name: 'あいうえおかきくけこさし', soulRankStage: 1, soulTraitLevels: {} }], setShowSoulBattleEffects() {}, soulBattleParty: { damageReduction: 6.2, autoGutsMultiplier: 1.2 }, soulCoordinationCardBonus: 1, unifiedSpecialDefense: { rate: 12, evasion: 5, reflect: 4, absorb: 3 } })); } }),
+  S('notice-save', '保存できなかった時の知らせ', { ok: true, set: { noticeText: 'AUTO設定を保存できませんでした。もう1度お試しください。' } }),
+  S('asset-remove', '設定 → ダウンロード → 端末から消す', { ok: true, sel: '.mh-mframe', before: nav('SETTINGS'), run: () => { __S.assetDownloadOpen[1](true); setTimeout(() => __S.removeAsk[1](assetPacksShown()[0]), 300); }, after: async (s) => s.page.evaluate(() => { __S.removeAsk[1](null); __S.assetDownloadOpen[1](false); }) }),
+  S('fight-busy', 'バトル → クリア結果を処理中', { ok: true, before: at('battle-play'), set: { resultProcessing: true } }),
+  S('champion', 'バトル → 最後まで勝った時', { before: at('battle-champion'), sel: '[data-champion-screen]' }),
+  S('fight-copy', 'バトル → AIコピーの手札', { ok: true, before: inFight('battle-play'), run: copyHand(3) }),
+  S('fight-copy-many', 'バトル → AIコピーの手札(5枚・長い名前)', { ok: true, before: inFight('battle-play'), run: copyHand(5) }),
+  // 戦いをレイドの状態に変えるので、戦いの場面の最後に置く(後ろに置いた場面は、戦いへ入り直せない)
+  S('raid-growth', 'レイドの戦い → 強化の内訳', { ok: true, before: inFight('battle-play'), sel: '[data-raid-growth-detail]', run: () => { window.__mode = __S.runMode[0]; __S.runMode[1](BATTLE_MODE_RAID_JACK_A); __S.turnCount[1](6); setTimeout(() => __S.raidGrowthOpen[1](true), 4000); }, wait: 4800, after: async (s) => s.page.evaluate(() => { __S.raidGrowthOpen[1](false); __S.runMode[1](window.__mode); __S.turnCount[1](1); }) }),
   // ---- 助手ライフ ----
   S('life-place', '助手ライフ → 町の場所', { before: at('life-top') }),
 ];

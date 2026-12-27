@@ -238,6 +238,12 @@ const rhythmBuddyMarkStarted = (state, callId) => {
   if (!st.calls.some((x) => x.id === callId && !x.started)) return null;
   return { ...st, calls: st.calls.map((x) => (x.id === callId ? { ...x, started: true } : x)) };
 };
+// 「始まった」の印を外す(席をゆずった分を、まだ返せていないとき)
+const rhythmBuddyUnmarkStarted = (state, callId) => {
+  const st = rhythmBuddyNormalize(state);
+  if (!st.calls.some((x) => x.id === callId && x.started)) return null;
+  return { ...st, calls: st.calls.map((x) => (x.id === callId ? { ...x, started: false } : x)) };
+};
 // 控えを1つ片づける。how: 'bump'(人が来て席をゆずった。始まっていても返す・いままでどおり)/ 'end'(部屋を出た。始まっていなければ返す)。
 // 戻り値 { next, refund:'free'|'ticket'|'' }。控えが無い(片づけ済み)なら null。無料1回は next の中で返す。券は呼ぶ側が1枚足す
 const rhythmBuddySettleCall = (state, callId, how, dayKey) => {

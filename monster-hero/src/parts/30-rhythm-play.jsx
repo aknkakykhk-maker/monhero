@@ -468,6 +468,22 @@ const rhythmBakeMonsterFace=async(monster,dpr)=>{
 };
 // 曲の音をこの長さ待っても届かなければ、やめられる窓を出す(読み込みは続ける)
 const RHYTHM_AUDIO_SLOW_MS=8000;
+// 「曲を読み込んでいます」の窓の進み(2026-12-27 r1226-170 社長「この形で足す」)。大きさが分からない時は、数字を出さず、棒が流れて動いている事だけ分かる形にする
+const RhythmSongLoadBar=({src})=>{
+  const read=()=>{const p=src&&typeof MH_LOAD_PROGRESS!=='undefined'?MH_LOAD_PROGRESS.of(src):null;return p&&p.size>0?p:null;};
+  const [p,setP]=useState(read);
+  useEffect(()=>{setP(read());const t=setInterval(()=>setP(read()),250);return()=>clearInterval(t);},[src]);
+  const mb=n=>(n/1e6).toFixed(1),rate=p?Math.max(0,Math.min(1,p.got/p.size)):0;
+  return <div data-rhythm-load-bar={p?'size':'unknown'} role="progressbar" aria-live="off" aria-label="曲の読み込み" {...(p?{'aria-valuemin':0,'aria-valuemax':100,'aria-valuenow':Math.round(rate*100)}:{})} className="mt-4 w-full max-w-sm">
+    <style>{'@keyframes mh-song-load{from{transform:translateX(-100%)}to{transform:translateX(400%)}}'}</style>
+    {p&&<p className="mb-3 whitespace-nowrap font-black leading-none tabular-nums"><span className="text-[20px] text-white">{mb(p.got)}</span><span className="text-[13px] text-slate-300"> / {mb(p.size)}MB</span></p>}
+    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-700">{p
+      ?<div data-rhythm-load-fill className="h-full rounded-full bg-amber-400" style={{width:`${rate*100}%`,transition:'width .25s linear'}}/>
+      :<div data-rhythm-load-fill className="h-full w-1/4 rounded-full bg-amber-400" style={{animation:'mh-song-load 1.4s linear infinite'}}/>}</div>
+  </div>;
+};
+const RHYTHM_AUDIO_RECHECK_MS=120; // 3・2・1 のあと、曲の確かめをこれより長く待ったら、もう一度数える
+const RHYTHM_AUDIO_STUCK_MS=1500; // 鳴らしてからこの長さ、曲の時計が 0 のままなら、鳴っていないとみなして確かめる
 // ポーズから戻るときの数え方。開始のときの READY は要らない(もう構えている)ので 3→2→1 だけ
 const RHYTHM_RESUME_COUNTDOWN_STEPS=Object.freeze(['3','2','1']);
 // 一時停止の窓。ボタンは「金具の板」(41-game-buttons.jsx の .mhgx)。止めているあいだは、演奏中の表示(曲名・点・時間・ライフ)を隠す。
@@ -1909,12 +1925,13 @@ const rhythmRecordSeDelayOf=(isNewRecord,failed,practice,celebrateSeWhen)=>!isNe
    「フルコンボの大きな表示」を「なし」にしたときだけ出さない。おまかせでは、動きを減らす設定でも控えめな形で出す */
 const rhythmFullComboBandMode=settings=>{const v=rhythmFxPick(settings,'fullComboBig');if(v==='OFF'||v==='NONE')return 'off';
   return 'full';};// ★2026-11-24(r1119-143 追記4): おまかせは軽量モード・演出量「最小」でも全部出す(控えめな形にしない)
+const RHYTHM_QUEST_BAND_MS=1600; // ビートクエストの演奏で、フルコンボの帯を見せておく長さ(帯を出した時だけ)
 const RHYTHM_FULLCOMBO_CONFETTI=Object.freeze(Array.from({length:22},(_,k)=>Object.freeze({x:((k*37)%100)+.5,h:(k*47)%360,d:((k*13)%9)/20,s:.8+((k*7)%5)/10,r:((k*29)%2)?1:-1})));
-const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntries,onComplete,onExit,raidPlay=false,holdResultCount=false,quickRunAward=null,beatRankAward=null,onRankBarFull=null,onRankBarDone=null,onRankBarStart=null,debugPlay=false,tutorial=false,calibrating=false,onApplyCalibration=null,multi=false,multiRewardScale=1,lineAdjust=null,breederName='',rankTrialAtMs=0,regularSolo=false,onPlayHell=null,voiceAssistantId='',dungeon=null})=>{
+const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntries,onComplete,onExit,raidPlay=false,holdResultCount=false,onQuestOrb=null,quickRunAward=null,beatRankAward=null,onRankBarFull=null,onRankBarDone=null,onRankBarStart=null,debugPlay=false,tutorial=false,calibrating=false,onApplyCalibration=null,multi=false,multiRewardScale=1,lineAdjust=null,breederName='',rankTrialAtMs=0,regularSolo=false,onPlayHell=null,voiceAssistantId='',dungeon=null})=>{
   /* ビートダンジョン(39-rhythm-dungeon.jsx の rhythmDungeonPlayConfig)。null のときはふつうの演奏とまったく同じ */
   /* ダンジョンの呪いの階(左右反転・急に現れる・速いノーツ)は設定を上書きして遊ぶ(保存はしない)。呪いが無ければ元の設定のまま */
   const dungeonCursedSettings=useMemo(()=>dungeon&&Array.isArray(dungeon.curses)&&dungeon.curses.length&&typeof rhythmDungeonCurseSettings==='function'?rhythmDungeonCurseSettings(settingsIn,dungeon.curses,dungeon.coverHalf===true):settingsIn,[settingsIn,dungeon]);settingsIn=dungeonCursedSettings;
-  const dungeonRef=useRef(dungeon);dungeonRef.current=dungeon;/* ビートクエストの番の演奏(ビートラッシュも)。お祝い・結果の画面を出さず、演奏の最後の絵のまま戦いへ戻る(2026-12-27) */const questTurnRef=useRef(false);questTurnRef.current=!!(dungeon&&dungeon.quest&&dungeon.quest.turn);/* 効き目の札の箱(39-rhythm-dungeon-effects.jsx・2026-12-17) */const dungeonPopRef=useRef(null);
+  const dungeonRef=useRef(dungeon);dungeonRef.current=dungeon;/* ビートクエストの番の演奏(ビートラッシュも)。お祝い・結果の画面を出さず、演奏の最後の絵のまま戦いへ戻る(2026-12-27) */const questTurnRef=useRef(false);questTurnRef.current=!!(dungeon&&dungeon.quest&&dungeon.quest.turn);/* その中の、約6秒の番の演奏だけ(1曲通すビートラッシュは入らない) */const questShortRef=useRef(false);questShortRef.current=questTurnRef.current&&!dungeon.quest.rush;/* 効き目の札の箱(39-rhythm-dungeon-effects.jsx・2026-12-17) */const dungeonPopRef=useRef(null);
   /* ビートクエスト(段1): 戦いの絵が読む、いまの曲の時刻 */const questMsGetter=useCallback(()=>{const r=runRef.current;return r&&r.audio&&typeof r.audio.songTimeMs==='function'?r.audio.songTimeMs():0;},[]);const dungeonStartLife=dungeon&&Number.isFinite(Number(dungeon.startLife))?Math.max(1,Math.min(RHYTHM_LIFE_MAX,Number(dungeon.startLife))):RHYTHM_LIFE_MAX;
   // 判定ラインの位置の合わせ(lineAdjust)は、練習と同じ扱い(ライフを減らさない・記録を送らない)。練習の説明の帯は出さない
   const rankTrial=debugPlay && Number.isFinite(rankTrialAtMs) && rankTrialAtMs > 0;
@@ -2452,6 +2469,7 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   const [view,setView]=useState(initialView);
   // 演奏中は左上の曲名とジャケットを薄くする(設定 hudSongFade)。始まって4秒で薄く、ポーズ中(status が playing でない間)は元に戻す
   const [hudSongDim,setHudSongDim]=useState(false);
+  const beginRunFailRef=useRef(0); // いま始めている回の番号
   const songStartedOnceRef=useRef(false); // この画面で、曲が一度でも始まったか
   const [dungeonExitAsk,setDungeonExitAsk]=useState(false);
   // 鑑賞(r1119-151)は曲とジャケットを見せる画面なので薄くしない
@@ -2501,7 +2519,7 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   const luckGaugeRef=useRef(null),luckPointsRef=useRef(null),luckBannerTimerRef=useRef(null);
   const [luckyRush,setLuckyRush]=useState(false);
   const [luckyBanner,setLuckyBanner]=useState(null);
-  const luckOn=settings.luckyRush!==false&&!tutorial&&!calibrating&&!multi&&!(dungeon&&dungeon.quest&&dungeon.quest.rush);
+  const luckOn=settings.luckyRush!==false&&!tutorial&&!calibrating&&!multi&&!(dungeon&&dungeon.quest&&dungeon.quest.turn);
   // 置いたまま使い回す形(monSteadyOn)では React を通さず、文字と印だけ書く(出し入れすると演奏画面全体を2回作り直していた・2026-12-22)
   const luckBannerElRef=useRef(null);
   const showLuckyBanner=useCallback((text,kind)=>{RHYTHM_FRAME_DIAG.cue(kind==='rush'?'rush':'lucky');/* かくつきの記録に、文字が出た時刻を残す */if(luckBannerTimerRef.current)clearTimeout(luckBannerTimerRef.current);
@@ -3167,9 +3185,9 @@ run.combo=keptCombo;run.maxCombo=Math.max(run.maxCombo,keptCombo);run.counts[jud
 /* 最後のノーツを取りきった瞬間、BAD・MISS・落とした刻みが無ければ演奏画面の上へ「FULL COMBO」の帯を出す(曲の終わりを待たない)。
    判定・スコア・保存には触らない。称号の決め方はリザルトと同じ rhythmResultAchievements。アシスト・練習・タイミング合わせ・判定ラインの調整では出さない */
 if(!run.fullComboBandShown&&!assistOn&&!tutorial&&!calibrating&&!lineAdjustRef.current&&chart.totalNotes>0&&RHYTHM_JUDGMENT_IDS.reduce((sum,id)=>sum+(Number(run.counts[id])||0),0)>=chart.totalNotes){run.fullComboBandShown=true;
-  const ach=rhythmResultAchievements(run.counts,chart.totalNotes,run.tickRules?run.tickMiss:0,{marv:run.nodeBelowMarv,exc:run.nodeBelowExc});resultVoiceRef.current.prepare(rhythmCelebrateTierOf(ach));const bandMode=rhythmFullComboBandMode(settingsLiveRef.current||settings);const bandEl=fullComboBandRef.current;
+  const ach=rhythmResultAchievements(run.counts,chart.totalNotes,run.tickRules?run.tickMiss:0,{marv:run.nodeBelowMarv,exc:run.nodeBelowExc});resultVoiceRef.current.prepare(rhythmCelebrateTierOf(ach));/* ビートクエストの番の演奏では、帯も締めの光も出さない(すぐ戦いへ戻る)。1曲通すビートラッシュでは出す */const bandMode=questShortRef.current?'off':rhythmFullComboBandMode(settingsLiveRef.current||settings);const bandEl=fullComboBandRef.current;
   if(bandEl&&bandMode!=='off'&&(ach.fullCombo||ach.allExcellent||ach.allMarvelous)){const tier=ach.allMarvelous?'am':ach.allExcellent?'ae':'fc';const label=bandEl.querySelector('[data-rhythm-fullcombo-title]');if(label)label.textContent=tier==='am'?'ALL MARVELOUS':tier==='ae'?'ALL EXCELLENT':'FULL COMBO';
-    bandEl.dataset.tier=tier;bandEl.dataset.mode=bandMode;bandEl.hidden=false;bandEl.dataset.on='1';
+    bandEl.dataset.tier=tier;bandEl.dataset.mode=bandMode;bandEl.hidden=false;bandEl.dataset.on='1';run.fullComboBandAt=performance.now();
     /* 締めの光(③-2): 最後の1打で判定線が幅いっぱいに光り、ふちを大きな光が奥へ駆け上がる */
     if(canvasNotes&&!settings.lightweightMode)RHYTHM_CANVAS_RENDERER.pushEdgeRun(tier);}}
 // ライフ変化は能力(無敵・我慢)を通してから反映する。判定・コンボ・スコアそのものは変えない(§4.2)
@@ -3306,7 +3324,8 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
     if(!rankTrial)try{RHYTHM_INPUT_REC.finish({cleared:!failed,score:Number(run.score)||0});}catch{}
     const touchDiag=!debugPlay&&!tutorial&&!calibrating?rhythmTouchDiagWithMon(rhythmTouchDiagOf({song,difficulty,notes:run.notes,inputTimes:run.inputTimes,inputLog:run.inputLog,releaseLog:run.releaseLog,assist:assistOn,mirror:mirrorOn,cleared:!failed,frame:rhythmFrameDiagOf()}),RHYTHM_FRAME_DIAG.monSnapshot()):null;
     if(touchDiag)rhythmLifeRemember(touchDiag,run,dungeonRef.current);
-    if(touchDiag)void rhythmTouchDiagRecord(touchDiag);
+    // ビートクエストの番の演奏は残さない。短い演奏が続くと、直近20曲ぶんの控えから、ふつうの曲の分が押し出されるため
+    if(touchDiag&&!questShortRef.current)void rhythmTouchDiagRecord(touchDiag);
     // リザルトの「押したのに反応しないことがあった」に渡す。タッチで遊ぶ端末(iPhone・Android)だけ
     const touchReport=touchDiag&&touchDiag.platform!=='other'?{playId:touchDiag.stats.playId,song_id:touchDiag.song_id,difficulty:touchDiag.difficulty,note_count:touchDiag.note_count,platform:touchDiag.platform,standalone:touchDiag.standalone}:null;
     const liveLogEndMs=Number.isFinite(Number(song.playDurationMs))?Number(song.playDurationMs):chart.durationMs;
@@ -3441,10 +3460,11 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
   /* ビートクエストのターン制(T1): 6秒の譜面を終えたら、お祝い・結果の画面を出さずにすぐクエストの画面へ戻る(結果は onComplete で渡し済み)。questdone … 演奏の最後の絵を残したまま、戻るのを待っている */
   //   フルコンボの時は今までどおり status が celebrate になり、音もそこで鳴る。絵(大きな表示)だけを出さない
   const questTurnExitRef=useRef(false);
-  useEffect(()=>{if(!(dungeon&&dungeon.quest&&dungeon.quest.turn))return;if((view.status==='questdone'||view.status==='celebrate'||view.status==='result')&&!questTurnExitRef.current){questTurnExitRef.current=true;const t=setTimeout(()=>{if(typeof onExit==='function')onExit();},60);return ()=>clearTimeout(t);}return undefined;},[view.status]);
+  useEffect(()=>{if(!(dungeon&&dungeon.quest&&dungeon.quest.turn))return;if((view.status==='questdone'||view.status==='celebrate'||view.status==='result')&&!questTurnExitRef.current){questTurnExitRef.current=true;/* フルコンボの帯が出ている時(ビートラッシュ)は、出てから1.6秒は見せてから戻る。曲の終わりが早い譜面で、お祝いが途中で切れないように。お祝いの状態が1.8秒で終わるより先に戻る */const at=runRef.current?.fullComboBandAt,left=at?RHYTHM_QUEST_BAND_MS-(performance.now()-at):0;const t=setTimeout(()=>{if(typeof onExit==='function')onExit();},Math.max(60,left));return ()=>clearTimeout(t);}return undefined;},[view.status]);
   // 見せ場の光は、止まった演奏の輪のかわりに、ノーツと同じ板へ描く(板も層も足さない)。結果へ進む・押して飛ばすと、すぐ止まる
+  //   ビートクエストの番の演奏では描かない(演奏の最後の絵のまま戦いへ戻る)
   useEffect(()=>{
-    const tier=view.status==='celebrate'?finaleTierOf(view.result):'';if(!tier||typeof requestAnimationFrame!=='function')return undefined;
+    const tier=view.status==='celebrate'&&!questTurnRef.current?finaleTierOf(view.result):'';if(!tier||typeof requestAnimationFrame!=='function')return undefined;
     const area=playAreaRef.current,calm=!!settings.lightweightMode||settings.effectAmount==='MINIMAL',toDisc=!multi&&!raidPlay&&!dungeonRef.current;let raf=0,from=0;if(area)area.dataset.rhythmSceneLight=tier==='fail'?'pre':'high';
     const step=now=>{if(!from)from=now;const travel=measureTravel();
       if(travel&&travel.ready!==false&&RHYTHM_CANVAS_RENDERER.begin(travel.rect,{hasSky:false,eclipseProjection:eclipseCamRef.current?.projection,nowMs:now,effect:settings.effectAmount,lightweight:false,maxDpr:noteCanvasMaxDprRef.current,sizeScale:1})){RHYTHM_CANVAS_RENDERER.drawFinale(tier,now-from,travel.hitY,calm,toDisc);RHYTHM_CANVAS_RENDERER.end();}
@@ -3932,7 +3952,13 @@ if(RHYTHM_PERF.enabled)RHYTHM_PERF.tick(performance.now()-perfTickStart,perfTick
     };
     if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>work());else setTimeout(work,16);
   });
-  const beginRun=async startBestValue=>{if(startLockRef.current)return;startLockRef.current=true;if(typeof MH_SCREEN_TRAIL!=='undefined')MH_SCREEN_TRAIL.push('play','start:'+String(song&&song.songId||'').slice(0,24));const generation=++generationRef.current;disposeRun();rhythmSongPrepSignal(true,song.songId);setLifeDownCount(0);setView({...initialView(),status:'loading'});hudRef.current.set(rhythmHudInitial());sceneMarkRef.current='';/* サビの光の印は画面の部品に付く。部品は演奏ごとに作り直されるので、覚えている印も戻す(戻さないと、もう1度遊んだ時の始まりだけ背景が明るい) */if(dungeon&&dungeon.quest&&dungeon.quest.turn&&typeof beatQuestPlayRestart==='function')beatQuestPlayRestart(dungeon.quest);stopAudioWait();audioSlowRef.current=false;audioWaitTimerRef.current=setTimeout(()=>{if(mountedRef.current&&generation===generationRef.current){audioSlowRef.current=true;setAudioWait(true);}},RHYTHM_AUDIO_SLOW_MS);
+  // 始まりの途中で思わぬ失敗をしても、0:00 のまま止めずに「もう一度」の窓を出す(2026-12-27)
+  const beginRun=startBestValue=>beginRunSteps(startBestValue).catch(e=>{
+    console.error('[rhythm] 演奏を始められませんでした:',e);
+    if(beginRunFailRef.current!==generationRef.current||!mountedRef.current)return;
+    startLockRef.current=false;stopAudioWait();disposeRun();setView(v=>({...v,status:'error'}));
+  });
+  const beginRunSteps=async startBestValue=>{if(startLockRef.current)return;startLockRef.current=true;if(typeof MH_SCREEN_TRAIL!=='undefined')MH_SCREEN_TRAIL.push('play','start:'+String(song&&song.songId||'').slice(0,24));const generation=++generationRef.current;beginRunFailRef.current=generation;disposeRun();rhythmSongPrepSignal(true,song.songId);setLifeDownCount(0);setView({...initialView(),status:'loading'});hudRef.current.set(rhythmHudInitial());sceneMarkRef.current='';/* サビの光の印は画面の部品に付く。部品は演奏ごとに作り直されるので、覚えている印も戻す(戻さないと、もう1度遊んだ時の始まりだけ背景が明るい) */if(dungeon&&dungeon.quest&&dungeon.quest.turn&&typeof beatQuestPlayRestart==='function')beatQuestPlayRestart(dungeon.quest);stopAudioWait();audioSlowRef.current=false;audioWaitTimerRef.current=setTimeout(()=>{if(mountedRef.current&&generation===generationRef.current){audioSlowRef.current=true;setAudioWait(true);}},RHYTHM_AUDIO_SLOW_MS);
 const normalAudio=async()=>{const audio=await Audio_.startRhythmTrack(song.bgmTrackId,settings.bgmVolume,{autoStart:false,chunked:song.chunkAudio===true,...(questAtMs>0?{atMs:questAtMs}:{}),...(rankTrial?{atMs:rankTrialAtMs,skipCrashSong:true}:{})});return audio;};
 /* 曲が始まる前の幕。読み込みと同時に上げ、カウントダウンの前で閉じる(RHYTHM_SONG_INTRO_MS)。
    チュートリアル・タイミング調整は曲を見せる場面ではないので出さない */
@@ -3951,7 +3977,7 @@ songIntroRef.current={generation,holds,visible:introShown,skippable:!multi,skipp
 setSongIntro(introShown?{key:generation,ms:introMs,short:introMs<RHYTHM_SONG_INTRO_MS,skippable:!multi}:null);}/* 直し方の入れ切りは、ゲームが端末の直近の診断の記録から自分で決める(人が調整する前提にしない) */try{rhythmTouchFixAutoSet(rhythmTouchFixAutoFrom(await storeGet(RHYTHM_TOUCH_DIAG_KEY,[])));RHYTHM_VISUAL_CLOCK.reset();}catch{rhythmTouchFixAutoSet({});}/* ビートクエストのターン制は技の区間(quest.atMs)から鳴らす。用意のときにその位置を広げておく(頭から鳴らして seek すると曲が飛んで聞こえた・2026-12-13) */const questAtMs=dungeon&&dungeon.quest&&dungeon.quest.turn&&Number(dungeon.quest.atMs)>0?Number(dungeon.quest.atMs):0;const questAudioCurrent=dungeon?.quest?.turn?()=>mountedRef.current&&generation===generationRef.current:null;
 // 古い番が設定の読込を終えても、次の番や別画面の音は触らない。
 if(questAudioCurrent&&!questAudioCurrent())return;
-const audio=questAudioCurrent?await Audio_.startRhythmTrack(song.bgmTrackId,settings.bgmVolume,{autoStart:false,chunked:song.chunkAudio===true,clip:song.clip||null,atMs:questAtMs,questCurrent:questAudioCurrent,questStopCarry:()=>{if(typeof beatQuestCarryStop==='function')beatQuestCarryStop();}}):await normalAudio();if(!mountedRef.current||generation!==generationRef.current){audio?.stop();return;}stopAudioWait();if(!audio){rhythmSongPrepSignal(false,song.songId);startLockRef.current=false;songIntroRef.current=null;setSongIntro(null);setView(v=>({...v,status:'error'}));return;}const startBest=normalizeRhythmBestRecord(startBestValue);/* 入力の記録(デバッグ設定で入れたときだけ。rhythm-mode.js の RHYTHM_INPUT_REC) */try{RHYTHM_INPUT_REC.begin(playAreaRef.current,()=>Number(audio.songTimeMs())||0,{songId:song.songId,difficultyId:difficulty.id,mirror:!!mirrorOn,assist:!!assistOn,offsetMs:Number(settings.judgmentTimingOffsetMs)||0,debugPlay:!!debugPlay,settings:(()=>{try{return JSON.parse(JSON.stringify(settings));}catch{return null;}})()});}catch{}RHYTHM_FRAME_DIAG.reset();RHYTHM_TIMING_DIAG.reset();RHYTHM_TIMING_DIAG.meta(audio.info?.());RHYTHM_TOUCH_BRIDGE.reset();/* ビートダンジョンの素の数え(装備・強化を除いた点・2026-12-19・39-rhythm-dungeon-effects.jsx)。数えない階は null */const bareOff=!tutorial&&!calibrating&&!debugPlay&&typeof rhythmDungeonBareOn==='function'?rhythmDungeonBareOn(dungeonRef.current,{assist:assistOn,buddyLane:dungeonRef.current&&Number.isInteger(dungeonRef.current.buddyLane)?dungeonRef.current.buddyLane:null,chartCurses:dungeonChartCurses}):'';const tickRules=rhythmTickRulesActive();rhythmFloatingNotesClear();runRef.current={audio,heroSeed:Math.random(),tickRules,bare:bareOff==='on'?rhythmDungeonBareStart():null,bareOff,notes:makeRuntimeNotes(tickRules),tickJust:0,tickMiss:0,tickTotal:null,activePointers:new Map(),standbyPointers:new Map(),activeTouchInputs:new Set(),inputTimes:[],combo:0,maxCombo:0,counts:emptyCounts(),fast:0,slow:0,precise:0,deltas:[],life:dungeonStartLife,lifeDepleted:false,score:0,lockedScore:0,scoreOffset:0,abilities:createRhythmMonsterAbilityState(),konjoOwnerName:'',finished:false,paused:false,generation,startBest,startBestScore:startBest.bestScore};if(specialFx&&typeof rhythmMarkChargeNotes==='function')runRef.current.charge={zones:rhythmMarkChargeNotes(runRef.current.notes,specialFx),hits:[],fin:[],key:''};laneRefs.current.forEach(el=>{if(el){el.style.display='block';el.style.opacity='0';el.style.filter='';/* styleを直接書き戻したら、「前に何を書いたか」の控えも一緒に捨てる。   控えだけ古いまま残ると、値が同じだと判断して書き込みを飛ばし、   実際の見た目とズレたまま固まる(例: 透明のまま出てこない)ため */el._rhythmHidden=false;el._rhythmOpacity=undefined;el._rhythmWillChange=undefined;el._rhythmFailedFlag=undefined;el._rhythmClearFlag=undefined;delete el.dataset.rhythmClear;el._rhythmHoldBody=undefined;el._rhythmHoldFilter=undefined;el._rhythmDepthScale=undefined;el._rhythmDepthBrightness=undefined;el._rhythmTransform=undefined;el._rhythmSlideBody=undefined;}});if(canvasNotes)RHYTHM_CANVAS_RENDERER.clear();rhythmLayoutPlayArea(playAreaRef.current);updateJudgmentBand(measureTravel(),rhythmTravelMsForSpeed(settings.noteSpeed));
+let audio=questAudioCurrent?await Audio_.startRhythmTrack(song.bgmTrackId,settings.bgmVolume,{autoStart:false,chunked:song.chunkAudio===true,clip:song.clip||null,atMs:questAtMs,questCurrent:questAudioCurrent,questStopCarry:()=>{if(typeof beatQuestCarryStop==='function')beatQuestCarryStop();}}):await normalAudio();if(!mountedRef.current||generation!==generationRef.current){audio?.stop();return;}stopAudioWait();if(!audio){rhythmSongPrepSignal(false,song.songId);startLockRef.current=false;songIntroRef.current=null;setSongIntro(null);setView(v=>({...v,status:'error'}));return;}const startBest=normalizeRhythmBestRecord(startBestValue);/* 入力の記録(デバッグ設定で入れたときだけ。rhythm-mode.js の RHYTHM_INPUT_REC) */try{RHYTHM_INPUT_REC.begin(playAreaRef.current,()=>Number(audio.songTimeMs())||0,{songId:song.songId,difficultyId:difficulty.id,mirror:!!mirrorOn,assist:!!assistOn,offsetMs:Number(settings.judgmentTimingOffsetMs)||0,debugPlay:!!debugPlay,settings:(()=>{try{return JSON.parse(JSON.stringify(settings));}catch{return null;}})()});}catch{}RHYTHM_FRAME_DIAG.reset();RHYTHM_TIMING_DIAG.reset();RHYTHM_TIMING_DIAG.meta(audio.info?.());RHYTHM_TOUCH_BRIDGE.reset();/* ビートダンジョンの素の数え(装備・強化を除いた点・2026-12-19・39-rhythm-dungeon-effects.jsx)。数えない階は null */const bareOff=!tutorial&&!calibrating&&!debugPlay&&typeof rhythmDungeonBareOn==='function'?rhythmDungeonBareOn(dungeonRef.current,{assist:assistOn,buddyLane:dungeonRef.current&&Number.isInteger(dungeonRef.current.buddyLane)?dungeonRef.current.buddyLane:null,chartCurses:dungeonChartCurses}):'';const tickRules=rhythmTickRulesActive();rhythmFloatingNotesClear();runRef.current={audio,heroSeed:Math.random(),tickRules,bare:bareOff==='on'?rhythmDungeonBareStart():null,bareOff,notes:makeRuntimeNotes(tickRules),tickJust:0,tickMiss:0,tickTotal:null,activePointers:new Map(),standbyPointers:new Map(),activeTouchInputs:new Set(),inputTimes:[],combo:0,maxCombo:0,counts:emptyCounts(),fast:0,slow:0,precise:0,deltas:[],life:dungeonStartLife,lifeDepleted:false,score:0,lockedScore:0,scoreOffset:0,abilities:createRhythmMonsterAbilityState(),konjoOwnerName:'',finished:false,paused:false,generation,startBest,startBestScore:startBest.bestScore};if(specialFx&&typeof rhythmMarkChargeNotes==='function')runRef.current.charge={zones:rhythmMarkChargeNotes(runRef.current.notes,specialFx),hits:[],fin:[],key:''};laneRefs.current.forEach(el=>{if(el){el.style.display='block';el.style.opacity='0';el.style.filter='';/* styleを直接書き戻したら、「前に何を書いたか」の控えも一緒に捨てる。   控えだけ古いまま残ると、値が同じだと判断して書き込みを飛ばし、   実際の見た目とズレたまま固まる(例: 透明のまま出てこない)ため */el._rhythmHidden=false;el._rhythmOpacity=undefined;el._rhythmWillChange=undefined;el._rhythmFailedFlag=undefined;el._rhythmClearFlag=undefined;delete el.dataset.rhythmClear;el._rhythmHoldBody=undefined;el._rhythmHoldFilter=undefined;el._rhythmDepthScale=undefined;el._rhythmDepthBrightness=undefined;el._rhythmTransform=undefined;el._rhythmSlideBody=undefined;}});if(canvasNotes)RHYTHM_CANVAS_RENDERER.clear();rhythmLayoutPlayArea(playAreaRef.current);updateJudgmentBand(measureTravel(),rhythmTravelMsForSpeed(settings.noteSpeed));
 /* 使い回すヒットエフェクトを先に作っておく。曲の途中で10個まとめて作ると、そこで一瞬引っかかる */
 rhythmEnsureHitEffects(playAreaRef.current);
 /* 光のスプライトも先に焼いておく。曲の中で「その種類のノーツが初めて出た瞬間」に作ると
@@ -3990,6 +4016,15 @@ if(!mountedRef.current||generation!==generationRef.current){audio.stop();return;
 /* ★準備でなにか失敗しても、例外で止めずに今までどおり曲を始める(済んだ扱い) */
 try{if(prepareOn){const promise=prepareRun(generation).catch(()=>true);prepareRef.current={generation,promise,done:false,ms:null,waitMs:0};promise.then(()=>{const p=prepareRef.current;if(p&&p.generation===generation)p.done=true;});rhythmSongIntroHold(promise);}
 else prepareRef.current=null;}catch(e){prepareRef.current=null;}
+/* 用意した曲を、いまの音の出口で鳴らせるか(2026-12-27 r1226 HEROES' HORIZON が1回目だけ始まらない)。用意してから鳴らすまでの数秒に、音の自動の直しが出口を作り直すと、
+   用意した曲は閉じた古い出口に残り、曲も譜面も 0:00 のまま止まっていた。曲名の幕の裏で確かめ、だめなら新しい出口で用意し直す(幕は済むまで待つ)。3・2・1 の裏でももう一度見る。
+   ビートクエストのターン制は、自分の確かめ(canStartQuest・questValid)があるので通さない */
+const liveRun=()=>mountedRef.current&&generation===generationRef.current;
+const swapAudio=async()=>{const next=await normalAudio();if(!liveRun()){next?.stop();return false;}audio.stop();if(!next)return false;audio=next;if(runRef.current)runRef.current.audio=next;return true;};
+const checkAudio=async()=>{if(!audio.usable()&&!await swapAudio())return false;if(await audio.clockMoves())return true;if(!liveRun())return false;
+  if(audio.usable()&&!await Audio_.healBeforeRhythm())return false;return liveRun()&&await swapAudio()&&await audio.clockMoves();};
+const curtainCheck=questAudioCurrent?Promise.resolve(true):checkAudio().catch(()=>false);
+if(!questAudioCurrent)rhythmSongIntroHold(curtainCheck);
 /* 画面がそろってから READY→3→2→1 と数え、そのあとで曲を鳴らす。
    選んだ瞬間に曲が始まると構える間が無い(2026-09-05・ユーザー指摘)。
    ここで数えているあいだにレイアウトも完全に固まる */
@@ -4007,7 +4042,22 @@ if(!mountedRef.current||generation!==generationRef.current){audio.stop();return;
 {const gq=dungeonRef.current&&dungeonRef.current.quest;const gate=gq&&gq.turn&&typeof beatQuestPlayGate==='function'?beatQuestPlayGate(gq):null;if(gate&&typeof gate.then==='function'){await gate.catch(()=>true);if(!mountedRef.current||generation!==generationRef.current){audio.stop();return;}}}
 /* ビートクエストのターン制は 3・2・1 を出さない(r1213-001 追記6「毎回321ってなるのテンポ悪い」)。譜面の頭に2拍の助走がある */
 /* オプションの中の見本(lineAdjust.quick)も、くり返すたびに数えない */
-if(!(dungeonRef.current&&dungeonRef.current.quest&&dungeonRef.current.quest.turn&&!dungeonRef.current.quest.rush)&&!(lineAdjustRef.current&&lineAdjustRef.current.quick)&&!await runCountdown(generation)){audio.stop();return;}
+if(questAudioCurrent){if(dungeonRef.current.quest.rush&&!(lineAdjustRef.current&&lineAdjustRef.current.quick)&&!await runCountdown(generation)){audio.stop();return;}}
+else{
+  // 幕の間の確かめが残っていれば、3・2・1 を出す前に待つ。マルチは全員の時間をそろえるので待たず、3・2・1 の裏で続ける
+  const counts=!(lineAdjustRef.current&&lineAdjustRef.current.quick);let ok=multi?true:await curtainCheck;
+  for(let round=0;ok;round++){
+    if(!liveRun()){audio.stop();return;}
+    const check=multi&&round===0?curtainCheck.then(good=>good&&checkAudio()).catch(()=>false):checkAudio().catch(()=>false);
+    if(counts&&(round===0||!multi)&&!await runCountdown(generation)){audio.stop();return;}
+    const since=rhythmSongIntroNow();ok=await check;
+    // 数えている間に出口が替わって用意し直した時は、ひとりで遊ぶ時だけもう一度数える(数え終わってから間があくと、構えがずれる)
+    if(ok&&audio.usable()&&(multi||!counts||rhythmSongIntroNow()-since<=RHYTHM_AUDIO_RECHECK_MS))break;
+    if(round>=2)ok=false;
+  }
+  if(!liveRun()){audio.stop();return;}
+  if(!ok){disposeRun();setView(v=>({...v,status:'error'}));return;}
+}
 if(!mountedRef.current||generation!==generationRef.current){audio.stop();return;}
 rhythmSongPrepSignal(false,song.songId);
 if(questAudioCurrent){
@@ -4018,13 +4068,19 @@ if(questAudioCurrent){
   startLockRef.current=false;
   if(!started){disposeRun();setView(v=>({...v,status:'error'}));return;}
   audio.questDidStart?.();
-}else audio.start();
+}else if(audio.start()===false){disposeRun();setView(v=>({...v,status:'error'}));return;}
 /* ビートクエストのターン制(T1・r1211-026): 技の短い譜面は、ボスの曲の決まった区間から鳴らす(39-beat-quest-turn.jsx)。区間の位置は用意のときに渡してある(startRhythmTrack の atMs)。
    前の番から預かって流れ続けている曲は、いきなり止めずに短く消してから止める(新しい区間の頭と重ねてつなぐ) */if(dungeonRef.current&&dungeonRef.current.quest&&dungeonRef.current.quest.turn){if(typeof beatQuestCarryFade==='function')beatQuestCarryFade(BEAT_QUEST_CARRY_FADE_MS);else if(typeof beatQuestCarryStop==='function')beatQuestCarryStop();}
 songStartedOnceRef.current=true;
 if(dungeonRef.current&&typeof dungeonRef.current.onSongStart==='function')void dungeonRef.current.onSongStart();
 rhythmSongPlaySignal(true,song.songId);
-scheduleTick();};
+scheduleTick();
+/* 鳴らしたのに曲の時計が 0 のまま動かない時(鳴らす直前に端末が音を取り上げた時など)も、止まったままにせず「もう一度」の窓を出す。ターン制は自分の確かめがある */
+if(!questAudioCurrent)setTimeout(async()=>{
+  const run=runRef.current,stuck=()=>liveRun()&&run&&runRef.current===run&&!run.finished&&!run.paused&&!document.hidden&&!(run.audio.rawSongTimeMs()>0);
+  if(!stuck()||await audio.clockMoves()||!stuck())return;
+  songStartedOnceRef.current=false;disposeRun();void Audio_.healBeforeRhythm();setView(v=>({...v,status:'error'}));
+},RHYTHM_AUDIO_STUCK_MS);};
   // rhythmChartSwitchHold: 演奏のあいだは「時刻で入れ替わる譜面」の答えを固定する。
   // 曲の途中で切り替えの時刻をまたいでも、総ノーツ数とレベルが変わらないようにするため
   // (data/rhythm-mode.js の RHYTHM_SWITCHING_CHARTS)。
@@ -4734,6 +4790,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
   <style>{'main[data-rhythm-tap-test]:has(> [data-rhythm-audio-wait]) [data-rhythm-judgment-display] > [data-rhythm-judgment-text]{visibility:hidden}'}</style>
   <p className="text-[16px] font-black leading-[1.3]" style={JA_LABEL_STYLE}>{jaWrap(view.status==='error'?'曲を読み込めませんでした':'曲を読み込んでいます')}</p>
   <p className="mt-2 text-[13px] font-bold leading-[1.5] text-slate-300" style={JA_LABEL_STYLE}>{jaWrap(view.status==='error'?'電波のよい所で、もう一度試してください。':'届いたら、このまま始まります。')}</p>
+  {view.status!=='error'&&<RhythmSongLoadBar src={(typeof BGM_TRACK_BY_ID!=='undefined'&&BGM_TRACK_BY_ID[song.bgmTrackId]?.src)||null}/>}
   <div className="mt-4 flex w-full max-w-sm flex-col gap-3">
     {!multi&&<PlateButton data-rhythm-audio-retry onClick={retryAudio}>もう一度</PlateButton>}
     <PlateButton thin data-rhythm-audio-exit onClick={abortNoSong}>{multi?'ルームへ戻る':calibrating?'オプションへ戻る':debugPlay?'音ゲーデバッグへ戻る':dungeon&&dungeon.quest?'クエストへ戻る':dungeon?'ダンジョンへ戻る':rankTrial?'譜面の比較に戻る':'曲選びへ戻る'}</PlateButton>
@@ -4886,7 +4943,7 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
     隠すのはレーンの台形の中だけ(laneCoverStyle の clip-path)。左右の空きにあるコンボ数・マスモン・背景は隠さない。
     ノーツ(z-5)より前、判定ライン(z-6)より前(上端から伸びるので判定ラインとは重ならない)、HUD(z-30)より後ろ。
     ★隠すだけで、ノーツが流れる速さ・判定のタイミングは変わらない */}
-{laneCoverStyle&&inRig(0,<div data-rhythm-lane-cover aria-hidden="true" style={laneCoverStyle}/>)}{dungeon&&((Array.isArray(dungeon.fx)&&dungeon.fx.length>0)||dungeonBuddyLane!==null)&&typeof RhythmDungeonPlayFx==='function'&&<RhythmDungeonPlayFx fx={Array.isArray(dungeon.fx)?dungeon.fx:[]} line={RHYTHM_JUDGMENT_LINE_Y.ratio} buddyLane={dungeonBuddyLane} buddyFace={dungeon.buddyFace||''}/>}{dungeon&&!dungeon.quest&&!tutorial&&!calibrating&&typeof RhythmDungeonLifePop==='function'&&<RhythmDungeonLifePop popRef={dungeonPopRef}/>}{dungeon&&dungeon.quest&&!tutorial&&!calibrating&&typeof BeatQuestPlayFx==='function'&&<BeatQuestPlayFx quest={dungeon.quest} getMs={questMsGetter} light={!!settings.lightweightMode}/>}{dungeon&&dungeon.quest&&dungeon.quest.turn&&typeof BeatQuestTurnFx==='function'&&<BeatQuestTurnFx quest={dungeon.quest}/>}{lineAdjust&&lineAdjust.phase==='set'&&<RhythmLineAdjustBands tick={skyLineTick}/>}{calibrating&&<div ref={calibrationBannerRef} data-rhythm-calibration-banner className="pointer-events-none absolute z-20 rounded-2xl border border-amber-300/60 bg-slate-950/92 text-center shadow-[0_0_18px_rgba(251,191,36,.18)]" style={isLandscape
+{laneCoverStyle&&inRig(0,<div data-rhythm-lane-cover aria-hidden="true" style={laneCoverStyle}/>)}{dungeon&&((Array.isArray(dungeon.fx)&&dungeon.fx.length>0)||dungeonBuddyLane!==null)&&typeof RhythmDungeonPlayFx==='function'&&<RhythmDungeonPlayFx fx={Array.isArray(dungeon.fx)?dungeon.fx:[]} line={RHYTHM_JUDGMENT_LINE_Y.ratio} buddyLane={dungeonBuddyLane} buddyFace={dungeon.buddyFace||''}/>}{dungeon&&!dungeon.quest&&!tutorial&&!calibrating&&typeof RhythmDungeonLifePop==='function'&&<RhythmDungeonLifePop popRef={dungeonPopRef}/>}{dungeon&&dungeon.quest&&!tutorial&&!calibrating&&typeof BeatQuestPlayFx==='function'&&<BeatQuestPlayFx quest={dungeon.quest} getMs={questMsGetter} light={!!settings.lightweightMode}/>}{dungeon&&dungeon.quest&&dungeon.quest.turn&&typeof BeatQuestTurnFx==='function'&&<BeatQuestTurnFx quest={dungeon.quest} orb={settings.questOrb!==false}/>}{lineAdjust&&lineAdjust.phase==='set'&&<RhythmLineAdjustBands tick={skyLineTick}/>}{calibrating&&<div ref={calibrationBannerRef} data-rhythm-calibration-banner className="pointer-events-none absolute z-20 rounded-2xl border border-amber-300/60 bg-slate-950/92 text-center shadow-[0_0_18px_rgba(251,191,36,.18)]" style={isLandscape
       // 横持ち: HUDの左(スコア)と右(ライフ・ポーズ)にはさまれた上の空きへ。
       //   器を自前で回しているのでCSSの landscape: は効かない(@media が成立しない)。向きはJSで見る。
       //   ★真ん中に置かない。ライフ表示は設定で最大200%まで伸びて左へせり出すので、
@@ -4903,5 +4960,5 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
   <div className="mt-1 flex items-center gap-1.5 text-[10px] font-black"><span className={`shrink-0 rounded ${rhythmDifficultyChip(difficulty.id)} px-1.5 py-0.5 leading-none`}>{difficulty.id}</span>{!calibrating&&!tutorial&&<span className="text-cyan-300">Lv.{chart.level}</span>}{/* 曲鑑賞(r1119-112)はスコアを出さない決めごとなので、一時停止の窓にも SCORE・COMBO を出さない */}{!listenMode&&<><span className="ml-auto tabular-nums text-slate-300">SCORE <b className="text-white">{hudRef.current.get().score.toLocaleString()}</b></span><span className="tabular-nums text-slate-300">COMBO <b className="text-white">{hudRef.current.get().combo}</b></span></>}</div>
   <div className="mt-2 flex items-center gap-2"><div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-white/10"><i className="absolute inset-y-0 left-0 block rounded-full bg-gradient-to-r from-cyan-300 to-fuchsia-400" style={{width:`${(ratio*100).toFixed(1)}%`}}/></div><small data-rhythm-pause-time className="shrink-0 text-[10px] font-black tabular-nums text-slate-300">{rhythmClockLabel(pausedSongMs)} / {rhythmClockLabel(endMs)}</small></div>
 </div>;})()}
-<p className="text-center text-[11px] font-bold text-slate-300" style={JA_WRAP_STYLE}>{jaWrap('「再開」を押すと 3・2・1 と数えてから続きが始まります')}</p><div data-rhythm-pause-actions className="flex w-full max-w-sm flex-col gap-2.5"><button data-rhythm-pause-resume onClick={resume}>再開</button>{!multi&&!raidPlay&&!(dungeon&&dungeon.endless)/* 無限回廊は週間ランキングがあるので、同じ階のやり直しは出さない(2026-12-22 社長・総点検666番) */&&<button data-rhythm-pause-restart onClick={restart}>リスタート</button>}{/* SINGULARITY の動きがつらい時に、同じ譜面の HELL へ替えて頭から始める(2026-12-22) */singular&&!multi&&!raidPlay&&!listenMode&&typeof onPlayHell==='function'&&<button data-rhythm-pause-hell onClick={()=>onPlayHell()}>HELL に変えてやり直す</button>}<button data-rhythm-pause-exit onClick={dungeon&&!dungeon.quest&&!multi?()=>setDungeonExitAsk(true):abort}>{multi&&'中断してルームへ戻る'}{!multi&&rankTrial&&jaWrap('中断して譜面の比較に戻る')}{!multi&&!rankTrial&&<>{calibrating?'やめてオプションへ戻る':listenMode?'鑑賞をやめて曲選びへ戻る':tutorial?'練習をやめて曲選びへ戻る':debugPlay?'中断して音ゲーデバッグへ戻る':dungeon&&dungeon.quest?'中断してクエストへ戻る':dungeon?'やめて帰還する':'中断して曲選びへ戻る'}</>}</button></div>{dungeonExitAsk&&/* 演奏中の表示(時間・点)が窓の上に重ならないよう、画面のいちばん外へ出す */ReactDOM.createPortal(<div className="mhgx"><ConfirmSheet title="帰還しますか？" message={'この階は数えずに、潜りが終わります。\n今日の回数は戻りません。\nごほうびと拾った物は残ります。'} confirmLabel="帰還する" onConfirm={()=>{setDungeonExitAsk(false);abort();}} onCancel={()=>setDungeonExitAsk(false)}/></div>,rotationAwarePortalTarget()||document.body)}{/* ビートクエストの演奏中も向きを替えられる(社長 12/13「全画面に横向きボタン」・12/15 抜けていた)。替えてから「再開」で続きを遊ぶ */}{/* ダンジョン・無限回廊の演奏中も同じ(社長 12/17「全部の画面にいつでも」) */}{dungeon&&typeof RhythmOrientationButton==='function'&&<div data-rhythm-pause-orientation className="flex w-full items-center justify-center gap-2 text-[11px] font-bold text-slate-300"><span>画面の向き</span><RhythmOrientationButton/></div>}</div>}</div></main>;
+<p className="text-center text-[11px] font-bold text-slate-300" style={JA_WRAP_STYLE}>{jaWrap('「再開」を押すと 3・2・1 と数えてから続きが始まります')}</p><div data-rhythm-pause-actions className="flex w-full max-w-sm flex-col gap-2.5"><button data-rhythm-pause-resume onClick={resume}>再開</button>{!multi&&!raidPlay&&!(dungeon&&dungeon.endless)/* 無限回廊は週間ランキングがあるので、同じ階のやり直しは出さない(2026-12-22 社長・総点検666番) */&&<button data-rhythm-pause-restart onClick={restart}>リスタート</button>}{/* SINGULARITY の動きがつらい時に、同じ譜面の HELL へ替えて頭から始める(2026-12-22) */singular&&!multi&&!raidPlay&&!listenMode&&typeof onPlayHell==='function'&&<button data-rhythm-pause-hell onClick={()=>onPlayHell()}>HELL に変えてやり直す</button>}<button data-rhythm-pause-exit onClick={dungeon&&!dungeon.quest&&!multi?()=>setDungeonExitAsk(true):abort}>{multi&&'中断してルームへ戻る'}{!multi&&rankTrial&&jaWrap('中断して譜面の比較に戻る')}{!multi&&!rankTrial&&<>{calibrating?'やめてオプションへ戻る':listenMode?'鑑賞をやめて曲選びへ戻る':tutorial?'練習をやめて曲選びへ戻る':debugPlay?'中断して音ゲーデバッグへ戻る':dungeon&&dungeon.quest?'中断してクエストへ戻る':dungeon?'やめて帰還する':'中断して曲選びへ戻る'}</>}</button></div>{dungeonExitAsk&&/* 演奏中の表示(時間・点)が窓の上に重ならないよう、画面のいちばん外へ出す */ReactDOM.createPortal(<div className="mhgx"><ConfirmSheet title="帰還しますか？" message={'この階は数えずに、潜りが終わります。\n今日の回数は戻りません。\nごほうびと拾った物は残ります。'} confirmLabel="帰還する" onConfirm={()=>{setDungeonExitAsk(false);abort();}} onCancel={()=>setDungeonExitAsk(false)}/></div>,rotationAwarePortalTarget()||document.body)}{/* ビートクエストの演奏中も向きを替えられる(社長 12/13「全画面に横向きボタン」・12/15 抜けていた)。替えてから「再開」で続きを遊ぶ */}{/* ダンジョン・無限回廊の演奏中も同じ(社長 12/17「全部の画面にいつでも」) */}{dungeon&&typeof RhythmOrientationButton==='function'&&<div data-rhythm-pause-orientation className="flex w-full items-center justify-center gap-2 text-[11px] font-bold text-slate-300"><span>画面の向き</span><RhythmOrientationButton/>{/* 敵へ飛ぶ光の玉を、演奏の途中でも切り替える(r1226-151)。ビートラッシュには玉が無いので出さない */dungeon.quest&&dungeon.quest.turn&&!dungeon.quest.rush&&typeof onQuestOrb==='function'&&<button type="button" data-rhythm-pause-orb role="switch" aria-checked={settings.questOrb!==false} aria-pressed={settings.questOrb!==false} onClick={()=>onQuestOrb(settings.questOrb===false)} className="mhg-tag lamp ml-2 shrink-0" style={{minHeight:44}}><span className="mhg-lamp-dot" aria-hidden="true"/><span className="mhg-tag-text"><b style={{whiteSpace:'nowrap'}}>ダメージの玉</b></span></button>}</div>}</div>}</div></main>;
 };

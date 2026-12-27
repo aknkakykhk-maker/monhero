@@ -2,34 +2,34 @@
  "note": "公開中の曲の、演奏が始まるときのノーツ列の指紋(ふつう・ミラー・アシスト)。勝手に書き換えない。意図して変えたときだけ rhythm-released-play-notes-lock-check.js --update --reason で更新する",
  "items": {
   "mf_ichika_mix/easy": {
-   "notes": "caaeed73ae77d8af",
-   "mirror": "e027860b4c602801",
-   "assist": "caaeed73ae77d8af"
+   "notes": "255da72fb979316c",
+   "mirror": "2ecca845f941072e",
+   "assist": "255da72fb979316c"
   },
   "mf_ichika_mix/normal": {
-   "notes": "f2bcf3ad37ac7691",
-   "mirror": "d036bf080264d466",
-   "assist": "40b191c1f2e9eb26"
+   "notes": "a165467fc0863bda",
+   "mirror": "e0538e087a6ac327",
+   "assist": "7244939ef9baef59"
   },
   "mf_ichika_mix/hard": {
-   "notes": "11109807e2ef73a6",
-   "mirror": "13bb284beb68f4b5",
-   "assist": "9fe90320681e38bc"
+   "notes": "a447c7c9d66817aa",
+   "mirror": "80a2d8de0c69b00a",
+   "assist": "736886dcf9a233fb"
   },
   "mf_ichika_mix/expert": {
-   "notes": "e0be58eb97e173c8",
-   "mirror": "955b6b2e5b4f1536",
-   "assist": "6e6292b8f033923b"
+   "notes": "8c4c39fbec587c26",
+   "mirror": "b3d77f7885c0816c",
+   "assist": "9eec96dd5234a90e"
   },
   "mf_ichika_mix/master": {
-   "notes": "f0dc19187e3c499e",
-   "mirror": "23f2b66fd47d646b",
-   "assist": "1a5821bb87dc988b"
+   "notes": "6f2c6f1be1836836",
+   "mirror": "156f31cf308aba09",
+   "assist": "37efd7154c71463d"
   },
   "mf_ichika_mix/hell": {
-   "notes": "dde4dce61b78546f",
-   "mirror": "ba94debf93192f1e",
-   "assist": "e51d696cb20ae953"
+   "notes": "79dcfdb8201a13ed",
+   "mirror": "2b4b1e4caeaf74dd",
+   "assist": "619bb5b17114c102"
   },
   "monster_hero/easy": {
    "notes": "6e4ffa2e466cb5d1",
@@ -62,34 +62,34 @@
    "assist": "070463a4fdd61b17"
   },
   "monster_hero_another/easy": {
-   "notes": "2f88e66f2e5c0e5b",
-   "mirror": "3923e0cbb03e2b34",
-   "assist": "2f88e66f2e5c0e5b"
+   "notes": "e4e5d50960d56aab",
+   "mirror": "00959990bfe254f1",
+   "assist": "e4e5d50960d56aab"
   },
   "monster_hero_another/normal": {
-   "notes": "bd5dbde6b24e674d",
-   "mirror": "ef30de93d19fef1b",
-   "assist": "443919140147df76"
+   "notes": "ba505ce2ee882cfb",
+   "mirror": "019cd50aa3fb1918",
+   "assist": "a04ffb4d6619a3e1"
   },
   "monster_hero_another/hard": {
-   "notes": "485ff2209376f9cb",
-   "mirror": "3c7951e3b69de0db",
-   "assist": "6a1349da37f3de4c"
+   "notes": "ae45064d1e620645",
+   "mirror": "e70e9e7afe87cb88",
+   "assist": "8f6c0a1e438fe83c"
   },
   "monster_hero_another/expert": {
-   "notes": "44aef7767bd3dea8",
-   "mirror": "4897c6e57009d7b3",
-   "assist": "4b6fabf62eee470f"
+   "notes": "5b6feb2801373300",
+   "mirror": "807a13bf65347b11",
+   "assist": "4b02d8d509f9513b"
   },
   "monster_hero_another/master": {
-   "notes": "6bd16a1864130c5e",
-   "mirror": "7bca46e3542e5e4a",
-   "assist": "3c3ed38c0b98edb9"
+   "notes": "9d46bddf9a2151d4",
+   "mirror": "c244f7b3d45d7a4f",
+   "assist": "eee94449f3d3d48a"
   },
   "monster_hero_another/hell": {
-   "notes": "5b0d8a5e51229184",
-   "mirror": "02fa65ad9d386306",
-   "assist": "2328a268d30d6700"
+   "notes": "60699a5cb8a26dfc",
+   "mirror": "626facbe492e5027",
+   "assist": "0e5820c14d110808"
   },
   "six_eternel_beat/easy": {
    "notes": "737182dc941def81",
@@ -182,34 +182,34 @@
    "assist": "3244cc05b9cbfe90"
   },
   "kiki_issen/easy": {
-   "notes": "3149cc93e4bc89fb",
-   "mirror": "8b1186fa425d99f7",
-   "assist": "3149cc93e4bc89fb"
+   "notes": "d52cdcdc77576cb0",
+   "mirror": "64a7d431f4ac1899",
+   "assist": "d52cdcdc77576cb0"
   },
   "kiki_issen/normal": {
-   "notes": "5f73d7b82689e801",
-   "mirror": "eb82d061f47936dc",
-   "assist": "8311975f7609c429"
+   "notes": "0fc0fc55c4101045",
+   "mirror": "97dfa7b0a88c27cb",
+   "assist": "8e4e352e8fa410df"
   },
   "kiki_issen/hard": {
-   "notes": "bd8f2461eb3e0d04",
-   "mirror": "bed986b9b660bc54",
-   "assist": "7b807eaf59991ba5"
+   "notes": "c9652a6ac8204d68",
+   "mirror": "9982b52d685f5111",
+   "assist": "d7c5cf5dda49120d"
   },
   "kiki_issen/expert": {
-   "notes": "1e34489a4fa86db4",
-   "mirror": "3e58983771df2988",
-   "assist": "45e55fa614d670db"
+   "notes": "8e38644bd9a349ed",
+   "mirror": "a637a40d062073c1",
+   "assist": "68a5779835ffaddc"
   },
   "kiki_issen/master": {
-   "notes": "740ed53c6f1aaeaa",
-   "mirror": "7396331e4d8adc90",
-   "assist": "5eb12d7dba539ea1"
+   "notes": "c4da26b1f1ae97c0",
+   "mirror": "f7acf8fdfb7b08bf",
+   "assist": "ec1ba4b1502b31e6"
   },
   "kiki_issen/hell": {
-   "notes": "44b98e32a116df66",
-   "mirror": "83753fc60e858af1",
-   "assist": "970e814a52766cda"
+   "notes": "37296a15719f1e64",
+   "mirror": "1502e0b91877a818",
+   "assist": "8f81b1374381d09c"
   },
   "kaze_ga_soyogu/easy": {
    "notes": "34165e5a26475cd0",
@@ -542,94 +542,94 @@
    "assist": "a57f8774e9fc6dc4"
   },
   "mou_hitotsu_no_sekai_e/easy": {
-   "notes": "fad358abe7e7ac4f",
-   "mirror": "67e07bb0a304eb10",
-   "assist": "fad358abe7e7ac4f"
+   "notes": "518422ec026aa0c6",
+   "mirror": "0cea23ac6f4bed6d",
+   "assist": "518422ec026aa0c6"
   },
   "mou_hitotsu_no_sekai_e/normal": {
-   "notes": "901257462feba746",
-   "mirror": "9869b71cdc860b84",
-   "assist": "b8360cd5f57197f2"
+   "notes": "8efcfd0cbdb5dc8a",
+   "mirror": "053d071010f4bd73",
+   "assist": "68051073bd175199"
   },
   "mou_hitotsu_no_sekai_e/hard": {
-   "notes": "3ddbec316c96f5cc",
-   "mirror": "89f9e9d24aaa1032",
-   "assist": "ee9eefcfe4808dec"
+   "notes": "86ff86d294df51c2",
+   "mirror": "ed9629f5117a8df8",
+   "assist": "c53d6f9f8a8dd5c4"
   },
   "mou_hitotsu_no_sekai_e/expert": {
-   "notes": "549d0440c70bb507",
-   "mirror": "2f6d021f04487eae",
-   "assist": "ce1d36aaf984c417"
+   "notes": "e72fc547249b1ce8",
+   "mirror": "31626403cd914767",
+   "assist": "061318f205ad774a"
   },
   "mou_hitotsu_no_sekai_e/master": {
-   "notes": "c8ad0a5a1b354c65",
-   "mirror": "d6bc1b196f468633",
-   "assist": "4af8a3f26cd75d32"
+   "notes": "295e138b843e1da1",
+   "mirror": "f03942b3ed97d272",
+   "assist": "30c8718b38e63a09"
   },
   "mou_hitotsu_no_sekai_e/hell": {
-   "notes": "1ea257ff4413c85e",
-   "mirror": "a179fd90f4ae4646",
-   "assist": "0cfebcba86e185e1"
+   "notes": "ca6f375f703a73e5",
+   "mirror": "7fd91a2e8458b45f",
+   "assist": "4a588138e151b2d9"
   },
   "senjou_no_shippuu/easy": {
-   "notes": "1d109de3456161f8",
-   "mirror": "84a7457a880faf16",
-   "assist": "1d109de3456161f8"
+   "notes": "97759d07aeb956aa",
+   "mirror": "55663376d5f35492",
+   "assist": "97759d07aeb956aa"
   },
   "senjou_no_shippuu/normal": {
-   "notes": "d96b511ecff42692",
-   "mirror": "dac810872059fa27",
-   "assist": "f140638ae9e330a8"
+   "notes": "7a0d61bb30246978",
+   "mirror": "4806ac102f124062",
+   "assist": "740f10a8ee087cda"
   },
   "senjou_no_shippuu/hard": {
-   "notes": "3d49795e32a80bc9",
-   "mirror": "34859c55de660f14",
-   "assist": "440d5ccabc9972e7"
+   "notes": "aaa5b27190968fd2",
+   "mirror": "f47e1fb018eb6ab1",
+   "assist": "0eb584993339c199"
   },
   "senjou_no_shippuu/expert": {
-   "notes": "f922bed140218a56",
-   "mirror": "d7ac67e32f40d08d",
-   "assist": "f29d41cd10696417"
+   "notes": "0f60a6dd7ee035ce",
+   "mirror": "936a5753e93a9405",
+   "assist": "4776c871c474cb5e"
   },
   "senjou_no_shippuu/master": {
-   "notes": "9edbf4deb3bdcbcb",
-   "mirror": "6cc5ddd61156801c",
-   "assist": "a2c9cd75d1d1cba8"
+   "notes": "799e528f70503077",
+   "mirror": "774e23c57feb1a9c",
+   "assist": "917f2088ff524149"
   },
   "senjou_no_shippuu/hell": {
-   "notes": "82f679918ef0744a",
-   "mirror": "f231ae81d39ba277",
-   "assist": "ea544cc9b49fd905"
+   "notes": "990c8ef13fd42562",
+   "mirror": "fa003806d3a24133",
+   "assist": "103432b1da1eeabb"
   },
   "makutsu_no_senritsu/easy": {
-   "notes": "543bb2d103019b6e",
-   "mirror": "edbe82344a7d44a5",
-   "assist": "543bb2d103019b6e"
+   "notes": "51bd9432f457c4a0",
+   "mirror": "a1536aa7c148abfb",
+   "assist": "51bd9432f457c4a0"
   },
   "makutsu_no_senritsu/normal": {
-   "notes": "e3488d2e32b10d39",
-   "mirror": "bd2e86c1de50ec2d",
-   "assist": "45fc3012dcb58773"
+   "notes": "991322e1b44746e4",
+   "mirror": "28b1f4f0e3ccdb66",
+   "assist": "9887346217346757"
   },
   "makutsu_no_senritsu/hard": {
-   "notes": "2514eaef39abf0fb",
-   "mirror": "1b9b1a90e508e7fd",
-   "assist": "3492630bc47ae68d"
+   "notes": "dc3c99c215b4d3ac",
+   "mirror": "d7d40521beac8c49",
+   "assist": "50833ff9213112dc"
   },
   "makutsu_no_senritsu/expert": {
-   "notes": "6fee14d451ceddcf",
-   "mirror": "1c7f0d3b7cda4ec4",
-   "assist": "b01c1c456aed9141"
+   "notes": "faf5288018f8c2c0",
+   "mirror": "a6e82963ae59f942",
+   "assist": "69bfaee0bab45575"
   },
   "makutsu_no_senritsu/master": {
-   "notes": "6b76d06d98aa5748",
-   "mirror": "765a809c857d0f55",
-   "assist": "a2f960be9d767940"
+   "notes": "e66fb81e54b5d9f1",
+   "mirror": "874b63015e8fe8e5",
+   "assist": "ca87f06288d5f26c"
   },
   "makutsu_no_senritsu/hell": {
-   "notes": "096cd9966debdf36",
-   "mirror": "dd51e06461fe20a3",
-   "assist": "afedf97a326491e9"
+   "notes": "d1a2456e5a6aec59",
+   "mirror": "45ef0cb4505c1b7c",
+   "assist": "0e0838473a638f3f"
   },
   "the_city_beneath_the_comets/easy": {
    "notes": "dd9ba753b89b3578",
@@ -662,34 +662,34 @@
    "assist": "9bb39c321f8f5b35"
   },
   "freedom_dive/easy": {
-   "notes": "b2663a5bf336c6f6",
-   "mirror": "df10ca7c1f7d052b",
-   "assist": "b2663a5bf336c6f6"
+   "notes": "8d223b728389e5e5",
+   "mirror": "9098c701c717f850",
+   "assist": "8d223b728389e5e5"
   },
   "freedom_dive/normal": {
-   "notes": "b79a9496765dc6fa",
-   "mirror": "dd7e0a7de5255488",
-   "assist": "97b385ec65e1e0e7"
+   "notes": "6080fa302156868b",
+   "mirror": "ebb4e99a35813776",
+   "assist": "2f14e904b61d4d0f"
   },
   "freedom_dive/hard": {
-   "notes": "e8f821af36d9d5c2",
-   "mirror": "a04f8d84c84df40f",
-   "assist": "bd4c6068b2f9445e"
+   "notes": "521486d785a1d696",
+   "mirror": "636fe0b51184c4f5",
+   "assist": "d3d2d372965117f2"
   },
   "freedom_dive/expert": {
-   "notes": "2242e153c05d8f27",
-   "mirror": "52ee9e0da04c734f",
-   "assist": "b72849af52e43d5a"
+   "notes": "237cb09d18942a09",
+   "mirror": "3a8310f2ae5e7b56",
+   "assist": "0b48f18a5d8f8d39"
   },
   "freedom_dive/master": {
-   "notes": "e70583ab0d1aabf5",
-   "mirror": "4e7f78c06c9fb110",
-   "assist": "d1748ad80e6ebde8"
+   "notes": "4f8f9e90188fd232",
+   "mirror": "70a1d42404b926cc",
+   "assist": "eba01ba0950377da"
   },
   "freedom_dive/hell": {
-   "notes": "2b56cd3aa50a1425",
-   "mirror": "ef690991861bd1ae",
-   "assist": "e052debba1c51723"
+   "notes": "3357ae3fe3277c75",
+   "mirror": "38a29f012490f1b0",
+   "assist": "a60802bdfc29b52c"
   },
   "only_my_railgun/easy": {
    "notes": "41fa389439f0c29b",
@@ -842,34 +842,34 @@
    "assist": "832503741a3b9c5d"
   },
   "kiki_issen_short/easy": {
-   "notes": "08d0bd5af5decf3a",
-   "mirror": "b50df644c6afe34e",
-   "assist": "08d0bd5af5decf3a"
+   "notes": "399026c0a63d8fed",
+   "mirror": "3293f416958e1ba8",
+   "assist": "399026c0a63d8fed"
   },
   "kiki_issen_short/normal": {
-   "notes": "5d6c3aac43bb98fd",
-   "mirror": "d9f2341c1a7586bd",
-   "assist": "10e9bf6718807489"
+   "notes": "29c1db665c34536b",
+   "mirror": "ef11c8bae5f3f1bf",
+   "assist": "1bbdb643dfe165ee"
   },
   "kiki_issen_short/hard": {
-   "notes": "853624cc4d34a05a",
-   "mirror": "7004080584dad795",
-   "assist": "e78d96f56018402f"
+   "notes": "aa734097027c6bad",
+   "mirror": "efc5ad49e3b837f4",
+   "assist": "ad78c03a15b744da"
   },
   "kiki_issen_short/expert": {
-   "notes": "1820b2e2b0d35186",
-   "mirror": "7bee167d11e8f4af",
-   "assist": "847cf1b0a524bf76"
+   "notes": "7126198e2b242254",
+   "mirror": "c1648707fe7c57d0",
+   "assist": "76da28149a3800ca"
   },
   "kiki_issen_short/master": {
-   "notes": "f387e4015b0c9fe8",
-   "mirror": "5fda8cb9318ade2c",
-   "assist": "54f0ae7beb9fe163"
+   "notes": "54bde5a0361baf14",
+   "mirror": "bfe304c811dd9504",
+   "assist": "eb021d77a8a48b22"
   },
   "kiki_issen_short/hell": {
-   "notes": "a0762c5058d5c79b",
-   "mirror": "46c9d01d8697c400",
-   "assist": "417df8cb4c086a5c"
+   "notes": "33e43418603b80b7",
+   "mirror": "7c4e4ff28f60df37",
+   "assist": "e23a77d39f5ef3d8"
   },
   "crazy_party_night/easy": {
    "notes": "7eede71ac888a636",
@@ -962,34 +962,34 @@
    "assist": "8ef37b102a330d03"
   },
   "wrath_of_the_thorn_king/easy": {
-   "notes": "5b8b755f2762f597",
-   "mirror": "ffe84f5223cc6d5d",
-   "assist": "5b8b755f2762f597"
+   "notes": "1c197a7241194ff7",
+   "mirror": "f06743692a299543",
+   "assist": "1c197a7241194ff7"
   },
   "wrath_of_the_thorn_king/normal": {
-   "notes": "e88f82823aef31b2",
-   "mirror": "b208c44e91927b61",
-   "assist": "cf0316dd4c135dbe"
+   "notes": "3f27cead1c7ad570",
+   "mirror": "bf338771d906fb12",
+   "assist": "97aa340c38d3abec"
   },
   "wrath_of_the_thorn_king/hard": {
-   "notes": "b9341274bf4e1635",
-   "mirror": "a6ac7963a96b9825",
-   "assist": "2a5dca55d12a8764"
+   "notes": "32ea29b75e3f351b",
+   "mirror": "4c16fc75fa74511b",
+   "assist": "382373e4737ba8db"
   },
   "wrath_of_the_thorn_king/expert": {
-   "notes": "22700f03d71e88d9",
-   "mirror": "75d1c2613c1e8968",
-   "assist": "fa9953f1f17eaaf7"
+   "notes": "7f131c0b1926e802",
+   "mirror": "842294e166edc048",
+   "assist": "f39dc27132981349"
   },
   "wrath_of_the_thorn_king/master": {
-   "notes": "914d875d0677eb12",
-   "mirror": "b9eaf17f7197ac37",
-   "assist": "270399e2a52be2d9"
+   "notes": "a7e1c8365b39cfa6",
+   "mirror": "c6b119a67116ada9",
+   "assist": "5e24d0beb9f9c266"
   },
   "wrath_of_the_thorn_king/hell": {
-   "notes": "5fd1a62861d2a8ad",
-   "mirror": "0d3d6b85b13c98fe",
-   "assist": "5e0d053f0093917d"
+   "notes": "dcad152f4f696b28",
+   "mirror": "932accf0252d776f",
+   "assist": "2291c3d13cf8586b"
   },
   "monster/easy": {
    "notes": "8a03e26df85d4a85",
@@ -1172,34 +1172,34 @@
    "assist": "679224ac178465a6"
   },
   "against_my_own_shadow/easy": {
-   "notes": "1977f1368a6cedea",
-   "mirror": "35be2e7f28f12317",
-   "assist": "1977f1368a6cedea"
+   "notes": "86b6354ec33026b5",
+   "mirror": "0fa3d860f31f7e29",
+   "assist": "86b6354ec33026b5"
   },
   "against_my_own_shadow/normal": {
-   "notes": "a5eb957ea3cac5e7",
-   "mirror": "e1a9e19c0573220c",
-   "assist": "493a9519db03461e"
+   "notes": "413360fdf63165fd",
+   "mirror": "ca4f5b5fb8ba1ee5",
+   "assist": "9596c441a20566e7"
   },
   "against_my_own_shadow/hard": {
-   "notes": "27712913784661b0",
-   "mirror": "f4f08f287b7b6096",
-   "assist": "9529b35f73d59184"
+   "notes": "289e2dc96145bebb",
+   "mirror": "d3f7406c506d57a5",
+   "assist": "c1651d64695b7a6a"
   },
   "against_my_own_shadow/expert": {
-   "notes": "6bcbed9ee7b8c7e5",
-   "mirror": "8cc8f29cc0b92bb0",
-   "assist": "912b663f7d79958c"
+   "notes": "4193e4a601b18ee3",
+   "mirror": "010a5616554b81e4",
+   "assist": "aac97d9cd1d550bc"
   },
   "against_my_own_shadow/master": {
-   "notes": "31bfdf7b090cd239",
-   "mirror": "44b507f10503fd39",
-   "assist": "610692e24f84f65e"
+   "notes": "407ea52d29a31918",
+   "mirror": "b39db8a65eaffc22",
+   "assist": "f9b7c082b3048937"
   },
   "against_my_own_shadow/hell": {
-   "notes": "66f0c1740a87fdc8",
-   "mirror": "d9b37d3ea99da709",
-   "assist": "6d44b0e282e6782f"
+   "notes": "7c2352f3ab91b195",
+   "mirror": "83f0755957ed6222",
+   "assist": "b48aa03f3b1a436e"
   },
   "rose/easy": {
    "notes": "bc3975bd2a050c0b",
@@ -2072,64 +2072,64 @@
    "assist": "66dba2f5fc20d92a"
   },
   "sparkling_pink_overture/easy": {
-   "notes": "04b18fa30467c641",
-   "mirror": "112c09025bc3ee04",
-   "assist": "04b18fa30467c641"
+   "notes": "56b7e34bd28815a9",
+   "mirror": "dad40ee8d2857ed3",
+   "assist": "56b7e34bd28815a9"
   },
   "sparkling_pink_overture/normal": {
-   "notes": "5fc6ac1b6a6d3ab4",
-   "mirror": "f7c3b74bdf066535",
-   "assist": "578bc9390333471d"
+   "notes": "1c40e104f6b9d0ab",
+   "mirror": "9997183422e0cbf4",
+   "assist": "74cfebedced49b5a"
   },
   "sparkling_pink_overture/hard": {
-   "notes": "634df51a68ff611f",
-   "mirror": "6b766439a046c936",
-   "assist": "7ea1d28744dd21b5"
+   "notes": "2a0c23b71db07478",
+   "mirror": "62c2b370176a0b8b",
+   "assist": "e77f34ae5c30ca32"
   },
   "sparkling_pink_overture/expert": {
-   "notes": "d605117b610fb421",
-   "mirror": "fded24b9a27da6b8",
-   "assist": "940272c9f8d9f73f"
+   "notes": "8d2be791f9f579f3",
+   "mirror": "990724f784a1d62e",
+   "assist": "02e8dce69e3ebbba"
   },
   "sparkling_pink_overture/master": {
-   "notes": "d64846171a64ef98",
-   "mirror": "aef77721191d662e",
-   "assist": "22421c9121034653"
+   "notes": "84dbd6f294eb7c3c",
+   "mirror": "5b75595d1b27a8ff",
+   "assist": "77fa040e1413e43c"
   },
   "sparkling_pink_overture/hell": {
-   "notes": "51efc87c7cccfc67",
-   "mirror": "8f5669866d0738bd",
-   "assist": "f774acfee65851f1"
+   "notes": "f76395209c5f09a5",
+   "mirror": "bb9ef4be4ba52503",
+   "assist": "b532793d28f63aeb"
   },
   "seasons_of_a_little_plaza/easy": {
-   "notes": "bf47e717a28f8ffa",
-   "mirror": "cf8869099ccceba6",
-   "assist": "bf47e717a28f8ffa"
+   "notes": "f09e12859d6ca524",
+   "mirror": "cc10bbec14207f52",
+   "assist": "f09e12859d6ca524"
   },
   "seasons_of_a_little_plaza/normal": {
-   "notes": "37a6059e475503d9",
-   "mirror": "53c1bcaa2b9d6a82",
-   "assist": "878d1fd596ba6061"
+   "notes": "b0027a82f3fc7ac7",
+   "mirror": "bf36e091d14cd650",
+   "assist": "f2a4f90d9e4b082c"
   },
   "seasons_of_a_little_plaza/hard": {
-   "notes": "05560a3718cc0e4d",
-   "mirror": "ac9f65afe64ad589",
-   "assist": "60ac36be7856dd59"
+   "notes": "25271f6f6b4ee0f4",
+   "mirror": "64077557305f2683",
+   "assist": "4f41877c04c18cee"
   },
   "seasons_of_a_little_plaza/expert": {
-   "notes": "dae1fdd1227b3c62",
-   "mirror": "58f8a833b34fef64",
-   "assist": "f0b54e769381960c"
+   "notes": "0d409dfb5b4cbdec",
+   "mirror": "489e3a74ab6a58f4",
+   "assist": "c962fb028e21dbc8"
   },
   "seasons_of_a_little_plaza/master": {
-   "notes": "13a919c636f049c6",
-   "mirror": "6b59da6d140f6446",
-   "assist": "1f12b6911417ea21"
+   "notes": "0fc986afe0c0c133",
+   "mirror": "bfde96b7b1b20cd6",
+   "assist": "509520f5bc8b491d"
   },
   "seasons_of_a_little_plaza/hell": {
-   "notes": "f96576db7ebda270",
-   "mirror": "d75765f46d8157f1",
-   "assist": "26f2aef9382f2c3c"
+   "notes": "78539d274e5d7ae4",
+   "mirror": "8939725736ad2d25",
+   "assist": "da1eca9ee941da7e"
   },
   "eiyuu_no_akashi/easy": {
    "notes": "5cd34e845e821571",
@@ -2312,34 +2312,34 @@
    "assist": "a88b2519ddb576d0"
   },
   "erfolg/easy": {
-   "notes": "2d7e0c1e0f50630c",
-   "mirror": "1f87180e6909a9a8",
-   "assist": "2d7e0c1e0f50630c"
+   "notes": "f044da2456c118fe",
+   "mirror": "48e3fec6ce67ca03",
+   "assist": "f044da2456c118fe"
   },
   "erfolg/normal": {
-   "notes": "70681c9a2c9d7b88",
-   "mirror": "066f2f5e5ec2ac9f",
-   "assist": "c10ef51c2e240040"
+   "notes": "93987b24ac367071",
+   "mirror": "63135b802804a1c7",
+   "assist": "423803424cf85c76"
   },
   "erfolg/hard": {
-   "notes": "d3809631fb3a927c",
-   "mirror": "799bbdf7c6fa3dc1",
-   "assist": "f7bcba86ebb0f263"
+   "notes": "44aeb7fd1eacc227",
+   "mirror": "069f1f9848554140",
+   "assist": "6b2b94049fee2e3a"
   },
   "erfolg/expert": {
-   "notes": "7aabb5b9a81e31dc",
-   "mirror": "b46b8be511ef0b98",
-   "assist": "4f7f4bf20491ba7d"
+   "notes": "c19fd7a556910453",
+   "mirror": "bf3e695f2e391166",
+   "assist": "a9bde693435ebf78"
   },
   "erfolg/master": {
-   "notes": "f5c14e2708cfb8b1",
-   "mirror": "2eca33efdde802f0",
-   "assist": "c9e8f9cc084faa4d"
+   "notes": "9880f14c7df57d57",
+   "mirror": "a7eef677a80c5476",
+   "assist": "c51a44f90d393b02"
   },
   "erfolg/hell": {
-   "notes": "6ae558330cbb0de7",
-   "mirror": "6693b72af04ed843",
-   "assist": "29cf7c213005f530"
+   "notes": "8622cdc1251a9419",
+   "mirror": "068c9a3e26d35c3a",
+   "assist": "08bf64e27af6b4ed"
   },
   "erfolg_piano/easy": {
    "notes": "4e720fe194f99271",
@@ -2502,6 +2502,16 @@
    "at": "2026-12-27 03:52",
    "reason": "音とずれていた4曲(Stay With Me 全編・short・天翔る翼・ワルキューレ short)を、音の速さに合わせて作り直した。台帳「ビート部(ずれていた曲の1回目の4曲・社長 12/26 23:05 が見本の動画を見て選択「4曲とも公開する」)」",
    "changedCount": 18
+  },
+  {
+   "at": "2026-12-27 06:21",
+   "reason": "音とずれた譜面の直し・2回目の4曲(Sparkling Pink Overture・きみ待ち♡ループ・Erfolg・もう一つの世界へ)。台帳「ビート部(ずれていた曲の直し2回目の4曲・社長 12/27 の選択「4曲とも公開する」」",
+   "changedCount": 18
+  },
+  {
+   "at": "2026-12-27 17:32",
+   "reason": "3〜5回目の12曲の、音とのずれの直し。社長の OK 台帳「r1226-166 ビート部(曲のずれ直し3〜5回目の公開・社長 12/27 の選択): 12曲を公開する」",
+   "changedCount": 60
   }
  ]
 }

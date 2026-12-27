@@ -140,7 +140,17 @@ function alwaysChecks() {
   try { const j = JSON.parse(fs.readFileSync(ALWAYS_FILE, 'utf8')); return Array.isArray(j.checks) ? j.checks.filter(c => typeof c === 'string' && fs.existsSync(path.join(TOOLS_DIR, c.split(' ')[0]))) : []; }
   catch { return []; }
 }
+// tools/audio/ の検査の全部。足した検査も自分で入る
+const AUDIO_CHECKS = fs.readdirSync(path.join(TOOLS_DIR, 'audio')).filter(f => /-check\.js$/.test(f)).sort().map(f => `audio/${f}`);
 const FORCE_CHECKS = [
+  // 曲の読み先と音の本体。#11135 で読み先を置き場へ替えた時、音を実際に鳴らす検査が1本も選ばれず、title-first-tap-sound-check が後で main で赤になった(2026-12-27)
+  { re: /^monster-hero\/src\/parts\/(13-asset-source|14-audio)\.jsx$/, checks: [...AUDIO_CHECKS, 'mode/rhythm-audio-fail-check.js', 'novel/xmas-novel-bgm-return-check.js', 'boot/boot-check.js', 'boot/boot-first-paint-check.js', 'boot/load-error-retry-browser-check.js'], why: '曲の読み先・音の本体を変えても、曲が鳴り・読めない時も止まらず・起動するか' },
+  // 曲の用意と始まりの順番。用意した曲が、作り直された音の出口に取り残されると、曲も譜面も 0:00 のまま止まる(2026-12-27 社長の iPhone)
+  { re: /^monster-hero\/src\/parts\/(14-audio|30-rhythm-play)\.jsx$/, checks: ['mode/rhythm-audio-outlet-swap-check.js'], why: '曲の用意ができてから鳴らすまでに音の出口が替わっても、演奏が始まるか' },
+  // お知らせの一覧・詳細・タブ・NEW の印は、お知らせの本物の中身を開いて見る。束100・99 では「changelog」の語だけの当たりになり、上限からあふれて回っていなかった(2026-12-27)
+  { re: /^monster-hero\/data\/changelog(-list|-body)?\.js$/, checks: ['changelog/changelog-group-check.js', 'changelog/collapsed-detail-check.js', 'changelog/event-tab-check.js', 'changelog/news-read-check.js', 'changelog/raid-jack-visible-check.js', 'changelog/seen-across-tabs-check.js'], why: 'お知らせの一覧・詳細・タブ・NEW の印が、いまの中身で崩れないか' },
+  // 公開中の譜面。束100(#11133・1397本が当たって709本だけ回した)では、譜面を変えたのに譜面の検査が上限からあふれ、CI が緑のまま main で赤になった(2026-12-27)。全曲の譜面を見る短い物だけを必ず回す
+  { re: /^monster-hero\/rhythm-charts\/[^/]+\.js$|^tools\/mode\/song-files\//, checks: ['mode/rhythm-chart-v3-check.js', 'mode/rhythm-chart-hand-rules-check.js', 'mode/rhythm-chart-flow-check.js', 'mode/rhythm-chart-level-check.js'], why: '公開中の全曲の譜面が、手の決まり・流れ・レベルの決まりを守るか' },
   // マスモンの詳細と固有技の強化は、画面を開いて見る検査が部品を名指ししないので、42-refresh-c.jsx だけを変えた #11023 で選ばれず、束で初めて赤になった(2026-12-26)
   { re: /^monster-hero\/src\/parts\/(42-refresh-[cd]|63-unique-boost-sheet|66-screen-masu-fusion)\.jsx$/, checks: ['masu/unique-boost-screens-check.js'], why: 'マスモンの詳細・固有技の強化・合体の確認が、縦・横・回した横で潰れないか' },
   // 変更の多い束では、名前だけで当たった検査が上限からあふれる。#10956 の「曲の行が2行に増えて、縦320の地図のボタンが重なる」が、束の CI で回らずに main へ入った(2026-12-26)
@@ -255,7 +265,7 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/(src\/parts\/.+\.jsx|data\/.+\.js|index\.html)$|^docs\/spec\/SAVE_DATA\.md$/, checks: ['boot/save-keys-check.js'], why: '保存キーが SAVE_DATA.md の一覧に載っているか' },
   { re: /^monster-hero\/src\/parts\/(13-asset-source|13-bgm-and-rhythm-settings)\.jsx$|^tools\/(ci\/pages-songs|repo\/pages-songs-check)\.js$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['repo/pages-songs-check.js'], why: '公開物から外すのは、置き場に同じ中身がある曲だけか・最初に鳴る曲を残しているか' },
   { re: /^monster-hero\/(sw\.js|src\/parts\/13-asset-source\.jsx)$|^tools\/boot\/sw-audio-fallback-check\.js$/, checks: ['boot/sw-audio-fallback-check.js'], why: '同じ場所に無い曲を、sw.js が置き場から読んで返すか・読み先がページの側と同じか' },
-  { re: /^monster-hero\/(sw\.js|src\/parts\/(13-asset-source|14-audio|25-asset-cache)\.jsx)$|^supabase\/functions\/asset-sync\/|^docs\/sql\/game-assets\/|^tools\/boot\/asset-storage-check\.js$/, checks: ['boot/asset-storage-check.js --part base', 'boot/asset-storage-check.js --part stand-in'], why: '音源を Supabase の置き場から読む道(だめなら GitHub Pages・2回目は通信なし・中身の印の照合)と、写す側の関数の守り' },
+  { re: /^monster-hero\/(sw\.js|src\/parts\/(13-asset-source|14-audio|25-asset-cache)\.jsx)$|^supabase\/functions\/asset-sync\/|^docs\/sql\/game-assets\/|^tools\/boot\/asset-storage-check\.js$/, checks: ['boot/asset-storage-check.js --part base', 'boot/asset-storage-check.js --part stand-in', 'boot/asset-storage-check.js --part hold'], why: '音源を Supabase の置き場から読む道(だめなら GitHub Pages・2回目は通信なし・中身の印の照合)と、写す側の関数の守り' },
   { re: /^monster-hero\/(sw\.js|src\/parts\/25-asset-cache\.jsx)$|^tools\/(build|stamp-version|stamp-game-build|build-asset-manifest)\.js$|^tools\/boot\/code-prefetch-check\.js$/, checks: ['boot/code-prefetch-check.js'], why: '新しい版を出したら必ず新しい本体が動くか(事前ダウンロードの JS・CSS)' },
   { re: /^(CLAUDE|AGENTS|README)\.md$|^docs\/|^\.claude\/skills\//, checks: ['rules-index-check.js'], why: 'ルールと資料' },
   // ページの拡大・見えている範囲のずれ(押した所と反応する所がずれる)。index.html の touch-action と 10-core.jsx の見張り(2026-11-11)
@@ -557,6 +567,7 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
 
   const times = readTimes();
   const hitAreas = new Set();
+  const wordRank = new Map();     // 語だけで当たった後に「変えた行の名前を見ている」と分かった検査 -> 語だけの時の順位
   const identSkipped = new Set(); // 変えた行に関わらないので選ばなかった検査(数だけ出す)
   // 選ばれた理由の種類(2026-12-05 r1205-033: 手元で回すか CI に回すかを分けるのに使う)と、名指しで読まれたファイルの読み手の数
   const kind = new Map();
@@ -577,7 +588,8 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
     const namedBy = [...((deps.named ? deps.named(f) : deps.direct.get(f)) || [])].filter(c => allChecks.includes(c));
     if (/^monster-hero\/src\/parts\/[^/]+\.jsx$/.test(f)) for (const c of namedBy) reads.add(c);
     for (const c of namedBy) {
-      if (!must.has(c)) { reasons.set(c, `このファイルを名指しで読む検査（${f}）`); rank.set(c, 0); kind.set(c, 'named'); }
+      // 変えた行の名前を見ていると分かっている検査は、名指しに書き替えない(名指しだけの長い検査は夜へ送られるので、PR で回らなくなる・2026-12-27)
+      if (!must.has(c)) { reasons.set(c, `このファイルを名指しで読む検査（${f}）`); rank.set(c, 0); if (!['ident', 'identFile'].includes(kind.get(c))) kind.set(c, 'named'); }
       must.add(c);
       if (kind.get(c) === 'named') readers.set(c, Math.min(readers.has(c) ? readers.get(c) : Infinity, namedBy.length));
     }
@@ -592,10 +604,12 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
         if (!must.has(c)) { reasons.set(c, `組み立て後の本体で、このファイルの名前を見ている短い検査（${f}）`); rank.set(c, 0.5); if (!kind.has(c) || kind.get(c) === 'token') kind.set(c, 'ident'); }
         must.add(c); continue;
       }
-      if (reasons.has(c)) continue;
+      // 束では、先に見たファイルの名前の語だけで当たっていることがある。変えた行の名前を見ていると分かったら、そちらを理由にする(語だけの扱いのままだと、上限で落ち・長い物は夜へ送られた・2026-12-27)
+      if (reasons.has(c) && !(touched && ['token', 'named'].includes(kind.get(c)))) continue;
       if (touched) {
         const hit = [...(deps.identNames.get(f).get(c) || [])].find(n => touched.has(n));
-        if (!hit) { identSkipped.add(c); continue; }
+        if (!hit) { if (!reasons.has(c)) identSkipped.add(c); continue; }
+        if (kind.get(c) === 'token') wordRank.set(c, rank.get(c)); // 上限の数え方では、語だけで当たった時の順位のまま
         reasons.set(c, `変えた所に関わる名前 ${hit} を見ている（${f}）`); rank.set(c, 0.5); kind.set(c, 'ident');
         continue;
       }
@@ -605,6 +619,7 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
       const matched = tokenIndex.filter(x => x.t.has(token));
       for (const x of matched) {
         hitAreas.add(x.area);
+        if (wordRank.has(x.c)) { if (matched.length < wordRank.get(x.c)) wordRank.set(x.c, matched.length); continue; }
         if (!reasons.has(x.c) || matched.length < rank.get(x.c)) { reasons.set(x.c, `${token}（${f}）`); rank.set(x.c, matched.length); kind.set(x.c, 'token'); }
       }
     }
@@ -635,14 +650,17 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
     kind.set(c, costly ? 'costlyAlways' : 'always');
   }
   const mustList = [...must].filter(c => !required.includes(c)).sort();
+  const capRank = c => (wordRank.has(c) ? wordRank.get(c) : rank.get(c));
   const rest = [...reasons.keys()].filter(c => !required.includes(c) && !must.has(c))
-    .sort((a, b) => (rank.get(a) - rank.get(b)) || a.localeCompare(b));
+    .sort((a, b) => (capRank(a) - capRank(b)) || a.localeCompare(b));
   // 上限(--limit)から引くのは必須検査だけ。いつも回す短い検査と、上の must(確実に要るもの)は数に入れない
   const room = wide ? rest.length : Math.max(0, limit - (core ? areas.get('required').length : 0));
-  const picked = [...required, ...mustList, ...rest.slice(0, room)];
+  // 変えた行の名前を見ている検査は、変更の多い束で上限を超えても落とさない。上限の中へ割り込ませると別の検査が押し出されるので、上限の外に足す(2026-12-27)
+  const inRoom = rest.filter((c, i) => i < room || kind.get(c) === 'ident');
+  const picked = [...required, ...mustList, ...inRoom];
   for (const c of picked) identSkipped.delete(c);
   const forceBroad = new Set([...kind].filter(([c, k]) => k === 'force' && !forcedSpecific.has(c)).map(([c]) => c));
-  return { picked, reasons, core, dropped: rest.length - Math.min(room, rest.length), identSkipped: identSkipped.size, kind, readers, rank, forceBroad, reads, forcedSpecific };
+  return { picked, reasons, core, dropped: rest.length - inRoom.length, identSkipped: identSkipped.size, kind, readers, rank, forceBroad, reads, forcedSpecific };
 }
 
 // どの parts を変えても当たる FORCE_CHECKS の決まり(parts の半分より多くに当たる)か(2026-12-06)。
@@ -674,11 +692,13 @@ const BROAD_READERS = 30;      // これより多くの検査に名指しで読�
 // 保存データ・ランキング・譜面を守る検査。選ばれたら必ず手元で回す(⑦・錠)。「unlock(解放)」と、画面の収まりだけを見る物(landscape・fit など)は錠ではない
 const { PROTECT_RE } = require('./run-checks-protect');
 function opensBrowser(c) { const meta = scriptMeta(c); return !!(meta.needsPlaywright || meta.needsServer || meta.ownServer); }
+// 機械の手が、本物の曲の時刻どおりに全部叩けた時を見る検査。ほかの検査と同時に回すと画面がつまり、手が遅れてノーツを落とす(2026-12-27・#11143 の CI)
+const HAND_PLAYED = new Set(['mode/beat-quest-play-return-check.js', 'mode/beat-quest-orb-check.js']);
 // 全曲の音量検査はそれ自体が複数の音源を同時に処理する。ほかの検査で測定を圧迫しない。
 function needsSolo(c, browser) {
   // 画素の照合だけで時間を測らない。名前に gpu が付くので1本ずつの組に入り、4組を6分あまり止めていた(2026-12-22)
   if (c.startsWith('mode/rhythm-gpu-band-check.js')) return false;
-  return c === 'audio/rhythm-loudness-check.js' || !!(browser && TIMING_SENSITIVE_RE.test(c));
+  return c === 'audio/rhythm-loudness-check.js' || HAND_PLAYED.has(c.split(' ')[0]) || !!(browser && TIMING_SENSITIVE_RE.test(c));
 }
 function checkCost(c, times) {
   const browser = opensBrowser(c);

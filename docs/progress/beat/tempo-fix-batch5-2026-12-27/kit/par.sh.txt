@@ -1,0 +1,5 @@
+#!/bin/bash
+# par.sh <一覧> <出力先> … 1行1本の検査を4つ並べて回す。最後に赤だけ出す
+S=/tmp/claude-0/s/883280899200/scratchpad; L=$1; O=$2; mkdir -p $O
+one(){ s=$(date +%s); timeout 600 node $1 > "$2/$(basename $1).log" 2>&1; r=$?; echo "$r $1 $(( $(date +%s)-s ))秒"; }; export -f one
+xargs -P 4 -I{} bash -c 'one {} '$O < $L > $O/_sum.txt; grep -c '^0 ' $O/_sum.txt; grep -v '^0 ' $O/_sum.txt; sort -t' ' -k3 -n $O/_sum.txt >/dev/null

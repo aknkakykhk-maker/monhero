@@ -37,7 +37,7 @@ const sliceBetween=(startNeedle,endNeedle)=>{
   return end<0?'':game.slice(start,end);
 };
 const applyJudgmentBody=sliceBetween('const applyJudgment=useCallback(','const finish=useCallback(');
-const beginRunBody=sliceBetween('const beginRun=async startBestValue=>{','const pause=()=>{');
+const beginRunBody=sliceBetween('const beginRunSteps=async startBestValue=>{','const pause=()=>{');
 check('applyJudgmentとbeginRunの本体を抽出できる',!!applyJudgmentBody&&!!beginRunBody);
 check('向き判定はmatchMediaの購読で、判定処理(applyJudgment)とrun開始処理(beginRun)には一切出てこない',
   /window\.matchMedia\('\(orientation: landscape\)'\)/.test(game)

@@ -1,0 +1,18 @@
+狙い: EASY Lv. 5・NORMAL Lv. 7・HARD Lv. 9・EXPERT Lv. 17・MASTER Lv. 23   (試した 83 通り・書き込みなし)
+いま: E 68/Lv.4  N 82/Lv.5  H 121/Lv.8  E 158/Lv.14  M 179/Lv.20   (つまみなし=自動)
+近い順:
+  E 96/Lv.5  N 112/Lv.6  H 152/Lv.10  E 184/Lv.15  M 218/Lv.23
+      {"challengeFactor":1.08,"sustainScale":{"EASY":0.2}}
+  E 96/Lv.6  N 125/Lv.7  H 152/Lv.10  E 184/Lv.15  M 218/Lv.23
+      {"challengeFactor":1.08,"chartIntensityByDifficulty":{"NORMAL":"mild"}}
+  E 96/Lv.6  N 112/Lv.6  H 153/Lv.9  E 184/Lv.15  M 218/Lv.23
+      {"challengeFactor":1.08,"sustainScale":{"HARD":0.4}}
+  E 96/Lv.6  N 112/Lv.6  H 154/Lv.9  E 184/Lv.15  M 218/Lv.23
+      {"challengeFactor":1.08,"sustainScale":{"HARD":0.2}}
+  E 96/Lv.6  N 112/Lv.6  H 152/Lv.10  E 184/Lv.15  M 218/Lv.23
+      {"challengeFactor":1.08}
+  E 105/Lv.6  N 112/Lv.6  H 152/Lv.10  E 184/Lv.15  M 218/Lv.23
+      {"challengeFactor":1.08,"chartIntensityByDifficulty":{"EASY":"mild"}}
+
+決めたら、その設定を tools/mode/authoring/rhythm-song-registry.json のその曲へ書いてから、パイプライン → rhythm-chart-review.js で点検する。
+(難易度は社長に聞いてから決める。上の数字は自動修正の前のもので、Lv. は仕上げで±1ほど動くことがある)

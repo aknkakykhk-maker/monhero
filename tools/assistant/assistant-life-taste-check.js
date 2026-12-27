@@ -142,7 +142,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       await openRooms(page); // 居間の掲示板は「みんなの部屋」の家の絵の中(2026-12-27 r1226-160)
       const sm = await page.evaluate(() => { const b = document.querySelector('[data-assistant-life-board]'); if (!b) return null; const its = [...b.querySelectorAll('[data-assistant-life-board-item]')]; const cut = its.filter(p => { const r = document.createRange(); r.selectNodeContents(p); return r.getBoundingClientRect().bottom > p.getBoundingClientRect().bottom + 1 || p.scrollHeight > p.clientHeight + 1 || p.getBoundingClientRect().bottom > b.getBoundingClientRect().bottom - b.clientTop + 1; }).length; /* 3つめ: 板の下で字が切れる */ return { n: its.length, cut, text: its.map(x => x.textContent).join(' | ') }; });
       check(`${T}⑤ 家の小さな掲示板の文が、言葉の途中で切れない`, !!sm && sm.cut === 0, JSON.stringify(sm));
-      await page.locator('[data-assistant-life-board]').screenshot({ path: path.join(shotDir, `taste-board-small-${w}.png`) }).catch(() => {});
+      if (SHOTS) await page.locator('[data-assistant-life-board]').screenshot({ path: path.join(shotDir, `taste-board-small-${w}.png`) }).catch(() => {});
       await page.locator('[data-assistant-life-board]').click({ timeout: 4000 }).catch(() => {}); await page.waitForTimeout(500);
       const bd = await page.evaluate(() => { const d = document.querySelector('[data-assistant-life-diary]'); return d ? { text: d.textContent, over: [...d.querySelectorAll('*')].filter(e => e.getBoundingClientRect().right > window.innerWidth + 1).length } : null; });
       check(`${T}⑤ 掲示板に「好きになってきたみたい」が1件ずつ出る`, !!bd && /ピクシーを 好きになってきた/.test(bd.text) && /オボロゲソウが 前ほど苦手じゃないみたい/.test(bd.text) && bd.over === 0, bd ? bd.text.replace(/\s+/g, ' ').slice(0, 160) : 'なし');

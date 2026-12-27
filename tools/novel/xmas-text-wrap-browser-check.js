@@ -306,7 +306,7 @@ const SCAN = () => {
             const wait = () => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 0)));
             const dates = new Map([...changelogEntriesOfTab('update')].map((e) => [e.id, String(e.date)])), done = new Set(), out = { n: 0, texts: 0, issues: [] };
             for (let turn = 0; turn < 200; turn++) {
-              document.querySelectorAll('[data-changelog-list] [data-news-fold][aria-expanded="false"]').forEach((b) => b.click()); await wait();
+              for (let k = 0, f; k < 9 && (f = [...document.querySelectorAll('[data-changelog-list] [data-news-fold][aria-expanded="false"]')]).length; k++) { f.forEach((b) => b.click()); await wait(); } // 札 → 前の更新
               const next = [...document.querySelectorAll('[data-changelog-list] [data-news-id]')].map((e) => e.dataset.newsId).filter((id) => !done.has(id));
               for (const id of next) {
                 done.add(id); if ((dates.get(id) || '') < '2026-11-27') continue;
@@ -316,9 +316,10 @@ const SCAN = () => {
                 el.setAttribute('data-nv-scan', ''); const s = window.__nvScan('[data-news-id][data-nv-scan]', l); el.removeAttribute('data-nv-scan');
                 out.n++; out.texts += s.texts; out.issues.push(...s.issues);
               }
-              const more = document.querySelector('[data-news-more]'), last = [...document.querySelectorAll('[data-changelog-day]')].pop();
-              if (!more || (last && last.dataset.changelogDay < '2026-11-27')) break;
-              more.scrollIntoView(); await new Promise((d) => setTimeout(d, 120));
+              // 遊びごとに、11/27 より前まで出したら止める
+              const more = [...document.querySelectorAll('[data-news-more]')].filter((b) => { const last = [...b.closest('[data-news-play]').querySelectorAll('[data-changelog-day]')].pop(); return !last || last.dataset.changelogDay >= '2026-11-27'; });
+              if (!more.length) break;
+              more.forEach((b) => b.click()); await new Promise((d) => setTimeout(d, 120));
             }
             return out;
           }, label);

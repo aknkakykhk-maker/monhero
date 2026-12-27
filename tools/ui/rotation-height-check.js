@@ -29,7 +29,6 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
 //   todo:担当 … モンヒロビートの中で開けるのに、回したとき用がまだ無い(担当へ回してある)
 const REVIEWED = {
   // ② vh で高さを決めている窓
-  '24-sorashido-copy-view.jsx|94dvh|1': 'outside ソラシドのAIコピー(バトルの中だけ)',
   '56-assistant-life-masmon-sleep.jsx|92dvh|1': 'outside 冬眠中の助手のマスモンのくわしい画面(助手ライフの育成ノートだけ。モンヒロビートの外)',
   '56-assistant-life-masmon-sleep.jsx|80dvh|1': 'outside 助手のマスモンを眠らせる窓(助手ライフの育成ノートだけ。モンヒロビートの外)',
   '56-assistant-life-masmon-sleep.jsx|92dvh|2': 'outside 冬眠中の助手のマスモンどうしの合体の窓(助手ライフの育成ノートだけ。モンヒロビートの外)',
@@ -55,7 +54,7 @@ const REVIEWED = {
   '71-screen-battle.jsx|portal|1': 'outside バトル', '71-screen-battle.jsx|portal|2': 'outside バトル', '71-screen-battle.jsx|portal|3': 'outside バトル',
   '71-screen-battle.jsx|portal|4': 'outside バトル', '71-screen-battle.jsx|portal|5': 'outside バトル', '71-screen-battle.jsx|portal|6': 'outside バトル',
   '71-screen-battle.jsx|portal|7': 'outside バトル', '71-screen-battle.jsx|portal|8': 'outside バトル',
-  ...Object.fromEntries([9, 10, 11, 12, 13].map((i) => [`71-screen-battle.jsx|portal|${i}`, 'outside バトル'])),
+  ...Object.fromEntries([9, 10, 11].map((i) => [`71-screen-battle.jsx|portal|${i}`, 'outside バトル'])),
   '56-assistant-life-friend.jsx|portal|1': 'outside フレンドのプロフィールの「🏘 家へ遊びに行く」(75-screen-friends.jsx。gameState が FRIENDS のときだけ。#5037・2026-11-08 レフェリーくんが確かめた)',
   '77-screen-rhythm-multi.jsx|portal|1': 'outside HOME の招待の帯(RhythmInviteHomeBar。gameState が HOME のときだけ出す。回すのはモンヒロビートの中だけ・2026-11-07 テンポが確かめた)',
   '84-screen-card-battle.jsx|portal|1': 'outside MFバトルカード', '84-screen-card-battle.jsx|portal|2': 'outside MFバトルカード', '84-screen-card-battle.jsx|portal|3': 'outside MFバトルカード',
