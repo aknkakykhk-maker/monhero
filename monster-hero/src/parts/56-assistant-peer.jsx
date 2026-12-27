@@ -370,7 +370,6 @@ const assistantPlayerBondEntry = (id, action, amount = null) => (assistantPeerPl
 // ===== 贈った時の保存(2026-12-26) =====
 // 持ち物の減り・友情・仲良し度・今日贈った印・分かった好みを、1つのまとまりで書く(saveStoredValuesOrRollback)。
 // 1つでも書けなければ全部を前の値へ戻して false。呼ぶ側は、true の時だけ画面の数・演出を進める。
-//   ・書く前に空きを試す(probeStorageWritable)。足りなければ何も書かない
 //   ・持ち物は並びの最後に置く(増える物を先に、減る物を後に)
 //   ・同じ端末の別の画面が先に進んでいたら、古い中身で上書きしないように何も書かない
 let assistantGiftSaveNg = false; // 直前の贈り物が、保存できずに止まった
@@ -378,7 +377,7 @@ const assistantGiftSaveTogether = async (entries, paid = null, name = '品物') 
   assistantGiftSaveNg = true;
   checkOtherTab();
   if (isOtherTabAhead()) return false;
-  const ok = probeStorageWritable() && await saveStoredValuesOrRollback([...entries, paid && paid.entry].filter(Boolean), storeGet, msxSetOrThrow);
+  const ok = await saveStoredValuesOrRollback([...entries, paid && paid.entry].filter(Boolean), storeGet, msxSetOrThrow);
   assistantGiftSaveNg = !ok;
   if (!ok) { if (paid) paid.cancel(); msxStorageAsk(true, assistantGiftNgText(name)); } // 画面の上の赤い知らせ(「古い記録を整理して空きを作る」のボタンつき)に、この文を1行目として出す
   return ok;

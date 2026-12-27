@@ -6,6 +6,7 @@
 //   ① 成立したとき … 値段ぶんだけ減り、その品だけが増える
 //   ② 成立しなかったとき … 保存も画面の数も前のまま。変わっていない事が画面の文で分かる
 //   ③ 続けて2回呼んでも1回ぶん
+//   ⑤ 端末に空きが無い時は何も変わらず、知らせが出る。空いたらそのまま買える
 //   ④ 寄付が成立したあとの処理だけ止まったとき、「変わっていません」と出さず、画面の数は寄付の後の数になる
 // 道具・ギフト・合体などは wallet-screens-browser-check.js、まとめて保存する関数そのものは masu/save-transaction-check.js
 require('../shared-serve'); // :8899 が無ければ立てる
@@ -89,6 +90,19 @@ const KINDS = [
     await app('(monsterPartySets.rosters=null)'); await donate(); await page.waitForTimeout(300);
     const gold3 = await store('mh_gold'), word = await app('donationError');
     check('④ 寄付: 成立したあとの処理だけ止まったら、済んだ事が分かる文と、後の数が出る', gold3 > gold2 && (await shown('mh_gold')) === gold3 && (await shown('mh_masu_mons')).length === 1 && /寄付は済んでいます/.test(word) && !/変わっていません/.test(word), word);
+    // ⑤ 端末に空きが無い
+    await app("(setGameState('BREEDER_MARKET'),setGold(5000000))"); await app("storeSet('mh_gold',5000000,false)"); await page.waitForTimeout(500);
+    // mh_crash_watch_v1 だけは比べない(落ちた時の様子の記録。買い物と関係なく、時刻を2秒ごとに書き直す)
+    const disk = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => k.startsWith('mh_') && k !== 'mh_crash_watch_v1').sort())), extra = () => page.evaluate(() => Object.keys(localStorage).filter((k) => !k.startsWith('mh_') && k !== 'zz_fill').join(','));
+    const discs = await app("BREEDER_MARKET_ITEMS.filter(i=>i.type==='disc'&&i.available!==false&&i.shop!==false&&i.cost>0&&!isMarketItemOwned(i)).map(i=>i.id)");
+    const fill = () => page.evaluate(() => { for (let n = 1 << 22; n >= 1; n >>= 1) { try { for (;;) localStorage.setItem('zz_fill', (localStorage.getItem('zz_fill') || '') + 'x'.repeat(n)); } catch (_) {} } });
+    const extra0 = await extra(); await fill();
+    const d0 = await disk(), g0 = await shown('mh_gold'); const [rFull] = await buy(discs[0], 'disc', false);
+    const d1 = await disk(), was = new Map(JSON.parse(d0)), now = new Map(JSON.parse(d1)), moved = [...new Set([...was.keys(), ...now.keys()])].filter((k) => was.get(k) !== now.get(k));
+    check('⑤ 空きが無い時の買い物: 成立せず、端末の保存も画面の数も前のまま', rFull === false && d1 === d0 && await shown('mh_gold') === g0, `${rFull} ${moved.join(' ')}`);
+    check('⑤ 空きが無い時: 画面の文と、空きを作る知らせがすぐ出る', !!(await app('marketExchangeError')) && await page.locator('[data-storage-trouble]').waitFor({ timeout: 3000 }).then(() => true, () => false));
+    await page.evaluate(() => localStorage.removeItem('zz_fill')); const [rBack] = await buy(discs[0], 'disc', false);
+    check('⑤ 空いたら、同じ品がそのまま買える。余分なキーも残らない', rBack === true && (await store('mh_unlocked_monsters')).includes(discs[0]) && await extra() === extra0, `${rBack} ${await extra()}`);
   } catch (e) { check('最後まで進める', false, String(e.message).slice(0, 300)); }
   check('画面のエラーが無い', errors.length === 0, errors.slice(0, 2).join(' / '));
   await browser.close();
