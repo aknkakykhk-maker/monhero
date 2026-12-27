@@ -142,11 +142,76 @@ const getStorageHealth = () => ({
   lastFailedKey: _storageLastFailedKey, lastOkAt: _storageLastOkAt,
   largestWriteChars: _storageLargestWriteChars,
 });
+// ===== 持ち物の見張り(2026-12-27) =====
+// 書く前に端末の中身と見比べ、持ち物として読めない中身では上書きしない(「保存できていない」の扱いにする)。使い切って0になるのは今までどおり。
+// 品が減ったら mh_item_log_v1 に残す。記録は、書けなければ捨てる(持ち物の保存は止めない)。
+// ★持ち物の品は、0になっても項目を消さないで書く。復元(data/mhsave-backup.js)は storeSet を通らないので、ここには来ない
+const OWNED_ITEMS_KEY = 'mh_owned_items';
+const ITEM_LOG_KEY = 'mh_item_log_v1';
+const ITEM_LOG_PER_ITEM = 10; // 品ごとに新しい10件
+const ITEM_LOG_MAX = 120;     // 全部で
+const itemMapOf = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? value : null);
+const itemCountBroken = (n) => n === null || typeof n === 'boolean' || typeof n === 'object' || String(n).trim() === '' || !Number.isFinite(Number(n));
+const itemWriteProblem = (before, val) => {
+  const next = itemMapOf(val);
+  if (!next) return 'shape';
+  // 前から壊れていた値は、そのまま通す(ここで止めると、ほかの品まで保存できなくなる)
+  if (Object.keys(next).some((id) => itemCountBroken(next[id]) && !(before && id in before && itemCountBroken(before[id])))) return 'number';
+  if (before && Object.keys(before).some((id) => Number(before[id]) > 0 && !(id in next))) return 'gone';
+  return '';
+};
+let _ownedItemsUndoRaw; // 直前に書く前の中身。まとめて保存する取引が元へ戻す時に使う
+const readItemMapRaw = () => {
+  try { return hasWinStorage() || typeof window === 'undefined' || !window.localStorage ? null : window.localStorage.getItem(OWNED_ITEMS_KEY); } catch { return null; }
+};
+const parseItemMap = (raw) => { try { return raw ? itemMapOf(JSON.parse(raw)) : null; } catch { return null; } };
+const ownedItemsWriteProblem = (next) => itemWriteProblem(parseItemMap(readItemMapRaw()), next);
+const normalizeItemLog = (value) => {
+  const counts = {};
+  return (Array.isArray(value) ? value : []).filter((e) => e && typeof e === 'object' && typeof e.item === 'string' && Number.isFinite(e.at) && Number.isFinite(e.from) && Number.isFinite(e.to)
+    && (counts[e.item] = (counts[e.item] || 0) + 1) <= ITEM_LOG_PER_ITEM).slice(0, ITEM_LOG_MAX);
+};
+const noteItemsDecreased = (before, next) => {
+  try {
+    if (!before || _storageFailedKeys.size > 0) return; // 書けていない保存があるあいだは、場所を取らない
+    const lost = Object.keys(before).filter((id) => Number(before[id]) > (Number(next[id]) || 0));
+    if (!lost.length) return;
+    const spot = typeof CRASH_WATCH !== 'undefined' && CRASH_WATCH.spot ? CRASH_WATCH.spot() : { screen: '', ver: '' };
+    let log = [];
+    try { log = JSON.parse(window.localStorage.getItem(ITEM_LOG_KEY)); } catch { /* 読めない記録は捨てて作り直す */ }
+    const add = lost.map((item) => ({ at: Date.now(), item, from: Number(before[item]), to: Number(next[item]) || 0, screen: spot.screen, ver: spot.ver }));
+    window.localStorage.setItem(ITEM_LOG_KEY, JSON.stringify(normalizeItemLog([...add, ...(Array.isArray(log) ? log : [])])));
+  } catch { /* 記録できなくても、持ち物の保存は済んでいる */ }
+};
+// 端末がいっぱいで書けない時は、記録を新しい10件まで減らして場所を空ける。空けられたら true
+const shrinkItemLog = () => {
+  try {
+    const raw = window.localStorage.getItem(ITEM_LOG_KEY);
+    if (!raw) return false;
+    let log = [];
+    try { log = normalizeItemLog(JSON.parse(raw)); } catch { /* 読めない記録は消す */ }
+    const less = JSON.stringify(log.slice(0, 10));
+    if (less.length >= raw.length) return false;
+    window.localStorage.setItem(ITEM_LOG_KEY, less);
+    return true;
+  } catch { return false; }
+};
 const storeSet = async (key, val, shared=false) => {
   // メモリの控えにも書かない。ここへ残すと、プレビューを終えたあとも古い値が読めてしまう
   // (プレビュー中は「保存しないのが正しい」ので、失敗としては数えない)
   if (_storageWriteBlocked) return true;
   if (_otherTabCheckNeeded && document.visibilityState !== 'hidden') { checkOtherTab(); if (_storageWriteBlocked) return true; }
+  const itemsRaw = key === OWNED_ITEMS_KEY ? readItemMapRaw() : null;
+  const itemsBefore = parseItemMap(itemsRaw);
+  if (key === OWNED_ITEMS_KEY && !(itemMapOf(val) && _ownedItemsUndoRaw !== undefined && JSON.stringify(val) === (_ownedItemsUndoRaw || '{}'))) {
+    const problem = itemWriteProblem(itemsBefore, val);
+    if (problem) { // メモリの控えも進めない(あとの書き直しで、止めた中身が書かれないように)
+      const error = new Error(`item-guard:${problem}`);
+      if (typeof CRASH_WATCH !== 'undefined' && CRASH_WATCH.fault) CRASH_WATCH.fault('items.write', error);
+      noteStorageWriteFailure(key, error);
+      return false;
+    }
+  }
   _memStore[key] = val;
   let raw = '';
   try { raw = JSON.stringify(val); } catch (e) { noteStorageWriteFailure(key, e); return false; }
@@ -156,7 +221,12 @@ const storeSet = async (key, val, shared=false) => {
   try {
     // ★hasLocalStorage() は毎回ためし書きをするので、いっぱいになるとここが false になる。
     //   そのときも「書けなかった」として数える(黙って通り過ぎない)
-    if (hasLocalStorage()) { window.localStorage.setItem(key, raw); noteSeenRaw(key, raw, true); noteStorageWriteOk(raw.length, key); return true; }
+    if (hasLocalStorage() || (shrinkItemLog() && hasLocalStorage())) {
+      try { window.localStorage.setItem(key, raw); } catch (e) { if (!shrinkItemLog()) throw e; window.localStorage.setItem(key, raw); }
+      noteSeenRaw(key, raw, true); noteStorageWriteOk(raw.length, key);
+      if (key === OWNED_ITEMS_KEY) { _ownedItemsUndoRaw = itemsRaw; noteItemsDecreased(itemsBefore, val); }
+      return true;
+    }
     noteStorageWriteFailure(key, 'localStorage が使えません');
     return false;
   } catch (e) { noteStorageWriteFailure(key, e); return false; }
