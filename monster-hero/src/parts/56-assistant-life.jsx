@@ -1320,14 +1320,7 @@ function AssistantLifeItemIntro({ peerItems }) {
   const close = () => { setState('done'); try { storeSet(ASSISTANT_LIFE_ITEM_INTRO_KEY, true, false); } catch {} };
   const guide = (typeof assistantById === 'function') ? assistantById('mua') : null;
   return (
-    <div data-assistant-life-item-intro className="fixed inset-0 flex items-center justify-center bg-black/60 px-4" style={{ zIndex: 9400 }}>
-      <div className="w-full max-w-sm rounded-2xl border-2 border-amber-300 bg-[#1c1405] p-3 shadow-2xl">
-        <div className="flex items-center gap-2">
-          {guide && <AssistantFace who={guide} size={44} accent={guide.accent} expression="wink"/>}
-          <p className="text-[14px] font-black text-amber-200">初めての {info.emoji} {info.name}！</p>
-        </div>
-        <p className="mt-2 text-[12px] leading-relaxed text-white" style={{ textAlign: 'left' }}>① 贈ると、あなたとの<span className="whitespace-nowrap">💗 仲良し度</span>が上がるよ<br/>② 好きな物だと多めに上がる。好みは<span className="whitespace-nowrap">贈ると分かる！</span><br/>③ 1日に、<span className="whitespace-nowrap">2人に3回・1人に3回</span>まで</p>
-        <button type="button" data-assistant-life-item-intro-close data-assistant-life-item-intro-open onClick={close} className="mt-2 min-h-[44px] w-full rounded-xl border border-amber-300/70 bg-amber-400/20 text-[13px] font-black text-amber-100 active:scale-[.98]">分かった</button>
-      </div>
-    </div>);
+    <AssistantGuideSheet who={guide} expression="wink" title={`初めての${info.name}`} zIndex={9400} dataProps={{ 'data-assistant-life-item-intro': '' }}
+      says={['贈ると、あなたとの仲良し度が上がるよ', '好きな物だと多めに上がる。好みは贈ると分かる！', '1日に、2人に3回・1人に3回まで'].map((line) => assistantGuideText(line))}
+      actions={[{ label: '分かった', kind: 'go', onClick: close, props: { 'data-assistant-life-item-intro-close': '', 'data-assistant-life-item-intro-open': '' } }]}/>);
 }
