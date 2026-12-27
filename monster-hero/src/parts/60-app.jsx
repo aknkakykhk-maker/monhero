@@ -5836,7 +5836,8 @@ function MonsterHeroGame() {
       if (!checkStorageTroubleRef.current) return;
       const known = checkStorageTroubleRef.current(); // 書けていないキーが残っていれば、ここで AUTO∞ も止まる
       if (e && e.detail && e.detail.ng === true && e.detail.text) { setStorageTrouble({ text: String(e.detail.text), detail: '', at: Date.now() }); return; }
-      if (known) return;
+      // 書けた合図なのに、ほかに書けていない物が残っている時は、前の「◯◯は減っていません」の文を残さず、ふつうの文に替える
+      if (known) { if (e && e.detail && e.detail.ng === false) setStorageTrouble({ text: storageTroubleTextFor(getStorageHealth()), detail: '', at: Date.now() }); return; }
       setStorageTrouble(e && e.detail && e.detail.ng === true ? { text: storageTroubleTextFor(getStorageHealth()), detail: '', at: Date.now() } : null);
     };
     window.addEventListener('mh-storage-check', asked);
