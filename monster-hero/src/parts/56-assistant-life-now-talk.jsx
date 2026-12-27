@@ -198,7 +198,7 @@ function AssistantLifeNowTalk({ scene, look, onClose, onGive, canGive, endLabel 
       </div></>);
   })() : null;
   return (<div className="mhl-scene lft" data-assistant-life-scene={scene.place || 'home'} data-lft={done ? 'after' : 'talk'} data-lft-gift={scene.gift ? '1' : undefined}>
-    <div ref={ref} className="alu" data-lft-size={`${H < 640 ? 'low' : ''}${W < 356 ? ' thin' : ''}`} data-lft-wide={wide ? '1' : undefined}><style>{ALU_CSS}{LFN_CSS}{LFT_CSS}</style>
+    <div ref={ref} className="alu" data-lft-size={`${H < 640 ? 'low' : ''}${W < 356 ? ' thin' : ''}${wide && W < 620 ? ' mini' : ''}`} data-lft-wide={wide ? '1' : undefined}><style>{ALU_CSS}{LFN_CSS}{LFT_CSS}</style>
       <AluTopBar title={done ? '思い出' : wide ? (scene.title ? <>{name} ・ <span data-assistant-life-scene-rel-title>{scene.title}</span></> : `${name} ・ ${lfnTalkPlace(scene)}`) : solo ? '会話' : ids.length === 2 ? '今のふたり' : '今のみんな'} onBack={back} backProps={{ 'data-assistant-life-close': undefined, 'data-assistant-life-scene-back': '' }}/>
       {after ? <div className="lft-body after" key="after">{after}</div> : <div className="lft-body" key="talk" ref={setSlot}/>}
     </div>
@@ -232,6 +232,7 @@ ${RF_H} .alu .lft-view .lft-next{min-height:52px;white-space:nowrap}
 .lft-gain{display:flex;flex-wrap:wrap;gap:0 14px;line-height:1.25}.alu .lft-gain big{font-size:20px;font-weight:900;color:#ffd977}.lft-gain em{font-size:13px!important}
 .alu .lft-after .lfn-photo small{font-size:13px;white-space:normal;word-break:auto-phrase}
 .alu .lft-after .lfn-row.long>:first-child:not(:last-child){flex:0 0 32%}
+${RF_H} .alu[data-lft-size~="mini"] .lft-after .lfn-row.long .mhg-plate{padding-inline:4px;font-size:11px}[data-lft-size~="mini"] .lft-after .lfn-row.long .mhg-plate img{display:none}
 .lft-album>.dim{position:absolute;inset:0;z-index:3;background:#2a122066}
 .lft-photo{position:absolute;z-index:4;left:50%;top:50%;padding:9px 9px 0;border-radius:3px;background:#fff6e2;box-shadow:0 10px 22px #1a0b14aa;transform:translate(-50%,-48%) rotate(-3deg);animation:lftSnap .35s ease-out}
 @keyframes lftSnap{0%{opacity:0;transform:translate(-50%,-40%) rotate(3deg) scale(1.06)}}

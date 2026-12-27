@@ -180,7 +180,7 @@ const talkStands = () => {
     if (!s || !it || !pic || !(pic.getBoundingClientRect().height > 20)) return { id, missing: true };
     const r = s.getBoundingClientRect(), v = w.dataset.lftE === 'happy' ? null : it.of(w.dataset.lftE), b = it.full ? null : ASSISTANT_LIFE_STAND_BOX.get(it.src) || { t: 0, b: 1, l: 0, r: 1 };
     const chin = r.top + (v && v.h ? v.chin : it.full ? it.full.chin : it.face && it.face.head ? b.b : b.t + ((it.face && it.face.chin) || 0.8) * (b.b - b.t)) * r.height, x = r.left + (v && v.h ? v.x : it.full ? it.full.x : (b.l + b.r) / 2) * r.width, len = ASSISTANT_LIFE_STAND_FACE_LEN;
-    return { id, e: w.dataset.lftE, head: !!(it.face && it.face.head), full: !!it.full, F, face: { l: x - F, r: x + F, t: chin - F * len, b: chin }, foot: pic.getBoundingClientRect().bottom, x, chin }; });
+    return { id, e: w.dataset.lftE, head: !!(it.face && it.face.head), full: !!it.full, F, face: { l: x - F, r: x + F, t: Math.max(r.top, chin - F * len), b: chin }, foot: pic.getBoundingClientRect().bottom, x, chin }; });
   return { S: box(root), land: S.width > S.height * 1.15, people, cover: [...document.querySelectorAll('.lft .lft-bar,.lft .lft-bub,.lft .lft-corner,.lft .lft-panel,.lft .lfn-title,.lft [data-alu-top]')].map(box) };
 };
 // 上の測りから、決まりに合わない所の文を返す(空なら合っている): 全員いる・顔の大きさがそろう・顔が札にも画面の端にも、ほかの人の顔にも隠れない・体の下が浮かない
