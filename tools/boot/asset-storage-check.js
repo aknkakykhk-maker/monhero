@@ -291,6 +291,13 @@ async function gameSide() {
     A = next(); farMode = 'ok'; await page.evaluate((k) => Audio_.playBGM(k), OLD); was = await until((x) => plays(x, OLD)); farMode = 'gate';
     await page.evaluate((k) => { void Audio_.fadeOutBGM(600); void Audio_.playBGM(k); }, A); await wait(200); v = await see(); openGate(); s = await until((x) => plays(x, A));
     check('わざと消している途中の曲は、待つ間に残さない', v.on.length === 0 && plays(s, A) && s.gain > 0, J({ v, s }));
+    // 読めない曲のあと別の画面へ移り、また同じ画面へ来たら、取り直しの間(ここでは10分)を待たずに取りに行く
+    for (const [name, stop] of [['HOME', HOME], ['別の読めない曲の画面', next()]]) {
+      A = next(); farMode = '404'; await page.evaluate((k) => { window.__mhTestStandInWaits = [600000]; window.__mhTestBgmHoldMs = 600000; void Audio_.playBGM(k); }, A); const first = await until((x) => x.home && x.want === A);
+      await page.evaluate((k) => { void Audio_.playBGM(k); }, stop); const mid = await until((x) => x.want === stop && (stop === HOME ? plays(x, HOME) : x.home)); farMode = 'ok'; far.length = 0;
+      await page.evaluate((k) => { void Audio_.playBGM(k); }, A); s = await until((x) => plays(x, A), 6000);
+      check(`代わりの曲のあと、${name}を通ってまた来たら、すぐ取りに行って頼んだ曲になる`, first.home && mid.on.length === 1 && plays(s, A) && far.length === 1, J({ first, mid, s, far: far.length }));
+    }
     A = next(); farMode = 'ok'; await page.evaluate((k) => Audio_.playBGM(k), OLD); was = await until((x) => plays(x, OLD)); farMode = '404'; await page.evaluate((k) => { void Audio_.playBGM(k); }, A); s = await until((x) => x.home);
     check('読めないと分かった時は、待ち切らずに HOME の曲へ替わる', s.home && s.on.length === 1 && s.on[0] !== was.on[0], J(s));
     A = next(); ({ was, now } = await begin(A, { limit: 1500, arg: { hold: false } })); s = await until((x) => x.home); openGate(); v = await until((x) => plays(x, A));

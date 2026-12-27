@@ -1698,12 +1698,19 @@ const Audio_ = (() => {
     if (bgmOnce && bgmOnce.key !== track.id) bgmOnce = null;
     if (onceRun && onceRun.id !== track.id) onceRun = null;
     const before = currentKey;
+    // 代わりの曲を流したまま、別の曲を頼まれた。鳴っている音を本当の名前(HOME の曲)へ戻し、取り直しの数え方もここで終わりにする。
+    // 残しておくと、同じ画面へまた来た時に、すぐ取りに行かず、前の間あけの続きを待ってしまう(2026-12-27 ミハリの指摘)
+    if (standIn && before !== track.id) {
+      clearTimeout(standIn.timer);
+      const mine = !!bgmSource && bgmSource === standIn.source && bgmSourceKey === standIn.key, back = bgmSoundId === track.id;
+      standIn = null;
+      // 頼まれたのが HOME の曲なら、頭へ戻さず、そのまま流す
+      if (mine && !(back && (bgmOnce || onceOf(track)))) { bgmSourceKey = bgmSoundId; if (back && enabled && bgmVolumePct > 0 && !pageHidden) easeTrackGain(track); }
+    }
     currentKey = track.id;
     if (bgmWait && bgmWait.key !== track.id) endBgmWait();
     missedKey = null; clearTimeout(missTimer); // いまから頼むので、前の取り直しの予約は消す
     const request = ++bgmRequest;
-    // 頼まれた曲が、代わりの曲としてもう鳴っていた。頭へ戻さず、そのまま流す
-    if (bgmSource && bgmSoundId === track.id && bgmSourceKey !== track.id && !bgmOnce && !onceOf(track) && enabled && bgmVolumePct > 0 && !pageHidden) { bgmSourceKey = track.id; easeTrackGain(track); }
     if (bgmSourceKey && bgmSourceKey !== track.id) {
       if (!enabled || bgmVolumePct <= 0 || pageHidden || buffers.has(sceneBufferKey(track.src)) || !hold || !canHoldBgm(track, before)) stopOthers();
       else if (bgmLowering) easeTrackGain(resolveTrack(bgmSoundId)); // 別の曲へ替えようと下げていた途中。残す曲を元の大きさへ
