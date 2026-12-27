@@ -1568,6 +1568,11 @@ const grantGiftOnce = (gifts, gift, now = Date.now()) => {
   return { granted:true, gifts:[next, ...list] };
 };
 
+// 前に読んだ一覧(before)より後に届いて、いまの保存(latest)にだけ在る物。これから書く一覧(next)に在る id は除く
+const giftsArrivedSince = (before, latest, next) => {
+  const known = new Set([before, next].flatMap(list => (Array.isArray(list) ? list : [])).map(g => g?.id));
+  return (Array.isArray(latest) ? latest : []).filter(g => g && !known.has(g.id));
+};
 const normalizeGiftRewards = (gift) => {
   if (!gift || !Array.isArray(gift.rewards) || gift.rewards.length === 0) return null;
   const supported = Object.keys(GIFT_REWARD_LABELS);
