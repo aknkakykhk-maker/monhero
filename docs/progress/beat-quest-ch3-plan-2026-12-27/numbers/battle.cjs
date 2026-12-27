@@ -52,15 +52,17 @@ function tune(enemy, no, scale) {
 }
 function attempt(no, unit, rec, seed, rate, { lap = false, harder = false, tries = 5 } = {}) {
   const { party, equip, f } = unit;
-  const context = { party, equip, boss: Q.beatQuestStoryBossOf(no), seed, ch: 3, tier: 2, progression: true };
+  const ch = no === 20 ? 2 : 3;
+  const context = { party, equip, boss: Q.beatQuestStoryBossOf(no), seed, ch, tier: 2, progression: true };
   let st = lap ? Q.beatQuestLapStart({ ...context, no }) : Q.beatQuestRunStart(context);
-  Object.assign(st.run, { story: no, ch: 3, firstClear: !lap });
+  Object.assign(st.run, { story: no, ch, firstClear: !lap });
   assert.equal(st.run.foes.length, lap ? 4 : 3);
-  const scale = Math.max(1, .85 * rec / f) ** 5;
+  const scale = ch === 2 ? 1 : Math.max(1, .85 * rec / f) ** 5;
   let turns = 0;
   for (let i = 0; i < st.run.foes.length; i++) {
     const enemy = st.foe, final = enemy.kind === 'boss';
-    tune(enemy, no, scale);
+    if (ch === 3) tune(enemy, no, scale);
+    else assert.equal(enemy.port?.no,20,'第20話は港の本作りが必要');
     const r = best(st, random(seed * 100 + i), rate, harder, tries);
     turns += r.turns;
     if (r.st.over !== 'win' || final) return {

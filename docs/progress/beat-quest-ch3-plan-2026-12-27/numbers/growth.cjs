@@ -9,10 +9,7 @@ const schedules = {
   目安: [2, 3, 2, 3, 2, 3, 2, 3, 2, 3],
   なし: Array(10).fill(0)
 };
-const pair = no => {
-  const i = (no - 1) % 10;
-  return i < 3 ? ['grass', 'note'] : i < 6 ? ['straw', 'vane'] : ['stone', i === 9 ? 'rock' : 'skin'];
-};
+const { pair, gifts, port, earlier } = require('./draw.cjs');
 const random = seed => () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
 const middle = values => values.slice().sort((a, b) => a - b)[Math.floor(values.length / 2)];
 
@@ -95,9 +92,13 @@ function squad(entry, lv, arms) {
 const lootFor = ['vane', 'skin', 'vane', 'vane', 'vane', 'skin', 'note', 'note', 'vane', 'note', 'note', 'vane'];
 const storySeed = (no, team) => 1000 * no + team;
 const lapSeed = (no, team, i) => 500000 + storySeed(no, team) + i * 100000;
-function grow(entry, seed, rate, schedule, matched = false) {
+function grow(entry, seed, rate, schedule, mode = false) {
+  // true は港の本作り、'前稿' は島の一つ前の試算。false は港の資料の推奨を復元する場合だけ。
+  const matched = mode === true;
   const rnd = random(seed * 7919 + 13), loot = random(seed * 11797 + 23);
   const arms = {}, mats = {}, record = {};
+  const rolls = matched ? port : earlier;
+  const held = new Set(forms);
   let received;
   const usable = Q.beatQuestArmUsable(entry.team.map(sp => ({ sp })));
   const { rarity, tier, dup, dupLv, dupMax } = Q.BEAT_QUEST_ARM_GROW;
@@ -148,24 +149,34 @@ function grow(entry, seed, rate, schedule, matched = false) {
   for (let no = 1; no <= 31; no++) {
     if (no % 2) wins = 0;
     if (no === 21) laps = 0;
-    const chapter = Math.ceil(no / 10), context = { no, chapter, owned: forms, usable };
+    const chapter = Math.ceil(no / 10), context = { no, chapter, owned: Array.from(held), usable };
     function gift(when) {
       if (no <= 10) for (const [f] of Q.beatQuestArmGiftsOf(no, when)) {
         arms[f] ??= { rarity: 'N', tier: 1, plus: 0, dup: 0 };
       }
     }
     gift('before');
-    if (no >= 20) record[no] = { ...squad(entry, lv, arms), laps, total, share, shard };
+    if (no >= 20) record[no] = { ...squad(entry, lv, arms), laps, total, share, shard, held: held.size, mats: {...mats} };
     if (no === 31) break;
     if (no >= 21) received = { shards: 0, weapons: 0, tickets: 0, small: 2, boss: 1, legend: false };
-    const fight = kind => take(Q.beatQuestFarmRoll({ ...context, kind }, rnd));
+    const fight = kind => take(rolls.story({ ...context, kind }, rnd));
     fight('minion');
     // 第2章との照合は同じ育成乱数列。編成を替える試算では島の実際の2戦目に一致させる。
-    const second = matched && no >= 21 ? Q.beatQuestRunPlan({
+    const second = (matched && no >= 20 || mode==='前稿' && no >= 21) ? Q.beatQuestRunPlan({
       party: record[no].party, boss: Q.beatQuestStoryBossOf(no), seed: storySeed(no, seed)
     })[1].kind : rnd() < .5 ? 'minion' : 'boss';
     fight(second);
+    // 港の7本は道中2戦の後に受け取り、持ち替えずに所持。第1章の12本の強化は継続。
+    if (matched && gifts[no]) {
+      held.add(gifts[no]);
+      context.owned=Array.from(held);
+    }
     fight('boss');
+    if (matched && no>=11 && no<=20) {
+      const [small,boss] = pair(no);
+      mats[small] = (mats[small]||0)+2;
+      mats[boss] = (mats[boss]||0)+1;
+    }
     const initial = Math.round(Q.beatQuestAdventureBaseExp(no) * (rate / .8));
     gain(initial);
     gift('after');
@@ -174,7 +185,7 @@ function grow(entry, seed, rate, schedule, matched = false) {
     rnd(); // 育成案の端数周くじ。今回は整数でも同じ順に進める。
     const loopExp = [], beforeLap = [];
     for (let q = 0; q < count; q++) {
-      if (no >= 21 && matched) beforeLap.push(squad(entry, lv, arms));
+      if (no >= 20 && matched) beforeLap.push(squad(entry, lv, arms));
       laps++;
       let earned = 0;
       for (const kind of ['minion', 'minion', 'minion', 'boss']) {
@@ -184,16 +195,17 @@ function grow(entry, seed, rate, schedule, matched = false) {
         gain(e);
         earned += e;
         share += e;
-        take(Q.beatQuestLapRoll({ ...context, kind, mul }, rnd));
+        const draw = rolls.lap({ ...context, kind, mul }, rnd);
+        take(draw);
+        const mat = pair(no)[kind === 'boss' ? 1 : 0];
         const v = kind === 'boss' ? mul : .5 * mul;
-        const amount = Math.floor(v) + Number(rnd() < v - Math.floor(v));
+        const amount = matched ? (draw.mats[mat] || 0) : Math.floor(v) + Number(rnd() < v - Math.floor(v));
         if (received) {
           received[kind === 'boss' ? 'boss' : 'small'] += amount;
           if (no === 30 && kind === 'boss' && loot() < .005 * mul) received.legend = true;
         }
-        if (kind === 'boss' && no <= 20) {
-          const id = pair(no)[1];
-          mats[id] = (mats[id] || 0) + amount;
+        if ((matched || kind === 'boss') && no <= 20) {
+          mats[mat] = (mats[mat] || 0) + amount;
         }
       }
       loopExp.push(earned);

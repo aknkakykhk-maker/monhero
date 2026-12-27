@@ -29,7 +29,7 @@ function loop(n) {
 }
 function route(mode) {
   const plan = schedules[mode], bag = Object.fromEntries(Object.keys(Q.BEAT_QUEST_MATS).map(key => [key, []]));
-  const records = [60, 80, 95].map(pct => grow(starter, 1, pct / 100, plan));
+  const records = [60, 80, 95].map(pct => grow(starter, 1, pct / 100, plan, true));
   const rows = [], cols = [[], [], []];
   const { minion, boss } = Q.BEAT_QUEST_FARM_DROP;
   let ordinal, miss = 1;
@@ -105,10 +105,26 @@ function spear(rate) {
   return [rate * 100, follow, +(100 * stagger).toFixed(4), +(100 * atkUp).toFixed(4)];
 }
 const routes = ['半分', '目安'].map(route);
+// 2章とも同じ配分で5日ずつ。港の鼓石とひびき石を使わず、島まで持ち越した比較。
+function carry(r) {
+  const route = { ...r, minShards: 2*r.minShards,
+    bag:{ ...r.bag,rock:[...r.bag.rock,...r.bag.rock],stone:[...r.bag.stone,...r.bag.stone] } };
+  const rows=prices.filter(p=>p[1]==='rock').map(price=>{
+    const row=mature(route,price);
+    row[6]='港の石を持ち越す';
+    return row;
+  });
+  // 斧と槍を両方作る場合、どちらも直接抽選は使わない。抽選込み欄は対象外。
+  const both=mature(route,['港の斧と島の槍を1本ずつ','rock',80+40,60+60,300+300]);
+  both[6]='港の石を持ち越す';
+  both.fill('対象外',10,13);
+  return [...rows,both];
+}
 const craft = routes.flatMap(r => prices.flatMap(price => {
   const first = mature(r, price);
   return price[3] ? [first, mature(r, price, 30), mature(r, price, 0, true)] : [first];
 }));
+craft.push(...routes.flatMap(carry));
 assert.deepEqual(routes[1].totals.slice(0, 11), [18.03, 11.3, 20.52, 13, 25.70, 11.30, 4.90, 571, 48.37, 1.525, 1.9374]);
 assert.deepEqual(craft.find(row => row[0] === '目安' && row[3] === 80).slice(7, 10), [59, 62, 65]);
 assert.deepEqual([.6, .8, .95].map(spear), [[60, 40, 54.72, 22.8], [80, 50, 68.4, 28.5], [95, 63, 85, 35.625]]);

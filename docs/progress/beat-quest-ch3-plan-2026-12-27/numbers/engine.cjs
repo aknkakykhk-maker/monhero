@@ -4,7 +4,9 @@
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const assert = require('node:assert/strict');
 const island = require('./island.cjs');
-const file = path.resolve(__dirname, '../../../../tools/mode/beat-quest-measure.js');
+// 比較時だけ同じリポジトリの港の作業場所を指定できる。通常はこの枝の起点。
+const root = process.env.BQ_PORT_ROOT || path.resolve(__dirname, '../../../..');
+const file = path.resolve(root, 'tools/mode/beat-quest-measure.js');
 const text = fs.readFileSync(file, 'utf8');
 const cut = text.indexOf('const fieldOf =');
 assert(cut > 0);
@@ -17,12 +19,15 @@ function load(id) {
       body = body.replace(old, () => next);
     }
     insert('({ BEAT_QUEST_RUSH,', `({
+      beatQuestFarmArm, beatQuestFarmRow, beatQuestFarmForms, beatQuestFarmPick, beatQuestFarmRarity,
+      beatQuestWeaponRollTier, beatQuestArmRank, beatQuestLapRound, beatQuestMatsOf, beatQuestMatsRoll,
+      BEAT_QUEST_FARM_SETS, BEAT_QUEST_ARM_USABLE_RATE, beatQuestForceNeed,
       beatQuestLapStart, beatQuestLapRoll, beatQuestLapMul, beatQuestLapExp, beatQuestFarmRoll,
       beatQuestWeaponForgeCost, beatQuestWeaponForgeRate, beatQuestMonOf, beatQuestExpFade, beatQuestArmPut, beatQuestArmGrade,
       BEAT_QUEST_ARM_SHARDS, BEAT_QUEST_TRIAL_TEAM, BEAT_QUEST_ARM_GROW, BEAT_QUEST_ARM_RULE,
       BEAT_QUEST_FORCE, BEAT_QUEST_FORMULA, BEAT_QUEST_MATS, BEAT_QUEST_FARM_DROP,
       BEAT_QUEST_LAP_DROP, BEAT_QUEST_ARM_CAPS, BEAT_QUEST_FUSE_LOOT, BEAT_QUEST_RUSH,`);
-    insert('const t = beatQuestFoeTechNow(st); const target', 'const t = island.attack(st); const target');
+    insert('const t = beatQuestFoeTechNow(st); const target', 'const t = island.rows[st.run.story] ? island.attack(st) : beatQuestFoeTechNow(st); const target');
     // 港の実装版では会心後の値が hit に分かれた。島で差し込むのは同じ一撃。
     if (body.includes('const dmg = port ? beatQuestPortDamage(st, hit, critHit) : hit;')) {
       insert('const dmg = port ? beatQuestPortDamage(st, hit, critHit) : hit;',
