@@ -182,7 +182,7 @@ const BQC_CSS = BQC_FX_CSS + `
 .bqc .po{background:#2a2a5c url('images/ui/beat-quest-combo/mist.webp') center/cover}
 .bqc .po img{position:relative;z-index:1;flex:0 1 44%;min-width:0;height:88%;margin:0 -3%;object-fit:contain;object-position:center bottom}
 /* まだの技: 手描きの霧の中に立つ。手前にも霧を重ねて、足元を隠す */
-.bqc .po.fog::after{content:'';position:absolute;z-index:2;inset:0;pointer-events:none;background:url('images/ui/beat-quest-combo/mist.webp') center 100%/118% auto;-webkit-mask-image:linear-gradient(#0000 56%,#000c 76%,#000 88%);mask-image:linear-gradient(#0000 56%,#000c 76%,#000 88%)}
+.bqc .po.fog::after{content:'';position:absolute;z-index:2;inset:0;pointer-events:none;background:url('images/ui/beat-quest-combo/mist.webp') center 100%/118% auto;-webkit-mask-image:linear-gradient(#0000 var(--f,68%),#000 86%);mask-image:linear-gradient(#0000 var(--f,68%),#000 86%)}
 /* 編み出した技: その技の決めの瞬間の1枚 */
 .bqc .po .cut{position:absolute;inset:0;width:100%;height:100%;max-width:none;margin:0;object-fit:cover;object-position:var(--x,50%) var(--y,30%)}
 .bqc .badge{position:absolute;z-index:3;right:-5px;top:-5px;min-height:0;padding:3px 10px;font-size:10px;line-height:13px;color:#fff;border-image-source:url('images/ui/beat-quest-combo/new.webp');transform:rotate(5deg)}
@@ -202,7 +202,7 @@ const BQC_CSS = BQC_FX_CSS + `
 .bqc .look .tip p{margin:0;font-size:15px;line-height:1.45;font-weight:900;word-break:auto-phrase}.bqc .look .tip .how{font-size:12px;font-weight:700;color:#5e4836}.bqc .look .tip .left{font-size:15px}.bqc .look .tip .left b{margin:0 4px;font-size:24px;line-height:1.1;color:#a02a18}
 /* 全部の絵 */
 .bqc .all{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content;gap:8px 6px;align-content:start;padding:5px 5px calc(16px + var(--mh-sa-bottom,0px))}
-.bqc .ti{position:relative;display:flex;flex-direction:column;justify-content:flex-start;width:100%;min-width:0;padding:5px 5px 6px;border:0 solid transparent;border-image:url('images/ui/beat-quest-combo/frame.webp') 28 fill / 11px / 0 stretch;background:none;color:#f6e3bb;text-align:center}.bqc .ti.s6{color:#2c1a0c;border-image-source:url('images/ui/beat-quest-combo/card.webp')}.bqc .ti .po{flex:none;height:auto;aspect-ratio:1.72;margin-bottom:4px}.bqc .ti>u{display:block;text-decoration:none}.bqc .ti .cut{transform:scale(var(--z,1));transform-origin:var(--ox,50%) var(--oy,40%)}
+.bqc .ti{position:relative;display:flex;flex-direction:column;justify-content:flex-start;width:100%;min-width:0;padding:5px 5px 6px;border:0 solid transparent;border-image:url('images/ui/beat-quest-combo/frame.webp') 28 fill / 11px / 0 stretch;background:none;color:#f6e3bb;text-align:center}.bqc .ti.s6{color:#2c1a0c;border-image-source:url('images/ui/beat-quest-combo/card.webp')}.bqc .ti .po{flex:none;height:auto;aspect-ratio:1.72;margin-bottom:4px}.bqc .ti>u{display:block;text-decoration:none}.bqc .ti .fog::after{--f:76%}.bqc .ti .cut{transform:scale(var(--z,1));transform-origin:var(--ox,50%) var(--oy,40%)}
 .bqc .ti b{display:block;margin:0 4px;font-size:11px;line-height:1.3;font-weight:900;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}.bqc .ti .dia{display:block}.bqc .ti[aria-pressed=true]{outline:3px solid #fde047;outline-offset:-1px;border-radius:9px}
 .bqc .ti .bqk:not(.badge){display:none}
 /* 技が3つまで(体験版)の時は、1つずつ横長の札で大きく並べる */
