@@ -342,6 +342,8 @@ const beatQuestBraceNow = (st) => {
 };
 // 受け止める用意ができているか: 立っている味方のだれかに、守りの効果(被ダメージ減・かばう・次の被弾・EX の守り)がかかっている
 const beatQuestBraceReady = (st) => (Number(st.aw) || 0) > 0 || st.members.some((m) => m.hp > 0 && (beatQuestArmOn(m.ab, 'defUp') > 0 || (m.ac && m.ac.t > 0) || m.sh > 0 || m.dodge > 0 || beatQuestArmOn(m.xb, 'take') > 0));
+// 大技を受け止めた後、体勢が崩れている間の「受けるダメージ」の上がり(%)。EX や合体技で上がっている時は 0(その印はほかに出る)
+const beatQuestBraceOpen = (st) => { const x = st && st.foe && st.foe.xd && st.foe.xd.taken; return x && x.by === 'brace' && x.t > 0 ? Math.round(x.v * 100) : 0; };
 const beatQuestArmWeakest = (st) => st.members.reduce((b, m, i) => (m.hp > 0 && (b < 0 || m.hp / m.hpMax < st.members[b].hp / st.members[b].hpMax) ? i : b), -1);
 // 番の順: 食べているラウンドは敵の番が無い・追い風は最後にもう1回
 //   EX で止めた番(st.foeSkip)は、次に来る敵の番を1つ飛ばす
@@ -377,7 +379,7 @@ const beatQuestQuirkAfter = (st, floor = 0, vs = [], say = '') => {
     if (id) { st.members.forEach((m) => { if (m.ab) delete m.ab[id]; }); f.hp = Math.min(f.hpMax, f.hp + Math.round(f.hpMax * Q.steal.heal)); out.push('steal'); }
   }
   if (beatQuestQuirkHas(st, 'echo') && f.top) { const m = st.members[f.top.i]; if (m && m.hp > 0) { const v = Math.round(m.hpMax * Math.min(Q.echo.max, Q.echo.back * f.top.d / f.hpMax)); m.hp = Math.max(floor, m.hp - v); vs[f.top.i] = (vs[f.top.i] || 0) + v; out.push('echo'); } f.top = null; }
-  if (say === 'brace') { f.xd = f.xd || {}; const x = f.xd.taken; if (!(x && x.t > 0 && x.v > Q.brace.open)) f.xd.taken = { v: Q.brace.open, t: 2 }; } // 体勢が崩れる: 次のラウンドの終わりまで、受けるダメージが増える
+  if (say === 'brace') { f.xd = f.xd || {}; const x = f.xd.taken; if (!(x && x.t > 0 && x.v > Q.brace.open)) f.xd.taken = { v: Q.brace.open, t: 2, by: 'brace' }; } // 体勢が崩れる: 次のラウンドの終わりまで、受けるダメージが増える
   f.acts = (Number(f.acts) || 0) + 1;
   return out;
 };

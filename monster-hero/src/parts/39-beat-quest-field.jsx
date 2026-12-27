@@ -62,9 +62,19 @@ const BEAT_QUEST_FIELD_CSS = `
 .bqp-sub .bqp-next>div>b{grid-column:1/-1;font:900 12px/1.12 "Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",sans-serif;white-space:nowrap} /* 明朝の無い端末で、英字だけ別の形にならないように */
 .bqp-sub .bqp-next strong{grid-column:1/-1;font-size:15px;line-height:1.12}
 /* 敵の番: 大きく下の真ん中に */
-.bqp-sub .tag.brace{order:3;color:#fff;background:#b3261a;border-color:#ffe9c0}.bqp-sub .tag.brace.ok{background:#1f6b46}
-.bqp-next.big strong{color:#ffe25c}
+/* 大技の番: 同じ木の札の中に、炎の印と、守りの盾(暗い = まだ・光る = 受け止められる) */
+.bqp-next.big strong{color:#ffe25c}.bqp-next .fire{flex:none;width:15px;height:16px;margin:-3px -1px 0 0;background:url('images/success/fx/peak-flame.webp') center/contain no-repeat}
+.bqp-next.big small{color:#ffcf8a}
+.bqp-next .guard{display:flex;align-items:center;gap:4px}.bqp-next .guard i{flex:none;width:13px;height:19px;background:url('images/ui/beat-quest-fx/cover-shield.webp') center/contain no-repeat;filter:grayscale(1) brightness(.62)}
+.bqp-next .guard em{font:800 11px/1.2 'Noto Sans JP',sans-serif;font-style:normal;color:#ffd9bd;white-space:nowrap}
+.bqp-next.ok .guard i{filter:drop-shadow(0 0 3px #8fe4ff) brightness(1.2)}.bqp-next.ok .guard em{color:#aeeaff}
+.bqp-sub .bqp-next .guard{grid-column:1/-1}.bqp-next.now .guard i{width:22px;height:33px}
+/* 大技を受け止めた場面: 弾けた光・「受け止めた！」・ボスに付く、割れた盾と「受けるダメージ +30%」 */
 .mhqs .brace-stamp{position:absolute;left:50%;top:41%;z-index:6;font:900 min(12cqw,15cqh,58px)/1 var(--bq-serif);color:#eafff2;-webkit-text-stroke:7px #14523a;paint-order:stroke;white-space:nowrap;opacity:0;transform:translate(-50%,-50%) rotate(-3deg);animation:bqpBrace .42s .75s ease-out forwards}
+.mhqs .brace-burst{position:absolute;z-index:4;left:var(--bx,50%);top:var(--by,60%);width:min(62cqw,86cqh);aspect-ratio:1;background:url('images/success/fx/tag-burst.webp') center/contain no-repeat;opacity:0;transform:translate(-50%,-50%)}
+.mhqs .brace-mark{position:absolute;z-index:6;left:var(--mx,72%);top:var(--my,62%);display:flex;align-items:center;gap:2px;opacity:0;transform:translate(-50%,-50%);white-space:nowrap;padding:3px 10px 4px 5px;color:#fff0d8;border:0 solid transparent;border-image:url('images/ui/beat-quest-battle/battle-threat.png') 24 fill / 12px / 0 stretch;filter:drop-shadow(0 2px 2px #000a);animation:bqpBrace .42s 1.1s ease-out forwards}
+.mhqs .brace-mark>i{width:34px;height:50px;margin:-8px 0;background:url('images/ui/beat-quest-fx/open-shield.webp') center/contain no-repeat}
+.mhqs .brace-mark>span{display:grid}.mhqs .brace-mark small{font-size:11px;font-weight:800;line-height:1.2;color:#ffd9bd}.mhqs .brace-mark b{font:900 24px/1 'Arial Black','Noto Sans JP',sans-serif;color:#ffe25c;-webkit-text-stroke:4px #3a1a0c;paint-order:stroke}
 @media (orientation:landscape){.mhqs .brace-stamp{top:24%;left:56%}}
 @keyframes bqpBrace{0%{opacity:0;transform:translate(-50%,-50%) scale(1.9) rotate(-5deg)}45%{opacity:1;transform:translate(-50%,-50%) scale(.94) rotate(-3deg)}100%{opacity:1;transform:translate(-50%,-50%) rotate(-3deg)}}
 .bqp-next.now{position:absolute;z-index:5;left:50%;bottom:1.5cqh;transform:translateX(-50%);max-width:94cqw;padding:6px 16px}
@@ -101,6 +111,7 @@ const BEAT_QUEST_FIELD_CSS = `
 @container bqpf (max-height:375px){
  .bqp-main:not(.bqp-wide) .bqp-sub .bqp-next{display:flex;padding:1px 8px 1px 6px}.bqv-camp .bqp-sub .bqp-next :is(img,canvas){width:16px!important;height:16px!important}
  .bqp-sub .bqp-next strong{font-size:13px}.bqp-sub .bqp-next :is(b,.bqv-dan),.bqp-sub .bqp-next small i{display:none}
+ .bqp-main:not(.bqp-wide) .bqp-sub .bqp-next .guard em{display:none}
 }
 /* 技が4つになって、戦場がもっと縮んだ縦(味方の番): 奥の2体を下げて左右へ広げ、次の攻撃の帯に顔を掛けない。見込みは見出しと数を1行にし、敵の足に掛けない */
 @container bqpf (max-height:210px){
@@ -114,7 +125,7 @@ const BEAT_QUEST_FIELD_CSS = `
  .bqp-field{--pb:3px;--pf:24px;--fr:34px;--fb:23cqh;--fbb:28cqh;--fw:38cqw;--fh:54cqh;--bh:57cqh;--bw:42cqw}
  .bqp-allies .p0{--l:9cqw;--b:5cqh;--w:32cqw;--h:52cqh}.bqp-allies .p1{--l:1cqw;--b:32cqh;--w:15cqw;--h:33cqh}.bqp-allies .p2{--l:34cqw;--b:32cqh;--w:15cqw;--h:33cqh}.bqp-allies .solo{--l:7cqw;--w:38cqw;--h:64cqh}
  .bqp-sub{left:calc(10px + var(--bq-sl,0px));top:47px;max-width:60cqw}.bqp-sub::after{display:none}
- .bqp-sub .bqp-next{margin-left:0;display:flex;gap:5px;padding:1px 8px}.bqp-sub .bqp-next strong{font-size:15px}.bqp-sub .bqp-next :is(b,.bqv-dan),.bqp-sub .bqp-next small i{display:none}
+ .bqp-sub .bqp-next{margin-left:0;display:flex;gap:5px;padding:1px 8px}.bqp-sub .bqp-next strong{font-size:15px}.bqp-sub .bqp-next :is(b,.bqv-dan),.bqp-sub .bqp-next small i{display:none}.bqp-sub .bqp-next .guard em{display:none}
  .bqp-order{right:5px;top:48px;flex-direction:column;gap:1px;--o:22px;--on:28px}
  .bqp-next.now{left:auto;right:0;bottom:2cqh;transform:none;padding:4px 12px}.bqp-next.now strong{font-size:26px}.bqv-camp .bqp-next.now :is(img,canvas){width:32px!important;height:32px!important}
  .bqp-pred b{font-size:min(var(--pf),calc(60cqw/var(--n)))}
