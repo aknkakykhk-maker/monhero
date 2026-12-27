@@ -1402,10 +1402,10 @@ const ExEffectChips = ({ items, max = 3, compact = false, fold = false, classNam
 const BattleUnitDetailBody = ({ side, status, chips = [], marks = null, debuffs = [], exEffects = null }) => {
   if (!status) return null;
   const stat = (key, label, cls, value, sub) => (
-    <div data-unit-stat={key} className="min-w-0 rounded-lg bg-black/40 px-2 py-1">
-      <div className={`text-[9px] font-black ${cls}`}>{label}</div>
-      <div className="text-[13px] font-mono font-black leading-tight text-white">{value}</div>
-      {sub && <div className="text-[9px] font-bold leading-tight text-slate-400">{sub}</div>}
+    <div data-unit-stat={key} className="mh-ud-stat">
+      <div className={`text-[11px] font-black ${cls}`}>{label}</div>
+      <div className="v">{value}</div>
+      {sub && <small>{sub}</small>}
     </div>
   );
   const changed = (s) => s && s.now !== s.base;
@@ -1413,27 +1413,27 @@ const BattleUnitDetailBody = ({ side, status, chips = [], marks = null, debuffs 
     <span className={changed(s) ? (s.now > s.base ? 'text-emerald-200' : 'text-rose-200') : ''}>{s.now.toLocaleString()}</span>,
     `元の値 ${s.base.toLocaleString()}`);
   const row = (key, mark, label, value, note, tone = '') => (
-    <li key={key} data-unit-effect={key} className={`rounded-lg border border-white/10 bg-black/40 px-2 py-1 ${tone}`}>
+    <li key={key} data-unit-effect={key} className={`mh-ud-row ${tone}`}>
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 text-[12px] font-black leading-snug">
         {mark != null && <span className="shrink-0">{mark}</span>}<span className="break-words">{label}</span>{value ? <span className="break-words text-white">{value}</span> : null}
       </div>
-      {note ? <div className="text-[10px] font-bold leading-snug text-slate-300">{note}</div> : null}
+      {note ? <small>{note}</small> : null}
     </li>
   );
   const list = (key, title, rows) => (
-    <section data-unit-effects={key} className="mt-2">
-      <div className="mb-1 text-[10px] font-black text-slate-400">{title}</div>
-      {rows.length ? <ul className="space-y-1">{rows}</ul> : <p className="text-[11px] font-bold text-slate-500">ありません</p>}
+    <section data-unit-effects={key}>
+      <h4 className="mh-win-h">{title}</h4>
+      {rows.length ? <ul className="space-y-1.5">{rows}</ul> : <p className="text-[12px] font-bold text-[#cdbf9b]">ありません</p>}
     </section>
   );
   if (side === 'enemy') {
     return (
-      <div data-unit-detail-body="enemy">
+      <div data-unit-detail-body="enemy" className="mh-ud">
         <div className="grid grid-cols-2 gap-1.5">
           {stat('hp', 'ライフ', 'text-pink-400', `${status.hp.toLocaleString()} / ${status.maxHp.toLocaleString()}`)}
           {statOf('atk', '攻撃力', 'text-red-400', status.atk)}
         </div>
-        {list('enemy', 'かかっている効果', (Array.isArray(debuffs) ? debuffs : []).map((d) => row(d.key, d.mark, d.label, d.value, d.note, d.tone)))}
+        <div>{list('enemy', 'かかっている効果', (Array.isArray(debuffs) ? debuffs : []).map((d) => row(d.key, d.mark, d.label, d.value, d.note, d.tone)))}</div>
       </div>
     );
   }
@@ -1452,40 +1452,36 @@ const BattleUnitDetailBody = ({ side, status, chips = [], marks = null, debuffs 
   const chipRow = (c) => row(c.key, c.mark, c.label, c.value, '', c.tone);
   const apt = status.aptPct;
   return (
-    <div data-unit-detail-body="ally">
-      <div className="grid grid-cols-2 gap-1.5">
+    <div data-unit-detail-body="ally" className="mh-ud">
+      <div><div className="grid grid-cols-2 gap-1.5">
         {stat('hp', 'ライフ', 'text-pink-400', `${status.hp.toLocaleString()} / ${status.maxHp.toLocaleString()}`, status.baseMaxHp !== status.maxHp ? `元の上限 ${status.baseMaxHp.toLocaleString()}` : '')}
         {stat('guts', 'ガッツ', 'text-amber-400', `${status.guts.toLocaleString()} / ${status.maxGuts.toLocaleString()}`, status.baseMaxGuts !== status.maxGuts ? `元の上限 ${status.baseMaxGuts.toLocaleString()}` : '')}
         {statOf('atk', 'ちから', 'text-red-400', status.atk)}
         {statOf('def', '丈夫さ', 'text-emerald-400', status.def)}
       </div>
-      <div data-unit-stat="apt" className="mt-1 text-[10px] font-black text-cyan-300">この枠の間合い適性 {apt >= 0 ? '+' : ''}{apt}%</div>
+      <div data-unit-stat="apt" className="mt-1.5 text-[12px] font-black text-cyan-200">この枠の間合い適性 {apt >= 0 ? '+' : ''}{apt}%</div></div>
+      <div>
       {status.tactics
         ? <>{list('own', 'このモンスターにかかっている効果', [...(hasEx ? exRows : markRows), ...lineRows, ...own.map(chipRow)])}{list('team', '味方全員にかかっている効果', team.map(chipRow))}</>
         : list('team', 'かかっている効果(パーティ全体)', hasEx ? [...exRows, ...lineRows] : [...markRows, ...lineRows, ...own.map(chipRow), ...team.map(chipRow)])}
+      </div>
     </div>
   );
 };
 // 詳細の窓(タクティクス以外の味方・敵)。タクティクスの味方は EX の窓の「能力・効果」の切り替えで同じ中身を出す
 const BattleUnitDetailPanel = ({ side, status, chips, marks, debuffs, exEffects = null, onClose }) => {
   if (!status) return null;
-  return ReactDOM.createPortal((
-    <div data-battle-unit-detail={side === 'enemy' ? 'enemy' : status.slot} role="dialog" aria-modal="true" aria-label={`${status.name}の詳細`}
-      className="fixed inset-0 z-[70000] flex items-center justify-center bg-black/70 px-4" style={{ paddingTop: 'calc(1rem + env(safe-area-inset-top))', paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }} onClick={onClose}>
-      <div className={`w-full max-w-[340px] rounded-3xl border-2 bg-slate-900 px-4 py-3 shadow-2xl text-white ${side === 'enemy' ? 'border-red-400/60' : 'border-sky-400/60'}`} style={{ maxHeight: '100%', overflowY: 'auto' }} onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center gap-2">
-          {status.imgUrl && <img src={status.imgUrl} style={monsterArtStyle(status.imgUrl, undefined, "h-10 w-10 shrink-0 object-contain")} alt="" className="h-10 w-10 shrink-0 object-contain" />}
-          <div className="min-w-0">
-            <div className="text-[10px] font-black text-slate-400">{side === 'enemy' ? '敵の詳細' : 'モンスターの詳細'}</div>
-            <div className="break-words text-[16px] font-black leading-tight">{status.name}</div>
-          </div>
-        </div>
-        {status.downed && <p className="mt-1 text-[11px] font-black text-emerald-300">ダウン中(ライフが上限まで戻ると立ち上がります)</p>}
-        <div className="mt-2"><BattleUnitDetailBody side={side} status={status} chips={chips} marks={marks} debuffs={debuffs} exEffects={exEffects} /></div>
-        <button type="button" data-battle-unit-detail-close onClick={onClose} className="mt-3 min-h-[44px] w-full rounded-xl border border-white/20 bg-slate-800 text-[13px] font-black text-slate-200 active:scale-95">閉じる</button>
+  return (
+    <ModalSheet label={`${status.name}の詳細`} title={side === 'enemy' ? '敵の詳細' : 'モンスターの詳細'} size="full" stone="brown" zIndex={70000} onClose={onClose}
+      dataProps={{ 'data-battle-unit-detail': side === 'enemy' ? 'enemy' : status.slot }}
+      footer={<ModalSheetButton back data-battle-unit-detail-close onClick={onClose}>閉じる</ModalSheetButton>}>
+      <div className="mh-ud-who">
+        {status.imgUrl && <span className="mh-win-disc"><img src={status.imgUrl} alt="" style={monsterArtStyle(status.imgUrl, undefined, 'h-full w-full object-contain')} className="h-full w-full object-contain"/></span>}
+        <div className="min-w-0"><b>{status.name}</b>{status.downed && <small>ダウン中(ライフが上限まで戻ると立ち上がります)</small>}</div>
       </div>
-    </div>
-  ), document.body);
+      <BattleUnitDetailBody side={side} status={status} chips={chips} marks={marks} debuffs={debuffs} exEffects={exEffects}/>
+    </ModalSheet>
+  );
 };
 // ★モンスターごとの演出(2026-10-12 社長の決定)。絵柄は BATTLE_MONSTER_FX の1か所。
 //   fx … { avoid, present:{ jackpot, kind }, swordStyle }(tacticsSlotCountersAt が作る)。imgSrc … 分身に使うその子の絵。
@@ -2258,6 +2254,7 @@ function BattleScreen({
   const [exPanelSlot, setExPanelSlotRaw] = useState(null);
   // スタイル式のEX(ソード・コンバージョン)は「EXスキルを使用」のあとに選択肢を出す。開き直したら選ぶ前に戻す
   const [exChoosing, setExChoosing] = useState(false);
+  const exBackHold = useFreshPressHold(`${exPanelSlot}:${exChoosing}`); // 「EXスキルを使用」を続けて押した指が、同じ所に出る「戻る」に当たらないように
   // EX の窓の中の切り替え。'ex' … EXスキル / 'status' … 能力・かかっている効果(2026-10-13)。開くたびに EXスキルから
   const [exTab, setExTab] = useState('ex');
   const setExPanelSlot = (slot) => { setExChoosing(false); setExTab('ex'); setExPanelSlotRaw(slot); };
@@ -4733,93 +4730,78 @@ function BattleScreen({
             ★設定メニューと同じく body の直下へ出す(揺れの transform の中に置くと位置がずれる)。
             ★スマホ縦を先に考えて、画面の下から出す。押すボタンは親指の届く下側にまとめ、
               ホームインジケーターに掛からないよう safe-area のぶん下を空ける。背景を押しても閉じる */}
-        {exPanel&&ReactDOM.createPortal((
-          <div data-tactics-ex-panel={exPanel.slot} role="dialog" aria-modal="true" aria-label={`${exPanel.monName}のEXスキル`} className="fixed inset-0 z-[70000] flex items-center justify-center bg-black/70 px-4" style={{paddingTop:'calc(1rem + env(safe-area-inset-top))',paddingBottom:'calc(1rem + env(safe-area-inset-bottom))'}} onClick={()=>setExPanelSlot(null)}>
-            {/* ★画面の真ん中に出す、ほかのダイアログと同じ大きさのカード(2026-09-23 ユーザー指摘「枠のサイズ感おかしくない？」)。
-                下から出す形は横幅いっぱいで枠線が画面の端で切れ、下の余白もホームバーのぶんが二重に空いていた */}
-            <div data-tactics-ex-card className="w-full max-w-[340px] rounded-3xl border-2 border-fuchsia-400/60 bg-slate-900 px-4 py-3 shadow-2xl text-white" style={{maxHeight:'100%',overflowY:'auto'}} onClick={e=>e.stopPropagation()}>
-              {/* ★EXスキルと「能力・効果」の切り替え(2026-10-13 社長「モンスターをタップすると能力含め詳細バフも見れるように」)。
-                  タップで開くのは今までどおりEXスキルの側。切り替えると、その子の能力・かかっている効果を出す */}
-              <div data-unit-detail-tabs className="mb-2 grid grid-cols-2 gap-1 rounded-xl bg-black/40 p-1">
-                {[['ex','EXスキル'],['status','能力・効果']].map(([id,label])=>(
-                  <button key={id} type="button" data-unit-detail-tab={id} aria-pressed={exTab===id} onClick={()=>setExTab(id)}
-                    className={`min-h-[34px] rounded-lg text-[12px] font-black active:scale-95 ${exTab===id?'bg-fuchsia-600 text-white':'text-slate-300'}`}>{label}</button>
-                ))}
+        {exPanel&&(
+          <ModalSheet label={`${exPanel.monName}のEXスキル`} size="full" title={<span data-tactics-ex-mon className="block max-w-full truncate">{exPanel.monName}</span>} stone="brown" zIndex={70000} onClose={()=>setExPanelSlot(null)}
+            dataProps={{'data-tactics-ex-panel':exPanel.slot}} boxProps={{'data-tactics-ex-card':''}}
+            footer={exTab!=='status'&&exChoosing&&(exPanel.targetOptions||exPanel.styleOptions)?<ModalSheetButton data-tactics-ex-choice-back onClick={exBackHold(()=>setExChoosing(false))}>戻る</ModalSheetButton>
+              :<><ModalSheetButton data-tactics-ex-close back onClick={()=>setExPanelSlot(null)}>閉じる</ModalSheetButton>{exTab!=='status'&&<ModalSheetButton kind="go" data-tactics-ex-use disabled={!exPanel.check.ok} onClick={()=>{ if(exPanel.styleOptions||exPanel.targetOptions){ setExChoosing(true); return; } if(activateTacticsEx&&activateTacticsEx(exPanel.slot)) setExPanelSlot(null); }}>EXスキルを使用</ModalSheetButton>}</>}>
+            {/* ★EXスキルと「能力・効果」の切り替え(2026-10-13 社長「モンスターをタップすると能力含め詳細バフも見れるように」)。
+                タップで開くのは今までどおりEXスキルの側。切り替えると、その子の能力・かかっている効果を出す */}
+            <div data-unit-detail-tabs className="mh-win-tabs">
+              {[['ex','EXスキル'],['status','能力・効果']].map(([id,label])=>(
+                <button key={id} type="button" data-unit-detail-tab={id} aria-pressed={exTab===id} onClick={()=>setExTab(id)}>{label}</button>
+              ))}
+            </div>
+            {exTab==='status'?(
+              <div data-tactics-unit-detail={exPanel.slot}>
+                {typeof battleUnitStatusOf==='function'&&<BattleUnitDetailBody side="ally" status={battleUnitStatusOf(exPanel.slot)} chips={tacticsClear?[...battleBuffChips(),...tacticsClearMarkChips(slotBuffMarksOf(exPanel.slot),exPanel.slot)]:battleBuffChips()} marks={allyStackCounts[exPanel.slot]} exEffects={slotEffectsOf(exPanel.slot)}/>}
               </div>
-              {exTab==='status'?(
-                <div data-tactics-unit-detail={exPanel.slot}>
-                  <div className="mb-2 break-words text-[16px] font-black leading-tight">{exPanel.monName}</div>
-                  {typeof battleUnitStatusOf==='function'&&<BattleUnitDetailBody side="ally" status={battleUnitStatusOf(exPanel.slot)} chips={tacticsClear?[...battleBuffChips(),...tacticsClearMarkChips(slotBuffMarksOf(exPanel.slot),exPanel.slot)]:battleBuffChips()} marks={allyStackCounts[exPanel.slot]} exEffects={slotEffectsOf(exPanel.slot)}/>}
-                  <button type="button" data-tactics-ex-close onClick={()=>setExPanelSlot(null)} className="mt-3 min-h-[44px] w-full rounded-xl border border-white/20 bg-slate-800 text-[13px] font-black text-slate-200 active:scale-95">閉じる</button>
-                </div>
-              ):(<>
-              <div className="flex items-center gap-2">
-                <span className="shrink-0 rounded-md bg-fuchsia-600 px-1.5 py-0.5 text-[10px] font-black leading-none">EX</span>
-                <span data-tactics-ex-mon className="min-w-0 truncate text-[12px] font-black text-slate-300">{exPanel.monName}</span>
-                {!exPanel.implemented&&<span data-tactics-ex-dev className="ml-auto shrink-0 rounded-full border border-amber-300/60 bg-amber-900/60 px-2 py-0.5 text-[10px] font-black text-amber-100">開発中</span>}
+            ):(<div className="mh-ex">
+              <div>
+              <div className="mh-ex-name"><span className="ex">EX</span><b data-tactics-ex-name>{exPanel.def.name}</b></div>
+              {(exPanel.stateText||!exPanel.implemented)&&<div className="mt-1.5 flex flex-wrap gap-1.5">{exPanel.stateText&&<span data-tactics-ex-state-pill={exPanel.stateText.kind} className="mh-ex-pill">{exPanel.stateText.text}</span>}{!exPanel.implemented&&<span data-tactics-ex-dev className="mh-ex-pill">開発中</span>}</div>}
+              <div data-tactics-ex-desc className="mh-win-note mt-2"><ExDescText text={exPanel.def.desc}/></div>
+              {!exPanel.implemented&&<p className="mh-win-note small mt-1.5">効果はまだ入っていません。使うと回数と「他のカードと一緒に使えるか」の決まりだけが動きます。</p>}
+              {!exPanel.check.ok&&<p data-tactics-ex-why className="mh-win-note warn mt-2">{exPanel.check.reason}</p>}
               </div>
-              <div data-tactics-ex-name className="mt-1 text-[18px] font-black leading-tight text-fuchsia-100">{exPanel.def.name}</div>
-              {exPanel.stateText&&<span data-tactics-ex-state-pill={exPanel.stateText.kind} className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-black leading-none ${exPanel.stateText.kind==='on'?'bg-fuchsia-600 text-white ring-1 ring-fuchsia-200':exPanel.stateText.kind==='ready'?'bg-emerald-700/70 text-emerald-100 ring-1 ring-emerald-300/60':'bg-slate-700 text-slate-300 ring-1 ring-white/10'}`}>{exPanel.stateText.text}</span>}
-              <div data-tactics-ex-desc className="mt-1.5 text-[12px] font-bold text-slate-200"><ExDescText text={exPanel.def.desc}/></div>
-              {!exPanel.implemented&&<p className="mt-1.5 rounded-lg border border-amber-300/40 bg-amber-950/50 px-2 py-1.5 text-[11px] font-bold leading-snug text-amber-100">効果はまだ入っていません。使うと回数と「他のカードと一緒に使えるか」の決まりだけが動きます。</p>}
-              {(exPanel.remainText||exPanel.styleLabel||exPanel.active||(exPanel.statusLines||[]).length>0||(exPanel.stats&&exPanel.stats.changed))&&(
-                // ★効いているあいだの状態は、ほかの決まりごと(回数・カード・効果時間)とは別の目立つ箱にまとめる(2026-10-06 ユーザー指示「効果中の見やすさ」)
-                <dl data-tactics-ex-now className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-xl border-2 border-fuchsia-400/60 bg-fuchsia-950/40 px-3 py-2 text-[12px] shadow-[0_0_12px_rgba(217,70,239,.25)]">
-                  <dt className="col-span-2 text-[10px] font-black tracking-widest text-fuchsia-300">いまの効果</dt>
-                {exPanel.remainText&&<><dt className="font-bold text-fuchsia-200/70">残り</dt><dd data-tactics-ex-remain className="font-black text-fuchsia-200">{exPanel.remainText}</dd></>}
-                {exPanel.styleLabel&&<><dt className="font-bold text-fuchsia-200/70">いま</dt><dd data-tactics-ex-style className="font-black text-fuchsia-200">{exPanel.styleLabel}</dd></>}
-                {(exPanel.statusLines||[]).map((t,i)=><React.Fragment key={i}><dt className="font-bold text-fuchsia-200/70">いまの状態</dt><dd data-tactics-ex-status className="font-black text-fuchsia-200">{t}</dd></React.Fragment>)}
-                {exPanel.stats&&exPanel.stats.changed&&<><dt className="font-bold text-fuchsia-200/70">ちから／丈夫さ</dt><dd data-tactics-ex-stats className={`font-black ${exPanel.stats.changed?'text-fuchsia-200':'text-white'}`}>{exPanel.stats.atk}／{exPanel.stats.def}{exPanel.stats.changed?'（EXで変化中）':''}</dd></>}
-                </dl>)}
-              <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-[12px]">
-                <dt className="font-bold text-slate-400">使える回数</dt>
-                <dd data-tactics-ex-uses className="font-black text-white">{exPanel.remaining.unlimited?'無制限':`残り ${exPanel.remaining.left} / ${exPanel.remaining.max}（${exPanel.def.usesPerWave?'このWAVE':'このラン'}）`}</dd>
-                <dt className="font-bold text-slate-400">カード</dt>
-                <dd data-tactics-ex-with-cards={exPanel.def.withCards?'yes':'no'} className="font-black text-white">{exPanel.def.withCards?'同じターンにこのモンスターも通常カードを使える':'使ったターン、このモンスターはカードを使えない（ほかのモンスターは使える）'}</dd>
-                {tacticsHateOn&&(()=>{const lv=tacticsHateExLevel(exPanel.def.effect,slots[exPanel.slot]?.id||null); return lv>0?<><dt className="font-bold text-slate-400">狙われやすさ</dt><dd data-tactics-ex-hate={lv} className="font-black text-orange-200">使うと{'🔥'.repeat(lv)} {TACTICS_HATE_LEVEL_LABELS[lv]}</dd></>:null;})()}
-                {exPanel.durationText&&<><dt className="font-bold text-slate-400">効果時間</dt><dd className="font-black text-white">{exPanel.durationText}</dd></>}
-                {exPanel.def.conditionText&&<><dt className="font-bold text-slate-400">条件</dt><dd className="font-black text-white">{exPanel.def.conditionText}</dd></>}
-                {exPanel.stats&&!exPanel.stats.changed&&<><dt className="font-bold text-slate-400">ちから／丈夫さ</dt><dd data-tactics-ex-stats className="font-black text-white">{exPanel.stats.atk}／{exPanel.stats.def}</dd></>}
-              </dl>
-              {!exPanel.check.ok&&<p data-tactics-ex-why className="mt-2 text-[11px] font-bold leading-snug text-rose-200">{exPanel.check.reason}</p>}
+              <div>
               {exChoosing&&exPanel.targetOptions?(
                 // ★味方を選んで使う(2026-10-03 ウンディーネの「生命の泉」)。自分も選べる。ダウン中の子は赤で出す
-                <div data-tactics-ex-choices className="mt-3 flex flex-col gap-1.5">
-                  <div className="text-[11px] font-black text-slate-300">だれに使う？</div>
+                <div data-tactics-ex-choices className="flex flex-col gap-2">
+                  <h4 className="mh-win-h">だれに使う？</h4>
                   {exPanel.targetOptions.map(t=>(
                     <button key={t.slot} type="button" data-tactics-ex-target={t.slot} data-tactics-ex-target-downed={t.downed?'yes':'no'} disabled={!exPanel.check.ok}
-                      onClick={()=>{ if(activateTacticsEx&&activateTacticsEx(exPanel.slot,t.slot)) setExPanelSlot(null); }}
-                      className={`min-h-[44px] rounded-xl border-2 px-3 py-1.5 text-left active:scale-95 ${t.downed?'border-rose-300 bg-rose-900/60 text-white':'border-fuchsia-300 bg-fuchsia-900/60 text-white'}`}>
-                      <span className="block text-[13px] font-black">{t.name}{t.downed?'（ダウン中）':''}</span>
-                      <span className="block text-[10px] font-bold leading-snug opacity-80"><BattleNum of={f=>`ライフ ${f(t.hp)} / ${f(t.maxHp)}`} room={Math.min(battleColPx(),380)-70} base={10}/></span>
+                      onClick={()=>{ if(activateTacticsEx&&activateTacticsEx(exPanel.slot,t.slot)) setExPanelSlot(null); }} className={`mh-win-btn row${t.downed?' down':''}`}>
+                      <span><b>{t.name}{t.downed?'（ダウン中）':''}</b><small><BattleNum of={f=>`ライフ ${f(t.hp)} / ${f(t.maxHp)}`} room={Math.min(battleColPx(),380)-70} base={11}/></small></span>
                     </button>
                   ))}
-                  <button type="button" data-tactics-ex-choice-back onClick={()=>setExChoosing(false)} className="min-h-[40px] rounded-xl border border-white/20 bg-slate-800 text-[12px] font-black text-slate-200 active:scale-95">戻る</button>
                 </div>
               ):exChoosing&&exPanel.styleOptions?(
                 // ★スタイルを選ぶ(2026-09-25 ユーザー指示)。いまのスタイルは選べない
-                <div data-tactics-ex-choices className="mt-3 flex flex-col gap-1.5">
-                  <div className="text-[11px] font-black text-slate-300">どのスタイルにする？</div>
+                <div data-tactics-ex-choices className="flex flex-col gap-2">
+                  <h4 className="mh-win-h">どのスタイルにする？</h4>
                   {exPanel.styleOptions.map(st=>(
                     <button key={st.id} type="button" data-tactics-ex-choice={st.id} disabled={st.current||!exPanel.check.ok}
-                      onClick={()=>{ if(activateTacticsEx&&activateTacticsEx(exPanel.slot,st.id)) setExPanelSlot(null); }}
-                      className={`min-h-[44px] rounded-xl border-2 px-3 py-1.5 text-left active:scale-95 ${st.current?'border-slate-600 bg-slate-800 text-slate-500':'border-fuchsia-300 bg-fuchsia-900/60 text-white'}`}>
-                      <span className="block text-[13px] font-black">{st.label}{st.current?'（いまのスタイル）':''}</span>
-                      <span className="block text-[10px] font-bold leading-snug opacity-80">{helpWrap(st.desc)}</span>
+                      onClick={()=>{ if(activateTacticsEx&&activateTacticsEx(exPanel.slot,st.id)) setExPanelSlot(null); }} className="mh-win-btn row">
+                      <span><b>{st.label}{st.current?'（いまのスタイル）':''}</b><small>{helpWrap(st.desc)}</small></span>
                     </button>
                   ))}
-                  <button type="button" data-tactics-ex-choice-back onClick={()=>setExChoosing(false)} className="min-h-[40px] rounded-xl border border-white/20 bg-slate-800 text-[12px] font-black text-slate-200 active:scale-95">戻る</button>
                 </div>
-              ):(
-              <div className="mt-3 flex gap-2">
-                <button type="button" data-tactics-ex-close onClick={()=>setExPanelSlot(null)} className="min-h-[44px] flex-1 rounded-xl border border-white/20 bg-slate-800 text-[13px] font-black text-slate-200 active:scale-95">閉じる</button>
-                <button type="button" data-tactics-ex-use disabled={!exPanel.check.ok} onClick={()=>{ if(exPanel.styleOptions||exPanel.targetOptions){ setExChoosing(true); return; } if(activateTacticsEx&&activateTacticsEx(exPanel.slot)) setExPanelSlot(null); }} className={`min-h-[44px] flex-[2] rounded-xl border-2 text-[14px] font-black active:scale-95 ${exPanel.check.ok?'border-fuchsia-300 bg-fuchsia-600 text-white shadow-[0_0_14px_rgba(217,70,239,.5)]':'border-slate-600 bg-slate-800 text-slate-500'}`}>EXスキルを使用</button>
-              </div>
-              )}
+              ):(<>
+              {(exPanel.remainText||exPanel.styleLabel||exPanel.active||(exPanel.statusLines||[]).length>0||(exPanel.stats&&exPanel.stats.changed))&&(
+                // ★効いているあいだの状態は、ほかの決まりごと(回数・カード・効果時間)とは別の目立つ箱にまとめる(2026-10-06 ユーザー指示「効果中の見やすさ」)
+                <dl data-tactics-ex-now className="mh-ex-rows now">
+                  <div className="h">いまの効果</div>
+                  {exPanel.remainText&&<><dt>残り</dt><dd data-tactics-ex-remain>{exPanel.remainText}</dd></>}
+                  {exPanel.styleLabel&&<><dt>いま</dt><dd data-tactics-ex-style>{exPanel.styleLabel}</dd></>}
+                  {(exPanel.statusLines||[]).map((t,i)=><React.Fragment key={i}><dt>いまの状態</dt><dd data-tactics-ex-status>{t}</dd></React.Fragment>)}
+                  {exPanel.stats&&exPanel.stats.changed&&<><dt>ちから／丈夫さ</dt><dd data-tactics-ex-stats>{exPanel.stats.atk}／{exPanel.stats.def}（EXで変化中）</dd></>}
+                </dl>)}
+              <dl className="mh-ex-rows">
+                <dt>使える回数</dt>
+                <dd data-tactics-ex-uses>{exPanel.remaining.unlimited?'無制限':`残り ${exPanel.remaining.left} / ${exPanel.remaining.max}（${exPanel.def.usesPerWave?'このWAVE':'このラン'}）`}</dd>
+                <dt>カード</dt>
+                <dd data-tactics-ex-with-cards={exPanel.def.withCards?'yes':'no'}>{helpWrap(exPanel.def.withCards?'同じターンにこのモンスターも通常カードを使える':'使ったターン、このモンスターはカードを使えない（ほかのモンスターは使える）')}</dd>
+                {tacticsHateOn&&(()=>{const lv=tacticsHateExLevel(exPanel.def.effect,slots[exPanel.slot]?.id||null); return lv>0?<><dt>狙われやすさ</dt><dd data-tactics-ex-hate={lv} className="warn">使うと{'🔥'.repeat(lv)} {TACTICS_HATE_LEVEL_LABELS[lv]}</dd></>:null;})()}
+                {exPanel.durationText&&<><dt>効果時間</dt><dd>{helpWrap(exPanel.durationText)}</dd></>}
+                {exPanel.def.conditionText&&<><dt>条件</dt><dd>{helpWrap(exPanel.def.conditionText)}</dd></>}
+                {exPanel.stats&&!exPanel.stats.changed&&<><dt>ちから／丈夫さ</dt><dd data-tactics-ex-stats>{exPanel.stats.atk}／{exPanel.stats.def}</dd></>}
+              </dl>
               </>)}
-            </div>
-          </div>
-        ), document.body)}
+              </div>
+            </div>)}
+          </ModalSheet>
+        )}
         {unitDetail&&(unitDetail.side==='enemy'
           ? <BattleUnitDetailPanel side="enemy" status={typeof battleEnemyStatus==='function'?battleEnemyStatus():null} debuffs={tacticsClear?tacticsClearEnemyRows(enemyDebuffs,enemyStackCounts):enemyDebuffs} onClose={()=>setUnitDetail(null)}/>
           : <BattleUnitDetailPanel side="ally" status={typeof battleUnitStatusOf==='function'?battleUnitStatusOf(unitDetail.slot):null} chips={battleBuffChips()} marks={allyStackCounts[unitDetail.slot]} exEffects={slotEffectsOf(unitDetail.slot)} onClose={()=>setUnitDetail(null)}/>)}
@@ -4994,37 +4976,33 @@ function SoulBattleEffects({
   soulCoordinationCardBonus, unifiedSpecialDefense,
 }) {
   return (
-<div data-soul-battle-effects className="fixed inset-0 flex flex-col bg-slate-950 text-white" style={{position:'fixed',inset:0,zIndex:41000,paddingTop:'calc(.75rem + env(safe-area-inset-top))',paddingBottom:'calc(.75rem + env(safe-area-inset-bottom))'}}>
-    <div className="shrink-0 flex items-center justify-between gap-3 border-b border-sky-400/20 px-4 pb-3">
-      <div><div className="text-[10px] font-black tracking-[.25em] text-sky-400">SOUL RANK</div><h3 className="text-lg font-black text-sky-100">魂格効果</h3></div>
-      <button type="button" onClick={()=>setShowSoulBattleEffects(false)} className="min-h-[44px] min-w-[64px] rounded-full bg-white/10 px-4 text-[11px] font-black active:scale-95">閉じる</button>
-    </div>
-    <div className="flex-1 min-h-0 overflow-y-auto mh-scroll px-4 py-3 space-y-3">
-      <section className="rounded-2xl border border-sky-400/30 bg-sky-950/25 p-3">
-        <div className="mb-2 text-[10px] font-black text-sky-200">パーティ効果</div>
-        <div className="grid grid-cols-2 gap-2 text-[10px]">
-          <div className="rounded-xl bg-black/30 p-2"><span className="block text-slate-400">被ダメージ</span><b className="text-emerald-300">-{(Math.round(soulBattleParty.damageReduction*10)/10)}%</b></div>
-          <div className="rounded-xl bg-black/30 p-2"><span className="block text-slate-400">特殊防御率</span><b className="text-cyan-300">{(Math.round(unifiedSpecialDefense.rate*10)/10)}%</b></div>
-          <div className="rounded-xl bg-black/30 p-2"><span className="block text-slate-400">回避 / 反射 / 吸収</span><b className="text-slate-100">{(Math.round(unifiedSpecialDefense.evasion*10)/10)} / {(Math.round(unifiedSpecialDefense.reflect*10)/10)} / {(Math.round(unifiedSpecialDefense.absorb*10)/10)}%</b></div>
-          <div className="rounded-xl bg-black/30 p-2"><span className="block text-slate-400">威圧</span><b className="text-violet-300">{(Math.round(battleIntimidate*10)/10)}%</b></div>
-          <div className="rounded-xl bg-black/30 p-2"><span className="block text-slate-400">自動ガッツ回復</span><b className="text-amber-300">×{soulBattleParty.autoGutsMultiplier.toFixed(2)}</b></div>
-          <div className="rounded-xl bg-black/30 p-2"><span className="block text-slate-400">使えるカード</span><b className="text-sky-300">{soulCoordinationCardBonus>0?'+1':'変化なし'}</b></div>
-        </div>
-        {unifiedSpecialDefense.rate>0&&<div className="mt-2 text-[10px] leading-relaxed text-slate-400">特殊防御が発動した場合、回避・反射・吸収の比率から1つだけ発動します。</div>}
+<ModalSheet title="魂格効果" size="full" stone="brown" zIndex={41000} onClose={()=>setShowSoulBattleEffects(false)} dataProps={{'data-soul-battle-effects':''}}>
+    <div className="mh-win-cols">
+      <section>
+        <h4 className="mh-win-h">パーティ効果</h4>
+        <WinRows rows={[
+          ['被ダメージ', `-${Math.round(soulBattleParty.damageReduction*10)/10}%`],
+          ['特殊防御率', `${Math.round(unifiedSpecialDefense.rate*10)/10}%`],
+          ['回避 / 反射 / 吸収', `${Math.round(unifiedSpecialDefense.evasion*10)/10} / ${Math.round(unifiedSpecialDefense.reflect*10)/10} / ${Math.round(unifiedSpecialDefense.absorb*10)/10}%`],
+          ['威圧', `${Math.round(battleIntimidate*10)/10}%`],
+          ['自動ガッツ回復', `×${soulBattleParty.autoGutsMultiplier.toFixed(2)}`],
+          ['使えるカード', soulCoordinationCardBonus>0?'+1':'変化なし'],
+        ]}/>
+        {unifiedSpecialDefense.rate>0&&<p className="mh-win-note small mt-2" style={JA_WRAP_STYLE}>{jaWrap('特殊防御が発動した場合、回避・反射・吸収の比率から1つだけ発動します。')}</p>}
       </section>
-      <section className="space-y-2">
-        <div className="text-[10px] font-black text-sky-200">参加中マスモン</div>
+      <section className="flex flex-col gap-2">
+        <h4 className="mh-win-h !mb-0">参加中マスモン</h4>
         {battleSoulMasus.filter(m=>normalizeSoulRankStage(m.soulRankStage)>0).map(masu=>{
           const stage=normalizeSoulRankStage(masu.soulRankStage);
           const active=SOUL_TRAIT_DEFINITIONS.filter(t=>soulTraitLevel(masu,t.id)>0);
           const base=ALL_PLAYER_MONSTERS[masu.baseId];
-          return <div key={masu.id} className="rounded-2xl border border-white/10 bg-slate-900/70 p-3">
-            <div className="flex items-center justify-between gap-2"><b className="truncate text-[11px]">{masu.name||base?.name||'マスモン'}</b><span className="shrink-0 rounded-full border border-sky-400/30 bg-sky-950/50 px-2 py-1 text-[10px] font-black text-sky-200">魂格{['','Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ'][stage]}</span></div>
-            {active.length>0?<div className="mt-2 flex flex-wrap gap-1">{active.map(t=><span key={t.id} className="rounded-lg border border-white/10 bg-black/30 px-2 py-1 text-[10px]"><b className="text-slate-200">{t.name}</b> <span className="text-sky-300">{formatSoulTraitEffect(t,soulTraitEffectValue(masu,t.id))}</span></span>)}</div>:<div className="mt-2 text-[10px] text-slate-500">振り分け済みの魂格特性はありません。</div>}
+          return <div key={masu.id} className="mh-win-slab">
+            <div className="flex items-center justify-between gap-2"><b className="min-w-0 text-[14px]" style={{overflowWrap:'anywhere'}}>{masu.name||base?.name||'マスモン'}</b><span className="mh-ex-pill shrink-0">魂格{['','Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ'][stage]}</span></div>
+            {active.length>0?<dl className="mh-ex-rows mt-2">{active.map(t=><React.Fragment key={t.id}><dt>{t.name}</dt><dd>{formatSoulTraitEffect(t,soulTraitEffectValue(masu,t.id))}</dd></React.Fragment>)}</dl>:<p className="mh-win-note small mt-1">振り分け済みの魂格特性はありません。</p>}
           </div>;
         })}
       </section>
     </div>
-  </div>
+  </ModalSheet>
   );
 }

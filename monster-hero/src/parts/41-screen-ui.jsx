@@ -249,7 +249,7 @@ const ModalCloseButton = ({ onClick, label='閉じる', disabled=false }) => (
 //   stone    … 'violet' = 紫の石(モンヒロビートの窓)。渡さなければ、いまの画面の石
 //   place    … 'bottom' = 画面の下に寄せる(助手の案内の窓)
 //   rim      … 枠の色(CSS の色)。その画面の識別色を使うとき
-//   dataProps… 窓の根に付ける data-* (検査の目印)
+//   dataProps… 窓の根に付ける data-* (検査の目印)/ boxProps … 窓の箱に付ける data-*
 // ★閉じる手段は1つにする(M-7「✕ と ← 戻る の2つ」)。見出しの右上の ✕ は出さない
 // 下の max-width の2段は「🔄横」で絵を回したとき用(回した画面の高さ = 端末の幅)。max-height の2段と同じ中身(2026-12-22)
 const MODAL_SHEET_CSS = `
@@ -296,12 +296,12 @@ const windowOnTop = (node) => {
 };
 // すでに手書きしてある窓を、中身を変えずに箱の外へ出す(包みは場所を取らない)。画面の箱の中にいた時と同じ色が当たる
 const shellWindow = (node) => windowOnTop(<div className={`mh-ontop${refreshWindowClass()}`} style={{ display: 'contents' }}>{node}</div>);
-const ModalSheet = ({ title = null, label = '', onClose = null, footer = null, closeLabel = '閉じる', size = '', place = '', stone = '', rim = null, zIndex = MODAL_Z.dialog, dataProps = null, bodyClassName = '', bodyStyle = null, children }) => {
+const ModalSheet = ({ title = null, label = '', onClose = null, footer = null, closeLabel = '閉じる', size = '', place = '', stone = '', rim = null, zIndex = MODAL_Z.dialog, dataProps = null, boxProps = null, bodyClassName = '', bodyStyle = null, children }) => {
   ensureModalSheetCss();
   const node = (
     <div className={`mh-msheet${refreshWindowClass()}${place === 'bottom' ? ' at-bottom' : ''}`} role="dialog" aria-modal="true" aria-label={label || (typeof title === 'string' ? title : '')}
       style={{ zIndex }} data-stone={stone || undefined} onClick={onClose || undefined} {...(dataProps || {})}>
-      <div className={`mh-msheet-box ${size}`} onClick={(event) => event.stopPropagation()} style={rim ? { '--mh-msheet-rim': rim } : undefined}>
+      <div className={`mh-msheet-box ${size}`} onClick={(event) => event.stopPropagation()} style={rim ? { '--mh-msheet-rim': rim } : undefined} {...(boxProps || {})}>
         {title != null && <div className="mh-msheet-hd"><h3>{title}</h3></div>}
         <div className={`mh-msheet-bd ${bodyClassName}`} style={bodyStyle || undefined}>{children}</div>
         {(footer || onClose) && <div className="mh-msheet-ft">{footer || <ModalSheetButton back onClick={onClose}>{closeLabel}</ModalSheetButton>}</div>}
