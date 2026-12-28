@@ -1441,8 +1441,6 @@ const BEAT_QUEST_CAMP_CSS = `
 .bqv-camp .bqv-wide .bqv-panel>.bqb,.bqv-camp .bqv-wide .bqv-panel>.mhg-plate{margin-top:auto}
 /* 横画面の戦いの途中の戦利品(持ち物が満杯の時は「受け取らない」「捨てる物を選ぶ ▶」が下に付く)。札が3枚並ぶと欄の下からはみ出して押せなかった
    (ぽっけの点検 bq-trial-full-bag-landscape・第5章 #10294)。札の並びだけを欄の中でスクロールし、ボタンはいつも欄の下に見せる */
-.bqv-camp .bqv-wide .bqv-panel:has(>[data-beat-quest-drops]){overflow:hidden}
-.bqv-camp .bqv-wide .bqv-panel>[data-beat-quest-drops]{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;grid-auto-rows:auto}
 .bqv-camp .bqv-wide .bqv-panel>:is([data-beat-quest-over],.mhqb-num,.mhqb-acts){flex:none}
 .bqv-camp .bqv-wide .bqv-panel .head h3{font-size:clamp(12px,2cqw,18px)}
 .bqv-camp .bqv-wide .bqv-techs,.bqv-camp .bqv-wide [data-beat-quest-guard-acts]{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(44px,auto);flex:0 1 auto;gap:3px}
@@ -1791,7 +1789,7 @@ const BeatQuestPolishMem = ({ m, now, foeEl, inc = null, hate = 0, aimed = false
   );
 };
 // 戦いの画面の中身(操作の板 panel を除く)。戦いの画面と、演奏の後ろに敷く画面の両方で使う(並びが同じなので、移っても位置が動かない)
-const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cuePaused = false, exPick = [], onEx = null, onPred = null, onHurt = null, bare = false, foeAct = null }) => {
+const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cuePaused = false, exPick = [], onEx = null, onPred = null, onHurt = null, bare = false, foeAct = null, loot = 0 }) => { // loot … 戦利品を選んでいる間は候補の数(39-beat-quest-loot.jsx)
   const wide = useBeatQuestWideView();
   const now = beatQuestTurnNow(b);
   const last = b.log.length ? b.log[b.log.length - 1] : null;
@@ -1819,7 +1817,7 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cueP
   ) : null;
   const backdrop = beatQuestStoryBattleBgStyle(b);
   if (!live && beatQuestPolishMode() === 'new') return (
-    <div className={`bqv-main bqp-main${wide ? ' bqp-wide' : ''}`} data-bq-turn={active ? active.who : undefined} style={backdrop}>
+    <div className={`bqv-main bqp-main${wide ? ' bqp-wide' : ''}`} data-bqlo={loot || undefined} data-bq-turn={active ? active.who : undefined} style={backdrop}>
       <BeatQuestPolishField b={b} pred={pred} fp={fp} active={active} icons={icons} wide={wide} onPred={onPred} onHurt={onHurt} bare={bare} quiet={cuePaused} foeAct={foeAct} />
       <div className="bqp-party" style={{ '--n': b.members.length }}>
         {b.members.map((m, i) => <BeatQuestPolishMem key={i} m={m} now={!!(active && active.who === 'ally' && active.i === i)} foeEl={foeEl} inc={fp ? fp.inc[i] : null} hate={Array.isArray(b.hate) ? b.hate[i] : 0} aimed={!!fp && fp.target !== 'all' && fp.aim === i} ex={b.armed && Number.isFinite(m.x) ? { id: `${beatQuestExSeenKey(b)}|${i}`, trio: exTrio, wait: cuePaused, ready: exReady.includes(i), on: exPick.includes(i), onPick: onEx ? () => onEx(i) : null } : null} />)}
@@ -1831,7 +1829,7 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cueP
     </div>
   );
   return (
-    <div className={`bqv-main${wide ? ' bqv-wide' : ''}${!live && beatQuestPolishOn() ? ' bqk' : ''}`} data-bq-turn={active ? active.who : undefined} data-bq-ch2-battle-bg={backdrop ? '1' : undefined} style={backdrop}>
+    <div className={`bqv-main${wide ? ' bqv-wide' : ''}${!live && beatQuestPolishOn() ? ' bqk' : ''}`} data-bqlo={loot || undefined} data-bq-turn={active ? active.who : undefined} data-bq-ch2-battle-bg={backdrop ? '1' : undefined} style={backdrop}>
       <div className="bqv-cue-slot">{!live ? <BeatQuestTurnCue token={turnToken} label={turnLabel} foe={foeTurn} paused={cuePaused} /> : null}</div>
       <div className="bqv-scroll">
         <div className="bqv-R">
@@ -2090,15 +2088,6 @@ const BeatQuestGearCard = ({ base, on = false, owner = '', drop = false, off = f
       <small className="cost">{base.cost || '—'}</small>
     </button>
   );
-};
-// 戦いの途中の戦利品の札(磨きの版)。結果の画面と同じ品・名前・絵を読み、絵を主役にする
-const BeatQuestLootCard = ({ id, run, fresh = false, off = false, onClick }) => {
-  const info = beatQuestResultDropInfo(id, beatQuestRunArmorOffer(run, id), fresh);
-  if (!info) return null;
-  return <button type="button" className="bqp-lootcard" data-rarity={info.base.rarity} {...(info.w ? { 'data-beat-quest-drop-weapon': id } : {})} disabled={off} onClick={onClick}>
-    <span className="pic" aria-hidden="true"><BeatQuestResultDropArt info={info} /></span>
-    <i>{info.rarity.name}</i><b>{info.base.name}</b><small>{String(info.base.gain || '').replace(/体力/g, 'ライフ')}</small>
-  </button>;
 };
 // 倒した敵の専用武器の札(段4)。装備の札と同じ4行: 名前とレア度 / 専用武器・だれの / 通常の技 / 固有の技(技の名前と★を拾う前に見せる)
 // 使える技だけを出す(1本1つ・伝説だけ2つ・beatQuestWeaponActiveTechs)
@@ -2898,8 +2887,6 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqv-camp .bqp-wide .bqb span,.bqv-camp .bqp-wide .bqb.long span{overflow:visible;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;letter-spacing:0;font-size:15px;line-height:1.15}.bqv-camp .bqp-wide .bqb.long span{font-size:13px} /* 技の名前は「…」にせず、2行で全部出す */
 .bqv-camp .bqp-wide .bqv-panel .bqv-options{margin-top:auto}
 .bqv-camp .bqp-wide .bqv-techs{grid-template-columns:repeat(2,minmax(0,1fr))}
-.bqv-camp .bqp-wide .bqv-panel:has(>[data-beat-quest-drops]){overflow:hidden}
-.bqv-camp .bqp-wide .bqv-panel>[data-beat-quest-drops]{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;grid-auto-rows:auto}
 .bqv-camp .bqp-wide .bqv-panel>:is([data-beat-quest-over],.mhqb-num,.mhqb-acts){flex:none}
 .bqv-camp .bqp-wide .bqv-turn-cue{left:32%}
 .bqp-wide .bqp-mem .marks{display:none}
@@ -3006,16 +2993,6 @@ body[data-bq-scene-over] [data-beat-quest-coach]:not([data-hold]) :is(.mhbq-coac
 .bqp-stats th{text-align:left;font-weight:800}.bqp-stats thead th{font-size:11px;color:#5b4028}
 .bqp-stats :is(td,thead th:not(:first-child)){text-align:right;font-weight:900;font-variant-numeric:tabular-nums}
 .bqp-stats p{font-size:11px}
-.bqp-loot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-.bqp-lootcard{--r:#8a6a43;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;min-height:128px;padding:7px 5px 8px;border:0 solid transparent;background:none;color:#38271d;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill / 12px / 0 stretch;font-family:inherit;text-align:center}
-.bqp-lootcard[data-rarity="U"]{--r:#1f5fae}.bqp-lootcard[data-rarity="R"]{--r:#7a35a8}.bqp-lootcard[data-rarity="L"]{--r:#b86a00}
-.bqp-lootcard .pic{position:relative;display:block;width:100%;height:72px;background:radial-gradient(50% 50%,color-mix(in srgb,var(--r) 45%,transparent),transparent 78%)}
-.bqp-lootcard .pic :is(img,canvas,svg){display:block;width:100%!important;height:100%!important;object-fit:contain;filter:drop-shadow(0 4px 3px #2a1a1080)}
-.bqp-lootcard .pic>*{width:100%;height:100%}
-.bqp-lootcard i{font:900 11px/1.2 sans-serif;color:var(--r)}
-.bqp-lootcard b{font:900 13px/1.2 var(--bq-serif);max-width:100%;overflow-wrap:anywhere}
-.bqp-lootcard small{font-size:10px;font-weight:700;line-height:1.25;color:#5e4836;overflow-wrap:anywhere}
-.bqp-lootcard:active{transform:translateY(2px)}.bqp-lootcard:disabled{filter:grayscale(.7);opacity:.75}
 /* ボスの登場(1秒ほど・押せば消える) */
 .bqp-boss{position:absolute;inset:0;z-index:8;overflow:hidden;background:#0c0812e0;animation:bqpBossOut 1.35s linear both}
 .bqp-boss img{position:absolute!important;left:-6%;top:6%;width:112%!important;height:66%!important;max-width:none;object-fit:contain;object-position:center;animation:bqpBossArt 1.35s cubic-bezier(.15,.8,.3,1) both;filter:drop-shadow(-2px -2px 0 #ffe9b0) drop-shadow(0 14px 10px #000)}
@@ -3230,7 +3207,6 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   const back = () => { beatQuestCarryStop(); void beatQuestTurnClose(); onBack(); };
   const mem = now && now.who === 'ally' ? b.members[now.i] : null;
   const full = !!(st.gear && st.gear.items.length >= BEAT_QUEST_GEAR_MAX);
-  const wFull = !st.wok || !!(st.weapons && Array.isArray(st.weapons.items) && st.weapons.items.length >= BEAT_QUEST_WEAPON_BAG_MAX);
   const [gearOpen, setGearOpen] = React.useState(false);
   const techs = mem ? mem.techs.map((id) => beatQuestTechById(mem.sp, id, mem)).filter(Boolean) : [];
   // 同じ名前の技が並んだ時だけ、その札に武器の名前を添える(防ぐ番は、同じ子の中で同じ名前の時)
@@ -3322,21 +3298,15 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   const wideNow = useBeatQuestWideView(), lostHead = wideNow && !!lost && lost === sceneKey; // 横は高さに余りが無いので、知らせを見出しの行と入れ替える
   const lostNote = lost && lost === sceneKey ? <p role="alert" data-beat-quest-turn-lost style={{ flex: 'none', padding: '5px 8px', background: '#562314', color: '#fff3d7', fontSize: 13, fontWeight: 700, lineHeight: 1.35, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}><span style={wideNow ? { minWidth: 0, wordBreak: 'keep-all' } : { whiteSpace: 'nowrap' }}>{BEAT_QUEST_TURN_LOST.again && wideNow ? <>保存<wbr />できませんでした</> : 'この番を保存できませんでした'}</span>{BEAT_QUEST_TURN_LOST.again ? <button type="button" className="bqv-notes-btn" style={{ flex: 'none', whiteSpace: 'nowrap' }} data-beat-quest-turn-again disabled={saving} onClick={() => { const again = BEAT_QUEST_TURN_LOST.again; if (!again || saving) return; setSaving(true); void again().catch(() => {}).then(() => setSaving(false)); }}>もう一度保存</button> : null}</p> : null;
   const effectKnob = (info) => notesReady ? <button type="button" className="bqv-notes-btn" data-bq-battle-effect aria-haspopup="dialog" onClick={(e) => showNote(e, { kind: 'effect', ...info })}>効果</button> : null;
+  // 戦利品を選ぶ間。倒した時の場面と合計が終わってから出す
+  const lootWait = !!(b.over && run && Array.isArray(run.drop) && run.drop.length && !run.dropTaken), lootOn = lootWait && !sceneWant && !scene && !total && !again;
+  const overTitle = b.over === 'win' ? `${b.foe.name} 撃破!` : b.over === 'time' ? `${b.foe.name}に逃げられた` : `パーティが倒れた(${(run ? run.step : 0) + 1}戦目)`;
   const panel = lapUi.view ? <BeatQuestLapPanel b={b} st={st} view={lapUi.view} knobs={knobs} busy={lapUi.busy} bad={lapUi.bad} onStop={lapUi.stop} onPlayBoss={lapUi.playBoss} onAutoBoss={lapUi.autoBoss} onNext={lapUi.next} onMap={lapUi.map} /> : (
-    <div className="bqv-panel">
-        {b.over && run && Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? (<>
-          <h3 data-beat-quest-over>{b.over === 'win' ? `${b.foe.name} 撃破!${b.foe.kind === 'mimic' ? ' 宝箱が開いた' : ''}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${beatQuestRoundsOf(b)}ターン)` : `パーティが倒れた(${run.step + 1}戦目)`}</h3>
-          <p className="mhqb-num">{full ? `持ち物が上限(${BEAT_QUEST_GEAR_MAX})です。捨ててから受け取ってください。` : '戦利品を1つ選ぶ'}</p>
-          <div data-beat-quest-drops className={beatQuestPolishMode() === 'new' ? 'bqp-loot' : 'mhqb-drops'}>
-            {run.drop.map((id) => (beatQuestPolishMode() === 'new' ? <BeatQuestLootCard key={id} id={id} run={run} fresh={beatQuestIsWeaponDrop(id) && beatQuestWeaponFresh(st, id)} off={beatQuestIsWeaponDrop(id) ? wFull : full} onClick={() => { void beatQuestTakeDrop(id); }} /> : beatQuestIsWeaponDrop(id)
-              ? <BeatQuestWeaponDropCard key={id} id={id} fresh={beatQuestWeaponFresh(st, id)} off={wFull} onClick={() => { if (!wFull) void beatQuestTakeDrop(id); }} />
-              : <BeatQuestGearCard key={id} five base={BEAT_QUEST_GEAR_BY_ID[id]} off={full} onClick={() => { if (!full) void beatQuestTakeDrop(id); }} />))}
-          </div>
-          {full ? <div className="mhqb-acts">
-            <PlateButton thin data-beat-quest-drop-skip onClick={() => { void beatQuestSkipDrop(); }}>受け取らない</PlateButton>
-            <PlateButton data-beat-quest-drop-gear onClick={() => setGearOpen(true)}>捨てる物を選ぶ ▶</PlateButton>
-          </div> : null}
-        </>) : b.over && run?.nextPhase ? (<>
+    <div className={`bqv-panel${lootOn ? ' bqlop' : ''}`}>
+        {lootOn ? (
+          <BeatQuestLoot key={`${run.seed}|${run.step}`} st={st} run={run} adventure={!!(run.story || run.train)} title={overTitle} blocked={(id) => beatQuestLootNo(st, run, id)}
+            onTake={(id) => beatQuestLootTake(run, id)} onSkip={() => beatQuestSkipDrop(run.replayDropIndex, run.seed)} onDiscard={full && run.drop.some((id) => !beatQuestIsWeaponDrop(id)) ? () => setGearOpen(true) : null} />
+        ) : lootWait ? <h3 data-beat-quest-over>{overTitle}</h3> : b.over && run?.nextPhase ? (<>
           <h3 data-beat-quest-over>{run.nextPhase === 1 ? 'ムー「消えるな……！」' : 'ムー「……止まれっ……！」'}</h3>
           <p className="mhqb-num">{run.nextPhase === 1 ? 'みゅあ「むー♪ ……聞こえる？」' : 'みゅあ「お父さん、こっちだよ。」'}</p>
           <PlateButton data-beat-quest-next onClick={beatQuestRunGo}>立ち向かう ▶</PlateButton>
@@ -3416,10 +3386,10 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
     </div>
   );
   return (
-    <div data-mh-screen data-beat-quest data-beat-quest-battle data-bq-fx={fxOn ? '' : undefined} data-bq-foe-gone={fxOn && beatQuestFoeGone(b) ? '' : undefined} data-bq-scene-wait={fxOn && (sceneWant || scene) ? (b.over ? 'over' : '1') : undefined} className={`mhbq bqv-camp${entering ? ' bqv-entering' : ''}${charge ? ' bqc-on' : ''}`}><ViewCss>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS + (beatQuestPolishOn() ? BEAT_QUEST_POLISH_CSS + BEAT_QUEST_FOE_STAGE_CSS + BEAT_QUEST_LIFE_CSS + BEAT_QUEST_GREAT_GUARD_CSS + BEAT_QUEST_VANISH_CSS + BEAT_QUEST_CHARGE_CSS : '') + (b.armed ? BEAT_QUEST_EX_CSS : '') + BQF_CSS + BQQ_CSS + BQQ_BATTLE_CSS + BQ_FIT_CSS + (beatQuestPolishOn() ? BEAT_QUEST_FIELD_CSS + BEAT_QUEST_DAMAGE_CSS : '')}</ViewCss>
+    <div data-mh-screen data-beat-quest data-beat-quest-battle data-bq-fx={fxOn ? '' : undefined} data-bq-foe-gone={fxOn && beatQuestFoeGone(b) ? '' : undefined} data-bq-scene-wait={fxOn && (sceneWant || scene) ? (b.over ? 'over' : '1') : undefined} className={`mhbq bqv-camp${entering ? ' bqv-entering' : ''}${charge ? ' bqc-on' : ''}`}><ViewCss>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS + (beatQuestPolishOn() ? BEAT_QUEST_POLISH_CSS + BEAT_QUEST_FOE_STAGE_CSS + BEAT_QUEST_LIFE_CSS + BEAT_QUEST_GREAT_GUARD_CSS + BEAT_QUEST_VANISH_CSS + BEAT_QUEST_CHARGE_CSS : '') + (b.armed ? BEAT_QUEST_EX_CSS : '') + BQF_CSS + BQQ_CSS + BQQ_BATTLE_CSS + BQ_FIT_CSS + (beatQuestPolishOn() ? BEAT_QUEST_FIELD_CSS + BEAT_QUEST_DAMAGE_CSS : '') + (lootOn ? BEAT_QUEST_LOOT_CSS : '')}</ViewCss>
       <div className="bqv-battle-lock" ref={boardRef}>
         <div className="bqv-mast"><ScreenHead title="ビートクエスト" onBack={back} backLabel="ビートクエストへ" compact right={typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight(<><BeatQuestHowtoButton />{beatQuestVolumeHeadButton()}</>) : null} /></div>
-        <BeatQuestBattleView b={charge ? charge.view : b} foeAct={charge ? null : foeAct} pred={charge || exOn.length ? null : pred} exPick={exOn} onEx={notesReady && !lapUi.view ? exToggle : null} onPred={!charge && notesReady && picked ? (e) => showNote(e, { kind: 'pred', t: picked, m: mem, i: now.i, pred }) : null} onHurt={!charge && notesReady && fp && gPick === 'guard' ? (e) => showNote(e, { kind: 'hurt', fp }) : null} bare={!charge && !!foeTech && gPick !== 'guard'} panel={panel} cuePaused={!!charge || sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} />
+        <BeatQuestBattleView b={charge ? charge.view : b} foeAct={charge ? null : foeAct} pred={charge || exOn.length ? null : pred} exPick={exOn} onEx={notesReady && !lapUi.view ? exToggle : null} onPred={!charge && notesReady && picked ? (e) => showNote(e, { kind: 'pred', t: picked, m: mem, i: now.i, pred }) : null} onHurt={!charge && notesReady && fp && gPick === 'guard' ? (e) => showNote(e, { kind: 'hurt', fp }) : null} bare={!charge && !!foeTech && gPick !== 'guard'} panel={panel} cuePaused={!!charge || sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} loot={lootOn && !lapUi.view ? run.drop.length : 0} />
       </div>
       {opened ? <BeatQuestBattleNotes info={opened} b={b} onClose={() => setNote(null)} /> : null}
       {!scene && again > 0 && !sceneSkip ? <BeatQuestFxGate key={`again${again}`} b={b}><BeatQuestScene b={b} onDone={againDone} /></BeatQuestFxGate> : null}

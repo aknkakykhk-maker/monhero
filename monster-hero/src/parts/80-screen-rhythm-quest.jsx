@@ -4219,12 +4219,18 @@ const BeatQuestRunResultBody = ({ st, story, firstMode, onMap, onGear }) => {
   const [perkOpen, setPerkOpen] = React.useState(false); // 節目の能力を選ぶ画面。結果はしまうだけで作り直さない(戻った時に、めくりや数え上げをやり直さない)
   return (<>
     {perkOpen ? <BeatQuestPerkScreen st={st} story={story} wide={wide} backLabel="結果へ" onBack={() => setPerkOpen(false)} /> : null}
-    <div style={perkOpen ? { display: 'none' } : undefined} ref={resultRef} data-mh-screen data-beat-quest data-beat-quest-run-result={won ? 'win' : 'lose'} className={`mhbq mhbq-result${won ? ' win' : ' lose'}${wide ? ' mhbq-wide' : ''}${pending.length ? ' picking' : ''}`}><ViewCss>{BEAT_QUEST_CSS}{BEAT_QUEST_RESULT_CSS}</ViewCss>
+    <div style={perkOpen ? { display: 'none' } : undefined} ref={resultRef} data-mh-screen data-beat-quest data-beat-quest-run-result={won ? 'win' : 'lose'} className={`mhbq mhbq-result${won ? ' win' : ' lose'}${wide ? ' mhbq-wide' : ''}`}><ViewCss>{BEAT_QUEST_CSS}{BEAT_QUEST_RESULT_CSS}{pending.length ? BEAT_QUEST_LOOT_CSS : ''}</ViewCss>
       <header className="bqr-head">
         <div className="band" data-beat-quest-result-title><b>{won && kind === 'story' ? <>第<span className="no">{ep ? ep.no : run.story}</span>話 クリア!</> : title}</b><small>{sub}</small></div>
         <div className="bqr-orient" data-beat-quest-result-turn>{beatQuestTurnButton()}</div>
       </header>
       <BeatQuestStorySaveWarning last={last} />
+      {pending.length ? (<>
+        <div className="bqlo-scene" aria-hidden="true" style={beatQuestStoryBattleBgStyle(b)}>{fought.map((m, i) => <span key={i} className="m">{typeof BeatQuestSceneArt === 'function' ? <BeatQuestSceneArt m={m} className="art" /> : <img src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />}</span>)}</div>
+        <BeatQuestLoot key={`${run.seed}|${run.replayDropIndex ?? 0}`} st={st} run={run} adventure={kind !== 'boss'} lead={run.replayDrops ? `戦利品を1つ選ぶ(${run.replayDropIndex + 1}/${run.replayDrops.length})` : '戦利品を1つ選ぶ'} blocked={(id) => beatQuestLootNo(st, run, id)}
+          had={<>{got.length ? <div className="had" data-beat-quest-result-had><span>もう手に入れた物</span>{got.map((id, i) => { const info = beatQuestResultDropInfo(id, (run.gotArmor || []).find((x) => x.at === i && x.base === id)); return info ? <b key={i}><i aria-hidden="true"><BeatQuestResultDropArt info={info} /></i>{info.base.name}</b> : null; })}</div> : null}{kind !== 'boss' ? <p className="note" data-beat-quest-result-reload-note>ページを再読み込みすると、選んでいない戦利品は消えます。</p> : null}</>}
+          onTake={(id) => beatQuestLootTake(run, id)} onSkip={() => beatQuestSkipDrop(run.replayDropIndex, run.seed)} dropProps="data-beat-quest-result-drop" />
+      </>) : <>
       <div className="mhbq-body overflow-y-auto">
         <div className="col l">
         <div className="stage" aria-hidden="true" style={beatQuestStoryBattleBgStyle(b)}>
@@ -4276,8 +4282,6 @@ const BeatQuestRunResultBody = ({ st, story, firstMode, onMap, onGear }) => {
         </div>
       </div>
       <div className="mhbq-ft">
-        {pending.length && (kind === 'story' || kind === 'train') ? <p data-beat-quest-result-reload-note>ページを再読み込みすると、受け取っていない戦利品は消えます。</p> : null}
-        {pending.length ? <PlateButton thin data-beat-quest-result-skip onClick={() => { void beatQuestSkipDrop(run.replayDropIndex, run.seed); }}>受け取らない</PlateButton> : null}
         {!firstMode && wide && !pending.length ? <BeatQuestPerkCall st={st} onOpen={() => setPerkOpen(true)} /> : null}{/* 横は左の列に入らないので、下の段に並べる */}
         {!won && onGear && !beatQuestNoGear() && !pending.length ? <PlateButton thin data-beat-quest-result-gear onClick={() => close(onGear)}>装備</PlateButton> : null}
         {!pending.length && kind === 'story' && !beatQuestStoryEndingFirst(b) ? <PlateButton thin data-beat-quest-story-retry onClick={() => { void retry(); }}>もう一度戦う</PlateButton> : null}
@@ -4287,6 +4291,7 @@ const BeatQuestRunResultBody = ({ st, story, firstMode, onMap, onGear }) => {
           ? <PlateButton data-beat-quest-close onClick={() => close(fromMap ? onMap : null)}>{kind === 'story' && beatQuestStoryEndingFirst(b) ? '次へ ▶' : fromMap ? '地図へ ▶' : '戻る ▶'}</PlateButton>
           : <PlateButton data-beat-quest-close onClick={() => { BEAT_QUEST_MAP_AT.v = noTrainingYet ? '' : 'train'; close(onMap); }}>{noTrainingYet ? (firstMode ? '戻る ▶' : '地図へ ▶') : '修行の場へ ▶'}</PlateButton>) : null}
       </div>
+      </>}
       {coach ? <BeatQuestUnlockScene title={coach[0]} label={run.story === 1 ? '装備が解放されました' : `「${coach[0]}」が解放されました`} badge={run.story === 1 ? '装備 解放' : coach[1] === 'lab' ? 'イッサ博士' : coachPlace}
     picture={BEAT_QUEST_CH1_COACH_ART[coach[1]]} lines={[beatQuestUnlockText(coach[2])]}
     dataProps={{ 'data-bq-ch1-unlock': run.story }} onNext={() => setClosedCoach(coachKey)} /> : null}
@@ -4521,35 +4526,7 @@ const BEAT_QUEST_RESULT_CSS = `
 }
 /* 選ぶ物が残っている間(.picking)。選ぶ札は、数・向き・端末の大きさによらず、送らずに全部が画面に入る(社長 r1226-240)。
    大きさは箱の残りの高さで決め、@media の向きと高さに頼らない(縦持ちのまま画面だけを回した時は効かない) */
-.mhbq-result.picking .drops{order:2;display:flex;flex-direction:column}.mhbq-result.picking :is(.show,.bqf-got,.bqr-shared){order:6}
-.mhbq-result.picking .had{display:flex;align-items:center;gap:4px;min-width:0;margin-top:5px;overflow-x:auto}
-.mhbq-result.picking .had>span{flex:none;font-size:11px;font-weight:800;color:#e7cfa4}
-.mhbq-result.picking .had .flip.flip.flip{flex:0 1 auto;min-width:0;min-height:0;opacity:.85;animation:none}
-.mhbq-result.picking .had .flip .face{display:flex;align-items:center;gap:3px;padding:1px 5px;background:none;border:0;animation:none}
-.mhbq-result.picking .had .flip :is(.back,i,small,em),.mhbq-result.picking .had .face::before{display:none}
-.mhbq-result.picking .had .flip .pic{flex:none;width:24px;height:24px}.mhbq-result.picking .had .flip .pic>*{width:24px}
-.mhbq-result.picking .had .flip .face b{color:#fff2d3;font-size:11px;line-height:1.15}
-.mhbq-result.picking .cards .flip .face{grid-template-rows:auto minmax(0,1fr) auto auto;align-content:stretch;padding:6px 6px 9px}
-.mhbq-result.picking .cards .flip .pic{min-height:0;height:auto;position:relative}
-.mhbq-result.picking .cards .flip .pic>*{position:absolute;inset:0;width:100%!important;height:100%!important}
-.mhbq-result.picking .cards .flip .face small{word-break:keep-all}
-.mhbq-result.picking:not(.mhbq-wide) .cards{grid-auto-rows:minmax(138px,auto)}
-.mhbq-result.picking:not(.mhbq-wide) .mhbq-body .stage.stage{flex:1 1 0;height:auto;min-height:118px;max-height:none}
-.mhbq-result.picking:not(.mhbq-wide) .mhbq-body>*,.mhbq-result.picking:not(.mhbq-wide) .col>*{flex-shrink:0}
-.mhbq-wide.mhbq-result.picking .mhbq-body{grid-template-rows:minmax(0,1fr);align-items:stretch;overflow:hidden;padding-bottom:4px}
-.mhbq-wide.mhbq-result.picking .mhbq-body .col.l,.mhbq-wide.mhbq-result.picking .mhbq-body .col.r{align-self:stretch;min-height:0;height:100%}
-.mhbq-wide.mhbq-result.picking .mhbq-body .stage.stage{flex:1 1 0;min-height:0}
-.mhbq-wide.mhbq-result.picking .col.r>:not(.drops,.next){display:none} /* 成績と素材は、受け取った後に出る */
-.mhbq-wide.mhbq-result.picking .col.r>.drops{flex:1 1 0;min-height:0;order:1}.mhbq-wide.mhbq-result.picking .col.r>.next{flex:none;order:2;padding-block:2px}
-.mhbq-wide.mhbq-result.picking .drops .cards{flex:1 1 0;min-height:0;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
-.mhbq-wide.mhbq-result.picking .col.r .cards .flip.flip{min-height:0}
-.mhbq-wide.mhbq-result.picking .drops :is(.h,.had){flex:none}
-.mhbq-wide.mhbq-result.picking .mhbq-body:has([data-bq-pick="4"],[data-bq-pick="5"],[data-bq-pick="6"]){grid-template-columns:minmax(0,1fr)}
-.mhbq-wide.mhbq-result.picking .mhbq-body:has([data-bq-pick="4"],[data-bq-pick="5"],[data-bq-pick="6"]) .col.l{display:none}
 /* 「受け取らない」は小さく端へ。主役は選ぶ札 */
-.mhbq-result.picking .mhbq-ft.mhbq-ft{flex-wrap:nowrap;align-items:center;gap:8px}
-.mhbq-result.picking .mhbq-ft>[data-beat-quest-result-reload-note]{flex:1 1 0;min-width:0;text-align:left;font-size:11px;word-break:auto-phrase}
-.mhbq-result.picking .mhbq-ft>.mhg-plate[data-beat-quest-result-skip]{flex:none;width:auto;min-height:44px;padding:4px 14px;font-size:12px;margin-left:auto}
 `;
 
 // 60-app.jsx が使う(ビートクエストの画面の曲の場面が替わったら BGM の effect を走り直させる・r1213-005。場面は 39-beat-quest.jsx の beatQuestSetBgmScene)

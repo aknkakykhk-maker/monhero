@@ -23,7 +23,16 @@ const beatQuestLootFits = (st, info, adventure) => {
     return ok ? { m: r.m, key: r.key, v: r.v, one: ok.one, d: ok.one - r.v, team: ok.all - all, worn: ok.worn || null } : { m: r.m, key: r.key, v: r.v, no: tries[0].no };
   });
 };
-const beatQuestLootKind = (info) => (info.w ? '武器' : beatQuestStoryEquipKind(info.item) === 'armor' ? '防具' : 'アクセ');
+// 受け取れない理由('' なら受け取れる)。戦いの中と、話を終えた画面で同じ
+const beatQuestLootNo = (st, run, id) => (typeof BEAT_QUEST_GEAR_BAG !== 'undefined' && BEAT_QUEST_GEAR_BAG.armorState() === 'broken' && beatQuestRunArmorOffer(run, id) ? BEAT_QUEST_ARMOR_BROKEN_NOTE
+  : beatQuestIsWeaponDrop(id) ? (!st.wok ? '武器の持ち物を確かめられないため、受け取れません。' : st.weapons && Array.isArray(st.weapons.items) && st.weapons.items.length >= BEAT_QUEST_WEAPON_BAG_MAX ? '武器の持ち物が上限です。' : '')
+  : st.gear.items.length >= BEAT_QUEST_GEAR_MAX ? `持ち物が上限(${BEAT_QUEST_GEAR_MAX}個)です。` : '');
+// 受け取る。書けて、この組が片づいた時だけ true
+const beatQuestLootTake = async (run, id) => {
+  const ok = await beatQuestTakeDrop(id, run.replayDropIndex, run.seed), now = BEAT_QUEST_STORE.get().battle?.run;
+  return !!(ok && now && (now.dropTaken === id || (run.replayDrops && now.seed === run.seed && now.replayDropIndex === run.replayDropIndex + 1)));
+};
+const beatQuestLootKindNm = (info) => (info.w ? '武器' : beatQuestStoryEquipKind(info.item) === 'armor' ? '防具' : 'アクセ');
 // 出る合図の音と、受け取った音
 const beatQuestLootSe = (n, db = -4, rate = 1) => { try { if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') void Audio_.fgPlaySeFile(beatQuestVanishFile(n), { db: db + BEAT_QUEST_SE.master, now: true, ...(rate !== 1 ? { rate } : {}), wanted: beatQuestSeSoon() }); } catch (_) { /* 鳴らなくても選べる */ } };
 
@@ -51,6 +60,9 @@ const BeatQuestLoot = ({ st, run, adventure, title = '', lead = '戦利品を1�
     try { if (await onTake(cur.id)) beatQuestLootSe('crit-ring', -10); else setBad('受け取れませんでした。もう一度お試しください。'); } catch (_) { setBad('受け取れませんでした。もう一度お試しください。'); } finally { flight.current = false; setBusy(false); }
   };
   const says = (info) => (info.w ? [String(info.base.gain || '')] : beatQuestGearSays(info.item, st.farm)).filter(Boolean);
+  // 紙には1つずつ分けて全部。引き換えは赤い字で1回だけ
+  const cost = (info) => String(info.original.cost || '').replace(/体力/g, 'ライフ').split('・').filter((x) => x && x !== '—'), flat = (x) => String(x).replace(/[\s\u2060]/g, '').replace(/−/g, '-');
+  const full = (info) => { const no = cost(info).map(flat); return [...new Set(says(info).flatMap((x) => String(x).split('・')))].filter((x) => x && !no.includes(flat(x))); };
   const roman = (info) => { const v = info.item ? bqgArmorRoman(info.item) : ''; return v ? <i className="tr num" data-bq-rank={v}>{v}</i> : null; };
   const pick = (id) => { if (!ready) { setReady(true); return; } setBad(''); setSel(id); };
   const nm = (m) => m.name || beatQuestMonName(m.sp);
@@ -62,12 +74,12 @@ const BeatQuestLoot = ({ st, run, adventure, title = '', lead = '戦利品を1�
       <span className="fits">{c.fits.length ? c.fits.map((f) => <span key={f.key} className="f"><img src={beatQuestFaceSrc(f.m.sp)} alt="" draggable={false} />{f.no ? <em className="bqk-d dn">×</em> : f.d ? <em className={`bqk-d ${f.d > 0 ? 'up' : 'dn'}`}>{f.d > 0 ? '▲' : '▼'}</em> : null}</span>) : null}</span>
     </button>);
   const paper = cur ? (<>
-    <p className="hd"><i data-rarity={cur.info.base.rarity}>{cur.info.rarity.name}</i><u>{beatQuestLootKind(cur.info)}</u><b>{beatQuestNmCut(cur.info.base.name)}{cur.info.item && bqgArmorRoman(cur.info.item) ? ` ${bqgArmorRoman(cur.info.item)}` : ''}</b></p>
-    <p className="fx">{says(cur.info).map((x) => <span key={x}>{x}</span>)}{cur.info.w ? beatQuestWeaponActiveTechs(cur.info.w).map((t) => <span key={t.id}>{beatQuestWeaponDropTech(t)}・威力 {t.power}</span>) : null}{cur.info.original.cost && cur.info.original.cost !== '—' ? <span className="cost">{String(cur.info.original.cost).replace(/体力/g, 'ライフ')}</span> : null}</p>
+    <p className="hd"><b>{beatQuestNmCut(cur.info.base.name)}</b>{roman(cur.info)}<i data-rarity={cur.info.base.rarity}>{cur.info.rarity.name}</i><u>{beatQuestLootKindNm(cur.info)}</u></p>
+    <p className="fx">{full(cur.info).map((x) => <span key={x}>{x}</span>)}{cur.info.w ? beatQuestWeaponActiveTechs(cur.info.w).map((t) => <span key={t.id}>{beatQuestWeaponDropTech(t)}・威力 {t.power}</span>) : null}{cost(cur.info).map((x) => <span key={x} className="cost">{x}</span>)}</p>
     {why || bad ? <p className="msg" role={bad ? 'alert' : undefined} data-beat-quest-loot-no style={JA_WRAP_STYLE}>{jaWrap(bad || why)}</p> : null}
     <ul>{cur.fits.map((f) => (
       <li key={f.key} data-beat-quest-loot-fit={f.key}><span className="who"><img src={beatQuestFaceSrc(f.m.sp)} alt="" draggable={false} /><span>{nm(f.m)}</span></span>
-        {f.no ? <span className="ng">{f.no}</span> : f.d === undefined ? <span className="ng">装備できる</span> : <><span className="sc">総合力 <BeatQuestDelta d={f.d} zero /></span><span className="was">今 {f.worn ? beatQuestItemName(f.worn) : 'なし'}</span></>}</li>))}</ul>
+        {f.no ? <span className="ng">{f.no}</span> : f.d === undefined ? <span className="was">装備できる</span> : <><span className="sc">総合力 <BeatQuestDelta d={f.d} zero /></span><span className="was">今は {f.worn ? beatQuestItemName(f.worn) : 'なし'}</span></>}</li>))}</ul>
   </>) : (<><p className="lead">{lead}</p>{had}</>);
   return (<>
     <BeatQuestKitStyle />
@@ -94,7 +106,7 @@ const BEAT_QUEST_LOOT_CSS = `
 .bqlo .bqlo-h.bqlo-h{flex:none;padding:0 0 12px;text-align:center;color:#fff3cf;font:900 21px/1.2 var(--bq-serif,"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif);text-shadow:0 2px 0 #4a2408,0 0 12px #000;background:url('images/ui/battle-cards/rule-gold.webp') center bottom/180px 16px no-repeat}
 .bqlo-cards{flex:1 1 0;min-height:0;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:8px 6px;padding:7px 2px 2px;isolation:isolate;justify-content:center}
 .bqlo:not([data-n="1"]):not([data-n="2"]):not([data-n="3"]) .bqlo-cards{grid-template-columns:repeat(6,minmax(0,1fr))}.bqlo:not([data-n="1"]):not([data-n="2"]):not([data-n="3"]) .bqlo-card{grid-column:span 2}
-.bqlo[data-n="4"] .bqlo-card{grid-column:span 3!important}.bqlo[data-n="5"] .bqlo-card:nth-child(4){grid-column:2 / span 2}
+.bqlo[data-n="4"] .bqlo-card{grid-column:span 3!important}.bqlo[data-n="5"] .bqlo-card:nth-child(4){grid-column:2 / span 2!important}
 .bqlo[data-n="1"] .bqlo-cards{grid-template-columns:minmax(0,46%)}.bqlo[data-n="2"] .bqlo-cards{grid-template-columns:repeat(2,minmax(0,42%))}
 .bqlo-card{--r:#e9d3a8;--n:#fff;position:relative;min-width:0;min-height:0;margin:0;padding:0;border:0;background:none;color:#fff8e6;font-family:inherit;text-align:center;transition:transform .18s ease-out,filter .18s}
 .bqlo-card[data-rarity="U"]{--r:#9fd2ff}.bqlo-card[data-rarity="R"]{--r:#e3b1ff}.bqlo-card[data-rarity="L"]{--r:#ffe27a}
@@ -107,8 +119,8 @@ const BEAT_QUEST_LOOT_CSS = `
 .bqlo-card .it{position:absolute;inset:0 0 9%;display:block;animation:bqloFloat 2.6s ease-in-out infinite alternate}
 .bqlo-card .it :is(img,canvas,svg){display:block;width:100%!important;height:100%!important;object-fit:contain;filter:drop-shadow(0 5px 3px #000a)}
 .bqlo-card .star{left:50%;top:44%;width:150%;aspect-ratio:1;transform:translate(-50%,-50%)}
-.bqlo-card .halo{left:8%;right:8%;bottom:0;height:20%;background-size:100% 100%}
-.bqlo-card[data-rarity="N"] .halo{opacity:1;background:radial-gradient(50% 50%,#000b 0,#0006 55%,#0000);bottom:4%;height:14%}
+.bqlo-card .halo{left:8%;right:8%;bottom:0;aspect-ratio:3.4;background-size:100% 100%}
+.bqlo-card[data-rarity="N"] .halo{opacity:1;background:radial-gradient(50% 50%,#000b 0,#0006 55%,#0000);bottom:4%;aspect-ratio:4.4}
 .bqlo-card[data-rarity="U"] .halo{opacity:.8;background-image:url('images/ui/beat-quest-loot/ring-U.webp')}
 .bqlo-card[data-rarity="R"] .halo{opacity:1;background-image:url('images/ui/beat-quest-loot/ring-R.webp')}
 .bqlo-card[data-rarity="L"] .halo{opacity:1;background-image:url('images/ui/beat-quest-loot/ring-L.webp')}
@@ -118,7 +130,7 @@ const BEAT_QUEST_LOOT_CSS = `
 .bqlo-card[data-rarity="L"] .spark{opacity:1;inset:-10% -6% 0;background-image:url('images/ui/beat-quest-loot/spark-L.webp');z-index:2}
 .bqlo-card{display:flex;flex-direction:column;padding:15px 9px 15px}.bqlo-card .art{flex:1 1 0;min-height:0}
 .bqlo-card.no{filter:grayscale(.75) brightness(.8)}
-.bqlo-card .art .tr{position:absolute;z-index:3;right:0;bottom:4px;opacity:1;min-width:20px;padding:1px 4px;border-radius:3px;background:#1a0f07d9;border:1px solid #d9b25c;color:#ffe9b0;font:900 13px/1.2 serif;text-align:center}
+.bqlo-paper .hd .tr{min-width:18px;padding:0 3px;border-radius:3px;background:#1a0f07;border:1px solid #d9b25c;color:#ffe9b0;font:900 12px/1.3 serif;text-align:center}.bqlo-card .art .tr{position:absolute;z-index:3;right:5px;bottom:4px;opacity:1;min-width:20px;padding:1px 4px;border-radius:3px;background:#1a0f07d9;border:1px solid #d9b25c;color:#ffe9b0;font:900 13px/1.2 serif;text-align:center}
 .bqlo-card .tx{z-index:2;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;text-shadow:0 1px 2px #000,0 0 3px #000}
 .bqlo-card .rar{font:900 11px/1.2 sans-serif;color:var(--r)}.bqlo-card .nm{font:900 14px/1.2 var(--bq-serif,"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif);color:var(--n)}
 .bqlo-card .say{display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:700;line-height:1.3;color:#ffeec8}.bqlo-card .say>span{word-break:auto-phrase}
@@ -129,29 +141,36 @@ const BEAT_QUEST_LOOT_CSS = `
 .bqlo-card[aria-pressed="true"]::before{position:absolute;inset:-9px;z-index:0;content:'';background:radial-gradient(closest-side,#ffe89ae0 40%,#ffe89a00);pointer-events:none}
 .bqlo-card[aria-pressed="true"] .frame{filter:drop-shadow(0 0 2px #fff6cf) drop-shadow(0 0 7px #ffe27a)}
 .bqlo-card[data-rarity="U"] .frame{background-image:url('images/ui/beat-quest-loot/frame-U-tall.webp')}.bqlo-card[data-rarity="R"] .frame{background-image:url('images/ui/beat-quest-loot/frame-R-tall.webp')}.bqlo-card[data-rarity="L"] .frame{inset:-5px -3px;background-image:url('images/ui/beat-quest-loot/frame-L-tall.webp')}
-.bqlo-paper{flex:none;box-sizing:border-box;height:150px;overflow-y:auto;overscroll-behavior:contain;padding:8px 12px;border:0 solid transparent;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill / 12px / 0 stretch;color:#38271d}
-.bqlo-paper .lead{display:grid;place-items:center;min-height:60%;font:900 17px/1.4 var(--bq-serif,"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif)}.bqlo-paper .lead:last-child{min-height:100%}
+.bqlo-paper{flex:none;box-sizing:border-box;height:154px;overflow-y:auto;overscroll-behavior:contain;padding:8px 12px;border:0 solid transparent;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill / 12px / 0 stretch;color:#38271d}
+.bqlo-paper .lead{display:grid;place-items:center;min-height:36%;font:900 17px/1.4 var(--bq-serif,"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif)}.bqlo-paper .lead:last-child{min-height:100%}
 .bqlo-paper .hd{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}.bqlo-paper .hd b{font:900 16px/1.3 var(--bq-serif,"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif)}
-.bqlo-paper .hd :is(i,u){flex:none;padding:1px 6px;font-size:11px;font-weight:900;line-height:1.5;color:#fff6df;background:#6b5436}.bqlo-paper .hd [data-rarity="U"]{background:#1f5fae}.bqlo-paper .hd [data-rarity="R"]{background:#7a35a8}.bqlo-paper .hd [data-rarity="L"]{background:#a85a00}
-.bqlo-paper .fx{display:flex;flex-wrap:wrap;gap:0 12px;margin-top:3px;font-size:13px;font-weight:800;line-height:1.45}.bqlo-paper .fx .cost,.bqlo-paper .msg{color:#9a2a18}.bqlo-paper .msg{font-size:12px;font-weight:800;line-height:1.4}
+.bqlo-paper .hd :is(i,u){flex:none;font-size:12px;font-weight:900;line-height:1.5;color:#5e4836}.bqlo-paper .hd [data-rarity="U"]{color:#1f5fae}.bqlo-paper .hd [data-rarity="R"]{color:#7a35a8}.bqlo-paper .hd [data-rarity="L"]{color:#9a5200}
+.bqlo-paper .fx{word-break:auto-phrase;display:flex;flex-wrap:wrap;gap:0 12px;margin-top:3px;font-size:13px;font-weight:800;line-height:1.45}.bqlo-paper .fx .cost,.bqlo-paper .msg{color:#9a2a18}.bqlo-paper .msg{font-size:12px;font-weight:800;line-height:1.4}
 .bqlo-paper ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:6px;margin-top:6px;padding-top:6px;border-top:1px solid #8a6a4366}
 .bqlo-paper li{display:grid;justify-items:center;gap:1px;min-width:0;font-size:11px;font-weight:800;line-height:1.35;text-align:center}.bqlo-paper .who{display:flex;align-items:center;gap:4px;min-width:0;max-width:100%}.bqlo-paper .who>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bqlo-paper .who img{flex:none;width:24px;height:24px;border-radius:50%;background:#f4e6c4;object-fit:contain}
 .bqlo-paper .sc{white-space:nowrap}.bqlo-paper .sc .bqk-d{font-size:16px}.bqlo-paper .was{color:#6d553c;word-break:auto-phrase}.bqlo-paper .ng{color:#9a2a18;word-break:auto-phrase}
+.bqlo-paper .note{margin-top:4px;font-size:11px;font-weight:700;line-height:1.4;text-align:center;color:#6d553c;word-break:auto-phrase}.bqlo-paper .had b{display:inline-flex;align-items:center;gap:2px}.bqlo-paper .had b>i{display:block;width:24px;height:24px}.bqlo-paper .had b>i>*{width:100%!important;height:100%!important;object-fit:contain}
 .bqlo-paper .had{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 8px;font-size:12px;font-weight:800}
 .bqlo-ft{flex:none;display:flex;gap:8px}.bqlo-ft>*{flex:1 1 0;min-width:0;min-height:50px}.bqlo-ft>.go{flex:2 1 0}
-@container bqlo (max-height:470px){.bqlo-in{gap:5px;padding-block:6px}.bqlo .bqlo-h.bqlo-h{padding-bottom:9px;font-size:18px;background-size:150px 13px}.bqlo-card{padding:11px 8px 12px}.bqlo-card .nm{font-size:13px}.bqlo-paper{height:126px;padding:5px 10px}.bqlo-paper .fx{font-size:12px;margin-top:1px}.bqlo-paper ul{margin-top:3px;padding-top:3px}.bqlo-ft>*{min-height:44px}}
+@container bqlo (max-height:470px){.bqlo-in{gap:5px;padding-block:6px}.bqlo .bqlo-h.bqlo-h{padding-bottom:9px;font-size:18px;background-size:150px 13px}.bqlo-card{padding:11px 8px 12px}.bqlo-card .nm{font-size:13px}.bqlo-paper{height:142px;padding:5px 10px}.bqlo-paper .fx{font-size:12px;margin-top:1px}.bqlo-paper ul{margin-top:3px;padding-top:3px}.bqlo-ft>*{min-height:44px}}
 /* 2段の時(縦で4つ以上): 絵と字を横に並べる */
 .bqlo[data-wide="0"]:is([data-n="4"],[data-n="5"]) .bqlo-card .say{display:none}
-@container bqlo (max-height:470px){.bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card .fits{display:none}}
+@container bqlo (max-width:380px){.bqlo .bqlo-card .nm{font-size:13px}}
+.bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card .nm{font-size:13px}
+@container bqlo (max-width:345px){.bqlo .bqlo-paper{height:174px}}
+@container bqlo (max-height:535px) and (max-aspect-ratio:1/1){.bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card{padding-block:8px 11px}.bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card .rar{display:none}}
+@container bqlo (max-height:570px){.bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card .fits{display:none}}
 /* 横: 札は左・詳しい中身は右 */
 @container bqlo (min-aspect-ratio:1/1){
  .bqlo-in{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:6px 14px;padding:8px max(12px,var(--mh-sa-right,0px)) max(8px,var(--mh-sa-bottom,0px)) max(12px,var(--mh-sa-left,0px))}
- .bqlo-cards{grid-area:1/1/-1/2;gap:10px;padding:9px 6px 5px}.bqlo-in>.bqlo-h.bqlo-h{grid-area:1/2;font-size:18px;padding-bottom:9px;background-size:150px 13px}.bqlo-paper{grid-area:2/2;height:auto;min-height:0}.bqlo-ft{grid-area:3/2;flex-wrap:wrap}.bqlo-ft>*{min-height:44px}.bqlo-ft>.go{flex:1 1 100%;order:-1;min-height:48px}
+ .bqlo-cards{grid-area:1/1/-1/2;gap:10px;padding:9px 6px 5px}.bqlo-in>.bqlo-h.bqlo-h{grid-area:1/2;font-size:18px;padding-bottom:9px;background-size:150px 13px}.bqlo-paper{grid-area:2/2;height:auto;min-height:0}.bqlo-ft{grid-area:3/2}.bqlo-ft>*{flex:none;min-height:46px}.bqlo-ft>.go{flex:1 1 0}.bqlo-ft:has(>:nth-child(3)){flex-wrap:wrap}.bqlo-ft:has(>:nth-child(3))>*{flex:1 1 0;min-height:44px}.bqlo-ft:has(>:nth-child(3))>.go{flex:1 1 100%;order:-1}
+ .bqlo .bqlo-ft>.bqk-btn:not(.go){padding:0 8px;font-size:13px}
  .bqlo-card{padding:18px 13px 18px}.bqlo-card .nm{font-size:15px}
  .bqlo-in:not(:has(>.bqlo-h))>.bqlo-paper{grid-row:1/3}
  .bqlo-paper ul{grid-auto-flow:row;grid-template-columns:minmax(0,1fr);gap:5px}.bqlo-paper li{grid-template-columns:minmax(0,1fr) auto;justify-items:start;text-align:left;gap:0 6px}.bqlo-paper .was{grid-column:1/-1;padding-left:28px;margin-top:-4px}
 }
-@container bqlo (min-aspect-ratio:1/1) and (max-height:300px){.bqlo-card{padding:12px 9px 12px}.bqlo-card .nm{font-size:13px}.bqlo-paper .was{display:none}.bqlo-paper{padding:4px 9px}}
+@container bqlo (min-aspect-ratio:1/1) and (max-height:300px){.bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card .say{display:none}.bqlo-paper .hd{flex-wrap:nowrap;white-space:nowrap;gap:0 4px}.bqlo-paper .hd b{font-size:15px}.bqlo-ft>.go.go.go{font-size:14px}.bqlo-card{padding:12px 9px 12px}.bqlo-card .nm{font-size:13px}.bqlo-paper .was{display:none}.bqlo-paper{padding:4px 9px}}
+@container bqlo (min-aspect-ratio:1/1) and (max-height:300px) and (max-width:600px){.bqlo-in>.bqlo-h.bqlo-h{display:none}.bqlo-in>.bqlo-paper.bqlo-paper{grid-row:1/3}}
 /* 出方: 上から落ちて、開いて止まる。押せば飛ばす */
 .bqlo[data-ready="0"] .bqlo-card{animation:bqloDrop .52s cubic-bezier(.2,.9,.3,1.18) calc(var(--i)*.13s + .06s) both}.bqlo[data-ready="0"] .bqlo-card :is(.tx,.fits,.rec){animation:bqloIn .22s ease-out calc(var(--i)*.13s + .42s) both}
 .bqlo[data-ready="0"] :is(.bqlo-paper,.bqlo-ft){animation:bqloIn .25s ease-out calc(var(--i,3)*.13s + .35s) both}
@@ -159,9 +178,21 @@ const BEAT_QUEST_LOOT_CSS = `
 @keyframes bqloIn{from{opacity:0}to{opacity:1}}
 @keyframes bqloFloat{from{transform:translateY(3px)}to{transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){.bqlo-card .it{animation:none}}
+/* 話を終えた画面: 縦に余る時は、上に隊が立つ */
+.bqlo-scene{position:relative;flex:1 1 0;min-height:0;display:flex;align-items:flex-end;justify-content:center;padding:0 2% 14px;overflow:hidden;background:#758467 var(--bq-ch2-battle-bg,url('images/ui/beat-quest-battle/battle-bg.png')) center 65%/cover no-repeat}.bqlo-scene .m{flex:1 1 0;min-width:0;height:64%;animation:bqloHop 1.5s ease-in-out infinite}.bqlo-scene .m:nth-child(1){order:2;height:80%;flex-grow:1.25}.bqlo-scene .m:nth-child(2){order:1;animation-delay:-.5s}.bqlo-scene .m:nth-child(3){order:3;animation-delay:-1s}.bqlo-scene .m>*{width:100%!important;height:100%!important;object-fit:contain;object-position:center bottom}
+.mhbq-wide .bqlo-scene{display:none}.mhbq-result:not(.mhbq-wide) .bqlo-scene~.bqlo{flex:none;height:560px}
+@media (max-height:720px){.bqlo-scene{display:none}.mhbq-result:not(.mhbq-wide) .bqlo-scene~.bqlo{flex:1 1 0;height:auto}}
+@keyframes bqloHop{0%,60%,100%{transform:none}78%{transform:translateY(-7%)}}
+@media (prefers-reduced-motion:reduce){.bqlo-scene .m{animation:none}}
 /* 戦いの中: 敵は消えきっている。隊の札はしまい、場には勝った隊だけが立つ */
 [data-bqlo] :is(.bqp-party,.bqp-foe-art,.bqp-plate,.bqp-sub){display:none!important}
-.bqv-camp [data-bqlo] .bqv-panel.bqlop{display:flex;flex:none;height:min(80cqh,470px);max-height:none;min-height:0;padding:0;background:none;border:0}
-.bqv-camp [data-bqlo="2"] .bqv-panel.bqlop{height:min(84cqh,600px)}
+.bqv-camp [data-bqlo] .bqv-panel.bqlop{display:flex;flex:none;height:min(68cqh,560px);max-height:none;min-height:0;padding:0;background:none;border:0}
+.bqv-camp :is([data-bqlo="4"],[data-bqlo="5"]) .bqv-panel.bqlop{height:min(84cqh,640px)}
+/* 勝った隊は、前の子を真ん中にして横に並ぶ */
+[data-bqlo]:not(.bqp-wide) .bqp-allies.bqp-allies .f{--b:16cqh!important;--w:31cqw!important;--h:44cqh!important}[data-bqlo]:not(.bqp-wide) .bqp-allies.bqp-allies .p0{--l:26cqw!important;--b:7cqh!important;--w:48cqw!important;--h:58cqh!important}
+[data-bqlo]:not(.bqp-wide) .bqp-allies.bqp-allies .p1{--l:1cqw!important}[data-bqlo]:not(.bqp-wide) .bqp-allies.bqp-allies .p2{--l:68cqw!important}
+/* 低い縦: 場を残すと中身が狭くなるので、全部を選ぶ画面に使う */
+@container bqcamp (max-height:600px){.bqv-camp [data-bqlo]:not(.bqp-wide) .bqv-panel.bqlop.bqlop{height:100%}.bqv-camp [data-bqlo]:not(.bqp-wide) .bqp-field{display:none}}
+@container bqcamp (max-height:720px){.bqv-camp [data-bqlo]:is([data-bqlo="4"],[data-bqlo="5"]):not(.bqp-wide) .bqv-panel.bqlop.bqlop{height:100%}.bqv-camp [data-bqlo]:is([data-bqlo="4"],[data-bqlo="5"]):not(.bqp-wide) .bqp-field{display:none}}
 .bqv-camp [data-bqlo].bqp-wide{display:block}.bqv-camp [data-bqlo].bqp-wide .bqv-panel.bqlop{position:absolute;inset:0;z-index:6;height:auto}
 `;
