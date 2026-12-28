@@ -205,19 +205,21 @@ const stashBrokenSave = (key, raw) => {
     return ls.getItem(first) === raw || ls.getItem(last) === raw;
   } catch { return false; }
 };
-// 読めなかった物を、全部控えに残せたら true
+// 読めなかった物を控えに残す。'kept'(全部残せた)/ 'lost'(残せない物がある)/ 'shut'(保存の場所が開かず、見られない物がある。端末の元のデータには書かない)
 const keepUnreadableSave = async () => {
-  let kept = _unreadableKeys.size > 0;
+  let result = _unreadableKeys.size > 0 ? 'kept' : 'lost';
   for (const key of _unreadableKeys) {
-    if (hasWinStorage() || (await saveReadState(key)) !== 'broken' || !stashBrokenSave(key, window.localStorage.getItem(key))) kept = false;
+    const state = await saveReadState(key);
+    if (state === 'closed') { if (result === 'kept') result = 'shut'; }
+    else if (state === 'broken' && (hasWinStorage() || !stashBrokenSave(key, window.localStorage.getItem(key)))) result = 'lost'; // もう読める物は、始める時に開き直す
   }
-  return kept;
+  return result;
 };
 // 「このまま始める」。もう読めるようになっていたら始めない(false。呼んだ側が開き直す)
 const startWithoutUnreadableSave = async () => {
   const states = await Promise.all([..._unreadableKeys].map(async (key) => [key, await saveReadState(key)]));
   if (states.some(([key, state]) => state === 'ok' || state === 'none' || (_shutKeys.has(key) && state !== 'closed'))) return false;
-  await keepUnreadableSave(); // 残せなくても始められる(窓の文は、残せた時だけ「残します」と出る)
+  await keepUnreadableSave(); // 残せなくても始められる(窓の文は、残せたかで変わる)
   if (typeof cloudHoldAuto === 'function') cloudHoldAuto(); // クラウドの元のデータを、自動の保存で上書きしない
   _unreadableHeld = false;
   return true;

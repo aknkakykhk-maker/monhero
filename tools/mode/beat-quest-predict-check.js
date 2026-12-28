@@ -16,7 +16,7 @@ const def = (name) => { // 本体から、その定義だけを切り出す
   const at = src.indexOf(`\nconst ${name} = `), end = src.indexOf('\n};', at); if (at < 0 || end < 0) throw new Error('定義なし: ' + name); return src.slice(at, end + 3); };
 const ui = fs.readFileSync(path.join(__dirname, '../../monster-hero/src/parts/39-beat-quest-predict-ui.jsx'), 'utf8'), U = new Function(`${ui.slice(ui.indexOf('const BEAT_QUEST_USUAL_KEY'), ui.indexOf('const BEAT_QUEST_USUAL = '))}\nreturn { norm: beatQuestNormalizeUsual, add: beatQuestUsualAdd, of: beatQuestUsualIn, id: beatQuestUsualId, max: BEAT_QUEST_USUAL_MAX };`)();
 let usual = null; let usualDef = null; const beatQuestUsualOf = (m, t, guard) => (guard ? usualDef : usual); // いつもの成績は、下で1手ごとに替える
-const names = ['beatQuestTurnApply', 'beatQuestFoeTechNow', 'beatQuestTechRank', 'beatQuestHurtOf', 'beatQuestHelpWho'];
+const names = ['beatQuestTurnApply', 'beatQuestFoeTechNow', 'beatQuestFoeRound', 'beatQuestTechRank', 'beatQuestHurtOf', 'beatQuestHelpWho'];
 const V = new Function(...names, 'beatQuestUsualOf', `${['beatQuestTry', 'beatQuestNeedRate', 'beatQuestPredictAlly', 'beatQuestPredictFoe'].map(def).join('\n')}\nreturn { ally: beatQuestPredictAlly, foe: beatQuestPredictFoe };`)(...names.map((n) => Q[n]), beatQuestUsualOf);
 
 let seed = 20261226; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
