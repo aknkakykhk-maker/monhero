@@ -160,7 +160,7 @@ const BEAT_QUEST_WIELD = {
   // 選んでいる技の武器に持ち替えた隊員(社長 r1226-395)。自分の技・「ガッツをためる」はメイン武器。m そのものは変えない(戦いの計算・保存には触らない)
   hand(m, id) { const x = m && m.wield; return x && id !== x.hold && Object.hasOwn(x.by, id) ? { ...m, wield: { ...x, hold: id } } : m; },
   // 隊員みんなの、いま手に持つ物。at = { i, id } は選んでいる子と技。ほかの子は、最後に出した技の武器のまま(番が替わるたびに持ち替わって見えない)
-  hands(b, at) { return b.members.map((m, i) => { if (!m || !m.wield) return m; if (at && at.i === i) return this.hand(m, at.id); const l = b.log.findLast((x) => x.i === i && (x.k === 'ally' || x.k === 'heal' || x.k === 'rest')); return this.hand(m, l && l.id); }); },
+  hands(b, at) { return b.members.map((m, i) => { if (!m || !m.wield) return m; if (at && at.i === i) return this.hand(m, at.id); let l = null; for (let k = b.log.length - 1; k >= 0 && !l; k--) { const x = b.log[k]; if (x.i === i && (x.k === 'ally' || x.k === 'heal' || x.k === 'rest')) l = x; } /* findLast は古い Android に無い */ return this.hand(m, l && l.id); }); },
   // 全身の絵を先に焼いておく(絵が遅れて出ないように)。1枚ずつ、手が空いた時に。戻り値で止める
   //   all … 戦いを開いた時に、持っている武器ぶん全部 / ないと、いま手に持っている物だけ(演奏の奥の絵)
   warmKey(list, all) { return list.map((m) => (m && m.wield ? (all ? Object.keys(m.wield.by) : ['']).map((id) => (this.of(m, id) || { key: '' }).key).join() : '')).join('|'); }, // 焼き直す合図。絵が替わった時だけ変わる(「武器」のランプの入切も入る)

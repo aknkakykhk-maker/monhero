@@ -163,6 +163,7 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/src\/parts\/39-beat-quest-guide\.jsx$|^tools\/mode\/(beat-quest-(ep1-flow|teach-later)-check\.js|lib\/beat-quest-teach-states\.json)$/, checks: ['mode/beat-quest-teach-later-check.js'], why: 'ビートクエストの第2話から先で、新しい仕組みを1つずつ教えるか・1つの番に説明が2つ続かないか' },
   { re: /^monster-hero\/src\/parts\/39-beat-quest-(howto|guide)\.jsx$/, checks: ['mode/beat-quest-howto-check.js'], why: '「遊び方」の全部の項目が見られて、遊んでいる間に教える所もあるか' },
   { re: /^monster-hero\/src\/parts\/39-beat-quest-(guide|turn|bout|battle|ex-show|arm-gift)\.jsx$|^tools\/mode\/beat-quest-ep1-flow-check\.js$/, checks: ['mode/beat-quest-ep1-flow-check.js'], why: 'ビートクエストの第1話の3戦が、相棒3体のどれでも・成績が低くても・開き直しても、同じ順に教えて最後まで進むか' },
+  { re: /^monster-hero\/src\/parts\/39-beat-quest-(wield|battle)\.jsx$|^tools\/mode\/beat-quest-arm-hold-check\.js$/, checks: ['mode/beat-quest-arm-hold-check.js'], why: 'ビートクエストで技を選ぶと、その技が付いている武器に持ち替えるか' },
   { re: /^monster-hero\/src\/parts\/80-screen-rhythm-quest\.jsx$|^tools\/mode\/beat-quest-orient-check\.js$/, checks: ['mode/beat-quest-orient-check.js'], why: 'ビートクエストの地図・装備・戦いのボタンが、縦・横・回した横の全部で押せるか' },
   { re: /^monster-hero\/src\/parts\/80-screen-rhythm-quest\.jsx$|^tools\/mode\/beat-quest-map-go-check\.js$/, checks: ['mode/beat-quest-map-go-check.js'], why: 'ビートクエストの地図の「出発」「修行に出る」が、背の低い縦と横でも画面の中にあって押せるか' },
   // 助手の顔アイコンは、社長が選んだ切り方の表(face-icons-crops.json)のとおりに切った物だけ(2026-12-24 r1223-432・465)。顔・切り元の絵・表のどれを変えても回す
