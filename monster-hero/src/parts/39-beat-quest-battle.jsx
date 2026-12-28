@@ -3064,8 +3064,8 @@ body[data-bq-scene-over] [data-beat-quest-coach]:not([data-hold]) :is(.mhbq-coac
  .bqv-camp .bqk:not(.bqv-wide) .bqv-cast-figure.now img{scale:1.1;transform-origin:50% 100%}
 }
 @container bqcamp (max-height:655px){.bqv-camp .bqk .bqv-foe .bqv-bar{height:11px}.bqv-camp .bqk .bqv-pbox b{font-size:16px}.bqv-camp .bqk .bqv-num b{font-size:13px}.bqv-camp .bqk .bqv-g .bqv-bar[data-beat-quest-mem-hp]{height:9px}.bqv-camp .bqk .bqv-g .lb b{font-size:11px}.bqv-camp .bqk .bqv-next .pd em:not(.aim){font-size:12px}.bqv-camp .bqk .bqv-cast-figure.now{z-index:1}.bqv-camp .bqk .bqv-pbox,.bqv-camp .bqk .bqv-next{padding-block:1px}}
-/* 縦の低い画面(高さ620まで): 技を選ぶ間も、敵・味方・次の大技の予告が見える高さを戦場に残す。隊の札は「ライフとガッツ」を1行に、「ガッツをためる(何もしない)」は決めるボタンと同じ段に置く */
-@container bqcamp (max-width:425px) and (max-height:620px){
+/* 縦の低い画面(高さ745まで。iPhone を Safari で開いた 390x664・430x740 も入る): 技を選ぶ間も、敵・味方・次の大技の予告が見える高さを戦場に残す。隊の札は「ライフとガッツ」を1行に、「ガッツをためる(何もしない)」は決めるボタンと同じ段に置く */
+@container bqcamp (max-width:440px) and (max-height:745px){
  .bqp-main:not(.bqp-wide) .bqp-mem{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;padding:3px 6px 1px}
  .bqp-main:not(.bqp-wide) .bqp-mem>*{grid-column:1/-1}
  .bqp-main:not(.bqp-wide) .bqp-mem>.lf{grid-column:1;grid-row:2;height:15px}.bqp-main:not(.bqp-wide) .bqp-mem>.lf small{display:none}
@@ -3081,6 +3081,7 @@ body[data-bq-scene-over] [data-beat-quest-coach]:not([data-hold]) :is(.mhbq-coac
  .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel>.bqv-options>.bqgo{min-height:50px}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel>.bqv-options>.bqgo small{display:none}
  .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(.bqv-tech.rest[aria-pressed=true])>.bqv-options>.bqgo b{font-size:15px;letter-spacing:-.03em}
 }
+@container bqcamp (max-width:440px) and (min-height:621px) and (max-height:745px){.bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>.bqv-techs){grid-template-columns:44px max(107px,calc(50% - 50px)) minmax(0,1fr)}} /* 幅のある画面では、左右の技の札を同じ幅に */
 .mhqs.bqp .shake .foe img.art,.mhqs.bqp .hero,.mhqs.bqp .bqp-hurt .h{filter:drop-shadow(2px 5px 4px #2a1a1080)}
 .mhqs.bqp .ui .foe .hp::after{content:'';position:absolute;inset:0;background:linear-gradient(#ffffff80,#ffffff14 45%,transparent 52%,#00000040),repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#1a100859 calc(10% - 1px) 10%)}
 @media(prefers-reduced-motion:reduce){.bqp-field img,.bqk .artbox img,.bqk .bqv-cast img{animation:none!important}}
