@@ -38,5 +38,39 @@ ok(songMs / 1000 >= conf.head + conf.end - 0.01, `曲が短い(${songMs / 1000}�
 ok(!Object.keys(manifest).some((f) => f.startsWith(conf.dir)), '起動の先読みの一覧に、EDの素材が入っている');
 ['film.js', 'player.js'].forEach((f) => ok(!/\.filter\s*=\s*['"`]/.test(fs.readFileSync(path.join(DIR, f), 'utf8')), `${f} が canvas の filter を使っている(iPhone で効かない)`));
 
+// 架空の道具は、名前が流れ終わった続きに、同じ速さのまとまりで流す。夜空だけの所に出す。時刻は秒、間隔は縮小前の画素。
+const { roll } = film, sections = roll.tools || [], columnsOf = (s) => s.columns || [], cellsOf = (s) => columnsOf(s).flat(), toolsOf = (s) => cellsOf(s).flatMap((c) => c.tools);
+const tools = sections.flatMap(toolsOf), bare = (n) => n.replace(/ (ver\. \d+\.\d+|SDK|Runtime)$/, '');
+const cast = 'あつ|みゅあ|ソラシド|ワトソンくん|きき|ももすけ|えるびん|ドラ|イチーカ|もちまる|黒羽 宗一郎|白瀬 雪絵|カノン|幼いきゅうこ|幼いももすけ|ももすけの母|薬屋の主人|幼いえるびん|幼いイチーカ|イチーカの祖父|きゅうこ';
+ok(roll.names.map((n) => n.name).join('|') === cast && roll.names.every((n) => !n.role && !n.tool), '名前だけの21人と順番を残す');
+ok(roll.speed === film.fps && film.fps === 25, '名前と道具は1コマに1画素ずつ流す');
+ok(sections.map((s) => s.heading).join('|') === 'STORY|VISUAL|SOUND|SAVE DATA' && sections.map((s) => columnsOf(s).map((c) => c.flatMap((x) => x.tools).length).join('+')).join() === '8+8,8+8,8+8,8+8', '道具の4章と行数を確認(左右の組は同じ行数)');
+ok(['THIRTEENTH BELL EX', 'MIRROR CORRIDOR RT', 'LAST STRIKE GATE', 'CURSED SAVE REPAIR'].every((n) => tools.some((x) => bare(x) === n)) && tools[tools.length - 1] === 'HOMEWARD LAMP 13', '必ず残す道具と、最後の一行を確認');
+ok(new Set(tools.map(bare)).size === tools.length, '道具の名前が重複している');
+const scenes = [...film.memories, ...film.music, film.climax, film.epilogue, film.dedication, film.title];
+sections.forEach((s, i) => {
+  const group = roll.groups.findIndex(([start, end]) => start <= s.start && s.end <= end);
+  ok(group >= 0 && (!i || sections[i - 1].end <= s.start), `${s.heading} が名前の区間をはみ出すか、前の章に重なる`);
+  ok(scenes.every((e) => s.end <= e.start || e.end <= s.start), `${s.heading} が見せ場と重なる`);
+  const names = roll.names.filter((n) => n.group === group);
+  ok(names.length && names.every((n) => n.layout === s.layout && n.name !== 'きゅうこ'), `${s.heading} の配置か、きゅうこ一人の時間を確認`);
+  // 名前どうしは42画素以上あけて続ける。道具の見出しは最後の名前の後。全部が同じ速さなので、この間は画面の上でも変わらない
+  names.forEach((n, k) => { if (k) ok((n.center - names[k - 1].center) * roll.speed >= 42, `「${n.name}」が前の名前に近すぎる`); });
+  ok((s.center - names[names.length - 1].center) * roll.speed >= 55, `${s.heading} が、最後の名前に近すぎる(名前と道具が混ざる)`);
+  ok(s.start < s.center && s.center < s.end, `${s.heading} の見出しが時間外`);
+  for (const c of cellsOf(s)) {
+    ok(/^[A-Z][a-z]+( ([A-Z][a-z]+|and))*$/.test(c.role) && c.tools.length >= 1 && c.tools.length <= 3, `担当の表記か、道具の数を確認 ${c.role}`);
+    for (const x of c.tools) ok(/^[A-Z]+( [A-Z0-9]+)+$/.test(bare(x)), `道具の表記を確認 ${x}`);
+  }
+});
+// 「Powered by」は、舞台の後・屋根裏の場面の前。歌詞と時計の輪が無い所に出す
+const pw = film.powered, lap = (e) => pw.start + pw.fadeIn < e.end && e.start < pw.end;
+ok(pw && pw.end - pw.start >= 7 && pw.marks.length === 5, 'ロゴの列の長さか数を確認');
+ok(!film.lyrics.some((e) => lap(e) && e.start < pw.end - 0.2) && !scenes.some((e) => lap(e)), 'ロゴの列が、歌詞か見せ場に重なる');
+ok(film.atmosphere.dials.every(([start, end]) => end <= pw.start + pw.fadeIn || start >= pw.end - pw.fadeOut), 'ロゴの後ろに時計の輪が残る');
+ok(pw.marks.every((m) => tools.some((x) => bare(x) === m.lines.join(' '))), 'ロゴの名前が、道具の一覧に無い');
+ok(!/[®™©]/.test(JSON.stringify([sections, pw])), '商標・著作権の印を書かない');
+ok(files.reduce((sum, f) => sum + fs.statSync(path.join(DIR, f)).size, 0) <= 21927382 + 1000000, 'EDの素材が公開版より1MB以上増えている');
+
 if (fails.length) { console.log(`NG: 事件簿のED ${fails.length} 件`); fails.forEach((m) => console.log(`  - ${m}`)); process.exit(1); }
 console.log(`OK: 事件簿のED(素材 ${files.length} 個・印 ${mark})`);
