@@ -290,6 +290,8 @@ done
 2. 前後と3点でならし、音源の一覧へ `"warpPoints":[[時刻ms,ずれms],…]` を書く。ゲームの拍の表 `RHYTHM_SONG_BEATS` の5つ目にも同じ点を書く（4つ目のつなぎ目が無ければ `[]`）
 3. 解析の打点が ±15ms・±30ms の格子に乗る割合が上がることを確かめる（Emerald Rush は 33% → 51%・64% → 81%）
 4. `node tools/mode/rhythm-chart-rev28-check.js` が、2つの点の一致と、ノーツが「格子＋曲線のずれ」に乗ることを見る
+5. **`warpPoints` を書く新曲には `"alignFaces":true` も書く**(2026-12-28 Kanon)。書かないと、場面の顔・句の動きが曲線を引く前の格子で打点を見て、音の無い所へノーツを足す
+6. 区切りごとに大きく「ため」る曲(Kanon は 169 → 143 BPM)は、拍と小節の頭(和音の変わり目)を一緒に追って、小節ごとに点を書く。測り方は [`kanon-2026-12-28`](../../../docs/progress/beat/kanon-2026-12-28/README.md)
 
 ### すでにある曲の short ver. ・切り貼りした版（2026-10-03・Rev.26）
 
@@ -352,6 +354,7 @@ node tools/mode/rhythm-chart-v3-pipeline.js --track <track_id> --release --from-
 
 - 先に §5 の解析を済ませる(テンポは今までどおり候補を比べる)。解析は作業フォルダの `plain/` に控えが残る
 - 出てきた**場面の並びと曲調を、曲を聴いて確かめる**。「自信なし」の所は特に。曲調が違えば `--style rock|electro|ballad|folk|cute|pop` を付けて `--from merge` でやり直す
+- 場面が違うときは、曲の一覧に `"scenesByHand":[[始まりms,"verse"],…]`(名前は `rhythm-chart-scenes.js` の `SCENES`)を書いて `--from merge`。歌詞が届いていれば、歌の時刻(`tools/mode/lyrics/`)から決める
 - HELL は今までどおり 6-2(`rhythm-hell-mix.js`)。書き足した解析を読むので、同じ場面の顔が付く
 - 直しの言い方とつまみの表は [`docs/progress/beat/chart-gen-v2-20261222/README.md`](../../../docs/progress/beat/chart-gen-v2-20261222/README.md)。難易度は今までどおり §7 で社長に聞く
 - 楽器を分ける道具が入らない環境では、今までの作り方(`--release`)で作ってよい。その場合は `stemsV4` を書かない
@@ -638,7 +641,7 @@ assistantNotice: { id:'update_notice_<slug>_v1', type:'content' },
 const RHYTHM_SONG_PRICES = Object.freeze({ <songId>: 500 });   // 値段もここ。変えるのもここ1か所
 ```
 
-- 版が複数ある曲(原曲/ショート版など)は、**版ごとの songId に1行ずつ**(値段は別でよい。まとめて1行にはならない)
+- **版が複数ある曲(原曲と short ver. など)は、1回の購入で全部の版が遊べる形にする**(2026-11-14 社長「1曲500で両方ついてくる」)。`RHYTHM_SONG_PRICES` には原曲だけを書き、同じファイルの `RHYTHM_SONG_BUNDLE_OWNER` に `<別の版の songId>: '<原曲の songId>'` を1行足す
 - **有料にしない曲の手順は今までどおり**(表に書かない)。曲を足す前に、有料にするかを窓口に確かめる(はじめての1曲は無料の曲のまま)
 - 画面は表に従って自動で変わる(曲えらびは 🔒値段 の札と「買う」・ビートP交換所に「曲」のタブ・助手とのセッションは持っている曲だけ)。**マルチは持っていない人もその回だけ遊べて記録も載る**ので何も足さない
 - 持っている曲は新しいキー `mh_rhythm_owned_songs_v1`(曲の id の配列)。データ引き継ぎは `mh_` を全部写すので移る。**このキーの名前・形は変えない**
@@ -661,6 +664,7 @@ const RHYTHM_SONG_PRICES = Object.freeze({ <songId>: 500 });   // 値段もこ�
 
    - できる物: `tools/mode/beat-quest-beats/<曲>-quest-v3-audio.json`(くじ専用。同じ曲の解析が2つあれば、こちらが使われる)
    - いつもの解析は、低い響きの遅れ(40〜80ms)を別の出だしとして拾う事がある。そのまま使うと、何も鳴っていない所にノーツが乗る(さよならの前にで見つけた)
+   - `--timing <速さ>,<小節の頭ms>` は、速さがゆれる曲。範囲の中だけの速さを渡し、`BEAT_QUEST_SONG_GRID` にも同じ値を書く(Kanon)
    - `--double` は BPM 120 より遅い曲。16分の間が広すぎて速い段の譜面が作れないので、倍の速さで数える
    - 曲をつないだ所(short ver. のつなぎ目)は範囲に入れない
 2. **拍を1行足す**: `39-beat-quest-turn.jsx` の `BEAT_QUEST_SONG_GRID` に `<songId>: { bpm, zeroMs, endMs }`(`--double` の曲は BPM も倍で書く。`endMs` は曲の終わりの約3秒前)

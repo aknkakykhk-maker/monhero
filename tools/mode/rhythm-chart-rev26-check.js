@@ -54,16 +54,22 @@ for(const [trackId,entry] of spliced){
   ok(`${trackId}: つなぎ目より後ろの拍の線はずれを足した時刻に引く`,rhythmBeatLineTime(grid,t0)===t0+shift+curve(t0)&&rhythmBeatLineTime(grid,grid.zeroMs)===grid.zeroMs+curve(grid.zeroMs));
   // 譜面のノーツ: つなぎ目の前は格子、後ろは格子+ずれ(±20ms)。どちらも曲線の分を足した時刻と比べる
   const song=RHYTHM_SONGS.find(s=>s.songId===songId),step=grid.beatMs/4;
+  // 探す幅は、曲線のいちばん大きいずれが入る広さ(4つ=約0.36秒ぶんで足りる曲は今までと同じ4つ。±20ms の合う・合わないは同じ・2026-12-28)
+  const reach=Math.max(4,Math.ceil(Math.max(0,...points.map(p=>Math.abs(p[1])))/step)+2);
+  // つなぎ目が2つ以上ある曲は、その時刻より前で最後のつなぎ目のずれを使う(1つの曲は今までと同じ)
+  const shiftAt=ms=>grid.splices.reduce((v,[a,sh])=>ms>=a?sh:v,0);
   const near=(ms,sh)=>{const k=Math.round((ms-grid.zeroMs-sh)/step);
-    for(let i=k-4;i<=k+4;i++){const g=grid.zeroMs+i*step;if(Math.abs(g+curve(g)+sh-ms)<=20)return true;}return false;};
+    for(let i=k-reach;i<=k+reach;i++){const g=grid.zeroMs+i*step;if(Math.abs(g+curve(g)+sh-ms)<=20)return true;}return false;};
   for(const [difficulty,chart] of Object.entries(song.difficulties)){
     const notes=chart&&Array.isArray(chart.notes)?chart.notes:[];if(!notes.length)continue;
     const after=notes.filter(n=>n.timeMs>=at+300),before=notes.filter(n=>n.timeMs<at-300);
-    const onAfter=after.filter(n=>near(n.timeMs,shift)).length,onBefore=before.filter(n=>near(n.timeMs,0)).length;
+    const onAfter=after.filter(n=>near(n.timeMs,shiftAt(n.timeMs))).length,onBefore=before.filter(n=>near(n.timeMs,0)).length;
     ok(`${songId} ${difficulty}: つなぎ目の前後のノーツがそれぞれの格子に乗る(98%以上)`,onBefore>=before.length*.98&&onAfter>=after.length*.98,
       `前 ${onBefore}/${before.length}・後 ${onAfter}/${after.length}`);
     // 見方がゆるくなっていない事: 16分の半分だけずらしたノーツは、乗らないと数える
-    const off=notes.filter(n=>near(n.timeMs+step/2,n.timeMs>=at?shift:0)).length;
+    // 半分の長さは、その場の速さで測る(曲線で遅くなっている所は16分も長い。速さが変わらない曲は step/2 のまま)
+    const half=ms=>{const sh=shiftAt(ms),g=ms-sh-curve(ms-sh);return (step+curve(g+step)-curve(g))/2;};
+    const off=notes.filter(n=>near(n.timeMs+half(n.timeMs),shiftAt(n.timeMs))).length;
     ok(`${songId} ${difficulty}: 16分の半分ずらしたノーツは格子に乗らない(2%以下)`,off<=notes.length*.02,`${off}/${notes.length}`);
   }
 }

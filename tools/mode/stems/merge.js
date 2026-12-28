@@ -96,7 +96,7 @@ if(require.main===module){
   const result=merge(audio,read(path.join(from,`${dashed}-v3-layers.json`)),read(arg('--stems')));
   fs.mkdirSync(out,{recursive:true});
   // 場面と曲調(rhythm-chart-scenes.js)。もとの解析の盛り上がりと、分けた音の大きさで決める。--style で曲調を人が決められる
-  result.audio.scenes=require('../rhythm-chart-scenes.js').scenesFor(audio,read(path.join(from,`${dashed}-v3-layers.json`)),read(arg('--stems')),{style:arg('--style')});
+  result.audio.scenes=require('../rhythm-chart-scenes.js').scenesFor(audio,read(path.join(from,`${dashed}-v3-layers.json`)),read(arg('--stems')),{style:arg('--style'),hand:registry[track]&&registry[track].scenesByHand});
   const text=JSON.stringify(result.audio);fs.writeFileSync(path.join(out,`${dashed}-v3-audio.json`),text);
   result.layers.basedOn={...result.layers.basedOn,sha256:crypto.createHash('sha256').update(text).digest('hex')};
   fs.writeFileSync(path.join(out,`${dashed}-v3-layers.json`),JSON.stringify(result.layers));

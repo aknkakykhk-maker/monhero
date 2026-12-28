@@ -2247,7 +2247,7 @@ const rhythmInputAgeTypicalMs=()=>{
 };
 const rhythmInputAgeResetFloor=()=>{rhythmInputAgeFloorMs=Infinity;rhythmInputAgeRecent=[];rhythmInputAgeTypicalCache=null;};
 // 【2026-11-17・社長が案B を選んだ】時刻が当てにならない入力(コマは来ていたのに 50ms を超えて古い)を戻す長さ。「ふだんの遅れ + 10ms」・上限 60ms・合図の遅れより多くは戻さない。
-// 11/14 の直しのあとの記録(iPhone 123曲・6台)で、80ms 超の帯はふだんより +9ms(ふだんの遅れだけでは少し足りない)、50〜80ms の帯は合図の時刻まで戻すと −29ms(6台とも早い側)・
+// 11/14 の直しのあとの記録(iPhone・演奏123回分・6台)で、80ms 超の帯はふだんより +9ms(ふだんの遅れだけでは少し足りない)、50〜80ms の帯は合図の時刻まで戻すと −29ms(6台とも早い側)・
 // ふだんの遅れだけだと +18〜20ms だった。本当の遅れは「ふだんの遅れ + 約10ms」と読める
 const RHYTHM_INPUT_AGE_STALE_FROM_MS=50,RHYTHM_INPUT_AGE_STALE_EXTRA_MS=10,RHYTHM_INPUT_AGE_STALE_MAX_MS=60;
 const rhythmInputAgeStaleMs=age=>Math.min(Number(age)>0?Number(age):0,RHYTHM_INPUT_AGE_STALE_MAX_MS,rhythmInputAgeTypicalMs()+RHYTHM_INPUT_AGE_STALE_EXTRA_MS);

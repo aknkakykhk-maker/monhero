@@ -61,7 +61,7 @@ const bandReach=(n,hand)=>{if(!isBand(n))return 0;const xs=n.type==='SLIDE'?n.sl
 
 const relane=(chart,audio,layers=null,{move='auto'}={})=>{
   const fixed=move==='auto'?null:move in MOVE_NAMES?MOVE_NAMES[move]:Number(move);if(fixed!=null&&!(fixed>=0&&fixed<=2))throw new Error('--move は auto か 0〜2(small / now / big)');
-  let W={...WEIGHTS};
+  let W={...WEIGHTS};audio=require('./rhythm-chart-v3-onsets.js').facesAudio(audio);
   const t=audio.timing,gridMs=t.gridMs||t.beatMs/t.subdivisionsPerBeat,beat=t.beatMs,BAR=t.subdivisionsPerBeat*t.beatsPerBar;
   const level=['EASY','NORMAL','HARD','EXPERT','MASTER','HELL'].indexOf(chart.difficulty),half=level>=2;
   const maxStep=Number(chart.policy&&chart.policy.maxLaneStep)||3;

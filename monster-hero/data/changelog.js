@@ -40,6 +40,21 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: '2026-12-28 11:36', type:'content', group:'rhythm', status:'new',
+    title: 'モンヒロビートに新曲「Kanon」を追加しました',
+    image: 'images/song-art/kanon.jpg?v=bf69abb78478',
+    items: [
+      '「Kanon」を追加しました。原曲（5分14秒）と short ver.（2分33秒）の2つの版があり、曲選びで切り替えられます。',
+      '雪の夜を歌った、静かに始まる歌の曲です。途中で速さがゆっくりになる所があるので、歌をよく聞いて合わせてみてください。',
+      '【原曲】レベルは EASY Lv.5 ／ NORMAL Lv.6 ／ HARD Lv.12 ／ EXPERT Lv.21 ／ MASTER Lv.27 ／ HELL Lv.38 ／ SINGULARITY Lv.49 です。',
+      '【原曲】ノーツ数は 352 ／ 402 ／ 532 ／ 650 ／ 786 ／ 805 ／ 805 です。',
+      '【short ver.】レベルは EASY Lv.6 ／ NORMAL Lv.6 ／ HARD Lv.13 ／ EXPERT Lv.22 ／ MASTER Lv.28 ／ HELL Lv.39 ／ SINGULARITY Lv.49 です。',
+      '【short ver.】ノーツ数は 181 ／ 209 ／ 274 ／ 319 ／ 435 ／ 444 ／ 444 です。',
+      'ビートP500で、原曲も short ver. も遊べます。曲選びの「🔒 500P」か、ビートP交換所の「曲」から買えます。',
+    ],
+    assistantNotice: { id:'update_notice_kanon_v1', type:'content' },
+  },
+  {
     date: "2026-12-28 05:41", type:'update', title:'設定から、事件簿の音量を変えられます', status:'new', group:'ui', helpId:'casebook',
     items:[
       'HOMEの「設定」の「音量設定」に、「コンテンツごとの音量」ができました。',
