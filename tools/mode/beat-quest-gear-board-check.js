@@ -17,7 +17,7 @@ let ng = 0; const ok = (n, v, more = '') => { if (!v) ng++; console.log(`${v ? '
   try {
     const cx = await br.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), page = await cx.newPage(), errs = []; page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
     await page.route(/^https?:\/\/(?!localhost)/, (r) => (/supabase/.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }) : r.abort()));
-    await page.addInitScript(fn('INIT')); await page.addInitScript(fn('SEED')); await page.addInitScript(fn('SEED_ARMS'), 'full');
+    await page.addInitScript(fn('INIT'), require('../boot/quiet-boot-seed').beatQuestTutorialIds()); await page.addInitScript(fn('SEED')); await page.addInitScript(fn('SEED_ARMS'), 'full');
     await page.addInitScript(() => { // 2回目の読み込みでは書かない(保存した物を読み直すため)
       if (localStorage.getItem('_seeded')) return; localStorage.setItem('_seeded', '1'); const put = (k, v) => localStorage.setItem(k, JSON.stringify(v)), all = [1, 2, 3, 4, 5, 6, 7, 8];
       put('mh_beat_quest_story_v2', { v: 1, started: all, cleared: all }); put('mh_beat_quest_party_v2', { members: [{ sp: 'Mocchi', exp: 9040 }, { sp: 'Tiger', exp: 15040 }, { sp: 'Suezo', exp: 12040 }] });
