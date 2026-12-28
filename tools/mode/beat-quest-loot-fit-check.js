@@ -33,6 +33,7 @@ require('./lib/beat-quest-battle-page')(async ({ page, ev, wait, fresh, must, SH
     const arts = cards.map((c) => { const r = R(c.querySelector('.it')); return Math.min(r.width, r.height); }); if (Math.max(...arts) - Math.min(...arts) > 1) bad.push(`絵の大きさがそろわない(${arts.map(Math.round).join('・')})`);
     for (let i = 0; i < cards.length; i++) for (let j = i + 1; j < cards.length; j++) { const a = R(cards[i]), b = R(cards[j]); if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) bad.push('カードどうしが重なる'); }
     for (const x of document.querySelectorAll('.bqlo-ft>*')) if (x.scrollWidth > x.clientWidth + 1 || [...x.querySelectorAll('*')].some((y) => out(R(y), R(x)))) bad.push(`「${x.textContent}」がボタンの外`);
+    const ft = [...document.querySelectorAll('.bqlo-ft>*')]; if (ft.length < 3) for (const x of ft) { const g = document.createRange(); g.selectNodeContents(x); const z = g.getBoundingClientRect(), q = R(x), room = turned ? Math.min(z.top - q.top, q.bottom - z.bottom) : Math.min(z.left - q.left, q.right - z.right); if (room < 7) bad.push(`「${x.textContent}」の字とボタンの縁の間が ${Math.round(room)}px`); }
     const p = document.querySelector('.bqlo-paper'); if (p.scrollHeight > p.clientHeight + 1) bad.push(`紙の中身が切れる(${p.scrollHeight}/${p.clientHeight})`);
     const field = document.querySelector('.bqp-field'), pals = document.querySelector('.bqp-allies'); if (field && field.getClientRects().length && !document.querySelector('.bqp-wide') && !(pals && pals.getClientRects().length)) bad.push('場が見えているのに、仲間がいない');
     return { bad, turned, rec: document.querySelector('.bqlo-card .rec')?.closest('[data-beat-quest-loot]').dataset.beatQuestLoot || '', ups: [...document.querySelectorAll('[data-beat-quest-loot-fit]')].map((x) => Number(x.dataset.d) || 0), wide: document.querySelector('.bqlo').dataset.wide === '1' };
@@ -40,11 +41,15 @@ require('./lib/beat-quest-battle-page')(async ({ page, ev, wait, fresh, must, SH
   const bag = () => ev(() => BEAT_QUEST_STORE.get().gear.items.length);
   // 装備ランクの案内は、カードが並んだ所(選ぶ前)で出て、選んだ後は紙の▲と「受け取る」に重ならない
   if (!ONLY || ONLY === 'battle') for (const [w, h] of [[390, 664], [375, 553], [844, 390]]) {
-    await page.setViewportSize({ width: w, height: h }); await put('battle', DROP.slice(0, 3));
-    await ev(async () => { const all = BEAT_QUEST_TUTORIAL_STEPS.map((x) => x.id); await beatQuestGuideRestart(); beatQuestTutorialCache.seen.push(...all.filter((x) => x !== 'rank')); });
+    await page.setViewportSize({ width: w, height: h }); const card = (id) => ev((x) => document.querySelector(`[data-beat-quest-loot="${x}"]`).click(), id);
     const box = () => ev(() => { const b = [...document.querySelectorAll('[data-beat-quest-coach] .mhbq-coach-bubble')].find((x) => x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden'); if (!b) return null; const r = b.getBoundingClientRect(); return { text: b.textContent, hit: [...document.querySelectorAll('.bqlo-paper .sc,.bqlo-ft>.go')].some((x) => { const q = x.getBoundingClientRect(); return q.left < r.right - 1 && r.left < q.right - 1 && q.top < r.bottom - 1 && r.top < q.bottom - 1; }) }; });
-    let b = null; for (let i = 0; i < 40 && !b; i++) { await page.waitForTimeout(100); b = await box(); } if (SHOTS) { await page.waitForTimeout(300); require('fs').mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: `${SHOTS}/rank-${w}x${h}.png` }); }
-    await ev((x) => document.querySelector(`[data-beat-quest-loot="${x}"]`).click(), DROP[0]); await page.waitForTimeout(900); const after = await box(); must(!!b && /大きいほど/.test(b.text) && !b.hit && !after, `装備ランクの案内 ${w}×${h}: 選ぶ前に出て、選ぶと消える${b && !after ? '' : ` — ${JSON.stringify([b, after])}`}`);
+    // もう選んだ所では出ない(紙の▲を隠さない)
+    await put('battle', DROP.slice(0, 3)); await card(DROP[0]); await page.waitForTimeout(100);
+    await ev(async () => { const all = BEAT_QUEST_TUTORIAL_STEPS.map((x) => x.id); await beatQuestGuideRestart(); beatQuestTutorialCache.seen.push(...all.filter((x) => x !== 'rank')); });
+    await page.waitForTimeout(1500); const late = await box(); await put('battle', DROP.slice(0, 3));
+    let b = null; for (let i = 0; i < 60 && !b; i++) { await page.waitForTimeout(100); b = await box(); } await page.waitForTimeout(600); if (SHOTS) { require('fs').mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: `${SHOTS}/rank-${w}x${h}.png` }); }
+    await card(DROP[0]); await page.waitForTimeout(500); await card(DROP[0]); await page.waitForTimeout(500); const after = await box(); // 読む案内は、1回目に押した所で閉じる(「次へ」と同じ)
+    must(!late && !!b && /大きいほど/.test(b.text) && !b.hit && !after && await ev(() => document.querySelector('.bqlo').dataset.sel === '1'), `装備ランクの案内 ${w}×${h}: 選ぶ前だけに出て、▲と「受け取る」に重ならない${!late && b && !after ? '' : ` — ${JSON.stringify([late, b, after])}`}`);
     await ev(async () => { await beatQuestGuideRestart(); beatQuestTutorialCache.seen.push(...BEAT_QUEST_TUTORIAL_STEPS.map((x) => x.id)); });
   }
   for (const screen of ['battle', 'result']) { if (ONLY && ONLY !== screen) continue; const name = screen === 'battle' ? '戦いの中' : '話を終えた画面';

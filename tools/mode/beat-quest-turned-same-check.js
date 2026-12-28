@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ビートクエストの画面が、「本当に横に持った時」と「縦持ちのまま『横画面』で回した時」で同じ形か(社長 r1226-245「縦横ボタンの表示画面ひどすぎる」)。
-//   node tools/mode/beat-quest-turned-same-check.js [--only map,hub,lab,fight,end,perk …] [--size 844x390,667x331,568x320] [--shots <フォルダ>] [--list]
+//   node tools/mode/beat-quest-turned-same-check.js [--only map,hub,lab,fight,end,perk …] [--size 844x390,667x331,568x320] [--shots <フォルダ>] [--list] [--part a|b]
 // 同じ画面を開いたまま、端末の大きさだけを 844×390(本当の横)→ 390×844 + 回転 に替え、見えている部品1つずつの場所と大きさを比べる。
 //   3px より大きくずれた部品・片方だけに出る部品があれば NG。--list で、ずれた部品を全部出す
 'use strict';
@@ -28,11 +28,13 @@ const GROUPS = {
   perk: [['アビリティ', 't:アビリティ']],
   talk: [['お話 題の帯', 'js:void beatQuestPlayStory("bq_ch1_ep5_start",null)'], ['お話 台詞', ['t:次へ', 't:次へ', 't:次へ']]],
 };
+// 1本で5分を超えると、落ちた時の回し直しがされないので、CI では2つに分ける(--part a / b。付けなければ全部)
+const PARTS = { a: ['map', 'hub', 'hub2', 'hub3', 'look', 'coach', 'talk'], b: Object.keys(GROUPS).filter((g) => !['map', 'hub', 'hub2', 'hub3', 'look', 'coach', 'talk'].includes(g)) };
 if (!process.env.BQ_SAME_GROUP) {
   // 組ごとに別のブラウザで同時に(4つまで)
-  const names = (arg('--only') || Object.keys(GROUPS).join(',')).split(','); let bad = 0, at = 0;
+  const names = (arg('--only') || require('../ci/parts').pick(['a', 'b']).flatMap((k) => PARTS[k]).join(',')).split(','); let bad = 0, at = 0;
   const one = () => new Promise((ok) => { const g = names[at++]; if (!g) return ok(false); let out = '';
-    const p = spawn(process.execPath, [__filename, ...process.argv.slice(2).filter((x, i, l) => x !== '--size' && l[i - 1] !== '--size'), '--size', '844x390'], { env: { ...process.env, BQ_SAME_GROUP: g, BQ_SAME_SIZES: arg('--size', '844x390,667x331,568x320') } });
+    const p = spawn(process.execPath, [__filename, ...process.argv.slice(2).filter((x, i, l) => !['--size', '--part'].includes(x) && !['--size', '--part'].includes(l[i - 1])), '--size', '844x390'], { env: { ...process.env, BQ_SAME_GROUP: g, BQ_SAME_SIZES: arg('--size', '844x390,667x331,568x320') } });
     p.stdout.on('data', (d) => { out += d; }); p.stderr.on('data', (d) => { out += d; });
     p.on('close', (c) => { if (c) bad++; console.log(`■ ${g}\n${out.replace(/^すべて OK\n?/m, '').trimEnd()}`); ok(true); }); });
   Promise.all([0, 1, 2, 3].map(async () => { while (await one()) { /* 次の組 */ } })).then(() => { console.log(bad ? `NG ${bad}組` : 'すべて OK'); process.exit(bad ? 1 : 0); });
@@ -48,10 +50,10 @@ if (!process.env.BQ_SAME_GROUP) {
     for (const root of roots) for (const e of [root, ...root.querySelectorAll('*')]) {
       if (/^(STYLE|SCRIPT|WBR|BR|path|circle|g|line|polyline|rect)$/.test(e.tagName) || e.closest('svg') !== null && e.tagName !== 'svg' || e.closest('.road-world .rt') /* 地図の道の絵は、これまでで一番高い時の大きさを持ち続ける作り(焼き直さない) */ || e.closest('[data-rhythm-orientation-toggle],[data-rhythm-orientation-note]')) continue;
       const q = R.rectOf(e); if (!q || q.width < 2 || q.height < 2 || getComputedStyle(e).visibility === 'hidden') continue;
-      const mark = [...e.attributes].find((a) => /^data-(?!mh-|open)/.test(a.name)), name = `${e.tagName.toLowerCase()}${mark ? `[${mark.name}]` : ''}.${String(e.className.baseVal ?? e.className).split(' ').slice(0, 2).join('.')}「${(e.children.length ? '' : e.textContent).trim().slice(0, 14)}」`;
+      const mark = [...e.attributes].find((a) => /^data-(?!mh-|open|more)/.test(a.name)), name = `${e.tagName.toLowerCase()}${mark ? `[${mark.name}]` : ''}.${String(e.className.baseVal ?? e.className).split(' ').slice(0, 2).join('.')}「${(e.children.length ? '' : e.textContent).trim().slice(0, 14)}」`;
       const n = seen.get(name) || 0; seen.set(name, n + 1);
       if (q.right < 0 || q.bottom < 0 || q.left > W || q.top > H) continue;
-      out.push([`${name}#${n}`, Math.round(q.left), Math.round(q.top), Math.round(q.width), Math.round(q.height)]);
+      out.push([`${name}#${n}`, Math.round(q.left), Math.round(q.top), Math.round(q.width), Math.round(q.height), e.__bqMore ? e.hasAttribute('data-more') : null, e.__bqMore ? `中身 ${e.scrollHeight}・見える所 ${e.clientHeight}・送り ${Math.round(e.scrollTop)}・段 ${[...e.children].map((c) => c.offsetHeight).join(',')}` : '', !!e.__bqMore && (e.scrollHeight - e.clientHeight - e.scrollTop > 6) !== e.hasAttribute('data-more')]);
     }
     return out;
   });
@@ -77,10 +79,11 @@ if (!process.env.BQ_SAME_GROUP) {
       if (SHOTS) { require('fs').mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: `${f}-yoko.png` }); }
       await turn(w, h, true); if (win) await walk(name, [win === 1 ? 't:閉じる' : win, again].flat()); const b = await settled(); if (SHOTS) await page.screenshot({ path: `${f}-rot.png` });
       const B = new Map(b.map((x) => [x[0], x])), A = new Map(a.map((x) => [x[0], x])), diff = [];
-      for (const x of a) { const y = B.get(x[0]); if (!y) diff.push(`${x[0]} 回すと無い`); else { const d = Math.max(...[1, 2, 3, 4].map((i) => Math.abs(x[i] - y[i]))); if (d > 3) diff.push(`${x[0]} ${x.slice(1)} → ${y.slice(1)}`); } }
+      for (const x of a) { const y = B.get(x[0]); if (!y) diff.push(`${x[0]} 回すと無い`); else { const d = Math.max(...[1, 2, 3, 4].map((i) => Math.abs(x[i] - y[i]))); if (d > 3) diff.push(`${x[0]} ${x.slice(1, 5)} → ${y.slice(1, 5)}`); if (x[5] !== y[5]) diff.push(`${x[0]} 「下に続き」の印 ${x[5] ? '有り' : '無し'}(${x[6]}) → ${y[5] ? '有り' : '無し'}(${y[6]})`); } }
       for (const y of b) if (!A.has(y[0])) diff.push(`${y[0]} 回した時だけ出る`);
+      for (const [l, dir] of [[a, '本当の横'], [b, '回した横']]) for (const x of l) if (x[7]) diff.push(`${x[0]} ${dir}で「下に続き」の印が中身と合わない(${x[6]})`);
       if (need) must([a, b].every((l) => l.some((x) => x[0].includes(need.slice(1, -1)))), `${name} ${w}×${h}: ${need} が、どちらの向きでも出ている`);
-      must(!diff.length, `${name} ${w}×${h}: 部品 ${a.length} のうち、ずれた物 ${diff.length}${diff.length ? '\n    ' + diff.slice(0, list ? 400 : 4).join('\n    ') : ''}`);
+      must(!diff.length, `${name} ${w}×${h}: 部品 ${a.length} のうち、ずれた物 ${diff.length}${diff.length ? (list ? '\n    ' : ' — ') + diff.slice(0, list ? 400 : 4).join(list ? '\n    ' : ' / ') : ''}`);
     }
     await turn(sizes[0][0], sizes[0][1], false); if (win) await walk(name, [win === 1 ? 't:閉じる' : win, again].flat());
   }

@@ -183,7 +183,7 @@ const BEAT_QUEST_LOOT_CSS = `
  .bqlo-in:not(:has(>.bqlo-h))>.bqlo-paper{grid-row:1/3}
  .bqlo-paper ul{grid-auto-flow:row;grid-template-columns:minmax(0,1fr);gap:5px}.bqlo-paper li{grid-template-columns:minmax(0,1fr) auto;justify-items:start;text-align:left;gap:0 6px}.bqlo-paper .was .lg{display:inline}.bqlo-paper .was .sm{display:none}.bqlo-paper .was{grid-column:1/-1;padding-left:28px;margin-top:-4px}
 }
-@container bqlo (min-aspect-ratio:1/1) and (max-height:300px){.bqlo-paper .hd{flex-wrap:nowrap;white-space:nowrap;gap:0 4px}.bqlo-paper .hd b{font-size:15px}.bqlo-ft>.go.go.go{font-size:14px}.bqlo-card{padding:12px 9px 12px}.bqlo-card .nm{font-size:13px}.bqlo-paper .was{display:none}.bqlo-paper{padding:4px 9px}}
+@container bqlo (min-aspect-ratio:1/1) and (max-height:300px){.bqlo-paper .hd{flex-wrap:nowrap;white-space:nowrap;gap:0 4px}.bqlo-paper .hd b{font-size:15px}.bqlo-ft>.go.go.go{font-size:14px;padding:0 6px}.bqlo .bqlo-ft:not(:has(>:nth-child(3)))>.bqk-btn.bqk-btn:not(.go){padding:0 5px;font-size:12px;letter-spacing:-.03em}.bqlo-card{padding:12px 9px 12px}.bqlo-card .nm{font-size:13px}.bqlo-paper .was{display:none}.bqlo-paper{padding:4px 9px}}
 @container bqlo (min-aspect-ratio:1/1) and (max-height:300px) and (max-width:600px){.bqlo-in>.bqlo-h.bqlo-h{display:none}.bqlo-in>.bqlo-paper.bqlo-paper{grid-row:1/3}}
 /* 持ち物が上限の時の、せまい画面。ボタンの字を1段小さく、低い横は仲間を1行に並べて理由の場所を空ける */
 @container bqlo (max-width:600px){.bqlo[data-full] .bqlo-ft>.bqk-btn.bqk-btn.bqk-btn:not(.go){padding:0;font-size:11px;letter-spacing:-.05em}}
@@ -206,7 +206,7 @@ const BEAT_QUEST_LOOT_CSS = `
 [data-bqlo] :is(.bqp-party,.bqp-foe-art,.bqp-plate,.bqp-sub){display:none!important}
 .bqv-camp [data-bqlo] .bqv-panel.bqlop{display:flex;flex:none;height:min(70.5cqh,580px);max-height:none;min-height:0;padding:0;background:none;border:0}
 .bqv-camp :is([data-bqlo="4"],[data-bqlo="5"]) .bqv-panel.bqlop{height:min(84cqh,640px)}
-/* 勝った隊は、前の子を真ん中にして横に並ぶ */
+/* 勝った隊は、前の仲間を真ん中にして横に並ぶ */
 [data-bqlo]:not(.bqp-wide) .bqp-allies.bqp-allies .f{--b:16cqh!important;--w:31cqw!important;--h:44cqh!important}[data-bqlo]:not(.bqp-wide) .bqp-allies.bqp-allies .p0{--l:26cqw!important;--b:7cqh!important;--w:48cqw!important;--h:58cqh!important}
 [data-bqlo]:not(.bqp-wide) .bqp-allies.bqp-allies .p1{--l:1cqw!important}[data-bqlo]:not(.bqp-wide) .bqp-allies.bqp-allies .p2{--l:68cqw!important}
 /* 場が低くても、勝った仲間は出す(39-beat-quest-ex-ui.jsx の、低い場では絵をしまう決まりより強く) */
