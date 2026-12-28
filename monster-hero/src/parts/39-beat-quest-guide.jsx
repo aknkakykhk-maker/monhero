@@ -90,6 +90,8 @@ const beatQuestCoachSelected = (q, c) => c.ep >= 6 || !!document.querySelector(`
 const beatQuestCoachEp1Ex = (c) => c.guide && c.ep === 1 && c.boss && beatQuestCoachTurn(c) && c.seen.includes('b3-go');
 // もらう武器の種類の名前(その話の山場の前の物。渡す物が替わっても、文はそのまま合う)
 const beatQuestGuideGiftKind = (no = 1) => { try { return beatQuestArmKindName({ form: beatQuestArmGiftsOf(no, 'before')[0][0] }); } catch (_) { return '武器'; } };
+// いま番の子が、いちばん新しく「ガッツをためる」をした子か。ためた子の番が回って来た時に、その子のガッツを指す(次の番の別の子を指さない)
+const beatQuestCoachRested = (b) => { const L = b.log.filter((l) => l.k === 'rest'), now = beatQuestTurnNow(b); return !!L.length && !!now && now.who === 'ally' && now.i === L[L.length - 1].i; };
 const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   // 味方の番: 技を選ぶ → 予測ダメージ → 攻撃する
   { id: 'b1-pick', t: (x) => `まずは|「${x.name || '技'}」を|押す`, tap: true, lock: true, later: true, sel: '[data-beat-quest-techs]:not(:has([aria-pressed="true"])) .bqv-tech:not(.rest):enabled', when: (c) => c.guide && c.ep === 1 && beatQuestCoachTurn(c) },
@@ -117,7 +119,7 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   { id: 'b3-last', t: (x) => `「${x.go || '攻撃する'}」で${Math.min(window.innerWidth, window.innerHeight) <= 340 ? '||' : '|'}トドメ！`, tap: true, lock: true, sel: '[data-beat-quest-techs] ~ .bqv-options [data-beat-quest-go]:enabled', when: (c) => c.guide && c.ep === 1 && beatQuestCoachTurn(c) && beatQuestLessonLast(c.b) },
   // 使える技が減った時・倒せる時・EX
   { id: 'guts-low', t: 'ガッツが足りない技は、||「ガッツをためる」', tap: true, sel: '[data-beat-quest-techs]:has(.bqv-tech:disabled) [data-beat-quest-rest-pick]', when: (c) => c.ep >= 1 && c.ep <= 3 && beatQuestCoachTurn(c) },
-  { id: 'guts-back', one: true, t: 'ガッツが|戻りました。||また技を|出せます', read: true, sel: '[data-beat-quest-mem].now .gt', when: (c) => c.guide && beatQuestCoachAlly(c) && c.seen.includes('guts-low') && c.b.log.some((l) => l.k === 'rest') },
+  { id: 'guts-back', one: true, t: 'ガッツが|戻りました。||また技を|出せます', read: true, sel: '[data-beat-quest-mem].now .gt', when: (c) => c.guide && beatQuestCoachAlly(c) && c.seen.includes('guts-low') && beatQuestCoachRested(c.b) },
   // 第2話から(r1226-344)。減ったガッツ → もらった鈴などの助ける技 → 属性の得意・苦手。属性は、効き目のある仲間の番に、その札の印を指す(横は印の行が無いので、名前の隣の属性)
   { id: 'ep2-guts', one: true, t: '技を出すと、|ガッツが減ります。||強い技ほど、|多く使います', read: true, sel: '[data-beat-quest-mem].now .gt', when: (c) => c.guide && c.ep === 2 && beatQuestCoachAlly(c) && beatQuestCoachHits(c) >= 1 },
   { id: 'ep2-gift', one: true, also: 'help-tech', t: () => `${beatQuestGuideGiftKind(2)}の技です。||味方を|助けます。||上手に叩くほど、|よく効きます`, read: true, sel: '[data-beat-quest-techs] .bqv-tech[data-tech-from="arm"]:has([data-beat-quest-help]):enabled', when: (c) => c.guide && c.ep === 2 && c.boss && beatQuestCoachAlly(c) },
@@ -172,7 +174,9 @@ const beatQuestFirstPickOn = (run) => !!(run && run.story === 1 && run.firstClea
 // 出ている物のうち、見えている最初の1つ(隠れた要素・大きさ0は指さない)
 // 画面の名前の所(「案内をやめる」をここに重ねて出す。押す物が無い所)
 // 窓の中を指す時の「案内をやめる」の席: 画面の名前の所が窓に隠れない時は、そのまま(null)。窓が上まで来る時(横)は、窓の題の行の左はし(まん中の題に重ねない)
-const beatQuestCoachSheetHead = (el, head) => { const d = el.closest('[role="dialog"]'), h = d && d.querySelector('.mh-msheet-hd'), q = h ? beatQuestCoachRectOf(h) : null; return q && q.width > 240 && q.top < (head ? head.top + head.height / 2 : 26) + 20 ? { left: q.left + 6, top: q.top, width: 116, height: q.height } : null; };
+//   題の字までの空きが狭い画面(320幅)では、札をその空きに収まる幅まで細くする
+const beatQuestCoachSheetRoom = (h, left) => { const t = h.querySelector('h3'); if (!t) return 116; const g = document.createRange(); g.selectNodeContents(t); const r = beatQuestCoachRectOf(g); return r.width > 0 ? Math.max(84, Math.min(116, r.left - left - 12)) : 116; };
+const beatQuestCoachSheetHead = (el, head) => { const d = el.closest('[role="dialog"]'), h = d && d.querySelector('.mh-msheet-hd'), q = h ? beatQuestCoachRectOf(h) : null; return q && q.width > 240 && q.top < (head ? head.top + head.height / 2 : 26) + 20 ? { left: q.left + 6, top: q.top, width: beatQuestCoachSheetRoom(h, q.left), height: q.height } : null; };
 const beatQuestCoachHead = () => { const el = document.querySelector('.mhbq .mh-screen-head h2,.mhbq-map .mh-screen-head h2,.mhqg .mh-screen-head h2,.mh-screen-head h2'), q = el ? beatQuestCoachRectOf(el) : null; if (q && q.width > 4) return { left: q.left, top: q.top, width: q.width, height: q.height };
   const t = document.querySelector('.bqr-head [data-rhythm-orientation-toggle]'), b = t ? beatQuestCoachRectOf(t) : null; return b && b.width > 4 ? { left: b.left - 124, top: b.top, width: 116, height: b.height } : null; // 話の結果は、縦横ボタンの左どなり
 };
@@ -263,7 +267,7 @@ const beatQuestCoachHost = () => (typeof rotationAwarePortalTarget === 'function
 const BEAT_QUEST_PLAY_GATE_STEPS = Object.freeze([
   { id: 'ep1-notes', who: 'mua', lines: ['流れてくる音符を、|叩くたびに攻撃だよ！'], when: (q) => q.ep === 1 && !q.foe && !q.sup },
   // クリティカルとスーパークリティカルは、出た時に止めて教える(段の表の crit・super・r1226-344)
-  { id: 'play-guard', who: 'mua', lines: ['敵の攻撃も音符で飛んでくるよ！', '叩いた分だけ、|ダメージを防げるの'], when: (q) => q.ep >= 1 && q.ep <= 3 && q.foe },
+  { id: 'play-guard', who: 'mua', lines: ['敵の攻撃も音符で飛んでくるよ！', '叩いた分だけ、|ダメージを防げるの', 'よく防げると、|「GREAT GUARD!」と|出るよ！'], when: (q) => q.ep >= 1 && q.ep <= 3 && q.foe },
   { id: 'play-support', who: 'takt', lines: ['回復や応援のわざも、音符を叩いて出します', '上手に叩くほど、よく効きます'], when: (q) => q.ep >= 1 && q.ep <= 3 && q.sup },
 ]);
 // 初めて来る音符の押し方(通し点検 N23)。その音符が入る演奏の前に、動く見本1つと一言で見せる。1種類につき1回だけ。モンヒロビートを1曲でも遊んだ人には出さない
