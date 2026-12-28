@@ -7,6 +7,7 @@
 //   ⑨ 素材が読めない時も「飛ばす」で先へ進める ⑩ ほかの結末では novel-ed/ を1つも読まない ⑪ 終わった後、書体・絵・動画が残らない ⑫ 「🔄 横」で回していても、立って出る ⑬ 画面が消えないようにする印は、終わり・飛ばす・途中でやめるのどれでも解ける ⑭ 低い画面でも、押す物が画面の中にあって押せる ⑮ 実行時エラーが無い
 // 使い方: node tools/novel/xmas-novel-ed-browser-check.js [--only <番号の頭: play,end,replay,turn,close,sizes,other,fail>]   SHOT_DIR=<フォルダ> で止め絵を残す
 'use strict';
+// --only credits で、夜空の4章・左右の文字・回転・見せ場に入る時の解放を確認する。
 const fs = require('fs'), path = require('path'), http = require('http'), vm = require('vm');
 const { passTitle } = require('../boot/pass-boot');
 const ROOT = path.resolve(__dirname, '..', '..'), seeds = require(path.join(ROOT, 'tools/boot/quiet-boot-seed'));
@@ -83,6 +84,41 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const lead = (page) => page.evaluate(() => { let who = null; const P = KanonPicture.prototype, was = P.required; P.required = function (...a) { who = this.lead; return was.apply(this, a); }; return new Promise((r) => setTimeout(() => { P.required = was; r(who); }, 600)); });
 
   const cases = {
+    credits: async () => {
+      const o = await open(at(-1, 2), { size: [320, 568] }), { page } = o;
+      await begin(page); await toCard(page); await closeCard(page); await playing(page);
+      // 実際に画面を描いた時刻と、行の下書きだけを観測する。
+      await page.evaluate(() => {
+        const p = KanonPicture.prototype, draw = p.toolCredits;
+        p.toolCredits = function (t) {
+          draw.call(this, t);
+          window.__edRoll = { t, picture: this };
+        };
+      });
+      for (const [width, height, time, heading] of [[320, 568, 17, 'STORY'], [844, 390, 56, 'VISUAL'], [568, 320, 103, 'SOUND'], [390, 664, 104, 'SOUND'], [390, 844, 181, 'SAVE DATA']]) {
+        await page.setViewportSize({ width, height });
+        await seek(page, time);
+        await page.waitForFunction((t) => window.__edRoll?.t >= t && window.__edRoll.picture.vertical === (innerHeight > innerWidth), time);
+        const v = await playing(page, time + .3);
+        const info = await page.evaluate(() => {
+          const p = window.__edRoll.picture;
+          const rows = [...p.toolStrips].filter(([r]) => r.tool);
+          // 左端と右端の各1/3に字がある。再利用した下書きも同じ物。
+          const both = rows.every(([r, c]) => {
+            const w = Math.floor(c.width / 3), ctx = c.getContext('2d');
+            const ink = (x) => ctx.getImageData(x, 0, w, c.height).data.some((a, i) => i % 4 === 3 && a > 200);
+            return p.toolStrip(r) === c && ink(0) && ink(c.width - w);
+          });
+          return { heading: p.toolSection?.heading, count: rows.length, both };
+        });
+        check(`${width}×${height} ${heading} の左右の文字と再利用`, inside(v.rect, width, height) && !v.paused && !v.veil && info.heading === heading && info.count >= 2 && info.both, JSON.stringify(info));
+        await o.shot(`credits-${width}-${height}-${heading}`);
+      }
+      await seek(page, 198);
+      await page.waitForFunction(() => window.__edRoll.t >= 198);
+      check('推理の場面に道具の行を残さない', await page.evaluate(() => !window.__edRoll.picture.toolSection && !window.__edRoll.picture.toolStrips.size));
+      return o;
+    },
     play: async () => {
       const o = await open(at(-2, 1), { auto: 1, volume: { v: 1, bgm: 50, se: 100, amb: 100, clock: 100 } }), { page } = o;
       await begin(page); await toCard(page);

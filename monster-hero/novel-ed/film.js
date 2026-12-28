@@ -166,6 +166,7 @@
       this.factory = options.factory || defaultCanvas;
       this.images = options.images || new Map();
       this.letters = new Map();
+      this.toolStrips = new Map();
       this.lead = options.lead === 'sorashido' ? 'sorashido' : 'atsu';
       this.shots = script.memories.filter(s => !s.lead || s.lead === this.lead);
       this.ring = texture(this.factory, 1280, makeRing);
@@ -180,7 +181,9 @@
     setCanvas(canvas) {
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d', {alpha:false});
-      this.vertical = canvas.height > canvas.width;
+      const vertical = canvas.height > canvas.width;
+      if (this.vertical !== vertical) this.clearTools();
+      this.vertical = vertical;
       this.mode = this.vertical ? 'portrait' : 'landscape';
       [this.w,this.h] = this.data.base[this.mode];
       this.sx = canvas.width / this.w;
@@ -196,6 +199,7 @@
     release() {
       for (const word of this.letters.values()) if (word.canvas) word.canvas.width = word.canvas.height = 1;
       this.letters.clear();
+      this.clearTools();
       for (const sheet of [this.ring, this.mist, this.flake, this.off]) sheet.width = sheet.height = 1;
     }
     required(t, ahead = 0, includePast = 0) {
@@ -615,7 +619,95 @@
       layer(c,label.canvas,x,y,label.width*s,label.height*s);
       c.restore();
     }
+    // 左右をまとめて一行の絵にする。名前・歌詞用の控えを追い出さず、今の章だけを持つ。
+    clearTools() {
+      for (const strip of this.toolStrips.values()) strip.width = strip.height = 1;
+      this.toolStrips.clear();
+      this.toolSection = null;
+    }
+    toolStrip(row) {
+      if (this.toolStrips.has(row)) return this.toolStrips.get(row);
+      const v=this.vertical, width=v?374:432;
+      const strip=this.factory(width*2,72), c=strip.getContext('2d');
+      c.translate(width,36);
+      c.scale(2,2);
+      c.textBaseline='alphabetic';
+      c.shadowColor='#010513';
+      c.shadowBlur=5;
+      // 淡い文字を時計の針や雪から浮かせる。
+      c.lineJoin='round';
+      c.lineWidth=1.6;
+      c.strokeStyle='#040a18c9';
+      const ink=(text,x,y,maxWidth)=>{
+        c.strokeText(text,x,y,maxWidth);
+        c.fillText(text,x,y,maxWidth);
+      };
+      if (row.heading) {
+        // 文字盤の目盛りに合わせて、見出しの両側に細い金線と菱形を置く。
+        const size=v?18:19, space=5;
+        c.font='700 '+size+'px KanonB, serif';
+        c.fillStyle='#ffda95';
+        const chars=Array.from(row.heading);
+        const advances=chars.map(ch=>c.measureText(ch).width+space);
+        let x=-(advances.reduce((a,b)=>a+b,0)-space)/2;
+        chars.forEach((ch,i)=>{ ink(ch,x,size*.36,size); x+=advances[i]; });
+        c.shadowBlur=0;
+        const rule=x-space+15;
+        for (const dir of [-1,1]) {
+          c.save();
+          c.scale(dir,1);
+          c.fillStyle=linear(c,[rule,0,rule+65,0],[[0,'#efcd8f'],[1,'#efcd8f00']]);
+          c.fillRect(rule,-.5,65,1);
+          c.beginPath();
+          c.moveTo(rule-4,0); c.lineTo(rule,-2.5);
+          c.lineTo(rule+4,0); c.lineTo(rule,2.5);
+          c.fill();
+          c.restore();
+        }
+      } else {
+        const size=v?17:18, seam=v?-36:-41, gap=v?9:13;
+        c.font='700 '+size+'px KanonB, serif';
+        c.textAlign='right';
+        c.fillStyle='#f0cb98';
+        ink(row.role,seam-gap,size*.35,width/2+seam-gap-6);
+        c.textAlign='left';
+        c.fillStyle='#fff4de';
+        ink(row.tool,seam+gap,size*.35,width/2-seam-gap-6);
+      }
+      this.toolStrips.set(row,strip);
+      return strip;
+    }
+    toolCredits(t) {
+      const {vertical:v, data:{roll}, ctx:c}=this;
+      const section=roll.tools?.find(s=>active(s,t));
+      if (this.toolSection && this.toolSection!==section) this.clearTools();
+      if (!section) return;
+      this.toolSection=section;
+      // 名前と同じ基準点と速度。時計に寄せる章だけ、横は名前の左、縦は歌詞の上を通す。
+      const [x,top,bottom]=section.layout==='side'
+        ? (v?[195,100,411]:[249,51,321])
+        : roll.range[this.mode].center;
+      const alpha=fade(t,section.start,section.end,1.08,1.15);
+      const mid=(top+bottom)/2;
+      // 縦の中央は歌詞まで余白があるので、次の行を早めに浮かべる。
+      const margin=v && section.layout==='center'?42:0;
+      // 横は歌詞のふりがなの分も空ける。消える端だけを動かし、名前との間隔は保つ。
+      const lower=v?bottom+margin:309;
+      const draw=row=>{
+        const y=mid+(row.center-t)*roll.speed;
+        const a=alpha*fade(y,top-margin,lower,48+margin*.6,v?52+margin*.6:43);
+        if (a<.003) return;
+        const strip=this.toolStrip(row);
+        c.globalAlpha=a;
+        layer(c,strip,x,y,strip.width/2,strip.height/2);
+      };
+      c.save();
+      draw(section);
+      section.rows.forEach(draw);
+      c.restore();
+    }
     credits(t) {
+      this.toolCredits(t);
       const {vertical:v, data:{roll}}=this;
       for (const {name,center,layout,group} of roll.names) {
         const [from,to]=roll.groups[group];

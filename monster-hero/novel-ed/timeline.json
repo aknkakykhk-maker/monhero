@@ -209,6 +209,289 @@
         247.4,
         259.05
       ]
+    ],
+    "tools": [
+      {
+        "heading": "STORY",
+        "layout": "center",
+        "start": 12.34,
+        "end": 37.92,
+        "center": 14.04,
+        "rows": [
+          {
+            "center": 15.92,
+            "role": "Story Engine",
+            "tool": "THIRTEENTH BELL EX"
+          },
+          {
+            "center": 17,
+            "role": "Script Loader",
+            "tool": "SEALED PARCEL KIT"
+          },
+          {
+            "center": 20.09,
+            "role": "Route Design",
+            "tool": "TWIN LEAD GRAPH"
+          },
+          {
+            "center": 21.01,
+            "role": "Event Triggers",
+            "tool": "RED INK RELAY"
+          },
+          {
+            "center": 21.93,
+            "role": "Scene Timing",
+            "tool": "GILT DIAL 2347"
+          },
+          {
+            "center": 24.85,
+            "role": "Alibi Solver",
+            "tool": "SNOWBOUND LOGIC"
+          },
+          {
+            "center": 25.93,
+            "role": "Clue Index",
+            "tool": "SILVER CHARM DB"
+          },
+          {
+            "center": 28.84,
+            "role": "Path Mapping",
+            "tool": "HOLLOW WALL NAV"
+          },
+          {
+            "center": 29.76,
+            "role": "Time Analysis",
+            "tool": "CHIME DELTA 13"
+          },
+          {
+            "center": 30.68,
+            "role": "Case Review",
+            "tool": "GREEN FIBER LAB"
+          },
+          {
+            "center": 33.64,
+            "role": "Reveal Cues",
+            "tool": "ATTIC CUE STACK"
+          },
+          {
+            "center": 34.72,
+            "role": "Final Choice",
+            "tool": "LULLABY BRANCH"
+          }
+        ]
+      },
+      {
+        "heading": "VISUAL",
+        "layout": "center",
+        "start": 53.1,
+        "end": 75.52,
+        "center": 54.13,
+        "rows": [
+          {
+            "center": 55.29,
+            "role": "Light Rig",
+            "tool": "LANTERN FALLOFF"
+          },
+          {
+            "center": 56.21,
+            "role": "Exposure",
+            "tool": "TWELFTH CUT FX"
+          },
+          {
+            "center": 58.67,
+            "role": "Snow Physics",
+            "tool": "DEEP DRIFT SIM"
+          },
+          {
+            "center": 59.59,
+            "role": "Depth Maps",
+            "tool": "DOUBLE TREAD MAP"
+          },
+          {
+            "center": 60.51,
+            "role": "Glass Shading",
+            "tool": "FROST PANE GI"
+          },
+          {
+            "center": 63.44,
+            "role": "Reflections",
+            "tool": "MIRROR CORRIDOR RT"
+          },
+          {
+            "center": 64.52,
+            "role": "Shadow Pass",
+            "tool": "BLACK HOOD MASK"
+          },
+          {
+            "center": 67.36,
+            "role": "Dust Layers",
+            "tool": "GILT FRAME MATTE"
+          },
+          {
+            "center": 68.28,
+            "role": "Specular Maps",
+            "tool": "NOTE GLINT FX"
+          },
+          {
+            "center": 69.2,
+            "role": "Cloth Motion",
+            "tool": "CLIFF RIBBON SIM"
+          },
+          {
+            "center": 71.95,
+            "role": "Firelight",
+            "tool": "QUIET HEARTH GI"
+          },
+          {
+            "center": 73.03,
+            "role": "Steam Effects",
+            "tool": "TWIN CUP PLUME"
+          }
+        ]
+      },
+      {
+        "heading": "SOUND",
+        "layout": "side",
+        "start": 97.92,
+        "end": 111.7,
+        "center": 99.07,
+        "rows": [
+          {
+            "center": 100.45,
+            "role": "Audio Engine",
+            "tool": "MUSIC BOX BUS"
+          },
+          {
+            "center": 101.37,
+            "role": "Clock Sounds",
+            "tool": "PENDULUM KIT 12"
+          },
+          {
+            "center": 102.29,
+            "role": "Bell Reverb",
+            "tool": "MIDNIGHT TAIL 13"
+          },
+          {
+            "center": 103.21,
+            "role": "Room Tone",
+            "tool": "PANTRY HUM EQ"
+          },
+          {
+            "center": 104.13,
+            "role": "Floor Creaks",
+            "tool": "LOOSE BOARD SFX"
+          },
+          {
+            "center": 105.05,
+            "role": "Line Noise",
+            "tool": "CUT WIRE FILTER"
+          },
+          {
+            "center": 105.97,
+            "role": "Key Sounds",
+            "tool": "WINDING KEY FX"
+          },
+          {
+            "center": 106.89,
+            "role": "Pitch Match",
+            "tool": "HIDDEN HUM TUNER"
+          },
+          {
+            "center": 107.81,
+            "role": "Wind Layers",
+            "tool": "WINTER GALE MIX"
+          },
+          {
+            "center": 108.73,
+            "role": "Door Impacts",
+            "tool": "SHUT DOOR IR"
+          },
+          {
+            "center": 109.65,
+            "role": "Voice Blend",
+            "tool": "SNOW CHOIR BUS"
+          },
+          {
+            "center": 110.57,
+            "role": "Bell Cutoff",
+            "tool": "LAST STRIKE GATE"
+          }
+        ]
+      },
+      {
+        "heading": "SAVE DATA",
+        "layout": "center",
+        "start": 165.66,
+        "end": 192.12,
+        "center": 166.95,
+        "rows": [
+          {
+            "center": 168.57,
+            "role": "Slot Manager",
+            "tool": "LONE SLOT CORE"
+          },
+          {
+            "center": 171.53,
+            "role": "Name Decoder",
+            "tool": "INK BLEED SCAN"
+          },
+          {
+            "center": 172.48,
+            "role": "Write Guard",
+            "tool": "SEALED SAVE LOCK"
+          },
+          {
+            "center": 174.98,
+            "role": "Guest Index",
+            "tool": "LODGE LEDGER 12"
+          },
+          {
+            "center": 175.93,
+            "role": "Photo Archive",
+            "tool": "FAR MIRROR VAULT"
+          },
+          {
+            "center": 178.43,
+            "role": "Record Merge",
+            "tool": "FOLDED PAGE LINK"
+          },
+          {
+            "center": 179.38,
+            "role": "Flag Storage",
+            "tool": "CHARM STATE BIT"
+          },
+          {
+            "center": 181.88,
+            "role": "Item Restore",
+            "tool": "TEN GIFT CACHE"
+          },
+          {
+            "center": 182.83,
+            "role": "Tag Recovery",
+            "tool": "EIGHT NAME KEY"
+          },
+          {
+            "center": 185.33,
+            "role": "Clock Reset",
+            "tool": "TRUE CHIME SYNC"
+          },
+          {
+            "center": 186.28,
+            "role": "Byline Repair",
+            "tool": "SCORE INK PATCH"
+          },
+          {
+            "center": 189.07,
+            "role": "File Recovery",
+            "tool": "CURSED SAVE REPAIR"
+          },
+          {
+            "center": 190.15,
+            "role": "Return Point",
+            "tool": "HOMEWARD LAMP 13"
+          }
+        ]
+      }
     ]
   },
   "lyrics": [
