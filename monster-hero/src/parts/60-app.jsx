@@ -3354,7 +3354,7 @@ function MonsterHeroGame() {
   // イベント回想のジャンル(2026-11-23 案B)。窓の中だけの状態で保存しない
   const [eventReplayGenreId, setEventReplayGenreId] = useState(null);
   const [eventReplay, setEventReplay] = useState(null);
-  const [newyearScreen, setNewyearScreen] = useState(null); // お正月のおみくじの画面。null / 'draw'(引く)/ 'view'(バフを見返す)。82-newyear-omikuji.jsx
+  const [newyearScreen, setNewyearScreen] = useState(null); // お正月のおみくじの画面。null / 'draw'(引く)/ 'view'(バフを見返す)/ 'preview'(デバッグの見本。保存しない)。82-newyear-omikuji.jsx
   const newyear = useNewyear();
   // お話の締め(終わりの札)が出ていないときは、音を元に戻す(札のあいだだけ小さくする。閉じ方を問わず戻す)
   const eventReplayEnding = !!(eventReplay && eventReplay.ending);
@@ -27521,7 +27521,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const event=list.find(ev=>ev.id===eventReplay.id)||(typeof beatQuestLiveStoryOf==='function'?beatQuestLiveStoryOf(eventReplay.id):null);
         // あつを解放しているかで行を選んでから再生する(atsu:'with'/'without'・2026-10-23)。曲の切り替え(eventLineBgm)も同じ台本を見る
         // replayOnly の行(お正月のおみくじを引く場面と締め)は、回想だけに出す。本編ではおみくじの画面が受け持つ
-        const script=(event?eventScriptForPlayer(event.script,rhythmEventStorySeen):[]).filter(l=>!(l&&l.replayOnly&&eventReplay.live&&!eventReplay.debug));
+        const script=(event?eventScriptForPlayer(event.script,rhythmEventStorySeen):[]).filter(l=>!(l&&l.replayOnly&&(eventReplay.live||eventReplay.debug)));
         if(script.length===0) return null;
         const step=Math.max(0,Math.min(eventReplay.step,script.length-1));
         const line=script[step];
@@ -27807,6 +27807,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           }
           // お正月のお話は、見終わったらおみくじへ(もう引いてあれば HOME のまま)
           if(event&&event.id===NEWYEAR_STORY_ID&&eventReplay.live&&!eventReplay.debug&&newyearOpenAt()&&!newyearSaved) setNewyearScreen('draw');
+          if(event&&event.id===NEWYEAR_STORY_ID&&eventReplay.debug){ setEventReplay(null); setNewyearScreen('preview'); return; } // デバッグ: 保存しない見本のおみくじへ
           // クリスマスのひとりで進める物語: 読む話は最後まで読んだら「読んだ」(戦う話は勝つまで進まない)
           if(eventReplay.xmasChapter) finishXmasStoryRead(eventReplay);
           if(eventReplay.debugList) setShowDebugStoryList(true);
@@ -27833,6 +27834,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           if(eventReplay.live&&!eventReplay.debug&&event&&(event.id===RAID_JACK_ENDING_CLEARED_ID||event.id===RAID_JACK_ENDING_NOTCLEARED_ID)) markRaidJackEndingReplayed();
           // MFバトルカードのはじまりは、飛ばしたら HOME のまま(入口から入れる)
           if(eventReplay.live&&!eventReplay.debug&&event&&event.id===CARD_BATTLE_INTRO_STORY_ID) markCardBattleIntroSeen();
+          if(event&&event.id===NEWYEAR_STORY_ID&&eventReplay.debug){ setEventReplay(null); setNewyearScreen('preview'); return; }
           if(eventReplay.live&&!eventReplay.debug&&event&&event.id===NEWYEAR_STORY_ID&&newyearOpenAt()&&!newyearSaved) setNewyearScreen('draw');
           // クリスマスのひとりで進める物語は、イベントページから自分で選んで開いた話なので、飛ばしても「読んだ」にする(いつでも読み返せる)
           if(eventReplay.xmasChapter) finishXmasStoryRead(eventReplay);

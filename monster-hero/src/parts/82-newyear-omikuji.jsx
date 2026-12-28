@@ -206,10 +206,11 @@ const NewyearLine = ({ line, callOf, text: ready, onNext, face = false, count = 
     {face && <AssistantFace key={`${line.who}:${line.e}`} who={who} size={64} accent={who.accent} expression={line.e}/>}
     <span className="min-w-0 flex-1"><b style={{ color: who.accent }}>{who.name}</b><p style={JA_WRAP_STYLE}>{jaWrap(text)}</p></span>{count && <span className="nyo-count">{count}</span>}{onNext && <i aria-hidden="true">▼</i>}</button>;
 };
-// mode … 'draw'(引く)/ 'view'(見返す)。callOf(助手id) … その助手のプレイヤーの呼び方。sentMissions() … 受け取り終えたミッションの印。onDrawn() … 引いて保存できた時
+// mode … 'draw'(引く)/ 'view'(見返す)/ 'preview'(見本)。callOf(助手id) … その助手のプレイヤーの呼び方。sentMissions() … 受け取り終えたミッションの印。onDrawn() … 引いて保存できた時
 function NewyearOmikujiScreen({ mode, callOf, sentMissions, onDrawn, onClose }) {
   ensureNewyearCss();
-  const { save } = useNewyear();
+  // 見本(デバッグの「全ストーリーを確認」から)は、保存も倍も変えない。運勢はこの画面の中だけ
+  const preview = mode === 'preview', [trial, setTrial] = React.useState(null), kept = useNewyear().save, save = preview ? trial : kept;
   const [phase, setPhase] = React.useState(mode === 'view' && save ? 'view' : 'ask');
   const [ask, setAsk] = React.useState(0), [picked, setPicked] = React.useState(null), [talk, setTalk] = React.useState(0), [ng, setNg] = React.useState('');
   const alive = React.useRef(true);
@@ -221,7 +222,9 @@ function NewyearOmikujiScreen({ mode, callOf, sentMissions, onDrawn, onClose }) 
     if (phase !== 'box') return;
     setNg(''); setPhase('shake'); se('trainingDice');
     const rattle = setInterval(() => se('trainingDice'), 420);
-    const [r] = await Promise.all([drawNewyearFortune({ sent: sentMissions() }), wait(1500)]);
+    const pick = preview ? { ok: true, already: true, save: { fortune: newyearRoll() } } : null;
+    const [r] = await Promise.all([pick || drawNewyearFortune({ sent: sentMissions() }), wait(1500)]);
+    if (pick) setTrial(pick.save);
     clearInterval(rattle);
     if (r.ok && !r.already) onDrawn();
     if (!alive.current) return;
