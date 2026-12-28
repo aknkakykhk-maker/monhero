@@ -91,7 +91,7 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
     const fxs = x && !x.form ? beatQuestGearSays(x, st.farm) : [];
     return (
       <section className="bqgb-f bqk-paper" data-beat-quest-board-look={s.id}>
-        <div className="tx"><p className="hd"><i>{s.name}</i><span>{s.shut ? '' : x ? `${nameOf(x)}${star > 1 ? ` ★${star}` : ''}` : 'なし'}</span></p>
+        <div className="tx" ref={beatQuestMoreRef}><p className="hd"><i>{s.name}</i><span>{s.shut ? '' : x ? `${nameOf(x)}${star > 1 ? ` ★${star}` : ''}` : 'なし'}</span></p>
           {s.shut ? <b className="big">第{BEAT_QUEST_ARM_SLOT_AT[s.at]}話で開く</b>
             : s.at !== undefined ? <><p className="tn"><b>{T ? T.name : '—'}</b>{x ? <BeatQuestRoles list={T ? T.roles : []} /> : <small>自分の技</small>}</p><p className="say" style={JA_WRAP_STYLE}>{T ? jaWrap(T.say) : ''}</p>{T ? <p className="nu"><BeatQuestPower T={T} />{T.help ? null : <b>{beatQuestPowText(D.t)}</b>}<span>ガッツ <b>{T.guts}</b></span></p> : null}</>
               : <ul>{fxs.length ? fxs.map((v) => <li key={v}>{v}</li>) : <li>{x ? '能力だけが上がる' : '何も付けていない'}</li>}</ul>}</div>
@@ -151,12 +151,12 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
         {sel.on ? null : <><i hidden data-beat-quest-force-diff={sel.force.d} /><span className="tm" data-beat-quest-force-diff={sel.team.d}>チーム<BeatQuestDelta d={sel.team.d} zero /></span></>}{isArm || sel.on ? null : <span className="mo">{[...sel.rows].filter((r) => r.d).slice(0, 4).map((r) => <span key={r.label}>{r.label}<BeatQuestDelta d={r.d} good={r.good} zero /></span>)}</span>}</div>}
       {sel.no || bad ? null : <p className="why">{sel.on ? '今の装備' : why(sel)}</p>}{loses(sel) ? <p className="msg" data-beat-quest-board-lose style={JA_WRAP_STYLE}>{jaWrap(loses(sel))}</p> : null}
       {!sel.no && sel.own && sel.own.key !== key ? <p className="msg">{kid(sel.own.key)}から外して付け替える</p> : null}{bad ? <p className="msg" role="alert">{bad}</p> : null}
-    </section>) : <section className="bqgb-d bqk-paper"><p className="msg">この枠の装備はありません。クエストの戦利品で入手できます。</p></section>;
+    </section>) : <section className="bqgb-d bqk-paper"><p className="msg">{list.length ? 'その装備は、もうありません。一覧から選び直せます。' : 'この枠の装備はありません。クエストの戦利品で入手できます。'}</p></section>;
   const foot = <div className="bqgb-ft"><BeatQuestKitSub data-beat-quest-board-back onClick={() => setPick('')}>戻る</BeatQuestKitSub>{now ? <BeatQuestKitSub data-beat-quest-arm-off aria-pressed={!!sel && sel.uid === null} onClick={() => { setBad(''); setCand(null); }}>外す</BeatQuestKitSub> : null}
     <BeatQuestKitGo data-beat-quest-arm-go disabled={busy || !sel || !!sel.no || sel.on || (sel.uid === null && !now)} onClick={() => void go()}>{sel && sel.uid === null ? '外す ▶' : sel && sel.on ? '装備中' : '装備する ▶'}</BeatQuestKitGo></div>;
   const cands = <div className="bqgb-list" data-beat-quest-board-list ref={beatQuestMoreRef}>{list.map(candBtn)}</div>;
   return (
-    <div data-mh-screen data-beat-quest-gear="board" data-wide={wide ? '1' : '0'} data-pick={cur ? '1' : '0'} className="mhqg bqgb"><BeatQuestGearStyle /><BeatQuestKitStyle /><style>{BQG_FIT_CSS + BQGB_CSS + (wide ? BQGB_WIDE_CSS : BQGB_TALL_CSS) + BQGB_GRID_CSS + (wide ? BQGB_GRID_WIDE_CSS : '')}</style>
+    <div data-mh-screen data-beat-quest-gear="board" data-wide={wide ? '1' : '0'} data-pick={cur ? '1' : '0'} className="mhqg bqgb"><BeatQuestGearStyle /><BeatQuestKitStyle /><style>{BQG_FIT_CSS + BQGB_CSS + (wide ? BQGB_WIDE_CSS : BQGB_TALL_CSS) + BQGB_GRID_CSS + (wide ? BQGB_GRID_WIDE_CSS : BQGB_SHORT_CSS)}</style>
       <div className="mhqg-hd"><ScreenHead title={beatQuestLabTitle(story, '研究所', '装備工房')} onBack={onBack} backLabel="クエストへ" compact right={beatQuestGearHeadRight(null)} /></div>{who}
       {cur ? <main>{small}{detail}{cands}{foot}</main>
         : <main>{mon}{nums}<div className="bqgb-gs" data-beat-quest-gear-slots>{slots.map(cell)}</div>{look()}{buttons}</main>}
@@ -236,6 +236,17 @@ const BQGB_GRID_CSS = `
 .bqgb-f ul:has(li:nth-child(5)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}.bqgb-f li{font-size:13px;line-height:18px;font-weight:900}.mhqg.bqgb .bqgb-f .bqk-btn{width:100%;height:48px;padding:0;font-size:14px}
 @media(max-width:345px){.bqgb[data-pick="0"]>main{gap:3px}.bqgb[data-pick="0"]>main>.bqgb-mon{min-height:70px}.bqgb-gs{gap:1px 4px;--g:41px}.bqgb-g{padding:0 0 1px;grid-template-rows:12px var(--g) 24px 16px;gap:0}.bqgb-g .cp{font-size:10px;line-height:12px}.bqgb-g .nm{font-size:11px;line-height:12px;max-height:24px;letter-spacing:-.05em}.bqgb-g small{font-size:10px;line-height:15px}.bqgb-g .bqk-roles{gap:0 2px}.bqgb-g .bqk-roles i{font-size:10px;gap:1px;line-height:16px;letter-spacing:-.06em}.bqgb-g .bqk-roles u{width:14px;height:14px}
  .bqgb-f{min-height:90px;padding-block:1px 2px;grid-template-columns:minmax(0,1fr) 82px;gap:5px}.bqgb-f .tn>b{font-size:15px;line-height:20px}.bqgb-f .say{font-size:12px;line-height:16px}.mhqg.bqgb .bqgb-f .bqk-btn{font-size:13px}.bqgb[data-pick="0"] .bqgb-nums b,.bqgb[data-pick="0"] .bqgb-nums .force b{line-height:16px}.mhqg.bqgb .bqgb-acts .bqk-btn{height:44px;min-height:44px}}`;
+// 縦で背の低い画面(高さ710まで): 8つの枠も下のボタンも、送らずに見せる(「替える」「持ち物」「育てる」が下へ外れて押せなかった・ミハリ 2026-12-28)。
+//   まず絵の枠を高さに合わせて縮め、620までは字の行も幅320と同じ詰め方にする
+//   効き目の多い防具・アクセで中身が伸びても、下のボタンは押し出さない(紙の中だけが送れて、続きがある印を出す)
+const BQGB_SHORT_CSS = `
+.bqgb[data-pick="0"]>main>.bqgb-f{flex:0 1 auto;grid-template-rows:minmax(0,1fr)}.bqgb-f>.tx{min-height:0;max-height:100%;overflow-y:auto;align-self:center}.bqgb-f>.tx[data-more]{-webkit-mask-image:linear-gradient(#000 calc(100% - 20px),#0004);mask-image:linear-gradient(#000 calc(100% - 20px),#0004)}.bqgb-acts{flex:none}
+@media(orientation:portrait) and (max-height:710px){.bqgb-f ul:has(li:nth-child(3)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}.bqgb-f ul:has(li:nth-child(3)) li:last-child:nth-child(odd){grid-column:1/-1}.bqgb-f li{font-size:12px;line-height:15px}}
+@media(orientation:portrait) and (max-width:345px){.bqgb-f li{line-height:14px}}
+@media(orientation:portrait) and (max-height:710px) and (min-width:346px){.bqgb[data-pick="0"]>main{gap:4px;padding-top:4px}.bqgb[data-pick="0"]>main>.bqgb-mon{min-height:64px}.bqgb-gs{gap:3px 6px;--g:clamp(41px,calc(66px - (710px - 100dvh) * .32),66px)}.bqgb-f{min-height:108px;padding-block:1px 2px}}
+@media(min-width:341px) and (max-width:374px){.mhqg.bqgb .mhqg-who button{padding:0 4px;gap:4px;font-size:12px}.mhqg.bqgb .mhqg-who img{width:30px;height:30px}} /* 幅360: 仲間の名前を切らない */
+@media(orientation:portrait) and (max-height:620px) and (min-width:346px){.bqgb[data-pick="0"]>main{gap:3px}.bqgb[data-pick="0"]>main>.bqgb-mon{min-height:46px}.bqgb-gs{gap:1px 5px;--g:41px}.bqgb-g{padding:0 0 1px;grid-template-rows:12px var(--g) 24px 16px;gap:0}.bqgb-g .cp{font-size:10px;line-height:12px}.bqgb-g .nm{font-size:11px;line-height:12px;max-height:24px}.bqgb-g small{font-size:10px;line-height:15px}.bqgb-g .bqk-roles i{font-size:10px;line-height:16px}.bqgb-g .bqk-roles u{width:15px;height:15px}
+ .bqgb-f{min-height:88px}.bqgb-f .tn>b{font-size:15px;line-height:20px}.bqgb-f .say{font-size:12px;line-height:16px}.bqgb[data-pick="0"] .bqgb-nums b,.bqgb[data-pick="0"] .bqgb-nums .force b{line-height:16px}.mhqg.bqgb .bqgb-acts .bqk-btn{height:44px;min-height:44px}.mhqg.bqgb .bqgb-f .bqk-btn{height:44px;min-height:44px}}`;
 const BQGB_GRID_WIDE_CSS = `
 .bqgb[data-pick="0"]>main{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;gap:5px 10px}
 .bqgb[data-pick="0"]>main>.bqgb-mon{grid-area:1/1;min-height:0}.bqgb[data-pick="0"] .bqgb-nums{grid-area:2/1}.bqgb[data-pick="0"] .bqgb-acts{grid-area:3/1}
