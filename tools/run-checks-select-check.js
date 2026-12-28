@@ -342,5 +342,12 @@ ck('run-checks-deps.js を変えたら、この検査が選ばれる', own);
   ck('⑬ 助手の絵を名指しする決まりが、今ある絵に当たる', pics.length > 0 && !empty.length, empty.flatMap(r => r.checks).join(', '));
 }
 
+// ⑭ 配信のポートをくじで選ぶ検査は、同じ台のほかの検査の決めた番号に、たまたま当たって落とす(2026-12-28: 8950+くじ が 8957 の2本を落とした)
+//    決めた番号どうしの重なりは、道具が同じ組へ入れて順に回すので大丈夫。くじは道具から見えない
+{
+  const dice = files.filter(f => /\bPORT\w*\s*=[^;\n]*Math\.random/.test(fs.readFileSync(path.join(TOOLS, f), 'utf8')));
+  ck('⑭ 配信のポートをくじで選ぶ検査が無い(listen(0) で、空いている番号を取る)', !dice.length, dice.join(', '));
+}
+
 console.log(failed ? `\nNG ${failed}件` : '\nすべて OK');
 process.exit(failed ? 1 : 0);

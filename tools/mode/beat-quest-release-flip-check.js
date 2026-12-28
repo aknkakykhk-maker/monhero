@@ -18,7 +18,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const SHOT_DIR = argOf('--shots', '') ? path.resolve(argOf('--shots', '')) : '';
 const SIZES = String(argOf('--sizes', '390x844')).split(',').map((s) => s.split('x').map(Number));
-const PORT = 8600 + Math.floor(Math.random() * 300);
+let PORT = 0; // 配信を始める時に、空いている番号を自動で取る(番号を決めたりくじで選んだりすると、同じ台のほかの検査とぶつかる)
 const FLAGS = ['const BEAT_QUEST_RELEASE = false;', 'const BEAT_QUEST_TRIAL_NOTICE_RELEASE = false;', 'const BEAT_QUEST_WIELD_RELEASE = false;', 'const BEAT_QUEST_PERK_ON = false;'];
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${String(detail).slice(0, 160)}` : ''}`); if (!ok) failed++; };
@@ -32,7 +32,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     for (const k of FLAGS) { const on = k.replace('false', 'true'); if (!src.includes(k) && !src.includes(on)) continue; src = src.split(flip ? k : on).join(flip ? on : k); if (flip) seen.add(k); } // 公開した後(ソースが真)も、off の場面は偽に戻した形で見る
     res.writeHead(200, { 'Content-Type': TYPES['.js'] }); res.end(src); return;
   }
-  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(PORT, () => r(s)); });
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(0, () => { PORT = s.address().port; r(s); }); });
 const BASE = () => {
   if (sessionStorage.getItem('mh_check_seeded')) return;
   const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
