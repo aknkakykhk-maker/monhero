@@ -1176,7 +1176,7 @@ main[data-rhythm-quest-back] [data-rhythm-play-area]{animation:bqvLaneRise .45s 
  .bqv-turn span b{display:block;font-size:clamp(11px,8cqw,14px);font-weight:900;line-height:1.25;overflow-wrap:anywhere}
  .bqv-turn .q{display:none}
  .bqv-turn em{display:block;font-weight:700;color:#ffe3d3}
- .bqv-turn[data-long]{display:grid;grid-template:"nm nm" auto "fc em" auto / 26px minmax(0,1fr);gap:1px 6px}.bqv-turn[data-long] .lb{display:contents}.bqv-turn[data-long] .lb b{grid-area:nm;color:#fff}.bqv-turn[data-long]>:not(.lb){grid-area:fc}.bqv-turn[data-long] .lb em{grid-area:em;font-size:10px;align-self:center} /* 長い技の名前は、顔の上の段へ */
+ .bqv-turn[data-long]{display:grid;grid-template:"nm nm" auto "fc em" auto / auto minmax(0,1fr);gap:1px 0}.bqv-turn[data-long] .lb{display:contents}.bqv-turn[data-long] .lb b{grid-area:nm;color:#fff}.bqv-turn[data-long]>:not(.lb){grid-area:fc;margin-right:6px}.bqv-turn[data-long] .lb em{grid-area:em;font-size:10px;align-self:center} /* 長い技の名前は、顔の上の段へ */
 }
 @container bqlane (max-width:130px){.bqv-turn>:not(.lb){display:none}}
 .bqv-chip.kill{border-color:#fde047;background:#3a2a00;color:#fde047}
@@ -1902,7 +1902,7 @@ const BeatQuestPlayBack = ({ quest }) => {
 // 「だれの「技」 叩いて防ぐ」を、狭い札で「だれの」と「」を省けるように分ける
 const BeatQuestPlayLabel = ({ text }) => { const m = /^(.*?)の「(.*)」 ?(.*)$/.exec(text); return m ? <><i className="w">{m[1]}の</i><b><i className="q">「</i>{m[2]}<i className="q">」</i></b>{m[3] ? <> <em style={{ whiteSpace: 'nowrap' }}>{m[3]}</em></> : null}</> : text; }; // 「叩いて防ぐ」は途中で折らず、入らない時は丸ごと次の行へ
 // 左上の札の技の名前を1行に収める(「すりぬけテレポー/ト」のように1字だけ折らない)。狭い札だけ。
-//   ①字を少しずつ小さく(10px まで) ②それでも入らない名前は、顔の上の段へ移して札の幅いっぱいに ③それでも入らなければ、2行を同じくらいの長さに分ける
+//   ①字を少しずつ小さく(10px まで) ②それでも入らない名前は、顔の上の段へ移して札の幅いっぱいに ③それでも入らなければ、「・」の所か、2行が同じくらいの長さになる所で折る
 const beatQuestPlayNameFit = (box) => {
   const nm = box && box.querySelector('.lb b'); if (!nm) return;
   box.removeAttribute('data-long'); nm.removeAttribute('style'); if (getComputedStyle(nm).display !== 'block') return; // 広い札は「だれの「技」 叩いて攻撃」の2行のまま
@@ -1910,7 +1910,10 @@ const beatQuestPlayNameFit = (box) => {
   const size = () => { nm.style.fontSize = ''; const full = parseFloat(getComputedStyle(nm).fontSize) || 12; for (let v = full; ; v = Math.max(10, v - 0.5)) { nm.style.fontSize = `${v}px`; if (nm.scrollWidth <= nm.clientWidth) return true; if (v <= 10) return false; } };
   if (size()) return;
   box.setAttribute('data-long', ''); if (size()) return;
-  nm.style.whiteSpace = ''; nm.style.textWrap = 'balance';
+  const full = nm.scrollWidth; nm.style.whiteSpace = '';
+  if (/・/.test(nm.textContent)) { nm.style.wordBreak = 'keep-all'; if (nm.scrollWidth <= nm.clientWidth + 1) return; nm.style.wordBreak = ''; } // 「・」がある名前は、そこで折る
+  // 半分より少し広い所で折る(「ー」や「ッ」は行の頭に来られないので、1字あまりの余裕を持たせる)
+  nm.style.maxWidth = `${Math.ceil(full / 2 + parseFloat(nm.style.fontSize) * 1.4)}px`;
 };
 const beatQuestLaneFit = (root) => {
   if (!root || typeof rhythmProjectBoundary !== 'function') return;
@@ -3088,6 +3091,7 @@ body[data-bq-scene-over] [data-beat-quest-coach]:not([data-hold]) :is(.mhbq-coac
  .bqp-main:not(.bqp-wide) .bqp-mem>.lf{grid-column:1;grid-row:2;height:15px}.bqp-main:not(.bqp-wide) .bqp-mem>.lf small{display:none}
  .bqv-camp .bqp-main:not(.bqp-wide) .bqp-mem>.gt{grid-column:2;grid-row:2;height:15px;gap:2px}.bqv-camp .bqp-main:not(.bqp-wide) .bqp-mem>.gt .bqv-bar{display:none}
  .bqp-main:not(.bqp-wide) .bqp-mem .marks{min-height:12px;line-height:12px;margin-top:-3px} /* ヘイトの字を、隊の札の金のふちにかけない */
+ .bqp-main:not(.bqp-wide) .bqp-mem .bqx-g:not(.full)~.marks{margin-top:1px} /* 満ちていない EX の板の下のふちに、字の上の端を隠されない */
  .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>.bqv-techs){display:grid;grid-template-columns:44px 107px minmax(0,1fr);gap:4px;align-content:start}
  .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel>:is(.bqv-techs,.bqv-options):not(.x){display:contents}
  .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>.bqv-techs)>*{grid-column:1/-1}

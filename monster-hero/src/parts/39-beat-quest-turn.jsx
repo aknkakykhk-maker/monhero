@@ -3048,18 +3048,20 @@ const beatQuestItemPowerScore = (it) => {
   return Math.round((flatScore + n('atk') + (n('hp') + n('guardUp') + n('marvUp')) * 0.5 + (n('holdUp') + n('flickUp') + n('outerUp') + n('fullUp') + n('greatUp')) * 0.25) * 1000) / 10;
 };
 const beatQuestItemScore = (it) => (it && BEAT_QUEST_GEAR_BY_ID[it.base] ? (BEAT_QUEST_RARITY_RANK[beatQuestArmorRarityOf(it)] || 0) * 1000 + beatQuestItemPowerScore(it) : -1);
-// おすすめで付ける: その子の空いている枠・今より弱い枠に、ほかの子が付けていない物からいちばん強い物を入れる。返すのは新しい付け方
-const beatQuestAutoEquip = (loadout, gear, memberKey) => {
-  // 癒しの花は手で選ぶ(おすすめを総合力にそろえる時に、一緒に見直す)
-  const items = (gear && Array.isArray(gear.items) ? gear.items : []).filter((it) => !beatQuestItemFx(it).healer);
+// おすすめで付ける: 空いている枠・今より良い物がある枠に、ほかのモンスターが付けていない物から、総合力がいちばん伸びる1つを入れる(戦利品の「おすすめ」と同じ・r1226-402)。
+//   癒しの品も候補に入れる。総合力が同じ時は1品の強さの目安で決め、良い物が無い枠では今付けている物を外さない。返すのは新しい付け方
+//   force … その付け方({ loadout } など)でのその1体の総合力を返す物(80-screen の beatQuestAutoForce)。渡さない時・出せない時は、1品の強さの目安だけで比べる
+const beatQuestAutoBetter = (a, b) => !b || (a.v !== b.v ? a.v > b.v : a.s > b.s);
+const beatQuestAutoEquip = (loadout, gear, memberKey, force = null) => {
+  const items = gear && Array.isArray(gear.items) ? gear.items : [];
+  const scoreOf = beatQuestItemScore;
   const byUid = new Map(items.map((it) => [it.uid, it]));
   const others = new Set(Object.entries(loadout || {}).filter(([k]) => k !== memberKey).flatMap(([, v]) => Object.values(v)));
-  const mine = { ...((loadout && loadout[memberKey]) || {}) };
+  const mine = { ...((loadout && loadout[memberKey]) || {}) }, rate = (it, slot) => ({ it, v: (force && force({ loadout: { ...(loadout || {}), [memberKey]: { ...mine, [slot]: it.uid } } })) || 0, s: scoreOf(it) });
   for (const s of BEAT_QUEST_GEAR_SLOTS) {
-    const scoreOf = beatQuestItemScore;
-    const cur = byUid.get(mine[s.id]); let best = cur || null, bestScore = cur ? scoreOf(cur) : -1;
-    for (const it of items) { const b = BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b || b.slot !== s.id || others.has(it.uid)) continue; const sc = scoreOf(it); if (sc > bestScore) { best = it; bestScore = sc; } }
-    if (best) mine[s.id] = best.uid; else delete mine[s.id];
+    const cur = byUid.get(mine[s.id]); let best = cur ? rate(cur, s.id) : null;
+    for (const it of items) { const b = BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b || b.slot !== s.id || it === cur || others.has(it.uid)) continue; const x = rate(it, s.id); if (beatQuestAutoBetter(x, best)) best = x; }
+    if (best) mine[s.id] = best.it.uid; else delete mine[s.id];
   }
   return beatQuestNormalizeLoadout({ ...(loadout || {}), [memberKey]: mine }, gear);
 };

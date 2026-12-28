@@ -318,22 +318,22 @@ const beatGearQuestEquip5 = (c, memberKey, slot, uid) => {
   if (uid) lo[memberKey] = { ...(lo[memberKey] || {}), [slot]: uid };
   return beatGearQuestPatch5(before, lo);
 };
-// おすすめで付ける(その子の5枠)。ほかの子が付けている物は取らない。点は今のおすすめと同じ(beatQuestItemScore)
-const beatGearQuestAuto5 = (c, memberKey) => {
-  const before = beatGearQuestLoadoutOf(c), lo = { ...before };
-  // 攻撃を回復に変える装備は、旧4枠と同じく手で選ぶ。今付けている物も同じ条件で比べる。
-  const items = (c && c.gear && Array.isArray(c.gear.items) ? c.gear.items : []).filter((it) => it.from === 'quest' && !beatGearBattleFx(it).healer);
-  const byUid = new Map(items.map((it) => [it.uid, it]));
+// おすすめで付ける(5枠)。決まりは4枠の beatQuestAutoEquip と同じ: 総合力がいちばん伸びる物・癒しの品も候補・良い物が無い枠は今のまま・ほかのモンスターが付けている物は取らない
+//   force … 共通の持ち物と付け方({ common })でのその1体の総合力を返す物(80-screen の beatQuestAutoForce)
+const beatGearQuestAuto5 = (c, memberKey, force = null) => {
+  const before = beatGearQuestLoadoutOf(c), lo = { ...before }, all = c && c.gear && Array.isArray(c.gear.items) ? c.gear.items : [], quest = (c && c.loadout && c.loadout.quest) || {};
+  const items = all.filter((it) => it.from === 'quest'), byUid = new Map(all.map((it) => [it.uid, it]));
   const others = new Set(Object.entries(lo).filter(([k]) => k !== memberKey).flatMap(([, v]) => Object.values(v)));
-  const mine = { ...(lo[memberKey] || {}) };
+  const mine = { ...(lo[memberKey] || {}) }, worn = { ...(quest[memberKey] || {}) };
   for (const s of BEAT_GEAR_SLOT_IDS) {
     const candidates = items.filter((it) => !others.has(it.uid) && beatGearSlotOf(it) === s);
-    // 位の付いた品がある枠は、レア度でなく数字の強さで比べる(位の高いふつうの品が、位の低い伝説より強いことがある)
+    // 総合力が同じ時の比べ方。位の付いた品がある枠は、レア度でなく数字の強さで比べる(位の高いふつうの品が、位の低い伝説より強いことがある)
     const defense = candidates.some((it) => typeof beatQuestArmorTierOf === 'function' && beatQuestArmorTierOf(it));
     const score = (it) => defense ? beatQuestItemPowerScore(it) : (typeof beatQuestItemScore === 'function' ? beatQuestItemScore(it) : 0);
-    const cur = byUid.get(mine[s]); let best = cur || null, bs = cur ? score(cur) : -1;
-    for (const it of candidates) { const sc = score(it); if (sc > bs) { best = it; bs = sc; } }
-    if (best) mine[s] = best.uid; else delete mine[s];
+    const rate = (it) => ({ it, v: (force && force({ common: { ...c, loadout: { ...c.loadout, quest: { ...quest, [memberKey]: { ...worn, [s]: it.uid } } } } })) || 0, s: score(it) });
+    const cur = byUid.get(worn[s]) || null; let best = cur ? rate(cur) : null;
+    for (const it of candidates) { if (it === cur) continue; const x = rate(it); if (beatQuestAutoBetter(x, best)) best = x; }
+    if (best && best.it !== cur) { mine[s] = best.it.uid; worn[s] = best.it.uid; } // 今の物のままの枠には触らない(ダンジョン生まれの物も残る)
   }
   lo[memberKey] = mine;
   return beatGearQuestPatch5(before, lo);
