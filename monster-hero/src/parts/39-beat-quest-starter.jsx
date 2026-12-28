@@ -167,7 +167,7 @@ const BEAT_QUEST_STARTER_CSS = `
 .mhbqs.few .mhbqs-ft{align-self:end;padding:4px 10px}.mhbqs.few .mhbqs-ft .mhg-plate{margin:0}
 }
 @container starter (min-aspect-ratio: 6/5) and (max-width: 700px){
-.mhbqs.few .mhbqs-card{grid-template-columns:minmax(0,46%) minmax(0,1fr);column-gap:6px;padding:4px}.mhbqs.few .mhbqs-card b{font-size:16px;white-space:nowrap}.mhbqs.few .mhbqs-card .sk{font-size:11px;white-space:nowrap}
+.mhbqs.few .mhbqs-card{grid-template-columns:minmax(0,46%) minmax(0,1fr);column-gap:6px;padding:4px}.mhbqs.few .mhbqs-card b{font-size:16px;white-space:nowrap}.mhbqs.few .mhbqs-card .sk{font-size:11px;line-height:1.3;white-space:nowrap}.mhbqs.few .mhbqs-card .tr{white-space:normal}
 }
 @container starter (min-aspect-ratio: 6/5){
 .mhbqs-layout{grid-template:"title guide" auto "roster choice" minmax(0,1fr)/minmax(0,1.45fr) minmax(0,1fr);padding:calc(var(--mh-sa-top,0px) + 6px) max(10px,var(--mh-sa-right,0px)) calc(var(--mh-sa-bottom,0px) + 6px) max(10px,var(--mh-sa-left,0px));align-items:center;gap:5px 10px}

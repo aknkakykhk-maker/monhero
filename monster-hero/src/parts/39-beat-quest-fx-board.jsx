@@ -42,9 +42,9 @@ const beatQuestFxRowOf = (p) => {
 //   大きさは、ためた時の成績(xq)の段で変わる。撃つ前の窓(beatQuestExSay)・本当に効く数と同じ数を出す。合体技は、合体した子の平均
 const beatQuestFxRows = (b, log) => {
   const c = log.combo ? BEAT_QUEST_COMBOS.find((x) => x.id === log.combo) : null, at = (log.team && log.team.length ? log.team : log.list.map((x) => x.i)), alive = b.members.map((m, i) => i).filter((i) => b.members[i].hp > 0 || at.includes(i));
-  const parts = c ? c.parts.map((p) => [p, at]) : log.list.flatMap((x) => { const X = beatQuestExOf(b.members[x.i].sp); return X ? [...X.parts, ...(x.best ? X.plus : [])].map((p) => [p, [x.i]]) : []; });
+  const parts = c ? c.parts.map((p) => [p, at]) : log.list.flatMap((x) => { const X = beatQuestExOf(b.members[x.i].sp); return X ? beatQuestExKept([...X.parts, ...(x.best ? X.plus : [])]).map((p) => [p, [x.i]]) : []; });
   const q = (me) => me.reduce((n, i) => n + (Number.isFinite(b.members[i].xq) ? b.members[i].xq : BEAT_QUEST_EX_RULE.bossRate), 0) / Math.max(1, me.length);
-  return parts.map(([p, me]) => { const r = beatQuestFxRowOf(beatQuestExAt(p, q(me))); if (!r) return null; const to = r.who === 'foe' ? [] : r.who === 'all' ? alive : r.who === 'mates' ? alive.filter((i) => !me.includes(i)) : r.who === 'weak' ? [] : me; return { ...r, ...(p[0] === 'relay' && me.length > 2 ? { what: '続けて撃つ仲間の技' } : {}), to }; }).filter(Boolean).slice(0, 6);
+  return parts.map(([p, me]) => { const r = beatQuestFxRowOf(beatQuestExAt(p, q(me))); if (!r) return null; const to = r.who === 'foe' ? [] : r.who === 'all' ? alive : r.who === 'mates' ? alive.filter((i) => !me.includes(i)) : r.who === 'weak' ? [] : me; if (r.who === 'mates' && !to.length) return null; /* 1体だけの時は、ほかの味方への効果を出さない */ return { ...r, ...(p[0] === 'relay' && me.length > 2 ? { what: '続けて撃つ仲間の技' } : {}), to }; }).filter(Boolean).slice(0, 6);
 };
 const BQFB_CSS = `
 .bqfb{position:fixed;inset:0;z-index:63;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:calc(12px + var(--mh-sa-top,0px)) 0 calc(12px + var(--mh-sa-bottom,0px));background:#0b0820c7;color:#fff;-webkit-user-select:none;user-select:none;touch-action:manipulation}
@@ -64,6 +64,7 @@ const BQFB_CSS = `
 .bqfb footer{height:20px;margin:0 16px;text-align:right;font-size:16px;line-height:20px;color:#ffe08a}
 .bqfb.many li{min-height:76px;padding-block:4px}.bqfb.many .fc.n1{width:46px;height:46px}.bqfb.many{gap:4px}.bqfb.many ol{gap:4px}.bqfb.many .fx strong,.bqfb.many .tn b{font-size:24px}
 .bqfb.wide{padding-inline:max(10%,var(--mh-sa-left,0px))}.bqfb.wide h3{margin-bottom:0}.bqfb.wide li{min-height:72px;padding-block:4px}.bqfb.wide .fc.n1{width:52px;height:52px}.bqfb.wide .to{flex-direction:row;min-width:190px;justify-content:flex-start;gap:8px}.bqfb.wide .fx{display:flex;align-items:center;gap:16px}
+@media(min-aspect-ratio:1/1) and (max-width:700px){.bqfb.wide{padding-inline:max(16px,var(--mh-sa-left,0px))}.bqfb.wide .to{min-width:132px}.bqfb.wide .fx{gap:10px}.bqfb.wide .fx p{flex:0 1 auto;min-width:0}.bqfb.wide .fx strong{flex:none;font-size:26px}.bqfb.wide .tn b{font-size:24px}}
 @media(max-width:350px){.bqfb li{gap:4px 6px;margin:0 4px;padding-inline:10px 14px}.bqfb .to{min-width:70px;margin-left:10px}.bqfb .fc.n1{width:52px;height:52px}.bqfb .fc.n2{width:46px;height:46px}.bqfb .fc.n3{width:34px;height:34px}.bqfb .fx p{font-size:14px}.bqfb .tn{font-size:11px;padding-left:6px}.bqfb .to div>*+*{margin-left:-22px}.bqfb .fx strong{font-size:26px}}
 @keyframes bqfbL{from{transform:translateX(-60%);opacity:0}}@keyframes bqfbR{from{transform:translateX(60%);opacity:0}}@keyframes bqfbName{from{transform:scale(1.4);opacity:0}}
 @media(prefers-reduced-motion:reduce){.bqfb *{animation:none!important}}`;

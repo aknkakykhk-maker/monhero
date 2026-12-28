@@ -2634,7 +2634,7 @@ const BEAT_QUEST_TRAVEL_CSS = `
 }
 :is([data-rhythm-hub],.mhbq-home,.mhbq-map) .mh-screen-head button{min-width:44px;min-height:44px;color:#fff3d5}
 /* 幅の狭い縦: 頭の札に「オプション」が並んでも、題を切らない(r1223-885) */
-@media (orientation:portrait) and (max-width:374px){[data-rhythm-hub]:not(.mhbh-wide) .mh-screen-head{gap:4px}[data-rhythm-hub]:not(.mhbh-wide) .mh-screen-head>button{padding-inline:6px}[data-rhythm-hub]:not(.mhbh-wide) .mh-screen-head h2{font-size:16px;letter-spacing:0}}
+@media (orientation:portrait) and (max-width:389px){[data-rhythm-hub]:not(.mhbh-wide) .mh-screen-head{gap:4px}[data-rhythm-hub]:not(.mhbh-wide) .mh-screen-head>button{padding-inline:6px}[data-rhythm-hub]:not(.mhbh-wide) .mh-screen-head h2{font-size:16px;letter-spacing:0}}
 @media (orientation:portrait) and (max-width:345px){[data-rhythm-hub]:not(.mhbh-wide) .mh-screen-head h2{font-size:13px}[data-rhythm-hub]:not(.mhbh-wide) .mh-screen-head>.mh-button{padding-inline:4px!important}}
 [data-rhythm-hub] .mhbh-stage{border:0;border-radius:3px;box-shadow:none}
 [data-rhythm-hub] .mhbh-stage>.camp-land{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;pointer-events:none}

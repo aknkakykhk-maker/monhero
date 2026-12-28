@@ -44,7 +44,7 @@ const BEAT_QUEST_ACT_CSS = `
 [data-bq-act^="drum"] b{transform-origin:50% 100%;animation:bqHop .5s .35s 3 cubic-bezier(.3,.7,.4,1) both}[data-bq-act="drumHide"] b{animation:bqHop .5s .35s 2 cubic-bezier(.3,.7,.4,1),bqHide .35s 1.6s ease-in both}
 [data-bq-act] .road{position:absolute;width:160cqw;height:160cqw;left:-57.6cqw;top:calc(100cqh - 156cqw);background:url(images/story-bg/bq_field_gate.webp) 0 0/100% 100%}
 [data-bq-act^="peek"] b{animation:bqPeekTwo 1.8s var(--wait) both}[data-bq-act="peekFar"] b{filter:brightness(.16);animation:bqPeek 1.7s .8s infinite both}
-[data-bq-act] .foot{position:absolute;left:4%;bottom:7%;width:min(62%,330px);height:auto;aspect-ratio:200/126}[data-bq-act] .foot[data-wide]{left:12px;bottom:14%;width:calc((100cqw - 28rem)/2 - 10px)}[data-bq-act] .foot>g{animation:bqFoot .3s calc(.2s + var(--i)*.2s) both}
+[data-bq-act] .foot{position:absolute;left:4%;bottom:7%;width:min(62%,330px);height:auto;aspect-ratio:200/126}[data-bq-act] .foot[data-wide]{left:12px;bottom:14%;width:calc((100cqw - var(--bq-sw,28rem))/2 - 10px)}[data-bq-act] .foot>g{animation:bqFoot .3s calc(.2s + var(--i)*.2s) both}
 [data-bq-stand] .mon[data-hop]{animation:bqHop .5s calc(${BEAT_QUEST_HOP_AT}ms + var(--hop)*${BEAT_QUEST_HOP_STEP}ms) cubic-bezier(.3,.7,.4,1) both}
 [data-bq-stand] .mon[data-dash]{animation:bqDash .42s .1s cubic-bezier(.2,.9,.3,1.15) both}[data-bq-stand] .mon[data-back]{animation:bqBack 2s ease-in-out both}
 @keyframes bqHop{0%,100%{transform:none}14%{transform:scale(1.07,.9)}46%{transform:translateY(-17%) scale(.96,1.05)}80%{transform:scale(1.07,.92)}}
