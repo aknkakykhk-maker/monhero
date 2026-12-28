@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-13:50 JST 確認 · 12月28日
+14:10 JST 確認 · 12月28日
 
 ## 最新状況（以下の過去の記録より優先）
+- **14:10 JST（12/28、14:13照合）**：main `e5bd9549` [#11265 Pages 52226844344](https://github.com/aknkakykhk-maker/monhero/actions/runs/52226844344) 成功。正月イベント [#11263](https://github.com/aknkakykhk-maker/monhero/pull/11263) 候補 `c6a74a91` [CI 52221148265](https://github.com/aknkakykhk-maker/monhero/actions/runs/52221148265) 失敗、窓口側再検査待ち。時刻またぎ検査コードの追加は確認済みだが最終合格・実機は未確認。新規依頼・返信なし。ぽっけのモンヒロ制作残0、別件あつ～るは合格済み修正版の配信確認中。
 - **13:50 JST（12/28）照合**：main `e5bd9549` [#11265](https://github.com/aknkakykhk-maker/monhero/pull/11265) ビークエの曲のくじをshort優先にしKanon shortを追加。[Pages 52226844344](https://github.com/aknkakykhk-maker/monhero/actions/runs/52226844344) 実行中。先行モンビー曲Kanon [#11264 Pages 52223939976](https://github.com/aknkakykhk-maker/monhero/actions/runs/52223939976) 成功、事件簿ED制作とは別。正月イベント [#11263](https://github.com/aknkakykhk-maker/monhero/pull/11263) は未マージ。窓口がぽっけの時刻またぎ提案を `tools/boot/newyear-omikuji-warm-check.js` に反映し、開いたまま開始・終了・1回の受取などの検査コードを確認。最終実行結果と実機は別。新依頼・返信なし、モンヒロ制作残0/稼働0（別件あつ～る修正2担当）。
 - **13:10 JST（12/28）予定枠照合**：main `50eb8981` [#11260](https://github.com/aknkakykhk-maker/monhero/pull/11260) [Pages 52219911579](https://github.com/aknkakykhk-maker/monhero/actions/runs/52219911579) 成功。短い縦画面でも大技の予告を消さない修正と検査資料を確認。通常公開印は切、実機未確認。新規窓口依頼・返信なし。正月素材は納品済み、窓口候補の組み込み・時刻またぎ追加点検は別。ぽっけ制作残0、稼働0、追加決裁なし。
 - **12:50 JST（12/28）予定枠照合**：main `197f965d` 不変。正月イベント候補 [claude/newyear-omikuji-1228](https://github.com/aknkakykhk-maker/monhero/tree/claude/newyear-omikuji-1228) に新年立ち絵64・顔64 WebPを差分で確認。回想・位置合わせ完了の記録あり、main・配信・実機は未確認。窓口に[時刻またぎの追加点検](requests/pokke-newyear-warm-boundary-qa-20261228.md)（開いたまま開始・終了、既存セーブ・回想・WebKit復帰。未検証であり不具合認定ではない）を共有済。モンヒロ側ぽっけ制作残0、稼働0（別件あつ～る作業中）。追加決裁なし。
