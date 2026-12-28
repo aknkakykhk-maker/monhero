@@ -5,8 +5,8 @@
 | 仕事 | いま |
 | --- | --- |
 | A. 受け取りの記録 #11276 | 本番(20:26)で検査まで通った。完了 |
-| C. 回した横 #11278 | CI と点検の返事しだいで main へ |
-| B. 戦利品の画面 | 窓口OK。#11278 の後に PR |
+| C. 回した横 #11278 | 本番(22:38)。完了 |
+| B. 戦利品の画面 #11284 | 点検は条件つきOK。CI が全部成功したら main へ |
 
 ## 分かった事
 - 立ち絵は、武器を持った絵が焼き上がると差し替わる(大きさも変わる)。測る検査は `beatQuestArtQueue` が空になるまで待つ
@@ -19,3 +19,17 @@
 - 効果音は仮(bit-note・きらめき・crit-ring)。ネイロくんの担当に聞く
 - 修行・クリア済みの話・今週のボスの終わりの戦利品は、選ばずに閉じると今も消える(注意書きあり・窓口の判断)
 - `beat-quest-turn-shots` `guide-shots` `story-flow-shots` は、入口の作り替えの後、入口の所で止まる
+
+## 次の「通し点検」で直す小さい物(見た目は、直す前後の写真を窓口へ)
+1. 横568x320 のカードで「草原渡りの外/套」と1字だけ折れる
+   - 場所: `39-beat-quest-loot.jsx` の `BEAT_QUEST_LOOT_CSS`、`@container bqlo (min-aspect-ratio:1/1) and (max-height:300px)` の `.bqlo-card .nm`(名前は `beatQuestNmCut`)
+   - 見込み: 7字以上に付く `data-long` の時だけ、この大きさで字を12px・字の間を詰める。`beat-quest-loot-fit-check` に「1字だけの行が無い」を足す
+2. 横568x320 で持ち物が上限の時、紙の▲の数字が、隣の顔と紙の右の端に付く
+   - 場所: 同じ CSS の、`max-height:350px` の `.bqlo-paper:has(.msg)` の `ul`・`li`・`.sc .bqk-d`
+   - 見込み: `ul` の間を広げ、顔を20px・数字を12px にする。入らなければ、仲間を1行に並べるのをやめて2行に。検査は `.sc` の字と、隣の `.who`・紙の右の端との間を見る
+3. 話を終えた画面で持ち物が上限の時、「持ち物を減らす」が無い
+   - 場所: `80-screen-rhythm-quest.jsx` の `BeatQuestRunResultBody` の `<BeatQuestLoot …>`。`onDiscard` を渡していない(戦いの中は `39-beat-quest-battle.jsx` で `setGearOpen(true)` を渡している)
+   - 見込み: 戦いの中と同じ装備の窓を、この画面からも開く。CSS は3つのボタンの形にもう対応している。大きくなるなら、紙の理由の文に「閉じても、研究所で減らした後に選べます」を足す(初めて進めている話だけ。ほかは閉じると消える)
+4. 検査 `beat-quest-turned-same-check.js`: 重い台で「[data-beat-quest-howto-open] が無い」「t:閉じる が無い」と1回だけ赤になる
+   - 場所: `walk` の中。押す物を1度だけ探している
+   - 見込み: 出るまで最大10秒待ってから押す
