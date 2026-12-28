@@ -6,11 +6,13 @@
 // ・保存は増やさない。途中でやめると、読んでいた所は G-21 のまま残り、「つづきから」でもう一度流れる
 const XMAS_NOVEL_ED = Object.freeze({
   scene: 'END-G', row: 'G-21', dir: 'novel-ed/',
-  v: 'cf744f3a3230', // novel-ed/ の中身の印。直したら node tools/novel/xmas-novel-ed-check.js --write
+  v: '85e661c4bd8b', // novel-ed/ の中身の印。直したら node tools/novel/xmas-novel-ed-check.js --write
   song: 'audio/bgm-kanon.mp3',
   head: 2.023, // ゲームの曲は、EDの時間割りを作った音源より頭が 2.023 秒長い(波形で照合・tools/novel/xmas-novel-ed-check.js)
   end: 311.88, // novel-ed/timeline.json の duration と同じ
 });
+// 流れている間は「触っているのと同じ」にする間隔。遠征と裏クイックの3倍は、最後に触れてから3分で1倍へ戻る(EDは5分12秒)
+const XMAS_NOVEL_ED_TOUCH_MS = 10 * 1000;
 const xmasNovelEdNear = (script, scene) => script === XMAS_NOVEL_SCRIPT && !!scene && scene.id === XMAS_NOVEL_ED.scene;
 const xmasNovelEdDue = (script, scene, row) => xmasNovelEdNear(script, scene) && !!row && row.id === XMAS_NOVEL_ED.row;
 // 決め台詞を言う探偵。読んでいる道の印(f_A1)で決める。結末だけを見返す時は印が無いので、いちばん最近に読んだ道の印を使う(読むだけ・保存は変えない)
@@ -49,20 +51,22 @@ const XmasNovelEd = ({ flags, onDone }) => {
   const overRef = useRef(false);
   const finish = () => { if (overRef.current) return; overRef.current = true; doneRef.current(); };
   useEffect(() => {
-    let alive = true, player = null;
+    let alive = true, player = null, song = null;
+    // 止めている間・裏へ回っている間は、曲が paused になるので数えない
+    const beat = setInterval(() => { if (song && !song.paused && !song.ended && !document.hidden) xmasNovelPresence.touchedAt = Date.now(); }, XMAS_NOVEL_ED_TOUCH_MS);
     setState('load');
     xmasNovelEdLoad().then((tool) => {
       if (!alive || !box.current) return;
       player = tool.mount(box.current, {
         ending: XMAS_NOVEL_ED.scene, after: XMAS_NOVEL_ED.row, flags,
         baseURL: XMAS_NOVEL_ED.dir, version: XMAS_NOVEL_ED.v,
-        openSong: () => Audio_.openFilmSong(XMAS_NOVEL_ED.song, { head: XMAS_NOVEL_ED.head, end: XMAS_NOVEL_ED.end }),
+        openSong: () => (song = Audio_.openFilmSong(XMAS_NOVEL_ED.song, { head: XMAS_NOVEL_ED.head, end: XMAS_NOVEL_ED.end })),
         onFinish: finish,
       });
       if (!player) throw new Error('ed');
       setState('on');
     }).catch(() => { if (alive) setState('fail'); });
-    return () => { alive = false; if (player) player.destroy(); };
+    return () => { alive = false; clearInterval(beat); if (player) player.destroy(); };
   }, [tries]);
   // 5分のあいだ触らないので、画面が消えないようにする(できる端末だけ)。別のアプリへ行くと外れるので、戻ったら取り直す
   useEffect(() => {
