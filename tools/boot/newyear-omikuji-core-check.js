@@ -15,7 +15,7 @@ const store = { value: undefined, broken: false, closed: false, full: false, wri
 const ctx = vm.createContext({ console, React: { useState() {}, useEffect() {} }, RHYTHM_EVENT_POINT_SHOP_OFFERS: [], isStorageWriteBlocked: () => false,
   storeGet: async (k, def) => { if (store.closed) throw new Error('閉じている'); if (store.broken) return vm.runInContext("JSON.parse('{こわれた')", ctx); return store.value === undefined ? def : JSON.parse(store.value); },
   storeSet: async (k, v) => { store.writes++; if (store.full) return false; store.value = JSON.stringify(v); return true; } });
-vm.runInContext(`${core}\nglobalThis.N={newyearMissionNote,NEWYEAR_2027,NEWYEAR_FORTUNES,newyearFortuneOf,newyearOpenAt,newyearRoll,setNewyearSaved,loadNewyearSave,drawNewyearFortune,newyearRateAt,newyearBeatCampaignAt,newyearShownGain,newyearSentMissions,get saved(){return newyearSaved}};`, ctx);
+vm.runInContext(`${core}\nglobalThis.N={newyearFriendSend,newyearFriendRead,newyearFriendFortune,newyearMissionNote,NEWYEAR_2027,NEWYEAR_FORTUNES,newyearFortuneOf,newyearOpenAt,newyearRoll,setNewyearSaved,loadNewyearSave,drawNewyearFortune,newyearRateAt,newyearBeatCampaignAt,newyearShownGain,newyearSentMissions,get saved(){return newyearSaved}};`, ctx);
 vm.runInContext(`${missions}\nglobalThis.M={missionDefsAt,normalizeMissions,missionValue,setMissionRenewMark,reconcileMonthlyMissionCompletions,DAILY_RANDOM_MAIN,WEEKLY_RANDOM_MAIN,missionWeeklyPeriod};`, ctx);
 const A = read('data/assistants.js'), N = ctx.N, M = ctx.M, at = (t) => Date.parse(`${t}+09:00`), IDS = N.NEWYEAR_FORTUNES.map((f) => f.id), T = at('2027-01-02T12:00:00');
 M.setMissionRenewMark({ at: 0, daily: '-', weekly: '-', monthly: '-' });
@@ -102,6 +102,16 @@ M.setMissionRenewMark({ at: 0, daily: '-', weekly: '-', monthly: '-' });
   }
   N.setNewyearSaved({ fortune: 'daikichi', at: 1, sent: ['weekly:2026-12-28:weekly_enhance'] });
   check('引く前に受け取った物は、受け取った時の見え方のまま', (() => { const m = M.missionDefsAt('weekly', T).find((x) => x.id === 'weekly_enhance'); return m.target === 10 && !m.newyear; })());
+  // ⑨ フレンドに見せる運勢(社長 r1226-382)。34-friends-api.jsx の受け取りも本物で
+  const FR = ctx.N; N.setNewyearSaved({ fortune: 'kichi', at: 1 });
+  check('見せる人・期間中だけ送る', JSON.stringify(FR.newyearFriendSend(true, T)) === '["2027","kichi"]' && FR.newyearFriendSend(false, T) === null && FR.newyearFriendSend(true, at('2027-01-08T04:00:00')) === null);
+  reset(); check('引いていない人は送らない', FR.newyearFriendSend(true, T) === null);
+  for (const id of IDS) check(`${id} を受け取れる`, FR.newyearFriendRead(['2027', id]) === id);
+  for (const v of [undefined, null, '', 'daikichi', {}, [], ['2027'], ['2026', 'kichi'], ['2027', '大吉'], ['2027', '<b>x</b>'], ['2027', 'toString'], ['2027', 7], ['2027', ['kichi']], ['2027', 'kichi', 1], { 0: '2027', 1: 'kichi', length: 2 }]) check(`知らない値は空: ${JSON.stringify(v)}`, FR.newyearFriendRead(v) === '');
+  check('画面に出すのは期間中だけ', FR.newyearFriendFortune({ ny: 'kichi' }, T).name === '吉' && FR.newyearFriendFortune({ ny: 'kichi' }, at('2027-01-08T04:00:00')) === null && FR.newyearFriendFortune(null, T) === null && FR.newyearFriendFortune({}, T) === null);
+  const api = read('src/parts/34-friends-api.jsx'), take = (a, b) => api.slice(api.indexOf(a), api.indexOf(b, api.indexOf(a)));
+  check('送るのは records の ny だけ・見せる設定に従う', api.includes('ny: typeof newyearFriendSend === \'function\' ? newyearFriendSend(show) : null') && (api.match(/summary\.ny/g) || []).length === 2 && take('const sbUpsertFriendProfile', '// 端末ごとのプレイ時間').includes('{ ny: summary.ny }'));
+  check('ランキングの送信には入らない', !/newyear|\bny:/.test(read('src/parts/26-supabase.jsx')));
   // ⑧ 助手の身長の順(社長 r1226-381)。頭のてっぺんも、寄りの絵の目の高さも、この順。測りは本物の絵と合う
   const fig = A.slice(A.indexOf('const ASSISTANT_STATURE'), A.indexOf('// いま着ている服の名前')); vm.runInContext(`${fig}\nglobalThis.F={ASSISTANT_STATURE,ASSISTANT_FIGURE_MARKS,assistantFigureBox};`, ctx);
   const order = ['erubin', 'sorashido', 'kyuko', 'atsu', 'kiki', 'mua', 'momosuke'], desc = (l) => l.every((v, i) => !i || v < l[i - 1] - 8);

@@ -6872,6 +6872,7 @@ function MonsterHeroGame() {
   const newyearDrawn = () => {
     const reconciled = reconcileMonthlyMissionCompletions(missionsRef.current);
     missionsRef.current = reconciled; setMissions(reconciled); void storeSet('mh_missions', reconciled, false);
+    setFriendSpotTick(t => t + 1); // フレンドに見せる運勢を1回送る(いつもの送信。間隔の下限も同じ)
   };
   // ソラシドの加入のお話を見たら、マーケットにカード「ソラシド」が並ぶ(data/breeder.js の sorashidoCardOnSale。公開の印 assistantSorashido も要る)。
   // お話を流すのは上の加入のお話の所

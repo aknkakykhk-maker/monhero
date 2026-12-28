@@ -142,6 +142,15 @@ const newyearMissionNote = (m, left = 0) => (m && m.newyear ? `お正月: ${m.ne
 // 引く時に、もう受け取り終えていたミッションの印(mh_missions を読むだけ)
 const newyearSentMissions = (state) => [['daily', state.sentDaily, state.dailyPeriod], ['weekly', state.sentWeekly, state.weeklyPeriod], ['monthly', state.sentMonthly, state.monthlyPeriod]]
   .flatMap(([type, ids, period]) => (Array.isArray(ids) ? ids : []).map(id => `${type}:${period}:${id}`));
+// ---- フレンドに見せる運勢(2026-12-28 社長 r1226-382「引いたおみくじは期間中フレンドから見れるようにしといて」) ----
+// いつものプロフィールの送信の records に ny: ['2027', 運勢の id] を1つ足すだけ(34-friends-api.jsx)。倍率・時刻・ほかの記録は送らない。ランキングには送らない
+//   送るのは「いまの状態をフレンドに見せる」が入の人・期間中・引いた人だけ。切にすると、次の送信で前の分も消える
+const NEWYEAR_FRIEND_TAG = '2027';
+const newyearFriendSend = (show, nowMs = Date.now()) => { const f = show ? newyearFortuneAt(nowMs) : null; return f ? [NEWYEAR_FRIEND_TAG, f.id] : null; };
+// 受け取った物は、期間の印と7種類のどれかが合う時だけ運勢の id にする。ほかは空(古い版の人・見せない人・まだ引いていない人は区別できないので、画面には何も出さない)
+const newyearFriendRead = (raw) => (Array.isArray(raw) && raw.length === 2 && raw[0] === NEWYEAR_FRIEND_TAG && typeof raw[1] === 'string' && newyearFortuneOf(raw[1]) ? raw[1] : '');
+// 画面に出す運勢(期間中だけ)。records … friendsNormalizeRecords を通した物
+const newyearFriendFortune = (records, nowMs = Date.now()) => (records && records.ny && newyearOpenAt(nowMs) ? newyearFortuneOf(records.ny) : null);
 // バフの表(運勢の画面・ヘルプ・助手のおしゃべりが同じ行を使う)。[名前, 強さ, 説明]
 const newyearBuffRows = (f) => [
   ['モンヒロビート', `${f.beat}倍`, 'ビートPと、曲で遠征にたまる周'],

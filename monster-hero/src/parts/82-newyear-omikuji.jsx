@@ -92,6 +92,10 @@ const NEWYEAR_CSS = `
   .nyo-buffs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;grid-template-rows:auto repeat(3,minmax(44px,1fr)) auto}
   .nyo-buffs h2,.nyo-note{grid-column:1/3}
 }
+/* フレンドの画面 */
+.nyf-tag{display:inline-flex;align-items:center;height:18px;margin-right:6px;padding:0 4px;vertical-align:-3px;background:url("images/newyear/washi.webp") center/200px;box-shadow:0 1px 2px rgba(0,0,0,.6)}
+.nyf-paper.nyf-paper{flex-direction:row;gap:12px;width:100%;max-width:300px;margin:4px auto;padding:14px 30px;border-image-width:30px;text-align:left}
+.nyf-paper small{display:block;color:#a32a21;font-size:11px;font-weight:900}.nyf-paper b{display:block;font-size:13px;font-weight:900;line-height:1.4}
 /* ホームの帯 */
 .mh-home-newyear{position:relative;display:flex;align-items:center;gap:8px;overflow:hidden;width:100%;height:100%;padding:3px 12px 3px 8px;border:2px solid;border-image:linear-gradient(180deg,#fff0bd,#d9a441 45%,#8a5a17 55%,#e9c268) 1;background:linear-gradient(90deg,rgba(74,18,12,.96) 0 62%,rgba(74,18,12,.5) 82%,rgba(74,18,12,.1)),url("images/story-bg/newyear_approach.webp") 50% 34%/cover;color:#fff;text-align:left}
 .mh-home-newyear:active{transform:translateY(1px)}
@@ -249,5 +253,19 @@ function NewyearHomeBand({ onOpen, tabIndex }) {
   return <button type="button" className="mh-home-newyear" data-home-newyear={f ? f.id : 'ready'} tabIndex={tabIndex} onClick={onOpen} aria-label={f ? `お正月のバフを見る 運勢は${f.name}` : 'お正月のおみくじを引く'}>
     {f && <span className="f"><NewyearFortuneMark fortune={f} row/></span>}
     <span className="min-w-0"><b>{f ? 'お正月のバフ' : 'おみくじを引く'}</b><small>{NEWYEAR_2027.endLabel} まで</small></span></button>;
+}
+// フレンドの一覧の名前の横の小さな運勢・プロフィールのおみくじの紙(75-screen-friends.jsx)。期間中だけ・運勢が届いている人だけ
+function NewyearFriendTag({ records, now }) {
+  const f = newyearFriendFortune(records, now);
+  if (!f) return null;
+  ensureNewyearCss();
+  return <span className="nyf-tag" data-friend-newyear={f.id}><NewyearFortuneMark fortune={f} height={13} row/></span>;
+}
+function NewyearFriendPaper({ records, now }) {
+  const f = newyearFriendFortune(records, now);
+  if (!f) return null;
+  ensureNewyearCss();
+  return <div className="nyo-paper nyf-paper" data-friend-newyear-paper={f.id}><NewyearFortuneMark fortune={f} height={34} row/>
+    <span><small>お正月のおみくじ</small><b style={JA_LABEL_STYLE}>{jaWrap(NEWYEAR_2027_RESULTS[f.id].word)}</b></span></div>;
 }
 // ===== お正月イベントの画面ここまで =====
