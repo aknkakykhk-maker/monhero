@@ -197,15 +197,17 @@ const BEAT_QUEST_GUIDE_KEEP = Object.freeze([
 const BEAT_QUEST_GUIDE_KEEP_DIALOG = Object.freeze([{ sel: '.mh-msheet-hd,p,dl,h2,h3,button,img,small,li', w: 4 }]); // 窓の中を指す時は、窓の文と絵とボタン
 const beatQuestGuideKeep = (el, tap = false) => {
   const dlg = el.closest('[role="dialog"]'), scene = el.closest('.mhqs,[data-bq-plain]') /* 技の場面を指す時は、後ろに隠れている戦いの画面の物を数えない */, out = [], sn = (v) => Math.round(v / 6) * 6; // 息づかいの小さな動きで置き直さない
-  (dlg ? BEAT_QUEST_GUIDE_KEEP_DIALOG : BEAT_QUEST_GUIDE_KEEP).filter((k) => !k.tap || tap).forEach((k) => (dlg || document).querySelectorAll(k.sel).forEach((x) => {
+  (dlg ? BEAT_QUEST_GUIDE_KEEP_DIALOG : BEAT_QUEST_GUIDE_KEEP).filter((k) => !k.tap || tap).forEach((k) => beatQuestGuideFind(k.sel).filter((x) => !dlg || dlg.contains(x)).forEach((x) => {
     if (x === el || x.contains(el) || el.contains(x) || out.length >= 60 || (scene && !scene.contains(x))) return;
     const r = beatQuestCoachRectOf(x); if (r.width > 4 && r.height > 4) out.push({ l: sn(r.left), t: sn(r.top), r: sn(r.right), b: sn(r.top + r.height * (k.head || 1)), w: k.w });
   }));
   return out;
 };
+// 案内の指す物を探す。:has() を知らない古い Android(Chrome 104 まで)では探せずに止まるので、その案内だけ出さない
+const beatQuestGuideFind = (sel) => { try { return [...document.querySelectorAll(sel)]; } catch (_) { return []; } };
 const beatQuestTutorialTarget = (sel, stepId, tapSel, full = false) => {
   if (typeof document === 'undefined') return null;
-  for (const el of document.querySelectorAll(sel)) {
+  for (const el of beatQuestGuideFind(sel)) {
     const r = el.getBoundingClientRect(); if (!(r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < window.innerHeight)) continue;
     // 演出などの上に重なった物に隠れていたら指さない(案内の枠と吹き出しは押せない作りなので、下の物が拾える)
     const x = Math.max(1, Math.min(window.innerWidth - 2, r.left + r.width / 2)), y = Math.max(1, Math.min(window.innerHeight - 2, r.top + Math.min(r.height / 2, 24)));
@@ -216,7 +218,7 @@ const beatQuestTutorialTarget = (sel, stepId, tapSel, full = false) => {
     // 結果の戦利品: 囲みは、送れる本文の見えている所まで。下の「受け取らない」を囲まない
     const pane = stepId === 'drops' ? el.closest('.mhbq-body') : null, box = pane ? beatQuestCoachRectOf(pane) : null;
     if (box) { const top = Math.max(shown.top, box.top), bottom = Math.min(shown.bottom, box.bottom); if (bottom - top > 24) shown = { left: shown.left, right: shown.right, width: shown.width, top, bottom, height: bottom - top }; }
-    return { left: shown.left, top: shown.top, width: shown.width, height: shown.height, bottom: shown.bottom, right: shown.right, keep: full ? beatQuestGuideKeep(el, !!tapSel) : null, turned: beatQuestCoachRotated(), head: beatQuestCoachHead(), at: typeof tapSel === 'string' && document.querySelector(tapSel) ? beatQuestCoachRectOf(document.querySelector(tapSel)) : null, el, go: el.getAttribute('data-beat-quest-go') || '', name: el.getAttribute('data-tech-name') || '', dlg: !!el.closest('[role="dialog"]'), hd: beatQuestCoachSheetHead(el, beatQuestCoachHead()) };
+    return { left: shown.left, top: shown.top, width: shown.width, height: shown.height, bottom: shown.bottom, right: shown.right, keep: full ? beatQuestGuideKeep(el, !!tapSel) : null, turned: beatQuestCoachRotated(), head: beatQuestCoachHead(), at: typeof tapSel === 'string' && beatQuestGuideFind(tapSel)[0] ? beatQuestCoachRectOf(beatQuestGuideFind(tapSel)[0]) : null, el, go: el.getAttribute('data-beat-quest-go') || '', name: el.getAttribute('data-tech-name') || '', dlg: !!el.closest('[role="dialog"]'), hd: beatQuestCoachSheetHead(el, beatQuestCoachHead()) };
   }
   return null;
 };
