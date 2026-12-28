@@ -131,7 +131,8 @@ const FINGERS = () => {
       await page.waitForTimeout(1500); const ids = await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-loot]')].map((x) => x.dataset.beatQuestLoot));
       for (const id of [...new Set([ids[0], ids[ids.length - 1]])]) { await page.evaluate((x) => document.querySelector(`[data-beat-quest-loot="${x}"]`).click(), id); await page.waitForTimeout(1700); }
       await page.evaluate(() => document.querySelector('[data-beat-quest-loot-take]').click()); at = 1;
-      for (let i = 0; i < 200 && !(await page.evaluate(() => { const b = BEAT_QUEST_STORE.get().battle, s = document.querySelector('[data-event-story]'); if (s) ([...s.querySelectorAll('button')].find((x) => /^スキップ/.test(x.innerText.trim())) || s).click(); return !!b && !b.over && !document.querySelector('[data-event-story],[data-beat-quest-cut]'); })); i++) await page.waitForTimeout(100);
+      await page.waitForTimeout(1800); await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-battle] button')].find((x) => x.offsetParent && /次の戦い/.test(x.textContent))?.click());
+      for (let i = 0; i < 200 && !(await page.evaluate(() => { const b = BEAT_QUEST_STORE.get().battle, s = document.querySelector('[data-event-story]'); if (s) ([...s.querySelectorAll('button')].find((x) => /^スキップ/.test(x.innerText.trim())) || [...s.querySelectorAll('button')].pop() || s).click(); return !!b && !b.over && !document.querySelector('[data-event-story],[data-beat-quest-cut]'); })); i++) await page.waitForTimeout(100);
       await page.waitForTimeout(2000);
     }
     same = at ? 'played' : '戦利品まで進まなかった'; if (!at) await page.screenshot({ path: OUT.replace(/\.mp4$/, '-stop.png') });

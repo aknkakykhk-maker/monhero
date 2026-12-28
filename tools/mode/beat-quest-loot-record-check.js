@@ -52,7 +52,7 @@ require('./lib/beat-quest-battle-page')(async ({ page, ev, wait, fresh, must, sh
   await ev(() => { window.__old = BEAT_QUEST_STORE.get().battle; }); await take(A[0]); await next(); const n4 = await bag(); await win(B); await settle(); r = await rec(); must(r.at === 'done' && r.step === 1 && r.drop?.join() === B.join(), '話の終わり: 続きは無くなり、終わりの戦利品の候補を覚える');
   // 選ばずに閉じた: 地図を開くと、選ぶ所から。経験値・話の進み・ほかの保存は変わらない
   const others = () => ev(() => JSON.stringify(Object.keys(localStorage).filter((x) => x.startsWith('mh_beat_quest_') && x !== 'mh_beat_quest_resume_v1').sort().map((x) => [x, localStorage.getItem(x)])));
-  const back = () => ev(async () => { await BEAT_QUEST_STORE.update(() => ({ battle: null, last: null })); return beatQuestResumeLootGo(await beatQuestStoryLoad()); });
+  const back = async () => { await ev(() => BEAT_QUEST_STORE.update(() => ({ battle: null, last: null }))); await wait('[data-beat-quest-map]').catch(() => {}); for (let i = 0; i < 20; i++) { if (await run()) return true; await page.waitForTimeout(100); } return false; }; // 地図が開くと、画面が自分で組み直す
   await ev(() => beatQuestStoryMark('cleared', 10)); const had = await others(), last = await run();
   must(await back() && ((q) => q.drop.join() === B.join() && !q.taken && q.seed === last.seed && q.exp === last.exp)(await run()), '選ばずに閉じても、次に開くと同じ候補を選ぶ所から'); await wait('[data-beat-quest-loot-ready]');
   must(!(await ev(() => !!document.querySelector('[data-beat-quest-grow],[data-beat-quest-result-reload-note]'))) && await others() === had && await bag() === n4, '経験値の場面と、消える注意は出ない・ほかの保存は変わらない'); await shot('resume-end');

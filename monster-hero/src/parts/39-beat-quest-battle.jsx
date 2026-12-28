@@ -2984,7 +2984,7 @@ const BEAT_QUEST_POLISH_CSS = `
 /* 止めて説明する間は、もう見せ終えた「撃破!」を外す(指している CRITICAL! に重なる) */
 .mhqs[data-held] .ko-stamp{visibility:hidden}
 body[data-bq-scene-over] [data-beat-quest-coach]:not([data-hold]) :is(.mhbq-coach-ring,.mhbq-coach-bubble){visibility:hidden}
-[data-bq-scene-wait="over"] .bqv-panel,[data-bq-scene-wait="over"] .bqv-panel *{visibility:hidden}
+[data-bq-scene-wait="over"] .bqv-panel:not(.bqlop),[data-bq-scene-wait="over"] .bqv-panel:not(.bqlop) *{visibility:hidden}
 .mhqs.bqx .bqp-hurt .ouch{animation:none}
 /* 動く背景: 空の雲をゆっくり流し、手前を少しずらす。止まった一枚絵に見せない */
 @keyframes bqpSky{from{transform:translate3d(-3.5%,0,0) scale(1.05)}to{transform:translate3d(3.5%,-.6%,0) scale(1.05)}}
@@ -3278,7 +3278,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   const ending = React.useRef(false), sceneDone = () => { if (b.over && b.run && b.run.ended) { if (ending.current) return; ending.current = true; void beatQuestCut({ back: true, quick: !!b.run.lap }, sceneClose); return; } sceneClose(); };
   const sceneClose = () => { BEAT_QUEST_SCENE_SEEN.key = sceneKey; exFresh.current = false; setScene(false);
     if (b.over && b.run && b.run.ended) { BEAT_QUEST_TURN_LIVE.back = false; if (typeof BEAT_QUEST_SCENE_SEEN.onEnd === 'function') BEAT_QUEST_SCENE_SEEN.onEnd(); return; } // 遠征の終わり: 合計の札は結果の画面が出す
-    if (!beatQuestPolishOn() && !sceneEx) setTotal(true); if (BEAT_QUEST_TURN_LIVE.back) { BEAT_QUEST_TURN_LIVE.back = false; setEntering(true); } };
+    if (!beatQuestPolishOn() && !sceneEx) setTotal(true); if (BEAT_QUEST_TURN_LIVE.back) { BEAT_QUEST_TURN_LIVE.back = false; if (!lootWait) setEntering(true); /* 戦利品を選ぶ時は、もう並びが替わっているので、左右から戻さない */ } };
   const notesReady = !!(now && !b.over && !sceneWant && !scene && !total && !charge);
   React.useLayoutEffect(() => { beatQuestSetChoosing(notesReady); return () => beatQuestSetChoosing(false); }, [notesReady]); // 技を選ぶ間だけ、戦いの曲を演奏と同じ大きさに
   // 次の演奏の曲を先に読む。技の場面の間は取り寄せだけ、選ぶ画面になったら広げる
@@ -3307,11 +3307,14 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   const effectKnob = (info) => notesReady ? <button type="button" className="bqv-notes-btn" data-bq-battle-effect aria-haspopup="dialog" onClick={(e) => showNote(e, { kind: 'effect', ...info })}>効果</button> : null;
   // 戦利品を選ぶ間。倒した時の場面と合計が終わってから出す
   const lootWait = !!(b.over && run && Array.isArray(run.drop) && run.drop.length && !run.dropTaken), lootOn = lootWait && !sceneWant && !scene && !total && !again;
+  // 場面が画面を覆っている間に、下の画面を先に戦利品の並びへ替える(場面が消える時に、前の並びや空の板を見せない)。覆わない短い出し方では替えない
+  const [lootPre, setLootPre] = React.useState(''), lootUnder = lootOn || (lootWait && scene && lootPre === sceneKey);
+  React.useEffect(() => { if (!lootWait || !scene || beatQuestFxLen() === 'none') return undefined; const t = setTimeout(() => setLootPre(sceneKey), 600); return () => clearTimeout(t); }, [lootWait, scene, sceneKey]);
   const overTitle = b.over === 'win' ? `${b.foe.name} 撃破!` : b.over === 'time' ? `${b.foe.name}に逃げられた` : `パーティが倒れた(${(run ? run.step : 0) + 1}戦目)`;
   const panel = lapUi.view ? <BeatQuestLapPanel b={b} st={st} view={lapUi.view} knobs={knobs} busy={lapUi.busy} bad={lapUi.bad} onStop={lapUi.stop} onPlayBoss={lapUi.playBoss} onAutoBoss={lapUi.autoBoss} onNext={lapUi.next} onMap={lapUi.map} /> : (
-    <div className={`bqv-panel${lootOn ? ' bqlop' : ''}`}>
-        {lootOn ? (
-          <BeatQuestLoot key={`${run.seed}|${run.step}`} st={st} run={run} adventure={!!(run.story || run.train)} title={overTitle} blocked={(id) => beatQuestLootNo(st, run, id)}
+    <div className={`bqv-panel${lootUnder ? ' bqlop' : ''}`}>
+        {lootUnder ? (
+          <BeatQuestLoot key={`${run.seed}|${run.step}`} hold={!lootOn} st={st} run={run} adventure={!!(run.story || run.train)} title={overTitle} blocked={(id) => beatQuestLootNo(st, run, id)}
             onTake={(id) => beatQuestLootTake(run, id)} onSkip={() => beatQuestSkipDrop(run.replayDropIndex, run.seed)} onDiscard={full && run.drop.some((id) => !beatQuestIsWeaponDrop(id)) ? () => setGearOpen(true) : null} />
         ) : lootWait ? <h3 data-beat-quest-over>{overTitle}</h3> : b.over && run?.nextPhase ? (<>
           <h3 data-beat-quest-over>{run.nextPhase === 1 ? 'ムー「消えるな……！」' : 'ムー「……止まれっ……！」'}</h3>
@@ -3393,10 +3396,10 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
     </div>
   );
   return (
-    <div data-mh-screen data-beat-quest data-beat-quest-battle data-bq-fx={fxOn ? '' : undefined} data-bq-foe-gone={fxOn && beatQuestFoeGone(b) ? '' : undefined} data-bq-scene-wait={fxOn && (sceneWant || scene) ? (b.over ? 'over' : '1') : undefined} className={`mhbq bqv-camp${entering ? ' bqv-entering' : ''}${charge ? ' bqc-on' : ''}`}><ViewCss>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS + (beatQuestPolishOn() ? BEAT_QUEST_POLISH_CSS + BEAT_QUEST_FOE_STAGE_CSS + BEAT_QUEST_LIFE_CSS + BEAT_QUEST_GREAT_GUARD_CSS + BEAT_QUEST_VANISH_CSS + BEAT_QUEST_CHARGE_CSS : '') + (b.armed ? BEAT_QUEST_EX_CSS : '') + BQF_CSS + BQQ_CSS + BQQ_BATTLE_CSS + BQ_FIT_CSS + (beatQuestPolishOn() ? BEAT_QUEST_FIELD_CSS + BEAT_QUEST_DAMAGE_CSS : '') + (lootOn ? BEAT_QUEST_LOOT_CSS : '')}</ViewCss>
+    <div data-mh-screen data-beat-quest data-beat-quest-battle data-bq-fx={fxOn ? '' : undefined} data-bq-foe-gone={fxOn && beatQuestFoeGone(b) ? '' : undefined} data-bq-scene-wait={fxOn && (sceneWant || scene) ? (b.over ? 'over' : '1') : undefined} className={`mhbq bqv-camp${entering ? ' bqv-entering' : ''}${charge ? ' bqc-on' : ''}`}><ViewCss>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS + (beatQuestPolishOn() ? BEAT_QUEST_POLISH_CSS + BEAT_QUEST_FOE_STAGE_CSS + BEAT_QUEST_LIFE_CSS + BEAT_QUEST_GREAT_GUARD_CSS + BEAT_QUEST_VANISH_CSS + BEAT_QUEST_CHARGE_CSS : '') + (b.armed ? BEAT_QUEST_EX_CSS : '') + BQF_CSS + BQQ_CSS + BQQ_BATTLE_CSS + BQ_FIT_CSS + (beatQuestPolishOn() ? BEAT_QUEST_FIELD_CSS + BEAT_QUEST_DAMAGE_CSS : '') + (lootWait ? BEAT_QUEST_LOOT_CSS : '')}</ViewCss>
       <div className="bqv-battle-lock" ref={boardRef}>
         <div className="bqv-mast"><ScreenHead title="ビートクエスト" onBack={back} backLabel="ビートクエストへ" compact right={typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight(<><BeatQuestHowtoButton />{beatQuestVolumeHeadButton()}</>) : null} /></div>
-        <BeatQuestBattleView b={charge ? charge.view : b} foeAct={charge ? null : foeAct} hold={charge ? (charge.kind === 'rest' && charge.who[0] ? { i: charge.who[0].i, id: '' } : null) : hold} pred={charge || exOn.length ? null : pred} exPick={exOn} onEx={notesReady && !lapUi.view ? exToggle : null} onPred={!charge && notesReady && picked ? (e) => showNote(e, { kind: 'pred', t: picked, m: mem, i: now.i, pred }) : null} onHurt={!charge && notesReady && fp && gPick === 'guard' ? (e) => showNote(e, { kind: 'hurt', fp }) : null} bare={!charge && !!foeTech && gPick !== 'guard'} loot={lootOn && !lapUi.view ? run.drop.length : 0} panel={panel} cuePaused={!!charge || sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} />
+        <BeatQuestBattleView b={charge ? charge.view : b} foeAct={charge ? null : foeAct} hold={charge ? (charge.kind === 'rest' && charge.who[0] ? { i: charge.who[0].i, id: '' } : null) : hold} pred={charge || exOn.length ? null : pred} exPick={exOn} onEx={notesReady && !lapUi.view ? exToggle : null} onPred={!charge && notesReady && picked ? (e) => showNote(e, { kind: 'pred', t: picked, m: mem, i: now.i, pred }) : null} onHurt={!charge && notesReady && fp && gPick === 'guard' ? (e) => showNote(e, { kind: 'hurt', fp }) : null} bare={!charge && !!foeTech && gPick !== 'guard'} loot={lootUnder && !lapUi.view ? run.drop.length : 0} panel={panel} cuePaused={!!charge || sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} />
       </div>
       {opened ? <BeatQuestBattleNotes info={opened} b={b} onClose={() => setNote(null)} /> : null}
       {!scene && again > 0 && !sceneSkip ? <BeatQuestFxGate key={`again${again}`} b={b}><BeatQuestScene b={b} onDone={againDone} /></BeatQuestFxGate> : null}

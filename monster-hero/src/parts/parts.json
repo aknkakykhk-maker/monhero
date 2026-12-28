@@ -878,7 +878,7 @@
     },
     {
       "file": "39-beat-quest-resume.jsx",
-      "role": "ビートクエストの物語を途中で閉じた時の続き(点検 N11・2026-12-27): 新しいキー mh_beat_quest_resume_v1 の形と読み書き・戦いの区切りで覚える beatQuestResumeWatch・組み直して始める beatQuestResumeGo・「続きから / 最初から」の窓 BeatQuestResumeHost"
+      "role": "ビートクエストの物語を途中で閉じた時の続き(点検 N11・2026-12-27): 新しいキー mh_beat_quest_resume_v1 の形と読み書き・戦いの区切りで覚える beatQuestResumeNext・組み直して始める beatQuestResumeGo・「続きから / 最初から」の窓 BeatQuestResumeHost"
     },
     {
       "file": "39-beat-quest-trial-bye.jsx",

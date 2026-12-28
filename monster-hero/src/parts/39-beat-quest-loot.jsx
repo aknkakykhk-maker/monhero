@@ -42,8 +42,9 @@ const beatQuestLootKindNm = (info) => (info.w ? '武器' : beatQuestStoryEquipKi
 const beatQuestLootSe = (n, db = -4, rate = 1) => { try { if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') void Audio_.fgPlaySeFile(beatQuestVanishFile(n), { db: db + BEAT_QUEST_SE.master, now: true, ...(rate !== 1 ? { rate } : {}), wanted: beatQuestSeSoon() }); } catch (_) { /* 鳴らなくても選べる */ } };
 
 // title … 上の見出し(無ければ出さない)/ lead … 選ぶ前に紙に書く文 / blocked(id) … 受け取れない理由('' なら受け取れる)/ had … もう手に入れた物の札
+// hold … 前の場面がまだ画面を覆っている間は真。並びだけ先に出しておき、カードは覆いが取れてから落ちて来る
 // onTake(id) … 受け取る(真偽を返す約束)/ onSkip … 受け取らない(渡した時だけボタンが出る)/ onDiscard … 持ち物を捨てに行く
-const BeatQuestLoot = ({ st, run, adventure, title = '', lead = '戦利品を1つ選ぶ', blocked, had = null, onTake, onSkip = null, onDiscard = null, dropProps = null, coach = '' }) => {
+const BeatQuestLoot = ({ st, run, adventure, title = '', lead = '戦利品を1つ選ぶ', blocked, had = null, onTake, onSkip = null, onDiscard = null, dropProps = null, coach = '', hold = false }) => {
   const doneKey = `${run.seed}|${run.step}|${run.replayDropIndex ?? 0}`;
   const quick = beatQuestFxLen() !== 'full' || (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [ready, setReady] = React.useState(() => quick || BEAT_QUEST_LOOT_DONE.key === doneKey), [sel, setSel] = React.useState(''), [busy, setBusy] = React.useState(false), [bad, setBad] = React.useState(''), [ask, setAsk] = React.useState(false);
@@ -52,11 +53,12 @@ const BeatQuestLoot = ({ st, run, adventure, title = '', lead = '戦利品を1�
   const best = beatQuestLootBest(cards.filter((c) => !blocked(c.id))), rec = best && best.id;
   React.useEffect(() => { setSel(''); setBad(''); }, [doneKey]);
   React.useEffect(() => {
+    if (hold) return undefined;
     if (ready) { BEAT_QUEST_LOOT_DONE.key = doneKey; return undefined; }
     const T = [...cards.map((c, i) => setTimeout(() => beatQuestLootSe('bit-note', -4, [1, 1.12, 1.26, 1.5, 1.68][i] || 1), 250 + i * 110)), setTimeout(() => setReady(true), 560 + cards.length * 110)];
     if (cards.some((c) => c.info.base.rarity === 'L')) T.push(setTimeout(() => beatQuestLootSe('xmas-love-shimmer', -6), 330 + cards.length * 110));
     return () => T.forEach(clearTimeout);
-  }, [ready, doneKey]);
+  }, [ready, doneKey, hold]);
   const cur = cards.find((c) => c.id === sel) || null, why = cur ? blocked(cur.id) : '';
   const take = async () => {
     if (flight.current || !cur || why) return; flight.current = true; setBusy(true); setBad('');
@@ -86,15 +88,15 @@ const BeatQuestLoot = ({ st, run, adventure, title = '', lead = '戦利品を1�
   </>) : (<><p className="lead">{lead}</p>{had}</>);
   return (<>
     <BeatQuestKitStyle />
-    <section className="bqlo" data-wide={wide ? '1' : '0'} data-n={cards.length} data-ready={ready ? '1' : '0'} data-sel={cur ? '1' : '0'} data-full={onDiscard ? '1' : undefined} onClick={() => { if (!ready) setReady(true); }}>
+    <section className="bqlo" data-wide={wide ? '1' : '0'} data-n={cards.length} data-ready={ready ? '1' : hold ? 'hold' : '0'} data-sel={cur ? '1' : '0'} data-full={onDiscard ? '1' : undefined} onClick={() => { if (!ready) setReady(true); }}>
       <div className="bqlo-in">
         {title ? <h3 className="bqlo-h" data-beat-quest-over>{title}</h3> : null}
-        <div className="bqlo-cards" data-beat-quest-drops data-bq-drop-capacity-coach={coach || undefined} {...(ready ? { 'data-beat-quest-loot-ready': '' } : {})}>{cards.map(card)}</div>
+        <div className="bqlo-cards" data-beat-quest-drops data-bq-drop-capacity-coach={coach || undefined} {...(ready && !hold ? { 'data-beat-quest-loot-ready': '' } : {})}>{cards.map(card)}</div>
         <div className="bqlo-paper bqk-paper" data-beat-quest-loot-detail={sel} aria-live="polite" ref={beatQuestMoreRef}>{paper}</div>
         <div className="bqlo-ft">
-          {onSkip ? <BeatQuestKitSub data-beat-quest-result-skip disabled={busy || !ready} onClick={() => setAsk(true)}>受け取らない</BeatQuestKitSub> : null}
-          {onDiscard ? <BeatQuestKitSub data-beat-quest-drop-gear disabled={busy || !ready} onClick={onDiscard}>持ち物を減らす</BeatQuestKitSub> : null}
-          <BeatQuestKitGo data-beat-quest-loot-take disabled={busy || !ready || !cur || !!why} onClick={() => { void take(); }}>受け取る ▶</BeatQuestKitGo>
+          {onSkip ? <BeatQuestKitSub data-beat-quest-result-skip disabled={busy || hold || !ready} onClick={() => setAsk(true)}>受け取らない</BeatQuestKitSub> : null}
+          {onDiscard ? <BeatQuestKitSub data-beat-quest-drop-gear disabled={busy || hold || !ready} onClick={onDiscard}>持ち物を減らす</BeatQuestKitSub> : null}
+          <BeatQuestKitGo data-beat-quest-loot-take disabled={busy || hold || !ready || !cur || !!why} onClick={() => { void take(); }}>受け取る ▶</BeatQuestKitGo>
         </div>
       </div>
     </section>
@@ -183,6 +185,7 @@ const BEAT_QUEST_LOOT_CSS = `
 @container bqlo (min-aspect-ratio:1/1) and (max-height:350px){.bqlo-paper:has(.msg) ul{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(0,1fr)}.bqlo-paper:has(.msg) li{grid-template-columns:auto auto;justify-content:start;align-items:center}.bqlo-paper:has(.msg) .who>span{display:none}.bqlo-paper:has(.msg) .who{min-width:24px}.bqlo-paper:has(.msg) .sc .bqk-d{font-size:14px}.bqlo-paper:has(.msg) .sc{font-size:0}}
 @container bqlo (min-aspect-ratio:1/1) and (max-height:300px){.bqlo[data-full] .bqlo-in>.bqlo-h.bqlo-h{display:none}.bqlo[data-full] .bqlo-in>.bqlo-paper.bqlo-paper{grid-row:1/3}}
 /* 出方: 上から落ちて、開いて止まる。押せば飛ばす */
+.bqlo[data-ready="hold"] .bqlo-card{opacity:0}[data-bqlo] .bqp-allies :is(.f,.f *){transition:none!important}
 .bqlo[data-ready="0"] .bqlo-card{animation:bqloDrop .52s cubic-bezier(.2,.9,.3,1.18) calc(var(--i)*.11s) both}.bqlo[data-ready="0"] .bqlo-card :is(.tx,.fits,.rec){animation:bqloIn .22s ease-out calc(var(--i)*.11s + .32s) both}
 @keyframes bqloDrop{0%{opacity:0;transform:translateY(-70%) rotateY(88deg) scale(.7)}35%{opacity:1}62%{transform:translateY(4%) rotateY(0)}100%{opacity:1;transform:none}}
 @keyframes bqloIn{from{opacity:0}to{opacity:1}}
