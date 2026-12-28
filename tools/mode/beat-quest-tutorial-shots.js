@@ -161,7 +161,7 @@ const coachNow = () => { const el = document.querySelector('[data-beat-quest-coa
       await shotCoach('結果');
       await clickCoachTarget('[data-beat-quest-run-result] .exps'); await page.waitForTimeout(1200);
       await shotCoach('結果');
-      await clickCoachTarget('[data-beat-quest-result-drop]:not([disabled])'); await page.waitForTimeout(1500);
+      await clickCoachTarget('[data-beat-quest-loot-ready] [data-beat-quest-result-drop]'); await page.waitForTimeout(1500);
       await clickCoachTarget('[data-beat-quest-close]'); await page.waitForTimeout(1500);
       for (let i = 0; i < 40 && (await page.locator('[data-event-story]').count()); i++) { await clickText('^スキップ'); await page.waitForTimeout(300); }
       // 地図からクエストの画面へ戻ると「装備」の案内

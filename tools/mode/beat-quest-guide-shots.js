@@ -133,7 +133,7 @@ const coachNow = () => { const el = document.querySelector('[data-beat-quest-coa
     await p2.evaluate(() => document.querySelector('[data-beat-quest-start]').click());
     await p2.waitForSelector('[data-beat-quest-battle]', { timeout: 15000 });
     await p2.evaluate(() => { const s = BEAT_QUEST_STORE.get(); const b = s.battle; BEAT_QUEST_SCENE_SEEN.key = beatQuestSceneKey(b); return BEAT_QUEST_STORE.update(() => ({ battle: { ...b, over: 'win', run: { ...b.run, drop: ['twin_bell', 'gamble_ring', 'w:Pixie:bow:R:guard'], dropTaken: '' } } })); });
-    await p2.waitForSelector('[data-beat-quest-drop-weapon]', { timeout: 15000 });
+    await p2.waitForSelector('[data-beat-quest-loot-ready] [data-beat-quest-drop-weapon]', { timeout: 15000 });
     { const keep = page; page = p2; await shotCoach('落とし物'); page = keep; }
     await p2.close();
   }

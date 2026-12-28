@@ -239,9 +239,9 @@ const OVERFLOW = () => {
     if (scr === '演奏') { await page.waitForTimeout(3000); continue; }
     if (scr === '戦利品') {
       const sig = `drops:${cleared.length}`; if (!seenSig.has(sig)) { seenSig.add(sig); await page.waitForTimeout(800); await shot(`drops-ep${cleared.length + 1}`); }
-      await ev(() => { const w = document.querySelector('[data-beat-quest-drops] [data-beat-quest-drop-weapon]'); const wb = w && (w.tagName === 'BUTTON' ? w : w.querySelector('button') || w.closest('button')); const b = wb || document.querySelector('[data-beat-quest-drops] button'); if (b) b.click(); else document.querySelector('[data-beat-quest-drop-skip]')?.click(); });
+      await ev(() => { const w = !document.querySelector('[data-beat-quest-loot][aria-pressed="true"]') && document.querySelector('[data-beat-quest-loot-ready] [data-beat-quest-drop-weapon]'); const wb = w && (w.tagName === 'BUTTON' ? w : w.querySelector('button') || w.closest('button')); const b = wb || document.querySelector('[data-beat-quest-loot-ready]:not(:has([aria-pressed="true"])) button,[data-beat-quest-loot-take]:enabled'); if (b) b.click(); else document.querySelector('[data-beat-quest-loot-skip-yes],body:not(:has([data-beat-quest-loot-skip-yes])) [data-beat-quest-result-skip]')?.click(); });
       if (sameCount > 20 && !seenSig.has(`drops-stuck:${cleared.length}`)) { seenSig.add(`drops-stuck:${cleared.length}`); await shot('drops-stuck'); say(`  ★戦利品の画面で進めない: ${JSON.stringify(await buttons())} ${String(await textOf('[data-beat-quest-drops]')).replace(/\s+/g, ' ').slice(0, 200)}`); report.stuck.push(`戦利品 第${cleared.length + 1}話`); }
-      if (sameCount > 20) { await ev(() => document.querySelector('[data-beat-quest-drop-skip]')?.click()); await clickText('^(受け取らない|スキップ|いらない)'); }
+      if (sameCount > 20) { await ev(() => document.querySelector('[data-beat-quest-loot-skip-yes],body:not(:has([data-beat-quest-loot-skip-yes])) [data-beat-quest-result-skip]')?.click()); await clickText('^(受け取らない|スキップ|いらない)'); }
       await page.waitForTimeout(900); continue;
     }
     if (scr === '話の結果') {
@@ -254,7 +254,7 @@ const OVERFLOW = () => {
       }
       if (await clickText('^(地図へ|次へ|閉じる|クエストへ)', '[data-beat-quest-run-result]')) { await page.waitForTimeout(1200); continue; }
       // 戦利品をまだ選んでいない時は、選ぶまで地図へ戻れない。1つ目を選んで受け取る(できなければ受け取らない)
-      if (await clickSel('[data-beat-quest-result-drop]:not([disabled])')) { await page.waitForTimeout(600); if (await clickSel('[data-beat-quest-drop-confirm]')) { await page.waitForTimeout(1200); continue; } }
+      if (await clickSel('[data-beat-quest-loot-ready] [data-beat-quest-result-drop]')) { await page.waitForTimeout(600); if (await clickSel('[data-beat-quest-loot-take]:enabled')) { await page.waitForTimeout(1200); continue; } }
       if (!(await clickText('^受け取らない', '[data-beat-quest-run-result]'))) await clickText('^(地図へ|次へ|閉じる|クエストへ)');
       if (sameCount > 40) { say(`★話の結果から戻れない: ${JSON.stringify(await buttons())}`); report.stuck.push('話の結果'); await shot('result-stuck'); break; }
       await page.waitForTimeout(1200); continue;
@@ -262,7 +262,7 @@ const OVERFLOW = () => {
     if (scr === '結果' || scr === '結果2') {
       const sig = `result:${cleared.join(',')}:${st && st.battle && st.battle.step}`;
       if (!seenSig.has(sig)) { seenSig.add(sig); await page.waitForTimeout(1500); await shot(`result-ep${cleared.length}`); { const rt = String(await textOf('[data-beat-quest-result], [data-beat-quest-over], [data-beat-quest-battle]')).replace(/\s+/g, ' '); say(`  結果: ${rt.slice(0, 160)}`); if (/会心/.test(rt)) report.kaishin = (report.kaishin || 0) + 1; if (/クリティカル/.test(rt)) report.crit = (report.crit || 0) + 1; } }
-      if (await clickSel('[data-beat-quest-result-skip]')) { await page.waitForTimeout(600); continue; }
+      if (await clickSel('[data-beat-quest-loot-skip-yes],body:not(:has([data-beat-quest-loot-skip-yes])) [data-beat-quest-result-skip]')) { await page.waitForTimeout(600); continue; }
       if (await clickSel('[data-beat-quest-result-next], [data-beat-quest-next]')) { await page.waitForTimeout(1200); continue; }
       if (await clickSel('[data-beat-quest-close]')) { await page.waitForTimeout(1500); continue; }
       if (await clickSel('[data-beat-quest-story-retry]')) { say('  ★負けて「もう一度」'); await page.waitForTimeout(1500); continue; }
