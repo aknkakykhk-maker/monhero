@@ -3655,7 +3655,9 @@ const BeatQuestTavernOrder = ({st,slot,onSlot}) => {
     .mhbq-to button{min-width:0;min-height:44px;padding:6px 4px;font:inherit;color:#fff1d0;background:#3f372a;border:1px solid #8a7859;border-radius:8px;box-shadow:0 2px 0 #241d13;text-align:center}
     .mhbq-to button:active{transform:translateY(2px);box-shadow:none}.mhbq-to button[aria-pressed=true]{outline:2px solid #fde047;outline-offset:-2px}
     .mhbq-to button img{display:block;width:56px;height:56px;object-fit:contain;margin:0 auto}
-    .mhbq-to small{display:block;font-size:11px;font-weight:700}.mhbq-to b{display:block;font-size:13px;line-height:1.35;overflow-wrap:anywhere}`}</ViewCss>
+    .mhbq-to small{display:block;font-size:11px;font-weight:700}.mhbq-to b{display:block;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+    /* 低い横: 送らなくても入れ替えのボタンが見えるように詰める */
+    @media (orientation:landscape) and (max-height:345px){.mhbq-to{gap:4px}.mhbq-to p{font-size:12px;line-height:1.3}.mhbq-to .row>button:not(.mhg-plate){display:grid;grid-template:'f s' auto 'f n' auto/40px minmax(0,1fr);align-items:center;column-gap:4px;padding:3px 6px;line-height:1.2;text-align:left}.mhbq-to button img{grid-area:f;width:40px;height:40px}.mhbq-to button>small{grid-area:s}.mhbq-to button>b{grid-area:n}.mhbq-to b+small{display:none}}`}</ViewCss>
     <p>場所を替えるモンスターを選んでください</p>
     <div className="row">{list.map((m,i)=><button key={beatQuestMemberKey(m)} type="button" data-beat-quest-order-slot={i} aria-pressed={slot===i} disabled={busy} onClick={()=>{setError('');onSlot(i);}}><small>{at[i]}</small><BeatQuestFace m={m} size={56}/><b>{nameOf(m)}</b><small>Lv.{beatQuestLevelOf(m.exp||0,m.aw).lv}</small></button>)}</div>
     <div className="row" style={{gridTemplateColumns:'repeat(2,minmax(0,1fr))'}}>{list.map((m,i)=>i===slot?null:<PlateButton thin key={i} data-beat-quest-order-to={i} disabled={busy} onClick={()=>void swap(i)}>{at[i]}と入れ替える</PlateButton>)}</div>
