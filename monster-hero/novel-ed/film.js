@@ -166,6 +166,7 @@
       this.factory = options.factory || defaultCanvas;
       this.images = options.images || new Map();
       this.letters = new Map();
+      this.toolStrips = new Map();
       this.lead = options.lead === 'sorashido' ? 'sorashido' : 'atsu';
       this.shots = script.memories.filter(s => !s.lead || s.lead === this.lead);
       this.ring = texture(this.factory, 1280, makeRing);
@@ -180,7 +181,9 @@
     setCanvas(canvas) {
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d', {alpha:false});
-      this.vertical = canvas.height > canvas.width;
+      const vertical = canvas.height > canvas.width;
+      if (this.vertical !== vertical) this.clearTools();
+      this.vertical = vertical;
       this.mode = this.vertical ? 'portrait' : 'landscape';
       [this.w,this.h] = this.data.base[this.mode];
       this.sx = canvas.width / this.w;
@@ -196,6 +199,7 @@
     release() {
       for (const word of this.letters.values()) if (word.canvas) word.canvas.width = word.canvas.height = 1;
       this.letters.clear();
+      this.clearTools();
       for (const sheet of [this.ring, this.mist, this.flake, this.off]) sheet.width = sheet.height = 1;
     }
     required(t, ahead = 0, includePast = 0) {
@@ -615,7 +619,241 @@
       layer(c,label.canvas,x,y,label.width*s,label.height*s);
       c.restore();
     }
+    // 左右をまとめて一行の絵にする。名前・歌詞用の控えを追い出さず、今の章だけを持つ。
+    clearTools() {
+      for (const strip of this.toolStrips.values()) strip.width = strip.height = 1;
+      this.toolStrips.clear();
+      this.toolSection = null;
+      this.toolRows = null;
+      if (this.powered) this.powered.width = this.powered.height = 1;
+      this.powered = null;
+    }
+    toolStrip(row) {
+      if (this.toolStrips.has(row)) return this.toolStrips.get(row);
+      const v=this.vertical, width=v?374:432;
+      const strip=this.factory(width*2,72), c=strip.getContext('2d');
+      c.translate(width,36);
+      c.scale(2,2);
+      c.textBaseline='alphabetic';
+      c.shadowColor='#010513';
+      c.shadowBlur=5;
+      // 淡い文字を時計の針や雪から浮かせる。
+      c.lineJoin='round';
+      c.lineWidth=1.6;
+      c.strokeStyle='#040a18c9';
+      const ink=(text,x,y,maxWidth)=>{
+        c.strokeText(text,x,y,maxWidth);
+        c.fillText(text,x,y,maxWidth);
+      };
+      if (row.heading) {
+        // 文字盤の目盛りに合わせて、見出しの両側に細い金線と菱形を置く。
+        const size=v?18:19, space=5;
+        c.font='700 '+size+'px KanonB, serif';
+        c.fillStyle='#ffda95';
+        const chars=Array.from(row.heading);
+        const advances=chars.map(ch=>c.measureText(ch).width+space);
+        let x=-(advances.reduce((a,b)=>a+b,0)-space)/2;
+        chars.forEach((ch,i)=>{ ink(ch,x,size*.36,size); x+=advances[i]; });
+        c.shadowBlur=0;
+        const rule=x-space+15;
+        for (const dir of [-1,1]) {
+          c.save();
+          c.scale(dir,1);
+          c.fillStyle=linear(c,[rule,0,rule+65,0],[[0,'#efcd8f'],[1,'#efcd8f00']]);
+          c.fillRect(rule,-.5,65,1);
+          c.beginPath();
+          c.moveTo(rule-4,0); c.lineTo(rule,-2.5);
+          c.lineTo(rule+4,0); c.lineTo(rule,2.5);
+          c.fill();
+          c.restore();
+        }
+      } else {
+        const size=v?17:18, seam=v?-36:-41, gap=v?9:13;
+        c.font='700 '+size+'px KanonB, serif';
+        c.textAlign='right';
+        c.fillStyle='#f0cb98';
+        ink(row.role,seam-gap,size*.35,width/2+seam-gap-6);
+        c.textAlign='left';
+        c.fillStyle='#fff4de';
+        ink(row.tool,seam+gap,size*.35,width/2-seam-gap-6);
+      }
+      this.toolStrips.set(row,strip);
+      return strip;
+    }
+    /* 道具のまとまり。横は2組を左右に並べ、縦は上下につなぐ。担当は1回だけ書き、道具だけが下へ続く。 */
+    toolBlock(section) {
+      const v=this.vertical, pitch=v?19:18.5, gap=v?6:5;
+      // 担当と道具のいちばん長い字を測り、左右の余白が同じになる所に境目を置く
+      const c=this.ctx, rows=[];
+      c.save();
+      c.font='700 '+(v?14.4:14)+'px KanonB, serif';
+      const wide=list=>max(...list.map(text=>c.measureText(text).width));
+      const stack=(columns,middles)=>columns.forEach((column,k)=>{
+        const seam=middles[k]+(wide(column.map(r=>r.role))-wide(column.flatMap(r=>r.tools)))/2;
+        let y=36;
+        for (const {role,tools} of column) {
+          tools.forEach((tool,i)=>{ rows.push({role:i?'':role,tool,y,seam}); y+=pitch; });
+          y+=gap;
+        }
+      });
+      if (v) stack([section.columns.flat()],[0]);
+      else stack(section.columns,[-206,206]);
+      c.restore();
+      return rows;
+    }
+    blockStrip(row) {
+      if (this.toolStrips.has(row)) return this.toolStrips.get(row);
+      const v=this.vertical, size=v?14.4:14, left=v?150:130, right=v?224:240;
+      const strip=this.factory((left+right)*2.5,60), c=strip.getContext('2d');
+      c.scale(2.5,2.5);
+      c.textBaseline='alphabetic';
+      c.shadowColor='#010513';
+      c.shadowBlur=4;
+      c.lineJoin='round';
+      c.lineWidth=1.3;
+      c.strokeStyle='#040a18c9';
+      c.font='700 '+size+'px KanonB, serif';
+      const y=12+size*.35;
+      for (const [text,align,x,color,room] of [[row.role,'right',left-7,'#dcb683',left-12],[row.tool,'left',left+7,'#f6ecd8',right-12]]) {
+        if (!text) continue;
+        c.textAlign=align;
+        c.fillStyle=color;
+        c.strokeText(text,x,y,room);
+        c.fillText(text,x,y,room);
+      }
+      strip.offset=(right-left)/2;
+      this.toolStrips.set(row,strip);
+      return strip;
+    }
+    blockCredits(section,t) {
+      const {vertical:v,ctx:c,data:{roll}}=this;
+      if (!this.toolRows) this.toolRows=this.toolBlock(section);
+      // 縦で歌詞が画面の中ほどに来る章は、歌詞の上だけを通す
+      const above=v && section.layout==='side', [x,top,bottom]=above?[195,80,416]:roll.range[this.mode].center;
+      const alpha=fade(t,section.start,section.end,1.08,1.15), base=(above?140:(top+bottom)/2)+(section.center-t)*roll.speed;
+      // 縦は歌詞の手前まで空いているので、早めに浮かべてまとまりで見せる
+      const low=above?bottom:v?690:318;
+      const seen=y=>alpha*fade(y,top-(above?0:v?40:6),low,44,v?52:34);
+      c.save();
+      const head=seen(base);
+      if (head>.003) {
+        const strip=this.toolStrip(section);
+        c.globalAlpha=head;
+        layer(c,strip,x,base,strip.width/2,strip.height/2);
+      }
+      for (const row of this.toolRows) {
+        const y=base+row.y, a=seen(y);
+        if (a<.003) continue;
+        const strip=this.blockStrip(row);
+        c.globalAlpha=a;
+        layer(c,strip,x+row.seam+strip.offset,y,strip.width/2.5,strip.height/2.5);
+      }
+      c.restore();
+    }
+    // 架空の道具の印。金の線だけで描く(1辺 100 の中)
+    markArt(c,kind) {
+      const line=(...p)=>{ c.beginPath(); p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y)); c.stroke(); };
+      const ring=(x,y,r,a=0,b=TAU)=>{ c.beginPath(); c.arc(x,y,r,a,b); c.stroke(); };
+      if (kind==='bell') {
+        ring(0,-37,5);
+        c.beginPath();
+        c.moveTo(-34,24); c.bezierCurveTo(-22,12,-25,-4,-21,-15); c.bezierCurveTo(-17,-28,-8,-32,0,-32);
+        c.bezierCurveTo(8,-32,17,-28,21,-15); c.bezierCurveTo(25,-4,22,12,34,24); c.closePath(); c.stroke();
+        line([-26,16],[26,16]); ring(0,31,6.5,-.5,PI+.5);
+        for (const d of [-1,1]) { ring(0,-2,42,d>0?-.5:PI-.38,d>0?.38:PI+.5); }
+      } else if (kind==='box') {
+        // 櫛の歯と、ピンの並ぶ筒
+        c.strokeRect(-39,-2,78,34); line([-39,7],[39,7]);
+        for (let i=0;i<9;i++) line([-28+i*7,13],[-28+i*7,17+((i*5)%9)]);
+        line([-39,-2],[-30,-34],[30,-34],[39,-2]);
+        ring(0,-17,3.4); line([3.4,-17],[3.4,-29],[10,-26]);
+        line([39,17],[47,17],[47,9]); ring(47,6,3);
+      } else if (kind==='mirror') {
+        // 向かい合う鏡の中へ、枠が小さく続く
+        for (let i=0;i<5;i++) { const k=pow(.68,i), w=36*k, h=40*k;
+          c.beginPath(); c.moveTo(-w,h); c.lineTo(-w,-h*.42); c.quadraticCurveTo(-w,-h,0,-h); c.quadraticCurveTo(w,-h,w,-h*.42); c.lineTo(w,h); c.closePath(); c.stroke(); }
+        for (const d of [-1,1]) line([d*36,40],[d*7.7,8.6]);
+      } else if (kind==='snow') {
+        for (let i=0;i<6;i++) { c.save(); c.rotate(i*PI/3);
+          line([0,-7],[0,-41]); line([-10,-37],[0,-27],[10,-37]); line([-7.5,-24],[0,-16.5],[7.5,-24]);
+          line([0,-7],[6.06,-3.5]); c.restore(); }
+      } else {
+        // 持ち手に小さな札が入った鍵
+        ring(0,-22,17); c.strokeRect(-7,-29,14,14); line([-3.5,-29],[-3.5,-24],[3.5,-24],[3.5,-29]);
+        line([-3,-5],[-3,40],[3,40],[3,-5]); line([3,20],[15,20],[15,27],[3,27]); line([3,32],[11,32],[11,38],[3,38]);
+      }
+    }
+    poweredSheet() {
+      if (this.powered) return this.powered;
+      const {data:{powered:d},vertical:v,w,h}=this;
+      const sheet=this.factory(w*2,h*2), c=sheet.getContext('2d');
+      c.scale(2,2);
+      const say=(text,x,y,size,color,track=0,family='KanonB',weight=700)=>{
+        c.font=weight+' '+size+'px '+family+', serif';
+        c.fillStyle=color;
+        c.textAlign='left';
+        const chars=Array.from(text), wide=chars.map(ch=>c.measureText(ch).width+track);
+        let at=x-(wide.reduce((a,b)=>a+b,0)-track)/2;
+        chars.forEach((ch,i)=>{ c.fillText(ch,at,y); at+=wide[i]; });
+      };
+      const spots=v?[[78,300],[195,300],[312,300],[136,440],[254,440]]:[0,1,2,3,4].map(i=>[422+(i-2)*150,150]);
+      say(d.label,w/2,v?226:76,v?15:15,'#e9c48c',2.2);
+      c.lineCap=c.lineJoin='round';
+      d.marks.forEach(({mark,lines},i)=>{
+        const [x,y]=spots[i];
+        c.save();
+        c.translate(x,y);
+        c.scale(.66,.66);
+        c.strokeStyle=linear(c,[-40,-42,40,42],[[0,'#fbe6b4'],[.45,'#c98f52'],[.62,'#f6d79c'],[1,'#a8713f']]);
+        c.lineWidth=2.2;
+        this.markArt(c,mark);
+        c.restore();
+        lines.forEach((text,k)=>say(text,x,y+50+k*15,12,'#f6ecd8',1.1));
+      });
+      d.notes[this.mode].forEach((text,i)=>say(text,w/2,(v?556:264)+i*17,v?11.6:11.4,'#c6cddb',.2,'KanonR',400));
+      return this.powered=sheet;
+    }
+    poweredBy(t) {
+      const d=this.data.powered;
+      if (!d || !active(d,t)) { if (this.powered) { this.powered.width=this.powered.height=1; this.powered=null; } return; }
+      const {ctx:c,w,h}=this;
+      c.save();
+      c.globalAlpha=opacity(d,t);
+      c.drawImage(this.poweredSheet(),0,0,w,h);
+      c.restore();
+    }
+    toolCredits(t) {
+      const {vertical:v, data:{roll}, ctx:c}=this;
+      const section=roll.tools?.find(s=>active(s,t));
+      if (this.toolSection && this.toolSection!==section) this.clearTools();
+      if (!section) return;
+      this.toolSection=section;
+      if (section.columns) return this.blockCredits(section,t);
+      // 名前と同じ基準点と速度。時計に寄せる章だけ、横は名前の左、縦は歌詞の上を通す。
+      const [x,top,bottom]=section.layout==='side'
+        ? (v?[195,100,411]:[249,51,321])
+        : roll.range[this.mode].center;
+      const alpha=fade(t,section.start,section.end,1.08,1.15);
+      const mid=(top+bottom)/2;
+      // 縦の中央は歌詞まで余白があるので、次の行を早めに浮かべる。
+      const margin=v && section.layout==='center'?42:0;
+      // 横は歌詞のふりがなの分も空ける。消える端だけを動かし、名前との間隔は保つ。
+      const lower=v?bottom+margin:309;
+      const draw=row=>{
+        const y=mid+(row.center-t)*roll.speed;
+        const a=alpha*fade(y,top-margin,lower,48+margin*.6,v?52+margin*.6:43);
+        if (a<.003) return;
+        const strip=this.toolStrip(row);
+        c.globalAlpha=a;
+        layer(c,strip,x,y,strip.width/2,strip.height/2);
+      };
+      c.save();
+      draw(section);
+      section.rows.forEach(draw);
+      c.restore();
+    }
     credits(t) {
+      this.toolCredits(t);
       const {vertical:v, data:{roll}}=this;
       for (const {name,center,layout,group} of roll.names) {
         const [from,to]=roll.groups[group];
@@ -710,6 +948,7 @@
       for (const shot of shots) for (const cue of shot.words) if (active(cue,t)) this.speech(cue,t);
       this.lyric(t);
       for (const row of data.music) if (active(row,t)) this.music(t,row);
+      this.poweredBy(t);
       const d=data.dedication;
       if (active(d,t)) {
         const f=fade(t,d.start,d.end,1.04,1.13);

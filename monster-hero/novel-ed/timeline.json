@@ -59,73 +59,73 @@
     "names": [
       {
         "name": "あつ",
-        "center": 18.86,
+        "center": 16.3,
         "layout": "center",
         "group": 0
       },
       {
         "name": "みゅあ",
-        "center": 23.16,
+        "center": 18.14,
         "layout": "center",
         "group": 0
       },
       {
         "name": "ソラシド",
-        "center": 27.61,
+        "center": 19.98,
         "layout": "center",
         "group": 0
       },
       {
         "name": "ワトソンくん",
-        "center": 31.91,
+        "center": 21.82,
         "layout": "center",
         "group": 0
       },
       {
         "name": "きき",
-        "center": 57.39,
+        "center": 56.3,
         "layout": "center",
         "group": 1
       },
       {
         "name": "ももすけ",
-        "center": 61.78,
+        "center": 58.14,
         "layout": "center",
         "group": 1
       },
       {
         "name": "えるびん",
-        "center": 66.17,
+        "center": 59.98,
         "layout": "center",
         "group": 1
       },
       {
         "name": "ドラ",
-        "center": 70.38,
+        "center": 61.82,
         "layout": "center",
         "group": 1
       },
       {
         "name": "イチーカ",
-        "center": 90.11,
+        "center": 92.98,
         "layout": "side",
         "group": 2
       },
       {
         "name": "もちまる",
-        "center": 95.33,
+        "center": 94.82,
         "layout": "side",
         "group": 2
       },
       {
         "name": "黒羽 宗一郎",
-        "center": 100.68,
+        "center": 96.66,
         "layout": "side",
         "group": 2
       },
       {
         "name": "白瀬 雪絵",
-        "center": 105.83,
+        "center": 98.5,
         "layout": "side",
         "group": 2
       },
@@ -143,37 +143,37 @@
       },
       {
         "name": "幼いももすけ",
-        "center": 170.28,
+        "center": 168.6,
         "layout": "center",
         "group": 4
       },
       {
         "name": "ももすけの母",
-        "center": 173.73,
+        "center": 170.44,
         "layout": "center",
         "group": 4
       },
       {
         "name": "薬屋の主人",
-        "center": 177.18,
+        "center": 172.28,
         "layout": "center",
         "group": 4
       },
       {
         "name": "幼いえるびん",
-        "center": 180.63,
+        "center": 174.12,
         "layout": "center",
         "group": 4
       },
       {
         "name": "幼いイチーカ",
-        "center": 184.08,
+        "center": 175.96,
         "layout": "center",
         "group": 4
       },
       {
         "name": "イチーカの祖父",
-        "center": 187.53,
+        "center": 177.8,
         "layout": "center",
         "group": 4
       },
@@ -209,6 +209,354 @@
         247.4,
         259.05
       ]
+    ],
+    "tools": [
+      {
+        "heading": "STORY",
+        "layout": "center",
+        "start": 12.34,
+        "end": 37.92,
+        "center": 24.5,
+        "columns": [
+          [
+            {
+              "role": "Story Engine",
+              "tools": [
+                "THIRTEENTH BELL EX ver. 13.0"
+              ]
+            },
+            {
+              "role": "Script Loader",
+              "tools": [
+                "SEALED PARCEL KIT",
+                "BLANK SENDER ID"
+              ]
+            },
+            {
+              "role": "Route Design",
+              "tools": [
+                "TWIN LEAD GRAPH",
+                "LULLABY BRANCH SDK"
+              ]
+            },
+            {
+              "role": "Event Triggers",
+              "tools": [
+                "RED INK RELAY",
+                "DEAD LINE EVENTS"
+              ]
+            },
+            {
+              "role": "Scene Timing",
+              "tools": [
+                "GILT DIAL 2347"
+              ]
+            }
+          ],
+          [
+            {
+              "role": "Alibi Solver",
+              "tools": [
+                "CLOSED PASS LOGIC Runtime"
+              ]
+            },
+            {
+              "role": "Clue Index",
+              "tools": [
+                "SILVER CHARM DB",
+                "TEN PARCEL QUEUE",
+                "FOLDED NOTE PARSER"
+              ]
+            },
+            {
+              "role": "Path Mapping",
+              "tools": [
+                "HOLLOW WALL NAV"
+              ]
+            },
+            {
+              "role": "Time Analysis",
+              "tools": [
+                "CHIME DELTA 13"
+              ]
+            },
+            {
+              "role": "Case Review",
+              "tools": [
+                "GREEN FIBER LAB",
+                "ATTIC CUE STACK"
+              ]
+            }
+          ]
+        ]
+      },
+      {
+        "heading": "VISUAL",
+        "layout": "center",
+        "start": 53.1,
+        "end": 75.52,
+        "center": 64.5,
+        "columns": [
+          [
+            {
+              "role": "Light Rig",
+              "tools": [
+                "LANTERN FALLOFF",
+                "ATTIC LIGHT PROBE"
+              ]
+            },
+            {
+              "role": "Exposure",
+              "tools": [
+                "TWELFTH CUT FX"
+              ]
+            },
+            {
+              "role": "Snow Physics",
+              "tools": [
+                "DEEP DRIFT SIM ver. 2.4",
+                "FROST PANE GI"
+              ]
+            },
+            {
+              "role": "Depth Maps",
+              "tools": [
+                "DOUBLE TREAD MAP"
+              ]
+            },
+            {
+              "role": "Shadow Pass",
+              "tools": [
+                "BLACK HOOD MASK",
+                "WHITE SHADOW PASS"
+              ]
+            }
+          ],
+          [
+            {
+              "role": "Reflections",
+              "tools": [
+                "MIRROR CORRIDOR RT",
+                "GILT FRAME MATTE"
+              ]
+            },
+            {
+              "role": "Specular Maps",
+              "tools": [
+                "NOTE GLINT FX"
+              ]
+            },
+            {
+              "role": "Cloth and Fur",
+              "tools": [
+                "CLIFF RIBBON SIM",
+                "GREEN FIBER GROOM"
+              ]
+            },
+            {
+              "role": "Hand Motion",
+              "tools": [
+                "STOPPED HAND IK"
+              ]
+            },
+            {
+              "role": "Firelight",
+              "tools": [
+                "QUIET HEARTH GI Runtime"
+              ]
+            },
+            {
+              "role": "Steam Effects",
+              "tools": [
+                "TWIN CUP PLUME"
+              ]
+            }
+          ]
+        ]
+      },
+      {
+        "heading": "SOUND",
+        "layout": "side",
+        "start": 97.92,
+        "end": 111.7,
+        "center": 101,
+        "columns": [
+          [
+            {
+              "role": "Audio Engine",
+              "tools": [
+                "MUSIC BOX BUS ver. 12.0"
+              ]
+            },
+            {
+              "role": "Clock Sounds",
+              "tools": [
+                "PENDULUM KIT 12",
+                "STILLED WATCH TICK"
+              ]
+            },
+            {
+              "role": "Bell Reverb",
+              "tools": [
+                "MIDNIGHT TAIL 13"
+              ]
+            },
+            {
+              "role": "Room Tone",
+              "tools": [
+                "PANTRY HUM EQ",
+                "QUIET HALL TONE"
+              ]
+            },
+            {
+              "role": "Floor Creaks",
+              "tools": [
+                "LOOSE BOARD SFX",
+                "ATTIC STEP FOLEY"
+              ]
+            }
+          ],
+          [
+            {
+              "role": "Line Noise",
+              "tools": [
+                "CUT WIRE FILTER"
+              ]
+            },
+            {
+              "role": "Key Sounds",
+              "tools": [
+                "WINDING KEY FX"
+              ]
+            },
+            {
+              "role": "Pitch Match",
+              "tools": [
+                "HIDDEN HUM TUNER SDK"
+              ]
+            },
+            {
+              "role": "Wind Layers",
+              "tools": [
+                "WINTER GALE MIX"
+              ]
+            },
+            {
+              "role": "Door Impacts",
+              "tools": [
+                "SHUT DOOR IR",
+                "PHARMACY KNOCK SFX"
+              ]
+            },
+            {
+              "role": "Voice Blend",
+              "tools": [
+                "SNOW CHOIR BUS"
+              ]
+            },
+            {
+              "role": "Bell Cutoff",
+              "tools": [
+                "LAST STRIKE GATE"
+              ]
+            }
+          ]
+        ]
+      },
+      {
+        "heading": "SAVE DATA",
+        "layout": "center",
+        "start": 165.66,
+        "end": 192.12,
+        "center": 180.4,
+        "columns": [
+          [
+            {
+              "role": "Slot Manager",
+              "tools": [
+                "LONE SLOT CORE Runtime"
+              ]
+            },
+            {
+              "role": "Name Decoder",
+              "tools": [
+                "INK BLEED SCAN"
+              ]
+            },
+            {
+              "role": "Write Guard",
+              "tools": [
+                "SEALED SAVE LOCK",
+                "NO OVERWRITE FLAG"
+              ]
+            },
+            {
+              "role": "Guest Index",
+              "tools": [
+                "LODGE LEDGER 12"
+              ]
+            },
+            {
+              "role": "Photo Archive",
+              "tools": [
+                "FAR MIRROR VAULT"
+              ]
+            },
+            {
+              "role": "Record Merge",
+              "tools": [
+                "FOLDED PAGE LINK",
+                "UNSENT LETTER LOG"
+              ]
+            }
+          ],
+          [
+            {
+              "role": "Flag Storage",
+              "tools": [
+                "CHARM STATE BIT"
+              ]
+            },
+            {
+              "role": "Item Restore",
+              "tools": [
+                "TEN GIFT CACHE",
+                "TWIN CASE BACKUP"
+              ]
+            },
+            {
+              "role": "Tag Recovery",
+              "tools": [
+                "EIGHT NAME KEY"
+              ]
+            },
+            {
+              "role": "Clock Reset",
+              "tools": [
+                "TRUE CHIME SYNC"
+              ]
+            },
+            {
+              "role": "Byline Repair",
+              "tools": [
+                "SCORE INK PATCH"
+              ]
+            },
+            {
+              "role": "File Recovery",
+              "tools": [
+                "CURSED SAVE REPAIR ver. 13.1"
+              ]
+            },
+            {
+              "role": "Return Point",
+              "tools": [
+                "HOMEWARD LAMP 13"
+              ]
+            }
+          ]
+        ]
+      }
     ]
   },
   "lyrics": [
@@ -1318,15 +1666,15 @@
   "music": [
     {
       "start": 216.94,
-      "end": 223.61,
+      "end": 221.4,
       "label": "主題歌",
       "lines": [
         "Kanon"
       ]
     },
     {
-      "start": 223.78,
-      "end": 232.19,
+      "start": 221.5,
+      "end": 227.1,
       "label": "劇中の曲",
       "lines": [
         "プロフィールテーマ",
@@ -1336,8 +1684,8 @@
       ]
     },
     {
-      "start": 232.32,
-      "end": 237.84,
+      "start": 227.2,
+      "end": 230.5,
       "label": "舞台",
       "lines": [
         "雪のペンション「シュプール」"
@@ -1783,7 +2131,7 @@
       ],
       [
         215.4,
-        238.59,
+        230.9,
         0.5,
         0.493,
         165,
@@ -1859,5 +2207,62 @@
       1.081,
       1.01
     ]
+  },
+  "powered": {
+    "start": 230.3,
+    "end": 237.9,
+    "fadeIn": 0.9,
+    "fadeOut": 0.9,
+    "label": "Powered by",
+    "marks": [
+      {
+        "mark": "bell",
+        "lines": [
+          "THIRTEENTH",
+          "BELL EX"
+        ]
+      },
+      {
+        "mark": "box",
+        "lines": [
+          "MUSIC BOX",
+          "BUS"
+        ]
+      },
+      {
+        "mark": "mirror",
+        "lines": [
+          "MIRROR",
+          "CORRIDOR RT"
+        ]
+      },
+      {
+        "mark": "snow",
+        "lines": [
+          "DEEP DRIFT",
+          "SIM"
+        ]
+      },
+      {
+        "mark": "key",
+        "lines": [
+          "CURSED SAVE",
+          "REPAIR"
+        ]
+      }
+    ],
+    "notes": {
+      "landscape": [
+        "This episode was built with THIRTEENTH BELL EX, MUSIC BOX BUS and CURSED SAVE REPAIR.",
+        "All tools, alibis and bells in this program are fictional.",
+        "No save data was harmed in the making of this mystery."
+      ],
+      "portrait": [
+        "This episode was built with THIRTEENTH BELL EX,",
+        "MUSIC BOX BUS and CURSED SAVE REPAIR.",
+        "All tools, alibis and bells in this program are fictional.",
+        "No save data was harmed in the making of this mystery."
+      ]
+    }
   }
 }
