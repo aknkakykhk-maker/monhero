@@ -1,0 +1,162 @@
+SKIP Counter({'0': 291, '6': 1, '?': 1})
+
+### 6 mode/beat-quest-fx-off-check.js
+  5x NG/NG: 検査が最後まで動かなかった — TimeoutError: page.waitForSelector: Timeout 6000ms exceeded.
+  1x NG/NG: 検査が最後まで動かなかった — TimeoutError: page.waitForFunction: Timeout 12000ms exceeded.
+
+### 6 mode/beat-quest-se-hold-check.js
+  1x NG/NG: 最初の戦いの最初の技: 5本が遅れず抜けずに鳴る(いちばん遅い 146ms) audio/se-bq-k-sound-2.mp3 146ms(遅れた・頼んだ時に持っていない・出口の作り直し0回) | NG 1件
+  1x NG/NG: page.waitForSelector: Timeout 20000ms exceeded. | NG 1件
+  1x NG/NG: 手放した直後の戦いの最初の技: 17本が遅れず抜けずに鳴る(いちばん遅い 242ms) audio/se-bq-boss-slam.mp3 242ms | NG 1件
+  1x NG/NG: 最初の戦いの最初の技: 10本が遅れず抜けずに鳴る(いちばん遅い 904ms) audio/se-bq-k-sound-2.mp3 904ms audio/se-bq-k-sound-2.mp3 904ms | NG 1件
+
+### 5 mode/beat-quest-ep1-flow-check.js
+  1x NG/1体 NG
+  1x NG/NG: 案内が、決めた順に全部出る — 出ない: judge,b2-idle,b2-num,b2-guard,b2-go,b3-gauge,b3-ex,b3-fire,b3-last | NG: 案内が、決めた順に全部出る — 出ない: crit,crit-how,super,super-how | NG: 案内が、決めた順に全部出る — 出ない: b2-idle,b2-num,b2-guard,crit,crit-how
+  1x NG/NG: 指す物が見えていて、吹き出しがはみ出さない・重ならない — super-how(吹き出しが指す物に重なる) | 1体 NG
+  1x NG/NG: Suezo 320x568 成績30%・続きから: 第1話を終えた — 150秒・{"step":2,"over":"","id":""} | NG: 案内が、決めた順に全部出る — 出ない: b3-last | 1体 NG
+
+### 5 mode/beat-quest-se-audible-check.js
+  1x NG/NG: 遅い回線: 味方の攻撃で音が聞こえる(出口の波の山 0.0000・場面 あり・頼んだ音 3・鳴らせなかった音 2) | NG 1件
+  1x NG/NG: 当たりと守りの音を、遅れて鳴らさない audio/se-bq-k-strike-1.mp3 3030ms / audio/se-bq-k-strike-1.mp3 2674ms | NG 1件
+  1x NG/NG: 画面を回る: 地図 0.677 / お話 0.677 / 戦い 0.677 / 演奏 0.000 / 演奏から戻った技の場面 0.118 / 戦いを閉じた地図 0.677 / 入口 0.677 / モード選び 0.000 / HOME 0.157(目盛り 54) | NG 1件
+  1x NG/NG: 遅い回線: 戦いを開いてすぐの1手(foe)でも音が聞こえる(出口の波の山 0.0000) | NG 1件
+
+### 4 audio/title-first-tap-sound-check.js
+  1x NG/NG  音量0の試聴・ジングル・残す曲(無音): 取り損ねた後のジングルが鳴り、終わると場面の曲へ戻る — {"off":false,"home":null,"sub":null,"playing":"","key":"kaze_ga_soyogu","ok":true,"order":["jingle"],"most":1,"sound | 1 件 NG
+  1x NG/NG  音量0の試聴・ジングル・残す曲(無音): 取り損ねた後のジングルが鳴り、終わると場面の曲へ戻る — {"off":false,"home":null,"sub":null,"playing":"","key":"kaze_ga_soyogu","ok":true,"order":["jingle"],"most":1,"sound | NG  取り損ねた後の試聴・外した曲(HOME の曲が代わり): 取り直しの時間が来ても、重ならず試聴が鳴る。止めると場面の曲へ戻る — {"missed":true,"off":true,"home":"662.93","sub":"662.93","playing":"bgm","key":"melo_winter_fall","ok | 2 件 NG
+  1x NG/NG  取り損ねた後の試聴・外した曲(HOME の曲が代わり): 取り直しと同じ指で試聴を押しても、重ならず試聴が鳴る。止めると場面の曲へ戻る — {"missed":true,"off":true,"home":"662.93","sub":"662.93","playing":"bgm","key":"melo_kiss_myster | 1 件 NG
+  1x NG/NG  取り損ねた後の試聴・外した曲(HOME の曲が代わり): 取り直しと同じ指で試聴を押しても、重ならず試聴が鳴る。止めると場面の曲へ戻る — {"missed":false,"off":true,"home":"662.93","sub":null,"playing":"","key":"melo_kiss_mystery","ok | 1 件 NG
+
+### 4 mode/beat-quest-battle-loud-check.js
+  2x NG/NG: page.waitForSelector: Timeout 30000ms exceeded. | NG 1件
+  1x NG/NG: page.waitForFunction: Timeout 60000ms exceeded. | NG 1件
+  1x NG/NG: ④ 戦いが終わったら、印が下りる | NG 1件
+
+### 4 changelog/news-board-check.js
+  4x NG/NG edge 最後まで進む … locator.click: Timeout 30000ms exceeded. Call log: | NG 1件
+
+### 4 monster/dex-tech-pick-check.js
+  2x NG/NG: 縦320: 続きの矢印は、右に続きがある間だけ出て、押すと送れる — Mocchi 近5技 押しても送れない / Mocchi 近5技 送り切っても消えない
+  1x NG/NG: 縦320: 続きの矢印は、右に続きがある間だけ出て、押すと送れる — Mocchi 近5技 送り切っても消えない / Mocchi 中5技 押しても送れない / Mocchi 中5技 送り切っても消えない
+  1x NG/name: 'TimeoutError'
+
+### 3 mode/rhythm-song-art-zoom-check.js
+  3x NG/NG: 大きい絵を出しても、選んでいる曲と難易度は変わらない — (既定)/(既定) → mf_ichika_mix/(既定)
+
+### 3 audio/outlet-dead-launch-check.js
+  1x NG/NG: ⑤ 何をしても動かない端末(時計が止まったまま): 最後まで確かめられた — TimeoutError: page.waitForSelector: Timeout 60000ms exceeded. | NG: ⑥ 裏から戻ってすぐ触る: 最後まで確かめられた — TimeoutError: page.waitForSelector: Timeout 60000ms exceeded.
+  1x NG/NG: ⑤ 何をしても動かない端末(時計が止まったまま): 最後まで確かめられた — TimeoutError: page.waitForSelector: Timeout 60000ms exceeded.
+  1x NG/NG: ⑦ 止めた環境音: 最後まで確かめられた — TimeoutError: page.waitForSelector: Timeout 60000ms exceeded.
+
+### 3 mode/beat-quest-audio-fail-check.js
+  1x NG/NG: 攻撃: 戦いへ戻り、体力・ガッツ・記録は同じ | NG 1件
+  1x NG/NG: 遅い時: 戦いへ戻り、体力・ガッツ・記録は同じ | NG 1件
+  1x NG/NG: 防ぐ番: 戦いへ戻り、体力・ガッツ・記録は同じ | NG 1件
+
+### 3 mode/beat-quest-teach-later-check.js
+  1x NG/NG: 案内が、決めた順に全部出る — 出ない: brace-guard | 1話 NG
+  1x NG/NG: 指す物が見えていて、吹き出しがはみ出さない・重ならない — hate(「○○のターン」の札が残る) | 1話 NG
+  1x NG/NG: Mocchi 320x568 成績60%: 第7話を終えた — 261秒・{"step":2,"over":"","id":"brace"} | NG: 案内が、決めた順に全部出る — 出ない: brace,brace-tech,brace-guard | NG: Mocchi 390x844 成績85%: 第4話を終えた — 261秒・{"step":2,"over":"","id":""}
+
+### 3 boot/asset-storage-check.js --part hold
+  3x NG/NG  待つ間に別の曲を頼んでも、元の曲へ戻しても、前の曲は途切れない。遅れて届いた曲は鳴らない — {"was":{"on":[6],"key":"original_battle","kind":"bgm","hold":false,"home":true,"want":"original_battle","gain":0.034375 | NG: 1件
+
+### 3 mode/beat-quest-battle-bgm-loop-check.js
+  1x NG/NG: ③ お話を閉じてから次の敵が出るまで、前の戦いの曲が混ざらない(・melo_first_clash) | NG: ④ 合体技の一覧から「見る」が押せる | NG 2件
+  1x NG/NG: ④ 当たる音・技の音が出口から聞こえる(1回・鳴らなかった 0回・波の山 0.0123) | NG 1件
+  1x NG/NG: ④ 合体技の一覧から「見る」が押せる | NG 1件
+
+### 3 mode/beat-quest-arm-hold-check.js
+  2x NG/NG page.waitForFunction: Timeout 20000ms exceeded.
+  1x NG/NG 390x844 Mocchi: サブ武器の技を選ぶと、サブ武器に持ち替わる (sword-R) | NG 844x390 Suezo: 選んだ武器のまま演奏に入る (tome-R) | NG 390x844 Suezo: 選んだ武器のまま演奏に入る (tome-R)
+
+### 2 audio/bgm-check.js
+  1x NG/NG  パンドラ bgm-pandora-boss.mp3 のdecodeAudioDataが成功する — デコード記録なし | NG  試聴で bgm-pandora-boss.mp3 が鳴り始める — start:se-ui-tab.mp3,start:bytes:244512,stop:se-ui-tab.mp3,stop:bytes:244512,start:bytes:249120 | NG  試聴が動いているAudioContextで鳴る（無音にならない） — —
+  1x NG/NG  パンドラ bgm-pandora-boss.mp3 のdecodeAudioDataが成功する — デコード記録なし | NG  試聴で bgm-heroes-horizon.mp3 が鳴り始める — start:se-ui-tab.mp3,start:bytes:244512,stop:se-ui-tab.mp3,stop:bytes:244512,start:bytes:249120 | NG  試聴が動いているAudioContextで鳴る（無音にならない） — —
+
+### 2 mode/raid-jack-screen-browser-check.js
+  2x NG/NG: 検査の実行 — locator.waitFor: Timeout 30000ms exceeded. | 1件 NG
+
+### 2 mode/beat-quest-outlet-retry-check.js
+  1x NG/NG: locator.boundingBox: Timeout 5000ms exceeded. | NG 1件
+  1x NG/NG: page.waitForFunction: Timeout 30000ms exceeded. | NG 1件
+
+### 2 mode/beat-quest-first-song-early-check.js
+  2x NG/NG: page.waitForSelector: Timeout 20000ms exceeded. | NG 1件
+
+### 2 mode/beat-quest-gear-board-check.js
+  1x NG/NG 保存のキーは増えない (mh_assistant_life_play_v1・mh_assistant_peer_home_wait_v1・mh_assistant_peer_seen14_v1・mh_assistant_peer_talk_day_v1・mh_assistant_peer_talk_log_v1) | NG 1件
+  1x NG/NG 保存のキーは増えない (mh_cloud_link_tip_seen_v1・mh_daily_masu_advice_date_v1・mh_story_card_battle_seen_v1・mh_story_tactics_types_seen_v1) | NG 1件
+
+### 2 mode/beat-quest-starter-flow-check.js
+  2x NG/NG: ⑤' 名前の窓が出る
+
+### 1 mode/raid-xmas-rhythm-browser-check.js
+  1x NG/NG: 通しで動く — locator.waitFor: Timeout 30000ms exceeded. | 1 件 NG
+
+### 1 mode/beat-quest-lab-press-check.js
+  1x NG/NG 844x390 page.waitForFunction: Timeout 30000ms exceeded. | NG 1
+
+### 1 audio/ui-se-kind-check.js
+  1x NG/NG  now を付けた音のファイルは今すぐ鳴る(付けない音は今までどおり 0.1秒あと) — -12ms / 100ms | NG: 1件
+
+### 1 home-layout-check.js
+  1x NG/NG:   みゅあの吹き出しが下のドックを隠さない — 吹き出しの下端 287px / ドックの上端 282px
+
+### 1 mode/beat-quest-story-tap-check.js
+  1x NG/NG: 第1〜10話の全部の行で、押したら300ミリ秒以内に反応し、1回の押しで1行より多く進まない — 384ページ・いちばん遅い反応 353ms 第9話 {"total":43,"taps":86,"worst":353,"slow":["2行目 353ms"],"jump":[],"open":false} | 1件 NG
+
+### 1 market/assistant-market-perk-browser-check.js
+  1x NG/NG: ① 助手がマーケットにいないと、1割引きの札は出ない | NG: ① 窓の合計が元の値段 — スキップチケット・序 所持ダイヤ 50,000 合計 2,700ダイヤ 購入後 残り47,300ダイヤ 購入する キャンセル
+
+### 1 battle/battle-tutorial-split-browser-check.js
+  1x NG/NG: [横] はじめの1戦を最後まで通せる — spot:走り込み ライフ +20% +207 ライフ 1036 → :強くなろうチュートリアルをやめる:チュートリアルをやめる / next:れんしゅう 21 / 21チュー / idle / idle / idle / idle / idle / idle
+
+### 1 monster/melody-kuromy-browser-check.js
+  1x NG/NG: 使った個数と効き目がログに残る
+
+### 1 browser/feature-check.js
+  1x NG/name: 'TimeoutError'
+
+### 1 mode/beat-quest-full-bag-landscape-check.js
+  1x NG/Error: listen EADDRINUSE: address already in use :::8984
+
+### 1 assistant/life-battle-entry-check.js
+  1x NG/NG: ④ HOME: モンヒロバトルの入口の右上に赤い点が画面の中に出て、押すと下の入口に届く(点は押せない印) — {"w":22,"top":487,"bottom":509,"H":664,"toFac":false} | 1 件 NG
+
+### 1 mode/beat-quest-howto-check.js
+  1x NG/name: 'Error'
+
+### 1 mode/beat-quest-tech-name-fit-check.js
+  1x NG/NG 検査が最後まで動かなかった TimeoutError: page.waitForSelector: Timeout 20000ms exceeded.
+
+### 1 mode/beat-quest-charge-skip-check.js
+  1x NG/NG: page.waitForFunction: Timeout 30000ms exceeded. | NG 1件
+
+### 1 mode/rhythm-ranking-pending-check.js
+  1x NG/NG: ランキングを開くと、送れていない記録を送る — [{"kind":"GET"}] | NG: 順位を取りに行く前に送る(自分の記録が載った順位が返る) — [{"kind":"GET"}]
+
+### 1 mode/beat-quest-trip-check.js
+  1x NG/NG: page.waitForFunction: Timeout 30000ms exceeded. | NG 1件
+
+### 1 mode/beat-quest-bout-room-check.js --part tate1
+  1x NG/NG: 第8話「闇のカプリース」 31通り(うち本物の WebGL 1)のうち1通りで、入らない絵がある — Mocchi(sword・390×844): 組み立てられない(wait) | NG: 第9話「祭りのブリザード」 31通り(うち本物の WebGL 1)のうち1通りで、入らない絵がある — Mocchi(sword・390×844): 組み立てられない(wait)
+
+### 1 mode/beat-quest-story-browser-check.js --part c
+  1x NG/NG: 第3話の顔の絵が読めている — kiki | 1件 NG
+
+### 1 mode/beat-quest-orient-check.js --part yoko
+  1x NG/NG: 568x320 最後まで進む — TimeoutError: page.waitForFunction: Timeout 60000ms exceeded. | NG 1件(OK 64件)
+
+### 1 mode/rhythm-multi-live-board-check.js
+  1x NG/NG: 値が変わらないあいだは送らない(あ が送ったのは2回) — 3回 | NG: 終わりに最後のスコアを1回送り、結果(res)も今までどおり送る — {"pg":4,"res":1} | NG: 終わったあとは送らない
+
+### 1 card/card-watch-board-browser-check.js
+  1x NG/Error: listen EADDRINUSE: address already in use :::8957
+
+### 1 battle/xmas-flow-browser-check.js
+  1x NG/Error: listen EADDRINUSE: address already in use :::8957
+
+### 1 mode/beat-quest-map-go-check.js
+  1x NG/NG 第8話: 途中で止まった TimeoutError: page.waitForSelector: Timeout 60000ms exceeded. | NG 1件(128面を見た)
