@@ -683,15 +683,22 @@
     /* 道具のまとまり。横は2組を左右に並べ、縦は上下につなぐ。担当は1回だけ書き、道具だけが下へ続く。 */
     toolBlock(section) {
       const v=this.vertical, pitch=v?19:18.5, gap=v?6:5;
-      const rows=[], stack=(columns,seams)=>columns.forEach((column,k)=>{
+      // 担当と道具のいちばん長い字を測り、左右の余白が同じになる所に境目を置く
+      const c=this.ctx, rows=[];
+      c.save();
+      c.font='700 '+(v?14.4:14)+'px KanonB, serif';
+      const wide=list=>max(...list.map(text=>c.measureText(text).width));
+      const stack=(columns,middles)=>columns.forEach((column,k)=>{
+        const seam=middles[k]+(wide(column.map(r=>r.role))-wide(column.flatMap(r=>r.tools)))/2;
         let y=36;
         for (const {role,tools} of column) {
-          tools.forEach((tool,i)=>{ rows.push({role:i?'':role,tool,y,seam:seams[k]}); y+=pitch; });
+          tools.forEach((tool,i)=>{ rows.push({role:i?'':role,tool,y,seam}); y+=pitch; });
           y+=gap;
         }
       });
-      if (v) stack([section.columns.flat()],[-34]);
-      else stack(section.columns,[-232,162]);
+      if (v) stack([section.columns.flat()],[0]);
+      else stack(section.columns,[-206,206]);
+      c.restore();
       return rows;
     }
     blockStrip(row) {
@@ -721,11 +728,12 @@
     blockCredits(section,t) {
       const {vertical:v,ctx:c,data:{roll}}=this;
       if (!this.toolRows) this.toolRows=this.toolBlock(section);
-      const [x,top,bottom]=roll.range[this.mode].center;
-      const alpha=fade(t,section.start,section.end,1.08,1.15), base=(top+bottom)/2+(section.center-t)*roll.speed;
+      // 縦で歌詞が画面の中ほどに来る章は、歌詞の上だけを通す
+      const above=v && section.layout==='side', [x,top,bottom]=above?[195,80,416]:roll.range[this.mode].center;
+      const alpha=fade(t,section.start,section.end,1.08,1.15), base=(above?140:(top+bottom)/2)+(section.center-t)*roll.speed;
       // 縦は歌詞の手前まで空いているので、早めに浮かべてまとまりで見せる
-      const low=v?690:318;
-      const seen=y=>alpha*fade(y,top-(v?40:6),low,44,v?52:34);
+      const low=above?bottom:v?690:318;
+      const seen=y=>alpha*fade(y,top-(above?0:v?40:6),low,44,v?52:34);
       c.save();
       const head=seen(base);
       if (head>.003) {
