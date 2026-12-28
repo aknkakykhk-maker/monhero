@@ -38,5 +38,36 @@ ok(songMs / 1000 >= conf.head + conf.end - 0.01, `曲が短い(${songMs / 1000}�
 ok(!Object.keys(manifest).some((f) => f.startsWith(conf.dir)), '起動の先読みの一覧に、EDの素材が入っている');
 ['film.js', 'player.js'].forEach((f) => ok(!/\.filter\s*=\s*['"`]/.test(fs.readFileSync(path.join(DIR, f), 'utf8')), `${f} が canvas の filter を使っている(iPhone で効かない)`));
 
+// 架空の道具は、登場人物と同じ速さで、夜空だけの所に流す。時刻は秒、間隔は縮小前の画素。
+const { roll } = film, sections = roll.tools || [], rows = sections.flatMap((s) => s.rows);
+const cast = 'あつ|みゅあ|ソラシド|ワトソンくん|きき|ももすけ|えるびん|ドラ|イチーカ|もちまる|黒羽 宗一郎|白瀬 雪絵|カノン|幼いきゅうこ|幼いももすけ|ももすけの母|薬屋の主人|幼いえるびん|幼いイチーカ|イチーカの祖父|きゅうこ';
+ok(roll.names.map((n) => n.name).join('|') === cast && roll.names.every((n) => !n.role && !n.tool), '名前だけの21人と順番を残す');
+ok(roll.speed === film.fps && film.fps === 25, '名前と道具は1コマに1画素ずつ流す');
+ok(sections.map((s) => s.heading).join('|') === 'STORY|VISUAL|SOUND|SAVE DATA' && sections.map((s) => s.rows.length).join() === '10,9,12,8', '道具の4章と行数を確認');
+ok(['THIRTEENTH BELL EX', 'MIRROR CORRIDOR RT', 'LAST STRIKE GATE', 'CURSED SAVE REPAIR'].every((n) => rows.some((r) => r.tool === n)) && rows[rows.length - 1].tool === 'HOMEWARD LAMP 13', '必ず残す道具と、最後の一行を確認');
+ok(new Set(rows.map((r) => r.tool)).size === rows.length, '道具の名前が重複している');
+const scenes = [...film.memories, ...film.music, film.climax, film.epilogue, film.dedication, film.title];
+sections.forEach((s, i) => {
+  const group = roll.groups.findIndex(([start, end]) => start <= s.start && s.end <= end);
+  ok(group >= 0 && (!i || sections[i - 1].end <= s.start), `${s.heading} が名前の区間をはみ出すか、前の章に重なる`);
+  ok(scenes.every((e) => s.end <= e.start || e.end <= s.start), `${s.heading} が見せ場と重なる`);
+  const names = roll.names.filter((n) => n.group === group);
+  ok(names.length && names.every((n) => n.layout === s.layout && n.name !== 'きゅうこ'), `${s.heading} の配置か、きゅうこ一人の時間を確認`);
+  let prev = s.center;
+  ok(s.start < prev && prev < s.end, `${s.heading} の見出しが時間外`);
+  for (const r of s.rows) {
+    ok(/^[A-Z][a-z]+( [A-Z][a-z]+)*$/.test(r.role) && /^[A-Z]+( [A-Z0-9]+)+$/.test(r.tool), `担当か道具の表記を確認 ${r.role} / ${r.tool}`);
+    ok((r.center - prev) * roll.speed >= 20 && r.center < s.end, `${r.tool} の行間か順番を確認`);
+    prev = r.center;
+  }
+  // 名前が道具に挟まれて見えないように、上も下も同じ幅で広くあける(41画素で、字と字の間が道具どうしの2倍以上になる)
+  if (s.layout === 'center') for (const n of names) {
+    const far = [s, ...s.rows].map((r) => (r.center - n.center) * roll.speed), up = -Math.max(...far.filter((d) => d < 0)), down = Math.min(...far.filter((d) => d >= 0));
+    ok(up >= 40.9 && down >= 40.9, `${s.heading} の行が「${n.name}」に近すぎる(上 ${up.toFixed(1)}・下 ${down.toFixed(1)})`);
+    ok(Math.abs(up - down) < 0.5, `「${n.name}」の上と下の幅が違う(上 ${up.toFixed(1)}・下 ${down.toFixed(1)})`);
+  }
+});
+ok(files.reduce((sum, f) => sum + fs.statSync(path.join(DIR, f)).size, 0) <= 21927382 + 1000000, 'EDの素材が公開版より1MB以上増えている');
+
 if (fails.length) { console.log(`NG: 事件簿のED ${fails.length} 件`); fails.forEach((m) => console.log(`  - ${m}`)); process.exit(1); }
 console.log(`OK: 事件簿のED(素材 ${files.length} 個・印 ${mark})`);
