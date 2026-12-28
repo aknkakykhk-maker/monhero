@@ -2452,8 +2452,8 @@ const Audio_ = (() => {
           releaseIdleSongBuffers();
           const long = await openLongSong(ctx, entry);
           if (stale() || ctx !== audioCtx || !masterOut) { long.release(); if (stale()) throw reason('AbortError'); continue; }
-          const out = ctx.createGain(); out.gain.value = level(); out.connect(masterOut);
-          live = { ctx, long, out, t0: null, from: 0, late: 0 };
+          const filmGain = ctx.createGain(); filmGain.gain.value = level(); filmGain.connect(masterOut);
+          live = { ctx, long, out: filmGain, t0: null, from: 0, late: 0 };
         }
         const mine = live;
         await mine.long.ready(head + pos);
@@ -2472,10 +2472,10 @@ const Audio_ = (() => {
     const props = {
       paused: { get: () => !want }, ended: { get: () => ended }, error: { get: () => error }, seeking: { get: () => false },
       readyState: { get: () => (live ? 4 : 0) }, duration: { get: () => end },
-      currentTime: { get: now, set: (v) => { const on = want; if (on) rest(); pos = Math.max(0, Math.min(end, Number(v) || 0)); ended = false; tell('seeked'); if (on) media.play().catch(() => {}); } },
+      currentTime: { get: now, set: (v) => { const on = want; if (on) rest(); pos = Math.max(0, Math.min(end, Number(v) || 0)); ended = false; tell('seeked'); if (on) start().catch(() => {}); } },
     };
     Object.keys(props).forEach((k) => Object.defineProperty(media, k, { configurable: true, ...props[k] }));
-    media.play = async () => {
+    const start = async () => {
       if (gone) throw reason('AbortError');
       if (want) return;
       if (ended) { ended = false; pos = 0; }
@@ -2486,7 +2486,7 @@ const Audio_ = (() => {
       }
       tell('playing');
     };
-    media.pause = halt;
+    media.play = start; media.pause = halt;
     media.load = () => { error = null; };
     media.applyGain = () => { if (live) { try { live.out.gain.setTargetAtTime(level(), live.ctx.currentTime, 0.03); } catch (e) {} } };
     media.release = () => { if (gone) return; rest(); gone = true; close(); dropFilmBytes(url); if (filmSong === media) filmSong = null; };

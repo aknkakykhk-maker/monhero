@@ -50,6 +50,7 @@ node tools/ctx.js brief               いまの状態
 - `monster-hero/src/parts/79-xmas-novel-sil-art.jsx`
 - `monster-hero/src/parts/79-xmas-novel-end-notes.jsx`
 - `monster-hero/src/parts/79-xmas-novel-guide.jsx`
+- `monster-hero/src/parts/79-xmas-novel-ed.jsx`
 - `monster-hero/src/parts/56-monhero-success-cup.jsx`
 - `monster-hero/src/parts/56-monhero-success-arena.jsx`
 - `monster-hero/data/enemy-monsters.js`

@@ -145,6 +145,8 @@ const AUDIO_CHECKS = fs.readdirSync(path.join(TOOLS_DIR, 'audio')).filter(f => /
 const FORCE_CHECKS = [
   // 曲の読み先と音の本体。#11135 で読み先を置き場へ替えた時、音を実際に鳴らす検査が1本も選ばれず、title-first-tap-sound-check が後で main で赤になった(2026-12-27)
   { re: /^monster-hero\/src\/parts\/(13-asset-source|14-audio)\.jsx$/, checks: [...AUDIO_CHECKS, 'mode/rhythm-audio-fail-check.js', 'novel/xmas-novel-bgm-return-check.js', 'boot/boot-check.js', 'boot/boot-first-paint-check.js', 'boot/load-error-retry-browser-check.js'], why: '曲の読み先・音の本体を変えても、曲が鳴り・読めない時も止まらず・起動するか' },
+  // 事件簿の歌つきのED。素材(novel-ed/)は名前の語で当たらず、曲の差し替えでは頭のずれが変わる
+  { re: /^monster-hero\/(novel-ed\/|audio\/bgm-kanon\.mp3$|src\/parts\/(14-audio|79-xmas-novel-ed|79-screen-xmas-novel)\.jsx$)/, checks: ['novel/xmas-novel-ed-check.js', 'novel/xmas-novel-ed-browser-check.js'], why: '事件簿のEDの素材・曲・入口を変えても、始まり・飛ばせ・次の行へ1回だけ進むか' },
   // 曲の用意と始まりの順番。用意した曲が、作り直された音の出口に取り残されると、曲も譜面も 0:00 のまま止まる(2026-12-27 社長の iPhone)
   { re: /^monster-hero\/src\/parts\/(14-audio|30-rhythm-play)\.jsx$/, checks: ['mode/rhythm-audio-outlet-swap-check.js'], why: '曲の用意ができてから鳴らすまでに音の出口が替わっても、演奏が始まるか' },
   // お知らせの一覧・詳細・タブ・NEW の印は、お知らせの本物の中身を開いて見る。束100・99 では「changelog」の語だけの当たりになり、上限からあふれて回っていなかった(2026-12-27)
