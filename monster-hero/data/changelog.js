@@ -40,7 +40,7 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
-    date: '2026-12-28 22:12', seenAliases:['update-kumvw1'], type:'update', group:'other', status:'new', helpId:'casebook',
+    date: '2026-12-28 22:16', seenAliases:['update-kumvw1'], type:'update', group:'other', status:'new', helpId:'casebook',
     title: 'モンヒロ事件簿の、あるエンディングの演出をよくしました',
     items: [
       '■演出の見せ方をよくしました',

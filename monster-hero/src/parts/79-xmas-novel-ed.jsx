@@ -6,7 +6,7 @@
 // ・保存は増やさない。途中でやめると、読んでいた所は G-21 のまま残り、「つづきから」でもう一度流れる
 const XMAS_NOVEL_ED = Object.freeze({
   scene: 'END-G', row: 'G-21', dir: 'novel-ed/',
-  v: 'e23582f64962', // novel-ed/ の中身の印。直したら node tools/novel/xmas-novel-ed-check.js --write
+  v: '85e661c4bd8b', // novel-ed/ の中身の印。直したら node tools/novel/xmas-novel-ed-check.js --write
   song: 'audio/bgm-kanon.mp3',
   head: 2.023, // ゲームの曲は、EDの時間割りを作った音源より頭が 2.023 秒長い(波形で照合・tools/novel/xmas-novel-ed-check.js)
   end: 311.88, // novel-ed/timeline.json の duration と同じ
