@@ -38,7 +38,7 @@
    - 受け取り: `newyearFriendRead`(年の印と7種類のどれかだけ)。画面は期間中だけ(`newyearFriendFortune`)
    - 出す所: 一覧は名前の頭の小さな印、プロフィールは名前の下の小さな紙(`75-screen-friends.jsx`)
    - 「まだ引いていません」は出さない案。引いていない人・見せない設定の人・古い版の人を、受け取る側では区別できず、うそになる場合があるため(窓口へ知らせた。返事はまだ)
-   - 検査 `node tools/friends/newyear-friend-check.js` は書いた。結果は下の「検査」
+   - 検査 `node tools/friends/newyear-friend-check.js`。写真は見せる用の枝にある
 4. **表情の絵**(12/30 の昼までに1人ずつ届く。順は みゅあ → きき → ももすけ → きゅうこ → あつ → ソラシド → えるびん → ドラ)。みゅあは8表情が入っている。足し方:
    1. `git fetch --depth=1 --filter=blob:none origin +refs/heads/art/inbox:refs/remotes/origin/art-inbox`(先頭の `+` が無いと古いままになる)
    2. `git ls-tree -r --name-only origin/art-inbox | grep "assistants/.*newyear/received"` の物を `git checkout origin/art-inbox -- <パス>` で取り込む
@@ -51,8 +51,13 @@
 
 ## 検査
 
-- 通った物: `newyear-omikuji-core-check.js`(計算・保存・ミッション・身長・フレンドの値)。`newyear-omikuji-browser-check.js` は、本物の絵が入った形で通った(フレンドの件を足す前)
-- 残り: フレンドの件を足した後の `node tools/build.js`、画面の検査2本(`newyear-omikuji-browser-check.js`・`newyear-friend-check.js`)、`node tools/run-checks.js --changed --parallel 3`(途中で止めたので最初から)
+- 通った物(フレンドの件まで入った、いまの形で): `newyear-omikuji-core-check.js`(計算・保存・ミッション・身長・フレンドの値)、`newyear-omikuji-browser-check.js`(縦390・横844・縦320 の通し)、`newyear-friend-check.js`(一覧・プロフィール・送信・見せない設定・期間のあと)
+- 残り: `node tools/run-checks.js --changed --parallel 3`(手元 約500本)。1回目は383本まで通った所で止め、その時の NG 7本は直した。最初から回し直す
+
+## 見せる用の動画と写真
+
+枝 `claude/newyear-omikuji-film` の `newyear/`(この枝はマージしない)。`newyear-yoko.mp4`(218秒・小吉)・`newyear-tate.mp4`(236秒・大吉)。
+音は録った物が小さかったので、動画だけ +36dB してある(ゲームの音量は変えていない)。撮り直すと同じ事が要る。フレンドの件を足す前の版で撮った
 
 ## 気をつける事
 

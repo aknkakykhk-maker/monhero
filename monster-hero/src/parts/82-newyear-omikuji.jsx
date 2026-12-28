@@ -94,6 +94,7 @@ const NEWYEAR_CSS = `
 }
 /* フレンドの画面 */
 .nyf-tag{display:inline-flex;align-items:center;height:18px;margin-right:6px;padding:0 4px;vertical-align:-3px;background:url("images/newyear/washi.webp") center/200px;box-shadow:0 1px 2px rgba(0,0,0,.6)}
+@media(max-width:359px){.fn-row .nyf-tag{position:absolute;z-index:3;left:12px;bottom:6px;margin:0}.fn-row .fn-go .nyf-tag{left:-54px;bottom:-4px}}
 .nyf-paper.nyf-paper{flex-direction:row;gap:12px;width:100%;max-width:300px;margin:4px auto;padding:14px 30px;border-image-width:30px;text-align:left}
 .nyf-paper small{display:block;color:#a32a21;font-size:11px;font-weight:900}.nyf-paper b{display:block;font-size:13px;font-weight:900;line-height:1.4}
 /* ホームの帯 */
@@ -254,6 +255,8 @@ function NewyearHomeBand({ onOpen, tabIndex }) {
     {f && <span className="f"><NewyearFortuneMark fortune={f} row/></span>}
     <span className="min-w-0"><b>{f ? 'お正月のバフ' : 'おみくじを引く'}</b><small>{NEWYEAR_2027.endLabel} まで</small></span></button>;
 }
+// ミッションの札の印(52-screen-missions.jsx)。狭い時は「・」の所だけで折る
+const NewyearMissionNote = ({ mission, left }) => newyearMissionNote(mission, left).split('・').map((t, i, l) => <span key={i} style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>{t}{i < l.length - 1 ? '・' : ''}</span>);
 // フレンドの一覧の名前の横の小さな運勢・プロフィールのおみくじの紙(75-screen-friends.jsx)。期間中だけ・運勢が届いている人だけ
 function NewyearFriendTag({ records, now }) {
   const f = newyearFriendFortune(records, now);
