@@ -19497,7 +19497,7 @@ const NEWYEAR_2027_STORY = [
   { who:'kiki',      e:'normal',   t:'では、私が。……中吉でつ。『力押しは、ほどほどに』って書いてありまつ' },
   { who:'mua',       e:'happy',    t:'ひめちん、神さまに読まれてるｗ' },
   { who:'kiki',      e:'troubled', t:'……ほどほどに、押し切りまつ ( ˘ω˘)9グッ!' },
-  { who:'kyuko',     e:'normal',   t:'ほい。……小吉。『果報は寝て待て』だって。俺、もう始めてるよぉ笑' },
+  { who:'kyuko',     e:'normal',   t:'ほい。……小吉。『果報は寝て待て』だって。俺はもう始めてるよぉ笑' },
   { who:'sorashido', e:'excited',  t:'自分の番ですね。振る角度と棒の数から計算すると、9割は大吉です！' },
   { band:true, se:'trainingDice', fxText:'からから……ころん。' },
   { who:'sorashido', e:'surprise', t:'・・・末吉ですね' },

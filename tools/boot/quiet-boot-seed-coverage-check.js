@@ -32,6 +32,7 @@ const STORY_TESTERS = Object.freeze({
   'tools/boot/new-player-stories-browser-check.js': 'はじめて遊ぶ人のお話の流れそのものを確かめる',
   'tools/boot/event-replay-tap-check.js': 'イベント回想のお話を流して確かめる',
   'tools/boot/card-battle-intro-story-browser-check.js': 'MFバトルカードの導入のお話そのものを確かめる',
+  'tools/boot/newyear-omikuji-browser-check.js': 'お正月のお話が流れる所と、期間の後の読み直しそのものを確かめる(種は最初の起動で入れている)',
   'tools/assistant/assistant-chat-check.js': '話せるようになった日のお話そのものを確かめる',
 });
 

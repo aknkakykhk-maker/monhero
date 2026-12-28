@@ -148,7 +148,7 @@ const NEWYEAR_CSS = `
 .nyo.low .nyo-head{grid-row:1/3;grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center;justify-items:center;row-gap:10px;padding:18px 20px;border-image-width:52px}
 .nyo.low .nyo-head .nyo-word{text-align:center;font-size:13px}
 .nyo.low .nyo-head small{text-align:center}
-.nyo.low .nyo-buffs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;grid-template-rows:auto repeat(3,minmax(44px,1fr)) auto}
+.nyo.low .nyo-buffs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;grid-template-rows:auto repeat(3,minmax(auto,1fr)) auto}
 .nyo.low .nyo-buffs h2,.nyo.low .nyo-note{grid-column:1/3}
 /* 背の低い画面でも、6行が送らずに見えるように */
 .nyo.short .nyo-head{padding:8px 46px}.nyo.short .nyo-head .nyo-fortune{height:78px!important;width:auto!important}
