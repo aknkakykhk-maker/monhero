@@ -2487,6 +2487,11 @@ const BEAT_QUEST_MAP_CSS = `
 .mhbq-map .mhbq-train-compact label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800}
 .mhbq-map .mhbq-train-compact select{flex:1;min-width:0;min-height:44px;padding:0 6px;color:#fff5d9;background:#453d30;border:1px solid #c9bb96;border-radius:5px;font-size:13px}
 .mhbq-map .mhbq-train-compact>[data-beat-quest-map-go]{flex-shrink:0}
+/* 縦で背の低い画面: 地図を低くして、「出発」を画面の中に残す。それでも足りない時は、札の中だけを送り、進むボタンは札の下に止める */
+@media (orientation:portrait) and (max-height:640px){.mhbq-map:not(.mhbq-wide) .mhbq-map-area{min-height:168px!important}}
+.mhbq-map:not(.mhbq-wide) .mhbq-map-card{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.mhbq-map:not(.mhbq-wide) .mhbq-map-card>*{flex-shrink:0}
+.mhbq-map:not(.mhbq-wide) .mhbq-map-card>:is([data-beat-quest-map-go],[data-beat-quest-lap-open],.mhbq-story-actions):last-child{position:sticky;bottom:0;z-index:1}
 @media(max-width:340px){.mhbq-map .mh-screen-head [data-screen-title]{font-size:14px;letter-spacing:-.4px}.mhbq-map:has(.mhbq-train-compact) .mhbq-map-area{min-height:150px!important}
 /* 修行の場を選んでいる間は、章の終わりの帯をしまう(話を選べば出る)。地図が低くなって、相棒が場所の札に重なるため */
 .mhbq-map:not(.mhbq-wide) .mhbq-train-compact>:is(.mhbq-map-cont,[data-beat-quest-trial-end]){display:none}}
@@ -2760,6 +2765,7 @@ const BEAT_QUEST_TRAVEL_CSS = `
 .road-world .rt img.back{animation:roadBack 1.35s cubic-bezier(.4,0,.3,1) both}
 @keyframes roadBack{from{clip-path:circle(0 at 42% 82%)}to{clip-path:circle(125% at 42% 82%)}}
 .road-pal{position:absolute;z-index:4;left:0;bottom:7%;width:112px;height:clamp(84px,27%,128px);max-height:max(52px,calc(86% - 60px));/* 低い地図でも、話の札(上から7%・高さ52)の下に収める */margin-left:-56px;will-change:transform;transform-origin:50% 100%;pointer-events:none}
+@media (orientation:portrait) and (max-height:640px){.mhbq-map:not(.mhbq-wide) .road-pal{bottom:4px;max-height:max(44px,calc(93% - 66px))}} /* 背の低い縦: 相棒の頭を、話の札の下に収める */
 .road-pal::before{content:'';position:absolute;left:14%;right:14%;bottom:-5px;height:14px;background:radial-gradient(50% 50%,#120a04b0,#120a0455 60%,transparent)}
 .road-pal .art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom}
 .road-world :is(.road-sign,.road-train,.road-end){position:absolute;z-index:3;min-height:52px;min-width:120px;max-width:190px;padding:7px 14px 9px;border:0 solid transparent;background:none;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 24 fill / 12px / 0 stretch;color:#fff3d6;font-family:inherit;text-align:center;filter:drop-shadow(0 4px 3px #1a100899);transform:translateX(-50%)}
@@ -3009,7 +3015,7 @@ const beatQuestStandSrc = (sp) => { const m = typeof ALL_PLAYER_MONSTERS === 'ob
 // 全身: bakeDyedMonsterCanvas(DyedMonsterImage と同じ見え方)を出す大きさで焼く。
 // どちらも焼く関数は原寸の絵を ImageBitmap で読んで焼き終えたら手放す(#9821)。焼くのは1枚ずつ順に(同時に何枚も原寸を広げない)。
 // 焼いた絵は blob: で持ち、焼き場所の canvas はその場で大きさ0にする。染めは1枚の絵になる(CSS のマスクを重ねる形を使わない)
-const BEAT_QUEST_ART_KEEP = 64, BEAT_QUEST_ARM_ART_KEEP = 10; // 武器を持った絵は1枚が大きいので、少しだけ残す
+const BEAT_QUEST_ART_KEEP = 64, BEAT_QUEST_ARM_ART_KEEP = 18; // 武器を持った絵は1枚が大きいので、少しだけ残す(戦いで選ぶ間に要るのは3体 × 4本 + 演奏の奥の絵)
 const BEAT_QUEST_BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 const beatQuestArtCache = new Map(); // key → Promise<url|null>
 const beatQuestArtDone = new Map(); // key → url(焼けた物。描き始めから出してちらつかせない)
@@ -3181,6 +3187,10 @@ const beatQuestFormFlash = (img) => {
   try { if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
   try { img.animate([{ filter: 'brightness(2.4) saturate(0.4)' }, { filter: 'brightness(1) saturate(1)' }], { duration: 320, easing: 'ease-out' }); } catch (e) {}
 };
+const beatQuestArmHop = (img) => {
+  if (!img || typeof img.animate !== 'function') return;
+  try { if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; img.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-3%)', offset: 0.35 }, { transform: 'translateY(0)' }], { duration: 160, easing: 'ease-out', composite: 'add' }); } catch (e) {}
+};
 // 武器を持った絵は、ひらき終えてから替える(替わる時に、空白も大きさの跳びも見せない)
 const beatQuestArtOpen = (url) => { if (!url || typeof Image === 'undefined') return Promise.resolve(); const im = new Image(); im.src = url; return Promise.race([im.decode ? im.decode().catch(() => {}) : Promise.resolve(), new Promise((ok) => setTimeout(ok, 800))]); };
 // 焼いた絵を出す <img>。焼けるまでは、染めていない子は元の顔(全身)の絵、染めた子は空の枠(染めていない色を一瞬も見せない)
@@ -3218,11 +3228,14 @@ const BeatQuestBakedArt = ({ kind, m, size, className, style, centered, mirrored
     })();
     return () => { alive = false; };
   }, [key, waiting]);
-  const url = mine || (keep ? keep.url : arm ? (got.key === look ? got.url : beatQuestArtDone.get(look)) : mine), armed = keep ? keep.arm : !!(mine && arm);
-  React.useEffect(() => { last.current = url ? { look, url, arm: armed } : null; });
+  const url = mine || (keep ? keep.url : arm ? (got.key === look ? got.url : beatQuestArtDone.get(look)) : mine), armed = keep ? keep.arm : !!(mine && arm), inHand = keep ? keep.inHand : mine && arm ? arm.key : '';
+  const imgRef = React.useRef(null);
+  React.useEffect(() => { // 持ち替えた時だけ、小さくはねる(0.16秒)
+    const was9 = last.current; last.current = url ? { look, url, arm: armed, inHand } : null;
+    if (was9 && was9.look === look && was9.inHand && inHand && was9.inHand !== inHand) beatQuestArmHop(imgRef.current);
+  });
   const fallback = url === null || (!dyed && !arm) /* 武器を持つ子は、焼く前の元の絵を出さない(体の大きさが違い、替わる時に跳んで見える) */ ? (kind === 'face' ? beatQuestFaceSrc(sp) : before ? beatQuestBeforeSrc(sp) : beatQuestBeforeSrc(sp) ? monsterAfterArtUrl(sp, beatQuestStandSrc(sp)) : beatQuestStandSrc(sp)) : '';
   const src = url || fallback;
-  const imgRef = React.useRef(null);
   const flashed = React.useRef('');
   const formKey = `${sp}|${before ? 'before' : 'after'}`;
   React.useEffect(() => {
