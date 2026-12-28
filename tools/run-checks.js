@@ -1175,6 +1175,7 @@ const portsOfCheck = (file, src) => {
 };
 // 時間を測る検査は、ほかと同時に回すと遅く出て落ちるので、最後に1本ずつ回す
 const TIMING_SENSITIVE_RE = /(perf|fps|budget|timing|latency|jank|sync|frame-rate|smooth|long-task|stall|freeze|cost|speed|slow|gpu|touch-bridge|flicker|background-run|recolor-worker)/i; // recolor-worker: 一覧が開くまでの時間も測る。4組で同時に回すと続けて落ちた(2026-12-23)
+const MANY_PAGES_RE = /^mode\/beat-quest-(bout-room|ep1-flow|teach-later|map-go)-check\.js/;
 // PR 4台の分担にだけ使う。選定・夜だけに回す閾値・手元の上限が参照する readTimes は変更しない。
 // 2026-12-17〜19 の広い検査8回で3回以上を測れた60秒以上の検査。中央値(偶数時は上側)。
 const PR_COST_SEC = {
@@ -1189,7 +1190,7 @@ const PR_COST_SEC = {
   'mode/beat-quest-story-browser-check.js': 365,
   'mode/beat-quest-ep1-flow-check.js': 100,
   'mode/beat-quest-map-go-check.js': 65,
-  'mode/beat-quest-teach-later-check.js': 120,
+  'mode/beat-quest-teach-later-check.js': 200, // CI の実績 195〜279秒(2026-12-28)
   'mode/beat-quest-turn-check.js': 82,
   'novel/xmas-text-wrap-browser-check.js': 368,
   'ui/rhythm-options-reach-check.js': 100,
@@ -1220,6 +1221,9 @@ function planLanes(commands, n, times = readTimes(), prShards = false, separateM
     if (!separateMachines && (c === 'boot/page-zoom-guard-check.js' || c === 'boot/browser-gesture-guard-check.js')) {
       resources.push('起動時のブラウザ操作');
     }
+    // ブラウザを3〜7枚開く通しの検査どうしが同じ台で重なると、どれも2〜4倍遅くなり、時間切れで落ちる
+    // (2026-12-28 #11271: 4本が重なり、ふだん74〜158秒の bout-room が350秒かかって、絵を待つ40秒を超えた)。同じ台の中では1本ずつ。別の台どうしは同時に回せる
+    if (!separateMachines && MANY_PAGES_RE.test(c)) resources.push('ブラウザを何枚も開く通し');
     const solo = ownsShared || needsSolo(c, browser);
     // PR の台を決める時だけ、単独実行は4組すべてを使う重さで初めから分担する。
     // 各台のCPU数に左右されない共通の見積もり。台内での実行順は従来どおり最後に1本ずつ。
