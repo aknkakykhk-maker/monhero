@@ -1864,8 +1864,10 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cueP
 const BEAT_QUEST_BACK_ORBS = 6, BEAT_QUEST_BACK_NUMS = 4; // 数を減らした(描画の分・切り分けの計測)
 const BeatQuestPlayBack = ({ quest }) => {
   React.useEffect(() => { BEAT_QUEST_TURN_LIVE.playing = true; return () => { BEAT_QUEST_TURN_LIVE.playing = false; BEAT_QUEST_TURN_LIVE.back = true; }; }, []);
-  const st = typeof useBeatQuestStore === 'function' ? useBeatQuestStore() : null;
-  const b = st && st.battle;
+  const st = typeof useBeatQuestStore === 'function' ? useBeatQuestStore() : null, cur = st && st.battle, kept = React.useRef(null);
+  // 演奏が終わると、舞台が消える前(0.4秒ほど)に戦いの中身が次の番へ進む。奥の絵が次の子に入れ替わって見えないよう、消えるまでは演奏した番の様子のまま出す
+  if (cur && quest.turnKey && beatQuestSceneKey(cur) === quest.turnKey) kept.current = { key: quest.turnKey, b: cur };
+  const b = cur && kept.current && kept.current.key === quest.turnKey ? kept.current.b : cur;
   if (!b) return null;
   const now = beatQuestTurnNow(b) || { i: 0 };
   const pred = !quest.foe && quest.techId && b.members[now.i] ? beatQuestPredictAlly(b, now.i, beatQuestTechById(b.members[now.i].sp, quest.techId, b.members[now.i])) : null;

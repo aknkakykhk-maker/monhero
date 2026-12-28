@@ -46,6 +46,9 @@ let ng = 0; const ok = (n, v, more = '') => { if (!v) ng++; console.log(`${v ? '
         await page.evaluate(() => [...document.querySelectorAll('button')].find((x) => x.offsetParent && !x.disabled && /攻撃する|使う|守る|助ける/.test(x.innerText) && !x.classList.contains('bqv-tech')).click()); const s = [];
         // 見るのは、この番の演奏の間だけ。音は本当の時間で進むので、遅い台では見終わる前に演奏が最後まで行き、次の番の子の絵になる(番が進んだかと絵は、同じ時に読む)
         for (let i = 0; i < (FILM ? 40 : 24); i++) { await step(i, true); const [arm, over] = await page.evaluate(() => [window.__arm(document.querySelector('[data-beat-quest-stage] .hero img')), BEAT_QUEST_STORE.get().battle.log.length > 0]); if (over) break; s.push(arm); } const got = s.slice(s.findIndex((x) => x !== '空')); ok(`${tag}: 選んだ武器のまま演奏に入る`, got.length > 5 && got.every((x) => x === sub), got.filter((x, i) => !i || x !== got[i - 1]).join(' → '));
+        // 演奏が終わって舞台が消えるまで、同じ子・同じ武器のまま(次の番の子に入れ替わって見えない)。時計を戻して、画面の1コマごとに見る
+        if (!FILM) { await page.clock.resume(); const end = await page.evaluate(() => new Promise((done) => { const l = [], t = performance.now(); let after = 0, gone = 0; const go = () => { const x = document.querySelector('[data-beat-quest-stage] .hero img'), over = BEAT_QUEST_STORE.get().battle.log.length > 0; if (x) { const v = window.__arm(x); if (over) after++; if (v !== l[l.length - 1]) l.push(v); } else if (over) gone = 1; if (gone || performance.now() - t > 40000) return done({ l, after, gone }); requestAnimationFrame(go); }; go(); }));
+          ok(`${tag}: 演奏が終わって舞台が消えるまで、奥の絵が次の子に替わらない`, end.gone && end.after > 0 && end.l.every((x) => x === sub), `${end.l.join(' → ')}・番が進んでから ${end.after}コマ`); }
         break;
       }
       await page.clock.resume();
