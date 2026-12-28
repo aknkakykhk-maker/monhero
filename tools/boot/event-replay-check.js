@@ -78,7 +78,7 @@ check('一覧の各行に日付を出す', (source.match(/data-event-replay-date
   check('各イベントが、既知のまとまり(group)を持つ(足すときの書き忘れよけ)',
     all.every(ev => ids.includes(ev.group)), all.filter(ev => !ids.includes(ev.group)).map(ev => ev.id).join(', '));
   // 2026-11-22 いま開いているイベントは「咲かせて！ハナウタ・ノート」(前は鍵の向こう側へ・その前はハロウィン・ナイト)
-  check('まとまりの並びは、いま開いているイベント(咲かせて！ハナウタ・ノート)が先頭', groups[0] && groups[0].id === 'flower3', groups.map(g => g.id).join(' > '));
+  check('まとまりの並びは、いま開いているイベント(お正月の「みんなの初詣」)が先頭', groups[0] && groups[0].id === 'newyear' && groups[1].id === 'flower3', groups.map(g => g.id).join(' > '));
   check('すべてのイベントが、どれか1つのまとまりにちょうど1回ずつ入る(一覧から消えない・重ならない)',
     groups.flatMap(g => g.events.map(ev => ev.id)).sort().join() === all.map(ev => ev.id).sort().join());
   const msOf = (ev) => Date.parse(ev.date.replace(' ', 'T') + ':00+09:00');

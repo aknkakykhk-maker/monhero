@@ -148,6 +148,7 @@
 | `mh_item_view_v1` | object | アイテム一覧の見せ方 `{ size: 's'(小さい)/'l'(大きい), tab: 'all'/'grow'/'ticket'/'life'/'room' }`(2026-12-27 r1226-192・54-screen-item-inventory.jsx)。読めない値は既定 `{ size:'s', tab:'all' }`(`normalizeItemView`)。端末だけ・ランキングに送らない。持ち物の数(`mh_owned_items`)はこの画面では読むだけ |
 | `mh_missions` | object / 期間ごとの既定値 | デイリー・ウィークリー・マンスリーの進捗、期間ID、ギフト送付済みID。旧データの欠損項目は読み込み時に補う |
 | `mh_mission_renew_v1` | object / `normalizeMissionRenewMark` | ミッションの作り直し(2026-11-08)の切り替えの印 `{ at, daily, weekly, monthly }`。一度だけ書く。今までミッションの保存があった人は書いた日・週・月の期間、はじめての人は `'-'`。印の期間と今の期間が同じあいだだけ「前の項目を残す・コンプリートは少ないほうの目安」で数える(次の期間へは持ち越さない)。`mh_missions` の形・キー名は変えていない |
+| `mh_newyear_2027_v1` | object / `normalizeNewyearSave` | お正月のおみくじの結果 `{ fortune, at, sent }`(2026-12-28・`17-newyear-omikuji-core.jsx`)。期間(2027-01-01 0:00〜01-08 4:00)に1回だけ、結果を見せる前に書く。書いたあとは書き直さない(引き直しなし)。`fortune` は運勢の id、`sent` は引く前に受け取り終えていたミッションの印。無い=まだ引いていない(どの倍も1)。値があるのに運勢が読めないときは小吉として扱い、書き直さない。保存の場所が開かないときは引かせない。期間が終わっても消さない |
 | `mh_mission_daily_line_v1` | object / `normalizeMissionDailyLine` | ミッションの助手の1日1行の案内(2026-11-08)。`{ day, lines:{ 助手id: 文 }, tries, at }`。中継役 mission-daily-line から1日1回(届かなければ10分あけて3回まで)もらった文の控え。文は {task}・{reward} の場所だけを持ち、数はゲームが入れる。無い・壊れていたら決まった台詞 |
 | `mh_unlocked_monsters` | string[] / 初期8種 | 解放済み種ID |
 | `mh_monster_roster` | string[] / 解放済み一覧 | 候補編成。種IDまたは `masu:<id>` |

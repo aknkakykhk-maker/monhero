@@ -19400,8 +19400,8 @@ const beatQuestStoryScript = (no) => beatQuestStoryLines(no, 'all');
 //   replayOnly の行は回想だけ(本編では、おみくじを引いたあとの画面が NEWYEAR_2027_CLOSING を出す)
 //   wear … その助手の正月の服の絵がある時だけ出す行(無い間は出さない)
 // 「小吉」などの引いた運勢・「どの運勢でもごほうびは6つとも付く」は 82-newyear-omikuji.jsx の表と同じ。変える時は両方直す
-// 正月の服の絵がそろった助手(助手の id → data/breeder.js の服の id)。無い助手はふだんの服で出る
-const NEWYEAR_2027_COSTUMES = Object.freeze({});
+// 正月の服の絵がそろった助手(助手の id → 服の id)。一覧は data/breeder.js の NEWYEAR_COSTUME_READY。無い助手はふだんの服で出る
+const NEWYEAR_2027_COSTUMES = Object.freeze(Object.fromEntries((typeof NEWYEAR_COSTUME_READY !== 'undefined' ? NEWYEAR_COSTUME_READY : []).map(id => [id, `${id}_newyear_2027`])));
 const NEWYEAR_2027_CLOSING = Object.freeze([
   { band:true, bg:'newyear_approach', fxText:'おみくじを結んで、帰り道' },
   { who:'kyuko',     e:'normal',   t:'お腹すいたねぇ。お雑煮、作ってあるよぉ。おもち、何個いる？' },
@@ -19424,7 +19424,7 @@ const NEWYEAR_2027_STORY = [
   { who:'erubin',    e:'happy',    t:'おめでとう。こっちで迎えるお正月は、初めてなんだ。みんなと一緒で、うれしいな' },
   { who:'dra',       e:'happy',    t:'おめでとう。今年も、おでの膝をよろしくな。……正座したら、もう鳴ったけど' },
   { who:'mua',       e:'surprise', wear:'dra', t:'ってかドラケン、頭の上！ 鏡もち乗ってるぢゃん！' },
-  { who:'dra',       e:'wink',     wear:'dra', t:'縁起物だぞ。丸くて、つやつやで、重なってる。……もちの話な。えへへ' },
+  { who:'dra',       e:'wink',     wear:'dra', t:'縁起物だぞ。丸くて、つやつやしてて、二段重ね。……もちの話な。えへへ' },
   { who:'kiki',      e:'normal',   wear:'dra', t:'そなのか。……さて、初詣、いきまつ' },
   { who:'momosuke',  e:'wink',     wear:'dra', t:'ももはそのおもち、ずっと見てるけどね♡' },
   { who:'dra',       e:'troubled', wear:'dra', t:'食うなよ？ これは、飾るやつだからな？' },
@@ -19456,7 +19456,7 @@ const NEWYEAR_2027_STORY = [
   { who:'mua',       e:'excited',  t:'来た来た、おみくじ！ これ引かなきゃ、1年始まんないっしょ！' },
   { who:'kiki',      e:'normal',   t:'箱を振って、出てきた棒の紙をもらいまつ。引くのは、1人1回だけでつよ' },
   { who:'momosuke',  e:'excited',  t:'ももから！！ せーのっ！' },
-  { band:true, fxText:'からから……ころん。' },
+  { band:true, se:'trainingDice', fxText:'からから……ころん。' },
   { who:'momosuke',  e:'excited',  t:'大吉！！ まって、いちばん上じゃん！！ かわいいは正義♡' },
   { who:'atsu',      e:'happy',    t:'いいね、ツイてるじゃん。じゃ、次は俺！ ……吉。まだ上があるって、燃えるわ笑' },
   { who:'erubin',    e:'surprise', t:'俺もいいかな。……あ、あっくんと同じ、吉だよ' },
@@ -19466,7 +19466,7 @@ const NEWYEAR_2027_STORY = [
   { who:'kiki',      e:'troubled', t:'……ほどほどに、押し切りまつ ( ˘ω˘)9グッ!' },
   { who:'kyuko',     e:'normal',   t:'ほい。……小吉。『果報は寝て待て』だって。俺、もう始めてるよぉ笑' },
   { who:'sorashido', e:'excited',  t:'自分の番ですね。振る角度と棒の数から計算すると、9割は大吉です！' },
-  { band:true, fxText:'からから……ころん。' },
+  { band:true, se:'trainingDice', fxText:'からから……ころん。' },
   { who:'sorashido', e:'surprise', t:'・・・末吉ですね' },
   { who:'momosuke',  e:'happy',    t:'ソラちゃんの「9割」、今年もさっそくはずれた w' },
   { who:'sorashido', e:'happy',    t:'でも、末に吉と書いて末吉ですよ。これから伸びるって意味です！ なんくるないさ〜笑' },
@@ -19476,7 +19476,7 @@ const NEWYEAR_2027_STORY = [
   { who:'mua',       e:'troubled', t:'ひめちん、そこは厳しいんだ……(´;ω;`)' },
   { who:'erubin',    e:'happy',    t:'結んで帰れば大丈夫だよ。さっき、並んでるときに教えてもらったんだ' },
   { who:'dra',       e:'normal',   t:'ふむ。じゃあ、おでの番だな。みゅあより下は、そうそう出ないだろ' },
-  { band:true, fxText:'からから……ころん。' },
+  { band:true, se:'trainingDice', fxText:'からから……ころん。' },
   { who:'dra',       e:'surprise', t:'……大凶。『頭の上に、気をつけよ』' },
   { band:true, wear:'dra', fxText:'みんながいっせいに、ドラの頭の上の鏡もちを見た' },
   { who:'momosuke',  e:'wink',     wear:'dra', t:'……え、ももはなにもしてないよ？ まだ♡' },

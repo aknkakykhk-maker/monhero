@@ -1602,7 +1602,14 @@ const draSantaCostume = Object.freeze({
     Object.freeze({ shop:'diamond', cost:100000, from:ASSISTANT_COSTUME_XMAS_END_AT }),
   ]),
 });
+// お正月の晴れ着(2026-12-28・お正月イベントのお話とおみくじの画面だけで着る)。売り出しは後の仕事なので released は偽(着替え・マーケットには出ない)
+//   絵は images/assistant/newyear/(作り方: tools/assistant/newyear-costume-make.py)。★8表情がそろって絵を入れた助手の id を、下の一覧に足す。無い助手は、ふだんの服で出る
+const NEWYEAR_COSTUME_READY = Object.freeze([]);
+const newyearCostumes = NEWYEAR_COSTUME_READY.map(who => Object.freeze({
+  id: `${who}_newyear_2027`, assistantId: who, name: 'お正月', desc: 'お正月の晴れ着です。', released: false, imageDir: 'images/assistant/newyear', price: Object.freeze({}),
+}));
 const ASSISTANT_COSTUMES = Object.freeze([
+  ...newyearCostumes,
   halloweenCostume('mua', 'myua', 'ハロウィンの魔女', 'ハロウィン・ナイトの衣装。大きな魔女帽子とカボチャのステッキのコスプレです。'),
   halloweenCostume('kiki', 'kiki', 'ハロウィンのうさ耳フード', 'ハロウィン・ナイトの衣装。オレンジと黒のうさ耳リボンとパーカーのコスプレです。'),
   halloweenCostume('momosuke', 'momosuke', 'ハロウィンの小悪魔', 'ハロウィン・ナイトの衣装。ふわふわの耳と小さな翼の小悪魔コスプレです。'),
