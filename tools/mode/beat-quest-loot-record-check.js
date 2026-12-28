@@ -74,4 +74,12 @@ require('./lib/beat-quest-battle-page')(async ({ page, ev, wait, fresh, must, sh
   for (const [name, drop, want] of [['字', 'x', undefined], ['空', [], undefined], ['知らない品', ['no_such'], undefined], ['まざり', ['no_such', 3, null, A[0]], [A[0]]]]) must(JSON.stringify(JSON.parse(await shape({ ...base, drop, armorOffers: [{ base: 'x' }, null, 5] })).drop) === JSON.stringify(want), `候補の値が ${name} でも、読める所だけ使う`);
   must(await shape({ v: 1, at: 'done', no: EP, seed: 1, step: 1, tier: 2, drop: ['no_such'] }) === JSON.stringify({ v: 1, at: 'done', no: EP, seed: 1, step: 1 }) && JSON.parse(await shape({ v: 1, at: 'done', no: EP, seed: 1, step: 1, tier: 2, exp: 'x', drop: [A[0], 3] })).exp === 0, '終わりの候補も、読める所だけ使う');
   must(await shape({ v: 1, at: 'done', no: 'x', seed: 1, step: 1 }) === 'null', '終わった形の値が使えない時は、記録なし');
+  // ⑪ 見比べに出るのは、戦いに出た隊だけ(3体そろうまで、まだ仲間でないモンスターを出さない)
+  await close(); const was = await ev(() => BEAT_QUEST_STORE.get().starter);
+  for (const joined of [[], ['Tiger'], ['Tiger', 'Suezo']]) {
+    await ev((j) => BEAT_QUEST_STORE.update((s) => ({ starter: { v: 1, pick: s.starter.pick, joined: j } })), joined);
+    const [field, shown] = await ev(() => { const s = BEAT_QUEST_STORE.get(); return [beatQuestFieldParty(s.party, s.starter).members.map((m) => m.sp), beatQuestLootFits(s, beatQuestResultDropInfo('mu_horn', null, false), true).map((x) => x.m.sp)]; });
+    must(field.length === joined.length + 1 && field.join() === shown.join(), `仲間が${joined.length + 1}体の時、見比べも同じ${joined.length + 1}体(${shown.join('・')})`);
+  }
+  await ev((v) => BEAT_QUEST_STORE.update(() => ({ starter: v })), was);
 });
