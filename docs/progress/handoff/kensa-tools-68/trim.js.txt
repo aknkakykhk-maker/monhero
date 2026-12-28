@@ -1,0 +1,38 @@
+const S='@S@',fs=require('fs');
+require(S+'/r/tools/mode/lib/beat-quest-battle-page.js')(async({page,ev,has,coach,fresh,until,must,W,H,argOf})=>{
+ const OUT=S+'/shots';const only=argOf('--case','mid,end').split(',');
+ const st=()=>ev(()=>{const s=BEAT_QUEST_STORE.get(),b=s.battle||{run:{},over:'戦いなし(地図へ)'};return{bag:s.gear.items.filter(i=>!/^z/.test(i.uid)).map(i=>i.base).join(),last:s.last?1:0,n:s.gear.items.length,shard:s.mats.shard,drop:(b.run.drop||[]).length,taken:b.run.dropTaken||'',step:b.run.step,over:b.over}});
+ const box=(q)=>ev(x=>{const e=[...document.querySelectorAll(x)].find(v=>v.getClientRects().length);if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,off:e.disabled}},q);
+ const tap=async(q,ms=500)=>{const b=await box(q);if(!b)return false;await page.touchscreen.tap(b.x,b.y);await page.waitForTimeout(ms);return b};
+ const under=(p)=>ev(([x,y])=>{const e=document.elementFromPoint(x,y)?.closest('button');return e?(e.innerText||'').trim().slice(0,14)+'/'+[...e.attributes].map(a=>a.name).filter(a=>a.startsWith('data-')).join():'ボタンなし'},[p.x,p.y]);
+ for(const c of only){
+  await fresh(5);await until('ally');
+  await ev(c=>BEAT_QUEST_STORE.update(s=>{const b=s.battle,F=b.run.foes,last=F.length-1,add=Array.from({length:60},(_,i)=>({uid:'z'+i,base:'wood_bangle',from:'quest',...(i===0?{lock:true}:{})}));return{gear:beatQuestNormalizeGear({items:[...s.gear.items.filter(i=>!/^z/.test(i.uid)),...add].slice(0,60)}),battle:{...b,foe:{...b.foe,...(c==='end'?{...F[last],techs:b.foe.techs}:{}),hp:1},run:{...b.run,step:c==='end'?last:b.run.step}}}}),c);
+  const key=await ev(()=>beatQuestMemberKey(BEAT_QUEST_STORE.get().party.members[0]));await ev(k=>{for(const p of ['acc','arms','charm','accessory','trinket','weapon','body','chest','instrument'])try{beatQuestEquip(k,p,'z1')}catch(e){}},key);await page.waitForTimeout(600);
+  await ev(k=>beatQuestEquipAuto(k),key);await page.waitForTimeout(500);const lo=await ev(()=>JSON.stringify([BEAT_QUEST_STORE.get().loadout,beatQuestWornLoadout(BEAT_QUEST_STORE.get())]));console.log('   付け方',lo.slice(0,200));
+  const worn=await ev(()=>{const s=BEAT_QUEST_STORE.get();return [...new Set(Object.values(beatQuestWornLoadout(s)).flatMap(v=>Object.values(v)))].filter(u=>s.gear.items.some(i=>i.uid===u))});
+  await ev(async()=>{const b=BEAT_QUEST_STORE.get().battle,m=b.members[beatQuestTurnNow(b).i],t=beatQuestTechsOf(m.sp,m)[0];await beatQuestTurnDone({judgments:{MARVELOUS:40},fullCombo:true,cleared:true,precise:40},{turn:true,techId:t.id})});
+  for(let i=0;i<120&&!(await has('[data-beat-quest-loot-ready] [data-beat-quest-drop-gear]:not([disabled]),[data-beat-quest-drop-gear]:not([disabled])'));i++){await page.waitForTimeout(200);await ev(()=>{document.querySelector('[data-beat-quest-scene],.mhqs,[data-beat-quest-grow],.bqlo')?.click()})}
+  const a=await st();console.log('■',c,JSON.stringify(a),'付けている',worn.length);
+  must(await has('[data-beat-quest-drop-gear]'),c+': 「持ち物を減らす」が出る');
+  // ① 開いて何もせず戻る
+  await page.waitForTimeout(600);await tap('[data-beat-quest-drop-gear]',900);must(await has('[data-beat-quest-gear-trim] [data-beat-quest-gear-item]'),c+': 窓が開く');await page.screenshot({path:`${OUT}/trim-${c}-${W}.jpg`,type:'jpeg',quality:70});
+  const go0=await box('[data-beat-quest-gear-salv-go]');must(go0&&go0.off,c+': 何も選ばない時は分解を押せない');
+  await ev(()=>[...document.querySelectorAll('[data-beat-quest-gear-trim] button')].find(b=>/戦利品へ/.test((b.innerText||'')+(b.getAttribute('aria-label')||'')))?.click());await page.waitForTimeout(800);const b1=await st();must(!(await has('[data-beat-quest-gear-trim]'))&&b1.n===60&&b1.drop===a.drop&&!b1.taken,c+': 「戦利品へ」で戻る・何も変わらない');
+  if(argOf('--pre','')){await tap('.bqlo-card',500);console.log('   先に選んだ',await ev(()=>document.querySelector('.bqlo').dataset.sel))}
+  // ② 全部の品を押しても、鍵と付けている品は選べない
+  await tap('[data-beat-quest-drop-gear]',800);for(let i=0;i<60;i++){await ev(i=>document.querySelectorAll('[data-beat-quest-gear-trim] [data-beat-quest-gear-item]')[i]?.click(),i)};await page.waitForTimeout(400);
+  const go=await box('[data-beat-quest-gear-salv-go]');console.log('   分解の所',JSON.stringify(go));
+  // 続けて3回押す(80msごと)
+  const cards=await ev(()=>(BEAT_QUEST_STORE.get().battle.run.drop||[]).join());console.log('   候補',cards,'選んだ札',await ev(()=>document.querySelector('.bqlo-paper .hd b')?.textContent||''));for(let i=0;i<Number(argOf('--taps',3));i++){await page.touchscreen.tap(go.x,go.y);await page.waitForTimeout(Number(argOf('--gap',80)))}await page.waitForTimeout(900);
+  const z=await st(),left=await ev(()=>BEAT_QUEST_STORE.get().gear.items.map(i=>i.uid));console.log('   3連打の後',JSON.stringify(z),'下にある物',await under(go));await page.screenshot({path:`${OUT}/trim2-${c}-${W}.jpg`,type:'jpeg',quality:70});
+  must(worn.every(u=>left.includes(u))&&left.includes('z0'),`${c}: 付けている品 ${worn.length}個 と鍵の品が残る(残り ${left.length})`);
+  must(z.drop===a.drop&&!z.taken&&z.over===a.over&&z.step===a.step,c+': 3連打で、戦利品が勝手に受け取られたり捨てられたりしない');
+  if(await has('[data-beat-quest-gear-trim]'))console.log('   窓がまだ開いている');
+  console.log('   確かめの窓',await has('[data-beat-quest-loot-skip-yes]'));
+  await ev(()=>{const e=document.querySelector('[data-beat-quest-loot-skip-yes]');if(e)[...e.closest('[role=dialog]').querySelectorAll('button')].find(b=>b!==e)?.click()});await page.waitForTimeout(400);
+  // ③ 受け取れる
+  const n=(await st()).n;await tap('.bqlo-card',500);await page.screenshot({path:`${OUT}/trim3-${c}-${W}.jpg`,type:'jpeg',quality:70});await ev(()=>[...document.querySelectorAll('.bqlo-ft button')].find(b=>/受け取る/.test(b.innerText)&&!b.disabled)?.click());await page.waitForTimeout(1500);const y=await st();must(y.n===n+1||!!y.taken,`${c}: 戦利品を受け取れる(${n}→${y.n} 「${y.taken}」)`);
+  must(!(await has('[data-beat-quest-gear-trim]')),c+': 窓が残らない');
+ }
+});

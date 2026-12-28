@@ -1,0 +1,24 @@
+const S='@S@';
+require(S+'/r/tools/mode/lib/beat-quest-battle-page.js')(async({page,ev,has,fresh,until,must,W,H,argOf})=>{
+ const c=argOf('--case','mid'),T='[data-beat-quest-gear-trim]';
+ const state=()=>ev(()=>document.querySelector('[data-beat-quest-gear-trim]')?.getAttribute('data-beat-quest-gear-trim')??'なし');
+ const at=(q)=>ev(x=>{const r=document.querySelector(x).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},q);
+ const setup=async()=>{await fresh(5);await until('ally');await ev(c=>BEAT_QUEST_STORE.update(s=>{const b=s.battle,F=b.run.foes,l=F.length-1;return{gear:beatQuestNormalizeGear({items:Array.from({length:60},(_,i)=>({uid:'z'+i,base:'wood_bangle',from:'quest'}))}),battle:{...b,foe:{...b.foe,...(c==='end'?{...F[l],techs:b.foe.techs}:{}),hp:1},run:{...b.run,step:c==='end'?l:b.run.step}}}}),c);
+  await ev(async()=>{const b=BEAT_QUEST_STORE.get().battle,m=b.members[beatQuestTurnNow(b).i],t=beatQuestTechsOf(m.sp,m)[0];await beatQuestTurnDone({judgments:{MARVELOUS:40},fullCombo:true,cleared:true,precise:40},{turn:true,techId:t.id})});
+  for(let i=0;i<120&&!(await has('[data-beat-quest-drop-gear]:not([disabled])'));i++){await page.waitForTimeout(200);await ev(()=>document.querySelector('[data-beat-quest-scene],.mhqs,[data-beat-quest-grow],.bqlo')?.click())}await page.waitForTimeout(500)};
+ const open=async()=>{await ev(()=>document.querySelector('[data-beat-quest-drop-gear]').click());await page.waitForTimeout(600);must(await state()==='','窓が開く')};
+ const back=T+' .mh-screen-head button';
+ const alive=()=>ev(()=>!!BEAT_QUEST_STORE.get().battle&&document.querySelectorAll('[data-beat-quest-loot]').length===3);
+ await setup();
+ // 1回だけ押す: いつ消えるか
+ await open();let p=await at(back);await page.touchscreen.tap(...p);const t=Date.now();const s0=await state();while(await state()!=='なし'&&Date.now()-t<4000)await page.waitForTimeout(20);const d=Date.now()-t;must(s0==='rest'&&d<900,`1回: ${s0} → ${d}ms で消える`);
+ // 0.2秒おきに12回: 押す間は受け止め、やめたら消える
+ await open();p=await at(back);for(let i=0;i<12;i++){await page.touchscreen.tap(...p);await page.waitForTimeout(200)}must(await state()==='rest'&&await alive(),'12回押す間も、戦いは閉じない');await page.waitForTimeout(700);must(await state()==='なし','やめると消える');
+ // 休む間に画面を回す(窓の向き・画面の大きさ)
+ await open();p=await at(back);await page.touchscreen.tap(...p);await ev(()=>{try{RHYTHM_VIEW_ROTATION.set(RHYTHM_VIEW_ROTATION.preferredAngle())}catch(e){window.__e=String(e)}});await page.waitForTimeout(1000);must(await state()==='なし'&&await alive(),'休む間に回しても消える '+(await ev(()=>window.__e||'')));await ev(()=>{try{RHYTHM_VIEW_ROTATION.set(0)}catch(e){}});await page.waitForTimeout(500);
+ await open();p=await at(back);await page.touchscreen.tap(...p);await page.setViewportSize({width:H,height:W});await page.waitForTimeout(1000);must(await state()==='なし'&&await alive(),'休む間に大きさが替わっても消える');await page.setViewportSize({width:W,height:H});await page.waitForTimeout(600);
+ // 消えた後は押せる
+ const q=await at('[data-beat-quest-loot]');await page.touchscreen.tap(...q);await page.waitForTimeout(300);must(await ev(()=>document.querySelector('.bqlo').dataset.sel)==='1','消えた後、カードを指で選べる');
+ // 休む間に、戦いそのものが無くなる
+ await open();p=await at(back);await page.touchscreen.tap(...p);await ev(()=>BEAT_QUEST_STORE.update(()=>({battle:null})));await page.waitForTimeout(900);must(await state()==='なし','休む間に戦いが無くなっても残らない');
+});

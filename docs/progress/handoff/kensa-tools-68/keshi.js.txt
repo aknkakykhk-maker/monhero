@@ -1,0 +1,46 @@
+// 公開の形で、消すのが27個だけか・公開の後の記録が残るかを、本物の画面の保存の口を見張って確かめる
+const R=__dirname+'/r',http=require('http'),path=require('path'),fs=require('fs'),seeds=require(R+'/tools/boot/quiet-boot-seed'),ONLY=(process.argv[2]||'1,2,3,4').split(',');
+const src=fs.readFileSync(R+'/monster-hero/src/parts/39-beat-quest-starter.jsx','utf8');
+const NAMES=[.../const BEAT_QUEST_TRIED_NAMES = Object\.freeze\(\[([^\]]+)\]/.exec(src)[1].matchAll(/'([a-z0-9_]+)'/g)].map(m=>m[1]);
+const pre='mh_beat_'+'quest_',old=n=>pre+n,now=n=>pre+'open_'+n,DONE=pre+'tried_drop_v1';
+const J=JSON.stringify,tried=Object.fromEntries(NAMES.map(n=>[old(n),n==='story_v2'?J({v:1,started:[1,2,3],cleared:[1,2]}):J({v:1,mae:n})]));
+const played=Object.fromEntries(NAMES.map(n=>[now(n),n==='story_v2'?J({v:1,started:[1,2],cleared:[1]}):n==='starter_v2'?J({v:1,pick:'Tiger',joined:[]}):J({v:1})]));
+// まぎらわしい名前: 頭やおしりが同じ物
+const DECOY={};for(const n of NAMES){DECOY[old(n)+'_x']='d';DECOY['mh_corrupt_'+old(n)+'_v1']='d';DECOY['lmf_'+old(n)]='d';DECOY['x'+old(n)]='d'}
+Object.assign(DECOY,{[pre+'party_v1']:'{"v":1}',[pre+'story_v1']:'{"v":1,"started":[1],"cleared":[1]}',[pre+'gear_v1']:'{"items":[]}',[pre+'mats_v1']:'{}',[pre+'rank_v1']:'{"week":"x","score":1}',[pre+'play_v1']:'{"fx":"short"}',lmf_hiden_v1:'{"a":1}',lmf_hiden_seeded:'1',lmf_aisho_v1:'{"b":1}',lmf_x:'1',mh_gear_common_v1:'{"items":[]}',mh_rhythm_dungeon_gear_v1:'{"items":[]}',mh_mystery_key:'"z"'});
+const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.json':'application/json','.mp3':'audio/mpeg','.svg':'image/svg+xml'};
+const srv=http.createServer((q,r)=>{const f=path.join(R,decodeURIComponent(q.url.split('?')[0]));if(q.url==='/blank'){r.writeHead(200,{'Content-Type':'text/html'});return r.end(' ')}if(!f.startsWith(R)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'Content-Type':T[path.extname(f).toLowerCase()]||'application/octet-stream','Cache-Control':'no-store'});fs.createReadStream(f).pipe(r)});
+let ng=0;const must=(ok,t,d='')=>{if(!ok)ng++;console.log(`${ok?'OK':'NG'}: ${t}${ok?'':' — '+String(d).slice(0,400)}`)};
+(async()=>{await new Promise(r=>srv.listen(0,r));const U=`http://localhost:${srv.address().port}`;
+ const b=await require(R+'/tools/node_modules/playwright').chromium.launch({executablePath:'/opt/pw-browsers/chromium'});
+ const ctx=async()=>{const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'block'});await c.route(/supabase\.co|functions\/v1/,r=>r.fulfill({status:200,contentType:'application/json',body:'[]'}));
+  await c.addInitScript(()=>{if(location.pathname==='/blank')return;window.__rm=[];const P=Storage.prototype,rm=P.removeItem,st=P.setItem,cl=P.clear;P.removeItem=function(k){if(this===localStorage&&!/^__mh/.test(k)){const had=this.getItem(k)!==null;if(window.__cut&&had&&/^mh_beat_quest_/.test(k)&&--window.__cut<=0){throw new Error('止まった')}window.__rm.push([k,had])}return rm.call(this,k)};P.clear=function(){window.__rm.push(['★clear',true]);return cl.call(this)};P.setItem=function(k,v){if(window.__noDone&&k==='mh_beat_quest_tried_drop_v1')throw new DOMException('いっぱい','QuotaExceededError');return st.call(this,k,v)}});
+  for(const s of [seeds.eventStorySeed(),seeds.updateNoticeSeed(),seeds.loginBonusDoneSeed(),seeds.oneTimeNoticeSeed()])await c.addInitScript(s);return c};
+ const base={};for(const k of ['mh_onboarded','mh_tutorial_seen_v1','mh_battle_tutorial_seen_v1','mh_battle_tutorial_guide_shown_v1','mh_masu_migrated','mh_inherited_unique_level_compensation_v1','mh_first_battle_done_v1','mh_rhythm_tutorial_seen_v1','mh_quick_rhythm_intro_seen_v1','mh_quick_rhythm_bg_seen_v1'])base[k]='true';Object.assign(base,{mh_breeder_name:'"検査ブリーダー"',mh_breeder_icon:'"Mocchi"',mh_monster_roster:J(['Suezo','Golem','Tiger','Mocchi']),mh_gold:'5'});
+ const put=async(c,o)=>{const p=await c.newPage();await p.goto(U+'/blank');await p.evaluate(m=>{for(const[k,v]of Object.entries(m))localStorage.setItem(k,v)},o);await p.close()};
+ const read=async c=>{const p=await c.newPage();await p.goto(U+'/blank');const o=await p.evaluate(()=>Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)])));await p.close();return o};
+ const run=async(c,f,ms=4700)=>{const p=await c.newPage();if(f)await p.addInitScript(f);await p.goto(U+'/monster-hero/index.html',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>typeof beatQuestTriedDrop==='function',null,{timeout:60000});await p.waitForTimeout(ms);const rm=await p.evaluate(()=>window.__rm);await p.close();return rm.filter(x=>x[1]).map(x=>x[0])};
+ const names=new Set(NAMES.map(old)),bad=rm=>rm.filter(k=>!names.has(k)),same=(o,w)=>Object.entries(w).filter(([k,v])=>o[k]!==v).map(([k])=>`${k}=${o[k]}`);
+ const S={
+ 1:async()=>{const c=await ctx(),w={...DECOY};await put(c,{...base,...tried,...w});const r=await run(c);let o=await read(c);console.log('   消した物',r.length);must(!bad(r).length,'1 起動で消したのは名簿の中だけ',bad(r));must(r.length===26&&o[old('story_v2')]===tried[old('story_v2')],'1 物語の控えの1つを残して26個',r.length);must(!same(o,w).length,`1 まぎらわしい名前と lmf_ の ${Object.keys(w).length}個 は1文字も変わらない`,same(o,w));
+  // 相棒を決めた後(27個目)→ 遊んだ後に何度開いても
+  await put(c,played);const r2=await run(c);o=await read(c);must(r2.join()===old('story_v2')&&o[DONE]==='{"v":1}','1 相棒がいれば27個目も消えて印が付く',r2);const mine=Object.fromEntries(Object.entries(o).filter(([k])=>k.startsWith(now(''))));const r3=await run(c);o=await read(c);must(!r3.filter(k=>/beat_quest/.test(k)).length&&!same(o,mine).length&&!same(o,w).length,'1 もう1回開いても、何も消えず公開の後の記録は同じ',r3+same(o,mine));await c.close()},
+ 2:async()=>{const c=await ctx();await put(c,{...base,...played});await run(c);const mine=Object.fromEntries(Object.entries(await read(c)).filter(([k])=>k.startsWith(now(''))));await put(c,{...tried,...DECOY});
+  // 印が書けない: 2回
+  for(let i=1;i<=2;i++){const r=await run(c,()=>{window.__noDone=1});const o=await read(c);must(!bad(r).length&&!NAMES.some(n=>old(n)in o)&&!(DONE in o)&&!same(o,mine).length&&!same(o,DECOY).length,`2 印が書けない(${i}回目): 消えるのは名簿だけ(${r.length}個)・公開の後の記録は同じ`,bad(r)+same(o,mine)+same(o,DECOY))}
+  // 途中で止まる
+  await put(c,tried);const r=await run(c,()=>{window.__cut=10});let o=await read(c);const left=NAMES.filter(n=>old(n)in o).length;console.log('   止まった後の残り',left);must(!(DONE in o)&&!same(o,mine).length,'2 途中で止まった時: 印は付かない・公開の後の記録は同じ',same(o,mine));
+  // 本当にいっぱいの端末
+  await put(c,tried);{const p=await c.newPage();await p.goto(U+'/blank');const n=await p.evaluate(()=>{let i=0,z=262144;while(z>=1){try{localStorage.setItem('fill_'+i,'x'.repeat(z));i++}catch(e){z=Math.floor(z/2)}}return i});console.log('   詰めた数',n);await p.close()}
+  const r4=await run(c);o=await read(c);must(!bad(r4).filter(k=>/beat_quest|^lmf_/.test(k)).length&&!NAMES.some(n=>old(n)in o)&&!same(o,mine).length&&!same(o,DECOY).length,'2 保存がいっぱいの端末: 名簿だけ消え、公開の後の記録とほかの保存は同じ',bad(r4)+same(o,mine)+same(o,DECOY));console.log('   印',o[DONE]);await c.close()},
+ 3:async()=>{ // 書き出し・クラウドと同じ復元の口
+  const code=o=>Object.fromEntries(Object.entries(o).filter(([k])=>k.startsWith('mh_')));
+  const rest=async(c,data)=>{const p=await c.newPage();await p.goto(U+'/monster-hero/index.html',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>typeof window.mhApplyBackupRestore==='function'&&typeof beatQuestTriedDrop==='function',null,{timeout:60000});await p.evaluate(d=>{mhApplyBackupRestore(d,Object.keys(d).filter(k=>k.startsWith('mh_')))},data);await p.waitForTimeout(4600);await p.close()};
+  // ア 公開の後に遊んだ端末へ、公開前のセーブを戻す(印あり・印なし)
+  for(const done of [0,1]){const c=await ctx();await put(c,{...base,...played,...DECOY,...(done?{[DONE]:'{"v":1}'}:{})});await run(c);const mine=Object.fromEntries(Object.entries(await read(c)).filter(([k])=>k.startsWith(now(''))));await rest(c,code({...base,...tried}));const r=await run(c),o=await read(c);must(!bad(r).filter(k=>/beat_quest|^lmf_/.test(k)).length&&!same(o,mine).length&&!same(o,DECOY).length,`3ア 公開前のセーブを戻しても、公開の後の記録は同じ(印${done?'あり':'なし'}・前の名前の残り ${NAMES.filter(n=>old(n)in o).length})`,same(o,mine)+same(o,DECOY));await c.close()}
+  // イ 試しただけの端末へ、公開の後のセーブを戻す
+  const c=await ctx();await put(c,{...base,...tried,...DECOY});await rest(c,code({...base,...played,[DONE]:'{"v":1}'}));await run(c);const o=await read(c);must(NAMES.every(n=>now(n)in o)&&JSON.parse(o[now('starter_v2')]).pick==='Tiger'&&!same(o,DECOY).length,`3イ 試しただけの端末へ公開の後のセーブを戻すと、その記録で遊べる(前の名前の残り ${NAMES.filter(n=>old(n)in o).length})`,same(o,DECOY));await c.close()},
+ 4:async()=>{ // 保存を止めている間
+  const c=await ctx();await put(c,{...base,...tried,...DECOY});const p=await c.newPage();await p.goto(U+'/monster-hero/index.html',{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>typeof beatQuestTriedDrop==='function'&&typeof window.mhBlockStorageWrites==='function',null,{timeout:60000});await p.evaluate(()=>mhBlockStorageWrites());await p.waitForTimeout(5000);const o=await p.evaluate(()=>Object.keys(localStorage));must(NAMES.every(n=>o.includes(old(n))),'4 復元の直後(保存を止めている間)は、何も消さない');await c.close()}};
+ for(const k of ONLY)try{await S[k]()}catch(e){must(false,k+' 止まった',e.message)}
+ await b.close();srv.close();console.log(ng?`NG ${ng}件`:'すべて OK');process.exit(ng?1:0)})();
