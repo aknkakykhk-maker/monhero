@@ -13,16 +13,11 @@
 - 見つける検査: `node tools/new-writing-check.js`(部品を変えたら必ず回る)。`sel:` のように、変数に入れてから探す `:has()` までは見つけられない
 - CSS の `:has()` は、知らない端末では飾りが効かないだけで止まらないので、対象にしていない
 
-## 前からある物で、まだ直していない所(持ち主の部へ渡す)
+## 角の丸い四角 `roundRect`(Chrome 99 から)
 
-どれも `roundRect`(Chrome 99 から)。Chrome 98 までの端末では、その絵を描く所で止まる恐れがある。
+公開中の所も含めて8か所で使っていた(`data/bout-moves/ghost.js` 2・`kyubi.js` 3・`yggdrasil.js` 1・`data/rhythm-list.js` 1・`data/rhythm-mode.js` 1)。
+1か所ずつ直さず、`index.html`(編集元は `tools/site-source.html`)のいちばん先の script で、**無い端末にだけ**同じ形を描く代わりを足した。ある端末では何もしない(関数は元のまま)。
 
-| 場所 | 何の絵か |
-| --- | --- |
-| `data/bout-moves/ghost.js:23`・`:35` | ゴーストの技の絵(角の丸い板を作る道具と、角の丸い板4つ) |
-| `data/bout-moves/kyubi.js:31`(3つ) | キュービの技の絵 |
-| `data/bout-moves/yggdrasil.js:34` | ユグドラシルの技の絵 |
-| `data/rhythm-list.js:18043` | モンヒロビートのノーツの絵(`nightArt`) |
-| `data/rhythm-mode.js:114146` | 同じ絵(同じ中身がこのファイルにも有る) |
-
-`src/parts/24-battle-fx-boost-impact.jsx` と `24-canvas-blur.jsx` の `roundRect` は、「有るか」を確かめてから使っているので大丈夫。
+- 写真 `02-round-rect.jpg` … ゴースト・キュービの技の絵と月蝕のノーツ。上が本物、下が代わり
+- 検査 `node tools/boot/round-rect-fallback-check.js` … 本物を消したブラウザと、ふつうのブラウザで同じ絵を描いて比べる。形12通り(数字1つ・配列1〜4つ・はみ出す丸み・逆向き)の塗りと線、ゴースト・キュービ・ユグドラシルの技の絵、月蝕のノーツの、合わせて90枚
+- `src/parts/24-battle-fx-boost-impact.jsx` と `24-canvas-blur.jsx` は、前から「有るか」を確かめてから使っている
