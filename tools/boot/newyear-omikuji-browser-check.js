@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // お正月イベント(1/1 0:00〜1/8 3:59)のお話 → おみくじ → バフの表 → HOME の帯 を、本物の画面で通しで確かめる(2026-12-28)。
-//   node tools/boot/newyear-omikuji-browser-check.js            … 縦390・横844・縦320・縦360×640 を同時に
+//   node tools/boot/newyear-omikuji-browser-check.js            … 縦390・横844・縦320・縦360×640・横667・横640・横568 を順に4つずつ
 //   SHOT_DIR=<置き場> [SIZES=tate,yoko,s320] [SCALE=2] [FORTUNE=daikichi] … 写真も残す(FORTUNE は、その運勢が出るまで乱数を固定)
 // 見るもの: ①お話が自動で流れ、飛ばしても引ける ②結果は紙が開く前に保存されている ③バフの表が6行・画面からはみ出さない
 //   ④開き直しても同じ結果で、もう引けない・お話もくり返さない ⑤帯から見返せる ⑥1/8 4:00 を過ぎたら帯が消え、保存は残る ⑦12/31 は何も出ない ⑧期間の後のお話の読み直し(自分の紙と一言・引いていない人と読めない人は1行) ⑨あとで引く ⑩期間の途中ではじめた人 ⑪箱の所からも出られる(書けない時・期間が終わった時)
@@ -9,7 +9,7 @@ const http = require('http'), path = require('path'), fs = require('fs');
 const seeds = require('./quiet-boot-seed'), { passBoot } = require('./pass-boot');
 const ROOT = path.resolve(__dirname, '..', '..'), DIR = process.env.SHOT_DIR || '', KEY = 'mh_newyear_2027_v1';
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.svg': 'image/svg+xml' };
-const SIZES = { tate: [390, 844], yoko: [844, 390], s320: [320, 568], t640: [360, 640] };
+const SIZES = { tate: [390, 844], yoko: [844, 390], s320: [320, 568], t640: [360, 640], y667: [667, 375], y640: [640, 360], y568: [568, 320] };
 let bad = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${ok || detail === '' ? '' : ` — ${detail}`}`); if (!ok) bad++; };
 (async () => {
@@ -113,7 +113,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       await page.getByRole('button', { name: /ミッション/ }).first().click(); await page.locator('[data-mission-newyear]').first().waitFor({ timeout: 15000 }); await page.waitForTimeout(700); await shot('12-mission');
       const notes = await page.locator('[data-mission-newyear]').allTextContents();
       check(`${size} ミッションにバフの印と「あと」が出る`, notes.length >= 4 && notes.some((t) => /目標\d+→\d+・ごほうび[\d.]+倍・あと\d+/.test(t)), notes.join(' / '));
-      const wide = await page.evaluate(() => [...document.querySelectorAll('[data-mission-newyear]')].filter((e) => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > innerWidth).length); check(`${size} ミッションの印がはみ出さない`, wide === 0, wide);
+      const wide = await page.evaluate(() => [...document.querySelectorAll('[data-mission-newyear]')].filter((e) => { const box = e.closest('article').getBoundingClientRect(); return e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > innerWidth || [...e.children].some((c) => c.scrollWidth > c.clientWidth + 1 || c.getBoundingClientRect().right > box.right + 1); }).map((e) => `${e.textContent}(幅${e.clientWidth}・中身${e.scrollWidth}・${[...e.children].map((c) => `${c.scrollWidth}/${c.clientWidth}`).join(' ')})`)); check(`${size} ミッションの印がはみ出さない`, wide.length === 0, wide.join(' / '));
       // ④ 開き直し
       await boot(); await page.locator(`[data-home-newyear="${paper}"]`).waitFor({ timeout: 40000 }); await page.waitForTimeout(3000);
       check(`${size} ④開き直しても同じ結果・お話は流れない`, (await saved()) === first && (await page.locator('[data-event-story="newyear_2027"]').count()) === 0);
@@ -153,7 +153,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     } catch (e) { check(`${size} 通しで動く`, false, String(e.message).slice(0, 400)); await shot('99-stop').catch(() => {}); }
     finally { await ctx.close(); }
   };
-  await Promise.all((process.env.SIZES || 'tate,yoko,s320,t640').split(',').map(one));
+  const sizes = (process.env.SIZES || 'tate,yoko,s320,t640,y667,y640,y568').split(','); await Promise.all([0, 1, 2, 3].map(async (k) => { for (let i = k; i < sizes.length; i += 4) await one(sizes[i]); }));
   await browser.close(); server.closeAllConnections(); server.close();
   console.log(bad ? `NG ${bad}件` : 'お正月のおみくじの通しは全部 OK'); process.exitCode = bad ? 1 : 0;
 })();
