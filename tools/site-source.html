@@ -22,6 +22,29 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#000000">
 <script>
+// 古い Android(Chrome 98 まで)に無い roundRect(角の丸い四角)を、無い端末にだけ足す(2026-12-28)。ある端末では何もしない。
+// 無いと、試合の技の絵やノーツの絵を描く所で止まる。どの JS より先に置く。確かめ: node tools/boot/round-rect-fallback-check.js
+(function(){
+  var list = [window.CanvasRenderingContext2D, window.Path2D, window.OffscreenCanvasRenderingContext2D];
+  var add = function(x, y, w, h, radii){
+    var r = radii === undefined ? [0] : typeof radii === 'object' && radii && typeof radii.length === 'number' ? [].slice.call(radii) : [radii], a, b, c, d, t, k;
+    if (!isFinite(x) || !isFinite(y) || !isFinite(w) || !isFinite(h)) return;
+    if (r.length < 1 || r.length > 4) throw new RangeError('roundRect: radii');
+    r = r.map(function(v){ return Math.max(0, Number(v) || 0); });
+    a = r[0]; b = r.length > 1 ? r[1] : a; c = r.length > 2 ? r[2] : a; d = r.length > 3 ? r[3] : b; // 左上・右上・右下・左下
+    if (w < 0) { x += w; w = -w; t = a; a = b; b = t; t = c; c = d; d = t; }
+    if (h < 0) { y += h; h = -h; t = a; a = d; d = t; t = b; b = c; c = t; }
+    k = 1; [[w, a + b], [w, c + d], [h, a + d], [h, b + c]].forEach(function(p){ if (p[1] > p[0]) k = Math.min(k, p[0] / p[1]); }); // 入りきらない丸みは、同じ割合で縮める
+    a *= k; b *= k; c *= k; d *= k;
+    this.moveTo(x + a, y);
+    this.lineTo(x + w - b, y); if (b) this.arc(x + w - b, y + b, b, -Math.PI / 2, 0);
+    this.lineTo(x + w, y + h - c); if (c) this.arc(x + w - c, y + h - c, c, 0, Math.PI / 2);
+    this.lineTo(x + d, y + h); if (d) this.arc(x + d, y + h - d, d, Math.PI / 2, Math.PI);
+    this.lineTo(x, y + a); if (a) this.arc(x + a, y + a, a, Math.PI, Math.PI * 1.5);
+    this.closePath(); this.moveTo(x, y);
+  };
+  for (var i = 0; i < list.length; i++) if (list[i] && !list[i].prototype.roundRect) list[i].prototype.roundRect = add;
+})();
 window.__mhErr = function(msg){ try{ console.error(msg); }catch(_){} };
 window.addEventListener('error', function(ev){ window.__mhErr('[error] ' + (ev.message||'') + ' @ ' + (ev.filename||'') + ':' + (ev.lineno||'')); });
 window.addEventListener('unhandledrejection', function(ev){ window.__mhErr('[promise] ' + (ev.reason && ev.reason.message ? ev.reason.message : ev.reason)); });
