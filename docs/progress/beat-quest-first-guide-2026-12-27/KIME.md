@@ -8,6 +8,7 @@
 | --- | --- |
 | 案内の段を足す | `BEAT_QUEST_TUTORIAL_STEPS` に1行。`id`・`t`(文)・`sel`(指す物)・`when`(出す時)。押す案内は `tap`、そこだけ押せる時は `lock`、読む案内は `read` |
 | 演奏の頭で止めて説明する | `BEAT_QUEST_PLAY_GATE_STEPS` に1行 |
+| 技の場面を止めて、出た字を説明する | 段に `hold`(判定 `judge`・クリティカル `crit`・スーパー `super`)。止めるかどうかは `beatQuestGuideHoldOf`、場面の側は `useBeatQuestGuideHold`。読み終える・やめる・案内が2.5秒出ない、のどれかで先へ進む |
 | 初めて来る音符の押し方 | `BEAT_QUEST_NOTE_STEPS`(動く見本 `BeatQuestNoteDemo`)。モンヒロビートを1曲でも遊んだ人には出ない |
 | 見た目 | `BeatQuestGuideSign`。色・枠・字は `BEAT_QUEST_COACH_CSS` の1か所 |
 | 置き場所 | `beatQuestGuidePlace` が決める。避ける物を足す時は `BEAT_QUEST_GUIDE_KEEP` に1行 |
@@ -23,6 +24,14 @@
 - 出てすぐの0.4秒は、押しても「次へ」に進まない(続けて押した勢いで消さない)
 - 段の名前(`id`)は、出した後に変えない(見た印に入る)
 
+## 第1話の3戦(r1226-344・346)
+
+- 決めている所は `39-beat-quest-turn.jsx` の `BEAT_QUEST_LESSON3` と `beatQuestLesson…` の1か所。戦いの状態には印を持たず、遠征の run と戦いの記録から毎回決める(保存しない)
+- 1戦目 … 1回目の攻撃では倒れない → 次の攻撃で必ずクリティカル / 2戦目 … 1回目が必ずスーパー / 3戦目 … 槍で EX が満タン → EX → 次の技で必ず倒れる
+- 変えたダメージは、そのまま敵のライフから引く(出た数字と減ったライフは、いつも同じ)。成績と MARVELOUS の数には触らない
+- 敵のライフ(3戦)・EX の始まり・ボスの1回目で残るライフは `BEAT_QUEST_LESSON3` の数字だけを直す
+- 1戦目の譜面は、叩く音符だけ(`beatQuestTapOnly`)
+
 ## してはいけない事
 
 - 画面の側で、案内だけの札・ボタン・矢印を作る
@@ -31,6 +40,8 @@
 
 ## 確かめる道具
 
+- `node tools/mode/beat-quest-ep1-lesson-check.js [--table]` … 第1話の3戦の計算。相棒3体 × 成績 × 選ぶ技 × 始め方の全部(数秒)
+- `node tools/mode/beat-quest-ep1-flow-check.js --pick Tiger --size 844x390 --rate 0.3 [--resume] [--out <フォルダ>]` … 本物の画面で第1話を最後まで(約1分半)。段の順・見えているか・止まっているか
 - `node tools/mode/beat-quest-guide-place-check.js` … 置き場所の計算(数秒)
 - `node tools/mode/beat-quest-first-guide-shots.js --out <フォルダ> --sizes 390x844 --flow --part 1`(2・3 も) … 押して進む流れ
 - 同じ道具の `--only map2,gift,note-hold --sizes 844x390,390x844r` … 場面の写真(末尾の r は縦横ボタンで回した横)
