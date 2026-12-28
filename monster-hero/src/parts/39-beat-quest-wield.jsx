@@ -157,6 +157,18 @@ const BEAT_QUEST_WIELD = {
   dress(m, equip) { if (!beatQuestWieldOn() || !m || !equip || !equip.arms || !BEAT_QUEST_GRIP.has(m.sp)) return m; const x = { ...m }; this.begin(x, beatQuestArmsOf(equip.armWield, equip.arms, beatQuestMemberKey(m), equip.armSlots || 1)); return x.wield ? x : m; },
   // いま持つ1本。ふだんは1本目、武器の技を出す時はその技の武器。見せない時は null(技は、武器を持っていない時の動きになる)
   of(m, tech = '') { if (m && !this.shown(m)) return null; const x = m && m.wield, v = x && (x.by[tech] || x.by[x.hold]); return v && beatQuestWieldCan(m.sp, v[0]) ? { sp: m.sp, form: v[0], art: v[1], key: v[1].replace(/^.*\/|\.webp$/g, '') } : null; },
+  // 選んでいる技の武器に持ち替えた隊員(社長 r1226-395)。自分の技・「ガッツをためる」はメイン武器。m そのものは変えない(戦いの計算・保存には触らない)
+  hand(m, id) { const x = m && m.wield; return x && id !== x.hold && Object.hasOwn(x.by, id) ? { ...m, wield: { ...x, hold: id } } : m; },
+  // 隊員みんなの、いま手に持つ物。at = { i, id } は選んでいる子と技。ほかの子は、最後に出した技の武器のまま(番が替わるたびに持ち替わって見えない)
+  hands(b, at) { return b.members.map((m, i) => { if (!m || !m.wield) return m; if (at && at.i === i) return this.hand(m, at.id); const l = b.log.findLast((x) => x.i === i && (x.k === 'ally' || x.k === 'heal' || x.k === 'rest')); return this.hand(m, l && l.id); }); },
+  // 全身の絵を先に焼いておく(絵が遅れて出ないように)。1枚ずつ、手が空いた時に。戻り値で止める
+  //   all … 戦いを開いた時に、持っている武器ぶん全部 / ないと、いま手に持っている物だけ(演奏の奥の絵)
+  warmKey(list, all) { return list.map((m) => (m && m.wield ? (all ? Object.keys(m.wield.by) : ['']).map((id) => (this.of(m, id) || { key: '' }).key).join() : '')).join('|'); }, // 焼き直す合図。絵が替わった時だけ変わる(「武器」のランプの入切も入る)
+  warm(list, px, all, wait) {
+    const jobs = list.flatMap((m) => (m && m.wield && m.hp > 0 ? (all ? Object.keys(m.wield.by) : ['']).map((id) => [m, this.of(m, id)]) : [])).filter((x) => x[1]); let stop = false, t = 0;
+    const go = () => { if (stop || !jobs.length) return; const [m, arm] = jobs.shift(); void beatQuestBakeArt('body', m.sp, Array.isArray(m.colors) ? m.colors : [], px, false, arm).catch(() => {}).then(() => { t = setTimeout(go, 60); }); };
+    t = setTimeout(go, wait); return () => { stop = true; clearTimeout(t); };
+  },
   imgs: new Map(),
   img(src) { if (!this.imgs.has(src)) { const p = msxFxLoadImg(src); this.imgs.set(src, p); while (this.imgs.size > 12) this.imgs.delete(this.imgs.keys().next().value); /* 装備の画面でつぎつぎ替えても、ためこまない(戦いで要るのは最大12本) */ p.then((im) => { if (!im) this.imgs.delete(src); }); } return this.imgs.get(src); },
   // 選ぶ画面: 焼いた全身の絵(正方形の canvas)へ、武器を1度だけ描き足す
