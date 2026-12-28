@@ -10,7 +10,7 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
   const slots = [...BQA_NAMES.map((name, i) => ({ id: `arm${i}`, name, at: i, shut: i >= open, w: i < open ? arm(row[i]) : null })),
     { id: 'armor', name: '防具', k: 'armor' }, ...[0, 1, 2].map((i) => ({ id: `acc${i}`, name: `アクセ${i + 1}`, k: i }))].map((s) => (s.k === undefined ? s : { ...s, it: gcByUid.get(mine[s.id]) || null }));
   const cur = slots.find((s) => s.id === pick) || null, isArm = !!cur && cur.at !== undefined, now = cur ? (isArm ? cur.w : cur.it) : null;
-  const [cand, setCand] = React.useState(undefined), [busy, setBusy] = React.useState(false), [bad, setBad] = React.useState('');
+  const [cand, setCand] = React.useState(undefined), [foc, setFoc] = React.useState('arm0'), [busy, setBusy] = React.useState(false), [bad, setBad] = React.useState('');
   const nameOf = (x) => (!x ? 'なし' : `${x.form ? beatQuestArmItemName(x) : x.from === 'dungeon' ? (beatGearBaseOf(x) || {}).name || '装備' : beatQuestItemName(x)}${x.plus ? ` +${x.plus}` : ''}`);
   const ownerOf = (uid) => {
     if (isArm) { const k = Object.keys(st.armWield).find((x) => st.armWield[x].includes(uid)), i = k ? st.armWield[k].indexOf(uid) : -1; return k ? { key: k, at: i } : null; }
@@ -71,11 +71,29 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
         {names ? <p>{s.shut ? <b className="need">第{BEAT_QUEST_ARM_SLOT_AT[s.at]}話で開く</b> : <><b style={x ? bqgNameFit(nameOf(x)) : undefined}>{nameOf(x)}</b><small>{x && x.form ? beatQuestArmName(x, m.sp) : s.at !== undefined ? '自分の技' : ''}</small></>}</p> : null}
       </figure>);
   };
-  const techCard = (s) => {
-    const D = duty[s.id], T = D ? beatQuestKitTech(D.t) : null, x = s.w;
-    if (s.shut) return <BeatQuestLock key={s.id} data-beat-quest-board-slot={s.id} data-beat-quest-board-shut={s.at} text={`${s.name}は第${BEAT_QUEST_ARM_SLOT_AT[s.at]}話で開く`} />;
-    return <BeatQuestTechStrip key={s.id} data-beat-quest-board-slot={s.id} className={x ? `r${x.rarity}` : 'free'} slot={s.name} onClick={() => setPick(s.id)} T={x ? T : null} lead={x ? nameOf(x) : ''} art={x ? art(x) : <em className="plus">＋</em>}>
-      {x ? null : <><b className="need">武器を持たせる</b>{T ? <small className="ld">今は自分の技「{T.name}」</small> : null}</>}</BeatQuestTechStrip>;
+  // 8つの枠(4列2段・全部同じ大きさ。社長 r1226-393「前の全部見えるのと、いいとこどりで」)。武器は枠の下に技の名前と役割の印、防具とアクセは名前と効果の短い言葉
+  const cell = (s) => {
+    const x = s.at !== undefined ? s.w : s.it, D = duty[s.id], T = x && D ? beatQuestKitTech(D.t) : null, star = x && x.form ? beatQuestArmStar(x) : x && x.star > 1 ? x.star : 1;
+    return (
+      <button key={s.id} type="button" className={`bqgb-g${x ? ` r${rarOf(x)}` : ' none'}${s.shut ? ' shut' : ''}`} data-beat-quest-board-slot={s.id} {...(s.shut ? { 'data-beat-quest-board-shut': s.at } : {})} aria-pressed={foc === s.id} onClick={() => setFoc(s.id)}>
+        <span className="cp">{s.name}</span>
+        <span className="tl">{s.shut ? <BeatQuestLock label={`${s.name}は第${BEAT_QUEST_ARM_SLOT_AT[s.at]}話で開く`} /> : x ? <><span className="ic">{art(x)}</span>{x.form && beatQuestArmBest(m.sp, x) ? <i className="bqgb-fav">得意</i> : null}{x.plus ? <i className="pl num">+{x.plus}</i> : null}{star > 1 ? <i className="st">{'★'.repeat(star)}</i> : null}</> : <em className="plus">＋</em>}</span>
+        <b className="nm">{s.shut ? `第${BEAT_QUEST_ARM_SLOT_AT[s.at]}話で開く` : T ? beatQuestNmCut(T.name) : x ? beatQuestNmCut(nameOf({ ...x, plus: 0 })) : 'なし'}</b>
+        {s.at !== undefined ? (T ? <BeatQuestRoles list={T.roles} /> : <small>{s.shut ? '' : '自分の技'}</small>) : <small>{x ? fxText(x).split('・')[0].replace('の成績 ', '成績') : ''}</small>}
+      </button>);
+  };
+  // 押した枠の中身。窓を重ねず、枠のすぐ下に出す
+  const look = () => {
+    const s = slots.find((y) => y.id === foc) || slots[0], x = s.at !== undefined ? s.w : s.it, D = duty[s.id], T = D ? beatQuestKitTech(D.t) : null, star = x && x.form ? beatQuestArmStar(x) : 1;
+    const fxs = x && !x.form ? fxAll(x) : [];
+    return (
+      <section className="bqgb-f bqk-paper" data-beat-quest-board-look={s.id}>
+        <div className="tx"><p className="hd"><i>{s.name}</i><span>{s.shut ? '' : x ? `${nameOf(x)}${star > 1 ? ` ★${star}` : ''}` : 'なし'}</span></p>
+          {s.shut ? <b className="big">第{BEAT_QUEST_ARM_SLOT_AT[s.at]}話で開く</b>
+            : s.at !== undefined ? <><p className="tn"><b>{T ? T.name : '—'}</b>{x ? <BeatQuestRoles list={T ? T.roles : []} /> : <small>自分の技</small>}</p><p className="say" style={JA_WRAP_STYLE}>{T ? jaWrap(T.say) : ''}</p>{T ? <p className="nu"><BeatQuestPower T={T} />{T.help ? null : <b>{beatQuestPowText(D.t)}</b>}<span>ガッツ <b>{T.guts}</b></span></p> : null}</>
+              : <ul>{fxs.length ? fxs.map((v) => <li key={v}>{v}</li>) : <li>{x ? '能力だけが上がる' : '何も付けていない'}</li>}</ul>}</div>
+        {s.shut ? null : <BeatQuestKitSub data-beat-quest-board-change onClick={() => setPick(s.id)}>{x ? '替える ▶' : '付ける ▶'}</BeatQuestKitSub>}
+      </section>);
   };
   // 技の付け替え・EX・合体技・アビリティ・経験値・名前・染めるは、ステータス(39-beat-quest-status.jsx)へ移した(社長 r1226-336「役割で分ける」)。ここは付け替えと育てるだけ
   const growOpen = beatQuestFarmOpen(story, 'plus'), extra = beatQuestTrialForm() ? [] : [['awake', '覚醒', () => onView('awake')], ['weekly', '今週のボス', weekly]]; // 体験版の形では出さない
@@ -86,7 +104,8 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
   const nums = <div className="bqgb-nums"><BeatQuestForceCells st={st} id={key} />{BQG_STAT_ROWS.map(([k, label]) => <div key={k}><span>{label}</span><b className="num">{stats[k].toLocaleString()}</b></div>)}</div>;
   const small = <div className="bqgb-strip">{slots.map((s) => slotFig(s, false))}</div>;
   // 候補の1つ
-  const fxText = (it) => { const fx = beatQuestGcOn() && beatQuestGcKind(it) ? beatQuestGcShowFx(it, st.farm) : beatGearBattleFx(it), pv = beatGearPassiveOf(it); return [...BQG_NUM_FX.filter(([k]) => fx[k]).map(([k, t]) => bqgFxText(k, fx[k], t)), pv ? bqgStatCaption(pv.text) : ''].filter(Boolean).slice(0, 2).join('・') || '能力だけが上がる'; };
+  const fxAll = (it) => { const fx = beatQuestGcOn() && beatQuestGcKind(it) ? beatQuestGcShowFx(it, st.farm) : beatGearBattleFx(it), pv = beatGearPassiveOf(it); return [...BQG_NUM_FX.filter(([k]) => fx[k]).map(([k, t]) => bqgFxText(k, fx[k], t)), pv ? bqgStatCaption(pv.text) : ''].filter(Boolean); };
+  const fxText = (it) => fxAll(it).slice(0, 2).join('・') || '能力だけが上がる';
   // 技の比べ物: 武器を外した時・持っていない時は、代わりに出る自分の技
   const spare = own[0] ? beatQuestKitTech(own[0].t) : (() => { const t = beatQuestOwnTechs(m.sp)[0]; return t ? beatQuestKitTech(t) : null; })();
   const techOf = (x) => (x ? beatQuestKitTech(beatQuestArmTech(x, m.sp)) : spare);
@@ -135,10 +154,10 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
     <BeatQuestKitGo data-beat-quest-arm-go disabled={busy || !sel || !!sel.no || sel.on || (sel.uid === null && !now)} onClick={() => void go()}>{sel && sel.uid === null ? '外す ▶' : sel && sel.on ? '装備中' : '装備する ▶'}</BeatQuestKitGo></div>;
   const cands = <div className="bqgb-list" data-beat-quest-board-list ref={beatQuestMoreRef}>{list.map(candBtn)}</div>;
   return (
-    <div data-mh-screen data-beat-quest-gear="board" data-wide={wide ? '1' : '0'} data-pick={cur ? '1' : '0'} className="mhqg bqgb"><BeatQuestGearStyle /><BeatQuestKitStyle /><style>{BQGB_CSS + (wide ? BQGB_WIDE_CSS : BQGB_TALL_CSS)}</style>
+    <div data-mh-screen data-beat-quest-gear="board" data-wide={wide ? '1' : '0'} data-pick={cur ? '1' : '0'} className="mhqg bqgb"><BeatQuestGearStyle /><BeatQuestKitStyle /><style>{BQGB_CSS + (wide ? BQGB_WIDE_CSS : BQGB_TALL_CSS) + BQGB_GRID_CSS + (wide ? BQGB_GRID_WIDE_CSS : '')}</style>
       {head}{who}
       {cur ? <main>{small}{detail}{cands}{foot}</main>
-        : <main><div className="bqgb-doll"><div className="col">{slots.slice(4, 6).map((s) => slotFig(s))}</div>{mon}<div className="col">{slots.slice(6).map((s) => slotFig(s))}</div></div>{nums}<div className="bqgb-r"><p className="bqgb-h">武器<small>技は武器に付いている</small></p><div className="bqgb-ts" data-beat-quest-gear-slots>{slots.slice(0, 4).map(techCard)}</div></div>{buttons}</main>}
+        : <main>{mon}{nums}<div className="bqgb-gs" data-beat-quest-gear-slots>{slots.map(cell)}</div>{look()}{buttons}</main>}
     </div>
   );
 };
@@ -218,3 +237,28 @@ const BQGB_WIDE_CSS = `
 .bqgb-strip{--t:32px}.bqgb-strip figcaption{height:12px;line-height:12px}.bqgb-d{padding:3px 8px}.mhqg.bqgb .bqgb-ft .bqk-btn.bqk-btn.bqk-btn{height:44px;min-height:44px}
 @media (orientation:landscape) and (max-height:345px),(orientation:portrait) and (max-width:345px){.mhqg.bqgb.bqgb{grid-template-columns:246px minmax(0,1fr)}.bqgb .bqgb-nums .team{display:none}.bqgb .bqgb-nums{grid-template-columns:1.2fr repeat(4,1fr)!important}.bqgb .bqk-strip{min-height:0}.bqgb .bqk-strip .ld{font-size:10px;line-height:12px}.bqgb-ex{display:none}.bqgb-h small{display:none}.bqgb-t .tx b{font-size:12px;line-height:14px}.bqgb-t .say{font-size:10px!important;line-height:12px}
  .bqgb-nums .force b{font-size:16px;line-height:17px}.bqgb-nums b{font-size:13px;line-height:14px}.bqgb-nums span{font-size:10px;line-height:11px}.bqgb .bqgb-ts{--w:36px;grid-auto-rows:minmax(42px,auto);gap:3px}.bqgb[data-pick="0"]>main{--t:38px}.bqgb .bqgb-doll figure p{display:none}.bqgb .bqgb-doll{grid-template-columns:46px minmax(0,1fr) 46px}.bqgb .bqgb-nums b,.bqgb .bqgb-nums .force b{font-size:13px}.bqgb-strip{--t:26px;gap:2px}}`;
+// 8つの枠と、押した枠の中身
+const BQGB_GRID_CSS = `
+.bqgb[data-pick="0"]>main>.bqgb-mon{flex:1 1 0;min-height:84px}.bqgb[data-pick="0"] .bqgb-nums{flex:none}
+.bqgb-gs{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 6px;--g:66px}
+.bqgb-g{position:relative;min-width:0;margin:0;padding:2px 2px 3px;display:grid;grid-template-rows:14px var(--g) 28px 19px;gap:1px;justify-items:stretch;text-align:center;color:#ffefd2;background:none;border:0;--rc:#e8dcc4}
+.bqgb-g.rU{--rc:#8ec5ff}.bqgb-g.rR{--rc:#d9a4ff}.bqgb-g.rL{--rc:#ffc46b}.bqgb-g:active .tl{transform:translateY(2px)}
+.bqgb-g .cp{font-size:11px;line-height:14px;color:#ebd6b8}.bqgb-g .tl{position:relative;display:block;height:var(--g);background:#1b130cd9;border-bottom:3px solid var(--rc);box-shadow:inset 0 0 0 1px #59422a;overflow:hidden}
+.bqgb-g .ic{position:absolute;inset:0}.bqgb-g .ic :is(img,svg,canvas){position:absolute;left:10%;top:5%;width:80%;height:88%;object-fit:contain}.bqgb-g .pl{position:absolute;right:2px;top:2px;padding:0 4px;font:900 12px/16px sans-serif;color:#fff;background:#000b;border-radius:8px}.bqgb-g .st{position:absolute;left:0;right:0;bottom:0;font:900 11px/14px sans-serif;letter-spacing:-1px;color:#ffe08a;text-shadow:0 0 2px #000,0 0 2px #000,0 1px 1px #000}
+.bqgb-g .plus{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;color:#cdb78f}.bqgb-g.none .tl{border-bottom:1px dashed #9b855f}
+.bqgb-g .nm{min-width:0;align-self:center;max-height:28px;font-size:12px;line-height:14px;font-weight:900;color:var(--rc);white-space:normal;word-break:auto-phrase;overflow-wrap:anywhere;letter-spacing:-.04em;overflow:hidden}.bqgb-g small{font-size:11px;line-height:18px;font-weight:700;color:#d9c6a2;white-space:nowrap;letter-spacing:-.03em;overflow:hidden}
+.bqgb-g .bqk-roles{justify-content:center;flex-wrap:nowrap;gap:0 4px;align-self:center}.bqgb-g .bqk-roles i{gap:2px;font-size:11px;line-height:18px}.bqgb-g .bqk-roles u{width:17px;height:17px}
+.bqgb-g[aria-pressed="true"] .tl{outline:3px solid #fde047;outline-offset:-1px}.bqgb-g.shut .nm{color:#ffe7b0}.bqgb-g .bqk-lock{height:100%}
+.bqgb-f{flex:none;box-sizing:border-box;min-height:120px;display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px;align-items:center;padding:3px 8px 4px 8px;color:#2c1a0c;border:1px solid transparent;border-image:var(--gw-paper) 24 fill / 11px stretch}.bqgb-f p,.bqgb-f ul{margin:0;padding:0;list-style:none}
+.bqgb-f .hd{display:flex;align-items:center;gap:6px;font-size:12px;line-height:18px;font-weight:700;color:#5a452c;white-space:nowrap;overflow:hidden}.bqgb-f .hd i{flex:none;padding:0 6px;font-size:11px;font-weight:900;color:#fff3d6;background:#6b5137;border-radius:3px}.bqgb-f .hd span{overflow:hidden;text-overflow:ellipsis}
+.bqgb-f .tn{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}.bqgb-f .tn>b,.bqgb-f .big{font:900 17px/23px var(--bq-serif,serif)}.bqgb-f .tn small{font-size:11px;font-weight:700;color:#6a5336}.bqgb-f .say{font-size:13px;line-height:18px;font-weight:900}.bqgb-f .nu{display:flex;align-items:center;gap:6px;font-size:11px;line-height:19px;font-weight:700}.bqgb-f .nu b{font-size:15px;font-weight:900}.bqgb-f .nu>span:last-child{margin-left:8px}
+.bqgb-f li{font-size:13px;line-height:18px;font-weight:900}.mhqg.bqgb .bqgb-f .bqk-btn{width:100%;height:48px;padding:0;font-size:14px}
+@media(max-width:345px){.bqgb[data-pick="0"]>main{gap:3px}.bqgb[data-pick="0"]>main>.bqgb-mon{min-height:70px}.bqgb-gs{gap:1px 4px;--g:41px}.bqgb-g{padding:0 0 1px;grid-template-rows:12px var(--g) 24px 16px;gap:0}.bqgb-g .cp{font-size:10px;line-height:12px}.bqgb-g .nm{font-size:11px;line-height:12px;max-height:24px;letter-spacing:-.05em}.bqgb-g small{font-size:10px;line-height:15px}.bqgb-g .bqk-roles{gap:0 2px}.bqgb-g .bqk-roles i{font-size:10px;gap:1px;line-height:16px;letter-spacing:-.06em}.bqgb-g .bqk-roles u{width:14px;height:14px}
+ .bqgb-f{min-height:90px;padding-block:1px 2px;grid-template-columns:minmax(0,1fr) 82px;gap:5px}.bqgb-f .tn>b{font-size:15px;line-height:20px}.bqgb-f .say{font-size:12px;line-height:16px}.mhqg.bqgb .bqgb-f .bqk-btn{font-size:13px}.bqgb[data-pick="0"] .bqgb-nums b,.bqgb[data-pick="0"] .bqgb-nums .force b{line-height:16px}.mhqg.bqgb .bqgb-acts .bqk-btn{height:44px;min-height:44px}}`;
+const BQGB_GRID_WIDE_CSS = `
+.bqgb[data-pick="0"]>main{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;gap:5px 10px}
+.bqgb[data-pick="0"]>main>.bqgb-mon{grid-area:1/1;min-height:0}.bqgb[data-pick="0"] .bqgb-nums{grid-area:2/1}.bqgb[data-pick="0"] .bqgb-acts{grid-area:3/1}
+.bqgb[data-pick="0"]>main::after{content:none}.bqgb[data-pick="0"] .bqgb-gs{grid-column:2;grid-row:1 / 4;align-self:start;gap:2px 8px;--g:56px}.bqgb-g{grid-template-rows:14px var(--g) 16px 19px}.bqgb-f{min-height:112px}.bqgb[data-pick="0"] .bqgb-f{grid-column:2;grid-row:1 / 4;align-self:end}
+.bqgb-g{padding:0 0 1px}
+@media (orientation:landscape) and (max-height:345px),(orientation:portrait) and (max-width:345px){.bqgb[data-pick="0"] .bqgb-gs{--g:36px;gap:0 5px}.bqgb-g{grid-template-rows:12px var(--g) 24px 15px;gap:0}.bqgb-g .cp{font-size:10px;line-height:12px}.bqgb-g .nm{font-size:11px;line-height:12px;max-height:24px;letter-spacing:-.05em}.bqgb-g small{font-size:10px;line-height:14px}.bqgb-g .bqk-roles{gap:0 2px}.bqgb-g .bqk-roles i{font-size:10px;gap:1px;line-height:15px;letter-spacing:-.06em}.bqgb-g .bqk-roles u{width:14px;height:14px}
+ .bqgb-f{min-height:84px;padding-block:0 1px;grid-template-columns:minmax(0,1fr) 78px;gap:4px}.bqgb-f .hd{line-height:15px;font-size:11px}.bqgb-f .tn>b{font-size:14px;line-height:18px}.bqgb-f .say{font-size:11px;line-height:14px}.bqgb-f .nu{line-height:16px}.bqgb-f li{font-size:12px;line-height:15px}.mhqg.bqgb .bqgb-f .bqk-btn{height:44px;min-height:44px;font-size:13px}}`;
