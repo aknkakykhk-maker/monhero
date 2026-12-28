@@ -1,0 +1,63 @@
+:host { color-scheme: dark; font-size: 16px; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+.theater {
+  --cream: #fff2d6;
+  position: absolute; inset: 0; overflow: hidden; outline: none;
+  display: grid; place-items: center; background: #01030a; color: var(--cream);
+  font: 16px/1.4 KanonR, "Hiragino Mincho ProN", "Yu Mincho", serif;
+  user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation; container-type: size;
+}
+audio { display:none; }
+video, canvas { display:block; position:absolute; inset:0; margin:auto; }
+video { width:1px; height:1px; pointer-events:none; }
+canvas { z-index:1; }
+button {
+  color:inherit; font:inherit; background:transparent; cursor:pointer;
+  border:0; border-radius:2px; padding:0; min-height:44px; min-width:44px;
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  text-shadow:0 1px 4px #040814; transition:color .2s, background-color .2s;
+}
+button:focus-visible { outline: 2px solid #ffe6ad; outline-offset:3px; }
+.veil {
+  position:absolute; inset:0; z-index:2; display:flex; align-items:center; justify-content:center;
+  flex-direction:column; padding:clamp(10px,5vh,45px) 16px;
+  text-align:center; text-shadow:0 2px 12px #081228,0 2px 28px #060815;
+  background:radial-gradient(ellipse at 50% 49%,#030920b5 5%,#03081d75 56%,#050a18ea);
+}
+.eyebrow { font: 13px/1.4 KanonB,serif; color:#efd9b5; letter-spacing:.44em; margin:0 0 2px; padding-left:.44em; }
+h1 { margin:0; padding-left:.1em; letter-spacing:.1em; font:700 clamp(39px,13vmin,69px)/1.35 KanonB,Georgia,serif; }
+.glint { display:block; width:clamp(163px,36vw,276px); height:1px; margin:9px auto 23px; position:relative;
+  background:linear-gradient(90deg,transparent,#eebe75a8 36%,#fef7de 50%,#eebe75a8 64%,transparent); }
+.glint::after { content:""; display:block; width:8px; height:8px; background:#ffe5af;
+  transform:translate(-50%,-50%) rotate(45deg); box-shadow:0 0 10px 2px #f2b863bd; position:absolute; left:50%; top:50%; }
+.action,.notice { font: 500 15px/1.4 "Hiragino Mincho ProN","Yu Mincho",serif; letter-spacing:.14em; }
+.action {
+  padding:10px 23px; background:#081228a1; border:1px solid #ebc58891; border-radius:30px;
+  box-shadow:0 5px 22px #0004,inset 0 0 14px #eeb04c08;
+}
+.action::before {
+  content:''; width:0; height:0; border:6px solid transparent; border-left:9px solid currentColor;
+}
+.notice { margin:0 0 12px; }
+.controls {
+  position:absolute; z-index:4; inset:0 0 auto; display:flex; justify-content:space-between;
+  padding:max(7px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));
+  pointer-events:none; transition:opacity .42s;
+}
+.controls.quiet:not(:focus-within) { opacity:0; }
+.controls button {
+  pointer-events:auto; background:#030b1ca3; color:#fff8e8; font: 14px "Yu Mincho",serif;
+  border:1px solid #fff4d63b; border-radius:30px;
+}
+.controls svg { fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.controls .skip { margin-left:auto; padding:0 14px 0 18px; letter-spacing:.09em; }
+.controls.quiet:not(:focus-within) button { pointer-events:none; }
+@media (hover:hover) { button:hover { color:white; background-color:#393548f0; } }
+@container (height < 340px) {
+  h1 { font-size:34px; }
+  .glint { margin:4px auto 13px; }
+  .eyebrow,.notice { font-size:12px; }
+}
+@media (prefers-reduced-motion:reduce) { button, .controls { transition:none; } }
