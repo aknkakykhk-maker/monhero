@@ -17,6 +17,9 @@ require('./lib/beat-quest-battle-page')(async ({ page, ev, wait, fresh, must, SH
       BEAT_QUEST_SCENE_SEEN.key = beatQuestSceneKey(nb); return BEAT_QUEST_STORE.update(() => ({ battle: nb, last: res ? { won: true, dealt: 2345, exp: 0 } : null })); }, [screen === 'result', GOT, drop, ++seed]);
     for (let i = 0; i < 80 && !(await ev((n) => document.querySelectorAll('[data-beat-quest-loot-ready] [data-beat-quest-loot]').length === n, drop.length)); i++) { if (i > 3) await ev(() => document.querySelector('[data-beat-quest-grow-next],[data-beat-quest-grow]')?.click()); await page.waitForTimeout(80); }
     await ev(() => document.querySelector('[data-rhythm-orientation-note]')?.click());
+    // 大きさと向きを替えた直後は、器の大きさが後から決まる。並びが3回続けて同じになるまで待つ(重い台では、替わる途中を測って赤になった)
+    const at = () => ev(() => [...document.querySelectorAll('.bqlo,.bqlo-card,.bqlo-paper,.bqlo-ft>*')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(); }).join('|') + document.querySelector('.bqlo')?.dataset.wide);
+    let p = await at(); for (let i = 0, same = 0; i < 50 && same < 3; i++) { await page.waitForTimeout(80); const q = await at(); same = q === p ? same + 1 : 0; p = q; }
   };
   const look = () => ev(() => {
     const bad = [], R = (e) => e.getBoundingClientRect(), box = R(document.querySelector('.bqlo')), nm = (e) => (e.getAttribute('aria-label') || e.textContent || e.className).slice(0, 14);
