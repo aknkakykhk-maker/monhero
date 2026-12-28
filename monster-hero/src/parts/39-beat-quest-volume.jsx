@@ -40,7 +40,7 @@ const beatQuestVolumeGameSet = (v) => { beatQuestVolumeGame = v; };
 const beatQuestVolumeOwn = (v) => (v && v.own ? Object.fromEntries(BEAT_QUEST_VOLUME_KINDS.map(({ k, max = 100 }) => [k, contentVolumePct(v[k], Math.min(max, beatQuestVolumeGame[k]), max)])) : null);
 
 const CONTENT_VOLUME_CSS = `
-.mhcv{position:fixed;inset:0;z-index:78500;display:grid;place-items:center;background:rgba(12,9,5,.62);padding:max(12px,var(--mh-sa-top,0px)) max(12px,var(--mh-sa-right,0px)) max(12px,var(--mh-sa-bottom,0px)) max(12px,var(--mh-sa-left,0px));container:mhcv / size;pointer-events:auto}
+.mhcv{position:fixed;inset:0;z-index:78500;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;background:rgba(12,9,5,.62);padding:max(12px,var(--mh-sa-top,0px)) max(12px,var(--mh-sa-right,0px)) max(12px,var(--mh-sa-bottom,0px)) max(12px,var(--mh-sa-left,0px));container:mhcv / size;pointer-events:auto}
 .mhcv-win{width:100%;max-width:390px;max-height:100%;display:flex;flex-direction:column;box-sizing:border-box;padding:6px 8px 8px;color:#fff4db;border:20px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-command-desk.png') 28 fill/20px;filter:drop-shadow(0 6px 10px #0009)}
 .mhcv h3{flex:none;margin:0 0 8px;text-align:center;font:900 16px/1.3 "Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;color:#ffe9b8}
 .mhcv .mhg-seg{flex:none}.mhcv .mhg-seg button{white-space:nowrap}
@@ -53,8 +53,9 @@ const CONTENT_VOLUME_CSS = `
 .mhcv-close{flex:none;min-height:48px;border:0 solid transparent;border-image:url('images/ui/beat-quest-battle/battle-btn-act.png') 32 fill/16px/0 stretch;background:none;color:#ffedc1;font:900 13px/1 sans-serif}.mhcv-close:active{transform:translateY(2px);filter:brightness(.86)}
 .mhcv-sub{flex:none;margin:0 0 6px;font-size:13px;line-height:1.3;font-weight:900;color:#ffe9b8}
 .mhcv-foot2{flex:none;display:grid;gap:6px}.mhcv-play{min-height:48px;padding:2px 8px;border:0 solid transparent;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 24 fill/12px/0 stretch;background:none;color:#ffedc1;font:900 13px/1.3 sans-serif;white-space:nowrap}.mhcv-play small{display:block;font-size:11px;font-weight:700;color:#d8c49b}.mhcv-play:active{transform:translateY(2px);filter:brightness(.86)}
+@container mhcv (min-height:461px) and (max-height:570px){.mhcv-win[data-play]{padding-block:0 2px}.mhcv-win[data-play] h3{margin-bottom:2px}.mhcv-win[data-play] .mhcv-rows{margin:5px 0;gap:2px}}
 @container mhcv (max-width:340px){.mhcv .mhg-seg button{font-size:11px;padding-inline:4px}}
-@container mhcv (max-height:460px){.mhcv-win{max-width:640px}.mhcv-rows{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mhcv h3{margin-bottom:4px}.mhcv-close{align-self:center;min-width:220px}.mhcv-win[data-play]{padding-block:0 2px}.mhcv-win[data-play] .mhcv-rows{margin:4px 0;gap:2px 16px}.mhcv-win[data-play] h3{margin-bottom:2px}.mhcv-sub{margin-bottom:3px}.mhcv-foot2{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.mhcv-foot2 .mhcv-close{align-self:stretch;min-width:0}.mhcv-foot2 button{min-height:44px}}
+@container mhcv (max-height:460px){.mhcv-win{max-width:640px}.mhcv-rows{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mhcv h3{margin-bottom:4px}.mhcv-close{align-self:center;min-width:220px}.mhcv-win[data-play]{padding-block:0 2px}.mhcv-win[data-play] .mhcv-rows{margin:4px 0;gap:2px 16px}.mhcv-win[data-play] h3{margin-bottom:2px}.mhcv-sub{margin:-22px 0 5px}.mhcv-foot2{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.mhcv-foot2 .mhcv-close{align-self:stretch;min-width:0}.mhcv-foot2 button{min-height:44px}}
 .mhcv-cards{display:grid;gap:10px}
 .mhcv-cards .mhg-tap{position:relative;display:block;width:100%;height:112px;padding:0;overflow:hidden;border-radius:14px;text-align:left}
 .mhcv-cards .mhcv-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.mhcv-cards .mhcv-logo{position:absolute;left:10px;top:8px;height:46px;width:auto;filter:drop-shadow(0 2px 4px #000a)}
