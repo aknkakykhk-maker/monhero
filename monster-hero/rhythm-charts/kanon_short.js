@@ -497,7 +497,7 @@ HELL:(t,h,f,s,T,F,S)=>[
   "bgmTrackId": "melo_kanon_short",
   "audio": {
     "src": "audio/bgm-kanon-short.mp3",
-    "creator": "",
+    "creator": "オリジナル",
     "gain": 1
   },
   "artwork": "images/song-art/kanon.jpg",

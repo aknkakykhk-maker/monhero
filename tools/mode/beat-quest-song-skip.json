@@ -22,7 +22,8 @@
   "battle_5_short": "同じ曲の別の長さの版(「Battle #5」)が、くじに有る",
   "glass_crown_short": "同じ曲の別の長さの版(「Glass Crown」)が、くじに有る",
   "sweet_trap_short": "同じ曲の別の長さの版(「Sweet trap or spicy bullet」)が、くじに有る",
-  "kanon_short": "同じ曲の別の長さの版(「Kanon」)が、くじに有る"
+  "kanon": "通信の上限のため。体験版の公開の時に、ほかの新しい曲とまとめて入れ方を決める",
+  "kanon_short": "通信の上限のため。体験版の公開の時に、ほかの新しい曲とまとめて入れ方を決める"
  },
  "waiting": [
   "mf_ichika_mix",

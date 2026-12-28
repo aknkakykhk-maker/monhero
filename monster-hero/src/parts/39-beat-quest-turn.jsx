@@ -43,8 +43,6 @@ const BEAT_QUEST_SONG_GRID = Object.freeze({
   //   新曲(r1226-114「新曲が入ったら、技の演奏で流れる曲にも足す」)。足し方は rhythm-song-add スキル §9-4。さよならの前には 98 BPM の曲で、速い段の譜面を作れるよう倍で数える
   sayonara_no_mae_ni: Object.freeze({ bpm: 196, zeroMs: 2196, endMs: 145000 }),
   burning_flower: Object.freeze({ bpm: 132, zeroMs: 2515, endMs: 96000 }),
-  //   Kanon は速さがゆれるので、伴奏だけの所(3分26秒〜3分48秒)の中の速さと小節の頭で書く(r1226-114 の続き・2026-12-28)
-  kanon: Object.freeze({ bpm: 164.29, zeroMs: 208.8, endMs: 296000 }),
   //   モンヒロバトルの戦いの曲(モンヒロビートの曲ではないので BGM の id で鳴らす)。拍は tools/mode/rhythm-audio-tempo-v3.js で測った値
   bq_pro2: Object.freeze({ bpm: 173.86, zeroMs: 1230, endMs: 163000, bgm: 'original_pro_battle_02', name: 'プロ戦闘BGM 2' }),
   bq_battle: Object.freeze({ bpm: 152.99, zeroMs: 625, endMs: 58000, bgm: 'original_battle', name: 'バトルテーマ' }),
