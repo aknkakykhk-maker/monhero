@@ -265,8 +265,8 @@ const beatQuestGuidePlace = ({ tap, at, pad = 4, box, vw, vh, head = 0, keep = [
   if (best.line) { const [lx, ly, lw, lh] = best.line; if (keep.some((k) => k.w >= 0.6 && Math.min(lx + lw + 2, k.r) - Math.max(lx - 2, k.l) > (lw ? 6 : 0) && Math.min(ly + lh + 2, k.b) - Math.max(ly - 2, k.t) > (lh ? 6 : 0))) delete best.line; }
   return best;
 };
-const beatQuestCoachRotated = () => typeof RHYTHM_VIEW_ROTATION === 'object' && !!RHYTHM_VIEW_ROTATION && typeof RHYTHM_VIEW_ROTATION.active === 'function' && RHYTHM_VIEW_ROTATION.active();
-const beatQuestCoachRectOf = (el) => (beatQuestCoachRotated() && typeof RHYTHM_VIEW_ROTATION.rectOf === 'function' ? RHYTHM_VIEW_ROTATION.rectOf(el) : el.getBoundingClientRect());
+const beatQuestCoachRotated = viewTurned;
+const beatQuestCoachRectOf = viewRectOf;
 const beatQuestCoachHost = () => (typeof rotationAwarePortalTarget === 'function' ? rotationAwarePortalTarget() : document.body) || document.body;
 const BEAT_QUEST_PLAY_GATE_STEPS = Object.freeze([
   { id: 'ep1-notes', who: 'mua', lines: ['流れてくる音符を、|叩くたびに攻撃だよ！'], when: (q) => q.ep === 1 && !q.foe && !q.sup },
@@ -331,7 +331,7 @@ const BeatQuestPlayGateView = () => {
   return ReactDOM.createPortal(
     <div data-beat-quest-play-gate={cur ? cur.step.id : 'go'} aria-live="polite" style={{ position: 'fixed', inset: 0, zIndex: 80, pointerEvents: cur ? 'auto' : 'none' }}
       onPointerDown={(e) => e.stopPropagation()} onTouchStart={(e) => e.stopPropagation()}>
-      <style>{BEAT_QUEST_COACH_CSS}{BEAT_QUEST_TRAVEL_CSS}</style>
+      <ViewCss>{BEAT_QUEST_COACH_CSS}{BEAT_QUEST_TRAVEL_CSS}</ViewCss>
       {cur ? <BeatQuestGuideSign key={cur.step.id} demo={demo} who={BEAT_QUEST_TUTORIAL_WHO[cur.step.who] || ''} text={lines.join('||')} hint="曲は止まっています" onNext={next} nextProps={{ 'data-beat-quest-play-gate-next': '' }} onStop={() => { setGo(Date.now()); beatQuestPlayGateEnd(true); }} />
         : <b className="mhbq-gate-go" data-beat-quest-play-gate-go>叩いてみて！</b>}
     </div>, beatQuestCoachHost());
@@ -473,7 +473,7 @@ const BeatQuestCoach = () => {
   if (expSeat && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal) return <>{ReactDOM.createPortal(<div data-beat-quest-coach={step.id} data-beat-quest-guide="" aria-live="polite"><BeatQuestGuideSign inline {...sign} /></div>, expSeat)}{ReactDOM.createPortal(<div style={{ position: 'fixed', inset: 0, zIndex: 80, pointerEvents: 'none' }}><BeatQuestGuideQuit head={r.head} onAsk={sign.onAsk} onStop={sign.onStop} /></div>, beatQuestCoachHost())}</>;
   const node = (
     <div data-beat-quest-coach={step.id} data-hold={step.hold} aria-live="polite" style={{ position: 'fixed', inset: 0, zIndex: r.dlg && typeof MODAL_Z === 'object' ? MODAL_Z.dialog : 80, pointerEvents: 'none' }}>
-      {r.dlg ? <style>{BEAT_QUEST_COACH_CSS}</style> : null}
+      {r.dlg ? <ViewCss>{BEAT_QUEST_COACH_CSS}</ViewCss> : null}
       <BeatQuestGuideSign key={step.id} at={r} low={!!step.hold} near={step.near} flash={flash} {...sign} />
     </div>
   );

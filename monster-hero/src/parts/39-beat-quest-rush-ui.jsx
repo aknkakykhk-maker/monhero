@@ -81,7 +81,7 @@ const BeatQuestRushBack = ({ quest }) => {
   React.useLayoutEffect(() => { const main = ref.current && ref.current.closest('main'); if (!main) return undefined; main.setAttribute('data-bq-rush', '1'); return () => main.removeAttribute('data-bq-rush'); }, []);
   React.useEffect(() => { BEAT_QUEST_TURN_LIVE.playing = true; return () => { BEAT_QUEST_TURN_LIVE.playing = false; }; }, []);
   return (<div ref={ref} data-beat-quest-back data-bqr-back aria-hidden="true" className={`mhbq bqv-back bqr-back${wide ? ' wide' : ''}`} style={{ backgroundImage: `url("${quest.bg}")` }}>
-    <style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_RUSH_CSS}</style>
+    <ViewCss>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_RUSH_CSS}</ViewCss>
     <div className="bqr-foe">{[...quest.rush.looks, quest.bossLook].map((sp, i) => <div key={i} data-k={i} className={i ? '' : 'on'}><img src={beatQuestMonImg(sp)} alt="" draggable={false} decoding="async" /></div>)}</div>
     <div className="bqr-ally">{quest.team.map((m, i) => <div key={i} className={i ? '' : 'on'}><BeatQuestSceneArt m={m} className="art" mirrored attacking />{m.arm ? <img className="wp" src={bqgWeaponArt(m.arm)} alt="" draggable={false} /> : null}</div>)}</div>
   </div>);

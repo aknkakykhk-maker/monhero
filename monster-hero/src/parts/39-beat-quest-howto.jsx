@@ -73,7 +73,7 @@ const BeatQuestHowtoWindow = ({ onClose }) => {
       {again ? <p className="bqhow-again" data-beat-quest-guide-again-note role="status">{beatQuestGuideWords('次に教わる所で|案内が出ます')}</p> : <ModalSheetButton data-beat-quest-guide-again onClick={() => { setAgain(true); void beatQuestGuideRestart(); }}>案内を始める</ModalSheetButton>}
       <ModalSheetButton back onClick={onClose}>閉じる</ModalSheetButton>
     </> : null} dataProps={{ 'data-bq-adventure-sheet': 'howto', 'data-beat-quest-howto': x.id, 'data-beat-quest-guide': 'howto' }}>
-      <style>{BEAT_QUEST_ADVENTURE_SHEET_CSS}{BEAT_QUEST_COACH_CSS}{BEAT_QUEST_HOWTO_CSS}</style>
+      <ViewCss>{BEAT_QUEST_ADVENTURE_SHEET_CSS}{BEAT_QUEST_COACH_CSS}{BEAT_QUEST_HOWTO_CSS}</ViewCss>
       <div className="bqhow">
         <div className="tabs" role="tablist">{BEAT_QUEST_HOWTO.map(([name, items], i) => <button key={name} type="button" role="tab" aria-selected={i === tab} data-beat-quest-howto-tab={i} onClick={() => { setTab(i); setId(items[0].id); }}>{name}</button>)}</div>
         <div className="names">{list.map((v) => <button key={v.id} type="button" aria-pressed={v.id === x.id} data-beat-quest-howto-item={v.id} onClick={() => setId(v.id)}>{v.name}</button>)}</div>
@@ -86,7 +86,7 @@ const BeatQuestHowtoWindow = ({ onClose }) => {
 const BeatQuestHowtoButton = ({ at = 'head' }) => { // at … head 戦いの画面の頭 / hub 入口の絵の右上
   const [open, setOpen] = React.useState(false);
   return <>
-    <style>{BEAT_QUEST_HOWTO_OPEN_CSS}</style>
+    <ViewCss>{BEAT_QUEST_HOWTO_OPEN_CSS}</ViewCss>
     <button type="button" data-beat-quest-howto-open aria-haspopup="dialog" onClick={() => setOpen(true)} className={`bqhow-open ${at}`}>遊び方</button>
     {open ? <BeatQuestHowtoWindow onClose={() => setOpen(false)} /> : null}
   </>;

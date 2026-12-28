@@ -27673,12 +27673,13 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const bubbleLines=(text)=>(typeof text==='string'&&text.includes('\n'))?text.split('\n').map((x,i)=><React.Fragment key={i}>{i>0&&<br/>}{bubbleWrap(x)}</React.Fragment>):bubbleWrap(text);
         // 3つのゾーンのお話: 行ごとのページ(上部の吹き出し/下部の台詞の欄、それぞれ3行に収まるように分ける)。
         //   1行の字数は画面の幅から見込む(縦: 窓の幅、横の低い画面: 窓は 28rem まで・吹き出しの字は 12px)。見込みは少し控えめにして、はみ出さないようにする
-        const storyLand=typeof window!=='undefined'&&window.innerWidth>window.innerHeight&&window.innerHeight<=500;
+        const storyVp=storyBq?viewSize():{w:typeof window!=='undefined'?window.innerWidth:390,h:typeof window!=='undefined'?window.innerHeight:844}; // ビートクエストは、画面だけを回した時も見えている向きの大きさで数える(r1226-245)
+        const storyLand=storyVp.w>storyVp.h&&storyVp.h<=500;
         // 札を寄せる幅(70-bootstrap.jsx の --story-fig-side-w と同じ式。窓の高さは測った値 --story-sheet-h を外側の箱から読む・4px は余らせる)
-        const storyFigSideW=(()=>{if(!storyFigSide||storyLand||typeof window==='undefined')return 0;const rootEl=document.querySelector('[data-event-story]');const sh=parseFloat(rootEl?rootEl.style.getPropertyValue('--story-sheet-h'):'')||window.innerHeight*0.5;return Math.max(0,Math.min(window.innerWidth*0.3,150,(window.innerHeight-sh-44)*0.339))+12;})();
+        const storyFigSideW=(()=>{if(!storyFigSide||storyLand||typeof window==='undefined')return 0;const rootEl=document.querySelector('[data-event-story]');const sh=parseFloat(rootEl?rootEl.style.getPropertyValue('--story-sheet-h'):'')||storyVp.h*0.5;return Math.max(0,Math.min(storyVp.w*0.3,150,(storyVp.h-sh-44)*0.339))+12;})();
         // ビートクエストの横画面は板を広げる。立ち絵が左右に立つお話・第0章は、絵に重ならないよう元の幅のまま
         const storyWide=storyBq&&storyLand&&!bq0Route&&!script.some(l=>l&&l.stand);
-        const storyBoxW=typeof window!=='undefined'?Math.min(window.innerWidth,storyWide?640:448):390;
+        const storyBoxW=typeof window!=='undefined'?Math.min(storyVp.w,storyWide?640:448):390;
         // 台詞の字の大きさ・顔の大きさ・顔の列の幅(ビートクエストは大きめ。第0章は地の文の帯と並ぶので字は今までどおり)
         const storyFs=storyBq&&!bq0Route?15:13,storyFace=storyBq?100:92,storyFaceW=storyBq?(storyLand?104:108):storyLand?62:100;
         // 下部ゾーンは台詞の欄の左に話している助手の顔(縦 92px・横の低い画面は 0.6倍)があるので、そのぶん狭い
@@ -27906,6 +27907,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               })}
             </div>
           )}
+          {storyBq?<BeatQuestStoryTurn/>:null}
           {typeof eventReplay.id==='string'&&eventReplay.id.startsWith('bq_')&&!storyStillImg?<BeatQuestStoryStand script={script} step={step} onEnd={next}/>:null}
           {/* 全身の絵の話し手(storyFigures・r1126-090 追記1)。置き場は真ん中のモンスターと同じ層(70-bootstrap.jsx の [data-story-monsters])。赤↔黒に替わると出し直す */}
           {storyFigures.length>0&&(
