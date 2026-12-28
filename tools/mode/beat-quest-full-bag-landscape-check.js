@@ -113,7 +113,9 @@ const BAG = () => {
       if (!p || !p.hit) { if (OUT) await page.screenshot({ path: path.join(OUT, `ng-${tag}.png`) }); await ctx.close(); continue; }
       await page.touchscreen.tap(p.x, p.y);
       await page.waitForTimeout(1200);
+      const tapSel = async (s) => { const q = await page.evaluate((x) => { const b = document.querySelector(x); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, s); if (q) await page.touchscreen.tap(q.x, q.y); await page.waitForTimeout(700); return !!q; };
       if (which === 'skip') {
+        await page.waitForSelector('[data-beat-quest-loot-skip-yes]', { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(300); await tapSel('[data-beat-quest-loot-skip-yes]'); await page.waitForTimeout(500); // 確かめの窓
         const after = await page.evaluate(() => { const s = BEAT_QUEST_STORE.get(); return { gear: s.gear.items.length, panel: !!document.querySelector('[data-beat-quest-result-skip]'), next: !!document.querySelector('[data-beat-quest-next]') }; });
         check(`${tag}: 受け取らないで次へ進める(持ち物は60のまま)`, !after.panel && after.gear === 60, JSON.stringify(after));
       } else {
@@ -122,7 +124,6 @@ const BAG = () => {
         if (open) {
           if (OUT) await page.screenshot({ path: path.join(OUT, `sheet-${tag}.png`) });
           // 窓の中も指で: 「捨てる物を選ぶ」→ 試し品を1つ → 閉じる → 戦利品を1つ
-          const tapSel = async (s) => { const q = await page.evaluate((x) => { const b = document.querySelector(x); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, s); if (q) await page.touchscreen.tap(q.x, q.y); await page.waitForTimeout(700); return !!q; };
           await tapSel('[data-beat-quest-gear-sheet] [data-beat-quest-discard]');
           // 試し品のある枠を、枠のボタンを順に押して探す(窓は「武器」の枠で開く)
           for (let k = 0; k < 4 && !(await page.locator('[data-beat-quest-gear-sheet] .mhqb-drops button').count()); k++) await tapSel(`[data-beat-quest-gear-sheet] .who:nth-of-type(2) button:nth-child(${k + 1})`);
