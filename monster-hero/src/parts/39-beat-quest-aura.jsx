@@ -289,6 +289,7 @@ const BeatQuestPlainHit = ({ b, onDone }) => {
         {aim && beatQuestHurtOf(last, last.aim) <= 0 ? <p className="mt-1 text-[12px] font-bold text-slate-300">{aim.name || beatQuestMonName(aim.sp)}へ</p> : null}
         {last.k !== 'heal' || v > 0 ? <p className="mt-1 text-[40px] font-black leading-none" style={{ color: last.k === 'heal' ? '#9df5a6' : ally ? '#fff3c4' : '#ffb0a4' }}>{v > 0 ? `${last.k === 'heal' ? '+' : ally ? '' : '−'}${v.toLocaleString()}` : 'ノーダメージ'}</p> : null}
         {last.crit && v > 0 ? <p className="mt-1 text-[13px] font-black" data-beat-quest-crit={last.superCrit ? 'super' : 'crit'} style={{ color: '#ffd23a' }}>{last.superCrit ? 'スーパークリティカル' : 'クリティカル'}</p> : null}
+        {beatQuestGreatGuardOn(b, last) ? <p className="mt-1 text-[15px] font-black" data-beat-quest-great-guard style={{ color: '#ffd84a' }}>GREAT GUARD!</p> : null}
         <BeatQuestLifeLines b={b} last={last} />
         {words.length ? <p className="mt-2 text-[15px] font-black leading-tight" style={{ color: '#9fd8ff' }}>{words.join('・')}</p> : null}
         {ko ? <p className="mt-2 text-[22px] font-black" style={{ color: '#ffe25c' }}>{b.run && b.run.nextPhase ? '復活!' : '撃破!'}</p> : null}
