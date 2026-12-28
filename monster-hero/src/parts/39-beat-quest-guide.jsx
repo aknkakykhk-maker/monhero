@@ -153,16 +153,20 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   { id: 'wpn-drop', t: '初めての武器。|装備すると、|この武器の技を|使えます', read: true, sel: '[data-beat-quest-drop-weapon]', when: (c) => !c.noGear && c.ep !== 1 },
   { id: 'drops', t: '戦利品を|1つ選ぶ', tap: '[data-beat-quest-result-drop]:not([disabled])', sel: '[data-beat-quest-result-drops]:has(.flip:not(.taken))', when: (c) => !c.noGear },
   // 結果と地図(第4話から先)
-  { id: 'rank', t: '数字が|大きいほど、|強い装備です。||Ⅰ → Ⅱ → Ⅲ', read: true, near: 12, sel: '[data-bq-rank],.mhqg-tile .tr', when: (c) => !c.noGear && !!c.story && c.story.cleared.includes(3) },
-  { id: 'shared-exp', t: '共有経験値は、|好きな仲間に|分けられます', read: true, sel: '[data-beat-quest-shared-exp]', when: () => true },
+  { id: 'rank', t: '数字が|大きいほど、|強い装備です。||Ⅰ → Ⅱ → Ⅲ', read: true, near: 12, sel: '[data-bq-rank],.mhqg-tile .tr:not([data-bq-rank])', when: (c) => !c.noGear && !!c.story && c.story.cleared.includes(3) },
+  { id: 'shared-exp', t: '共有経験値は、|「ステータス」で、||好きな仲間に|振れます', read: true, sel: '[data-beat-quest-shared-exp]', when: () => true },
   { id: 'lap', t: 'クリアした話は、|何度でも|戦えます', read: true, sel: '.road-dots button.done:nth-child(5)', when: (c) => !!c.story && c.story.cleared.includes(5) },
   { id: 'gear', t: '拾った物は、|「装備」で|付けられます', tap: true, sel: '[data-beat-quest-gear-open]', when: (c) => !c.noGear && c.seen.includes('drops') },
   { id: 'train', t: '修行の場。|Lv を上げられます', read: true, sel: '[data-beat-quest-train][data-open]', when: () => false },
   { id: 'weekly', t: '週替わりの|強い相手です。|ダメージで|順位が付きます', read: true, sel: '[data-beat-quest-start]', when: (c) => c.story && c.story.cleared.includes(10) },
   // 装備の仕組み(LEVEL-AND-TECH-PLAN.md §16-11・社長 12/14「装備とかその辺の仕組みが変わるなら、チュートリアルを足さないとね」)。初めての場面ごとに1つ
-  { id: 'gear-slots', t: '武器は|使える技が増え、|ほかの枠は|能力が上がります', read: true, sel: '[data-beat-quest-gear="loadout"] [data-beat-quest-gear-slots]', when: (c) => !c.noGear },
+  { id: 'gear-slots', t: '武器は|使える技が増え、|ほかの枠は|能力が上がります', read: true, sel: ':is([data-beat-quest-gear="loadout"],[data-beat-quest-gear="board"]) [data-beat-quest-gear-slots]', when: (c) => !c.noGear },
   { id: 'gear-sub', t: 'サブ武器の技も、|1本につき1つ|使えます', read: true, sel: '[data-beat-quest-gear-subs] figure:not(.shut) [data-beat-quest-gear-sub]', when: (c) => !c.noGear && c.seen.includes('gear-slots') },
   { id: 'tech-wpn', t: '武器の技も|選べます。|強い技ほど、|譜面が|難しくなります', read: true, sel: '[data-beat-quest-tech-sheet] .mhqb-tech:has(em.wp)', when: (c) => !c.noGear },
+  // ステータスの画面を初めて開いた時(r1226-336)
+  { id: 'status-tech', t: '戦いで使う技は、|ここで|付け替えられます', read: true, sel: '[data-beat-quest-status-tech]', when: () => true },
+  { id: 'status-exp', t: '共有経験値を|振ると、|Lv が|上がります', read: true, sel: '[data-beat-quest-status] [data-beat-quest-share-open]:enabled', when: (c) => c.seen.includes('status-tech') },
+  { id: 'tech-arm', t: '武器の技は、|持っている武器で|決まります。||強い技ほど、|譜面が|難しくなります', read: true, sel: '[data-beat-quest-tech-sheet="arms"] [data-tech-from="arm"]', when: (c) => !c.noGear },
   { id: 'wpn-up', t: '熟練で、|武器の技が|進化しました。|前の段も|選べます', read: true, sel: '[data-beat-quest-gear-wield]', when: (c) => !c.noGear && c.wup },
   { id: 'forge', t: 'かけらを使うと、|選んだ装備が|強くなります', read: true, sel: '[data-beat-quest-gear-forge-tabs],[data-beat-quest-wforge-tabs]', when: (c) => !c.noGear },
 ]);

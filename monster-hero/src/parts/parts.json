@@ -508,6 +508,10 @@
       "role": "ビートクエストの画面で共通に使う部品(r1226-287): 差の印 BeatQuestDelta・役割の印 BeatQuestRoles・技の1行 BeatQuestTechStrip・説明の札 BeatQuestTechCard・見比べ BeatQuestCompare・錠前 BeatQuestLock・ボタン BeatQuestKitGo / BeatQuestKitSub"
     },
     {
+      "file": "39-beat-quest-item-ui.jsx",
+      "role": "ビートクエストの持ち物で押した物の詳細の窓: 武器 BeatQuestArmDetail・防具とアクセ BeatQuestStoryGearDetail(物語・修行)。装備の効き目を短い文にする beatQuestGearSays"
+    },
+    {
       "file": "39-beat-quest-gear-board.jsx",
       "role": "ビートクエストの装備の画面(r1226-292 案B): 武器・防具・アクセの付け替え BeatQuestGearBoard。計算と保存は 39-beat-quest-arm.jsx・39-beat-quest-force.jsx・80-screen-rhythm-quest.jsx の BEAT_QUEST_STORE"
     },
@@ -610,7 +614,7 @@
     },
     {
       "file": "39-beat-quest-arm-ui.jsx",
-      "role": "ビートクエストの装備の画面の、新しい武器の所(r1223-315): EX の帯と武器4枠 BeatQuestArmSlots・武器を選ぶ窓 BeatQuestArmWindow。画面は 39-beat-quest-gear-ui.jsx の BeatQuestGearScreen・計算は 39-beat-quest-arm.jsx と 39-beat-quest-ex.jsx・保存は 80-screen-rhythm-quest.jsx の beatQuestArmSet"
+      "role": "ビートクエストの武器を名前・技・札で見せる小さい部品: 効果の短い字 beatQuestArmShort・だれが持てるか beatQuestArmUsersOf・戦利品の1行 BeatQuestArmTechLine・持ち物の札 BeatQuestArmTile"
     },
     {
       "file": "39-beat-quest-farm-ui.jsx",
