@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // 演奏中の左上の札で、技の名前が1行に収まるか(「すりぬけテレポー/ト」のように1字だけ折れない)を、本物の画面で測る(窓口 2026-12-28)。
-//   node tools/mode/beat-quest-play-name-fit-check.js [--sizes 390x844,375x667,360x640,320x568] [--shots <フォルダ>]
+//   node tools/mode/beat-quest-play-name-fit-check.js [--sizes 390x844,390x664,375x553,360x640,320x568] [--shots <フォルダ>]
 //   名前 = 隊に入れられる子の技・武器で覚える技・敵の技の全部。演奏を始めた画面の札へ、名前だけを順に入れて測る(収める動きは本物の beatQuestLaneFit)
 //   見る事: 1行に収まる / 入らない時は2行を同じくらいに分ける(終わりの行が2字以下にならない。「・」がある名前はそこで折る)/ 字は10px以上 / 札の外へ出ない
 //   保存は検査のブラウザの中だけ。通信は全部止める
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs'), ROOT = path.resolve(__dirname, '..', '..'), A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : d; };
-const SIZES = opt('--sizes', '390x844,375x667,360x640,320x568').split(','), SHOTS = opt('--shots', ''), SCALE = SHOTS ? 2 : 1, PARTY = [['Suezo', 'staff+tome'], ['Mocchi', 'sword+bow'], ['Tiger', 'hammer+spear']]; if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
+const SIZES = opt('--sizes', '390x844,390x664,375x553,360x640,320x568').split(','), SHOTS = opt('--shots', ''), SCALE = SHOTS ? 2 : 1, PARTY = [['Suezo', 'staff+tome'], ['Mocchi', 'sword+bow'], ['Tiger', 'hammer+spear']]; if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
 // 戦いの種は、武器を持つ姿の撮影の道具と同じ物を使う。技は [メイン, サブ, 自分の技] の3つを持たせる
 const src = fs.readFileSync(path.join(__dirname, 'beat-quest-wield-shots.js'), 'utf8'), cut = (a, b) => { const i = src.indexOf(a) + a.length; return src.slice(i, src.indexOf(b, i)).trim().replace(/;$/, ''); };
@@ -37,8 +37,8 @@ let ng = 0; const ok = (n, v, more = '') => { if (!v) ng++; console.log(`${v ? '
     });
     ok(`${size}: 技の名前 ${r.n}個が、1行か、同じくらいの2行に収まる`, r.n > 100 && !r.bad.length, `札の幅 ${r.w}px・いちばん小さい字 ${r.small}px・顔の上の段へ移した ${r.long}個・2行 ${r.two.length}個${r.two.length ? `(${r.two.slice(0, 3).join('、')})` : ''}${r.bad.length ? ` / ${r.bad.length}個 NG: ${r.bad.slice(0, 5).join(' / ')}` : ''}`);
     if (SHOTS) { const L = [...new Set(['すりぬけテレポート', r.longest, ...r.two.slice(0, 1)])]; for (let i = 0; i < L.length; i++) { await page.evaluate((x) => { const box = document.querySelector('[data-beat-quest-play-turn]'); if (!box) return; const t = [...box.querySelector('.lb b').childNodes].find((y) => y.nodeType === 3); t.data = x; if (typeof beatQuestLaneFit === 'function') beatQuestLaneFit(box.closest('[data-beat-quest-front]')); }, L[i]); await page.screenshot({ path: path.join(SHOTS, `${size}-${i}.png`), clip: { x: 0, y: 0, width: W, height: 260 } }); } }
-    ok(`${size}: 画面の誤りなし`, !errs.length, errs.join(' / '));
+    ok(`${size}: 画面の誤りなし`, !errs.length, errs.join(' / ')); await page.context().close();
   };
-  try { await Promise.all(SIZES.map(run)); } finally { await br.close(); srv.close(); }
+  try { for (const z of SIZES) await run(z); } /* 1枚ずつ。並べて開くと、ほかの検査と重なった時に台が追いつかず、開く前に時間切れになる */ finally { await br.close(); srv.close(); }
   console.log(ng ? `\nNG ${ng}件` : '\nすべてOK'); process.exit(ng ? 1 : 0);
 })().catch((e) => { console.log('NG', e); process.exit(1); });
