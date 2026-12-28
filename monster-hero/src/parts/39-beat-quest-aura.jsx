@@ -291,6 +291,7 @@ const BeatQuestPlainHit = ({ b, onDone }) => {
         {last.crit && v > 0 ? <p className="mt-1 text-[13px] font-black" data-beat-quest-crit={last.superCrit ? 'super' : 'crit'} style={{ color: '#ffd23a' }}>{last.superCrit ? 'スーパークリティカル' : 'クリティカル'}</p> : null}
         {beatQuestGreatGuardOn(b, last) ? <p className="mt-1 text-[15px] font-black" data-beat-quest-great-guard style={{ color: '#ffd84a' }}>GREAT GUARD!</p> : null}
         <BeatQuestLifeLines b={b} last={last} />
+        {beatQuestFallPlan(b, last) ? <p className="mt-2 text-[17px] font-black" style={{ color: '#ffb0a4' }}>{beatQuestFallText(b, beatQuestFallPlan(b, last))}</p> : null}
         {words.length ? <p className="mt-2 text-[15px] font-black leading-tight" style={{ color: '#9fd8ff' }}>{words.join('・')}</p> : null}
         {ko ? <p className="mt-2 text-[22px] font-black" style={{ color: '#ffe25c' }}>{b.run && b.run.nextPhase ? '復活!' : '撃破!'}</p> : null}
       </div>

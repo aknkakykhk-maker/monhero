@@ -82,7 +82,7 @@ const BeatQuestLoot = ({ st, run, adventure, title = '', lead = '戦利品を1�
       <span className="fits">{c.fits.length ? c.fits.map((f) => <span key={f.key} className="f"><img src={beatQuestFaceSrc(f.m.sp)} alt="" draggable={false} />{f.no ? <em className="bqk-d dn">×</em> : f.d ? <em className={`bqk-d ${f.d > 0 ? 'up' : 'dn'}`}>{f.d > 0 ? '▲' : '▼'}</em> : null}</span>) : null}</span>
     </button>);
   const paper = cur ? (<>
-    <p className="hd"><b>{beatQuestNmCut(cur.info.base.name)}</b>{roman(cur.info)}<i data-rarity={cur.info.base.rarity}>{cur.info.rarity.name}</i><u>{beatQuestLootKindNm(cur.info)}</u></p>
+    <p className="hd"><b data-long={String(cur.info.base.name).length > 5 ? '' : undefined}>{beatQuestNmCut(cur.info.base.name)}</b>{roman(cur.info)}<i data-rarity={cur.info.base.rarity}>{cur.info.rarity.name}</i><u>{beatQuestLootKindNm(cur.info)}</u></p>
     <p className="fx">{full(cur.info).map((x) => <span key={x}>{x}</span>)}{cur.info.w ? beatQuestWeaponActiveTechs(cur.info.w).map((t) => <span key={t.id} className="tec" data-beat-quest-loot-tech={t.id}>{t.name}<BeatQuestRoles list={beatQuestKitRoles(t)} />{t.help ? '攻撃しない' : `威力 ${beatQuestPowText(t)}`}</span>) : null}{cost(cur.info).map((x) => <span key={x} className="cost">{x}</span>)}</p>
     {why || bad ? <p className="msg" role={bad ? 'alert' : undefined} data-beat-quest-loot-no style={JA_WRAP_STYLE}>{jaWrap(bad || why)}</p> : null}
     <ul>{cur.fits.map((f) => (
@@ -98,7 +98,7 @@ const BeatQuestLoot = ({ st, run, adventure, title = '', lead = '戦利品を1�
         <div className="bqlo-paper bqk-paper" data-beat-quest-loot-detail={sel} aria-live="polite" ref={beatQuestMoreRef}>{paper}</div>
         <div className="bqlo-ft">
           {onSkip ? <BeatQuestKitSub data-beat-quest-result-skip disabled={busy || hold || !ready} onClick={() => setAsk(true)}>受け取らない</BeatQuestKitSub> : null}
-          {onDiscard ? <BeatQuestKitSub data-beat-quest-drop-gear disabled={busy || hold || !ready} onClick={onDiscard}>持ち物を減らす</BeatQuestKitSub> : null}
+          {onDiscard ? <BeatQuestKitSub data-beat-quest-drop-gear disabled={busy || hold || !ready} onClick={() => { setSel(''); setBad(''); onDiscard(); /* 選んでいたカードは外す。分解して戻った時、同じ場所の「受け取る」を続けて押しても、選び直すまで受け取らない */ }}>持ち物を減らす</BeatQuestKitSub> : null}
           <BeatQuestKitGo data-beat-quest-loot-take disabled={busy || hold || !ready || !cur || !!why} onClick={() => { void take(); }}>受け取る ▶</BeatQuestKitGo>
         </div>
       </div>
@@ -183,12 +183,13 @@ const BEAT_QUEST_LOOT_CSS = `
  .bqlo-in:not(:has(>.bqlo-h))>.bqlo-paper{grid-row:1/3}
  .bqlo-paper ul{grid-auto-flow:row;grid-template-columns:minmax(0,1fr);gap:5px}.bqlo-paper li{grid-template-columns:minmax(0,1fr) auto;justify-items:start;text-align:left;gap:0 6px}.bqlo-paper .was .lg{display:inline}.bqlo-paper .was .sm{display:none}.bqlo-paper .was{grid-column:1/-1;padding-left:28px;margin-top:-4px}
 }
-@container bqlo (min-aspect-ratio:1/1) and (max-height:300px){.bqlo-paper .hd{flex-wrap:nowrap;white-space:nowrap;gap:0 4px}.bqlo-paper .hd b{font-size:15px}.bqlo-ft>.go.go.go{font-size:14px;padding:0 6px}.bqlo .bqlo-ft:not(:has(>:nth-child(3)))>.bqk-btn.bqk-btn:not(.go){padding:0 5px;font-size:12px;letter-spacing:-.03em}.bqlo-card{padding:12px 9px 12px}.bqlo-card .nm{font-size:13px}.bqlo-paper .was{display:none}.bqlo-paper{padding:4px 9px}}
+@container bqlo (min-aspect-ratio:1/1) and (max-height:300px){.bqlo-paper .hd{flex-wrap:nowrap;white-space:nowrap;gap:0 4px}.bqlo-paper .hd b{font-size:15px}.bqlo-paper .hd b[data-long]{font-size:13px;letter-spacing:-.04em}.bqlo-paper .hd:has(b[data-long]) .tr{display:none}.bqlo-ft>.go.go.go{font-size:14px;padding:0 6px}.bqlo .bqlo-ft:not(:has(>:nth-child(3)))>.bqk-btn.bqk-btn:not(.go){padding:0 5px;font-size:12px;letter-spacing:-.03em}.bqlo-card{padding:12px 9px 12px}.bqlo-card .nm{font-size:13px}.bqlo-card .nm[data-long]{font-size:12px;letter-spacing:-.05em}.bqlo-paper .was{display:none}.bqlo-paper{padding:4px 9px}}
 @container bqlo (min-aspect-ratio:1/1) and (max-height:300px) and (max-width:600px){.bqlo-in>.bqlo-h.bqlo-h{display:none}.bqlo-in>.bqlo-paper.bqlo-paper{grid-row:1/3}}
 /* 持ち物が上限の時の、せまい画面。ボタンの字を1段小さく、低い横は仲間を1行に並べて理由の場所を空ける */
 @container bqlo (max-width:600px){.bqlo[data-full] .bqlo-ft>.bqk-btn.bqk-btn.bqk-btn:not(.go){padding:0;font-size:11px;letter-spacing:-.05em}}
 @container bqlo (min-aspect-ratio:1/1) and (max-height:350px){.bqlo-paper:has(.msg) ul{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(0,1fr)}.bqlo-paper:has(.msg) li{grid-template-columns:auto auto;justify-content:start;align-items:center}.bqlo-paper:has(.msg) .who>span{display:none}.bqlo-paper:has(.msg) .who{min-width:24px}.bqlo-paper:has(.msg) .sc .bqk-d{font-size:14px}.bqlo-paper:has(.msg) .sc{font-size:0}}
-@container bqlo (min-aspect-ratio:1/1) and (max-height:300px){.bqlo[data-full] .bqlo-in>.bqlo-h.bqlo-h{display:none}.bqlo[data-full] .bqlo-in>.bqlo-paper.bqlo-paper{grid-row:1/3}}
+@container bqlo (min-aspect-ratio:1/1) and (max-width:600px){.bqlo-paper:has(.msg) ul{gap:4px}.bqlo-paper:has(.msg) li{gap:0 3px}.bqlo-paper:has(.msg) .who{min-width:20px}.bqlo-paper:has(.msg) .who img{width:20px;height:20px}.bqlo-paper:has(.msg) .sc .bqk-d{font-size:12px}}
+@container bqlo (min-aspect-ratio:1/1) and (max-height:300px){.bqlo[data-full] .bqlo-paper .lead{min-height:0;font-size:14px;line-height:1.2}.bqlo[data-full] .bqlo-paper .had{gap:0 8px;line-height:1.3}.bqlo[data-full] .bqlo-paper .had b>i{width:20px;height:20px}.bqlo[data-full] .bqlo-in>.bqlo-h.bqlo-h{display:none}.bqlo[data-full] .bqlo-in>.bqlo-paper.bqlo-paper{grid-row:1/3}}
 /* 出方: 上から落ちて、開いて止まる。押せば飛ばす */
 .bqlo[data-ready="hold"] .bqlo-card{opacity:0}[data-bqlo] .bqp-allies :is(.f,.f *){transition:none!important}
 .bqlo[data-ready="0"] .bqlo-card{animation:bqloDrop .52s cubic-bezier(.2,.9,.3,1.18) calc(var(--i)*.11s) both}.bqlo[data-ready="0"] .bqlo-card :is(.tx,.fits,.rec){animation:bqloIn .22s ease-out calc(var(--i)*.11s + .32s) both}

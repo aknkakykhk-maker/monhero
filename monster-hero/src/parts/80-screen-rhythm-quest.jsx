@@ -561,7 +561,7 @@ const BEAT_QUEST_TIER_DIFF = Object.freeze({ 1: 'NORMAL', 2: 'HARD', 3: 'EXPERT'
 //   まとめた形(共通の装備キー)のときは common に共通の持ち物と付け方を添え、戦いは5枠で数える(段2後半・39-beat-gear-common.jsx の beatGearCommonFx)
 // 新しい武器の枠が開く話。物語の記録を読む・書くたびに覚え直す(読めない間は1 = メインだけ)
 let beatQuestArmReachNow = 1;
-const beatQuestArmReachNote = (p) => { if (p) beatQuestArmReachNow = beatQuestArmReach(p); return p; };
+const beatQuestArmReachNote = (p) => { if (p) { beatQuestArmReachNow = beatQuestArmReach(p); BEAT_QUEST_PALE.now = !(Array.isArray(p.cleared) && p.cleared.includes(BEAT_QUEST_PALE.story)); } return p; };
 const beatQuestEquipOf = (s, adventure = false) => {
   if (beatQuestNoGear()) return { gear: { items: [] }, loadout: {} };
   const c = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? BEAT_QUEST_GEAR_BAG.get() : null; // 共通のキーを読んでいるときだけ物がある(写していない端末は null)
@@ -2517,6 +2517,7 @@ const BEAT_QUEST_MAP_CSS = `
 .mhbq-force dt{font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap}.mhbq-force dd{margin:0;font-size:16px;font-weight:900;line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mhbq-force dd.say{font-size:13px;line-height:21px}
 .mhbq-force>div.come,.mhbq-map .mhbq-force>div.come{grid-column:1/-1;flex:1 0 100%;padding:0;background:none}
+@media (orientation:landscape) and (max-width:640px){.mhbq-map .mhbq-force>div.come dt{font-size:11px;letter-spacing:-.05em;white-space:nowrap}}
 .mhbq-map .mhbq-train-level .lv{font-size:16px;font-weight:900}
 .mhbq-map .mhbq-train-compact .mhbq-force{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px}.mhbq-map .mhbq-train-compact .mhbq-force>div{display:flex;align-items:baseline;gap:3px;padding:0;background:none}.mhbq-map .mhbq-train-compact .mhbq-force dt{white-space:nowrap}.mhbq-map .mhbq-train-compact .mhbq-force dd{font-size:13px}.mhbq-map .mhbq-train-compact .mhbq-force dd.say{font-size:11px;line-height:17px}.mhbq-wide.mhbq-map .mhbq-train-compact .mhbq-force{justify-content:flex-start;gap:0 12px} /* 修行の札は物が多いので1行にする */
 @media (orientation:landscape) and (max-height:345px),(max-width:345px){.mhbq-map .mhbq-force{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px}.mhbq-map .mhbq-force>div{display:flex;align-items:baseline;gap:3px;padding:0;background:none}.mhbq-map .mhbq-force dt{white-space:nowrap}.mhbq-map .mhbq-force dd{font-size:13px}.mhbq-map .mhbq-force dd.say{font-size:11px;line-height:17px}.mhbq-map .mhbq-map-card:has(.mhbq-force){gap:5px}.mhbq-map:not(.mhbq-wide):has(.mhbq-force) .mhbq-map-area{min-height:168px!important}} /* 小さい画面も1行 */
@@ -2634,7 +2635,7 @@ const BEAT_QUEST_TRAVEL_CSS = `
 }
 :is([data-rhythm-hub],.mhbq-home,.mhbq-map) .mh-screen-head button{min-width:44px;min-height:44px;color:#fff3d5}
 /* 幅の狭い縦: 頭の札に「オプション」が並んでも、題を切らない(r1223-885) */
-@media (orientation:portrait) and (max-width:374px){[data-rhythm-hub]:not(.mhbh-wide) .mh-screen-head{gap:4px}[data-rhythm-hub]:not(.mhbh-wide) .mh-screen-head>button{padding-inline:6px}[data-rhythm-hub]:not(.mhbh-wide) .mh-screen-head h2{font-size:16px;letter-spacing:0}}
+@media (orientation:portrait) and (max-width:389px){[data-rhythm-hub]:not(.mhbh-wide) .mh-screen-head{gap:4px}[data-rhythm-hub]:not(.mhbh-wide) .mh-screen-head>button{padding-inline:6px}[data-rhythm-hub]:not(.mhbh-wide) .mh-screen-head h2{font-size:16px;letter-spacing:0}}
 @media (orientation:portrait) and (max-width:345px){[data-rhythm-hub]:not(.mhbh-wide) .mh-screen-head h2{font-size:13px}[data-rhythm-hub]:not(.mhbh-wide) .mh-screen-head>.mh-button{padding-inline:4px!important}}
 [data-rhythm-hub] .mhbh-stage{border:0;border-radius:3px;box-shadow:none}
 [data-rhythm-hub] .mhbh-stage>.camp-land{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;pointer-events:none}
@@ -2667,6 +2668,7 @@ const BEAT_QUEST_TRAVEL_CSS = `
 :is(.mhbh-main,.mhbq-map-card,.mhbq-gate-box,.mhbq-home .mhbq-two,.mhbq-home .mhbq-ft) .mhg-plate::before,:is(.mhbh-main,.mhbq-map-card,.mhbq-gate-box,.mhbq-home .mhbq-two,.mhbq-home .mhbq-ft) .mhg-plate::after{display:none}
 [data-rhythm-hub] .mhbh-main .mhbh-bosstile{background:#482e29;border:0;border-left:3px solid #af6756;border-radius:0;box-shadow:none}
 [data-rhythm-hub].mhbh-wide .mhbh-main{grid-template-columns:minmax(0,1.24fr) minmax(min(115px,48%),1fr)}
+[data-rhythm-hub] .mhbh .mhbh-main .mhbh-go{width:calc(100% - 4px);margin-inline:2px} /* 縁の影の分だけ内側へ(右の縁が切れていた・通し点検 N38) */
 [data-rhythm-hub].mhbh-wide .mhbh-main .mhbh-go{min-width:0;padding:8px 10px;container:story-tile / inline-size}
 [data-rhythm-hub].mhbh-wide .mhbh-main .mhbh-go>span{min-width:0;max-width:100%}
 [data-rhythm-hub].mhbh-wide .mhbh-main .mhbh-go-t small{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;line-height:1.15}
@@ -3655,7 +3657,9 @@ const BeatQuestTavernOrder = ({st,slot,onSlot}) => {
     .mhbq-to button{min-width:0;min-height:44px;padding:6px 4px;font:inherit;color:#fff1d0;background:#3f372a;border:1px solid #8a7859;border-radius:8px;box-shadow:0 2px 0 #241d13;text-align:center}
     .mhbq-to button:active{transform:translateY(2px);box-shadow:none}.mhbq-to button[aria-pressed=true]{outline:2px solid #fde047;outline-offset:-2px}
     .mhbq-to button img{display:block;width:56px;height:56px;object-fit:contain;margin:0 auto}
-    .mhbq-to small{display:block;font-size:11px;font-weight:700}.mhbq-to b{display:block;font-size:13px;line-height:1.35;overflow-wrap:anywhere}`}</ViewCss>
+    .mhbq-to small{display:block;font-size:11px;font-weight:700}.mhbq-to b{display:block;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+    /* 低い横: 送らなくても入れ替えのボタンが見えるように詰める */
+    @media (orientation:landscape) and (max-height:345px){.mhbq-to{gap:4px}.mhbq-to p{font-size:12px;line-height:1.3}.mhbq-to .row>button:not(.mhg-plate){display:grid;grid-template:'f s' auto 'f n' auto/40px minmax(0,1fr);align-items:center;column-gap:4px;padding:3px 6px;line-height:1.2;text-align:left}.mhbq-to button img{grid-area:f;width:40px;height:40px}.mhbq-to button>small{grid-area:s}.mhbq-to button>b{grid-area:n}.mhbq-to b+small{display:none}}`}</ViewCss>
     <p>場所を替えるモンスターを選んでください</p>
     <div className="row">{list.map((m,i)=><button key={beatQuestMemberKey(m)} type="button" data-beat-quest-order-slot={i} aria-pressed={slot===i} disabled={busy} onClick={()=>{setError('');onSlot(i);}}><small>{at[i]}</small><BeatQuestFace m={m} size={56}/><b>{nameOf(m)}</b><small>Lv.{beatQuestLevelOf(m.exp||0,m.aw).lv}</small></button>)}</div>
     <div className="row" style={{gridTemplateColumns:'repeat(2,minmax(0,1fr))'}}>{list.map((m,i)=>i===slot?null:<PlateButton thin key={i} data-beat-quest-order-to={i} disabled={busy} onClick={()=>void swap(i)}>{at[i]}と入れ替える</PlateButton>)}</div>
@@ -4027,7 +4031,7 @@ const BeatQuestRunResultBody = ({ st, story, firstMode, onMap, onGear }) => {
       ? ['装備袋は満杯。専用武器は選べます', '専用武器か「受け取らない」だよ']
       : !full && pending.some((id) => !beatQuestIsWeaponDrop(id) && !(armorBroken && beatQuestRunArmorOffer(run, id)))
         ? ['武器袋は満杯。ほかの品は選べます', 'ほかの品か「受け取らない」だよ']
-        : ['持ち物が満杯。「受け取らない」で進めます', '「受け取らない」で進もう']
+        : hasGearDrop && full ? ['持ち物が満杯。減らすと受け取れます', '「持ち物を減らす」で空きを作ろう'] : ['持ち物が満杯。「受け取らない」で進めます', '「受け取らない」で進もう']
     : null;
   const gotCards = got.map((id, i) => <BeatQuestDropFlip key={`g${i}`} baseId={id} i={i} armor={(run.gotArmor || []).find((x) => x.at === i && x.base === id)} taken shown={pending.length > 0 || i >= gotAtOpen.current} fresh={tryIn.some((x) => x.id === id)} />);
   const resultRef = React.useRef(null);
@@ -4066,6 +4070,7 @@ const BeatQuestRunResultBody = ({ st, story, firstMode, onMap, onGear }) => {
     finally { retrying.current = false; }
   };
   const fromMap = kind !== 'boss';
+  const [trim, setTrim] = React.useState(false); // 持ち物が上限の時に、その場で分解する窓
   const [perkOpen, setPerkOpen] = React.useState(false); // 節目の能力を選ぶ画面。結果はしまうだけで作り直さない(戻った時に、めくりや数え上げをやり直さない)
   return (<>
     {perkOpen ? <BeatQuestPerkScreen st={st} story={story} wide={wide} backLabel="結果へ" onBack={() => setPerkOpen(false)} /> : null}
@@ -4078,12 +4083,13 @@ const BeatQuestRunResultBody = ({ st, story, firstMode, onMap, onGear }) => {
       {pending.length ? (<>
         <div className="bqlo-scene" aria-hidden="true" style={beatQuestStoryBattleBgStyle(b)}>{fought.map((m, i) => <span key={i} className="m">{typeof BeatQuestSceneArt === 'function' ? <BeatQuestSceneArt m={m} className="art" /> : <img src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />}</span>)}</div>
         <BeatQuestLoot key={`${run.seed}|${run.replayDropIndex ?? 0}`} st={st} run={run} adventure={kind !== 'boss'} coach={capacityGuide?.[1]} lead={capacityGuide ? capacityGuide[0] : run.replayDrops ? `戦利品を1つ選ぶ(${run.replayDropIndex + 1}/${run.replayDrops.length})` : run.back ? '前に出た戦利品を1つ選ぶ' : '戦利品を1つ選ぶ'} blocked={(id) => beatQuestLootNo(st, run, id)}
-          had={<>{got.length ? <div className="had" data-beat-quest-result-had><span>もう手に入れた物</span>{got.map((id, i) => { const info = beatQuestResultDropInfo(id, (run.gotArmor || []).find((x) => x.at === i && x.base === id)); return info ? <b key={i}><i aria-hidden="true"><BeatQuestResultDropArt info={info} /></i>{info.base.name}</b> : null; })}</div> : null}{kind !== 'boss' && !beatQuestResumeDue(b) ? <p className="note" data-beat-quest-result-reload-note>ページを再読み込みすると、選んでいない戦利品は消えます。</p> : null}</>}
-          onTake={(id) => beatQuestLootTake(run, id)} onSkip={() => beatQuestSkipDrop(run.replayDropIndex, run.seed)} dropProps="data-beat-quest-result-drop" />
+          had={<>{got.length ? <div className="had" data-beat-quest-result-had><span>もう手に入れた物</span>{got.map((id, i) => { const info = beatQuestResultDropInfo(id, (run.gotArmor || []).find((x) => x.at === i && x.base === id)); return info ? <b key={i}><i aria-hidden="true"><BeatQuestResultDropArt info={info} /></i>{info.base.name}</b> : null; })}</div> : null}{kind !== 'boss' && !beatQuestResumeDue(b) ? <p className="note" data-beat-quest-result-reload-note>選ぶ前に閉じると、戦利品は消えます。</p> : null}</>}
+          onTake={(id) => beatQuestLootTake(run, id)} onSkip={() => beatQuestSkipDrop(run.replayDropIndex, run.seed)} onDiscard={full && hasGearDrop ? () => setTrim(true) : null} dropProps="data-beat-quest-result-drop" />
+        {trim ? <BeatQuestGearTrim st={st} onClose={() => setTrim(false)} /> : null}
       </>) : <>
       <div className="mhbq-body overflow-y-auto">
         <div className="col l">
-        <div className="stage" aria-hidden="true" style={beatQuestStoryBattleBgStyle(b)}>
+        <div className={`stage${won && beatQuestPaleRun(b) ? ' paleback' /* 第2話: 草原に色が戻る */ : ''}`} aria-hidden="true" style={beatQuestStoryBattleBgStyle(b, true)}>
           {fought.map((m, i) => (
             <span key={i} className="mon" style={{ '--d': `${i * 120}ms` }}>
               {typeof BeatQuestSceneArt === 'function' ? <BeatQuestSceneArt m={m} className="art" /> : <img className="art" src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />}
@@ -4230,6 +4236,8 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result .flip:not(:disabled):active .in{transform:translateY(2px)}
 .mhbq-result .next>span{white-space:nowrap}
 .mhbq-result [data-beat-quest-train-again] small{display:block;margin-top:2px;font-size:12px;line-height:1.2;font-weight:700} /* 縦は3つ並んで狭いので、残りの数を2行目に出す */
+@media(orientation:portrait) and (max-width:389px){html .mhbq-result.lose .mhbq-ft .mhg-plate[data-beat-quest-close]{padding-inline:4px;font-size:15px;letter-spacing:-.03em;white-space:nowrap}}
+@media(orientation:landscape) and (max-width:640px){html .mhbq-result .mhbq-ft>.mhg-plate{flex:1 1 auto;min-width:0;padding-inline:8px;white-space:nowrap}}
 @media(max-width:345px){html .mhbq-result .mhbq-ft .mhg-plate[data-beat-quest-close]{padding-inline:4px;font-size:13px;white-space:nowrap}}
 .mhbq-result .next{order:6;margin:0;padding:5px 9px;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill / 9px / 0 stretch;background:#e1cda1;font-size:11px;line-height:1.3;font-weight:800;text-align:center}
 .mhbq-result .mhbq-ft{flex:none;position:relative;padding-top:4px;padding-bottom:calc(5px + var(--mh-sa-bottom,0px));padding-inline:max(8px,var(--mh-sa-left,0px)) max(8px,var(--mh-sa-right,0px));background:#3e2c1d}
@@ -4258,6 +4266,7 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-wide.mhbq-result .band{flex-direction:row;gap:9px;align-items:baseline;flex-wrap:wrap}
 .mhbq-wide.mhbq-result .band b{font-size:21px}
 .mhbq-wide.mhbq-result .col.l{align-self:stretch}
+.mhbq-result .stage.paleback{position:relative}.mhbq-result .stage.paleback::before{content:'';position:absolute;z-index:-1;inset:0;background:url(${BEAT_QUEST_PALE.src}) center 65%/cover no-repeat;animation:mhbqrPale 1.6s ease-in-out .7s both}@keyframes mhbqrPale{to{opacity:0}}@media(prefers-reduced-motion:reduce){.mhbq-result .stage.paleback::before{display:none}}
 .mhbq-wide.mhbq-result .stage{margin-inline:0;flex:1 1 145px;min-height:113px;height:auto;max-height:none;padding:11px 4.5% 4px}
 .mhbq-wide.mhbq-result .show{padding:5px 8px}
 .mhbq-wide.mhbq-result .show b{font-size:clamp(18px,3.3vw,25px)}
@@ -4296,13 +4305,14 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .pic{grid-column:1;grid-row:1 / 3;height:34px}.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .face>:is(i,b){grid-column:2}
 .mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .face>:is(small,em){display:none}
 .mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))){order:1}.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken)))~.bqf-got{order:2;margin:0}
-.mhbq-result .drops:not(:has(.flip:not(.taken)))~.bqf-got ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:3px}.mhbq-result .drops:not(:has(.flip:not(.taken)))~.bqf-got .bqf-it{grid-template-columns:26px minmax(0,1fr);align-content:center;word-break:keep-all;overflow-wrap:anywhere;padding:2px 3px;line-height:14px;text-align:left}.mhbq-result .drops:not(:has(.flip:not(.taken)))~.bqf-got .bqf-it :is(img,svg){width:26px;height:26px}
+.mhbq-result .drops:not(:has(.flip:not(.taken)))~.bqf-got ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:3px}.mhbq-result .drops:not(:has(.flip:not(.taken)))~.bqf-got .bqf-it{grid-template-columns:26px minmax(0,1fr);align-content:center;word-break:keep-all;overflow-wrap:anywhere;padding:2px 3px;line-height:14px;text-align:left}.mhbq-result .drops:not(:has(.flip:not(.taken)))~.bqf-got .bqf-it :is(img,svg){width:26px;height:26px}
 .mhbq-result .drops:not(:has(.flip:not(.taken)))~.bqf-got>.h{display:none}
 /* 縦は、画面の上に1つの見出しで、装備の札・武器・かけら・素材をまとめる(下に置くと、下のボタンに隠れて気づけない) */
 .mhbq-result:not(.mhbq-wide) .drops:not(:has(.flip:not(.taken))){order:0;margin-top:6px}.mhbq-result:not(.mhbq-wide) .drops:not(:has(.flip:not(.taken)))~.bqf-got{margin:0}
 .mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .stage{flex:1 1 0;height:auto;min-height:94px} /* 残りの高さに合わせて縮め、下の「アビリティを選ぶ」をボタンに隠さない */
 @media(max-height:620px){.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops):not(:has(.flip:not(.taken))){gap:3px;padding-bottom:3px}.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .stage{min-height:84px;padding-top:4px}.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .show{padding-block:2px}.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .show b{font-size:17px}.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .drops{margin-top:2px}}
-@media (orientation:landscape) and (max-height:345px){.mhbq-wide.mhbq-result .mhbq-body:has(.drops):not(:has(.flip:not(.taken))){padding-top:3px}.mhbq-wide.mhbq-result .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .col{gap:3px}.mhbq-wide.mhbq-result .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .show{padding:1px 8px}.mhbq-wide.mhbq-result .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .show b{font-size:15px;line-height:1.1}.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))) .h{margin-bottom:2px;padding:0 1px 1px;font-size:13px}.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .face{padding:2px 4px}.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .pic{height:28px}}
+@media (orientation:landscape) and (max-height:345px){.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .face{padding:3px 6px;line-height:1.15}.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .face>i{font-size:11px;line-height:12px}.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .face>b{font-size:12px;line-height:14px}
+.mhbq-wide.mhbq-result .mhbq-body:has(.drops):not(:has(.flip:not(.taken))){padding-top:3px}.mhbq-wide.mhbq-result .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .col{gap:3px}.mhbq-wide.mhbq-result .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .show{padding:1px 8px}.mhbq-wide.mhbq-result .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .show b{font-size:15px;line-height:1.1}.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))) .h{margin-bottom:2px;padding:0 1px 1px;font-size:13px}.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .face{padding:2px 4px}.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .pic{height:28px}}
 /* 結果からだけ開く窓。横の器（縦横ボタンを含む）の実寸で本文を収め、決める板は常に見える。 */
 
 @media (prefers-reduced-motion:reduce){

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // ビートクエスト: 戦いの1手の演出を、30コマ/秒で1コマずつ撮って、音つきの動画にする(時計を止めて1コマずつ進めるので、検査機の描く速さに左右されない)。
-//   node tools/mode/beat-quest-battle-film.js --out <フォルダ> [--size 390x844] [--scenes foe1,foeall] [--rotate] [--ep 5] [--tag now] [--reduce] [--len short|none] [--rate 0.55]
+//   node tools/mode/beat-quest-battle-film.js --out <フォルダ> [--size 390x844] [--scenes foe1,foeall] [--rotate] [--ep 5] [--tag now] [--reduce] [--len short|none] [--rate 0.55] [--pale]
 //   --first-volume … --bgm の曲を、最初の音量(曲38・効果音34)の比べで入れる(--real と一緒に使うと、遊ぶ人が最初に聞く大きさ)
 //   --rate … foe1・foeall の成績(0.95 = 金色のシールドと「GREAT GUARD!」・0.7 = 水色・0.3 = 割れる)
-//   場面: foe1 1体が受ける / foeall 全員が受ける / brace 大技を受け止める(--ep 7) / idle 何もしない(敵の番)/ rest ガッツをためる / heal 回復のわざ / hit 味方の攻撃 / win 手下をたおす / boss ボスをたおす / burn 敵の番の終わりに倒れる
+//   場面: foe1 1体が受ける / foeall 全員が受ける / fall1・fallall・falllose 仲間が1体・2体・全員倒れる / brace 大技を受け止める(--ep 7) / idle 何もしない(敵の番)/ rest ガッツをためる / heal 回復のわざ / hit 味方の攻撃 / win 手下をたおす / boss ボスをたおす / burn 敵の番の終わりに倒れる
 //         cutfirst 物語 → はじめての戦い(第1話)/ cutstory 物語 → 戦い(--ep の話)/ cutnext 次の戦い / cutboss ボス戦へ / cutquick 周回の始まり / cutslow 用意に3秒かかる時
 //         lvup1 ボスをたおす → 1体だけレベルアップ → 結果 / lvup3 同じく3体 / lvup0 だれも上がらない / lvshare0 共有経験値で上がらない時の形(いまの画面は、必ず1つ以上上がる量しか選べないので、場面だけを出す)/ lvshare 共有経験値を分けてレベルアップ(--scenes の最後に置く)
 //   出す物: <tag>-<場面>-<大きさ>.mp4 とコマの並び(<同じ名前>/f0000.jpg・音と体力の記録 log.json)。保存は撮るブラウザの中だけ
@@ -15,6 +15,7 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, has, coach, fre
   if (flag('--live-css')) await ev((css) => { const put = () => document.querySelectorAll('style').forEach((x) => { if (x.textContent.includes(BEAT_QUEST_LIFE_CSS)) x.textContent = x.textContent.replace(BEAT_QUEST_LIFE_CSS, () => css); }); new MutationObserver(put).observe(document.body, { childList: true, subtree: true }); put(); }, fs.readFileSync(path.join(G, 'src/parts/39-beat-quest-life-plate.jsx'), 'utf8').split('const BEAT_QUEST_LIFE_CSS = `')[1].split('`;')[0]);
   if (flag('--reduce')) await page.emulateMedia({ reducedMotion: 'reduce' });
   if (LEN) await ev((v) => { BEAT_QUEST_FX_LEN.pick = () => v; }, LEN);
+  if (flag('--pale')) await ev(() => Object.defineProperty(BEAT_QUEST_PALE, 'now', { get: () => { const b = BEAT_QUEST_STORE.get().battle; return !(b && b.over === 'win'); }, set: () => {} })); // 第2話をまだ終えていない形(--ep 2)
   await ev(() => {
     const real = performance.now.bind(performance), raf = window.requestAnimationFrame.bind(window), F = window.__film = { on: false, t: 0, q: [], se: [], bgm: [], seen: new Map(), timers: [] };
     performance.now = () => (F.on ? F.t : real()); window.requestAnimationFrame = (f) => (F.on ? F.q.push(f) : raf(f)); const st = window.setTimeout.bind(window), ct = window.clearTimeout.bind(window); F.real = (ms) => new Promise((r) => st(r, ms));
@@ -90,6 +91,9 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, has, coach, fre
       await ev((all) => BEAT_QUEST_STORE.update((x) => { const b = x.battle, F = b.run.foes; return { party: { ...x.party, members: x.party.members.map((m, i) => ({ ...m, exp: all === 3 || (all && !i) ? beatQuestExpAtLv([4, 9, 8][i]) - 6 : beatQuestExpAtLv(8 + i) + 40 })) }, battle: { ...b, foe: { ...b.foe, ...F[F.length - 1], hp: 5, hpMax: 900, techs: b.foe.techs }, run: { ...b.run, step: F.length - 1 } } }; }), Number(s[4]));
       await until('ally'); await ev(() => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, foe: { ...x.battle.foe, hp: 5, hpMax: 900 } } }))); await full(0.8); await quiet();
       const id = await ev(() => { const b = BEAT_QUEST_STORE.get().battle; return b.members[beatQuestTurnNow(b).i].techs[0]; }); await film(s, () => done(0.8, { techId: id }), 16, 0.3, 3); must(await ev(() => !!document.querySelector('[data-beat-quest-run-result]')), `${s}: 場面の後に結果の画面が出る`); await start(); continue;
+    }
+    if (s === 'fall1' || s === 'fallall' || s === 'falllose') { // 仲間が倒れる: 1体を狙う技 / 全員の技で2体 / 全員
+      const all = s !== 'fall1'; must(await foeTurn(all), `${s} の番が来た`); await ev((k) => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, members: x.battle.members.map((m, i) => ({ ...m, hp: k === 'fallall' && i === 1 ? m.hpMax : 5 })) } })), s); await quiet(); await film(s, () => done(0.2), 8, 0.4, 1); await start();
     }
     if (s === 'foe1' || s === 'foeall') { await page.evaluate(() => { window.__gg = 0; new MutationObserver(() => { if (document.querySelector('[data-beat-quest-great-guard]')) window.__gg++; }).observe(document.body, { childList: true, subtree: true }); }); must(await foeTurn(s === 'foeall'), `${s} の番が来た`); await full(0.85); await quiet(); await film(s, () => done(Number(argOf('--rate', 0.55)))); console.log(`「GREAT GUARD!」の字: ${(await ev(() => window.__gg)) ? '出た' : '出ない'}`); }
     else if (s === 'brace') { // 大技を受け止める: その話のボスとの戦いを、決め技が来る4ラウンド目の敵の番にして、敵の攻撃を下げておく(受け止めたかは本体の計算)

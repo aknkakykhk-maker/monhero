@@ -115,9 +115,9 @@ const BEAT_QUEST_STARTER_CSS = `
 .mhbqs h2{grid-area:title;justify-self:start;margin:0;padding:0 8px;color:#fff9e7;font:900 22px/1.45 serif;letter-spacing:.09em;text-shadow:0 1px 3px #21170d,0 0 5px #21170d}
 .mhbqs-hd{grid-area:guide;display:flex;align-items:center;gap:3px;max-width:34em;min-width:0}
 .mhbqs-hd img{width:43px;height:45px;object-fit:contain;flex:none}
-.mhbqs-hd p{margin:0;min-width:0;flex:1;padding:0 7px 1px;color:#302719;border:6px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-log.png') 12 fill/6px;font-size:13px;line-height:1.35}
+.mhbqs-hd p{background:#e6d3a6 padding-box;margin:0;min-width:0;flex:1;padding:0 7px 1px;color:#302719;border:6px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-log.png') 12 fill/6px;font-size:13px;line-height:1.35}
 .mhbqs-hd i{display:block;font:700 10px/1.4 sans-serif;color:#694e29}
-.mhbqs-roster{grid-area:roster;min-width:0;min-height:0;display:flex;flex-direction:column;border:12px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill/12px}
+.mhbqs-roster{background:#e6d3a6 padding-box;grid-area:roster;min-width:0;min-height:0;display:flex;flex-direction:column;border:12px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill/12px}
 .mhbqs .mhg-seg{flex:none;display:flex;gap:0;padding:0 0 3px;border:0;border-bottom:1px solid #a88a5c;border-radius:0;background:none;box-shadow:none}
 .mhbqs .mhg-seg button{position:relative;flex:1 1 0;min-width:0;min-height:44px;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:#3d301e;box-shadow:none;text-shadow:none;font-size:12px}
 .mhbqs .mhg-seg button[aria-pressed=true]{color:#231b10;background:rgba(120,87,38,.13);box-shadow:inset 0 -3px #70512d}
@@ -167,7 +167,7 @@ const BEAT_QUEST_STARTER_CSS = `
 .mhbqs.few .mhbqs-ft{align-self:end;padding:4px 10px}.mhbqs.few .mhbqs-ft .mhg-plate{margin:0}
 }
 @container starter (min-aspect-ratio: 6/5) and (max-width: 700px){
-.mhbqs.few .mhbqs-card{grid-template-columns:minmax(0,46%) minmax(0,1fr);column-gap:6px;padding:4px}.mhbqs.few .mhbqs-card b{font-size:16px;white-space:nowrap}.mhbqs.few .mhbqs-card .sk{font-size:11px;white-space:nowrap}
+.mhbqs.few .mhbqs-card{grid-template-columns:minmax(0,46%) minmax(0,1fr);column-gap:6px;padding:4px}.mhbqs.few .mhbqs-card b{font-size:16px;white-space:nowrap}.mhbqs.few .mhbqs-card .sk{font-size:11px;line-height:1.3;white-space:nowrap}.mhbqs.few .mhbqs-card .tr{white-space:normal}
 }
 @container starter (min-aspect-ratio: 6/5){
 .mhbqs-layout{grid-template:"title guide" auto "roster choice" minmax(0,1fr)/minmax(0,1.45fr) minmax(0,1fr);padding:calc(var(--mh-sa-top,0px) + 6px) max(10px,var(--mh-sa-right,0px)) calc(var(--mh-sa-bottom,0px) + 6px) max(10px,var(--mh-sa-left,0px));align-items:center;gap:5px 10px}
@@ -262,7 +262,7 @@ const BEAT_QUEST_OPENING_CUTS = Object.freeze([
   Object.freeze({ bg: 'images/story-bg/bq_op_04_rock.jpg', t: 'まだ見ぬ景色のもとへ' }),
 ]);
 const BEAT_QUEST_OPENING_NIGHT = 'images/story-bg/bq_op_05_night.jpg'; // 締めの夜空(5枚目)
-const BEAT_QUEST_OPENING_MS = 1700; // 1枚の長さ(4枚 + 締め)
+const BEAT_QUEST_OPENING_MS = 1700, BEAT_QUEST_OPENING_WAIT = 4000; // 1枚の長さ(4枚 + 締め)/ 絵が届くまで待つ長さ(1枚ごとの上限。遅い回線で、絵が1枚も出ないまま終わっていた・通し点検 N26)
 // 締めに並ぶ相棒の候補(社長 12/17「もっと色んなモンスター出しても良さそう」「シルエットにしなくてもいい」)。色のある本来の絵で、奥から3体ずつの3列(奥ほど小さく)。
 //   相棒選び(beatQuestStarterChoices)に居ない子は出さない。だれと行くかはこの後で選ぶ
 const BEAT_QUEST_OPENING_TEAM = Object.freeze([Object.freeze(['Golem', 'Suezo', 'Kyubi']), Object.freeze(['Undine', 'Ham', 'Plant']), Object.freeze(['Tiger', 'Mocchi', 'Pixie'])]);
@@ -276,9 +276,9 @@ const beatQuestOpeningPlay = (after) => { if (typeof document === 'undefined' ||
 const BEAT_QUEST_OPENING_CSS = `
 .mhbqo{position:fixed;inset:0;z-index:95;container:opening/size;overflow:hidden;background:#171711;color:#fff8e6;user-select:none;-webkit-user-select:none}
 .mhbqo-bg,.mhbqo-end{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat}
-.mhbqo-bg{animation:mhbqoPan 2.2s ease-out both}
+.mhbqo-bg{background-color:#2c3340;animation:mhbqoPan 2.2s ease-out both}
 .mhbqo-caption{position:absolute;left:50%;bottom:calc(var(--mh-sa-bottom,0px) + 10%);width:max-content;max-width:90%;transform:translateX(-50%);text-align:center}
-.mhbqo-cap{margin:0;padding:4px 14px;border:6px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-log.png') 12 fill/6px;color:#392b1a;font:800 clamp(18px,5.3cqw,26px)/1.4 serif;letter-spacing:.05em;animation:mhbqoCap .42s ease-out both}
+.mhbqo-cap{background:#e6d3a6 padding-box;margin:0;padding:4px 14px;border:6px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-log.png') 12 fill/6px;color:#392b1a;font:800 clamp(18px,5.3cqw,26px)/1.4 serif;letter-spacing:.05em;animation:mhbqoCap .42s ease-out both}
 .mhbqo-step{display:flex;justify-content:center;margin-top:10px;gap:6px}.mhbqo-step i{width:17px;height:3px;background:#544935;border:1px solid #f4e3be}.mhbqo-step i.on{background:#f4e3be}
 .mhbqo-skip{position:absolute;top:calc(var(--mh-sa-top,0px) + 8px);right:max(8px,var(--mh-sa-right,0px));min-height:44px;padding:0 8px;border:9px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 24 fill/11px;background:none;color:#fff6dc;font:bold 13px/1.2 sans-serif}
 .mhbqo-end{display:grid;grid-template-rows:minmax(0,auto) auto;align-content:center;justify-items:center;gap:12px;padding:calc(var(--mh-sa-top,0px) + 12px) max(12px,var(--mh-sa-right,0px)) calc(var(--mh-sa-bottom,0px) + 12px) max(12px,var(--mh-sa-left,0px))}
@@ -286,9 +286,9 @@ const BEAT_QUEST_OPENING_CSS = `
 .mhbqo-row{display:flex;justify-content:center;align-items:flex-end;width:100%;gap:2%;margin-bottom:-3%}.mhbqo-row:last-child{margin-bottom:0}
 .mhbqo-team .art{display:block;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 2px 2px #20302066);animation:mhbqoHop .58s ease-out both;animation-delay:calc(var(--i,0) * .06s)}
 .mhbqo-row.r0 .art{width:22%}.mhbqo-row.r1 .art{width:26%}.mhbqo-row.r2 .art{width:30%}
-.mhbqo-actions{width:min(100%,314px);text-align:center;border:12px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill/12px;color:#322717;padding:2px 6px 0}
+.mhbqo-actions{width:min(100%,314px);text-align:center;border:12px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill/12px;background:#e6d3a6 padding-box;color:#322717;padding:2px 6px 0}
 .mhbqo-actions p{margin:0;font:700 13px/1.5 sans-serif;letter-spacing:.08em}.mhbqo-actions b{display:block;font:900 clamp(23px,7cqw,31px)/1.4 serif;letter-spacing:.07em}
-.mhbqo-actions .mhg-plate{width:100%;margin:5px 0 0;min-height:44px;padding:0 4px;color:#fff7dd;text-shadow:0 1px #1e271e;box-shadow:none;border:12px solid transparent;border-radius:0;border-image:url('images/ui/beat-quest-battle/battle-btn-act.png') 32 fill/14px;background:transparent;font:bold 15px/1.25 sans-serif}
+.mhbqo-actions .mhg-plate{width:100%;margin:5px 0 0;min-height:44px;padding:0 4px;color:#fff7dd;text-shadow:0 1px #1e271e;box-shadow:none;border:12px solid transparent;border-radius:0;border-image:url('images/ui/beat-quest-battle/battle-btn-act.png') 32 fill/14px;background:#5c3f1c padding-box;font:bold 15px/1.25 sans-serif}
 .mhbqo-actions .mhg-plate::before{display:none}
 .mhbqo button:focus-visible{outline:2px solid white;outline-offset:-4px}
 @container opening (min-aspect-ratio:6/5){
@@ -313,8 +313,10 @@ const BeatQuestOpening = ({ onDone }) => {
   const finish = () => { if (done.current) return; done.current = true; onDone(); };
   React.useEffect(() => {
     if (i >= n) return undefined;
-    const t = setTimeout(() => setI((x) => Math.min(n, x + 1)), BEAT_QUEST_OPENING_MS);
-    return () => clearTimeout(t);
+    // 1枚の時間は、その絵が届いてから数える。届かない時は BEAT_QUEST_OPENING_WAIT で先へ。次の絵も、いまの絵の後に取り寄せておく
+    let t = 0, on = true; const go = () => { if (!on) return; on = false; clearTimeout(t); t = setTimeout(() => setI((x) => Math.min(n, x + 1)), BEAT_QUEST_OPENING_MS); const next = new Image(); next.src = i + 1 < n ? BEAT_QUEST_OPENING_CUTS[i + 1].bg : BEAT_QUEST_OPENING_NIGHT; };
+    t = setTimeout(go, BEAT_QUEST_OPENING_WAIT); const im = new Image(); im.onload = go; im.onerror = go; im.src = BEAT_QUEST_OPENING_CUTS[i].bg;
+    return () => { on = false; clearTimeout(t); };
   }, [i, n]);
   const cut = BEAT_QUEST_OPENING_CUTS[i];
   return (
@@ -542,7 +544,7 @@ const BeatQuestLookFlow = ({ opts, onEnd }) => {
           <input data-beat-quest-look-name type="text" value={name} maxLength={BEAT_QUEST_NAME_MAX} aria-label="名前" placeholder={base}
             onChange={(e) => setName(e.target.value.slice(0, BEAT_QUEST_NAME_MAX))} onKeyDown={(e) => { if (e.key === 'Enter') saveName(); }} />
           <span className="cnt">{String(name || '').length} / {BEAT_QUEST_NAME_MAX}文字</span>
-          {opts.lead ? <p className="note">{beatQuestLookChunks('あとから|装備の画面でも|変えられます')}</p> : null}
+          {opts.lead ? <p className="note">{beatQuestLookChunks('あとから|「ステータス」でも|変えられます')}</p> : null}
           <div className="row">
             <button type="button" data-beat-quest-look-skip className="mhbql-skip" onClick={next}>{opts.lead ? '今は付けない' : 'キャンセル'}</button>
             <PlateButton data-beat-quest-look-ok disabled={!beatQuestLookName(name)} onClick={saveName}>この名前に決定</PlateButton>

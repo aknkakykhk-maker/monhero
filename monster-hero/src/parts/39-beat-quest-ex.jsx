@@ -133,9 +133,15 @@ const beatQuestExAt = (p, q) => {
   const at = Object.hasOwn(two, p[0]) ? 2 : Object.hasOwn(one, p[0]) ? 1 : 0; if (!at) return p;
   const v = Math.min((at === 2 ? two : one)[p[0]], p[at] * g), out = [...p]; out[at] = ['guts', 'crit', 'gutsRegen', 'stage'].includes(p[0]) ? Math.round(v) : v; return out;
 };
+// 同じ効果が2つある時に、戦いで実際に効く方だけを残す(「大きさ × 残り」が上の方。ガッツとライフは両方効く)。文と、効果の板(39-beat-quest-fx-board.jsx)で同じ
+const beatQuestExKept = (parts, ok = () => true) => {
+  const put = new Map(), size = ([k, a, b, c, d]) => (k === 'bolt' ? b * d : ['atk', 'take', 'crit', 'regen', 'gutsRegen', 'back'].includes(k) ? b * c : k === 'foeTaken' || k === 'foeAtk' ? a * b : k === 'dodge' ? b : 0);
+  parts.forEach((p, i) => { if (!ok(p)) return; const who = typeof p[1] === 'string' ? p[1] : '', one = ['guts', 'heal'].includes(p[0]) ? i : '', key = `${p[0]}|${who}|${one}`, was = put.get(key); if (!was || size(p) >= size(was)) put.set(key, p); });
+  return [...put.values()];
+};
 // 部品の並びを、成績 q の時の数字の文にする(一撃のダメージは、撃った結果の方に出す)。同じ効果が2つある時は、戦いと同じく「大きさ × 残り」が上の方だけ
 const beatQuestExSay = (parts, q) => {
-  const g = beatQuestArmGrade(q), R = BEAT_QUEST_EX_RULE, pc = (v) => `${Math.round(v * 100)}%`, W = { me: '', all: '全員の', mates: 'ほかの味方の', weak: '最も弱った味方の', we: '合体した味方の' }, t = (n) => `（${n}ラウンド）`, put = new Map();
+  const g = beatQuestArmGrade(q), R = BEAT_QUEST_EX_RULE, pc = (v) => `${Math.round(v * 100)}%`, W = { me: '', all: '全員の', mates: 'ほかの味方の', weak: '最も弱った味方の', we: '合体した味方の' }, t = (n) => `（${n}ラウンド）`;
   const say = {
     guts: (w, v) => (v * g >= 100 ? `${W[w]}ガッツ全回復` : `${W[w]}ガッツ +${Math.round(v * g)}`), heal: (w, v) => (v * g >= 1 ? `${W[w]}ライフ全回復` : `${W[w]}ライフ${pc(v * g)}回復`), shield: (w, v) => `${W[w]}守り（ライフの${pc(v * g)}分）`,
     atk: (w, v, n) => `${W[w]}攻撃 +${pc(v * g)}${t(n)}`, take: (w, v, n) => `${W[w]}受けるダメージ −${pc(Math.min(R.takeMax, v * g))}${t(n)}`, crit: (w, v, n) => `${W[w]}クリティカル率 +${Math.round(Math.min(R.critMax, v * g))}${t(n)}`,
@@ -145,9 +151,7 @@ const beatQuestExSay = (parts, q) => {
     foeTaken: (v, n) => `敵の受けるダメージ +${pc(v * g)}${t(n)}`, foeAtk: (v, n) => `敵の攻撃 −${pc(Math.min(R.takeMax, v * g))}${t(n)}`, flinch: (v) => `敵の次の攻撃 −${pc(Math.min(BEAT_QUEST_ARM_CAPS.stagger, v * g))}`, confuse: (n) => `敵の攻撃が1回おきに空振り${t(n)}`,
     stage: (v, n) => `味方が技を使うたびに全員のガッツ +${Math.round(v * g)}${t(n)}`, bloom: (v, h) => `味方が技を${R.bloomNeed}回使うと、合計の${pc(v * g)}の追加ダメージ${h ? `・技のたびに全員のライフ${pc(h)}回復` : ''}`,
   };
-  const size = ([k, a, b, c, d]) => (k === 'bolt' ? b * d : ['atk', 'take', 'crit', 'regen', 'gutsRegen', 'back'].includes(k) ? b * c : k === 'foeTaken' || k === 'foeAtk' ? a * b : k === 'dodge' ? b : 0);
-  parts.forEach((p, i) => { if (!say[p[0]]) return; const who = typeof p[1] === 'string' ? p[1] : '', one = ['guts', 'heal'].includes(p[0]) ? i : '', key = `${p[0]}|${who}|${one}`, was = put.get(key); if (!was || size(p) >= size(was)) put.set(key, p); });
-  return [...put.values()].map(([k, ...a]) => say[k](...a));
+  return beatQuestExKept(parts, (p) => !!say[p[0]]).map(([k, ...a]) => say[k](...a));
 };
 // 撃つ前に見せる、今の数字。{ v 与えるダメージの合計, rows: [{ i, q ためた時の成績, say: [文…] }] }
 const beatQuestExNow = (st, list) => {

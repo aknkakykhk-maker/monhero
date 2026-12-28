@@ -241,15 +241,12 @@ const HANDS = ([from, notesIn]) => {
         await page.waitForSelector('[data-beat-quest-loot-ready]', { timeout: 15000 });
         await shot(page, 'drop-full', 0);
         await page.evaluate(() => document.querySelector('[data-beat-quest-drop-gear]').click());
-        await page.waitForSelector('[data-beat-quest-gear-sheet]', { timeout: 15000 });
-        await page.evaluate(() => document.querySelector('[data-beat-quest-discard]').click());
-        await page.waitForTimeout(300);
+        await page.waitForSelector('[data-beat-quest-gear-trim]', { timeout: 15000 });
+        await page.evaluate(() => { const c = document.querySelector('[data-beat-quest-gear-trim] [data-beat-quest-gear-item]'); if (c) c.click(); });
         await shot(page, 'drop-full-discard', 0, true);
-        await page.evaluate(() => { const c = [...document.querySelectorAll('[data-beat-quest-gear-sheet] .mhqb-gear.drop')]; if (c[0]) c[0].click(); });
+        await page.evaluate(async () => { const go = () => document.querySelector('[data-beat-quest-gear-salv-go]')?.click(); go(); await new Promise((r) => setTimeout(r, 200)); go(); });
         await page.waitForTimeout(500);
         console.log(`  持ち物: ${await page.evaluate(() => BEAT_QUEST_STORE.get().gear.items.length)}`);
-        await page.evaluate(() => { const b = [...document.querySelectorAll('[role="dialog"] button')].find((x) => /^閉じる$/.test((x.innerText || '').trim())); if (b) b.click(); });
-        await page.waitForTimeout(300);
         await page.evaluate(async () => { document.querySelector('[data-beat-quest-loot]').click(); await new Promise((r) => setTimeout(r, 150)); document.querySelector('[data-beat-quest-loot-take]').click(); });
         await page.waitForTimeout(500);
         console.log(`  受け取った: ${await page.evaluate(() => BEAT_QUEST_STORE.get().battle.run.dropTaken)}・持ち物: ${await page.evaluate(() => BEAT_QUEST_STORE.get().gear.items.length)}`);
