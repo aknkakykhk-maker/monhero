@@ -157,6 +157,8 @@ const NEWYEAR_CSS = `
 .nyo.low.tiny .nyo-sheet{grid-template-columns:112px minmax(0,1fr);column-gap:8px;row-gap:8px;padding:8px 10px}
 .nyo.low.tiny .nyo-head{padding:14px 10px}.nyo.low.tiny .nyo-head .nyo-fortune{max-height:104px;width:auto}
 .nyo.low.tiny .nyo-buffs{column-gap:12px;padding:4px 10px}.nyo.low.tiny .nyo-buff{column-gap:6px}.nyo.low.tiny .nyo-buff em{font-size:16px}.nyo.low.tiny .nyo-buff em small{font-size:11px}
+/* ミッションの札の印。幅600までの横では、かたまりごとに行が分かれるので「・」は出さない */
+@media(orientation:landscape) and (max-width:600px){.nym-dot{display:none}}
 /* フレンドの画面 */
 .nyf-tag{display:inline-flex;align-items:center;height:18px;margin-right:6px;padding:0 4px;vertical-align:-3px;background:url("images/newyear/washi.webp") center/200px;box-shadow:0 1px 2px rgba(0,0,0,.6)}
 @media(max-width:359px){.fn-row .nyf-tag{position:absolute;z-index:3;left:12px;bottom:6px;margin:0}.fn-row .fn-go .nyf-tag{left:-54px;bottom:-4px}}
@@ -376,8 +378,9 @@ function NewyearHomeBand({ onOpen, tabIndex }) {
     {f && <span className="f"><NewyearFortuneMark fortune={f} row/></span>}
     <span className="min-w-0"><b>{f ? 'お正月のバフ' : 'おみくじを引く'}</b><small>{NEWYEAR_2027.endLabel} まで</small></span></button>;
 }
-// ミッションの札の印(52-screen-missions.jsx)。狭い時は「・」の所だけで折る
-const NewyearMissionNote = ({ mission, left }) => newyearMissionNote(mission, left).split('・').map((t, i, l) => <span key={i} style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>{t}{i < l.length - 1 ? '・' : ''}</span>);
+// ミッションの札の印(52-screen-missions.jsx)。折るのは「お正月:」の後ろと「・」の所。横の低い画面で札がもっと細い時だけ、「目標」「ごほうび」と数の間でも折る
+const NewyearMissionNote = ({ mission, left }) => ensureNewyearCss() || newyearMissionNote(mission, left).replace(': ', ':\n').split(/\n|(?<=・)/).filter(Boolean).map((c, i) => { const dot = c.endsWith('・'), t = dot ? c.slice(0, -1) : c, m = /^(ごほうび|目標)(.+)$/.exec(t);
+  return <span key={i} style={{ display: 'inline-block', maxWidth: '100%', wordBreak: 'keep-all', marginRight: t.endsWith(':') ? '.3em' : 0 }}>{m ? <>{m[1]}<wbr/>{m[2]}</> : t}{dot && <span className="nym-dot">・</span>}</span>; });
 // フレンドの一覧の名前の横の小さな運勢・プロフィールのおみくじの紙(75-screen-friends.jsx)。期間中だけ・運勢が届いている人だけ
 function NewyearFriendTag({ records, now }) {
   const f = newyearFriendFortune(records, now);
