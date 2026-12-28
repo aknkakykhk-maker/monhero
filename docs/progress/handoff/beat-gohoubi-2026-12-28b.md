@@ -4,7 +4,7 @@
 
 | 仕事 | いま | 次の1手 |
 | --- | --- | --- |
-| A. 受け取りの記録 | PR #11276(枝 `claude/gohoubi-loot-record`)。手元の検査一式は通過。ミハリくん66 へ点検を頼んだ(返事待ち)。CI は途中 | ミハリの OK + CI 全部成功 → マージ係へ番号を渡す → 本番の版が変わったのを確かめる |
+| A. 受け取りの記録 | PR #11276(枝 `claude/gohoubi-loot-record`)。手元の検査一式は通過(武器袋の上限と、同じ端末で窓2つも手元で確かめた)。ミハリくん66 へ点検を頼んだ(返事待ち)。CI は途中 | ミハリの OK + CI 全部成功 → マージ係へ番号を渡す → 本番の版が変わったのを確かめる |
 | B. 戦利品 案A(r1226-248・402「この形で仕上げる」) | 枝 `claude/gohoubi-loot-a`。両方の画面につなぎ済み。窓口の直し6つのうち5つを入れた | 下の「B の残り」 |
 | C. 回した横 | 枝 `claude/gohoubi-turned-view`。#11271 が main に入るのを待っている(マージ係が知らせる)。写真は OK 済み | 取り込み → 検査 → PR → ミハリ → マージ係 |
 
@@ -17,6 +17,11 @@ B の枝は C の枝の上にある。**B は C の後に出す**(先に C を m
 4. 案内 `drops`(39-beat-quest-guide.jsx)は、指す先だけ新しいカードに替えた。「押す → 受け取る」の2段にするかは、アンナイくんの担当と決める。効果音は仮(ネイロくんの担当に聞く)
 5. 使っていない絵を消す: `images/ui/beat-quest-loot/` の `star-U.webp` `frame-*-wide.webp`
 6. A が main に入ったら、話の途中の `BeatQuestLoot` とぶつかる所を合わせる(`beatQuestTakeDrop` と続きからの窓)。戻った時に `[data-beat-quest-drops]` が出ることを `beat-quest-loot-record-check` で見る
+8. 話の終わりの戦利品を、選ぶ前に閉じても、次に開いた時に選ぶ所から始める(窓口 12/28・B の PR に入れる。約1時間の見込み・検査こみ)。A の記録が main に入ってから
+   - 記録: `at:'done'` に drop と armorOffers を足す(`beatQuestResumeNormalize` と `beatQuestResumeNext` の run.ended の所)。決めた後は今の形に戻る。受け取りの側(`beatQuestResumeChosen`)は、step で見ているので今のまま使えるはず
+   - 開いた時: 話はもうクリア済みなので、`beatQuestResumeFor` では出ない。地図を開いた時に記録を見て、終わった戦いを組み直し、結果の画面(戦利品を選ぶ所)を出す。経験値・話の進み・終わりのお話は、もう済んでいるので二度流さない
+   - この記録があるのは、初めて進めている話だけ。修行・クリア済みの話・今週のボスの終わりは、このやり方では戻せない(窓口へ知らせ済み)
+   - 出来たら、画面の注意書き `data-beat-quest-result-reload-note` を、戻せる所では出さない
 7. 写真を窓口が見て OK を返す(`docs/progress/beat-quest-loot-2026-12-28/5-…jpg` `6-…jpg`)
 
 ## 決めた事
