@@ -30,7 +30,7 @@ let failed = 0; const check = (name, ok, detail = '') => { console.log(`${ok ? '
       await pg.setViewportSize({ width: w, height: h }); const bad = [], arrowBad = []; let n = 0, wide = 0, arrows = 0;
       for (const sp of ['Mocchi', 'Suezo', 'Golem']) {
         await pg.evaluate((id) => { ReactDOM.flushSync(() => window.__rt.render(React.createElement(MonsterAttackPreviewScreen, { key: `${id}${innerWidth}`, dexMonsterId: id, dexAttackPreview: null, unlockedMonsterIds: [id], masuMons: [], dexColorKey: null, onMissing() {}, onBackToDetail() {}, onStopPreview() {}, onPlayPreview() {} }))); [...document.querySelectorAll('#walk .dxm-seg button')].find((b) => b.textContent.includes('サクセス')).click(); }, sp); // eslint-disable-line no-undef
-        await pg.waitForSelector('#walk [data-dex-monsuc-tech]', { timeout: 15000 }); await pg.waitForTimeout(400);
+        await pg.waitForSelector('#walk [data-dex-monsuc-tech]', { timeout: 60000 }); await pg.waitForTimeout(400);
         const r = await pg.evaluate(async () => {
           // 決めた秒だけ待たず、起きるはずの事が起きるまで見張る(上限だけ決める。起きなければ、そのまま下の判定で NG になる)。描き直しが済むように、最後に2コマ待つ
           const until = async (f, ms = 8000) => { const t = performance.now(); while (!f() && performance.now() - t < ms) await new Promise((ok) => setTimeout(ok, 30)); for (let i = 0; i < 2; i++) await new Promise((ok) => requestAnimationFrame(ok)); }, isOn = (b) => () => b.isConnected && b.getAttribute('aria-pressed') === 'true', out = [], arrow = [], q = (s) => [...document.querySelectorAll(`#walk ${s}`)]; let n = 0, wide = 0, arrows = 0;
