@@ -3,7 +3,7 @@
 //   node tools/mode/beat-quest-battle-film.js --out <フォルダ> [--size 390x844] [--scenes foe1,foeall] [--rotate] [--ep 5] [--tag now] [--reduce] [--len short|none] [--rate 0.55]
 //   --first-volume … --bgm の曲を、最初の音量(曲38・効果音34)の比べで入れる(--real と一緒に使うと、遊ぶ人が最初に聞く大きさ)
 //   --rate … foe1・foeall の成績(0.95 = 金色のシールドと「GREAT GUARD!」・0.7 = 水色・0.3 = 割れる)
-//   場面: foe1 1体が受ける / foeall 全員が受ける / idle 何もしない(敵の番)/ rest ガッツをためる / heal 回復のわざ / hit 味方の攻撃 / win 手下をたおす / boss ボスをたおす / burn 敵の番の終わりに倒れる
+//   場面: foe1 1体が受ける / foeall 全員が受ける / brace 大技を受け止める(--ep 7) / idle 何もしない(敵の番)/ rest ガッツをためる / heal 回復のわざ / hit 味方の攻撃 / win 手下をたおす / boss ボスをたおす / burn 敵の番の終わりに倒れる
 //         cutfirst 物語 → はじめての戦い(第1話)/ cutstory 物語 → 戦い(--ep の話)/ cutnext 次の戦い / cutboss ボス戦へ / cutquick 周回の始まり / cutslow 用意に3秒かかる時
 //         lvup1 ボスをたおす → 1体だけレベルアップ → 結果 / lvup3 同じく3体 / lvup0 だれも上がらない / lvshare0 共有経験値で上がらない時の形(いまの画面は、必ず1つ以上上がる量しか選べないので、場面だけを出す)/ lvshare 共有経験値を分けてレベルアップ(--scenes の最後に置く)
 //   出す物: <tag>-<場面>-<大きさ>.mp4 とコマの並び(<同じ名前>/f0000.jpg・音と体力の記録 log.json)。保存は撮るブラウザの中だけ
@@ -92,6 +92,11 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, has, coach, fre
       const id = await ev(() => { const b = BEAT_QUEST_STORE.get().battle; return b.members[beatQuestTurnNow(b).i].techs[0]; }); await film(s, () => done(0.8, { techId: id }), 16, 0.3, 3); must(await ev(() => !!document.querySelector('[data-beat-quest-run-result]')), `${s}: 場面の後に結果の画面が出る`); await start(); continue;
     }
     if (s === 'foe1' || s === 'foeall') { await page.evaluate(() => { window.__gg = 0; new MutationObserver(() => { if (document.querySelector('[data-beat-quest-great-guard]')) window.__gg++; }).observe(document.body, { childList: true, subtree: true }); }); must(await foeTurn(s === 'foeall'), `${s} の番が来た`); await full(0.85); await quiet(); await film(s, () => done(Number(argOf('--rate', 0.55)))); console.log(`「GREAT GUARD!」の字: ${(await ev(() => window.__gg)) ? '出た' : '出ない'}`); }
+    else if (s === 'brace') { // 大技を受け止める: その話のボスとの戦いを、決め技が来る4ラウンド目の敵の番にして、敵の攻撃を下げておく(受け止めたかは本体の計算)
+      await until('foe'); await ev((no) => BEAT_QUEST_STORE.update((x) => { const b = x.battle, n = beatQuestTurnStart({ party: x.party, boss: beatQuestStoryBossOf(no), tier: 2, equip: null, progression: true, ch: 1 }); return { battle: { ...n, armed: true, run: { ...b.run, step: b.run.foes.length - 1 }, members: b.members, queue: [{ who: 'foe', i: 0 }, ...b.queue.filter((q) => q.who !== 'foe')], round: 4, aw: 1, foe: { ...n.foe, quirks: beatQuestQuirksOf(n.bossId, 'boss'), acts: 3, actAt: 3 } } }; }), EP);
+      await full(0.85); await page.waitForTimeout(1500); await quiet(); must(await ev(() => { const b = BEAT_QUEST_STORE.get().battle; return beatQuestBraceNow(b) && beatQuestBraceReady(b); }), '大技の番で、受け止める用意ができている'); await film(s, () => done(Number(argOf('--rate', 0.95))), 7);
+      const got = await ev(() => { const l = BEAT_QUEST_STORE.get().battle.log.slice(-1)[0]; return { quirk: l.quirk || [], rate: l.rate, gold: beatQuestFoeGuardLv(l) }; }); must(got.quirk.includes('brace') && got.gold === 2, `受け止めた・金色のシールド ${JSON.stringify(got)}`);
+    }
     else if (s === 'cover' || s === 'long') { // かばう(2体が受ける)/ 長い名前と4けたのライフ。記録の1行だけ作って場面を出す(計算は通さない)
       await until('foe'); await full(0.9); if (s === 'long') await ev(() => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, members: x.battle.members.map((m, i) => ({ ...m, name: ['ミケランジェロ', 'さくらもち丸', 'ポチ'][i], hp: 2345, hpMax: 2880 })) } }))); await quiet();
       await film(s, () => ev((all) => BEAT_QUEST_STORE.update((x) => { const b = x.battle, h0 = b.members.map((m) => m.hp), vs = all ? [1105, 96, 1210] : [40, 130, 0], h1 = h0.map((v, i) => Math.max(0, v - vs[i])), t = beatQuestFoeTechNow(b); return { battle: { ...b, members: b.members.map((m, i) => ({ ...m, hp: h1[i] })), log: [...b.log, { k: 'foe', tech: t.name, target: all ? 'all' : 'one', aim: all ? -1 : 0, rate: 40, q: 40, v: vs.reduce((n, v) => n + v, 0), h0, h1, vs }] } }; }), s === 'long'));
