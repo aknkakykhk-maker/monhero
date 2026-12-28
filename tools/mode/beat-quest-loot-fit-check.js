@@ -26,13 +26,27 @@ require('./lib/beat-quest-battle-page')(async ({ page, ev, wait, fresh, must, SH
     for (const c of cards) { const q = R(c), seen = [...c.querySelectorAll('.rar,.nm,.say>span,.fits img')].filter((x) => x.getClientRects().length);
       for (const x of seen) if (out(R(x), q, -2)) bad.push(`${nm(c)}: 「${x.textContent || '顔'}」がカードの外`);
       const art = R(c.querySelector('.it')); if (Math.min(art.width, art.height) < 40) bad.push(`${nm(c)}: 絵が小さい(${Math.round(Math.min(art.width, art.height))})`);
+      const line = c.dataset.rarity === 'N' ? 5 : Math.max(11, (turned ? q.height : q.width) * 0.115) /* 枠の絵は、カードの幅に合わせて太くなる */, ink = [...c.querySelectorAll('.nm,.say>span')].filter((x) => x.getClientRects().length).flatMap((x) => { const g = document.createRange(); g.selectNodeContents(x); return [...g.getClientRects()].map((z) => [x.textContent, z]); });
+      for (const [t, z] of ink) if (turned ? z.top < q.top + line || z.bottom > q.bottom - line : z.left < q.left + line || z.right > q.right - line) bad.push(`${nm(c)}: 「${t}」が枠の線に触れる`);
+      if (c.querySelectorAll('.say>span').length > 2) bad.push(`${nm(c)}: 効果が3行以上`);
       const wide = [...c.querySelectorAll('.nm')].filter((x) => x.scrollWidth > x.clientWidth + 1); if (wide.length) bad.push(`${nm(c)}: 名前が切れる`); }
+    const arts = cards.map((c) => { const r = R(c.querySelector('.it')); return Math.min(r.width, r.height); }); if (Math.max(...arts) - Math.min(...arts) > 1) bad.push(`絵の大きさがそろわない(${arts.map(Math.round).join('・')})`);
     for (let i = 0; i < cards.length; i++) for (let j = i + 1; j < cards.length; j++) { const a = R(cards[i]), b = R(cards[j]); if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) bad.push('カードどうしが重なる'); }
     for (const x of document.querySelectorAll('.bqlo-ft>*')) if (x.scrollWidth > x.clientWidth + 1 || [...x.querySelectorAll('*')].some((y) => out(R(y), R(x)))) bad.push(`「${x.textContent}」がボタンの外`);
     const p = document.querySelector('.bqlo-paper'); if (p.scrollHeight > p.clientHeight + 1) bad.push(`紙の中身が切れる(${p.scrollHeight}/${p.clientHeight})`);
+    const field = document.querySelector('.bqp-field'), pals = document.querySelector('.bqp-allies'); if (field && field.getClientRects().length && !document.querySelector('.bqp-wide') && !(pals && pals.getClientRects().length)) bad.push('場が見えているのに、仲間がいない');
     return { bad, turned, rec: document.querySelector('.bqlo-card .rec')?.closest('[data-beat-quest-loot]').dataset.beatQuestLoot || '', ups: [...document.querySelectorAll('[data-beat-quest-loot-fit]')].map((x) => Number(x.dataset.d) || 0), wide: document.querySelector('.bqlo').dataset.wide === '1' };
   });
   const bag = () => ev(() => BEAT_QUEST_STORE.get().gear.items.length);
+  // 装備ランクの案内は、カードが並んだ所(選ぶ前)で出て、選んだ後は紙の▲と「受け取る」に重ならない
+  if (!ONLY || ONLY === 'battle') for (const [w, h] of [[390, 664], [375, 553], [844, 390]]) {
+    await page.setViewportSize({ width: w, height: h }); await put('battle', DROP.slice(0, 3));
+    await ev(async () => { const all = BEAT_QUEST_TUTORIAL_STEPS.map((x) => x.id); await beatQuestGuideRestart(); beatQuestTutorialCache.seen.push(...all.filter((x) => x !== 'rank')); });
+    const box = () => ev(() => { const b = [...document.querySelectorAll('[data-beat-quest-coach] .mhbq-coach-bubble')].find((x) => x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden'); if (!b) return null; const r = b.getBoundingClientRect(); return { text: b.textContent, hit: [...document.querySelectorAll('.bqlo-paper .sc,.bqlo-ft>.go')].some((x) => { const q = x.getBoundingClientRect(); return q.left < r.right - 1 && r.left < q.right - 1 && q.top < r.bottom - 1 && r.top < q.bottom - 1; }) }; });
+    let b = null; for (let i = 0; i < 40 && !b; i++) { await page.waitForTimeout(100); b = await box(); } if (SHOTS) { await page.waitForTimeout(300); require('fs').mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: `${SHOTS}/rank-${w}x${h}.png` }); }
+    await ev((x) => document.querySelector(`[data-beat-quest-loot="${x}"]`).click(), DROP[0]); await page.waitForTimeout(900); const after = await box(); must(!!b && /大きいほど/.test(b.text) && !b.hit && !after, `装備ランクの案内 ${w}×${h}: 選ぶ前に出て、選ぶと消える${b && !after ? '' : ` — ${JSON.stringify([b, after])}`}`);
+    await ev(async () => { await beatQuestGuideRestart(); beatQuestTutorialCache.seen.push(...BEAT_QUEST_TUTORIAL_STEPS.map((x) => x.id)); });
+  }
   for (const screen of ['battle', 'result']) { if (ONLY && ONLY !== screen) continue; const name = screen === 'battle' ? '戦いの中' : '話を終えた画面';
     for (const [w, h, rot] of SIZES) {
       if (await ev(() => RHYTHM_VIEW_ROTATION.active()) && !rot) await ev(() => releaseScreenOrientation());
@@ -44,6 +58,11 @@ require('./lib/beat-quest-battle-page')(async ({ page, ev, wait, fresh, must, SH
         must(!bad.length, `${name} ${w}×${h}${rot ? ' 回した横' : ''} 候補${n}${bad.length ? ` — ${[...new Set(bad)].slice(0, 6).join(' / ')}` : ''}`);
       }
     }
+    // 名前・効果がいちばん長い品(絵が字に押されて消えない)
+    const long = await ev(() => { const all = Object.keys(BEAT_QUEST_GEAR_BY_ID).map((id) => { const x = beatQuestResultDropInfo(id, null, false); return x && x.item ? [id, x.base.name.length, beatQuestGearSays(x.item, null).join('').length] : null; }).filter(Boolean); const top = (k) => [...all].sort((a, b) => b[k] - a[k]).map((x) => x[0]); return [...new Set([top(1)[0], top(2)[0], top(1)[1], top(2)[1], top(1)[2]])].slice(0, 3); });
+    for (const [w, h, rot] of SIZES) { if (await ev(() => RHYTHM_VIEW_ROTATION.active()) && !rot) await ev(() => releaseScreenOrientation()); await page.setViewportSize({ width: w, height: h }); if (rot) await ev(() => { if (!RHYTHM_VIEW_ROTATION.active()) applyForcedRotation(true); });
+      await put(screen, long); await page.waitForTimeout(120); const bad = [...(await look()).bad]; for (const id of long) { await ev((x) => document.querySelector(`[data-beat-quest-loot="${x}"]`).click(), id); await page.waitForTimeout(40); bad.push(...(await look()).bad.filter((x) => !/^紙の中身/.test(x))); } if (SHOTS) await page.screenshot({ path: `${SHOTS}/${screen}-${w}x${h}${rot ? '-rot' : ''}-long.png` });
+      must(long.length === 3 && !bad.length, `${name} ${w}×${h}${rot ? ' 回した横' : ''} いちばん長い品(${long.join('・')})${bad.length ? ` — ${[...new Set(bad)].slice(0, 6).join(' / ')}` : ''}`); }
     // 持ち物が上限の時: 理由が紙に出て、3つのボタンの字がはみ出さず、受け取るは押せない
     const keep = await ev(() => { window.__gear = BEAT_QUEST_STORE.get().gear; return BEAT_QUEST_STORE.update((s) => ({ gear: { ...s.gear, items: Array.from({ length: BEAT_QUEST_GEAR_MAX }, (_, i) => ({ uid: `f${i}`, base: 'kiki_ribbon_n', rarity: 'N', insc: [] })) } })); });
     for (const [w, h, rot] of SIZES) { if (await ev(() => RHYTHM_VIEW_ROTATION.active()) && !rot) await ev(() => releaseScreenOrientation()); await page.setViewportSize({ width: w, height: h }); if (rot) await ev(() => { if (!RHYTHM_VIEW_ROTATION.active()) applyForcedRotation(true); });

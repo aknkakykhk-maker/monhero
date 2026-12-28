@@ -65,6 +65,9 @@ const BeatQuestLoot = ({ st, run, adventure, title = '', lead = '戦利品を1�
     try { if (await onTake(cur.id)) beatQuestLootSe('crit-ring', -10); else setBad('受け取れませんでした。もう一度お試しください。'); } catch (_) { setBad('受け取れませんでした。もう一度お試しください。'); } finally { flight.current = false; setBusy(false); }
   };
   const says = (info) => (info.w ? [String(info.base.gain || '')] : beatQuestGearSays(info.item, st.farm)).filter(Boolean);
+  // カードに出すのは、短い数字の効果を2行まで(長い効果と条件は紙だけ)。長さは、全角を1・半角を0.55で数える
+  const short = (info) => (info.w ? says(info) : says(info).flatMap((x) => String(x).split('・')).map((x) => x.replace(/ と[\s\u00a0].*$/, '')).filter((x) => /^\S+[\s\u00a0]*[+−]\u2060?\d+%?$/.test(x)))
+    .filter((x) => [...x.replace(/\u2060/g, '')].reduce((n, c) => n + (c > '\u2fff' ? 1 : 0.55), 0) <= 6.8).slice(0, 2);
   // 紙には1つずつ分けて全部。引き換えは赤い字で1回だけ
   const cost = (info) => String(info.original.cost || '').replace(/体力/g, 'ライフ').split('・').filter((x) => x && x !== '—'), flat = (x) => String(x).replace(/[\s\u2060]/g, '').replace(/−/g, '-');
   const full = (info) => { const no = cost(info).map(flat); return [...new Set(says(info).flatMap((x) => String(x).split('・')))].filter((x) => x && !no.includes(flat(x))); };
@@ -75,7 +78,7 @@ const BeatQuestLoot = ({ st, run, adventure, title = '', lead = '戦利品を1�
     <button key={c.id} type="button" className={`bqlo-card${blocked(c.id) ? ' no' : ''}`} style={{ '--i': i }} data-rarity={c.info.base.rarity} aria-pressed={sel === c.id} aria-label={`${c.info.rarity.name} ${c.info.base.name}`} data-beat-quest-loot={c.id} {...(c.info.w ? { 'data-beat-quest-drop-weapon': c.id } : {})} {...(dropProps ? { [dropProps]: c.id } : {})} onClick={() => pick(c.id)}>
       <span className="frame" aria-hidden="true" />{rec === c.id ? <span className="rec">おすすめ</span> : null}
       <span className="art" aria-hidden="true"><i className="star" /><i className="halo" /><i className="spark" /><span className="it"><BeatQuestResultDropArt info={c.info} /></span>{roman(c.info)}</span>
-      <span className="tx"><i className="rar">{c.info.rarity.name}</i><b className="nm" data-long={String(c.info.base.name).length > 6 ? '' : undefined} style={JA_LABEL_STYLE}>{beatQuestNmCut(c.info.base.name)}</b><span className="say">{says(c.info).slice(0, 2).map((x) => <span key={x}>{x}</span>)}</span></span>
+      <span className="tx"><i className="rar">{c.info.rarity.name}</i><b className="nm" data-long={String(c.info.base.name).length > 6 ? '' : undefined} style={JA_LABEL_STYLE}>{beatQuestNmCut(c.info.base.name)}</b><span className="say">{short(c.info).map((x) => <span key={x}>{x}</span>)}</span></span>
       <span className="fits">{c.fits.length ? c.fits.map((f) => <span key={f.key} className="f"><img src={beatQuestFaceSrc(f.m.sp)} alt="" draggable={false} />{f.no ? <em className="bqk-d dn">×</em> : f.d ? <em className={`bqk-d ${f.d > 0 ? 'up' : 'dn'}`}>{f.d > 0 ? '▲' : '▼'}</em> : null}</span>) : null}</span>
     </button>);
   const paper = cur ? (<>
@@ -134,9 +137,11 @@ const BEAT_QUEST_LOOT_CSS = `
 .bqlo-card[data-rarity="L"] .star{opacity:.95;width:150%;background-image:url('images/ui/beat-quest-loot/star-L.webp')}
 .bqlo-card[data-rarity="L"] .spark{opacity:1;inset:-10% -6% 0;background-image:url('images/ui/beat-quest-loot/spark-L.webp');z-index:2}
 .bqlo-card{display:flex;flex-direction:column;padding:15px 9px 15px}.bqlo-card .art{flex:1 1 0;min-height:0}
+/* 字の段の高さをそろえて、どの品でも絵を同じ大きさで見せる(--tx … レア度・名前2行・効果2行)。字は、枠の線の内側に収める */
+.bqlo-card:not([data-rarity="N"]) .tx{padding-inline:max(4px,5.5%)}.bqlo:is([data-n="4"],[data-n="5"]){--tx:46px}
 .bqlo-card.no{filter:grayscale(.75) brightness(.8)}
-.bqlo-paper .hd .tr{min-width:18px;padding:0 3px;border-radius:3px;background:#1a0f07;border:1px solid #d9b25c;color:#ffe9b0;font:900 12px/1.3 serif;text-align:center}.bqlo-card .art .tr{position:absolute;z-index:3;right:5px;bottom:4px;opacity:1;min-width:20px;padding:1px 4px;border-radius:3px;background:#1a0f07d9;border:1px solid #d9b25c;color:#ffe9b0;font:900 13px/1.2 serif;text-align:center}
-.bqlo-card .tx{z-index:2;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;text-shadow:0 1px 2px #000,0 0 3px #000}
+.bqlo-paper .hd .tr{min-width:18px;padding:0 3px;border-radius:3px;background:#1a0f07;border:1px solid #d9b25c;color:#ffe9b0;font:900 12px/1.3 serif;text-align:center}.bqlo-card .art .tr{position:absolute;pointer-events:auto;z-index:3;right:5px;bottom:4px;opacity:1;min-width:20px;padding:1px 4px;border-radius:3px;background:#1a0f07d9;border:1px solid #d9b25c;color:#ffe9b0;font:900 13px/1.2 serif;text-align:center}
+.bqlo-card .tx{box-sizing:border-box;min-height:var(--tx,78px);z-index:2;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;text-shadow:0 1px 2px #000,0 0 3px #000}
 .bqlo-card .rar{font:900 11px/1.2 sans-serif;color:var(--r)}.bqlo-card .nm{font:900 14px/1.2 var(--bq-serif,"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif);color:var(--n)}
 .bqlo-card .say{display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:700;line-height:1.3;color:#ffeec8}.bqlo-card .say>span{word-break:auto-phrase}
 .bqlo-card>.rec{position:absolute;z-index:4;top:-7px;left:50%;width:90px;height:21px;transform:translateX(-50%);display:grid;place-items:center;font:900 11px/1 sans-serif;color:#eaffd9;text-shadow:0 1px 2px #03240c,0 0 2px #03240c;background:url('images/ui/battle-cards/plate-green.webp') center/100% 100% no-repeat}
@@ -159,15 +164,15 @@ const BEAT_QUEST_LOOT_CSS = `
 .bqlo-ft{flex:none;display:flex;gap:8px}.bqlo-ft>*{flex:1 1 0;min-width:0;min-height:50px}.bqlo-ft>.go{flex:2 1 0}
 /* 持ち物が上限の時は3つ並ぶ。字がはみ出さない幅に分ける。紙は、理由の1行の分だけ今の装備を外す */
 .bqlo .bqlo-ft:has(>:nth-child(3))>.bqk-btn.bqk-btn{padding:0 2px;font-size:12px}.bqlo-ft>[data-beat-quest-drop-gear]{flex-grow:1.2}.bqlo-ft:has(>:nth-child(3))>.go{flex-grow:1.3}.bqlo-paper:has(.msg) .was{display:none!important}
-@container bqlo (max-height:470px){.bqlo-in{gap:5px;padding-block:6px}.bqlo .bqlo-h.bqlo-h{padding-bottom:9px;font-size:18px;background-size:150px 13px}.bqlo-card{padding:11px 8px 12px}.bqlo-card .nm{font-size:13px}.bqlo-paper{height:142px;padding:5px 10px}.bqlo-paper .fx{font-size:12px;margin-top:1px}.bqlo-paper ul{margin-top:3px;padding-top:3px}.bqlo-ft>*{min-height:44px}}
-/* 2段の時(縦で4つ以上): 絵と字を横に並べる */
-.bqlo[data-wide="0"]:is([data-n="4"],[data-n="5"]) .bqlo-card .say{display:none}
+@container bqlo (max-height:500px){.bqlo-in{gap:5px;padding-block:6px}.bqlo .bqlo-h.bqlo-h{padding-bottom:9px;font-size:18px;background-size:150px 13px}.bqlo-card{padding:11px 8px 12px}.bqlo-card .nm{font-size:13px}.bqlo-paper{height:142px;padding:5px 10px}.bqlo-paper .fx{font-size:12px;margin-top:1px}.bqlo-paper ul{margin-top:3px;padding-top:3px}.bqlo-ft>*{min-height:44px}}
+/* 4つ以上はカードが小さいので、効果は紙だけに書き、絵を大きく見せる */
+.bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card .say{display:none}
 @container bqlo (max-width:380px){.bqlo .bqlo-card .nm{font-size:13px}}
 .bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card .nm{font-size:13px}.bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card .nm[data-long]{font-size:12px;letter-spacing:-.04em}
 /* 小さいカード: 光より品が見えるように、光を弱く小さく、品を大きく */
 .bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card .it{inset:-9% 0 6%}.bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card .star{width:84%;opacity:.4}.bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card .spark{opacity:.45;inset:0}.bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card:not([data-rarity="N"]) .it :is(img,canvas,svg){filter:drop-shadow(0 0 2px #1a0d04) drop-shadow(0 0 3px #1a0d04)}
-@container bqlo (max-width:345px){.bqlo .bqlo-paper{height:174px}}
-@container bqlo (max-height:535px) and (max-aspect-ratio:1/1){.bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card{padding-block:8px 11px}.bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card .rar{display:none}}
+@container bqlo (max-width:345px){.bqlo .bqlo-paper{height:174px}.bqlo .bqlo-card .say{font-size:10px}}
+@container bqlo (max-height:535px) and (max-aspect-ratio:1/1){.bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card{padding-block:8px 11px}.bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card .rar{display:none}.bqlo:is([data-n="4"],[data-n="5"]) .tx{min-height:32px}}
 @container bqlo (max-height:570px){.bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card .fits{display:none}}
 /* 横: 札は左・詳しい中身は右 */
 @container bqlo (min-aspect-ratio:1/1){
@@ -178,7 +183,7 @@ const BEAT_QUEST_LOOT_CSS = `
  .bqlo-in:not(:has(>.bqlo-h))>.bqlo-paper{grid-row:1/3}
  .bqlo-paper ul{grid-auto-flow:row;grid-template-columns:minmax(0,1fr);gap:5px}.bqlo-paper li{grid-template-columns:minmax(0,1fr) auto;justify-items:start;text-align:left;gap:0 6px}.bqlo-paper .was .lg{display:inline}.bqlo-paper .was .sm{display:none}.bqlo-paper .was{grid-column:1/-1;padding-left:28px;margin-top:-4px}
 }
-@container bqlo (min-aspect-ratio:1/1) and (max-height:300px){.bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card .say{display:none}.bqlo-paper .hd{flex-wrap:nowrap;white-space:nowrap;gap:0 4px}.bqlo-paper .hd b{font-size:15px}.bqlo-ft>.go.go.go{font-size:14px}.bqlo-card{padding:12px 9px 12px}.bqlo-card .nm{font-size:13px}.bqlo-paper .was{display:none}.bqlo-paper{padding:4px 9px}}
+@container bqlo (min-aspect-ratio:1/1) and (max-height:300px){.bqlo-paper .hd{flex-wrap:nowrap;white-space:nowrap;gap:0 4px}.bqlo-paper .hd b{font-size:15px}.bqlo-ft>.go.go.go{font-size:14px}.bqlo-card{padding:12px 9px 12px}.bqlo-card .nm{font-size:13px}.bqlo-paper .was{display:none}.bqlo-paper{padding:4px 9px}}
 @container bqlo (min-aspect-ratio:1/1) and (max-height:300px) and (max-width:600px){.bqlo-in>.bqlo-h.bqlo-h{display:none}.bqlo-in>.bqlo-paper.bqlo-paper{grid-row:1/3}}
 /* 持ち物が上限の時の、せまい画面。ボタンの字を1段小さく、低い横は仲間を1行に並べて理由の場所を空ける */
 @container bqlo (max-width:600px){.bqlo[data-full] .bqlo-ft>.bqk-btn.bqk-btn.bqk-btn:not(.go){padding:0;font-size:11px;letter-spacing:-.05em}}
@@ -199,11 +204,13 @@ const BEAT_QUEST_LOOT_CSS = `
 @media (prefers-reduced-motion:reduce){.bqlo-scene .m{animation:none}}
 /* 戦いの中: 敵は消えきっている。隊の札はしまい、場には勝った隊だけが立つ */
 [data-bqlo] :is(.bqp-party,.bqp-foe-art,.bqp-plate,.bqp-sub){display:none!important}
-.bqv-camp [data-bqlo] .bqv-panel.bqlop{display:flex;flex:none;height:min(68cqh,560px);max-height:none;min-height:0;padding:0;background:none;border:0}
+.bqv-camp [data-bqlo] .bqv-panel.bqlop{display:flex;flex:none;height:min(70.5cqh,580px);max-height:none;min-height:0;padding:0;background:none;border:0}
 .bqv-camp :is([data-bqlo="4"],[data-bqlo="5"]) .bqv-panel.bqlop{height:min(84cqh,640px)}
 /* 勝った隊は、前の子を真ん中にして横に並ぶ */
 [data-bqlo]:not(.bqp-wide) .bqp-allies.bqp-allies .f{--b:16cqh!important;--w:31cqw!important;--h:44cqh!important}[data-bqlo]:not(.bqp-wide) .bqp-allies.bqp-allies .p0{--l:26cqw!important;--b:7cqh!important;--w:48cqw!important;--h:58cqh!important}
 [data-bqlo]:not(.bqp-wide) .bqp-allies.bqp-allies .p1{--l:1cqw!important}[data-bqlo]:not(.bqp-wide) .bqp-allies.bqp-allies .p2{--l:68cqw!important}
+/* 場が低くても、勝った仲間は出す(39-beat-quest-ex-ui.jsx の、低い場では絵をしまう決まりより強く) */
+.bqv-camp [data-bqlo]:not(.bqp-wide) .bqp-field.bqp-field>.bqp-allies{display:block}
 /* 低い縦: 場を残すと中身が狭くなるので、全部を選ぶ画面に使う */
 @container bqcamp (max-height:600px){.bqv-camp [data-bqlo]:not(.bqp-wide) .bqv-panel.bqlop.bqlop{height:100%}.bqv-camp [data-bqlo]:not(.bqp-wide) .bqp-field{display:none}}
 @container bqcamp (max-height:720px){.bqv-camp [data-bqlo]:is([data-bqlo="4"],[data-bqlo="5"]):not(.bqp-wide) .bqv-panel.bqlop.bqlop{height:100%}.bqv-camp [data-bqlo]:is([data-bqlo="4"],[data-bqlo="5"]):not(.bqp-wide) .bqp-field{display:none}}
