@@ -95,6 +95,13 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 /* 結末の締め: 暗転 → 題がゆっくり浮かぶ → 少し置いて「おしまい」 → タップの案内(XMAS_NOVEL_END_CLOSE_HOLD_MS までタップで閉じない) */
 .mh-nv-card:has(.mh-nv-endclose) { background: #000; animation: mh-nv-endclose-dark 1.1s ease-out both; }
 .mh-nv-endclose { text-align: center; margin: 0 auto; }
+/* 歌つきのED(79-xmas-novel-ed.jsx)。流している間、下の事件簿は描かない */
+.mh-nv[data-nv-ed] > :not(.mh-nv-ed) { visibility: hidden !important; }
+.mh-nv-ed { position: absolute; inset: 0; z-index: 60; background: #020616; overflow: hidden; }
+.mh-nv-ed-in { position: absolute; inset: 0; }
+.mh-nv-ed-guard { position: absolute; inset: 0; z-index: 60; }
+.mh-nv-ed-wait { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: #fff2d6; font-size: 15px; letter-spacing: .12em; }
+.mh-nv-ed-skip { position: absolute; top: max(7px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
 .mh-nv-endclose-rule { height: 1px; margin: 14px auto; width: min(78%, 360px); background: linear-gradient(90deg, transparent, rgba(220,60,60,.7), transparent); }
 .mh-nv-endclose > * { opacity: 0; animation: mh-nv-endclose-in 1.8s ease-out forwards; }
 .mh-nv-endclose .mh-nv-endclose-head { animation-delay: .9s; }
@@ -3377,7 +3384,9 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const [fx, setFx] = useState(null); // { kind, n }
   const [axNow, setAxNow] = useState(null); // { list, n } 襲われる場面の一瞬の演出(衝撃・影・手)
   const [curtain, setCurtain] = useState(null);
+  const [ed, setEd] = useState(null); // 真エンドのあとの歌つきのED { flags, n }(79-xmas-novel-ed.jsx)。出ている間は、先へ進む道を全部止める
   const [transit, setTransit] = useState(null); // { dir:'in'|'out', n } 外側⇔ゲームの中の切り替え(画面に吸い込まれる/画面から引く) // 'down'(下りて閉じたまま)/ 'up'(上がっていく)
+  const [edGuard, setEdGuard] = useState(false); // 「飛ばす」を続けて押した2回目が、下の事件簿(最初の行・上のボタン)に当たらないように、終わった直後だけ受け止める
   const replayRef = useRef(false);
   const endsReadRef = useRef(null); // 読んでいる途中の「綴じた結末」から見返したときの、見返す前の保存(見返しの終わりの「読んでいた所へ戻る」でこれに戻す)
   const lastSceneRef = useRef(null); // エンディングの記録から見返している(進み具合・記録は書かない)
@@ -3580,7 +3589,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     else if (xmasNovelPages({ script: S, save }).some((p) => p.key === page && !p.off)) { directRef.current = true; setMode(page); }
     setPageWait(false);
   }, [pageWait, save, route]);
-  const toTitle = () => { setSheet(null); setCard(null); leaveReplay(); persist(saveRef.current, true); setSt(null); setMode('title'); };
+  const toTitle = () => { setSheet(null); setCard(null); setEd(null); leaveReplay(); persist(saveRef.current, true); setSt(null); setMode('title'); };
   const backToTitle = () => { if (directRef.current) close(); else setMode('title'); };
   const startGuide = (plan) => {
     if (!plan || !plan.start || !plan.picks) return;
@@ -3621,12 +3630,12 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     let kind = mode === 'read' ? xmasNovelAmbientOf(st && st.scene, ambBg) : mode === 'title' ? 'stormIn' : 'none';
     if (mode === 'read' && ambClock && Object.prototype.hasOwnProperty.call(XMAS_NOVEL_AMBIENT_WITH_CLOCK, kind)) kind = XMAS_NOVEL_AMBIENT_WITH_CLOCK[kind];
     if (ambWait && Object.prototype.hasOwnProperty.call(XMAS_NOVEL_AMBIENT_NO_CLOCK, kind)) kind = XMAS_NOVEL_AMBIENT_NO_CLOCK[kind];
-    if (ambHush && mode === 'read') kind = 'none';
+    if ((ambHush && mode === 'read') || ed) kind = 'none';
     const back = ambHushWas.current && !ambHush;
     ambHushWas.current = ambHush;
     const id = setTimeout(() => xmasNovelSetAmbient(kind), ambHush ? 0 : back ? 1600 : 350);
     return () => clearTimeout(id);
-  }, [mode, ambSceneId, ambBg, ambWait, ambHush, ambClock]);
+  }, [mode, ambSceneId, ambBg, ambWait, ambHush, ambClock, ed]);
   useEffect(() => () => { xmasNovelSeQuiet = false; xmasNovelSetAmbient('none'); }, []);
   // 端末へ書く。端末の方にだけあった結末・読んだ印・答えは、この画面にも足す
   const storeSave = (value) => {
@@ -3911,7 +3920,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     if (!guideKeepRef.current) putGuide(null); // ほかの所から読み始めたら、案内はおしまい
     guideKeepRef.current = false; setGuideOff(null);
     if (!replay) endsReadRef.current = null;
-    setCurtain(null); setTransit(null);
+    setCurtain(null); setTransit(null); setEd(null);
     lastBgm.current = null; lastChapter.current = null;
     setLog([]); setCard(null); setSheet(null); setGot(null); setFx(null); setSkip(false);
     lastBgRef.current = null; pendingSwRef.current = null; seenWhoRef.current = new Set(); rubyRef.current = { seen: new Set(), at: new WeakMap() }; lastWhoRef.current = ''; setSw(null); setFigEnter(null);
@@ -3923,6 +3932,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
 
   // すすめる(タップ・オート・スキップ)
   const advance = () => {
+    if (ed) return;
     if (card) {
       if (card.kind === 'ending') return;
       // 結末の締めは、題が浮かびきるまでのタップでは閉じない(余韻を飛ばさない。既読スキップ中は止めない)
@@ -3932,11 +3942,21 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       if (card.kind === 'chapter' && cards.length === 1 && pendingSwRef.current) { const v = pendingSwRef.current; pendingSwRef.current = null; if (!skip) fireSw(v); }
       if (cards.length === 1 && pendingQuakeRef.current) { const lv = pendingQuakeRef.current; pendingQuakeRef.current = 0; if (!skip) setTimeout(() => xmasNovelQuake(stageRef.current, lv), 250); }
       // 題字・帯の札は、その行そのもの。札を閉じたら次の行へ(章の札は行ではないので、閉じるだけ)
-      if ((card.kind === 'title' || card.kind === 'band' || card.kind === 'endClose') && cards.length === 1) goNext();
+      if ((card.kind === 'title' || card.kind === 'band' || card.kind === 'endClose') && cards.length === 1) { if (card.kind === 'endClose' && xmasNovelEdDue(S, st && st.scene, row)) startEd(); else goNext(); }
       return;
     }
     goNext();
   };
+  // 真エンドのED(79-xmas-novel-ed.jsx)。既読飛ばしは切り、鳴っている物を全部止めてから始める。終わっても飛ばしても、次の行へ1回だけ進む
+  const startEd = () => {
+    const base = replayRef.current && replayBaseRef.current ? replayBaseRef.current : saveRef.current;
+    setSkip(false); setSheet(null); setFx(null); setGot(null);
+    xmasNovelSeStop(); xmasNovelLibStopAll(0.6);
+    lastBgm.current = 'silence'; xmasNovelBgm('silence');
+    xmasNovelWarmed.clear(); // 先に広げておいた事件簿の絵を手放して、EDの絵の場所を空ける
+    setEd({ flags: xmasNovelEdFlags(st.cur, base), n: Date.now() });
+  };
+  const endEd = () => { setEd(null); setEdGuard(true); setTimeout(() => setEdGuard(false), 600); arrive(xmasNovelStep(S, st.cur, xmasNovelSeenOf(saveRef.current))); };
   // 指で叩いて進めた時(オート・既読飛ばしは advance を直接呼ぶので鳴らない)。次の行へ進む時だけ紙をめくる音(r1126-115 追記10①)
   const tapAdvance = () => {
     if (!card && !sheet && row && !typing && row.t !== 'q' && !(saveRef.current && saveRef.current.auto) && !skip) xmasNovelPageSe();
@@ -4083,10 +4103,18 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     }
     return undefined;
   }, [mode, rowKey, typing, revealDark]);
+  // EDの曲と再生の道具は、真エンドの本文を読んでいる間に取っておく(ほかの結末では何も読まない)。既読飛ばしで通る時は、着いてから
+  const edNear = mode === 'read' && !skip && !!st && xmasNovelEdNear(S, st.scene);
+  useEffect(() => {
+    if (!edNear) return undefined;
+    const id = setTimeout(xmasNovelEdWarm, 1200);
+    return () => clearTimeout(id);
+  }, [edNear]);
+  useEffect(() => () => xmasNovelEdDrop(), []);
   // オート・スキップ(スキップは読んだ行だけ。まだ読んでいない行・問い・札で止まる)
   const autoLevel = save ? save.auto : 0;
   useEffect(() => {
-    if (mode !== 'read' || !row || sheet || typing) return undefined;
+    if (mode !== 'read' || !row || sheet || typing || ed) return undefined;
     if (card && card.kind === 'ending') return undefined;
     if (revealDark && !skip) return undefined; // 明けるのを待つ
     if (snowHere && !skip) return undefined; // 白い静寂は自分で進む
@@ -4251,7 +4279,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     if (!all && picked && !presentNarrow.some((c) => c.n === picked.key)) setPick(null); // 見えなくなった物は選び直し
   };
   return (
-    <div className="mh-nv" data-xmas-novel="read" data-xmas-novel-pov={povNow || undefined} data-scene={scene ? scene.id : ''} data-nv-pink={scene && scene.pink ? '' : undefined} data-nv-pinklook={scene && scene.pink && typeof XMAS_NOVEL_PINK_LOOK !== 'undefined' ? XMAS_NOVEL_PINK_LOOK : undefined} data-row={row ? row.id : ''} data-nv-night={ambBg && /夜|ろうそく|明け方|停電/.test(ambBg) ? '' : undefined}
+    <div className="mh-nv" data-xmas-novel="read" data-nv-ed={ed ? '' : undefined} data-xmas-novel-pov={povNow || undefined} data-scene={scene ? scene.id : ''} data-nv-pink={scene && scene.pink ? '' : undefined} data-nv-pinklook={scene && scene.pink && typeof XMAS_NOVEL_PINK_LOOK !== 'undefined' ? XMAS_NOVEL_PINK_LOOK : undefined} data-row={row ? row.id : ''} data-nv-night={ambBg && /夜|ろうそく|明け方|停電/.test(ambBg) ? '' : undefined}
       data-ax-tilt={vision.tilt || undefined} data-ax-last={axLast ? '' : undefined} data-ax-fadetext={axFadeText ? '' : undefined}>
       <div ref={stageRef} className="mh-nv-stage" onClick={tapAdvance}>
         <div className={`mh-nv-bg${sw ? ` in-${sw.kind}${sw.fast ? ' fast' : ''}` : ''}`} key={bgName || (scene ? scene.id : 'bg')} data-xmas-novel-bg={bg.tintKind || ''} data-xmas-novel-pink={scene && scene.pink ? '1' : undefined} style={bg.img ? { backgroundImage: `${bg.tint ? `${bg.tint}, ` : ''}url(${bg.img})`, backgroundPosition: bg.pos || 'center' } : { background: bg.grad }} />
@@ -4633,6 +4661,8 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
           </div>
         </div>
       )}
+      {ed && <XmasNovelEd key={ed.n} flags={ed.flags} onDone={endEd} />}
+      {edGuard && !ed && <div className="mh-nv-ed-guard" aria-hidden="true" />}
     </div>
   );
 };

@@ -101,6 +101,9 @@ check('③ ジングルは曲の口(bgmGain)を通る', /source\.connect\(bgmGai
 check('③ お知らせ・ヘルプの動画は BGM の目盛り(videoGain)', /const videoGain = \(\) => \(enabled && bgmVolumePct > 0 \? _gainFromPct\(bgmVolumePct\) : 0\)/.test(au));
 const rhythm = between(au, 'const startRhythmTrack = async', '\n  };');
 check('③ モンヒロビートの曲は独立の口(rhythmGain・本編の BGM を掛けない・上限 RHYTHM_VOLUME_MAX)', /rhythmGain\.connect\(masterOut\|\|ctx\.destination\)/.test(rhythm) && /RHYTHM_VOLUME_MAX\/100,Number\(rhythmVolumePct\)\/100/.test(rhythm) && !/bgmVolumePct|_bgmGain|bgmGain\b/.test(codeOnly(rhythm)));
+const film = between(au, 'const openFilmSong = (url', '\n  };');
+check('③ 事件簿のEDの曲は独立の口(filmGain)で、大きさは事件簿の「曲」の音量・音の切・上限1に従う', /const level = \(\) => \(enabled \? Math\.min\(1, nvBgmBase\(\) \* nvScale\('bgm'\) \* gain\) : 0\)/.test(film) && /filmGain\.gain\.value = level\(\)/.test(film)
+  && (codeOnly(film).match(/\.connect\([^)]*\)/g) || []).join() === '.connect(masterOut)' && ['setNovelVolume', 'setBgmVolume', 'setEnabled'].every((f) => /applyFilmGain\(\)/.test((new RegExp(`const ${f} = [\\s\\S]*?\\n  (?:const|\\/\\/)`).exec(au) || [''])[0])));
 const seFile = between(au, 'const playSeFileOn = async (src, fg, opts) => {', '\n  };');
 // 2026-12-22 社長「お知らせの音だけ鳴らす」: 名前を1つずつ書いた表(UI_BUS_SE)の音だけは、ボタンの口 uiBus から鳴らしてよい(ビートクエストの間は効果音の口が開いているので、表の音も seBus・r1226-341)。ほかは今までどおり seBus だけ
 const seOuts = codeOnly(seFile).match(/\.connect\([^)]*\)/g) || [];
@@ -117,6 +120,7 @@ check('③ ボタンのタップ音(uiTap)はボタンの口(uiBus)だけ', uiTa
 add('BGM', '曲の口 bgmGain', 'playBGM・fadeToBGM・fadeOutBGM・stopBGM・previewBGM', 'HOME・バトルなど本編の曲・設定の試し聞き');
 add('BGM', '曲の口 bgmGain', 'playJingle', '勝利のジングル(曲の代わりに鳴る)');
 add('BGM', '動画の音量の節(useVideoVolume)', 'videoGain', 'お知らせ・ヘルプ・モンヒロビートの紹介の動画の音(曲線は効果音と同じ 3乗・上限 1)');
+add('BGM', '事件簿のEDの曲の口 filmGain', 'openFilmSong', '事件簿の歌つきのED(大きさは曲の口と同じ決まり。前の曲を下げる動きと混ざらないよう、口だけ分ける)');
 add('効果音', 'ボタンの口 uiBus', 'uiTap', 'ボタンと画面の音 11種類(モンヒロビート中も効果音の目盛りに従う)');
 add('効果音', '効果音の口 seBus', 'playSeFile', '音のファイルの効果音');
 add('効果音', 'ボタンの口 uiBus', 'playSeFile(表 UI_BUS_SE の音だけ)', `お知らせの音 ${busNames.length}本。裏のバトルの音を消す画面でも鳴る・演奏中は鳴らない`);
@@ -133,6 +137,7 @@ const OUTS = [
   { re: /bgmGain\.connect\(masterOut\)/, why: '曲の口' },
   { re: /osc\.connect\(gain\); gain\.connect\(masterOut\)/, why: '診断の確かめ音' },
   { re: /rhythmGain\.connect\(masterOut\|\|ctx\.destination\)/, why: 'モンヒロビートの曲の口' },
+  { re: /filmGain\.connect\(masterOut\)/, why: '事件簿のEDの曲の口' },
   { re: /nvAmbBus = new Tone\.Gain\([^\n]*\)\.toDestination\(\)/, why: '事件簿の環境音の口' },
   { re: /nvClockBus = new Tone\.Gain\([^\n]*\)\.toDestination\(\)/, why: '事件簿の時計の口' },
 ];
