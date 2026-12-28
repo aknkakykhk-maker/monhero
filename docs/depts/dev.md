@@ -57,6 +57,7 @@ node tools/ctx.js brief               いまの状態
 - `monster-hero/src/parts/70-bootstrap.jsx`(開かない)
 - `monster-hero/src/parts/72-*`
 - `monster-hero/src/parts/76-*`
+- `monster-hero/src/parts/82-newyear-omikuji.jsx`
 - `monster-hero/src/parts/81-*`
 - `monster-hero/data/breeder.js`
 - `monster-hero/data/help.js`(開かない)
