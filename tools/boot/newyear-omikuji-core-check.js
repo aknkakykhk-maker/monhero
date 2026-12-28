@@ -15,7 +15,7 @@ const store = { value: undefined, broken: false, closed: false, full: false, wri
 const ctx = vm.createContext({ console, React: { useState() {}, useEffect() {} }, RHYTHM_EVENT_POINT_SHOP_OFFERS: [], isStorageWriteBlocked: () => false,
   storeGet: async (k, def) => { if (store.closed) throw new Error('閉じている'); if (store.broken) return vm.runInContext("JSON.parse('{こわれた')", ctx); return store.value === undefined ? def : JSON.parse(store.value); },
   storeSet: async (k, v) => { store.writes++; if (store.full) return false; store.value = JSON.stringify(v); return true; } });
-vm.runInContext(`${core}\nglobalThis.N={newyearFriendSend,newyearFriendRead,newyearFriendFortune,newyearMissionNote,NEWYEAR_2027,NEWYEAR_FORTUNES,newyearFortuneOf,newyearOpenAt,newyearRoll,setNewyearSaved,loadNewyearSave,drawNewyearFortune,newyearRateAt,newyearBeatCampaignAt,newyearShownGain,newyearSentMissions,get saved(){return newyearSaved}};`, ctx);
+vm.runInContext(`${core}\nglobalThis.N={newyearPaperNos,newyearRollNo,newyearPaperNoOf,newyearFriendSend,newyearFriendRead,newyearFriendFortune,newyearMissionNote,NEWYEAR_2027,NEWYEAR_FORTUNES,newyearFortuneOf,newyearOpenAt,newyearRoll,setNewyearSaved,loadNewyearSave,drawNewyearFortune,newyearRateAt,newyearBeatCampaignAt,newyearShownGain,newyearSentMissions,get saved(){return newyearSaved}};`, ctx);
 vm.runInContext(`${missions}\nglobalThis.M={missionDefsAt,normalizeMissions,missionValue,setMissionRenewMark,reconcileMonthlyMissionCompletions,DAILY_RANDOM_MAIN,WEEKLY_RANDOM_MAIN,missionWeeklyPeriod};`, ctx);
 const A = read('data/assistants.js'), N = ctx.N, M = ctx.M, at = (t) => Date.parse(`${t}+09:00`), IDS = N.NEWYEAR_FORTUNES.map((f) => f.id), T = at('2027-01-02T12:00:00');
 M.setMissionRenewMark({ at: 0, daily: '-', weekly: '-', monthly: '-' });
@@ -45,6 +45,14 @@ M.setMissionRenewMark({ at: 0, daily: '-', weekly: '-', monthly: '-' });
   check('2度目は引かず、書きもしない', r.ok && r.already && r.save.fortune === 'daikichi' && store.value === kept && store.writes === 1);
   vm.runInContext('newyearSaved=null', ctx); await N.loadNewyearSave(); check('開き直しても同じ', N.saved.fortune === 'daikichi');
   reset(); const two = await Promise.all([N.drawNewyearFortune({ now: T, rand: .01 }), N.drawNewyearFortune({ now: T, rand: .97 })]); check('続けて押しても1回', two[0].save.fortune === two[1].save.fortune && store.writes === 1);
+  // 紙の番号(r1226-391): 運勢ごとに3枚・同じ割合・運勢の結果は変えない・無い番号と知らない番号は1番目
+  const D = vm.runInNewContext(`${A.slice(A.indexOf('const NEWYEAR_2027_SHRINE'), A.indexOf('const EVENT_REPLAYS = ['))};NEWYEAR_2027_PAPERS`);
+  check('21番の運勢がデータと合う', IDS.every((id) => N.newyearPaperNos(id).length === 3 && N.newyearPaperNos(id).every((k) => D[k] && D[k].fortune === id)) && new Set(IDS.flatMap((id) => N.newyearPaperNos(id))).size === 21);
+  for (const id of IDS) { const c = {}; for (let i = 0; i < 3000; i++) { const k = N.newyearRollNo(id, i / 3000); c[k] = (c[k] || 0) + 1; } check(`${id}: 3枚とも同じ割合`, N.newyearPaperNos(id).every((k) => c[k] === 1000), c); for (const v of [0, 1, -1, NaN, undefined, .9999999]) check(`${id}: 乱数の端でも番号が出る`, N.newyearPaperNos(id).includes(N.newyearRollNo(id, v))); }
+  reset(); r = await N.drawNewyearFortune({ now: T, rand: .97, randNo: .5 }); check('番号も一緒に保存される', JSON.parse(store.value).no === 8 && N.saved.no === 8 && N.saved.known === true && JSON.stringify(Object.keys(JSON.parse(store.value)).sort()) === '["at","fortune","no","sent"]', store.value);
+  vm.runInContext('newyearSaved=null', ctx); await N.loadNewyearSave(); check('開き直しても同じ番号', N.saved.no === 8);
+  for (const v of [undefined, null, 0, 7, 99, '8', 8.5, NaN, [8], {}]) { N.setNewyearSaved({ fortune: 'daikichi', at: 1, no: v }); check(`番号 ${JSON.stringify(v)} は1番目`, N.saved.no === 1 && N.saved.known === true); }
+  for (const v of ['zzz', '"abc"', '[1,2]', '{"fortune":7,"no":8}']) { reset(); if (v === 'zzz') store.broken = true; else store.value = v; await N.loadNewyearSave(); check(`読めない人の印(${v})`, N.saved.known === false && N.saved.no === 4); N.setNewyearSaved(N.saved); check(`読めない人の印は、もう一度通しても残る(${v})`, N.saved.known === false); }
   for (const [name, set] of [['字が壊れている', { broken: true }], ['知らない運勢', { value: '{"fortune":"zzz"}' }], ['形が違う', { value: '[1,2]' }], ['文字だけ', { value: '"abc"' }]]) {
     reset(); Object.assign(store, set); const v = store.value; await N.loadNewyearSave(); r = await N.drawNewyearFortune({ now: T, rand: .97 });
     check(`${name}: 小吉で扱い、書き直さない`, N.saved && N.saved.fortune === 'shokichi' && r.already && store.writes === 0 && store.value === v, { r, w: store.writes });

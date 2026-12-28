@@ -27522,7 +27522,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const event=list.find(ev=>ev.id===eventReplay.id)||(typeof beatQuestLiveStoryOf==='function'?beatQuestLiveStoryOf(eventReplay.id):null);
         // あつを解放しているかで行を選んでから再生する(atsu:'with'/'without'・2026-10-23)。曲の切り替え(eventLineBgm)も同じ台本を見る
         // replayOnly の行(お正月のおみくじを引く場面と締め)は、回想だけに出す。本編ではおみくじの画面が受け持つ
-        const script=(event?eventScriptForPlayer(event.script,rhythmEventStorySeen):[]).filter(l=>!(l&&l.replayOnly&&(eventReplay.live||eventReplay.debug)));
+        const script=(rows=>event&&event.id===NEWYEAR_STORY_ID?newyearReplayScript(rows):rows)((event?eventScriptForPlayer(event.script,rhythmEventStorySeen):[]).filter(l=>!(l&&l.replayOnly&&(eventReplay.live||eventReplay.debug))));
         if(script.length===0) return null;
         const step=Math.max(0,Math.min(eventReplay.step,script.length-1));
         const line=script[step];

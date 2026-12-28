@@ -31,8 +31,14 @@ const newyearRoll = (rand = Math.random()) => {
   return NEWYEAR_FORTUNES[NEWYEAR_FORTUNES.length - 1].id;
 };
 
+// 紙の番号。運勢ごとに3枚(大吉 1・8・15 … 大凶 7・14・21)。文は data/assistants.js の NEWYEAR_2027_PAPERS
+const newyearPaperNos = (id) => { const n = NEWYEAR_FORTUNES.length - NEWYEAR_FORTUNES.findIndex(f => f.id === id); return [n, n + 7, n + 14]; };
+const newyearRollNo = (id, rand = Math.random()) => newyearPaperNos(id)[Math.min(2, Math.floor(Math.max(Number(rand) || 0, 0) * 3))]; // 3枚とも同じ割合
+// 番号が無い・その運勢の番号でない時は、その運勢の1番目
+const newyearPaperNoOf = (id, no) => (newyearPaperNos(id).includes(no) ? no : newyearPaperNos(id)[0]);
+
 // ---- 保存(新しいキー1つ。1度書いたら書き直さない) ----
-// { fortune: 運勢の id, at: 引いた時刻(ミリ秒), sent: 引く前に受け取り終えていたミッション(「種別:期間:id」) }
+// { fortune: 運勢の id, no: 紙の番号, at: 引いた時刻(ミリ秒), sent: 引く前に受け取り終えていたミッション(「種別:期間:id」) }
 //   値はあるのに運勢が読めない時は、小吉として扱う(書き直さない・引き直しにもしない)
 const NEWYEAR_SAVE_KEY = 'mh_newyear_2027_v1';
 let newyearSaved = null;      // 引いた結果。まだ引いていなければ null
@@ -42,8 +48,10 @@ const newyearChanged = () => newyearListeners.forEach(fn => { try { fn(); } catc
 const normalizeNewyearSave = (v) => {
   if (v === null || v === undefined) return null;
   const o = typeof v === 'object' && !Array.isArray(v) ? v : {};
+  const fortune = newyearFortuneOf(o.fortune) ? o.fortune : NEWYEAR_FORTUNE_DEFAULT;
   return {
-    fortune: newyearFortuneOf(o.fortune) ? o.fortune : NEWYEAR_FORTUNE_DEFAULT,
+    fortune, no: newyearPaperNoOf(fortune, o.no),
+    known: fortune === o.fortune && o.known !== false, // 運勢が読めたか(保存には書かない)。読めなかった人には、お話の読み直しで紙を出さない
     at: Number.isFinite(Number(o.at)) ? Number(o.at) : 0,
     sent: Array.isArray(o.sent) ? o.sent.filter(s => typeof s === 'string') : [],
   };
@@ -63,17 +71,17 @@ const loadNewyearSave = async () => { const r = await newyearReadSave(); if (r.o
 // 引く。見せる前に保存し、書けたかを読み直して確かめる。もう引いてあれば、その結果を返す(引き直さない)
 //   戻り値 { ok, save, already }。ok:false の時は何も変わっていない(もう一度押せる)
 let newyearDrawing = null;
-const drawNewyearFortune = ({ sent = [], now = Date.now(), rand = Math.random() } = {}) => {
+const drawNewyearFortune = ({ sent = [], now = Date.now(), rand = Math.random(), randNo = Math.random() } = {}) => {
   if (newyearDrawing) return newyearDrawing;
   newyearDrawing = (async () => {
     const before = await newyearReadSave();
     if (!before.ok) return { ok: false, save: null };
     if (before.value) return { ok: true, already: true, save: setNewyearSaved(before.value) };
     if (!newyearOpenAt(now) || isStorageWriteBlocked()) return { ok: false, save: null };
-    const next = { fortune: newyearRoll(rand), at: Number(now), sent: sent.filter(s => typeof s === 'string') };
+    const fortune = newyearRoll(rand), next = { fortune, no: newyearRollNo(fortune, randNo), at: Number(now), sent: sent.filter(s => typeof s === 'string') };
     if ((await storeSet(NEWYEAR_SAVE_KEY, next, false)) === false) return { ok: false, save: null };
     const after = await newyearReadSave();
-    if (!after.ok || !after.value || after.value.fortune !== next.fortune) return { ok: false, save: null };
+    if (!after.ok || !after.value || after.value.fortune !== next.fortune || after.value.no !== next.no) return { ok: false, save: null };
     return { ok: true, already: false, save: setNewyearSaved(after.value) };
   })().catch(() => ({ ok: false, save: null })).finally(() => { newyearDrawing = null; });
   return newyearDrawing;
