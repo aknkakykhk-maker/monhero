@@ -16,7 +16,7 @@ const BEAT_QUEST_FALL_UP = 0.14, BEAT_QUEST_FALL_LEAN = 0.26; // 光の玉が浮
 // 舞台(56-monsuc-boutfx-stage.jsx の opt.tip)へ渡す姿勢。p = いまの姿勢・q = 傾き始めてからの ms・h = 体の高さ・T = beatQuestFallPlan・no = 何体目か。体と武器は1つの姿勢で動く
 const beatQuestFallPose = (p, q0, h, T, no = 0) => {
   const q = q0 - no * T.gap; if (!(q > 0)) return p; const n = (v, d) => (Number.isFinite(v) ? v : d), u = msxEz(msxPr(q, 0, T.tilt)), b = msxBk(msxPr(q, 0, T.tilt)), v = (q - T.go) / T.fade, k = 1 - msxEz(msxPr(v, 0.22, 0.24)), up = msxEz(msxPr(v, 0.3, 0.28)) * BEAT_QUEST_FALL_UP * h, r = n(p.r, 0) * (1 - u) - BEAT_QUEST_FALL_LEAN * b, away = (1 - k) * h / 2, z = Math.max(0.001, k), one = (s) => (1 + (n(s, 1) - 1) * (1 - u)) * z;
-  return { ...p, x: n(p.x, 0) * (1 - u) + Math.sin(r) * away, y: n(p.y, 0) * (1 - u) + h * 0.045 * b * k - Math.cos(r) * away - up, r, spin: n(p.spin, 0) * (1 - u), sx: one(p.sx), sy: one(p.sy), ink: BEAT_QUEST_FALL_INK[no % 3], lit: msxPr(v, 0, 0.1) /* 塗りかけの間は体が透けて見えるので、短く */, a: k > 0.02 ? n(p.a, 1) : 0, sh: k };
+  return { ...p, x: n(p.x, 0) * (1 - u) + Math.sin(r) * away, y: n(p.y, 0) * (1 - u) + h * 0.045 * b * k - Math.cos(r) * away - up, r, spin: n(p.spin, 0) * (1 - u), sx: one(p.sx), sy: one(p.sy), ink: BEAT_QUEST_FALL_INK[no % 3], lit: v >= 0 ? 1 : 0 /* 塗りかけは体が透けて見えるので、一瞬で光に変わる */, a: k > 0.02 ? n(p.a, 1) : 0, sh: k };
 };
 // 手前の子(A0)が、倒れる順を待つ間と、倒れずに立っている間の姿勢。技の受け方の動きは場面の長さの分しか無く、延ばした間に続きを出すと体が回るので、立ち姿へ戻して息だけさせる
 const beatQuestFallRest = (p, q) => {
