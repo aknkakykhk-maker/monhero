@@ -1,0 +1,13 @@
+// 古い Android(Chrome 96)のまね。playwright で開く全部の画面で、どの JS より先に新しい書き方を消す
+const pw = require('/home/user/monhero/tools/node_modules/playwright');
+const SHIM = () => {
+  for (const C of [CanvasRenderingContext2D, Path2D, window.OffscreenCanvasRenderingContext2D]) if (C) { delete C.prototype.roundRect; delete C.prototype.createConicGradient; }
+  for (const k of ['findLast', 'findLastIndex', 'toSorted', 'toReversed', 'toSpliced', 'with']) delete Array.prototype[k];
+  delete window.structuredClone; delete Object.groupBy; delete Element.prototype.checkVisibility; delete Document.prototype.startViewTransition;
+  for (const [P, ks] of [[Document.prototype, ['querySelector', 'querySelectorAll']], [DocumentFragment.prototype, ['querySelector', 'querySelectorAll']], [Element.prototype, ['querySelector', 'querySelectorAll', 'closest', 'matches']]]) for (const k of ks) { const f = P[k]; P[k] = function (s) { if (String(s).includes(':has(')) throw new DOMException(`'${s}' is not a valid selector (old shim)`, 'SyntaxError'); return f.apply(this, arguments); }; }
+  window.__oldShim = true;
+};
+const launch = pw.chromium.launch.bind(pw.chromium);
+pw.chromium.launch = async (...a) => { const b = await launch(...a), nc = b.newContext.bind(b), np = b.newPage.bind(b);
+  b.newContext = async (...x) => { const c = await nc(...x); await c.addInitScript(SHIM); return c; };
+  b.newPage = async (...x) => { const p = await np(...x); await p.addInitScript(SHIM); return p; }; return b; };

@@ -1,0 +1,19 @@
+import json,glob,os
+S='@S@/dump/'
+for f in sorted(glob.glob(S+'mm-*.json')):
+  g=f.split('mm-')[1][:-5];h=S+'m76-'+g+'.json'
+  if not os.path.exists(h):continue
+  a,b=json.load(open(f)),json.load(open(h));tot=0
+  for k in a:
+    if k.startswith('css') or k.startswith('残り'):
+      continue
+    A={x[0]:x[1:] for x in a[k]};B={x[0]:x[1:] for x in b.get(k,[])};d=[]
+    for n in A:
+      if n not in B:d.append('-'+n)
+      elif max(abs(p-q) for p,q in zip(A[n],B[n]))>1:d.append(f'{n} {A[n]}→{B[n]}')
+    d+=['+'+n for n in B if n not in A];tot+=1
+    if d or not A:print(f'  {g} {k}: 部品{len(A)} 違い{len(d)}',' | '.join(d[:3])[:330])
+  print(g,'比べた',tot)
+  if g=='other':
+    for t,z in(('main',a),('枝',b)):
+      c0=z['css0'][0][0];print(t,'元',c0,'中(違う物)',[k for k in z if k.startswith('css中') and z[k][0][0]!=c0],'後(違う物)',[k for k in z if k.startswith('css後') and z[k][0][0]!=c0],'残り',sum(z[k][0][0] for k in z if k.startswith('残り')))

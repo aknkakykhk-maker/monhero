@@ -1,0 +1,29 @@
+const S='@S@';
+require(S+'/@W@/tools/mode/lib/beat-quest-battle-page.js')(async({page,ev,must})=>{
+ await page.waitForTimeout(500);
+ const r=await ev(async()=>{const out=[],B=BEAT_QUEST_GEAR_BAG;await B.ready();const s0=BEAT_QUEST_STORE.get(),keys=s0.party.members.map(beatQuestMemberKey);out.push(['隊',keys.join(),'袋',!!B.get()]);
+  let seed=7;const rnd=()=>(seed=(seed*1103515245+12345)&0x7fffffff)/0x7fffffff,pick=a=>a[Math.floor(rnd()*a.length)];
+  const qb=Object.keys(BEAT_QUEST_GEAR_BY_ID),db=['monol_mirror','stone_pendant'];
+  const res={trials:0,wrote:0,othersChanged:0,dungeonChanged:0,gearChanged:0,worse:0,notIdem:0,emptied:0,dup:0,dLost:0,saveMismatch:0,ms:[],healer:0,up:0,noteq:0};
+  for(let t=0;t<14;t++){const N=t<4?120:30,items=[];for(let i=0;i<N;i++){const d=rnd()<.15;items.push({uid:`t${t}x${i}`,base:d?db[0]:pick(qb),from:d?'dungeon':'quest',...(d?{rarity:pick(['N','R','L'])}:{})})}
+   const gear=beatGearNormalize({items,mats:{shard:5,stone:3,soul:1}}),free=gear.items.slice(),quest={},dungeon={};
+   for(const k of [...keys,'Pixie'])for(const sl of BEAT_GEAR_SLOT_IDS)if(sl!=='weapon'&&rnd()<.6){const c=free.filter(x=>beatGearSlotOf(x)===sl);if(c.length){const it=pick(c);free.splice(free.indexOf(it),1);(quest[k]=quest[k]||{})[sl]=it.uid}}
+   for(const sl of BEAT_GEAR_SLOT_IDS){const c=gear.items.filter(x=>x.from==='dungeon'&&beatGearSlotOf(x)===sl);if(c.length)dungeon[sl]=c[0].uid}
+   const cur=B.get(),lo=beatGearNormalizeLoadout({...cur.loadout,quest,dungeon:Object.keys(dungeon).length?{...(cur.loadout.dungeon||{}),...dungeon}:cur.loadout.dungeon},gear);
+   const w=await B.apply((c0)=>({gear:{items:gear.items,mats:gear.mats},loadout:lo,codex:c0.codex}));if(!w){out.push(['書けない',t]);continue}
+   await BEAT_QUEST_STORE.update(()=>({ui:BEAT_QUEST_STORE.get().ui}));res.trials++;
+   for(const key of keys){const a=JSON.parse(JSON.stringify(B.get())),st=BEAT_QUEST_STORE.get(),f=beatQuestAutoForce(st,key);const val=(c)=>f({common:c});const v0=val(a);
+    const p=performance.now(),ok=await beatQuestEquipAuto5(key);res.ms.push(Math.round(performance.now()-p));const b=JSON.parse(JSON.stringify(B.get())),v1=val(b);if(ok)res.wrote++;if(v1<v0){res.worse++;out.push(['下がった',t,key,v0,v1,JSON.stringify(a.loadout.quest[key]),JSON.stringify(b.loadout.quest[key])])}if(v1>v0)res.up++;
+    const oth=c=>JSON.stringify(Object.entries(c.loadout.quest).filter(([k])=>k!==key).sort());if(oth(a)!==oth(b))res.othersChanged++;if(JSON.stringify(a.loadout.dungeon)!==JSON.stringify(b.loadout.dungeon))res.dungeonChanged++;
+    const g=c=>JSON.stringify(c.gear.items.map(x=>[x.uid,x.base,x.from,x.rarity,x.plus,x.lock]).sort());if(g(a)!==g(b))res.gearChanged++;
+    const A=a.loadout.quest[key]||{},C=b.loadout.quest[key]||{};for(const sl of BEAT_GEAR_SLOT_IDS)if(A[sl]&&!C[sl])res.emptied++;
+    const all=Object.values(b.loadout.quest).flatMap(x=>Object.values(x));if(new Set(all).size!==all.length)res.dup++;
+    if(Object.values(C).some(u=>{const it=b.gear.items.find(x=>x.uid===u);return it&&it.base==='heal_flower'}))res.healer++;
+    await beatQuestEquipAuto5(key);if(JSON.stringify(B.get().loadout.quest[key])!==JSON.stringify(b.loadout.quest[key])){res.notIdem++;const v2=val(B.get());out.push(['2回目で替わる',t,key,v1,v2])}
+    const raw=JSON.parse(localStorage.getItem('mh_beat_quest_bag_loadout_v2')||'null');const q=raw&&(raw.quest||raw.v&&raw.v.quest);if(q&&JSON.stringify(Object.entries(q[key]||{}).sort())!==JSON.stringify(Object.entries(B.get().loadout.quest[key]||{}).sort()))res.saveMismatch++;
+    // 各枠を1つだけ替えて、まだ伸びる物が残っていないか
+    const now=B.get(),used=new Set(Object.entries(now.loadout.quest).filter(([k])=>k!==key).flatMap(([,v])=>Object.values(v)));if(N===30)for(const it of now.gear.items){if(it.from!=='quest'||used.has(it.uid))continue;const sl=beatGearSlotOf(it);if(sl==='weapon')continue;const v=val({...now,loadout:{...now.loadout,quest:{...now.loadout.quest,[key]:{...(now.loadout.quest[key]||{}),[sl]:it.uid}}}});if(v>val(now)+0.001){res.noteq++;break}}
+   }}
+  res.msMax=Math.max(...res.ms);res.msMed=res.ms.sort((a,b)=>a-b)[res.ms.length>>1];delete res.ms;out.push(['結果',JSON.stringify(res)]);return out});
+ for(const x of r)console.log(...x);must(true,'終わり');
+});

@@ -1,0 +1,24 @@
+# 担当の検査を写して、ふつうの縦・横の部品の場所を書き出す形にする
+import sys,re
+S='@S@'
+import subprocess
+src=subprocess.check_output(['git','-C','/home/user/monhero','show','cdb223612e1cf9ed6856912ac82868eab903334c:tools/mode/beat-quest-turned-same-check.js']).decode()
+i=src.index("  let no = 0;\n  for (const [name, go, win"); 
+new='''  const OUT = {}, SZ = [[375,553],[390,664],[667,331],[568,320]];
+  if (group === 'other') {
+    const css = () => ev(() => { const t = document.getElementById('mh-anim-style').textContent; let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return t.length + ':' + h; }); OUT.css0 = [[await css()]];
+    for (const id of ['tactics_intro', 'bq_ch1_ep5_start']) for (const [w, h] of SZ) for (const rot of (w > h ? [false, true] : [false])) {
+      await turn(w, h, rot); await ev((x) => window.mhBeatQuestPlayStory(x), id); await page.waitForTimeout(1200);
+      for (let k = 0; k < 2; k++) { OUT[`${id} ${w}x${h}${rot ? ' 回し' : ''} ${k}`] = await settled(); if (SHOTS) { require('fs').mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: `${SHOTS}/${id}-${w}x${h}${rot ? '-rot' : ''}-${k}.png` }); } await ev(() => { const s = document.querySelector('[data-event-story]'); [...(s ? s.querySelectorAll('button') : [])].find((b) => /次へ/.test(b.innerText))?.click(); }); await page.waitForTimeout(700); }
+      OUT[`css中 ${id} ${w}x${h}${rot}`] = [[await css()]];
+      await ev(() => { const s = document.querySelector('[data-event-story]'); [...(s ? s.querySelectorAll('button') : [])].find((b) => /スキップ|閉じる/.test(b.innerText))?.click(); }); await page.waitForTimeout(700); OUT[`css後 ${id} ${w}x${h}${rot}`] = [[await css()]]; OUT[`残り ${id} ${w}x${h}${rot}`] = [[await ev(() => document.querySelectorAll('[data-event-story]').length)]];
+    }
+  } else for (const [name, go, win, again = go, need] of GROUPS[group]) { await walk(name, go);
+    for (const [w, h] of SZ) { await turn(w, h, false); if (win) await walk(name, [win === 1 ? 't:閉じる' : win, again].flat()); OUT[`${name} ${w}x${h}`] = await settled(); }
+    await turn(844, 390, false); if (win) await walk(name, [win === 1 ? 't:閉じる' : win, again].flat()); }
+  require('fs').writeFileSync(process.env.DUMP, JSON.stringify(OUT)); must(true, group + ' ' + Object.keys(OUT).length);
+});
+'''
+s=src[:i]+new
+s=s.replace("if (!process.env.BQ_SAME_GROUP) {","GROUPS.other=[];\nif (!process.env.BQ_SAME_GROUP) {")
+for w in('mm','m76'): open(f'{S}/{w}/tools/mode/zz-dump.js','w').write(s)
