@@ -73,12 +73,14 @@ const open = (data, closed = () => false) => {
   check('そのあとは、ふつうに保存できる', await s.storeSet('mh_owned_items', { a: 1 }) && s.map.get('mh_owned_items') === '{"a":1}' && (await s.storeGet('mh_owned_items', {})).a === 1);
 
   s = open({ mh_owned_items: '{こわれた' }); await s.storeGet('mh_owned_items', {});
-  check('元の文字を残せた時だけ「残します」と言える', await s.keepUnreadableSave() === true && s.map.get('mh_corrupt_mh_owned_items_v1') === '{こわれた');
+  check('元の文字を残せた時だけ「残します」と言える', await s.keepUnreadableSave() === 'kept' && s.map.get('mh_corrupt_mh_owned_items_v1') === '{こわれた');
   let full = false;
   s = open({ mh_owned_items: '{こわれた', mh_corrupt_mh_owned_items_v1: '{まえの' }, (k) => full && k.endsWith('_last_v1')); await s.storeGet('mh_owned_items', {}); full = true;
-  check('残せない時は「残します」と言わない', await s.keepUnreadableSave() === false);
+  check('残せない時は「残せませんでした」と言う', await s.keepUnreadableSave() === 'lost');
   s = open({ mh_gold: '500' }, (k) => k === 'mh_gold'); await s.storeGet('mh_gold', 0);
-  check('保存の場所が開かない時も「残します」と言わない', await s.keepUnreadableSave() === false);
+  check('保存の場所が開かない時は「残します」とも「保存されます」とも言わない', await s.keepUnreadableSave() === 'shut');
+  const ui = fs.readFileSync(path.join(__dirname, '..', '..', 'monster-hero', 'src', 'parts', '41-cloud-backup-ui.jsx'), 'utf8');
+  check('窓の文は、本当の動きに合わせて替える', /kept === 'shut' \? 'いまは端末に保存できないので、[^']*' : 'そのあとの進みは、この端末に保存されます。'/.test(ui) && /kept !== 'shut' && [^\n]*kept === 'kept' \? '[^']*この端末に残します。' : '[^']*残せませんでした。[^']*'/.test(ui));
 
   let shut = true;
   s = open({ mh_gold: '500' }, (k) => shut && k === 'mh_gold');
