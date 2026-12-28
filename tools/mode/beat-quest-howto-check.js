@@ -12,6 +12,13 @@ ok('項目を全部読めた', rows.length === (table.match(/\{ id: /g) || []).l
 // 「1つ・2体・3体・2本・1ラウンド・1日」は数え方の言葉。倍率・割合・量・話の番号は、値から作る
 const raw = rows.filter((r) => /\d/.test(r.text.replace(/\$\{[^}]*\}/g, '').replace(/[1-3](つ|体|本|ラウンド|日)/g, ''))).map((r) => r.name); ok('文に、値から出していない数字が無い', !raw.length, raw.join());
 const NEED = ['tap', 'hold', 'slide', 'flick', 'sky', 'judge', 'order', 'pred', 'guard', 'crit', 'guts', 'el', 'ex', 'help', 'weak', 'brace', 'hate', 'exp', 'loot', 'force', 'arm', 'rank', 'techs', 'forge', 'train', 'lap']; ok('案内で教える仕組みが、全部ある', NEED.every((k) => rows.some((r) => r.id === k)), NEED.filter((k) => !rows.some((r) => r.id === k)).join());
+// 「遊び方」の項目ごとに、遊んでいる間に教える所(段の表の id・演奏の頭の説明の id・窓)がある。教わらないまま進む仕組みを作らない(r1226-344)
+{ const guide = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/39-beat-quest-guide.jsx'), 'utf8'), quest = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/80-screen-rhythm-quest.jsx'), 'utf8');
+  const ids = new Set([...guide.matchAll(/\{ id: '([a-z0-9-]+)'/g)].map((m) => m[1])), cap = Number((/seen\)\]\.slice\(0, (\d+)\)/.exec(guide) || [])[1]) || 0; ok('見た印の上限が、段の数の2倍より多い', cap > ids.size * 2, `${cap} / ${ids.size}`);
+  const TEACH = { tap: 'ep1-notes', judge: 'judge', order: 'ep2-order', pred: 'b1-dmg', brace: 'brace', guard: 'b2-go', crit: 'crit', guts: 'ep2-guts', el: 'element', ex: 'b3-ex', help: 'ep2-gift', weak: 'weaken', hate: 'hate', exp: 'ep1-exp', loot: 'drops', force: 'map-rec', arm: 'b3-arm', rank: 'rank', techs: 'ep3-techs', lap: 'lap' };
+  const live = (id) => { const line = guide.split('\n').find((x) => x.includes(`{ id: '${id}',`)); return !!line && !/when: \(\) => false/.test(line); }, by = { hold: /hold:|'hold'/, slide: /slide:|'slide'/, flick: /flick:|'flick'/, sky: /sky:|'sky'/ };
+  const none = rows.map((r) => r.id).filter((k) => !(TEACH[k] ? live(TEACH[k]) : by[k] ? by[k].test(guide) : k === 'forge' ? /\['強化', 'forge'/.test(quest) : k === 'train' ? quest.includes("'data-beat-quest-train-intro'") : false));
+  ok('「遊び方」の全部の項目に、遊んでいる間に教える所がある', !none.length, none.join()); }
 ok('用語: 共有経験値・ボス・モンスター(「共通経験値」「主」「子」を使わない)', !/共通経験値|山場|の子|この子/.test(table));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg' }, seeds = require('../boot/quiet-boot-seed');
 (async () => {
@@ -21,7 +28,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
   await new Promise((r) => server.listen(0, r)); const url = `http://localhost:${server.address().port}/monster-hero/index.html`;
   const browser = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}); if (OUT) fs.mkdirSync(OUT, { recursive: true });
   const one = async (W, H) => {
-    const page = await (await browser.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, serviceWorkers: 'block' })).newPage(), errors = [], T = `${W}x${H}`; page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
+    const page = await (await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: OUT ? 2 : 1, hasTouch: true, isMobile: true, serviceWorkers: 'block' })).newPage(), errors = [], T = `${W}x${H}`; page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
     await page.route(/supabase\.co|functions\/v1/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
     await page.route(/monster-hero\/.*\.js(\?|$)/, async (route) => { const res = await route.fetch(); let body = await res.text(); const a = 'const BEAT_QUEST_RELEASE = false;'; if (body.includes(a)) body = body.replace(a, 'const BEAT_QUEST_RELEASE = true;'); await route.fulfill({ response: res, body }); }); // 公開の印は、このブラウザに配る JS の中だけ真にする
     await page.addInitScript(() => { window.__mhBeatQuestSkipOpening = true; const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -54,6 +61,10 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     await page.evaluate(async () => { const members = [{ sp: 'Mocchi', exp: 0 }], boss = beatQuestStoryBossOf(2), b = beatQuestTurnStart({ party: { members }, boss, tier: 1, equip: null, progression: true, ch: 1 }); b.run = { step: 2, foes: beatQuestRunPlan({ party: { members }, boss, seed: 11 }), exp: 0, bossDealt: 0, ended: false, gained: 0, seed: 11, story: 2, ch: 1 }; BEAT_QUEST_BOSS_SEEN.key = '11|2|0'; await BEAT_QUEST_STORE.update(() => ({ battle: b })); });
     await page.waitForSelector('.bqv-mast', { timeout: 20000 }); await page.waitForTimeout(800); await open('戦い'); await pic('戦い-mado');
     await page.locator('[data-beat-quest-howto] .mh-msheet-ft button').click(); await page.waitForTimeout(200); ok(`${T} 戦い: 閉じると、戦いの続きのまま`, await page.evaluate(() => !document.querySelector('[data-beat-quest-howto]') && !!document.querySelector('.bqv-mast') && !BEAT_QUEST_STORE.get().battle.over));
+    // 案内をやめた人の「案内を始める」: 今の画面に教える物が無くても、いつ出るかを1文で返す
+    await page.evaluate(() => beatQuestGuideStop(true)); await open('案内をやめた人'); await page.waitForSelector('[data-beat-quest-guide-again]', { timeout: 5000 }); await page.locator('[data-beat-quest-guide-again]').click(); await page.waitForTimeout(700); await pic('始める');
+    const again = await page.evaluate(() => { const n = document.querySelector('[data-beat-quest-guide-again-note]'), r = n && n.getBoundingClientRect(), b = [...document.querySelectorAll('[data-beat-quest-howto] .mh-msheet-ft button')], q = r && b[0] && b[0].getBoundingClientRect(); return { text: n ? n.innerText.replace(/\s/g, '') : '', cut: !r || n.scrollWidth > n.clientWidth + 1 || r.left < 0 || r.right > innerWidth || r.bottom > innerHeight || (q && Math.min(r.right, q.right) - Math.max(r.left, q.left) > 1), over: !!document.querySelector('[data-beat-quest-coach]'), stop: beatQuestGuideCache.stop, n: b.length }; });
+    ok(`${T}: 「案内を始める」を押すと、次に出る事を1文で返す`, again.text === '次に教わる所で案内が出ます' && !again.cut && !again.stop && again.n === 1, JSON.stringify(again)); ok(`${T}: 窓を開いている間は、案内を重ねない`, !again.over); await page.locator('[data-beat-quest-howto] .mh-msheet-ft button').click(); await page.waitForTimeout(200);
     ok(`${T}: 画面のエラーが無い`, !errors.length, errors.slice(0, 2).join(' / ')); await page.close();
   };
   try { for (const r of await Promise.allSettled([[390, 844], [320, 568], [844, 390]].map(([w, h]) => one(w, h)))) if (r.status === 'rejected') ok('画面を最後まで通せる', false, String(r.reason).slice(0, 400)); } finally { await browser.close(); server.close(); }

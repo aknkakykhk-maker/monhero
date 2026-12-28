@@ -153,7 +153,7 @@ const BeatQuestFoePuppet = ({ art, kind, hot, mode, onReady }) => {
 const BEAT_QUEST_BRACE_STAMP = [{ opacity: 0, transform: 'translate(-50%,-50%) scale(1.9) rotate(-5deg)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(.94) rotate(-3deg)', offset: 0.45, easing: 'ease-out' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1) rotate(-3deg)' }]; // 「受け止めた！」の出方
 // 大技の構えに入った時の、力をためる音(戦いの画面で、その番に1回だけ)
 const BEAT_QUEST_BRACE_SE = { key: '', file: 'audio/se-raid-charge.mp3', db: -7 };
-const useBeatQuestBraceSe = (on, key) => React.useEffect(() => { if (!on || BEAT_QUEST_BRACE_SE.key === key) return; BEAT_QUEST_BRACE_SE.key = key; if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') Audio_.fgPlaySeFile(BEAT_QUEST_BRACE_SE.file, { db: BEAT_QUEST_BRACE_SE.db, now: true }); }, [on, key]);
+const useBeatQuestBraceSe = (on, key) => React.useEffect(() => { if (!on || BEAT_QUEST_BRACE_SE.key === key) return; BEAT_QUEST_BRACE_SE.key = key; if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') Audio_.fgPlaySeFile(BEAT_QUEST_BRACE_SE.file, { db: BEAT_QUEST_BRACE_SE.db, now: true, wanted: beatQuestSeSoon() /* 遅い回線で、数秒あとに鳴らさない */ }); }, [on, key]);
 // 大技を弾き返されたボスの動き(試合の舞台の、技を出した側の姿勢に重ねる)。q … 当たってからのミリ秒・h … 体の高さ・d … 後ろの向き。はじかれて跳ね、後ろへ大きくのけぞり、ふらついたまま残る
 const BEAT_QUEST_BRACE_REEL = Object.freeze({ at: 240, mark: 760, end: 2250, short: 1500, se: [[240, 'audio/se-mb-p-clang.mp3', -4], [250, 'audio/se-mb-guard-hit.mp3', -3], [570, 'audio/se-bq-low-2.mp3', -6], [760, 'audio/se-mb-p-crack.mp3', -4], [800, 'audio/se-mb-p-glass-break.mp3', -7]] });
 const beatQuestBraceReel = (p, q, h, d) => {
