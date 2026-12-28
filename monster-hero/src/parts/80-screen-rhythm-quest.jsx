@@ -145,7 +145,7 @@ const beatQuestSaveReplay = async (io) => {
   }
   if (bag && !beatQuestBagIs(now, bag.mark)) return beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null); // 袋を書く前に落ちた: 何も始まっていないので印だけ捨てる
   if (bag && BEAT_QUEST_GEAR_BAG.armorState() !== 'broken' && !(await io.bag.write({ gear: now.gear, loadout: bag.loadout, codex: bag.codex, bare: false }))) return false; // 品と素材は入っている。着け方と図鑑の残りを書く(書けなければ印は残す。段の控えが読めない間は袋を書かず、控えの側に任せる)
-  const allowed = new Set(Object.values(BEAT_QUEST_SAVE_KEYS));
+  const allowed = new Set([...Object.values(BEAT_QUEST_SAVE_KEYS), ...(typeof BEAT_QUEST_RESUME_KEY === 'string' ? [BEAT_QUEST_RESUME_KEY] : [])]);
   for (const [k, v] of Object.entries(tx.set)) if (allowed.has(k) && !(await beatQuestSaveOne(io, k, v))) return false; // 書けなければ印は残す
   await beatQuestSaveOne(io, BEAT_QUEST_TX_KEY, null);
   return true;
@@ -446,7 +446,8 @@ const BEAT_QUEST_STORE = (() => {
         const raw = tavern ? Object.fromEntries(await Promise.all(beatQuestTavernTxKeys().map(async k => [k,await beatQuestTavernStorage.get(k)]))) : null;
         // 付け替えの時だけ、同じ保存の列で持ち物と現在の付け方を確かめる。
         const bag = readStoryEquip ? await BEAT_QUEST_GEAR_BAG.ready() : null;
-        const before = readStoryEquip ? { ...state, storyEquipRaw: await beatQuestReadStoryEquipRaw(BEAT_QUEST_STORY_EQUIP_KEY) } : state;
+        const due = (x) => typeof beatQuestResumeDue === 'function' && beatQuestResumeDue(x); let rec = due(state.battle) ? await BEAT_QUEST_RESUME.fresh() : undefined; // 話の続きの記録(39-beat-quest-resume.jsx)
+        const before = readStoryEquip ? { ...state, storyEquipRaw: await beatQuestReadStoryEquipRaw(BEAT_QUEST_STORY_EQUIP_KEY) } : rec !== undefined ? { ...state, resumeRec: rec } : state;
         let patch = tavern ? await fn(before,raw) : fn(before, bag);
         if (!patch) return false;
         if (!tavern && state.trainBroken) patch = { trainDaily: state.trainDaily, ...patch, trainBroken: false };
@@ -482,7 +483,21 @@ const BEAT_QUEST_STORE = (() => {
         const saveVal = (f, v, arms = before.arms) => (f === 'weapons' ? beatQuestWeaponsForSave(v, state.wkeep) : f === 'arms' ? beatQuestArmsForSave(v) : f === 'farm' ? beatQuestFarmForSave(v) : f === 'armWield' ? beatQuestArmWieldForSave(v, state.armWieldRaw, arms) : v);
         const writes = Object.entries(BEAT_QUEST_SAVE_KEYS).filter(([f]) => f in patch && !(gcPatch && f in gcPatch)).map(([f, k]) => [k, saveVal(f, patch[f], patch.arms || before.arms), saveVal(f, before[f])]);
         if (!tavern && !(await canWrite(writes.map(([k]) => k)))) { emit(); return false; }
-        if (tavern) {
+        // 続きの記録も、この更新で増えた物と同じ1回の保存で書く。ほかに書く物が無い時は、書けなくても遊びを止めない
+        let resume = null;
+        if (!tavern && due(patch.battle)) {
+          if (rec === undefined) rec = await BEAT_QUEST_RESUME.fresh();
+          const party = beatQuestFieldParty(patch.party || state.party, patch.starter || state.starter), next = beatQuestResumeNext(patch.battle, party, rec);
+          if (next !== undefined && JSON.stringify(next) !== JSON.stringify(rec)) resume = [BEAT_QUEST_RESUME_KEY, next, rec];
+        }
+        if (resume && !writes.length && !bagMove) await BEAT_QUEST_RESUME.join(() => beatQuestSaveOne(io, resume[0], resume[1]));
+        else if (resume) {
+          let ok = await BEAT_QUEST_RESUME.join(async () => await beatQuestSaveKeys([...writes, resume], io, bagMove));
+          // 進みの保存は、続きの記録だけが書けない時にも止めない。戦利品を決める時は、両方書けた時だけ進む
+          if (!ok && !beatQuestResumeWait(state.battle?.run || {}) && !(await beatQuestTxLeft(io))) ok = await beatQuestSaveKeys(writes, io, bagMove);
+          if (!ok) { emit(); return false; }
+        }
+        else if (tavern) {
           const outcome = await beatQuestTavernSave(beatQuestTavernStorage,writes,raw);
           if (outcome !== 'saved') {
             if (outcome === 'pending') state = { ...state, tavernPending: true };
@@ -502,7 +517,6 @@ const BEAT_QUEST_STORE = (() => {
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };
 })();
-if (typeof beatQuestResumeWatch === 'function') BEAT_QUEST_STORE.subscribe(beatQuestResumeWatch); // 途中で閉じた時の続き(39-beat-quest-resume.jsx)
 // 演奏から戻る時は、画面を替える前に記録を読み終える。替えてから読むと、演奏と戦いの間に「記録を読み込んでいます」の画面が一瞬はさまる(2026-12-27)。
 //   読むのは今までと同じ1回で、順番も同じ(演奏の成績を書いた後)。読めなかった時・長くかかる時は、今までどおり画面を替えて、読み込み中か読めなかった知らせを出す
 const BEAT_QUEST_RETURN = { ready: 0, busy: false }, BEAT_QUEST_RETURN_WAIT_MS = 2500;
@@ -651,6 +665,7 @@ const beatQuestRunAdvance = () => beatQuestCut({ foe: beatQuestCutNextFoe(BEAT_Q
 const beatQuestTakeDrop = (baseId, index, seed) => BEAT_QUEST_STORE.update((s) => {
   const b = s.battle; const run = b && b.run;
   if (run && !beatQuestRunDropGuard(run, index, seed)) return null;
+  if (typeof beatQuestResumeChosen === 'function' && beatQuestResumeChosen(s.resumeRec, b)) return { battle: { ...b, run: beatQuestRunDropDone(run, 'skip') } }; // 記録の上で決め終えた戦い。次へ進むだけ
   // 倒した敵の専用武器(段4)。武器の持ち物が読めた時(wok)だけ・いっぱい(BEAT_QUEST_WEAPON_BAG_MAX)なら受け取らない
   if (typeof beatQuestIsWeaponDrop === 'function' && beatQuestIsWeaponDrop(baseId)) {
     if (!run || !Array.isArray(run.drop) || !run.drop.includes(baseId) || run.dropTaken || !s.wok) return null;
