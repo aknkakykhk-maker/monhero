@@ -3064,13 +3064,14 @@ body[data-bq-scene-over] [data-beat-quest-coach]:not([data-hold]) :is(.mhbq-coac
  .bqv-camp .bqk:not(.bqv-wide) .bqv-cast-figure.now img{scale:1.1;transform-origin:50% 100%}
 }
 @container bqcamp (max-height:655px){.bqv-camp .bqk .bqv-foe .bqv-bar{height:11px}.bqv-camp .bqk .bqv-pbox b{font-size:16px}.bqv-camp .bqk .bqv-num b{font-size:13px}.bqv-camp .bqk .bqv-g .bqv-bar[data-beat-quest-mem-hp]{height:9px}.bqv-camp .bqk .bqv-g .lb b{font-size:11px}.bqv-camp .bqk .bqv-next .pd em:not(.aim){font-size:12px}.bqv-camp .bqk .bqv-cast-figure.now{z-index:1}.bqv-camp .bqk .bqv-pbox,.bqv-camp .bqk .bqv-next{padding-block:1px}}
+@container bqcamp (min-width:341px) and (max-width:374px) and (max-aspect-ratio:1/1){.bqv-camp .bqv-mast [data-screen-title]{font-size:17px;letter-spacing:-.02em}} /* 幅360: 見出しの「ビートクエスト」を切らない */
 /* 縦の低い画面(高さ745まで。iPhone を Safari で開いた 390x664・430x740 も入る): 技を選ぶ間も、敵・味方・次の大技の予告が見える高さを戦場に残す。隊の札は「ライフとガッツ」を1行に、「ガッツをためる(何もしない)」は決めるボタンと同じ段に置く */
 @container bqcamp (max-width:440px) and (max-height:745px){
- .bqp-main:not(.bqp-wide) .bqp-mem{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;padding:3px 6px 1px}
+ .bqp-main:not(.bqp-wide) .bqp-mem{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;padding:3px 6px 4px}
  .bqp-main:not(.bqp-wide) .bqp-mem>*{grid-column:1/-1}
  .bqp-main:not(.bqp-wide) .bqp-mem>.lf{grid-column:1;grid-row:2;height:15px}.bqp-main:not(.bqp-wide) .bqp-mem>.lf small{display:none}
  .bqv-camp .bqp-main:not(.bqp-wide) .bqp-mem>.gt{grid-column:2;grid-row:2;height:15px;gap:2px}.bqv-camp .bqp-main:not(.bqp-wide) .bqp-mem>.gt .bqv-bar{display:none}
- .bqp-main:not(.bqp-wide) .bqp-mem .marks{min-height:11px;line-height:11px}
+ .bqp-main:not(.bqp-wide) .bqp-mem .marks{min-height:12px;line-height:12px;margin-top:-3px} /* ヘイトの字を、隊の札の金のふちにかけない */
  .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>.bqv-techs){display:grid;grid-template-columns:44px 107px minmax(0,1fr);gap:4px;align-content:start}
  .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel>:is(.bqv-techs,.bqv-options):not(.x){display:contents}
  .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>.bqv-techs)>*{grid-column:1/-1}
