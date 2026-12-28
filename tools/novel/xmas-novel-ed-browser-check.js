@@ -123,7 +123,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       const v = await playing(page); check('横844の枠に収まる', inside(v.rect, 844, 390), String(v.rect));
       check('決め台詞はソラシド', (await lead(page)) === 'sorashido');
       for (const [t, n] of [[205.5, 'line'], [282, 'climax']]) { await seek(page, t); const s = await playing(page, t + 1.2); check(`${t}秒へ送っても、曲と絵が続く`, s.t > t + 1.2 && s.t < t + 9 && !s.veil, `${s.t.toFixed(2)} ${s.notice}`); await o.shot(`end-${n}`); }
-      const mv = await page.evaluate((from) => { const m = document.querySelector('.mh-nv-ed-in > div').shadowRoot.querySelector('video'); return { d: m.currentTime - (window.__song.currentTime - from), p: m.paused, r: m.readyState }; }, FILM.climax.start);
+      // 動画は送った先を読み直すので、コマが届くまで待ってから、曲とのずれを見る
+      const film = () => page.evaluate((from) => { const m = document.querySelector('.mh-nv-ed-in > div').shadowRoot.querySelector('video'); return { d: m.currentTime - (window.__song.currentTime - from), p: m.paused, r: m.readyState }; }, FILM.climax.start);
+      let mv = await film(); for (let i = 0; i < 40 && (mv.r < 2 || Math.abs(mv.d) >= 0.6); i += 1) { await wait(200); mv = await film(); }
       check('振り返りの動画が曲に合っている', Math.abs(mv.d) < 0.6 && mv.r >= 2, JSON.stringify(mv));
       await seek(page, 307.5); await until(page, (x) => !x.on, 20000); await wait(300);
       check('最後まで流れると OUT-G-1 へ進む', (await row(page)) === 'OUT-G-1', await row(page));
