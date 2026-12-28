@@ -40,6 +40,13 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-28 20:24", type:'fix', group:'ui', minor:true, title:'古いAndroidの端末で、技の絵などが正しく出ないのを直しました', status:'new',
+    items:[
+      '古いAndroidの端末で、一部の技の絵と、神殿の「再生」の演出が、正しく表示されない場合があるのを直しました。',
+      'モンヒロビートのノーツも、ほかの端末と同じ見た目になりました。',
+    ],
+  },
+  {
     date: '2026-12-28 14:41', type:'update', group:'other', status:'new', helpId:'casebook',
     title: 'モンヒロ事件簿の、あるエンディングに演出を足しました',
     items: [
