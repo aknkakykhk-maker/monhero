@@ -1,7 +1,7 @@
 // ビートクエスト: 敵の番で、よく防げた時(金色のシールド)に出す「GREAT GUARD!」の字(社長 r1226-366「金色の時に字を足す」)。
 //   出す時: 金色のシールドの時だけ(beatQuestFoeGuardLv が 2)。水色・割れる時・壁を張っていない時は出さない。
 //   大技を受け止めた時は「受け止めた！」が出るので、そちらだけにする。その一撃で味方が倒れた時も出さない。
-//   見た目だけ。防いだ割合・ダメージの計算には触れない。金色のシールドは舞台(39-beat-quest-bout.jsx)が描くので、字も舞台で描く時だけ
+//   見た目だけ。防いだ割合・ダメージの計算には触れない。金色のシールドは舞台(39-beat-quest-bout.jsx)が描く。技の演出「なし」の時は、結果の札(39-beat-quest-aura.jsx)に1行で出す
 const beatQuestGreatGuardOn = (b, last) => !!last && last.k === 'foe' && beatQuestFoeGuardLv(last) === 2 && !(last.quirk || []).includes('brace') && !b.over && !beatQuestLifeRows(b, last).some((r) => r.on && r.to <= 0);
 // 出方は「CRITICAL!」と同じ: 大きく出て、少し縮んで止まる
 const BEAT_QUEST_GREAT_GUARD_POP = (z) => [{ opacity: 0, scale: String(z) }, { opacity: 1, scale: '.92', offset: 0.5 }, { opacity: 1, scale: '1' }];

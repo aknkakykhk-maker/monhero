@@ -263,7 +263,7 @@ const beatQuestCoachHost = () => (typeof rotationAwarePortalTarget === 'function
 const BEAT_QUEST_PLAY_GATE_STEPS = Object.freeze([
   { id: 'ep1-notes', who: 'mua', lines: ['流れてくる音符を、|叩くたびに攻撃だよ！'], when: (q) => q.ep === 1 && !q.foe && !q.sup },
   // クリティカルとスーパークリティカルは、出た時に止めて教える(段の表の crit・super・r1226-344)
-  { id: 'play-guard', who: 'mua', lines: ['敵の攻撃も音符で飛んでくるよ！', '叩いた分だけ、|ダメージを防げるの'], when: (q) => q.ep >= 1 && q.ep <= 3 && q.foe },
+  { id: 'play-guard', who: 'mua', lines: ['敵の攻撃も音符で飛んでくるよ！', '叩いた分だけ、|ダメージを防げるの', 'よく防げると、|「GREAT GUARD!」と|出るよ！'], when: (q) => q.ep >= 1 && q.ep <= 3 && q.foe },
   { id: 'play-support', who: 'takt', lines: ['回復や応援のわざも、音符を叩いて出します', '上手に叩くほど、よく効きます'], when: (q) => q.ep >= 1 && q.ep <= 3 && q.sup },
 ]);
 // 初めて来る音符の押し方(通し点検 N23)。その音符が入る演奏の前に、動く見本1つと一言で見せる。1種類につき1回だけ。モンヒロビートを1曲でも遊んだ人には出さない

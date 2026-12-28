@@ -156,6 +156,7 @@ const FORCE_CHECKS = [
   // 変更の多い束では、名前だけで当たった検査が上限からあふれる。#10956 の「曲の行が2行に増えて、縦320の地図のボタンが重なる」が、束の CI で回らずに main へ入った(2026-12-26)
   // 新曲が入ったら、ビートクエストの技の演奏の曲のくじにも足す(2026-12-26 r1226-114)。足すか、外す理由を書くまで赤
   { re: /^monster-hero\/(rhythm-charts\/|data\/rhythm-list\.js$|src\/parts\/39-beat-quest-(song-(beats|chart|pick)|turn)\.jsx$)|^tools\/mode\/(beat-quest-(song-|attack-onsets|beats\/)|song-files\/)/, checks: ['mode/beat-quest-song-beats-check.js', 'mode/beat-quest-song-chart-check.js'], why: '公開中の曲がビートクエストの曲のくじに有るか(外す理由が書いてあるか)・技の譜面が曲に合うか' },
+  { re: /^monster-hero\/src\/parts\/39-beat-quest-(great-guard|bout)\.jsx$/, checks: ['mode/beat-quest-great-guard-check.js'], why: 'ビートクエストの「GREAT GUARD!」の字が、金色のシールドの時だけ、何にも重ならずに出るか' },
   { re: /^monster-hero\/src\/parts\/39-beat-quest-guide\.jsx$/, checks: ['mode/beat-quest-guide-place-check.js'], why: 'ビートクエストの案内の吹き出しと矢印が、顔・ライフ・窓の文にかからず、画面の外へ出ないか' },
   { re: /^monster-hero\/src\/parts\/39-beat-quest-guide\.jsx$|^tools\/mode\/(beat-quest-(ep1-flow|teach-later)-check\.js|lib\/beat-quest-teach-states\.json)$/, checks: ['mode/beat-quest-teach-later-check.js'], why: 'ビートクエストの第2話から先で、新しい仕組みを1つずつ教えるか・1つの番に説明が2つ続かないか' },
   { re: /^monster-hero\/src\/parts\/39-beat-quest-(howto|guide)\.jsx$/, checks: ['mode/beat-quest-howto-check.js'], why: '「遊び方」の全部の項目が見られて、遊んでいる間に教える所もあるか' },
