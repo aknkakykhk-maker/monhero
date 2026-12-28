@@ -60,11 +60,12 @@
     const images = new Map();
     const pending = new Map();
     let film, data, observer, raf, hideTimer, waitTimer;
-    let closed = false, running = false, started = false, waiting = false;
+    let closed = false, running = false, started = false, waiting = false, waitingAt = 0;
     let buffering = false, moviePromise = null, seekVideo = false;
     let lastMovieFrame = -Infinity, jumpTime = -Infinity, rateTime = -Infinity;
     let still = null, stillTime = -1;
     let lastFrame = -1, lastLoad = -1, wanted = new Set(), playAttempt = 0;
+    let densityLimit = 2, slowFrames = 0;
     let ready = false, loading = false;
     let command = null;
 
@@ -139,7 +140,7 @@
       if (!width || !height) return;
       const [w,h] = data.base[height > width ? 'portrait' : 'landscape'];
       const fitScale = Math.min(width/w, height/h);
-      const density = Math.min(2, Math.max(1, fitScale * (root.devicePixelRatio || 1)));
+      const density = Math.min(densityLimit, Math.max(1, fitScale * (root.devicePixelRatio || 1)));
       canvas.style.width = w*fitScale + 'px';
       canvas.style.height = h*fitScale + 'px';
       const dw = Math.round(w*density), dh = Math.round(h*density);
@@ -203,7 +204,7 @@
           lastFrame = -1;
           if (buffering || !running || waiting) draw(true);
         }).catch(() => {
-          if (!closed && wanted.has(key)) retry('映像を読み込めませんでした', reload);
+          if (!closed && !loading && wanted.has(key)) retry('映像を読み込めませんでした', reload);
         }).finally(() => pending.delete(key));
         pending.set(key, job);
       }
@@ -222,6 +223,9 @@
         if (!closed && e.name === 'NotAllowedError') {
           seekVideo = true;
           if (movie.readyState === 1) movie.currentTime = .001;
+          // 省通信設定で先読みまで禁止された端末では、手動で送る最初の絵も来ない。
+          // 曲をその場で止め、次のタップの中で直接動画を開始できるようにする。
+          if (running && movie.readyState < 2 && !still) pause();
         }
       }).finally(() => {moviePromise = null});
     }
@@ -269,10 +273,11 @@
         } else if (moving && Math.abs(delta) > .48 && now-jumpTime > 1100) {
           jumpTime = now;
           movie.currentTime = time;
-        } else if (moving && now-rateTime > 310) {
+        } else if (moving && now-rateTime > 925 && movie.readyState >= 3) {
+          // 次のコマを取得できてから補正する。頻繁な速度変更で動画の復号をやり直す端末がある。
           rateTime = now;
           const correction = Math.abs(delta) < .035 ? 0 : Math.max(-.13, Math.min(.13, delta*.85));
-          movie.playbackRate = 1 + correction;
+          if (Math.abs(1+correction-movie.playbackRate) > .025) movie.playbackRate = 1 + correction;
         }
       }
       if (moving) startVideo();
@@ -289,6 +294,14 @@
       if (closed || !ready) return;
       const t = time();
       const frame = Math.floor(t*data.fps + .00001);
+      const stillFrom = data.title.start + data.title.fadeIn;
+      const titleHeld = frame/data.fps >= stillFrom && t < data.title.end-data.title.fadeOut;
+      if (titleHeld && densityLimit < 2) {
+        // 動きが止まったら、確認済みの題字を端末の最大密度で表示する。
+        densityLimit = 2;
+        fit();
+      }
+      if (titleHeld && !force && lastFrame/data.fps >= stillFrom && lastFrame/data.fps < data.title.end-data.title.fadeOut) return;
       if (lastLoad < 0 || Math.abs(t-lastLoad) >= .24) preload(t);
       if (frame === lastFrame && !force) return;
       const video = syncVideo(t);
@@ -309,8 +322,22 @@
         }
         return;
       }
+      const startedAt = performance.now();
+      const gap = lastFrame === -1 ? 1 : frame-lastFrame;
       lastFrame = frame;
       film.render(frame/data.fps, video);
+      // 高密度画面で描画の遅れが続いた場合だけ、表示寸法を保って内部解像度を下げる。
+      // 基準の844×390（縦は逆）より下げず、原画・文字の大きさ・曲の速度は変えない。
+      if (!force && running && !buffering && film.sx > 1.04 && t < data.title.start) {
+        const ms = performance.now()-startedAt;
+        const late = ms > 1000/data.fps || (gap > 1 && gap < 20);
+        slowFrames = Math.max(0, slowFrames + (late ? 1 : -1));
+        if (slowFrames >= 5) {
+          slowFrames = 0;
+          densityLimit = Math.max(1, Math.floor(film.sx*(ms > 75 ? .5 : .76)*4)/4);
+          fit();
+        }
+      }
       if (buffering && running) {
         clearTimeout(waitTimer);
         buffering = false;
@@ -327,6 +354,8 @@
 
     function playing() {
       if (closed || !running || buffering) return;
+      // 実際に進み始めた後で、古い play() の中断通知が届いても再び止めない。
+      playAttempt++;
       waiting = false;
       clearTimeout(waitTimer);
       if (!started) {
@@ -353,6 +382,8 @@
       }
       const attempt = ++playAttempt;
       running = true;
+      waiting = true;
+      waitingAt = audio.currentTime;
       if (!resuming && seekVideo && audio.currentTime >= data.climax.start && audio.currentTime < data.climax.end) {
         seekVideo = false;
         startVideo();
@@ -465,14 +496,24 @@
     watch(audio, 'waiting', () => {
       if (!running || buffering) return;
       waiting = true;
+      waitingAt = audio.currentTime;
       movie.pause();
       clearTimeout(waitTimer);
       waitTimer = setTimeout(() => {
         if (running && waiting) menu('曲を読み込み中…');
       }, 900);
     });
+    // WebKitでは再読込から復帰しても playing が再通知されず、曲だけ進む場合がある。
+    // 最低1コマぶん音が進んだことを確認して、同じ再生処理へ戻す。
+    watch(audio, 'timeupdate', () => {
+      if (waiting && !audio.paused && !audio.seeking && audio.readyState >= 2 &&
+          audio.currentTime-waitingAt >= 1/data.fps) playing();
+    });
     watch(audio, 'seeked', () => { lastLoad = -1; draw(true) });
-    watch(audio, 'error', () => retry('曲を読み込めませんでした', reload));
+    watch(audio, 'error', () => {
+      // 初回の音と絵は init でまとめて確認する。再試行がまだできない間はボタンを出さない。
+      if (!loading) retry('曲を読み込めませんでした', reload);
+    });
     watch(movie, 'error', () => retry('映像を読み込めませんでした', reload));
     watch(movie, 'loadeddata', () => draw(true));
     watch(movie, 'canplay', () => { if (buffering) draw(true) });

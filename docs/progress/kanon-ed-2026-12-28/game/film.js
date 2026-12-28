@@ -688,8 +688,9 @@
       const warmth=curve(data.atmosphere.palette,t);
       const climax=active(data.climax,t);
       const heroFull=climax && !v && opacity(data.climax,t)>.99999 && movieFrame;
+      const titleFull=t>=data.title.start+data.title.fadeIn && this.images.has(data.title[this.mode]);
       const shots=this.shots.filter(shot=>active(shot,t));
-      if (!heroFull) {
+      if (!heroFull && !titleFull) {
         this.sky(t,warmth);
         this.dial(t);
         this.particles(c,t,'up',.82+.56*warmth,warmth);
