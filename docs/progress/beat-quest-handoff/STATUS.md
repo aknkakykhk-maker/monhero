@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-09:50 JST 確認 · 12月28日
+10:50 JST 確認 · 12月28日
 
 ## 最新状況（以下の過去の記録より優先）
+- **10:50 JST（12/28）照合**：main `be7ec9f1` [#11257](https://github.com/aknkakykhk-maker/monhero/pull/11257) [Pages 52203065979](https://github.com/aknkakykhk-maker/monhero/actions/runs/52203065979) 成功。ビークエ「遊び方」の窓・武器などの説明をmainに反映、通常公開は切、実機未確認。10:22の社長指示で正月イベント素材を最優先制作中。助手通常顔8体 (原寸)、きき赤リボン版・ソラシド眼鏡なし版を準備、ももすけは一番小さい表示を引き継ぐ。通常顔の確認後に残り表情、神社・おみくじは通常顔納品に続ける。
 - **09:50 JST（12/28、09:54照合）**：main `e14956e4` [#11256](https://github.com/aknkakykhk-maker/monhero/pull/11256) [Pages 52196961154](https://github.com/aknkakykhk-maker/monhero/actions/runs/52196961154) 成功。読めない保存/控えが残せない場合の案内文、ボスの決め技が実戦で外れるラウンド判定を修正（実行回数ではなく最後に動いたラウンド）。第1話3戦案内#11247のPagesも成功。通常公開は切、実機未確認。新規窓口依頼なし、モンヒロ担当稼働0。
 - **09:10 JST（12/28、09:14照合）**：main `0ac6b404` [#11247](https://github.com/aknkakykhk-maker/monhero/pull/11247) 反映。第1話3戦でクリティカル・スーパー・EX・トドメを順に教える案内、最初の譜面はタップのみ。成績/判定数は変えず、表示したダメージをライフから引く。[KIME・検査資料](https://github.com/aknkakykhk-maker/monhero/tree/0ac6b404e1a6c3b9756166cf4981d2c11f349fcb/docs/progress/beat-quest-first-guide-2026-12-27) 照合、[Pages 52192994156](https://github.com/aknkakykhk-maker/monhero/actions/runs/52192994156) 実行中。通常公開は切、実機未確認。新規窓口依頼なし、モンヒロ担当稼働0。
 - **08:50 JST（12/28、08:55照合）**：main `168bb62b` [#11252](https://github.com/aknkakykhk-maker/monhero/pull/11252) の [Pages 52185424670](https://github.com/aknkakykhk-maker/monhero/actions/runs/52185424670) 成功。第7〜10話のボス大技の構え・守り/弱体で受け止める演出の配信処理を確認。通常公開は切、iPhone実機未確認。新たな窓口依頼・判断なし、モンヒロ担当稼働0。
