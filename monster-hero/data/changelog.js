@@ -40,6 +40,13 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: '2026-12-28 14:41', type:'update', group:'other', status:'new', helpId:'casebook',
+    title: 'モンヒロ事件簿の、あるエンディングに演出を足しました',
+    items: [
+      'モンヒロ事件簿の、あるエンディングに演出を足しました。もう読み終えた人も、そのエンディングを見返すと流れます。',
+    ],
+  },
+  {
     date: '2026-12-28 11:36', type:'content', group:'rhythm', status:'new',
     title: 'モンヒロビートに新曲「Kanon」を追加しました',
     image: 'images/song-art/kanon.jpg?v=bf69abb78478',

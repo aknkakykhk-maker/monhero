@@ -4,8 +4,8 @@
 //   ② 飛ばす → OUT-G-1 に1回だけ進み、オート送りでも最初の行を飛ばさない。次の場面の曲が鳴る ③ 終わりまで流しても同じ
 //   ④ 決め台詞の探偵が、道の印(f_A1)で替わる。結末だけの見返しでも、読んだ道の探偵になる ⑤ 途中で画面の向きを替えても、曲が止まらず枠に収まる
 //   ⑥ 既読飛ばしでも流れる(飛ばしは切れる) ⑦ 事件簿の「曲」の音量に従う ⑧ 裏へ回ると止まり、戻って押すと続きから
-//   ⑨ 素材が読めない時も「飛ばす」で先へ進める ⑩ ほかの結末では novel-ed/ を1つも読まない ⑪ 終わった後、書体・絵・動画が残らない ⑫ 「🔄 横」で回していても、立って出る ⑬ 実行時エラーが無い
-// 使い方: node tools/novel/xmas-novel-ed-browser-check.js [--only <番号の頭: play,end,replay,turn,other,fail>]   SHOT_DIR=<フォルダ> で止め絵を残す
+//   ⑨ 素材が読めない時も「飛ばす」で先へ進める ⑩ ほかの結末では novel-ed/ を1つも読まない ⑪ 終わった後、書体・絵・動画が残らない ⑫ 「🔄 横」で回していても、立って出る ⑬ 画面が消えないようにする印は、終わり・飛ばす・途中でやめるのどれでも解ける ⑭ 実行時エラーが無い
+// 使い方: node tools/novel/xmas-novel-ed-browser-check.js [--only <番号の頭: play,end,replay,turn,close,other,fail>]   SHOT_DIR=<フォルダ> で止め絵を残す
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), vm = require('vm');
 const { passTitle } = require('../boot/pass-boot');
@@ -39,6 +39,11 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     await page.route(/supabase\.co/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
     if (block) await page.route(/novel-ed\//, (route) => route.abort());
     const ends = S.scenes.filter((s) => s.ending).map((s) => s.ending.id);
+    // 画面を消さない印(Wake Lock)の代わり。いま取っている数を数える
+    await page.addInitScript(() => {
+      window.__locks = { now: 0, made: 0 };
+      Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => { const l = new EventTarget(); let on = true; window.__locks.now += 1; window.__locks.made += 1; l.release = async () => { if (on) { on = false; window.__locks.now -= 1; l.dispatchEvent(new Event('release')); } }; window.__lock = l; return l; } } });
+    });
     await page.addInitScript(({ save, volume: v }) => {
       if (sessionStorage.getItem('__seeded')) return; sessionStorage.setItem('__seeded', '1');
       const put = (k, x) => localStorage.setItem(k, JSON.stringify(x));
@@ -73,6 +78,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const closeCard = async (page) => { await wait(4300); await page.locator('.mh-nv-card').first().click({ position: { x: 20, y: 60 } }).catch(() => {}); };
   const G = sceneOf('END-G'), at = (n, f) => ({ scene: 'END-G', idx: G.rows.length + n, flags: { f_A1: f }, clues: [], ans: {}, panel: {} });
   const gone = (page) => page.evaluate(() => ({ ed: !!document.querySelector('[data-xmas-novel-ed]'), video: document.querySelectorAll('video').length, fonts: [...document.fonts].filter((f) => /Kanon/.test(f.family)).length, song: window.__song.readyState }));
+  const locks = (page) => page.evaluate(() => window.__locks.now);
   const inside = (r, w, h) => !!r && r[0] >= -1 && r[1] >= -1 && r[2] <= w + 1 && r[3] <= h + 1 && (Math.abs(r[2] - r[0] - w) <= 2 || Math.abs(r[3] - r[1] - h) <= 2);
   const lead = (page) => page.evaluate(() => { let who = null; const P = KanonPicture.prototype, was = P.required; P.required = function (...a) { who = this.lead; return was.apply(this, a); }; return new Promise((r) => setTimeout(() => { P.required = was; r(who); }, 600)); });
 
@@ -86,6 +92,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       check('札を閉じるとEDが始まり、曲が進む', v.on && !v.paused && v.t > 0.4 && !v.veil, JSON.stringify(v));
       check('前の曲と環境音は止まっている', !v.bgm && v.kind === 'none', `${v.bgm} / ${v.kind}`);
       check('縦390の枠に収まる', inside(v.rect, 390, 844), String(v.rect));
+      check('流れている間は、画面が消えないようにしている', (await locks(page)) === 1);
       check('決め台詞はあつ', (await lead(page)) === 'atsu');
       const lv = await page.evaluate(() => { const a = Audio_.novelOutLevels(); return [a.want.bgm, a.game100.bgm]; });
       check('曲の音量50の大きさ(50の4乗)で鳴らす', Math.abs(lv[0] / lv[1] - 0.0625) < 0.001, lv.join(' / '));
@@ -96,12 +103,15 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); }); await wait(500);
       const h = await ui(page); await wait(700); const h2 = await ui(page);
       check('裏へ回ると止まる', h.paused && h.t === h2.t, `${h.t} ${h2.t}`);
+      await page.evaluate(() => window.__lock.release()); // 裏へ回ると、端末が外す
       await page.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); }); await wait(500);
+      check('戻ると、画面が消えないようにし直す(二重に取らない)', (await locks(page)) === 1);
       check('戻ると「続きから再生」が出る', /続きから再生/.test((await ui(page)).notice)); await click(page, '.action');
       const back = await playing(page, h.t + 0.3); check('押すと続きから鳴る', !back.paused && back.t > h.t && back.t < h.t + 8, `${h.t.toFixed(2)} → ${back.t.toFixed(2)}`);
       await wait(4000); check('オート送りが入っていても、EDの間は進まない', (await row(page)) === 'G-21' && (await ui(page)).on);
       await click(page, '.skip'); await wait(400);
       check('飛ばすと OUT-G-1 へ進む(最初の行で待つ)', (await row(page)) === 'OUT-G-1', (await page.evaluate(() => window.__rows)).join(' '));
+      check('飛ばすと、画面が消えないようにする印が解ける', (await locks(page)) === 0);
       const g = await gone(page); check('終わった後、書体・動画・曲が残らない', !g.ed && !g.fonts && !g.video && g.song === 0, JSON.stringify(g));
       await wait(1500); check('次の場面の曲に替わる', (await ui(page)).bgm === 'close_to_your_heart_alt', (await ui(page)).bgm);
       check('OUT-G-1 には1回だけ着く', (await page.evaluate(() => window.__rows.filter((r) => r === 'OUT-G-1').length)) === 1);
@@ -117,6 +127,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       check('振り返りの動画が曲に合っている', Math.abs(mv.d) < 0.6 && mv.r >= 2, JSON.stringify(mv));
       await seek(page, 307.5); await until(page, (x) => !x.on, 20000); await wait(300);
       check('最後まで流れると OUT-G-1 へ進む', (await row(page)) === 'OUT-G-1', await row(page));
+      check('最後まで流れると、印が解ける', (await locks(page)) === 0);
       const g = await gone(page); check('終わった後、書体・動画・曲が残らない(最後まで)', !g.ed && !g.fonts && !g.video && g.song === 0, JSON.stringify(g));
       const twice = o.reads.filter((f, i) => /title-|\.js$|\.mp3$|\.json$/.test(f) && o.reads.indexOf(f) !== i); check('題字・道具・曲を二重に読まない', !twice.length, twice.join(' '));
       return o;
@@ -151,6 +162,16 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       check('ボタンが消えている時の1回目のタップは、ボタンを出すだけ', (await ui(page)).on && (await row(page)) === 'G-21');
       await page.touchscreen.tap(b[0] + 20, b[1] + 20); await wait(120); await page.touchscreen.tap(b[0] + 20, b[1] + 20); await wait(900);
       check('「飛ばす」を続けて押しても OUT-G-1 で待つ(1行も飛ばさず、上のボタンにも当たらない)', (await row(page)) === 'OUT-G-1' && !(await page.evaluate(() => !!document.querySelector('[data-xmas-novel-sheet], [data-xmas-novel="map"]'))), await row(page));
+      return o;
+    },
+    close: async () => {
+      // 途中で端末の「戻る」: 事件簿の題の画面へ戻り、読んでいた所は G-21 のまま。「つづきから」で、もう一度流れる
+      const o = await open(at(-1, 1)), { page } = o;
+      await begin(page); await toCard(page); await closeCard(page); await playing(page); const on = await locks(page);
+      await page.goBack({ waitUntil: 'commit', timeout: 3000 }).catch(() => {}); await wait(900);
+      const g = await gone(page); check('途中で「戻る」を押すと、EDを片づけて印も解ける', on === 1 && !g.ed && !g.fonts && !g.video && g.song === 0 && (await locks(page)) === 0, JSON.stringify([on, g, await locks(page)]));
+      const cur = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_xmas_novel_v1')).cur);
+      check('読んでいた所は最後の行のまま残る', !!cur && cur.scene === 'END-G' && cur.idx === G.rows.length - 1, JSON.stringify(cur && [cur.scene, cur.idx]));
       return o;
     },
     other: async () => {
