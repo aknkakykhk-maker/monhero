@@ -32,7 +32,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((q, res) =>
       for (let i = 0; i < 10; i++) { const hit = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && /^(確認|受け取る|閉じる|OK|あとで読む|この助手にする|(?:分|わ)かった！?)$/.test((x.innerText || '').trim())); if (b) b.click(); return !!b; }); if (!hit) break; await page.waitForTimeout(200); }
       await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click()); await until(() => !!document.querySelector('[data-rhythm-mode-hub]')); await page.evaluate(() => document.querySelector('[data-rhythm-mode-hub]')?.click());
     };
-    const rec = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || 'null'), KEY), asked = () => until(() => !!document.querySelector('[data-beat-quest-resume]'));
+    // 話を終えた・負けた後は「終わった」の形(at:'done')が残る。続きは無いので、ここでは null と読む(形そのものは beat-quest-loot-record-check.js)
+    const rec = () => page.evaluate((k) => { const r = JSON.parse(localStorage.getItem(k) || 'null'); return r && r.at === 'done' ? null : r; }, KEY), asked = () => until(() => !!document.querySelector('[data-beat-quest-resume]'));
     const story = () => page.evaluate(() => document.querySelector('[data-event-story]')?.getAttribute('data-event-story') || ''), storyOn = () => until(() => !!document.querySelector('[data-event-story]'));
     const press = async (sel) => { await until(() => !document.querySelector('[data-beat-quest-calm]')); await page.locator(sel).click({ timeout: 5000 }); };
     const skip = async () => { await storyOn(); for (let i = 0; i < 80 && await story(); i++) { await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')]; (b.find((x) => /^スキップ/.test(x.textContent.trim())) || b[b.length - 1])?.click(); }); await page.waitForTimeout(120); } };
@@ -50,7 +51,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((q, res) =>
     await open(); await storyOn(); check('選んだ後に閉じた: 選ぶ前の場面は流さず、選んだ後のお話から', (await story()) === 'bq_ch1_ep1_post');
     await skip(); check('1戦目が始まる・続きの記録は消える', await inBattle(0) && (await page.waitForTimeout(200), (await rec()) === null));
     const start = await battle();
-    await finish('win', false); const early = await rec(), hadDrop = await page.evaluate(() => (BEAT_QUEST_STORE.get().battle.run.drop || []).length); check('戦利品を選ぶ前は、まだ覚えない', !hadDrop || early === null, `戦利品 ${hadDrop}`);
+    await finish('win', false); const early = await rec(), hadDrop = await page.evaluate(() => (BEAT_QUEST_STORE.get().battle.run.drop || []).length); check('戦利品を選ぶ前は、選ぶ所を覚える', hadDrop ? early?.step === 0 && early.drop?.length === hadDrop : early?.step === 0 && !early.drop, `戦利品 ${hadDrop}`);
     const others = () => page.evaluate((k) => JSON.stringify(Object.keys(localStorage).filter((x) => x.startsWith('mh_beat_quest_') && x !== k).sort().map((x) => [x, localStorage.getItem(x)])), KEY), before = await others();
     await page.evaluate(() => BEAT_QUEST_STORE.update((s) => ({ battle: { ...s.battle, run: { ...s.battle.run, dropTaken: 'none' } } }))); await page.waitForTimeout(250);
     const r1 = await rec(), won = await battle(); check('1戦目に勝ったら覚える', r1 && r1.no === 1 && r1.step === 0 && r1.seen === 0 && r1.exp === won.exp && r1.team.length === 1, JSON.stringify(r1)); check('続きを覚える時に、ほかの保存は変わらない', before === await others());
