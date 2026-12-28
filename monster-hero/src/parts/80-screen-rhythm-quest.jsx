@@ -739,9 +739,14 @@ const beatQuestEquip5 = (key, slot, uid) => BEAT_QUEST_STORE.update(() => {
   const c = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? BEAT_QUEST_GEAR_BAG.get() : null; if (!c) return null;
   return { loadout: beatGearQuestEquip5(c, key, slot, uid) };
 });
-const beatQuestEquipAuto5 = (key) => BEAT_QUEST_STORE.update(() => {
+// 「おすすめで付ける」の物差し: 装備の一部(patch)を替えた時の、その1体の総合力(39-beat-quest-force.jsx)。出せない時は null
+const beatQuestAutoForce = (s, key) => {
+  const m = ((s.party && s.party.members) || []).find((x) => beatQuestMemberKey(x) === key), base = m && typeof beatQuestForceRows === 'function' ? beatQuestEquipOf(s) : null; if (!base) return null;
+  return (patch) => { const r = beatQuestForceRows(s, { ...base, ...patch }, [m]).find((x) => x.key === key); return r ? r.v : null; };
+};
+const beatQuestEquipAuto5 = (key) => BEAT_QUEST_STORE.update((s) => {
   const c = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? BEAT_QUEST_GEAR_BAG.get() : null; if (!c) return null;
-  return { loadout: beatGearQuestAuto5(c, key) };
+  return { loadout: beatGearQuestAuto5(c, key, beatQuestAutoForce(s, key)) };
 });
 // 専用武器を持たせる・外す(メイン)。サブ武器を替える。どれも、その子が持てる種族の武器だけ(画面が絞る・正規化でも落とす)
 const beatQuestWieldSpOf = (s) => (k) => { const m = s.party.members.find((x) => beatQuestMemberKey(x) === k); return m ? m.sp : null; };
@@ -822,8 +827,8 @@ const beatQuestSetGearLock = (uid, on) => BEAT_QUEST_STORE.update((s) => {
   if (!s.gear.items.some((it) => it.uid === uid)) return null;
   return { gear: beatQuestNormalizeGear({ items: s.gear.items.map((it) => (it.uid === uid ? { ...it, lock: !!on } : it)) }) };
 });
-// おすすめで付ける(その子の4枠)
-const beatQuestEquipAuto = (key) => BEAT_QUEST_STORE.update((s) => ({ loadout: beatQuestAutoEquip(s.loadout, s.gear, key) }));
+// おすすめで付ける(4枠)
+const beatQuestEquipAuto = (key) => BEAT_QUEST_STORE.update((s) => ({ loadout: beatQuestAutoEquip(s.loadout, s.gear, key, beatQuestAutoForce(s, key)) }));
 // 持ち物の画面の覚え(並べ替え・見た物)。patch … { sort? , seen?: 足す uid の並び }
 const beatQuestUiPatch = (patch) => BEAT_QUEST_STORE.update((s) => {
   const have = new Set([...s.gear.items, ...((s.arms && s.arms.items) || [])].map((it) => it.uid)); // 今の武器の「見た」も覚える

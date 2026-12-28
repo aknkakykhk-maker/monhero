@@ -13,7 +13,7 @@ const vm = require('vm');
 const seeds = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const PORT = 8000 + Math.floor(Math.random() * 900);
+let PORT = 0; // 配信を始める時に、空いている番号を自動で取る(番号を決めたりくじで選んだりすると、同じ台のほかの検査とぶつかる)
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] || '' : '';
 const SHOTS = process.argv.includes('--shots') ? path.resolve(process.argv[process.argv.indexOf('--shots') + 1] || 'shots') : '';
 const VPS = [
@@ -43,7 +43,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const serve = () => new Promise((res) => { const s = http.createServer((req, out) => {
   const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { out.writeHead(404); out.end(); return; }
-  out.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(out); }); s.listen(PORT, () => res(s)); });
+  out.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(out); }); s.listen(0, () => { PORT = s.address().port; res(s); }); });
 
 (async () => {
   const { chromium } = require(fs.existsSync(path.join(ROOT, 'tools', 'node_modules', 'playwright')) ? path.join(ROOT, 'tools', 'node_modules', 'playwright') : 'playwright');

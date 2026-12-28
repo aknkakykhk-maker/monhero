@@ -12,5 +12,5 @@ const RUNS = [['Mocchi', 2, '390x844', '--low'], ['Tiger', 3, '844x390', '--both
 Promise.all(RUNS.map(([p, ep, z, ...more]) => new Promise((done) => {
   const key = `${p}-${ep - 1}`, f = path.join(dir, `${key}.json`); fs.writeFileSync(f, JSON.stringify(STATES[key]));
   const c = spawn(process.execPath, [path.join(__dirname, 'beat-quest-ep1-flow-check.js'), '--pick', p, '--ep', String(ep), '--state', f, '--size', z, ...(more.includes('--rate') ? [] : ['--rate', '0.85']), ...more]); let t = '';
-  c.stdout.on('data', (d) => { t += d; }); c.stderr.on('data', (d) => { t += d; }); c.on('close', (n, sig) => { if (n && !/^NG/m.test(t)) console.log(`NG: 第${ep}話の通しが途中で終わった(${n || sig}) — ${t.slice(-900)}`); console.log(t.split('\n').filter((x) => /^(OK|NG|SKIP)/.test(x)).join('\n')); done(n || sig ? 1 : 0); });
+  c.stdout.on('data', (d) => { t += d; }); c.stderr.on('data', (d) => { t += d; }); c.on('close', (n, sig) => { if (n && !/^NG/m.test(t)) console.log(`NG: 第${ep}話の通しが途中で終わった(${n || sig}) — ${(/^.*Error.*$/m.exec(t) || [''])[0].slice(0, 300)} … ${t.slice(-600)}`); console.log(t.split('\n').filter((x) => /^(OK|NG|SKIP)/.test(x)).join('\n')); done(n || sig ? 1 : 0); });
 }))).then((l) => { fs.rmSync(dir, { recursive: true, force: true }); const n = l.filter(Boolean).length; console.log(n ? `\n${n}話 NG` : '\nすべてOK'); process.exit(n ? 1 : 0); });

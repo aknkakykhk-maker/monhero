@@ -17336,7 +17336,7 @@ const rhythmBuildCanvasRenderer=()=>{
       s.canvas.width=s.canvas.height=0;s.canvas=key;s.ctx=null;s.gen=ctx.generation;
     }
   };
-  // 色・形の別設定と3D表示は元の描き方を優先。古い端末も従来の描画へ戻す。
+  // 色・形の別設定と3D表示は元の描き方を優先。roundRect の無い古い端末には index.html が代わりを足すので、この見た目になる(代わりも足せない時だけ、元の描き方へ戻す)。
   const nightDefault=SHAPE==='STANDARD'&&RHYTHM_NOTE_COLORS===RHYTHM_NOTE_PALETTES.STANDARD&&
     typeof Path2D!=='undefined'&&typeof Path2D.prototype.roundRect==='function';
   const nightOn=()=>nightDefault&&!floor3d&&!case3&&!sky3dWanted;

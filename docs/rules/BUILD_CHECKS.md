@@ -18,6 +18,7 @@ node tools/check-syntax.js               # 構文エラーが無いか
 node tools/undefined-reference-check.js  # その場所からは見えない変数を使っていないか
 node tools/jsx-text-brace-check.js       # 「{」「}」が画面に文字として出ていないか
 node tools/render-error-check.js         # 実際に開いて真っ白にならないか
+node tools/new-writing-check.js          # 古い Android の Chrome(96 まで)に無い書き方を、守り無しで使っていないか
 ```
 
 とくに3つめは、**構文としては正しいのに特定の画面を開いた瞬間だけ真っ白になる**類の不具合を防ぐためのもの。

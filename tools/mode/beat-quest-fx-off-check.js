@@ -5,7 +5,8 @@
 // 同じ乱数の種・同じ成績で、切(動きを減らす)・入の2回戦う。演奏は通さない。保存・Supabase には触れない(検査のブラウザの中だけ)
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs');
-const ROOT = path.resolve(__dirname, '..', '..'), PORT = 9700 + Math.floor(Math.random() * 90);
+const ROOT = path.resolve(__dirname, '..', '..');
+let PORT = 0; // 配信を始める時に、空いている番号を自動で取る(番号を決めたりくじで選んだりすると、同じ台のほかの検査とぶつかる)
 const { chromium } = require('playwright');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
 const INIT = (on) => {
@@ -58,7 +59,7 @@ const run = async (br, on) => {
   const gl = await page.evaluate(() => window.__gl); await page.context().close(); return { intro, log, seen, gl, art, errs };
 };
 (async () => {
-  const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(PORT);
+  const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }); await new Promise((o) => srv.listen(0, o)); PORT = srv.address().port;
   const br = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const off = await run(br, false), on = await run(br, true);
   ok('切: 5手とも、演出の部品・札・印が1つも出ない', off.seen.length === 5 && off.seen.every((x) => !x.bqx && x.extra === 0), JSON.stringify(off.seen));
