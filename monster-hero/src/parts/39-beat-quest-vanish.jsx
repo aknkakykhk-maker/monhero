@@ -26,7 +26,7 @@ const beatQuestVanishBake = (im, geo, z, q) => {
 const beatQuestVanishDraw = (g, B, p, N, s, rnd, C) => {
   const cl = (v) => Math.max(0, Math.min(1, v)), ez = (v) => v * v * (3 - 2 * v), I = BEAT_QUEST_WAVE_INK, lit = cl(p / 0.22), k = 1 - ez(cl((p - 0.22) / 0.24)), go = ez(cl((p - 0.3) / 0.28)), cx = B.w / 2 + (C.x - B.w / 2) * go, cy = B.h / 2 + (C.y - B.h / 2) * go, pop = cl((p - BEAT_QUEST_VANISH_POP) / (1 - BEAT_QUEST_VANISH_POP)), M = Math.max(B.w, B.h);
   for (let i = 0; i < 3; i++) { const v = cl((p - i * 0.1) / 0.4); if (v > 0 && v < 1) beatQuestWaveRing(g, B.w / 2, B.h / 2, M * (0.3 + 0.7 * v), 9 * s * (1 - v * 0.6), [I.gold, I.blue, I.violet][i], 0.85 * (1 - v), 1, 2.6 * s); }
-  if (k > 0.02) { g.save(); g.translate(cx, cy); g.scale(k, k); g.translate(-B.w / 2, -B.h / 2); if (lit < 1) g.drawImage(B.body, 0, 0, B.w, B.h); g.globalAlpha = lit; g.drawImage(B.light, 0, 0, B.w, B.h); g.restore(); }
+  if (k > 0.02 && B.body) { g.save(); g.translate(cx, cy); g.scale(k, k); g.translate(-B.w / 2, -B.h / 2); if (lit < 1) g.drawImage(B.body, 0, 0, B.w, B.h); g.globalAlpha = lit; g.drawImage(B.light, 0, 0, B.w, B.h); g.restore(); }
   const orb = cl((p - 0.24) / 0.2) * (1 - cl(pop / 0.16)); beatQuestWaveOrb(g, cx, cy, (40 + 5 * Math.sin(p * 40)) * s, I.gold, orb); beatQuestWaveOrb(g, cx, cy, 18 * s, I.warm, orb);
   for (let i = 0; i < 7; i++) { const v = cl((p - 0.32 - i * 0.03) / 0.22); if (v > 0 && v < 1) beatQuestWaveOrb(g, B.w / 2 + (C.x - B.w / 2) * ez(v) * 0.94 + Math.sin(i * 2.3) * 10 * s, B.h / 2 + (C.y - B.h / 2) * ez(v) * 0.94 + Math.cos(i * 1.7) * 10 * s, 6 * s * (1 - v * 0.5), i % 2 ? I.blue : I.gold, Math.sin(v * Math.PI)); } // 玉の後ろに続く光
   if (pop <= 0) return;
