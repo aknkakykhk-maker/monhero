@@ -2667,6 +2667,7 @@ const BEAT_QUEST_TRAVEL_CSS = `
 :is(.mhbh-main,.mhbq-map-card,.mhbq-gate-box,.mhbq-home .mhbq-two,.mhbq-home .mhbq-ft) .mhg-plate::before,:is(.mhbh-main,.mhbq-map-card,.mhbq-gate-box,.mhbq-home .mhbq-two,.mhbq-home .mhbq-ft) .mhg-plate::after{display:none}
 [data-rhythm-hub] .mhbh-main .mhbh-bosstile{background:#482e29;border:0;border-left:3px solid #af6756;border-radius:0;box-shadow:none}
 [data-rhythm-hub].mhbh-wide .mhbh-main{grid-template-columns:minmax(0,1.24fr) minmax(min(115px,48%),1fr)}
+[data-rhythm-hub] .mhbh .mhbh-main .mhbh-go{width:calc(100% - 4px);margin-inline:2px} /* 縁の影の分だけ内側へ(右の縁が切れていた・通し点検 N38) */
 [data-rhythm-hub].mhbh-wide .mhbh-main .mhbh-go{min-width:0;padding:8px 10px;container:story-tile / inline-size}
 [data-rhythm-hub].mhbh-wide .mhbh-main .mhbh-go>span{min-width:0;max-width:100%}
 [data-rhythm-hub].mhbh-wide .mhbh-main .mhbh-go-t small{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;line-height:1.15}
@@ -4234,6 +4235,8 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result .flip:not(:disabled):active .in{transform:translateY(2px)}
 .mhbq-result .next>span{white-space:nowrap}
 .mhbq-result [data-beat-quest-train-again] small{display:block;margin-top:2px;font-size:12px;line-height:1.2;font-weight:700} /* 縦は3つ並んで狭いので、残りの数を2行目に出す */
+@media(orientation:portrait) and (max-width:389px){html .mhbq-result.lose .mhbq-ft .mhg-plate[data-beat-quest-close]{padding-inline:4px;font-size:15px;letter-spacing:-.03em;white-space:nowrap}}
+@media(orientation:landscape) and (max-width:640px){html .mhbq-result .mhbq-ft>.mhg-plate{flex:1 1 auto;min-width:0;padding-inline:8px;white-space:nowrap}}
 @media(max-width:345px){html .mhbq-result .mhbq-ft .mhg-plate[data-beat-quest-close]{padding-inline:4px;font-size:13px;white-space:nowrap}}
 .mhbq-result .next{order:6;margin:0;padding:5px 9px;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill / 9px / 0 stretch;background:#e1cda1;font-size:11px;line-height:1.3;font-weight:800;text-align:center}
 .mhbq-result .mhbq-ft{flex:none;position:relative;padding-top:4px;padding-bottom:calc(5px + var(--mh-sa-bottom,0px));padding-inline:max(8px,var(--mh-sa-left,0px)) max(8px,var(--mh-sa-right,0px));background:#3e2c1d}
