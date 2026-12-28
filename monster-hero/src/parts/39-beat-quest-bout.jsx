@@ -139,12 +139,12 @@ const beatQuestBoutPlace = (W, H, g, far, boss) => {
 };
 // 全体攻撃: 左に3体(まん中の子が手前・ほかは少し奥)、右に敵
 //   奥の2体は、横へ広げて置き、足もとはどの背景でも地面の上に見える高さ(手前から画面の 13% まで)にそろえる。前は 35% まで上げていて、宙に浮いて見えた(窓口 2026-12-28)
-const BEAT_QUEST_BOUT_TRIO = Object.freeze({ // x … 手前・左・右(画面の幅を1)/ up … 左・右の足もとを上げる量 / box・tall … 1体の幅と高さの上限
-  land: Object.freeze({ G: 0.92, x: [0.27, 0.125, 0.405], up: [0.05, 0.08], size: [0.95, 0.92], box: 0.17, tall: 0.4 }), tall: Object.freeze({ G: 0.77, x: [0.27, 0.13, 0.4], up: [0.075, 0.13], size: [0.94, 0.88], box: 0.25, tall: 0.19 }) });
+const BEAT_QUEST_BOUT_TRIO = Object.freeze({ // x … 手前・左・右(画面の幅を1)/ up … 左・右の足もとを上げる量 / box … 1体の幅の上限(手前・奥)/ tall … 高さの上限
+  land: Object.freeze({ G: 0.92, x: [0.27, 0.125, 0.405], up: [0.05, 0.08], size: [0.95, 0.92], box: [0.2, 0.17], tall: 0.4 }), tall: Object.freeze({ G: 0.75, x: [0.27, 0.13, 0.4], up: [0.06, 0.115], size: [0.94, 0.88], box: [0.32, 0.25], tall: 0.19 }) });
 const beatQuestBoutPlaceAll = (W, H, g, boss) => {
-  const land = W > H, T = BEAT_QUEST_BOUT_TRIO[land ? 'land' : 'tall'], G = Math.round(H * T.G), L = [g.A, ...g.M], wide = (v, h) => h * v.w / v.h, size = (v) => Math.min(H * T.tall, W * T.box * v.h / v.w), hA = size(g.A);
+  const land = W > H, T = BEAT_QUEST_BOUT_TRIO[land ? 'land' : 'tall'], G = Math.round(H * T.G), L = [g.A, ...g.M], wide = (v, h) => h * v.w / v.h, size = (v, k) => Math.min(H * T.tall, W * T.box[k] * v.h / v.w), hA = size(g.A, 0);
   const hB = Math.min(H * (land ? 0.7 : 0.4), W * (land ? 0.42 : 0.56) * g.B.h / g.B.w) * (boss ? 1 : 0.86);
-  return { A: W * T.x[0], B: W - wide(g.B, hB) / 2 - W * 0.01, hA, hB, c: W / 2, G, all: L.slice(1).map((v, i) => ({ id: `A${i + 1}`, x: W * T.x[i + 1], y: -H * T.up[i], h: size(v) * T.size[i], at: 90 * (i + 1) })).reverse() };
+  return { A: W * T.x[0], B: W - wide(g.B, hB) / 2 - W * 0.01, foe: 1 /* 敵の全体攻撃 */, hA, hB, c: W / 2, G, all: L.slice(1).map((v, i) => ({ id: `A${i + 1}`, x: W * T.x[i + 1], y: -H * T.up[i], h: size(v, 1) * T.size[i], w: wide(v, size(v, 1) * T.size[i]), at: 90 * (i + 1) })).reverse() };
 };
 // 横のダメージの数字の置き場所(社長 r1223-716「敵の近くに出す」)。受けた子の顔の外側のすぐ横を目当てに、出ている間の2体の顔・体力の帯・技の名前の札・撃破の字に重ならない所を選ぶ。1技の間は動かさない
 //   場所を決め直したい技だけ、振り付けの行に bqNum を書く: 'side' 顔の外側の横(ふつう)・'up' 頭の上・'in' 2体のあいだの側・'low' 外側の足もと・'all' 味方3体と敵のあいだの下(3体に当たる敵の技は、書かなくてもこれ)・[横, 縦] 画面を1とした数字のまん中
@@ -171,7 +171,7 @@ const beatQuestBoutBg = (b) => { const s = beatQuestStoryBattleBgStyle(b, true),
 // 舞台の背景の置き場所。背の高い物(かかしの帽子・風車・塔)が、立っているモンスターの頭から生えて見えないように、2体のあいだか、だれもいない所へ寄せる(窓口 2026-12-28)
 //   [物のまん中(絵の幅を1), 横画面で置く所, 縦画面で置く所(どちらも画面の幅を1。null = 寄せない), 横画面の拡大]。横画面は絵の横に余りが無いので、足もとを動かさずに少し大きくして余りを作る
 const BEAT_QUEST_BOUT_BG_AT = Object.freeze({
-  bq_wheat_maze: [0.397, 0.49, 0.57, 1.25], bq_windmill_hill: [0.392, 0.49, 0.57, 1.25], bq_watchtower: [0.375, 0.49, 0.57, 1.25], bq_village_day: [0.39, 0.47, 0.55, 1.2], bq_village_night: [0.39, 0.47, 0.55, 1.2],
+  bq_wheat_maze: [0.397, 0.49, 0.6, 1.25], bq_windmill_hill: [0.392, 0.49, 0.57, 1.25], bq_watchtower: [0.375, 0.49, 0.57, 1.25], bq_village_day: [0.39, 0.47, 0.55, 1.2], bq_village_night: [0.39, 0.47, 0.55, 1.2],
   bq4_bg_hut: [0.35, 0.18, null, 1.25], bq4_bg_quarry: [0.44, 0.56, 0.57, 1.25], bq4_bg_gallery: [0.36, 0.17, null, 1.25] });
 // 絵 iw×ih を、画面 W×H の外側(左右 8%・上下 4%。ゆれと寄りの余白)まで敷く時の四角 { x, y, w, h }(画面の左上が 0)
 const beatQuestBoutBgRect = (src, W, H, iw, ih) => {
@@ -294,7 +294,7 @@ const BEAT_QUEST_BOUT = (() => {
         mark(); if (best[2] < 1) { box.style.scale = String(best[2]); const o1 = els.map(at); cx = (Math.min(...o1.map((r) => r[0])) + Math.max(...o1.map((r) => r[2]))) / 2; cy = (Math.min(...o1.map((r) => r[1])) + Math.max(...o1.map((r) => r[3]))) / 2; }
         const now = (/(-?[\d.]+)px(?: (-?[\d.]+)px)?/.exec(box.style.translate) || [0, 0, 0]).slice(1).map((v) => Number(v) || 0); box.style.translate = `${Math.round(now[0] + best[0] - cx)}px ${Math.round(now[1] + best[1] - cy)}px`;
       };
-      return { pop, hit, end, tier, anims, tally, life, vanishAt: hit + VA, ...(fall ? { fallAt: act - 30, fallSpot: (() => { const k = x.seats.findIndex((i) => fall.who.includes(i)); if (k < 0) return null; const m = k ? BEAT_QUEST_BOUT_MATES.list[k - 1] : [l.P.A, l.P.G, l.P.hA]; return m ? [m[0] + Math.max(0, m[2] * 0.52 + 6 - m[0]), m[1], m[2]] : null; })() } : {}), seatAt: (q) => { const z = l.dead ? null : eng.seatAt(q); return z && (x.ally ? z.to : z.me); }, hide: () => { l.gone = 'B'; }, burst: () => l.burst || null, se: { pre: [], hush: 0, list }, /* 今のコマで止める(案内で説明する間) */ freeze() { if (id) cancelAnimationFrame(id); id = 0; teach(); }, stop() { if (id) cancelAnimationFrame(id); snd.stop(); own.forEach((a) => { try { a.cancel(); } catch (err) {} }); free(); } };
+      return { pop, hit, end, tier, anims, tally, life, vanishAt: hit + VA, ...(fall ? { fallAt: act - 30, fallSpot: (() => { const k = x.seats.findIndex((i) => fall.who.includes(i)); if (k < 0) return null; const m = k ? BEAT_QUEST_BOUT_MATES.list[k - 1] : [l.P.A, l.P.G, l.P.hA]; return m ? [m[0] + Math.max(0, m[2] * 0.52 + 6 - m[0]), m[1], m[2], Math.min(...x.seats.map((i, n) => [i, n ? BEAT_QUEST_BOUT_MATES.list[n - 1] : [0, l.P.G, l.P.hA]]).filter(([i, z]) => z && !fall.who.includes(i)).map(([, z]) => z[1] - z[2]), 1e4)] : null; })() } : {}), seatAt: (q) => { const z = l.dead ? null : eng.seatAt(q); return z && (x.ally ? z.to : z.me); }, hide: () => { l.gone = 'B'; }, burst: () => l.burst || null, se: { pre: [], hush: 0, list }, /* 今のコマで止める(案内で説明する間) */ freeze() { if (id) cancelAnimationFrame(id); id = 0; teach(); }, stop() { if (id) cancelAnimationFrame(id); snd.stop(); own.forEach((a) => { try { a.cancel(); } catch (err) {} }); free(); } };
     },
   };
 })();
