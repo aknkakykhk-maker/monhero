@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-14:10 JST 確認 · 12月28日
+14:50 JST 確認 · 12月28日
 
 ## 最新状況（以下の過去の記録より優先）
+- **14:50 JST（12/28、14:53照合）**：main `e5bd9549` 不変。ビークエのステータス・装備画面 [#11269](https://github.com/aknkakykhk-maker/monhero/pull/11269) は最新 `9a3dc117` [CI 52234543935](https://github.com/aknkakykhk-maker/monhero/actions/runs/52234543935) 実行中。属性印6種×大小の原画12枚は納品版とGit blob全一致、別絵のまま実行用WebP12枚を候補に組み込み済み（風・光のみ紙背景での視認性用の暗い縁を実行用に追加）。新先端で原画・実行用絵の変更なし。main・配信・実機は未確認。正月イベントの修正版は束 [#11267](https://github.com/aknkakykhk-maker/monhero/pull/11267) `3f782d25` [CI 52230123609](https://github.com/aknkakykhk-maker/monhero/actions/runs/52230123609) shard5・集約不合格、窓口の直し待ち（時刻またぎ検査の再依頼はしない）。曲のくじshort優先はビークエのランダム抽選のみ、モンビーや所定ボス初曲には適用しない。新規依頼・返信なし、ぽっけ制作残0・稼働0。あつ～る修正版V11fは別件で配信確認済み（本人実機未確認）。
 - **14:10 JST（12/28、14:13照合）**：main `e5bd9549` [#11265 Pages 52226844344](https://github.com/aknkakykhk-maker/monhero/actions/runs/52226844344) 成功。正月イベント [#11263](https://github.com/aknkakykhk-maker/monhero/pull/11263) 候補 `c6a74a91` [CI 52221148265](https://github.com/aknkakykhk-maker/monhero/actions/runs/52221148265) 失敗、窓口側再検査待ち。時刻またぎ検査コードの追加は確認済みだが最終合格・実機は未確認。新規依頼・返信なし。ぽっけのモンヒロ制作残0、別件あつ～るは合格済み修正版の配信確認中。
 - **13:50 JST（12/28）照合**：main `e5bd9549` [#11265](https://github.com/aknkakykhk-maker/monhero/pull/11265) ビークエの曲のくじをshort優先にしKanon shortを追加。[Pages 52226844344](https://github.com/aknkakykhk-maker/monhero/actions/runs/52226844344) 実行中。先行モンビー曲Kanon [#11264 Pages 52223939976](https://github.com/aknkakykhk-maker/monhero/actions/runs/52223939976) 成功、事件簿ED制作とは別。正月イベント [#11263](https://github.com/aknkakykhk-maker/monhero/pull/11263) は未マージ。窓口がぽっけの時刻またぎ提案を `tools/boot/newyear-omikuji-warm-check.js` に反映し、開いたまま開始・終了・1回の受取などの検査コードを確認。最終実行結果と実機は別。新依頼・返信なし、モンヒロ制作残0/稼働0（別件あつ～る修正2担当）。
 - **13:10 JST（12/28）予定枠照合**：main `50eb8981` [#11260](https://github.com/aknkakykhk-maker/monhero/pull/11260) [Pages 52219911579](https://github.com/aknkakykhk-maker/monhero/actions/runs/52219911579) 成功。短い縦画面でも大技の予告を消さない修正と検査資料を確認。通常公開印は切、実機未確認。新規窓口依頼・返信なし。正月素材は納品済み、窓口候補の組み込み・時刻またぎ追加点検は別。ぽっけ制作残0、稼働0、追加決裁なし。
