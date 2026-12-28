@@ -19,10 +19,10 @@ if (src) {
   ok('入口の能力値は、戦いの始まりの数と同じ', n === 180 && !bad.length, bad.slice(0, 4).join(' / ') || `${n}通り`);
   ok('計算できない時は空を返して、画面を止めない', hub({ party: null }, null).size === 0);
 }
-// 戦利品の詳細: 字と地の明るさの差(4.5倍以上)。窓の部品の地(暗い色)が替わっても、紙の地はここで決める
-const rule = /\[data-beat-quest-drop-detail\] :is\(\.mh-msheet-bd,\.bqr-detail-paper\)\{background:(#[0-9a-f]{6});color:(#[0-9a-f]{6})\}/.exec(quest);
+// 戦利品を選ぶ画面の紙: 字と紙の明るさの差(4.5倍以上)。紙の絵 battle-foe-note.png の、暗い方の地の色で比べる
+const loot = read('39-beat-quest-loot.jsx'), paperInk = [...loot.matchAll(/^\.bqlo-paper[^\n]*/gm)].flatMap((m) => [...m[0].replace(/\.tr\{[^}]*\}/g, '').matchAll(/[;{]color:(#[0-9a-f]{6})/g)].map((x) => x[1]));
 const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
-ok('戦利品の詳細: 紙に明るい地があり、字との差が4.5倍以上', !!rule && (lum(rule[1]) + 0.05) / (lum(rule[2]) + 0.05) >= 4.5);
+const faint = paperInk.filter((c) => (lum('#dfcea5') + 0.05) / (lum(c) + 0.05) < 4.5); ok('戦利品の紙: どの字の色も、紙との差が4.5倍以上', paperInk.length > 4 && !faint.length, faint.join(' ') || `${paperInk.length}色`);
 // 修行の曲: 先読みが間に合わないと別の曲になるので、曲の名前を約束しない
 const song = /<p data-beat-quest-train-song>([^]*?)<\/p>/.exec(quest);
 ok('修行の札は、流れるとは限らない曲の名前を出さない', !!song && !/displayName|SONG_GRID|songId/.test(song[1]), song && song[1].slice(0, 30));

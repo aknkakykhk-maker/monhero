@@ -238,7 +238,7 @@ const HANDS = ([from, notesIn]) => {
       if (!state && DROPFULL) { // 持ち物がいっぱいのときの落とし物の画面
         await page.waitForSelector('[data-beat-quest-battle]', { timeout: 15000 });
         await page.evaluate(() => { const s = BEAT_QUEST_STORE.get(); const b = s.battle; BEAT_QUEST_SCENE_SEEN.key = beatQuestSceneKey(b); return BEAT_QUEST_STORE.update(() => ({ battle: { ...b, over: 'win', run: { ...b.run, drop: ['twin_bell', 'gamble_ring', 'mu_horn'], dropTaken: '' } } })); });
-        await page.waitForSelector('[data-beat-quest-drops]', { timeout: 15000 });
+        await page.waitForSelector('[data-beat-quest-loot-ready]', { timeout: 15000 });
         await shot(page, 'drop-full', 0);
         await page.evaluate(() => document.querySelector('[data-beat-quest-drop-gear]').click());
         await page.waitForSelector('[data-beat-quest-gear-sheet]', { timeout: 15000 });
@@ -250,7 +250,7 @@ const HANDS = ([from, notesIn]) => {
         console.log(`  持ち物: ${await page.evaluate(() => BEAT_QUEST_STORE.get().gear.items.length)}`);
         await page.evaluate(() => { const b = [...document.querySelectorAll('[role="dialog"] button')].find((x) => /^閉じる$/.test((x.innerText || '').trim())); if (b) b.click(); });
         await page.waitForTimeout(300);
-        await page.evaluate(() => document.querySelector('[data-beat-quest-drops] button').click());
+        await page.evaluate(async () => { document.querySelector('[data-beat-quest-loot]').click(); await new Promise((r) => setTimeout(r, 150)); document.querySelector('[data-beat-quest-loot-take]').click(); });
         await page.waitForTimeout(500);
         console.log(`  受け取った: ${await page.evaluate(() => BEAT_QUEST_STORE.get().battle.run.dropTaken)}・持ち物: ${await page.evaluate(() => BEAT_QUEST_STORE.get().gear.items.length)}`);
         await shot(page, 'drop-full-after', 0);
@@ -269,9 +269,9 @@ const HANDS = ([from, notesIn]) => {
         await page.waitForSelector('[data-beat-quest-battle]', { timeout: 15000 });
         const drop = ['twin_bell', 'gamble_ring', 'w:Pixie:bow:R:guard'];
         await page.evaluate((d) => { const s = BEAT_QUEST_STORE.get(); const b = s.battle; BEAT_QUEST_SCENE_SEEN.key = beatQuestSceneKey(b); return BEAT_QUEST_STORE.update(() => ({ battle: { ...b, over: 'win', run: { ...b.run, drop: d, dropTaken: '' } } })); }, drop);
-        await page.waitForSelector('[data-beat-quest-drops]', { timeout: 15000 });
+        await page.waitForSelector('[data-beat-quest-loot-ready]', { timeout: 15000 });
         await shot(page, 'drop-weapon', 0);
-        await page.evaluate(() => document.querySelector('[data-beat-quest-drop-weapon]').click());
+        await page.evaluate(async () => { document.querySelector('[data-beat-quest-drop-weapon]').click(); await new Promise((r) => setTimeout(r, 150)); document.querySelector('[data-beat-quest-loot-take]').click(); });
         await page.waitForTimeout(500);
         console.log(`  受け取った: ${await page.evaluate(() => BEAT_QUEST_STORE.get().battle.run.dropTaken)}・武器: ${await page.evaluate(() => JSON.stringify(BEAT_QUEST_STORE.get().weapons.items.map((w) => [w.sp, w.form, w.rarity, w.insc.length])))}`);
         await shot(page, 'drop-weapon-after', 0);
@@ -280,7 +280,7 @@ const HANDS = ([from, notesIn]) => {
         await page.waitForTimeout(1500);
         await shot(page, 'drop-weapon-result', 0);
         if (TRYIN) {
-          await page.evaluate(() => document.querySelector('[data-beat-quest-result-drop^="w:Ghost"]').click());
+          await page.evaluate(async () => { document.querySelector('[data-beat-quest-result-drop^="w:Ghost"]').click(); await new Promise((r) => setTimeout(r, 150)); document.querySelector('[data-beat-quest-loot-take]').click(); });
           await page.waitForSelector('[data-beat-quest-tryin]', { timeout: 15000 });
           await page.waitForTimeout(1500);
           await page.evaluate(() => document.querySelector('[data-beat-quest-tryin]').scrollIntoView({ block: 'center' }));
@@ -427,9 +427,9 @@ const HANDS = ([from, notesIn]) => {
       // 遠征の途中の勝ち: 「次の戦いへ」を押して、次の戦いの状態を持って次のページへ
       // 落とし物(③): 候補の止め絵を撮り、いちばん左を受け取る
       if (battle && battle.over && battle.run && Array.isArray(battle.run.drop) && battle.run.drop.length && !battle.run.dropTaken) {
-        await page.waitForSelector('[data-beat-quest-drops]', { timeout: 15000 });
+        await page.waitForSelector('[data-beat-quest-loot-ready]', { timeout: 15000 });
         await shot(page, `drop${battle.run.step + 1}`, VIDEO && first ? 2.4 : 0);
-        await page.evaluate(() => document.querySelector('[data-beat-quest-drops] button').click());
+        await page.evaluate(async () => { document.querySelector('[data-beat-quest-loot]').click(); await new Promise((r) => setTimeout(r, 150)); document.querySelector('[data-beat-quest-loot-take]').click(); });
         await page.waitForTimeout(600);
         battle = await page.evaluate(() => BEAT_QUEST_STORE.get().battle);
         console.log(`  落とし物: ${battle.run.dropTaken}`);

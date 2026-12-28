@@ -68,7 +68,7 @@ if (!process.env.BQ_SAME_GROUP) {
     for (const s of [].concat(go)) { if (!s) continue;
       if (s.startsWith('fresh:')) await fresh(Number(s.slice(6)));
       else if (s.startsWith('js:')) await page.evaluate(s.slice(3)).catch((e) => must(false, `${name}: ${String(e.message).slice(0, 160)}`));
-      else { const hit = await ev((q) => { const b = q.startsWith('t:') ? [...document.querySelectorAll('button,[role="button"]')].reverse().find((x) => x.getClientRects().length && x.innerText.includes(q.slice(2))) : document.querySelector(q); if (b) b.click(); return !!b; }, s); if (!hit) must(false, `${name}: 「${s}」が無い(画面の道が変わったら GROUPS を直す)`); }
+      else { let hit = false; for (let i = 0; i < 40 && !hit; i++) { if (i) await page.waitForTimeout(250); hit = await ev((q) => { /* 重い台では、押す物が遅れて出る */ const b = q.startsWith('t:') ? [...document.querySelectorAll('button,[role="button"]')].reverse().find((x) => x.getClientRects().length && x.innerText.includes(q.slice(2))) : document.querySelector(q); if (b) b.click(); return !!b; }, s); } if (!hit) must(false, `${name}: 「${s}」が無い(画面の道が変わったら GROUPS を直す)`); }
       await page.waitForTimeout(500); }
   };
   let no = 0;
