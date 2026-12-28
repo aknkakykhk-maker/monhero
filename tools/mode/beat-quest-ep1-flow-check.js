@@ -5,7 +5,7 @@
 //     --ep 2 --state <json> … 第2話から先を通す(前の話の後の保存から始める)/ --save <json> … 話を終えて地図へ戻った所の保存を残す(次の話の --state に渡す)
 //     --low … 2戦目で1度ガッツを3にして、「ガッツが足りない → ためる → 戻った」を通す
 //     --fast … ボスまでの敵のライフを1にして、ボスを早く見る(第7話から先)
-//     --brace … ボスの戦いの始めを4ラウンド目・敵の行動0回にして、大技の構えの案内を通す
+//     --brace … ボスの戦いの味方の番を3ラウンド目(敵は動き終えた所)にして、次の大技の案内を通す
 //     --both … 2戦目で1度、全員の EX を満タンにして、合体技の案内を通す
 //     --fx none|short … 技の演出を「なし」「短く」にして通す(「なし」は成績の字が出ないので、judge は出ない)
 //     --slow 6 … 端末の速さを6分の1にして通す(遅い端末でも、止めて教える説明が抜けないか)
@@ -23,7 +23,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const WANT = { 1: ['b1-pick', 'b1-dmg', 'b1-go', 'judge', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'crit', 'crit-how', 'super', 'super-how', 'b3-wear', 'b3-arm', 'b3-go', 'b3-gauge', 'b3-ex', 'b3-fire', 'b3-last'],
   2: ['map-rec', 'next2-go', 'ep2-guts', ...(args.includes('--low') ? ['guts-low', 'guts-back'] : []), 'ep2-gift'],
   3: ['ep3-techs', 'next3-go', 'ep2-order', ...(args.includes('--both') ? ['combo', 'combo-fire'] : [])],
-  4: W > H ? [] : ['hate'] /* 横は、敵が1体だけを狙う番に出る */, 6: ['lap', 'cover', 'weaken'], 7: args.includes('--brace') ? ['brace', 'brace-tech'] : [] }[EP] || [], FX = opt('--fx', ''); if (FX === 'none' && EP === 1) WANT.splice(WANT.indexOf('judge'), 1);
+  4: W > H ? [] : ['hate'] /* 横は、敵が1体だけを狙う番に出る */, 6: ['lap', 'cover', 'weaken'], 7: args.includes('--brace') ? ['brace', 'brace-tech', 'brace-guard'] : [] }[EP] || [], FX = opt('--fx', ''); if (FX === 'none' && EP === 1) WANT.splice(WANT.indexOf('judge'), 1);
 // --pick を付けない時は、相棒3体を並べて通す(成績は低め・途中で開き直す人も入れる)。検査で回すのはこの形
 if (!args.includes('--pick')) {
   const { spawn } = require('child_process'), RUNS = [['Mocchi', '390x844', '0.6'], ['Tiger', '844x390', '0'], ['Suezo', '320x568', '0.3', '--resume']];
@@ -82,7 +82,7 @@ if (!args.includes('--pick')) {
       if (args.includes('--turn') && !turned && s.go) { turned = true; await press('[data-rhythm-orientation-toggle]'); await page.waitForTimeout(700); continue; }
       if (s.cleared && !s.scene && (SAVE ? s.map : EP === 1 || !s.id)) break;
       if (args.includes('--low') && !lowed && s.step === 1 && !s.scene && !s.over && (s.go || s.guard)) { await page.evaluate(() => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, members: x.battle.members.map((m) => ({ ...m, guts: 3, x: 0 })) } }))); await page.waitForTimeout(400); lowed = await page.evaluate(() => { const b = BEAT_QUEST_STORE.get().battle; return !!b && b.run.step === 1 && b.members.every((m) => m.guts <= 12); }); /* 戦いの切り替えと重なって消えた時は、もう一度 */ continue; }
-      if (args.includes('--brace') && !lowed && s.step === 2 && !s.scene && !s.over && (s.go || s.guard)) { await page.evaluate(() => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, round: 4, foe: { ...x.battle.foe, acts: 0 } } }))); await page.waitForTimeout(400); lowed = await page.evaluate(() => { const b = BEAT_QUEST_STORE.get().battle; return !!b && b.run.step === 2 && beatQuestBraceNow(b); }); continue; }
+      if (args.includes('--brace') && !lowed && s.step === 2 && !s.scene && !s.over && s.go && !s.guard) { const put = await page.evaluate(async () => { const b = BEAT_QUEST_STORE.get().battle; if (b.queue.some((q) => q.who === 'foe') || b.queue.length < 2) return false; await BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, round: 3, foe: { ...x.battle.foe, acts: 4 } } })); return beatQuestBraceNow(BEAT_QUEST_STORE.get().battle); }); if (put) { lowed = true; await page.waitForTimeout(400); continue; } }
       if (args.includes('--both') && !lowed && s.step === 1 && !s.scene && !s.over && (s.go || s.guard)) { await page.evaluate(() => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, members: x.battle.members.map((m) => ({ ...m, x: 100 })) } }))); await page.waitForTimeout(400); lowed = await page.evaluate(() => { const b = BEAT_QUEST_STORE.get().battle; return !!b && b.run.step === 1 && b.members.every((m) => m.x >= 100); }); /* 戦いの切り替えと重なって消えた時は、もう一度 */ continue; }
       if (s.id) {
         if (s.id !== lastId) { lastId = s.id; await page.waitForTimeout(450); continue; } // 出てすぐは押さない(人が読む間)
@@ -113,6 +113,8 @@ if (!args.includes('--pick')) {
         if (hit) { if (args.includes('--say')) console.log(`    押した: ${hit}`); await page.waitForTimeout(500); if (++stuck > 60) break; continue; } }
       if (++stuck > 300) break; await page.waitForTimeout(150);
     }
+    // ライガーは、よく叩くと EX その物でボスを倒す(表 SHIKUMI-HYOU.md)。その時は、トドメの案内は出ないのが正しい
+    if (EP === 1 && PICK === 'Tiger' && await page.evaluate(() => { const b = BEAT_QUEST_STORE.get().battle; return !!b && b.over === 'win' && b.log.length > 0 && b.log[b.log.length - 1].k === 'ex'; })) WANT.splice(WANT.indexOf('b3-last'), 1);
     const end = await look(), skipped = WANT.filter((x) => !got.includes(x)), order = got.filter((x) => WANT.includes(x));
     check(`${PICK} ${W}x${H} 成績${Math.round(RATE * 100)}%${RESUME ? '・続きから' : ''}: 第${EP}話を終えた`, end.cleared, `${Math.round((Date.now() - t0) / 1000)}秒・${JSON.stringify({ step: end.step, over: end.over, id: end.id })}`);
     if (SAVE && end.cleared) fs.writeFileSync(SAVE, JSON.stringify(await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => /^mh_/.test(k)).map((k) => [k, localStorage.getItem(k)])))));

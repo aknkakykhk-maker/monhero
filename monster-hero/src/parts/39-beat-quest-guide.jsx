@@ -131,9 +131,10 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   { id: 'hate', one: true, t: () => (beatQuestCoachWide() ? '敵が|次に狙う|仲間です。||活躍した|仲間ほど、|狙われます' : '火の印が|多い仲間ほど、||敵に|狙われます'), read: true, near: 3, sel: '[data-beat-quest-mem] [data-beat-quest-hate],.bqp-wide .bqp-next img', when: (c) => c.first && c.ep >= 4 && beatQuestCoachAlly(c) && beatQuestCoachHits(c) >= 1 && c.b.members.length >= 2 && (c.b.hate || []).some((h) => beatQuestHateLevel(h) >= 1) },
   { id: 'cover', one: true, t: 'ほかの仲間の|ダメージを、||代わりに|受ける技です', read: true, sel: '[data-beat-quest-techs] .bqv-tech[data-bq-cover]', when: (c) => c.first && c.ep >= 3 && beatQuestCoachAlly(c) && c.b.members.length >= 2 && beatQuestCoachSelected('[data-bq-cover]', c) },
   { id: 'weaken', one: true, t: '敵を|弱らせる|技です。||印が付いている間、|効きます', read: true, sel: '[data-beat-quest-techs] .bqv-tech[data-bq-tone="debuff"]', when: (c) => c.first && c.ep >= 3 && beatQuestCoachAlly(c) && beatQuestCoachSelected('[data-bq-tone="debuff"]', c) },
-  // 大技の構え(第7話から・r1226-319・359)。構えた番に印を指す → 受け止められる技があれば、その技を選ぶ所まで
-  { id: 'brace', t: '敵が構えました。|次は大技です。||守りの技か、|弱らせる技で|受け止めます', read: true, near: 4, sel: '[data-beat-quest-hurt]:has([data-beat-quest-brace]),[data-beat-quest-brace]', when: (c) => c.first && beatQuestCoachTurn(c) && beatQuestBraceNow(c.b) },
-  { id: 'brace-tech', t: 'この技で、|受け止められます', tap: true, sel: '.bqv-tech[aria-pressed="false"]:enabled:has([data-beat-quest-tech-brace])', when: (c) => c.first && beatQuestCoachTurn(c) && c.seen.includes('brace') && beatQuestBraceNow(c.b) && !beatQuestBraceReady(c.b) },
+  // 大技の構え(第7話から・r1226-319・359)。敵の番に守りの技を選ぶと「防御」をしない扱いで、受けるダメージが大きい。味方の番のうちに守りの技か弱らせる技を使い、敵の番は「防御」を選ぶ
+  { id: 'brace', t: '次は|大技です。||先に|守りの技か、|弱らせる技を|使うと、||受け止められます', read: true, near: 4, sel: '.bqp-next:has([data-beat-quest-brace]),[data-beat-quest-brace]', when: (c) => c.first && beatQuestCoachAlly(c) && beatQuestBraceNow(c.b) && !beatQuestBraceReady(c.b) },
+  { id: 'brace-tech', t: '先に、|この技を|使います', tap: true, sel: '[data-beat-quest-techs] .bqv-tech[aria-pressed="false"]:enabled:has([data-beat-quest-tech-brace])', when: (c) => c.first && c.seen.includes('brace') && beatQuestCoachAlly(c) && beatQuestBraceNow(c.b) && !beatQuestBraceReady(c.b) },
+  { id: 'brace-guard', t: '受け止める|用意が|できました。||敵の番は、|「防御」を|選びます', read: true, sel: '[data-beat-quest-guard-pick]', when: (c) => c.first && c.seen.includes('brace') && beatQuestCoachTurn(c) && beatQuestTurnNow(c.b)?.who === 'foe' && beatQuestBraceNow(c.b) && beatQuestBraceReady(c.b) },
   { id: 'kill-able', one: true, t: '「撃破」と|出たら、||倒せる|チャンスです', read: true, sel: '[data-beat-quest-pred] [data-beat-quest-kill]', when: (c) => c.ep >= 2 && c.ep <= 3 && beatQuestCoachAlly(c) && c.b.log.length >= 1 }, // 第1話はクリティカルと EX を先に教える(表 SHIKUMI-HYOU.md)
   { id: 'ex-full', t: 'EX が満タン。|押すと|撃てます', tap: true, sel: '[data-beat-quest-ex-pick]', when: (c) => beatQuestCoachTurn(c) && !(c.guide && c.ep === 1) },
   // 合体技(r1226-344・347)。2体の EX が初めて一緒に満タンになった番: 2体とも押す → 撃つ
@@ -201,6 +202,7 @@ const beatQuestTutorialTarget = (sel, stepId, tapSel, full = false) => {
     const top = document.elementFromPoint(x, y); if (top && !el.contains(top) && !top.contains(el) && !(['kill-able', 'b1-dmg', 'b2-num', 'hate', 'brace'].includes(stepId) && el.closest('.bqp-field')?.contains(top)) && !(BEAT_QUEST_GUIDE_HOLD.id && el.closest('.mhqs,[data-bq-plain]')?.contains(top))) continue; // 予想の字・技の場面の字は押せない物なので、下の絵が拾われる
     // 窓(技セットなど)の中の物を指すときは、案内を窓より手前に出す(dlg)
     let shown = beatQuestCoachRotated() ? beatQuestCoachRectOf(el) : r;
+    const tab = el.querySelector(':scope>[data-beat-quest-tech-brace]'); if (tab) { const o = beatQuestCoachRotated() ? beatQuestCoachRectOf(tab) : tab.getBoundingClientRect(), t = Math.min(shown.top, o.top); shown = { left: shown.left, right: shown.right, width: shown.width, bottom: shown.bottom, top: t, height: shown.bottom - t }; } // 札の上にはみ出す印(受け止められる)も、金ぶちの中へ入れる
     // 結果の戦利品: 囲みは、送れる本文の見えている所まで。下の「受け取らない」を囲まない
     const pane = stepId === 'drops' ? el.closest('.mhbq-body') : null, box = pane ? beatQuestCoachRectOf(pane) : null;
     if (box) { const top = Math.max(shown.top, box.top), bottom = Math.min(shown.bottom, box.bottom); if (bottom - top > 24) shown = { left: shown.left, right: shown.right, width: shown.width, top, bottom, height: bottom - top }; }
