@@ -114,7 +114,7 @@ const MEASURE = () => {
     await page.waitForTimeout(1500); await closeOverlays();
     await click('[data-rhythm-mode-hub]'); await page.waitForSelector('[data-rhythm-hub]', { timeout: 15000 }); await closeOverlays();
     await click('[data-rhythm-hub-quest]'); await page.waitForSelector('[data-beat-quest]', { timeout: 15000 }); await closeOverlays();
-    await click('[data-beat-quest-gear-open]'); await page.waitForSelector('[data-beat-quest-gear="loadout"]', { timeout: 15000 });
+    await click('[data-beat-quest-gear-open]'); await page.waitForSelector(':is([data-beat-quest-gear=loadout],[data-beat-quest-gear=board])', { timeout: 15000 });
     // 窓の上まで巻いて撮る(縦に長い窓は2枚目に下を撮る)
     const into = async (sel) => { await page.evaluate((s) => document.querySelector(s)?.scrollIntoView({ block: 'start' }), sel); await page.waitForTimeout(300); };
     const intoEnd = async (sel) => { await page.evaluate((s) => { const x = document.querySelector(s); if (!x) return; x.scrollIntoView({ block: 'end' }); x.querySelectorAll('*').forEach((y) => { if (y.scrollHeight > y.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(y).overflowY)) y.scrollTop = y.scrollHeight; }); }, sel); await page.waitForTimeout(300); };

@@ -1,0 +1,42 @@
+// node shoot.js <out> <jobs.json> : jobs = [{name,w,h,dpr,rot,party,wield,cleared,steps:[...], css, clip}]
+'use strict';
+const R='/home/user/monhero',path=require('path'),http=require('http'),fs=require('fs');
+const {passTitle}=require(R+'/tools/boot/pass-boot'); const {chromium}=require('playwright');
+const OUT=process.argv[2],JOBS=JSON.parse(fs.readFileSync(process.argv[3],'utf8')); fs.mkdirSync(OUT,{recursive:true});
+const g5=fs.readFileSync(R+'/tools/mode/beat-quest-gear5-shots.js','utf8');
+const fn=(n)=>{const a=g5.indexOf(`const ${n} = `)+`const ${n} = `.length;return eval('('+g5.slice(a,g5.indexOf('\n};',a)+2)+')');};
+const INIT=fn('INIT'),SEED=fn('SEED'),ARMS=fn('SEED_ARMS');
+const T={'.js':'text/javascript','.html':'text/html','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.json':'application/json','.svg':'image/svg+xml'};
+// 変えた部品だけを変換し、組み立て済みの切れ端の中で差し替える(試作用)
+const babel=require(R+'/tools/node_modules/@babel/core'),BASE=__dirname+'/../base/',P=process.env.PDIR||R+'/monster-hero/src/parts/';
+const tr=(src)=>babel.transformSync(src,{filename:'a.jsx',presets:[[require(R+'/tools/node_modules/@babel/preset-react'),{runtime:'classic'}]],babelrc:false,configFile:false,compact:false,comments:false,generatorOpts:{jsescOption:{minimal:true}},sourceType:'script'}).code.replace(/^function _extends\(\).*\n/,'').trim();
+const SW=[];for(const f of fs.readdirSync(BASE)){const a=fs.readFileSync(BASE+f,'utf8'),b=fs.readFileSync(P+f,'utf8');if(a!==b&&!process.env.OLD)SW.push([f,tr(a),tr(b)]);}
+for(const f of (process.env.ADD||'').split(',').filter(Boolean)){SW.push([f,null,tr(fs.readFileSync(P+f,'utf8'))]);}
+const PATCH=new Map();if(SW.length){const G=R+'/monster-hero/';for(const g of ['game-system.compiled.js']){let t=fs.readFileSync(G+g,'utf8'),hit=false;for(const x of SW)if(x[1]&&t.includes(x[1])){const add=SW.filter(y=>!y[1]&&!y.used).map(y=>{y.used=1;return y[2]+'\n'}).join('');t=t.replace(x[1],()=>add+x[2]);hit=x.ok=true;}if(hit)PATCH.set(G+g,t);}for(const x of SW)if(x[1]&&!x.ok)console.log('差し替えられない',x[0]);}
+(async()=>{
+ const srv=http.createServer((q,s)=>{const f=path.join(R,decodeURIComponent(q.url.split('?')[0]));if(SW.length&&/monster-hero\/game\/[^/]+\.js$/.test(f)){s.writeHead(404);s.end();return;}if(/beat-quest-gear\/lock.webp/.test(f)&&!fs.existsSync(f)){s.writeHead(200,{'Content-Type':'image/webp'});s.end(fs.readFileSync(__dirname+'/../newimg/lock.webp'));return;}if(!f.startsWith(R)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){s.writeHead(404);s.end();return;}s.writeHead(200,{'Content-Type':T[path.extname(f).toLowerCase()]||'application/octet-stream'});if(PATCH.has(f)){s.end(PATCH.get(f));return;}fs.createReadStream(f).pipe(s);});
+ await new Promise(o=>srv.listen(0,o));const U='http://localhost:'+srv.address().port+'/monster-hero/index.html';
+ const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ const run=async(j)=>{const c=await b.newContext({viewport:{width:j.w,height:j.h},deviceScaleFactor:j.dpr||2,hasTouch:true,isMobile:true}),p=await c.newPage();Object.defineProperty(j,'_p',{value:p,enumerable:false});p.on('console',e=>{if(e.type()==='error'&&!/Failed to|ERR_/.test(e.text()))console.log(j.name,'CON',e.text().slice(0,160));});
+  p.on('pageerror',e=>console.log(j.name,'ERR',String(e).slice(0,200)));await p.route(/supabase\.co/,r=>r.abort());
+  await p.addInitScript(INIT);await p.addInitScript(SEED);await p.addInitScript(ARMS,'full');
+  await p.addInitScript((j)=>{if(localStorage.getItem('_k'))return;localStorage.setItem('_k','1');const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));const all=Array.from({length:j.cleared??7},(_,i)=>i+1);
+   put('mh_beat_quest_story_v2',{v:1,started:all,cleared:all});put('mh_beat_quest_party_v2',{members:j.party||[{sp:'Mocchi',exp:15040},{sp:'Tiger',exp:15040},{sp:'Suezo',exp:15040}],...(j.techs?{techs:j.techs}:{}),...(j.plook?{look:j.plook}:{})});
+   if(j.ls)for(const[k,v]of Object.entries(j.ls)){let o={};try{o=JSON.parse(localStorage.getItem(k)||'{}');}catch(e){}put(k,{...o,...v});}if(j.wield)put('mh_beat_quest_wield_v3',j.wield);if(j.full)window.__mhBeatQuestFull=true;},j);
+  if(j.full)await p.addInitScript(()=>{window.__mhBeatQuestFull=true;}); if(j.look)await p.addInitScript((v)=>{window.__mhGearLook=v;},j.look);
+  const over=async()=>{for(let i=0;i<20;i++){const ok=await p.evaluate(()=>{const mine=x=>!!x.closest('[data-rhythm-hub],[data-beat-quest],[data-beat-quest-gear],[data-rhythm-mode-select]');const b=[...document.querySelectorAll('button')].find(x=>!mine(x)&&x.offsetParent!==null&&/^(確認|受け取る|閉じる|とじる|OK|あとで読む|スキップ)$/.test((x.innerText||x.getAttribute('aria-label')||'').trim()));if(b){b.click();return true;}return false;});if(!ok)break;await p.waitForTimeout(300);}};
+  const click=async(s)=>{await p.waitForSelector(s,{timeout:15000,state:'attached'});await p.evaluate(s=>document.querySelector(s).click(),s);await p.waitForTimeout(350);};
+  await p.goto(U,{waitUntil:'load',timeout:90000});await p.getByRole('button',{name:'TAP TO START'}).click({force:true,timeout:90000});await passTitle(p,{timeout:30000});
+  await p.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),null,{timeout:60000});await over();
+  await click('[data-home-fac="rhythm"]');await p.waitForSelector('[data-rhythm-mode-hub]',{timeout:30000});await over();await click('[data-rhythm-mode-hub]');await p.waitForSelector('[data-rhythm-hub]',{timeout:15000});await over();
+  await p.evaluate(()=>{const x=document.querySelector('[data-rhythm-hub-intro-ok]');if(x)x.click();});
+  if(j.css)await p.addStyleTag({content:j.css});
+  for(const s of j.steps||[]){ if(s==='gear'){await click('[data-rhythm-hub-gear]');await p.waitForSelector('[data-beat-quest-gear]',{timeout:15000});await p.waitForTimeout(1500);}
+   else if(s==='status'){await click('[data-rhythm-hub-status]');await p.waitForSelector('[data-beat-quest-status]',{timeout:15000});await p.waitForTimeout(1300);}
+   else if(s==='rot'){await p.evaluate(()=>{const x=[...document.querySelectorAll('button')].filter(b=>b.offsetParent&&/^横画面$/.test(b.innerText.trim()));if(!x.length)throw Error('横画面のボタンが無い');x[0].click();});await p.waitForTimeout(900);}
+   else if(s.startsWith('shot:')){await p.waitForTimeout(700);const f=`${OUT}/${j.name}-${s.slice(5)}.png`;await p.screenshot({path:f,...(j.clip?{clip:j.clip}:{})});console.log(f);}
+   else if(s.startsWith('eval:')){console.log(j.name,JSON.stringify(await p.evaluate(s.slice(5))));await p.waitForTimeout(300);}
+   else await click(s);}
+  await c.close();};
+ const q=[...JOBS];await Promise.all(Array.from({length:Math.min(Number(process.env.JOBS||4),q.length)},async()=>{while(q.length){const j=q.shift();try{await run(j);}catch(e){try{await j._p.screenshot({path:OUT+'/'+j.name+'-FAIL.png'});}catch(_){}console.log(j.name,'FAIL',String(e).slice(0,300));}}}));
+ await b.close();srv.close();})();

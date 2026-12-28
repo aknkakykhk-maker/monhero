@@ -21,6 +21,7 @@ let ng = 0; const ok = (n, v, more = '') => { if (!v) ng++; console.log(`${v ? '
       put('mh_breeder_name', '検査'); put('mh_breeder_icon', 'Mocchi'); put('mh_assistant_selected_v1', 'mua'); localStorage.setItem('mh_beat_quest_preview_proto', '1');
       for (const k of ['mh_intro_done', 'mh_onboarded', 'mh_tutorial_seen_v1', 'mh_battle_tutorial_seen_v1', 'mh_rhythm_tutorial_seen_v1', 'mh_first_battle_done_v1', 'mh_inherited_unique_level_compensation_v1']) put(k, true);
       put('mh_beat_quest_story_v2', { v: 1, started: seq, cleared: seq }); put('mh_beat_quest_starter_v2', { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] });
+      put('mh_beat_quest_guide_v1', { v: 1, stop: true }); // 案内は出さない(読むだけの案内が、最初の1回の押しを受け取るため)
       put('mh_beat_quest_tutorial_v2', { v: 1, seen: ['ep1-pick', 'b1-pick', 'b1-dmg', 'b1-go', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'b3-wear', 'b3-arm', 'b3-go', 'guts-low', 'kill-able', 'next2-spot', 'next2-go', 'next3-spot', 'next3-go', 'map-rec', 'note-hold', 'note-slide', 'note-flick', 'note-sky', 'train', 'ep2-map', 'ep1-exp', 'ep3-techs', 'drops', 'gear', 'gear-slots', 'gear-sub', 'forge', 'element', 'wpn-up', 'tech-wpn', 'hub-open'] });
     });
     const cl = (q) => page.evaluate((x) => { const b = [...document.querySelectorAll(x)].find((e) => e.offsetParent && !e.disabled); if (b) b.click(); return !!b; }, q), wait = (ms) => page.waitForTimeout(ms);
@@ -39,19 +40,20 @@ let ng = 0; const ok = (n, v, more = '') => { if (!v) ng++; console.log(`${v ? '
     await cl('[data-beat-quest-map-gear]'); await page.waitForSelector('[data-beat-quest-force-one]', { timeout: 9000 }); await wait(600);
     const see = () => page.evaluate(() => { const b = document.querySelector('[data-beat-quest-force-band]'), n = (q) => Number(document.querySelector(q)?.textContent.replace(/[^\d]/g, '')); const at = (q, a) => Number(document.querySelector(q)?.getAttribute(a)); return { one: at('[data-beat-quest-force-one]', 'data-beat-quest-force-one'), team: at('[data-beat-quest-force-team]', 'data-beat-quest-force-team'), shown: n('[data-beat-quest-force-one] b'), shownTeam: n('[data-beat-quest-force-team] b'), band: b ? Number(b.dataset.beatQuestForceBand) : null, who: b ? b.querySelector('p').textContent : '', live: !!b && b.classList.contains('live'), num: n('.bqforce .one b'), se: window.__se, diff: [...document.querySelectorAll('[data-beat-quest-force-diff]')].map((e) => Number(e.dataset.beatQuestForceDiff)) }; });
     const gone = () => page.waitForFunction(() => !document.querySelector('[data-beat-quest-force-band]'), null, { timeout: 5000 });
+    const slot = async (i) => { await cl(`[data-beat-quest-gear-slots] [data-beat-quest-board-slot="arm${i}"]`); await wait(200); await cl('[data-beat-quest-board-change]'); };
     const cand = (uid) => cl(`[data-beat-quest-arm-candidate="${uid}"]`), keys = () => page.evaluate(() => Object.keys(localStorage).filter((k) => /force|総合/.test(k)).length);
     let a = await see(); ok('装備の画面に総合力とチーム総合力が出る・地図のチーム総合力と同じ数', a.one > 0 && a.team > a.one && a.team === chip, `${a.one} / ${a.team}・地図 ${chip}`); ok('開いただけでは知らせが出ない', a.band === null && a.se === 0);
-    await cl('[data-beat-quest-arm-slot="1"] button'); await wait(300); await cand('n2'); await wait(300); const d1 = (await see()).diff;
+    await slot(1); await wait(300); await cand('n2'); await wait(300); const d1 = (await see()).diff;
     await cl('[data-beat-quest-arm-go]'); await page.waitForSelector('[data-beat-quest-force-band]', { timeout: 3000 }); let b = await see();
     ok('持たせると知らせが出て、見比べ表の差と同じだけ上がる', d1.length === 2 && d1[0] > 0 && b.band === d1[0] && b.one === a.one + d1[0] && b.team === a.team + d1[1] && b.se === 1 && b.live, `表 ${d1.join('・')} / 知らせ ${b.band}`);
     await gone(); b = await see(); ok('終わった後の数字は計算と同じ', b.shown === b.one && b.shownTeam === b.team);
     // 仲間(ライガー)が持つ斧を移す
-    await cl('[data-beat-quest-arm-slot="2"] button'); await wait(300); await cand('n1'); await wait(300); const d2 = (await see()).diff; await cl('[data-beat-quest-arm-go]'); await page.waitForSelector('[data-beat-quest-force-band]', { timeout: 3000 }); let c = await see();
+    await slot(2); await wait(300); await cand('n1'); await wait(300); const d2 = (await see()).diff; await cl('[data-beat-quest-arm-go]'); await page.waitForSelector('[data-beat-quest-force-band]', { timeout: 3000 }); let c = await see();
     ok('仲間から移した時は、見ているモンスターが主役で、チームは差し引き', c.who === 'モッチー' && c.band === d2[0] && c.band > 0 && c.team - b.team === d2[1] && d2[1] < d2[0], `1体 ${d2[0]}・チーム ${d2[1]}`);
     // 押すとすぐ終わる
     await page.evaluate(() => window.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))); await wait(60); const t = await see(); ok('押すと、すぐ最後の数字になる', t.shown === t.one && (t.num === t.one || t.band === null)); const g0 = Date.now(); await gone(); ok('押した後は早く消える', Date.now() - g0 < 700);
     // 下がる時は音なし。続けて替えると、始めの数字から数える
-    const se = t.se; await cl('[data-beat-quest-arm-off]'); await wait(250); await cl('[data-beat-quest-arm-go]'); await page.waitForSelector('[data-beat-quest-force-band]', { timeout: 3000 }); const e = await see(); ok('外すと下がり、音は鳴らない', e.band === -d2[0] && e.se === se, `${e.band}`);
+    const se = t.se; await slot(2); await wait(300); await cl('[data-beat-quest-arm-off]'); await wait(250); await cl('[data-beat-quest-arm-go]'); await page.waitForSelector('[data-beat-quest-force-band]', { timeout: 3000 }); const e = await see(); ok('外すと下がり、音は鳴らない', e.band === -d2[0] && e.se === se, `${e.band}`);
     await page.evaluate(() => { const S = BEAT_QUEST_STORE.get(), k = beatQuestMemberKey(S.party.members[0]); return beatQuestArmSet(k, 1, null); }); await wait(120); const h = await see(); ok('続けて替えると、始めの数字からの差になる', h.band === e.band - d1[0], `${e.band} → ${h.band}`); await gone();
     // 見るモンスターを替えただけ
     await page.evaluate(() => document.querySelectorAll('[data-beat-quest-gear-who] button')[1].click()); await wait(300); const w = await see(); ok('見るモンスターを替えただけでは知らせが出ない・数字はすぐ替わる', w.band === null && w.shown === w.one && w.one !== h.one);

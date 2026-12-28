@@ -356,7 +356,7 @@ const screenOf = () => {
     // 装備(持ち物があれば、1つ目を付けてみる)
     curLabel = '装備';
     if (await clickSel('[data-beat-quest-gear-open]')) {
-      await waitSel('[data-beat-quest-gear="loadout"]', 10000); await page.waitForTimeout(1500);
+      await waitSel(':is([data-beat-quest-gear=loadout],[data-beat-quest-gear=board])', 10000); await page.waitForTimeout(1500);
       await clickSel('[data-beat-quest-gear-slot]'); await page.waitForTimeout(1500);
       await clickSel('[data-beat-quest-gear-item]'); await page.waitForTimeout(1500);
       for (let i = 0; i < 4 && (await has('[data-beat-quest-gear]')); i++) { await page.evaluate(() => { const b = document.querySelector('[data-beat-quest-gear] header.mh-screen-head > button') || [...document.querySelectorAll('[data-beat-quest-gear] button')].find((x) => /^(←|戻る|閉じる)/.test((x.innerText || x.getAttribute('aria-label') || '').trim())); if (b) b.click(); }).catch(() => {}); await page.waitForTimeout(900); }

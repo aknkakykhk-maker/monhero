@@ -192,7 +192,7 @@ const HANDS = ([from, notesIn]) => {
       }
       if (!state && GEAR) {
         await page.evaluate(() => document.querySelector('[data-beat-quest-gear-open]').click());
-        await page.waitForSelector('[data-beat-quest-gear="loadout"]', { timeout: 15000 }); // 装備の画面(r1211-038)。細かい止め絵は beat-quest-gear-shots.js
+        await page.waitForSelector(':is([data-beat-quest-gear=loadout],[data-beat-quest-gear=board])', { timeout: 15000 }); // 装備の画面(r1211-038)。細かい止め絵は beat-quest-gear-shots.js
         await shot(page, 'gear-sheet', 0, true);
         await page.evaluate(() => document.querySelector('[data-beat-quest-gear] header.mh-screen-head > button').click());
         await page.waitForSelector('[data-beat-quest-gear-open]', { timeout: 15000 });
@@ -299,7 +299,7 @@ const HANDS = ([from, notesIn]) => {
           await page.waitForSelector('[data-beat-quest-gear-open]', { timeout: 15000 });
           await page.waitForTimeout(600);
           await page.evaluate(() => document.querySelector('[data-beat-quest-gear-open]').click());
-          await page.waitForSelector('[data-beat-quest-gear="loadout"]', { timeout: 15000 });
+          await page.waitForSelector(':is([data-beat-quest-gear=loadout],[data-beat-quest-gear=board])', { timeout: 15000 });
           await page.waitForTimeout(600);
           await shot(page, 'tryin-gear', 0, true);
           console.log('  入れ替えた後の装備まで撮った(ここで止める)');
