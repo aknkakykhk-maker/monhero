@@ -51,6 +51,7 @@
 
 ### そのほか
 
+- 点検はミハリくん63(session_0113GBaEynzbYLyFG6rVFUUg)。62 から替わった。PR ができたら番号と先端を添えて頼む / マージ係 session_0113GBaEzqzjkcWnz7gTdYCx / 窓口 session_0113GBaCCe57vnmvsZ6f3TFr
 - 社長・窓口の返事待ち(何を聞いているか): 上の「決まった事」の返事待ち4つ
 - 配り直し・SQL で窓口に頼んだまま済んでいないもの: なし
 
