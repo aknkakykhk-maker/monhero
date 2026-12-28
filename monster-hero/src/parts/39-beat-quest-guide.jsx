@@ -197,14 +197,14 @@ const BEAT_QUEST_GUIDE_KEEP = Object.freeze([
 const BEAT_QUEST_GUIDE_KEEP_DIALOG = Object.freeze([{ sel: '.mh-msheet-hd,p,dl,h2,h3,button,img,small,li', w: 4 }]); // 窓の中を指す時は、窓の文と絵とボタン
 const beatQuestGuideKeep = (el, tap = false) => {
   const dlg = el.closest('[role="dialog"]'), scene = el.closest('.mhqs,[data-bq-plain]') /* 技の場面を指す時は、後ろに隠れている戦いの画面の物を数えない */, out = [], sn = (v) => Math.round(v / 6) * 6; // 息づかいの小さな動きで置き直さない
-  (dlg ? BEAT_QUEST_GUIDE_KEEP_DIALOG : BEAT_QUEST_GUIDE_KEEP).filter((k) => !k.tap || tap).forEach((k) => beatQuestGuideFind(k.sel).filter((x) => !dlg || dlg.contains(x)).forEach((x) => {
+  (dlg ? BEAT_QUEST_GUIDE_KEEP_DIALOG : BEAT_QUEST_GUIDE_KEEP).filter((k) => !k.tap || tap).forEach((k) => beatQuestGuideFind(k.sel, dlg || document).forEach((x) => {
     if (x === el || x.contains(el) || el.contains(x) || out.length >= 60 || (scene && !scene.contains(x))) return;
     const r = beatQuestCoachRectOf(x); if (r.width > 4 && r.height > 4) out.push({ l: sn(r.left), t: sn(r.top), r: sn(r.right), b: sn(r.top + r.height * (k.head || 1)), w: k.w });
   }));
   return out;
 };
 // 案内の指す物を探す。:has() を知らない古い Android(Chrome 104 まで)では探せずに止まるので、その案内だけ出さない
-const beatQuestGuideFind = (sel) => { try { return [...document.querySelectorAll(sel)]; } catch (_) { return []; } };
+const beatQuestGuideFind = (sel, root = document) => { try { return [...root.querySelectorAll(sel)]; } catch (_) { return []; } };
 const beatQuestTutorialTarget = (sel, stepId, tapSel, full = false) => {
   if (typeof document === 'undefined') return null;
   for (const el of beatQuestGuideFind(sel)) {
