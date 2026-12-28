@@ -102,6 +102,8 @@ const RAID_JACK_ENDING_CLEARED_ID='raid_jack_ending_cleared'; const RAID_JACK_EN
 const LEGEND_BREEDER_PASS_STORY_ID='legend_breeder_pass'; const markLegendPassSeen=()=>{};
 // ★ビートマスターへの招待状(2026-11-30・同じ作り)。比べられれば足りる
 const BEAT_RANK_PASS_STORY_ID='beat_rank_pass'; const markBeatRankPassSeen=()=>{};
+// ★お正月のお話(2026-12-28)。このお話だけ見た目が別(82-newyear-omikuji.jsx)なので、id を比べられれば足りる(お正月のお話は newyear-omikuji-browser-check.js が見る)
+const NEWYEAR_STORY_ID='newyear_2027'; const newyearReplayScript=(rows)=>rows; const NewyearStory=()=>null;
 // ★お話の文は言葉の区切りの部品(21-assistant.jsx の bubbleWrap)を通して描く(2026-10-24)。定義していないと ReferenceError で描画ごと落ちる。
 //   ここでは押せる場所を見るので、文はそのまま返せば足りる
 const bubbleWrap=(t)=>t; const bubbleWrapStyle=()=>undefined;
@@ -179,7 +181,8 @@ const skipBox = (page) => page.evaluate(() => {
     //   あつ・きゅうこの出し分けの印がある行は、遊ぶ人の台本では行の番号がずれるので選ばない(2026-11-22 あつとみゅあの歌のお話で空振りした)
     let fxOnly = null;
     // あつの出し分け(atsu:'with'/'without')の行より後ろは、表示のときに行が抜かれて番号がずれるので選ばない(2026-11-21 えるびんの歌のお話で当たった)
-    for (const ev of list) { const i = ev.script.findIndex((l, k) => k > 0 && l.fxText && !l.fx && !l.stage && !l.monsters && !l.bg && !l.atsu && !l.kyuko && !l.atsuJoin && !l.cardCup && !ev.script.slice(0, k + 1).some((x) => x && x.atsu)); if (i > 0) { fxOnly = { id: ev.id, step: i, text: ev.script[i].fxText }; break; } }
+    // お正月のお話は、見た目が別の部品(82-newyear-omikuji.jsx)なので選ばない。同じ事(説明の行・スキップの当たり)は newyear-omikuji-browser-check.js が本物の画面で見る(2026-12-28)
+    for (const ev of list.filter((x) => x.id !== 'newyear_2027')) { const i = ev.script.findIndex((l, k) => k > 0 && l.fxText && !l.fx && !l.stage && !l.monsters && !l.bg && !l.atsu && !l.kyuko && !l.atsuJoin && !l.cardCup && !ev.script.slice(0, k + 1).some((x) => x && x.atsu)); if (i > 0) { fxOnly = { id: ev.id, step: i, text: ev.script[i].fxText }; break; } }
     check('④ 光る演出の無い行に、場面の説明を書いたお話がある(見張る相手がいる)', !!fxOnly);
     if (fxOnly) {
       const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
