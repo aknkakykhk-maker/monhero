@@ -55,6 +55,7 @@ check('① 事件簿の間の土台は、ビートクエストの決めが立っ
 check('① ビートクエストの外の土台は、本編の曲線のまま。別の曲線はビートクエストの決めが立っている間だけ', eq(baseOf(null, null, 34), ['曲34', '音34']) && baseOf(mixT, null, 34).every((v) => Math.abs(v - (1 - 0.66 ** 3)) < 1e-9) && eq(baseOf(mixT, null, 0), [0, 0]) && (au.match(/questMix = /g) || []).length === 2);
 check('① 効果音の口を作るときも倍率を掛ける', /seBus = new Tone\.Gain\(nvSeBase\(\) \* nvScale\('se'\)\)\.toDestination\(\)/.test(au));
 add('曲', '曲', 'playBGM・fadeToBGM・fadeOutBGM・stopBGM', '場面の曲(曲の口 bgmGain)');
+add('曲', '曲', 'openFilmSong', '歌つきのEDの曲(口は filmGain。大きさの決まりは曲の口と同じ・tools/audio/main-sound-map-check.js が見る)');
 
 // ② 合成の効果音(fgSe.*)
 const fgBlock = between(au, '  const fgSe = {', '\n  };');
@@ -144,7 +145,8 @@ const ambNote = { wind: '外の風', blizzard: '吹雪', room: '部屋のすき�
 layerNames.forEach((n) => add(n === 'clock' ? '時計' : '環境音', '環境音の層(nvAmbient)', n, ambNote[n] || ''));
 
 // ⑥ 入口の名簿と、じかに鳴らす所が無いか
-const ALLOWED = ['se', 'fgSe', 'fgPlaySeFile', 'playSeFile', 'nvSynthOut', 'nvAmbient', 'playBGM', 'fadeToBGM', 'fadeOutBGM', 'stopBGM', 'currentBgmKey', 'setNovelVolume', 'novelVolume'];
+const ALLOWED = ['se', 'fgSe', 'fgPlaySeFile', 'playSeFile', 'nvSynthOut', 'nvAmbient', 'playBGM', 'fadeToBGM', 'fadeOutBGM', 'stopBGM', 'currentBgmKey', 'setNovelVolume', 'novelVolume',
+  'openFilmSong', 'prepareFilmSong', 'dropFilmBytes']; // 歌つきのEDの曲(鳴らす・前もって読む・手放す)
 novelSrc.forEach(({ f, s }) => {
   const calls = [...new Set((code(s).match(/Audio_\.(\w+)/g) || []).map((x) => x.slice(7)))];
   const extra = calls.filter((c) => !ALLOWED.includes(c));
@@ -172,7 +174,7 @@ const md = [
   '',
   '| つまみ | 音の数 | 通る口 |',
   '| --- | ---: | --- |',
-  `| 曲 | ${count['曲']} | 曲の口(bgmGain)× 曲の倍率 |`,
+  `| 曲 | ${count['曲']} | 曲の口(bgmGain・EDの曲は filmGain)× 曲の倍率 |`,
   `| 効果音 | ${count['効果音']} | 効果音の口(seBus・響きの reverb もここへ)× 効果音の倍率 |`,
   `| 環境音 | ${count['環境音']} | 環境音の口(nvAmbBus)× 環境音の倍率 |`,
   `| 時計 | ${count['時計']} | 時計の口(nvClockBus)× 時計の倍率 |`,

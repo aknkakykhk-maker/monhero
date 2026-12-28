@@ -56,6 +56,7 @@
 | BGM | 曲の口 bgmGain | playBGM・fadeToBGM・fadeOutBGM・stopBGM・previewBGM | HOME・バトルなど本編の曲・設定の試し聞き |
 | BGM | 曲の口 bgmGain | playJingle | 勝利のジングル(曲の代わりに鳴る) |
 | BGM | 動画の音量の節(useVideoVolume) | videoGain | お知らせ・ヘルプ・モンヒロビートの紹介の動画の音(曲線は効果音と同じ 3乗・上限 1) |
+| BGM | 事件簿のEDの曲の口 filmGain | openFilmSong | 事件簿の歌つきのED(大きさは曲の口と同じ決まり。前の曲を下げる動きと混ざらないよう、口だけ分ける) |
 | モンヒロビートの曲(独立) | 曲の口 rhythmGain | startRhythmTrack | モンヒロビートの演奏の曲(本編の BGM の目盛りを掛けない・0〜200) |
 | モンヒロビートのタップ音(独立) | data/rhythm-mode.js の専用の出口 | タップ音 | モンヒロビートの判定のタップ音(本編の効果音の目盛りを掛けない) |
 | (事件簿の表を見る) | 事件簿の口 | fgSe.nv*・nvAmbient・素材庫の音 | 事件簿の中の音は事件簿の音量(docs/progress/xmas-novel-sound-map.md)。合成の音 17 個 |

@@ -2400,6 +2400,98 @@ const Audio_ = (() => {
       release: () => { halt(); chunks.clear(); liveLongChunks.delete(chunks); },
     };
   };
+  // ── 事件簿のEDの曲(2026-12-28・79-xmas-novel-ed.jsx) ──
+  // 絵の側(novel-ed/player.js)は <audio> の時刻に合わせて動く。iPhone は <audio> の音量を変えられないので、<audio> と同じ名前の口(play・pause・currentTime・知らせ)だけを持つ物を渡し、
+  // 音は曲と同じ道(置き場 → 控えで読む・区切って広げる・WebAudio の出口)で鳴らす。大きさは事件簿の「曲」の音量に従う。音が切・音量0 でも、絵のために時計だけは進める
+  // head … 曲の中で、絵の 0 秒に当たる秒 / end … 絵の長さ(秒)。ここで終わりを知らせる
+  const FILM_START_MS = 1500, FILM_TICK_MS = 250, FILM_STALL_MS = 1500;
+  let filmSong = null, filmBytes = null; // filmBytes … { url, job } 前もって読んだ中身
+  const applyFilmGain = () => { if (filmSong) filmSong.applyGain(); };
+  const prepareFilmSong = (url) => {
+    if (filmBytes && filmBytes.url === url) return filmBytes.job;
+    const mine = filmBytes = { url, job: fetchSongBytes(url, 0) };
+    mine.job.catch(() => { if (filmBytes === mine) filmBytes = null; });
+    return mine.job;
+  };
+  const dropFilmBytes = (url) => { if (filmBytes && (!url || filmBytes.url === url)) { longSongBytes.delete(filmBytes.url); forcedSongBytes.delete(filmBytes.url); filmBytes = null; } };
+  const openFilmSong = (url, { head = 0, end = 0, gain = 1 } = {}) => {
+    if (filmSong) filmSong.release();
+    const media = document.createElement('i'); // 知らせ(addEventListener)の口を借りるだけ。画面には出さない
+    let pos = 0, want = false, turn = 0, live = null, timer = 0, gone = false, ended = false, error = null, mark = null; // live … { ctx, long, out, t0, from, late }
+    const tell = (type) => setTimeout(() => { if (!gone) media.dispatchEvent(new Event(type)); }, 0);
+    const reason = (name) => { const e = new Error(`film song: ${name}`); e.name = name; return e; };
+    const now = () => (want && live && live.t0 !== null ? Math.min(end, Math.max(live.from, live.from + live.ctx.currentTime - live.t0 - live.late)) : pos);
+    const level = () => (enabled ? Math.min(1, nvBgmBase() * nvScale('bgm') * gain) : 0);
+    const close = () => { if (!live) return; live.long.release(); try { live.out.disconnect(); } catch (e) {} live = null; };
+    const rest = () => { pos = now(); want = false; ++turn; clearInterval(timer); timer = 0; if (live) { live.t0 = null; live.long.halt(); } };
+    const halt = () => { if (!want) return; rest(); tell('pause'); };
+    const tick = () => {
+      if (!want || !live || live.t0 === null) return;
+      if (now() >= end) { rest(); pos = end; ended = true; tell('ended'); return; }
+      // 出口が替わった・取り上げられた・動いているのに時計だけ止まった時は止める(絵の側が「続きから再生」を出す)。止まった出口は、次に触った時に作り直す
+      const at = Date.now(), t = live.ctx.currentTime;
+      if (!mark || mark.t !== t) mark = { t, at };
+      const stuck = at - mark.at > FILM_STALL_MS;
+      if (stuck) healOnGesture = true;
+      if (stuck || live.ctx !== audioCtx || live.ctx.state !== 'running') { halt(); return; }
+      tell('timeupdate');
+    };
+    const begin = async (my) => {
+      const stale = () => gone || my !== turn;
+      for (let tries = 0; tries < 3; tries += 1) {
+        const ctx = resumeAudioCtxNoWait(); // 押した処理の中で起こす。返事(resume)は来ないことがあるので、動き出したかを見て待つ
+        if (!ctx) throw reason('NotSupportedError');
+        for (let ms = 0; ctx.state !== 'running' && ms < FILM_START_MS && !stale(); ms += 50) await new Promise((r) => setTimeout(r, 50));
+        if (stale()) throw reason('AbortError');
+        if (ctx !== audioCtx) continue;
+        if (ctx.state !== 'running') throw reason('NotAllowedError');
+        if (live && live.ctx !== ctx) close();
+        if (!live) {
+          const entry = await prepareFilmSong(url);
+          if (stale()) throw reason('AbortError');
+          releaseIdleSongBuffers();
+          const long = await openLongSong(ctx, entry);
+          if (stale() || ctx !== audioCtx || !masterOut) { long.release(); if (stale()) throw reason('AbortError'); continue; }
+          const filmGain = ctx.createGain(); filmGain.gain.value = level(); filmGain.connect(masterOut);
+          live = { ctx, long, out: filmGain, t0: null, from: 0, late: 0 };
+        }
+        const mine = live;
+        await mine.long.ready(head + pos);
+        if (stale()) throw reason('AbortError');
+        if (mine !== live || ctx !== audioCtx) continue;
+        const t0 = mine.long.playFrom(head + pos, mine.out, () => {});
+        if (t0 === false) continue;
+        // 出口から耳に届くまでの遅れの分だけ、絵を待たせる
+        mine.late = Math.max(0, Math.min(0.25, Number(ctx.outputLatency) || Number(ctx.baseLatency) || 0)); mine.from = pos; mine.t0 = t0; mark = null;
+        applyFilmGain();
+        timer = setInterval(tick, FILM_TICK_MS);
+        return;
+      }
+      throw reason('NotAllowedError');
+    };
+    const props = {
+      paused: { get: () => !want }, ended: { get: () => ended }, error: { get: () => error }, seeking: { get: () => false },
+      readyState: { get: () => (live ? 4 : 0) }, duration: { get: () => end },
+      currentTime: { get: now, set: (v) => { const on = want; if (on) rest(); pos = Math.max(0, Math.min(end, Number(v) || 0)); ended = false; tell('seeked'); if (on) start().catch(() => {}); } },
+    };
+    Object.keys(props).forEach((k) => Object.defineProperty(media, k, { configurable: true, ...props[k] }));
+    const start = async () => {
+      if (gone) throw reason('AbortError');
+      if (want) return;
+      if (ended) { ended = false; pos = 0; }
+      want = true; const my = ++turn;
+      try { await begin(my); } catch (e) {
+        if (my === turn) { want = false; if (e.name !== 'NotAllowedError' && e.name !== 'AbortError') { error = e; close(); tell('error'); } }
+        throw e;
+      }
+      tell('playing');
+    };
+    media.play = start; media.pause = halt;
+    media.load = () => { error = null; };
+    media.applyGain = () => { if (live) { try { live.out.gain.setTargetAtTime(level(), live.ctx.currentTime, 0.03); } catch (e) {} } };
+    media.release = () => { if (gone) return; rest(); gone = true; close(); dropFilmBytes(url); if (filmSong === media) filmSong = null; };
+    return (filmSong = media);
+  };
   // ── 曲の「使う所」だけを取り寄せて鳴らす(ビートクエストの技の演奏・r1223-853) ──
   // 演奏のたびに曲が替わるので、曲を丸ごと(平均3.4MB)取って約20秒ずつ広げると、待ち時間も通信も持つ音も増える。mp3 の要るフレームだけ(約9秒・0.1〜0.4MB)を取って1つだけ広げる。
   // spec … { id, url, from, to: 取るバイト, frame: 最初のフレームの番号, frameSec: 1フレームの秒, dur: 曲の秒, head }(39-beat-quest-song-pick.jsx の beatQuestClipOf)
@@ -2870,7 +2962,7 @@ const Audio_ = (() => {
     step(false);
   };
   const setPageHidden = (hidden) => { pageHidden = !!hidden; ctxTimeMark = null; outletForget(); if (pageHidden) { ++questAudioEpoch; questAudioNeedsClock = true; if (returnHealTimer) clearTimeout(returnHealTimer); returnHealTimer = null; ++bgmRequest; stopPreview(false); stopOthers(); stopJingles(); } else { if (currentKey) playBGM(currentKey); healAfterReturn(); } };
-  const setEnabled = async (on) => { enabled = !!on; if (typeof window !== 'undefined') window.__mhAudioEnabled = enabled; applyRhythmMute(); if (!enabled) { ++bgmRequest; stopPreview(false); stopOthers(); stopJingles(); { const want = nvAmbWant; void nvAmbient('none'); nvAmbWant = want; } } else if (currentKey) playBGM(currentKey); await ensure(); if (enabled) nvAmbientResume(); };
+  const setEnabled = async (on) => { enabled = !!on; if (typeof window !== 'undefined') window.__mhAudioEnabled = enabled; applyRhythmMute(); applyFilmGain(); if (!enabled) { ++bgmRequest; stopPreview(false); stopOthers(); stopJingles(); { const want = nvAmbWant; void nvAmbient('none'); nvAmbWant = want; } } else if (currentKey) playBGM(currentKey); await ensure(); if (enabled) nvAmbientResume(); };
   const isEnabled = () => enabled;
   // いま実際に鳴っている曲を、外(検査)から見るための口。
   // BGMは <audio> ではなく Web Audio (AudioBufferSourceNode) で鳴らしているので、
@@ -3029,12 +3121,12 @@ const Audio_ = (() => {
   // 事件簿が開いている間の音量の倍率を入れる(null で閉じた=1倍へ戻す)。鳴っている曲・環境音にもすぐ効く
   const setNovelVolume = (v) => {
     nvVol = v && typeof v === 'object' ? { bgm: Number(v.bgm), se: Number(v.se), amb: Number(v.amb), clock: Number(v.clock) } : null;
-    nvApplyBuses();
+    nvApplyBuses(); applyFilmGain();
     if (bgmLowering && bgmSource) return; // 前の曲を小さくしている途中。大きさは次の曲から効く(ここで入れると、前の曲がいきなり大きく戻る)
     try { applyNowGain(); } catch (e) {}
   };
   // 代わりの曲を下げている途中は、音量をここで入れない(下げるのが止まり、大きく戻る)。新しい音量は、替わった曲から効く。0 はすぐ止める
-  const setBgmVolume = (pct) => { if (questHeldPct !== null) { questHeldPct = pct; return; } bgmVolumePct = pct; if (!(pct > 0 && standInSwapping(currentKey))) applyNowGain(); if (nvAmbUnderDb !== null) nvApplyBuses(); if (pct <= 0) { stopPreview(false); stopOthers(); } else if (enabled && currentKey && !previewKey) playBGM(currentKey); };
+  const setBgmVolume = (pct) => { if (questHeldPct !== null) { questHeldPct = pct; return; } bgmVolumePct = pct; applyFilmGain(); if (!(pct > 0 && standInSwapping(currentKey))) applyNowGain(); if (nvAmbUnderDb !== null) nvApplyBuses(); if (pct <= 0) { stopPreview(false); stopOthers(); } else if (enabled && currentKey && !previewKey) playBGM(currentKey); };
   const resumeIfNeeded = async () => { await ensureAudioCtxRunning(); if (Tone) { try { await Tone.start(); started = true; } catch (e) {} } if (enabled && currentKey && !bgmSource) playBGM(currentKey); if (enabled) nvAmbientResume(); };
   const unlock = async (playTestTone = false) => {
     if (!enabled) { enabled = true; if (typeof window !== 'undefined') window.__mhAudioEnabled = true; applyRhythmMute(); }
@@ -3490,7 +3582,7 @@ const Audio_ = (() => {
     enabled,
     ambient: { kind: nvAmb.kind, clockOnClockBus: !!nvAmb.clockOnClockBus },
   });
-  return { readOutletLog, outletSnap, healBeforeRhythm, outletMade: () => ctxRebuildCount, prepareQuestClip, keepQuestClips, dropQuestParts, hasQuestClip, isQuestPartKept, isQuestNetFull: () => questNet >= QUEST_NET_MAX, questClipStart: (id) => { const c = questClips.get(id); return c && c.buffer ? c.startSec : null; }, questWholeSong: () => (questWhole ? questWhole.url : null), setBgmScene, setBgmEven, setQuestMix, settleQuestMix, quietTapDb, setAmbientUnder, primeBGM, releaseSE, playSeFileAt, nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, uiBusSeList: () => [...UI_BUS_SE], setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  return { readOutletLog, outletSnap, healBeforeRhythm, outletMade: () => ctxRebuildCount, prepareQuestClip, keepQuestClips, dropQuestParts, hasQuestClip, isQuestPartKept, isQuestNetFull: () => questNet >= QUEST_NET_MAX, questClipStart: (id) => { const c = questClips.get(id); return c && c.buffer ? c.startSec : null; }, questWholeSong: () => (questWhole ? questWhole.url : null), setBgmScene, setBgmEven, setQuestMix, settleQuestMix, quietTapDb, setAmbientUnder, primeBGM, releaseSE, playSeFileAt, nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, openFilmSong, prepareFilmSong, dropFilmBytes, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, uiBusSeList: () => [...UI_BUS_SE], setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();
 
 // 押したボタンの種類(Audio_.uiTap に渡す名前)。画面ごとに書かず、ここ1か所で見分ける。

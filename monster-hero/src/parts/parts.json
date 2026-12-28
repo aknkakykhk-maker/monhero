@@ -1247,6 +1247,10 @@
       "role": "クリスマスのミステリーノベルの影絵の絵(2026-12-01)。社長が画像生成で作った場面どおりの姿の絵(images/story-sil/・白い背景を切り抜いた物)と、ピンクの栞の話でどの地の文のときにどの2人の絵を出すかの表、絵の形を1色に塗る SVG の filter。保存なし"
     },
     {
+      "file": "79-xmas-novel-ed.jsx",
+      "role": "クリスマスのミステリーノベルの、結末の1つのあとに流れる歌つきのED。流す所の見分け(xmasNovelEdDue)・道具と曲を取っておく・画面に出す器(XmasNovelEd)。絵と再生の道具は monster-hero/novel-ed/(起動の先読みに入れない)、曲は 14-audio.jsx の openFilmSong。見張り tools/novel/xmas-novel-ed-check.js"
+    },
+    {
       "file": "79-screen-xmas-novel.jsx",
       "role": "クリスマスのミステリーノベルの再生画面(背景・曲・立ち絵・演出・オート・既読スキップ・ログ・手がかり帳・選択・エンディングの記録)と入口 openXmasNovel(関数1つ・body に重ねて開く)"
     },
