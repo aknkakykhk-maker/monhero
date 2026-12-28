@@ -115,8 +115,8 @@ const STORY_BG_BQ4_OUTLOOK = "images/story-bg/bq4_bg_outlook.webp?v=07ea6a71e45b
 // お正月イベント(2027)のお話の背景。広場はホームのお正月の絵、神社は tools/art-sources/promo/newyear-2027/event/。_tate は縦の画面
 const STORY_SCENE_IMAGES = Object.freeze({
   newyear_plaza: 'data/images/home-background-newyear-wide.jpg', newyear_plaza_tate: 'data/images/home-background-newyear.jpg',
-  newyear_approach: 'images/story-bg/newyear_approach.webp', newyear_approach_tate: 'images/story-bg/newyear_approach_tate.webp',
-  newyear_omikuji: 'images/story-bg/newyear_omikuji.webp', newyear_omikuji_tate: 'images/story-bg/newyear_omikuji_tate.webp',
+  newyear_approach: 'images/story-bg/newyear_approach.webp?v=cbabed50d662', newyear_approach_tate: 'images/story-bg/newyear_approach_tate.webp?v=5200180d97ca',
+  newyear_omikuji: 'images/story-bg/newyear_omikuji.webp?v=3028a46940ea', newyear_omikuji_tate: 'images/story-bg/newyear_omikuji_tate.webp?v=b86e26130af5',
   bq0_town_morning: STORY_BG_BQ0_TOWN_MORNING,
   bq0_bell_tower: STORY_BG_BQ0_BELL_TOWER,
   bq0_mua_room: STORY_BG_BQ0_MUA_ROOM,

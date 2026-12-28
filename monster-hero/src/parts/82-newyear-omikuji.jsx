@@ -140,15 +140,17 @@ const newyearStandSlots = (lines, at, size) => {
   }
   return slots.map(s => (s ? { ...s, on: s.i === at } : null));
 };
-// 立ち絵は身長どおりに並べ、足もとは全員同じ高さ(data/assistants.js の assistantFigureBox)。画面の下の端が足もとから NEWYEAR_STAGE.ground、上の端がそこから tall 上
+// 立ち絵は身長どおりに並べ、足もとは全員同じ高さ(data/assistants.js の assistantFigureBox)。画面の下の端が足もとから ground、上の端がそこから tall 上
+//   横の低い画面は、顔が小さくならないよう少し寄る(wide)
 //   solo … 1人だけの場面は、その人の身長に合わせて寄る。ドラは顔だけなので、決まった大きさで浮かべる
-const NEWYEAR_STAGE = Object.freeze({ ground: 330, tall: 715, dra: Object.freeze({ height: 460, bottom: 90 }) });
+const NEWYEAR_STAGE = Object.freeze({ tate: Object.freeze({ ground: 330, tall: 715 }), wide: Object.freeze({ ground: 410, tall: 635 }), dra: Object.freeze({ height: .64, bottom: .12 }) });
 const newyearFigureStyle = (who, solo) => {
-  if (storyBaseWho(who) === 'dra') return { height: `${NEWYEAR_STAGE.dra.height / NEWYEAR_STAGE.tall * 100}%`, bottom: `${NEWYEAR_STAGE.dra.bottom / NEWYEAR_STAGE.tall * 100}%` };
+  if (storyBaseWho(who) === 'dra') return { height: `${NEWYEAR_STAGE.dra.height * 100}%`, bottom: `${NEWYEAR_STAGE.dra.bottom * 100}%` };
+  const view = window.innerHeight > window.innerWidth ? NEWYEAR_STAGE.tate : NEWYEAR_STAGE.wide;
   const box = assistantFigureBox(who, assistantWornOutfitName(assistantById(who)));
   if (!box) return { height: '92%', bottom: 0 };
   const near = solo ? ASSISTANT_STATURE[who] / ASSISTANT_STATURE.erubin : 1;
-  return { height: `${box.height / (NEWYEAR_STAGE.tall * near) * 100}%`, bottom: `${-(NEWYEAR_STAGE.ground * near + box.below) / (NEWYEAR_STAGE.tall * near) * 100}%` };
+  return { height: `${box.height / (view.tall * near) * 100}%`, bottom: `${-(view.ground * near + box.below) / (view.tall * near) * 100}%` };
 };
 const NewyearStage = ({ lines, at, solo = false }) => {
   const tall = window.innerHeight > window.innerWidth, slots = newyearStandSlots(lines, at, tall ? 2 : 3), n = slots.filter(Boolean).length;

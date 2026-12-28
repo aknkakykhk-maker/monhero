@@ -79,6 +79,11 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       await page.waitForTimeout(1500);
       const band = page.locator(`[data-home-newyear="${paper}"]`); check(`${size} ⑤HOME の帯に運勢が出る`, (await band.count()) === 1); await shot('11-home');
       await band.click(); await nyo('view').waitFor({ timeout: 5000 }); check(`${size} ⑤帯から見返せる(引く画面ではない)`, true); await page.locator('[data-newyear-next]').click();
+      // ミッションの画面: バフの印と残り
+      await page.getByRole('button', { name: /ミッション/ }).first().click(); await page.locator('[data-mission-newyear]').first().waitFor({ timeout: 15000 }); await page.waitForTimeout(700); await shot('12-mission');
+      const notes = await page.locator('[data-mission-newyear]').allTextContents();
+      check(`${size} ミッションにバフの印と「あと」が出る`, notes.length >= 4 && notes.some((t) => /目標\d+→\d+・ごほうび[\d.]+倍・あと\d+/.test(t)), notes.join(' / '));
+      const wide = await page.evaluate(() => [...document.querySelectorAll('[data-mission-newyear]')].filter((e) => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > innerWidth).length); check(`${size} ミッションの印がはみ出さない`, wide === 0, wide);
       // ④ 開き直し
       await boot(); await page.locator(`[data-home-newyear="${paper}"]`).waitFor({ timeout: 40000 }); await page.waitForTimeout(3000);
       check(`${size} ④開き直しても同じ結果・お話は流れない`, (await saved()) === first && (await page.locator('[data-event-story="newyear_2027"]').count()) === 0);
