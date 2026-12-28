@@ -4027,7 +4027,7 @@ const BeatQuestRunResultBody = ({ st, story, firstMode, onMap, onGear }) => {
       ? ['装備袋は満杯。専用武器は選べます', '専用武器か「受け取らない」だよ']
       : !full && pending.some((id) => !beatQuestIsWeaponDrop(id) && !(armorBroken && beatQuestRunArmorOffer(run, id)))
         ? ['武器袋は満杯。ほかの品は選べます', 'ほかの品か「受け取らない」だよ']
-        : ['持ち物が満杯。「受け取らない」で進めます', '「受け取らない」で進もう']
+        : hasGearDrop && full ? ['持ち物が満杯。減らすと受け取れます', '「持ち物を減らす」で空きを作ろう'] : ['持ち物が満杯。「受け取らない」で進めます', '「受け取らない」で進もう']
     : null;
   const gotCards = got.map((id, i) => <BeatQuestDropFlip key={`g${i}`} baseId={id} i={i} armor={(run.gotArmor || []).find((x) => x.at === i && x.base === id)} taken shown={pending.length > 0 || i >= gotAtOpen.current} fresh={tryIn.some((x) => x.id === id)} />);
   const resultRef = React.useRef(null);
@@ -4066,6 +4066,7 @@ const BeatQuestRunResultBody = ({ st, story, firstMode, onMap, onGear }) => {
     finally { retrying.current = false; }
   };
   const fromMap = kind !== 'boss';
+  const [trim, setTrim] = React.useState(false); // 持ち物が上限の時に、その場で分解する窓
   const [perkOpen, setPerkOpen] = React.useState(false); // 節目の能力を選ぶ画面。結果はしまうだけで作り直さない(戻った時に、めくりや数え上げをやり直さない)
   return (<>
     {perkOpen ? <BeatQuestPerkScreen st={st} story={story} wide={wide} backLabel="結果へ" onBack={() => setPerkOpen(false)} /> : null}
@@ -4078,8 +4079,9 @@ const BeatQuestRunResultBody = ({ st, story, firstMode, onMap, onGear }) => {
       {pending.length ? (<>
         <div className="bqlo-scene" aria-hidden="true" style={beatQuestStoryBattleBgStyle(b)}>{fought.map((m, i) => <span key={i} className="m">{typeof BeatQuestSceneArt === 'function' ? <BeatQuestSceneArt m={m} className="art" /> : <img src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />}</span>)}</div>
         <BeatQuestLoot key={`${run.seed}|${run.replayDropIndex ?? 0}`} st={st} run={run} adventure={kind !== 'boss'} coach={capacityGuide?.[1]} lead={capacityGuide ? capacityGuide[0] : run.replayDrops ? `戦利品を1つ選ぶ(${run.replayDropIndex + 1}/${run.replayDrops.length})` : run.back ? '前に出た戦利品を1つ選ぶ' : '戦利品を1つ選ぶ'} blocked={(id) => beatQuestLootNo(st, run, id)}
-          had={<>{got.length ? <div className="had" data-beat-quest-result-had><span>もう手に入れた物</span>{got.map((id, i) => { const info = beatQuestResultDropInfo(id, (run.gotArmor || []).find((x) => x.at === i && x.base === id)); return info ? <b key={i}><i aria-hidden="true"><BeatQuestResultDropArt info={info} /></i>{info.base.name}</b> : null; })}</div> : null}{kind !== 'boss' && !beatQuestResumeDue(b) ? <p className="note" data-beat-quest-result-reload-note>ページを再読み込みすると、選んでいない戦利品は消えます。</p> : null}</>}
-          onTake={(id) => beatQuestLootTake(run, id)} onSkip={() => beatQuestSkipDrop(run.replayDropIndex, run.seed)} dropProps="data-beat-quest-result-drop" />
+          had={<>{got.length ? <div className="had" data-beat-quest-result-had><span>もう手に入れた物</span>{got.map((id, i) => { const info = beatQuestResultDropInfo(id, (run.gotArmor || []).find((x) => x.at === i && x.base === id)); return info ? <b key={i}><i aria-hidden="true"><BeatQuestResultDropArt info={info} /></i>{info.base.name}</b> : null; })}</div> : null}{kind !== 'boss' && !beatQuestResumeDue(b) ? <p className="note" data-beat-quest-result-reload-note>選ぶ前に閉じると、戦利品は消えます。</p> : null}</>}
+          onTake={(id) => beatQuestLootTake(run, id)} onSkip={() => beatQuestSkipDrop(run.replayDropIndex, run.seed)} onDiscard={full && hasGearDrop ? () => setTrim(true) : null} dropProps="data-beat-quest-result-drop" />
+        {trim ? <BeatQuestGearTrim st={st} onClose={() => setTrim(false)} /> : null}
       </>) : <>
       <div className="mhbq-body overflow-y-auto">
         <div className="col l">

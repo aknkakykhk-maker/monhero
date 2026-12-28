@@ -119,22 +119,18 @@ const BAG = () => {
         const after = await page.evaluate(() => { const s = BEAT_QUEST_STORE.get(); return { gear: s.gear.items.length, panel: !!document.querySelector('[data-beat-quest-result-skip]'), next: !!document.querySelector('[data-beat-quest-next]') }; });
         check(`${tag}: 受け取らないで次へ進める(持ち物は60のまま)`, !after.panel && after.gear === 60, JSON.stringify(after));
       } else {
-        const open = await page.waitForSelector('[data-beat-quest-gear-sheet]', { timeout: 8000 }).then(() => true).catch(() => false);
-        check(`${tag}: 持ち物を減らす で装備の窓が開く`, open);
+        const open = await page.waitForSelector('[data-beat-quest-gear-trim] [data-beat-quest-gear-item]', { timeout: 8000 }).then(() => true).catch(() => false);
+        check(`${tag}: 持ち物を減らす で、分解できる品の一覧が開く`, open);
         if (open) {
           if (OUT) await page.screenshot({ path: path.join(OUT, `sheet-${tag}.png`) });
-          // 窓の中も指で: 「捨てる物を選ぶ」→ 試し品を1つ → 閉じる → 戦利品を1つ
-          await tapSel('[data-beat-quest-gear-sheet] [data-beat-quest-discard]');
-          // 試し品のある枠を、枠のボタンを順に押して探す(窓は「武器」の枠で開く)
-          for (let k = 0; k < 4 && !(await page.locator('[data-beat-quest-gear-sheet] .mhqb-drops button').count()); k++) await tapSel(`[data-beat-quest-gear-sheet] .who:nth-of-type(2) button:nth-child(${k + 1})`);
-          await tapSel('[data-beat-quest-gear-sheet] .mhqb-drops button');
+          // 窓の中も指で: 試し品を1つ選ぶ → 分解する → 窓が閉じる → 戦利品を1つ
+          const many = await page.locator('[data-beat-quest-gear-trim] [data-beat-quest-gear-item]').count();
+          check(`${tag}: 持っている60個が全部並ぶ`, many === 60, String(many));
+          await tapSel('[data-beat-quest-gear-trim] [data-beat-quest-gear-item]'); await tapSel('[data-beat-quest-gear-salv-go]:not([disabled])');
+          if (await page.locator('[data-beat-quest-gear-trim]').count()) await tapSel('[data-beat-quest-gear-salv-go]:not([disabled])'); // レア度の高い品は、もう1度確かめる
           const n1 = await page.evaluate(() => BEAT_QUEST_STORE.get().gear.items.length);
-          check(`${tag}: 試し品を1つ捨てると 59`, n1 === 59, String(n1));
-          // 「捨てるのをやめる」→「閉じる」を、文字で探して指で押す
-          const tapText = async (rx) => { const q = await page.evaluate((src) => { const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && new RegExp(src).test((x.innerText || '').trim())); if (!b) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, rx); if (q) await page.touchscreen.tap(q.x, q.y); await page.waitForTimeout(700); return !!q; };
-          await tapText('^捨てるのをやめる$');
-          await tapText('^閉じる$');
-          check(`${tag}: 装備の窓を閉じられる`, !(await page.locator('[data-beat-quest-gear-sheet]').count()));
+          check(`${tag}: 試し品を1つ分解すると 59`, n1 === 59, String(n1));
+          check(`${tag}: 分解すると、戦利品の画面へ戻る`, !(await page.locator('[data-beat-quest-gear-trim]').count()) && !!(await page.locator('[data-beat-quest-loot-ready]').count()));
           await tapSel('[data-beat-quest-loot-ready] button'); await page.waitForTimeout(300); await tapSel('[data-beat-quest-loot-take]:enabled');
           await page.waitForTimeout(800);
           const n2 = await page.evaluate(() => ({ n: BEAT_QUEST_STORE.get().gear.items.length, taken: !!(BEAT_QUEST_STORE.get().battle.run.dropTaken) }));

@@ -2091,23 +2091,6 @@ const BEAT_QUEST_TOTAL_CSS = `
 
 const beatQuestMonImg = (sp) => { const m = beatQuestMonOf(sp); return m ? m.imgUrl || '' : ''; };
 
-// ── 装備の札(③)。名前・レア度・枠・得・引き換え(無ければ「—」)の同じ4行。左の色の帯がレア度 ──
-// five … 共通の5枠(武器・腕・胸・お守り・楽器)の名前で出す(落とし物の札。今の4枠の「飾り」は腕・胸・お守りへ分かれる・BEAT_GEAR_QUEST_SLOT_MOVE)
-const BeatQuestGearCard = ({ base, on = false, owner = '', drop = false, off = false, five = false, onClick }) => {
-  if (!base) return null;
-  const r = BEAT_QUEST_RARITY_BY_ID[base.rarity] || BEAT_QUEST_RARITIES[0];
-  const slot = five && typeof BEAT_GEAR_SLOTS !== 'undefined'
-    ? BEAT_GEAR_SLOTS.find((x) => x.id === ((typeof BEAT_GEAR_QUEST_SLOT_MOVE !== 'undefined' && BEAT_GEAR_QUEST_SLOT_MOVE[base.id]) || base.slot))
-    : BEAT_QUEST_GEAR_SLOTS.find((x) => x.id === base.slot);
-  return (
-    <button type="button" className={`mhqb-gear${drop ? ' drop' : ''}`} aria-pressed={on} disabled={off} style={{ borderLeftColor: r.color }} onClick={onClick}>
-      <b><em>{base.name}</em><i style={{ color: r.color }}>{r.name}</i></b>
-      <small className="slot">{slot ? slot.name : ''}{owner ? `・${owner}` : ''}</small>
-      <small className="gain">{base.gain}</small>
-      <small className="cost">{base.cost || '—'}</small>
-    </button>
-  );
-};
 // 倒した敵の専用武器の札(段4)。装備の札と同じ4行: 名前とレア度 / 専用武器・だれの / 通常の技 / 固有の技(技の名前と★を拾う前に見せる)
 // 使える技だけを出す(1本1つ・伝説だけ2つ・beatQuestWeaponActiveTechs)
 const beatQuestWeaponDropTech = (t) => { return t ? `${BEAT_QUEST_WEAPON_SLOT_NAME[t.slot] || ''} ${t.name} ランク${beatQuestTechRank(t)}` : '—'; };
@@ -2435,47 +2418,6 @@ const BEAT_QUEST_ADVENTURE_SHEET_CSS = `
 }
 /* 初めての武器で「パーティに入れてみる」は窓の外枠だけ。中の3体の表示・選択は結果の画面が担当。 */
 `;
-
-// 装備の窓(③)。上で3体を選び、枠を選び、持ち物から付ける(もう一度押すと外す)
-const BeatQuestGearSheet = ({ st, onClose }) => {
-  const [slot, setSlot] = React.useState(0);
-  const [part, setPart] = React.useState('weapon');
-  const [discard, setDiscard] = React.useState(false); // 捨てる物を選ぶとき
-  const party = st.party, m = party.members[slot] || party.members[0], key = beatQuestMemberKey(m);
-  const mine = (st.loadout && st.loadout[key]) || {};
-  const ownerOf = (uid) => { const k = Object.keys(st.loadout || {}).find((x) => Object.values(st.loadout[x]).includes(uid)); if (!k || k === key) return ''; const mm = party.members.find((x) => beatQuestMemberKey(x) === k); return mm ? (mm.name || beatQuestMonName(mm.sp)) : 'ほかのマスモン'; };
-  const items = st.gear.items.filter((it) => BEAT_QUEST_GEAR_BY_ID[it.base] && BEAT_QUEST_GEAR_BY_ID[it.base].slot === part);
-  return (
-    <ModalSheet title="装備" onClose={onClose} dataProps={{ 'data-bq-adventure-sheet': 'gear' }}>
-      <ViewCss>{BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_ADVENTURE_SHEET_CSS}</ViewCss>
-      <div data-beat-quest-gear-sheet className="mhqb-tsheet">
-        <div className="who">
-          {party.members.map((x, i) => (
-            <button key={i} type="button" aria-pressed={i === slot} onClick={() => setSlot(i)}>
-              {typeof BeatQuestFace === 'function' ? <BeatQuestFace m={x} /> : <img src={beatQuestFaceSrc(x.sp)} alt="" draggable={false} />}<b>{x.name || beatQuestMonName(x.sp)}</b>
-            </button>
-          ))}
-        </div>
-        <div className="who">
-          {BEAT_QUEST_GEAR_SLOTS.map((g) => {
-            const it = st.gear.items.find((x) => x.uid === mine[g.id]); const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
-            return <button key={g.id} type="button" aria-pressed={part === g.id} onClick={() => setPart(g.id)}><b>{g.name}</b><b className="eq">{b ? b.name : 'なし'}</b></button>;
-          })}
-        </div>
-        {items.length ? (
-          <div className="mhqb-drops">
-            {items.map((it) => {
-              const worn = Object.values(st.loadout || {}).some((v) => Object.values(v).includes(it.uid));
-              return <BeatQuestGearCard key={it.uid} base={BEAT_QUEST_GEAR_BY_ID[it.base]} on={!discard && mine[part] === it.uid} owner={ownerOf(it.uid)} drop={discard && !worn && !it.lock} onClick={() => { if (discard) { if (!worn) void beatQuestDiscardGear(it.uid); return; } void beatQuestEquip(key, part, mine[part] === it.uid ? null : it.uid); }} />;
-            })}
-          </div>
-        ) : <p className="cnt"><small>この枠の装備はありません。クエストの戦利品で入手できます。</small></p>}
-        <p className="cnt">持ち物 {st.gear.items.length} / {BEAT_QUEST_GEAR_MAX}<small>{discard ? '押すと捨てます(付けている物は捨てません)' : ''}</small></p>
-        <PlateButton thin tone={discard ? 'danger' : undefined} data-beat-quest-discard onClick={() => setDiscard(!discard)}>{discard ? 'キャンセル' : '捨てる物を選ぶ'}</PlateButton>
-      </div>
-    </ModalSheet>
-  );
-};
 
 // ── ランキングの窓(④・設計 r1211-039)。今週のボス(4ラウンドで与えた合計ダメージ)と深層の最深到達階。上位50 ──
 // 体験版(台帳 r1215-001 GAPS 11): 深層は第12章の後の遊びでまだ入れないので、「深層」のタブを出さない。深層を入れるときに偽にする
@@ -3427,7 +3369,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
       {scene && sceneEx ? <BeatQuestExShow key={sceneKey} b={b} log={sceneLog} fresh={exFresh.current} onDone={sceneDone} /> : null}
       {charge ? null : scene && sceneLog && !sceneEx && beatQuestFxLen() === 'none' ? (b.run && b.run.lap ? <BeatQuestQuickNote key={`q${sceneKey}`} b={b} log={sceneLog} ms={600} onDone={sceneDone} /> : <BeatQuestPlainHit key={sceneKey} b={b} onDone={sceneDone} />) : scene && sceneLog && !sceneEx ? <BeatQuestFxGate key={sceneKey} b={b} skip={sceneSkip}><BeatQuestScene b={b} onDone={sceneDone} /></BeatQuestFxGate> : null}
       {!scene && total && sceneLog && sceneLog.k !== 'rest' ? <BeatQuestTotal key={`t${sceneKey}`} b={b} log={sceneLog} onDone={() => setTotal(false)} /> : null}
-      {gearOpen ? <BeatQuestGearSheet st={st} onClose={() => setGearOpen(false)} /> : null}
+      {gearOpen ? <BeatQuestGearTrim st={st} onClose={() => setGearOpen(false)} /> : null}
     </div>
   );
 };
