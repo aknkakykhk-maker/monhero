@@ -2600,6 +2600,8 @@ const BEAT_QUEST_TRAVEL_CSS = `
   --旅墨:#35291b;--旅白:#fff3d5;
 }
 [data-rhythm-hub],.mhbq.mhbq-home,.mhbq.mhbq-map{background:#272b22;color:var(--旅白)}
+/* 横の左右の切り欠きと、回した横の右に来る端末の下の線。中の余白(16px)の分は引く */
+:is([data-rhythm-hub],.mhbq.mhbq-map){box-sizing:border-box;border:0 solid transparent;border-width:0 max(0px,calc(var(--mh-sa-right,0px) - 14px)) 0 max(0px,calc(var(--mh-sa-left,0px) - 14px));background-origin:border-box}
 :is([data-rhythm-hub],.mhbq-home,.mhbq-map) .mh-screen-head{
   min-height:44px;background:#283a31 url("images/ui/beat-quest-battle/battle-header.png") center/cover;
   padding:3px 6px;border:0;color:#fff3d5

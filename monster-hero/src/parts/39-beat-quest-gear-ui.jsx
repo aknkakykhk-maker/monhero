@@ -638,6 +638,9 @@ const BEAT_QUEST_WORKSHOP_CSS = `
  --gw-disabled:url("images/ui/beat-quest-battle/battle-btn-disabled.png");--gw-act:url("images/ui/beat-quest-battle/battle-btn-act.png");
  --gw-cream:#ffefd7;--gw-muted:#ebd6b8;--gw-ink:#302215;--gw-rule:#826441
 }
+/* 横の時の左右の切り欠きと、回した横の右に来る端末の下の線。押す物だけが避け、地の絵は端まで敷く(中の余白が10pxほど有るので、その分は引く。何も無い端末では0) */
+.mhqg:not([data-beat-quest-combo-list]){box-sizing:border-box;padding-left:max(0px,calc(var(--mh-sa-left,0px) - 8px));padding-right:max(0px,calc(var(--mh-sa-right,0px) - 8px))}
+.mhqg[data-beat-quest-combo-list] .mhqg-hd{padding-left:max(0px,calc(var(--mh-sa-left,0px) - 8px));padding-right:max(0px,calc(var(--mh-sa-right,0px) - 8px))}
 .mhqg{background:#30291e var(--gw-desk) center/cover;color:var(--gw-cream);isolation:isolate}
 .mhqg .mhqg-hd{background:#26342a var(--gw-header) center/cover}
 .mhqg .mh-screen-head{margin:0;border:0;min-height:46px}.mhqg .mh-screen-head h2{color:#fff4d6;font-style:normal;letter-spacing:.035em}
