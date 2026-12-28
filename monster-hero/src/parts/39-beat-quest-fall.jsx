@@ -3,7 +3,7 @@
 //   敵を倒した時(39-beat-quest-vanish.jsx)と同じ描き方。体は透かさない・つぶさない(同じ形の光で塗ってから、同じ割合で小さくする)。戦いの画面でも、その場所には出ない
 //   見た目と音だけ。減る量・番の進み・勝ち負けには触れない
 // 時刻は、傾き始めてからの ms。tilt … がくっと傾く長さ・go … 光になり始め・fade … 消える長さ・say … 字が出る・len … 場面を延ばす長さ・n … 粒の数
-const BEAT_QUEST_FALL_T = Object.freeze({ full: { tilt: 230, go: 270, fade: 760, say: 700, len: 1450, n: 32 }, short: { tilt: 130, go: 140, fade: 340, say: 330, len: 700, n: 20 } });
+const BEAT_QUEST_FALL_T = Object.freeze({ full: { tilt: 240, go: 340, fade: 700, say: 750, len: 1450, n: 32 }, short: { tilt: 130, go: 150, fade: 330, say: 335, len: 700, n: 20 } });
 // この番で倒れた子。いなければ null。返す物 { who 隊の番号の並び, all 全員倒れているか, …時刻 }
 const beatQuestFallPlan = (b, last) => {
   if (!b || !last || last.k !== 'foe' || !Array.isArray(last.h0) || !Array.isArray(last.h1)) return null;
@@ -11,11 +11,11 @@ const beatQuestFallPlan = (b, last) => {
   return { who, all: last.h1.every((v) => !(v > 0)), ...BEAT_QUEST_FALL_T[beatQuestFxLen() === 'short' || (b.run && b.run.lap) ? 'short' : 'full'] };
 };
 const beatQuestFallText = (b, plan) => (plan.all && b.members.length > 1 ? '全員 倒れた' : `${plan.who.map((i) => b.members[i].name || beatQuestMonName(b.members[i].sp)).join('・')}は倒れた`);
-const BEAT_QUEST_FALL_UP = 0.14; // 光の玉が浮く高さ(体の高さを1)
+const BEAT_QUEST_FALL_UP = 0.14, BEAT_QUEST_FALL_LEAN = 0.26; // 光の玉が浮く高さ(体の高さを1)・傾き
 // 舞台(56-monsuc-boutfx-stage.jsx の opt.tip)へ渡す姿勢。p = いまの姿勢・q = 傾き始めてからの ms・h = 体の高さ・T = beatQuestFallPlan。体と武器は1つの姿勢で動く
 const beatQuestFallPose = (p, q, h, T) => {
-  if (!(q > 0)) return p; const n = (v, d) => (Number.isFinite(v) ? v : d), u = msxEz(msxPr(q, 0, T.tilt)), b = msxBk(msxPr(q, 0, T.tilt)), v = (q - T.go) / T.fade, k = 1 - msxEz(msxPr(v, 0.22, 0.24)), up = msxEz(msxPr(v, 0.3, 0.28)) * BEAT_QUEST_FALL_UP * h, r = n(p.r, 0) * (1 - u) - 0.2 * b, away = (1 - k) * h / 2, z = Math.max(0.001, k), one = (s) => (1 + (n(s, 1) - 1) * (1 - u)) * z;
-  return { ...p, x: n(p.x, 0) * (1 - u) + Math.sin(r) * away, y: n(p.y, 0) * (1 - u) + h * 0.045 * b * k - Math.cos(r) * away - up, r, spin: n(p.spin, 0) * (1 - u), sx: one(p.sx), sy: one(p.sy), lit: msxPr(v, 0, 0.22), a: k > 0.02 ? n(p.a, 1) : 0, sh: k };
+  if (!(q > 0)) return p; const n = (v, d) => (Number.isFinite(v) ? v : d), u = msxEz(msxPr(q, 0, T.tilt)), b = msxBk(msxPr(q, 0, T.tilt)), v = (q - T.go) / T.fade, k = 1 - msxEz(msxPr(v, 0.22, 0.24)), up = msxEz(msxPr(v, 0.3, 0.28)) * BEAT_QUEST_FALL_UP * h, r = n(p.r, 0) * (1 - u) - BEAT_QUEST_FALL_LEAN * b, away = (1 - k) * h / 2, z = Math.max(0.001, k), one = (s) => (1 + (n(s, 1) - 1) * (1 - u)) * z;
+  return { ...p, x: n(p.x, 0) * (1 - u) + Math.sin(r) * away, y: n(p.y, 0) * (1 - u) + h * 0.045 * b * k - Math.cos(r) * away - up, r, spin: n(p.spin, 0) * (1 - u), sx: one(p.sx), sy: one(p.sy), lit: msxPr(v, 0, 0.1) /* 塗りかけの間は体が透けて見えるので、短く */, a: k > 0.02 ? n(p.a, 1) : 0, sh: k };
 };
 // 字を置く所。w・h … 字の幅と高さ・to … 出したい所(倒れた子のまん中)・bad … よける所 [左, 上, 右, 下, 重さ]・box … 置いてよい枠 [左, 上, 右, 下]。返す物 = 字のまん中
 const beatQuestFallSpot = ({ w, h, to, bad, box }) => {
@@ -42,7 +42,7 @@ const beatQuestFallPlay = (root, plan, { at, seats = null, muted = () => false }
   const host = root.querySelector('.bqx-host'), from = at + plan.go, free = () => { if (cv) { cv.remove(); cv.width = cv.height = 1; cv = null; } }, rnd = (i) => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
   if (z0 && host) later(from - 60, () => {
     if (dead) return; const q = Math.min(2, window.devicePixelRatio || 1, 1100 / Math.max(W, H)), s = Math.max(0.6, Math.min(1.3, Math.min(W, H) / 390)) * 0.85; cv = document.createElement('canvas'); cv.width = Math.round(W * q); cv.height = Math.round(H * q); cv.setAttribute('data-beat-quest-fall', ''); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none'; host.appendChild(cv); const g = cv.getContext('2d');
-    const draw = () => { id = 0; if (dead || !cv) return; const now = performance.now() - T0, p = (now - from) / plan.fade; if (p >= 1.02) { free(); return; } const z = p >= 0 ? seats(now) : null; if (z) { g.setTransform(q, 0, 0, q, 0, 0); g.clearRect(0, 0, W, H); for (const d of z.down) { const b = d.h * 0.8; g.save(); g.translate(d.x - Math.sin(0.2) * d.h / 2 - b / 2, d.y - Math.cos(0.2) * d.h / 2 - b / 2); beatQuestVanishDraw(g, { w: b, h: b }, Math.min(1, p), plan.n, s, rnd, { x: b / 2, y: b / 2 - d.h * BEAT_QUEST_FALL_UP, rx: d.h * 0.36, ry: d.h * 0.36 }); g.restore(); } } id = requestAnimationFrame(draw); }; id = requestAnimationFrame(draw);
+    const draw = () => { id = 0; if (dead || !cv) return; const now = performance.now() - T0, p = (now - from) / plan.fade; if (p >= 1.02) { free(); return; } const z = p >= 0 ? seats(now) : null; if (z) { g.setTransform(q, 0, 0, q, 0, 0); g.clearRect(0, 0, W, H); for (const d of z.down) { const b = d.h * 0.8; g.save(); g.translate(d.x - Math.sin(BEAT_QUEST_FALL_LEAN) * d.h / 2 - b / 2, d.y - Math.cos(BEAT_QUEST_FALL_LEAN) * d.h / 2 - b / 2); beatQuestVanishDraw(g, { w: b, h: b }, Math.min(1, p), plan.n, s, rnd, { x: b / 2, y: b / 2 - d.h * BEAT_QUEST_FALL_UP, rx: d.h * 0.36, ry: d.h * 0.36 }); g.restore(); } } id = requestAnimationFrame(draw); }; id = requestAnimationFrame(draw);
   });
   if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') {
     later(at + 40, () => { if (!muted()) Audio_.fgPlaySeFile(beatQuestSeFile('low-1'), { db: -5 + BEAT_QUEST_SE.master, now: true, rate: 0.84 }); });
