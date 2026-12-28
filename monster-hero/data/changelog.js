@@ -50,7 +50,7 @@ const CHANGELOG = [
       '【原曲】ノーツ数は 352 ／ 402 ／ 532 ／ 650 ／ 786 ／ 805 ／ 805 です。',
       '【short ver.】レベルは EASY Lv.6 ／ NORMAL Lv.6 ／ HARD Lv.13 ／ EXPERT Lv.22 ／ MASTER Lv.28 ／ HELL Lv.39 ／ SINGULARITY Lv.49 です。',
       '【short ver.】ノーツ数は 181 ／ 209 ／ 274 ／ 319 ／ 435 ／ 444 ／ 444 です。',
-      'どちらの版も、それぞれビートP500で買えます。曲選びの「🔒 500P」か、ビートP交換所の「曲」から買えます。',
+      'ビートP500で、原曲も short ver. も遊べます。曲選びの「🔒 500P」か、ビートP交換所の「曲」から買えます。',
     ],
     assistantNotice: { id:'update_notice_kanon_v1', type:'content' },
   },
