@@ -59,7 +59,17 @@
 ## 検査
 
 - 通った物(フレンドの件まで入った、いまの形で): `newyear-omikuji-core-check.js`(計算・保存・ミッション・身長・フレンドの値)、`newyear-omikuji-browser-check.js`(縦390・横844・縦320 の通し)、`newyear-friend-check.js`(一覧・プロフィール・送信・見せない設定・期間のあと)
-- 残り: `node tools/run-checks.js --changed --parallel 3`(手元 約500本)。1回目は383本まで通った所で止め、その時の NG 7本は直した。2回目は、みゅあの絵を戻すために始めてすぐ止めた。最初から回し直す
+- `node tools/run-checks.js --changed --parallel 3`(2026-12-28 11:51・先端 db7603f1d): 手元の506本のうち **499本 OK・7本 NG**。7本は1本ずつ回し直しても落ちる。ほかに GitHub の CI で回る分が360本あり、まだ回していない
+- みゅあを normal だけに戻した後は、画面の検査2本(`newyear-omikuji-browser-check.js`・`newyear-friend-check.js`)を回し直していない
+
+| 落ちた検査 | 理由 | 直し方の見立て |
+| --- | --- | --- |
+| `boot/event-replay-check.js`・`mode/raid-jack-story-check.js` | 検査がお話の画面を切り出して動かす時、`NEWYEAR_STORY_ID` を知らない | 検査の用意に、お正月の id と `NewyearStory` を足す(ゲームでは定義されていて動く) |
+| `ui/ui-emoji-label-check.js` | 回想のまとまり「みんなの初詣」の頭に 🎍(`10-core.jsx` の `EVENT_REPLAY_GROUPS`) | `emoji` を外す |
+| `image/data-image-source-check.js` | `data/breeder.js` に絵の場所を直に書いた(神社の背景2行・晴れ着の1行) | ほかの背景と同じ、絵の定数の形にする |
+| `image-asset-check.js` | `images/newyear/omikuji-tied.webp` が「使われていない」。名前を組み立てて使っている(`82-newyear-omikuji.jsx` の `prop`) | 絵のパスをそのまま書く形にする |
+| `assistant/face-icons-cut-check.js` | 晴れ着の顔アイコン8枚が、切り方の表に無い | 位置合わせが決まってから表に足す |
+| `image/assistant-art-catalog-check.js` | 助手の絵の目録が古い | `node tools/image/assistant-art-catalog.js` で作り直す |
 
 ## 見せる用の動画と写真
 
