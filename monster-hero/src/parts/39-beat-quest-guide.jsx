@@ -171,6 +171,8 @@ const BEAT_QUEST_TUTORIAL_WHO = Object.freeze({ takt: 'タクト', mua: 'みゅ�
 const beatQuestFirstPickOn = (run) => !!(run && run.story === 1 && run.firstClear && !run.ended && beatQuestGuideCache && !beatQuestGuideCache.stop && beatQuestTutorialCache && (!beatQuestTutorialCache.seen.includes('b1-go') || (run.step === run.foes.length - 1 && !beatQuestTutorialCache.seen.includes('b3-go'))));
 // 出ている物のうち、見えている最初の1つ(隠れた要素・大きさ0は指さない)
 // 画面の名前の所(「案内をやめる」をここに重ねて出す。押す物が無い所)
+// 窓の中を指す時の「案内をやめる」の席: 画面の名前の所が窓に隠れない時は、そのまま(null)。窓が上まで来る時(横)は、窓の題の行の左はし(まん中の題に重ねない)
+const beatQuestCoachSheetHead = (el, head) => { const d = el.closest('[role="dialog"]'), h = d && d.querySelector('.mh-msheet-hd'), q = h ? beatQuestCoachRectOf(h) : null; return q && q.width > 240 && q.top < (head ? head.top + head.height / 2 : 26) + 20 ? { left: q.left + 6, top: q.top, width: 116, height: q.height } : null; };
 const beatQuestCoachHead = () => { const el = document.querySelector('.mhbq .mh-screen-head h2,.mhbq-map .mh-screen-head h2,.mhqg .mh-screen-head h2,.mh-screen-head h2'), q = el ? beatQuestCoachRectOf(el) : null; if (q && q.width > 4) return { left: q.left, top: q.top, width: q.width, height: q.height };
   const t = document.querySelector('.bqr-head [data-rhythm-orientation-toggle]'), b = t ? beatQuestCoachRectOf(t) : null; return b && b.width > 4 ? { left: b.left - 124, top: b.top, width: 116, height: b.height } : null; // 話の結果は、縦横ボタンの左どなり
 };
@@ -186,9 +188,9 @@ const BEAT_QUEST_GUIDE_KEEP = Object.freeze([
 ]);
 const BEAT_QUEST_GUIDE_KEEP_DIALOG = Object.freeze([{ sel: '.mh-msheet-hd,p,dl,h2,h3,button,img,small,li', w: 4 }]); // 窓の中を指す時は、窓の文と絵とボタン
 const beatQuestGuideKeep = (el, tap = false) => {
-  const dlg = el.closest('[role="dialog"]'), out = [], sn = (v) => Math.round(v / 6) * 6; // 息づかいの小さな動きで置き直さない
+  const dlg = el.closest('[role="dialog"]'), scene = el.closest('.mhqs,[data-bq-plain]') /* 技の場面を指す時は、後ろに隠れている戦いの画面の物を数えない */, out = [], sn = (v) => Math.round(v / 6) * 6; // 息づかいの小さな動きで置き直さない
   (dlg ? BEAT_QUEST_GUIDE_KEEP_DIALOG : BEAT_QUEST_GUIDE_KEEP).filter((k) => !k.tap || tap).forEach((k) => (dlg || document).querySelectorAll(k.sel).forEach((x) => {
-    if (x === el || x.contains(el) || el.contains(x) || out.length >= 60) return;
+    if (x === el || x.contains(el) || el.contains(x) || out.length >= 60 || (scene && !scene.contains(x))) return;
     const r = beatQuestCoachRectOf(x); if (r.width > 4 && r.height > 4) out.push({ l: sn(r.left), t: sn(r.top), r: sn(r.right), b: sn(r.top + r.height * (k.head || 1)), w: k.w });
   }));
   return out;
@@ -206,7 +208,7 @@ const beatQuestTutorialTarget = (sel, stepId, tapSel, full = false) => {
     // 結果の戦利品: 囲みは、送れる本文の見えている所まで。下の「受け取らない」を囲まない
     const pane = stepId === 'drops' ? el.closest('.mhbq-body') : null, box = pane ? beatQuestCoachRectOf(pane) : null;
     if (box) { const top = Math.max(shown.top, box.top), bottom = Math.min(shown.bottom, box.bottom); if (bottom - top > 24) shown = { left: shown.left, right: shown.right, width: shown.width, top, bottom, height: bottom - top }; }
-    return { left: shown.left, top: shown.top, width: shown.width, height: shown.height, bottom: shown.bottom, right: shown.right, keep: full ? beatQuestGuideKeep(el, !!tapSel) : null, turned: beatQuestCoachRotated(), head: beatQuestCoachHead(), at: typeof tapSel === 'string' && document.querySelector(tapSel) ? beatQuestCoachRectOf(document.querySelector(tapSel)) : null, el, go: el.getAttribute('data-beat-quest-go') || '', name: el.getAttribute('data-tech-name') || '', dlg: !!el.closest('[role="dialog"]') };
+    return { left: shown.left, top: shown.top, width: shown.width, height: shown.height, bottom: shown.bottom, right: shown.right, keep: full ? beatQuestGuideKeep(el, !!tapSel) : null, turned: beatQuestCoachRotated(), head: beatQuestCoachHead(), at: typeof tapSel === 'string' && document.querySelector(tapSel) ? beatQuestCoachRectOf(document.querySelector(tapSel)) : null, el, go: el.getAttribute('data-beat-quest-go') || '', name: el.getAttribute('data-tech-name') || '', dlg: !!el.closest('[role="dialog"]'), hd: beatQuestCoachSheetHead(el, beatQuestCoachHead()) };
   }
   return null;
 };
@@ -251,6 +253,8 @@ const beatQuestGuidePlace = ({ tap, at, pad = 4, box, vw, vh, head = 0, keep = [
   const lineX = (y0, y1) => { let bx = (L + R) / 2, bc = Infinity; for (let d = 0; d <= (R - L) / 2; d += 2) for (const x0 of [(L + R) / 2 + d, (L + R) / 2 - d]) { const c = keep.reduce((n, k) => n + (x0 > k.l - 2 && x0 < k.r + 2 && k.t < y1 && k.b > y0 ? k.w : 0), 0); if (c < bc) { bc = c; bx = x0; } } return bx; };
   if (R >= L && y >= a.b + 6) best.line = [lineX(a.b, y), a.b, 0, y - a.b]; else if (R >= L && y + box.h <= a.t - 6) best.line = [lineX(y + box.h, a.t), y + box.h, 0, a.t - y - box.h];
   else if (B >= T && x >= a.r + 6) best.line = [a.r, (T + B) / 2, x - a.r, 0]; else if (B >= T && x + box.w <= a.l - 6) best.line = [x + box.w, (T + B) / 2, a.l - x - box.w, 0];
+  // どこを通しても、線が顔・名前・技の札などの字を横切る時は、線を出さず、金ぶちと紙だけにする(縦で、ライガーの顔と名前の上を通っていた)
+  if (best.line) { const [lx, ly, lw, lh] = best.line; if (keep.some((k) => k.w >= 0.6 && Math.min(lx + lw + 2, k.r) - Math.max(lx - 2, k.l) > (lw ? 6 : 0) && Math.min(ly + lh + 2, k.b) - Math.max(ly - 2, k.t) > (lh ? 6 : 0))) delete best.line; }
   return best;
 };
 const beatQuestCoachRotated = () => typeof RHYTHM_VIEW_ROTATION === 'object' && !!RHYTHM_VIEW_ROTATION && typeof RHYTHM_VIEW_ROTATION.active === 'function' && RHYTHM_VIEW_ROTATION.active();
@@ -363,15 +367,15 @@ const BeatQuestGuideSign = ({ low = false, demo = '', at = null, tap = false, in
   const body = <>{who ? <small>{who}</small> : null}{beatQuestGuideWords(text)}{hint ? <p className="hint">{hint}</p> : null}{next}</>;
   if (inline) return <div className="mhbq-coach-bubble read">{body}</div>;
   if (!at) return <div className="mhbq-gate"><div className={`mhbq-coach-bubble mhbq-gate-box${demo ? ` demo${wide ? ' wide' : ''}` : ''}`} role="dialog" aria-label="遊び方">{demo ? <BeatQuestNoteDemo kind={demo} /> : null}{body}</div><BeatQuestGuideQuit onAsk={onAsk} onStop={onStop} /></div>;
-  const vh = at.turned ? window.innerWidth : window.innerHeight, vw = at.turned ? window.innerHeight : window.innerWidth, pad = tap ? 4 : 3, head = at.head ? at.head.top + at.head.height : 0;
+  const vh = at.turned ? window.innerWidth : window.innerHeight, vw = at.turned ? window.innerHeight : window.innerWidth, pad = tap ? 4 : 3, seat = at.hd || (at.head && at.head.width >= 84 ? at.head : null), head = at.head ? at.head.top + at.head.height : 0, qx = seat ? seat.left + seat.width / 2 : vw / 2, qy = seat ? seat.top + seat.height / 2 : 26, quit = { l: qx - 60, r: qx + 60, t: qy - 20, b: qy + 20, w: 40 }; // quit … 「案内をやめる」の札。紙を決して重ねない
   const rl = Math.max(1, at.left - pad), rt = Math.max(1, at.top - pad); // 枠は画面の中に収める
-  const p = box ? beatQuestGuidePlace({ tap, at: at.at || at, pad, box, vw, vh, head, keep: low ? [...(at.keep || []), { l: vw > vh ? side[0] : vw / 2 - 62, t: vh - 58, r: vw > vh ? side[0] + 132 : vw / 2 + 62, b: vh, w: 40 }] /* 下に出す「案内をやめる」には、決して重ねない */ : at.keep || [], side, near }) : null;
+  const p = box ? beatQuestGuidePlace({ tap, at: at.at || at, pad, box, vw, vh, head, keep: low ? [...(at.keep || []), { l: vw > vh ? side[0] : vw / 2 - 62, t: vh - 58, r: vw > vh ? side[0] + 132 : vw / 2 + 62, b: vh, w: 40 }] /* 下に出す「案内をやめる」には、決して重ねない */ : [...(at.keep || []), quit], side, near }) : null;
   return (<>
     <div key={`r${flash}`} className={`mhbq-coach-ring${tap ? flash ? ' again' : '' : ' read'}`} style={{ left: rl, top: rt, width: Math.min(vw - 1, at.left + at.width + pad) - rl, height: Math.min(vh - 1, at.top + at.height + pad) - rt }} />
     {p && p.arrow ? <i className="mhbq-coach-arrow" style={{ left: p.arrow[0], top: p.arrow[1], '--r': p.up ? '0deg' : '180deg' }}>{beatQuestCoachArrow}</i> : null}
     {p && p.line && !low /* 止めた場面では、線が数字や顔を横切るので枠だけ */ ? <i className="mhbq-coach-line" style={{ left: p.line[0] - (p.line[2] ? 0 : 1), top: p.line[1] - (p.line[3] ? 0 : 1), width: p.line[2] || 2, height: p.line[3] || 2 }} /> : null}
     <div ref={ref} data-beat-quest-guide="" className={`mhbq-coach-bubble${tap ? '' : ' read'}`} style={{ maxWidth: tap ? Math.min(300, vw - 16) : vw > vh ? (low ? 330 : 276) : Math.min(350, vw - 24), ...(p ? { left: p.bubble[0], top: p.bubble[1] } : { left: 8, top: 8, visibility: 'hidden' }) }}>{body}</div>
-    <BeatQuestGuideQuit head={at.head} low={low} left={low && vw > vh ? side[0] + 8 : -1} onAsk={onAsk} onStop={onStop} />
+    <BeatQuestGuideQuit head={at.hd || at.head} low={low} left={low && vw > vh ? side[0] + 8 : -1} onAsk={onAsk} onStop={onStop} />
   </>);
 };
 // クエストの画面の一番外側に1つだけ置く(戦い・演奏・地図・結果のどの画面でも、出ている目印を探して指す)。
