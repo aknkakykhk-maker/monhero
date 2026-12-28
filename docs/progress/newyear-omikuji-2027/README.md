@@ -265,7 +265,8 @@
 
 - 計算・保存・ミッション・身長の順: `node tools/boot/newyear-omikuji-core-check.js`
 - 本物の画面の通し(縦390・横844・縦320): `node tools/boot/newyear-omikuji-browser-check.js`
-- 紙21番(4つの画面の大きさ): `node tools/boot/newyear-omikuji-paper-check.js`
+- 開いたまま 1/1 0:00・1/8 4:00 をまたいだ時(お話・引く・帯・倍・ミッションの受け取り・隠して戻る): `node tools/boot/newyear-omikuji-warm-check.js`
+- 紙21番とバフの表(7つの画面の大きさ): `node tools/boot/newyear-omikuji-paper-check.js`
 - 立ち絵が透けない・顔が隠れない(全部の行): `node tools/boot/newyear-stage-shots.js --all`
 - 音つきの動画: `node tools/boot/newyear-omikuji-film.js <出力.mp4> --size yoko`
 - 1/1 より前に端末で見る: デバッグの「全ストーリーを確認」→「みんなの初詣」。見終わると、保存しない見本のおみくじへ続く

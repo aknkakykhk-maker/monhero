@@ -118,7 +118,7 @@ const NEWYEAR_CSS = `
 .nyo.low.slim .nyo-poem ol{font-size:16px;line-height:1.5}
 .nyo.low.slim .nyo-lots{line-height:23px}
 .nyo.low.slim .nyo-seal{width:26px;height:26px}
-/* いちばん小さい横(568×320 など) */
+/* 一番小さい横(568×320 など) */
 .nyo.low.tiny .nyo-plank.nyo-go{min-height:44px}.nyo.low.tiny .nyo-say{padding-bottom:calc(env(safe-area-inset-bottom) + 6px)}
 .nyo.low.tiny .nyo-slip-in{inset:12px 16px;gap:2px}.nyo.low.tiny .nyo-poem{gap:2px;padding:0 3px}.nyo.low.tiny .nyo-poem ol{line-height:1.36}.nyo.low.tiny .nyo-poem p{line-height:1.45}.nyo.low.tiny .nyo-lots{line-height:20px}
 .nyo.narrow .nyo-two .nyo-plank{padding:6px 10px;font-size:13px;white-space:nowrap}.nyo.narrow .nyo-head .nyo-word{font-size:13px}.nyo.low.tiny .nyo-head .nyo-word{font-size:11px}
