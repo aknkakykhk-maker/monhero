@@ -253,7 +253,7 @@ function HomeScreenRefresh({
   onOpenTemple, openChangelog, openGiftBox, openMissions, profileFrameId, resolveIconUrl, spotClass,
   raidJackVisible = false, raidJackEventId, onOpenRaidJack,
   // クリスマスのイベントページを開く(台帳 r1126-006)。開始時刻までは null(札は今までどおり更新履歴を開く)
-  onOpenXmasEvent = null,
+  onOpenXmasEvent = null, onOpenNewyear = null,
   // クリスマスのレイドのボス(ジャックと同じ置き方・押すとイベントページの「レイド」タブ)。出すかどうかは 60-app.jsx が決める
   raidXmasVisible = false, raidXmasEventId = '', onOpenRaidXmas = null,
   // クリスマスのイベントページの入口(台帳 r1126-014)。{ onOpen, preOpen }。null なら出さない(11/28 10:00〜12/31 4:00 に 60-app.jsx が渡す)
@@ -364,6 +364,7 @@ function HomeScreenRefresh({
   if(homeBandEvent&&homeBandXmas&&xmasEntry.preOpen)homeBandSlides.push('event');
   if(homeBandXmas)homeBandSlides.push('xmas');
   if(homeBandEvent&&!homeBandSlides.includes('event'))homeBandSlides.push('event');
+  if(typeof onOpenNewyear==='function')homeBandSlides.unshift('newyear'); // お正月のおみくじ・バフ(82-newyear-omikuji.jsx)
   if(homeBandTour)homeBandSlides.push('tour');
   const homeBandCount=homeBandSlides.length;
   const [homeBandIdx,setHomeBandIdx]=React.useState(0);
@@ -425,6 +426,7 @@ function HomeScreenRefresh({
             <div className="mh-home-band-track" style={{transform:`translateX(${-homeBandShow*100}%)`}}>
               {homeBandSlides.map((k,i)=>(
                 <div key={k} className="mh-home-band-slide" aria-hidden={i!==homeBandShow} {...(k==='xmas'?{'data-home-xmas-entry-strip':''}:{'data-home-event-strip':''})}>
+                  {k==='newyear'&&<NewyearHomeBand onOpen={onOpenNewyear} tabIndex={i===homeBandShow?0:-1}/>}
                   {k==='xmas'&&<HomeXmasEventEntry onOpen={xmasEntry.onOpen} preOpen={!!xmasEntry.preOpen}/>}
                   {/* 絵のあるイベントは絵の札(追記2)。押すとモンヒロビートへ直に入る(r1126-073 追記2) */}
                   {k==='event'&&homeBandEventArt&&<button type="button" data-home-event-banner="art" className="mh-home-event-art" tabIndex={i===homeBandShow?0:-1} onClick={homeBandEvent.id==='xmas_2026'&&typeof onOpenXmasEvent==='function'?onOpenXmasEvent:onOpenRhythm} aria-label={`${homeBandEvent.banner.title}${homeBandEvent.banner.title2||''} ${homeBandEvent.banner.sub}`}>

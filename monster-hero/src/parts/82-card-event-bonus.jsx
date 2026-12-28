@@ -20,7 +20,9 @@ const cardEventBonusOn = (nowMs = Date.now()) => {
   return t >= Date.parse(CARD_EVENT_BONUS.startAt) && t < Date.parse(CARD_EVENT_BONUS.endAt);
 };
 // いまの倍(期間外は 1)
-const cardEventBonusMult = (nowMs = Date.now()) => (cardEventBonusOn(nowMs) ? CARD_EVENT_BONUS.mult : 1);
+const cardEventBonusMult = (nowMs = Date.now()) => (cardEventBonusOn(nowMs) ? CARD_EVENT_BONUS.mult : newyearRateAt('card', nowMs));
+// 結果の画面に出すイベントの名前(お正月のおみくじは 17-newyear-omikuji-core.jsx)。終わった直後の試合の結果でも前のイベントの名前にならないよう、始まりの時刻で分ける
+const cardEventBonusName = (nowMs = Date.now()) => (cardEventBonusOn(nowMs) || nowMs < Date.parse(NEWYEAR_2027.startAt) ? CARD_EVENT_BONUS.name : NEWYEAR_2027.name);
 // 数に倍を掛ける(0 は 0 のまま・四捨五入。82 の cardLifeUpApply と同じ丸め)
 const cardEventBonusApply = (n, ev = 1) => {
   const v = Number.isFinite(n) ? n : 0;

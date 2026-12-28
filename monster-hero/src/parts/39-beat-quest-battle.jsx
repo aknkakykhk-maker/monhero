@@ -3064,6 +3064,23 @@ body[data-bq-scene-over] [data-beat-quest-coach]:not([data-hold]) :is(.mhbq-coac
  .bqv-camp .bqk:not(.bqv-wide) .bqv-cast-figure.now img{scale:1.1;transform-origin:50% 100%}
 }
 @container bqcamp (max-height:655px){.bqv-camp .bqk .bqv-foe .bqv-bar{height:11px}.bqv-camp .bqk .bqv-pbox b{font-size:16px}.bqv-camp .bqk .bqv-num b{font-size:13px}.bqv-camp .bqk .bqv-g .bqv-bar[data-beat-quest-mem-hp]{height:9px}.bqv-camp .bqk .bqv-g .lb b{font-size:11px}.bqv-camp .bqk .bqv-next .pd em:not(.aim){font-size:12px}.bqv-camp .bqk .bqv-cast-figure.now{z-index:1}.bqv-camp .bqk .bqv-pbox,.bqv-camp .bqk .bqv-next{padding-block:1px}}
+/* 縦の低い画面(高さ620まで): 技を選ぶ間も、敵・味方・次の大技の予告が見える高さを戦場に残す。隊の札は「ライフとガッツ」を1行に、「ガッツをためる(何もしない)」は決めるボタンと同じ段に置く */
+@container bqcamp (max-width:425px) and (max-height:620px){
+ .bqp-main:not(.bqp-wide) .bqp-mem{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;padding:3px 6px 1px}
+ .bqp-main:not(.bqp-wide) .bqp-mem>*{grid-column:1/-1}
+ .bqp-main:not(.bqp-wide) .bqp-mem>.lf{grid-column:1;grid-row:2;height:15px}.bqp-main:not(.bqp-wide) .bqp-mem>.lf small{display:none}
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqp-mem>.gt{grid-column:2;grid-row:2;height:15px;gap:2px}.bqv-camp .bqp-main:not(.bqp-wide) .bqp-mem>.gt .bqv-bar{display:none}
+ .bqp-main:not(.bqp-wide) .bqp-mem .marks{min-height:11px;line-height:11px}
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>.bqv-techs){display:grid;grid-template-columns:44px 107px minmax(0,1fr);gap:4px;align-content:start}
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel>:is(.bqv-techs,.bqv-options):not(.x){display:contents}
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>.bqv-techs)>*{grid-column:1/-1}
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqv-techs>.bqv-tech{grid-column:3;min-width:0;margin:0}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-techs>.bqv-tech:nth-child(odd){grid-column:1/3}
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqv-techs>.bqv-tech:not(.rest)>b>em:only-child{flex:0 0 2.4em} /* 「防御」の札だけ。名前の枠を字の幅にして、案内の紙を右に置けるように */
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel .bqv-tech.rest.rest{order:2;grid-column:2;display:grid;place-content:center;min-height:50px;padding:2px 4px;gap:0;text-align:center}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel .bqv-tech.rest.rest>small{display:block;font-size:10px;line-height:12px;letter-spacing:-.07em;white-space:nowrap;text-align:center}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel .bqv-tech.rest.rest>small.wrap :is(em,br){display:none}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel .bqv-tech.rest.rest>small.wrap span{display:block}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel .bqv-tech.rest.rest>small.ds{display:none}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel .bqv-tech.rest.rest>small{overflow:visible}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel .bqv-tech.rest.rest>small em{overflow:visible;font-size:inherit}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel .bqv-tech.rest.rest>b{font-size:12px;letter-spacing:-.02em;white-space:nowrap}
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel>.bqv-options>*{order:3;grid-column:3;min-width:0;margin:0}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel>.bqv-options>.bqv-notes-btn{order:1;grid-column:1;height:auto}
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel>.bqv-options>.bqgo{min-height:50px}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel>.bqv-options>.bqgo small{display:none}
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(.bqv-tech.rest[aria-pressed=true])>.bqv-options>.bqgo b{font-size:15px;letter-spacing:-.03em}
+}
 .mhqs.bqp .shake .foe img.art,.mhqs.bqp .hero,.mhqs.bqp .bqp-hurt .h{filter:drop-shadow(2px 5px 4px #2a1a1080)}
 .mhqs.bqp .ui .foe .hp::after{content:'';position:absolute;inset:0;background:linear-gradient(#ffffff80,#ffffff14 45%,transparent 52%,#00000040),repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#1a100859 calc(10% - 1px) 10%)}
 @media(prefers-reduced-motion:reduce){.bqp-field img,.bqk .artbox img,.bqk .bqv-cast img{animation:none!important}}
@@ -3385,7 +3402,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
             ))}
             <button type="button" data-beat-quest-idle-pick className="bqv-tech rest" aria-pressed={gPick === 'idle'} onClick={() => chooseG('idle')}>
               <b><em>何もしない</em></b>
-              <small className="wrap"><em>演奏なし</em><br />全員のライフとガッツを{Math.round(BEAT_QUEST_IDLE.hp * 100)}%回復</small>
+              <small className="wrap"><em>演奏なし</em><br /><span>全員のライフと</span><span>ガッツを{Math.round(BEAT_QUEST_IDLE.hp * 100)}%回復</span></small>
             </button>
           </div>
           <div className={`bqv-options${lapUi.lap ? ' bqq-3' : ''}`}>

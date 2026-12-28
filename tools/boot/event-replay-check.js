@@ -78,7 +78,7 @@ check('一覧の各行に日付を出す', (source.match(/data-event-replay-date
   check('各イベントが、既知のまとまり(group)を持つ(足すときの書き忘れよけ)',
     all.every(ev => ids.includes(ev.group)), all.filter(ev => !ids.includes(ev.group)).map(ev => ev.id).join(', '));
   // 2026-11-22 いま開いているイベントは「咲かせて！ハナウタ・ノート」(前は鍵の向こう側へ・その前はハロウィン・ナイト)
-  check('まとまりの並びは、いま開いているイベント(咲かせて！ハナウタ・ノート)が先頭', groups[0] && groups[0].id === 'flower3', groups.map(g => g.id).join(' > '));
+  check('まとまりの並びは、いま開いているイベント(お正月の「みんなの初詣」)が先頭', groups[0] && groups[0].id === 'newyear' && groups[1].id === 'flower3', groups.map(g => g.id).join(' > '));
   check('すべてのイベントが、どれか1つのまとまりにちょうど1回ずつ入る(一覧から消えない・重ならない)',
     groups.flatMap(g => g.events.map(ev => ev.id)).sort().join() === all.map(ev => ev.id).sort().join());
   const msOf = (ev) => Date.parse(ev.date.replace(' ', 'T') + ':00+09:00');
@@ -219,7 +219,9 @@ if (from >= 0 && to > from) {
   // お話・お知らせの文は言葉の区切りの部品(21-assistant.jsx の bubbleWrap)を通して描く(2026-10-24)。ここでは文の中身だけを見るので、そのまま返す
   const BUBBLE_WRAP_STUB = 'const bubbleWrap = (t) => t, bubbleWrapStyle = () => undefined;\n'
   // お話の真ん中のモンスター(2026-10-27・21-assistant.jsx)。ここでは位置を測らず、絵の対応も空にしておく
-  + 'const storyMeasureRef = () => undefined, STORY_MONSTER_ART = {}, withMonsterIdleArt = (id, art) => art;\n';
+  + 'const storyMeasureRef = () => undefined, STORY_MONSTER_ART = {}, withMonsterIdleArt = (id, art) => art;\n'
+  // お正月のお話だけの見た目(82-newyear-omikuji.jsx)。ここで描くほかのお話には使わない(お正月のお話は tools/boot/newyear-omikuji-browser-check.js が本物の画面で見る)
+  + "const NEWYEAR_STORY_ID = 'newyear_2027', newyearReplayScript = (rows) => rows, NewyearStory = () => null;\n";
   new Function('module', 'exports', 'React', BUBBLE_WRAP_STUB + transformed.code)(moduleScope, moduleScope.exports, React);
   const render = (step) => ReactDOMServer.renderToStaticMarkup(React.createElement(moduleScope.exports.Screen, {
     eventReplay: { id: 'kiki_intro', step },
