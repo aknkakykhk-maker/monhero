@@ -12,7 +12,8 @@
 
 ### 目的
 
-新曲「Kanon」(原曲・short ver.)をモンヒロビートに入れて公開する。社長の難易度の返事を窓口から受け、反映 → お知らせ → 検査 → PR → ミハリ → マージ係まで出したら終わり。
+新曲「Kanon」(原曲・short ver.)をモンヒロビートに入れて公開する。検査 → PR → ミハリの点検 → マージ係まで。
+公開した後に、別の PR でビートクエストの曲のくじを新しい決め(r1226-388)に合わせる。
 
 ### 社長の言葉
 
@@ -20,9 +21,12 @@
 
 ### 決まった事
 
-- 決まり済み(窓口の依頼): 2版を1行にまとめる・版ごとにビートP500・お知らせは2版で1件・くじにも足す・作者名は空・事件簿の結末や犯人に触れない・曲を作った道具やアカウントの名前は公開の場所に書かない
-- 返事待ち4つ: ①MASTER の難易度(おだやか26/27・いまの形27/28・もっと上29/30) ②原曲を5分以内で終えるか(4分59秒 = `playEndMs` 299267)、最後まで遊べる例外にするか ③作者名 ④くじの取り寄せの上限を 5.35MB → 5.6MB に上げてよいか
-- いまの枝は「いまの形」「最後まで遊べる」で作ってある
+- MASTER は今の形(r1226-385): 原曲 Lv.27・786ノーツ / short ver. Lv.28・435ノーツ
+- 原曲は最後まで遊べる(5分14秒)。この曲だけの例外(r1226-386)
+- どちらの版も、それぞれビートP500。作者の欄は「オリジナル」。お知らせは2版で1件
+- ビートクエストのくじには、この PR では原曲も short ver. も入れない(通信の上限)。上限は上げない
+- くじの新しい決め(r1226-388): short ver. がある曲は short だけ。無い曲でも4分を超える物は外す。Kanon の short もこの時に入れる(測り直して上限を超えるなら、入れずに数字を知らせる)
+- **くじに入れる short の候補**: 2分05秒〜2分22秒・`beat-quest-attack-onsets.js --song kanon_short --hot 124700-142400 --timing 163.98,124747`・拍に合う割合 約0.93
 
 ### 試して駄目だった事
 
@@ -42,17 +46,13 @@
 
 ### 次の1手
 
-窓口から返事が来たら、上から順に:
-1. MASTER を替えるなら、候補を `authoring` の fixed-master に置いて `--release --from-authoring` → `rhythm-chart-level.js --write` → `collect2.js`。HELL・SINGULARITY は変わらない
-2. 5分以内なら、一覧の2つ目の設定 `playEndMs:299267` を書き、曲ファイルの長さ・譜面・HELL を合わせる(手本は the_city_beneath_the_comets_full)。例外なら `rhythm-song-length-check.js` の `LONG_PLAY_ALLOWED` に kanon を、社長の決めの番号つきで足す
-3. くじの上限(`14-audio.jsx` の `QUEST_NET_MAX`)。上げないなら `kanon` を外して `beat-quest-song-skip.json` に理由を書く
-4. 更新履歴(文案は README の終わり)・控え(`rhythm-chart-hand-rules-check.js` は新曲の行だけ・`rhythm-released-chart-lock-check.js --update --reason`・`rhythm-judge-level-lock-check.js --update`・`rhythm-level-approved.json`)・`docs/spec/RHYTHM_MODE.md` に難易度の理由
-5. `run-checks.js --changed` → `ctx.js ci-turn push` → PR → `gate` → ミハリ → 緑でマージ係。`ctx.js todo set` は窓口
+1. PR → ミハリの点検 → マージ係 → 本番で曲と音が出るかを見る
+2. 別の PR で、くじを r1226-388 に合わせる。始める前に、外す曲・short に替わる曲・残る曲の数と偏りの一覧を窓口へ送る
 
 ### そのほか
 
 - 点検はミハリくん63(session_0113GBaEynzbYLyFG6rVFUUg)。62 から替わった。PR ができたら番号と先端を添えて頼む / マージ係 session_0113GBaEzqzjkcWnz7gTdYCx / 窓口 session_0113GBaCCe57vnmvsZ6f3TFr
-- 社長・窓口の返事待ち(何を聞いているか): 上の「決まった事」の返事待ち4つ
+- 社長・窓口の返事待ち: なし
 - 配り直し・SQL で窓口に頼んだまま済んでいないもの: なし
 
 ## 社長の決めごと(2026-12-23 から・この部に関わる分)
