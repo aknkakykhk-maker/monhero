@@ -1025,6 +1025,582 @@
 "x": 45,
 "y": -8
 },
+"newyear/face/atsu_angry.webp": {
+"side": 434,
+"source": [
+724,
+2172
+],
+"x": 131,
+"y": 72
+},
+"newyear/face/atsu_crying.webp": {
+"side": 434,
+"source": [
+724,
+2172
+],
+"x": 130,
+"y": 5
+},
+"newyear/face/atsu_excited.webp": {
+"side": 460,
+"source": [
+724,
+2172
+],
+"x": 95,
+"y": -10
+},
+"newyear/face/atsu_happy.webp": {
+"side": 480,
+"source": [
+724,
+2172
+],
+"x": 66,
+"y": -17
+},
+"newyear/face/atsu_normal.webp": {
+"side": 434,
+"source": [
+724,
+2172
+],
+"x": 128,
+"y": 1
+},
+"newyear/face/atsu_surprise.webp": {
+"side": 500,
+"source": [
+724,
+2172
+],
+"x": 82,
+"y": -23
+},
+"newyear/face/atsu_troubled.webp": {
+"side": 434,
+"source": [
+724,
+2172
+],
+"x": 140,
+"y": 6
+},
+"newyear/face/atsu_wink.webp": {
+"side": 434,
+"source": [
+724,
+2172
+],
+"x": 121,
+"y": 42
+},
+"newyear/face/dra_angry.webp": {
+"side": 1028,
+"source": [
+1254,
+1254
+],
+"x": 81,
+"y": 140
+},
+"newyear/face/dra_crying.webp": {
+"side": 1028,
+"source": [
+1254,
+1254
+],
+"x": 79,
+"y": 137
+},
+"newyear/face/dra_excited.webp": {
+"side": 1028,
+"source": [
+1254,
+1254
+],
+"x": 79,
+"y": 137
+},
+"newyear/face/dra_happy.webp": {
+"side": 1028,
+"source": [
+1254,
+1254
+],
+"x": 79,
+"y": 137
+},
+"newyear/face/dra_normal.webp": {
+"side": 1028,
+"source": [
+1254,
+1254
+],
+"x": 79,
+"y": 136
+},
+"newyear/face/dra_surprise.webp": {
+"side": 1028,
+"source": [
+1254,
+1254
+],
+"x": 80,
+"y": 136
+},
+"newyear/face/dra_troubled.webp": {
+"side": 1028,
+"source": [
+1254,
+1254
+],
+"x": 80,
+"y": 138
+},
+"newyear/face/dra_wink.webp": {
+"side": 1028,
+"source": [
+1254,
+1254
+],
+"x": 79,
+"y": 137
+},
+"newyear/face/erubin_angry.webp": {
+"side": 376,
+"source": [
+724,
+2172
+],
+"x": 158,
+"y": 14
+},
+"newyear/face/erubin_crying.webp": {
+"side": 376,
+"source": [
+724,
+2172
+],
+"x": 129,
+"y": 75
+},
+"newyear/face/erubin_excited.webp": {
+"side": 376,
+"source": [
+724,
+2172
+],
+"x": 163,
+"y": 4
+},
+"newyear/face/erubin_happy.webp": {
+"side": 376,
+"source": [
+724,
+2172
+],
+"x": 116,
+"y": -27
+},
+"newyear/face/erubin_normal.webp": {
+"side": 376,
+"source": [
+724,
+2172
+],
+"x": 162,
+"y": 4
+},
+"newyear/face/erubin_surprise.webp": {
+"side": 376,
+"source": [
+724,
+2172
+],
+"x": 121,
+"y": 8
+},
+"newyear/face/erubin_troubled.webp": {
+"side": 376,
+"source": [
+724,
+2172
+],
+"x": 138,
+"y": 89
+},
+"newyear/face/erubin_wink.webp": {
+"side": 376,
+"source": [
+724,
+2172
+],
+"x": 150,
+"y": 3
+},
+"newyear/face/kiki_angry.webp": {
+"side": 580,
+"source": [
+724,
+2172
+],
+"x": 73,
+"y": 107
+},
+"newyear/face/kiki_crying.webp": {
+"side": 580,
+"source": [
+724,
+2172
+],
+"x": 73,
+"y": 111
+},
+"newyear/face/kiki_excited.webp": {
+"side": 580,
+"source": [
+724,
+2172
+],
+"x": 75,
+"y": 108
+},
+"newyear/face/kiki_happy.webp": {
+"side": 580,
+"source": [
+724,
+2172
+],
+"x": 73,
+"y": 107
+},
+"newyear/face/kiki_normal.webp": {
+"side": 580,
+"source": [
+724,
+2172
+],
+"x": 72,
+"y": 104
+},
+"newyear/face/kiki_surprise.webp": {
+"side": 580,
+"source": [
+724,
+2172
+],
+"x": 82,
+"y": 101
+},
+"newyear/face/kiki_troubled.webp": {
+"side": 580,
+"source": [
+724,
+2172
+],
+"x": 61,
+"y": 126
+},
+"newyear/face/kiki_wink.webp": {
+"side": 580,
+"source": [
+724,
+2172
+],
+"x": 89,
+"y": 102
+},
+"newyear/face/kyuko_angry.webp": {
+"side": 495,
+"source": [
+724,
+2172
+],
+"x": 82,
+"y": 29
+},
+"newyear/face/kyuko_crying.webp": {
+"side": 520,
+"source": [
+724,
+2172
+],
+"x": 65,
+"y": 29
+},
+"newyear/face/kyuko_excited.webp": {
+"side": 560,
+"source": [
+724,
+2172
+],
+"x": 56,
+"y": -20
+},
+"newyear/face/kyuko_happy.webp": {
+"side": 495,
+"source": [
+724,
+2172
+],
+"x": 60,
+"y": 20
+},
+"newyear/face/kyuko_normal.webp": {
+"side": 495,
+"source": [
+724,
+2172
+],
+"x": 94,
+"y": 17
+},
+"newyear/face/kyuko_surprise.webp": {
+"side": 495,
+"source": [
+724,
+2172
+],
+"x": 140,
+"y": 29
+},
+"newyear/face/kyuko_troubled.webp": {
+"side": 495,
+"source": [
+724,
+2172
+],
+"x": 82,
+"y": 51
+},
+"newyear/face/kyuko_wink.webp": {
+"side": 520,
+"source": [
+724,
+2172
+],
+"x": 73,
+"y": 11
+},
+"newyear/face/momosuke_angry.webp": {
+"side": 620,
+"source": [
+724,
+2172
+],
+"x": 55,
+"y": -3
+},
+"newyear/face/momosuke_crying.webp": {
+"side": 620,
+"source": [
+724,
+2172
+],
+"x": 57,
+"y": 9
+},
+"newyear/face/momosuke_excited.webp": {
+"side": 650,
+"source": [
+724,
+2172
+],
+"x": 26,
+"y": 91
+},
+"newyear/face/momosuke_happy.webp": {
+"side": 620,
+"source": [
+724,
+2172
+],
+"x": 68,
+"y": 2
+},
+"newyear/face/momosuke_normal.webp": {
+"side": 620,
+"source": [
+724,
+2172
+],
+"x": 54,
+"y": -3
+},
+"newyear/face/momosuke_surprise.webp": {
+"side": 620,
+"source": [
+724,
+2172
+],
+"x": 58,
+"y": -5
+},
+"newyear/face/momosuke_troubled.webp": {
+"side": 620,
+"source": [
+724,
+2172
+],
+"x": 53,
+"y": 16
+},
+"newyear/face/momosuke_wink.webp": {
+"side": 620,
+"source": [
+724,
+2172
+],
+"x": 59,
+"y": 0
+},
+"newyear/face/myua_angry.webp": {
+"side": 530,
+"source": [
+724,
+2172
+],
+"x": 101,
+"y": 223
+},
+"newyear/face/myua_crying.webp": {
+"side": 530,
+"source": [
+724,
+2172
+],
+"x": 106,
+"y": 257
+},
+"newyear/face/myua_excited.webp": {
+"side": 530,
+"source": [
+724,
+2172
+],
+"x": 101,
+"y": 222
+},
+"newyear/face/myua_happy.webp": {
+"side": 530,
+"source": [
+724,
+2172
+],
+"x": 102,
+"y": 223
+},
+"newyear/face/myua_normal.webp": {
+"side": 530,
+"source": [
+724,
+2172
+],
+"x": 101,
+"y": 222
+},
+"newyear/face/myua_surprise.webp": {
+"side": 530,
+"source": [
+724,
+2172
+],
+"x": 102,
+"y": 222
+},
+"newyear/face/myua_troubled.webp": {
+"side": 530,
+"source": [
+724,
+2172
+],
+"x": 103,
+"y": 233
+},
+"newyear/face/myua_wink.webp": {
+"side": 530,
+"source": [
+724,
+2172
+],
+"x": 105,
+"y": 224
+},
+"newyear/face/sorashido_angry.webp": {
+"side": 460,
+"source": [
+724,
+2172
+],
+"x": 152,
+"y": 29
+},
+"newyear/face/sorashido_crying.webp": {
+"side": 480,
+"source": [
+724,
+2172
+],
+"x": 110,
+"y": 59
+},
+"newyear/face/sorashido_excited.webp": {
+"side": 490,
+"source": [
+724,
+2172
+],
+"x": 125,
+"y": 32
+},
+"newyear/face/sorashido_happy.webp": {
+"side": 470,
+"source": [
+724,
+2172
+],
+"x": 163,
+"y": -6
+},
+"newyear/face/sorashido_normal.webp": {
+"side": 460,
+"source": [
+724,
+2172
+],
+"x": 155,
+"y": 27
+},
+"newyear/face/sorashido_surprise.webp": {
+"side": 430,
+"source": [
+724,
+2172
+],
+"x": 244,
+"y": 40
+},
+"newyear/face/sorashido_troubled.webp": {
+"side": 485,
+"source": [
+724,
+2172
+],
+"x": 182,
+"y": 77
+},
+"newyear/face/sorashido_wink.webp": {
+"side": 460,
+"source": [
+724,
+2172
+],
+"x": 86,
+"y": 6
+},
 "santa/face/atsu_angry.webp": {
 "side": 715,
 "source": [

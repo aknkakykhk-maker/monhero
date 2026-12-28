@@ -29,7 +29,7 @@ const INIT = () => {
   // 第4話までクリア済み(強化が開いた所・第1章の解放 #10175)
   if (!localStorage.getItem('mh_beat_quest_story_v2')) localStorage.setItem('mh_beat_quest_story_v2', JSON.stringify({ v: 1, started: [1, 2, 3, 4], cleared: [1, 2, 3, 4] }));
   // 遊び方の案内(mh_beat_quest_tutorial_v2)は全部見たことにする(止め絵に吹き出しを重ねない。案内そのものは beat-quest-tutorial-shots.js で撮る)
-  if (!localStorage.getItem('mh_beat_quest_tutorial_v2')) localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: ['ep1-pick','ep1-notes','ep1-finish','ep1-guard','ep1-exp','ep2-guts','ep2-order','ep2-map','ep3-techs','drops','gear','element','train','weekly','wpn-drop','gear-slots','gear-sub','tech-wpn','wpn-up','forge'] }));
+  if (!localStorage.getItem('mh_beat_quest_tutorial_v2')) localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: ['ep1-pick', 'b1-pick', 'b1-dmg', 'b1-go', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'b3-wear', 'b3-arm', 'b3-go', 'guts-low', 'kill-able', 'next2-spot', 'next2-go', 'next3-spot', 'next3-go', 'map-rec', 'note-hold', 'note-slide', 'note-flick', 'note-sky','ep1-notes','ep1-finish','ep1-guard','ep1-exp','ep2-guts','ep2-order','ep2-map','ep3-techs','drops','gear','element','train','weekly','wpn-drop','gear-slots','gear-sub','tech-wpn','wpn-up','forge'] }));
 };
 // 見本の持ち物: 11品ぜんぶ + かぶり。付け方には、楽器の枠を足す前の形(武器の枠に二刀の鈴)も混ぜて、読み直しで楽器へ寄るのを確かめる
 const SEED = () => {
@@ -114,7 +114,7 @@ const MEASURE = () => {
     await page.waitForTimeout(1500); await closeOverlays();
     await click('[data-rhythm-mode-hub]'); await page.waitForSelector('[data-rhythm-hub]', { timeout: 15000 }); await closeOverlays();
     await click('[data-rhythm-hub-quest]'); await page.waitForSelector('[data-beat-quest]', { timeout: 15000 }); await closeOverlays();
-    await click('[data-beat-quest-gear-open]'); await page.waitForSelector('[data-beat-quest-gear="loadout"]', { timeout: 15000 });
+    await click('[data-beat-quest-gear-open]'); await page.waitForSelector(':is([data-beat-quest-gear=loadout],[data-beat-quest-gear=board])', { timeout: 15000 });
     // 窓の上まで巻いて撮る(縦に長い窓は2枚目に下を撮る)
     const into = async (sel) => { await page.evaluate((s) => document.querySelector(s)?.scrollIntoView({ block: 'start' }), sel); await page.waitForTimeout(300); };
     const intoEnd = async (sel) => { await page.evaluate((s) => { const x = document.querySelector(s); if (!x) return; x.scrollIntoView({ block: 'end' }); x.querySelectorAll('*').forEach((y) => { if (y.scrollHeight > y.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(y).overflowY)) y.scrollTop = y.scrollHeight; }); }, sel); await page.waitForTimeout(300); };

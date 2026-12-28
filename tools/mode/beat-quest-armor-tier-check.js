@@ -3,7 +3,7 @@
 // 控えはビートクエスト専用の袋(mh_beat_quest_bag_*_v2)の側(ミハリの指摘 a・12/17)。ダンジョンの共通の袋は控えを読まない。
 // 末尾の「ミハリ NG の再現」4つ: ①共通の袋の ready() は控えが壊れていても投げない ②ダンジョンの load() は読めない時に loaded を立てず既定値で書かない
 //   ③クエストは控えが読めなくても開け、ほかの記録を書ける ④その間は防具の段の品の強化だけを断る
-// node tools/mode/beat-quest-armor-tier-check.js --baseline <5e1a6f4a の作業ツリー>
+// node tools/mode/beat-quest-armor-tier-check.js --baseline <段の品が入る前の版 0fa2bcb07 の作業ツリー>
 // 端末の保存、クラウド、ランキング送信には一切触れない。
 'use strict';
 const assert = require('node:assert/strict'), fs = require('fs'), path = require('path'), vm = require('vm');
@@ -30,7 +30,7 @@ const initial = () => ({
 const makeDisk = (seed = initial()) => Object.fromEntries(Object.entries(seed).map(([k,v]) => [k, JSON.stringify(v)]));
 const val = (disk,k) => disk[k] !== undefined ? JSON.parse(disk[k]) : undefined;
 const fromDisk = (d) => Object.fromEntries(Object.keys(d).map((k) => [k,val(d,k)]));
-const box = (dir, { old=false, disk=makeDisk(), fail=()=>false, enable=false } = {}) => {
+const box = (dir, { old=false, disk=makeDisk(), fail=()=>false, enable=false, preview=false } = {}) => {
   let count=0; const writes=[];
   const localStorage = {
     get length(){ return Object.keys(disk).length; },
@@ -38,9 +38,10 @@ const box = (dir, { old=false, disk=makeDisk(), fail=()=>false, enable=false } =
     getItem:(k)=>Object.hasOwn(disk,k) ? disk[k] : null,
     setItem:(k,v)=>{ disk[k]=String(v); }, removeItem:(k)=>{ delete disk[k]; },
   };
+  if (preview) disk.mh_beat_quest_preview_proto='1'; // 「ビートクエストを試す」を入れた端末
   const context={console, window:{localStorage}, localStorage, storeGet:async(k,d)=>{try{return Object.hasOwn(disk,k)?JSON.parse(disk[k]):d}catch(_){return d}},
     storeSet:async(k,v)=>{ count++; writes.push([k,clone(v)]); if(fail(k,count,v))return false; localStorage.setItem(k,JSON.stringify(v)); return true; }};
-  const turn=part(dir,'39-beat-quest-turn').replace('const BEAT_QUEST_ARMOR_PROGRESS_RELEASE = false;',`const BEAT_QUEST_ARMOR_PROGRESS_RELEASE = ${enable};`);
+  const turn=part(dir,'39-beat-quest-turn');
   const q=part(dir,'39-beat-quest').replace('const BEAT_QUEST_RELEASE = false;',`const BEAT_QUEST_RELEASE = ${enable};`);
   const quest=part(dir,'80-screen-rhythm-quest');
   const dungeon=part(dir,'80-screen-rhythm-dungeon');
@@ -54,7 +55,7 @@ const box = (dir, { old=false, disk=makeDisk(), fail=()=>false, enable=false } =
       beatQuestTakeDrop, beatQuestRankScore, beatQuestGearOrderOf, beatQuestRankCondOk, beatQuestNormalizeRank, beatQuestNormalizeGear, beatQuestItemFx, beatQuestItemName,
       beatGearNormalize, beatGearQuestView, beatGearQuestApply, beatGearQuestEquip5, beatGearQuestAuto5, beatGearDungeonView, beatGearDungeonApply, beatGearPlayFx, beatGearCommonFx,
       beatQuestEnhance, beatQuestEvolve, beatQuestLimitBreak, beatQuestFuse, beatQuestSalvage, beatQuestInscBattlePct, beatQuestGearBaseFxMul, beatQuestStatsWithFx,
-      ${old ? '' : 'beatQuestArmorTierOf, beatQuestArmorRarityOf, beatQuestGearRankOf, beatQuestArmorProfileOf, beatQuestArmorOfferRoll, BEAT_QUEST_ARMOR_BASE_IDS, BEAT_QUEST_GEAR_BASE_RANK, beatQuestArmorDropMeta, beatQuestArmorNewDropsOn, beatQuestArmorProfileFor, beatQuestGearPlusMaxOf, beatQuestGearForgeQuote, beatGearArmorPlan, beatGearArmorRead, beatGearArmorEntries, beatGearArmorReadRecord,'}
+      ${old ? '' : 'beatQuestArmorTierOf, beatQuestArmorRarityOf, beatQuestGearRankOf, beatQuestGearArtRankOf, BEAT_QUEST_GEAR_NAMES, beatQuestArmorProfileOf, beatQuestArmorOfferRoll, BEAT_QUEST_ARMOR_BASE_IDS, BEAT_QUEST_GEAR_BASE_RANK, beatQuestArmorDropMeta, beatQuestArmorNewDropsOn, beatQuestArmorProfileFor, beatQuestGearPlusMaxOf, beatQuestGearForgeQuote, beatGearArmorPlan, beatGearArmorRead, beatGearArmorEntries, beatGearArmorReadRecord,'}
     };`];
   vm.runInNewContext(sources.join('\n;\n'),context,{filename:old?'旧コード':'候補コード'});
   return { ...context.Q, disk, writes, context };
@@ -82,17 +83,25 @@ const same = (a,b,m) => assert.deepEqual(clone(a),clone(b),m);
     const k={uid:'g_plain_'+id,from:'quest',base:id,rarity:b.rarity,plus,star,insc:[{id:'hp',v:20}]};
     const n=Q.beatQuestNormalizeGear({items:[k]}).items[0];
     assert.equal(Q.beatQuestGearPlusMaxOf(n),10); assert.equal(Q.beatQuestArmorTierOf(n),0);
-    // 位の項目が無い今の品は、その品が当たる位の品の名前で出す(台帳 r1217-009)。数字・保存は旧品のまま(下の B と比べる)
-    const rk=Q.beatQuestGearRankOf(n), shown=rk?Q.beatQuestArmorProfileOf(id,rk).name:b.name;
+    // 位の項目が無い今の品は、名前も絵も、レア度に当たる位の物で出す(台帳 r1217-009・r1226-310)。数字・保存は旧品のまま(下の B と比べる)
+    const rk=Q.beatQuestGearArtRankOf(n), shown=rk?Q.beatQuestArmorProfileOf(id,rk).name:b.name;
     assert.equal(Q.beatQuestItemName(n),`${star===3?'極・':star===2?'真・':''}${shown}`);
-    if(B){same(n,B.beatQuestNormalizeGear({items:[k]}).items[0]);same(Q.beatQuestItemFx(n),B.beatQuestItemFx(n));}
+    if(B&&B.BEAT_QUEST_GEAR_BY_ID[id]){same(n,B.beatQuestNormalizeGear({items:[k]}).items[0]);same(Q.beatQuestItemFx(n),B.beatQuestItemFx(n));}
     sides++;
   }
-  if(B) for (const rarity of ['N','U','R','L']) for (const base of Q.RHYTHM_DUNGEON_GEAR_BASES.map(b=>b.id)) for(const plus of [0,5,10]){
+  if(B) for (const rarity of ['N','U','R','L']) for (const base of Q.RHYTHM_DUNGEON_GEAR_BASES.map(b=>b.id).filter(id=>B.RHYTHM_DUNGEON_GEAR_BASES.some(b=>b.id===id))) for(const plus of [0,5,10]){
     const n = { uid:'old123', from:'dungeon', base, rarity, plus, affixes:[{k:'life',v:80}] };
     same(Q.beatGearPlayFx(n),B.beatGearPlayFx(n));
   }
   console.log('OK 旧品の装備データ・名前・固定値・効果は据え置き',sides);
+  { // 案A(12/27): 装備ランクつきの品は、公開の印が入った時と「ビートクエストを試す」を入れた端末だけに落ちる。Ⅰ〜Ⅴは社長の決めた名前(r1226-310)
+    const p=box(ROOT,{preview:true}); await p.BEAT_QUEST_STORE.load(); assert.equal(p.beatQuestArmorNewDropsOn(),true);
+    const off=box(ROOT); await off.BEAT_QUEST_STORE.load(); assert.equal(off.beatQuestArmorNewDropsOn(),false,'ふつうの端末には渡さない');
+    const ids=Object.keys(Q.BEAT_QUEST_GEAR_NAMES); assert.equal(ids.length,22);
+    for(const id of ids){ const l=Q.BEAT_QUEST_GEAR_NAMES[id].split('|'); assert.equal(l.length,5,id); l.forEach((n,i)=>assert.equal(Q.beatQuestItemName({uid:'bqa-n',from:'quest',base:id,armorTier:i+1,rarity:'N'}),n)); }
+    for(const [id,n] of [['stone_pendant','ひびき石の胸飾り'],['cursed_mask','楽団の呪い仮面'],['gamble_ring','興行師の賭け指輪'],['plain_sword','見習い兵の腕章'],['mu_horn','ムーの角笛']]) assert.equal(Q.beatQuestItemName({uid:'g_x',from:'quest',base:id,rarity:'N'}),n);
+    console.log('OK 装備ランクつきの品は、試す端末だけに落ちる・Ⅰ〜Ⅴの名前',ids.length);
+  }
   let variants=0;
   for(const base of ['wood_shield','leather_vest','traveler_scarf','sailor_vest','reef_shield','heavy_shield']) for(let t=1;t<=14;t++) for(const rarity of ['N','U','R','L']) {
     const mk = (tier,plus=0,star=1)=>({uid:'variant',from:'quest',...Q.beatQuestArmorDropMeta(base,tier,rarity),plus,star});
@@ -301,8 +310,8 @@ const same = (a,b,m) => assert.deepEqual(clone(a),clone(b),m);
     await many.BEAT_QUEST_STORE.update(()=>({battle:{run:{drop:['plain_charm','gamble_ring'],dropTaken:'',armorOffers:[{at:0,base:'plain_charm',armorTier:3,rarity:'U'},{at:1,base:'gamble_ring',armorTier:2,rarity:'N'}]}}}));
     assert(await many.beatQuestTakeDrop('gamble_ring'));
     const ring=many.BEAT_QUEST_STORE.get().gear.items.find(it=>it.base==='gamble_ring'); assert(ring);
-    assert.equal(ring.armorTier,2); assert.equal(ring.rarity,'N'); assert.equal(many.beatQuestItemName(ring),'鉄の賭け指輪');
-    console.log('OK 候補ごとの位(armorOffers)で、アクセを位とレア度のまま受け取る(賭けの指輪 → 鉄の賭け指輪 Ⅱ・ふつう)');
+    assert.equal(ring.armorTier,2); assert.equal(ring.rarity,'N'); assert.equal(many.beatQuestItemName(ring),'旅芸人の賭け指輪');
+    console.log('OK 候補ごとの位(armorOffers)で、アクセを位とレア度のまま受け取る(旅芸人の賭け指輪 Ⅱ・ふつう)');
   } else console.log('NOTE 取得経路はシリーズのデータパッチと合わせて検査');
   { // 社長 12/17「段は武器と同じく札の右下にローマ数字」: 防具の段を「○段」の字で出さない(持ち物の札・詳細・鍛冶場・落とし物の札)
     const GU=part(ROOT,'39-beat-quest-gear-ui'), QS=part(ROOT,'80-screen-rhythm-quest');

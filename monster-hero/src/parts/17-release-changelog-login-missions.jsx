@@ -324,7 +324,11 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   // ヘルプの説明を開始の 11/30 0:00 まで出さず(イベントの開幕 11/28 10:00 より遅い・r1126-063)、12/31 4:00 に下げる。見るたびに数え直す(読み込み時に決めない)
   // お正月のタイトルとホームの絵の期間(1/1 0:00〜1/8 3:59・r1226-127)だけ真。ヘルプの説明をこの間だけ出す。期間は 13-bgm-and-rhythm-settings.jsx の NEWYEAR_ART_FROM〜UNTIL
   get newyearArtLive() { try { return newyearArtOpenAt(Date.now()); } catch (e) { return false; } },
-  get rhythmXmasBoost() { try { const c = typeof rhythmEventPointCampaignAt === 'function' ? rhythmEventPointCampaignAt(Date.now()) : null; return !!c && c.id === 'xmas_2026'; } catch (e) { return false; } }, rhythmGrandOpenTeaser:RHYTHM_GRAND_OPEN_TEASER_RELEASE, rhythmMulti:RHYTHM_MULTI_PUBLIC_RELEASE, friends:FRIENDS_PUBLIC_RELEASE, raidJackRhythm: RAID_JACK_RHYTHM_PUBLIC_RELEASE, get raidJack() { try { return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT); } catch (e) { return false; } }, get raidJackLive() { try { return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT) && Date.now() < Date.parse(RAID_JACK_END_AT); } catch (e) { return false; } }, get halloweenNightLive() { try { const from = typeof HALLOWEEN_NIGHT_START_AT === 'string' ? HALLOWEEN_NIGHT_START_AT : '2026-10-04T08:00:00+09:00'; const until = typeof HALLOWEEN_NIGHT_END_AT === 'string' ? HALLOWEEN_NIGHT_END_AT : '2026-11-01T04:00:00+09:00'; return Date.now() >= Date.parse(from) && Date.now() < Date.parse(until); } catch (e) { return false; } }, get xmasBattleBonus() { try { if (typeof xmasBattleBonusRateAt === 'function') return xmasBattleBonusRateAt(Date.now()) > 1; } catch (e) { /* まだ読めない */ } return xmasEventPeriodNow(); }, get raidXmas() { try { return Date.now() >= Date.parse(RAID_XMAS_START_AT); } catch (e) { return false; } }, get xmasEnded() { try { return Date.now() >= Date.parse(RAID_XMAS_END_AT); } catch (e) { return false; } }, get xmasStoryPrologue() { try { return Date.now() >= Date.parse(XMAS_STORY_PROLOGUE_OPEN_AT); } catch (e) { return false; } }, get xmasCostume() { try { return Date.now() >= Date.parse(XMAS_COSTUME_START_AT); } catch (e) { return false; } }, get cardXmasBonus() { try { if (typeof cardEventBonusOn === 'function') return cardEventBonusOn() === true; } catch (e) { /* まだ読めない */ } return xmasEventPeriodNow(); }, quickRhythmLink:QUICK_RHYTHM_LINK_PUBLIC_RELEASE, rhythmCanvasNotes:RHYTHM_CANVAS_NOTES_PUBLIC_RELEASE, rhythmTotalRanking:RHYTHM_TOTAL_RANKING_PUBLIC_RELEASE, rhythmWeeklyRanking:RHYTHM_WEEKLY_RANKING_PUBLIC_RELEASE, rhythmEventPoints:RHYTHM_EVENT_POINTS_PUBLIC_RELEASE };
+  // お正月イベントのおみくじ(17-newyear-omikuji-core.jsx)。1/1 0:00 から真(終わったあとも回想・お知らせのために真のまま。引ける期間は newyearOpenAt)。見るたびに時刻で決める
+  get newyearOmikuji() { return Date.now() >= Date.parse(NEWYEAR_2027.startAt); },
+  // その期間だけ真(ヘルプの頁)
+  get newyearOmikujiLive() { return newyearOpenAt(); },
+  get rhythmXmasBoost() { try { const c = typeof rhythmEventPointCampaignAt === 'function' ? rhythmEventPointCampaignAt(Date.now()) : null; return !!c && c.id === 'xmas_2026'; } catch (e) { return false; } }, rhythmGrandOpenTeaser:RHYTHM_GRAND_OPEN_TEASER_RELEASE, rhythmMulti:RHYTHM_MULTI_PUBLIC_RELEASE, friends:FRIENDS_PUBLIC_RELEASE, raidJackRhythm: RAID_JACK_RHYTHM_PUBLIC_RELEASE, get raidJack() { try { return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT); } catch (e) { return false; } }, get raidJackLive() { try { return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT) && Date.now() < Date.parse(RAID_JACK_END_AT); } catch (e) { return false; } }, get halloweenNightLive() { try { const from = typeof HALLOWEEN_NIGHT_START_AT === 'string' ? HALLOWEEN_NIGHT_START_AT : '2026-10-04T08:00:00+09:00'; const until = typeof HALLOWEEN_NIGHT_END_AT === 'string' ? HALLOWEEN_NIGHT_END_AT : '2026-11-01T04:00:00+09:00'; return Date.now() >= Date.parse(from) && Date.now() < Date.parse(until); } catch (e) { return false; } }, get xmasBattleBonus() { try { if (typeof raidXmasWindowAt === 'function') return raidXmasWindowAt(Date.now()) === 'open'; } catch (e) { /* まだ読めない */ } return xmasEventPeriodNow(); }, get raidXmas() { try { return Date.now() >= Date.parse(RAID_XMAS_START_AT); } catch (e) { return false; } }, get xmasEnded() { try { return Date.now() >= Date.parse(RAID_XMAS_END_AT); } catch (e) { return false; } }, get xmasStoryPrologue() { try { return Date.now() >= Date.parse(XMAS_STORY_PROLOGUE_OPEN_AT); } catch (e) { return false; } }, get xmasCostume() { try { return Date.now() >= Date.parse(XMAS_COSTUME_START_AT); } catch (e) { return false; } }, get cardXmasBonus() { try { if (typeof cardEventBonusOn === 'function') return cardEventBonusOn() === true; } catch (e) { /* まだ読めない */ } return xmasEventPeriodNow(); }, quickRhythmLink:QUICK_RHYTHM_LINK_PUBLIC_RELEASE, rhythmCanvasNotes:RHYTHM_CANVAS_NOTES_PUBLIC_RELEASE, rhythmTotalRanking:RHYTHM_TOTAL_RANKING_PUBLIC_RELEASE, rhythmWeeklyRanking:RHYTHM_WEEKLY_RANKING_PUBLIC_RELEASE, rhythmEventPoints:RHYTHM_EVENT_POINTS_PUBLIC_RELEASE };
 // releaseFlag = そのフラグが立つまで出さない。unreleasedFlag = そのフラグが立ったら出さない。
 // 逆向きの名札が要るのは「準備中です」の案内で、公開したあとも残っていると
 // 遊べているのに準備中の項目が並ぶ(ヘルプのモンヒロビートで実際にそうなっていた・2026-09-06)。
@@ -772,11 +776,13 @@ const CHANGELOG_STATUS = {
 // 2026-10-18 社長の判断「控えめの値に上げる」で 1 → 30。1 だとほとんど聞こえなかった(効果音 約-40dB・BGM 約-54dB)。
 // 30 は効果音 約-28dB・BGM 約-38dB(14-audio.jsx の _gainFromPct / _bgmGain)で、いきなり大きな音にはならない。
 // ミュートの解除(toggleQuickMute)は音量の値を変えず、保存している音量のまま鳴らし直す
-const DEFAULT_VOLUME = 30;
+// 2026-12-27 社長「前に決めた大きさへ戻す」(r1226-313): 11/30 に目盛りの曲線を替えた時、最初の値の30だけ置き換えていなかったので、曲が約-47dB・効果音が約-31dB に下がっていた。
+//   10/18 に決めた大きさ(曲 約-38dB・効果音 約-28dB)になる目盛りにする。音量を一度も動かしていない(保存が無い)端末だけに効く。保存した値には触らない
+const DEFAULT_SE_VOLUME = 34, DEFAULT_BGM_VOLUME = 38;
 // 本編の音量の保存値(mh_se_volume・mh_bgm_volume)を読むときの正規化(2026-11-30・台帳 r1130 音量の仕組みを本編へ)。
 //   キーの名前と 0〜100 の意味は変えない。数字(文字の数字も)は 0〜100 の1刻みに丸めて読む(前の段階の値・小数もそのまま近い目盛りへ)。
-//   読めない値(無い・壊れている)は既定 DEFAULT_VOLUME。書き戻さない(次に動かしたときに今の形で保存される)
-const normalizeVolumePct = (v, fallback = DEFAULT_VOLUME) => {
+//   読めない値(無い・壊れている)は、呼ぶ側が渡す既定(DEFAULT_SE_VOLUME・DEFAULT_BGM_VOLUME)。書き戻さない(次に動かしたときに今の形で保存される)
+const normalizeVolumePct = (v, fallback) => {
   const n = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
   return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : fallback;
 };
@@ -1052,13 +1058,15 @@ const gainAssistantBond = (state, actionKey, now = Date.now(), amount = null) =>
   const dailyTotal = sameDay ? cur.dailyTotal : 0;
   if (!action) return { changed: false, state: { ...cur, day, daily, dailyTotal }, gained: 0 };
   const used = Math.max(0, Math.floor(Number(daily[actionKey]) || 0));
-  const totalMax = (typeof ASSISTANT_BOND_DAILY_MAX !== 'undefined' && ASSISTANT_BOND_DAILY_MAX) || 30;
+  // お正月のおみくじ(引いた人だけ・期間中だけ)は、1回の量と1日の上限を同じ倍にする。ふだんは 1
+  const rate = typeof newyearRateAt === 'function' ? newyearRateAt('bond', now) : 1;
+  const totalMax = Math.round(((typeof ASSISTANT_BOND_DAILY_MAX !== 'undefined' && ASSISTANT_BOND_DAILY_MAX) || 30) * rate);
   // 「1回ぶん」「その行動の1日ぶん」「1日の合計」の3つのうち、いちばん小さいところで止める
   const base = Math.max(0, Math.floor(Number(action.amount) || 0));
   const once = Number.isFinite(amount) ? Math.min(Math.max(0, Math.floor(amount)), base) : base;
   const gain = Math.min(
-    once,
-    Math.max(0, Math.floor(Number(action.dailyMax) || 0) - used),
+    Math.round(once * rate),
+    Math.max(0, Math.round(Math.floor(Number(action.dailyMax) || 0) * rate) - used),
     Math.max(0, totalMax - dailyTotal),
   );
   if (gain <= 0) return { changed: !sameDay, state: { ...cur, day, daily, dailyTotal }, gained: 0 };
@@ -2010,7 +2018,8 @@ const missionWithComplete = (type, normal, complete, now) => {
   const target = inSwitch ? Math.min(complete.target, MISSION_SWITCH_OLD_COMPLETE[type]) : complete.target;
   const label = type === 'daily' ? 'デイリー' : type === 'weekly' ? 'ウィークリー' : 'マンスリー';
   const when = type === 'daily' ? '日' : type === 'weekly' ? '週' : '月';
-  return [...list, { ...complete, target, condition:`通常${label}${list.length}個のうち${target}個を達成する${inSwitch ? `(切り替えの${when}だけ)` : ''}` }];
+  const rows = [...list, { ...complete, target, condition:`通常${label}${list.length}個のうち${target}個を達成する${inSwitch ? `(切り替えの${when}だけ)` : ''}` }];
+  return typeof newyearMissionDefs === 'function' ? newyearMissionDefs(type, rows, now) : rows; // お正月のおみくじの緩和(17-newyear-omikuji-core.jsx。引いていない・期間の外はそのまま)
 };
 const missionDailyDefinitions = (now=Date.now(), random=missionRandomOf('daily', now)) => missionWithComplete('daily', [
   {id:'daily_login',name:'今日もMonster Hero！',condition:'今日ログインする',key:'login',target:1,rewards:[{type:'diamond',amount:2000}]},

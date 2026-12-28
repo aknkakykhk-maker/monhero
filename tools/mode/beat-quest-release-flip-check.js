@@ -122,16 +122,16 @@ const SEEDS = {
         const END = /第1章クリア！ ?体験版はここまでです。続きは正式版で遊べます。/;
         if (scene === 'cleared') {
           const end = await text('[data-rhythm-hub] [data-beat-quest-trial-end]');
-          check(`${tag}: 入口に体験版の終わりの文と、引き継ぐ物の文`, END.test(end) && /正式版へ引き継ぐ物：装備・素材などの持ち物、共通経験値、見つけた合体技。最初からになる物：/.test(end), end);
+          check(`${tag}: 入口に体験版の終わりの文と、引き継ぐ物の文`, END.test(end) && /正式版へ引き継ぐ物：装備・素材などの持ち物、共有経験値、見つけた合体技。最初からになる物：/.test(end), end);
         }
         await shot('hub');
         if (scene === 'cleared') {
           await tap('[data-rhythm-hub-gear]'); await waitFor('[data-beat-quest-gear]');
           check(`${tag}: 装備に「今週のボス」の切り替えと「覚醒」が無い`, !(await has('.mhqg-equip-mode')) && !(await has('[data-beat-quest-awake-open]')) && !(await has('[data-beat-quest-awake-pips]')));
-          check(`${tag}: 装備に「アビリティ」の入口がある`, await has('[data-beat-quest-perk-entry]'));
           const chap = await page.evaluate(async () => beatQuestPerkChapter(await beatQuestStoryLoad()));
           check(`${tag}: 第1章を全部クリアしても、アビリティの選び直しは無料(ヘルプの文)`, chap <= 1, String(chap));
           await shot('gear'); await clickText('クエストへ'); await waitFor('[data-rhythm-hub-story]');
+          await tap('[data-rhythm-hub-status]'); await waitFor('[data-beat-quest-status]'); check(`${tag}: ステータスに「アビリティ」の入口がある`, await has('button[data-beat-quest-perk-entry]')); await shot('status'); await clickText('クエストへ'); await waitFor('[data-rhythm-hub-story]');
           await tap('[data-rhythm-hub-story]'); await waitFor('[data-beat-quest-map]');
           const nodes = await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-story-ep]')].map((b) => Number(b.getAttribute('data-beat-quest-story-ep'))));
           check(`${tag}: 地図は第1章の10話だけ(章のタブ無し)`, nodes.length === 10 && Math.max(...nodes) === 10 && (await page.locator('[data-beat-quest-map-chapters]').count()) === 0, nodes.join(','));

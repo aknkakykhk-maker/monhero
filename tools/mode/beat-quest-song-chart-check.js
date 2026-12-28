@@ -21,7 +21,7 @@ const exp = read(`${P}39-beat-quest.jsx`).match(/^const beatQuestAdventureBaseEx
 ctx.BGM_TRACK_BY_ID = Object.fromEntries([...bgmSrc.matchAll(/\{ id:'([^']+)',[^}]*?src:'([^']+)'/g)].map((m) => [m[1], { id: m[1], src: m[2] }]));
 ctx.RHYTHM_SONGS = [...listSrc.matchAll(/songId:'([^']+)',[\s\S]{0,500}?bgmTrackId:'([^']+)'/g)].map((m) => ({ songId: m[1], bgmTrackId: m[2], artwork: '' }));
 vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${exp}\n${read(`${P}39-beat-quest-song-beats.jsx`)}\n${read(`${P}39-beat-quest-song-chart.jsx`)}\n${read(`${P}39-beat-quest-turn.jsx`)}\n${read(`${P}39-beat-quest-song-pick.jsx`)}
-this.Q={BEAT_QUEST_SONG_BEATS,BEAT_QUEST_SONG_POOL,BEAT_QUEST_SONG_GRID,BEAT_QUEST_CHART_STYLE,beatQuestTechChart,beatQuestTechDan,beatQuestFoeLen,beatQuestGapLoad,beatQuestDraw,beatQuestSongTake,beatQuestSongWarm,beatQuestSongLeave,beatQuestSongQuit,beatQuestKeptSecs,BEAT_QUEST_DRAW,beatQuestSongSteps,beatQuestTechSong,beatQuestPlayedYet};`, ctx);
+this.Q={BEAT_QUEST_SONG_BEATS,BEAT_QUEST_SONG_POOL,BEAT_QUEST_SONG_OWN,BEAT_QUEST_MINION_SONG_BY_SP,BEAT_QUEST_SONG_GRID,BEAT_QUEST_CHART_STYLE,beatQuestTechChart,beatQuestTechDan,beatQuestFoeLen,beatQuestGapLoad,beatQuestDraw,beatQuestSongTake,beatQuestSongWarm,beatQuestSongLeave,beatQuestSongQuit,beatQuestKeptSecs,BEAT_QUEST_DRAW,beatQuestSongSteps,beatQuestTechSong,beatQuestPlayedYet};`, ctx);
 const { Q } = ctx, mean = (a) => a.reduce((x, y) => x + y, 0) / a.length, sd = (a) => { const m = mean(a); return Math.sqrt(mean(a.map((x) => (x - m) ** 2))); };
 
 // 音の出だし(解析の値)
@@ -73,6 +73,11 @@ ok('防ぐ譜面の長さは、ランク1〜5でなめらかに(60%→100%)', [1
   const boss = { bossId: 'x', songId: 'emerald_rush', tier: 2, foe: { kind: 'boss' }, log: [], run: { seed: 1, step: 2 } }, seq = [];
   for (let i = 0; i < 60; i++) { Q.beatQuestSongWarm(boss); await Promise.resolve(); await Promise.resolve(); const t = Q.beatQuestSongTake(boss); seq.push(t.songId); boss.log.push({ k: 'ally' }); }
   ok('ボス戦の最初は、そのボスの曲・2回目からはくじ', seq[0] === 'emerald_rush' && new Set(seq.slice(1, 12)).size === 11, seq.slice(0, 5).join('→'));
+  // くじから外した原曲(r1226-388)も、ボスの最初の演奏では今までどおり流れる。途中のセーブに残っていても、開き直した戦いはくじの曲で続く
+  { const own = Q.BEAT_QUEST_SONG_OWN, sp = new Set(Object.values(Q.BEAT_QUEST_MINION_SONG_BY_SP)), at = (id, log) => ({ ...boss, songId: id, log });
+    const first = own.every((id) => { Q.beatQuestSongQuit(); const t = Q.beatQuestSongTake(at(id, [])); return t.songId === id && !!t.clip; });
+    const back = own.every((id) => { Q.beatQuestSongQuit(); return Array.from({ length: 30 }, () => Q.beatQuestDraw(at(id, [{ k: 'ally' }]))).every((d) => songs.includes(d.songId) && Q.BEAT_QUEST_SONG_BEATS[d.songId].s[d.k]); });
+    ok('くじから外した原曲も、ボスの最初の演奏では流れる・途中から開き直した戦いは、くじの曲で続く', first && back && own.every((id) => sp.has(id) || ['glass_crown', 'rebellion'].includes(id)), `${own.length}曲`); Q.beatQuestSongQuit(); clips.have.clear(); }
   ok('直前と同じ曲は続かない', seq.every((x, i) => !i || x !== seq[i - 1]));
   ok('1つの戦いの中で、全部の曲を使い切るまでかぶらない', new Set(seq.slice(0, songs.length)).size === songs.length, `${songs.length}曲`);
   ok('持つ音は、使っている1つと次の1つだけ', clips.have.size <= 2, `${clips.have.size}`);

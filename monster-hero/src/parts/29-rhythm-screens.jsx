@@ -689,7 +689,7 @@ main[data-monbeat-solo-options] :is(button,input):focus-visible {
   main[data-monbeat-solo-options] [data-rhythm-options-save][data-dirty="true"] { color:ButtonText;border-color:ButtonText; }
   main[data-monbeat-solo-options] [data-rhythm-options-tab][aria-pressed="true"] { color:Highlight;border-bottom-color:Highlight; }
 }`;
-const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,calibrationResult=null,onClearCalibration=null,onPreview=null,initialDraft=null,soloOptionsSkin=false,previewEntries=null,breederName='',onLive=null})=>{
+const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,calibrationResult=null,onClearCalibration=null,onPreview=null,initialDraft=null,soloOptionsSkin=false,previewEntries=null,breederName='',onLive=null,questVolume=false})=>{
   const rfo=homeRefreshOn(); // 新しい見た目(公開の印が入の時だけ)。行の作りは下の1つのまま、並べ方だけ 42-refresh-f-options.jsx で変える
   // 「▶ 見てみる」の見本から戻ったときは、そのときの下書き(initialDraft)から続ける(保存前の変更を消さない。2026-11-11)
   const [draft,setDraft]=useState(()=>normalizeRhythmSettings(initialDraft||value));
@@ -1304,7 +1304,7 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
   const collectRows=()=>{rowSink.rows=[];panels();const rows=rowSink.rows;rowSink.rows=null;return rows;};
   if(rfo)return <RefreshBeatOptions draft={draft} setDraft={setDraft} setMessage={setMessage} collectRows={collectRows} rowSink={rowSink} hellDraft={hellReleased?hellDraft:null} dirty={dirty} message={message}
     onReset={resetDraft} onSave={saveDraft} onBack={requestBack} onBig={onPreview?()=>onPreview(draft,hellDraft):null} onLive={onLive||(()=>{})}
-    previewEntries={previewEntries} breederName={breederName} leaveDialog={leaveDialog} openPick={calibrationResult?'timing':''}/>;
+    previewEntries={previewEntries} breederName={breederName} leaveDialog={leaveDialog} questVolume={questVolume} openPick={calibrationResult?'timing':''}/>;
   // 端末を回した横は左右に切り欠き(ノッチ)が来るので、左右の安全域も取る(縦・🔄横では0。r1119-147 の検査で見つけた)
   return <main data-rhythm-options className="flex flex-1 min-h-0 flex-col overflow-hidden bg-slate-950 text-white" data-monbeat-solo-options={soloOptionsSkin?"":undefined} style={{paddingTop:'var(--mh-sa-top)',paddingLeft:'var(--mh-sa-left, 0px)',paddingRight:'var(--mh-sa-right, 0px)'}}>
     {soloOptionsSkin&&<><style data-rhythm-solo-options-deck>{RHYTHM_SOLO_OPTIONS_DECK}</style><style data-rhythm-solo-options-controls>{RHYTHM_SOLO_OPTIONS_CONTROLS}</style></>}

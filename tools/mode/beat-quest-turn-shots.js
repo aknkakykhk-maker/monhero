@@ -51,7 +51,7 @@ const INIT = () => {
   localStorage.setItem('mh_beat_quest_preview_proto', '1');
   localStorage.setItem('mh_beat_quest_starter_v2', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); // 最初の相棒は選んだ端末(相棒を選ぶ流れは beat-quest-starter-flow-check.js)
   // 遊び方の案内(mh_beat_quest_tutorial_v2)は全部見たことにする(止め絵に吹き出しを重ねない。案内そのものは beat-quest-tutorial-shots.js で撮る)
-  if (!localStorage.getItem('mh_beat_quest_tutorial_v2')) localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: ['ep1-pick','ep1-notes','ep1-finish','ep1-guard','ep1-exp','ep2-guts','ep2-order','ep2-map','ep3-techs','drops','gear','element','train','weekly'] }));
+  if (!localStorage.getItem('mh_beat_quest_tutorial_v2')) localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: ['ep1-pick', 'b1-pick', 'b1-dmg', 'b1-go', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'b3-wear', 'b3-arm', 'b3-go', 'guts-low', 'kill-able', 'next2-spot', 'next2-go', 'next3-spot', 'next3-go', 'map-rec', 'note-hold', 'note-slide', 'note-flick', 'note-sky','ep1-notes','ep1-finish','ep1-guard','ep1-exp','ep2-guts','ep2-order','ep2-map','ep3-techs','drops','gear','element','train','weekly'] }));
   { const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = (cb) => raf(() => cb(performance.now())); }
   const proto = BaseAudioContext.prototype, desc = Object.getOwnPropertyDescriptor(proto, 'currentTime');
   Object.defineProperty(proto, 'currentTime', { configurable: true, get() { const f = window.__mhFrozen; if (f && f.ctx === this) return f.base != null ? f.base + (performance.now() - f.p0) / 1000 : f.t; return desc.get.call(this); } });
@@ -192,7 +192,7 @@ const HANDS = ([from, notesIn]) => {
       }
       if (!state && GEAR) {
         await page.evaluate(() => document.querySelector('[data-beat-quest-gear-open]').click());
-        await page.waitForSelector('[data-beat-quest-gear="loadout"]', { timeout: 15000 }); // 装備の画面(r1211-038)。細かい止め絵は beat-quest-gear-shots.js
+        await page.waitForSelector(':is([data-beat-quest-gear=loadout],[data-beat-quest-gear=board])', { timeout: 15000 }); // 装備の画面(r1211-038)。細かい止め絵は beat-quest-gear-shots.js
         await shot(page, 'gear-sheet', 0, true);
         await page.evaluate(() => document.querySelector('[data-beat-quest-gear] header.mh-screen-head > button').click());
         await page.waitForSelector('[data-beat-quest-gear-open]', { timeout: 15000 });
@@ -299,7 +299,7 @@ const HANDS = ([from, notesIn]) => {
           await page.waitForSelector('[data-beat-quest-gear-open]', { timeout: 15000 });
           await page.waitForTimeout(600);
           await page.evaluate(() => document.querySelector('[data-beat-quest-gear-open]').click());
-          await page.waitForSelector('[data-beat-quest-gear="loadout"]', { timeout: 15000 });
+          await page.waitForSelector(':is([data-beat-quest-gear=loadout],[data-beat-quest-gear=board])', { timeout: 15000 });
           await page.waitForTimeout(600);
           await shot(page, 'tryin-gear', 0, true);
           console.log('  入れ替えた後の装備まで撮った(ここで止める)');

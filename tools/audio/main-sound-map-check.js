@@ -53,13 +53,14 @@ if (curve) {
 let norm = null;
 try {
   const nsrc = between(rel, 'const normalizeVolumePct = ', '\n};');
-  norm = new Function(`const DEFAULT_VOLUME = ${(rel.match(/const DEFAULT_VOLUME = (\d+);/) || [])[1]};\n${nsrc}\n};\nreturn normalizeVolumePct;`)();
+  const read1 = new Function(`${nsrc}\n};\nreturn normalizeVolumePct;`)(), def = Number((rel.match(/DEFAULT_BGM_VOLUME = (\d+);/) || [])[1]);
+  norm = (v) => read1(v, def);
 } catch (e) { norm = null; }
 check('② 保存の正規化 normalizeVolumePct が取り出せる', typeof norm === 'function');
 if (norm) {
-  const cases = [[undefined, 30], [null, 30], ['', 30], ['abc', 30], [{}, 30], [[5], 30], [NaN, 30], [45, 45], ['45', 45], [47.6, 48], [5, 5], [0, 0], [100, 100], [150, 100], [-3, 0]];
+  const cases = [[undefined, 38], [null, 38], ['', 38], ['abc', 38], [{}, 38], [[5], 38], [NaN, 38], [45, 45], ['45', 45], [47.6, 48], [5, 5], [0, 0], [100, 100], [150, 100], [-3, 0]];
   const bad = cases.filter(([v, want]) => norm(v) !== want).map(([v, want]) => ({ v: String(v), got: norm(v), want }));
-  check('② 0〜100 の1刻みに丸めて読む(段階の値・小数・文字の数字も)・読めない値は既定 30', bad.length === 0, bad);
+  check('② 0〜100 の1刻みに丸めて読む(段階の値・小数・文字の数字も)・読めない値は最初の値(曲 38)', bad.length === 0, bad);
 }
 // ② 一度だけの置き換え(社長「一度だけ置き換える」・PR #8431): 前の曲線で合わせた目盛り → 新しい曲線で同じ大きさの目盛り
 let mig = null;
@@ -85,12 +86,14 @@ check('② 置き換えは印 mh_volume_curve_migrated_v1 で一度だけ・控�
 check('② 控えは前からあれば上書きしない', /\(await storeGet\(VOLUME_CURVE_PREV_KEY, null, false\)\) === null/.test(migBlock));
 check('② 置き換えは保存値を読む前', app.indexOf('if (!await storeGet(VOLUME_CURVE_MIGRATED_KEY') >= 0 && app.indexOf('if (!await storeGet(VOLUME_CURVE_MIGRATED_KEY') < app.indexOf('const savedSeVolume = normalizeVolumePct('));
 check('② 効果音・BGM の保存はキーの名前のまま(mh_se_volume・mh_bgm_volume)', /storeSet\('mh_se_volume', nv, false\)/.test(app) && /storeSet\('mh_bgm_volume', nv, false\)/.test(app));
-check('② 読むときに正規化を通す(書き戻さない)', /savedSeVolume = normalizeVolumePct\(await storeGet\('mh_se_volume', DEFAULT_VOLUME, false\)\)/.test(app) && /savedBgmVolume = normalizeVolumePct\(await storeGet\('mh_bgm_volume', DEFAULT_VOLUME, false\)\)/.test(app));
-check('② つまみは 0〜100 の1刻み(VolumeSlider)', /Math\.max\(0, Math\.min\(100, Math\.round\(pct\)\)\)/.test(read(`${PARTS}/16-ranking-detail-and-widgets.jsx`)));
+check('② 読むときに正規化を通す(書き戻さない)', /savedSeVolume = normalizeVolumePct\(await storeGet\('mh_se_volume', DEFAULT_SE_VOLUME, false\), DEFAULT_SE_VOLUME\)/.test(app) && /savedBgmVolume = normalizeVolumePct\(await storeGet\('mh_bgm_volume', DEFAULT_BGM_VOLUME, false\), DEFAULT_BGM_VOLUME\)/.test(app));
+// 2026-12-28 r1226-337: VolumeSlider は幅(max)を渡せる。渡さなければ100。渡してよいのはビートクエスト専用の音量の窓だけ(演奏の曲が、モンヒロビートの設定と同じ200まで)
+{ const w = read(`${PARTS}/16-ranking-detail-and-widgets.jsx`), wide = fs.readdirSync(path.isAbsolute(PARTS) ? PARTS : path.join(ROOT, PARTS)).filter((f) => f.endsWith('.jsx') && f !== '39-beat-quest-volume.jsx' && [...read(`${PARTS}/${f}`).matchAll(/<VolumeSlider\b[^\n]*?\/>/g)].some((m) => /\bmax=/.test(m[0])));
+  check('② つまみは 0〜100 の1刻み(VolumeSlider)', /const VolumeSlider = \(\{[^}]*\bmax = 100 \}\)/.test(w) && /Math\.max\(0, Math\.min\(max, Math\.round\(pct\)\)\)/.test(w) && !wide.length, wide.join(' ')); }
 
 // ③ 口とつまみ
 check('③ 効果音の口(seBus)= 効果音の目盛り(nvSeBase → _gainFromPct(seVolumePct))', /seBus = new Tone\.Gain\(nvSeBase\(\) \* nvScale\('se'\)\)/.test(au) && /nvSeBase = \(\) => \([^\n]*_gainFromPct\(seVolumePct\)\)/.test(au));
-check('③ ボタンの口(uiBus)= 効果音の目盛り(60-app.jsx が seVolume を渡す)', /uiBus = new Tone\.Gain\(_gainFromPct\(uiSeVolumePct\)\)/.test(au) && /uiBus\.gain\.rampTo\(_gainFromPct\(pct\)/.test(au) && /Audio_\.setUiSeVolume\([^\n]*seVolume\)/.test(app));
+check('③ ボタンの口(uiBus)= 効果音の目盛り(60-app.jsx が seVolume を渡す。ビートクエスト専用の音量にした時だけ、その値)', /uiBus = new Tone\.Gain\(_gainFromPct\(uiSeVolumePct\)\)/.test(au) && /uiBus\.gain\.rampTo\(_gainFromPct\(pct\)/.test(au) && /Audio_\.setUiSeVolume\(\(ultraEcoSession && !cardScreenOpen\) \? 0 : bqSeOwn\)/.test(app) && /bqSeOwn = bqMixOn && bqOwn \? bqOwn\.se : seVolume,/.test(app));
 check('③ 曲の口(bgmGain)= BGM の目盛り(nvBgmBase → _bgmGain(bgmVolumePct))', /nvBgmBase = \(\) => \([^\n]*_bgmGain\(bgmVolumePct\)\)/.test(au) && /bgmGain\.gain\.value = nvBgmBase\(\)/.test(au));
 check('③ 効果音・BGM の目盛りは 60-app.jsx の seVolume・bgmVolume から', /Audio_\.setBgmVolume\(bgmVolume\)/.test(app) && /Audio_\.setSeVolume\(/.test(app));
 const jingle = between(au, 'const playJingle = async (key) => {', '\n  };');
@@ -98,11 +101,14 @@ check('③ ジングルは曲の口(bgmGain)を通る', /source\.connect\(bgmGai
 check('③ お知らせ・ヘルプの動画は BGM の目盛り(videoGain)', /const videoGain = \(\) => \(enabled && bgmVolumePct > 0 \? _gainFromPct\(bgmVolumePct\) : 0\)/.test(au));
 const rhythm = between(au, 'const startRhythmTrack = async', '\n  };');
 check('③ モンヒロビートの曲は独立の口(rhythmGain・本編の BGM を掛けない・上限 RHYTHM_VOLUME_MAX)', /rhythmGain\.connect\(masterOut\|\|ctx\.destination\)/.test(rhythm) && /RHYTHM_VOLUME_MAX\/100,Number\(rhythmVolumePct\)\/100/.test(rhythm) && !/bgmVolumePct|_bgmGain|bgmGain\b/.test(codeOnly(rhythm)));
+const film = between(au, 'const openFilmSong = (url', '\n  };');
+check('③ 事件簿のEDの曲は独立の口(filmGain)で、大きさは事件簿の「曲」の音量・音の切・上限1に従う', /const level = \(\) => \(enabled \? Math\.min\(1, nvBgmBase\(\) \* nvScale\('bgm'\) \* gain\) : 0\)/.test(film) && /filmGain\.gain\.value = level\(\)/.test(film)
+  && (codeOnly(film).match(/\.connect\([^)]*\)/g) || []).join() === '.connect(masterOut)' && ['setNovelVolume', 'setBgmVolume', 'setEnabled'].every((f) => /applyFilmGain\(\)/.test((new RegExp(`const ${f} = [\\s\\S]*?\\n  (?:const|\\/\\/)`).exec(au) || [''])[0])));
 const seFile = between(au, 'const playSeFileOn = async (src, fg, opts) => {', '\n  };');
-// 2026-12-22 社長「お知らせの音だけ鳴らす」: 名前を1つずつ書いた表(UI_BUS_SE)の音だけは、ボタンの口 uiBus から鳴らしてよい。ほかは今までどおり seBus だけ
+// 2026-12-22 社長「お知らせの音だけ鳴らす」: 名前を1つずつ書いた表(UI_BUS_SE)の音だけは、ボタンの口 uiBus から鳴らしてよい(ビートクエストの間は効果音の口が開いているので、表の音も seBus・r1226-341)。ほかは今までどおり seBus だけ
 const seOuts = codeOnly(seFile).match(/\.connect\([^)]*\)/g) || [];
 check('③ 音のファイルの効果音(playSeFile)は効果音の口(seBus)。表にある音だけボタンの口(uiBus)', seOuts.length === 1 && seOuts[0] === '.connect(front ? uiBus : seBus)' && (codeOnly(seFile).match(/uiBus\b/g) || []).length === 1
-  && /const front = uiBusSe\(src, fg, opts\);/.test(seFile) && !/toDestination|masterOut|bgmGain/.test(codeOnly(seFile)));
+  && /const ui = uiBusSe\(src, fg, opts\), front = ui && !questMix;/.test(seFile) && !/toDestination|masterOut|bgmGain/.test(codeOnly(seFile)));
 check('③ ボタンの口を使えるのは、前の画面から鳴らした・表にある・裏の印(back)の無い音だけ', /const uiBusSe = \(src, fg, opts\) => !!\(fg && uiBus && UI_BUS_SE\.has\(String\(src\)\) && !\(opts && opts\.back\)\);/.test(au));
 const busTable = (/const UI_BUS_SE = new Set\(\[([^\]]*)\]\.map\(\(name\) => `audio\/se-\$\{name\}\.mp3`\)\);/.exec(au) || ['', ''])[1];
 const busNames = [...busTable.matchAll(/'([^']*)'/g)].map((m) => m[1]);
@@ -114,6 +120,7 @@ check('③ ボタンのタップ音(uiTap)はボタンの口(uiBus)だけ', uiTa
 add('BGM', '曲の口 bgmGain', 'playBGM・fadeToBGM・fadeOutBGM・stopBGM・previewBGM', 'HOME・バトルなど本編の曲・設定の試し聞き');
 add('BGM', '曲の口 bgmGain', 'playJingle', '勝利のジングル(曲の代わりに鳴る)');
 add('BGM', '動画の音量の節(useVideoVolume)', 'videoGain', 'お知らせ・ヘルプ・モンヒロビートの紹介の動画の音(曲線は効果音と同じ 3乗・上限 1)');
+add('BGM', '事件簿のEDの曲の口 filmGain', 'openFilmSong', '事件簿の歌つきのED(大きさは曲の口と同じ決まり。前の曲を下げる動きと混ざらないよう、口だけ分ける)');
 add('効果音', 'ボタンの口 uiBus', 'uiTap', 'ボタンと画面の音 11種類(モンヒロビート中も効果音の目盛りに従う)');
 add('効果音', '効果音の口 seBus', 'playSeFile', '音のファイルの効果音');
 add('効果音', 'ボタンの口 uiBus', 'playSeFile(表 UI_BUS_SE の音だけ)', `お知らせの音 ${busNames.length}本。裏のバトルの音を消す画面でも鳴る・演奏中は鳴らない`);
@@ -130,6 +137,7 @@ const OUTS = [
   { re: /bgmGain\.connect\(masterOut\)/, why: '曲の口' },
   { re: /osc\.connect\(gain\); gain\.connect\(masterOut\)/, why: '診断の確かめ音' },
   { re: /rhythmGain\.connect\(masterOut\|\|ctx\.destination\)/, why: 'モンヒロビートの曲の口' },
+  { re: /filmGain\.connect\(masterOut\)/, why: '事件簿のEDの曲の口' },
   { re: /nvAmbBus = new Tone\.Gain\([^\n]*\)\.toDestination\(\)/, why: '事件簿の環境音の口' },
   { re: /nvClockBus = new Tone\.Gain\([^\n]*\)\.toDestination\(\)/, why: '事件簿の時計の口' },
 ];
@@ -209,7 +217,7 @@ if (curve) {
   doc.push(`| 効果音 | mh_se_volume | 0〜100 の1刻み | (目盛り/100)^3 | ${dB(curve.se(1))} | ${dB(curve.se(30))} | ${dB(curve.se(50))} | ${dB(curve.se(100))} |`);
   doc.push(`| BGM | mh_bgm_volume | 0〜100 の1刻み | (目盛り/100)^4 × 0.55 | ${dB(curve.bgm(1) / 0.55)} | ${dB(curve.bgm(30) / 0.55)} | ${dB(curve.bgm(50) / 0.55)} | ${dB(1)}(×0.55) |`);
 }
-doc.push('', '- 保存のキーの名前も 0〜100 の意味も変えない。小数・文字の数字は 0〜100 の整数へ丸めて読む。読めない値は既定 30',
+doc.push('', '- 保存のキーの名前も 0〜100 の意味も変えない。小数・文字の数字は 0〜100 の整数へ丸めて読む。読めない値は最初の値(効果音 34・曲 38)',
   '- 更新のあと最初に開いたときに一度だけ、前の曲線で合わせた値を新しい曲線で同じ大きさの目盛りへ置き換える(例: 30 → 効果音 34・BGM 33)。印 mh_volume_curve_migrated_v1・前の値の控え mh_volume_curve_prev_v1',
   '- 事件簿の音量(mh_xmas_novel_volume_v1)は置き換えない(前の目盛りで合わせた値と見分けられない。既定 100 はどちらも同じ大きさ)',
   '- モンヒロビートの曲(0〜200)とタップ音は、本編の音量と独立の決まり(docs/spec/RHYTHM_MODE.md「音量の独立性」)なので曲線は前のまま。判定のずれ(音の遅れの補正)にも触らない',

@@ -34,7 +34,7 @@ const BQL_ROOM_CSS = `
 .mhqg .mhqg-cx p,.mhqg .mhqg-none,.mhqg .mhqg-line small{color:#fff3d6;text-shadow:0 1px 2px #0d0905,0 0 3px #0d0905}
 .mhqg.bqq .sc{background-image:linear-gradient(#17120c26,#17120c4d),url(${BEAT_QUEST_LAB_BG});background-size:auto,auto 165%;background-position:0 0,34% 82%}
 .mhqg.bqq .sc .m{filter:drop-shadow(0 3px 3px #0009)}
-.mhqg .bqc{background:none}.mhqg .bqc article.s0{opacity:1;background:#a8936d}.mhqg .bqc article.s0 .pic{background:#7d6b49}.mhqg .bqc .how,.mhqg .bqc .none{color:#fff3d6;text-shadow:0 1px 2px #0d0905}
+.mhqg .bqc{background:none}.mhqg .bqc .none{color:#fff3d6;text-shadow:0 1px 2px #0d0905}
 @media(orientation:landscape) and (max-width:600px){.mhqg[data-beat-quest-gear=inv]>.mhqg-hd .mh-screen-head :is(h1,h2){font-size:13px;letter-spacing:-.5px}}`;
 // 鍛えている間は、押す前の記録(st)のまま見せて、成功・失敗の印と一緒に、名前・数字・かけらの残りを変える(社長 12/26)。保存は押した時に済んでいて、変えるのは見せ方だけ
 //   run(保存する関数) … 保存を始めると同時に「鍛えている」にする。保存できなかった時は、すぐ戻す / skip … 待たずに結果を見せる / on … 研究所の時だけ
@@ -71,6 +71,10 @@ const BQL_CSS = `
 .lab>.bql-tx h3{white-space:nowrap;line-height:1.3}.lab>.bql-tx p{line-height:20px;white-space:nowrap}.mhqg .lab[data-beat-quest-lab]>.bql-tx .st{min-height:0;line-height:20px}.lab>.bql-tx .st:empty{display:none}
 .bqf-stage.lab>.bql-tx>:is(h3,.kd,.st){grid-column:1}.bqf-stage.lab>.bql-tx .al{grid-area:1/2;align-self:end;text-align:right}.bqf-stage.lab>.bql-tx .at{grid-area:2/2/4/3;text-align:right;line-height:30px}
 .mhqg.crf:not(.bqc) .shop.lab>.bql-tx p:nth-of-type(2){grid-area:1/2;align-self:center;text-align:right}.mhqg.crf:not(.bqc) .shop.lab>.bql-tx .y{grid-area:2/2;text-align:right}.shop.lab>.bql-tx .users{grid-column:1/-1}
+/* 武器の技の行(だれの・何の技か・39-beat-quest-arm-ui.jsx): 品の種類の下に1行足すので、帯を少し高くする。低い欄(2行)では、種類の代わりに出す */
+.mhqg.bqf .bqf-stage.lab[data-beat-quest-lab]{--lt:90px}.mhqg .bqf-stage.lab>.bql-tx .at{grid-area:2/2/5/3}.mhqg.crf:not(.bqc) .shop.lab:not(.uq)>.bql-tx>.ln{grid-area:3/1/4/3;justify-self:start;text-align:left;font-size:12px}.mhqg.crf:not(.bqc) .shop.lab:not(.uq)>.bql-tx>.users{grid-area:1/2/3/3;justify-self:end;align-self:center}
+@container bql (max-height:215px){.mhqg.bqf .bqf-stage.lab[data-beat-quest-lab]>*{--lt:44px}.mhqg .lab:not(.uq)>.bql-tx:has(>.bqa-tl,>.ln)>.kd{display:none}.mhqg .lab:not(.uq)>.bql-tx>.bqa-tl{grid-area:2/1}.mhqg.crf:not(.bqc) .shop.lab:not(.uq)>.bql-tx>.ln{grid-area:2/1/3/3;font-size:11px}.mhqg.crf:not(.bqc) .shop.lab:not(.uq)>.bql-tx>.users{grid-area:1/2}}
+@container bql (max-width:275px){.mhqg .lab>.bql-tx>.bqa-tl{font-size:11px!important}.mhqg .lab>.bql-tx>.ln .any{display:none}}
 /* ボス専用武器を作る所: 効果の字が長いので、帯の下の段を全部使う。持てるモンスターは右上 */
 .mhqg.crf .shop.uq.lab[data-beat-quest-lab]{--lt:88px}.mhqg.crf:not(.bqc) .shop.uq.lab>.bql-tx .y{grid-area:3/1/4/3;justify-self:start;text-align:left;font-size:12px;line-height:16px;white-space:normal}.mhqg.crf:not(.bqc) .shop.uq.lab>.bql-tx .users{grid-area:1/2/3/3;justify-self:end;align-self:center}.mhqg.crf .shop.uq.lab>.bql-tx .users :is(img,canvas,span,div){max-height:34px}.mhqg.crf .shop.uq.lab>.bql-tx h3{font-size:16px;white-space:nowrap}
 .bqc .shop.lab>.bql-tx>*{grid-column:1/-1}.bqc .shop.lab>.bql-tx h3{overflow:hidden;text-overflow:ellipsis}

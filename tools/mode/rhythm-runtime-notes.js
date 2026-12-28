@@ -297,6 +297,8 @@ const RELEASED_MARKERS=Object.freeze({
   heroes_horizon:'heroes-horizon-v3',
   burning_flower:'burning-flower-v3',
   sayonara_no_mae_ni:'sayonara-no-mae-ni-v3',
+  kanon:'kanon-v3',
+  kanon_short:'kanon-short-v3',
 });
 
 // 曲id → 音源の一覧(tools/mode/authoring/rhythm-song-registry.json)のid。
@@ -424,6 +426,8 @@ const RELEASED_TRACKS=Object.freeze({
   heroes_horizon:'heroes_horizon',
   burning_flower:'burning_flower',
   sayonara_no_mae_ni:'sayonara_no_mae_ni',
+  kanon:'kanon',
+  kanon_short:'kanon_short',
 });
 
 module.exports={SLIDE_EASE_CODES,FLICK_DIR_CODES,heldSpan,HOLD_SHIFT_SUB,ROOT,RUNTIME,FINGER_GAP_SUB,loadRuntime,makeSpanAt,usableSpan,maxSeparation,

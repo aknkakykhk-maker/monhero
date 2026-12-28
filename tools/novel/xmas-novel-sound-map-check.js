@@ -32,13 +32,30 @@ const add = (knob, kind, name, what) => rows.push({ knob, kind, name, what: what
 // ① 口と倍率
 const applyBuses = between(au, 'const nvApplyBuses = () => {', '\n  };');
 check('① 効果音の口 = 土台 × 効果音の倍率', /seBus\.gain\.rampTo\(base \* nvScale\('se'\)/.test(applyBuses));
-check('① 環境音の口 = 土台 × 環境音の倍率', /nvAmbBus\.gain\.rampTo\(base \* nvScale\('amb'\)/.test(applyBuses));
+// 環境音の土台(ambBase)は、ビートクエストの環境音(bq で始まる物)だけ別の曲線。式をそのまま動かして、事件簿の間とほかの環境音は、前と同じ土台(nvSeBase)になる事まで見る
+const ambLine = (au.match(/const ambBase = \(\) => [^\n]*;/) || [''])[0];
+const ambBaseOf = (soft, novel, pct, own = null) => { try { return Function('ambSoft', 'nvVol', 'nvSeBase', 'mhVolumeCurve', 'questAmbPct', 'seVolumePct', `${ambLine} return ambBase();`)(soft, novel, () => 0.777, (p, k) => Math.pow(p / 100, k), own, pct); } catch (e) { return NaN; } };
+check('① 環境音の口 = 土台 × 環境音の倍率', /nvAmbBus\.gain\.rampTo\(ambBase\(\) \* nvScale\('amb'\)/.test(applyBuses));
+check('① 事件簿の間の環境音の土台は、効果音と同じ土台(ビートクエストの後でも)', ambBaseOf(true, { amb: 1 }, 34) === 0.777 && ambBaseOf(false, { amb: 1 }, 34) === 0.777 && ambBaseOf(true, { amb: 1 }, 34, 80) === 0.777);
+check('① ビートクエスト専用の環境音の目盛りは、ビートクエストの環境音だけに効く(0 は無音)', ambBaseOf(false, null, 34, 80) === 0.777 && ambBaseOf(true, null, 34, 80) === ambBaseOf(true, null, 80) && ambBaseOf(true, null, 34, 0) === 0);
+check('① ビートクエストの外の環境音の土台も、効果音と同じ土台。別の曲線は bq で始まる環境音だけ', ambBaseOf(false, null, 34) === 0.777 && ambBaseOf(true, null, 34) !== 0.777 && ambBaseOf(true, null, 0) === 0 && /const soft = \/\^bq\/\.test\(kind\); if \(soft !== ambSoft\) \{ ambSoft = soft;/.test(au) && (au.match(/ambSoft = /g) || []).length === 2);
 check('① 時計の口 = 土台 × 時計の倍率', /nvClockBus\.gain\.rampTo\(base \* nvScale\('clock'\)/.test(applyBuses));
 const busOf = between(au, 'const nvBusOf = (k) => {', '\n  };');
-check('① 環境音の口・時計の口は出口へじかに(効果音の口を通さない=二重に掛からない)', /nvAmbBus = new Tone\.Gain\([^)]*nvScale\('amb'\)\)\.toDestination\(\)/.test(busOf) && /nvClockBus = new Tone\.Gain\([^)]*nvScale\('clock'\)\)\.toDestination\(\)/.test(busOf));
-check('① 曲の口 = 土台 × 曲の倍率(曲を替えたとき・作ったとき)', /applyTrackGain = [^\n]*nvBgmBase\(\) \* safeTrackGain\(track\) \* nvScale\('bgm'\)/.test(au) && /bgmGain\.gain\.value = nvBgmBase\(\) \* nvScale\('bgm'\)/.test(au));
+check('① 環境音の口・時計の口は出口へじかに(効果音の口を通さない=二重に掛からない)', /nvAmbBus = new Tone\.Gain\(ambBase\(\) \* nvScale\('amb'\)\)\.toDestination\(\)/.test(busOf) && /nvClockBus = new Tone\.Gain\([^)]*nvScale\('clock'\)\)\.toDestination\(\)/.test(busOf));
+// 曲の大きさの式(applyTrackGain)も動かして見る: 表(bgmEven)に無い曲と、事件簿の間は、前と同じ 土台 × 倍率
+const trackGainSrc = between(au, 'const applyTrackGain = track => {', '\n  // 鳴っている曲の大きさを'), evenLine = (au.match(/const evenDb = track => [^\n]*;/) || [''])[0];
+const trackGainOf = (map, novel, id) => { const g = { gain: { value: null, cancelScheduledValues() {} } }; try { Function('bgmGain', 'bgmEven', 'nvVol', 'bgmVolumePct', 'bgmEvenPct', 'RHYTHM_VOLUME_MAX', 'nvBgmBase', 'safeTrackGain', 'nvScale', 'sceneGain', 'track', `let bgmLowering; ${evenLine}\n${trackGainSrc}\n applyTrackGain(track);`)(g, map, novel, 38, 100, 200, () => 0.2, () => 1, () => 0.5, () => 1, { id }); } catch (e) { return NaN; } return g.gain.value; };
+check('① 表に無い曲・表が無い時・事件簿の間の曲の大きさは、土台 × 倍率のまま', trackGainOf(null, null, 'a') === 0.1 && trackGainOf({ b: 0 }, null, 'a') === 0.1 && trackGainOf({ a: 0 }, { bgm: 1 }, 'a') === 0.1 && trackGainOf({ a: 0 }, null, 'a') === 1);
+check('① 曲の口 = 土台 × 曲の倍率(曲を替えたとき・作ったとき)', /nvBgmBase\(\) \* safeTrackGain\(track\) \* nvScale\('bgm'\)/.test(trackGainSrc) && /bgmGain\.gain\.value = nvBgmBase\(\) \* nvScale\('bgm'\)/.test(au));
+// ビートクエストの大きさの決め(questMix・r1226-341)の式も動かして見る: 事件簿の間は決めが立っていても前と同じ別枠(100の大きさ)・決めが無ければ本編の曲線のまま・立っている間だけ替わる・0 は無音
+const baseSrc = ['questCurve', 'nvBgmBase', 'nvSeBase'].map((n) => (au.match(new RegExp(`const ${n} = \\([a-z]*\\) => [^\\n]*;`)) || [''])[0]).join('\n');
+const baseOf = (mix, novel, pct) => { try { return Function('questMix', 'nvVol', 'bgmVolumePct', 'seVolumePct', 'mhVolumeCurve', '_bgmGain', '_gainFromPct', `${baseSrc}\n return [nvBgmBase(), nvSeBase()];`)(mix, novel, pct, pct, (p, k) => Math.pow(p / 100, k), (p) => `曲${p}`, (p) => `音${p}`); } catch (e) { return [NaN, NaN]; } };
+const mixT = { se: 1, bgm: 1, songs: {} }, eq = (a, b) => String(a) === String(b);
+check('① 事件簿の間の土台は、ビートクエストの決めが立っていても、ゲームの音量100と同じ', eq(baseOf(mixT, { bgm: 1 }, 34), ['曲100', '音100']) && eq(baseOf(null, { bgm: 1 }, 34), ['曲100', '音100']) && eq(baseOf(mixT, { bgm: 1 }, 0), [0, 0]));
+check('① ビートクエストの外の土台は、本編の曲線のまま。別の曲線はビートクエストの決めが立っている間だけ', eq(baseOf(null, null, 34), ['曲34', '音34']) && baseOf(mixT, null, 34).every((v) => Math.abs(v - (1 - 0.66 ** 3)) < 1e-9) && eq(baseOf(mixT, null, 0), [0, 0]) && (au.match(/questMix = /g) || []).length === 2);
 check('① 効果音の口を作るときも倍率を掛ける', /seBus = new Tone\.Gain\(nvSeBase\(\) \* nvScale\('se'\)\)\.toDestination\(\)/.test(au));
 add('曲', '曲', 'playBGM・fadeToBGM・fadeOutBGM・stopBGM', '場面の曲(曲の口 bgmGain)');
+add('曲', '曲', 'openFilmSong', '歌つきのEDの曲(口は filmGain。大きさの決まりは曲の口と同じ・tools/audio/main-sound-map-check.js が見る)');
 
 // ② 合成の効果音(fgSe.*)
 const fgBlock = between(au, '  const fgSe = {', '\n  };');
@@ -99,8 +116,9 @@ function amb0() { return between(au, 'const nvAmbient = async', 'const nvAmbient
 // ④ 音のファイル
 const fileBody = between(au, 'const playSeFileOn = async', '\n  };');
 // 音のファイルは、名前を1つずつ書いた表(UI_BUS_SE・2026-12-22 社長「お知らせの音だけ鳴らす」)の物だけがボタンの口へ行き、ほかは全部効果音の口へ行く。
+//   ビートクエストの間(questMix)は効果音の口が開いているので、表の物も効果音の口から(2026-12-28 r1226-341)。
 //   口を選ぶ行・表と照らす行の形がどちらも決まったままで、ほかの口へつなぐ行が無いことを見る(実際につながった先は tools/audio/ui-se-kind-check.js が全部の音で見る)
-const fileRoute = /const front = uiBusSe\(src, fg, opts\);/.test(fileBody) && /new Tone\.Player\(buffer\)\.connect\(front \? uiBus : seBus\)/.test(fileBody)
+const fileRoute = /const ui = uiBusSe\(src, fg, opts\), front = ui && !questMix;/.test(fileBody) && /new Tone\.Player\(buffer\)\.connect\(front \? uiBus : seBus\)/.test(fileBody)
   && (fileBody.match(/\bfront\s*=[^=]/g) || []).length === 1 && (fileBody.match(/\.connect\(/g) || []).length === 1 && (fileBody.match(/\buiBus\b/g) || []).length === 1 && !/toDestination|bgmGain/.test(fileBody);
 const fileGate = /const uiBusSe = \(src, fg, opts\) => !!\(fg && uiBus && UI_BUS_SE\.has\(String\(src\)\) && !\(opts && opts\.back\)\);/.test(au);
 check('④ 音のファイルは効果音の口へ(ボタンの口へ行くのは、お知らせの表にある音だけ)', fileRoute && fileGate);
@@ -127,7 +145,8 @@ const ambNote = { wind: '外の風', blizzard: '吹雪', room: '部屋のすき�
 layerNames.forEach((n) => add(n === 'clock' ? '時計' : '環境音', '環境音の層(nvAmbient)', n, ambNote[n] || ''));
 
 // ⑥ 入口の名簿と、じかに鳴らす所が無いか
-const ALLOWED = ['se', 'fgSe', 'fgPlaySeFile', 'playSeFile', 'nvSynthOut', 'nvAmbient', 'playBGM', 'fadeToBGM', 'fadeOutBGM', 'stopBGM', 'currentBgmKey', 'setNovelVolume', 'novelVolume'];
+const ALLOWED = ['se', 'fgSe', 'fgPlaySeFile', 'playSeFile', 'nvSynthOut', 'nvAmbient', 'playBGM', 'fadeToBGM', 'fadeOutBGM', 'stopBGM', 'currentBgmKey', 'setNovelVolume', 'novelVolume',
+  'openFilmSong', 'prepareFilmSong', 'dropFilmBytes']; // 歌つきのEDの曲(鳴らす・前もって読む・手放す)
 novelSrc.forEach(({ f, s }) => {
   const calls = [...new Set((code(s).match(/Audio_\.(\w+)/g) || []).map((x) => x.slice(7)))];
   const extra = calls.filter((c) => !ALLOWED.includes(c));
@@ -155,7 +174,7 @@ const md = [
   '',
   '| つまみ | 音の数 | 通る口 |',
   '| --- | ---: | --- |',
-  `| 曲 | ${count['曲']} | 曲の口(bgmGain)× 曲の倍率 |`,
+  `| 曲 | ${count['曲']} | 曲の口(bgmGain・EDの曲は filmGain)× 曲の倍率 |`,
   `| 効果音 | ${count['効果音']} | 効果音の口(seBus・響きの reverb もここへ)× 効果音の倍率 |`,
   `| 環境音 | ${count['環境音']} | 環境音の口(nvAmbBus)× 環境音の倍率 |`,
   `| 時計 | ${count['時計']} | 時計の口(nvClockBus)× 時計の倍率 |`,

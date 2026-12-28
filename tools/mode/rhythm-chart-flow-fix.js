@@ -204,7 +204,7 @@ const lastResort=(chart,audio,difficulty,{keepTapShare=false}={})=>{
     res.notes.forEach((w,i)=>{const a=rt[i].src;if((w.type==='TAP'||w.type==='FLICK')&&w.subLane!==a.subLane&&!a.monsterSlot){
       actions.push({at:w.timeMs,what:'ずらす(横)',why:'押さえ中の交差',from:a.subLane,to:w.subLane});a.subLane=w.subLane;a.lane=Math.floor(w.subLane/2);}});}
   // ② ③ 残った所をずらす → 抜く
-  const onsetGrids=new Set((audio.onsets||[]).map(o=>o.grid));
+  const onsetGrids=new Set((require('./rhythm-chart-v3-onsets.js').facesAudio(audio).onsets||[]).map(o=>o.grid));
   const tried=new Set();
   for(let r=0;r<400;r++){
     const rt=rtOf(),m=mustOf(rt,beat);if(!m.total)break;

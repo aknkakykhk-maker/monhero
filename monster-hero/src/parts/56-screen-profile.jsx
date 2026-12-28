@@ -430,7 +430,7 @@ function ProfileScreen({
                 <span className="flex items-center gap-2 max-[359px]:gap-1.5"><span className={art}><ProfileAvatar src={resolveIconUrl(breederIcon)} id={breederIcon} alt="" fit small className="h-full w-full" fallback={<User size={24} className="text-indigo-400"/>}/></span>{body('アイコン',<>選び<wbr/>なおす</>)}</span>
               </TapCard>
               <TapCard data-profile-tile="frame" onClick={onOpenFramePicker} className={tile}>
-                <span className="flex items-center gap-2 max-[359px]:gap-1.5"><span className={art}><ProfileAvatar src={resolveIconUrl(breederIcon)} id={breederIcon} frameId={profileFrameId} alt="" fit small className="h-full w-full" fallback={<User size={24} className="text-indigo-400"/>}/></span>{body('フレーム',jaWrap(frameName))}</span>
+                <span className="flex items-center gap-2 max-[359px]:gap-1.5"><span className={art}><ProfileAvatar src={resolveIconUrl(breederIcon)} id={breederIcon} frameId={profileFrameId} alt="" fit small className="h-full w-full" fallback={<User size={24} className="text-indigo-400"/>}/></span>{body('フレーム',frameName==='フレームなし'?<>フレーム<wbr/>なし</>:jaWrap(frameName))}</span>
               </TapCard>
               {/* アイコン・フレーム図鑑(2026-10-25)。集めたもの・まだのものを一覧で見る */}
               {onboarded&&!onboardingPreview&&onOpenDex&&(

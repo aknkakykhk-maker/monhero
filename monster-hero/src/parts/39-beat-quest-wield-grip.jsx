@@ -96,7 +96,7 @@ const beatQuestGripParts = (im, sp, form, W0, k, key = '') => {
   const g = beatQuestWieldCv(4, 4), gx = g.getContext('2d', { willReadFrequently: true }), at = ([x, y]) => { gx.clearRect(0, 0, 4, 4); gx.drawImage(im, (x - 2) * z, (y - 2) * z, 4 * z, 4 * z, 0, 0, 1, 1); return [...gx.getImageData(0, 0, 1, 1).data].slice(0, 3); }, cb = at(K.c.base), ch = at(K.c.hi), cl = at(K.c.lo), cn = at(K.c.ln), dark = (p) => beatQuestGripDark(im, p, K.iw) /* 近くのいちばん濃い点(輪郭の線) */, lum = (c) => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11, line = (c, k = 0.5) => beatQuestGripMix(c, [70, 44, 52], lum(c) > 150 ? k : 0) /* 白に近い色に染めても線が消えないように */, far = (c, b) => (Math.abs(lum(c) - lum(b)) > 16 ? beatQuestGripMix(c, c, 0) : lum(b) > 110 ? beatQuestGripMix(b, [70, 60, 90], 0.24) : beatQuestGripMix(b, [0, 0, 0], 0.42)) /* かげも同じ */, wh = [255, 255, 255], bk = [40, 6, 20]; void S;
   if (K.how === 'hand') {
     // 線は元の絵の輪郭と同じ色と細さ(社長 r1223-656「丸い手に直す」)
-    const [bx] = K.box, ln = dark(K.c.ln), C = { base: beatQuestGripMix(cb, cb, 0), lo: beatQuestGripMix(cb, cl, 0.55), ln: line(ln, 0.4), rim: beatQuestGripMix(cb, wh, 0.85), soft: beatQuestGripMix(cb, wh, 0.35), crease: beatQuestGripMix(cl, ln, 0.3) }, lw = 1.9, g0 = Math.atan2(K.H[1] - K.S[1], K.H[0] - K.S[0]), l = Math.hypot(K.H[0] - K.S[0], K.H[1] - K.S[1]);
+    const [bx] = K.box, ln = dark(K.c.ln), C = { base: beatQuestGripMix(cb, cb, 0), lo: beatQuestGripMix(cb, cl, 0.55), ln: line(ln, 0.4), rim: beatQuestGripMix(cb, wh, Math.min(0.85, 44 / Math.max(1, 255 - lum(cb)))) /* 濃い色に染めた手だけ白いふちが目立たないように、明るさの差を元の絵の手と同じくらいまでにする(r1226-255) */, soft: beatQuestGripMix(cb, wh, 0.35), crease: beatQuestGripMix(cl, ln, 0.3) }, lw = 1.9, g0 = Math.atan2(K.H[1] - K.S[1], K.H[0] - K.S[0]), l = Math.hypot(K.H[0] - K.S[0], K.H[1] - K.S[1]);
     // 腕: 元の絵の腕を切り、体の後ろに隠れていて細く見えていた肩の側を、手首と同じくらいの太さまで広げる
     const X0 = -56, X1 = l + 4, HH = 76, w0 = X1 - X0, flat = beatQuestWieldCv(w0 * k, HH * 2 * k, (x) => { x.scale(k, k); x.translate(-X0, HH); x.rotate(-g0); x.translate(-K.S[0], -K.S[1]); beatQuestGripLine(x, K.arm, true); x.clip(); pic(x); }), D = flat.getContext('2d').getImageData(0, 0, flat.width, flat.height).data, FW = flat.width, FH = flat.height, span = (i) => { let p = -1, q = -1; for (let y = 0; y < FH; y++) if (D[(y * FW + i) * 4 + 3] > 128) { if (p < 0) p = y; q = y; } return p < 0 ? null : [p, q + 1]; };
     let first = 0; while (first < FW - 1 && !(span(first) && span(first)[1] - span(first)[0] > 26 * k)) first++;
@@ -173,7 +173,7 @@ const BEAT_QUEST_GRIP_FORMS = {
     chakram: { arm: 60, wd: -86, g: 0.07, len: 0.3 }, bell: { wd: 90, g: 0.09, len: 0.24, arm: 38, swing: 'ring' }, gauntlet: { len: 0.205, g: 0.5, arm: 44, swing: 'punch' }, hammer: { wd: -86, g: 0.2, len: 0.46, swing: 'smash' }, sword: { wd: -78, g: 0.115, len: 0.55 },
   },
   Tiger: { sword: { wd: 7, g: 0.105, len: 0.64 }, spear: { wd: 9, g: 0.27, neck: 0.36, len: 0.78 },
-    katana: { wd: 7, g: 0.12, len: 0.64 }, dagger: { wd: 6, g: 0.18, len: 0.48 }, greatsword: { wd: 9, g: 0.12, len: 0.70 }, axe: { wd: 8, g: 0.2, len: 0.56 }, scythe: { wd: 6, g: 0.4, len: 0.74 },
+    hammer: { wd: 8, g: 0.12, len: 0.58, sl: 14, swing: 'smash' } /* 頭が大きいので、水平より下げて、目と眉にかけない */, katana: { wd: 7, g: 0.12, len: 0.64 }, dagger: { wd: 6, g: 0.18, len: 0.48 }, greatsword: { wd: 9, g: 0.12, len: 0.70 }, axe: { wd: 8, g: 0.2, len: 0.56 }, scythe: { wd: 6, g: 0.4, len: 0.74 },
     chakram: { wd: 44, g: 0.08, len: 0.34, swing: 'swing' }, bell: { wd: 90, g: 0.1, len: 0.24, swing: 'ring' }, claw: { wd: 72, len: 0.25 }, gauntlet: { wd: 80, len: 0.26 } },
   Suezo: {
     baton: { tw: 92, wd: -84, g: 0.13, len: 0.46 }, flute: { tw: 92, wd: -82, g: 0.26, len: 0.46 }, dagger: { tw: 92, wd: -84, g: 0.16, len: 0.36, swing: 'swing' }, fan: { tw: 96, wd: -74, g: 0.07, len: 0.29, C: [250, 858] }, bell: { tw: 96, wd: 92, g: 0.08, len: 0.26, C: [262, 800], swing: 'ring' }, tome: { a: 90, wd: -86, g: 0.05, len: 0.3, C: [288, 852] },
@@ -226,7 +226,7 @@ const BEAT_QUEST_GRIP_MOVES = {
     /* 頭の上へ振りかぶる。s … 体を武器と反対の側へ寄せる(倍にふくらむ技で、大槌が画面の外へ出ないように) */ smash: { a: [[0.62, -4], [0.76, -34], [0.92, -42], [1.0, -26, 'i'], [1.06, 52, 'l'], [1.16, 74, 'o'], [1.5, 70]], w: [[0.62, -96], [0.76, -130], [0.92, -138], [1.0, -116, 'i'], [1.06, 52, 'l'], [1.14, 84, 'o'], [1.5, 80]], s: [[0.5, 0], [0.76, 0.17], [1.56, 0.17], [1.9, 0]] }, swing: { a: [[0.62, 2], [0.92, -38], [1.06, 26, 'i'], [1.16, 46, 'o'], [1.5, 40]], w: [[0.62, -92], [0.92, -106], [1.0, -96, 'i'], [1.06, -30, 'l'], [1.16, 8, 'o'], [1.5, 0]] },
   },
   paw: { swing: {} }, // 足にはめた物は、足と一緒に動く
-  mouth: { ring: { w: [[0.62, 70], [0.84, 112], [1.06, 66, 'i'], [1.22, 108], [1.4, 80], [1.6, 96]] }, swing: { w: [[0.62, -4], [0.92, -11], [1.06, 20, 'i'], [1.16, 29, 'o'], [1.5, 22]], sl: [[0.62, -8], [0.92, -14], [1.06, 0, 'i'], [1.16, -6, 'o'], [1.5, -4]] /* 牙の間から柄が抜けない所まで */ }, thrust: { w: [[0.62, 2], [0.92, -2], [1.06, 3, 'i'], [1.5, 5]], sl: [[0.62, -30], [0.92, -52], [1.06, 26, 'i'], [1.18, 34, 'o'], [1.5, 18]] } },
+  mouth: { ring: { w: [[0.62, 70], [0.84, 112], [1.06, 66, 'i'], [1.22, 108], [1.4, 80], [1.6, 96]] }, swing: { w: [[0.62, -4], [0.92, -11], [1.06, 20, 'i'], [1.16, 29, 'o'], [1.5, 22]], sl: [[0.62, -8], [0.92, -14], [1.06, 0, 'i'], [1.16, -6, 'o'], [1.5, -4]] /* 牙の間から柄が抜けない所まで */ }, /* 大槌: 振りかぶりは水平まで(目にかけない)。柄の尻が口の角からはみ出さないように、前へ寄せてくわえる */ smash: { w: [[0.62, 5], [0.92, 2], [1.06, 17, 'i'], [1.16, 21, 'o'], [1.5, 17]], sl: [[0.62, 12], [0.92, 8], [1.06, 26, 'i'], [1.16, 28, 'o'], [1.5, 24]] }, thrust: { w: [[0.62, 2], [0.92, -2], [1.06, 3, 'i'], [1.5, 5]], sl: [[0.62, -30], [0.92, -52], [1.06, 26, 'i'], [1.18, 34, 'o'], [1.5, 18]] } },
   tail: { // 向きだけを動かす(しっぽが曲がって、先の武器が振られる)
     smash: { w: [[0.62, -70], [0.92, -118], [1.02, -112], [1.06, -6, 'l'], [1.14, 14, 'o'], [1.5, 4]] },
     swing: { w: [[0.62, -60], [0.92, -112], [1.02, -106], [1.06, -8, 'l'], [1.16, 16, 'o'], [1.5, 0]] },
@@ -248,8 +248,17 @@ const beatQuestGripBake = (im, sp, form, L, k) => {
 };
 // 武器の1枚の下に敷く体。しっぽで持つ子は、体ごと1枚に焼いてある(長くした分だけ持ち上げる)ので、何も描かない
 const beatQuestGripUnder = (im, sp, k, form) => { const q = beatQuestGripBody(im, sp, k, form); if (beatQuestGripKid(sp, form).how === 'tail') q.getContext('2d').clearRect(0, 0, q.width, q.height); return q; };
+// 腕を抜いた体のふちに残る、腕の染め色の細い線を消す(社長 r1226-255「変な縁」)。染める部位の境目は、体の線よりお腹の側に少しはみ出ている。ふちの細い帯だけを、すぐ内側の体の色で置きかえる(形と線は変えない)
+const BEAT_QUEST_GRIP_RIM = 16; // 帯の幅(元の絵の画素)
+// 腕とお腹の色が、はっきり違うか(染め分けた時だけ帯を置きかえる。元の色のままの絵は変えない)
+const beatQuestGripTwoTone = (im, K) => { const z = (im.naturalWidth || im.width) / K.iw, c = beatQuestWieldCv(1, 1), g = c.getContext('2d', { willReadFrequently: true }), at = ([x, y]) => { g.clearRect(0, 0, 1, 1); g.drawImage(im, (x - 2) * z, (y - 2) * z, 4 * z, 4 * z, 0, 0, 1, 1); return g.getImageData(0, 0, 1, 1).data; }, a = [...at(K.c.base)], b = at([K.mir / 2, 600]); return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) > 90; };
+const beatQuestGripRim = (x, K, pic, k, ih) => { for (const m of K.two ? [0, 1] : [0]) {
+  const w = BEAT_QUEST_GRIP_RIM, flip = (P) => (m ? P.map(([a, b]) => [K.mir - a, b]) : P), E = [[326, 382], ...beatQuestGripCurve(K.edge[m], 6)];
+  const c = beatQuestWieldCv(K.iw * k, ih * k, (y) => { y.scale(k, k); y.lineWidth = w * 2; y.lineCap = 'butt'; y.lineJoin = 'round'; beatQuestGripLine(y, flip(E)); y.stroke(); y.globalCompositeOperation = 'source-in'; y.save(); y.translate(m ? w : -w, 0); pic(y); y.restore(); });
+  x.save(); beatQuestGripLine(x, flip([...E, [430, 709], [430, 382]]), true); x.clip(); x.globalCompositeOperation = 'source-atop'; x.drawImage(c, 0, 0, K.iw, ih); x.restore(); c.width = 1;
+} };
 // 上げる腕を抜いた体(元の絵と同じ場所・大きさ)
-const beatQuestGripBody = (im, sp, k, form) => { const K = beatQuestGripKid(sp, form), ih = K.iw * (im.naturalHeight || im.height) / (im.naturalWidth || im.width), pic = (x) => x.drawImage(im, 0, 0, K.iw, ih); return beatQuestWieldCv(K.iw * k, ih * k, (x) => { x.scale(k, k); pic(x); if (!beatQuestGripCuts(K)) return; beatQuestGripErase(x, K, pic); if (!K.edge) return;
+const beatQuestGripBody = (im, sp, k, form) => { const K = beatQuestGripKid(sp, form), ih = K.iw * (im.naturalHeight || im.height) / (im.naturalWidth || im.width), pic = (x) => x.drawImage(im, 0, 0, K.iw, ih); return beatQuestWieldCv(K.iw * k, ih * k, (x) => { x.scale(k, k); pic(x); if (!beatQuestGripCuts(K)) return; beatQuestGripErase(x, K, pic); if (!K.edge) return; if (beatQuestGripTwoTone(im, K)) beatQuestGripRim(x, K, pic, k, ih);
   const c = beatQuestGripDark(im, K.c.ln, K.iw), g = x.createLinearGradient(0, 388, 0, 712), rgb = c.map(Math.round).join(','); g.addColorStop(0, `rgba(${rgb},0)`); g.addColorStop(0.1, `rgba(${rgb},1)`); g.addColorStop(0.92, `rgba(${rgb},1)`); g.addColorStop(1, `rgba(${rgb},0)`); x.strokeStyle = g; x.lineWidth = 1.6; x.lineJoin = x.lineCap = 'round'; for (const m of K.two ? [0, 1] : [0]) { const P = beatQuestGripCurve(K.edge[m], 6); beatQuestGripLine(x, m ? P.map(([a, b]) => [K.mir - a, b]) : P); x.stroke(); }
 }); };
 // 近くのいちばん濃い点の色(輪郭の線)

@@ -1,11 +1,11 @@
 // ── ビートクエスト: 周回の計算(社長 12/24・台帳 r1223-341〜395。設計 docs/progress/beat-quest-farm-2026-12-24/FARM.md) ──
-// クエストバトル(手下3戦とボス・今日の勝利)・オート・素材・作る・修行チケット・共通経験値。数字はこの下の表だけから読む。
+// クエストバトル(手下3戦とボス・今日の勝利)・オート・素材・作る・修行チケット・共有経験値。数字はこの下の表だけから読む。
 // ここは計算と保存の形だけ(画面・読み書きは持たない)。保存は mh_beat_quest_farm_v1 に項目を足す(39-beat-quest-farm.jsx)
 const BEAT_QUEST_LAP = Object.freeze({
   minions: 3,                                       // 1回は、手下3戦とボスの4戦(r1223-437)。演奏でもオートでも同じ
   dayUp: 0.02, dayMax: 0.5,                         // 今日の勝利の上乗せ: 2勝目から +2% ずつ、26勝目で +50% が上限(r1223-969)
   exp: 0.25, unit: 13, weight: Object.freeze({ minion: 1, boss: 10 }), // 1周(手下3+ボス = 13)で、初めてのクリアの 1/4
-  share: 1,                                         // 戦いの経験値とは別に、1体分と同じ量が共通経験値にたまる(r1223-406)
+  share: 1,                                         // 戦いの経験値とは別に、1体分と同じ量が共有経験値にたまる(r1223-406)
   autoRate: 0.5,                                    // オートの技の成績の扱い
 });
 // 周回で落ちる物。rate … 武器の割合 / mat … 手下の素材・loot … ボスの素材(1つ落ちる割合か数) / ticket … 修行チケット
@@ -25,7 +25,7 @@ const BEAT_QUEST_CRAFT_COST = Object.freeze({
   N: Object.freeze({ mat: 6, loot: 0, rock: 0, shard: 10 }), U: Object.freeze({ mat: 12, loot: 4, rock: 0, shard: 30 }),
   R: Object.freeze({ mat: 24, loot: 12, rock: 0, shard: 80 }), L: Object.freeze({ mat: 60, loot: 40, rock: 5, shard: 200 }),
 });
-// 装備ランクはレア度に合わせる(ふつうⅠ・レアⅡ・エピックⅢ・伝説Ⅳ)。落ちる物は、くじのランクと大きい方
+// 作る武器の装備ランクは、レア度に合わせる(ふつうⅠ・レアⅡ・エピックⅢ・伝説Ⅳ)。落ちる物は、レア度と別に引く(39-beat-quest-farm.jsx の beatQuestFarmArm・r1226-305)
 const BEAT_QUEST_ARM_RANK = Object.freeze({ N: 1, U: 2, R: 3, L: 4 });
 const beatQuestArmRank = (form, rarity, tier = 1) => beatQuestWeaponTierClamp(form, Math.max(tier, BEAT_QUEST_ARM_RANK[rarity] || 1));
 const BEAT_QUEST_FUSE_LOOT = 3; // 重ねる武器が無い時は、その武器のボスの素材3つが1本の代わり
@@ -57,9 +57,9 @@ const beatQuestMatsRoll = (spot, no, mat, loot, rnd) => {
   const a = beatQuestLapRound(mat, rnd), b = beatQuestLapRound(loot, rnd); if (a) out[ids[0]] = a; if (b) out[ids[1]] = (out[ids[1]] || 0) + b; return out;
 };
 // 周回の1体ぶん。mul … 今日の勝利の倍率(ビートラッシュは半分)
-const beatQuestLapRoll = ({ kind, no, chapter = 1, owned = [], usable = null, mul = 1 }, rnd = Math.random) => {
+const beatQuestLapRoll = ({ kind, no, chapter = 1, owned = [], usable = null, axe = true, mul = 1 }, rnd = Math.random) => {
   const K = kind === 'boss' ? 'boss' : 'minion', D = BEAT_QUEST_LAP_DROP[K], arms = [];
-  if (rnd() < Math.min(1, D.rate * mul)) arms.push(beatQuestFarmArm({ kind: K, no, chapter, owned, usable }, rnd));
+  if (rnd() < Math.min(1, D.rate * mul)) arms.push(beatQuestFarmArm({ kind: K, no, chapter, owned, usable, axe }, rnd));
   return { arms, shard: beatQuestLapRound(D.shard * mul, rnd), mats: beatQuestMatsRoll('', no, D.mat * mul, D.loot * mul, rnd), ticket: D.ticket && rnd() < D.ticket * mul ? 1 : 0 };
 };
 // 周回の経験値。fade … 話より強すぎる時の減り(beatQuestExpFade)
@@ -96,7 +96,7 @@ const beatQuestCraftPay = (s, needs, make) => {
   const left = beatQuestMatsAdd(s.farm.mats, Object.fromEntries(needs.filter((n) => n.id !== 'shard').map((n) => [n.id, n.need])), -1), farm = beatQuestShardPay(s, needs.reduce((n, x) => n + (x.id === 'shard' ? x.need : 0), 0), { ...s.farm, mats: left });
   return farm ? { arms: { ...s.arms, items: [...s.arms.items, make()] }, farm } : null;
 };
-const beatQuestCraft = (s, form, rarity, uid) => !beatQuestTrialFormOk(form) ? null : beatQuestCraftPay(s, beatQuestCraftNeeds(s, form, rarity), () => beatQuestArmDress({ uid, form, rarity, tier: beatQuestArmRank(form, rarity), plus: 0, dup: 0, ...(rarity === 'L' ? { lock: true } : {}), isNew: true }));
+const beatQuestCraft = (s, form, rarity, uid) => !beatQuestTrialFormOk(form) ? null : beatQuestCraftPay(s, beatQuestCraftNeeds(s, form, rarity), () => beatQuestArmDress({ uid, form, rarity, tier: beatQuestArmRank(form, rarity), plus: 0, dup: 0, ...beatQuestArmLineRoll(form), ...(rarity === 'L' ? { lock: true } : {}), isNew: true }));
 // 素材で重ねる(同じ種類の武器が無い時)。{ arms, farm } か null
 const beatQuestFuseByLoot = (s, uid) => {
   const w = s.armOk && s.farmOk ? s.arms.items.find((x) => x.uid === uid) : null, ids = w && BEAT_QUEST_MAT_SETS[beatQuestFormSet(w.form)];
@@ -104,7 +104,7 @@ const beatQuestFuseByLoot = (s, uid) => {
   return { arms: { ...s.arms, items: s.arms.items.map((x) => (x === w ? { ...w, dup: w.dup + 1 } : x)) }, farm: { ...s.farm, mats: beatQuestMatsAdd(s.farm.mats, { [ids[1]]: BEAT_QUEST_FUSE_LOOT }, -1) } };
 };
 
-// ── 共通経験値 ── 隊でいちばん高い Lv まで・戻せない
+// ── 共有経験値 ── 隊でいちばん高い Lv まで・戻せない
 const beatQuestExpAtLv = (lv) => { let n = 0; for (let l = 1; l < lv; l++) n += beatQuestExpToNext(l); return n; };
 const beatQuestSharedPlan = (party, farm, key, field = party.members) => {
   const m = party.members.find((x) => beatQuestMemberKey(x) === key); if (!m) return null;
@@ -122,7 +122,7 @@ const beatQuestSharedGive = (party, farm, key, to, field = party.members) => {
 const BEAT_QUEST_AUTO_HELP = Object.freeze(['bell', 'flute', 'fan', 'tome']);
 const beatQuestAutoPick = (st, i, rnd = Math.random) => {
   const m = st.members[i], list = m.techs.map((id) => ({ id, t: id && beatQuestTechById(m.sp, id, m) })).filter((x) => x.t && beatQuestTechCost(x.t) <= m.guts); if (!list.length) return BEAT_QUEST_REST_ID;
-  const help = list.filter((x) => BEAT_QUEST_AUTO_HELP.includes(x.t.form));
+  const help = list.filter((x) => !!x.t.help || (!(x.t.line > 1) && BEAT_QUEST_AUTO_HELP.includes(x.t.form)));
   if (help.length && st.members.some((x) => x.hp > 0 && x.hp / x.hpMax < 0.55) && rnd() < 0.75) return help[Math.floor(rnd() * help.length)].id;
   const hit = list.filter((x) => !help.includes(x) || rnd() < 0.3), l = (hit.length ? hit : list).sort((a, b) => (b.t.pow || 0) - (a.t.pow || 0));
   return l[Math.floor(rnd() * rnd() * l.length)].id;
@@ -146,7 +146,7 @@ const beatQuestLapStart = ({ party, equip, boss, no, ch = 1, seed, tier = 2 }) =
   return battle;
 };
 const beatQuestLapSettle = (st) => ({ ...st, run: { ...st.run, settled: st.run.step, gained: 0, drop: [], dropTaken: '', ended: st.over !== 'win' || st.run.step >= st.run.foes.length - 1 } });
-// 1戦の決着: 経験値・共通経験値・落ちた物・今日の勝利を、1回の更新にまとめる。同じ戦いを2回は受け取らない(run.lapDone … 受け取った戦いの番号)
+// 1戦の決着: 経験値・共有経験値・落ちた物・今日の勝利を、1回の更新にまとめる。同じ戦いを2回は受け取らない(run.lapDone … 受け取った戦いの番号)
 const beatQuestLapResolve = (s, battle, uidOf, now = Date.now()) => {
   const run = battle.run; if (!battle.over || run.lapDone === run.step || run.settled !== run.step) return { battle };
   const won = battle.over === 'win', no = run.story, kind = battle.foe.kind === 'boss' ? 'boss' : 'minion', played = run.hand === true, farm = s.farmOk ? beatQuestLapStep(s.farm, { won, played }, now) : s.farm;
@@ -156,7 +156,7 @@ const beatQuestLapResolve = (s, battle, uidOf, now = Date.now()) => {
   const fade = beatQuestExpFade(battle, no), exp = beatQuestLapExp({ kind, no, rate, fade, mul }), shared = s.farmOk ? beatQuestSharedOf(exp) : 0;
   const field = new Set(beatQuestFieldParty(s.party, s.starter).members.map(beatQuestMemberKey));
   const members = s.party.members.map((m) => (field.has(beatQuestMemberKey(m)) ? { ...m, exp: m.exp + exp } : m)), bank = { ...s.party.bank }; members.forEach((m) => { bank[beatQuestMemberKey(m)] = m.exp; });
-  const roll = beatQuestLapRoll({ kind, no, chapter: Math.min(run.ch || 1, Math.ceil(no / 10)), owned: s.arms.items.map((w) => w.form), usable: beatQuestArmUsable(beatQuestFieldParty(s.party, s.starter).members), mul }, rnd), put = beatQuestFarmPut(s, farm, roll.arms, uidOf);
+  const roll = beatQuestLapRoll({ kind, no, chapter: Math.min(run.ch || 1, Math.ceil(no / 10)), owned: s.arms.items.map((w) => w.form), usable: beatQuestArmUsable(beatQuestFieldParty(s.party, s.starter).members), axe: beatQuestFarmAxeOk(s), mul }, rnd), put = beatQuestFarmPut(s, farm, roll.arms, uidOf);
   const gc = beatQuestGearGive(s, farm, [kind], { no, chapter: Math.min(run.ch || 1, Math.ceil(no / 10)), seed: run.seed, step: run.step, mul, rateOf: (k) => BEAT_QUEST_LAP_DROP[k] });
   const got = { farmGot: [...put.got, ...gc.got], farmShard: s.farmOk ? roll.shard + put.melt + gc.melt : 0, farmMats: s.farmOk ? roll.mats : {}, farmTicket: s.farmOk ? roll.ticket : 0 }, a = run.sum;
   const sum = { down: a.down + 1, exp: a.exp + exp, shared: a.shared + shared, fade, farmGot: [...a.farmGot, ...got.farmGot], farmMats: beatQuestMatsAdd(a.farmMats, got.farmMats), farmShard: a.farmShard + got.farmShard, farmTicket: a.farmTicket + got.farmTicket };
@@ -175,7 +175,7 @@ const beatQuestLapNext = (st, party, equip) => {
 const beatQuestRushLoot = (s, { no, kills, rate, seed, chapter = 1, fade = 1, loot = BEAT_QUEST_RUSH_RATE }, uidOf) => {
   const id = seed >>> 0; if (!s.farmOk || !id || s.farm.rushLast === id || !Array.isArray(kills)) return null;
   const rnd = beatQuestRng((id ^ 1597334677) >>> 0), owned = s.arms.items.map((w) => w.form), usable = beatQuestArmUsable(beatQuestFieldParty(s.party, s.starter).members), arms = []; let shard = 0, ticket = 0, exp = 0, mats = {};
-  for (const k of kills.slice(0, 200)) { const kind = k === 'boss' ? 'boss' : 'minion', r = beatQuestLapRoll({ kind, no, chapter, owned: [...owned, ...arms.map((x) => x.form)], usable, mul: loot }, rnd); arms.push(...r.arms); shard += r.shard; ticket += r.ticket; mats = beatQuestMatsAdd(mats, r.mats); exp += beatQuestLapExp({ kind, no, rate, fade, mul: loot }); }
+  for (const k of kills.slice(0, 200)) { const kind = k === 'boss' ? 'boss' : 'minion', r = beatQuestLapRoll({ kind, no, chapter, owned: [...owned, ...arms.map((x) => x.form)], usable, axe: beatQuestFarmAxeOk(s), mul: loot }, rnd); arms.push(...r.arms); shard += r.shard; ticket += r.ticket; mats = beatQuestMatsAdd(mats, r.mats); exp += beatQuestLapExp({ kind, no, rate, fade, mul: loot }); }
   const gc = beatQuestGearGive(s, s.farm, kills.slice(0, 200).map((k) => (k === 'boss' ? 'boss' : 'minion')), { no, chapter, seed: id, mul: loot, rateOf: (k) => BEAT_QUEST_LAP_DROP[k] });
   const put = beatQuestFarmPut(s, s.farm, arms, uidOf), shared = beatQuestSharedOf(exp), was = s.farm.rushBest[no] || 0, best = kills.length > was, field = new Set(beatQuestFieldParty(s.party, s.starter).members.map(beatQuestMemberKey));
   const members = s.party.members.map((m) => (field.has(beatQuestMemberKey(m)) ? { ...m, exp: m.exp + exp } : m)), bank = { ...s.party.bank }; members.forEach((m) => { bank[beatQuestMemberKey(m)] = m.exp; });

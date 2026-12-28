@@ -78,11 +78,11 @@ for (const file of files) {
     check(`${rel}: 負けたときの曲は、画面を見るより先に決まる（モンビー中でも鳴る）`,
       head >= 0 && gameOverAt > head && firstScreenAt > gameOverAt,
       `負け判定=${gameOverAt - head} / 画面判定=${firstScreenAt - head}`);
-    // SEではなくBGMで鳴っているので、モンビー中のSE消音(rhythmScreenOpen)には巻き込まれない。
+    // SEではなくBGMで鳴っているので、モンビー中のSE消音(rhythmSeMuted)には巻き込まれない。
     // 生成物は書き方が変わるので、編集元だけで見る
     if (file.includes('/src/')) {
       check(`${rel}: モンビー中のSE消音に巻き込まれない（負けの音はBGM側）`,
-        /Audio_\.setSeVolume\(\(\(ultraEcoSession && !cardScreenOpen\) \|\| rhythmScreenOpen(?: \|\| assistantLifeRunMuted)?\) \? 0 : seVolume\)/.test(src) // 助手ライフの裏クイック中も0(2026-11-24 r1119-164 で戻す条件を揃えた)
+        /Audio_\.setSeVolume\(\(\(ultraEcoSession && !cardScreenOpen\) \|\| rhythmSeMuted(?: \|\| assistantLifeRunMuted)?\) \? 0 : (?:seVolume|bqSeOwn)\)/.test(src) // 助手ライフの裏クイック中も0(2026-11-24 r1119-164 で戻す条件を揃えた)
         && !/setSeVolume[\s\S]{0,200}isGameOver/.test(src));
     }
   }

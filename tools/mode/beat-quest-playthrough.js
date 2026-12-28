@@ -178,12 +178,15 @@ const OVERFLOW = () => {
       const ov = await ev(OVERFLOW); if (ov && ov.length) { say(`  はみ出し: ${ov.join(' / ')}`); (report.overflow[scr] = report.overflow[scr] || []).push(...ov); }
     } else sameCount += 1;
     if (cleared.includes(STOP_EP) && (scr === '地図')) { say(`第${STOP_EP}話までクリア`); await shot(`end-${scr}`); break; }
+    if (await clickSel('[data-beat-quest-gift-go]')) { say('  もらった武器の窓を閉じた'); await page.waitForTimeout(900); continue; }
     // 案内(コーチ)
     const coach = await ev(() => { const c = [...document.querySelectorAll('[data-beat-quest-coach]')].find((e) => e.offsetParent || e.getClientRects().length); return c ? `${c.getAttribute('data-beat-quest-coach')}|${(c.innerText || '').replace(/\s+/g, ' ').slice(0, 160)}` : ''; });
     if (coach) {
       const key = coach.split('|')[0];
       if (!seenSig.has(`coach:${key}`)) { seenSig.add(`coach:${key}`); report.coach.push(coach); say(`  案内: ${coach}`); await shot(`coach-${key}`); }
-      const did = await ev(() => { const c = [...document.querySelectorAll('[data-beat-quest-coach]')].find((e) => e.offsetParent || e.getClientRects().length); const b = c && [...c.querySelectorAll('button')].find((x) => !x.disabled); if (b) { b.click(); return true; } return false; });
+      // 人と同じ手順でたどる: 読む案内は「次へ ▶」、押す案内は光っている枠の真ん中。攻撃する・防御するは、下の番の進め方(本物の演奏)に任せる
+      const go = await ev(() => { const c = [...document.querySelectorAll('[data-beat-quest-coach]')].find((e) => e.getClientRects().length || e.querySelector('.mhbq-coach-ring')); if (!c) return null; const e = c.querySelector('[data-beat-quest-coach-next]') || c.querySelector('.mhbq-coach-ring'); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+      const did = !!go && !/^b\d-(go|last)$/.test(key); if (did) { await page.waitForTimeout(450); await page.mouse.click(go[0], go[1]); }
       if (did) { await page.waitForTimeout(500); continue; }
     }
     if (scr === 'オープニング') { if (!seenSig.has('op')) { seenSig.add('op'); await page.waitForTimeout(1500); await shot('opening'); } if (!(await clickSel('[data-beat-quest-opening-skip]'))) await clickSel('[data-beat-quest-opening-go]'); await page.waitForTimeout(800); continue; }
@@ -264,6 +267,8 @@ const OVERFLOW = () => {
       if (await clickSel('[data-beat-quest-close]')) { await page.waitForTimeout(1500); continue; }
       if (await clickSel('[data-beat-quest-story-retry]')) { say('  ★負けて「もう一度」'); await page.waitForTimeout(1500); continue; }
     }
+    // 技の場面の間は待つ(下にある次の番のボタンを、場面が終わる前に押さない)
+    if (!coach && await ev(() => !!document.querySelector('[data-beat-quest-scene],[data-beat-quest-ex-show]'))) { await page.waitForTimeout(200); continue; }
     if (scr === '戦い') {
       const b = st && st.battle;
       if (b && b.over) { await clickSel('[data-beat-quest-next], [data-beat-quest-close], [data-beat-quest-result-next]'); await page.waitForTimeout(1200); continue; }

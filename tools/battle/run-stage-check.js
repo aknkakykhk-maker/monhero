@@ -301,7 +301,9 @@ check('モンビーからクイックのバトルへ戻れる',
 check('ランを片付けるときに「実行中の印」も下ろす',
   /const abandonRunAnimations = \(\) => \{[\s\S]{0,400}?runGenerationRef\.current \+= 1;[\s\S]{0,400}?autoTurnRunningRef\.current = false;[\s\S]{0,400}?autoPostWaveRunningRef\.current = false;/.test(source));
 check('モンビーを開いている間はバトルのSEを鳴らさない',
-  /Audio_\.setSeVolume\(\(\(ultraEcoSession && !cardScreenOpen\) \|\| rhythmScreenOpen(?: \|\| assistantLifeRunMuted)?\) \? 0 : seVolume\);/.test(source)); // 助手ライフの裏クイック中も0(2026-11-24 r1119-164 で戻す条件を揃えた)
+  /Audio_\.setSeVolume\(\(\(ultraEcoSession && !cardScreenOpen\) \|\| rhythmSeMuted \|\| assistantLifeRunMuted\) \? 0 : (?:seVolume|bqSeOwn)\);/.test(source)
+  // 開けてよいのはビートクエストの2画面だけ(2026-12-27 r1226-220)。裏のバトルの音は、下の rhythmRunBackgroundQuiet が画面によらず止める
+  && source.includes("const rhythmSeMuted = rhythmScreenOpen && gameState !== 'RHYTHM_QUEST' && gameState !== 'RHYTHM_HUB';")); // 助手ライフの裏クイック中も0(2026-11-24 r1119-164 で戻す条件を揃えた)
 // (2026-11-12 モンヒロサクセスの育成の画面 successScreenOpen も同じ印で止める・14-success-sound.jsx)
 // MFバトルカードは同じ効果音を使うので、音量ではなく「裏の周回の効果音だけ止める印」で止める。カードの画面は印を受けない fgSe で鳴らす
 check('MFバトルカードにいる間は、裏の周回の効果音だけを止める',
@@ -344,7 +346,7 @@ check('超省エネの暗幕は、ランの画面を見ているときだけ(締
 // 裏で負けたときの音(2026-11-11 社長「裏クイック中に死ぬと、バトルの効果音が鳴り続ける」)。∞は負けた瞬間に切れるので、∞で見ると負けた最後のターンの音が鳴る
 check('助手ライフの上の裏の周回の音は、∞ではなくランが残っているかで止める(負けても鳴らさない)',
   source.includes('const assistantLifeRunMuted = assistantLifeScreenOpen && runStage !== null;')
-  && /Audio_\.setSeVolume\(\(\(ultraEcoSession && !cardScreenOpen\) \|\| rhythmScreenOpen \|\| assistantLifeRunMuted\) \? 0 : seVolume\)/.test(source));
+  && /Audio_\.setSeVolume\(\(\(ultraEcoSession && !cardScreenOpen\) \|\| rhythmSeMuted \|\| assistantLifeRunMuted\) \? 0 : (?:seVolume|bqSeOwn)\)/.test(source));
 check('裏で回しているとき(HOME など)、ガッツ切れの緊急回復は見ている画面ではなくランの段階で決める(理由なしで止まらない)',
   source.includes("(gameState==='BATTLE'||runStage==='BATTLE')&&enemy&&enemy.hp>0&&hp>0"));
 

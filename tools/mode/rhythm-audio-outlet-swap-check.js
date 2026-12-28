@@ -8,7 +8,7 @@
 //   ① ふつう: 始まる(比べる元)
 //   ② ほかの曲を遊んだあと、幕の間に時計が止まって触る: 用意し直して始まる
 //   ③ 3・2・1 の間に出口が替わる: もう一度数えてから始まる
-//   ④ 出口が起きない: 「もう一度」の窓が出る。音が戻ったら「もう一度」で始まる
+//   ④ 出口が起きない: 「もう一度」の窓が出る(文は「音の準備ができませんでした」。曲が届かない時の電波の文とは分ける)。音が戻ったら「もう一度」で始まる
 //   ⑤ ポーズ中に時計が止まって触っても、再開できる
 //   ①②③ とも、曲の時計と本当に鳴っている位置の差・「1」から鳴るまでの間が同じ(判定の基準がずれない)
 'use strict';
@@ -95,6 +95,8 @@ const main = async (browser, name, script) => {
       x.late(1500); await x.start(SONG); await x.ready();
       await x.p.evaluate(() => { const P = AudioContext.prototype; window.__resume = P.resume; P.resume = () => new Promise(() => {}); for (const c of window.__t.ctxs) if (c.state === 'running') c.suspend(); });
       ok('④ 出口が起きない時は「もう一度」の窓が出る', await x.window(15000));
+      const words = await x.p.evaluate(() => document.querySelector('[data-rhythm-audio-wait]')?.innerText.replace(/\s/g, '') || '');
+      ok('④ 窓の文は「音の準備ができませんでした」(電波のせいと書かない)', /音の準備ができませんでした/.test(words) && /もう一度試してください/.test(words) && !/電波|読み込め/.test(words), words);
       await x.p.evaluate(() => { AudioContext.prototype.resume = window.__resume; }); await x.p.locator('[data-rhythm-audio-retry]').tap({ timeout: 3000 }).catch(() => {});
       ok('④ 音が戻ったら「もう一度」で始まる', await x.playing(20000));
     }),

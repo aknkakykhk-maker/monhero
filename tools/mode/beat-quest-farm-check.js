@@ -41,6 +41,14 @@ const won = (z, run = {}, over = 'win') => z.store.update((s) => { const b = z.l
     const w = boot({ ...base, [A]: arms(arm('a1')) }); await w.store.load(); await won(w, { story: 0, cond: { week: '' } }).catch(() => false); eq(w.val(A).items.length, 1, '今週のボスでは落ちない');
     const t = boot({ ...base, [A]: arms(arm('a1')) }); await t.store.load(); await won(t, { story: 0, train: 'c1_cave', trainLv: 9, step: 0, settled: 0, foes: [{}] }); eq([t.val(A).items.length, t.val(F).shard], [4, 25]); assert(t.val(A).items.slice(1).every((x) => t.sets && ['hammer', 'scythe', 'claw', 'staff', 'tome'].includes(x.form) && x.rarity !== 'N'), '修行の場は、その場所の5種だけ');
   }
+  { // 第1章の落ち方(r1226-297・305): 第3話まではⅡまで・第6話まではⅢが少し・第7話からは元の割合。装備ランクはレア度と別に引く。斧は第3話で村長からもらった後から
+    const z = boot(), N = 20000, want = { 1: [[60, 40], [40, 60]], 3: [[60, 40], [40, 60]], 4: [[55, 37, 6, 1.5, 0.5], [35, 47, 14, 3, 1]], 6: [[55, 37, 6, 1.5, 0.5], [35, 47, 14, 3, 1]], 7: [[50, 33, 15, 1.5, 0.5], [30, 40, 26, 3, 1]], c1_gate: [null, [40, 60]], c1_wheat: [null, [35, 47, 14, 3, 1]], c1_cave: [null, [30, 40, 26, 3, 1]] };
+    for (const [at, w] of Object.entries(want)) for (const i of [0, 1]) { if (!w[i]) continue; const spot = /^c1/.test(at) ? at : '', kind = spot ? 'train' : i ? 'boss' : 'minion', rnd = z.rng(31 + i), c = {}; let n = 0; for (let k = 0; k < N; k++) for (const x of z.roll({ kind, spot, no: spot ? 9 : +at, owned: [] }, rnd).arms) { c[x.tier] = (c[x.tier] || 0) + 1; n++; }
+      for (let t = 1; t <= 6; t++) assert(Math.abs((c[t] || 0) / n * 100 - (w[i][t - 1] || 0)) < 1.6 && (w[i][t - 1] || !c[t]), `${at} ${kind} の装備ランク${t}: ${((c[t] || 0) / n * 100).toFixed(1)}%`); }
+    const L = { N: {}, L: {} }; { const rnd = z.rng(5); for (let k = 0; k < 60000; k++) for (const x of z.roll({ kind: 'boss', no: 9, owned: [] }, rnd).arms) if (x.rarity === 'L') L.L[x.tier] = 1; } assert(L.L[1] && L.L[2], '伝説でもⅠ・Ⅱが落ちる(下限を付けない)');
+    const axe = (o) => { const rnd = z.rng(8); let n = 0; for (let k = 0; k < 3000; k++) n += z.roll({ kind: 'boss', no: 2, owned: [], ...o }, rnd).arms.filter((x) => x.form === 'axe').length; return n; }; eq(axe({ axe: false }), 0); assert(axe({}) > 300);
+    const go = async (gifts) => { let n = 0; for (let seed = 1; seed <= 40; seed++) { const y = boot({ ...base, [A]: { ...arms(arm('a1')), gifts } }); await y.store.load(); await won(y, { story: 0, train: 'c1_gate', trainLv: 3, step: 0, settled: 0, foes: [{}], seed }); n += y.val(A).items.filter((x) => x.form === 'axe').length; } return n; }; eq(await go(['1:spear']), 0, '村長からもらう前は、修行の場でも斧が落ちない'); assert(await go(['1:spear', '3:axe']) > 5, 'もらった後は落ちる');
+  }
   { // 書けない時は何も変わらない。武器の記録だけ読めない時は控えに残り、読めるようになったら入る。周回の記録が読めない時は上書きしない
     let no = true; const z = boot({ ...base, [A]: arms(arm('a1')) }, (op, k) => no && op === 'set' && k === F); await z.store.load(); eq(await won(z), false); eq([z.val(A).items.length, z.val(F), S(z).arms.items.length, S(z).farm.shard], [1, null, 1, 0]); no = false; eq(await won(z), true); eq(z.val(A).items.length, 2);
     let bad = true; const y = boot({ ...base, [A]: arms(arm('a1')) }, (op, k) => bad && op === 'get' && k === A); await y.store.load(); eq(await won(y), true); eq([y.val(F).owed.length, y.val(F).shard, y.sets.includes(A)], [1, 8, false]); bad = false;
@@ -107,7 +115,7 @@ const won = (z, run = {}, over = 'win') => z.store.update((s) => { const b = z.l
     const go = () => z.store.update((s) => { const n = L.next(s.battle, L.field(s.party, s.starter), L.equip(s, true)); return n === s.battle ? null : { battle: n }; });
     const lap = async (seed, hand) => { const k = []; await begin(seed); for (let i = 0; i < 6; i++) { k.push(S(z).battle.foe.kind); eq(await end('win', hand), true); if (!await go()) break; eq([S(z).battle.run.hand, S(z).battle.run.farmGot], [undefined, undefined], '前の戦いの印を持ち越さない'); } return k; };
     const exp0 = S(z).party.members[0].exp; eq(await lap(100, true), ['minion', 'minion', 'minion', 'boss'], '手下3戦とボスで終わる'); eq(S(z).battle.run.ended, true);
-    let f = z.val(F); const sum = S(z).battle.run.sum; eq([f.dayWins.n, f.streak, f.zz, sum.down, f.exp, f.shard, f.mats], [4, { no: 7, n: 9 }, 7, 4, sum.shared, sum.farmShard, sum.farmMats], '結果の合計と、保存に入った数が同じ'); eq([sum.exp, sum.exp], [sum.shared, S(z).party.members[0].exp - exp0], '共通経験値は1体分と同じ'); assert(f.mats.skin >= 1);
+    let f = z.val(F); const sum = S(z).battle.run.sum; eq([f.dayWins.n, f.streak, f.zz, sum.down, f.exp, f.shard, f.mats], [4, { no: 7, n: 9 }, 7, 4, sum.shared, sum.farmShard, sum.farmMats], '結果の合計と、保存に入った数が同じ'); eq([sum.exp, sum.exp], [sum.shared, S(z).party.members[0].exp - exp0], '共有経験値は1体分と同じ'); assert(f.mats.skin >= 1);
     const was = z.raw(F), done = S(z).battle; await z.store.update((s) => z.resolve(s, done)); eq(z.raw(F), was, '同じ戦いで2回は受け取らない');
     eq(await lap(200, false), ['minion', 'minion', 'minion', 'boss'], 'オートでも同じ'); eq(day().n, 4, 'オートの勝ちは数えない'); f = z.val(F);
     { const x = S(z).battle.run.sum, one = (kind) => L.exp({ kind, no: 7, rate: 0.8, fade: x.fade, mul: L.mul(4) }); eq(x.exp, 3 * one('minion') + one('boss'), 'オートの勝ちにも、今日の上乗せは付く'); }
@@ -130,7 +138,7 @@ const won = (z, run = {}, over = 'win') => z.store.update((s) => { const b = z.l
       assert(Math.abs(c.a / N - D.rate * mul) < 0.012 && Math.abs(c.s / N - D.shard * mul) < 0.03 && Math.abs(c.m / N - (D.mat + D.loot) * mul) < 0.015 && Math.abs(c.t / N - D.ticket * mul) < 0.006, `${kind} ${mul} ${JSON.stringify(c)}`); }
     eq(Object.keys(L.roll({ kind: 'boss', no: 10 }, z.rng(1)).mats), ['rock']); eq(L.roll({ kind: 'boss', no: 15 }, z.rng(1)).mats, {});
   }
-  { // チケット・作る・素材で重ねる・共通経験値・ビートラッシュ
+  { // チケット・作る・素材で重ねる・共有経験値・ビートラッシュ
     const z = boot({ ...base, [A]: arms(arm('a1', 'hammer', { dup: 1 })), [F]: { v: 1, shard: 100, mats: { stone: 24, skin: 15, moon: 2 }, ticket: 1, exp: 700 } }), L = z.L; await z.store.load(); let s = S(z);
     let g = L.gift(s.farm, [1, 2, 3, 6]); eq([g.ticket, g.ticketGot], [3, [3, 6]]); eq(L.gift(g, [1, 2, 3, 6]), g); eq(L.gift(g, [3, 6, 9]).ticket, 4);
     const now = Date.now(); let d = null; for (let i = 0; i < 5; i++) { const p = L.pay(d, s.farm, now); assert(p.trainDaily && !p.farm); d = p.trainDaily; } eq(L.pay(d, s.farm, now).farm.ticket, 0); eq(L.pay(d, { ...s.farm, ticket: 0 }, now), null); eq(L.pay({ unreadable: true }, s.farm, now), null);

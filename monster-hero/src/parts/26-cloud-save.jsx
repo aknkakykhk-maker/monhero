@@ -529,8 +529,17 @@ const cloudTryUnlock = async () => {
 // いまの中身の印(預けたときの hash と同じ作り)
 const cloudLocalHash = async () => cloudSha256Hex(JSON.stringify(cloudCollectLocal()));
 
+// 端末の大事な保存が読めないまま始めた時(25-storage.jsx)。自動の保存を止め、「どちらのデータで遊びますか」の帯で選んでもらう。
+// 版と印も外し、「いま保存する」でも選ぶ窓へ進ませる。連携が外れていても、前に預けた記録があれば印を付ける(つなぎ直した時のため)
+const cloudHoldAuto = () => {
+  const state = cloudReadState();
+  if (!cloudReadSession() && !state.lastRev) return;
+  cloudWriteState({ conflictRev: state.conflictRev || state.lastRev || 1, lastRev: null, lastHash: '', pending: [] });
+};
+
 async function mhCloudAutoBackup(reason = '') {
   try {
+    if (typeof unreadableSaveNames === 'function' && unreadableSaveNames().length) return { ok: false, reason: 'unreadable' };
     if (typeof window === 'undefined' || cloudAuto.running) return { ok: false, reason: 'busy' };
     let state = cloudReadState();
     if (!state.auto) return { ok: false, reason: 'auto_off' };

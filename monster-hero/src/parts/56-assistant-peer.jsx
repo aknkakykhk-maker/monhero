@@ -301,6 +301,7 @@ const assistantPeerLevel = (st, a, b) => assistantPeerLevelOf(assistantPeerPoint
 // ---------- 仲良し度を上げる ----------
 // 渡された状態から次の状態を作るだけ(保存しない)。検査からも呼べるように分けてある
 // opts … 助手たちの今のにぎわい(56-assistant-life.jsx の assistantLifeGainOpts)。{ mult, cap } で1回の量と1日の上限が変わる。無ければ今のまま
+// rate … お正月のおみくじの倍(1回の量・行動ごとの上限・1日の合計の上限のすべてに掛ける。にぎわいの倍とは掛け算)。ふだんは 1
 const assistantPeerGainState = (st, a, b, action, day, opts = null) => {
   const actions = (typeof ASSISTANT_PEER_BOND_ACTIONS !== 'undefined' && ASSISTANT_PEER_BOND_ACTIONS) || {};
   const act = actions[action];
@@ -309,9 +310,10 @@ const assistantPeerGainState = (st, a, b, action, day, opts = null) => {
   const bondDay = st.bondDay && st.bondDay.day === day ? st.bondDay : { day, got: {} };
   const got = { ...(bondDay.got[pair] || {}) };
   const usedAct = got[action] || 0;
-  const pairMax = (opts && Number.isFinite(opts.cap)) ? opts.cap : ((typeof ASSISTANT_PEER_BOND_DAILY_MAX !== 'undefined' && ASSISTANT_PEER_BOND_DAILY_MAX) || 20);
+  const rate = opts && Number.isFinite(opts.rate) && opts.rate > 1 ? opts.rate : 1;
+  const pairMax = Math.round(((opts && Number.isFinite(opts.cap)) ? opts.cap : ((typeof ASSISTANT_PEER_BOND_DAILY_MAX !== 'undefined' && ASSISTANT_PEER_BOND_DAILY_MAX) || 20)) * rate);
   // にぎわいの倍率は、ふだんの行動だけに掛ける(差し入れ・しるし・今日のペアなど決まった量のものはそのまま)
-  const mult = (opts && Number.isFinite(opts.mult) && !act.uncapped) ? opts.mult : 1;
+  const mult = ((opts && Number.isFinite(opts.mult) && !act.uncapped) ? opts.mult : 1) * rate;
   // 1回ぶんを呼ぶ側が決める行動(助手ライフの道具は好みで量が変わる)。その行動の1回の上限(act.amount)は超えない
   const amount = Math.round((opts && Number.isFinite(opts.amount) ? Math.min(opts.amount, act.amount) : act.amount) * mult);
   const actMax = Math.round(act.dailyMax * mult);
@@ -333,7 +335,8 @@ const assistantPeerSaveBond = () => {
 // 2人の仲良し度を上げる。上がった結果を返す(上がらなければ gained:0)
 // いま足したらどうなるか(計算だけ。書かない)。読み込みが済んでから呼ぶ
 const assistantPeerGainNow = (a, b, action, amount = null) => {
-  const opts = typeof assistantLifeGainOptsNow === 'function' ? assistantLifeGainOptsNow() : null;
+  const life = typeof assistantLifeGainOptsNow === 'function' ? assistantLifeGainOptsNow() : null;
+  const rate = typeof newyearRateAt === 'function' ? newyearRateAt('peer') : 1, opts = rate > 1 ? { ...(life || {}), rate } : life;
   return assistantPeerGainState(ASSISTANT_PEER_STORE.state, a, b, action, assistantPeerDayKey(), Number.isFinite(amount) ? { ...(opts || {}), amount } : opts);
 };
 const assistantPeerGain = async (a, b, action, amount = null) => {
@@ -534,7 +537,7 @@ const assistantPeerUseItem = async (kind, pair, pay = null) => {
   const likes = amt ? amt.likes : null;
   const bondAction = lifeGifts ? 'lifeGift' : kind === 'gift' ? 'peerGift' : 'peerToken';
   const pa = typeof ASSISTANT_BOND_ACTIONS !== 'undefined' && ASSISTANT_BOND_ACTIONS[bondAction];
-  const playerGains = amt ? amt.player : [pa ? pa.amount : 0, pa ? pa.amount : 0];
+  const playerGains = (amt ? amt.player : [pa ? pa.amount : 0, pa ? pa.amount : 0]).map(n => (typeof newyearShownGain === 'function' ? newyearShownGain(n) : n)); // 演出に出す量
   const r = assistantPeerGainNow(pair[0], pair[1], lifeGifts ? 'lifeItem' : kind, amt ? amt.peer : null);
   if (r.gained > 0) {
     Object.assign(peerPatch, { bond: r.st.bond, bondDay: r.st.bondDay });
