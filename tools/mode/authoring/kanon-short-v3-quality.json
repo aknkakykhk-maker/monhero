@@ -737,8 +737,8 @@
   },
   "EXPERT": {
    "difficulty": "EXPERT",
-   "noteCount": 318,
-   "seconds": 145.1,
+   "noteCount": 319,
+   "seconds": 145.9,
    "density": 2.19,
    "pass": true,
    "gate": {
@@ -748,22 +748,22 @@
     "playability": 100,
     "musicality": 59,
     "readability": 89,
-    "flow": 98,
+    "flow": 99,
     "variety": 97,
     "difficultyFit": 100
    },
    "musicality": {
-    "onsetHitRate": 0.678,
+    "onsetHitRate": 0.68,
     "ghostNotes": 91,
-    "importantOnsets": 143,
+    "importantOnsets": 145,
     "importantHit": 24,
-    "importantCoverage": 0.168,
+    "importantCoverage": 0.166,
     "importantReach": 1,
     "importantNeed": 0.75,
     "beatShare": {
-     "beat": 0.756,
+     "beat": 0.757,
      "eighth": 0.12,
-     "sixteenth": 0.124
+     "sixteenth": 0.123
     },
     "notesInSilence": 0,
     "phraseTotal": 5,
@@ -777,18 +777,18 @@
     "phraseVariations": 1,
     "mirrorRate": 0.362,
     "intensityDensityAgreement": 0.902,
-    "sectionDensitySpread": 3.28,
+    "sectionDensitySpread": 2.98,
     "sectionVocabSpread": 12,
     "sections": [
      {
       "label": "A",
       "bars": 5,
       "intensity": 0.303,
-      "notes": 8,
-      "perSecond": 1.09,
+      "notes": 9,
+      "perSecond": 1.23,
       "vocab": 4,
       "chords": 0,
-      "widths": 3.5
+      "widths": 3.56
      },
      {
       "label": "B",
@@ -922,17 +922,17 @@
     "laneShare": [
      0.05,
      0.201,
-     0.211,
+     0.21,
      0.157,
-     0.226,
+     0.229,
      0.154
     ],
-    "leftRightBias": 0.075,
-    "centerShare": 0.368,
+    "leftRightBias": 0.078,
+    "centerShare": 0.367,
     "edgeShare": 0.204,
     "meanMove": 1.48,
     "maxMove": 3,
-    "moveSpeedPerSecond": 0.87,
+    "moveSpeedPerSecond": 0.86,
     "hardJumps": 1,
     "fastPairs": 85,
     "fingerTravel": [
@@ -941,7 +941,7 @@
     ]
    },
    "types": {
-    "TAP": 238,
+    "TAP": 239,
     "HOLD": 24,
     "SLIDE": 31,
     "FLICK": 25,
@@ -972,13 +972,13 @@
     "slideWidthSequences": 9,
     "slideVarying": 9,
     "slideVariety": 0.787,
-    "rests": 197,
+    "rests": 198,
     "longRests": 17,
     "longestRestMs": 5864,
-    "hardWindows": 12,
-    "hardSectionMaxMs": 4000,
-    "restAfterHard": 11,
-    "peakWindowNotes": 11
+    "hardWindows": 15,
+    "hardSectionMaxMs": 5500,
+    "restAfterHard": 14,
+    "peakWindowNotes": 12
    },
    "hand": {
     "impossible": 0,

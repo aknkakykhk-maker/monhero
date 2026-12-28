@@ -1,0 +1,36 @@
+import json,sys,os;S='/tmp/claude-0/s/124780959259/scratchpad';os.chdir(S);sys.path.insert(0,S)
+import numpy as np
+from grid import load
+ROOT='/home/user/monhero/';F=ROOT+'tools/mode/authoring/rhythm-song-registry.json';r=json.load(open(F))
+CFG={'kanon':dict(bpm=164.61,brk=34.14,ret=52.48,first=2.13,cut=282),'kanon_short':dict(bpm=163.71,brk=34.42,ret=52.10,first=2.13,cut=140)}
+def simplify(P,tol=6):   # 直線で6ms以内に表せる点は省く(小節の頭は残す)
+  keep=[0]
+  i=0
+  while i<len(P)-1:
+    j=min(len(P)-1,i+4)
+    while j>i+1:
+      u=np.array([p[0] for p in P[i:j+1]]);v=np.array([p[1] for p in P[i:j+1]])
+      if np.abs(v-np.interp(u,[u[0],u[-1]],[v[0],v[-1]])).max()<=tol:break
+      j-=1
+    keep.append(j);i=j
+  return [P[k] for k in keep]
+for n,c in CFG.items():
+  b=load(n);p=60/c['bpm'];ib=int(np.abs(b-2.026-c['brk']).argmin());ir=int(np.abs(b-2.026-c['ret']).argmin())
+  assert ib%4==(0 if n=='kanon' else 1),ib
+  # 頭の前: 曲のいちばん初めの和音(2.13秒)を2拍前に置く。その前の2拍は同じ速さで延ばす
+  s=(b[0]-c['first'])/2;b0=np.r_[c['first']-2*s,c['first']-s,c['first'],c['first']+s];B=np.r_[b0,b];ib+=4;ir+=4
+  k=np.arange(len(B));rr=B-p*k;m=B<c['cut'];z=(rr[m].max()+rr[m].min())/2;
+  # zero は格子の頭(0拍目)
+  zero=round(1000*z,1);sh=1000*(B-z-p*k)
+  # 息つぎ: ib 拍目(静かな所)から後ろは1拍遅れ。格子 j → B[j+1]。戻りは無音の中。曲線は格子の時刻 u で引くので1拍前へずらす
+  beat=1000*p;pts=[[zero+beat*j,sh[j]] for j in range(ib)]
+  g1=(ib+3)//4*4 if n!='kanon' else ib
+  A=[[zero+beat*j,sh[j+1]] for j in range(ib,ir)];C=[[zero+beat*j,sh[j]] for j in range(ir,len(B))]
+  pts=simplify(pts)+simplify(A)+simplify(C);pts=[[int(round(a)),round(float(v),1)] for a,v in pts]
+  # つなぎ目の時刻は「ずらす前の時刻」と比べる(道具は ms>=atMs を格子の時刻で見る)
+  spl=[{'atMs':int(round(zero+beat*(ib-.5))),'shiftMs':round(beat,1)},{'atMs':int(round(zero+beat*(ir-.5))),'shiftMs':0}]
+  e=r['songs'][n];e['warpPoints']=pts;e['splices']=spl;r['songs'][n]=e
+  print(n,'zero',zero,'beat',round(beat,3),'点',len(pts),spl,'本当の時刻',round(B[ib],2),round(B[ir],2),'ずれの幅 %.0f..%.0f'%(min(x[1] for x in pts),max(x[1] for x in pts)))
+  T=lambda j:B[j+1] if ib<=j<ir else B[j]
+  heads=[round(float(T(j)),3) for j in range(0,len(B)-1,4)];json.dump({'zero':zero,'beat':beat,'bpm':c['bpm'],'heads':heads,'ib':ib,'ir':ir},open(S+f'/{n}.grid.json','w'))
+open(F,'w').write(json.dumps(r,ensure_ascii=False,indent=1)+'\n')

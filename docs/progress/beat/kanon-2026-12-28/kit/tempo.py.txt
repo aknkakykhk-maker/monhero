@@ -1,0 +1,28 @@
+import numpy as np,sys,wave
+def load(p):
+  w=wave.open(p);x=np.frombuffer(w.readframes(w.getnframes()),np.int16).reshape(-1,w.getnchannels()).mean(1)/32768;return x,w.getframerate()
+def flux(x,sr,lo=0,hi=1e9):
+  hop=sr//200;n=2048;W=np.hanning(n);fr=np.fft.rfftfreq(n,1/sr);m=(fr>=lo)&(fr<hi)
+  T=(len(x)-n)//hop;o=np.zeros(T);prev=None
+  for i in range(T):
+    s=np.log1p(100*np.abs(np.fft.rfft(x[i*hop:i*hop+n]*W))[m]);
+    if prev is not None:o[i]=np.maximum(s-prev,0).sum()
+    prev=s
+  o-=np.convolve(o,np.ones(81)/81,'same');return np.maximum(o,0)   # frame center = i*5ms + n/2/sr
+if __name__=='__main__':
+  x,sr=load(sys.argv[1]);o=flux(x,sr);off=1024/sr
+  def score(o,t0,bpms):
+    t=np.arange(len(o))/200+t0;return np.array([abs((o*np.exp(-2j*np.pi*t*b/60)).sum())/o.sum() for b in bpms])
+  B=np.arange(50,220,0.02)
+  r=score(o,off,B);k=np.argsort(-r);seen=[]
+  for i in k:
+    if all(abs(B[i]-s)>1 for s in seen):
+      seen.append(B[i]);print('全体 bpm %.2f  %.3f'%(B[i],r[i]))
+    if len(seen)>=8:break
+  for a in range(0,len(o)//200-10,15):
+    seg=o[a*200:(a+20)*200];r=score(seg,a+off,np.arange(60,200,0.1));k=np.argsort(-r);s=[]
+    for i in k:
+      b=60+i*.1
+      if all(abs(b-q[0])>4 for q in s):s.append((b,r[i]))
+      if len(s)>=5:break
+    print('%4ds'%a,'  '.join('%.1f(%.2f)'%q for q in s),' rms %.3f'%np.sqrt((x[a*sr:(a+20)*sr]**2).mean()))
