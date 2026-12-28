@@ -1,7 +1,7 @@
 // ── ビートクエストの画面で共通に使う部品(土3・r1226-287「土台から直して」) ──
 //   置く時は、その画面に <BeatQuestKitStyle /> を1つ置く(2つ置いても見た目は同じ)。どの親の中でも同じに見えるように、CSS は bqk- だけに掛ける
 //   ・BeatQuestDelta      差の印(▲緑 / ▼赤 + 数)
-//   ・BeatQuestPower      技の威力の目安(5段)
+//   ・BeatQuestPower      技ランク(1〜5)と威力の数字
 //   ・BeatQuestTechCard   説明の札(技1つ: 名前・威力・何をする技か・だれに効くか)
 //   ・BeatQuestEffectLine 説明の帯(だれの効果か・短い文・続くラウンド)
 //   ・BeatQuestCompare    見比べ(今と候補)/ BeatQuestScore 数の移り変わり(1,145 → 1,225 ▲80)
@@ -31,10 +31,8 @@ const beatQuestKitRoles = (t) => {
 };
 const BeatQuestRoles = ({ list, bare = false }) => (list && list.length ? <span className={`bqk-roles${bare ? ' bare' : ''}`}>{list.map((k) => <i key={k} className={k} data-beat-quest-role={k} {...(bare ? { role: 'img', 'aria-label': BQK_ROLES[k].name } : {})}><u aria-hidden="true"><img src={BQK_ROLES[k].art} alt="" draggable={false} /></u>{bare ? null : BQK_ROLES[k].name}</i>)}</span> : null);
 const beatQuestKitTech = (t) => (t ? { name: t.name, say: (t.from === 'arm' ? t.say : beatQuestHabitText(t.habit)) || (t.help ? '味方を助ける' : '敵にダメージ'), roles: beatQuestKitRoles(t), rank: beatQuestTechRank(t), guts: beatQuestTechCost(t), power: t.help ? 0 : Number(t.power) || 0, help: !!t.help } : null);
-const BQK_POWER_AT = Object.freeze([11, 16, 21, 27]); // 威力の目安の区切り(2〜5段)
-const beatQuestPowerStep = (v) => BQK_POWER_AT.filter((x) => v >= x).length + 1;
-const BeatQuestPower = ({ T }) => (!T ? null : T.help ? <span className="bqk-pw help">攻撃しない</span>
-  : <span className="bqk-pw" aria-label={`威力 ${beatQuestPowText(T)}`}>威力<span className="pips" aria-hidden="true">{[1, 2, 3, 4, 5].map((n) => <i key={n} className={n <= beatQuestPowerStep(T.power) ? 'on' : ''} />)}</span></span>);
+// 5つの目盛りは、第1章の武器の技でもう満タンに見えたので、やめた(2026-12-29 社長)。戦いの技のボタンと同じ「ランク」と、威力の数字で見せる
+const BeatQuestPower = ({ T }) => (!T ? null : <span className={`bqk-pw${T.help ? ' help' : ''}`}><span className="rk"><span className="w">技</span>ランク <b>{T.rank}</b></span>{T.help ? <span className="pv">攻撃しない</span> : <span className="pv">威力 <b>{beatQuestPowText(T)}</b></span>}</span>);
 // 技の1行(紙の札)。n … 戦いのボタンの番号 / art … 武器の絵(自分の技はモンスターの顔)/ lead … 名前の上の小さい字(武器の名前など)/ stat … 威力とガッツも出す
 const BeatQuestTechStrip = ({ n = 0, slot = '', art = null, lead = '', T, stat = false, className = '', children, ...rest }) => (
   <button type="button" {...rest} className={`bqk-strip${className ? ` ${className}` : ''}`}>
@@ -69,7 +67,7 @@ const BeatQuestKitSub = ({ className = '', children, ...rest }) => <PlateButton 
 const BQKIT_CSS = `
 .bqk-d{font-style:normal;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}.bqk-d.up{color:#7dfa8f}.bqk-d.dn{color:#ff9c8f}.bqk-d.eq{color:#cbb896}
 .bqk-paper .bqk-d.up{color:#1c6b34}.bqk-paper .bqk-d.dn{color:#a3301c}.bqk-paper .bqk-d.eq{color:#6a5336}
-.bqk-pw{display:inline-flex;align-items:center;gap:4px;font:700 11px/14px sans-serif;white-space:nowrap}.bqk-pw .pips{display:inline-flex;gap:2px}.bqk-pw .pips i{width:8px;height:9px;background:#fff2;box-shadow:inset 0 0 0 1px #8a6c42;transform:skewX(-14deg)}.bqk-paper .bqk-pw .pips i{background:#0003}.bqk-pw .pips i.on,.bqk-paper .bqk-pw .pips i.on{background:#f08a24;box-shadow:inset 0 0 0 1px #7a3a08}
+.bqk-pw{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;font:700 11px/14px sans-serif;white-space:nowrap}.bqk-pw b{font-size:13px;font-weight:900}.bqk-strip .bqk-pw{gap:0 5px}.bqk-strip .bqk-pw .w{display:none}.bqk-strip .bqk-pw b{font-size:12px}
 .bqk-roles{display:inline-flex;flex-wrap:wrap;gap:2px 7px;vertical-align:middle}.bqk-roles i{display:inline-flex;align-items:center;gap:3px;font:900 12px/20px sans-serif;white-space:nowrap;color:var(--k,#fff)}
 .bqk-roles u{position:relative;display:block;width:20px;height:20px;border-radius:50%;text-decoration:none;background:radial-gradient(circle at 38% 30%,#fff5 0 8%,#0000 34%),var(--c);border:1.5px solid #d9a441;box-shadow:0 0 0 1px #2b1a0c,0 1px 1px 1px #0006;overflow:hidden}.bqk-roles u img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scale(1.02)}
 .bqk-roles .atk{--c:#8e2417;--k:#ffb8a6}.bqk-roles .weak{--c:#4c2a72;--k:#dfc2ff}.bqk-roles .guard{--c:#1d4a72;--k:#aed8ff}.bqk-roles .heal{--c:#1d5a31;--k:#aef0b8}.bqk-roles .cheer{--c:#8a5410;--k:#ffdc92}
@@ -80,7 +78,7 @@ const BQKIT_CSS = `
 .bqk-strip .ic{position:relative;inset:auto;display:block;width:44px;height:44px;overflow:hidden;background:#2a2019;border-bottom:2px solid var(--rc);box-sizing:border-box}.bqk-strip .ic>:is(img,svg,canvas){position:absolute;left:6%;top:4%;width:88%;height:88%;object-fit:contain}.bqk-strip .ic .pl{position:absolute;right:1px;top:1px;padding:0 3px;font:900 10px/13px sans-serif;color:#fff;background:#000a;text-decoration:none}
 .bqk-strip .tx{min-width:0;display:grid}.bqk-strip .ld{font-size:11px;line-height:14px;font-weight:700;color:#6a5336;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bqk-strip .nm{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}.bqk-strip .nm>b{font-size:15px;line-height:20px;font-weight:900}.bqk-strip .say{font-size:12px;line-height:16px;font-weight:700}
 .bqk-strip .st{display:flex;gap:12px;align-items:center}.bqk-strip .gt{font:700 11px/14px sans-serif}.bqk-strip .gt b{font-size:13px}
-.bqk-paper .bqk-pw .pips i,.bqk-strip .bqk-pw .pips i{background:#0003}.bqk-strip .bqk-pw .pips i.on{background:#f08a24;box-shadow:inset 0 0 0 1px #7a3a08}
+
 .bqk-card{min-width:0;padding:4px 6px;text-align:left;color:#2c1a0c;border:1px solid #aa906c;background:#f6e7c4}.bqk-card.next{border:2px solid #b3261e;background:#fffaf0}
 .bqk-card p{margin:0}.bqk-card .lb{display:flex;gap:5px;align-items:center;font-size:11px;line-height:16px;color:#5a452c;white-space:nowrap;overflow:hidden}.bqk-card .lb i{flex:none;padding:0 5px;font-style:normal;font-weight:900;color:#fff3d6;background:#6b5137}.bqk-card.next .lb i{background:#b3261e}.bqk-card .lb span{overflow:hidden;text-overflow:ellipsis}
 .bqk-card .bd{display:grid;grid-template-columns:40px minmax(0,1fr);gap:6px;align-items:center;margin:3px 0}.bqk-card .bd.no{display:block}.bqk-card .ic{position:relative;width:40px;height:40px;overflow:hidden;background:#2a2019}.bqk-card .ic :is(img,svg,canvas){position:absolute;left:6%;top:6%;width:88%;height:88%;object-fit:contain}

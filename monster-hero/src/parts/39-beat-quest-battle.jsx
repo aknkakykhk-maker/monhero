@@ -2551,7 +2551,7 @@ const BeatQuestArmTechInfo = ({ set, t, lead, on, label, onPress, onGear }) => {
       <p className="hd"><i>{arm ? '武器の技' : on ? '自分の技' : '枠の外'}</i><span>{arm ? lead : ''}</span></p>
       <p className="nm"><b>{beatQuestNmCut(t.name)}</b><BeatQuestRoles list={T.roles} /></p>
       <p className="say" style={JA_WRAP_STYLE}>{jaWrap(T.say)}</p>
-      <p className="nu"><BeatQuestPower T={T} />{t.help ? null : <b>{beatQuestPowText(t)}</b>}<span className="g">ガッツ <b>{T.guts}</b></span>{turns ? <span className="g">{turns}ラウンド</span> : null}</p>
+      <p className="nu"><BeatQuestPower T={T} /><span className="g">ガッツ <b>{T.guts}</b></span>{turns ? <span className="g">{turns}ラウンド</span> : null}</p>
       {rows.map((e) => (e.at ? <p key={e.id} className="fx">{many ? <span style={JA_WRAP_STYLE}>{jaWrap(e.name)}</span> : null}{many && e.at[1].turns ? <span>{e.at[1].turns}ラウンド</span> : null}<span className="at"><em>成績</em>{e.at.map((x, j) => <span key={x.rate}><small>{x.rate ? `${pct(x.rate)}以上` : `${pct(e.at[j - 1].rate)}未満`}</small><b>{x.s}</b></span>)}</span></p> : many ? <p key={e.id} className="fx"><span style={JA_WRAP_STYLE}>{jaWrap(e.text)}</span></p> : null))}
       {arm ? (onGear ? <BeatQuestKitSub data-beat-quest-tech-gear onClick={onGear}>武器を替える</BeatQuestKitSub> : null)
         : <BeatQuestKitSub data-beat-quest-tech-toggle disabled={!onPress} onClick={onPress}>{label}</BeatQuestKitSub>}
