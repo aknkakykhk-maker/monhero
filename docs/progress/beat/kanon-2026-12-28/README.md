@@ -66,3 +66,5 @@ CHAIN SLIDE: 原曲 0 / 0 / 1 / 5 / 9 / 11 本、short 0 / 0 / 1 / 3 / 5 / 7 本
 ## お知らせ
 
 `monster-hero/data/changelog.js` の「モンヒロビートに新曲「Kanon」を追加しました」(2版で1件)。
+
+値段の表示(曲選びと買う窓): `price-500-both.jpg`。「short ver. もいっしょに遊べます。」が出る
