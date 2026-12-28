@@ -1,0 +1,8 @@
+const fs=require('fs'),vm=require('vm'),R='/home/user/monhero/tools/mode/';const T=require(R+'rhythm-ref-tiers.js');const [,,id,f]=process.argv;
+const c=vm.runInNewContext(fs.readFileSync(f||'/home/user/monhero/monster-hero/data/rhythm-mode.js','utf8')+'\n;({h:RHYTHM_HELL_CHARTS,m:RHYTHM_SONGS})',{});const h=c.h[id],n=h.notes,src=fs.readFileSync(R+'rhythm-chart-hand-rules-check.js','utf8');
+const HR=require(R+'rhythm-chart-flow-fix.js');
+const from=list=>list.map(n=>n.type==='SLIDE'?{k:'s',hand:null,pts:(n.slidePoints||[]).map(p=>[p.timeMs,Number(p.lane),Number(p.subLaneWidth)||2,Number(p.sky)||0,0]),src:n}:n.type==='HOLD'?{k:'h',t:n.timeMs,end:n.endTimeMs,sub:n.subLane,w:n.subLaneWidth||2,sky:Number(n.skyHeight)>0?1:0,src:n}:{k:n.type==='FLICK'?'f':'t',t:n.timeMs,sub:n.subLane,w:n.subLaneWidth||2,sky:Number(n.skyHeight)>0?1:0,mon:n.monsterSlot||0,src:n});
+const o={};for(const p of ['landscape','portrait']){const i=T.thumbCheck(from(n),T.THUMB_PROFILES[p]).issues.filter(i=>i.kind==='impossible');o[p]=i.length+(i.length?JSON.stringify(i.slice(0,2)).slice(0,260):'');}
+const t=n.map(x=>x.timeMs).sort((a,b)=>a-b),D=t.at(-1)-t[0];let mx=0;for(let i=0;i<t.length;i++){let j=i;while(j<t.length&&t[j]-t[i]<4000)j++;mx=Math.max(mx,j-i);}let rest=0;for(let i=1;i<t.length;i++)if(t[i]-t[i-1]>=1000)rest++;
+const slide=n.filter(x=>x.type==='SLIDE'||x.type==='HOLD').length/n.length;
+console.log(id,'Lv',h.level,'ノーツ',n.length,'帯%',(slide*100).toFixed(1),'山',(mx/(n.length/D*4000)).toFixed(2),'休み/分',(rest/(D/60000)).toFixed(1),JSON.stringify(o));

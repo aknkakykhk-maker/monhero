@@ -1,0 +1,38 @@
+import json,numpy as np
+S='/tmp/claude-0/s/124780959259/scratchpad/';D='/home/user/monhero/tools/mode/lyrics/aligned/'
+L={n:json.load(open(D+f'melo_{n}.json')) for n in('kanon','kanon_short')}
+def onset(n,t):   # t(ms)の前後で、静か→歌 に変わる所
+  v=np.load(S+n+'.env.npz')['vocals_rms'];i0=int((t/1000-2.02-1.3)*200);best=None
+  for i in range(max(20,i0),i0+int(2.2*200)):
+    pre=v[i-16:i].max();post=v[i:i+40].mean()
+    if pre<.012 and post>.03:
+      c=(i/200+2.02)*1000
+      if best is None or abs(c-t)<abs(best-t):best=c
+  return best
+def rescale(l,t0,t1):  # 行の字の時刻を t0〜t1 に並べ直す(字の間の割合は同じ)
+  k=l['k'];a,b=k[0],k[-1];l['k']=[round(t0+(x-a)*(t1-t0)/max(1,b-a)) for x in k];l['t']=l['k'][0]
+f=L['kanon'][28];print(f['s'],[round(x/1000,2) for x in f['k']]);s0=L['kanon_short'][0];print([round(x/1000,2) for x in s0['k']],[round(x/1000,2) for x in L['kanon'][0]['k']])
+# 亡骸: 認識の区切り 239.34〜246.06。字は均等に(「孤独の夜は」の頭は認識の時刻)
+w=[x for x in json.load(open(S+'wh.kanon.v.json')) if 236<x[1]<247];print(w)
+json.dump([],open(S+'dummy','w'))
+for n in L:
+  for l in L[n]:
+    o=onset(n,l['t']);
+    if o:print(n,l['s'],l['t'],'→立ち上がり',round(o))
+print('--- 直す')
+f['k'][0]=239340;f['k'][1]=241000
+s0['k']=[x-120 for x in L['kanon'][0]['k']]
+for n in L:
+  for l in L[n]:
+    if l is f or l is s0 and False:pass
+    l['t']=l['k'][0];o=onset(n,l['t'])
+    if o and -800<=o-l['t']<=900:
+      o=round(o)
+      if o<l['t']:l['k'][0]=o
+      else:l['k']=[max(x,o) for x in l['k']]
+    l['t']=l['k'][0]
+  for a,b in zip(L[n],L[n][1:]):
+    assert a['t']<b['t'],(a['s'],b['s'])
+    a['k']=[min(x,b['t']) for x in a['k']]
+  json.dump(L[n],open(D+f'melo_{n}.json','w'),ensure_ascii=False,indent=0)
+print([ (l['s'],l['t']) for l in L['kanon_short'][:3]],f['k'])

@@ -1,0 +1,41 @@
+import numpy as np,sys,os
+from tempo import load
+from beat import envs,norm,name
+SR=48000;off=1024/SR;H=250
+E=envs()
+def nov():
+  c=name+'.nov.npy'
+  if os.path.exists(c):return np.load(c)
+  a,sr=load(f'sep/htdemucs/{name}/other.wav');b,_=load(f'sep/htdemucs/{name}/bass.wav');x=a+b
+  n=4096;hop=sr//50;W=np.hanning(n);fr=np.fft.rfftfreq(n,1/sr);m=(fr>60)&(fr<2000);pc=np.round(12*np.log2(fr[m]/440)).astype(int)%12;lo=fr[m]<260
+  X=np.pad(x,(n//2,n));C=[];L=[]
+  for i in range(len(x)//hop):
+    M=np.sqrt(np.abs(np.fft.rfft(X[i*hop:i*hop+n]*W))[m]);C.append(np.bincount(pc,M,12));L.append(np.bincount(pc[lo],M[lo],12))
+  o=0
+  for A,k,w in((np.array(C),45,1),(np.array(L),35,.7)):   # 前後 .9秒 / .7秒
+    S=np.vstack([np.zeros(12),np.cumsum(A,0)]);T=len(A);r=np.zeros(T)
+    for t in range(5,T-5):
+      p=S[t]-S[max(0,t-k)];q=S[min(T,t+k)]-S[t];r[t]=1-p@q/(np.linalg.norm(p)*np.linalg.norm(q)+1e-9)
+    o=o+w*r/(r.mean()+1e-9)
+  np.save(c,o);return o
+def main(lam,wd,lo,hi,ks):
+  T=int(len(E['mix'])/200*H);t=np.arange(T)/H
+  o=np.sqrt(sum(norm(E[k]) for k in ks));o=np.interp(t,np.arange(len(o))/200,o);o=np.convolve(o,[.3,.6,1,.6,.3],'same')/1.6;o-=o.mean()*.8
+  v=nov();v=np.interp(t+off,np.arange(len(v))/50,v);v=v/(np.convolve(v,np.ones(H*12)/(H*12),'same')+.2)-1;v=np.clip(v,-1,2.5)
+  D=[o-wd*v/3,o-wd*v/3,o-wd*v/3,o+wd*v]           # 拍 1,2,3 と 小節の頭(3番)
+  D=np.array([D[3],D[0],D[1],D[2]])                # pos0=頭
+  P=np.arange(int(60/hi*H),int(60/lo*H)+1);n=len(P);S=np.zeros((T,4,n),np.float32);B=np.zeros((T,4,n),np.int16);L=lam*np.abs(np.log(P[:,None]/P[None,:]));I=np.arange(n)
+  for f in range(T):
+    a=f-P;ok=a>=0;hf=.35*o[np.maximum(f-P//2,0)]
+    for q in range(4):
+      if not ok.any():S[f,q]=D[q,f];B[f,q]=-1;continue
+      pr=np.where(ok[:,None],S[np.maximum(a,0),(q-1)%4],-1e9)-L;k=pr.argmax(1)
+      S[f,q]=D[q,f]+np.where(ok,pr[I,k]+hf,0);B[f,q]=np.where(ok,k,-1)
+  w=S[-H//2:];i=np.unravel_index(w.argmax(),w.shape);f=T-H//2+i[0];q=i[1];p=i[2];b=[];pos=[]
+  while p>=0:b.append(f);pos.append(q);z=B[f,q,p];f-=P[p];q=(q-1)%4;p=z
+  return np.array(b[::-1])/H+off,np.array(pos[::-1]),w.max()
+if __name__=='__main__':
+  lam,wd,lo=map(float,sys.argv[2:5]);b,pos,s=main(lam,wd,lo,182,sys.argv[5].split(','))
+  tag=sys.argv[6];np.savez(f'{name}.{tag}.npz',b=b,pos=pos);print(name,tag,len(b),'score',round(float(s)))
+  d=b[pos==0];r=240/np.diff(d)
+  for i in range(0,len(r),16):print('%7.2f'%d[i],' '.join('%3.0f'%x for x in r[i:i+16]))

@@ -1,0 +1,34 @@
+import numpy as np,sys
+from bar import nov,E,norm,name,H,off
+def main(lam,wd,lo,hi,ks,pc):
+  T=int(len(E['mix'])/200*H);t=np.arange(T)/H
+  o=np.sqrt(sum(norm(E[k]) for k in ks));o=np.interp(t,np.arange(len(o))/200,o);o=np.convolve(o,[.3,.6,1,.6,.3],'same')/1.6;o-=o.mean()*.8
+  v=nov();v=np.interp(t+off,np.arange(len(v))/50,v);v=v/(np.convolve(v,np.ones(H*12)/(H*12),'same')+.2)-1;v=np.clip(v,-1,2.5)
+  # 小節の頭は、和音の変わり目 と 音の鳴り始め の両方
+  dn=wd*(v+.5*np.clip(o,-1,2.5));D=np.array([o+dn,o-dn/3,o-dn/3,o-dn/3])
+  P=np.arange(int(60/hi*H),int(60/lo*H)+1);n=len(P);X=np.arange(24,320,4);S=np.zeros((T,4,n),np.float32);B=np.zeros((T,4,n),np.int16);J=np.zeros((T,4,n),np.int16);L=lam*np.abs(np.log(P[:,None]/P[None,:]));I=np.arange(n)
+  PX=(P[None,:]+X[:,None]);cost=pc+X[:,None]/H*2
+  for f in range(T):
+    a=f-P;ok=a>=0;hf=.35*o[np.maximum(f-P//2,0)]
+    if not ok.any():S[f]=D[:,f][:,None];B[f]=-1;continue
+    ax=f-PX;okx=ax>=0;axx=np.maximum(ax,0)
+    for q in range(4):
+      z=(q-1)%4;pr=np.where(ok[:,None],S[np.maximum(a,0),z],-1e9)-L;k=pr.argmax(1);best=np.where(ok,pr[I,k]+hf,0);bk=np.where(ok,k,-1);jj=np.zeros(n,int)
+      if q==0:   # 間は小節の終わりにだけ置く
+        pj=np.where(okx,S[axx,z,I[None,:]],-1e9)-cost;m=pj.argmax(0);w=pj[m,I];u=w>best;best=np.where(u,w,best);bk=np.where(u,I,bk);jj=np.where(u,X[m],0)
+      S[f,q]=D[q,f]+best;B[f,q]=bk;J[f,q]=jj
+  w=S[-H//2:];i=np.unravel_index(w.argmax(),w.shape);f=T-H//2+i[0];q=i[1];p=i[2];b=[];pos=[];js=[]
+  while p>=0:
+    b.append(f);pos.append(q);z=B[f,q,p];j=J[f,q,p]
+    if j:js.append((round((f-P[p]-j)/H+off,2),round(f/H+off,2),j/H))
+    f-=P[p]+j;q=(q-1)%4;p=z
+  return np.array(b[::-1])/H+off,np.array(pos[::-1]),js[::-1],w.max(),o,v
+if __name__=='__main__':
+  lam,wd,lo,pc=map(float,sys.argv[2:6]);b,pos,js,s,o,v=main(lam,wd,lo,182,sys.argv[6].split(','),pc);tag=sys.argv[7]
+  np.savez(f'{name}.{tag}.npz',b=b,pos=pos);print('==',name,tag,len(b),'score',round(float(s)),'間',js)
+  d=b[pos==0];r=240/np.diff(d)
+  for i in range(0,len(r),16):print('%7.2f'%d[i],' '.join('%3.0f'%x for x in r[i:i+16]))
+  at=lambda y,t:y[max(0,int((t-off)*H)-8):int((t-off)*H)+9].max()
+  k0=int(np.where(pos==0)[0][0]);print('8小節ごと 打点/和音')
+  for i in range(k0,len(b)-32,32):
+    a=np.array([[at(o,b[i+j]) for j in range(32)],[at(v,b[i+j]) for j in range(32)]]).reshape(2,8,4).mean(1);print('%6.1f'%b[i],np.round(a[0],1),np.round(a[1],1),'' if a[1].argmax()==0 else '<<')
