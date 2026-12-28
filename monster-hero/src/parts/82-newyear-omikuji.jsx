@@ -68,7 +68,7 @@ const NEWYEAR_CSS = `
 /* プレイヤーが引いた紙(縦書き・右から左)。折った紙が開く → 番号と運勢 → 歌 → 意味 → 項目の順に浮かぶ。.all で全部出る */
 .nyo-slip{position:relative;width:min(376px,calc(100vw - 12px));height:min(100%,690px);color:#2a1712;filter:drop-shadow(0 8px 12px rgba(0,0,0,.5));perspective:1200px;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP",serif}
 .nyo-slip-paper{position:absolute;inset:0;border:0 solid transparent;border-image:url("images/newyear/omikuji-paper.webp") 230 fill/58px stretch;animation:nyoSlip 1s both}
-.nyo-flap{position:absolute;left:0;right:0;top:33.33%;height:33.34%;background:var(--washi) center/520px;box-shadow:inset 0 0 26px rgba(150,100,40,.28);animation:nyoFlapT .42s ease-in .1s both}
+.nyo-flap{position:absolute;left:0;right:0;top:33.33%;height:33.34%;background:url("images/newyear/omikuji-paper.webp") center/100% 300%;box-shadow:inset 0 0 26px rgba(150,100,40,.28);animation:nyoFlapT .42s ease-in .1s both}
 .nyo-flap.a{transform-origin:50% 0}.nyo-flap.b{transform-origin:50% 100%;animation:nyoFlapB .42s ease-in .5s both}
 @keyframes nyoSlip{0%,51%{clip-path:inset(33.3% 0 33.3% 0)}52%,91%{clip-path:inset(0 0 33.3% 0)}92%,100%{clip-path:inset(0)}}
 @keyframes nyoFlapT{0%{transform:none;opacity:1}99%{opacity:1}100%{transform:rotateX(180deg);opacity:0}}
@@ -102,7 +102,7 @@ const NEWYEAR_CSS = `
 @media(orientation:landscape) and (max-height:520px){
   .nyo-slip{width:min(810px,calc(100vw - 20px));height:min(100% - 8px,326px)}
   .nyo-slip-paper{border-image:url("images/newyear/omikuji-paper-wide.webp") 230 fill/50px stretch;animation-name:nyoSlipW}
-  .nyo-flap{left:33.33%;right:auto;width:33.34%;top:0;height:100%;animation-name:nyoFlapR}
+  .nyo-flap{left:33.33%;right:auto;width:33.34%;top:0;height:100%;background:url("images/newyear/omikuji-paper-wide.webp") center/300% 100%;animation-name:nyoFlapR}
   .nyo-flap.a{transform-origin:100% 50%}.nyo-flap.b{transform-origin:0 50%;animation-name:nyoFlapL}
   @keyframes nyoSlipW{0%,51%{clip-path:inset(0 33.3% 0 33.3%)}52%,91%{clip-path:inset(0 0 0 33.3%)}92%,100%{clip-path:inset(0)}}
   @keyframes nyoFlapR{0%{transform:none;opacity:1}99%{opacity:1}100%{transform:rotateY(180deg);opacity:0}}
@@ -196,7 +196,7 @@ function NewyearSlipPage({ fortune, no, label, onNext, quick = false }) {
           <div className="nyo-v nyo-no nyo-ink" style={{ '--d': '1s' }}>第{newyearKanji(at)}番</div>
           <div className="nyo-luck nyo-ink stamp" style={{ '--d': '1.25s' }}><NewyearFortuneMark fortune={fortune} height={wide ? (window.innerWidth <= 760 ? (two ? 150 : 86) : (two ? 176 : 104)) : (two ? 136 : 100)}/></div>
           <div className="nyo-v nyo-shrine nyo-ink" style={{ '--d': '1s' }}><span>{NEWYEAR_2027_SHRINE}</span><NewyearSeal d="5.9s"/></div>
-          <div className="nyo-poem"><ol className="nyo-v">{p.poem.map((l, i) => <li key={i} className="nyo-ink" style={{ '--d': `${2 + i * .28}s` }}>{newyearRuby(l)}</li>)}</ol>
+          <div className="nyo-poem nyo-ink" style={{ '--d': '1.7s' }}><ol className="nyo-v">{p.poem.map((l, i) => <li key={i} className="nyo-ink" style={{ '--d': `${2 + i * .28}s` }}>{newyearRuby(l)}</li>)}</ol>
             <p className="nyo-v nyo-ink" style={{ '--d': '3.6s' }}>{p.mean}</p></div>
           <ol className="nyo-v nyo-lots">{p.items.map((t, i) => <li key={i} className="nyo-ink" style={{ '--d': `${4.1 + i * .16}s` }}><b>{NEWYEAR_2027_PAPER_ITEMS[i]}</b><i>{t}</i></li>)}</ol>
         </div>
