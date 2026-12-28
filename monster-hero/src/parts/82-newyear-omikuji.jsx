@@ -80,7 +80,8 @@ const NEWYEAR_CSS = `
 @keyframes nyoInk{from{opacity:0}to{opacity:1}}
 .nyo-ink.stamp{animation-name:nyoStamp;animation-duration:.32s}
 @keyframes nyoStamp{0%{opacity:0;transform:scale(1.35)}60%{opacity:1;transform:scale(.97)}100%{opacity:1;transform:none}}
-.nyo-slip.all .nyo-ink{animation:none;opacity:1}
+/* 押して全部出した時は、紙も開き終えた形にする(字だけが、開いていない紙の外に浮かないように) */
+.nyo-slip.all .nyo-ink,.nyo-slip.all .nyo-slip-paper{animation:none;opacity:1}.nyo-slip.all .nyo-flap{display:none}
 .nyo-no{grid-area:1/3;align-self:center;font-size:20px;letter-spacing:.12em}
 .nyo-luck{grid-area:1/2;align-self:center}
 .nyo-no,.nyo-shrine{white-space:nowrap}
@@ -98,7 +99,9 @@ const NEWYEAR_CSS = `
 .nyo-lots b{display:inline-block;inline-size:3.8em;color:#a32a21;font-weight:900}
 .nyo-lots i{font-style:normal}
 .nyo-wait{visibility:hidden}
-.nyo.narrow .nyo-slip-in{inset:30px 20px 32px}.nyo.narrow .nyo-poem{gap:8px}.nyo.narrow .nyo-poem ol{font-size:16px}.nyo.narrow .nyo-lots{line-height:25px}
+/* 縦の小さい画面(320×568 など)でも、項目まで送らずに見えるように詰める */
+.nyo.narrow .nyo-slip-in{inset:12px 20px 14px;row-gap:2px}.nyo.narrow .nyo-poem{gap:8px;padding-block:3px}.nyo.narrow .nyo-shrine{font-size:13px;gap:5px}.nyo.narrow .nyo-seal{width:24px;height:24px}
+.nyo.narrow .nyo-poem li:nth-child(2),.nyo.narrow .nyo-poem li:nth-child(4){padding-inline-start:.5em}.nyo.narrow .nyo-poem li:nth-child(3),.nyo.narrow .nyo-poem li:nth-child(5){padding-inline-start:1em}.nyo.narrow .nyo-lots b{inline-size:3.3em}.nyo.narrow .nyo-poem ol{font-size:16px;line-height:1.6}.nyo.narrow .nyo-poem p{height:11em;line-height:1.45}.nyo.narrow .nyo-lots{line-height:25px}
 .nyo.low .nyo-slip{width:min(810px,calc(100% - 20px));height:min(100% - 8px,326px)}
 .nyo.low .nyo-slip-paper{border-image:url("images/newyear/omikuji-paper-wide.webp") 230 fill/50px stretch;animation-name:nyoSlipW}
 .nyo.low .nyo-flap{left:33.33%;right:auto;width:33.34%;top:0;height:100%;background:url("images/newyear/omikuji-paper-wide.webp") center/300% 100%;animation-name:nyoFlapR}
@@ -221,7 +224,7 @@ function NewyearSlipPage({ fortune, no, label, onNext, quick = false }) {
         <div className="nyo-slip-paper" aria-hidden="true"/>
         <div className="nyo-slip-in">
           <div className="nyo-v nyo-no nyo-ink" style={{ '--d': '1s' }}>第{newyearKanji(at)}番</div>
-          <div className="nyo-luck nyo-ink stamp" style={{ '--d': '1.25s' }}><NewyearFortuneMark fortune={fortune} height={view.low ? (view.tiny ? (two ? 116 : 60) : view.slim ? (two ? 150 : 86) : (two ? 176 : 104)) : (two ? 136 : 100)}/></div>
+          <div className="nyo-luck nyo-ink stamp" style={{ '--d': '1.25s' }}><NewyearFortuneMark fortune={fortune} height={view.low ? (view.tiny ? (two ? 116 : 60) : view.slim ? (two ? 150 : 86) : (two ? 176 : 104)) : view.narrow ? (two ? 92 : 64) : (two ? 136 : 100)}/></div>
           <div className="nyo-v nyo-shrine nyo-ink" style={{ '--d': '1s' }}><span>{NEWYEAR_2027_SHRINE}</span><NewyearSeal d="5.9s"/></div>
           <div className="nyo-poem nyo-ink" style={{ '--d': '1.7s' }}><ol className="nyo-v">{p.poem.map((l, i) => <li key={i} className="nyo-ink" style={{ '--d': `${2 + i * .28}s` }}>{newyearRuby(l)}</li>)}</ol>
             <p className="nyo-v nyo-ink" style={{ '--d': '3.6s' }}>{p.mean}</p></div>

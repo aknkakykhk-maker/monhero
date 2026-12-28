@@ -94,7 +94,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       await nyo('paper').waitFor({ timeout: 6000 }); const slip = page.locator('[data-newyear-paper]'), full = page.locator('[data-newyear-paper-all]');
       await page.waitForTimeout(700); if (DIR) { await shot('7-paper-a'); await page.waitForTimeout(1500); await shot('7-paper-b'); }
       check(`${size} 紙: 浮かび終わるまでボタンは出ない`, (await full.count()) === 0 && !(await page.locator('[data-newyear-next]').isVisible())); await slip.click({ position: { x: 60, y: 60 } });
-      await full.waitFor({ timeout: 1500 }).then(() => check(`${size} 紙: 押したら全部出る`, true), () => check(`${size} 紙: 押したら全部出る`, false)); await page.waitForTimeout(900); await shot('7-paper');
+      await full.waitFor({ timeout: 1500 }).then(() => check(`${size} 紙: 押したら全部出る`, true), () => check(`${size} 紙: 押したら全部出る`, false)); check(`${size} 紙: 押した時は、紙も開き終えた形になる`, await page.evaluate(() => getComputedStyle(document.querySelector('.nyo-slip-paper')).clipPath === 'none' && getComputedStyle(document.querySelector('.nyo-flap')).display === 'none')); await page.waitForTimeout(900); await shot('7-paper');
       const paper = await page.locator('[data-newyear-paper]').getAttribute('data-newyear-paper');
       const paperNo = await page.locator('[data-newyear-paper]').getAttribute('data-newyear-paper-no');
       check(`${size} ②紙の運勢と番号が保存と同じ`, paper === JSON.parse(first).fortune && paperNo === String(JSON.parse(first).no), `${paper} ${paperNo} / ${first}`);
