@@ -50,7 +50,9 @@ for(const [trackId,entry] of curved){
   const song=RHYTHM_SONGS.find(s=>s.songId===songId),step=grid.beatMs/((entry.confirmedTiming||entry.analyzedTiming||{}).subdivisionsPerBeat||4);// 1拍3つ割りの曲は、3つ割りの格子で見る
   for(const [difficulty,chart] of Object.entries(song.difficulties)){
     const notes=chart&&Array.isArray(chart.notes)?chart.notes:[];if(!notes.length)continue;
-    const on=notes.filter(n=>{const shift=rhythmBeatCurveAt(grid,n.timeMs);const q=(n.timeMs-shift-grid.zeroMs-zeroShift(n.timeMs))/step;return Math.abs(q-Math.round(q))*step<=20;}).length;
+    // 曲線は「格子の時刻」で引くので、ノーツの時刻から格子の時刻へ、答えが動かなくなるまで引き直す(大きくためる曲で1回の近似が外れる。±20ms・98% は同じ・2026-12-28)
+    const curveOf=ms=>{let s=0;for(let i=0;i<40;i++){const next=rhythmBeatCurveAt(grid,ms-zeroShift(ms)-s);if(Math.abs(next-s)<.01)return next;s=next;}return s;};
+    const on=notes.filter(n=>{const shift=curveOf(n.timeMs);const q=(n.timeMs-shift-grid.zeroMs-zeroShift(n.timeMs))/step;return Math.abs(q-Math.round(q))*step<=20;}).length;
     const flat=notes.filter(n=>{const q=(n.timeMs-grid.zeroMs)/step;return Math.abs(q-Math.round(q))*step<=20;}).length;
     ok(`${songId} ${difficulty}: ノーツが格子＋曲線のずれに乗る(98%以上)`,on>=notes.length*.98,`${on}/${notes.length}(曲線なしの格子なら ${flat})`);
   }

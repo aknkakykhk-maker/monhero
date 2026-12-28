@@ -1,0 +1,19 @@
+import sys
+def t(x):return '%d:%02d:%05.2f'%(x//3600,x%3600//60,x%60)
+H='''[Script Info]
+ScriptType: v4.00+
+PlayResX: 360
+PlayResY: 780
+
+[V4+ Styles]
+Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
+Style: a,WenQuanYi Zen Hei,17,&H00FFFFFF,&H00FFFFFF,&H00301000,&H80000000,1,0,0,0,100,100,0,0,1,2,0,8,8,8,150,1
+
+[Events]
+Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
+'''
+C={'km':(0,[(0.3,5,'原曲 MASTER Lv.27(案)'),(14.8,19,'歌の始まり(静か)'),(34.2,38,'息つぎの「ため」'),(42.5,47,'伴奏だけの盛り上がり'),(55,59,'2番目の歌'),(96,101,'ゆっくりになってサビへ'),(101,106,'サビ'),(126,130,'間奏'),(136.4,140,'2番'),(177,182,'ゆっくりになってサビへ'),(182,187,'2回目のサビ'),(208,214,'伴奏だけの大きな山'),(239.3,244,'静かな歌'),(266.5,271,'最後のサビ'),(290.4,295,'終わりの歌'),(299.3,306,'★ 5分以内の案は、ここ(4分59秒)で終わる'),(306.5,312,'最後の余韻')]),
+'sm':(0,[(0.3,5,'ショート版 MASTER Lv.28(案)'),(14.6,19,'歌の始まり(静か)'),(42.5,47,'伴奏だけの盛り上がり'),(54.3,58,'2番目の歌'),(95.5,100.5,'ゆっくりになってサビへ'),(100.7,105,'サビ'),(125.3,130,'最後の伴奏'),(144,149,'ゆっくり終わる')]),
+'kh':(172,[(172.3,176,'原曲 HELL Lv.38(案)'),(177,182,'ゆっくりになってサビへ'),(182.1,187,'2回目のサビ')]),
+'sh':(90,[(90.3,94,'ショート版 HELL Lv.39(案)'),(95.5,100.5,'ゆっくりになってサビへ'),(100.7,105,'サビ')])}
+for k,(o,L) in C.items():open(f'{sys.argv[1]}/v/{k}.ass','w').write(H+''.join(f'Dialogue: 0,{t(a-o)},{t(b-o)},a,,0,0,0,,{x}\n' for a,b,x in L))

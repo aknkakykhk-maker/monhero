@@ -8775,6 +8775,14 @@ songId `the_kiosk_beat`。元の音源(mp3)とジャケットは `tools/art-sour
 
 1番の掛け声まで残すB版。演奏開始の余白を2.1秒加え、132 BPM、最初の拍は2515ms。自動生成ではMASTERが200ノーツで、全難易度の密度が既存曲の下位5%を下回った。challengeFactor 1.20でMASTERが273ノーツになったが、最密4秒がEXPERTの25打を下回ったため、masterDensity 1.16で25打に合わせた。3案から選ばれたMASTER Lv.32・324ノーツを採用。HELLは空中と地上を行き来するvariant 1、SINGULARITYは「夜の街」と「激しい」を組み合わせる。
 
+### Kanon（kanon・kanon_short・2026-12-28）
+
+原曲(5分14秒・この曲だけ最後まで遊べる例外・台帳 r1226-386)と short ver.(2分33秒)。どちらも頭に無音を2.0秒足した。short は原曲を切った物ではなく別に書き出された音なので、拍は別々に測った。
+速さが 158〜169 BPM でゆれ、区切りごとに 120〜150 BPM まで遅くなるので、小節ごとの曲線 `warpPoints` と `alignFaces:true` を使う。34〜36秒に1拍ぶんの間が入って52〜54秒で戻る所は `splices` 2つ。
+場面は歌詞の時刻から人が決め(`scenesByHand`)、曲調は `pop`(`ballad` では EASY の42%が長押しになり、EXPERT が HARD より軽くなった)。全体を上げると HARD と EXPERT の差が無くなるので、
+MASTER・HELL だけ `chartIntensityByDifficulty` で上げた。3案から社長が MASTER 原曲 Lv.27・786ノーツ / short Lv.28・435ノーツを選んだ(台帳 r1226-385)。HELL は原曲が variant 0・short が variant 1、
+SINGULARITY は「切ない」と「静か」。作業の記録は `docs/progress/beat/kanon-2026-12-28/`。
+
 ## departure! の作り直し（2026-12-26・台帳 r1226-115）
 
 - 登録の速さが 156.25 BPM で、音(176 BPM)とずれていた。`departure` は 176 BPM・拍の頭 876ms、`departure_short` は 176 BPM・拍の頭 899ms で全難易度を作り直した

@@ -5,6 +5,7 @@
 // なぜ要るか: いつもの解析は、低い響き(ベース・太鼓の胴)の立ち上がりを、打った瞬間より 40〜80ms 遅い別の出だしとして拾う事がある。技の短い譜面は出だしの上にノーツを置くので、何も鳴っていない所を叩かせてしまう。
 //   ここでは低い所(200Hz より下)を除いた音の立ち上がりだけを出だしにする
 // --hot … 切り出してよい範囲(曲の盛り上がる所・ミリ秒)。所は、この中で「拍の頭から始まり、最後のノーツが小節の頭に来る」所だけから選ばれる
+// --timing 速さ,拍の頭(ミリ秒) … 速さがゆれる曲(Kanon)で、範囲の中だけの速さと、小節の頭の時刻を渡す。書かなければ、いつもの解析の値
 // --double … 遅い曲(BPM 120 より下)。16分の間が 125ms より空くと速い段の譜面が作れないので、倍の速さで数える
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
@@ -40,10 +41,11 @@ module.exports = { measure };
 if (require.main === module) {
   const song = opt('--song'), hot = opt('--hot').split(',').filter(Boolean).map((r) => r.split('-').map(Number));
   if (!/^\w+$/.test(song) || !hot.length || hot.some((r) => r.length !== 2 || !(r[1] - r[0] > 6000))) { console.error('使い方: --song <songId> --hot 始め-終わり[,…](ミリ秒・6秒より長く) [--double]'); process.exit(1); }
-  const name = song.replace(/_/g, '-'), x = JSON.parse(fs.readFileSync(at(`tools/mode/authoring/${name}-v3-audio.json`), 'utf8')), mul = A.includes('--double') ? 2 : 1, T = x.timing;
+  const name = song.replace(/_/g, '-'), x = JSON.parse(fs.readFileSync(at(`tools/mode/authoring/${name}-v3-audio.json`), 'utf8')), mul = A.includes('--double') ? 2 : 1, own = opt('--timing').split(',').map(Number),
+    T = own.length === 2 && own[0] > 0 && Number.isFinite(own[1]) ? { ...x.timing, bpm: own[0], beatZeroMs: own[1], gridMs: 15000 / own[0] } : x.timing, gridOf = (g) => T === x.timing ? g : (x.timing.beatZeroMs + g * x.timing.gridMs - T.beatZeroMs) / T.gridMs;
   if (T.triplet || T.subdivisionsPerBeat !== 4) { console.error('NG 16分で数えない曲は、この道具では作れない'); process.exit(1); }
   const onsets = measure(at(x.audio)), out = { schemaVersion: 1, analysisType: 'beat-quest-attack-onsets', audio: x.audio, audioSha256: x.audioSha256, durationMs: x.durationMs,
-    timing: { bpm: T.bpm * mul, beatZeroMs: T.beatZeroMs, gridMs: T.gridMs, beatsPerBar: T.beatsPerBar * mul }, hot, onsets, pitchCurve: x.pitchCurve.filter((c) => c.clarity >= 0.5).map(({ grid, clarity, height }) => ({ grid, clarity, height })) };
+    timing: { bpm: T.bpm * mul, beatZeroMs: T.beatZeroMs, gridMs: T.gridMs, beatsPerBar: T.beatsPerBar * mul }, hot, onsets, pitchCurve: x.pitchCurve.filter((c) => c.clarity >= 0.5).map(({ grid, clarity, height }) => ({ grid: Math.round(gridOf(grid) * 1000) / 1000, clarity, height })) };
   const g = T.gridMs, off = onsets.filter((o) => hot.some(([a, b]) => o.timeMs >= a && o.timeMs < b)).map((o) => { const d = (o.timeMs - T.beatZeroMs) / g; return [(d - Math.round(d)) * g, o.strength]; }), all = off.reduce((s, o) => s + o[1], 0);
   const file = opt('--out') || at(`tools/mode/beat-quest-beats/${name}-quest-v3-audio.json`);
   fs.writeFileSync(file, JSON.stringify(out).replace(/\{"timeMs"/g, '\n{"timeMs"') + '\n');

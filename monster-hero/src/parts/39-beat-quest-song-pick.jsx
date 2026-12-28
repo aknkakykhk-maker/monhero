@@ -5,8 +5,11 @@
 // ・音は「使う所」(約9秒)だけを取り寄せる(14-audio.jsx の prepareQuestClip)。技を選ぶ画面にいる間に次の1つを読み、演奏の始まりを待たせない。
 //   次がまだ読めていない・読めなかった時は、もう読めている所をもう一度使う(譜面の並びは変わる)。持つのは多くて2つ
 // ・1曲を通す遊び(ビートラッシュ)は、ここを通らない
-const BEAT_QUEST_SONG_OFF = Object.freeze(['4u_hitasura', 'bq_battle']); // 音の出だしが拍に合う所が少ない曲(合う割合 0.75 未満)。くじに入れない
-const BEAT_QUEST_SONG_POOL = Object.freeze(Object.keys(BEAT_QUEST_SONG_BEATS).filter((id) => !BEAT_QUEST_SONG_OFF.includes(id)));
+const BEAT_QUEST_SONG_OFF = Object.freeze(['4u_hitasura', 'bq_battle']); // 音の出だしが拍に合う所が少ない曲(合う割合 0.75 未満)。くじにも、ボスの最初の演奏にも使わない
+// 敵ごと・話ごとに決まっている曲としてだけ流す原曲(r1226-388 社長「ショートがあるやつはショートのみ」)。くじは short ver. を引く。ボス戦の最初の演奏は、今までどおり原曲
+const BEAT_QUEST_SONG_OWN = Object.freeze(['sweet_trap', 'midnight_studio', 'battle_5', 'light_player', 'hopes_and_dreams', 'sad_song', 'rpg', 'rebellion', 'glass_crown']);
+const BEAT_QUEST_SONG_READY = Object.freeze(Object.keys(BEAT_QUEST_SONG_BEATS).filter((id) => !BEAT_QUEST_SONG_OFF.includes(id))); // 流せる曲の全部(くじ+決まっている曲)
+const BEAT_QUEST_SONG_POOL = Object.freeze(BEAT_QUEST_SONG_READY.filter((id) => !BEAT_QUEST_SONG_OWN.includes(id)));
 
 const BEAT_QUEST_DRAW = { key: '', used: [], last: '', lastAt: '', next: null, spare: null, early: null }; // early … お話の間に先に取り寄せた1つ(beatQuestSongEarly)
 const beatQuestDrawKey = (b) => (b ? `${b.bossId}|${b.songId}|${b.run ? `${b.run.seed}|${b.run.step}` : ''}` : '');
@@ -22,8 +25,8 @@ const beatQuestKeptSecs = () => {
 const beatQuestDraw = (b, rnd = Math.random, thrift = false) => {
   const S = BEAT_QUEST_DRAW, key = beatQuestDrawKey(b); if (S.key !== key) { S.key = key; S.used = []; }
   // 置き場が「途中だけ」を返してくれない端末では、丸ごと届いた1曲の中で、流れる所だけを変える
-  const whole = typeof Audio_ === 'object' && Audio_ && typeof Audio_.questWholeSong === 'function' ? BEAT_QUEST_SONG_POOL.find((id) => beatQuestSongFile(id) === Audio_.questWholeSong()) : null;
-  const boss = b && b.foe && b.foe.kind === 'boss' && !S.used.length && !beatQuestPlayedYet(b) && BEAT_QUEST_SONG_POOL.includes(b.songId) ? b.songId : null;
+  const whole = typeof Audio_ === 'object' && Audio_ && typeof Audio_.questWholeSong === 'function' ? BEAT_QUEST_SONG_READY.find((id) => beatQuestSongFile(id) === Audio_.questWholeSong()) : null;
+  const boss = b && b.foe && b.foe.kind === 'boss' && !S.used.length && !beatQuestPlayedYet(b) && BEAT_QUEST_SONG_READY.includes(b.songId) ? b.songId : null;
   // お話の間に先に取り寄せた1つがあれば、それを使う(ボスの曲で始まる時は、次のくじまで取っておく)
   if (!boss && S.early) { const e = S.early; S.early = null; return { key, songId: e.songId, k: e.k, seed: e.seed }; }
   let songId = boss || whole, ks = null;
