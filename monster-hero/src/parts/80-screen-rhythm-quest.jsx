@@ -4253,7 +4253,7 @@ const BeatQuestRunResultBody = ({ st, story, firstMode, onMap, onGear }) => {
       <BeatQuestStorySaveWarning last={last} />
       <div className="mhbq-body overflow-y-auto">
         <div className="col l">
-        <div className={`stage${won && beatQuestPaleRun(b) ? ' paleback' /* 第2話: 草原に色が戻る */ : ''}`} aria-hidden="true" style={beatQuestStoryBattleBgStyle(b)}>
+        <div className={`stage${won && beatQuestPaleRun(b) ? ' paleback' /* 第2話: 草原に色が戻る */ : ''}`} aria-hidden="true" style={beatQuestStoryBattleBgStyle(b, true)}>
           {fought.map((m, i) => (
             <span key={i} className="mon" style={{ '--d': `${i * 120}ms` }}>
               {typeof BeatQuestSceneArt === 'function' ? <BeatQuestSceneArt m={m} className="art" /> : <img className="art" src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />}

@@ -167,7 +167,7 @@ const beatQuestBoutNumSpot = ({ W, H, w, h, seats, me, to, out, at, keep, ko = f
   }
   return best;
 };
-const beatQuestBoutBg = (b) => { const s = beatQuestStoryBattleBgStyle(b, true), m = s && /url\("([^"]+)"\)/.exec(s['--bq-ch2-battle-bg']); return m ? m[1] : 'images/ui/beat-quest-battle/battle-bg.png'; };
+const beatQuestBoutBg = (b) => { const s = beatQuestStoryBattleBgStyle(b), m = s && /url\("([^"]+)"\)/.exec(s['--bq-ch2-battle-bg']); return m ? m[1] : 'images/ui/beat-quest-battle/battle-bg.png'; };
 // 舞台の背景の置き場所。背の高い物(かかしの帽子・風車・塔)が、立っているモンスターの頭から生えて見えないように、2体のあいだか、だれもいない所へ寄せる(窓口 2026-12-28)
 //   [物のまん中(絵の幅を1), 横画面で置く所, 縦画面で置く所(どちらも画面の幅を1。null = 寄せない), 横画面の拡大]。横画面は絵の横に余りが無いので、足もとを動かさずに少し大きくして余りを作る
 const BEAT_QUEST_BOUT_BG_AT = Object.freeze({

@@ -97,7 +97,7 @@ const BeatQuestFxGate = ({ b, skip = false, children }) => {
     return () => cancelAnimationFrame(id); }, []);
   // 場面の始めから終わりまでの、コマの間隔を数える(比べている端末だけ)
   React.useEffect(() => { if (!BEAT_QUEST_FX_TRIAL.on || skip) return undefined; const r = { n: 0, ms: 0, late: 0, max: 0 }; let last = 0, id = 0; const f = (t) => { if (last) { const d = t - last; if (d < 2000) { r.n += 1; r.ms += d; r.max = Math.max(r.max, d); if (d > 34) r.late += 1; } } last = t; id = requestAnimationFrame(f); }; id = requestAnimationFrame(f); return () => { cancelAnimationFrame(id); BEAT_QUEST_FX_TRIAL.add(kind, r); }; }, []);
-  return <>{under && bout ? <BeatQuestBoutStill b={b}/> : under ? <div className="mhqs mhqs-ally bqp bqx-gate" aria-hidden="true" style={beatQuestStoryBattleBgStyle(b, true)}><div className="shake"><i className="field-bg"/></div></div> : null}{go ? children : null}</>;
+  return <>{under && bout ? <BeatQuestBoutStill b={b}/> : under ? <div className="mhqs mhqs-ally bqp bqx-gate" aria-hidden="true" style={beatQuestStoryBattleBgStyle(b)}><div className="shake"><i className="field-bg"/></div></div> : null}{go ? children : null}</>;
 };
 // 数の札。戦いの画面の左上に出す。「4回ずつ」= 直前の場面を 前・新・背景なし の順に12回くり返す(戦いは進まない)。味方の技は、いつも見せ場の形で比べる
 const BeatQuestFxTrialPanel = ({ canLoop, onLoop }) => {

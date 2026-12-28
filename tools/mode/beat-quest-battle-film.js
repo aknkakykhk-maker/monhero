@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ビートクエスト: 戦いの1手の演出を、30コマ/秒で1コマずつ撮って、音つきの動画にする(時計を止めて1コマずつ進めるので、検査機の描く速さに左右されない)。
-//   node tools/mode/beat-quest-battle-film.js --out <フォルダ> [--size 390x844] [--scenes foe1,foeall] [--rotate] [--ep 5] [--tag now] [--reduce] [--len short|none] [--rate 0.55]
+//   node tools/mode/beat-quest-battle-film.js --out <フォルダ> [--size 390x844] [--scenes foe1,foeall] [--rotate] [--ep 5] [--tag now] [--reduce] [--len short|none] [--rate 0.55] [--pale]
 //   --first-volume … --bgm の曲を、最初の音量(曲38・効果音34)の比べで入れる(--real と一緒に使うと、遊ぶ人が最初に聞く大きさ)
 //   --rate … foe1・foeall の成績(0.95 = 金色のシールドと「GREAT GUARD!」・0.7 = 水色・0.3 = 割れる)
 //   場面: foe1 1体が受ける / foeall 全員が受ける / fall1・fallall・falllose 仲間が1体・2体・全員倒れる / brace 大技を受け止める(--ep 7) / idle 何もしない(敵の番)/ rest ガッツをためる / heal 回復のわざ / hit 味方の攻撃 / win 手下をたおす / boss ボスをたおす / burn 敵の番の終わりに倒れる
@@ -15,6 +15,7 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, has, coach, fre
   if (flag('--live-css')) await ev((css) => { const put = () => document.querySelectorAll('style').forEach((x) => { if (x.textContent.includes(BEAT_QUEST_LIFE_CSS)) x.textContent = x.textContent.replace(BEAT_QUEST_LIFE_CSS, () => css); }); new MutationObserver(put).observe(document.body, { childList: true, subtree: true }); put(); }, fs.readFileSync(path.join(G, 'src/parts/39-beat-quest-life-plate.jsx'), 'utf8').split('const BEAT_QUEST_LIFE_CSS = `')[1].split('`;')[0]);
   if (flag('--reduce')) await page.emulateMedia({ reducedMotion: 'reduce' });
   if (LEN) await ev((v) => { BEAT_QUEST_FX_LEN.pick = () => v; }, LEN);
+  if (flag('--pale')) await ev(() => Object.defineProperty(BEAT_QUEST_PALE, 'now', { get: () => { const b = BEAT_QUEST_STORE.get().battle; return !(b && b.over === 'win'); }, set: () => {} })); // 第2話をまだ終えていない形(--ep 2)
   await ev(() => {
     const real = performance.now.bind(performance), raf = window.requestAnimationFrame.bind(window), F = window.__film = { on: false, t: 0, q: [], se: [], bgm: [], seen: new Map(), timers: [] };
     performance.now = () => (F.on ? F.t : real()); window.requestAnimationFrame = (f) => (F.on ? F.q.push(f) : raf(f)); const st = window.setTimeout.bind(window), ct = window.clearTimeout.bind(window); F.real = (ms) => new Promise((r) => st(r, ms));

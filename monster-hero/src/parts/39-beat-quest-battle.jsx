@@ -28,15 +28,15 @@ const BEAT_QUEST_STORY_DIM_LIGHT = 'radial-gradient(34% 30% at 57% 40%,#ffb45c3d
 //   now … この端末で、まだ第2話を終えていない(物語の記録を読む・書くたびに beatQuestArmReachNote が覚え直す)/ seed … 色の抜けたまま始めた戦い。勝って記録が書かれた後も、最後の1撃の舞台と結果の画面が「この戦いで色が戻った」と分かるように覚える
 const BEAT_QUEST_PALE = { story: 2, src: 'images/ui/beat-quest-battle/battle-bg-pale.webp', now: false, seed: null };
 const beatQuestPaleRun = (b) => { const run = b && b.run; return !!(run && run.story === BEAT_QUEST_PALE.story && !run.train && !run.cond && run.seed !== undefined && run.seed === BEAT_QUEST_PALE.seed); };
-// hold … 最後の1撃の舞台(勝ちが決まった後も、舞台が終わるまでは色を戻さない)
-const beatQuestPaleOf = (b, hold) => {
+// back … 結果の画面だけ true(ここで色が戻る)。最後の1撃の舞台・経験値の場面は、勝ちが決まった後も色が抜けたまま
+const beatQuestPaleOf = (b, back) => {
   const run = b && b.run; if (!run || run.story !== BEAT_QUEST_PALE.story || run.train || run.cond) return false;
   const won = b.over === 'win' && !!b.foe && b.foe.kind === 'boss'; if (BEAT_QUEST_PALE.now && !won && run.seed !== undefined) BEAT_QUEST_PALE.seed = run.seed;
-  return won ? !!hold && beatQuestPaleRun(b) : BEAT_QUEST_PALE.now || beatQuestPaleRun(b);
+  return won ? !back && beatQuestPaleRun(b) : BEAT_QUEST_PALE.now || beatQuestPaleRun(b);
 };
-const beatQuestStoryBattleBgStyle = (b, hold = false) => {
+const beatQuestStoryBattleBgStyle = (b, back = false) => {
   const run = b?.run;
-  if (beatQuestPaleOf(b, hold)) return { '--bq-ch2-battle-bg': `url("${BEAT_QUEST_PALE.src}")` };
+  if (beatQuestPaleOf(b, back)) return { '--bq-ch2-battle-bg': `url("${BEAT_QUEST_PALE.src}")` };
   if (!Number.isInteger(run?.story) || run.train || run.cond || typeof STORY_SCENE_IMAGES === 'undefined') return undefined;
   // 第4章以降は台本の山場の場所で3戦。仮絵を差し替える時も物語側の対応表だけを直す。
   const place = run.story >= 31 ? beatQuestStoryEpisode(run.story)?.boss?.[0]?.bg : null;
@@ -713,7 +713,7 @@ const BeatQuestScene = ({ b, onDone }) => {
   const label = last.k === 'foe' ? `${b.foe.name}の「${last.tech}」` : `${who ? who.name || beatQuestMonName(who.sp) : ''}の「${last.tech}」`;
   const sup = last.k === 'ally' && last.crit && last.superCrit === true;
   return (
-    <div ref={rootRef} data-beat-quest-scene={last.k} data-bq-floriel-scene={floriel?.key} data-bq-floriel-armed-ready={armedReady || undefined} data-beat-quest-scene-big={big ? '1' : undefined} data-beat-quest-scene-ko={ko ? '1' : undefined} className={`mhqs mhqs-${last.k}${big ? ' big' : ''}${ko ? ' ko' : ''}${last.crit && last.k === 'ally' ? ' bqcrit' : ''}${last.crit && last.superCrit === true && last.k === 'ally' ? ' bqsuper' : ''}${polish ? ' bqp' : ''}${fxKit ? ' bqx' : ''}`} style={{ '--amp': amp, '--bqp-n': String(Math.abs(shown || 0)).length, '--bqp-out': `${Math.max(0, sceneMs * spd - 200)}ms`, ...beatQuestStoryBattleBgStyle(b, true) }} onClick={() => { if (!hold.due()) finish(); }}>
+    <div ref={rootRef} data-beat-quest-scene={last.k} data-bq-floriel-scene={floriel?.key} data-bq-floriel-armed-ready={armedReady || undefined} data-beat-quest-scene-big={big ? '1' : undefined} data-beat-quest-scene-ko={ko ? '1' : undefined} className={`mhqs mhqs-${last.k}${big ? ' big' : ''}${ko ? ' ko' : ''}${last.crit && last.k === 'ally' ? ' bqcrit' : ''}${last.crit && last.superCrit === true && last.k === 'ally' ? ' bqsuper' : ''}${polish ? ' bqp' : ''}${fxKit ? ' bqx' : ''}`} style={{ '--amp': amp, '--bqp-n': String(Math.abs(shown || 0)).length, '--bqp-out': `${Math.max(0, sceneMs * spd - 200)}ms`, ...beatQuestStoryBattleBgStyle(b) }} onClick={() => { if (!hold.due()) finish(); }}>
       {/* 揺れるのは戦場の絵(.shake)だけ。題の帯・数字・ライフ・クリティカルの文字は .ui に置いて揺らさない(r1218-002) */}
       <div className="shake">
         <i className="field-bg" aria-hidden="true" />
