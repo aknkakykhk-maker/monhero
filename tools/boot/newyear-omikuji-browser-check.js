@@ -1,0 +1,100 @@
+#!/usr/bin/env node
+// お正月イベント(1/1 0:00〜1/8 3:59)のお話 → おみくじ → バフの表 → HOME の帯 を、本物の画面で通しで確かめる(2026-12-28)。
+//   node tools/boot/newyear-omikuji-browser-check.js            … 縦390・横844・縦320 を同時に
+//   SHOT_DIR=<置き場> [SIZES=tate,yoko,s320] [SCALE=2] [FORTUNE=daikichi] … 写真も残す(FORTUNE は、その運勢が出るまで乱数を固定)
+// 見るもの: ①お話が自動で流れ、飛ばしても引ける ②結果は紙が開く前に保存されている ③バフの表が6行・画面からはみ出さない
+//   ④開き直しても同じ結果で、もう引けない・お話もくり返さない ⑤帯から見返せる ⑥1/8 4:00 を過ぎたら帯が消え、保存は残る ⑦12/31 は何も出ない
+// 外の網は全部切る(本番のサーバーには何も送らない)
+const http = require('http'), path = require('path'), fs = require('fs');
+const seeds = require('./quiet-boot-seed'), { passBoot } = require('./pass-boot');
+const ROOT = path.resolve(__dirname, '..', '..'), DIR = process.env.SHOT_DIR || '', KEY = 'mh_newyear_2027_v1';
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.svg': 'image/svg+xml' };
+const SIZES = { tate: [390, 844], yoko: [844, 390], s320: [320, 568] };
+let bad = 0;
+const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${ok || detail === '' ? '' : ` — ${detail}`}`); if (!ok) bad++; };
+(async () => {
+  const { chromium } = require('playwright');
+  const server = http.createServer((req, res) => {
+    const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
+    if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
+  });
+  await new Promise((r) => server.listen(0, r));
+  const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  if (DIR) fs.mkdirSync(DIR, { recursive: true });
+  const one = async (size) => {
+    const [w, h] = SIZES[size];
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, deviceScaleFactor: Number(process.env.SCALE || 1), serviceWorkers: 'block' });
+    await ctx.route((u) => u.hostname !== 'localhost', (r) => r.abort());
+    await ctx.addInitScript(() => {
+      const iso = localStorage.getItem('__at') || '2027-01-01T09:00:00+09:00', off = Date.parse(iso) - Date.now(), RD = Date;
+      window.Date = class extends RD { constructor(...a) { if (a.length) super(...a); else super(RD.now() + off); } static now() { return RD.now() + off; } };
+      if (localStorage.getItem('__ready')) return;
+      localStorage.setItem('__ready', '1');
+      const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+      put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', 'Mocchi'); put('mh_assistant_selected_v1', 'mua'); put('mh_gold', 1234567);
+      ['mh_onboarded', 'mh_intro_done', 'mh_tutorial_seen_v1', 'mh_battle_tutorial_seen_v1', 'mh_battle_tutorial_guide_shown_v1', 'mh_masu_migrated', 'mh_first_battle_done_v1', 'mh_rhythm_tutorial_seen_v1'].forEach((k) => put(k, true));
+      put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Mocchi']);
+    });
+    // 種は毎回「見た」を書き直すので、1回目の起動だけに効かせる(お正月のお話だけは見ていない事にする)
+    const once = (s) => ({ content: `if(!localStorage.getItem('__seeded')){${s.content}}` });
+    await ctx.addInitScript(once(seeds.eventStorySeed({ except: ['newyear_2027'] })));
+    await ctx.addInitScript(once(seeds.oneTimeNoticeSeed())); await ctx.addInitScript(once(seeds.updateNoticeSeed()));
+    await ctx.addInitScript(() => localStorage.setItem('__seeded', '1'));
+    const page = await ctx.newPage(), errors = [];
+    page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
+    const shot = async (name) => { if (DIR) await page.screenshot({ path: path.join(DIR, `${size}-${name}.jpg`), type: 'jpeg', quality: 88 }); };
+    const saved = () => page.evaluate((k) => localStorage.getItem(k), KEY);
+    const boot = async () => { await page.goto(`http://localhost:${server.address().port}/monster-hero/index.html`, { waitUntil: 'commit' }); await passBoot(page, { timeout: 90000 }); };
+    // 画面の外へ出た・枠で切れた字が無いか
+    const fit = (sel) => page.evaluate((s) => { const root = document.querySelector(s); if (!root) return ['無い']; const W = innerWidth, H = innerHeight, out = [];
+      for (const e of root.querySelectorAll('button,p,strong,span,em,h2,b,dd,dt,small')) { const r = e.getBoundingClientRect(); if (!r.width || !(e.textContent || '').trim()) continue;
+        if (r.left < -1 || r.right > W + 1) out.push(`横: ${e.textContent.slice(0, 14)}`); else if (!e.closest('.nyo-buffs') && (r.top < -1 || r.bottom > H + 1)) out.push(`縦: ${e.textContent.slice(0, 14)}`);
+        if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible') out.push(`切れ: ${e.textContent.slice(0, 14)}`); } return [...new Set(out)].slice(0, 4); }, sel);
+    const fitOk = async (name, sel) => { const r = await fit(sel); check(`${size} ${name}: 字がはみ出さない`, r.length === 0, r.join(' / ')); };
+    try {
+      await boot();
+      await page.locator('[data-event-story="newyear_2027"]').waitFor({ timeout: 40000 }).then(() => check(`${size} ①お話が自動で流れる`, true), () => check(`${size} ①お話が自動で流れる`, false));
+      await page.waitForTimeout(2600); await shot('1-story');
+      check(`${size} お話のあいだは、まだ引いていない`, (await saved()) === null);
+      await page.getByRole('button', { name: 'スキップ' }).first().click();
+      const nyo = (p) => page.locator(`[data-newyear-omikuji="${p}"]`);
+      await nyo('ask').waitFor({ timeout: 8000 }); await page.waitForTimeout(500); await shot('2-ask'); await fitOk('選ぶ所', '[data-newyear-omikuji]');
+      for (const n of [2, 0]) { await page.locator(`[data-newyear-option="${n}"]`).click(); await nyo('react').waitFor(); if (n === 2) { await page.waitForTimeout(300); await shot('3-react'); } await page.locator('[data-newyear-line]').click(); }
+      await nyo('box').waitFor(); await shot('4-box');
+      if (process.env.FORTUNE) await page.evaluate((id) => { const i = ['daikyo', 'kyo', 'suekichi', 'shokichi', 'chukichi', 'kichi', 'daikichi'].indexOf(id); const v = [.03, .1, .25, .5, .75, .9, .97][i]; Math.random = () => v; }, process.env.FORTUNE);
+      check(`${size} ②振る前は保存が無い`, (await saved()) === null);
+      await page.locator('[data-newyear-shake]').click(); await nyo('shake').waitFor(); await page.waitForTimeout(300); await shot('5-shake');
+      await nyo('stick').waitFor({ timeout: 6000 }); const first = await saved();
+      check(`${size} ②紙が開く前に保存されている`, !!first && !!JSON.parse(first).fortune, first);
+      await page.waitForTimeout(1100); await shot('6-stick');
+      await nyo('paper').waitFor({ timeout: 6000 }); await page.waitForTimeout(1000); await shot('7-paper'); await fitOk('運勢の紙', '[data-newyear-omikuji]');
+      const paper = await page.locator('[data-newyear-paper]').getAttribute('data-newyear-paper');
+      check(`${size} ②紙の運勢と保存が同じ`, paper === JSON.parse(first).fortune, `${paper} / ${first}`);
+      await page.locator('[data-newyear-next]').click(); await nyo('buffs').waitFor(); await page.waitForTimeout(400); await shot('8-buffs');
+      check(`${size} ③バフは6行`, (await page.locator('[data-newyear-buff]').count()) === 6); await fitOk('バフの表', '[data-newyear-omikuji]');
+      await page.locator('[data-newyear-next]').click(); await nyo('talk').waitFor(); await page.waitForTimeout(400); await shot('9-talk');
+      for (let i = 0; i < 14 && await nyo('talk').count(); i++) { await fitOk(`締め${i + 1}`, '.nyo-say'); if (i === 5) await shot('10-closing'); await page.locator('[data-newyear-line]').click(); await page.waitForTimeout(120); }
+      check(`${size} 締めのあとは HOME`, (await page.locator('[data-newyear-omikuji]').count()) === 0);
+      await page.waitForTimeout(1500);
+      const band = page.locator(`[data-home-newyear="${paper}"]`); check(`${size} ⑤HOME の帯に運勢が出る`, (await band.count()) === 1); await shot('11-home');
+      await band.click(); await nyo('view').waitFor({ timeout: 5000 }); check(`${size} ⑤帯から見返せる(引く画面ではない)`, true); await page.locator('[data-newyear-next]').click();
+      // ④ 開き直し
+      await boot(); await page.locator(`[data-home-newyear="${paper}"]`).waitFor({ timeout: 40000 }); await page.waitForTimeout(3000);
+      check(`${size} ④開き直しても同じ結果・お話は流れない`, (await saved()) === first && (await page.locator('[data-event-story="newyear_2027"]').count()) === 0);
+      if (size === 'tate') {
+        await page.evaluate(() => localStorage.setItem('__at', '2027-01-08T04:00:30+09:00'));
+        await boot(); await page.locator('.mh-home-scene').waitFor({ timeout: 40000 }); await page.waitForTimeout(2500);
+        check('⑥1/8 4:00 を過ぎたら帯が消え、保存は残る', (await page.locator('[data-home-newyear]').count()) === 0 && (await saved()) === first);
+        await page.evaluate((k) => { localStorage.setItem('__at', '2026-12-31T23:50:00+09:00'); localStorage.removeItem(k); }, KEY);
+        await boot(); await page.locator('.mh-home-scene').waitFor({ timeout: 40000 }); await page.waitForTimeout(2500);
+        check('⑦12/31 は帯もお話も出ない', (await page.locator('[data-home-newyear],[data-event-story="newyear_2027"]').count()) === 0);
+      }
+      check(`${size} 画面のエラーが無い`, errors.length === 0, errors.join(' / '));
+    } catch (e) { check(`${size} 通しで動く`, false, String(e.message).slice(0, 400)); await shot('99-stop').catch(() => {}); }
+    finally { await ctx.close(); }
+  };
+  await Promise.all((process.env.SIZES || 'tate,yoko,s320').split(',').map(one));
+  await browser.close(); server.closeAllConnections(); server.close();
+  console.log(bad ? `NG ${bad}件` : 'お正月のおみくじの通しは全部 OK'); process.exitCode = bad ? 1 : 0;
+})();

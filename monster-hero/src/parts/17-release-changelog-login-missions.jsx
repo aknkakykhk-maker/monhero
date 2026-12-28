@@ -324,6 +324,10 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   // ヘルプの説明を開始の 11/30 0:00 まで出さず(イベントの開幕 11/28 10:00 より遅い・r1126-063)、12/31 4:00 に下げる。見るたびに数え直す(読み込み時に決めない)
   // お正月のタイトルとホームの絵の期間(1/1 0:00〜1/8 3:59・r1226-127)だけ真。ヘルプの説明をこの間だけ出す。期間は 13-bgm-and-rhythm-settings.jsx の NEWYEAR_ART_FROM〜UNTIL
   get newyearArtLive() { try { return newyearArtOpenAt(Date.now()); } catch (e) { return false; } },
+  // お正月イベントのおみくじ(17-newyear-omikuji-core.jsx)。1/1 0:00 から真(終わったあとも回想・お知らせのために真のまま。引ける期間は newyearOpenAt)。見るたびに時刻で決める
+  get newyearOmikuji() { return Date.now() >= Date.parse(NEWYEAR_2027.startAt); },
+  // その期間だけ真(ヘルプの頁)
+  get newyearOmikujiLive() { return newyearOpenAt(); },
   get rhythmXmasBoost() { try { const c = typeof rhythmEventPointCampaignAt === 'function' ? rhythmEventPointCampaignAt(Date.now()) : null; return !!c && c.id === 'xmas_2026'; } catch (e) { return false; } }, rhythmGrandOpenTeaser:RHYTHM_GRAND_OPEN_TEASER_RELEASE, rhythmMulti:RHYTHM_MULTI_PUBLIC_RELEASE, friends:FRIENDS_PUBLIC_RELEASE, raidJackRhythm: RAID_JACK_RHYTHM_PUBLIC_RELEASE, get raidJack() { try { return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT); } catch (e) { return false; } }, get raidJackLive() { try { return RAID_JACK_PUBLIC_RELEASE === true && Date.now() >= Date.parse(RAID_JACK_START_AT) && Date.now() < Date.parse(RAID_JACK_END_AT); } catch (e) { return false; } }, get halloweenNightLive() { try { const from = typeof HALLOWEEN_NIGHT_START_AT === 'string' ? HALLOWEEN_NIGHT_START_AT : '2026-10-04T08:00:00+09:00'; const until = typeof HALLOWEEN_NIGHT_END_AT === 'string' ? HALLOWEEN_NIGHT_END_AT : '2026-11-01T04:00:00+09:00'; return Date.now() >= Date.parse(from) && Date.now() < Date.parse(until); } catch (e) { return false; } }, get xmasBattleBonus() { try { if (typeof xmasBattleBonusRateAt === 'function') return xmasBattleBonusRateAt(Date.now()) > 1; } catch (e) { /* まだ読めない */ } return xmasEventPeriodNow(); }, get raidXmas() { try { return Date.now() >= Date.parse(RAID_XMAS_START_AT); } catch (e) { return false; } }, get xmasEnded() { try { return Date.now() >= Date.parse(RAID_XMAS_END_AT); } catch (e) { return false; } }, get xmasStoryPrologue() { try { return Date.now() >= Date.parse(XMAS_STORY_PROLOGUE_OPEN_AT); } catch (e) { return false; } }, get xmasCostume() { try { return Date.now() >= Date.parse(XMAS_COSTUME_START_AT); } catch (e) { return false; } }, get cardXmasBonus() { try { if (typeof cardEventBonusOn === 'function') return cardEventBonusOn() === true; } catch (e) { /* まだ読めない */ } return xmasEventPeriodNow(); }, quickRhythmLink:QUICK_RHYTHM_LINK_PUBLIC_RELEASE, rhythmCanvasNotes:RHYTHM_CANVAS_NOTES_PUBLIC_RELEASE, rhythmTotalRanking:RHYTHM_TOTAL_RANKING_PUBLIC_RELEASE, rhythmWeeklyRanking:RHYTHM_WEEKLY_RANKING_PUBLIC_RELEASE, rhythmEventPoints:RHYTHM_EVENT_POINTS_PUBLIC_RELEASE };
 // releaseFlag = そのフラグが立つまで出さない。unreleasedFlag = そのフラグが立ったら出さない。
 // 逆向きの名札が要るのは「準備中です」の案内で、公開したあとも残っていると
@@ -1054,13 +1058,15 @@ const gainAssistantBond = (state, actionKey, now = Date.now(), amount = null) =>
   const dailyTotal = sameDay ? cur.dailyTotal : 0;
   if (!action) return { changed: false, state: { ...cur, day, daily, dailyTotal }, gained: 0 };
   const used = Math.max(0, Math.floor(Number(daily[actionKey]) || 0));
-  const totalMax = (typeof ASSISTANT_BOND_DAILY_MAX !== 'undefined' && ASSISTANT_BOND_DAILY_MAX) || 30;
+  // お正月のおみくじ(引いた人だけ・期間中だけ)は、1回の量と1日の上限を同じ倍にする。ふだんは 1
+  const rate = typeof newyearRateAt === 'function' ? newyearRateAt('bond', now) : 1;
+  const totalMax = Math.round(((typeof ASSISTANT_BOND_DAILY_MAX !== 'undefined' && ASSISTANT_BOND_DAILY_MAX) || 30) * rate);
   // 「1回ぶん」「その行動の1日ぶん」「1日の合計」の3つのうち、いちばん小さいところで止める
   const base = Math.max(0, Math.floor(Number(action.amount) || 0));
   const once = Number.isFinite(amount) ? Math.min(Math.max(0, Math.floor(amount)), base) : base;
   const gain = Math.min(
-    once,
-    Math.max(0, Math.floor(Number(action.dailyMax) || 0) - used),
+    Math.round(once * rate),
+    Math.max(0, Math.round(Math.floor(Number(action.dailyMax) || 0) * rate) - used),
     Math.max(0, totalMax - dailyTotal),
   );
   if (gain <= 0) return { changed: !sameDay, state: { ...cur, day, daily, dailyTotal }, gained: 0 };

@@ -930,7 +930,7 @@ const assistantLifeItemDesc = (item) => {
   const info = assistantLifeItemInfo(k.kind);
   // 数は贈る窓と同じ数え方(2人に3回・1人に3回は別々。同じ道具はどちらに贈っても1日1回・56-assistant-life-gifts.jsx)
   const solo = typeof assistantLifeSoloOn === 'function' && assistantLifeSoloOn();
-  return `${k.what.split('。')[0]}。「🏡 助手ライフ」で2人に贈ると、友情 +${info.peerAmt}・仲良し度 +${info.playerAmt}ずつ${k.kind === 'cheki' ? '・思い出の写真1枚' : ''}(好みで増減)。${solo ? `1人にも贈れて、仲良し度 +${info.playerAmt}。` : ''}同じ道具は1日1回、${solo ? '2人に3回・1人に3回まで' : '合わせて3回まで'}。`;
+  return `${k.what.split('。')[0]}。「🏡 助手ライフ」で2人に贈ると、友情 +${newyearShownGain(info.peerAmt, 'peer')}・仲良し度 +${newyearShownGain(info.playerAmt)}ずつ${k.kind === 'cheki' ? '・思い出の写真1枚' : ''}(好みで増減)。${solo ? `1人にも贈れて、仲良し度 +${newyearShownGain(info.playerAmt)}。` : ''}同じ道具は1日1回、${solo ? '2人に3回・1人に3回まで' : '合わせて3回まで'}。`;
 };
 // 道具を渡すとよさそうな2人の印(もうすぐ友情Lv が上がる/言い合いのあと)
 const assistantLifePairHint = (peerSt, life, a, b) => {

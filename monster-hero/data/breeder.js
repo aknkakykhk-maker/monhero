@@ -112,7 +112,11 @@ const STORY_BG_BQ4_CHAINS = "images/story-bg/bq4_bg_chains.webp?v=bfa2609037a1";
 const STORY_BG_BQ4_GALLERY = "images/story-bg/bq4_bg_gallery.webp?v=ceb1dfb54c46";
 const STORY_BG_BQ4_BELL = "images/story-bg/bq4_bg_bell.webp?v=2a5e4e1c9e0b";
 const STORY_BG_BQ4_OUTLOOK = "images/story-bg/bq4_bg_outlook.webp?v=07ea6a71e45b";
+// お正月イベント(2027)のお話の背景。神社の絵(参道・おみくじ)が届くまでは、ホームのお正月の絵で代える。_tate は縦の画面
 const STORY_SCENE_IMAGES = Object.freeze({
+  newyear_plaza: 'data/images/home-background-newyear-wide.jpg', newyear_plaza_tate: 'data/images/home-background-newyear.jpg',
+  newyear_approach: 'data/images/home-background-newyear-wide.jpg', newyear_approach_tate: 'data/images/home-background-newyear.jpg',
+  newyear_omikuji: 'data/images/home-background-newyear-wide.jpg', newyear_omikuji_tate: 'data/images/home-background-newyear.jpg',
   bq0_town_morning: STORY_BG_BQ0_TOWN_MORNING,
   bq0_bell_tower: STORY_BG_BQ0_BELL_TOWER,
   bq0_mua_room: STORY_BG_BQ0_MUA_ROOM,

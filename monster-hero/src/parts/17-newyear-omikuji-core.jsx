@@ -10,7 +10,7 @@ const NEWYEAR_2027 = Object.freeze({
 });
 const NEWYEAR_STORY_ID = 'newyear_2027'; // お話(data/assistants.js の EVENT_REPLAYS)の id
 // 弱い順。weight … 出やすさ(合計100)。beat … ビートPと曲で遠征にたまる周 / card … カードのごほうび / battle … バトルの経験値とダイヤ /
-//   bond … 助手との仲良し度 / peer … 助手どうしの友情 / cut … ミッションの回数を減らす割合(%) / prize … ミッションのごほうび(%)
+//   bond … 助手との仲良し度 / peer … 助手どうしの友情 / cut … ミッションの回数が少なくなる割合(%) / prize … ミッションのごほうび(%)
 const NEWYEAR_FORTUNES = Object.freeze([
   { id: 'daikyo',   name: '大凶', weight: 6,  beat: 4,   card: 1.35, battle: 1.35, bond: 1.5,  peer: 1.5,  cut: 10, prize: 110 },
   { id: 'kyo',      name: '凶',   weight: 11, beat: 4.3, card: 1.4,  battle: 1.4,  bond: 1.6,  peer: 1.6,  cut: 13, prize: 113 },
@@ -87,6 +87,8 @@ const useNewyear = () => {
 // ---- いまの倍(期間の外・引いていない時は 1) ----
 const newyearFortuneAt = (nowMs = Date.now()) => (newyearSaved && newyearOpenAt(nowMs) ? newyearFortuneOf(newyearSaved.fortune) : null);
 const newyearRateAt = (kind, nowMs = Date.now()) => { const f = newyearFortuneAt(nowMs); const v = f ? Number(f[kind]) : 1; return Number.isFinite(v) && v > 1 ? v : 1; };
+// 「仲良し度 +40」のように画面に出す量。本当に増える量(1回の量 × 運勢)とそろえる。kind … 'bond'(仲良し度)/ 'peer'(友情)
+const newyearShownGain = (n, kind = 'bond') => (Number.isFinite(n) ? Math.round(n * newyearRateAt(kind)) : n);
 // モンヒロビート: 今あるキャンペーンと同じ形で返す(data/rhythm-event.js の rhythmEventPointCampaignAt が、ほかのキャンペーンが無い時に使う)
 //   loopScale は、曲1曲で遠征にたまる周の倍(ふだん2倍 × 運勢)
 const newyearBeatCampaignAt = (nowMs = Date.now()) => {

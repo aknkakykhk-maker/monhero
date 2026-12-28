@@ -189,7 +189,9 @@ const raidXmasChainStep = (chain, attacks, downed = false) => {
 //    プロのランぶんのクイック周回の周回数。今ある倍率(難易度・クイック・プロなど)とは掛け算で重ねる(カードと同じ「A 掛け算」)。
 //  ・スコア・ランキングの送信・自己ベスト・スキップチケット・レイド・モンヒロビートの周回(ビートの5倍の側)には掛けない。
 const XMAS_BATTLE_BONUS_RATE = 1.5;
-const xmasBattleBonusRateAt = (nowMs) => (raidXmasWindowAt(nowMs) === 'open' ? XMAS_BATTLE_BONUS_RATE : 1);
+//  ・クリスマスのあとは、お正月のおみくじの倍(17-newyear-omikuji-core.jsx・1/1〜1/8・引いた人だけ)も同じ道で掛かる。期間は重ならない
+const xmasBattleBonusRateAt = (nowMs) => (raidXmasWindowAt(nowMs) === 'open' ? XMAS_BATTLE_BONUS_RATE : typeof newyearRateAt === 'function' ? newyearRateAt('battle', nowMs) : 1);
+const battleBonusEventName = (nowMs = Date.now()) => (nowMs < Date.parse('2027-01-01T00:00:00+09:00') ? 'クリスマスイベント' : 'お正月イベント');
 
 // ---- ひとりで進める物語(イベントページの「物語」タブ・台帳 r1126-006) ----
 //  ・話はイベントページから選んで読む。自動では流さない(社長 2026-11-25)。開いた話はいつでも読み返せる

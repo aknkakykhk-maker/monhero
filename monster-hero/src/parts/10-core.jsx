@@ -669,6 +669,8 @@ const EVENT_REPLAY_RELEASE_FLAGS = Object.freeze({
   // クリスマスのイベントが終わったあと(特別編が過去イベントに並ぶ)
   get xmasEnded() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.xmasEnded === true; },
   get raidXmas() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.raidXmas === true; },
+  // お正月イベントのお話(newyear_2027)。1/1 0:00 から(見るたびに時刻で決める)
+  get newyearOmikuji() { return typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS.newyearOmikuji === true; },
 });
 const eventReplayReleased = (event) => !event?.releaseFlag || EVENT_REPLAY_RELEASE_FLAGS[event.releaseFlag] === true;
 // 期間が終わったイベントのお話は、見ていなくても回想から誰でも読める(台帳 r1206-031 追記2・社長「終わったら誰でも」)。
@@ -681,6 +683,8 @@ const eventReplayReleased = (event) => !event?.releaseFlag || EVENT_REPLAY_RELEA
 //   食い違いは tools/battle/ended-event-check.js が見る
 const EVENT_STORY_CLOSING_GRACE_MS = 14 * 24 * 60 * 60 * 1000;
 const EVENT_STORY_PERIODS = Object.freeze([
+  Object.freeze({ id:'newyear_2027', name:'みんなの初詣', story:/^newyear_2027/, endAt:'2027-01-08T04:00:00+09:00',
+    closing:Object.freeze([]), replayAll:true }),
   Object.freeze({ id:'halloween_night_2026', name:'ハロウィン・ナイト／カボチャの大王ジャック', story:/^(halloween_night_2026_|raid_jack_)/, endAt:'2026-11-01T04:00:00+09:00',
     closing:Object.freeze(['raid_jack_ending_cleared', 'raid_jack_ending_notcleared']), replayAll:true }),
   Object.freeze({ id:'xmas_2026', name:'聖夜の名探偵', story:/^(xmas_story_|raid_xmas_|xmas_special_)/, endAt:'2026-12-31T04:00:00+09:00',
@@ -756,6 +760,7 @@ const eventReplayAllList = () => eventReplaySorted(() => true);
 //   イベントを足すときは、data/assistants.js の項目へ group を1つ書く(tools/boot/event-replay-check.js が見張る)。
 // ★この並びを使うのは一覧の画面だけ。再生・着替え・デバッグ一覧は今までの eventReplayList / eventReplayAllList(id で引くだけ)。
 const EVENT_REPLAY_GROUPS = Object.freeze([
+  { id:'newyear', genre:'event', emoji:'🎍', label:'みんなの初詣', note:'お正月とおみくじのお話', color:'#f87171' },
   // 花の女3人のイベント(2026-11-23〜11-30・台帳 r1119-101)。お話の本文は社長の OK のあと data/assistants.js へ group:'flower3' で入れる
   { id:'flower3', genre:'event', emoji:'🌸', label:'花の女3人の新曲', note:'みゅあ・きき・ももの曲作りのお話', color:'#f9a8d4' },
   { id:'pandora_wings', genre:'event', emoji:'🗝️', label:'鍵の向こう側へ', note:'パンドラとふたつの翼のお話', color:'#c084fc' },

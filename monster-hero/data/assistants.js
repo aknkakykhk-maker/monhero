@@ -19400,6 +19400,8 @@ const beatQuestStoryScript = (no) => beatQuestStoryLines(no, 'all');
 //   replayOnly の行は回想だけ(本編では、おみくじを引いたあとの画面が NEWYEAR_2027_CLOSING を出す)
 //   wear … その助手の正月の服の絵がある時だけ出す行(無い間は出さない)
 // 「小吉」などの引いた運勢・「どの運勢でもごほうびは6つとも付く」は 82-newyear-omikuji.jsx の表と同じ。変える時は両方直す
+// 正月の服の絵がそろった助手(助手の id → data/breeder.js の服の id)。無い助手はふだんの服で出る
+const NEWYEAR_2027_COSTUMES = Object.freeze({});
 const NEWYEAR_2027_CLOSING = Object.freeze([
   { band:true, bg:'newyear_approach', fxText:'おみくじを結んで、帰り道' },
   { who:'kyuko',     e:'normal',   t:'お腹すいたねぇ。お雑煮、作ってあるよぉ。おもち、何個いる？' },
@@ -19441,7 +19443,7 @@ const NEWYEAR_2027_STORY = [
   { who:'kiki',      e:'normal',   t:'2回おじぎ、2回手をたたいて、お願いをして、最後にもう1回おじぎでつ' },
   { band:true, fxText:'ぺこり、ぺこり。……パン、パン！' },
   { who:'mua',       e:'happy',    t:'（今年も、みんながいーっぱい笑えますように！）' },
-  { who:'kiki',      e:'happy',    t:'（今年も、みんなの足もとが、あたたかくありますように）' },
+  { who:'kiki',      e:'happy',    t:'（今年も、みんなの足が冷えませんように）' },
   { who:'momosuke',  e:'happy',    t:'（かわいいものに、いーっぱい会えますように♡）' },
   { who:'dra',       e:'normal',   t:'（膝が、あと1年もちますように）' },
   { who:'mua',       e:'surprise', t:'ドラケン、声に出てるよｗ' },
@@ -19487,7 +19489,7 @@ const NEWYEAR_2027_STORY = [
   { who:'mua',       e:'happy',    t:'凶でも、ちゃーんともらえるやつ！ だから、気楽にいこ！' },
   { band:true, replayOnly:true, fxText:'からから……ころん。みんなに見守られて、最後の1本が出てきた' },
   ...NEWYEAR_2027_CLOSING.map(l => ({ ...l, replayOnly:true })),
-];
+].filter(l => !l.wear || NEWYEAR_2027_COSTUMES[l.wear]);
 const NEWYEAR_2027_STORY_CALLS = { mua: 'ドラケン／ひめちん', kiki: 'みゅあちん', momosuke: 'ドラちゃん／ソラちゃん', atsu: 'エルちゃん／ドラちゃん', dra: 'みゅあ', erubin: 'あっくん' };
 // おみくじの画面の台詞。引く前の選び方2つ(飾り。結果には関係しない・約束の文も書かない)と、運勢ごとの紙の文・助手の一言
 const NEWYEAR_2027_CHOICES = Object.freeze([
@@ -19516,7 +19518,7 @@ const NEWYEAR_2027_RESULTS = Object.freeze({
     { who:'kyuko', e:'happy', t:'俺と同じ小吉だぁ。ちょうどいいんだよねぇ、これが笑' },
     { who:'erubin', e:'happy', t:'うん。あせらず、ゆっくりいこうね' }]) }),
   chukichi: Object.freeze({ word:'ほどよく進み、ほどよく休む', rows: Object.freeze([['勝負','力はほどほどに'],['音楽','新しい曲に会え'],['仲間','歩幅を合わせよ']]), lines: Object.freeze([
-    { who:'kiki', e:'happy', t:'私とおそろいでつ♪♪ いっしょに、ほどほどに押し切りましょ' },
+    { who:'kiki', e:'happy', t:'私とおそろいでつ♪♪ いっしょに、ほどほどに押し切りましょう' },
     { who:'atsu', e:'surprise', t:'ほどほどに押し切るって、どっちなの笑' }]) }),
   kichi: Object.freeze({ word:'となりに友あり、道は明るい', rows: Object.freeze([['勝負','胸をはって進め'],['音楽','声を合わせよ'],['仲間','背中をまかせよ']]), lines: Object.freeze([
     { who:'atsu', e:'excited', t:'俺とエルちゃんと同じ、吉！ これで3人パーティじゃん！' },
@@ -19527,7 +19529,7 @@ const NEWYEAR_2027_RESULTS = Object.freeze({
 });
 const EVENT_REPLAYS = [
   // お正月イベント(2027-01-01 0:00〜1/8 3:59)。見た印は mh_rhythm_event_story_v1 の id。服は絵がそろった助手だけ正月の服(82-newyear-omikuji.jsx の newyearWearsNow)
-  { id: 'newyear_2027', date: '2027-01-01 00:00', title: 'みんなの初詣 ～おみくじ、どれが出る？～', script: NEWYEAR_2027_STORY, calls: NEWYEAR_2027_STORY_CALLS, unlockedKey: 'newyear2027Seen', releaseFlag: 'newyearOmikuji', group: 'newyear' },
+  { id: 'newyear_2027', date: '2027-01-01 00:00', title: 'みんなの初詣 ～おみくじ、どれが出る？～', script: NEWYEAR_2027_STORY, calls: NEWYEAR_2027_STORY_CALLS, costumes: NEWYEAR_2027_COSTUMES, unlockedKey: 'newyear2027Seen', releaseFlag: 'newyearOmikuji', group: 'newyear' },
   // クリスマスのイベント「聖夜の名探偵」序章(2026-11-27 13:00 から・台帳 r1126-013・r1126-060 で前倒し)。イベントページの「物語」タブから読む。回想には、読んだあとに並ぶ(xmasStory00Seen)
   { id: 'xmas_story_00', date: '2026-11-27 13:00', title: '聖夜の名探偵 序章 ～届いたゲーム～', script: XMAS_STORY_00, calls: XMAS_STORY_CALLS, unlockedKey: 'xmasStory00Seen', costumes: XMAS_STORY_COSTUMES, releaseFlag: 'xmasStoryPrologue', group: 'xmas' },
   // クリスマスのレイド「もうひとつの聖夜」(r1126-026)。導入=レイド開始 / 第1〜5話=段階(咎・戒・罰・断罪・煉獄)を倒したあと / 終章=期間終了後(煉獄まで倒せたかで2本)。
