@@ -3,7 +3,7 @@
 //   node tools/boot/newyear-omikuji-browser-check.js            … 縦390・横844・縦320 を同時に
 //   SHOT_DIR=<置き場> [SIZES=tate,yoko,s320] [SCALE=2] [FORTUNE=daikichi] … 写真も残す(FORTUNE は、その運勢が出るまで乱数を固定)
 // 見るもの: ①お話が自動で流れ、飛ばしても引ける ②結果は紙が開く前に保存されている ③バフの表が6行・画面からはみ出さない
-//   ④開き直しても同じ結果で、もう引けない・お話もくり返さない ⑤帯から見返せる ⑥1/8 4:00 を過ぎたら帯が消え、保存は残る ⑦12/31 は何も出ない ⑧期間の後のお話の読み直し(自分の紙と一言・引いていない人と読めない人は1行) ⑨あとで引く ⑩期間の途中ではじめた人
+//   ④開き直しても同じ結果で、もう引けない・お話もくり返さない ⑤帯から見返せる ⑥1/8 4:00 を過ぎたら帯が消え、保存は残る ⑦12/31 は何も出ない ⑧期間の後のお話の読み直し(自分の紙と一言・引いていない人と読めない人は1行) ⑨あとで引く ⑩期間の途中ではじめた人 ⑪箱の所からも出られる(書けない時・期間が終わった時)
 // 外の網は全部切る(本番のサーバーには何も送らない)
 const http = require('http'), path = require('path'), fs = require('fs');
 const seeds = require('./quiet-boot-seed'), { passBoot } = require('./pass-boot');
@@ -68,6 +68,23 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       }
       for (const n of [2, 0]) { await page.locator(`[data-newyear-option="${n}"]`).click(); await nyo('react').waitFor(); if (n === 2) { await page.waitForTimeout(300); await shot('3-react'); } await page.locator('[data-newyear-line]').click(); }
       await nyo('box').waitFor(); await shot('4-box');
+      // ⑪ 箱の所からも出られる(端末に書けない時・箱まで来てから期間が終わった時に、行き止まりにならない)
+      check(`${size} ⑪箱の所に「あとで引く」がある`, (await page.locator('[data-newyear-close]').innerText()) === 'あとで引く');
+      if (size === 's320') {
+        await page.evaluate(() => { window.__set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (String(k).includes('newyear')) throw new Error('QuotaExceededError'); return window.__set.call(this, k, v); }; });
+        await page.locator('[data-newyear-shake]').click(); await page.getByRole('alert').waitFor({ timeout: 8000 }); await shot('4-ng');
+        check('⑪書けない時: 結果を見せず、もう一度振れて、出口もある', (await saved()) === null && (await nyo('box').count()) === 1 && (await page.locator('[data-newyear-shake]').innerText()) === 'もう一度振る' && (await page.locator('[data-newyear-close]').count()) === 1);
+        await page.evaluate(() => { Storage.prototype.setItem = window.__set; });
+      }
+      if (size === 'yoko') {
+        await page.evaluate(() => { const D = window.Date, gap = Date.parse('2027-01-08T04:00:30+09:00') - D.now(); window.__D = D; window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + gap); } static now() { return D.now() + gap; } }; });
+        await page.locator('[data-newyear-shake]').click(); await page.getByRole('alert').waitFor({ timeout: 8000 }); await shot('4-over');
+        check('⑪箱まで来てから期間が終わった時: 書かず、「閉じる」だけで出られる', (await saved()) === null && (await page.locator('[data-newyear-shake]').count()) === 0 && (await page.locator('[data-newyear-over]').innerText()) === '閉じる' && (await page.locator('[data-newyear-close]').innerText()) === '閉じる');
+        await page.locator('[data-newyear-over]').click(); await page.waitForTimeout(300); check('⑪閉じたら HOME へ戻る', (await page.locator('[data-newyear-omikuji]').count()) === 0);
+        await page.evaluate(() => { window.Date = window.__D; }); await boot(); await page.locator('[data-home-newyear="ready"]').click({ timeout: 40000 }); await nyo('ask').waitFor();
+        for (const n of [0, 0]) { await page.locator(`[data-newyear-option="${n}"]`).click(); await nyo('react').waitFor(); await page.locator('[data-newyear-line]').click(); }
+        await nyo('box').waitFor();
+      }
       if (process.env.FORTUNE) await page.evaluate((id) => { const i = ['daikyo', 'kyo', 'suekichi', 'shokichi', 'chukichi', 'kichi', 'daikichi'].indexOf(id); const v = [.03, .1, .25, .5, .75, .9, .97][i]; Math.random = () => v; }, process.env.FORTUNE);
       check(`${size} ②振る前は保存が無い`, (await saved()) === null);
       await page.locator('[data-newyear-shake]').click(); await nyo('shake').waitFor(); await page.waitForTimeout(300); await shot('5-shake');

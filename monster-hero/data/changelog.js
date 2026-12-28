@@ -231,7 +231,7 @@ const CHANGELOG = [
   },
   {
     // お正月イベント(2026-12-28)。始まる 1/1 0:00 から出す(date・visibleFrom をそろえる)。お話が HOME で自動で流れるので、助手の告知は重ねない
-    date: "2027-01-01 00:00", type:'event', group:'other', title:'【開催中】お正月イベント『みんなの初詣』', listTitle:'お正月イベント『みんなの初詣』', status:'new', helpId:'newyear-event',
+    date: "2027-01-01 00:00", type:'event', group:'other', title:'【開催中】お正月イベント『みんなの初詣』', listTitle:'お正月イベント『みんなの初詣』', status:'new', helpId:'newyear-event', image:'images/story-bg/newyear_approach.webp?v=cbabed50d662',
     visibleFrom:'2027-01-01T00:00:00+09:00', pinUntil:'2027-01-08T04:00:00+09:00', eventEndAt:'2027-01-08T04:00:00+09:00', pinEmoji:'🎍',
     items:[
       '1/8(金) 3:59 まで、お正月イベントを開催します。ホームに着くと、助手たちと初詣に行くお話が始まります。',

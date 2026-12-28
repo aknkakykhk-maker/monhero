@@ -72,6 +72,10 @@ M.setMissionRenewMark({ at: 0, daily: '-', weekly: '-', monthly: '-' });
     check(`${f.name}: 期間の外は1`, kinds.every((k) => N.newyearRateAt(k, at('2027-01-08T04:00:00')) === 1 && N.newyearRateAt(k, at('2026-12-31T23:59:59')) === 1) && ctx.E.rhythmEventPointCampaignAt(at('2027-01-08T04:00:00')) === null);
   }
   check('クリスマスの期間はクリスマスの倍のまま', ctx.E.rhythmEventPointCampaignAt(at('2026-12-30T12:00:00')).id === 'xmas_2026');
+  // ヘルプのクリスマスの説明(旗 xmasBattleBonus)は、クリスマスの期間だけ。お正月の倍では出さない(xmasBattleBonusRateAt はお正月の倍も返すため)
+  const flag = (rel.match(/get xmasBattleBonus\(\) \{.*?return xmasEventPeriodNow\(\); \}/) || [''])[0];
+  const flagAt = (t) => vm.runInNewContext(`const Date={now:()=>${at(t)}},raidXmasWindowAt=(n)=>(n<${at('2026-12-31T04:00:00')}?'open':'ended'),xmasBattleBonusRateAt=()=>1.65,xmasEventPeriodNow=()=>false;({${flag}}).xmasBattleBonus`);
+  check('ヘルプのクリスマスの説明は、お正月に引いた人へ出さない', !!flag && flagAt('2027-01-03T12:00:00') === false && flagAt('2026-12-30T12:00:00') === true);
   // ⑥ 仲良し度・友情
   vm.runInContext(`const ASSISTANT_BOND_ACTIONS={login:{amount:20,dailyMax:20},talk:{amount:4,dailyMax:20}};const ASSISTANT_BOND_DAILY_MAX=40;
     const assistantPeerPairKey=(a,b)=>[a,b].sort().join('-'),assistantPeerLevelOf=()=>1;const ASSISTANT_PEER_BOND_ACTIONS={talk:{amount:2,dailyMax:6},gift:{amount:15,dailyMax:15,uncapped:true}};const ASSISTANT_PEER_BOND_DAILY_MAX=20;${gain}
