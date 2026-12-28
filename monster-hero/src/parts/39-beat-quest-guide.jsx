@@ -28,7 +28,7 @@ const beatQuestTutorialMark = async (id) => {
   if (!cur.seen.includes(id)) cur.seen.push(id); beatQuestTutorialSaved.add(id);
   try { await storeSet(BEAT_QUEST_TUTORIAL_KEY, beatQuestTutorialNormalize(cur), false); } catch (_) { /* 書けなくても遊びは止めない(この起動の間は出さない) */ }
 };
-// 案内をやめたか(r1226-247)。{ v: 1, stop }。やめても物語と記録はそのまま。入口の「案内」からまた見られる(beatQuestGuideRestart)。見た印(mh_beat_quest_tutorial_v2)とは別のキー
+// 案内をやめたか(r1226-247)。{ v: 1, stop }。やめても物語と記録はそのまま。「遊び方」の窓からまた見られる(beatQuestGuideRestart)。見た印(mh_beat_quest_tutorial_v2)とは別のキー
 const BEAT_QUEST_GUIDE_KEY = 'mh_beat_quest_guide_v1';
 let beatQuestGuideCache = null; // 読めない間は null(案内を出さない・縛らない)
 const beatQuestGuideLoad = async () => {
@@ -42,13 +42,6 @@ const beatQuestGuideRestart = async () => {
   await beatQuestGuideStop(false); beatQuestTutorialCache = beatQuestTutorialNormalize({ seen: [] }); beatQuestTutorialSaved = new Set();
   try { await storeSet(BEAT_QUEST_TUTORIAL_KEY, beatQuestTutorialCache, false); } catch (_) { /* この起動の間は出る */ }
   window.dispatchEvent(new Event('mh-beat-quest-guide'));
-};
-// 入口の頭の札に、やめた人にだけ出す
-const BeatQuestGuideAgain = () => {
-  const [off, setOff] = React.useState(!!(beatQuestGuideCache && beatQuestGuideCache.stop));
-  React.useEffect(() => { let alive = true; void beatQuestGuideLoad().then((v) => { if (alive) setOff(!!(v && v.stop)); }); return () => { alive = false; }; }, []);
-  return off ? <button type="button" data-beat-quest-guide-again onClick={() => { setOff(false); void beatQuestGuideRestart(); }}
-    className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-white/15 bg-slate-900/80 leading-none text-slate-100" style={{ paddingInline: 7 }}><span className="whitespace-nowrap text-[10px] font-bold">案内</span></button> : null;
 };
 // c … { b(戦い), last, ep(物語の話・戦い中), story(進み具合), live(演奏の状態), noGear, guide(第1〜3話を初めて進めている人), step(何戦目か・0から), boss }
 // 起きたら止めて教える物(r1226-344): 技の場面(BeatQuestScene)が終わる所で止め、出ている字を指して説明する。読み終えたら場面が進む
@@ -303,15 +296,15 @@ const BeatQuestPlayGateView = () => {
 const beatQuestGuideWords = (text) => <b>{String(text || '').split('||').map((row, n) => <span key={n} style={{ display: 'block' }}>{row.split('|').map((x, k) => <span key={k} style={{ display: 'inline-block', whiteSpace: 'pre-wrap' }}>{x}</span>)}</span>)}</b>;
 const BeatQuestGuideQuit = ({ head = null, low = false, left = -1, onAsk, onStop }) => { // low … 技の場面を止めている間。上の技の名前と成績を隠さないよう、下に出す。left … 横では左下のこの所へ(まん中と右を、説明の紙に空ける)
   const [ask, setAsk] = React.useState(false), set = (v) => { setAsk(v); if (onAsk) onAsk(v); };
-  const onHead = !low && !!head && head.width >= 104; // 画面の名前の所へ重ねる時だけ、body に印を付けて名前を隠す(:has で書くと、画面全体の計算をやり直す)
+  const onHead = !low && !!head && head.width >= 84; // 画面の名前の所へ重ねる時だけ、body に印を付けて名前を隠す(:has で書くと、画面全体の計算をやり直す)
   React.useLayoutEffect(() => { if (!onHead) return undefined; document.body.setAttribute('data-bq-quit-on-head', ''); return () => document.body.removeAttribute('data-bq-quit-on-head'); }, [onHead]);
   return (<>
-    <div data-beat-quest-guide="" className="mhbq-coach-quit-seat" style={low ? { top: 'auto', bottom: 'calc(var(--mh-safe-bottom,0px) + 8px)', ...(left >= 0 ? { left, right: 'auto', width: 116 } : {}) } : head && head.width >= 104 ? { left: head.left, right: 'auto', width: head.width, top: head.top + head.height / 2 - 22 } : undefined}>
+    <div data-beat-quest-guide="" className="mhbq-coach-quit-seat" style={low ? { top: 'auto', bottom: 'calc(var(--mh-safe-bottom,0px) + 8px)', ...(left >= 0 ? { left, right: 'auto', width: 116 } : {}) } : head && head.width >= 84 ? { left: head.left, right: 'auto', width: head.width, top: head.top + head.height / 2 - 22 } : undefined}>
       <button type="button" className="mhbq-coach-quit" data-beat-quest-guide-quit onClick={() => set(true)}>案内をやめる</button></div>
     {ask ? <ModalSheet title="案内をやめますか？" onClose={() => set(false)} dataProps={{ 'data-beat-quest-guide': 'ask' }} footer={<>
       <ModalSheetButton data-beat-quest-guide-stop onClick={() => { set(false); void beatQuestGuideStop(true); window.dispatchEvent(new Event('mh-beat-quest-guide')); if (onStop) onStop(); }}>やめる</ModalSheetButton>
       <ModalSheetButton kind="go" back onClick={() => set(false)}>案内を続ける</ModalSheetButton>
-    </>}><p style={{ margin: 0, fontSize: 13, lineHeight: 1.6 }}>物語と記録は、そのまま残ります。<br />案内は、ビートクエストの入口の「案内」で、また見られます。</p></ModalSheet> : null}
+    </>}><p style={{ margin: 0, fontSize: 13, lineHeight: 1.6 }}>物語と記録は、そのまま残ります。<br />案内は、ビートクエストの「遊び方」から、また見られます。</p></ModalSheet> : null}
   </>);
 };
 // 左右の切り欠きの幅。画面だけを回した時は、器が取っている余白がその幅
@@ -448,6 +441,7 @@ const BEAT_QUEST_COACH_CSS = `
 .mhbq-coach-quit-seat{position:fixed;left:0;right:0;top:calc(var(--mh-safe-top,0px) + 4px);display:flex;justify-content:center;pointer-events:none}
 .mhbq-coach-quit{pointer-events:auto;position:relative;isolation:isolate;width:min(112px,100%);min-height:44px;padding:0 4px;border:0;border-radius:0;background:none;color:#fff2d3;font:800 12px/1.2 inherit;font-family:inherit;white-space:nowrap}
 .mhbq-coach-quit::before{content:"";position:absolute;z-index:-1;inset:5px 0;border:1px solid transparent;border-image:url(images/ui/beat-quest-battle/battle-btn.png) 24 fill/9px stretch} /* 縦横ボタンと同じ木の札。押せる広さは 44px のまま */
+@media (max-width:350px){.mhbq-coach-quit{padding:0 3px;font-size:13px}} /* 頭に札が3つ並ぶ小さい画面でも、名前の所に収める */
 .mhbq-coach-quit:active::before{filter:brightness(.8)}
 body[data-bq-quit-on-head] :is(.mhbq,.mhbq-map,.mhqg) .mh-screen-head h2{visibility:hidden} /* 札のうしろに画面の名前がのぞかない */
 .mhbq-coach-bubble{position:fixed;box-sizing:border-box;width:max-content;display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:14px;border:2px solid #fde047;background:#1e1a36;color:#fff;box-shadow:0 4px 0 #0e0a20;animation:mhbqCoachIn .25s ease-out both}
