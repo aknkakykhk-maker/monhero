@@ -55,10 +55,12 @@ if (!process.env.BQ_SAME_GROUP) {
     }
     return out;
   });
+  // 立ち絵は、武器を持った絵が焼き上がると差し替わる(大きさも変わる)。焼く列が空になるまで待つ。遅い台では、差し替わる前の絵を片方の向きだけで測って、ずれに見えていた
+  const baked = () => Promise.race([page.waitForTimeout(20000), ev(async () => { for (;;) { const q = beatQuestArtQueue; await q; await new Promise((ok) => setTimeout(ok, 60)); if (q === beatQuestArtQueue) return; } })]);
   // 画面が出て、見えている絵が全部読めて、3回続けて同じ形になるまで待って測る(敵の置き場所は、絵を読んだ後に決まる。その前に測ると、ずれに見える)
   const settled = async () => {
     await page.waitForFunction(() => [...document.images].every((i) => i.complete || !i.getClientRects().length), null, { timeout: 15000 }).catch(() => {});
-    let p = await measure(), same = 0; for (let i = 0; i < 40 && (same < 2 || !p.length); i++) { await page.waitForTimeout(300); const q = await measure(); same = JSON.stringify(q) === JSON.stringify(p) ? same + 1 : 0; p = q; } return p;
+    await baked(); let p = await measure(), same = 0; for (let i = 0; i < 40 && (same < 2 || !p.length); i++) { await page.waitForTimeout(300); await baked(); const q = await measure(); same = JSON.stringify(q) === JSON.stringify(p) ? same + 1 : 0; p = q; } return p;
   };
   const walk = async (name, go) => {
     for (const s of [].concat(go)) { if (!s) continue;
