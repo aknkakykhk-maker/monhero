@@ -2257,6 +2257,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
     return () => { alive = false; window.removeEventListener('mh-beat-quest-story', load); };
   }, [tick]);
   React.useEffect(() => { if (p && lapOn) void beatQuestTicketCheck(p); }, [p, lapOn]);
+  React.useEffect(() => { if (p) void beatQuestResumeLootGo(p).catch(() => false); }, [p]); // 前の話の終わりの戦利品を選ばずに閉じていたら、選ぶ所から
   const wide = useBeatQuestWide();
   // 見ている章(初めは、いま進めている章)。章を替えたら選んでいる場所も戻す
   const [chPick, setChPick] = React.useState(null);
@@ -4058,8 +4059,8 @@ const BeatQuestRunResultBody = ({ st, story, firstMode, onMap, onGear }) => {
       <BeatQuestStorySaveWarning last={last} />
       {pending.length ? (<>
         <div className="bqlo-scene" aria-hidden="true" style={beatQuestStoryBattleBgStyle(b)}>{fought.map((m, i) => <span key={i} className="m">{typeof BeatQuestSceneArt === 'function' ? <BeatQuestSceneArt m={m} className="art" /> : <img src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />}</span>)}</div>
-        <BeatQuestLoot key={`${run.seed}|${run.replayDropIndex ?? 0}`} st={st} run={run} adventure={kind !== 'boss'} coach={capacityGuide?.[1]} lead={capacityGuide ? capacityGuide[0] : run.replayDrops ? `戦利品を1つ選ぶ(${run.replayDropIndex + 1}/${run.replayDrops.length})` : '戦利品を1つ選ぶ'} blocked={(id) => beatQuestLootNo(st, run, id)}
-          had={<>{got.length ? <div className="had" data-beat-quest-result-had><span>もう手に入れた物</span>{got.map((id, i) => { const info = beatQuestResultDropInfo(id, (run.gotArmor || []).find((x) => x.at === i && x.base === id)); return info ? <b key={i}><i aria-hidden="true"><BeatQuestResultDropArt info={info} /></i>{info.base.name}</b> : null; })}</div> : null}{kind !== 'boss' ? <p className="note" data-beat-quest-result-reload-note>ページを再読み込みすると、選んでいない戦利品は消えます。</p> : null}</>}
+        <BeatQuestLoot key={`${run.seed}|${run.replayDropIndex ?? 0}`} st={st} run={run} adventure={kind !== 'boss'} coach={capacityGuide?.[1]} lead={capacityGuide ? capacityGuide[0] : run.replayDrops ? `戦利品を1つ選ぶ(${run.replayDropIndex + 1}/${run.replayDrops.length})` : run.back ? '前に出た戦利品を1つ選ぶ' : '戦利品を1つ選ぶ'} blocked={(id) => beatQuestLootNo(st, run, id)}
+          had={<>{got.length ? <div className="had" data-beat-quest-result-had><span>もう手に入れた物</span>{got.map((id, i) => { const info = beatQuestResultDropInfo(id, (run.gotArmor || []).find((x) => x.at === i && x.base === id)); return info ? <b key={i}><i aria-hidden="true"><BeatQuestResultDropArt info={info} /></i>{info.base.name}</b> : null; })}</div> : null}{kind !== 'boss' && !beatQuestResumeDue(b) ? <p className="note" data-beat-quest-result-reload-note>ページを再読み込みすると、選んでいない戦利品は消えます。</p> : null}</>}
           onTake={(id) => beatQuestLootTake(run, id)} onSkip={() => beatQuestSkipDrop(run.replayDropIndex, run.seed)} dropProps="data-beat-quest-result-drop" />
       </>) : <>
       <div className="mhbq-body overflow-y-auto">

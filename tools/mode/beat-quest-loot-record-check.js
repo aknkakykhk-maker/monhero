@@ -49,8 +49,17 @@ require('./lib/beat-quest-battle-page')(async ({ page, ev, wait, fresh, must, sh
   await start(); const wid = 'w:Mocchi:stick:U:guard', wn = () => ev(() => BEAT_QUEST_STORE.get().weapons.items.length), w0 = await wn(); await win([wid, 'heavy_shield']); await settle(); await take(wid); await again(); must(await wn() === w0 + 1 && !(await run()).drop.length, '武器も1本だけ増え、選び終えた形になる');
   // ⑧ 話の終わり
   await next(); await win(A); await settle(); r = await rec(); must(r.at === 'run' && r.step === 1 && r.drop?.length === 3, '2戦目の選ぶ前も覚える');
-  await take(A[0]); await next(); const n4 = await bag(); await win(B); await settle(); r = await rec(); must(r.at === 'done' && r.step === 1, '話の終わり: 続きは無くなり、終わりの戦利品はまだ'); await take(B[0]); r = await rec();
-  must(await bag() === n4 + 1 && r.at === 'done' && r.step === 2 && !(await again()), '終わりの戦利品を受け取ると、決め終えた形になり、続きは出ない');
+  await ev(() => { window.__old = BEAT_QUEST_STORE.get().battle; }); await take(A[0]); await next(); const n4 = await bag(); await win(B); await settle(); r = await rec(); must(r.at === 'done' && r.step === 1 && r.drop?.join() === B.join(), '話の終わり: 続きは無くなり、終わりの戦利品の候補を覚える');
+  // 選ばずに閉じた: 地図を開くと、選ぶ所から。経験値・話の進み・ほかの保存は変わらない
+  const others = () => ev(() => JSON.stringify(Object.keys(localStorage).filter((x) => x.startsWith('mh_beat_quest_') && x !== 'mh_beat_quest_resume_v1').sort().map((x) => [x, localStorage.getItem(x)])));
+  const back = () => ev(async () => { await BEAT_QUEST_STORE.update(() => ({ battle: null, last: null })); return beatQuestResumeLootGo(await beatQuestStoryLoad()); });
+  await ev(() => beatQuestStoryMark('cleared', 10)); const had = await others(), last = await run();
+  must(await back() && ((q) => q.drop.join() === B.join() && !q.taken && q.seed === last.seed && q.exp === last.exp)(await run()), '選ばずに閉じても、次に開くと同じ候補を選ぶ所から'); await wait('[data-beat-quest-loot-ready]');
+  must(!(await ev(() => !!document.querySelector('[data-beat-quest-grow],[data-beat-quest-result-reload-note]'))) && await others() === had && await bag() === n4, '経験値の場面と、消える注意は出ない・ほかの保存は変わらない'); await shot('resume-end');
+  // よその窓に残っていた2戦目は、もう決め終えている
+  await ev(() => BEAT_QUEST_STORE.update(() => ({ battle: window.__old }))); await take(A[1]); must(await bag() === n4 && (await run()).taken === 'skip' && (await rec()).drop?.length === 3, '前の戦いの残りは増えず、終わりの候補も消えない');
+  must(await back(), 'もう一度、選ぶ所から'); await take(B[0]); r = await rec();
+  must(await bag() === n4 + 1 && r.at === 'done' && r.step === 2 && !r.drop && !(await again()) && !(await back()), '終わりの戦利品を受け取ると、決め終えた形になり、続きは出ない');
   await ev(() => BEAT_QUEST_STORE.update(() => ({ battle: null, last: null })));
   // ⑨ 記録を持たない戦い(クリア済みの話・修行・今週のボス)は、記録に触らず、受け取りは1回だけ
   const keep = JSON.stringify(await rec());
@@ -63,5 +72,6 @@ require('./lib/beat-quest-battle-page')(async ({ page, ev, wait, fresh, must, sh
   const shape = (x) => ev((v) => JSON.stringify(beatQuestResumeNormalize(v)), x);
   must(await shape(base) === JSON.stringify(base), '前の版の記録は、そのまま読める');
   for (const [name, drop, want] of [['字', 'x', undefined], ['空', [], undefined], ['知らない品', ['no_such'], undefined], ['まざり', ['no_such', 3, null, A[0]], [A[0]]]]) must(JSON.stringify(JSON.parse(await shape({ ...base, drop, armorOffers: [{ base: 'x' }, null, 5] })).drop) === JSON.stringify(want), `候補の値が ${name} でも、読める所だけ使う`);
+  must(await shape({ v: 1, at: 'done', no: EP, seed: 1, step: 1, tier: 2, drop: ['no_such'] }) === JSON.stringify({ v: 1, at: 'done', no: EP, seed: 1, step: 1 }) && JSON.parse(await shape({ v: 1, at: 'done', no: EP, seed: 1, step: 1, tier: 2, exp: 'x', drop: [A[0], 3] })).exp === 0, '終わりの候補も、読める所だけ使う');
   must(await shape({ v: 1, at: 'done', no: 'x', seed: 1, step: 1 }) === 'null', '終わった形の値が使えない時は、記録なし');
 });

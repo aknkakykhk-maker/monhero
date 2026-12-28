@@ -78,7 +78,7 @@ const BeatQuestLoot = ({ st, run, adventure, title = '', lead = '戦利品を1�
     </button>);
   const paper = cur ? (<>
     <p className="hd"><b>{beatQuestNmCut(cur.info.base.name)}</b>{roman(cur.info)}<i data-rarity={cur.info.base.rarity}>{cur.info.rarity.name}</i><u>{beatQuestLootKindNm(cur.info)}</u></p>
-    <p className="fx">{full(cur.info).map((x) => <span key={x}>{x}</span>)}{cur.info.w ? beatQuestWeaponActiveTechs(cur.info.w).map((t) => <span key={t.id}>{beatQuestWeaponDropTech(t)}・威力 {t.power}</span>) : null}{cost(cur.info).map((x) => <span key={x} className="cost">{x}</span>)}</p>
+    <p className="fx">{full(cur.info).map((x) => <span key={x}>{x}</span>)}{cur.info.w ? beatQuestWeaponActiveTechs(cur.info.w).map((t) => <span key={t.id} className="tec" data-beat-quest-loot-tech={t.id}>{t.name}<BeatQuestRoles list={beatQuestKitRoles(t)} />{t.help ? '攻撃しない' : `威力 ${beatQuestPowText(t)}`}</span>) : null}{cost(cur.info).map((x) => <span key={x} className="cost">{x}</span>)}</p>
     {why || bad ? <p className="msg" role={bad ? 'alert' : undefined} data-beat-quest-loot-no style={JA_WRAP_STYLE}>{jaWrap(bad || why)}</p> : null}
     <ul>{cur.fits.map((f) => (
       <li key={f.key} data-beat-quest-loot-fit={f.key} data-d={f.no || f.d === undefined ? undefined : f.d}><span className="who"><img src={beatQuestFaceSrc(f.m.sp)} alt="" draggable={false} /><span>{nm(f.m)}</span></span>
@@ -98,7 +98,7 @@ const BeatQuestLoot = ({ st, run, adventure, title = '', lead = '戦利品を1�
         </div>
       </div>
     </section>
-    {ask ? <ModalSheet title="受け取らない" onClose={() => setAsk(false)} dataProps={{ 'data-beat-quest-loot-skip-ask': '' }} footer={<PlateRow><ModalSheetButton data-beat-quest-loot-skip-no onClick={() => setAsk(false)}>戻る</ModalSheetButton><ModalSheetButton kind="go" data-beat-quest-loot-skip-yes onClick={() => { setAsk(false); onSkip(); }}>受け取らない</ModalSheetButton></PlateRow>}><p style={{ margin: 0, textAlign: 'center', fontSize: 15, fontWeight: 700, lineHeight: 1.7 }}>この戦利品は、もう選べなくなります。</p></ModalSheet> : null}
+    {ask ? <ModalSheet title="受け取らない" onClose={() => setAsk(false)} dataProps={{ 'data-beat-quest-loot-skip-ask': '' }} footer={<PlateRow><ModalSheetButton data-beat-quest-loot-skip-yes onClick={() => { setAsk(false); onSkip(); }}>受け取らない</ModalSheetButton><ModalSheetButton kind="go" data-beat-quest-loot-skip-no onClick={() => setAsk(false)}>戻る</ModalSheetButton></PlateRow>}><p style={{ margin: 0, textAlign: 'center', fontSize: 15, fontWeight: 700, lineHeight: 1.7 }}>この戦利品は、もう選べなくなります。</p></ModalSheet> : null}
   </>);
 };
 
@@ -148,7 +148,7 @@ const BEAT_QUEST_LOOT_CSS = `
 .bqlo-paper .lead{display:grid;place-items:center;min-height:36%;font:900 17px/1.4 var(--bq-serif,"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif)}.bqlo-paper .lead:last-child{min-height:100%}
 .bqlo-paper .hd{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}.bqlo-paper .hd b{font:900 16px/1.3 var(--bq-serif,"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif)}
 .bqlo-paper .hd :is(i,u){flex:none;font-size:12px;font-weight:900;line-height:1.5;color:#5e4836}.bqlo-paper .hd [data-rarity="U"]{color:#174a8c}.bqlo-paper .hd [data-rarity="R"]{color:#7a35a8}.bqlo-paper .hd [data-rarity="L"]{color:#7e4200}
-.bqlo-paper .fx{word-break:auto-phrase;display:flex;flex-wrap:wrap;gap:0 12px;margin-top:3px;font-size:13px;font-weight:800;line-height:1.45}.bqlo-paper .fx .cost,.bqlo-paper .msg{color:#9a2a18}.bqlo-paper .msg{font-size:12px;font-weight:800;line-height:1.4}
+.bqlo-paper .fx{word-break:auto-phrase;display:flex;flex-wrap:wrap;gap:0 12px;margin-top:3px;font-size:13px;font-weight:800;line-height:1.45}.bqlo-paper .fx .cost,.bqlo-paper .msg{color:#9a2a18}.bqlo-paper .fx .tec{display:inline-flex;align-items:center;gap:0 6px}.bqlo-paper .msg{font-size:12px;font-weight:800;line-height:1.4}
 .bqlo-paper ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:6px;margin-top:6px;padding-top:6px;border-top:1px solid #8a6a4366}
 .bqlo-paper li{display:grid;justify-items:center;gap:1px;min-width:0;font-size:11px;font-weight:800;line-height:1.35;text-align:center}.bqlo-paper .who{display:flex;align-items:center;gap:4px;min-width:0;max-width:100%}.bqlo-paper .who>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bqlo-paper .who img{flex:none;width:24px;height:24px;border-radius:50%;background:#f4e6c4;object-fit:contain}
 .bqlo-paper .sc{white-space:nowrap}.bqlo-paper .sc .bqk-d{font-size:16px}.bqlo-paper .was{color:#5e4831;word-break:auto-phrase}.bqlo-paper .was .lg{display:none}.bqlo-paper .ng{color:#9a2a18;word-break:auto-phrase}

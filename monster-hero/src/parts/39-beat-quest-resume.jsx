@@ -5,24 +5,32 @@
 //     { v:1, at:'run', no:話, tier, seed, step:勝った戦い(0から), seen:次の戦いの前の場面を見たか, exp:ここまでの経験値, foes:[敵の種族], team:[{ k:隊員の鍵, hp:残りの割合, x, xq }] }
 //       勝った戦いの戦利品をまだ選んでいない時は、drop:[候補] と armorOffers:[防具とアクセの段] も持つ。開き直すと、選ぶ所から始まる
 //     { v:1, at:'done', no:話, seed, step:戦利品を決め終えた戦い } … その回は終わった(続きは無い)。前の版は、知らない形として「続き無し」と読む
+//       話の終わりの戦利品をまだ選んでいない間は、tier・exp・dealt・drop・armorOffers も持つ。地図を開くと、選ぶ所から始まる(beatQuestResumeLootGo)
 //   書くのは、初めて進めている話(firstClear)の戦いが区切りに来た時。その区切りで増えた持ち物と同じ1回の保存で書く(80-screen-rhythm-quest.jsx の BEAT_QUEST_STORE.update)
 //   経験値は話の終わりにまとめて入る物なので、ここの exp は「まだ渡していない分」。渡し終えた話の記録は残らない(残っていても、クリア済みなら読まない)
 //   書けなくても遊びは止めない(次に開いた時に、話の始めからになるだけ)
 const BEAT_QUEST_RESUME_KEY = 'mh_beat_quest_resume_v1';
+// 選ぶ前の戦利品。今の版に無い品は外す(全部無ければ、選び終えた形)
+const beatQuestResumeDrops = (raw) => {
+  const drop = (Array.isArray(raw.drop) ? raw.drop : []).filter((id) => typeof id === 'string' && (BEAT_QUEST_GEAR_BY_ID[id] || beatQuestIsWeaponDrop(id))).slice(0, 9);
+  const offers = (Array.isArray(raw.armorOffers) ? raw.armorOffers : []).filter((x) => x && typeof x === 'object' && drop.includes(x.base) && beatQuestArmorDropMeta(x.base, x.armorTier, x.rarity));
+  return drop.length ? { drop, ...(offers.length ? { armorOffers: offers.map((x) => ({ ...x })) } : {}) } : {};
+};
 const beatQuestResumeNormalize = (raw) => {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw) || raw.v !== 1) return null;
   if (raw.at === 'pick') return { v: 1, at: 'pick' };
   const int = (v, a, b) => Number.isSafeInteger(v) && v >= a && v <= b;
-  if (raw.at === 'done') return int(raw.no, 1, 999) && int(raw.seed, 0, 0xffffffff) && int(raw.step, -1, 9) ? { v: 1, at: 'done', no: raw.no, seed: raw.seed, step: raw.step } : null;
+  if (raw.at === 'done') {
+    if (!int(raw.no, 1, 999) || !int(raw.seed, 0, 0xffffffff) || !int(raw.step, -1, 9)) return null;
+    const left = int(raw.tier, 1, 9) ? beatQuestResumeDrops(raw) : {};
+    return { v: 1, at: 'done', no: raw.no, seed: raw.seed, step: raw.step, ...(left.drop ? { tier: raw.tier, exp: int(raw.exp, 0, 1e9) ? raw.exp : 0, dealt: int(raw.dealt, 0, 1e12) ? raw.dealt : 0, ...left } : {}) };
+  }
   if (raw.at !== 'run' || !int(raw.no, 1, 999) || !int(raw.tier, 1, 9) || !int(raw.seed, 0, 0xffffffff) || !int(raw.step, 0, 1) || !int(raw.exp, 0, 1e9)) return null;
   if (!Array.isArray(raw.foes) || raw.foes.length !== 3 || raw.foes.some((x) => typeof x !== 'string' || !x)) return null;
   const team = Array.isArray(raw.team) ? raw.team.filter((m) => m && typeof m === 'object' && typeof m.k === 'string' && Number.isFinite(m.hp)) : [];
   if (!team.length || team.length !== raw.team.length || !team.some((m) => m.hp > 0)) return null;
-  // 選ぶ前の戦利品。今の版に無い品は外す(全部無ければ、選び終えた形)
-  const drop = (Array.isArray(raw.drop) ? raw.drop : []).filter((id) => typeof id === 'string' && (BEAT_QUEST_GEAR_BY_ID[id] || beatQuestIsWeaponDrop(id))).slice(0, 9);
-  const offers = (Array.isArray(raw.armorOffers) ? raw.armorOffers : []).filter((x) => x && typeof x === 'object' && drop.includes(x.base) && beatQuestArmorDropMeta(x.base, x.armorTier, x.rarity));
   return { v: 1, at: 'run', no: raw.no, tier: raw.tier, seed: raw.seed, step: raw.step, seen: raw.seen ? 1 : 0, exp: raw.exp, foes: raw.foes.slice(),
-    team: team.map((m) => ({ k: m.k, hp: Math.max(0, Math.min(1, m.hp)), ...(Number.isFinite(m.x) && m.x >= 0 ? { x: m.x, xq: Number.isFinite(m.xq) ? m.xq : 0 } : {}) })), ...(drop.length ? { drop, ...(offers.length ? { armorOffers: offers.map((x) => ({ ...x })) } : {}) } : {}) };
+    team: team.map((m) => ({ k: m.k, hp: Math.max(0, Math.min(1, m.hp)), ...(Number.isFinite(m.x) && m.x >= 0 ? { x: m.x, xq: Number.isFinite(m.xq) ? m.xq : 0 } : {}) })), ...beatQuestResumeDrops(raw) };
 };
 // 読み書きは1本の列に並べる。fn(今の記録) → 書く記録(null … 消す・undefined … そのまま)
 const BEAT_QUEST_RESUME = (() => {
@@ -42,7 +50,7 @@ const beatQuestResumeDue = (b) => { const run = b && b.run; return !!(run && run
 const beatQuestResumeWait = (run) => !!(Array.isArray(run.drop) && run.drop.length && !run.dropTaken);
 const beatQuestResumeSame = (rec, run) => !!(rec && rec.at !== 'pick' && rec.no === run.story && rec.seed === run.seed);
 // この戦いの戦利品は、記録の上でもう決まっているか
-const beatQuestResumeChosen = (rec, b) => beatQuestResumeDue(b) && beatQuestResumeSame(rec, b.run) && (rec.step > b.run.step || (rec.step === b.run.step && !rec.drop));
+const beatQuestResumeChosen = (rec, b) => beatQuestResumeDue(b) && beatQuestResumeSame(rec, b.run) && (rec.step > b.run.step || (rec.step === b.run.step && (!rec.drop || rec.at === 'done'))); // done の drop は、次の戦い(話の終わり)の候補
 // 勝った戦いから、覚える記録を作る。覚えない所では null
 const beatQuestResumeMake = (b, party) => {
   const run = b && b.run; if (!run || !run.story || run.firstClear !== true || run.replayPlan || run.nextPhase || run.ended || b.over !== 'win' || run.settled !== run.step) return null;
@@ -53,7 +61,10 @@ const beatQuestResumeMake = (b, party) => {
 const beatQuestResumeNext = (b, party, rec) => {
   if (!beatQuestResumeDue(b)) return undefined;
   const run = b.run, same = beatQuestResumeSame(rec, run);
-  if (run.ended) { const step = run.step - (beatQuestResumeWait(run) ? 1 : 0); return same && rec.step >= step && rec.at === 'done' ? undefined : { v: 1, at: 'done', no: run.story, seed: run.seed, step }; }
+  if (run.ended) {
+    const wait = beatQuestResumeWait(run), step = run.step - (wait ? 1 : 0); if (same && rec.step >= step && rec.at === 'done') return undefined;
+    return beatQuestResumeNormalize({ v: 1, at: 'done', no: run.story, seed: run.seed, step, ...(wait ? { tier: b.tier, exp: Math.round(run.exp) || 0, dealt: Math.round(run.bossDealt) || 0, drop: run.drop, armorOffers: run.armorOffers } : {}) });
+  }
   if (same && (rec.at === 'done' || rec.step > run.step)) return undefined;
   if (b.over) return beatQuestResumeChosen(rec, b) ? undefined : beatQuestResumeMake(b, party) || undefined;
   // 次の戦いが始まった: 間の場面は見終えた / 1戦目が始まった: 前の続きは要らない
@@ -77,6 +88,21 @@ const beatQuestResumeGo = async (rec) => {
   const ok = await BEAT_QUEST_STORE.update((s) => { const battle = !s.battle && s.starter && !beatQuestStarterJoinFor(s.starter, rec.no).length ? beatQuestResumeBattle(s, rec) : null; return battle ? { battle, last: null } : null; });
   if (ok && !rec.drop) beatQuestRunGo(); // 選ぶ戦利品が残っていれば、選ぶ所から
   return ok;
+};
+// 話の終わりの戦利品を選ばずに閉じていたら、地図を開いた時に、選ぶ所を出す。経験値・話の進みはもう保存してあるので、足さない(経験値の場面も出さない)。
+//   終わりのお話は、結果の画面を閉じた時に流れる物なので、まだ流れていない。ふつうの時と同じに、選んで閉じた後に流れる
+const beatQuestResumeLootGo = async (p) => {
+  const s0 = BEAT_QUEST_STORE.get(); if (!p || s0.battle || !s0.starter) return false;
+  const rec = await BEAT_QUEST_RESUME.fresh(); if (!rec || rec.at !== 'done' || !rec.drop || !p.cleared.includes(rec.no)) return false;
+  const boss = beatQuestStoryBossOf(rec.no), at = beatQuestStoryAt(rec.no); if (!boss || !at) return false;
+  return BEAT_QUEST_STORE.update((s) => {
+    if (s.battle || !s.starter) return null;
+    const party = beatQuestFieldParty(s.party, s.starter), foes = beatQuestRunPlan({ party, boss, seed: rec.seed }), step = foes.length - 1; if (rec.step !== step - 1) return null;
+    const b = beatQuestTurnStart({ party, boss: foes[step], tier: rec.tier, equip: beatQuestEquipOf(s, true), progression: true, ch: at.ch.chapter });
+    BEAT_QUEST_LVUP_SEEN.id = `run|${rec.seed}|${step}`;
+    return { last: { won: true, dealt: rec.dealt, newBest: false, exp: rec.exp, story: rec.no },
+      battle: { ...b, foe: { ...b.foe, hp: 0 }, over: 'win', queue: [], run: { step, foes, exp: rec.exp, bossDealt: rec.dealt, ended: true, gained: 0, seed: rec.seed, story: rec.no, ch: at.ch.chapter, firstClear: true, settled: step, farmStep: step, drop: rec.drop, ...(rec.armorOffers ? { armorOffers: rec.armorOffers } : {}), dropTaken: '', back: true } } };
+  });
 };
 // この話に、使える続きがあるか
 const beatQuestResumeFor = async (no, p, starter) => {
