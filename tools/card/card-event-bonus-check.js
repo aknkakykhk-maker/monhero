@@ -16,7 +16,7 @@ const vm = require('vm');
 const GAME = path.resolve(__dirname, '..', '..', 'monster-hero');
 const src = (f) => fs.readFileSync(path.join(GAME, f), 'utf8');
 const ctx = vm.createContext({ console, Math, JSON, Object, Array, Number, String, Set, Map, Date });
-vm.runInContext(`${src('src/parts/18-player-rank.jsx')}\n;\n${src('data/card-battle-cards.js')}\n;\n${src('src/parts/82-card-battle-core.jsx')}\n;\n${src('src/parts/82-card-tactics-core.jsx')}\n;\n${src('src/parts/82-card-event-bonus.jsx')}\n;\n${src('src/parts/96-card-tactics.jsx')}\n;\n`
+vm.runInContext(`${src('src/parts/17-newyear-omikuji-core.jsx')}\n;\n${src('src/parts/18-player-rank.jsx')}\n;\n${src('data/card-battle-cards.js')}\n;\n${src('src/parts/82-card-battle-core.jsx')}\n;\n${src('src/parts/82-card-tactics-core.jsx')}\n;\n${src('src/parts/82-card-event-bonus.jsx')}\n;\n${src('src/parts/96-card-tactics.jsx')}\n;\n`
   + 'this.E = { cardCpuReward, cardCpuLoops, CARD_LIFE_UP_MULT, cardLevelAfter, cardNormalizeDaily, CARD_PVP_REWARD, CARD_EVENT_BONUS, cardEventBonusMult, cardEventBonusApply, cardEventBonusOn };', ctx);
 const E = ctx.E;
 let passed = 0;
