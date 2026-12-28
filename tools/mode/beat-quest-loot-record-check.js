@@ -74,12 +74,16 @@ require('./lib/beat-quest-battle-page')(async ({ page, ev, wait, fresh, must, sh
   for (const [name, drop, want] of [['字', 'x', undefined], ['空', [], undefined], ['知らない品', ['no_such'], undefined], ['まざり', ['no_such', 3, null, A[0]], [A[0]]]]) must(JSON.stringify(JSON.parse(await shape({ ...base, drop, armorOffers: [{ base: 'x' }, null, 5] })).drop) === JSON.stringify(want), `候補の値が ${name} でも、読める所だけ使う`);
   must(await shape({ v: 1, at: 'done', no: EP, seed: 1, step: 1, tier: 2, drop: ['no_such'] }) === JSON.stringify({ v: 1, at: 'done', no: EP, seed: 1, step: 1 }) && JSON.parse(await shape({ v: 1, at: 'done', no: EP, seed: 1, step: 1, tier: 2, exp: 'x', drop: [A[0], 3] })).exp === 0, '終わりの候補も、読める所だけ使う');
   must(await shape({ v: 1, at: 'done', no: 'x', seed: 1, step: 1 }) === 'null', '終わった形の値が使えない時は、記録なし');
-  // ⑪ 見比べに出るのは、戦いに出た隊だけ(3体そろうまで、まだ仲間でないモンスターを出さない)
-  await close(); const was = await ev(() => BEAT_QUEST_STORE.get().starter);
-  for (const joined of [[], ['Tiger'], ['Tiger', 'Suezo']]) {
-    await ev((j) => BEAT_QUEST_STORE.update((s) => ({ starter: { v: 1, pick: s.starter.pick, joined: j } })), joined);
-    const [field, shown] = await ev(() => { const s = BEAT_QUEST_STORE.get(); return [beatQuestFieldParty(s.party, s.starter).members.map((m) => m.sp), beatQuestLootFits(s, beatQuestResultDropInfo('mu_horn', null, false), true).map((x) => x.m.sp)]; });
-    must(field.length === joined.length + 1 && field.join() === shown.join(), `仲間が${joined.length + 1}体の時、見比べも同じ${joined.length + 1}体(${shown.join('・')})`);
+  // ⑪ 顔と名前が出るのは、仲間になったモンスターだけ(3体そろうまで、まだ仲間でないモンスターを出さない)。戦いの中と、話を終えた画面の両方で見る
+  await fresh(5); const was = await ev(() => BEAT_QUEST_STORE.get().starter), all = await ev(() => BEAT_QUEST_STORE.get().party.members.map((m) => [m.sp, m.name || beatQuestMonName(m.sp)]));
+  for (const n of [1, 2, 3]) for (const end of [false, true]) {
+    await ev(([k, e, d, w]) => { const s = BEAT_QUEST_STORE.get(), b = s.battle, starter = { ...w, joined: s.party.members.slice(1, k).map((m) => m.sp) }, field = beatQuestFieldParty(s.party, starter).members.map((m) => m.sp), step = e ? b.run.foes.length - 1 : 0;
+      const nb = { ...b, members: b.members.filter((m) => field.includes(m.sp)), over: 'win', foe: { ...b.foe, hp: 0 }, run: { ...b.run, step, settled: step, ended: e, drop: d, dropTaken: '', seed: b.run.seed + 1 } }; window.__full = window.__full || b; BEAT_QUEST_SCENE_SEEN.key = beatQuestSceneKey(nb); return BEAT_QUEST_STORE.update(() => ({ starter, battle: nb, last: e ? { won: true, dealt: 1, exp: 0 } : null })); }, [n, end, A, was]);
+    for (let i = 0; i < 80 && !(await ev(() => !!document.querySelector('[data-beat-quest-loot-ready]'))); i++) { await ev(() => document.querySelector('[data-beat-quest-grow]')?.click()); await page.waitForTimeout(100); }
+    await ev((x) => document.querySelector(`[data-beat-quest-loot="${x}"]`).click(), A[0]); await page.waitForTimeout(200);
+    const o = await ev(() => ({ faces: [...document.querySelectorAll('[data-beat-quest-loot]')].map((c) => c.querySelectorAll('.f img').length), rows: document.querySelectorAll('[data-beat-quest-loot-fit]').length, back: document.querySelectorAll('.bqlo-scene .m,.bqp-allies .f').length, text: document.querySelector('.bqlo-paper').innerText })), names = all.filter(([, name]) => o.text.includes(name)).length;
+    must(o.faces.length === 3 && o.faces.every((x) => x === n) && o.rows === n && o.back === n && names === n, `仲間が${n}体の時、${end ? '話を終えた画面' : '戦いの中'}に出る顔と名前も${n}体だけ${names === n && o.rows === n && o.back === n ? '' : ` — ${JSON.stringify(o)}`}`);
+    await ev(() => BEAT_QUEST_STORE.update(() => ({ battle: window.__full, last: null })));
   }
-  await ev((v) => BEAT_QUEST_STORE.update(() => ({ starter: v })), was);
+  await ev((v) => BEAT_QUEST_STORE.update(() => ({ starter: v, battle: null, last: null })), was);
 });
