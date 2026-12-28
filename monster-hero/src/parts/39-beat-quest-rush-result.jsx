@@ -51,7 +51,7 @@ const BeatQuestRushResult = ({ last, onAgain, onPick, onBack }) => {
   // 結果より先に、経験値の場面(39-beat-quest-lvup.jsx)。last.team は、もらう前の経験値
   const [lv, setLv] = React.useState({ step: 'wait', grow: null }); React.useEffect(() => { if (busy || lv.step !== 'wait') return; const id = `rush|${last.run && last.run.seed}`, grow = g && BEAT_QUEST_LVUP_SEEN.id !== id ? beatQuestGrowOf(BEAT_QUEST_STORE.get(), last.team.slice(0, 3).map((m) => [m, { ...m, exp: m.exp + g.exp }]), { exp: g.exp, shared: g.common }) : null; BEAT_QUEST_LVUP_SEEN.id = id; setLv({ step: grow ? 'on' : 'off', grow }); }, [busy, g, lv.step]); const ready = ready0 && (lv.step === 'off' || lv.step === 'out');
   const at = ([x, y, s = 1.02]) => ({ '--x': x, '--y': y, '--s': s }), mats = g ? Object.entries(g.mats || {}).filter(([k, n]) => n > 0 && BEAT_QUEST_MAT_ART[k]) : [];
-  return (<div ref={box} data-mh-screen data-beat-quest data-bqrr={ready ? 'ready' : 'wait'} className={`mhbq bqrr${wide ? ' wide' : ''}`}><BeatQuestGearStyle /><style>{BEAT_QUEST_CSS + BQF_CSS + BEAT_QUEST_RUSH_RESULT_CSS}</style>
+  return (<div ref={box} data-mh-screen data-beat-quest data-bqrr={ready ? 'ready' : 'wait'} className={`mhbq bqrr${wide ? ' wide' : ''}`}><BeatQuestGearStyle /><ViewCss>{BEAT_QUEST_CSS + BQF_CSS + BEAT_QUEST_RUSH_RESULT_CSS}</ViewCss>
     {lv.step === 'on' || lv.step === 'out' ? <BeatQuestGrow grow={lv.grow} bg={{ '--bq-ch2-battle-bg': `url("${last.bg}")` }} onOut={() => setLv((x) => ({ ...x, step: 'out' }))} onDone={() => setLv((x) => ({ ...x, step: 'off' }))} /> : null}
     {ready ? null : <div className="bqrr-wait" role="status"><p>受け取っています…</p></div>}
     <div className="bqrr-sc" style={{ backgroundImage: `url("${last.bg}")` }}>

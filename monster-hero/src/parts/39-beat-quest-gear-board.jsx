@@ -156,7 +156,7 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
     <BeatQuestKitGo data-beat-quest-arm-go disabled={busy || !sel || !!sel.no || sel.on || (sel.uid === null && !now)} onClick={() => void go()}>{sel && sel.uid === null ? '外す ▶' : sel && sel.on ? '装備中' : '装備する ▶'}</BeatQuestKitGo></div>;
   const cands = <div className="bqgb-list" data-beat-quest-board-list ref={beatQuestMoreRef}>{list.map(candBtn)}</div>;
   return (
-    <div data-mh-screen data-beat-quest-gear="board" data-wide={wide ? '1' : '0'} data-pick={cur ? '1' : '0'} className="mhqg bqgb"><BeatQuestGearStyle /><BeatQuestKitStyle /><style>{BQG_FIT_CSS + BQGB_CSS + (wide ? BQGB_WIDE_CSS : BQGB_TALL_CSS) + BQGB_GRID_CSS + (wide ? BQGB_GRID_WIDE_CSS : BQGB_SHORT_CSS)}</style>
+    <div data-mh-screen data-beat-quest-gear="board" data-wide={wide ? '1' : '0'} data-pick={cur ? '1' : '0'} className="mhqg bqgb"><BeatQuestGearStyle /><BeatQuestKitStyle /><ViewCss>{BQG_FIT_CSS + BQGB_CSS + (wide ? BQGB_WIDE_CSS : BQGB_TALL_CSS) + BQGB_GRID_CSS + (wide ? BQGB_GRID_WIDE_CSS : BQGB_SHORT_CSS)}</ViewCss>
       <div className="mhqg-hd"><ScreenHead title={beatQuestLabTitle(story, '研究所', '装備工房')} onBack={onBack} backLabel="クエストへ" compact right={beatQuestGearHeadRight(null)} /></div>{who}
       {cur ? <main>{small}{detail}{cands}{foot}</main>
         : <main>{mon}{nums}<div className="bqgb-gs" data-beat-quest-gear-slots>{slots.map(cell)}</div>{look()}{buttons}</main>}

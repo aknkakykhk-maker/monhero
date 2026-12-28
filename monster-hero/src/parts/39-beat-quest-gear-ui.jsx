@@ -524,6 +524,10 @@ const BEAT_QUEST_GEAR_WIDE_CSS = `
 /* 左の列は、戻る・持ち物・縦横の3つが必ず並ぶ幅を先に取る(568幅で縦横ボタンが隊員の札の下に入っていた) */
 .mhqg .mhqg-hd .mh-screen-head{gap:4px}.mhqg .mhqg-hd .mh-screen-head>.mh-button{padding-inline:6px}
 @media (orientation:landscape) and (max-width:600px),(orientation:portrait) and (max-height:600px){.mhqg[data-beat-quest-gear=loadout]>.mhqg-hd .mh-screen-head :is(h1,h2){visibility:hidden}}
+/* 切り欠きの分だけ列が狭い端末(390×844 を回した時)では「持ち物 0/60」を2行にして、題「研究所」を切らない。それでも入らない幅では題を出さない */
+.mhqg[data-beat-quest-gear=loadout]>.mhqg-hd{container:bqgearhd/inline-size}
+@container bqgearhd (max-width:312px){[data-beat-quest-gear-inv-open]{width:min-content;padding-inline:9px!important;white-space:normal!important;word-break:keep-all;line-height:1.15!important;text-align:center}}
+@container bqgearhd (max-width:262px){.mh-screen-head :is(h1,h2){visibility:hidden}}
 .mhqg .mhqg-hd{grid-area:1/1;padding-top:4px}
 .mhqg .mhqg-who,.mhqg .mhqg-tabs{grid-area:1/2;align-self:center;padding:0 var(--g) 0 0}
 .mhqg .mhqg-who button{min-height:46px}
@@ -634,6 +638,9 @@ const BEAT_QUEST_WORKSHOP_CSS = `
  --gw-disabled:url("images/ui/beat-quest-battle/battle-btn-disabled.png");--gw-act:url("images/ui/beat-quest-battle/battle-btn-act.png");
  --gw-cream:#ffefd7;--gw-muted:#ebd6b8;--gw-ink:#302215;--gw-rule:#826441
 }
+/* 横の時の左右の切り欠きと、回した横の右に来る端末の下の線。押す物だけが避け、地の絵は端まで敷く(中の余白が10pxほど有るので、その分は引く。何も無い端末では0) */
+.mhqg:not([data-beat-quest-combo-list]){box-sizing:border-box;padding-left:max(0px,calc(var(--mh-sa-left,0px) - 8px));padding-right:max(0px,calc(var(--mh-sa-right,0px) - 8px))}
+.mhqg[data-beat-quest-combo-list] .mhqg-hd{padding-left:max(0px,calc(var(--mh-sa-left,0px) - 8px));padding-right:max(0px,calc(var(--mh-sa-right,0px) - 8px))}
 .mhqg{background:#30291e var(--gw-desk) center/cover;color:var(--gw-cream);isolation:isolate}
 .mhqg .mhqg-hd{background:#26342a var(--gw-header) center/cover}
 .mhqg .mh-screen-head{margin:0;border:0;min-height:46px}.mhqg .mh-screen-head h2{color:#fff4d6;font-style:normal;letter-spacing:.035em}
@@ -767,7 +774,7 @@ const useBqgWide = () => {
 const beatQuestGearHeadRight = (x = null) => (typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight(x) : x);
 const BeatQuestGearStyle = ({ lab = '' }) => { // lab … 研究所の部屋の背景を敷く画面だけ 'issa'
   const wide = useBqgWide();
-  return <style>{BEAT_QUEST_GEAR_CSS}{BEAT_QUEST_WORKSHOP_CSS}{wide ? BEAT_QUEST_GEAR_WIDE_CSS : BEAT_QUEST_GEAR_TALL_CSS}{lab ? BQL_ROOM_CSS : ''}</style>;
+  return <ViewCss>{BEAT_QUEST_GEAR_CSS}{BEAT_QUEST_WORKSHOP_CSS}{wide ? BEAT_QUEST_GEAR_WIDE_CSS : BEAT_QUEST_GEAR_TALL_CSS}{lab ? BQL_ROOM_CSS : ''}</ViewCss>;
 };
 
 const BQG_LOCK = (

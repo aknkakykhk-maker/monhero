@@ -46,7 +46,7 @@ const BeatQuestTrialBye = ({ onGo }) => {
   const small = (src) => (typeof mhSmallArt === 'function' ? mhSmallArt(src) : src);
   const tiles = [['lap', 'クエストバトル', '勝った話で連戦', 'images/story-bg/bq_great_rock.webp'], ['train', '修行の場', 'Lv を上げる', 'images/story-bg/bq_windmill_hill.webp'], ['combo', '合体技', `${found} / ${list.length}`, 'images/story-bg/bq_whisper_cave.webp']];
   return (
-    <div data-beat-quest-trial-bye className="mhbqe" role="dialog" aria-modal="true" aria-label="体験版の終わり"><style>{BEAT_QUEST_TRIAL_BYE_CSS}</style><BeatQuestCalmGuard calm={calm} />
+    <div data-beat-quest-trial-bye className="mhbqe" role="dialog" aria-modal="true" aria-label="体験版の終わり"><ViewCss>{BEAT_QUEST_TRIAL_BYE_CSS}</ViewCss><BeatQuestCalmGuard calm={calm} />
       <img className="bg" src="images/story-bg/bq_village_festival.webp" alt="" draggable={false} />
       <div className="in">
         <h2>{BEAT_QUEST_TRIAL_END.title}<small>太鼓の音を、取りもどした</small></h2>

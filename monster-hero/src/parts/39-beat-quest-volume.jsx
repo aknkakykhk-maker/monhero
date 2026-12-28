@@ -66,7 +66,7 @@ const CONTENT_VOLUME_CSS = `
 const ContentVolumeWindow = ({ title, name, kinds, shown, off = false, seg = null, onChange, onClose }) => windowOnTop(
   // お話の画面は押すと次へ進むので、窓の中を押した分は外へ伝えない(出す場所が別でも、押した合図は開いた所まで届く)
   <div className="mhcv" data-content-volume={name} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }} onPointerDown={(e) => e.stopPropagation()}>
-    <style>{CONTENT_VOLUME_CSS}</style>
+    <ViewCss>{CONTENT_VOLUME_CSS}</ViewCss>
     <div className="mhcv-win">
       <h3>{title}</h3>{seg}
       <div className="mhcv-rows" data-off={off ? '' : undefined} inert={off ? '' : undefined}>
@@ -101,7 +101,7 @@ const CasebookVolumeWindow = ({ onClose }) => {
 // 開くボタン。形は置く所の隣のボタンに合わせる(className・style)
 const BeatQuestVolumeButton = ({ children = '音量', ...rest }) => {
   const [open, setOpen] = useState(false);
-  return <><style>{CONTENT_VOLUME_CSS}</style><button type="button" data-content-volume-open aria-label="ビートクエストの音量" {...rest} onClick={(e) => { e.stopPropagation(); setOpen(true); }}>{children}</button>{open && <BeatQuestVolumeWindow onClose={() => setOpen(false)} />}</>;
+  return <><ViewCss>{CONTENT_VOLUME_CSS}</ViewCss><button type="button" data-content-volume-open aria-label="ビートクエストの音量" {...rest} onClick={(e) => { e.stopPropagation(); setOpen(true); }}>{children}</button>{open && <BeatQuestVolumeWindow onClose={() => setOpen(false)} />}</>;
 };
 // 戦いの頭の札に置く時。隣の「横画面」と同じ板
 const beatQuestVolumeHeadButton = () => <BeatQuestVolumeButton className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center leading-none" style={{ paddingInline: 7 }}><span className="whitespace-nowrap text-[10px] font-black leading-none">音量</span></BeatQuestVolumeButton>;
@@ -109,7 +109,7 @@ const beatQuestVolumeHeadButton = () => <BeatQuestVolumeButton className="flex m
 const ContentVolumeCards = () => {
   const [open, setOpen] = useState(''), bq = useBeatQuestVolume(), quest = typeof beatQuestOpen === 'function' && beatQuestOpen(), novel = typeof xmasNovelVolumeLoad === 'function';
   if (!quest && !novel) return null;
-  return <section className="mhs-slab" data-content-volume-cards><style>{CONTENT_VOLUME_CSS}</style><h3>コンテンツごとの音量</h3>
+  return <section className="mhs-slab" data-content-volume-cards><ViewCss>{CONTENT_VOLUME_CSS}</ViewCss><h3>コンテンツごとの音量</h3>
     <div className="mhcv-cards">
       {quest && <TapCard data-content-volume-card="beat-quest" aria-label="ビートクエストの音量" onClick={() => setOpen('quest')}><img className="mhcv-bg" style={{ objectPosition: '50% 60%' }} src="images/story-bg/bq_windmill_hill.webp" alt="" /><img className="mhcv-logo" src="images/ui/beat-quest-logo.webp" alt="" /><span className="mhcv-foot">ビートクエスト<b>{bq.own ? '専用の音量' : 'ゲームに合わせる'}</b></span></TapCard>}
       {novel && <TapCard data-content-volume-card="casebook" aria-label="事件簿の音量" onClick={() => setOpen('novel')}><img className="mhcv-bg" style={{ objectPosition: '50% 40%' }} src="images/story-bg/xmas_snowfield_cliff.jpg" alt="" /><span className="mhcv-foot">モンヒロ事件簿<b>専用の音量</b></span></TapCard>}

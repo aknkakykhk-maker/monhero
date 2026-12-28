@@ -95,7 +95,7 @@ const BeatQuestResumeHost = () => {
 const BeatQuestResumeSheet = ({ ask }) => {
   const calm = useBeatQuestCalm('resume'), ep = beatQuestStoryEpisode(ask.no), pick = ask.rec.at === 'pick';
   return (
-    <div data-beat-quest-resume={ask.rec.at} data-calm={calm ? undefined : 'wait'} className="mhbql" role="dialog" aria-modal="true" aria-label="続きから始める"><style>{BEAT_QUEST_LOOK_CSS}</style><BeatQuestCalmGuard calm={calm} />
+    <div data-beat-quest-resume={ask.rec.at} data-calm={calm ? undefined : 'wait'} className="mhbql" role="dialog" aria-modal="true" aria-label="続きから始める"><ViewCss>{BEAT_QUEST_LOOK_CSS}</ViewCss><BeatQuestCalmGuard calm={calm} />
       <div className="box" style={{ display: 'flex', width: 'min(372px,100%)' }}>
         <div className="hd"><img src="images/story-guests/takt_face.webp" alt="" draggable={false} /><p><i>タクト</i>前の続きから、始められますよ</p></div>
         <h2>第{ep ? ep.no : ask.no}話{ep ? ` ${ep.title}` : ''}</h2>

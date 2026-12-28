@@ -212,7 +212,7 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
   return (
     <div data-beat-quest-starter className={`mhbqs${few ? ' few' : ''}`} role="dialog" aria-label="力を貸してくれるモンスターを選ぶ" data-calm={calm ? undefined : 'wait'}>
       <BeatQuestCalmGuard calm={calm} />
-      <style>{BEAT_QUEST_STARTER_CSS}</style>
+      <ViewCss>{BEAT_QUEST_STARTER_CSS}</ViewCss>
       <div className="mhbqs-bg" aria-hidden="true" />
       <div className="mhbqs-layout">
       <h2>だれの力を借りる？</h2>
@@ -319,7 +319,7 @@ const BeatQuestOpening = ({ onDone }) => {
   const cut = BEAT_QUEST_OPENING_CUTS[i];
   return (
     <div data-beat-quest-opening={i < n ? `cut${i + 1}` : 'end'} className="mhbqo" role="dialog" aria-label="ビートクエストのはじまり" onClick={() => { if (i < n) setI(i + 1); }}>
-      <style>{BEAT_QUEST_OPENING_CSS}</style>
+      <ViewCss>{BEAT_QUEST_OPENING_CSS}</ViewCss>
       {cut ? (
         <React.Fragment key={i}>
           <div className="mhbqo-bg" style={{ backgroundImage: `url(${cut.bg})` }} aria-hidden="true" />
@@ -534,7 +534,7 @@ const BeatQuestLookFlow = ({ opts, onEnd }) => {
   const lead = opts.lead ? <div className="hd"><img src="images/story-guests/takt_face.webp" alt="" draggable={false} /><p><i>タクト</i>{beatQuestLookChunks(opts.lead)}</p></div> : null;
   if (step === 'name') {
     return (
-      <div data-beat-quest-look="name" data-calm={calm ? undefined : 'wait'} className="mhbql" role="dialog" aria-modal="true" aria-label="名前を付ける"><style>{BEAT_QUEST_LOOK_CSS}</style><BeatQuestCalmGuard calm={calm} />
+      <div data-beat-quest-look="name" data-calm={calm ? undefined : 'wait'} className="mhbql" role="dialog" aria-modal="true" aria-label="名前を付ける"><ViewCss>{BEAT_QUEST_LOOK_CSS}</ViewCss><BeatQuestCalmGuard calm={calm} />
         <div className="box">
           {lead}
           <h2>名前を付ける</h2>
@@ -554,7 +554,7 @@ const BeatQuestLookFlow = ({ opts, onEnd }) => {
   if (skipStep) return null;
   const nm = beatQuestLookName(name) || now;
   return (<>
-    <style>{BEAT_QUEST_LOOK_CSS}</style>
+    <ViewCss>{BEAT_QUEST_LOOK_CSS}</ViewCss>
     <BeatQuestCalmGuard calm={calm} />
     <div className="mhbql-dye" data-calm={calm ? undefined : 'wait'}>
     <DyeTabbedSheet plainTitle baseId={m.sp} src={src} name={nm} colors={colors} title={`${nm}を染める`} aria-label={`${nm}を染める`}

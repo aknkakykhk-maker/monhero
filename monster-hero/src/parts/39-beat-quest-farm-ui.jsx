@@ -33,7 +33,7 @@ const beatQuestLootFate = (w) => (w.melt ? `→かけら${w.melt}` : w.later ? '
 // 結果の画面: 落ちた新しい武器とかけら。戦いごとに受け取り済み
 const BeatQuestFarmGot = ({ run }) => {
   const got = (run && run.farmGot) || [], shard = (run && run.farmShard) || 0, bad = !!(run && run.farmBad), trip = Number(run && run.trip) || 0, mats = Object.entries((run && run.farmMats) || {}).filter(([id]) => BEAT_QUEST_MATS[id]); if (!got.length && !shard && !bad && !mats.length && !trip) return null;
-  return (<div className="bqf-got" data-beat-quest-farm-got><style>{BQF_CSS}</style><p className="h">入手した物</p>{bad ? <p role="alert">周回の記録を読み込めず、かけらを受け取れませんでした</p> : null}
+  return (<div className="bqf-got" data-beat-quest-farm-got><ViewCss>{BQF_CSS}</ViewCss><p className="h">入手した物</p>{bad ? <p role="alert">周回の記録を読み込めず、かけらを受け取れませんでした</p> : null}
     <ul>{trip ? <li className="bqf-it" data-beat-quest-trip={trip}><img src={BEAT_QUEST_TRIP_ART} alt="" draggable={false} /><b>遠征</b><span>{trip}周ぶん</span></li> : null}{got.map((w) => <li key={w.uid} className={`bqf-it bqf-${w.rarity}`}><img src={beatQuestLootArt(w)} alt="" draggable={false} /><b style={JA_WRAP_STYLE}>{beatQuestFoeNameWrap(beatQuestLootName(w))}</b><span>{beatQuestLootKind(w)}・{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}{beatQuestLootFate(w)}</span>{w.form ? <BeatQuestArmTechLine w={w} /> : null}</li>)}
       {shard ? <li className="bqf-it">{BQG_SHARD}<b>かけら</b><span>+{shard}</span></li> : null}{mats.map(([id, n]) => <li key={id} className="bqf-it"><img src={BEAT_QUEST_MAT_ART[id]} alt="" draggable={false} /><b style={JA_WRAP_STYLE}>{beatQuestFoeNameWrap(BEAT_QUEST_MATS[id])}</b><span>+{n}</span></li>)}</ul></div>);
 };
@@ -45,7 +45,7 @@ const BeatQuestFarmOdds = ({ spot = '', no = 1, lap = false }) => {
   const extra = !matOf ? [] : spot ? [[BEAT_QUEST_MATS[matOf[0]], [`${BEAT_QUEST_TRAIN_MATS.mat}つ`]], [BEAT_QUEST_MATS[matOf[1]], [`${BEAT_QUEST_TRAIN_MATS.loot}つ`]]] : [[BEAT_QUEST_MATS[matOf[0]], [bqfPct(BEAT_QUEST_LAP_DROP.minion.mat), '—']], [BEAT_QUEST_MATS[matOf[1]], ['—', '1つ']], ...(lap ? [['修行チケット', ['—', bqfPct(BEAT_QUEST_LAP_DROP.boss.ticket)]]] : [])];
   return (<><ChipButton data-beat-quest-farm-odds onClick={() => setOpen(true)}>{lap ? '確率' : '落ちる物'}</ChipButton>
     {open ? <ModalSheet title="落ちる物" onClose={() => setOpen(false)} dataProps={{ 'data-beat-quest-farm-odds-sheet': '' }} footer={<ModalSheetButton back onClick={() => setOpen(false)}>閉じる</ModalSheetButton>}>
-      <style>{BQF_CSS}</style>
+      <ViewCss>{BQF_CSS}</ViewCss>
       <div className="bqf-forms">{forms.map((form) => <div key={form} className="bqf-it"><img src={bqgWeaponArt({ form, rarity: 'N', tier: 1 })} alt="" draggable={false} /><span>{beatQuestArmKindName({ form })}</span></div>)}</div>
       <table className="bqf-odds"><thead><tr><th scope="col">1勝ごとに</th>{cols.map(([name]) => <th key={name} scope="col">{name}</th>)}</tr></thead>
         <tbody><tr><th scope="row">武器</th>{cols.map(([name, d]) => <td key={name}>{d.rate < 1 ? bqfPct(d.rate) : `${d.n}本`}</td>)}</tr>
@@ -57,7 +57,7 @@ const BeatQuestFarmOdds = ({ spot = '', no = 1, lap = false }) => {
 //   壊れている時は、開き直しても読めないので「開き直して」と書かない。do … 画面ごとの2行目(ないと「ゲームを開き直してください」)
 const beatQuestFarmBadLines = (st, next = '') => (st.farmWhy === 'broken' ? ['周回の記録が壊れています', next || 'ほかの記録は守られています'] : ['周回の記録を読み込めません', next || 'ゲームを開き直してください']);
 const BQF_BAD_CSS = `.bqf-bad{box-sizing:border-box;grid-column:1/-1;flex:none;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:8px;margin:0;padding:5px 8px;border-left:4px solid #ff6b4a;background:#2c100b;color:#fff3d6;text-align:center;line-height:1.3;font-size:13px;font-weight:800}.bqf-bad b{font-size:16px;font-weight:900}`;
-const BeatQuestFarmBad = ({ st, next = '' }) => { const [a, b] = beatQuestFarmBadLines(st, next); return <p className="bqf-bad" role="alert" data-beat-quest-farm-bad={st.farmWhy}><style>{BQF_BAD_CSS}</style><b>{a}</b><span>{b}</span></p>; };
+const BeatQuestFarmBad = ({ st, next = '' }) => { const [a, b] = beatQuestFarmBadLines(st, next); return <p className="bqf-bad" role="alert" data-beat-quest-farm-bad={st.farmWhy}><ViewCss>{BQF_BAD_CSS}</ViewCss><b>{a}</b><span>{b}</span></p>; };
 // 武器を育てる: 上(横は左)に選んだ武器、その下に持っている武器と、する事の札。tab … 'plus' 強化 / 'dup' 重ねる
 const BeatQuestArmGrowScreen = ({ st: stNow, story, first = '', tab = 'plus', wide = false, onBack, onTab = null, onKind = null, backLabel = beatQuestLabBack(story) }) => {
   const lab = beatQuestLabMode(story), show = useBeatQuestLabWork(stNow, !!lab), st = show.st; // 鍛えている間は、押す前の数字のまま
@@ -72,7 +72,7 @@ const BeatQuestArmGrowScreen = ({ st: stNow, story, first = '', tab = 'plus', wi
   const lootId = (BEAT_QUEST_MAT_SETS[beatQuestFormSet(w.form)] || [])[1] || '', loot = !food && lootId && st.farmOk && (st.farm.mats[lootId] || 0) >= BEAT_QUEST_FUSE_LOOT;
   const kind = beatQuestArmKindName(w), free = beatQuestArmFree(w, st.armWield), can = canPlus && w.plus < top;
   return (
-    <div data-mh-screen data-beat-quest-gear="arms" className={`mhqg bqf bqf-${w.rarity}`}><BeatQuestGearStyle /><style>{BQF_CSS + BQQ_CSS + (wide ? BQF_WIDE_CSS : '') + BQG_GROW_CSS + (wide ? BQG_GROW_WIDE_CSS : '')}</style>
+    <div data-mh-screen data-beat-quest-gear="arms" className={`mhqg bqf bqf-${w.rarity}`}><BeatQuestGearStyle /><ViewCss>{BQF_CSS + BQQ_CSS + (wide ? BQF_WIDE_CSS : '') + BQG_GROW_CSS + (wide ? BQG_GROW_WIDE_CSS : '')}</ViewCss>
       <div className="mhqg-hd"><ScreenHead title={'育てる'} onBack={onBack} backLabel={backLabel} compact right={beatQuestGearHeadRight(<span className="mhqg-mat" data-beat-quest-gear-shard>{BQG_SHARD}<b className="num">{st.mats.shard.toLocaleString()}</b></span>)} /></div>
       <BeatQuestGrowLeft kind="weapon" onKind={onKind}><div className={`bqf-stage${lab ? ' lab' : ''}`} data-beat-quest-lab={lab || undefined} data-beat-quest-farm-stage={w.uid}>
         <img key={res ? res.n : 0} className={res && res.result !== 'fail' ? 'pop' : ''} src={bqgWeaponArt(w)} alt="" draggable={false} />

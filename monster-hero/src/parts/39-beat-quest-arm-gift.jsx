@@ -113,4 +113,4 @@ const BQGIFT_CSS = `
 @media(orientation:landscape) and (max-height:560px){.bqgift{left:auto;right:calc(100% + 14px);bottom:auto;top:0;height:150px}.bqgift span{flex:0 0 150px;height:150px}}
 [data-mh-view-rotation="true"] .bqgift{left:auto;right:calc(100% + 14px);bottom:auto;top:0;height:150px}[data-mh-view-rotation="true"] .bqgift span{flex:0 0 150px;height:150px}
 @media(prefers-reduced-motion:reduce){.bqgift *{animation:none!important}}`;
-const BeatQuestGiftArt = ({ forms }) => (<div className="bqgift" data-beat-quest-gift-art><style>{BQGIFT_CSS}</style>{forms.map((form) => <span key={form}><i /><img src={bqgWeaponArt({ form, rarity: 'N', tier: 1, plus: 0 })} alt={beatQuestArmKindName({ form })} draggable={false} /></span>)}</div>);
+const BeatQuestGiftArt = ({ forms }) => (<div className="bqgift" data-beat-quest-gift-art><ViewCss>{BQGIFT_CSS}</ViewCss>{forms.map((form) => <span key={form}><i /><img src={bqgWeaponArt({ form, rarity: 'N', tier: 1, plus: 0 })} alt={beatQuestArmKindName({ form })} draggable={false} /></span>)}</div>);
