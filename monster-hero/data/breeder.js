@@ -1605,8 +1605,7 @@ const draSantaCostume = Object.freeze({
 // お正月の晴れ着(2026-12-28・お正月イベントのお話とおみくじの画面だけで着る)。売り出しは後の仕事なので released は偽(着替え・マーケットには出ない)
 //   絵は images/assistant/newyear/(作り方: tools/assistant/newyear-costume-make.py。届いた表情を作り、下の表に書く1行も出す)
 //   ★絵が入っている表情の一覧。足りない表情は normal の絵で出る(assistantCostumeImage)。ここに無い助手は、ふだんの服で出る
-const NEWYEAR_ALL = Object.freeze(['normal', 'happy', 'wink', 'surprise', 'troubled', 'angry', 'crying', 'excited']);
-const NEWYEAR_COSTUME_EXPRESSIONS = Object.freeze({ mua: NEWYEAR_ALL, kiki: ['normal'], momosuke: ['normal'], kyuko: ['normal'], atsu: ['normal'], sorashido: ['normal'], erubin: ['normal'], dra: ['normal'] });
+const NEWYEAR_COSTUME_EXPRESSIONS = Object.freeze({ mua: ['normal'], kiki: ['normal'], momosuke: ['normal'], kyuko: ['normal'], atsu: ['normal'], sorashido: ['normal'], erubin: ['normal'], dra: ['normal'] });
 const newyearCostumes = Object.keys(NEWYEAR_COSTUME_EXPRESSIONS).map(who => Object.freeze({
   id: `${who}_newyear_2027`, assistantId: who, name: 'お正月', desc: 'お正月の晴れ着です。', released: false, imageDir: 'images/assistant/newyear', expressions: NEWYEAR_COSTUME_EXPRESSIONS[who], price: Object.freeze({}),
 }));

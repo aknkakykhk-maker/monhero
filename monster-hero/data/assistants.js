@@ -982,18 +982,19 @@ const assistantStandArt = (who, expression, outfit = '') => {
 //   きゅうこ・あつは、目の高さの順もはっきりするように目安(915・875)から少し離してある(tools/boot/newyear-omikuji-core-check.js が順を見張る)
 const ASSISTANT_STATURE = Object.freeze({ erubin: 1010, sorashido: 955, kyuko: 920, atsu: 865, kiki: 825, mua: 775, momosuke: 730 });
 // 全身の絵の測り(服の絵のフォルダの名前ごと・原寸の画素)。w・h … 絵の大きさ / top … 頭のてっぺん / eye … 目 / foot … 足もと。ほかの服で使う時は、測ってここに足す
+//   cx … 顔の真ん中の左右の位置(無ければ絵の真ん中)/ by … 表情ごとにポーズが違う絵の測り(表情の名前 → 同じ形)。書いていない表情は、その助手の基本の測り。切りかえた時に顔の位置・大きさと足もとが飛ばないように合わせる
 const ASSISTANT_FIGURE_MARKS = Object.freeze({
   newyear: Object.freeze({
     erubin: { w: 724, h: 2172, top: 28, eye: 171, foot: 2155 }, sorashido: { w: 724, h: 2172, top: 73, eye: 264, foot: 2155 }, kyuko: { w: 724, h: 2172, top: 42, eye: 295, foot: 2141 },
     atsu: { w: 724, h: 2172, top: 57, eye: 223, foot: 2145 }, kiki: { w: 724, h: 2172, top: 257, eye: 462, foot: 2099 }, mua: { w: 724, h: 2172, top: 367, eye: 546, foot: 2058 }, momosuke: { w: 724, h: 2172, top: 92, eye: 341, foot: 2120 },
   }),
 });
-// 身長どおりに立たせる大きさ。{ height … 絵の全体の高さ / below … 足もとより下の余白 / eye … 足もとから目まで }(単位は ASSISTANT_STATURE と同じ)。測っていない絵は null
-const assistantFigureBox = (id, outfit) => {
-  const m = (ASSISTANT_FIGURE_MARKS[outfit] || {})[id], tall = ASSISTANT_STATURE[id];
+// 身長どおりに立たせる大きさ。{ height … 絵の全体の高さ / below … 足もとより下の余白 / eye … 足もとから目まで / cx … 顔の真ん中の左右の割合 }(単位は ASSISTANT_STATURE と同じ)。測っていない絵は null
+const assistantFigureBox = (id, outfit, expression = '') => {
+  const base = (ASSISTANT_FIGURE_MARKS[outfit] || {})[id], m = base && base.by && base.by[expression] ? { ...base, ...base.by[expression] } : base, tall = ASSISTANT_STATURE[id];
   if (!m || !tall) return null;
   const k = tall / (m.foot - m.top);
-  return { height: m.h * k, below: (m.h - m.foot) * k, eye: (m.foot - m.eye) * k };
+  return { height: m.h * k, below: (m.h - m.foot) * k, eye: (m.foot - m.eye) * k, cx: Number.isFinite(m.cx) ? m.cx / m.w : 0.5 };
 };
 // いま着ている服の名前(服の絵のフォルダの名前。ふだんの服は '')
 const assistantWornOutfitName = (who) => {

@@ -149,13 +149,14 @@ const newyearStandSlots = (lines, at, size) => {
 //   横の低い画面は、顔が小さくならないよう少し寄る(wide)
 //   solo … 1人だけの場面は、その人の身長に合わせて寄る。ドラは顔だけなので、決まった大きさで浮かべる
 const NEWYEAR_STAGE = Object.freeze({ tate: Object.freeze({ ground: 330, tall: 715 }), wide: Object.freeze({ ground: 410, tall: 635 }), dra: Object.freeze({ height: .64, bottom: .12 }) });
-const newyearFigureStyle = (who, solo) => {
+const newyearFigureStyle = (who, e, solo) => {
   if (storyBaseWho(who) === 'dra') return { height: `${NEWYEAR_STAGE.dra.height * 100}%`, bottom: `${NEWYEAR_STAGE.dra.bottom * 100}%` };
   const view = window.innerHeight > window.innerWidth ? NEWYEAR_STAGE.tate : NEWYEAR_STAGE.wide;
-  const box = assistantFigureBox(who, assistantWornOutfitName(assistantById(who)));
+  const drawn = (NEWYEAR_COSTUME_EXPRESSIONS[who] || []).includes(e) ? e : 'normal'; // 無い表情は normal の絵で出るので、測りも normal
+  const box = assistantFigureBox(who, assistantWornOutfitName(assistantById(who)), drawn);
   if (!box) return { height: '92%', bottom: 0 };
   const near = solo ? ASSISTANT_STATURE[who] / ASSISTANT_STATURE.erubin : 1;
-  return { height: `${box.height / (view.tall * near) * 100}%`, bottom: `${-(view.ground * near + box.below) / (view.tall * near) * 100}%` };
+  return { height: `${box.height / (view.tall * near) * 100}%`, transform: `translateX(${-box.cx * 100}%)`, bottom: `${-(view.ground * near + box.below) / (view.tall * near) * 100}%` };
 };
 const NewyearStage = ({ lines, at, solo = false }) => {
   const tall = window.innerHeight > window.innerWidth, slots = newyearStandSlots(lines, at, tall ? 2 : 3), n = slots.filter(Boolean).length;
@@ -163,7 +164,7 @@ const NewyearStage = ({ lines, at, solo = false }) => {
   // 次の行の絵を先に読んでおく(人が替わった瞬間に絵が遅れて出ないように)
   React.useEffect(() => { lines.slice(at + 1, at + 5).forEach(l => { if (l.who) { const im = new Image(); im.src = assistantFullImage(assistantById(l.who), l.e); } }); }, [lines, at]);
   if (lines[at].prop) return <img className="nyo-prop" src={`images/newyear/omikuji-${lines[at].prop}.webp`} alt="" draggable={false}/>;
-  return <div className="nyo-stand" aria-hidden="true">{slots.map((s, k) => s && <img key={s.who} className={s.on ? 'on' : ''} data-newyear-stand={s.who} style={{ ...newyearFigureStyle(s.who, solo), left: `${left[k]}%` }} src={assistantFullImage(assistantById(s.who), s.e)} alt="" draggable={false}/>)}</div>;
+  return <div className="nyo-stand" aria-hidden="true">{slots.map((s, k) => s && <img key={s.who} className={s.on ? 'on' : ''} data-newyear-stand={s.who} style={{ ...newyearFigureStyle(s.who, s.e, solo), left: `${left[k]}%` }} src={assistantFullImage(assistantById(s.who), s.e)} alt="" draggable={false}/>)}</div>;
 };
 // お話の場面の背景(台本の bg の名前 → 絵。data/breeder.js の STORY_SCENE_IMAGES と同じ表)
 const newyearSceneStyle = (name) => ({ '--bg': `url("${STORY_SCENE_IMAGES[name]}")`, '--bgt': `url("${STORY_SCENE_IMAGES[`${name}_tate`]}")` });

@@ -33,18 +33,25 @@
    - このため、`mh_newyear_2027_v1` は期間が終わっても消さない(いまの作りも消していない)
    - 注意: いま、中身が壊れていて読めない値は小吉として扱う(`normalizeNewyearSave`)。読み直しでは「読めない人は1行の場面」なので、小吉に倒した値かどうかを見分ける印が要る
    - 作る所の案: `60-app.jsx` の `replayOnly` で行を選ぶ所と、`82-newyear-omikuji.jsx` の `NewyearStory`。`replayOnly` の1行の代わりに、紙(`NewyearPaper`)を出す行と一言の行を差し込む
-3. **フレンドに運勢を見せる件(r1226-382)は、窓口の「入らなくてよい」が届く前に作ってしまった。中身を見てから使う**
+3. **フレンドに運勢を見せる件(r1226-382)は作ってある。窓口「その作りでよい。外さず残す」**。画面の検査も通り、写真も置いた。残りは社長に写真を見せる事だけ
    - 送り方の案: いつものプロフィールの送信の `records` に `ny: ['2027', 運勢の id]` を1つ足す。追加の SQL・サーバーの変更は要らない。「いまの状態をフレンドに見せる」が切なら載せず、次の送信で前の分も消える。引いた直後は `friendSpotTick` を1つ進め、今ある間隔の下限(15秒)のまま1回送る
    - 受け取り: `newyearFriendRead`(年の印と7種類のどれかだけ)。画面は期間中だけ(`newyearFriendFortune`)
    - 出す所: 一覧は名前の頭の小さな印、プロフィールは名前の下の小さな紙(`75-screen-friends.jsx`)
-   - 「まだ引いていません」は出さない案。引いていない人・見せない設定の人・古い版の人を、受け取る側では区別できず、うそになる場合があるため(窓口へ知らせた。返事はまだ)
+   - 「まだ引いていません」は出さない案。引いていない人・見せない設定の人・古い版の人を、受け取る側では区別できず、うそになる場合があるため(窓口の OK)
    - 検査 `node tools/friends/newyear-friend-check.js`。写真は見せる用の枝にある
-4. **表情の絵**(12/30 の昼までに1人ずつ届く。順は みゅあ → きき → ももすけ → きゅうこ → あつ → ソラシド → えるびん → ドラ)。みゅあは8表情が入っている。足し方:
-   1. `git fetch --depth=1 --filter=blob:none origin +refs/heads/art/inbox:refs/remotes/origin/art-inbox`(先頭の `+` が無いと古いままになる)
-   2. `git ls-tree -r --name-only origin/art-inbox | grep "assistants/.*newyear/received"` の物を `git checkout origin/art-inbox -- <パス>` で取り込む
-   3. `python3 tools/assistant/newyear-costume-make.py --sheet <確かめの絵.jpg>`。`_v2` などは大きい番号を自動で使う。体の形が normal と違う絵は「注意」が出る
-   4. 最後に出る1行のとおり、`data/breeder.js` の `NEWYEAR_COSTUME_EXPRESSIONS` を直す(8つそろった人は `NEWYEAR_ALL`)
-   5. `node tools/build.js`。ドラの normal も `_v2` が来る。頭のてっぺん・足もとの位置が変わった絵だけ、`ASSISTANT_FIGURE_MARKS` を測り直す
+4. **表情の絵を入れて、位置を1枚ずつ合わせる**(r1226-384・387。社長「ぽっけから画像きたら顔アイコンとか立ち絵の位置調整はちゃんとやってね」)
+   - いま入っているのは8人とも normal だけ(足りない表情は normal で出る)。**みゅあの前の8表情は不採用**(ポーズが固定だったため。ぽっけが作り直し中)。`art/inbox` にはまだ残っているので、まちがえて入れない
+   - **届いても、窓口が「使ってよい版」を知らせるまで入れない。** みゅあの normal は `mua_newyear_normal.png`(`_v2` でない方)が窓口の指定
+   - 入れる手順:
+     1. `git fetch --depth=1 --filter=blob:none origin +refs/heads/art/inbox:refs/remotes/origin/art-inbox`(先頭の `+` が無いと古いままになる)→ 使ってよい物だけ `git checkout origin/art-inbox -- <パス>`
+     2. `tools/assistant/newyear-costume-make.py` の `USE` に、使うファイルの名前を書く(書いた物だけが入る)
+     3. 回して(`--sheet <確かめの絵.jpg>`)、最後に出る1行を `data/breeder.js` の `NEWYEAR_COSTUME_EXPRESSIONS` に写す → `node tools/build.js`
+   - 位置合わせ。新しい絵は**表情ごとにポーズ(手・腕・体の傾き)も変わる**ので、**8人×8枚を1枚ずつ合わせる**。機械の切り抜きだけで済ませない。いま入っている normal 8枚も同じ確かめをする
+     - **顔アイコン**(256×256・`images/assistant/newyear/face/`): 8枚で顔の大きさ・目の高さ・真ん中がそろう。耳・リボン・王冠・鏡もちが変な所で切れない。ふだんの服・サンタ服のアイコンと並べて、顔の大きさが同じに見える。合わせる所は同じ道具の `FACE_BY`(助手と表情ごとの枠)
+     - **立ち絵・寄り**: 表情を切りかえても、顔の位置と大きさが飛ばない・足もとが浮かない・手や扇や羽子板が枠で変に切れない・台詞の箱や名前に顔がかからない。横844×390・縦390・縦320で見る。合わせる所は `data/assistants.js` の `ASSISTANT_FIGURE_MARKS` の `by`(表情ごとの頭のてっぺん・目・足もと・顔の真ん中 `cx`)。お正月の画面はもうこの値で動く
+     - 顔の位置の表(`56-assistant-life-house.jsx` の `ASSISTANT_LIFE_STAND_FACE_OUTFIT` など)にも服の分を足し、要る所は表情ごとに持つ
+     - 2人以上が並ぶ場面は、身長の順(`ASSISTANT_STATURE`)を守る。ドラは顔だけの絵なので、アイコンと同じ合わせ方で
+   - 確かめの写真: 1人1段で8表情を並べた**アイコンの一覧**と、**立ち絵の一覧**(目の高さの線を1本引いた物)を枝に置いて窓口へ。窓口が見て、社長に見せてから入れる
 5. **お知らせの文を窓口に見てもらう**(`data/changelog.js` の 2027-01-01 00:00 のイベントの項目。フレンドの1行も入っている)。助手の告知は付けていない(お話が自動で流れるため)
 6. **ミハリくん63(session_0113GBaEynzbYLyFG6rVFUUg)の点検** → PR(枝は `node tools/ctx.js ci-turn push`)→ **マージ係(session_0113GBaEzqzjkcWnz7gTdYCx)**
    - 点検で見てほしい所: 保存(1回だけ書く・読めない時)、ミッションの二重の受け取りと1/8 またぎ、フレンドへの送信
@@ -52,12 +59,12 @@
 ## 検査
 
 - 通った物(フレンドの件まで入った、いまの形で): `newyear-omikuji-core-check.js`(計算・保存・ミッション・身長・フレンドの値)、`newyear-omikuji-browser-check.js`(縦390・横844・縦320 の通し)、`newyear-friend-check.js`(一覧・プロフィール・送信・見せない設定・期間のあと)
-- 残り: `node tools/run-checks.js --changed --parallel 3`(手元 約500本)。1回目は383本まで通った所で止め、その時の NG 7本は直した。最初から回し直す
+- 残り: `node tools/run-checks.js --changed --parallel 3`(手元 約500本)。1回目は383本まで通った所で止め、その時の NG 7本は直した。2回目は、みゅあの絵を戻すために始めてすぐ止めた。最初から回し直す
 
 ## 見せる用の動画と写真
 
 枝 `claude/newyear-omikuji-film` の `newyear/`(この枝はマージしない)。`newyear-yoko.mp4`(218秒・小吉)・`newyear-tate.mp4`(236秒・大吉)。
-音は録った物が小さかったので、動画だけ +36dB してある(ゲームの音量は変えていない)。撮り直すと同じ事が要る。フレンドの件を足す前の版で撮った
+音は録った物が小さかったので、動画だけ +36dB してある(ゲームの音量は変えていない)。撮り直すと同じ事が要る。撮り方: `node tools/boot/newyear-omikuji-film.js`(1本5分ほど)
 
 ## 気をつける事
 
