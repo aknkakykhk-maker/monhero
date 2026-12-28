@@ -94,5 +94,5 @@ const BeatQuestForceBand = ({ st }) => {
     window.addEventListener('pointerdown', skip, { capture: true, once: true });
     return () => { clearTimeout(t); window.removeEventListener('pointerdown', skip, { capture: true }); };
   }, [show]);
-  return <><style>{BEAT_QUEST_FORCE_CSS}</style>{show ? <BeatQuestForceBandBody key={show.key} x={show} wide={wide} /> : null}</>;
+  return <><ViewCss>{BEAT_QUEST_FORCE_CSS}</ViewCss>{show ? <BeatQuestForceBandBody key={show.key} x={show} wide={wide} /> : null}</>;
 };

@@ -18,6 +18,7 @@ node tools/ctx.js brief               いまの状態
 - `monster-hero/src/parts/14-success-sound.jsx`
 - `monster-hero/src/parts/14-se-kit.jsx`
 - `monster-hero/src/parts/28-rhythm-*`
+- `monster-hero/src/parts/28-view-turn.jsx`
 - `monster-hero/src/parts/29-rhythm-*`
 - `monster-hero/src/parts/30-rhythm-*`
 - `monster-hero/src/parts/33-rhythm-*`

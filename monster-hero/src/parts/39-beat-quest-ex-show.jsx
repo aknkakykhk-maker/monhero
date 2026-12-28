@@ -222,7 +222,7 @@ const BeatQuestExShow = ({ b, log, fresh = false, demo = false, onDone }) => {
   const row = talking(ph) >= 0 ? P.talk[ph[2]] : null, sp = row && Number.isInteger(row[0]) ? P.c.sps[row[0]] : '', who = row ? (row[0] === '*' ? 'みんな' : sp ? row[2] || nameOf(b.members.find((m, i) => m.sp === sp && log.team.includes(i)) || { sp }) : '') : '';
   return (
     <div className={`bqe${wide ? ' wide' : ''}`} data-beat-quest-ex-show={ph ? ph[0] : 'load'} role="dialog" aria-label={P.c ? P.c.name : 'EX'} style={beatQuestStoryBattleBgStyle(b)} onClick={tap}>
-      <style>{BQE_CSS + BQC_FX_CSS}</style><canvas ref={cv} aria-hidden="true" style={board ? { display: 'none' } : undefined} />
+      <ViewCss>{BQE_CSS + BQC_FX_CSS}</ViewCss><canvas ref={cv} aria-hidden="true" style={board ? { display: 'none' } : undefined} />
       {board ? <BeatQuestFxBoard b={b} log={log} rows={rows} wide={wide} onDone={onDone} /> : null}
       {row && !board ? <div key={k} className={`talk${who ? '' : ' act'}`} style={sp ? { '--c': beatQuestExElOf(sp)[1] } : undefined}>{who ? <b>{who}</b> : null}<p>{row[1].replace('{名}', P.c.name)}</p></div> : null}
       {ph && !board && ph[0] === 'found' ? <div className="got"><div className="hd"><BeatQuestComboKind c={P.c} /><div className={`who n${P.c.sps.length}`}>{P.c.sps.map((s, i) => { const m = memOf(s); return <React.Fragment key={s}>{i ? <i>×</i> : null}<u><BeatQuestFace m={m} size={36} /><span>{nameOf(m)}</span></u></React.Fragment>; })}</div></div><BeatQuestComboFx c={P.c} memOf={memOf} /><div className="ft"><small>合体技の一覧で、いつでも見返せます</small><button type="button" className="bqcsee" data-beat-quest-ex-next onClick={(e) => { e.stopPropagation(); go(k + 1); }}>次へ ▶</button></div></div> : null}

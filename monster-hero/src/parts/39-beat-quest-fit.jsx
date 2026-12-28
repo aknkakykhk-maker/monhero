@@ -15,8 +15,10 @@ const beatQuestMoreRef = (el) => {
   if (!el || el.__bqMore) return;
   const see = () => { const more = el.scrollHeight - el.clientHeight - el.scrollTop > 6; if (more !== el.hasAttribute('data-more')) el.toggleAttribute('data-more', more); };
   el.__bqMore = see; el.addEventListener('scroll', see, { passive: true });
-  if (typeof ResizeObserver === 'function') new ResizeObserver(see).observe(el);
-  if (typeof MutationObserver === 'function') new MutationObserver(see).observe(el, { childList: true, subtree: true, characterData: true });
+  // 枠の大きさは同じで、中の段だけ背が変わる事もある(絵が遅れて入る・向きで段の高さが変わる)ので、段も見る
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(see) : null, kids = () => { if (ro) for (const c of el.children) ro.observe(c); };
+  if (ro) ro.observe(el); kids();
+  if (typeof MutationObserver === 'function') new MutationObserver(() => { kids(); see(); }).observe(el, { childList: true, subtree: true, characterData: true });
   requestAnimationFrame(see);
 };
 const BQ_FIT_CSS = `
