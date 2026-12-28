@@ -4,7 +4,7 @@
 //   差の印・説明の札・見比べ・錠前・ボタンは共通の部品(39-beat-quest-kit.jsx)
 // 今との差の1つ分 { label, now, next, d, good }。good … 1 は増えると良い・-1 は減ると良い
 const bqgbRow = (label, now, next, good = 1) => ({ label, now, next, d: Math.round((next - now) * 10) / 10, good });
-const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayout, baseGear, party, who, head, pick, setPick, onView, onBag, bagN, weekly = null }) => {
+const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayout, baseGear, party, who, onBack, pick, setPick, onView, onBag, bagN, weekly = null }) => {
   const wide = useBqgWide(), key = beatQuestMemberKey(m), lv = beatQuestMemberStats(m).lv, reach = beatQuestArmReach(story), open = beatQuestArmSlotsAt(reach);
   const row = (Object.hasOwn(st.armWield, key) && st.armWield[key]) || [], arm = (u) => (u ? st.arms.items.find((w) => w.uid === u) || null : null);
   const slots = [...BQA_NAMES.map((name, i) => ({ id: `arm${i}`, name, at: i, shut: i >= open, w: i < open ? arm(row[i]) : null })),
@@ -154,7 +154,7 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
   const cands = <div className="bqgb-list" data-beat-quest-board-list ref={beatQuestMoreRef}>{list.map(candBtn)}</div>;
   return (
     <div data-mh-screen data-beat-quest-gear="board" data-wide={wide ? '1' : '0'} data-pick={cur ? '1' : '0'} className="mhqg bqgb"><BeatQuestGearStyle /><BeatQuestKitStyle /><style>{BQG_FIT_CSS + BQGB_CSS + (wide ? BQGB_WIDE_CSS : BQGB_TALL_CSS) + BQGB_GRID_CSS + (wide ? BQGB_GRID_WIDE_CSS : '')}</style>
-      {head}{who}
+      <div className="mhqg-hd"><ScreenHead title={beatQuestLabTitle(story, '研究所', '装備工房')} onBack={onBack} backLabel="クエストへ" compact right={beatQuestGearHeadRight(null)} /></div>{who}
       {cur ? <main>{small}{detail}{cands}{foot}</main>
         : <main>{mon}{nums}<div className="bqgb-gs" data-beat-quest-gear-slots>{slots.map(cell)}</div>{look()}{buttons}</main>}
     </div>

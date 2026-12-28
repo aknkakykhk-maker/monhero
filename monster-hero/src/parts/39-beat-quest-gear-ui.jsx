@@ -1800,7 +1800,7 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null }) => 
   ) : null;
   // 新しい武器を持っている時は、装備の画面の案B(39-beat-quest-gear-board.jsx・社長 r1226-292)
   if (armsOn) return <BeatQuestGearBoard st={st} m={m} story={story} stats={stats} mine={mine} gc={gc} gcByUid={gcByUid} storyLayout={storyLayout} baseGear={baseGear} party={party} who={who} pick={pick} setPick={(id) => { clearPick(); setPick(id); }}
-    head={<div className="mhqg-hd"><ScreenHead title={beatQuestLabTitle(story, '研究所', '装備工房')} onBack={onBack} backLabel="クエストへ" compact right={beatQuestGearHeadRight(null)} /></div>}
+    onBack={onBack}
     onBag={() => { clearPick(); setView('inv'); }} bagN={st.gear.items.length + st.arms.items.length + ((st.weapons && st.weapons.items) || []).length}
     onView={(v, uid) => { setDiff(null); if (v === 'grow') { setGrowArm(uid || ''); setGrowTab('plus'); setGrowKind('weapon'); setGrowBack('loadout'); setView('arms'); } else setView(v); }} weekly={() => { clearPick(); setEquipMode('weekly'); }} />;
   const dnum = (v, unit = '') => (diff && v ? <em className={`num ${v > 0 ? 'up' : 'down'}`}>{v > 0 ? '▲' : '▼'}{Math.abs(v)}{unit}</em> : <em />);

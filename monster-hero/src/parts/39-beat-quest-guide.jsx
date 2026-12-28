@@ -168,7 +168,7 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   // ステータスの画面を初めて開いた時(r1226-336)
   { id: 'status-tech', t: '戦いで使う技は、|ここで|付け替えられます', read: true, sel: '[data-beat-quest-status-tech]', when: () => true },
   { id: 'status-exp', t: '共有経験値を|振ると、|Lv が|上がります', read: true, sel: '[data-beat-quest-status] [data-beat-quest-share-open]:enabled', when: (c) => c.seen.includes('status-tech') },
-  { id: 'tech-arm', t: '武器の技は、|持っている武器で|決まります。||強い技ほど、|譜面が|難しくなります', read: true, sel: '[data-beat-quest-tech-sheet="arms"] [data-tech-from="arm"]', when: (c) => !c.noGear },
+  { id: 'tech-arm', t: '武器の技は、|持っている武器で|決まります。||強い技ほど、|譜面が|難しくなります', read: true, near: 2, sel: '[data-beat-quest-tech-sheet="arms"] [data-tech-from="arm"]', when: (c) => !c.noGear },
   { id: 'wpn-up', t: '熟練で、|武器の技が|進化しました。|前の段も|選べます', read: true, sel: '[data-beat-quest-gear-wield]', when: (c) => !c.noGear && c.wup },
   { id: 'forge', t: 'かけらを使うと、|選んだ装備が|強くなります', read: true, sel: '[data-beat-quest-gear-forge-tabs],[data-beat-quest-wforge-tabs]', when: (c) => !c.noGear },
 ]);

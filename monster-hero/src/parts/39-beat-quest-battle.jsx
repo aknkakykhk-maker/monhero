@@ -791,12 +791,20 @@ const beatQuestElTable = () => (typeof BEAT_QUEST_ELEMENTS === 'object' && BEAT_
 // 属性の相性の表と倍率(BEAT_QUEST_EL_GOOD・beatQuestElVs など)は計算の側 39-beat-quest-turn.jsx(検査の道具も読むため)
 // 属性のマークの共通の部品(形の表 BEAT_QUEST_EL_MARK は 39-beat-quest.jsx)。label … 字を右に小さく添える
 //   絵はぽっけの手描き(社長 r1226-330)。34px 以上は大きい絵、それより小さい所は小さい所のために描いた絵(線が太い)。整え方は tools/mode/art/beat-quest-element-icons.py
+const BEAT_QUEST_EL_ART = {
+  fire: ['images/ui/beat-quest-element/fire-small.webp', 'images/ui/beat-quest-element/fire-big.webp'],
+  water: ['images/ui/beat-quest-element/water-small.webp', 'images/ui/beat-quest-element/water-big.webp'],
+  wind: ['images/ui/beat-quest-element/wind-small.webp', 'images/ui/beat-quest-element/wind-big.webp'],
+  earth: ['images/ui/beat-quest-element/earth-small.webp', 'images/ui/beat-quest-element/earth-big.webp'],
+  light: ['images/ui/beat-quest-element/light-small.webp', 'images/ui/beat-quest-element/light-big.webp'],
+  dark: ['images/ui/beat-quest-element/dark-small.webp', 'images/ui/beat-quest-element/dark-big.webp'],
+}; // [小さい絵, 大きい絵]
 const BeatQuestElementIcon = ({ el, size = 16, label = false, className = '' }) => {
   const m = BEAT_QUEST_EL_MARK[el], e = BEAT_QUEST_ELEMENTS[el];
-  if (!m || !e) return null;
+  if (!m || !e || !BEAT_QUEST_EL_ART[el]) return null;
   return (
     <span data-beat-quest-el={el} className={className} role="img" aria-label={`属性 ${e.label}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 2, flex: '0 0 auto', lineHeight: 1 }}>
-      <img src={`images/ui/beat-quest-element/${el}-${size >= 34 ? 'big' : 'small'}.webp`} alt="" draggable={false} style={{ position: 'static', display: 'block', flex: `0 0 ${size}px`, width: size, height: size, maxWidth: 'none', maxHeight: 'none', margin: 0, objectFit: 'contain', transform: 'none' }} />
+      <img src={BEAT_QUEST_EL_ART[el][size >= 34 ? 1 : 0]} alt="" draggable={false} style={{ position: 'static', display: 'block', flex: `0 0 ${size}px`, width: size, height: size, maxWidth: 'none', maxHeight: 'none', margin: 0, objectFit: 'contain', transform: 'none' }} />
       {label ? <small style={{ fontSize: 10, fontWeight: 900, color: m.color }}>{e.label}</small> : null}
     </span>
   );
