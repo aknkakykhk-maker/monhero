@@ -23,7 +23,7 @@
 - 足した検査: `new-writing-check.js`(部品・`data`・`sw.js` に、守りの無い新しい書き方が無いか)・`boot/round-rect-fallback-check.js`(代わりの絵が本物と同じか・91枚)
 - `beat-quest-map-go-check.js`・`beat-quest-arm-hold-check.js` の待ち方を直し、`arm-hold` を必ず選ぶ表に載せました
 - `node tools/run-checks.js --changed`: 471本 OK(eafe562cd)。2本(`ep1-flow`・`teach-later`)は、4組で同時に回した1回目に落ち、1本ずつで通りました。`teach-later` はブラウザが落ちた物(Target crashed)。`ep1-flow` は落ちた中身が残っておらず、わけは確かめられていません
-- その後に足した更新履歴・注釈・資料は、必須と更新履歴の検査を回しています(結果: 下の引き継ぎメモ)
+- その後に足した更新履歴・注釈・資料の分は、更新履歴の検査19本が OK。main 16a737d1b を取り込んだ後に、必須23本と、足した2本・`guide-place`・`arm-hold` が OK
 
 更新履歴: 細かい直しを1件(窓口が文を決めた)。ヘルプ: 遊び方が変わらないので変えていません。
 
