@@ -3250,7 +3250,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   const fp = foeTech ? beatQuestPredictFoe(b, foeAct) : null;
   // 手に持つ武器: 選んでいる技の武器。「ガッツをためる」「何もしない」の回復を見せている間は、ためた子はメイン武器
   const hold = b.run && b.run.lap && BEAT_QUEST_AUTO.loop ? null /* オートの間は、最後に出した技の武器のまま(次の技は、出す時に決まる) */ : mem && pick >= 0 ? { i: now.i, id: picked ? picked.id : '' } : gAct ? { i: gAct.i, id: gAct.t.id } : null, inHands = BEAT_QUEST_WIELD.hands(b, hold);
-  React.useEffect(() => BEAT_QUEST_WIELD.warm(inHands, 280, false, 90), [inHands.map((m) => (m.wield ? m.wield.hold : '')).join('|')]); // 演奏の奥の絵(大きさが違う)。続けて押している間は焼かない
+  React.useEffect(() => BEAT_QUEST_WIELD.warm(inHands, 280, false, 90), [BEAT_QUEST_WIELD.warmKey(inHands, false)]); // 演奏の奥の絵(大きさが違う)。続けて押している間は焼かない
   // フィニッシュの専用画面(r1211-036 の攻撃の場面を、画面いっぱいのフィニッシュにした)→ 合計ダメージの札。新しいターンの記録があれば1回だけ
   const sceneKey = beatQuestSceneKey(b);
   const sceneLog = b.log.length ? b.log[b.log.length - 1] : null;
@@ -3267,7 +3267,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   // 技を押した瞬間に演奏の部品が初めて作っていた物(叩く音の作り置き・フリックの炎の絵)を、戦いの画面で手が空いた時に先に作る。
   //   測ると押した瞬間の1つの長い仕事(約0.3秒)のうち約0.13秒がこの2つだった(2026-12-13・ターン制の初めての技)。どちらも全体に残る作り置きで、演奏を始めれば必ず作る物なので増えない
   React.useEffect(() => beatQuestWarmPlay(), []);
-  React.useEffect(() => BEAT_QUEST_WIELD.warm(mem ? [mem, ...b.members.filter((m) => m !== mem)] : b.members /* いまの番の子から先に */, beatQuestPolishOn() ? BEAT_QUEST_POLISH_ART : 280, true, 500), [b.members.map((m) => (m.wield ? Object.keys(m.wield.by).join() : '')).join('|')]);
+  React.useEffect(() => BEAT_QUEST_WIELD.warm(mem ? [mem, ...b.members.filter((m) => m !== mem)] : b.members /* いまの番の子から先に */, beatQuestPolishOn() ? BEAT_QUEST_POLISH_ART : 280, true, 500), [BEAT_QUEST_WIELD.warmKey(b.members, true)]);
   const fxOn = beatQuestPolishOn() && !!beatQuestFxKit(); // 公開の印が切の人では、いつも偽。技の演出に関わる見た目は、全部これに結ぶ
   // 技の演出の面と絵。戦いの画面で用意し、演奏へ行く時と戦いを出る時に手放す
   //   技の場面を試合の舞台(39-beat-quest-bout.jsx)で出す番は、ここでは作らない(使わない面を作る間、演奏の後の画面が止まっていた)。舞台が駄目だった時だけ BeatQuestFxGate が用意する

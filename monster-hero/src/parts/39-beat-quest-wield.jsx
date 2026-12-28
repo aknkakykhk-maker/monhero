@@ -163,6 +163,7 @@ const BEAT_QUEST_WIELD = {
   hands(b, at) { return b.members.map((m, i) => { if (!m || !m.wield) return m; if (at && at.i === i) return this.hand(m, at.id); const l = b.log.findLast((x) => x.i === i && (x.k === 'ally' || x.k === 'heal' || x.k === 'rest')); return this.hand(m, l && l.id); }); },
   // 全身の絵を先に焼いておく(絵が遅れて出ないように)。1枚ずつ、手が空いた時に。戻り値で止める
   //   all … 戦いを開いた時に、持っている武器ぶん全部 / ないと、いま手に持っている物だけ(演奏の奥の絵)
+  warmKey(list, all) { return list.map((m) => (m && m.wield ? (all ? Object.keys(m.wield.by) : ['']).map((id) => (this.of(m, id) || { key: '' }).key).join() : '')).join('|'); }, // 焼き直す合図。絵が替わった時だけ変わる(「武器」のランプの入切も入る)
   warm(list, px, all, wait) {
     const jobs = list.flatMap((m) => (m && m.wield && m.hp > 0 ? (all ? Object.keys(m.wield.by) : ['']).map((id) => [m, this.of(m, id)]) : [])).filter((x) => x[1]); let stop = false, t = 0;
     const go = () => { if (stop || !jobs.length) return; const [m, arm] = jobs.shift(); void beatQuestBakeArt('body', m.sp, Array.isArray(m.colors) ? m.colors : [], px, false, arm).catch(() => {}).then(() => { t = setTimeout(go, 60); }); };
