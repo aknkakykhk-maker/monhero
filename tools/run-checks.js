@@ -162,6 +162,7 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/src\/parts\/39-beat-quest-(howto|guide)\.jsx$/, checks: ['mode/beat-quest-howto-check.js'], why: '「遊び方」の全部の項目が見られて、遊んでいる間に教える所もあるか' },
   { re: /^monster-hero\/src\/parts\/39-beat-quest-(guide|turn|bout|ex-show|arm-gift)\.jsx$|^tools\/mode\/beat-quest-ep1-flow-check\.js$/, checks: ['mode/beat-quest-ep1-flow-check.js'], why: 'ビートクエストの第1話の3戦が、相棒3体のどれでも・成績が低くても・開き直しても、同じ順に教えて最後まで進むか' },
   { re: /^monster-hero\/src\/parts\/80-screen-rhythm-quest\.jsx$|^tools\/mode\/beat-quest-orient-check\.js$/, checks: ['mode/beat-quest-orient-check.js'], why: 'ビートクエストの地図・装備・戦いのボタンが、縦・横・回した横の全部で押せるか' },
+  { re: /^monster-hero\/src\/parts\/80-screen-rhythm-quest\.jsx$|^tools\/mode\/beat-quest-map-go-check\.js$/, checks: ['mode/beat-quest-map-go-check.js'], why: 'ビートクエストの地図の「出発」「修行に出る」が、背の低い縦と横でも画面の中にあって押せるか' },
   // 助手の顔アイコンは、社長が選んだ切り方の表(face-icons-crops.json)のとおりに切った物だけ(2026-12-24 r1223-432・465)。顔・切り元の絵・表のどれを変えても回す
   { re: /^monster-hero\/images\/assistant\/(?:[a-z0-9-]+\/)?(?:face\/)?[a-z]+_[a-z]+\.(?:PNG|webp)$|^tools\/assistant\/face-icons-(crops\.json|cut\.py|cut-check\.js)$/, checks: ['assistant/face-icons-cut-check.js', 'assistant-face-check.js'], why: '助手の顔アイコンが、選んだ切り方の表のとおりか・顔が真ん中か' },
   { re: /^monster-hero\/images\/(assistant\/face|breeder-icons|small-art\/assistant\/face)\/|^monster-hero\/src\/parts\/(15-face-fit|20-market-notices-help|41-home-refresh-battle|42-refresh-b|42-refresh-h)\.jsx$|^monster-hero\/data\/breeder\.js$|^tools\/(site-source\.html|assistant\/face-fit-(lib|check)\.js)$/, checks: ['assistant/face-fit-check.js'], why: '助手の顔の頭の大きさと位置がそろっているか・耳や王冠が切れていないか' },
@@ -1185,6 +1186,7 @@ const PR_COST_SEC = {
   'boot/story-stage-landscape-browser-check.js': 192,
   'mode/beat-quest-story-browser-check.js': 365,
   'mode/beat-quest-ep1-flow-check.js': 100,
+  'mode/beat-quest-map-go-check.js': 65,
   'mode/beat-quest-teach-later-check.js': 120,
   'mode/beat-quest-turn-check.js': 82,
   'novel/xmas-text-wrap-browser-check.js': 368,
