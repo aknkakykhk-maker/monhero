@@ -977,6 +977,24 @@ const assistantStandArt = (who, expression, outfit = '') => {
   const ex = assistantExpressionName(who, expression);
   return dir && ASSISTANT_STAND_EXPRESSIONS.includes(ex) ? assistantArtFile(`images/assistant/${dir}/${who.imagePrefix}_${ex}.png`) : null;
 };
+// ---------- 助手の身長(2026-12-28 社長 r1226-381: 高い順に えるびん → ソラシド → きゅうこ → あつ → きき → みゅあ → ももすけ) ----------
+// 頭のてっぺん〜足もとの高さ(耳・リボン・くせ毛・王冠は入れない)。2人以上が同じ画面に立つ所は、この高さで並べる。ドラは顔だけなので表に無い
+//   きゅうこ・あつは、目の高さの順もはっきりするように目安(915・875)から少し離してある(tools/boot/newyear-omikuji-core-check.js が順を見張る)
+const ASSISTANT_STATURE = Object.freeze({ erubin: 1010, sorashido: 955, kyuko: 920, atsu: 865, kiki: 825, mua: 775, momosuke: 730 });
+// 全身の絵の測り(服の絵のフォルダの名前ごと・原寸の画素)。w・h … 絵の大きさ / top … 頭のてっぺん / eye … 目 / foot … 足もと。ほかの服で使う時は、測ってここに足す
+const ASSISTANT_FIGURE_MARKS = Object.freeze({
+  newyear: Object.freeze({
+    erubin: { w: 724, h: 2172, top: 28, eye: 171, foot: 2155 }, sorashido: { w: 724, h: 2172, top: 73, eye: 264, foot: 2155 }, kyuko: { w: 724, h: 2172, top: 42, eye: 295, foot: 2141 },
+    atsu: { w: 724, h: 2172, top: 57, eye: 223, foot: 2145 }, kiki: { w: 724, h: 2172, top: 257, eye: 462, foot: 2099 }, mua: { w: 724, h: 2172, top: 367, eye: 546, foot: 2058 }, momosuke: { w: 724, h: 2172, top: 92, eye: 341, foot: 2120 },
+  }),
+});
+// 身長どおりに立たせる大きさ。{ height … 絵の全体の高さ / below … 足もとより下の余白 / eye … 足もとから目まで }(単位は ASSISTANT_STATURE と同じ)。測っていない絵は null
+const assistantFigureBox = (id, outfit) => {
+  const m = (ASSISTANT_FIGURE_MARKS[outfit] || {})[id], tall = ASSISTANT_STATURE[id];
+  if (!m || !tall) return null;
+  const k = tall / (m.foot - m.top);
+  return { height: m.h * k, below: (m.h - m.foot) * k, eye: (m.foot - m.eye) * k };
+};
 // いま着ている服の名前(服の絵のフォルダの名前。ふだんの服は '')
 const assistantWornOutfitName = (who) => {
   try { const c = who && typeof assistantCostumeWornFor === 'function' ? assistantCostumeWornFor(who.id) : null; return c && c.imageDir ? String(c.imageDir).split('/').pop() : ''; } catch (_) { return ''; }
@@ -19400,10 +19418,10 @@ const beatQuestStoryScript = (no) => beatQuestStoryLines(no, 'all');
 //   replayOnly の行は回想だけ(本編では、おみくじを引いたあとの画面が NEWYEAR_2027_CLOSING を出す)
 //   wear … その助手の正月の服の絵がある時だけ出す行(無い間は出さない)
 // 「小吉」などの引いた運勢・「どの運勢でもごほうびは6つとも付く」は 82-newyear-omikuji.jsx の表と同じ。変える時は両方直す
-// 正月の服の絵がそろった助手(助手の id → 服の id)。一覧は data/breeder.js の NEWYEAR_COSTUME_READY。無い助手はふだんの服で出る
-const NEWYEAR_2027_COSTUMES = Object.freeze(Object.fromEntries((typeof NEWYEAR_COSTUME_READY !== 'undefined' ? NEWYEAR_COSTUME_READY : []).map(id => [id, `${id}_newyear_2027`])));
+// 正月の服の絵がそろった助手(助手の id → 服の id)。一覧は data/breeder.js の NEWYEAR_COSTUME_EXPRESSIONS。無い助手はふだんの服で出る
+const NEWYEAR_2027_COSTUMES = Object.freeze(Object.fromEntries(Object.keys(typeof NEWYEAR_COSTUME_EXPRESSIONS !== 'undefined' ? NEWYEAR_COSTUME_EXPRESSIONS : {}).map(id => [id, `${id}_newyear_2027`])));
 const NEWYEAR_2027_CLOSING = Object.freeze([
-  { band:true, bg:'newyear_approach', fxText:'おみくじを結んで、帰り道' },
+  { band:true, bg:'newyear_approach', prop:'tied', fxText:'おみくじを結んで、帰り道' },
   { who:'kyuko',     e:'normal',   t:'お腹すいたねぇ。お雑煮、作ってあるよぉ。おもち、何個いる？' },
   { who:'momosuke',  e:'excited',  t:'3個！！ ……あと、ドラちゃんのやつも♡' },
   { who:'dra',       e:'troubled', t:'だから、飾るやつだって。……鏡開きの日になったら、みんなで分けような' },

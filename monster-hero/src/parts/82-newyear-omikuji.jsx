@@ -10,10 +10,7 @@ const NEWYEAR_GLYPHS = Object.freeze({
   吉: 'M823 227Q809 223 794 218Q778 213 765 211Q760 204 752 176Q744 149 736 115Q728 81 722 53Q717 25 717 16Q729 7 735 -6Q741 -18 733 -24Q691 -33 646 -34Q600 -36 552 -36Q511 -36 468 -37Q425 -38 381 -44Q369 -62 354 -63Q340 -64 324 -54Q309 -44 296 -30Q284 -15 277 -4Q283 6 283 30Q283 53 280 84Q278 116 275 149Q274 156 274 164Q273 171 272 178Q255 197 236 218Q217 239 203 258Q194 267 206 286Q211 285 216 286Q222 286 229 286Q240 287 253 287Q266 287 279 284Q309 286 340 288Q370 291 400 294Q461 299 518 304Q576 308 625 307Q644 324 666 325Q687 326 708 319Q729 312 746 305Q754 301 758 300Q791 287 808 270Q826 252 823 227ZM943 576Q926 553 901 552Q876 551 845 554Q833 556 819 557Q805 558 791 558Q729 557 666 556Q603 554 532 547Q530 532 529 510Q528 488 527 468Q526 447 523 435Q555 433 582 435Q608 437 631 439Q662 443 689 443Q716 443 740 434Q765 424 791 398Q780 373 755 371Q730 369 701 371Q692 371 684 372Q675 372 666 372Q598 371 516 365Q433 359 361 351Q351 347 338 342Q324 338 315 325Q278 331 242 352Q207 372 190 410Q224 410 272 414Q319 417 369 422Q419 426 457 428Q457 439 457 454Q457 470 456 486Q456 502 456 516Q456 531 456 541Q406 538 346 533Q286 528 228 514Q219 512 210 509Q200 506 192 502Q166 493 146 491Q126 489 115 515Q109 529 94 543Q79 557 66 572Q54 588 53 605Q72 608 100 604Q127 600 143 590Q191 598 250 602Q308 607 363 610Q418 613 454 616Q453 637 452 669Q451 701 447 723Q435 744 426 758Q418 773 412 790Q405 806 398 832Q448 819 492 797Q536 775 561 733Q559 723 556 713Q552 703 549 693Q542 674 538 657Q533 640 534 625Q566 627 592 627Q618 627 641 626Q682 625 716 627Q749 629 789 646Q817 638 844 632Q872 627 898 616Q923 604 943 576ZM640 252Q601 256 547 254Q493 252 440 244Q387 237 349 223Q351 197 354 157Q357 117 361 78Q365 40 370 16Q412 17 458 18Q503 19 544 22Q586 25 615 30Q628 61 633 100Q638 139 639 179Q640 219 640 252Z',
   凶: 'M920 548Q920 539 916 531Q912 523 907 515Q903 510 900 504Q897 499 895 494Q888 470 888 426Q887 383 884 339Q881 279 878 210Q876 140 870 74Q863 8 846 -42Q836 -43 827 -42Q818 -41 809 -40Q804 -39 800 -38Q795 -38 791 -38Q781 -24 774 -7Q767 10 765 33Q717 39 654 37Q592 35 530 30Q473 26 414 24Q356 21 304 11Q252 1 212 -28Q166 -23 137 10Q108 44 100 84Q112 83 122 80Q133 78 144 76Q139 165 139 262Q139 360 134 447Q134 452 134 458Q134 463 135 469Q135 477 136 485Q136 493 134 501Q130 522 118 538Q105 554 94 570Q82 586 80 606Q100 609 126 604Q152 598 176 586Q201 574 216 555Q232 536 232 512Q225 452 222 376Q219 301 218 224Q217 146 215 80Q340 88 484 96Q629 105 777 108Q785 177 790 252Q796 327 796 400Q795 473 784 536Q773 600 749 645Q750 645 756 647Q762 649 770 652Q777 654 781 652Q796 644 818 633Q841 622 864 608Q887 595 903 580Q919 565 920 548ZM680 141Q647 155 622 179Q598 203 578 233Q559 263 540 294Q521 324 499 350Q482 320 462 288Q443 256 426 224Q419 225 408 213Q398 201 390 186Q382 171 381 162Q367 163 362 154Q357 146 353 137Q352 134 352 133Q338 130 330 122Q321 113 311 105Q296 110 280 110Q264 111 251 112Q260 122 269 126Q278 131 286 139Q294 147 298 166Q309 164 314 170Q318 177 321 185Q324 194 328 200Q333 207 346 205Q360 234 380 256Q399 279 406 310Q400 309 392 296Q384 284 375 268Q366 253 355 242Q364 269 383 300Q402 331 420 359Q439 387 444 404Q430 428 406 449Q382 470 355 492Q328 514 303 540Q278 565 263 598Q303 597 341 578Q379 558 414 532Q449 506 480 483Q490 488 492 497Q494 506 495 518Q495 524 496 530Q496 537 498 544Q502 559 509 576Q516 592 523 608Q534 632 542 654Q551 676 549 692Q548 708 538 718Q528 727 516 736Q504 745 495 757Q504 770 517 770Q530 770 545 768Q555 766 565 765Q575 764 584 767Q592 755 599 752Q606 748 614 744Q621 741 630 732Q639 722 651 699Q645 662 625 615Q605 568 583 520Q561 472 549 429Q570 407 587 378Q604 350 629 332Q633 314 640 297Q647 280 655 264Q668 236 678 206Q688 176 680 141Z',
 });
-// 小物の絵。届いたら box・stick・paper にパスを書くと、描いた物の代わりに出る(背景は data/breeder.js の STORY_SCENE_IMAGES)
-const NEWYEAR_ART = Object.freeze({
-  box: '', stick: '', paper: '',
-});
+// 絵は images/newyear/(箱・棒・紙・結んだおみくじ。原本は tools/art-sources/promo/newyear-2027/event/・作り方は tools/assistant/newyear-costume-make.py)
 const NEWYEAR_CSS = `
 .nyo{position:fixed;inset:0;z-index:10040;overflow:hidden;background:#1d0f0b;color:#fff;font-weight:700;display:flex;flex-direction:column;--wood:url("images/newyear/wood.webp");--woodd:url("images/newyear/wood-dark.webp");--washi:url("images/newyear/washi.webp");--gold:linear-gradient(180deg,#fff0bd,#d9a441 45%,#8a5a17 55%,#e9c268)}
 .nyo *{box-sizing:border-box}
@@ -44,47 +41,41 @@ const NEWYEAR_CSS = `
 .nyo-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 0 12px}
 @media(max-width:519px){.nyo-opts{grid-template-columns:1fr;gap:9px}}
 /* 箱と棒 */
-.nyo-box{position:relative;width:min(46vh,250px);max-width:62vw;aspect-ratio:1/1.08;border:0;background:none;padding:0;transform-origin:50% 55%}
-.nyo-box svg,.nyo-box img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 12px rgba(0,0,0,.55))}
+.nyo-box{position:relative;height:min(100%,330px);aspect-ratio:612/1077;border:0;padding:0;background:url("images/newyear/omikuji-box.webp") center/100% 100%;transform-origin:50% 55%;filter:drop-shadow(0 12px 12px rgba(0,0,0,.5))}
+.nyo-main:has(.nyo-box){padding:10px 0}
 .nyo-box.shake{animation:nyoShake .34s linear infinite}
-.nyo-box.out{transform:translateY(-16%) rotate(-150deg);transition:transform .45s cubic-bezier(.3,.1,.3,1)}
-.nyo-stick{position:absolute;left:50%;bottom:79.6%;width:9%;height:78%;margin-left:-4.5%;overflow:hidden}
-.nyo-stick>*{display:block;width:100%;height:100%;animation:nyoStick .55s cubic-bezier(.2,.9,.3,1) .4s both}
-.nyo-stand{position:absolute;left:50%;bottom:-2px;width:min(100%,900px);height:min(100%,560px);transform:translateX(-50%);pointer-events:none}
-.nyo-stand span{position:absolute;bottom:0;height:86%;width:44%;transform:translateX(-50%);opacity:.92;transition:height .22s ease-out,opacity .22s}
-.nyo-stand span::after{content:none}
-.nyo-stand img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;animation:nyoIn .28s ease-out both;filter:brightness(.62) saturate(.85);transition:filter .22s}
-.nyo-stand span.on{height:100%;z-index:2;opacity:1}.nyo-stand span.on img{filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
+.nyo-box.out{transform:translateY(-14%) scale(.72) rotate(-150deg);transition:transform .45s cubic-bezier(.3,.1,.3,1)}
+.nyo-stick{position:absolute;left:47.7%;bottom:85.6%;width:9.2%;height:62%;margin-left:-4.6%;overflow:hidden}
+.nyo-stick>*{display:block;width:100%;height:auto;animation:nyoStick .55s cubic-bezier(.2,.9,.3,1) .4s both}
+.nyo-stand{position:absolute;left:50%;bottom:-2px;width:min(100%,860px);height:min(100%,560px);transform:translateX(-50%);overflow:hidden;pointer-events:none}
+.nyo-stand img{position:absolute;max-width:none;width:auto;transform:translateX(-50%);animation:nyoIn .28s ease-out both;filter:brightness(.66) saturate(.88);transition:filter .22s}
+.nyo-stand img.on{z-index:2;filter:none}
+.nyo-prop{height:min(74%,260px);filter:drop-shadow(0 10px 12px rgba(0,0,0,.5))}
 .nyo-count{position:absolute;right:12px;top:6px;color:#d9bd8a;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums}
-@media(orientation:portrait){.nyo-stand{width:100%}.nyo-stand span{width:78%}}
-@keyframes nyoIn{from{opacity:0;transform:translateY(10px)}}
+@keyframes nyoIn{from{opacity:0}}
 .nyo-hint{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:16px;font-weight:900;text-shadow:0 1px 3px #000,0 0 8px #000}
 @keyframes nyoShake{0%{transform:rotate(-9deg) translate(-7px,2px)}25%{transform:rotate(4deg) translate(5px,-7px)}50%{transform:rotate(10deg) translate(8px,2px)}75%{transform:rotate(-3deg) translate(-4px,-6px)}100%{transform:rotate(-9deg) translate(-7px,2px)}}
 @keyframes nyoStick{from{transform:translateY(100%)}to{transform:none}}
 @keyframes nyoNext{50%{transform:translateY(3px)}}
 /* おみくじの紙 */
-.nyo-paper{position:relative;color:#2a1712;background:var(--washi) center/420px;box-shadow:0 10px 24px rgba(0,0,0,.5),inset 0 0 26px rgba(170,128,70,.28);display:flex;flex-direction:column;align-items:center}
-.nyo-paper.art{background:var(--paper) center/100% 100%;box-shadow:none;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
-.nyo-paper:not(.art)::before{content:'';position:absolute;inset:7px;border:2px solid #b4342a;outline:1px solid #c79a4b;outline-offset:-6px;pointer-events:none}
-.nyo-paper.big{width:min(300px,78vw);max-height:100%;padding:30px 24px 58px;transform-origin:50% 0;animation:nyoOpen .75s cubic-bezier(.2,.8,.3,1) both}
+.nyo-paper{position:relative;color:#2a1712;border:0 solid transparent;border-image:url("images/newyear/omikuji-paper.webp") 230 fill/58px stretch;filter:drop-shadow(0 8px 12px rgba(0,0,0,.5));display:flex;flex-direction:column;align-items:center}
+.nyo-paper.big{width:min(300px,78vw);max-height:100%;padding:44px 34px 50px;transform-origin:50% 0;animation:nyoOpen .75s cubic-bezier(.2,.8,.3,1) both}
 @keyframes nyoOpen{0%{transform:scaleY(.06) rotate(-2deg);opacity:.2}60%{transform:scaleY(1.04)}100%{transform:none;opacity:1}}
-.nyo-ume{position:absolute;width:58px;height:58px;pointer-events:none}
 .nyo-fortune{display:block;flex:none}
 .nyo-word{margin:0;font-size:16px;font-weight:900;line-height:1.5;text-align:center}
 .nyo-omens{width:100%;margin:8px 0 0;padding:8px 0 0;border-top:1px solid #c79a4b;font-size:13px;font-weight:800}
 .nyo-omens div{display:grid;grid-template-columns:44px 1fr;gap:8px;line-height:1.75}
 .nyo-omens dt{color:#a32a21;font-weight:900}.nyo-omens dd{margin:0}
 @media(orientation:landscape) and (max-height:520px){
-  .nyo-paper.big{width:min(600px,82vw);height:auto;max-height:94%;padding:24px 30px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:28px;align-items:center;transform-origin:0 50%;animation-name:nyoOpenW}
+  .nyo-paper.big{width:min(600px,82vw);height:auto;max-height:96%;padding:26px 58px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:28px;align-items:center;transform-origin:0 50%;animation-name:nyoOpenW}
   .nyo-paper.big .nyo-text{text-align:left}.nyo-paper.big .nyo-word{text-align:left;font-size:20px}
   @keyframes nyoOpenW{0%{transform:scaleX(.06);opacity:.2}60%{transform:scaleX(1.03)}100%{transform:none;opacity:1}}
 }
 /* バフの表 */
 .nyo-sheet{position:relative;z-index:2;width:100%;height:100%;max-width:900px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 12px);display:grid;grid-template-rows:auto minmax(0,auto) auto;align-content:center;gap:10px}
-.nyo-head{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:16px;padding:14px 22px}
+.nyo-head{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:16px;padding:16px 46px;border-image-width:40px}
 .nyo-head .nyo-word{text-align:left}
-.nyo-head .nyo-ume:first-child{display:none}.nyo-head .nyo-ume{width:38px;height:38px}
-.nyo-head{padding-bottom:22px}
+
 .nyo-head small{display:block;color:#a32a21;font-size:11px;font-weight:900}
 .nyo-buffs{min-height:0;overflow-y:auto;padding:6px 12px}
 .nyo-buffs h2{margin:4px 0 2px;color:#ffe7ad;font-size:16px;font-weight:900}
@@ -96,13 +87,13 @@ const NEWYEAR_CSS = `
 .nyo-note{margin:4px 0 6px;color:#e6cfae;font-size:11px;line-height:1.5}
 @media(orientation:landscape) and (max-height:520px){
   .nyo-sheet{grid-template-columns:minmax(180px,3fr) minmax(0,7fr);grid-template-rows:minmax(0,1fr) auto;align-content:stretch;column-gap:12px}
-  .nyo-head{grid-row:1/3;grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center;justify-items:center;row-gap:10px;padding:18px 20px}
+  .nyo-head{grid-row:1/3;grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center;justify-items:center;row-gap:10px;padding:18px 20px;border-image-width:52px}
   .nyo-head .nyo-word{text-align:center;font-size:13px}.nyo-head small{text-align:center}
   .nyo-buffs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;grid-template-rows:auto repeat(3,minmax(44px,1fr)) auto}
   .nyo-buffs h2,.nyo-note{grid-column:1/3}
 }
 /* ホームの帯 */
-.mh-home-newyear{position:relative;display:flex;align-items:center;gap:8px;overflow:hidden;width:100%;height:100%;padding:3px 12px 3px 8px;border:2px solid;border-image:linear-gradient(180deg,#fff0bd,#d9a441 45%,#8a5a17 55%,#e9c268) 1;background:linear-gradient(90deg,rgba(74,18,12,.96) 0 62%,rgba(74,18,12,.5) 82%,rgba(74,18,12,.1)),url("data/images/home-background-newyear-wide.jpg") 50% 46%/cover;color:#fff;text-align:left}
+.mh-home-newyear{position:relative;display:flex;align-items:center;gap:8px;overflow:hidden;width:100%;height:100%;padding:3px 12px 3px 8px;border:2px solid;border-image:linear-gradient(180deg,#fff0bd,#d9a441 45%,#8a5a17 55%,#e9c268) 1;background:linear-gradient(90deg,rgba(74,18,12,.96) 0 62%,rgba(74,18,12,.5) 82%,rgba(74,18,12,.1)),url("images/story-bg/newyear_approach.webp") 50% 34%/cover;color:#fff;text-align:left}
 .mh-home-newyear:active{transform:translateY(1px)}
 .mh-home-newyear .f{display:flex;flex:none;align-items:center;justify-content:center;height:88%;min-height:30px;padding:2px 5px;background:url("images/newyear/washi.webp") center/260px;box-shadow:0 1px 4px rgba(0,0,0,.6)}
 .mh-home-newyear .f svg{height:100%;max-height:52px;width:auto}
@@ -122,33 +113,7 @@ const NewyearFortuneMark = ({ fortune, height, row = false, className = '' }) =>
     {chars.map((c, i) => <path key={i} fill={good ? '#b1251c' : '#231613'} transform={row ? `translate(${i * 960} 862) scale(1 -1)` : `translate(0 ${862 + i * 940}) scale(1 -1)`} d={NEWYEAR_GLYPHS[c]}/>)}
   </svg>;
 };
-// 紙のすみの梅の枝(描いた線)
-const NewyearUme = ({ style }) => <svg className="nyo-ume" viewBox="0 0 60 60" style={style} aria-hidden="true">
-  <path d="M2 4C16 8 26 18 36 36M16 10C24 10 32 8 40 4M25 20C34 20 42 22 50 20" fill="none" stroke="#6b4226" strokeWidth="2.4" strokeLinecap="round"/>
-  {[[40, 5, 6.5], [51, 20, 5.2], [37, 38, 6], [13, 16, 4.4]].map(([x, y, r], k) => <g key={k} transform={`translate(${x} ${y})`}>
-    {[0, 1, 2, 3, 4].map(p => <circle key={p} cx={Math.sin(p * 1.2566) * r * .62} cy={-Math.cos(p * 1.2566) * r * .62} r={r * .52} fill={k % 2 ? '#e2574c' : '#f6b9bd'} stroke="#b4342a" strokeWidth=".5"/>)}
-    <circle r={r * .24} fill="#f2c451"/></g>)}
-</svg>;
-// みくじ箱(描いた物。絵が届いたら NEWYEAR_ART.box に替わる)
-const NewyearBoxArt = () => NEWYEAR_ART.box ? <img src={NEWYEAR_ART.box} alt="" draggable={false}/> : <svg viewBox="0 0 200 216" aria-hidden="true">
-  <defs>
-    <pattern id="nyoW" width="300" height="80" patternUnits="userSpaceOnUse" patternTransform="rotate(90)"><image href="images/newyear/wood.webp" width="300" height="80" preserveAspectRatio="none"/></pattern>
-    <linearGradient id="nyoG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff0bd"/><stop offset=".48" stopColor="#d9a441"/><stop offset=".56" stopColor="#8a5a17"/><stop offset="1" stopColor="#e9c268"/></linearGradient>
-  </defs>
-  <path d="M34 44 66 60 66 204 38 186Z" fill="url(#nyoW)"/><path d="M34 44 66 60 66 204 38 186Z" fill="#3a1608" opacity=".45"/>
-  <path d="M66 60H134V204H66Z" fill="url(#nyoW)"/>
-  <path d="M166 44 134 60V204L162 186Z" fill="url(#nyoW)"/><path d="M166 44 134 60V204L162 186Z" fill="#3a1608" opacity=".28"/>
-  <path d="M34 44 66 28H134L166 44 134 60H66Z" fill="url(#nyoW)" stroke="#6d3a16" strokeWidth="1.5"/>
-  <ellipse cx="100" cy="44" rx="15" ry="7" fill="#1b0a05"/><path d="M85 44a15 7 0 0 1 30 0" fill="none" stroke="url(#nyoG)" strokeWidth="2.4"/>
-  <path d="M33 58 66 74H134L167 58V70L134 86H66L33 70Z" fill="url(#nyoG)"/><path d="M37 166 66 184H134L163 166V178L134 196H66L38 178Z" fill="url(#nyoG)"/>
-  <path d="M35 112 66 128H134L165 112V121L134 137H66L36 121Z" fill="#b1251c"/><path d="M35 114 66 130H134L165 114" fill="none" stroke="#ee8b7c" strokeWidth="1.3"/>
-  <g fill="#b1251c" stroke="#7d120d" strokeWidth="1"><path d="M100 133c-16-15-30-9-26 0 3 8 17 6 26 0c9 6 23 8 26 0 4-9-10-15-26 0Z"/><path d="M97 136 86 166 92 169 101 140ZM103 136 114 166 108 169 99 140Z"/><circle cx="100" cy="134" r="5.6"/></g>
-  {[[74, 80], [126, 80], [74, 190], [126, 190]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2.6" fill="#fff0bd" stroke="#6b4210"/>)}
-</svg>;
-const NewyearStickArt = () => NEWYEAR_ART.stick ? <img src={NEWYEAR_ART.stick} alt="" style={{ height: '100%' }}/> : <svg viewBox="0 0 16 200" preserveAspectRatio="none" style={{ width: '100%', height: '100%', filter: 'drop-shadow(0 4px 5px rgba(0,0,0,.6))' }} aria-hidden="true">
-  <rect x="2" y="1" width="12" height="198" rx="3" fill="#e8c48c" stroke="#8c5a28"/><rect x="4" y="2" width="2.4" height="196" fill="#fbe5bd" opacity=".8"/><path d="M2 40H14V4a3 3 0 0 0-3-3H5a3 3 0 0 0-3 3Z" fill="#b1251c"/></svg>;
-const NewyearPaper = ({ className = '', children, ...rest }) => <div {...rest} className={`nyo-paper${NEWYEAR_ART.paper ? ' art' : ''} ${className}`} style={NEWYEAR_ART.paper ? { '--paper': `url("${NEWYEAR_ART.paper}")` } : undefined}>
-  {!NEWYEAR_ART.paper && <><NewyearUme style={{ left: 10, top: 10 }}/><NewyearUme style={{ right: 10, bottom: 10, transform: 'rotate(180deg)' }}/></>}{children}</div>;
+const NewyearPaper = ({ className = '', children, ...rest }) => <div {...rest} className={`nyo-paper ${className}`}>{children}</div>;
 // バフの表(運勢の画面・見返し)
 const NewyearBuffSheet = ({ fortune, button, onNext }) => {
   const r = NEWYEAR_2027_RESULTS[fortune.id];
@@ -175,12 +140,23 @@ const newyearStandSlots = (lines, at, size) => {
   }
   return slots.map(s => (s ? { ...s, on: s.i === at } : null));
 };
-const NewyearStage = ({ lines, at }) => {
+// 立ち絵は身長どおりに並べ、足もとは全員同じ高さ(data/assistants.js の assistantFigureBox)。画面の下の端が足もとから NEWYEAR_STAGE.ground、上の端がそこから tall 上
+//   solo … 1人だけの場面は、その人の身長に合わせて寄る。ドラは顔だけなので、決まった大きさで浮かべる
+const NEWYEAR_STAGE = Object.freeze({ ground: 330, tall: 715, dra: Object.freeze({ height: 460, bottom: 90 }) });
+const newyearFigureStyle = (who, solo) => {
+  if (storyBaseWho(who) === 'dra') return { height: `${NEWYEAR_STAGE.dra.height / NEWYEAR_STAGE.tall * 100}%`, bottom: `${NEWYEAR_STAGE.dra.bottom / NEWYEAR_STAGE.tall * 100}%` };
+  const box = assistantFigureBox(who, assistantWornOutfitName(assistantById(who)));
+  if (!box) return { height: '92%', bottom: 0 };
+  const near = solo ? ASSISTANT_STATURE[who] / ASSISTANT_STATURE.erubin : 1;
+  return { height: `${box.height / (NEWYEAR_STAGE.tall * near) * 100}%`, bottom: `${-(NEWYEAR_STAGE.ground * near + box.below) / (NEWYEAR_STAGE.tall * near) * 100}%` };
+};
+const NewyearStage = ({ lines, at, solo = false }) => {
   const tall = window.innerHeight > window.innerWidth, slots = newyearStandSlots(lines, at, tall ? 2 : 3), n = slots.filter(Boolean).length;
-  const left = tall ? (n === 1 ? [50, 50] : [30, 70]) : (n === 1 ? [50, 50, 50] : n === 2 ? [32, 64, 64] : [20, 50, 80]);
+  const left = tall ? (n === 1 ? [50, 50] : [28, 72]) : (n === 1 ? [50, 50, 50] : n === 2 ? [34, 66, 66] : [20, 50, 80]);
   // 次の行の絵を先に読んでおく(人が替わった瞬間に絵が遅れて出ないように)
   React.useEffect(() => { lines.slice(at + 1, at + 5).forEach(l => { if (l.who) { const im = new Image(); im.src = assistantFullImage(assistantById(l.who), l.e); } }); }, [lines, at]);
-  return <div className="nyo-stand" aria-hidden="true">{slots.map((s, k) => s && <span key={s.who} className={s.on ? 'on' : ''} data-newyear-stand={s.who} style={{ left: `${left[k]}%` }}><img src={assistantFullImage(assistantById(s.who), s.e)} alt="" draggable={false}/></span>)}</div>;
+  if (lines[at].prop) return <img className="nyo-prop" src={`images/newyear/omikuji-${lines[at].prop}.webp`} alt="" draggable={false}/>;
+  return <div className="nyo-stand" aria-hidden="true">{slots.map((s, k) => s && <img key={s.who} className={s.on ? 'on' : ''} data-newyear-stand={s.who} style={{ ...newyearFigureStyle(s.who, solo), left: `${left[k]}%` }} src={assistantFullImage(assistantById(s.who), s.e)} alt="" draggable={false}/>)}</div>;
 };
 // お話の場面の背景(台本の bg の名前 → 絵。data/breeder.js の STORY_SCENE_IMAGES と同じ表)
 const newyearSceneStyle = (name) => ({ '--bg': `url("${STORY_SCENE_IMAGES[name]}")`, '--bgt': `url("${STORY_SCENE_IMAGES[`${name}_tate`]}")` });
@@ -246,9 +222,9 @@ function NewyearOmikujiScreen({ mode, callOf, sentMissions, onDrawn, onClose }) 
       {(phase === 'ask' || phase === 'talk') && <div className="nyo-top"><button type="button" className="nyo-small" data-newyear-close onClick={() => { se('tap'); onClose(); }}>{phase === 'talk' ? 'スキップ' : 'あとで引く'}</button></div>}
       {sheet && fortune ? <NewyearBuffSheet fortune={fortune} button={phase === 'view' ? '閉じる' : '次へ ▶'} onNext={() => { se('tap'); if (phase === 'view') onClose(); else setPhase('talk'); }}/> : <>
         <div className="nyo-main">
-          {['ask', 'box', 'shake', 'stick'].includes(phase) && <><button type="button" data-newyear-box disabled={phase !== 'box'} aria-label="おみくじの箱を振る" className={`nyo-box${phase === 'shake' ? ' shake' : phase === 'stick' ? ' out' : ''}`} onClick={shake}><NewyearBoxArt/>{phase === 'stick' && <span className="nyo-stick"><NewyearStickArt/></span>}</button>
+          {['ask', 'box', 'shake', 'stick'].includes(phase) && <><button type="button" data-newyear-box disabled={phase !== 'box'} aria-label="おみくじの箱を振る" className={`nyo-box${phase === 'shake' ? ' shake' : phase === 'stick' ? ' out' : ''}`} onClick={shake}>{phase === 'stick' && <span className="nyo-stick"><img src="images/newyear/omikuji-stick.webp" alt="" draggable={false}/></span>}</button>
             </>}
-          {phase === 'react' && picked && <NewyearStage lines={[picked]} at={0}/>}{phase === 'talk' && line && <NewyearStage lines={lines} at={Math.min(talk, lines.length - 1)}/>}
+          {phase === 'react' && picked && <NewyearStage lines={[picked]} at={0} solo/>}{phase === 'talk' && line && <NewyearStage lines={lines} at={Math.min(talk, lines.length - 1)}/>}
           {phase === 'paper' && fortune && <NewyearPaper className="big" data-newyear-paper={fortune.id}><NewyearFortuneMark fortune={fortune} height={fortune.name.length > 1 ? 220 : 130}/>
             <div className="nyo-text"><p className="nyo-word" style={JA_LABEL_STYLE}>{jaWrap(NEWYEAR_2027_RESULTS[fortune.id].word)}</p>
               <dl className="nyo-omens">{NEWYEAR_2027_RESULTS[fortune.id].rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div></NewyearPaper>}

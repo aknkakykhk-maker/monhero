@@ -112,11 +112,11 @@ const STORY_BG_BQ4_CHAINS = "images/story-bg/bq4_bg_chains.webp?v=bfa2609037a1";
 const STORY_BG_BQ4_GALLERY = "images/story-bg/bq4_bg_gallery.webp?v=ceb1dfb54c46";
 const STORY_BG_BQ4_BELL = "images/story-bg/bq4_bg_bell.webp?v=2a5e4e1c9e0b";
 const STORY_BG_BQ4_OUTLOOK = "images/story-bg/bq4_bg_outlook.webp?v=07ea6a71e45b";
-// お正月イベント(2027)のお話の背景。神社の絵(参道・おみくじ)が届くまでは、ホームのお正月の絵で代える。_tate は縦の画面
+// お正月イベント(2027)のお話の背景。広場はホームのお正月の絵、神社は tools/art-sources/promo/newyear-2027/event/。_tate は縦の画面
 const STORY_SCENE_IMAGES = Object.freeze({
   newyear_plaza: 'data/images/home-background-newyear-wide.jpg', newyear_plaza_tate: 'data/images/home-background-newyear.jpg',
-  newyear_approach: 'data/images/home-background-newyear-wide.jpg', newyear_approach_tate: 'data/images/home-background-newyear.jpg',
-  newyear_omikuji: 'data/images/home-background-newyear-wide.jpg', newyear_omikuji_tate: 'data/images/home-background-newyear.jpg',
+  newyear_approach: 'images/story-bg/newyear_approach.webp', newyear_approach_tate: 'images/story-bg/newyear_approach_tate.webp',
+  newyear_omikuji: 'images/story-bg/newyear_omikuji.webp', newyear_omikuji_tate: 'images/story-bg/newyear_omikuji_tate.webp',
   bq0_town_morning: STORY_BG_BQ0_TOWN_MORNING,
   bq0_bell_tower: STORY_BG_BQ0_BELL_TOWER,
   bq0_mua_room: STORY_BG_BQ0_MUA_ROOM,
@@ -1603,10 +1603,12 @@ const draSantaCostume = Object.freeze({
   ]),
 });
 // お正月の晴れ着(2026-12-28・お正月イベントのお話とおみくじの画面だけで着る)。売り出しは後の仕事なので released は偽(着替え・マーケットには出ない)
-//   絵は images/assistant/newyear/(作り方: tools/assistant/newyear-costume-make.py)。★8表情がそろって絵を入れた助手の id を、下の一覧に足す。無い助手は、ふだんの服で出る
-const NEWYEAR_COSTUME_READY = Object.freeze([]);
-const newyearCostumes = NEWYEAR_COSTUME_READY.map(who => Object.freeze({
-  id: `${who}_newyear_2027`, assistantId: who, name: 'お正月', desc: 'お正月の晴れ着です。', released: false, imageDir: 'images/assistant/newyear', price: Object.freeze({}),
+//   絵は images/assistant/newyear/(作り方: tools/assistant/newyear-costume-make.py。届いた表情を作り、下の表に書く1行も出す)
+//   ★絵が入っている表情の一覧。足りない表情は normal の絵で出る(assistantCostumeImage)。ここに無い助手は、ふだんの服で出る
+const NEWYEAR_ALL = Object.freeze(['normal', 'happy', 'wink', 'surprise', 'troubled', 'angry', 'crying', 'excited']);
+const NEWYEAR_COSTUME_EXPRESSIONS = Object.freeze({ mua: NEWYEAR_ALL, kiki: ['normal'], momosuke: ['normal'], kyuko: ['normal'], atsu: ['normal'], sorashido: ['normal'], erubin: ['normal'], dra: ['normal'] });
+const newyearCostumes = Object.keys(NEWYEAR_COSTUME_EXPRESSIONS).map(who => Object.freeze({
+  id: `${who}_newyear_2027`, assistantId: who, name: 'お正月', desc: 'お正月の晴れ着です。', released: false, imageDir: 'images/assistant/newyear', expressions: NEWYEAR_COSTUME_EXPRESSIONS[who], price: Object.freeze({}),
 }));
 const ASSISTANT_COSTUMES = Object.freeze([
   ...newyearCostumes,
@@ -1781,7 +1783,9 @@ const assistantCostumeImage = (who, expression, kind) => {
   if (!costume || !costume.imageDir || !who.imagePrefix) return null;
   const list = Array.isArray(who.expressions) ? who.expressions : [];
   if (!list.includes(expression)) return null;
-  const file = `${costume.imageDir}/${kind === 'face' ? 'face/' : ''}${who.imagePrefix}_${expression}.PNG`;
+  // expressions を持つ服(届いた表情から順に入れる服)は、まだ無い表情を normal で出す
+  const drawn = Array.isArray(costume.expressions) && !costume.expressions.includes(expression) ? 'normal' : expression;
+  const file = `${costume.imageDir}/${kind === 'face' ? 'face/' : ''}${who.imagePrefix}_${drawn}.PNG`;
   return typeof assistantArtFile === 'function' ? assistantArtFile(file) : file; // 重い絵を WebP にした服(data/assistants.js)
 };
 // ダイヤショップに並べる服は、ASSISTANT_COSTUMES の売り値(price.diamond)から**自動で**作る(手で書き写さない)。

@@ -15,9 +15,9 @@ const store = { value: undefined, broken: false, closed: false, full: false, wri
 const ctx = vm.createContext({ console, React: { useState() {}, useEffect() {} }, RHYTHM_EVENT_POINT_SHOP_OFFERS: [], isStorageWriteBlocked: () => false,
   storeGet: async (k, def) => { if (store.closed) throw new Error('閉じている'); if (store.broken) return vm.runInContext("JSON.parse('{こわれた')", ctx); return store.value === undefined ? def : JSON.parse(store.value); },
   storeSet: async (k, v) => { store.writes++; if (store.full) return false; store.value = JSON.stringify(v); return true; } });
-vm.runInContext(`${core}\nglobalThis.N={NEWYEAR_2027,NEWYEAR_FORTUNES,newyearFortuneOf,newyearOpenAt,newyearRoll,setNewyearSaved,loadNewyearSave,drawNewyearFortune,newyearRateAt,newyearBeatCampaignAt,newyearShownGain,newyearSentMissions,get saved(){return newyearSaved}};`, ctx);
+vm.runInContext(`${core}\nglobalThis.N={newyearMissionNote,NEWYEAR_2027,NEWYEAR_FORTUNES,newyearFortuneOf,newyearOpenAt,newyearRoll,setNewyearSaved,loadNewyearSave,drawNewyearFortune,newyearRateAt,newyearBeatCampaignAt,newyearShownGain,newyearSentMissions,get saved(){return newyearSaved}};`, ctx);
 vm.runInContext(`${missions}\nglobalThis.M={missionDefsAt,normalizeMissions,missionValue,setMissionRenewMark,reconcileMonthlyMissionCompletions,DAILY_RANDOM_MAIN,WEEKLY_RANDOM_MAIN,missionWeeklyPeriod};`, ctx);
-const N = ctx.N, M = ctx.M, at = (t) => Date.parse(`${t}+09:00`), IDS = N.NEWYEAR_FORTUNES.map((f) => f.id), T = at('2027-01-02T12:00:00');
+const A = read('data/assistants.js'), N = ctx.N, M = ctx.M, at = (t) => Date.parse(`${t}+09:00`), IDS = N.NEWYEAR_FORTUNES.map((f) => f.id), T = at('2027-01-02T12:00:00');
 M.setMissionRenewMark({ at: 0, daily: '-', weekly: '-', monthly: '-' });
 (async () => {
   // ① 期間
@@ -86,6 +86,7 @@ M.setMissionRenewMark({ at: 0, daily: '-', weekly: '-', monthly: '-' });
       check(`${tag}: 並びと id が同じ`, e.id === p.id && e.rewards.length === p.rewards.length);
       check(`${tag}: 回数`, p.complete || type === 'monthly' || p.target < 3 ? e.target === p.target : e.target < p.target && e.target >= 2 && (p.target - e.target <= Math.max(1, p.target * f.cut / 100)), [p.target, e.target]);
       check(`${tag}: 説明の数字`, !num(p.condition, p.target) && !num(p.name, p.target) ? true : num(e.condition, e.target) || num(e.name, e.target), e.condition);
+      check(`${tag}: 緩和の印`, N.newyearMissionNote(e, 3).includes('あと3') && N.newyearMissionNote(e).includes(`ごほうび${f.prize / 100}倍`) && (e.target === p.target) === !N.newyearMissionNote(e).includes('目標') && N.newyearMissionNote(p) === '');
       if (e.target !== p.target) check(`${tag}: 古い数字が残らない`, !num(e.condition.split('または')[0], p.target) && !num(e.name, p.target), e.condition);
       if (e.alt) { check(`${tag}: 別の道の数字`, num(e.condition.slice(e.condition.indexOf('または')), e.alt.target) && (e.alt.target < 3 || type === 'monthly' || e.alt.target < p.alt.target), e.condition); }
       e.rewards.forEach((w, j) => check(`${tag}: ごほうび`, w.amount >= p.rewards[j].amount && w.amount <= p.rewards[j].amount * 1.3 + .5 && (p.rewards[j].amount > 1 || w.amount === 1) && Number.isInteger(w.amount), [p.rewards[j], w]));
@@ -101,5 +102,10 @@ M.setMissionRenewMark({ at: 0, daily: '-', weekly: '-', monthly: '-' });
   }
   N.setNewyearSaved({ fortune: 'daikichi', at: 1, sent: ['weekly:2026-12-28:weekly_enhance'] });
   check('引く前に受け取った物は、受け取った時の見え方のまま', (() => { const m = M.missionDefsAt('weekly', T).find((x) => x.id === 'weekly_enhance'); return m.target === 10 && !m.newyear; })());
+  // ⑧ 助手の身長の順(社長 r1226-381)。頭のてっぺんも、寄りの絵の目の高さも、この順。測りは本物の絵と合う
+  const fig = A.slice(A.indexOf('const ASSISTANT_STATURE'), A.indexOf('// いま着ている服の名前')); vm.runInContext(`${fig}\nglobalThis.F={ASSISTANT_STATURE,ASSISTANT_FIGURE_MARKS,assistantFigureBox};`, ctx);
+  const order = ['erubin', 'sorashido', 'kyuko', 'atsu', 'kiki', 'mua', 'momosuke'], desc = (l) => l.every((v, i) => !i || v < l[i - 1] - 8);
+  check('身長の順', desc(order.map((w) => ctx.F.ASSISTANT_STATURE[w]))); check('目の高さの順', desc(order.map((w) => ctx.F.assistantFigureBox(w, 'newyear').eye)), order.map((w) => Math.round(ctx.F.assistantFigureBox(w, 'newyear').eye)));
+  check('測っていない服は null(今までどおりの大きさ)', ctx.F.assistantFigureBox('mua', 'santa') === null && ctx.F.assistantFigureBox('dra', 'newyear') === null);
   console.log(bad ? `NG ${bad}件(${n}項目)` : `お正月のおみくじの計算と保存は全部 OK(${n}項目)`); process.exitCode = bad ? 1 : 0;
 })().catch((e) => { console.error('NG: 動かせなかった', e); process.exitCode = 1; });

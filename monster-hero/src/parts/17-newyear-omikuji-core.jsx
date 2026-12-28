@@ -117,7 +117,7 @@ const newyearMissionDefs = (type, list, nowMs = Date.now()) => {
   const period = missionPeriodOf(type, nowMs);
   return list.map(m => {
     if (newyearSaved.sent.includes(`${type}:${period}:${m.id}`)) return m; // 引く前に受け取った物は、受け取った時の見え方のまま
-    const out = { ...m, newyear: true, rewards: m.rewards.map(r => ({ ...r, amount: Number.isFinite(r.amount) ? Math.round(r.amount * f.prize / 100) : r.amount })) };
+    const out = { ...m, newyear: { prize: f.prize }, rewards: m.rewards.map(r => ({ ...r, amount: Number.isFinite(r.amount) ? Math.round(r.amount * f.prize / 100) : r.amount })) };
     if (type === 'monthly' || m.complete || m.key === 'extremeOrQuick') return out;
     const target = newyearMissionTarget(m.target, f.cut);
     // 説明の文の数字も、新しい回数にそろえる。「または◯◯」より後ろは別の道(alt)の回数
@@ -126,7 +126,7 @@ const newyearMissionDefs = (type, list, nowMs = Date.now()) => {
     if (target !== m.target) {
       const next = newyearSwapNumber(head, m.target, target);
       if (next === head) out.name = newyearSwapNumber(m.name, m.target, target);
-      head = next; out.target = target;
+      head = next; out.target = target; out.newyear.from = m.target;
     }
     if (m.alt) {
       const alt = newyearMissionTarget(m.alt.target, f.cut);
@@ -136,6 +136,9 @@ const newyearMissionDefs = (type, list, nowMs = Date.now()) => {
     return out;
   });
 };
+// ミッションの札に出す小さな印。回数が減った物は「5回 → 4回」の形で、ごほうびだけの物は倍を書く
+//   left … 終わるまでの残り(0 以下なら書かない)
+const newyearMissionNote = (m, left = 0) => (m && m.newyear ? `お正月のバフ: ${m.newyear.from ? `目標 ${m.newyear.from} → ${m.target}・` : ''}ごほうび${m.newyear.prize / 100}倍${left > 0 ? `・あと${left}` : ''}` : '');
 // 引く時に、もう受け取り終えていたミッションの印(mh_missions を読むだけ)
 const newyearSentMissions = (state) => [['daily', state.sentDaily, state.dailyPeriod], ['weekly', state.sentWeekly, state.weeklyPeriod], ['monthly', state.sentMonthly, state.monthlyPeriod]]
   .flatMap(([type, ids, period]) => (Array.isArray(ids) ? ids : []).map(id => `${type}:${period}:${id}`));
