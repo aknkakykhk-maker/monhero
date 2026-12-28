@@ -225,7 +225,7 @@ const mkIo = (init = {}, { fail = () => false, throwOn = '' } = {}) => {
   { const items = [
       { uid: 'drum', base: 'drum_stick', from: 'quest' }, { uid: 'shield', base: 'heavy_shield', from: 'quest' },
       { uid: 'grass', base: 'plain_charm', from: 'quest' }, { uid: 'flower', base: 'heal_flower', from: 'quest' }, { uid: 'stone', base: 'stone_pendant', from: 'quest' },
-      { uid: 'bell', base: 'bell_charm', from: 'quest' }, // 草のお守りより上、癒しの花より下。おすすめで付け替わることも確かめる
+      { uid: 'bell', base: 'bell_charm', from: 'quest' }, // 草のお守りより上、癒しの花より下。癒しの花も候補に入る事を確かめる
       { uid: 'mirr', base: 'monol_mirror', from: 'dungeon', rarity: 'L' },
     ];
     const gear = Z.beatGearNormalize({ items, mats: { shard: 100 } });
@@ -246,12 +246,12 @@ const mkIo = (init = {}, { fail = () => false, throwOn = '' } = {}) => {
     const move = apply({ loadout: Z.beatGearQuestEquip5(saved, 'Tiger', 'charm', 'grass') });
     const auto = apply({ loadout: Z.beatGearQuestAuto5(saved, 'Mocchi') });
     ok('5枠画面: 畳まれる側だけ明示的に外す・別の子に渡す・おすすめでも関係ない枠は残る',
-      !full.loadout.quest.Mocchi.charm && full.loadout.quest.Mocchi.chest === 'shield' && !move.loadout.quest.Mocchi.charm && move.loadout.quest.Tiger.charm === 'grass' && auto.loadout.quest.Mocchi.chest === 'shield' && auto.loadout.quest.Mocchi.arm === 'drum' && auto.loadout.quest.Mocchi.charm === 'bell' && auto.loadout.quest.Suezo.charm === 'mirr' && same(auto.loadout.dungeon, saved.loadout.dungeon));
+      !full.loadout.quest.Mocchi.charm && full.loadout.quest.Mocchi.chest === 'shield' && !move.loadout.quest.Mocchi.charm && move.loadout.quest.Tiger.charm === 'grass' && auto.loadout.quest.Mocchi.chest === 'shield' && auto.loadout.quest.Mocchi.arm === 'drum' && auto.loadout.quest.Mocchi.charm === 'flower' && auto.loadout.quest.Suezo.charm === 'mirr' && same(auto.loadout.dungeon, saved.loadout.dungeon));
     const manual = apply({ loadout: Z.beatGearQuestEquip5(saved, 'Mocchi', 'charm', 'flower') });
     const again = Z.beatGearQuestApply(manual, Z.beatGearQuestView(manual), { loadout: Z.beatGearQuestAuto5(manual, 'Mocchi') });
-    ok('5枠画面: 癒しの花は手で付けると効き、おすすめを使うと攻撃できるお守りに替わる',
+    ok('5枠画面: 癒しの花も効き、おすすめでも選ばれる。付けている時に押しても外れない',
       manual.loadout.quest.Mocchi.charm === 'flower' && Z.beatGearCommonFx(manual, 'Mocchi').healer === 1
-      && same(again.loadout.quest, auto.loadout.quest) && !Z.beatGearCommonFx(again, 'Mocchi').healer);
+      && again.loadout.quest.Mocchi.charm === 'flower' && Z.beatGearCommonFx(again, 'Mocchi').healer === 1);
     const lone = { ...saved, loadout: { ...saved.loadout, quest: { Mocchi: { charm: 'grass' }, Suezo: { charm: 'mirr' } } } };
     const toEmpty = Z.beatGearQuestApply(lone, Z.beatGearQuestView(lone), { loadout: Z.beatGearQuestEquip5(lone, 'Mocchi', 'charm', null) });
     ok('5枠画面: 空の変更も明示的なら外せる・印は保存へ漏れない', !toEmpty.loadout.quest.Mocchi && toEmpty.loadout.quest.Suezo.charm === 'mirr' && Object.getOwnPropertySymbols(toEmpty.loadout.quest).length === 0);
@@ -259,7 +259,7 @@ const mkIo = (init = {}, { fail = () => false, throwOn = '' } = {}) => {
     ok('5枠への戻し: 持ち物から消えた物だけ外す。畳まれた残りは保存し直しても残る', !discarded.gear.items.some((it) => it.uid === 'shield') && !discarded.loadout.quest.Mocchi.chest && discarded.loadout.quest.Mocchi.charm === 'grass' && discarded.gear.mats.shard === 108);
   }
 
-  // 他のお守りが無いときも、既に付けている花を候補に戻さない。ほかの子が手で付けた花は外さない。
+  // ほかに良いお守りが無い時、付けている癒しの花を外さない。ほかのモンスターが付けている花も取らない
   { const gear = Z.beatGearNormalize({ items: [
       { uid: 'bqa-flower', base: 'heal_flower', from: 'quest', armorTier: 10, rarity: 'L' },
       { uid: 'other', base: 'heal_flower', from: 'quest' },
@@ -267,14 +267,25 @@ const mkIo = (init = {}, { fail = () => false, throwOn = '' } = {}) => {
     const quest = { Mocchi: { charm: 'bqa-flower' }, Tiger: { charm: 'other' } };
     const saved = { gear, loadout: Z.beatGearNormalizeLoadout({ quest }, gear), codex: { seen: {} }, mats: gear.mats };
     const view = Z.beatGearQuestView(saved), auto = Z.beatGearQuestApply(saved, view, { loadout: Z.beatGearQuestAuto5(saved, 'Mocchi') });
-    const keep = { Tiger: { charm: 'other' } };
-    ok('5枠のおすすめ: 花だけなら対象の子だけ外す。花は袋に残り、別の子には付けない',
+    const keep = { Mocchi: { charm: 'bqa-flower' }, Tiger: { charm: 'other' } };
+    ok('5枠のおすすめ: 花だけなら今のまま。仲間が付けている花は取らない',
       Z.beatGearCommonFx(saved, 'Mocchi').healer === 1 && same(auto.loadout.quest, keep) && same(auto.gear.items, gear.items)
       && !Z.beatGearQuestAuto5(auto, 'Pixie').Pixie.charm);
-    ok('旧4枠のおすすめ: 花だけなら対象の子だけ外し、別の子には付けない',
+    ok('旧4枠のおすすめ: 花だけなら今のまま。仲間が付けている花は取らない',
       Z.beatQuestGearFx(view.loadout, view.gear, 'Mocchi').healer === 1
       && same(Z.beatQuestAutoEquip(view.loadout, view.gear, 'Mocchi'), keep) && same(Z.beatQuestAutoEquip(keep, view.gear, 'Pixie'), keep));
   }
+
+  // おすすめは、戦利品の「おすすめ」と同じく総合力の伸びで選ぶ(窓口 2026-12-28・r1226-402)。1品の強さの目安(レア度が先)と食い違う物で、総合力の高い方が選ばれるか。5枠と旧4枠の両方
+  { const gear = Z.beatGearNormalize({ items: [
+      { uid: 'rare', base: 'bell_charm', from: 'quest' }, { uid: 'strong', base: 'plain_charm', from: 'quest' }, { uid: 'flower', base: 'heal_flower', from: 'quest' }, { uid: 'mirr', base: 'monol_mirror', from: 'dungeon', rarity: 'L' } ] });
+    const at = (quest) => ({ gear, loadout: Z.beatGearNormalizeLoadout({ quest }, gear), codex: { seen: {} }, mats: gear.mats }), V = { strong: 120, rare: 110, flower: 100, mirr: 130 }, worth = (u) => 1000 + (V[u] || 0);
+    const five = (quest, f) => { const c = at(quest); return Z.beatGearQuestApply(c, Z.beatGearQuestView(c), { loadout: Z.beatGearQuestAuto5(c, 'Mocchi', f) }).loadout.quest; }, F5 = (p) => worth(p.common.loadout.quest.Mocchi.charm);
+    const four = (lo, f) => Z.beatQuestAutoEquip(lo, Z.beatGearQuestView(at({})).gear, 'Mocchi', f), F4 = (p) => worth(p.loadout.Mocchi.charm);
+    ok('おすすめ: 総合力がいちばん伸びる物を選ぶ(レア度の高い順ではない)', five({}, F5).Mocchi.charm === 'strong' && four({}, F4).Mocchi.charm === 'strong' && five({}, () => null).Mocchi.charm !== 'strong');
+    ok('おすすめ: 総合力が伸びない枠は今の物のまま。仲間が付けている物は取らない', five({ Mocchi: { charm: 'strong' } }, F5).Mocchi.charm === 'strong' && five({ Tiger: { charm: 'strong' } }, F5).Mocchi.charm === 'rare' && five({ Tiger: { charm: 'strong' } }, F5).Tiger.charm === 'strong'
+      && five({ Mocchi: { charm: 'mirr' } }, F5).Mocchi.charm === 'mirr' && five({ Mocchi: { charm: 'flower' } }, (p) => (p.common.loadout.quest.Mocchi.charm === 'flower' ? 1001 : 1000)).Mocchi.charm === 'flower' && four({ Mocchi: { charm: 'flower' } }, (p) => (p.loadout.Mocchi.charm === 'flower' ? 1001 : 1000)).Mocchi.charm === 'flower');
+    const S = read(P + '80-screen-rhythm-quest.jsx'); ok('おすすめ: 画面のボタンは、本物の総合力(beatQuestForceRows)を渡す', /beatGearQuestAuto5\(c, key, beatQuestAutoForce\(s, key\)\)/.test(S) && /beatQuestAutoEquip\(s\.loadout, s\.gear, key, beatQuestAutoForce\(s, key\)\)/.test(S) && /const beatQuestAutoForce = [\s\S]{0,400}beatQuestForceRows\(s, \{ \.\.\.base, \.\.\.patch \}, \[m\]\)/.test(S)); }
 
   console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK');
   process.exit(ng ? 1 : 0);
