@@ -2667,7 +2667,7 @@ const BEAT_QUEST_TRAVEL_CSS = `
 /* 3枚(酒場・装備・技セット)を1段に。絵を上・名前を下にして、320幅でも名前を切らない */
 [data-rhythm-hub] .mhbh .mhbh-three .mhbh-utility.mhp-tile,[data-rhythm-hub].mhbh-wide .mhbh .mhbh-three .mhbh-utility.mhp-tile{grid-template-columns:minmax(0,1fr);gap:0;padding:4px 2px 5px}
 [data-rhythm-hub] .mhbh .mhbh-three .mhbh-utility .mhp-tile-pic{height:50px;grid-template-rows:50px;overflow:hidden}
-[data-rhythm-hub] .mhbh .mhbh-three .mhbh-utility .mhp-tile-pic :is(.bql-crest,.bqt-crest){box-sizing:border-box;width:46px;height:46px}
+[data-rhythm-hub] .mhbh .mhbh-three .mhbh-utility .mhp-tile-pic .bql-crest{box-sizing:border-box;width:46px;height:46px}
 [data-rhythm-hub] .mhbh-three .mhbh-utility .mhp-tile-text>b{font-size:15px;white-space:nowrap}
 [data-rhythm-hub] .mhbh-pics{gap:2px}
 [data-rhythm-hub] .mhbh-pic{border:0;border-radius:0;box-shadow:none}

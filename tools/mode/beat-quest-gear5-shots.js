@@ -31,7 +31,7 @@ const ARMS = argOf('--arms', '');
 const TABS = args.includes('--tabs');
 const PORT = 8200 + Math.floor(Math.random() * 500);
 fs.mkdirSync(OUT, { recursive: true });
-const INIT = () => {
+const INIT = (tutorialIds) => {
   const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
   put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', 'Mocchi'); put('mh_intro_done', true); put('mh_onboarded', true);
   put('mh_tutorial_seen_v1', true); put('mh_battle_tutorial_seen_v1', true); put('mh_battle_tutorial_guide_shown_v1', true);
@@ -47,7 +47,7 @@ const INIT = () => {
   if (!localStorage.getItem('mh_beat_quest_story_v2')) localStorage.setItem('mh_beat_quest_story_v2', JSON.stringify({ v: 1, started: [1, 2, 3], cleared: [1, 2, 3] }));
   // 遊び方の案内(mh_beat_quest_tutorial_v2)は全部見たことにする(止め絵に吹き出しを重ねない。案内そのものは beat-quest-tutorial-shots.js で撮る)
   if (!localStorage.getItem('mh_beat_quest_guide_v1')) put('mh_beat_quest_guide_v1', { v: 1, stop: true }); // 読むだけの案内が、最初の1回の押しを受け取らないように
-  if (!localStorage.getItem('mh_beat_quest_tutorial_v2')) localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: ['ep1-pick', 'b1-pick', 'b1-dmg', 'b1-go', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'b3-wear', 'b3-arm', 'b3-go', 'guts-low', 'kill-able', 'next2-spot', 'next2-go', 'next3-spot', 'next3-go', 'map-rec', 'note-hold', 'note-slide', 'note-flick', 'note-sky','ep1-notes','ep1-finish','ep1-guard','ep1-exp','ep2-guts','ep2-order','ep2-map','ep3-techs','drops','gear','element','train','weekly','wpn-drop','gear-slots','gear-sub','tech-wpn','wpn-up','forge'] }));
+  if (!localStorage.getItem('mh_beat_quest_tutorial_v2')) localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: tutorialIds })); // 一覧は段の表から作る(quiet-boot-seed.js の beatQuestTutorialIds)。書き写すと、段が増えた時に案内が出て、最初の1回の押しが「次へ」に使われる
 };
 // 見本の持ち物: 11品ぜんぶ + かぶり。付け方には、楽器の枠を足す前の形(武器の枠に二刀の鈴)も混ぜて、読み直しで楽器へ寄るのを確かめる
 const SEED = () => {
@@ -152,7 +152,7 @@ const SEED_ARMS = (mode) => {
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
     page.on('pageerror', (e) => errors.push(`${tag} ${String((e && e.message) || e).slice(0, 200)}`));
     await page.route(/supabase\.co/, (r) => r.abort());
-    await page.addInitScript(() => { window.__mhBeatQuestFull = true; }); await page.addInitScript(INIT); await page.addInitScript(SEED); if (ARMS) await page.addInitScript(SEED_ARMS, ARMS); if (ALL_WEAPONS) await page.addInitScript(SEED_ALL_WEAPONS, TIERS); if (LONG_NAMES) await page.addInitScript(SEED_LONG_NAMES); if (KIKI) await page.addInitScript(SEED_KIKI); if (ARMOR) await page.addInitScript(SEED_ARMOR, ARMOR);
+    await page.addInitScript(() => { window.__mhBeatQuestFull = true; }); await page.addInitScript(INIT, require('../boot/quiet-boot-seed').beatQuestTutorialIds()); await page.addInitScript(SEED); if (ARMS) await page.addInitScript(SEED_ARMS, ARMS); if (ALL_WEAPONS) await page.addInitScript(SEED_ALL_WEAPONS, TIERS); if (LONG_NAMES) await page.addInitScript(SEED_LONG_NAMES); if (KIKI) await page.addInitScript(SEED_KIKI); if (ARMOR) await page.addInitScript(SEED_ARMOR, ARMOR);
     const closeOverlays = async () => {
       for (let i = 0; i < 24; i++) {
         const closed = await page.evaluate(() => {
