@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-08:50 JST 確認 · 12月28日
+09:10 JST 確認 · 12月28日
 
 ## 最新状況（以下の過去の記録より優先）
+- **09:10 JST（12/28、09:14照合）**：main `0ac6b404` [#11247](https://github.com/aknkakykhk-maker/monhero/pull/11247) 反映。第1話3戦でクリティカル・スーパー・EX・トドメを順に教える案内、最初の譜面はタップのみ。成績/判定数は変えず、表示したダメージをライフから引く。[KIME・検査資料](https://github.com/aknkakykhk-maker/monhero/tree/0ac6b404e1a6c3b9756166cf4981d2c11f349fcb/docs/progress/beat-quest-first-guide-2026-12-27) 照合、[Pages 52192994156](https://github.com/aknkakykhk-maker/monhero/actions/runs/52192994156) 実行中。通常公開は切、実機未確認。新規窓口依頼なし、モンヒロ担当稼働0。
 - **08:50 JST（12/28、08:55照合）**：main `168bb62b` [#11252](https://github.com/aknkakykhk-maker/monhero/pull/11252) の [Pages 52185424670](https://github.com/aknkakykhk-maker/monhero/actions/runs/52185424670) 成功。第7〜10話のボス大技の構え・守り/弱体で受け止める演出の配信処理を確認。通常公開は切、iPhone実機未確認。新たな窓口依頼・判断なし、モンヒロ担当稼働0。
 - **08:10 JST（12/28）照合**：main `168bb62b` [#11252](https://github.com/aknkakykhk-maker/monhero/pull/11252) 反映。第7〜10話のボスが大技を構える時、炎・木札・盾で予告。守りまたは攻撃を弱らせる技で受け止めるとダメージ0.6倍、次ラウンド終了までボスの被ダメージ+30%。[写真・検査資料](https://github.com/aknkakykhk-maker/monhero/tree/168bb62b005aed05dcef058ba089db7b32fd8838/docs/progress/beat-quest-kamae-2026-12-28) とmain差分を照合。[Pages 52185424670](https://github.com/aknkakykhk-maker/monhero/actions/runs/52185424670) 実行中。通常公開の印は切、実機未確認。新規窓口依頼なし、ぽっけ制作残0・稼働0、追加判断不要。
 - **07:50 JST（12/28）照合**：main `a9c7be21` [#11251](https://github.com/aknkakykhk-maker/monhero/pull/11251)・[Pages 52182830946](https://github.com/aknkakykhk-maker/monhero/actions/runs/52182830946) 成功。攻め・守りの予測を同じ成績の目盛りで表示し、倒せる/耐えられる条件を表示（社長OK）。その前に [#11250](https://github.com/aknkakykhk-maker/monhero/pull/11250) main `7631fe86` [Pages 52180760871](https://github.com/aknkakykhk-maker/monhero/actions/runs/52180760871) 成功。重要保存6種が読めない場合の保護・復旧選択とビークエの音修正。既存消失データの回復・旧クラッシュ原因・実機確認とは別。第7〜10話のボス大技#11252は窓口候補。通常公開の印は切。新しい依頼・決裁なし、ぽっけ制作残0・稼働0。
