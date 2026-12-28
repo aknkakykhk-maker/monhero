@@ -99,9 +99,9 @@ const NEWYEAR_CSS = `
 .nyo-lots b{display:inline-block;inline-size:3.8em;color:#a32a21;font-weight:900}
 .nyo-lots i{font-style:normal}
 .nyo-wait{visibility:hidden}
-/* 縦の小さい画面(320×568 など)でも、項目まで送らずに見えるように詰める */
-.nyo.narrow .nyo-slip-in{inset:12px 20px 14px;row-gap:2px}.nyo.narrow .nyo-poem{gap:8px;padding-block:3px}.nyo.narrow .nyo-shrine{font-size:13px;gap:5px}.nyo.narrow .nyo-seal{width:24px;height:24px}
-.nyo.narrow .nyo-poem li:nth-child(2),.nyo.narrow .nyo-poem li:nth-child(4){padding-inline-start:.5em}.nyo.narrow .nyo-poem li:nth-child(3),.nyo.narrow .nyo-poem li:nth-child(5){padding-inline-start:1em}.nyo.narrow .nyo-lots b{inline-size:3.3em}.nyo.narrow .nyo-poem ol{font-size:16px;line-height:1.6}.nyo.narrow .nyo-poem p{height:11em;line-height:1.45}.nyo.narrow .nyo-lots{line-height:25px}
+/* 縦で背の低い画面(320×568・375×553・390×664 など)でも、項目まで送らずに見えるように詰める */
+.nyo.short .nyo-slip-in{inset:12px 20px 14px;row-gap:2px}.nyo.short .nyo-poem{gap:8px;padding-block:3px}.nyo.short .nyo-shrine{flex-direction:column;font-size:13px;letter-spacing:0;gap:5px}.nyo.short .nyo-no{font-size:18px;letter-spacing:.06em}.nyo.short .nyo-seal{width:24px;height:24px}
+.nyo.short .nyo-poem li:nth-child(2),.nyo.short .nyo-poem li:nth-child(4){padding-inline-start:.5em}.nyo.short .nyo-poem li:nth-child(3),.nyo.short .nyo-poem li:nth-child(5){padding-inline-start:1em}.nyo.short .nyo-lots b{inline-size:3.3em}.nyo.short .nyo-poem ol{font-size:16px;line-height:1.6}.nyo.short .nyo-poem p{height:10.4em;line-height:1.45}.nyo.narrow .nyo-lots{line-height:25px}
 .nyo.low .nyo-slip{width:min(810px,calc(100% - 20px));height:min(100% - 8px,326px)}
 .nyo.low .nyo-slip-paper{border-image:url("images/newyear/omikuji-paper-wide.webp") 230 fill/50px stretch;animation-name:nyoSlipW}
 .nyo.low .nyo-flap{left:33.33%;right:auto;width:33.34%;top:0;height:100%;background:url("images/newyear/omikuji-paper-wide.webp") center/300% 100%;animation-name:nyoFlapR}
@@ -121,6 +121,10 @@ const NEWYEAR_CSS = `
 .nyo.low.slim .nyo-poem ol{font-size:16px;line-height:1.5}
 .nyo.low.slim .nyo-lots{line-height:23px}
 .nyo.low.slim .nyo-seal{width:26px;height:26px}
+/* 高さ640〜770 は、余裕の分だけ字を大きくする */
+.nyo.short.mid .nyo-shrine{font-size:15px}.nyo.short.mid .nyo-no{font-size:20px}.nyo.short.mid .nyo-seal{width:28px;height:28px}.nyo.short.mid .nyo-poem ol{font-size:18px;line-height:1.7}.nyo.short.mid .nyo-poem p{height:12em;line-height:1.5}.nyo.short.mid .nyo-lots{font-size:14px}
+/* 横で背の低い画面(844×340 など) */
+.nyo.low.flat .nyo-slip-in{inset:14px 28px}.nyo.low.flat .nyo-main:has(.nyo-slip){padding:0}
 /* 一番小さい横(568×320 など) */
 .nyo.low.tiny .nyo-plank.nyo-go{min-height:44px}.nyo.low.tiny .nyo-say{padding-bottom:calc(env(safe-area-inset-bottom) + 6px)}
 .nyo.low.tiny .nyo-slip-in{inset:12px 16px;gap:2px}.nyo.low.tiny .nyo-poem{gap:2px;padding:0 3px}.nyo.low.tiny .nyo-poem ol{line-height:1.36}.nyo.low.tiny .nyo-poem p{line-height:1.45}.nyo.low.tiny .nyo-lots{line-height:20px}
@@ -146,6 +150,9 @@ const NEWYEAR_CSS = `
 .nyo.low .nyo-head small{text-align:center}
 .nyo.low .nyo-buffs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;grid-template-rows:auto repeat(3,minmax(44px,1fr)) auto}
 .nyo.low .nyo-buffs h2,.nyo.low .nyo-note{grid-column:1/3}
+/* 背の低い画面でも、6行が送らずに見えるように */
+.nyo.short .nyo-head{padding:8px 46px}.nyo.short .nyo-head .nyo-fortune{height:78px!important;width:auto!important}
+.nyo.low.slim .nyo-buffs{grid-template-rows:auto;grid-auto-rows:minmax(44px,auto)}
 .nyo.low.tiny .nyo-sheet{grid-template-columns:112px minmax(0,1fr);column-gap:8px;row-gap:8px;padding:8px 10px}
 .nyo.low.tiny .nyo-head{padding:14px 10px}.nyo.low.tiny .nyo-head .nyo-fortune{max-height:104px;width:auto}
 .nyo.low.tiny .nyo-buffs{column-gap:12px;grid-template-rows:auto;grid-auto-rows:auto;padding:4px 10px}.nyo.low.tiny .nyo-buff{column-gap:6px}.nyo.low.tiny .nyo-buff em{font-size:16px}.nyo.low.tiny .nyo-buff em small{font-size:11px}
@@ -168,11 +175,11 @@ const ensureNewyearCss = () => {
   const tag = document.createElement('style'); tag.id = 'mh-newyear-css'; tag.textContent = NEWYEAR_CSS; document.head.appendChild(tag);
 };
 // 見えている画面の大きさと向き。モンヒロビートの「🔄 横」(端末は縦のまま絵を回す)でも、回した後の大きさで決める
-//   tall … 縦 / low … 横の低い画面(slim … 幅760まで・tiny … 幅600まで)/ thin … 幅520より狭い / narrow … 幅360より狭い
+//   tall … 縦 / low … 横の低い画面(slim … 幅760まで・tiny … 幅600まで)/ thin … 幅520より狭い / narrow … 幅360より狭い / flat … 横で高さ372より低い / short … 縦で高さ770より低い(おみくじの紙を詰める。mid … そのうち高さ640から)
 const newyearView = () => {
   const turned = typeof RHYTHM_VIEW_ROTATION === 'object' && !!RHYTHM_VIEW_ROTATION && RHYTHM_VIEW_ROTATION.active();
   const w = turned ? window.innerHeight : window.innerWidth, h = turned ? window.innerWidth : window.innerHeight, tall = h > w, low = !tall && h <= 520;
-  return { tall, low, slim: low && w <= 760, tiny: low && w <= 600, thin: w < 520, narrow: w < 360 };
+  return { tall, low, slim: low && w <= 760, tiny: low && w <= 600, flat: low && w > 600 && h < 372, thin: w < 520, narrow: w < 360, short: tall && h < 770, mid: tall && w >= 360 && h >= 640 && h < 770 };
 };
 // 画面の根に付ける class。向きや大きさが変わったら描き直す
 const useNewyearViewClass = () => {
@@ -224,7 +231,7 @@ function NewyearSlipPage({ fortune, no, label, onNext, quick = false }) {
         <div className="nyo-slip-paper" aria-hidden="true"/>
         <div className="nyo-slip-in">
           <div className="nyo-v nyo-no nyo-ink" style={{ '--d': '1s' }}>第{newyearKanji(at)}番</div>
-          <div className="nyo-luck nyo-ink stamp" style={{ '--d': '1.25s' }}><NewyearFortuneMark fortune={fortune} height={view.low ? (view.tiny ? (two ? 116 : 60) : view.slim ? (two ? 150 : 86) : (two ? 176 : 104)) : view.narrow ? (two ? 92 : 64) : (two ? 136 : 100)}/></div>
+          <div className="nyo-luck nyo-ink stamp" style={{ '--d': '1.25s' }}><NewyearFortuneMark fortune={fortune} height={view.low ? (view.tiny ? (two ? 116 : 60) : view.slim ? (two ? 150 : 86) : (two ? 176 : 104)) : view.mid ? (two ? 118 : 84) : view.short ? (two ? 84 : 60) : (two ? 136 : 100)}/></div>
           <div className="nyo-v nyo-shrine nyo-ink" style={{ '--d': '1s' }}><span>{NEWYEAR_2027_SHRINE}</span><NewyearSeal d="5.9s"/></div>
           <div className="nyo-poem nyo-ink" style={{ '--d': '1.7s' }}><ol className="nyo-v">{p.poem.map((l, i) => <li key={i} className="nyo-ink" style={{ '--d': `${2 + i * .28}s` }}>{newyearRuby(l)}</li>)}</ol>
             <p className="nyo-v nyo-ink" style={{ '--d': '3.6s' }}>{p.mean}</p></div>

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // お正月のおみくじの紙 21番を、本物の画面で1枚ずつ確かめる(2026-12-28・社長 r1226-391)。
-//   node tools/boot/newyear-omikuji-paper-check.js            … 縦390・横844・縦320・横667・横568 と、🔄横(端末は縦のまま絵を回す)の2つ
+//   node tools/boot/newyear-omikuji-paper-check.js            … 縦390・横844・縦320・背の低い縦の画面6つと横2つ・横667・横568 と、🔄横(端末は縦のまま絵を回す)の2つ
 //   SHOT_DIR=<置き場> [SIZES=tate,yoko] [NOS=8,14] [SCALE=2] … 写真も残す
 // 見るもの: ①21番とも、その番号の歌・意味・10項目が全部出ている ②字が紙の外へ出ない・切れない③番号が無い・知らない値は、その運勢の1番目
 //   ④字の大きさ(歌16以上・項目と意味13以上) ⑤バフの表の6行が、横では送らずに見える。外の網は全部切る
@@ -8,7 +8,7 @@ const http = require('http'), path = require('path'), fs = require('fs'), vm = r
 const seeds = require('./quiet-boot-seed'), { passBoot } = require('./pass-boot');
 const ROOT = path.resolve(__dirname, '..', '..'), DIR = process.env.SHOT_DIR || '';
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.svg': 'image/svg+xml' };
-const SIZES = { tate: [390, 844], yoko: [844, 390], s320: [320, 568], y667: [667, 375], y568: [568, 320], rot390: [390, 844], rot320: [320, 568] }; // rot … モンヒロビートの「🔄 横」
+const SIZES = { tate: [390, 844], yoko: [844, 390], s320: [320, 568], t553: [375, 553], t667: [375, 667], t640: [360, 640], t664: [390, 664], t740: [430, 740], t760: [360, 760], y340: [844, 340], y667s: [667, 331], y667: [667, 375], y568: [568, 320], rot390: [390, 844], rot320: [320, 568] }; // rot … モンヒロビートの「🔄 横」
 const A = fs.readFileSync(path.join(ROOT, 'monster-hero/data/assistants.js'), 'utf8'), src = A.slice(A.indexOf('const NEWYEAR_2027_SHRINE'), A.indexOf('const EVENT_REPLAYS = ['));
 const { PAPERS, ITEMS } = vm.runInNewContext(`${src};({PAPERS:NEWYEAR_2027_PAPERS,ITEMS:NEWYEAR_2027_PAPER_ITEMS})`);
 const plain = (s) => s.replace(/\{(.+?)\|(.+?)\}/g, '$1');
@@ -80,11 +80,11 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       // ⑤ バフの表
       await page.evaluate(() => setNewyearSaved({ fortune: 'daikichi', no: 1, at: 1 })); await page.locator('[data-newyear-next]').dispatchEvent('click'); await page.locator('[data-newyear-buffs]').waitFor(); await page.waitForTimeout(150);
       const b = await page.evaluate(() => { const rot = RHYTHM_VIEW_ROTATION.active(), R = (e) => (rot ? RHYTHM_VIEW_ROTATION.rectOf(e) : e.getBoundingClientRect()), P = R(document.querySelector('.nyo-buffs')), rows = [...document.querySelectorAll('[data-newyear-buff]')].map(R); const els = [...document.querySelectorAll('[data-newyear-buff]')], over = els.filter((e) => e.scrollHeight > e.clientHeight + 1 || [...e.querySelectorAll('strong,span,em')].some((x) => { const a = R(x), c = R(e); return a.bottom > c.bottom + 1 || a.right > c.right + 1; }) || R(e.querySelector('em')).left < R(e.querySelector('strong')).left + 20).map((e) => e.dataset.newyearBuff), hit = rows.some((a, i) => rows.slice(i + 1).some((c) => Math.min(a.right, c.right) - Math.max(a.left, c.left) > 1 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 1)); return { over, hit, seen: rows.filter((r) => r.top >= P.top - 1 && r.bottom <= P.bottom + 1 && r.left >= P.left - 1 && r.right <= P.right + 1).length, rows: rows.length }; });
-      check(`${size} ⑤バフの表は6行・字が重ならない${w > h || rot ? '・送らずに見える' : ''}`, b.rows === 6 && !b.over.length && !b.hit && (!(w > h || rot) || b.seen === 6), JSON.stringify(b)); if (DIR) await page.screenshot({ path: path.join(DIR, `${size}-buffs.jpg`), type: 'jpeg', quality: 90 });
+      check(`${size} ⑤バフの表は6行・字が重ならない・送らずに見える`, b.rows === 6 && !b.over.length && !b.hit && b.seen === 6, JSON.stringify(b)); if (DIR) await page.screenshot({ path: path.join(DIR, `${size}-buffs.jpg`), type: 'jpeg', quality: 90 });
       check(`${size} 画面のエラーが無い`, errors.length === 0, errors.join(' / '));
     } catch (e) { check(`${size} 通しで動く`, false, String(e.message).slice(0, 300)); if (DIR) await page.screenshot({ path: path.join(DIR, `${size}-stop.jpg`), type: 'jpeg' }).catch(() => {}); } finally { await ctx.close(); }
   };
-  const sizes = (process.env.SIZES || 'tate,yoko,s320,y667,y568,rot390,rot320').split(','); await Promise.all([0, 1, 2, 3].map(async (k) => { for (let i = k; i < sizes.length; i += 4) await one(sizes[i]); }));
+  const sizes = (process.env.SIZES || 'tate,yoko,s320,t553,t640,t667,t664,t740,t760,y340,y667s,y667,y568,rot390,rot320').split(','); await Promise.all([0, 1, 2, 3].map(async (k) => { for (let i = k; i < sizes.length; i += 4) await one(sizes[i]); }));
   await browser.close(); server.closeAllConnections(); server.close();
   console.log(bad ? `NG ${bad}件` : 'お正月のおみくじの紙は全部 OK'); process.exitCode = bad ? 1 : 0;
 })();
