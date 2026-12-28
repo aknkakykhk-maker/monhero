@@ -162,7 +162,7 @@ const RIG = (lock) => {
     const got = await page.evaluate(async (k) => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms)), off = MH_ASSET_NET.alone(BGM_TRACK_BY_ID[k].src);
       let home = null; if (off) { Audio_.stopBGM(); window.__started.length = 0; Audio_.playBGM('original_home'); for (let i = 0; i < 100 && !window.__started.length; i++) await wait(100); home = window.__started[0] || null; }
-      Audio_.stopBGM(); window.__started.length = 0; Audio_.playBGM(k); for (let i = 0; i < 30 && off && !window.__started.length; i++) await wait(100); await wait(500);
+      Audio_.stopBGM(); window.__started.length = 0; Audio_.playBGM(k); for (let i = 0; i < 200 && off && !window.__started.length; i++) await wait(100); await wait(500);
       return { off, home, sub: window.__started[0] || null, playing: window.__mhAudioDebug().playing.map((p) => p.kind).join(), key: Audio_.currentBgmKey() };
     }, scene);
     return { ...got, ok: got.key === scene && (got.off ? !!got.home && got.sub === got.home && got.playing === 'bgm' : got.sub === null && got.playing === '') };
@@ -175,15 +175,16 @@ const RIG = (lock) => {
       await page.route(is(0), async (r) => { if (open) { await new Promise((x) => setTimeout(x, byTap ? 600 : 0)); r.continue().catch(() => {}); } else r.abort().catch(() => {}); });
       await page.route(is(1), async (r) => { await new Promise((x) => setTimeout(x, 3500)); r.continue().catch(() => {}); });
       const m = await miss(page, scene), missed = m.ok && m.off === off; open = true;
-      const got = await page.evaluate(async ([k, tap]) => {
+      const got = await page.evaluate(async ([k, tap, sub]) => {
         if (tap) document.dispatchEvent(new Event('pointerdown', { bubbles: true }));
         Audio_.previewBGM(k); let most = 0, from = null; const t0 = performance.now(), kinds = new Set();
         // 混んだ台では、届いてから解き終わるまでが延びる。鳴り始めるまで(最長20秒)待ち、鳴り始めてから3秒、重ならないかを見る。待つ間も数える
         while (performance.now() - t0 < (from === null ? 20000 : Math.max(6500, from + 3000))) { if (from === null && window.__mhAudioDebug().playing.some((p) => p.kind === 'preview')) from = performance.now() - t0; most = Math.max(most, window.__songSources()); window.__mhAudioDebug().playing.forEach((p) => kinds.add(p.kind)); await new Promise((r) => setTimeout(r, 30)); }
         const last = window.__mhAudioDebug().playing[0] || {}; Audio_.stopPreview(); let back = null;
-        for (const t1 = performance.now(); performance.now() - t1 < 6000 && back === null;) { await new Promise((r) => setTimeout(r, 200)); if ((window.__mhAudioDebug().playing[0] || {}).kind === 'bgm') back = await window.__heard(3000); } // 止めた直後の余韻は数えない
+        // 頼んだ曲そのもの(代わりの HOME の曲ではない物)が鳴り始めるまで待つ。止めた直後の余韻は数えない。混んだ台では、読み直すのに6秒では足りない(2026-12-28)
+        for (const t1 = performance.now(); performance.now() - t1 < 30000 && back === null;) { await new Promise((r) => setTimeout(r, 200)); if ((window.__mhAudioDebug().playing[0] || {}).kind === 'bgm' && window.__started[window.__started.length - 1] !== sub) back = await window.__heard(3000); }
         return { most, from: from === null ? null : Math.round(from), kinds: [...kinds], last: last.kind, back, backTo: Audio_.currentBgmKey(), now: (window.__mhAudioDebug().playing[0] || {}).key, sound: window.__started[window.__started.length - 1] };
-      }, [listen, byTap]);
+      }, [listen, byTap, m.sub]);
       check(`${name}・${off ? '外した曲(HOME の曲が代わり)' : '残す曲(無音)'}: ${byTap ? '取り直しと同じ指で試聴を押しても' : '取り直しの時間が来ても'}、重ならず試聴が鳴る。止めると場面の曲へ戻る`, missed && !(off && got.sound === m.sub) && got.most === 1 && got.last === 'preview' && got.back !== null && got.backTo === scene && got.now === scene, { missed, ...m, ...got }); if (process.env.MH_SAY) console.log('試聴の鳴り始め', JSON.stringify(got));
     }
   };
@@ -201,12 +202,12 @@ const RIG = (lock) => {
       const src = await page.evaluate((k) => BGM_TRACK_BY_ID[k].src.split('/').pop(), scene);
       await page.route((u) => decodeURIComponent(u.pathname).endsWith('/' + src), (r) => (open ? r.continue() : r.abort()).catch(() => {}));
       const m = await miss(page, scene); open = true;
-      const j = await page.evaluate(async () => {
+      const j = await page.evaluate(async (sub) => {
         Audio_.playJingle('victory'); const order = []; const t0 = performance.now(); let most = 0;
-        // 外した曲では、ジングルが届くまで代わりの曲が鳴っている。ジングルの後に場面の曲が鳴るまで見る
-        while (performance.now() - t0 < 16000 && !(order.includes('jingle') && order[order.length - 1] === 'bgm')) { const p = window.__mhAudioDebug().playing; if (p[0] && order[order.length - 1] !== p[0].kind) order.push(p[0].kind); most = Math.max(most, window.__songSources()); await new Promise((r) => setTimeout(r, 40)); }
+        // 外した曲では、ジングルが届くまで代わりの曲が鳴っている。ジングルの後に、場面の曲そのもの(代わりの曲ではない物)が鳴るまで見る。混んだ台では16秒を超えるので、上限だけ長めに取る
+        while (performance.now() - t0 < 60000 && !(order.includes('jingle') && order[order.length - 1] === 'bgm' && window.__started[window.__started.length - 1] !== sub)) { const p = window.__mhAudioDebug().playing; if (p[0] && order[order.length - 1] !== p[0].kind) order.push(p[0].kind); most = Math.max(most, window.__songSources()); await new Promise((r) => setTimeout(r, 40)); }
         return { order, most, sound: window.__started[window.__started.length - 1], key: Audio_.currentBgmKey() };
-      });
+      }, m.sub);
       check(`${name}・${off ? '外した曲(HOME の曲が代わり)' : '残す曲(無音)'}: 取り損ねた後のジングルが鳴り、終わると場面の曲へ戻る`, m.ok && m.off === off && j.order.join() === (off ? 'bgm,jingle,bgm' : 'jingle,bgm') && j.most <= 1 && j.key === scene && !!j.sound && j.sound !== m.sub, { ...m, ...j });
       if (process.env.MH_SAY) console.log('ジングル', JSON.stringify({ ...m, ...j }));
     }

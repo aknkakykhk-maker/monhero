@@ -41,6 +41,8 @@ const TAP = () => {
   };
   const dec = BaseAudioContext.prototype.decodeAudioData, flat = (b) => { if (window.__steady && b.duration > 5) for (let k = 0; k < b.numberOfChannels; k++) { const d = b.getChannelData(k); for (let i = 0; i < d.length; i++) d[i] = 0.2 * Math.sin(i * 0.05); } return b; };
   BaseAudioContext.prototype.decodeAudioData = function (data, ok, ng) { const q = dec.call(this, data).then(flat); if (ok) q.then(ok, ng); return q; };
+  // 口の大きさは、なめらかに動く。0.2秒待ち、そこから0.4秒動かなくなった所を読む(決めた0.2秒だけだと、混んだ台で動いている途中を読む・2026-12-28)
+  window.__settled = async (k) => { const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)); await wait(200); let v = -1, at = performance.now(); for (const t0 = at; performance.now() - t0 < 8000;) { const g = Audio_.novelOutLevels().node[k]; if (Math.abs(g - v) > 1e-6) { v = g; at = performance.now(); } else if (performance.now() - at > 400) break; await wait(30); } return v; };
   const start = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (when, offset) { if (this.buffer && this.buffer.duration > 5) window.__ctx = this.context, window.__starts.push(Math.max(when || 0, this.context.currentTime)); return start.apply(this, arguments); };
 };
 const SEC = 0.6, REAL = 5, FROM = { melo_first_clash: 50, melo_titans_march: 50, melo_fatebreaker: 70, original_boss: 30 }; // 曲は約20秒ごとに区切って鳴る。区切りのつなぎ目(20・40・60 秒の近く)は2つの音が重なって大きさが揺れるので、区切りの真ん中で測る
@@ -64,7 +66,7 @@ const openOne = async (browser, steady) => {
   await page.goto(`http://localhost:${server.address().port}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 }); await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 60000 }); await passTitle(page, { timeout: 60000 });
   await page.waitForSelector('main.mh-home-scene', { timeout: 60000 });
   const closeAll = async () => { for (let i = 0; i < 12; i++) { if (!await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => !x.closest('[data-rhythm-hub],[data-beat-quest],[data-rhythm-mode-select]') && x.getClientRects().length && /^(閉じる|とじる|OK|あとで|スキップ)$/.test(x.innerText.trim())); if (b) b.click(); return !!b; })) break; await page.waitForTimeout(200); } };
-  const click = (s) => page.evaluate((x) => document.querySelector(x)?.click(), s); await closeAll();
+  const click = async (s) => { await page.waitForSelector(s, { timeout: 60000, state: 'attached' }); await page.evaluate((x) => document.querySelector(x)?.click(), s); }; /* 出てから押す。まだ無い時に押すと何も起きず、次の画面を待ったまま止まる */ await closeAll();
   return { page, closeAll, click };
 };
 // 曲の口の大きさが落ち着く(1秒動かない)まで待つ。決めた秒だけ待つと、混んだ台では曲が遅れて鳴り始め、だんだん大きくなる途中を測ってしまう(2026-12-28)。15秒で落ち着かなければ、そのまま測って NG にする
@@ -98,8 +100,8 @@ const outside = async (browser) => {
   must(gain[0] - gain[2] > 7 && gain[1] < gain[0] + 2 && gain[1] > gain[2] + 1.5, `③ 鳴っている途中で決めが替わっても、なめらかに動く(${gain.map((x) => x.toFixed(1)).join(' → ')}dB)`);
   // ⑤⑥ 環境音の口の大きさと、「次へ」の音
   const amb = await P.page.evaluate(async () => {
-    const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), out = { bq: {}, novel: {}, tap: {} };
-    for (const [k, kind] of [['bq', 'bqRoom'], ['novel', 'wind']]) { await Audio_.nvAmbient(kind); for (const v of [0, 10, 34, 60, 80, 100]) { Audio_.setSeVolume(v); Audio_.setUiSeVolume(v); await wait(200); out[k][v] = Audio_.novelOutLevels().node.amb; if (k === 'bq') out.tap[v] = v ? Audio_.quietTapDb() : 0; } }
+    const out = { bq: {}, novel: {}, tap: {} };
+    for (const [k, kind] of [['bq', 'bqRoom'], ['novel', 'wind']]) { await Audio_.nvAmbient(kind); for (const v of [0, 10, 34, 60, 80, 100]) { Audio_.setSeVolume(v); Audio_.setUiSeVolume(v); out[k][v] = await window.__settled('amb'); if (k === 'bq') out.tap[v] = v ? Audio_.quietTapDb() : 0; } }
     Audio_.setSeVolume(0); Audio_.setUiSeVolume(0); await Audio_.nvAmbient('none'); return out;
   }), db = (g) => (g > 0 ? 20 * Math.log10(g) : -Infinity), show = (o) => Object.entries(o).map(([v, g]) => `${v}: ${g > 1e-4 ? db(g).toFixed(1) : '無音'}`).join(' / ');
   must(amb.bq[0] < 1e-4 && Math.abs(db(amb.bq[34]) - db(0.8 ** 3)) < 0.3 && [10, 34, 60, 80, 100].every((v, i, l) => !i || amb.bq[v] > amb.bq[l[i - 1]]) && amb.bq[100] <= 1, `⑤ ビートクエストの環境音の口 dB(${show(amb.bq)}・前の 80 は ${db(0.8 ** 3).toFixed(1)})`);
@@ -112,7 +114,7 @@ const outside = async (browser) => {
   const beat = await P.page.evaluate(PLAY, ['original_boss', 'beat', 100, FROM.original_boss, SEC]), want = (v) => 1 - (1 - v / 100) ** 3;
   for (const [id, more] of [['original_boss', EVEN.original_boss - 8], ['monsuc_menu', 0]]) for (const pct of [38, 100]) { const a = await P.page.evaluate(PLAY, [id, 'bgm', pct, 25, SEC]), to = db(0.65 * want(pct)) + more; must(!!a && Math.abs(a.db - beat.db - to) < 0.4, `⑦ 地図で鳴らした ${id} 目盛り${pct}: 演奏との差 ${a && (a.db - beat.db).toFixed(1)}dB(決め ${to.toFixed(1)}dB)`); }
   must(await P.page.evaluate(PLAY, ['monsuc_menu', 'bgm', 0, 25, SEC]) === null, '⑦ BGM が 0 の人には鳴らさない');
-  const seOf = () => P.page.evaluate(async () => { const o = {}; for (const v of [0, 10, 34, 60, 80, 100]) { Audio_.setSeVolume(v); await new Promise((ok) => setTimeout(ok, 200)); o[v] = Audio_.novelOutLevels().node.se; } Audio_.setSeVolume(0); return o; }), se = await seOf();
+  const seOf = () => P.page.evaluate(async () => { const o = {}; for (const v of [0, 10, 34, 60, 80, 100]) { Audio_.setSeVolume(v); o[v] = await window.__settled('se'); } Audio_.setSeVolume(0); return o; }), se = await seOf();
   must(se[0] < 1e-4 && [10, 34, 60, 80, 100].every((v) => Math.abs(se[v] - 0.75 * want(v)) < 0.003), `⑦ 技の音の口 dB(${show(se)}・前の 34 は ${db(0.34 ** 3).toFixed(1)})`);
   await P.page.evaluate(() => { BEAT_QUEST_BOSS_SEEN.key = ''; return beatQuestStoryBegin(4, 2, true); }); await P.page.waitForSelector('[data-beat-quest-battle]');
   await P.page.waitForFunction(() => beatQuestChoosing && window.__ch[window.__ch.length - 1] === true, null, { timeout: 15000 }).then(() => must(true, '④ 技を選ぶ画面で、印が立つ')).catch(() => must(false, '④ 技を選ぶ画面で、印が立つ'));

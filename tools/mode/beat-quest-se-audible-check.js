@@ -50,7 +50,9 @@ const open = async (browser, slowMs, seedStory) => {
   await click('[data-rhythm-mode-hub]'); await wait('[data-rhythm-hub]'); await closeAll(); slow = slowMs; await click('[data-rhythm-hub-story]'); await wait('[data-beat-quest-map]'); await closeAll(); await page.waitForTimeout(600);
   // 出口を流れた波の山を、ずっと控える
   await ev(async () => { const L = window.__out; L.finding = true; Audio_.nvMeter('se'); L.finding = false; if (!L.ready) throw Error('効果音の口が見つからない'); await L.ready; L.clear();
-    const o = Audio_.fgPlaySeFile; Audio_.fgPlaySeFile = (s, ...a) => { const t = performance.now(), row = { s, ok: null }, r = o(s, ...a); L.call.push(row); Promise.resolve(r).then((h) => { row.ok = !!h; const ms = Math.round(performance.now() - t); if (h && ms > 250 && /\/se-bq-[hgk]-/.test(s)) L.late.push(`${s} ${ms}ms`); }); return r; }; });
+    // 遅れは、画面が動いている間の時間で数える。混んだ台で画面ごと止まった分(1回 40ミリ秒を超えた分)は、音が遅れたのではない。返事が遅くて待った分は、そのまま数える
+    let live = 0, was = performance.now(); setInterval(() => { const n = performance.now(); live += Math.min(40, n - was); was = n; }, 10); const clock = () => live + Math.min(40, performance.now() - was);
+    const o = Audio_.fgPlaySeFile; Audio_.fgPlaySeFile = (s, ...a) => { const t = clock(), row = { s, ok: null }, r = o(s, ...a); L.call.push(row); Promise.resolve(r).then((h) => { row.ok = !!h; const ms = Math.round(clock() - t); if (h && ms > 250 && /\/se-bq-[hgk]-/.test(s)) L.late.push(`${s} ${ms}ms`); }); return r; }; });
   // 1手進めて、その場面で流れた波の山を返す
   const turn = (k) => ev(async (n) => {
     const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)); for (let i = 0; i < 60 && document.querySelector('[data-bq-scene-wait],[data-beat-quest-scene]'); i++) await wait(100);
@@ -78,7 +80,7 @@ const both = async (P, name) => {
     await P.ev(() => beatQuestStoryBegin(5, 2, true)); await P.wait('[data-beat-quest-battle]'); await tough(P); await P.page.waitForTimeout(1500); await both(P, 'ふつうの回線'); await P.close();
   };
   const slow = async () => {
-    const P = await open(browser, 3000, DONE); await P.page.waitForTimeout(2600); // 地図を見ている間(代わりの2本は、ここで届く)
+    const P = await open(browser, 3000, DONE); await P.page.waitForFunction(() => { const L = Audio_.diagnose().seBufferNames; return ['se-bq-k-strike-1.mp3', 'se-mb-guard-hit.mp3'].every((n) => L.includes(n)); }, null, { timeout: 30000 }).catch(() => must(false, '遅い回線: 地図を見ている間に、代わりの2本が届く')); // 1本3秒なので、届くまで待つ。決めた秒だけだと、混んだ台で届く前に戦いへ入る(地図で頼んでいなければ、ここで赤)
     await P.ev(() => beatQuestStoryBegin(5, 2, true)); await P.wait('[data-beat-quest-battle]'); await tough(P);
     const first = await P.turn(0); must(!!first && first.seen && first.peak > LOUD, `遅い回線: 戦いを開いてすぐの1手(${first && first.who})でも音が聞こえる(出口の波の山 ${first ? first.peak.toFixed(4) : 'なし'})`);
     await both(P, '遅い回線'); const late = await P.ev(() => window.__out.late); must(!late.length, `当たりと守りの音を、遅れて鳴らさない ${late.slice(0, 3).join(' / ')}`); await P.close();
@@ -89,7 +91,7 @@ const both = async (P, name) => {
     const n = new Set(P.asked.filter((u) => HIT.test(u))).size, inBattle = await P.page.$('[data-beat-quest-battle]'); must(!inBattle && n >= 4, `お話を読んでいる間に、1戦目の当たりの音を取り寄せ始める(${n}本)`); await P.close();
   };
   const tour = async () => {
-    const P = await open(browser, 0, DONE), rows = [], note = async (name, want) => { await P.page.waitForTimeout(350); const g = (await P.gate()).bus; rows.push([name, g, want === 'open' ? g > 0.001 : g < 1e-4]); };
+    const P = await open(browser, 0, DONE), rows = [], note = async (name, want) => { const g = await P.ev(async () => { const t0 = performance.now(); let v = -1, at = t0; while (performance.now() - t0 < 15000) { const g = Audio_.novelOutLevels().node.se; if (Math.abs(g - v) > 1e-4) { v = g; at = performance.now(); } else if (performance.now() - at > 1000) break; await new Promise((ok) => setTimeout(ok, 50)); } return v; }); /* 口は、なめらかに開け閉めする。1秒動かなくなった所で測る(決めた0.35秒だと、混んだ台で開く途中を測る) */ rows.push([name, g, want === 'open' ? g > 0.001 : g < 1e-4]); };
     const back = () => P.ev(() => { const b = [...document.querySelectorAll('button')].find((x) => x.getClientRects().length && /戻る|クエストへ|入口へ/.test(`${x.innerText} ${x.getAttribute('aria-label') || ''}`)); if (b) b.click(); return !!b; });
     const full = (await P.gate()).bus; await note('地図', 'open');
     if (await P.page.$('[data-beat-quest-map-gear]')) { await P.ev(() => document.querySelector('[data-beat-quest-map-gear]').click()); await note('装備', 'open'); await back(); await P.page.waitForTimeout(300); }

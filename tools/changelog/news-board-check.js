@@ -41,12 +41,13 @@ async function run(tag, port) {
     // 細かい直し: MFバトルカードは全部、モンヒロビートは1件おきに印を付ける
     minor: "\n;CHANGELOG.forEach((e, i) => { delete e.minor; if (e.date > '2026-12-22' && (e.group === 'cardBattle' || (e.group === 'rhythm' && i % 2))) { e.minor = true; delete e.image; } });" }[tag];
   if (more) await p.route(/\/data\/changelog(?:-list)?\.js/, r => r.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, 'monster-hero/data/changelog.js'), 'utf8') + more }));
-  await p.addInitScript((seen) => { try {
+  // edge は途中で4日進める。進めた先の日の分まで受け取った人にしておかないと、20秒ほど後にログインボーナスの窓が重なり、遅い台ではその後ろを押せずに止まる(2026-12-28)
+  await p.addInitScript(([seen, ahead]) => { try {
     localStorage.setItem('mh_changelog_timed_seen_fix_v1', 'true'); // 昔の一度きりの補正は済んだ人(まっさらだと、時刻で出る項目がまとめて未読へ戻る)
     // きのうも来た人(前に来た日が無いと、しばらく来ていない人として、NEW がタブごとに30件までになる。2026-12-25 r1223-837)
-    if (!localStorage.getItem('mh_login_bonus')) localStorage.setItem('mh_login_bonus', JSON.stringify({ currentDay: 2, lastGrantedPeriod: new Date(Date.now() - 19 * 3600000).toISOString().slice(0, 10), totalLoginDays: 1 }));
+    if (!localStorage.getItem('mh_login_bonus')) localStorage.setItem('mh_login_bonus', JSON.stringify({ currentDay: 2, lastGrantedPeriod: new Date(Date.now() - 19 * 3600000 + ahead).toISOString().slice(0, 10), totalLoginDays: 1 }));
     if (!localStorage.getItem('__news_seeded')) for (const t of ['update', 'issue']) { localStorage.removeItem(`mh_changelog_seen_ids_${t}`); localStorage.setItem(`mh_changelog_seen_${t}`, JSON.stringify(seen)); localStorage.setItem('__news_seeded', '1'); }
-  } catch (_) { /* 中の空の枠では保存が使えない */ } }, SEEN);
+  } catch (_) { /* 中の空の枠では保存が使えない */ } }, [SEEN, tag === 'edge' ? 5 * 864e5 : 0]);
   const wait = (ms) => p.waitForTimeout(ms);
   const shot = async (name) => { if (!SHOTS) return; await wait(500); await p.screenshot({ path: path.join(OUT, `new-${name}-${tag}.png`) }); };
   const measure = async (name) => {

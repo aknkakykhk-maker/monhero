@@ -41,13 +41,18 @@ const run = async (br, on) => {
   // 絵の用意を待つ(混んでいる検査機では、決まった秒数だと間に合わず、今までの場面に戻って出る)
   if (on) await page.waitForFunction(() => !document.querySelector('.bqx-box'), null, { timeout: 30000 }); // 絵を読み終えて、面を手放すまで
   const log = [], seen = [];
+  // 技の場面が出てから消えるまでを、画面の側でずっと見張る。「出る」は、舞台の用意が済んだ時なので、混んだ台では7秒近くかかる(2026-12-28 に測った)。
+  //   決めた瞬間に1回だけのぞく形だと、遅い台で赤になり、早く終わった場面の部品も見落とす
+  await page.evaluate(() => {
+    const look = () => { const S = window.__look; if (!S) return; const on = !!document.querySelector('[data-beat-quest-scene]'); if (on) S.scene = true; else if (S.scene) S.gone = true; if (document.querySelector('.mhqs.bqx')) S.bqx = true; S.extra = Math.max(S.extra, document.querySelectorAll('.bqx-box,.bqx-gate,.bqx-host,.bqx-shade,.bfi-scene,[data-bq-fx-trial],[data-bq-scene-wait],[data-bq-fx]').length); };
+    new MutationObserver(look).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'data-bq-scene-wait', 'data-bq-fx', 'data-bq-fx-trial', 'data-beat-quest-scene'] });
+  });
   for (let k = 0; k < 5 && !(await page.evaluate(() => BEAT_QUEST_STORE.get().battle?.over)); k++) {
     if (k === 4) await page.evaluate(() => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, foe: { ...x.battle.foe, hp: 1 } } }))); // 最後の1手は、とどめの場面を通す
-    await page.evaluate(async (k2) => { const b = BEAT_QUEST_STORE.get().battle, now = beatQuestTurnNow(b); let techId = null; if (now.who === 'ally') { const m = b.members[now.i]; techId = m.techs.find((id) => { const t = beatQuestTechById(m.sp, id, m); return t && beatQuestTechCost(t) <= m.guts; }); }
+    await page.evaluate(async (k2) => { window.__look = { scene: false, gone: false, bqx: false, extra: 0 }; const b = BEAT_QUEST_STORE.get().battle, now = beatQuestTurnNow(b); let techId = null; if (now.who === 'ally') { const m = b.members[now.i]; techId = m.techs.find((id) => { const t = beatQuestTechById(m.sp, id, m); return t && beatQuestTechCost(t) <= m.guts; }); }
       const hit = [30, 34, 40, 36, 40][k2]; await beatQuestTurnDone({ judgments: { MARVELOUS: hit, MISS: 40 - hit }, fullCombo: hit === 40, cleared: true, precise: 0 }, { turn: true, techId }); }, k);
-    await page.waitForSelector('[data-beat-quest-scene]', { timeout: 6000 }); await page.waitForTimeout(350);
-    seen.push(await page.evaluate(() => ({ bqx: !!document.querySelector('.mhqs.bqx'), extra: document.querySelectorAll('.bqx-box,.bqx-gate,.bqx-host,.bqx-shade,.bfi-scene,[data-bq-fx-trial],[data-bq-scene-wait],[data-bq-fx]').length })));
-    await page.waitForFunction(() => !document.querySelector('[data-beat-quest-scene]'), null, { timeout: 12000 });
+    await page.waitForFunction(() => window.__look.scene && window.__look.gone, null, { timeout: 60000 }); // 出て、終わるまで(出なければ、ここで赤)
+    seen.push(await page.evaluate(() => ({ bqx: window.__look.bqx, extra: window.__look.extra })));
     await page.waitForTimeout(250); log.push(await page.evaluate(() => { const b = BEAT_QUEST_STORE.get().battle; return JSON.stringify({ foe: b.foe.hp, m: b.members.map((m) => [m.hp, m.guts]), log: b.log, over: b.over, round: b.round, queue: b.queue }); }));
   }
   const gl = await page.evaluate(() => window.__gl); await page.context().close(); return { intro, log, seen, gl, art, errs };

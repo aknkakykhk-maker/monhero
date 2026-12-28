@@ -20,7 +20,7 @@ const path=require('path');
 const fs=require('fs');
 
 const ROOT=path.resolve(__dirname,'..','..');
-const PORT=8983;
+let PORT=0; // 空いている番号を使う(決めた番号だと、同時に回るほかの検査とぶつかる)
 let failed=0;
 const ok=(name,cond,detail='')=>{console.log(`${cond?'OK':'NG'}: ${name}${detail?` — ${detail}`:''}`);if(!cond)failed++;};
 
@@ -34,7 +34,7 @@ const serve=()=>new Promise(resolve=>{
     res.writeHead(200,{'Content-Type':MIME[path.extname(file).toLowerCase()]||'application/octet-stream'});
     fs.createReadStream(file).pipe(res);
   });
-  server.listen(PORT,()=>resolve(server));
+  server.listen(0,()=>{PORT=server.address().port;resolve(server);});
 });
 
 (async()=>{
@@ -48,7 +48,8 @@ const serve=()=>new Promise(resolve=>{
     const page=await browser.newPage({viewport:{width:390,height:844}});
     const errors=[];page.on('pageerror',error=>errors.push(String(error)));
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'domcontentloaded'});
-    await page.waitForTimeout(6000);
+    // 部品と曲の一覧が読み終わるまで待つ(決めた秒だけ待つと、混んだ台で間に合わない)
+    await page.waitForFunction(()=>typeof ReactDOM==='object'&&typeof RhythmSongSelect==='function'&&typeof rhythmDemoSongs==='function'&&typeof RHYTHM_SONGS==='object',null,{timeout:60000});
 
     const mounted=await page.evaluate(()=>{
       const host=document.createElement('div');
@@ -72,8 +73,10 @@ const serve=()=>new Promise(resolve=>{
       root.render(React.createElement(Host));
       return true;
     });
-    await page.waitForTimeout(600);
+    // 曲えらびは、開いてすぐ最初の曲を選ぶ。選び終わる前を「押す前の曲」と控えると、混んだ台で、押したせいで変わったように見える(2026-12-28)
+    await page.waitForFunction(()=>document.querySelectorAll('#art-zoom-probe [data-rhythm-song-row]').length>=2&&!!window.__songId,null,{timeout:30000}).catch(()=>{});
     ok('曲えらびを組み立てられる',mounted===true);
+    ok('開くと、最初の曲が選ばれる',await page.evaluate(()=>!!window.__songId));
 
     const sel='#art-zoom-probe';
     // Tailwindが読めないサンドボックスでは実際の配置が崩れ、要素が画面の外に出る。
