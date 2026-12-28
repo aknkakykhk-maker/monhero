@@ -1,0 +1,17 @@
+#!/usr/bin/env node
+// ビートクエスト: 第7話のボスとの戦いの画面を、大技の構えの番で撮り、戦場・予告・敵・味方・隊の札の大きさを書き出す(縦の短い画面の並びを直す時に見る)。
+//   node tools/mode/beat-quest-short-tate-shots.js --out <フォルダ> [--size 320x568] [--tag mae] [--members 3] [--calm] [--css <足して試す CSS のファイル>]
+//   出す物: <tag>-<大きさ>-<人数>-ally.png(味方の番)/ ex(EX の板を開いた所)/ foe(敵の番)。技は4つ・EX は満タン(いちばん場所を取る形)
+//   --calm … 大技の構えでない、普段の番 / 案内が出ている所は beat-quest-ep1-flow-check.js --pick Mocchi --ep 7 --state <Mocchi-6> --fast --brace --size 320x568 --out <フォルダ>
+//   先に node tools/build.js。保存は撮るブラウザの中だけ
+'use strict';
+const fs = require('fs'), arg = (k, d) => { const i = process.argv.indexOf(k); return i >= 0 ? process.argv[i + 1] : d; }, css = arg('--css', '') ? fs.readFileSync(arg('--css'), 'utf8') : '';
+const path = require('path'), OUT = path.resolve(arg('--out', 'short-tate')), N = Number(arg('--members', 3)), CALM = process.argv.includes('--calm'); fs.mkdirSync(OUT, { recursive: true });
+require('./lib/beat-quest-battle-page')(async ({ page, ev, until, fresh, coach, W, H }) => {
+  await fresh(7); await coach(); if (css) await page.addStyleTag({ content: css });
+  const set = async (foeTurn) => { await ev(([f, num, calm]) => BEAT_QUEST_STORE.update((x) => { const b = x.battle, n = beatQuestTurnStart({ party: x.party, boss: beatQuestStoryBossOf(7), tier: 2, equip: null, progression: true, ch: 1 }); return { battle: { ...n, armed: true, run: { ...b.run, step: b.run.foes.length - 1 }, members: b.members.slice(0, num).map((m) => ({ ...m, x: 100, techs: beatQuestTechsOf(m.sp).filter((t) => t.id).slice(0, 4).map((t) => t.id) })), queue: f ? [{ who: 'foe', i: 0 }, { who: 'ally', i: 0 }, { who: 'ally', i: 1 }, { who: 'ally', i: 2 }].filter((q) => q.who === 'foe' || q.i < num) : [{ who: 'ally', i: 1 }, { who: 'ally', i: 2 }, { who: 'ally', i: 0 }].filter((q) => q.i < num), round: calm ? 1 : f ? 4 : 3, aw: 0, foe: { ...n.foe, quirks: beatQuestQuirksOf(n.bossId, 'boss'), acts: 3, actAt: 3 } } }; }), [foeTurn, N, CALM]); await page.waitForTimeout(3500); for (let i = 0; i < 6; i++) { await ev(() => document.querySelector('.bqcut,[data-beat-quest-cut]')?.click()); await coach(); await page.waitForTimeout(300); } };
+  const mark = async () => { for (let i = 0; i < 4; i++) { await ev(() => { document.querySelector('[data-beat-quest-coach-next]')?.click(); beatQuestGuideStop(true); window.dispatchEvent(new Event('mh-beat-quest-guide')); }); await page.waitForTimeout(150); } };
+  for (const f of [false, true]) { await set(f); await mark(); await page.screenshot({ path: `${OUT}/${arg('--tag', 'st')}-${W}x${H}-${N}-${f ? 'foe' : 'ally'}.png` });
+    console.log(`${W}x${H}`, f ? '敵の番' : '味方の番', JSON.stringify(await ev(() => { const r = (q) => { const e = [...document.querySelectorAll(q)].find((x) => x.getClientRects().length), b = e && e.getBoundingClientRect(); return b ? [b.left, b.top, b.width, b.height].map(Math.round) : null; }; return { 戦場: r('.bqp-field'), 予告: r('.bqp-next'), 敵: r('.bqp-foe-art'), 味方: r('.bqp-allies'), 予測: r('.bqp-pred,.bqd-tag'), 隊: r('[data-beat-quest-mem]'), 構え: beatQuestBraceNow(BEAT_QUEST_STORE.get().battle) }; })));
+    if (!f) { await ev(() => document.querySelector('.bqx-g:not([disabled])')?.click()); await page.waitForTimeout(900); await page.screenshot({ path: `${OUT}/${arg('--tag', 'st')}-${W}x${H}-${N}-ex.png` }); await ev(() => document.querySelector('[data-beat-quest-ex-cancel]')?.click()); await page.waitForTimeout(400); } }
+});
