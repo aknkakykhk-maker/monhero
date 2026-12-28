@@ -19,7 +19,7 @@
 - 使える高さ(Safari の帯など)はクロオビくんの受け持ち。まだ1つにまとめていない
 
 ## 検査
-`node tools/mode/beat-quest-turned-same-check.js [--only map,lab] [--list] [--shots <フォルダ>]`(約1分半)
+`node tools/mode/beat-quest-turned-same-check.js [--only map,lab] [--list] [--shots <フォルダ>] [--part a|b]`(約2分半。CI では a と b の2つに分かれる)
 同じ画面を開いたまま 844×390(本当の横)→ 390×844+回転 に替え、部品1つずつの場所を比べる。3px より大きくずれたら NG。画面を足したら `GROUPS` に1行足す。
 2026-12-27: 27画面 × 2つの大きさ(844×390・568×320)で、ずれ0。写真 `844x390-a/b.jpg`・`568x320-a/b.jpg`(左=本当の横・右=回した横)。
 まだ入れていない画面: 始まり・相棒えらび・演奏中・EX と合体技の場面・ビートラッシュ・合成と作る。
