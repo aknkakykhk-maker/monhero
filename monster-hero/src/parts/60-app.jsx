@@ -7648,15 +7648,15 @@ function MonsterHeroGame() {
     return keys;
   };
   const lastSpecialAudioRef = useRef(null);
-  // ビートクエストの画面と、そのお話を読む間だけ、技の音と曲を大きくする(2026-12-28 社長 r1226-341)。決めを入れる(ここ)→ 場面の曲を決める(すぐ下)→ 同じ曲が続く時だけ合わせる(その後)の順を崩さない
+  // ビートクエストの画面と、そのお話を読む間か。大きさはゲームの設定のまま(r1226-414)。専用の音量を選んでいる時だけ、決めを入れる(ここ)→ 場面の曲を決める(すぐ下)→ 同じ曲が続く時だけ合わせる(その後)の順を崩さない
   const bqMixOn = typeof BEAT_QUEST_MIX !== 'undefined' && !xmasNovelOpen && (gameState === 'RHYTHM_QUEST' || gameState === 'RHYTHM_HUB' || bq0AudioRoute || bq0MemoryRoute);
-  const bqMixGate = bqMixOn && !bq0AudioRoute && !bq0MemoryRoute && (gameState === 'RHYTHM_HUB' || beatQuestAtGate()); // 入口・クエストの画面・装備は、曲だけ控えめ(r1226-351)
   // ビートクエスト専用の音量(r1226-337)。「ゲームに合わせる」なら null。超省エネの間は、環境音も効果音と同じに消す
   const bqVolume = typeof useBeatQuestVolume === 'function' ? useBeatQuestVolume() : null;
   if (typeof beatQuestVolumeGameSet === 'function') beatQuestVolumeGameSet({ bgm: bgmVolume, beat: rhythmSettings.bgmVolume, se: seVolume, amb: seVolume });
   const bqOwn = bqVolume ? beatQuestVolumeOwn(bqVolume) : null, bqSeOwn = bqMixOn && bqOwn ? bqOwn.se : seVolume, bqEco = ultraEcoSession && !cardScreenOpen;
   const bqOwnBgm = bqOwn ? bqOwn.bgm : null, bqOwnAmb = bqOwn ? (bqEco ? 0 : bqOwn.amb) : null, bqBeatVolume = bqOwn ? bqOwn.beat : rhythmSettings.bgmVolume;
-  useEffect(() => { const base = bqMixGate ? BEAT_QUEST_MIX_GATE : bqMixOn ? BEAT_QUEST_MIX : null; Audio_.setQuestMix(base && bqOwnBgm !== null ? { ...base, own: { bgm: bqOwnBgm, amb: bqOwnAmb } } : base); }, [bqMixOn, bqMixGate, bqOwnBgm, bqOwnAmb]);
+  const bqOwnOn = bqMixOn && bqOwnBgm !== null;
+  useEffect(() => { Audio_.setQuestMix(bqOwnOn ? { ...BEAT_QUEST_MIX, own: { bgm: bqOwnBgm, amb: bqOwnAmb } } : null); }, [bqOwnOn, bqOwnBgm, bqOwnAmb]);
   const bqPlaySettings = useMemo(() => (bqBeatVolume === rhythmSettings.bgmVolume ? rhythmSettings : { ...rhythmSettings, bgmVolume: bqBeatVolume }), [rhythmSettings, bqBeatVolume]); // ビートクエストの演奏に渡す設定(保存はしない)
   // BGM: 画面遷移に応じて自動切替(曲はaudio/のmp3。画面に応じて必要な曲だけ読み込む)
   useEffect(() => {
@@ -7729,7 +7729,7 @@ function MonsterHeroGame() {
     else if (key) Audio_.playBGM(key, { hold: !(((hp <= 0 || gaveUp) && key === bgmArrangement.gameOver) || (RUN_PHASE_STATES.includes(gameState) && waveHistory.length > 0 && (key === bgmArrangement.clear || key === bgmArrangement.result))) });
     else { doorBgmFadeRef.current = null; Audio_.stopBGM(); }
   }, [bootPhase, doorStep, gameState, wave, enemy?.id, hp, gaveUp, audioOn, xmasSpecialBgmKey, xmasSpecialReader, successScreenOpen, bqRankTrialOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
-  useEffect(() => { Audio_.settleQuestMix(); }, [bqMixOn, bqMixGate]);
+  useEffect(() => { Audio_.settleQuestMix(); }, [bqMixOn, bqOwnOn]);
 
   // SE/BGMそれぞれの音量をAudioエンジンへ反映
   // 超省エネではBGMを選んで鳴らしてもSEだけは常に0。保存済みSE音量そのものは変更しない。
@@ -7769,7 +7769,6 @@ function MonsterHeroGame() {
   // モンヒロサクセスの画面も裏の音を止める印が立つので、ボタンの音は fgSe で鳴らす(立てたままだとモンサクのボタンが全部無音だった・2026-11-19 点検 Q-1-3)
   quickAnywhereSeQuietRef.current = (quickAnywhereScreenOpen && !cardScreenOpen) || successScreenOpen;
   useEffect(() => { Audio_.setBgmVolume(bgmVolume); }, [bgmVolume]);
-  useEffect(() => { if (typeof beatQuestSetSongVolume === 'function') beatQuestSetSongVolume(bqBeatVolume); }, [bqBeatVolume]); // 技を選ぶ間の戦いの曲は、演奏の曲と同じ目盛りで(r1226-335)
   // 「音が出ないとき」を開いているあいだだけ、出口の状態と実際に出ている音を見張る。
   // 閉じたら必ず止める(鳴らしているあいだ中ずっと測り続けない)
   useEffect(() => {
