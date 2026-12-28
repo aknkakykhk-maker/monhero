@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ビートクエストの戦いの途中の戦利品(39-beat-quest-battle.jsx の panel)で、持ち物が満杯(60/60)の時の「受け取らない」「捨てる物を選ぶ ▶」を、
+// ビートクエストの戦いの途中の戦利品(39-beat-quest-battle.jsx の panel)で、持ち物が満杯(60/60)の時の「受け取らない」「持ち物を減らす」を、
 //   横画面で本当に指で押せるかを確かめる(ぽっけの頼み bq-trial-full-bag-landscape・第5章の点検 #10294 でボタンの下が切れた例)。
 //   試し用の記録だけ(撮るブラウザの中): クエストの持ち物にふつうの防具を60個 → 見る印の端末で第1話を始め、最初の手下の体力を1にして倒す →
 //   遠征の途中の戦利品の画面。押すのは画面のタップ(touchscreen.tap)とふつうのスクロール(mouse.wheel)だけ。DOM の .click() と force は使わない
@@ -7,7 +7,7 @@
 //   node tools/mode/beat-quest-full-bag-landscape-check.js [--out <フォルダ>] [--sizes 844x390,568x320]
 // 見ること(大きさごと・別の試行):
 //   ・受け取らない: 押せる(指の位置にそのボタンがある)→ 戦利品の画面が閉じて次へ進める・持ち物は60のまま(今の装備が変わらない)
-//   ・捨てる物を選ぶ ▶: 押せる → 装備の窓が開く → 試し品を1つ捨てる(59)→ 窓を閉じて戦利品を1つ受け取れる(60)
+//   ・持ち物を減らす: 押せる → 装備の窓が開く → 試し品を1つ捨てる(59)→ 窓を閉じて戦利品を1つ受け取れる(60)
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs');
 const seeds = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
@@ -85,7 +85,7 @@ const BAG = () => {
       await page.evaluate(() => document.querySelector('[data-beat-quest-attack]:not([disabled])').click());
       await page.waitForSelector('[data-rhythm-play-area]', { timeout: 30000 }).catch(() => {});
       for (let i = 0; i < 120 && (await page.locator('[data-rhythm-play-area]').count()); i++) await page.waitForTimeout(250);
-      const atDrop = await page.waitForSelector('[data-beat-quest-drop-skip]', { timeout: 20000 }).then(() => true).catch(() => false);
+      const atDrop = await page.waitForSelector('[data-beat-quest-result-skip]:enabled', { timeout: 20000 }).then(() => true).catch(() => false);
       const run0 = await page.evaluate(() => { const b = BEAT_QUEST_STORE.get().battle; return { step: b.run.step, last: b.run.foes.length - 1, gear: BEAT_QUEST_STORE.get().gear.items.length }; });
       check(`${tag}: 遠征の途中(1戦目)で満杯の戦利品の画面が出る`, atDrop && run0.step < run0.last && run0.gear === 60, JSON.stringify(run0));
       if (!atDrop) { await ctx.close(); continue; }
@@ -98,7 +98,7 @@ const BAG = () => {
       await page.waitForTimeout(400);
       if (OUT) await page.screenshot({ path: path.join(OUT, `drop-${tag}.png`) });
       // 指で押す: ボタンの真ん中が画面の中にあり、そこを指したときにそのボタンが一番上にあるか。無ければふつうのスクロール(ホイール)で寄せる
-      const sel = which === 'skip' ? '[data-beat-quest-drop-skip]' : '[data-beat-quest-drop-gear]';
+      const sel = which === 'skip' ? '[data-beat-quest-result-skip]' : '[data-beat-quest-drop-gear]';
       const spot = () => page.evaluate((s) => {
         const b = document.querySelector(s); if (!b) return null; const r = b.getBoundingClientRect();
         const x = r.left + r.width / 2, y = r.top + r.height / 2;
@@ -109,16 +109,16 @@ const BAG = () => {
       }, sel);
       let p = await spot(), wheels = 0;
       for (; p && !p.hit && wheels < 8; wheels++) { await page.mouse.move(W / 2, H / 2); await page.mouse.wheel(0, 200); await page.waitForTimeout(300); p = await spot(); }
-      check(`${tag}: 「${which === 'skip' ? '受け取らない' : '捨てる物を選ぶ ▶'}」を指で押せる所に出せる(スクロール ${wheels} 回)`, !!(p && p.hit), JSON.stringify(p));
+      check(`${tag}: 「${which === 'skip' ? '受け取らない' : '持ち物を減らす'}」を指で押せる所に出せる(スクロール ${wheels} 回)`, !!(p && p.hit), JSON.stringify(p));
       if (!p || !p.hit) { if (OUT) await page.screenshot({ path: path.join(OUT, `ng-${tag}.png`) }); await ctx.close(); continue; }
       await page.touchscreen.tap(p.x, p.y);
       await page.waitForTimeout(1200);
       if (which === 'skip') {
-        const after = await page.evaluate(() => { const s = BEAT_QUEST_STORE.get(); return { gear: s.gear.items.length, panel: !!document.querySelector('[data-beat-quest-drop-skip]'), next: !!document.querySelector('[data-beat-quest-next]') }; });
+        const after = await page.evaluate(() => { const s = BEAT_QUEST_STORE.get(); return { gear: s.gear.items.length, panel: !!document.querySelector('[data-beat-quest-result-skip]'), next: !!document.querySelector('[data-beat-quest-next]') }; });
         check(`${tag}: 受け取らないで次へ進める(持ち物は60のまま)`, !after.panel && after.gear === 60, JSON.stringify(after));
       } else {
         const open = await page.waitForSelector('[data-beat-quest-gear-sheet]', { timeout: 8000 }).then(() => true).catch(() => false);
-        check(`${tag}: 捨てる物を選ぶ ▶ で装備の窓が開く`, open);
+        check(`${tag}: 持ち物を減らす で装備の窓が開く`, open);
         if (open) {
           if (OUT) await page.screenshot({ path: path.join(OUT, `sheet-${tag}.png`) });
           // 窓の中も指で: 「捨てる物を選ぶ」→ 試し品を1つ → 閉じる → 戦利品を1つ
@@ -134,7 +134,7 @@ const BAG = () => {
           await tapText('^捨てるのをやめる$');
           await tapText('^閉じる$');
           check(`${tag}: 装備の窓を閉じられる`, !(await page.locator('[data-beat-quest-gear-sheet]').count()));
-          await tapSel('[data-beat-quest-drops] button:not([disabled])');
+          await tapSel('[data-beat-quest-loot-ready] button'); await page.waitForTimeout(300); await tapSel('[data-beat-quest-loot-take]:enabled');
           await page.waitForTimeout(800);
           const n2 = await page.evaluate(() => ({ n: BEAT_QUEST_STORE.get().gear.items.length, taken: !!(BEAT_QUEST_STORE.get().battle.run.dropTaken) }));
           check(`${tag}: 戦利品を1つ受け取れる(60)`, n2.n === 60 && n2.taken, JSON.stringify(n2));

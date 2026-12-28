@@ -5,10 +5,10 @@
 const BEAT_QUEST_LOOT_UID = 'gloot'; // 見比べの時だけ使う仮の名前。保存しない
 const BEAT_QUEST_LOOT_DONE = { key: '' }; // もう出し終えた戦利品。向きを替えても、落ちて来る動きをやり直さない
 
-// 候補を1体に付けた時の総合力。{ m, now 今の装備の名前, no 付けられない理由, one 付けた後, d 差, team 隊の差 }
+// 候補を1体に付けた時の総合力。{ m, now 今の装備の名前, no 付けられない理由, one 付けた後, d 差 }
 //   アクセは3つの枠のうち、総合力が1番高くなる枠で比べる(空いた枠が有れば、そこ)
 const beatQuestLootFits = (st, info, adventure) => {
-  const equip = beatQuestEquipOf(st, adventure), base = beatQuestForceRows(st, equip), all = beatQuestForceTotal(base);
+  const equip = beatQuestEquipOf(st, adventure), base = beatQuestForceRows(st, equip);
   const c = equip.common, layout = adventure && c ? beatQuestStoryEquipRead(st.storyEquipRaw, c) : null;
   return base.filter((r) => !info.w || r.m.sp === info.w.sp).map((r) => {
     if (info.w || !layout || !layout.ok || !equip.storyEquip) return { m: r.m, key: r.key, v: r.v }; // 前の武器(今週のボス)は、総合力では比べない
@@ -17,11 +17,16 @@ const beatQuestLootFits = (st, info, adventure) => {
     const tries = (armor ? ['armor'] : [0, 1, 2]).map((slot) => {
       const x = beatQuestStoryEquipChange(layout, bag, r.key, slot, uid, true); if (!x.ok) return { no: x.reason === 'family' ? '同じシリーズは1個まで' : '装備できない' };
       const rows = beatQuestForceRows(st, { ...equip, gear: { ...equip.gear, items: [...equip.gear.items, it] }, common: bag, storyEquip: x.record }), me = rows.find((y) => y.key === r.key), worn = items.find((y) => y.uid === (armor ? row.armor : row.acc[slot]));
-      return { one: me ? me.v : 0, all: beatQuestForceTotal(rows), worn };
+      return { one: me ? me.v : 0, worn };
     });
     const ok = tries.filter((x) => !x.no).sort((x, y) => y.one - x.one || (x.worn ? 1 : 0) - (y.worn ? 1 : 0))[0];
-    return ok ? { m: r.m, key: r.key, v: r.v, one: ok.one, d: ok.one - r.v, team: ok.all - all, worn: ok.worn || null } : { m: r.m, key: r.key, v: r.v, no: tries[0].no };
+    return ok ? { m: r.m, key: r.key, v: r.v, one: ok.one, d: ok.one - r.v, worn: ok.worn || null } : { m: r.m, key: r.key, v: r.v, no: tries[0].no };
   });
+};
+// おすすめ: 紙に出す▲の数字が1番大きい物(同じなら、仲間みんなの▲の合計が大きい物)。上がる物が無ければ null
+const beatQuestLootBest = (cards) => {
+  const up = (c) => c.fits.map((f) => (f.no || !(f.d > 0) ? 0 : f.d)), top = (c) => Math.max(0, ...up(c)), all = (c) => up(c).reduce((x, y) => x + y, 0);
+  return cards.filter((c) => top(c) > 0).sort((x, y) => top(y) - top(x) || all(y) - all(x))[0] || null;
 };
 // 受け取れない理由('' なら受け取れる)。戦いの中と、話を終えた画面で同じ
 const beatQuestLootNo = (st, run, id) => (typeof BEAT_QUEST_GEAR_BAG !== 'undefined' && BEAT_QUEST_GEAR_BAG.armorState() === 'broken' && beatQuestRunArmorOffer(run, id) ? BEAT_QUEST_ARMOR_BROKEN_NOTE
@@ -38,20 +43,18 @@ const beatQuestLootSe = (n, db = -4, rate = 1) => { try { if (typeof Audio_ === 
 
 // title … 上の見出し(無ければ出さない)/ lead … 選ぶ前に紙に書く文 / blocked(id) … 受け取れない理由('' なら受け取れる)/ had … もう手に入れた物の札
 // onTake(id) … 受け取る(真偽を返す約束)/ onSkip … 受け取らない(渡した時だけボタンが出る)/ onDiscard … 持ち物を捨てに行く
-const BeatQuestLoot = ({ st, run, adventure, title = '', lead = '戦利品を1つ選ぶ', blocked, had = null, onTake, onSkip = null, onDiscard = null, dropProps = null }) => {
+const BeatQuestLoot = ({ st, run, adventure, title = '', lead = '戦利品を1つ選ぶ', blocked, had = null, onTake, onSkip = null, onDiscard = null, dropProps = null, coach = '' }) => {
   const doneKey = `${run.seed}|${run.step}|${run.replayDropIndex ?? 0}`;
   const quick = beatQuestFxLen() !== 'full' || (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [ready, setReady] = React.useState(() => quick || BEAT_QUEST_LOOT_DONE.key === doneKey), [sel, setSel] = React.useState(''), [busy, setBusy] = React.useState(false), [bad, setBad] = React.useState(''), [ask, setAsk] = React.useState(false);
   const ids = run.drop, wide = useBeatQuestWideView(), flight = React.useRef(false);
   const cards = React.useMemo(() => ids.map((id) => { const info = beatQuestResultDropInfo(id, beatQuestRunArmorOffer(run, id), beatQuestIsWeaponDrop(id) && beatQuestWeaponFresh(st, id)); return info ? { id, info, fits: beatQuestLootFits(st, info, adventure) } : null; }).filter(Boolean), [ids, st.gear, st.storyEquipRaw]);
-  // おすすめ: 付けた時に、隊の総合力が1番上がる物(装備の画面と同じ決め方)。攻撃できなくなる物は入れない
-  const gain = (c) => Math.max(0, ...c.fits.map((f) => (f.no || f.team === undefined ? 0 : f.team)));
-  const rec = cards.filter((c) => !c.info.fx.healer && !blocked(c.id) && gain(c) > 0).sort((x, y) => gain(y) - gain(x))[0] || null;
+  const best = beatQuestLootBest(cards.filter((c) => !blocked(c.id))), rec = best && best.id;
   React.useEffect(() => { setSel(''); setBad(''); }, [doneKey]);
   React.useEffect(() => {
     if (ready) { BEAT_QUEST_LOOT_DONE.key = doneKey; return undefined; }
-    const T = [...cards.map((c, i) => setTimeout(() => beatQuestLootSe('bit-note', -4, [1, 1.12, 1.26, 1.5, 1.68][i] || 1), 330 + i * 130)), setTimeout(() => setReady(true), 620 + cards.length * 130)];
-    if (cards.some((c) => c.info.base.rarity === 'L')) T.push(setTimeout(() => beatQuestLootSe('xmas-love-shimmer', -6), 420 + cards.length * 130));
+    const T = [...cards.map((c, i) => setTimeout(() => beatQuestLootSe('bit-note', -4, [1, 1.12, 1.26, 1.5, 1.68][i] || 1), 250 + i * 110)), setTimeout(() => setReady(true), 560 + cards.length * 110)];
+    if (cards.some((c) => c.info.base.rarity === 'L')) T.push(setTimeout(() => beatQuestLootSe('xmas-love-shimmer', -6), 330 + cards.length * 110));
     return () => T.forEach(clearTimeout);
   }, [ready, doneKey]);
   const cur = cards.find((c) => c.id === sel) || null, why = cur ? blocked(cur.id) : '';
@@ -67,10 +70,10 @@ const BeatQuestLoot = ({ st, run, adventure, title = '', lead = '戦利品を1�
   const pick = (id) => { if (!ready) { setReady(true); return; } setBad(''); setSel(id); };
   const nm = (m) => m.name || beatQuestMonName(m.sp);
   const card = (c, i) => (
-    <button key={c.id} type="button" className={`bqlo-card${blocked(c.id) ? ' no' : ''}`} style={{ '--i': i }} data-rarity={c.info.base.rarity} aria-pressed={sel === c.id} aria-label={`${c.info.rarity.name} ${c.info.base.name}`} data-beat-quest-loot={c.id} {...(dropProps ? { [dropProps]: c.id } : {})} onClick={() => pick(c.id)}>
-      <span className="frame" aria-hidden="true" />{rec === c ? <span className="rec">おすすめ</span> : null}
+    <button key={c.id} type="button" className={`bqlo-card${blocked(c.id) ? ' no' : ''}`} style={{ '--i': i }} data-rarity={c.info.base.rarity} aria-pressed={sel === c.id} aria-label={`${c.info.rarity.name} ${c.info.base.name}`} data-beat-quest-loot={c.id} {...(c.info.w ? { 'data-beat-quest-drop-weapon': c.id } : {})} {...(dropProps ? { [dropProps]: c.id } : {})} onClick={() => pick(c.id)}>
+      <span className="frame" aria-hidden="true" />{rec === c.id ? <span className="rec">おすすめ</span> : null}
       <span className="art" aria-hidden="true"><i className="star" /><i className="halo" /><i className="spark" /><span className="it"><BeatQuestResultDropArt info={c.info} /></span>{roman(c.info)}</span>
-      <span className="tx"><i className="rar">{c.info.rarity.name}</i><b className="nm" style={JA_LABEL_STYLE}>{beatQuestNmCut(c.info.base.name)}</b><span className="say">{says(c.info).slice(0, 2).map((x) => <span key={x}>{x}</span>)}</span></span>
+      <span className="tx"><i className="rar">{c.info.rarity.name}</i><b className="nm" data-long={String(c.info.base.name).length > 6 ? '' : undefined} style={JA_LABEL_STYLE}>{beatQuestNmCut(c.info.base.name)}</b><span className="say">{says(c.info).slice(0, 2).map((x) => <span key={x}>{x}</span>)}</span></span>
       <span className="fits">{c.fits.length ? c.fits.map((f) => <span key={f.key} className="f"><img src={beatQuestFaceSrc(f.m.sp)} alt="" draggable={false} />{f.no ? <em className="bqk-d dn">×</em> : f.d ? <em className={`bqk-d ${f.d > 0 ? 'up' : 'dn'}`}>{f.d > 0 ? '▲' : '▼'}</em> : null}</span>) : null}</span>
     </button>);
   const paper = cur ? (<>
@@ -78,15 +81,15 @@ const BeatQuestLoot = ({ st, run, adventure, title = '', lead = '戦利品を1�
     <p className="fx">{full(cur.info).map((x) => <span key={x}>{x}</span>)}{cur.info.w ? beatQuestWeaponActiveTechs(cur.info.w).map((t) => <span key={t.id}>{beatQuestWeaponDropTech(t)}・威力 {t.power}</span>) : null}{cost(cur.info).map((x) => <span key={x} className="cost">{x}</span>)}</p>
     {why || bad ? <p className="msg" role={bad ? 'alert' : undefined} data-beat-quest-loot-no style={JA_WRAP_STYLE}>{jaWrap(bad || why)}</p> : null}
     <ul>{cur.fits.map((f) => (
-      <li key={f.key} data-beat-quest-loot-fit={f.key}><span className="who"><img src={beatQuestFaceSrc(f.m.sp)} alt="" draggable={false} /><span>{nm(f.m)}</span></span>
-        {f.no ? <span className="ng">{f.no}</span> : f.d === undefined ? <span className="was">装備できる</span> : <><span className="sc">総合力 <BeatQuestDelta d={f.d} zero /></span><span className="was">今は {f.worn ? beatQuestItemName(f.worn) : 'なし'}</span></>}</li>))}</ul>
+      <li key={f.key} data-beat-quest-loot-fit={f.key} data-d={f.no || f.d === undefined ? undefined : f.d}><span className="who"><img src={beatQuestFaceSrc(f.m.sp)} alt="" draggable={false} /><span>{nm(f.m)}</span></span>
+        {f.no ? <span className="ng">{f.no}</span> : f.d === undefined ? <span className="was">装備できる</span> : <><span className="sc">総合力 <BeatQuestDelta d={f.d} zero /></span><span className="was"><i className="lg">今の装備</i><i className="sm">今:</i> {f.worn ? beatQuestItemName(f.worn) : 'なし'}</span></>}</li>))}</ul>
   </>) : (<><p className="lead">{lead}</p>{had}</>);
   return (<>
     <BeatQuestKitStyle />
     <section className="bqlo" data-wide={wide ? '1' : '0'} data-n={cards.length} data-ready={ready ? '1' : '0'} data-sel={cur ? '1' : '0'} onClick={() => { if (!ready) setReady(true); }}>
       <div className="bqlo-in">
         {title ? <h3 className="bqlo-h" data-beat-quest-over>{title}</h3> : null}
-        <div className="bqlo-cards" data-beat-quest-drops {...(ready ? { 'data-beat-quest-loot-ready': '' } : {})}>{cards.map(card)}</div>
+        <div className="bqlo-cards" data-beat-quest-drops data-bq-drop-capacity-coach={coach || undefined} {...(ready ? { 'data-beat-quest-loot-ready': '' } : {})}>{cards.map(card)}</div>
         <div className="bqlo-paper bqk-paper" data-beat-quest-loot-detail={sel} aria-live="polite" ref={beatQuestMoreRef}>{paper}</div>
         <div className="bqlo-ft">
           {onSkip ? <BeatQuestKitSub data-beat-quest-result-skip disabled={busy || !ready} onClick={() => setAsk(true)}>受け取らない</BeatQuestKitSub> : null}
@@ -144,19 +147,21 @@ const BEAT_QUEST_LOOT_CSS = `
 .bqlo-paper{flex:none;box-sizing:border-box;height:154px;overflow-y:auto;overscroll-behavior:contain;padding:8px 12px;border:0 solid transparent;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill / 12px / 0 stretch;color:#38271d}
 .bqlo-paper .lead{display:grid;place-items:center;min-height:36%;font:900 17px/1.4 var(--bq-serif,"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif)}.bqlo-paper .lead:last-child{min-height:100%}
 .bqlo-paper .hd{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}.bqlo-paper .hd b{font:900 16px/1.3 var(--bq-serif,"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif)}
-.bqlo-paper .hd :is(i,u){flex:none;font-size:12px;font-weight:900;line-height:1.5;color:#5e4836}.bqlo-paper .hd [data-rarity="U"]{color:#1f5fae}.bqlo-paper .hd [data-rarity="R"]{color:#7a35a8}.bqlo-paper .hd [data-rarity="L"]{color:#9a5200}
+.bqlo-paper .hd :is(i,u){flex:none;font-size:12px;font-weight:900;line-height:1.5;color:#5e4836}.bqlo-paper .hd [data-rarity="U"]{color:#174a8c}.bqlo-paper .hd [data-rarity="R"]{color:#7a35a8}.bqlo-paper .hd [data-rarity="L"]{color:#7e4200}
 .bqlo-paper .fx{word-break:auto-phrase;display:flex;flex-wrap:wrap;gap:0 12px;margin-top:3px;font-size:13px;font-weight:800;line-height:1.45}.bqlo-paper .fx .cost,.bqlo-paper .msg{color:#9a2a18}.bqlo-paper .msg{font-size:12px;font-weight:800;line-height:1.4}
 .bqlo-paper ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:6px;margin-top:6px;padding-top:6px;border-top:1px solid #8a6a4366}
 .bqlo-paper li{display:grid;justify-items:center;gap:1px;min-width:0;font-size:11px;font-weight:800;line-height:1.35;text-align:center}.bqlo-paper .who{display:flex;align-items:center;gap:4px;min-width:0;max-width:100%}.bqlo-paper .who>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bqlo-paper .who img{flex:none;width:24px;height:24px;border-radius:50%;background:#f4e6c4;object-fit:contain}
-.bqlo-paper .sc{white-space:nowrap}.bqlo-paper .sc .bqk-d{font-size:16px}.bqlo-paper .was{color:#6d553c;word-break:auto-phrase}.bqlo-paper .ng{color:#9a2a18;word-break:auto-phrase}
-.bqlo-paper .note{margin-top:4px;font-size:11px;font-weight:700;line-height:1.4;text-align:center;color:#6d553c;word-break:auto-phrase}.bqlo-paper .had b{display:inline-flex;align-items:center;gap:2px}.bqlo-paper .had b>i{display:block;width:24px;height:24px}.bqlo-paper .had b>i>*{width:100%!important;height:100%!important;object-fit:contain}
+.bqlo-paper .sc{white-space:nowrap}.bqlo-paper .sc .bqk-d{font-size:16px}.bqlo-paper .was{color:#5e4831;word-break:auto-phrase}.bqlo-paper .was .lg{display:none}.bqlo-paper .ng{color:#9a2a18;word-break:auto-phrase}
+.bqlo-paper .note{margin-top:4px;font-size:11px;font-weight:700;line-height:1.4;text-align:center;color:#5e4831;word-break:auto-phrase}.bqlo-paper .had b{display:inline-flex;align-items:center;gap:2px}.bqlo-paper .had b>i{display:block;width:24px;height:24px}.bqlo-paper .had b>i>*{width:100%!important;height:100%!important;object-fit:contain}
 .bqlo-paper .had{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 8px;font-size:12px;font-weight:800}
 .bqlo-ft{flex:none;display:flex;gap:8px}.bqlo-ft>*{flex:1 1 0;min-width:0;min-height:50px}.bqlo-ft>.go{flex:2 1 0}
 @container bqlo (max-height:470px){.bqlo-in{gap:5px;padding-block:6px}.bqlo .bqlo-h.bqlo-h{padding-bottom:9px;font-size:18px;background-size:150px 13px}.bqlo-card{padding:11px 8px 12px}.bqlo-card .nm{font-size:13px}.bqlo-paper{height:142px;padding:5px 10px}.bqlo-paper .fx{font-size:12px;margin-top:1px}.bqlo-paper ul{margin-top:3px;padding-top:3px}.bqlo-ft>*{min-height:44px}}
 /* 2段の時(縦で4つ以上): 絵と字を横に並べる */
 .bqlo[data-wide="0"]:is([data-n="4"],[data-n="5"]) .bqlo-card .say{display:none}
 @container bqlo (max-width:380px){.bqlo .bqlo-card .nm{font-size:13px}}
-.bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card .nm{font-size:13px}
+.bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card .nm{font-size:13px}.bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card .nm[data-long]{font-size:12px;letter-spacing:-.04em}
+/* 小さいカード: 光より品が見えるように、光を弱く小さく、品を大きく */
+.bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card .it{inset:-9% 0 6%}.bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card .star{width:84%;opacity:.4}.bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card .spark{opacity:.45;inset:0}.bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card:not([data-rarity="N"]) .it :is(img,canvas,svg){filter:drop-shadow(0 0 2px #1a0d04) drop-shadow(0 0 3px #1a0d04)}
 @container bqlo (max-width:345px){.bqlo .bqlo-paper{height:174px}}
 @container bqlo (max-height:535px) and (max-aspect-ratio:1/1){.bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card{padding-block:8px 11px}.bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card .rar{display:none}}
 @container bqlo (max-height:570px){.bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card .fits{display:none}}
@@ -167,13 +172,12 @@ const BEAT_QUEST_LOOT_CSS = `
  .bqlo .bqlo-ft>.bqk-btn:not(.go){padding:0 8px;font-size:13px}
  .bqlo-card{padding:18px 13px 18px}.bqlo-card .nm{font-size:15px}
  .bqlo-in:not(:has(>.bqlo-h))>.bqlo-paper{grid-row:1/3}
- .bqlo-paper ul{grid-auto-flow:row;grid-template-columns:minmax(0,1fr);gap:5px}.bqlo-paper li{grid-template-columns:minmax(0,1fr) auto;justify-items:start;text-align:left;gap:0 6px}.bqlo-paper .was{grid-column:1/-1;padding-left:28px;margin-top:-4px}
+ .bqlo-paper ul{grid-auto-flow:row;grid-template-columns:minmax(0,1fr);gap:5px}.bqlo-paper li{grid-template-columns:minmax(0,1fr) auto;justify-items:start;text-align:left;gap:0 6px}.bqlo-paper .was .lg{display:inline}.bqlo-paper .was .sm{display:none}.bqlo-paper .was{grid-column:1/-1;padding-left:28px;margin-top:-4px}
 }
 @container bqlo (min-aspect-ratio:1/1) and (max-height:300px){.bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card .say{display:none}.bqlo-paper .hd{flex-wrap:nowrap;white-space:nowrap;gap:0 4px}.bqlo-paper .hd b{font-size:15px}.bqlo-ft>.go.go.go{font-size:14px}.bqlo-card{padding:12px 9px 12px}.bqlo-card .nm{font-size:13px}.bqlo-paper .was{display:none}.bqlo-paper{padding:4px 9px}}
 @container bqlo (min-aspect-ratio:1/1) and (max-height:300px) and (max-width:600px){.bqlo-in>.bqlo-h.bqlo-h{display:none}.bqlo-in>.bqlo-paper.bqlo-paper{grid-row:1/3}}
 /* 出方: 上から落ちて、開いて止まる。押せば飛ばす */
-.bqlo[data-ready="0"] .bqlo-card{animation:bqloDrop .52s cubic-bezier(.2,.9,.3,1.18) calc(var(--i)*.13s + .06s) both}.bqlo[data-ready="0"] .bqlo-card :is(.tx,.fits,.rec){animation:bqloIn .22s ease-out calc(var(--i)*.13s + .42s) both}
-.bqlo[data-ready="0"] :is(.bqlo-paper,.bqlo-ft){animation:bqloIn .25s ease-out calc(var(--i,3)*.13s + .35s) both}
+.bqlo[data-ready="0"] .bqlo-card{animation:bqloDrop .52s cubic-bezier(.2,.9,.3,1.18) calc(var(--i)*.11s) both}.bqlo[data-ready="0"] .bqlo-card :is(.tx,.fits,.rec){animation:bqloIn .22s ease-out calc(var(--i)*.11s + .32s) both}
 @keyframes bqloDrop{0%{opacity:0;transform:translateY(-70%) rotateY(88deg) scale(.7)}35%{opacity:1}62%{transform:translateY(4%) rotateY(0)}100%{opacity:1;transform:none}}
 @keyframes bqloIn{from{opacity:0}to{opacity:1}}
 @keyframes bqloFloat{from{transform:translateY(3px)}to{transform:translateY(-4px)}}

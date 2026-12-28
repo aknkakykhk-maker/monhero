@@ -142,7 +142,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     check('A. 「ためる」で終わっても次の話(第3話)が開く', !!rest.saved && rest.saved.cleared.includes(2), JSON.stringify(rest.saved));
     // 終わりのお話は結果の画面を閉じたときに流す(r1213-005 一連の流れ: 勝ち → 結果 → お話 → 地図)
     check('A. 決着のあとは結果の画面が出る(お話はまだ流さない)', await page.locator('[data-beat-quest-run-result]').count() === 1 && await page.locator('[data-event-story="bq_ch1_ep2_end"]').count() === 0);
-    await page.evaluate(() => { const s = document.querySelector('[data-beat-quest-result-skip]'); if (s) s.click(); });
+    await page.evaluate(() => { const s = document.querySelector('[data-beat-quest-loot-skip-yes],body:not(:has([data-beat-quest-loot-skip-yes])) [data-beat-quest-result-skip]'); if (s) s.click(); });
     await page.waitForTimeout(400);
     await page.evaluate(() => document.querySelector('[data-beat-quest-close]')?.click());
     for (let i = 0; i < 30 && !(await page.locator('[data-event-story="bq_ch1_ep2_end"]').count()); i++) await page.waitForTimeout(200);

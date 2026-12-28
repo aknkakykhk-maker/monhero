@@ -152,8 +152,8 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   { id: 'ep3-techs', t: '戦いで使う技は、|ここで選べます', tap: true, sel: '[data-beat-quest-techs-open],[data-beat-quest-map-techs-open]', when: (c) => c.story && c.story.cleared.includes(2) },
   { id: 'next3-spot', t: '次は|第3話を|押す', tap: true, lock: true, later: true, sel: '[data-beat-quest-story-ep="3"][data-open]:not([data-done]):not([aria-pressed="true"])', when: (c) => c.guide && c.next === 3 },
   { id: 'next3-go', t: '「出発」を|押す', tap: true, lock: true, also: 'next3-spot', sel: '.mhbq-map:has([data-beat-quest-story-ep="3"][data-open][aria-pressed="true"]) [data-beat-quest-map-go]:enabled', when: (c) => c.guide && c.next === 3 },
-  { id: 'wpn-drop', t: '初めての武器。|装備すると、|この武器の技を|使えます', read: true, sel: '[data-beat-quest-drop-weapon]', when: (c) => !c.noGear && c.ep !== 1 },
-  { id: 'drops', t: '戦利品を|1つ選ぶ', tap: '[data-beat-quest-result-drop]:not([disabled])', sel: '[data-beat-quest-result-drops]:has(.flip:not(.taken))', when: (c) => !c.noGear },
+  { id: 'wpn-drop', t: '初めての武器。|装備すると、|この武器の技を|使えます', read: true, sel: '[data-beat-quest-loot-ready] [data-beat-quest-drop-weapon]', when: (c) => !c.noGear && c.ep !== 1 },
+  { id: 'drops', t: '戦利品を|1つ選ぶ', tap: '[data-beat-quest-result-drop]', sel: '[data-beat-quest-run-result] [data-beat-quest-loot-ready]', when: (c) => !c.noGear },
   // 結果と地図(第4話から先)
   { id: 'rank', t: '数字が|大きいほど、|強い装備です。||Ⅰ → Ⅱ → Ⅲ', read: true, near: 12, sel: '[data-bq-rank],.mhqg-tile .tr:not([data-bq-rank])', when: (c) => !c.noGear && !!c.story && c.story.cleared.includes(3) },
   { id: 'shared-exp', t: '共有経験値は、|「ステータス」で、||好きな仲間に|振れます', read: true, sel: '[data-beat-quest-shared-exp]', when: () => true },
@@ -214,7 +214,7 @@ const beatQuestTutorialTarget = (sel, stepId, tapSel, full = false) => {
     let shown = beatQuestCoachRotated() ? beatQuestCoachRectOf(el) : r;
     const tab = el.querySelector(':scope>[data-beat-quest-tech-brace]'); if (tab) { const o = beatQuestCoachRotated() ? beatQuestCoachRectOf(tab) : tab.getBoundingClientRect(), t = Math.min(shown.top, o.top); shown = { left: shown.left, right: shown.right, width: shown.width, bottom: shown.bottom, top: t, height: shown.bottom - t }; } // 札の上にはみ出す印(受け止められる)も、金ぶちの中へ入れる
     // 結果の戦利品: 囲みは、送れる本文の見えている所まで。下の「受け取らない」を囲まない
-    const pane = stepId === 'drops' ? el.closest('.mhbq-body') : null, box = pane ? beatQuestCoachRectOf(pane) : null;
+    const pane = stepId === 'drops' ? el.closest('.mhbq-body,.bqlo-in') : null, box = pane ? beatQuestCoachRectOf(pane) : null;
     if (box) { const top = Math.max(shown.top, box.top), bottom = Math.min(shown.bottom, box.bottom); if (bottom - top > 24) shown = { left: shown.left, right: shown.right, width: shown.width, top, bottom, height: bottom - top }; }
     return { left: shown.left, top: shown.top, width: shown.width, height: shown.height, bottom: shown.bottom, right: shown.right, keep: full ? beatQuestGuideKeep(el, !!tapSel) : null, turned: beatQuestCoachRotated(), head: beatQuestCoachHead(), at: typeof tapSel === 'string' && document.querySelector(tapSel) ? beatQuestCoachRectOf(document.querySelector(tapSel)) : null, el, go: el.getAttribute('data-beat-quest-go') || '', name: el.getAttribute('data-tech-name') || '', dlg: !!el.closest('[role="dialog"]'), hd: beatQuestCoachSheetHead(el, beatQuestCoachHead()) };
   }

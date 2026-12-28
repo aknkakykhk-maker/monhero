@@ -68,7 +68,7 @@ const open = async (browser, scene) => {
       await h.wait(350);
       if (await h.has('[data-beat-quest-run-result]')) return { r: await ev(() => document.querySelector('[data-beat-quest-run-result]').getAttribute('data-beat-quest-run-result')), fired };
       if (await h.clear()) continue;
-      if (await h.click('[data-beat-quest-result-skip], [data-beat-quest-result-next], [data-beat-quest-next]')) continue;
+      if (await h.click('[data-beat-quest-loot-skip-yes],body:not(:has([data-beat-quest-loot-skip-yes])) [data-beat-quest-result-skip], [data-beat-quest-result-next], [data-beat-quest-next]')) continue;
       if (ex && await h.has('[data-beat-quest-ex-pick]')) { await h.click('[data-beat-quest-ex-pick]'); await h.wait(400); if (!fired) await h.shot('ex-panel'); await h.click('[data-beat-quest-ex-fire]'); fired += 1; await h.wait(1200); if (fired === 1) await h.shot('ex-scene'); await h.wait(3500); continue; }
       if (await h.has('[data-beat-quest-attack]:not([disabled]), [data-beat-quest-guard]')) await ev(async () => { const b = BEAT_QUEST_STORE.get().battle; if (!b || b.over) return; const now = beatQuestTurnNow(b); let techId = null; if (now && now.who === 'ally') { const m = b.members[now.i], g = Number.isFinite(m.guts) ? m.guts : 100, t = (m.techs || []).map((id) => beatQuestTechById(m.sp, id, m)).filter((x) => x && beatQuestTechCost(x) <= g).sort((x, y) => y.power - x.power)[0]; techId = t ? t.id : null; } await beatQuestTurnDone({ judgments: { MARVELOUS: 28, GREAT: 6, MISS: 6 }, fullCombo: false, cleared: true, precise: 14 }, { turn: true, techId }); });
       else await h.click('[data-beat-quest-rest]');
@@ -123,7 +123,7 @@ const SCENES = {
     await startEp(h, 10);
     h.must(await h.until(() => !!BEAT_QUEST_STORE.get().battle), '第10話の戦いが始まる'); for (let i = 0; i < 12; i++) { await h.wait(400); await h.clear(); }
     await h.ev(() => BEAT_QUEST_STORE.update((s) => { const b = s.battle; return { battle: { ...b, foe: { ...b.foe, hp: 99999, maxHp: 99999 }, members: b.members.map((m) => ({ ...m, x: 100 })) } }; }));
-    let ready = false; for (let i = 0; i < 12 && !ready; i++) { await h.wait(500); ready = await h.has('[data-beat-quest-ex-pick]'); if (!ready && await h.has('[data-beat-quest-guard]')) await h.ev(async () => { await beatQuestTurnDone({ judgments: { MARVELOUS: 40 }, fullCombo: true, cleared: true, precise: 40 }, { turn: true, techId: null }); }); else if (!ready) await h.click('[data-beat-quest-result-skip], [data-beat-quest-result-next]'); }
+    let ready = false; for (let i = 0; i < 12 && !ready; i++) { await h.wait(500); ready = await h.has('[data-beat-quest-ex-pick]'); if (!ready && await h.has('[data-beat-quest-guard]')) await h.ev(async () => { await beatQuestTurnDone({ judgments: { MARVELOUS: 40 }, fullCombo: true, cleared: true, precise: 40 }, { turn: true, techId: null }); }); else if (!ready) await h.click('[data-beat-quest-loot-skip-yes],body:not(:has([data-beat-quest-loot-skip-yes])) [data-beat-quest-result-skip], [data-beat-quest-result-next]'); }
     if (!h.must(ready, 'EX が満ちたら「撃つ」を押せる')) { await h.shot('ex-not-ready'); return; }
     await h.shot('ex-ready'); const n = await h.page.locator('[data-beat-quest-ex-pick]').count();
     for (let i = 0; i < n; i++) { await h.ev((k) => document.querySelectorAll('[data-beat-quest-ex-pick]')[k]?.click(), i); await h.wait(300); }

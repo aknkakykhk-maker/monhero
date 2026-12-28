@@ -426,7 +426,7 @@ const measureScene = async (key, server) => {
       const until = Date.now() + QUEST_SECS * 1000; let turns = 0;
       while (Date.now() < until && !crashed) {
         await page.waitForTimeout(800);
-        if (await has('[data-beat-quest-drops]')) { await page.waitForTimeout(1500); await page.evaluate(() => { const b = document.querySelector('[data-beat-quest-drops] button'); if (b) b.click(); else document.querySelector('[data-beat-quest-drop-skip]')?.click(); }).catch(() => {}); await page.waitForTimeout(1200); continue; }
+        if (await has('[data-beat-quest-drops]')) { await page.waitForTimeout(1500); await page.evaluate(() => { const b = document.querySelector('[data-beat-quest-loot-ready]:not(:has([aria-pressed="true"])) button,[data-beat-quest-loot-take]:enabled'); if (b) b.click(); else document.querySelector('[data-beat-quest-loot-skip-yes],body:not(:has([data-beat-quest-loot-skip-yes])) [data-beat-quest-result-skip]')?.click(); }).catch(() => {}); await page.waitForTimeout(1200); continue; }
         if ((await has('[data-beat-quest-next]')) || (await has('[data-beat-quest-close]'))) break; // 結果
         if ((await has('[data-beat-quest-attack]:not([disabled])')) || (await has('[data-beat-quest-guard]'))) { turns += 1; await playOne(); if (await has('[data-beat-quest-battle]')) out.battle = await sample(true); continue; }
         if (await has('[data-beat-quest-rest]')) { await clickSel('[data-beat-quest-rest]'); await page.waitForTimeout(1500); continue; }

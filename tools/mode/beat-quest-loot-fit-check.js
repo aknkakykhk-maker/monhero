@@ -1,50 +1,56 @@
 #!/usr/bin/env node
-// クエストを終えた画面で、選べる戦利品が何個でも、どの大きさ・向きでも、送らずに全部見えて押せるか(社長 r1226-240「したふたつが受け取れない」)。
-//   node tools/mode/beat-quest-loot-fit-check.js [--shots <フォルダ>]
-// 見る物: 縦・本当の横・縦持ちのまま「横画面」で回した横 × 選ぶ数 3・4・5(候補の一番多い数)× もう受け取った物 0・2
-//   ① 選べる札が全部、本文の箱の中に入っている ② 札の真ん中を押すと、その札に当たる ③ もう受け取った物は、選ぶ札と別の欄にある
-//   ④ 札の字が、札の外へ出ていない ⑤ 押すと詳細が開き、「受け取る」で持ち物が1つだけ増える(連打しても1つ)
+// 戦利品を1つ選ぶ画面(39-beat-quest-loot.jsx)が、候補が何個でも、どの大きさ・向きでも、送らずに全部見えて押せるか(社長 r1226-240「したふたつが受け取れない」・r1226-402)。
+//   node tools/mode/beat-quest-loot-fit-check.js [--screen battle|result] [--shots <フォルダ>]   … 画面を省くと両方
+// 見る物: 縦・本当の横・縦持ちのまま「横画面」で回した横 × 候補 3・4・5(一番多い数)× 選ぶ前・1つずつ選んだ所
+//   ① カード・紙・ボタンが画面の中にあり、真ん中を押すとその物に当たる ② 字と顔がカードの外へ出ない・隣と重ならない ③ 紙の中身が切れない
+//   ④「おすすめ」は、紙に出る▲が1番大きい物に付く ⑤ 押しただけでは受け取らない。「受け取る」で1つだけ増える(続けて押しても1つ) ⑥「受け取らない」は確かめの窓を通る
 'use strict';
-const SIZES = [[390, 844], [320, 568], [844, 390], [568, 320], [667, 375], [390, 844, 1], [390, 664, 1], [375, 667, 1], [320, 568, 1]];
-const GOT = ['traveler_scarf', 'bell_charm'], DROP = ['kiki_ribbon_n', 'w:Mocchi:stick:U:guard', 'traveler_scarf', 'heal_flower', 'mu_horn'];
+const SIZES = [[390, 844], [390, 664], [375, 553], [320, 568], [844, 390], [667, 331], [568, 320], [390, 844, 1], [390, 664, 1], [375, 667, 1], [320, 568, 1]];
+const GOT = ['traveler_scarf', 'bell_charm'], DROP = ['heal_flower', 'mu_horn', 'kiki_ribbon_n', 'w:Mocchi:stick:U:guard', 'traveler_scarf'];
+const at = process.argv.indexOf('--screen'), ONLY = at > 0 ? process.argv[at + 1] : '';
 require('./lib/beat-quest-battle-page')(async ({ page, ev, wait, fresh, must, SHOTS }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await fresh(1);
-  const put = async (got, drop) => {
-    await ev(([g, d]) => { const s = BEAT_QUEST_STORE.get(), b = s.battle, last = b.run.foes.length - 1;
-      const nb = { ...b, over: 'win', foe: { ...b.foe, hp: 0 }, run: { ...b.run, step: last, settled: last, ended: true, got: g, drop: d, dropTaken: '' } };
-      BEAT_QUEST_SCENE_SEEN.key = beatQuestSceneKey(nb); return BEAT_QUEST_STORE.update(() => ({ battle: nb, last: { won: true, dealt: 2345, exp: 120 } })); }, [got, drop]);
-    await wait(`[data-beat-quest-result-drops] [data-bq-pick="${drop.length}"]`);
+  await fresh(5); let seed = 100;
+  const put = async (screen, drop) => {
+    await ev(([res, g, d, k]) => { const s = BEAT_QUEST_STORE.get(), b = s.battle, last = b.run.foes.length - 1;
+      const nb = { ...b, over: 'win', foe: { ...b.foe, hp: 0 }, run: { ...b.run, seed: k, ...(res ? { step: last, settled: last, ended: true, got: g } : { step: 0, settled: 0, ended: false, got: [] }), drop: d, dropTaken: '' } };
+      BEAT_QUEST_SCENE_SEEN.key = beatQuestSceneKey(nb); return BEAT_QUEST_STORE.update(() => ({ battle: nb, last: res ? { won: true, dealt: 2345, exp: 0 } : null })); }, [screen === 'result', GOT, drop, ++seed]);
+    for (let i = 0; i < 80 && !(await ev((n) => document.querySelectorAll('[data-beat-quest-loot-ready] [data-beat-quest-loot]').length === n, drop.length)); i++) { if (i > 3) await ev(() => document.querySelector('[data-beat-quest-grow-next],[data-beat-quest-grow]')?.click()); await page.waitForTimeout(80); }
+    await ev(() => document.querySelector('[data-rhythm-orientation-note]')?.click());
   };
-  const turned = () => ev(() => RHYTHM_VIEW_ROTATION.active());
-  await put(GOT, DROP.slice(0, 3));
-  for (const [w, h, rot] of SIZES) {
-    if (await turned() && !rot) await ev(() => releaseScreenOrientation());
-    await page.setViewportSize({ width: w, height: h });
-    if (rot && !(await turned())) await ev(() => { applyForcedRotation(true); });
-    await page.waitForTimeout(250);
-    for (const n of [3, 4, 5]) for (const g of [0, 2]) {
-      await put(GOT.slice(0, g), DROP.slice(0, n)); await page.waitForTimeout(150);
-      const r = await ev(() => {
-        const box = document.querySelector('[data-beat-quest-run-result] .mhbq-body').getBoundingClientRect(), bad = [];
-        const cards = [...document.querySelectorAll('[data-beat-quest-result-drops] .cards [data-beat-quest-result-drop]')];
-        for (const c of cards) { const q = c.getBoundingClientRect(), id = c.dataset.beatQuestResultDrop, at = document.elementFromPoint((q.left + q.right) / 2, (q.top + q.bottom) / 2);
-          if (c.disabled) bad.push(`${id}: 押せない札が、選ぶ札に混ざる`);
-          if (q.left < box.left - 1 || q.right > box.right + 1 || q.top < box.top - 1 || q.bottom > box.bottom + 1) bad.push(`${id}: 画面の外へ切れる`);
-          if (!at || !c.contains(at)) bad.push(`${id}: 真ん中を押せない`);
-          for (const t of c.querySelectorAll('i,b,small')) { const z = t.getBoundingClientRect(); if (z.left < q.left - 1 || z.right > q.right + 1 || z.top < q.top - 1 || z.bottom > q.bottom + 1) bad.push(`${id}: 字「${t.textContent}」が札の外`); } }
-        return { n: cards.length, had: document.querySelectorAll('[data-beat-quest-result-had] [data-beat-quest-result-drop]').length, bad, wide: document.querySelector('[data-beat-quest-run-result]').classList.contains('mhbq-wide') };
-      });
-      must(r.n === n && r.had === g && !r.bad.length && r.wide === !!(rot || w > h), `${w}×${h}${rot ? ' 回した横' : ''} 選ぶ物${n}・もう受け取った物${g}${r.bad.length || r.n !== n || r.had !== g ? ` — ${r.n}枚・別の欄${r.had}枚 ${r.bad.join(' / ')}` : ''}`);
-      if (SHOTS && g) { require('fs').mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: `${SHOTS}/${w}x${h}${rot ? '-rot' : ''}-${n}.png` }); }
+  const look = () => ev(() => {
+    const bad = [], R = (e) => e.getBoundingClientRect(), box = R(document.querySelector('.bqlo')), nm = (e) => (e.getAttribute('aria-label') || e.textContent || e.className).slice(0, 14);
+    const W = { left: Math.max(0, box.left), top: Math.max(0, box.top), right: Math.min(innerWidth, box.right), bottom: Math.min(innerHeight, box.bottom) }, out = (r, b, p = 1) => r.left < b.left - p || r.right > b.right + p || r.top < b.top - p || r.bottom > b.bottom + p;
+    const cards = [...document.querySelectorAll('[data-beat-quest-loot]')], turned = RHYTHM_VIEW_ROTATION.active();
+    for (const e of [...cards, ...document.querySelectorAll('.bqlo-paper,.bqlo-ft>*')]) { const r = R(e), t = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); if (out(r, W)) bad.push(`${nm(e)}: 画面の外へ切れる`); if (!t || !(e.contains(t) || t.contains(e))) bad.push(`${nm(e)}: 真ん中を押せない`); if (e.tagName === 'BUTTON' && Math.min(r.width, r.height) < 43) bad.push(`${nm(e)}: 小さい`); }
+    for (const c of cards) { const q = R(c), seen = [...c.querySelectorAll('.rar,.nm,.say>span,.fits img')].filter((x) => x.getClientRects().length);
+      for (const x of seen) if (out(R(x), q, -2)) bad.push(`${nm(c)}: 「${x.textContent || '顔'}」がカードの外`);
+      const art = R(c.querySelector('.it')); if (Math.min(art.width, art.height) < 40) bad.push(`${nm(c)}: 絵が小さい(${Math.round(Math.min(art.width, art.height))})`);
+      const wide = [...c.querySelectorAll('.nm')].filter((x) => x.scrollWidth > x.clientWidth + 1); if (wide.length) bad.push(`${nm(c)}: 名前が切れる`); }
+    for (let i = 0; i < cards.length; i++) for (let j = i + 1; j < cards.length; j++) { const a = R(cards[i]), b = R(cards[j]); if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) bad.push('カードどうしが重なる'); }
+    const p = document.querySelector('.bqlo-paper'); if (p.scrollHeight > p.clientHeight + 1) bad.push(`紙の中身が切れる(${p.scrollHeight}/${p.clientHeight})`);
+    return { bad, turned, rec: document.querySelector('.bqlo-card .rec')?.closest('[data-beat-quest-loot]').dataset.beatQuestLoot || '', ups: [...document.querySelectorAll('[data-beat-quest-loot-fit]')].map((x) => Number(x.dataset.d) || 0), wide: document.querySelector('.bqlo').dataset.wide === '1' };
+  });
+  const bag = () => ev(() => BEAT_QUEST_STORE.get().gear.items.length);
+  for (const screen of ['battle', 'result']) { if (ONLY && ONLY !== screen) continue; const name = screen === 'battle' ? '戦いの中' : '話を終えた画面';
+    for (const [w, h, rot] of SIZES) {
+      if (await ev(() => RHYTHM_VIEW_ROTATION.active()) && !rot) await ev(() => releaseScreenOrientation());
+      await page.setViewportSize({ width: w, height: h }); if (rot) await ev(() => { if (!RHYTHM_VIEW_ROTATION.active()) applyForcedRotation(true); });
+      for (const n of [3, 4, 5]) {
+        await put(screen, DROP.slice(0, n)); await page.waitForTimeout(120); const bad = [], first = await look(); bad.push(...first.bad.map((x) => `選ぶ前 ${x}`)); if (first.wide !== !!(rot || w > h)) bad.push('向きの形が違う');
+        const tops = {}; for (const id of DROP.slice(0, n)) { await ev((x) => document.querySelector(`[data-beat-quest-loot="${x}"]`).click(), id); await page.waitForTimeout(40); const r = await look(); bad.push(...r.bad.map((x) => `${id} を選ぶ ${x}`)); tops[id] = [Math.max(0, ...r.ups), r.ups.reduce((a, b) => a + Math.max(0, b), 0)]; if (SHOTS && id === DROP[n - 1]) { require('fs').mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: `${SHOTS}/${screen}-${w}x${h}${rot ? '-rot' : ''}-${n}.png` }); } }
+        const best = Object.entries(tops).sort((a, b) => b[1][0] - a[1][0] || b[1][1] - a[1][1])[0]; if (first.rec !== best[0]) bad.push(`おすすめが ${first.rec} に付くが、▲が1番大きいのは ${best[0]}(${JSON.stringify(tops)})`);
+        must(!bad.length, `${name} ${w}×${h}${rot ? ' 回した横' : ''} 候補${n}${bad.length ? ` — ${[...new Set(bad)].slice(0, 6).join(' / ')}` : ''}`);
+      }
     }
+    // いちばん後ろの物を、回した横で受け取る
+    const before = await bag(), last = DROP[4]; await ev((x) => document.querySelector(`[data-beat-quest-loot="${x}"]`).click(), last); await page.waitForTimeout(80);
+    must(await bag() === before && !(await ev(() => BEAT_QUEST_STORE.get().battle.run.dropTaken)), `${name}: カードを押しただけでは受け取らない`);
+    await ev(() => { const b = document.querySelector('[data-beat-quest-loot-take]'); b.click(); b.click(); b.click(); }); await page.waitForFunction(() => !!BEAT_QUEST_STORE.get().battle?.run?.dropTaken, null, { timeout: 10000 }); await page.waitForTimeout(300);
+    must(await bag() === before + 1, `${name}: いちばん後ろの物を受け取れて、続けて押しても1つだけ増える`);
+    await put(screen, DROP.slice(0, 3)); await ev(() => document.querySelector('[data-beat-quest-result-skip]').click()); await wait('[data-beat-quest-loot-skip-ask]'); await page.waitForTimeout(150); const taken = () => ev(() => BEAT_QUEST_STORE.get().battle.run.dropTaken);
+    const inside = await ev(() => [...document.querySelectorAll('[data-beat-quest-loot-skip-ask] button')].every((b) => { const r = b.getBoundingClientRect(), t = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && b.contains(t); }));
+    await ev(() => document.querySelector('[data-beat-quest-loot-skip-no]').click()); await page.waitForTimeout(100); const no = await taken(); await ev(() => document.querySelector('[data-beat-quest-result-skip]').click()); await wait('[data-beat-quest-loot-skip-yes]'); await ev(() => document.querySelector('[data-beat-quest-loot-skip-yes]').click()); await page.waitForTimeout(300);
+    must(inside && !no && await taken() === 'skip' && await bag() === before + 1, `${name}:「受け取らない」は確かめの窓を通り、戻ると選び直せて、何も増えない`);
   }
-  // 5つ目(いちばん後ろの札)を、回した横で本当に受け取れる・連打しても1つ
-  await put(GOT, DROP);
-  const bag = () => ev(() => BEAT_QUEST_STORE.get().gear.items.length), before = await bag();
-  await ev(() => [...document.querySelectorAll('.cards [data-beat-quest-result-drop]')].pop().click());
-  await wait('[data-beat-quest-drop-confirm]:not([disabled])');
-  await ev(() => { const b = document.querySelector('[data-beat-quest-drop-confirm]'); b.click(); b.click(); b.click(); });
-  await page.waitForFunction(() => !!BEAT_QUEST_STORE.get().battle?.run?.dropTaken, null, { timeout: 10000 }); await page.waitForTimeout(400);
-  must(await bag() === before + 1, '回した横で、いちばん後ろの札を受け取れて、連打しても1つだけ増える');
 });
