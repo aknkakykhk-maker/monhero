@@ -124,9 +124,10 @@ const beatQuestFxSets = (b) => { const L = new Set(['acts']), el = beatQuestElOf
 
 // 弾む大きさの上限: 出た瞬間の大きい字が、画面の端で切れない倍率。text … これから出す字(測る時だけ入れて、元へ戻す)
 //   置き場所と、大きくなる中心(transform-origin)から、左右それぞれに入る倍率を出して小さい方を使う。画面を横に回した器でも同じに測る
-const beatQuestPopFit = (root, el, z, text = null) => {
+//   also … 出す字を入れて測っている間に、一緒に測りたい物(字を入れ直すたびに画面を並べ直して重いので、測るのを1回にまとめる)
+const beatQuestPopFit = (root, el, z, text = null, also = null) => {
   if (!el) return z; const keep = el.textContent; if (text !== null) el.textContent = text;
-  const R = beatQuestCoachRectOf(root), r = beatQuestCoachRectOf(el), o = parseFloat(getComputedStyle(el).transformOrigin), w = el.offsetWidth, k = w > 0 ? o / w : 0.5; if (text !== null) el.textContent = keep;
+  const R = beatQuestCoachRectOf(root), r = beatQuestCoachRectOf(el), o = parseFloat(getComputedStyle(el).transformOrigin), w = el.offsetWidth, k = w > 0 ? o / w : 0.5; if (also) also(); if (text !== null) el.textContent = keep;
   if (!(r.width > 0) || !(R.width > 0)) return z; const pad = 8 + r.height * 0.06, ox = r.left + r.width * k; // pad … ふちの太さと、当たりの揺れの分
   return Math.max(1, Math.min(z, k > 0.01 ? (ox - R.left - pad) / (r.width * k) : 9, k < 0.99 ? (R.left + R.width - pad - ox) / (r.width * (1 - k)) : 9));
 };

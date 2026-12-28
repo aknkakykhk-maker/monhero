@@ -492,6 +492,10 @@
       "role": "ビートクエストの敵の攻撃・回復の場面に出す、味方のライフの札 BeatQuestLifePlates(名前・前→後の数字・帯)と、当たりに合わせて動かす beatQuestLifePlay(r1226-258)。見た目だけ(減る量・計算には触れない)"
     },
     {
+      "file": "39-beat-quest-great-guard.jsx",
+      "role": "ビートクエストの敵の番で、よく防げた時(金色のシールド)に出す「GREAT GUARD!」の字(r1226-366): 出すかを決める beatQuestGreatGuardOn・置き場所を決める beatQuestGreatGuardPut。見た目だけ(防いだ割合・ダメージの計算には触れない)"
+    },
+    {
       "file": "39-beat-quest-battle.jsx",
       "role": "ビートクエストのターン制の戦いの部品 BeatQuestBattle(クエストの画面 BeatQuestScreen の中で使う・敵・番の順・パーティ・技を選ぶ・敵の予告・結果・攻撃の動き)。戦いの状態は BEAT_QUEST_STORE.battle(保存しない)"
     },

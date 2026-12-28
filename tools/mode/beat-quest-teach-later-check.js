@@ -7,7 +7,7 @@
 'use strict';
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const STATES = require('./lib/beat-quest-teach-states.json'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bq-teach-'));
-const RUNS = [['Mocchi', 2, '390x844', '--low'], ['Tiger', 3, '844x390', '--both'], ['Mocchi', 4, '390x844'], ['Mocchi', 6, '320x568'], ['Mocchi', 7, '390x844', '--fast', '--brace']];
+const RUNS = [['Mocchi', 2, '390x844', '--low'], ['Tiger', 3, '844x390', '--both'], ['Tiger', 3, '320x568'], ['Mocchi', 4, '390x844'], ['Mocchi', 6, '320x568'], ['Mocchi', 7, '390x844', '--fast', '--brace']];
 Promise.all(RUNS.map(([p, ep, z, ...more]) => new Promise((done) => {
   const key = `${p}-${ep - 1}`, f = path.join(dir, `${key}.json`); fs.writeFileSync(f, JSON.stringify(STATES[key]));
   const c = spawn(process.execPath, [path.join(__dirname, 'beat-quest-ep1-flow-check.js'), '--pick', p, '--ep', String(ep), '--state', f, '--size', z, '--rate', '0.85', ...more]); let t = '';
