@@ -43,7 +43,7 @@ node tools/ctx.js brief               いまの状態
 - `monster-hero/src/parts/55-*`
 - `monster-hero/src/parts/56-quick-guide.jsx`
 - `monster-hero/src/parts/56-screen-profile.jsx`
-- `monster-hero/src/parts/56-mon*`
+- `monster-hero/src/parts/56-mon*suc*`
 - `monster-hero/src/parts/59-*`
 - `monster-hero/src/parts/60-app.jsx`(開かない)
 - `monster-hero/src/parts/61-*`

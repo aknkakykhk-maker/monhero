@@ -176,11 +176,11 @@ const ensureNewyearCss = () => {
   const tag = document.createElement('style'); tag.id = 'mh-newyear-css'; tag.textContent = NEWYEAR_CSS; document.head.appendChild(tag);
 };
 // 見えている画面の大きさと向き。モンヒロビートの「🔄 横」(端末は縦のまま絵を回す)でも、回した後の大きさで決める
-//   tall … 縦 / low … 横の低い画面(slim … 幅760まで・tiny … 幅600まで)/ thin … 幅520より狭い / narrow … 幅360より狭い / flat … 横で高さ372より低い / short … 縦で高さ770より低い(おみくじの紙を詰める。mid … そのうち高さ640から)
+//   tall … 縦 / low … 横の低い画面(slim … 幅760まで・tiny … 幅660まで)/ thin … 幅520より狭い / narrow … 幅360より狭い / flat … 横で高さ372より低い / short … 縦で高さ770より低い(おみくじの紙を詰める。mid … そのうち高さ640から)
 const newyearView = () => {
   const turned = typeof RHYTHM_VIEW_ROTATION === 'object' && !!RHYTHM_VIEW_ROTATION && RHYTHM_VIEW_ROTATION.active();
   const w = turned ? window.innerHeight : window.innerWidth, h = turned ? window.innerWidth : window.innerHeight, tall = h > w, low = !tall && h <= 520;
-  return { tall, low, slim: low && w <= 760, tiny: low && w <= 600, flat: low && w > 600 && h < 372, thin: w < 520, narrow: w < 360, short: tall && h < 770, mid: tall && w >= 360 && h >= 640 && h < 770 };
+  return { tall, low, slim: low && w <= 760, tiny: low && w <= 660, flat: low && w > 660 && h < 372, thin: w < 520, narrow: w < 360, short: tall && h < 770, mid: tall && w >= 360 && h >= 640 && h < 770 };
 };
 // 画面の根に付ける class。向きや大きさが変わったら描き直す
 const useNewyearViewClass = () => {
