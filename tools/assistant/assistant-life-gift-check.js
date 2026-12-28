@@ -43,6 +43,7 @@ const offerSrc = fs.readFileSync(path.join(root, 'monster-hero/data/rhythm-event
 vm.runInContext(`var BREEDER_MARKET_ITEMS = [${itemSrc.join(',')}]; var RHYTHM_EVENT_POINT_SHOP_OFFERS = [${offerSrc.join(',')}];`, ctx);
 vm.runInContext('var assistantBubbleDayKey = () => __day(); var assistantPeerDayKey = () => __day(); var jstDayKey4 = () => __day(); var assistantById = (id) => ASSISTANTS.find(a => a.id === id);', ctx);
 require('./gift-save-shared').installGiftSave(ctx); // 贈った時にまとめて保存する部品(本物)
+load('monster-hero/src/parts/17-newyear-omikuji-core.jsx'); // 画面に出す量(newyearShownGain)と友情の倍(newyearRateAt)。引いていないので倍は1
 load('monster-hero/src/parts/56-assistant-peer.jsx');
 load('monster-hero/src/parts/56-assistant-life.jsx');
 load('monster-hero/src/parts/56-assistant-life-gifts.jsx');

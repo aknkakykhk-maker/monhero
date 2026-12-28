@@ -94,7 +94,7 @@ ${RF_H} .rfb-stage .mhg-plate.mhg-plate{width:calc(100% - 6px);min-height:46px;m
 /* ---- ミッションの札: 左にもらえる物、右にやること ---- */
 .rfb-list{display:flex;width:100%;max-width:28rem;margin-inline:auto;flex-direction:column;gap:10px;padding:3px 3px 18px}
 .rfb-quest{position:relative;display:grid;grid-template-columns:74px minmax(0,1fr);column-gap:10px;align-items:center;padding:9px 11px 9px 8px;border:3px solid transparent;border-radius:14px;background:linear-gradient(#14241e,#0f1b17) padding-box,linear-gradient(180deg,#ffffff40,#0000 40%,#0005) border-box,var(--rf-st) 0 0/240px border-box,linear-gradient(#6f877b,#6f877b) border-box;box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #1a2621,0 8px 9px #0008}
-.rfb-quest h3{color:#fff6dc;font-size:14px;font-weight:900;line-height:1.3}.rfb-quest p{margin-top:2px;color:#cdd8cb;font-size:11px;font-weight:700;line-height:1.4}
+.rfb-quest h3{color:#fff6dc;font-size:14px;font-weight:900;line-height:1.3}.rfb-quest p.rfb-newyear{color:#ffb4a8;font-weight:900}.rfb-quest p{margin-top:2px;color:#cdd8cb;font-size:11px;font-weight:700;line-height:1.4}
 .rfb-quest .rfb-goal{display:flex;align-items:center;gap:8px;margin-top:6px}
 .rfb-quest.multi{grid-template-columns:minmax(0,1fr)}.rfb-quest.multi>.rfb-gets{order:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:4px;margin-top:8px;padding:7px 2px 5px;border-radius:9px;background:#080f0d99;box-shadow:inset 0 1px 3px #000}.rfb-quest.multi .rfb-disc{--d:48px}
 .rfb-quest[data-mission-state="ready"]{background:linear-gradient(90deg,#4d3a12,#2a2210 60%,#1d1a0f) padding-box,${RF_GOLD};box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #5a3d12,0 9px 10px #0008}

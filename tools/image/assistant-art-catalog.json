@@ -12,7 +12,8 @@
    "outfits": {
     "halloween": "ハロウィン",
     "card-master": "デュエルマスター",
-    "santa": "サンタ"
+    "santa": "サンタ",
+    "newyear": "お正月"
    }
   },
   "kiki": {
@@ -21,7 +22,8 @@
    "outfits": {
     "halloween": "ハロウィン",
     "twintail": "ツインテール",
-    "santa": "サンタ"
+    "santa": "サンタ",
+    "newyear": "お正月"
    }
   },
   "momosuke": {
@@ -29,21 +31,24 @@
    "prefix": "momosuke",
    "outfits": {
     "halloween": "ハロウィン",
-    "santa": "サンタ"
+    "santa": "サンタ",
+    "newyear": "お正月"
    }
   },
   "dra": {
    "name": "ドラ",
    "prefix": "dra",
    "outfits": {
-    "santa": "クリスマス"
+    "santa": "クリスマス",
+    "newyear": "お正月"
    }
   },
   "atsu": {
    "name": "あつ",
    "prefix": "atsu",
    "outfits": {
-    "santa": "クリスマス(探偵)"
+    "santa": "クリスマス(探偵)",
+    "newyear": "お正月"
    }
   },
   "kyuko": {
@@ -51,7 +56,8 @@
    "prefix": "kyuko",
    "outfits": {
     "winter": "冬の装い",
-    "santa": "クリスマス"
+    "santa": "クリスマス",
+    "newyear": "お正月"
    }
   },
   "sorashido": {
@@ -59,7 +65,8 @@
    "prefix": "sorashido",
    "outfits": {
     "hosei": "補正",
-    "santa": "クリスマス(探偵)"
+    "santa": "クリスマス(探偵)",
+    "newyear": "お正月"
    }
   },
   "erubin": {
@@ -67,7 +74,8 @@
    "prefix": "erubin",
    "outfits": {
     "sekiyuou": "石油王",
-    "santa": "クリスマス"
+    "santa": "クリスマス",
+    "newyear": "お正月"
    }
   }
  },
@@ -591,6 +599,214 @@
   "sorashido/normal/stand": {
    "master": "self",
    "how": "社長が完成品を直接入れた(2026-11-20〜21 の高画質版)。作り直すなら全身絵から `tools/assistant/life-stand-from-fullbody.py`(r1119-122)"
+  },
+  "mua/newyear/bust": {
+   "master": [
+    "tools/art-sources/assistants/mua/newyear/received/mua_newyear_normal_v2.png",
+    "tools/art-sources/assistants/mua/newyear/received/mua_newyear_happy_v2.png",
+    "tools/art-sources/assistants/mua/newyear/received/mua_newyear_wink_v2.png",
+    "tools/art-sources/assistants/mua/newyear/received/mua_newyear_surprise_v2.png",
+    "tools/art-sources/assistants/mua/newyear/received/mua_newyear_troubled_v2.png",
+    "tools/art-sources/assistants/mua/newyear/received/mua_newyear_angry_v2.png",
+    "tools/art-sources/assistants/mua/newyear/received/mua_newyear_crying_v2.png",
+    "tools/art-sources/assistants/mua/newyear/received/mua_newyear_excited_v2.png"
+   ],
+   "how": "2026-12-28 r1226-390 `tools/assistant/newyear-costume-make.py`: 原本の大きさのまま(縁に触らない・WebP 画質90)。使う版は道具の USE"
+  },
+  "mua/newyear/face": {
+   "master": [
+    "tools/art-sources/assistants/mua/newyear/received/mua_newyear_normal_v2.png",
+    "tools/art-sources/assistants/mua/newyear/received/mua_newyear_happy_v2.png",
+    "tools/art-sources/assistants/mua/newyear/received/mua_newyear_wink_v2.png",
+    "tools/art-sources/assistants/mua/newyear/received/mua_newyear_surprise_v2.png",
+    "tools/art-sources/assistants/mua/newyear/received/mua_newyear_troubled_v2.png",
+    "tools/art-sources/assistants/mua/newyear/received/mua_newyear_angry_v2.png",
+    "tools/art-sources/assistants/mua/newyear/received/mua_newyear_crying_v2.png",
+    "tools/art-sources/assistants/mua/newyear/received/mua_newyear_excited_v2.png"
+   ],
+   "how": "2026-12-28 r1226-387 `tools/assistant/newyear-costume-make.py`: 1枚ずつ合わせた枠(道具の FACE・tools/assistant/face-icons-crops.json)で切って 256×256(劣化なし)"
+  },
+  "kiki/newyear/bust": {
+   "master": [
+    "tools/art-sources/assistants/kiki/newyear/received/kiki_newyear_normal_v2.png",
+    "tools/art-sources/assistants/kiki/newyear/received/kiki_newyear_happy.png",
+    "tools/art-sources/assistants/kiki/newyear/received/kiki_newyear_wink.png",
+    "tools/art-sources/assistants/kiki/newyear/received/kiki_newyear_surprise.png",
+    "tools/art-sources/assistants/kiki/newyear/received/kiki_newyear_troubled.png",
+    "tools/art-sources/assistants/kiki/newyear/received/kiki_newyear_angry.png",
+    "tools/art-sources/assistants/kiki/newyear/received/kiki_newyear_crying.png",
+    "tools/art-sources/assistants/kiki/newyear/received/kiki_newyear_excited.png"
+   ],
+   "how": "2026-12-28 r1226-390 `tools/assistant/newyear-costume-make.py`: 原本の大きさのまま(縁に触らない・WebP 画質90)。使う版は道具の USE"
+  },
+  "kiki/newyear/face": {
+   "master": [
+    "tools/art-sources/assistants/kiki/newyear/received/kiki_newyear_normal_v2.png",
+    "tools/art-sources/assistants/kiki/newyear/received/kiki_newyear_happy.png",
+    "tools/art-sources/assistants/kiki/newyear/received/kiki_newyear_wink.png",
+    "tools/art-sources/assistants/kiki/newyear/received/kiki_newyear_surprise.png",
+    "tools/art-sources/assistants/kiki/newyear/received/kiki_newyear_troubled.png",
+    "tools/art-sources/assistants/kiki/newyear/received/kiki_newyear_angry.png",
+    "tools/art-sources/assistants/kiki/newyear/received/kiki_newyear_crying.png",
+    "tools/art-sources/assistants/kiki/newyear/received/kiki_newyear_excited.png"
+   ],
+   "how": "2026-12-28 r1226-387 `tools/assistant/newyear-costume-make.py`: 1枚ずつ合わせた枠(道具の FACE・tools/assistant/face-icons-crops.json)で切って 256×256(劣化なし)"
+  },
+  "momosuke/newyear/bust": {
+   "master": [
+    "tools/art-sources/assistants/momosuke/newyear/received/momosuke_newyear_normal.png",
+    "tools/art-sources/assistants/momosuke/newyear/received/momosuke_newyear_happy.png",
+    "tools/art-sources/assistants/momosuke/newyear/received/momosuke_newyear_wink.png",
+    "tools/art-sources/assistants/momosuke/newyear/received/momosuke_newyear_surprise.png",
+    "tools/art-sources/assistants/momosuke/newyear/received/momosuke_newyear_troubled.png",
+    "tools/art-sources/assistants/momosuke/newyear/received/momosuke_newyear_angry.png",
+    "tools/art-sources/assistants/momosuke/newyear/received/momosuke_newyear_crying.png",
+    "tools/art-sources/assistants/momosuke/newyear/received/momosuke_newyear_excited.png"
+   ],
+   "how": "2026-12-28 r1226-390 `tools/assistant/newyear-costume-make.py`: 原本の大きさのまま(縁に触らない・WebP 画質90)。使う版は道具の USE"
+  },
+  "momosuke/newyear/face": {
+   "master": [
+    "tools/art-sources/assistants/momosuke/newyear/received/momosuke_newyear_normal.png",
+    "tools/art-sources/assistants/momosuke/newyear/received/momosuke_newyear_happy.png",
+    "tools/art-sources/assistants/momosuke/newyear/received/momosuke_newyear_wink.png",
+    "tools/art-sources/assistants/momosuke/newyear/received/momosuke_newyear_surprise.png",
+    "tools/art-sources/assistants/momosuke/newyear/received/momosuke_newyear_troubled.png",
+    "tools/art-sources/assistants/momosuke/newyear/received/momosuke_newyear_angry.png",
+    "tools/art-sources/assistants/momosuke/newyear/received/momosuke_newyear_crying.png",
+    "tools/art-sources/assistants/momosuke/newyear/received/momosuke_newyear_excited.png"
+   ],
+   "how": "2026-12-28 r1226-387 `tools/assistant/newyear-costume-make.py`: 1枚ずつ合わせた枠(道具の FACE・tools/assistant/face-icons-crops.json)で切って 256×256(劣化なし)"
+  },
+  "dra/newyear/bust": {
+   "master": [
+    "tools/art-sources/assistants/dra/newyear/received/dra_newyear_normal_v2.png",
+    "tools/art-sources/assistants/dra/newyear/received/dra_newyear_happy.png",
+    "tools/art-sources/assistants/dra/newyear/received/dra_newyear_wink.png",
+    "tools/art-sources/assistants/dra/newyear/received/dra_newyear_surprise.png",
+    "tools/art-sources/assistants/dra/newyear/received/dra_newyear_troubled.png",
+    "tools/art-sources/assistants/dra/newyear/received/dra_newyear_angry.png",
+    "tools/art-sources/assistants/dra/newyear/received/dra_newyear_crying.png",
+    "tools/art-sources/assistants/dra/newyear/received/dra_newyear_excited.png"
+   ],
+   "how": "2026-12-28 r1226-390 `tools/assistant/newyear-costume-make.py`: 原本の大きさのまま(縁に触らない・WebP 画質90)。使う版は道具の USE"
+  },
+  "dra/newyear/face": {
+   "master": [
+    "tools/art-sources/assistants/dra/newyear/received/dra_newyear_normal_v2.png",
+    "tools/art-sources/assistants/dra/newyear/received/dra_newyear_happy.png",
+    "tools/art-sources/assistants/dra/newyear/received/dra_newyear_wink.png",
+    "tools/art-sources/assistants/dra/newyear/received/dra_newyear_surprise.png",
+    "tools/art-sources/assistants/dra/newyear/received/dra_newyear_troubled.png",
+    "tools/art-sources/assistants/dra/newyear/received/dra_newyear_angry.png",
+    "tools/art-sources/assistants/dra/newyear/received/dra_newyear_crying.png",
+    "tools/art-sources/assistants/dra/newyear/received/dra_newyear_excited.png"
+   ],
+   "how": "2026-12-28 r1226-387 `tools/assistant/newyear-costume-make.py`: 1枚ずつ合わせた枠(道具の FACE・tools/assistant/face-icons-crops.json)で切って 256×256(劣化なし)"
+  },
+  "atsu/newyear/bust": {
+   "master": [
+    "tools/art-sources/assistants/atsu/newyear/received/atsu_newyear_normal_v2.png",
+    "tools/art-sources/assistants/atsu/newyear/received/atsu_newyear_happy.png",
+    "tools/art-sources/assistants/atsu/newyear/received/atsu_newyear_wink.png",
+    "tools/art-sources/assistants/atsu/newyear/received/atsu_newyear_surprise.png",
+    "tools/art-sources/assistants/atsu/newyear/received/atsu_newyear_troubled.png",
+    "tools/art-sources/assistants/atsu/newyear/received/atsu_newyear_angry.png",
+    "tools/art-sources/assistants/atsu/newyear/received/atsu_newyear_crying.png",
+    "tools/art-sources/assistants/atsu/newyear/received/atsu_newyear_excited.png"
+   ],
+   "how": "2026-12-28 r1226-390 `tools/assistant/newyear-costume-make.py`: 原本の大きさのまま(縁に触らない・WebP 画質90)。使う版は道具の USE"
+  },
+  "atsu/newyear/face": {
+   "master": [
+    "tools/art-sources/assistants/atsu/newyear/received/atsu_newyear_normal_v2.png",
+    "tools/art-sources/assistants/atsu/newyear/received/atsu_newyear_happy.png",
+    "tools/art-sources/assistants/atsu/newyear/received/atsu_newyear_wink.png",
+    "tools/art-sources/assistants/atsu/newyear/received/atsu_newyear_surprise.png",
+    "tools/art-sources/assistants/atsu/newyear/received/atsu_newyear_troubled.png",
+    "tools/art-sources/assistants/atsu/newyear/received/atsu_newyear_angry.png",
+    "tools/art-sources/assistants/atsu/newyear/received/atsu_newyear_crying.png",
+    "tools/art-sources/assistants/atsu/newyear/received/atsu_newyear_excited.png"
+   ],
+   "how": "2026-12-28 r1226-387 `tools/assistant/newyear-costume-make.py`: 1枚ずつ合わせた枠(道具の FACE・tools/assistant/face-icons-crops.json)で切って 256×256(劣化なし)"
+  },
+  "kyuko/newyear/bust": {
+   "master": [
+    "tools/art-sources/assistants/kyuko/newyear/received/kyuko_newyear_normal.png",
+    "tools/art-sources/assistants/kyuko/newyear/received/kyuko_newyear_happy.png",
+    "tools/art-sources/assistants/kyuko/newyear/received/kyuko_newyear_wink.png",
+    "tools/art-sources/assistants/kyuko/newyear/received/kyuko_newyear_surprise.png",
+    "tools/art-sources/assistants/kyuko/newyear/received/kyuko_newyear_troubled.png",
+    "tools/art-sources/assistants/kyuko/newyear/received/kyuko_newyear_angry.png",
+    "tools/art-sources/assistants/kyuko/newyear/received/kyuko_newyear_crying.png",
+    "tools/art-sources/assistants/kyuko/newyear/received/kyuko_newyear_excited.png"
+   ],
+   "how": "2026-12-28 r1226-390 `tools/assistant/newyear-costume-make.py`: 原本の大きさのまま(縁に触らない・WebP 画質90)。使う版は道具の USE"
+  },
+  "kyuko/newyear/face": {
+   "master": [
+    "tools/art-sources/assistants/kyuko/newyear/received/kyuko_newyear_normal.png",
+    "tools/art-sources/assistants/kyuko/newyear/received/kyuko_newyear_happy.png",
+    "tools/art-sources/assistants/kyuko/newyear/received/kyuko_newyear_wink.png",
+    "tools/art-sources/assistants/kyuko/newyear/received/kyuko_newyear_surprise.png",
+    "tools/art-sources/assistants/kyuko/newyear/received/kyuko_newyear_troubled.png",
+    "tools/art-sources/assistants/kyuko/newyear/received/kyuko_newyear_angry.png",
+    "tools/art-sources/assistants/kyuko/newyear/received/kyuko_newyear_crying.png",
+    "tools/art-sources/assistants/kyuko/newyear/received/kyuko_newyear_excited.png"
+   ],
+   "how": "2026-12-28 r1226-387 `tools/assistant/newyear-costume-make.py`: 1枚ずつ合わせた枠(道具の FACE・tools/assistant/face-icons-crops.json)で切って 256×256(劣化なし)"
+  },
+  "sorashido/newyear/bust": {
+   "master": [
+    "tools/art-sources/assistants/sorashido/newyear/received/sorashido_newyear_normal_v2.png",
+    "tools/art-sources/assistants/sorashido/newyear/received/sorashido_newyear_happy.png",
+    "tools/art-sources/assistants/sorashido/newyear/received/sorashido_newyear_wink.png",
+    "tools/art-sources/assistants/sorashido/newyear/received/sorashido_newyear_surprise.png",
+    "tools/art-sources/assistants/sorashido/newyear/received/sorashido_newyear_troubled.png",
+    "tools/art-sources/assistants/sorashido/newyear/received/sorashido_newyear_angry.png",
+    "tools/art-sources/assistants/sorashido/newyear/received/sorashido_newyear_crying.png",
+    "tools/art-sources/assistants/sorashido/newyear/received/sorashido_newyear_excited.png"
+   ],
+   "how": "2026-12-28 r1226-390 `tools/assistant/newyear-costume-make.py`: 原本の大きさのまま(縁に触らない・WebP 画質90)。使う版は道具の USE"
+  },
+  "sorashido/newyear/face": {
+   "master": [
+    "tools/art-sources/assistants/sorashido/newyear/received/sorashido_newyear_normal_v2.png",
+    "tools/art-sources/assistants/sorashido/newyear/received/sorashido_newyear_happy.png",
+    "tools/art-sources/assistants/sorashido/newyear/received/sorashido_newyear_wink.png",
+    "tools/art-sources/assistants/sorashido/newyear/received/sorashido_newyear_surprise.png",
+    "tools/art-sources/assistants/sorashido/newyear/received/sorashido_newyear_troubled.png",
+    "tools/art-sources/assistants/sorashido/newyear/received/sorashido_newyear_angry.png",
+    "tools/art-sources/assistants/sorashido/newyear/received/sorashido_newyear_crying.png",
+    "tools/art-sources/assistants/sorashido/newyear/received/sorashido_newyear_excited.png"
+   ],
+   "how": "2026-12-28 r1226-387 `tools/assistant/newyear-costume-make.py`: 1枚ずつ合わせた枠(道具の FACE・tools/assistant/face-icons-crops.json)で切って 256×256(劣化なし)"
+  },
+  "erubin/newyear/bust": {
+   "master": [
+    "tools/art-sources/assistants/erubin/newyear/received/erubin_newyear_normal.png",
+    "tools/art-sources/assistants/erubin/newyear/received/erubin_newyear_happy.png",
+    "tools/art-sources/assistants/erubin/newyear/received/erubin_newyear_wink.png",
+    "tools/art-sources/assistants/erubin/newyear/received/erubin_newyear_surprise.png",
+    "tools/art-sources/assistants/erubin/newyear/received/erubin_newyear_troubled.png",
+    "tools/art-sources/assistants/erubin/newyear/received/erubin_newyear_angry.png",
+    "tools/art-sources/assistants/erubin/newyear/received/erubin_newyear_crying.png",
+    "tools/art-sources/assistants/erubin/newyear/received/erubin_newyear_excited.png"
+   ],
+   "how": "2026-12-28 r1226-390 `tools/assistant/newyear-costume-make.py`: 原本の大きさのまま(縁に触らない・WebP 画質90)。使う版は道具の USE"
+  },
+  "erubin/newyear/face": {
+   "master": [
+    "tools/art-sources/assistants/erubin/newyear/received/erubin_newyear_normal.png",
+    "tools/art-sources/assistants/erubin/newyear/received/erubin_newyear_happy.png",
+    "tools/art-sources/assistants/erubin/newyear/received/erubin_newyear_wink.png",
+    "tools/art-sources/assistants/erubin/newyear/received/erubin_newyear_surprise.png",
+    "tools/art-sources/assistants/erubin/newyear/received/erubin_newyear_troubled.png",
+    "tools/art-sources/assistants/erubin/newyear/received/erubin_newyear_angry.png",
+    "tools/art-sources/assistants/erubin/newyear/received/erubin_newyear_crying.png",
+    "tools/art-sources/assistants/erubin/newyear/received/erubin_newyear_excited.png"
+   ],
+   "how": "2026-12-28 r1226-387 `tools/assistant/newyear-costume-make.py`: 1枚ずつ合わせた枠(道具の FACE・tools/assistant/face-icons-crops.json)で切って 256×256(劣化なし)"
   }
  },
  "confirm": [

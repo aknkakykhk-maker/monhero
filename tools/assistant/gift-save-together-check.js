@@ -53,6 +53,7 @@ load('monster-hero/data/assistants.js');
     var growthFxPeerItem = () => __fx.push('peer'); var growthFxAssistantBond = () => __fx.push('bond'); var growthFxPush = () => __fx.push('push');`);
 }
 installGiftSave(ctx, { storage: true });
+load('monster-hero/src/parts/17-newyear-omikuji-core.jsx'); // 画面に出す量(newyearShownGain)。引いていないので倍は1
 load('monster-hero/src/parts/56-assistant-peer.jsx');
 load('monster-hero/src/parts/56-assistant-life.jsx');
 load('monster-hero/src/parts/56-assistant-life-gifts.jsx');
