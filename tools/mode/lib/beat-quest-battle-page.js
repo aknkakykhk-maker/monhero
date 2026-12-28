@@ -30,7 +30,7 @@ module.exports = async (main) => {
     const HANDS = new Function(TS.slice(a0, TS.indexOf('\n};', a0) + 3).replace('    requestAnimationFrame(step);\n  };', '    if (area.isConnected) requestAnimationFrame(step);\n  };').replace(/^([^\n]*\n)[\s\S]*?const notes = /, "$1  const songNow = () => { const h = window.__mhTestHooks, m = h && h.rhythmSongMs ? h.rhythmSongMs() : null; return m == null ? -1e9 : m; };\n  const notes = ") + ';return HANDS')();
     if (CPU > 1) await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: CPU });
     const has = (s) => ev((x) => !!document.querySelector(x)?.getClientRects().length, s);
-    const coach = () => ev(() => { for (const s of ['[data-beat-quest-coach-next]', '[data-beat-quest-play-gate-next]', '[data-beat-quest-result-skip]', '[data-beat-quest-result-next]']) document.querySelector(s)?.click(); });
+    const coach = () => ev(() => { for (const s of ['[data-beat-quest-coach-next]', '[data-beat-quest-play-gate-next]', '[data-beat-quest-loot-skip-yes],body:not(:has([data-beat-quest-loot-skip-yes])) [data-beat-quest-result-skip]', '[data-beat-quest-result-next]']) document.querySelector(s)?.click(); });
     // 1手を、画面のボタンから本物の演奏で行う。叩かない(成績はここでは見ない)
     const begin = async (sel, what) => { for (let i = 0; i < 100 && !(await has(sel)); i++) { await coach(); await page.waitForTimeout(150); } await ev(() => { if (window.__mhSeen) window.__mhSeen.length = 0; }); await click(sel); await wait('[data-rhythm-play-area]', 60000).catch(() => { throw new Error(`${what}: 演奏が始まらない`); }); };
     // 敵の体力をとても多くしておく。フルコンボや EX の一撃で倒し切ると、戦いが終わって次の番の検査へ進めない(運しだいで赤になっていた)

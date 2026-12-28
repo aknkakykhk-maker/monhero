@@ -5,6 +5,7 @@
 //   --no-tap … この道具が押すボタンの音を出さない(約0.9秒ごとに押すので、動画ではずっと鳴って聞こえる・2026-12-28 社長の指摘)
 //   --play <お話の番号,…> … 話を通しで進めず、地図を開いた後に、そのお話だけを順に流して終わる(例: bq_ch1_ep2_end)
 //   --fight <手の数> … 物語の代わりに、倒れない敵と戦い続ける。最後の1手は EX
+//   --size 390x844 … 画面の大きさ。--loot … お話を飛ばして戦いに入り、勝つ → 消える演出 → 戦利品を選ぶ → 次の戦い、だけを撮る(--ep の話の1戦目)。画面に出ている物が替わった時刻も書き出す
 //   --cellar … 地下の環境音の場面で、1行を映す長さ(ミリ秒)。--old-amb … 環境音を、前の曲線(3乗)の大きさにして撮る(前後を並べる時)
 //   --line … お話の1行を映す長さ(ミリ秒)。--max … 撮る長さの上限(秒)
 // 体験版の形のまま。敵のライフは1にして、戦いは1回の演奏で終わらせる。演奏は、ノーツの時刻に指を送る。曲と環境音が替わった時刻を最後に書き出す
@@ -13,7 +14,7 @@ const http = require('http'), path = require('path'), fs = require('fs'), os = r
 const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const { audioTapInit, syncTaps } = require('../battle/lib/audio-tap.js');
 const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : d; };
-const HERE = path.resolve(__dirname, '..', '..'), ROOT = HERE, OUT = path.resolve(opt('--out', 'bq-story-sound.mp4')), EP = Number(opt('--ep', 1)), LINE = Number(opt('--line', 1500)), MAX = Number(opt('--max', 260)), CHOOSE = Number(opt('--choose', 4500)), CELLAR = Number(opt('--cellar', 0)), OLDAMB = A.includes('--old-amb'), RAW = opt('--raw', ''), NOTAP = A.includes('--no-tap'), PLAY = opt('--play', '').split(',').filter(Boolean), FIGHT = Number(opt('--fight', 0)), VOL = [opt('--bgm', '38'), opt('--se', '34'), Number(opt('--beat', 100))], W = 390, H = 844;
+const HERE = path.resolve(__dirname, '..', '..'), ROOT = HERE, OUT = path.resolve(opt('--out', 'bq-story-sound.mp4')), EP = Number(opt('--ep', 1)), LINE = Number(opt('--line', 1500)), MAX = Number(opt('--max', 260)), CHOOSE = Number(opt('--choose', 4500)), CELLAR = Number(opt('--cellar', 0)), OLDAMB = A.includes('--old-amb'), RAW = opt('--raw', ''), NOTAP = A.includes('--no-tap'), PLAY = opt('--play', '').split(',').filter(Boolean), FIGHT = Number(opt('--fight', 0)), VOL = [opt('--bgm', '38'), opt('--se', '34'), Number(opt('--beat', 100))], [W, H] = opt('--size', '390x844').split('x').map(Number), LOOT = A.includes('--loot');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'bq-sound-')), ff = (a) => execFileSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', ...a]);
 const INIT = ([ep, vol]) => {
@@ -74,8 +75,17 @@ const FINGERS = () => {
   await page.evaluate(() => { window.__log = []; const P = () => performance.timeOrigin + performance.now(), o = Audio_.nvAmbient; window.__amb = 'none'; Audio_.nvAmbient = (k) => { window.__amb = k || 'none'; return o(k); }; let was = ''; setInterval(() => { const now = `${Audio_.currentBgmKey() || '(曲なし)'} / ${window.__amb}${typeof BEAT_QUEST_CARRY !== 'undefined' && BEAT_QUEST_CARRY.audio ? ' / 演奏の曲の続き' : ''}${document.querySelector('[data-rhythm-play-area]') ? ' / 演奏' : ''}`; if (now !== was) { was = now; const s = document.querySelector('[data-event-story]'); window.__log.push([P(), now, s ? `お話 ${s.innerText.replace(/\s+/g, ' ').slice(0, 34)}` : document.querySelector('[data-rhythm-play-area]') ? '演奏' : document.querySelector('[data-beat-quest-battle]') ? '戦い' : document.querySelector('[data-beat-quest-map]') ? '地図' : '']); } }, 60); });
   const cdp = await page.context().newCDPSession(page), frames = []; let rec = false;
   cdp.on('Page.screencastFrame', (f) => { cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}); if (rec) { const p = path.join(TMP, `f${String(frames.length).padStart(5, '0')}.jpg`); fs.writeFileSync(p, Buffer.from(f.data, 'base64')); frames.push([f.metadata.timestamp * 1000, p]); } });
+  if (LOOT) {
+    await page.evaluate(() => document.querySelector('[data-rhythm-hub-story]')?.click()); await page.waitForSelector('[data-beat-quest-map]', { timeout: 30000 }); await page.waitForTimeout(800); await page.evaluate((no) => { void beatQuestStoryBegin(no, 2); }, EP);
+    for (let i = 0; i < 160 && !(await page.evaluate(() => !!document.querySelector('[data-beat-quest-attack]:not([disabled])') && !document.querySelector('[data-event-story],[data-beat-quest-cut]'))); i++) { await page.evaluate(() => { const s = document.querySelector('[data-event-story]'); if (s) ([...s.querySelectorAll('button')].find((x) => /^スキップ/.test(x.innerText.trim())) || s).click(); document.querySelector('[data-beat-quest-look-skip],[data-beat-quest-coach] button')?.click(); }); await page.waitForTimeout(150); }
+    await page.evaluate(() => BEAT_QUEST_STORE.update((s) => ({ battle: { ...s.battle, foe: { ...s.battle.foe, hp: 1 } } })));
+    // 1コマごとに、画面に見えている物を書き留める。前の「次の戦いへ」の画面や、中身の無い板が一瞬でも出れば、ここに残る
+    await page.evaluate(() => { window.__seenLog = []; let was = ''; const see = (q) => [...document.querySelectorAll(q)].some((x) => x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden'), f = () => { requestAnimationFrame(f); const b = BEAT_QUEST_STORE.get().battle, panel = document.querySelector('.bqv-panel'), r = panel && panel.getClientRects().length ? panel.getBoundingClientRect() : null;
+      const now = [see('[data-rhythm-play-area]') && '演奏', see('[data-beat-quest-scene]') && '場面', document.querySelector('[data-bq-scene-wait]') && '場面待ち', b && b.over && '勝った', see('[data-beat-quest-loot]') && 'カード', see('[data-beat-quest-loot-ready]') && '選べる', [...document.querySelectorAll('[data-beat-quest-battle] button')].some((x) => x.getClientRects().length && /次の戦い/.test(x.textContent)) && '★次の戦いへ', r && r.height > 60 && !panel.innerText.trim() && !panel.querySelector('img,canvas') && '★空の板', see('[data-beat-quest-cut]') && '幕', b && !b.over && see('[data-beat-quest-attack]') && '技を選ぶ'].filter(Boolean).join('+') || '戦場だけ';
+      if (now !== was) { was = now; window.__seenLog.push([performance.timeOrigin + performance.now(), now]); } }; requestAnimationFrame(f); });
+  }
   let T1 = 0; rec = true; await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 80, maxWidth: W, maxHeight: H }); await page.evaluate(() => window.__tapArm()); const T0 = Date.now();
-  await page.waitForTimeout(2500); await page.evaluate(() => document.querySelector('[data-rhythm-hub-story]')?.click());
+  if (!LOOT) { await page.waitForTimeout(2500); await page.evaluate(() => document.querySelector('[data-rhythm-hub-story]')?.click()); }
   // 画面を見て、次に押す物を決める。押した名前を返す
   const step = (ep) => page.evaluate((no) => {
     const see = (x) => x && x.getClientRects().length > 0, txt = (x) => (x.innerText || '').trim(), Q = (s) => [...document.querySelectorAll(s)].filter(see), story = document.querySelector('[data-event-story]'), S = BEAT_QUEST_STORE.get(), b = S.battle;
@@ -83,8 +93,8 @@ const FINGERS = () => {
     const look = Q('[data-beat-quest-look-skip]')[0]; if (look) { look.click(); return 'pick'; }
     const lend = Q('[data-beat-quest-starter-go]')[0]; if (lend) { if (lend.disabled) Q('button').find((x) => /モッチー/.test(`${txt(x)} ${x.getAttribute('aria-label') || ''}`))?.click(); else lend.click(); return 'pick'; }
     if (story) { const pick = Q('[data-event-story] [data-beat-quest-pick],[data-event-story] [data-bq-pick]')[0], on = [...story.querySelectorAll('[data-story-buttons] button')].filter((x) => see(x) && !/^(戻る|スキップ|前へ)/.test(txt(x))).pop(), n = pick || on || [...story.querySelectorAll('button')].filter(see).find((x) => /次へ|閉じる|はじめる|決める|この子/.test(txt(x))) || story; n.click(); return 'story'; }
-    const okd = Q('[data-beat-quest-drop-confirm]')[0]; if (okd) { okd.click(); window.__loot = 1; return 'loot'; }
-    const axe = b && b.over && !window.__loot && Q('button').filter((x) => /^(ふつう|よい|レア)/.test(txt(x))).pop(); if (axe) { if (!window.__see) { window.__see = 1; return 'won'; } window.__see = 0; axe.click(); return 'loot'; }
+    const okd = Q('[data-beat-quest-loot-take]:enabled')[0]; if (okd) { okd.click(); window.__loot = 1; return 'loot'; }
+    const axe = b && b.over && !window.__loot && Q('[data-beat-quest-loot-ready] button').pop(); if (axe) { if (!window.__see) { window.__see = 1; return 'won'; } window.__see = 0; axe.click(); return 'loot'; }
     const coach = Q('[data-beat-quest-coach] button')[0]; if (coach) { coach.click(); return 'coach'; }
     if (b && !b.over) { const go = document.querySelector('[data-beat-quest-attack]:not([disabled])') || document.querySelector('[data-beat-quest-guard]'); if (document.querySelector('[data-beat-quest-scene],[data-bq-scene-wait]') || !go) return 'scene'; window.__loot = 0; if (!window.__armed) { window.__armed = true; void BEAT_QUEST_STORE.update((s) => ({ battle: { ...s.battle, foe: { ...s.battle.foe, hp: 1 } } })); return 'choose'; } window.__armed = false; BEAT_QUEST_STORE.update((s) => ({ battle: { ...s.battle, foe: { ...s.battle.foe, hp: 1 } } })).then(() => go.click()); return 'attack'; }
     if (b && b.over) { if (!window.__won) { window.__won = true; return 'won'; } const n = Q('[data-beat-quest-close]')[0] || Q('[data-beat-quest-battle] button,[data-beat-quest-run-result] button').filter((x) => /次へ|次の|つぎ|進む|お話|続き|地図|受け取る|OK/.test(txt(x)))[0]; if (n) { n.click(); window.__won = false; } return `result:${n ? txt(n) : [...document.querySelectorAll('button')].filter(see).map(txt).slice(0, 8).join('|')}`; }
@@ -114,7 +124,21 @@ const FINGERS = () => {
     }
     if (!fired) { same = 'EX を撃てなかった'; await page.screenshot({ path: OUT.replace(/\.mp4$/, '-stop.png') }); }
   }
-  while (!PLAY.length && !FIGHT && (Date.now() - T0) / 1000 < MAX) { const r = await step(EP); if (process.env.TRACE && r !== same) console.log(((Date.now() - T0) / 1000).toFixed(1), r.replace(/\s+/g, ' ').slice(0, 160)); if (r !== same) { same = r; since = Date.now(); } else if (Date.now() - since > (/^(story|play)$/.test(r) ? 60000 : 25000)) { console.log('止まった: ' + r); await page.screenshot({ path: OUT.replace(/\.mp4$/, '-stop.png') }); break; } if (r === 'done') break; await page.waitForTimeout(r === 'story' && CELLAR && await page.evaluate(() => window.__amb === 'bqCellar') ? CELLAR : pace[r.split(':')[0]] || 900); }
+  if (LOOT) {
+    let at = 0; const till = async (f, n = 400) => { for (let i = 0; i < n; i++) { if (await page.evaluate(f)) return true; await page.waitForTimeout(100); } return false; };
+    await page.waitForTimeout(1500); await page.evaluate(() => document.querySelector('[data-beat-quest-attack]:not([disabled])').click()); await page.evaluate(() => { window.__gate = setInterval(() => document.querySelector('[data-beat-quest-play-gate-next]')?.click(), 300); });
+    if (await till(() => !!document.querySelector('[data-beat-quest-loot-ready]'), 900)) {
+      await page.waitForTimeout(1500); const ids = await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-loot]')].map((x) => x.dataset.beatQuestLoot));
+      for (const id of [...new Set([ids[0], ids[ids.length - 1]])]) { await page.evaluate((x) => document.querySelector(`[data-beat-quest-loot="${x}"]`).click(), id); await page.waitForTimeout(1700); }
+      await page.evaluate(() => document.querySelector('[data-beat-quest-loot-take]').click()); at = 1;
+      await page.waitForTimeout(1800); await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-battle] button')].find((x) => x.offsetParent && /次の戦い/.test(x.textContent))?.click());
+      for (let i = 0; i < 200 && !(await page.evaluate(() => { const b = BEAT_QUEST_STORE.get().battle, s = document.querySelector('[data-event-story]'); if (s) ([...s.querySelectorAll('button')].find((x) => /^スキップ/.test(x.innerText.trim())) || [...s.querySelectorAll('button')].pop() || s).click(); return !!b && !b.over && !document.querySelector('[data-event-story],[data-beat-quest-cut]'); })); i++) await page.waitForTimeout(100);
+      await page.waitForTimeout(2000);
+    }
+    same = at ? 'played' : '戦利品まで進まなかった'; if (!at) await page.screenshot({ path: OUT.replace(/\.mp4$/, '-stop.png') });
+    const t1 = (await page.evaluate(() => window.__seenLog)); console.log('見えている物:\n' + t1.map(([t, k]) => `  ${((t - frames[0][0]) / 1000).toFixed(2)}秒 ${k}`).join('\n'));
+  }
+  while (!PLAY.length && !FIGHT && !LOOT && (Date.now() - T0) / 1000 < MAX) { const r = await step(EP); if (process.env.TRACE && r !== same) console.log(((Date.now() - T0) / 1000).toFixed(1), r.replace(/\s+/g, ' ').slice(0, 160)); if (r !== same) { same = r; since = Date.now(); } else if (Date.now() - since > (/^(story|play)$/.test(r) ? 60000 : 25000)) { console.log('止まった: ' + r); await page.screenshot({ path: OUT.replace(/\.mp4$/, '-stop.png') }); break; } if (r === 'done') break; await page.waitForTimeout(r === 'story' && CELLAR && await page.evaluate(() => window.__amb === 'bqCellar') ? CELLAR : pace[r.split(':')[0]] || 900); }
   // 勝った後の地図: 次の場所(環境音)→ クリアした場所を選ぶ(戻った曲)
   if (same === 'done') { await page.waitForTimeout(4500); await page.evaluate((no) => document.querySelector(`[data-beat-quest-story-ep="${no}"]`)?.click(), EP); await page.waitForTimeout(8000); }
   const log = await page.evaluate(() => window.__log);

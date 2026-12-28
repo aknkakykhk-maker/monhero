@@ -1,0 +1,29 @@
+// node shot.js --size WxH [--rot] --out dir --sets '{"name":[ids]}' [--sel id] [--res] [--dsf]
+const path=require('path'),fs=require('fs');const R='/home/user/monhero';
+// 組み立て直さずに、元の CSS で見る
+const rf=fs.readFileSync;fs.readFileSync=(f,...a)=>{const t=rf(f,...a);if(!String(f).endsWith('game-system.compiled.js'))return t;let x=t.toString('utf8');const src=rf(R+'/monster-hero/src/parts/39-beat-quest-loot.jsx','utf8').split('BEAT_QUEST_LOOT_CSS = `')[1].split('`;')[0];const i=x.search(/BEAT_QUEST_LOOT_CSS ?= ?`/),a0=x.indexOf('`',i)+1,b0=x.indexOf('`',a0);if(i<0)return x;return x.slice(0,a0)+src+x.slice(b0);};
+const O=(k,d)=>{const i=process.argv.indexOf(k);return i>=0?process.argv[i+1]:d;},F=(k)=>process.argv.includes(k);
+const out=O('--out','.'),rot=F('--rot'),res=F('--res');fs.mkdirSync(out,{recursive:true});
+const NM={n:'kiki_ribbon_n',g:'gamble_ring',h:'heal_flower',m:'mu_horn',w:'w:Mocchi:stick:U:guard',t:'traveler_scarf',b:'twin_bell'};
+require(R+'/tools/mode/lib/beat-quest-battle-page.js')(async({page,ev,wait,fresh,W,H})=>{
+  await fresh(Number(O('--ep','5')));
+  if(rot)await ev(()=>{applyForcedRotation(true);});
+  if(F('--full'))await ev(()=>BEAT_QUEST_STORE.update((s)=>({gear:{...s.gear,items:Array.from({length:BEAT_QUEST_GEAR_MAX},(_,i)=>({uid:'gx'+i,base:'kiki_ribbon_n',rarity:'N',insc:[]}))}})));
+  if(F('--boss'))await ev(()=>{window.__boss=1;});
+  for(const sel of O('--sets','nhm').split(',')){
+    const [ks,pick]=sel.split(':'),drop=[...ks].map(k=>NM[k]);
+    await ev(([d,res,got])=>{const s=BEAT_QUEST_STORE.get(),b=s.battle,last=b.run.foes.length-1,nb={...b,over:'win',foe:{...b.foe,hp:0},run:{...b.run,...(res?{step:last,settled:last,ended:true}:{}),got,drop:d,dropTaken:'',seed:(b.run.seed+1)>>>0,...(window.__boss?{story:undefined,firstClear:undefined,cond:{week:beatQuestWeekKey(),bossId:'x',tier:2}}:{})}};BEAT_QUEST_SCENE_SEEN.key=beatQuestSceneKey(nb);return BEAT_QUEST_STORE.update(()=>({battle:nb,...(res?{last:{won:true,dealt:2345,exp:120}}:{})}));},[drop,res,F('--got')?['traveler_scarf','bell_charm']:[]]).catch(e=>console.log(e.message));
+    for(let i=0;i<Number(O('--tries','60'))&&!(await ev(()=>!!document.querySelector('[data-beat-quest-loot-ready]')));i++){await page.waitForTimeout(200);if(i>15)await ev(()=>document.querySelector('[data-beat-quest-grow-next],[data-beat-quest-grow]')?.click());}
+    await ev(()=>document.querySelector('[data-rhythm-orientation-note]')?.click());
+    if(pick)await ev((id)=>document.querySelector(`[data-beat-quest-loot="${id}"]`)?.click(),NM[pick]);
+    if(F('--ask')){await ev(()=>document.querySelector('[data-beat-quest-result-skip]').click());await page.waitForTimeout(500);}
+    await ev(()=>Promise.race([Promise.all([...document.images].map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3000))]));await page.waitForTimeout(700);
+    const p=path.join(out,`${res?'res':'bat'}${F('--full')?'-full':''}${F('--ask')?'-ask':''}${F('--boss')?'-boss':''}-${sel.replace(':','_')}-${W}x${H}${rot?'-rot':''}.jpg`);await page.screenshot({path:p,type:'jpeg',quality:88});console.log(p);
+    // はみ出し・重なり
+    console.log(await ev(()=>{const bad=[],V={w:innerWidth,h:innerHeight},R=(e)=>e.getBoundingClientRect();
+      for(const e of document.querySelectorAll('.bqlo-card,.bqlo-ft>*,.bqlo-paper,.bqlo-h')){const r=R(e);if(r.left<-1||r.top<-1||r.right>V.w+1||r.bottom>V.h+1)bad.push('外 '+e.className);const at=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);if(!at||!(e.contains(at)||at.contains(e)))bad.push('当たらない '+e.className+' ← '+(at&&at.className));}
+      for(const c of document.querySelectorAll('.bqlo-card')){const q=R(c);for(const t of c.querySelectorAll('.rar,.nm,.say>span,.f')){const z=R(t);if(!z.width)continue;if(z.left<q.left+3||z.right>q.right-3||z.top<q.top||z.bottom>q.bottom)bad.push('札の外 '+t.textContent);}const art=R(c.querySelector('.art'));const z=Math.min(art.width,art.height);if(z<44)bad.push('絵が小さい '+Math.round(z));}
+      const p=document.querySelector('.bqlo-paper');if(p&&p.scrollHeight>p.clientHeight+1)bad.push(`紙が送れる ${p.scrollHeight}/${p.clientHeight}`);
+      const c=document.querySelector('.bqlo-card'),r=c&&R(c);return `カード ${r&&Math.round(r.width)}x${r&&Math.round(r.height)} `+(bad.join(' / ')||'ok');}));
+  }
+});

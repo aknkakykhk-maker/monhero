@@ -62,12 +62,12 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
         if (await page.locator('[data-beat-quest-attack]:not([disabled])').count()) return true;
         if (await page.locator('[data-beat-quest-guard]').count()) { await page.evaluate(() => beatQuestTurnIdle()); await page.waitForTimeout(2500); continue; }
         // 戦いのあとの戦利品は受け取らずに進む(撮るブラウザの中だけ)
-        if (await page.locator('[data-beat-quest-result-skip]').count()) { await page.evaluate(() => document.querySelector('[data-beat-quest-result-skip]')?.click()); await page.waitForTimeout(800); continue; }
+        if (await page.locator('[data-beat-quest-loot-skip-yes],body:not(:has([data-beat-quest-loot-skip-yes])) [data-beat-quest-result-skip]').count()) { await page.evaluate(() => document.querySelector('[data-beat-quest-loot-skip-yes],body:not(:has([data-beat-quest-loot-skip-yes])) [data-beat-quest-result-skip]')?.click()); await page.waitForTimeout(800); continue; }
         // 戦利品の詳細の窓が開いていたら「受け取る」(後ろの札より先に見る)
         if (await page.locator('[data-beat-quest-drop-confirm]').count()) { await page.evaluate(() => document.querySelector('[data-beat-quest-drop-confirm]:not([disabled])')?.click()); await page.waitForTimeout(1200); continue; }
         // 戦いの中の「戦利品を1つ選ぶ」: 受け取らないで進む(無ければ1つ目を受け取る)→「次へ」
         if (await page.locator('[data-beat-quest-drop-skip]').count()) { await page.evaluate(() => document.querySelector('[data-beat-quest-drop-skip]')?.click()); await page.waitForTimeout(800); continue; }
-        if (await page.locator('[data-beat-quest-drops] button:not([disabled])').count()) { await page.evaluate(() => document.querySelector('[data-beat-quest-drops] button:not([disabled])')?.click()); await page.waitForTimeout(800); continue; }
+        if (await page.locator('[data-beat-quest-loot-ready]:not(:has([aria-pressed="true"])) button,[data-beat-quest-loot-take]:enabled').count()) { await page.evaluate(() => document.querySelector('[data-beat-quest-loot-ready]:not(:has([aria-pressed="true"])) button,[data-beat-quest-loot-take]:enabled')?.click()); await page.waitForTimeout(800); continue; }
         if (await page.locator('[data-beat-quest-drop-gear]').count()) { await page.evaluate(() => document.querySelector('[data-beat-quest-drop-gear]')?.click()); await page.waitForTimeout(800); continue; }
         if (await page.locator('[data-beat-quest-next]').count()) { await page.evaluate(() => document.querySelector('[data-beat-quest-next]')?.click()); await page.waitForTimeout(1200); continue; }
         // 第1話の戦利品は必ず受け取る作り(受け取ると装備が開く): 1つ選んで「受け取る」
