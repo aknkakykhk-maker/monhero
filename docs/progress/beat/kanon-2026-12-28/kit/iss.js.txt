@@ -1,0 +1,5 @@
+const fs=require('fs');const [,,f,track]=process.argv;const c=JSON.parse(fs.readFileSync(f)),a=JSON.parse(fs.readFileSync(`/home/user/monhero/tools/mode/authoring/${track.replace('_','-')}-v3-audio.json`)),t=a.timing,g=t.gridMs||t.beatMs/4;
+const {tempoWarpForRevision}=require('/home/user/monhero/tools/mode/rhythm-chart-tempo-warp.js'),w=tempoWarpForRevision(53,a),T=x=>Math.round(t.beatZeroMs+x*g+w.at(x));
+const sim=require('/home/user/monhero/tools/mode/rhythm-hand-simulate.js');const r=sim.simulateActions(sim.toActions(c.notes,T,16)).issues.filter(i=>i.severity==='impossible');for(const i of r)console.log(JSON.stringify(i).slice(0,300));
+const G=[...new Set(r.map(i=>i.grid??0))];for(const i of r){const ms=i.timeMs;console.log(c.notes.filter(n=>Math.abs(T(n.grid)-ms)<500).map(n=>[n.grid,T(n.grid),n.type,n.lane??n.subLane??n.sub,n.width??n.subWidth,n.durationGrids]).join(' | '))}
+console.log(Object.keys(c.notes[10]))

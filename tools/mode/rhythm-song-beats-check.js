@@ -43,7 +43,9 @@ for(const [songId,trackId] of Object.entries(RELEASED_TRACKS)){
   for(const [difficulty,chart] of Object.entries(song.difficulties)){
     const notes=chart&&Array.isArray(chart.notes)?chart.notes:[];
     if(!notes.length)continue;
-    const on=notes.filter(note=>{const shift=warp.at(Math.round((note.timeMs-grid.zeroMs)/step));const k=(note.timeMs-shift-grid.zeroMs)/step;return Math.abs(k-Math.round(k))*step<=20;}).length;
+    // ずれは「格子の時刻」で引く物なので、ノーツの時刻から格子の時刻へ、答えが動かなくなるまで引き直す(1回だけだと、大きくためる曲(Kanon・ずれ0.9秒・1小節で0.3秒のため)で最大75ms ちがう。±20ms・98% は同じ・2026-12-28)
+    const shiftOf=ms=>{let s=0;for(let i=0;i<40;i++){const next=warp.at((ms-s-grid.zeroMs)/step);if(Math.abs(next-s)<.01)return next;s=next;}return s;};
+    const on=notes.filter(note=>{const shift=shiftOf(note.timeMs);const k=(note.timeMs-shift-grid.zeroMs)/step;return Math.abs(k-Math.round(k))*step<=20;}).length;
     if(on/notes.length<.98)offGrid.push(`${songId} ${difficulty} ${(on/notes.length*100).toFixed(1)}%`);
   }
 }

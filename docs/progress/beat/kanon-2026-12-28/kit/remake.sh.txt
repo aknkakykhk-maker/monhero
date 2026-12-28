@@ -1,0 +1,6 @@
+# 作業フォルダの譜面 → 曲ファイル(2曲)。$1=k の作業 $2=s の作業
+cd /home/user/monhero; S=/tmp/claude-0/s/124780959259/scratchpad
+for p in "kanon_short $2" "kanon $1"; do set -- $p
+ (node tools/mode/chart-make-v2.js --track $1 --work $S/w/$2 --style pop --from review --install 2>&1 | tail -2; node tools/mode/rhythm-chart-v3-pipeline.js --track $1 --release --from-authoring > $S/rel.$1.txt 2>&1 || { echo "✗ $1"; tail -5 $S/rel.$1.txt; }) ; done
+for t in kanon kanon_short; do node tools/mode/rhythm-hell-mix.js --song $t --write > $S/hw.$t.txt 2>&1; done
+node tools/mode/rhythm-song-climax.js --write | tail -1; node tools/mode/rhythm-chart-level.js --write >/dev/null; node $S/collect2.js; for t in kanon kanon_short; do node $S/hm.js $t; done

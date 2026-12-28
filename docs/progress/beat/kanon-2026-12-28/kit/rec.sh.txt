@@ -1,0 +1,2 @@
+cd /home/user/monhero; S=/tmp/claude-0/s/124780959259/scratchpad; n=$1; shift
+node tools/mode/rhythm-chart-sample-video.js --fps 15 --w 360 --h 780 --lyrics --out $S/v/$n --name $n "$@" > $S/v/$n.log 2>&1; echo "exit $?" >> $S/v/$n.log

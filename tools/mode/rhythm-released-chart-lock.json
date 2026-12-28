@@ -606,6 +606,16 @@
   "sayonara_no_mae_ni/hard": "e0c2808cd30aaf63",
   "sayonara_no_mae_ni/expert": "b2e35ac518512d1d",
   "sayonara_no_mae_ni/master": "3efe80872bca3298",
+  "kanon/easy": "15ff48b36b47bed9",
+  "kanon/normal": "a880443add21306d",
+  "kanon/hard": "e704dfed0cedde32",
+  "kanon/expert": "53993138c4d7811a",
+  "kanon/master": "01c5e367a6b60027",
+  "kanon_short/easy": "454c3d9e911e2fc5",
+  "kanon_short/normal": "aacc57c377952b95",
+  "kanon_short/hard": "fd4d7019c2699493",
+  "kanon_short/expert": "d70d0b16816589dc",
+  "kanon_short/master": "adc4ad4a54311865",
   "mf_ichika_mix/hell": "737135b0eda78d00",
   "monster_hero/hell": "5e9db00bf41b8e59",
   "monster_hero_another/hell": "dac7946375245f98",
@@ -726,7 +736,9 @@
   "beyond_the_falling_sky/hell": "ba171c2d08f45adb",
   "heroes_horizon/hell": "7ca8d1f3582c715c",
   "burning_flower/hell": "a4aa43390a435536",
-  "sayonara_no_mae_ni/hell": "00ca16d3c68c1042"
+  "sayonara_no_mae_ni/hell": "00ca16d3c68c1042",
+  "kanon/hell": "c3e8de31fbce2b7c",
+  "kanon_short/hell": "9396fe1f4cec231b"
  },
  "history": [
   {
@@ -1965,6 +1977,24 @@
    "at": "2026-12-27 17:32",
    "reason": "3〜5回目の12曲の、音とのずれの直し。社長の OK 台帳「r1226-166 ビート部(曲のずれ直し3〜5回目の公開・社長 12/27 の選択): 12曲を公開する」",
    "changedCount": 72
+  },
+  {
+   "at": "2026-12-28 11:36",
+   "reason": "新曲 Kanon(原曲・short ver.)を公開",
+   "changed": [
+    "kanon/easy",
+    "kanon/normal",
+    "kanon/hard",
+    "kanon/expert",
+    "kanon/master",
+    "kanon_short/easy",
+    "kanon_short/normal",
+    "kanon_short/hard",
+    "kanon_short/expert",
+    "kanon_short/master",
+    "kanon/hell",
+    "kanon_short/hell"
+   ]
   }
  ]
 }

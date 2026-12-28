@@ -140,7 +140,8 @@ const audioFile=(()=>{const t=require('./rhythm-runtime-notes.js').RELEASED_TRAC
     const slideX=(n,t)=>{const lane=rhythmSlideExpectedLane(n,t),w=rhythmSlideWidthAt(n,t)/2,c=lane+.5,ry=rowOf(n,t).ry;
       return r.left+r.width*(rhythmProjectBoundary(c-w/2,ry)+rhythmProjectBoundary(c+w/2,ry))/2;};
     const step=()=>{const now=songNow();
-      for(const [tid,n] of slides){if(now>=n.endTimeMs){send('touchend',touch(tid,slideX(n,n.endTimeMs),rowOf(n,n.endTimeMs).py));slides.delete(tid);}else send('touchmove',touch(tid,slideX(n,now),rowOf(n,now).py));}
+      // 終わりを払うスライド(終点フリック)は、長押しと同じく終わりの少し前から上へ払う(2026-12-28 Kanon。離すだけだと MISS になっていた)
+      for(const [tid,n] of slides){if(n.endFlick&&now>=n.endTimeMs-30){slides.delete(tid);swipe(tid,slideX(n,n.endTimeMs),0,-1,0,rowOf(n,n.endTimeMs).py);}else if(now>=n.endTimeMs){send('touchend',touch(tid,slideX(n,n.endTimeMs),rowOf(n,n.endTimeMs).py));slides.delete(tid);}else send('touchmove',touch(tid,slideX(n,now),rowOf(n,now).py));}
       while(i<notes.length&&notes[i].timeMs<=now){const n=notes[i++];
         if(n.type==='SLIDE'){const tid=id++;send('touchstart',touch(tid,slideX(n,n.timeMs),rowOf(n,n.timeMs).py));slides.set(tid,n);continue;}
         if(!['TAP','HOLD','FLICK'].includes(n.type))continue;
