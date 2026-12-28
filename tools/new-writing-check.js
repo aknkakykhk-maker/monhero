@@ -3,14 +3,13 @@
 //   node tools/new-writing-check.js --self   … この検査が見つけられるかを、短い例で確かめるだけ(ふだんの実行でも先に回る)
 // 構文は Babel が通すので、check-syntax.js では気づけない。使った端末でだけ「その関数は無い」と止まる。
 // 使ってよい形: try の中 / 「有るか」を先に確かめた形(x.f ? x.f(…) : 代わり ・ x.f && x.f(…) ・ typeof x.f === 'function')/ x.f?.(…)
+// 表に無い roundRect(99)は、無い端末にだけ代わりを足してあるので、そのまま使ってよい(index.html のいちばん先・確かめは boot/round-rect-fallback-check.js)
 // 新しい書き方を足す時は、下の表に「名前: 使えるようになった Chrome の版」を足す
 'use strict';
 const fs = require('fs'), path = require('path'), parser = require('@babel/parser');
-const METHODS = { findLast: 97, findLastIndex: 97, toSorted: 110, toReversed: 110, toSpliced: 110, isWellFormed: 111, toWellFormed: 111, checkVisibility: 105, createConicGradient: 99, roundRect: 99, showPopover: 114, hidePopover: 114, togglePopover: 114, isSubsetOf: 122, isSupersetOf: 122, isDisjointFrom: 122, symmetricDifference: 122, startViewTransition: 111 };
+const METHODS = { findLast: 97, findLastIndex: 97, toSorted: 110, toReversed: 110, toSpliced: 110, isWellFormed: 111, toWellFormed: 111, checkVisibility: 105, createConicGradient: 99, showPopover: 114, hidePopover: 114, togglePopover: 114, isSubsetOf: 122, isSupersetOf: 122, isDisjointFrom: 122, symmetricDifference: 122, startViewTransition: 111 };
 const STATICS = { 'Object.groupBy': 117, 'Map.groupBy': 117, 'Promise.withResolvers': 119, 'Promise.try': 128, 'Array.fromAsync': 121, 'URL.canParse': 120, 'AbortSignal.timeout': 103, 'AbortSignal.any': 116, 'RegExp.escape': 136 };
 const GLOBALS = { structuredClone: 98 };
-// 検査を作った時(2026-12-28)から有った物。持ち主の部が直すまでの表で、増やさない。直したら、その行を消す(数が合わないと赤)
-const KNOWN = { 'data/bout-moves/ghost.js': 2, 'data/bout-moves/kyubi.js': 3, 'data/bout-moves/yggdrasil.js': 1, 'data/rhythm-list.js': 1, 'data/rhythm-mode.js': 1 }, KNOWN_WHAT = '.roundRect()';
 const HINT = new RegExp(`\\b(?:${[...Object.keys(METHODS), ...Object.keys(GLOBALS), ...Object.keys(STATICS).map((x) => x.split('.')[1])].join('|')})\\b|:has\\(|/[a-z]*v[a-z]*\\s*[.,;)]`);
 const SELECTOR = new Set(['querySelector', 'querySelectorAll', 'closest', 'matches']);
 const CALL = new Set(['CallExpression', 'OptionalCallExpression']), MEMBER = new Set(['MemberExpression', 'OptionalMemberExpression']);
@@ -47,8 +46,7 @@ if (!process.argv.includes('--self')) {
   const dir = path.resolve(__dirname, '../monster-hero'), list = (d, re) => fs.readdirSync(path.join(dir, d), { withFileTypes: true }).flatMap((x) => (x.isDirectory() ? list(`${d}/${x.name}`, re) : re.test(x.name) ? [`${d}/${x.name}`] : [])).sort();
   const parts = list('src/parts', /\.jsx$/), data = list('data', /\.js$/), files = [...parts, ...data, 'sw.js'];
   for (const f of files) { let l; try { const t = fs.readFileSync(path.join(dir, f), 'utf8'); l = f.startsWith('data/') && !HINT.test(t) ? [] : scan(t); /* データは大きいので、名前が出て来る物だけ読み解く */ } catch (e) { ng++; console.log(`NG: ${f} を読めない — ${e.message}`); continue; }
-    const old = l.filter((h) => h.what === KNOWN_WHAT).length, had = KNOWN[f] || 0; if (had && old === had) l = l.filter((h) => h.what !== KNOWN_WHAT); else if (old < had) { ng++; console.log(`NG: monster-hero/${f} の ${KNOWN_WHAT} が ${had} → ${old} か所に減った。この検査の表 KNOWN も直す`); }
     for (const h of l) { ng++; console.log(`NG: monster-hero/${f}:${h.line} ${h.what} は Chrome ${h.v} から。古い Android では止まる。前からある書き方にするか、「有るか」を確かめてから使う`); } }
-  if (parts.length < 100 || data.length < 20) { ng++; console.log(`NG: 部品が ${parts.length} 本・データが ${data.length} 本しか見つからない`); } else if (!ng) console.log(`OK: 部品 ${parts.length} 本・データ ${data.length} 本に、守りの無い新しい書き方は無い(前から有る ${Object.values(KNOWN).reduce((a, x) => a + x, 0)} か所は別)`);
+  if (parts.length < 100 || data.length < 20) { ng++; console.log(`NG: 部品が ${parts.length} 本・データが ${data.length} 本しか見つからない`); } else if (!ng) console.log(`OK: 部品 ${parts.length} 本・データ ${data.length} 本に、守りの無い新しい書き方は無い`);
 }
 console.log(ng ? `\nNG ${ng}件` : '\nすべてOK'); process.exit(ng ? 1 : 0);
