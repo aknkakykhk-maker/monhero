@@ -61,6 +61,10 @@
       "role": "ランキング詳細形式(RANKING_DETAIL_VERSION)、合体履歴、★・オーラなどの小部品、色ピッカー、音量スライダー"
     },
     {
+      "file": "17-newyear-omikuji-core.jsx",
+      "role": "お正月イベント2027のおみくじ: 期間・運勢の表・保存(mh_newyear_2027_v1)・いまの倍・ミッションの緩和"
+    },
+    {
       "file": "17-release-changelog-login-missions.jsx",
       "role": "公開フラグ、更新履歴の整形、一覧設定の正規化、ログインボーナス、助手の親密度、補償ギフト、キャンペーン、プレイ時間、ミッション定義",
       "pure": true
@@ -1739,6 +1743,10 @@
       "file": "82-card-share-core.jsx",
       "role": "MFバトルカードの登録デッキの戦い方(7つの向き・戦い方をきれいにする・賢さ・打ち方 cardSharePolicy)。95 から画面と保存を触らない部分を移した。大会の試合をサーバでも同じ打ち方で回すため",
       "pure": true
+    },
+    {
+      "file": "82-newyear-omikuji.jsx",
+      "role": "お正月イベント2027のお話とおみくじの画面・バフの表・HOMEの帯"
     },
     {
       "file": "82-card-event-bonus.jsx",

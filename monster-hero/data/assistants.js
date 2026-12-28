@@ -977,6 +977,39 @@ const assistantStandArt = (who, expression, outfit = '') => {
   const ex = assistantExpressionName(who, expression);
   return dir && ASSISTANT_STAND_EXPRESSIONS.includes(ex) ? assistantArtFile(`images/assistant/${dir}/${who.imagePrefix}_${ex}.png`) : null;
 };
+// ---------- 助手の身長(2026-12-28 社長 r1226-381: 高い順に えるびん → ソラシド → きゅうこ → あつ → きき → みゅあ → ももすけ) ----------
+// 頭のてっぺん〜足もとの高さ(耳・リボン・くせ毛・王冠は入れない)。2人以上が同じ画面に立つ所は、この高さで並べる。ドラは顔だけなので表に無い
+//   きゅうこ・あつは、目の高さの順もはっきりするように目安(915・875)から少し離してある(tools/boot/newyear-omikuji-core-check.js が順を見張る)
+const ASSISTANT_STATURE = Object.freeze({ erubin: 1010, sorashido: 955, kyuko: 920, atsu: 865, kiki: 825, mua: 775, momosuke: 730 });
+// 全身の絵の測り(服の絵のフォルダの名前ごと・原寸の画素)。w・h … 絵の大きさ / top … 頭のてっぺん / eye … 目 / foot … 足もと。ほかの服で使う時は、測ってここに足す
+//   cx … 両目の真ん中の左右の位置(無ければ絵の真ん中)/ by … 表情ごとの eye・foot・cx(社長 r1226-387)。書いていない表情は、その助手の基本の測り
+//   絵の大きさは基本の top〜foot だけで決める(表情で変えない)。表情の foot は、目の高さが基本とそろう位置。頭を下げている絵(あつの wink・angry、ももすけの excited、
+//   ソラシドの troubled・crying、えるびんの troubled・crying)だけは絵の足もとのままで、頭が下がって見える
+const ASSISTANT_FIGURE_MARKS = Object.freeze({
+  newyear: Object.freeze({
+    erubin: { w: 724, h: 2172, top: 28, eye: 185, foot: 2155, cx: 350,
+      by: { happy: { eye: 168, foot: 2138, cx: 327 }, wink: { eye: 184, foot: 2154, cx: 338 }, surprise: { eye: 196, foot: 2166, cx: 332 }, troubled: { eye: 270, foot: 2160, cx: 326 }, angry: { eye: 195, foot: 2165, cx: 346 }, crying: { eye: 256, foot: 2154, cx: 317 }, excited: { eye: 185, foot: 2155, cx: 351 } } },
+    sorashido: { w: 724, h: 2172, top: 73, eye: 262, foot: 2155, cx: 385,
+      by: { happy: { eye: 233, foot: 2126, cx: 380 }, wink: { eye: 250, foot: 2143, cx: 344 }, surprise: { eye: 264, foot: 2157, cx: 416 }, troubled: { eye: 325, foot: 2148, cx: 425 }, angry: { eye: 264, foot: 2157, cx: 382 }, crying: { eye: 309, foot: 2142, cx: 350 }, excited: { eye: 287, foot: 2180, cx: 370 } } },
+    kyuko: { w: 724, h: 2172, top: 42, eye: 280, foot: 2141, cx: 335,
+      by: { happy: { eye: 283, foot: 2144, cx: 301 }, wink: { eye: 287, foot: 2148, cx: 318 }, surprise: { eye: 292, foot: 2153, cx: 381 }, troubled: { eye: 314, foot: 2175, cx: 323 }, angry: { eye: 292, foot: 2153, cx: 323 }, crying: { eye: 305, foot: 2166, cx: 318 }, excited: { eye: 282, foot: 2143, cx: 356 } } },
+    atsu: { w: 724, h: 2172, top: 57, eye: 232, foot: 2145, cx: 345,
+      by: { happy: { eye: 237, foot: 2150, cx: 340 }, wink: { eye: 273, foot: 2119, cx: 356 }, surprise: { eye: 232, foot: 2145, cx: 347 }, troubled: { eye: 237, foot: 2150, cx: 357 }, angry: { eye: 303, foot: 2124, cx: 348 }, crying: { eye: 236, foot: 2149, cx: 347 }, excited: { eye: 233, foot: 2146, cx: 344 } } },
+    kiki: { w: 724, h: 2172, top: 257, eye: 458, foot: 2099, cx: 362,
+      by: { happy: { eye: 461, foot: 2102, cx: 363 }, wink: { eye: 456, foot: 2097, cx: 379 }, surprise: { eye: 455, foot: 2096, cx: 372 }, troubled: { eye: 480, foot: 2121, cx: 351 }, angry: { eye: 461, foot: 2102, cx: 363 }, crying: { eye: 465, foot: 2106, cx: 363 }, excited: { eye: 462, foot: 2103, cx: 365 } } },
+    mua: { w: 724, h: 2172, top: 367, eye: 540, foot: 2058, cx: 366,
+      by: { happy: { eye: 541, foot: 2059, cx: 367 }, wink: { eye: 542, foot: 2060, cx: 370 }, surprise: { eye: 540, foot: 2058, cx: 367 }, troubled: { eye: 551, foot: 2069, cx: 368 }, angry: { eye: 541, foot: 2059, cx: 366 }, crying: { eye: 575, foot: 2093, cx: 371 }, excited: { eye: 540, foot: 2058, cx: 366 } } },
+    momosuke: { w: 724, h: 2172, top: 92, eye: 350, foot: 2120, cx: 364,
+      by: { happy: { eye: 356, foot: 2126, cx: 378 }, wink: { eye: 354, foot: 2124, cx: 369 }, surprise: { eye: 348, foot: 2118, cx: 368 }, troubled: { eye: 370, foot: 2140, cx: 363 }, angry: { eye: 350, foot: 2120, cx: 365 }, crying: { eye: 363, foot: 2133, cx: 367 }, excited: { eye: 481, foot: 2095, cx: 384 } } },
+  }),
+});
+// 身長どおりに立たせる大きさ。{ height … 絵の全体の高さ / below … 足もとより下の余白 / eye … 足もとから目まで / cx … 顔の真ん中の左右の割合 }(単位は ASSISTANT_STATURE と同じ)。測っていない絵は null
+const assistantFigureBox = (id, outfit, expression = '') => {
+  const base = (ASSISTANT_FIGURE_MARKS[outfit] || {})[id], m = base && base.by && base.by[expression] ? { ...base, ...base.by[expression] } : base, tall = ASSISTANT_STATURE[id];
+  if (!m || !tall) return null;
+  const k = tall / (base.foot - base.top);
+  return { height: m.h * k, below: (m.h - m.foot) * k, eye: (m.foot - m.eye) * k, cx: Number.isFinite(m.cx) ? m.cx / m.w : 0.5 };
+};
 // いま着ている服の名前(服の絵のフォルダの名前。ふだんの服は '')
 const assistantWornOutfitName = (who) => {
   try { const c = who && typeof assistantCostumeWornFor === 'function' ? assistantCostumeWornFor(who.id) : null; return c && c.imageDir ? String(c.imageDir).split('/').pop() : ''; } catch (_) { return ''; }
@@ -19395,7 +19428,189 @@ const beatQuestStoryLines = (no, which) => {
 };
 // 話 no の台本を、回想で通して流せる1本にする(第1話は届いたソフトから・第10話は章末まで。地図の1行はふきだしなので入れない)
 const beatQuestStoryScript = (no) => beatQuestStoryLines(no, 'all');
+// ---------- お正月イベントのお話「みんなの初詣 ～おみくじ、どれが出る？～」(2026-12-28) ----------
+// 1/1 0:00〜1/8 3:59 に HOME で1回流れ、見終わる(飛ばす)とおみくじの画面(82-newyear-omikuji.jsx)へ続く。設計と全文は docs/progress/newyear-omikuji-2027/README.md
+//   replayOnly の行は回想だけ(本編では、おみくじを引いたあとの画面が NEWYEAR_2027_CLOSING を出す)
+//   wear … その助手の正月の服の絵がある時だけ出す行(無い間は出さない)
+// 「小吉」などの引いた運勢・「どの運勢でもごほうびは6つとも付く」は 82-newyear-omikuji.jsx の表と同じ。変える時は両方直す
+// 正月の服の絵がそろった助手(助手の id → 服の id)。一覧は data/breeder.js の NEWYEAR_COSTUME_EXPRESSIONS。無い助手はふだんの服で出る
+const NEWYEAR_2027_COSTUMES = Object.freeze(Object.fromEntries(Object.keys(typeof NEWYEAR_COSTUME_EXPRESSIONS !== 'undefined' ? NEWYEAR_COSTUME_EXPRESSIONS : {}).map(id => [id, `${id}_newyear_2027`])));
+const NEWYEAR_2027_CLOSING = Object.freeze([
+  { band:true, bg:'newyear_approach', prop:'tied', fxText:'おみくじを結んで、帰り道' },
+  { who:'kyuko',     e:'normal',   t:'お腹すいたねぇ。お雑煮、作ってあるよぉ。おもち、何個いる？' },
+  { who:'momosuke',  e:'excited',  t:'3個！！ ……あと、ドラちゃんのやつも♡' },
+  { who:'dra',       e:'troubled', t:'だから、飾るやつだって。……鏡開きの日になったら、みんなで分けような' },
+  { who:'erubin',    e:'happy',    t:'鏡開きまで、お正月の楽しみが続くんだね。いいなあ、それ笑' },
+  { who:'mua',       e:'excited',  t:'{name}、今年もいっしょに、いーっぱい遊ぼ！' },
+  { who:'kiki',      e:'happy',    t:'本年も、どうぞよろしくお願いいたしまつ♪♪' },
+]);
+const NEWYEAR_2027_STORY = [
+  // ---- 広場: 新年のあいさつ ----
+  { band:true, bg:'newyear_plaza', fxText:'元日の朝。広場に、うっすらと雪がつもっている' },
+  { who:'mua',       e:'excited',  t:'{name}、あけおめ〜！ ことよろ〜！ 初日の出、まぢできれいだったぢゃん！' },
+  { who:'kiki',      e:'happy',    t:'あけましておめでとうございまつ。今年も、よろしくお願いしまつ♪♪' },
+  { who:'momosuke',  e:'excited',  t:'あけおめ！！ ねえねえ、もも、今日かわいい？ かわいいって言って♡' },
+  { who:'atsu',      e:'happy',    t:'あけおめー！ それ、聞く前から答え決まってるじゃん笑' },
+  { who:'kyuko',     e:'normal',   t:'あけおめぇ。甘酒もらってきたよぉ。冷めないうちに飲も笑' },
+  { who:'sorashido', e:'happy',    t:'あけましておめでとうございます！ 今年の目標、もう帳面に48個書いてきました笑' },
+  { who:'momosuke',  e:'surprise', t:'多っ！！ 1週間に1個やっても、ほぼ1年かかるじゃん w' },
+  { who:'erubin',    e:'happy',    t:'おめでとう。こっちで迎えるお正月は、初めてなんだ。みんなと一緒で、うれしいな' },
+  { who:'dra',       e:'happy',    t:'おめでとう。今年も、おでの膝をよろしくな。……正座したら、もう鳴ったけど' },
+  { who:'mua',       e:'surprise', wear:'dra', t:'ってかドラケン、頭の上！ 鏡もち乗ってるぢゃん！' },
+  { who:'dra',       e:'wink',     wear:'dra', t:'縁起物だぞ。丸くて、つやつやしてて、二段重ね。……もちの話な。えへへ' },
+  { who:'kiki',      e:'normal',   wear:'dra', t:'そなのか。……さて、初詣、いきまつ' },
+  { who:'momosuke',  e:'wink',     wear:'dra', t:'ももはそのおもち、ずっと見てるけどね♡' },
+  { who:'dra',       e:'troubled', wear:'dra', t:'食うなよ？ これは、飾るやつだからな？' },
+  // ---- 参道 ----
+  { band:true, bg:'newyear_approach', fxText:'赤い鳥居の前。参道の雪が、朝日できらきら光っている' },
+  { who:'erubin',    e:'surprise', t:'わあ、大きな門だね。ここをくぐるのかな？' },
+  { who:'kiki',      e:'normal',   t:'鳥居でつ。くぐる前に、ぺこりと一礼しまつ。真ん中は神さまの通り道なので、端を歩きまつよ' },
+  { who:'erubin',    e:'normal',   t:'おけ、端っこだね。……あれ？' },
+  { band:true, fxText:'えるびんが歩くと、まわりの人たちが、さっと道をあけていく' },
+  { who:'momosuke',  e:'surprise', t:'まって、みんな道ゆずってる w ぜったい王様だと思われてるじゃん！' },
+  { who:'erubin',    e:'troubled', t:'ち、違うよ？ 俺、ふつうに並ぶからね？' },
+  { who:'atsu',      e:'wink',     t:'エルちゃんの後ろ、まじで歩きやすいんだけど笑' },
+  { who:'kyuko',     e:'happy',    t:'俺も後ろつこ〜。混んでる日の、いちばん賢い歩き方だねぇw' },
+  // ---- 拝殿 ----
+  { band:true, fxText:'拝殿の前。みんなで横に並んで、手を合わせる' },
+  { who:'kiki',      e:'normal',   t:'2回おじぎ、2回手をたたいて、お願いをして、最後にもう1回おじぎでつ' },
+  { band:true, fxText:'ぺこり、ぺこり。……パン、パン！' },
+  { who:'mua',       e:'happy',    t:'（今年も、みんながいーっぱい笑えますように！）' },
+  { who:'kiki',      e:'happy',    t:'（今年も、みんなの足が冷えませんように）' },
+  { who:'momosuke',  e:'happy',    t:'（かわいいものに、いーっぱい会えますように♡）' },
+  { who:'dra',       e:'normal',   t:'（膝が、あと1年もちますように）' },
+  { who:'mua',       e:'surprise', t:'ドラケン、声に出てるよｗ' },
+  { who:'atsu',      e:'normal',   t:'俺は、あいさつだけにしといた。願い事は、自分で叶えるほうが面白いじゃん！' },
+  { who:'kyuko',     e:'surprise', t:'かっこいいねぇ。俺、「二度寝が長く続きますように」って頼んじゃったよぉw' },
+  { who:'sorashido', e:'normal',   t:'自分は48個ぜんぶお願いしているので、まだ途中です！' },
+  { who:'mua',       e:'troubled', t:'後ろ、並んでるから！ 1個にしぼろ、1個！' },
+  // ---- おみくじ ----
+  { band:true, bg:'newyear_omikuji', fxText:'おみくじの台の前。からから、と、木の音がする' },
+  { who:'mua',       e:'excited',  t:'来た来た、おみくじ！ これ引かなきゃ、1年始まんないっしょ！' },
+  { who:'kiki',      e:'normal',   t:'箱を振って、出てきた棒の紙をもらいまつ。引くのは、1人1回だけでつよ' },
+  { who:'momosuke',  e:'excited',  t:'ももから！！ せーのっ！' },
+  { band:true, se:'trainingDice', fxText:'からから……ころん。' },
+  { who:'momosuke',  e:'excited',  t:'大吉！！ まって、いちばん上じゃん！！ かわいいは正義♡' },
+  { who:'atsu',      e:'happy',    t:'いいね、ツイてるじゃん。じゃ、次は俺！ ……吉。まだ上があるって、燃えるわ笑' },
+  { who:'erubin',    e:'surprise', t:'俺もいいかな。……あ、あっくんと同じ、吉だよ' },
+  { who:'atsu',      e:'wink',     t:'おそろいじゃん。エルちゃん、今年は俺とパーティ組も！' },
+  { who:'kiki',      e:'normal',   t:'では、私が。……中吉でつ。『力押しは、ほどほどに』って書いてありまつ' },
+  { who:'mua',       e:'happy',    t:'ひめちん、神さまに読まれてるｗ' },
+  { who:'kiki',      e:'troubled', t:'……ほどほどに、押し切りまつ ( ˘ω˘)9グッ!' },
+  { who:'kyuko',     e:'normal',   t:'ほい。……小吉。『果報は寝て待て』だって。俺はもう始めてるよぉ笑' },
+  { who:'sorashido', e:'excited',  t:'自分の番ですね。振る角度と棒の数から計算すると、9割は大吉です！' },
+  { band:true, se:'trainingDice', fxText:'からから……ころん。' },
+  { who:'sorashido', e:'surprise', t:'・・・末吉ですね' },
+  { who:'momosuke',  e:'happy',    t:'ソラちゃんの「9割」、今年もさっそくはずれた w' },
+  { who:'sorashido', e:'happy',    t:'でも、末に吉と書いて末吉ですよ。これから伸びるって意味です！ なんくるないさ〜笑' },
+  { who:'mua',       e:'excited',  t:'次、あたし！ ぜったいいいの引く！ えいっ！' },
+  { who:'mua',       e:'crying',   t:'……凶。えっ、うそ、まぢ？ 今の、練習ってことにしていい？' },
+  { who:'kiki',      e:'normal',   t:'みゅあちん、1人1回でつ' },
+  { who:'mua',       e:'troubled', t:'ひめちん、そこは厳しいんだ……(´;ω;`)' },
+  { who:'erubin',    e:'happy',    t:'結んで帰れば大丈夫だよ。さっき、並んでるときに教えてもらったんだ' },
+  { who:'dra',       e:'normal',   t:'ふむ。じゃあ、おでの番だな。みゅあより下は、そうそう出ないだろ' },
+  { band:true, se:'trainingDice', fxText:'からから……ころん。' },
+  { who:'dra',       e:'surprise', t:'……大凶。『頭の上に、気をつけよ』' },
+  { band:true, wear:'dra', fxText:'みんながいっせいに、ドラの頭の上の鏡もちを見た' },
+  { who:'momosuke',  e:'wink',     wear:'dra', t:'……え、ももはなにもしてないよ？ まだ♡' },
+  { who:'dra',       e:'troubled', wear:'dra', t:'「まだ」って言ったな！？' },
+  { who:'atsu',      e:'happy',    t:'ドラちゃん、いちばん下ってことは、あとは上がるだけじゃん！' },
+  { who:'dra',       e:'happy',    t:'……たしかに。よし、今年のおでは上がるぞ。膝以外はな。えへへ' },
+  // ---- {name}の番 ----
+  { who:'kiki',      e:'happy',    t:'さて。最後は、{name}の番でつ' },
+  { who:'sorashido', e:'normal',   t:'どの運勢が出ても、お正月のバフは6つとも付きますよ。運勢で変わるのは、強さだけです' },
+  { who:'mua',       e:'happy',    t:'凶でも、ちゃーんともらえるやつ！ だから、気楽にいこ！' },
+  { band:true, replayOnly:true, fxText:'からから……ころん。みんなに見守られて、最後の1本が出てきた' },
+  ...NEWYEAR_2027_CLOSING.map(l => ({ ...l, replayOnly:true })),
+].filter(l => !l.wear || NEWYEAR_2027_COSTUMES[l.wear]);
+const NEWYEAR_2027_STORY_CALLS = { mua: 'ドラケン／ひめちん', kiki: 'みゅあちん', momosuke: 'ドラちゃん／ソラちゃん', atsu: 'エルちゃん／ドラちゃん', dra: 'みゅあ', erubin: 'あっくん' };
+// おみくじの画面の台詞。引く前の選び方2つ(飾り。結果には関係しない・約束の文も書かない)と、運勢ごとの紙の文・助手の一言
+const NEWYEAR_2027_CHOICES = Object.freeze([
+  Object.freeze({ who:'mua', e:'excited', t:'おみくじ箱、はい！ {name}は、どうやって振る？', options: Object.freeze([
+    Object.freeze({ label:'思いっきり振る', who:'atsu', e:'excited', t:'いいね、その勢い！ 箱のほうがびびってるよ笑' }),
+    Object.freeze({ label:'そっと振る', who:'kiki', e:'happy', t:'ていねいでつね。木の音が、きれいでつ♪♪' }),
+    Object.freeze({ label:'みんなで振る', who:'momosuke', e:'excited', t:'まかせて！！ せーので、いくよー♡' }),
+  ]) }),
+  Object.freeze({ who:'erubin', e:'surprise', t:'棒の先が、3本見えてきたよ。どれにする？', options: Object.freeze([
+    Object.freeze({ label:'いちばん手前', who:'sorashido', e:'happy', t:'迷わないですねー！ その決断力、見習います笑' }),
+    Object.freeze({ label:'いちばん奥', who:'kyuko', e:'happy', t:'通だねぇ。俺も、奥から取るタイプw' }),
+    Object.freeze({ label:'目が合った1本', who:'dra', e:'surprise', t:'棒と目が合うのか……？ おでは、まだその境地にいないわ' }),
+  ]) }),
+]);
+const NEWYEAR_2027_RESULTS = Object.freeze({
+  daikyo: Object.freeze({ word:'どん底は、いちばん高く跳べる場所', lines: Object.freeze([
+    { who:'dra', e:'excited', t:'仲間だ！！ おで、今日でいちばんうれしいぞ。……いや、喜んじゃだめか' },
+    { who:'mua', e:'happy', t:'だいじょーぶ、バフは6つともちゃんと付いてるよ！ いっしょに結んでこ！' }]) }),
+  kyo: Object.freeze({ word:'くもり空の上は、いつも晴れ', lines: Object.freeze([
+    { who:'mua', e:'surprise', t:'あたしとおそろいぢゃん！！ ね、凶どうしで写真撮ろ！' },
+    { who:'kiki', e:'happy', t:'ふたりとも、結ぶの手伝いまつね' }]) }),
+  suekichi: Object.freeze({ word:'のんびり芽を出す、春の草', lines: Object.freeze([
+    { who:'sorashido', e:'excited', t:'末吉どうしですね！ 計算では、伸びしろがあと9割あります笑' },
+    { who:'momosuke', e:'wink', t:'その「9割」、信じていいやつ？ w' }]) }),
+  shokichi: Object.freeze({ word:'小さな一歩も、続けば遠くまで', lines: Object.freeze([
+    { who:'kyuko', e:'happy', t:'俺と同じ小吉だぁ。ちょうどいいんだよねぇ、これが笑' },
+    { who:'erubin', e:'happy', t:'うん。あせらず、ゆっくりいこうね' }]) }),
+  chukichi: Object.freeze({ word:'ほどよく進み、ほどよく休む', lines: Object.freeze([
+    { who:'kiki', e:'happy', t:'私とおそろいでつ♪♪ いっしょに、ほどほどに押し切りましょう' },
+    { who:'atsu', e:'surprise', t:'ほどほどに押し切るって、どっちなの笑' }]) }),
+  kichi: Object.freeze({ word:'となりに友あり、道は明るい', lines: Object.freeze([
+    { who:'atsu', e:'excited', t:'俺とエルちゃんと同じ、吉！ これで3人パーティじゃん！' },
+    { who:'erubin', e:'happy', t:'いいね。前は、あっくんにまかせるよ笑' }]) }),
+  daikichi: Object.freeze({ word:'よき年は、よき仲間とともに', lines: Object.freeze([
+    { who:'momosuke', e:'excited', t:'大吉！！ ももとおそろいじゃん！！ えらい！ すごい！ かわいい！！' },
+    { who:'dra', e:'surprise', t:'まぶしいな……。大凶のおでから見たら、もう初日の出だわ' }]) }),
+});
+// プレイヤーが引くおみくじの紙 21番(社長 r1226-391・全文は docs/progress/newyear-omikuji-2027/OMIKUJI21.md)。運勢ごとに3枚。番号と運勢の組は 17-newyear-omikuji-core.jsx の newyearPaperNos と同じ
+//   poem … 五・七・五・七・七({漢字|ふりがな})/ mean … 歌の意味 / items … 下の10項目の一言(並びは NEWYEAR_2027_PAPER_ITEMS)
+const NEWYEAR_2027_SHRINE = 'モンヒロ神社';
+const NEWYEAR_2027_PAPER_ITEMS = Object.freeze(['願い事', '待ち人', '失せ物', '勝負', '音楽', 'カード', '旅', '学び', '健康', '仲間']);
+const NEWYEAR_2027_PAPERS = Object.freeze({
+  1: Object.freeze({ fortune: 'daikichi', poem: ['初日の出', 'みんなで見れば', 'あたたかく', '笑う声まで', '空にひろがる'], mean: 'よき年は、よき仲間とともに。うれしいことは、分けるほど大きくなるものです。',
+    items: ['声に出せば、追い風あり', 'おみやげを持って来そう', 'さっき見た所に、もう一度', 'のびのびと', '心のままに', '引いた一枚を信じよ', '回り道にも宝あり', '好きな事から伸びる', '笑って、よく眠れ', '喜びを分けよ'] }),
+  8: Object.freeze({ fortune: 'daikichi', poem: ['{梅が枝|うめがえ}に', '小鳥あつまる', '朝の庭', '歌わぬものは', '一羽もおらず'], mean: '楽しそうな所には、自然とみんなが集まるもの。今年は、最初の一声を自分から。',
+    items: ['大きく書いて、壁に貼れ', '歌えば、ひょっこり', 'ポケットを全部見よ', '最初の一手は大胆に', 'サビは、みんなで', '推しの一枚を主役に', 'おやつは多めに', '人に教えて身につけよ', '朝の伸びで、気分も上々', '「おはよう」は自分から'] }),
+  15: Object.freeze({ fortune: 'daikichi', poem: ['風を受け', '{凧|たこ}はどこまで', 'のぼるやら', '糸を持つ手に', '春が伝わる'], mean: '勢いに乗ってよい時です。糸を持つ手も、いっしょに楽しみましょう。',
+    items: ['風のある日に動け', '手をふれば気づく', '掃除のついでに探せ', '勢いよし、深呼吸もよし', '一つ上の難しさに挑め', '並べて眺める日も吉', '遠くの景色が呼んでいる', '「なぜ」を三回たずねよ', '外の風にあたれ', '糸の先をまかせてみよ'] }),
+  2: Object.freeze({ fortune: 'kichi', poem: ['雪道に', 'ならぶ足あと', 'ふりむけば', 'いつのまにやら', 'にぎやかになり'], mean: 'となりに友あり、道は明るい。ひとりで歩いたつもりでも、足あとは増えているものです。',
+    items: ['ふたりで願えば心強い', 'もう近くまで来ているかも', '友にたずねよ', '胸をはって進め', '声を合わせよ', '組み合わせに妙あり', '話しながら歩けば近い', 'となりの席に先生あり', '湯ぶねで十まで数えよ', '背中をまかせよ'] }),
+  9: Object.freeze({ fortune: 'kichi', poem: ['朝霧の', '晴れて見えたる', '{峠|とうげ}道', '思ったよりも', 'ゆるい坂なり'], mean: '心配ごとは、近くで見ると、それほどでもないもの。まずは一歩、近づいてみましょう。',
+    items: ['まず半分、そこから半分', '約束の五分前が吉', 'くつ箱の上があやしい', '相手をよく見て、ひと呼吸', 'ゆっくりの曲に発見あり', '手札の整理から始めよ', '地図は大きく広げよ', '一行読めば、二行目も来る', '階段は鼻歌まじりに', '「ありがとう」を多めに'] }),
+  16: Object.freeze({ fortune: 'kichi', poem: ['松の葉に', '積もった雪が', 'ひとつ解け', 'ぽとりと鳴って', 'みなを笑わす'], mean: '小さな楽しみが、まわりまで明るくします。思いついたことは、口に出してみましょう。',
+    items: ['笑って待つ者に福', '雪の音とともに', '頭の上を確かめよ', 'ひらめいたら、すぐ動け', '足で拍子を取れ', 'ふと目が合った一枚に縁', '寄り道の団子がうまい', 'まちがいに印をつけよ', 'あたたかい汁物を一杯', 'くだらない話ほど大事'] }),
+  3: Object.freeze({ fortune: 'chukichi', poem: ['坂道で', 'ひと休みする', '茶屋のいす', '登る力は', 'ここからもらう'], mean: 'ほどよく進み、ほどよく休む。休んだ分だけ、次の一歩が軽くなります。',
+    items: ['ふたつより、まずひとつ', 'お茶が冷める前に', '座った所の下を見よ', '力はほどほどに', '新しい曲に会え', '強いカードは、とっておけ', '休む場所から決めよ', '十五分やって、五分休め', '寝る子は育つ、大人も寝よ', '歩幅を合わせよ'] }),
+  10: Object.freeze({ fortune: 'chukichi', poem: ['船出には', '少しの風が', 'ちょうどよい', '{帆|ほ}を張るひもを', 'きゅっと結んで'], mean: '全力でなくても、船は進みます。準備をひとつ整えたら、あとは風と相談を。',
+    items: ['風向きを見て、かじを取れ', '便りを先に出してみよ', 'かばんの底に沈んでいる', '前半は静かに、後半は大胆に', '前奏から、もう楽しめ', 'ためして並べ替えよ', '荷物は軽く、心も軽く', '自分の字で書き残せ', '水をひと口、こまめに', '役割を分ければ速い'] }),
+  17: Object.freeze({ fortune: 'chukichi', poem: ['鍋のふた', '開けては閉じて', '待つ夕べ', '煮えるまでには', '腹もへるなり'], mean: '待つ時間も、楽しみのうち。何度ものぞきたくなるのは、好きな証拠です。',
+    items: ['煮込むほど味が出る', 'ごはんの匂いに誘われて', '台所に手がかり', 'あせらず、火加減を見よ', '好きな曲は、おかわりせよ', '次の一枚を楽しみに待て', '名物を一つ味わえ', '基本のだしを大切に', 'よくかんで食べよ', '鍋は大勢がうまい'] }),
+  4: Object.freeze({ fortune: 'shokichi', poem: ['雪だるま', '小さな玉を', '転がせば', '庭の向こうで', '見上げるほどに'], mean: '小さな一歩も、続けば遠くまで。今日の一回が、あとで大きな玉になります。',
+    items: ['小さく始めて、大きく育てよ', 'ゆっくり歩いて来る', 'いつもの場所の、となり', 'いつもどおりに', 'ひと口ずつ味わえ', '一枚ずつ集めるが楽し', 'となりの町まででも旅', '一日一つで三百六十五', '五分だけ散歩を', 'お茶に誘え'] }),
+  11: Object.freeze({ fortune: 'shokichi', poem: ['湯のみから', '立ちのぼる湯気', 'ながめつつ', '今日の予定は', 'お茶のあとから'], mean: '果報は寝て待て。急がない日があるから、動く日が楽しくなります。',
+    items: ['寝て待つも作戦のうち', '昼寝から覚めたころに', '布団の中をさぐれ', 'まばたき一つ、落ち着いて', '静かな曲で一息', '持っているだけでも嬉しい', '行って帰って、お茶を飲む', '湯気が消えるまで集中せよ', '二度寝は一回まで', 'だまって隣にいるも仲良し'] }),
+  18: Object.freeze({ fortune: 'shokichi', poem: ['日だまりに', '猫がゆずった', '半分の', '席は小さく', 'されどあたたか'], mean: 'ささやかでも、うれしいものはうれしい。もらった半分は、また誰かと半分に。',
+    items: ['日なたに置いて育てよ', '足音は小さい、耳をすませ', '猫の下かもしれぬ', '半歩ゆずって、一歩進め', '鼻歌でも立派な一曲', '地味な一枚に助けられる', '近道より、日なたの道', '「わからない」と言えたら吉', '首もとを温めよ', '席をつめれば、もう一人'] }),
+  5: Object.freeze({ fortune: 'suekichi', poem: ['土の下', 'まだ眠そうな', '草の芽が', '春のうわさを', '聞いて伸びする'], mean: 'のんびり芽を出す、春の草。見えない所で、ちゃんと育っています。',
+    items: ['水やりを忘れずに', '春風といっしょに', '忘れたころに顔を出す', '育てて待て', '続けるが近道', 'のちに光る一枚もあり', '準備をしてから出かけよ', '根っこから育てよ', '日の光をあびよ', '長いつきあい'] }),
+  12: Object.freeze({ fortune: 'suekichi', poem: ['急ぐほど', 'からむ毛糸を', 'ほどくうち', '窓の外には', '星が出ており'], mean: 'あわてるほど、からまるもの。ゆっくりほどいた時間は、むだになりません。',
+    items: ['一本ずつほどいていけ', '道が混んでいるだけ', 'ひと休みして、もう一度', '急がぬ者がよく見える', 'ゆっくりの所から練習を', 'からまったら組み直せ', '時間にゆとりを持て', '昨日の続きを一ページ', '肩をぐるりと回せ', '「手伝って」と言ってよし'] }),
+  19: Object.freeze({ fortune: 'suekichi', poem: ['すごろくの', '振り出しにまた', '戻れども', '道の景色は', '前より楽し'], mean: '二度目の道は、前よりよく見えるもの。戻った分も、ちゃんと進んでいます。',
+    items: ['振り出しからが本番', '一回休みの最中かも', '来た道を三歩もどれ', '負けても、もう一番', '苦手な所ほど口ずさめ', '出た目より、次の一手', '一マスずつでも前へ', 'やり直しは上達のしるし', '夜ふかしの次は一回休み', '順番を待つ間も楽しめ'] }),
+  6: Object.freeze({ fortune: 'kyo', poem: ['傘の下', '雨の音さえ', '歌にして', '雲の上には', 'いつも青空'], mean: 'くもり空の上は、いつも晴れ。やむまでの間は、歌って待ちましょう。',
+    items: ['雨やどりの間に練り直せ', '傘を持って迎えに行け', '今日はやめて、明日探せ', 'あわてず一手ずつ', '得意な曲から', '悪い手札も、顔に出すな', '折りたたみ傘を入れよ', 'くもりの日は読書びより', 'ぬれたら、すぐ着がえよ', '笑えば軽くなる'] }),
+  13: Object.freeze({ fortune: 'kyo', poem: ['手袋を', '片方なくし', '帰る道', 'つないだ手だけ', '寒くなかった'], mean: '足りない物があっても、分け合えば平気。困った時は、早めに声をかけましょう。',
+    items: ['半分こなら、荷も軽い', 'こちらから会いに行け', '片方が、もう片方を知る', 'ひとりで抱えこまぬこと', '二人で聴けば倍楽しい', '足りないカードは工夫で補え', '手袋の予備を持て', '「もう一回教えて」が早い', '指先から温めよ', '手を貸せば、手が返る'] }),
+  20: Object.freeze({ fortune: 'kyo', poem: ['もちを焼き', '目をはなしたら', '黒い山', 'けずって食べて', 'それも笑って'], mean: '失敗は、あとで話すと笑い話になるもの。次は、網の前で待ちましょう。',
+    items: ['目をはなさず、見守れ', '匂いに気づいて走って来る', '食べたのは自分かも', '「あと一分」の欲を出すな', 'つまずいても最後まで', '切り札は、焦げる前に使え', '火の元を見てから出よ', '失敗こそ、よい話のたね', 'もちは小さく切って食べよ', '笑い話を持ち寄れ'] }),
+  7: Object.freeze({ fortune: 'daikyo', poem: ['深々と', 'しゃがんだかえる', '空を見て', '次のひと跳び', '雲に手をふる'], mean: 'どん底は、いちばん高く跳べる場所。しゃがんだ分だけ、足に力がたまっています。',
+    items: ['低くかまえて、高く跳べ', 'いちばん下で手をふっている', 'しゃがめば見える', '守りを大事に', '休む日も曲のうち', 'ここからの逆転を楽しめ', '頭の上に気をつけて行け', '底を知る者、足場かたし', 'ひざをいたわれ', 'となりを見よ'] }),
+  14: Object.freeze({ fortune: 'daikyo', poem: ['ころんでも', '雪の上なら', '人のかた', '笑って撮れば', '家の宝に'], mean: 'ころんだ跡も、写真に撮れば思い出です。まずは、雪をはらって立ち上がりましょう。',
+    items: ['七回ころんだら、八回お茶', '笑い声をたどって来る', '雪が解ければ顔を出す', 'ころび方も芸のうち', '音がずれても踊り切れ', '負けた時こそカードを見直せ', 'すべらぬ靴を選べ', 'できない所に花丸を', '温かくして、早めに休め', '起こしてくれる手を取れ'] }),
+  21: Object.freeze({ fortune: 'daikyo', poem: ['迷い道', '地図をさかさに', '見ていたと', '気づいて友と', '笑う夕暮れ'], mean: '迷った道も、いっしょなら楽しい道。地図をくるりと回せば、もう帰り道です。',
+    items: ['さかさに見れば、すぐ近く', '同じ所で迷っている', '地図といっしょに持っている', '作戦会議からやり直せ', '知らない曲に飛びこめ', '裏返しになっていないか見よ', '迷ったら、人に聞け', '遠回りした分、物知り', '歩いた日は足を休めよ', '迷子も、みんななら探検'] }),
+});
 const EVENT_REPLAYS = [
+  // お正月イベント(2027-01-01 0:00〜1/8 3:59)。見た印は mh_rhythm_event_story_v1 の id。服は絵がそろった助手だけ正月の服(82-newyear-omikuji.jsx の newyearWearsNow)
+  { id: 'newyear_2027', date: '2027-01-01 00:00', title: 'みんなの初詣 ～おみくじ、どれが出る？～', script: NEWYEAR_2027_STORY, calls: NEWYEAR_2027_STORY_CALLS, costumes: NEWYEAR_2027_COSTUMES, unlockedKey: 'newyear2027Seen', releaseFlag: 'newyearOmikuji', group: 'newyear' },
   // クリスマスのイベント「聖夜の名探偵」序章(2026-11-27 13:00 から・台帳 r1126-013・r1126-060 で前倒し)。イベントページの「物語」タブから読む。回想には、読んだあとに並ぶ(xmasStory00Seen)
   { id: 'xmas_story_00', date: '2026-11-27 13:00', title: '聖夜の名探偵 序章 ～届いたゲーム～', script: XMAS_STORY_00, calls: XMAS_STORY_CALLS, unlockedKey: 'xmasStory00Seen', costumes: XMAS_STORY_COSTUMES, releaseFlag: 'xmasStoryPrologue', group: 'xmas' },
   // クリスマスのレイド「もうひとつの聖夜」(r1126-026)。導入=レイド開始 / 第1〜5話=段階(咎・戒・罰・断罪・煉獄)を倒したあと / 終章=期間終了後(煉獄まで倒せたかで2本)。
