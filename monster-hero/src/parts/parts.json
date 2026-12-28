@@ -61,6 +61,10 @@
       "role": "ランキング詳細形式(RANKING_DETAIL_VERSION)、合体履歴、★・オーラなどの小部品、色ピッカー、音量スライダー"
     },
     {
+      "file": "17-newyear-omikuji-core.jsx",
+      "role": "お正月イベント2027のおみくじ: 期間・運勢の表・保存(mh_newyear_2027_v1)・いまの倍・ミッションの緩和"
+    },
+    {
       "file": "17-release-changelog-login-missions.jsx",
       "role": "公開フラグ、更新履歴の整形、一覧設定の正規化、ログインボーナス、助手の親密度、補償ギフト、キャンペーン、プレイ時間、ミッション定義",
       "pure": true

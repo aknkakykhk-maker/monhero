@@ -19395,7 +19395,139 @@ const beatQuestStoryLines = (no, which) => {
 };
 // 話 no の台本を、回想で通して流せる1本にする(第1話は届いたソフトから・第10話は章末まで。地図の1行はふきだしなので入れない)
 const beatQuestStoryScript = (no) => beatQuestStoryLines(no, 'all');
+// ---------- お正月イベントのお話「みんなの初詣 ～おみくじ、どれが出る？～」(2026-12-28) ----------
+// 1/1 0:00〜1/8 3:59 に HOME で1回流れ、見終わる(飛ばす)とおみくじの画面(82-newyear-omikuji.jsx)へ続く。設計と全文は docs/progress/newyear-omikuji-2027/README.md
+//   replayOnly の行は回想だけ(本編では、おみくじを引いたあとの画面が NEWYEAR_2027_CLOSING を出す)
+//   wear … その助手の正月の服の絵がある時だけ出す行(無い間は出さない)
+// 「小吉」などの引いた運勢・「どの運勢でもごほうびは6つとも付く」は 82-newyear-omikuji.jsx の表と同じ。変える時は両方直す
+const NEWYEAR_2027_CLOSING = Object.freeze([
+  { band:true, bg:'newyear_approach', fxText:'おみくじを結んで、帰り道' },
+  { who:'kyuko',     e:'normal',   t:'お腹すいたねぇ。お雑煮、作ってあるよぉ。おもち、何個いる？' },
+  { who:'momosuke',  e:'excited',  t:'3個！！ ……あと、ドラちゃんのやつも♡' },
+  { who:'dra',       e:'troubled', t:'だから、飾るやつだって。……鏡開きの日になったら、みんなで分けような' },
+  { who:'erubin',    e:'happy',    t:'鏡開きまで、お正月の楽しみが続くんだね。いいなあ、それ笑' },
+  { who:'mua',       e:'excited',  t:'{name}、今年もいっしょに、いーっぱい遊ぼ！' },
+  { who:'kiki',      e:'happy',    t:'本年も、どうぞよろしくお願いいたしまつ♪♪' },
+]);
+const NEWYEAR_2027_STORY = [
+  // ---- 広場: 新年のあいさつ ----
+  { band:true, bg:'newyear_plaza', fxText:'元日の朝。広場に、うっすらと雪がつもっている' },
+  { who:'mua',       e:'excited',  t:'{name}、あけおめ〜！ ことよろ〜！ 初日の出、まぢできれいだったぢゃん！' },
+  { who:'kiki',      e:'happy',    t:'あけましておめでとうございまつ。今年も、よろしくお願いしまつ♪♪' },
+  { who:'momosuke',  e:'excited',  t:'あけおめ！！ ねえねえ、もも、今日かわいい？ かわいいって言って♡' },
+  { who:'atsu',      e:'happy',    t:'あけおめー！ それ、聞く前から答え決まってるじゃん笑' },
+  { who:'kyuko',     e:'normal',   t:'あけおめぇ。甘酒もらってきたよぉ。冷めないうちに飲も笑' },
+  { who:'sorashido', e:'happy',    t:'あけましておめでとうございます！ 今年の目標、もう帳面に48個書いてきました笑' },
+  { who:'momosuke',  e:'surprise', t:'多っ！！ 1週間に1個やっても、ほぼ1年かかるじゃん w' },
+  { who:'erubin',    e:'happy',    t:'おめでとう。こっちで迎えるお正月は、初めてなんだ。みんなと一緒で、うれしいな' },
+  { who:'dra',       e:'happy',    t:'おめでとう。今年も、おでの膝をよろしくな。……正座したら、もう鳴ったけど' },
+  { who:'mua',       e:'surprise', wear:'dra', t:'ってかドラケン、頭の上！ 鏡もち乗ってるぢゃん！' },
+  { who:'dra',       e:'wink',     wear:'dra', t:'縁起物だぞ。丸くて、つやつやで、重なってる。……もちの話な。えへへ' },
+  { who:'kiki',      e:'normal',   wear:'dra', t:'そなのか。……さて、初詣、いきまつ' },
+  { who:'momosuke',  e:'wink',     wear:'dra', t:'ももはそのおもち、ずっと見てるけどね♡' },
+  { who:'dra',       e:'troubled', wear:'dra', t:'食うなよ？ これは、飾るやつだからな？' },
+  // ---- 参道 ----
+  { band:true, bg:'newyear_approach', fxText:'赤い鳥居の前。参道の雪が、朝日できらきら光っている' },
+  { who:'erubin',    e:'surprise', t:'わあ、大きな門だね。ここをくぐるのかな？' },
+  { who:'kiki',      e:'normal',   t:'鳥居でつ。くぐる前に、ぺこりと一礼しまつ。真ん中は神さまの通り道なので、端を歩きまつよ' },
+  { who:'erubin',    e:'normal',   t:'おけ、端っこだね。……あれ？' },
+  { band:true, fxText:'えるびんが歩くと、まわりの人たちが、さっと道をあけていく' },
+  { who:'momosuke',  e:'surprise', t:'まって、みんな道ゆずってる w ぜったい王様だと思われてるじゃん！' },
+  { who:'erubin',    e:'troubled', t:'ち、違うよ？ 俺、ふつうに並ぶからね？' },
+  { who:'atsu',      e:'wink',     t:'エルちゃんの後ろ、まじで歩きやすいんだけど笑' },
+  { who:'kyuko',     e:'happy',    t:'俺も後ろつこ〜。混んでる日の、いちばん賢い歩き方だねぇw' },
+  // ---- 拝殿 ----
+  { band:true, fxText:'拝殿の前。みんなで横に並んで、手を合わせる' },
+  { who:'kiki',      e:'normal',   t:'2回おじぎ、2回手をたたいて、お願いをして、最後にもう1回おじぎでつ' },
+  { band:true, fxText:'ぺこり、ぺこり。……パン、パン！' },
+  { who:'mua',       e:'happy',    t:'（今年も、みんながいーっぱい笑えますように！）' },
+  { who:'kiki',      e:'happy',    t:'（今年も、みんなの足もとが、あたたかくありますように）' },
+  { who:'momosuke',  e:'happy',    t:'（かわいいものに、いーっぱい会えますように♡）' },
+  { who:'dra',       e:'normal',   t:'（膝が、あと1年もちますように）' },
+  { who:'mua',       e:'surprise', t:'ドラケン、声に出てるよｗ' },
+  { who:'atsu',      e:'normal',   t:'俺は、あいさつだけにしといた。願い事は、自分で叶えるほうが面白いじゃん！' },
+  { who:'kyuko',     e:'surprise', t:'かっこいいねぇ。俺、「二度寝が長く続きますように」って頼んじゃったよぉw' },
+  { who:'sorashido', e:'normal',   t:'自分は48個ぜんぶお願いしているので、まだ途中です！' },
+  { who:'mua',       e:'troubled', t:'後ろ、並んでるから！ 1個にしぼろ、1個！' },
+  // ---- おみくじ ----
+  { band:true, bg:'newyear_omikuji', fxText:'おみくじの台の前。からから、と、木の音がする' },
+  { who:'mua',       e:'excited',  t:'来た来た、おみくじ！ これ引かなきゃ、1年始まんないっしょ！' },
+  { who:'kiki',      e:'normal',   t:'箱を振って、出てきた棒の紙をもらいまつ。引くのは、1人1回だけでつよ' },
+  { who:'momosuke',  e:'excited',  t:'ももから！！ せーのっ！' },
+  { band:true, fxText:'からから……ころん。' },
+  { who:'momosuke',  e:'excited',  t:'大吉！！ まって、いちばん上じゃん！！ かわいいは正義♡' },
+  { who:'atsu',      e:'happy',    t:'いいね、ツイてるじゃん。じゃ、次は俺！ ……吉。まだ上があるって、燃えるわ笑' },
+  { who:'erubin',    e:'surprise', t:'俺もいいかな。……あ、あっくんと同じ、吉だよ' },
+  { who:'atsu',      e:'wink',     t:'おそろいじゃん。エルちゃん、今年は俺とパーティ組も！' },
+  { who:'kiki',      e:'normal',   t:'では、私が。……中吉でつ。『力押しは、ほどほどに』って書いてありまつ' },
+  { who:'mua',       e:'happy',    t:'ひめちん、神さまに読まれてるｗ' },
+  { who:'kiki',      e:'troubled', t:'……ほどほどに、押し切りまつ ( ˘ω˘)9グッ!' },
+  { who:'kyuko',     e:'normal',   t:'ほい。……小吉。『果報は寝て待て』だって。俺、もう始めてるよぉ笑' },
+  { who:'sorashido', e:'excited',  t:'自分の番ですね。振る角度と棒の数から計算すると、9割は大吉です！' },
+  { band:true, fxText:'からから……ころん。' },
+  { who:'sorashido', e:'surprise', t:'・・・末吉ですね' },
+  { who:'momosuke',  e:'happy',    t:'ソラちゃんの「9割」、今年もさっそくはずれた w' },
+  { who:'sorashido', e:'happy',    t:'でも、末に吉と書いて末吉ですよ。これから伸びるって意味です！ なんくるないさ〜笑' },
+  { who:'mua',       e:'excited',  t:'次、あたし！ ぜったいいいの引く！ えいっ！' },
+  { who:'mua',       e:'crying',   t:'……凶。えっ、うそ、まぢ？ 今の、練習ってことにしていい？' },
+  { who:'kiki',      e:'normal',   t:'みゅあちん、1人1回でつ' },
+  { who:'mua',       e:'troubled', t:'ひめちん、そこは厳しいんだ……(´;ω;`)' },
+  { who:'erubin',    e:'happy',    t:'結んで帰れば大丈夫だよ。さっき、並んでるときに教えてもらったんだ' },
+  { who:'dra',       e:'normal',   t:'ふむ。じゃあ、おでの番だな。みゅあより下は、そうそう出ないだろ' },
+  { band:true, fxText:'からから……ころん。' },
+  { who:'dra',       e:'surprise', t:'……大凶。『頭の上に、気をつけよ』' },
+  { band:true, wear:'dra', fxText:'みんながいっせいに、ドラの頭の上の鏡もちを見た' },
+  { who:'momosuke',  e:'wink',     wear:'dra', t:'……え、ももはなにもしてないよ？ まだ♡' },
+  { who:'dra',       e:'troubled', wear:'dra', t:'「まだ」って言ったな！？' },
+  { who:'atsu',      e:'happy',    t:'ドラちゃん、いちばん下ってことは、あとは上がるだけじゃん！' },
+  { who:'dra',       e:'happy',    t:'……たしかに。よし、今年のおでは上がるぞ。膝以外はな。えへへ' },
+  // ---- {name}の番 ----
+  { who:'kiki',      e:'happy',    t:'さて。最後は、{name}の番でつ' },
+  { who:'sorashido', e:'normal',   t:'どの運勢が出ても、お正月のバフは6つとも付きますよ。運勢で変わるのは、強さだけです' },
+  { who:'mua',       e:'happy',    t:'凶でも、ちゃーんともらえるやつ！ だから、気楽にいこ！' },
+  { band:true, replayOnly:true, fxText:'からから……ころん。みんなに見守られて、最後の1本が出てきた' },
+  ...NEWYEAR_2027_CLOSING.map(l => ({ ...l, replayOnly:true })),
+];
+const NEWYEAR_2027_STORY_CALLS = { mua: 'ドラケン／ひめちん', kiki: 'みゅあちん', momosuke: 'ドラちゃん／ソラちゃん', atsu: 'エルちゃん／ドラちゃん', dra: 'みゅあ', erubin: 'あっくん' };
+// おみくじの画面の台詞。引く前の選び方2つ(飾り。結果には関係しない・約束の文も書かない)と、運勢ごとの紙の文・助手の一言
+const NEWYEAR_2027_CHOICES = Object.freeze([
+  Object.freeze({ who:'mua', e:'excited', t:'おみくじ箱、はい！ {name}は、どうやって振る？', options: Object.freeze([
+    Object.freeze({ label:'思いっきり振る', who:'atsu', e:'excited', t:'いいね、その勢い！ 箱のほうがびびってるよ笑' }),
+    Object.freeze({ label:'そっと振る', who:'kiki', e:'happy', t:'ていねいでつね。木の音が、きれいでつ♪♪' }),
+    Object.freeze({ label:'みんなで振る', who:'momosuke', e:'excited', t:'まかせて！！ せーので、いくよー♡' }),
+  ]) }),
+  Object.freeze({ who:'erubin', e:'surprise', t:'棒の先が、3本見えてきたよ。どれにする？', options: Object.freeze([
+    Object.freeze({ label:'いちばん手前', who:'sorashido', e:'happy', t:'迷わないですねー！ その決断力、見習います笑' }),
+    Object.freeze({ label:'いちばん奥', who:'kyuko', e:'happy', t:'通だねぇ。俺も、奥から取るタイプw' }),
+    Object.freeze({ label:'目が合った1本', who:'dra', e:'surprise', t:'棒と目が合うのか……？ おでは、まだその境地にいないわ' }),
+  ]) }),
+]);
+const NEWYEAR_2027_RESULTS = Object.freeze({
+  daikyo: Object.freeze({ word:'どん底は、いちばん高く跳べる場所', rows: Object.freeze([['勝負','守りを大事に'],['音楽','休む日も曲のうち'],['仲間','となりを見よ']]), lines: Object.freeze([
+    { who:'dra', e:'excited', t:'仲間だ！！ おで、今日でいちばんうれしいぞ。……いや、喜んじゃだめか' },
+    { who:'mua', e:'happy', t:'だいじょーぶ、バフは6つともちゃんと付いてるよ！ いっしょに結んでこ！' }]) }),
+  kyo: Object.freeze({ word:'くもり空の上は、いつも晴れ', rows: Object.freeze([['勝負','あわてず一手ずつ'],['音楽','得意な曲から'],['仲間','笑えば軽くなる']]), lines: Object.freeze([
+    { who:'mua', e:'surprise', t:'あたしとおそろいぢゃん！！ ね、凶どうしで写真撮ろ！' },
+    { who:'kiki', e:'happy', t:'ふたりとも、結ぶの手伝いまつね' }]) }),
+  suekichi: Object.freeze({ word:'のんびり芽を出す、春の草', rows: Object.freeze([['勝負','育てて待て'],['音楽','続けるが近道'],['仲間','長いつきあい']]), lines: Object.freeze([
+    { who:'sorashido', e:'excited', t:'末吉どうしですね！ 計算では、伸びしろがあと9割あります笑' },
+    { who:'momosuke', e:'wink', t:'その「9割」、信じていいやつ？ w' }]) }),
+  shokichi: Object.freeze({ word:'小さな一歩も、続けば遠くまで', rows: Object.freeze([['勝負','いつもどおりに'],['音楽','ひと口ずつ味わえ'],['仲間','お茶に誘え']]), lines: Object.freeze([
+    { who:'kyuko', e:'happy', t:'俺と同じ小吉だぁ。ちょうどいいんだよねぇ、これが笑' },
+    { who:'erubin', e:'happy', t:'うん。あせらず、ゆっくりいこうね' }]) }),
+  chukichi: Object.freeze({ word:'ほどよく進み、ほどよく休む', rows: Object.freeze([['勝負','力はほどほどに'],['音楽','新しい曲に会え'],['仲間','歩幅を合わせよ']]), lines: Object.freeze([
+    { who:'kiki', e:'happy', t:'私とおそろいでつ♪♪ いっしょに、ほどほどに押し切りましょ' },
+    { who:'atsu', e:'surprise', t:'ほどほどに押し切るって、どっちなの笑' }]) }),
+  kichi: Object.freeze({ word:'となりに友あり、道は明るい', rows: Object.freeze([['勝負','胸をはって進め'],['音楽','声を合わせよ'],['仲間','背中をまかせよ']]), lines: Object.freeze([
+    { who:'atsu', e:'excited', t:'俺とエルちゃんと同じ、吉！ これで3人パーティじゃん！' },
+    { who:'erubin', e:'happy', t:'いいね。前は、あっくんにまかせるよ笑' }]) }),
+  daikichi: Object.freeze({ word:'よき年は、よき仲間とともに', rows: Object.freeze([['勝負','のびのびと'],['音楽','心のままに'],['仲間','喜びを分けよ']]), lines: Object.freeze([
+    { who:'momosuke', e:'excited', t:'大吉！！ ももとおそろいじゃん！！ えらい！ すごい！ かわいい！！' },
+    { who:'dra', e:'surprise', t:'まぶしいな……。大凶のおでから見たら、もう初日の出だわ' }]) }),
+});
 const EVENT_REPLAYS = [
+  // お正月イベント(2027-01-01 0:00〜1/8 3:59)。見た印は mh_rhythm_event_story_v1 の id。服は絵がそろった助手だけ正月の服(82-newyear-omikuji.jsx の newyearWearsNow)
+  { id: 'newyear_2027', date: '2027-01-01 00:00', title: 'みんなの初詣 ～おみくじ、どれが出る？～', script: NEWYEAR_2027_STORY, calls: NEWYEAR_2027_STORY_CALLS, unlockedKey: 'newyear2027Seen', releaseFlag: 'newyearOmikuji', group: 'newyear' },
   // クリスマスのイベント「聖夜の名探偵」序章(2026-11-27 13:00 から・台帳 r1126-013・r1126-060 で前倒し)。イベントページの「物語」タブから読む。回想には、読んだあとに並ぶ(xmasStory00Seen)
   { id: 'xmas_story_00', date: '2026-11-27 13:00', title: '聖夜の名探偵 序章 ～届いたゲーム～', script: XMAS_STORY_00, calls: XMAS_STORY_CALLS, unlockedKey: 'xmasStory00Seen', costumes: XMAS_STORY_COSTUMES, releaseFlag: 'xmasStoryPrologue', group: 'xmas' },
   // クリスマスのレイド「もうひとつの聖夜」(r1126-026)。導入=レイド開始 / 第1〜5話=段階(咎・戒・罰・断罪・煉獄)を倒したあと / 終章=期間終了後(煉獄まで倒せたかで2本)。

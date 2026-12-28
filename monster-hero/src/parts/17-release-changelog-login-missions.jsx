@@ -2012,7 +2012,8 @@ const missionWithComplete = (type, normal, complete, now) => {
   const target = inSwitch ? Math.min(complete.target, MISSION_SWITCH_OLD_COMPLETE[type]) : complete.target;
   const label = type === 'daily' ? 'デイリー' : type === 'weekly' ? 'ウィークリー' : 'マンスリー';
   const when = type === 'daily' ? '日' : type === 'weekly' ? '週' : '月';
-  return [...list, { ...complete, target, condition:`通常${label}${list.length}個のうち${target}個を達成する${inSwitch ? `(切り替えの${when}だけ)` : ''}` }];
+  const rows = [...list, { ...complete, target, condition:`通常${label}${list.length}個のうち${target}個を達成する${inSwitch ? `(切り替えの${when}だけ)` : ''}` }];
+  return typeof newyearMissionDefs === 'function' ? newyearMissionDefs(type, rows, now) : rows; // お正月のおみくじの緩和(17-newyear-omikuji-core.jsx。引いていない・期間の外はそのまま)
 };
 const missionDailyDefinitions = (now=Date.now(), random=missionRandomOf('daily', now)) => missionWithComplete('daily', [
   {id:'daily_login',name:'今日もMonster Hero！',condition:'今日ログインする',key:'login',target:1,rewards:[{type:'diamond',amount:2000}]},
