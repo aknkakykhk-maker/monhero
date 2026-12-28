@@ -2986,7 +2986,7 @@ const beatQuestStandSrc = (sp) => { const m = typeof ALL_PLAYER_MONSTERS === 'ob
 // 全身: bakeDyedMonsterCanvas(DyedMonsterImage と同じ見え方)を出す大きさで焼く。
 // どちらも焼く関数は原寸の絵を ImageBitmap で読んで焼き終えたら手放す(#9821)。焼くのは1枚ずつ順に(同時に何枚も原寸を広げない)。
 // 焼いた絵は blob: で持ち、焼き場所の canvas はその場で大きさ0にする。染めは1枚の絵になる(CSS のマスクを重ねる形を使わない)
-const BEAT_QUEST_ART_KEEP = 64, BEAT_QUEST_ARM_ART_KEEP = 10; // 武器を持った絵は1枚が大きいので、少しだけ残す
+const BEAT_QUEST_ART_KEEP = 64, BEAT_QUEST_ARM_ART_KEEP = 18; // 武器を持った絵は1枚が大きいので、少しだけ残す(戦いで選ぶ間に要るのは3体 × 4本 + 演奏の奥の絵)
 const BEAT_QUEST_BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 const beatQuestArtCache = new Map(); // key → Promise<url|null>
 const beatQuestArtDone = new Map(); // key → url(焼けた物。描き始めから出してちらつかせない)
@@ -3158,6 +3158,10 @@ const beatQuestFormFlash = (img) => {
   try { if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
   try { img.animate([{ filter: 'brightness(2.4) saturate(0.4)' }, { filter: 'brightness(1) saturate(1)' }], { duration: 320, easing: 'ease-out' }); } catch (e) {}
 };
+const beatQuestArmHop = (img) => {
+  if (!img || typeof img.animate !== 'function') return;
+  try { if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; img.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-3%)', offset: 0.35 }, { transform: 'translateY(0)' }], { duration: 160, easing: 'ease-out', composite: 'add' }); } catch (e) {}
+};
 // 武器を持った絵は、ひらき終えてから替える(替わる時に、空白も大きさの跳びも見せない)
 const beatQuestArtOpen = (url) => { if (!url || typeof Image === 'undefined') return Promise.resolve(); const im = new Image(); im.src = url; return Promise.race([im.decode ? im.decode().catch(() => {}) : Promise.resolve(), new Promise((ok) => setTimeout(ok, 800))]); };
 // 焼いた絵を出す <img>。焼けるまでは、染めていない子は元の顔(全身)の絵、染めた子は空の枠(染めていない色を一瞬も見せない)
@@ -3195,11 +3199,14 @@ const BeatQuestBakedArt = ({ kind, m, size, className, style, centered, mirrored
     })();
     return () => { alive = false; };
   }, [key, waiting]);
-  const url = mine || (keep ? keep.url : arm ? (got.key === look ? got.url : beatQuestArtDone.get(look)) : mine), armed = keep ? keep.arm : !!(mine && arm);
-  React.useEffect(() => { last.current = url ? { look, url, arm: armed } : null; });
+  const url = mine || (keep ? keep.url : arm ? (got.key === look ? got.url : beatQuestArtDone.get(look)) : mine), armed = keep ? keep.arm : !!(mine && arm), inHand = keep ? keep.inHand : mine && arm ? arm.key : '';
+  const imgRef = React.useRef(null);
+  React.useEffect(() => { // 持ち替えた時だけ、小さくはねる(0.16秒)
+    const was9 = last.current; last.current = url ? { look, url, arm: armed, inHand } : null;
+    if (was9 && was9.look === look && was9.inHand && inHand && was9.inHand !== inHand) beatQuestArmHop(imgRef.current);
+  });
   const fallback = url === null || (!dyed && !arm) /* 武器を持つ子は、焼く前の元の絵を出さない(体の大きさが違い、替わる時に跳んで見える) */ ? (kind === 'face' ? beatQuestFaceSrc(sp) : before ? beatQuestBeforeSrc(sp) : beatQuestBeforeSrc(sp) ? monsterAfterArtUrl(sp, beatQuestStandSrc(sp)) : beatQuestStandSrc(sp)) : '';
   const src = url || fallback;
-  const imgRef = React.useRef(null);
   const flashed = React.useRef('');
   const formKey = `${sp}|${before ? 'before' : 'after'}`;
   React.useEffect(() => {
