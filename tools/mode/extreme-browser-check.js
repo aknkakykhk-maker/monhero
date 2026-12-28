@@ -160,8 +160,10 @@ const extremeTabInfo = () => {
       ['モード概要', '難易度', '報酬', 'こんな人におすすめ'].every(t => info.includes(t)),
       info.slice(0, 80));
     check('モード説明にEXTREME固有の50%ルールを書かない', !info.includes('アシストカード'), info.slice(0, 60));
-    await page.evaluate(() => { document.querySelector('[aria-label="説明を閉じる"]')?.click(); });
+    // 説明の窓は、窓の中の「閉じる」で閉じる(2026-12-06 に共通の窓へ載せて、前の「説明を閉じる」のボタンは無くなった)。閉じ残すと、あとの窓と「閉じる」が2つになる
+    await page.locator('[role="dialog"][aria-label="極限チャレンジの説明"] button[data-mh-back]').click();
     await page.waitForTimeout(700);
+    check('モード説明を閉じられる', !(await page.$('[role="dialog"][aria-label="極限チャレンジの説明"]')));
     const diff = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
     check('極限専用の難易度画面が開く', !!(await page.$('[data-extreme-difficulties]')));
     // 報酬は「虹のプシュケー」と個数が別の行に出ることがあるので、間の空白は問わない
