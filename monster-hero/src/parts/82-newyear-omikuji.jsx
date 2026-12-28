@@ -148,14 +148,15 @@ const NEWYEAR_CSS = `
 .nyo.low .nyo-head{grid-row:1/3;grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center;justify-items:center;row-gap:10px;padding:18px 20px;border-image-width:52px}
 .nyo.low .nyo-head .nyo-word{text-align:center;font-size:13px}
 .nyo.low .nyo-head small{text-align:center}
-.nyo.low .nyo-buffs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;grid-template-rows:auto repeat(3,minmax(auto,1fr)) auto}
+/* 行は min-content(中身の高さ)より縮めない。auto だと、min-height の44px までしか広がらず、背の高い書体で字がはみ出す */
+.nyo.low .nyo-buffs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;grid-template-rows:auto repeat(3,minmax(min-content,1fr)) auto}
 .nyo.low .nyo-buffs h2,.nyo.low .nyo-note{grid-column:1/3}
 /* 背の低い画面でも、6行が送らずに見えるように */
+.nyo.low.flat .nyo-buffs{padding:2px 12px}.nyo.low.flat .nyo-note{margin:2px 0 3px}
 .nyo.short .nyo-head{padding:8px 46px}.nyo.short .nyo-head .nyo-fortune{height:78px!important;width:auto!important}
-.nyo.low.slim .nyo-buffs{grid-template-rows:auto;grid-auto-rows:minmax(44px,auto)}
 .nyo.low.tiny .nyo-sheet{grid-template-columns:112px minmax(0,1fr);column-gap:8px;row-gap:8px;padding:8px 10px}
 .nyo.low.tiny .nyo-head{padding:14px 10px}.nyo.low.tiny .nyo-head .nyo-fortune{max-height:104px;width:auto}
-.nyo.low.tiny .nyo-buffs{column-gap:12px;grid-template-rows:auto;grid-auto-rows:auto;padding:4px 10px}.nyo.low.tiny .nyo-buff{column-gap:6px}.nyo.low.tiny .nyo-buff em{font-size:16px}.nyo.low.tiny .nyo-buff em small{font-size:11px}
+.nyo.low.tiny .nyo-buffs{column-gap:12px;padding:4px 10px}.nyo.low.tiny .nyo-buff{column-gap:6px}.nyo.low.tiny .nyo-buff em{font-size:16px}.nyo.low.tiny .nyo-buff em small{font-size:11px}
 /* フレンドの画面 */
 .nyf-tag{display:inline-flex;align-items:center;height:18px;margin-right:6px;padding:0 4px;vertical-align:-3px;background:url("images/newyear/washi.webp") center/200px;box-shadow:0 1px 2px rgba(0,0,0,.6)}
 @media(max-width:359px){.fn-row .nyf-tag{position:absolute;z-index:3;left:12px;bottom:6px;margin:0}.fn-row .fn-go .nyf-tag{left:-54px;bottom:-4px}}
