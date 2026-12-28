@@ -112,11 +112,15 @@ const STORY_BG_BQ4_CHAINS = "images/story-bg/bq4_bg_chains.webp?v=bfa2609037a1";
 const STORY_BG_BQ4_GALLERY = "images/story-bg/bq4_bg_gallery.webp?v=ceb1dfb54c46";
 const STORY_BG_BQ4_BELL = "images/story-bg/bq4_bg_bell.webp?v=2a5e4e1c9e0b";
 const STORY_BG_BQ4_OUTLOOK = "images/story-bg/bq4_bg_outlook.webp?v=07ea6a71e45b";
-// お正月イベント(2027)のお話の背景。広場はホームのお正月の絵、神社は tools/art-sources/promo/newyear-2027/event/。_tate は縦の画面
+// お正月イベント(2027)のお話の背景。広場はホームのお正月の絵、神社は tools/art-sources/promo/newyear-2027/event/。_TATE は縦の画面
+const STORY_BG_NEWYEAR_APPROACH = "images/story-bg/newyear_approach.webp?v=cbabed50d662";
+const STORY_BG_NEWYEAR_APPROACH_TATE = "images/story-bg/newyear_approach_tate.webp?v=5200180d97ca";
+const STORY_BG_NEWYEAR_OMIKUJI = "images/story-bg/newyear_omikuji.webp?v=3028a46940ea";
+const STORY_BG_NEWYEAR_OMIKUJI_TATE = "images/story-bg/newyear_omikuji_tate.webp?v=b86e26130af5";
 const STORY_SCENE_IMAGES = Object.freeze({
   newyear_plaza: 'data/images/home-background-newyear-wide.jpg', newyear_plaza_tate: 'data/images/home-background-newyear.jpg',
-  newyear_approach: 'images/story-bg/newyear_approach.webp?v=cbabed50d662', newyear_approach_tate: 'images/story-bg/newyear_approach_tate.webp?v=5200180d97ca',
-  newyear_omikuji: 'images/story-bg/newyear_omikuji.webp?v=3028a46940ea', newyear_omikuji_tate: 'images/story-bg/newyear_omikuji_tate.webp?v=b86e26130af5',
+  newyear_approach: STORY_BG_NEWYEAR_APPROACH, newyear_approach_tate: STORY_BG_NEWYEAR_APPROACH_TATE,
+  newyear_omikuji: STORY_BG_NEWYEAR_OMIKUJI, newyear_omikuji_tate: STORY_BG_NEWYEAR_OMIKUJI_TATE,
   bq0_town_morning: STORY_BG_BQ0_TOWN_MORNING,
   bq0_bell_tower: STORY_BG_BQ0_BELL_TOWER,
   bq0_mua_room: STORY_BG_BQ0_MUA_ROOM,
@@ -1607,7 +1611,9 @@ const draSantaCostume = Object.freeze({
 //   ★絵が入っている表情の一覧。足りない表情は normal の絵で出る(assistantCostumeImage)。ここに無い助手は、ふだんの服で出る
 const NEWYEAR_COSTUME_EXPRESSIONS = Object.freeze(Object.fromEntries(['mua', 'kiki', 'momosuke', 'kyuko', 'atsu', 'sorashido', 'erubin', 'dra'].map(who => [who, ['normal', 'happy', 'wink', 'surprise', 'troubled', 'angry', 'crying', 'excited']])));
 const newyearCostumes = Object.keys(NEWYEAR_COSTUME_EXPRESSIONS).map(who => Object.freeze({
-  id: `${who}_newyear_2027`, assistantId: who, name: 'お正月', desc: 'お正月の晴れ着です。', released: false, imageDir: 'images/assistant/newyear', expressions: NEWYEAR_COSTUME_EXPRESSIONS[who], price: Object.freeze({}),
+  id: `${who}_newyear_2027`, assistantId: who, name: 'お正月', desc: 'お正月の晴れ着です。', released: false,
+  imageDir: 'images/assistant/newyear',
+  expressions: NEWYEAR_COSTUME_EXPRESSIONS[who], price: Object.freeze({}),
 }));
 const ASSISTANT_COSTUMES = Object.freeze([
   ...newyearCostumes,

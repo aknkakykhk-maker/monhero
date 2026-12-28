@@ -10,7 +10,7 @@
 使い方: python3 tools/assistant/newyear-costume-make.py [--face] [--sheet 顔アイコンの一覧.jpg]
 マーケットに並べる時は、正規の道具(life-fullbody-art.py → life-stand-from-fullbody.py)で作り直す。
 """
-import os, sys
+import json, os, sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image
@@ -53,6 +53,12 @@ if '--sheet' in sys.argv:
     s = Image.new('RGB', (len(EXPR) * 260, len(WHO) * 260), (70, 110, 120))
     for k, i in enumerate(cells): s.paste(i, (k % len(EXPR) * 260, k // len(EXPR) * 260), i)
     s.save(sys.argv[sys.argv.index('--sheet') + 1], quality=90)
+# 顔アイコンの切り方の表(tools/assistant/face-icons-cut-check.js が見る)
+CROPS = os.path.join(ROOT, 'tools/assistant/face-icons-crops.json'); crops = json.load(open(CROPS))
+for w in WHO:
+    for e in have[w]:
+        ex, ey, s, u, v = FACE[w][e]; crops['newyear/face/%s_%s.webp' % (WHO[w], e)] = {'side': s, 'source': list(Image.open(newest(w, e)).size), 'x': int(ex - u * s), 'y': int(ey - v * s)}
+json.dump(dict(sorted(crops.items())), open(CROPS, 'w'), indent=0); open(CROPS, 'a').write('\n')
 if '--face' in sys.argv: sys.exit()
 SRC = os.path.join(ROOT, 'tools/art-sources/promo/newyear-2027/event/received')
 for a, b in (('shrine-approach', 'newyear_approach'), ('shrine-omikuji', 'newyear_omikuji')):

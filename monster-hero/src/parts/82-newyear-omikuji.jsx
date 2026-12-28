@@ -238,12 +238,13 @@ const newyearFigureStyle = (who, e, solo) => {
   const near = solo ? ASSISTANT_STATURE[who] / ASSISTANT_STATURE.erubin : 1;
   return { height: `${box.height / (view.tall * near) * 100}%`, transform: `translateX(${-box.cx * 100}%)`, bottom: `${-(view.ground * near + box.below) / (view.tall * near) * 100}%` };
 };
+const NEWYEAR_PROP_ART = Object.freeze({ tied: 'images/newyear/omikuji-tied.webp' }); // 台本の prop の名前 → 小物の絵
 const NewyearStage = ({ lines, at, solo = false }) => {
   const tall = window.innerHeight > window.innerWidth, slots = newyearStandSlots(lines, at, tall ? 2 : 3), n = slots.filter(Boolean).length;
   const left = tall ? (n === 1 ? [50, 50] : [28, 72]) : (n === 1 ? [50, 50, 50] : n === 2 ? [34, 66, 66] : [20, 50, 80]);
   // 次の行の絵を先に読んでおく(人が替わった瞬間に絵が遅れて出ないように)
   React.useEffect(() => { lines.slice(at + 1, at + 5).forEach(l => { if (l.who) { const im = new Image(); im.src = assistantFullImage(assistantById(l.who), l.e); } }); }, [lines, at]);
-  if (lines[at].prop) return <img className="nyo-prop" src={`images/newyear/omikuji-${lines[at].prop}.webp`} alt="" draggable={false}/>;
+  if (lines[at].prop) return <img className="nyo-prop" src={NEWYEAR_PROP_ART[lines[at].prop]} alt="" draggable={false}/>;
   return <div className="nyo-stand" aria-hidden="true">{slots.map((s, k) => s && <img key={s.who} className={s.on ? 'on' : ''} data-newyear-stand={s.who} style={{ ...newyearFigureStyle(s.who, s.e, solo), left: `${left[k]}%` }} src={assistantFullImage(assistantById(s.who), s.e)} alt="" draggable={false}/>)}</div>;
 };
 // お話の場面の背景(台本の bg の名前 → 絵。data/breeder.js の STORY_SCENE_IMAGES と同じ表)
