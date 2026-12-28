@@ -55,6 +55,8 @@ let ng = 0; const ok = (n, v, more = '') => { if (!v) ng++; console.log(`${v ? '
     ok('8つの枠を全部付け替えても、持ち物の数と中身は同じ・2か所に付かない', !done.length, done.join(' / ')); ok('仲間が付けている物を移せた', moved > 0, `${moved}回`);
     await need('[data-beat-quest-gear-slots] [data-beat-quest-board-slot="arm1"]'); await need('[data-beat-quest-board-change]'); await need('[data-beat-quest-arm-off]'); await need('[data-beat-quest-arm-go]'); await wait(300);
     const off = await snap(); ok('外しても、持ち物から消えない', off.wield !== now.wield && same(s0, off)); now = off;
+    // 装備できない物は、理由を言う
+    await need('[data-beat-quest-gear-slots] [data-beat-quest-board-slot="arm0"]'); await need('[data-beat-quest-board-change]'); const no = await page.evaluate(async () => { const b = document.querySelector('.bqgb-c.no'); if (!b) return 'なし'; b.click(); await new Promise((r) => setTimeout(r, 150)); return (document.querySelector('[data-beat-quest-board-no]') || { innerText: '' }).innerText.replace(/\s+/g, ''); }); ok('装備できない物は、理由を言う', /使えない|装備している|1本まで/.test(no), no); await need('[data-beat-quest-board-back]');
     // 持ち物の詳細の鍵
     await need('[data-beat-quest-gear-inv-open]'); await need('[data-beat-quest-gear-inv-arm="a5"]'); const l0 = await page.evaluate(() => !!BEAT_QUEST_STORE.get().arms.items.find((w) => w.uid === 'a5').lock); await need('[data-beat-quest-arm-detail-lock]'); await wait(300); const l1 = await page.evaluate(() => !!BEAT_QUEST_STORE.get().arms.items.find((w) => w.uid === 'a5').lock); ok('武器の詳細から鍵をかけられる', l0 !== l1 && same(s0, await snap()));
     // ステータス: 自分の技の付け外し・共有経験値

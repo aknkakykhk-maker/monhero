@@ -20,18 +20,21 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
   // その物を付けた時の装備一式(付けられない時は { no: 理由 })
   const wearing = (uid) => {
     if (isArm) {
-      const w = arm(uid); if (uid && !beatQuestArmCanUse(m.sp, w)) return { no: '装備できない' };
-      if (uid && beatQuestUqClash(st.armWield, st.arms, key, cur.at, uid)) return { no: '専用は1本まで' };
-      if (uid && beatQuestArmTwinAt(st.armWield, st.arms, key, m.sp, cur.at, uid) >= 0) return { no: '同じ技は1本まで' };
+      const w = arm(uid); if (uid && !beatQuestArmCanUse(m.sp, w)) { // だれなら使えるかまで言う
+        const kind = ((w && BEAT_QUEST_WEAPON_FORMS.find((f) => f.id === w.form)) || { name: 'この武器' }).name, can = beatQuestFieldParty(party, st.starter).members.filter((x) => beatQuestArmCanUse(x.sp, w)).map((x) => kid(beatQuestMemberKey(x)));
+        return { no: '装備できない', tell: `${kid(key)}は、${kind}を使えない|${can.length ? `使えるのは、${can.join('・')}` : '今の仲間では、だれも使えない'}` };
+      }
+      if (uid && beatQuestUqClash(st.armWield, st.arms, key, cur.at, uid)) return { no: '専用は1本まで', tell: '専用の武器は、1体に1本まで' };
+      const twin = uid ? beatQuestArmTwinAt(st.armWield, st.arms, key, m.sp, cur.at, uid) : -1; if (twin >= 0) return { no: '同じ技は1本まで', tell: `同じ技の武器を、${BQA_NAMES[twin]}に装備している` };
       return { gear: { ...baseGear, armWield: beatQuestArmEquip(st.armWield, st.arms, key, cur.at, uid) } };
     }
     const r = beatQuestStoryEquipChange(storyLayout, gc, key, cur.k, uid, true);
-    return r && r.ok ? { gear: { ...baseGear, storyEquip: r.record } } : { no: r && r.reason === 'family' ? '同じシリーズは1個まで' : '装備できない' };
+    return r && r.ok ? { gear: { ...baseGear, storyEquip: r.record } } : r && r.reason === 'family' ? { no: '同じシリーズは1個まで', tell: '同じシリーズのアクセを、もう装備している' } : { no: '装備できない', tell: '装備の記録を読めなかった|画面を開き直すと、直る事がある' };
   };
   const base = React.useMemo(() => { const rows = beatQuestForceRows(st, baseGear), me = rows.find((r) => r.key === key); return { one: me ? me.v : 0, all: beatQuestForceTotal(rows) }; }, [st, key]);
   const judge = (x) => {
     const uid = x ? x.uid : null, own = uid ? ownerOf(uid) : null, on = !!now && !!x && now.uid === uid, W = on ? { gear: baseGear } : wearing(uid);
-    if (!W.gear) return { x, uid, own, on, no: W.no, rows: [], one: -1, all: -1 };
+    if (!W.gear) return { x, uid, own, on, no: W.no, tell: W.tell || W.no, rows: [], one: -1, all: -1 };
     const rows = on ? [] : beatQuestForceRows(st, W.gear), me = rows.find((r) => r.key === key), one = on ? base.one : me ? me.v : 0, all = on ? base.all : beatQuestForceTotal(rows);
     const list = [];
     if (isArm) { const a = now ? beatQuestArmTech(now, m.sp) : null, b = x ? beatQuestArmTech(x, m.sp) : null; if (a || b) list.push(bqgbRow('威力', a ? a.power : 0, b ? b.power : 0), bqgbRow('ガッツ', a ? a.guts : 0, b ? b.guts : 0, -1)); }
@@ -144,10 +147,10 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
   const detail = sel ? (
     <section className="bqgb-d bqk-paper" data-beat-quest-board-detail={sel.uid || ''}>
       <BeatQuestCompare now={side(now, '今')} next={sel.on ? null : side(sel.x, sel.uid === null ? '外す' : sel === rec ? 'おすすめ' : '候補')} />
-      {sel.no ? <p className="msg">{sel.no}</p> : <div className="vd"><BeatQuestScore label="総合力" now={sel.force.now} next={sel.on ? null : sel.force.next} />
+      {sel.no ? <p className="msg" data-beat-quest-board-no style={JA_WRAP_STYLE}>{sel.tell.split('|').map((t, i) => <React.Fragment key={t}>{i ? <br /> : null}{jaWrap(t)}</React.Fragment>)}</p> : <div className="vd"><BeatQuestScore label="総合力" now={sel.force.now} next={sel.on ? null : sel.force.next} />
         {sel.on ? null : <><i hidden data-beat-quest-force-diff={sel.force.d} /><span className="tm" data-beat-quest-force-diff={sel.team.d}>チーム<BeatQuestDelta d={sel.team.d} zero /></span></>}{isArm || sel.on ? null : <span className="mo">{[...sel.rows].filter((r) => r.d).slice(0, 4).map((r) => <span key={r.label}>{r.label}<BeatQuestDelta d={r.d} good={r.good} zero /></span>)}</span>}</div>}
       {sel.no || bad ? null : <p className="why">{sel.on ? '今の装備' : why(sel)}</p>}{loses(sel) ? <p className="msg" data-beat-quest-board-lose style={JA_WRAP_STYLE}>{jaWrap(loses(sel))}</p> : null}
-      {sel.own && sel.own.key !== key ? <p className="msg">{kid(sel.own.key)}から外して付け替える</p> : null}{bad ? <p className="msg" role="alert">{bad}</p> : null}
+      {!sel.no && sel.own && sel.own.key !== key ? <p className="msg">{kid(sel.own.key)}から外して付け替える</p> : null}{bad ? <p className="msg" role="alert">{bad}</p> : null}
     </section>) : <section className="bqgb-d bqk-paper"><p className="msg">この枠の装備はありません。クエストの戦利品で入手できます。</p></section>;
   const foot = <div className="bqgb-ft"><BeatQuestKitSub data-beat-quest-board-back onClick={() => setPick('')}>戻る</BeatQuestKitSub>{now ? <BeatQuestKitSub data-beat-quest-arm-off aria-pressed={!!sel && sel.uid === null} onClick={() => { setBad(''); setCand(null); }}>外す</BeatQuestKitSub> : null}
     <BeatQuestKitGo data-beat-quest-arm-go disabled={busy || !sel || !!sel.no || sel.on || (sel.uid === null && !now)} onClick={() => void go()}>{sel && sel.uid === null ? '外す ▶' : sel && sel.on ? '装備中' : '装備する ▶'}</BeatQuestKitGo></div>;
