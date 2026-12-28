@@ -561,7 +561,7 @@ const BEAT_QUEST_TIER_DIFF = Object.freeze({ 1: 'NORMAL', 2: 'HARD', 3: 'EXPERT'
 //   まとめた形(共通の装備キー)のときは common に共通の持ち物と付け方を添え、戦いは5枠で数える(段2後半・39-beat-gear-common.jsx の beatGearCommonFx)
 // 新しい武器の枠が開く話。物語の記録を読む・書くたびに覚え直す(読めない間は1 = メインだけ)
 let beatQuestArmReachNow = 1;
-const beatQuestArmReachNote = (p) => { if (p) beatQuestArmReachNow = beatQuestArmReach(p); return p; };
+const beatQuestArmReachNote = (p) => { if (p) { beatQuestArmReachNow = beatQuestArmReach(p); BEAT_QUEST_PALE.now = !(Array.isArray(p.cleared) && p.cleared.includes(BEAT_QUEST_PALE.story)); } return p; };
 const beatQuestEquipOf = (s, adventure = false) => {
   if (beatQuestNoGear()) return { gear: { items: [] }, loadout: {} };
   const c = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? BEAT_QUEST_GEAR_BAG.get() : null; // 共通のキーを読んでいるときだけ物がある(写していない端末は null)
@@ -4253,7 +4253,7 @@ const BeatQuestRunResultBody = ({ st, story, firstMode, onMap, onGear }) => {
       <BeatQuestStorySaveWarning last={last} />
       <div className="mhbq-body overflow-y-auto">
         <div className="col l">
-        <div className="stage" aria-hidden="true" style={beatQuestStoryBattleBgStyle(b)}>
+        <div className={`stage${won && beatQuestPaleRun(b) ? ' paleback' /* 第2話: 草原に色が戻る */ : ''}`} aria-hidden="true" style={beatQuestStoryBattleBgStyle(b)}>
           {fought.map((m, i) => (
             <span key={i} className="mon" style={{ '--d': `${i * 120}ms` }}>
               {typeof BeatQuestSceneArt === 'function' ? <BeatQuestSceneArt m={m} className="art" /> : <img className="art" src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />}
@@ -4435,6 +4435,7 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-wide.mhbq-result .band{flex-direction:row;gap:9px;align-items:baseline;flex-wrap:wrap}
 .mhbq-wide.mhbq-result .band b{font-size:21px}
 .mhbq-wide.mhbq-result .col.l{align-self:stretch}
+.mhbq-result .stage.paleback{position:relative}.mhbq-result .stage.paleback::before{content:'';position:absolute;z-index:-1;inset:0;background:url(${BEAT_QUEST_PALE.src}) center 65%/cover no-repeat;animation:mhbqrPale 1.6s ease-in-out .7s both}@keyframes mhbqrPale{to{opacity:0}}@media(prefers-reduced-motion:reduce){.mhbq-result .stage.paleback::before{display:none}}
 .mhbq-wide.mhbq-result .stage{margin-inline:0;flex:1 1 145px;min-height:113px;height:auto;max-height:none;padding:11px 4.5% 4px}
 .mhbq-wide.mhbq-result .show{padding:5px 8px}
 .mhbq-wide.mhbq-result .show b{font-size:clamp(18px,3.3vw,25px)}

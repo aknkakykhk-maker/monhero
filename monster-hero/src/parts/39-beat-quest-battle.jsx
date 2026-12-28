@@ -24,8 +24,19 @@ const BEAT_QUEST_STORY_BOSS_BG = Object.freeze({ 18: 'bq2_undersea_passage', 28:
 // 日の光が届かない場所。戦場に重ねる夕日(39-beat-quest-foe-look.jsx の .bqfl-sun)を、小さい灯りに替える
 const BEAT_QUEST_STORY_DIM_BG = new Set(['bq_castle_cellar', 'bq_whisper_cave', 'bq_village_night', 'bq2_harbor_inn', 'bq2_lighthouse_night', 'bq2_undersea_passage', 'bq2_undersea_hall', 'bq3_storehouse']);
 const BEAT_QUEST_STORY_DIM_LIGHT = 'radial-gradient(34% 30% at 57% 40%,#ffb45c3d,transparent 78%),radial-gradient(90% 80% at 56% 46%,transparent 52%,#160c1c8c)';
-const beatQuestStoryBattleBgStyle = (b) => {
+// 第2話「色の抜けた草原」: お話と地図と同じに、初めて勝つまでは戦いの背景も色が抜けている。歌を取りもどす(ボスに勝つ)と色が戻る(初めての人の通し N34)
+//   now … この端末で、まだ第2話を終えていない(物語の記録を読む・書くたびに beatQuestArmReachNote が覚え直す)/ seed … 色の抜けたまま始めた戦い。勝って記録が書かれた後も、最後の1撃の舞台と結果の画面が「この戦いで色が戻った」と分かるように覚える
+const BEAT_QUEST_PALE = { story: 2, src: 'images/ui/beat-quest-battle/battle-bg-pale.webp', now: false, seed: null };
+const beatQuestPaleRun = (b) => { const run = b && b.run; return !!(run && run.story === BEAT_QUEST_PALE.story && !run.train && !run.cond && run.seed !== undefined && run.seed === BEAT_QUEST_PALE.seed); };
+// hold … 最後の1撃の舞台(勝ちが決まった後も、舞台が終わるまでは色を戻さない)
+const beatQuestPaleOf = (b, hold) => {
+  const run = b && b.run; if (!run || run.story !== BEAT_QUEST_PALE.story || run.train || run.cond) return false;
+  const won = b.over === 'win' && !!b.foe && b.foe.kind === 'boss'; if (BEAT_QUEST_PALE.now && !won && run.seed !== undefined) BEAT_QUEST_PALE.seed = run.seed;
+  return won ? !!hold && beatQuestPaleRun(b) : BEAT_QUEST_PALE.now || beatQuestPaleRun(b);
+};
+const beatQuestStoryBattleBgStyle = (b, hold = false) => {
   const run = b?.run;
+  if (beatQuestPaleOf(b, hold)) return { '--bq-ch2-battle-bg': `url("${BEAT_QUEST_PALE.src}")` };
   if (!Number.isInteger(run?.story) || run.train || run.cond || typeof STORY_SCENE_IMAGES === 'undefined') return undefined;
   // 第4章以降は台本の山場の場所で3戦。仮絵を差し替える時も物語側の対応表だけを直す。
   const place = run.story >= 31 ? beatQuestStoryEpisode(run.story)?.boss?.[0]?.bg : null;
@@ -633,12 +644,12 @@ const BeatQuestScene = ({ b, onDone }) => {
   const spd = polish && !floriel ? BEAT_QUEST_POLISH_SPD : 1;
   // 技の演出の共通の部品(バトル部)への継ぎ目。部品があるときだけ、当たる時刻・敵の絵・光をそちらに任せる。無い・使えないときは今までの場面のまま
   const fxKit = polish && last.k !== 'heal' ? beatQuestFxKit(floriel) : null;
-  const fxRef = React.useRef(null), vanish = fxKit ? beatQuestVanishPlan(b, last) : null; // 倒した敵が消える(39-beat-quest-vanish.jsx)
+  const fxRef = React.useRef(null), vanish = fxKit ? beatQuestVanishPlan(b, last) : null, fall = polish ? beatQuestFallPlan(b, last) : null; // 倒した敵が消える(39-beat-quest-vanish.jsx)
   const sceneMs = polish ? (ko ? BEAT_QUEST_SCENE_KO_MS : BEAT_QUEST_SCENE_MS) / spd + BEAT_QUEST_POLISH_HOLD : ko ? BEAT_QUEST_SCENE_KO_MS : BEAT_QUEST_SCENE_MS;
   React.useLayoutEffect(() => {
     if (!fxKit) return undefined;
     const el = rootRef.current; let run = null;
-    try { run = fxKit.start({ root: el, ally: last.k === 'ally', ...beatQuestFxOf(b, last), rate: Math.max(0, Math.min(1, (last.rate || 0) / 100)), ko, vanish }); } catch (e) { run = null; }
+    try { run = fxKit.start({ root: el, ally: last.k === 'ally', ...beatQuestFxOf(b, last), rate: Math.max(0, Math.min(1, (last.rate || 0) / 100)), ko, vanish, fall }); } catch (e) { run = null; }
     if (!run) { el.classList.remove('bqx'); return undefined; } // 使えない時は、今までの場面に戻す
     fxRef.current = run; el.dataset.bqTier = run.tier; if (numRef.current) numRef.current.style.visibility = 'hidden'; // 数字は当たりと同時に。隠す動きが付くまでの1〜2コマ、はじめの「0」が見えていた
     const r0 = 1350 / run.hit, anims = run.anims; anims.forEach((a) => { if (!a.bqOwn) a.playbackRate = r0; });
@@ -681,8 +692,9 @@ const BeatQuestScene = ({ b, onDone }) => {
     };
     timers.current.push(setTimeout(step, from - 20), hold.due() ? setTimeout(freeze, (fx ? fx.end : sceneMs) - 240) : setTimeout(finish, fx ? fx.end : sceneMs));
     const lifeStop = polish && (last.k === 'foe' || last.k === 'heal') ? beatQuestLifePlay(rootRef.current, b, last, { hit: fx ? fx.hit : 1350 / spd, end: fx ? fx.end : sceneMs, steps: fx ? fx.life : null }) : null;
+    const fallStop = fall ? beatQuestFallPlay(rootRef.current, fall, { at: fx && fx.fallAt ? fx.fallAt : Math.max(0, sceneMs - fall.len), spot: fx ? fx.fallSpot : null, muted: () => !active || doneRef.current }) : null;
     const vanishStop = vanish && fx && fx.seatAt ? beatQuestVanishPlay({ host: rootRef.current.querySelector('.bqx-host'), b, plan: vanish, at: fx.vanishAt, hit: fx.hit, seatAt: fx.seatAt, hide: fx.hide, burst: fx.burst, muted: () => !active || doneRef.current }) : null;
-    return () => { active = false; if (lifeStop) lifeStop(); if (vanishStop) vanishStop(); stopFlorielSe(); clearTimeout(counter); timers.current.forEach(clearTimeout); };
+    return () => { active = false; if (lifeStop) lifeStop(); if (vanishStop) vanishStop(); if (fallStop) fallStop(); stopFlorielSe(); clearTimeout(counter); timers.current.forEach(clearTimeout); };
   }, []);
   // 叩いた光は演奏の途中に敵へ飛ばした(BeatQuestPlayBack)。フィニッシュでは集めない(下に並ぶ粒は説明が無いと総点検 14)
   const ally = last.k === 'ally' || last.k === 'heal';
@@ -701,7 +713,7 @@ const BeatQuestScene = ({ b, onDone }) => {
   const label = last.k === 'foe' ? `${b.foe.name}の「${last.tech}」` : `${who ? who.name || beatQuestMonName(who.sp) : ''}の「${last.tech}」`;
   const sup = last.k === 'ally' && last.crit && last.superCrit === true;
   return (
-    <div ref={rootRef} data-beat-quest-scene={last.k} data-bq-floriel-scene={floriel?.key} data-bq-floriel-armed-ready={armedReady || undefined} data-beat-quest-scene-big={big ? '1' : undefined} data-beat-quest-scene-ko={ko ? '1' : undefined} className={`mhqs mhqs-${last.k}${big ? ' big' : ''}${ko ? ' ko' : ''}${last.crit && last.k === 'ally' ? ' bqcrit' : ''}${last.crit && last.superCrit === true && last.k === 'ally' ? ' bqsuper' : ''}${polish ? ' bqp' : ''}${fxKit ? ' bqx' : ''}`} style={{ '--amp': amp, '--bqp-n': String(Math.abs(shown || 0)).length, '--bqp-out': `${Math.max(0, sceneMs * spd - 200)}ms`, ...beatQuestStoryBattleBgStyle(b) }} onClick={() => { if (!hold.due()) finish(); }}>
+    <div ref={rootRef} data-beat-quest-scene={last.k} data-bq-floriel-scene={floriel?.key} data-bq-floriel-armed-ready={armedReady || undefined} data-beat-quest-scene-big={big ? '1' : undefined} data-beat-quest-scene-ko={ko ? '1' : undefined} className={`mhqs mhqs-${last.k}${big ? ' big' : ''}${ko ? ' ko' : ''}${last.crit && last.k === 'ally' ? ' bqcrit' : ''}${last.crit && last.superCrit === true && last.k === 'ally' ? ' bqsuper' : ''}${polish ? ' bqp' : ''}${fxKit ? ' bqx' : ''}`} style={{ '--amp': amp, '--bqp-n': String(Math.abs(shown || 0)).length, '--bqp-out': `${Math.max(0, sceneMs * spd - 200)}ms`, ...beatQuestStoryBattleBgStyle(b, true) }} onClick={() => { if (!hold.due()) finish(); }}>
       {/* 揺れるのは戦場の絵(.shake)だけ。題の帯・数字・ライフ・クリティカルの文字は .ui に置いて揺らさない(r1218-002) */}
       <div className="shake">
         <i className="field-bg" aria-hidden="true" />
@@ -3442,7 +3454,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
     </div>
   );
   return (
-    <div data-mh-screen data-beat-quest data-beat-quest-battle data-bq-fx={fxOn ? '' : undefined} data-bq-foe-gone={fxOn && beatQuestFoeGone(b) ? '' : undefined} data-bq-scene-wait={fxOn && (sceneWant || scene) ? (b.over ? 'over' : '1') : undefined} className={`mhbq bqv-camp${entering ? ' bqv-entering' : ''}${charge ? ' bqc-on' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS + (beatQuestPolishOn() ? BEAT_QUEST_POLISH_CSS + BEAT_QUEST_FOE_STAGE_CSS + BEAT_QUEST_LIFE_CSS + BEAT_QUEST_GREAT_GUARD_CSS + BEAT_QUEST_VANISH_CSS + BEAT_QUEST_CHARGE_CSS : '') + (b.armed ? BEAT_QUEST_EX_CSS : '') + BQF_CSS + BQQ_CSS + BQQ_BATTLE_CSS + BQ_FIT_CSS + (beatQuestPolishOn() ? BEAT_QUEST_FIELD_CSS + BEAT_QUEST_DAMAGE_CSS : '')}</style>
+    <div data-mh-screen data-beat-quest data-beat-quest-battle data-bq-fx={fxOn ? '' : undefined} data-bq-foe-gone={fxOn && beatQuestFoeGone(b) ? '' : undefined} data-bq-scene-wait={fxOn && (sceneWant || scene) ? (b.over ? 'over' : '1') : undefined} className={`mhbq bqv-camp${entering ? ' bqv-entering' : ''}${charge ? ' bqc-on' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS + (beatQuestPolishOn() ? BEAT_QUEST_POLISH_CSS + BEAT_QUEST_FOE_STAGE_CSS + BEAT_QUEST_LIFE_CSS + BEAT_QUEST_GREAT_GUARD_CSS + BEAT_QUEST_VANISH_CSS + BEAT_QUEST_CHARGE_CSS + BEAT_QUEST_FALL_CSS : '') + (b.armed ? BEAT_QUEST_EX_CSS : '') + BQF_CSS + BQQ_CSS + BQQ_BATTLE_CSS + BQ_FIT_CSS + (beatQuestPolishOn() ? BEAT_QUEST_FIELD_CSS + BEAT_QUEST_DAMAGE_CSS : '')}</style>
       <div className="bqv-battle-lock" ref={boardRef}>
         <div className="bqv-mast"><ScreenHead title="ビートクエスト" onBack={back} backLabel="ビートクエストへ" compact right={typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight(<><BeatQuestHowtoButton />{beatQuestVolumeHeadButton()}</>) : null} /></div>
         <BeatQuestBattleView b={charge ? charge.view : b} foeAct={charge ? null : foeAct} hold={charge ? (charge.kind === 'rest' && charge.who[0] ? { i: charge.who[0].i, id: '' } : null) : hold} pred={charge || exOn.length ? null : pred} exPick={exOn} onEx={notesReady && !lapUi.view ? exToggle : null} onPred={!charge && notesReady && picked ? (e) => showNote(e, { kind: 'pred', t: picked, m: mem, i: now.i, pred }) : null} onHurt={!charge && notesReady && fp && gPick === 'guard' ? (e) => showNote(e, { kind: 'hurt', fp }) : null} bare={!charge && !!foeTech && gPick !== 'guard'} panel={panel} cuePaused={!!charge || sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} />
