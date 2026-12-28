@@ -7,9 +7,10 @@
 'use strict';
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const STATES = require('./lib/beat-quest-teach-states.json'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bq-teach-'));
-const RUNS = [['Mocchi', 2, '390x844', '--low'], ['Tiger', 3, '844x390', '--both'], ['Tiger', 3, '320x568'], ['Mocchi', 4, '390x844'], ['Mocchi', 6, '320x568'], ['Mocchi', 7, '390x844', '--fast', '--brace'], ['Mocchi', 7, '320x568', '--fast', '--brace'] /* 縦の短い画面: 戦場が低くても、大技の予告を消さない */];
+// 第7話だけ成績60%: 85%だと、クリティカルの運で、大技の来る4ラウンド目より前にボスを倒す事がある(7回に3回)。その時は「受け止める用意ができました」の番が来ない
+const RUNS = [['Mocchi', 2, '390x844', '--low'], ['Tiger', 3, '844x390', '--both'], ['Tiger', 3, '320x568'], ['Mocchi', 4, '390x844'], ['Mocchi', 6, '320x568'], ['Mocchi', 7, '390x844', '--fast', '--brace', '--rate', '0.6'], ['Mocchi', 7, '320x568', '--fast', '--brace', '--rate', '0.6'] /* 縦の短い画面: 戦場が低くても、大技の予告を消さない */];
 Promise.all(RUNS.map(([p, ep, z, ...more]) => new Promise((done) => {
   const key = `${p}-${ep - 1}`, f = path.join(dir, `${key}.json`); fs.writeFileSync(f, JSON.stringify(STATES[key]));
-  const c = spawn(process.execPath, [path.join(__dirname, 'beat-quest-ep1-flow-check.js'), '--pick', p, '--ep', String(ep), '--state', f, '--size', z, '--rate', '0.85', ...more]); let t = '';
+  const c = spawn(process.execPath, [path.join(__dirname, 'beat-quest-ep1-flow-check.js'), '--pick', p, '--ep', String(ep), '--state', f, '--size', z, ...(more.includes('--rate') ? [] : ['--rate', '0.85']), ...more]); let t = '';
   c.stdout.on('data', (d) => { t += d; }); c.stderr.on('data', (d) => { t += d; }); c.on('close', (n, sig) => { if (n && !/^NG/m.test(t)) console.log(`NG: 第${ep}話の通しが途中で終わった(${n || sig}) — ${t.slice(-900)}`); console.log(t.split('\n').filter((x) => /^(OK|NG|SKIP)/.test(x)).join('\n')); done(n || sig ? 1 : 0); });
 }))).then((l) => { fs.rmSync(dir, { recursive: true, force: true }); const n = l.filter(Boolean).length; console.log(n ? `\n${n}話 NG` : '\nすべてOK'); process.exit(n ? 1 : 0); });

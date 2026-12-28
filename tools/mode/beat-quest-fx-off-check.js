@@ -24,7 +24,7 @@ const run = async (br, on) => {
   const page = await (await br.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block', reducedMotion: on ? 'no-preference' : 'reduce' })).newPage(), errs = [], art = [];
   page.on('pageerror', (e) => errs.push(String(e).slice(0, 200))); page.on('request', (r) => { if (/fx\/battle\/boost-/.test(r.url())) art.push(r.url().split('/').pop()); });
   await page.route(/supabase\.co/, (r) => r.abort()); await page.addInitScript(() => { window.__mhBeatQuestFull = true; }); await page.addInitScript(INIT, on);
-  await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
+  await page.addInitScript(require('../boot/quiet-boot-seed').beatQuestTutorialAllSeed()); /* 案内は全部見た事に(段の表から) */ await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 });
   await page.waitForSelector('main.mh-home-scene', { timeout: 60000 });
   for (let i = 0; i < 8; i++) { if (!(await page.evaluate(() => { const x = [...document.querySelectorAll('button')].find((b) => b.offsetParent && /^(確認|受け取る|閉じる|OK|あとで読む|スキップ)$/.test((b.innerText || '').trim())); if (x) x.click(); return !!x; }))) break; await page.waitForTimeout(250); }

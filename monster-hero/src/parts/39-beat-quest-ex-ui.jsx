@@ -64,7 +64,7 @@ button.bqx-g[aria-pressed=true] .tube{box-shadow:0 0 0 3px #fff,0 0 0 7px #ffd23
 .bqx-p .fire.n2{background:linear-gradient(#ffe08a 0 48%,#f0b02c 48%)}
 .bqx-p .fire.n3{--fh:58px;font-size:24px;border-color:#7a2a08;background:linear-gradient(#fff09a 0 48%,#ffc21f 48%);box-shadow:0 4px 0 #7a2a08,inset 0 2px 0 #fff,0 0 0 3px #fff3b0}
 /* 縦の低い画面で板を開くと戦場がつぶれるので、名前とライフだけにする */
-/*   大技の予告(.big)だけは、その高さでも残す。消すと、構えに気づく手がかりも、案内が指す物も無くなる(320x568・375x553 の技4つの子で起きていた・12/28)。予測ダメージの札より低い時(72px から下)は、置く所が無いので消す */
+/*   大技の予告(.big)だけは、その高さでも残す。消すと、構えに気づく手がかりも、案内が指す物も無くなる(320x568・375x553 で、技が4つあるモンスターの番に起きていた・12/28)。予測ダメージの札より低い時(72px から下)は、置く所が無いので消す */
 @container bqpf (max-height:190px){.bqp-main:not(.bqp-wide) .bqp-sub>.bqp-next:not(.big){display:none}}
 @container bqpf (max-height:150px){.bqp-main:not(.bqp-wide) .bqp-field>:is(.bqp-allies,.bqp-foe-art,.bqp-sub:not(:has(>.big)),.bqp-order),.bqp-main:not(.bqp-wide) .bqp-field>.bqp-sub>:not(.big){display:none}.bqp-main:not(.bqp-wide) .bqp-field>.bqp-sub::after{content:none}}
 @container bqpf (max-height:72px){.bqp-main:not(.bqp-wide) .bqp-field>.bqp-sub{display:none}}
