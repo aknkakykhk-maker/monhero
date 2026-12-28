@@ -24,7 +24,7 @@ const BeatQuestStatusScreen = ({ st, story, first = '', onBack, onGear = null })
   const look = (step) => beatQuestLookAsk({ key: id, steps: [step] });
   const change = <BeatQuestKitSub data-beat-quest-status-tech onClick={() => setTech('')}>{wide ? '技の付け替え' : '付け替える'}</BeatQuestKitSub>;
   return (
-    <div data-mh-screen data-beat-quest-gear="status" data-beat-quest-status data-wide={wide ? '1' : '0'} className="mhqg bqs"><BeatQuestGearStyle /><BeatQuestKitStyle /><style>{BQG_FIT_CSS + BQS_CSS + (wide ? BQS_WIDE_CSS : '')}</style>
+    <div data-mh-screen data-beat-quest-gear="status" data-beat-quest-status data-wide={wide ? '1' : '0'} className="mhqg bqs"><BeatQuestGearStyle /><BeatQuestKitStyle /><ViewCss>{BQG_FIT_CSS + BQS_CSS + (wide ? BQS_WIDE_CSS : '')}</ViewCss>
       <div className="mhqg-hd"><ScreenHead title="ステータス" onBack={onBack} backLabel="クエストへ" compact right={beatQuestGearHeadRight(null)} /></div>
       <div className="mhqg-who" data-beat-quest-status-who>{field.map((x) => { const k = beatQuestMemberKey(x); return (
         <button key={k} type="button" aria-pressed={k === id} style={{ position: 'relative', overflow: 'visible' }} onClick={() => setKey(k)}><BeatQuestFace m={x} /><span><b {...beatQuestNmFit(x.name || beatQuestMonName(x.sp))}>{x.name || beatQuestMonName(x.sp)}</b><small className="num">Lv.{beatQuestLevelOf(x.exp, x.aw).lv}</small></span>{shut ? null : <BeatQuestPerkBadge n={beatQuestPerkWaiting(st, x)} className="low" />}</button>); })}</div>
@@ -57,7 +57,7 @@ const BeatQuestStatusScreen = ({ st, story, first = '', onBack, onGear = null })
 };
 const BEAT_QUEST_STATUS_PERK_LV = () => Math.min(...Object.keys(BEAT_QUEST_PERK_STEPS).map(Number)); // アビリティを初めて選べる Lv
 // 入口の「ステータス」の札の絵。先頭のモンスターの顔を、研究所の札と同じ金の輪に入れる
-const BeatQuestStatusCrest = ({ m }) => <span className="bqs-crest"><style>{`.bqs-crest{box-sizing:border-box;position:relative;display:block;width:46px;height:46px;margin:0 auto;border-radius:50%;overflow:hidden;border:3px solid #c98f35;background:#5a7d9a url(${BEAT_QUEST_STATUS_BG}) 50% 70%/auto 220%;box-shadow:0 0 0 1px #2b1a0c}[data-rhythm-hub] .mhbh .mhbh-utility .bqs-crest img{position:absolute;left:4%;top:8%;width:92%;height:92%;object-fit:contain}`}</style><BeatQuestFace m={m} size={42} /></span>;
+const BeatQuestStatusCrest = ({ m }) => <span className="bqs-crest"><ViewCss>{`.bqs-crest{box-sizing:border-box;position:relative;display:block;width:46px;height:46px;margin:0 auto;border-radius:50%;overflow:hidden;border:3px solid #c98f35;background:#5a7d9a url(${BEAT_QUEST_STATUS_BG}) 50% 70%/auto 220%;box-shadow:0 0 0 1px #2b1a0c}[data-rhythm-hub] .mhbh .mhbh-utility .bqs-crest img{position:absolute;left:4%;top:8%;width:92%;height:92%;object-fit:contain}`}</ViewCss><BeatQuestFace m={m} size={42} /></span>;
 
 const BQS_CSS = `
 .mhqg.bqs{background:#241c16 url("images/ui/beat-quest-battle/battle-command-desk.png") center/cover}.mhqg.bqs>:is(.mhqg-hd,.mhqg-who){flex:none}

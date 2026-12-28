@@ -12,7 +12,7 @@ const BeatQuestStoryBig = ({ script, step, ids, onEnd }) => {
   // 置き場: 主役(sp)は真ん中の手前・ほかは左の奥と右の奥。描く順は奥から
   const at = (x) => (x === sp ? 'c' : sps.filter((y) => y !== sp).indexOf(x) === 0 ? 'l' : 'r'), text = beatQuestBigText(line);
   return (
-    <div key={`big${step}`} data-bq-big={kind} data-wheat={wheat ? '' : undefined} data-cont={cont ? '' : undefined} data-n={sps.length} aria-hidden="true" style={{ '--land': `${kind === 'three' ? BEAT_QUEST_BIG_HOP + (sps.length - 1) * BEAT_QUEST_BIG_STEP + BEAT_QUEST_BIG_LAND : 900}ms` }}><style>{BEAT_QUEST_BIG_CSS}</style>
+    <div key={`big${step}`} data-bq-big={kind} data-wheat={wheat ? '' : undefined} data-cont={cont ? '' : undefined} data-n={sps.length} aria-hidden="true" style={{ '--land': `${kind === 'three' ? BEAT_QUEST_BIG_HOP + (sps.length - 1) * BEAT_QUEST_BIG_STEP + BEAT_QUEST_BIG_LAND : 900}ms` }}><ViewCss>{BEAT_QUEST_BIG_CSS}</ViewCss>
       <div className="pic">{wheat ? <><i className="pale" /><i className="gold" /><i className="sway" /></> : <i />}</div>
       {kind === 'join' ? <i className="ray" /> : null}
       {[...sps].sort((a, b) => (a === sp) - (b === sp)).map((x) => <span key={x} className={`${at(x)}${x === sp ? ' star' : ''}`} style={{ '--i': kind === 'three' ? sps.indexOf(x) : at(x) === 'r' ? 1 : 0 }}><i className="sh" /><i className="dust" /><b><BeatQuestBody m={members.find((m) => !m.from && m.sp === x) || { sp: x }} size={480} className="art" /></b>{kind === 'three' ? <em>とん</em> : null}</span>)}

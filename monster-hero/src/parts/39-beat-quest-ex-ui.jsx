@@ -255,7 +255,7 @@ const BeatQuestComboList = ({ st, onBack, backLabel = '装備へ', lab = '' }) =
   const dia = (n) => '◆'.repeat(Math.min(5, n)) + '◇'.repeat(Math.max(0, 5 - n));
   const cur = rows.find((x) => x.c.id === sel) || rows[0], nameOf = (c, s) => (s >= 5 ? c.name : '？？？');
   return (
-    <div data-mh-screen data-beat-quest-gear="combo" data-beat-quest-combo-list className="mhqg"><BeatQuestGearStyle /><style>{BQC_CSS + (lab ? BQL_ROOM_CSS : '')}</style>
+    <div data-mh-screen data-beat-quest-gear="combo" data-beat-quest-combo-list className="mhqg"><BeatQuestGearStyle /><ViewCss>{BQC_CSS + (lab ? BQL_ROOM_CSS : '')}</ViewCss>
       <div className="bqc"><div className="in">
         <div className="mhqg-hd"><ScreenHead title="合体技" onBack={onBack} backLabel={backLabel} compact right={beatQuestGearHeadRight(null)} /></div>
         <div className="tabs">{[2, 3].map((n) => <button key={n} type="button" aria-pressed={size === n} onClick={() => { setSize(n); setSel(''); }}>{n}体<small>{got(n)}</small></button>)}</div>

@@ -1,0 +1,19 @@
+// 使い方: node loot-before.js --size 390x844 [--rot] --out <dir> [--mode a|b|]
+const path=require('path'),fs=require('fs');const R='/home/user/monhero';
+const O=(k,d)=>{const i=process.argv.indexOf(k);return i>=0?process.argv[i+1]:d;};
+const out=O('--out','.'),rot=process.argv.includes('--rot'),mode=O('--mode','');fs.mkdirSync(out,{recursive:true});
+require(R+'/tools/mode/lib/beat-quest-battle-page.js')(async({page,ev,wait,fresh,W,H})=>{
+  await fresh(5);
+  if(1)await ev(([m,s])=>{window.__mhLootLook=m==='x'?'':m;window.__mhLootSel=s;},[mode,O('--sel','')]);
+  if(rot){await ev(()=>{const b=document.querySelector('[data-beat-quest-battle] [data-rhythm-orientation-toggle],[data-beat-quest-battle] [aria-label*="横"]')||[...document.querySelectorAll('button')].find(x=>x.offsetParent&&/横画面/.test(x.textContent+(x.getAttribute('aria-label')||'')));if(!b)throw Error('no rot');b.click();});await page.waitForTimeout(600);await ev(()=>document.querySelector('[data-rhythm-orientation-note]')?.click());await page.waitForTimeout(200);}
+  if(process.argv.includes('--worn'))console.log('付けた: '+await ev(async()=>{const put=async(id)=>{await BEAT_QUEST_STORE.update((s)=>({battle:{...s.battle,over:'win',run:{...s.battle.run,drop:[id],dropTaken:''}}}));await beatQuestTakeDrop(id);};
+    const out=[];for(const [id,slot] of [['kiki_ribbon_u',0],['wood_bangle',1]]){await put(id);const it=BEAT_QUEST_STORE.get().gear.items.filter(x=>x.base===id).pop();out.push(it&&it.uid, await BEAT_QUEST_STORE.equipStory('Mocchi',slot,it.uid));}return JSON.stringify(out);}));
+  const sets=JSON.parse(O('--sets','{"mix":["twin_bell","gamble_ring","mu_horn"]}'));
+  for(const [name,drop] of Object.entries(sets)){
+    await ev((d)=>{const s=BEAT_QUEST_STORE.get();const b=s.battle;BEAT_QUEST_SCENE_SEEN.key=beatQuestSceneKey(b);return BEAT_QUEST_STORE.update(()=>({battle:{...b,over:'win',run:{...b.run,drop:d,dropTaken:''}}}));},drop);
+    await wait('[data-beat-quest-drops]');
+    if(mode)await ev((css)=>{const M='/* 敵は消えきっている',E=css.trimEnd().slice(-40);for(const e of document.querySelectorAll('[data-beat-quest-battle]>style')){const t=e.textContent,i=t.indexOf(M);if(i<0)continue;const m='/*bql-end*/',j=t.indexOf(m);const k=j>=0?j+m.length:t.length;e.textContent=t.slice(0,i)+css+(j>=0?t.slice(k):'');}},fs.readFileSync(R+'/monster-hero/src/parts/39-beat-quest-loot.jsx','utf8').split('CSS = `\n')[1].split('`;')[0]);
+    await ev(()=>Promise.race([Promise.all([...document.images].map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,3000))]));await page.waitForTimeout(1500);await ev(()=>document.querySelector('[data-rhythm-orientation-note]')?.click());await page.waitForTimeout(400);
+    const p=path.join(out,`${mode||'before'}-${name}-${W}x${H}${rot?'-rot':''}.png`);await page.screenshot({path:p});console.log(p);
+  }
+});

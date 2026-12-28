@@ -15,7 +15,7 @@ const beatQuestGearSays = (it, farm) => {
 const beatQuestGearShort = (it, farm) => { const fx = beatQuestGearFxNow(it, farm), a = BQG_NUM_FX.find(([k]) => fx[k] > 0); return a ? bqgFxText(a[0], fx[a[0]], a[1]).replace('の成績 ', '成績').replace('のダメージ ', ' ') : (beatQuestGearSays(it, farm)[0] || ''); };
 const BeatQuestItemSheet = ({ title, data, r, art, rank = '', plus = 0, star = 1, lock = false, name, meta, m = null, holder, ops = null, go = null, onClose, children }) => (
   <ModalSheet title={title} onClose={onClose} dataProps={{ 'data-bq-adventure-sheet': 'item', ...data }} footer={<><ModalSheetButton back onClick={onClose}>閉じる</ModalSheetButton>{go}</>}>
-    <style>{BEAT_QUEST_ADVENTURE_SHEET_CSS + BQDT_CSS}</style><BeatQuestKitStyle />
+    <ViewCss>{BEAT_QUEST_ADVENTURE_SHEET_CSS + BQDT_CSS}</ViewCss><BeatQuestKitStyle />
     <div className={`bqdt bqk-paper r${r}`}>
       <div className="top"><span className="pic">{art}{plus ? <i className="pl num">+{plus}</i> : null}{star > 1 ? <i className="st num">{'★'.repeat(star)}</i> : null}{rank ? <i className="tr num">{rank}</i> : null}{lock ? BQG_LOCK : null}</span>
         <div className="tx nm"><b>{name}</b><p>{meta.map((x) => <span key={x}>{x}</span>)}</p><p className="who">{m ? <BeatQuestFace m={m} size={28} /> : null}<span>{holder}</span></p></div></div>
