@@ -259,7 +259,7 @@
 | r1226-093 | モグリくん | claude/beat-dungeon-next-1226 | 286a182157d2b32d86cfc8b02de1f9fca2f3a09f | 2026-12-27 03:44 | 2026-12-27 06:49 | マージ済み | [#11122](https://github.com/aknkakykhk-maker/monhero/pull/11122) | PR #11122・CI中・社長OK r1226-093・ミハリ不要【自動: #11122 は main に入った】 |
 | r1226-320 | エンくん2 | claude/beat-quest-nakama-enkun | adc3f9dd39d4c215ff084caaf637a1ba32dd8f14 | 2026-12-28 00:14 | 2026-12-28 00:38 | 保留 | [#11226](https://github.com/aknkakykhk-maker/monhero/pull/11226) | CI とミハリくん57の OK 待ち(先端 adc3f9dd) |
 | 179 | 週次学習 | claude/chart-generation-tool-enhancement-acoxmz | 3e7c9c7e2877aa066547a23e2912cbb929a9a60d | 2026-12-28 06:00 | 2026-12-28 06:12 | マージ済み | [#11246](https://github.com/aknkakykhk-maker/monhero/pull/11246) | PR を作った【自動: #11246 は main に入った】 |
-| r1226-399 | エイガくん | claude/novel-ed-20261228 | 16d0d69be9f0d628ff4a8d30e9af1c07a535f34e | 2026-12-28 15:47 | 2026-12-28 15:47 | 処理中 | [#11272](https://github.com/aknkakykhk-maker/monhero/pull/11272) | PR #11272。ミハリくん65の OK と CI 待ち |
+| r1226-399 | エイガくん | claude/novel-ed-20261228 | 16d0d69be9f0d628ff4a8d30e9af1c07a535f34e | 2026-12-28 15:47 | 2026-12-28 15:47 | 保留 | [#11272](https://github.com/aknkakykhk-maker/monhero/pull/11272) | PR #11272。ミハリくん65の OK と CI 待ち。自動マージなし・送信は止めた |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
