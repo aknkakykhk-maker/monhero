@@ -43,6 +43,17 @@ const BEAT_QUEST_SONG_GRID = Object.freeze({
   //   新曲(r1226-114「新曲が入ったら、技の演奏で流れる曲にも足す」)。足し方は rhythm-song-add スキル §9-4。さよならの前には 98 BPM の曲で、速い段の譜面を作れるよう倍で数える
   sayonara_no_mae_ni: Object.freeze({ bpm: 196, zeroMs: 2196, endMs: 145000 }),
   burning_flower: Object.freeze({ bpm: 132, zeroMs: 2515, endMs: 96000 }),
+  //   short ver.(r1226-388「ショートがあるやつはショートのみ」)。くじはこちらだけを引く。上の原曲の行は、敵ごと・話ごとに決まっている曲として残す
+  sweet_trap_short: Object.freeze({ bpm: 170, zeroMs: 2072.6, endMs: 107000 }),
+  midnight_studio_short: Object.freeze({ bpm: 147.969, zeroMs: 1730, endMs: 70000 }),
+  light_player_short: Object.freeze({ bpm: 187.995, zeroMs: 1116.6, endMs: 147000 }),
+  hopes_and_dreams_short: Object.freeze({ bpm: 171.8, zeroMs: 1082.2, endMs: 136000 }),
+  sad_song_short: Object.freeze({ bpm: 172.009, zeroMs: 99.5, endMs: 78000 }),
+  rpg_short: Object.freeze({ bpm: 174.998, zeroMs: 575.6, endMs: 84000 }),
+  rebellion_short: Object.freeze({ bpm: 193.5, zeroMs: 2010.5, endMs: 148000 }),
+  glass_crown_short: Object.freeze({ bpm: 138, zeroMs: 382, endMs: 88000 }),
+  //   Kanon は速さがゆれるので、伴奏だけの所(2分05秒〜2分22秒)の中の速さと小節の頭で書く
+  kanon_short: Object.freeze({ bpm: 163.98, zeroMs: 124747, endMs: 149000 }),
   //   モンヒロバトルの戦いの曲(モンヒロビートの曲ではないので BGM の id で鳴らす)。拍は tools/mode/rhythm-audio-tempo-v3.js で測った値
   bq_pro2: Object.freeze({ bpm: 173.86, zeroMs: 1230, endMs: 163000, bgm: 'original_pro_battle_02', name: 'プロ戦闘BGM 2' }),
   bq_battle: Object.freeze({ bpm: 152.99, zeroMs: 625, endMs: 58000, bgm: 'original_battle', name: 'バトルテーマ' }),
