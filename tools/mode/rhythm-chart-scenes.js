@@ -87,7 +87,12 @@ const styleOf=(audio,stems)=>{
   let id='pop';if(share('vocals')<.2)id=share('drums')>=.3?'electro':'folk';else if(bpm<=125)id=share('drums')<.2&&orn>=3?'folk':'ballad';else if(bpm>=150&&share('drums')>=.12)id='rock';
   return {id,auto:true,facts:Object.fromEntries(Object.entries(facts).map(([k,v])=>[k,Math.round(v*100)/100]))};};
 
-const scenesFor=(audio,layers,stems,{style=null}={})=>{const twins=phraseTwins(audio,stems),unsure=new Map(),by=sceneMap(audio,layers,stems,twins,unsure),st=style?{id:style,auto:false}:styleOf(audio,stems);if(!STYLES[st.id])throw new Error(`曲調の名前: ${Object.keys(STYLES).join(' / ')}`);
+// 人が決めた場面の並び(曲の一覧の scenesByHand:[[始まりms,'chorus'],…]・2026-12-28 Kanon)。歌詞と歌の時刻が分かっている曲で、自動の見立てが違うときだけ書く。書いていない曲は自動のまま
+//   解析の小節は1つのテンポの格子なので、拍のずれの曲線・つなぎ目がある曲は、ずれを足した本当の時刻で比べる(小節の真ん中がどの場面に入るか)
+const handScenes=(audio,list)=>{const {tempoWarpForRevision}=require('./rhythm-chart-tempo-warp.js'),{CHART_REVISION_LATEST}=require('./rhythm-chart-v3-revision.js'),t=audio.timing,g=t.gridMs||t.beatMs/t.subdivisionsPerBeat,w=tempoWarpForRevision(CHART_REVISION_LATEST,audio);
+  for(const [ms,k] of list)if(!Number.isFinite(ms)||!SCENES[k])throw new Error(`scenesByHand の場面の名前: ${Object.keys(SCENES).join(' / ')}`);
+  return new Map(audio.structure.bars.map(b=>{const mid=(b.startMs+b.endMs)/2,at=mid+(w.active?w.at(Math.round((mid-t.beatZeroMs)/g)):0);let k=list[0][1];for(const [ms,name] of list)if(at>=ms)k=name;return [b.bar,k];}));};
+const scenesFor=(audio,layers,stems,{style=null,hand=null}={})=>{const twins=phraseTwins(audio,stems),unsure=new Map(),by=hand&&hand.length?handScenes(audio,hand):sceneMap(audio,layers,stems,twins,unsure),st=style?{id:style,auto:false}:styleOf(audio,stems);if(!STYLES[st.id])throw new Error(`曲調の名前: ${Object.keys(STYLES).join(' / ')}`);
   return {style:st,byBar:Object.fromEntries(by),twins:Object.fromEntries([...twins].map(([b,t])=>[b,t.bar])),unsure:Object.fromEntries(unsure)};};
 // 場面の並びを、時刻と自信つきの行にする(道具の出力・人が曲を聴いて確かめる用)
 const sceneLines=audio=>{const out=[];for(const b of audio.structure.bars){const k=audio.scenes.byBar[b.bar],w=(audio.scenes.unsure||{})[b.bar],l=out[out.length-1];if(l&&l.k===k){l.to=b.endMs;if(w)l.why.add(w);}else out.push({k,from:b.startMs,to:b.endMs,why:new Set(w?[w]:[])});}
@@ -99,7 +104,7 @@ const faceAt=(scenes,bar)=>{const s=SCENES[scenes.byBar[bar]]||SCENES.bridge,t=S
 const FLAGGED=['heldPair','monsterSlot','mirrorFlick','doubleSlide','chordRun','refShape','chainSpot','chainSlide','sweep','glideSlide'];
 // minNotes … この難易度の下限(いまのツールの譜面のノーツ数から決める)。EASY・NORMAL が、長押しと静かな場面で減りすぎないため
 const applyFaces=(chart,audio,{minNotes=0}={})=>{
-  const scenes=audio.scenes;if(!scenes)return chart;
+  const scenes=audio.scenes;if(!scenes)return chart;audio=require('./rhythm-chart-v3-onsets.js').facesAudio(audio);
   const t=audio.timing,SUB=t.subdivisionsPerBeat,BAR=SUB*t.beatsPerBar,gridMs=t.gridMs||t.beatMs/SUB,level=['EASY','NORMAL','HARD','EXPERT','MASTER','HELL'].indexOf(chart.difficulty);
   const onset=new Map(audio.onsets.map(o=>[o.grid,o])),plain=n=>!FLAGGED.some(f=>n[f]),bandEnd=n=>n.grid+(n.durationGrids||0),counts={floor:0,thinned:0,filled:0,build:0,final:0,hold:0,slide:0,bandOff:0,gave:0,flickOn:0,flickOff:0,chordOn:0,chordOff:0};
   let notes=chart.notes.slice().sort((a,b)=>a.grid-b.grid||(a.subLane||0)-(b.subLane||0));

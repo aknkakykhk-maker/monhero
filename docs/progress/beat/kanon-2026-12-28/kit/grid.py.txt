@@ -1,0 +1,37 @@
+import numpy as np,json,sys
+R='/home/user/monhero/';LAG=2.026
+def load(n):
+  C=np.load(n+'.C.npz');b,pos=C['b'],C['pos']
+  if n=='kanon':
+    D=np.load(n+'.D.npz');h=13.97;i=int(np.abs(D['b']-h).argmin());j=int(np.abs(b-D['b'][i]).argmin());assert D['pos'][i]==0 and pos[j]==0,(D['b'][i],b[j],pos[j])
+    b=np.r_[D['b'][:i],b[j:]];pos=np.r_[D['pos'][:i],pos[j:]]
+  k=int(np.where(pos==0)[0][0]);b=b[k:]                     # 1つ目の小節の頭から
+  return b+LAG
+def onsets(n):
+  a=json.load(open(R+f"tools/mode/authoring/{n.replace('_','-')}-v3-audio.json"))['onsets']
+  t=np.array([o['timeMs'] for o in a])/1000;w=np.array([o['strength'] for o in a]);l=np.array([(o.get('share')or{}).get('low',0) for o in a]);return t,w,l
+def resid(b,t,sub=4):
+  i=np.clip(np.searchsorted(b,t,'right')-1,0,len(b)-2);L=b[i+1]-b[i];u=(t-b[i])/L*sub;q=np.round(u);return (u-q)*L/sub*1000,i+q/sub,q%sub
+def refine(b,t,w,sig=3.,it=6):
+  b=b.copy();n=len(b)
+  for _ in range(it):
+    r,p,q=resid(b,t,2);m=np.abs(r)<60;W=w*np.where(q==0,1,.5)
+    for s in (sig,):
+      c=np.zeros(n)
+      for i in range(n):
+        g=np.exp(-.5*((p-i)/s)**2)*W*m;S=g.sum()
+        if S>1e-6:
+          # 重みつきの中央値
+          o=np.argsort(r);cs=np.cumsum(g[o]);c[i]=r[o][np.searchsorted(cs,cs[-1]/2)]*min(1,S/.6)
+      c=np.convolve(np.pad(c,2,'edge'),[.1,.2,.4,.2,.1],'valid');b+=np.clip(c,-20,20)/1000*.7
+  return b
+if __name__=='__main__':
+  for n in('kanon','kanon_short'):
+    b=load(n);t,w,l=onsets(n);med=np.median(w);hi=(l<.5)&(w>=med*.6);rng=np.random.default_rng(1);half=rng.random(len(t))<.5
+    def score(b,m):r,_,_=resid(b,t[m],4);return '±15 %.0f%% ±30 %.0f%% 中央%.1f'%(100*np.mean(abs(r)<=15),100*np.mean(abs(r)<=30),np.median(r))
+    st=(w>=med)
+    print(n,len(b),'前',score(b,st))
+    for sg in(1.5,2,3,4,6):
+      h=refine(b,t[hi&half],w[hi&half],sg);print('  σ',sg,'半分で合わせ→残り半分',score(h,st&~half),' 前(残り)',score(b,st&~half))
+    f=refine(b,t[hi],w[hi],3.);print('  全部',score(f,st),'動かした量 最大%.0fms 中央%.0fms'%(1000*abs(f-b).max(),1000*np.median(abs(f-b))))
+    np.save(n+'.F.npy',f)

@@ -1,0 +1,9 @@
+// 2曲まとめて collect(author.js と同じ確かめ: 全曲を組み直して完全一致のときだけ書く)
+const R='/home/user/monhero/',fs=require('fs'),vm=require('vm'),A=require(R+'tools/mode/song-files/author.js'),B=require(R+'tools/mode/song-files/build.js'),{toName}=require(R+'tools/mode/song-files/additions.js');
+const ids=['kanon','kanon_short'],M=R+'monster-hero/data/rhythm-mode.js',src=fs.readFileSync(M,'utf8'),songs=B.readSongs(),parts=new Map(songs.parts),add=new Map(songs.additions),D=['EASY','NORMAL','HARD','EXPERT','MASTER','HELL'];
+for(const id of ids){const d=vm.runInNewContext(src+`\n;({n:[${D.map(x=>toName(id,x)+'.build').join(',')}],l:RHYTHM_CHART_LEVELS["${id}"],h:RHYTHM_HELL_CHARTS["${id}"].level,c:RHYTHM_SONG_CLIMAX["${id}"]})`,{},{timeout:15000});
+ D.forEach((x,i)=>parts.set(toName(id,x),{id,text:Function.prototype.toString.call(d.n[i])}));const m={...add.get(id)};m.levels={...d.l,HELL:d.h};m.climax=d.c||[];add.set(id,m);}
+const sway=B.singularity().sway,full=A.render({parts,additions:add});
+if(process.argv[2]!=='--force'&&src!==full&&src!==B.withSway(full,sway)){let i=0;const b=B.withSway(full,sway);while(src[i]===b[i])i++;console.log('一致しない',i,JSON.stringify(src.slice(i-100,i+200)),'\n---',JSON.stringify(b.slice(i-100,i+200)));process.exit(1);}
+for(const id of ids){const m=add.get(id);m.judgeLevels={...m.levels};fs.writeFileSync(R+`monster-hero/rhythm-charts/${id}.js`,A.format(id,m,parts));}
+fs.writeFileSync(M,B.withSway(A.render(B.readSongs()),sway));B.run();console.log('戻した',ids.map(i=>i+JSON.stringify(add.get(i).levels)).join(' '));
