@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>仲間になる理由の台本</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#efe6d0;color:#2d2417;font:15px/1.75 "Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 14px 60px}h1{font-size:22px;line-height:1.4;margin:0 0 10px}h2{font-size:18px;margin:34px 0 4px;padding-bottom:4px;border-bottom:2px solid #7a5a2c}h3{font-size:15px;margin:18px 0 6px}
+.why{background:#fffaf0;border-left:5px solid #b5522f;padding:10px 14px}.why p{margin:0 0 6px}.why p:last-child{margin:0}
+.pick{position:sticky;top:0;z-index:2;background:#efe6d0;padding:10px 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.pick button{font:inherit;font-weight:700;min-height:44px;padding:0 14px;border:2px solid #7a5a2c;border-radius:6px;background:#fffaf0;color:#2d2417}.pick button[aria-pressed=true]{background:#7a5a2c;color:#fff}
+details{margin:0 0 8px}summary{cursor:pointer;color:#6b5433;min-height:32px}
+.b{background:#e2d8c0;padding:4px 12px;border-radius:6px}.a{background:#fffaf0;padding:4px 12px;border-radius:6px}
+.l{margin:9px 0}.l b{color:#8a3b1c;margin-right:.5em}.l i{display:block;font-style:normal;color:#5d5140;font-size:14px}.l.same{opacity:.62}.l small{color:#6b5433;margin-left:.4em}.gap{color:#6b5433;font-size:13px;margin:9px 0}
+</style></head><body><main>
+<h1>第1〜5話 仲間になる理由の台本</h1>
+<div class="why"><p><b>なぜ来るのか:</b> 中庭のモンスターは、毎朝の鐘を合図に、1体ずつ順番に跳ねて遊んでいた。とん、とん、とん。</p><p>鐘が鳴らなくなり、相棒も旅に出た。また3体で遊びたくて、残った2体が1体ずつ追いかけてくる。</p><p>第3話で1体目、第5話で2体目。</p></div>
+<div class="pick" id="p"><span>相棒:</span></div><div id="o"></div>
+<script>/*DATA*/
+const p=document.getElementById('p'),o=document.getElementById('o'),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+const row=(l)=>{if(l.gap)return el('div','gap','('+l.gap+')');const d=el('div','l'+(l.same?' same':''));if(l.fx)d.append(el('i','',l.fx));if(l.who)d.append(el('b','',l.who));if(l.t)d.append(l.t);if(l.note)d.append(el('small','','〈'+l.note+'〉'));return d};
+const show=(n)=>{[...p.querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-pressed',i===n));o.replaceChildren();let no=0;D[n].scenes.forEach((s)=>{if(s.no!==no){no=s.no;o.append(el('h2','','第'+no+'話'))}o.append(el('h3','',s.title));const a=el('div','a');a.append(...s.after.map(row));o.append(a);const d=el('details');d.append(el('summary','','いまの文を見る'));const b=el('div','b');b.append(...s.before.map(row));d.append(b);o.append(d)})};
+D.forEach((x,i)=>{const b=el('button','',x.pick);b.onclick=()=>show(i);p.append(b)});show(0);
+</script></main></body></html>

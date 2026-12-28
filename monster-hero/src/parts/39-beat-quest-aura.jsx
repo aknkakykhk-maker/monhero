@@ -261,7 +261,7 @@ const beatQuestAuraOf = (list, short = false, risen = '', hue = '', lag = 0, tra
     },
     front(c, V0) {
       const V = view(V0);
-      const far = { ...V, body: () => {} }; each(c, V, (X, o, q, i) => X.front(c, o, q, V.mates.includes(o.id) ? far : V, i)); // 後ろの仲間の体の光は、下の glow が先に塗っている
+      const far = Object.assign(Object.create(V), { body: () => {} }); /* V は view が Object.create で作るので、{ ...V } だと撃つ子(sd)や地面(G)が抜ける */ each(c, V, (X, o, q, i) => X.front(c, o, q, V.mates.includes(o.id) ? far : V, i)); // 後ろの仲間の体の光は、下の glow が先に塗っている
       // 横で味方へかける効果の字: 3体の足の下の地面に、1行で並べる(顔・武器・当たる所にかけない)。並ぶ場所は動きの前の立ち位置で決め、跳んでも動かさない
       const row = V.W > V.H && lead.team ? L.filter(({ id, K: X }) => X.team && MSX_FX_TEX[`aqW${id}`]) : [], rh = Math.min(42, (V.H - V.G) * 0.9) /* 足もとから画面の下までに収まる高さ */, wide = (id) => rh * MSX_FX_TEX[`aqW${id}`][0] / MSX_FX_TEX[`aqW${id}`][1], all = row.reduce((s, { id }) => s + wide(id), 0);
       if (row.length) { const T = [V.sd, ...V.mates].map((m) => V.at(m)), see = K.seen(V.W, V.H, V.eye, 8, -5), mid = T.reduce((s, o) => s + o.x - (o.p.x || 0), 0) / T.length; let x = Math.max(see[0], Math.min(see[1] - all, mid - all / 2)); for (const { id, K: X } of row) { const w = wide(id), [t9, n9] = wordAt(X); K.word(c, id, x + w / 2, V.G + rh * 0.62, rh, V.q - t9, n9, see, { from: 1.25, up: 0 }); x += w; } }
@@ -278,7 +278,7 @@ const beatQuestAuraPlace = (W, H, g, boss) => {
 // 技の演出「なし」: 戦いの画面の上に、だれの・何の技で・いくつ・何が起きたかを、札1枚で0.9秒だけ出す。押すとすぐ進む(拡大や点滅は使わない)
 const BEAT_QUEST_PLAIN_MS = 900;
 const BeatQuestPlainHit = ({ b, onDone }) => {
-  const last = b.log[b.log.length - 1], done = React.useRef(false), end = () => { if (!done.current) { done.current = true; onDone(); } };
+  const last = b.log[b.log.length - 1], done = React.useRef(false), hold = useBeatQuestGuideHold(b, last, true), leave = () => { if (!done.current) { done.current = true; onDone(); } }, end = () => { if (!done.current && !hold.stop(leave)) leave(); };
   React.useEffect(() => { const foe = last.k === 'foe', hit = last.v > 0; if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function' && hit) Audio_.fgPlaySeFile(foe ? 'audio/se-bq-foe-hit-1.mp3' : last.k === 'heal' ? 'audio/se-cb-heal.mp3' : 'audio/se-bq-low-1.mp3', { db: -8, now: true }); const t = setTimeout(end, BEAT_QUEST_PLAIN_MS); return () => clearTimeout(t); }, []);
   const ally = last.k !== 'foe', m = ally ? b.members[last.i] : null, who = ally ? (m ? m.name || beatQuestMonName(m.sp) : '') : b.foe.name, aim = !ally && last.target !== 'all' && b.members[last.aim] ? b.members[last.aim] : null;
   const words = (last.fx || []).map((id) => (/^wa:/.test(String(last.id || '')) && BEAT_QUEST_AURA_WORDS[id] ? BEAT_QUEST_AURA_WORDS[id][0] : (BEAT_QUEST_TECH_FX[id] || {}).name)).filter(Boolean), ko = beatQuestSceneKo(b, last), v = Number(last.k === 'ally' ? beatQuestSplitOf(b, last).fin : last.v) || 0;
@@ -288,7 +288,8 @@ const BeatQuestPlainHit = ({ b, onDone }) => {
         <p className="text-[14px] font-black leading-tight">{who}の<wbr />「{last.tech}」</p>
         {aim && beatQuestHurtOf(last, last.aim) <= 0 ? <p className="mt-1 text-[12px] font-bold text-slate-300">{aim.name || beatQuestMonName(aim.sp)}へ</p> : null}
         {last.k !== 'heal' || v > 0 ? <p className="mt-1 text-[40px] font-black leading-none" style={{ color: last.k === 'heal' ? '#9df5a6' : ally ? '#fff3c4' : '#ffb0a4' }}>{v > 0 ? `${last.k === 'heal' ? '+' : ally ? '' : '−'}${v.toLocaleString()}` : 'ノーダメージ'}</p> : null}
-        {last.crit && v > 0 ? <p className="mt-1 text-[13px] font-black" style={{ color: '#ffd23a' }}>クリティカル</p> : null}
+        {last.crit && v > 0 ? <p className="mt-1 text-[13px] font-black" data-beat-quest-crit={last.superCrit ? 'super' : 'crit'} style={{ color: '#ffd23a' }}>{last.superCrit ? 'スーパークリティカル' : 'クリティカル'}</p> : null}
+        {beatQuestGreatGuardOn(b, last) ? <p className="mt-1 text-[15px] font-black" data-beat-quest-great-guard style={{ color: '#ffd84a' }}>GREAT GUARD!</p> : null}
         <BeatQuestLifeLines b={b} last={last} />
         {words.length ? <p className="mt-2 text-[15px] font-black leading-tight" style={{ color: '#9fd8ff' }}>{words.join('・')}</p> : null}
         {ko ? <p className="mt-2 text-[22px] font-black" style={{ color: '#ffe25c' }}>{b.run && b.run.nextPhase ? '復活!' : '撃破!'}</p> : null}

@@ -145,6 +145,8 @@ const AUDIO_CHECKS = fs.readdirSync(path.join(TOOLS_DIR, 'audio')).filter(f => /
 const FORCE_CHECKS = [
   // 曲の読み先と音の本体。#11135 で読み先を置き場へ替えた時、音を実際に鳴らす検査が1本も選ばれず、title-first-tap-sound-check が後で main で赤になった(2026-12-27)
   { re: /^monster-hero\/src\/parts\/(13-asset-source|14-audio)\.jsx$/, checks: [...AUDIO_CHECKS, 'mode/rhythm-audio-fail-check.js', 'novel/xmas-novel-bgm-return-check.js', 'boot/boot-check.js', 'boot/boot-first-paint-check.js', 'boot/load-error-retry-browser-check.js'], why: '曲の読み先・音の本体を変えても、曲が鳴り・読めない時も止まらず・起動するか' },
+  // 事件簿の歌つきのED。素材(novel-ed/)は名前の語で当たらず、曲の差し替えでは頭のずれが変わる
+  { re: /^monster-hero\/(novel-ed\/|audio\/bgm-kanon\.mp3$|src\/parts\/(14-audio|79-xmas-novel-ed|79-screen-xmas-novel)\.jsx$)/, checks: ['novel/xmas-novel-ed-check.js', 'novel/xmas-novel-ed-browser-check.js'], why: '事件簿のEDの素材・曲・入口を変えても、始まり・飛ばせ・次の行へ1回だけ進むか' },
   // 曲の用意と始まりの順番。用意した曲が、作り直された音の出口に取り残されると、曲も譜面も 0:00 のまま止まる(2026-12-27 社長の iPhone)
   { re: /^monster-hero\/src\/parts\/(14-audio|30-rhythm-play)\.jsx$/, checks: ['mode/rhythm-audio-outlet-swap-check.js'], why: '曲の用意ができてから鳴らすまでに音の出口が替わっても、演奏が始まるか' },
   // お知らせの一覧・詳細・タブ・NEW の印は、お知らせの本物の中身を開いて見る。束100・99 では「changelog」の語だけの当たりになり、上限からあふれて回っていなかった(2026-12-27)
@@ -156,6 +158,11 @@ const FORCE_CHECKS = [
   // 変更の多い束では、名前だけで当たった検査が上限からあふれる。#10956 の「曲の行が2行に増えて、縦320の地図のボタンが重なる」が、束の CI で回らずに main へ入った(2026-12-26)
   // 新曲が入ったら、ビートクエストの技の演奏の曲のくじにも足す(2026-12-26 r1226-114)。足すか、外す理由を書くまで赤
   { re: /^monster-hero\/(rhythm-charts\/|data\/rhythm-list\.js$|src\/parts\/39-beat-quest-(song-(beats|chart|pick)|turn)\.jsx$)|^tools\/mode\/(beat-quest-(song-|attack-onsets|beats\/)|song-files\/)/, checks: ['mode/beat-quest-song-beats-check.js', 'mode/beat-quest-song-chart-check.js'], why: '公開中の曲がビートクエストの曲のくじに有るか(外す理由が書いてあるか)・技の譜面が曲に合うか' },
+  { re: /^monster-hero\/src\/parts\/39-beat-quest-(great-guard|bout)\.jsx$/, checks: ['mode/beat-quest-great-guard-check.js'], why: 'ビートクエストの「GREAT GUARD!」の字が、金色のシールドの時だけ、何にも重ならずに出るか' },
+  { re: /^monster-hero\/src\/parts\/39-beat-quest-guide\.jsx$/, checks: ['mode/beat-quest-guide-place-check.js'], why: 'ビートクエストの案内の吹き出しと矢印が、顔・ライフ・窓の文にかからず、画面の外へ出ないか' },
+  { re: /^monster-hero\/src\/parts\/39-beat-quest-guide\.jsx$|^tools\/mode\/(beat-quest-(ep1-flow|teach-later)-check\.js|lib\/beat-quest-teach-states\.json)$/, checks: ['mode/beat-quest-teach-later-check.js'], why: 'ビートクエストの第2話から先で、新しい仕組みを1つずつ教えるか・1つの番に説明が2つ続かないか' },
+  { re: /^monster-hero\/src\/parts\/39-beat-quest-(howto|guide)\.jsx$/, checks: ['mode/beat-quest-howto-check.js'], why: '「遊び方」の全部の項目が見られて、遊んでいる間に教える所もあるか' },
+  { re: /^monster-hero\/src\/parts\/39-beat-quest-(guide|turn|bout|battle|ex-show|arm-gift)\.jsx$|^tools\/mode\/beat-quest-ep1-flow-check\.js$/, checks: ['mode/beat-quest-ep1-flow-check.js'], why: 'ビートクエストの第1話の3戦が、相棒3体のどれでも・成績が低くても・開き直しても、同じ順に教えて最後まで進むか' },
   { re: /^monster-hero\/src\/parts\/80-screen-rhythm-quest\.jsx$|^tools\/mode\/beat-quest-orient-check\.js$/, checks: ['mode/beat-quest-orient-check.js'], why: 'ビートクエストの地図・装備・戦いのボタンが、縦・横・回した横の全部で押せるか' },
   // 助手の顔アイコンは、社長が選んだ切り方の表(face-icons-crops.json)のとおりに切った物だけ(2026-12-24 r1223-432・465)。顔・切り元の絵・表のどれを変えても回す
   { re: /^monster-hero\/images\/assistant\/(?:[a-z0-9-]+\/)?(?:face\/)?[a-z]+_[a-z]+\.(?:PNG|webp)$|^tools\/assistant\/face-icons-(crops\.json|cut\.py|cut-check\.js)$/, checks: ['assistant/face-icons-cut-check.js', 'assistant-face-check.js'], why: '助手の顔アイコンが、選んだ切り方の表のとおりか・顔が真ん中か' },
@@ -1179,6 +1186,8 @@ const PR_COST_SEC = {
   'boot/story-sheet-buttons-browser-check.js': 76,
   'boot/story-stage-landscape-browser-check.js': 192,
   'mode/beat-quest-story-browser-check.js': 365,
+  'mode/beat-quest-ep1-flow-check.js': 100,
+  'mode/beat-quest-teach-later-check.js': 120,
   'mode/beat-quest-turn-check.js': 82,
   'novel/xmas-text-wrap-browser-check.js': 368,
   'ui/rhythm-options-reach-check.js': 100,

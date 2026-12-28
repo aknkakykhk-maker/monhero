@@ -1,20 +1,20 @@
 // ビートクエストの山場の敵の「見せ方」(社長 r1223-371・372「絵はそのまま、見せ方で強く」)。戦いの画面 39-beat-quest-battle.jsx の戦場から呼ぶ。見た目だけで、計算・保存には触れない。
 // 絵は1枚に焼いてある(逆光・ふちの光・ひび。作り直しは docs/progress/beat-quest-foe-look-2026-12-22/boss/)。画面で動かすのは transform と opacity だけ。filter は使わない(毎コマ描き直しになる)。
 // 演奏の画面では .bqp-field ごと外れるので、ここの絵と動きも一緒に無くなる。
-// s: 一辺(戦場の高さに対する%)・x: 中心(戦場の幅に対する%)・foot: 足もとの高さ。sS・xS は低い画面、sW・xW は横画面。kind: 気配の種類
+// hw: 絵の体の半分の幅(絵の一辺に対する割合。横に広い敵を幅で縮める)。foot: 足もとの影 [中心の横の位置・半分の幅・足の裏の高さ](絵に対する%。測った所 = 絵の下から順に、足の形が並ぶ高さ)。棒の先や尻尾でなく、体を支える足に合わせる。置く場所と大きさは 39-beat-quest-field.jsx。kind: 気配の種類
 const BEAT_QUEST_FOE_STAGE = (() => {
-  const z = (no, kind, hot, s, x, sS, xS, sW, xW, o) => Object.freeze({ no, kind, hot: Object.freeze(hot), s, x, foot: 84, sS, xS, sW, xW, ...o });
+  const z = (no, kind, hot, hw, o) => Object.freeze({ no, kind, hot: Object.freeze(hot), hw, ...o });
   return Object.freeze({
-    BqStory1: z(1, 'crumb', [1, .62, .20], 80, 58, 87, 71, 89, 76),
-    BqStory2: z(2, 'goo', [1, .52, .34], 78, 56, 85, 72, 86, 76),
-    BqStory3: z(3, 'petal', [1, .66, .26], 82, 55, 92, 72, 92, 76),
-    BqStory4: z(4, 'vane', [1, .42, .62], 80, 50, 88, 68, 88, 73, { prop: Object.freeze({ x: 76.3, y: 17.8, w: 52 }) }),
-    BqStory5: z(5, 'gaze', [1, .70, .20], 80, 56, 88, 72, 88, 76),
-    BqStory6: z(6, 'ghost', [1, .62, .20], 80, 55, 88, 72, 88, 76),
-    BqDrum: z(7, 'drum', [1, .70, .28], 78, 55, 88, 72, 88, 76),
-    BqBandMember: z(8, 'bow', [.70, .40, 1], 80, 55, 88, 72, 88, 76),
-    BqStory9: z(9, 'fur', [1, .60, .16], 75, 64, 86, 72, 87, 76),
-    BqStory10: z(10, 'rock', [1, .50, .12], 77, 55, 82, 73, 82, 76),
+    BqStory1: z(1, 'crumb', [1, .62, .20], .38, { foot: [46, 26, 95] }),
+    BqStory2: z(2, 'goo', [1, .52, .34], .38, { foot: [50, 25, 95] }),
+    BqStory3: z(3, 'petal', [1, .66, .26], .48, { foot: [47, 21, 89.5] }),
+    BqStory4: z(4, 'vane', [1, .42, .62], .3, { foot: [49, 13, 95], prop: Object.freeze({ x: 76.3, y: 17.8, w: 52 }) }),
+    BqStory5: z(5, 'gaze', [1, .70, .20], .38, { foot: [50, 11, 95] }),
+    BqStory6: z(6, 'ghost', [1, .62, .20], .38, { foot: [51, 15, 95] }),
+    BqDrum: z(7, 'drum', [1, .70, .28], .47, { foot: [50, 19, 95.5] }),
+    BqBandMember: z(8, 'bow', [.70, .40, 1], .3, { foot: [43, 18, 94.5] }),
+    BqStory9: z(9, 'fur', [1, .60, .16], .44, { foot: [35, 27, 95] }),
+    BqStory10: z(10, 'rock', [1, .50, .12], .42, { foot: [50, 28, 95] }),
   });
 })();
 const beatQuestFoeStageOf = (foe) => {
@@ -150,22 +150,36 @@ const BeatQuestFoePuppet = ({ art, kind, hot, mode, onReady }) => {
   }, [art, kind]);
   return <canvas ref={ref} className="puppet" aria-hidden="true" />;
 };
-const BeatQuestFoeStage = ({ foe, stage, down, turn }) => {
+const BEAT_QUEST_BRACE_STAMP = [{ opacity: 0, transform: 'translate(-50%,-50%) scale(1.9) rotate(-5deg)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(.94) rotate(-3deg)', offset: 0.45, easing: 'ease-out' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1) rotate(-3deg)' }]; // 「受け止めた！」の出方
+// 大技の構えに入った時の、力をためる音(戦いの画面で、その番に1回だけ)
+const BEAT_QUEST_BRACE_SE = { key: '', file: 'audio/se-raid-charge.mp3', db: -7 };
+const useBeatQuestBraceSe = (on, key) => React.useEffect(() => { if (!on || BEAT_QUEST_BRACE_SE.key === key) return; BEAT_QUEST_BRACE_SE.key = key; if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') Audio_.fgPlaySeFile(BEAT_QUEST_BRACE_SE.file, { db: BEAT_QUEST_BRACE_SE.db, now: true, wanted: beatQuestSeSoon() /* 遅い回線で、数秒あとに鳴らさない */ }); }, [on, key]);
+// 大技を弾き返されたボスの動き(試合の舞台の、技を出した側の姿勢に重ねる)。q … 当たってからのミリ秒・h … 体の高さ・d … 後ろの向き。はじかれて跳ね、後ろへ大きくのけぞり、ふらついたまま残る
+const BEAT_QUEST_BRACE_REEL = Object.freeze({ at: 240, mark: 760, end: 2250, short: 1500, se: [[240, 'audio/se-mb-p-clang.mp3', -4], [250, 'audio/se-mb-guard-hit.mp3', -3], [570, 'audio/se-bq-low-2.mp3', -6], [760, 'audio/se-mb-p-crack.mp3', -4], [800, 'audio/se-mb-p-glass-break.mp3', -7]] });
+const beatQuestBraceReel = (p, q, h, d) => {
+  const u = msxO3(msxPr(q, BEAT_QUEST_BRACE_REEL.at, 260)); if (!(u > 0)) return p;
+  const v = q - BEAT_QUEST_BRACE_REEL.at, hop = Math.sin(Math.PI * msxPr(v, 0, 330)) * h * 0.16 + Math.sin(Math.PI * msxPr(v, 330, 190)) * h * 0.045, sway = Math.sin(v / 190) * 0.05 * msxPr(v, 420, 300), lean = 0.44 - 0.15 * msxEz(msxPr(v, 330, 380)) + sway, hit = msxDec(v, 330, 200), k = (a, b) => a + (b - a) * u;
+  return { ...p, x: k(p.x || 0, d * h * 0.07), y: k(p.y || 0, 0) - hop, r: k(p.r || 0, d * lean), spin: k(p.spin || 0, 0), sx: k(p.sx == null ? 1 : p.sx, 1) * (1 + 0.10 * hit), sy: k(p.sy == null ? 1 : p.sy, 1) * (1 - 0.11 * hit), a: 1 };
+};
+const BeatQuestFoeStage = ({ foe, stage, down, turn, brace = false, open = 0 }) => {
   const [bad, setBad] = React.useState(false), [live, setLive] = React.useState(false), can = React.useRef(BEAT_QUEST_FOE_GL.usable()).current;
   const r = foe.hp / Math.max(1, foe.hpMax), mood = down ? 'down' : r <= .25 ? 'rage weak' : r <= .5 ? 'rage' : '';
-  const v = { '--s': stage.s, '--x': stage.x, '--ft': stage.foot, '--sS': stage.sS, '--xS': stage.xS, '--sW': stage.sW, '--xW': stage.xW, '--shade': `url('${stage.art.shade}')` };
+  const v = { '--hw': stage.hw, '--fx': `${stage.foot[0]}%`, '--fr2': `${stage.foot[1]}%`, '--fy': `${stage.foot[2]}%`, '--up': `${95.5 - stage.foot[2]}%`, '--shade': `url('${stage.art.shade}')` };
   return (<>
     <i className="bqfl-sun" aria-hidden="true" />
-    <div className={`bqp-foe-art bqfl ${stage.kind} ${mood}${live && !down ? ' live' : ''}`} data-beat-quest-foe-stage={stage.no} style={v}>
-      <i className="shade" />
+    <div className={`bqp-foe-art bqfl ${stage.kind} ${mood}${live && !down ? ' live' : ''}${down ? '' : brace ? ' brace' : open ? ' open' : ''}`} data-beat-quest-foe-stage={stage.no} style={v}>
+      {brace && !down ? <i className="kamae" aria-hidden="true"><i /><i /><i /><i /></i> : null}
       {!down ? <><i className="dust d1" /><i className="dust d2" /><i className="dust d3" /></> : null}
+      <i className="shade" /><i className="foot" />
       {stage.prop ? <img className="spin" src={stage.art.prop} alt="" draggable={false} style={{ '--px': `${stage.prop.x}%`, '--py': `${stage.prop.y}%`, '--pw': `${stage.prop.w}%` }} /> : null}
       <div className="body">
         <img className={`art${down ? ' down' : ''}`} src={bad ? beatQuestMonImg(foe.look || foe.sp) : stage.art.body} onError={() => setBad(true)} alt="" draggable={false} />
         {!down && !bad ? <><img className="glow" src={stage.art.glow} alt="" draggable={false} />{stage.art.rage ? <img className="ragecrack" src={stage.art.rage} alt="" draggable={false} /> : null}</> : null}
       </div>
-      {can && !down && !bad ? <BeatQuestFoePuppet art={stage.art} kind={stage.kind} hot={stage.hot} mode={{ charge: turn ? 1 : 0, rage: r <= .5 ? 1 : 0, weak: r <= .25 ? 1 : 0 }} onReady={setLive} /> : null}
+      {can && !down && !bad ? <BeatQuestFoePuppet art={stage.art} kind={stage.kind} hot={stage.hot} mode={{ charge: turn || brace ? 1 : 0, rage: r <= .5 ? 1 : 0, weak: r <= .25 ? 1 : 0 }} onReady={setLive} /> : null}
+      {brace && !down ? <i className="kamae2" aria-hidden="true"><i /><i /></i> : null}
     </div>
+    {open && !down ? <span className="bqfl-open" data-beat-quest-foe-open role="img" aria-label={`ボスの体勢が崩れている。受けるダメージ +${open}%`}><i /><b>+{open}%</b></span> : null}
   </>);
 };
 // ボスの登場: 影が立つ → 足音が2つ(近づくたびに大きく・地面が沈んで、ちりが上がる) → 光が当たって名前と一緒に大きく出る。
@@ -177,8 +191,8 @@ const BEAT_QUEST_FOE_FX = { mode: () => beatQuestFxLen() }; // 技の演出の�
 const beatQuestFoeFxMode = () => BEAT_QUEST_FOE_FX.mode();
 const BeatQuestFoeEntrance = ({ b, stage, onDone }) => {
   const long = React.useRef(!BEAT_QUEST_FOE_MET.has(stage.no) && beatQuestFoeFxMode() === 'full').current, hit = long ? 1500 : 240;
-  React.useEffect(() => { BEAT_QUEST_FOE_MET.add(stage.no); const dB = BEAT_QUEST_SE.master, on = typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function', T = [];
-    if (on) for (const [at, key, db] of long ? [[0, 'boss-rise', -9], [490, 'k-quake-2', -7], [1040, 'k-quake-1', -3], [hit, 'boss-slam', 0], [hit + 20, 'low-3', -3]] : [[0, 'foe-wave', -6], [hit, 'boss-slam', -1]]) T.push(setTimeout(() => Audio_.fgPlaySeFile(beatQuestSeFile(key), { db: dB + db, now: true }), at));
+  React.useEffect(() => { BEAT_QUEST_FOE_MET.add(stage.no); const spare = {}, dB = BEAT_QUEST_SE.master, on = typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function', T = [];
+    if (on) for (const [at, key, db] of long ? [[0, 'boss-rise', -9], [490, 'k-quake-2', -7], [1040, 'k-quake-1', -3], [hit, 'boss-slam', 0], [hit + 20, 'low-3', -3]] : [[0, 'foe-wave', -6], [hit, 'boss-slam', -1]]) T.push(setTimeout(() => beatQuestSeNow(beatQuestSeFile(key), { db: dB + db }, spare), at));
     T.push(setTimeout(onDone, long ? 2900 : 1300)); return () => T.forEach(clearTimeout); }, []);
   return (
     <div className={`bqfi${long ? ' long' : ''}`} data-beat-quest-boss-intro={long ? 'long' : 'short'} onClick={onDone}>
@@ -194,15 +208,30 @@ const BeatQuestFoeEntrance = ({ b, stage, onDone }) => {
 const BeatQuestFoeLight = ({ src }) => <i className="bqfl-lit" aria-hidden="true" style={{ '--art': `url('${src}')` }} />;
 const BEAT_QUEST_FOE_STAGE_CSS = `
 .bqfl-sun{position:absolute;inset:0;pointer-events:none;background:var(--bqfl-sun,radial-gradient(46% 40% at 57% 34%,#fff1b87a,#ffd98a30 55%,transparent 78%),linear-gradient(#2b1a3a70,#2b1a3a24 34%,transparent 52%),radial-gradient(90% 80% at 56% 46%,transparent 52%,#160c1c8c))}
-.bqp-foe-art.bqfl{--z:min(calc(var(--s)*1cqh),97cqw);width:var(--z);height:var(--z);right:auto;left:calc(var(--x)*1cqw - var(--z)/2);top:calc(var(--ft)*1cqh - var(--z)*.957);transform-origin:50% 96%;pointer-events:none}
 .bqp-foe-art.bqfl img{filter:none;animation:none}
-.bqp-field.foeturn .bqp-foe-art.bqfl{transform:scale(1.06)}
-.bqp-foe-art.bqfl::before{left:8%;right:8%;bottom:-1.5%;height:12%;background:radial-gradient(50% 50%,#0f0806d9,#0f08067a 56%,transparent)}
+.bqp-foe-art.bqfl::before{left:8%;right:8%;bottom:calc(var(--up,0%) - 1.5%);height:12%;background:radial-gradient(50% 50%,#0f0806d9,#0f08067a 56%,transparent)}
 .bqfl-lit{position:absolute;inset:0;pointer-events:none;-webkit-mask:var(--art) center bottom/contain no-repeat;mask:var(--art) center bottom/contain no-repeat;background:linear-gradient(0deg,#1d1226b8 2%,#2b1a3a80 26%,#2b1a3a30 58%,transparent 78%),linear-gradient(158deg,#ffe2a066,transparent 34%);animation:bqBreath 3.1s ease-in-out infinite;transform-origin:50% 100%}
 .bqfl .body{position:absolute;inset:0;transform-origin:50% 96%;animation:bqflBreath 3.6s ease-in-out infinite;will-change:transform}
 .bqp-foe-art.bqfl img.spin{inset:auto;left:calc(var(--px) - var(--pw)/2);top:calc(var(--py) - var(--pw)/2);width:var(--pw)!important;height:var(--pw)!important;transform-origin:50% 50%;animation:bqflSpin 9s linear infinite!important}.bqfl.rage img.spin{animation-duration:3.4s!important}.bqfl.down img.spin{opacity:.4;animation:none!important}
+/* 大技の構え: 体が沈んで力をため、足もとが光り、手描きの炎のような気が体の後ろから立ちのぼる。4枚を順に出して、とぎれない炎にする */
+.bqfl.brace{transform-origin:50% 96%;animation:bqflKamae 1.4s ease-in-out infinite}
+.bqfl :is(.kamae,.kamae2){position:absolute;inset:0;pointer-events:none;--fl:url('images/success/fx/peak-flame.webp')}
+.bqfl .kamae::before{content:'';position:absolute;left:calc(var(--fx) - var(--fr2)*2.1);width:calc(var(--fr2)*4.2);top:calc(var(--fy) - 8%);height:16%;border-radius:50%;background:radial-gradient(50% 50%,#fff0b0 0,#ffb03ce6 22%,#f0521f99 50%,transparent 74%);animation:bqflKamaeRing 1.4s ease-in-out infinite}
+.bqfl :is(.kamae,.kamae2) i{position:absolute;bottom:calc(100% - var(--fy) - 3%);left:calc(var(--c) - var(--w)/2);width:var(--w);height:var(--h);background:var(--fl) 50% 100%/100% 100% no-repeat;transform-origin:50% 96%;opacity:0;animation:bqflKamaeUp 1.5s var(--kd) linear infinite}
+.bqfl .kamae i:nth-child(1){--c:calc(50% - var(--hw)*70%);--w:62%;--h:92%;--kd:0s;--m:1}.bqfl .kamae i:nth-child(2){--c:calc(50% + var(--hw)*66%);--w:64%;--h:98%;--kd:-.42s;--m:-1}.bqfl .kamae i:nth-child(3){--c:46%;--w:92%;--h:122%;--kd:-.8s;--m:-1}.bqfl .kamae i:nth-child(4){--c:54%;--w:88%;--h:116%;--kd:-1.16s;--m:1}
+.bqfl .kamae2 i:nth-child(1){--c:calc(var(--fx) - var(--fr2)*1.5);--w:26%;--h:26%;--kd:-.2s;--m:1}.bqfl .kamae2 i:nth-child(2){--c:calc(var(--fx) + var(--fr2)*1.5);--w:28%;--h:30%;--kd:-.9s;--m:-1}
+@keyframes bqflKamae{0%,100%{transform:translateY(1%) scale(1.02,.975)}50%{transform:translate(-1.2%,2%) scale(1.05,.945) rotate(-1.2deg)}}
+@keyframes bqflKamaeRing{50%{transform:scale(1.16,1.24);opacity:.7}}
+@keyframes bqflKamaeUp{0%{opacity:0;transform:scale(calc(var(--m)*.82),.62) skewX(3deg)}22%{opacity:.95;transform:scale(calc(var(--m)*.94),.9) skewX(-2deg)}58%{opacity:.85;transform:translateY(-2%) scale(var(--m),1.05) skewX(3deg)}100%{opacity:0;transform:translateY(-12%) scale(calc(var(--m)*.9),1.2) skewX(-3deg)}}
+/* 大技を受け止められて、体勢が崩れている間: 後ろへ傾いてふらつき、割れた盾の印が体に付く */
+.bqfl.open{transform-origin:50% 96%;animation:bqflOpen 2.4s ease-in-out infinite}
+@keyframes bqflOpen{0%,100%{transform:rotate(5deg) translateX(1%)}50%{transform:rotate(8.5deg) translateX(2.5%)}}
+.bqfl-open{position:absolute;z-index:3;right:calc(var(--fr) + 6px);bottom:calc(var(--fbb,var(--fb)) + 1cqh);display:flex;align-items:center;gap:1px;color:#fff4d6;pointer-events:none;filter:drop-shadow(0 2px 1px #000a)}
+.bqfl-open i{width:26px;height:38px;background:url('images/ui/beat-quest-fx/open-shield.webp') center/contain no-repeat}
+.bqfl-open b{font:900 17px/1 'Arial Black','Noto Sans JP',sans-serif;color:#ffe25c;-webkit-text-stroke:4px #6d1710;paint-order:stroke}
 @keyframes bqflSpin{to{transform:rotate(360deg)}}
-.bqfl .shade{position:absolute;left:0;right:0;top:93%;height:44%;background:var(--shade) center/100% 100% no-repeat;opacity:.5;transform:skewX(-9deg);transform-origin:50% 0}
+.bqfl .shade{position:absolute;left:0;right:0;top:calc(93% - var(--up,0%));height:36%;background:var(--shade) center/100% 100% no-repeat;opacity:.55;-webkit-mask-image:linear-gradient(#000 30%,#0004);mask-image:linear-gradient(#000 30%,#0004);transform:skewX(-9deg);transform-origin:50% 0}
+.bqfl .foot{position:absolute;left:calc(var(--fx) - var(--fr2)*1.2);width:calc(var(--fr2)*2.4);top:calc(var(--fy) - 3.6%);height:7.2%;border-radius:50%;background:radial-gradient(50% 50%,#0d0705f0 0 34%,#0d0705a8 62%,transparent)} /* 足のすぐ下の濃い影。伸びる影(.shade)と一緒に、土ぼこり(.dust)より上に置く。下だと、明るい粒が影を消して、敵が浮いて見える */
 .bqfl .puppet{position:absolute;left:-12%;top:-12%;width:124%;height:124%;opacity:0}
 .bqfl.live .puppet{opacity:1}.bqfl.live .body{visibility:hidden}.bqfl.live :is(.body,.body img){animation:none!important}
 .bqfl img.glow{animation:bqflGlow 3.6s ease-in-out infinite!important}
@@ -221,12 +250,7 @@ const BEAT_QUEST_FOE_STAGE_CSS = `
 @keyframes bqflGlow{0%,100%{opacity:.72}50%{opacity:1}}
 @keyframes bqflDrum{0%{opacity:.62}5%{opacity:1}28%{opacity:.68}38%{opacity:.95}44%{opacity:.8}50%{opacity:1}84%,100%{opacity:.62}}
 @keyframes bqflDust{0%{opacity:.2;transform:scale(.72,.6)}12%{opacity:.85}60%,100%{opacity:.12;transform:translate(var(--go),-22%) scale(1.24,1.1)}}
-.bqp-main:not(.bqp-wide) .bqp-sub{flex-flow:row wrap;align-items:center;max-width:36cqw}
-.bqp-main:not(.bqp-wide) .bqp-sub .bqp-next{padding:2px 6px 3px 5px;gap:0 4px;align-items:center}.bqp-main:not(.bqp-wide) .bqp-sub .bqp-next img{width:20px!important;height:20px!important}.bqp-main:not(.bqp-wide) .bqp-sub .bqp-next small{flex-wrap:nowrap;gap:3px;font-size:10px;letter-spacing:-.04em}.bqp-main:not(.bqp-wide) .bqp-sub .bqp-next :is(b,strong){line-height:1.12}
-@container bqcamp (max-height:655px){.bqp-main:not(.bqp-wide) .bqp-sub{max-width:none;flex-flow:column;align-items:flex-start}.bqp-foe-art.bqfl{--z:calc(var(--sS)*1cqh);left:calc(var(--xS)*1cqw - var(--z)/2);top:calc(99cqh - var(--z)*.957)}}
-.bqp-wide .bqp-foe-art.bqfl{--z:calc(var(--sW)*1cqh);width:var(--z);height:var(--z);right:auto;left:calc(var(--xW)*1cqw - var(--z)/2);top:calc(98cqh - var(--z)*.957)}
-.bqv-camp .bqp-wide .bqp-sub>.steps+.tag,.bqv-camp .bqp-wide .bqp-sub>.tag:first-of-type{position:static} /* 横は、苦手の札をダメージの数字に重ねない */
-@media(prefers-reduced-motion:reduce){.bqfl-lit,.bqfl img.spin,.bqfl .body,.bqfl .dust{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.bqfl-lit,.bqfl img.spin,.bqfl .body,.bqfl .dust,.bqfl.brace,.bqfl.open,.bqfl .kamae::before{animation:none!important}.bqfl :is(.kamae,.kamae2) i{animation:none!important;opacity:.8}}
 .bqfi{position:absolute;inset:0;z-index:8;overflow:hidden;container:bqfi / size;background:#0b0710;animation:bqfiOut var(--d) linear both}
 .bqfi .ground{position:absolute;inset:0;animation:bqfiQuake var(--hit) linear both,bqfiLand .5s var(--hit) ease-out}
 .bqfi .sky{position:absolute;inset:-3%;background:linear-gradient(#0b0710d9,#1c0f1a66 45%,#0b0710e6),var(--bq-ch2-battle-bg,url('images/ui/beat-quest-battle/battle-bg.png')) center 62%/cover no-repeat}

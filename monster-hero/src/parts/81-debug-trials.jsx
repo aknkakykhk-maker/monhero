@@ -87,6 +87,44 @@ const debugTrialsMarkSeen = (id) => { try { const seen = debugTrialsSeen(); if (
 const debugTrialsOrdered = (seen) => DEBUG_TRIALS.map((t, i) => ({ t, i, fresh: !seen.includes(t.id) }))
   .sort((a, b) => (Number(b.fresh) - Number(a.fresh)) || String(b.t.added).localeCompare(String(a.t.added)) || (a.i - b.i)).map((x) => ({ ...x.t, fresh: x.fresh }));
 
+// 画面の高さの数字を、写真1枚で読めるように全部並べる。送信も保存もしない
+const screenHeightRead = () => {
+  const box = document.createElement('div'); box.style.cssText = 'position:absolute;left:0;top:0;width:1px;visibility:hidden;pointer-events:none'; document.body.appendChild(box);
+  const px = (v) => { box.style.height = '0px'; box.style.height = v; return Math.round(box.getBoundingClientRect().height * 10) / 10; };
+  const fill = window.__mhFill || null, vv = window.visualViewport, ua = navigator.userAgent || '';
+  const out = {
+    端末: `${window.screen.width}×${window.screen.height}`, innerHeight: fill ? fill.raw() : window.innerHeight, 見える範囲: vv ? Math.round(vv.height * 10) / 10 : '-', clientHeight: document.documentElement.clientHeight,
+    ...Object.fromEntries(['svh', 'dvh', 'lvh', 'vh'].map((u) => [u, px(`100${u}`)])), // 測るだけ(配置には使わない)
+    上の余白: px('env(safe-area-inset-top)'), 下の余白: px('env(safe-area-inset-bottom)'), ゲームの高さ: Math.round(document.body.getBoundingClientRect().height * 10) / 10, ずれ: `${Math.round(window.scrollY)} / ${vv ? Math.round(vv.offsetTop) : '-'}`,
+  };
+  box.remove();
+  const ver = (/OS (\d+(?:_\d+)*) like Mac/.exec(ua) || [])[1], saf = (/Version\/([\d.]+)/.exec(ua) || [])[1];
+  return { rows: Object.entries(out), app: mhIsIosHomeScreenApp(), on: !!(fill && fill.on), os: `iOS ${ver ? ver.replace(/_/g, '.') : '-'} / Safari ${saf || '-'}`, log: fill ? fill.log.map((x) => `${x.at}秒 ${x.size}`) : [],
+    gap: Math.max(0, Math.min(120, window.screen.height - (fill ? fill.raw() : window.innerHeight))) };
+};
+function ScreenHeightPanel() {
+  const [open, setOpen] = useState(false), [taps, setTaps] = useState(0), [, setTick] = useState(0);
+  useEffect(() => { if (!open) return undefined; const id = setInterval(() => setTick((n) => n + 1), 1000); return () => clearInterval(id); }, [open]);
+  const start = <button type="button" data-screen-height-open onClick={() => { setTaps(0); setOpen(true); }} className="mt-2 min-h-[44px] w-full rounded-xl border border-white/20 bg-slate-900 text-[12px] font-black text-slate-200 active:scale-95">画面の高さを測る(写真を1枚とって送ってください)</button>;
+  if (!open) return start;
+  const m = screenHeightRead(), tall = window.innerHeight > window.innerWidth, h = Math.round(document.body.getBoundingClientRect().height), below = tall && !m.on ? Math.min(70, Math.max(0, window.screen.height - h)) : 0;
+  // 目盛りは画面の下の端(端末の本当の高さ)から数える。直しが切の時は、測られた高さの外へはみ出して置き、そこが描かれる・押せるかも同じ写真で分かるようにする
+  return <>{start}{ReactDOM.createPortal(
+    <div data-screen-height-sheet role="dialog" aria-label="画面の高さ" className="fixed inset-0 bg-slate-950 text-white" style={{ zIndex: 200000 }}>
+      <div className="absolute inset-x-0 px-4" style={{ top: 'calc(env(safe-area-inset-top) + 8px)' }}>
+        <div className="flex items-center justify-between gap-2"><b className="text-[15px]">画面の高さ</b><button type="button" data-screen-height-close onClick={() => setOpen(false)} className="min-h-[44px] rounded-xl border border-white/30 px-5 text-[13px] font-black">閉じる</button></div>
+        <p className="text-[12px] font-bold text-lime-200">アイコンから: {m.app ? 'はい' : 'いいえ'} / 下まで使う: {m.on ? '入' : '切'} / {m.os}</p>
+        <dl className="mt-1 grid grid-cols-2 gap-x-4 text-[13px] font-bold leading-6">{m.rows.map(([k, v]) => <div key={k} data-screen-height-row={k} className="flex justify-between border-b border-white/15"><dt className="text-slate-300">{k}</dt><dd className="font-mono">{v}</dd></div>)}</dl>
+        <p data-screen-height-log className="mt-1 text-[11px] font-bold text-slate-300">開いてからの大きさ: {m.log.join(' → ') || '-'}</p>
+      </div>
+      <div className="absolute inset-x-0" style={{ bottom: -below, height: 140 }}>
+        {[[100, 140, '#334155'], [81, 100, '#0369a1'], [47, 81, '#15803d'], [34, 47, '#b45309'], [0, 34, '#be123c']].map(([a, b, c]) => <div key={a} className="absolute inset-x-0 flex items-center px-3 text-[12px] font-black" style={{ bottom: a, height: b - a, background: c }}>下から {a}〜{b}</div>)}
+        <button type="button" data-screen-height-tap onClick={() => setTaps((n) => n + 1)} className="absolute right-3 rounded-lg bg-white px-3 text-[12px] font-black text-slate-900" style={{ bottom: 36, height: 44 }}>ここを押す: {taps}回</button>
+        <i className="absolute inset-x-0 bottom-0 bg-yellow-300" style={{ height: 3 }}/>
+      </div>
+    </div>, document.body)}</>;
+}
+
 // onChange … 入/切を押したあとに呼ぶ(本体の画面が同じキーを覚えている state を読み直すため)
 // bare … デバッグメニューのまとまり(DebugMenuGroup)の中に置くとき。見出しと枠はまとまりの側が持つので出さない
 function DebugTrialsPanel({ onChange, bare = false }) {
@@ -99,6 +137,7 @@ function DebugTrialsPanel({ onChange, bare = false }) {
     <section data-debug-trials className={bare ? '' : 'rounded-2xl border-2 border-lime-400/60 bg-lime-950/30 p-3'}>
       {!bare && <h3 className="text-[12px] font-black text-lime-200">🧪 確認待ちの試作<small className="ml-1 text-[9px] font-bold text-lime-100/70">({list.length})</small></h3>}
       <p className="mt-0.5 text-[9px] font-bold leading-relaxed text-lime-100/75">iPhone で確かめてほしい試作です。「入」にして遊び、気になる所があれば「切」で元に戻せます。新しいものほど上に出ます。</p>
+      <ScreenHeightPanel/>
       {typeof MsxBoutPerfPanel === 'function' && <MsxBoutPerfPanel/>}
       <div className="mt-2 space-y-2">
         {list.map((trial) => {

@@ -5,10 +5,13 @@
 // ・音は「使う所」(約9秒)だけを取り寄せる(14-audio.jsx の prepareQuestClip)。技を選ぶ画面にいる間に次の1つを読み、演奏の始まりを待たせない。
 //   次がまだ読めていない・読めなかった時は、もう読めている所をもう一度使う(譜面の並びは変わる)。持つのは多くて2つ
 // ・1曲を通す遊び(ビートラッシュ)は、ここを通らない
-const BEAT_QUEST_SONG_OFF = Object.freeze(['4u_hitasura', 'bq_battle']); // 音の出だしが拍に合う所が少ない曲(合う割合 0.75 未満)。くじに入れない
-const BEAT_QUEST_SONG_POOL = Object.freeze(Object.keys(BEAT_QUEST_SONG_BEATS).filter((id) => !BEAT_QUEST_SONG_OFF.includes(id)));
+const BEAT_QUEST_SONG_OFF = Object.freeze(['4u_hitasura', 'bq_battle']); // 音の出だしが拍に合う所が少ない曲(合う割合 0.75 未満)。くじにも、ボスの最初の演奏にも使わない
+// 敵ごと・話ごとに決まっている曲としてだけ流す原曲(r1226-388 社長「ショートがあるやつはショートのみ」)。くじは short ver. を引く。ボス戦の最初の演奏は、今までどおり原曲
+const BEAT_QUEST_SONG_OWN = Object.freeze(['sweet_trap', 'midnight_studio', 'battle_5', 'light_player', 'hopes_and_dreams', 'sad_song', 'rpg', 'rebellion', 'glass_crown']);
+const BEAT_QUEST_SONG_READY = Object.freeze(Object.keys(BEAT_QUEST_SONG_BEATS).filter((id) => !BEAT_QUEST_SONG_OFF.includes(id))); // 流せる曲の全部(くじ+決まっている曲)
+const BEAT_QUEST_SONG_POOL = Object.freeze(BEAT_QUEST_SONG_READY.filter((id) => !BEAT_QUEST_SONG_OWN.includes(id)));
 
-const BEAT_QUEST_DRAW = { key: '', used: [], last: '', lastAt: '', next: null, spare: null };
+const BEAT_QUEST_DRAW = { key: '', used: [], last: '', lastAt: '', next: null, spare: null, early: null }; // early … お話の間に先に取り寄せた1つ(beatQuestSongEarly)
 const beatQuestDrawKey = (b) => (b ? `${b.bossId}|${b.songId}|${b.run ? `${b.run.seed}|${b.run.step}` : ''}` : '');
 // 演奏をした記録があるか(ガッツをためる・何もしない・EX は演奏なし。「何もしない」の番の敵の攻撃は、すぐ前に idle が残る)
 const beatQuestPlayedYet = (b) => (b && Array.isArray(b.log) ? b.log : []).some((l, i, a) => l && (l.k === 'ally' || l.k === 'heal' || (l.k === 'foe' && !(a[i - 1] && a[i - 1].k === 'idle'))));
@@ -22,8 +25,10 @@ const beatQuestKeptSecs = () => {
 const beatQuestDraw = (b, rnd = Math.random, thrift = false) => {
   const S = BEAT_QUEST_DRAW, key = beatQuestDrawKey(b); if (S.key !== key) { S.key = key; S.used = []; }
   // 置き場が「途中だけ」を返してくれない端末では、丸ごと届いた1曲の中で、流れる所だけを変える
-  const whole = typeof Audio_ === 'object' && Audio_ && typeof Audio_.questWholeSong === 'function' ? BEAT_QUEST_SONG_POOL.find((id) => beatQuestSongFile(id) === Audio_.questWholeSong()) : null;
-  const boss = b && b.foe && b.foe.kind === 'boss' && !S.used.length && !beatQuestPlayedYet(b) && BEAT_QUEST_SONG_POOL.includes(b.songId) ? b.songId : null;
+  const whole = typeof Audio_ === 'object' && Audio_ && typeof Audio_.questWholeSong === 'function' ? BEAT_QUEST_SONG_READY.find((id) => beatQuestSongFile(id) === Audio_.questWholeSong()) : null;
+  const boss = b && b.foe && b.foe.kind === 'boss' && !S.used.length && !beatQuestPlayedYet(b) && BEAT_QUEST_SONG_READY.includes(b.songId) ? b.songId : null;
+  // お話の間に先に取り寄せた1つがあれば、それを使う(ボスの曲で始まる時は、次のくじまで取っておく)
+  if (!boss && S.early) { const e = S.early; S.early = null; return { key, songId: e.songId, k: e.k, seed: e.seed }; }
   let songId = boss || whole, ks = null;
   if (!songId) {
     const kept = thrift || (typeof Audio_ === 'object' && Audio_ && typeof Audio_.isQuestNetFull === 'function' && Audio_.isQuestNetFull()) ? beatQuestKeptSecs() : {};
@@ -46,6 +51,22 @@ const beatQuestSongFile = (songId) => { const s = beatQuestSongTrack(songId), t 
 const beatQuestClipOf = (songId, k) => {
   const r = typeof BEAT_QUEST_SONG_BEATS !== 'undefined' ? BEAT_QUEST_SONG_BEATS[songId] : null, q = r && r.s[k], url = beatQuestSongFile(songId);
   return q && url ? { id: `${songId}#${k}`, url, from: q[2], to: q[3], frame: q[4], frameSec: r.spf / r.sr, dur: r.dur / 1000, head: r.head || null } : null;
+};
+
+// 話の最初の演奏の曲を、お話を読んでいる間に先に取り寄せる(戦いの前のお話を始める時に呼ぶ・2026-12-27 通し点検 N26)。
+//   戦いの画面から読み始めると、遅い回線では絵・効果音・後ろの曲と重なって、最初の演奏が始められなかった。
+//   先に出るお話の絵の邪魔をしないよう、少し待ってから始める。広げるのは戦いの画面(音の記憶を増やさない)。だめなら間をあけて2回まで取り直し、それでもだめなら今までどおり戦いで引く
+const BEAT_QUEST_EARLY_MS = Object.freeze([1500, 5000, 12000]);
+const beatQuestSongEarly = (tries = 0) => {
+  const A = typeof Audio_ === 'object' && Audio_ ? Audio_ : null, S = BEAT_QUEST_DRAW;
+  if (!A || typeof A.prepareQuestClip !== 'function' || tries >= BEAT_QUEST_EARLY_MS.length || (!tries && S.early)) return;
+  const d = tries ? S.early : beatQuestDraw(null); if (!d) return;
+  const e = tries ? d : { ...d, clip: beatQuestClipOf(d.songId, d.k) }; if (!e.clip) return;
+  S.early = e;
+  setTimeout(() => {
+    if (S.early !== e) return; // もう戦いで使った・クエストを出た
+    A.prepareQuestClip(e.clip, { fetchOnly: true }).then((ok) => { if (!ok && S.early === e) { if (tries + 1 < BEAT_QUEST_EARLY_MS.length) beatQuestSongEarly(tries + 1); else S.early = null; } });
+  }, BEAT_QUEST_EARLY_MS[tries]);
 };
 
 // 次の1つを読み始める(戦いの画面から呼ぶ。何度呼んでもよい)。quiet … 技の場面の間。取り寄せだけして、広げるのは後にする
@@ -82,14 +103,17 @@ const beatQuestSongTake = (b) => {
 // 戦いを離れた: 広げた音を捨てる(取り寄せた物は、周回・連戦で使い回すので覚えたまま)
 const beatQuestSongLeave = () => { Object.assign(BEAT_QUEST_DRAW, { key: '', used: [], next: null, spare: null }); if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.keepQuestClips === 'function') Audio_.keepQuestClips([]); };
 // 「戻る」でクエストを出た: 取り寄せた物も捨てる(戦いの途中で閉じた時も)。クエストの画面は演奏のたびに一度外れるので、画面が外れた時に呼んではいけない
-const beatQuestSongQuit = () => { beatQuestSongLeave(); if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.dropQuestParts === 'function') Audio_.dropQuestParts(); };
+const beatQuestSongQuit = () => { BEAT_QUEST_DRAW.early = null; beatQuestSongLeave(); if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.dropQuestParts === 'function') Audio_.dropQuestParts(); };
 
 // 演奏画面へ渡す「曲」(その技の短い譜面だけを持つ)。atMs から鳴らし、playDurationMs で終わる
 // short … 削られた敵の技(②)。頭から6割の長さ / plain … 物語・修行の戦いなら beatQuestDanStory(戦い)。今週のボスは偽
 // take … くじの1つ(beatQuestSongTake)。無ければ boss.songId の曲で、いつも同じ所・同じ並び(検査と撮る道具)
+// 叩くだけの譜面にする(押し続ける・なぞる・はじく・上の線の音符を、同じ時刻の叩く音符に)。数と時刻は変えない
+const beatQuestTapOnly = (chart) => (chart ? { ...chart, notes: Object.freeze(chart.notes.map((n) => { if (n.type === 'TAP' && !n.skyHeight) return n; const w = n.subLaneWidth, sub = Number.isFinite(n.subLane) ? n.subLane : Math.max(0, Math.min(12 - w, Math.round(n.lane * 2))); return Object.freeze({ type: 'TAP', timeMs: n.timeMs, lane: sub >> 1, subLane: sub, subLaneWidth: w }); })) } : null);
 const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false, plain = false, take = null) => {
   const songId = take ? take.songId : boss.songId, song = beatQuestSongTrack(songId);
-  const chart = beatQuestWithFx(beatQuestTechChart(tech, songId, tier, foe, plain, take || short ? { k: take ? take.k : beatQuestHash(`${tech.chartId || tech.id}|${songId}`), seed: take ? take.seed : 0, len: short ? 0.6 : 1 } : null));
+  const made = beatQuestWithFx(beatQuestTechChart(tech, songId, tier, foe, plain, take || short ? { k: take ? take.k : beatQuestHash(`${tech.chartId || tech.id}|${songId}`), seed: take ? take.seed : 0, len: short ? 0.6 : 1 } : null));
+  const chart = plain && plain.tap ? beatQuestTapOnly(made) : made;
   if (!song || !chart) return null;
   // 演奏は最後のノーツのすぐあとで終える(r1211-036・間を空けずに戦いの画面へ戻る)
   return {

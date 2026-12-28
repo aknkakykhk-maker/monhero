@@ -81,11 +81,11 @@ const MEASURE = (sel) => {
           put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Monol', 'Oboro', 'Mocchi']);
           localStorage.setItem('mh_beat_quest_preview_proto', '1');
           put('mh_beat_quest_story_v2', { v: 1, started: [1, 2, 3], cleared: [1, 2] }); put('mh_beat_quest_starter_v2', { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] });
-          put('mh_beat_quest_tutorial_v2', { v: 1, seen: ['ep1-pick', 'ep1-notes', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'ep2-guts', 'ep2-order', 'ep2-map', 'ep3-techs', 'drops', 'gear', 'element', 'train', 'weekly'] });
+          put('mh_beat_quest_tutorial_v2', { v: 1, seen: ['ep1-pick', 'b1-pick', 'b1-dmg', 'b1-go', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'b3-wear', 'b3-arm', 'b3-go', 'guts-low', 'kill-able', 'next2-spot', 'next2-go', 'next3-spot', 'next3-go', 'map-rec', 'note-hold', 'note-slide', 'note-flick', 'note-sky', 'ep1-notes', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'ep2-guts', 'ep2-order', 'ep2-map', 'ep3-techs', 'drops', 'gear', 'element', 'train', 'weekly'] });
         });
         await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed());
         await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
-        if (GATE) await page.addInitScript(() => { if (sessionStorage.getItem('mh_check_seeded')) return; localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: ['ep1-pick', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'drops', 'gear', 'element', 'train', 'weekly'] })); });
+        if (GATE) await page.addInitScript(() => { if (sessionStorage.getItem('mh_check_seeded')) return; localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: ['ep1-pick', 'b1-pick', 'b1-dmg', 'b1-go', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'b3-wear', 'b3-arm', 'b3-go', 'guts-low', 'kill-able', 'next2-spot', 'next2-go', 'next3-spot', 'next3-go', 'map-rec', 'note-hold', 'note-slide', 'note-flick', 'note-sky', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'drops', 'gear', 'element', 'train', 'weekly'] })); });
         await page.addInitScript(() => { sessionStorage.setItem('mh_check_seeded', '1'); });
         const clickText = (s) => page.evaluate((src) => { const rx = new RegExp(src); const x = [...document.querySelectorAll('button')].find((b) => b.offsetParent && rx.test((b.innerText || '').replace(/\s+/g, ' ').trim()) && !b.closest('[data-event-story]')); if (!x) return false; x.click(); return true; }, s);
         await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
@@ -119,7 +119,7 @@ const MEASURE = (sel) => {
             if (OUT) await page.screenshot({ path: path.join(OUT, `bgm-${label}-${tag}.png`) });
           };
           check(`${tag} 入口の曲が分かる`, !!hubKey, `${hubKey}(ここまで: ${[...new Set(await page.evaluate(() => window.__bgm))].join('→')})`);
-          await seen('装備', '[data-beat-quest-gear="loadout"]', '[data-rhythm-hub-gear]');
+          await seen('装備', ':is([data-beat-quest-gear=loadout],[data-beat-quest-gear=board])', '[data-rhythm-hub-gear]');
           await seen('持ち物', '[data-beat-quest-gear="inv"]', '[data-beat-quest-gear-inv-open]');
           await seen('図鑑', '[data-beat-quest-gear="codex"]', '[data-beat-quest-gear-codex-open]');
           check(`${tag} 画面のエラーが無い`, errors.length === 0, errors.slice(0, 2).join(' / ').slice(0, 200));

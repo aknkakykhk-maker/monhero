@@ -10,15 +10,20 @@ const a = screen.indexOf('const beatQuestStoryCanSkip'), b = screen.indexOf('// 
 const da = turn.indexOf('const beatQuestRunDropGuard'), db = turn.indexOf('// 戦いが決まったとき:', da);
 assert(a >= 0 && b > a && da >= 0 && db > da);
 const party = prepare({ lv: 5, noWeapon: true });
-let p = { cleared: [1, 2, 4, 12, 20], started: [2, 4] }, battle = null, seen = 0, joins = [];
+let p = { cleared: [1, 2, 4, 12, 20], started: [2, 4] }, battle = null, seen = 0, joins = [], late = [], asked = [];
+const early = []; // 先読みを頼まれた時に、お話を何本流し終えていたか
 const box = {
   beatQuestStoryBossOf: Q.beatQuestStoryBossOf, beatQuestRunPlan: Q.beatQuestRunPlan,
   beatQuestTurnStart: Q.beatQuestTurnStart, beatQuestRunStart: Q.beatQuestRunStart,
   beatQuestStoryLoad: async () => p, beatQuestStoryAt: (no) => ({ ch: { chapter: no > 10 ? 2 : 1 } }),
   beatQuestFieldParty: () => party.party, beatQuestEquipOf: () => party.equip,
   beatQuestArmGiftLate: async () => false, // あとで渡す武器は beat-quest-arm-gift-check.js が見る。ここでは渡す物が無い端末として回す
+  beatQuestCut: (_opt, swap) => swap(), beatQuestCutHold: () => {}, beatQuestCutSeLoad: () => {}, // 切り替えの演出(39-beat-quest-cut.jsx)は画面が要る。ここでは、画面を替える仕事だけを通す
+  beatQuestLessonBegin: (b) => b, // 第1話の3戦の教え方(敵のライフと EX の始まり)。beat-quest-ep1-lesson-check.js が見る
   beatQuestStarterJoinFor: () => joins, beatQuestStoryMark: async () => p, beatQuestStoryIdOf: () => '',
+  beatQuestSongEarly: () => { early.push(seen); }, // 最初の演奏の曲の先読み。中身は曲のくじの検査が見る。ここではお話の前に頼まれる事だけ見る
   beatQuestPlayStory: (_id, done) => { seen++; done(); },
+  beatQuestLookDue: ({ before }) => (before ? late : []), beatQuestLookAskStory: (sps, _k, done) => { asked.push(...sps); late = []; done(); }, // 名前と色をまだ聞いていない子(39-beat-quest-starter.jsx)
   BEAT_QUEST_STORE: { get: () => ({ starter: { pick: 'Mocchi' }, battle }), update: async (fn) => { const r = fn({ starter: { pick: 'Mocchi' }, battle }); if (!r) return false; battle = r.battle; return true; } },
 };
 const q = vm.runInNewContext(screen.slice(a,b) + '\n' + turn.slice(da,db) + '\n({ beatQuestStoryCanSkip, beatQuestStoryEndingFirst, beatQuestResultFoeCount, beatQuestStoryBegin, beatQuestRunDropGuard, beatQuestRunDropDone })', box);
@@ -28,6 +33,9 @@ const body = (v) => JSON.parse(JSON.stringify(v));
   assert.equal(await q.beatQuestStoryBegin(3, 2, true), false); assert.equal(battle, null);
   joins = ['Tiger']; assert.equal(await q.beatQuestStoryBegin(2, 2, true), false); joins = [];
   assert(await q.beatQuestStoryBegin(2, 2, true));
+  // 名前と色を聞く前に閉じた子がいれば、話を始める前に1回だけ聞く。山場だけの再戦では聞かない
+  battle = null; late = ['Mocchi']; assert(await q.beatQuestStoryBegin(2, 2, true)); assert.deepEqual(asked, [], '再戦では聞かない');
+  battle = null; assert(await q.beatQuestStoryBegin(3, 2)); for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r)); assert.deepEqual(asked, ['Mocchi'], '1回だけ聞く'); assert(battle, '聞いた後に戦いが始まる'); battle = null; seen = 0;
   let count = 0, checkedGroups = 0;
   for (const no of [2, 4, 12, 20]) for (const tier of [1, 2, 3, 4, 5]) for (const rate of [50, 60, 70, 80, 95, 100]) {
     battle = null;
@@ -87,7 +95,7 @@ const body = (v) => JSON.parse(JSON.stringify(v));
   battle = null;
   assert(await q.beatQuestStoryBegin(4, 2, false, null, true));
   await new Promise(resolve => setImmediate(resolve));
-  assert.equal(seen, 1); assert.equal(battle.run.foes.length, 3);
+  assert.equal(seen, 1); assert.equal(battle.run.foes.length, 3); assert.equal(early[early.length - 1], 0, '最初の演奏の曲は、お話を流す前に頼む');
   // 初勝利の進行印は結果画面を閉じる前に書かれる。書いた直後でも再戦で終幕を飛ばせないこと。
   battle = null;
   p = { started: [3], cleared: [1, 2] };

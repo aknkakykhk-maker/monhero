@@ -32,7 +32,7 @@ const BAG = () => {
   put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Monol', 'Oboro', 'Mocchi']);
   localStorage.setItem('mh_beat_quest_preview_proto', '1');
   put('mh_beat_quest_story_v2', { v: 1, started: [1], cleared: [] }); put('mh_beat_quest_starter_v2', { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] });
-  put('mh_beat_quest_tutorial_v2', { v: 1, seen: ['ep1-pick', 'ep1-notes', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'ep1-crit', 'ep2-guts', 'ep2-order', 'ep2-map', 'ep3-techs', 'drops', 'gear', 'element', 'train', 'weekly', 'wpn-drop', 'gear-slots', 'gear-sub', 'tech-wpn', 'wpn-up', 'forge'] });
+  put('mh_beat_quest_tutorial_v2', { v: 1, seen: ['ep1-pick', 'b1-pick', 'b1-dmg', 'b1-go', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'judge', 'crit', 'crit-how', 'super', 'super-how', 'b3-wear', 'b3-arm', 'b3-go', 'guts-low', 'kill-able', 'next2-spot', 'next2-go', 'next3-spot', 'next3-go', 'map-rec', 'note-hold', 'note-slide', 'note-flick', 'note-sky', 'ep1-notes', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'ep1-crit', 'ep2-guts', 'ep2-order', 'ep2-map', 'ep3-techs', 'drops', 'gear', 'element', 'train', 'weekly', 'wpn-drop', 'gear-slots', 'gear-sub', 'tech-wpn', 'wpn-up', 'forge'] });
   // 試し品: ふつうの防具(木の腕輪)を60個。どれも付けていない・鍵なし
   put('mh_beat_quest_bag_v2', { v: 1, items: Array.from({ length: 60 }, (_, i) => ({ uid: `full${i}`, base: 'wood_bangle', from: 'quest' })), mats: { shard: 0, stone: 0 } });
   put('mh_beat_quest_bag_loadout_v2', { dungeon: {}, quest: {} });
@@ -55,7 +55,7 @@ const BAG = () => {
       await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
       await page.addInitScript(() => { sessionStorage.setItem('mh_check_seeded', '1'); });
       const clickText = (s) => page.evaluate((src) => { const rx = new RegExp(src); const x = [...document.querySelectorAll('button')].find((b) => b.offsetParent && rx.test((b.innerText || '').replace(/\s+/g, ' ').trim()) && !b.closest('[data-event-story]')); if (!x) return false; x.click(); return true; }, s);
-      await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
+      await page.addInitScript(require('../boot/quiet-boot-seed').beatQuestTutorialAllSeed()); /* 案内は全部見た事に(段の表から) */ await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
       for (let i = 0; i < 80; i++) {
         if (await page.locator('.mh-home-player').count()) break;
         await page.getByRole('button', { name: /TAP TO START|トップ画面へ進む/ }).first().click({ timeout: 800 }).catch(() => {});
@@ -67,7 +67,11 @@ const BAG = () => {
       await page.evaluate(() => document.querySelector('[data-rhythm-mode-hub]')?.click());
       await page.waitForTimeout(2000);
       // 準備: 第1話を始め、最初の手下を体力1にして攻撃で倒す(遠征の途中の戦利品を出す)
-      await page.evaluate(async () => { const p = await beatQuestStoryBegin(1, 1); if (p === false) throw new Error('第1話を始められない'); });
+      //   初めての人の画面は、開くと第1話を自動で始める。その戦いが開き切ってから、もう一度1から始め、新しい戦いに替わって切り替えの演出(39-beat-quest-cut.jsx)が消えるのを待つ。待たないと、裏で替わる前の古い戦いを触ってしまう
+      const opened = (was) => page.waitForFunction((w) => { const b = BEAT_QUEST_STORE.get().battle; return !!b && b.run.seed !== w && !document.querySelector('[data-beat-quest-cut],[data-event-story]'); }, was, { timeout: 30000 }).then(() => true).catch(() => false);
+      check(`${tag}: 準備 第1話が自動で始まる`, await opened(null));
+      const was = await page.evaluate(async () => { const b = BEAT_QUEST_STORE.get().battle, p = await beatQuestStoryBegin(1, 1); if (p === false) throw new Error('第1話を始められない'); return b ? b.run.seed : null; });
+      check(`${tag}: 準備 始め直した戦いに替わる`, await opened(was));
       let ready = false;
       for (let i = 0; i < 60 && !ready; i++) {
         if (await page.locator('[data-beat-quest-attack]:not([disabled])').count()) { ready = true; break; }
@@ -76,7 +80,8 @@ const BAG = () => {
       }
       check(`${tag}: 準備 第1話の味方の番まで進む`, ready);
       if (!ready) { await ctx.close(); continue; }
-      await page.evaluate(() => BEAT_QUEST_STORE.update((s) => (s.battle && s.battle.foe ? { battle: { ...s.battle, foe: { ...s.battle.foe, hp: 1 } } } : null)));
+      // 第1話の1戦目は、1回目の攻撃では倒れない(クリティカルを教えるため・r1226-346)。もう1回攻撃した後の形にしてから、本物の攻撃で倒す
+      await page.evaluate(() => BEAT_QUEST_STORE.update((s) => (s.battle && s.battle.foe ? { battle: { ...s.battle, log: [...s.battle.log, { k: 'ally', i: 0, v: 1, rate: 50, tech: '', crit: true }], foe: { ...s.battle.foe, hp: 1 } } } : null)));
       await page.evaluate(() => document.querySelector('[data-beat-quest-attack]:not([disabled])').click());
       await page.waitForSelector('[data-rhythm-play-area]', { timeout: 30000 }).catch(() => {});
       for (let i = 0; i < 120 && (await page.locator('[data-rhythm-play-area]').count()); i++) await page.waitForTimeout(250);

@@ -9,7 +9,7 @@
 
 | つまみ | 音の数 | 通る口 |
 | --- | ---: | --- |
-| 曲 | 1 | 曲の口(bgmGain)× 曲の倍率 |
+| 曲 | 2 | 曲の口(bgmGain・EDの曲は filmGain)× 曲の倍率 |
 | 効果音 | 77 | 効果音の口(seBus・響きの reverb もここへ)× 効果音の倍率 |
 | 環境音 | 12 | 環境音の口(nvAmbBus)× 環境音の倍率 |
 | 時計 | 7 | 時計の口(nvClockBus)× 時計の倍率 |
@@ -22,6 +22,7 @@
 | 種類 | 名前 | 中身 |
 | --- | --- | --- |
 | 曲 | `playBGM・fadeToBGM・fadeOutBGM・stopBGM` | 場面の曲(曲の口 bgmGain) |
+| 曲 | `openFilmSong` | 歌つきのEDの曲(口は filmGain。大きさの決まりは曲の口と同じ・tools/audio/main-sound-map-check.js が見る) |
 
 ## 効果音
 

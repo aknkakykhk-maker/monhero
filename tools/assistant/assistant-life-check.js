@@ -47,6 +47,7 @@ load('monster-hero/data/assistant-life-rel-talks.js'); // 関係の出来事の�
 }
 let dayNow = '2026-11-07';
 vm.runInContext('var assistantBubbleDayKey = () => __day(); var assistantPeerDayKey = () => __day(); var jstDayKey4 = () => __day(); var assistantById = (id) => ASSISTANTS.find(a => a.id === id);', Object.assign(ctx, { __day: () => dayNow }));
+load('monster-hero/src/parts/17-newyear-omikuji-core.jsx'); // 画面に出す量(newyearShownGain)と友情の倍(newyearRateAt)。引いていないので倍は1
 load('monster-hero/src/parts/56-assistant-peer.jsx');
 load('monster-hero/src/parts/56-assistant-life.jsx');
 load('monster-hero/src/parts/56-assistant-life-gifts.jsx');

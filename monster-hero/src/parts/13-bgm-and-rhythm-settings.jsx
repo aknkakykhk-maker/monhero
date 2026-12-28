@@ -221,12 +221,20 @@ const BGM_PROTO_TRACKS = Object.freeze([
   { id:'melo_sheriruth_proto', name:'Sheriruth 試作', creator:'Team Grimoire', src:'audio/bgm-sheriruth-proto.mp3', gain:1, loop:true },
 ]);
 // 公開を止めている曲の音源。BGM_TRACKS へは入れず、曲データ(rhythm-mode.js)から id で引けるよう BGM_TRACK_BY_ID にだけ足す(試作曲と同じ扱い)。
-// いまは空(Battle #5 は 2026-11-27 社長の決定・台帳 r1126-064 で BGM_TRACKS へ移した。一覧に出すのは 11/28 10:00 から=下の BGM_TRACK_LISTED_FROM)
-const BGM_UNRELEASED_TRACKS = Object.freeze([]);
+// (Battle #5 は 2026-11-27 社長の決定・台帳 r1126-064 で BGM_TRACKS へ移した。一覧に出すのは 11/28 10:00 から=下の BGM_TRACK_LISTED_FROM)
+// ビートクエストの戦いの3曲(2026-12-27 社長 r1226-267)。元の音とジャケットは tools/art-sources/song-audio/<曲>/。大きさは -14 LUFS(圧縮なし)。
+//   終わりで音が小さくなるので、loopTo の秒まで来たら loopFrom へ戻る(小節の数ちょうど。FIRST CLASH 26小節・TITAN'S MARCH 34小節・FATEBREAKER 26小節)。
+//   曲は終わりまで丸ごと入っているので、モンヒロビートの曲にする時も同じ id・同じ音源を使える(公開する時に BGM_TRACKS へ移す)。loopFrom・loopTo を使うのは裏で流す時だけ
+//   見張り: tools/mode/beat-quest-battle-bgm-loop-check.js
+const BGM_UNRELEASED_TRACKS = Object.freeze([
+  { id:'melo_first_clash', name:'FIRST CLASH', creator:'オリジナル', src:'audio/bgm-first-clash.mp3', gain:1, loop:true, loopFrom:40.5825, loopTo:82.1825 },
+  { id:'melo_titans_march', name:"TITAN'S MARCH", creator:'オリジナル', src:'audio/bgm-titans-march.mp3', gain:1, loop:true, loopFrom:28.46, loopTo:88.46 },
+  { id:'melo_fatebreaker', name:'FATEBREAKER', creator:'オリジナル', src:'audio/bgm-fatebreaker.mp3', gain:1, loop:true, loopFrom:65.49, loopTo:99.40 },
+]);
 // 場面の曲として裏で流す時(playBGM)だけ、頭の無音を飛ばす秒数(2026-12-24 社長「無音を飛ばす」r1223-561)。くり返しの2周目からも、ここへ戻る。
 // 演奏・鑑賞・曲選びとBGMアレンジの試聴は、曲の頭から鳴らす(譜面の時刻は曲の頭から数える)。音が始まる少し手前の秒を書く。
 // 後ろの2曲は、クリスマスのイベントページとレイド戦の曲。お話の曲は、間が場面に合っているかもしれないので入れない
-const BGM_HEAD_SKIP_SEC = Object.freeze({ melo_dear_santa: 2.12, melo_kiss_mystery: 2.5, melo_winter_fall: 2.19, melo_heroes_horizon: 1.8, title_light_heroes_horizon: 1.8 });
+const BGM_HEAD_SKIP_SEC = Object.freeze({ melo_dear_santa: 2.12, melo_kiss_mystery: 2.5, melo_winter_fall: 2.19, melo_heroes_horizon: 1.8, title_light_heroes_horizon: 1.8, melo_kanon: 2, melo_kanon_short: 2 });
 const BGM_TRACK_BY_ID = Object.fromEntries(BGM_TRACKS.map(track => [track.id, track]));
 // 曲を選ぶ一覧(BGMアレンジ・自動戦闘のBGM・MFバトルカードの対戦BGMとその「おまかせ」)に出すかどうか(2026-11-26 ミハリの指摘・PR #7771)。
 // 公開を止めている曲は、はじめから BGM_TRACKS に入れない(上の BGM_UNRELEASED_TRACKS)。鳴らす口(BGM_TRACK_BY_ID)は絞らない。HOME やレイドの曲として決まった時刻から鳴らす物は、一覧に出る前でも鳴らせる。

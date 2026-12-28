@@ -34,13 +34,13 @@ const beatQuestLootFate = (w) => (w.melt ? `→かけら${w.melt}` : w.later ? '
 const BeatQuestFarmGot = ({ run }) => {
   const got = (run && run.farmGot) || [], shard = (run && run.farmShard) || 0, bad = !!(run && run.farmBad), trip = Number(run && run.trip) || 0, mats = Object.entries((run && run.farmMats) || {}).filter(([id]) => BEAT_QUEST_MATS[id]); if (!got.length && !shard && !bad && !mats.length && !trip) return null;
   return (<div className="bqf-got" data-beat-quest-farm-got><ViewCss>{BQF_CSS}</ViewCss><p className="h">入手した物</p>{bad ? <p role="alert">周回の記録を読み込めず、かけらを受け取れませんでした</p> : null}
-    <ul>{trip ? <li className="bqf-it" data-beat-quest-trip={trip}><img src={BEAT_QUEST_TRIP_ART} alt="" draggable={false} /><b>遠征</b><span>{trip}周ぶん</span></li> : null}{got.map((w) => <li key={w.uid} className={`bqf-it bqf-${w.rarity}`}><img src={beatQuestLootArt(w)} alt="" draggable={false} /><b style={JA_WRAP_STYLE}>{beatQuestFoeNameWrap(beatQuestLootName(w))}</b><span>{beatQuestLootKind(w)}・{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}{beatQuestLootFate(w)}</span></li>)}
+    <ul>{trip ? <li className="bqf-it" data-beat-quest-trip={trip}><img src={BEAT_QUEST_TRIP_ART} alt="" draggable={false} /><b>遠征</b><span>{trip}周ぶん</span></li> : null}{got.map((w) => <li key={w.uid} className={`bqf-it bqf-${w.rarity}`}><img src={beatQuestLootArt(w)} alt="" draggable={false} /><b style={JA_WRAP_STYLE}>{beatQuestFoeNameWrap(beatQuestLootName(w))}</b><span>{beatQuestLootKind(w)}・{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}{beatQuestLootFate(w)}</span>{w.form ? <BeatQuestArmTechLine w={w} /> : null}</li>)}
       {shard ? <li className="bqf-it">{BQG_SHARD}<b>かけら</b><span>+{shard}</span></li> : null}{mats.map(([id, n]) => <li key={id} className="bqf-it"><img src={BEAT_QUEST_MAT_ART[id]} alt="" draggable={false} /><b style={JA_WRAP_STYLE}>{beatQuestFoeNameWrap(BEAT_QUEST_MATS[id])}</b><span>+{n}</span></li>)}</ul></div>);
 };
 // 落ちる物の確率。押すと、出る武器の種類・落ちる割合・レア度の割合が出る。抽選と同じ表から作る
 // lap … クエストバトル(周回)の割合を出す
 const BeatQuestFarmOdds = ({ spot = '', no = 1, lap = false }) => {
-  const [open, setOpen] = React.useState(false), forms = beatQuestFarmForms(spot, no), kinds = spot ? [['train', '修行']] : [['minion', '手下'], ['boss', 'ボス']];
+  const [open, setOpen] = React.useState(false), forms = beatQuestFarmForms(spot, no, beatQuestFarmAxeOk(BEAT_QUEST_STORE.get())), kinds = spot ? [['train', '修行']] : [['minion', '手下'], ['boss', 'ボス']];
   const cols = kinds.map(([id, name]) => [name, lap ? { ...BEAT_QUEST_LAP_DROP[id], n: 1 } : beatQuestFarmRow(id), beatQuestFarmRarity(id, no)]), matOf = beatQuestMatsOf(spot, no);
   const extra = !matOf ? [] : spot ? [[BEAT_QUEST_MATS[matOf[0]], [`${BEAT_QUEST_TRAIN_MATS.mat}つ`]], [BEAT_QUEST_MATS[matOf[1]], [`${BEAT_QUEST_TRAIN_MATS.loot}つ`]]] : [[BEAT_QUEST_MATS[matOf[0]], [bqfPct(BEAT_QUEST_LAP_DROP.minion.mat), '—']], [BEAT_QUEST_MATS[matOf[1]], ['—', '1つ']], ...(lap ? [['修行チケット', ['—', bqfPct(BEAT_QUEST_LAP_DROP.boss.ticket)]]] : [])];
   return (<><ChipButton data-beat-quest-farm-odds onClick={() => setOpen(true)}>{lap ? '確率' : '落ちる物'}</ChipButton>
@@ -76,7 +76,7 @@ const BeatQuestArmGrowScreen = ({ st: stNow, story, first = '', tab = 'plus', wi
       <div className="mhqg-hd"><ScreenHead title={'育てる'} onBack={onBack} backLabel={backLabel} compact right={beatQuestGearHeadRight(<span className="mhqg-mat" data-beat-quest-gear-shard>{BQG_SHARD}<b className="num">{st.mats.shard.toLocaleString()}</b></span>)} /></div>
       <BeatQuestGrowLeft kind="weapon" onKind={onKind}><div className={`bqf-stage${lab ? ' lab' : ''}`} data-beat-quest-lab={lab || undefined} data-beat-quest-farm-stage={w.uid}>
         <img key={res ? res.n : 0} className={res && res.result !== 'fail' ? 'pop' : ''} src={bqgWeaponArt(w)} alt="" draggable={false} />
-        <div className="bql-tx"><h3>{beatQuestArmItemName(w)}{w.plus ? ` +${w.plus}` : ''}</h3><p className="kd">{kind}・{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}・{beatQuestArmName(w)}</p><p className="st">{'★'.repeat(beatQuestArmStar(w))}</p><p className="al">攻撃</p><p className="at num">+{up(1, beatQuestArmAtkUp(w))}%</p></div>
+        <div className="bql-tx"><h3>{beatQuestArmItemName(w)}{w.plus ? ` +${w.plus}` : ''}</h3><p className="kd">{kind}・{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}</p><BeatQuestArmTechLine w={w} style={BQA_TL_STAGE} /><p className="st">{'★'.repeat(beatQuestArmStar(w))}</p><p className="al">攻撃</p><p className="at num">+{up(1, beatQuestArmAtkUp(w))}%</p></div>
         {lab ? <BeatQuestLabCrew target={w.uid} work={show.work} result={res ? res.result : ''} n={res ? res.n : 0} can={can} lack={can && st.farmOk && st.mats.shard < cost} /> : null}
         {res && !show.work ? <i key={`r${res.n}`} className={`bqf-res${res.result === 'fail' ? ' fail' : ''}`} data-beat-quest-farm-result={res.result}>{{ ok: '成功', fail: '失敗', dup: '重ねた' }[res.result]}</i> : null}
       </div></BeatQuestGrowLeft>

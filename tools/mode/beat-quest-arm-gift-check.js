@@ -21,7 +21,7 @@ const prog = new vm.Script([
    const storeGet=async(k,d)=>{try{const r=window.localStorage.getItem(k);return r===null?d:JSON.parse(r);}catch(_){return d;}};
    const storeSet=async(k,v)=>{try{window.localStorage.setItem(k,JSON.stringify(v));return true;}catch(_){return false;}};
    const parseStoredOrStash=(_k,raw)=>JSON.parse(raw),beatGearArmorError=()=>new Error('読めない'),beatQuestTurnResolve=(s,battle)=>({battle}),beatQuestTurnAfter=()=>{};
-   let beatQuestArmReachNow=1;const beatQuestStoryAt=(no)=>({ch:{chapter:1},ep:{no}}),beatQuestRunAdvance=async()=>{log.push('advance');},beatQuestPlayStory=(id,after)=>{log.push(id);after();};const log=[];
+   let beatQuestArmReachNow=1;const beatQuestStoryAt=(no)=>({ch:{chapter:1},ep:{no}}),beatQuestRunAdvance=async()=>{log.push('advance');},beatQuestCutHold=()=>{}/* 切り替えの演出は画面が要る */,beatQuestPlayStory=(id,after)=>{log.push(id);after();};const log=[];
    this.z={log,runNext:beatQuestRunNext,runStart:beatQuestRunStart,field:beatQuestFieldParty,slots:beatQuestArmSlotsAt,go:beatQuestRunGo,due:beatQuestArmGiftDue,give:beatQuestArmGiftTake,late:beatQuestArmGiftLate,fresh:beatQuestArmGiftFresh,script:beatQuestArmGiftScript,gifts:BEAT_QUEST_ARM_GIFTS,bag:BEAT_QUEST_WEAPON_BAG_MAX,store:BEAT_QUEST_STORE,set:beatQuestArmSet,use:beatQuestExUse,merge:beatQuestArmMerge,stateOf:beatQuestArmState,start:beatQuestTurnStart,party:beatQuestNormalizeParty,plusMax:beatQuestWeaponPlusMax};`].join('\n'));
 const boot = (rows = {}, fault = () => false) => {
   const disk = new Map(Object.entries(rows).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)])), sets = [];
@@ -30,11 +30,11 @@ const boot = (rows = {}, fault = () => false) => {
 };
 const base = { mh_beat_quest_starter_v2: { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] } }, S = (z) => z.store.get();
 (async () => {
-  { // 相棒へ槍・仲間へ鈴。武器・印・持ち方がいっしょに入り、2回目は何も書かない
+  { // 相棒へ槍と鈴(第2話で2つ目の枠が開く)。武器・印・持ち方がいっしょに入り、2回目は何も書かない
     const z = boot(base); await z.store.load(); eq(await z.give(1, 'before'), true); const a = z.val(A), wd = z.val(W);
     eq(a.items.map((x) => [x.uid, x.form, x.rarity, x.tier]), [['gift-1-spear', 'spear', 'N', 1]]); eq(a.gifts, ['1:spear']); eq(Object.entries(wd).map(([k, l]) => [/Mocchi/.test(k), l[0]]), [[true, 'gift-1-spear']], '相棒が持つ');
     const n = z.sets.length; eq(await z.give(1, 'before'), false); eq(z.sets.length, n, '2回目は書かない');
-    eq(await z.give(2, 'before'), true); const j1 = Object.keys(z.val(W)).find((k) => z.val(W)[k].includes('gift-2-bell')); assert(j1 && !/Mocchi/.test(j1), '仲間が持つ');
+    eq(await z.give(2, 'before'), true); eq(Object.entries(z.val(W)).filter(([, l]) => l.some(Boolean)).map(([k, l]) => [/Mocchi/.test(k), l[0], l[1]]), [[true, 'gift-1-spear', 'gift-2-bell']], '相棒が槍と鈴を両方持つ');
     const z2 = boot(Object.fromEntries(z.disk)); await z2.store.load(); eq(S(z2).arms.gifts, ['1:spear', '2:bell'], '開き直しても印が残る'); eq(await z2.give(2, 'before'), false);
   }
   { // 読めない・書けない: 何も書かない。読めるようになったら、終えた話の分が渡る
@@ -58,7 +58,7 @@ const base = { mh_beat_quest_starter_v2: { v: 1, pick: 'Mocchi', joined: ['Tiger
   { // 第3話の大剣は勝った後だけ。全10話の台詞と、開いている枠の中だけに持たせる
     const z = boot(base); await z.store.load(); await z.give(3, 'before'); eq(z.val(A).items.map((x) => x.form), ['axe']); await z.late({ cleared: [1, 2, 3] }, 3); eq([...z.fresh], [3]); await z.late({ cleared: [1, 2, 3] }); eq([...z.fresh], [], '次からは出さない');
     const all = boot(base); await all.store.load(); await all.late({ cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }); eq(all.val(A).items.length, 12); assert(Object.values(all.val(W)).flat().filter(Boolean).length === 12, '12本とも持ち手がいる'); eq(new Set(Object.values(all.val(W)).flat().filter(Boolean)).size, 12);
-    const one = boot(base); await one.store.load(); await one.late({ cleared: [1, 2] }); assert(Object.values(one.val(W)).every((l) => l.slice(1).every((x) => !x)), '枠が1つの間は1本だけ');
+    const one = boot(base); await one.store.load(); await one.late({ cleared: [1, 2] }); assert(Object.values(one.val(W)).every((l) => l.slice(2).every((x) => !x)), '枠が2つの間は2本まで');
     for (let no = 1; no <= 10; no++) { const l = z.script(no); assert(l.length >= 4 && l.at(-1).band && l.every((x) => !/\{(pick|j1|j2)\}/.test((x.t || '') + (x.fxText || ''))), `第${no}話の台詞`); }
     eq(z.script(3, 'after').length, 3); eq(z.script(6).at(-1).weaponArt, ['sword', 'katana'], '札に出す武器の絵'); eq(z.script(3, 'after').at(-1).weaponArt, ['greatsword']);
   }
@@ -69,18 +69,27 @@ const base = { mh_beat_quest_starter_v2: { v: 1, pick: 'Mocchi', joined: ['Tiger
     assert(n.armed && n.run.step === n.run.foes.length - 1 && !n.over, '山場から新しい決まり'); assert(n.members.every((m) => m.hp > 0 && m.hp <= m.hpMax && m.x === 40 && Number.isFinite(m.guts)), 'ライフ・ゲージ・ガッツがそろう'); assert(Object.values(n.members[0].wt || {}).some((t) => t.from === 'arm' && t.form === 'spear'), '槍の技がある');
     const same = z.runNext(b, party, none); assert(!same.armed, '書けなかった時は今までの決まりのまま');
   }
-  { // 枠が埋まっている時(見本は、3体とも使えるチャクラム): 第1・2話は呼んだ相手の1つ目と入れ替え、外した物は持ち物に残す。ほかの話は持ち物に入るだけで、知らせも「手に入れた」だけ。あとで渡す分は、組んだ持ち方を変えない
-    const own = (n) => ({ uid: `own${n}`, form: 'chakram', rarity: 'R', tier: 2, plus: 5, dup: 1, lock: true }), k = boot(base); await k.store.load(); await k.give(1, 'before'); await k.give(2, 'before'); await k.give(3, 'before');
-    const keys = ['gift-1-spear', 'gift-2-bell', 'gift-3-axe'].map((u) => Object.keys(k.val(W)).find((x) => k.val(W)[x].includes(u))), full = { ...base, [A]: { v: 3, items: [own(0), own(1), own(2)] }, [W]: Object.fromEntries(keys.map((x, i) => [x, [`own${i}`, null, null, null]])) };
+  { // 枠が埋まっている時(見本は、3体とも使えるチャクラム): 第1・2話は呼んだ相棒の、開いている最後の枠と入れ替え(第2話の鈴で槍を外さない)、外した物は持ち物に残す。ほかの話は持ち物に入るだけで、知らせも「手に入れた」だけ。あとで渡す分は、組んだ持ち方を変えない
+    const own = (n) => ({ uid: `own${n}`, form: 'chakram', rarity: 'R', tier: 2, plus: 5, dup: 1, lock: true });
+    const keys = ['Mocchi', 'Tiger', 'Suezo'], six6 = [0, 1, 2, 3, 4, 5].map(own), full = { ...base, [A]: { v: 3, items: six6 }, [W]: Object.fromEntries(keys.map((x, i) => [x, [`own${i}`, `own${i + 3}`, null, null]])) };
     const z = boot(full); await z.store.load(); assert(/技が1つ増えた！$/.test(z.script(1).at(-1).fxText)); eq(await z.give(1, 'before'), true); eq(await z.give(2, 'before'), true);
-    eq(z.val(W)[keys[0]][0], 'gift-1-spear', '呼んだ相棒が持つ'); eq(z.val(W)[keys[1]][0], 'gift-2-bell', '呼んだ仲間が持つ'); eq(z.val(A).items.filter((x) => /^own/.test(x.uid)), [own(0), own(1), own(2)], '外した武器は、育ちも鍵もそのまま持ち物に残る');
+    eq(z.val(W).Mocchi.slice(0, 2), ['gift-1-spear', 'gift-2-bell'], '呼んだ相棒が、槍と鈴を両方持つ'); eq(z.val(A).items.filter((x) => /^own/.test(x.uid)), six6, '外した武器は、育ちも鍵もそのまま持ち物に残る');
     eq(z.script(3).at(-1).fxText, '斧を手に入れた。', '枠が無ければ、手に入れただけ'); const held = z.raw(W); eq(await z.give(3, 'before'), true); eq(z.raw(W), held, '持ち方は変わらない'); assert(z.val(A).items.some((x) => x.uid === 'gift-3-axe'), '持ち物に入る');
     eq(z.script(3, 'before', true).at(-1).fxText, '斧を手に入れた。技が1つ増えた！', '読み返しは元の文');
     const six = boot(base); await six.store.load(); await six.late({ cleared: [1, 2, 3, 4, 5] }); eq(six.script(6).at(-1).fxText, '剣と刀を手に入れた。技が2つ増えた！ サブ武器の枠が1つ開いた');
-    const l = boot(full); await l.store.load(); eq(await l.late({ cleared: [1, 2] }), true); eq(l.val(W), full[W], 'あとで渡す分は、持ち方を変えない'); eq(l.val(A).items.length, 5);
+    const l = boot(full); await l.store.load(); eq(await l.late({ cleared: [1, 2] }), true); eq(l.val(W), full[W], 'あとで渡す分は、持ち方を変えない'); eq(l.val(A).items.length, 8);
     const r = boot(base); await r.store.load(); const n = r.sets.length; for (let no = 1; no <= 10; no++) r.script(no, 'before', true); r.script(3, 'after', true); eq([r.sets.length, S(r).arms.items.length], [n, 0], '読み返しでは何も書かない・増えない');
   }
   { const z = boot({ ...base, mh_beat_quest_weapons_v2: { items: [{ uid: 'o1', zz: 1 }] } }); await z.store.load(); await z.late({ cleared: [1, 2, 3] }); eq(z.val('mh_beat_quest_weapons_v2'), { items: [{ uid: 'o1', zz: 1 }] }, '前の武器に触れない'); }
-  { const app = part('60-app'), at = [...app.matchAll(/\/\^bq_ch\\d\+_ep\\d\+_\(([a-z|]+)\)\$\//g)].map((m) => m[1].split('|')); assert(at.length >= 3 && at.every((l) => l.includes('gift')), 'お話の画面が、受け取る場面を閉じた合図を返す'); }
+  { const app = part('60-app'), at = [...app.matchAll(/\/\^bq_ch\\d\+_ep\\d\+_\(([a-z0-9|]+)\)\$\//g)].map((m) => m[1].split('|')); assert(at.length >= 2 && at.every((l) => ["gift", "end1", "end2", "read"].every((k) => l.includes(k))), 'お話の画面が、受け取る場面を閉じた合図を返す');
+    // お話の音(60-app.jsx の bq0MemoryRoute)は、番号の頭だけを見て全部の場面を拾う。閉じた合図を返す場面の名前を実際に当てて、1つも落とさない事を見る
+    const re = /const bq0MemoryRoute = !bq0AudioRoute && \/(.+?)\/\.test\(/.exec(app), route = re && new RegExp(re[1]); assert(route && [...new Set(at.flat())].every((k) => route.test(`bq_ch1_ep1_${k}`)) && route.test('bq_ch1_ep1') && !route.test('kiki_ep1_gift'), '受け取る場面でも、お話の音を読む'); }
+  { // 品名(r1226-295): お話の1本はお話の名前・種類の違う uid は使わない・Ⅰ〜Ⅲ の品名と重ならない
+    const g = vm.runInNewContext(`${slice(part('39-beat-quest-arm-gift'), 'const BEAT_QUEST_ARM_GIFTS', '// 渡した後の')};${slice(part('39-beat-quest-weapon'), 'const BEAT_QUEST_WEAPON_TIERS', 'const beatQuestWeaponTierMax')};({ BEAT_QUEST_ARM_GIFTS, BEAT_QUEST_ARM_GIFT_NAMES, BEAT_QUEST_WEAPON_TIERS, beatQuestArmGiftName })`);
+    const list = Object.entries(g.BEAT_QUEST_ARM_GIFTS).flatMap(([no, l]) => l.map(([form]) => g.beatQuestArmGiftName({ uid: `gift-${no}-${form}`, form }))), all = Object.values(g.BEAT_QUEST_WEAPON_TIERS).flat();
+    assert(list.every(Boolean) && new Set(list).size === list.length && Object.keys(g.BEAT_QUEST_ARM_GIFT_NAMES).length === list.length, 'お話の武器の全部に、違う品名がある');
+    assert.equal(new Set(all).size, all.length, '武器の品名に同じ名前が無い'); assert(!list.some((n) => all.includes(n)), 'お話の武器と、落ちる武器の名前が重ならない');
+    assert.equal(g.beatQuestArmGiftName({ uid: 'gift-1-spear', form: 'bell' }), ''); assert.equal(g.beatQuestArmGiftName({ uid: 'a1', form: 'spear' }), '');
+  }
   console.log('OK お話で受け取る武器: 印と武器がいっしょに入る・2回渡さない・読めない時は書かずにあとで渡す・山場の前だけ場面が出る');
 })().catch((e) => { console.error('NG', e); process.exit(1); });

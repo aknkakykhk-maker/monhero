@@ -12,7 +12,7 @@ if (OUT) fs.mkdirSync(OUT, { recursive: true });
 let chromium; try { ({ chromium } = require('playwright')); } catch (_) { try { ({ chromium } = require(path.join(ROOT, 'tools/node_modules/playwright'))); } catch (e) { console.log('SKIP: playwright が入っていない'); process.exit(0); } }
 const Z = require(path.join(ROOT, 'tools', 'boot', 'quiet-boot-seed'));
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
-const SEED = () => {
+const SEED = (tutorialIds) => {
   if (sessionStorage.getItem('mh_check_seeded')) return; sessionStorage.setItem('mh_check_seeded', '1');
   const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
   put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', 'Mocchi'); put('mh_assistant_selected_v1', 'mua');
@@ -20,7 +20,7 @@ const SEED = () => {
   const seq = Array.from({ length: 5 }, (_, i) => i + 1);
   put('mh_beat_quest_story_v2', { v: 1, started: seq, cleared: seq }); localStorage.setItem('mh_beat_quest_preview_proto', '1');
   put('mh_beat_quest_starter_v2', { v: 1, pick: 'Pixie', joined: ['Tiger', 'Suezo'] });
-  put('mh_beat_quest_tutorial_v2', { v: 1, seen: ['ep1-pick', 'ep1-notes', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'ep1-crit', 'ep2-guts', 'ep2-order', 'ep2-map', 'ep3-techs', 'drops', 'gear', 'element', 'train', 'weekly', 'wpn-drop', 'gear-slots', 'gear-sub', 'tech-wpn', 'wpn-up', 'forge', 'play-guard'] });
+  put('mh_beat_quest_tutorial_v2', { v: 1, seen: tutorialIds }); // 案内は全部見た事にする(段の表から作るので、段が増えても抜けない)
   put('mh_beat_quest_bag_v2', { v: 1, items: Array.from({ length: 30 }, (_, i) => ({ uid: `t${i}`, base: ['wood_bangle', 'ribbon', 'traveler_scarf', 'earring', 'flower_crown', 'crown_shard'][i % 6], from: 'quest' })), mats: { shard: 0, stone: 0 } });
   window.__mhBeatQuestAllChapters = true;
 };
@@ -37,7 +37,7 @@ let ng = 0; const lines = {};
       page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
       await page.route(/supabase\.co/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
       await page.addInitScript(() => { window.__mhBeatQuestFull = true; }); for (const f of ['eventStorySeed', 'updateNoticeSeed', 'loginBonusDoneSeed', 'oneTimeNoticeSeed']) await page.addInitScript(Z[f]());
-      await page.addInitScript(SEED);
+      await page.addInitScript(SEED, Z.beatQuestTutorialIds());
       const txt = (p) => page.evaluate((s) => { const rx = new RegExp(s), x = [...document.querySelectorAll('button')].find((b) => b.offsetParent && rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (x) x.click(); return !!x; }, p);
       const cl = (q) => page.evaluate((x) => { const b = [...document.querySelectorAll(x)].find((e) => e.offsetParent && !e.disabled); if (b) b.click(); return !!b; }, q);
       const shot = (n) => (OUT ? page.screenshot({ path: path.join(OUT, `${n}-${name}.png`) }) : null);

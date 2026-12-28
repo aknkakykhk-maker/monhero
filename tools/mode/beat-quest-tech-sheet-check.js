@@ -43,5 +43,5 @@ ok('枠に入らない自分の技も一覧に残る', !bad.all.length, bad.all.
   const keep = after(three, [own[0], 'wq:w1:n'], own[1]); ok('前の武器の技の選びを、入れ替えで消さない', keep && keep.next.includes('wq:w1:n'), keep && keep.next.join(' '));
 }
 ok('窓は新しい武器の時に、戦いから読む形を使う', /const BeatQuestTechSheet = \(props\) => \(props\.equip && props\.equip\.arms \? <BeatQuestArmTechSheet/.test(battle));
-{ const quest = src('80-screen-rhythm-quest.jsx'), gear = src('39-beat-quest-gear-ui.jsx'); ok('ホーム・地図・装備の画面の3か所から、物語の装備で開く', /hubTechOpen \? <BeatQuestTechSheet[^>]*equip=\{hubGear\}/.test(quest) && /hubGear = beatQuestEquipOf\(q, true\)/.test(quest) && /<BeatQuestTechSheet[^>]*equip=\{adventureEquip\}/.test(quest) && /<BeatQuestTechSheet[\s\S]{0,200}equip=\{beatQuestEquipOf\(st, useAdventure\)\}/.test(gear)); }
+{ const quest = src('80-screen-rhythm-quest.jsx'), gear = src('39-beat-quest-gear-ui.jsx'), status = src('39-beat-quest-status.jsx'); ok('ステータス・地図・装備の画面の3か所から、物語の装備で開く', /<BeatQuestTechSheet[^>]*equip=\{equip\}/.test(status) && /const equip = beatQuestEquipOf\(st, true\)/.test(status) && /<BeatQuestStatusScreen st=\{q\}/.test(quest) && /<BeatQuestTechSheet[^>]*equip=\{adventureEquip\}/.test(quest) && /<BeatQuestTechSheet[\s\S]{0,200}equip=\{beatQuestEquipOf\(st, useAdventure\)\}/.test(gear)); }
 console.log(ng ? `NG ${ng}件` : 'OK 技セットの窓と戦いの技が同じ'); process.exit(ng ? 1 : 0);

@@ -61,6 +61,10 @@
       "role": "ランキング詳細形式(RANKING_DETAIL_VERSION)、合体履歴、★・オーラなどの小部品、色ピッカー、音量スライダー"
     },
     {
+      "file": "17-newyear-omikuji-core.jsx",
+      "role": "お正月イベント2027のおみくじ: 期間・運勢の表・保存(mh_newyear_2027_v1)・いまの倍・ミッションの緩和"
+    },
+    {
       "file": "17-release-changelog-login-missions.jsx",
       "role": "公開フラグ、更新履歴の整形、一覧設定の正規化、ログインボーナス、助手の親密度、補償ギフト、キャンペーン、プレイ時間、ミッション定義",
       "pure": true
@@ -405,6 +409,14 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-story-sound.jsx",
+      "role": "ビートクエスト第1章の「どこで何が鳴るか」の表(話の始まり = 環境音だけ・ボスに勝つと土地の曲が戻る)と、お話の行への付け方・地図で選んだ場所の音・合体技を見返す時の曲・1回だけ鳴る小さい音の表"
+    },
+    {
+      "file": "39-beat-quest-volume.jsx",
+      "role": "コンテンツごとの音量(r1226-337・355)。ビートクエスト専用の音量の値(mh_beat_quest_volume_v1)・同じ形の窓(ビートクエスト・事件簿)・開くボタン・ゲームの設定に並べる札"
+    },
+    {
       "file": "39-beat-quest-song-beats.jsx",
       "role": "ビートクエストの演奏で流す曲の「流せる所」と音の出だしの表(r1223-853・854)。生成物: node tools/mode/beat-quest-song-beats-build.js が作る。手で直さない",
       "pure": true
@@ -426,6 +438,10 @@
     {
       "file": "39-beat-quest-fx-se.jsx",
       "role": "ビートクエストの戦いの音の表と、1手ぶんの音の並び(当たり・重み・飛び散る物・会心・全体攻撃・撃破・ボスの登場)。先読みは、出る技の分だけ"
+    },
+    {
+      "file": "39-beat-quest-cut.jsx",
+      "role": "ビートクエストの画面の切り替え(物語・地図・前の戦い → 戦い、戦い → 結果)の演出。閉じる → 裏で画面を替える → 敵の影と名前 → 開く"
     },
     {
       "file": "39-beat-quest-hit-se.jsx",
@@ -468,8 +484,24 @@
       "role": "ビートクエストの山場の敵の見せ方 BeatQuestFoeStage(大きさ・逆光・影・目とひびの光・土けむり・体力が減った時の姿)と、敵ごとの表 BEAT_QUEST_FOE_STAGE。見た目だけ"
     },
     {
+      "file": "39-beat-quest-wave-kit.jsx",
+      "role": "ビートクエストの「音の波・光」の見た目(r1226-249 案A)の共通の形: 色 BEAT_QUEST_WAVE_INK・波の輪 beatQuestWaveRing・♪ beatQuestWaveNote・光の玉 beatQuestWaveOrb。絵を描く関数だけで状態は持たない"
+    },
+    {
+      "file": "39-beat-quest-vanish.jsx",
+      "role": "ビートクエストで倒した敵が、光と音符になって消える演出(r1226-241・242): 時刻の表 BEAT_QUEST_VANISH_T・消し方 beatQuestVanishPlan・動かす beatQuestVanishPlay。見た目と音だけ(勝ち負け・報酬・保存には触れない)"
+    },
+    {
+      "file": "39-beat-quest-charge.jsx",
+      "role": "ビートクエストの「ガッツをためる」「何もしない」の回復を、戦いの画面の上で見せる演出(r1226-253): 出すかを決める beatQuestChargeOf・画面 BeatQuestCharge。見た目と音だけ(戻る量・番の進みには触れない)"
+    },
+    {
       "file": "39-beat-quest-life-plate.jsx",
       "role": "ビートクエストの敵の攻撃・回復の場面に出す、味方のライフの札 BeatQuestLifePlates(名前・前→後の数字・帯)と、当たりに合わせて動かす beatQuestLifePlay(r1226-258)。見た目だけ(減る量・計算には触れない)"
+    },
+    {
+      "file": "39-beat-quest-great-guard.jsx",
+      "role": "ビートクエストの敵の番で、よく防げた時(金色のシールド)に出す「GREAT GUARD!」の字(r1226-366): 出すかを決める beatQuestGreatGuardOn・置き場所を決める beatQuestGreatGuardPut。見た目だけ(防いだ割合・ダメージの計算には触れない)"
     },
     {
       "file": "39-beat-quest-battle.jsx",
@@ -482,6 +514,22 @@
     {
       "file": "39-beat-quest-grow-ui.jsx",
       "role": "ビートクエストの「育てる」の、装備を選ぶ列 BeatQuestGrowPick と「強化」「重ねる」の札 BeatQuestGrowCard、絵の欄の下の「武器・防具・アクセ」BeatQuestGrowLeft。武器・防具・アクセの画面で同じ物を使う。見せ方だけ(数字・材料は使う画面が渡す)"
+    },
+    {
+      "file": "39-beat-quest-kit.jsx",
+      "role": "ビートクエストの画面で共通に使う部品(r1226-287): 差の印 BeatQuestDelta・役割の印 BeatQuestRoles・技の1行 BeatQuestTechStrip・説明の札 BeatQuestTechCard・見比べ BeatQuestCompare・錠前 BeatQuestLock・ボタン BeatQuestKitGo / BeatQuestKitSub"
+    },
+    {
+      "file": "39-beat-quest-item-ui.jsx",
+      "role": "ビートクエストの持ち物で押した物の詳細の窓: 武器 BeatQuestArmDetail・防具とアクセ BeatQuestStoryGearDetail(物語・修行)。装備の効き目を短い文にする beatQuestGearSays"
+    },
+    {
+      "file": "39-beat-quest-gear-board.jsx",
+      "role": "ビートクエストの装備の画面(r1226-292 案B): 武器・防具・アクセの付け替え BeatQuestGearBoard。計算と保存は 39-beat-quest-arm.jsx・39-beat-quest-force.jsx・80-screen-rhythm-quest.jsx の BEAT_QUEST_STORE"
+    },
+    {
+      "file": "39-beat-quest-status.jsx",
+      "role": "ビートクエストのステータス画面(r1226-336): 能力・共有経験値・技の付け替え・EXと合体技・アビリティ・名前・染める BeatQuestStatusScreen。入口はホームのモンスターと「ステータス」の札"
     },
     {
       "file": "39-beat-quest-gear-ui.jsx",
@@ -514,7 +562,7 @@
     },
     {
       "file": "39-beat-quest-auto.jsx",
-      "role": "ビートクエストの周回の計算(r1223-341〜395): クエストバトルの連勝とボスまでの進み・オートの技の選び方・素材・作る・修行チケット・共通経験値・ビートラッシュの受け取り。数字は BEAT_QUEST_LAP などの表だけから読む。保存は mh_beat_quest_farm_v1 に足す項目の形だけ",
+      "role": "ビートクエストの周回の計算(r1223-341〜395): クエストバトルの連勝とボスまでの進み・オートの技の選び方・素材・作る・修行チケット・共有経験値・ビートラッシュの受け取り。数字は BEAT_QUEST_LAP などの表だけから読む。保存は mh_beat_quest_farm_v1 に足す項目の形だけ",
       "pure": true
     },
     {
@@ -537,7 +585,11 @@
     },
     {
       "file": "39-beat-quest-force-ui.jsx",
-      "role": "ビートクエストの総合力の見せ方(r1223-922・923): 装備の画面の「総合力」「チーム総合力」 BeatQuestForceCells・見比べ表の行 beatQuestForceDiffRows・変わった時の知らせ BeatQuestForceBand・戦いの後 BeatQuestForceRise。計算は 39-beat-quest-force.jsx。保存しない"
+      "role": "ビートクエストの総合力の見せ方(r1223-922・923): 装備の画面の「総合力」「チーム総合力」 BeatQuestForceCells・見比べ表の行 beatQuestForceDiffRows・変わった時の知らせ BeatQuestForceBand。計算は 39-beat-quest-force.jsx。保存しない"
+    },
+    {
+      "file": "39-beat-quest-lvup.jsx",
+      "role": "ビートクエストの経験値の場面とレベルアップの場面(r1226-334・345): 渡す物を作る beatQuestGrowOf・場面 BeatQuestGrow(毎回ゲージが伸び、満ちたモンスターだけ LEVEL UP へ)・結果の画面の前に1回だけ出す BeatQuestGrowGate。物語・修行・クエストバトル・ビートラッシュ・共有経験値で共通。見せるだけ(経験値の計算と保存には触れない)"
     },
     {
       "file": "39-beat-quest-foe-set.jsx",
@@ -574,7 +626,7 @@
     },
     {
       "file": "39-beat-quest-arm-ui.jsx",
-      "role": "ビートクエストの装備の画面の、新しい武器の所(r1223-315): EX の帯と武器4枠 BeatQuestArmSlots・武器を選ぶ窓 BeatQuestArmWindow。画面は 39-beat-quest-gear-ui.jsx の BeatQuestGearScreen・計算は 39-beat-quest-arm.jsx と 39-beat-quest-ex.jsx・保存は 80-screen-rhythm-quest.jsx の beatQuestArmSet"
+      "role": "ビートクエストの武器を名前・技・札で見せる小さい部品: 効果の短い字 beatQuestArmShort・だれが持てるか beatQuestArmUsersOf・戦利品の1行 BeatQuestArmTechLine・持ち物の札 BeatQuestArmTile"
     },
     {
       "file": "39-beat-quest-farm-ui.jsx",
@@ -586,11 +638,15 @@
     },
     {
       "file": "39-beat-quest-auto-ui.jsx",
-      "role": "ビートクエストの周回の画面と動かす所(r1223-410〜413): 技の演出の3段 beatQuestFxMode()(新しいキー mh_beat_quest_play_v1)・オート・クエストバトルの板 BeatQuestLapPanel・クリアした話の画面 BeatQuestLapScreen・作る BeatQuestCraftScreen・共通経験値を分ける BeatQuestShareScreen・修行チケットの札・ビートラッシュの受け取り beatQuestRushSettle。計算は 39-beat-quest-auto.jsx"
+      "role": "ビートクエストの周回の画面と動かす所(r1223-410〜413): 技の演出の3段 beatQuestFxMode()(新しいキー mh_beat_quest_play_v1)・オート・クエストバトルの板 BeatQuestLapPanel・クリアした話の画面 BeatQuestLapScreen・作る BeatQuestCraftScreen・共有経験値を分ける BeatQuestShareScreen・修行チケットの札・ビートラッシュの受け取り beatQuestRushSettle。計算は 39-beat-quest-auto.jsx"
     },
     {
       "file": "39-beat-quest-fit.jsx",
       "role": "ビートクエストの長い名前と小さい画面の決まり: 名前の字の幅を渡す beatQuestNmFit・送れる欄の印 beatQuestMoreRef・戦いの札と見出しの置き方 BQ_FIT_CSS・装備の見比べ BQG_FIT_CSS と BQG_FIT_WIDE_CSS。戦いと装備の画面の style の最後に足す"
+    },
+    {
+      "file": "39-beat-quest-field.jsx",
+      "role": "ビートクエストの戦いの並び(三角の陣・r1226-300): 戦場 .bqp-field の中の、背景・味方・敵・順番・次の攻撃・見込みの数の置き場所 BEAT_QUEST_FIELD_CSS だけ。戦いの画面の style の最後に足す。画面の組み立ては 39-beat-quest-battle.jsx の BeatQuestPolishField"
     },
     {
       "file": "39-beat-quest-rush-ui.jsx",
@@ -607,6 +663,10 @@
     {
       "file": "39-beat-quest-arm-insc-ui.jsx",
       "role": "ビートクエストの武器の刻印の画面 BeatQuestAiScreen と、保存の窓口へ渡す所 beatQuestAiMoveGo(r1223-359・401)。計算は 39-beat-quest-arm-insc.jsx・見た目の決めは 39-beat-quest-gear-craft-ui.jsx の BQGC_CSS"
+    },
+    {
+      "file": "39-beat-quest-predict-ui.jsx",
+      "role": "ビートクエストのダメージ予測の札 BeatQuestDamageTag と、押すと開く詳しい窓 BeatQuestDamageSheet。いつもの成績の覚え書き mh_beat_quest_tech_rate_v1 の読み書き(r1226-342)。計算は 39-beat-quest-battle.jsx の beatQuestPredictAlly"
     },
     {
       "file": "39-beat-quest-perk-ui.jsx",
@@ -793,8 +853,32 @@
       "role": "ビートクエストのお話で人物を場面に立たせる層 BeatQuestStoryStand(台本の行の stand・cut)。絵は今ある物だけ。60-app.jsx のお話の画面から呼ぶ"
     },
     {
+      "file": "39-beat-quest-story-act.jsx",
+      "role": "ビートクエストのお話の動きの場面 BeatQuestStoryAct(台本の行の hop・act)。順に跳ねる・太鼓の上・麦からぴょこん・足あと。背景の絵を切り抜いて使う。39-beat-quest-story-stand.jsx から呼ぶ"
+    },
+    {
+      "file": "39-beat-quest-story-big.jsx",
+      "role": "ビートクエストのお話の、画面いっぱいの見せ場 BeatQuestStoryBig(台本の行の big・r1226-361)。3体が順番に跳ねて麦が色づく・仲間に加わった板が下りる。39-beat-quest-story-stand.jsx から呼ぶ"
+    },
+    {
+      "file": "39-beat-quest-guide.jsx",
+      "role": "ビートクエストの遊び方の案内(r1226-222・247・291): 段の表 BEAT_QUEST_TUTORIAL_STEPS・見た印とやめた印の保存・枠/矢印/吹き出し/「次へ」/「案内をやめる」の1つの部品 BeatQuestGuideSign・顔やライフを避けて置く計算 beatQuestGuidePlace・演奏の頭の説明。使い方はファイルの頭"
+    },
+    {
+      "file": "39-beat-quest-howto.jsx",
+      "role": "ビートクエストの「遊び方」(r1226-344): 項目の表 BEAT_QUEST_HOWTO・窓 BeatQuestHowtoWindow・入口と戦いの画面の頭の札 BeatQuestHowtoButton。数字は計算の側の値から作る"
+    },
+    {
       "file": "39-beat-quest-starter.jsx",
       "role": "ビートクエストの最初の相棒(社長 12/14): 第1話の途中で30種から選ぶ画面 BeatQuestStarterPick・第2話第3話で入る仲間の決まり・3体そろうまでの戦いに出る隊と敵を弱くする倍率・新しいキー mh_beat_quest_starter_v1 の正規化・台本の出し分け・デバッグの「ビートクエストのセーブを消す」"
+    },
+    {
+      "file": "39-beat-quest-resume.jsx",
+      "role": "ビートクエストの物語を途中で閉じた時の続き(点検 N11・2026-12-27): 新しいキー mh_beat_quest_resume_v1 の形と読み書き・戦いの区切りで覚える beatQuestResumeWatch・組み直して始める beatQuestResumeGo・「続きから / 最初から」の窓 BeatQuestResumeHost"
+    },
+    {
+      "file": "39-beat-quest-trial-bye.jsx",
+      "role": "ビートクエスト体験版の終わりの1枚(点検 N35・2026-12-27): 第1章の最後の話を初めて終えた時に出る BeatQuestTrialByeHost。旅のなかまと、まだ遊べる物(クエストバトル・修行の場・合体技)への入口。保存は増やさない"
     },
     {
       "file": "39-multi-stamp.jsx",
@@ -1165,6 +1249,10 @@
     {
       "file": "79-xmas-novel-sil-art.jsx",
       "role": "クリスマスのミステリーノベルの影絵の絵(2026-12-01)。社長が画像生成で作った場面どおりの姿の絵(images/story-sil/・白い背景を切り抜いた物)と、ピンクの栞の話でどの地の文のときにどの2人の絵を出すかの表、絵の形を1色に塗る SVG の filter。保存なし"
+    },
+    {
+      "file": "79-xmas-novel-ed.jsx",
+      "role": "クリスマスのミステリーノベルの、結末の1つのあとに流れる歌つきのED。流す所の見分け(xmasNovelEdDue)・道具と曲を取っておく・画面に出す器(XmasNovelEd)。絵と再生の道具は monster-hero/novel-ed/(起動の先読みに入れない)、曲は 14-audio.jsx の openFilmSong。見張り tools/novel/xmas-novel-ed-check.js"
     },
     {
       "file": "79-screen-xmas-novel.jsx",
@@ -1675,6 +1763,10 @@
       "file": "82-card-share-core.jsx",
       "role": "MFバトルカードの登録デッキの戦い方(7つの向き・戦い方をきれいにする・賢さ・打ち方 cardSharePolicy)。95 から画面と保存を触らない部分を移した。大会の試合をサーバでも同じ打ち方で回すため",
       "pure": true
+    },
+    {
+      "file": "82-newyear-omikuji.jsx",
+      "role": "お正月イベント2027のお話とおみくじの画面・バフの表・HOMEの帯"
     },
     {
       "file": "82-card-event-bonus.jsx",

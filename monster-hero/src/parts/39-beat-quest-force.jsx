@@ -5,8 +5,9 @@
 //   武器は、能力の数字に出ない分(技が増える・技の威力が伸びる・回復する)だけを、下の表で足す
 // 表の数は、同じ隊で1つずつ変えて「どれだけ強い敵に勝てるか」を測って決めた(docs/progress/beat-quest-dan-894-2026-12-26/README.md)
 const BEAT_QUEST_FORCE = Object.freeze({
-  bare: 0.83, each: 0.17, grow: 0.335, // 武器の倍率 = bare + 武器1本ごとに(each + grow × 威力の伸び)。1本・伸びなしで 1
+  bare: 0.83, each: 0.17, grow: 0.335, // 武器の倍率 = bare + 武器1本ごとに(each + grow × 威力が基準からいくつ伸びたか)。威力20の1本で 1。種類ごとの元の威力の差も入る(窓口 12/27)
   form: Object.freeze({ bell: 0.1, flute: 0.7 }), // 最大ライフの割合で回復する武器の上乗せ。1体が2本持っても1回だけ。鈴の回復は本数を増やしても重ならず、笛は撃った数だけ回復するので、分けて測って決めた(12/26 測り直し)
+  power: 20, // 基準の威力(槍・弓)
   spd: 0.1, spdRef: 50,
 });
 // m … 戦いの隊員(beatQuestTurnStart の members の1つ)
@@ -15,14 +16,17 @@ const beatQuestForceOf = (m) => {
   const F = BEAT_QUEST_FORMULA, W = BEAT_QUEST_FORCE, n = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d), atk = Math.max(n(m.pow), n(m.wise));
   const hit = F.atkBase + atk * F.atkStat, life = n(m.hpMax) * (F.defRef + n(m.tough) * F.defTough + atk * F.defSame) / F.defRef;
   const arms = Object.values(m.wt || {}).filter((t) => t && beatQuestArmRoleOf(t.form)), kinds = new Set(arms.map((t) => t.form));
-  const arm = W.bare + arms.reduce((x, t) => x + W.each + W.grow * Math.max(0, n(t.power) / beatQuestArmRoleOf(t.form).power - 1), 0) + Object.keys(W.form).reduce((x, k) => x + (kinds.has(k) ? W.form[k] : 0), 0);
+  // 武器1本の分: 威力20(ふつうの武器)で each。威力が大きいほど必ず大きい(20より下は二乗でなだらかに・上は grow の傾きで。つなぎ目の傾きは同じ)。だから、技の威力が上がる持ち替えで総合力は下がらない
+  //   味方だけを助ける技は威力が無いので、育ちの倍率(up)で見る
+  const one = (t) => { const x = t.help ? n(t.up, 1) : n(t.power) / W.power; return x < 1 ? W.each * x * x : W.each + W.grow * (x - 1); };
+  const arm = W.bare + arms.reduce((x, t) => x + one(t), 0) + Object.keys(W.form).reduce((x, k) => x + (kinds.has(k) ? W.form[k] : 0), 0);
   return Math.round(Math.sqrt(Math.max(0, hit * life)) * (Math.max(1, n(m.speed, W.spdRef)) / W.spdRef) ** W.spd * arm);
 };
 const beatQuestForceSum = (members) => (Array.isArray(members) ? members : []).reduce((x, m) => x + beatQuestForceOf(m), 0);
 // 今の隊が、戦いに出た時の隊員(総合力を出すためだけに作る。戦いは始めない)
 const beatQuestForceTeam = (party, equip) => beatQuestTurnStart({ party, boss: beatQuestStoryBossOf(1), tier: 2, equip, progression: true }).members;
-// 推奨の総合力: 推奨 Lv の、体験版の3体が、その話までにもらう武器だけを持った隊(防具なし)。3体そろうまで(第1・2話)は、相棒3通りの隊の平均。ボスの強さを決めた時と同じ隊(tools/mode/beat-quest-arm-balance.js)なので、手で1つずつ書かずに済む
-//   lv … 推奨 Lv(物語は話の番号・修行は選んだ Lv)/ size … 戦いに出る数(第1話は1体・第2話は2体)
+// 推奨の総合力: 推奨 Lv の、体験版の3体が、その話までにもらう武器だけを持った隊(防具なし)。3体そろうまで(第1〜4話)は、相棒3通りの隊の平均。ボスの強さを決めた時と同じ隊(tools/mode/beat-quest-arm-balance.js)なので、手で1つずつ書かずに済む
+//   lv … 推奨 Lv(物語は話の番号・修行は選んだ Lv)/ size … 戦いに出る数(第1・2話は1体・第3・4話は2体)
 //   got … その話の山場の前にもらう武器を、もう持っているか。まだなら、その武器を除いた隊と比べる(第1・2話は武器1本の差が大きく、もらう前の手下の戦いだけむずかしくなるため・窓口 12/26)
 const beatQuestForceNeed = (() => {
   const cache = new Map(), PLUS = [0, 0, 1, 2, 2, 3, 3, 4, 4, 5];
@@ -30,8 +34,9 @@ const beatQuestForceNeed = (() => {
     const no = Math.max(1, Math.round(Number(lv)) || 1), n = Math.max(1, Math.min(3, size)), key = `${no}|${n}|${got ? 1 : 0}`;
     if (!cache.has(key)) {
       let exp = 0; for (let l = 1; l < no; l++) exp += beatQuestExpToNext(l);
+      // 山場の後にもらう武器(大剣)は、空いた枠が無く袋に入ったままになるので数えない(数えると、だれも届かない推奨になる)
       const slots = beatQuestArmSlotsAt(no), forms = [];
-      for (let k = Math.min(10, no); k >= 1; k--) forms.push(...(got || k < no ? beatQuestArmGiftsOf(k, 'before').map(([f]) => f) : []), ...(k < no ? beatQuestArmGiftsOf(k, 'after').map(([f]) => f) : []));
+      for (let k = 1; k <= Math.min(10, no); k++) forms.push(...(got || k < no ? beatQuestArmGiftsOf(k, 'before').map(([f]) => f) : []));
       const use = forms.slice(0, n * slots), plus = no <= 10 ? PLUS[no - 1] : Math.min(10, 5 + Math.floor((no - 10) / 2));
       const arms = beatQuestNormalizeArms({ items: use.map((form, i) => ({ uid: `n${i}`, form, rarity: 'N', tier: 1, plus, dup: 0 })) });
       const sumOf = (sps) => {
@@ -54,5 +59,5 @@ const beatQuestForceGot = (arms, no) => { const items = arms && Array.isArray(ar
 const beatQuestDanStory = (b, arms) => {
   const run = b && b.run; if (!run || !(run.story || run.train)) return null;
   const members = Array.isArray(b.members) ? b.members : [], lv = Number(run.trainLv) || Number(run.story) || 1, need = beatQuestForceNeed(lv, members.length, beatQuestForceGot(arms, lv));
-  return { ratio: need > 0 && members.length ? beatQuestForceSum(members) / need : 1, ch: Number(run.ch) || 1, no: Number(run.story) || Number(run.trainLv) || 0 };
+  return { ratio: need > 0 && members.length ? beatQuestForceSum(members) / need : 1, ch: Number(run.ch) || 1, no: Number(run.story) || Number(run.trainLv) || 0, ...(beatQuestLessonFight(run) === 1 ? { tap: true } : {}) /* はじめての1戦目は、叩くだけの譜面 */ };
 };
