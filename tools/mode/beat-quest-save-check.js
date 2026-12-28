@@ -80,8 +80,9 @@ const writes = [[GK, g1, g0], [MK, m1, m0]], same = (x, y) => JSON.stringify(x) 
     // 12/17 体験版の再開・全員1から(社長「みんな最初からで1からのスタート」「ダンジョンの共通の装備はビークエでは使わせない」)
     { const P = 'monster-hero/src/parts/', all = fs.readdirSync(path.join(ROOT, P)).filter((f) => f.endsWith('.jsx')).map((f) => read(P + f)).join('\n');
       const D = read(P + '80-screen-rhythm-dungeon.jsx'), GU = read(P + '39-beat-quest-gear-ui.jsx');
+      const PRE = Q.BEAT_QUEST_SAVE_KEYS.party.replace(/party_v2$/, ''); // 公開の後は mh_beat_quest_open_(kokai.py が替える)
       const prog = ['party', 'best', 'story', 'tutorial', 'starter', 'weapons', 'wield', 'wield_sub', 'ui', 'weekly', 'tx'];
-      ok('全員1から: 進みのキー11個は _v2 で定義し、_v1 の名前を本体が書かない', prog.every((k) => all.includes(`'mh_beat_quest_${k}_v2'`) && !all.includes(`'mh_beat_quest_${k}_v1'`)), prog.filter((k) => !all.includes(`'mh_beat_quest_${k}_v2'`)).join(' '));
+      ok('全員1から: 進みのキー11個は _v2 で定義し、_v1 の名前を本体が書かない', prog.every((k) => all.includes(`'${PRE}${k}_v2'`) && !all.includes(`'mh_beat_quest_${k}_v1'`)), prog.filter((k) => !all.includes(`'${PRE}${k}_v2'`)).join(' '));
       ok('全員1から: ランキングの控えは mh_beat_quest_rank_v1 のまま(送信・点の式は変えない)', /const BEAT_QUEST_RANK_KEY = 'mh_beat_quest_rank_v1';/.test(U));
       ok('全員1から: 装備は専用の袋(共通の袋と同じ形・別のキー・写しをしない)', /const BEAT_QUEST_GEAR_BAG = beatGearMakeBag\(BEAT_QUEST_GEAR_BAG_KEYS, true\)/.test(D) && /const BEAT_GEAR_COMMON = beatGearMakeBag\(\{ gear: BEAT_GEAR_COMMON_KEY, loadout: BEAT_GEAR_COMMON_LOADOUT_KEY, codex: BEAT_GEAR_COMMON_CODEX_KEY \}, false\)/.test(D)
         && /gear: 'mh_beat_quest_bag_v2', loadout: 'mh_beat_quest_bag_loadout_v2', codex: 'mh_beat_quest_bag_book_v2', armor: BEAT_QUEST_ARMOR_META_KEY \}/.test(D) && /if \(own\) \{ c = \(await readCommon\(\)\)\.state; return c; \}/.test(D));

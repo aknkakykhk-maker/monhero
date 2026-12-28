@@ -122,7 +122,7 @@ const prep = (page, extra) => page.addInitScript(([old, ex]) => {
     { const { ctx, page, errors } = await open(false);
       await page.evaluate(() => {
         const orig = Storage.prototype.setItem; window.__mhFailBq = true;
-        Storage.prototype.setItem = function (k, v) { if (window.__mhFailBq && /^mh_beat_quest_(starter|party|tx)_v2$/.test(k)) throw new Error('QuotaExceededError'); return orig.call(this, k, v); };
+        Storage.prototype.setItem = function (k, v) { if (window.__mhFailBq && /^mh_beat_quest_(?:open_)?(starter|party|tx)_v2$/.test(k)) throw new Error('QuotaExceededError'); return orig.call(this, k, v); };
       });
       await toQuest(page);
       await waitFor(page, () => !!document.querySelector('[data-event-story]'), 60);
