@@ -789,15 +789,13 @@ const BeatQuestTurnFx = ({ quest, orb = true }) => {
 const beatQuestElTable = () => (typeof BEAT_QUEST_ELEMENTS === 'object' && BEAT_QUEST_ELEMENTS ? BEAT_QUEST_ELEMENTS : {});
 // 属性の相性の表と倍率(BEAT_QUEST_EL_GOOD・beatQuestElVs など)は計算の側 39-beat-quest-turn.jsx(検査の道具も読むため)
 // 属性のマークの共通の部品(形の表 BEAT_QUEST_EL_MARK は 39-beat-quest.jsx)。label … 字を右に小さく添える
+//   絵はぽっけの手描き(社長 r1226-330)。34px 以上は大きい絵、それより小さい所は小さい所のために描いた絵(線が太い)。整え方は tools/mode/art/beat-quest-element-icons.py
 const BeatQuestElementIcon = ({ el, size = 16, label = false, className = '' }) => {
   const m = BEAT_QUEST_EL_MARK[el], e = BEAT_QUEST_ELEMENTS[el];
   if (!m || !e) return null;
   return (
     <span data-beat-quest-el={el} className={className} role="img" aria-label={`属性 ${e.label}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 2, flex: '0 0 auto', lineHeight: 1 }}>
-      <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ display: 'block', flex: `0 0 ${size}px` }}>
-        <circle cx="12" cy="12" r="11.5" fill="#0b0820" stroke={m.color} strokeWidth="1.5" />
-        {m.d ? <path d={m.d} fill={m.color} transform="translate(2.4 2.4) scale(.8)" /> : <path d={m.stroke} fill="none" stroke={m.color} strokeWidth="2.6" strokeLinecap="round" transform="translate(2.4 2.4) scale(.8)" />}
-      </svg>
+      <img src={`images/ui/beat-quest-element/${el}-${size >= 34 ? 'big' : 'small'}.webp`} alt="" draggable={false} style={{ position: 'static', display: 'block', flex: `0 0 ${size}px`, width: size, height: size, maxWidth: 'none', maxHeight: 'none', margin: 0, objectFit: 'contain', transform: 'none' }} />
       {label ? <small style={{ fontSize: 10, fontWeight: 900, color: m.color }}>{e.label}</small> : null}
     </span>
   );
