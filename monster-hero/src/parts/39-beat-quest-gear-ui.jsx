@@ -1450,7 +1450,13 @@ const BeatQuestAwakeScreen = ({ st, m, who, onBack, backLabel = '装備へ', lab
 // 装備の画面(付け替え ⇄ 持ち物)
 const BeatQuestGearScreen = (props) => <><BeatQuestGearScreenMain {...props} />{beatQuestArmsOn(props.st) ? <BeatQuestForceBand st={props.st} /> : null}</>; // 総合力が変わった時の知らせは、育てる・作るの画面にも出す
 // 戦利品を選ぶ時に持ち物が上限なら、持ち物の「まとめて分解」だけをその場で開く(戦いの中と、話を終えた画面で同じ)。分解か「戦利品へ」で閉じる
-const BeatQuestGearTrim = ({ st, onClose }) => shellWindow(<div data-beat-quest-gear-trim style={{ position: 'absolute', inset: 0, zIndex: MODAL_Z.dialog }}><BeatQuestGearScreenMain trim st={st} story={st.story} onBack={onClose} /></div>);
+//   閉じた後の少しの間は、見えない1枚を残して指を受け止める(続けて押した指が、後ろの「受け取る」「ビートクエストへ」に当たらないように)。押すたびに数え直す
+const BEAT_QUEST_TRIM_REST = 450;
+const BeatQuestGearTrim = ({ st, onClose }) => {
+  const [bye, setBye] = React.useState(false), t = React.useRef(0), rest = () => { clearTimeout(t.current); t.current = setTimeout(onClose, BEAT_QUEST_TRIM_REST); };
+  React.useEffect(() => () => clearTimeout(t.current), []);
+  return shellWindow(<div data-beat-quest-gear-trim={bye ? 'rest' : ''} aria-hidden={bye || undefined} style={{ position: 'absolute', inset: 0, zIndex: MODAL_Z.dialog }} onPointerDown={bye ? rest : undefined}>{bye ? null : <BeatQuestGearScreenMain trim st={st} story={st.story} onBack={() => { setBye(true); rest(); }} />}</div>);
+};
 const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null, trim = false }) => {
   const st = beatQuestShardView(stRaw); // かけらは、周回で拾った分も合わせて見せる
   const [equipMode, setEquipMode] = React.useState('adventure');
