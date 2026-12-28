@@ -24,6 +24,8 @@
 - `beat-quest-map-go-check.js`・`beat-quest-arm-hold-check.js` の待ち方を直し、`arm-hold` を必ず選ぶ表に載せました
 - `node tools/run-checks.js --changed`: 471本 OK(eafe562cd)。2本(`ep1-flow`・`teach-later`)は、4組で同時に回した1回目に落ち、1本ずつで通りました。`teach-later` はブラウザが落ちた物(Target crashed)。`ep1-flow` は落ちた中身が残っておらず、わけは確かめられていません
 - その後に足した更新履歴・注釈・資料の分は、更新履歴の検査19本が OK。main 16a737d1b を取り込んだ後に、必須23本と、足した2本・`guide-place`・`arm-hold` が OK
+- 1回目の CI(c1b10a145)は `beat-quest-teach-later-check.js` が赤。公開の印を書き換えるために、25MB の本体をブラウザの側(Playwright の `route.fetch`)で取り寄せ直していて、それが失敗すると「NG」も書かずに落ちる形だった(同じ形の落ち方を、取り寄せを途中で切って再現)。配る側で書き換える形に直した。#11278 の CI でも1回目に同じ検査が赤になっていて、この PR の中身だけが元ではない。落ちた時に、わけの行も出すようにした
+- `beat-quest-arm-hold-check.js` は、1コマずつの時間を見る検査なので、「最後に1本ずつ回す組」へ移した。見る物・判定は同じ
 
 更新履歴: 細かい直しを1件(窓口が文を決めた)。ヘルプ: 遊び方が変わらないので変えていません。
 
