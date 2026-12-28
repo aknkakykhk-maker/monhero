@@ -98,7 +98,7 @@ const BeatQuestLoot = ({ st, run, adventure, title = '', lead = '戦利品を1�
         <div className="bqlo-paper bqk-paper" data-beat-quest-loot-detail={sel} aria-live="polite" ref={beatQuestMoreRef}>{paper}</div>
         <div className="bqlo-ft">
           {onSkip ? <BeatQuestKitSub data-beat-quest-result-skip disabled={busy || hold || !ready} onClick={() => setAsk(true)}>受け取らない</BeatQuestKitSub> : null}
-          {onDiscard ? <BeatQuestKitSub data-beat-quest-drop-gear disabled={busy || hold || !ready} onClick={onDiscard}>持ち物を減らす</BeatQuestKitSub> : null}
+          {onDiscard ? <BeatQuestKitSub data-beat-quest-drop-gear disabled={busy || hold || !ready} onClick={() => { setSel(''); setBad(''); onDiscard(); /* 選んでいたカードは外す。分解して戻った時、同じ場所の「受け取る」を続けて押しても、選び直すまで受け取らない */ }}>持ち物を減らす</BeatQuestKitSub> : null}
           <BeatQuestKitGo data-beat-quest-loot-take disabled={busy || hold || !ready || !cur || !!why} onClick={() => { void take(); }}>受け取る ▶</BeatQuestKitGo>
         </div>
       </div>

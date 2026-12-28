@@ -81,7 +81,15 @@ require('./lib/beat-quest-battle-page')(async ({ page, ev, wait, fresh, must, SH
     for (const [w, h, rot] of SIZES) { if (await ev(() => RHYTHM_VIEW_ROTATION.active()) && !rot) await ev(() => releaseScreenOrientation()); await page.setViewportSize({ width: w, height: h }); if (rot) await ev(() => { if (!RHYTHM_VIEW_ROTATION.active()) applyForcedRotation(true); });
       await put(screen, DROP.slice(0, 3)); await page.waitForTimeout(120); const bad = [...(await look()).bad]; await ev((x) => document.querySelector(`[data-beat-quest-loot="${x}"]`).click(), DROP[1]); await page.waitForTimeout(60); bad.push(...(await look()).bad);
       const m = await ev(() => ({ why: !!document.querySelector('[data-beat-quest-loot-no]'), go: document.querySelector('[data-beat-quest-loot-take]').disabled, rec: !!document.querySelector('.bqlo-card .rec') })); if (!m.why || !m.go || m.rec) bad.push(JSON.stringify(m)); if (SHOTS) await page.screenshot({ path: `${SHOTS}/${screen}-${w}x${h}${rot ? '-rot' : ''}-full.png` });
-      must(keep && !bad.length, `${name} ${w}×${h}${rot ? ' 回した横' : ''} 持ち物が上限${bad.length ? ` — ${[...new Set(bad)].slice(0, 6).join(' / ')}` : ''}`); }
+      must(keep && !bad.length, `${name} ${w}×${h}${rot ? ' 回した横' : ''} 持ち物が上限${bad.length ? ` — ${[...new Set(bad)].slice(0, 6).join(' / ')}` : ''}`);
+      // カードを選んで見た後に「持ち物を減らす」→ 品を選ぶ → 「分解する」を同じ場所で続けて3回押す。戻った画面の「受け取る」に指が当たっても、勝手に決まらない
+      if (!rot) {
+        await ev(() => document.querySelector('[data-beat-quest-drop-gear]').click()); await wait('[data-beat-quest-gear-trim] [data-beat-quest-gear-item]'); await page.waitForTimeout(150); await ev(() => document.querySelector('[data-beat-quest-gear-trim] [data-beat-quest-gear-item]').click()); await page.waitForTimeout(150);
+        const at = await ev(() => { const q = document.querySelector('[data-beat-quest-gear-salv-go]').getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }); for (let i = 0; i < 3; i++) { await page.touchscreen.tap(...at); await page.waitForTimeout(250); } await page.waitForTimeout(400);
+        const left = await ev(() => { const b = BEAT_QUEST_STORE.get().battle; return { gear: BEAT_QUEST_STORE.get().gear.items.length, max: BEAT_QUEST_GEAR_MAX, taken: b && b.run.dropTaken, cards: document.querySelectorAll('[data-beat-quest-loot-ready] [data-beat-quest-loot]').length, trim: !!document.querySelector('[data-beat-quest-gear-trim]') }; });
+        must(left.gear === left.max - 1 && !left.taken && left.cards === 3 && !left.trim, `${name} ${w}×${h} 分解を続けて押しても、選んで見ていたカードを勝手に受け取らない${left.taken || left.cards !== 3 || left.gear !== left.max - 1 ? ` — ${JSON.stringify(left)}` : ''}`);
+        await ev(() => BEAT_QUEST_STORE.update((s) => ({ gear: { ...s.gear, items: Array.from({ length: BEAT_QUEST_GEAR_MAX }, (_, i) => ({ uid: `f${i}`, base: 'kiki_ribbon_n', rarity: 'N', insc: [] })) } })));
+      } }
     await ev(() => BEAT_QUEST_STORE.update(() => ({ gear: window.__gear }))); await put(screen, DROP);
     // いちばん後ろの物を、回した横で受け取る
     const before = await bag(), last = DROP[4]; await ev((x) => document.querySelector(`[data-beat-quest-loot="${x}"]`).click(), last); await page.waitForTimeout(80);
