@@ -1599,6 +1599,7 @@ const beatQuestCritOf = (st, i, m, t, p, fxV = 0) => {
       }
     }
   }
+  if (!(p && Number.isInteger(p.critForce))) k = beatQuestLessonCrit(st, k, chance > 0);
   if (k === 2) chance = 100; else if (k === 1 && !chance) chance = 100;
   return { k, chance, mul: k === 2 ? C.superMul : k === 1 ? Math.round((C.mul + bonus.dmg) * 1000) / 1000 : 1 };
 };
@@ -1987,6 +1988,45 @@ const beatQuestLessonOf = (st) => {
   const run = (st && st.run) || {}, no = Number(run.story) || 0, first = run.firstClear === true;
   return { hpFloor: no === 1 && (first || run.lap === true) ? 1 : 0, foeAtk: no === 2 && first && run.step === 0 && st.foe.kind !== 'boss' ? 0.5 : 1 };
 };
+// 第1話を初めて遊ぶ時の3戦で、クリティカル → スーパークリティカル → EX の後の技でトドメ、を必ず見る(r1226-344・346)
+//   印は戦いの状態に持たず、遠征の run と戦いの記録から決める(保存しない)。相棒・成績・「続きから」・やり直しのどれでも同じ順になる
+//   1戦目 … 1回目の攻撃では倒れない(敵のライフは1まで)。まだクリティカルが出ていなければ、次の攻撃で必ず出る。スーパーは2戦目で教えるので、ここではクリティカルまで
+//   2戦目 … 1回目の攻撃が必ずスーパークリティカル
+//   3戦目 … EX は exFrom から始まり、1回目の攻撃で必ず満タンになる。1回目の攻撃では bossKeep(割合)より下がらない。EX を撃った後の1つ目の技は、足りない時だけ残りのライフまで上げる(必ず倒す)
+//   変えたダメージは、そのまま敵のライフから引き、画面にも出す(出た数字と減ったライフは、いつも同じ)
+const BEAT_QUEST_LESSON3 = Object.freeze({ exFrom: 88, bossKeep: 0.1, hp: Object.freeze([320, 140, 800]) }); // hp … 3戦の敵のライフ(0 … いつもの式のまま)。1戦目とボスは、1回目の攻撃の予測が「止まる所」に当たって1つの数字にならない大きさにする(「上手に叩くほど大きくなる」を見せる所なので)
+const beatQuestLessonFight = (run) => (run && Number(run.story) === 1 && run.firstClear === true && !run.lap && !run.replayPlan && Array.isArray(run.foes) && run.foes.length === 3 ? run.step + 1 : 0);
+// 抽選の結果 k(0・1・2)を、教える戦いの分に置き換える。luck … 必ずではなく、くじで当たった分(1回目の攻撃では外して、2回目に回す。95% 以上などの必ず出る分は外さない)
+const beatQuestLessonCrit = (st, k, luck = false) => {
+  const no = beatQuestLessonFight(st.run), mine = st.log.filter((l) => l.k === 'ally');
+  if (no === 1) return !mine.length ? (luck ? 0 : Math.min(1, k)) : mine.some((l) => l.crit) ? Math.min(1, k) : 1;
+  return no === 2 && !mine.length ? 2 : k;
+};
+// 次の攻撃で、敵のライフが止まる所(0 … 止めない)。演奏の間のライフの帯も、ここより下げない
+const beatQuestLessonKeep = (st) => {
+  const no = beatQuestLessonFight(st.run); return st.log.some((l) => l.k === 'ally') ? 0 : no === 1 ? 1 : no === 3 ? Math.round(st.foe.hpMax * BEAT_QUEST_LESSON3.bossKeep) : 0;
+};
+// 次の技でトドメになるか(ボスで EX を撃った後の1つ目の技)
+const beatQuestLessonLast = (st) => {
+  if (beatQuestLessonFight(st.run) !== 3 || !(st.foe.hp > 0)) return false; const ks = st.log.map((l) => l.k); return ks.includes('ex') && ks.lastIndexOf('ally') < ks.indexOf('ex');
+};
+// 与えるダメージ v を、教える戦いの分に合わせる(st … 技を当てる前)
+const beatQuestLessonHit = (st, v) => {
+  const keep = beatQuestLessonKeep(st); if (keep) return Math.min(v, Math.max(0, st.foe.hp - keep));
+  return beatQuestLessonLast(st) ? Math.max(v, st.foe.hp) : v;
+};
+// EX のたまり方。ボスの前で満タンにせず、ボスは全員そろえて始める(start … 戦いの始め)
+const beatQuestLessonEx = (st, start = false) => {
+  const no = beatQuestLessonFight(st.run), at = BEAT_QUEST_LESSON3.exFrom; if (!no || (no === 3 && !start)) return st;
+  st.members.forEach((m) => { if (Number.isFinite(m.x)) m.x = no === 3 ? at : Math.min(at, m.x); }); return st;
+};
+// 戦いの始めに整える(遠征の始まりと、次の戦い)。1戦目は必ず味方から(案内の順 技を選ぶ → 攻撃する → 敵の番・r1226-280)。敵の素早さを味方と同じまで下げるだけ(同じなら味方が先)
+const beatQuestLessonBegin = (st) => {
+  const no = beatQuestLessonFight(st.run); if (!no) return st;
+  const hp = BEAT_QUEST_LESSON3.hp[no - 1], low = Math.min(...st.members.map((m) => Number(m.speed) || 0)), next = beatQuestLessonEx({ ...st, foe: { ...st.foe, ...(hp > 0 ? { hpMax: hp, hp } : {}), ...(no === 1 ? { speed: Math.min(Number(st.foe.speed) || 0, low) } : {}) } }, true);
+  if (no === 1) next.queue = beatQuestTurnOrder(next);
+  return next;
+};
 // ── 支援・回復のわざと、防ぐ番の別の行動(社長 12/14・台帳「防ぐ番の行動」「何もしない」) ──
 // 支援・回復のわざは当てない(ダメージを出さない)。効き目は攻める番と同じ★の曲線(beatQuestTechMul ÷ 1.5 = 0〜1)で決まる
 //   heal … 生きている全員の体力 + 最大の30% × 効き目 / guts … 生きている全員のガッツ + 40 × 効き目 /
@@ -2112,7 +2152,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       const elMul = beatQuestElAtkMul(beatQuestTechElOf(t, m.el || beatQuestElOf(m.sp)), st.foe.el || beatQuestElOf(st.foe.sp), !!beatQuestFxOn(st.foe, 'elWeak'));
       const dmg0 = finishHit(beatQuestAtkValue(a) * power * taken * ((t ? t.power : 10) / 20) * BEAT_QUEST_FORMULA.allyK * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul * cheer * elMul * armMul);
       // クリティカルは、弱い一撃の補いや敵の受ける割合まで入れた後の数に掛ける(画面の 1.3 倍どおりになる)
-      const dmg = crit2 && crit2.k > 0 ? Math.round(dmg0 * crit2.mul) : dmg0;
+      const dmg = beatQuestLessonHit(st, crit2 && crit2.k > 0 ? Math.round(dmg0 * crit2.mul) : dmg0);
       st.foe.hp = Math.max(0, st.foe.hp - dmg); st.dealt += dmg;
       if (!Array.isArray(st.rd)) st.rd = st.members.map(() => 0);
       st.rd[now.i] = (Number(st.rd[now.i]) || 0) + dmg;
@@ -2127,7 +2167,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       st.log.push({ k: 'ally', i: now.i, tech: t ? t.name : '', id: t ? t.id : '', habit: t ? t.habit : '', rate: Math.round(raw * 100), v: dmg, ...(t && t.help ? { help: true } : {}), ...(p.jc ? { jc: p.jc } : {}), ...(critHit ? { crit: true } : {}), ...(crit2 && crit2.k === 2 ? { superCrit: true } : {}), ...(crit2 ? { critP: Math.round(crit2.chance) } : {}), ...(drain ? { drain: true } : {}), ...(fxs.length ? { fx: fxs } : {}), ...(healed > 0 ? { hl: healed } : {}), ...(armFx && armFx.rise >= 0 ? { rise: armFx.rise } : {}), ...(sf.multi > 0 ? { hits: 2 } : {}), ...(streak ? { streak } : {}), ...(p.full === true ? { full: true } : {}) });
       beatQuestHateAdd(st, now.i, beatQuestHateGain(m.sp, beatQuestHateKind(t, st.log[st.log.length - 1])));
     }
-    if (st.armed && t) { const hit = st.dealt - dealt0; beatQuestExGain(m, 'own', raw, t); beatQuestExAfterTech(st, now.i, hit); if (st.tl) beatQuestTalentAfter(st0, st, now.i, t, raw, hit); }
+    if (st.armed && t) { const hit = st.dealt - dealt0; beatQuestExGain(m, 'own', raw, t); beatQuestLessonEx(st); beatQuestExAfterTech(st, now.i, hit); if (st.tl) beatQuestTalentAfter(st0, st, now.i, t, raw, hit); }
   } else {
     const t = beatQuestFoeTechNow(st); const target = beatQuestTechTarget(t);
     // 攻撃ダウン・麻痺(追加の効果)で敵の技が弱まる。前の弱体の型(×0.75)の代わり。この番が終わると1つ減る
@@ -2183,7 +2223,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     beatQuestFoeFxAfterTurn(st);
     const foeLog = st.log[st.log.length - 1], ev = st.armed ? beatQuestQuirkAfter(st, lesson.hpFloor, vs, quirk.say) : [];
     Object.assign(foeLog, { v: vs.reduce((n, v) => n + v, 0), vs, h1: st.members.map((m) => m.hp), ...(pre && h0.some((v, j) => v !== st0.members[j].hp) ? { p0: st0.members.map((m) => m.hp) } : {}) }); // p0 … 先に回復した時の、回復する前のライフ(場面の札が読む)/ h1 … 当たった直後のライフ(ラウンドの終わりの回復が入る前)
-    if (st.armed) { if (st.tl) beatQuestTalentFoeDone(st0, st, raw, !pre); beatQuestArmFoeDone(st); st.members.forEach((x) => beatQuestExGain(x, 'guard', raw)); if (quirk.say || ev.length) foeLog.quirk = [...(quirk.say ? [quirk.say] : []), ...ev]; }
+    if (st.armed) { if (st.tl) beatQuestTalentFoeDone(st0, st, raw, !pre); beatQuestArmFoeDone(st); st.members.forEach((x) => beatQuestExGain(x, 'guard', raw)); beatQuestLessonEx(st); if (quirk.say || ev.length) foeLog.quirk = [...(quirk.say ? [quirk.say] : []), ...ev]; }
   }
   { const hl = st.log[st.log.length - 1]; if (hl && hl.k === 'heal' && !hl.h0) { hl.h0 = st0.members.map((m) => m.hp); hl.h1 = st.members.map((m) => m.hp); } } // 回復の前と後のライフ(場面の札が読む)
   if (st.armed) beatQuestExFlush(st);
@@ -2407,8 +2447,7 @@ const beatQuestRunNext = (st, party, equip = null) => {
     delete next.run.nextPhase;
     delete next.run.settled;
   }
-
-  return next;
+  return beatQuestLessonBegin(next);
 };
 
 // ── 装備(③で段3をターン制に入れ直し・r1211-022 Q6): 1体に4枠(武器・お守り・飾り・楽器。r1211-038) ──

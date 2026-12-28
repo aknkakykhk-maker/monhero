@@ -7,10 +7,12 @@ const G = path.join(__dirname, '..', '..', 'monster-hero'), read = (f) => fs.rea
 const ctx = { console }; vm.createContext(ctx);
 const show = read('39-beat-quest-ex-show.jsx'), pure = show.slice(0, show.indexOf('const BQE_CSS')) + show.slice(show.indexOf('// 場面の節目の音'), show.indexOf('// 場面。log は'));
 const board = read('39-beat-quest-fx-board.jsx'), boardPure = board.slice(0, board.indexOf('const BQFB_CSS'));
-const se = read('39-beat-quest-fx-se.jsx'), ex = read('39-beat-quest-ex.jsx');
+const se = read('39-beat-quest-fx-se.jsx'), ex = read('39-beat-quest-ex.jsx'), arm = read('39-beat-quest-arm.jsx');
+// 成績の段と上限(効果の大きさ)。武器の表の全部は要らないので、この4つだけ
+const armGrade = ['BEAT_QUEST_ARM_RULE', 'BEAT_QUEST_ARM_CAPS', 'beatQuestArmRate', 'beatQuestArmGrade'].map((n) => { const a = arm.indexOf(`const ${n} = `), l = arm.slice(a, arm.indexOf('\n', a)); return /;\s*(?:\/\/.*)?$/.test(l) ? l : arm.slice(a, arm.indexOf('\n});', a) + 4); }).join('\n');
 // 場面と体の部品は parts.json の並びから拾う(組を足しても、ここは直さない)
 const comboParts = ((q) => (Array.isArray(q) ? q : q.parts))(JSON.parse(read('parts.json'))).map((x) => x.file).filter((f) => /^39-beat-quest-combo-(?!lines)/.test(f));
-vm.runInContext(`const beatQuestElOf = () => 'fire';\n${ex}\n${read('39-beat-quest-combo.jsx')}\n${read('39-beat-quest-combo-lines.jsx')}\n${comboParts.map(read).join('\n')}\n${read('24-battle-fx-boost-sheets.jsx')}\n${se.slice(0, se.indexOf('// 当たりの音 ['))}\n${pure}
+vm.runInContext(`const beatQuestElOf = () => 'fire';\n${armGrade}\n${ex}\n${read('39-beat-quest-combo.jsx')}\n${read('39-beat-quest-combo-lines.jsx')}\n${comboParts.map(read).join('\n')}\n${read('24-battle-fx-boost-sheets.jsx')}\n${se.slice(0, se.indexOf('// 当たりの音 ['))}\n${pure}
 ${boardPure}
 this.Z = { beatQuestFxRowOf, beatQuestFxRows, BEAT_QUEST_COMBO_SCENES, BEAT_QUEST_EX, BEAT_QUEST_COMBOS, BEAT_QUEST_COMBO_LINES, BEAT_QUEST_COMBO_LOOK, BEAT_QUEST_EX_LOOK_OF, BEAT_QUEST_EX_LOOKS, BEAT_QUEST_EX_EL, BATTLE_FX_BOOST_SHEETS, beatQuestExPlan, beatQuestExBeats, beatQuestExSe };`, ctx);
 const Z = ctx.Z; let bad = 0; const ok = (v, t, more = '') => { if (!v) bad++; console.log(`${v ? 'OK' : 'NG'} ${t}${v ? '' : ` ${more}`}`); };
