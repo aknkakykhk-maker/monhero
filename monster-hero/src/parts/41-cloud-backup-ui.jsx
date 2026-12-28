@@ -340,7 +340,7 @@ function OtherTabNotice() {
 function SaveUnreadableNotice() {
   const [names, setNames] = useState(() => unreadableSaveNames());
   const [ask, setAsk] = useState(false);
-  const [kept, setKept] = useState(false); // 読めなかった元のデータを、この端末に残せたか
+  const [kept, setKept] = useState(''); // 読めなかった元のデータの控え('kept'・'lost'・'shut'。25-storage.jsx の keepUnreadableSave)
   useEffect(() => {
     const read = () => setNames(unreadableSaveNames());
     read();
@@ -361,9 +361,9 @@ function SaveUnreadableNotice() {
         </PlateRow>
       )}>
       {ask ? <>
-        <p style={JA_WRAP_STYLE} className="text-[13px] font-bold leading-relaxed">{jaWrap(`${list}は、持っていない状態で始まります。そのあとの進みは、この端末に保存されます。`)}</p>
+        <p style={JA_WRAP_STYLE} className="text-[13px] font-bold leading-relaxed">{jaWrap(`${list}は、持っていない状態で始まります。${kept === 'shut' ? 'いまは端末に保存できないので、そのあとの進みは残らないことがあります。' : 'そのあとの進みは、この端末に保存されます。'}`)}</p>
         <p style={JA_WRAP_STYLE} className="mt-2 text-[13px] font-bold leading-relaxed">{jaWrap(cloudReadSession() ? 'クラウドのデータは変わりません。始めたあとに、画面の上の「どちらのデータで遊びますか」から戻せます。' : 'ほかのデータは、そのまま残ります。')}</p>
-        {kept && <p data-save-unreadable-kept style={JA_WRAP_STYLE} className="mt-2 text-[13px] font-bold leading-relaxed">{jaWrap('読めなかった元のデータは、消さずにこの端末に残します。')}</p>}
+        {kept !== 'shut' && <p data-save-unreadable-kept={kept} style={JA_WRAP_STYLE} className="mt-2 text-[13px] font-bold leading-relaxed">{jaWrap(kept === 'kept' ? '読めなかった元のデータは、消さずにこの端末に残します。' : '読めなかった元のデータの控えを、残せませんでした。このまま始めると、この端末の元のデータは消えます。')}</p>}
       </> : <>
         <p style={JA_WRAP_STYLE} className="text-[13px] font-bold leading-relaxed">{jaWrap(`読めなかった物: ${list}`)}</p>
         <p style={JA_WRAP_STYLE} className="mt-2 text-[13px] font-bold leading-relaxed">{jaWrap('元のデータを消さないように、保存を止めました。「開き直す」を押すと、もう1度読みます。')}</p>

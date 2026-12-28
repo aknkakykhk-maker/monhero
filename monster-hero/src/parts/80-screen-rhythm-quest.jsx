@@ -3992,7 +3992,7 @@ const BeatQuestResultDropDetail = ({ info, party, equip, busy, blocked, failed, 
         <div className="bqr-detail-hero">
           <div className="bqr-detail-art" aria-hidden="true"><BeatQuestResultDropArt info={info} /></div>
           <div className="bqr-detail-names">
-            <p className="r">{rarity.name}{rank ? <span>装備ランク {rank}</span> : null}</p>
+            <p className="r">{rarity.name}{rank ? <span data-bq-rank={rank}>装備ランク {rank}</span> : null}</p>
             <h4 data-beat-quest-drop-detail-name>{base.name}</h4>
             {w ? <p data-beat-quest-drop-owner>装備できるマスモン：{name}{owns ? '' : '（パーティにいない）'}</p> : slot ? <p>装備する場所：{place}</p> : null}
             {form ? <p>{form.name}{BEAT_QUEST_WEAPON_TYPE_NAME[form.type] ? '・' + BEAT_QUEST_WEAPON_TYPE_NAME[form.type] + '型' : ''}</p> : null}
