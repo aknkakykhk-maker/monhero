@@ -510,7 +510,8 @@ const rhythmEventPointCampaignAt = (nowMs) => {
     return Number.isFinite(startMs) && Number.isFinite(endMs) && Number.isFinite(boost) && boost > 0
       && now >= startMs && now < endMs;
   });
-  if (live.length === 0) return null;
+  // お正月のおみくじ(運勢で倍が違うので表に書けない。src/parts/17-newyear-omikuji-core.jsx。引いた人だけ・期間中だけ)
+  if (live.length === 0) return typeof newyearBeatCampaignAt === 'function' ? newyearBeatCampaignAt(now) : null;
   return live.reduce((latest, campaign) => (Date.parse(campaign.startAt) >= Date.parse(latest.startAt) ? campaign : latest));
 };
 // ビートPが「いつもの1/5」ではなく満額で貯まる時間か(ランキングイベント開催中か、キャンペーン中か)。
