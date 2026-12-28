@@ -18,6 +18,11 @@ const beatQuestFallPose = (p, q0, h, T, no = 0) => {
   const q = q0 - no * T.gap; if (!(q > 0)) return p; const n = (v, d) => (Number.isFinite(v) ? v : d), u = msxEz(msxPr(q, 0, T.tilt)), b = msxBk(msxPr(q, 0, T.tilt)), v = (q - T.go) / T.fade, k = 1 - msxEz(msxPr(v, 0.22, 0.24)), up = msxEz(msxPr(v, 0.3, 0.28)) * BEAT_QUEST_FALL_UP * h, r = n(p.r, 0) * (1 - u) - BEAT_QUEST_FALL_LEAN * b, away = (1 - k) * h / 2, z = Math.max(0.001, k), one = (s) => (1 + (n(s, 1) - 1) * (1 - u)) * z;
   return { ...p, x: n(p.x, 0) * (1 - u) + Math.sin(r) * away, y: n(p.y, 0) * (1 - u) + h * 0.045 * b * k - Math.cos(r) * away - up, r, spin: n(p.spin, 0) * (1 - u), sx: one(p.sx), sy: one(p.sy), ink: BEAT_QUEST_FALL_INK[no % 3], lit: msxPr(v, 0, 0.1) /* 塗りかけの間は体が透けて見えるので、短く */, a: k > 0.02 ? n(p.a, 1) : 0, sh: k };
 };
+// 手前の子(A0)が、倒れる順を待つ間と、倒れずに立っている間の姿勢。技の受け方の動きは場面の長さの分しか無く、延ばした間に続きを出すと体が回るので、立ち姿へ戻して息だけさせる
+const beatQuestFallRest = (p, q) => {
+  if (!(q > 0)) return p; const n = (v, d) => (Number.isFinite(v) ? v : d), k = 1 - msxEz(msxPr(q, 0, 120)), s = 0.01 * (1 - k) * Math.sin(q / 330), turn = (v) => { const a = n(v, 0) % (Math.PI * 2); return (a > Math.PI ? a - Math.PI * 2 : a < -Math.PI ? a + Math.PI * 2 : a) * k; };
+  return { ...p, x: n(p.x, 0) * k, y: n(p.y, 0) * k, r: turn(p.r), spin: turn(p.spin), sx: 1 + (n(p.sx, 1) - 1) * k - s * 0.5, sy: 1 + (n(p.sy, 1) - 1) * k + s, a: 1 };
+};
 // 字を置く所。w・h … 字の幅と高さ・to … 出したい所(倒れた子のまん中)・bad … よける所 [左, 上, 右, 下, 重さ]・box … 置いてよい枠 [左, 上, 右, 下]。返す物 = 字のまん中
 const beatQuestFallSpot = ({ w, h, to, bad, box }) => {
   let best = null, low = Infinity; const xs = Math.max(0, box[2] - box[0] - w), ys = Math.max(0, box[3] - box[1] - h);
