@@ -64,8 +64,10 @@ button.bqx-g[aria-pressed=true] .tube{box-shadow:0 0 0 3px #fff,0 0 0 7px #ffd23
 .bqx-p .fire.n2{background:linear-gradient(#ffe08a 0 48%,#f0b02c 48%)}
 .bqx-p .fire.n3{--fh:58px;font-size:24px;border-color:#7a2a08;background:linear-gradient(#fff09a 0 48%,#ffc21f 48%);box-shadow:0 4px 0 #7a2a08,inset 0 2px 0 #fff,0 0 0 3px #fff3b0}
 /* 縦の低い画面で板を開くと戦場がつぶれるので、名前とライフだけにする */
-@container bqpf (max-height:190px){.bqp-main:not(.bqp-wide) .bqp-sub>.bqp-next{display:none}}
-@container bqpf (max-height:150px){.bqp-main:not(.bqp-wide) .bqp-field>:is(.bqp-allies,.bqp-foe-art,.bqp-sub,.bqp-order){display:none}}
+/*   大技の予告(.big)だけは、その高さでも残す。消すと、構えに気づく手がかりも、案内が指す物も無くなる(320x568・375x553 で、技が4つあるモンスターの番に起きていた・12/28)。予測ダメージの札より低い時(72px から下)は、置く所が無いので消す */
+@container bqpf (max-height:190px){.bqp-main:not(.bqp-wide) .bqp-sub>.bqp-next:not(.big){display:none}}
+@container bqpf (max-height:150px){.bqp-main:not(.bqp-wide) .bqp-field>:is(.bqp-allies,.bqp-foe-art,.bqp-sub:not(:has(>.big)),.bqp-order),.bqp-main:not(.bqp-wide) .bqp-field>.bqp-sub>:not(.big){display:none}.bqp-main:not(.bqp-wide) .bqp-field>.bqp-sub::after{content:none}}
+@container bqpf (max-height:72px){.bqp-main:not(.bqp-wide) .bqp-field>.bqp-sub{display:none}}
 @keyframes bqxPulse{to{color:#fff}}@keyframes bqxZap{to{transform:translateX(-100%)}}@keyframes bqxUp{0%{transform:translateY(12px) scale(.6);opacity:0}16%{transform:translateY(-2px) scale(1.25);opacity:1}30%,75%{transform:none;opacity:1}to{transform:translateY(-6px);opacity:0}}@keyframes bqxBang{0%{opacity:.95}to{opacity:0}}@keyframes bqxStar{0%{transform:scale(.3)}to{transform:scale(1.5) rotate(30deg)}}@keyframes bqxSpin{to{transform:rotate(90deg) scale(1.12)}}
 @container bqcamp (max-height:655px){.bqv-camp .bqp-main:not(.bqp-wide):has(.bqx-g) .bqv-turn-cue{top:26%}.bqx-g{min-height:26px;margin-top:3px}.bqx-g em{font-size:15px}.bqx-g b{font-size:16px}.bqp-mem:has(.bqx-g) .marks{height:14px;overflow:hidden}}
 @container bqcamp (max-height:655px) and (max-aspect-ratio:1/1){.bqx-s{--sh:178px}.bqx-s.n3{--sh:150px}.bqx-s .tt .dm b{font-size:24px}.bqx-p>.fxs{--f:20px}.bqx-p .fxs p{min-height:22px;grid-template-columns:var(--f) minmax(0,1fr)}.bqx-p .fxs small{display:none}.bqx-p .fxs span{font-size:11px;line-height:1.2}.bqx-p .fire{--fh:46px;font-size:20px}.bqx-p .fire.n3{--fh:48px;font-size:21px}}
