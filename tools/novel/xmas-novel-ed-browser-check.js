@@ -146,8 +146,11 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       const v = await playing(page), b = await page.evaluate(() => { const r = document.querySelector('.mh-nv-ed-in > div').shadowRoot.querySelector('.skip').getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom, r.width, r.height].map(Math.round); });
       check('「🔄 横」で回していても、EDは縦の画面いっぱいに出る', inside(v.rect, 390, 844), String(v.rect));
       check('「飛ばす」が右上の、押せる大きさで出る', b[2] <= 390 && b[2] > 360 && b[1] >= 0 && b[1] < 40 && b[4] > b[5] && b[5] >= 44, b.join(','));
-      await o.shot('turn'); await page.touchscreen.tap(b[0] + 20, b[1] + 20); await wait(500);
-      check('指で「飛ばす」を押すと OUT-G-1 へ(1行も飛ばさない)', (await row(page)) === 'OUT-G-1', await row(page));
+      await o.shot('turn'); await playing(page, 4.2);
+      await page.touchscreen.tap(b[0] + 20, b[1] + 20); await wait(400);
+      check('ボタンが消えている時の1回目のタップは、ボタンを出すだけ', (await ui(page)).on && (await row(page)) === 'G-21');
+      await page.touchscreen.tap(b[0] + 20, b[1] + 20); await wait(120); await page.touchscreen.tap(b[0] + 20, b[1] + 20); await wait(900);
+      check('「飛ばす」を続けて押しても OUT-G-1 で待つ(1行も飛ばさず、上のボタンにも当たらない)', (await row(page)) === 'OUT-G-1' && !(await page.evaluate(() => !!document.querySelector('[data-xmas-novel-sheet], [data-xmas-novel="map"]'))), await row(page));
       return o;
     },
     other: async () => {

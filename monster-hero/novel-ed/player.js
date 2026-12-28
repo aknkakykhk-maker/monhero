@@ -472,14 +472,21 @@
     for (const event of ['click','pointerdown','pointerup','touchstart','touchend','keyup']) {
       watch(stage, event, e => e.stopPropagation());
     }
+    // ボタンが消えている時の1回目のタップは、出すだけ。指を置いた瞬間にボタンが戻るので、
+    // 見ないと、同じタップがそのまま「飛ばす」「一時停止」を押したことになる。
+    let waking = false;
+    const woke = () => { const only = waking; waking = false; return only; };
     watch(action, 'click', () => command?.());
     watch(skipButton, 'click', e => {
       e.stopPropagation();
-      finish('skip');
+      if (!woke()) finish('skip');
     });
-    watch(pauseButton, 'click', pause);
-    watch(stage, 'pointerdown', reveal);
-    watch(stage, 'pointermove', reveal);
+    watch(pauseButton, 'click', () => { if (!woke()) pause(); });
+    watch(stage, 'pointerdown', () => {
+      waking = controls.classList.contains('quiet');
+      reveal();
+    });
+    watch(stage, 'pointermove', e => { if (e.pointerType === 'mouse') reveal(); });
     watch(stage, 'keydown', e => {
       e.stopPropagation();
       if (e.key === 'Escape' && !e.repeat) {

@@ -99,6 +99,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv[data-nv-ed] > :not(.mh-nv-ed) { visibility: hidden !important; }
 .mh-nv-ed { position: absolute; inset: 0; z-index: 60; background: #020616; overflow: hidden; }
 .mh-nv-ed-in { position: absolute; inset: 0; }
+.mh-nv-ed-guard { position: absolute; inset: 0; z-index: 60; }
 .mh-nv-ed-wait { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: #fff2d6; font-size: 15px; letter-spacing: .12em; }
 .mh-nv-ed-skip { position: absolute; top: max(7px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
 .mh-nv-endclose-rule { height: 1px; margin: 14px auto; width: min(78%, 360px); background: linear-gradient(90deg, transparent, rgba(220,60,60,.7), transparent); }
@@ -3385,6 +3386,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const [curtain, setCurtain] = useState(null);
   const [ed, setEd] = useState(null); // 真エンドのあとの歌つきのED { flags, n }(79-xmas-novel-ed.jsx)。出ている間は、先へ進む道を全部止める
   const [transit, setTransit] = useState(null); // { dir:'in'|'out', n } 外側⇔ゲームの中の切り替え(画面に吸い込まれる/画面から引く) // 'down'(下りて閉じたまま)/ 'up'(上がっていく)
+  const [edGuard, setEdGuard] = useState(false); // 「飛ばす」を続けて押した2回目が、下の事件簿(最初の行・上のボタン)に当たらないように、終わった直後だけ受け止める
   const replayRef = useRef(false);
   const endsReadRef = useRef(null); // 読んでいる途中の「綴じた結末」から見返したときの、見返す前の保存(見返しの終わりの「読んでいた所へ戻る」でこれに戻す)
   const lastSceneRef = useRef(null); // エンディングの記録から見返している(進み具合・記録は書かない)
@@ -3954,7 +3956,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     xmasNovelWarmed.clear(); // 先に広げておいた事件簿の絵を手放して、EDの絵の場所を空ける
     setEd({ flags: xmasNovelEdFlags(st.cur, base), n: Date.now() });
   };
-  const endEd = () => { setEd(null); arrive(xmasNovelStep(S, st.cur, xmasNovelSeenOf(saveRef.current))); };
+  const endEd = () => { setEd(null); setEdGuard(true); setTimeout(() => setEdGuard(false), 600); arrive(xmasNovelStep(S, st.cur, xmasNovelSeenOf(saveRef.current))); };
   // 指で叩いて進めた時(オート・既読飛ばしは advance を直接呼ぶので鳴らない)。次の行へ進む時だけ紙をめくる音(r1126-115 追記10①)
   const tapAdvance = () => {
     if (!card && !sheet && row && !typing && row.t !== 'q' && !(saveRef.current && saveRef.current.auto) && !skip) xmasNovelPageSe();
@@ -4660,6 +4662,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
         </div>
       )}
       {ed && <XmasNovelEd key={ed.n} flags={ed.flags} onDone={endEd} />}
+      {edGuard && !ed && <div className="mh-nv-ed-guard" aria-hidden="true" />}
     </div>
   );
 };
