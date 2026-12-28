@@ -119,7 +119,7 @@ const MEASURE = (sel) => {
             if (OUT) await page.screenshot({ path: path.join(OUT, `bgm-${label}-${tag}.png`) });
           };
           check(`${tag} 入口の曲が分かる`, !!hubKey, `${hubKey}(ここまで: ${[...new Set(await page.evaluate(() => window.__bgm))].join('→')})`);
-          await seen('装備', '[data-beat-quest-gear="loadout"]', '[data-rhythm-hub-gear]');
+          await seen('装備', ':is([data-beat-quest-gear=loadout],[data-beat-quest-gear=board])', '[data-rhythm-hub-gear]');
           await seen('持ち物', '[data-beat-quest-gear="inv"]', '[data-beat-quest-gear-inv-open]');
           await seen('図鑑', '[data-beat-quest-gear="codex"]', '[data-beat-quest-gear-codex-open]');
           check(`${tag} 画面のエラーが無い`, errors.length === 0, errors.slice(0, 2).join(' / ').slice(0, 200));

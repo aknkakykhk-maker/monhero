@@ -790,15 +790,21 @@ const BeatQuestTurnFx = ({ quest, orb = true }) => {
 const beatQuestElTable = () => (typeof BEAT_QUEST_ELEMENTS === 'object' && BEAT_QUEST_ELEMENTS ? BEAT_QUEST_ELEMENTS : {});
 // 属性の相性の表と倍率(BEAT_QUEST_EL_GOOD・beatQuestElVs など)は計算の側 39-beat-quest-turn.jsx(検査の道具も読むため)
 // 属性のマークの共通の部品(形の表 BEAT_QUEST_EL_MARK は 39-beat-quest.jsx)。label … 字を右に小さく添える
+//   絵はぽっけの手描き(社長 r1226-330)。34px 以上は大きい絵、それより小さい所は小さい所のために描いた絵(線が太い)。整え方は tools/mode/art/beat-quest-element-icons.py
+const BEAT_QUEST_EL_ART = {
+  fire: ['images/ui/beat-quest-element/fire-small.webp', 'images/ui/beat-quest-element/fire-big.webp'],
+  water: ['images/ui/beat-quest-element/water-small.webp', 'images/ui/beat-quest-element/water-big.webp'],
+  wind: ['images/ui/beat-quest-element/wind-small.webp', 'images/ui/beat-quest-element/wind-big.webp'],
+  earth: ['images/ui/beat-quest-element/earth-small.webp', 'images/ui/beat-quest-element/earth-big.webp'],
+  light: ['images/ui/beat-quest-element/light-small.webp', 'images/ui/beat-quest-element/light-big.webp'],
+  dark: ['images/ui/beat-quest-element/dark-small.webp', 'images/ui/beat-quest-element/dark-big.webp'],
+}; // [小さい絵, 大きい絵]
 const BeatQuestElementIcon = ({ el, size = 16, label = false, className = '' }) => {
   const m = BEAT_QUEST_EL_MARK[el], e = BEAT_QUEST_ELEMENTS[el];
-  if (!m || !e) return null;
+  if (!m || !e || !BEAT_QUEST_EL_ART[el]) return null;
   return (
     <span data-beat-quest-el={el} className={className} role="img" aria-label={`属性 ${e.label}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 2, flex: '0 0 auto', lineHeight: 1 }}>
-      <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ display: 'block', flex: `0 0 ${size}px` }}>
-        <circle cx="12" cy="12" r="11.5" fill="#0b0820" stroke={m.color} strokeWidth="1.5" />
-        {m.d ? <path d={m.d} fill={m.color} transform="translate(2.4 2.4) scale(.8)" /> : <path d={m.stroke} fill="none" stroke={m.color} strokeWidth="2.6" strokeLinecap="round" transform="translate(2.4 2.4) scale(.8)" />}
-      </svg>
+      <img src={BEAT_QUEST_EL_ART[el][size >= 34 ? 1 : 0]} alt="" draggable={false} style={{ position: 'static', display: 'block', flex: `0 0 ${size}px`, width: size, height: size, maxWidth: 'none', maxHeight: 'none', margin: 0, objectFit: 'contain', transform: 'none' }} />
       {label ? <small style={{ fontSize: 10, fontWeight: 900, color: m.color }}>{e.label}</small> : null}
     </span>
   );
@@ -2568,60 +2574,74 @@ const beatQuestArmTechPick = (set, saved, id) => {
   const next = on.length < set.room ? [...on, id] : [id, ...on];
   return [...next, ...(Array.isArray(saved) ? saved.filter((x) => typeof x === 'string' && !mine.includes(x)) : [])].slice(0, BEAT_QUEST_TECH_MAX);
 };
-// 一覧に出す効果の短い字。数は、詳しい欄・戦いの画面と同じ、その武器の育ちを入れた今の数(成績80%以上の時)
-const beatQuestArmTechShort = (set, t) => { const e = beatQuestArmRows(set.st, set.m, t).find((x) => x.at), n = e && /\d+/.exec(e.at[1].s), s = beatQuestArmShort(t.form, t.by, t.line); return n ? s.replace(/\d+/, n[0]) : s; };
-const BeatQuestArmTechInfo = ({ set, t, on, label, onPress, onGear }) => {
-  const arm = t.from === 'arm', pct = (v) => `${Math.round(v * 100)}%`;
+// 技の説明の数を、その武器の育ちを入れた今の数(成績80%以上の時)に替える。どの画面でも同じ数になるように、ここだけで決める(set … beatQuestArmTechSet)
+const beatQuestArmSayNow = (set, t) => {
+  const R = t && t.from === 'arm' && set ? beatQuestArmRoleOf(t.form, t.by, t.line) : null; if (!R || !t.say) return t ? t.say : '';
+  const now = new Map(); for (const e of beatQuestArmRows(set.st, set.m, t)) if (e.at) { const n = /\d+/.exec(e.at[1].s), base = String(Math.round(e.at[1].s.includes('%') ? R[e.id] * 100 : R[e.id])); if (n && !now.has(base)) now.set(base, n[0]); }
+  return t.say.replace(/\d+/g, (d) => { const v = now.get(d); now.delete(d); return v === undefined ? d : v; });
+};
+const beatQuestKitTechNow = (set, t) => { const T = beatQuestKitTech(t); return T && t.from === 'arm' ? { ...T, say: beatQuestArmSayNow(set, t) } : T; };
+const BeatQuestArmTechInfo = ({ set, t, lead, on, label, onPress, onGear }) => {
+  const arm = t.from === 'arm', pct = (v) => `${Math.round(v * 100)}%`, T = beatQuestKitTechNow(set, t), rows = arm ? beatQuestArmRows(set.st, set.m, t) : [], many = rows.length > 1, turns = !many && rows[0] && rows[0].at ? rows[0].at[1].turns : 0;
   return (
-    <div data-beat-quest-tech-info className="info">
-      <p className="nm"><b>{t.name}</b><i>{arm ? '武器の技' : '自分の技'}・ランク{beatQuestTechRank(t)}</i></p>
-      <dl>
-        {t.help ? null : <><dt>威力</dt><dd><b className="num">{beatQuestPowText(t)}</b></dd></>}
-        <dt>ガッツ</dt><dd><b className="num">{beatQuestTechCost(t)}</b></dd>
-        {arm ? beatQuestArmRows(set.st, set.m, t).map((e, k) => <React.Fragment key={e.id}><dt>{k ? '' : '効果'}</dt><dd>{e.at ? <>{e.name}{e.who ? `(${e.who})` : ''} <b className="num">{e.at[1].s}</b>{e.at[1].turns ? `・${e.at[1].turns}ラウンド` : ''}<small className="at">{e.at.map((x, j) => <span key={x.rate}>{x.rate ? `成績${pct(x.rate)}以上` : `${pct(e.at[j - 1].rate)}未満`} {x.s}</span>)}</small></> : e.text}</dd></React.Fragment>)
-          : <><dt>型</dt><dd><b>{BEAT_QUEST_HABIT_NAME[t.habit] || '—'}</b>{beatQuestHabitText(t.habit)}</dd></>}
-      </dl>
-      {arm ? (onGear ? <PlateButton thin data-beat-quest-tech-gear onClick={onGear}>武器を替える</PlateButton> : <p className="lk">装備の画面で武器を替えると変わる</p>)
-        : <PlateButton thin data-beat-quest-tech-toggle disabled={!onPress} onClick={onPress}>{label}</PlateButton>}
-    </div>
+    <section data-beat-quest-tech-info={t.id} className="bqts-i bqk-paper">
+      <p className="hd"><i>{arm ? '武器の技' : on ? '自分の技' : '枠の外'}</i><span>{arm ? lead : ''}</span></p>
+      <p className="nm"><b>{beatQuestNmCut(t.name)}</b><BeatQuestRoles list={T.roles} /></p>
+      <p className="say" style={JA_WRAP_STYLE}>{jaWrap(T.say)}</p>
+      <p className="nu"><BeatQuestPower T={T} />{t.help ? null : <b>{beatQuestPowText(t)}</b>}<span className="g">ガッツ <b>{T.guts}</b></span>{turns ? <span className="g">{turns}ラウンド</span> : null}</p>
+      {rows.map((e) => (e.at ? <p key={e.id} className="fx">{many ? <span style={JA_WRAP_STYLE}>{jaWrap(e.name)}</span> : null}{many && e.at[1].turns ? <span>{e.at[1].turns}ラウンド</span> : null}<span className="at"><em>成績</em>{e.at.map((x, j) => <span key={x.rate}><small>{x.rate ? `${pct(x.rate)}以上` : `${pct(e.at[j - 1].rate)}未満`}</small><b>{x.s}</b></span>)}</span></p> : many ? <p key={e.id} className="fx"><span style={JA_WRAP_STYLE}>{jaWrap(e.text)}</span></p> : null))}
+      {arm ? (onGear ? <BeatQuestKitSub data-beat-quest-tech-gear onClick={onGear}>武器を替える</BeatQuestKitSub> : null)
+        : <BeatQuestKitSub data-beat-quest-tech-toggle disabled={!onPress} onClick={onPress}>{label}</BeatQuestKitSub>}
+    </section>
   );
 };
-const BeatQuestArmTechSheet = ({ party, equip, first = 0, onGear = null, onClose }) => {
-  const [slot, setSlot] = React.useState(Math.min(first, party.members.length - 1)), [focusId, setFocusId] = React.useState(null);
+// look … 最初に見せる技の id(ステータスで押した技)
+const BeatQuestArmTechSheet = ({ party, equip, first = 0, look = '', onGear = null, onClose }) => {
+  const [slot, setSlot] = React.useState(Math.min(first, party.members.length - 1)), [focusId, setFocusId] = React.useState(look || null);
   const m = party.members[slot] || party.members[0], key = beatQuestMemberKey(m), saved = party.techs && party.techs[key];
   const set = beatQuestArmTechSet(party, equip, party.members.indexOf(m)), all = [...set.arms, ...set.own, ...set.rest];
   const focus = all.find((t) => t.id === focusId) || all[0], on = !!focus && set.list.includes(focus), next = focus && focus.from !== 'arm' ? beatQuestArmTechPick(set, saved, focus.id) : null;
-  const label = on ? (next ? '外す' : '外せません') : !set.room ? '武器の技で枠がいっぱい' : set.own.length < set.room ? '付ける' : '入れ替える';
+  const label = on ? (next ? '外す' : '外せません') : !set.room ? '枠がいっぱい' : set.own.length < set.room ? '付ける' : '入れ替える';
+  const armOf = (t) => (t.from === 'arm' && equip.arms ? equip.arms.items.find((w) => w.uid === t.uid) || null : null), leadOf = (t) => { const w = armOf(t); return w ? `${beatQuestArmItemName(w)}${w.plus ? ` +${w.plus}` : ''}` : '自分の技'; };
+  const strip = (t, n) => { const w = armOf(t); return <BeatQuestTechStrip key={t.id} n={n} stat T={beatQuestKitTechNow(set, t)} lead={leadOf(t)} className={`${w ? `r${w.rarity}` : 'own'}${n ? '' : ' off'}`} art={w ? <BeatQuestWeaponArt w={w} /> : <BeatQuestFace m={m} size={44} />}
+    data-beat-quest-tech-row={t.id} data-tech-from={t.from === 'arm' ? 'arm' : 'own'} data-used={n ? '1' : '0'} aria-pressed={focus.id === t.id} onClick={() => setFocusId(t.id)} />; };
   return (
     <ModalSheet title="技セット" onClose={onClose} dataProps={{ 'data-bq-adventure-sheet': 'tech' }}>
-      <style>{BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_ADVENTURE_SHEET_CSS + BEAT_QUEST_ARM_TECH_CSS}</style>
-      <div data-beat-quest-tech-sheet="arms" className="mhqb-tsheet tech">
+      <style>{BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_ADVENTURE_SHEET_CSS + BEAT_QUEST_ARM_TECH_CSS}</style><BeatQuestKitStyle />
+      <div data-beat-quest-tech-sheet="arms" className="mhqb-tsheet tech bqts">
         <div className="who">
           {party.members.map((x, i) => <button key={i} type="button" aria-pressed={i === slot} onClick={() => { setSlot(i); setFocusId(null); }}><BeatQuestFace m={x} /><b>{x.name || beatQuestMonName(x.sp)}</b></button>)}
         </div>
-        {focus ? <BeatQuestArmTechInfo set={set} t={focus} on={on} label={label} onPress={next ? () => { void beatQuestSetTechs(key, next); } : null} onGear={onGear} /> : null}
-        <p className="cnt"><span>戦いで使う技 {set.list.length} / {BEAT_QUEST_ARM_SLOTS}</span></p>
-        <div className="mhqb-techs">
-          {all.map((t) => { const used = set.list.includes(t), arm = t.from === 'arm'; return (
-            <button key={t.id} type="button" data-beat-quest-tech-row={t.id} data-used={used ? '1' : '0'} className={`mhqb-tech${focus.id === t.id ? ' look' : ''}${used ? '' : ' unused'}`} aria-pressed={used} onClick={() => setFocusId(t.id)}>
-              <b>{t.name}<em className={`wp${arm ? '' : used ? ' own' : ' lost'}`}>{arm ? '武器の技' : used ? '自分の技' : '枠の外'}</em></b>
-              <small><i>{`ランク${beatQuestTechRank(t)}`}</i>{t.help ? null : <span>威力 {beatQuestPowText(t)}</span>}<span className="gt">ガッツ {beatQuestTechCost(t)}</span></small>
-              <small className="fx">{arm ? beatQuestArmTechShort(set, t) : BEAT_QUEST_HABIT_NAME[t.habit] || '—'}</small>
-            </button>); })}
+        {focus ? <BeatQuestArmTechInfo set={set} t={focus} lead={leadOf(focus)} on={on} label={label} onPress={next ? () => { void beatQuestSetTechs(key, next); } : null} onGear={onGear} /> : null}
+        <div className="bqts-l" ref={beatQuestMoreRef}>
+          <p className="cnt"><b>戦いで使う技</b><span>{set.list.length} / {BEAT_QUEST_ARM_SLOTS}</span></p>
+          {set.list.map((t, i) => strip(t, i + 1))}
+          {set.rest.length ? <><p className="cnt"><b>枠の外</b></p>{set.rest.map((t) => strip(t, 0))}</> : null}
         </div>
       </div>
     </ModalSheet>
   );
 };
 const BEAT_QUEST_ARM_TECH_CSS = `
-[data-beat-quest-tech-sheet="arms"].mhqb-tsheet.tech .mhqb-tech b em.wp.own{background:#d8c79c;color:#3b2b1d}
-[data-beat-quest-tech-sheet="arms"].mhqb-tsheet.tech .mhqb-tech.unused>:not(b),[data-beat-quest-tech-sheet="arms"].mhqb-tsheet.tech .mhqb-tech.unused b{opacity:.7}
-[data-beat-quest-tech-sheet="arms"] .info .at{display:flex;flex-wrap:wrap;column-gap:10px;font-size:11px;opacity:.8}
-[data-beat-quest-tech-sheet="arms"] .info .at span{white-space:nowrap}
-[data-bq-adventure-sheet="tech"] [data-beat-quest-tech-sheet="arms"].mhqb-tsheet .mhqb-tech b{min-height:0}
-[data-bq-adventure-sheet="tech"] [data-beat-quest-tech-sheet="arms"] .info .mhg-plate{white-space:nowrap;padding-inline:6px;min-width:96px}
-[data-bq-adventure-sheet="tech"] [data-beat-quest-tech-sheet="arms"] .info .mhg-plate *{white-space:nowrap}
-[data-beat-quest-tech-sheet="arms"] .info .lk{margin:0;font-size:12px;text-align:center}
+.bqts.bqts.mhqb-tsheet{display:flex;flex-direction:column;gap:8px;min-height:0;color:#2c1a0c}.bqts p{margin:0}.bqts i,.bqts u{font-style:normal;text-decoration:none}
+.bqts-i{position:relative;box-sizing:border-box;min-height:148px;padding:6px 128px 6px 10px;background:#fbf0d3;border:1px solid #aa906c}
+.bqts-i .hd{display:flex;align-items:center;gap:6px;font-size:12px;line-height:18px;font-weight:700;color:#5a452c;white-space:nowrap}.bqts-i .hd i{flex:none;padding:0 6px;font-size:11px;font-weight:900;color:#fff3d6;background:#6b5137;border-radius:3px}
+.bqts-i .nm{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}.bqts-i .nm>b{font:900 18px/25px var(--bq-serif,serif)}.bqts-i .say{font-size:13px;line-height:18px;font-weight:900}
+.bqts-i .nu{display:flex;align-items:center;gap:6px;font-size:11px;line-height:20px;font-weight:700}.bqts-i .nu b{font-size:15px;font-weight:900}.bqts-i .nu .g{margin-left:8px}.bqts-i .nu{margin-right:-118px;white-space:nowrap}
+.bqts-i .fx{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline;margin-right:-118px;font-size:12px;line-height:17px;font-weight:700}.bqts-i .at{flex-basis:100%;display:grid;grid-template-columns:repeat(5,auto);justify-content:start;gap:0 12px}.bqts-i .at em{font-style:normal;white-space:nowrap;font-size:11px;line-height:14px;color:#6a5336}.bqts-i .at span{display:grid}.bqts-i .at small{font-size:11px;line-height:14px;color:#6a5336;white-space:nowrap}.bqts-i .at b{font-size:14px;line-height:17px;font-weight:900}
+[data-bq-adventure-sheet] .bqts-i .mhg-plate.mhg-plate.mhg-plate.bqk-btn{position:absolute;right:8px;top:8px;width:112px;height:48px;min-height:48px;padding:0;font-size:14px}
+.bqts-l{display:grid;gap:4px;align-content:start}.bqts-l .cnt{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px;font-size:13px;line-height:18px;font-weight:900;color:#38271d}
+.bqts .bqk-strip .ic img{max-width:none}.bqts .bqk-strip.own .ic{background:#5a7d9a;border-color:#e8dcc4}.bqts .bqk-strip.own .ic>img{left:0;top:0;width:100%;height:100%}.bqts .bqk-strip.off{opacity:.72}
+.bqts .bqk-strip[aria-pressed="true"]{outline:3px solid #b3261e;outline-offset:-4px;opacity:1}
+.bqts .bqk-strip .tx{grid-template-columns:minmax(0,1fr) auto;column-gap:8px}.bqts .bqk-strip .ld{grid-column:1;grid-row:1}.bqts .bqk-strip .st{grid-column:2;grid-row:1}.bqts .bqk-strip :is(.nm,.say){grid-column:1 / -1}.bqts .bqk-strip .nm{justify-content:space-between}
+@container bqSheet (max-width:350px){.bqts-i{padding-right:98px;min-height:138px}.bqts-i .fx{margin-right:-92px}.bqts-i .nm>b{font-size:16px;line-height:22px}[data-bq-adventure-sheet] .bqts-i .mhg-plate.mhg-plate.mhg-plate.bqk-btn{width:88px;font-size:12px}.bqts-i .at{gap:0 8px}.bqts-i .nu{margin-right:-92px;white-space:nowrap}.bqts .bqk-strip :is(.ld,.st){display:none}.bqts .bqk-strip{min-height:48px}}
+@container bqSheet (min-aspect-ratio:1/1){[data-bq-adventure-sheet="tech"] .mh-msheet-box{max-width:760px}[data-bq-adventure-sheet="tech"] .mh-msheet-bd{display:flex;flex-direction:column;overflow:hidden;padding:6px 8px}
+ [data-bq-adventure-sheet="tech"] .bqts.bqts.mhqb-tsheet.tech{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);align-items:stretch;gap:4px 10px}[data-bq-adventure-sheet="tech"] .bqts .who{grid-column:1 / -1}
+ .bqts-i{grid-area:2/1;align-self:start;max-height:100%;overflow-y:auto;min-height:0;padding:5px 10px}.bqts-i :is(.fx,.nu){margin-right:0}.bqts-i .at{gap:0 9px}[data-bq-adventure-sheet] .bqts-i .mhg-plate.mhg-plate.mhg-plate.bqk-btn{position:relative;top:auto;right:auto;width:100%;height:44px;min-height:44px;margin-top:5px}
+ [data-bq-adventure-sheet="tech"] .bqts-l{grid-area:2/2;min-height:0;overflow-y:auto;overscroll-behavior:contain;gap:2px}[data-bq-adventure-sheet="tech"] .bqts-l .cnt{grid-area:auto;font-size:12px;line-height:16px}
+ .bqts .bqk-strip{min-height:46px;padding-block:1px;grid-template-columns:auto 38px minmax(0,1fr)}.bqts .bqk-strip .ic{width:38px;height:38px}.bqts .bqk-strip .ld{display:none}.bqts .bqk-strip .nm{display:contents}.bqts .bqk-strip .nm>b{grid-area:1/1;font-size:14px}.bqts .bqk-strip .bqk-roles{grid-area:2/2;justify-self:end;flex-wrap:nowrap}.bqts .bqk-strip .say{grid-area:2/1;font-size:11px;line-height:13px;letter-spacing:-.03em;align-self:center}}
+@container bqSheet (min-aspect-ratio:1/1) and (max-width:620px){.bqts-i{position:relative}.bqts-i .hd{display:none}.bqts-i .nm{padding-right:86px;min-height:48px;align-content:center}.bqts-i .nm>b{font-size:13px;line-height:18px;letter-spacing:-.04em;flex-basis:100%;white-space:nowrap}.bqts-i .say{font-size:12px;line-height:16px}.bqts-i .nu{line-height:18px}.bqts-i .at{gap:0 4px;letter-spacing:-.07em}.bqts-i .at :is(small,em){font-size:10px}[data-bq-adventure-sheet] .bqts-i .mhg-plate.mhg-plate.mhg-plate.bqk-btn{position:absolute;top:4px;bottom:auto;left:auto;right:6px;width:82px;margin:0;font-size:12px}
+ .bqts .bqk-strip .st{display:none}.bqts .bqk-strip .nm{display:flex}.bqts .bqk-strip .bqk-roles{grid-area:auto}.bqts .bqk-strip .say{grid-area:2/1/3/3}}
 `;
 // equip … 戦いに渡すのと同じ装備(80 の beatQuestEquipOf)。持っている武器のわざも、戦いと同じ候補・同じ付け方で見せる
 const BeatQuestTechSheet = (props) => (props.equip && props.equip.arms ? <BeatQuestArmTechSheet {...props} /> : <BeatQuestOldTechSheet {...props} />);

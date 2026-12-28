@@ -65,7 +65,7 @@ const INIT = (masu) => {
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click()); await waitSel('[data-rhythm-mode-hub]');
     await click('[data-rhythm-mode-hub]'); await waitSel('[data-rhythm-hub-quest]');
     await click('[data-rhythm-hub-quest]'); await waitSel('[data-beat-quest-gear-open]');
-    await click('[data-beat-quest-gear-open]'); await waitSel('[data-beat-quest-gear="loadout"]');
+    await page.evaluate(() => document.querySelector('.mh-screen-head button').click()); await waitSel('[data-rhythm-hub-status]'); await click('[data-rhythm-hub-status]'); await waitSel('[data-beat-quest-status]'); // 名前と染めは、ステータスから
     await shot('01-gear');
     const has = await page.evaluate(() => !!document.querySelector('[data-beat-quest-gear-look="name"]'));
     if (!has) { console.log(`  ${tag}: 装備画面に名前・染めの入口なし`); await page.close(); continue; }

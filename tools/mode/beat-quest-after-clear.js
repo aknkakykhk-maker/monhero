@@ -91,16 +91,17 @@ const startEp = async (h, no, twice = false) => {
 const SCENES = {
   gear: async (h) => {
     await h.shot('quest'); (await h.click('[data-beat-quest-gear-open]') || await h.click('[data-rhythm-hub-gear]')); await h.wait(1200); for (let i = 0; i < 6 && await h.clear(); i++); await h.shot('loadout');
-    h.say(`枠: ${await h.ev(() => [...document.querySelectorAll('[data-beat-quest-arm-slot]')].map((x) => x.innerText.replace(/\s+/g, ' ')).join(' / '))}`);
-    if (h.must(await h.click('[data-beat-quest-arm-slot="1"] button, [data-beat-quest-arm-slot="0"] button'), '武器の枠を押せる')) {
+    h.say(`枠: ${await h.ev(() => [...document.querySelectorAll('[data-beat-quest-gear-slots] [data-beat-quest-board-slot]')].map((x) => x.innerText.replace(/\s+/g, ' ')).join(' / '))}`);
+    if (h.must(await h.click('[data-beat-quest-gear-slots] [data-beat-quest-board-slot="arm1"]') && (await h.wait(300), await h.click('[data-beat-quest-board-change]')), '武器の枠を押せる')) {
       await h.wait(600); await h.shot('arm-window'); h.say(`武器の候補: ${await h.ev(() => [...document.querySelectorAll('[data-beat-quest-arm-candidate]')].map((x) => x.innerText.replace(/\s+/g, ' ')).join(' / '))}`);
       const before = JSON.stringify(await get(h, 'mh_beat_quest_wield_v3'));
       await h.ev(() => { const c = [...document.querySelectorAll('[data-beat-quest-arm-candidate]')].find((x) => x.getAttribute('aria-pressed') !== 'true'); if (c) c.click(); }); await h.wait(500); await h.shot('arm-compare');
       await h.ev(() => { const b = document.querySelector('[data-beat-quest-arm-go]'); if (b) { b.click(); b.click(); } }); await h.wait(1200); await h.shot('arm-done');
       h.must(JSON.stringify(await get(h, 'mh_beat_quest_wield_v3')) !== before, '武器を持たせると保存が変わる(二重に押しても壊れない)');
     }
-    await h.press('^閉じる$', '[data-beat-quest-arm-window]'); await h.wait(500);
-    if (h.must(await h.click('[data-beat-quest-combo-open]'), '合体技の一覧を開ける')) { await h.wait(900); await h.shot('combo-list'); h.say(`合体技の一覧: ${(await h.text('[data-beat-quest-combo-list]')).slice(0, 260)}`); await h.press('^(←|戻る|装備へ)', '.bqc'); await h.wait(700); if (!(await h.has('[data-beat-quest-gear="loadout"]'))) { await h.click('.bqc .mh-screen-head button'); await h.wait(700); } h.must(await h.has('[data-beat-quest-gear="loadout"]'), '合体技の一覧から戻れる'); }
+    if (await h.has('[data-beat-quest-board-back]')) await h.click('[data-beat-quest-board-back]'); await h.wait(500);
+    await h.ev(() => { document.querySelector('[data-beat-quest-gear] .mhqg-hd button').click(); }); await h.wait(700); await h.click('[data-rhythm-hub-status]'); await h.wait(900); await h.shot('status'); // 合体技の入口はステータス
+    if (h.must(await h.click('[data-beat-quest-combo-open]'), '合体技の一覧を開ける')) { await h.wait(900); await h.shot('combo-list'); h.say(`合体技の一覧: ${(await h.text('[data-beat-quest-combo-list]')).slice(0, 260)}`); await h.press('^(←|戻る|装備へ)', '.bqc'); await h.wait(700); if (!(await h.has(':is([data-beat-quest-gear=loadout],[data-beat-quest-gear=board])'))) { await h.click('.bqc .mh-screen-head button'); await h.wait(700); } h.must(await h.has(':is([data-beat-quest-gear=loadout],[data-beat-quest-gear=board])'), '合体技の一覧から戻れる'); }
     if (h.must(await h.click('[data-beat-quest-farm-open]'), '武器を育てる画面を開ける')) {
       await h.wait(900); await h.shot('grow'); const s0 = (await get(h, 'mh_beat_quest_farm_v1') || {}).shard;
       if (await h.click('[data-beat-quest-farm-plus]')) { await h.wait(1500); await h.shot('grow-plus'); h.say(`強化: かけら ${s0} → ${(await get(h, 'mh_beat_quest_farm_v1')).shard}・${(await h.text('[data-beat-quest-farm-result]')).slice(0, 80)}`); } else h.say(`強化は押せない: ${(await h.text('[data-beat-quest-farm-stage]')).slice(0, 160)}`);

@@ -27,15 +27,15 @@ const BEAT_QUEST_HOWTO = Object.freeze([
     { id: 'hate', name: 'ヘイト', pic: 'hate', t: () => '炎が多い味方ほど、|敵に狙われます。||「かばう」技は、|ほかの味方の|ダメージを|代わりに受けます' },
   ]],
   ['育てる', [
-    { id: 'exp', name: '経験値と Lv', pic: 'exp', t: () => '叩いた分だけ、|経験値が入ります。||Lv が上がると、|能力が上がり、|アビリティを|選べる事もあります' },
+    { id: 'exp', name: '経験値と Lv', pic: 'exp', t: () => '叩いた分だけ、|経験値が入ります。||Lv が上がると、|能力が上がり、|「ステータス」で|アビリティを|選べる事もあります' },
     { id: 'loot', name: '戦利品', pic: 'equipment', t: () => '勝つと、|戦利品を1つ|選べます。||「装備」で付けると|強くなります' },
     { id: 'force', name: '総合力', pic: 'party', t: () => 'Lv と装備で上がる|強さの数字です。||「推奨」より高いと、|譜面が|やさしくなります' },
     { id: 'arm', name: '武器の技', pic: 'gear', t: () => `武器を付けると、|その武器の技を|使えます。||武器の枠は、|第${BEAT_QUEST_ARM_SLOT_AT.slice(1).join('・')}話で|1つずつ開きます` },
     { id: 'rank', name: '装備ランク', pic: 'rank', t: () => '絵の右下の数字が|大きいほど、|強い装備です。||枠の色は|レア度です' },
-    { id: 'techs', name: '技セット', pic: 'atk', t: () => '戦いで使う技を|選べます。||強い技ほど、|譜面が難しく、|ガッツを多く|使います' },
+    { id: 'techs', name: '技セット', pic: 'atk', t: () => '「ステータス」で、|戦いで使う技を|選べます。||強い技ほど、|譜面が難しく、|ガッツを多く|使います' },
     { id: 'forge', name: '強化', pic: 'forge', t: () => `第${BEAT_QUEST_FARM_OPEN.plus}話のクリアで|開きます。|かけらを使って、|装備を強くします。||失敗すると、|かけらだけ|減ります` },
     { id: 'train', name: '修行の場', pic: 'exp', t: () => `場所と敵の Lv を|選んで、|ボスと戦います。||1日${BEAT_QUEST_TRAIN_DAILY_MAX}回まで。|その後は、|修行チケットで|挑めます` },
-    { id: 'lap', name: 'クエストバトル', pic: 'party', t: () => 'クリアした話は、|何度でも戦えます。||たまった|共有経験値は、|好きなモンスターに|分けられます' },
+    { id: 'lap', name: 'クエストバトル', pic: 'party', t: () => 'クリアした話は、|何度でも戦えます。||たまった|共有経験値は、|「ステータス」で|好きなモンスターに|振れます' },
   ]],
 ]);
 const BEAT_QUEST_HOWTO_ART = Object.freeze({
@@ -121,6 +121,6 @@ const BEAT_QUEST_HOWTO_CSS = `
 .bqhow .pic .pt{display:grid;gap:7px;width:min(250px,94%)}.bqhow .pic .pt p{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0;font-size:13px;font-weight:900}.bqhow .pic .pt b{font-size:28px;line-height:1.1;color:#ffd95a;-webkit-text-stroke:4px #322018;paint-order:stroke}.bqhow .pic .pt strong{font-size:16px}.bqhow .pic .pt em{font-style:normal;font-size:14px;color:#ffe25c}.bqhow .pic .pt>i{position:relative;display:block;height:8px;background:linear-gradient(90deg,#4a2f1c 47%,#f0b93a 47%);box-shadow:0 0 0 2px #15100b}.bqhow .pic .pt u{position:absolute;left:61%;top:-5px;width:6px;height:18px;margin-left:-3px;background:#fff;box-shadow:0 0 0 2px #15100b}
 .bqhow-again{flex:1 1 0;min-width:0;margin:0;align-self:center;text-align:center;font-size:13px;font-weight:800;line-height:1.45;color:#fff2d3;word-break:keep-all;overflow-wrap:anywhere}
 .bqhow .pic .rk{align-items:flex-end}.bqhow .pic .rk span{position:relative;display:block}.bqhow .pic .rk b{position:absolute;right:-4px;bottom:-2px;padding:0 5px;background:#15100b;color:#ffd23f;font-size:16px;line-height:22px}
-@container bqSheet (max-height:600px) and (max-aspect-ratio:1/1){.bqhow{gap:5px}.bqhow .names button{font-size:11px}.bqhow .bqnd{flex-basis:158px;zoom:.72}.bqhow .pic{flex-basis:112px;height:112px;zoom:1}.bqhow .pic{padding:4px}.bqhow .pic .act{width:72px;height:72px}.bqhow .pic dl{gap:1px 10px;font-size:11px}.bqhow .pic .el{gap:4px}.bqhow .pic .el .e{gap:0}.bqhow .pic .el .e svg{width:26px;height:26px}.bqhow .pic .el p{gap:4px}.bqhow .pic .exs{gap:6px}.bqhow .pic .exg{height:32px}.bqhow .page{gap:6px}.bqhow .tx b{font-size:13px}}
-@container bqSheet (min-aspect-ratio:1/1){.bqhow{grid-template:auto 1fr/minmax(0,1fr) minmax(0,1fr);gap:6px 10px}.bqhow .names button{font-size:12px}.bqhow .page{grid-area:1/2/3/3;gap:8px}.bqhow .pic{flex-shrink:1;min-height:72px}/* 横: 文が長い項目は、絵の枠の方を縮めて、送らずに全部見せる */.bqhow .bqnd{flex-basis:158px;zoom:.72}.bqhow .pic{flex-basis:114px;height:114px;padding:4px}.bqhow .pic .act{width:80px;height:80px}.bqhow .pic dl{gap:2px 10px;font-size:11px}.bqhow .pic .el{gap:4px}.bqhow .pic .el .e{gap:0}.bqhow .pic .el .e svg{width:26px;height:26px}.bqhow .pic .el p{gap:4px}.bqhow .pic .exs{gap:6px}.bqhow .pic .exg{height:32px}.bqhow .tx b{font-size:15px}}
+@container bqSheet (max-height:600px) and (max-aspect-ratio:1/1){.bqhow{gap:5px}.bqhow .names button{font-size:11px}.bqhow .bqnd{flex-basis:158px;zoom:.72}.bqhow .pic{flex-basis:112px;height:112px;zoom:1}.bqhow .pic{padding:4px}.bqhow .pic .act{width:72px;height:72px}.bqhow .pic dl{gap:1px 10px;font-size:11px}.bqhow .pic .el{gap:4px}.bqhow .pic .el .e{gap:0}.bqhow .pic .el .e :is(svg,img){width:26px!important;height:26px!important}.bqhow .pic .el p{gap:4px}.bqhow .pic .exs{gap:6px}.bqhow .pic .exg{height:32px}.bqhow .page{gap:6px}.bqhow .tx b{font-size:13px}}
+@container bqSheet (min-aspect-ratio:1/1){.bqhow{grid-template:auto 1fr/minmax(0,1fr) minmax(0,1fr);gap:6px 10px}.bqhow .names button{font-size:12px}.bqhow .page{grid-area:1/2/3/3;gap:8px}.bqhow .pic{flex-shrink:1;min-height:72px}/* 横: 文が長い項目は、絵の枠の方を縮めて、送らずに全部見せる */.bqhow .bqnd{flex-basis:158px;zoom:.72}.bqhow .pic{flex-basis:114px;height:114px;padding:4px}.bqhow .pic .act{width:80px;height:80px}.bqhow .pic dl{gap:2px 10px;font-size:11px}.bqhow .pic .el{gap:4px}.bqhow .pic .el .e{gap:0}.bqhow .pic .el .e :is(svg,img){width:26px!important;height:26px!important}.bqhow .pic .el p{gap:4px}.bqhow .pic .exs{gap:6px}.bqhow .pic .exg{height:32px}.bqhow .tx b{font-size:15px}}
 `;
