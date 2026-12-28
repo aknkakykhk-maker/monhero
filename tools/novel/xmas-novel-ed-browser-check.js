@@ -4,8 +4,8 @@
 //   ② 飛ばす → OUT-G-1 に1回だけ進み、オート送りでも最初の行を飛ばさない。次の場面の曲が鳴る ③ 終わりまで流しても同じ
 //   ④ 決め台詞の探偵が、道の印(f_A1)で替わる。結末だけの見返しでも、読んだ道の探偵になる ⑤ 途中で画面の向きを替えても、曲が止まらず枠に収まる
 //   ⑥ 既読飛ばしでも流れる(飛ばしは切れる) ⑦ 事件簿の「曲」の音量に従う ⑧ 裏へ回ると止まり、戻って押すと続きから
-//   ⑨ 素材が読めない時も「飛ばす」で先へ進める ⑩ ほかの結末では novel-ed/ を1つも読まない ⑪ 終わった後、書体・絵・動画が残らない ⑫ 「🔄 横」で回していても、立って出る ⑬ 画面が消えないようにする印は、終わり・飛ばす・途中でやめるのどれでも解ける ⑭ 実行時エラーが無い
-// 使い方: node tools/novel/xmas-novel-ed-browser-check.js [--only <番号の頭: play,end,replay,turn,close,other,fail>]   SHOT_DIR=<フォルダ> で止め絵を残す
+//   ⑨ 素材が読めない時も「飛ばす」で先へ進める ⑩ ほかの結末では novel-ed/ を1つも読まない ⑪ 終わった後、書体・絵・動画が残らない ⑫ 「🔄 横」で回していても、立って出る ⑬ 画面が消えないようにする印は、終わり・飛ばす・途中でやめるのどれでも解ける ⑭ 低い画面でも、押す物が画面の中にあって押せる ⑮ 実行時エラーが無い
+// 使い方: node tools/novel/xmas-novel-ed-browser-check.js [--only <番号の頭: play,end,replay,turn,close,sizes,other,fail>]   SHOT_DIR=<フォルダ> で止め絵を残す
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http'), vm = require('vm');
 const { passTitle } = require('../boot/pass-boot');
@@ -164,6 +164,23 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       check('ボタンが消えている時の1回目のタップは、ボタンを出すだけ', (await ui(page)).on && (await row(page)) === 'G-21');
       await page.touchscreen.tap(b[0] + 20, b[1] + 20); await wait(120); await page.touchscreen.tap(b[0] + 20, b[1] + 20); await wait(900);
       check('「飛ばす」を続けて押しても OUT-G-1 で待つ(1行も飛ばさず、上のボタンにも当たらない)', (await row(page)) === 'OUT-G-1' && !(await page.evaluate(() => !!document.querySelector('[data-xmas-novel-sheet], [data-xmas-novel="map"]'))), await row(page));
+      return o;
+    },
+    sizes: async () => {
+      // 押す物が画面の中にあり、その真ん中を触ると本当にその物に当たるか(click() は画面の外の物も押せるので、場所で見る)
+      const o = await open(at(-1, 1), { size: [568, 320] }), { page } = o, SIZES = [[568, 320], [667, 331], [844, 390], [375, 553], [390, 664], [320, 568], [390, 844]];
+      const hits = (sels) => page.evaluate((list) => { const ed = document.querySelector('[data-xmas-novel-ed]'), host = ed.querySelector('.mh-nv-ed-in > div'), root = host && host.shadowRoot;
+        return list.map((q) => { const b = (root && root.querySelector(q)) || ed.querySelector(q); if (!b) return `${q} が無い`; const r = b.getBoundingClientRect(), x = (r.left + r.right) / 2, y = (r.top + r.bottom) / 2;
+          let hit = document.elementFromPoint(x, y); if (hit && hit.shadowRoot) hit = hit.shadowRoot.elementFromPoint(x, y);
+          const inView = r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight;
+          return inView && r.width >= 44 && r.height >= 44 && b.contains(hit) ? '' : `${q} ${[r.left, r.top, r.right, r.bottom].map(Math.round)}${inView ? '' : ' 画面の外'}${b.contains(hit) ? '' : ' 触っても当たらない'}`; }).filter(Boolean); }, sels);
+      const each = async (label, sels, before) => { for (const [width, height] of SIZES) { await page.setViewportSize({ width, height }); await wait(250); if (before) await before(width, height); await wait(120); const ng = await hits(sels); check(`${width}×${height} ${label}`, !ng.length, ng.join(' / ')); await o.shot(`size-${label.slice(0, 3)}-${width}x${height}`); } };
+      await page.route(/novel-ed\//, (route) => route.abort()); await begin(page); await toCard(page); await closeCard(page); await page.waitForSelector('[data-xmas-novel-ed="fail"]', { timeout: 15000 });
+      await each('読めない時の「もう一度試す」「飛ばす」が押せる', ['[data-xmas-novel-ed-retry]', '[data-xmas-novel-ed-skip]']);
+      await page.unroute(/novel-ed\//); await page.locator('[data-xmas-novel-ed-retry]').click(); await playing(page);
+      await each('流れている時の「一時停止」「飛ばす」が押せる', ['.pause', '.skip'], (w, h) => page.touchscreen.tap(w / 2, h / 2));
+      await click(page, '.pause'); await wait(200);
+      await each('止めている時の「続きから再生」「飛ばす」が押せる', ['.action', '.skip']);
       return o;
     },
     close: async () => {
