@@ -100,8 +100,10 @@ for (const sp of Object.keys(Q.BEAT_QUEST_EX)) for (const best of [false, true])
 {
   const digits = (s) => [...String(s).matchAll(/\d+/g)].map((x) => x[0]).join(), REAL = { relay: (a) => [pct(a.relay.v)], wall: (a) => [pct(a.aw)] };
   const look = (parts, sps, q, combo, best) => {
-    const team = sps.map((_, i) => i), b = { members: sps.map((sp, i) => ({ sp, hp: 1, xq: combo ? q + (i ? 0.02 : -0.02 * (sps.length - 1)) : q })) }, rows = Q.beatQuestFxRows(b, { ...(combo ? { combo: combo.id, team } : {}), list: team.map((i) => ({ i, ...(best ? { best } : {}) })) }), list = parts.filter((p) => p[0] !== 'hit').slice(0, 6), at = `効果の板 ${combo ? combo.id : sps[0]}${best ? ' 真' : ''} 成績${pct(q)}%`;
+    const team = sps.map((_, i) => i), mates = combo ? [] : [{ sp: 'Golem', hp: 1 }, { sp: 'Pixie', hp: 1 }] /* 単発の EX は、ほかの味方がいる隊で見る */, b = { members: [...sps.map((sp, i) => ({ sp, hp: 1, xq: combo ? q + (i ? 0.02 : -0.02 * (sps.length - 1)) : q })), ...mates] }, log = { ...(combo ? { combo: combo.id, team } : {}), list: team.map((i) => ({ i, ...(best ? { best } : {}) })) }, rows = Q.beatQuestFxRows(b, log), list = (combo ? parts : Q.beatQuestExKept(parts) /* 同じ効果が2つある時は、効く方だけ。文(上で、本当に起きる事と突き合わせた)と同じ決まり */).filter((p) => p[0] !== 'hit').slice(0, 6), at = `効果の板 ${combo ? combo.id : sps[0]}${best ? ' 真' : ''} 成績${pct(q)}%`;
     ok(rows.length === list.length, `${at}: 行の数`);
+    // 1体だけの隊(第1・2話): ほかの味方への効果は、相手がいないので出さない(「0体」と出ていた)。自分と敵への行は、減らない
+    if (!combo) { const solo = Q.beatQuestFxRows({ members: [b.members[0]] }, log); ok(solo.every((x) => x.who !== 'mates') && solo.length === list.filter((p) => p[1] !== 'mates').length, `${at}: 1体だけの時の行`); }
     list.forEach((p, i) => { // 成績で変わる部品だけ。撃つ前の文(上で、本当に起きる事と突き合わせた)と同じ数か
       if (!rows[i] || JSON.stringify(Q.beatQuestExAt(p, 0)) === JSON.stringify(p) || ['bolt', 'revive', 'bloom'].includes(p[0]) /* 板には、変わらない回数か言葉だけが出る */) return;
       const a = start(['Mocchi', 'Golem', 'Pixie'], ['sword']); if (REAL[p[0]]) Q.beatQuestExRun(a, 0, [p], q, [0, 1]); const want = REAL[p[0]] ? REAL[p[0]](a).join() : digits((/^[^（]*(?=（\d+ラウンド）$)|^.*$/.exec(Q.beatQuestExSay([p], q)[0].replace(/^守り（/, '守り')) || [''])[0]);
