@@ -86,7 +86,7 @@ const BeatQuestLoot = ({ st, run, adventure, title = '', lead = '戦利品を1�
   </>) : (<><p className="lead">{lead}</p>{had}</>);
   return (<>
     <BeatQuestKitStyle />
-    <section className="bqlo" data-wide={wide ? '1' : '0'} data-n={cards.length} data-ready={ready ? '1' : '0'} data-sel={cur ? '1' : '0'} onClick={() => { if (!ready) setReady(true); }}>
+    <section className="bqlo" data-wide={wide ? '1' : '0'} data-n={cards.length} data-ready={ready ? '1' : '0'} data-sel={cur ? '1' : '0'} data-full={onDiscard ? '1' : undefined} onClick={() => { if (!ready) setReady(true); }}>
       <div className="bqlo-in">
         {title ? <h3 className="bqlo-h" data-beat-quest-over>{title}</h3> : null}
         <div className="bqlo-cards" data-beat-quest-drops data-bq-drop-capacity-coach={coach || undefined} {...(ready ? { 'data-beat-quest-loot-ready': '' } : {})}>{cards.map(card)}</div>
@@ -140,7 +140,7 @@ const BEAT_QUEST_LOOT_CSS = `
 .bqlo-card>.rec{position:absolute;z-index:4;top:-7px;left:50%;width:90px;height:21px;transform:translateX(-50%);display:grid;place-items:center;font:900 11px/1 sans-serif;color:#eaffd9;text-shadow:0 1px 2px #03240c,0 0 2px #03240c;background:url('images/ui/battle-cards/plate-green.webp') center/100% 100% no-repeat}
 .bqlo-card .fits{z-index:2;flex:none;display:flex;justify-content:center;gap:3px;margin-top:4px}.bqlo-card .f{position:relative;width:26px;height:26px;border-radius:50%;background:#f4e6c4;box-shadow:0 0 0 1px #6d4d27}.bqlo-card .f img{display:block;width:100%;height:100%;object-fit:contain;border-radius:50%}
 .bqlo-card .f .bqk-d{position:absolute;right:-4px;bottom:-5px;font:900 12px/1 sans-serif;color:#4be468;-webkit-text-stroke:3px #10331a;paint-order:stroke fill}.bqlo-card .f .bqk-d.dn{color:#ff8b7c;-webkit-text-stroke-color:#4a130c}
-.bqlo[data-sel="1"] .bqlo-card[aria-pressed="false"]{filter:brightness(.72)}.bqlo-card[aria-pressed="true"]{z-index:3}
+.bqlo[data-sel="1"] .bqlo-card[aria-pressed="false"]{filter:brightness(.72)}.bqlo[data-sel="1"] .bqlo-card.no[aria-pressed="false"]{filter:grayscale(.75) brightness(.6)}.bqlo-card[aria-pressed="true"]{z-index:3}
 .bqlo-card[aria-pressed="true"]::before{position:absolute;inset:-9px;z-index:0;content:'';background:radial-gradient(closest-side,#ffe89ae0 40%,#ffe89a00);pointer-events:none}
 .bqlo-card[aria-pressed="true"] .frame{filter:drop-shadow(0 0 2px #fff6cf) drop-shadow(0 0 7px #ffe27a)}
 .bqlo-card[data-rarity="U"] .frame{background-image:url('images/ui/beat-quest-loot/frame-U-tall.webp')}.bqlo-card[data-rarity="R"] .frame{background-image:url('images/ui/beat-quest-loot/frame-R-tall.webp')}.bqlo-card[data-rarity="L"] .frame{inset:-5px -3px;background-image:url('images/ui/beat-quest-loot/frame-L-tall.webp')}
@@ -155,6 +155,8 @@ const BEAT_QUEST_LOOT_CSS = `
 .bqlo-paper .note{margin-top:4px;font-size:11px;font-weight:700;line-height:1.4;text-align:center;color:#5e4831;word-break:auto-phrase}.bqlo-paper .had b{display:inline-flex;align-items:center;gap:2px}.bqlo-paper .had b>i{display:block;width:24px;height:24px}.bqlo-paper .had b>i>*{width:100%!important;height:100%!important;object-fit:contain}
 .bqlo-paper .had{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 8px;font-size:12px;font-weight:800}
 .bqlo-ft{flex:none;display:flex;gap:8px}.bqlo-ft>*{flex:1 1 0;min-width:0;min-height:50px}.bqlo-ft>.go{flex:2 1 0}
+/* 持ち物が上限の時は3つ並ぶ。字がはみ出さない幅に分ける。紙は、理由の1行の分だけ今の装備を外す */
+.bqlo .bqlo-ft:has(>:nth-child(3))>.bqk-btn.bqk-btn{padding:0 2px;font-size:12px}.bqlo-ft>[data-beat-quest-drop-gear]{flex-grow:1.2}.bqlo-ft:has(>:nth-child(3))>.go{flex-grow:1.3}.bqlo-paper:has(.msg) .was{display:none!important}
 @container bqlo (max-height:470px){.bqlo-in{gap:5px;padding-block:6px}.bqlo .bqlo-h.bqlo-h{padding-bottom:9px;font-size:18px;background-size:150px 13px}.bqlo-card{padding:11px 8px 12px}.bqlo-card .nm{font-size:13px}.bqlo-paper{height:142px;padding:5px 10px}.bqlo-paper .fx{font-size:12px;margin-top:1px}.bqlo-paper ul{margin-top:3px;padding-top:3px}.bqlo-ft>*{min-height:44px}}
 /* 2段の時(縦で4つ以上): 絵と字を横に並べる */
 .bqlo[data-wide="0"]:is([data-n="4"],[data-n="5"]) .bqlo-card .say{display:none}
@@ -176,6 +178,10 @@ const BEAT_QUEST_LOOT_CSS = `
 }
 @container bqlo (min-aspect-ratio:1/1) and (max-height:300px){.bqlo:is([data-n="4"],[data-n="5"]) .bqlo-card .say{display:none}.bqlo-paper .hd{flex-wrap:nowrap;white-space:nowrap;gap:0 4px}.bqlo-paper .hd b{font-size:15px}.bqlo-ft>.go.go.go{font-size:14px}.bqlo-card{padding:12px 9px 12px}.bqlo-card .nm{font-size:13px}.bqlo-paper .was{display:none}.bqlo-paper{padding:4px 9px}}
 @container bqlo (min-aspect-ratio:1/1) and (max-height:300px) and (max-width:600px){.bqlo-in>.bqlo-h.bqlo-h{display:none}.bqlo-in>.bqlo-paper.bqlo-paper{grid-row:1/3}}
+/* 持ち物が上限の時の、せまい画面。ボタンの字を1段小さく、低い横は仲間を1行に並べて理由の場所を空ける */
+@container bqlo (max-width:600px){.bqlo[data-full] .bqlo-ft>.bqk-btn.bqk-btn.bqk-btn:not(.go){padding:0;font-size:11px;letter-spacing:-.05em}}
+@container bqlo (min-aspect-ratio:1/1) and (max-height:350px){.bqlo-paper:has(.msg) ul{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(0,1fr)}.bqlo-paper:has(.msg) li{grid-template-columns:auto auto;justify-content:start;align-items:center}.bqlo-paper:has(.msg) .who>span{display:none}.bqlo-paper:has(.msg) .who{min-width:24px}.bqlo-paper:has(.msg) .sc .bqk-d{font-size:14px}.bqlo-paper:has(.msg) .sc{font-size:0}}
+@container bqlo (min-aspect-ratio:1/1) and (max-height:300px){.bqlo[data-full] .bqlo-in>.bqlo-h.bqlo-h{display:none}.bqlo[data-full] .bqlo-in>.bqlo-paper.bqlo-paper{grid-row:1/3}}
 /* 出方: 上から落ちて、開いて止まる。押せば飛ばす */
 .bqlo[data-ready="0"] .bqlo-card{animation:bqloDrop .52s cubic-bezier(.2,.9,.3,1.18) calc(var(--i)*.11s) both}.bqlo[data-ready="0"] .bqlo-card :is(.tx,.fits,.rec){animation:bqloIn .22s ease-out calc(var(--i)*.11s + .32s) both}
 @keyframes bqloDrop{0%{opacity:0;transform:translateY(-70%) rotateY(88deg) scale(.7)}35%{opacity:1}62%{transform:translateY(4%) rotateY(0)}100%{opacity:1;transform:none}}

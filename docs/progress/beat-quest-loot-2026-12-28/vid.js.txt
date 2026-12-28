@@ -1,0 +1,19 @@
+// node vid.js --size WxH --out file.mp4 [--rot]
+const fs=require('fs'),path=require('path');const R='/home/user/monhero';const O=(k,d)=>{const i=process.argv.indexOf(k);return i>=0?process.argv[i+1]:d;};
+const rf=fs.readFileSync;fs.readFileSync=(f,...a)=>{const t=rf(f,...a);if(!String(f).endsWith('game-system.compiled.js'))return t;let x=t.toString('utf8');const src=rf(R+'/monster-hero/src/parts/39-beat-quest-loot.jsx','utf8').split('BEAT_QUEST_LOOT_CSS = `')[1].split('`;')[0];const i=x.search(/BEAT_QUEST_LOOT_CSS ?= ?`/),a0=x.indexOf('`',i)+1,b0=x.indexOf('`',a0);return x.slice(0,a0)+src+x.slice(b0);};
+const out=O('--out'),dir=out+'.d';fs.rmSync(dir,{recursive:true,force:true});fs.mkdirSync(dir,{recursive:true});
+require(R+'/tools/mode/lib/beat-quest-battle-page.js')(async({page,ev,wait,fresh,W,H})=>{
+  await fresh(5);
+  const cdp=await page.context().newCDPSession(page),fr=[];
+  cdp.on('Page.screencastFrame',(e)=>{const n=path.join(dir,String(fr.length).padStart(5,'0')+'.jpg');fs.writeFileSync(n,Buffer.from(e.data,'base64'));fr.push([n,e.metadata.timestamp]);void cdp.send('Page.screencastFrameAck',{sessionId:e.sessionId});});
+  const put=(d)=>ev((d)=>{const s=BEAT_QUEST_STORE.get(),b=s.battle,nb={...b,over:'win',foe:{...b.foe,hp:0},run:{...b.run,step:0,settled:0,gained:120,drop:d,dropTaken:'',seed:(b.run.seed+1)>>>0}};BEAT_QUEST_SCENE_SEEN.key=beatQuestSceneKey(nb);return BEAT_QUEST_STORE.update(()=>({battle:nb}));},d);
+  // 絵を先に読ませる
+  await put(['kiki_ribbon_n','heal_flower','mu_horn']);await wait('[data-beat-quest-loot-ready]');await page.waitForTimeout(1200);await ev(()=>BEAT_QUEST_STORE.update((s)=>({battle:{...s.battle,run:{...s.battle.run,drop:[]}}})));await page.waitForTimeout(500);
+  await cdp.send('Page.startScreencast',{format:'jpeg',quality:88,maxWidth:W*2,maxHeight:H*2,everyNthFrame:1});
+  await page.waitForTimeout(400);await put(['kiki_ribbon_n','heal_flower','mu_horn']);await wait('[data-beat-quest-loot-ready]');await page.waitForTimeout(1300);
+  for(const id of ['heal_flower','mu_horn']){await ev((id)=>document.querySelector(`[data-beat-quest-loot="${id}"]`).click(),id);await page.waitForTimeout(1500);}
+  await ev(()=>document.querySelector('[data-beat-quest-loot-take]').click());await page.waitForTimeout(1500);
+  await cdp.send('Page.stopScreencast');
+  const l=fr.map(([n,t],i)=>`file '${n}'\nduration ${Math.max(.01,((fr[i+1]||[0,t+.3])[1]-t)).toFixed(3)}`).join('\n')+`\nfile '${fr[fr.length-1][0]}'`;fs.writeFileSync(dir+'/l.txt',l);
+  console.log(fr.length+'こま '+(fr[fr.length-1][1]-fr[0][1]).toFixed(1)+'秒');
+});
