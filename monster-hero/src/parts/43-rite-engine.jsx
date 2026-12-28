@@ -10,7 +10,7 @@ const riteRnd = (i) => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; retu
 const riteCanvas = (w, h = w) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
 const riteImage = (src) => new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ng(new Error('rite image')); i.src = src; });
 const RITE_RAINBOW = ['#ff8fa0', '#ffe08a', '#a0f5b0', '#8ad2ff', '#d0a8ff'];
-const riteConic = (x, cx, cy, a = 0) => { const g = x.createConicGradient(a, cx, cy); [...RITE_RAINBOW, RITE_RAINBOW[0]].forEach((k, i) => g.addColorStop(i / 5, k)); return g; };
+const riteConic = (x, cx, cy, a = 0) => { const r = Math.min(x.canvas.width, x.canvas.height) / 3, g = x.createConicGradient ? x.createConicGradient(a, cx, cy) : x.createLinearGradient(cx - r, cy - r, cx + r, cy + r); /* 古い Android に無い時は、ななめに移る虹 */ [...RITE_RAINBOW, RITE_RAINBOW[0]].forEach((k, i) => g.addColorStop(i / 5, k)); return g; };
 // ひし形の欠片(魂格の炎の絵にある形)
 const riteShard = (c, x, y, r, q = 2.1) => { c.beginPath(); c.moveTo(x, y - r * q); c.lineTo(x + r, y); c.lineTo(x, y + r * q); c.lineTo(x - r, y); c.fill(); };
 
