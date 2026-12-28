@@ -1710,7 +1710,7 @@ const beatQuestFxOf = (b, last) => {
 };
 const BEAT_QUEST_POLISH_ART = 384; // 大きく出す絵を焼く大きさ(280のままだと伸びてぼやける。演奏の奥の絵は280のまま)
 const BEAT_QUEST_POLISH_SPD = 1.5, BEAT_QUEST_POLISH_HOLD = 450; // 場面の速さ・数字を読む間(ミリ秒)
-const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide, onPred, onHurt = null, bare = false, quiet = false, foeAct = null }) => {
+const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide, onPred, onHurt = null, bare = false, quiet = false, foeAct = null, held = b.members }) => {
   const foeTurn = !!(active && active.who === 'foe');
   const kind = BEAT_QUEST_RUN_KINDS[b.foe.kind || 'boss'] || BEAT_QUEST_RUN_KINDS.boss;
   const max = Math.max(1, b.foe.hpMax), hp = Math.max(0, b.foe.hp);
@@ -1737,7 +1737,7 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide, onPred, onHurt
       <div className="bqp-bg" aria-hidden="true"><i className="bqp-sky" /><i className="bqp-near" /></div>
       {foeStage ? <BeatQuestFoeStage foe={b.foe} stage={foeStage} turn={foeTurn} brace={brace} open={open} down={b.killed || hp <= 0} /> : <><i className="bqfl-sun" aria-hidden="true" /><div className="bqp-foe-art" style={beatQuestFootGap(BEAT_QUEST_FOOT_GAP.FOE, b.foe.look || b.foe.sp, 0.045)}><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art${b.killed || hp <= 0 ? ' down' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} />{b.killed || hp <= 0 || Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, b.foe.look || b.foe.sp) ? null : <BeatQuestFoeLight src={beatQuestMonImg(b.foe.look || b.foe.sp)} />}</div></>}
       <div className="bqp-allies" aria-hidden="true">
-        {b.members.map((m, i) => <div key={i} className={`f p${i === front ? 0 : rest.indexOf(i) + 1}${n === 1 ? ' solo' : ''}${m.wield && m.sp !== 'Tiger' ? ' side' : ''}${fp && !b.over && m.hp > 0 && (fp.target === 'all' || fp.aim === i) ? ' aim' : ''}`} style={beatQuestFootGap(BEAT_QUEST_FOOT_GAP.MEM, m.wield && m.sp !== 'Tiger' ? '' : m.sp, 0)}><BeatQuestSceneArt m={m} size={BEAT_QUEST_POLISH_ART} className={m.hp <= 0 ? 'down' : ''} /></div>)}
+        {b.members.map((m, i) => <div key={i} className={`f p${i === front ? 0 : rest.indexOf(i) + 1}${n === 1 ? ' solo' : ''}${m.wield && m.sp !== 'Tiger' ? ' side' : ''}${fp && !b.over && m.hp > 0 && (fp.target === 'all' || fp.aim === i) ? ' aim' : ''}`} style={beatQuestFootGap(BEAT_QUEST_FOOT_GAP.MEM, m.wield && m.sp !== 'Tiger' ? '' : m.sp, 0)}><BeatQuestSceneArt m={held[i]} size={BEAT_QUEST_POLISH_ART} className={m.hp <= 0 ? 'down' : ''} /></div>)}
       </div>
       <div data-beat-quest-foe className="bqp-plate">
         <p className="nm"><BeatQuestEl el={beatQuestElOf(b.foe.sp)} /><b style={{ '--n': Math.max(1, String(b.foe.name || '').length) }}>{beatQuestFoeNameWrap(b.foe.name)}</b>{kind.label && kind.label !== b.foe.name ? <small>{kind.label}</small> : null}
@@ -1791,8 +1791,8 @@ const BeatQuestPolishMem = ({ m, now, foeEl, inc = null, hate = 0, aimed = false
   );
 };
 // 戦いの画面の中身(操作の板 panel を除く)。戦いの画面と、演奏の後ろに敷く画面の両方で使う(並びが同じなので、移っても位置が動かない)
-const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cuePaused = false, exPick = [], onEx = null, onPred = null, onHurt = null, bare = false, foeAct = null }) => {
-  const wide = useBeatQuestWideView();
+const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cuePaused = false, exPick = [], onEx = null, onPred = null, onHurt = null, bare = false, foeAct = null, hold = null }) => {
+  const wide = useBeatQuestWideView(), held = BEAT_QUEST_WIELD.hands(b, hold); // held … 選んでいる技の武器を持った隊員(絵だけ)
   const now = beatQuestTurnNow(b);
   const last = b.log.length ? b.log[b.log.length - 1] : null;
   const fp = beatQuestPredictFoe(b, now && now.who === 'foe' ? foeAct : null);
@@ -1820,7 +1820,7 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cueP
   const backdrop = beatQuestStoryBattleBgStyle(b);
   if (!live && beatQuestPolishMode() === 'new') return (
     <div className={`bqv-main bqp-main${wide ? ' bqp-wide' : ''}`} data-bq-turn={active ? active.who : undefined} style={backdrop}>
-      <BeatQuestPolishField b={b} pred={pred} fp={fp} active={active} icons={icons} wide={wide} onPred={onPred} onHurt={onHurt} bare={bare} quiet={cuePaused} foeAct={foeAct} />
+      <BeatQuestPolishField b={b} pred={pred} fp={fp} active={active} icons={icons} wide={wide} onPred={onPred} onHurt={onHurt} bare={bare} quiet={cuePaused} foeAct={foeAct} held={held} />
       <div className="bqp-party" style={{ '--n': b.members.length }}>
         {b.members.map((m, i) => <BeatQuestPolishMem key={i} m={m} now={!!(active && active.who === 'ally' && active.i === i)} foeEl={foeEl} inc={fp ? fp.inc[i] : null} hate={Array.isArray(b.hate) ? b.hate[i] : 0} aimed={!!fp && fp.target !== 'all' && fp.aim === i} ex={b.armed && Number.isFinite(m.x) ? { id: `${beatQuestExSeenKey(b)}|${i}`, trio: exTrio, wait: cuePaused, ready: exReady.includes(i), on: exPick.includes(i), onPick: onEx ? () => onEx(i) : null } : null} />)}
       </div>
@@ -1842,7 +1842,7 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cueP
           {!live ? <div className="bqv-cast" aria-hidden="true">
             {b.members.map((m, i) => (
               <div key={i} className={`bqv-cast-figure${active && active.who === 'ally' && active.i === i ? ' now' : ''}`}>
-                <BeatQuestSceneArt m={m} className={m.hp <= 0 ? 'down' : ''} />
+                <BeatQuestSceneArt m={held[i]} className={m.hp <= 0 ? 'down' : ''} />
               </div>
             ))}
           </div> : null}
@@ -1871,6 +1871,7 @@ const BeatQuestPlayBack = ({ quest }) => {
   const pred = !quest.foe && quest.techId && b.members[now.i] ? beatQuestPredictAlly(b, now.i, beatQuestTechById(b.members[now.i].sp, quest.techId, b.members[now.i])) : null;
   const wide = useBeatQuestWideView();
   const fp = quest.foe ? beatQuestPredictFoe(b) : null;
+  const hold = quest.act ? { i: quest.act.i, id: quest.act.techId } : quest.foe ? null : { i: now.i, id: quest.techId }, held = BEAT_QUEST_WIELD.hands(b, hold); // 選んだ時に持った武器のまま、演奏に入る
   const heroes = !quest.foe ? [now.i] : fp && fp.target === 'one' ? [fp.aim] : b.members.map((m, i) => (m.hp > 0 ? i : -1)).filter((i) => i >= 0);
   return (
     <div data-beat-quest-back aria-hidden="true" className="mhbq bqv-back">
@@ -1878,15 +1879,15 @@ const BeatQuestPlayBack = ({ quest }) => {
       {/* 戦いの画面は奥に薄く敷くだけ(社長「演奏中と同じサイズ感じゃないとやりづらいよ」)。レーンとノーツはふつうの演奏と同じ大きさで全面に出る */}
       <div className={`bqv-faint${wide ? ' wide' : ''}`}>
         <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={() => {}} backLabel="ビートクエストへ" compact /></div>{/* 演奏の奥に薄く敷く飾り(押せない)。横向きボタンはポーズの窓に置く */}
-        <BeatQuestBattleView b={b} pred={pred} live showLog={false} />
+        <BeatQuestBattleView b={b} pred={pred} live showLog={false} hold={hold} />
       </div>
       <i className="bqv-dim" />
       {/* 舞台(社長「左に敵、右に味方…ノーツ押すごとに攻撃とダメージ演出は？」)。左に敵、右に攻撃している味方1体(敵のターンは狙われている子・全員に当たる技は3体を小さく)。
           レーンより奥に置き、叩くたびの動きは手前の部品(BeatQuestPlayFront)が Web Animations で動かす(canvas を増やさない) */}
       <div data-beat-quest-stage className={`bqv-stage${wide ? ' wide' : ''}`}>
         <div className="foe"><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} src={beatQuestFoeImg(b.foe)} /></div>
-        {heroes.length === 1 ? <div className="hero" data-i={heroes[0]}><BeatQuestSceneArt m={b.members[heroes[0]]} className="art" mirrored attacking={!quest.foe} formFlash /></div>
-          : <div className="hero many">{heroes.map((i) => <div key={i} className="one" data-i={i}><BeatQuestSceneArt m={b.members[i]} className="art" mirrored attacking={!quest.foe} formFlash /></div>)}</div>}
+        {heroes.length === 1 ? <div className="hero" data-i={heroes[0]}><BeatQuestSceneArt m={held[heroes[0]]} className="art" mirrored attacking={!quest.foe} formFlash /></div>
+          : <div className="hero many">{heroes.map((i) => <div key={i} className="one" data-i={i}><BeatQuestSceneArt m={held[i]} className="art" mirrored attacking={!quest.foe} formFlash /></div>)}</div>}
       </div>
     </div>
   );
@@ -3245,6 +3246,9 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   // 選んでいる行動の予測(r1226-239)。防御は幅、防御しない行動はそのまま受ける数字。左の大きな数字・ライフの帯・右の説明・「効果」が、みな同じ物を読む
   const foeAct = gPick === 'idle' ? { idle: true } : gAct ? { i: gAct.i, techId: gAct.t.id } : null;
   const fp = foeTech ? beatQuestPredictFoe(b, foeAct) : null;
+  // 手に持つ武器: 選んでいる技の武器。「ガッツをためる」「何もしない」の回復を見せている間は、ためた子はメイン武器
+  const hold = b.run && b.run.lap && BEAT_QUEST_AUTO.loop ? null /* オートの間は、最後に出した技の武器のまま(次の技は、出す時に決まる) */ : mem && pick >= 0 ? { i: now.i, id: picked ? picked.id : '' } : gAct ? { i: gAct.i, id: gAct.t.id } : null, inHands = BEAT_QUEST_WIELD.hands(b, hold);
+  React.useEffect(() => BEAT_QUEST_WIELD.warm(inHands, 280, false, 90), [inHands.map((m) => (m.wield ? m.wield.hold : '')).join('|')]); // 演奏の奥の絵(大きさが違う)。続けて押している間は焼かない
   // フィニッシュの専用画面(r1211-036 の攻撃の場面を、画面いっぱいのフィニッシュにした)→ 合計ダメージの札。新しいターンの記録があれば1回だけ
   const sceneKey = beatQuestSceneKey(b);
   const sceneLog = b.log.length ? b.log[b.log.length - 1] : null;
@@ -3261,6 +3265,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   // 技を押した瞬間に演奏の部品が初めて作っていた物(叩く音の作り置き・フリックの炎の絵)を、戦いの画面で手が空いた時に先に作る。
   //   測ると押した瞬間の1つの長い仕事(約0.3秒)のうち約0.13秒がこの2つだった(2026-12-13・ターン制の初めての技)。どちらも全体に残る作り置きで、演奏を始めれば必ず作る物なので増えない
   React.useEffect(() => beatQuestWarmPlay(), []);
+  React.useEffect(() => BEAT_QUEST_WIELD.warm(mem ? [mem, ...b.members.filter((m) => m !== mem)] : b.members /* いまの番の子から先に */, beatQuestPolishOn() ? BEAT_QUEST_POLISH_ART : 280, true, 500), [b.members.map((m) => (m.wield ? Object.keys(m.wield.by).join() : '')).join('|')]);
   const fxOn = beatQuestPolishOn() && !!beatQuestFxKit(); // 公開の印が切の人では、いつも偽。技の演出に関わる見た目は、全部これに結ぶ
   // 技の演出の面と絵。戦いの画面で用意し、演奏へ行く時と戦いを出る時に手放す
   //   技の場面を試合の舞台(39-beat-quest-bout.jsx)で出す番は、ここでは作らない(使わない面を作る間、演奏の後の画面が止まっていた)。舞台が駄目だった時だけ BeatQuestFxGate が用意する
@@ -3419,7 +3424,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
     <div data-mh-screen data-beat-quest data-beat-quest-battle data-bq-fx={fxOn ? '' : undefined} data-bq-foe-gone={fxOn && beatQuestFoeGone(b) ? '' : undefined} data-bq-scene-wait={fxOn && (sceneWant || scene) ? (b.over ? 'over' : '1') : undefined} className={`mhbq bqv-camp${entering ? ' bqv-entering' : ''}${charge ? ' bqc-on' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS + (beatQuestPolishOn() ? BEAT_QUEST_POLISH_CSS + BEAT_QUEST_FOE_STAGE_CSS + BEAT_QUEST_LIFE_CSS + BEAT_QUEST_GREAT_GUARD_CSS + BEAT_QUEST_VANISH_CSS + BEAT_QUEST_CHARGE_CSS : '') + (b.armed ? BEAT_QUEST_EX_CSS : '') + BQF_CSS + BQQ_CSS + BQQ_BATTLE_CSS + BQ_FIT_CSS + (beatQuestPolishOn() ? BEAT_QUEST_FIELD_CSS + BEAT_QUEST_DAMAGE_CSS : '')}</style>
       <div className="bqv-battle-lock" ref={boardRef}>
         <div className="bqv-mast"><ScreenHead title="ビートクエスト" onBack={back} backLabel="ビートクエストへ" compact right={typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight(<><BeatQuestHowtoButton />{beatQuestVolumeHeadButton()}</>) : null} /></div>
-        <BeatQuestBattleView b={charge ? charge.view : b} foeAct={charge ? null : foeAct} pred={charge || exOn.length ? null : pred} exPick={exOn} onEx={notesReady && !lapUi.view ? exToggle : null} onPred={!charge && notesReady && picked ? (e) => showNote(e, { kind: 'pred', t: picked, m: mem, i: now.i, pred }) : null} onHurt={!charge && notesReady && fp && gPick === 'guard' ? (e) => showNote(e, { kind: 'hurt', fp }) : null} bare={!charge && !!foeTech && gPick !== 'guard'} panel={panel} cuePaused={!!charge || sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} />
+        <BeatQuestBattleView b={charge ? charge.view : b} foeAct={charge ? null : foeAct} hold={charge ? (charge.kind === 'rest' && charge.who[0] ? { i: charge.who[0].i, id: '' } : null) : hold} pred={charge || exOn.length ? null : pred} exPick={exOn} onEx={notesReady && !lapUi.view ? exToggle : null} onPred={!charge && notesReady && picked ? (e) => showNote(e, { kind: 'pred', t: picked, m: mem, i: now.i, pred }) : null} onHurt={!charge && notesReady && fp && gPick === 'guard' ? (e) => showNote(e, { kind: 'hurt', fp }) : null} bare={!charge && !!foeTech && gPick !== 'guard'} panel={panel} cuePaused={!!charge || sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} />
       </div>
       {opened ? <BeatQuestBattleNotes info={opened} b={b} onClose={() => setNote(null)} /> : null}
       {!scene && again > 0 && !sceneSkip ? <BeatQuestFxGate key={`again${again}`} b={b}><BeatQuestScene b={b} onDone={againDone} /></BeatQuestFxGate> : null}
