@@ -64,12 +64,13 @@ const BeatQuestHowtoPic = ({ x }) => {
 };
 const BeatQuestHowtoWindow = ({ onClose }) => {
   const [off, setOff] = React.useState(false); // 案内をやめた人にだけ、また見るボタンを出す
+  const [again, setAgain] = React.useState(false); // 「案内を始める」を押した。今の画面に教える物が無い事もあるので、いつ出るかを1文で返す
   React.useEffect(() => { let alive = true; void beatQuestGuideLoad().then((v) => { if (alive) setOff(!!(v && v.stop)); }); return () => { alive = false; }; }, []);
   const [tab, setTab] = React.useState(0), [id, setId] = React.useState(BEAT_QUEST_HOWTO[0][1][0].id);
   const list = BEAT_QUEST_HOWTO[tab][1], x = list.find((v) => v.id === id) || list[0];
   return (
     <ModalSheet title="遊び方" onClose={onClose} footer={off ? <>
-      <ModalSheetButton data-beat-quest-guide-again onClick={() => { onClose(); void beatQuestGuideRestart(); }}>案内を始める</ModalSheetButton>
+      {again ? <p className="bqhow-again" data-beat-quest-guide-again-note role="status">{beatQuestGuideWords('次に教わる所で|案内が出ます')}</p> : <ModalSheetButton data-beat-quest-guide-again onClick={() => { setAgain(true); void beatQuestGuideRestart(); }}>案内を始める</ModalSheetButton>}
       <ModalSheetButton back onClick={onClose}>閉じる</ModalSheetButton>
     </> : null} dataProps={{ 'data-bq-adventure-sheet': 'howto', 'data-beat-quest-howto': x.id, 'data-beat-quest-guide': 'howto' }}>
       <style>{BEAT_QUEST_ADVENTURE_SHEET_CSS}{BEAT_QUEST_COACH_CSS}{BEAT_QUEST_HOWTO_CSS}</style>
@@ -118,6 +119,7 @@ const BEAT_QUEST_HOWTO_CSS = `
 .bqhow .pic .exs{display:grid;gap:14px;justify-items:center;width:100%}.bqhow .pic .exg{display:flex;justify-content:space-between;align-items:center;width:min(300px,100%);height:48px;padding:0 14px;box-sizing:border-box;background:#ff6fae;box-shadow:0 0 0 3px #fff,0 0 0 5px #1b0f05;transform:skewX(-6deg)}.bqhow .pic .exg b{font-size:20px;font-style:italic;color:#fff;-webkit-text-stroke:4px #1b0f05;paint-order:stroke}
 .bqhow .pic .el{display:grid;gap:10px;justify-items:center}.bqhow .pic .el p{display:flex;align-items:center;gap:6px;margin:0}.bqhow .pic .el i{font-style:normal;font-size:13px;color:#ffd23f}.bqhow .pic .el .e{display:grid;justify-items:center;gap:1px;font-size:11px;line-height:1.2;font-weight:900}.bqhow .pic .el small{font-size:11px;font-weight:700}
 .bqhow .pic .pt{display:grid;gap:7px;width:min(250px,94%)}.bqhow .pic .pt p{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0;font-size:13px;font-weight:900}.bqhow .pic .pt b{font-size:28px;line-height:1.1;color:#ffd95a;-webkit-text-stroke:4px #322018;paint-order:stroke}.bqhow .pic .pt strong{font-size:16px}.bqhow .pic .pt em{font-style:normal;font-size:14px;color:#ffe25c}.bqhow .pic .pt>i{position:relative;display:block;height:8px;background:linear-gradient(90deg,#4a2f1c 47%,#f0b93a 47%);box-shadow:0 0 0 2px #15100b}.bqhow .pic .pt u{position:absolute;left:61%;top:-5px;width:6px;height:18px;margin-left:-3px;background:#fff;box-shadow:0 0 0 2px #15100b}
+.bqhow-again{flex:1 1 0;min-width:0;margin:0;align-self:center;text-align:center;font-size:13px;font-weight:800;line-height:1.45;color:#fff2d3;word-break:keep-all;overflow-wrap:anywhere}
 .bqhow .pic .rk{align-items:flex-end}.bqhow .pic .rk span{position:relative;display:block}.bqhow .pic .rk b{position:absolute;right:-4px;bottom:-2px;padding:0 5px;background:#15100b;color:#ffd23f;font-size:16px;line-height:22px}
 @container bqSheet (max-height:600px) and (max-aspect-ratio:1/1){.bqhow{gap:5px}.bqhow .names button{font-size:11px}.bqhow .bqnd{flex-basis:158px;zoom:.72}.bqhow .pic{flex-basis:112px;height:112px;zoom:1}.bqhow .pic{padding:4px}.bqhow .pic .act{width:72px;height:72px}.bqhow .pic dl{gap:1px 10px;font-size:11px}.bqhow .pic .el{gap:4px}.bqhow .pic .el .e{gap:0}.bqhow .pic .el .e svg{width:26px;height:26px}.bqhow .pic .el p{gap:4px}.bqhow .pic .exs{gap:6px}.bqhow .pic .exg{height:32px}.bqhow .page{gap:6px}.bqhow .tx b{font-size:13px}}
 @container bqSheet (min-aspect-ratio:1/1){.bqhow{grid-template:auto 1fr/minmax(0,1fr) minmax(0,1fr);gap:6px 10px}.bqhow .names button{font-size:12px}.bqhow .page{grid-area:1/2/3/3;gap:8px}.bqhow .bqnd{flex-basis:158px;zoom:.72}.bqhow .pic{flex-basis:114px;height:114px;padding:4px}.bqhow .pic .act{width:80px;height:80px}.bqhow .pic dl{gap:2px 10px;font-size:11px}.bqhow .pic .el{gap:4px}.bqhow .pic .el .e{gap:0}.bqhow .pic .el .e svg{width:26px;height:26px}.bqhow .pic .el p{gap:4px}.bqhow .pic .exs{gap:6px}.bqhow .pic .exg{height:32px}.bqhow .tx b{font-size:15px}}
