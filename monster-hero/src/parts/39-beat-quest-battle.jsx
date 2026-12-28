@@ -1176,6 +1176,7 @@ main[data-rhythm-quest-back] [data-rhythm-play-area]{animation:bqvLaneRise .45s 
  .bqv-turn span b{display:block;font-size:clamp(11px,8cqw,14px);font-weight:900;line-height:1.25;overflow-wrap:anywhere}
  .bqv-turn .q{display:none}
  .bqv-turn em{display:block;font-weight:700;color:#ffe3d3}
+ .bqv-turn[data-long]{display:grid;grid-template:"nm nm" auto "fc em" auto / 26px minmax(0,1fr);gap:1px 6px}.bqv-turn[data-long] .lb{display:contents}.bqv-turn[data-long] .lb b{grid-area:nm;color:#fff}.bqv-turn[data-long]>:not(.lb){grid-area:fc}.bqv-turn[data-long] .lb em{grid-area:em;font-size:10px;align-self:center} /* 長い技の名前は、顔の上の段へ */
 }
 @container bqlane (max-width:130px){.bqv-turn>:not(.lb){display:none}}
 .bqv-chip.kill{border-color:#fde047;background:#3a2a00;color:#fde047}
@@ -1900,6 +1901,17 @@ const BeatQuestPlayBack = ({ quest }) => {
 //   測るのは器の中の座標(offset*)なので、横向きボタンで器を回していても同じ形になる。札の間は 6px あける
 // 「だれの「技」 叩いて防ぐ」を、狭い札で「だれの」と「」を省けるように分ける
 const BeatQuestPlayLabel = ({ text }) => { const m = /^(.*?)の「(.*)」 ?(.*)$/.exec(text); return m ? <><i className="w">{m[1]}の</i><b><i className="q">「</i>{m[2]}<i className="q">」</i></b>{m[3] ? <> <em style={{ whiteSpace: 'nowrap' }}>{m[3]}</em></> : null}</> : text; }; // 「叩いて防ぐ」は途中で折らず、入らない時は丸ごと次の行へ
+// 左上の札の技の名前を1行に収める(「すりぬけテレポー/ト」のように1字だけ折らない)。狭い札だけ。
+//   ①字を少しずつ小さく(10px まで) ②それでも入らない名前は、顔の上の段へ移して札の幅いっぱいに ③それでも入らなければ、2行を同じくらいの長さに分ける
+const beatQuestPlayNameFit = (box) => {
+  const nm = box && box.querySelector('.lb b'); if (!nm) return;
+  box.removeAttribute('data-long'); nm.removeAttribute('style'); if (getComputedStyle(nm).display !== 'block') return; // 広い札は「だれの「技」 叩いて攻撃」の2行のまま
+  nm.style.whiteSpace = 'nowrap';
+  const size = () => { nm.style.fontSize = ''; const full = parseFloat(getComputedStyle(nm).fontSize) || 12; for (let v = full; ; v = Math.max(10, v - 0.5)) { nm.style.fontSize = `${v}px`; if (nm.scrollWidth <= nm.clientWidth) return true; if (v <= 10) return false; } };
+  if (size()) return;
+  box.setAttribute('data-long', ''); if (size()) return;
+  nm.style.whiteSpace = ''; nm.style.textWrap = 'balance';
+};
 const beatQuestLaneFit = (root) => {
   if (!root || typeof rhythmProjectBoundary !== 'function') return;
   const W = root.offsetWidth, H = root.offsetHeight; if (!(W > 0 && H > 0)) return;
@@ -1914,6 +1926,7 @@ const beatQuestLaneFit = (root) => {
       if (side === 'left') el.style.width = `${w}px`; else el.style.maxWidth = `${w}px`;
     }
   });
+  beatQuestPlayNameFit(root.querySelector('.bqv-turn'));
 };
 // 演奏の部品の手前(レーンより上)に出す物。BeatQuestTurnFx(演奏の部品の中の帯)から出す
 // orb … 敵(防ぐ番は味方)へ飛ぶ光の玉を出すか(オプション「ダメージの玉」・r1226-151)。出さない時も、数字・ひるみ・ライフの棒は玉と別に動くので、出る時は同じ
