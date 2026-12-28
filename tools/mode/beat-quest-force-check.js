@@ -44,7 +44,7 @@ ok('壊れた隊員でも止まらない', [null, {}, { hpMax: NaN, pow: 'x' }].
   const src = (f) => require('fs').readFileSync(require('path').join(__dirname, '../../monster-hero/src/parts', f), 'utf8');
   ok('地図の推奨と戦いの段が、どちらも持っている武器を見ている', /beatQuestForceNeed\(lv, team\.length, beatQuestForceGot\(equip && equip\.arms, lv\)\)/.test(src('80-screen-rhythm-quest.jsx')) && /beatQuestDanStory\(b, BEAT_QUEST_STORE\.get\(\)\.arms\)/.test(src('39-beat-quest-battle.jsx'))); }
 // 敵の技の幅
-const party = { members: TEAM.map((sp) => ({ sp, exp: 0 })) }, start = (boss, ch) => Q.beatQuestTurnStart({ party, boss, tier: 2, progression: true, ch }), seen = (st, low) => { const out = []; for (let r = 1; r <= 40; r++) for (const acts of [0, 1]) out.push(Q.beatQuestFoeTechNow({ ...st, armed: true, round: r, foe: { ...st.foe, acts, hp: low ? 1 : st.foe.hpMax } })); return out; }, bad = [];
+const party = { members: TEAM.map((sp) => ({ sp, exp: 0 })) }, start = (boss, ch) => Q.beatQuestTurnStart({ party, boss, tier: 2, progression: true, ch }), seen = (st, low) => { const out = []; for (let r = 1; r <= 40; r++) for (const actAt of [0, r]) out.push(Q.beatQuestFoeTechNow({ ...st, armed: true, round: r, foe: { ...st.foe, actAt, hp: low ? 1 : st.foe.hpMax } })); return out; }, bad = [];
 for (let no = 1; no <= 10; no++) {
   const st = start(Q.beatQuestStoryBossOf(no), 1), a = seen(st, false), b = seen(st, true), usual = a.filter((t) => !t.best), best = [...a, ...b].filter((t) => t.best), top = no >= 7 ? 3 : 2;
   if (!usual.some((t) => t.rank === 1)) bad.push(`${no}話 ランク1が無い`); if (usual.some((t) => t.rank > 2)) bad.push(`${no}話 ふだんの技がランク3以上`); if (!best.length || best.some((t) => t.rank !== top)) bad.push(`${no}話 決め技のランク`);
