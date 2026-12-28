@@ -966,6 +966,9 @@ const helpDataRows = (id) => {
     // タクティクスの狙われやすさ(🔥・ヘイト)の仕組みの数字(2026-10-22 社長「こういう質問とかにもおしゃべりで答えられたらいいね」→「ヘルプに目安の表を足す」)。
     // ★数字は TACTICS_HATE・MONSTER_TYPES・TACTICS_TARGET_LOW_HP_BIAS から作り、目安の確率はゲームの狙いの関数(tacticsTargetWeights)で計算する。
     //   書き写さないので、ヘイトを調整してもヘルプが古いままにならない。敵の数字は出さない。2列目は短く(help-render-check)
+    case 'newyearBuffs':
+      // お正月のおみくじ(17-newyear-omikuji-core.jsx の表)。良い順に
+      return [...NEWYEAR_FORTUNES].reverse().map(f => [f.name, `モンヒロビート ${f.beat}倍 / カードとバトル ${f.card}倍 / 仲良し度と友情 ${f.bond}倍 / ミッションの回数 約${f.cut}%減・ごほうび ${f.prize / 100}倍`]);
     // クリスマスイベントの期間中のボーナス(82-card-event-bonus.jsx の xmasEventBonusHelpRows。おしゃべりの知識も同じ行を使う)
     case 'xmasEventBonuses':
       return typeof xmasEventBonusHelpRows === 'function' ? xmasEventBonusHelpRows() : [];
@@ -1321,6 +1324,7 @@ const HELP_DATA_TITLES = {
   raidJackTiersA: 'レイドバトルのジャック(段階別の共有ライフ)',
   raidJackTiersB: 'グランドスラムのジャック(段階別のライフ)',
   tacticsExSkills: 'タクティクスバトルのEXスキル',
+  newyearBuffs: 'おみくじの運勢とバフ',
   xmasEventBonuses: 'クリスマスイベントのボーナス(倍率と期間)',
   tacticsHateGains: '🔥(ヘイト)の増え方',
   tacticsHateTypes: 'タイプ別の🔥',

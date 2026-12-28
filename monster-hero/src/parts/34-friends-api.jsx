@@ -1222,6 +1222,7 @@ const friendsNormalizeRecords = (raw) => {
     pl: FRIEND_SUB_PLACES.includes(raw.pl) ? raw.pl : null,
     au: raw.au === 1 ? 1 : 0, im: Math.min(1440, friendsInt(raw.im)),
     nw: friendsNormalizeNow(raw.nw),
+    ny: typeof newyearFriendRead === 'function' ? newyearFriendRead(raw.ny) : '', // お正月のおみくじの運勢(17-newyear-omikuji-core.jsx)
     lv: FRIEND_LIFE_SPOTS.includes(raw.lv) ? raw.lv : '', la: typeof raw.la === 'string' && /^[a-z0-9_]{1,16}$/i.test(raw.la) ? raw.la : '',
     battle,
     rhythm: { played: friendsInt(raw.rhythm && raw.rhythm.played), songs, ach: friendsNormalizeAchievements(raw.rhythm && raw.rhythm.ach) },
@@ -1260,6 +1261,7 @@ const friendsBuildSummary = ({ place, masuMons, favoriteMasuId, playtime, messag
     au: show && auto ? 1 : 0,
     spot: show && place === 'life' ? friendsLifeSpotNow() : null,
     im: idle, nw,
+    ny: typeof newyearFriendSend === 'function' ? newyearFriendSend(show) : null,
     startedOn: (typeof span.since === 'string' && FRIEND_DAY_RE.test(span.since)) ? span.since : null,
     playSeconds: Number.isFinite(totalMs) && totalMs >= 0 ? Math.floor(totalMs / 1000) : null,
     bestBond: bestBond > 0 ? bestBond : null, bestBondMon: bestBondMon || null,
@@ -1283,7 +1285,7 @@ const sbUpsertFriendProfile = async (breederIdRaw, summary) => {
     method: 'POST', soft: true, prefer: 'resolution=merge-duplicates,return=minimal', body: [row] });
   // いまの場所などの大分類と、くわしい中身(nw)。中身は、いまの場所(records)と新しい置き場の両方へ入れる(前の版の人からも見えるように)
   const spot = { ...(sub ? { pl: sub } : {}), ...(summary.au ? { au: 1 } : {}), ...(summary.im ? { im: summary.im } : {}),
-    ...(summary.spot && summary.spot.lv ? { lv: summary.spot.lv, ...(summary.spot.la ? { la: summary.spot.la } : {}) } : {}), ...(summary.nw ? { nw: summary.nw } : {}) };
+    ...(summary.spot && summary.spot.lv ? { lv: summary.spot.lv, ...(summary.spot.la ? { la: summary.spot.la } : {}) } : {}), ...(summary.nw ? { nw: summary.nw } : {}), ...(summary.ny ? { ny: summary.ny } : {}) };
   const records = Object.keys(spot).length ? { ...(summary.records || {}), ...spot } : summary.records;
   try {
     const { used } = await friendsWithKey(id, (key) => friendsRpc('friend_profile_put', {

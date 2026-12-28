@@ -4779,7 +4779,7 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, onHomeRefreshNavigate = 
             {/* イベント期間の倍(82-card-event-bonus.jsx)。倍が付いた試合だけ */}
             {/* 2026-12-06 束5: 🎄 と光る緑の箱をやめ、注の1行に(倍が付いたことは数字の下で分かる) */}
             {r.eventMult > 1 && <div data-card-result-event-bonus className="mt-1 text-[11px] font-bold leading-snug text-emerald-200" style={JA_LABEL_STYLE}>
-              <p>{jaWrap(`${CARD_EVENT_BONUS.name}のあいだは、ビートP・カードランクの経験値・${loopRewardWord()}が ${CARD_EVENT_BONUS.label}`)}</p>
+              <p>{jaWrap(`${cardEventBonusName()}のあいだは、ビートP・カードランクの経験値・${loopRewardWord()}が ${r.eventMult}倍`)}</p>
             </div>}
             {cardResultLifeUp(r) && result.lifeUp && <div data-card-result-life-up className="mt-1 rounded-xl border border-white/15 bg-black/30 px-2.5 py-1.5 text-[13px] font-black leading-snug text-amber-200" style={JA_LABEL_STYLE}>
               <p>{jaWrap(`カード部屋の${a ? a.name : '助手'}と対戦しました`)}</p>

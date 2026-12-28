@@ -3354,6 +3354,8 @@ function MonsterHeroGame() {
   // イベント回想のジャンル(2026-11-23 案B)。窓の中だけの状態で保存しない
   const [eventReplayGenreId, setEventReplayGenreId] = useState(null);
   const [eventReplay, setEventReplay] = useState(null);
+  const [newyearScreen, setNewyearScreen] = useState(null); // お正月のおみくじの画面。null / 'draw'(引く)/ 'view'(バフを見返す)/ 'preview'(デバッグの見本。保存しない)。82-newyear-omikuji.jsx
+  const newyear = useNewyear();
   // お話の締め(終わりの札)が出ていないときは、音を元に戻す(札のあいだだけ小さくする。閉じ方を問わず戻す)
   const eventReplayEnding = !!(eventReplay && eventReplay.ending);
   useEffect(() => { if (!eventReplayEnding && typeof Audio_ !== 'undefined' && Audio_.setStoryEndFade) Audio_.setStoryEndFade(false); }, [eventReplayEnding]);
@@ -3364,7 +3366,7 @@ function MonsterHeroGame() {
   }, [eventReplayOpeningKey]);
   const [showDebugStoryList, setShowDebugStoryList] = useState(false);   // デバッグ設定の「全ストーリーを確認」の一覧(公開前も含めて全部。見たことにはしない)
   // イベントの会話が指定した服(ハロウィン・ナイトの衣装)を、会話のあいだだけ助手に着せる。閉じたら元へ戻る
-  setAssistantCostumeStoryNow(eventReplay ? (((eventReplay.debug ? eventReplayAllList() : eventReplayList()).find(ev => ev.id === eventReplay.id) || {}).costumes || null) : null);
+  setAssistantCostumeStoryNow(eventReplay ? (((eventReplay.debug ? eventReplayAllList() : eventReplayList()).find(ev => ev.id === eventReplay.id) || {}).costumes || null) : newyearScreen ? NEWYEAR_2027_COSTUMES : null);
   const [breederPoints, setBreederPoints, breederPointsRef] = useWalletValue(0); // レベルアップ毎に+1、ブリーダーマーケットで消費(端末保存)
   const [ownedMarketIcons, setOwnedMarketIcons] = useState([]); // ブリーダーマーケットで購入済みのアイコンidリスト(端末保存)
   const [unlockedMonsterIds, setUnlockedMonsterIds] = useState(STARTER_MONSTER_IDS); // 解放済みモンスターid(初期8体+円盤石購入分、端末保存)
@@ -6259,7 +6261,7 @@ function MonsterHeroGame() {
   const FLOWER3_RANKING_EVENT_ID = 'flower3_2026_11_23'; // data/rhythm-event.js の FLOWER3_EVENT_ID と同じ(閉幕の会話の検査が本体の中で引く)
   const FLOWER3_OPEN_STORY_ID = 'flower3_2026_ep1';
   const FLOWER3_THANKS_STORY_ID = 'flower3_2026_ep8';
-  const RHYTHM_EVENT_STORY_IDS = [...HALLOWEEN_NIGHT_STORY_IDS, ...RAID_JACK_STORY_IDS, ...RAID_XMAS_STORY_IDS, ...PANDORA_WINGS_STORY_IDS, ...FLOWER3_STORY_IDS, FLOWER3_THANKS_STORY_ID, PANDORA_WINGS_THANKS_STORY_ID, MONBEAT_CUP_STORY_ID, MONBEAT_CUP_THANKS_STORY_ID, SYMPHONY_STORY_ID, SYMPHONY_THANKS_STORY_ID, RAID_JACK_RHYTHM_STORY_ID, RHYTHM_MASU_CALL_STORY_ID, BEAT_POINT_ALWAYS_STORY_ID, RHYTHM_SIX_LANE_STORY_ID, BEAT_POINT_UP_STORY_ID, RHYTHM_MULTI_FRIENDS_STORY_ID, RAID_JACK_HOWTO_STORY_ID, ATSU_JOIN_STORY_ID, KYUKO_JOIN_STORY_ID, SORASHIDO_JOIN_STORY_ID, ERUBIN_JOIN_STORY_ID, CARD_CUP_STORY_ID, RHYTHM_GRAND_OPEN_TEASER_STORY_ID, RHYTHM_GRAND_OPEN_STORY_ID, MONSUC_BETA_EP1_STORY_ID, MONSUC_BETA_EP2_STORY_ID, BEAT_QUEST_TRIAL_NOTICE_STORY_ID, SPARKLING_PINK_STORY_ID, KYUKO_WINTER_STORY_ID, KIKI_TWINTAIL_STORY_ID, BEYOND_SAME_SKY_STORY_ID, DESERT_CROWN_STORY_ID, NEJI_WA_IPPON_STORY_ID, ...RHYTHM_DUNGEON_STORY_IDS];
+  const RHYTHM_EVENT_STORY_IDS = [...HALLOWEEN_NIGHT_STORY_IDS, ...RAID_JACK_STORY_IDS, ...RAID_XMAS_STORY_IDS, ...PANDORA_WINGS_STORY_IDS, ...FLOWER3_STORY_IDS, FLOWER3_THANKS_STORY_ID, PANDORA_WINGS_THANKS_STORY_ID, MONBEAT_CUP_STORY_ID, MONBEAT_CUP_THANKS_STORY_ID, SYMPHONY_STORY_ID, SYMPHONY_THANKS_STORY_ID, RAID_JACK_RHYTHM_STORY_ID, RHYTHM_MASU_CALL_STORY_ID, BEAT_POINT_ALWAYS_STORY_ID, RHYTHM_SIX_LANE_STORY_ID, BEAT_POINT_UP_STORY_ID, RHYTHM_MULTI_FRIENDS_STORY_ID, RAID_JACK_HOWTO_STORY_ID, ATSU_JOIN_STORY_ID, KYUKO_JOIN_STORY_ID, SORASHIDO_JOIN_STORY_ID, ERUBIN_JOIN_STORY_ID, CARD_CUP_STORY_ID, NEWYEAR_STORY_ID, RHYTHM_GRAND_OPEN_TEASER_STORY_ID, RHYTHM_GRAND_OPEN_STORY_ID, MONSUC_BETA_EP1_STORY_ID, MONSUC_BETA_EP2_STORY_ID, BEAT_QUEST_TRIAL_NOTICE_STORY_ID, SPARKLING_PINK_STORY_ID, KYUKO_WINTER_STORY_ID, KIKI_TWINTAIL_STORY_ID, BEYOND_SAME_SKY_STORY_ID, DESERT_CROWN_STORY_ID, NEJI_WA_IPPON_STORY_ID, ...RHYTHM_DUNGEON_STORY_IDS];
   // ★イベントid → そのイベントの会話id。**イベントを足したらここへ1行足す。**
   //   以前はここが第1回のidの直書きで、第2回が始まっても第1回の会話が流れる形になっていた
   //   (2026-09-17に第2回を足したときに直した)。書かなかったイベントでは会話は流れない。
@@ -6852,6 +6854,26 @@ function MonsterHeroGame() {
     }).catch(() => {});
     return () => { cancelled = true; };
   }, [rhythmEventStorySeen, bootPhase, gameState, eventReplay, rhythmEventStoryPending, rhythmHellGuide]);
+  // お正月イベントのお話(2026-12-28)。期間中(1/1 0:00〜1/8 3:59)に HOME に着いたら1回だけ流し、見終わる(飛ばす)とおみくじの画面へ続く。
+  //   はじめての人の順番・ほかのお話との重なりは、上の「並んだお話を流す所」の今までの決まりのまま。開いたまま 1/1 をまたいだ人にも届くよう、30秒おきにも見る
+  const [newyearTick, setNewyearTick] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => { if (newyearOpenAt(Date.now() + 60000) || newyearOpenAt(Date.now() - 60000)) setNewyearTick(n => n + 1); }, 30000);
+    return () => clearInterval(id);
+  }, []);
+  useEffect(() => {
+    if (!newyearOpenAt() || !newyear.loaded || newyearScreen) return;
+    if (!Array.isArray(rhythmEventStorySeen) || rhythmEventStorySeen.includes(NEWYEAR_STORY_ID)) return;
+    if (!(bootPhase === 'GAME' && gameState === 'HOME') || eventReplay || rhythmEventStoryPending || rhythmHellGuide) return;
+    if (rhythmEventStoryStartedRef.current.includes(NEWYEAR_STORY_ID)) return;
+    setRhythmEventStoryPending(prev => prev || NEWYEAR_STORY_ID);
+  }, [newyearTick, newyear.loaded, newyearScreen, rhythmEventStorySeen, bootPhase, gameState, eventReplay, rhythmEventStoryPending, rhythmHellGuide]);
+  // 引いて保存できたあと: 減った回数でもう届いているミッションを、今日・今週のコンプリートの数え(マンスリー)に入れておく
+  const newyearDrawn = () => {
+    const reconciled = reconcileMonthlyMissionCompletions(missionsRef.current);
+    missionsRef.current = reconciled; setMissions(reconciled); void storeSet('mh_missions', reconciled, false);
+    setFriendSpotTick(t => t + 1); // フレンドに見せる運勢を1回送る(いつもの送信。間隔の下限も同じ)
+  };
   // ソラシドの加入のお話を見たら、マーケットにカード「ソラシド」が並ぶ(data/breeder.js の sorashidoCardOnSale。公開の印 assistantSorashido も要る)。
   // お話を流すのは上の加入のお話の所
   useEffect(() => {
@@ -8742,6 +8764,7 @@ function MonsterHeroGame() {
         await storeSet(MISSION_RENEW_KEY, renewMark, false);
       }
       setMissionRenewMark(renewMark);
+      await loadNewyearSave(); // お正月のおみくじの結果(ミッションの緩和に要るので、下の達成の数え直しより先)
       let missionState = normalizeMissions(storedMissions);
       const loginDay = missionDailyPeriod();
       missionState.daily.login = 1;
@@ -10493,6 +10516,7 @@ function MonsterHeroGame() {
     kikiTwintailStorySeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(KIKI_TWINTAIL_STORY_ID),
     beyondSameSkyStorySeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(BEYOND_SAME_SKY_STORY_ID),
     desertCrownStorySeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(DESERT_CROWN_STORY_ID),
+    newyear2027Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(NEWYEAR_STORY_ID),
     nejiWaIpponStorySeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(NEJI_WA_IPPON_STORY_ID),
     rhythmDungeonStory1Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_1'),
     rhythmDungeonStory2Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_2'),
@@ -22501,6 +22525,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             hasUnreadChangelog={hasUnreadChangelog} changelogUnreadCount={changelogUnreadCount} homeBackgroundReady={homeBackgroundReady}
             homeArt={homeArt}
             homePastureMasumons={homePastureMasumons} masuMons={masuMons} missions={missions}
+            onOpenNewyear={newyearHomeOn()?()=>setNewyearScreen(newyearSaved?'view':'draw'):null}
             onOpenBattle={openBattleSystemSelect}
             onOpenManagement={openHomeManagement}
             onOpenMarket={openHomeMarket}
@@ -27488,12 +27513,16 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           dataProps={{'data-monsuc-story-skip-notice':''}} actions={[{label:'閉じる',onClick:()=>markMonsucStorySkip('shownAt')}]}/>);})()}
       {/* 過去イベントから読むクリスマス特別編。閉じると回想の同じ一覧へ戻る */}
       {xmasSpecialReader&&<XmasSpecial backTo="一覧" onSpecialBgm={selectXmasSpecialBgm} onClose={()=>{selectXmasSpecialBgm(null);if(xmasSpecialReader==='debug')setShowDebugStoryList(true);else setShowEventReplayList(true);setXmasSpecialReader(false);}}/>}
+      {newyearScreen&&!eventReplay&&<NewyearOmikujiScreen mode={newyearScreen} onClose={()=>setNewyearScreen(null)} onDrawn={newyearDrawn}
+        callOf={(id)=>assistantCallName(breederName,assistantBondLevelOf(normalizeAssistantBond(assistantBondsRef.current[id]).points),assistantCallStyles[id]||null,id)}
+        sentMissions={()=>newyearSentMissions(normalizeMissions(missionsRef.current))}/>}
       {eventReplay!=null&&(()=>{
         const list=eventReplay.debug?eventReplayAllList():eventReplayList();
         // ビートクエストの物語は、遊びの途中で流す台本(回想の一覧に載せない bq_ch1_ep<番号>_start / _end)を 80-screen-rhythm-quest.jsx から引く(r1212-002)
         const event=list.find(ev=>ev.id===eventReplay.id)||(typeof beatQuestLiveStoryOf==='function'?beatQuestLiveStoryOf(eventReplay.id):null);
         // あつを解放しているかで行を選んでから再生する(atsu:'with'/'without'・2026-10-23)。曲の切り替え(eventLineBgm)も同じ台本を見る
-        const script=event?eventScriptForPlayer(event.script,rhythmEventStorySeen):[];
+        // replayOnly の行(お正月のおみくじを引く場面と締め)は、回想だけに出す。本編ではおみくじの画面が受け持つ
+        const script=(rows=>event&&event.id===NEWYEAR_STORY_ID?newyearReplayScript(rows):rows)((event?eventScriptForPlayer(event.script,rhythmEventStorySeen):[]).filter(l=>!(l&&l.replayOnly&&(eventReplay.live||eventReplay.debug))));
         if(script.length===0) return null;
         const step=Math.max(0,Math.min(eventReplay.step,script.length-1));
         const line=script[step];
@@ -27536,7 +27565,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 絵は data/breeder.js の STORY_SCENE_IMAGES(名前 → 絵)。表に無い名前は出さない
         //   クリスマスのレイドのお話(bg:'xmas_…@色')は、事件簿と同じ絵の表と色(35-raid-xmas.jsx の raidXmasSceneBgOf・r1126-090)
         const storyXmasBg=storyScene&&typeof raidXmasSceneBgOf==='function'?raidXmasSceneBgOf(storyScene):null;
-        const storySceneImg=storyXmasBg?storyXmasBg.img:(storyScene&&typeof STORY_SCENE_IMAGES!=='undefined'?(STORY_SCENE_IMAGES[storyScene]||null):null);
+        const storySceneImg=storyXmasBg?storyXmasBg.img:(storyScene&&typeof STORY_SCENE_IMAGES!=='undefined'?((window.innerHeight>window.innerWidth&&STORY_SCENE_IMAGES[`${storyScene}_tate`])||STORY_SCENE_IMAGES[storyScene]||null):null);
         // 一枚絵(台本の行の still:'名前'・2026-11-23 r1119-115)。その行だけ背景の上に絵を出し、上のステージ・真ん中のモンスターを消す(次の行に still が無ければ戻る)。
         //   絵は同じ STORY_SCENE_IMAGES。縦の画面用の絵(名前_tate)があれば、縦では幅いっぱい・上寄せでそれを出す(追記2 社長「縦の絵を使う・幅に合わせる」)。
         //   横は横の絵の全体。出し分けは 70-bootstrap.jsx の [data-story-still]。続けて同じ絵の行は出し直さない(key を絵の名前にする)
@@ -27546,7 +27575,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // このお話で使う背景は、開いたときに先に読んでおく(場面が替わった瞬間に絵が遅れて出ないように)
         if(typeof STORY_SCENE_IMAGES!=='undefined'&&typeof window!=='undefined'){
           const pre=window.__mhStoryScenePreloaded||(window.__mhStoryScenePreloaded=new Set());
-          script.forEach(l=>{[l&&l.bg,l&&l.still,l&&typeof l.still==='string'?`${l.still}_tate`:null].forEach(k=>{const xb=typeof k==='string'&&typeof raidXmasSceneBgOf==='function'?raidXmasSceneBgOf(k):null;const src=xb?xb.img:(typeof k==='string'?STORY_SCENE_IMAGES[k]:null);if(src&&!pre.has(src)){pre.add(src);try{const im=new Image();im.src=src;}catch(e){}}});
+          script.forEach(l=>{[l&&l.bg,l&&typeof l.bg==='string'?`${l.bg}_tate`:null,l&&l.still,l&&typeof l.still==='string'?`${l.still}_tate`:null].forEach(k=>{const xb=typeof k==='string'&&typeof raidXmasSceneBgOf==='function'?raidXmasSceneBgOf(k):null;const src=xb?xb.img:(typeof k==='string'?STORY_SCENE_IMAGES[k]:null);if(src&&!pre.has(src)){pre.add(src);try{const im=new Image();im.src=src;}catch(e){}}});
             const fw=l&&l.who?assistantById(l.who):null;const fs=fw&&fw.storyFigure;if(fs&&!pre.has(fs)){pre.add(fs);try{const im=new Image();im.src=fs;}catch(e){}}});
         }
         // 出てくる全員の顔(その行の表情と、話していないときの normal)も、開いたときに先に読んでおく
@@ -27777,6 +27806,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             setRhythmHellGuide({page:0,debugList:!!eventReplay.debugList,fromList:!!eventReplay.fromList});
             setEventReplay(null);return;
           }
+          // お正月のお話は、見終わったらおみくじへ(もう引いてあれば HOME のまま)
+          if(event&&event.id===NEWYEAR_STORY_ID&&eventReplay.live&&!eventReplay.debug&&newyearOpenAt()&&!newyearSaved) setNewyearScreen('draw');
+          if(event&&event.id===NEWYEAR_STORY_ID&&eventReplay.debug){ setEventReplay(null); setNewyearScreen('preview'); return; } // デバッグ: 保存しない見本のおみくじへ
           // クリスマスのひとりで進める物語: 読む話は最後まで読んだら「読んだ」(戦う話は勝つまで進まない)
           if(eventReplay.xmasChapter) finishXmasStoryRead(eventReplay);
           if(eventReplay.debugList) setShowDebugStoryList(true);
@@ -27803,6 +27835,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           if(eventReplay.live&&!eventReplay.debug&&event&&(event.id===RAID_JACK_ENDING_CLEARED_ID||event.id===RAID_JACK_ENDING_NOTCLEARED_ID)) markRaidJackEndingReplayed();
           // MFバトルカードのはじまりは、飛ばしたら HOME のまま(入口から入れる)
           if(eventReplay.live&&!eventReplay.debug&&event&&event.id===CARD_BATTLE_INTRO_STORY_ID) markCardBattleIntroSeen();
+          if(event&&event.id===NEWYEAR_STORY_ID&&eventReplay.debug){ setEventReplay(null); setNewyearScreen('preview'); return; }
+          if(eventReplay.live&&!eventReplay.debug&&event&&event.id===NEWYEAR_STORY_ID&&newyearOpenAt()&&!newyearSaved) setNewyearScreen('draw');
           // クリスマスのひとりで進める物語は、イベントページから自分で選んで開いた話なので、飛ばしても「読んだ」にする(いつでも読み返せる)
           if(eventReplay.xmasChapter) finishXmasStoryRead(eventReplay);
           // HELL のお話は飛ばしても説明は出す(遊び方は飛ばさずに知ってほしい)。見たにするのは本編で流したときだけ
@@ -27815,6 +27849,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           if(eventReplay.fromList) setShowEventReplayList(true);
           setEventReplay(null);
         };
+        // お正月のお話は、おみくじの画面と同じ見た目(大きい立ち絵と木の板・82-newyear-omikuji.jsx)で出す。送り・飛ばす・見た印は、ほかのお話と同じ上の next・skip
+        if(event&&event.id===NEWYEAR_STORY_ID) return <NewyearStory script={script} step={step} speak={speakText} onNext={next} onSkip={skip} skipLabel={eventReplay.live?'スキップ':'閉じる'}/>;
         return(
         <div data-event-story={eventReplay.id} data-story-stone={storyStone?'':undefined} data-story-band-only={!storyBq&&line.band===true&&storyBannerText&&!(storyZones&&storySub>0)?'':undefined} data-story-memory={line.memory===true?'':undefined} data-bq0-motion={bq0Route ? line.bq0Motion : undefined} data-bq0-active={bq0Reading?'':undefined} data-story-has-stage={stageGuest?'1':undefined} data-story-still-on={storyStillImg?'':undefined} data-story-still-only={storyStillImg&&line.stillOnly===true?'':undefined} data-story-step={step} data-story-wide={storyWide?'':undefined} data-story-zones={storyZones?(storyKeepRow?'facerow':'face'):undefined} data-story-ending-pull={eventReplay.ending&&STORY_ENDING_STYLE==='pull'?'':undefined} data-story-opening={storyOpening?storyOpeningStyle:undefined} className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:77000,backgroundColor:'rgba(2,6,23,.95)'}} role="dialog" aria-modal="true" aria-label={`イベント回想: ${storyTitleNow||''}`}>
           {/* 場面の背景(台本の行の bg)。場面が替わると key が替わり、ふわっと切り替わる。fx:'fall' の行では、

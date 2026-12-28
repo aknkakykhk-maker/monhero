@@ -597,6 +597,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
                 {!view && <span data-friend-presence={seen.online ? 'online' : 'offline'} data-friend-presence-auto={seen.auto ? '1' : undefined} className={`text-[11px] font-black ${seen.auto ? 'text-amber-300' : seen.online ? 'text-emerald-300' : 'text-slate-400'}`}>{seen.online ? '● ' : ''}{(seen.long || seen.text)}</span>}
                 {!view && seen.sub ? <span data-friend-presence-sub className="text-[10px] font-bold text-slate-400">{seen.sub}</span> : null}
                 {sum && sum.message ? <p data-friend-message className="max-w-full break-words rounded-xl bg-black/30 px-3 py-1.5 text-[12px] font-bold leading-snug text-pink-100">「{sum.message}」</p> : null}
+                <NewyearFriendPaper records={sum ? sum.records : null} now={now}/>
                 {noteEdit && noteEdit.id === selected.otherId ? (
                   <div data-friend-note-form className="flex w-full max-w-[280px] gap-1">
                     <input type="text" data-friend-note-input value={noteEdit.text} maxLength={FRIEND_NOTE_MAX} autoComplete="off" spellCheck={false} aria-label="フレンドのメモ"
@@ -771,7 +772,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
         <div key={view.otherId} {...extra} className={`rfb-person fn-row flex cursor-pointer items-center${jump ? ' go' : ''}`}>
           <span className="fn-bg" aria-hidden="true" style={{ backgroundImage: `url(${scene.bg})`, backgroundPosition: scene.pos }}/>
           <span className="rfb-face on">{avatar(view.otherId, 'h-[58px] w-[58px]')}{dot}</span>
-          <Body {...go}><span className="fn-t"><b className={String(look.userName || '').length > 7 ? 'long' : undefined}>{look.userName}</b>
+          <Body {...go}><span className="fn-t"><b className={String(look.userName || '').length > 7 ? 'long' : undefined}><NewyearFriendTag records={sum ? sum.records : null} now={now}/>{look.userName}</b>
             <em data-friend-presence="online" data-friend-presence-auto={seen.auto ? '1' : undefined} className={seen.auto ? 'idle' : undefined}><span>● {scene.what}</span>{scene.extra ? <i data-friend-presence-sub={seen.idle ? '' : undefined}>{scene.extra}</i> : null}</em>
             {scene.main ? <strong className={scene.main.length > 18 ? 'long' : undefined} style={JA_WRAP_STYLE}>{jaWrap(scene.main)}</strong> : null}
             {notes[view.otherId] ? <small data-friend-note-label>{notes[view.otherId]}</small> : null}</span>
@@ -784,7 +785,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
       return (
         <div key={view.otherId} {...(extra || {})} className={`rfb-person flex items-center${extra ? ' cursor-pointer' : ''}`}>
           <span className={`rfb-face${seen.online ? ' on' : ''}`}>{avatar(view.otherId, 'h-[58px] w-[58px]')}{dot}</span>
-          <div className="rfb-who"><b>{look.userName}</b>
+          <div className="rfb-who"><b><NewyearFriendTag records={sum ? sum.records : null} now={now}/>{look.userName}</b>
             {notes[view.otherId] ? <small data-friend-note-label className="block truncate font-bold text-amber-200">{notes[view.otherId]}</small> : null}
             <span data-friend-presence={seen.online ? 'online' : 'offline'} data-friend-presence-auto={seen.auto ? '1' : undefined} className={`block truncate font-bold ${seen.auto ? 'text-amber-300' : seen.online ? 'text-emerald-300' : 'text-slate-400'}`}>{seen.online ? '● ' : ''}{extra && friendsEventsOn() ? seen.text.replace(/に開きました$/, '') : seen.text}</span>
             {seen.sub ? <small data-friend-presence-sub className="block truncate font-bold text-slate-400">{seen.sub}</small> : null}

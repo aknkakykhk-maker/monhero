@@ -102,6 +102,8 @@ const RAID_JACK_ENDING_CLEARED_ID='raid_jack_ending_cleared'; const RAID_JACK_EN
 const LEGEND_BREEDER_PASS_STORY_ID='legend_breeder_pass'; const markLegendPassSeen=()=>{};
 // ★ビートマスターへの招待状(2026-11-30・同じ作り)。比べられれば足りる
 const BEAT_RANK_PASS_STORY_ID='beat_rank_pass'; const markBeatRankPassSeen=()=>{};
+// ★お正月のお話(2026-12-28)。このお話だけ見た目が別の部品なので、本物(17-newyear-omikuji-core.jsx・82-newyear-omikuji.jsx)を下でそのまま入れる
+const storyBaseWho=(id)=>id; const setNewyearScreen=()=>{}; const windowOnTop=(n)=>n; const JA_WRAP_STYLE=undefined; const Audio_={fgSe:{}}; const STORY_SCENE_IMAGES={}; const NEWYEAR_COSTUME_EXPRESSIONS={};
 // ★お話の文は言葉の区切りの部品(21-assistant.jsx の bubbleWrap)を通して描く(2026-10-24)。定義していないと ReferenceError で描画ごと落ちる。
 //   ここでは押せる場所を見るので、文はそのまま返せば足りる
 const bubbleWrap=(t)=>t; const bubbleWrapStyle=()=>undefined;
@@ -109,6 +111,7 @@ const jaWrap=(t)=>t; const JA_LABEL_STYLE=undefined;
 ${(source.match(/const StoryTitleLine = [\s\S]*?\n\);\n/)||[''])[0]}
 // お話の真ん中のモンスター(2026-10-27・21-assistant.jsx)。ここでは位置を測らず、絵の対応も空にしておく(定義していないと描画ごと落ちる)
 const storyMeasureRef=()=>undefined; const STORY_MONSTER_ART={}; const withMonsterIdleArt=(id,art)=>art;
+${['17-newyear-omikuji-core.jsx','82-newyear-omikuji.jsx'].map((f)=>fs.readFileSync(path.join(root,'monster-hero/src/parts',f),'utf8')).join('\n')}
 function Screen(){
   const [eventReplay,setEventReplay]=useState(window.__init||{id:${JSON.stringify(target.id)},step:0,live:true});
   window.__state=eventReplay;
@@ -177,16 +180,21 @@ const skipBox = (page) => page.evaluate(() => {
     }
     // ④ 光る演出(fx)の無い行の、場面の説明(fxText)。そういう行をお話から探して、その行を開いて見る
     //   あつ・きゅうこの出し分けの印がある行は、遊ぶ人の台本では行の番号がずれるので選ばない(2026-11-22 あつとみゅあの歌のお話で空振りした)
-    let fxOnly = null;
-    // あつの出し分け(atsu:'with'/'without')の行より後ろは、表示のときに行が抜かれて番号がずれるので選ばない(2026-11-21 えるびんの歌のお話で当たった)
-    for (const ev of list) { const i = ev.script.findIndex((l, k) => k > 0 && l.fxText && !l.fx && !l.stage && !l.monsters && !l.bg && !l.atsu && !l.kyuko && !l.atsuJoin && !l.cardCup && !ev.script.slice(0, k + 1).some((x) => x && x.atsu)); if (i > 0) { fxOnly = { id: ev.id, step: i, text: ev.script[i].fxText }; break; } }
-    check('④ 光る演出の無い行に、場面の説明を書いたお話がある(見張る相手がいる)', !!fxOnly);
-    if (fxOnly) {
+    // ほかのお話から1本と、見た目が別の部品のお正月のお話(2026-12-28)から1本。両方とも、見張る相手がいなければ落とす
+    const pickFxOnly = (evs) => {
+      // あつの出し分け(atsu:'with'/'without')の行より後ろは、表示のときに行が抜かれて番号がずれるので選ばない(2026-11-21 えるびんの歌のお話で当たった)
+      for (const ev of evs) { const i = ev.script.findIndex((l, k) => k > 0 && l.fxText && !l.fx && !l.stage && !l.monsters && !l.bg && !l.atsu && !l.kyuko && !l.atsuJoin && !l.cardCup && !ev.script.slice(0, k + 1).some((x) => x && x.atsu)); if (i > 0) return { id: ev.id, step: i, text: ev.script[i].fxText }; }
+      return null;
+    };
+    for (const [name, evs] of [['ほかのお話', list.filter((x) => x.id !== 'newyear_2027')], ['お正月のお話', list.filter((x) => x.id === 'newyear_2027')]]) {
+      const fxOnly = pickFxOnly(evs);
+      check(`④ 光る演出の無い行に、場面の説明を書いたお話がある(${name}・見張る相手がいる)`, !!fxOnly);
+      if (!fxOnly) continue;
       const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
       await page.addInitScript((init) => { window.__init = init; }, { id: fxOnly.id, step: fxOnly.step, live: false });
       await page.goto(`file://${path.join(OUT, 'index.html')}`);
       await page.evaluate(() => document.documentElement.style.setProperty('--mh-vh', `${window.innerHeight}px`));
-      const shown = await page.waitForFunction(() => { const b = document.querySelector('[data-story-banner]'); return b && (b.textContent || '').trim(); }, null, { timeout: 5000 }).then(h => h.jsonValue()).catch(() => '');
+      const shown = await page.waitForFunction((sel) => { const b = document.querySelector(sel); return b && (b.textContent || '').trim(); }, name === 'お正月のお話' ? '[data-event-story] [data-newyear-line]' : '[data-story-banner]', { timeout: 5000 }).then(h => h.jsonValue()).catch(() => '');
       check(`④ 光る演出の無い行でも、場面の説明が出る(${fxOnly.id} の${fxOnly.step + 1}枚目)`, shown && shown.includes(fxOnly.text.slice(0, 8)), shown ? `出た文: ${shown.slice(0, 40)}` : '説明が出ない');
       await page.close();
     }

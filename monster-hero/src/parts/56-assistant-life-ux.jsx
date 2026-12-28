@@ -437,7 +437,7 @@ function AssistantLifeDailyCard({ ids, nameOf, land = false, life = null, onScen
       : (said || `${scene.text.replace('{n}', nameOf(who))}。${done ? 'この時間帯の話は聞きました' : '聞いてみると、この時間帯だけの話が聞けます'}`);
     const nw = (x) => <span style={{ whiteSpace: 'nowrap' }}>{x}</span>; // 「(1日 +12 まで)」のような塊は途中で折らない
     const gain = done ? null : plan
-      ? <>{nw('見ると 🤝 ふれあい1回')} · {nw(`💗 +${ASSISTANT_LIFE_DAILY_BOND[plan.kind] || 0}`)}{nw('(1日 +12 まで)')}</>
+      ? <>{nw('見ると 🤝 ふれあい1回')} · {nw(`💗 +${newyearShownGain(ASSISTANT_LIFE_DAILY_BOND[plan.kind] || 0)}`)}{nw(`(1日 +${newyearShownGain(12)} まで)`)}</>
       : <>{nw('聞くと 🤝 ふれあい1回')}{nw('(ミッション「助手とふれあう」)')}</>;
     const need = ASSISTANT_LIFE_DAILY_NEED;
     return (
@@ -466,7 +466,7 @@ function AssistantLifeDailyCard({ ids, nameOf, land = false, life = null, onScen
           {plan
             ? (done ? jaWrap(`${castPlace}の${castNames}。この時間帯のできごとは見ました`) : <>{jaWrap(plan.kind === 'rare' ? `✨ ${castPlace}で、${castNames}に めずらしいできごと` : `${castPlace}で、${castNames}が`)}<span className="inline-block" data-assistant-life-daily-title>「{jaWrap(plan.title)}」</span></>)
             : jaWrap(said || `${scene.text.replace('{n}', nameOf(who))}。${done ? 'この時間帯の話は聞きました' : '聞いてみると、この時間帯だけの話が聞けます'}`)}
-          {!done && <span className="block text-[11px] text-emerald-300">{jaWrap(plan ? `→ 見ると 🤝 ふれあい1回 ・ 💗 +${ASSISTANT_LIFE_DAILY_BOND[plan.kind] || 0}(1日 +12 まで)` : '→ 聞くと 🤝 ふれあい1回(ミッション「助手とふれあう」)')}</span>}
+          {!done && <span className="block text-[11px] text-emerald-300">{jaWrap(plan ? `→ 見ると 🤝 ふれあい1回 ・ 💗 +${newyearShownGain(ASSISTANT_LIFE_DAILY_BOND[plan.kind] || 0)}(1日 +${newyearShownGain(12)} まで)` : '→ 聞くと 🤝 ふれあい1回(ミッション「助手とふれあう」)')}</span>}
           {got && <span className="block text-[11px] text-pink-200">🧺 おやつバスケットを1個もらいました！(持ち物へ)</span>}
         </span>
         {!done && (plan

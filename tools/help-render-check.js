@@ -96,6 +96,8 @@ const dataTablePrelude = [
   grab(cardPack, 'const CARD_PACKS = Object.freeze([', '// 全モンスター(any)'),
   // クリスマスイベントのボーナスの表(2026-12-19)。期間(35-raid-xmas)・バトルの倍・カードの倍と、行を作る関数を持ち込む
   // (ビートの5倍は上の rhythmEventData の RHYTHM_EVENT_POINT_CAMPAIGNS から出る)
+  // お正月のおみくじの運勢の表(2026-12-28)
+  grab(source, 'const NEWYEAR_FORTUNES = Object.freeze([', 'const NEWYEAR_FORTUNE_DEFAULT'),
   grab(source, 'const RAID_XMAS_EVENT = Object.freeze({', 'const RAID_XMAS_STORAGE_KEY'),
   (source.match(/^const XMAS_BATTLE_BONUS_RATE = .*$/m) || [''])[0],
   grab(source, 'const CARD_EVENT_BONUS = Object.freeze({', '// デバッグで期間の前に見るための印'),

@@ -58,13 +58,13 @@ const assistantLifeShopNoteOf = (itemId) => {
     const f = typeof assistantLifeFurnOf === 'function' ? assistantLifeFurnOf(id) : null;
     if (!f) return null;
     const base = typeof ASSISTANT_LIFE_FURN_PLAYER !== 'undefined' ? ASSISTANT_LIFE_FURN_PLAYER : 27;
-    return { tone: 'f', mark: '🪑 家具', lines: [`💗 +${base}`, '初回だけ'] };
+    return { tone: 'f', mark: '🪑 家具', lines: [`💗 +${newyearShownGain(base)}`, '初回だけ'] };
   }
   const g = [...assistantLifeGiftDefs(), ...assistantLifeSoloDefs()].find(x => x.itemId === id);
   if (!g) return null;
   return assistantLifeIsSoloOnly(g.key)
-    ? { tone: 'p', mark: '💗 1人に', lines: [`💗 +${g.player}`, '1人用'] }
-    : { tone: 'a', mark: '🤝 2人に', lines: [`友情 +${g.peer}`, `💗 +${g.player}`] };
+    ? { tone: 'p', mark: '💗 1人に', lines: [`💗 +${newyearShownGain(g.player)}`, '1人用'] }
+    : { tone: 'a', mark: '🤝 2人に', lines: [`友情 +${newyearShownGain(g.peer, 'peer')}`, `💗 +${newyearShownGain(g.player)}`] };
 };
 // 持っている数(60-app の ownedItems から)。{ [kind]: 数 }
 const assistantLifeGiftCounts = (ownedItems) => {
@@ -106,14 +106,14 @@ const assistantLifeGiftAmounts = (kindOrKey, pair) => {
 //   (2026-11-11 社長 案3 A: 幅「+8〜23」はやめ、分からない人は「ふつう」で数えた1つの数で出す。好みは数から分からないまま。opts.range で前の幅)
 const assistantLifeGiftPeerShown = (g, shownLikes, o = null) => {
   const opts = shownLikes.map(s => (s === 'unknown' ? (o && o.range ? ['bad', 'like'] : ['mid']) : [s]).map(assistantLifeGiftMult));
-  const lo = Math.round(g.peer * (Math.min(...opts[0]) + Math.min(...opts[1])) / 2), hi = Math.round(g.peer * (Math.max(...opts[0]) + Math.max(...opts[1])) / 2);
+  const lo = newyearShownGain(Math.round(g.peer * (Math.min(...opts[0]) + Math.min(...opts[1])) / 2), 'peer'), hi = newyearShownGain(Math.round(g.peer * (Math.max(...opts[0]) + Math.max(...opts[1])) / 2), 'peer');
   return lo === hi ? `+${lo}` : `+${lo}〜${hi}`;
 };
 // 道具の欄に出す量(だれに贈るか決まる前なので「ふつう」の量を1つ。2026-11-11 社長 案3 A。好きなら多め・苦手なら少なめ、は横の字で言う)
 const assistantLifeItemRange = (info) => {
   const g = info && assistantLifeGiftOf(info.kind);
   if (!g) return { peer: '', player: '' };
-  return { peer: `+${g.peer}`, player: `+${g.player}` };
+  return { peer: `+${newyearShownGain(g.peer, 'peer')}`, player: `+${newyearShownGain(g.player)}` };
 };
 
 // ---------- 保存(3つのキー) ----------
@@ -316,7 +316,7 @@ const assistantLifeSoloGive = async (who, kind, rand = Math.random, pay = null) 
   if (typeof assistantLifeDiaryAdd === 'function') void assistantLifeDiaryAdd(`${typeof assistantLifeName === 'function' ? assistantLifeName(who) : who}に${g.name}を贈った`, [who], { kind: 'give' });
   const line = assistantLifeSoloLine(who, g, like, rand);
   const call = typeof assistantPeerPlayerCall === 'function' ? assistantPeerPlayerCall(who) : 'あなた';
-  const out = line ? { id: `solo-${g.key}-${who}`, pair: [who], lv: 1, scene: 'any', reaction: kind, gift: g.key, solo: true, like, amount,
+  const out = line ? { id: `solo-${g.key}-${who}`, pair: [who], lv: 1, scene: 'any', reaction: kind, gift: g.key, solo: true, like, amount: newyearShownGain(amount),
     lines: [{ ...line, t: line.t.split('{name}').join(call) }] } : null;
   // 🧸 モンスターのぬいぐるみは、選んだモンスターの好みを動かす(r1115-035・56-assistant-life-taste-gift.jsx)
   return typeof assistantLifeTasteGiftApply === 'function' ? assistantLifeTasteGiftApply(who, g, out) : out;
@@ -502,7 +502,7 @@ const assistantLifeGiftGainsFor = (kind, pair, nameOf, st = ASSISTANT_LIFE_GIFT_
   const g = assistantLifeGiftOf(kind), amt = g && assistantLifeGiftAmounts(kind, pair);
   if (!amt) return [];
   const shown = pair.map(id => assistantLifeGiftShownLike(id, g.key, st));
-  return [...pair.map((id, i) => ({ text: `💗 ${nameOf(id)}との仲良し度 ${shown[i] === 'unknown' ? `+${g.player}(好みで変わる)` : `+${amt.player[i]}`}` })),
+  return [...pair.map((id, i) => ({ text: `💗 ${nameOf(id)}との仲良し度 ${shown[i] === 'unknown' ? `+${newyearShownGain(g.player)}(好みで変わる)` : `+${newyearShownGain(amt.player[i])}`}` })),
     { text: `🤝 2人の友情 ${assistantLifeGiftPeerShown(g, shown)}`, cls: 'text-orange-300' }];
 };
 const assistantLifeBuyLabel = (item) => `🛒 ${item.cost}P で買って贈る`;
@@ -584,7 +584,7 @@ function AssistantLifeItemRow({ x, solo = false, have = 0, used = false, action 
       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/5 text-[24px]" aria-hidden="true">{homeRefreshOn() ? rfLifeItem(g) : x.emoji}</span>
       <div className="min-w-0 flex-1">
         <p className="text-[12.5px] font-black leading-snug text-white" style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{x.name} <span className={`whitespace-nowrap text-[11px] ${used ? 'text-slate-400' : have > 0 ? 'text-amber-200' : 'text-slate-400'}`}>{used && have > 0 ? '今日は済み' : `持ち ${have}`}</span></p>
-        <p className="text-[11px] font-bold leading-snug">{!solo && <><span className="whitespace-nowrap text-orange-300">🤝 友情 +{g.peer}</span><span className="text-slate-300">・</span></>}<span className="whitespace-nowrap text-pink-200" data-assistant-life-item-solo-amt={solo ? '' : undefined}>💗 仲良し度 +{g.player}</span></p>
+        <p className="text-[11px] font-bold leading-snug">{!solo && <><span className="whitespace-nowrap text-orange-300">🤝 友情 +{newyearShownGain(g.peer, 'peer')}</span><span className="text-slate-300">・</span></>}<span className="whitespace-nowrap text-pink-200" data-assistant-life-item-solo-amt={solo ? '' : undefined}>💗 仲良し度 +{newyearShownGain(g.player)}</span></p>
       </div>
       {action}
     </div>);
@@ -636,17 +636,17 @@ function AssistantLifeGiftSheet({ give, setGive, life, peerSt, haveOf, nameOf, o
   const soloRange = [Math.round(info.player * assistantLifeGiftMult('bad')), Math.round(info.player * assistantLifeGiftMult('like'))];
   const tagCls = { like: 'bg-pink-600 text-white', mid: 'bg-slate-600 text-white', bad: 'bg-cyan-700 text-white', unknown: 'bg-slate-700 text-slate-200' };
   // 好みが分からない人は「ふつう」の量を1つ出し、横に(好みで変わる)(2026-11-11 社長 案3 A)
-  const playerText = (i) => (soloWho ? (shown[i] === 'unknown' ? `+${info.player}` : `+${assistantLifeSoloAmount(soloWho, info.key)}`)
-    : !amt ? '' : shown[i] === 'unknown' ? `+${info.player}` : `+${amt.player[i]}`);
+  const playerText = (i) => (soloWho ? (shown[i] === 'unknown' ? `+${newyearShownGain(info.player)}` : `+${newyearShownGain(assistantLifeSoloAmount(soloWho, info.key))}`)
+    : !amt ? '' : shown[i] === 'unknown' ? `+${newyearShownGain(info.player)}` : `+${newyearShownGain(amt.player[i])}`);
   const vary = (i) => (lifeOn && shown[i] === 'unknown' ? '(好みで変わる)' : '');
-  const peerText = !amt ? '' : lifeOn ? assistantLifeGiftPeerShown(info, shown) : `+${amt.peer}`;
+  const peerText = !amt ? '' : lifeOn ? assistantLifeGiftPeerShown(info, shown) : `+${newyearShownGain(amt.peer, 'peer')}`;
   // 数字の重み(好みが分からない人は幅のまま。隠れた好みが数字から分からないようにする)
   const bondLv = typeof ASSISTANT_BOND_LEVELS !== 'undefined' ? ASSISTANT_BOND_LEVELS : [];
   const peerLv = typeof ASSISTANT_PEER_BOND_LEVELS !== 'undefined' ? ASSISTANT_PEER_BOND_LEVELS : [];
   const playerW = (i) => {
-    if (soloWho) { const n = assistantLifeSoloAmount(soloWho, info.key); const [lo, hi] = shown[i] === 'unknown' ? soloRange : [n, n]; return assistantLifeWeightOf(assistantLifeBondPointsOf(soloWho), lo, hi, bondLv, 'need'); }
+    if (soloWho) { const n = assistantLifeSoloAmount(soloWho, info.key); const [lo, hi] = shown[i] === 'unknown' ? soloRange : [n, n]; return assistantLifeWeightOf(assistantLifeBondPointsOf(soloWho), newyearShownGain(lo), newyearShownGain(hi), bondLv, 'need'); }
     if (!amt) return null; const [lo, hi] = shown[i] === 'unknown' ? amt.range.player : [amt.player[i], amt.player[i]];
-    return assistantLifeWeightOf(assistantLifeBondPointsOf(pair[i]), lo, hi, bondLv, 'need'); };
+    return assistantLifeWeightOf(assistantLifeBondPointsOf(pair[i]), newyearShownGain(lo), newyearShownGain(hi), bondLv, 'need'); };
   const peerNums = String(amt && lifeOn ? assistantLifeGiftPeerShown(info, shown, { range: true }) : peerText).replace(/\+/g, '').split('〜').map(Number).filter(Number.isFinite);
   const peerW = amt && hint && peerNums.length ? assistantLifeWeightOf(hint.pts, peerNums[0], peerNums[peerNums.length - 1], peerLv, 'min') : null;
   // ---- 見せ方(2026-11-11 社長「贈るやつも見た目とか分かりにくい仕様だから、全体的にそのへんも見直して」。きまり・量・保存は変えていない) ----
@@ -905,7 +905,7 @@ const assistantLifeFurnGive = async (who, key, pay = null) => {
   // 模様替え(公開の印 assistantLifeRoomEdit)がオンなら、贈った家具はいつも部屋に出る(56-assistant-life-roomedit.jsx)
   const layoutOn = typeof assistantLifeRoomEditEnabled === 'function' && assistantLifeRoomEditEnabled();
   if (layoutOn && typeof assistantLifeLayoutOnGive === 'function') assistantLifeLayoutOnGive(who, key);
-  return talk ? { ...talk, amount, placed: layoutOn ? true : r.placed } : null;
+  return talk ? { ...talk, amount: newyearShownGain(amount), placed: layoutOn ? true : r.placed } : null;
 };
 const assistantLifeFurnMove = async (who, key, toPut) => {
   await ASSISTANT_LIFE_GIFT_STORE.load();
@@ -1114,8 +1114,8 @@ function AssistantLifeFurnSheet({ id, furnItems, onGiveFurn, onClose, onTalk, la
   const canGive = all.filter(f => !room.got[f.key] && (Number(furnItems && furnItems[f.key]) || 0) > 0);
   // まだ持っていない家具(買ってそのまま贈れる。同じ家具は1人に1つなので、贈った家具は出さない)
   const toBuy = all.filter(f => !room.got[f.key] && !((Number(furnItems && furnItems[f.key]) || 0) > 0) && assistantLifeCanBuy(f));
-  const furnGainText = (k) => { const s = shown(k); if (s !== 'unknown') return `+${assistantLifeFurnAmount(id, k)}`;
-    const base = typeof ASSISTANT_LIFE_FURN_PLAYER !== 'undefined' ? ASSISTANT_LIFE_FURN_PLAYER : 27; return `+${base}(好みで変わる)`; };
+  const furnGainText = (k) => { const s = shown(k); if (s !== 'unknown') return `+${newyearShownGain(assistantLifeFurnAmount(id, k))}`;
+    const base = typeof ASSISTANT_LIFE_FURN_PLAYER !== 'undefined' ? ASSISTANT_LIFE_FURN_PLAYER : 27; return `+${newyearShownGain(base)}(好みで変わる)`; };
   const shown = (k) => assistantLifeGiftShownLike(id, k, st);
   const give = async (k, bought = false) => {
     if (busy) return; setBusy(true);
