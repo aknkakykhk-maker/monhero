@@ -156,7 +156,7 @@
 
 入れたら `beat-quest-release-flags-check.js`・`beat-quest-release-flip-check.js`・`beat-quest-trial-check.js`・`player-words-check.js` を通す。
 
-止める時は、公開の PR を取り消す PR を出す(印の4つと、`kokai.py` が替えた検査2本の値が一緒に戻る)。遊んだ人の保存(`mh_*`)は消えない(装備はミハリくん20が、入れても戻しても減らない・増えない事を測ってある)。
+止める時は、公開の PR を取り消す PR を出す(印の4つと、`kokai.py` が替えた検査3本の値が一緒に戻る)。遊んだ人の保存(`mh_*`)は消えない(装備はミハリくん20が、入れても戻しても減らない・増えない事を測ってある)。
 
 ## 5. iPhone で見てもらう時に足す所
 

@@ -32,7 +32,8 @@ const CALLS = {
   //   RESUME(途中で閉じた話の続き・12/27)は、選ぶ所を覚える・最初から始める時だけ、ここで書く。戦いの区切りの分は、持ち物と同じまとめ書きに入れる(下の「話の戦利品」)
   //   USUAL(いつもの成績の覚え書き・12/28 窓口 OK)は、無くても予測の平均の印が出ないだけ。戦いの結果のまとめ書きに入れると、これが書けない時に結果の保存まで止まるので、別に書く。持ち物・経験値・進み具合は書かない(beat-quest-predict-check)
   //   VOLUME(専用の音量・12/28)は、つまみの値だけの1つのキー。持ち物も進み具合も書かない。設定の画面など、ビートクエストの記録を読んでいない所でも替えるので、ここで書く(beat-quest-volume-check)
-  const FREE = [/^storeSet\(BEAT_QUEST_USUAL_KEY, next, false\)/, /^storeSet\(BEAT_QUEST_VOLUME_KEY, now, false\)/, /^storeSet\(BEAT_QUEST_RESUME_KEY, next\)/, /^storeSet\(BEAT_QUEST_PLAY_KEY,/, /^storeSet\(BEAT_QUEST_WIELD_SEE_KEY, BEAT_QUEST_WIELD_SEE\.raw,/, /^storeSet\(BEAT_QUEST_TRAIN_INTRO_KEY,/, /^storeSet\(BEAT_QUEST_TUTORIAL_KEY,/, /^storeSet\(BEAT_QUEST_GUIDE_KEY,/, /^storeSet\(k, null\)/, /^storeSet\(k, v\),/, /^window\.storage\.set\(key, raw, false\)/, /^window\.localStorage\.setItem\(key, raw\)/];
+  //   TRIED_DONE(公開前の記録を捨て終えた印・12/29)は、捨て終えた後に1度だけ書く印。持ち物も進み具合も書かない(beat-quest-tried-drop-check)
+  const FREE = [/^storeSet\(BEAT_QUEST_TRIED_DONE_KEY, \{ v: 1 \}\)/, /^storeSet\(BEAT_QUEST_USUAL_KEY, next, false\)/, /^storeSet\(BEAT_QUEST_VOLUME_KEY, now, false\)/, /^storeSet\(BEAT_QUEST_RESUME_KEY, next\)/, /^storeSet\(BEAT_QUEST_PLAY_KEY,/, /^storeSet\(BEAT_QUEST_WIELD_SEE_KEY, BEAT_QUEST_WIELD_SEE\.raw,/, /^storeSet\(BEAT_QUEST_TRAIN_INTRO_KEY,/, /^storeSet\(BEAT_QUEST_TUTORIAL_KEY,/, /^storeSet\(BEAT_QUEST_GUIDE_KEY,/, /^storeSet\(k, null\)/, /^storeSet\(k, v\),/, /^window\.storage\.set\(key, raw, false\)/, /^window\.localStorage\.setItem\(key, raw\)/];
   for (const f of files) {
     let top = ''; const mine = /^39-beat-quest|^80-screen-rhythm-quest/.test(f);
     code(f).forEach((l, i) => {
