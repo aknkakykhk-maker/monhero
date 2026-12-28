@@ -46,6 +46,7 @@ const INIT = () => {
   // 第1話はクリア済み(初めての人の流れ #10051 は入口を出さずに第1話へ入るので、装備の画面へ行けない)
   if (!localStorage.getItem('mh_beat_quest_story_v2')) localStorage.setItem('mh_beat_quest_story_v2', JSON.stringify({ v: 1, started: [1, 2, 3], cleared: [1, 2, 3] }));
   // 遊び方の案内(mh_beat_quest_tutorial_v2)は全部見たことにする(止め絵に吹き出しを重ねない。案内そのものは beat-quest-tutorial-shots.js で撮る)
+  if (!localStorage.getItem('mh_beat_quest_guide_v1')) put('mh_beat_quest_guide_v1', { v: 1, stop: true }); // 読むだけの案内が、最初の1回の押しを受け取らないように
   if (!localStorage.getItem('mh_beat_quest_tutorial_v2')) localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: ['ep1-pick', 'b1-pick', 'b1-dmg', 'b1-go', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'b3-wear', 'b3-arm', 'b3-go', 'guts-low', 'kill-able', 'next2-spot', 'next2-go', 'next3-spot', 'next3-go', 'map-rec', 'note-hold', 'note-slide', 'note-flick', 'note-sky','ep1-notes','ep1-finish','ep1-guard','ep1-exp','ep2-guts','ep2-order','ep2-map','ep3-techs','drops','gear','element','train','weekly','wpn-drop','gear-slots','gear-sub','tech-wpn','wpn-up','forge'] }));
 };
 // 見本の持ち物: 11品ぜんぶ + かぶり。付け方には、楽器の枠を足す前の形(武器の枠に二刀の鈴)も混ぜて、読み直しで楽器へ寄るのを確かめる
@@ -179,7 +180,7 @@ const SEED_ARMS = (mode) => {
     await page.waitForSelector('[data-rhythm-mode-hub]', { timeout: 30000 }); await closeOverlays();
     await click('[data-rhythm-mode-hub]'); await page.waitForSelector('[data-rhythm-hub]', { timeout: 15000 }); await closeOverlays();
     await click('[data-rhythm-hub-quest]'); await page.waitForSelector('[data-beat-quest]', { timeout: 15000 }); await closeOverlays();
-    await click('[data-beat-quest-gear-open]'); await page.waitForSelector('[data-beat-quest-gear="loadout"]', { timeout: 15000 });
+    await click('[data-beat-quest-gear-open]'); await page.waitForSelector(':is([data-beat-quest-gear=loadout],[data-beat-quest-gear=board])', { timeout: 15000 });
     if (ARMS) {
       const wield = () => page.evaluate(() => JSON.parse(localStorage.getItem('mh_beat_quest_wield_v3')));
       const must = (ok, text) => { if (!ok) { bad++; console.log('  NG ' + text); } };
@@ -200,15 +201,14 @@ const SEED_ARMS = (mode) => {
         must(await page.$('[data-beat-quest-gear="inv"]'), '武器を育てる画面から持ち物へ戻る'); await page.close(); continue;
       }
       await shot(`arms-${ARMS}-01-slots`);
-      must(await page.evaluate((best) => (document.querySelector('[data-beat-quest-ex-band]') || {}).dataset?.beatQuestExBand === best, ARMS === 'one' ? 'base' : 'best'), 'EX の帯');
-      must(await page.evaluate(() => document.querySelectorAll('[data-beat-quest-arm-slot]').length === 4 && !document.querySelector('[data-beat-quest-gear-slot="weapon"],[data-beat-quest-gear-subs]')), '武器は4枠だけ(古い武器の枠は出さない)');
-      await click('[data-beat-quest-arm-slot="0"] button'); await shot(`arms-${ARMS}-02-window`);
+      must(await page.evaluate(() => document.querySelectorAll('[data-beat-quest-gear-slots] [data-beat-quest-board-slot^="arm"]').length === 4 && !document.querySelector('[data-beat-quest-gear-slot="weapon"],[data-beat-quest-gear-subs]')), '武器は4枠だけ(古い武器の枠は出さない)');
+      await click('[data-beat-quest-gear-slots] [data-beat-quest-board-slot="arm0"]'); await page.waitForTimeout(150); await click('[data-beat-quest-board-change]'); await shot(`arms-${ARMS}-02-window`);
       if (ARMS === 'one') { await click('[data-beat-quest-arm-off]'); await shot('arms-one-03-off'); await click('[data-beat-quest-arm-go]'); await page.waitForTimeout(600); must(!((await wield()).Mocchi || [])[0], '外した物が保存に入る'); await shot('arms-one-04-empty'); }
       else {
         await click('[data-beat-quest-arm-candidate="a5"]'); await shot('arms-full-03-compare');
-        await click('[data-beat-quest-arm-reselect]'); await page.waitForTimeout(200); await click('[data-beat-quest-arm-candidate="a8"]'); await page.waitForTimeout(200); must(await page.$('[data-beat-quest-arm-move]'), 'ほかの仲間の武器は、移すと書く'); await shot('arms-full-04-move');
+        await click('[data-beat-quest-arm-candidate="a8"]'); await page.waitForTimeout(200); must(await page.evaluate(() => /から外して付け替える/.test(document.querySelector('[data-beat-quest-board-detail]').innerText)), 'ほかの仲間の武器は、移すと書く'); await shot('arms-full-04-move');
         await click('[data-beat-quest-arm-go]'); await page.waitForTimeout(600); const w = await wield(); must(w.Mocchi[0] === 'a8' && w.Mocchi[1] === 'a2' && !(w.Tiger || [])[0], '移した物が保存に入る ' + JSON.stringify(w)); await shot('arms-full-05-after');
-        await page.evaluate(() => [...document.querySelectorAll('.mhqg-equip-mode button')][1].click()); await page.waitForTimeout(300); must(await page.evaluate(() => !document.querySelector('[data-beat-quest-arm-slot]') && !!document.querySelector('[data-beat-quest-gear-slot="weapon"]')), '今週のボスは今までの枠'); await shot('arms-full-06-weekly');
+        await click('[data-beat-quest-board-act="weekly"]'); await page.waitForTimeout(300); must(await page.evaluate(() => !document.querySelector('[data-beat-quest-board-slot]') && !!document.querySelector('[data-beat-quest-gear-slot="weapon"]')), '今週のボスは今までの枠'); await shot('arms-full-06-weekly');
       }
       await page.close(); continue;
     }

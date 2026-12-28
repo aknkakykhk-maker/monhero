@@ -7520,7 +7520,8 @@ function MonsterHeroGame() {
     if (eventBgmScene) return bgmArrangementWithEventDefault(bgmArrangement, eventBgmScene);
     // ビートクエストの画面は、場面(クエストの画面・地図・戦いの合間)ごとのビートクエストの曲(r1213-005・39-beat-quest.jsx の BEAT_QUEST_BGM)
     //   入口まとめ(RHYTHM_HUB・ビートクエストが開いている端末だけの画面)も、クエストの画面・装備の画面と同じ曲で続ける(r1226-274)
-    if (state === 'RHYTHM_HUB' && typeof BEAT_QUEST_BGM !== 'undefined') return BEAT_QUEST_BGM.home;
+    //   入口から開くステータスで、合体技を見返している間だけは戦いの曲(beatQuestViewScene)
+    if (state === 'RHYTHM_HUB' && typeof BEAT_QUEST_BGM !== 'undefined') return (typeof beatQuestViewScene !== 'undefined' && beatQuestViewScene && BEAT_QUEST_BGM[beatQuestViewScene]) || BEAT_QUEST_BGM.home;
     if (state === 'RHYTHM_QUEST' && typeof beatQuestBgmKey === 'function') { const bq = beatQuestBgmKey(); if (bq) return bq; }
     // 試合の画面の上は、BGMアレンジの「バトル」の曲(閉じたら下の決め方へ戻る)
     if (battleBgmOverlay) return (typeof battleBgmOverlay === 'string' && typeof BGM_TRACK_BY_ID !== 'undefined' && BGM_TRACK_BY_ID[battleBgmOverlay]) ? battleBgmOverlay : (bgmArrangement.battle || DEFAULT_BGM_ARRANGEMENT.battle);

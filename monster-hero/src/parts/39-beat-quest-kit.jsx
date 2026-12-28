@@ -34,7 +34,7 @@ const beatQuestKitTech = (t) => (t ? { name: t.name, say: (t.from === 'arm' ? t.
 const BQK_POWER_AT = Object.freeze([11, 16, 21, 27]); // 威力の目安の区切り(2〜5段)
 const beatQuestPowerStep = (v) => BQK_POWER_AT.filter((x) => v >= x).length + 1;
 const BeatQuestPower = ({ T }) => (!T ? null : T.help ? <span className="bqk-pw help">攻撃しない</span>
-  : <span className="bqk-pw" aria-label={`威力 ${Math.round(T.power)}`}>威力<span className="pips" aria-hidden="true">{[1, 2, 3, 4, 5].map((n) => <i key={n} className={n <= beatQuestPowerStep(T.power) ? 'on' : ''} />)}</span></span>);
+  : <span className="bqk-pw" aria-label={`威力 ${beatQuestPowText(T)}`}>威力<span className="pips" aria-hidden="true">{[1, 2, 3, 4, 5].map((n) => <i key={n} className={n <= beatQuestPowerStep(T.power) ? 'on' : ''} />)}</span></span>);
 // 技の1行(紙の札)。n … 戦いのボタンの番号 / art … 武器の絵(自分の技はモンスターの顔)/ lead … 名前の上の小さい字(武器の名前など)/ stat … 威力とガッツも出す
 const BeatQuestTechStrip = ({ n = 0, slot = '', art = null, lead = '', T, stat = false, className = '', children, ...rest }) => (
   <button type="button" {...rest} className={`bqk-strip${className ? ` ${className}` : ''}`}>

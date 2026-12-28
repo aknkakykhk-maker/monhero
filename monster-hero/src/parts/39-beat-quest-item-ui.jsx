@@ -9,10 +9,10 @@ const beatQuestGearSays = (it, farm) => {
   const aims = [...BQG_NUM_FX, ['tapUp', 'タップ'], ['hateBias', '狙われやすさ']].filter(([k]) => fx[k]); for (const [k, t] of aims) if (!put.has(k)) out.push(bqgFxText(k, fx[k], t));
   if (fx.healUp) out.push(`鈴と笛の回復 +${bqgPct(fx.healUp)}%`);
   else if (pv) { const rest = bqgStatCaption(pv.text).replace(/[-－](?=\d)/g, '−').split('・').filter((x) => { const s = /^(.+?)\s*[+−]\s*\d+(?:\.\d+)?%$/.exec(x); return !s || !aims.some(([, t]) => t === s[1].trim()); }); if (rest.length) out.push(rest.join('・')); }
-  return out.map((x) => x.replace(/([+−])(?=\d)/g, '$1\u2060').replace(' と ', ' と\u00a0')); // 「+」と数の間で折らない
+  return out.map((x) => x.replace(/([+−])(?=\d)/g, '$1\u2060').replace(' と ', ' と\u00a0').replace(/^(\S{2,4}) (?=[+−])/, '$1\u00a0')); // 「+」と数の間で折らない
 };
 // 枠の下に出す、いちばん短い1つ(割合の効果が先。無ければ決まった数)
-const beatQuestGearShort = (it, farm) => { const fx = beatQuestGearFxNow(it, farm), a = BQG_NUM_FX.find(([k]) => fx[k]); return a ? bqgFxText(a[0], fx[a[0]], a[1]).replace('の成績 ', '成績').replace('のダメージ ', ' ') : (beatQuestGearSays(it, farm)[0] || ''); };
+const beatQuestGearShort = (it, farm) => { const fx = beatQuestGearFxNow(it, farm), a = BQG_NUM_FX.find(([k]) => fx[k] > 0); return a ? bqgFxText(a[0], fx[a[0]], a[1]).replace('の成績 ', '成績').replace('のダメージ ', ' ') : (beatQuestGearSays(it, farm)[0] || ''); };
 const BeatQuestItemSheet = ({ title, data, r, art, rank = '', plus = 0, star = 1, lock = false, name, meta, m = null, holder, ops = null, go = null, onClose, children }) => (
   <ModalSheet title={title} onClose={onClose} dataProps={{ 'data-bq-adventure-sheet': 'item', ...data }} footer={<><ModalSheetButton back onClick={onClose}>閉じる</ModalSheetButton>{go}</>}>
     <style>{BEAT_QUEST_ADVENTURE_SHEET_CSS + BQDT_CSS}</style><BeatQuestKitStyle />
