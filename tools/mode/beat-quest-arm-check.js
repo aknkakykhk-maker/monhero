@@ -126,6 +126,25 @@ ok('新しいキーは _v3・前の _v2 のキーに触れない', Z.BEAT_QUEST_
       const x = start(10, s10); x.round = 4; x.queue = [{ who: 'foe', i: 0 }]; const hit = (act) => { const l = Q.beatQuestTurnApply(x, act.idle ? 0 : { rate: 0.8 }, null, act).log.slice(-1)[0]; return l.k === 'foe' && (l.quirk || []).includes('brace'); };
       const by = Q.beatQuestGuardActs(x).map(({ i, t }) => [t, hit({ i, techId: t.id })]); if (hit({ idle: true })) odd.push('何もしないで受け止めた'); if (!by.some(([, h]) => h)) odd.push(`敵の番の守りの技で受け止められない ${by.map(([t]) => t.name).join('・')}`); }
     ok('大技の構え: 後半のボスだけ・大技の番だけ・守りか敵の攻撃の弱体があると受け止めて体勢が崩れる(防御ダウンは別)', !odd.length, odd.join(' / ')); }
+  { // 決め技の来るラウンド(12/28): 戦いの状態を手で作らず、始まりから本当の流れで回す。1ラウンドに1回しか動かないボスで、決め技と構えが出なかった事がある(動いた回数の偶数・奇数で「2回目の番」を見分けていた)
+    const odd = [], pin = (x, low) => { x.members.forEach((m) => { m.hp = m.hpMax; }); x.foe.hp = Math.round(x.foe.hpMax * (low ? 0.2 : 1)); return x; }, isF = (x) => x.queue[0] && x.queue[0].who === 'foe', isBest = (x) => { const t = Q.beatQuestFoeTechNow(x); return { t, best: x.foe.set.best.some((id) => id === t.id || id === t.chartId) }; };
+    for (let no = 1; no <= 10; no++) for (const low of [false, true]) { // low … ライフが3分の1より少ない間(2ラウンドに1回)
+      let x = pin(start(no, setup(no)), low), seen = 0, stance = 0, braced = 0; const guts = () => x.members.forEach((m) => { m.guts = 0; }), tag = `第${no}話${low ? '(終盤)' : ''}`;
+      for (let g = 0, last = 0, say = 0; g < 400 && x.round <= 24 && !x.over; g++) {
+        const nx = Q.beatQuestFoeRound(x); if (say && nx !== say) odd.push(`${tag} ${x.round}ラウンド目 次の敵の番の知らせが ${say} から ${nx} に変わる`); say = isF(x) ? 0 : nx;
+        if (!isF(x)) { guts(); x = pin(turn(x, Q.BEAT_QUEST_REST_ID), low); continue; }
+        const r = x.round, twice = last === r, want = !twice && (r % 4 === 0 || (low && r % 2 === 0)), { t, best } = isBest(x), big = Q.beatQuestQuirkEvery(x, 'charge'), up = Q.beatQuestBraceNow(x); last = r;
+        if (best !== want) odd.push(`${tag} ${r}ラウンド目${twice ? '(2回目)' : ''} 決め技が${best ? '出た' : '出ない'}`);
+        if (up !== (no >= 7 && (want || big))) odd.push(`${tag} ${r}ラウンド目 構えが${up ? '出た' : '出ない'}`);
+        x = turn(x, null, 0.5); const l = x.log.filter((y) => y.k === 'foe').slice(-1)[0]; if (l.tech !== t.name) odd.push(`${tag} ${r}ラウンド目 予告${t.name} 実際${l.tech}`); if ((l.quirk || []).includes('brace')) braced++; x = pin(x, low); seen += best; stance += up; }
+      if (x.round <= 24 || seen < (low ? 12 : 6) || (no >= 7 && stance < seen) || braced) odd.push(`${tag} 24ラウンドで決め技${seen}回 構え${stance}回 受け止め${braced}回`); }
+    { // 敵の番を止めた時: 止めた番は飛ぶだけで、後の決め技のラウンドはずれない。次のラウンドの番を先に止めた時は、来ない番に構えない
+      const go = (x) => pin(turn(x, isF(x) ? null : Q.BEAT_QUEST_REST_ID, 0.5)); let x = pin(start(7, setup(7))), got = []; for (let g = 0; g < 200 && x.round <= 12; g++) { if (x.round === 3 && isF(x)) { x.queue.shift(); if (!x.queue.length) x.queue = [{ who: 'ally', i: 0 }]; continue; } if (isF(x) && isBest(x).best) got.push(x.round); x = go(x); } if (!same(got, [4, 8, 12])) odd.push(`止めた後の決め技 ${got}`);
+      const y = pin(start(7, setup(7))); y.round = 3; y.queue = [{ who: 'ally', i: 0 }]; const a = Q.beatQuestBraceNow(y), b = Q.beatQuestBraceNow({ ...y, foeSkip: 1 }), c = Q.beatQuestBraceNow({ ...y, round: 2, foeSkip: 1 }), d = go({ ...y, foeSkip: 1 }); if (!a || b || !c || d.round !== 4 || d.queue.some((q) => q.who === 'foe') || Q.beatQuestBraceNow(d)) odd.push(`先に止めた番の構え ${a} ${b} ${c} ${d.round}`); }
+    for (const no of [8, 10]) { // ためた大技と決め技が重なった番は、2倍でなく1.3倍(1回で倒れきらない)
+      const v = (round, acts) => { const x = start(no, setup(no)); x.round = round; x.foe.acts = acts; x.members.forEach((m) => { m.hp = m.hpMax = 1e6; }); x.queue = [{ who: 'foe', i: 0 }]; return Q.beatQuestTurnApply(x, { rate: 0.5 }, null).log.slice(-1)[0].v; }, C = Z.BEAT_QUEST_QUIRKS.charge;
+      if (Math.abs(v(4, 2) / v(4, 0) - C.bigBest / C.small) > 0.03 || Math.abs(v(3, 2) / v(3, 0) - C.big / C.small) > 0.03) odd.push(`第${no}話 重なった番 ${v(4, 2) / v(4, 0)} ${v(3, 2) / v(3, 0)}`); }
+    ok('決め技は、本当の流れで4ラウンドごと(終盤は2ラウンドごと)に必ず来る。構えも同じ番に出る。1ラウンドに2回動く敵の2回目には来ない・番を止めてもずれない・ためた番と重なっても2倍にしない', !odd.length, `${odd.length}件 ${odd.slice(0, 6).join(' / ')}`); }
   // 味方だけを助ける技(社長 r1226-272): 体験版の3体の 鈴・笛・扇 と、もちもちガード・大べろガード(手甲・r1226-329)は、敵のライフを減らさない・クリティカルも出ない・効果はかかる。ほかの武器と、ほかの子は、今までどおり敵に当たる
   { const HELP = ['bell', 'flute', 'fan'], odd = [], ally = (sp, form) => { let x = start(3, setup(3, false, [sp, ...['Mocchi', 'Tiger', 'Suezo', 'Golem'].filter((y) => y !== sp)].slice(0, 3))); while (!x.over && !(Q.beatQuestTurnNow(x).who === 'ally' && Q.beatQuestTurnNow(x).i === 0)) x = turn(x, Q.beatQuestTurnNow(x).who === 'ally' ? Q.BEAT_QUEST_REST_ID : null);
       const m = x.members[0], t = Z.beatQuestArmTech({ uid: 'h1', form, rarity: 'L', tier: 3, plus: 5, dup: 1 }, sp); m.wt = { ...m.wt, [t.id]: { ...t, kind: 'pow' } }; m.techs = [t.id, ...m.techs]; m.guts = 100; return { x, t, y: Q.beatQuestTurnApply(x, { ...perfOf(1), crit: true, critForce: 2 }, t.id) }; };
@@ -140,6 +159,8 @@ ok('新しいキーは _v3・前の _v2 のキーに触れない', Z.BEAT_QUEST_
       if (!okNum(x.foe.hp, x.foe.hpMax) || x.members.some((y) => !okNum(y.hp, y.hpMax) || !okNum(y.guts, 100))) { bad.push(`${no}話 ${n}手`); break; } if (no === 1 && x.members[0].hp < 1) bad.push('第1話で倒れた'); }
     if (!x.over) bad.push(`${no}話が終わらない`); x.log = []; if (Q.beatQuestQuirkNotice(x).length !== Q.BEAT_QUEST_STORY_QUIRKS[no].length) bad.push(`${no}話の札`);
   }
+  // 「ためる」の記録は、受け止めなかった時だけ残る(受け止めると「大技の構え」になる)。くじの手だと受け止めてばかりの事があるので、何もしないで受ける戦いも見る
+  for (const no of [8, 10]) { let x = start(no, setup(no)); for (let g = 0; g < 60 && !x.over && x.round <= 4; g++) { x = turn(x, Q.beatQuestTurnNow(x).who === 'ally' ? Q.BEAT_QUEST_REST_ID : null); x.log.slice(-1).forEach((l) => (l.quirk || []).forEach((y) => seen.add(y))); } }
   ok('全10話をくじの手で60戦: 数が壊れず、必ず終わる・第1話は倒れない', !bad.length, bad.slice(0, 4).join(' / ')); ok('癖の出来事が記録に残る(食べた後・にらむ・盗む・こだま・ためる)', ['munch', 'aimWeak', 'steal', 'echo', 'charge'].every((y) => seen.has(y)), [...seen].join());
 }
 
