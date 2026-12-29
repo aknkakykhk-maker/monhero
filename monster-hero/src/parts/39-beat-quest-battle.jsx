@@ -1214,7 +1214,7 @@ const BeatQuestPortRelease = ({ b, log, onDone }) => {
     const timer = setTimeout(finish, 1800);
     return () => clearTimeout(timer);
   }, []);
-  return <div ref={root} className="mhqs mhqs-ally bqp" data-beat-quest-scene="ally" data-port-move="knot" data-port-rescue
+  return <div ref={root} className="mhqs mhqs-ally bqp" data-beat-quest-scene={log.k} data-port-move="knot" data-port-rescue
     style={{ '--release': '1.504s', '--bqp-out': '2550ms', ...beatQuestStoryBattleBgStyle(b) }} onClick={finish}>
     <style>{BEAT_QUEST_PORT_HIT_CSS}</style>
     <div className="shake">

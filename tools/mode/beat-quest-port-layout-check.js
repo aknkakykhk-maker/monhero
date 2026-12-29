@@ -102,7 +102,9 @@ async function measure() {
         if (mode === '救出') b.foe.hp = 1;
         if (mode === '回復') {
           const m = b.members[beatQuestTurnNow(b).i];
-          m.fx = { ...m.fx, healer: true };
+          const bell = beatQuestArmTech({ form: 'bell', uid: 'bell', tier: 2, rarity: 'N', dup: 0, plus: 0 }, m.sp);
+          m.techs = [bell.id];
+          m.wt = { ...m.wt, [bell.id]: bell };
           b.members[0].hp = Math.floor(b.members[0].hpMax / 2);
         }
         if (mode === '封印') { b.round = 2; b.foe.acts = 2; beatQuestPortAfterFoe(b, {}); }
@@ -113,11 +115,11 @@ async function measure() {
         await frame(); await frame();
         for (const a of slot.getAnimations({ subtree: true })) if (a.animationName === 'bqpPop') a.finish();
         const need = ['[data-port-boss="' + ep + '"]', '.bqp-order'];
-        if (mode === '敵の番') need.push('[data-beat-quest-guard-pick]', '.bqp-next.now');
+        if (mode === '敵の番') need.push('[data-beat-quest-guard-pick]', '.bqp-pred.def[data-beat-quest-hurt]');
         else need.push('.bqp-pred', '.bqx-g.full');
         if (mode === 'うたた寝' || mode === 'ひと休み') {
           if (q('.bqp-next') || b.queue.some((u) => u.who === 'foe') || !q('.bqpt-cue')?.innerText.includes(mode)) failures.push(label + ' 敵の休み中の予告');
-        } else need.push('.bqp-next');
+        } else if (mode !== '敵の番') need.push('.bqp-next');
         if (mode === 'ひと休み') need.push('.bqpt-aim', '[data-port-attack="的"]');
         if (mode === '弦') need.push('[data-port-attack="弦"]');
         if (lap) need.push('.bqp-sub .tag + .tag', '.nmf.ln');
@@ -150,7 +152,7 @@ async function measure() {
   const browser = await chromium.launch({ ...(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}) });
   try {
     const { page, errors } = await openQuest(browser);
-    for (const [width, height] of [[320, 568], [375, 667], [390, 844], [844, 390]]) {
+    for (const [width, height] of [[320, 568], [375, 667], [390, 844], [844, 390], [568, 320], [375, 553], [390, 664]]) {
       await page.setViewportSize({ width, height });
       const r = await page.evaluate(measure);
       assert.deepEqual([r.width, r.height], [width, height]);
