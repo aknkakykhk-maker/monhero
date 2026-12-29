@@ -467,6 +467,32 @@ const MSC_CSS = `
   .msc-st{grid-template-columns:30px 1fr 64px 1fr 30px;font-size:12px}
   .msc-hero .big,.msc-cut .word{font-size:46px}
 }
+/* 負けた時は、短い画面でも3つの選択を先に見せる。横は絵と選択を左右に分ける。 */
+@media (max-height:780px){
+  .msc-root[data-msc-phase="lose"]{padding-top:max(10px,env(safe-area-inset-top))}
+  [data-msc-lose] .msc-hero.lose{min-height:clamp(150px,calc(100dvh - 400px),320px)}
+  [data-msc-lose] .msc-hero.lose .big{top:3px;font-size:28px}
+  [data-msc-lose] .msc-hero.lose .sub{top:48px;font-size:12px}
+  [data-msc-lose] .msc-hero.lose .who{bottom:10px;height:52%}
+  [data-msc-lose] .msc-again{gap:4px;padding:6px}
+  [data-msc-lose] .msc-pick{font-size:13px;padding:4px 6px;gap:5px}
+  [data-msc-lose] .msc-pick small{font-size:11px}
+  [data-msc-lose] .msc-pick .n{font-size:17px;padding:4px 6px}
+}
+@media (orientation:portrait) and (max-height:670px){
+  [data-msc-lose] .msc-hero.lose{min-height:clamp(142px,calc(100dvh - 424px),245px)}
+  [data-msc-lose] .msc-talk{align-items:center;padding:4px 6px}
+  [data-msc-lose] .msc-talk img{width:38px;height:38px}
+  [data-msc-lose] .msc-talk p{font-size:11px;line-height:1.35}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .msc-wrap[data-msc-lose]{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,1.2fr);grid-template-rows:1fr auto auto;align-content:center}
+  [data-msc-lose] .msc-hero.lose{min-height:140px;grid-column:1}
+  [data-msc-lose] .msc-again{grid-column:2;grid-row:1/4;justify-content:center}
+  [data-msc-lose] .msc-why,[data-msc-lose] .msc-talk{grid-column:1;padding:4px;font-size:11px}
+  [data-msc-lose] .msc-talk p{font-size:11px}
+  [data-msc-lose] .msc-talk img{width:36px;height:36px}
+}
 `;
 
 // ---- 組み合わせ表(B1)。勝ち上がりの線が段ごとに伸びる。result が 'win' なら決勝の線が優勝まで伸びる ----
@@ -818,12 +844,12 @@ const monsucLoseNote = (log, meName) => {
   return { foe: t.length && t[t.length - 1].name ? String(t[t.length - 1].name) : '', why: monsucLossWhy(log, meName) || '' };
 };
 // ---- 負け(C4)。やり直し(砂時計)か あきらめる ----
-function MonsucCupLose({ suc, s, info, match, note, onRematch, onGiveUp, onSkipAnim }) {
+function MonsucCupLose({ owned = {}, using, suc, s, info, match, note, onRematch, onGiveUp, onSkipAnim }) {
   const o = info.opp || {};
   const b = s.battle || {};
   const left = Math.max(0, mscNum(suc.REMATCH && suc.REMATCH.max, 3) - mscNum(s.rematchUsed));
-  const has = (k) => mscNum(s.items && s.items[k]);
-  const can = (k) => (typeof suc.canRematch === 'function' ? suc.canRematch(s, k) : has(k) > 0 && left > 0);
+  const has = (k) => mscNum(s.items && s.items[k]) + mscNum(owned[k]);
+  const can = (k) => (typeof suc.canRematch === 'function' ? suc.canRematch(s, k, owned) : has(k) > 0 && left > 0);
   const summit = b.kind === 'summit';
   const coach = mscAssistant(s.aid);
   const nt = note || monsucLoseNote(match && match.r ? match.r.log : null, info.meName); // note: 負けたときに控えた中身(開き直しても同じ文を出す)
@@ -840,24 +866,25 @@ function MonsucCupLose({ suc, s, info, match, note, onRematch, onGiveUp, onSkipA
       <div className="msc-again">
         <h3>時をもどして、やり直す?</h3>
         <p>やり直せるのは 1回の育成で{mscNum(suc.REMATCH && suc.REMATCH.max, 3)}回まで・<em>残り {left}/{mscNum(suc.REMATCH && suc.REMATCH.max, 3)}</em></p>
-        <button className="msc-pick sand" data-msc-rematch="sand" disabled={!can('sand')} onClick={() => onRematch('sand')}><img src="images/success/items/hourglass.png" alt=""/><span>時渡りの砂時計で やり直す<small>{can('sand') ? '同じ相手と もう1度' : mscRematchNg(left, has('sand'))}</small></span><b className="n" aria-label={`持っている数 ${has('sand')}`}><small>×</small>{has('sand')}</b></button>
-        <button className="msc-pick rain" data-msc-rematch="rainbow" disabled={!can('rainbow')} onClick={() => onRematch('rainbow')}><img src="images/success/items/hourglass-rainbow.png" alt=""/><span>虹の時渡りの砂時計で 相手を変えて やり直す<small>{!can('rainbow') ? mscRematchNg(left, has('rainbow')) : info.rival ? '同じライバルと もう1度' : 'ちがう相手と 戦える'}</small></span><b className="n" aria-label={`持っている数 ${has('rainbow')}`}><small>×</small>{has('rainbow')}</b></button>
-        <button className="msc-pick quit" data-msc-giveup onClick={onGiveUp}>{summit ? 'あきらめる(ヒーローズファイナルは ここまで)' : info.star >= 2 ? 'あきらめる(準優勝の ごほうびを もらう)' : 'あきらめる'}</button>
+        {!has('sand') && !has('rainbow') ? <p>ビートP交換所かリーグ優勝で手に入ります</p> : null}
+        <button className="msc-pick sand" data-msc-rematch="sand" disabled={using || !can('sand')} onClick={() => onRematch('sand')}><img src="images/success/items/hourglass.png" alt=""/><span>時渡りの砂時計を使う<small>{can('sand') ? '同じ相手と もう1度' : mscRematchNg(left, has('sand'))}</small></span><b className="n" aria-label={`持っている数 ${has('sand')}`}><small>×</small>{has('sand')}</b></button>
+        <button className="msc-pick rain" data-msc-rematch="rainbow" disabled={using || !can('rainbow')} onClick={() => onRematch('rainbow')}><img src="images/success/items/hourglass-rainbow.png" alt=""/><span>虹の時渡りの砂時計を使う<small>{!can('rainbow') ? mscRematchNg(left, has('rainbow')) : info.rival ? '同じライバルと もう1度' : 'ちがう相手と 戦える'}</small></span><b className="n" aria-label={`持っている数 ${has('rainbow')}`}><small>×</small>{has('rainbow')}</b></button>
+        <button className="msc-pick quit" data-msc-giveup disabled={using} onClick={onGiveUp}>{summit ? '使わない（ファイナルはここまで）' : info.star >= 2 ? '使わない（準優勝のごほうびをもらう）' : '使わない'}</button>
       </div>
-      <div className="msc-talk"><img src={mscFace(s.aid, 'sad')} alt=""/><p>{coach ? <b style={{ display: 'block', fontSize: 11, color: '#b45309' }}>{coach.name}</b> : null}「おしかった! {why} もう1回 いく?」</p></div>
+      <div className="msc-talk"><img src={mscFace(s.aid, 'sad')} alt=""/><p>{coach ? <b style={{ display: 'block', fontSize: 11, color: '#b45309' }}>{coach.name}</b> : null}「おしかった! {why} {left && (has('sand') || has('rainbow')) ? 'もう1回 いく?' : '次もがんばろうね'}」</p></div>
     </div>
   );
 }
 
 // 砂時計が押せないわけ(バ-44): やり直しの回数を使い切った/持っていない
-const mscRematchNg = (left, n) => (left <= 0 ? '今回の育成では もう使えない(やり直しは使い切った)' : n <= 0 ? '持っていないので 使えない' : '今は 使えない');
+const mscRematchNg = (left, n) => (left <= 0 ? 'やり直しを3回使い切った' : n <= 0 ? '持っていないので 使えない' : '今は 使えない');
 // ---- 入れ物: 組み合わせ表 → バトルカード → (カットイン) → 試合 → 優勝 / 負け ----
 function MonsucCupShow(props) {
   const { s } = props;
   const b = (s && s.battle) || {};
   return <MonsucCupShowInner key={[s && s.id, s && s.turn, b.kind, b.id, b.round, b.retry, b.again, b.reroll].join('|')} {...props}/>;
 }
-function MonsucCupShowInner({ suc, s, me, settle, onRematch, onNext, onClose, startAt, previewOut, fight, opp, title, autoOnly, onPhase, lost, onLost }) {
+function MonsucCupShowInner({ owned, using, suc, s, me, settle, onRematch, onNext, onClose, startAt, previewOut, fight, opp, title, autoOnly, onPhase, lost, onLost }) {
   const [engine, setEngine] = useState(typeof window !== 'undefined' ? window.ASSISTANT_MASMON_BATTLE || null : null);
   const [failed, setFailed] = useState(false);
   const [phase, setPhase] = useState(lost ? 'lose' : startAt || 'bracket'); // lost = 前に負けたときの控え(開き直しても「やり直す/あきらめる」から続ける)。bracket → card → cutin → match → win / lose
@@ -935,7 +962,7 @@ function MonsucCupShowInner({ suc, s, me, settle, onRematch, onNext, onClose, st
       : <p className="msc-note">{failed ? '試合を読み込めませんでした。もう1度開いてください' : '試合の準備をしています…'}</p>;
   }
   else if (phase === 'win') body = <MonsucCupWin suc={suc} s={s} info={info} match={shown} out={out} onNext={() => onNext && onNext(out)}/>;
-  else if (phase === 'lose') body = <MonsucCupLose suc={suc} s={s} info={info} match={shown} note={lostNote} onRematch={(k) => onRematch && onRematch(k)} onGiveUp={() => { const o = typeof settle === 'function' ? settle(false, (lostNote && lostNote.use) || undefined) : null; if (onNext) onNext(o); }}/>;
+  else if (phase === 'lose') body = <MonsucCupLose owned={owned} using={using} suc={suc} s={s} info={info} match={shown} note={lostNote} onRematch={(k) => onRematch && onRematch(k)} onGiveUp={() => { const o = typeof settle === 'function' ? settle(false, (lostNote && lostNote.use) || undefined) : null; if (onNext) onNext(o); }}/>;
   return (
     <div className="msc-root ambw-root" ref={rootRef} data-msc-root data-msc-phase={phase}>
       <style>{AMBW_CSS}{MSC_CSS}</style>

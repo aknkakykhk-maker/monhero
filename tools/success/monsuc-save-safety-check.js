@@ -43,11 +43,70 @@ const makeSave = (env) => {
   // eslint-disable-next-line no-eval
   const saveStoredValuesOrRollback = eval(`(${cut(CORE, 'async (entries, getValue, setValue) => {', 'const saveTranscendFruitPair').trim().replace(/;$/, '')})`);
   // eslint-disable-next-line no-eval
-  return eval(`${saveSrc}; ({ msxSaveRun, msxClearRun, msxSaveWait, msxStartRunSave, MSX_RUN_GONE_KEY })`);
+  const RELEASE_FLAGS = { monheroSuccess: true };
+  const msxIsObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
+  const navigator = { locks: { request(key, fn) { env.queue = (env.queue || Promise.resolve()).then(fn); return env.queue; } } };
+  const lost = cut(STORE, 'const msxLostKey =', 'const msxNormRun =');
+  const shop = cut(read('56-monsuc-shop.jsx'), 'const MONSUC_SHOP_OFFERS', 'const monsucShopReasonText');
+  return eval(`${lost} ${saveSrc} ${shop}; ({ monsucShopBuy, msxItemTurn, msxSaveRematch, msxLostKey, msxSaveRun, msxClearRun, msxSaveWait, msxStartRunSave, MSX_RUN_GONE_KEY })`);
 };
 const RUN = 'mh_monsuc_run_v1';
 const runOf = (id, turn, sent, extra = {}) => ({ id, startAt: 1000, s: { turn }, beatSent: sent, ...extra });
 
+// 交換は財布・所持数、再戦は所持数・育成が両方書けたときだけ成立する。
+const checkClocks = async () => {
+  const { SUC } = require('./load').load();
+  const meta = 'mh_monsuc_meta_v1';
+  for (const item of ['sand', 'rainbow']) {
+    const e = makeEnv(), a = makeSave(e), b = makeSave(e);
+    e.store.wallet = 2000;
+    e.store[meta] = { v: 1, items: { oil: 2, hourglass: 5 } };
+    const buy = () => a.monsucShopBuy('monsuc_' + item);
+    for (const key of [meta, 'wallet']) {
+      e.failKeys.add(key);
+      ok(!(await buy()).ok && e.store.wallet === 2000 && !e.store[meta].items[item], '交換失敗 ' + key);
+      e.failKeys.clear();
+    }
+    ok((await buy()).ok && e.store.wallet === (item === 'sand' ? 1550 : 800) && e.store[meta].items[item] === 1, '交換と値段 ' + item);
+    const s = { ...SUC.newRun({ id: 'clock', species: 'Mocchi', aid: 'mua' }), turn: 5, battle: { kind: 'debut', round: 0 } };
+    const prev = { id: s.id, rev: 2, s, lost: { key: a.msxLostKey(s) } };
+    e.store[RUN] = clone(prev);
+    const r = SUC.rematch(s, item, e.store[meta].items);
+    const next = { id: s.id, rev: 3, s: r.state };
+    const use = tab => tab.msxSaveRematch(prev, next, item, r.out.useOwned);
+    for (const key of [meta, RUN]) {
+      e.failKeys.add(key);
+      ok(await use(a) === false && e.store[RUN].lost && e.store[meta].items[item] === 1 && !e.store[meta].rematchDebit, '再戦失敗 ' + key);
+      e.failKeys.clear();
+    }
+    let interrupted;
+    const write = e.storeSet;
+    const c = makeSave({ ...e, storeSet: async (k, v) => { const done = await write(k, v); if (v.rematchDebit) interrupted = clone(e.store); return done; } });
+    const results = await Promise.all([use(c), use(c)]);
+    ok(results[0].items[item] === 0 && results[1] === 'stale' && (await use(b)) === 'stale', '二度押しと別の窓');
+    ok(!e.store[RUN].lost && e.store[RUN].s.rematchUsed === 1 && e.store[meta].items.hourglass === 5 && e.store[meta].items.oil === 2, '古い品の保全と消費');
+    const retry = e.store[RUN];
+    e.store[RUN] = clone(prev); e.store[meta].items[item] = 1;
+    const both = await Promise.all([use(a), use(b)]);
+    ok(both.filter(x => x === 'stale').length === 1 && e.store[meta].items[item] === 0 && e.store[RUN].s.rematchUsed === 1, '別の窓で同時に使う');
+    for (const run of [interrupted[RUN], retry]) {
+      e.store[meta] = clone(interrupted[meta]); e.store[RUN] = clone(run);
+      await makeSave(e).msxItemTurn(() => true);
+      ok(!e.store[meta].rematchDebit && e.store[meta].items[item] === (run.lost ? 1 : 0), '途中で閉じて開き直し');
+    }
+    ok(SUC.settle(retry.s, true).state.debutLoss === 0 && SUC.settle(s, false).state.debutLoss === 1, 'デビュー戦の負けの数');
+    s.items[item] = 1; const free = SUC.rematch(s, item, { [item]: 1 });
+    e.store[RUN] = clone(prev); e.store[meta].items[item] = 1;
+    const used = await a.msxSaveRematch(prev, { ...next, s: free.state }, item, free.out.useOwned);
+    ok(used.items[item] === 1 && e.store[RUN].s.items[item] === 0, '優勝分を先に消費');
+    ok(!SUC.canRematch({ ...s, rematchUsed: 3 }, item, { [item]: 1 }), '3回で止める');
+  }
+  for (const kind of ['junior', 'middle', 'pro']) {
+    const s = { ...SUC.newRun({ id: kind, species: 'Mocchi', aid: 'mua' }), battle: { kind, round: 0 } };
+    const won = SUC.settle(s, true).state;
+    ok(won.items.sand === 1 && won.items.rainbow === Number(kind === 'pro') && SUC.settle(s, false).state.items.sand === 0, 'リーグの優勝分 ' + kind);
+  }
+};
 const checkSave = async () => {
   // 100 → 50 → 100: 財布は +100 だけ・保存は 100 のまま
   { const env = makeEnv(); const S = makeSave(env); env.store[RUN] = runOf('r1', 1, 0);
@@ -318,7 +377,7 @@ const checkFull = async () => {
 };
 
 (async () => {
-  await checkSave(); checkResumeText(); await checkRetire(); await checkR200Save(); await checkR200Retire(); await checkFull();
+  await checkClocks(); await checkSave(); checkResumeText(); await checkRetire(); await checkR200Save(); await checkR200Retire(); await checkFull();
   if (fail) { console.log(`モンサクの保存の安全: ${fail} 件の失敗(${pass} 件は通過)`); process.exit(1); }
   console.log(`✓ モンサクの保存の安全: ${pass} 件すべて通過(引退の失敗と再試行・ビートPの二重付与・古い画面・中断直後の再開・育成開始の取引・引退の順・別タブ・端末がいっぱい)`);
 })().catch((e) => { console.error(e); process.exit(1); });
