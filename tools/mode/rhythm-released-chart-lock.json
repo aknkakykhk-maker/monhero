@@ -616,6 +616,16 @@
   "kanon_short/hard": "fd4d7019c2699493",
   "kanon_short/expert": "d70d0b16816589dc",
   "kanon_short/master": "adc4ad4a54311865",
+  "hyouka/easy": "f365338a18ff3fd6",
+  "hyouka/normal": "d421221ae7437011",
+  "hyouka/hard": "52b870d043e269d9",
+  "hyouka/expert": "6674459ea6319e7d",
+  "hyouka/master": "de0c177d696064df",
+  "hyouka_short/easy": "561138b0611ee7ff",
+  "hyouka_short/normal": "5751fa5fd3a0cded",
+  "hyouka_short/hard": "af2e59c1ec81f58d",
+  "hyouka_short/expert": "c6ef71ff16280a69",
+  "hyouka_short/master": "01aef174508dc74f",
   "mf_ichika_mix/hell": "737135b0eda78d00",
   "monster_hero/hell": "5e9db00bf41b8e59",
   "monster_hero_another/hell": "dac7946375245f98",
@@ -738,7 +748,9 @@
   "burning_flower/hell": "a4aa43390a435536",
   "sayonara_no_mae_ni/hell": "00ca16d3c68c1042",
   "kanon/hell": "c3e8de31fbce2b7c",
-  "kanon_short/hell": "9396fe1f4cec231b"
+  "kanon_short/hell": "9396fe1f4cec231b",
+  "hyouka/hell": "6bde9063b38dd6f3",
+  "hyouka_short/hell": "20f668c8b97282a9"
  },
  "history": [
   {
@@ -1994,6 +2006,24 @@
     "kanon_short/master",
     "kanon/hell",
     "kanon_short/hell"
+   ]
+  },
+  {
+   "at": "2026-12-29 19:52",
+   "reason": "未公開の新曲「氷華の幻影」の原曲と短縮版を追加（短縮版の交差位置を点検済み）",
+   "changed": [
+    "hyouka/easy",
+    "hyouka/normal",
+    "hyouka/hard",
+    "hyouka/expert",
+    "hyouka/master",
+    "hyouka_short/easy",
+    "hyouka_short/normal",
+    "hyouka_short/hard",
+    "hyouka_short/expert",
+    "hyouka_short/master",
+    "hyouka/hell",
+    "hyouka_short/hell"
    ]
   }
  ]

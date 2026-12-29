@@ -53,6 +53,7 @@ const BEAT_QUEST_SONG_GRID = Object.freeze({
   rebellion_short: Object.freeze({ bpm: 193.5, zeroMs: 2010.5, endMs: 148000 }),
   glass_crown_short: Object.freeze({ bpm: 138, zeroMs: 382, endMs: 88000 }),
   //   Kanon は速さがゆれるので、伴奏だけの所(2分05秒〜2分22秒)の中の速さと小節の頭で書く
+  hyouka_short: Object.freeze({ bpm: 182.7, zeroMs: 84275, endMs: 108800 }),
   kanon_short: Object.freeze({ bpm: 163.98, zeroMs: 124747, endMs: 149000 }),
   //   モンヒロバトルの戦いの曲(モンヒロビートの曲ではないので BGM の id で鳴らす)。拍は tools/mode/rhythm-audio-tempo-v3.js で測った値
   bq_pro2: Object.freeze({ bpm: 173.86, zeroMs: 1230, endMs: 163000, bgm: 'original_pro_battle_02', name: 'プロ戦闘BGM 2' }),

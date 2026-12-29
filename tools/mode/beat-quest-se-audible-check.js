@@ -30,7 +30,7 @@ const RECORD = () => {
   L.top = async () => { const now = L.ctx.currentTime; for (let i = 0; i < 100 && !(L.blk.length && L.blk[L.blk.length - 1][0] >= now); i++) await new Promise((ok) => setTimeout(ok, 50)); if (!L.blk.length) throw Error('波を録れていない'); return Math.max(0, ...L.blk.filter((x) => x[0] > L.from).map((x) => x[1])); };
 };
 let bad = 0; const must = (ok, text) => { if (!ok) bad++; console.log(`${ok ? 'OK' : 'NG'}: ${text}`); };
-// 画面は1枚ずつ起こす。4枚を同時に起こすと台が詰まり、起動や画面の待ち(60秒)を超える(tools/audio/outlet-dead-launch-check.js と同じ・2026-12-29)。起きた後は、今までどおり同時に進める
+// 画面は1枚ずつ起こす。4枚を同時に起こすと台が詰まり、起動や画面の待ち(60秒)を超える(tools/audio/outlet-dead-launch-check.js と同じ・2026-12-29)。起動後も、遅い回線と演奏の音を測るときは他の場面が終わるのを待つ
 let gate1 = Promise.resolve(); const open = (...a) => { const p = gate1.then(() => openOne(...a)); gate1 = p.catch(() => {}); return p; };
 const openOne = async (browser, slowMs, seedStory) => {
   const asked = [], sent = []; let slow = 0; // 遅くするのは、地図へ入る直前から(起動を待たせない)
@@ -53,13 +53,18 @@ const openOne = async (browser, slowMs, seedStory) => {
   // 出口を流れた波の山を、ずっと控える
   await ev(async () => { const L = window.__out; L.finding = true; Audio_.nvMeter('se'); L.finding = false; if (!L.ready) throw Error('効果音の口が見つからない'); await L.ready; L.clear();
     const o = Audio_.fgPlaySeFile; Audio_.fgPlaySeFile = (s, ...a) => { const t = performance.now(), row = { s, ok: null }, r = o(s, ...a); L.call.push(row); Promise.resolve(r).then((h) => { row.ok = !!h; const ms = Math.round(performance.now() - t); if (h && ms > 250 && /\/se-bq-[hgk]-/.test(s)) L.late.push(`${s} ${ms}ms`); }); return r; }; });
-  // 1手進めて、その場面で流れた波の山を返す
+  // 1手進めて、その場面で流れた波の山を返す。
+  //   画面が場面を用意している間は data-bq-scene-wait が付く。混んだ台では用意だけで9秒を超え、まだ始まっていない場面を測って無音と読み違えた(2026-12-30)。
+  //   秒の決め打ちをやめ、場面が出て終わるまで(印が消えるまで)待つ。場面が出ないまま印が消えたら、今までどおり赤
   const turn = (k) => ev(async (n) => {
-    const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)); for (let i = 0; i < 60 && document.querySelector('[data-bq-scene-wait],[data-beat-quest-scene]'); i++) await wait(100);
+    const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)); const SCENE = '[data-beat-quest-scene]', busy = () => !!document.querySelector(`[data-bq-scene-wait],${SCENE}`), calm = async () => { for (const end = performance.now() + 60000; busy() && performance.now() < end;) await wait(100); if (busy()) throw Error('場面が60秒たっても終わらない'); };
+    await calm();
     const b = BEAT_QUEST_STORE.get().battle; if (!b || b.over) return null; const now = beatQuestTurnNow(b); let techId = null;
     if (now.who === 'ally') { const m = b.members[now.i], T = m.techs.map((id) => beatQuestTechById(m.sp, id, m)).filter((t) => t && beatQuestTechCost(t) <= m.guts && beatQuestTechSort(t) === 'atk'); /* 補助の技には、当たりの音が無い */ techId = T.length ? T[n % T.length].id : null; if (!techId) { await beatQuestTurnRest(); return { who: 'rest', peak: 0 }; } }
     await wait(150); window.__out.clear(); await beatQuestTurnDone({ judgments: { MARVELOUS: 24, GREAT: 6, MISS: 10 }, fullCombo: false, cleared: true, precise: 12 }, { turn: true, techId });
-    let seen = false; for (let i = 0; i < 90; i++) { await wait(100); const on = !!document.querySelector('[data-beat-quest-scene]'); seen = seen || on; if (seen && !on) break; }
+    // 見回りの合間に出て消えた場面も数えられるように、出た瞬間を控える
+    let seen = !!document.querySelector(SCENE); const eye = new MutationObserver(() => { seen = seen || !!document.querySelector(SCENE); }); eye.observe(document.documentElement, { childList: true, subtree: true });
+    for (const end = performance.now() + 9000; !busy() && !seen && performance.now() < end;) await wait(50); await calm(); eye.disconnect();
     const c = window.__out.call; return { who: now.who, peak: await window.__out.top(), seen, note: `場面 ${seen ? 'あり' : 'なし'}・頼んだ音 ${c.length}・鳴らせなかった音 ${c.filter((x) => !x.ok).length}` };
   }, k);
   return { page, ev, wait, gate, modeGate, turn, asked, sent, close: async () => { await page.close(); server.close(); } };
@@ -97,17 +102,22 @@ const both = async (P, name) => {
   };
   const tour = async () => {
     const P = await open(browser, 0, DONE), rows = [], note = async (name, want) => { await P.page.waitForTimeout(350); const g = (await P.gate()).bus; rows.push([name, g, want === 'open' ? g > 0.001 : g < 1e-4]); };
-    const back = () => P.ev(() => { const b = [...document.querySelectorAll('button')].find((x) => x.getClientRects().length && /戻る|クエストへ|入口へ/.test(`${x.innerText} ${x.getAttribute('aria-label') || ''}`)); if (b) b.click(); return !!b; });
+    // 切り替えの絵が残る間のクリックは絵を閉じるだけで、元の画面へ戻らない。
+    const back = async () => {
+      await P.page.waitForSelector('[data-beat-quest-cut]', { state: 'hidden', timeout: 30000 });
+      return P.ev(() => { const b = [...document.querySelectorAll('button')].find((x) => x.getClientRects().length && /戻る|クエストへ|入口へ/.test(`${x.innerText} ${x.getAttribute('aria-label') || ''}`)); if (b) b.click(); return !!b; });
+    };
     const full = (await P.gate()).bus; await note('地図', 'open');
     if (await P.page.$('[data-beat-quest-map-gear]')) { await P.ev(() => document.querySelector('[data-beat-quest-map-gear]').click()); await note('装備', 'open'); await back(); await P.page.waitForTimeout(300); }
     await P.ev(() => window.mhBeatQuestPlayStory('bq_ch1_ep5_start')); await P.wait('[data-event-story]'); await note('お話', 'open');
     for (let i = 0; i < 20 && await P.page.$('[data-event-story]'); i++) { await P.ev(() => { const s = document.querySelector('[data-event-story]'); if (s) ([...s.querySelectorAll('button')].find((x) => /^スキップ/.test(x.innerText.trim())) || s).click(); }); await P.page.waitForTimeout(200); }
     await P.ev(() => beatQuestStoryBegin(5, 2, true)); await P.wait('[data-beat-quest-battle]'); await tough(P); await note('戦い', 'open');
     for (let i = 0; i < 60 && !await P.page.$('[data-rhythm-play-area]'); i++) { await P.ev(() => { document.querySelector('[data-beat-quest-coach] button')?.click(); (document.querySelector('[data-beat-quest-attack]:not([disabled])') || document.querySelector('[data-beat-quest-guard]'))?.click(); }); await P.page.waitForTimeout(200); }
-    await note('演奏', 'shut'); for (let i = 0; i < 160 && await P.page.$('[data-rhythm-play-area]'); i++) { await P.ev(() => document.querySelector('[data-beat-quest-play-gate-next]')?.click()); await P.page.waitForTimeout(150); }
-    await note('演奏から戻った技の場面', 'open'); await P.ev(() => BEAT_QUEST_STORE.update(() => ({ battle: null }))); await P.wait('[data-beat-quest-map]'); await note('戦いを閉じた地図', 'open');
+    await P.wait('[data-rhythm-play-area]'); await note('演奏', 'shut'); for (let i = 0; i < 160 && await P.page.$('[data-rhythm-play-area]'); i++) { await P.ev(() => document.querySelector('[data-beat-quest-play-gate-next]')?.click()); await P.page.waitForTimeout(150); }
+    await P.wait('[data-beat-quest-battle]'); await note('演奏から戻った技の場面', 'open'); await P.ev(() => BEAT_QUEST_STORE.update(() => ({ battle: null }))); await P.wait('[data-beat-quest-map]'); await note('戦いを閉じた地図', 'open');
     await back(); await P.wait('[data-rhythm-hub]'); await note('入口', 'open'); await back(); await P.wait('[data-rhythm-mode-hub]'); await note('モード選び', 'shut');
     await back(); await P.wait('main.mh-home-scene'); await note('HOME', 'open'); const home = rows[rows.length - 1][1], pct = await P.ev(() => Number(JSON.parse(localStorage.getItem('mh_se_volume')))) / 100, quest = pct ** 3; must(pct > 0.4 && rows.every((r) => r[2]) && Math.abs(home - pct ** 3) < 1e-3 && Math.abs(full - quest) < 1e-3 && rows.every((r) => r[0] === 'HOME' || r[1] < 1e-4 || Math.abs(r[1] - quest) < 1e-3), `画面を回る: ${rows.map((r) => `${r[2] ? '' : '★'}${r[0]} ${r[1].toFixed(3)}`).join(' / ')}(目盛り ${Math.round(pct * 100)})`); await P.close();
   };
-  try { await Promise.all([fast(), slow(), story(), tour()]); } catch (e) { bad++; console.log('NG: ' + String((e && e.message) || e).slice(0, 400)); } finally { await browser.close(); console.log(bad ? `NG ${bad}件` : 'すべて OK'); process.exit(bad ? 1 : 0); }
+  // 混んだ台では、起動後も4画面で音の計測が重なると画面の切り替えが遅れる。演奏は単独で確かめる。
+  try { await Promise.all([fast(), story()]); await slow(); await tour(); } catch (e) { bad++; console.log('NG: ' + String((e && e.message) || e).slice(0, 400)); } finally { await browser.close(); console.log(bad ? `NG ${bad}件` : 'すべて OK'); process.exit(bad ? 1 : 0); }
 })();
