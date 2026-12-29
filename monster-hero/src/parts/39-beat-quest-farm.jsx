@@ -16,9 +16,9 @@ const BEAT_QUEST_FARM_DROP = Object.freeze({
   train: Object.freeze({ rate: 1, n: 3, shard: 25, w: Object.freeze({ N: 0, U: 67, R: 30, L: 3 }) }),
 });
 const BEAT_QUEST_FARM_FROM = Object.freeze({ R: 4, L: 7 }); // エピックは第4話から・伝説は第7話から。それより前の分は1つ下のレア度になる
-// ── 保存: mh_beat_quest_farm_v1(新しいキー)。shard … 周回で拾ったかけら / owed … 武器の記録が読めなかった時の、まだ渡していない武器 ──
+// ── 保存: mh_beat_quest_open_farm_v1(新しいキー)。shard … 周回で拾ったかけら / owed … 武器の記録が読めなかった時の、まだ渡していない武器 ──
 //   読めない・この版より新しい時は farmOk が偽。使わず、書かない。知らない項目(raw)は書く時に戻す
-const BEAT_QUEST_FARM_KEY = 'mh_beat_quest_farm_v1';
+const BEAT_QUEST_FARM_KEY = 'mh_beat_quest_open_farm_v1';
 const BEAT_QUEST_FARM_OWED_MAX = 60;
 //   farmWhy … 使えない理由。read = 開き直せば読めるかもしれない(いま読めない・新しい版の記録) / broken = 中身が壊れていて、開き直しても読めない
 const beatQuestFarmState = (raw, readOk = true, broken = false) => {

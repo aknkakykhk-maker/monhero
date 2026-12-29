@@ -27,7 +27,7 @@ const server = http.createServer((req, res) => {
 });
 // 出口へ行く波形を、すき間なく(1024 サンプルごと)書き留める
 const TAP = () => {
-  localStorage.setItem('mh_beat_quest_story_v2', JSON.stringify({ v: 1, started: [1, 2, 3, 4], cleared: [1, 2, 3, 4] })); localStorage.setItem('mh_se_volume', '0'); localStorage.setItem('mh_bgm_volume', '60');
+  localStorage.setItem('mh_beat_quest_open_story_v2', JSON.stringify({ v: 1, started: [1, 2, 3, 4], cleared: [1, 2, 3, 4] })); localStorage.setItem('mh_se_volume', '0'); localStorage.setItem('mh_bgm_volume', '60');
   // 音の出口は1つではないので、曲の出口(__ctx)だけを見る。1つの出口へつながる物は1つにまとめて録る(別々に録ると、無音の物まで平均に混ざる)。
   //   音の側(AudioWorklet)で録るので、台が混んでも録りこぼさない(前は画面の側で録っていて、混むと 2dB ずれた・2026-12-28 ミハリの指摘)
   window.__rows = []; window.__starts = []; window.__tapReady = []; const con = AudioNode.prototype.connect, tops = new Map();
@@ -62,7 +62,7 @@ let gate = Promise.resolve(); const open = (...a) => { const p = gate.then(() =>
 const openOne = async (browser, steady) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }); page.on('pageerror', (e) => must(false, '画面のエラー ' + String((e && e.message) || e).slice(0, 300)));
   await page.route((u) => u.hostname !== 'localhost' && /^https?:$/.test(u.protocol), (r) => (/\/Tone\.js$/.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'text/javascript', body: TONE, headers: { 'access-control-allow-origin': '*' } }) : r.abort()));
-  await page.addInitScript(SEED, { sps: ['Mocchi', 'Tiger', 'Suezo'], book: null }); await page.addInitScript(TAP); await page.addInitScript((v) => { window.__steady = v; }, steady); await page.addInitScript(eventStorySeed());
+  await page.addInitScript(SEED, { sps: ['Mocchi', 'Tiger', 'Suezo'], book: null }); await page.addInitScript(TAP); await page.addInitScript((v) => { window.__steady = v; window.__mhBeatQuestSkipOpening = true; /* 題の画面の曲は beat-quest-title-sound-check.js が見る */ }, steady); await page.addInitScript(eventStorySeed());
   await page.goto(`http://localhost:${server.address().port}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 }); await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 60000 }); await passTitle(page, { timeout: 60000 });
   await page.waitForSelector('main.mh-home-scene', { timeout: 60000 });
   const closeAll = async () => { for (let i = 0; i < 12; i++) { if (!await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => !x.closest('[data-rhythm-hub],[data-beat-quest],[data-rhythm-mode-select]') && x.getClientRects().length && /^(閉じる|とじる|OK|あとで|スキップ)$/.test(x.innerText.trim())); if (b) b.click(); return !!b; })) break; await page.waitForTimeout(200); } };

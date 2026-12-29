@@ -46,8 +46,8 @@ const OLD = { mh_beat_quest_party_v1: '{"members":[{"sp":"Mocchi","exp":1200},{"
 const SEEDS = {
   off: () => {}, fresh: () => {},
   old: (old) => { if (sessionStorage.getItem('mh_check_seeded')) return; for (const [k, v] of Object.entries(old)) localStorage.setItem(k, v); },
-  cleared: () => { if (sessionStorage.getItem('mh_check_seeded')) return; localStorage.setItem('mh_beat_quest_starter_v2', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); localStorage.setItem('mh_beat_quest_story_v2', JSON.stringify({ v: 1, started: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }));
-    localStorage.setItem('mh_beat_quest_weapons_v3', JSON.stringify({ v: 3, items: [{ uid: 'c1', form: 'spear', rarity: 'N', tier: 1, plus: 0, dup: 0 }], keep: [], gifts: [] })); }, // クエストバトルは、武器を1本持つと開く
+  cleared: () => { if (sessionStorage.getItem('mh_check_seeded')) return; localStorage.setItem('mh_beat_quest_open_starter_v2', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); localStorage.setItem('mh_beat_quest_open_story_v2', JSON.stringify({ v: 1, started: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }));
+    localStorage.setItem('mh_beat_quest_open_weapons_v3', JSON.stringify({ v: 3, items: [{ uid: 'c1', form: 'spear', rarity: 'N', tier: 1, plus: 0, dup: 0 }], keep: [], gifts: [] })); }, // クエストバトルは、武器を1本持つと開く
 };
 (async () => {
   let chromium;

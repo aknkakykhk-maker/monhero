@@ -15,11 +15,11 @@ const farm = fs.readFileSync(path.join(__dirname, 'beat-quest-farm-shots.js'), '
 const MORE = ([n, shard, rooms, press, many]) => {
   if (localStorage.getItem('lab-seeded')) return; localStorage.setItem('lab-seeded', '1');
   const put = (k, v) => localStorage.setItem(k, JSON.stringify(v)), all = Array.from({ length: n }, (_, i) => i + 1);
-  put('mh_beat_quest_story_v2', { v: 1, started: all, cleared: all }); put('mh_beat_quest_farm_v1', { v: 1, shard, owed: [], exp: 2400, mats: { stone: 60, skin: 9, grass: 9, note: 5, straw: 20, vane: 8 } });
-  if (many) { const k = 'mh_beat_quest_weapons_v3', w = JSON.parse(localStorage.getItem(k)), f = ['spear', 'sword', 'axe', 'bow', 'bell', 'book', 'katana', 'claw']; for (let i = 0; i < 24; i++) w.items.push({ uid: `m${i}`, form: f[i % 8], rarity: 'NNUR'[i % 4], tier: 1, plus: i % 5, dup: 0 }); put(k, w); }
+  put('mh_beat_quest_open_story_v2', { v: 1, started: all, cleared: all }); put('mh_beat_quest_open_farm_v1', { v: 1, shard, owed: [], exp: 2400, mats: { stone: 60, skin: 9, grass: 9, note: 5, straw: 20, vane: 8 } });
+  if (many) { const k = 'mh_beat_quest_open_weapons_v3', w = JSON.parse(localStorage.getItem(k)), f = ['spear', 'sword', 'axe', 'bow', 'bell', 'book', 'katana', 'claw']; for (let i = 0; i < 24; i++) w.items.push({ uid: `m${i}`, form: f[i % 8], rarity: 'NNUR'[i % 4], tier: 1, plus: i % 5, dup: 0 }); put(k, w); }
   const it = (uid, base, rarity, o = {}) => ({ uid, base, from: 'quest', rarity, ...o });
-  put('mh_beat_quest_weapons_v2', { v: 1, items: [{ uid: 'w1', sp: 'Mocchi', form: 'hammer', rarity: 'R', tier: 1, plus: 2 }] });
-  put('mh_beat_quest_bag_v2', { v: 1, items: [it('g1', 'heavy_shield', 'R', { plus: press ? 1 : 5, insc: [{ id: 'hp', v: 25 }] }), it('g2', 'leather_vest', 'N', { plus: 3 }), it('g3', 'wood_shield', 'N', { insc: [{ id: 'guard', v: 6 }] }), ...(rooms ? ['leather_vest', 'wood_shield', 'heavy_shield', 'leather_vest', 'wood_shield', 'leather_vest', 'wood_shield', 'heavy_shield', 'leather_vest', 'wood_shield'].map((b, i) => it(`r${i}`, b, 'NNNUURNNUL'[i], { plus: i % 4 })) : [])] });
+  put('mh_beat_quest_open_weapons_v2', { v: 1, items: [{ uid: 'w1', sp: 'Mocchi', form: 'hammer', rarity: 'R', tier: 1, plus: 2 }] });
+  put('mh_beat_quest_open_bag_v2', { v: 1, items: [it('g1', 'heavy_shield', 'R', { plus: press ? 1 : 5, insc: [{ id: 'hp', v: 25 }] }), it('g2', 'leather_vest', 'N', { plus: 3 }), it('g3', 'wood_shield', 'N', { insc: [{ id: 'guard', v: 6 }] }), ...(rooms ? ['leather_vest', 'wood_shield', 'heavy_shield', 'leather_vest', 'wood_shield', 'leather_vest', 'wood_shield', 'heavy_shield', 'leather_vest', 'wood_shield'].map((b, i) => it(`r${i}`, b, 'NNNUURNNUL'[i], { plus: i % 4 })) : [])] });
 };
 const TYPES = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.svg': 'image/svg+xml' };
 (async () => {

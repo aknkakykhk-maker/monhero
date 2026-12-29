@@ -114,14 +114,14 @@ const BeatQuestSlotStaleNotice = () => {
 const BEAT_QUEST_SLOT_BUTTON_CSS = `
 [data-beat-quest-slot-open]{position:absolute;z-index:6;min-height:44px;padding:0 8px;border:0;background:none;border-image:url(images/ui/beat-quest-battle/battle-btn.png) 24 fill/10px stretch;color:#fff3d5;font-size:11px;font-weight:900;line-height:1.3;white-space:nowrap}
 [data-beat-quest-slot-open]:active{transform:translateY(2px)}
-/* 第1話より前。モード選びの帯の右にボタンの幅だけ空ける。 */
-[data-mode-v2-grid]:has(>[data-beat-quest-slot-open]){position:relative}
-[data-beat-quest-slot-open=mode]{right:0;top:12px}
-[data-mode-v2-grid]:has(>[data-beat-quest-slot-open]) .mhbh-band{margin-right:88px;align-self:stretch}
-[data-mode-v2-grid]:has(>[data-beat-quest-slot-open]) .mhbh-band .mons{width:39%}
-[data-mode-v2-grid]:has(>[data-beat-quest-slot-open]) .mhbh-band .mons img{width:min(40%,70px);margin-left:-10%}
-[data-mode-v2-grid]:has(>[data-beat-quest-slot-open]) .mhbh-band .txt{left:8px;max-width:52%}
-[data-mode-v2-grid]:has(>[data-beat-quest-slot-open]) .mhbh-band .txt small{font-size:10px}
+/* 第1話の途中でも、冒険に入る前に切り替えられる。 */
+.mhbh-entry:has([data-beat-quest-slot-open=mode]){padding-right:88px}
+.mhbh-entry [data-beat-quest-slot-open=mode]{right:0;top:50%;transform:translateY(-50%)}
+.mhbh-entry:has([data-beat-quest-slot-open=mode]) .kids{display:none}
+@media(max-width:379px){
+ .mhbh-entry:has([data-beat-quest-slot-open=mode]) .mhms-ico{display:none}
+ .mhbh-entry:has([data-beat-quest-slot-open=mode]) .tag{left:72px}
+}
 /* 入口の絵の「遊び方」と同じ高さ。狭い横でも体験版の印と重ねない。 */
 [data-beat-quest-slot-open=hub]{top:8px;right:72px}
 .mhbh-stage:has([data-beat-quest-slot-open]) .bqhow-open.hub{min-width:60px}

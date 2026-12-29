@@ -13,9 +13,11 @@
 
 - `BEAT_QUEST_TRIAL` は真のまま(体験版の形)
 - 切のまま残す印: `BEAT_QUEST_GC_ON`・`BEAT_QUEST_AI_ON`・`BEAT_QUEST_UQ_ON`(4つに入っていない)
-- 公開の道具 `kokai.py` が4つを一度に入れる。**使うのは、枝 `claude/beat-quest-tameshita-kiroku-134` の新しい方**(記録のキーの名前も替える)
+- 公開の道具 `kokai.py` が4つを一度に入れる。**使うのは、枝 `claude/beat-quest-kokai-1229` の新しい方**(記録のキーの名前も替える)
 
 ## 2. 試した記録を消す名簿に足りないキー
+
+(12/29 枝 `claude/beat-quest-kokai-1229` で27個にした。公開の日の手順は [`beat-quest-kokai-junbi-2026-12-29`](../beat-quest-kokai-junbi-2026-12-29/README.md))
 
 枝 `claude/beat-quest-tameshita-kiroku-134` の名簿(`BEAT_QUEST_TRIED_NAMES`)は24個。その後に増えたキーが入っていない。
 

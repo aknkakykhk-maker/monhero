@@ -49,7 +49,7 @@ if (!args.includes('--pick') && !second) {
       put('mh_inherited_unique_level_compensation_v1', true); put('mh_inherited_unique_level_compensation_pending_v1', false); put('mh_first_battle_done_v1', true); put('mh_rhythm_tutorial_seen_v1', true); put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true); });
     for (const s of ['eventStorySeed', 'updateNoticeSeed', 'loginBonusDoneSeed', 'oneTimeNoticeSeed']) await page.addInitScript(seeds[s]());
     // 静かに開くための種は、案内を全部「見た」にする。ここでは案内を見るので、初めの1回だけ空に戻す
-    await page.addInitScript(() => { if (!sessionStorage.getItem('mh_check_seeded')) localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: [] })); sessionStorage.setItem('mh_check_seeded', '1'); });
+    await page.addInitScript(() => { if (!sessionStorage.getItem('mh_check_seeded')) localStorage.setItem('mh_beat_quest_open_tutorial_v2', JSON.stringify({ v: 1, seen: [] })); sessionStorage.setItem('mh_check_seeded', '1'); });
     const questKeys = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/39-beat-quest.jsx'), 'utf8');
     const prefix = questKeys.match(/const BEAT_QUEST_PARTY_KEY = '(mh_beat_quest_(?:open_)?)party_v2'/)[1];
     if (second) await page.addInitScript(({ hasStrong, partner, p }) => {
@@ -112,11 +112,11 @@ if (!args.includes('--pick') && !second) {
       lastId = '';
       if (s.resume) { await press('[data-beat-quest-resume-yes]'); await page.waitForTimeout(500); continue; }
       if (s.scene) { if (EP > 1) await page.evaluate(() => [...document.querySelectorAll('button')].find((x) => x.offsetParent && !x.closest('[data-beat-quest-coach]') && /^次へ/.test((x.innerText || '').trim()))?.click()); await page.waitForTimeout(200); continue; } // 初めての合体技の「編み出した!」は、次へで進む
-      if (s.event) { await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')]; (b.find((x) => /^スキップ/.test(x.textContent.trim())) || b[b.length - 1])?.click(); }); await page.waitForTimeout(150); continue; }
+      if (s.event) { await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')].filter((x) => !x.closest('[data-bq-story-turn]')); (b.find((x) => /^スキップ/.test(x.textContent.trim())) || b[b.length - 1])?.click(); }); await page.waitForTimeout(150); continue; }
       if (s.starter) { await press(`[data-beat-quest-starter-card="${PICK}"]`); await page.waitForTimeout(200); await press('[data-beat-quest-starter-go]'); await page.waitForTimeout(300); continue; }
       if ((s.giftGo || s.wear) && OUT && !got.includes('gift')) { got.push('gift'); await page.waitForTimeout(500); await page.screenshot({ path: path.join(OUT, `${String(++shots).padStart(2, '0')}-gift.png`) }); }
       if (s.giftGo) { await press('[data-beat-quest-gift-go]'); await page.waitForTimeout(300); continue; }
-      if (s.over === 'win' && !s.ended) { if (s.drop) { await press('[data-beat-quest-loot-ready]:not(:has([aria-pressed="true"])) button,[data-beat-quest-loot-take]:enabled'); await page.waitForTimeout(400); continue; } if (RESUME && opened < s.step + 1) { const saved = await page.evaluate(() => !!JSON.parse(localStorage.getItem('mh_beat_quest_resume_v1') || 'null')); if (saved) { opened = s.step + 1; await open(); continue; } } await press('[data-beat-quest-next],[data-beat-quest-result-next]'); await page.waitForTimeout(400); continue; }
+      if (s.over === 'win' && !s.ended) { if (s.drop) { await press('[data-beat-quest-loot-ready]:not(:has([aria-pressed="true"])) button,[data-beat-quest-loot-take]:enabled'); await page.waitForTimeout(400); continue; } if (RESUME && opened < s.step + 1) { const saved = await page.evaluate(() => !!JSON.parse(localStorage.getItem('mh_beat_quest_open_resume_v1') || 'null')); if (saved) { opened = s.step + 1; await open(); continue; } } await press('[data-beat-quest-next],[data-beat-quest-result-next]'); await page.waitForTimeout(400); continue; }
       if (!s.over && (s.go || s.guard || s.fire /* EX の板を開いている間は「攻撃する」が隠れる。待たずに「2体で撃つ」を押すと、案内より先に押してしまう */)) { await settle(); { const n = await look(); if (n.id || n.scene) continue; } }
       if (!s.over && await press('[data-beat-quest-rest]')) { await page.waitForTimeout(400); continue; }
       if (EP > 1 && !s.over && await press('[data-beat-quest-ex-fire]')) { await page.waitForTimeout(400); continue; }

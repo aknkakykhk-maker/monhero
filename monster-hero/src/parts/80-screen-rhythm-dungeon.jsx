@@ -20,11 +20,8 @@ function RhythmDungeonV2PreviewSwitch() {
   const [on, setOn] = React.useState(() => rhythmDungeonV2PreviewOn());
   const set = (v) => { try { if (v) localStorage.setItem(RHYTHM_DUNGEON_V2_PREVIEW_KEY, '1'); else localStorage.removeItem(RHYTHM_DUNGEON_V2_PREVIEW_KEY); } catch (e) { /* 入れられなくても止めない */ } setOn(v); };
   return <div data-rhythm-dungeon-v2-preview className="mt-3 border-t border-violet-400/30 pt-2">
-    <p className="text-[10px] font-bold text-violet-200/90">ダンジョンの違う遊びを見る(公開の前・この端末だけ)。入にしてから潜り始めると、分かれ道・呪いの階・新しい強化が出ます。</p>
-    <div className="mt-2 grid grid-cols-2 gap-2">
-      <button type="button" data-rhythm-dungeon-v2-preview-pick="off" aria-pressed={!on} onClick={() => set(false)} className={`min-h-[44px] rounded-xl text-xs font-black ${!on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`}>切</button>
-      <button type="button" data-rhythm-dungeon-v2-preview-pick="on" aria-pressed={on} onClick={() => set(true)} className={`min-h-[44px] rounded-xl text-xs font-black ${on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`}>入</button>
-    </div></div>;
+    <DebugPreviewSwitch storageKey={RHYTHM_DUNGEON_V2_PREVIEW_KEY} pick="data-rhythm-dungeon-v2-preview-pick" on={on} set={set}/>
+  </div>;
 }
 // 新しい階の数(12/17 社長: 初級3・中級3・上級5・HELL5・各階3曲から選ぶ)。更新が入った時点から(RHYTHM_DUNGEON_SHORT_AT=0・社長 12/17 の変更)。
 //   区切りの前は、デバッグの「新しい階の数を見る」の印(端末だけ)を入れた人だけ。その回は preview の印で記録・ランキングに入れない
@@ -35,11 +32,8 @@ function RhythmDungeonShortPreviewSwitch() {
   const [on, setOn] = React.useState(() => rhythmDungeonShortPreviewOn());
   const set = (v) => { try { if (v) localStorage.setItem(RHYTHM_DUNGEON_SHORT_PREVIEW_KEY, '1'); else localStorage.removeItem(RHYTHM_DUNGEON_SHORT_PREVIEW_KEY); } catch (e) { /* 入れられなくても止めない */ } setOn(v); };
   return <div data-rhythm-dungeon-short-preview className="mt-3 border-t border-violet-400/30 pt-2">
-    <p className="text-[10px] font-bold text-violet-200/90">ダンジョンの新しい階の数を見る(週の区切りの前・この端末だけ)。入にしてから潜り始めると、初級3・中級3・上級5・HELL5階で、各階3曲から選びます(記録とランキングには入りません)。</p>
-    <div className="mt-2 grid grid-cols-2 gap-2">
-      <button type="button" data-rhythm-dungeon-short-preview-pick="off" aria-pressed={!on} onClick={() => set(false)} className={`min-h-[44px] rounded-xl text-xs font-black ${!on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`}>切</button>
-      <button type="button" data-rhythm-dungeon-short-preview-pick="on" aria-pressed={on} onClick={() => set(true)} className={`min-h-[44px] rounded-xl text-xs font-black ${on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`}>入</button>
-    </div></div>;
+    <DebugPreviewSwitch storageKey={RHYTHM_DUNGEON_SHORT_PREVIEW_KEY} pick="data-rhythm-dungeon-short-preview-pick" on={on} set={set}/>
+  </div>;
 }
 // ハクスラの追加(r1211-012)。1つずつ公開の印を持ち、印が偽のあいだはデバッグの「ハクスラの追加を見る」(端末だけ)を入れた人だけに出す
 const RHYTHM_DUNGEON_CODEX_RELEASE = false; // 図鑑(装備の画面のタブ)
@@ -65,31 +59,25 @@ function RhythmDungeonHsPreviewSwitch() {
   const [on, setOn] = React.useState(() => rhythmDungeonHsPreviewOn());
   const set = (v) => { try { if (v) localStorage.setItem(RHYTHM_DUNGEON_HS_PREVIEW_KEY, '1'); else localStorage.removeItem(RHYTHM_DUNGEON_HS_PREVIEW_KEY); } catch (e) { /* 入れられなくても止めない */ } setOn(v); };
   return <div data-rhythm-dungeon-hs-preview className="mt-3 border-t border-violet-400/30 pt-2">
-    <p className="text-[10px] font-bold text-violet-200/90">ダンジョンのハクスラの追加を見る(公開の前・この端末だけ)。入にすると、装備の画面に図鑑が出ます。</p>
-    <div className="mt-2 grid grid-cols-2 gap-2">
-      <button type="button" data-rhythm-dungeon-hs-preview-pick="off" aria-pressed={!on} onClick={() => set(false)} className={`min-h-[44px] rounded-xl text-xs font-black ${!on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`}>切</button>
-      <button type="button" data-rhythm-dungeon-hs-preview-pick="on" aria-pressed={on} onClick={() => set(true)} className={`min-h-[44px] rounded-xl text-xs font-black ${on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`}>入</button>
-    </div></div>;
+    <DebugPreviewSwitch storageKey={RHYTHM_DUNGEON_HS_PREVIEW_KEY} pick="data-rhythm-dungeon-hs-preview-pick" on={on} set={set}/>
+  </div>;
 }
 function RhythmDungeonStoryPreviewSwitch({ onChange }) {
   const [on, setOn] = React.useState(() => rhythmDungeonStoryPreviewOn());
   const set = (v) => { try { if (v) localStorage.setItem(RHYTHM_DUNGEON_STORY_PREVIEW_KEY, '1'); else localStorage.removeItem(RHYTHM_DUNGEON_STORY_PREVIEW_KEY); } catch (e) { /* 入れられなくても止めない */ } setOn(v); onChange && onChange(); };
   return <div data-rhythm-dungeon-story-preview className="mt-3 border-t border-violet-400/30 pt-2">
-    <p className="text-[10px] font-bold text-violet-200/90">ビートダンジョンのお話を見る(公開の前・この端末だけ)。入にすると、HOME に着いたときにお話が届き、ダンジョンの中にひとことの帯が出ます(回想にも並びます)。</p>
-    <div className="mt-2 grid grid-cols-2 gap-2">
-      <button type="button" data-rhythm-dungeon-story-preview-pick="off" aria-pressed={!on} onClick={() => set(false)} className={`min-h-[44px] rounded-xl text-xs font-black ${!on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`}>切</button>
-      <button type="button" data-rhythm-dungeon-story-preview-pick="on" aria-pressed={on} onClick={() => set(true)} className={`min-h-[44px] rounded-xl text-xs font-black ${on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`}>入</button>
-    </div></div>;
+    <DebugPreviewSwitch storageKey={RHYTHM_DUNGEON_STORY_PREVIEW_KEY} pick="data-rhythm-dungeon-story-preview-pick" on={on} set={set}/>
+  </div>;
 }
 function RhythmDungeonPreviewSwitch({ onChange }) {
   const [on, setOn] = React.useState(() => rhythmDungeonPreviewOn());
   const set = (v) => { try { if (v) localStorage.setItem(RHYTHM_DUNGEON_PREVIEW_KEY, '1'); else localStorage.removeItem(RHYTHM_DUNGEON_PREVIEW_KEY); } catch (e) { /* 入れられなくても止めない */ } setOn(v); onChange && onChange(); };
   return <div data-rhythm-dungeon-preview className="mt-3 border-t border-violet-400/30 pt-2">
-    <p className="text-[10px] font-bold text-violet-200/90">ビートダンジョンを見る(公開の前・この端末だけ)。入にするとモード選びに入口が出ます。</p>
-    <div className="mt-2 grid grid-cols-2 gap-2">
-      <button type="button" data-rhythm-dungeon-preview-pick="off" aria-pressed={!on} onClick={() => set(false)} className={`min-h-[44px] rounded-xl text-xs font-black ${!on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`}>切</button>
-      <button type="button" data-rhythm-dungeon-preview-pick="on" aria-pressed={on} onClick={() => set(true)} className={`min-h-[44px] rounded-xl text-xs font-black ${on ? 'bg-violet-700 text-white ring-2 ring-violet-200' : 'bg-slate-800 text-slate-300'}`}>入</button>
-    </div>{!rhythmDungeonV2Released() && <RhythmDungeonV2PreviewSwitch />}{!RHYTHM_DUNGEON_CODEX_RELEASE && <RhythmDungeonHsPreviewSwitch />}{!rhythmDungeonShortOn(Date.now()) && <RhythmDungeonShortPreviewSwitch />}</div>;
+    <DebugPreviewSwitch storageKey={RHYTHM_DUNGEON_PREVIEW_KEY} pick="data-rhythm-dungeon-preview-pick" on={on} set={set}/>
+    {!rhythmDungeonV2Released() && <RhythmDungeonV2PreviewSwitch />}
+    {!RHYTHM_DUNGEON_CODEX_RELEASE && <RhythmDungeonHsPreviewSwitch />}
+    {!rhythmDungeonShortOn(Date.now()) && <RhythmDungeonShortPreviewSwitch />}
+  </div>;
 }
 // モード選びの入口(ダンジョンと無限回廊の2枚・77-screen-rhythm-multi.jsx から呼ぶ)
 // 段の印(追記53・見る印の端末): 段ごとの色と短い字。モード選びの札と段選びで同じ物を使う(無限は ∞)
@@ -326,7 +314,7 @@ const BEAT_GEAR_COMMON = beatGearMakeBag({ gear: BEAT_GEAR_COMMON_KEY, loadout: 
 // ビートクエスト専用の装備の袋(体験版の再開・社長 12/17「ダンジョンの共通の装備はビークエでは使わせない」)。
 //   形は共通の袋と同じ(5枠・素材・図鑑)だが別のキー。ダンジョンの共通の袋(mh_gear_common_*)は読まない・書かない(ダンジョンではそのまま使える)。
 //   前のビートクエストの装備のキー(mh_beat_quest_gear_v1 など)も読まない(消さない・BEAT_QUEST_FRESH_NOTE)
-const BEAT_QUEST_GEAR_BAG_KEYS = Object.freeze({ gear: 'mh_beat_quest_bag_v2', loadout: 'mh_beat_quest_bag_loadout_v2', codex: 'mh_beat_quest_bag_book_v2', armor: BEAT_QUEST_ARMOR_META_KEY });
+const BEAT_QUEST_GEAR_BAG_KEYS = Object.freeze({ gear: 'mh_beat_quest_open_bag_v2', loadout: 'mh_beat_quest_open_bag_loadout_v2', codex: 'mh_beat_quest_open_bag_book_v2', armor: BEAT_QUEST_ARMOR_META_KEY });
 const BEAT_QUEST_GEAR_BAG = beatGearMakeBag(BEAT_QUEST_GEAR_BAG_KEYS, true);
 
 // 保存の窓口。読み書きは1本の列に並べる(同時に書いて片方が消えないように)。読むときは必ず整える

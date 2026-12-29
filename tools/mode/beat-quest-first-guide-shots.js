@@ -38,7 +38,7 @@ fs.mkdirSync(OUT, { recursive: true });
       put('mh_breeder_name', '検査'); put('mh_breeder_icon', 'Mocchi'); put('mh_onboarded', true); put('mh_tutorial_seen_v1', true);
       put('mh_inherited_unique_level_compensation_v1', true); put('mh_inherited_unique_level_compensation_pending_v1', false); put('mh_first_battle_done_v1', true);
       put('mh_rhythm_tutorial_seen_v1', true); put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true);
-      localStorage.setItem('mh_beat_quest_preview_proto', '1'); put('mh_beat_quest_starter_v2', { v: 1, pick: 'Mocchi', joined: [] });
+      localStorage.setItem('mh_beat_quest_preview_proto', '1'); put('mh_beat_quest_open_starter_v2', { v: 1, pick: 'Mocchi', joined: [] });
     });
     for (const s of [seeds.eventStorySeed(), seeds.updateNoticeSeed(), seeds.loginBonusDoneSeed(), seeds.oneTimeNoticeSeed()]) await page.addInitScript(s);
     await page.addInitScript(() => sessionStorage.setItem('mh_check_seeded', '1'));
@@ -72,7 +72,7 @@ fs.mkdirSync(OUT, { recursive: true });
       const now = () => page.evaluate(() => document.querySelector('[data-beat-quest-coach]')?.getAttribute('data-beat-quest-coach') || '');
       const coach = async (want, ms = 6000) => { let id = ''; for (const t0 = Date.now(); Date.now() - t0 < ms;) { id = await now(); if (id === want) break; await page.waitForTimeout(120); } if (id === want && args.includes('--film')) await page.screenshot({ path: path.join(OUT, `flow-${String(++shots).padStart(2, '0')}-${want}.png`) }); return id === want; };
       const gone = async () => { for (let i = 0; i < 25 && (await now()); i++) await page.waitForTimeout(120); return !(await now()); };
-      const text = () => page.evaluate(() => document.querySelector('[data-beat-quest-coach] b')?.textContent || ''), seen = () => page.evaluate(() => JSON.parse(localStorage.getItem('mh_beat_quest_tutorial_v2') || '{"seen":[]}').seen);
+      const text = () => page.evaluate(() => document.querySelector('[data-beat-quest-coach] b')?.textContent || ''), seen = () => page.evaluate(() => JSON.parse(localStorage.getItem('mh_beat_quest_open_tutorial_v2') || '{"seen":[]}').seen);
       const tap = (s) => page.locator(s).first().click({ timeout: 5000 }), pressed = (s) => page.evaluate((q) => document.querySelector(q)?.getAttribute('aria-pressed'), s);
       const TECH = '[data-beat-quest-techs] .bqv-tech:not(.rest)', REST = '[data-beat-quest-rest-pick]';
       // 見えている大きさの外へ、枠・矢印・吹き出しが出ていないか
@@ -81,7 +81,7 @@ fs.mkdirSync(OUT, { recursive: true });
         const [W, H] = SIZES[0]; await page.setViewportSize({ width: H, height: W }); await page.waitForTimeout(500); must(`${name}: 端末を回しても続く`, await coach(id)); await inside(`${name}・回した端末`);
         await page.setViewportSize({ width: W, height: H }); await page.waitForTimeout(400);
         await tap('[data-rhythm-orientation-toggle]'); await page.waitForTimeout(700); must(`${name}: 縦横ボタンで回しても続く`, await coach(id)); await inside(`${name}・ボタンで回した横`); await tap('[data-rhythm-orientation-toggle]'); await page.waitForTimeout(700); await coach(id); };
-      const start = async (sc, left) => { await page.evaluate(() => { localStorage.removeItem('mh_beat_quest_tutorial_v2'); }); await make(sc); if (left) await page.evaluate((keep) => { window.__tut.seen.splice(0, 99, ...keep); }, left); await page.waitForSelector('[data-beat-quest-battle] .bqv-tech'); };
+      const start = async (sc, left) => { await page.evaluate(() => { localStorage.removeItem('mh_beat_quest_open_tutorial_v2'); }); await make(sc); if (left) await page.evaluate((keep) => { window.__tut.seen.splice(0, 99, ...keep); }, left); await page.waitForSelector('[data-beat-quest-battle] .bqv-tech'); };
       if (argOf('--part', args.includes('--video') ? 'v' : '1') === '1') {
         await start('flow', []); must('① 1つ目の技を指す', await coach('b1-pick'), await text()); await inside('①');
         must('最初は何も選ばれていない・決めるボタンは押せない', await page.evaluate(() => !document.querySelector('[data-beat-quest-techs] [aria-pressed="true"]') && !!document.querySelector('[data-beat-quest-attack]:disabled')));
@@ -115,9 +115,9 @@ fs.mkdirSync(OUT, { recursive: true });
         must('違う所を6回押したら、縛りが外れる', (await pressed(REST)) === 'true');
         await start('flow', []); await coach('b1-pick'); await page.evaluate(() => { const e = document.createElement('i'); e.setAttribute('data-beat-quest-turn-lost', ''); e.id = 'lost'; document.body.append(e); }); must('保存できなかった知らせの間は、案内も縛りも出ない', await gone()); await tap(REST); must('その間は、どこでも押せる', (await pressed(REST)) === 'true'); await page.evaluate(() => document.getElementById('lost').remove());
         await start('flow', []); await coach('b1-pick'); await tap('[data-beat-quest-guide-quit]'); await page.waitForSelector('[data-beat-quest-guide-stop]'); await tap('[data-mh-back]:has-text("案内を続ける")'); must('「案内を続ける」で、同じ段へ戻る', await coach('b1-pick'));
-        const before = await page.evaluate(() => JSON.stringify([localStorage.getItem('mh_beat_quest_story_v2'), BEAT_QUEST_STORE.get().battle.run.seed]));
+        const before = await page.evaluate(() => JSON.stringify([localStorage.getItem('mh_beat_quest_open_story_v2'), BEAT_QUEST_STORE.get().battle.run.seed]));
         await tap('[data-beat-quest-guide-quit]'); await tap('[data-beat-quest-guide-stop]'); must('「やめる」で、案内が全部消える', await gone()); await tap(REST); must('やめた後は、どこでも押せる', (await pressed(REST)) === 'true');
-        must('やめても、物語と戦いはそのまま', before === await page.evaluate(() => JSON.stringify([localStorage.getItem('mh_beat_quest_story_v2'), BEAT_QUEST_STORE.get().battle.run.seed]))); must('やめた事が残る', await page.evaluate(() => JSON.parse(localStorage.getItem('mh_beat_quest_guide_v1')).stop === true));
+        must('やめても、物語と戦いはそのまま', before === await page.evaluate(() => JSON.stringify([localStorage.getItem('mh_beat_quest_open_story_v2'), BEAT_QUEST_STORE.get().battle.run.seed]))); must('やめた事が残る', await page.evaluate(() => JSON.parse(localStorage.getItem('mh_beat_quest_open_guide_v1')).stop === true));
         await page.evaluate(() => beatQuestGuideRestart()); await make('usual'); await page.evaluate(() => { beatQuestTutorialCache.seen.length = 0; window.dispatchEvent(new Event('mh-beat-quest-guide')); }); must('また見ると、案内が出る', await page.waitForSelector('[data-beat-quest-coach]', { timeout: 5000 }).then(() => true, () => false));
       }
       if (args.includes('--video')) { // 動く見本: 第1話の始めの段と、槍を装備する段を、読める速さで押していく(お話と演奏は通らない)
@@ -143,7 +143,7 @@ fs.mkdirSync(OUT, { recursive: true });
         const map = sc.startsWith('map') ? Number(sc[3]) : 0;
         if (map) { // 話を終えた所から地図を開いた形(お話と結果の画面は通らない)
           await page.evaluate(async ([no, rec]) => {
-            localStorage.setItem('mh_beat_quest_story_v2', JSON.stringify({ v: 1, started: no > 2 ? [1, 2] : [1], cleared: no > 2 ? [1, 2] : [1] }));
+            localStorage.setItem('mh_beat_quest_open_story_v2', JSON.stringify({ v: 1, started: no > 2 ? [1, 2] : [1], cleared: no > 2 ? [1, 2] : [1] }));
             beatQuestTutorialCache = window.__tut; window.__tut.seen.splice(0, 99, ...BEAT_QUEST_TUTORIAL_STEPS.map((x) => x.id).filter((x) => x !== 'train' && !x.startsWith('next') && !(rec && x === 'map-rec')), 'hub-open');
             await BEAT_QUEST_STORE.update(() => ({ battle: null })); window.dispatchEvent(new Event('mh-beat-quest-story')); window.dispatchEvent(new Event('mh-beat-quest-guide'));
           }, [map, sc.endsWith('rec')]);

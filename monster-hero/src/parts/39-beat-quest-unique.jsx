@@ -1,6 +1,6 @@
 // ── ビートクエスト: ボス専用武器を作る計算(社長 12/24・台帳 r1223-360・400「この10本で進める」。設計 docs/progress/beat-quest-talent-2026-12-24/UNIQUES.md) ──
 // 計算だけ(画面・読み書きは持たない)。10本の表と戦いの効き目は 39-beat-quest-talent.jsx、支払いは 39-beat-quest-auto.jsx の beatQuestCraftPay
-// 保存: 武器の1本(mh_beat_quest_weapons_v3)に項目 uniq:'u_bell' を足すだけ。レア度はエピック固定。強化・重ねる・刻印は、ふつうの武器と同じ
+// 保存: 武器の1本(mh_beat_quest_open_weapons_v3)に項目 uniq:'u_bell' を足すだけ。レア度はエピック固定。強化・重ねる・刻印は、ふつうの武器と同じ
 const BEAT_QUEST_UQ_ON = false; // 公開の印(社長の合図まで切)。切の間は、作る画面に出ず、作れない
 const beatQuestUqOn = () => BEAT_QUEST_UQ_ON === true;
 const BEAT_QUEST_UQ_COST = Object.freeze({ loot: 30, shard: 100 }); // そのボスの素材とかけら

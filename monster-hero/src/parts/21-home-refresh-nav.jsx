@@ -9,14 +9,9 @@ const homeRefreshOn = () => HOME_REFRESH_PUBLIC_RELEASE || HOME_REFRESH_PREVIEW_
 function HomeRefreshPreviewSwitch() {
   const [on, setOn] = useState(() => homeRefreshPreviewSaved());
   const set = (v) => { try { if (v) localStorage.setItem(HOME_REFRESH_PREVIEW_KEY, '1'); else localStorage.removeItem(HOME_REFRESH_PREVIEW_KEY); } catch (_) { /* 入れられなくても止めない */ } setOn(v); };
-  const cls = (sel) => `min-h-[44px] rounded-xl text-[13px] font-black ${sel ? 'bg-emerald-700 text-white ring-2 ring-emerald-200' : 'bg-slate-800 text-slate-300'}`;
   return <section data-debug-home-refresh className="mb-3 rounded-2xl border border-emerald-400/50 bg-emerald-950/25 p-3">
-    <h3 className="text-[13px] font-black text-emerald-100">新しいホームを見る(公開の前・この端末だけ)</h3>
-    <p className="mt-1 text-[11px] font-bold text-emerald-200/90">切り替えたあと、ゲームを開き直すと替わります。いまは「{homeRefreshOn() ? '新しいホーム' : '今までのホーム'}」です。</p>
-    <div className="mt-2 grid grid-cols-2 gap-2">
-      <button type="button" data-home-refresh-preview-pick="off" aria-pressed={!on} onClick={() => set(false)} className={cls(!on)}>今まで</button>
-      <button type="button" data-home-refresh-preview-pick="on" aria-pressed={on} onClick={() => set(true)} className={cls(on)}>新しい</button>
-    </div></section>;
+    <DebugPreviewSwitch storageKey={HOME_REFRESH_PREVIEW_KEY} pick="data-home-refresh-preview-pick" on={on} set={set} detail={homeRefreshOn()?"現在は新しいホームです。":"現在は今までのホームです。"}/>
+  </section>;
 }
 const HOME_REFRESH_NAV_ITEMS = Object.freeze([
   { id: 'manage', label: 'M/B管理', icon: 'images/home-refresh/home/nav-mb.webp' },

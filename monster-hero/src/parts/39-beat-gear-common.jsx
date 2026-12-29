@@ -14,7 +14,7 @@ const BEAT_GEAR_COMMON_MIGRATED_KEY = 'mh_gear_common_migrated_v1';
 // 新しい情報は、ビートクエスト専用の袋(mh_beat_quest_bag_*_v2・80-screen-rhythm-dungeon.jsx)の更新印と一緒に、この1キーだけに控える
 //   (ミハリの指摘 a・12/17: 控えは専用の袋の側に付ける。ダンジョンの共通の袋 mh_gear_common_* は控えを読まない・書かない・投げない)。
 //   段を知らない版が袋を保存し直しても、ここは捨てない
-const BEAT_QUEST_ARMOR_META_KEY = 'mh_beat_quest_bag_armor_v2';
+const BEAT_QUEST_ARMOR_META_KEY = 'mh_beat_quest_open_bag_armor_v2';
 // 写す元(名前は本体の定数と同じ。並びの順で先に読まれても困らないよう、ここでも字で持つ。検査が本体の定数と同じかを見張る)
 const BEAT_GEAR_OLD_KEYS = Object.freeze({
   dGear: 'mh_rhythm_dungeon_gear_v1', dLoadout: 'mh_rhythm_dungeon_loadout_v1', dCodex: 'mh_rhythm_dungeon_collection_v1', dRun: 'mh_rhythm_dungeon_run_v1',
@@ -152,7 +152,7 @@ const beatGearBattleFx = (it) => {
 //   noWeapon … 専用武器を持っているとき(武器の枠の物は効かない)。重ねると足す物は BEAT_QUEST_FX_SUM_KEYS、ほかは付けた物の値。
 //   組(セット)はビートクエスト生まれの物の土台で数える(今の beatQuestGearFx と同じ数字)
 // 物語・修行専用。戦う相手の数字、装備の元の枠・ID、今週のボス・ビートダンジョンは変えない。
-const BEAT_QUEST_STORY_EQUIP_KEY = 'mh_beat_quest_story_equip_v1';
+const BEAT_QUEST_STORY_EQUIP_KEY = 'mh_beat_quest_open_story_equip_v1';
 const beatQuestStoryEquipFamily = (it) => {
   if (!it) return '';
   const base = /^kiki_ribbon_[nurl]$/.test(it.base) ? 'kiki_ribbon' : it.base;

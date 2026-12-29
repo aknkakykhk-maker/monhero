@@ -23,7 +23,7 @@
       "2": "sorashido"
     }
   },
-  "previewTrack": "../../../../tools/art-sources/song-audio/kanon/kanon.mp3",
+  "previewTrack": "../../tools/art-sources/song-audio/kanon/kanon_v2.mp3",
   "fonts": {
     "bold": "letters/serif-bold.otf",
     "regular": "letters/serif.otf"
@@ -568,18 +568,18 @@
     },
     {
       "start": 17.92,
-      "end": 23,
+      "end": 23.32,
       "text": "積もる雪に手をうずめ",
       "position": "center"
     },
     {
-      "start": 23,
-      "end": 28.56,
+      "start": 23.32,
+      "end": 28.8,
       "text": "靡く風に籠る声は",
       "position": "center"
     },
     {
-      "start": 28.56,
+      "start": 28.8,
       "end": 37.91,
       "text": "白銀の闇に沈みゆく……",
       "position": "center"
@@ -746,12 +746,12 @@
     },
     {
       "start": 249.96,
-      "end": 255.82,
+      "end": 256.08,
       "text": "忘れない音色を奏でてくれた",
       "position": "center"
     },
     {
-      "start": 255.82,
+      "start": 256.08,
       "end": 263.96,
       "text": "温かな瞳にうつろう心を",
       "position": "left"

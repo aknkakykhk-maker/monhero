@@ -271,6 +271,13 @@ const sharedHasScroll = (text) => {
 };
 const noScroll = screens.filter(name => {
   if (ABSOLUTE_LAYOUT_SCREENS.includes(name) || OUT_OF_SCOPE_SCREENS(name)) return false;
+  if (name === 'DEBUG_SETTINGS') {
+    // 一覧と検索結果は別々にスクロールする。両方とも実際に使う部品の中を見る。
+    const at = screenStart(name);
+    const hub = sharedComponentSource('DebugHub');
+    return at < 0 || !source.slice(at, at + 9000).includes('<DebugHub historyRef={debugHistory} searchBox={<DebugMenuSearch')
+      || !hub.includes('{searchBox}') || !hasScroll(hub) || !hasScroll(sharedComponentSource('DebugMenuSearch'));
+  }
   if (COMPONENT_OWNED_SCREENS[name]) return false;
   // 画面を切り出すと「gameState の位置から 9000 文字」には呼び出ししか入らないので、
   // 切り出し済みならコンポーネント本体を見る(2026-09-10・STEP 6)。

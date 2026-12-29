@@ -26,9 +26,9 @@ const INIT = ([from, before]) => {
   put('mh_rhythm_tutorial_seen_v1', true); put('mh_rhythm_play_defaults_restored_v1', true); put('mh_rhythm_six_lane_seen_v1', true); put('mh_rhythm_look_intro_seen_v1', true);
   put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true); put('mh_inherited_unique_level_compensation_v1', true);
   put('mh_rhythm_dungeon_intro_seen_v1', true);
-  put('mh_beat_quest_story_v2', { v: 1, started: [1, 2, 3], cleared: [1, 2, 3] });
+  put('mh_beat_quest_open_story_v2', { v: 1, started: [1, 2, 3], cleared: [1, 2, 3] });
   localStorage.setItem('mh_beat_quest_preview_proto', '1');
-  localStorage.setItem('mh_beat_quest_starter_v2', JSON.stringify({ v: 1, pick: 'Kyubi', joined: ['Tiger', 'Suezo'] }));
+  localStorage.setItem('mh_beat_quest_open_starter_v2', JSON.stringify({ v: 1, pick: 'Kyubi', joined: ['Tiger', 'Suezo'] }));
   // 本編の育てた子(変身前の色だけ読む)
   put('mh_masu_mons', [{ id: from, baseId: 'Floriel', name: 'ハナ', createdAt: 1, colors: [], colorsBefore: before }]);
 };

@@ -115,8 +115,8 @@ const check = (name, ok, detail = '') => {
     await page.locator('footer button[aria-label=""]').dispatchEvent('click');
     await page.getByText('DEBUG MENU').first().waitFor({ timeout: 20000 });
     check('デバッグ設定を開ける', true);
-    // DEBUG MENU は節ごとに畳んであるアコーディオン。「⚔️ バトル」を開いてから押す
-    await page.locator('summary').filter({ hasText: '⚔️ バトル' }).first().click();
+    // デバッグ設定の「バトル」を開く
+    await page.locator('[data-category="battle"]').click();
     await page.locator('[data-debug-battle-mode]').dispatchEvent('click');
     // ★2026-09-20 にモード選択の1つ上へ「どのバトルで遊ぶか」の画面が増えた。
     //   デバッグのバトルモードもそこから始まるので、クラシックを選んで1段降りる

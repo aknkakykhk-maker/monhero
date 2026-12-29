@@ -90,11 +90,16 @@ const FAKE_WS = () => {
 };
 
 // 画面の中で、ボタンや入力欄が画面の外へはみ出していないか
+// モード選びにビートクエストの石がある時は、道具の列(data-mode-v2-dock)だけ、下まで送った所で測る(石で1段増えるぶん、送れば見える形。社長 12/27 r1226-227)
 const overflowing = (page, rootSel) => page.evaluate((sel) => {
   const root = document.querySelector(sel);
   if (!root) return ['(画面が見つからない)'];
-  return [...root.querySelectorAll('button,input')].filter((el) => {
-    const r = el.getBoundingClientRect();
+  const dock = root.querySelector('[data-rhythm-mode-hub]') ? root.querySelector('[data-mode-v2-dock]') : null, body = root.querySelector('[data-mode-v2-body]');
+  const box = dock && [body, ...body.querySelectorAll('*')].find((e) => e.contains(dock) && e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY)), was = box ? box.scrollTop : 0;
+  const all = [...root.querySelectorAll('button,input')], end = new Map();
+  if (box) { box.scrollTop = 1e6; for (const el of all) if (dock.contains(el)) end.set(el, el.getBoundingClientRect()); box.scrollTop = was; }
+  return all.filter((el) => {
+    const r = end.get(el) || el.getBoundingClientRect();
     return r.width > 0 && (r.right > window.innerWidth + 1 || r.left < -1 || r.bottom > window.innerHeight + 1);
   }).map((el) => (el.innerText || el.getAttribute('aria-label') || el.tagName).trim().slice(0, 12));
 }, rootSel);
@@ -371,10 +376,10 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
       // 新しい見た目では、画面のいちばん下に下のメニュー(data-home-refresh-nav)がある。その上の端までを空きとして数える
       const nav = [...document.querySelectorAll('[data-home-refresh-nav]')].find((e) => e.getClientRects().length > 0);
       const bottom = (nav ? nav.getBoundingClientRect().top : window.innerHeight) - last.getBoundingClientRect().bottom;
-      return { top: Math.round(top), bottom: Math.round(bottom) };
+      return { top: Math.round(top), bottom: Math.round(bottom), hub: !!document.querySelector('[data-rhythm-mode-hub]') };
     });
     // #10280 は1画面いっぱいに並べる作りなので、上下のあきの差(60px以内)と、下に大きな空きを残さないこと(60px以内)で見る
-    check('立ち絵もコメントもオフのとき、ボタンが縦の真ん中にそろう(上に詰めない)', !!gaps && Math.abs(gaps.top - gaps.bottom) <= 60 && gaps.bottom <= 60, gaps ? `上${gaps.top}px / 下${gaps.bottom}px` : '測れない');
+    check('立ち絵もコメントもオフのとき、ボタンが縦の真ん中にそろう(上に詰めない)', !!gaps && (gaps.hub && gaps.bottom < 0 ? gaps.top <= 60 : Math.abs(gaps.top - gaps.bottom) <= 60) && gaps.bottom <= 60, gaps ? `上${gaps.top}px / 下${gaps.bottom}px` : '測れない');
     await A.locator('[data-rhythm-mode-toggle-art]').click();
     await A.locator('[data-rhythm-mode-toggle-comment]').click();
     check('もう一度オンにすると、絵もコメントも戻る', (await has('[data-mode-v2-hero-stand]')) && (await has('[data-rhythm-mode-assistant-line]')));
