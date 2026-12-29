@@ -87,21 +87,27 @@ const beatQuestSlotRead = async (base, def) => {
   if (raw == null) return def;
   try { return parseStoredOrStash(key, raw); } catch (_) { return def; }
 };
+// 選んだ時に表示した記録と、最後の確認時の記録を同じ保存先で照合する。
+const beatQuestSlotSnapshot = async (n) => {
+  const keys = [...BEAT_QUEST_SLOT_PRIVATE].map((key) => n === 1 && key === BEAT_QUEST_SLOT_PERKS ? BEAT_QUEST_FARM_KEY : beatQuestSlotKey(key, n));
+  return new Map(await Promise.all(keys.map(async (key) => [key, await beatQuestSlotRaw(key)])));
+};
 const beatQuestSlotRows = async () => Promise.all([1, 2, 3].map(async (n) => {
-  const get = async (base) => {
-    const raw = await beatQuestSlotRaw(beatQuestSlotKey(base, n));
+  const snapshot = await beatQuestSlotSnapshot(n);
+  const get = (base) => {
+    const raw = snapshot.get(beatQuestSlotKey(base, n));
     if (raw == null) return null;
     try { return JSON.parse(raw); } catch (_) { return {}; }
   };
-  const [pick, team, progress, played, resume] = await Promise.all([BEAT_QUEST_STARTER_KEY, BEAT_QUEST_PARTY_KEY, BEAT_QUEST_STORY_KEY, BEAT_QUEST_SLOT_PLAYED, BEAT_QUEST_RESUME_KEY].map(get));
-  return { n, used: [pick, team, progress, resume].some((v) => v !== null), starter: beatQuestNormalizeStarter(pick),
+  const [pick, team, progress, played, resume] = [BEAT_QUEST_STARTER_KEY, BEAT_QUEST_PARTY_KEY, BEAT_QUEST_STORY_KEY, BEAT_QUEST_SLOT_PLAYED, BEAT_QUEST_RESUME_KEY].map(get);
+  return { n, snapshot, used: [pick, team, progress, resume].some((v) => v !== null), starter: beatQuestNormalizeStarter(pick),
     party: beatQuestNormalizeParty(team), story: beatQuestStoryNormalize(progress),
     date: Number.isSafeInteger(played) && played > 0 && played <= 8640000000000000 ? played : 0 };
 }));
 
 // 番号を替える前に、共有品を含むまとめ書きを終えたことを確かめる。
 // 削除は名簿の中だけ。空の値も書き出しに含め、復元先の以前の記録と混ざらないようにする。
-const beatQuestSlotChoose = async (n, erase = false) => {
+const beatQuestSlotChoose = async (n, erase = false, snapshot = null) => {
   if (!BEAT_QUEST_SLOTS_ON || !beatQuestOpen() || ![1, 2, 3].includes(n) || !beatQuestSlotCanWrite() || window.storage) return false;
   try {
     const ok = await beatQuestAlone(async () => {
@@ -127,6 +133,10 @@ const beatQuestSlotChoose = async (n, erase = false) => {
       }
       const writes = new Map();
       if (erase) {
+        if (snapshot && [...snapshot].some(([key, value]) => ls.getItem(key) !== value)) {
+          beatQuestSlotStop();
+          return false;
+        }
         const farm = n === 1 && JSON.parse(ls.getItem(BEAT_QUEST_FARM_KEY));
         if (farm && Object.hasOwn(farm, 'perks')) {
           if (farm.v !== 1) return false;

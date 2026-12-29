@@ -31,7 +31,6 @@ module.exports = async ({ boot, base, part, cut }) => {
       cut(part('80-screen-rhythm-quest'), 'const beatQuestStarterSave =', '// 物語の仲間が入る'),
       'this.slot = { beatQuestSlotChoose, beatQuestSlotKey, beatQuestSlotRows, beatQuestSlotReplayMark, beatQuestSlotReplayRead, beatQuestStarterSave, beatQuestSlotWrite, BEAT_QUEST_SLOT };',
     ].join('\n'), z.ctx);
-    z.ctx.localStorage.setItem('mh_beat_quest_preview_proto', '1');
     writes.length = 0;
     await z.BEAT_QUEST_STORE.load();
     assert.equal(z.S().entryRead, expected);
@@ -42,7 +41,69 @@ module.exports = async ({ boot, base, part, cut }) => {
   };
   const data = base(30, 50, { [prefix + 'story_v2']: { v: 1, started: [1], cleared: [1] } });
   const original = { ...data };
-  for (const raw of [null, '壊れた値', '0', '4', '2.5', '"2"']) {
+  // 公開版の名前は固定。追加分以外は、開き直しても元の文字列のまま。
+  assert.equal(prefix, 'mh_beat_quest_open_');
+  const live = new Set([...common, ...individual.filter((s) => !['played_v1', 'replays_v1'].includes(s))].map((s) => prefix + s));
+  assert.equal(live.size, 27);
+  assert.deepEqual(locked.filter((s) => s.startsWith(prefix)).sort(), [...allowed].filter((s) => s.startsWith(prefix)).sort());
+  for (const no of [0, 3, 10]) {
+    const ids = Array.from({ length: no }, (_, i) => i + 1);
+    const d = base(30, 50, {
+      [prefix + 'story_v2']: { v: 1, started: no ? ids : [1], cleared: ids },
+      [prefix + 'wield_v3']: { Mocchi: ['a1', null, null, null] },
+      [prefix + 'resume_v1']: no ? null : { v: 1, at: 'pick' },
+      mh_beat_quest_volume_v1: { v: 1, own: true, se: 32 }, mh_beat_quest_play_v1: { v: 1, fx: 'short' },
+    });
+    if (!no) delete d[prefix + 'starter_v2'];
+    const prior = { ...d };
+    for (let i = 0; i < 3; i++) {
+      const z = await open(d);
+      assert.equal(z.BEAT_QUEST_SLOT, 1);
+      assert.equal(z.S().story.cleared.length, no);
+      assert.deepEqual(d, prior);
+      z.check();
+    }
+  }
+  const both = { ...original };
+  const other = (n) => Object.fromEntries([...individual, 'perks_v1'].map((s) => {
+    const key = prefix + (n === 1 ? '' : 'slot' + n + '_') + s;
+    return [key, both[key]];
+  }));
+  for (const n of [2, 3]) {
+    const keep = n === 2 ? 3 : 2, one = other(1), rest = other(keep);
+    const z = await open(both);
+    assert(await z.beatQuestSlotChoose(n)); z.check();
+    const playing = await open(both);
+    assert(await playing.beatQuestStarterSave(n === 2 ? 'Tiger' : 'Suezo'));
+    assert(await playing.beatQuestSlotReplayMark('bq_ch1_ep1'));
+    assert.deepEqual(other(1), one);
+    assert.deepEqual(other(keep), rest);
+    playing.check();
+  }
+  const sharedKeys = [...common.map((s) => prefix + s), ...fixed];
+  const originalShared = sharedKeys.map((k) => both[k]);
+  for (const n of [2, 3]) {
+    const keep = n === 2 ? 3 : 2, one = other(1), rest = other(keep);
+    const z = await open(both);
+    const rows = await z.beatQuestSlotRows();
+    assert(rows[n - 1].used);
+    assert(await z.beatQuestSlotChoose(n, true, rows[n - 1].snapshot));
+    const check = await open(both);
+    assert(!(await check.beatQuestSlotRows())[n - 1].used);
+    assert.deepEqual(other(1), one);
+    assert.deepEqual(other(keep), rest);
+    assert.deepEqual(sharedKeys.map((k) => both[k]), originalShared);
+    z.check(); check.check();
+  }
+  const concurrent = { ...original };
+  const z = await open(concurrent);
+  const [firstRow] = await z.beatQuestSlotRows();
+  concurrent[prefix + 'party_v2'] += ' ';
+  const editedElsewhere = { ...concurrent };
+  assert.equal(await z.beatQuestSlotChoose(1, true, firstRow.snapshot), false);
+  assert.deepEqual(concurrent, editedElsewhere);
+  z.check();
+  for (const raw of [null, '', '壊れた値', '0', '4', '2.5', '"2"']) {
     const d = raw === null ? {} : { ...original, [pick]: raw };
     const z = await open(d);
     assert.equal(z.BEAT_QUEST_SLOT, 1);

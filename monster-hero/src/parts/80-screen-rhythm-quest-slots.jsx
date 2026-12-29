@@ -63,7 +63,8 @@ const BeatQuestSlotScreen = ({ onClose, onCurrent }) => {
     if (!remove && n === BEAT_QUEST_SLOT) { onClose(); if (onCurrent) onCurrent(); return; }
     setBusy(true);
     try {
-      if (await beatQuestSlotChoose(n, remove)) return;
+      const saved = remove ? rows.find((row) => row.n === n).snapshot : null;
+      if (await beatQuestSlotChoose(n, remove, saved)) return;
     } catch (_) { /* 下で画面に知らせる */ }
     setBusy(false);
     setErase(null);
