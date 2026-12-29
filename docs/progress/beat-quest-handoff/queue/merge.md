@@ -279,8 +279,8 @@
 | codex-1229-5 | コーデックス保存 | claude/codex-bq-slots-20261229 | 6a158a89ed64a361d64c0b62f31c6b9f72e5a1e3 | 2026-12-29 14:38 | 2026-12-30 01:52 | 保留 | [#11292](https://github.com/aknkakykhk-maker/monhero/pull/11292) | 公開後の本流61690a2ccと照合済み。CI全件合格（796本）。窓口の保存点検待ち、マージ・公開なし |
 | success-hourglass-20261230-0015-codex24 | コーデックス24 | claude/codex-success-hourglass | 1fccde6e8d9b228110e4012e0132483745e91841 | 2026-12-30 00:39 | 2026-12-30 02:52 | 保留 | [#11301](https://github.com/aknkakykhk-maker/monhero/pull/11301) | 全13件緑。main 0d04d5ce を含む。見た目・保存の点検OK。窓口がマージ担当。再送・自動マージ停止 |
 | codex-1229-7 | コーデックス氷華 | claude/codex-hyouka-20261229 | edf0cb1efc629e50f2b81686ec5eaaa4b0653f81 | 2026-12-29 18:10 | 2026-12-30 02:07 | 保留 | [#11297](https://github.com/aknkakykhk-maker/monhero/pull/11297) | 検査へ送信済み。0a38bf07以降の音源の照合値4か所に差分があるため、社長指定の手順2でマージ保留 |
-| codex-ci-select-replay | コーデックス25 | claude/codex-ci-select-replay | 047999100734184168a854864e1e287ef553c656 | 2026-12-30 01:07 | 2026-12-30 02:24 | 保留 | [#11302](https://github.com/aknkakykhk-maker/monhero/pull/11302) | 01:49の並行送信の決めでPRを作成。送信停止・自動マージなし。検査とクロードの中身の確認待ち。マージしない |
 | bq-auto-186-codex26 | コーデックス26 | claude/codex-bq-auto-anywhere | 594b831c479fa1774bae26d42ba5b828e35a44cd | 2026-12-30 05:32 | 2026-12-30 06:39 | 処理中 | [#11303](https://github.com/aknkakykhk-maker/monhero/pull/11303) | 修正した検査2本と必須4本に合格。製品は変更なし。最終CI待ち |
+| codex-ci-select-replay | コーデックス25 | claude/codex-ci-select-replay | 7ef1d100f58b06ae1081af7cd9f563e2660808ea | 2026-12-30 01:07 | 2026-12-30 06:44 | 準備済み | [#11302](https://github.com/aknkakykhk-maker/monhero/pull/11302) | 送信前。現在のPRの先端 047999100734184168a854864e1e287ef553c656。窓口のA・B反映。main 1fba8a81、手元の検査成功。01:49の決めで並行送信、窓口の取り込み待ち。 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
