@@ -298,8 +298,8 @@ const RELEASED_MARKERS=Object.freeze({
   burning_flower:'burning-flower-v3',
   sayonara_no_mae_ni:'sayonara-no-mae-ni-v3',
   kanon:'kanon-v3',
-  hyouka:'hyouka-v3',
   kanon_short:'kanon-short-v3',
+  hyouka:'hyouka-v3',
   hyouka_short:'hyouka-short-v3',
 });
 
@@ -429,8 +429,8 @@ const RELEASED_TRACKS=Object.freeze({
   burning_flower:'burning_flower',
   sayonara_no_mae_ni:'sayonara_no_mae_ni',
   kanon:'kanon',
-  hyouka:'hyouka',
   kanon_short:'kanon_short',
+  hyouka:'hyouka',
   hyouka_short:'hyouka_short',
 });
 
