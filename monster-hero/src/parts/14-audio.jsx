@@ -1196,7 +1196,7 @@ const Audio_ = (() => {
   const questSongCut = (track) => { if (!questHit(track)) return 1; const song = questSong(track), room = Math.max(0.65 * Math.pow(10, -8 / 20) * questEven(track), 1 - _gainFromPct(seVolumePct)); return song > room ? room / song : 1; };
   const questSe = () => { const se = _gainFromPct(seVolumePct), track = questMix ? resolveTrack(currentKey) : null; return questHit(track) ? Math.min(se, Math.max(0.75, 1 - questSong(track))) : se; };
   const nvBgmBase = () => (nvVol ? (bgmVolumePct > 0 ? _bgmGain(100) : 0) : _bgmGain(bgmVolumePct));
-  const nvSeBase = () => (nvVol ? (seVolumePct > 0 ? _gainFromPct(100) : 0) : questSe());
+  const nvSeBase = () => (nvVol ? (seVolumePct > 0 ? _gainFromPct(100) : 0) : questMix ? questSe() : _gainFromPct(seVolumePct));
 
   // HTMLAudioElementはiOSの消音スイッチを無視するため使用しない。mp3を取得・デコードし、
   // BGMもジングルもAudioBufferSourceNodeだけで出力する。
@@ -1564,7 +1564,8 @@ const Audio_ = (() => {
   };
   let bgmLowering = false; // fadeToBGM・fadeOutBGM で、いまの曲を下げている途中か
   const applyTrackGain = track => { if (bgmGain) { try { bgmGain.gain.cancelScheduledValues(0); } catch (e) {}
-    bgmGain.gain.value = Math.min(Math.max(1, questEven(track) || 0), nvBgmBase() * safeTrackGain(track) * nvScale('bgm') * sceneGain(track)); } bgmLowering = false; if (questMix) nvApplyBuses(); };
+    const even = questEven(track); // 専用の音量で、戦いの曲をそろえて上げる時だけ、上限がその曲のそろえる分になる
+    bgmGain.gain.value = even > 1 ? Math.min(even, nvBgmBase() * safeTrackGain(track) * sceneGain(track)) : Math.min(1, nvBgmBase() * safeTrackGain(track) * nvScale('bgm') * sceneGain(track)); } bgmLowering = false; if (questMix) nvApplyBuses(); };
   // 鳴っている曲の大きさを、なめらかに決めの大きさへ戻す
   const easeTrackGain = (track, seconds = 0.4) => {
     if (!bgmGain || !audioCtx) return;
@@ -1589,10 +1590,10 @@ const Audio_ = (() => {
     if (bgmVolumePct <= 0) { stopPreview(false); stopOthers(); } else if (before <= 0) { if (enabled && currentKey && !previewKey) playBGM(currentKey); } else if (same && bgmSource && !bgmLowering && !standInLive()) { riseEnd = 0; easeTrackGain(resolveTrack(bgmSoundId), 0.08); }
   };
   const riseTrackGain = (track) => { const sec = questRise; questRise = 0; if (!sec || !bgmGain || !audioCtx) return;
-    applyTrackGain(track); const to = bgmGain.gain.value; try { const at = audioCtx.currentTime; bgmGain.gain.cancelScheduledValues(at); bgmGain.gain.setValueAtTime(0, at); bgmGain.gain.linearRampToValueAtTime(to, at + sec); riseEnd = at + sec; } catch (e) { bgmGain.gain.value = to; } };
+    applyTrackGain(track); const to = bgmGain.gain.value; try { const at = audioCtx.currentTime; bgmGain.gain.cancelScheduledValues(at); bgmGain.gain.value = 0; bgmGain.gain.setValueAtTime(0, at); bgmGain.gain.linearRampToValueAtTime(to, at + sec); riseEnd = at + sec; } catch (e) { bgmGain.gain.value = to; } };
   const settleQuestMix = (seconds = 1.5) => { if (bgmSource && bgmSourceKey && bgmSourceKey === currentKey && !previewSource && !bgmLowering && !standInLive() && !(audioCtx && audioCtx.currentTime < riseEnd)) easeTrackGain(resolveTrack(bgmSourceKey), seconds); };
   // 技を選ぶ画面か(39-beat-quest-battle.jsx)。専用の音量の時だけ、戦いの曲の上限と、音割れを防ぐ下げ方が替わる
-  const setQuestChoosing = (on) => { if (questChoosing === !!on) return; questChoosing = !!on; if (!questMix) return; nvApplyBuses(); riseEnd = 0; /* だんだん大きくしている途中でも、そこから新しい大きさへ */ settleQuestMix(on ? 0.8 : 0.4); };
+  const setQuestChoosing = (on) => { if (questChoosing === !!on) return; questChoosing = !!on; if (!questMix) return; nvApplyBuses(); riseEnd = 0; settleQuestMix(on ? 0.8 : 0.4); }; // riseEnd … だんだん大きくしている途中でも、そこから新しい大きさへ
   const setBgmScene = (scene) => {
     if (bgmScene === (scene || null)) return;
     bgmScene = scene || null;
@@ -3579,7 +3580,7 @@ const Audio_ = (() => {
     enabled,
     ambient: { kind: nvAmb.kind, clockOnClockBus: !!nvAmb.clockOnClockBus },
   });
-  return { readOutletLog, outletSnap, healBeforeRhythm, outletMade: () => ctxRebuildCount, prepareQuestClip, keepQuestClips, dropQuestParts, hasQuestClip, isQuestPartKept, isQuestNetFull: () => questNet >= QUEST_NET_MAX, questClipStart: (id) => { const c = questClips.get(id); return c && c.buffer ? c.startSec : null; }, questWholeSong: () => (questWhole ? questWhole.url : null), setBgmScene, setQuestChoosing, setQuestMix, settleQuestMix, quietTapDb, setAmbientUnder, primeBGM, releaseSE, playSeFileAt, nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, openFilmSong, prepareFilmSong, dropFilmBytes, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, uiBusSeList: () => [...UI_BUS_SE], setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  return { readOutletLog, outletSnap, healBeforeRhythm, outletMade: () => ctxRebuildCount, prepareQuestClip, keepQuestClips, dropQuestParts, hasQuestClip, isQuestPartKept, isQuestNetFull: () => questNet >= QUEST_NET_MAX, questClipStart: (id) => { const c = questClips.get(id); return c && c.buffer ? c.startSec : null; }, questWholeSong: () => (questWhole ? questWhole.url : null), setBgmScene, setQuestChoosing, setQuestMix, settleQuestMix, quietTapDb, setAmbientUnder, primeBGM, releaseSE, playSeFileAt, nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, openFilmSong, prepareFilmSong, dropFilmBytes, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, soundingBgmKey: () => (bgmSource ? bgmSoundId : null), previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, uiBusSeList: () => [...UI_BUS_SE], setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();
 
 // 押したボタンの種類(Audio_.uiTap に渡す名前)。画面ごとに書かず、ここ1か所で見分ける。

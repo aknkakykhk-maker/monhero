@@ -128,10 +128,11 @@ const outside = async (browser) => {
   await P.page.close();
 };
 const walk = async (browser) => {
-  const P = await open(browser, true), db = (g) => 20 * Math.log10(Math.max(1e-5, g)); await P.page.evaluate(() => { Audio_.setBgmVolume(38); window.__w = []; setInterval(() => { const k = Audio_.currentBgmKey(); window.__w.push([performance.now(), k, Audio_.novelOutLevels().node.bgm]); }, 30); });
+  const P = await open(browser, true), db = (g) => 20 * Math.log10(Math.max(1e-5, g)); await P.page.evaluate(() => { Audio_.setBgmVolume(38); window.__w = []; setInterval(() => { const k = Audio_.currentBgmKey(); window.__w.push([performance.now(), k, Audio_.novelOutLevels().node.bgm, Audio_.soundingBgmKey ? Audio_.soundingBgmKey() : k]); }, 30); });
   const at = async (name, go, sel, to, key) => { await P.page.evaluate(() => { window.__w.length = window.__rows.length = 0; }); await go(); await P.page.waitForSelector(sel, { timeout: 60000 }); await P.page.waitForTimeout(4200); await P.closeAll(); await steady(P, key);
-    const w = await P.page.evaluate(() => window.__w), end = w[w.length - 1], jump = Math.max(0, ...w.slice(1).map((x, i) => (x[1] === w[i][1] && x[0] - w[i][0] < 60 && w[i][2] > 0.002 ? Math.min(...w.slice(i + 1, i + 3).map((y) => y[2])) - w[i][2] : 0)));
+    const w = await P.page.evaluate(() => window.__w), end = w[w.length - 1], jump = Math.max(0, ...w.slice(1).map((x, i) => (x[3] && x[3] === w[i][3] && x[0] - w[i][0] < 60 && w[i][2] > 0.002 ? Math.min(...w.slice(i + 1, i + 3).map((y) => y[2])) - w[i][2] : 0)));
     must(Math.abs(db(end[2]) - to) < 0.3 && (!key || end[1] === key), `⑧ ${name}: 曲の口 ${db(end[2]).toFixed(1)}dB(決め ${to.toFixed(1)}dB・${end[1]})`); return { w, end: end[2], jump }; };
+  // 「同じ曲」は、実際に鳴っている曲で見る。頼んだ曲(currentBgmKey)は、前の曲を小さくしている間にもう次の曲へ替わるので、次の曲の鳴り始めを跳ねと数えてしまう(2026-12-29)
   // 1回だけの値は数えない(曲を鳴らし始める時に、口へ入れた行き先の値が、予約が効く前の一瞬だけ読める。まだ鳴っていない)
   const back = () => P.page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.getClientRects().length && /戻る|クエストへ|入口へ/.test(`${x.innerText} ${x.getAttribute('aria-label') || ''}`)); if (b) b.click(); });
   const full = old(38), into = async () => { await P.click('[data-home-fac="rhythm"]'); await P.page.waitForSelector('[data-rhythm-mode-hub]', { timeout: 60000 }); await P.closeAll(); await P.page.waitForTimeout(1500); }; await into();
