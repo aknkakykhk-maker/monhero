@@ -3198,8 +3198,6 @@ const RHYTHM_MODE_SELECT_CSS = `
    フリーマッチだけ縦に2段分(顔は説明の下の広い所)。札の間は 12px(社長 12/15「全体的に縦に余裕を」)。印の無い端末は左の真ん中にダンジョン・無限回廊の2枚を上下に半分ずつ。横の画面は今のまま */
 @media (orientation:portrait){
 [data-rhythm-mode-grid]{grid-template-areas:"solo free" "dg free" "en free" "rank priv";grid-template-rows:auto;row-gap:12px;margin-bottom:8px}
-[data-rhythm-mode-grid]:has(> [data-rhythm-mode-hub]){grid-template-areas:"q q" "solo free" "dg free" "en free" "rank priv"}
-[data-rhythm-mode-grid] > [data-rhythm-mode-hub]{grid-area:q}
 [data-rhythm-mode-grid] > [data-rhythm-mode-solo]{grid-area:solo}
 [data-rhythm-mode-grid] > [data-rhythm-multi-free]{grid-area:free}
 [data-rhythm-mode-grid] > [data-rhythm-mode-dungeon]{grid-area:dg!important}
@@ -4761,7 +4759,7 @@ const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビートのモード選びの�
   [data-rhythm-mode-select] [data-mode-v2-body]{container-type:inline-size}
   [data-rhythm-mode-select] [data-mode-v2-board]{min-height:100%;padding:6px 12px calc(6px + var(--mh-sa-bottom,0px));gap:5px}
   [data-rhythm-mode-select] [data-mode-v2-grid]{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);grid-template-areas:"solo multi" "solo challenge";gap:5px 10px}
-  [data-rhythm-mode-select] [data-mode-v2-grid]:has(>[data-rhythm-mode-hub]){grid-template-areas:"hub hub" "solo multi" "solo challenge"}
+  [data-rhythm-mode-select] [data-mode-v2-grid]:has(>[data-rhythm-mode-hub]){grid-template-areas:"solo hub" "solo multi" "solo challenge"}
   [data-rhythm-mode-select] [data-mode-v2-grid]>[data-rhythm-mode-hub]{grid-area:hub}
   [data-rhythm-mode-select] [data-mode-v2-solo-stage]{grid-area:solo;min-height:149px;padding-top:87px}
   [data-rhythm-mode-select] [data-mode-v2-solo-stage]:has([data-mode-v2-hero-visitors]){padding-top:112px}
@@ -4777,7 +4775,7 @@ const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビートのモード選びの�
   [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-body]{container-type:inline-size}
   [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-board]{min-height:100%;padding:6px 12px calc(6px + var(--mh-sa-bottom,0px));gap:5px}
   [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-grid]{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);grid-template-areas:"solo multi" "solo challenge";gap:5px 10px}
-  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-grid]:has(>[data-rhythm-mode-hub]){grid-template-areas:"hub hub" "solo multi" "solo challenge"}
+  [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-grid]:has(>[data-rhythm-mode-hub]){grid-template-areas:"solo hub" "solo multi" "solo challenge"}
   [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-grid]>[data-rhythm-mode-hub]{grid-area:hub}
   [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-solo-stage]{grid-area:solo;min-height:149px;padding-top:87px}
   [data-mh-view-rotation="true"] [data-rhythm-mode-select] [data-mode-v2-solo-stage]:has([data-mode-v2-hero-visitors]){padding-top:112px}
@@ -5857,8 +5855,6 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
               </section>
             )}
             <div data-mode-v2-grid data-rhythm-mode-grid={ms.multi ? '1' : undefined} className={`grid gap-2 ${ms.multi ? 'grid-cols-2' : 'grid-cols-1'}`}>
-              {/* ビートクエスト(見る印の端末だけ・本体が onHub を渡す): ボタンの並びの先頭(社長 12/13)。印が無い端末は今の並びのまま */}
-              {ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? <RhythmBeatHubTile onHub={ms.onHub} /> : null}
               {/* ソロ: いつもの曲えらびへ */}
               <div data-mode-v2-solo-stage>
                 {homeRefreshOn() ? (
@@ -5906,6 +5902,8 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                   </div>
                 )}
               </div>
+              {/* ビートクエスト(印が入っている端末だけ・本体が onHub を渡す): ソロライブのすぐ下(社長 12/27 r1226-227)。印が無い端末は今の並びのまま */}
+              {ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? <RhythmBeatHubTile onHub={ms.onHub} /> : null}
               {ms.multi && <section data-mode-v2-group="multi" aria-label="みんなで遊ぶ">
                 <h2>みんなで遊ぶ</h2>
                 {/* マルチ: フリーマッチ(だれとでも)。ベテランは無くした(2026-10-03・ユーザー指示) */}

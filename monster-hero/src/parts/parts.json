@@ -877,6 +877,10 @@
       "role": "ビートクエストの「遊び方」(r1226-344): 項目の表 BEAT_QUEST_HOWTO・窓 BeatQuestHowtoWindow・入口と戦いの画面の頭の札 BeatQuestHowtoButton。数字は計算の側の値から作る"
     },
     {
+      "file": "39-beat-quest-title.jsx",
+      "role": "ビートクエストの題の画面と旅の絵 BeatQuestTitle(社長 12/27 r1226-226〜229)。1枚のキャンバスに時刻だけで描く(bqTitleDraw・bqTripDraw)。出す・閉じるは 39-beat-quest-starter.jsx の BeatQuestOpeningHost"
+    },
+    {
       "file": "39-beat-quest-starter.jsx",
       "role": "ビートクエストの最初の相棒(社長 12/14): 第1話の途中で30種から選ぶ画面 BeatQuestStarterPick・第2話第3話で入る仲間の決まり・3体そろうまでの戦いに出る隊と敵を弱くする倍率・新しいキー mh_beat_quest_starter_v1 の正規化・台本の出し分け・デバッグの「ビートクエストのセーブを消す」"
     },

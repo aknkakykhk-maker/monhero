@@ -481,8 +481,9 @@ ${G}.mhms-card .mhms-ico::before{background:#ffe9b0!important}${rfbTopSeal(G, 46
 ${G}.mhms-card>span>b{color:#fff!important;font-style:normal!important;font-size:17px!important;line-height:1.15!important;white-space:nowrap;${RFB_CARVE}}
 ${G}.mhms-card small{color:#ece5ff!important;font-size:11px!important;font-weight:700!important;line-height:1.25!important;white-space:nowrap;text-shadow:0 1px 2px #000c}
 /* 字が大きく出る端末では、円い印を縮めて題(フリーマッチ・プライベート)に幅を譲る。字がふつうなら縮まない(2026-12-27)。
-   4つの印がそろって縮むように、どの板の題にも、長い2つの題と同じ幅を取らせる(b::after・見えない) */
-@media(orientation:portrait){${G}.mhms-card{display:grid!important;grid-template-columns:minmax(26px,var(--ico,46px)) minmax(max-content,1fr);align-content:center;align-items:center!important}${G}.mhms-card>.mhms-ico{width:100%!important;height:auto!important;aspect-ratio:1}${G}.mhms-card>[data-rhythm-free-people]{grid-column:1/-1;width:0!important;min-width:100%!important}${G}.mhms-card>span>b::after{content:"フリーマッチ\\A プライベート";display:block;height:0;overflow:hidden;white-space:pre;visibility:hidden}}
+   4つの印がそろって縮むように、どの板の題にも、長い2つの題と同じ幅を取らせる(b::after・見えない)。
+   ビートクエストの横いっぱいの石(.mhbh-stone)は除く(字の幅に余裕があり、右の3体と横に並べる) */
+@media(orientation:portrait){${G}.mhms-card:where(:not(.mhbh-stone)){display:grid!important;grid-template-columns:minmax(26px,var(--ico,46px)) minmax(max-content,1fr);align-content:center;align-items:center!important}${G}.mhms-card:where(:not(.mhbh-stone))>.mhms-ico{width:100%!important;height:auto!important;aspect-ratio:1}${G}.mhms-card:where(:not(.mhbh-stone))>[data-rhythm-free-people]{grid-column:1/-1;width:0!important;min-width:100%!important}${G}.mhms-card:where(:not(.mhbh-stone))>span>b::after{content:"フリーマッチ\\A プライベート";display:block;height:0;overflow:hidden;white-space:pre;visibility:hidden}}
 /* いる人の行(顔と名前)。名前は 12px。縦320 は、人数の印が題にかからないよう上を空ける */
 ${G}[data-rhythm-free-people] [data-rhythm-beat-visitor-name]{font-size:12px!important;line-height:14px!important;color:#fff!important}${G}[data-rhythm-free-people]>small{color:#d9d0f6!important;font-size:10px!important}
 /* 待っている人数の印。札の角を切る形を、印の所だけ上へ広げる */
@@ -530,8 +531,10 @@ ${T} [data-rhythm-mode-session]{white-space:nowrap!important;flex-wrap:nowrap!im
 @media(orientation:portrait) and (min-height:661px) and (max-width:384px){${rfbTopSeal(G, 40, 24)}${G}.mhms-card{column-gap:7px!important}${G}.mhms-card>span>b{font-size:16px!important}}
 /* 横: セッションと道具の列を右の列へ入れる。左は絵と助手のひとこと */
 ${refreshBeatLand(`${TL}[data-mode-v2-board]{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:6px 10px!important;align-content:stretch;min-height:100%}
-${TL}[data-mode-v2-board]>*{grid-column:1/-1;order:-1}${TL}[data-mode-v2-board]>[data-mode-v2-grid]{display:contents!important}${TL}[data-rhythm-mode-hub]{grid-column:1/-1}
+${TL}[data-mode-v2-board]>*{grid-column:1/-1;order:-1}${TL}[data-mode-v2-board]>[data-mode-v2-grid]{display:contents!important}
 ${TL}[data-mode-v2-solo-stage]{grid-area:auto/1/span 4/auto!important}${TL}[data-mode-v2-solo-stage]>[data-rhythm-mode-solo]{display:flex!important;flex:1 1 auto;flex-direction:column}${TL}.mhbr-stage{flex:1 1 76px;height:auto;min-height:76px}${TL}.mhbr-entry-line{flex:none;width:100%}${TL}[data-mode-v2-group]{grid-template-rows:auto 1fr;align-content:stretch!important}${rfbOf(TL, ['[data-mode-v2-group]', '[data-rhythm-mode-session]', '[data-mode-v2-dock]'])}{grid-area:auto/2/auto/auto!important;order:0}
+/* ビートクエストの石がある時(社長 12/27): 右の列が1段増えるので、見出しを外して詰める。左の列は道具の列の上まで(ひとことが、送らずに見える) */
+${TL}[data-mode-v2-board]:has([data-rhythm-mode-hub]) [data-mode-v2-group]>h2{display:none!important}${TL}[data-mode-v2-board]:has([data-rhythm-mode-hub]) [data-mode-v2-group]{grid-template-rows:1fr!important}${rfbTopVisit(`${TL}[data-mode-v2-board]:has([data-rhythm-mode-hub])`, '')}${TL}.mhbh-entry[data-mode-v2-group]{margin-top:5px!important}
 ${TL}[data-mode-v2-dock]{align-self:end;padding-top:0!important;margin:0!important}${TL}[data-rhythm-mode-session]{margin:0!important}
 ${GL}.mhms-card{min-height:62px!important}
 ${TL}[data-mode-v2-board]:has([data-rhythm-free-people]) [data-mode-v2-group]>h2{display:none!important}${TL}[data-mode-v2-board]:has([data-rhythm-free-people]) [data-mode-v2-group]{grid-template-rows:1fr!important}${TL}[data-mode-v2-board]:has([data-rhythm-free-people]) [data-rhythm-multi-free]>[data-rhythm-multi-lobby-count]{top:-4px!important}${TL}[data-mode-v2-group] [data-rhythm-multi-free].mhms-card:has([data-rhythm-free-people]){padding-top:10px!important;row-gap:3px!important}`)}
