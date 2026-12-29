@@ -169,6 +169,7 @@ const Audio_ = (() => {
   const AUDIO_CACHE_KEYS = {
 // <audio-cache-keys>
     "audio/bgm-4u-hitasura.mp3": "f4fb42472438",
+    "audio/bgm-a-world-yet-to-sing.mp3": "0753971e73e9",
     "audio/bgm-against-my-own-shadow.mp3": "b43d691d4773",
     "audio/bgm-almagest.mp3": "38b066f6627f",
     "audio/bgm-altar-world-tree-short.mp3": "45860ac8bd1d",
