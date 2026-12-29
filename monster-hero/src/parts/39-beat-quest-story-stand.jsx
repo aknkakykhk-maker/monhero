@@ -7,11 +7,14 @@
 //   台本の行の big … 画面いっぱいの見せ場(39-beat-quest-story-big.jsx)
 //   台本の行の cut:'slide' … その行に入る時、幕が横へ流れて場面が替わる
 // 絵は今ある物だけ。みゅあは全身(表情つき)、王様は胸から上(下の窓で胸元が隠れるように下へ寄せる)
+// 助手の服は、顔(AssistantFace)と同じ決め方: 台本の行の服(outfit。話し手が「助手id@服」になる)→ お話の服 → ふだんの服。遊ぶ人の着替えには従わない(社長 r1226-426)
+const beatQuestStandBody = (id, e, worn) => { const wear = worn || assistantWornOutfitName(assistantById(id)), art = wear && ASSISTANT_FULLBODY_ART[`${id}:${wear}`]; return art ? assistantFullBodyImageOf(art, e) : (worn && storyAssistantArtOf(id, worn)) || assistantFullBodyImageOf(id, e); };
+const beatQuestStandWear = (who) => String(who || '').split('@').slice(1).find((f) => Object.prototype.hasOwnProperty.call(STORY_OUTFIT_DIRS, f)) || '';
 const BEAT_QUEST_STAND_ART = Object.freeze({
   npc_king: Object.freeze({ side: 'r', src: () => (assistantById('npc_king') || {}).image || '' }),
-  mua: Object.freeze({ side: 'l', src: (e) => assistantFullBodyImageOf('mua', e) }),
-  kiki: Object.freeze({ side: 'g', src: (e) => assistantFullBodyImageOf('kiki', e) }),
-  atsu: Object.freeze({ side: 'g', src: (e) => assistantFullBodyImageOf('atsu', e) }),
+  mua: Object.freeze({ side: 'l', src: (e, w) => beatQuestStandBody('mua', e, w) }),
+  kiki: Object.freeze({ side: 'g', src: (e, w) => beatQuestStandBody('kiki', e, w) }),
+  atsu: Object.freeze({ side: 'g', src: (e, w) => beatQuestStandBody('atsu', e, w) }),
   shirase: Object.freeze({ side: 'g', src: () => 'images/story-guests/shirase_full.webp' }),
   kuroba: Object.freeze({ side: 'g', src: () => 'images/story-guests/kuroba_full.webp' }),
   mochimaru: Object.freeze({ side: 'g', bell: true, src: () => 'images/monsters/mocchi.png' }), // 首の鈴で、相棒のモッチーと見分ける
@@ -48,7 +51,7 @@ const beatQuestStandFill = (rows, no) => {
     if (l.stand === 'auto') { hand = false; left = ''; right = ''; }
     if (Array.isArray(l.stand)) { hand = true; const stand = l.stand.flatMap(real); return { ...l, stand }; }
     if (hand || no > 10 || !game || l.memory) return l;
-    if (l.who && Object.prototype.hasOwnProperty.call(BEAT_QUEST_STAND_ART, l.who)) { if (l.who === 'mua') left = 'mua'; else if (!fig) right = l.who; }
+    const who = storyBaseWho(l.who); if (who && Object.prototype.hasOwnProperty.call(BEAT_QUEST_STAND_ART, who)) { if (who === 'mua') left = 'mua'; else if (!fig) right = who; }
     return { ...l, stand: [left, right].filter(Boolean) };
   });
 };
@@ -151,13 +154,13 @@ const BEAT_QUEST_STORY_SW_CSS = '[data-event-story]{--bq-sw:min(28rem,max(20rem,
 const BeatQuestStoryStand = (p) => { const wide = useBeatQuestWideView(); return <>{wide ? <ViewCss>{BEAT_QUEST_STORY_SW_CSS}</ViewCss> : null}{p.port ? <BeatQuestPortStand {...p} /> : <BeatQuestStoryStandBody {...p} />}</>; };
 const BeatQuestStoryStandBody = ({ script, step, onEnd }) => {
   const wide = useBeatQuestWideView(); // 横画面(縦横ボタンで回した横も)
-  const line = script[step] || {}, ids = beatQuestStandAt(script, step), mood = (id) => { for (let i = step; i >= 0; i--) if (script[i] && script[i].who === id) return script[i].e || 'normal'; return 'normal'; };
+  const line = script[step] || {}, ids = beatQuestStandAt(script, step), said = (id) => { for (let i = step; i >= 0; i--) if (script[i] && storyBaseWho(script[i].who) === id) return script[i]; return {}; };
   if (beatQuestBigOf(line) && ids.length) return <><ViewCss>{BEAT_QUEST_STAND_CSS}</ViewCss><BeatQuestStoryBig key={`big${step}`} script={script} step={step} ids={ids} onEnd={onEnd} /></>; // 画面いっぱいの見せ場(39-beat-quest-story-big.jsx)
   const roll = Array.isArray(line.roll) ? line.roll : null; const sheet = script[step - 1] && script[step - 1].big ? <ViewCss>{BEAT_QUEST_SHEET_BACK_CSS}</ViewCss> : null; if (!ids.length && !line.cut && !roll && !line.act) return sheet; // だれも立たない行でも、窓は戻す
   const hops = beatQuestHopsOf(line), act = beatQuestActOf(line) || {}; // 跳ねる順と動き(39-beat-quest-story-act.jsx)
   return (<>
     <ViewCss>{BEAT_QUEST_STAND_CSS}</ViewCss>{sheet}
-    {ids.length ? <div data-bq-stand={ids.length} data-wide={wide ? '' : undefined} data-mons={ids.every((id) => /^(mon|foe):/.test(id)) ? '' : undefined} data-joy={line.joy ? '' : undefined} aria-hidden="true">{ids.map((id) => { if (id.startsWith('foe:')) { const f = beatQuestStandFoe(id); return f ? <span key={id} className={`mon foe${f.tint ? ` ${f.tint}` : ''}`}><img src={f.src} alt="" draggable={false} /></span> : null; } if (id.startsWith('mon:')) { const sp = id.slice(4), m = (BEAT_QUEST_STORE.get().party.members || []).find((x) => !x.from && x.sp === sp) || { sp }, hop = hops.indexOf(sp), move = act.sp === sp ? act.kind : ''; return <span key={hop >= 0 || move ? `${id}${step}` : id} className="mon" data-hop={hop >= 0 ? '' : undefined} data-dash={move === 'dash' ? '' : undefined} data-back={move === 'back' ? '' : undefined} style={hop >= 0 ? { '--hop': hop } : undefined}><BeatQuestBody m={m} size={360} className="art" /></span>; } const a = BEAT_QUEST_STAND_ART[id], now = line.who === id; return <span key={id} className={`${a.side}${now ? ' now' : line.who ? ' off' : ''}`}><img src={a.src(mood(id))} alt="" draggable={false} />{a.bell ? <i className="bell" /> : null}{a.beard ? <svg className="beard" viewBox="0 0 100 60" aria-hidden="true"><path d="M50 14C42 2 20 2 4 20c14-4 20 2 24 8 2 16 12 28 22 30 10-2 20-14 22-30 4-6 10-12 24-8C80 2 58 2 50 14Z" fill="#fffdf4" stroke="#8c7a62" strokeWidth="2.5" strokeLinejoin="round" /><path d="M50 14v10M38 30c2 8 5 14 9 19M62 30c-2 8-5 14-9 19" fill="none" stroke="#c9bda6" strokeWidth="2" strokeLinecap="round" /></svg> : null}</span>; })}</div> : null}
+    {ids.length ? <div data-bq-stand={ids.length} data-wide={wide ? '' : undefined} data-mons={ids.every((id) => /^(mon|foe):/.test(id)) ? '' : undefined} data-joy={line.joy ? '' : undefined} aria-hidden="true">{ids.map((id) => { if (id.startsWith('foe:')) { const f = beatQuestStandFoe(id); return f ? <span key={id} className={`mon foe${f.tint ? ` ${f.tint}` : ''}`}><img src={f.src} alt="" draggable={false} /></span> : null; } if (id.startsWith('mon:')) { const sp = id.slice(4), m = (BEAT_QUEST_STORE.get().party.members || []).find((x) => !x.from && x.sp === sp) || { sp }, hop = hops.indexOf(sp), move = act.sp === sp ? act.kind : ''; return <span key={hop >= 0 || move ? `${id}${step}` : id} className="mon" data-hop={hop >= 0 ? '' : undefined} data-dash={move === 'dash' ? '' : undefined} data-back={move === 'back' ? '' : undefined} style={hop >= 0 ? { '--hop': hop } : undefined}><BeatQuestBody m={m} size={360} className="art" /></span>; } const a = BEAT_QUEST_STAND_ART[id], now = storyBaseWho(line.who) === id, last = said(id); return <span key={id} className={`${a.side}${now ? ' now' : line.who ? ' off' : ''}`}><img src={a.src(last.e || 'normal', beatQuestStandWear(last.who))} alt="" draggable={false} />{a.bell ? <i className="bell" /> : null}{a.beard ? <svg className="beard" viewBox="0 0 100 60" aria-hidden="true"><path d="M50 14C42 2 20 2 4 20c14-4 20 2 24 8 2 16 12 28 22 30 10-2 20-14 22-30 4-6 10-12 24-8C80 2 58 2 50 14Z" fill="#fffdf4" stroke="#8c7a62" strokeWidth="2.5" strokeLinejoin="round" /><path d="M50 14v10M38 30c2 8 5 14 9 19M62 30c-2 8-5 14-9 19" fill="none" stroke="#c9bda6" strokeWidth="2" strokeLinecap="round" /></svg> : null}</span>; })}</div> : null}
     {hops.length || act.kind ? <ViewCss>{BEAT_QUEST_ACT_CSS}</ViewCss> : null}<BeatQuestStoryAct script={script} step={step} wide={wide} />
     {roll ? <BeatQuestCastRoll roll={roll} wide={wide} /> : null}
     {line.cut === 'slide' ? <i key={`cut${step}`} data-bq-cut aria-hidden="true" /> : null}

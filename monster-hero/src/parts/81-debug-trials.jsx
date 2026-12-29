@@ -166,6 +166,7 @@ function DebugTrialsPanel({ onChange, bare = false }) {
                 </button>
                 <p className="mt-1 text-[10px] font-bold text-slate-300">第10話クリア後に港町へ。再読み込みで切。</p>
               </div> : null}
+              {on && trial.id === 'beat_quest_preview' && typeof BeatQuestResetButton === 'function' && <div data-debug-beat-quest-reset className="mt-2 grid"><BeatQuestResetButton label="ビートクエストを最初からやり直す" /></div>}
             </div>
           );
         })}
