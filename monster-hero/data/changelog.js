@@ -40,6 +40,21 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: '2026-12-30 03:05', type:'content', group:'rhythm', status:'new',
+    title: 'モンヒロビートに新曲「氷華の幻影」を追加しました',
+    image: 'images/song-art/hyouka.jpg?v=f7c01820b529',
+    items: [
+      '「氷華の幻影 ～Bouquet of Resolve～」の原曲（5分11秒）と short ver.（1分52秒）を、ビートP500でまとめて買えます。',
+      '曲選びでジャケットを押し、「歌詞カード」を開いてみてください。2本の指で広げると、細かな文字も大きく読めます。',
+      'クリスマス特別編「光の輪に花が咲くまで」の第11話でも、挿入歌として流れます。',
+      '【原曲】レベルは EASY Lv.8 ／ NORMAL Lv.9 ／ HARD Lv.15 ／ EXPERT Lv.23 ／ MASTER Lv.31 ／ HELL Lv.44 ／ SINGULARITY Lv.55 です。',
+      '【原曲】ノーツ数は 523 ／ 604 ／ 820 ／ 980 ／ 1120 ／ 1169 ／ 1169 です。',
+      '【short ver.】レベルは EASY Lv.8 ／ NORMAL Lv.10 ／ HARD Lv.14 ／ EXPERT Lv.22 ／ MASTER Lv.30 ／ HELL Lv.37 ／ SINGULARITY Lv.45 です。',
+      '【short ver.】ノーツ数は 192 ／ 224 ／ 298 ／ 353 ／ 407 ／ 423 ／ 423 です。',
+    ],
+    assistantNotice: { id:'update_notice_hyouka_v1', type:'content' },
+  },
+  {
     date: '2026-12-30 00:24', type:'update', group:'rhythm', status:'new', helpId:'beat-quest',
     title: '相棒を替えて、3つの冒険を楽しめます',
     items: [
@@ -47,6 +62,15 @@ const CHANGELOG = [
       '入口の「データを選ぶ」から、別の相棒と新しい冒険を始められます。',
       'アイテムと共有経験値は、どのデータでも一緒に使えます。データを消しても残ります。',
       '正式版へ引き継ぐ物：装備・素材などの持ち物、共有経験値、見つけた合体技。最初からになる物：モンスターのLv・アビリティ・名前・色、物語。',
+    ],
+  },
+  {
+    date: '2026-12-30 00:20', type:'update', group:'success', status:'new', helpId:'success-cup',
+    title: 'モンヒロサクセスで、大会に負けたときに使える砂時計を交換できます',
+    items: [
+      'ビートP交換所の「モンサク」で、時渡りの砂時計は450ビートP、虹の時渡りの砂時計は1200ビートPで交換できます。',
+      'ヒーローズリーグで優勝すると、その育成で使える砂時計がもらえます。プロでは虹ももらえます。',
+      '持ちこみの枠は使いません。やり直せるのは、2種類合わせて1回の育成で3回までです。',
     ],
   },
   {
@@ -538,21 +562,6 @@ const CHANGELOG = [
       '遠征で進む「勝った数」は、1日10勝までです。クイックと戦った数に、上限はありません。',
       '進んだ数は、受け取ったあとの「旅の記録」に出ます。',
     ],
-  },
-  {
-    date: '2026-12-29 16:46', type:'content', group:'rhythm', status:'new',
-    title: 'モンヒロビートに新曲「氷華の幻影」を追加しました',
-    image: 'images/song-art/hyouka.jpg?v=f7c01820b529',
-    items: [
-      '「氷華の幻影 ～Bouquet of Resolve～」の原曲（5分11秒）と short ver.（1分52秒）を、ビートP500でまとめて買えます。',
-      '曲選びでジャケットを押し、「歌詞カード」を開いてみてください。2本の指で広げると、細かな文字も大きく読めます。',
-      'クリスマス特別編「光の輪に花が咲くまで」の第11話でも、挿入歌として流れます。',
-      '【原曲】レベルは EASY Lv.8 ／ NORMAL Lv.9 ／ HARD Lv.15 ／ EXPERT Lv.23 ／ MASTER Lv.31 ／ HELL Lv.44 ／ SINGULARITY Lv.55 です。',
-      '【原曲】ノーツ数は 523 ／ 604 ／ 820 ／ 980 ／ 1120 ／ 1169 ／ 1169 です。',
-      '【short ver.】レベルは EASY Lv.8 ／ NORMAL Lv.10 ／ HARD Lv.14 ／ EXPERT Lv.22 ／ MASTER Lv.30 ／ HELL Lv.37 ／ SINGULARITY Lv.45 です。',
-      '【short ver.】ノーツ数は 192 ／ 224 ／ 298 ／ 353 ／ 407 ／ 423 ／ 423 です。',
-    ],
-    assistantNotice: { id:'update_notice_hyouka_v1', type:'content' },
   },
   { // 窓の見た目をそろえる 2本目(社長 r1226-088)。見た目だけなので書きため(§0)
     date: "2026-12-26 17:03", type:'update', group:'ui', status:'new', releaseFlag:'fxBundle', title:'助手の案内やプロフィールの窓を、新しい見た目にそろえました',

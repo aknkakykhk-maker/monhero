@@ -451,7 +451,20 @@ function MonheroSuccessScreen({ onClose, onFarm = null, callNameOf, bondLvOf, de
   //   書けなかったら saveNg に控え、同じ中身を保存し直すまで次の行動へ進ませない(2026-12-26)。own … 呼んだ画面が自分で知らせる(引退)
   const [saveNg, setSaveNg] = useState(null); // null | { run, busy }
   const ngRef = useRef(false); // 書けなかったことがある(次に書けたら、上の知らせも消してもらう。中断して入り直したあとも)
-  const setRun = (r0, own) => {
+  const clockBusy = useRef(false);
+  const setRun = (r0, own, clock) => {
+    if (clockBusy.current) return Promise.resolve(false);
+    if (clock && !debug) {
+      clockBusy.current = true;
+      const next = { ...r0, rev: revRef.current + 1 };
+      return msxSaveRematch(run, next, clock.item, clock.useOwned).then((res) => {
+        if (res === 'stale') { toHome(); return false; }
+        if (!res) { msxStorageAsk(true, '保存できませんでした。砂時計は減っていません。'); return false; }
+        setData((d) => ({ ...d, meta: { ...d.meta, items: res.items } }));
+        setRunLoaded(next);
+        return true;
+      }).finally(() => { clockBusy.current = false; });
+    }
     let r = r0 && typeof msxBeatMark === 'function' ? msxBeatMark(r0) : r0; // ビートPを渡した量も持つ(56-monhero-success-store)。デバッグの育成は財布に足さない
     if (r) { revRef.current += 1; r = { ...r, rev: revRef.current }; }
     setRunState(r);
@@ -578,7 +591,7 @@ function MonheroSuccessScreen({ onClose, onFarm = null, callNameOf, bondLvOf, de
   else if (view === 'box' && typeof MsxR3Box === 'function') content = <MsxR3Box onClose={startView === 'box' ? onClose : toHome} fromMb={startView === 'box'}/>;
   // おまかせ育成の名場面(育成が終わってから1回だけ。見たら引退へ)
   else if (view === 'play' && run && run.omakase && !run.omakase.seen && typeof MsxOmaDigest === 'function') content = <MsxOmaDigest run={run} onDone={() => setRun({ ...run, omakase: { ...run.omakase, seen: true } })}/>;
-  else if (view === 'play' && run) content = <MsxPlay run={run} setRun={setRun} onPause={toHome} onFarm={onFarm ? () => { (typeof msxSaveWait === 'function' ? msxSaveWait() : Promise.resolve()).then(onFarm); } : null} onQuit={quit} callNameOf={callNameOf} bondLvOf={bondLvOf} debug={debug} onSub={setPlaySub}/>;
+  else if (view === 'play' && run) content = <MsxPlay owned={debug ? {} : data.meta.items} run={run} setRun={setRun} onPause={toHome} onFarm={onFarm ? () => { (typeof msxSaveWait === 'function' ? msxSaveWait() : Promise.resolve()).then(onFarm); } : null} onQuit={quit} callNameOf={callNameOf} bondLvOf={bondLvOf} debug={debug} onSub={setPlaySub}/>;
   // β版(56-monsuc-beta.jsx): はじめて開いたときの話・はじめての育成を終えたときの話・育成中の最初の1回だけのみゅあの説明
   const betaCtx = { callName: callNameOf ? callNameOf('mua') : '', bond: Math.max(1, Number(bondLvOf && bondLvOf('mua')) || 1) };
   let betaKeys = null;
@@ -893,7 +906,7 @@ function MsxDbgFitToggle() {
 }
 
 // ---- 育成の1ターン ----
-function MsxPlay({ run, setRun, onPause, onFarm = null, onQuit, callNameOf, bondLvOf, debug, onSub }) {
+function MsxPlay({ owned, run, setRun, onPause, onFarm = null, onQuit, callNameOf, bondLvOf, debug, onSub }) {
   const { SUC } = msxSuc;
   const s = run.s;
   const lookAid = typeof msxAidLookAid === 'function' ? msxAidLookAid(run, debug) : null; // 助手ごとの見た目(β3 の試し・56-monsuc-aidlook.jsx)
@@ -1050,7 +1063,7 @@ function MsxPlay({ run, setRun, onPause, onFarm = null, onQuit, callNameOf, bond
   const r3 = typeof MsxR3 === 'function' ? (phase === 'battle' && !preOn ? 'battle' : phase === 'battle' ? null : (phase === 'over' || s.over) ? 'over' : sub === 'cup' ? 'cup' : sub === 'shugyo' ? 'shugyo' : null) : null;
   // 期末の大会の受付と参加の確認(②③)。「はい」で表の画面(MsxR3Battle)へ
   if (preOn && preDesk) return <MsxR3PreDesk run={run} v={v} ev={ev} onBack={() => setPreDesk(false)} onGo={() => { setPreDesk(false); setPreAt(preKey); }}/>;
-  if (r3) return <MsxR3 kind={r3} run={run} setRun={setRun} v={v} ev={ev} ctx={ctx} bondLv={bondLv} debug={debug}
+  if (r3) return <MsxR3 owned={owned} kind={r3} run={run} setRun={setRun} v={v} ev={ev} ctx={ctx} bondLv={bondLv} debug={debug}
     onBack={() => setSub('main')} onPause={onPause} onQuit={onQuit}
     onActed={(next) => { setSub('main'); afterAct(next); }}/>;
   const bandProps = {};
@@ -1446,7 +1459,7 @@ function MsxPlay({ run, setRun, onPause, onFarm = null, onQuit, callNameOf, bond
       </>)}
     </>);
     foot = <div className="v-ft">{/* 中断は左上の1つ(2026-11-19 r1119-013 ⑥ Q-4-5・M-7。下の帯にも同じ中断があった) */}<button type="button" onClick={() => setSheet('log')} data-ki="log">{msxIk('log', '📖')} 記録</button><button type="button" onClick={() => setSheet('menu')} data-ki="menu">{msxIk('menu', '☰')} メニュー</button></div>;
-    if (sub === 'bag') body = <MsxBag run={run} setRun={setRun} v={v} ev={ev} onClose={() => setSub('main')}/>;
+    if (sub === 'bag') body = <MsxBag owned={owned} run={run} setRun={setRun} v={v} ev={ev} onClose={() => setSub('main')}/>;
     if (sub === 'stats') body = <MsxStats run={run} setRun={setRun} v={v} ev={ev} onClose={() => setSub('main')} onOpenTech={(id) => { setDetailTech(id); setDetail(true); }}/>;
     // 持ち物・能力を開いている間は、左上が「← 戻る」(パネルを閉じる)。下の帯は出さず、中身を下まで使う(2026-11-19 r1119-013 ⑥ M-2・M-3・M-7)。
     //   前は左上の「← 中断」が押せるままで、パネルを閉じるつもりで押すと確認なしに育成から出た。下にも「← 戻る」があり出口が2つだった
@@ -1517,12 +1530,12 @@ const msxItemView = (k) => {
   const base = MSX_ITEM_BY_ID[k]; const core = msxSuc && msxSuc.SUC.ITEMS ? msxSuc.SUC.ITEMS[k] : null; const ex = MSX_EXTRA_ITEM[k];
   return { id: k, name: (base && base.name) || (core && core.name) || k, desc: typeof msxItemFx === 'function' && msxItemFx(k) ? (base && typeof msxItemDesc === 'function' ? msxItemDesc(k) : msxItemFx(k)) : (base && base.desc) || (ex && ex.desc) || '', /* 効き目だけ(2026-11-14 社長) */ e: (base && base.e) || (ex && ex.e) || '🎁', img: MSX_ITEM_IMG[k] || null, during: core ? core.use === 'during' : !!(base && base.when === 'both') };
 };
-function MsxBag({ run, setRun, v, ev, onClose }) {
+function MsxBag({ owned = {}, run, setRun, v, ev, onClose }) {
   const { SUC } = msxSuc;
   const s = run.s;
   const bagList = Object.keys(s.bag || {}).filter((k) => s.bag[k] > 0).map((k) => ({ ...msxItemView(k), n: s.bag[k] }));
   const carryList = (Array.isArray(s.carry) ? s.carry : []).map((k) => ({ ...msxItemView(k), n: 0, carry: true }));
-  const sand = s.items ? (s.items.sand || 0) : 0; const rainbow = s.items ? (s.items.rainbow || 0) : 0;
+  const sand = (s.items && s.items.sand || 0) + (owned.sand || 0); const rainbow = (s.items && s.items.rainbow || 0) + (owned.rainbow || 0);
   const [pick, setPick] = useState(bagList.length ? bagList[0].id : null);
   const usedNow = s.itemTurn === s.turn;
   // 使ったときの演出(56-monsuc-itemfx.jsx・r1115-079)。使う前と後の状態を持ち、上の帯のゲージを前の値から動かす

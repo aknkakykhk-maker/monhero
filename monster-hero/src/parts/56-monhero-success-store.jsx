@@ -321,7 +321,7 @@ const MSX_ITEM_IDS = Object.freeze(['guide', 'loupe', 'band', 'mag', 'hachi', 'o
 const msxNormMeta = (raw) => {
   const o = msxIsObj(raw) ? raw : {};
   const items = {}; const src = msxIsObj(o.items) ? o.items : {};
-  MSX_ITEM_IDS.forEach((k) => { const n = Math.floor(msxNum(src[k], 0)); if (n > 0) items[k] = Math.min(999, n); });
+  [...MSX_ITEM_IDS, 'sand', 'rainbow'].forEach((k) => { const n = Math.floor(msxNum(src[k], 0)); if (n > 0) items[k] = Math.min(999, n); });
   const team = (Array.isArray(o.team) ? o.team : []).slice(0, 6).map((t) => (msxIsObj(t) && typeof t.box === 'string' ? { box: t.box.slice(0, 64) } : msxIsObj(t) && typeof t.assist === 'string' ? { assist: t.assist.slice(0, 64) } : msxIsObj(t) && typeof t.base === 'string' ? { base: t.base.slice(0, 24) } : null));
   return {
     ...o, // 回3が足す retired(引退の回数)などを消さずに持つ
@@ -365,10 +365,10 @@ const msxMetAidsRead = async () => {
 };
 const msxReadAll = async (SUC) => {
   msxMetAidsRead();
-  const [run0, box, meta, unlocked, assistRaw, runOver] = await Promise.all([
+  const [run0, box, meta, unlocked, assistRaw, runOver] = await msxItemTurn(() => Promise.all([
     storeGet(MSX_KEYS.run, null), storeGet(MSX_KEYS.box, null), storeGet(MSX_KEYS.meta, null), storeGet('mh_unlocked_monsters', null), storeGet(MSX_ASSIST_KEY, null).catch(() => null),
     storeGet(MSX_RUN_OVER_KEY, null).catch(() => null),
-  ]);
+  ]));
   const run = msxRunOverMerge(run0, runOver); // 能力の上限アップの控えを戻す(同じ育成のときだけ)
   await msxTech2Backup(run, box);
   const all = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS : {};
@@ -386,6 +386,74 @@ const msxBeatMark = (run) => {
   return Math.floor(e) > (Number.isFinite(sent) ? Math.floor(sent) : 0) ? { ...run, beatSent: Math.floor(e) } : run;
 };
 let msxSaveChain = Promise.resolve();
+// 編成・持ちこみの古い画面から、交換・使用後の砂時計を上書きしない。
+const msxKeepClocks = (meta, before) => {
+  const items = Object.fromEntries(Object.entries(meta.items || {}).filter(([k]) => k !== 'sand' && k !== 'rainbow'));
+  for (const k of ['sand', 'rainbow']) {
+    if (before && before.items && before.items[k] != null) items[k] = before.items[k];
+  }
+  return { ...meta, items };
+};
+// 交換・再戦・通常の保存を、別の窓も含めて順番にする。途中で閉じた時は、
+// 育成の版が進んでいなければ引いた1個を戻す。進んでいれば控えだけ外す。
+// 保存キーや通し番号を増やさず、Web Locks と本体の別画面の変更検知を併用する。
+if (typeof watchOtherTabKey === 'function') {
+  watchOtherTabKey(MSX_KEYS.run);
+  watchOtherTabKey(MSX_KEYS.meta);
+}
+const msxItemTurn = (fn) => {
+  const work = async () => {
+    const meta = await storeGet(MSX_KEYS.meta, null);
+    const p = meta && meta.rematchDebit;
+    if (p && (p.item === 'sand' || p.item === 'rainbow') && Number.isInteger(p.before) && p.before > 0 && p.before <= 999) {
+      const run = await storeGet(MSX_KEYS.run, null);
+      const clean = { ...meta }; delete clean.rematchDebit;
+      if (run && run.id === p.id && (run.rev || 0) === p.rev && run.lost && run.lost.key === p.key) {
+        clean.items = { ...meta.items, [p.item]: p.before };
+      }
+      await msxSetOrThrow(MSX_KEYS.meta, clean);
+    }
+    return fn();
+  };
+  return typeof navigator !== 'undefined' && navigator.locks && typeof navigator.locks.request === 'function'
+    ? navigator.locks.request(MSX_KEYS.run, work) : work();
+};
+// 使う直前に、同じ負けの控え・同じ版・同じ所持元かを確かめる。保存できるまで画面は負けたまま。
+const msxSaveRematch = (prev, next, item, useOwned) => {
+  msxSaveChain = msxSaveChain.then(() => msxItemTurn(async () => {
+    const stored = await storeGet(MSX_KEYS.run, null);
+    const lost = msxLostOf(stored);
+    if (!lost || stored.id !== prev.id || lost.key !== msxLostKey(prev.s) || (stored.rev || 0) !== (prev.rev || 0) ||
+        (stored.s.rematchUsed || 0) !== (prev.s.rematchUsed || 0) || await msxRunIsStale(next, stored)) return 'stale';
+    const meta = await storeGet(MSX_KEYS.meta, null);
+    const items = meta && meta.items || {};
+    const local = Number(stored.s.items && stored.s.items[item]) || 0;
+    const before = Number(items[item]) || 0;
+    if ((item !== 'sand' && item !== 'rainbow') || useOwned !== (local <= 0) ||
+        (useOwned && (!Number.isInteger(before) || before < 1 || before > 999)) ||
+        next.s.rematchUsed !== (stored.s.rematchUsed || 0) + 1 || next.s.items[item] !== local - (useOwned ? 0 : 1)) return 'stale';
+    const entries = [{ key: MSX_KEYS.run, before: stored, next }];
+    if (useOwned) {
+      const rematchDebit = { id: stored.id, rev: stored.rev || 0, key: lost.key, item, before };
+      entries.unshift({ key: MSX_KEYS.meta, before: meta, next: { ...meta, items: { ...items, [item]: before - 1 }, rematchDebit } });
+    }
+    // 先に消費と控え、その成功後に育成を書き、どちらかが失敗すれば両方を戻す。
+    let debit;
+    const write = async (k, v) => {
+      if (k === MSX_KEYS.meta && v === entries[0].next) return (debit = msxSetOrThrow(k, v));
+      if (k === MSX_KEYS.run && v === next && debit) await debit;
+      return msxSetOrThrow(k, v);
+    };
+    const ok = await saveStoredValuesOrRollback(entries, storeGet, write);
+    if (!ok) return false;
+    // ここまでで取引は完了。控えを外せないときは次に開いたときに片づける。
+    if (useOwned) {
+      try { await storeSet(MSX_KEYS.meta, { ...meta, items: entries[0].next.items }); } catch (_) {}
+    }
+    return { items: useOwned ? entries[0].next.items : items };
+  })).catch(() => false);
+  return msxSaveChain;
+};
 // 終わった育成(やめた・引退・ゲームオーバー)の id(r1115-171 b・新しいキー・足すだけ)。消したあとの古い画面からの保存で育成を書き戻さないために、新しい50件だけ持つ
 const MSX_RUN_GONE_KEY = 'mh_monsuc_run_gone_v1';
 const msxRunGoneList = async () => { try { const v = await storeGet(MSX_RUN_GONE_KEY, null); return Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(-50) : []; } catch (_) { return []; } };
@@ -397,6 +465,7 @@ const msxRunIsStale = async (run, stored) => {
   if (!run || typeof run.id !== 'string') return true;
   if (!stored || typeof stored !== 'object') return (await msxRunGoneList()).includes(run.id);
   if (stored.id !== run.id) return Number(run.startAt || 0) <= Number(stored.startAt || 0) || (await msxRunGoneList()).includes(run.id);
+  if (Number(run.s && run.s.rematchUsed || 0) < Number(stored.s && stored.s.rematchUsed || 0)) return true;
   if (msxRunTurn(run) < msxRunTurn(stored)) return true;
   if (msxRunSent(run) < msxRunSent(stored)) return true;
   if (stored.beatEnd === true && run.beatEnd !== true) return true;
@@ -432,15 +501,15 @@ const msxSaveRunNow = async (run, noPay) => {
 };
 // 保存は順に1つずつ(前の保存が終わってから次を書く。差の計算が重ならないように)
 // noPay … デバッグの入口からの育成(2026-11-14 窓口: 社長の本当の財布がテストで増えないように)。渡した量の印だけ進め、財布には足さない
-const msxSaveRun = (run, noPay) => { msxSaveChain = msxSaveChain.then(() => msxSaveRunNow(run, noPay)).catch(() => false); return msxSaveChain; };
+const msxSaveRun = (run, noPay) => { msxSaveChain = msxSaveChain.then(() => msxItemTurn(() => msxSaveRunNow(run, noPay))).catch(() => false); return msxSaveChain; };
 // 書けなかった結果を、同じ中身のまま保存し直す(2026-12-26)。読み直した保存が同じ中身なら(メモリの控え・「空きを作る」で先に書けた分)、
 //   版番号の「古い画面」と読み違えずに、端末へもう一度書いて成否を返す。違えばふだんの保存と同じ(ビートPも差だけ足す)
 const msxSaveRunAgain = (run, noPay) => {
-  msxSaveChain = msxSaveChain.then(async () => {
+  msxSaveChain = msxSaveChain.then(() => msxItemTurn(async () => {
     const stored = await storeGet(MSX_KEYS.run, null);
     if (stored && JSON.stringify(stored) === JSON.stringify(run)) return storeSet(MSX_KEYS.run, run);
     return msxSaveRunNow(run, noPay);
-  }).catch(() => false);
+  })).catch(() => false);
   return msxSaveChain;
 };
 // 途中の育成を消す(やめる・引退)も同じ順に並べる(先に頼んだ保存が、消したあとに書き戻さないように)
@@ -450,7 +519,7 @@ const msxSaveRunAgain = (run, noPay) => {
 //   true … 消した/もう無い・'other' … 別の育成なので消さない・false … 書けなかった
 let msxClearPend = null; // 消しそこねた育成の id。端末がいっぱいのときの読み込みはメモリの控え(消えた後の姿)を返すので、これがある間は「もう無い」「記録ずみ」を信じずに書き直す(2026-12-26)
 const msxClearRun = (id) => {
-  msxSaveChain = msxSaveChain.then(async () => {
+  msxSaveChain = msxSaveChain.then(() => msxItemTurn(async () => {
     const cur = await storeGet(MSX_KEYS.run, null);
     if (!cur) { if (!msxClearPend || (typeof id === 'string' && id !== msxClearPend)) return true; const done = (await storeSet(MSX_KEYS.run, null)) !== false; if (done) msxClearPend = null; return done; }
     if (typeof id === 'string' && cur.id !== id) return 'other';
@@ -463,14 +532,15 @@ const msxClearRun = (id) => {
     const done = (await storeSet(MSX_KEYS.run, null)) !== false;
     msxClearPend = done ? null : (typeof cur.id === 'string' ? cur.id : null);
     return done;
-  }).catch(() => false);
+  })).catch(() => false);
   return msxSaveChain;
 };
 // 育成を始める(r1115-200 1): 持ちこみの消費(meta)と途中の育成(run)を1つの取引で書く。どちらかが書けなければ両方を元へ戻して false
 //   (育成だけ書けずにアイテムが消える・消費だけ書けずにタダで持ちこむ を起こさない)。保存の順の列に並べる
 const msxStartRunSave = (run, meta) => {
-  msxSaveChain = msxSaveChain.then(async () => {
+  msxSaveChain = msxSaveChain.then(() => msxItemTurn(async () => {
     const [runBefore, metaBefore] = await Promise.all([storeGet(MSX_KEYS.run, null), storeGet(MSX_KEYS.meta, null)]);
+    meta = msxKeepClocks(meta, metaBefore);
     if (typeof saveStoredValuesOrRollback !== 'function') {
       if ((await storeSet(MSX_KEYS.run, run)) === false) return false;
       if ((await storeSet(MSX_KEYS.meta, meta)) === false) { await storeSet(MSX_KEYS.run, runBefore); return false; }
@@ -480,12 +550,12 @@ const msxStartRunSave = (run, meta) => {
       { key: MSX_KEYS.meta, before: metaBefore, next: meta },
       { key: MSX_KEYS.run, before: runBefore, next: run },
     ], storeGet, msxSetOrThrow);
-  }).catch(() => false);
+  })).catch(() => false);
   return msxSaveChain;
 };
 // 並べた保存がぜんぶ終わるのを待つ(中断してホームで読み直す前に。r1115-171 c: 保存中の5ターン目より先に4ターン目を読まない)
 const msxSaveWait = () => msxSaveChain.then(() => true, () => true);
-const msxSaveMeta = (meta) => storeSet(MSX_KEYS.meta, meta);
+const msxSaveMeta = (meta) => msxItemTurn(async () => storeSet(MSX_KEYS.meta, msxKeepClocks(meta, await storeGet(MSX_KEYS.meta, null))));
 
 // ---- 表示に使う小物 ----
 const msxMon = (id) => (typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS && ALL_PLAYER_MONSTERS[id]) || null;

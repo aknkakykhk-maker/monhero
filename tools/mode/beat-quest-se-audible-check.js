@@ -53,13 +53,18 @@ const openOne = async (browser, slowMs, seedStory) => {
   // 出口を流れた波の山を、ずっと控える
   await ev(async () => { const L = window.__out; L.finding = true; Audio_.nvMeter('se'); L.finding = false; if (!L.ready) throw Error('効果音の口が見つからない'); await L.ready; L.clear();
     const o = Audio_.fgPlaySeFile; Audio_.fgPlaySeFile = (s, ...a) => { const t = performance.now(), row = { s, ok: null }, r = o(s, ...a); L.call.push(row); Promise.resolve(r).then((h) => { row.ok = !!h; const ms = Math.round(performance.now() - t); if (h && ms > 250 && /\/se-bq-[hgk]-/.test(s)) L.late.push(`${s} ${ms}ms`); }); return r; }; });
-  // 1手進めて、その場面で流れた波の山を返す
+  // 1手進めて、その場面で流れた波の山を返す。
+  //   画面が場面を用意している間は data-bq-scene-wait が付く。混んだ台では用意だけで9秒を超え、まだ始まっていない場面を測って無音と読み違えた(2026-12-30)。
+  //   秒の決め打ちをやめ、場面が出て終わるまで(印が消えるまで)待つ。場面が出ないまま印が消えたら、今までどおり赤
   const turn = (k) => ev(async (n) => {
-    const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)); for (let i = 0; i < 60 && document.querySelector('[data-bq-scene-wait],[data-beat-quest-scene]'); i++) await wait(100);
+    const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)); const SCENE = '[data-beat-quest-scene]', busy = () => !!document.querySelector(`[data-bq-scene-wait],${SCENE}`), calm = async () => { for (const end = performance.now() + 60000; busy() && performance.now() < end;) await wait(100); if (busy()) throw Error('場面が60秒たっても終わらない'); };
+    await calm();
     const b = BEAT_QUEST_STORE.get().battle; if (!b || b.over) return null; const now = beatQuestTurnNow(b); let techId = null;
     if (now.who === 'ally') { const m = b.members[now.i], T = m.techs.map((id) => beatQuestTechById(m.sp, id, m)).filter((t) => t && beatQuestTechCost(t) <= m.guts && beatQuestTechSort(t) === 'atk'); /* 補助の技には、当たりの音が無い */ techId = T.length ? T[n % T.length].id : null; if (!techId) { await beatQuestTurnRest(); return { who: 'rest', peak: 0 }; } }
     await wait(150); window.__out.clear(); await beatQuestTurnDone({ judgments: { MARVELOUS: 24, GREAT: 6, MISS: 10 }, fullCombo: false, cleared: true, precise: 12 }, { turn: true, techId });
-    let seen = false; for (let i = 0; i < 90; i++) { await wait(100); const on = !!document.querySelector('[data-beat-quest-scene]'); seen = seen || on; if (seen && !on) break; }
+    // 見回りの合間に出て消えた場面も数えられるように、出た瞬間を控える
+    let seen = !!document.querySelector(SCENE); const eye = new MutationObserver(() => { seen = seen || !!document.querySelector(SCENE); }); eye.observe(document.documentElement, { childList: true, subtree: true });
+    for (const end = performance.now() + 9000; !busy() && !seen && performance.now() < end;) await wait(50); await calm(); eye.disconnect();
     const c = window.__out.call; return { who: now.who, peak: await window.__out.top(), seen, note: `場面 ${seen ? 'あり' : 'なし'}・頼んだ音 ${c.length}・鳴らせなかった音 ${c.filter((x) => !x.ok).length}` };
   }, k);
   return { page, ev, wait, gate, modeGate, turn, asked, sent, close: async () => { await page.close(); server.close(); } };
