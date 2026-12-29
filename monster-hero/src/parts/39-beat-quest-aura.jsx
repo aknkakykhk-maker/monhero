@@ -271,7 +271,17 @@ const beatQuestAuraOf = (list, short = false, risen = '', hue = '', lag = 0, tra
 };
 // 味方へかける技の立ち位置: 左に3体(かけた子が手前)・右の奥に敵
 const beatQuestAuraPlace = (W, H, g, boss) => {
-  const land = W > H, G = Math.round(H * (land ? 0.88 : 0.72)), wide = (v, h) => h * v.w / v.h, box = W * (land ? 0.17 : 0.3), tall = H * (land ? 0.42 : 0.21), size = (v) => Math.min(tall, box * v.h / v.w), hA = size(g.A), hB = Math.min(H * (land ? 0.6 : 0.3), W * (land ? 0.3 : 0.42) * g.B.h / g.B.w) * (boss ? 1 : 0.86);
+  // 助ける技は敵まで飛んでいかない。縦では手前に出す1体と、奥の2体の間に高さの差を付ける。
+  // 横幅にはしっぽと左右の空きも含め、敵との間には扇や舌を広げる場所を残す。
+  if (g.help && W <= H) {
+    const size = (v, w, h) => Math.min(H * h, W * w * v.h / v.w, W * 0.28);
+    const G = Math.min(Math.round(H * 0.72), H - 154), up = Math.min(H * 0.10, W * 0.18);
+    const hA = size(g.A, 0.25, 0.20), hB = Math.min(H * 0.30, W * 0.36 * g.B.h / g.B.w) * (boss ? 1 : 0.86);
+    const back = g.tongue ? Math.max(up * 1.40, hA * 1.55) : up * 1.40; // そり返した舌の上に、奥の仲間の顔を残す
+    return { A: W * 0.28, B: W * 0.985 - hB * g.B.w / g.B.h / 2, hA, hB, c: W / 2, G,
+      all: g.M.map((v, i) => { const h = size(v, 0.22, 0.17) * (i ? 0.90 : 0.94); return { id: `A${i + 1}`, x: W * (i ? 0.44 : 0.136), y: -(i ? back : up), h, w: h * v.w / v.h, at: 90 * (i + 1), calm: true }; }).reverse() };
+  }
+  const land = W > H, G = Math.min(Math.round(H * (land ? 0.88 : 0.72)), g.help ? H - 52 : H), wide = (v, h) => h * v.w / v.h, box = W * (land ? 0.17 : 0.3), tall = H * (land ? 0.42 : 0.21), size = (v) => Math.min(tall, box * v.h / v.w), hA = size(g.A), hB = Math.min(H * (land ? 0.6 : 0.3), W * (land ? 0.3 : 0.42) * g.B.h / g.B.w) * (boss ? 1 : 0.86);
   const x0 = W * (land ? 0.27 : 0.33), dx = W * (land ? 0.13 : 0.2), up = H * (land ? 0.12 : 0.055);
   return { A: x0, B: W - wide(g.B, hB) / 2 - W * 0.01, hA, hB, c: W / 2, G, all: g.M.map((v, i) => ({ id: `A${i + 1}`, x: x0 + (i ? dx : -dx), y: -up * (i ? 1.5 : 1), h: size(v) * (i ? 0.88 : 0.93), at: 90 * (i + 1), calm: true })).reverse() };
 };

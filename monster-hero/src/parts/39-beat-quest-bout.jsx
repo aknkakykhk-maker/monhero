@@ -149,14 +149,14 @@ const beatQuestBoutGeo = (sp, colors, src) => {
   v.job = (async () => { const im = src ? await msxFxLoadImg(src) : await msxFxDyedImg(sp, msaStandSrc(sp), colors), t = msxFxTrim(im, 64); if (!t) { BEAT_QUEST_BOUT_GEO.delete(key); return v; } t.im.width = t.im.height = 1; const z = monsterStageFit(sp, 60, 63); Object.assign(v, { w: t.w, h: t.h, box: t.box, src: im.src || v.src, tall: (z ? z.h : 60) * t.ratio, ok: true }); return v; })();
   BEAT_QUEST_BOUT_GEO.set(key, v); return v;
 };
-const beatQuestBoutGeos = (x) => { const c = (m) => beatQuestBoutGeo(m.sp, Array.isArray(m.colors) && m.colors.some(Boolean) ? m.colors : null, ''), M = (x.mates || []).map(c), A = c(x.me), B = beatQuestBoutGeo(x.foe.sp, null, x.foeSrc), L = [A, B, ...M]; return { A, B, M, team: !!(x.aura && x.aura.team), ok: L.every((v) => v.ok), job: Promise.all(L.map((v) => v.job)) }; };
+const beatQuestBoutGeos = (x) => { const c = (m) => beatQuestBoutGeo(m.sp, Array.isArray(m.colors) && m.colors.some(Boolean) ? m.colors : null, ''), M = (x.mates || []).map(c), A = c(x.me), B = beatQuestBoutGeo(x.foe.sp, null, x.foeSrc), L = [A, B, ...M]; return { A, B, M, team: !!(x.aura && x.aura.team), help: !!x.crew?.length, tongue: x.name === 'bq:Suezo・大べろガード・助', axe: x.name === 'bq:Suezo・大しっぽ割り', ok: L.every((v) => v.ok), job: Promise.all(L.map((v) => v.job)) }; };
 // 立ち位置: 左に味方・右に敵。敵は体の差を縮めつつ、少し大きく。横幅に収める
 const beatQuestBoutPlace = (W, H, g, far, boss) => {
   if (g.team) return beatQuestAuraPlace(W, H, g, boss);
   if (g.M && g.M.length) return beatQuestBoutPlaceAll(W, H, g, boss);
   const land = W > H, G = Math.round(H * (land ? 0.9 : 0.72)), T = land ? H * 0.5 : Math.min(H * 0.32, W * 0.68), m = Math.sqrt(g.A.tall * g.B.tall), wide = (k, h) => h * g[k].w / g[k].h;
-  let hA = T * Math.pow(g.A.tall / m, 0.4), hB = T * Math.pow(g.B.tall / m, 0.4) * (boss ? 1.28 : 1.1); const gap = W * (land ? 0.14 : far ? 0.08 : -0.03), z = Math.min(1, (W * (land ? 0.8 : 0.99) - gap) / (wide('A', hA) + wide('B', hB)), H * (land ? 0.66 : 0.43) / Math.max(hA, hB)); hA *= z; hB *= z;
-  const a = wide('A', hA), d = wide('B', hB), x0 = (W - a - gap - d) / 2; return { A: x0 + a / 2, B: x0 + a + gap + d / 2, hA, hB, c: W / 2, G };
+  let hA = T * Math.pow(g.A.tall / m, 0.4), hB = T * Math.pow(g.B.tall / m, 0.4) * (boss ? 1.28 : 1.1); const gap = W * (land ? 0.14 : far ? 0.08 : -0.03), z = Math.min(1, (W * (land ? 0.8 : g.axe ? 0.80 : 0.99) - gap) / (wide('A', hA) + wide('B', hB)), H * (land ? 0.66 : 0.43) / Math.max(hA, hB)); hA *= z; hB *= z;
+  const a = wide('A', hA), d = wide('B', hB), x0 = (W - a - gap - d) / 2 - (!land && g.axe ? W * 0.04 : 0) /* 縦の大しっぽ割りは、跳ね返った敵の分を右に空ける */; return { A: x0 + a / 2, B: x0 + a + gap + d / 2, hA, hB, c: W / 2, G };
 };
 // 全体攻撃: 左に3体(まん中の子が手前・ほかは少し奥)、右に敵
 //   奥の2体は、横へ広げて置き、足もとはどの背景でも地面の上に見える高さ(手前から画面の 13% まで)にそろえる。前は 35% まで上げていて、宙に浮いて見えた(窓口 2026-12-28)
@@ -248,7 +248,12 @@ const BEAT_QUEST_BOUT = (() => {
       })().catch(() => { l.bad = true; });
     },
     // 絵の面に置けなかった技の絵の名前(空なら全部そろっている)。撮る道具と検査が見る
-    get lack() { return L && L.ready ? [...msxFxTexNeeds(L.row), ...((L.layer && L.layer.tex) || [])].filter((k) => !L.eng.has(k)) : null; },
+    get lack() {
+      if (!L || !L.ready) return null;
+      // 舞台の techTex と同じく、武器の専用の組があればその全点を調べる(例: 斧の顔、刃の光)。
+      const { row, x, layer, eng } = L, form = row.texArm && beatQuestBoutForm(x, row);
+      return [...((form && row.texArm[form]) || msxFxTexNeeds(row)), ...(layer?.tex || [])].filter((k) => !eng.has(k));
+    },
     state: (b) => (L && L.key === keyOf(b) ? (L.ready ? 'ready' : L.bad ? 'bad' : 'wait') : 'none'),
     // 1手を動かす。使えない時は null
     start({ root, rate, ko, crit, vanish = null, fall = null }) {

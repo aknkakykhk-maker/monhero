@@ -11,7 +11,7 @@ const BeatQuestLifePlates = ({ b, last }) => {
   const R = beatQuestLifeRows(b, last).filter((r) => !last.help || r.to > 0), on = R.filter((r) => r.on), rest = R.filter((r) => !r.on), pct = (v, r) => `${(v / r.max) * 100}%`;
   const one = (r) => {
     const nm = r.m.name || beatQuestMonName(r.m.sp), ch = Array.from(String(nm)).length;
-    return <div key={r.i} className={`pl${r.on ? ' on' : ''}${last.k === 'heal' || last.help ? ' up' : ''}`} data-beat-quest-life={r.i} role="img" aria-label={r.on ? `${nm} ライフ ${r.from} から ${r.to}` : `${nm} ライフ ${r.to}`}>
+    return <div key={r.i} className={`pl${r.on ? ' on' : ''}${last.k === 'heal' || last.help ? ' up' : ''}`} data-beat-quest-life={r.i} data-bq-rise={last.help && !r.from && r.to > 0 ? '1' : undefined} role="img" aria-label={r.on ? `${nm} ライフ ${r.from} から ${r.to}` : `${nm} ライフ ${r.to}`}>
       <BeatQuestFace m={r.m} />
       <div className="bd">
         {r.on ? <p className="nm"><b style={{ '--n': ch }}>{nm}</b>{r.pre < r.from ? <em className="cure">+{r.from - r.pre}</em> : null}<em className="d">{last.k === 'heal' || last.help ? `+${r.to - r.from}` : r.hurt > 0 ? `−${r.hurt}` : '0'}</em></p> : null}
@@ -52,6 +52,10 @@ const beatQuestLifePlay = (root, b, last, { hit, end, steps = null }) => {
 };
 const BEAT_QUEST_LIFE_CSS = `
 .mhqs .bqh{position:absolute;left:10px;right:10px;top:77cqh;z-index:5;display:grid;gap:6px;pointer-events:none}
+.mhqs [data-bq-rise]:not(.done){visibility:hidden}
+.mhqs[data-bq-help] .bqh .done .nm .d{animation-name:bqhGain}
+@keyframes bqhGain{from{opacity:.55}to{opacity:1}}
+@container (orientation:portrait){.mhqs[data-bq-help] .bqh{top:auto;bottom:calc(12px + var(--mh-sa-bottom,0px))}}
 .mhqs-heal .bqh{top:auto;bottom:calc(12px + var(--mh-sa-bottom,0px))}
 .bqh :is(.hit,.rest){display:flex;gap:6px;min-width:0}
 .bqh p{margin:0}

@@ -74,7 +74,7 @@
   // ---- 大べろガード(籠手・かばう): 仲間の前へぴょんと出て、口を大きくあけ、太い舌を「べろーん」と前へのばす。舌は下から上へ大きくそり返り、壁になって受け止める。ぶるんとゆれて、しゅるっと戻す ----
   {
     const END = 1380, REACH = [0, 70, 70], C = ['#ff5f9a', '#ffc2da', '#fff0f6'];
-    const spot = (S) => (S.tx - S.ax) * 0.36, D9 = { hop: [-480, -250], out: [-150, 60], back: [690, 850], home: [880, 1050] };
+    const spot = (S) => Math.min((S.tx - S.ax) * 0.36, Math.max(0.02 * S.W, S.W * (S.W > S.H ? 0.68 : 0.60) - S.ax - 1.12 * S.ah)), D9 = { hop: [-480, -250], out: [-150, 60], back: [690, 850], home: [880, 1050] };
     // 舌の通り道(口から先まで。体の足もとから、相手の側へ・上へ。背に対して)。wob = 先ほど大きくゆれる
     const WALL = [[0.20, 0.20], [0.44, 0.09], [0.70, 0.11], [0.87, 0.38], [0.84, 0.80], [0.70, 1.14], [0.50, 1.30]];
     const path = (S, p, g, wob) => { const root = B().rootOf(S, p), h = S.ah, P = [root[0], root[1], ...WALL.map(([u, v], i) => [p.x + S.d * h * (u + wob * (i / 6) ** 1.5), Math.min(S.G - h * 0.05, p.y - h * v)])], F = []; for (let i = 0; i < P.length - 1; i++) { const a = P[Math.max(0, i - 1)], b = P[i], d = P[i + 1], e = P[Math.min(P.length - 1, i + 2)]; for (let j = 0; j < 7; j++) { const t = j / 7, t2 = t * t, t3 = t2 * t; F.push([0, 1].map((k) => 0.5 * (2 * b[k] + (d[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * d[k] - e[k]) * t2 + (3 * b[k] - a[k] - 3 * d[k] + e[k]) * t3))); } } F.push(P[P.length - 1]);
@@ -88,11 +88,11 @@
           const go = at('-480 0|-250 1 l|880 1|1050 0 l', q), up = msxHop(q, -480, 230) * 0.40 + msxHop(q, 880, 170) * 0.42, sq = at('-580 0|-490 1 o|-430 -.3|-255 0|-215 .8 o|-140 .4|-40 -.45 i|60 .35|150 0|690 0|800 .5 o|860 1 o|920 -.3|1050 0|1072 .6 o|1100 0', q);
           const p = B().bodyOf(S, q, { face: B().faceAt('-580 n|-500 sly|-240 half|-160 open|800 half|850 joy|1080 n', q), x: spot(S) * go, up: h * up, r: S.d * at('-480 0|-380 .14|-250 0|-160 -.14|-20 .10 i|80 -.05|200 0|690 0|800 .08|880 0|960 -.12|1050 0', q), tail: at('-480 0|-370 .4|-250 0|880 0|960 -.4|1050 0', q) }); p.sx *= 1 + 0.12 * sq; p.sy *= 1 - 0.16 * sq;
           msxPic(c, 'shad', p.x, S.G + 2, h * 0.32, 0.7 * (1 - 0.6 * up)); if (g > 0.02) msxPic(c, 'shad', p.x + S.d * h * 0.75, S.G + 2, h * 0.36 * g, 0.7 * g);
-          // 剣の第2系統は、しっぽに持ったまま舌を広げる。柄としっぽは通常の構えと同じ長さと角度。
+          // 剣の第2系統は、しっぽを曲げて剣を後ろに構え、舌を広げる。しっぽの長さと柄を挟む角度は固定。
           const W = B().HOLD9(S);
           if (W && W.how === 'tail') {
             p.noTail = true; p.y -= h * W.K.lift / W.box[3]; p.wz = 1;
-            B().tailGrip(S, p, W, p.r * 180 / Math.PI, -W.rest.w);
+            B().tailGrip(S, p, W, p.r * 180 / Math.PI, msxLp(-W.rest.w, 170, go));
             B().armed(c, S, p, W);
           } else B().doll(c, S, p);
           if (g > 0.02) B().tongue(c, S, p, path(S, p, g, wob), 1 + 0.75 * msxEz(g) + 0.10 * msxDec(e, 0, 240));
