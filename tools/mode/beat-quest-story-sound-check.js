@@ -46,13 +46,17 @@ check('② 歌の一節のファイルは、名指しの1本だけ', !trip.lengt
 
 // ③ 第1章の流れ
 const ambNames = new Set([...(audio.match(/const NV_AMB_LAYERS = \{[\s\S]*?\n      \};/) || [''])[0].matchAll(/\b(\w+): \[/g)].map((m) => m[1]));
-for (const [form, X] of forms) for (let no = 1; no <= 10; no++) {
+for (const [form, X] of forms) for (let no = 1; no <= 20; no++) {
   const S = X.table[no], pre = ['start', 'mid', 'boss'].flatMap((w) => X.lines(no, w)).filter((l) => l && !/^monhero_plaza/.test(l.bg || '') && l.bq0Amb), end = X.lines(no, 'end'), errs = [];
   if (!S || !pre.length || !end.length) { check(`③ 第${no}話(${form})`, false, '行か表が無い'); continue; }
   const loud = pre.find((l) => l.bgm !== HUSH); if (loud) errs.push(`勝つ前に曲が鳴る: ${loud.bgm} ${(loud.fxText || loud.t || '').slice(0, 20)}`);
   for (const l of [...pre, ...end]) { if (l.bgm === HUSH && (!l.bq0Amb || l.bq0Amb === 'none')) errs.push(`無音になる行: ${(l.fxText || l.t || '').slice(0, 20)}`); if (l.bq0Amb && l.bq0Amb !== 'none' && !ambNames.has(l.bq0Amb)) errs.push(`無い環境音: ${l.bq0Amb}`); }
   if (!end.some((l) => l.bgm === S.back)) errs.push('勝った後に、土地の曲が一度も鳴らない');
-  if (no !== 10 && end[0].bgm !== S.back) errs.push(`勝った行の曲が ${end[0].bgm}`);
+  if (no >= 11 && [...X.lines(no, 'start'), ...X.lines(no, 'mid'), ...X.lines(no, 'boss')].some((l) => l.bgm !== HUSH || !l.bq0Amb || l.bq0Amb === 'none')) errs.push('港の環境音が途切れる');
+  if ([17, 18, 20].includes(no)) {
+    const at = no === 17 ? end.findIndex((l) => /座っても/.test(l.t)) : 1;
+    if (at < 1 || end.slice(0, at).some((l) => l.bgm !== HUSH) || end[at]?.bgm !== S.back) errs.push('音の合図と曲の戻る行が違う');
+  } else if (no !== 10 && end[0].bgm !== S.back) errs.push(`勝った行の曲が ${end[0].bgm}`);
   const odd = end.find((l) => l.bgm !== HUSH && l.bgm !== S.back); if (odd) errs.push(`土地の曲でない: ${odd.bgm}`);
   for (const [head] of S.rows || []) if (![...pre, ...end].some((l) => `${l.fxText || ''}${l.t || ''}`.includes(head))) errs.push(`文が見つからない: ${head}`);
   const all = X.lines(no, 'all').filter((l) => l && l.bq0Amb), n = all.filter((l) => l.bgm === S.back).length; if (!n) errs.push('通しで読むと、曲が戻らない');

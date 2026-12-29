@@ -16,7 +16,7 @@ const defs = (source, names) => names.map((name) => {
   assert(end, '定義の終わりなし: ' + name);
   return body.slice(0, end.index + end[0].length);
 }).join('\n');
-const Q = vm.runInNewContext([
+const loadQuest = (port = false) => vm.runInNewContext([
   read('data/ally-monsters.js').split('\n')[0], // フロリエルの公開の印(本体と同じく31体にする)
   defs(read('data/ally-monsters.js'), ['HERO_ATK_NAMES']),
   read('data/assistant-masmon-techs.js'),
@@ -34,13 +34,20 @@ const Q = vm.runInNewContext([
   '({ BEAT_QUEST_RUSH, BEAT_QUEST_RUSH_RATES, beatQuestRushHp, beatQuestRushPower, beatQuestRushStart, beatQuestRushTap, beatQuestRushReset, beatQuestRushCells, beatQuestRushEnd, BEAT_QUEST_ARM_CAN, BEAT_QUEST_ARM_USERS, beatQuestArmCan, beatQuestArmCanUse, beatQuestArmUserSay, beatQuestArmUsable, beatQuestArmWieldFit, beatQuestFarmArm, beatQuestFarmForms, BEAT_QUEST_FARM_SPOTS, BEAT_QUEST_WEAPON_FORMS, BEAT_QUEST_PERKS, BEAT_QUEST_PERK_OWN, BEAT_QUEST_PERK_STEPS, BEAT_QUEST_UNIQUES, BEAT_QUEST_ARM_INSC, beatQuestPerkTwo, beatQuestPerkSay, beatQuestPerkPct, beatQuestPerkBoost, beatQuestTalentCost, beatQuestTalentTake, beatQuestTalentGain, BEAT_QUEST_TALENT_CAPS, beatQuestTalentHit, beatQuestTalentCount, beatQuestPerksOf, beatQuestPerkList, beatQuestPerkLeft, beatQuestPerkPick, beatQuestPerkReadable, beatQuestPerkFx, beatQuestArmInscOf, beatQuestArmInscFx, beatQuestFarmState, beatQuestFarmForSave, BEAT_QUEST_ARM_ROLES, BEAT_QUEST_COMBOS, beatQuestComboFind, beatQuestComboSay, beatQuestNormalizeCombo, beatQuestComboForSave, beatQuestComboLearn, beatQuestComboStep, beatQuestComboSpark, BEAT_QUEST_EX, BEAT_QUEST_EX_RULE, beatQuestExReady, beatQuestExFire, beatQuestNormalizeArms, beatQuestArmSlotsAt, beatQuestQuirkNotice, BEAT_QUEST_STORY_QUIRKS, BEAT_QUEST_ARM_FOE, BEAT_QUEST_QUIRKS, BEAT_QUEST_DEFAULT_PARTY, BEAT_QUEST_TURN_BOSSES, BEAT_QUEST_REST_ID, BEAT_QUEST_TIER_DIFF, BEAT_QUEST_WEAPON_POWER, BEAT_QUEST_WEAPON_RARITY, BEAT_QUEST_LV_GROW, ' +
     'beatQuestArmRows, beatQuestArmApply, beatQuestArmFxNow, beatQuestArmHit, beatQuestArmCover, beatQuestExRun, beatQuestExKept, beatQuestExSay, beatQuestExNow, beatQuestExAt, beatQuestBraceNow, beatQuestBraceReady, beatQuestBraceBy, beatQuestQuirkEvery, beatQuestFoeRound, beatQuestTurnOrder, beatQuestComboSee, beatQuestComboNews, beatQuestComboLeft, beatQuestFxRowOf, beatQuestFxRows, BEAT_QUEST_COMBOS, BEAT_QUEST_EX_RULE, ' +
     'beatQuestHelpWho, BEAT_QUEST_ARM_LINES, BEAT_QUEST_ARM_LINE_KIND, beatQuestArmTwinAt, beatQuestArmTech, beatQuestMemberKey, beatQuestStarterChoices, beatQuestStarterMatesOf, beatQuestExpToNext, beatQuestLevelOf, beatQuestAdventureBaseExp, beatQuestWeaponFormsOf, beatQuestWeaponMake, ' +
+    'beatQuestPortEx, beatQuestPortNotice, beatQuestPortTechMark, beatQuestPortMarks, beatQuestPortDamage, beatQuestLapStart, ' +
+    'beatQuestTrialForm, beatQuestAutoPick, beatQuestAutoTurn, beatQuestSharedOf, beatQuestArmMerge, beatQuestLapExp, beatQuestLapMul, beatQuestExpFade, beatQuestLapRoll, beatQuestFarmRoll, beatQuestWeaponForgeCost, beatQuestWeaponForgeRate, ' +
     'beatQuestWeaponPlusMax, beatQuestSubSlots, beatQuestWeaponState, beatQuestEquipOf, beatQuestMemberWeaponTechs, beatQuestWeaponFx, ' +
     'beatGearNormalize, beatGearNormalizeLoadout, beatGearSlotOf, beatQuestOwnTechs, beatQuestLoadout, beatQuestStoryBossOf, beatQuestRng, ' +
     'beatQuestTypeOf, beatQuestAimWeights, beatQuestGearAtkMul, beatQuestSupportOf, beatQuestTechById, beatQuestTechCost, beatQuestPickTechFor, ' +
     'beatQuestGearPerf, beatQuestPerfOf, beatQuestRunStart, beatQuestTurnNow, BEAT_QUEST_LESSON3, beatQuestLessonBegin, beatQuestLessonFight, beatQuestLessonKeep, beatQuestLessonLast, beatQuestTurnApply, beatQuestHurtOf, beatQuestRunSettle, beatQuestRunNext, ' +
     'beatQuestRunPlan, BEAT_QUEST_STORY_MINIONS, beatQuestStoryMinionPool, beatQuestTechChart, beatQuestTechSong, beatQuestTechRank, beatQuestTechDan, beatQuestDanStory, beatQuestDanCap, beatQuestDanShift, BEAT_QUEST_DAN_CAP, BEAT_QUEST_RANK_DAN, BEAT_QUEST_ARM_GIFTS, beatQuestArmGiftsOf, beatQuestArmGiftLeft, beatQuestArmGiftGive, beatQuestArmSlotsAt, beatQuestForceGot, beatQuestForceOf, beatQuestForceSum, beatQuestForceTeam, beatQuestForceNeed, BEAT_QUEST_SONG_POOL, beatQuestFoeTechNow, BEAT_QUEST_ARM_ROLES, beatQuestFoeStats, beatQuestTurnStart, beatQuestBossTimed, beatQuestAdventurePower, beatQuestFightExp, beatQuestGuardActs, beatQuestWeaponDropRoll, ' +
     'BEAT_QUEST_TRAIN_SPOTS, beatQuestTrainPlan, beatQuestTrainLevels, beatQuestTrainLord, beatQuestAdventureRewardLv, beatQuestLevelOf, beatQuestTrainOpen, beatQuestTrainBiasDrop, beatQuestTrainDropGroups, beatQuestRunReward, beatQuestRunDropDone, beatQuestRunDropGuard, beatQuestWeaponDropOf, beatQuestCorridorChapter, beatQuestCorridorTierCap, beatQuestRankDropLo, beatQuestRankDropHi, beatQuestWeaponsAddFromLog, beatQuestRankScore })',
-].join('\n;\n'), { console, ALL_PLAYER_MONSTERS: require('../masmon-battle/load.js').load().data.ALL_PLAYER_MONSTERS });
+].join('\n;\n'), {
+  console, ALL_PLAYER_MONSTERS: require('../masmon-battle/load.js').load().data.ALL_PLAYER_MONSTERS,
+  ...(port ? { __mhBeatQuestPortTry: true, beatQuestPreviewOn: () => true } : {}),
+});
+const Q = loadQuest();
+const measurePort = () => loadQuest(true);
 
 const fieldOf = (no, pick = 'Mocchi') => no >= 3 ? Q.BEAT_QUEST_DEFAULT_PARTY : [pick, ...Q.beatQuestStarterMatesOf(pick)].slice(0, no);
 const recommended = (no) => {
@@ -265,5 +272,5 @@ const diagnostic = () => {
   measure();
   return true;
 };
-module.exports = { Q, arg, diagnostic, fight, prepare, recommended, fieldOf };
+module.exports = { Q, measurePort, arg, diagnostic, fight, prepare, recommended, fieldOf };
 

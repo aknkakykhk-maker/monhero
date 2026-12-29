@@ -199,7 +199,7 @@ const BQG_WEAPON_ART = Object.freeze({
 const bqgWeaponArtNo = (w) => beatQuestWeaponTierOf(w);
 const bqgWeaponArt = (w) => { const u = typeof beatQuestUqArt === 'function' && beatQuestUqArt(w), a = w && BQG_WEAPON_ART[w.form]; return u ? u : a && a.length ? a[Math.min(bqgWeaponArtNo(w), a.length) - 1] : ''; };
 // 新しい武器の品名「銀細工の槌」(r1223-409)。絵と同じ番号で引く。指揮棒は、仲間の「タクト」とまぎれないように言い換える
-const beatQuestArmItemName = (w) => { const u = typeof beatQuestUqOf === 'function' && beatQuestUqOf(w), g = typeof beatQuestArmGiftName === 'function' ? beatQuestArmGiftName(w) : '', l = w && BEAT_QUEST_WEAPON_TIERS[w.form]; return u ? u.name : g ? g : l ? (l[Math.min(bqgWeaponArtNo(w), l.length) - 1] || '').replace('タクト', '指揮棒') : beatQuestArmKindName(w || {}); };
+const beatQuestArmItemName = (w) => { const u = beatQuestPortLegend(w) || typeof beatQuestUqOf === 'function' && beatQuestUqOf(w), g = typeof beatQuestArmGiftName === 'function' ? beatQuestArmGiftName(w) : '', l = w && BEAT_QUEST_WEAPON_TIERS[w.form]; return u ? u.name : g ? g : l ? (l[Math.min(bqgWeaponArtNo(w), l.length) - 1] || '').replace('タクト', '指揮棒') : beatQuestArmKindName(w || {}); };
 // 武器の絵(札の中)。読めなかったら仮の SVG に戻す
 const BeatQuestWeaponArt = ({ w }) => {
   const src = bqgWeaponArt(w);
@@ -1599,7 +1599,7 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null, trim 
   if (view === 'arms' && beatQuestArmsOn(st) && growKind !== 'weapon' && beatQuestGcOn()) return <BeatQuestGcScreen story={story} kind={growKind} tab={growTab} wide={wide} onBack={growLeave} {...growLabel} onTab={setGrowTab} onKind={onGrowKind} onGo={onLap ? (mat) => onLap(beatQuestMatEpisode(mat, story)) : null}
     onWear={(made, k) => { setGrowBack('loadout'); setDiff(null); setNotice(''); setPick(k === 'armor' ? 'armor' : 'acc0'); setCandidate(made.uid); setView('loadout'); }} />;
   if (view === 'arms' && beatQuestArmsOn(st) && growTab === 'insc' && beatQuestAiOn()) return <BeatQuestAiScreen story={story} first={growArm} wide={wide} onBack={growLeave} {...growLabel} onTab={setGrowTab} onKind={onGrowKind} />;
-  if (view === 'arms' && beatQuestArmsOn(st)) return growTab === 'craft' ? <BeatQuestCraftScreen story={story} wide={wide} onBack={growLeave} {...growLabel} onTab={setGrowTab} onKind={onGrowKind} onGo={onLap ? (mat) => onLap(beatQuestMatEpisode(mat, story)) : null} /> : <BeatQuestArmGrowScreen tab={growTab} st={st} story={story} first={growArm} wide={wide} onBack={growLeave} {...growLabel} onTab={setGrowTab} onKind={onGrowKind} />;
+  if (view === 'arms' && beatQuestArmsOn(st)) return growTab === 'craft' ? <BeatQuestCraftScreen story={story} wide={wide} onBack={growLeave} {...growLabel} onTab={setGrowTab} onKind={onGrowKind} onGo={onLap ? (mat, no) => onLap(no || beatQuestMatEpisode(mat, story), mat) : null} /> : <BeatQuestArmGrowScreen tab={growTab} st={st} story={story} first={growArm} wide={wide} onBack={growLeave} {...growLabel} onTab={setGrowTab} onKind={onGrowKind} />;
   if (view === 'fuse') return <BeatQuestGearFuse lab={beatQuestLabMode(story)} st={st} onBack={() => setView('inv')} />;
   if (view === 'codex') return <BeatQuestGearCodex lab={beatQuestLabMode(story)} st={st} onBack={() => setView('inv')} />;
   if (view === 'awake' && !beatQuestTrialForm()) return <BeatQuestAwakeScreen lab={beatQuestLabMode(story)} backLabel={beatQuestLabBack(story)} key={key} st={st} m={m} who={who} onBack={() => setView('loadout')} />;

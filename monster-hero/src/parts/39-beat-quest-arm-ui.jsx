@@ -17,7 +17,7 @@ const beatQuestArmShort = (form, sp = '', line = 1) => {
 const BQA_NAMES = Object.freeze(['メイン', 'サブ1', 'サブ2', 'サブ3']);
 const beatQuestArmKindName = (w) => (w.form === 'baton' ? '指揮棒' : (BEAT_QUEST_WEAPON_FORM_BY_ID[w.form] || {}).name || '武器'); // 仲間の「タクト」とまぎれないように(r1223-257)
 const beatQuestArmBest = (sp, w) => !!w && beatQuestWeaponFormsOf(sp).includes(w.form);
-const beatQuestArmName = (w, sp = '') => (w ? beatQuestArmMoveName(sp, w.form, w.tier, beatQuestArmLineOf(w, sp)) : 'なし'); // sp … 持つ子(技の名前は、その子の技)
+const beatQuestArmName = (w, sp = '') => (w ? beatQuestPortLegend(w)?.move || beatQuestArmMoveName(sp, w.form, w.tier, beatQuestArmLineOf(w, sp)) : 'なし'); // sp … 持つ子(技の名前は、その子の技)
 
 // 品だけを見せる所(戦利品・持ち物・育てる・作る)で「だれが持つと、何の技か」を出す。持っている子がいればその子だけ、いなければ隊で持てる子(得意な子が先)
 const beatQuestArmUsersOf = (st, w) => {
@@ -26,7 +26,7 @@ const beatQuestArmUsersOf = (st, w) => {
 };
 // 1行の形(戦利品の札): 1番合う子の顔と、技の名前・働きのひとこと。持てる子がいない時は働きだけ
 const BeatQuestArmTechLine = ({ w, style = null }) => {
-  const m = beatQuestArmUsersOf(BEAT_QUEST_STORE.get(), w)[0], say = beatQuestArmLineSay(m ? { form: w.form, line: beatQuestArmLineOf(w, m.sp) } : w);
+  const m = beatQuestArmUsersOf(BEAT_QUEST_STORE.get(), w)[0], say = beatQuestPortLegend(w)?.say || beatQuestArmLineSay(m ? { form: w.form, line: beatQuestArmLineOf(w, m.sp) } : w);
   return <small className="bqa-tl" data-beat-quest-arm-tech-line={w.uid} style={{ ...BQA_TL_STYLE, ...style }}>{m ? <BeatQuestFace m={m} size={18} style={bqaFaceStyle(18)} /> : null}<span style={JA_WRAP_STYLE}>{m ? <><span style={BQA_NB}>{beatQuestArmName(w, m.sp)}</span> </> : null}<span style={BQA_NB}>{say}</span></span></small>;
 };
 const BQA_NB = Object.freeze({ whiteSpace: 'nowrap' });

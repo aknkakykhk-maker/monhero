@@ -1,0 +1,46 @@
+// 第2章の配置と描画の計測に共通の入口。毎回新しい検査用のブラウザを使う。
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const { passBoot } = require('../boot/pass-boot');
+const seeds = require('../boot/quiet-boot-seed');
+
+async function openQuest(browser) {
+  // ブラウザは毎回空から始める。手元の本体だけを返し、外にはつながない。
+  const app = path.resolve(__dirname, '../../monster-hero');
+  const context = await browser.newContext({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+  await context.setOffline(true);
+  await context.routeWebSocket(/.*/, (s) => s.close());
+  const origin = 'http://127.0.0.1:8432';
+  await context.route('**/*', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.protocol === 'blob:' && url.origin === origin) return route.continue();
+    if (url.origin !== origin || !url.pathname.startsWith('/monster-hero/')) return route.abort();
+    const file = path.resolve(app, decodeURIComponent(url.pathname.slice('/monster-hero/'.length)));
+    if (!file.startsWith(app + path.sep) || !fs.statSync(file, { throwIfNoEntry: false })?.isFile()) return route.fulfill({ status: 404, body: '' });
+    return route.fulfill({ path: file });
+  });
+  const page = await context.newPage(), errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  for (const seed of [seeds.quietBootSeed, seeds.loginBonusDoneSeed, seeds.updateNoticeSeed]) await page.addInitScript(seed());
+  await page.addInitScript(() => {
+    const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', 'Mocchi'); put('mh_assistant_selected_v1', 'mua');
+    for (const k of ['mh_intro_done', 'mh_onboarded', 'mh_tutorial_seen_v1', 'mh_battle_tutorial_seen_v1', 'mh_assistant_unlock_seen_v1', 'mh_update_notice_seen_v1', 'mh_rhythm_tutorial_seen_v1']) put(k, true);
+    const cleared = Array.from({ length: 10 }, (_, i) => i + 1);
+    put('mh_beat_quest_story_v2', { v: 1, started: cleared, cleared });
+    put('mh_beat_quest_starter_v2', { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] });
+    localStorage.setItem('mh_beat_quest_preview_proto', '1');
+    window.__mhBeatQuestPortTry = true;
+  });
+  await page.goto(origin + '/monster-hero/index.html', { waitUntil: 'domcontentloaded', timeout: 90000 });
+  await passBoot(page, { force: true, timeout: 60000 });
+  await page.waitForSelector('main.mh-home-scene', { timeout: 30000 });
+  await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]').click());
+  await page.waitForSelector('[data-rhythm-mode-hub]');
+  await page.evaluate(() => document.querySelector('[data-rhythm-mode-hub]').click());
+  await page.waitForFunction(() => typeof BeatQuestBattle === 'function' && typeof BEAT_QUEST_STORE === 'object' && beatQuestPortTryOn());
+  return { page, errors };
+}
+
+module.exports = { openQuest };

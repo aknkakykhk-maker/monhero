@@ -132,7 +132,7 @@ function DebugTrialsPanel({ onChange, bare = false }) {
   const seen = debugTrialsSeen();
   const list = debugTrialsOrdered(seen);
   if (!list.length) return null;
-  const toggle = (trial, on) => { debugTrialWrite(trial, on); debugTrialsMarkSeen(trial.id); setTick((n) => n + 1); try { if (onChange) onChange(trial, on); } catch (e) {} };
+  const toggle = (trial, on) => { if (trial.id === 'beat_quest_preview' && !on) globalThis.__mhBeatQuestPortTry = false; debugTrialWrite(trial, on); debugTrialsMarkSeen(trial.id); setTick((n) => n + 1); try { if (onChange) onChange(trial, on); } catch (e) {} };
   return (
     <section data-debug-trials className={bare ? '' : 'rounded-2xl border-2 border-lime-400/60 bg-lime-950/30 p-3'}>
       {!bare && <h3 className="text-[12px] font-black text-lime-200">🧪 確認待ちの試作<small className="ml-1 text-[9px] font-bold text-lime-100/70">({list.length})</small></h3>}
@@ -158,6 +158,14 @@ function DebugTrialsPanel({ onChange, bare = false }) {
                     className={`min-h-[40px] flex-1 rounded-xl text-[12px] font-black active:scale-95 ${on === value ? 'bg-lime-400 text-slate-900' : 'border border-white/20 bg-slate-900 text-slate-200'}`}>{label}</button>
                 ))}
               </div>
+              {trial.id === 'beat_quest_preview' && on ? <div className="mt-2">
+                <button type="button" data-beat-quest-port-try aria-pressed={globalThis.__mhBeatQuestPortTry === true}
+                  onClick={() => { globalThis.__mhBeatQuestPortTry = !globalThis.__mhBeatQuestPortTry; setTick((n) => n + 1); }}
+                  className={`w-full rounded-xl py-3 text-[12px] font-black active:scale-95 ${globalThis.__mhBeatQuestPortTry ? 'bg-cyan-300 text-slate-900' : 'border border-white/20 bg-slate-900 text-slate-200'}`}>
+                  第2章を試す　{globalThis.__mhBeatQuestPortTry ? '入' : '切'}
+                </button>
+                <p className="mt-1 text-[10px] font-bold text-slate-300">第10話クリア後に港町へ。再読み込みで切。</p>
+              </div> : null}
             </div>
           );
         })}

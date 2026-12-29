@@ -1,11 +1,14 @@
-// ビートクエスト第1章の「どこで何が鳴るか」(社長 r1226-215・243・274〜277)。
+// ビートクエスト第1・2章の「どこで何が鳴るか」(社長 r1226-215・243・274〜277)。
 //   音を奪われた国の話なので、話の始まりは環境音だけ。ボスに勝つと、その土地の曲が戻る。戻った曲は、勝った後のお話と、地図でその場所を選んだ時に鳴る。
 //   読む物語・選ぶ場面では、声ありの曲を使わない(見張り: tools/mode/beat-quest-story-sound-check.js)。
 //   台本(data/assistants.js)の行は触らない。話の番号・背景・文の頭で決めるので、行を足しても順を変えても付いてくる。
-//   第2章から先は今までの決め方(data/assistants.js の BEAT_QUEST_STORY_MOOD)のまま。中の曲だけ声なしに替えてある
+//   第3章から先は今までの決め方(data/assistants.js の BEAT_QUEST_STORY_MOOD)のまま。中の曲だけ声なしに替えてある
 const BEAT_QUEST_HUSH = '__silence_bgm__';
 // 場所の音(背景 → 14-audio.jsx の NV_AMB_LAYERS の名前)。無い背景は空気の音だけ。草原(bq_field_gate)は「風に、音がない」ので空気だけ
 const BEAT_QUEST_PLACE_AMB = Object.freeze({
+  bq2_fog_bridge: 'bqWind', bq2_lighthouse_day: 'bqGale', bq2_harbor_inn: 'bqInn', bq2_library: 'bqRoom',
+  bq2_pier: 'bqWind', bq2_breakwater_dawn: 'bqGale', bq2_inn_room_night: 'bqNight', bq2_lighthouse_night: 'bqWind',
+  bq2_undersea_passage: 'bqCave', bq2_undersea_hall: 'bqLow', bq2_harbor_clear: 'bqWind',
   bq_room: 'bqRoom', bq_castle_hall: 'bqRoom', bq_town_shop: 'bqRoom', bq0_mua_room: 'bqRoom', bq_castle_cellar: 'bqCellar', bq_inn_room: 'bqInn',
   bq_village_day: 'bqWind', bq_wheat_maze: 'bqWind', bq_windmill_hill: 'bqGale', bq_watchtower: 'bqGale', bq_whisper_cave: 'bqCave', bq_village_night: 'bqNight', bq_great_rock: 'bqLow',
 });
@@ -33,6 +36,19 @@ const BEAT_QUEST_STORY_SOUND = Object.freeze({
     ['収穫祭じゃ！', { bgm: 'back' }],
     ['低い鼻歌が一瞬だけ聞こえた', { bgm: BEAT_QUEST_HUSH, amb: BEAT_QUEST_AIR }],
   ] },
+  11: { at: 'bq2_fog_bridge', back: 'original_home_2' },
+  12: { at: 'bq2_lighthouse_day', back: 'original_profile' },
+  13: { at: 'bq2_harbor_inn', back: 'monsuc_rest' },
+  14: { at: 'bq2_library', back: 'monsuc_menu' },
+  15: { at: 'bq2_pier', back: 'original_market' },
+  16: { at: 'bq2_breakwater_dawn', back: 'original_home' },
+  // 窓を開ける音、門の音、泡の音はそれぞれ聞かせてから曲を戻す。
+  17: { at: 'bq2_lighthouse_night', back: 'melo_erfolg_piano' },
+  18: { at: 'bq2_undersea_passage', back: 'close_to_your_heart_alt', rows: [
+    ['門の先は、海の底の丸い広間', { bgm: 'back' }],
+  ] },
+  19: { at: 'bq2_undersea_hall', back: 'original_result' },
+  20: { at: 'bq2_undersea_hall', back: 'monsuc_training' },
 });
 const beatQuestPlaceAmb = (bg) => BEAT_QUEST_PLACE_AMB[bg] || BEAT_QUEST_AIR;
 // 1回の音の並びは、毎回同じ物を返す(60-app.jsx が「行の音が替わったか」を物の同じさで見るので、作り直すと鳴り直す)
@@ -61,7 +77,7 @@ const beatQuestStorySoundOn = (no, which, lines, ep, ch, cast) => {
     if (!l) return l;
     const key = beatQuestStoryLineKey(l);
     if (typeof l.bg === 'string' && l.bg !== 'none') { bg = l.bg; if (memory && !l.memory) { memory = false; back = true; } }
-    if (!won && !endKeys.has(key) && outKeys.has(key) && !l.bandBig && !/^bq_/.test(bg)) return l; // ゲームの外(広場)は、今までの曲
+    if (ch?.chapter !== 2 && !won && !endKeys.has(key) && outKeys.has(key) && !l.bandBig && !/^bq_/.test(bg)) return l; // ゲームの外(広場)は、今までの曲
     if (!won && endKeys.has(key)) { won = first = true; }
     const cue = Array.isArray(l.bq0Se) ? [...l.bq0Se] : [];
     let bgm = BEAT_QUEST_HUSH, amb = l.bandBig ? BEAT_QUEST_AIR : beatQuestPlaceAmb(bg);
