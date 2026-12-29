@@ -123,7 +123,7 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
   // 候補の1つ
   const fxText = (it) => { const v = beatQuestGearSays(it, st.farm).slice(0, 2); return v.length ? v.map((x, i) => <React.Fragment key={x}>{i ? '・' : ''}{beatQuestFxCut(x)}</React.Fragment>) : '能力だけが上がる'; };
   // 技の比べ物: 武器を外した時・持っていない時は、代わりに出る自分の技
-  const spare = own[0] ? kitOf(own[0].t) : (() => { const t = beatQuestOwnTechs(m.sp)[0]; return t ? beatQuestKitTech(t) : null; })();
+  const spare = own[0] ? kitOf(own[0].t) : (() => { const t = beatQuestArmOwnTech(m.sp, beatQuestOwnTechs(m.sp)[0]); return t ? beatQuestKitTech(t) : null; })();
   const techOf = (x) => (x ? kitOf(beatQuestArmTech(x, m.sp)) : spare);
   const grown = (x) => (x ? beatQuestArmTech(x).power / beatQuestArmRoleOf(x.form).power : 0);
   // どちらが良いかは、総合力の1つで決める。威力と逆を向いた時は、そのわけを1行で言う

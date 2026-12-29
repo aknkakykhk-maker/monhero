@@ -1287,7 +1287,7 @@ const beatQuestFxValue = (id, mastery = 0, mul = 1) => {
 // わざ1つに付く効果。自身のわざは1つ(熟練0・×1)・武器のわざはレア度の数(t.rarity)。mastery … 熟練 0〜5(武器のわざだけ効く)
 //   返す形: [{ id, name, s, side, turns, u, text, w, v(今の数字), mastery }]
 const beatQuestTechEffects = (t, opt = {}) => {
-  if (!t || t.from === 'arm') return [];
+  if (!t || t.from === 'arm' || t.own) return []; // 武器の技と、能力を決めた自分の技は、beatQuestTechRole の役割で効く
   const weapon = t.from === 'weapon';
   const R = weapon ? BEAT_QUEST_FX_RARITY[t.rarity] || BEAT_QUEST_FX_RARITY.N : BEAT_QUEST_FX_SELF;
   const m = weapon ? Math.max(0, Math.min(5, Math.floor(Number(opt && opt.mastery != null ? opt.mastery : t.fxMastery)) || 0)) : 0;
@@ -2145,7 +2145,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     if (fx.chain && t) m.chain = chainHit ? 0 : ringRate >= SC.at ? (m.chain || 0) + 1 : 0;
     // 敵の防御ダウン(追加の効果)も、装備の攻撃と同じ足し算で装備の上限の内側に入れる(ランキングの見積もりが跳ねない・DRAFT.md ①)
     // 自分・味方の効果(その3): 攻撃アップ(数ラウンド)・連撃・防御無視(その場)も同じ足し算。クリ率アップはクリティカルの当選率に足す(beatQuestCritOf)
-    const sf = t && (!st.armed || t.own) && !beatQuestSupportOf(t) ? beatQuestSelfFxOf(st, now.i, t, p) : {};
+    const sf = t && !st.armed && !beatQuestSupportOf(t) ? beatQuestSelfFxOf(st, now.i, t, p) : {};
     const fxAdd = beatQuestFxNum(st.foe, 'defDown') / 100 + beatQuestFxNum(m, 'atkUp') / 100 + num(sf.multi) / 100 + beatQuestPierceAdd(defense, kind, num(sf.pierce));
     const inscAdd = num(fx.marvUp) * Math.max(0, Math.min(1, num(p.marv))) + (p.full === true ? num(fx.fullUp) : 0) + (chainHit ? SC.up : 0) + fxAdd;
     const gearMul = (beatQuestGearAtkMul(fx, streak * GC.streakStep + (gambleHit ? GC.gambleUp : 0) + inscAdd) / beatQuestGearAtkMul(fx)) * (fx.gamble && !gambleHit ? GC.gambleDown : 1);
@@ -2180,7 +2180,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       if (!Array.isArray(st.rd)) st.rd = st.members.map(() => 0);
       st.rd[now.i] = (Number(st.rd[now.i]) || 0) + dmg;
       // 弱体の型の効き目(前は ×0.75)は、追加の効果の「攻撃ダウン」へ移した(社長 12/14 Q3・二重にかけない)。敵にかかる効果はここでかける
-      const armFx = st.armed ? beatQuestArmApplyLog(st, now.i, t, p, dmg) : null, byArm = !!armFx && !(t && t.own), foeFx = byArm ? armFx.fx : beatQuestFoeFxApply(st, now.i, t, p, dmg); // 元の技(own)は、武器を持っていても自分の効果が働く
+      const armFx = st.armed ? beatQuestArmApplyLog(st, now.i, t, p, dmg) : null, byArm = !!armFx, foeFx = byArm ? armFx.fx : beatQuestFoeFxApply(st, now.i, t, p, dmg)
       if (st.armed) beatQuestQuirkHit(st, now.i, dmg, foeFx);
       const fxs = byArm ? foeFx : [...foeFx, ...beatQuestSelfFxApply(st, now.i, t, p, sf, dmg)];
       const drain = foeFx.includes('atkDown') || foeFx.includes('para');
