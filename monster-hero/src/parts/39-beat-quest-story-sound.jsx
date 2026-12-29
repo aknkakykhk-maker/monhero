@@ -13,7 +13,7 @@ const BEAT_QUEST_AIR = 'bqAir'; // 音を全部消す所にも、ごく小さい
 // 話ごとの、戻る曲(back)と、勝った行で鳴る1回の音(win)。行の決め rows … [文の頭か一部, { bgm・amb・cue }]。
 //   曲は打楽器の少ない物から順に。「村の太鼓は鳴らない」と何度も書いてあるので、打楽器の多い曲は第10話で初めて出す
 const BEAT_QUEST_STORY_SOUND = Object.freeze({
-  1: { at: 'bq_room', back: 'bq_the_first_echo', rows: [
+  1: { at: 'bq_room', back: 'original_profile', rows: [
     ['シャンデリアが大きく振れたのに', { amb: BEAT_QUEST_AIR }],
     ['城の門の外に、色の抜けた草原が', { bgm: BEAT_QUEST_HUSH }], // 門の外の草原は、まだ音が無い
     ['鳴らないのに、指先がびりびり', { bgm: BEAT_QUEST_HUSH }],
@@ -23,7 +23,7 @@ const BEAT_QUEST_STORY_SOUND = Object.freeze({
   4: { at: 'bq_windmill_hill', back: 'original_prep', rows: [['風車が、正しく回りはじめる', { cue: 'bqMill' }]] },
   5: { at: 'bq_wheat_maze', back: 'monsuc_rest', win: 'bqStick', rows: [['3回目。同じかかしが', { amb: BEAT_QUEST_AIR }]] },
   6: { at: 'bq_village_day', back: 'melo_erfolg_piano', rows: [['装置が勝手に動きだし', { cue: 'bqPots' }], ['記録帳をそっと受け取った', { cue: 'cloth' }]] },
-  7: { at: 'bq_whisper_cave', back: 'bq_forgotten_resonance', win: 'bqTaiko', rows: [['ドン……ドン……と、かすかな音', { cue: 'bqTaikoFar' }]] },
+  7: { at: 'bq_whisper_cave', back: 'original_home', win: 'bqTaiko', rows: [['ドン……ドン……と、かすかな音', { cue: 'bqTaikoFar' }]] },
   8: { at: 'bq_watchtower', back: 'monsuc_training', rows: [['ドン……ドン……と、低い音', { cue: 'bqTaikoFar' }]] },
   9: { at: 'bq_village_night', back: 'original_result', win: 'bqApplause' },
   10: { at: 'bq_great_rock', back: 'original_market', rows: [

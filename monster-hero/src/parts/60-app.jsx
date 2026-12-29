@@ -24955,7 +24955,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 </DebugTool>
                   {/* 条件が揃わないと始まらないもの(ログインボーナス・ミッション・購入・アイテム・育成)を用意する。
                       セーブデータを書き換えるので赤にしてある */}
-                <DebugTool page="device" name="データを用意する" aliases="ダイヤ アイテム マスモンをつくる クラウドに預ける">
+                <DebugTool page="device" name="データを用意する" aliases="ダイヤ アイテム マスモンを作る クラウドに預ける">
                   <button data-debug-data-setup onClick={()=>setGameState('DEBUG_DATA_SETUP')} className="w-full min-h-[58px] rounded-2xl border-2 border-rose-400/60 bg-rose-950/50 px-3 py-2 text-left text-[12px] font-black active:scale-95">データを用意する<small className="mt-0.5 block text-[9px] font-bold leading-relaxed opacity-75">ダイヤ・アイテム・テストのマスモンを配る</small></button>
                 </DebugTool>
                   {/* デバッグ戦の「難易度9個 → 敵10個 → 勇者モン → 開始」は、以前このメニューの中へ
@@ -25048,10 +25048,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                   <button onClick={()=>{returnToHome();startTutorial('battleGuide');}} className="min-h-[50px] rounded-xl border border-pink-400/50 bg-pink-950/40 text-pink-50 px-2 text-center text-[11px] font-black leading-tight active:scale-95">バトル初回案内を再生</button>
                 </DebugTool>
                 <DebugTool page="reset" name="バトル練習を未視聴へ戻す" reset="バトル練習" aliases="バトル練習">
-                  <button onClick={async()=>{await storeSet(BATTLE_TUTORIAL_SEEN_KEY,false,false);window.alert('バトルチュートリアルを未視聴に戻しました。');}} className="min-h-[50px] rounded-xl border border-rose-400/60 bg-rose-950/50 px-2 text-center text-[11px] font-black leading-tight active:scale-95">バトル練習を未視聴へ戻す</button>
+                      <button onClick={async()=>{await storeSet(BATTLE_TUTORIAL_SEEN_KEY,false,false);window.alert('バトルチュートリアルを未視聴に戻しました。');}} className="min-h-[50px] rounded-xl border border-rose-400/60 bg-rose-950/50 px-2 text-center text-[11px] font-black leading-tight active:scale-95">バトル練習を未視聴へ戻す</button>
                 </DebugTool>
                 <DebugTool page="reset" name="初回案内を未表示へ戻す" reset="バトル初回案内" aliases="バトル初回案内">
-                  <button onClick={async()=>{await storeSet(BATTLE_TUTORIAL_GUIDE_SHOWN_KEY,false,false);battleTutorialGuideCheckedRef.current=false;window.alert('初回案内を未表示に戻しました。');}} className="min-h-[50px] rounded-xl border border-rose-400/60 bg-rose-950/50 px-2 text-center text-[11px] font-black leading-tight active:scale-95">初回案内を未表示へ戻す</button>
+                      <button onClick={async()=>{await storeSet(BATTLE_TUTORIAL_GUIDE_SHOWN_KEY,false,false);battleTutorialGuideCheckedRef.current=false;window.alert('初回案内を未表示に戻しました。');}} className="min-h-[50px] rounded-xl border border-rose-400/60 bg-rose-950/50 px-2 text-center text-[11px] font-black leading-tight active:scale-95">初回案内を未表示へ戻す</button>
                 </DebugTool>
                 <DebugTool page="battle" name="旧バトル画面を開く">
                   <button onClick={()=>{setBattleMenuTab('difficulty');setGameState('BATTLE_MENU');}} className="min-h-[50px] rounded-xl border border-cyan-400/50 bg-cyan-950/40 px-2 text-center text-[11px] font-black leading-tight active:scale-95">旧バトル画面を開く（見比べ用）</button>
@@ -25124,12 +25124,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                   <button onClick={()=>debugDailyMasuAdviceAt(8)} className="min-h-[50px] rounded-xl border border-pink-400/50 bg-pink-950/40 text-pink-50 px-2 text-center text-[11px] font-black leading-tight active:scale-95">登録数8体の条件確認</button>
                 </DebugTool>
                 <DebugTool page="reset" name="本日の表示済みをリセット" reset="本日のワンポイント" aliases="本日のワンポイント">
-                  <button onClick={async()=>{await storeSet(DAILY_MASU_ADVICE_KEY,'',false);dailyMasuAdviceCheckedRef.current=false;window.alert('本日のワンポイント表示済みフラグをリセットしました。');}} className="min-h-[50px] rounded-xl border border-rose-400/60 bg-rose-950/50 px-2 text-center text-[11px] font-black leading-tight active:scale-95">本日の表示済みをリセット</button>
+                    <button onClick={async()=>{await storeSet(DAILY_MASU_ADVICE_KEY,'',false);dailyMasuAdviceCheckedRef.current=false;window.alert('本日のワンポイント表示済みフラグをリセットしました。');}} className="min-h-[50px] rounded-xl border border-rose-400/60 bg-rose-950/50 px-2 text-center text-[11px] font-black leading-tight active:scale-95">本日の表示済みをリセット</button>
                 </DebugTool>
                   {/* 初回状態へ戻すのは、はじめての案内をもう一度見るためのもの。
                       セーブデータ(モンスター・ダイヤ・記録)には一切触らない */}
-                <DebugTool page="reset" name="初回状態へ戻す" reset="初めての案内" aliases="初めての案内">
-                  <button onClick={async()=>{ try{ await storeSet(TUTORIAL_SEEN_KEY,false,false); }catch{} tutorialShownRef.current=false; window.alert('初回状態へ戻しました。HOMEを開くと案内が始まります。'); }} className="min-h-[50px] rounded-xl border border-rose-400/60 bg-rose-950/50 px-2 text-center text-[11px] font-black leading-tight active:scale-95">初回状態へ戻す（セーブは消えません）</button>
+                <DebugTool page="reset" name="初回状態へ戻す" reset="初めての案内" impact="初めての案内の印だけを消します。モンスターやダイヤなどのセーブデータは消えません。続けて端末の確認が出ます。">
+                  <button onClick={async()=>{ if(!window.confirm('「初めての案内」を見ていない状態に戻します。モンスターやダイヤなどのセーブデータは消えません。よろしいですか？')) return; try{ await storeSet(TUTORIAL_SEEN_KEY,false,false); }catch{} tutorialShownRef.current=false; window.alert('初回状態へ戻しました。HOMEを開くと案内が始まります。'); }} className="min-h-[50px] rounded-xl border border-rose-400/60 bg-rose-950/50 px-2 text-center text-[11px] font-black leading-tight active:scale-95">初回状態へ戻す（セーブは消えません）</button>
                 </DebugTool>
               </DebugMenuGroup>
 
@@ -25189,9 +25189,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
 
               <DebugMenuGroup id="trials">
                   {/* 確認待ちの試作(81-debug-trials.jsx の DEBUG_TRIALS)。いちばん上に出す。同じキーを覚えている本体の state も読み直す */}
-                <DebugTool page="reset" name="試したお話を未読に" reset="HELL の試作のお話" aliases="モンヒロビート HELL">
-                  <button data-rhythm-hell-preview-reset onClick={()=>debugResetHellStory(refreshDebugHellStory)}>試したお話を未読に</button>
-                </DebugTool>
+                <RhythmHellPreviewSwitch resetOnly onChange={refreshDebugHellStory}/>
                 <DebugTool page="reset" name="ログインボーナスを未受け取りへ戻す" reset="ログインボーナス" impact="連続日数と受け取り済みの印が消えます。受け取った持ち物やほかの記録は残ります。">
                   <button data-debug-reset-login="1" onClick={debugResetLoginBonus}>ログインボーナスを未受け取りへ戻す</button>
                 </DebugTool>

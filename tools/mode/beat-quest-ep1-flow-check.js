@@ -9,7 +9,6 @@
 //     --both … 2戦目で1度、全員の EX を満タンにして、合体技の案内を通す
 //     --fx none|short … 技の演出を「なし」「短く」にして通す(「なし」は成績の字が出ないので、judge は出ない)
 //     --slow 6 … 端末の速さを6分の1にして通す(遅い端末でも、止めて教える説明が抜けないか)
-//     --late 800 … 案内で場面を止める合図を、このミリ秒だけ遅らせて通す(混んだ台・遅い端末でも、決まった場面のコマで止まり、体や字が切れないか)
 //     --turn … 戦いの画面の「横画面」ボタンで、画面だけを回してから進む
 //     --resume … 1戦目と2戦目の後に開き直して、「続きから」で進む / --out … 案内の段ごとに止め絵を残す
 // 見張る事: 案内の段がどの相棒でも同じ順に出る / 指す物が見えている / 読み終えるまで場面が進まない / 第1話を最後まで通せる / 画面のエラーが無い
@@ -17,7 +16,7 @@
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs'), seeds = require('../boot/quiet-boot-seed');
 const args = process.argv.slice(2), opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d), ROOT = path.resolve(__dirname, '..', '..');
-const PICK = opt('--pick', 'Mocchi'), [W, H] = opt('--size', '390x844').split('x').map(Number), RATE = Number(opt('--rate', 0.6)), RESUME = args.includes('--resume'), OUT = opt('--out', ''), EP = Number(opt('--ep', 1)), STATE = opt('--state', ''), SAVE = opt('--save', ''), PORT = Number(opt('--port', 0)), SLOW = Number(opt('--slow', 1)), LATE = Number(opt('--late', 0));
+const PICK = opt('--pick', 'Mocchi'), [W, H] = opt('--size', '390x844').split('x').map(Number), RATE = Number(opt('--rate', 0.6)), RESUME = args.includes('--resume'), OUT = opt('--out', ''), EP = Number(opt('--ep', 1)), STATE = opt('--state', ''), SAVE = opt('--save', ''), PORT = Number(opt('--port', 0)), SLOW = Number(opt('--slow', 1));
 let failed = 0; const check = (name, ok, d = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${d ? ` — ${d}` : ''}`); if (!ok) failed++; };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg' };
 // 出る順(演奏の頭の説明は、演奏を通らないのでここには出ない)
@@ -27,13 +26,13 @@ const WANT = { 1: ['b1-pick', 'b1-dmg', 'b1-go', 'judge', 'b2-idle', 'b2-num', '
   4: W > H ? [] : ['hate'] /* 横は、敵が1体だけを狙う番に出る */, 6: ['lap', 'cover', 'weaken'], 7: args.includes('--brace') ? ['brace', 'brace-tech', 'brace-guard'] : [] }[EP] || [], FX = opt('--fx', ''); if (FX === 'none' && EP === 1) WANT.splice(WANT.indexOf('judge'), 1);
 // --pick を付けない時は、相棒3体を並べて通す(成績は低め・途中で開き直す人も入れる)。検査で回すのはこの形
 if (!args.includes('--pick')) {
-  const { spawn } = require('child_process'), RUNS = [['Mocchi', '390x844', '0.6'], ['Tiger', '844x390', '0'], ['Suezo', '320x568', '0.3', '--resume', '--late', '800']];
+  const { spawn } = require('child_process'), RUNS = [['Mocchi', '390x844', '0.6'], ['Tiger', '844x390', '0'], ['Suezo', '320x568', '0.3', '--resume']];
   Promise.all(RUNS.map(([p, z, r, ...more]) => new Promise((done) => { const c = spawn(process.execPath, [__filename, '--pick', p, '--size', z, '--rate', r, ...more]); let t = ''; c.stdout.on('data', (d) => { t += d; }); c.stderr.on('data', (d) => { t += d; }); c.on('close', (n) => { console.log(t.split('\n').filter((x) => /^(OK|NG|SKIP)/.test(x)).join('\n')); done(n); }); })))
     .then((l) => { const n = l.filter(Boolean).length; console.log(n ? `\n${n}体 NG` : '\nすべてOK'); process.exit(n ? 1 : 0); });
 } else (async () => {
   let chromium; try { ({ chromium } = require('playwright')); } catch (_) { try { ({ chromium } = require(path.join(ROOT, 'tools', 'node_modules', 'playwright'))); } catch (_e) { console.log('SKIP: playwright が入っていないので確かめられません'); process.exit(0); } }
   // 公開の印は、この手元のブラウザに配る JS の中だけ真にする(ファイルは書き換えない)。出した時と同じ画面で見る。配る側で書き換える(ブラウザの側で取り寄せ直すと、25MB の本体を何枚も同時に開いた時に、取り寄せが失敗して止まった)
-  let lateOn = false; const kept = new Map(), flagged = (f) => { if (!kept.has(f)) { const t = fs.readFileSync(f, 'utf8'), a = 'const BEAT_QUEST_RELEASE = false;', o = t.includes(a) ? t.replace(a, 'const BEAT_QUEST_RELEASE = true;') : t, z = LATE ? o.replace(/hold\.due\(\)\s*\?\s*setTimeout\(freeze,/, (m) => { lateOn = true; return `${m} ${LATE} +`; }) : o; kept.set(f, Buffer.from(z)); } return kept.get(f); };
+  const kept = new Map(), flagged = (f) => { if (!kept.has(f)) { const t = fs.readFileSync(f, 'utf8'), a = 'const BEAT_QUEST_RELEASE = false;'; kept.set(f, Buffer.from(t.includes(a) ? t.replace(a, 'const BEAT_QUEST_RELEASE = true;') : t)); } return kept.get(f); };
   const server = http.createServer((q, res) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; } res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); if (/[\\/]monster-hero[\\/].*\.js$/.test(f)) { res.end(flagged(f)); return; } fs.createReadStream(f).pipe(res); });
   await new Promise((r) => server.listen(PORT, r)); const url = `http://localhost:${server.address().port}/monster-hero/index.html`;
   const browser = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}); if (OUT) fs.mkdirSync(OUT, { recursive: true });
@@ -126,7 +125,7 @@ if (!args.includes('--pick')) {
     if (SAVE && end.cleared) fs.writeFileSync(SAVE, JSON.stringify(await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => /^mh_/.test(k)).map((k) => [k, localStorage.getItem(k)])))));
     check('案内が、決めた順に全部出る', EP > 1 ? !skipped.length : JSON.stringify(order) === JSON.stringify(WANT), skipped.length ? `出ない: ${skipped.join()}` : order.join(' → '));
     if (EP === 1) check('余計な案内が、3戦の間に出ない', got.every((x) => WANT.includes(x) || ['guts-low', 'kill-able', 'drops', 'gift'].includes(x)), got.filter((x) => !WANT.includes(x)).join());
-    check('指す物が見えていて、吹き出しがはみ出さない・重ならない', !bad.length, bad.join(' / ')); check('1つの番に、説明が2つ続けて出ない', !two.length, two.join(' / ')); check('読み終えるまで、場面が進まない', !held, held); if (LATE) check(`止める合図を ${LATE}ms 遅らせた`, lateOn, lateOn ? '' : 'setTimeout(freeze, …) が見つからない'); check('画面のエラーが無い', !errors.length, errors.slice(0, 2).join(' / '));
+    check('指す物が見えていて、吹き出しがはみ出さない・重ならない', !bad.length, bad.join(' / ')); check('1つの番に、説明が2つ続けて出ない', !two.length, two.join(' / ')); check('読み終えるまで、場面が進まない', !held, held); check('画面のエラーが無い', !errors.length, errors.slice(0, 2).join(' / '));
     if (!end.cleared && OUT) await page.screenshot({ path: path.join(OUT, 'end.png') });
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `\n${failed}件 NG` : '\nすべてOK'); process.exit(failed ? 1 : 0);

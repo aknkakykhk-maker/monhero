@@ -59,7 +59,7 @@ const loops = async (browser, ids) => {
 };
 const flow = async (browser) => {
   const P = await open(browser, { v: 1, started: [1, 2, 3, 4], cleared: [1, 2, 3, 4] }), amb = () => P.ev(() => window.__amb), S = await P.ev(() => Object.fromEntries(Object.entries(BEAT_QUEST_STORY_SOUND).map(([k, v]) => [k, v.back])));
-  await toMap(P); must(await P.untilKey('bq_harmony_haven') === 'bq_harmony_haven', '② 入口は HARMONY HAVEN');
+  await toMap(P); must(await P.untilKey('melo_emerald_rush') === 'melo_emerald_rush', '② 入口は Emerald Rush');
   await P.click('[data-rhythm-hub-story]'); await P.wait('[data-beat-quest-map]'); await P.closeAll();
   const k0 = await P.untilKey(null), a0 = await amb(); must(k0 === null && a0 === 'bqWind', `② 地図: まだの場所(第5話)は環境音だけ(曲 ${k0}・環境音 ${a0})`);
   await P.ev(() => beatQuestSetMapSpot(3, true)); must(await P.untilKey(S[3]) === S[3] && await amb() === 'none', `② 地図: クリアした場所(第3話)は戻った曲(${await P.key()})`); await P.ev(() => beatQuestSetMapSpot(5, false));
@@ -100,6 +100,6 @@ const flow = async (browser) => {
 (async () => {
   await new Promise((ok) => server.listen(0, ok));
   const browser = await require('playwright').chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
-  try { await Promise.all([loops(browser, ['melo_first_clash', 'melo_titans_march', 'melo_fatebreaker', 'bq_harmony_haven', 'bq_the_first_echo', 'bq_forgotten_resonance']), flow(browser)]); } catch (e) { bad++; console.log('NG: ' + String((e && e.message) || e).slice(0, 500)); }
+  try { await Promise.all([loops(browser, ['melo_first_clash', 'melo_titans_march', 'melo_fatebreaker']), flow(browser)]); } catch (e) { bad++; console.log('NG: ' + String((e && e.message) || e).slice(0, 500)); }
   finally { await browser.close(); server.closeAllConnections(); server.close(); console.log(bad ? `NG ${bad}件` : 'すべて OK'); process.exit(bad ? 1 : 0); }
 })();
