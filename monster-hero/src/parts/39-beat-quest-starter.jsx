@@ -392,7 +392,7 @@ const beatQuestTriedDrop = (told = false) => {
 };
 if (typeof window !== 'undefined' && typeof document !== 'undefined' && typeof setTimeout === 'function') setTimeout(() => beatQuestTriedDrop(), 4000); // 開いた直後の読み込みの邪魔をしない
 
-// ── デバッグの設定「ビートクエストのセーブを消す」(窓口の判断 12/14・更新履歴とヘルプには載せない) ──
+// ── 試す人だけの「最初からやり直す」(窓口の判断 12/14・更新履歴とヘルプには載せない) ──
 // 消すのはビートクエストだけのキー(この一覧に固定で書く。mh_beat_quest_ の前方一致では消さない)。
 //   消さない: 共通の装備 mh_gear_common_*(公開中のダンジョンと共有)・ランキングの控え mh_beat_quest_rank_v1・見る印 mh_beat_quest_preview_proto・
 //   ダンジョン・無限回廊・ほかの遊びのキー。自動では消さない(押した時だけ)
@@ -418,22 +418,25 @@ const beatQuestResetSave = async () => {
   }
   return ok;
 };
-const BeatQuestResetDebug = () => {
-  const [busy, setBusy] = React.useState(false);
+// 「最初からやり直す」のボタンと、確かめの窓(2026-12-29 社長「どこをどうすればいいか分からない」)。置く所は、ビートクエストの「オプション」の窓と、デバッグ設定の「ビートクエストを試す」のすぐ下。
+//   出すのは「ビートクエストを試す」を入れた端末だけ。公開の印が真の版では、だれにも出さない。消すキーと消す関数は上の物のまま
+const beatQuestResetShown = () => BEAT_QUEST_RELEASE !== true && beatQuestPreviewOn();
+const BeatQuestResetButton = ({ label = '最初からやり直す' }) => {
+  const [ask, setAsk] = React.useState(false), [busy, setBusy] = React.useState(false), [part, setPart] = React.useState(false);
+  if (!beatQuestResetShown()) return null;
   const run = async () => {
-    if (busy) return;
-    if (!window.confirm('ビートクエストのセーブ(隊・経験値・物語の進み・武器・熟練・ビートクエストの装備・案内の見た印・相棒など)を消します。ダンジョンの装備・ダンジョン・無限回廊・ランキングは消えません。よろしいですか？')) return;
-    setBusy(true);
-    const ok = await beatQuestResetSave();
-    window.alert(ok ? 'ビートクエストのセーブを消しました。読み込み直します' : '一部を消せませんでした。読み込み直します');
+    if (busy) return; setBusy(true);
+    if (!(await beatQuestResetSave())) { setPart(true); await new Promise((ok) => setTimeout(ok, 2500)); }
     try { window.location.reload(); } catch (_) { setBusy(false); }
   };
-  return (
-    <section data-debug-beat-quest-reset className="mb-3 rounded-2xl border border-amber-400/50 bg-amber-950/25 p-3">
-      <h3 className="text-xs font-black text-amber-200">ビートクエスト</h3>
-      <button type="button" data-debug-beat-quest-reset-go disabled={busy} onClick={run} className="mt-2 w-full min-h-[44px] rounded-xl border-2 border-amber-400/60 bg-amber-900/40 text-sm font-black text-amber-100">ビートクエストのセーブを消す</button>
-    </section>
-  );
+  return <><ViewCss>{CONTENT_VOLUME_CSS}</ViewCss><button type="button" className="mhcv-play" data-beat-quest-reset onClick={(e) => { e.stopPropagation(); setAsk(true); }}>{label}<small>試す人だけ</small></button>
+    {ask && windowOnTop(
+      <div className="mhcv ask" data-beat-quest-reset-ask role="dialog" aria-modal="true" aria-label="最初からやり直す" onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget && !busy) setAsk(false); }} onPointerDown={(e) => e.stopPropagation()}>
+        <div className="mhcv-win"><h3>最初からやり直す</h3>
+          <p className="mhcv-ask" style={JA_WRAP_STYLE}>{jaWrap('ビートクエストだけを最初からにします。')}</p><p className="mhcv-ask" style={JA_WRAP_STYLE}>{jaWrap('モンヒロビートの記録や、ほかの遊びのデータは消えません。')}</p>{part ? <p className="mhcv-ask" role="alert" style={JA_WRAP_STYLE}>{jaWrap('一部を消せませんでした。読み込み直します。')}</p> : null}
+          <div className="mhcv-foot2 yn"><button type="button" className="mhcv-play" data-beat-quest-reset-no disabled={busy} onClick={() => setAsk(false)}>やめる</button><button type="button" className="mhcv-go" data-beat-quest-reset-go disabled={busy} onClick={run}>最初からにする</button></div>
+        </div>
+      </div>)}</>;
 };
 
 // ── 名前と染め(⑦・社長 12/15「最初に選んだモンスターや途中加入のモンスターの名前を変えさせて。染色も。ストーリー中加入はそういう流れを作って」) ──

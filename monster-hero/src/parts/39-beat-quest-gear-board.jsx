@@ -9,6 +9,9 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
   const row = (Object.hasOwn(st.armWield, key) && st.armWield[key]) || [], arm = (u) => (u ? st.arms.items.find((w) => w.uid === u) || null : null);
   const slots = [...BQA_NAMES.map((name, i) => ({ id: `arm${i}`, name, at: i, shut: i >= open, w: i < open ? arm(row[i]) : null })),
     { id: 'armor', name: '防具', k: 'armor' }, ...[0, 1, 2].map((i) => ({ id: `acc${i}`, name: `アクセ${i + 1}`, k: i }))].map((s) => (s.k === undefined ? s : { ...s, it: gcByUid.get(mine[s.id]) || null }));
+  // 空の枠(2026-12-29 社長「なにもついてないのにもちきとかもんたとか出るの何？」): 技の名前を武器のように出さず、枠そのものを「＋ 武器を選ぶ」のボタンにする。
+  //   選べる物を1つも持っていない枠は、空の一覧を開かず、下の紙で「戦利品で手に入ります」と言う
+  const kindOf = (s) => (s.at !== undefined ? '武器' : s.k === 'armor' ? '防具' : 'アクセ'), ownAny = (s) => (s.at !== undefined ? st.arms.items.length > 0 : (gc.gear.items || []).some((it) => beatQuestStoryEquipKind(it) === (s.k === 'armor' ? 'armor' : 'acc')));
   const cur = slots.find((s) => s.id === pick) || null, isArm = !!cur && cur.at !== undefined, now = cur ? (isArm ? cur.w : cur.it) : null;
   const [cand, setCand] = React.useState(undefined), [foc, setFoc] = React.useState('arm0'), [busy, setBusy] = React.useState(false), [bad, setBad] = React.useState('');
   const nameOf = (x) => (!x ? 'なし' : `${x.form ? beatQuestArmItemName(x) : x.from === 'dungeon' ? (beatGearBaseOf(x) || {}).name || '装備' : beatQuestItemName(x)}${x.plus ? ` +${x.plus}` : ''}`);
@@ -48,7 +51,7 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
   const rec = [...list].filter((c) => !c.no && !c.on && c.team.d > 0).sort((a, b) => b.all - a.all || b.one - a.one)[0] || null;
   React.useEffect(() => { setCand(undefined); setBad(''); }, [pick, key]);
   const selId = cand !== undefined ? cand : rec ? rec.uid : now ? now.uid : list[0] ? list[0].uid : null;
-  const sel = !cur ? null : selId === null ? judge(null) : list.find((c) => c.uid === selId) || null;
+  const sel = !cur || (!list.length && !now) ? null : selId === null ? judge(null) : list.find((c) => c.uid === selId) || null;
   const go = async () => {
     if (busy || !sel || sel.no || sel.on || (sel.uid === null && !now)) return; setBusy(true); setBad('');
     let ok = false;
@@ -77,25 +80,36 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
   // 8つの枠(4列2段・全部同じ大きさ。社長 r1226-393「前の全部見えるのと、いいとこどりで」)。武器は枠の下に技の名前と役割の印、防具とアクセは名前と効果の短い言葉
   const cell = (s) => {
     const x = s.at !== undefined ? s.w : s.it, D = duty[s.id], T = x && D ? kitOf(D.t) : null, star = x && x.form ? beatQuestArmStar(x) : x && x.star > 1 ? x.star : 1;
+    if (!x && !s.shut) return (
+      <button key={s.id} type="button" className="bqgb-g none" data-beat-quest-board-slot={s.id} data-beat-quest-board-empty aria-label={`${s.name}の${kindOf(s)}を選ぶ`} aria-pressed={foc === s.id} onClick={() => { setFoc(s.id); if (ownAny(s)) setPick(s.id); }}>
+        <span className="cp">{s.name}</span><span className="tl"><em className="plus">＋</em><b>{kindOf(s)}を<wbr />選ぶ</b></span>
+      </button>);
     return (
       <button key={s.id} type="button" className={`bqgb-g${x ? ` r${rarOf(x)}` : ' none'}${s.shut ? ' shut' : ''}`} data-beat-quest-board-slot={s.id} {...(s.shut ? { 'data-beat-quest-board-shut': s.at } : {})} aria-pressed={foc === s.id} onClick={() => setFoc(s.id)}>
         <span className="cp">{s.name}</span>
-        <span className="tl">{s.shut ? <BeatQuestLock label={`${s.name}は第${BEAT_QUEST_ARM_SLOT_AT[s.at]}話で開く`} /> : x ? <><span className="ic">{art(x)}</span>{x.form && beatQuestArmBest(m.sp, x) ? <i className="bqgb-fav">得意</i> : null}{x.plus ? <i className="pl num">+{x.plus}</i> : null}{star > 1 ? <i className="st">{'★'.repeat(star)}</i> : null}{rankOf(x)}</> : <em className="plus">＋</em>}</span>
-        <b className="nm">{s.shut ? `第${BEAT_QUEST_ARM_SLOT_AT[s.at]}話で開く` : T ? beatQuestNmCut(T.name) : x ? beatQuestNmCut(nameOf({ ...x, plus: 0 })) : 'なし'}</b>
-        {s.at !== undefined ? (T ? <BeatQuestRoles list={T.roles} /> : <small>{s.shut ? '' : '自分の技'}</small>) : <small>{x ? beatQuestGearShort(x, st.farm) : ''}</small>}
+        <span className="tl">{s.shut ? <BeatQuestLock label={`${s.name}は第${BEAT_QUEST_ARM_SLOT_AT[s.at]}話で開く`} /> : x ? <><span className="ic">{art(x)}</span>{x.form && beatQuestArmBest(m.sp, x) ? <i className="bqgb-fav">得意</i> : null}{x.plus ? <i className="pl num">+{x.plus}</i> : null}{star > 1 ? <i className="st">{'★'.repeat(star)}</i> : null}{rankOf(x)}</> : null}</span>
+        <b className="nm">{s.shut ? `第${BEAT_QUEST_ARM_SLOT_AT[s.at]}話で開く` : T ? beatQuestNmCut(T.name) : beatQuestNmCut(nameOf({ ...x, plus: 0 }))}</b>
+        {s.at !== undefined ? (T ? <BeatQuestRoles list={T.roles} /> : <small />) : <small>{beatQuestGearShort(x, st.farm)}</small>}
       </button>);
   };
   // 押した枠の中身。窓を重ねず、枠のすぐ下に出す
   const look = () => {
     const s = slots.find((y) => y.id === foc) || slots[0], x = s.at !== undefined ? s.w : s.it, D = duty[s.id], T = D ? kitOf(D.t) : null, star = x && x.form ? beatQuestArmStar(x) : 1;
     const fxs = x && !x.form ? beatQuestGearSays(x, st.farm) : [];
+    if (!x && !s.shut) { const have = ownAny(s), kind = kindOf(s); return (
+      <section className="bqgb-f bqk-paper none" data-beat-quest-board-look={s.id}>
+        <div className="tx" ref={beatQuestMoreRef}><p className="hd"><i>{s.name}</i><span>{s.at !== undefined ? '武器なし' : ''}</span></p>
+          {s.at === undefined ? <p className="say">{jaWrap('何も付いていません')}</p> : T ? <><p className="say">武器が無い間は、<wbr />自分の技<wbr /><span className="nw">「{T.name}」で</span><wbr />戦います</p><p className="nu sm"><BeatQuestPower T={T} /><span>ガッツ <b>{T.guts}</b></span></p></> : <p className="say">この枠には、<wbr />まだ武器が<wbr />ありません</p>}
+          {have ? null : <p className="say get" data-beat-quest-board-get>{kind}は、<wbr />クエストの<wbr />戦利品で<wbr />手に入ります</p>}</div>
+        {have ? <BeatQuestKitSub data-beat-quest-board-change onClick={() => setPick(s.id)}>{kind}を選ぶ ▶</BeatQuestKitSub> : null}
+      </section>); }
     return (
       <section className="bqgb-f bqk-paper" data-beat-quest-board-look={s.id}>
-        <div className="tx" ref={beatQuestMoreRef}><p className="hd"><i>{s.name}</i><span>{s.shut ? '' : x ? `${nameOf(x)}${star > 1 ? ` ★${star}` : ''}` : 'なし'}</span></p>
+        <div className="tx" ref={beatQuestMoreRef}><p className="hd"><i>{s.name}</i><span>{s.shut ? '' : `${nameOf(x)}${star > 1 ? ` ★${star}` : ''}`}</span></p>
           {s.shut ? <b className="big">第{BEAT_QUEST_ARM_SLOT_AT[s.at]}話で開く</b>
-            : s.at !== undefined ? <><p className="tn"><b>{T ? T.name : '—'}</b>{x ? <BeatQuestRoles list={T ? T.roles : []} /> : <small>自分の技</small>}</p><p className="say" style={JA_WRAP_STYLE}>{T ? jaWrap(T.say) : ''}</p>{T ? <p className="nu"><BeatQuestPower T={T} />{T.help ? null : <b>{beatQuestPowText(D.t)}</b>}<span>ガッツ <b>{T.guts}</b></span></p> : null}</>
-              : <ul>{fxs.length ? fxs.map((v) => <li key={v}>{v}</li>) : <li>{x ? '能力だけが上がる' : '何も付けていない'}</li>}</ul>}</div>
-        {s.shut ? null : <BeatQuestKitSub data-beat-quest-board-change onClick={() => setPick(s.id)}>{x ? '替える ▶' : '付ける ▶'}</BeatQuestKitSub>}
+            : s.at !== undefined ? <><p className="tn"><b>{T ? T.name : '—'}</b><BeatQuestRoles list={T ? T.roles : []} /></p><p className="say" style={JA_WRAP_STYLE}>{T ? jaWrap(T.say) : ''}</p>{T ? <p className="nu"><BeatQuestPower T={T} /><span>ガッツ <b>{T.guts}</b></span></p> : null}</>
+              : <ul>{fxs.length ? fxs.map((v) => <li key={v}>{beatQuestFxCut(v)}</li>) : <li>能力だけが上がる</li>}</ul>}</div>
+        {s.shut ? null : <BeatQuestKitSub data-beat-quest-board-change onClick={() => setPick(s.id)}>替える ▶</BeatQuestKitSub>}
       </section>);
   };
   // 技の付け替え・EX・合体技・アビリティ・経験値・名前・染めるは、ステータス(39-beat-quest-status.jsx)へ移した(社長 r1226-336「役割で分ける」)。ここは付け替えと育てるだけ
@@ -107,9 +121,9 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
   const nums = <div className="bqgb-nums"><BeatQuestForceCells st={st} id={key} />{BQG_STAT_ROWS.map(([k, label]) => <div key={k}><span>{label}</span><b className="num">{stats[k].toLocaleString()}</b></div>)}</div>;
   const small = <div className="bqgb-strip">{slots.map(slotFig)}</div>;
   // 候補の1つ
-  const fxText = (it) => beatQuestGearSays(it, st.farm).slice(0, 2).join('・') || '能力だけが上がる';
+  const fxText = (it) => { const v = beatQuestGearSays(it, st.farm).slice(0, 2); return v.length ? v.map((x, i) => <React.Fragment key={x}>{i ? '・' : ''}{beatQuestFxCut(x)}</React.Fragment>) : '能力だけが上がる'; };
   // 技の比べ物: 武器を外した時・持っていない時は、代わりに出る自分の技
-  const spare = own[0] ? kitOf(own[0].t) : (() => { const t = beatQuestOwnTechs(m.sp)[0]; return t ? beatQuestKitTech(t) : null; })();
+  const spare = own[0] ? kitOf(own[0].t) : (() => { const t = beatQuestArmOwnTech(m.sp, beatQuestOwnTechs(m.sp)[0]); return t ? beatQuestKitTech(t) : null; })();
   const techOf = (x) => (x ? kitOf(beatQuestArmTech(x, m.sp)) : spare);
   const grown = (x) => (x ? beatQuestArmTech(x).power / beatQuestArmRoleOf(x.form).power : 0);
   // どちらが良いかは、総合力の1つで決める。威力と逆を向いた時は、そのわけを1行で言う
@@ -138,12 +152,12 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
     return (
     <button key={c.uid} type="button" className={`bqgb-c r${rarOf(c.x)}${c.no ? ' no' : ''}`} {...(isArm ? { 'data-beat-quest-arm-candidate': c.uid } : { 'data-beat-quest-story-candidate': c.x.base })} aria-pressed={!!sel && sel.uid === c.uid} onClick={() => { setBad(''); setCand(c.uid); }}>
       <span className="ic">{art(c.x)}{rankOf(c.x)}</span>
-      <span className="tx">{T ? <span className="tn"><b>{T.name}</b><BeatQuestRoles list={T.roles} /><BeatQuestPower T={T} /></span> : null}<b className="say">{T ? T.say : fxText(c.x)}</b><small>{nameOf(c.x)}{o ? <u className={c.on ? 'on' : ''}>{o}</u> : null}{isArm && beatQuestArmBest(m.sp, c.x) ? <u className="fav">得意</u> : null}</small></span>
+      <span className="tx">{T ? <span className="tn"><b>{beatQuestNmCut(T.name)}</b><BeatQuestRoles list={T.roles} /><BeatQuestPower T={T} /></span> : null}<b className="say">{T ? beatQuestFxCut(T.say) : fxText(c.x)}</b><small>{nameOf(c.x)}{o ? <u className={c.on ? 'on' : ''}>{o}</u> : null}{isArm && beatQuestArmBest(m.sp, c.x) ? <u className="fav">得意</u> : null}</small></span>
       <span className="ds">{c.no ? <span className="ng">{c.no}</span> : c.on ? <span className="ng">今の装備</span> : <><span>総合力</span><BeatQuestDelta d={c.force.d} good={c.force.good} zero /></>}</span>
       {rec === c ? <span className="rec">おすすめ</span> : null}
     </button>); };
   const face = <img src={beatQuestFaceSrc(m.sp)} alt="" draggable={false} />;
-  const side = (x, label) => { const T = isArm ? techOf(x) : null; return { label, from: x ? nameOf(x) : isArm ? '自分の技' : 'なし', art: x ? art(x) : face, T: T || (x ? { say: beatQuestGearSays(x, st.farm).slice(0, 2).map((v) => <span key={v} className="ln">{v}</span>) } : null) }; };
+  const side = (x, label) => { const T = isArm ? techOf(x) : null; return { label, from: x ? nameOf(x) : isArm ? '自分の技' : 'なし', art: x ? art(x) : face, T: T || (x ? { say: beatQuestGearSays(x, st.farm).slice(0, 2).map((v) => <span key={v} className="ln">{beatQuestFxCut(v)}</span>) } : null) }; };
   const detail = sel ? (
     <section className="bqgb-d bqk-paper" data-beat-quest-board-detail={sel.uid || ''}>
       <BeatQuestCompare now={side(now, '今')} next={sel.on ? null : side(sel.x, sel.uid === null ? '外す' : sel === rec ? 'おすすめ' : '候補')} />
@@ -151,7 +165,7 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
         {sel.on ? null : <><i hidden data-beat-quest-force-diff={sel.force.d} /><span className="tm" data-beat-quest-force-diff={sel.team.d}>チーム<BeatQuestDelta d={sel.team.d} zero /></span></>}{isArm || sel.on ? null : <span className="mo">{[...sel.rows].filter((r) => r.d).slice(0, 4).map((r) => <span key={r.label}>{r.label}<BeatQuestDelta d={r.d} good={r.good} zero /></span>)}</span>}</div>}
       {sel.no || bad ? null : <p className="why">{sel.on ? '今の装備' : why(sel)}</p>}{loses(sel) ? <p className="msg" data-beat-quest-board-lose style={JA_WRAP_STYLE}>{jaWrap(loses(sel))}</p> : null}
       {!sel.no && sel.own && sel.own.key !== key ? <p className="msg">{kid(sel.own.key)}から外して付け替える</p> : null}{bad ? <p className="msg" role="alert">{bad}</p> : null}
-    </section>) : <section className="bqgb-d bqk-paper"><p className="msg">{list.length ? 'その装備は、もうありません。一覧から選び直せます。' : 'この枠の装備はありません。クエストの戦利品で入手できます。'}</p></section>;
+    </section>) : <section className="bqgb-d bqk-paper"><p className="msg">{list.length ? 'その装備は、もうありません。一覧から選び直せます。' : `${cur ? kindOf(cur) : '装備'}は、クエストの戦利品で手に入ります。`}</p></section>;
   const foot = <div className="bqgb-ft"><BeatQuestKitSub data-beat-quest-board-back onClick={() => setPick('')}>戻る</BeatQuestKitSub>{now ? <BeatQuestKitSub data-beat-quest-arm-off aria-pressed={!!sel && sel.uid === null} onClick={() => { setBad(''); setCand(null); }}>外す</BeatQuestKitSub> : null}
     <BeatQuestKitGo data-beat-quest-arm-go disabled={busy || !sel || !!sel.no || sel.on || (sel.uid === null && !now)} onClick={() => void go()}>{sel && sel.uid === null ? '外す ▶' : sel && sel.on ? '装備中' : '装備する ▶'}</BeatQuestKitGo></div>;
   const cands = <div className="bqgb-list" data-beat-quest-board-list ref={beatQuestMoreRef}>{list.map(candBtn)}</div>;
@@ -187,7 +201,7 @@ const BQGB_CSS = `
 .bqgb-strip figcaption{font-size:10px;letter-spacing:-.04em}.bqgb-strip .bqgb-fav,.bqgb-strip .pl{display:none}
 .mhqg.bqgb .bqgb-strip .mhqg-tile[aria-pressed="true"]{outline:3px solid #fde047;outline-offset:-1px}
 .bqgb-d{flex:none;color:#302214;padding:7px 9px;border:1px solid transparent;border-image:var(--gw-paper) 24 fill / 11px stretch}
-.bqgb-d p{margin:0}.bqgb .bqk-card .say .ln{display:block;word-break:auto-phrase}
+.bqgb-d p{margin:0}.bqgb .bqk-card .say .ln{display:block;word-break:keep-all}
 .bqgb-d .vd{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;margin-top:4px;font-size:12px;white-space:nowrap}.bqgb-d .vd .mo{flex-basis:100%;display:flex;flex-wrap:wrap;gap:0 10px;line-height:17px}
 .bqgb-d .why{font-size:12px;line-height:16px;font-weight:900;color:#5a2a12}
 .bqgb-d .msg{font-size:12px;line-height:17px;font-weight:900;color:#8c3020}
@@ -199,7 +213,7 @@ const BQGB_CSS = `
 .bqgb-c.no{opacity:.55}
 .bqgb-c[aria-pressed="true"]{outline:3px solid #fde047;outline-offset:-2px;background:#4d3f2d}
 .bqgb-c>.rec{position:absolute;z-index:3;top:-8px;left:-2px;width:74px;height:19px;display:grid;place-items:center;font-size:11px;font-weight:900;line-height:1;color:#eaffd9;text-shadow:0 1px 2px #03240c;background:url('images/ui/battle-cards/plate-green.webp') center/100% 100% no-repeat}
-.bqgb-c .say{display:block;font-size:13px;line-height:17px;color:#fff6df;white-space:normal;word-break:auto-phrase;overflow-wrap:anywhere}
+.bqgb-c .say{display:block;font-size:13px;line-height:17px;color:#fff6df;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
 .bqgb-c .tn{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}.bqgb-c .tn b{font-size:12px;line-height:16px;color:#ffe08a}.bqgb-c small{overflow:hidden;text-overflow:ellipsis;color:var(--rc)}.bqgb-c small u.fav{color:#fff;background:#b3261e}
 .bqgb-c .ds>em{margin:0;font-size:17px}.bqgb-c .ds>span{font-size:10px;line-height:13px}.bqgb .bqgb-list{display:grid;gap:7px;align-content:start;grid-auto-rows:max-content}.bqgb .bqgb-c{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:62px;padding:5px 8px 5px 5px}.bqgb .bqgb-c>.ic{width:50px;height:50px}.bqgb .bqgb-c .tx{min-width:0;display:grid}.bqgb .bqgb-c .ds{display:grid;justify-items:end}.bqgb .bqgb-c>.rec{left:auto;right:6px}
 .bqgb-ft{flex:none;display:flex;gap:6px}.mhqg.bqgb .bqgb-ft .bqk-btn{flex:1 1 0;height:48px}.mhqg.bqgb .bqgb-ft .bqk-btn.go{flex:2 1 0}`;
@@ -215,9 +229,9 @@ const BQGB_WIDE_CSS = `
 [data-pick="1"] .bqgb-strip{grid-column:1;grid-row:1}[data-pick="1"] .bqgb-d{grid-column:1;grid-row:2;min-height:0;overflow-y:auto}[data-pick="1"] .bqgb-ft{grid-column:1;grid-row:3}[data-pick="1"] .bqgb-list{grid-column:2;grid-row:1 / -1}
 .bqgb-strip{--t:32px}.bqgb-strip figcaption{height:12px;line-height:12px}.bqgb-d{padding:3px 8px}.mhqg.bqgb .bqgb-ft .bqk-btn.bqk-btn.bqk-btn{height:44px;min-height:44px}
 @media (orientation:landscape) and (max-height:345px),(orientation:portrait) and (max-width:345px){.mhqg.bqgb.bqgb{grid-template-columns:246px minmax(0,1fr)}.bqgb .bqgb-nums .team{display:none}.bqgb .bqgb-nums{grid-template-columns:1.2fr repeat(4,1fr)!important}
- .bqgb-nums .force b{font-size:16px;line-height:17px}.bqgb-nums b{font-size:13px;line-height:14px}.bqgb-nums span{font-size:10px;line-height:11px}.bqgb[data-pick="0"]>main{--t:38px}.bqgb .bqgb-nums b,.bqgb .bqgb-nums .force b{font-size:13px}.bqgb-strip{--t:26px;gap:2px}.bqgb-strip figcaption{letter-spacing:-.13em;transform:scaleX(.88)}.bqgb .bqk-card .say .ln{letter-spacing:-.06em}.bqgb-d .bqk-score s{font-size:13px}.bqgb-d .bqk-score b{font-size:18px}.bqgb-d .bqk-score .bqk-d{font-size:15px}.bqgb-d .bqk-score{gap:0 4px}.bqgb[data-pick="1"] .bqk-card .bd:not(:has(b)){display:none}.bqgb .bqk-cmp .bd{grid-template-columns:30px minmax(0,1fr);margin:1px 0}.bqgb .bqk-cmp .ic{width:30px;height:30px}.bqgb .bqk-cmp .nm>b{font-size:13px;line-height:15px}.bqgb .bqk-cmp .say{font-size:12px;line-height:15px}.bqgb .bqk-cmp .bqk-roles{display:none}.bqgb .bqk-cmp .pips{gap:1px}.bqgb .bqk-cmp .pips i{width:6px}.bqgb-d .vd{margin-top:1px}.bqgb-d .bqk-score{line-height:22px}.bqgb-d :is(.why,.msg){font-size:11px;line-height:14px}
+ .bqgb-nums .force b{font-size:16px;line-height:17px}.bqgb-nums b{font-size:13px;line-height:14px}.bqgb-nums span{font-size:10px;line-height:11px}.bqgb[data-pick="0"]>main{--t:38px}.bqgb .bqgb-nums b,.bqgb .bqgb-nums .force b{font-size:13px}.bqgb-strip{--t:26px;gap:2px}.bqgb-strip figcaption{letter-spacing:-.13em;transform:scaleX(.88)}.bqgb .bqk-card .say .ln{letter-spacing:-.06em}.bqgb-d .bqk-score s{font-size:13px}.bqgb-d .bqk-score b{font-size:18px}.bqgb-d .bqk-score .bqk-d{font-size:15px}.bqgb-d .bqk-score{gap:0 4px}.bqgb[data-pick="1"] .bqk-card .bd:not(:has(b)){display:none}.bqgb .bqk-cmp .bd{grid-template-columns:30px minmax(0,1fr);margin:1px 0}.bqgb .bqk-cmp .ic{width:30px;height:30px}.bqgb .bqk-cmp .nm>b{font-size:13px;line-height:15px}.bqgb .bqk-cmp .say{font-size:12px;line-height:15px}.bqgb .bqk-cmp .bqk-roles{display:none}.bqgb-d .vd{margin-top:1px}.bqgb-d .bqk-score{line-height:22px}.bqgb-d :is(.why,.msg){font-size:11px;line-height:14px}
  .bqgb-d{padding-inline:7px}.bqgb-d .bqk-cmp{gap:4px}.bqgb-d .bqk-score :is(s,i){display:none}.bqgb-d .vd{gap:0 5px}.bqgb-d .bqk-cmp .bqk-card{padding:2px 5px}.bqgb-d .bqk-cmp .bqk-card.next{padding:1px 4px}
- .bqgb-d .bqk-cmp .bqk-card:has(.pg){position:relative}.bqgb-d .bqk-cmp .bqk-card:has(.pg) .lb span{display:none}.bqgb-d .bqk-cmp .bqk-card:has(.pg) .lb i{padding:0 3px;letter-spacing:-.04em}.bqgb-d .bqk-cmp .pg{position:absolute;right:5px;top:3px;line-height:14px}.bqgb-d .bqk-cmp .pg .bqk-pw{gap:2px}}`; // 横のいちばん小さい画面は、武器の名前(右の一覧にある)と「今の総合力」を外し、威力を見出しの横へ。チームの差と理由が、送らずに見える
+ .bqgb-d .bqk-cmp .bqk-card:has(.pg){position:relative}.bqgb-d .bqk-cmp .bqk-card:has(.pg) .lb span{display:none}.bqgb-d .bqk-cmp .bqk-card:has(.pg) .lb i{padding:0 3px;letter-spacing:-.04em}.bqgb-d .bqk-cmp .pg .rk{position:absolute;right:5px;top:3px;font-size:10px;line-height:14px}.bqgb-d .bqk-cmp .pg .rk b{font-size:12px}}`; // 横のいちばん小さい画面は、武器の名前(右の一覧にある)と「今の総合力」を外し、技ランクを見出しの横へ。チームの差と理由が、送らずに見える
 // 8つの枠と、押した枠の中身
 const BQGB_GRID_CSS = `
 .bqgb[data-pick="0"]>main>.bqgb-mon{flex:1 1 0;min-height:84px}.bqgb[data-pick="0"] .bqgb-nums{flex:none}
@@ -226,13 +240,13 @@ const BQGB_GRID_CSS = `
 .bqgb-g.rU{--rc:#8ec5ff}.bqgb-g.rR{--rc:#d9a4ff}.bqgb-g.rL{--rc:#ffc46b}.bqgb-g:active .tl{transform:translateY(2px)}
 .bqgb-g .cp{font-size:11px;line-height:14px;color:#ebd6b8}.bqgb-g .tl{position:relative;display:block;height:var(--g);background:#1b130cd9;border-bottom:3px solid var(--rc);box-shadow:inset 0 0 0 1px #59422a;overflow:hidden}
 .bqgb-g .ic{position:absolute;inset:0}.bqgb-g .ic :is(img,svg,canvas){position:absolute;left:10%;top:5%;width:80%;height:88%;object-fit:contain}.bqgb-g .pl{position:absolute;right:2px;top:2px;padding:0 4px;font:900 12px/16px sans-serif;color:#fff;background:#000b;border-radius:8px}.bqgb-g .st{position:absolute;left:0;right:0;bottom:0;font:900 11px/14px sans-serif;letter-spacing:-1px;color:#ffe08a;text-shadow:0 0 2px #000,0 0 2px #000,0 1px 1px #000}
-.bqgb :is(.bqgb-g,.bqgb-c) .tr{position:absolute;right:2px;bottom:2px;z-index:2;padding:0 6px;font:900 12px/17px sans-serif;color:#ffe08a;background:#000c;border-radius:8px}.bqgb .bqgb-c .tr{right:1px;bottom:1px;padding:0 4px;font-size:10px;line-height:14px}.bqgb-g .plus{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;color:#cdb78f}.bqgb-g.none .tl{border-bottom:1px dashed #9b855f}
-.bqgb-g .nm{min-width:0;align-self:center;max-height:28px;font-size:12px;line-height:14px;font-weight:900;color:var(--rc);white-space:normal;word-break:auto-phrase;overflow-wrap:anywhere;letter-spacing:-.04em;overflow:hidden}.bqgb-g small{font-size:11px;line-height:18px;font-weight:700;color:#d9c6a2;white-space:nowrap;letter-spacing:-.03em;overflow:hidden}
+.bqgb :is(.bqgb-g,.bqgb-c) .tr{position:absolute;right:2px;bottom:2px;z-index:2;padding:0 6px;font:900 12px/17px sans-serif;color:#ffe08a;background:#000c;border-radius:8px}.bqgb .bqgb-c .tr{right:1px;bottom:1px;padding:0 4px;font-size:10px;line-height:14px}.bqgb-g.none .tl{grid-row:2 / 5;height:auto;margin-top:2px;padding:0 5px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;box-shadow:none;border:0 solid transparent;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 24 fill/12px/0 stretch;color:#ffedc1}.bqgb-g.none .plus{font-size:26px;line-height:26px;font-weight:900;color:#ffe08a}.bqgb-g.none[aria-pressed="true"] .tl{outline-offset:-3px}.bqgb-g.none .tl b{max-width:100%;font-size:12px;line-height:14px;font-weight:900;word-break:keep-all;letter-spacing:-.04em}
+.bqgb-g .nm{min-width:0;align-self:center;max-height:28px;font-size:12px;line-height:14px;font-weight:900;color:var(--rc);white-space:normal;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.04em;overflow:hidden}.bqgb-g small{font-size:11px;line-height:18px;font-weight:700;color:#d9c6a2;white-space:nowrap;letter-spacing:-.03em;overflow:hidden}
 .bqgb-g .bqk-roles{justify-content:center;flex-wrap:nowrap;gap:0 4px;align-self:center}.bqgb-g .bqk-roles i{gap:2px;font-size:11px;line-height:18px}.bqgb-g .bqk-roles u{width:17px;height:17px}
 .bqgb-g[aria-pressed="true"] .tl{outline:3px solid #fde047;outline-offset:-1px}.bqgb-g.shut .nm{color:#ffe7b0}.bqgb-g .bqk-lock{height:100%}
 .bqgb-f{flex:none;box-sizing:border-box;min-height:120px;display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:8px;align-items:center;padding:3px 8px 4px 8px;color:#2c1a0c;border:1px solid transparent;border-image:var(--gw-paper) 24 fill / 11px stretch}.bqgb-f p,.bqgb-f ul{margin:0;padding:0;list-style:none}
 .bqgb-f .hd{display:flex;align-items:center;gap:6px;font-size:12px;line-height:18px;font-weight:700;color:#5a452c;white-space:nowrap;overflow:hidden}.bqgb-f .hd i{flex:none;padding:0 6px;font-size:11px;font-weight:900;color:#fff3d6;background:#6b5137;border-radius:3px}.bqgb-f .hd span{overflow:hidden;text-overflow:ellipsis}
-.bqgb-f .tn{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}.bqgb-f .tn>b,.bqgb-f .big{font:900 17px/23px var(--bq-serif,serif)}.bqgb-f .tn small{font-size:11px;font-weight:700;color:#6a5336}.bqgb-f .say{font-size:13px;line-height:18px;font-weight:900}.bqgb-f .nu{display:flex;align-items:center;gap:6px;font-size:11px;line-height:19px;font-weight:700}.bqgb-f .nu b{font-size:15px;font-weight:900}.bqgb-f .nu>span:last-child{margin-left:8px}
+.bqgb-f .tn{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}.bqgb-f .tn>b,.bqgb-f .big{font:900 17px/23px var(--bq-serif,serif)}.bqgb-f .tn small{font-size:11px;font-weight:700;color:#6a5336}.bqgb-f .say{font-size:13px;line-height:18px;font-weight:900;word-break:keep-all;overflow-wrap:anywhere}.bqgb-f li{word-break:keep-all;overflow-wrap:anywhere}.bqgb-f .nw{white-space:nowrap}.bqgb-f .get{color:#8c3020}.bqgb-f.none{grid-template-columns:minmax(0,1fr) auto}.mhqg.bqgb .bqgb-f.none .bqk-btn{width:auto;padding:0 10px;white-space:nowrap}.bqgb-f .nu.sm b{font-size:12px}.bqgb-f .nu{display:flex;align-items:center;gap:6px;font-size:11px;line-height:19px;font-weight:700}.bqgb-f .nu b{font-size:15px;font-weight:900}.bqgb-f .nu>span:last-child{margin-left:8px}
 .bqgb-f ul:has(li:nth-child(5)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}.bqgb-f li{font-size:13px;line-height:18px;font-weight:900}.mhqg.bqgb .bqgb-f .bqk-btn{width:100%;height:48px;padding:0;font-size:14px}
 @media(max-width:345px){.bqgb[data-pick="0"]>main{gap:3px}.bqgb[data-pick="0"]>main>.bqgb-mon{min-height:70px}.bqgb-gs{gap:1px 4px;--g:41px}.bqgb-g{padding:0 0 1px;grid-template-rows:12px var(--g) 24px 16px;gap:0}.bqgb-g .cp{font-size:10px;line-height:12px}.bqgb-g .nm{font-size:11px;line-height:12px;max-height:24px;letter-spacing:-.05em}.bqgb-g small{font-size:10px;line-height:15px}.bqgb-g .bqk-roles{gap:0 2px}.bqgb-g .bqk-roles i{font-size:10px;gap:1px;line-height:16px;letter-spacing:-.06em}.bqgb-g .bqk-roles u{width:14px;height:14px}
  .bqgb-f{min-height:90px;padding-block:1px 2px;grid-template-columns:minmax(0,1fr) 82px;gap:5px}.bqgb-f .tn>b{font-size:15px;line-height:20px}.bqgb-f .say{font-size:12px;line-height:16px}.mhqg.bqgb .bqgb-f .bqk-btn{font-size:13px}.bqgb[data-pick="0"] .bqgb-nums b,.bqgb[data-pick="0"] .bqgb-nums .force b{line-height:16px}.mhqg.bqgb .bqgb-acts .bqk-btn{height:44px;min-height:44px}}`;

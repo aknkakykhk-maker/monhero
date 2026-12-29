@@ -3366,7 +3366,7 @@ function MonsterHeroGame() {
   }, [eventReplayOpeningKey]);
   const [showDebugStoryList, setShowDebugStoryList] = useState(false);   // デバッグ設定の「全ストーリーを確認」の一覧(公開前も含めて全部。見たことにはしない)
   // イベントの会話が指定した服(ハロウィン・ナイトの衣装)を、会話のあいだだけ助手に着せる。閉じたら元へ戻る
-  setAssistantCostumeStoryNow(eventReplay ? (((eventReplay.debug ? eventReplayAllList() : eventReplayList()).find(ev => ev.id === eventReplay.id) || {}).costumes || null) : newyearScreen ? NEWYEAR_2027_COSTUMES : null);
+  setAssistantCostumeStoryNow(eventReplay ? (((eventReplay.debug ? eventReplayAllList() : eventReplayList()).find(ev => ev.id === eventReplay.id) || {}).costumes || (/^bq_/.test(String(eventReplay.id || '')) ? ASSISTANT_COSTUME_STORY_PLAIN : null) /* ビートクエストのお話は、台本が決めた服(無ければふだんの服) */) : newyearScreen ? NEWYEAR_2027_COSTUMES : null);
   const [breederPoints, setBreederPoints, breederPointsRef] = useWalletValue(0); // レベルアップ毎に+1、ブリーダーマーケットで消費(端末保存)
   const [ownedMarketIcons, setOwnedMarketIcons] = useState([]); // ブリーダーマーケットで購入済みのアイコンidリスト(端末保存)
   const [unlockedMonsterIds, setUnlockedMonsterIds] = useState(STARTER_MONSTER_IDS); // 解放済みモンスターid(初期8体+円盤石購入分、端末保存)
@@ -7648,15 +7648,15 @@ function MonsterHeroGame() {
     return keys;
   };
   const lastSpecialAudioRef = useRef(null);
-  // ビートクエストの画面と、そのお話を読む間だけ、技の音と曲を大きくする(2026-12-28 社長 r1226-341)。決めを入れる(ここ)→ 場面の曲を決める(すぐ下)→ 同じ曲が続く時だけ合わせる(その後)の順を崩さない
+  // ビートクエストの画面と、そのお話を読む間か。大きさはゲームの設定のまま(r1226-414)。専用の音量を選んでいる時だけ、決めを入れる(ここ)→ 場面の曲を決める(すぐ下)→ 同じ曲が続く時だけ合わせる(その後)の順を崩さない
   const bqMixOn = typeof BEAT_QUEST_MIX !== 'undefined' && !xmasNovelOpen && (gameState === 'RHYTHM_QUEST' || gameState === 'RHYTHM_HUB' || bq0AudioRoute || bq0MemoryRoute);
-  const bqMixGate = bqMixOn && !bq0AudioRoute && !bq0MemoryRoute && (gameState === 'RHYTHM_HUB' || beatQuestAtGate()); // 入口・クエストの画面・装備は、曲だけ控えめ(r1226-351)
   // ビートクエスト専用の音量(r1226-337)。「ゲームに合わせる」なら null。超省エネの間は、環境音も効果音と同じに消す
   const bqVolume = typeof useBeatQuestVolume === 'function' ? useBeatQuestVolume() : null;
   if (typeof beatQuestVolumeGameSet === 'function') beatQuestVolumeGameSet({ bgm: bgmVolume, beat: rhythmSettings.bgmVolume, se: seVolume, amb: seVolume });
   const bqOwn = bqVolume ? beatQuestVolumeOwn(bqVolume) : null, bqSeOwn = bqMixOn && bqOwn ? bqOwn.se : seVolume, bqEco = ultraEcoSession && !cardScreenOpen;
   const bqOwnBgm = bqOwn ? bqOwn.bgm : null, bqOwnAmb = bqOwn ? (bqEco ? 0 : bqOwn.amb) : null, bqBeatVolume = bqOwn ? bqOwn.beat : rhythmSettings.bgmVolume;
-  useEffect(() => { const base = bqMixGate ? BEAT_QUEST_MIX_GATE : bqMixOn ? BEAT_QUEST_MIX : null; Audio_.setQuestMix(base && bqOwnBgm !== null ? { ...base, own: { bgm: bqOwnBgm, amb: bqOwnAmb } } : base); }, [bqMixOn, bqMixGate, bqOwnBgm, bqOwnAmb]);
+  const bqOwnOn = bqMixOn && bqOwnBgm !== null;
+  useEffect(() => { Audio_.setQuestMix(bqOwnOn ? { ...BEAT_QUEST_MIX, own: { bgm: bqOwnBgm, amb: bqOwnAmb } } : null); }, [bqOwnOn, bqOwnBgm, bqOwnAmb]);
   const bqPlaySettings = useMemo(() => (bqBeatVolume === rhythmSettings.bgmVolume ? rhythmSettings : { ...rhythmSettings, bgmVolume: bqBeatVolume }), [rhythmSettings, bqBeatVolume]); // ビートクエストの演奏に渡す設定(保存はしない)
   // BGM: 画面遷移に応じて自動切替(曲はaudio/のmp3。画面に応じて必要な曲だけ読み込む)
   useEffect(() => {
@@ -7729,7 +7729,7 @@ function MonsterHeroGame() {
     else if (key) Audio_.playBGM(key, { hold: !(((hp <= 0 || gaveUp) && key === bgmArrangement.gameOver) || (RUN_PHASE_STATES.includes(gameState) && waveHistory.length > 0 && (key === bgmArrangement.clear || key === bgmArrangement.result))) });
     else { doorBgmFadeRef.current = null; Audio_.stopBGM(); }
   }, [bootPhase, doorStep, gameState, wave, enemy?.id, hp, gaveUp, audioOn, xmasSpecialBgmKey, xmasSpecialReader, successScreenOpen, bqRankTrialOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
-  useEffect(() => { Audio_.settleQuestMix(); }, [bqMixOn, bqMixGate]);
+  useEffect(() => { Audio_.settleQuestMix(); }, [bqMixOn, bqOwnOn]);
 
   // SE/BGMそれぞれの音量をAudioエンジンへ反映
   // 超省エネではBGMを選んで鳴らしてもSEだけは常に0。保存済みSE音量そのものは変更しない。
@@ -7769,7 +7769,6 @@ function MonsterHeroGame() {
   // モンヒロサクセスの画面も裏の音を止める印が立つので、ボタンの音は fgSe で鳴らす(立てたままだとモンサクのボタンが全部無音だった・2026-11-19 点検 Q-1-3)
   quickAnywhereSeQuietRef.current = (quickAnywhereScreenOpen && !cardScreenOpen) || successScreenOpen;
   useEffect(() => { Audio_.setBgmVolume(bgmVolume); }, [bgmVolume]);
-  useEffect(() => { if (typeof beatQuestSetSongVolume === 'function') beatQuestSetSongVolume(bqBeatVolume); }, [bqBeatVolume]); // 技を選ぶ間の戦いの曲は、演奏の曲と同じ目盛りで(r1226-335)
   // 「音が出ないとき」を開いているあいだだけ、出口の状態と実際に出ている音を見張る。
   // 閉じたら必ず止める(鳴らしているあいだ中ずっと測り続けない)
   useEffect(() => {
@@ -24828,8 +24827,6 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             {/* ビートダンジョンを公開の前に見る(端末だけ・2026-12-10) */}
             <HomeRefreshPreviewSwitch/>
             {typeof RhythmDungeonPreviewSwitch==='function'&&<section data-debug-rhythm-dungeon className="mb-3 rounded-2xl border border-violet-400/50 bg-violet-950/25 p-3"><h3 className="text-xs font-black text-violet-200">ビートダンジョン</h3><RhythmDungeonPreviewSwitch/>{typeof RhythmDungeonStoryPreviewSwitch==='function'&&<RhythmDungeonStoryPreviewSwitch/>}</section>}
-            {/* ビートクエストのセーブを消す(公開の前に社長が試すため・2026-12-14 窓口の判断。消すのはビートクエストだけのキー・39-beat-quest-starter.jsx) */}
-            {typeof BeatQuestResetDebug==='function'&&<BeatQuestResetDebug/>}
             {RHYTHM_PROTO_SONGS.map(song=>{const track=rhythmSongTrack(song);return <section key={song.songId} data-rhythm-proto-song={song.songId} className="mb-3 rounded-2xl border border-rose-400/50 bg-rose-950/25 p-3"><div className="mb-2"><small className="text-[8px] text-rose-300">試作・{song.songId}</small><h3 className="font-black">{song.displayName} <span className="text-xs text-rose-200">{song.subtitle}</span></h3>{song.debugDescription&&<p className="mt-1 text-[10px] font-bold text-amber-200">{song.debugDescription}</p>}<p className="break-all text-[9px] text-slate-400">BGM: {song.bgmTrackId} / {track?.src||'未登録'}</p></div><div className="space-y-2">{RHYTHM_PLAY_DIFFICULTIES.filter(difficulty=>rhythmChartPlayable(song,difficulty.id)).map(difficulty=>{const chart=song.difficulties[difficulty.id];return <button key={difficulty.id} type="button" data-rhythm-proto-start={difficulty.id} className={`min-h-[44px] w-full rounded-xl font-black ${difficulty.id==='HELL'?'bg-red-900 ring-1 ring-red-400/70':'bg-rose-700'}`} onClick={()=>{setRhythmPlay({song,difficulty,from:'proto'});setGameState('RHYTHM_PLAY');}}>{difficulty.id==='HELL'?'HELL をプレイ':'試作をプレイ'}（{difficulty.id} Lv.{chart.level}）</button>})}</div></section>})}
             {/* 公開曲を from:'debug' で演奏する古い縦の一覧(「リズムテストプレイ」)は外した(2026-10-11 社長「むしろそれいらない機能じゃない？」)。
                 終わると自己ベストを保存してしまう作りだった。同じことは上の「全解放の曲えらび」(記録しない)でできる。

@@ -223,6 +223,7 @@ const Audio_ = (() => {
     "audio/bgm-event-02.mp3": "d572118c203e",
     "audio/bgm-fatebreaker.mp3": "aa901c6ddb7a",
     "audio/bgm-first-clash.mp3": "ab43de64f9d9",
+    "audio/bgm-forgotten-resonance.mp3": "e059609318b7",
     "audio/bgm-freedom-dive.mp3": "34616b2fccd3",
     "audio/bgm-fusion.mp3": "6f0d4675789f",
     "audio/bgm-game-over.mp3": "d9fb75a7c827",
@@ -231,6 +232,7 @@ const Audio_ = (() => {
     "audio/bgm-gourmet-race-64.mp3": "8d110d3430e4",
     "audio/bgm-gourmet-race-dx.mp3": "cb6d19e5ff52",
     "audio/bgm-grievous-lady.mp3": "28bfeda8d534",
+    "audio/bgm-harmony-haven.mp3": "74ad9e8ef5af",
     "audio/bgm-haruka.mp3": "7a7164dbf152",
     "audio/bgm-heroes-horizon-title.mp3": "0ebf852d27dd",
     "audio/bgm-home-2.mp3": "71bf51ba1f71",
@@ -312,6 +314,7 @@ const Audio_ = (() => {
     "audio/bgm-sweet-trap.mp3": "2cee023e3469",
     "audio/bgm-the-city-beneath-the-comets-full.mp3": "2969e4c93a71",
     "audio/bgm-the-city-beneath-the-comets.mp3": "900fda0dc05e",
+    "audio/bgm-the-first-echo.mp3": "9ff53863d8e7",
     "audio/bgm-the-kiosk-beat.mp3": "36f844c9cfab",
     "audio/bgm-three-y-three-s.mp3": "904d75645164",
     "audio/bgm-thunderbolt.mp3": "83edd9692808",
@@ -1180,13 +1183,23 @@ const Audio_ = (() => {
   // 曲・効果音の口の土台の大きさ。事件簿が開いているあいだ(nvVol がある)は、ゲーム全体の音量を掛けない別枠にする
   //   (2026-11-29 社長「ゲーム内音量が小さいとここが100でもちいさい」→「別枠にする」・台帳 r1126-116 追記1)。
   //   事件簿の 100 = ゲームの音量 100 と同じ大きさ。ただしゲーム全体の音量が 0(=消音・超省エネなどで 0 にしている画面も含む)のときは鳴らさない
-  // ビートクエストの間だけの大きさの決め { se:効果音の上限, bgm:曲の上限, songs:{ 曲のid: さらに上げ下げ dB } }(2026-12-28 社長 r1226-341「両方とも上げる」)。null なら今までどおり。
-  //   演奏(目盛りそのまま)と同じ画面の流れで鳴るのに、3乗・4乗の曲線では、最初の設定(曲38・効果音34)で技の音が演奏より 30dB 以上小さく、曲は環境音より小さかった。
-  //   大きさ = 上限 × (1 − (1 − 目盛り/100)の3乗)。小さい目盛りでもよく聞こえ、上は頭打ち・0 は無音。環境音の口(ambBase)とボタンの音(uiBus)は変えない。決めの表は 39-beat-quest-story-sound.jsx の BEAT_QUEST_MIX
-  let questMix = null;
-  const questCurve = (pct) => 1 - Math.pow(1 - mhVolumeCurve(pct, 1), 3);
-  const nvBgmBase = () => (nvVol ? (bgmVolumePct > 0 ? _bgmGain(100) : 0) : questMix ? questMix.bgm * questCurve(bgmVolumePct) : _bgmGain(bgmVolumePct));
-  const nvSeBase = () => (nvVol ? (seVolumePct > 0 ? _gainFromPct(100) : 0) : questMix ? questMix.se * questCurve(seVolumePct) : _gainFromPct(seVolumePct));
+  // ビートクエスト専用の音量(2026-12-29 社長 r1226-414「ビークエ独自の設定をいじったら変えられるように」)。{ own:{ bgm, amb }, songs:{ 戦いの曲のid: そろえる dB }, rise }。null(ゲームに合わせる・ビートクエストの外)なら、ほかの画面と同じ大きさ。
+  //   100 までは、ゲームの設定とまったく同じ式(専用にした瞬間に大きさが変わらない)。曲だけは QUEST_BGM_MAX まで上げられ、100 より上はなめらかに伸びて、いちばん上で 0.65(技を選ぶ間の戦いの曲は 1.0 × そろえる分)になる。
+  //   技が当たる間(戦いの曲が鳴っていて、技を選ぶ画面ではない時)は、音割れしないよう、効果音と曲を足して 1 を超える時だけ、曲を 0.65×-8dB・効果音を 0.75 まで下げる。見張り: tools/mode/beat-quest-battle-loud-check.js
+  const QUEST_BGM_MAX = 120;
+  let questMix = null, questChoosing = false;
+  const questEven = (track) => { const db = questMix && !nvVol && track ? questMix.songs[track.id] : null; return Number.isFinite(db) ? Math.pow(10, db / 20) : null; };
+  const questLift = (track) => {
+    if (!questMix || nvVol || bgmVolumePct <= 100) return 1;
+    const even = questEven(track), top = even !== null && questChoosing ? even : 0.65;
+    return Math.pow(top / _bgmGain(100), Math.min(1, (bgmVolumePct - 100) / (QUEST_BGM_MAX - 100)));
+  };
+  const questSong = (track) => _bgmGain(bgmVolumePct) * questLift(track);
+  const questHit = (track) => (questEven(track) !== null && !questChoosing);
+  const questSongCut = (track) => { if (!questHit(track)) return 1; const song = questSong(track), room = Math.max(0.65 * Math.pow(10, -8 / 20) * questEven(track), 1 - _gainFromPct(seVolumePct)); return song > room ? room / song : 1; };
+  const questSe = () => { const se = _gainFromPct(seVolumePct), track = questMix ? resolveTrack(currentKey) : null; return questHit(track) ? Math.min(se, Math.max(0.75, 1 - questSong(track))) : se; };
+  const nvBgmBase = () => (nvVol ? (bgmVolumePct > 0 ? _bgmGain(100) : 0) : _bgmGain(bgmVolumePct));
+  const nvSeBase = () => (nvVol ? (seVolumePct > 0 ? _gainFromPct(100) : 0) : questMix ? questSe() : _gainFromPct(seVolumePct));
 
   // HTMLAudioElementはiOSの消音スイッチを無視するため使用しない。mp3を取得・デコードし、
   // BGMもジングルもAudioBufferSourceNodeだけで出力する。
@@ -1522,7 +1535,7 @@ const Audio_ = (() => {
   // 特別編(79-xmas-special.jsx)を開いている間だけ渡される、曲ごとの決め { 曲のid: [大きさの上げ下げ dB, 飛ばす頭の無音 秒(無ければ共通の BGM_HEAD_SKIP_SEC)] }。null なら今までどおり
   let bgmScene = null;
   const sceneTune = track => (bgmScene && track && bgmScene[track.id]) || null;
-  const sceneGain = track => { const tune = sceneTune(track), quest = questMix && !nvVol && track && questMix.songs[track.id]; return tune ? Math.pow(10, tune[0] / 20) : Number.isFinite(quest) ? Math.pow(10, quest / 20) : 1; };
+  const sceneGain = track => { const tune = sceneTune(track); return tune ? Math.pow(10, tune[0] / 20) : questLift(track) * questSongCut(track); };
   const headSkipOf = track => sceneTune(track)?.[1] ?? BGM_HEAD_SKIP_SEC[track.id] ?? 0;
   // 場面の決めの3つ目 { end:終わりの秒, fade:終わりを小さくする秒, out:早く読み終えた時に小さくする秒, under:下に敷く場所の音との差 dB, lift:[出だしを上げる dB, ここまで, ここで元の大きさ] } がある曲は、
   // 輪にせず1回だけ流す(歌の途中から頭へ戻らない。2026-12-25 r1223-696)。終わったら、同じ曲を頼まれている間は鳴らし直さない。
@@ -1552,20 +1565,10 @@ const Audio_ = (() => {
     };
     finish();
   };
-  // 演奏の曲と同じ大きさで流す曲 { 曲のid: 上げ下げ dB }。ビートクエストの技を選ぶ画面だけが渡す(2026-12-28 社長 r1226-324「演奏と同じ大きさ」)。null・表に無い曲は今までどおり。
-  //   ふだんの曲は 目盛りの4乗 × 0.55、演奏の曲は目盛りそのまま(startRhythmTrack の raw)なので、同じ目盛りでも、演奏から技を選ぶ画面へ戻ると急に小さくなっていた(80 で 11dB)
-  //   見る目盛りは「モンヒロビートの曲」(r1226-335。pct は渡された値・上限も演奏と同じ)。BGM が 0 の人には鳴らさない(曲そのものを始めない・playBGM)
-  let bgmEven = null, bgmEvenPct = 100;
-  const evenDb = track => { const db = bgmEven && track && !nvVol ? bgmEven[track.id] : null; return Number.isFinite(db) ? db : null; };
-  const setBgmEven = (map, seconds = 0.4, pct = bgmEvenPct) => {
-    const vol = Number.isFinite(pct) ? pct : 100, moved = !!map && vol !== bgmEvenPct; bgmEvenPct = vol;
-    if (bgmEven === (map || null) && !moved) return;
-    const was = bgmSourceKey ? evenDb(resolveTrack(bgmSoundId)) : null; bgmEven = map || null;
-    if (bgmSource && bgmSourceKey && !previewSource && !bgmLowering && (moved || evenDb(resolveTrack(bgmSoundId)) !== was)) easeTrackGain(resolveTrack(bgmSoundId), seconds);
-  };
   let bgmLowering = false; // fadeToBGM・fadeOutBGM で、いまの曲を下げている途中か
-  const applyTrackGain = track => { if (bgmGain) { try { bgmGain.gain.cancelScheduledValues(0); } catch (e) {} const even = evenDb(track);
-    bgmGain.gain.value = even !== null ? (bgmVolumePct > 0 ? Math.max(0, Math.min(RHYTHM_VOLUME_MAX, bgmEvenPct)) / 100 : 0) * safeTrackGain(track) * Math.pow(10, even / 20) : Math.min(1, nvBgmBase() * safeTrackGain(track) * nvScale('bgm') * sceneGain(track)); } bgmLowering = false; };
+  const applyTrackGain = track => { if (bgmGain) { try { bgmGain.gain.cancelScheduledValues(0); } catch (e) {}
+    const even = questEven(track); // 専用の音量で、戦いの曲をそろえて上げる時だけ、上限がその曲のそろえる分になる
+    bgmGain.gain.value = even > 1 ? Math.min(even, nvBgmBase() * safeTrackGain(track) * sceneGain(track)) : Math.min(1, nvBgmBase() * safeTrackGain(track) * nvScale('bgm') * sceneGain(track)); } bgmLowering = false; if (questMix) nvApplyBuses(); };
   // 鳴っている曲の大きさを、なめらかに決めの大きさへ戻す
   const easeTrackGain = (track, seconds = 0.4) => {
     if (!bgmGain || !audioCtx) return;
@@ -1574,10 +1577,9 @@ const Audio_ = (() => {
     const to = bgmGain.gain.value;
     try { const at = audioCtx.currentTime; bgmGain.gain.cancelScheduledValues(at); bgmGain.gain.setValueAtTime(from, at); bgmGain.gain.linearRampToValueAtTime(to, at + seconds); } catch (e) { applyTrackGain(track); }
   };
-  // ビートクエストの決め(questMix)を入れる・外す。効果音の口はすぐ替える。曲は、ここでは動かさない(HOME の曲のまま入ると、次の曲へ替わる前に一瞬だけ 30dB 大きくなる)。
-  //   場面の曲を決めた後に settleQuestMix を呼び、同じ曲がそのまま続く時だけ、なめらかに合わせる。替わる曲は、鳴り始めから新しい大きさ
-  //   決めが替わった後の1曲目は、mix.rise 秒(無ければ 0.8秒)かけて 0 から大きくする(入口・お話・戦いへ移る時に、いきなり大きく鳴り出さない・r1226-351)
-  //   mix.own { bgm, amb } … ビートクエスト専用の音量(39-beat-quest-volume.jsx)。立っている間は、曲と環境音の目盛りをこちらに替え、ゲームの目盛りは預かっておいて、外す時に戻す。
+  // ビートクエスト専用の音量(questMix)を入れる・外す。曲は、ここでは動かさない。場面の曲を決めた後に settleQuestMix を呼び、同じ曲がそのまま続く時だけ、なめらかに合わせる。替わる曲は、鳴り始めから新しい大きさ
+  //   専用の音量で入った後の1曲目は、mix.rise 秒(無ければ 0.8秒)かけて 0 から大きくする(ゲームより大きくしている人に、いきなり大きく鳴らさない・r1226-351)
+  //   mix.own { bgm, amb } … 曲と環境音の目盛りをこちらに替え、ゲームの目盛りは預かっておいて、外す時に戻す。
   //   効果音の目盛りは、消す決まり(超省エネなど)と一緒に 60-app.jsx が setSeVolume で渡す。つまみを動かした時(songs が同じまま own だけ替わる)は、鳴っている曲にすぐ効かせる
   let questRise = 0, riseEnd = 0, questHeldPct = null;
   const setQuestMix = (mix) => {
@@ -1591,8 +1593,10 @@ const Audio_ = (() => {
     if (bgmVolumePct <= 0) { stopPreview(false); stopOthers(); } else if (before <= 0) { if (enabled && currentKey && !previewKey) playBGM(currentKey); } else if (same && bgmSource && !bgmLowering && !standInLive()) { riseEnd = 0; easeTrackGain(resolveTrack(bgmSoundId), 0.08); }
   };
   const riseTrackGain = (track) => { const sec = questRise; questRise = 0; if (!sec || !bgmGain || !audioCtx) return;
-    applyTrackGain(track); const to = bgmGain.gain.value; try { const at = audioCtx.currentTime; bgmGain.gain.cancelScheduledValues(at); bgmGain.gain.setValueAtTime(0, at); bgmGain.gain.linearRampToValueAtTime(to, at + sec); riseEnd = at + sec; } catch (e) { bgmGain.gain.value = to; } };
+    applyTrackGain(track); const to = bgmGain.gain.value; try { const at = audioCtx.currentTime; bgmGain.gain.cancelScheduledValues(at); bgmGain.gain.value = 0; bgmGain.gain.setValueAtTime(0, at); bgmGain.gain.linearRampToValueAtTime(to, at + sec); riseEnd = at + sec; } catch (e) { bgmGain.gain.value = to; } };
   const settleQuestMix = (seconds = 1.5) => { if (bgmSource && bgmSourceKey && bgmSourceKey === currentKey && !previewSource && !bgmLowering && !standInLive() && !(audioCtx && audioCtx.currentTime < riseEnd)) easeTrackGain(resolveTrack(bgmSourceKey), seconds); };
+  // 技を選ぶ画面か(39-beat-quest-battle.jsx)。専用の音量の時だけ、戦いの曲の上限と、音割れを防ぐ下げ方が替わる
+  const setQuestChoosing = (on) => { if (questChoosing === !!on) return; questChoosing = !!on; if (!questMix) return; nvApplyBuses(); riseEnd = 0; settleQuestMix(on ? 0.8 : 0.4); }; // riseEnd … だんだん大きくしている途中でも、そこから新しい大きさへ
   const setBgmScene = (scene) => {
     if (bgmScene === (scene || null)) return;
     bgmScene = scene || null;
@@ -1984,7 +1988,7 @@ const Audio_ = (() => {
       return true;
     } catch (e) { if (request === previewRequest && previewKey === track.id) stopPreview(true); return false; }
   };
-  const stopBGM = () => { currentKey = null; onceRun = null; ++bgmRequest; stopPreview(false); stopJingles(); stopOthers(); };
+  const stopBGM = () => { currentKey = null; if (questMix) nvApplyBuses(); onceRun = null; ++bgmRequest; stopPreview(false); stopJingles(); stopOthers(); };
 
   // BGMの出口を丸ごと作り直す。設定画面の「音を鳴らし直す」から呼ぶ。
   // 「running なのに時計が止まっている」「resume しても戻らない」状態は、
@@ -2913,7 +2917,7 @@ const Audio_ = (() => {
     try { buffer = await loadBuffer(src); } catch (e) { return null; }
     rememberSeBuffer(src);
     if (!enabled || pageHidden || (opts?.wanted && !opts.wanted())) return null;
-    const ui = uiBusSe(src, fg, opts), front = ui && !questMix; // ビートクエストの間は効果音の口が開いているので、お知らせの音も同じ口から(1つだけ小さいままにしない)
+    const ui = uiBusSe(src, fg, opts), front = ui && !questMix; // ビートクエスト専用の音量の間は、お知らせの音も同じ口から(1つだけ小さいままにしない)
     if (ui && rhythmPlayingNow()) return null;
     const from = Math.max(0, Number(typeof opts?.at === 'function' ? opts.at() : opts?.from) || 0); // 途中の秒から鳴らす。at = 鳴らす時に決める / from = 決まった秒
     if (from > 0 && from >= buffer.duration) return null;
@@ -3079,10 +3083,8 @@ const Audio_ = (() => {
   const setSeVolume = (pct) => { seVolumePct = pct; nvApplyBuses(); };
   // 効果音の口と、事件簿の環境音・時計の口の大きさを、土台(nvSeBase)× 事件簿の倍率にそろえる。
   //   事件簿の中はゲームの効果音の音量を掛けない(別枠)。ゲームの効果音の音量が 0(消音・0 にする画面など)のときだけ鳴らさない
-  // ビートクエストの環境音(名前が bq で始まる物)だけの、ゆるい曲線(2026-12-28)。物語の始まりは環境音だけで聞かせるのに、効果音と同じ3乗の曲線では、最初の設定(34)で動画(80)より 22dB 小さく、ほとんど聞こえなかった。
-  //   大きさ = 0.88 × 目盛りの平方根。34 で前の 80 と同じ・100 で前の 100 より 1dB 小さい・0 は無音。事件簿・特別編の環境音は前のまま。見張り: tools/mode/beat-quest-battle-loud-check.js
-  let ambSoft = false, questAmbPct = null; // questAmbPct … ビートクエスト専用の環境音の目盛り(無ければ効果音の目盛り)
-  const ambBase = () => (ambSoft && !nvVol ? 0.88 * mhVolumeCurve(questAmbPct ?? seVolumePct, 0.5) : nvSeBase());
+  let questAmbPct = null; // ビートクエスト専用の環境音の目盛り(無ければ効果音の目盛り)。式は効果音と同じ3乗(2026-12-29 r1226-414。前の、環境音だけのゆるい曲線はやめた)
+  const ambBase = () => (questAmbPct !== null && !nvVol ? _gainFromPct(questAmbPct) : nvSeBase());
   const nvApplyBuses = () => {
     if (!Tone) return;
     const base = nvSeBase();
@@ -3289,7 +3291,6 @@ const Audio_ = (() => {
     const prev = nvAmb; const me = { kind, stop: null }; nvAmb = me;
     if (prev.stop) { try { prev.stop(); } catch (e) {} }
     if (kind === 'none') return;
-    const soft = /^bq/.test(kind); if (soft !== ambSoft) { ambSoft = soft; if (nvAmbBus) nvApplyBuses(); }
     if (!enabled) { nvAmb = { kind: 'none', stop: null }; return; } // 音がまだ使えない: 鳴らせなかったので「鳴っていない」に戻す(あとで鳴らし直せるように)
     await ensure();
     if (nvAmb !== me) return;
@@ -3490,8 +3491,8 @@ const Audio_ = (() => {
     : loadBuffer(src).then((b) => { uiSeBuffers.set(kind, b); buffers.delete(src); }).catch(() => {}))));
   const uiNow = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
   // ビートクエストのお話で環境音だけの場面の「次へ」(2026-12-28)。静かな場面でいちばん目立つ音になるので、環境音より小さくなる所まで、多くて 8dB 下げる。
-  //   押す音は3乗・環境音はゆるい曲線なので、目盛りが小さい時は押す音の方がもう小さく、下げない(-33・-41 = 目盛り100でそのまま鳴らした時の大きさ dB)
-  const quietTapDb = () => { const dB = (g) => 20 * Math.log10(Math.max(1e-6, g)), over = -33 + dB(_gainFromPct(uiSeVolumePct)) - (-41 + dB(0.88 * mhVolumeCurve(questAmbPct ?? seVolumePct, 0.5))); return -Math.min(8, Math.max(0, over + 3.5)); };
+  //   専用の音量で環境音だけを上げている時は、押す音の方がもう小さいので、その分は下げない(-33・-41 = 目盛り100でそのまま鳴らした時の大きさ dB)
+  const quietTapDb = () => { const dB = (g) => 20 * Math.log10(Math.max(1e-6, g)), over = -33 + dB(_gainFromPct(uiSeVolumePct)) - (-41 + dB(_gainFromPct(questAmbPct ?? seVolumePct))); return -Math.min(8, Math.max(0, over + 3.5)); };
   const uiTap = async (kind = 'tap', held = false, db = 0) => {
     if (!enabled) return;
     await ensure();
@@ -3582,7 +3583,7 @@ const Audio_ = (() => {
     enabled,
     ambient: { kind: nvAmb.kind, clockOnClockBus: !!nvAmb.clockOnClockBus },
   });
-  return { readOutletLog, outletSnap, healBeforeRhythm, outletMade: () => ctxRebuildCount, prepareQuestClip, keepQuestClips, dropQuestParts, hasQuestClip, isQuestPartKept, isQuestNetFull: () => questNet >= QUEST_NET_MAX, questClipStart: (id) => { const c = questClips.get(id); return c && c.buffer ? c.startSec : null; }, questWholeSong: () => (questWhole ? questWhole.url : null), setBgmScene, setBgmEven, setQuestMix, settleQuestMix, quietTapDb, setAmbientUnder, primeBGM, releaseSE, playSeFileAt, nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, openFilmSong, prepareFilmSong, dropFilmBytes, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, uiBusSeList: () => [...UI_BUS_SE], setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  return { readOutletLog, outletSnap, healBeforeRhythm, outletMade: () => ctxRebuildCount, prepareQuestClip, keepQuestClips, dropQuestParts, hasQuestClip, isQuestPartKept, isQuestNetFull: () => questNet >= QUEST_NET_MAX, questClipStart: (id) => { const c = questClips.get(id); return c && c.buffer ? c.startSec : null; }, questWholeSong: () => (questWhole ? questWhole.url : null), setBgmScene, setQuestChoosing, setQuestMix, settleQuestMix, quietTapDb, setAmbientUnder, primeBGM, releaseSE, playSeFileAt, nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, openFilmSong, prepareFilmSong, dropFilmBytes, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, soundingBgmKey: () => (bgmSource ? bgmSoundId : null), previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, uiBusSeList: () => [...UI_BUS_SE], setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();
 
 // 押したボタンの種類(Audio_.uiTap に渡す名前)。画面ごとに書かず、ここ1か所で見分ける。

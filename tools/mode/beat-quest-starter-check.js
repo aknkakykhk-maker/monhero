@@ -12,7 +12,7 @@ const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 const P = 'monster-hero/src/parts/';
 const starterSrc = read(P + '39-beat-quest-starter.jsx');
 const pure = starterSrc.slice(0, starterSrc.indexOf('// ── 相棒を選ぶ画面'));
-const resetSrc = starterSrc.slice(starterSrc.indexOf('// ── デバッグの設定'));
+const resetSrc = starterSrc.slice(starterSrc.indexOf('// ── 試す人だけの「最初からやり直す」'));
 const keysM = /const BEAT_QUEST_RESET_KEYS = Object\.freeze\(\[([\s\S]*?)\]\);/.exec(resetSrc);
 const RESET = keysM ? [...keysM[1].matchAll(/'([^']+)'/g)].map((m) => m[1]) : [];
 const ctx = { console };
@@ -100,7 +100,7 @@ ok('戦いに出る隊: 相棒だけ → 2体 → 3体(そろったら隊その�
   ok('名前と色を聞く行(lookHere)は、第1・3・5話に1つずつ', (ch1.match(/lookHere:true/g) || []).length === 3 && (src.match(/lookHere:true/g) || []).length === 3);
   ok('まだ聞いていない印(ask)は、読み直しても残る・知らない値は捨てる', same(Z.beatQuestNormalizeParty({ look: { Mocchi: { ask: 2 }, Tiger: { ask: 1, name: 'とら' }, Suezo: { ask: 9 } } }).look, { Mocchi: { ask: 2 }, Tiger: { name: 'とら', ask: 1 } })); }
 
-// 6. デバッグの「ビートクエストのセーブを消す」
+// 6. デバッグの「最初からやり直す」
 const allKeys = new Set();
 for (const f of fs.readdirSync(path.join(ROOT, P)).filter((f) => f.endsWith('.jsx'))) for (const m of read(P + f).matchAll(/'(mh_beat_quest_[a-z0-9_]+)'/g)) allKeys.add(m[1]);
 // 12/17 全員1から: 前の _v1(装備の4つ)は読まない・消さない(ダンジョンの共通の装備へ写す元として残す)
@@ -121,10 +121,11 @@ ok('ダンジョン・無限回廊・ほかの遊びのキーは一覧に無い'
   ok('本体のビートクエストのキーは「消す」か「残す」のどちらかに分けてある(新しいキーを足したらここで止まる)', !left.length, left.join(' ')); }
 ok('消す一覧の全部が本体で使われているキー', RESET.every((k) => allKeys.has(k)), RESET.filter((k) => !allKeys.has(k)).join(' '));
 ok('前方一致で全部消すことはしない', !/startsWith|storeList|Object\.keys\(\s*(window\.)?localStorage/.test(resetSrc));
-ok('押す前に確かめの窓', /window\.confirm\(/.test(resetSrc));
-ok('自動では消さない(消す関数を呼ぶのはデバッグのボタンだけ)', (starterSrc.match(/beatQuestResetSave\(/g) || []).length === 1
+ok('押すと確かめの窓が開き、消すのは「最初からにする」だけ', /data-beat-quest-reset-ask/.test(starterSrc) && /data-beat-quest-reset-go disabled=\{busy\} onClick=\{run\}/.test(starterSrc) && /data-beat-quest-reset onClick=\{\(e\) => \{ e\.stopPropagation\(\); setAsk\(true\); \}\}/.test(starterSrc));
+ok('出すのは「ビートクエストを試す」を入れた端末だけ・公開したらだれにも出さない', /const beatQuestResetShown = \(\) => BEAT_QUEST_RELEASE !== true && beatQuestPreviewOn\(\);/.test(starterSrc) && /if \(!beatQuestResetShown\(\)\) return null;/.test(starterSrc));
+ok('自動では消さない(消す関数を呼ぶのは「最初からにする」だけ)', (starterSrc.match(/beatQuestResetSave\(/g) || []).length === 1
   && !fs.readdirSync(path.join(ROOT, P)).filter((f) => f !== '39-beat-quest-starter.jsx' && f.endsWith('.jsx')).some((f) => read(P + f).includes('beatQuestResetSave(')));
-ok('デバッグの設定にだけ置く', /typeof BeatQuestResetDebug==='function'&&<BeatQuestResetDebug\/>/.test(read(P + '60-app.jsx')));
+ok('置くのは、ビートクエストの「オプション」の窓と、デバッグ設定の「ビートクエストを試す」の下の2か所だけ', JSON.stringify(fs.readdirSync(path.join(ROOT, P)).filter((f) => f.endsWith('.jsx') && read(P + f).includes('<BeatQuestResetButton')).sort()) === JSON.stringify(['39-beat-quest-volume.jsx', '81-debug-trials.jsx']) && /trial\.id === 'beat_quest_preview' && typeof BeatQuestResetButton/.test(read(P + '81-debug-trials.jsx')));
 
 console.log(ng ? `\nNG ${ng} 件` : '\nすべてOK');
 process.exit(ng ? 1 : 0);

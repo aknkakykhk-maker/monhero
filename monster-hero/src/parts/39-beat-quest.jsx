@@ -424,7 +424,7 @@ const beatQuestSummarize = (cfg, live, result) => {
 //   map … 物語の地図・修行の場(第1章の場所を選んでいる間は、39-beat-quest-story-sound.jsx の表が先) /
 //   minion … 手下との戦い / mid … エリート・ミミック・修行の場のボス / boss … ボス(話の山場・今週のボス)との戦い(新しい3曲・2026-12-27 社長 r1226-267。物語で初めて戦う時も、技を選ぶ間はこの曲 r1226-275) / moo … ムー / win・lose … 遠征が終わったときの短い曲(1回だけ・r1213-005 追記「一連の流れ」)
 //   場面が替わるときは 60-app.jsx が短くフェードしてつなぐ(BEAT_QUEST_BGM_FADE_MS)
-const BEAT_QUEST_BGM = Object.freeze({ home: 'melo_emerald_rush', gear: 'melo_emerald_rush', map: 'melo_emerald_rush', minion: 'melo_first_clash', mid: 'melo_titans_march', boss: 'melo_fatebreaker', moo: 'original_boss', win: 'monsuc_win', lose: 'monsuc_lose' });
+const BEAT_QUEST_BGM = Object.freeze({ home: 'bq_harmony_haven', gear: 'bq_harmony_haven', map: 'melo_emerald_rush', minion: 'melo_first_clash', mid: 'melo_titans_march', boss: 'melo_fatebreaker', moo: 'original_boss', win: 'monsuc_win', lose: 'monsuc_lose' });
 const BEAT_QUEST_BGM_FADE_MS = 600;
 // ムーの3つの姿。曲は前のまま(2026-12-27 社長「ムーはムーの曲を残す」r1226-267)。名前は3つとも同じ「ムー」なので、見た目の印で見分ける
 const BEAT_QUEST_MOO_LOOKS = Object.freeze(['BqMoo', 'BqAwakeMoo', 'BqFadingMoo']);
@@ -439,7 +439,6 @@ const beatQuestBattleBgmScene = (b) => {
   return kind === 'elite' || kind === 'mimic' ? 'mid' : 'minion';
 };
 let beatQuestBgmSceneNow = 'home';
-const beatQuestAtGate = () => beatQuestBgmSceneNow === 'home' || beatQuestBgmSceneNow === 'gear'; // 曲が入口と同じ画面か(地図・戦い・勝ち負けではない)
 const beatQuestBgmListeners = new Set();
 // 曲が替わるきっかけ(場面・地図で選んだ場所・見返している技)を1つの文字にまとめ、替わった時だけ 60-app.jsx の曲の決め方を走り直させる
 const beatQuestBgmTag = () => [beatQuestBgmSceneNow, beatQuestMapSpot ? `${beatQuestMapSpot.no}${beatQuestMapSpot.won ? 'w' : ''}` : '', beatQuestViewScene || '', beatQuestStoryGap ? 'gap' : '', beatQuestLookSong || ''].join('|');

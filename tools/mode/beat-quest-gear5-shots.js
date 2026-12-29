@@ -202,7 +202,7 @@ const SEED_ARMS = (mode) => {
       }
       await shot(`arms-${ARMS}-01-slots`);
       must(await page.evaluate(() => document.querySelectorAll('[data-beat-quest-gear-slots] [data-beat-quest-board-slot^="arm"]').length === 4 && !document.querySelector('[data-beat-quest-gear-slot="weapon"],[data-beat-quest-gear-subs]')), '武器は4枠だけ(古い武器の枠は出さない)');
-      await click('[data-beat-quest-gear-slots] [data-beat-quest-board-slot="arm0"]'); await page.waitForTimeout(150); await click('[data-beat-quest-board-change]'); await shot(`arms-${ARMS}-02-window`);
+      await click('[data-beat-quest-gear-slots] [data-beat-quest-board-slot="arm0"]'); await page.waitForTimeout(150); if (await page.$('[data-beat-quest-board-change]')) await click('[data-beat-quest-board-change]'); await shot(`arms-${ARMS}-02-window`);
       if (ARMS === 'one') { await click('[data-beat-quest-arm-off]'); await shot('arms-one-03-off'); await click('[data-beat-quest-arm-go]'); await page.waitForTimeout(600); must(!((await wield()).Mocchi || [])[0], '外した物が保存に入る'); await shot('arms-one-04-empty'); }
       else {
         await click('[data-beat-quest-arm-candidate="a5"]'); await shot('arms-full-03-compare');
