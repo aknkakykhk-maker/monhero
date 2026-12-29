@@ -276,7 +276,7 @@
 | success-hourglass-20261230-0015-codex24 | コーデックス24 | claude/codex-success-hourglass | 1fccde6e8d9b228110e4012e0132483745e91841 | 2026-12-30 00:39 | 2026-12-30 02:52 | 保留 | [#11301](https://github.com/aknkakykhk-maker/monhero/pull/11301) | 全13件緑。main 0d04d5ce を含む。見た目・保存の点検OK。窓口がマージ担当。再送・自動マージ停止 |
 | codex-1229-7 | コーデックス氷華 | claude/codex-hyouka-20261229 | edf0cb1efc629e50f2b81686ec5eaaa4b0653f81 | 2026-12-29 18:10 | 2026-12-30 02:07 | 保留 | [#11297](https://github.com/aknkakykhk-maker/monhero/pull/11297) | 検査へ送信済み。0a38bf07以降の音源の照合値4か所に差分があるため、社長指定の手順2でマージ保留 |
 | codex-ci-select-replay | コーデックス25 | claude/codex-ci-select-replay | 047999100734184168a854864e1e287ef553c656 | 2026-12-30 01:07 | 2026-12-30 02:24 | 保留 | [#11302](https://github.com/aknkakykhk-maker/monhero/pull/11302) | 01:49の並行送信の決めでPRを作成。送信停止・自動マージなし。検査とクロードの中身の確認待ち。マージしない |
-| bq-auto-186-codex26 | コーデックス26 | claude/codex-bq-auto-anywhere | 627fa2cde3fdf60ad71f1b4f870c0ef3ed8f93a3 | 2026-12-30 05:32 | 2026-12-30 05:32 | 準備済み | 未作成 | 186は社長指示によりコーデックス26が担当。案1確認済み。第4話の全条件と手元検査に合格 |
+| bq-auto-186-codex26 | コーデックス26 | claude/codex-bq-auto-anywhere | 627fa2cde3fdf60ad71f1b4f870c0ef3ed8f93a3 | 2026-12-30 05:32 | 2026-12-30 05:32 | 処理中 | 未作成 | 手元検査・gate済み。案1社長確認済み、186のPRを送信 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
