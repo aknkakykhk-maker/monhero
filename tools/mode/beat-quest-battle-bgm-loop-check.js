@@ -61,7 +61,7 @@ const flow = async (browser) => {
   const P = await open(browser, { v: 1, started: [1, 2, 3, 4], cleared: [1, 2, 3, 4] }), amb = () => P.ev(() => window.__amb), S = await P.ev(() => Object.fromEntries(Object.entries(BEAT_QUEST_STORY_SOUND).map(([k, v]) => [k, v.back])));
   await toMap(P);
   // 続きがある人には、入口の前に題の画面が1回出る。題の曲が流れ、「つづきから」で閉じると入口の曲へ戻る(題の画面そのものは beat-quest-title-sound-check.js)
-  await P.wait('[data-beat-quest-opening-go]:not([disabled])', 60000); const title = await P.ev(() => BQ_TITLE_BGM), t0 = await P.untilKey(title, 15000); must(t0 === title, `② 題の画面は題の曲(${t0})`);
+  await P.wait('[data-beat-quest-opening-go]:not([disabled])', 60000); const title = await P.ev(() => BQ_TITLE_BGM), t0 = await P.untilKey(title, 15000); must(title === 'bq_a_world_yet_to_sing' && t0 === title, `② 題の画面は題の曲(${t0})`);
   await P.click('[data-beat-quest-opening-go]'); await P.page.waitForSelector('[data-beat-quest-opening]', { state: 'detached', timeout: 15000 });
   const home = await P.untilKey('bq_harmony_haven'); must(home === 'bq_harmony_haven', `② 題を閉じた入口は HARMONY HAVEN(${home})`);
   await P.click('[data-rhythm-hub-story]'); await P.wait('[data-beat-quest-map]'); await P.closeAll();
@@ -104,6 +104,6 @@ const flow = async (browser) => {
 (async () => {
   await new Promise((ok) => server.listen(0, ok));
   const browser = await require('playwright').chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
-  try { await Promise.all([loops(browser, ['melo_first_clash', 'melo_titans_march', 'melo_fatebreaker', 'bq_harmony_haven', 'bq_the_first_echo', 'bq_forgotten_resonance']), flow(browser)]); } catch (e) { bad++; console.log('NG: ' + String((e && e.message) || e).slice(0, 500)); }
+  try { await Promise.all([loops(browser, ['melo_first_clash', 'melo_titans_march', 'melo_fatebreaker', 'bq_a_world_yet_to_sing', 'bq_harmony_haven', 'bq_the_first_echo', 'bq_forgotten_resonance']), flow(browser)]); } catch (e) { bad++; console.log('NG: ' + String((e && e.message) || e).slice(0, 500)); }
   finally { await browser.close(); server.closeAllConnections(); server.close(); console.log(bad ? `NG ${bad}件` : 'すべて OK'); process.exit(bad ? 1 : 0); }
 })();
