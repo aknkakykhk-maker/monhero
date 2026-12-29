@@ -405,7 +405,7 @@ const beatGearArmorReadRecord = (raw) => {
   return { seal: raw.seal, items };
 };
 // 動作中に落ちても、主保存の印で書き込みの前後を決める。既存装備を無いものとして補い直さない。
-const beatGearArmorRead = (gear, raw) => {
+const beatGearArmorRead = (gear, raw, slot = typeof BEAT_QUEST_SLOT === 'number' ? BEAT_QUEST_SLOT : 1) => {
   const hasSeal = !!gear && Object.hasOwn(gear, 'armorSeal');
   const seal = hasSeal ? gear.armorSeal : '';
   if (hasSeal && !beatGearArmorSealOk(seal)) throw beatGearArmorError();
@@ -416,7 +416,10 @@ const beatGearArmorRead = (gear, raw) => {
   if (!gear || !Array.isArray(gear.items) || raw.v !== 1 || !Object.hasOwn(raw, 'current')) throw beatGearArmorError();
   const record = beatGearArmorReadRecord(raw.current);
   if (Object.hasOwn(raw, 'pending')) {
-    const p = raw.pending;
+    // データ2・3の書きかけを、旧版や別の番号でデータ1の着け方に戻さない。
+    const owner = raw.pending?.slot ?? 1;
+    if (owner !== slot || ![1, 2, 3].includes(owner)) throw beatGearArmorError();
+    const p = owner === 1 ? raw.pending : { ...raw.pending, loadout: raw.pending.slotLoadout };
     if (!p || typeof p !== 'object' || Array.isArray(p) || !p.loadout || typeof p.loadout !== 'object' || Array.isArray(p.loadout) || !p.codex || typeof p.codex !== 'object' || Array.isArray(p.codex)) throw beatGearArmorError();
     const next = beatGearArmorReadRecord(p.next);
     if (!next.seal || next.seal === record.seal || (p.beforeSeal !== '' && p.beforeSeal !== record.seal) || (seal !== next.seal && seal !== p.beforeSeal)) throw beatGearArmorError();
@@ -456,6 +459,11 @@ const beatGearArmorPlan = (n, before, nonce, beforeSeal = before.seal) => {
   const gear = { v: 1, items: n.gear.items.map(beatGearArmorShell), mats: n.gear.mats, ...(seal ? { armorSeal: seal } : {}) };
   const current = changed ? { seal, items } : before;
   const pending = changed ? { v: 1, current: before, pending: { beforeSeal, next: current, loadout: n.loadout, codex: n.codex } } : null;
+  if (pending && typeof BEAT_QUEST_SLOT === 'number' && BEAT_QUEST_SLOT > 1) {
+    pending.pending.slot = BEAT_QUEST_SLOT;
+    pending.pending.slotLoadout = pending.pending.loadout;
+    delete pending.pending.loadout;
+  }
   return { gear, pending, final: { v: 1, current } };
 };
 // 書く順番は控えの予定→袋本体の印→着け方・図鑑→控えの確定。一度に1本の共通保存から呼ぶ。
