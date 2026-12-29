@@ -263,11 +263,11 @@
 | handoff-novel-ed-1228 | エイガくん | claude/handoff-eiga-20261228 | 2b4f1179a046d125191df0d9bee6b378d1546de4 | 2026-12-28 17:58 | 2026-12-28 18:01 | 保留 | [#11275](https://github.com/aknkakykhk-maker/monhero/pull/11275) | PR #11275。資料だけ。CI 待ち・マージ係へ渡した |
 | r1226-427 | ワザくん | claude/bq-tech-fit-1229 | f7f9c5677a8ed9d895f84ba725557faa62b6eca5 | 2026-12-29 14:20 | 2026-12-29 15:20 | マージ済み | [#11293](https://github.com/aknkakykhk-maker/monhero/pull/11293) | CI全部緑・窓口の指示待ち【自動: #11293 は main に入った】 |
 | codex-life-sleep-20261229 | コーデックス寝姿 | claude/codex-life-sleep-20261229 | 101d713cea2bdcf8bf3bc5946d487355a2a61112 | 2026-12-29 18:56 | 2026-12-29 20:22 | 保留 | [#11296](https://github.com/aknkakykhk-maker/monhero/pull/11296) | 社長の最新指示で体験版の公開完了の連絡までマージ保留。下書き。検査後はPR本文に引き継ぎを残して停止。 |
-| codex-1229-7 | コーデックス氷華 | claude/codex-hyouka-20261229 | 0a38bf07bd40c8291612c4e9aba6810d4d9b26a4 | 2026-12-29 18:10 | 2026-12-29 22:00 | 保留 | [#11297](https://github.com/aknkakykhk-maker/monhero/pull/11297) | 社長から再開の連絡があるまで取り込み禁止。検査と引き継ぎのみ |
 | codex-ci-wide-10 | コーデックス25 | claude/codex-ci-wide-10 | 227cc7a1bd5da1f0cfcf24754af8e8982f04952a | 2026-12-29 23:18 | 2026-12-29 23:25 | マージ済み | [#11299](https://github.com/aknkakykhk-maker/monhero/pull/11299) | 待機分の数え方も修正済み。送信終了・自動取り込みなし。クロードが中身を確認して main に入れた(09ca5507)。 |
 | success-meal-185 | コーデックス24 | claude/codex-success-meal-stuck | 9b9dc6db9d85821bb193b29334ee12773be86375 | 2026-12-29 23:50 | 2026-12-30 00:15 | マージ済み | [#11300](https://github.com/aknkakykhk-maker/monhero/pull/11300) | 全件成功、点検OK、マージ済み・本番確認中 main 61690a2cc261790f83f61f5b137d62528b4dc4a2 |
 | codex-1229-5 | コーデックス保存 | claude/codex-bq-slots-20261229 | f1c7ad60c635d7bebb0a1140e26a532d94d9b94a | 2026-12-29 14:38 | 2026-12-30 00:44 | 処理中 | [#11292](https://github.com/aknkakykhk-maker/monhero/pull/11292) | 本流61690a2ccを取り込み、公開版で照合。自動検査中。窓口の保存点検までマージ保留 |
 | success-hourglass-20261230-0015-codex24 | コーデックス24 | claude/codex-success-hourglass | 34d6a41f0ca8bd884e75007a2b47e105f624f957 | 2026-12-30 00:39 | 2026-12-30 00:39 | 準備済み | 未作成 | 仕事188　砂時計の交換・再戦。社長直依頼でPR検査まで、マージ禁止 |
+| codex-1229-7 | コーデックス氷華 | claude/codex-hyouka-20261229 | 47d9e1913479e5da31ba3fab51f7b1d8b55f0e3d | 2026-12-29 18:10 | 2026-12-30 00:44 | 準備済み | [#11297](https://github.com/aknkakykhk-maker/monhero/pull/11297) | 送信前。現在のPRの先端 0a38bf07bd40c8291612c4e9aba6810d4d9b26a4。ごはんの直しを取り込み検査のみ。マージは窓口確認まで保留 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
