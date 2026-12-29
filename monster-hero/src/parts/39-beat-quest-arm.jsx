@@ -139,15 +139,15 @@ const BEAT_QUEST_ARM_PLAIN_SAY = '効果なし';
 const BEAT_QUEST_ARM_OWN = Object.freeze({
   Mocchi: Object.freeze({
     'sk-0402': Object.freeze({ power: 11, guts: 10, say: BEAT_QUEST_ARM_PLAIN_SAY }), // もんた
-    'sk-0401': Object.freeze({ power: 13, guts: 14, stagger: 0.4, say: '敵の次の技を −40%' }), // もちき
+    'sk-0401': Object.freeze({ power: 12, guts: 14, stagger: 0.35, say: '敵の次の技を −35%' }), // もちき
   }),
   Tiger: Object.freeze({
-    'sk-0386': Object.freeze({ power: 16, guts: 15, say: BEAT_QUEST_ARM_PLAIN_SAY }), // かみつき
+    'sk-0386': Object.freeze({ power: 14, guts: 13, say: BEAT_QUEST_ARM_PLAIN_SAY }), // かみつき
     'sk-0385': Object.freeze({ power: 8, guts: 8, crit: 25, say: 'クリティカル率 +25' }), // ひっかき
   }),
   Suezo: Object.freeze({
     'sk-0462': Object.freeze({ power: 8, guts: 7, say: BEAT_QUEST_ARM_PLAIN_SAY }), // しっぽアタック
-    'sk-0461': Object.freeze({ power: 11, guts: 12, atkDown: 0.15, turns: 3, say: '敵の攻撃 −15%' }), // ツバはき
+    'sk-0461': Object.freeze({ power: 12, guts: 13, atkDown: 0.15, turns: 2, say: '敵の攻撃 −15%' }), // ツバはき
   }),
 });
 // own … その技の役割(武器の役割の1行と同じ形)。これが付いた技は、武器の技と同じ計算・同じ説明で動く
