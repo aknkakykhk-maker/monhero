@@ -25,6 +25,22 @@ const q = (name) => vm.runInContext('beatQuest' + name, ctx);
 const eq = (x, y) => assert.deepEqual(JSON.parse(JSON.stringify(x)), y);
 const members = ['Mocchi', 'Tiger', 'Suezo'].map((sp) => ({ sp, exp: 0 }));
 const base = () => ({ armOk: true, farmOk: true, storyOk: true, party: { members }, starter: { pick: 'Mocchi', joined: ['Tiger', 'Suezo'] }, armWield: {}, arms: q('NormalizeArms')({ items: [] }), farm: q('FarmState')(null).farm, mats: { shard: 0 } });
+// 装備ランクと技ランクは別。拾う通常品は、上振れした段や別の型でも技ランク3以内。
+{
+  const users = vm.runInContext('BEAT_QUEST_ARM_CAN', ctx);
+  const tech = q('ArmTech'), roll = q('WeaponRollTier');
+  eq([q('RankDropLo')(2), q('RankDropHi')(2)], [2, 4]);
+  for (const boss of [false, true]) {
+    const tiers = new Set(Array.from({ length: 1000 }, (_, i) => roll({ chapter: 2, boss }, () => i / 1000)));
+    eq([...tiers], [2, 3, 4, 5, 6]);
+    for (const [sp, forms] of Object.entries(users)) for (const form of forms) {
+      for (const tier of tiers) for (const line of [1, 2]) {
+        const t = tech({ uid: 'ordinary', form, tier, line, rarity: 'L', plus: 0, dup: 0 }, sp);
+        assert(t && !t.legend && t.rank >= 1 && t.rank <= 3, [sp, form, tier, line].join(' '));
+      }
+    }
+  }
+}
 const items = { 11: 'dagger', 12: 'chakram', 13: 'claw', 14: 'tome', 15: 'stick', 16: 'bow', 18: 'staff' };
 {
   const s = base();

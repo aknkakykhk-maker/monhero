@@ -11,7 +11,10 @@ const BEAT_QUEST_ARM_GIFTS = Object.freeze({
   15: [['stick', '', 'before']], 16: [['bow', '', 'before']], 18: [['staff', '', 'before']],
 });
 // 受け取った1本の品名(社長 r1226-295)。お話に出てくる物の名前。uid(gift-話-種類)で引くだけで、保存には書かない
-const BEAT_QUEST_ARM_GIFT_NAMES = Object.freeze({ '1:spear': 'お城の古槍', '2:bell': 'もちまるの店鈴', '3:axe': '祭りの火おこし斧', '3:greatsword': '祭りやぐらの大剣', '4:fan': '粉ひきの大扇', '5:gauntlet': 'かかしの手甲', '6:sword': '舞い手の剣', '6:katana': '舞い手の刀', '7:flute': '忘れられた笛', '8:hammer': '楽団の大太鼓槌', '9:whip': '黒羽の興行鞭', '10:scythe': '初刈りの鎌' });
+const BEAT_QUEST_ARM_GIFT_NAMES = Object.freeze({ '1:spear': 'お城の古槍', '2:bell': 'もちまるの店鈴', '3:axe': '祭りの火おこし斧', '3:greatsword': '祭りやぐらの大剣', '4:fan': '粉ひきの大扇', '5:gauntlet': 'かかしの手甲', '6:sword': '舞い手の剣', '6:katana': '舞い手の刀', '7:flute': '忘れられた笛', '8:hammer': '楽団の大太鼓槌', '9:whip': '黒羽の興行鞭', '10:scythe': '初刈りの鎌',
+  '11:dagger': '網切りの短剣', '12:chakram': '灯台の投げ輪', '13:claw': '荷ほどきのかぎ爪', '14:tome': '角の硬い攻略本',
+  '15:stick': '船べりのばち', '16:bow': '綱渡しの弓', '18:staff': '宿の窓ふき棒',
+});
 const beatQuestArmGiftName = (w) => { const m = /^gift-(\d+)-([a-z]+)$/.exec(String((w && w.uid) || '')), id = m && `${m[1]}:${m[2]}`; return id && m[2] === w.form && Object.hasOwn(BEAT_QUEST_ARM_GIFT_NAMES, id) ? BEAT_QUEST_ARM_GIFT_NAMES[id] : ''; };
 const beatQuestArmGiftId = (no, form) => `${no}:${form}`;
 const beatQuestArmGiftsOf = (no, when = '') => (Object.hasOwn(BEAT_QUEST_ARM_GIFTS, no) ? BEAT_QUEST_ARM_GIFTS[no] : []).filter((g) => !when || g[2] === when);

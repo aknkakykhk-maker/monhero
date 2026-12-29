@@ -27,7 +27,7 @@ async function measure() {
     const next = beatQuestTurnApply(b, { rate: .86, marv: .7, just: .2, done: true, nJ: 20, mJ: 14 }, attack);
     const el = React.createElement;
     ReactDOM.flushSync(() => root.render(el('div', { 'data-mh-screen': '', 'data-beat-quest': '', 'data-beat-quest-battle': '', className: 'mhbq bqv-camp' },
-      el('style', null, BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_POLISH_CSS + BEAT_QUEST_PORT_BATTLE_CSS),
+      el('style', null, BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_POLISH_CSS + BEAT_QUEST_LIFE_CSS + BEAT_QUEST_PORT_BATTLE_CSS),
       el(BeatQuestScene, { key: label, b: next, onDone: noop }))));
     const scene = q('.mhqs[data-port-move]');
     if (!scene) throw Error('港の技なし ' + label);
@@ -35,10 +35,16 @@ async function measure() {
     const watch = new MutationObserver(() => values.push(num.textContent));
     watch.observe(num, { subtree: true, characterData: true, childList: true });
     const owners = foe ? next.members : [next.foe];
-    const gauges = [...scene.querySelectorAll(foe ? '.ui .party .hp' : '.ui .foe .hp')];
+    const gauges = [...scene.querySelectorAll(foe ? '.ui [data-beat-quest-life] .hp' : '.ui .foe .hp')];
     if (gauges.length !== owners.length) throw Error('ライフの本数 ' + label);
+    const start = performance.now();
     const anims = scene.getAnimations({ subtree: true });
     for (const t of [0, 1500, 2350]) {
+      // 第1章と共通の味方の帯は、命中時に動きを作る。敵の帯は場面の始めからある。
+      if (foe && t) {
+        const at = 1350 / BEAT_QUEST_POLISH_SPD + (t === 1500 ? 70 : 900);
+        await new Promise((done) => setTimeout(done, Math.max(0, start + at - performance.now())));
+      }
       for (const a of anims) { a.pause(); a.currentTime = t; }
       await frame();
       for (const [i, box] of gauges.entries()) {
@@ -46,10 +52,11 @@ async function measure() {
         const left = region.left + parseFloat(css.borderLeftWidth);
         const span = region.right - parseFloat(css.borderRightWidth) - left;
         if (span <= 0 || css.overflowX !== 'hidden') failures.push(label + ' 帯の枠 ' + i);
-        const unit = owners[i], after = Math.max(0, unit.hp) / unit.hpMax;
+        const seat = foe ? Number(box.closest('[data-beat-quest-life]').dataset.beatQuestLife) : i;
+        const unit = owners[seat], after = Math.max(0, unit.hp) / unit.hpMax;
         for (const kind of ['cur', 'ghost']) {
           const fill = box.querySelector('i.' + kind);
-          const before = parseFloat(fill.style.getPropertyValue('--b')) / 100;
+          const before = foe ? b.members[seat].hp / b.members[seat].hpMax : parseFloat(fill.style.getPropertyValue('--b')) / 100;
           const expected = (t < (kind === 'cur' ? 1350 : 2300) ? before : after) * span;
           const actual = fill.getBoundingClientRect().right - left;
           if (!(Math.abs(actual - expected) <= .65)) failures.push([label, t, i, kind, actual, expected].join(' '));

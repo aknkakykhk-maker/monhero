@@ -2393,13 +2393,6 @@ const beatQuestPortMemberMark = (b, i) => {
 };
 const BEAT_QUEST_PORT_BATTLE_CSS = `
 .bqpt-sign{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none}
-/* バルカの左ひれは画面の右。糸を狙う間は、数字を味方の足元に寄せて照準に重ねない。 */
-.bqv-camp .bqp-main .bqp-field[data-port-fin] .bqp-pred{left:max(8px,var(--bq-sl,0px));right:auto;top:auto;bottom:2cqh;text-align:left;justify-content:flex-start;max-width:64%}
-.bqv-camp .bqp-field[data-port-fin] .bqp-pred .x{justify-content:flex-start;flex-wrap:wrap;gap:2px 6px}
-.bqv-camp .bqp-wide .bqp-field[data-port-fin] .bqp-pred{max-width:46%}
-@container bqcamp (max-width:700px) and (max-height:380px) and (min-aspect-ratio:1/1){
-  .bqv-camp .bqp-wide .bqp-field[data-port-fin] .bqp-pred{bottom:calc(1cqh + 32px);max-width:60%}
-}
 .bqpt-aim{transform-origin:0 0;animation:bqptAim 1.1s ease-in-out infinite alternate}
 @keyframes bqptAim{from{transform:scale(.88)}to{transform:scale(1.12)}}
 .bqv-mast .bqpt-cue{display:flex;min-width:0;align-items:center;flex-direction:column;gap:1px;letter-spacing:0;line-height:1.15;font-size:13px;color:#ffe593}
@@ -2410,75 +2403,7 @@ const BEAT_QUEST_PORT_BATTLE_CSS = `
 .bqp-mem[data-port-mark="thread"]::after{border-radius:50%;background:#ac76ec;border-color:#f5dcff;box-shadow:0 0 5px #b66aff}
 .bqv-camp .bqv-tech .bqpt-tech-mark{display:inline-grid;place-items:center;flex:none;grid-area:icon;width:17px;height:17px;border-radius:4px;background:#ffde67;color:#3c2413;box-shadow:0 0 0 1px #4e3517,inset 0 0 0 1px #fff3a6;font:900 13px/1 sans-serif}
 .bqv-camp .bqv-tech[data-port-attack="的"] .bqpt-tech-mark{border-radius:50%;background:#ffa6d2;color:#50172f;box-shadow:0 0 0 1px #641f50,inset 0 0 0 1px #fff3f8}
-/* 港の山場。小さい縦でも山場の画像・関節の面・印を正方形のまま重ねる。
-   高い縦は手前の2体を左に寄せ、低い縦は左から予測・仲間・敵の順。 */
-.bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-foe-art.bqfl{width:var(--z);height:var(--z)}
-@container bqcamp (min-height:656px) and (max-aspect-ratio:1/1){
- /* 足元を保ち、前へ出た時の拡大も含めて頭と耳がライフの下に収まる大きさにする。 */
- .bqp-main[data-port-boss] .bqp-field .bqp-foe-art.bqfl{--z:min(calc(var(--s)*1cqh),97cqw,calc(var(--ft)*1cqh - 47px));left:min(calc(100cqw - var(--z)),calc(66cqw - var(--z)/2))}
- .bqp-main[data-port-boss] .bqp-field.foeturn .bqp-foe-art.bqfl{--z:min(calc(var(--s)*1cqh),93cqw,calc(var(--ft)*1cqh - 60px));left:min(calc(99cqw - var(--z)*1.03),calc(66cqw - var(--z)/2))}
- .bqp-main[data-port-boss] .bqp-field .bqp-allies :is(.p1,.p2){height:21cqh;width:22cqw;bottom:10cqh}
- .bqp-main[data-port-boss] .bqp-field .bqp-allies .p1{left:40cqw;bottom:21cqh}
- .bqp-main[data-port-boss] .bqp-field .bqp-allies .p2{left:55cqw;bottom:12cqh}
- .bqp-main[data-port-boss] .bqp-field .bqp-allies .p0{width:43cqw;height:min(45cqh,calc(91cqh - 152px));bottom:9cqh}
- .bqp-main[data-port-boss="14"] .bqp-field .bqp-foe-art.bqfl{--z:min(69cqh,64cqw);top:max(55px,16cqh);left:calc(99cqw - var(--z))}
- .bqp-main[data-port-boss="14"] .bqp-field.foeturn .bqp-foe-art.bqfl{--z:min(69cqh,63cqw);top:max(65px,16cqh);left:calc(98cqw - var(--z))}
- .bqp-main[data-port-boss="14"] .bqp-field .bqp-allies .p2{left:44cqw;bottom:2cqh}
- .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-order{left:auto;right:5px;flex-direction:column;gap:1px}
- .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-order img{width:23px;height:23px}
- .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-order :is(.now img,img.now){width:30px;height:30px}
- .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-pred{display:flex;flex-wrap:wrap;bottom:1cqh;left:6px;right:auto;max-width:52cqw;gap:1px 4px;align-items:center;text-align:left}
- .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-pred small i{display:none}
- .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-pred b{font-size:min(25px,calc(184px/var(--n)))}
- .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-pred .x{flex-basis:100%;margin-top:0;justify-content:flex-start;flex-wrap:wrap;gap:1px 4px}
- .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-pred em{padding:1px 3px;font-size:11px}
-}
-@container bqcamp (max-height:655px) and (max-aspect-ratio:1/1){
- .bqv-camp .bqp-main[data-port-boss] .bqv-panel{gap:3px;padding-block:3px max(4px,var(--mh-sa-bottom,0px))}
- .bqv-camp .bqp-main[data-port-boss] .bqv-techs{row-gap:3px}
- .bqv-camp .bqp-main[data-port-boss] .bqv-tech:has(>.arm):not(.rest){padding-block:3px}
- .bqv-camp .bqp-main[data-port-boss] .bqp-mem{padding-block:2px}
-}
-/* 隊や武器の札が高い時も含め、戦場そのものの高さで切り替える。 */
-@container bqpf (max-height:294px){
- /* EX満タンのときも押す面は保つ。左上に戦数と次の攻撃、右上に行動順。弱体の印は空きに応じて下の行へ。 */
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-plate .nm>b{--fs:16px}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-plate .hpn b{font-size:16px}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-allies :is(.p1,.p2){display:none}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-sub .bqp-next :is(b,.bqv-dan){display:none}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-sub>.tag [data-beat-quest-el] svg{height:13px}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-pred small i{display:none}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-foe-art.bqfl{--z:min(36cqw,calc(100cqh - 72px));left:calc(98cqw - var(--z));top:calc(99cqh - var(--z))}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field:not(.foeturn) .p0{left:32cqw;width:32cqw;height:min(56cqh,calc(100cqh - 72px));bottom:1cqh}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field:not(.foeturn):has(.bqp-sub>.tag) .p0{height:min(56cqh,calc(100cqh - 85px))}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-order{top:46px;left:auto;right:5px;flex-direction:row;gap:1px}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-order img{width:18px;height:18px}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-order :is(.now img,img.now){width:23px;height:23px}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-sub{left:6px;right:88px;top:47px;max-width:none;flex-flow:row wrap;align-items:center;gap:1px 4px}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-sub>.steps{order:-2;gap:4px}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-sub>.tag{position:static;padding:0 3px;white-space:nowrap;font-size:10px;line-height:1.3}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-sub .bqp-next{order:-1;display:flex;max-width:none;align-items:center;gap:3px;margin:0;padding:0 6px;line-height:1}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-sub .bqp-next small i{display:none}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-sub .bqp-next img{width:15px;height:15px}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-sub .bqp-next strong{font-size:13px}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-pred{display:flex;justify-content:flex-start;left:4px;bottom:2px;right:auto;text-align:left;align-items:flex-start;flex-flow:column nowrap;gap:0;max-width:33cqw}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-pred em{position:absolute;top:0;left:43px;padding:0 3px;border-width:1px;font-size:10px;line-height:1.1}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-pred b{font-size:min(19px,calc(149px/var(--n)));line-height:1.12}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-pred small{font-size:10px;line-height:1.13}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-pred .x{display:contents}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-pred small.cr{white-space:normal;text-wrap:balance;max-width:32cqw;word-break:keep-all;letter-spacing:-.02em}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-sub:has(.tag)~.bqp-pred small.cr{white-space:nowrap;max-width:none}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field .bqp-pred small.cr strong{margin-left:1px;font-size:12px}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field.foeturn .bqp-sub{left:10px;right:6px;top:47px;max-width:none;flex-flow:row;justify-content:flex-end}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field.foeturn .bqp-sub>.steps{position:absolute;left:-7px;top:0;flex-direction:column}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field.foeturn .bqp-sub>.tag{position:static}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field.foeturn .bqp-order{top:70px;right:4px;left:auto;flex-direction:column;gap:1px}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field.foeturn .p0{bottom:18cqh;height:50cqh}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field.foeturn .bqp-next.now{bottom:0;padding:1px 10px}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field.foeturn .bqp-next.now strong{font-size:20px}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field.foeturn .bqp-next.now img{width:24px;height:24px}
- .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-field.foeturn .bqp-foe-art.bqfl{--z:min(40cqw,calc(95cqh - 72px));top:calc(100cqh - var(--z) - 22px);left:calc(66cqw - var(--z)/2)}
-}
+/* 敵、味方3体、予測の位置は第1章と同じ戦場の配置に従う。 */
 @media(max-width:359px){.bqv-mast .bqpt-cue small{font-size:10px;letter-spacing:-.04em}}
 @media(prefers-reduced-motion:reduce){.bqpt-aim{animation:none}}
 `;
