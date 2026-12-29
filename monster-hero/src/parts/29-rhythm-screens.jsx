@@ -146,6 +146,7 @@ const RHYTHM_SOLO_GALLERY_CSS=`[data-rhythm-song-select]:has(>style[data-rhythm-
 [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots] [data-rhythm-lyric-card]{
   border:1px solid #9982d7;border-radius:8px;padding:0 6px;color:#fff;white-space:nowrap;
 }
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]:has([data-rhythm-lyric-card]) [data-rhythm-listen-diff]:not([data-rhythm-listen-diff="SINGULARITY"]){min-width:44px}
 [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]:has([data-rhythm-lyric-card]) [data-rhythm-listen-diff] small{font-size:10px;letter-spacing:-.04em;white-space:nowrap}
 [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]:has([data-rhythm-lyric-card]) :is([data-rhythm-listen-diff="NORMAL"],[data-rhythm-listen-diff="EXPERT"],[data-rhythm-listen-diff="MASTER"]){flex-grow:1.35}
 @container (max-width:710px) {
@@ -163,8 +164,11 @@ const RHYTHM_SOLO_GALLERY_CSS=`[data-rhythm-song-select]:has(>style[data-rhythm-
  [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]:has([data-rhythm-lyric-card]):has([data-rhythm-listen-diff="SINGULARITY"]) [data-rhythm-song-art-pages]{height:25cqh;--mh-art-page-h:calc(25cqh - 18px)}
  [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]:has([data-rhythm-lyric-card]) [data-rhythm-song-art-page] :is(button,img){height:100%;max-height:100%}
 }
+@media (orientation:landscape) and (min-width:548px) and (max-width:720px) {
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]:has([data-rhythm-lyric-card]){grid-template-columns:minmax(0,1fr) minmax(308px,58%);column-gap:10px}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]:has([data-rhythm-lyric-card])>[data-rhythm-song-art-pages]{width:100%;height:auto;aspect-ratio:1;--mh-art-page-h:100%}
+}
 @container (orientation:landscape) and (min-width:540px) and (max-width:690px) {
- [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]:has([data-rhythm-lyric-card]){grid-template-columns:42% 56%;column-gap:2%}
  [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]:has([data-rhythm-lyric-card]) [data-rhythm-listen-diffs]{display:flex;flex-wrap:wrap}
  [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]:has([data-rhythm-lyric-card]):has([data-rhythm-listen-diff="SINGULARITY"]) [data-rhythm-listen-panel]{margin-top:0;padding-top:0}
  [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]:has([data-rhythm-lyric-card]):has([data-rhythm-listen-diff="SINGULARITY"]) [data-rhythm-listen-panel]>p:first-child{display:none}
