@@ -3379,7 +3379,7 @@ function MonsterHeroGame() {
   }, [eventReplayOpeningKey]);
   const [showDebugStoryList, setShowDebugStoryList] = useState(false);   // デバッグ設定の「全ストーリーを確認」の一覧(公開前も含めて全部。見たことにはしない)
   // イベントの会話が指定した服(ハロウィン・ナイトの衣装)を、会話のあいだだけ助手に着せる。閉じたら元へ戻る
-  setAssistantCostumeStoryNow(eventReplay ? (((eventReplay.debug ? eventReplayAllList() : eventReplayList()).find(ev => ev.id === eventReplay.id) || {}).costumes || null) : newyearScreen ? NEWYEAR_2027_COSTUMES : null);
+  setAssistantCostumeStoryNow(eventReplay ? (((eventReplay.debug ? eventReplayAllList() : eventReplayList()).find(ev => ev.id === eventReplay.id) || {}).costumes || (/^bq_/.test(String(eventReplay.id || '')) ? ASSISTANT_COSTUME_STORY_PLAIN : null) /* ビートクエストのお話は、台本が決めた服(無ければふだんの服) */) : newyearScreen ? NEWYEAR_2027_COSTUMES : null);
   const [breederPoints, setBreederPoints, breederPointsRef] = useWalletValue(0); // レベルアップ毎に+1、ブリーダーマーケットで消費(端末保存)
   const [ownedMarketIcons, setOwnedMarketIcons] = useState([]); // ブリーダーマーケットで購入済みのアイコンidリスト(端末保存)
   const [unlockedMonsterIds, setUnlockedMonsterIds] = useState(STARTER_MONSTER_IDS); // 解放済みモンスターid(初期8体+円盤石購入分、端末保存)
