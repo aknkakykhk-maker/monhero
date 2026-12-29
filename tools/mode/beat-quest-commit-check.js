@@ -14,6 +14,7 @@ let bad = 0; const ok = (name, list) => { if (list.length) bad++; console.log(`$
 
 // ── 前半: 見張り ──
 const CALLS = {
+  beatQuestRunGo: '港の贈り物', BeatQuestPortGiftSheet: '港の持ち替え',
   beatQuestArmGiftTake: '贈り物の武器', beatQuestArmGiftLate: '贈り物の武器(あとで)', beatQuestCraftGo: '武器を作る', beatQuestUqGo: '専用武器を作る', beatQuestLootFuseGo: '武器を素材で重ねる', beatQuestSharedGo: '共有経験値を分ける', beatQuestTicketCheck: '修行チケットのごほうび', beatQuestRushSettle: 'ラッシュの受け取り',
   beatQuestArmPlus: '武器の強化', beatQuestArmFuse: '武器を重ねる', beatQuestArmMelt: '武器の分解', beatQuestTakeDrop: '落とし物を受け取る', beatQuestDiscardGear: '装備を捨てる', beatQuestEnhanceGear: '装備の強化', beatQuestEvolveGear: '装備の進化', beatQuestEnhanceWeapon: '前の武器の強化', beatQuestEvolveWeapon: '前の武器の進化',
   beatQuestAwakenMember: '覚醒', beatQuestLimitGear: '限界突破', beatQuestFuseGear: '合成', beatQuestInheritGear: '継承', beatQuestRerollGear: '作り直し', beatQuestSalvageGear: 'まとめて分解', beatQuestEndlessKeeper: '番人の石', beatQuestTurnDone: '今週のボスの魂', beatQuestAutoDo: 'クエストバトルの受け取り', beatQuestTrainBegin: '修行の回数とチケット',
@@ -49,7 +50,7 @@ const CALLS = {
 
 // ── 後半: 本物の窓口で、止まる位置を全部試す ──
 const quest = part('80-screen-rhythm-quest'), dungeon = part('80-screen-rhythm-dungeon'), ally = read('data/ally-monsters.js'), imgs = [...new Set(ally.match(/\b[A-Z][A-Z0-9_]*_(?:IMG|ICON|FACE_ICON|URL)\b/g) || [])];
-const NAMES = ['beatQuestStoryMark', 'beatQuestStarterJoinSave', 'beatQuestSetTechs', 'beatQuestTurnDone', 'beatQuestTurnRest', 'beatQuestAutoDo', 'BEAT_QUEST_TURN_LOST', 'beatQuestSceneKey', 'beatQuestTurnNow', 'beatQuestStarterJoinFor', 'beatQuestStarterMatesOf', 'beatQuestTrainDailyLeft', ...Object.keys(CALLS).filter((k) => !CALLS[k].startsWith('-')), 'BEAT_QUEST_STORE', 'BEAT_QUEST_GEAR_BAG', 'BEAT_QUEST_SAVE_KEYS', 'BEAT_QUEST_TX_KEY', 'BEAT_QUEST_RESUME_KEY', 'beatQuestTurnResolve', 'beatQuestTurnWeeklyBoss', 'beatQuestWeekKey', 'beatQuestMemberKey', 'beatQuestLapStart', 'beatQuestFieldParty', 'beatQuestEquipOf', 'beatQuestArmGiftLeft', 'beatQuestWeaponPlusMax', 'BEAT_QUEST_FORGE', 'beatQuestShardTotal', 'beatQuestPerkPick', 'BEAT_QUEST_PERK_STEPS', 'beatQuestPerkOf', 'BEAT_QUEST_TRAIN_SPOTS', 'beatQuestFuseSlots'];
+const NAMES = ['beatQuestStoryBossOf', 'beatQuestPortGift', 'beatQuestPortGo', 'beatQuestStoryMark', 'beatQuestStarterJoinSave', 'beatQuestSetTechs', 'beatQuestTurnDone', 'beatQuestTurnRest', 'beatQuestAutoDo', 'BEAT_QUEST_TURN_LOST', 'beatQuestSceneKey', 'beatQuestTurnNow', 'beatQuestStarterJoinFor', 'beatQuestStarterMatesOf', 'beatQuestTrainDailyLeft', ...Object.keys(CALLS).filter((k) => !CALLS[k].startsWith('-')), 'BEAT_QUEST_STORE', 'BEAT_QUEST_GEAR_BAG', 'BEAT_QUEST_SAVE_KEYS', 'BEAT_QUEST_TX_KEY', 'BEAT_QUEST_RESUME_KEY', 'beatQuestTurnResolve', 'beatQuestTurnWeeklyBoss', 'beatQuestWeekKey', 'beatQuestMemberKey', 'beatQuestLapStart', 'beatQuestFieldParty', 'beatQuestEquipOf', 'beatQuestArmGiftLeft', 'beatQuestWeaponPlusMax', 'BEAT_QUEST_FORGE', 'beatQuestShardTotal', 'beatQuestPerkPick', 'BEAT_QUEST_PERK_STEPS', 'beatQuestPerkOf', 'BEAT_QUEST_TRAIN_SPOTS', 'beatQuestFuseSlots'];
 const on = (f, k) => { const s = part(f), a = new RegExp(`const ${k} = \\w+;`); assert(a.test(s), k); return s.replace(a, `const ${k} = true;`); }; // 公開の印を入れた形で試す
 const prog = new vm.Script([
   imgs.map((n) => `var ${n} = '${n}';`).join('\n'), ally, read('data/assistant-masmon-techs.js'), cut(read('data/assistants.js'), 'const BEAT_QUEST_ARM_GIFT_LINES', '// <beat-quest-story-ch1>'),
@@ -111,6 +112,18 @@ Object.assign(jobs, {
 });
 // 話の途中の戦利品。持ち物と、続きの記録(39-beat-quest-resume.jsx)が、いつもそろう
 const LOOT = (step, drop, more = {}) => (z) => z.BEAT_QUEST_STORE.update((s) => ({ battle: { over: 'win', tier: 2, foe: { kind: 'minion', sp: 'Ham' }, members: s.party.members.map((m) => ({ ...m, hp: 10, hpMax: 20 })), run: { story: 3, ch: 1, firstClear: true, seed: 77, step, settled: step, exp: 40, foes: [{ sp: 'Ham' }, { sp: 'Plant' }, { sp: 'Golem' }], ended: step === 2, drop, dropTaken: '', ...more } } }));
+// 港の道中2戦の後。場面の終了と持ち替えの2回の書き込みは独立に中断して確かめる。
+// それぞれ操作直前の戦いを渡し、画面と同じ更新を、同じ保存の窓口で実行する。
+const portUid = 'gift-11-dagger';
+const portWon = (z, s, received) => ({
+  ...s, battle: { ...STORY_WIN(s, 11), tier: 2, foe: { kind: 'minion', sp: 'Ham' },
+    run: { story: 11, ch: 2, seed: 77, firstClear: true, step: 1, settled: 1, ended: false, exp: 40,
+      foes: [{ sp: 'Plant' }, { sp: 'Ham' }, z.beatQuestStoryBossOf(11)], ...(received ? { portGift: portUid } : {}) } },
+});
+jobs['港の贈り物'] = [(z) => z.BEAT_QUEST_STORE.update((s) => z.beatQuestPortGift(portWon(z, s, false), 11))];
+jobs['港の持ち替え'] = [(z) => z.BEAT_QUEST_STORE.update((s) => z.beatQuestPortGo(portWon(z, s, true), portUid, 'Tiger', 1)), 0,
+  () => ({ mh_beat_quest_open_weapons_v3: { v: 3, items: [arm(portUid, 'dagger')], gifts: ['11:dagger'] },
+    mh_beat_quest_open_wield_v3: { Mocchi: [portUid] } })];
 const LOOT_JOB = (step, id, more) => { const put = LOOT(step, [id, 'wood_shield'], more); return [async (z) => { await put(z); return z.beatQuestTakeDrop(id, undefined, 77); }, 0, null, put, true]; }; // 終わりの true … 図鑑の「見た」の印だけは比べない(戻す途中で落ちると、印だけ先に付く。物と記録はそろう)
 Object.assign(jobs, { '話の戦利品(1戦目)': LOOT_JOB(0, 'plain_charm'), '話の戦利品(終わりの戦い)': LOOT_JOB(2, 'plain_charm'), '話の戦利品(武器)': LOOT_JOB(1, 'w:Mocchi:stick:U:guard'), '話の戦利品(段のある防具)': LOOT_JOB(1, 'leather_vest', { armorOffers: [{ at: 0, base: 'leather_vest', armorTier: 2, rarity: 'R' }] }) });
 // 段のある防具は、袋と別に控えも書く。拾った品(uid は bqa- で始まる)で、受け取り・強化・進化・分解を試す

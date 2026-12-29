@@ -1,0 +1,112 @@
+#!/usr/bin/env node
+// node tools/build.js の後に実行する。手元の配信物の出発ボタンが呼ぶ関数と、編集元の測定を別々に動かす。
+// データ2の空の検査用端末だけを使う。敵の出現時を調べる検査で、勝率や通しプレイには数えない。
+'use strict';
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const { openQuest } = require('./beat-quest-port-browser');
+const { Q, begin, advance, range, chapter } = require('./beat-quest-port-run');
+
+async function inspect({ no, mode, spotId, lv, size }) {
+  const store = BEAT_QUEST_STORE;
+  const path = [mode, no, spotId, lv].filter(Boolean).join('/');
+  const requireOk = (v, msg) => { if (!v) throw Error(path + ' ' + msg); };
+  const story = beatQuestStoryNormalize({
+    started: Array.from({ length: no }, (_, i) => i + 1),
+    cleared: Array.from({ length: no - (mode === 'story' ? 1 : 0) }, (_, i) => i + 1),
+  });
+  // 名前の入力や物語再生を挟まないように、物語は初勝利前の敗北からやり直す。山場だけの再戦は禁止。
+  const last = mode !== 'story' ? null : { over: 'lose', run: { story: no, ended: true } };
+  const pick = 'Mocchi', joined = beatQuestStarterMatesOf(pick).slice(0, size - 1);
+  const starter = { v: 1, pick, joined };
+  const party = { members: [pick, ...beatQuestStarterMatesOf(pick)].map(sp => ({ sp, exp: 2150 })), bank: {}, techs: {} };
+  const ok = await store.update(s => {
+    const start = { ...s, party, starter, arms: beatQuestNormalizeArms({ items: [] }), armWield: {} };
+    const gift = beatQuestArmGiftGive(start, story.cleared.filter(n => n <= 10)
+      .flatMap(n => beatQuestArmGiftLeft(start.arms, n).map(g => [n, g])), no);
+    return { party, starter, story, battle: last, last: null, arms: start.arms, armWield: {}, ...gift,
+      ...(mode === 'train' ? { farm: { ...s.farm, ticket: 2 } } : {}) };
+  });
+  requireOk(ok, '出発準備ができない');
+  const spot = spotId && BEAT_QUEST_TRAIN_SPOTS[no > 10 ? 2 : 1].find(z => z.id === spotId);
+  const tier = 2;
+  const start = mode === 'story' ? await beatQuestStoryBegin(no, tier, false, store.get().battle)
+    : mode === 'lap' ? await beatQuestLapBegin(no, tier) : await beatQuestTrainBegin(spot, tier, lv, '');
+  requireOk(start, '実際の出発処理が失敗');
+  const s = store.get(), b = s.battle;
+  requireOk(b?.armed && b.members.length === size, '装備か人数が違う');
+  if (mode === 'story') requireOk(b.run.firstClear && !b.run.replayPlan, '初回でない');
+  const states = [];
+  // 1戦ずつ、次戦を呼ぶ前の敵を記録。勝利と精算の印だけを与え、敵の初期値と次の敵の生成は画面に任せる。
+  for (let i = 0; i < b.run.foes.length; i++) {
+    const x = store.get().battle;
+    requireOk(x.run.step === i && !x.over, '戦いの順が違う');
+    states.push({ foe: x.foe, dan: beatQuestDanStory(x, s.arms),
+      allies: x.members.map(m => [m.sp, m.lv, m.hpMax, m.pow, m.wise, m.tough, m.speed, m.techs, m.wt]) });
+    if (i === b.run.foes.length - 1) break;
+    requireOk(await store.update(() => ({ battle: { ...x, over: 'win',
+      run: { ...x.run, settled: i, ...(x.run.lap ? { lapDone: i } : {}) } } })), '次戦の準備が失敗');
+    requireOk(await (mode === 'lap' ? beatQuestLapGo() : beatQuestRunAdvance()), '次戦が失敗');
+  }
+  const { gear, armWield, arms, farm, loadout, storyEquipRaw } = s;
+  return { states, seed: b.run.seed, tier,
+    s: { party: s.party, starter: s.starter, story: s.story, armOk: true, gear, arms, armWield, farm, loadout, storyEquipRaw },
+    powerOn: typeof BEAT_QUEST_STORY_POWER !== 'undefined' && typeof BEAT_QUEST_LAP_POWER !== 'undefined' };
+}
+function same(b, arms, observed, label) {
+  const allies = b.members.map(m => [m.sp, m.lv, m.hpMax, m.pow, m.wise, m.tough, m.speed, m.techs, m.wt]);
+  // 実行環境の違いを除いて、値は全項目を比較。最初の敵だけ抜けても必ず止める。
+  const plain = x => JSON.parse(JSON.stringify(x));
+  assert.deepEqual(plain(b.foe), plain(observed.foe), label + ' 敵が画面と違う');
+  assert.deepEqual(plain(allies), plain(observed.allies), label + ' 味方が画面と違う');
+  assert.deepEqual(plain(Q.beatQuestDanStory(b, arms)), plain(observed.dan), label + ' 譜面の条件が画面と違う');
+}
+function cases() {
+  const rows = [];
+  for (const no of range(1, 20)) {
+    const size = no < 3 ? 1 : no < 5 ? 2 : 3;
+    rows.push({ no, mode: 'story', size });
+    rows.push({ no, mode: 'lap', size });
+  }
+  for (const ch of [1, 2]) for (const spot of Q.BEAT_QUEST_TRAIN_SPOTS[ch]) {
+    const no = ch * 10;
+    for (const lv of Q.beatQuestTrainLevels({ cleared: range(1, no) }, spot))
+      rows.push({ no, mode: 'train', spotId: spot.id, lv, size: 3 });
+  }
+  return rows;
+}
+async function verify() {
+  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-gpu', '--disable-webgl'] });
+  const counts = { story: 0, lap: 0, train: 0 };
+  try {
+    const { page, errors } = await openQuest(browser);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.evaluate(async () => {
+      await BEAT_QUEST_STORE.load();
+      if (BEAT_QUEST_STORE.get().entryRead !== 'ready') throw Error('データ2が読み込めない');
+    });
+    for (const row of cases()) {
+      const { no, mode, spotId, lv } = row;
+      const live = await page.evaluate(inspect, row);
+      assert.equal(live.powerOn, Q.powerOn, '手元の配信物を作り直すこと');
+      const spot = spotId && Q.BEAT_QUEST_TRAIN_SPOTS[chapter(no)].find(z => z.id === spotId);
+      let b = begin(live.s, { no, mode, spot, lv, seed: live.seed, tier: live.tier });
+      const n = mode === 'story' ? 3 : mode === 'lap' ? 4 : 1;
+      assert.equal(live.states.length, n);
+      for (let i = 0; i < n; i++) {
+        const label = (spotId ? spotId + ' Lv' + lv : '第' + no + '話 ' + (mode === 'story' ? '物語' : '周回')) + ' ' + (i + 1) + '戦目';
+        same(b, live.s.arms, live.states[i], label);
+        counts[mode]++;
+        if (i + 1 < n) b = advance(live.s, { ...b, over: 'win', run: { ...b.run, settled: i, ...(b.run.lap ? { lapDone: i } : {}) } });
+      }
+    }
+    assert.deepEqual(errors, []);
+    assert.deepEqual(await page.evaluate(() => [1, 3].map(n => localStorage.getItem(beatQuestSlotKey(BEAT_QUEST_STORY_KEY, n)))), [null, null]);
+    console.error('データ2で画面と一致。物語' + counts.story + '戦、周回' + counts.lap + '戦、修行' + counts.train + '戦。' + (Q.powerOn ? '186あり' : '186待ち'));
+    return counts;
+  } finally {
+    await browser.close();
+  }
+}
+if (require.main === module) verify().catch(e => { console.error(e); process.exitCode = 1; });
+module.exports = { verify, cases, same };

@@ -1,0 +1,171 @@
+// 第2章の測定で使う手番。画面と照合する入口も、集計用の入口もこの1本を通す。
+// 保存と通信は行わない。係数や敵の能力を測定側に置かない。
+'use strict';
+const assert = require('node:assert/strict');
+const Q = require('./beat-quest-measure').measurePort({ journey: true });
+const range = (lo, hi) => Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+const chapter = no => {
+  assert(Number.isInteger(no) && no >= 1 && no <= 20);
+  return no <= 10 ? 1 : 2;
+};
+const seedOf = (sample, no, kind = 0, retry = 0) =>
+  ((Math.imul(sample + 1, 0x9e3779b1) ^ Math.imul(no, 0x85ebca77) ^ Math.imul(kind, 0xc2b2ae3d) ^ Math.imul(retry, 0x27d4eb2d)) >>> 0) || 1;
+// curve-186 と同じ「合計ライフ」。個々の残量の単純平均では、大きな盾役と後衛の重みが変わる。
+const hp = b => 100 * b.members.reduce((sum, m) => sum + Math.max(0, m.hp), 0) /
+  b.members.reduce((sum, m) => sum + m.hpMax, 0);
+const key = Q.beatQuestMemberKey;
+const field = s => Q.beatQuestFieldParty(s.party, s.starter);
+const common = s => ({ gear: { items: s.gear.items.map(it => ({ ...it, from: 'quest' })) }, loadout: { quest: {} } });
+function equipment(s) {
+  const equip = Q.measureEquip(s, common(s));
+  assert(equip.arms && equip.storyEquip && Q.beatQuestArmorNewDropsOn(), '武器と防具の袋を読めない');
+  return equip;
+}
+function empty(team, lv = 1, cleared = 0) {
+  let exp = 0;
+  for (let l = 1; l < lv; l++) exp += Q.beatQuestExpToNext(l);
+  const members = team.map(sp => ({ sp, exp }));
+  return {
+    party: { members, techs: {}, bank: {} }, starter: null, storyOk: true,
+    story: Q.beatQuestStoryNormalize({ started: range(1, cleared), cleared: range(1, cleared) }),
+    armOk: true, arms: Q.beatQuestNormalizeArms({ items: [] }), armWield: {},
+    gear: { items: [] }, loadout: {}, storyEquipRaw: null, mats: Q.beatQuestNormalizeMats(null),
+    ...Q.beatQuestFarmState(null), trainDaily: null, serial: 0,
+  };
+}
+function begin(s, { no, seed, mode = 'story', spot, lv, tier = 2 }) {
+  const ch = chapter(no), party = field(s), equip = equipment(s);
+  const args = { party, equip, tier, seed, ch, progression: true };
+  if (mode === 'train') {
+    assert.equal(Q.beatQuestTrainChapter(spot), ch);
+    assert(Q.beatQuestTrainLevels(s.story, spot).includes(lv), '選べない修行');
+    const foes = [Q.beatQuestTrainLord(spot, lv)];
+    const b = Q.beatQuestTurnStart({ ...args, boss: foes[0] });
+    b.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed, trainLv: lv, trainFocus: '', train: spot.id, ch };
+    return b;
+  }
+  const boss = Q.beatQuestStoryBossOf(no);
+  if (mode === 'lap') {
+    assert(s.story.cleared.includes(no), 'クリアしていない話を周回');
+    return Q.beatQuestLapStart({ ...args, boss, no });
+  }
+  assert.equal(mode, 'story');
+  assert(!s.story.cleared.includes(no), '初回と山場だけの再戦を区別する');
+  const b = Q.beatQuestRunStart({ ...args, boss });
+  // ここで話数を確定した後、画面の初戦の処理をちょうど1回通す。次戦以降は RunNext が行う。
+  b.run = { ...b.run, story: no, ch, firstClear: true };
+  return Q.storyBegin(b);
+}
+function advance(s, b) {
+  const next = b.run.lap ? Q.beatQuestLapNext : Q.beatQuestRunNext;
+  const n = next(b, field(s), equipment(s));
+  assert.equal(n.run.step, b.run.step + 1);
+  return n;
+}
+// 1手ごとの記録を見る。回復や戦闘不能で丸める前の、かばった分も含む実被害で確認する。
+function damage(before, hit, result) {
+  assert(hit && hit.vs.length === before.members.length, '敵の攻撃記録が無い');
+  for (let i = 0; i < before.members.length; i++) {
+    const m = before.members[i], v = hit.vs[i];
+    result.peak = Math.max(result.peak, v / m.hpMax);
+    if (v >= m.hpMax || (hit.h0[i] === m.hpMax && hit.h1[i] <= 0)) result.lethal++;
+  }
+}
+// 出会った港の敵の技を、通常の勝率とは別に点検。素の隊で防御を外し、単体技は1体ずつ
+// 生き残った場合も試す。第16話は起きた直後から順番に撃たせ、寝起きの補正も本体に任せる。
+function unguarded(b) {
+  const f = b.foe;
+  assert(f.port, '港の敵だけを対象にする');
+  const report = { shots: 0, peak: 0, lethal: 0 };
+  for (let acts = 0; acts < f.techs.length; acts++) {
+    const port = { ...f.port, acts };
+    if (f.kind === 'boss' && port.no === 16) port.awake = 1;
+    const turn = { ...b, round: 1 + acts, foe: { ...f, acts, port }, queue: [{ who: 'foe', i: 0 }] };
+    const tech = Q.beatQuestFoeTechNow(turn);
+    assert(['one', 'all'].includes(tech.target));
+    for (const aim of tech.target === 'all' ? [-1] : b.members.map((_, i) => i)) {
+      const members = b.members.map((m, i) => ({ ...m, hp: aim < 0 || i === aim ? m.hpMax : 0 }));
+      const start = { ...turn, members };
+      const hit = Q.beatQuestTurnApply(start, 0, null).log.slice(b.log.length).find(x => x.k === 'foe');
+      assert.equal(hit.aim, aim);
+      damage(start, hit, report);
+      report.shots++;
+    }
+  }
+  return report;
+}
+function record(before, after, now, result) {
+  const logs = after.log.slice(before.log.length);
+  for (const item of logs) if (item.port) result.effects.add(item.port);
+  // 反撃・EXで末尾が変わった場合にも、この手の被害を拾う。攻撃できずに終わった番は除く。
+  if (now.who === 'foe') {
+    const hit = logs.find(x => x.k === 'foe');
+    if (hit) damage(before, hit, result);
+    else assert(logs.length && logs.every(x => x.k !== 'foe') && after.over, '敵の手番を追えない');
+  }
+}
+function playOne(b, opt, result, rng) {
+  const { auto, ex } = opt;
+  assert(!auto || b.run.lap, '常にオートは周回の検査');
+  while (!b.over) {
+    assert(++result.turns < 600, '手番が終わらない');
+    const now = Q.beatQuestTurnNow(b);
+    assert(now, '決着前に手番が無くなった');
+    const before = b;
+    if (auto) b = Q.beatQuestAutoTurn(b, '', rng);
+    else {
+      const ready = ex && now.who === 'ally' && Q.beatQuestExReady(b);
+      if (ready?.length) {
+        b = Q.beatQuestExFire(b, ready);
+        if (b.foe.port) Q.beatQuestPortEx(b);
+        result.exCount += ready.length;
+        record(before, b, now, result);
+        continue;
+      }
+      // B は第1章の通し測定と同じ、中心の成績から1手ごとに上下8ポイント。A・C は攻守とも固定。
+      const rate = opt.rate + (opt.vary ? (rng() - .5) * .16 : 0);
+      const id = now.who === 'ally' ? Q.beatQuestPickTechFor(b.members[now.i], rate) : null;
+      const marv = Math.max(0, rate - .2);
+      const perf = { rate, crit: false, marv, just: marv * .3, mJ: Math.round(marv * 20), nJ: 20, done: true };
+      const played = id !== Q.BEAT_QUEST_REST_ID;
+      b = Q.beatQuestTurnApply(b, played ? perf : 0, id);
+      if (b.run.lap && played) b.run.hand = true;
+    }
+    record(before, b, now, result);
+  }
+  return Q.beatQuestRunSettle(b);
+}
+function fight(s, opt, settle) {
+  let b = begin(s, opt);
+  const rng = Q.beatQuestRng(opt.seed ^ 0x83ac5);
+  const result = { turns: 0, exCount: 0, peak: 0, lethal: 0, effects: new Set(), road: null, boss: false };
+  for (;;) {
+    result.boss = b.foe.kind === 'boss';
+    const dan = Q.beatQuestDanStory(b, s.arms);
+    if (b.run.step === 0) {
+      result.force = Q.beatQuestForceSum(b.members);
+      result.level = b.members[0].lv;
+      const lv = b.run.trainLv || b.run.story;
+      result.need = Q.beatQuestForceNeed(lv, b.members.length, Q.beatQuestForceGot(s.arms, lv));
+      assert.equal(result.force / result.need, dan.ratio, '推奨と譜面の物差しのずれ');
+      result.shift = Q.beatQuestDanShift(dan.ratio);
+    }
+    if (result.boss) result.bossShift = Q.beatQuestDanShift(dan.ratio);
+    opt.observe?.(b);
+    b = playOne(b, opt, result, rng);
+    const run = b.run;
+    if (!run.train && run.step === run.foes.length - 2) result.road = hp(b); // 物語2戦、周回3戦の直後、回復前
+    if (settle) b = settle(s, b, opt);
+    else if (run.lap) {
+      // 比較用の固定隊は、周回の途中でも経験値・装備を変えない。精算そのものは本体を通す。
+      b = Q.beatQuestLapResolve(s, b, i => 'test-' + run.step + '-' + i, opt.now || 0).battle;
+    }
+    if (b.over !== 'win' || b.run.ended) break;
+    b = advance(s, b);
+  }
+  const win = b.over === 'win';
+  return { ...result, effects: [...result.effects], win, step: b.run.step, rounds: b.round,
+    // 道中で倒れた隊を勝った隊の集計へ混ぜない。未到達は残量0で全戦の平均に含める。
+    road: result.road ?? 0, hp: result.boss ? hp(b) : 0, reason: b.over };
+}
+module.exports = { Q, range, chapter, seedOf, key, field, common, equipment, empty, begin, advance, hp, unguarded, fight };
