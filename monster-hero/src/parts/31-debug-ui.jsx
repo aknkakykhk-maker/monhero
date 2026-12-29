@@ -106,6 +106,7 @@ const DEBUG_RHYTHM_TOOLS = [
   ['settings','床と空中の見た目（設定）','床と空中の見た目'],
   ['settings','叩いたときの光の粒'],
   ['settings','入力の記録'],
+  ['settings','最後の演奏の記録をコピー','入力の記録'],
   ['settings','判定の文字の大きさの変わり方'],
   ['settings','叩いたときの光の描き方'],
   ['settings','動く物を1枚の板へ描く'],
@@ -197,7 +198,7 @@ function DebugMenuSearch({rootRef}) {
   </>;
 }
 
-function DebugHub({historyRef,onBack,children,searchBox,onTrial,onQuest,onRhythm}) {
+function DebugHub({historyRef,onBack,children,searchBox,onTrial,onQuest,onRhythm,battleTrials}) {
   const [,refresh] = useState(0);
   const [confirm,setConfirm] = useState(null);
   const rootRef = useRef(null);
@@ -228,14 +229,16 @@ function DebugHub({historyRef,onBack,children,searchBox,onTrial,onQuest,onRhythm
     root.scrollTop=row.getBoundingClientRect().top-root.getBoundingClientRect().top-8;
     return ()=>{delete row.dataset.found;};
   },[page,query,target,rootRef]);
-  const active = [...DEBUG_TRIALS,...debugOtherTrials()].filter(debugTrialRead);
+  const extras = [...debugOtherTrials().filter(debugTrialRead), ...battleTrials.filter(t=>t.enabled)];
+  const active = [...DEBUG_TRIALS.filter(debugTrialRead), ...extras];
   const toggle = (trial,on)=>{
+    if (trial.disable) return trial.disable();
     debugTrialWrite(trial,on);
     if (!trial.extra) debugTrialsMarkSeen(trial.id);
     onTrial(trial);
     update();
   };
-  const nav = {page,query,go,search,toggle,onQuest,ask:setConfirm};
+  const nav = {page,query,go,search,toggle,extras,onQuest,ask:setConfirm};
   return <DebugNavigation.Provider value={nav}>
     <ViewCss>{`
       .mh-debug-hub {padding:var(--mh-sa-top,0px) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));font-size:14px}

@@ -144,10 +144,25 @@ check('新しいキーが保存データの一覧に載っている', ['mh_debug
     await page.locator('[data-rhythm-debug-screen] header button').first().click();
     await page.locator('[data-result="座標校正"]').waitFor();
     await back();
+    await page.locator('[data-category="battle"]').click();
+    await page.locator('[data-boost-trial-pref="new"]').click();
+    await back();
+    await search.fill('行動カードの絵');
+    await page.locator('[data-result="行動カードの絵"]').click();
+    await page.locator('[data-battle-card-art-toggle]').click();
+    await back();
+    await back();
     await page.locator('[data-active-trials]').click();
+    for(const name of ['行動カードの絵','技の新しい演出を試す']){
+      await page.getByRole('switch',{name}).waitFor();
+      await page.getByRole('button',{name}).click();
+      check(name+'の説明を開ける',await page.getByRole('button',{name}).getAttribute('aria-expanded')==='true');
+    }
     const records = () => page.evaluate(()=>Object.entries(localStorage).filter(([k])=>k.startsWith('mh_beat_quest_')&&!k.includes('preview')).sort());
     const before=await records();
     await page.getByRole('button',{name:'全部切にする'}).click();
+    await page.getByText('入の試作はありません').waitFor();
+    check('バトルの試作も両方切になる',await page.locator('[data-battle-card-art-toggle]').getAttribute('aria-pressed')==='false' && await page.locator('[data-boost-trial-pref="off"]').getAttribute('aria-pressed')==='true');
     check('全部切にしても記録は変わらない',JSON.stringify(before)===JSON.stringify(await records()) && !await page.locator('[data-debug-trial-on="1"]').count());
     check('実行時エラーが出ていない', errors.length === 0, errors.slice(0, 2).join(' / '));
   } catch (e) {

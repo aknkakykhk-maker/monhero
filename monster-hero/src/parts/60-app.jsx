@@ -24928,6 +24928,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             <DebugHub historyRef={debugHistory} searchBox={<DebugMenuSearch rootRef={debugMenuRootRef}/>}
               onBack={()=>{setGameState('SETTINGS');openHelp();}}
               onQuest={()=>{debugQuestReturn.current=true;openRhythmDemo({to:'RHYTHM_QUEST'});}}
+              battleTrials={[
+                {id:'cardArt',title:'行動カードの絵',hint:'行動カードに試作の絵を表示します。',enabled:battleCardArtDebug,disable:()=>setBattleCardArtDebug(BATTLE_CARD_ART_DEBUG.set(false))},
+                {id:'battleFx',title:'技の新しい演出を試す',hint:'技の演出を見比べ、左上に処理の重さを出します。',enabled:battleFxBoostTrial,disable:()=>setBattleFxBoostTrial(BATTLE_FX_BOOST_TRIAL.set(''))},
+              ]}
               onRhythm={openRhythmDebug} onTrial={trial=>{if(/^rhythm_floor3d/.test(trial.id))setRhythmFloor3dPref(rhythmFloor3dPreference());}}>
               <DebugMenuGroup id="pinned">
                   {/* 新モンスターを足したとき、確認すべきものが1枚で全部見られる画面。

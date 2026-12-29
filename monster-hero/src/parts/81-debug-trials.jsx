@@ -144,15 +144,27 @@ const DEBUG_TRIAL_HINTS = {
 // 別画面の「試す」も同じ保存値を読む。既定の表示設定や計測スイッチは含めない。
 function debugOtherTrials() {
   return [
-    ['HELL を試す',RHYTHM_HELL_PREVIEW_KEY],
-    ['SINGULARITY を試す',RHYTHM_SINGULARITY_PREVIEW_KEY],
-    ['新しいホームを見る',HOME_REFRESH_PREVIEW_KEY],
-    ['ビートダンジョン',RHYTHM_DUNGEON_PREVIEW_KEY],
-    ['ビートダンジョンのお話を見る',RHYTHM_DUNGEON_STORY_PREVIEW_KEY],
-    ['ダンジョンの違う遊びを見る',RHYTHM_DUNGEON_V2_PREVIEW_KEY],
-    ['ダンジョンのハクスラの追加を見る',RHYTHM_DUNGEON_HS_PREVIEW_KEY],
-    ['ダンジョンの新しい階の数を見る',RHYTHM_DUNGEON_SHORT_PREVIEW_KEY],
-  ].map(([title,key])=>({title,key,id:key,on:'1',extra:true}));
+    ['HELL を試す',RHYTHM_HELL_PREVIEW_KEY,'MASTER クリアで HELL が開き、初回にお話と説明が出ます。'],
+    ['SINGULARITY を試す',RHYTHM_SINGULARITY_PREVIEW_KEY,'MASTER をクリアした曲で SINGULARITY が選べます。'],
+    ['新しいホームを見る',HOME_REFRESH_PREVIEW_KEY,'次の起動から新しいホームを表示します。'],
+    ['ビートダンジョン',RHYTHM_DUNGEON_PREVIEW_KEY,'モード選びにダンジョンの入口が出ます。'],
+    ['ビートダンジョンのお話を見る',RHYTHM_DUNGEON_STORY_PREVIEW_KEY,'ホームにお話が届き、回想とダンジョン内に表示されます。'],
+    ['ダンジョンの違う遊びを見る',RHYTHM_DUNGEON_V2_PREVIEW_KEY,'次の挑戦から分かれ道・呪いの階・新しい強化が出ます。'],
+    ['ダンジョンのハクスラの追加を見る',RHYTHM_DUNGEON_HS_PREVIEW_KEY,'装備の画面に図鑑が出ます。'],
+    ['ダンジョンの新しい階の数を見る',RHYTHM_DUNGEON_SHORT_PREVIEW_KEY,'各級 3・3・5・5 階で各階3曲から選択。記録・ランキング対象外です。'],
+  ].map(([title,key,hint])=>({title,key,hint,id:key,on:'1',extra:true}));
+}
+function DebugPreviewSwitch({storageKey,on,set,pick,detail}) {
+  const [open,setOpen]=useState(false);
+  const trial=debugOtherTrials().find(t=>t.key===storageKey);
+  return <>
+    <div className="flex items-center gap-2">
+      <button type="button" className="min-h-[44px] flex-1 text-left text-sm font-bold" aria-expanded={open} onClick={()=>setOpen(!open)}>{trial.title} {open?'▴':'▾'}</button>
+      <button type="button" role="switch" aria-label={trial.title} aria-checked={on} {...{[pick]:on?'off':'on'}} onClick={()=>set(!on)}
+        className={'min-h-[44px] shrink-0 rounded-xl px-4 text-sm font-black '+(on?'bg-lime-400 text-slate-950':'bg-slate-700 text-white')}>{on?'入':'切'}</button>
+    </div>
+    {open && <p className="text-[13px] text-slate-200">{trial.hint}{detail}</p>}
+  </>;
 }
 function DebugTrialsPanel() {
   const nav = React.useContext(DebugNavigation);
@@ -165,10 +177,13 @@ function DebugTrialsPanel() {
   return <section data-debug-trials style={{display:'contents'}}>
     <DebugTool page="device" name="画面の高さを測る"><ScreenHeightPanel/></DebugTool>
     <DebugTool page="device" name="モンサクの試合の重さ">{typeof MsxBoutPerfPanel === 'function' && <MsxBoutPerfPanel/>}</DebugTool>
-    {nav.page==='active' && debugOtherTrials().filter(debugTrialRead).map(trial=>
-      <div className="flex items-center gap-2 rounded-xl bg-slate-900 p-2" key={trial.id}>
-        <strong className="flex-1">{trial.title}</strong>
+    {nav.page==='active' && nav.extras.map(trial=>
+      <div className="rounded-xl bg-slate-900 p-2" key={trial.id}>
+        <div className="flex items-center gap-2">
+        <button className="flex-1 text-left font-bold" aria-expanded={hint===trial.id} onClick={()=>setHint(hint===trial.id?'':trial.id)}>{trial.title} {hint===trial.id?'▴':'▾'}</button>
         <button className="rounded-xl bg-lime-400 px-4 font-bold text-slate-950" aria-label={trial.title} role="switch" aria-checked="true" onClick={()=>nav.toggle(trial,false)}>入</button>
+        </div>
+        {hint===trial.id && <p className="text-slate-300">{trial.hint}</p>}
       </div>)}
     {list.map(trial=>{
       const on=debugTrialRead(trial), title=trial.title.replace(/^\S+ /,'');

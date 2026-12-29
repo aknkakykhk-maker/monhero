@@ -89,7 +89,7 @@ const screen = async () => {
     // デバッグの入口から、「本番どおりの回数」を入れて開く
     await page.getByRole('button', { name: '設定' }).first().dispatchEvent('click'); await page.getByRole('button', { name: 'ヘルプ' }).first().waitFor(); await page.getByRole('button', { name: 'ヘルプ' }).first().dispatchEvent('click');
     await page.locator('[data-mh-help]').waitFor(); await page.locator('footer button[aria-label=""]').dispatchEvent('click'); await page.getByText('DEBUG MENU').first().waitFor();
-    await page.locator('summary').filter({ hasText: '⚔️ バトル' }).first().click(); await page.locator('[data-debug-raid-jack]').dispatchEvent('click'); await page.locator('[data-raid-jack-debug]').waitFor();
+    await page.locator('[data-category="battle"]').click(); await page.locator('[data-debug-raid-jack]').dispatchEvent('click'); await page.locator('[data-raid-jack-debug]').waitFor();
     await page.locator('[data-raid-real-rules-toggle]').click(); await page.locator('[data-raid-xmas-open]').click(); await page.locator('[data-raid-jack-screen]').waitFor();
     const quiet = async () => { for (let i = 0; i < 20; i++) { const n = page.locator('[data-raid-jack-screen] button:has-text("分かった"), [data-raid-jack-screen] button:has-text("閉じる")').filter({ visible: true }).first(); if (!(await n.count())) break; await n.click({ timeout: 3000, force: true }).catch(() => {}); await page.waitForTimeout(200); } };
     await quiet();

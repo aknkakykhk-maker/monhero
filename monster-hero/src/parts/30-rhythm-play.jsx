@@ -868,11 +868,8 @@ function RhythmHellPreviewSwitch({onChange, resetOnly=false}){
     <button data-rhythm-hell-preview-reset onClick={resetSeen}>試したお話を未読に</button>
   </DebugTool>;
   return <div data-rhythm-hell-preview className="mt-3 border-t border-pink-400/30 pt-2">
-    <p className="text-[10px] font-bold text-pink-200/90">公開の印が真だったら(試す)。入にすると、HELL のある曲で MASTER をクリアすると HELL が開き、初めてならお話 → 説明が出ます。本番の印は変わりません。</p>
-    <div className="mt-2 grid grid-cols-2 gap-2">
-      <button type="button" data-rhythm-hell-preview-pick="off" aria-pressed={!on} onClick={()=>set(false)} className={`min-h-[44px] rounded-xl text-xs font-black ${!on?'bg-pink-700 text-white ring-2 ring-pink-200':'bg-slate-800 text-slate-300'}`}>切(いま)</button>
-      <button type="button" data-rhythm-hell-preview-pick="on" aria-pressed={on} onClick={()=>set(true)} className={`min-h-[44px] rounded-xl text-xs font-black ${on?'bg-pink-700 text-white ring-2 ring-pink-200':'bg-slate-800 text-slate-300'}`}>入</button>
-    </div></div>;
+    <DebugPreviewSwitch storageKey={RHYTHM_HELL_PREVIEW_KEY} pick="data-rhythm-hell-preview-pick" on={on} set={set}/>
+  </div>;
 }
 // SINGULARITY の「公開の印が真だったら」を試す(デバッグ専用・2026-12-22)。本番の印 RHYTHM_SINGULARITY_RELEASE は変えない。
 // 入にすると、対象の曲で MASTER をクリアしていれば選べる。ランキングへは送らない(印が偽のあいだ)。自己ベストは本物の記録に残る
@@ -880,8 +877,8 @@ function RhythmSingularityPreviewSwitch({onChange}){
   const [on,setOn]=useState(()=>typeof rhythmSingularityPreviewOn==='function'&&rhythmSingularityPreviewOn());
   const set=v=>{try{if(v)localStorage.setItem(RHYTHM_SINGULARITY_PREVIEW_KEY,'1');else localStorage.removeItem(RHYTHM_SINGULARITY_PREVIEW_KEY);}catch(e){}setOn(v);onChange&&onChange();};
   return <div data-rhythm-singularity-preview className="mt-3 border-t border-pink-400/30 pt-2">
-    <p className="text-[10px] font-bold text-pink-200/90">SINGULARITY の公開の印が真だったら(試す)。入にすると、MASTER をクリアした曲で SINGULARITY が選べます。本番の印は変わりません。</p>
-    <div className="mt-2 grid grid-cols-2 gap-2">{[[false,'切(いま)','off'],[true,'入','on']].map(([v,label,id])=><button key={id} type="button" data-rhythm-singularity-preview-pick={id} aria-pressed={on===v} onClick={()=>set(v)} className={`min-h-[44px] rounded-xl text-xs font-black ${on===v?'bg-pink-700 text-white ring-2 ring-pink-200':'bg-slate-800 text-slate-300'}`}>{label}</button>)}</div></div>;
+    <DebugPreviewSwitch storageKey={RHYTHM_SINGULARITY_PREVIEW_KEY} pick="data-rhythm-singularity-preview-pick" on={on} set={set}/>
+  </div>;
 }
 // 空中のレーンの見える化の案(デバッグ専用・2026-10-11)。保存は新しいキー mh_sky_lane_look_proto だけ。
 // 既定は「案E 空中の道(はっきり)」(2026-10-12 社長の決定)。既定と同じ案を選んだときはキーを消し、ほかの案(「なし」も)を選んだときだけ残す
