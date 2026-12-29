@@ -108,5 +108,29 @@ const BEAT_QUEST_LIFE_CSS = `
 @container (orientation:portrait){.mhqs.bqp .bqp-hurt.heal{bottom:18cqh}.mhqs-foe:not(.bqbout) .bqh{top:auto;bottom:calc(12px + var(--mh-sa-bottom,0px))}.mhqs.bqp:not(.bqbout) .bqp-hurt:not(.heal){bottom:16cqh}}
 @container (orientation:portrait) and (max-height:620px){.mhqs.bqp:not(.bqbout) .bqp-hurt:not(.heal){bottom:22cqh}.mhqs.bqp .bqp-hurt.heal{bottom:27cqh;height:38cqh}.mhqs.bqp.mhqs-heal .party .num{top:-62cqh}}
 @container (orientation:landscape) and (max-width:640px){.bqh .hit .bd{column-gap:4px}.bqh:is(.n2,.n3) .hit .v s{display:none}.mhqs.bqp .bqh.n3 .hit .pl :is(img,canvas){width:28px;height:28px}}
+/* 助ける技。長い名前は2行に分ける。横は上に名前と回復量、下にライフの数字と棒を並べる。 */
+.mhqs[data-bq-help] .bqh .nm b{text-wrap:balance;overflow:visible;max-height:none;line-height:1.18}
+@container bqps (orientation:portrait){.mhqs[data-bq-help] .bqh:is(.n2,.n3) .hit .nm{height:42px}}
+@container bqps (orientation:portrait) and (max-width:460px){
+ .mhqs[data-bq-help] .bqh.n3 .hit .pl{padding-inline:3px;column-gap:2px}
+ .mhqs[data-bq-help] .bqh.n3 .hit .pl :is(img,canvas){width:clamp(24px,33.333cqw - 85px,36px);height:auto;aspect-ratio:1}
+ .mhqs[data-bq-help] .bqh.n1 .hit .pl{gap:6px;padding:4px 7px}
+ .mhqs[data-bq-help] .bqh.n1 .hit .bd{column-gap:5px}
+ .mhqs[data-bq-help] .bqh.n1 .hit .nm em{font-size:17px}
+ .mhqs[data-bq-help] .bqh.n1 .hit .v .now{font-size:20px}
+ .mhqs[data-bq-help] .bqh.n1 .hit .v s{font-size:13px}
+}
+@container bqps (orientation:landscape){
+ .mhqs[data-bq-help] .bqh :is(.hit,.rest) .pl{padding-inline:4px;gap:3px}
+ .mhqs[data-bq-help] .bqh:is(.n2,.n3) .hit .nm{height:24px;--f:14px;grid-column:1/-1}
+ .mhqs[data-bq-help] .bqh:is(.n2,.n3) .hit .bd{grid-template-columns:auto minmax(0,1fr);column-gap:5px}
+ .mhqs[data-bq-help] .bqh:is(.n2,.n3) .hit .hp{grid-column:auto}
+}
+@container bqps (orientation:landscape) and (max-width:740px){
+ .mhqs[data-bq-help] .bqh.n1 .hit .nm em{font-size:16px}
+ .mhqs[data-bq-help] .bqh.n1 .hit .v s{font-size:13px}
+ .mhqs[data-bq-help] .bqh.n1 .hit .v .now{font-size:18px}
+}
+.mhqs[data-bq-help] .bqh.n1 .hit .nm{height:auto;min-height:24px;--f:15px}
 @media(prefers-reduced-motion:reduce){.bqh .nm em{animation:none!important}}
 `;

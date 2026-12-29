@@ -708,7 +708,8 @@ const BeatQuestScene = ({ b, onDone }) => {
   }, []);
   // 叩いた光は演奏の途中に敵へ飛ばした(BeatQuestPlayBack)。フィニッシュでは集めない(下に並ぶ粒は説明が無いと総点検 14)
   const ally = last.k === 'ally' || last.k === 'heal';
-  const who = ally ? b.members[last.i] : null;
+  // 軽い表示の時も舞台と同じ武器にする。防いだ後の敵の攻撃でも、最後に選んだ1本を持ったまま。
+  const hands = BEAT_QUEST_WIELD.hands(b, null), who = ally ? hands[last.i] : null;
   const pct = (v, max) => `${Math.max(0, Math.min(100, (v / max) * 100))}%`;
   const foeAfter = b.foe.hp, foeBefore = last.k === 'ally' ? Math.min(b.foe.hpMax, b.foe.hp + split.fin) : b.foe.hp;
   const finishMark = !floriel && shown > 0 ? beatQuestFinishLook(last) : null;
@@ -736,10 +737,10 @@ const BeatQuestScene = ({ b, onDone }) => {
         {floriel?.unique ? <i className="bq-floriel-charge" aria-hidden="true" /> : null}
         {last.k === 'heal' ? bloom : null}
         {polish && last.k === 'heal' ? <div className="bqp-hurt all heal">
-          {b.members.map((m, i) => (m.hp > 0 ? <div key={i} className="hw" style={{ '--k': i }}><BeatQuestSceneArt m={m} size={BEAT_QUEST_POLISH_ART} className="h" /><i className="painted-hit" /></div> : null))}
+          {hands.map((m, i) => (m.hp > 0 ? <div key={i} className="hw" style={{ '--k': i }}><BeatQuestSceneArt m={m} size={BEAT_QUEST_POLISH_ART} className="h" /><i className="painted-hit" /></div> : null))}
         </div> : null}
         {polish && last.k === 'foe' ? <div className={`bqp-hurt${last.target === 'all' ? ' all' : ''}`}>
-          {b.members.map((m, i) => ((last.h0?.[i] ?? m.hp) > 0 && (last.target === 'all' || last.aim === i) ? <BeatQuestSceneArt key={i} m={m} size={BEAT_QUEST_POLISH_ART} className={`h${beatQuestHurtOf(last, i) > 0 ? ' ouch' : ''}`} /> : null))}
+          {hands.map((m, i) => ((last.h0?.[i] ?? m.hp) > 0 && (last.target === 'all' || last.aim === i) ? <BeatQuestSceneArt key={i} m={m} size={BEAT_QUEST_POLISH_ART} className={`h${beatQuestHurtOf(last, i) > 0 ? ' ouch' : ''}`} /> : null))}
         </div> : null}
         {ally && who ? <BeatQuestSceneArt m={who} size={polish ? BEAT_QUEST_POLISH_ART : 280} attacking={!(fxKit && floriel)} formFlash={!(fxKit && floriel)} className={`hero m-${floriel ? 'floriel-' + florielMove : motion}${swordArt ? ' bq-floriel-bouquet' : ''}`} /> : null}
         {swordArt ? <img className="hero m-floriel-swing bq-floriel-armed" src="images/xmas-special-2026/armed.webp" alt="" aria-hidden="true" draggable={false} onLoad={() => setArmedReady(true)} /> : null}
@@ -3105,6 +3106,16 @@ body[data-bq-scene-over] [data-beat-quest-coach]:not([data-hold]) :is(.mhbq-coac
 .mhqs.bqp .pm .hp{flex:1;width:auto;height:12px;border-radius:0;border:2px solid #c9a56a;background:#2b1d12}
 .mhqs.bqp.mhqs-foe .party .num,.mhqs.bqp.mhqs-heal .party .num{top:-38cqh;font:900 min(26cqw,calc(110cqw / var(--bqp-n)),32cqh)/.9 BqImpactDigits,'Arial Black',sans-serif;-webkit-text-stroke:.09em #3a0f0c;color:#ff8f74;animation:bqpNumC 1.05s 1.35s both}
 .mhqs.bqp.mhqs-heal .party .num{top:-55cqh;color:#b9ffb0;-webkit-text-stroke-color:#0f3a1c}
+/* 舞台を使えない時は、その場で構える。ライフを出す高さを空け、敵の側は揺らさない。
+   拡大の山は通常1350、防ぐ番は330。ほかの動きと同じ速さに直すと900、220ミリ秒。 */
+.mhqs.bqp[data-bq-help]:not(.bqbout) .shake{animation:none}
+.mhqs.bqp[data-bq-help]:not(.bqbout) .shake .foe{left:52cqw;right:3cqw;top:calc(94px + var(--mh-sa-top,0px));height:31cqh}
+.mhqs.bqp[data-bq-help]:not(.bqbout) .hero{left:5cqw;bottom:calc(126px + var(--mh-sa-bottom,0px));width:57cqw;height:36cqh;transform-origin:50% 100%;animation:mhqsIn .18s ease-out both,mhqsAim .6s 1.11s ease-in-out}
+.mhqs.bqp[data-bq-help="guard"]:not(.bqbout) .hero{animation-delay:0s,.09s}
+@container bqps (orientation:landscape){
+ .mhqs.bqp[data-bq-help]:not(.bqbout) .shake .foe{left:53cqw;right:calc(3cqw + var(--mh-sa-right,0px));top:calc(53px + var(--mh-sa-top,0px));height:calc(100cqh - 113px - var(--mh-sa-bottom,0px))}
+ .mhqs.bqp[data-bq-help]:not(.bqbout) .hero{left:calc(4cqw + var(--mh-sa-left,0px));bottom:calc(60px + var(--mh-sa-bottom,0px));width:37cqw;height:calc(100cqh - 132px - var(--mh-sa-bottom,0px))}
+}
 @keyframes bqpNumC{0%{transform:translate(-50%,-50%) scale(2.1);opacity:0}12%{transform:translate(-50%,-50%) scale(.86);opacity:1}24%{transform:translate(-50%,-50%) scale(1.1)}36%,100%{transform:translate(-50%,-50%);opacity:1}}
 @container bqps (min-aspect-ratio:1/1){
  .mhqs.bqp .shake .foe,.mhqs.bqp.mhqs-foe .shake .foe{left:44cqw;right:2cqw;top:20cqh;height:74cqh}
@@ -3254,7 +3265,8 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   const chargePrev = React.useRef(b), [chargeOn, setCharge] = React.useState(null), charge = !fxOn ? null : chargeOn && chargeOn.key === sceneKey ? chargeOn : chargePrev.current !== b ? beatQuestChargeOf(chargePrev.current, b, sceneKey) : null;
   React.useLayoutEffect(() => { chargePrev.current = b; if (charge && charge !== chargeOn) setCharge(charge); });
   const [helpSeen, setHelpSeen] = React.useState('');
-  const guardHelp = scene && fxOn && helpSeen !== sceneKey && beatQuestFxLen() !== 'none' ? beatQuestGuardHelp(b) : null;
+  // 動きを減らす設定などで舞台が使えなくても、回復と守りを敵の攻撃より先に見せる。
+  const guardHelp = scene && beatQuestPolishOn() && helpSeen !== sceneKey && beatQuestFxLen() !== 'none' ? beatQuestGuardHelp(b) : null;
   const sceneEx = !!(sceneLog && sceneLog.k === 'ex'); // EX と合体技は、専用の場面(39-beat-quest-ex-show.jsx)
   const sceneSkip = !sceneLog || sceneEx || sceneLog.k === 'heal' || sceneLog.k === 'rest' || (!!beatQuestFlorielScene(b, sceneLog) && !(fxOn && BEAT_QUEST_BOUT.of(b)));
   // 決着の場面の間は、画面の外側に出る案内の輪も隠す。body に印を付ける(:has で画面全体を調べる書き方は、演奏まで重さが残る)
@@ -3393,7 +3405,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
       {charge ? <BeatQuestCharge key={`c${charge.key}`} charge={charge} onDone={() => setCharge(null)} /> : null}
       {scene && sceneEx ? <BeatQuestExShow key={sceneKey} b={b} log={sceneLog} fresh={exFresh.current} onDone={sceneDone} /> : null}
       {charge ? null : guardHelp ? (
-        <BeatQuestFxGate key={`guard-${sceneKey}`} b={guardHelp}>
+        <BeatQuestFxGate key={`guard-${sceneKey}`} b={guardHelp} skip={!fxOn}>
           <BeatQuestScene b={guardHelp} onDone={() => { BEAT_QUEST_CHARGE_SEEN.key = sceneKey; setHelpSeen(sceneKey); }} />
         </BeatQuestFxGate>
       ) : scene && sceneLog && !sceneEx && beatQuestFxLen() === 'none' ? (b.run && b.run.lap ? <BeatQuestQuickNote key={`q${sceneKey}`} b={b} log={sceneLog} ms={600} onDone={sceneDone} /> : <BeatQuestPlainHit key={sceneKey} b={b} onDone={sceneDone} />) : scene && sceneLog && !sceneEx ? <BeatQuestFxGate key={sceneKey} b={b} skip={sceneSkip}><BeatQuestScene b={b} onDone={sceneDone} /></BeatQuestFxGate> : null}
