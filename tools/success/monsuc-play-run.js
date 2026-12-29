@@ -60,4 +60,12 @@ const playRun = (SUC, o) => {
   return { s, start, ev: SUC.evaluate(s), ...out };
 };
 
-module.exports = { playRun, K, rngOf };
+// 再戦しない旧版との比較用。新しい芯から優勝履歴どおりの追加報酬だけを引き、所持数も含めて照合する。
+// プロの時渡りは旧版でも加算済み。
+const withoutNewLeagueClocks = (s) => {
+  const won = kind => Number(s.wonNow.includes(kind));
+  const { sand, rainbow } = s.items;
+  if (!Number.isInteger(sand) || !Number.isInteger(rainbow)) throw Error('砂時計の個数が整数ではない');
+  return { ...s, items: { ...s.items, sand: sand - won('junior') - won('middle'), rainbow: rainbow - won('pro') } };
+};
+module.exports = { playRun, K, rngOf, withoutNewLeagueClocks };
