@@ -49,7 +49,9 @@ const wear = (s, no, w) => {
     for (let k = 0; k < slots; k++) { const cur = row[k] && s.items.find((x) => x.uid === row[k]), gain = !cur ? 1 : cur.form === w.form ? up(w) - up(cur) : -1; if (gain > 0 && (!best || gain > best.gain)) best = { row, k, gain }; } }
   if (best) best.row[best.k] = w.uid; };
 const battle = (s, no, rate, seed, use) => { const rng = Q.beatQuestRng(seed * 7919 + 13); let k = kit(s, no);
-  let st = Q.beatQuestRunStart({ ...k, boss: Q.beatQuestStoryBossOf(no), tier: LP, seed, progression: true }); cut(st, no); if (EVEN1 && no === 1) { const lo = Math.min(...st.members.map((m) => m.speed)); if (st.foe.speed > lo) { st.foe.speed = lo; st.queue = Q.beatQuestTurnOrder(st); } } let low = 1, lowB = 1; st.run.story = no; st.run.firstClear = true; let n = 0; const per = [], foes = []; const zero = () => ({ a: 0, f: 0, x: 0, big: 0, help: 0, up: 0, br: 0, hurt: 0, ko: 0 }); let hit = zero();
+  let st = Q.beatQuestRunStart({ ...k, boss: Q.beatQuestStoryBossOf(no), tier: LP, seed, progression: true }); cut(st, no); if (EVEN1 && no === 1) { const lo = Math.min(...st.members.map((m) => m.speed)); if (st.foe.speed > lo) { st.foe.speed = lo; st.queue = Q.beatQuestTurnOrder(st); } } let low = 1, lowB = 1; st.run.story = no; st.run.firstClear = true;
+  if (no >= 3) st = Q.beatQuestStoryFightBegin(st);
+  let n = 0; const per = [], foes = []; const zero = () => ({ a: 0, f: 0, x: 0, big: 0, help: 0, up: 0, br: 0, hurt: 0, ko: 0 }); let hit = zero();
   for (let g = 0; g < 600; g++) { const now = Q.beatQuestTurnNow(st);
     if (!now) { st = Q.beatQuestRunSettle(st); dropAt(s, no, st.run.step >= st.run.foes.length - 1 ? 'boss' : 'minion', rng); per.push(n); foes.push({ ...hit, n }); hit = zero(); n = 0; if (st.run.ended) { s.members.slice(0, sizeAt(no)).forEach((m) => { m.exp += st.run.exp || 0; }); break; }
       if (st.run.step === st.run.foes.length - 2) give(s, no, 'before'); k = kit(s, no); st = cut(Q.beatQuestRunNext(st, k.party, k.equip), no); if (no === 9 && st.foe.kind === 'boss' && arg('--k9', '')) { const [a, h] = arg('--k9').split(',').map(Number); for (const q of ['atk', 'pow', 'wise']) if (st.foe[q]) st.foe[q] = Math.max(1, st.foe[q] * a); st.foe.hp = st.foe.hpMax = Math.round(st.foe.hpMax * h); } continue; }
@@ -90,6 +92,11 @@ for (const rate of RATES) { const TR = {}, row = Array.from({ length: 11 }, () =
       // 修行の表(--train): その話を終えた時に選べる場所と Lv を、同じ隊で全部1回ずつ試す(経験値と戦利品は受け取らない)
       if (A.includes('--train')) for (const spot of SPOTS) for (const lv of levelsAt(spot, no)) (TR[`${no}|${spot.id}|${lv}`] ||= []).push(train(copy(s), no, spot, lv, rate, 1000 * c + 31 * no + lv));
       for (let g = 0; g < GROW; g++) { let best = null; for (const spot of SPOTS) { const L = levelsAt(spot, no), lv = L[Math.max(0, L.length - 1 - GLV)]; if (lv && (!best || lv >= best.lv)) best = { spot, lv }; } if (best) (TR[`${no}|育てる|${best.lv}`] ||= []).push(train(s, no, best.spot, best.lv, rate, 1000 * c + 31 * no + 100 + g)); } } }
+  if (A.includes('--fourth-json')) { // force-check からは丸める前の初回勝ち数と、勝った時の平均残量を読む
+    const r = row[4];
+    console.log(JSON.stringify({ rate, wins: r.w, left: r.w ? r.left / r.w : 0 }));
+    continue;
+  }
   console.log(`# 相棒${PICK} 成績${rate * 100}% 装備=${NOW ? '全部外す' : GEAR} 選び方=${POL} EX=${EX ? 'あり' : 'なし'} (${N}回)`);
   for (let no = 1; no <= EPS; no++) { const R = row[no], tot = Object.values(R.use.tech).reduce((a, u) => a + u[1], 0) + (R.use.ex || 0), top = Object.entries(R.use.tech).sort((a, b) => b[1][1] - a[1][1]).slice(0, 3).map(([k, u]) => `${k} ${Math.round(u[1] / tot * 100)}%`).join(' / ');
     console.log(`第${no}話 Lv${(R.lv / N).toFixed(1)} 初回勝ち${Math.round(R.w / N * 100)}% 挑戦${(R.tries / N).toFixed(2)}${R.stuck ? ` 詰まり${R.stuck}` : ''} 全番${(R.t / N).toFixed(0)}(最大${R.max}) ボス${R.w ? (R.b / R.w).toFixed(1) : '-'}(最大${R.bmax}) 残${R.w ? Math.round(R.left / R.w * 100) : 0}% 低${Math.round(R.low / N * 100)}% 危${Math.round(R.danger / N * 100)}% EX${Math.round((R.use.ex || 0) / tot * 100)}% ${top}`);

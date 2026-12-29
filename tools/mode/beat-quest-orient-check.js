@@ -82,7 +82,15 @@ let ng = 0; const lines = {};
       for (let i = 0; i < 8; i++) { if (!(await txt('^(確認|受け取る|閉じる|OK|あとで読む|スキップ)$'))) break; await wait(250); }
       await cl('[data-home-fac="rhythm"]'); await page.waitForSelector('[data-rhythm-mode-hub]', { timeout: 30000 }); await cl('[data-rhythm-mode-hub]'); await wait(1200); await cl('[data-rhythm-hub-intro-ok]'); await wait(300); await cl('[data-rhythm-hub-quest]');
       await page.waitForFunction(() => typeof BEAT_QUEST_STORE === 'object' && document.querySelector('[data-beat-quest]'), null, { timeout: 60000 }); await wait(700);
-      if (rot) { check('縦横ボタンを指で押せる', await tap('[data-rhythm-orientation-toggle]')); await wait(1000); const g = await page.evaluate(() => RHYTHM_VIEW_ROTATION.active()); check('画面が横に回った', g); check('案内を指で閉じられる', await tap('[data-rhythm-orientation-note]')); await wait(300); }
+      if (rot) {
+        check('縦横ボタンを指で押せる', await tap('[data-rhythm-orientation-toggle]'));
+        // 端末の回転を最大900ms待った後で表示を回す。案内が描かれる前に次のタップを送らない。
+        const note = '[data-rhythm-orientation-note]';
+        await page.waitForSelector(note, { state: 'visible', timeout: 10000 });
+        check('画面が横に回った', await page.evaluate(() => RHYTHM_VIEW_ROTATION.active()));
+        check('案内を指で閉じられる', await tap(note));
+        await page.waitForSelector(note, { state: 'detached', timeout: 5000 });
+      }
       if (part === '地図') { await shot('0-home'); await audit('入口'); await scrolls('入口');
       check('地図を開ける', await tap('[data-beat-quest-story-open]') || await cl('[data-beat-quest-story-open]')); await page.waitForSelector('[data-beat-quest-road]', { timeout: 9000 }); await wait(1800); await shot('1-map'); await audit('地図'); await scrolls('地図');
       await cl('[data-beat-quest-train="c1_gate"]'); await wait(1600); await shot('2-map-train'); await audit('地図(修行の場)');

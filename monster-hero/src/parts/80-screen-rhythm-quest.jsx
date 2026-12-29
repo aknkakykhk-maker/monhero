@@ -1425,7 +1425,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
       battle = beatQuestRunStart({ party, boss, tier, seed, equip, progression: true, ch: at ? at.ch.chapter : 1 });
     }
     battle.run = { ...battle.run, story: no, ch: at ? at.ch.chapter : 1, firstClear: !p.cleared.includes(no) };
-    battle = beatQuestLessonBegin(battle);
+    battle = beatQuestStoryFightBegin(battle);
     return { battle, last: null };
   }));
   // 初回で負けた話は同じ物語の戦いから。クリア済みの話だけ山場から再戦する。
@@ -1671,11 +1671,12 @@ const beatQuestTrainLossHint = (spot, lv, noGear) => {
   if (other) return noGear ? 'Lv の低い修行の場で|再挑戦できます' : '装備の変更か、|Lv の低い修行の場で|再挑戦できます';
   return noGear ? '再挑戦できます' : '装備を変更して|再挑戦できます';
 };
+// 第1章の修行は5ターン。手動80%の支給品で届く範囲にし、Lv11以降はライフの伸びを抑える。
 // 第1章の修行のボス(Lv.1〜16)。hp … ライフ / hit … 実際の攻撃の数字(種族の攻撃 × 倍率)。Lv どおりの推奨の総合力の隊で測って決めた(tools/mode/beat-quest-trial-balance.js --train)
 //   前は第10話のボスの倍率(種族の攻撃が大きいぶん小さい)に引っぱられ、Lv.3〜10 の攻撃が全部同じだった(社長 12/28 r1226-332)
 const BEAT_QUEST_TRAIN_LORD_1 = Object.freeze({
-  hp: Object.freeze([900, 1500, 2200, 2800, 3300, 3700, 4000, 4300, 4600, 4850, 5100, 5350, 5600, 5850, 6100, 6350]),
-  hit: Object.freeze([110, 150, 190, 220, 245, 268, 290, 315, 340, 362, 385, 407, 428, 448, 467, 485]),
+  hp: Object.freeze([900, 1500, 2330, 3070, 3650, 4080, 4500, 5050, 5460, 5630, 5760, 5910, 6060, 6190, 6300, 6400]),
+  hit: Object.freeze([110, 150, 215, 252, 273, 294, 311, 334, 351, 365, 392, 421, 450, 478, 506, 534]),
 });
 // 推奨Lvの物差し。実装されている最終話を超えた分だけ、章末から緩やかに伸ばす。
 const beatQuestTrainLord = (spot, lv) => {
@@ -2259,21 +2260,21 @@ const beatQuestGearRoom = (s) => {
 // 出発の前と修行の Lv を選ぶ所: チーム総合力(3体の総合力の合計・社長 r1223-922)・推奨の総合力・譜面がやさしくなるか(社長 r1223-895)。戦いに出た時と同じ隊・同じ計算(39-beat-quest-force.jsx)
 //   lv … 物語は話の番号・修行は選んだ Lv / join … その話を始める時に入る仲間(第3・5話)も、入る時の Lv で数える
 const BEAT_QUEST_DAN_SAY = Object.freeze({ '-1': ['やさしい', 'easy'], '-0.5': ['少しやさしい', 'easy'], 0: ['ふつう', ''], 0.5: ['少しむずかしい', 'hard'] });
-const BeatQuestForceNote = ({ lv, no = 0, party, starter, equip }) => {
+const BeatQuestForceNote = ({ lv, no = 0, trainCh = 0, party, starter, equip }) => {
   const v = React.useMemo(() => {
     if (no === 1 && !starter) return null; // 相棒を選ぶ前
     try {
       const come = starter && no ? beatQuestStarterJoinFor(starter, no) : [], st = come.length ? { ...starter, joined: [...starter.joined, ...come] } : starter;
-      const team = beatQuestForceTeam(beatQuestFieldParty(come.length ? beatQuestStarterJoinLv(party, starter.pick, come) : party, st), equip), now = beatQuestForceSum(team), need = beatQuestForceNeed(lv, team.length, beatQuestForceGot(equip && equip.arms, lv));
+      const team = beatQuestForceTeam(beatQuestFieldParty(come.length ? beatQuestStarterJoinLv(party, starter.pick, come) : party, st), equip), now = beatQuestForceSum(team), need = beatQuestStoryForce(beatQuestForceNeed(lv, team.length, beatQuestForceGot(equip && equip.arms, lv)), trainCh === 1 ? lv : no, trainCh === 1);
       return now > 0 && need > 0 ? { now, need, shift: beatQuestDanShift(now / need), come: come.map(beatQuestMonName) } : null;
     } catch (e) { return null; }
-  }, [lv, no, party, starter, equip && equip.arms, equip && equip.armWield, equip && equip.loadout, equip && equip.gear]);
+  }, [lv, no, trainCh, party, starter, equip && equip.arms, equip && equip.armWield, equip && equip.loadout, equip && equip.gear]);
   if (!v) return null;
   const [say, tone] = BEAT_QUEST_DAN_SAY[v.shift] || BEAT_QUEST_DAN_SAY[0];
   return <dl className="mhbq-force" data-beat-quest-force={v.shift}><div className={tone === 'hard' ? 'low' : ''}><dt>チーム総合力</dt><dd>{v.now.toLocaleString()}</dd></div><div><dt>推奨</dt><dd>{v.need.toLocaleString()}</dd></div><div className={tone}><dt>譜面</dt><dd className="say">{say}</dd></div>{v.come.length ? <div className="come"><dt>{v.come.join('・')}が加わった時の数字です</dt></div> : null}</dl>;
 };
 // 修行の場を開いた時の Lv: 推奨の総合力が、いまのチーム総合力を超えない、いちばん高い Lv。無ければ、その場所のいちばん低い Lv(窓口 12/26)。数え方は出発の前の札(BeatQuestForceNote)と同じ
-const beatQuestTrainStartLv = (levels, power) => { if (!power) return levels[0]; let at = levels[0]; for (const lv of levels) if (beatQuestForceNeed(lv, power.size, beatQuestForceGot(power.arms, lv)) <= power.now) at = lv; return at; };
+const beatQuestTrainStartLv = (levels, power, ch) => { if (!power) return levels[0]; let at = levels[0]; for (const lv of levels) { const need = beatQuestForceNeed(lv, power.size, beatQuestForceGot(power.arms, lv)); if ((ch === 1 ? beatQuestStoryForce(need, lv, true) : need) <= power.now) at = lv; } return at; };
 const BEAT_QUEST_MAP_AT = { v: '' }; // 次に地図を開いた時に選んでおく所。'train' … 開いている修行(負けた後の「修行の場へ」)。1回で消える
 const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, last, onBack, onLap = null, onGear = null }) => {
   const farm = BEAT_QUEST_STORE.get().farm, lapOn = !!onLap && beatQuestLapOn();
@@ -2341,7 +2342,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
   const ep = epNo ? ch.episodes.find((e) => base + e.no === epNo) : null;
   const spot = cur && cur.train ? beatQuestTrainSpot(cur.train) : null;
   const trainLevels = spot ? beatQuestTrainLevels(p, spot) : [], trainTop = trainLevels.length ? trainLevels[trainLevels.length - 1] : 0;
-  const trainLv = trainPick.spot === (spot && spot.id) && trainLevels.includes(trainPick.lv) ? trainPick.lv : trainLevels.length ? beatQuestTrainStartLv(trainLevels, trainPower) : undefined;
+  const trainLv = trainPick.spot === (spot && spot.id) && trainLevels.includes(trainPick.lv) ? trainPick.lv : trainLevels.length ? beatQuestTrainStartLv(trainLevels, trainPower, beatQuestTrainChapter(spot)) : undefined;
   const trainTarget = !beatQuestNoGear() && trainPick.spot === (spot && spot.id) ? trainPick.target : '';
   const pickTrain = (patch) => setTrainPick({ spot: spot.id, lv: trainLv, target: trainTarget, ...patch });
   const trainTicket = lapOn && farm.ticket > 0 && !(trainDaily && trainDaily.unreadable);
@@ -2451,7 +2452,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
               <span aria-live="polite"><em className="lv">Lv.{trainLv}</em><small>{trainTop > spot.lo ? `Lv.${spot.lo}〜${trainTop}` : `Lv.${spot.lo} だけ`}</small></span>
               <PlateButton thin aria-label="推奨レベルを上げる" disabled={trainLv >= trainTop} onClick={() => pickTrain({ lv: trainLv + 1 })}>＋</PlateButton>
             </div>
-            <BeatQuestForceNote lv={trainLv} party={party} starter={starter} equip={adventureEquip} />
+            <BeatQuestForceNote lv={trainLv} trainCh={beatQuestTrainChapter(spot)} party={party} starter={starter} equip={adventureEquip} />
             <p data-beat-quest-train-song>曲：ランダム</p>
             {beatQuestNoGear() ? null : beatQuestArmsOn(BEAT_QUEST_STORE.get()) ? null : compactTrain ? (
               <label>戦利品の狙い

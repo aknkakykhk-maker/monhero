@@ -136,6 +136,22 @@ const beatQuestAutoTurn = (st, techId = '', rnd = Math.random) => {
 };
 
 // ── クエストバトルの1回(手下3戦とボス) ── run.lap … 周回の印。1戦ずつ受け取る。物語の番号(run.story)は強さと経験値の物差しに使うだけで、物語の進みは変えない
+// 第1章の周回専用。物語より手下が1戦多いので、4戦通した手動の成績で調整する。
+// 各戦の開始時に、武器による敵の補正を済ませた後で1回だけ掛ける。敵の並び・Lv・保存は共通のまま。
+const BEAT_QUEST_LAP_POWER = Object.freeze({
+  3: Object.freeze({ roadHp: 1.03, roadAtk: 1.05, bossHp: 1.07, bossAtk: 1.21 }),
+  4: Object.freeze({ roadHp: 1.04, roadAtk: 1.08, bossHp: 1.125, bossAtk: 1.76 }),
+  5: Object.freeze({ roadHp: 1.04, roadAtk: 1.07, bossHp: 1.06, bossAtk: 1.14 }),
+  6: Object.freeze({ roadHp: 1.04, roadAtk: 1.08, bossHp: 1.05, bossAtk: 1.15 }),
+  7: Object.freeze({ roadHp: 1.03, roadAtk: 1.05, bossHp: 1.02, bossAtk: 1.26 }),
+  8: Object.freeze({ roadHp: 1.06, roadAtk: 1.15, bossHp: 1.13, bossAtk: 2.14 }),
+  9: Object.freeze({ roadHp: 1.07, roadAtk: 1.18, bossHp: 1.14, bossAtk: 2.32 }),
+  10: Object.freeze({ roadHp: 1.08, roadAtk: 1.2, bossHp: 1.1, bossAtk: 1.73 }),
+});
+const beatQuestLapFightBegin = (st) => {
+  const row = st.run.ch === 1 && BEAT_QUEST_LAP_POWER[st.run.story];
+  return row ? beatQuestFoePower(st, row, true) : st;
+};
 const beatQuestLapStart = ({ party, equip, boss, no, ch = 1, seed, tier = 2 }) => {
   const foes = [], plans = Array.from({ length: BEAT_QUEST_LAP.minions * 3 }, (_, i) => beatQuestRunPlan({ party, boss, seed: (seed + i * 977) >>> 0 })[0]);
   for (const f of plans) if (foes.length < BEAT_QUEST_LAP.minions && !foes.some((x) => x.sp === f.sp)) foes.push(f); // 同じ手下は続けて出さない
@@ -143,7 +159,7 @@ const beatQuestLapStart = ({ party, equip, boss, no, ch = 1, seed, tier = 2 }) =
   const all = beatQuestRunPlan({ party, boss, seed }); foes.push(all[all.length - 1]);
   const battle = beatQuestTurnStart({ party, boss: foes[0], tier, equip, progression: true, ch });
   battle.run = { lap: true, story: no, ch, step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed: seed >>> 0, drop: [], dropTaken: '', firstClear: false, sum: { down: 0, exp: 0, shared: 0, farmGot: [], farmMats: {}, farmShard: 0, farmTicket: 0 } };
-  return battle;
+  return beatQuestLapFightBegin(battle);
 };
 const beatQuestLapSettle = (st) => ({ ...st, run: { ...st.run, settled: st.run.step, gained: 0, drop: [], dropTaken: '', ended: st.over !== 'win' || st.run.step >= st.run.foes.length - 1 } });
 // 1戦の決着: 経験値・共有経験値・落ちた物・今日の勝利を、1回の更新にまとめる。同じ戦いを2回は受け取らない(run.lapDone … 受け取った戦いの番号)
