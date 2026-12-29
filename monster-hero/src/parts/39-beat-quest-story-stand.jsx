@@ -166,8 +166,9 @@ const BeatQuestStoryStandBody = ({ script, step, onEnd }) => {
     {line.cut === 'slide' ? <i key={`cut${step}`} data-bq-cut aria-hidden="true" /> : null}
   </>);
 };
-// 地図の札の「回想を読む」: 第0章を持つ話(1・6・9話)を終えた後だけ出す。読むだけで、進み具合には触れない
-const BeatQuestMapPrologue = ({ p, no }) => { const id = `bq_ch1_ep${no}_prologue`; return p && p.cleared.includes(no) && beatQuestPrologueNo(id) ? <PlateButton thin data-beat-quest-map-prologue onClick={() => beatQuestPlayStory(id, null)}>回想を読む</PlateButton> : null; };
+// 地図の札の「回想を読む」: 第0章を持つ話(1・6・9話)を終えた後だけ出す。読むだけで、進み具合には触れない。第1話の札には、旅の絵を見返す「始まりを見る」を並べる(札の高さは変えない)
+const BeatQuestMapPrologue = ({ p, no }) => { const id = `bq_ch1_ep${no}_prologue`; return p && p.cleared.includes(no) && beatQuestPrologueNo(id) ? beatQuestPrologueRow(no, <PlateButton thin data-beat-quest-map-prologue onClick={() => beatQuestPlayStory(id, null)}>回想を読む</PlateButton>) : null; };
+const beatQuestPrologueRow = (no, read) => (no === 1 && typeof beatQuestTripAgain === 'function' ? <div className="mhbq-story-actions">{read}<PlateButton thin data-beat-quest-trip-again onClick={() => beatQuestTripAgain()}>始まりを見る</PlateButton></div> : read);
 // 大きい見せ場の次の行で、会話の窓を下から戻す。お話共通の「1.6秒かけて動く」(70-bootstrap.jsx)と同じ強さだと、後から置かれた方が勝って遅くなるので、強くしておく
 const BEAT_QUEST_SHEET_BACK_CSS = '[data-event-story] [data-story-sheet][data-story-sheet]{transition:transform .28s ease-out}';
 const BEAT_QUEST_STAND_CSS = `

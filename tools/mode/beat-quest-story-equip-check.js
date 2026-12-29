@@ -4,12 +4,12 @@ const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:a
 const read = file => fs.readFileSync(require('node:path').join(__dirname, '../../monster-hero/src/parts',file),'utf8');
 const part = (s,a,b) => { const i=s.indexOf(a), j=s.indexOf(b,i+1); assert(i>=0&&j>i,a); return s.slice(i,j); };
 const cpy = x => JSON.parse(JSON.stringify(x));
-const key = 'mh_beat_quest_story_equip_v1';
+const key = 'mh_beat_quest_open_story_equip_v1';
 const old={quest:{Mocchi:{chest:'v',arm:'a',charm:'r1',inst:'s'},Tiger:{charm:'h'}},dungeon:{}};
 const mk=(uid,base,slot,fx)=>({uid,base,slot,fx,from:'quest'});
 const bag={gear:{items:[mk('v','leather_vest','chest',{defFlat:7,hpFlat:46}),mk('r1','kiki_ribbon_n','charm',{atk:.03}),mk('r2','kiki_ribbon_l','charm',{atk:.06}),mk('h','plain_charm','charm',{hp:.05}),mk('s','metronome','inst',{atkFlat:8}),mk('a','plain_sword','arm',{atkFlat:18})]},loadout:old};
 const baseline=JSON.stringify(bag), disk=new Map(), writes=[]; let fail=0, readFail=false, bagFail=false;
-const keep=['mh_beat_quest_bag_loadout_v2','mh_beat_quest_party_v2','mh_beat_quest_rank_v1','mh_gear_common_loadout_v1'];
+const keep=['mh_beat_quest_open_bag_loadout_v2','mh_beat_quest_open_party_v2','mh_beat_quest_rank_v1','mh_gear_common_loadout_v1'];
 keep.forEach((k,i)=>disk.set(k,JSON.stringify({持ち主:i,...(k.includes('_party_')?{members:[]}:{})})));
 const previous=keep.map(k=>disk.get(k));
 const common=read('39-beat-gear-common.jsx'), quest=read('80-screen-rhythm-quest.jsx');
@@ -18,12 +18,12 @@ const ctx={beatQuestKeyOk:(k)=>['Mocchi','Tiger','m:b01'].includes(k),beatGearSl
  beatQuestNormalizeParty:()=>({}), beatQuestNormalizeBest:()=>({}), beatQuestNormalizeUi:()=>({}), beatQuestNormalizeCodex:()=>({}), beatQuestNormalizeMats:()=>({}), beatQuestNormalizeStarter:()=>null, beatQuestPartyMend:(p)=>p,
  beatQuestWeaponState:()=>({wok:true}), beatQuestFarmState:()=>({farmOk:true,farm:{shard:0,owed:[],raw:{}}}), beatQuestArmState:()=>({armOk:true,arms:{items:[]},armWield:{},combo:{}}), beatQuestArmWieldFit:(w)=>w,
  beatQuestArmsOn:(s)=>!!(s&&s.armOk&&s.arms&&s.arms.items.length), beatQuestArmReach:()=>1, beatQuestArmSlotsAt:()=>1, beatQuestArmReachNow:1,
- BEAT_QUEST_ARMS_KEY:'mh_beat_quest_weapons_v3',BEAT_QUEST_ARM_WIELD_KEY:'mh_beat_quest_wield_v3',BEAT_QUEST_COMBO_KEY:'mh_beat_quest_combo_v1',BEAT_QUEST_FARM_KEY:'mh_beat_quest_farm_v1', beatGearStrictGet:async()=>null, beatGearArmorStrictGet:async()=>null, beatGearQuestView:()=>({gear:bag.gear,loadout:bag.loadout.quest}),
+ BEAT_QUEST_ARMS_KEY:'mh_beat_quest_open_weapons_v3',BEAT_QUEST_ARM_WIELD_KEY:'mh_beat_quest_open_wield_v3',BEAT_QUEST_COMBO_KEY:'mh_beat_quest_open_combo_v1',BEAT_QUEST_FARM_KEY:'mh_beat_quest_open_farm_v1', beatGearStrictGet:async()=>null, beatGearArmorStrictGet:async()=>null, beatGearQuestView:()=>({gear:bag.gear,loadout:bag.loadout.quest}),
  BEAT_QUEST_GEAR_BAG:{subscribe(){},get:()=>bag,ready:async()=>bagFail?null:bag},
  window:{localStorage:{getItem(k){ if(readFail)throw Error('模擬の読み取り失敗');return disk.has(k)?disk.get(k):null;},
  setItem(k,v){if(!k.startsWith('__mh_')) writes.push(k); if(k===key && fail>0){fail--;throw Error('模擬の容量不足');} disk.set(k,v);},removeItem:k=>disk.delete(k)}},
- BEAT_QUEST_STARTER_KEY:'mh_beat_quest_starter_v2',BEAT_QUEST_PARTY_KEY:'mh_beat_quest_party_v2',BEAT_QUEST_BEST_KEY:'mh_beat_quest_best_v2',BEAT_QUEST_UI_KEY:'mh_beat_quest_ui_v2',
- BEAT_QUEST_WEEKLY_KEY:'mh_beat_quest_weekly_v2',BEAT_QUEST_WEAPONS_KEY:'mh_beat_quest_weapons_v2',BEAT_QUEST_WIELD_KEY:'mh_beat_quest_wield_v2',BEAT_QUEST_WIELD_SUB_KEY:'mh_beat_quest_wield_sub_v2'};
+ BEAT_QUEST_STARTER_KEY:'mh_beat_quest_open_starter_v2',BEAT_QUEST_PARTY_KEY:'mh_beat_quest_open_party_v2',BEAT_QUEST_BEST_KEY:'mh_beat_quest_open_best_v2',BEAT_QUEST_UI_KEY:'mh_beat_quest_open_ui_v2',
+ BEAT_QUEST_WEEKLY_KEY:'mh_beat_quest_open_weekly_v2',BEAT_QUEST_WEAPONS_KEY:'mh_beat_quest_open_weapons_v2',BEAT_QUEST_WIELD_KEY:'mh_beat_quest_open_wield_v2',BEAT_QUEST_WIELD_SUB_KEY:'mh_beat_quest_open_wield_sub_v2'};
 const m=vm.runInNewContext([
  part(read('25-storage.jsx'),'const _memStore','// 「次の1件'),
  part(common,'const BEAT_QUEST_STORY_EQUIP_KEY','// ── 付けているだけ'),

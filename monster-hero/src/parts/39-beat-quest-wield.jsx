@@ -2,7 +2,7 @@
 // 元の絵は描き直さない。「武器だけの1枚」を用意の時に1度だけ焼き、体の絵の上に、体と同じ動きで重ねる。指の所は抜いてあり、下の元の絵の指が見える
 //   (体・手・武器がずれない・肩やひじに継ぎ目が出ない・染めた色もそのまま・毎コマ増えるのは四角1枚)
 // 見た目だけで、計算・点・保存には触れない。公開の印が切の間は、何も描かない
-const BEAT_QUEST_WIELD_RELEASE = false;
+const BEAT_QUEST_WIELD_RELEASE = true;
 const beatQuestWieldOn = () => BEAT_QUEST_WIELD_RELEASE || (typeof window !== 'undefined' && window.__mhBeatQuestWield === true) || (typeof beatQuestTryOn === 'function' && beatQuestTryOn() && !(typeof window !== 'undefined' && window.__mhBeatQuestWield === false)); // 試す入口を入れた端末でも出す
 // 持ち方。向きは、舞台で右を向いた時(手から見て 0 = 相手の方・-90 = 真上・90 = 真下)
 //   a … 絵の中の軸(水平から左回りの度)/ len … 長さ÷背の高さ / g … 握る所(お尻から先への割合)/ wd … 立っている時の向き / neck … ここまでを柄として細くする / fat … 柄の太さ÷手の幅

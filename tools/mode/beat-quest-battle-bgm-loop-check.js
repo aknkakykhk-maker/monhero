@@ -23,7 +23,7 @@ const open = async (browser, story) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }); page.on('pageerror', (e) => must(false, '画面のエラー ' + String((e && e.message) || e).slice(0, 300)));
   await page.route((u) => u.hostname !== 'localhost' && /^https?:$/.test(u.protocol), (r) => (/\/Tone\.js$/.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'text/javascript', body: TONE, headers: { 'access-control-allow-origin': '*' } }) : r.abort()));
   await page.addInitScript(SEED, { sps: ['Mocchi', 'Tiger', 'Suezo'], book: null });
-  await page.addInitScript((s) => { localStorage.setItem('mh_beat_quest_story_v2', JSON.stringify(s)); localStorage.setItem('mh_se_volume', '60'); localStorage.setItem('mh_bgm_volume', '60');
+  await page.addInitScript((s) => { localStorage.setItem('mh_beat_quest_open_story_v2', JSON.stringify(s)); localStorage.setItem('mh_se_volume', '60'); localStorage.setItem('mh_bgm_volume', '60');
     window.__an = null; const con = AudioNode.prototype.connect; AudioNode.prototype.connect = function (to, ...a) { if (to instanceof AudioDestinationNode && !(this.context instanceof OfflineAudioContext)) { const an = this.context.createAnalyser(); an.fftSize = 2048; con.call(this, an); (window.__an = window.__an || []).push(an); } return con.call(this, to, ...a); };
     window.__level = (ctx) => { let m = 0; for (const an of window.__an || []) if (an.context === ctx) { const d = new Float32Array(2048); an.getFloatTimeDomainData(d); m = Math.max(m, Math.sqrt(d.reduce((q, x) => q + x * x, 0) / 2048)); } return m; };
     window.__starts = []; const start = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (when, offset) { if (this.buffer && this.buffer.duration > 5) window.__starts.push({ when: when || this.context.currentTime, offset: offset || 0, ctx: this.context }); return start.apply(this, arguments); }; }, story);
@@ -59,7 +59,11 @@ const loops = async (browser, ids) => {
 };
 const flow = async (browser) => {
   const P = await open(browser, { v: 1, started: [1, 2, 3, 4], cleared: [1, 2, 3, 4] }), amb = () => P.ev(() => window.__amb), S = await P.ev(() => Object.fromEntries(Object.entries(BEAT_QUEST_STORY_SOUND).map(([k, v]) => [k, v.back])));
-  await toMap(P); must(await P.untilKey('bq_harmony_haven') === 'bq_harmony_haven', '② 入口は HARMONY HAVEN');
+  await toMap(P);
+  // 続きがある人には、入口の前に題の画面が1回出る。題の曲が流れ、「つづきから」で閉じると入口の曲へ戻る(題の画面そのものは beat-quest-title-sound-check.js)
+  await P.wait('[data-beat-quest-opening-go]:not([disabled])', 60000); const title = await P.ev(() => BQ_TITLE_BGM), t0 = await P.untilKey(title, 15000); must(title === 'bq_a_world_yet_to_sing' && t0 === title, `② 題の画面は題の曲(${t0})`);
+  await P.click('[data-beat-quest-opening-go]'); await P.page.waitForSelector('[data-beat-quest-opening]', { state: 'detached', timeout: 15000 });
+  const home = await P.untilKey('bq_harmony_haven'); must(home === 'bq_harmony_haven', `② 題を閉じた入口は HARMONY HAVEN(${home})`);
   await P.click('[data-rhythm-hub-story]'); await P.wait('[data-beat-quest-map]'); await P.closeAll();
   const k0 = await P.untilKey(null), a0 = await amb(); must(k0 === null && a0 === 'bqWind', `② 地図: まだの場所(第5話)は環境音だけ(曲 ${k0}・環境音 ${a0})`);
   await P.ev(() => beatQuestSetMapSpot(3, true)); must(await P.untilKey(S[3]) === S[3] && await amb() === 'none', `② 地図: クリアした場所(第3話)は戻った曲(${await P.key()})`); await P.ev(() => beatQuestSetMapSpot(5, false));
@@ -100,6 +104,6 @@ const flow = async (browser) => {
 (async () => {
   await new Promise((ok) => server.listen(0, ok));
   const browser = await require('playwright').chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
-  try { await Promise.all([loops(browser, ['melo_first_clash', 'melo_titans_march', 'melo_fatebreaker', 'bq_harmony_haven', 'bq_the_first_echo', 'bq_forgotten_resonance']), flow(browser)]); } catch (e) { bad++; console.log('NG: ' + String((e && e.message) || e).slice(0, 500)); }
+  try { await Promise.all([loops(browser, ['melo_first_clash', 'melo_titans_march', 'melo_fatebreaker', 'bq_a_world_yet_to_sing', 'bq_harmony_haven', 'bq_the_first_echo', 'bq_forgotten_resonance']), flow(browser)]); } catch (e) { bad++; console.log('NG: ' + String((e && e.message) || e).slice(0, 500)); }
   finally { await browser.close(); server.closeAllConnections(); server.close(); console.log(bad ? `NG ${bad}件` : 'すべて OK'); process.exit(bad ? 1 : 0); }
 })();

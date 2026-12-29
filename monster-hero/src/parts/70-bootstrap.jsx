@@ -3570,6 +3570,8 @@ const createAnimationStyle = () => {
     /* 背の低い横画面: 地の文が3行でも、札の上のふちが画面の端に付かない */
     @media (orientation: landscape) and (max-height: 345px) { [data-event-story^="bq_"] [data-story-banner]:not([data-story-banner-big]) { --bq-ban: 54px; padding-block: 4px; font-size: 16px; line-height: 1.3; } [data-event-story^="bq_"]:has([data-story-banner]) [data-story-bg-frame-label] { visibility: hidden; } }
     @media (orientation: portrait) and (max-width: 345px) { [data-mh-view-rotation="true"] [data-event-story^="bq_"] [data-story-banner]:not([data-story-banner-big]) { --bq-ban: 54px; padding-block: 4px; font-size: 16px; line-height: 1.3; } [data-mh-view-rotation="true"] [data-event-story^="bq_"]:has([data-story-banner]) [data-story-bg-frame-label] { visibility: hidden; } }
+    @media (orientation: portrait) { :not([data-mh-view-rotation="true"]) > [data-event-story^="bq_"]:not([data-bq0-active]) [data-story-banner]:not([data-story-banner-big]) { padding-inline: 38px; } } /* 場面の説明の1行目の端が、右上の横向きボタンに隠れないように */
+    @media (orientation: portrait) and (max-width: 345px) { :not([data-mh-view-rotation="true"]) > [data-event-story^="bq_"]:not([data-bq0-active]) [data-story-banner]:not([data-story-banner-big]) { padding-block: 5px; font-size: 16px; line-height: 1.3; } } /* 行が増える分、詰めて立ち絵の顔にかけない */
     /* 地の文だけの行は、空の紙を出さずに板をたたんで、絵を広く見せる */
     [data-event-story^="bq_"]:has([data-story-speaker-row] [data-story-idle]) [data-story-speaker-row], [data-event-story^="bq_"]:not(:has([data-story-speaker])) [data-story-speaker-row] { display: none; }
     [data-event-story^="bq_"][data-story-zones]:has([data-story-speaker-row] [data-story-idle]) [data-story-sheet][data-story-sheet], [data-event-story^="bq_"][data-story-zones]:not([data-bq0-active]):not(:has([data-story-speaker])) [data-story-sheet][data-story-sheet] { height: auto !important; }
@@ -3577,6 +3579,7 @@ const createAnimationStyle = () => {
     [data-event-story^="bq_"] [data-story-buttons][data-story-buttons] { margin-top: 8px; gap: 12px; }
     [data-event-story^="bq_"] [data-story-buttons] .mhg-plate { width: 100%; }
     [data-event-story^="bq_"] .bqst-stone { min-height: 48px; margin: 0 0 4px; padding: 0 12px; border: 0 solid transparent; background: none; border-image: url('images/ui/beat-quest-battle/battle-btn-act.png') 32 fill / 16px / 0 stretch; color: #ffedc1; font-size: 13px; font-weight: 900; text-shadow: 0 1px 1px #14241c; white-space: nowrap; filter: drop-shadow(0 3px 0 #12100a); transition: transform 60ms ease-out; touch-action: manipulation; }
+    [data-bq-story-turn] { position: absolute; top: calc(var(--mh-sa-top, 0px) + 8px); right: calc(var(--mh-sa-right, 0px) + 8px); z-index: 6; pointer-events: auto; }
     [data-event-story^="bq_"] .bqst-stone:active { transform: translateY(3px); filter: none; }
     [data-event-story^="bq_"] .bqst-stone:focus-visible { outline: 2px solid #f7e39c; outline-offset: -3px; }
     @media (orientation: portrait), (min-height: 501px) {

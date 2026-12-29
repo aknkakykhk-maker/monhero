@@ -1,6 +1,6 @@
 // ── ビートクエスト: 周回の計算(社長 12/24・台帳 r1223-341〜395。設計 docs/progress/beat-quest-farm-2026-12-24/FARM.md) ──
 // クエストバトル(手下3戦とボス・今日の勝利)・オート・素材・作る・修行チケット・共有経験値。数字はこの下の表だけから読む。
-// ここは計算と保存の形だけ(画面・読み書きは持たない)。保存は mh_beat_quest_farm_v1 に項目を足す(39-beat-quest-farm.jsx)
+// ここは計算と保存の形だけ(画面・読み書きは持たない)。保存は mh_beat_quest_open_farm_v1 に項目を足す(39-beat-quest-farm.jsx)
 const BEAT_QUEST_LAP = Object.freeze({
   minions: 3,                                       // 1回は、手下3戦とボスの4戦(r1223-437)。演奏でもオートでも同じ
   dayUp: 0.02, dayMax: 0.5,                         // 今日の勝利の上乗せ: 2勝目から +2% ずつ、26勝目で +50% が上限(r1223-969)

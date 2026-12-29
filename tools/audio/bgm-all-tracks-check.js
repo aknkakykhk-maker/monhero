@@ -38,6 +38,7 @@ const EXEMPT = new Map([
   ['bgm-first-clash.mp3', '公開前のビートクエストの戦いの曲(BGM_UNRELEASED_TRACKS。公開する時に BGM_TRACKS へ移す)'],
   ['bgm-titans-march.mp3', '公開前のビートクエストの戦いの曲(BGM_UNRELEASED_TRACKS)'],
   ['bgm-fatebreaker.mp3', '公開前のビートクエストの戦いの曲(BGM_UNRELEASED_TRACKS)'],
+  ['bgm-a-world-yet-to-sing.mp3', 'ビートクエストの題の画面専用の曲(BGM_UNRELEASED_TRACKS)'],
   ['bgm-harmony-haven.mp3', '公開前のビートクエストのホームの曲(BGM_UNRELEASED_TRACKS)'],
   ['bgm-the-first-echo.mp3', '公開前のビートクエストの土地の曲・第1話(BGM_UNRELEASED_TRACKS)'],
   ['bgm-forgotten-resonance.mp3', '公開前のビートクエストの土地の曲・第7話(BGM_UNRELEASED_TRACKS)'],

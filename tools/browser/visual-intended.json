@@ -1,4 +1,15 @@
 {
  "note": "撮り比べの「意図した違い」の控え。社長が写真で OK した見た目の変更だけを、その PR の間だけ1画面・1サイズずつ書く。main に入ったら消す。書き方は docs/rules/BUILD_CHECKS.md",
- "entries": []
+ "entries": [
+  {"scene":"beat-top","size":"tate","maxRate":31.2,"reason":"体験版の公開で、「ソロライブ」の下にビートクエストの金ぶちの石が1段入り、ほかの札がその分ずれる","ok":"r1226-227"},
+  {"scene":"beat-top","size":"yoko","maxRate":40.2,"reason":"体験版の公開で、「ソロライブ」の下にビートクエストの金ぶちの石が1段入り、ほかの札がその分ずれる","ok":"r1226-227"},
+  {"scene":"beat-top","size":"pc","maxRate":20.3,"reason":"体験版の公開で、「ソロライブ」の下にビートクエストの金ぶちの石が1段入り、ほかの札がその分ずれる","ok":"r1226-227"},
+  {"scene":"home","size":"tate","maxRate":0.6,"reason":"体験版の公開で、ホームの「モンヒロビート」の入口に橙色の印「ビートクエスト」が付く","ok":"r1226-228"},
+  {"scene":"home","size":"yoko","maxRate":0.6,"reason":"体験版の公開で、ホームの「モンヒロビート」の入口に橙色の印「ビートクエスト」が付く","ok":"r1226-228"},
+  {"scene":"home","size":"pc","maxRate":0.3,"reason":"体験版の公開で、ホームの「モンヒロビート」の入口に橙色の印「ビートクエスト」が付く","ok":"r1226-228"},
+  {"scene":"home-assistant-menu","size":"tate","maxRate":0.6,"reason":"体験版の公開で、ホームの「モンヒロビート」の入口に橙色の印「ビートクエスト」が付く","ok":"r1226-228"},
+  {"scene":"home-assistant-menu","size":"yoko","maxRate":0.6,"reason":"体験版の公開で、ホームの「モンヒロビート」の入口に橙色の印「ビートクエスト」が付く","ok":"r1226-228"},
+  {"scene":"home-assistant-menu","size":"pc","maxRate":0.3,"reason":"体験版の公開で、ホームの「モンヒロビート」の入口に橙色の印「ビートクエスト」が付く","ok":"r1226-228"},
+  {"scene":"home-assistant-help","size":"pc","maxRate":0.3,"reason":"体験版の公開で、ホームの「モンヒロビート」の入口に橙色の印「ビートクエスト」が付く","ok":"r1226-228"}
+ ]
 }

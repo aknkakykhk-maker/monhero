@@ -88,7 +88,7 @@ const check = (name, ok, detail = '') => { if (!ok) failed++; console.log(`${ok 
       await page.locator('[data-mh-help]').waitFor({ timeout: 20000 });
       await page.locator('footer button[aria-label=""]').dispatchEvent('click');
       await page.getByText('DEBUG MENU').first().waitFor({ timeout: 20000 });
-      await page.locator('summary').filter({ hasText: '⚔️ バトル' }).first().dispatchEvent('click');
+      await page.locator('[data-category="battle"]').dispatchEvent('click');
       await page.locator('[data-debug-card-battle]').dispatchEvent('click');
     };
     await openCard();

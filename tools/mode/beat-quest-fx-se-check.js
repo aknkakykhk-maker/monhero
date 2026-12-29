@@ -24,6 +24,8 @@ const H = X.BEAT_QUEST_HIT_SE, hitBad = [], kindUsed = new Set(); for (const w o
 ok(`種類ごとの当たりの音(${X.BEAT_QUEST_HIT_ROWS.size}行・${kindUsed.size}種類)`, X.BEAT_QUEST_HIT_ROWS.size > 150 && kindUsed.size === Object.keys(H.kind).length && !hitBad.length, hitBad.slice(0, 5).join());
 // お話で1回だけ鳴る音(39-beat-quest-story-sound.jsx の表)。表に名前がある物だけを、使う音に数える
 { const t = /const BEAT_QUEST_CUE_SE = (Object\.freeze\(\{[\s\S]*?\n\}\));/.exec(fs.readFileSync(path.join(P, 'src/parts/39-beat-quest-story-sound.jsx'), 'utf8')), cue = t ? Object.values(Function(`return ${t[1]}`)()).flat().map((x) => `audio/${x[0]}.mp3`) : []; ok('お話の1回の音の表を読めている', cue.length > 8); cue.filter((f) => /se-bq-s-/.test(f)).forEach((f) => used.add(f)); }
+// 題の画面と旅の絵の音(39-beat-quest-title.jsx)。部品の中で名前が決めてあり、鳴らしている物だけを、使う音に数える
+{ const s = read('39-beat-quest-title.jsx'), own = [...s.matchAll(/(BQ_\w+_SE) = '(audio\/se-bq-[^']+)'/g)].filter(([, k]) => new RegExp(`sound\\(${k},`).test(s)); ok('題の画面の音の名前を読めている', own.length === 2, `${own.length}本`); own.forEach(([, , f]) => used.add(f)); }
 const none = [...used].filter((s) => !fs.existsSync(path.join(P, s))), have = fs.readdirSync(path.join(P, 'audio')).filter((f) => f.startsWith('se-bq-')).map((f) => `audio/${f}`);
 ok(`鳴らす音 ${used.size}本のファイルが全部ある`, !none.length, none.join());
 ok('使わない音が残っていない', have.every((f) => used.has(f)), have.filter((f) => !used.has(f)).join());

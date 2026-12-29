@@ -1238,7 +1238,23 @@ const BeatQuestScene = ({ b, onDone }) => {
   const leave = () => { if (doneRef.current) return; stopFlorielSe(); doneRef.current = true; timers.current.forEach(clearTimeout); onDone(); };
   const finish = () => { if (!doneRef.current && !hold.stop(leave)) leave(); };
   // 説明の間は、舞台のコマと字の動きを止める(終わりの薄れる動きの手前。読み終えたら、そのまま次へ進む)
-  const freeze = () => { const el = rootRef.current; if (el) { el.setAttribute('data-held', ''); if (typeof el.getAnimations === 'function') { el.getAnimations().forEach((a) => a.cancel()); /* 場面ごと薄れる動き。重い端末で先に始まっていても、説明の間は消えない */ el.getAnimations({ subtree: true }).forEach((a) => a.pause()); } } if (fxRef.current && fxRef.current.freeze) fxRef.current.freeze(); finish(); };
+  const freeze = () => {
+    const el = rootRef.current;
+    if (el) {
+      el.setAttribute('data-held', '');
+      if (typeof el.getAnimations === 'function') {
+        el.getAnimations().forEach((a) => a.cancel()); // 重い端末で薄れ始めていても、説明の間は消えない
+        el.getAnimations({ subtree: true }).forEach((a) => a.pause());
+      }
+    }
+    if (fxRef.current && fxRef.current.freeze) fxRef.current.freeze();
+    // 舞台の用意が間に合わず、普通の絵で説明する時も、案内は2体の実際の位置を避ける。
+    if (el?.matches('.bqp:not(.bqbout)') && el.querySelector('.hit-readout')) {
+      el.setAttribute('data-bq-still-guide', '');
+      for (const art of el.querySelectorAll('.shake .hero,.shake .foe .art')) art.setAttribute('data-bq-body', '');
+    }
+    finish();
+  };
   const amp = Math.max(0.4, Math.min(1.25, (last.rate || 0) / 100 + (last.crit ? 0.2 : 0)));
   const split = beatQuestSplitOf(b, last);
   // 磨きの版は、あとから出していた合計の札をやめて、この場面の数字を合計にする(内訳は数字の下)
@@ -1438,7 +1454,7 @@ const BeatQuestEl = ({ el, s }) => <BeatQuestElementIcon el={el} size={s ? 16 : 
 // 戦いの記録に、かけた追加の効果の名前を足す(「・攻撃ダウン・火傷」)
 //   武器の技は、戻ったライフ(hl)と復活(rise)を数で出し、残りは効果の名前。名前の無い効果だけなら何も足さない
 const beatQuestFxWords = (l) => {
-  if (!l || !(Array.isArray(l.fx) || l.hl > 0)) return []; const list = l.fx || [], arm = /^wa:/.test(String(l.id || ''));
+  if (!l || !(Array.isArray(l.fx) || l.hl > 0)) return []; const list = l.fx || [], arm = beatQuestArmLikeId(l.id);
   return [...(l.hl > 0 ? [`ライフ回復 +${l.hl.toLocaleString()}`] : []), ...(Number.isInteger(l.rise) ? ['味方1体が復活'] : []), ...list.filter((id) => !arm || !['heal', 'drain', 'revive'].includes(id)).map((id) => (arm ? BEAT_QUEST_ARM_FX_NAMES[id] : (BEAT_QUEST_TECH_FX[id] || {}).name))].filter(Boolean);
 };
 const beatQuestFxLogText = (last) => { const w = beatQuestFxWords(last); return w.length ? `・${w.join('・')}` : ''; };
@@ -1970,6 +1986,8 @@ const BEAT_QUEST_CAMP_CSS = `
 .bqv-camp .bqv-wide .bqv-low{align-self:end}
 .bqv-camp .bqv-wide .bqv-mem .r1 b.long{font-size:12px}
 .bqv-camp .bqv-tech .mhqb-fxs{overflow:visible}
+.bqv-camp .bqv-tech .mhqb-fxs[data-beat-quest-tech-say]{min-width:0;margin-left:0!important}.bqv-camp .bqv-tech [data-beat-quest-tech-say] .mhqb-fxc{flex:0 1 auto;min-width:0;white-space:normal;word-break:auto-phrase;line-height:1.2;text-align:left}
+@media (max-width:345px){.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech:has(>[data-beat-quest-tech-say]):has(>[data-beat-quest-tech-say]){min-height:48px;gap:0 4px;padding-block:3px}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech:has(>[data-beat-quest-tech-say]) :is(b,.bqp-nums){line-height:1.05}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech .mhqb-fxs[data-beat-quest-tech-say]{flex:1 0 100%;margin-top:-1px}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech [data-beat-quest-tech-say] .mhqb-fxc{line-height:1.05}}
 @container bqcamp (max-width:425px) and (max-height:675px){
  .bqv-camp .bqv-scroll>.bqv-R{flex:1 1 0;min-height:0}
  .bqv-camp .bqv-foe{min-height:168px;grid-template-columns:minmax(0,49fr) minmax(0,51fr)}
@@ -3261,7 +3279,7 @@ const BeatQuestTechInfo = ({ t, sp, lv, on, full, onToggle }) => {
 //   st・m … その戦いの状態と隊員 / arms 武器の技 / own 戦いで使う自分の技 / rest 枠に入らない自分の技 / room 自分の技の枠
 const beatQuestArmTechSet = (party, equip, i) => {
   const st = beatQuestTurnStart({ party, boss: beatQuestStoryBossOf(1), tier: 2, equip, progression: true }), m = st.members[i];
-  const list = m.techs.map((id) => beatQuestTechById(m.sp, id, m)).filter(Boolean), arms = list.filter((t) => t.from === 'arm'), own = list.filter((t) => t.from !== 'arm'), all = beatQuestOwnTechs(m.sp);
+  const list = m.techs.map((id) => beatQuestTechById(m.sp, id, m)).filter(Boolean), arms = list.filter((t) => t.from === 'arm'), own = list.filter((t) => t.from !== 'arm'), all = beatQuestOwnTechs(m.sp).map((t) => beatQuestTechById(m.sp, t.id, m));
   return { st, m, list, arms, own, rest: all.filter((t) => !own.some((x) => x.id === t.id)), room: Math.max(0, Math.min(all.length, BEAT_QUEST_ARM_SLOTS - arms.length)) };
 };
 // 自分の技を付ける・外す・入れ替える時に保存する並び(先頭から枠の分だけ戦いに出る)。今は使えない前の武器の技の id は、付ける・入れ替える時は後ろに残す。変えられない時は null
@@ -3274,13 +3292,13 @@ const beatQuestArmTechPick = (set, saved, id) => {
 };
 // 技の説明の数を、その武器の育ちを入れた今の数(成績80%以上の時)に替える。どの画面でも同じ数になるように、ここだけで決める(set … beatQuestArmTechSet)
 const beatQuestArmSayNow = (set, t) => {
-  const R = t && t.from === 'arm' && set ? beatQuestArmRoleOf(t.form, t.by, t.line) : null; if (!R || !t.say) return t ? t.say : '';
+  const R = t && (t.from === 'arm' || t.own) && set ? beatQuestTechRole(t) : null; if (!R || !t.say) return t ? t.say : '';
   const now = new Map(); for (const e of beatQuestArmRows(set.st, set.m, t)) if (e.at) { const n = /\d+/.exec(e.at[1].s), base = String(Math.round(e.at[1].s.includes('%') ? R[e.id] * 100 : R[e.id])); if (n && !now.has(base)) now.set(base, n[0]); }
   return t.say.replace(/\d+/g, (d) => { const v = now.get(d); now.delete(d); return v === undefined ? d : v; });
 };
-const beatQuestKitTechNow = (set, t) => { const T = beatQuestKitTech(t); return T && t.from === 'arm' ? { ...T, say: beatQuestArmSayNow(set, t) } : T; };
+const beatQuestKitTechNow = (set, t) => { const T = beatQuestKitTech(t); return T && (t.from === 'arm' || t.own) ? { ...T, say: beatQuestArmSayNow(set, t) } : T; };
 const BeatQuestArmTechInfo = ({ set, t, lead, on, label, onPress, onGear }) => {
-  const arm = t.from === 'arm', pct = (v) => `${Math.round(v * 100)}%`, T = beatQuestKitTechNow(set, t), rows = arm ? beatQuestArmRows(set.st, set.m, t) : [], many = rows.length > 1, turns = !many && rows[0] && rows[0].at ? rows[0].at[1].turns : 0;
+  const arm = t.from === 'arm', pct = (v) => `${Math.round(v * 100)}%`, T = beatQuestKitTechNow(set, t), rows = arm || t.own ? beatQuestArmRows(set.st, set.m, t) : [], many = rows.length > 1, turns = !many && rows[0] && rows[0].at ? rows[0].at[1].turns : 0;
   return (
     <section data-beat-quest-tech-info={t.id} className="bqts-i bqk-paper">
       <p className="hd"><i>{arm ? '武器の技' : on ? '自分の技' : '枠の外'}</i><span>{arm ? lead : ''}</span></p>
@@ -3511,7 +3529,7 @@ const BeatQuestBattleEffect = ({ info, b }) => {
         return <li key={e.id}><b>{e.name}：{!weak ? `${value}${e.u}` : '相性1段'}{turns ? `・${turns}${unit}` : '・その場のみ'}</b><span>対象：{target}。{desc}。{long > turns ? ` 成績${pct(R.longAt)}以上では${long}${unit}。` : ''}</span></li>;
       })}</ul>
       {fx.some((e) => (e.turns || e.id === 'elWeak') && !BEAT_QUEST_FX_BY_FOE_TURN.includes(e.id) && !(isBoss && e.id === 'slow')) ? <p>1ラウンドは、全員の番がひと回りするまでです。</p> : null}
-    </> : t.from === 'arm' ? <><p><b>{forAlly ? '効果' : '追加効果'}</b></p><ul data-beat-quest-arm-rows={t.form}>{beatQuestArmRows(b, m, t).map((e) => (e.at
+    </> : t.own && !beatQuestArmRows(b, m, t).length ? <p>{t.say}。</p> : t.from === 'arm' || t.own ? <><p><b>{forAlly ? '効果' : '追加効果'}</b>：{beatQuestArmSayNow({ st: b, m }, t)}</p><ul data-beat-quest-arm-rows={t.form || t.id}>{beatQuestArmRows(b, m, t).map((e) => (e.at
       ? <li key={e.id}><b>{e.name}：<span style={{ display: 'inline-block', margin: 0, font: 'inherit', color: 'inherit' }}>{e.who ? `${e.who} ` : ''}{e.at[1].s}{e.at[1].turns ? `・${e.at[1].turns}ラウンド` : ''}</span></b><span>{e.at.map((x, k) => <span key={x.rate} style={{ display: 'inline-block', marginRight: 8 }}>{x.rate ? `成績${pct(x.rate)}以上` : `${pct(e.at[k - 1].rate)}未満`} {x.s}{x.turns !== e.at[1].turns ? `・${x.turns}ラウンド` : ''}</span>)}</span></li>
       : <li key={e.id}><b>{e.text}</b></li>))}</ul></> : <p>追加効果なし。</p>}
   </>;
@@ -3691,6 +3709,19 @@ const BEAT_QUEST_POLISH_CSS = `
 /* 結果の場面が出る前と、うっすら出てくる間に、後ろの戦利品の札を見せない */
 /* 止めて説明する間は、もう見せ終えた「撃破!」を外す(指している CRITICAL! に重なる) */
 .mhqs[data-held] .ko-stamp{visibility:hidden}
+/* 普通の絵で止めた時だけ、2体・数字・説明の場所を分ける。 */
+.mhqs.bqp[data-bq-still-guide] :is(.shake,.hero,.art,.hit-readout,.critlbl,.num){animation:none!important;transform:none!important;scale:none!important;translate:none!important;opacity:1!important}
+.mhqs.bqp[data-bq-still-guide] .shake .foe{inset:19cqh 3cqw auto auto;width:45cqw;height:28cqh}
+.mhqs.bqp[data-bq-still-guide] .hero{inset:19cqh auto auto 3cqw;width:45cqw;height:28cqh}
+.mhqs.bqp[data-bq-still-guide] .hit-readout{position:absolute;left:50%!important;right:auto;top:60%!important;transform:translate(-50%,-50%)!important;justify-items:center;gap:2px}
+.mhqs.bqp[data-bq-still-guide] .hit-readout .num{font-size:min(18cqw,11cqh)!important;position:static}
+.mhqs.bqp[data-bq-still-guide] .hit-readout .critlbl b{font-size:min(7cqw,4cqh)!important;text-align:center}
+@container (orientation:landscape){
+ .mhqs.bqp[data-bq-still-guide] .shake .foe,.mhqs.bqp[data-bq-still-guide] .hero{top:19cqh;width:28cqw;height:42cqh}
+ .mhqs.bqp[data-bq-still-guide] .hit-readout{top:40%!important}
+ .mhqs.bqp[data-bq-still-guide] .hit-readout .num{font-size:min(10cqw,16cqh)!important}
+ .mhqs.bqp[data-bq-still-guide] .hit-readout .critlbl b{font-size:min(4cqw,6cqh)!important}
+}
 body[data-bq-scene-over] [data-beat-quest-coach]:not([data-hold]) :is(.mhbq-coach-ring,.mhbq-coach-bubble){visibility:hidden}
 [data-bq-scene-wait="over"] .bqv-panel:not(.bqlop),[data-bq-scene-wait="over"] .bqv-panel:not(.bqlop) *{visibility:hidden}
 .mhqs.bqx .bqp-hurt .ouch{animation:none}
@@ -4055,7 +4086,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
                 {twinArm(t, techs.filter((x) => x.name === t.name))}
                 {beatQuestPolishMode() === 'new' ? <span className="bqp-nums">{t.help ? null : <span>威力<strong>{beatQuestPowText(t)}</strong></span>}<span>ガッツ<strong>{beatQuestTechCost(t)}</strong></span><BeatQuestFlames n={beatQuestHateFlames(mem.sp, t)} size={9} /></span> : null}
                 <small className="old">{t.help || `威力 ${beatQuestPowText(t)}`}<span className="hb">・{(!t.own && BEAT_QUEST_HABIT_NAME[t.habit]) || ''}</span>・<em>ガッツ {beatQuestTechCost(t)}</em><span className="fl"><BeatQuestFlames n={beatQuestHateFlames(mem.sp, t)} size={9} /></span></small>
-                {t.help ? <span className="mhqb-fxs" data-beat-quest-help><i className="mhqb-fxc">{t.help}</i></span> : <BeatQuestFxChips fx={beatQuestTechEffects(t, { sp: mem.sp })} />}
+                {t.from === 'arm' || t.own ? <span className="mhqb-fxs" data-beat-quest-tech-say {...(t.help ? { 'data-beat-quest-help': '' } : {})}><i className="mhqb-fxc">{beatQuestArmSayNow({ st: b, m: mem }, t)}</i></span> : <BeatQuestFxChips fx={beatQuestTechEffects(t, { sp: mem.sp })} />}
                 <small className="ds">{t.own ? '' : beatQuestHabitText(t.habit)}</small>
                 {cnt ? <strong className="bqp-cnt" data-beat-quest-uniq-count>{cnt.name} {cnt.n}/{cnt.max}</strong> : boost ? <strong className="bqp-cnt" data-beat-quest-perk-boost={boost}>{boost}</strong> : null}
                 {braceWant && beatQuestBraceBy(b, now.i, t) ? <strong className="bqp-cnt bqp-brace" data-beat-quest-tech-brace><i aria-hidden="true" />受け止められる</strong> : null}

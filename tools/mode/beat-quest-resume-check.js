@@ -9,7 +9,7 @@
 const http = require('http'), path = require('path'), fs = require('fs');
 const seeds = require('../boot/quiet-boot-seed');
 const ROOT = path.resolve(__dirname, '..', '..'), PORT = Number(process.env.PORT) || 8979, W = Number(process.env.SHOT_W) || 390, H = Number(process.env.SHOT_H) || 844, SHOT_DIR = process.env.SHOT_DIR || '';
-const KEY = 'mh_beat_quest_resume_v1';
+const KEY = 'mh_beat_quest_open_resume_v1';
 let failed = 0; const check = (name, ok, d = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${d ? ` — ${d}` : ''}`); if (!ok) failed++; };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg' };
 const serve = () => new Promise((r) => { const s = http.createServer((q, res) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; } res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(PORT, () => r(s)); });
@@ -36,7 +36,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((q, res) =>
     const rec = () => page.evaluate((k) => { const r = JSON.parse(localStorage.getItem(k) || 'null'); return r && r.at === 'done' ? null : r; }, KEY), asked = () => until(() => !!document.querySelector('[data-beat-quest-resume]'));
     const story = () => page.evaluate(() => document.querySelector('[data-event-story]')?.getAttribute('data-event-story') || ''), storyOn = () => until(() => !!document.querySelector('[data-event-story]'));
     const press = async (sel) => { await until(() => !document.querySelector('[data-beat-quest-calm]')); await page.locator(sel).click({ timeout: 5000 }); };
-    const skip = async () => { await storyOn(); for (let i = 0; i < 80 && await story(); i++) { await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')]; (b.find((x) => /^スキップ/.test(x.textContent.trim())) || b[b.length - 1])?.click(); }); await page.waitForTimeout(120); } };
+    const skip = async () => { await storyOn(); for (let i = 0; i < 80 && await story(); i++) { await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')].filter((x) => !x.closest('[data-bq-story-turn]')); (b.find((x) => /^スキップ/.test(x.textContent.trim())) || b[b.length - 1])?.click(); }); await page.waitForTimeout(120); } };
     const battle = () => page.evaluate(() => { const b = BEAT_QUEST_STORE.get().battle; return b ? { step: b.run.step, over: b.over, exp: b.run.exp, sp: b.run.foes.map((f) => f.sp).join(), hp: b.members.map((m) => m.hp), max: b.members.map((m) => m.hpMax), x: b.members.map((m) => m.x), first: b.run.firstClear, ab: b.armed } : null; });
     const inBattle = (n) => until(new Function(`const b = BEAT_QUEST_STORE.get().battle; return !!b && b.run.step === ${n} && !b.over && !document.querySelector('[data-event-story],[data-beat-quest-cut]');`)); // 切り替えの演出(39-beat-quest-cut.jsx)の幕が開くまで待つ。幕の間は、画面を押せず、次へも進まない
     // 戦いに勝つ・負ける(演奏はしない。決着の計算は本物を通す)。味方のライフは半分・戦利品は受け取った事にする

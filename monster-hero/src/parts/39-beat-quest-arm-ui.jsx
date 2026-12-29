@@ -1,4 +1,4 @@
-// ── ビートクエスト: 武器(mh_beat_quest_weapons_v3)を、名前・技・札で見せる小さい部品 ──
+// ── ビートクエスト: 武器(mh_beat_quest_open_weapons_v3)を、名前・技・札で見せる小さい部品 ──
 // 装備の画面は 39-beat-quest-gear-board.jsx、詳細の窓は 39-beat-quest-item-ui.jsx。計算は 39-beat-quest-arm.jsx、保存は beatQuestArmSet(80-screen-rhythm-quest.jsx)
 // 札に出す役割のひとこと(全角7字まで。くわしい文は役割の表の say)
 // 見比べの一覧で名前の下に出す、効果の短い字(社長 r1223-925: 話し言葉でなく「条件：数字」)。数字は武器の表(BEAT_QUEST_ARM_ROLES)から出す。横844の3列で1行に入る長さ(11px で93px)まで。防↓などは戦いの画面の印と同じ字

@@ -30,17 +30,19 @@ const RECORD = () => {
   L.top = async () => { const now = L.ctx.currentTime; for (let i = 0; i < 100 && !(L.blk.length && L.blk[L.blk.length - 1][0] >= now); i++) await new Promise((ok) => setTimeout(ok, 50)); if (!L.blk.length) throw Error('波を録れていない'); return Math.max(0, ...L.blk.filter((x) => x[0] > L.from).map((x) => x[1])); };
 };
 let bad = 0; const must = (ok, text) => { if (!ok) bad++; console.log(`${ok ? 'OK' : 'NG'}: ${text}`); };
-const open = async (browser, slowMs, seedStory) => {
-  const asked = []; let slow = 0; // 遅くするのは、地図へ入る直前から(起動を待たせない)
+// 画面は1枚ずつ起こす。4枚を同時に起こすと台が詰まり、起動や画面の待ち(60秒)を超える(tools/audio/outlet-dead-launch-check.js と同じ・2026-12-29)。起きた後は、今までどおり同時に進める
+let gate1 = Promise.resolve(); const open = (...a) => { const p = gate1.then(() => openOne(...a)); gate1 = p.catch(() => {}); return p; };
+const openOne = async (browser, slowMs, seedStory) => {
+  const asked = [], sent = []; let slow = 0; // 遅くするのは、地図へ入る直前から(起動を待たせない)
   const server = http.createServer((req, res) => {
     const u = decodeURIComponent(req.url.split('?')[0]), f = path.join(ROOT, u); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
     const go = () => { res.writeHead(200, { 'Content-Type': TYPE[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); };
-    if (/\/audio\/se-/.test(u)) { asked.push(u); if (slow) { setTimeout(go, slow); return; } } go();
+    if (/\/audio\/se-/.test(u)) { asked.push(u); res.once('finish', () => sent.push(u)); if (slow) { setTimeout(go, slow); return; } } go();
   }).listen(0); await new Promise((ok) => server.once('listening', ok));
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }); page.on('pageerror', (e) => must(false, '画面のエラー ' + String((e && e.message) || e).slice(0, 300)));
   await page.route((u) => u.hostname !== 'localhost' && /^https?:$/.test(u.protocol), (r) => (/\/Tone\.js$/.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'text/javascript', body: TONE, headers: { 'access-control-allow-origin': '*' } }) : r.abort()));
   await page.addInitScript(SEED, { sps: ['Mocchi', 'Tiger', 'Suezo'], book: null });
-  await page.addInitScript((s) => { localStorage.setItem('mh_beat_quest_story_v2', JSON.stringify(s)); localStorage.setItem('mh_se_volume', '60'); }, seedStory); await page.addInitScript(eventStorySeed()); await page.addInitScript(RECORD);
+  await page.addInitScript((s) => { localStorage.setItem('mh_beat_quest_open_story_v2', JSON.stringify(s)); localStorage.setItem('mh_se_volume', '60'); }, seedStory); await page.addInitScript(eventStorySeed()); await page.addInitScript(RECORD); await page.addInitScript(() => { window.__mhBeatQuestSkipOpening = true; /* 題の画面の音は beat-quest-title-sound-check.js が見る */ });
   const ev = (f, a) => page.evaluate(f, a), wait = (s, ms = 60000) => page.waitForSelector(s, { timeout: ms }), click = (s) => ev((x) => document.querySelector(x)?.click(), s);
   const closeAll = async () => { for (let i = 0; i < 24; i++) { const c = await ev(() => { const mine = (x) => !!x.closest('[data-rhythm-hub],[data-beat-quest],[data-rhythm-mode-select]'), b = [...document.querySelectorAll('button')].find((x) => !mine(x) && x.offsetParent !== null && /^(確認|受け取る|閉じる|とじる|OK|あとで読む|スキップ)$/.test((x.innerText || '').trim())); if (b) b.click(); return !!b; }); if (!c) return; await page.waitForTimeout(250); } };
   await page.goto(`http://localhost:${server.address().port}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 }); await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 60000 }); await passTitle(page, { timeout: 30000 });
@@ -60,7 +62,7 @@ const open = async (browser, slowMs, seedStory) => {
     let seen = false; for (let i = 0; i < 90; i++) { await wait(100); const on = !!document.querySelector('[data-beat-quest-scene]'); seen = seen || on; if (seen && !on) break; }
     const c = window.__out.call; return { who: now.who, peak: await window.__out.top(), seen, note: `場面 ${seen ? 'あり' : 'なし'}・頼んだ音 ${c.length}・鳴らせなかった音 ${c.filter((x) => !x.ok).length}` };
   }, k);
-  return { page, ev, wait, gate, modeGate, turn, asked, close: async () => { await page.close(); server.close(); } };
+  return { page, ev, wait, gate, modeGate, turn, asked, sent, close: async () => { await page.close(); server.close(); } };
 };
 const all = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], DONE = { v: 1, started: all, cleared: all.slice(0, 9) };
 const tough = (P) => P.ev(() => BEAT_QUEST_STORE.update((s) => ({ battle: { ...s.battle, foe: { ...s.battle.foe, hp: 999999, hpMax: 999999 }, members: s.battle.members.map((m) => ({ ...m, hp: 9999, hpMax: 9999 })) } })));
@@ -73,12 +75,17 @@ const both = async (P, name) => {
   const browser = await require('playwright').chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
   const fast = async () => {
     const P = await open(browser, 0, DONE), g = await P.gate(); must(P.modeGate.bus < 1e-4, `モード選びでは、効果音の出口は0のまま(${P.modeGate.bus.toFixed(4)})`); must(g.ui > 0 && g.bus > 0.001, `ビートクエストの地図では、効果音の出口が開いている(${g.bus.toFixed(4)})`);
-    const leak = await P.ev(async () => { const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), hear = async (f) => { await wait(700); window.__out.clear(); f(); await wait(500); return window.__out.top(); }; const open = await hear(() => Audio_.se.attack()); Audio_.setBackgroundSeQuiet(true); const quiet = await hear(() => { Audio_.se.attack(); Audio_.playSeFile('audio/se-bq-k-strike-1.mp3'); }); Audio_.setBackgroundSeQuiet(false); return { open, quiet }; });
+    const leak = await P.ev(async () => { const wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), hear = async (f) => { await wait(700); window.__out.clear(); f(); await wait(500); return window.__out.top(); }; let calm = 1; for (let i = 0; i < 20 && calm >= 1e-4; i++) calm = await hear(() => {}); /* 地図を開いた時の音の余韻(約2秒)が消えて、出口が静かになってから測る。静かにならなければ、下で落とす */ const open = await hear(() => Audio_.se.attack()); Audio_.setBackgroundSeQuiet(true); const quiet = await hear(() => { Audio_.se.attack(); Audio_.playSeFile('audio/se-bq-k-strike-1.mp3'); }); Audio_.setBackgroundSeQuiet(false); return { calm, open, quiet }; });
+    must(leak.calm < 1e-4, `測る前に、出口が静かになる(${leak.calm.toFixed(4)})`);
     must(leak.open > LOUD && leak.quiet < 1e-4, `裏の周回が回っている印のあいだ、裏のバトルの音は出口へ出ない(印なし ${leak.open.toFixed(4)} → 印あり ${leak.quiet.toFixed(4)})`);
     await P.ev(() => beatQuestStoryBegin(5, 2, true)); await P.wait('[data-beat-quest-battle]'); await tough(P); await P.page.waitForTimeout(1500); await both(P, 'ふつうの回線'); await P.close();
   };
   const slow = async () => {
-    const P = await open(browser, 3000, DONE); await P.page.waitForTimeout(2600); // 地図を見ている間(代わりの2本は、ここで届く)
+    const P = await open(browser, 3000, DONE);
+    // 地図を見ている間に、代わりの2本が届くのを待つ。決め打ちの2.6秒だと、混んだ台では届く前に戦いを開き、無音で赤になった(2026-12-29)。頼むのは地図の役目なので、頼んでいなければ赤。1分で届かなくても赤
+    const spare = await P.ev(() => Object.values(BEAT_QUEST_SE_SPARE)); must(spare.length === 2 && spare.every((f) => P.asked.some((u) => u.endsWith(f))), '地図を開いた時に、代わりの音を頼んでいる');
+    const came = async () => { for (let i = 0; i < 600; i++) { if (spare.every((f) => P.sent.some((u) => u.endsWith(f)))) return true; await P.page.waitForTimeout(100); } return false; };
+    must(await came(), '代わりの音が、地図を見ている間に届く'); await P.ev((l) => Promise.all(l.map((f) => Audio_.preloadSE(f))), spare); await P.page.waitForTimeout(500); // 届いた後、鳴らせる形になるまで
     await P.ev(() => beatQuestStoryBegin(5, 2, true)); await P.wait('[data-beat-quest-battle]'); await tough(P);
     const first = await P.turn(0); must(!!first && first.seen && first.peak > LOUD, `遅い回線: 戦いを開いてすぐの1手(${first && first.who})でも音が聞こえる(出口の波の山 ${first ? first.peak.toFixed(4) : 'なし'})`);
     await both(P, '遅い回線'); const late = await P.ev(() => window.__out.late); must(!late.length, `当たりと守りの音を、遅れて鳴らさない ${late.slice(0, 3).join(' / ')}`); await P.close();

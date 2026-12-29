@@ -27,7 +27,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       put('mh_inherited_unique_level_compensation_v1', true); put('mh_inherited_unique_level_compensation_pending_v1', false); put('mh_first_battle_done_v1', true); put('mh_rhythm_tutorial_seen_v1', true); put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true); });
     for (const s of ['eventStorySeed', 'updateNoticeSeed', 'loginBonusDoneSeed', 'oneTimeNoticeSeed']) await page.addInitScript(seeds[s]());
     // 静かに開くための種は、案内を全部「見た」にする。ここでは案内を見るので、初めの1回だけ空に戻す
-    await page.addInitScript(() => { if (!sessionStorage.getItem('mh_check_seeded')) localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: [] })); sessionStorage.setItem('mh_check_seeded', '1'); });
+    await page.addInitScript(() => { if (!sessionStorage.getItem('mh_check_seeded')) localStorage.setItem('mh_beat_quest_open_tutorial_v2', JSON.stringify({ v: 1, seen: [] })); sessionStorage.setItem('mh_check_seeded', '1'); });
     await page.route(/\/Tone\.js$/, (r) => r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(path.join(ROOT, 'tools', 'node_modules', 'tone', 'build', 'Tone.js')) })); // 効果音の再生器は、手元の同じ版を返す
     await page.addInitScript(audioTapInit);
     await page.goto(url, { waitUntil: 'domcontentloaded' });
@@ -57,7 +57,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       if (s.play) { await page.waitForTimeout(150); continue; }
       if (s.id) { const go = /^b\d-(go|last)$/.test(s.id); if (go && !on) { await page.waitForTimeout(300); await quick(); await page.waitForTimeout(300); continue; } await page.waitForTimeout(400 * slow + 100); const n = await look(); if (n.id !== s.id) continue; await tap(n.next || n.ring, (n.next ? 1700 : 700) * slow + 350); continue; }
       if (s.scene) { await page.waitForTimeout(150); continue; }
-      if (s.event) { await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')]; (b.find((x) => /^スキップ/.test(x.textContent.trim())) || b[b.length - 1])?.click(); }); await page.waitForTimeout(200); continue; }
+      if (s.event) { await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')].filter((x) => !x.closest('[data-bq-story-turn]')); (b.find((x) => /^スキップ/.test(x.textContent.trim())) || b[b.length - 1])?.click(); }); await page.waitForTimeout(200); continue; }
       if (s.starter) { await page.evaluate((p) => document.querySelector(`[data-beat-quest-starter-card="${p}"]`)?.click(), PICK); await page.waitForTimeout(250); await page.evaluate(() => document.querySelector('[data-beat-quest-starter-go]')?.click()); await page.waitForTimeout(400); continue; }
       if (s.gift) { await tap(s.gift, 1200 * slow); continue; }
       if (s.over === 'win' && !s.ended) { await tap(s.drop || s.won, 1200 * slow); continue; }

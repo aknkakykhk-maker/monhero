@@ -19,14 +19,17 @@ const trial = [
   ...['BEAT_QUEST_PREVIEW_KEY', 'beatQuestPreviewOn', 'beatQuestOpen', 'beatQuestLastChapter'].map(x => line(screen,x)),
   '[BEAT_QUEST_RELEASE, beatQuestOpen(), beatQuestTrialForm(), beatQuestLastChapter()]',
 ].join('\n;\n');
-for (const preview of [false,true]) for (const port of [false,true]) {
-  const a = vm.runInNewContext(trial, {
+// 本流は第1章を公開済み。公開前の組み合わせも残し、古い試遊設定だけで港町が開かないことを確かめる。
+assert.equal(line(base,'BEAT_QUEST_RELEASE'), 'const BEAT_QUEST_RELEASE = true;');
+assert(!read('81-debug-trials').includes('__mhBeatQuestPortTry'));
+for (const released of [true,false]) for (const preview of [false,true]) for (const port of [false,true]) {
+  const a = vm.runInNewContext(released ? trial : trial.replace(line(base,'BEAT_QUEST_RELEASE'), 'const BEAT_QUEST_RELEASE = false;'), {
     window: {}, __mhBeatQuestPortTry: port,
     localStorage:{ getItem:k => k === 'mh_beat_quest_preview_proto' && preview ? '1' : null },
   });
-  assert.deepEqual([...a], [false, preview, !(preview && port), preview && port ? 2 : 1]);
+  assert.deepEqual([...a], [released, released || preview, !(preview && port), preview && port ? 2 : 1]);
 }
-console.log('通常の入口・試す・第2章の組み合わせ4通り。公開の印は切、体験版の最終は第1章。');
+console.log('公開前後・試遊設定・第2章の組み合わせ8通り。体験版の最終は第1章、手元の検査だけ第2章まで。');
 const all = vm.runInNewContext(between(look, 'const beatQuestFoeEase', 'const BEAT_QUEST_FOE_GL') + ';BEAT_QUEST_FOE_RIG', { Math });
 const count = Number(look.match(/\bG = (\d+);/)[1]);
 assert.equal(count,40);

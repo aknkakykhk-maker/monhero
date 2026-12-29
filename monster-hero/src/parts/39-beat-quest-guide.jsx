@@ -9,8 +9,8 @@
 // ── 遊び方の案内(r1213-001 追記13 社長「いきなりすぎるから1話めの流れからチュートリアルいれたほうがいい」) ──
 // 物語の流れの中で、短い台詞の吹き出しと、指す物を光らせる枠で教える。押すのは本物のボタン(案内用のボタンは作らない)。演奏は止めない。
 // 場面の表: docs/progress/beat-quest-tutorial-2026-12-13/README.md。目印は戦いの画面の担当と合わせた名前(12/13)。
-// 見た案内は新しいキー mh_beat_quest_tutorial_v2 = { v: 1, seen: [id…] } に足す(ほかのキーは触らない・壊れた値は空として読む)
-const BEAT_QUEST_TUTORIAL_KEY = 'mh_beat_quest_tutorial_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
+// 見た案内は新しいキー mh_beat_quest_open_tutorial_v2 = { v: 1, seen: [id…] } に足す(ほかのキーは触らない・壊れた値は空として読む)
+const BEAT_QUEST_TUTORIAL_KEY = 'mh_beat_quest_open_tutorial_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
 const beatQuestTutorialNormalize = (raw) => {
   const seen = raw && typeof raw === 'object' && Array.isArray(raw.seen) ? raw.seen.filter((x) => typeof x === 'string' && /^[a-z0-9-]{1,24}$/.test(x)) : [];
   return { v: 1, seen: [...new Set(seen)].slice(0, 300) }; // 上限は、段の数よりずっと多く(超えた分は捨てられ、その案内が開くたびに出てしまう)
@@ -28,8 +28,8 @@ const beatQuestTutorialMark = async (id) => {
   if (!cur.seen.includes(id)) cur.seen.push(id); beatQuestTutorialSaved.add(id);
   try { await storeSet(BEAT_QUEST_TUTORIAL_KEY, beatQuestTutorialNormalize(cur), false); } catch (_) { /* 書けなくても遊びは止めない(この起動の間は出さない) */ }
 };
-// 案内をやめたか(r1226-247)。{ v: 1, stop }。やめても物語と記録はそのまま。「遊び方」の窓からまた見られる(beatQuestGuideRestart)。見た印(mh_beat_quest_tutorial_v2)とは別のキー
-const BEAT_QUEST_GUIDE_KEY = 'mh_beat_quest_guide_v1';
+// 案内をやめたか(r1226-247)。{ v: 1, stop }。やめても物語と記録はそのまま。「遊び方」の窓からまた見られる(beatQuestGuideRestart)。見た印(mh_beat_quest_open_tutorial_v2)とは別のキー
+const BEAT_QUEST_GUIDE_KEY = 'mh_beat_quest_open_guide_v1';
 let beatQuestGuideCache = null; // 読めない間は null(案内を出さない・縛らない)
 const beatQuestGuideLoad = async () => {
   if (beatQuestGuideCache) return beatQuestGuideCache;
@@ -110,8 +110,8 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   { id: 'super-how', hold: 'super', t: () => `${BEAT_QUEST_GUIDE_HOLD.forced ? '今回は|必ず出ます。||ふだんは、|' : ''}全部|MARVELOUS なら|必ず出ます`, read: true, sel: '[data-beat-quest-crit="super"]', when: (c) => c.hold === 'super' },
   // 山場: もらった武器を装備する → その技
   { id: 'b3-wear', t: '「装備する」を|押す', tap: true, lock: true, sel: '[data-beat-quest-gift-wear]:enabled', when: (c) => c.guide && c.ep === 1 },
-  { id: 'b3-arm', t: (x) => `${beatQuestGuideGiftKind()}の技|「${x.name || ''}」を|押す`, tap: true, lock: true, later: true, sel: '[data-beat-quest-techs] .bqv-tech[data-tech-from="arm"]:enabled[aria-pressed="false"]', when: (c) => c.guide && c.ep === 1 && c.boss && beatQuestCoachTurn(c) },
-  { id: 'b3-go', t: (x) => `「${x.go || '攻撃する'}」を|押す`, tap: true, lock: true, also: 'b3-arm', sel: '[data-beat-quest-techs]:has(.bqv-tech[data-tech-from="arm"][aria-pressed="true"]) ~ .bqv-options [data-beat-quest-go]:enabled', when: (c) => c.guide && c.ep === 1 && c.boss && beatQuestCoachTurn(c) },
+  { id: 'b3-arm', t: (x) => `${x.ownTech ? '自分' : beatQuestGuideGiftKind()}の技|「${x.name || ''}」を|押す`, tap: true, lock: true, later: true, sel: '[data-beat-quest-techs] .bqv-tech[data-tech-from="arm"]:enabled[aria-pressed="false"], [data-beat-quest-techs]:not(:has([data-tech-from="arm"]:enabled,[aria-pressed="true"])) .bqv-tech:not(.rest):enabled', when: (c) => c.guide && c.ep === 1 && c.boss && beatQuestCoachTurn(c) },
+  { id: 'b3-go', t: (x) => `「${x.go || '攻撃する'}」を|押す`, tap: true, lock: true, also: 'b3-arm', sel: '[data-beat-quest-techs]:has(.bqv-tech[data-tech-from="arm"][aria-pressed="true"]) ~ .bqv-options [data-beat-quest-go]:enabled, [data-beat-quest-techs]:not(:has([data-tech-from="arm"]:enabled)):has(.bqv-tech:not(.rest)[aria-pressed="true"]) ~ .bqv-options [data-beat-quest-go]:enabled', when: (c) => c.guide && c.ep === 1 && c.boss && beatQuestCoachTurn(c) },
   // 山場の続き: 槍で満タンになった EX を撃つ → 次の技でトドメ
   { id: 'b3-gauge', t: '叩くと、|EX ゲージが|たまります。||満タンです', read: true, also: 'ex-gauge', sel: '[data-beat-quest-ex-pick]', when: (c) => beatQuestCoachEp1Ex(c) },
   { id: 'b3-ex', t: 'EX を|押す', tap: true, lock: true, later: true, also: 'ex-full', sel: '[data-beat-quest-ex-pick][aria-pressed="false"]', when: (c) => beatQuestCoachEp1Ex(c) },
@@ -225,7 +225,7 @@ const beatQuestTutorialTarget = (sel, stepId, tapSel, full = false) => {
 };
 // 演奏の頭の説明(社長 12/15「説明中にノーツが流れてくる。まず説明して、そのあとに『叩いてみて』」・攻め・守り・わざとガッツ、説明が出るたび同じ)。
 //   演奏の部品は曲を鳴らす直前に beatQuestPlayGate(quest) を呼び、Promise が返ったら済むまで曲もノーツも始めない(30-rhythm-play.jsx)。
-//   説明は演奏の部品の手前(BeatQuestPlayGateView)に出し、「次へ」で「叩いてみて！」に替えて動き出す。1つの説明は1回だけ(遊び方の案内と同じ印 mh_beat_quest_tutorial_v2 の seen)。
+//   説明は演奏の部品の手前(BeatQuestPlayGateView)に出し、「次へ」で「叩いてみて！」に替えて動き出す。1つの説明は1回だけ(遊び方の案内と同じ印 mh_beat_quest_open_tutorial_v2 の seen)。
 //   物語の頭(第1〜3話)だけで出す(もう先へ進んでいる人には出さない)
 // 吹き出しと矢印の置き場所を決める(画面を見ない計算だけ。検査は tools/mode/beat-quest-guide-place-check.js)
 //   at 指す物 / box 吹き出しの大きさ / vw・vh 見えている画面 / head 画面の頭の下の端 / keep 避ける物
@@ -416,7 +416,7 @@ const BeatQuestCoach = () => {
     const see = (step) => { if (step.one) oneRef.current = turnKey; [step.id, step.also].filter(Boolean).forEach((id) => { void beatQuestTutorialMark(id); if (!tut.seen.includes(id)) tut.seen.push(id); }); };
     const drop = () => { cur = null; wrong = 0; setShow(null); };
     const put = (step, r, c) => {
-      const x = { name: r.name, go: r.go, foe: c.b ? c.b.foe.hp : 0 }, own = step.id === 'drops' ? r.el.getAttribute('data-bq-drop-capacity-coach') : '', text = own || (typeof step.t === 'function' ? step.t(x) : step.t);
+      const x = { ownTech: r.el.getAttribute('data-tech-from') !== 'arm', name: r.name, go: r.go, foe: c.b ? c.b.foe.hp : 0 }, own = step.id === 'drops' ? r.el.getAttribute('data-bq-drop-capacity-coach') : '', text = own || (typeof step.t === 'function' ? step.t(x) : step.t);
       const key = JSON.stringify([step.id, text, r.left, r.top, r.width, r.height, r.turned, r.at && [r.at.left, r.at.top], r.keep, r.head, window.innerWidth, window.innerHeight]);
       setShow((o) => (o && o.key === key ? o : { key, step, r, text }));
     };

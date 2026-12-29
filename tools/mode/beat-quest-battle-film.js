@@ -69,7 +69,7 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, has, coach, fre
     if (s.startsWith('cut')) { // 画面の切り替え(39-beat-quest-cut.jsx)
       const last = (n) => ev((k) => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, over: 'win', foe: { ...x.battle.foe, hp: 0 }, run: { ...x.battle.run, step: k < 0 ? x.battle.run.foes.length + k : k, dropTaken: 'x', drop: [] } } })), n);
       if (s === 'cutfirst' || s === 'cutstory') { // cutfirst は第1話(初めての戦いの、長い切り替え)・cutstory は --ep の話
-        const no = s === 'cutfirst' ? 1 : EP, KEY = 'mh_beat_quest_story_v2', old = await ev(([k, one]) => { const v = localStorage.getItem(k); if (one) localStorage.setItem(k, JSON.stringify({ v: 1, started: [], cleared: [] })); return v; }, [KEY, no === 1]);
+        const no = s === 'cutfirst' ? 1 : EP, KEY = 'mh_beat_quest_open_story_v2', old = await ev(([k, one]) => { const v = localStorage.getItem(k); if (one) localStorage.setItem(k, JSON.stringify({ v: 1, started: [], cleared: [] })); return v; }, [KEY, no === 1]);
         await ev(() => BEAT_QUEST_STORE.update(() => ({ battle: null }))); await page.waitForTimeout(600); await ev((n) => { void beatQuestStoryBegin(n, 2); }, no); for (let k = 0; k < 120 && !(await ev(() => !!document.querySelector('[data-event-story]'))); k++) await page.waitForTimeout(100); await page.waitForTimeout(2500);
         // お話は1回押しただけでは終わらない事がある(確かめの窓・次のお話)。閉じるまで、1コマごとに押す
         const push = () => ev(() => { const e = document.querySelector('[data-event-story]:not([data-beat-quest-cut-hold] *)'); if (!e || document.querySelector('[data-beat-quest-cut]')) return; ([...e.querySelectorAll('button')].find((x) => /^スキップ/.test((x.innerText || '').trim())) || e).click(); });

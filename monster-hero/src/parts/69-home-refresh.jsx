@@ -471,6 +471,8 @@ function HomeScreenRefresh({
           <div className="mh-hr-signs mh-home-dock-row mh-home-dock-top" aria-label="遊ぶ">
             <HomeRefreshSign kind="rhythm" name={RHYTHM_MODE_PUBLIC_RELEASE?'モンヒロビート':'モンヒロビート（準備中）'} data-home-fac="rhythm" onClick={onOpenRhythm}>
               {homeRhythmEventOpen&&<em data-home-event-badge className="mh-home-event-badge" style={HOME_EVENT_BADGE_STYLE}>開催中</em>}
+              {/* ビートクエストが開いている時だけの印(社長 12/27 r1226-228)。イベントの「開催中」がある間は、そちらを先に出す */}
+              {!homeRhythmEventOpen&&typeof beatQuestOpen==='function'&&beatQuestOpen()&&<em data-home-quest-badge className="mh-home-event-badge" style={HOME_EVENT_BADGE_STYLE}>ビートクエスト</em>}
             </HomeRefreshSign>
             <HomeRefreshSign kind="battle" name="モンヒロバトル" spot={spotClass('battle')} data-home-fac="battle" onClick={onOpenBattle}/>
             {successEntry&&React.isValidElement(successEntry)?React.cloneElement(successEntry,{face:<HomeRefreshSignFace kind="success"/>}):successEntry}

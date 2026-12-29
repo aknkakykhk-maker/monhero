@@ -107,10 +107,10 @@ const beatQuestComboSay = (c) => {
   return c.parts.map(([k, ...a]) => say[k](...a)).join('・');
 };
 
-// ── 編み出した合体技と、EX を撃った回数の覚え書き(mh_beat_quest_combo_v1) ──
+// ── 編み出した合体技と、EX を撃った回数の覚え書き(mh_beat_quest_open_combo_v1) ──
 //   { v:1, ex:{ 子のid: 撃った回数 }, found:[印], seen:{ 印: 最後に見た段 }, opened: 一覧を開いた事がある(前の版の記録には無い) }。段は回数から毎回出すので保存しない
 //   壊れている・この版より新しい時は locked: 使わず、書き戻さない(前の中身を残す)。知らない子・知らない印・知らない項目は、そのまま持って書き戻す
-const BEAT_QUEST_COMBO_KEY = 'mh_beat_quest_combo_v1';
+const BEAT_QUEST_COMBO_KEY = 'mh_beat_quest_open_combo_v1';
 const beatQuestComboBox = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const beatQuestNormalizeCombo = (raw) => {
   if (raw === null || raw === undefined) return { v: 1, ex: {}, found: [], seen: {} };

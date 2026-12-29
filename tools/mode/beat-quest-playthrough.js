@@ -48,7 +48,7 @@ const INIT = () => {
   put('mh_rhythm_hell_story_seen_v1', true); put('mh_masu_level_cap_compensation_notice_seen_v1', true);
   put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Monol', 'Oboro', 'Mocchi']);
   if (!window.__mhPtRelease) localStorage.setItem('mh_beat_quest_preview_proto', '1');
-  put('mh_beat_quest_tutorial_v2', { v: 1, seen: [] });
+  put('mh_beat_quest_open_tutorial_v2', { v: 1, seen: [] });
   window.__mhSupabaseStubbed = true;
   sessionStorage.setItem('mh_pt_seeded', '1');
 };
@@ -172,7 +172,7 @@ const OVERFLOW = () => {
   while (Date.now() < endAt) {
     await page.waitForTimeout(500);
     const scr = await ev(SCREEN);
-    const st = await ev(() => { try { const s = BEAT_QUEST_STORE.get(); const sv = JSON.parse(localStorage.getItem('mh_beat_quest_story_v2') || 'null'); return { cleared: sv ? sv.cleared : [], battle: s.battle ? { over: s.battle.over, story: s.battle.run && s.battle.run.story, train: s.battle.run && s.battle.run.train, step: s.battle.run && s.battle.run.step, foe: s.battle.foe && s.battle.foe.name } : null, lv: (s.party.members || []).map((m) => `${m.sp}:${m.exp}`).join(',') }; } catch (e) { return null; } });
+    const st = await ev(() => { try { const s = BEAT_QUEST_STORE.get(); const sv = JSON.parse(localStorage.getItem('mh_beat_quest_open_story_v2') || 'null'); return { cleared: sv ? sv.cleared : [], battle: s.battle ? { over: s.battle.over, story: s.battle.run && s.battle.run.story, train: s.battle.run && s.battle.run.train, step: s.battle.run && s.battle.run.step, foe: s.battle.foe && s.battle.foe.name } : null, lv: (s.party.members || []).map((m) => `${m.sp}:${m.exp}`).join(',') }; } catch (e) { return null; } });
     const cleared = (st && st.cleared) || [];
     if (scr !== prevScreen) { say(`画面: ${scr}  クリア済み[${cleared.join(',')}]${st && st.battle ? ` 戦い:${JSON.stringify(st.battle)}` : ''}`); prevScreen = scr; sameCount = 0;
       const ov = await ev(OVERFLOW); if (ov && ov.length) { say(`  はみ出し: ${ov.join(' / ')}`); (report.overflow[scr] = report.overflow[scr] || []).push(...ov); }
@@ -316,7 +316,7 @@ const OVERFLOW = () => {
   // 第1章のあとに開く機能は beat-quest-after-clear.js --state <この state-*.json> で見る
   report.sound = await ev(() => window.__snd);
   report.outside = [...outside]; report.errors = errors; report.turns = { turns, realTurns, realFail };
-  report.final = await ev(() => { try { const s = BEAT_QUEST_STORE.get(); return { story: localStorage.getItem('mh_beat_quest_story_v2'), party: s.party.members.map((m) => ({ sp: m.sp, exp: m.exp })), gear: s.gear.items.length, keys: Object.keys(localStorage).filter((k) => /beat_quest/.test(k)) }; } catch (e) { return String(e); } });
+  report.final = await ev(() => { try { const s = BEAT_QUEST_STORE.get(); return { story: localStorage.getItem('mh_beat_quest_open_story_v2'), party: s.party.members.map((m) => ({ sp: m.sp, exp: m.exp })), gear: s.gear.items.length, keys: Object.keys(localStorage).filter((k) => /beat_quest/.test(k)) }; } catch (e) { return String(e); } });
   say(`番 ${turns}(本物 ${realTurns}・失敗 ${realFail})・音 ${JSON.stringify(report.sound && { buf: report.sound.buf, media: report.sound.media })}・エラー ${errors.length}`);
   fs.writeFileSync(path.join(OUT, `report-${tag}.json`), JSON.stringify(report, null, 1));
   fs.writeFileSync(path.join(OUT, `log-${tag}.txt`), log.join('\n'));

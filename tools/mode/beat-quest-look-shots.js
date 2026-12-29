@@ -24,10 +24,10 @@ const INIT = (masu) => {
   put('mh_rhythm_dungeon_intro_seen_v1', true);
   if (!localStorage.getItem('mh_masu_mons')) put('mh_masu_mons', masu);
   localStorage.setItem('mh_beat_quest_preview_proto', '1');
-  localStorage.setItem('mh_beat_quest_starter_v2', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] }));
-  if (!localStorage.getItem('mh_beat_quest_party_v2')) put('mh_beat_quest_party_v2', { members: [{ sp: 'Mocchi', exp: 400, from: 'mm_look_test', name: 'もちまる' }, { sp: 'Tiger', exp: 300 }, { sp: 'Suezo', exp: 300 }], bank: {} });
-  if (!localStorage.getItem('mh_beat_quest_story_v2')) put('mh_beat_quest_story_v2', { v: 1, started: [1, 2, 3, 4], cleared: [1, 2, 3] });
-  if (!localStorage.getItem('mh_beat_quest_tutorial_v2')) localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: ['ep1-pick', 'b1-pick', 'b1-dmg', 'b1-go', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'b3-wear', 'b3-arm', 'b3-go', 'guts-low', 'kill-able', 'next2-spot', 'next2-go', 'next3-spot', 'next3-go', 'map-rec', 'note-hold', 'note-slide', 'note-flick', 'note-sky','ep1-notes','ep1-finish','ep1-guard','ep1-exp','ep2-guts','ep2-order','ep2-map','ep3-techs','drops','gear','element','train','weekly'] }));
+  localStorage.setItem('mh_beat_quest_open_starter_v2', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] }));
+  if (!localStorage.getItem('mh_beat_quest_open_party_v2')) put('mh_beat_quest_open_party_v2', { members: [{ sp: 'Mocchi', exp: 400, from: 'mm_look_test', name: 'もちまる' }, { sp: 'Tiger', exp: 300 }, { sp: 'Suezo', exp: 300 }], bank: {} });
+  if (!localStorage.getItem('mh_beat_quest_open_story_v2')) put('mh_beat_quest_open_story_v2', { v: 1, started: [1, 2, 3, 4], cleared: [1, 2, 3] });
+  if (!localStorage.getItem('mh_beat_quest_open_tutorial_v2')) localStorage.setItem('mh_beat_quest_open_tutorial_v2', JSON.stringify({ v: 1, seen: ['ep1-pick', 'b1-pick', 'b1-dmg', 'b1-go', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'b3-wear', 'b3-arm', 'b3-go', 'guts-low', 'kill-able', 'next2-spot', 'next2-go', 'next3-spot', 'next3-go', 'map-rec', 'note-hold', 'note-slide', 'note-flick', 'note-sky','ep1-notes','ep1-finish','ep1-guard','ep1-exp','ep2-guts','ep2-order','ep2-map','ep3-techs','drops','gear','element','train','weekly'] }));
 };
 (async () => {
   const server = http.createServer((req, res) => {
@@ -61,7 +61,7 @@ const INIT = (masu) => {
     }
     for (let i = 0; i < 10; i++) { if (!(await clickText('^(確認|受け取る|閉じる|OK|あとで読む|この助手にする|(?:分|わ)かった！?)$'))) break; await page.waitForTimeout(400); }
     // 案内の吹き出しは全部見たことにする(止め絵に重ねない。ビートクエストを開く前に書く)
-    await page.evaluate(() => { try { localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: BEAT_QUEST_TUTORIAL_STEPS.map((x) => x.id) })); } catch (e) {} });
+    await page.evaluate(() => { try { localStorage.setItem('mh_beat_quest_open_tutorial_v2', JSON.stringify({ v: 1, seen: BEAT_QUEST_TUTORIAL_STEPS.map((x) => x.id) })); } catch (e) {} });
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click()); await waitSel('[data-rhythm-mode-hub]');
     await click('[data-rhythm-mode-hub]'); await waitSel('[data-rhythm-hub-quest]');
     await click('[data-rhythm-hub-quest]'); await waitSel('[data-beat-quest-gear-open]');

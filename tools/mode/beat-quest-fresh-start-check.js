@@ -105,8 +105,8 @@ const prep = (page, extra) => page.addInitScript(([old, ex]) => {
       await page.evaluate(() => document.querySelector('[data-beat-quest-starter-card="Undine"]')?.click());
       await page.waitForTimeout(300);
       await page.evaluate(() => document.querySelector('[data-beat-quest-starter-go]')?.click());
-      await waitFor(page, () => !!localStorage.getItem('mh_beat_quest_starter_v2'));
-      const v2 = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_beat_quest_starter_v2') || 'null'));
+      await waitFor(page, () => !!localStorage.getItem('mh_beat_quest_open_starter_v2'));
+      const v2 = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_beat_quest_open_starter_v2') || 'null'));
       check('A 選んだ相棒は新しいキー(_v2)に入る', !!v2 && v2.pick === 'Undine' && v2.joined.length === 0, JSON.stringify(v2));
       const after = await snap();
       const changed = Object.keys(before).filter((k) => before[k] !== after[k]);
@@ -122,7 +122,7 @@ const prep = (page, extra) => page.addInitScript(([old, ex]) => {
     { const { ctx, page, errors } = await open(false);
       await page.evaluate(() => {
         const orig = Storage.prototype.setItem; window.__mhFailBq = true;
-        Storage.prototype.setItem = function (k, v) { if (window.__mhFailBq && /^mh_beat_quest_(starter|party|tx)_v2$/.test(k)) throw new Error('QuotaExceededError'); return orig.call(this, k, v); };
+        Storage.prototype.setItem = function (k, v) { if (window.__mhFailBq && /^mh_beat_quest_(?:open_)?(starter|party|tx)_v2$/.test(k)) throw new Error('QuotaExceededError'); return orig.call(this, k, v); };
       });
       await toQuest(page);
       await waitFor(page, () => !!document.querySelector('[data-event-story]'), 60);
@@ -139,7 +139,7 @@ const prep = (page, extra) => page.addInitScript(([old, ex]) => {
       await page.evaluate(() => document.querySelector('[data-beat-quest-starter-card="Mocchi"]')?.click());
       await page.waitForTimeout(300);
       await page.evaluate(() => document.querySelector('[data-beat-quest-starter-go]')?.click());
-      check('B 直ったらもう一度選んで進める(相棒が入る)', await waitFor(page, () => { const s = JSON.parse(localStorage.getItem('mh_beat_quest_starter_v2') || 'null'); return !!s && s.pick === 'Mocchi'; }));
+      check('B 直ったらもう一度選んで進める(相棒が入る)', await waitFor(page, () => { const s = JSON.parse(localStorage.getItem('mh_beat_quest_open_starter_v2') || 'null'); return !!s && s.pick === 'Mocchi'; }));
       check('B 画面のエラーが無い', errors.length === 0, errors.slice(0, 3).join(' / '));
       await ctx.close(); }
   } finally { await browser.close(); server.close(); }

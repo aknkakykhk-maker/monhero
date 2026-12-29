@@ -1,7 +1,7 @@
 // ── ビートクエスト: 防具とアクセを作る・強くする・刻印を移す(社長 12/24・台帳 r1223-433。設計 docs/progress/beat-quest-armor-craft-2026-12-24/README.md) ──
 // 計算だけ(画面・読み書きは持たない)。渡された状態から「書き換える物」を返す。できない時は null で、何も減らさない。
 //   素材・強化の費用・レア度と重ねの伸びは、武器と同じ表(39-beat-quest-auto.jsx・39-beat-quest-weapon.jsx・39-beat-quest-arm.jsx)から読む。ここだけの数字は下の表だけ
-// 保存: 品は今の専用の袋のまま。重ねた数だけ、周回の記録 mh_beat_quest_farm_v1 に項目 gearDup { 品の uid: 本数 } を足す
+// 保存: 品は今の専用の袋のまま。重ねた数だけ、周回の記録 mh_beat_quest_open_farm_v1 に項目 gearDup { 品の uid: 本数 } を足す
 //   (袋の1品に足すと、前の版が控えを書き直した時に消えるため。周回の記録は、知らない項目を残して書き戻す)
 //   品(袋)と、重ねた数・かけら・素材(周回の記録)は、1回の更新で一緒に返す。どこで止まっても両方そろうのは、保存の部品(beatQuestSaveKeys)が受け持つ
 const BEAT_QUEST_GC_ON = false; // 公開の印。保存の確かめが済むまで切。切の間は、作る・強くする・移すを受け付けず、戦いの数字も前のまま
@@ -127,7 +127,9 @@ const beatQuestGcWorn = (s, record) => new Set([...Object.values(s.loadout || {}
 // 重ねる材料になる品: 同じ品で、だれも着けていない・鍵なし。育てていない・レア度の低い物が先
 const beatQuestGcFodder = (s, record, uid) => {
   const it = s.gear.items.find((x) => x.uid === uid), order = Object.keys(BEAT_QUEST_ARM_GROW.rarity); if (!it || !beatQuestGcKind(it)) return [];
-  const worn = beatQuestGcWorn(s, record), dup = (x) => beatQuestGcDup(s.farm, x.uid);
+  const worn = beatQuestGcWorn(s, record), other = s.slotWorn?.gear, dup = (x) => beatQuestGcDup(s.farm, x.uid);
+  if (other?.failed.length) return [];
+  if (other) for (const id of other.owners.keys()) worn.add(id);
   return s.gear.items.filter((x) => x !== it && beatQuestGcItem(x.base) === beatQuestGcItem(it.base) && !x.lock && !worn.has(x.uid)).sort((a, b) => dup(a) - dup(b) || (a.plus || 0) - (b.plus || 0) || order.indexOf(beatQuestGcRarity(a)) - order.indexOf(beatQuestGcRarity(b)));
 };
 // 重ねて増える数。材料のレア度が上なら1つ多い(武器と同じ)

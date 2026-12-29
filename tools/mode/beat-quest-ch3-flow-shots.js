@@ -36,10 +36,10 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       put('mh_rhythm_tutorial_seen_v1', true); put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true);
       put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Monol', 'Oboro', 'Mocchi']);
       localStorage.setItem('mh_beat_quest_preview_proto', '1');
-      localStorage.setItem('mh_beat_quest_starter_v2', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); // 最初の相棒は選んだ端末(相棒を選ぶ流れは beat-quest-starter-flow-check.js)
+      localStorage.setItem('mh_beat_quest_open_starter_v2', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); // 最初の相棒は選んだ端末(相棒を選ぶ流れは beat-quest-starter-flow-check.js)
       // 第2章まで全部クリアした端末(話の番号は通し・第3章は 21〜30)
       const upTo20 = Array.from({ length: 20 }, (_, i) => i + 1);
-      put('mh_beat_quest_story_v2', { v: 1, started: upTo20, cleared: upTo20 });
+      put('mh_beat_quest_open_story_v2', { v: 1, started: upTo20, cleared: upTo20 });
     });
     // 体験版は第2章を閉じている(BEAT_QUEST_TRIAL_LAST_CHAPTER)。この道具だけ全部の章を開ける
     await page.addInitScript(() => { window.__mhBeatQuestAllChapters = true; });
@@ -138,7 +138,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       for (let i = 0; i < 40 && !(await page.locator(`[data-event-story="${endId}"]`).count()); i++) await page.waitForTimeout(200);
       check(`⑦ 第${no - 20}話: 勝つと終わりのお話(${endId})`, await page.locator(`[data-event-story="${endId}"]`).count() === 1);
       await skipStory(); await page.waitForTimeout(500);
-      const p = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_beat_quest_story_v2') || 'null'));
+      const p = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_beat_quest_open_story_v2') || 'null'));
       check(`⑦ 第${no - 20}話: クリアの印が付く`, !!p && p.cleared.includes(no), JSON.stringify(p && p.cleared.slice(-3)));
     }
     // 章の締め(第10話の終わり)
@@ -147,7 +147,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     check('⑤ 第10話の終わりのお話(bq_ch3_ep10_end)が流れる', await page.locator('[data-event-story="bq_ch3_ep10_end"]').count() === 1);
     await page.waitForTimeout(1500); await shot(page, '5-ep10-end');
     await skip(); await page.waitForTimeout(800);
-    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_beat_quest_story_v2') || 'null'));
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_beat_quest_open_story_v2') || 'null'));
     check('⑥ 進み具合は同じキー(第2章までの印は残る)', !!saved && saved.v === 1 && Array.from({ length: 20 }, (_, i) => i + 1).every((n) => saved.cleared.includes(n)), JSON.stringify(saved));
     check('画面のエラーが無い', errors.length === 0, errors.slice(0, 3).join(' / '));
   } finally { await browser.close(); server.close(); }

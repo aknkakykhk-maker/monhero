@@ -11,7 +11,7 @@ const q = vm.runInNewContext([
   cut(src, 'const beatQuestSaveOne', '// 読む前に:'),
   '({beatQuestTrainDayKey,beatQuestTrainDailySpend,beatQuestTrainDailyLeft,beatQuestSaveKeys})',
 ].join('\n'));
-const key='mh_beat_quest_train_daily_v1';
+const key='mh_beat_quest_open_train_daily_v1';
 (async()=>{
   const initial=Date.parse('2026-12-18T03:59:59+09:00'), next=initial+1000;
   assert.equal(q.beatQuestTrainDayKey(initial),'2026-12-17');

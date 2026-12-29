@@ -9,8 +9,8 @@ const slice = (s,a,b) => { const i=s.indexOf(a), j=s.indexOf(b,i); assert(i>=0&&
 const ally = read('monster-hero/data/ally-monsters.js');
 const names = [...new Set(ally.match(/\b[A-Z][A-Z0-9_]*_(?:IMG|ICON|FACE_ICON|URL)\b/g)||[])];
 const keys = {
-  t:'mh_beat_quest_tavern_v2', p:'mh_beat_quest_party_v2', j:'mh_beat_quest_tavern_tx_v2', shared:'mh_beat_quest_tx_v2',
-  w:'mh_beat_quest_wield_v2', u:'mh_beat_quest_wield_sub_v2', b:'mh_beat_quest_weapons_v2', start:'mh_beat_quest_starter_v2',
+  t:'mh_beat_quest_open_tavern_v2', p:'mh_beat_quest_open_party_v2', j:'mh_beat_quest_open_tavern_tx_v2', shared:'mh_beat_quest_open_tx_v2',
+  w:'mh_beat_quest_open_wield_v2', u:'mh_beat_quest_open_wield_sub_v2', b:'mh_beat_quest_open_weapons_v2', start:'mh_beat_quest_open_starter_v2',
   own:'mh_masu_mons', rank:'mh_beat_quest_rank_v1', root:'mh_masmon_party_v1'
 };
 const json = x => JSON.parse(JSON.stringify(x));
@@ -34,7 +34,7 @@ const compile = [
       party:beatQuestNormalizeParty,key:beatQuestMemberKey,wp:beatQuestWeaponMake,save:beatQuestTavernSave,restore:beatQuestTavernRestore,
       legacy:beatQuestSaveKeys,mem:_memStore,io:beatQuestTavernStorage};`
 ].join('\n');
-const prog=new vm.Script('const BEAT_QUEST_STORY_EQUIP_KEY=\'mh_beat_quest_story_equip_v1\';const BEAT_QUEST_GEAR_BAG={subscribe(){},ready:async()=>({}),get:()=>null};\n'+compile);
+const prog=new vm.Script('const BEAT_QUEST_STORY_EQUIP_KEY=\'mh_beat_quest_open_story_equip_v1\';const BEAT_QUEST_GEAR_BAG={subscribe(){},ready:async()=>({}),get:()=>null};\n'+compile);
 function fresh(rows={},fault=null, hosted=false) {
   const physical = new Map(Object.entries(rows).map(([k,v])=>[k,JSON.stringify(v)]));
   const events=[], snaps=[];

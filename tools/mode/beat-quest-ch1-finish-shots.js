@@ -9,12 +9,12 @@ const OUT = path.resolve(argOf('--out', path.join(ROOT, 'tools', 'out', 'beat-qu
 const farm = fs.readFileSync(path.join(__dirname, 'beat-quest-farm-shots.js'), 'utf8'), at = farm.indexOf('const SEED ='), SEED = eval(`(${farm.slice(at + 12, farm.indexOf('\n};', at) + 2)})`); // 保存データの元は武器の撮り道具と同じ
 const MORE = () => {
   const put = (k, v) => localStorage.setItem(k, JSON.stringify(v)), all = [1, 2, 3, 4, 5, 6, 7, 8]; if (localStorage.getItem('fin-seeded')) return; put('fin-seeded', 1);
-  put('mh_beat_quest_story_v2', { v: 1, started: all, cleared: all }); put('mh_beat_quest_farm_v1', { v: 1, shard: 900, owed: [], mats: { stone: 60, skin: 30, grass: 60, note: 30, straw: 60, vane: 30, rock: 30 } });
-  const t = JSON.parse(localStorage.getItem('mh_beat_quest_tutorial_v2')); t.seen = t.seen.filter((x) => x !== 'drops'); put('mh_beat_quest_tutorial_v2', t);
-  const A = 'mh_beat_quest_weapons_v3', d = JSON.parse(localStorage.getItem(A)), it = (uid, form, rarity, o = {}) => ({ uid, form, rarity, tier: 1, plus: 0, dup: 0, ...o });
+  put('mh_beat_quest_open_story_v2', { v: 1, started: all, cleared: all }); put('mh_beat_quest_open_farm_v1', { v: 1, shard: 900, owed: [], mats: { stone: 60, skin: 30, grass: 60, note: 30, straw: 60, vane: 30, rock: 30 } });
+  const t = JSON.parse(localStorage.getItem('mh_beat_quest_open_tutorial_v2')); t.seen = t.seen.filter((x) => x !== 'drops'); put('mh_beat_quest_open_tutorial_v2', t);
+  const A = 'mh_beat_quest_open_weapons_v3', d = JSON.parse(localStorage.getItem(A)), it = (uid, form, rarity, o = {}) => ({ uid, form, rarity, tier: 1, plus: 0, dup: 0, ...o });
   d.items.push(it('u1', 'hammer', 'L', { uniq: 'u_hammer' }), it('f1', 'bell', 'R', { plus: 3 }), it('f2', 'bell', 'U')); put(A, d);
-  put('mh_beat_quest_wield_v3', { Mocchi: ['u1', 'a1', 'a2', 'a6'], Tiger: ['f1', 'f2', null, null] });
-  put('mh_beat_quest_train_intro_v1', true);
+  put('mh_beat_quest_open_wield_v3', { Mocchi: ['u1', 'a1', 'a2', 'a6'], Tiger: ['f1', 'f2', null, null] });
+  put('mh_beat_quest_open_train_intro_v1', true);
 };
 (async () => {
   let bad = 0; const must = (ok, text) => { if (!ok) bad++; console.log(`  ${ok ? 'OK' : 'NG'} [${W}x${H}] ${text}`); };
@@ -39,7 +39,7 @@ const MORE = () => {
     await wait('main.mh-home-scene', 60000); await closeAll(); await click('[data-home-fac="rhythm"]'); await wait('[data-rhythm-mode-hub]', 30000); await closeAll(); await click('[data-rhythm-mode-hub]'); await wait('[data-rhythm-hub]'); await closeAll(); await click('[data-rhythm-hub-quest]'); await wait('[data-beat-quest]'); await closeAll();
     if (ONLY.includes('craft')) {
       await click('[data-beat-quest-gear-open]'); await wait('[data-beat-quest-farm-open]'); await click('[data-beat-quest-farm-open]'); await wait('[data-beat-quest-grow-tab=craft]'); await click('[data-beat-quest-grow-tab=craft]'); await wait('[data-beat-quest-craft-make]:not([disabled])');
-      const A = 'mh_beat_quest_weapons_v3', F = 'mh_beat_quest_farm_v1', n0 = (await val(A)).items.length, s0 = (await val(F)).shard, tap = () => ev(() => { const b = document.querySelector('[data-beat-quest-craft-make]'); if (b.disabled) return false; b.click(); return true; });
+      const A = 'mh_beat_quest_open_weapons_v3', F = 'mh_beat_quest_open_farm_v1', n0 = (await val(A)).items.length, s0 = (await val(F)).shard, tap = () => ev(() => { const b = document.querySelector('[data-beat-quest-craft-make]'); if (b.disabled) return false; b.click(); return true; });
       await tap(); await tap(); await wait('[data-beat-quest-craft-made]'); const again = await tap(); await page.waitForTimeout(250); const late = await tap(); await shot('craft'); const n1 = (await val(A)).items.length, s1 = (await val(F)).shard;
       must(!again && !late && n1 === n0 + 1, `続けて4回押しても、できるのは1本(${n0} → ${n1}・かけら ${s0} → ${s1})`); await page.waitForTimeout(900); const ok = await tap(); await page.waitForTimeout(500); const n2 = (await val(A)).items.length, s2 = (await val(F)).shard;
       must(ok && n2 === n0 + 2 && s1 - s2 === s0 - s1, `少し待てば2本目を作れる・払いは同じ(${s1} → ${s2})`); await page.waitForTimeout(1300);
