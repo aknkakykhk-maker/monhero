@@ -59,7 +59,11 @@ const loops = async (browser, ids) => {
 };
 const flow = async (browser) => {
   const P = await open(browser, { v: 1, started: [1, 2, 3, 4], cleared: [1, 2, 3, 4] }), amb = () => P.ev(() => window.__amb), S = await P.ev(() => Object.fromEntries(Object.entries(BEAT_QUEST_STORY_SOUND).map(([k, v]) => [k, v.back])));
-  await toMap(P); must(await P.untilKey('bq_harmony_haven') === 'bq_harmony_haven', '② 入口は HARMONY HAVEN');
+  await toMap(P);
+  // 続きがある人には、入口の前に題の画面が1回出る。題の曲が流れ、「つづきから」で閉じると入口の曲へ戻る(題の画面そのものは beat-quest-title-sound-check.js)
+  await P.wait('[data-beat-quest-opening-go]:not([disabled])', 60000); const title = await P.ev(() => BQ_TITLE_BGM), t0 = await P.untilKey(title, 15000); must(t0 === title, `② 題の画面は題の曲(${t0})`);
+  await P.click('[data-beat-quest-opening-go]'); await P.page.waitForSelector('[data-beat-quest-opening]', { state: 'detached', timeout: 15000 });
+  const home = await P.untilKey('bq_harmony_haven'); must(home === 'bq_harmony_haven', `② 題を閉じた入口は HARMONY HAVEN(${home})`);
   await P.click('[data-rhythm-hub-story]'); await P.wait('[data-beat-quest-map]'); await P.closeAll();
   const k0 = await P.untilKey(null), a0 = await amb(); must(k0 === null && a0 === 'bqWind', `② 地図: まだの場所(第5話)は環境音だけ(曲 ${k0}・環境音 ${a0})`);
   await P.ev(() => beatQuestSetMapSpot(3, true)); must(await P.untilKey(S[3]) === S[3] && await amb() === 'none', `② 地図: クリアした場所(第3話)は戻った曲(${await P.key()})`); await P.ev(() => beatQuestSetMapSpot(5, false));
