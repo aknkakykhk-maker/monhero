@@ -267,6 +267,7 @@
 | codex-ci-wide-10 | コーデックス25 | claude/codex-ci-wide-10 | 227cc7a1bd5da1f0cfcf24754af8e8982f04952a | 2026-12-29 23:18 | 2026-12-29 23:25 | マージ済み | [#11299](https://github.com/aknkakykhk-maker/monhero/pull/11299) | 待機分の数え方も修正済み。送信終了・自動取り込みなし。クロードが中身を確認して main に入れた(09ca5507)。 |
 | success-meal-185 | コーデックス24 | claude/codex-success-meal-stuck | 9b9dc6db9d85821bb193b29334ee12773be86375 | 2026-12-29 23:50 | 2026-12-30 00:15 | マージ済み | [#11300](https://github.com/aknkakykhk-maker/monhero/pull/11300) | 全件成功、点検OK、マージ済み・本番確認中 main 61690a2cc261790f83f61f5b137d62528b4dc4a2 |
 | codex-1229-5 | コーデックス保存 | claude/codex-bq-slots-20261229 | f1c7ad60c635d7bebb0a1140e26a532d94d9b94a | 2026-12-29 14:38 | 2026-12-30 00:37 | 処理中 | [#11292](https://github.com/aknkakykhk-maker/monhero/pull/11292) | 送信前。現在のPRの先端 5ec6b3de2476ac042881a685000f8764040f973f。確認用。公開後の本流の検査まで。マージしない |
+| success-hourglass-20261230-0015-codex24 | コーデックス24 | claude/codex-success-hourglass | 34d6a41f0ca8bd884e75007a2b47e105f624f957 | 2026-12-30 00:39 | 2026-12-30 00:39 | 準備済み | 未作成 | 仕事188　砂時計の交換・再戦。社長直依頼でPR検査まで、マージ禁止 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
