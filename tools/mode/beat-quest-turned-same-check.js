@@ -18,7 +18,7 @@ const GROUPS = {
   hub2: [['ステータス', ['t:クエストへ', '[data-rhythm-hub-status]']]],
   hub3: [['遊び方', ['t:クエストへ', '[data-beat-quest-howto-open]'], 1, '[data-beat-quest-howto-open]']],
   look: [['名前の窓', ['t:クエストへ', '[data-rhythm-hub-masmon]', '[data-beat-quest-look-open=name]'], '[data-beat-quest-look-skip]', ['[data-rhythm-hub-masmon]', '[data-beat-quest-look-open=name]']], ['染める窓', ['[data-beat-quest-look-skip]', '[data-rhythm-hub-masmon]', '[data-beat-quest-look-open=dye]'], '[data-beat-quest-look-skip]', ['[data-rhythm-hub-masmon]', '[data-beat-quest-look-open=dye]']]],
-  lab: [['研究所', ['t:クエストへ', '[data-rhythm-hub-gear]']], ['防具を選ぶ', '[data-beat-quest-board-slot=armor]'], ['防具を替える', '[data-beat-quest-board-change]'], ['持ち物', ['[data-beat-quest-board-back]', '[data-beat-quest-gear-inv-open]']]],
+  lab: [['研究所', ['t:クエストへ', '[data-rhythm-hub-gear]']], ['持っていない防具の紙', '[data-beat-quest-board-slot=armor]'], /* 防具を1つも持っていない隊なので、選ぶ画面は開かない(2026-12-29)。選ぶ画面は下の board で見る */ ['持ち物', '[data-beat-quest-gear-inv-open]']],
   board: [['武器を選ぶ', ['t:クエストへ', '[data-rhythm-hub-gear]', '[data-beat-quest-board-change]']]],
   lab2: [['合体技の一覧', ['js:BEAT_QUEST_STORE.update((s)=>({combo:{...s.combo,found:[beatQuestComboShown()[0].id]}}))', 't:クエストへ', '[data-rhythm-hub-status]', '[data-beat-quest-combo-open]']]],
   lab3: [['育てる', ['t:クエストへ', '[data-rhythm-hub-gear]', '[data-beat-quest-farm-open]']]],

@@ -380,18 +380,18 @@ const beatQuestResetSave = async () => {
 //   出すのは「ビートクエストを試す」を入れた端末だけ。公開の印が真の版では、だれにも出さない。消すキーと消す関数は上の物のまま
 const beatQuestResetShown = () => BEAT_QUEST_RELEASE !== true && beatQuestPreviewOn();
 const BeatQuestResetButton = ({ label = '最初からやり直す' }) => {
-  const [ask, setAsk] = React.useState(false), [busy, setBusy] = React.useState(false);
+  const [ask, setAsk] = React.useState(false), [busy, setBusy] = React.useState(false), [part, setPart] = React.useState(false);
   if (!beatQuestResetShown()) return null;
   const run = async () => {
     if (busy) return; setBusy(true);
-    if (!(await beatQuestResetSave())) window.alert('一部を消せませんでした。読み込み直します');
+    if (!(await beatQuestResetSave())) { setPart(true); await new Promise((ok) => setTimeout(ok, 2500)); }
     try { window.location.reload(); } catch (_) { setBusy(false); }
   };
   return <><ViewCss>{CONTENT_VOLUME_CSS}</ViewCss><button type="button" className="mhcv-play" data-beat-quest-reset onClick={(e) => { e.stopPropagation(); setAsk(true); }}>{label}<small>試す人だけ</small></button>
     {ask && windowOnTop(
       <div className="mhcv ask" data-beat-quest-reset-ask role="dialog" aria-modal="true" aria-label="最初からやり直す" onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget && !busy) setAsk(false); }} onPointerDown={(e) => e.stopPropagation()}>
         <div className="mhcv-win"><h3>最初からやり直す</h3>
-          <p className="mhcv-ask" style={JA_WRAP_STYLE}>{jaWrap('ビートクエストだけを最初からにします。')}</p><p className="mhcv-ask" style={JA_WRAP_STYLE}>{jaWrap('モンヒロビートの記録や、ほかの遊びのデータは消えません。')}</p>
+          <p className="mhcv-ask" style={JA_WRAP_STYLE}>{jaWrap('ビートクエストだけを最初からにします。')}</p><p className="mhcv-ask" style={JA_WRAP_STYLE}>{jaWrap('モンヒロビートの記録や、ほかの遊びのデータは消えません。')}</p>{part ? <p className="mhcv-ask" role="alert" style={JA_WRAP_STYLE}>{jaWrap('一部を消せませんでした。読み込み直します。')}</p> : null}
           <div className="mhcv-foot2 yn"><button type="button" className="mhcv-play" data-beat-quest-reset-no disabled={busy} onClick={() => setAsk(false)}>やめる</button><button type="button" className="mhcv-go" data-beat-quest-reset-go disabled={busy} onClick={run}>最初からにする</button></div>
         </div>
       </div>)}</>;
