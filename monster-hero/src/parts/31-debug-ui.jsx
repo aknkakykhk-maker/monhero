@@ -103,7 +103,7 @@ const DEBUG_RHYTHM_TOOLS = [
   ['settings','演奏の光・サビ・曲の終わり'],
   ['settings','ノーツの描き方'],
   ['settings','スライドの帯の描き方'],
-  ['settings','床と空中の見た目'],
+  ['settings','床と空中の見た目（設定）','床と空中の見た目'],
   ['settings','叩いたときの光の粒'],
   ['settings','入力の記録'],
   ['settings','判定の文字の大きさの変わり方'],
@@ -124,31 +124,58 @@ const DEBUG_RHYTHM_TOOLS = [
   ['play','空中のタップと上フリックの見分け'],
   ['play','地上の判定の文字の置き場所'],
   ['play','HELL のお話と説明'],
-  ['play','ホームの試作'],
+  ['play','新しいホームを見る'],
   ['play','ビートダンジョン'],
   ['play','試作曲'],
+  ['play','SINGULARITY を試す','HELL のお話と説明'],
+  ['play','HELL を試す','HELL のお話と説明'],
+  ['play','ビートダンジョンのお話を見る','ビートダンジョン'],
+  ['settings','記録をクリア','性能計測'],
+  ['settings','装飾を全部元に戻す','性能計測'],
+  ['settings','いまの記録を見る','性能計測'],
+  ['settings','装飾を切って切り分ける','性能計測'],
   ['chart','譜面制作'],
   ['play','オプション'],
 ];
 const DEBUG_PLATE = 'min-h-[44px] rounded-xl border border-cyan-400/50 bg-cyan-950 px-3 py-2 text-sm font-black text-cyan-50 shadow-[0_3px_0_#0f172a] active:translate-y-0.5';
-const DebugMenuGroup = ({id, children}) => <div data-debug-group={id} style={{display:'contents'}}>{children}</div>;
+const DebugMenuGroup = ({id, title, children}) => <div data-debug-group={id} aria-label={title?.replace(/^\S+ /,'')} style={{display:'contents'}}>{children}</div>;
 
-function DebugTool({page, name, children, reset, order, aliases=''}) {
+function DebugTool({page, name, children, reset, order, aliases='', hint}) {
   const nav = React.useContext(DebugNavigation);
+  const [expanded,setExpanded] = useState(()=>!!hint && debugMenuOpenRead().includes(name));
   const visible = nav.page === page && !nav.query;
   return <div data-tool={name} data-location={page} data-aliases={aliases} hidden={!visible} style={{order}}>
-    {reset ? <div className="flex items-center justify-between gap-2 rounded-xl bg-slate-900 p-2">
+    {hint ? <div className="rounded-xl bg-slate-900 p-2">
+      <div className="flex items-center gap-2">
+        <button aria-expanded={expanded} className="flex-1 text-left font-bold" onClick={()=>{debugMenuOpenWrite(name,!expanded);setExpanded(!expanded);}}>{name} {expanded?'▴':'▾'}</button>
+        {React.cloneElement(children, {
+          'aria-label':name,
+          className:'rounded-xl px-4 font-black '+(children.props['aria-pressed']?'bg-lime-400 text-slate-950':'bg-slate-700 text-white'),
+        }, children.props['aria-pressed']?'入':'切')}
+      </div>
+      {expanded && <p className="text-slate-300">{hint}</p>}
+    </div> : reset ? <div className="flex items-center justify-between gap-2 rounded-xl bg-slate-900 p-2">
       <strong>{reset}</strong>
       {React.cloneElement(children, {className:DEBUG_PLATE+' shrink-0 border-rose-400 bg-rose-950', onClick:()=>nav.ask({reset, run:children.props.onClick})}, '最初からにする')}
     </div> : children}
   </div>;
 }
 
+function debugRhythmLinks() {
+  return [
+    ...DEBUG_RHYTHM_TOOLS,
+    ...(!rhythmDungeonV2Released() ? [['play','ダンジョンの違う遊びを見る','ビートダンジョン']] : []),
+    ...(!RHYTHM_DUNGEON_CODEX_RELEASE ? [['play','ダンジョンのハクスラの追加を見る','ビートダンジョン']] : []),
+    ...(!rhythmDungeonShortOn(Date.now()) ? [['play','ダンジョンの新しい階の数を見る','ビートダンジョン']] : []),
+    ...RHYTHM_PROTO_SONGS.map(song=>['play',[song.displayName,song.subtitle,song.songId].filter(Boolean).join(' '),song.songId]),
+  ];
+}
+
 function DebugMenuSearch({rootRef}) {
   const nav = React.useContext(DebugNavigation);
   const [matches,setMatches] = useState([]);
   React.useEffect(()=>{
-    const q = nav.query.trim().normalize('NFKC').toLowerCase();
+    const q = nav.query.trim().normalize('NFKC').replace(/モンビー/g,'モンヒロビート').toLowerCase();
     if (!q) { setMatches([]); return; }
     const rows = Array.from(rootRef.current.querySelectorAll('[data-tool]'), el=>el.dataset);
     setMatches(rows.filter(({tool,location,aliases})=>{
@@ -180,9 +207,8 @@ function DebugHub({historyRef,onBack,children,searchBox,onTrial,onQuest,onRhythm
   const update = ()=>refresh(n=>n+1);
   const search = value=>{current.query=value; update();};
   const go = (next,tool='')=>{
-    const link = DEBUG_RHYTHM_TOOLS.find(([,name])=>name===tool);
-    if (link) return onRhythm(...link);
-    if (next==='old') debugMenuOpenWrite('old',true);
+    const link = debugRhythmLinks().find(([,name])=>name===tool);
+    if (link) return onRhythm(link[0],link[2]||link[1]);
     stack.push({page:next,query:'',target:tool});
     update();
   };
@@ -190,7 +216,6 @@ function DebugHub({historyRef,onBack,children,searchBox,onTrial,onQuest,onRhythm
     if (confirm) return setConfirm(null);
     if (query) return search('');
     if (stack.length===1) return onBack();
-    if (page==='old') debugMenuOpenWrite('old',false);
     stack.pop(); update();
   };
   React.useLayoutEffect(()=>{
@@ -198,32 +223,36 @@ function DebugHub({historyRef,onBack,children,searchBox,onTrial,onQuest,onRhythm
     if (!root || query) return;
     root.scrollTop=0;
     const row=Array.from(root.querySelectorAll('[data-tool]')).find(el=>el.dataset.tool===target);
-    if (row) row.scrollIntoView({block:'center'});
+    if (!row) return;
+    row.dataset.found='';
+    root.scrollTop=row.getBoundingClientRect().top-root.getBoundingClientRect().top-8;
+    return ()=>{delete row.dataset.found;};
   },[page,query,target,rootRef]);
-  const active = DEBUG_TRIALS.filter(debugTrialRead);
+  const active = [...DEBUG_TRIALS,...debugOtherTrials()].filter(debugTrialRead);
   const toggle = (trial,on)=>{
     debugTrialWrite(trial,on);
-    debugTrialsMarkSeen(trial.id);
+    if (!trial.extra) debugTrialsMarkSeen(trial.id);
     onTrial(trial);
     update();
   };
-  const nav = {page,query,go,search,toggle,onQuest,onRhythm,ask:setConfirm};
+  const nav = {page,query,go,search,toggle,onQuest,ask:setConfirm};
   return <DebugNavigation.Provider value={nav}>
     <ViewCss>{`
       .mh-debug-hub {padding:var(--mh-sa-top,0px) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));font-size:14px}
       .mh-debug-hub [hidden]{display:none!important}
-      .mh-debug-hub :is(small,p,b,span,button,label,select,summary),[data-rhythm-debug-screen] :is(small,p,b,span,button,label,select,h3){font-size:max(13px,1em)}
-      .mh-debug-hub button,[data-rhythm-debug-screen] button{min-height:44px;min-width:44px}
+      .mh-debug-hub :is(small,p,b,span,button,label,select,summary){font-size:max(13px,1em)}
+      .mh-debug-hub button{min-height:44px;min-width:44px}
+      .mh-debug-hub .mh-debug-grid button{font-size:16px;line-height:1.35;padding:4px}
       .mh-debug-hub [data-tool]>button{width:100%}
       .mh-debug-hub [data-tool]:not([hidden]){flex-shrink:0}
-      .mh-debug-hub [data-tool="${target}"]{outline:2px solid #67e8f9;outline-offset:-2px;border-radius:12px}
+      .mh-debug-hub [data-tool][data-found]{outline:2px solid #67e8f9;outline-offset:-2px;border-radius:12px}
       .mh-debug-grid {grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
       @media (orientation:landscape) and (max-height:480px){.mh-debug-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
     `}</ViewCss>
     <div className="mh-debug-hub flex min-h-0 flex-1 flex-col gap-2 bg-slate-950 text-white">
       <header className="flex shrink-0 items-center gap-2">
-        <button aria-label="戻る" className="flex items-center justify-center rounded-xl bg-slate-800" onClick={back}><ArrowLeft size={20}/></button>
-        <h2 className="font-black">{DEBUG_PAGES[page]||'デバッグ設定'}</h2>
+        <button aria-label="戻る" className="flex items-center justify-center rounded-xl bg-slate-800 p-3" onClick={back}><ArrowLeft size={20}/></button>
+        <h2 className="font-black">{DEBUG_PAGES[page]||'DEBUG MENU'}</h2>
         {!page && <small className="ml-auto text-slate-300">用途ごとに畳んであります</small>}
       </header>
       {confirm ? <section role="dialog" aria-modal="true" className="overflow-auto rounded-2xl border border-rose-400 bg-slate-900 p-4">
@@ -242,10 +271,10 @@ function DebugHub({historyRef,onBack,children,searchBox,onTrial,onQuest,onRhythm
           <button className="shrink-0 rounded-xl bg-slate-800 font-bold text-lime-200" data-active-trials onClick={()=>go('active')}>いま入: {active.length}つ　›</button>
         </>}
         <div ref={rootRef} hidden={!page||!!query} className="mh-scroll flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pb-2">
-          {page==='active' && <button className={DEBUG_PLATE} disabled={!active.length} onClick={()=>active.forEach(t=>toggle(t,false))}>{active.length?'全部切にする':'入の試作はありません'}</button>}
+          {page==='active' && <button style={{order:2}} className={DEBUG_PLATE} disabled={!active.length} onClick={()=>active.forEach(t=>toggle(t,false))}>{active.length?'全部切にする':'入の試作はありません'}</button>}
           {children}
-          {DEBUG_RHYTHM_TOOLS.map(([tab,name])=><DebugTool key={name} page="rhythm" name={name} aliases={name==='HELL のお話と説明'?'説明だけ見る お話を見る':''}>
-            <button className={DEBUG_PLATE+' text-left'} onClick={()=>onRhythm(tab,name)}>{name}</button>
+          {debugRhythmLinks().map(([tab,name,destination])=><DebugTool key={name} page="rhythm" name={name} aliases={name==='HELL のお話と説明'?'説明だけ見る お話を見る':name==='新しいホームを見る'?'ホームの試作':''}>
+            <button className={DEBUG_PLATE+' text-left'} onClick={()=>onRhythm(tab,destination||name)}>{name}</button>
           </DebugTool>)}
           {page==='trials' && <button className={DEBUG_PLATE} onClick={()=>go('old')}>昔の試作　›</button>}
         </div>

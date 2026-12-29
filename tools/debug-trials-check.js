@@ -35,7 +35,7 @@ check('新しいキーが保存データの一覧に載っている', ['mh_debug
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res);
   });
   await new Promise((r) => server.listen(PORT, r));
-  const browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const browser = await playwright.chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' });
   try {
     if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
@@ -94,6 +94,50 @@ check('新しいキーが保存データの一覧に載っている', ['mh_debug
     await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /デバッグ設定/.test(b.textContent) && /確認待ちの試作/.test(b.textContent))?.click());
     await page.waitForTimeout(1000);
     check('設定の画面の入口からデバッグ設定が開く', await page.evaluate(() => !!document.querySelector('[data-debug-trials]')));
+    // 同じ入口で、画面の大きさ・試作が切の端末・検索の全件を確かめる。
+    const back = () => page.locator('.mh-debug-hub header button').click();
+    page.setDefaultTimeout(8000);
+    for (const [width,height] of [[390,844],[390,664],[375,553],[844,390],[320,568]]) {
+      await page.setViewportSize({width,height});
+      await page.waitForTimeout(350);
+      const fit = await page.locator('.mh-debug-hub button:visible').evaluateAll(buttons => buttons.every(b=>{
+        const r=b.getBoundingClientRect();
+        return r.height>=44 && r.width>=44 && r.left>=0 && r.right<=innerWidth+1 && r.top>=0 && r.bottom<=innerHeight+1 && b.scrollWidth<=b.clientWidth+1;
+      }));
+      check(width+'×'+height+'で全入口と戻るが収まる',fit && await page.locator('[data-category]:visible').count()===8);
+    }
+    await page.setViewportSize({width:390,height:844});
+    await page.locator('[data-category=quest]').click();
+    const preview = page.locator('[data-debug-trial="beat_quest_preview"] [role=switch]');
+    if (await preview.getAttribute('aria-checked')==='false') await preview.click();
+    await page.locator('[data-beat-quest-reset]').click();
+    check('3回以内で最初からにする確認に着く',await page.locator('[data-beat-quest-reset-go]').isVisible());
+    await page.locator('[data-beat-quest-reset-no]').click();
+    await back();
+    const search=page.locator('[data-debug-menu-search]');
+    const names=await page.locator('[data-tool]').evaluateAll(nodes=>nodes.map(n=>n.dataset.tool));
+    check('道具の重複・欠落がない',new Set(names).size===names.length && names.length>=110);
+    for(const name of names){
+      await search.fill(name);
+      await page.locator('[data-result='+JSON.stringify(name)+']').waitFor();
+    }
+    check('全ての名前で検索できる',true,names.length+'件');
+    for(const alias of ['初期化','リセット','消す','最初から','ビークエ','モンビー']){
+      await search.fill(alias);
+      const name=alias==='モンビー'?'座標校正':'ビートクエストを最初からにする';
+      await page.locator('[data-result='+JSON.stringify(name)+']').waitFor();
+    }
+    await page.locator('[data-result="座標校正"]').click();
+    await page.locator('[data-rhythm-debug-calibration]').waitFor();
+    check('検索からモンヒロビートの設定へ移動する',await page.locator('[data-rhythm-debug-calibration]').isVisible());
+    await page.locator('[data-rhythm-debug-screen] header button').first().click();
+    await page.locator('[data-result="座標校正"]').waitFor();
+    await back();
+    await page.locator('[data-active-trials]').click();
+    const records = () => page.evaluate(()=>Object.entries(localStorage).filter(([k])=>k.startsWith('mh_beat_quest_')&&!k.includes('preview')).sort());
+    const before=await records();
+    await page.getByRole('button',{name:'全部切にする'}).click();
+    check('全部切にしても記録は変わらない',JSON.stringify(before)===JSON.stringify(await records()) && !await page.locator('[data-debug-trial-on="1"]').count());
     check('実行時エラーが出ていない', errors.length === 0, errors.slice(0, 2).join(' / '));
   } catch (e) {
     check('最後まで確かめられた', false, String(e).slice(0, 200));

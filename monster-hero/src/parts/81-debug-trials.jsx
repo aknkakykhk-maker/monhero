@@ -141,16 +141,35 @@ const DEBUG_TRIAL_HINTS = {
   rhythm_floor3d_c3b:'案3の視点を寝かせ、押す位置も合わせます。',
   rhythm_floor3d_c3:'空中は光る板、スライドは半透明の光の帯にします。',
 };
+// 別画面の「試す」も同じ保存値を読む。既定の表示設定や計測スイッチは含めない。
+function debugOtherTrials() {
+  return [
+    ['HELL を試す',RHYTHM_HELL_PREVIEW_KEY],
+    ['SINGULARITY を試す',RHYTHM_SINGULARITY_PREVIEW_KEY],
+    ['新しいホームを見る',HOME_REFRESH_PREVIEW_KEY],
+    ['ビートダンジョン',RHYTHM_DUNGEON_PREVIEW_KEY],
+    ['ビートダンジョンのお話を見る',RHYTHM_DUNGEON_STORY_PREVIEW_KEY],
+    ['ダンジョンの違う遊びを見る',RHYTHM_DUNGEON_V2_PREVIEW_KEY],
+    ['ダンジョンのハクスラの追加を見る',RHYTHM_DUNGEON_HS_PREVIEW_KEY],
+    ['ダンジョンの新しい階の数を見る',RHYTHM_DUNGEON_SHORT_PREVIEW_KEY],
+  ].map(([title,key])=>({title,key,id:key,on:'1',extra:true}));
+}
 function DebugTrialsPanel() {
   const nav = React.useContext(DebugNavigation);
   const [hint,setHint] = useState('');
   const list = debugTrialsOrdered(debugTrialsSeen());
-  const preview = list.find(t=>t.id==='beat_quest_preview');
+  const preview = list.find(trial=>trial.id==='beat_quest_preview');
+  const canReset = trial => trial.id === 'beat_quest_preview' && typeof BeatQuestResetButton === 'function' && debugTrialRead(trial);
   const enabled = debugTrialRead(preview);
   const resetPage = nav.page==='reset';
   return <section data-debug-trials style={{display:'contents'}}>
     <DebugTool page="device" name="画面の高さを測る"><ScreenHeightPanel/></DebugTool>
     <DebugTool page="device" name="モンサクの試合の重さ">{typeof MsxBoutPerfPanel === 'function' && <MsxBoutPerfPanel/>}</DebugTool>
+    {nav.page==='active' && debugOtherTrials().filter(debugTrialRead).map(trial=>
+      <div className="flex items-center gap-2 rounded-xl bg-slate-900 p-2" key={trial.id}>
+        <strong className="flex-1">{trial.title}</strong>
+        <button className="rounded-xl bg-lime-400 px-4 font-bold text-slate-950" aria-label={trial.title} role="switch" aria-checked="true" onClick={()=>nav.toggle(trial,false)}>入</button>
+      </div>)}
     {list.map(trial=>{
       const on=debugTrialRead(trial), title=trial.title.replace(/^\S+ /,'');
       const page=trial===preview?'quest':trial.added<'2026-10-29'?'old':'trials';
@@ -175,7 +194,7 @@ function DebugTrialsPanel() {
     <div data-tool="ビートクエストを最初からにする" data-aliases="ビークエ やり直す" data-location="reset" hidden={!resetPage && nav.page!=='quest'} style={{order:-2}} className="rounded-xl border border-rose-400/60 bg-rose-950/50 p-2">
       <div className="flex items-center justify-between gap-2" data-debug-beat-quest-reset>
         <strong>ビートクエスト</strong>
-        {enabled && typeof BeatQuestResetButton==='function' ? <BeatQuestResetButton label="最初からにする"/> : <span>最初からにする</span>}
+        {canReset(preview) ? <BeatQuestResetButton label="最初からにする"/> : <span>最初からにする</span>}
       </div>
       <p className="mt-1 text-rose-100">{enabled?'隊・物語・装備など、ビートクエストの記録だけを消します。':'「ビートクエストを試す」を入にしてください。'}</p>
     </div>
