@@ -615,4 +615,6 @@
   // 武器の効果を遅らせる長さと、武器の表示が切の時に、カメラが追う体の道すじ
   const late = (n, path) => (LAG9[n] ? { brief: true, lag: LAG9[n], ...(BARE9[n] ? { lagBare: BARE9[n] } : {}), ...(path ? { trail: (S, q) => { const v = mochiAt(S, path, q); return { x: v.x, y: v.y, w: S.aw * Math.max(1.1, v.w * 1.15), h: S.ah * v.h }; } } : {}) } : {});
   for (const n of Object.keys(OWN).filter((k) => !k.startsWith('M・'))) { const R = { ...OWN[n], ...pull9(n), ...(RX9[n] ? { rxArm: RX9[n] } : {}), ...(CAM9[n] ? { camArm: CAM9[n] } : {}), ...(NUM9[n] ? { bqNum: NUM9[n] } : {}), ...(SE9[n] ? { seArm: SE9[n] } : {}), ...late(n, (BASE[n] || OWN[n]).path), p: [...arm9(n, OWN[n].p), veil(OWN[n].k)] }, r = OWN[`M・${n}`]; for (const sp of ['Mocchi', 'Mitarashi']) M[`bq:${sp}・${n}`] = R; if (r) M[`bq:Mocchi・${n}・丸`] = { ...r, ...(LAG9[n] ? { ...late(n, r.path), lag: MARU9[n] || LAG9[n], lagBare: 0 } : {}), p: [...r.p, veil(r.k, 90, 60, r.from)] }; /* 丸い形の版。武器の技(手に持つ)は、全身の版のまま。選ぶのは 39-beat-quest-bout.jsx の BEAT_QUEST_BOUT_MARU */ }
+  // 味方を助ける技(beat-quest-help-mocchi.js)が、同じ体と花を使う
+  BQ_FX_KIT.mocchi = { prep, self, doll, world, at, spr, petals, mixArm, COMA, TEX, FLORA, REST_L, REST_R, sky, boughs: OWN['枝垂ざくら'].boughs };
 })();
