@@ -60,13 +60,14 @@ const prog = new vm.Script([
   cut(quest, 'const BEAT_QUEST_TRAIN_SPOTS', '\nconst useBeatQuestTrainDailyLeft'), cut(part('39-beat-quest-auto-ui'), '// クエストバトルを始める。', '// ── 見た目 ──'), cut(part('39-beat-quest-gear-craft-ui'), 'const beatQuestGcBagOk', '\n// ── 画面'), cut(part('39-beat-quest-arm-insc-ui'), 'const beatQuestAiMoveGo', 'const beatQuestAiName'),
   `const beatQuestCut = (_opt, swap) => swap(), beatQuestCutHold = () => {}, beatQuestCutSeLoad = () => {}; /* 切り替えの演出(39-beat-quest-cut.jsx)は、渡された仕事をそのまま呼ぶ */ const beatQuestStoryLoad = async () => ({ cleared: [1,2,3,4,5,6,7,8,9,10], started: [] }), beatQuestStoryAt = (no) => ({ ch: { chapter: 1 }, ep: { no } }), beatQuestArmReachNote = (p) => p, beatQuestStoryBossOf = (no) => ({ kind: 'boss', id: 'b', sp: 'Golem', name: 'ボス', songId: 'x', hp: 900, atk: 1, speed: 50, lv: no }), beatQuestRankOn = () => false, beatQuestTurnAfter = () => {}, beatQuestAutoStop = () => {}, beatQuestSceneKey = (b) => \`\${b.run ? b.run.seed : ''}|\${b.run ? b.run.step : 0}|\${b.log.length}\`;`,
   cut(quest, 'const beatQuestStoryMark =', '// 物語の遠征を始める'), `this.Q = { ${NAMES.map((n) => `${n}: typeof ${n} === 'undefined' ? null : ${n}`).join(', ')} };`].join('\n;\n'));
-const NOW = Date.UTC(2026, 11, 24, 3), boot = (disk, fail = () => false, blind = () => false, locks = null) => { // fail … 書けない / blind … 読めない
+const NOW = Date.UTC(2026, 11, 24, 3), boot = (disk, fail = () => false, blind = () => false, locks = null, setup = null) => { // fail … 書けない / blind … 読めない
   const sets = [], ls = { get length() { return Object.keys(disk).length; }, key: (i) => Object.keys(disk)[i] || null, getItem: (k) => { if (blind(k)) throw new Error('読めない'); return Object.hasOwn(disk, k) ? disk[k] : null; }, setItem: (k, v) => { disk[k] = String(v); }, removeItem: (k) => { delete disk[k]; } };
   const stash = (k, raw) => { if (!fail(`mh_corrupt_${k}_v1`)) disk[`mh_corrupt_${k}_v1`] ??= raw; };
   const ctx = vm.createContext({ console, __mhBeatQuestFull: true, NOW, _memStore: {}, isStorageWriteBlocked: () => false, CORRUPT_STORE_PREFIX: 'mh_corrupt_', parseStoredOrStash: (k, r) => { try { return JSON.parse(r); } catch (e) { stash(k, r); throw e; } }, AbortController, setTimeout, clearTimeout, ...(locks ? { navigator: { locks } } : {}), stashCorruptStoreValue: stash, window: { localStorage: ls, dispatchEvent() {}, setTimeout, clearTimeout }, localStorage: ls, rhythmBuddyDayKey: (t) => new Date(t + 5 * 3600000).toISOString().slice(0, 10),
     storeGet: async (k, d) => { try { return JSON.parse(ls.getItem(k)) ?? d; } catch (_) { return d; } }, storeSet: async (k, v) => { sets.push(k); if (fail(k)) return false; disk[k] = JSON.stringify(v); return true; } });
+  if (setup) setup(ctx);
   // 時刻とくじを固定する(同じ事をすれば、いつも同じ中身になる)
-  vm.runInContext('{ let r = 7; Math.random = () => { r = (r * 16807) % 2147483647; return (r % 1e6) / 1e6; }; globalThis.WIN = () => { Math.random = () => 0; }; Date.now = () => NOW; }', ctx); prog.runInContext(ctx); return { ...ctx.Q, disk, sets, win: () => vm.runInContext('WIN()', ctx), S: () => ctx.Q.BEAT_QUEST_STORE.get() };
+  vm.runInContext('{ let r = 7; Math.random = () => { r = (r * 16807) % 2147483647; return (r % 1e6) / 1e6; }; globalThis.WIN = () => { Math.random = () => 0; }; Date.now = () => NOW; }', ctx); prog.runInContext(ctx); return { ctx, ...ctx.Q, disk, sets, win: () => vm.runInContext('WIN()', ctx), S: () => ctx.Q.BEAT_QUEST_STORE.get() };
 };
 const sort = (v) => (Array.isArray(v) ? v.map(sort) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sort(v[k])])) : v);
 // 開き直した時に見える中身の全部(まとめ書きの印と、袋の書き直しの印は比べない)
@@ -188,6 +189,7 @@ const guard = async () => {
 };
 const HOW = { 落ちる: 0, '1回だけ書けない': 0, ずっと書けない: 0 }, only = process.argv[2];
 (async () => {
+  if (!only || only === 'データ選び') await require('./lib/beat-quest-slots')({ boot, base, part, cut });
   const need = new Set(Object.values(CALLS).filter((v) => !v.startsWith('-'))); ok('表の「する事」には、どれも止まる位置の試しがある', [...need].filter((k) => !jobs[k])); let runs = 0, twice = 0, later = 0, row = 0;
   for (const [name, [go, pay, more, prep, noSeen]] of Object.entries(jobs)) {
     if (SEEN === !!noSeen) { SEEN = !noSeen; LOOKED.clear(); }

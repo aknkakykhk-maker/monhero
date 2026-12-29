@@ -27,6 +27,7 @@ const parseStoredOrStash = (key, raw) => {
 };
 const SAVE_NOT_READ = {}; // 「値が取れなかった」の目印。無いのか、読めないのかは saveReadState で分ける
 const storeGet = async (key, def, shared=false, inspectOnly=false) => {
+  if (!shared && typeof beatQuestSlotHandles === 'function' && !inspectOnly && beatQuestSlotHandles(key)) return beatQuestSlotRead(key, def);
   if (inspectOnly || shared || !(key in SAVE_MUST_READ) || _unreadableKeys.has(key) || typeof window === 'undefined' || !(hasWinStorage() || 'localStorage' in window)) return readStored(key, def, shared, inspectOnly);
   for (let again = false; ; again = true) {
     const value = await readStored(key, SAVE_NOT_READ);
@@ -327,6 +328,7 @@ const itemLogLeavesRoom = () => {
   finally { try { window.localStorage.removeItem(STORAGE_PROBE_KEY); } catch { /* ためし書きが残っても、次で上書きする */ } }
 };
 const storeSet = async (key, val, shared=false) => {
+  if (!shared && typeof beatQuestSlotHandles === 'function' && beatQuestSlotHandles(key)) return beatQuestSlotWrite(key, val);
   // メモリの控えにも書かない。ここへ残すと、プレビューを終えたあとも古い値が読めてしまう
   // (プレビュー中は「保存しないのが正しい」ので、失敗としては数えない)
   if (_storageWriteBlocked) return true;
