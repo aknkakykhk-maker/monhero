@@ -12,6 +12,7 @@
 //   ⑥ 触ってすぐ裏へ行き、5秒後に戻ってすぐ触っても、元気な出口を作り直さない・足あとを残さない
 //   ⑦ 効果音の出口を作り直して、起きる返事を待つ間に環境音を止めたら、起きたあとに鳴り出さない
 'use strict';
+require('../boot/first-tap').byHand(); // 扉の1回目は自分で押す。共通の部品が先に押すと「画面をタップ」がもう無く、60秒待って落ちる(2026-12-28。混んだ台でだけ、部品が先になっていた)
 const path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../..'), OVER = process.env.MH_CHECK_OVER ? path.resolve(process.env.MH_CHECK_OVER) : '';
 const fileOf = (rel) => [OVER, ROOT].filter(Boolean).map((d) => path.join(d, rel)).find((f, i, all) => fs.existsSync(f) || i === all.length - 1);
@@ -35,6 +36,8 @@ const init = ([form, who]) => {
   A.resume = function () { return T.bad.has(this) && form !== 'running' ? new Promise(() => {}) : resume.call(this); };
   for (const P of [AudioBufferSourceNode.prototype, OscillatorNode.prototype]) { const o = P.start; P.start = function (...a) { T.starts.push({ bad: T.bad.has(this.context), song: !!this.buffer && this.buffer.duration > 5 }); return o.apply(this, a); }; }
 };
+// 画面は1枚ずつ開く。5枚を同時に起こすと、その間ずっと台が詰まり、先に開いた画面の「裏から戻って0.2秒後」などの間合いが崩れる(2026-12-28)。開いた後の操作は、今までどおり同時に進める
+let gate = Promise.resolve(); const oneByOne = (f) => { const p = gate.then(f); gate = p.catch(() => {}); return p; };
 const run = async (browser, name, form, who, look, more) => {
   const c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, userAgent: IPHONE }), sb = createFakeSupabase();
   try {
@@ -46,8 +49,8 @@ const run = async (browser, name, form, who, look, more) => {
     });
     await c.addInitScript(init, [form, who]); await c.addInitScript(require('../boot/quiet-boot-seed').eventStorySeed());
     const p = await c.newPage(), errors = []; p.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
-    await p.goto('https://sky.test/monster-hero/index.html', { waitUntil: 'load', timeout: 60000 });
-    await p.waitForSelector('.bd-tap', { timeout: 60000 }); await p.waitForTimeout(1500); await p.touchscreen.tap(195, 300);
+    await oneByOne(async () => { await p.goto('https://sky.test/monster-hero/index.html', { waitUntil: 'load', timeout: 60000 }); await p.waitForSelector('.bd-tap', { timeout: 60000 }); });
+    await p.waitForTimeout(1500); await p.touchscreen.tap(195, 300);
     await p.waitForTimeout(1800); await p.locator('.bd-start').tap({ timeout: 20000 }); await p.waitForSelector('[data-home-fac="rhythm"]', { timeout: 40000 }); await p.waitForTimeout(1500);
     // ホームで、何も無い所を2回と、ボタンを1回押す
     for (let i = 0; i < 2; i++) { await p.touchscreen.tap(195, 20); await p.waitForTimeout(1500); }
