@@ -23,15 +23,18 @@ ok('武器20種の全部に役割が1つずつある', forms.length === 20 && sa
   const G = Z.BEAT_QUEST_ARM_GROW; ok('武器の育ちの数字が、バランスの表と同じ', same(G.rarity, N.rarity) && G.plus === T.plus && G.tier === N.tier && G.dup === T.dup);
   // 自分の技が強いままだと、武器を持たない隊の方が早くなる(60%で同じ速さだった・r1223-404)
   ok('空いた枠を埋める自分の技は、武器の技より弱い', Object.entries(N.own).every(([k, v]) => Z.BEAT_QUEST_ARM_RULE[k] === v) && /st\.armed \? BEAT_QUEST_ARM_RULE\.ownLift : 0\.5/.test(read(P + '39-beat-quest-turn.jsx')) && /t\.from !== 'arm' && !t\.own \? BEAT_QUEST_ARM_RULE\.ownPower : 1/.test(read(P + '39-beat-quest-turn.jsx')));
-  // 武器とそろえた元の技(社長 r1226-268): どの子も、攻める武器のどれよりも威力が低く、ランク2以上の武器のどれよりもガッツが軽い(低いランクの方が重い、を作らない)
+  // 武器とそろえた元の技(社長 r1226-268・重さは子の持ち味で変える r1226-429): ランク2以上の攻める武器の威力を超えず、ガッツは軽い。ランク1の武器より重くてよいが、「軽くて強い」で上回らない
   const atk = forms.filter((f) => !['stick', 'bell', 'flute', 'fan', 'tome', 'baton'].includes(f)), hi = Math.min(...forms.filter((f) => roles[f].rank >= 2).map((f) => roles[f].guts));
-  ok('武器とそろえた元の技は、攻める武器より威力が低く、ランク2以上の武器よりガッツが軽い', Object.entries(Z.BEAT_QUEST_ARM_OWN).every(([sp, L]) => Object.values(L).every(({ power: pw, guts: g }) => pw < Math.min(...atk.map((f) => Z.beatQuestArmRoleOf(f, sp).power)) && g < hi)));
-  // 自分の技の能力は技ごとに決める(社長 r1226-427)。どの子も「効果なし・威力が高い」と「効果付き・少し弱い」が1つずつ・同じガッツ・一言の数字と型の説明が食い違わない
-  { const FXK = ['stagger', 'crit', 'atkDown'], bad = []; for (const [sp, L] of Object.entries(Z.BEAT_QUEST_ARM_OWN)) { const l = Object.values(L), plain = l.filter((r) => !FXK.some((k) => r[k])), fx = l.filter((r) => FXK.some((k) => r[k]));
-      if (l.length !== 2 || plain.length !== 1 || fx.length !== 1 || !(plain[0].power > fx[0].power) || plain[0].guts !== fx[0].guts || Math.round(plain[0].power * 0.9) !== plain[0].guts) bad.push(`${sp} の2つの釣り合い`);
-      if (!/^効果なし/.test(plain[0].say) || !fx.every((r) => { const k = FXK.find((x) => r[x]); return Object.keys(r).filter((x) => !['power', 'guts', 'say', 'turns', k].includes(x)).length === 0 && r.say.includes(String(k === 'crit' ? r[k] : Math.round(r[k] * 100))) && (k === 'atkDown') === (r.turns > 0); })) bad.push(`${sp} の一言`);
+  ok('武器とそろえた元の技は、ランク2以上の攻める武器の威力を超えずガッツも軽く、ランク1の攻める武器を「同じか軽いガッツで強い」で上回らない', Object.entries(Z.BEAT_QUEST_ARM_OWN).every(([sp, L]) => Object.values(L).every(({ power: pw, guts: g }) => g < hi && atk.every((f) => { const R = Z.beatQuestArmRoleOf(f, sp); return R.rank >= 2 ? pw <= R.power : pw < R.power || g > R.guts; }))));
+  // 自分の技の能力は技ごとに決める(社長 r1226-427・429)。どの子も「効果なし」と「効果付き」が1つずつ・物差し(ガッツ = 威力 × 0.9 + 効果の分)から離れない・一言の数字が本当の効果と同じ
+  { const FXK = ['stagger', 'crit', 'atkDown'], bad = [], own = Object.fromEntries(Object.values(Z.BEAT_QUEST_ARM_OWN).flatMap((L) => Object.entries(L))), worth = (r) => (r.stagger || 0) * 7 + (r.atkDown || 0) * (r.turns || 0) * 7 + r.power * 0.9 * (r.crit || 0) * 0.003;
+    for (const [sp, L] of Object.entries(Z.BEAT_QUEST_ARM_OWN)) { const l = Object.values(L), plain = l.filter((r) => !FXK.some((k) => r[k])), fx = l.filter((r) => FXK.some((k) => r[k]));
+      if (l.length !== 2 || plain.length !== 1 || fx.length !== 1 || plain[0].guts === fx[0].guts) bad.push(`${sp} の2つの使い分け`);
+      for (const r of l) if (Math.abs(r.guts - r.power * 0.9 - worth(r)) > 1.1) bad.push(`${sp} ${r.say} が物差しから離れている`);
+      if (plain[0].say !== '効果なし' || !fx.every((r) => { const k = FXK.find((x) => r[x]); return Object.keys(r).filter((x) => !['power', 'guts', 'say', 'turns', k].includes(x)).length === 0 && r.say.includes(String(k === 'crit' ? r[k] : Math.round(r[k] * 100))) && (k === 'atkDown') === (r.turns > 0); })) bad.push(`${sp} の一言`);
       for (const [id, r] of Object.entries(L)) { const t = Z.beatQuestArmOwnTech(sp, { id, name: id, habit: 'heavy', power: 1, guts: 1 }); if (Z.beatQuestTechRole(t) !== r || t.say !== r.say) bad.push(`${sp} ${id} が武器の技と同じ仕組みでない`); if (!Z.beatQuestArmLikeId(id)) bad.push(`${id} の記録の名前`); } }
-    ok('自分の技は、効果なしと効果付きが1つずつ・同じガッツ・一言が本当の効果と同じ', !bad.length && /t\.from === 'arm' \|\| t\.own\) return \[\]/.test(read(P + '39-beat-quest-turn.jsx')), bad.join()); }
+    const all = Object.values(own); if (Math.max(...all.map((r) => r.power)) !== own['sk-0386'].power || Math.min(...all.map((r) => r.guts)) !== own['sk-0462'].guts) bad.push('かみつきが1番強く、しっぽアタックが1番軽い');
+    ok('自分の技は、効果なしと効果付きが1つずつ・物差しどおり・一言が本当の効果と同じ・子の持ち味が出ている', !bad.length && /t\.from === 'arm' \|\| t\.own\) return \[\]/.test(read(P + '39-beat-quest-turn.jsx')), bad.join()); }
   // 1体ごとの違い(社長 r1226-272): 武器の役割はそのまま。ランクとガッツは変えない・書ける項目だけ・数字を変えたら一言も変える
   const SAY = ['first', 'regen', 'defDown', 'vsDefDown', 'defUp', 'cover', 'spendBuff', 'heal', 'stagger', 'atkDown', 'spendWeak', 'teamGuts'], odd = [];
   for (const [sp, L] of Object.entries(Z.BEAT_QUEST_ARM_SP)) for (const [f, x] of Object.entries(L)) { if (!roles[f] || 'rank' in x || 'guts' in x) odd.push(`${sp}.${f}`); for (const k of Object.keys(x)) if (!(k in (roles[f] || {})) && k !== 'teamGuts') odd.push(`${sp}.${f}.${k}`); const say = Z.beatQuestArmRoleOf(f, sp).say; for (const k of SAY) if (k in x && !say.includes(String(k === 'teamGuts' ? x[k] : Math.round(x[k] * 100)))) odd.push(`${sp}.${f} の一言に ${k} が無い`); if ([...say].length > 20) odd.push(`${sp}.${f} の一言が長い`); }

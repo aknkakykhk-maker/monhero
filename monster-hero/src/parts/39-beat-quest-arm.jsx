@@ -131,22 +131,23 @@ const beatQuestArmLineRoll = (form, rnd = Math.random) => { const n = Object.has
 // 系統の働きのひとこと(「かばう」など)。持つ子を決めていない一覧に出す
 const beatQuestArmLineSay = (w) => { const L = w && Object.hasOwn(BEAT_QUEST_ARM_LINE_KIND, w.form) ? BEAT_QUEST_ARM_LINE_KIND[w.form].split('|') : []; return L[(Number(w && w.line) || 1) - 1] || L[0] || ''; };
 // 空いた枠を埋める自分の技(その子の元の技)。技に合う能力を1つずつ決めて持たせる(社長 r1226-427「技にあった能力に・全てに効果つけなくてもいい・強さのベースは消費ガッツとの比較」)
-//   ガッツ = 威力 × 0.9 + 効果の分。同じガッツで「効果なし・威力が高い」と「効果付き・少し弱い」を1つずつ
+//   ガッツ = 威力 × 0.9 + 効果の分。どの子も「効果なし」と「効果付き」を1つずつ。重さは子の持ち味で変える(社長 r1226-429)
+//   ライガー … 攻め(重いかみつき・軽いひっかき)/ モッチー … ねばり(重いもちきで敵を止める)/ スエゾー … 小技(いちばん軽いしっぽアタック)
 //   効果の書き方・効き方・説明の文は、武器の技(BEAT_QUEST_ARM_ROLES)と同じ。名前の規則(beatQuestTechFxIds)と型の上乗せ(重撃・クリティカル・省エネ)は使わない
 //   ここに無い子は、下の ownPower・ownLift で弱めた前の形のまま。敵が使う同じ名前の技にも効かない(39-beat-quest-foe-set.jsx)
-const BEAT_QUEST_ARM_PLAIN_SAY = '効果なし・威力が高い';
+const BEAT_QUEST_ARM_PLAIN_SAY = '効果なし';
 const BEAT_QUEST_ARM_OWN = Object.freeze({
   Mocchi: Object.freeze({
-    'sk-0402': Object.freeze({ power: 12, guts: 11, say: BEAT_QUEST_ARM_PLAIN_SAY }), // もんた
-    'sk-0401': Object.freeze({ power: 10, guts: 11, stagger: 0.3, say: '敵の次の技を −30%' }), // もちき
+    'sk-0402': Object.freeze({ power: 11, guts: 10, say: BEAT_QUEST_ARM_PLAIN_SAY }), // もんた
+    'sk-0401': Object.freeze({ power: 13, guts: 14, stagger: 0.4, say: '敵の次の技を −40%' }), // もちき
   }),
   Tiger: Object.freeze({
-    'sk-0386': Object.freeze({ power: 12, guts: 11, say: BEAT_QUEST_ARM_PLAIN_SAY }), // かみつき
-    'sk-0385': Object.freeze({ power: 11, guts: 11, crit: 25, say: 'クリティカル率 +25' }), // ひっかき
+    'sk-0386': Object.freeze({ power: 16, guts: 15, say: BEAT_QUEST_ARM_PLAIN_SAY }), // かみつき
+    'sk-0385': Object.freeze({ power: 8, guts: 8, crit: 25, say: 'クリティカル率 +25' }), // ひっかき
   }),
   Suezo: Object.freeze({
-    'sk-0462': Object.freeze({ power: 12, guts: 11, say: BEAT_QUEST_ARM_PLAIN_SAY }), // しっぽアタック
-    'sk-0461': Object.freeze({ power: 10, guts: 11, atkDown: 0.15, turns: 2, say: '敵の攻撃 −15%' }), // ツバはき
+    'sk-0462': Object.freeze({ power: 8, guts: 7, say: BEAT_QUEST_ARM_PLAIN_SAY }), // しっぽアタック
+    'sk-0461': Object.freeze({ power: 11, guts: 12, atkDown: 0.15, turns: 3, say: '敵の攻撃 −15%' }), // ツバはき
   }),
 });
 // own … その技の役割(武器の役割の1行と同じ形)。これが付いた技は、武器の技と同じ計算・同じ説明で動く

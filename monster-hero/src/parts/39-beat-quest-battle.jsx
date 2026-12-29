@@ -1361,6 +1361,7 @@ const BEAT_QUEST_CAMP_CSS = `
 .bqv-camp .bqv-wide .bqv-mem .r1 b.long{font-size:12px}
 .bqv-camp .bqv-tech .mhqb-fxs{overflow:visible}
 .bqv-camp .bqv-tech .mhqb-fxs[data-beat-quest-tech-say]{min-width:0;margin-left:0!important}.bqv-camp .bqv-tech [data-beat-quest-tech-say] .mhqb-fxc{flex:0 1 auto;min-width:0;white-space:normal;word-break:auto-phrase;line-height:1.2;text-align:left}
+@media (max-width:345px){.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech:has(>[data-beat-quest-tech-say]):has(>[data-beat-quest-tech-say]){min-height:52px;gap:0 4px;padding-block:5px}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech:has(>[data-beat-quest-tech-say]) :is(b,.bqp-nums){line-height:1.05}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech .mhqb-fxs[data-beat-quest-tech-say]{margin-top:-1px}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech [data-beat-quest-tech-say] .mhqb-fxc{line-height:1.05}}
 @container bqcamp (max-width:425px) and (max-height:675px){
  .bqv-camp .bqv-scroll>.bqv-R{flex:1 1 0;min-height:0}
  .bqv-camp .bqv-foe{min-height:168px;grid-template-columns:minmax(0,49fr) minmax(0,51fr)}
@@ -2777,7 +2778,7 @@ const BeatQuestBattleEffect = ({ info, b }) => {
         return <li key={e.id}><b>{e.name}：{!weak ? `${value}${e.u}` : '相性1段'}{turns ? `・${turns}${unit}` : '・その場のみ'}</b><span>対象：{target}。{desc}。{long > turns ? ` 成績${pct(R.longAt)}以上では${long}${unit}。` : ''}</span></li>;
       })}</ul>
       {fx.some((e) => (e.turns || e.id === 'elWeak') && !BEAT_QUEST_FX_BY_FOE_TURN.includes(e.id) && !(isBoss && e.id === 'slow')) ? <p>1ラウンドは、全員の番がひと回りするまでです。</p> : null}
-    </> : t.own && !beatQuestArmRows(b, m, t).length ? <p>{t.say}。</p> : t.from === 'arm' || t.own ? <><p><b>{forAlly ? '効果' : '追加効果'}</b></p><ul data-beat-quest-arm-rows={t.form || t.id}>{beatQuestArmRows(b, m, t).map((e) => (e.at
+    </> : t.own && !beatQuestArmRows(b, m, t).length ? <p>{t.say}。</p> : t.from === 'arm' || t.own ? <><p><b>{forAlly ? '効果' : '追加効果'}</b>：{beatQuestArmSayNow({ st: b, m }, t)}</p><ul data-beat-quest-arm-rows={t.form || t.id}>{beatQuestArmRows(b, m, t).map((e) => (e.at
       ? <li key={e.id}><b>{e.name}：<span style={{ display: 'inline-block', margin: 0, font: 'inherit', color: 'inherit' }}>{e.who ? `${e.who} ` : ''}{e.at[1].s}{e.at[1].turns ? `・${e.at[1].turns}ラウンド` : ''}</span></b><span>{e.at.map((x, k) => <span key={x.rate} style={{ display: 'inline-block', marginRight: 8 }}>{x.rate ? `成績${pct(x.rate)}以上` : `${pct(e.at[k - 1].rate)}未満`} {x.s}{x.turns !== e.at[1].turns ? `・${x.turns}ラウンド` : ''}</span>)}</span></li>
       : <li key={e.id}><b>{e.text}</b></li>))}</ul></> : <p>追加効果なし。</p>}
   </>;
