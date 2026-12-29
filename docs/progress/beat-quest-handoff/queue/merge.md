@@ -266,7 +266,7 @@
 | codex-life-sleep-20261229 | コーデックス寝姿 | claude/codex-life-sleep-20261229 | 101d713cea2bdcf8bf3bc5946d487355a2a61112 | 2026-12-29 18:56 | 2026-12-29 20:22 | 保留 | [#11296](https://github.com/aknkakykhk-maker/monhero/pull/11296) | 社長の最新指示で体験版の公開完了の連絡までマージ保留。下書き。検査後はPR本文に引き継ぎを残して停止。 |
 | codex-1229-7 | コーデックス氷華 | claude/codex-hyouka-20261229 | 0a38bf07bd40c8291612c4e9aba6810d4d9b26a4 | 2026-12-29 18:10 | 2026-12-29 22:00 | 保留 | [#11297](https://github.com/aknkakykhk-maker/monhero/pull/11297) | 社長から再開の連絡があるまで取り込み禁止。検査と引き継ぎのみ |
 | codex-ci-wide-10 | コーデックス25 | claude/codex-ci-wide-10 | 227cc7a1bd5da1f0cfcf24754af8e8982f04952a | 2026-12-29 23:18 | 2026-12-29 23:25 | マージ済み | [#11299](https://github.com/aknkakykhk-maker/monhero/pull/11299) | 待機分の数え方も修正済み。送信終了・自動取り込みなし。クロードが中身を確認して main に入れた(09ca5507)。 |
-| success-meal-185 | コーデックス24 | claude/codex-success-meal-stuck | cdb8727a1d6ba5ed25b728f18c5305ef39086780 | 2026-12-29 23:50 | 2026-12-29 23:50 | 処理中 | 未作成 | 点検済みのごはん修正・#11299を取り込み |
+| success-meal-185 | コーデックス24 | claude/codex-success-meal-stuck | 9b9dc6db9d85821bb193b29334ee12773be86375 | 2026-12-29 23:50 | 2026-12-29 23:52 | 処理中 | 未作成 | 点検OK・#11299の検査道具のみ取り込み、ゲーム差分なし |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
