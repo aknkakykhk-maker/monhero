@@ -28,7 +28,7 @@
   //   wordUp … 縦画面で、字をさらに上げる高さ(背に対して)。高く跳ぶ技で、顔に重ねない
   //   near(c, o, k, i, V, q) … 仲間(i は1から)のすぐ手前・技を出す子より奥。出す子の顔や体にかぶせたくない物を描く
   // 復活する仲間も、光が届くまでは体・影・武器を出さない。
-  const team = (D) => (x, { short }) => {
+  const team = (D) => (x, { short, textTop = 96 }) => {
     K = beatQuestAuraKit; beatQuestAuraTex(); const ids = x.aura.ids, words = ids.map((id) => [id, beatQuestAuraWord(id)]).filter(([, w]) => w), risen = x.risen;
     const who = (V) => [V.sd, ...V.mates], qOf = (V) => V.show.at(V.t), each = (V, f) => { const q = qOf(V); who(V).forEach((id, i) => f({ ...V.at(id), id }, q - D.reach[i], i, q)); };
     const flat = (c, o, f) => { c.save(); c.translate(o.x, o.y + 3); c.scale(1, 0.32); f(); c.restore(); };
@@ -44,10 +44,25 @@
       front(c, V) {
         each(V, (o, k, i, q) => { if (D.front) D.front(c, o, k, i, V, q); }); if (D.over) D.over(c, V, qOf(V));
         // 効果の字: 横は、味方と敵のあいだの地面の近く(下の端は、ライフの札が出る)。縦は、味方の頭の上。2つある時は縦にならべる
-        const q = qOf(V), t0 = D.word == null ? Math.max(...who(V).map((_, i) => D.reach[i])) + 60 : D.word, wide = V.W > V.H; if (q < t0 || !words.length) return; const A = who(V).map((m) => V.at(m)), see = K.seen(V.W, V.H, V.eye, 8, -5), foe = V.at(V.od), big = Math.max(...words.map(([, w]) => T[w][0] / T[w][1])), l = Math.max(...A.map((o) => o.x - (o.p.x || 0) + o.w * 0.5)) + 6, r9 = foe.x - foe.w * 0.5 - 4, rh = wide ? Math.max(22, Math.min(40, (r9 - l) / big)) : Math.min(40, V.W * 0.5 / big), up9 = (D.wordUp || 0) * V.at(V.sd).h;
-        // 横は字が最初に膨らむ分も敵の手前に収める。縦で跳び上がるのは手前の1体だけ。
-        const from = 1.35, X = wide ? Math.min((l + r9) / 2, r9 - big * rh * from / 2) : A.reduce((s, o) => s + o.x - (o.p.x || 0), 0) / A.length, Y = wide ? V.G - rh * 0.9 : Math.min(...A.map((o, i) => o.y - o.h * (risen ? 1.36 : 1.12) - (i ? 0 : up9))) - rh * 0.6;
-        words.forEach(([id, w], n) => K.word(c, id, X, Y - (words.length - 1 - n) * rh * 1.02, rh, q - t0 - n * 60, D.end - t0, see, { from, up: 0 }));
+        const q = qOf(V), t0 = D.word == null ? Math.max(...who(V).map((_, i) => D.reach[i])) + 60 : D.word;
+        if (q < t0 || !words.length) return;
+        const A = who(V).map((m) => V.at(m)), see = K.seen(V.W, V.H, V.eye, 8, -5);
+        const big = Math.max(...words.map(([, w]) => T[w][0] / T[w][1])), from = 1.35, rows = (words.length - 1) * 1.02;
+        let X, Y, rh;
+        if (V.W > V.H) {
+          // 横は字が最初に膨らむ分も敵の手前に収める。
+          const foe = V.at(V.od), l = Math.max(...A.map((o) => o.x - (o.p.x || 0) + o.w * 0.5)) + 6, r = foe.x - foe.w * 0.5 - 4;
+          rh = Math.max(22, Math.min(40, (r - l) / big));
+          X = Math.min((l + r) / 2, r - big * rh * from / 2); Y = V.G - rh * 0.9;
+        } else {
+          // 縦は跳び上がる高さと、上の端の余白を引く。最初の1コマから敵のライフと重ねない。
+          const head = Math.min(...A.map((o, i) => o.y - o.h * ((risen ? 1.36 : 1.12) + (i ? 0 : D.wordUp || 0))));
+          const above = rows + from / 2;
+          rh = Math.max(20, Math.min(40, V.W * 0.5 / big, (head - textTop) / (0.6 + above)));
+          X = A.reduce((s, o) => s + o.x - (o.p.x || 0), 0) / A.length;
+          Y = Math.max(textTop + rh * above, head - rh * 0.6);
+        }
+        words.forEach(([id], n) => K.word(c, id, X, Y - (words.length - 1 - n) * rh * 1.02, rh, q - t0 - n * 60, D.end - t0, see, { from, up: 0 }));
       },
     };
   };

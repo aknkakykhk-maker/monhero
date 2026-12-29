@@ -80,6 +80,13 @@ seen.key = c.key(guard);
 const shown = c.rows(guard, foe);
 ok('防いで回復した後に同じ数字を二度出さず、倒れたままの仲間を被弾に含めない', pending.every((r, i) => r.pre === foe.p0[i])
   && shown.every((r, i) => r.pre === r.from && r.from === foe.h0[i] && r.to === foe.h1[i] && r.on === (i !== 0)));
+// 舞台を使わない時の構えでも、攻撃の音を鳴らさない。回復の時はライフの変化に合わせる。
+vm.runInContext(battle.slice(battle.indexOf('const beatQuestSceneSe ='), battle.indexOf('const BeatQuestSceneArt =')) + '\nthis.sceneSe = beatQuestSceneSe;', c);
+ok('軽い表示の音も味方用で、構えの頂点に1回だけ鳴る', [true, false].every((beforeFoe) => [true, false].every((gain) => {
+  const se = c.sceneSe({ k: 'ally', help: true, beforeFoe, h0: [20], h1: [gain ? 40 : 20] });
+  return se.length === 1 && se[0].at === (beforeFoe ? 330 : 1350) && se[0].src === (gain ? 'audio/se-cb-heal.mp3' : 'audio/se-mb-p-bell.mp3')
+    && fs.existsSync(path.join(R, 'monster-hero', se[0].src));
+})));
 // 時計と表示先だけを置き換え、実際のライフの処理で時刻・最後の値・途中で飛ばす場合を調べる。
 const timing = (skip) => {
   const b = c.view(prep(helps[0])), jobs = [], bars = [], signs = [], values = [];
@@ -111,13 +118,13 @@ ok('回復の途中で連打しても、動きも続きの数字も残らない'
 const aura = rd('src/parts/39-beat-quest-aura.jsx'), start = aura.indexOf('const beatQuestAuraPlace =');
 vm.runInContext(`${aura.slice(start, aura.indexOf('\n};', start) + 3)}
 ${cut('const beatQuestBoutPlace =', '// 全体攻撃: 左に3体')}this.place = beatQuestBoutPlace;`, c);
-const screens = [[844, 390], [568, 320], [390, 664], [375, 553], [844, 390, 47, 21], [390, 664, 0, 34]];
-const room = screens.every(([W, H, edge = 0, bottom = 0]) => {
+const screens = [[844, 390], [568, 320], [390, 664], [375, 553], [844, 390, 47, 21], [390, 664, 0, 34, 44], [375, 553, 0, 34, 44]];
+const room = screens.every(([W, H, edge = 0, bottom = 0, top = 0]) => {
   const g = { team: true, help: true, spin: true, A: { w: 90, h: 140 }, B: { w: 170, h: 200 }, M: [{ w: 160, h: 125 }, { w: 110, h: 130 }] };
-  const p = c.place(W, H, g, true, true, { left: edge, right: edge, bottom });
+  const p = c.place(W, H, g, true, true, { left: edge, right: edge, bottom, textTop: 96 + top });
   return p.G <= H - bottom - (W > H ? 60 : 150) && p.B + p.hB * 0.425 <= W - edge
     && (W <= H || (p.G - p.hA * 1.8 >= 52 && p.all.every((m) => Math.abs(m.x - p.A) > (W - 2 * edge) * 0.16)))
-    && (W > H ? p.all[0].x - p.A > (W - 2 * edge) * 0.20 : p.all.every((m) => m.y < -p.hA * 1.5 && p.G + m.y - m.h > 164))
+    && (W > H ? p.all[0].x - p.A > (W - 2 * edge) * 0.20 : p.all.every((m) => m.y < -p.hA * 1.5 && p.G + m.y - m.h > 164 && p.G + m.y - 1.36 * m.h >= 96 + top + 57))
     && p.all.every((m) => m.x - m.h * g.M[Number(m.id[1]) - 1].w / g.M[Number(m.id[1]) - 1].h / 2 > edge);
 });
 ok('3体で助ける時は、横と縦で画面の端・技名・ライフをよける', room);
@@ -142,4 +149,13 @@ ok('長さは1.5秒まで(当たりの合図から)', !bad((r) => r.len >= 900 &
 const se = [...rows, ['Suezo/大しっぽ割り', B['bq:Suezo・大しっぽ割り']]].flatMap(([n, r]) => (r.se || []).filter(([m, f]) => r.marks[m] == null || !fs.existsSync(path.join(R, `monster-hero/audio/se-${f}.mp3`))).map((x) => `${n} ${x[0]} ${x[1]}`)); ok('音の時刻の名前と、音のファイルがある', !se.length, se.join(' / '));
 const baked = /^(bqm(ll|lr|al|ar|body|side|wl|wr|turn|back|open)|bqs([FU]_\w+|Tail|TailL|TongueH?|Eye))$|^bkP_/ /* 体を焼いた時にできる絵 */, tex = rows.flatMap(([n, r]) => r.p.flatMap((p) => p.t || []).filter((k) => !v.TX[k] && !baked.test(k)).map((k) => `${n} ${k}`)); ok('使う絵の名前が、どこかで作られている', !tex.length, tex.join(' / '));
 ok('スエゾーの技で、しっぽをのばさない・canvas の filter を使わない', ['beat-quest-help', 'beat-quest-help-mocchi', 'beat-quest-help-suezo'].every((f) => !/\.filter\s*=|\blong\s*:/.test(rd(`data/bout-moves/${f}.js`))));
+// 上44・下34を空けた小さい縦画面。字が出始めに膨らんでも、上のライフより下に2行とも収まる。
+const labels = [], textTop = 140;
+v.beatQuestAuraTex = () => {};
+v.beatQuestAuraWord = (k) => { v.TX[k] = [240, 60]; return k; };
+v.beatQuestAuraKit = { seen: () => [8, 367, 550], word: (c, id, x, y, h, t, d, r, o) => labels.push([id, y - h * o.from / 2, y + h / 2]) };
+const layer = kit.help.team({ tex: [], reach: [0, 90, 180], end: 1200, wordUp: 0.85 })({ aura: { ids: ['regen', 'teamGuts'] } }, { textTop });
+layer.front({}, { W: 375, H: 553, G: 365, sd: 'A0', od: 'B', mates: ['A1', 'A2'], t: 480, show: { at: (t) => t },
+  at: (id) => ({ x: { A0: 105, A1: 51, A2: 165, B: 299 }[id], y: id === 'A2' ? 260 : id === 'A1' ? 267 : 365, w: 60, h: id === 'A0' ? 63 : 56, p: {} }) });
+ok('回復とガッツの効果名を敵のライフと仲間の顔の間に2行で出せる', labels.length === 2 && labels[0][1] >= textTop - 0.01 && labels[1][2] < 260 - 56);
 console.log(ng ? `★NG ${ng}件` : '全部OK'); process.exit(ng ? 1 : 0);

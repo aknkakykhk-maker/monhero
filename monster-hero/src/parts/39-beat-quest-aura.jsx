@@ -270,7 +270,7 @@ const beatQuestAuraOf = (list, short = false, risen = '', hue = '', lag = 0, tra
   };
 };
 // 味方へかける技の立ち位置: 左に3体(かけた子が手前)・右の奥に敵
-const beatQuestAuraPlace = (W, H, g, boss) => {
+const beatQuestAuraPlace = (W, H, g, boss, textTop = 96) => {
   // 助ける技は敵まで飛んでいかない。縦では手前に出す1体と、奥の2体の間に高さの差を付ける。
   // 横幅にはしっぽと左右の空きも含め、敵との間には扇や舌を広げる場所を残す。
   if (g.help && W <= H) {
@@ -278,13 +278,17 @@ const beatQuestAuraPlace = (W, H, g, boss) => {
     const G = Math.min(Math.round(H * 0.72), H - 154), up = Math.min(H * 0.10, W * 0.18);
     const hA = g.spin ? Math.min(size(g.A, 0.25, 0.20), W * 0.23) : size(g.A, 0.25, 0.20), hB = Math.min(H * 0.30, W * 0.36 * g.B.h / g.B.w) * (boss ? 1 : 0.86);
     const back = g.cover ? Math.max(up * 1.40, hA * 1.55) : up * 1.40; // そり返した舌やふくらんだ体の上に、奥の仲間の顔を残す
-    return { A: W * 0.28, B: W * 0.985 - hB * g.B.w / g.B.h / 2, hA, hB, c: W / 2, G,
-      all: g.M.map((v, i) => {
-        // 空中で回る時は、両手を広げた高さよりも奥へ。仲間の足が鈴や笛に乗らないようにする。
-        const h = Math.min(size(v, 0.22, 0.17) * (i ? 0.90 : 0.94), g.spin ? W * 0.20 : Infinity);
-        const y = g.spin ? -hA * (i ? 1.64 : 1.54) : -(i ? back : up);
-        return { id: `A${i + 1}`, x: W * (i ? 0.44 : 0.136), y, h, w: h * v.w / v.h, at: 90 * (i + 1), calm: true };
-      }).reverse() };
+    const all = g.M.map((v, i) => {
+      // 空中で回る時は、両手を広げた高さよりも奥へ。仲間の足が鈴や笛に乗らないようにする。
+      const h = Math.min(size(v, 0.22, 0.17) * (i ? 0.90 : 0.94), g.spin ? W * 0.20 : Infinity);
+      const y = g.spin ? -hA * (i ? 1.64 : 1.54) : -(i ? back : up);
+      return { id: `A${i + 1}`, x: W * (i ? 0.44 : 0.136), y, h, w: h * v.w / v.h, at: 90 * (i + 1), calm: true };
+    }).reverse();
+    // 上下に切り欠きがある時も、敵のライフと味方の頭の間に効果名1～2行ぶんを残す。
+    const high = Math.max(hA * (g.spin ? 1.97 : 1.36), ...all.map((m) => 1.36 * m.h - m.y));
+    const z = Math.max(0.5, Math.min(1, (G - textTop - (g.cover ? 32 : 58)) / high));
+    for (const m of all) { m.h *= z; m.w *= z; m.y *= z; }
+    return { A: W * 0.28, B: W * 0.985 - hB * g.B.w / g.B.h / 2, hA: hA * z, hB, c: W / 2, G, all };
   }
   const land = W > H, G = Math.min(Math.round(H * (land ? 0.88 : 0.72)), g.help ? H - 62 : H), wide = (v, h) => h * v.w / v.h, box = W * (land ? 0.17 : 0.3), tall = H * (land ? 0.42 : 0.21), size = (v) => Math.min(tall, box * v.h / v.w), hA = size(g.A), hB = Math.min(H * (land ? 0.6 : 0.3), W * (land ? 0.3 : 0.42) * g.B.h / g.B.w) * (boss ? 1 : 0.86);
   // 横でかばう時は2体とも左に寄せる。飛び出す前も後も、奥の仲間が体の真後ろに隠れないようにする。

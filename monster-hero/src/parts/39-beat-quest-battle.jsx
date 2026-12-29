@@ -601,6 +601,11 @@ const beatQuestSceneSe = (last, floriel = null) => {
     { at: 0, src: a('se-bt-magic-cast') }, { at: 420, src: a('se-raid-whoosh') }, { at: 1150, src: a('se-bt-guard') },
     ...(last.v > 0 ? [{ at: 1350, src: a('se-bt-dark-hit') }] : []), { at: 1780, src: a('se-ms-strike-s') },
   ];
+  // 軽い表示でも効果音の設定に従う。構えの頂点で、回復か守りの音だけを1度鳴らす。
+  if (last.help) {
+    const gain = last.h1?.some((hp, i) => hp > last.h0?.[i]);
+    return [{ at: last.beforeFoe ? 330 : 1350, src: a(gain ? 'se-cb-heal' : 'se-mb-p-bell'), db: -8 }];
+  }
   if (last.k === 'heal') return [{ at: 0, src: a('se-ms-cut-rise') }, { at: 900, src: a('se-bt-magic-cast') }, { at: 1350, src: a('se-bt-holy-hit') }, { at: 1780, src: a('se-ms-cheer') }];
   const cast = { sure: 'se-bt-magic-cast', crit: 'se-ms-slash-l', heavy: 'se-bt-swing', drain: 'se-bt-plant-hit', eco: 'se-bt-jab' }[last.habit] || 'se-bt-jab';
   const hit = { sure: 'se-bt-holy-hit', crit: 'se-bt-blade-2', heavy: 'se-ms-strike-l', drain: 'se-bt-plant-hit', eco: 'se-bt-punch' }[last.habit] || 'se-bt-punch';
@@ -679,7 +684,12 @@ const BeatQuestScene = ({ b, onDone }) => {
         if (fx.se.hush > 0) timers.current.push(setTimeout(() => { hushed = true; held.splice(0).forEach((h) => { try { h.stop(0.03); } catch (e) {} }); }, fx.se.hush));
         const spare = {}; for (const [at, src, db, rate] of fx.se.list) timers.current.push(setTimeout(() => { if (!doneRef.current) beatQuestSeNow(src, { db, ...(rate && rate !== 1 ? { rate } : {}) }, spare); }, at));
       }
-      else if (!last.help) { const oldSpare = {}; for (const se of [...beatQuestSceneSe(last,floriel), ...(ko ? [{ at: 1950, src: 'audio/se-bt-ko.mp3' }, { at: 2600, src: 'audio/se-raid-boom-big.mp3' }] : [])]) timers.current.push(setTimeout(() => { if (!doneRef.current) {
+      else if (last.help) {
+        const [se] = beatQuestSceneSe(last);
+        beatQuestSeTame(se.src); Audio_.preloadSE?.(se.src);
+        timers.current.push(setTimeout(() => { if (!doneRef.current) beatQuestSeNow(se.src, { db: se.db }, {}, 250); }, se.at / spd));
+      }
+      else { const oldSpare = {}; for (const se of [...beatQuestSceneSe(last,floriel), ...(ko ? [{ at: 1950, src: 'audio/se-bt-ko.mp3' }, { at: 2600, src: 'audio/se-raid-boom-big.mp3' }] : [])]) timers.current.push(setTimeout(() => { if (!doneRef.current) {
         beatQuestSeTame(se.src, last.k === 'heal'); if (!se.local) { if (last.k === 'heal') Audio_.fgPlaySeFile(se.src); else beatQuestSeNow(se.src, {}, oldSpare, 250); }
         else { const wanted = () => active && !doneRef.current;
           Promise.resolve(Audio_.fgPlaySeFile(se.src,{wanted})).then(h => { if (!h) return; if (wanted()) florielSe.current = h; else h.stop(0); }).catch(() => {}); }
