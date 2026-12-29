@@ -79,7 +79,9 @@
   // ---- もちもちガード(籠手・かばう): 仲間の前へぴょんと出て、息をすいこみ、「もちっ」と大きくふくらむ。両手をひろげて、ぼよんと揺れて立ちふさがる ----
   {
     const END = 1360, UP = 0, REACH = [0, 70, 70], C = ['#ff8fb8', '#ffd9e8', '#fff6e0'];
-    const tall = (S) => S.W < S.H, spot = (S) => S.ax + (S.tx - S.ax) * (tall(S) ? 0.36 : 0.52), big = (S) => (tall(S) ? 1.26 /* 縦は間が狭いので、手が端で切れない大きさまで */ : Math.max(1.22, Math.min(1.62, (S.G - S.ah * 0.1) / S.ah, 2 * (S.d * (S.tx - spot(S)) - S.tw * 0.30) / S.aw / 1.24)));
+    const tall = (S) => S.W <= S.H, big = (S) => tall(S) ? 1.26 : Math.min(1.62, (S.G - S.H * 0.15) / S.ah);
+    // 両手を開いた時に手甲が敵へ届かない所で止まる。横の狭い画面では、膨らんだ時の揺れの分も空ける。
+    const spot = (S) => Math.min(S.W * (tall(S) ? 0.42 : 0.46), S.ax + (S.tx - S.ax) * (tall(S) ? 0.36 : 0.52), S.tx - S.tw * 0.52 - S.ah * big(S) * (tall(S) ? 0.68 : 0.78));
     M['bq:Mocchi・もちもちガード・助'] = row({
       len: END, marks: { hop: -480, breath: -250, swell: UP, wob: 150, back: 720, land: 940 }, reach: REACH,
       k: '-640 | -581 | -580 a0 l | -1 | 0 | 1059 a0 | 1060 a1 l | 1360',

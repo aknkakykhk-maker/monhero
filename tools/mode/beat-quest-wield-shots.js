@@ -52,7 +52,14 @@ const BATTLE = async ([party, tier, ep, side, tech, on]) => {
       for (const sc of opt('--film').split(',')) {
         await page.evaluate(() => { window.__se = []; });
         const id = await page.evaluate(BATTLE, [PARTY, tier, ep, sc === 'foe' ? 'foe' : 'ally', sc === 'tech' ? 'wa' : sc === 'tech2' ? 'wa2' : opt('--own', ''), true]);
-        await page.waitForTimeout(900); await page.waitForFunction((n) => { const l = [...document.querySelectorAll('.bqp-allies img')]; return l.length && l.every((x) => x.complete && /^blob:/.test(x.src)) && (!window.__mhBeatQuestWield || l.filter((x) => x.hasAttribute('data-wield')).length >= n.filter(([sp, f]) => beatQuestWieldCan(sp, f)).length); }, PARTY.map(([sp, f]) => [sp, f.split(/[+@]/)[0]]), { timeout: 20000 }); /* 持つ絵が無い組(スエゾーの籠手)は待たない */ await page.waitForTimeout(400);
+        await page.waitForTimeout(900);
+        // 立ち絵は隊の順。持てる組では、その隊員自身の武器が写るまで待つ。スエゾーの手甲など、持つ絵の無い組では体を確認する。
+        await page.waitForFunction((party) => {
+          const list = [...document.querySelectorAll('.bqp-allies img')];
+          return list.length === party.length && list.every((x, i) => x.complete && x.naturalWidth > 1 && /^blob:/.test(x.src)
+            && (!window.__mhBeatQuestWield || !BEAT_QUEST_GRIP.has(party[i][0]) || !beatQuestWieldCan(...party[i]) || x.hasAttribute('data-wield')));
+        }, PARTY.map(([sp, f]) => [sp, f.split(/[+@]/)[0]]), { timeout: 20000 });
+        await page.waitForTimeout(400);
         await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 700))); const seg = { sc, from: n, hit: -1 }; segs.push(seg);
         if (sc === 'stand') { for (let i = 0; i < Number(opt('--stand', 48)); i++) { await step(i); await shot(); } seg.to = n; seg.se = (await page.evaluate(() => window.__se)).map(([, ...q]) => [seg.from + 2, ...q]); /* 画面が出た時の音(構えの溜めなど)は、頭に置く */ await page.clock.resume(); continue; }
         for (let i = 0; i < 12; i++) { await step(i); await shot(); } // 選ぶ画面を少し見せてから

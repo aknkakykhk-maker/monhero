@@ -55,9 +55,10 @@ ok('実際の武器で、味方専用の技はすべて威力0・防ぐ番にも
 const battle = rd('src/parts/39-beat-quest-battle.jsx'), life = rd('src/parts/39-beat-quest-life-plate.jsx');
 vm.runInContext(`${battle.slice(battle.indexOf('const beatQuestGuardHelp ='), battle.indexOf('const BeatQuestScene ='))}
 ${life.slice(life.indexOf('const beatQuestLifeRows ='), life.indexOf('const BeatQuestLifePlates ='))}
+${life.slice(life.indexOf('const beatQuestLifePlay ='), life.indexOf('const BEAT_QUEST_LIFE_CSS ='))}
 ${cut('const BEAT_QUEST_GUARD_HELP_MS =', 'const BEAT_QUEST_BOUT_LEAD =')}
 ${cut('const BEAT_QUEST_BOUT_MARU =', '// 絵のまわりの空きと、並べた時の大きさ')}
-this.view = beatQuestGuardHelp; this.rows = beatQuestLifeRows; this.bout = beatQuestBoutOf; this.duration = BEAT_QUEST_GUARD_HELP_MS;`, c);
+this.view = beatQuestGuardHelp; this.rows = beatQuestLifeRows; this.play = beatQuestLifePlay; this.bout = beatQuestBoutOf; this.duration = BEAT_QUEST_GUARD_HELP_MS;`, c);
 Object.assign(c, { msxFxEngine() {}, ALL_PLAYER_MONSTERS: Object.fromEntries(sps.map((sp) => [sp, {}])), beatQuestFxOf: (b, l) => ({ sp: b.members[l.i].sp, tech: l.tech }), beatQuestSceneKo: () => false, beatQuestAuraPick: () => null, beatQuestFoeImg: () => '' });
 const prep = (t) => {
   const act = { k: 'heal', sup: 'arm', i: 2, tech: t.name, id: t.id, rate: 90, v: 40, rise: 1 };
@@ -69,6 +70,33 @@ ok('防ぐ番は0.8秒以内。行動する位置が先頭以外でも、復活�
   return !v.over && last.beforeFoe && last.help && last.v === 0 && x.crew.join() === '2,1' && x.risen === 'A1' && !p[0].on && p[1].from === 0 && p[1].to === 20 && p[2].from === 40 && p[2].to === 60 && before === JSON.stringify(b);
 }));
 ok('防ぐ番で、通常の敵の技・ほかの行動に助ける動きを足さない', arms.filter((t) => !t.help).every((t) => !c.view(prep(t))) && !c.view({ log: [{ k: 'foe' }] }));
+// 時計と表示先だけを置き換え、実際のライフの処理で時刻・最後の値・途中で飛ばす場合を調べる。
+const timing = (skip) => {
+  const b = c.view(prep(helps[0])), jobs = [], bars = [], signs = [], values = [];
+  let now = 0;
+  c.setTimeout = (f, t) => { const job = { f, t }; jobs.push(job); return job; };
+  c.clearTimeout = (job) => { job.off = true; };
+  const box = { querySelector(sel) {
+    const i = Number(sel.match(/"(\d+)"/)[1]);
+    const num = { set textContent(v) { values[i] = [+v, now]; } };
+    const cur = { animate(frames, opt) {
+      const bar = bars[i] = { start: now, end: now + opt.duration, widths: frames.map((f) => f.width).join() };
+      return { cancel() { bar.stopped = true; } };
+    } };
+    return { classList: { add(k) { if (k === 'done') signs[i] = now; } }, querySelector: (k) => k === '.cur' ? cur : k === '.now' ? num : null };
+  } };
+  const stop = c.play({ querySelector: () => box }, b, b.log.at(-1), { hit: 210, end: c.duration, steps: { 2: [[0, 1]], 1: [[185, 1]] } });
+  for (const job of jobs.sort((a, b) => a.t - b.t)) {
+    now = job.t;
+    if (skip && now > 210) { stop(); stop(); }
+    if (!job.off) job.f();
+  }
+  if (skip) return bars[2]?.stopped && !bars[1] && !values.length && signs[2] === 210 && !signs[1];
+  return !bars[0] && signs[2] === 210 && signs[1] === 395 && bars[2]?.widths === '40%,60%' && bars[1]?.widths === '0%,20%'
+    && [1, 2].every((i) => bars[i].start === signs[i] && bars[i].end < c.duration && values[i][0] === b.members[i].hp && values[i][1] === bars[i].end);
+};
+ok('光の届く順に数字と棒が同時に動き、防ぐ番のうちに回復し終わる', timing(false));
+ok('回復の途中で連打しても、動きも続きの数字も残らない', timing(true));
 // ---- 動きの中身 ----
 const P = 'src/parts/56-monsuc-boutfx-', v = { window: {}, Path2D: class {}, console }; v.globalThis = v; vm.createContext(v);
 vm.runInContext(`${['gl', 'tex', 'techs', 'show', 'moves'].map((k) => rd(`${P}${k}.jsx`)).join('\n')};globalThis.MV = MSX_FX_MOVES; globalThis.TX = MSX_FX_TEX;`, v);
