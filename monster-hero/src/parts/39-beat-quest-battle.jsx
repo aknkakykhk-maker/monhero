@@ -2404,6 +2404,55 @@ const BEAT_QUEST_PORT_BATTLE_CSS = `
 .bqv-camp .bqv-tech .bqpt-tech-mark{display:inline-grid;place-items:center;flex:none;grid-area:icon;width:17px;height:17px;border-radius:4px;background:#ffde67;color:#3c2413;box-shadow:0 0 0 1px #4e3517,inset 0 0 0 1px #fff3a6;font:900 13px/1 sans-serif}
 .bqv-camp .bqv-tech[data-port-attack="的"] .bqpt-tech-mark{border-radius:50%;background:#ffa6d2;color:#50172f;box-shadow:0 0 0 1px #641f50,inset 0 0 0 1px #fff3f8}
 /* 敵、味方3体、予測の位置は第1章と同じ戦場の配置に従う。 */
+/* 低い横は、行動順の列と予測の右端を分ける。 */
+@container bqcamp (max-width:700px) and (max-height:380px) and (min-aspect-ratio:1/1){
+ .bqp-wide[data-port-boss] .bqp-order{top:45px;gap:1px}
+ .bqv-camp .bqp-wide[data-port-boss] .bqp-field .bqp-pred{right:30px;min-width:0;max-width:52cqw}
+ .bqv-camp .bqp-wide[data-port-boss] .bqp-field .bqp-pred.def{max-width:58cqw;gap:1px 4px;padding:2px 6px;--pd:17px}
+ .bqv-camp .bqp-wide[data-port-boss] .bqp-sub .bqp-next{gap:1px 2px;padding-inline:4px}
+}
+/* 縦の低い端末でも、周回中の行動順・次の一撃・3体を同時に見せる。 */
+@container bqcamp (max-height:620px) and (max-aspect-ratio:1/1){
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqv-panel{gap:3px;padding-block:3px max(4px,var(--mh-sa-bottom,0px))}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqv-techs{row-gap:3px}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqv-tech:has(>.arm):not(.rest){padding-block:3px}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-mem{padding-block:2px}
+ .bqv-camp .bqp-main[data-port-boss]:not(.bqp-wide) .bqp-sub>.bqp-next{display:flex}
+}
+@container bqcamp (max-width:359px){
+ .bqv-camp .bqv-mast .mh-screen-head h2:has(.bqpt-cue){visibility:visible;white-space:normal}
+ .bqv-mast .bqpt-cue{font-size:12px;text-align:center;text-wrap:balance}
+}
+@container bqcamp (max-width:440px) and (max-height:745px) and (max-aspect-ratio:1/1){
+ .bqv-camp .bqp-main[data-port-boss] .bqp-mem .marks:empty{display:none}
+ .bqv-camp .bqp-main[data-port-boss] .bqv-panel:has(>.bqv-techs):has(.bqq-3){grid-template-columns:44px 107px minmax(0,1fr) 46px}
+ .bqv-camp .bqp-main[data-port-boss] .bqv-panel:has(.bqq-3) .bqv-techs>.bqv-tech:not(.rest):nth-child(even){grid-column:3/5}
+ .bqv-camp .bqp-main[data-port-boss] .bqv-panel>.bqq-3>.bqq-auto{grid-column:4;order:4;font-size:12px;padding:0}
+ .bqv-camp .bqp-main[data-port-boss] .bqv-panel>.bqq-3>.bqgo b{font-size:15px;letter-spacing:-.03em}
+ .bqp-main[data-port-boss] .bqp-mem .bqx-g.full{margin-bottom:4px}
+ .bqp-main[data-port-boss] .bqp-field.foeturn .bqp-order{top:47px;gap:1px;--o:20px;--on:24px}
+ .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqd-tag.def{padding-block:3px;gap:1px 5px;--pd:18px}
+}
+.bqv-camp .bqv-mast .bqpt-cue{max-width:100%;white-space:normal;text-align:center;text-wrap:balance}
+.bqv-camp .bqv-mast .bqpt-cue small{line-height:1.1}
+@container bqcamp (max-height:745px) and (max-aspect-ratio:1/1){
+ .bqp-main[data-port-boss] .bqp-field:not(.foeturn) .bqp-order{--o:22px;--on:27px;gap:1px}
+ .bqp-main[data-port-boss] .bqp-field:not(.foeturn) .bqp-foe-art.bqfl{--bh:clamp(48px,calc(100cqh - 146px),51cqh);--fbb:59px;--fr:7px}
+ .bqp-main[data-port-boss] .bqp-field.foeturn .bqp-foe-art.bqfl{--bh:min(42cqh,calc(100cqh - 114px));--fbb:66px;--fr:98px}
+ .bqp-main[data-port-boss] .bqp-field:not(.foeturn) .bqp-sub>.tag{padding-inline:2px;font-size:11px}
+ .bqp-main[data-port-boss] .bqp-field:not(.foeturn) .bqp-sub{max-width:min(66cqw,calc(100cqw - 119px));gap:2px}
+}
+@container bqcamp (max-width:700px) and (max-height:380px) and (min-aspect-ratio:1/1){
+ .bqp-wide[data-port-boss] .bqp-sub{max-width:80cqw;gap:2px}
+ .bqp-wide[data-port-boss] .bqp-sub>.tag{font-size:11px;padding-inline:2px}
+ .bqp-wide[data-port-boss] .bqp-field .bqp-foe-art.bqfl{--fr:33px;--bh:37cqh;--fbb:47px}
+ .bqp-wide[data-port-boss] .bqp-field.foeturn .bqp-foe-art.bqfl{--bh:32cqh;--fbb:61px}
+ .bqp-wide[data-port-boss] .bqp-field .bqp-allies :is(.p1,.p2){--b:30cqh;--h:23cqh}
+ .bqp-wide[data-port-boss] .bqp-field.foeturn .bqp-allies .p2{--l:29cqw;--b:39cqh}
+ .bqp-wide[data-port-boss] .bqp-field .bqp-allies .p0{--h:35cqh;--b:21cqh}
+ .bqv-camp .bqp-wide[data-port-boss] .bqp-pred.def .t{gap:2px}
+ .bqv-camp .bqp-wide[data-port-boss] .bqp-pred.def b{font-size:min(16px,calc(143px/var(--n)))}
+}
 @media(max-width:359px){.bqv-mast .bqpt-cue small{font-size:10px;letter-spacing:-.04em}}
 @media(prefers-reduced-motion:reduce){.bqpt-aim{animation:none}}
 `;

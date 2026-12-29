@@ -45,6 +45,13 @@ async function measure() {
         const at = 1350 / BEAT_QUEST_POLISH_SPD + (t === 1500 ? 70 : 900);
         await new Promise((done) => setTimeout(done, Math.max(0, start + at - performance.now())));
       }
+      // 命中後に作られた帯も同じ時刻に固定する。低速な描画環境でも、最初のコマの遅れで測定値を変えない。
+      if (foe && t === 2350) for (const box of gauges) {
+        for (const a of box.getAnimations({ subtree: true })) {
+          a.pause();
+          a.currentTime = t - 1350 / BEAT_QUEST_POLISH_SPD - 380;
+        }
+      }
       for (const a of anims) { a.pause(); a.currentTime = t; }
       await frame();
       for (const [i, box] of gauges.entries()) {
