@@ -45,7 +45,8 @@ function prepare(group, stage) {
   }
   return state;
 }
-function play(initial, seq, seed) {
+function play(initial, seq, seed, withWeapon = false) {
+  let swings = 0;
   let st = { ...initial, run: { ...initial.run, seed } };
   const counts = initial.members.map(() => 0);
   while (!st.over && st.round <= 10) {
@@ -53,12 +54,14 @@ function play(initial, seq, seed) {
     const q = Q.beatQuestTurnNow(st);
     if (q.who === 'foe') { st = Q.beatQuestTurnApply(st, perf, null); continue; }
     const m = st.members[q.i], pattern = seq[q.i], k = Number(pattern[counts[q.i]++ % pattern.length]);
-    const id = [m.techs[k], m.techs[1 - k]].find(x => Q.beatQuestTechCost(m.wt[x]) <= m.guts);
+    const choices = withWeapon ? [m.techs[2], m.techs[k]].filter(Boolean) : [m.techs[k], m.techs[1 - k]];
+    const id = choices.find(x => Q.beatQuestTechCost(m.wt[x]) <= m.guts);
+    if (id && id === m.techs[2]) swings++;
     st = Q.beatQuestTurnApply(st, id ? perf : 0, id || Q.BEAT_QUEST_REST_ID);
   }
   assert.equal(st.round, 11, "10ラウンド未満で終了");
   const hp = st.members.reduce((s,m) => s + Math.max(0,m.hp) / m.hpMax, 0) / st.members.length;
-  return { d: st.dealt, hp: hp * 100, turns: st.round };
+  return { d: st.dealt, hp: hp * 100, swings };
 }
 const mean = (list, key) => list.reduce((n,x) => n + x[key], 0) / list.length;
 const avg = list => ({ d: mean(list, 'd'), hp: mean(list, 'hp') });
@@ -80,59 +83,83 @@ function single(sp) {
   const run = p => trials(st,[p],48,100);
   return { sp, ...run(best.p), p:best.p, safe:run(safe.p), safeP:safe.p, a:run('0'), b:run('1') };
 }
-const solo = all.map(single).sort(byDamage);
-const results = Object.fromEntries(solo.map(x => [x.sp,x]));
-const candidates = new Map();
-function add(group, why) {
-  const key = group.slice().sort().join('/');
-  if (new Set(group).size === 3 && !candidates.has(key))
-    candidates.set(key, {group,why});
+// 補足。重い武器の合間にどちらの初期技を使うか。斧の技を優先し、両方使えなければ休む。
+function axes(group, fallback) {
+  const st = prepare(group, stage);
+  const seq = st.members.map(m => {
+    if (m.sp === 'Melody') return String(fallback);
+    assert(Q.BEAT_QUEST_ARM_CAN[m.sp].includes('axe'));
+    const t = Q.beatQuestArmTech({ uid: 'axe' + m.sp, form: 'axe', tier: 1, rarity: 'N', plus: 0, dup: 0 }, m.sp);
+    m.wt[t.id] = t;
+    m.techs.push(t.id);
+    return group.length === 1 ? String(fallback) : '1';
+  });
+  const runs = Array.from({ length: 48 }, (_, i) => play(st, seq, 100 + i, true));
+  return { group, fallback, ...avg(runs), swings: mean(runs, 'swings') };
 }
-const top = solo.slice(0,6).map(x=>x.sp);
-for (let i=0;i<top.length;i++) for (let j=i+1;j<top.length;j++)
-  for (const sp of all) add([top[i],top[j],sp],'火力上位の2体に1体');
-const has = (...keys) => all.filter(sp => roster[sp].techs.some(r => keys.some(k=>r[k])));
-for (const a of has('atkUp','teamGuts','heal','regen')) for (const b of has('defDown','atkDown','stagger'))
-  for (const c of top.slice(0,3)) add([a,b,c],'支援と弱体に主力');
-for (const a of has('perWeak','vsDefDown','spendWeak')) for (const b of has('defDown','atkDown'))
-  for (const c of top.slice(0,3)) add([a,b,c],'弱体から追撃');
-const cycle = ([a,b,c]) => [[a,b,c],[b,c,a],[c,a,b],[a,c,b],[c,b,a],[b,a,c]];
-function team({group,why}) {
-  const tests = [];
-  for (const g of cycle(group)) {
-    const st = prepare(g,stage);
-    const soloPlan = g.map(sp => results[sp].p);
-    const support = g.map((sp,i) => {
-      const j = roster[sp].techs.findIndex(r=>r.atkUp||r.teamGuts||r.defDown||r.atkDown||r.heal||r.regen);
-      if (j < 0) return soloPlan[i];
-      return String(j) + String(1-j).repeat((roster[sp].techs[j].turns || 1)-1);
-    });
-    for (const seq of (soloPlan.join() === support.join() ? [soloPlan] : [soloPlan,support])) {
-      tests.push({ group:g, why, seq, ...trials(st,seq,3,1) });
-    }
-  }
-  const x = tests.sort(byDamage)[0];
-  return { ...x, ...trials(prepare(x.group,stage),x.seq,12,100) };
+const mixed = [['Golem'], ['Mitarashi'], ['Ham'], ['Golem','Mitarashi','Melody']]
+  .flatMap(group => [0,1].map(i => axes(group, i)));
+if (process.argv.includes('--axes')) {
+  console.log(JSON.stringify(mixed, null, 2));
+} else {
+  compare();
 }
-const teams = [...candidates.values()].map(team).sort(byDamage);
-for (const x of teams.slice(0,40)) Object.assign(x, trials(prepare(x.group,stage),x.seq,48,100));
-teams.sort(byDamage);
-const control = ['Mocchi','Tiger','Suezo'];
-const ref = team({group:control,why:'体験版'});
-Object.assign(ref, trials(prepare(ref.group,stage),ref.seq,48,100));
 
-// 比較用の3体は型平均と中央値の母集団から外す。
-const sample = solo.filter(x => !roster[x.sp].trial);
-const mid = (sample[13].d + sample[14].d) / 2;
-const types = [...new Set(list.map(s => roster[s].type))].map(type => {
-  const group = sample.filter(x => roster[x.sp].type === type);
-  return { type, count: group.length, ...avg(group), safe: avg(group.map(x => x.safe)) };
-});
-for (const x of solo) {
-  x.name = roster[x.sp].name;
-  x.type = roster[x.sp].type;
-  x.mark = roster[x.sp].trial ? '比較用' : x.d > mid * 1.2 ? '強め' : x.d < mid * .9 ? '弱め' : '標準';
+function compare() {
+  const solo = all.map(single).sort(byDamage);
+  const results = Object.fromEntries(solo.map(x => [x.sp,x]));
+  const candidates = new Map();
+  function add(group, why) {
+    const key = group.slice().sort().join('/');
+    if (new Set(group).size === 3 && !candidates.has(key))
+      candidates.set(key, {group,why});
+  }
+  const top = solo.slice(0,6).map(x=>x.sp);
+  for (let i=0;i<top.length;i++) for (let j=i+1;j<top.length;j++)
+    for (const sp of all) add([top[i],top[j],sp],'火力上位の2体に1体');
+  const has = (...keys) => all.filter(sp => roster[sp].techs.some(r => keys.some(k=>r[k])));
+  for (const a of has('atkUp','teamGuts','heal','regen')) for (const b of has('defDown','atkDown','stagger'))
+    for (const c of top.slice(0,3)) add([a,b,c],'支援と弱体に主力');
+  for (const a of has('perWeak','vsDefDown','spendWeak')) for (const b of has('defDown','atkDown'))
+    for (const c of top.slice(0,3)) add([a,b,c],'弱体から追撃');
+  const cycle = ([a,b,c]) => [[a,b,c],[b,c,a],[c,a,b],[a,c,b],[c,b,a],[b,a,c]];
+  function team({group,why}) {
+    const tests = [];
+    for (const g of cycle(group)) {
+      const st = prepare(g,stage);
+      const soloPlan = g.map(sp => results[sp].p);
+      const support = g.map((sp,i) => {
+        const j = roster[sp].techs.findIndex(r=>r.atkUp||r.teamGuts||r.defDown||r.atkDown||r.heal||r.regen);
+        if (j < 0) return soloPlan[i];
+        return String(j) + String(1-j).repeat((roster[sp].techs[j].turns || 1)-1);
+      });
+      for (const seq of (soloPlan.join() === support.join() ? [soloPlan] : [soloPlan,support])) {
+        tests.push({ group:g, why, seq, ...trials(st,seq,3,1) });
+      }
+    }
+    const x = tests.sort(byDamage)[0];
+    return { ...x, ...trials(prepare(x.group,stage),x.seq,12,100) };
+  }
+  const teams = [...candidates.values()].map(team).sort(byDamage);
+  for (const x of teams.slice(0,40)) Object.assign(x, trials(prepare(x.group,stage),x.seq,48,100));
+  teams.sort(byDamage);
+  const control = ['Mocchi','Tiger','Suezo'];
+  const ref = team({group:control,why:'体験版'});
+  Object.assign(ref, trials(prepare(ref.group,stage),ref.seq,48,100));
+
+  // 比較用の3体は型平均と中央値の母集団から外す。
+  const sample = solo.filter(x => !roster[x.sp].trial);
+  const mid = (sample[13].d + sample[14].d) / 2;
+  const types = [...new Set(list.map(s => roster[s].type))].map(type => {
+    const group = sample.filter(x => roster[x.sp].type === type);
+    return { type, count: group.length, ...avg(group), safe: avg(group.map(x => x.safe)) };
+  });
+  for (const x of solo) {
+    x.name = roster[x.sp].name;
+    x.type = roster[x.sp].type;
+    x.mark = roster[x.sp].trial ? '比較用' : x.d > mid * 1.2 ? '強め' : x.d < mid * .9 ? '弱め' : '標準';
+  }
+  assert.equal(types.length, 6);
+  assert(teams.length >= 10 && teams.length < all.length * (all.length - 1) * (all.length - 2) / 6);
+  console.log(JSON.stringify({ mixed, types, solo, ref, top: teams.slice(0, 10), teams }, null, 2));
 }
-assert.equal(types.length, 6);
-assert(teams.length >= 10 && teams.length < all.length * (all.length - 1) * (all.length - 2) / 6);
-console.log(JSON.stringify({ types, solo, ref, top: teams.slice(0, 10), teams }, null, 2));
