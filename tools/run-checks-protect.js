@@ -1,7 +1,104 @@
-// 保存データ・ランキングなどを守る検査を、名前で見分ける。run-checks.js(手元と夜の分け方)と wide-checks-merge.js(不安定な赤の扱い)が使う。
+// 保存データ・ランキング・秘密・公開手順を守る検査。run-checks.js(手元と夜の分け方)と wide-checks-merge.js(不安定な赤の扱い)が使う。
 // まとめの仕事は少しのファイルしか取り寄せないので、ここは何も読み込まない。
 'use strict';
 const PROTECT_NAME_RE = /(save|storage|ranking|(?<!un)lock|backup|migrat|restore|mhsave|released|supabase|pending-resend|first-timer)/i;
 const PROTECT_LOOK_RE = /(landscape|-fit|layout|shot|wrap|scroll|-ui-)/i;
-const PROTECT_RE = { test: c => PROTECT_NAME_RE.test(c) && !PROTECT_LOOK_RE.test(c) };
-module.exports = { PROTECT_RE };
+
+// 名前の一部では見分けられない検査は、確認したファイルだけを足す。
+// 判断した箇所は docs/progress/ci-select-replay-2026-12-30/protection.md に記載。
+const PROTECTED_FILES = Object.freeze([
+  // セーブデータ・取引
+  'assistant-bond-reward-browser-check.js',
+  'assistant-bond-reward-check.js',
+  'assistant/assistant-partner-unlock-check.js',
+  'assistant/assistant-update-notice-check.js',
+  'assistant/sorashido-gift-check.js',
+  'battle/score-shrink-browser-check.js',
+  'battle/score-shrink-check.js',
+  'boot/asset-prefetch-check.js',
+  'boot/gift-claim-transaction-check.js',
+  'boot/gift-login-check.js',
+  'boot/gift-write-order-browser-check.js',
+  'boot/hiden-keep-check.js',
+  'boot/item-write-guard-check.js',
+  'boot/market-item-quantity-purchase-check.js',
+  'boot/mission-claim-all-check.js',
+  'boot/mission-gift-badge-check.js',
+  'boot/mission-go-run-check.js',
+  'boot/new-player-campaign-check.js',
+  'boot/other-tab-cloud-lost-check.js',
+  'boot/player-gift-marks-browser-check.js',
+  'card/card-auto-ticket-browser-check.js',
+  'card/card-auto-ticket-check.js',
+  'card/card-cup-prize-wallet-check.js',
+  'card/card-gacha-check.js',
+  'card/card-shop-two-tabs-browser-check.js',
+  'friends/alf-note-gift-already-check.js',
+  'market/wallet-latest-value-check.js',
+  'market/wallet-screens-browser-check.js',
+  'masu/breakthrough-item-check.js',
+  'masu/item-temple-guard-check.js',
+  'masu/legacy-dist-apt-boosts-check.js',
+  'masu/legacy-regeneration-baseline-check.js',
+  'masu/masu-baseline-resolution-check.js',
+  'masu/masu-register-once-check.js',
+  'masu/party-set-check.js',
+  'masu/rite-press-check.js',
+  'masu/soul-rank-rescue-check.js',
+  'mode/beat-quest-commit-chain-check.js',
+  'mode/beat-quest-commit-chain-inherit-check.js',
+  'mode/beat-quest-commit-check.js',
+  'mode/beat-quest-commit-craft-check.js',
+  'mode/beat-quest-commit-guard-check.js',
+  'mode/beat-quest-fresh-start-check.js',
+  'mode/beat-quest-loot-record-check.js',
+  'mode/beat-quest-resume-check.js',
+  'mode/beat-quest-tavern-recovery-check.js',
+  'mode/beat-quest-tried-drop-check.js',
+  'mode/raid-jack-revoke-browser-check.js',
+  'mode/raid-jack-reward-check.js',
+  'mode/rhythm-best-keep-unknown-difficulty-check.js',
+  'run/expedition-claim-check.js',
+  // ランキング
+  'card/card-cup-live-sql-check.js',
+  'card/card-cup-run-check.js',
+  'card/card-tour-history-sql-check.js',
+  'card/card-tournament-run-check.js',
+  'mode/raid-jack-reward-browser-check.js',
+  'mode/rhythm-rank-all-check.js',
+  'success/monsuc-beta4-sql-check.js',
+  // 秘密
+  'analysis/analysis-gateway-check.js',
+  'assistant/edge-serve-check.js',
+  'boot/cloud-auth-check.js',
+  'boot/debug-passphrase-browser-check.js',
+  'boot/debug-passphrase-check.js',
+  'boot/mission-renewal-check.js',
+  'friends/friend-store-check.js',
+  // 公開手順
+  'boot/big-update-release-check.js',
+  'boot/boot-door-flag-check.js',
+  'boot/data-cache-key-check.js',
+  'boot/event-replay-release-flag-check.js',
+  'boot/game-chunks-browser-check.js',
+  'game-chunks-check.js',
+  'hooks/no-production-env-check.js',
+  'image/home-refresh-manifest-check.js',
+  'image/unpublished-art-browser-check.js',
+  'image/unpublished-art-check.js',
+  'mode/beat-quest-release-flags-check.js',
+  'mode/beat-quest-release-flip-check.js',
+  'repo/deploy-gate-check.js',
+  'repo/deployed-check.js',
+  'repo/deployed-rule-check.js',
+  'repo/no-production-check.js',
+  'repo/pages-songs-check.js',
+  'site-revision-check.js',
+  'success/monsuc-bout-flag-check.js',
+  'update-notice-check.js',
+]);
+const extra = new Set(PROTECTED_FILES);
+const PROTECT_RE = {
+  test: c => (PROTECT_NAME_RE.test(c) && !PROTECT_LOOK_RE.test(c)) || extra.has(c.split(' ', 1)[0]),
+};
+module.exports = { PROTECT_RE, PROTECTED_FILES };
