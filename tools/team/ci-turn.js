@@ -11,7 +11,7 @@
 // 【なぜあるか】(2026-12-22 窓口が決めた案1)
 // 直近38回の公開は中央10.4分・10回に1回は18分。1分以上待たされたのは、どれも PR の検査が重なって台(同時に約20)が埋まっていた時だった。
 // はじめは「PR 3本まで・公開の間は待つ」にしたが、公開中の8分間、20台のうち1〜3台しか動いていないのに4本が待っていた。それで台の数で決める。
-// 【数え方】動いている回の終わっていない仕事 = 1台ずつ。送る PR は1本6台(build・広い検査4台・site-compare)、束(まとめの PR)は広い検査が8台なので10台、重い直しは10台なので12台、回し直しは落ちた仕事の数。
+// 【数え方】動いている回の終わっていない仕事 = 1台ずつ(同時起動の上限を超えた待機分を除く)。送る PR は1本6台(build・広い検査4台・site-compare)、束は10台、重い直しは12台、回し直しは落ちた仕事の数。
 // 【順番】引き継ぎの枝の ci-turn.json に並ぶ。先頭から空きの数だけが進めるので、空いた瞬間に一斉には送られない。
 // 進んだ人は「許可」に残り、GitHub に検査が現れるまでの5分は、その分の台を使っていると数える。許可に無い検査が、道具を通さなかった push。
 'use strict';
@@ -45,15 +45,27 @@ function readTable(text, now) {
   if (!t || !Array.isArray(t['並び']) || !Array.isArray(t['許可'])) throw Error('検査の順番の表の形が違います');
   return { 始め: Number(t['始め']) || now, 並び: t['並び'], 許可: t['許可'] };
 }
+// GitHub は max-parallel の外で待つ台も queued として返す。初回の予約と10台の組が
+// 確認できるときだけ、同時には動けない待機分を引く。実際に動いている台は引かない。
+function waitingOutsideLimit(r, grants) {
+  if (r.event !== 'pull_request' || r.run_attempt !== 1 || !r.head_sha) return 0;
+  const grant = grants.find(g => !g['取消'] && g['枝'] === r.head_branch && g['先端'] === r.head_sha);
+  if (grant?.['台'] !== costOf(r.head_branch)) return 0; // 予約不明・重い直しは全部数える
+  const shards = (r.jobs || []).filter(j => /^wide-checks-shard \(([1-9]|10)\)$/.test(j.name));
+  if (shards.length !== 10 || new Set(shards.map(j => j.name)).size !== 10) return 0;
+  const left = shards.filter(j => j.status !== 'completed');
+  const limit = grant['台'] - 2; // build と site-compare は別に数える
+  return Math.min(left.filter(j => j.status === 'queued').length, Math.max(0, left.length - limit));
+}
 // 動いている検査が使う台: 枝の名前(夜の検査は回の番号)→ 台の数。run.jobs は、その回の仕事の一覧。本番の公開(main への push)は数えない
-function running(runs, now) {
+function running(runs, now, grants = []) {
   const live = runs.filter(r => r.status !== 'completed' && now - Date.parse(r.run_started_at || r.created_at) < (STALE[r.event] || 0));
   const used = {};
   for (const r of live) {
     if (r.event === 'push') continue;
     const key = r.event === 'pull_request' ? r.head_branch : `夜の検査 ${r.id}`;
     // 始まったばかりで仕事がまだ見えない回は、1本分とみなす。仕事の切れ目で0に見える時も1台は残す
-    const n = r.jobs && r.jobs.length ? Math.max(1, r.jobs.filter(j => j.status !== 'completed').length) : costOf(r.head_branch);
+    const n = r.jobs && r.jobs.length ? Math.max(1, r.jobs.filter(j => j.status !== 'completed').length - waitingOutsideLimit(r, grants)) : costOf(r.head_branch);
     used[key] = Math.max(used[key] || 0, n); // 同じ枝の古い回は GitHub が打ち切る
   }
   return { main: live.some(r => r.event === 'push' && r.head_branch === 'main'), used };
@@ -127,11 +139,11 @@ function wait(me, x = io()) {
   let said = '', wrote = 0, bad = 0;
   let wide = !me.cost && me.checks >= WIDE_MIN;
   for (;;) {
-    let live, r = null;
-    try { live = running(x.runs(), x.now()); bad = 0; } catch (e) {
+    let runs, r = null;
+    try { runs = x.runs(); bad = 0; } catch (e) {
       if (++bad >= 5) throw new TurnStop(`検査の様子を5回続けて読めません: ${String(e.stderr || e.message).trim().slice(0, 200)}\n→ 送っていません。GitHub の状態を確かめ、窓口へ`);
     }
-    if (live) {
+    if (runs) {
       try {
         r = edit(x, table => {
           const now = x.now();
@@ -140,6 +152,7 @@ function wait(me, x = io()) {
             wrote = 0; // まだ進めなくても、後ろの人に新しい台数を知らせる
             x.log('検査の順番: 20分たったので通常の台数に戻します');
           }
+          const live = running(runs, now, table['許可']);
           const d = decide(table, live, wide ? { ...me, cost: WIDE_COST } : me, now);
           // 書くのは、並ぶ時・進む時・4分ごとの知らせだけ(ほかの人の書き込みとぶつけない)
           return { ...d, write: d.go || !wrote || x.now() - wrote > 4 * MIN };
@@ -149,7 +162,7 @@ function wait(me, x = io()) {
         // ほかの予約を確認できないときに10台の印を出さない。
         wide = false;
         // 表が使えなくても公開は止めない。台の数だけ見て進む(許可に残らないので「通さなかった」に数えられる)
-        const others = { ...live.used }; delete others[me.ref];
+        const others = { ...running(runs, x.now()).used }; delete others[me.ref];
         const busy = sum(others), free = busy + (me.cost || costOf(me.ref)) <= CAP;
         x.log(`※検査の順番の表が使えません(${e.message.slice(0, 160)})。動いている台の数だけで決めます`);
         r = { go: free, why: `検査が${busy}台を使っている` };
@@ -185,7 +198,7 @@ function stopIfClash(sha) {
 }
 
 function status(x = io()) {
-  const now = x.now(), live = running(x.runs(), now), { table } = x.get();
+  const now = x.now(), { table } = x.get(), live = running(x.runs(), now, table['許可']);
   const recent = [];
   for (let page = 1; page <= 3; page++) { const r = gh(`${RUNS}?event=pull_request&per_page=100&page=${page}`).workflow_runs; recent.push(...r); if (r.length < 100 || now - Date.parse(r.at(-1).created_at) > 1440 * MIN) break; }
   const m = bypassed(recent, table, now), day = table['許可'].filter(g => now - g['時刻'] < 1440 * MIN && !g['取消']);
