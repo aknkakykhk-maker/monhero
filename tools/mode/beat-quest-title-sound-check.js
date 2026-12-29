@@ -64,8 +64,9 @@ const EAR = () => {
     for (let i = 0; i < 12; i++) { if (!(await click('[data-beat-quest-train-intro-next],[data-bq-unlock-scene] button.go'))) break; await page.waitForTimeout(350); } await closeAll();
     await page.evaluate(() => { const b = [...document.querySelectorAll('[data-beat-quest-map-node],[data-beat-quest-map] button,[data-beat-quest] button')].find((x) => /第1話/.test(x.getAttribute('aria-label') || '')); if (b) b.click(); }); await page.waitForTimeout(600);
     if (lap) {
-      check('④ 第1話を押すと、周回の画面が開く', await wait(() => !!document.querySelector('[data-beat-quest-lap="1"]'), null, 5000)); await click('[data-beat-quest-lap-story]');
-      check('④ 「お話を読む」は旅の絵から', await wait(() => !!document.querySelector('[data-beat-quest-opening="trip"]')) && await page.locator('[data-event-story]').count() === 0); await page.waitForTimeout(500); await click('[data-beat-quest-opening-skip]');
+      check('④ 第1話を押すと、周回の画面が開く', await wait(() => !!document.querySelector('[data-beat-quest-lap="1"]'), null, 5000)); const t0 = await now(); await click('[data-beat-quest-lap-story]');
+      check('④ 「お話を読む」は旅の絵から', await wait(() => !!document.querySelector('[data-beat-quest-opening="trip"]')) && await page.locator('[data-event-story]').count() === 0); await wait(([d, s]) => __ear.starts.some((x) => Math.abs(x.dur - d) < 0.06 && x.at >= s), [TRIP, t0], 5000); await page.waitForTimeout(500);
+      const sheets = await page.locator('[data-beat-quest-opening]').count(), rings = (await rung(TRIP, t0)).length; check('④ 旅の絵は1枚だけ・音も1つだけ', sheets === 1 && rings === 1, `絵 ${sheets}枚・音 ${rings}こ`); await click('[data-beat-quest-opening-skip]');
       check('④ 旅の絵の後に、第1話のお話が始まる', await wait(() => !!document.querySelector('[data-event-story^="bq_ch1_ep1"]')) && await page.locator('[data-beat-quest-opening]').count() === 0);
       check('④ 画面のエラーが無い', !errors.length, errors.slice(0, 3).join(' / ')); await page.close(); return;
     }

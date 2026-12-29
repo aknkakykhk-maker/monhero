@@ -220,7 +220,7 @@ const BeatQuestLapScreen = ({ no, tier = 2, wide = false, onBack }) => {
   const mon = foe ? beatQuestMonOf(foe.look || foe.sp) : null;
   const bg = beatQuestLapPlace(no), go = async () => { setBad(false); if (!await beatQuestLapBegin(no, tier)) setBad(true); };
   const story = () => beatQuestPlayStory(beatQuestStoryIdOf(no, 'read'), null), read = () => (no === 1 && typeof beatQuestTripAgain === 'function' ? beatQuestTripAgain(story) : story()) /* 第1話は、始まりの旅の絵から */, rush = st.farmOk && !beatQuestTrialForm() ? BEAT_QUEST_RUSH_ENTRY.begin : null; // 周回の記録が読めない間は、ラッシュで受け取れないので出さない
-  return (<div data-mh-screen data-beat-quest data-beat-quest-lap={no} className="mhqg bqq"><BeatQuestGearStyle /><ViewCss>{BQF_CSS + BQQ_CSS + (wide ? BQQ_WIDE_CSS : '')}</ViewCss>{no === 1 && typeof BeatQuestOpeningHost === 'function' ? <BeatQuestOpeningHost /> : null}
+  return (<div data-mh-screen data-beat-quest data-beat-quest-lap={no} className="mhqg bqq"><BeatQuestGearStyle /><ViewCss>{BQF_CSS + BQQ_CSS + (wide ? BQQ_WIDE_CSS : '')}</ViewCss>
     <div className="mhqg-hd"><ScreenHead title={`第${ep ? ep.no : no}話`} onBack={onBack} backLabel="地図へ" compact right={beatQuestGearHeadRight(<ChipButton data-beat-quest-lap-story onClick={read}>お話を読む</ChipButton>)} /></div>
     <div className="sc" style={bg}><div className="nm"><b>{foe ? foe.name : 'ボス'}</b>{ep ? ep.title : ''}</div><div className="lv">Lv.{no}</div>{foe ? <div className="m"><img src={(mon && (mon.imgUrl || mon.iconUrl)) || ''} alt="" draggable={false} /></div> : null}</div>
     <div className="rt"><BeatQuestLapBar farm={st.farm} /><div className="bd">
