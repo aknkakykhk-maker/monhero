@@ -13,7 +13,8 @@ let bad = 0; const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK'
 
 // 声が無い(言葉が聞き取れない)と測った曲。測り方と結果: docs/progress/beat-quest-story-sound-2026-12-27/。曲を足す時は、同じ測りをしてから載せる
 const VOICELESS = ['melo_seasons_of_a_little_plaza', 'melo_emerald_rush', 'close_to_your_heart_alt', 'makutsu_no_senritsu', 'melo_erfolg_piano', 'monsuc_win', 'monsuc_lose', 'monsuc_menu', 'monsuc_rest', 'monsuc_training',
-  'original_boss', 'original_home', 'original_home_2', 'original_prep', 'original_profile', 'original_market', 'original_result', 'melo_first_clash', 'melo_titans_march', 'melo_fatebreaker'];
+  'original_boss', 'original_home', 'original_home_2', 'original_prep', 'original_profile', 'original_market', 'original_result', 'melo_first_clash', 'melo_titans_march', 'melo_fatebreaker',
+  'bq_harmony_haven', 'bq_the_first_echo', 'bq_forgotten_resonance']; // 12/29 の3曲: 頭・4分の1・真ん中・終わりの28秒ずつで、言葉なし(docs/progress/beat-quest-songs-reset-2026-12-29/)
 const VOICE_OK_FILES = ['audio/se-bq-trip.mp3']; // 旅の絵の「音と色が奪われる場面」だけ
 const HUSH = '__silence_bgm__';
 

@@ -137,14 +137,14 @@ const walk = async (browser) => {
   const back = () => P.page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.getClientRects().length && /戻る|クエストへ|入口へ/.test(`${x.innerText} ${x.getAttribute('aria-label') || ''}`)); if (b) b.click(); });
   const full = old(38), into = async () => { await P.click('[data-home-fac="rhythm"]'); await P.page.waitForSelector('[data-rhythm-mode-hub]', { timeout: 60000 }); await P.closeAll(); await P.page.waitForTimeout(1500); }; await into();
   const smooth = (name, r) => must(r.jump < r.end * 0.12 + 0.004, `⑧ ${name}: 同じ曲の大きさが、いきなり跳ねない(30ミリ秒でいちばん大きい動き ${r.jump.toFixed(4)}・行き先 ${r.end.toFixed(4)})`);
-  const a = await at('入口', () => P.click('[data-rhythm-mode-hub]'), '[data-rhythm-hub]', full, 'melo_emerald_rush');
+  const a = await at('入口', () => P.click('[data-rhythm-mode-hub]'), '[data-rhythm-hub]', full, 'bq_harmony_haven');
   smooth('入口', a);
   smooth('地図', await at('曲の戻った場所の地図', async () => { await P.click('[data-rhythm-hub-story]'); await P.page.waitForSelector('[data-beat-quest-story-ep="2"]', { timeout: 60000, state: 'attached' }); await P.closeAll(); await P.click('[data-beat-quest-story-ep="2"]'); }, '[data-beat-quest]', full, 'original_home_2'));
   await P.page.evaluate(() => [...document.querySelectorAll('button')].find((x) => /地図へ/.test(x.innerText))?.click()); await P.page.waitForSelector('[data-beat-quest-map]', { timeout: 60000 }); await P.closeAll(); // クリアした場所は、押すと敵の画面が開く
-  smooth('入口へ戻る', await at('入口へ戻る', back, '[data-rhythm-hub]', full, 'melo_emerald_rush'));
+  smooth('入口へ戻る', await at('入口へ戻る', back, '[data-rhythm-hub]', full, 'bq_harmony_haven'));
   await back(); await P.page.waitForSelector('[data-rhythm-mode-hub]', { timeout: 60000 }); await P.page.waitForTimeout(1500); smooth('HOME', await at('HOME へ出る', back, 'main.mh-home-scene', old(38)));
   // 専用で大きくしている人: 入ると1.5秒かけて大きくなり、出るとゲームの大きさ
-  await P.page.evaluate(() => BEAT_QUEST_VOLUME.set({ v: 1, own: true, bgm: 120, beat: 100, se: 34, amb: 34 })); await into(); smooth('専用で入った入口', await at('専用のつまみ120で入った入口', () => P.click('[data-rhythm-mode-hub]'), '[data-rhythm-hub]', db(0.65), 'melo_emerald_rush'));
+  await P.page.evaluate(() => BEAT_QUEST_VOLUME.set({ v: 1, own: true, bgm: 120, beat: 100, se: 34, amb: 34 })); await into(); smooth('専用で入った入口', await at('専用のつまみ120で入った入口', () => P.click('[data-rhythm-mode-hub]'), '[data-rhythm-hub]', db(0.65), 'bq_harmony_haven'));
   // 上がる長さは、音の側で切れ目なく録った波形(曲は同じ高さの音に差し替えてある)で見る。画面の側で見ると、混んだ台で画面が止まった間の値を拾えない
   const grow = await P.page.evaluate(() => { const L = window.__rows.map((x) => [x[0], Math.sqrt(x[1])]), end = L.slice(-20).map((x) => x[1]).sort((x, y) => x - y)[10] || 0, k = L.findLastIndex((x) => x[1] < end * 0.1), up = L.slice(k).find((x) => x[1] > end * 0.9); return { n: L.length, end, ms: end > 1e-4 && k >= 0 && up ? Math.round((up[0] - L[k][0]) * 1000) : 0 }; });
   must(grow.ms > 900, `⑧ 入口の曲は、だんだん大きくなる(1割 → 9割に ${grow.ms}ミリ秒・出口の波形 ${grow.n}こ)`);
