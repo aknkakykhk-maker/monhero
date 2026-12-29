@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="704" viewBox="0 0 920 704" role="img" aria-labelledby="heading about">
+<title id="heading">第1章の終わりと第2章の目安。186待ち</title>
+<desc id="about">指定された参考値だけを記載。第8話からの測定はまだ行っていません。支給隊のボス後のライフは第11話50％から第20話43％へ、拾って進む人の成績60％、周回なしの初回勝率は90％前後から70％前後へつなぐ目安です。</desc>
+<style>
+text{font-family:'Noto Sans CJK JP','Hiragino Sans','Yu Gothic',sans-serif;fill:#142f41;font-size:16px}
+.title{font-size:25px;font-weight:700}.head{font-size:19px;font-weight:700}
+.tick{font-size:14px;fill:#425d6e}.grid{stroke:#d1dfe6;stroke-width:1}.ref{font-weight:700;fill:#0d645e}.refB{font-weight:700;fill:#874221}
+</style>
+<rect width="920" height="704" fill="#f4f7f9"/>
+<text class="title" x="30" y="42">第1章の終わりと第2章の目安</text>
+<rect x="649" y="15" width="246" height="38" rx="8" fill="#fbe8bd"/>
+<text x="772" y="40" text-anchor="middle" font-weight="700">186待ち　実測値は未記入</text>
+<text class="tick" x="31" y="73">○ は依頼文の目安。破線はその間を結んだものです。第8〜10話は186取り込み後に測り直します。</text>
+<rect x="18" y="92" width="884" height="235" rx="10" fill="#fff"/>
+<text x="38" y="124" class="head">A　ボス後に残るライフ</text>
+<text class="tick" x="880" y="123" text-anchor="end">支給隊　攻守80％・EXなし</text>
+<rect x="76" y="146" width="175" height="132" fill="#eef3f6"/>
+<line class="grid" x1="76" x2="860" y1="276" y2="276"/><text class="tick" x="63" y="281" text-anchor="end">40%</text>
+<line class="grid" x1="76" x2="860" y1="211" y2="211"/><text class="tick" x="63" y="216" text-anchor="end">50%</text>
+<line class="grid" x1="76" x2="860" y1="146" y2="146"/><text class="tick" x="63" y="151" text-anchor="end">60%</text>
+<text class="tick" x="96" y="303" text-anchor="middle">8</text>
+<text class="tick" x="158" y="303" text-anchor="middle">9</text>
+<text class="tick" x="220" y="303" text-anchor="middle">10</text>
+<text class="tick" x="282" y="303" text-anchor="middle">11</text>
+<text class="tick" x="344" y="303" text-anchor="middle">12</text>
+<text class="tick" x="406" y="303" text-anchor="middle">13</text>
+<text class="tick" x="468" y="303" text-anchor="middle">14</text>
+<text class="tick" x="530" y="303" text-anchor="middle">15</text>
+<text class="tick" x="592" y="303" text-anchor="middle">16</text>
+<text class="tick" x="654" y="303" text-anchor="middle">17</text>
+<text class="tick" x="716" y="303" text-anchor="middle">18</text>
+<text class="tick" x="778" y="303" text-anchor="middle">19</text>
+<text class="tick" x="840" y="303" text-anchor="middle">20</text>
+<line x1="251" y1="146" x2="251" y2="278" stroke="#8095a2" stroke-dasharray="3 4"/>
+<path d="M220 211H282L840 256.5" stroke="#14786f" stroke-width="3" fill="none" stroke-dasharray="7 5"/>
+<g stroke="#14786f" stroke-width="3" fill="#fff"><circle cx="220" cy="211" r="6"/><circle cx="282" cy="211" r="6"/><circle cx="840" cy="256.5" r="6"/></g>
+<text x="228" y="193" class="ref" text-anchor="end">約50％</text>
+<text x="278" y="193" class="ref">50％</text>
+<text x="844" y="237" text-anchor="end" class="ref">43％</text>
+<text class="tick" x="877" y="303" text-anchor="middle">話</text>
+<rect x="18" y="340" width="884" height="235" rx="10" fill="#fff"/>
+<text x="38" y="373" class="head">B　物語の初回勝率</text>
+<text class="tick" x="880" y="372" text-anchor="end">第1話から拾って進む人　成績60％・周回なし・EXあり</text>
+<rect x="76" y="396" width="175" height="130" fill="#eef3f6"/>
+<line class="grid" x1="76" x2="860" y1="526" y2="526"/><text class="tick" x="63" y="531" text-anchor="end">60%</text>
+<line class="grid" x1="76" x2="860" y1="493.5" y2="493.5"/><text class="tick" x="63" y="498.5" text-anchor="end">70%</text>
+<line class="grid" x1="76" x2="860" y1="461" y2="461"/><text class="tick" x="63" y="466" text-anchor="end">80%</text>
+<line class="grid" x1="76" x2="860" y1="428.5" y2="428.5"/><text class="tick" x="63" y="433.5" text-anchor="end">90%</text>
+<line class="grid" x1="76" x2="860" y1="396" y2="396"/><text class="tick" x="63" y="401" text-anchor="end">100%</text>
+<text class="tick" x="96" y="551" text-anchor="middle">8</text>
+<text class="tick" x="158" y="551" text-anchor="middle">9</text>
+<text class="tick" x="220" y="551" text-anchor="middle">10</text>
+<text class="tick" x="282" y="551" text-anchor="middle">11</text>
+<text class="tick" x="344" y="551" text-anchor="middle">12</text>
+<text class="tick" x="406" y="551" text-anchor="middle">13</text>
+<text class="tick" x="468" y="551" text-anchor="middle">14</text>
+<text class="tick" x="530" y="551" text-anchor="middle">15</text>
+<text class="tick" x="592" y="551" text-anchor="middle">16</text>
+<text class="tick" x="654" y="551" text-anchor="middle">17</text>
+<text class="tick" x="716" y="551" text-anchor="middle">18</text>
+<text class="tick" x="778" y="551" text-anchor="middle">19</text>
+<text class="tick" x="840" y="551" text-anchor="middle">20</text>
+<line x1="251" y1="396" x2="251" y2="526" stroke="#8095a2" stroke-dasharray="3 4"/>
+<path d="M220 396V412.25M214 396H226M214 412.25H226" stroke="#9d4b26" stroke-width="3" fill="none"/>
+<path d="M282 428.5L840 493.5" fill="none" stroke="#9d4b26" stroke-width="3" stroke-dasharray="7 5"/>
+<g stroke="#9d4b26" stroke-width="3" fill="#fff"><circle cx="282" cy="428.5" r="6"/><circle cx="840" cy="493.5" r="6"/></g>
+<text x="205" y="413" class="refB" text-anchor="end">95〜100％</text>
+<text x="297" y="421" class="refB">90％前後</text>
+<text x="844" y="475" class="refB" text-anchor="end">70％前後</text>
+<text class="tick" x="877" y="551" text-anchor="middle">話</text>
+<rect x="18" y="588" width="884" height="98" rx="10" fill="#e4f1ef"/>
+<text x="38" y="622" class="head">C　準備の効き目</text>
+<text x="38" y="657">支給 → 属性 → 装備とEXで段階的に改善。残るライフは③で60％以下、④のやり込みで80％以上。</text>
+</svg>
