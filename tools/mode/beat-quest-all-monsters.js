@@ -5,21 +5,60 @@
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), assert = require('node:assert/strict');
 const { Q: base, setup, start, perfOf } = require('./beat-quest-arm-balance');
 const dir = path.resolve(__dirname, '../../docs/progress/beat-quest-codex-all-monsters-2026-12-29');
-const roster = require(path.join(dir, 'plan.js'));
+const roster = structuredClone(require(path.join(dir, 'plan.js')));
 const read = file => fs.readFileSync(file, 'utf8');
-const roles = {};
-for (const [sp, m] of Object.entries(roster)) {
-  assert.equal(m.techs.length, 2);
-  m.techs.forEach((r, i) => { roles[sp + i] = r; });
+// 体験版はそのまま。--reference16 のときだけ、依頼時点の最高威力16の3体を比較用に読む。
+const reference16 = process.argv.includes('--reference16');
+if (reference16) {
+  for (const m of Object.values(roster)) if (m.trial) m.techs = m.reference16;
 }
-// 共通測定器の定義までを再利用。武器の効果の表に比較用の行を足すだけで、技の処理と敵は本体のまま。
+const previous = process.argv.includes('--before') && !process.argv.includes('--chapter');
+// 比較用。選んだ案のうち、威力15〜16の技だけを14で試す。
+if (process.argv.includes('--cap14')) {
+  assert(process.argv.includes('--solo') && !previous, '比較は --solo --cap14 で実行');
+  const { worth } = require(path.join(dir, 'worth.js'));
+  for (const m of Object.values(roster)) {
+    if (m.trial) continue;
+    for (const t of m.techs) if (t.power > 14) {
+      t.power = 14;
+      t.guts = Math.round(t.power * .9 + worth(t));
+    }
+  }
+}
 const shared = read(path.join(__dirname, 'beat-quest-measure.js')).split('const fieldOf =')[0];
-const marker = 'const BEAT_QUEST_ARM_ROLES = Object.freeze({';
-const load = { ...vm, runInNewContext(code, ctx) {
-  assert(code.includes(marker), '武器の表を確認');
-  return vm.runInNewContext(code.replace(marker, marker + ' ...proposal,'), { ...ctx, proposal: roles });
-} };
-const Q = vm.runInNewContext(shared + '\nQ', { console, __dirname, require: id => id === 'vm' ? load : require(id) });
+function measure(before) {
+  // 案は測定用の別環境で初期技の表に足す。技の番号・処理・敵は本体と共通。
+  const proposal = {};
+  for (const [sp, m] of Object.entries(roster)) {
+    assert.equal(m.techs.length, 2);
+    if (m.trial && !reference16) continue;
+    proposal[sp] = {};
+    for (const { id, name, kind, rank, power, guts, beforePower, beforeGuts, ...fx } of m.techs) {
+      proposal[sp][id] = { ...fx, power: before ? beforePower : power, guts: before ? beforeGuts : guts };
+    }
+  }
+  const marker = 'const BEAT_QUEST_ARM_OWN = Object.freeze({';
+  const load = { ...vm, runInNewContext(code, ctx) {
+    const begin = code.indexOf(marker), end = code.indexOf('\n});', begin);
+    assert(begin >= 0 && end > begin, '初期技の表を確認');
+    const source = code.slice(0, end) + '\n  ...proposal,' + code.slice(end);
+    return vm.runInNewContext(source, { ...ctx, proposal });
+  } };
+  const api = vm.runInNewContext(shared + '\nQ', { console, __dirname, require: id => id === 'vm' ? load : require(id) });
+  for (const [sp, m] of Object.entries(roster)) for (const r of m.techs) {
+    const t = api.beatQuestTechById(sp, r.id, { ab: {} });
+    assert(t && t.own && t.kind === r.kind && t.name === r.name && t.rank === r.rank, sp + r.name);
+    if (m.trial && !reference16) {
+      const live = base.beatQuestTechById(sp, r.id, { ab: {} });
+      assert.deepEqual({ ...t.own }, { ...live.own });
+    } else {
+      assert.equal(t.power, before ? r.beforePower : r.power);
+      assert.equal(api.beatQuestTechCost(t), before ? r.beforeGuts : r.guts);
+    }
+  }
+  return api;
+}
+const Q = measure(previous);
 const perf = perfOf(0.8);
 function prepare(group, stage) {
   const set = setup(10, false, group);
@@ -34,14 +73,7 @@ function prepare(group, stage) {
     const plan = roster[m.sp];
     assert.deepEqual([...m.techs].sort(), plan.techs.map(t => t.id).sort(), m.sp + "の初期技が変わりました");
     assert(plan);
-    m.wt = {};
-    m.techs = plan.techs.map((r, i) => {
-      const form = m.sp + i;
-      const t = Q.beatQuestArmTech({ uid: form, form, tier: 1, rarity: 'N', plus: 0, dup: 0 }, m.sp);
-      assert(t && t.power === r.power && Q.beatQuestTechCost(t) === r.guts);
-      m.wt[t.id] = { ...t, name: r.name, rank: r.rank, kind: r.kind };
-      return t.id;
-    });
+    m.techs = plan.techs.map(t => t.id);
   }
   return state;
 }
@@ -55,7 +87,7 @@ function play(initial, seq, seed, withWeapon = false) {
     if (q.who === 'foe') { st = Q.beatQuestTurnApply(st, perf, null); continue; }
     const m = st.members[q.i], pattern = seq[q.i], k = Number(pattern[counts[q.i]++ % pattern.length]);
     const choices = withWeapon ? [m.techs[2], m.techs[k]].filter(Boolean) : [m.techs[k], m.techs[1 - k]];
-    const id = choices.find(x => Q.beatQuestTechCost(m.wt[x]) <= m.guts);
+    const id = choices.find(x => Q.beatQuestTechCost(Q.beatQuestTechById(m.sp, x, m)) <= m.guts);
     if (id && id === m.techs[2]) swings++;
     const before = st.dealt;
     st = Q.beatQuestTurnApply(st, id ? perf : 0, id || Q.BEAT_QUEST_REST_ID);
@@ -99,6 +131,17 @@ function axes(group, fallback) {
   });
   const runs = Array.from({ length: 48 }, (_, i) => play(st, seq, 100 + i, true));
   return { group, fallback, ...avg(runs), swings: mean(runs, 'swings'), armedDamage: mean(runs, 'armedDamage') };
+}
+if (process.argv.includes('--chapter') || process.argv.includes('--names')) {
+  const weapons = require(path.join(dir, 'weapons.js'));
+  const result = process.argv.includes('--names') ? weapons.check(Q, roster)
+    : require('./beat-quest-all-monsters-chapter')({ Q, beforeQ: measure(true), roster, weapons, perfOf, reference16 });
+  console.log(JSON.stringify(result, null, 2));
+  return;
+}
+if (process.argv.includes('--solo')) {
+  console.log(JSON.stringify(all.map(single).sort(byDamage), null, 2));
+  return;
 }
 const mixed = [['Golem'], ['Mitarashi'], ['Ham'], ['Golem','Mitarashi','Melody'], ['Golem','Mitarashi','Orihime']]
   .flatMap(group => [0,1].map(i => axes(group, i)));
