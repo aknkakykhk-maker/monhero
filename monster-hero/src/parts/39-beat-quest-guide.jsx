@@ -110,8 +110,8 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   { id: 'super-how', hold: 'super', t: () => `${BEAT_QUEST_GUIDE_HOLD.forced ? '今回は|必ず出ます。||ふだんは、|' : ''}全部|MARVELOUS なら|必ず出ます`, read: true, sel: '[data-beat-quest-crit="super"]', when: (c) => c.hold === 'super' },
   // 山場: もらった武器を装備する → その技
   { id: 'b3-wear', t: '「装備する」を|押す', tap: true, lock: true, sel: '[data-beat-quest-gift-wear]:enabled', when: (c) => c.guide && c.ep === 1 },
-  { id: 'b3-arm', t: (x) => `${beatQuestGuideGiftKind()}の技|「${x.name || ''}」を|押す`, tap: true, lock: true, later: true, sel: '[data-beat-quest-techs] .bqv-tech[data-tech-from="arm"]:enabled[aria-pressed="false"]', when: (c) => c.guide && c.ep === 1 && c.boss && beatQuestCoachTurn(c) },
-  { id: 'b3-go', t: (x) => `「${x.go || '攻撃する'}」を|押す`, tap: true, lock: true, also: 'b3-arm', sel: '[data-beat-quest-techs]:has(.bqv-tech[data-tech-from="arm"][aria-pressed="true"]) ~ .bqv-options [data-beat-quest-go]:enabled', when: (c) => c.guide && c.ep === 1 && c.boss && beatQuestCoachTurn(c) },
+  { id: 'b3-arm', t: (x) => `${x.ownTech ? '自分' : beatQuestGuideGiftKind()}の技|「${x.name || ''}」を|押す`, tap: true, lock: true, later: true, sel: '[data-beat-quest-techs] .bqv-tech[data-tech-from="arm"]:enabled[aria-pressed="false"], [data-beat-quest-techs]:not(:has([data-tech-from="arm"]:enabled,[aria-pressed="true"])) .bqv-tech:not(.rest):enabled', when: (c) => c.guide && c.ep === 1 && c.boss && beatQuestCoachTurn(c) },
+  { id: 'b3-go', t: (x) => `「${x.go || '攻撃する'}」を|押す`, tap: true, lock: true, also: 'b3-arm', sel: '[data-beat-quest-techs]:has(.bqv-tech[data-tech-from="arm"][aria-pressed="true"]) ~ .bqv-options [data-beat-quest-go]:enabled, [data-beat-quest-techs]:not(:has([data-tech-from="arm"]:enabled)):has(.bqv-tech:not(.rest)[aria-pressed="true"]) ~ .bqv-options [data-beat-quest-go]:enabled', when: (c) => c.guide && c.ep === 1 && c.boss && beatQuestCoachTurn(c) },
   // 山場の続き: 槍で満タンになった EX を撃つ → 次の技でトドメ
   { id: 'b3-gauge', t: '叩くと、|EX ゲージが|たまります。||満タンです', read: true, also: 'ex-gauge', sel: '[data-beat-quest-ex-pick]', when: (c) => beatQuestCoachEp1Ex(c) },
   { id: 'b3-ex', t: 'EX を|押す', tap: true, lock: true, later: true, also: 'ex-full', sel: '[data-beat-quest-ex-pick][aria-pressed="false"]', when: (c) => beatQuestCoachEp1Ex(c) },
@@ -416,7 +416,7 @@ const BeatQuestCoach = () => {
     const see = (step) => { if (step.one) oneRef.current = turnKey; [step.id, step.also].filter(Boolean).forEach((id) => { void beatQuestTutorialMark(id); if (!tut.seen.includes(id)) tut.seen.push(id); }); };
     const drop = () => { cur = null; wrong = 0; setShow(null); };
     const put = (step, r, c) => {
-      const x = { name: r.name, go: r.go, foe: c.b ? c.b.foe.hp : 0 }, own = step.id === 'drops' ? r.el.getAttribute('data-bq-drop-capacity-coach') : '', text = own || (typeof step.t === 'function' ? step.t(x) : step.t);
+      const x = { ownTech: r.el.getAttribute('data-tech-from') !== 'arm', name: r.name, go: r.go, foe: c.b ? c.b.foe.hp : 0 }, own = step.id === 'drops' ? r.el.getAttribute('data-bq-drop-capacity-coach') : '', text = own || (typeof step.t === 'function' ? step.t(x) : step.t);
       const key = JSON.stringify([step.id, text, r.left, r.top, r.width, r.height, r.turned, r.at && [r.at.left, r.at.top], r.keep, r.head, window.innerWidth, window.innerHeight]);
       setShow((o) => (o && o.key === key ? o : { key, step, r, text }));
     };

@@ -127,7 +127,9 @@ const beatQuestGcWorn = (s, record) => new Set([...Object.values(s.loadout || {}
 // 重ねる材料になる品: 同じ品で、だれも着けていない・鍵なし。育てていない・レア度の低い物が先
 const beatQuestGcFodder = (s, record, uid) => {
   const it = s.gear.items.find((x) => x.uid === uid), order = Object.keys(BEAT_QUEST_ARM_GROW.rarity); if (!it || !beatQuestGcKind(it)) return [];
-  const worn = beatQuestGcWorn(s, record), dup = (x) => beatQuestGcDup(s.farm, x.uid);
+  const worn = beatQuestGcWorn(s, record), other = s.slotWorn?.gear, dup = (x) => beatQuestGcDup(s.farm, x.uid);
+  if (other?.failed.length) return [];
+  if (other) for (const id of other.owners.keys()) worn.add(id);
   return s.gear.items.filter((x) => x !== it && beatQuestGcItem(x.base) === beatQuestGcItem(it.base) && !x.lock && !worn.has(x.uid)).sort((a, b) => dup(a) - dup(b) || (a.plus || 0) - (b.plus || 0) || order.indexOf(beatQuestGcRarity(a)) - order.indexOf(beatQuestGcRarity(b)));
 };
 // 重ねて増える数。材料のレア度が上なら1つ多い(武器と同じ)

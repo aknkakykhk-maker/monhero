@@ -1,0 +1,174 @@
+// ビートクエストの入口。いつもは選んだデータへ直行し、このボタンを押した時だけ3つを読む。
+const BeatQuestSlotButton = ({ at, onCurrent = null }) => {
+  const [open, setOpen] = React.useState(false);
+  return <>
+    <ViewCss>{BEAT_QUEST_SLOT_BUTTON_CSS}</ViewCss>
+    <button type="button" data-beat-quest-slot-open={at} aria-haspopup="dialog" onClick={() => setOpen(true)}>データを選ぶ</button>
+    {open ? <BeatQuestSlotWindow onClose={() => setOpen(false)} onCurrent={onCurrent} /> : null}
+  </>;
+};
+
+// 相棒は今の隊から外れていても、最初に選んだ種族の名前と染めた色で出す。
+// 最高Lvも、酒場にいる仲間の分まで含めて求める。
+const beatQuestSlotProfile = ({ starter, party, story, date }) => {
+  const sp = starter?.pick;
+  const partner = sp ? party.members.find((m) => !m.from && m.sp === sp) || { sp, ...party.look?.[sp] } : null;
+  const exp = Object.values(party.bank).reduce((high, value) => Math.max(high, value), Math.max(...party.members.map((m) => m.exp)));
+  const no = Math.max(1, ...story.started, ...story.cleared);
+  const at = beatQuestStoryAt(no);
+  const episode = at && at.ch.chapter > 1 ? '第' + at.ch.chapter + '章 第' + at.ep.no + '話' : '第' + no + '話';
+  const day = new Date(date);
+  return {
+    partner, name: partner ? partner.name || beatQuestMonName(sp) : '相棒を選ぶ前',
+    lv: beatQuestLevelOf(exp).lv.toLocaleString('ja-JP'), episode,
+    last: date && Number.isFinite(day.getTime()) ? day.toLocaleDateString('ja-JP') : '—',
+  };
+};
+
+const BeatQuestSlotCard = ({ row, busy, onChoose, onErase }) => {
+  const { n, used } = row, active = n === BEAT_QUEST_SLOT;
+  const info = used ? beatQuestSlotProfile(row) : null;
+  return <div className="bqslot">
+    <TapCard data-beat-quest-slot={n} className="bqslot-pick" disabled={busy} aria-current={active ? 'true' : undefined} onClick={() => onChoose(n)}>
+      <span className="bqslot-label">データ{n}{active && <small>選択中</small>}</span>
+      {info ? <>
+        <span className="bqslot-art">{info.partner
+          ? <BeatQuestBody m={info.partner} size={240} />
+          : <img src="images/ui/beat-quest-hub/hub-party-crest.webp" alt="" />}</span>
+        <span className="bqslot-info"><b>{info.name}</b><span>最高Lv.{info.lv}</span><span>{info.episode}まで</span></span>
+        <small className="bqslot-last">最後に遊んだ日 {info.last}</small>
+      </> : <span className="bqslot-empty"><span aria-hidden="true">＋</span>新しく始める</span>}
+    </TapCard>
+    {used ? <ModalSheetButton kind="danger" data-beat-quest-slot-erase={n} disabled={busy} aria-label={'データ' + n + 'を消す'} onClick={() => onErase(n)}>消す</ModalSheetButton> : null}
+  </div>;
+};
+
+const BeatQuestSlotWindow = ({ onClose, onCurrent }) => {
+  const [rows, setRows] = React.useState(null), [erase, setErase] = React.useState(null);
+  const [busy, setBusy] = React.useState(false), [error, setError] = React.useState('');
+  React.useEffect(() => {
+    let alive = true;
+    void beatQuestSlotRows().then((list) => {
+      if (alive) setRows(list);
+    }).catch(() => { if (alive) setError('データを読み込めませんでした。'); });
+    return () => { alive = false; };
+  }, []);
+  const back = () => {
+    if (busy) return;
+    if (erase) setErase(null);
+    else onClose();
+  };
+  const choose = async (n, remove = false) => {
+    if (busy) return;
+    if (!remove && n === BEAT_QUEST_SLOT) { onClose(); if (onCurrent) onCurrent(); return; }
+    setBusy(true);
+    try {
+      if (await beatQuestSlotChoose(n, remove)) return;
+    } catch (_) { /* 下で画面に知らせる */ }
+    setBusy(false);
+    setErase(null);
+    setError('保存できませんでした。空き容量を確かめて、開き直してください。');
+  };
+  const confirm = () => {
+    if (erase.step === 1) setErase({ ...erase, step: 2 });
+    else void choose(erase.n, true);
+  };
+  const title = erase ? 'データ' + erase.n + (erase.step === 1 ? 'を消しますか？' : 'を本当に消しますか？') : 'データを選ぶ';
+  return <ModalSheet title={title} onClose={busy ? null : back} size={erase ? 'fit' : 'wide'}
+    dataProps={{ 'data-bq-adventure-sheet': 'slots', 'data-beat-quest-slots': '' }}
+    footer={<>
+      <ModalSheetButton back onClick={back} disabled={busy}>{erase ? 'やめる' : '閉じる'}</ModalSheetButton>
+      {erase && <ModalSheetButton kind="danger" data-beat-quest-slot-confirm={erase.step} disabled={busy} onClick={confirm}>消す</ModalSheetButton>}
+    </>}>
+    <ViewCss>{BEAT_QUEST_ADVENTURE_SHEET_CSS}{BEAT_QUEST_SLOT_CSS}</ViewCss>
+    {error ? <p role="alert" style={JA_WRAP_STYLE}>{jaWrap(error)}</p> : erase ? <div className="bqslot-warn">
+      {erase.step === 2 && <p>一度消すと元に戻せません。</p>}
+      <p><b>消える物</b>物語の進み・仲間とLv</p>
+      <p><b>残る物</b>アイテム・共有経験値</p>
+    </div> : rows ? <>
+      <p className="bqslot-note">データを替えても、アイテムと共有経験値は同じ物を使います</p>
+      <div className="bqslot-list">{rows.map((row) => <BeatQuestSlotCard key={row.n} row={row} busy={busy} onChoose={choose} onErase={(n) => setErase({ n, step: 1 })} />)}</div>
+    </> : <p role="status">データを読み込んでいます。</p>}
+  </ModalSheet>;
+};
+
+// 古い画面からの書き込みは保存の窓口で止める。閉じて続きを遊んでしまわないようにする。
+const BeatQuestSlotStaleNotice = () => {
+  const [stale, setStale] = React.useState(false);
+  React.useEffect(() => {
+    if (!BEAT_QUEST_SLOTS_ON || !beatQuestOpen()) return undefined;
+    const show = () => setStale(true);
+    window.addEventListener('beat-quest-stale', show);
+    if (beatQuestSlotStale()) show();
+    return () => window.removeEventListener('beat-quest-stale', show);
+  }, []);
+  if (!stale) return null;
+  return <ModalSheet title="ビートクエスト" size="fit" zIndex={MODAL_Z.confirm}
+    dataProps={{ 'data-beat-quest-slot-stale': '', 'data-bq-adventure-sheet': 'stale' }}
+    footer={<ModalSheetButton onClick={() => window.location.reload()}>開き直す</ModalSheetButton>}>
+    <ViewCss>{BEAT_QUEST_ADVENTURE_SHEET_CSS}</ViewCss>
+    <p role="alert">別の画面でデータが替わりました。<br />開き直してください。</p>
+  </ModalSheet>;
+};
+
+const BEAT_QUEST_SLOT_BUTTON_CSS = `
+[data-beat-quest-slot-open]{position:absolute;z-index:6;min-height:44px;padding:0 8px;border:0;background:none;border-image:url(images/ui/beat-quest-battle/battle-btn.png) 24 fill/10px stretch;color:#fff3d5;font-size:11px;font-weight:900;line-height:1.3;white-space:nowrap}
+[data-beat-quest-slot-open]:active{transform:translateY(2px)}
+/* 第1話より前。モード選びの帯の右にボタンの幅だけ空ける。 */
+[data-mode-v2-grid]:has(>[data-beat-quest-slot-open]){position:relative}
+[data-beat-quest-slot-open=mode]{right:0;top:12px}
+[data-mode-v2-grid]:has(>[data-beat-quest-slot-open]) .mhbh-band{margin-right:88px;align-self:stretch}
+[data-mode-v2-grid]:has(>[data-beat-quest-slot-open]) .mhbh-band .mons{width:39%}
+[data-mode-v2-grid]:has(>[data-beat-quest-slot-open]) .mhbh-band .mons img{width:min(40%,70px);margin-left:-10%}
+[data-mode-v2-grid]:has(>[data-beat-quest-slot-open]) .mhbh-band .txt{left:8px;max-width:52%}
+[data-mode-v2-grid]:has(>[data-beat-quest-slot-open]) .mhbh-band .txt small{font-size:10px}
+/* 入口の絵の「遊び方」と同じ高さ。狭い横でも体験版の印と重ねない。 */
+[data-beat-quest-slot-open=hub]{top:8px;right:72px}
+.mhbh-stage:has([data-beat-quest-slot-open]) .bqhow-open.hub{min-width:60px}
+[data-rhythm-hub] .mhbh-stage:has([data-beat-quest-slot-open]):not(:has(.mhbh-boss)) .mhbh-title{max-width:calc(100% - 176px);display:block}
+[data-rhythm-hub] .mhbh-stage:has([data-beat-quest-slot-open]):not(:has(.mhbh-boss)) .mhbh-title .logo{width:min(132px,100%);max-height:32px;object-fit:contain;object-position:left}
+.mhbh-stage:has(.mhbh-boss) [data-beat-quest-slot-open]{left:72px;top:92px;right:auto}
+`;
+
+const BEAT_QUEST_SLOT_CSS = `
+[data-beat-quest-slots] .mh-msheet-bd{font-size:13px;font-weight:700;line-height:1.5}
+[data-beat-quest-slots] .mh-msheet-btn.danger{background:#892c20;border:1px solid #fcaa9d;border-radius:12px;color:white;box-shadow:0 2px 0 #481b10}
+.bqslot-warn p{margin:8px 0}.bqslot-warn b{display:inline-block;min-width:5em}
+.bqslot-note{text-align:center;font-size:11px;white-space:nowrap;margin:0 0 8px}
+.bqslot-list{display:grid;gap:8px;grid-auto-rows:1fr}
+.bqslot{display:flex;align-items:center;gap:8px;min-width:0}
+.bqslot .mh-msheet-btn.danger{flex:none;min-width:52px;padding:0 8px;font-size:13px}
+.bqslot .bqslot-pick{position:relative;display:grid;grid-template-columns:32% minmax(0,1fr);grid-template-rows:auto 1fr auto;align-items:center;flex:1;min-width:0;min-height:112px;margin:0 0 4px;padding:8px;column-gap:8px;background:#273d34 url(images/ui/beat-quest-battle/battle-header.png) center/cover;color:#fff3d5;text-align:left;white-space:nowrap;border:1px solid #71553a;border-radius:16px;font-size:13px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums;box-shadow:0 3px 0 #38271d}
+.bqslot .bqslot-pick[aria-current]{outline:2px solid #fde047;outline-offset:-3px}
+.bqslot-label{display:flex;align-items:center;gap:8px;font-weight:900;color:#fde68a}
+.bqslot-label small{font-size:11px;color:#fff3d5}
+.bqslot-art{grid-area:1/1/4/2;min-width:0;align-self:stretch;position:relative}
+.bqslot-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.bqslot-info{display:grid;gap:0;min-width:0}
+.bqslot-info b{font-size:16px;overflow:hidden;text-overflow:ellipsis}
+.bqslot-last{font-size:11px}
+.bqslot-empty{display:flex;align-items:center;gap:8px;font-size:16px;grid-area:2/1/4/3;justify-self:center}
+.bqslot-empty span{font-size:20px}
+.bqslot:not(:has(.danger)) .bqslot-label{grid-column:1/-1;margin-left:calc(32% + 8px)}
+@container bqSheet (max-width:354px){
+  .bqslot-note{font-size:10px;letter-spacing:-.04em}
+  .bqslot .bqslot-pick{grid-template-columns:24% minmax(0,1fr);column-gap:4px;font-size:11px}
+  .bqslot-info b{font-size:13px}
+  .bqslot .mh-msheet-btn.danger{min-width:44px}
+}
+@container bqSheet (min-width:452px) and (min-aspect-ratio:1/1){
+  [data-beat-quest-slots] .mh-msheet-box.wide{max-width:760px}
+  [data-beat-quest-slots] .mh-msheet-bd{padding:4px 8px;border-width:4px}
+  .bqslot-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .bqslot{align-items:stretch;flex-direction:column;gap:4px}
+  .bqslot .bqslot-pick{grid-template-columns:35% minmax(0,1fr);min-height:min(164px,calc(100cqh - 192px));column-gap:4px}
+  .bqslot .mh-msheet-btn.danger{align-self:center;min-width:88px;margin-bottom:4px}
+  .bqslot .bqslot-label,.bqslot:not(:has(.danger)) .bqslot-label,.bqslot-last{grid-column:1/-1;justify-content:center;text-align:center;margin:0}
+  .bqslot-art{grid-area:2/1/3/2}
+  .bqslot-info b{font-size:13px}
+  .bqslot-empty{grid-area:2/1/3/3}
+}
+@container bqSheet (min-aspect-ratio:1/1) and (max-width:620px){
+  .bqslot .bqslot-pick{font-size:11px}
+}
+`;

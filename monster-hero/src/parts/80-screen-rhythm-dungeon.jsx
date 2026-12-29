@@ -197,11 +197,11 @@ const beatGearArmorStrictGet = async (key) => {
     if (v !== BEAT_GEAR_NONE) return v;
     if (typeof window === 'undefined') throw beatGearArmorError();
     if (window.storage) {
-      const r = await window.storage.get(key);
+      const r = await window.storage.get(typeof beatQuestSlotKey === 'function' ? beatQuestSlotKey(key) : key);
       if (r && r.value != null) return JSON.parse(r.value);
     }
     if (!window.localStorage && !window.storage) throw beatGearArmorError();
-    const raw = window.localStorage ? window.localStorage.getItem(key) : null;
+    const raw = window.localStorage ? window.localStorage.getItem(typeof beatQuestSlotKey === 'function' ? beatQuestSlotKey(key) : key) : null;
     return raw === null ? null : JSON.parse(raw);
   } catch (_) { throw beatGearArmorError(); }
 };

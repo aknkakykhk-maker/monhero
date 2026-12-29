@@ -40,6 +40,15 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: '2026-12-29 13:14', type:'update', group:'rhythm', status:'new', helpId:'beat-quest', releaseFlag:'beatQuestTrial',
+    title: '相棒を替えて、3つの冒険を楽しめます',
+    items: [
+      'ビートクエストで作れるデータが1つから3つになりました。今までの続きはデータ1で遊べます。',
+      '入口の「データを選ぶ」から、別の相棒と新しい冒険を始められます。',
+      'アイテムと共有経験値は、どのデータでも一緒に使えます。データを消しても残ります。',
+    ],
+  },
+  {
     date: '2026-12-28 22:16', seenAliases:['update-kumvw1'], type:'update', group:'other', status:'new', helpId:'casebook',
     title: 'モンヒロ事件簿の、あるエンディングの演出をよくしました',
     items: [

@@ -114,7 +114,9 @@ const BEAT_QUEST_ARM_INSC_MAX = 2; // 武器1本の枠
 // ── 能力の保存: mh_beat_quest_farm_v1 の perks { 隊員の鍵: { 節目のLv: 能力のid } }。固有アビリティは、どのモンスターも own ──
 //   形が違う物・知らない id・並ばない id・Lv が足りない節目は、使わずに残す。書く時は選んだ1つだけを差し替える
 const beatQuestPerkBox = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
-const beatQuestPerksOf = (farm) => { const p = farm && farm.raw && farm.raw.perks; return beatQuestPerkBox(p) ? p : {}; };
+// 共有のかけらを使う。能力はデータ1だけ以前の場所、2・3はそれぞれの記録で持つ。
+const beatQuestPerkRaw = (farm) => farm && (Object.hasOwn(farm, 'slotPerks') ? farm.slotPerks : farm.raw && farm.raw.perks);
+const beatQuestPerksOf = (farm) => { const p = beatQuestPerkRaw(farm); return beatQuestPerkBox(p) ? p : {}; };
 const beatQuestPerkOf = (sp, id) => (id === 'own' ? (Object.hasOwn(BEAT_QUEST_PERK_OWN, sp) ? BEAT_QUEST_PERK_OWN[sp] : null) : typeof id === 'string' && Object.hasOwn(BEAT_QUEST_PERKS, id) ? BEAT_QUEST_PERKS[id] : null);
 // そのモンスターが今使える能力: [{ step, id, two }]。two … 2つ目に選んだ物か
 const beatQuestPerkList = (perks, key, sp, lv) => {
@@ -128,17 +130,19 @@ const beatQuestPerkList = (perks, key, sp, lv) => {
 // まだ選んでいない節目(下から)
 const beatQuestPerkLeft = (perks, key, sp, lv) => { const done = beatQuestPerkList(perks, key, sp, lv).map((x) => x.step); return Object.keys(BEAT_QUEST_PERK_STEPS).map(Number).filter((k) => k <= lv && !done.includes(k)); };
 // 能力の記録が読めるか。偽なら、画面は「アビリティの記録を読み込めません」と出す(黙って押せなくしない)
-const beatQuestPerkReadable = (farm, key) => { const p = farm && farm.raw && farm.raw.perks; return p === undefined || (beatQuestPerkBox(p) && (!Object.hasOwn(p, key) || beatQuestPerkBox(p[key]))); };
+const beatQuestPerkReadable = (farm, key) => { const p = beatQuestPerkRaw(farm); return p === undefined || (beatQuestPerkBox(p) && (!Object.hasOwn(p, key) || beatQuestPerkBox(p[key]))); };
 // 選ぶ・選び直す。chapter … 遊んでいる章(第1章の間は、選び直しも無料)。返すのは保存の1回分 { farm } か、できない時 null
 //   BEAT_QUEST_STORE.update の中で、そのままの状態(beatQuestShardView を通さない物)を渡し、返った物をそのまま書く。かけらの分け方はこの中で済んでいるので、もう一度 beatQuestShardSplit を通さない(通すと、選んだ能力が捨てられる)
 //   値段は画面から受け取らず、ここで今の状態から決める。同じ物をもう一度選んだ時と、戦いの途中は、何も起きない
 const beatQuestPerkPick = (s, { key, sp, lv, step, id, chapter = 1 }) => {
   const raw = s.farm && s.farm.raw, ids = Object.hasOwn(BEAT_QUEST_PERK_STEPS, step) ? BEAT_QUEST_PERK_STEPS[step] : [];
   if (!s.farmOk || !raw || (s.battle && !s.battle.over) || typeof key !== 'string' || !key || key.length > 70 || !(step <= lv) || !ids.includes(id) || !beatQuestPerkOf(sp, id)) return null;
-  if (raw.perks !== undefined && !beatQuestPerkBox(raw.perks)) return null;
-  const all = raw.perks || {}, row = Object.hasOwn(all, key) ? all[key] : {}; if (!beatQuestPerkBox(row) || row[step] === id) return null;
+  const current = beatQuestPerkRaw(s.farm);
+  if (current !== undefined && !beatQuestPerkBox(current)) return null;
+  const all = current || {}, row = Object.hasOwn(all, key) ? all[key] : {}; if (!beatQuestPerkBox(row) || row[step] === id) return null;
   const cost = Object.hasOwn(row, step) && chapter > BEAT_QUEST_PERK_RULE.freeChapter ? BEAT_QUEST_PERK_RULE.redo : 0, farm = beatQuestShardPay(s, cost); if (!farm) return null;
-  return { farm: { ...farm, raw: { ...farm.raw, perks: { ...all, [key]: { ...row, [step]: id } } } } };
+  const perks = { ...all, [key]: { ...row, [step]: id } };
+  return { farm: Object.hasOwn(s.farm, 'slotPerks') ? { ...farm, slotPerks: perks } : { ...farm, raw: { ...farm.raw, perks } } };
 };
 
 // ── 部品の並びを集める ──

@@ -21,7 +21,9 @@ const PICK = opt('--pick', 'Mocchi'), [W, H] = opt('--size', '390x844').split('x
 let failed = 0; const check = (name, ok, d = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${d ? ` — ${d}` : ''}`); if (!ok) failed++; };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg' };
 // 出る順(演奏の頭の説明は、演奏を通らないのでここには出ない)
-const WANT = { 1: ['b1-pick', 'b1-dmg', 'b1-go', 'judge', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'crit', 'crit-how', 'super', 'super-how', 'b3-wear', 'b3-arm', 'b3-go', 'b3-gauge', 'b3-ex', 'b3-fire', 'b3-last'],
+// 受け取り済みの状態で2つ目を始める。元の3通りに加えて、武器なしと強い武器ありを通す。
+const second = args.includes('--slot2'), strong = args.includes('--strong');
+const WANT = { 1: ['b1-pick', 'b1-dmg', 'b1-go', 'judge', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'crit', 'crit-how', 'super', 'super-how', ...(second ? [] : ['b3-wear']), 'b3-arm', 'b3-go', 'b3-gauge', 'b3-ex', 'b3-fire', 'b3-last'],
   2: ['map-rec', 'next2-go', 'ep2-guts', ...(args.includes('--low') ? ['guts-low', 'guts-back'] : []), 'ep2-gift'],
   3: ['ep3-techs', 'next3-go', 'ep2-order', ...(args.includes('--both') ? ['combo', 'combo-fire'] : [])],
   4: W > H ? [] : ['hate'] /* 横は、敵が1体だけを狙う番に出る */, 6: ['lap', 'cover', 'weaken'], 7: args.includes('--brace') ? ['brace', 'brace-tech', 'brace-guard'] : [] }[EP] || [], FX = opt('--fx', ''); if (FX === 'none' && EP === 1) WANT.splice(WANT.indexOf('judge'), 1);
@@ -46,6 +48,13 @@ if (!args.includes('--pick')) {
     for (const s of ['eventStorySeed', 'updateNoticeSeed', 'loginBonusDoneSeed', 'oneTimeNoticeSeed']) await page.addInitScript(seeds[s]());
     // 静かに開くための種は、案内を全部「見た」にする。ここでは案内を見るので、初めの1回だけ空に戻す
     await page.addInitScript(() => { if (!sessionStorage.getItem('mh_check_seeded')) localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: [] })); sessionStorage.setItem('mh_check_seeded', '1'); });
+    if (second) await page.addInitScript((hasStrong) => {
+      const p = 'mh_beat_quest_';
+      if (localStorage.getItem(p + 'slot_v1')) return;
+      localStorage.setItem(p + 'slot_v1', '2');
+      localStorage.setItem(p + 'weapons_v3', JSON.stringify({ v: 3, gifts: ['1:spear'], items: hasStrong ? [{ uid: 'strong', form: 'spear', tier: 1, plus: 10, rarity: 'L', dup: 0 }] : [] }));
+      if (hasStrong) localStorage.setItem(p + 'slot2_wield_v3', JSON.stringify({ Mocchi: ['strong', null, null, null] }));
+    }, strong);
     if (STATE) await page.addInitScript((o) => { if (sessionStorage.getItem('mh_check_state')) return; sessionStorage.setItem('mh_check_state', '1'); Object.entries(o).forEach(([k, v]) => localStorage.setItem(k, v)); }, JSON.parse(fs.readFileSync(STATE, 'utf8')));
     if (FX) await page.addInitScript((fx) => localStorage.setItem('mh_beat_quest_play_v1', JSON.stringify({ v: 1, fx })), FX);
     const open = async () => { const o0 = Date.now(), say = (t) => { if (args.includes('--trace')) console.log(`  開く ${Date.now() - o0}ms ${t}`); };
@@ -123,6 +132,11 @@ if (!args.includes('--pick')) {
     if (EP === 1 && PICK === 'Tiger' && await page.evaluate(() => { const b = BEAT_QUEST_STORE.get().battle; return !!b && b.over === 'win' && b.log.length > 0 && b.log[b.log.length - 1].k === 'ex'; })) WANT.splice(WANT.indexOf('b3-last'), 1);
     const end = await look(), skipped = WANT.filter((x) => !got.includes(x)), order = got.filter((x) => WANT.includes(x));
     check(`${PICK} ${W}x${H} 成績${Math.round(RATE * 100)}%${RESUME ? '・続きから' : ''}: 第${EP}話を終えた`, end.cleared, `${Math.round((Date.now() - t0) / 1000)}秒・${JSON.stringify({ step: end.step, over: end.over, id: end.id })}`);
+    if (second) check('データ2で受け取った武器は増えず、装備に合う技で戦える', await page.evaluate((hasStrong) => {
+      const s = BEAT_QUEST_STORE.get();
+      return BEAT_QUEST_SLOT === 2 && s.arms.gifts.filter((k) => k === '1:spear').length === 1 && !s.arms.items.some((w) => w.uid === 'gift-1-spear') &&
+        (hasStrong ? s.armWield.Mocchi?.includes('strong') : !s.arms.items.length);
+    }, strong));
     if (SAVE && end.cleared) fs.writeFileSync(SAVE, JSON.stringify(await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => /^mh_/.test(k)).map((k) => [k, localStorage.getItem(k)])))));
     check('案内が、決めた順に全部出る', EP > 1 ? !skipped.length : JSON.stringify(order) === JSON.stringify(WANT), skipped.length ? `出ない: ${skipped.join()}` : order.join(' → '));
     if (EP === 1) check('余計な案内が、3戦の間に出ない', got.every((x) => WANT.includes(x) || ['guts-low', 'kill-able', 'drops', 'gift'].includes(x)), got.filter((x) => !WANT.includes(x)).join());

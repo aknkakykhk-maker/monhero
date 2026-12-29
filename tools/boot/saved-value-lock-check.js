@@ -32,6 +32,12 @@ const collectors = {
     ];
     const out = new Set();
     for (const rel of files) for (const m of read(rel).matchAll(/['"`](mh_[A-Za-z0-9_]+)/g)) out.add(m[1]);
+    // 動的に組み立てるビートクエストの保存先も、実際の関数で全件を錠に入れる。
+    const party = read('src/parts/39-beat-quest.jsx').match(/const BEAT_QUEST_PARTY_KEY = '([^']+)'/)[1];
+    const keys = vm.runInNewContext(read('src/parts/39-beat-quest-slots.jsx') + `
+      [BEAT_QUEST_SLOT_PICK, ...BEAT_QUEST_SLOT_SHARED, ...[...BEAT_QUEST_SLOT_PRIVATE].flatMap((k) => (k === BEAT_QUEST_SLOT_PERKS ? [2, 3] : [1, 2, 3]).map((n) => beatQuestSlotKey(k, n)))];
+    `, { BEAT_QUEST_PARTY_KEY: party });
+    for (const key of keys) out.add(key);
     return out;
   },
   cardTacticIds() {

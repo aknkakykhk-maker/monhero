@@ -371,8 +371,9 @@ const BEAT_QUEST_RESET_KEYS = Object.freeze([
 const beatQuestResetSave = async () => {
   let ok = true;
   for (const k of BEAT_QUEST_RESET_KEYS) {
+    if (typeof beatQuestSlotStale === 'function' && beatQuestSlotStale()) return false;
     try { if ((await storeSet(k, null)) === false) ok = false; } catch (_) { ok = false; }
-    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(k); } catch (_) { /* storeSet で null にしてある */ }
+    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(typeof beatQuestSlotKey === 'function' ? beatQuestSlotKey(k) : k); } catch (_) { /* storeSet で null にしてある */ }
   }
   return ok;
 };

@@ -6576,7 +6576,12 @@ function MonsterHeroGame() {
     window.mhBeatQuestPlayStory = (id) => setEventReplay({ id, step: 0, live: true, opened: true });
     return () => { try { delete window.mhBeatQuestPlayStory; } catch (_) { /* 何もしない */ } };
   }, []);
+  const [questReplays, setQuestReplays] = useState(() => beatQuestSlotReplayRead());
   const markRhythmEventStorySeen = async (storyId) => {
+    if (/^bq_ch[0-9]+_ep[0-9]+$/.test(storyId)) {
+      try { setQuestReplays(await beatQuestSlotReplayMark(storyId)); } catch (_) { /* 回想を書けなくても話は進める */ }
+      return;
+    }
     const seen = normalizeRhythmEventRewardClaims(rhythmEventStorySeenRef.current);
     if (seen.includes(storyId)) return;
     const next = [...seen, storyId];
@@ -7411,6 +7416,12 @@ function MonsterHeroGame() {
       ? EVENT_BGM_SCENES.momosuke_intro
       : (eventReplay ? (EVENT_BGM_SCENES[eventReplay.id] || null) : null);
   // 第0章入場のときだけ使う行の音。飛ばす・閉じる・次の話へ進むと必ずここを抜ける。
+  useEffect(() => {
+    if (bootPhase !== 'GAME' || !dataLoaded || !onboarded || gameState !== 'HOME' || !window.history?.state?.beatQuestReturn) return;
+    const { beatQuestReturn, ...rest } = window.history.state;
+    window.history.replaceState(rest, '');
+    if (typeof beatQuestOpen === 'function' && beatQuestOpen()) setGameState('RHYTHM_HUB');
+  }, [bootPhase, dataLoaded, onboarded, gameState]);
   const bq0AudioRoute = typeof beatQuestPrologueNo === 'function' && beatQuestPrologueNo(eventReplay?.id) > 0;
   const bq0Step = bq0AudioRoute ? eventReplay.step : -1;
   const bq0Sound = (() => {
@@ -10523,8 +10534,9 @@ function MonsterHeroGame() {
     rhythmDungeonStory3Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_3'),
     rhythmDungeonStory4Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_4'),
     rhythmDungeonStory5Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_5'),
-    // ビートクエスト第1章のお話(bq_ch1_ep1〜10)。見た印は mh_rhythm_event_story_v1 の id、回想の unlockedKey は EVENT_REPLAYS の行(beatQuestCh1Ep1Seen など)
-    ...Object.fromEntries((typeof EVENT_REPLAYS !== 'undefined' && Array.isArray(EVENT_REPLAYS) ? EVENT_REPLAYS : []).filter(ev => ev && ev.group === 'beat_quest').map(ev => [ev.unlockedKey, Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(ev.id)])),
+    // ビートクエスト第1章のお話(bq_ch1_ep1〜10)。以前の見た印はデータ1を消すまで有効。ほかの遊びの印は変えない
+    ...Object.fromEntries((typeof EVENT_REPLAYS !== 'undefined' && Array.isArray(EVENT_REPLAYS) ? EVENT_REPLAYS : []).filter(ev => ev && ev.group === 'beat_quest').map(ev => [ev.unlockedKey,
+      !!questReplays?.seen.includes(ev.id) || (BEAT_QUEST_SLOT === 1 && !questReplays?.reset && Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(ev.id))])),
     // クリスマスの序章(イベントページで読んだら、回想にも並ぶ。読んだ印は mh_xmas_story_v1)
     xmasStory00Seen: Array.isArray(xmasStoryClearedIds) && xmasStoryClearedIds.includes('xs00'),
     symphonyEventSeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(SYMPHONY_STORY_ID) };
@@ -24505,6 +24517,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           onBack={missionBack('RHYTHM_DUNGEON',()=>setGameState('RHYTHM_MODE_SELECT'))} backLabel={missionBackLabel('RHYTHM_DUNGEON','モード選びへ戻る')}
           onPlayFloor={(song,difficulty,config)=>{if(rhythmSettings.quietDuringPlay)RHYTHM_QUIET_MODE.enter();setRhythmPlay({song,difficulty,from:'dungeon',dungeon:config,dungeonBack:gameState});setGameState('RHYTHM_PLAY');}}/>}
         {/* 入口まとめ・ビートクエスト(2026-12-11 段1・r1211-022)。見る印 mh_beat_quest_preview_proto の端末だけ開ける */}
+        {typeof BeatQuestSlotStaleNotice === 'function' && (['RHYTHM_HUB','RHYTHM_QUEST','RHYTHM_MODE_SELECT'].includes(gameState) || rhythmPlay?.dungeon?.quest || bq0MemoryRoute) && <BeatQuestSlotStaleNotice />}
         {gameState==='RHYTHM_HUB'&&(<RhythmBeatHubScreen onBack={()=>setGameState('RHYTHM_MODE_SELECT')}
           onQuest={()=>setGameState('RHYTHM_QUEST')} onDungeon={()=>setGameState('RHYTHM_DUNGEON')} onEndless={()=>setGameState('RHYTHM_ENDLESS')} onOptions={()=>{setRhythmOptionsDraft(null);setRhythmOptionsBack('RHYTHM_HUB');setGameState('RHYTHM_OPTIONS');}}/>)}
         {gameState==='RHYTHM_QUEST'&&(<BeatQuestScreen onBack={()=>setGameState('RHYTHM_HUB')}
