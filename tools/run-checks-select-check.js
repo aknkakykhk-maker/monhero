@@ -349,5 +349,6 @@ ck('run-checks-deps.js を変えたら、この検査が選ばれる', own);
   ck('⑭ 配信のポートをくじで選ぶ検査が無い(listen(0) で、空いている番号を取る)', !dice.length, dice.join(', '));
 }
 
+require('./ci/selection-test')(rc);
 console.log(failed ? `\nNG ${failed}件` : '\nすべて OK');
 process.exit(failed ? 1 : 0);
