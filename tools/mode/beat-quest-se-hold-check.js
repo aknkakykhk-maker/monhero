@@ -53,6 +53,9 @@ const TONE = fs.readFileSync(path.join(__dirname, '..', 'node_modules', 'tone', 
     }
     let held = { n: 0, mb: 0 }; const keep = (d) => { if (d.n > held.n) held = d; }, shown = await play(1, keep); await lag('最初の戦いの最初の技');
     const rest = await play(TURNS - 1, keep);
+    // EX のゲージが満タンになった時の音: 満タンになるかは、その回の技で変わる。ならない回は見逃していたので、必ず満タンにして見る(2026-12-29)
+    await ev(() => BEAT_QUEST_STORE.update((s) => ({ battle: { ...s.battle, members: s.battle.members.map((m) => ({ ...m, x: 0 })) } }))); await page.waitForTimeout(400); await ev(() => { window.__se.got.length = 0; }); await ev(() => BEAT_QUEST_STORE.update((s) => ({ battle: { ...s.battle, members: s.battle.members.map((m) => ({ ...m, x: BEAT_QUEST_EX_RULE.max })) } }))); await page.waitForTimeout(2600);
+    must(await ev(() => window.__se.play.some((x) => /se-bq-k-bolt-1/.test(x))), 'EX のゲージが満タンになった時の音が鳴る'); await lag('EX のゲージが満タンになった時の音');
     const S = await ev(() => ({ pre: [...window.__se.pre], play: [...new Set(window.__se.play)] })), late = S.play.filter((x) => !S.pre.includes(x)), waste = S.pre.filter((x) => /crowd|step-mochi|fight-hit|ko-stamp|golem-fall|guard-set/.test(x));
     const miss = late;
     must(shown + rest >= 4 && S.play.length > 8, `場面を${shown + rest}回出し、${S.play.length}種の音が鳴った(先読み ${S.pre.length}本)`); must(!miss.length, `鳴った音は全部先に読んである ${miss.join(' ')}`); must(!waste.length, `鳴らさない音を先読みしない ${waste.join(' ')}`);
