@@ -729,11 +729,16 @@ function MonheroSuccessHomeEntry({ callNameOf, bondLvOf, onOpenChange, onHomeRef
    保持の決まり(芯の既存の動きのまま。新しい保存項目は足さない): 育成で次の行動を取る・次の大会が精算される・育成が終わる、のどれかで権利は消える。
    あげた直後は、変わった分を ゲージの演出(MsxGaugeFx)で見せる(2026-11-17 社長「ご褒美あげたときにステの変動演出がなかった」)。
    音楽はファームのまま: ここでは SuccessSound を一切呼ばない(モンサクを閉じると ファームの曲へ戻る仕組みが既にある)。
+   選択も結果も windowOnTop でホームの外に出す。入口の中だと下のメニューが操作ボタンに重なる。
    見た目は MSX_CSS(.msx の中)に閉じ、枠だけ ここの CSS で足す(HOMEの CSS は触らない) */
 const MSX_HOME_MEAL_CSS = `
-.mh-home-meal{position:fixed;inset:0;z-index:1300;background:rgba(8,5,18,.66);display:flex;align-items:flex-end;justify-content:center}
-.mh-home-meal .msx{position:relative;width:100%;max-width:430px;height:auto;max-height:94dvh;overflow-y:auto;container-type:normal;border-radius:18px 18px 0 0;background:linear-gradient(180deg,#2a1e56,#151130);box-shadow:0 -6px 30px #000a}
-.mh-home-meal .v-meal{position:static;left:auto;right:auto;bottom:auto;background:transparent;border:none;box-shadow:none;padding:10px 10px 6px}
+.mh-home-meal{position:fixed;inset:0;z-index:1300;padding:var(--mh-sa-top,0px) var(--mh-sa-right,0px) 0 var(--mh-sa-left,0px);background:rgba(8,5,18,.66);display:flex;align-items:flex-end;justify-content:center}
+.mh-home-meal .msx{position:relative;width:100%;max-width:430px;height:auto;max-height:94%;overflow:hidden;container-type:normal;border-radius:18px 18px 0 0;background:linear-gradient(180deg,#2a1e56,#151130);box-shadow:0 -6px 30px #000a}
+.mh-home-meal .msx .v-ft{flex:none;flex-wrap:nowrap;align-items:stretch;padding:6px 8px calc(7px + var(--mh-sa-bottom,0px))}
+.mh-home-meal .msx .v-ft button{padding:4px;line-height:1.25;white-space:normal}
+.mh-home-meal .msx .v-ft button span{flex:none;background:none;padding:0;white-space:nowrap}
+.mh-home-meal .msx .v-ft button.go{font-size:13px;word-break:keep-all;overflow-wrap:anywhere}
+.mh-home-meal .v-meal{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;position:static;left:auto;right:auto;bottom:auto;background:transparent;border:none;box-shadow:none;padding:10px 10px 6px}
 `;
 function MonheroSuccessFarmMeal({ entryOpen }) {
   const [data, setData] = useState(null); // ファームにいるときの読み直し結果(msxReadAll)
@@ -842,7 +847,7 @@ function MonheroSuccessFarmMeal({ entryOpen }) {
   if (result) {
     const items = gainItems(result.before, result.after);
     const bag = bagNote(result.before, result.after);
-    return (
+    return windowOnTop(
       <div className="mh-home-meal" data-mh-home-meal>
         <style>{MSX_CSS}</style>
         <style>{MSX_HOME_MEAL_CSS}</style>
@@ -859,7 +864,7 @@ function MonheroSuccessFarmMeal({ entryOpen }) {
       </div>
     );
   }
-  return (
+  return windowOnTop(
     <div className="mh-home-meal" data-mh-home-meal>
       <style>{MSX_CSS}</style>
       <style>{MSX_HOME_MEAL_CSS}</style>
@@ -873,7 +878,7 @@ function MonheroSuccessFarmMeal({ entryOpen }) {
           <div className="msx-note" data-mh-home-meal-detail style={{ marginTop: 5, fontSize: 11, lineHeight: 1.5, textAlign: 'left', color: '#fde68a', ...(typeof JA_WRAP_STYLE !== 'undefined' ? JA_WRAP_STYLE : {}) }}>{pickKey && M[pickKey] ? `${M[pickKey].name}: ${fxLong(pickKey)}`.split(/(?<=[・:])/).map((x, i) => <React.Fragment key={i}>{i > 0 ? <wbr/> : null}{typeof jaWrap === 'function' ? jaWrap(x) : x}</React.Fragment>) : 'ごはんを押すと、詳しい効き目が出ます'}</div>
           <div className="msx-note" data-mh-home-meal-loynote style={{ marginTop: 4, fontSize: 10.5, lineHeight: 1.5, textAlign: 'left' }}>💡 {loyNote}</div>
         </div>
-        <div className="v-ft"><button type="button" disabled={busy} onClick={() => setDeferred(true)} data-mh-home-meal-later style={{ flex: '0.55' }}>あとで</button><button type="button" disabled={busy} onClick={skipMeal} data-mh-home-meal-skip style={{ flex: '1.25', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', lineHeight: 1.15 }}><span>あげずに 終わる</span><span style={{ fontSize: 9.5, opacity: 0.85 }}>恐れ度 +{SUC.MEAL_SKIP_FEAR || 1}</span></button><button type="button" className="go" disabled={busy || !(pickKey && can(pickKey))} onClick={give} data-mh-home-meal-give>{pickKey && can(pickKey) ? `${M[pickKey].name}をあげる` : 'ごはんを選んでね'}</button></div>
+        <div className="v-ft"><button type="button" disabled={busy} onClick={() => setDeferred(true)} data-mh-home-meal-later style={{ flex: '0 0 54px' }}>あとで</button><button type="button" disabled={busy} onClick={skipMeal} data-mh-home-meal-skip style={{ flex: '0 0 96px', flexDirection: 'column' }}><span>あげずに 終わる</span><span style={{ fontSize: 9.5, opacity: 0.85 }}>恐れ度 +{SUC.MEAL_SKIP_FEAR || 1}</span></button><button type="button" className="go" disabled={busy || !(pickKey && can(pickKey))} onClick={give} data-mh-home-meal-give>{pickKey && can(pickKey) ? <b>{M[pickKey].name}<wbr/>をあげる</b> : 'ごはんを選んでね'}</button></div>
       </div>
     </div>
   );

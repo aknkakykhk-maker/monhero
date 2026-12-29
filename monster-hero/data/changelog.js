@@ -40,19 +40,12 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
-    date: '2026-12-29 16:46', type:'content', group:'rhythm', status:'new',
-    title: 'モンヒロビートに新曲「氷華の幻影」を追加しました',
-    image: 'images/song-art/hyouka.jpg?v=f7c01820b529',
+    date: '2026-12-29 22:53', type:'fix', group:'success', status:'new',
+    title: 'ごほうびのごはんで先に進めない不具合を直しました',
     items: [
-      '「氷華の幻影 ～Bouquet of Resolve～」の原曲（5分11秒）と short ver.（1分52秒）を、ビートP500でまとめて買えます。',
-      '曲選びでジャケットを押し、「歌詞カード」を開いてみてください。2本の指で広げると、細かな文字も大きく読めます。',
-      'クリスマス特別編「光の輪に花が咲くまで」の第11話でも、挿入歌として流れます。',
-      '【原曲】レベルは EASY Lv.8 ／ NORMAL Lv.9 ／ HARD Lv.15 ／ EXPERT Lv.23 ／ MASTER Lv.31 ／ HELL Lv.44 ／ SINGULARITY Lv.55 です。',
-      '【原曲】ノーツ数は 523 ／ 604 ／ 820 ／ 980 ／ 1120 ／ 1169 ／ 1169 です。',
-      '【short ver.】レベルは EASY Lv.8 ／ NORMAL Lv.10 ／ HARD Lv.14 ／ EXPERT Lv.22 ／ MASTER Lv.30 ／ HELL Lv.37 ／ SINGULARITY Lv.45 です。',
-      '【short ver.】ノーツ数は 192 ／ 224 ／ 298 ／ 353 ／ 407 ／ 423 ／ 423 です。',
+      '大会で優勝したあと、ホームのメニューにごはんのボタンが隠れて、押せないことがありました。',
+      'ごはんをあげる前にゲームを閉じた人も、もう一度開くと、続きから選べます。',
     ],
-    assistantNotice: { id:'update_notice_hyouka_v1', type:'content' },
   },
   {
     date: '2026-12-28 22:16', seenAliases:['update-kumvw1'], type:'update', group:'other', status:'new', helpId:'casebook',
@@ -535,6 +528,21 @@ const CHANGELOG = [
       '遠征で進む「勝った数」は、1日10勝までです。クイックと戦った数に、上限はありません。',
       '進んだ数は、受け取ったあとの「旅の記録」に出ます。',
     ],
+  },
+  {
+    date: '2026-12-29 16:46', type:'content', group:'rhythm', status:'new',
+    title: 'モンヒロビートに新曲「氷華の幻影」を追加しました',
+    image: 'images/song-art/hyouka.jpg?v=f7c01820b529',
+    items: [
+      '「氷華の幻影 ～Bouquet of Resolve～」の原曲（5分11秒）と short ver.（1分52秒）を、ビートP500でまとめて買えます。',
+      '曲選びでジャケットを押し、「歌詞カード」を開いてみてください。2本の指で広げると、細かな文字も大きく読めます。',
+      'クリスマス特別編「光の輪に花が咲くまで」の第11話でも、挿入歌として流れます。',
+      '【原曲】レベルは EASY Lv.8 ／ NORMAL Lv.9 ／ HARD Lv.15 ／ EXPERT Lv.23 ／ MASTER Lv.31 ／ HELL Lv.44 ／ SINGULARITY Lv.55 です。',
+      '【原曲】ノーツ数は 523 ／ 604 ／ 820 ／ 980 ／ 1120 ／ 1169 ／ 1169 です。',
+      '【short ver.】レベルは EASY Lv.8 ／ NORMAL Lv.10 ／ HARD Lv.14 ／ EXPERT Lv.22 ／ MASTER Lv.30 ／ HELL Lv.37 ／ SINGULARITY Lv.45 です。',
+      '【short ver.】ノーツ数は 192 ／ 224 ／ 298 ／ 353 ／ 407 ／ 423 ／ 423 です。',
+    ],
+    assistantNotice: { id:'update_notice_hyouka_v1', type:'content' },
   },
   { // 窓の見た目をそろえる 2本目(社長 r1226-088)。見た目だけなので書きため(§0)
     date: "2026-12-26 17:03", type:'update', group:'ui', status:'new', releaseFlag:'fxBundle', title:'助手の案内やプロフィールの窓を、新しい見た目にそろえました',

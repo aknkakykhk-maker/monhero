@@ -6,6 +6,7 @@
 //   ・主のボタンと「キャンセル」の四すみと真ん中に、別の物が乗っていない。端末の下の帯(切り欠き)にも入らない
 //   ・中身が長いときは窓の中だけが送れて、ボタンは動かない。裏の画面は動かない
 //   ・窓の外(暗い所)を押すと閉じる。使ったあとの「閉じる」も押せる
+//   SCENE=meal … 優勝後のごはんの3通りと結果を縦4・横2でタップする
 // run-checks-timeout: 420
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs');
@@ -75,6 +76,70 @@ async function guide(page, { safe, label, shot }) {
   check(`${label}: 案内から開いた「データ引き継ぎ」が、案内の上に出る`, await page.evaluate(() => { const t = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return !!t && !!t.closest('[data-backup-stone]'); }));
 }
 
+// 優勝後、ファームでごはんを選ぶ前に閉じた記録。読み直しのときには書き戻さない。
+function mealRun() {
+  const { CORE, loadDeps, depsFor } = require('../success/load');
+  const suc = require(CORE).create(depsFor(loadDeps()));
+  const start = suc.newRun({ id: 'meal-test', species: 'Mocchi', aid: 'mua', team: [] });
+  const s = suc.settle({ ...start, turn: 41, acted: false, battle: { kind: 'pro', round: 0 } }, [true, true, true]).state;
+  s.mealOpts = ['gochiso', 'vitamin', 'f_life'];
+  return { v: 1, id: s.id, s, scn: 'hero', from: { base: 'Mocchi' }, items: [], phase: 'turn', log: [], startAt: Date.now() };
+}
+
+async function meal(page, { safe, label, shot }) {
+  const key = 'mh_monsuc_run_v1';
+  const saved = () => page.evaluate(k => JSON.parse(localStorage.getItem(k)).s.mealReady, key);
+  const button = name => `[data-mh-home-meal-${name}]`;
+  const tap = q => page.locator(q).first().tap({ timeout: 15000 });
+  const leave = async () => {
+    await page.locator('[data-mh-home-meal]').waitFor({ state: 'detached', timeout: 4000 });
+    await tap('[data-home-refresh-destination="market"]');
+    await page.getByRole('button', { name: /ビートP交換所/ }).first().waitFor({ timeout: 10000 });
+  };
+  const verify = async name => {
+    const m = await pressable(page, button(name), safe);
+    check(`${label}: ${name} が押せる`, m.ok, JSON.stringify(m));
+  };
+  for (const action of ['later', 'give', 'skip']) {
+    if (action !== 'later') {
+      // 「あとで」の後は同じ保存から。あげずに終わる検査だけ別の優勝を用意する。
+      if (action === 'skip') await page.evaluate(([k, r]) => localStorage.setItem(k, JSON.stringify(r)), [key, mealRun()]);
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 30000 });
+      await passTitle(page, { timeout: 30000 });
+    }
+    await page.locator(button('pick')).first().waitFor({ timeout: 15000 });
+    // ビルド中に版が変わった場合は、ゲームより手前の更新通知を閉じてから測る。
+    const notice = page.getByRole('button', { name: 'あとで更新する（この通知を閉じる）' });
+    if (await notice.isVisible()) await notice.tap();
+    await tap(button('pick'));
+    if (action === 'later') {
+      await shot('meal');
+      const covered = await page.evaluate(() => [8, innerHeight - 8].every(y =>
+        document.elementFromPoint(innerWidth / 2, y)?.closest('[data-mh-home-meal]')));
+      check(`${label}: 上の帯と下のメニューが幕の後ろにある`, covered);
+      if (page.viewportSize().height === 320) {
+        const scrolled = await page.locator('.mh-home-meal .v-meal').evaluate(body => {
+          const foot = body.nextElementSibling, top = foot.getBoundingClientRect().top;
+          body.scrollTop = body.scrollHeight;
+          return body.scrollTop > 0 && foot.getBoundingClientRect().top === top;
+        });
+        check(`${label}: 中身だけを送れる`, scrolled);
+      }
+      for (const name of ['later', 'skip', 'give']) await verify(name);
+    }
+    await tap(button(action));
+    if (action !== 'later') {
+      await page.locator(button('close')).waitFor({ timeout: 5000 });
+      await shot('meal-' + action);
+      await verify('close');
+      await tap(button('close'));
+    }
+    check(`${label}: ${action} 後のごはんの権利`, await saved() === (action === 'later'));
+    await leave();
+  }
+}
+
 async function run(browser, port, [w, h, safe, label, scene = 'ticket']) {
   const ctx = await browser.newContext({ ...(scene === 'guide' ? { userAgent: IPHONE } : {}), viewport: { width: w, height: h }, hasTouch: w < 1000, isMobile: w < 1000, deviceScaleFactor: SHOT_DIR ? 2 : 1, serviceWorkers: 'block' });
   const page = await ctx.newPage(), errors = [];
@@ -90,6 +155,11 @@ async function run(browser, port, [w, h, safe, label, scene = 'ticket']) {
     set(); document.addEventListener('DOMContentLoaded', set);
   }, safe);
   for (const s of ['eventStorySeed', 'updateNoticeSeed', 'loginBonusDoneSeed', 'oneTimeNoticeSeed']) await page.addInitScript(seeds[s]());
+  if (scene === 'meal') await page.addInitScript(r => {
+    if (sessionStorage.getItem('meal-seeded')) return;
+    sessionStorage.setItem('meal-seeded', '1');
+    localStorage.setItem('mh_monsuc_run_v1', JSON.stringify(r));
+  }, mealRun());
   const shot = async (n) => {
     if (!SHOT_DIR) return;
     if (safe) await page.evaluate((s) => { const d = document.createElement('div'); d.id = 'chk-band'; d.style.cssText = `position:fixed;left:0;right:0;bottom:0;height:${s}px;background:rgba(0,0,0,.75);z-index:999999;pointer-events:none`; document.body.appendChild(d); }, safe);
@@ -101,8 +171,8 @@ async function run(browser, port, [w, h, safe, label, scene = 'ticket']) {
     await page.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
     await passTitle(page, { timeout: 30000 });
-    await page.locator('[data-home-refresh-destination="manage"]').first().waitFor({ timeout: 30000 }); await page.waitForTimeout(1200); await clear();
-    if (scene !== 'ticket') { await (scene === 'guide' ? guide : windows)(page, { safe, label, shot }); check(`${label}: 実行時エラーが無い`, errors.length === 0, errors.slice(0, 2).join(' / ')); await ctx.close(); return; }
+    await page.locator('[data-home-refresh-destination="manage"]').first().waitFor({ timeout: 30000 }); await page.waitForTimeout(1200); if (scene !== 'meal') await clear();
+    if (scene !== 'ticket') { await (scene === 'meal' ? meal : scene === 'guide' ? guide : windows)(page, { safe, label, shot }); check(`${label}: 実行時エラーが無い`, errors.length === 0, errors.slice(0, 2).join(' / ')); await ctx.close(); return; }
     await page.locator('[data-home-refresh-destination="manage"]').first().click({ timeout: 10000 });
     await page.locator('[data-mb-entry]').waitFor({ timeout: 15000 });
     // 助手を1人、M/B管理に来ている事にする(来る時間は毎日ちがうので、様子だけ置く。保存はしない)
@@ -149,6 +219,9 @@ async function run(browser, port, [w, h, safe, label, scene = 'ticket']) {
   await new Promise((r) => server.listen(0, r));
   const browser = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
   const only = (process.env.ONLY || '').split(',').filter(Boolean), all = [...SIZES, [390, 664, 34, '案内 縦390', 'guide'], [320, 568, 0, '案内 縦320', 'guide'], [844, 390, 21, '案内 横844', 'guide'], [320, 568, 0, '売り場と記録 縦320', 'windows'], [844, 390, 21, '売り場と記録 横844', 'windows']];
+  for (const [w, h, safe] of [[390, 844, 34], [390, 664, 34], [375, 553, 0], [320, 568, 0], [844, 390, 21], [568, 320, 0]]) {
+    all.push([w, h, safe, `ごはん ${w}x${h}`, 'meal']);
+  }
   const queue = all.filter((s) => !process.env.SCENE || (s[4] || 'ticket') === process.env.SCENE).filter((s) => !only.length || only.includes(String(s[0]))), port = server.address().port;
   await Promise.all([0, 1, 2].map(async () => { while (queue.length) await run(browser, port, queue.shift()); }));
   await browser.close(); server.close();
