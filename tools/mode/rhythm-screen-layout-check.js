@@ -98,12 +98,15 @@ check('デバッグ画面のヘッダーはsticky(スクロールに乗る固定
   !/data-rhythm-debug-screen[\s\S]{0,600}<header className="sticky/.test(game));
 check('タブはプレイ・譜面制作・設定の3つ',
   game.includes("[['play','▶ プレイ'],['chart','🎼 譜面制作'],['settings','⚙️ 設定・記録']]"));
-check('入場時は必ずプレイタブから始まる',
+check('通常の入場は必ずプレイタブ、検索は指定タブから始まる',
   game.includes("const [rhythmDebugTab,setRhythmDebugTab]=useState('play')")
-  &&game.includes("setRhythmDebugTab('play'); setGameState('RHYTHM_DEBUG')"));
+  &&game.includes("const openRhythmDebug = async (tab='play',target='')")
+  &&game.includes("data-debug-rhythm-mode onClick={openRhythmDebug}")
+  &&game.includes("setRhythmDebugTab(typeof tab==='string'?tab:'play'); setGameState('RHYTHM_DEBUG')"));
 check('譜面制作UIは初回入場では作らず、開いた後は表示だけ切り替える',
   game.includes("if(id==='chart')setRhythmChartToolsOpened(true)")
-  &&game.includes('{rhythmChartToolsOpened&&<div data-rhythm-debug hidden={rhythmDebugTab!==\'chart\'}/>}'));
+  &&game.includes("if(tab==='chart')setRhythmChartToolsOpened(true)")
+  &&game.includes('{rhythmChartToolsOpened&&<div data-rhythm-debug data-rhythm-tool="譜面制作" hidden={rhythmDebugTab!==\'chart\'}/>}'));
 check('スクロール領域はタブ本文の1つだけ',
   (game.match(/data-rhythm-debug-screen[\s\S]{0,2000}?overflow-y-auto/g)||[]).length===1);
 
