@@ -10,6 +10,8 @@ const beatQuestNmFit = (name) => {
 const BEAT_QUEST_NM_HEAD = /^(サイコ|トリック|スイーツ|ミルフィー|クリスマス|オフリィ|しっぽ|超ローリン|ローリン|超モッチ砲|ドラゴン|オン・|ソード・|村はずれ|ベロ|超針|[^の]{2,4}の)(?=.{2})/;
 const BEAT_QUEST_NM_TAIL = /^(.{2,}?)((?:クロス|コズミック)?(?:レイ|バン)|ビーム.?|キャノン|ライン|かぎづめ|クロウ|ウェーブ|フレア|タイフーン|ブレイク|ノヴァ|ゼロ|もんた|スラント|ナックル|アタック|ハエタタキ|ライトニング|ニング|レイド|サンダー|クラウド|スラップ|キック|キッス|コズミック|ライライ|はり手|おれこみ|ゲート|ブースト|ネーション|キネシス|インパクト)$/;
 const beatQuestNmCut = (name) => { const s = String(name || ''), h = BEAT_QUEST_NM_HEAD.exec(s), t = h || Array.from(s).length < 5 ? null : BEAT_QUEST_NM_TAIL.exec(s), a = h ? h[0] : t ? t[1] : ''; return a ? <>{a}<wbr />{s.slice(a.length)}</> : jaWrap(name); };
+// 効き目の文(「クリティカルのダメージ1.4倍」)。数と単位は折らない枠で包み、ほかは言葉の切れ目で折る(「1.／4倍」と小数点で折れていた・2026-12-29)
+const beatQuestFxCut = (text) => (typeof text !== 'string' ? text : text.split(/([一-龯]{0,2}[+＋−-]?\d[\d.,]*[%％倍回個秒]?)/).map((t, i) => (!t ? null : i % 2 ? <React.Fragment key={i}><wbr /><span style={{ whiteSpace: 'nowrap' }}>{t}</span></React.Fragment> : <React.Fragment key={i}>{jaWrap(t)}</React.Fragment>)));
 // 送れる欄に「まだ下がある」印(data-more)を付ける ref。中身が替わった時も測り直す。印の見た目は BQG_FIT_CSS
 const beatQuestMoreRef = (el) => {
   if (!el || el.__bqMore) return;

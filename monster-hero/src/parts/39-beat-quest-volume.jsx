@@ -2,17 +2,17 @@
 // ビートクエスト専用の音量と、その窓・ボタン・ゲームの設定の「コンテンツごとの音量」の札。
 //   ・最初は「ゲームに合わせる」。いまの聞こえ方のまま。「専用にする」を選んだ時だけ、4つのつまみの値をビートクエストの間に使う
 //   ・保存は新しいキー mh_beat_quest_volume_v1 だけ。ゲームの音量(mh_bgm_volume・mh_se_volume)とモンヒロビートの設定(mh_rhythm_settings_v1)は、読むだけで書き換えない
-//   ・値を使うのは 60-app.jsx(ビートクエストの画面と、そのお話を読む間だけ)。大きさの式は 14-audio.jsx の questMix のまま、見る目盛りだけが替わる
+//   ・値を使うのは 60-app.jsx(ビートクエストの画面と、そのお話を読む間だけ)。大きさの式は、100まではゲームの設定と同じ。曲だけは120まで上げられる(14-audio.jsx の questMix・r1226-414)
 //   ・事件簿の音量は前からある物(mh_xmas_novel_volume_v1・79-screen-xmas-novel.jsx)。ここは窓の形だけを同じにして、値と読み書きは事件簿の関数をそのまま使う
 // 体験版の記録を消す名簿(39-beat-quest-starter.jsx の BEAT_QUEST_RESET_KEYS)には入れない(音量は遊びの記録ではないので、消さない)
 const BEAT_QUEST_VOLUME_KEY = 'mh_beat_quest_volume_v1';
 const BEAT_QUEST_VOLUME_KINDS = Object.freeze([
-  { k: 'bgm', label: '曲', note: 'お話・地図' }, { k: 'beat', label: '演奏の曲', note: '技を選ぶ時・叩く時', max: RHYTHM_VOLUME_MAX },
+  { k: 'bgm', label: '曲', note: 'お話・地図・戦い', max: 120 }, { k: 'beat', label: '演奏の曲', note: '叩く時', max: RHYTHM_VOLUME_MAX },
   { k: 'se', label: '効果音', note: '技・ボタン' }, { k: 'amb', label: '環境音', note: '風・水の音' },
 ]);
-// 演奏の曲だけは、モンヒロビートの設定と同じ200まで持てる(100より上にしている人が専用にしても、下がらないように)
+// 曲は120まで(100がゲームの設定の100と同じ大きさ。それより大きくしたい人のための20)。演奏の曲は、モンヒロビートの設定と同じ200まで持てる(100より上にしている人が専用にしても、下がらないように)
 const contentVolumePct = (raw, spare, max = 100) => { const n = typeof raw === 'number' ? raw : NaN; return Number.isFinite(n) ? Math.max(0, Math.min(max, Math.round(n))) : spare; };
-// { v:1, own, bgm, beat, se, amb }。own … 専用にするか。値は 0〜100(beat だけ 0〜200)の整数か、まだ決めていない null(専用にした時に、その時のゲームの値を写す)
+// { v:1, own, bgm, beat, se, amb }。own … 専用にするか。値は 0〜100(bgm は 0〜120・beat は 0〜200)の整数か、まだ決めていない null(専用にした時に、その時のゲームの値を写す)
 const beatQuestVolumeNormalize = (raw) => {
   const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}, out = { v: 1, own: src.own === true };
   BEAT_QUEST_VOLUME_KINDS.forEach(({ k, max = 100 }) => { out[k] = contentVolumePct(src[k], null, max); });
@@ -40,7 +40,7 @@ const beatQuestVolumeGameSet = (v) => { beatQuestVolumeGame = v; };
 const beatQuestVolumeOwn = (v) => (v && v.own ? Object.fromEntries(BEAT_QUEST_VOLUME_KINDS.map(({ k, max = 100 }) => [k, contentVolumePct(v[k], Math.min(max, beatQuestVolumeGame[k]), max)])) : null);
 
 const CONTENT_VOLUME_CSS = `
-.mhcv{position:fixed;inset:0;z-index:78500;display:grid;place-items:center;background:rgba(12,9,5,.62);padding:max(12px,var(--mh-sa-top,0px)) max(12px,var(--mh-sa-right,0px)) max(12px,var(--mh-sa-bottom,0px)) max(12px,var(--mh-sa-left,0px));container:mhcv / size;pointer-events:auto}
+.mhcv{position:fixed;inset:0;z-index:78500;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;background:rgba(12,9,5,.62);padding:max(12px,var(--mh-sa-top,0px)) max(12px,var(--mh-sa-right,0px)) max(12px,var(--mh-sa-bottom,0px)) max(12px,var(--mh-sa-left,0px));container:mhcv / size;pointer-events:auto}
 .mhcv-win{width:100%;max-width:390px;max-height:100%;display:flex;flex-direction:column;box-sizing:border-box;padding:6px 8px 8px;color:#fff4db;border:20px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-command-desk.png') 28 fill/20px;filter:drop-shadow(0 6px 10px #0009)}
 .mhcv h3{flex:none;margin:0 0 8px;text-align:center;font:900 16px/1.3 "Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;color:#ffe9b8}
 .mhcv .mhg-seg{flex:none}.mhcv .mhg-seg button{white-space:nowrap}
@@ -51,8 +51,11 @@ const CONTENT_VOLUME_CSS = `
 .mhcv-row [role=slider]>div{background:#1c140b;border-color:#6d5733}.mhcv-row [role=slider]>div>div:first-child{background:#d9a83c}.mhcv-row [role=slider]>div>div:last-child{border-color:#d9a83c;box-shadow:none}
 .mhcv-rows[data-off]{opacity:.5;pointer-events:none}
 .mhcv-close{flex:none;min-height:48px;border:0 solid transparent;border-image:url('images/ui/beat-quest-battle/battle-btn-act.png') 32 fill/16px/0 stretch;background:none;color:#ffedc1;font:900 13px/1 sans-serif}.mhcv-close:active{transform:translateY(2px);filter:brightness(.86)}
+.mhcv-sub{flex:none;margin:0 0 6px;font-size:13px;line-height:1.3;font-weight:900;color:#ffe9b8}
+.mhcv-foot2{flex:none;display:grid;gap:6px}.mhcv-play{min-height:48px;padding:2px 8px;border:0 solid transparent;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 24 fill/12px/0 stretch;background:none;color:#ffedc1;font:900 13px/1.3 sans-serif;white-space:nowrap}.mhcv-play small{display:block;font-size:11px;font-weight:700;color:#d8c49b}.mhcv-play:active{transform:translateY(2px);filter:brightness(.86)}
+@container mhcv (min-height:461px) and (max-height:570px){.mhcv-win[data-play]{padding-block:0 2px}.mhcv-win[data-play] h3{margin-bottom:2px}.mhcv-win[data-play] .mhcv-rows{margin:5px 0;gap:2px}}
 @container mhcv (max-width:340px){.mhcv .mhg-seg button{font-size:11px;padding-inline:4px}}
-@container mhcv (max-height:460px){.mhcv-win{max-width:640px}.mhcv-rows{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mhcv h3{margin-bottom:4px}.mhcv-close{align-self:center;min-width:220px}}
+@container mhcv (max-height:460px){.mhcv-win{max-width:640px}.mhcv-rows{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mhcv h3{margin-bottom:4px}.mhcv-close{align-self:center;min-width:220px}.mhcv-win[data-play]{padding-block:0 2px}.mhcv-win[data-play] .mhcv-rows{margin:4px 0;gap:2px 16px}.mhcv-win[data-play] h3{margin-bottom:2px}.mhcv-sub{margin:-22px 0 5px}.mhcv-foot2{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.mhcv-foot2 .mhcv-close{align-self:stretch;min-width:0}.mhcv-foot2 button{min-height:44px}}
 .mhcv-cards{display:grid;gap:10px}
 .mhcv-cards .mhg-tap{position:relative;display:block;width:100%;height:112px;padding:0;overflow:hidden;border-radius:14px;text-align:left}
 .mhcv-cards .mhcv-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.mhcv-cards .mhcv-logo{position:absolute;left:10px;top:8px;height:46px;width:auto;filter:drop-shadow(0 2px 4px #000a)}
@@ -62,30 +65,32 @@ const CONTENT_VOLUME_CSS = `
 [data-rbto] header:has([data-content-volume-open]) [data-content-volume-open]{margin-left:auto}
 @media (max-width:359px){[data-rbto] header:has([data-content-volume-open]){gap:4px!important}[data-rbto] header:has([data-content-volume-open])>button{padding-left:8px!important;padding-right:8px!important;white-space:nowrap}[data-rbto] header:has([data-content-volume-open])>h2{font-size:16px!important;white-space:nowrap}}
 `;
-// 窓。どこから開いても同じ形。kinds の順につまみを並べ、shown の値を出す。seg を渡すと、上に2択の切り替えが付く
-const ContentVolumeWindow = ({ title, name, kinds, shown, off = false, seg = null, onChange, onClose }) => windowOnTop(
+// 窓。どこから開いても同じ形。kinds の順につまみを並べ、shown の値を出す。seg を渡すと、上に2択の切り替えが付く。sub は題の下の小見出し・play は閉じるの隣のボタン(ビートクエストのオプション)
+const ContentVolumeWindow = ({ title, name, kinds, shown, off = false, seg = null, sub = '', play = null, onChange, onClose }) => windowOnTop(
   // お話の画面は押すと次へ進むので、窓の中を押した分は外へ伝えない(出す場所が別でも、押した合図は開いた所まで届く)
   <div className="mhcv" data-content-volume={name} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }} onPointerDown={(e) => e.stopPropagation()}>
     <ViewCss>{CONTENT_VOLUME_CSS}</ViewCss>
-    <div className="mhcv-win">
-      <h3>{title}</h3>{seg}
+    <div className="mhcv-win" data-play={play ? '' : undefined}>
+      <h3>{title}</h3>{sub ? <p className="mhcv-sub">{sub}</p> : null}{seg}
       <div className="mhcv-rows" data-off={off ? '' : undefined} inert={off ? '' : undefined}>
         {kinds.map(({ k, label, note, max = 100 }) => <div key={k} className="mhcv-row" data-content-volume-row={k}><p>{label}<small>{note}</small><strong>{shown[k]}</strong></p>
           <VolumeSlider label={label} icon={null} max={max} value={Math.min(max, shown[k])} onChange={(n) => onChange(k, contentVolumePct(Number(n), 0, max))} gradient="" thumbRing="" /></div>)}
       </div>
-      <button type="button" className="mhcv-close" data-content-volume-close onClick={onClose}>閉じる</button>
+      {play ? <div className="mhcv-foot2">{play}<button type="button" className="mhcv-close" data-content-volume-close onClick={onClose}>閉じる</button></div> : <button type="button" className="mhcv-close" data-content-volume-close onClick={onClose}>閉じる</button>}
     </div>
   </div>
 );
-const BeatQuestVolumeWindow = ({ onClose }) => {
+// onPlay を渡すと「オプション」の窓になる(ビートクエストの入口の「オプション」・r1226-414)。上が専用の音量、下が今までのオプション(モンヒロビートと共通)への入口
+const BeatQuestVolumeWindow = ({ onClose, onPlay = null }) => {
   const v = useBeatQuestVolume(), own = beatQuestVolumeOwn(v), last = useRef(v); last.current = v;
-  // 100より上のつまみは、ゲームか専用の値がもう100を超えている人にだけ出す。動かしている途中で幅が替わらないよう、開いた時に決める
-  const [kinds] = useState(() => BEAT_QUEST_VOLUME_KINDS.map((x) => (Math.max(beatQuestVolumeGame[x.k], v[x.k] || 0) > 100 ? x : { ...x, max: 100 })));
+  // 演奏の曲の100より上は、ゲームか専用の値がもう100を超えている人にだけ出す。動かしている途中で幅が替わらないよう、開いた時に決める
+  const [kinds] = useState(() => BEAT_QUEST_VOLUME_KINDS.map((x) => (x.k !== 'beat' || Math.max(beatQuestVolumeGame[x.k], v[x.k] || 0) > 100 ? x : { ...x, max: 100 })));
   useEffect(() => () => BEAT_QUEST_VOLUME.flush(), []);
   // 専用にした時、まだ決めていないつまみは、その時のゲームの値から始める(切り替えた瞬間に大きさが変わらない)
   const choose = (id) => BEAT_QUEST_VOLUME.set(id === 'own' ? { ...v, own: true, ...beatQuestVolumeOwn({ ...v, own: true }) } : { ...v, own: false });
-  return <ContentVolumeWindow title="ビートクエストの音量" name="beat-quest" kinds={kinds} shown={own || beatQuestVolumeGame} off={!own} onClose={onClose}
+  return <ContentVolumeWindow title={onPlay ? 'オプション' : 'ビートクエストの音量'} sub={onPlay ? 'ビートクエストの音量' : ''} name="beat-quest" kinds={kinds} shown={own || beatQuestVolumeGame} off={!own} onClose={onClose}
     seg={<SegSwitch value={own ? 'own' : 'game'} items={[{ id: 'game', label: 'ゲームに合わせる', attrs: { 'data-content-volume-seg': 'game' } }, { id: 'own', label: '専用にする', attrs: { 'data-content-volume-seg': 'own' } }]} onChange={choose} />}
+    play={onPlay ? <button type="button" className="mhcv-play" data-beat-quest-play-options onClick={onPlay}>演奏の設定 ▶<small>モンヒロビートと共通</small></button> : null}
     onChange={(k, n) => BEAT_QUEST_VOLUME.set({ ...last.current, [k]: n })} />;
 };
 // 事件簿の窓(ゲームの設定から開く時)。読んでいる間の「音量」と同じ値・同じ保存

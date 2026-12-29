@@ -83,7 +83,7 @@ const BeatQuestLoot = ({ st, run, adventure, title = '', lead = '戦利品を1�
     </button>);
   const paper = cur ? (<>
     <p className="hd"><b data-long={String(cur.info.base.name).length > 5 ? '' : undefined}>{beatQuestNmCut(cur.info.base.name)}</b>{roman(cur.info)}<i data-rarity={cur.info.base.rarity}>{cur.info.rarity.name}</i><u>{beatQuestLootKindNm(cur.info)}</u></p>
-    <p className="fx">{full(cur.info).map((x) => <span key={x}>{x}</span>)}{cur.info.w ? beatQuestWeaponActiveTechs(cur.info.w).map((t) => <span key={t.id} className="tec" data-beat-quest-loot-tech={t.id}>{t.name}<BeatQuestRoles list={beatQuestKitRoles(t)} />{t.help ? '攻撃しない' : `威力 ${beatQuestPowText(t)}`}</span>) : null}{cost(cur.info).map((x) => <span key={x} className="cost">{x}</span>)}</p>
+    <p className="fx">{full(cur.info).map((x) => <span key={x}>{x}</span>)}{cur.info.w ? beatQuestWeaponActiveTechs(cur.info.w).map((t) => <span key={t.id} className="tec" data-beat-quest-loot-tech={t.id}>{t.name}<BeatQuestRoles list={beatQuestKitRoles(t)} />{`技ランク ${beatQuestTechRank(t)}・${t.help ? '攻撃しない' : `威力 ${beatQuestPowText(t)}`}`}</span>) : null}{cost(cur.info).map((x) => <span key={x} className="cost">{x}</span>)}</p>
     {why || bad ? <p className="msg" role={bad ? 'alert' : undefined} data-beat-quest-loot-no style={JA_WRAP_STYLE}>{jaWrap(bad || why)}</p> : null}
     <ul>{cur.fits.map((f) => (
       <li key={f.key} data-beat-quest-loot-fit={f.key} data-d={f.no || f.d === undefined ? undefined : f.d}><span className="who"><img src={beatQuestFaceSrc(f.m.sp)} alt="" draggable={false} /><span>{nm(f.m)}</span></span>
