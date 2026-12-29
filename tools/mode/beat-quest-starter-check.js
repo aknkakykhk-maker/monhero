@@ -113,7 +113,8 @@ const PRE = NEW_EQUIP_KEY.replace(/story_equip_v1$/, ''); // 公開の後は mh_
 const EXPECT_RESET = ['party','best','story','tutorial','starter','weapons','wield','wield_sub','bag','bag_loadout','bag_book','bag_armor','ui','weekly','tx','tavern','tavern_tx'].map((s) => PRE + s + '_v2').concat(NEW_EQUIP_KEY, NEW_ARM_KEYS, RESUME_KEY, USUAL_KEY, GUIDE_KEY);
 ok('手動で消す一覧は従来15個と酒場2個と新しい物語の付け方1個と新しい武器3個と話の続き1個といつもの成績1個と案内の印1個の完全一致(重複・余分・不足は不可)', same([...RESET].sort(), [...EXPECT_RESET].sort()), RESET.length);
 ok('今読んでいる _v2 と新しい物語の付け方と新しい武器3個と話の続きといつもの成績と案内の印だけ・旧版の _v1 は消さない', RESET.every((k) => /_v2$/.test(k) || k === NEW_EQUIP_KEY || k === RESUME_KEY || k === USUAL_KEY || k === GUIDE_KEY || NEW_ARM_KEYS.includes(k)), RESET.filter((k) => !/_v2$/.test(k) && k !== NEW_EQUIP_KEY && k !== RESUME_KEY && k !== USUAL_KEY && k !== GUIDE_KEY && !NEW_ARM_KEYS.includes(k)).join(' '));
-ok('初期化のキーと順序が整理前の25件と完全に一致する', require('crypto').createHash('sha256').update(JSON.stringify(RESET)).digest('hex') === 'a1bebad935b6aea180dc820e1dddd5ed73827a775d24ec2c12fe11ee065e2c6b');
+// 整理前の並びは公開前の名前で控えてある。公開で変わるのは、頭に付く open_ だけ(PRE)
+ok('初期化のキーと順序が整理前の25件と完全に一致する', require('crypto').createHash('sha256').update(JSON.stringify(RESET.map((k) => (k.startsWith(PRE) ? 'mh_beat_' + 'quest_' + k.slice(PRE.length) : k)))).digest('hex') === 'a1bebad935b6aea180dc820e1dddd5ed73827a775d24ec2c12fe11ee065e2c6b');
 ok('消すのはビートクエストだけのキー(mh_beat_quest_ で始まる)', RESET.every((k) => k.startsWith('mh_beat_quest_')));
 ok('共通の装備(mh_gear_common_*)・ランキングの控え・見る印は消さない', !RESET.some((k) => k.startsWith('mh_gear_common') || KEEP.includes(k)));
 ok('本編のマスモン(mh_masu_mons)・本編の保存は消さない(酒場を消しても本編の子はそのまま)', !RESET.some((k) => !k.startsWith('mh_beat_quest_')) && !/mh_masu_mons/.test(resetSrc.slice(0, resetSrc.indexOf('const beatQuestResetSave'))));
