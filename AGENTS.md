@@ -37,10 +37,10 @@ node tools/ctx.js who [役]                                           役ごと�
 
 **1件につき担当1人・作業枝1本・PR1本。** 担当が中身を見届ける。クロードの部は自分でマージまで、コーデックスとぽっけは枝に送る所まで(次の節)。
 
-1. **準備**: 最新の main から作業枝を作り、ビルドと手元の検査(CLAUDE.md ⑥)をする。**手元は15分まで**(`--full` を付けない。超えたら止めて送る。全部を見るのは GitHub)
+1. **準備**: 最新の main から作業枝を作り、ビルドと手元の検査(CLAUDE.md ⑥)。**手元は15分まで**(`--full` を付けない。超えたら止めて送る。全部は GitHub が見る)
 2. **順番**: 引き継ぎの枝 `chappy/beat-quest-handoff` の `queue/merge.md` に、`node tools/team/merge-turn.js` で「準備済み」を足す(手で書くときも通常の push だけ)。
    **送信と検査は待たずに同時に3件まで。表で1件ずつなのはマージだけ。** 操作: [`PATROL.md`](docs/rules/PATROL.md)「自分の行を更新する」
-3. **送る版を決める**: 送る直前に1回だけ `node tools/merge-main.js`。**取り込んだだけなら手元の検査をやり直さない**(手で直した所だけ回す)。`node tools/ctx.js gate` は打つ
+3. **送る版を決める**: 送る直前に1回だけ `node tools/merge-main.js`。**取り込んだだけなら手元の検査をやり直さない**(手で直した所だけ)。`node tools/ctx.js gate` は打つ
 4. **PR**: `node tools/ctx.js ship "題" --no-merge` で作り、表に先端と番号を記録する。`gate` が「マージの前に必須」なら、その最終版へのミハリの OK を待つ。
    見た目が変わるなら、前後を並べた写真を窓口へ送り、社長の OK を待つ
 5. **マージ**: 最新の main を含む最終の先端で、`compiled-check.yml` の全体と必須6件(build・wide-checks-shard (1)〜(4)・wide-checks)が**すべて `success`** のときだけ、
