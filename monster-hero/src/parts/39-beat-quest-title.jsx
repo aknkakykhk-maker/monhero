@@ -183,7 +183,7 @@ const bqTripToneJobs = (A, G) => [[A.dusk, 3, G, 'dusk3', 1100], [A.fest, 1, G, 
 
 // ── ここから画面 ──
 const BQ_TITLE_SE = 'audio/se-bq-title.mp3', BQ_TRIP_SE = 'audio/se-bq-trip.mp3'; // どちらも今ある音をまとめた物(tools/audio/beat-quest-title-mix.js)
-const BQ_TITLE_BGM = 'melo_emerald_rush'; // 題の画面の曲(声なし・社長 r1226-274)。読む・選ぶ場面では声の入った曲を使わない(r1226-243)。旅の絵の「音が奪われる」所のお母さんの歌だけは残す(r1226-277)
+const BQ_TITLE_BGM = 'bq_a_world_yet_to_sing'; // 夕焼けの題の画面だけ。旅の絵は BQ_TRIP_SE
 const BQ_TRIP_SEEN = 'title-trip'; // 旅の絵を見た印。遊び方の案内と同じ箱(BEAT_QUEST_TUTORIAL_KEY の seen)に足す
 const bqTripStops = () => { const T = BQ_TRIP_T; return [T.bell, T.fest, T.hushDrum, T.toBell, T.toHill, T.still, T.team, T.wave, T.end]; }; // 押すと、次のここへ
 const BQ_TITLE_CSS = `
@@ -221,7 +221,7 @@ const BeatQuestTitle = ({ cont = '', trip = true, trial = false, again = false, 
   const sound = (src, db) => { const no = ++r.seNo; if (r.se) { r.se.stop(0.05); r.se = null; } try { void Audio_.fgPlaySeFile(src, { db, now: true, at: () => r.t, wanted: () => !r.over && no === r.seNo }).then((h) => { if (!h) return; if (r.over || no !== r.seNo) h.stop(0.05); else r.se = h; }).catch(() => {}); } catch (_) { /* 音が出ないだけ */ } };
   const hush = () => { r.seNo++; if (r.se) { r.se.stop(0.08); r.se = null; } };
   const finish = () => { if (r.over) return; r.over = true; hush(); if (cont || again) { try { const now = Audio_.currentBgmKey(); if (r.back && (!now || now === BQ_TITLE_BGM)) void Audio_.playBGM(r.back); } catch (_) {} } onDone(); };
-  const startTrip = () => { r.mode = 'trip'; r.t = 0; r.at = performance.now(); setPhase('trip'); setWords(false); try { void Audio_.fadeOutBGM(250); } catch (_) {} sound(BQ_TRIP_SE, 0); if (onTrip) onTrip(); };
+  const startTrip = () => { r.mode = 'trip'; r.t = 0; r.at = performance.now(); setPhase('trip'); setWords(false); try { if (again) void Audio_.fadeOutBGM(250); } catch (_) {} sound(BQ_TRIP_SE, 0); if (onTrip) onTrip(); };
   React.useEffect(() => {
     let alive = true; const el = root.current, c = cv.current, ctx = c && c.getContext('2d');
     const size = () => { const W = el.clientWidth, H = el.clientHeight; if (!(W > 0 && H > 0)) return; const k = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(1500000 / (W * H))); c.width = Math.round(W * k); c.height = Math.round(H * k); const q = getComputedStyle(sa.current), n = (v) => parseFloat(v) || 0; Object.assign(r, { W, H, k, sa: { t: n(q.paddingTop), r: n(q.paddingRight), b: n(q.paddingBottom), l: n(q.paddingLeft) } }); setBox({ ...bqtLayout(W, H, r.sa), W, H }); };
@@ -257,7 +257,11 @@ const BeatQuestTitle = ({ cont = '', trip = true, trial = false, again = false, 
     if (phase !== 'title') return; if (!trip || bqtReduced() || !r.ready) { finish(); return; }
     setPhase('wait'); const until = performance.now() + 3500; // まだ用意ができていなければ、少しだけ待つ。できなければ旅の絵を出さずに進む
     while (!r.toned && !r.over && performance.now() < until) { if (r.tone) r.toned = r.tone(24); await new Promise((ok) => setTimeout(ok, 8)); }
-    if (r.over) return; if (r.toned) startTrip(); else finish();
+    if (r.over) return;
+    if (!r.toned) { finish(); return; }
+    // 旅の絵の歌は最初の瞬間から鳴るので、題の曲が消えてから絵と歌を一緒に始める
+    try { await Audio_.fadeOutBGM(250); } catch (_) {}
+    if (!r.over) startTrip();
   };
   const tap = () => {
     if (r.mode === 'title') { if (r.ready && r.t < BQ_TITLE_T.end) { r.t = BQ_TITLE_T.end; hush(); } return; }

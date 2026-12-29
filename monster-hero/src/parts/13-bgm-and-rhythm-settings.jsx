@@ -230,6 +230,8 @@ const BGM_UNRELEASED_TRACKS = Object.freeze([
   { id:'melo_first_clash', name:'FIRST CLASH', creator:'オリジナル', src:'audio/bgm-first-clash.mp3', gain:1, loop:true, loopFrom:40.5825, loopTo:82.1825 },
   { id:'melo_titans_march', name:"TITAN'S MARCH", creator:'オリジナル', src:'audio/bgm-titans-march.mp3', gain:1, loop:true, loopFrom:28.46, loopTo:88.46 },
   { id:'melo_fatebreaker', name:'FATEBREAKER', creator:'オリジナル', src:'audio/bgm-fatebreaker.mp3', gain:1, loop:true, loopFrom:65.49, loopTo:99.40 },
+  // ビートクエストの題の画面。最後の余韻と冒頭の音量がそろう所で、頭の無音を飛ばして戻る
+  { id:'bq_a_world_yet_to_sing', name:'A WORLD YET TO SING', creator:'オリジナル', src:'audio/bgm-a-world-yet-to-sing.mp3', gain:1, loop:true, loopFrom:0.198667, loopTo:109.235542 },
   // ビートクエストのホームと、音の戻った土地の曲(2026-12-29 社長 r1226-419・420)。静かに終わる曲なので、最後の音が消えていく途中(頭の音と同じくらいの大きさになった所)で、頭の無音を飛ばした所へ戻る
   { id:'bq_harmony_haven', name:'HARMONY HAVEN', creator:'オリジナル', src:'audio/bgm-harmony-haven.mp3', gain:1, loop:true, loopFrom:0.155, loopTo:116.6 },
   { id:'bq_the_first_echo', name:'THE FIRST ECHO', creator:'オリジナル', src:'audio/bgm-the-first-echo.mp3', gain:1, loop:true, loopFrom:0.135, loopTo:117.3 },
