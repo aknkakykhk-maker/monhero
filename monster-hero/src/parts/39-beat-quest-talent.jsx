@@ -176,7 +176,7 @@ const beatQuestTalentNote = (st, ev) => { const l = st.log[st.log.length - 1]; i
 // 支える技(パンドラの「交互に」で数える)・弱体の技・強化の技・回復の技
 const BEAT_QUEST_TALENT_SUPPORT = Object.freeze(['stick', 'bell', 'flute', 'fan', 'baton', 'tome', 'whip', 'staff', 'axe', 'hammer', 'sword', 'gauntlet']);
 const beatQuestTalentKind = (t) => {
-  const R = beatQuestArmRoleOf(t && t.form, t && t.by, t && t.line) || {}, any = (l) => l.some((k) => R[k]);
+  const R = beatQuestTechRole(t) || {}, any = (l) => l.some((k) => R[k]);
   return { sup: BEAT_QUEST_TALENT_SUPPORT.includes(t && t.form), weak: any(BEAT_QUEST_ARM_WEAKS), buff: any(BEAT_QUEST_ARM_BUFFS), heal: any(['heal', 'regen']) };
 };
 
