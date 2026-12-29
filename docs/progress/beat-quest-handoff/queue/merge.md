@@ -265,7 +265,7 @@
 | codex-1229-5 | コーデックス保存 | claude/codex-bq-slots-20261229 | 55e8a51bdd9d4ff1bbbfe65964f640bd0f7ae4ca | 2026-12-29 14:38 | 2026-12-29 15:35 | 保留 | [#11292](https://github.com/aknkakykhk-maker/monhero/pull/11292) | 送信前。現在のPRの先端 5ec6b3de2476ac042881a685000f8764040f973f。体験版の公開完了の連絡が来るまで保留。公開後の最新の本流を取り込み、保存名を再確認してから再開。自動マージなし |
 | codex-life-sleep-20261229 | コーデックス寝姿 | claude/codex-life-sleep-20261229 | 101d713cea2bdcf8bf3bc5946d487355a2a61112 | 2026-12-29 18:56 | 2026-12-29 20:22 | 保留 | [#11296](https://github.com/aknkakykhk-maker/monhero/pull/11296) | 社長の最新指示で体験版の公開完了の連絡までマージ保留。下書き。検査後はPR本文に引き継ぎを残して停止。 |
 | codex-1229-7 | コーデックス氷華 | claude/codex-hyouka-20261229 | 0a38bf07bd40c8291612c4e9aba6810d4d9b26a4 | 2026-12-29 18:10 | 2026-12-29 22:00 | 保留 | [#11297](https://github.com/aknkakykhk-maker/monhero/pull/11297) | 社長から再開の連絡があるまで取り込み禁止。検査と引き継ぎのみ |
-| codex-ci-wide-10 | コーデックス25 | claude/codex-ci-wide-10 | 227cc7a1bd5da1f0cfcf24754af8e8982f04952a | 2026-12-29 23:18 | 2026-12-29 23:23 | 処理中 | [#11299](https://github.com/aknkakykhk-maker/monhero/pull/11299) | 送信前。現在のPRの先端 3dc102fbf50dcd3419b80009d2f50a195c970b26。同時起動の外の6台を重ねて数える点だけ修正。送信後はクロード確認まで保留。 |
+| codex-ci-wide-10 | コーデックス25 | claude/codex-ci-wide-10 | 227cc7a1bd5da1f0cfcf24754af8e8982f04952a | 2026-12-29 23:18 | 2026-12-29 23:25 | 保留 | [#11299](https://github.com/aknkakykhk-maker/monhero/pull/11299) | 待機分の数え方も修正済み。送信終了・自動取り込みなし。社長の指示でクロードが中身を確認するまで保留。 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
