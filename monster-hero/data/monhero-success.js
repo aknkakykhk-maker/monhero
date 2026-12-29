@@ -78,7 +78,7 @@
   const PARTY0 = Object.freeze({ bad: [5], good: [10, 10, 10], super: [15, 17, 20] }); // 表が無いときの既定(arc.js と同じ)
   // 再戦(社長 2026-11-12・TOURNAMENT.md §14): 大会に負けたとき、アイテムでやり直せる。2種類あわせて1回の育成で3回まで
   //   時渡りの砂時計(sand)= 同じ相手ともう一度/虹の時渡りの砂時計(rainbow)= 相手を変えてもう一度(組み合わせのくじを引き直す)
-  //   持ちこみ・出来事・大会のごほうびでもらえる。デビュー戦(案): やり直して勝てば、その負けは「3回負けたらゲームオーバー」に数えない
+  //   優勝分は育成の中だけ。交換分は負けたときにだけ所持数を参照。デビュー戦: やり直して勝てば、その負けは「3回負けたらゲームオーバー」に数えない
   const REMATCH = Object.freeze({ max: 3, carry: 3, crownWin: 'sand', items: Object.freeze({ sand: '時渡りの砂時計', rainbow: '虹の時渡りの砂時計' }) });
   const DEBUT_LOSS_MAX = 3;        // デビュー戦に3回負けたらゲームオーバー(§12 E)
   const DEBUT_RETRY_WEAKEN = 0.1;  // 負けるたびに相手が1割ずつ弱く(§12 D)
@@ -2690,12 +2690,15 @@
     };
 
     // 再戦: 負けた試合の直後(settle の前)に呼ぶ。同じ相手ともう一度(試合の乱数は again で変える)
-    const canRematch = (s, item = 'sand') => Boolean(s.battle) && Boolean(REMATCH.items[item]) && num(s.items && s.items[item]) > 0 && s.rematchUsed < REMATCH.max;
-    const rematch = (s0, item = 'sand') => {
-      const s = clone(s0); if (!canRematch(s, item)) return { state: s0, out: { ok: false } };
-      s.items[item] -= 1; s.rematchUsed += 1; s.battle.again = num(s.battle.again) + 1; s.log.rematch = (s.log.rematch || 0) + 1;
+    const canRematch = (s, item = 'sand', owned = {}) => Boolean(s.battle) && (item === 'sand' || item === 'rainbow') &&
+      (num(s.items && s.items[item]) > 0 || num(owned[item]) >= 1) && s.rematchUsed < REMATCH.max;
+    const rematch = (s0, item = 'sand', owned = {}) => {
+      const s = clone(s0); if (!canRematch(s, item, owned)) return { state: s0, out: { ok: false } };
+      const useOwned = !(s.items[item] > 0);
+      if (!useOwned) s.items[item] -= 1;
+      s.rematchUsed += 1; s.battle.again = num(s.battle.again) + 1; s.log.rematch = (s.log.rematch || 0) + 1;
       if (item === 'rainbow') s.battle.reroll = num(s.battle.reroll) + 1; // 相手を変える
-      return { state: s, out: { ok: true, item, left: s.items[item] } };
+      return { state: s, out: { ok: true, item, useOwned, left: s.items[item] } };
     };
     // 一度でも(前の育成も含めて)優勝した大会は、結果だけ見て進める(中で試合は計算する・社長 2026-11-12)
     const battleKey = (b) => (b ? (b.kind === 'summit' ? `summit${b.round + 1}` : b.kind === 'cup' ? `${b.sys}:${b.star}` : b.kind) : '');
@@ -2782,7 +2785,10 @@
         return { state: s, out };
       }
       const f = FORCED[b.kind];
-      if (won) { KEYS.forEach(k => addStat(s, k, f.all)); gainWinPts(s, f.pts); s.pop = clamp(s.pop + popGain(s, f.pop), 0, 100); s.titles.push(f.title); if (f.crown) { s.crowns += 1; s.items[REMATCH.crownWin] += 1; } }
+      if (won) { KEYS.forEach(k => addStat(s, k, f.all)); gainWinPts(s, f.pts); s.pop = clamp(s.pop + popGain(s, f.pop), 0, 100); s.titles.push(f.title); if (f.crown) s.crowns += 1;
+        if (['junior', 'middle', 'pro'].includes(b.kind)) s.items[REMATCH.crownWin] += 1;
+        if (b.kind === 'pro') s.items.rainbow += 1;
+      }
       s.turn += 1; return { state: s, out };
     };
     const gainPts = (s, v) => { s.pts += Math.max(0, num(v)); }; // 持てる上限はなし(2026-11-15 r1115-198。ptsLost は古い保存の読み込み用に残すだけで、もう数えない)
