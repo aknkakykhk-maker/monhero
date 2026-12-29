@@ -23,6 +23,7 @@ const BASE = (extra) => { if (localStorage.getItem('mh_onboarded')) return; cons
     const c = await browser.newContext({ viewport: YOKO ? { width: 844, height: 390 } : { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, serviceWorkers: 'block' });
     await c.route(/supabase\.co|functions\/v1/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' })); await c.addInitScript(BASE, extra);
     for (const s of [seeds.eventStorySeed(), seeds.updateNoticeSeed(), seeds.loginBonusDoneSeed(), seeds.oneTimeNoticeSeed()]) await c.addInitScript(s);
+    await c.addInitScript(() => { window.__mhBeatQuestSkipOpening = false; }); // 題の画面と旅の絵も、本物と同じに出す
     const p = await c.newPage(), errs = []; p.on('pageerror', (e) => errs.push(String(e)));
     const shot = async (n) => { await p.waitForTimeout(900); await p.screenshot({ path: path.join(SHOTS, `${YOKO ? 'yoko' : 'tate'}-${tag}-${n}.png`) }); };
     const wait = (s, ms = 20000) => p.waitForSelector(s, { timeout: ms, state: 'visible' }).then(() => true, () => false);
@@ -43,10 +44,13 @@ const BASE = (extra) => { if (localStorage.getItem('mh_onboarded')) return; cons
     // モンヒロビート
     await p.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click()); must(await wait('[data-rhythm-mode-hub]'), `${tag}: モード選びにビートクエストの帯が出る`);
     await p.evaluate(() => document.querySelector('[data-rhythm-mode-hub]')?.scrollIntoView({ block: 'center' })); await shot('4-mode');
-    await p.evaluate(() => document.querySelector('[data-rhythm-mode-hub]')?.click()); await p.waitForTimeout(2500);
-    must(/差出人の書いていない小包/.test(await text()), `${tag}: 第1話の始まりから入る`, (await text()).slice(0, 200)); await shot('5-ep1');
+    await p.evaluate(() => document.querySelector('[data-rhythm-mode-hub]')?.click());
+    // 題の画面 → 「始める」→ 旅の絵 → 第1話
+    must(await wait('[data-beat-quest-opening-go]:not([disabled])', 30000), `${tag}: 題の画面に「始める」が出る`); await p.waitForTimeout(3500); await shot('5-title'); await p.evaluate(() => document.querySelector('[data-beat-quest-opening-go]')?.click());
+    must(await wait('[data-beat-quest-opening="trip"]', 15000), `${tag}: 旅の絵が流れる`); await p.waitForTimeout(1500); await shot('6-trip'); await p.evaluate(() => document.querySelector('[data-beat-quest-opening-skip]')?.click()); await p.waitForTimeout(2500);
+    must(/差出人の書いていない小包/.test(await text()), `${tag}: 第1話の始まりから入る`, (await text()).slice(0, 200)); await shot('7-ep1');
     for (let i = 0; i < 160 && !(await p.locator('[data-beat-quest-starter-go]').count()); i++) { await p.evaluate(() => { const vis = (x) => x && x.getClientRects().length, st = document.querySelector('[data-event-story]'); if (st) { const b = [...st.querySelectorAll('button')]; return (b.find((x) => /^スキップ/.test(x.innerText.trim())) || b.find((x) => /^次へ$/.test(x.innerText.trim())) || st.querySelector('[data-story-sheet]') || st).click(); } for (const s of ['[data-beat-quest-opening-skip]', '[data-beat-quest-opening-go]', '[data-rhythm-hub-intro-ok]']) { const x = document.querySelector(s); if (vis(x)) return x.click(); } }); await p.waitForTimeout(250); }
-    const tell = await p.evaluate(() => document.querySelector('[data-beat-quest-starter-tried]')?.innerText || ''); must((await p.locator('[data-beat-quest-starter-go]').count()) === 1 && (tag === 'ari' ? /初めから/.test(tell) : tell === ''), `${tag}: 相棒選び。初めからの知らせは、試した人にだけ出る`, tell); await shot('6-pick');
+    const tell = await p.evaluate(() => document.querySelector('[data-beat-quest-starter-tried]')?.innerText || ''); must((await p.locator('[data-beat-quest-starter-go]').count()) === 1 && (tag === 'ari' ? /初めから/.test(tell) : tell === ''), `${tag}: 相棒選び。初めからの知らせは、試した人にだけ出る`, tell); await shot('8-pick');
     must(!errs.length, `${tag}: 画面のエラーが無い`, errs.join(' / ')); await c.close();
   }));
   await browser.close(); server.close(); console.log(ng ? `\nNG ${ng} 件` : '\nすべて OK'); process.exit(ng ? 1 : 0);
