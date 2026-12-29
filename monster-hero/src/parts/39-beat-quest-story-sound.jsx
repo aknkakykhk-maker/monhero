@@ -44,7 +44,7 @@ const BEAT_QUEST_BIG_HOP = 300, BEAT_QUEST_BIG_STEP = 500, BEAT_QUEST_BIG_LAND =
 // 「とん」を、足が地面に着く時に1回ずつ鳴らす(並べて書いただけでは、全部が同時に鳴る)。名前の後ろに「@遅らせるミリ秒」を付け、60-app.jsx の音の口が読む。大きい見せ場は「@足す dB」も付ける(最初の音量のままだと、戻った土地の曲に埋もれるため)。手拍子と麦の音は、最後の「とん」の後
 const beatQuestCueTimed = (l, list) => {
   const big = String(l.big || ''), join = big.startsWith('join'), [at, gap] = big.startsWith('three') ? [BEAT_QUEST_BIG_HOP + BEAT_QUEST_BIG_LAND, BEAT_QUEST_BIG_STEP] : join ? [880, 1580] : typeof l.hop === 'string' ? [BEAT_QUEST_HOP_AT + 400, BEAT_QUEST_HOP_STEP] : [250, 420];
-  const up = !big ? '' : typeof Audio_ !== 'undefined' && Audio_.setQuestMix ? '@11' : '@7'; // 曲を大きくする決め(#11235 の setQuestMix)が入ると、曲の方が大きく上がるので、その分も足す(目盛り100どうしで割れない所まで)
+  const up = big ? '@7' : '';
   let n = 0; return list.map((c) => (c === 'joinBeat' ? `${c}@${at + gap * n++}${up}` : n && (c === 'joinClap' || c === 'joinGrass') ? `${c}@${at + gap * (n - 1) + (join ? 450 : 0)}${up}` : c));
 };
 const beatQuestStoryLineKey = (l) => `${l.who || ''}|${l.fxText || ''}|${l.t || ''}`;
@@ -94,26 +94,19 @@ const beatQuestLookSongKeep = (opts) => {
   const next = Object.values(BEAT_QUEST_STORY_SOUND).some((x) => x.back === now) ? now : null;
   if (next !== beatQuestLookSong) { beatQuestLookSong = next; beatQuestBgmTell(); }
 };
-// 技を選ぶ間の戦いの曲は、演奏の曲と同じ大きさ(2026-12-28 社長 r1226-324)。数字は音源の大きさをそろえる dB。
-//   戦いの曲は演奏のたびに頭から流れ直すので、曲全体(-14 LUFS)ではなく、技を選ぶ間に聞こえる所(頭の2.5〜17.5秒: -15.0・-14.4・-15.2)を、演奏で流れる273か所の真ん中(-13.9)に合わせる。
-//   ムーの曲は頭が -21.0・いちばん大きい所の山が -6.0 と差が大きく、目盛り100で割れない +5.0 まで(頭は 2dB ほど小さいまま・30〜70秒の所で同じ大きさ)
-//   技が当たる場面・合体技の見返しは、小さくする(下の BEAT_QUEST_MIX。同じ大きさにすると、当たる音が曲に埋もれる)。技を選ぶ画面に戻ったら、なめらかに上げる。
-//   ビートクエストの外の「ボステーマ」も前のまま。見張り: tools/mode/beat-quest-battle-loud-check.js
+// 大きさは、ゲームの音量の設定のまま(2026-12-29 社長 r1226-414「設定してなきゃ通常設定の音量のままにして」「戦いの中も全部」)。入口・地図・お話・育成・戦いのどこでも、ほかの画面と同じ式で鳴る。
+//   前の「技の音も曲も、両方とも上げる」(r1226-341)・「入口の曲は中くらい」(r1226-351)・「技を選ぶ間は演奏と同じ大きさ」(r1226-324)の持ち上げは、これで取り消し。
+//   「専用にする」を選んでいる間だけ、下の決めを 14-audio.jsx の questMix へ渡す(入れるのは 60-app.jsx)。つまみをいちばん上まで上げると、前に持ち上げていた大きさになる。
+//   戦いの曲の数字は、音源の大きさをそろえる dB(技を選ぶ間に聞こえる頭の2.5〜17.5秒を、演奏で流れる所の真ん中 -13.9 LUFS に合わせた数。ムーの曲は、割れない +5.0 まで)。曲のつまみが100より上の時だけ効く。
+//   技ごとの大きさのそろえ(BEAT_QUEST_BOUT_TRIM)は、口が 1.0 の時に波の山が 1.0 になる数。見張り: tools/mode/beat-quest-battle-loud-check.js
 const BEAT_QUEST_BGM_EVEN = Object.freeze({ melo_first_clash: 1.1, melo_titans_march: 0.5, melo_fatebreaker: 1.3, original_boss: 5.0 });
-// ビートクエストの間の、効果音と曲の大きさ(2026-12-28 社長 r1226-341「技の音も曲も、両方とも上げる」)。式は 14-audio.jsx の questMix。入れるのは 60-app.jsx(ビートクエストの画面と、そのお話を読む間だけ)。
-//   技の当たり・敵の攻撃・守り・EX・合体技・演出・戦利品・お話の1回の音は、全部 効果音の口を通るので、同じだけ上がる。技ごとの大きさのそろえ(BEAT_QUEST_BOUT_TRIM)は、口が 1.0 の時に波の山が 1.0 になる数。
-//   se 0.75 + 技が当たる間の戦いの曲(-8dB ＋ 音源のそろえ)を足しても、目盛り100どうしで 1.0 を超えない(音割れなし)。見張り: tools/mode/beat-quest-battle-loud-check.js
-const BEAT_QUEST_MIX = Object.freeze({ se: 0.75, bgm: 0.65, songs: Object.freeze(Object.fromEntries(Object.entries(BEAT_QUEST_BGM_EVEN).map(([id, db]) => [id, db - 8]))) });
-// 入口(ビートクエストの最初の画面)・クエストの画面・装備の間は、曲だけ控えめに(2026-12-28 社長 r1226-351「中くらいの大きさ」)。外の画面の曲(最初の設定で -58dB)と、地図・お話の曲(-24dB)の真ん中あたり。
-//   入る時は 1.5秒かけて大きくする。地図・お話・戦いへ進むと、上の決めへ替わる(選ぶのは 60-app.jsx)
-const BEAT_QUEST_MIX_GATE = Object.freeze({ ...BEAT_QUEST_MIX, songs: Object.freeze({ ...BEAT_QUEST_MIX.songs, [BEAT_QUEST_BGM.home]: -12, [BEAT_QUEST_BGM.gear]: -12 }), rise: 1.5 });
-let beatQuestChoosing = false, beatQuestSongVolume = 100; // 後ろは「モンヒロビートの曲」の目盛り(60-app.jsx が入れる・r1226-335)
-const beatQuestBgmEvenApply = () => { if (typeof Audio_ !== 'undefined' && Audio_ && Audio_.setBgmEven) { const on = beatQuestChoosing && !beatQuestViewScene; Audio_.setBgmEven(on ? BEAT_QUEST_BGM_EVEN : null, on ? 0.8 : 0.4, beatQuestSongVolume); } };
-const beatQuestSetSongVolume = (pct) => { beatQuestSongVolume = Number.isFinite(pct) ? pct : 100; beatQuestBgmEvenApply(); };
-const beatQuestSetChoosing = (on) => { beatQuestChoosing = !!on; beatQuestBgmEvenApply(); };
+const BEAT_QUEST_MIX = Object.freeze({ songs: BEAT_QUEST_BGM_EVEN, rise: 1.5 });
+let beatQuestChoosing = false; // 技を選ぶ画面か
+const beatQuestChoosingTell = () => { if (typeof Audio_ !== 'undefined' && Audio_ && Audio_.setQuestChoosing) Audio_.setQuestChoosing(beatQuestChoosing && !beatQuestViewScene); };
+const beatQuestSetChoosing = (on) => { beatQuestChoosing = !!on; beatQuestChoosingTell(); };
 // 見返す場面(合体技の「見る」)のあいだだけ、戦いの曲へ替える。null で元へ戻る
 let beatQuestViewScene = null;
-const beatQuestSetViewScene = (scene) => { if (beatQuestViewScene === (scene || null)) return; beatQuestViewScene = scene || null; beatQuestBgmEvenApply(); beatQuestBgmTell(); };
+const beatQuestSetViewScene = (scene) => { if (beatQuestViewScene === (scene || null)) return; beatQuestViewScene = scene || null; beatQuestChoosingTell(); beatQuestBgmTell(); };
 // 合体技を見返す時の曲。3体の技はボスの曲、2体は手下の曲、当てない技(守り・支え)は中ボスの曲
 const beatQuestComboBgmScene = (c) => (!c.parts.some((p) => p[0] === 'hit') ? 'mid' : c.sps.length >= 3 ? 'boss' : 'minion');
 const beatQuestMapBgm = () => (beatQuestMapSpot ? (beatQuestMapSpot.won ? BEAT_QUEST_STORY_SOUND[beatQuestMapSpot.no].back : BEAT_QUEST_HUSH) : null);

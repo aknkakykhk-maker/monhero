@@ -55,6 +55,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     for (let i = 0; i < 16; i++) { if (!(await clickText('^(確認|受け取る|閉じる|OK|あとで読む|この助手にする|次へ|とじる|今は見ない|(?:分|わ)かった！?)$'))) break; await page.waitForTimeout(400); }
     await tap('[data-home-fac="rhythm"]'); await waitFor('[data-rhythm-mode-hub]');
     const HUB = '[data-rhythm-hub]', OPT = '[data-rhythm-options]', BTN = '[data-rhythm-hub-options]', MODE = '[data-rhythm-mode-hub]';
+    const openOpt = async () => { await tap(BTN); await waitFor('[data-beat-quest-play-options]'); return tap('[data-beat-quest-play-options]'); }; // 入口の「オプション」の窓 → 演奏の設定(2026-12-29 r1226-414)
     const back = (root) => page.evaluate((s) => { const b = document.querySelector(`${s} button[aria-label="戻る"]`); if (b) b.click(); return !!b; }, root);
     const shot = async (n) => { if (SHOT_DIR) await page.screenshot({ path: path.join(SHOT_DIR, `${W}x${H}-${n}.png`) }); };
     if (!SHOT_ONLY) {
@@ -77,10 +78,10 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     const keys = () => page.evaluate(() => Object.keys(localStorage).filter((k) => /^mh_/.test(k)).sort());
     const q0 = await quest(), k0 = await keys();
     // ②
-    await tap(BTN); check('② 入口のボタンでオプションが開く', await waitFor(OPT)); await shot('options');
+    await openOpt(); check('② 入口のボタンでオプションが開く', await waitFor(OPT)); await shot('options');
     await back(OPT); check('② 戻ると入口', await waitFor(HUB));
     // ③ 1つ変えて保存する
-    await tap(BTN); await waitFor(OPT);
+    await openOpt(); await waitFor(OPT);
     const val = () => page.evaluate(() => { for (const k of Object.keys(localStorage)) { if (k !== 'mh_rhythm_settings_v1') continue; try { return [k, JSON.parse(localStorage.getItem(k)).noteSpeed]; } catch (_) { /* 次へ */ } } return null; });
     const v0 = await val();
     await page.click('[data-rbto-stone="speed"]'); await page.click('[data-rbto-plus]');
@@ -96,9 +97,9 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     };
     await enter('④ 見てみる', () => tap('[data-rhythm-option-preview-open]'), async () => { await waitFor('[data-rhythm-option-preview-back]'); await tap('[data-rhythm-option-preview-back]'); });
     // ⑤ 調整の2つ(大きい画面の石を選び、値を押して開く板の中)
-    await tap(BTN); await waitFor(OPT);
+    await openOpt(); await waitFor(OPT);
     await enter('⑤ 判定ラインの調整', async () => { await tap('[data-rbto-stone="line"]'); await page.waitForTimeout(200); await tap('[data-rbto] .rbto-value'); return (await waitFor('[data-rhythm-line-adjust-open]')) && tap('[data-rhythm-line-adjust-open]'); }, async () => { await waitFor('[data-rhythm-line-adjust-cancel]'); await tap('[data-rhythm-line-adjust-cancel]'); });
-    await tap(BTN); await waitFor(OPT);
+    await openOpt(); await waitFor(OPT);
     await enter('⑤ タイミング調整', () => openCalibrator(page), async () => { await waitFor('[data-rhythm-pause]'); for (let i = 0; i < 20 && !(await has('[data-rhythm-pause-actions]')); i++) { await tap('[data-rhythm-pause]'); await page.waitForTimeout(400); } await clickText('(やめる|戻る|中断)'); });
     check('③ ビートクエストの保存は変わらない', q0 === await quest());
     console.log('--: 増えた保存の名前', JSON.stringify((await keys()).filter((k) => !k0.includes(k))));
