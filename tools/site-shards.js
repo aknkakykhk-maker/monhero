@@ -40,7 +40,7 @@ function running(dir,total) {
 }
 module.exports={compare,running};
 if (require.main===module) {
-  // 台の数は必ず渡す(PR は8・夜は4)。決め打ちにすると、増えた台の照合表を見落とす
+  // 休みを含む台の数は必ず渡す(PR は10・夜は4)。決め打ちにすると、増えた台の照合表を見落とす
   const [dir,total]=process.argv.slice(2);
   assert.ok(/^[1-9]\d*$/.test(total||''),'台の数が要ります: node tools/site-shards.js <台ごとの結果の場所> <台の数>');
   compare(dir,running(dir,Number(total)));

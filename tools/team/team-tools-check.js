@@ -277,6 +277,10 @@ for (const d of loadDepts()) {
     };
     ok(check() === 'ok' && check({}, []) === 'wait' && check({ mergeable: null }) === 'wait', '⑨ ship: 成功が揃うまで待つこと');
     ok(check({ draft: true }) === 'stop' && check({ title: '【保留】' }) === 'stop' && check({ body: '社長の合図までマージしない' }) === 'stop', '⑨ ship: 下書き・保留のまま進まないこと');
+    ok(['【体験版の公開連絡待ち・マージ保留】', '題【確認中・マージ保留】', '公開の連絡待ち'].every(title => check({ title }) === 'stop'),
+      '⑨ ship: 題の途中のマージ保留・連絡待ちは、下書きを外しても止めること');
+    ok(check({ title: '連絡済み・確認完了', body: '連絡待ちという題を判定する検査' }) === 'ok',
+      '⑨ ship: 本文の説明に連絡待ちと書いただけでは止めないこと');
     ok(['マージを止めて', 'マージしないでください', '【β公開の日にマージ】', 'Do not merge'].every(body => check({ body }) === 'stop'),
       '⑨ ship: 本文の明示的な保留も止めること');
     ok(check({ head: { ...pr.head, repo: { full_name: 'other/repo' } } }) === 'stop' &&
