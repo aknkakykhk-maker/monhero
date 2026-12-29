@@ -99,8 +99,8 @@ const check = (name, ok, detail = '') => {
     await page.getByRole('button', { name: 'ヘルプ' }).dispatchEvent('click', {}, { timeout: 15000 });
     await page.locator('button', { hasText: /^💊$/ }).dispatchEvent('click', {}, { timeout: 15000 });
     await page.getByText('DEBUG MENU').first().waitFor({ timeout: 20000 });
-    await page.locator('summary').filter({ hasText: '⚔️ バトル' }).first().click();
-    await page.locator('summary').filter({ hasText: '📖 チュートリアル' }).first().click();
+    await page.locator('[data-category="battle"]').click();
+    await page.locator('.mh-debug-hub h2').filter({ hasText: /^バトル$/ }).waitFor();
     const startButton = page.getByRole('button', { name: 'タクティクスのれんしゅうを見る（公開前・記録は残りません）' });
     check('デバッグ設定にタクティクスの入口がある', await startButton.count() === 1);
     await startButton.dispatchEvent('click');
@@ -290,7 +290,7 @@ const check = (name, ok, detail = '') => {
 
     // --- ⑧ やめると始めた場所へ帰り、既読は書き換わらない ---
     await page.locator('button').filter({ hasText: /^(チュートリアルを)?やめる$/ }).first().dispatchEvent('click');
-    await page.getByText('DEBUG MENU').first().waitFor({ timeout: 15000 });
+    await page.locator('.mh-debug-hub h2').filter({ hasText: /^バトル$/ }).waitFor({ timeout: 15000 });
     check('やめると始めた場所(デバッグ設定)へ帰る', true);
     const seen = await page.evaluate(() => localStorage.getItem('mh_battle_tutorial_seen_v1'));
     check('お試し再生で既読フラグを書き換えない', seen === 'false' || seen === JSON.stringify(false), String(seen));

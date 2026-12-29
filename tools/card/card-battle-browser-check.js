@@ -151,7 +151,7 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
       await page.locator('[data-mh-help]').waitFor({ timeout: 20000 });
       await page.locator('footer button[aria-label=""]').dispatchEvent('click');
       await page.getByText('DEBUG MENU').first().waitFor({ timeout: 20000 });
-      await page.locator('summary').filter({ hasText: '⚔️ バトル' }).first().dispatchEvent('click');
+      await page.locator('[data-category="battle"]').dispatchEvent('click');
       await page.locator('[data-debug-card-battle]').dispatchEvent('click');
     };
     await openCard();
@@ -299,7 +299,7 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     await shot(page, '02-top');
     // ③ 戻ってもう一度開く
     await page.getByRole('button', { name: 'デバッグ設定へ戻る' }).click();
-    await page.getByText('DEBUG MENU').first().waitFor({ timeout: 20000 });
+    await page.locator('.mh-debug-hub h2').filter({ hasText: /^バトル$/ }).waitFor({ timeout: 20000 });
     await page.locator('[data-debug-card-battle]').dispatchEvent('click');
     await page.locator('[data-card-top="top"]').waitFor({ timeout: 20000 });
     check('③ 2回目はスターター選びが出ない', await page.locator('[data-card-top="starter"]').count() === 0);
