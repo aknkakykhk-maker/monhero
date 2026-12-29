@@ -25,7 +25,55 @@ const BATCH = 'claude/merge-batch-20261227-1';
 assert.deepEqual([COST, costOf(BATCH), costOf('claude/batch-202612271700'), costOf('claude/x-merge-batch-1'), costOf(undefined)], [6, 10, 10, 6, 6]);
 assert.ok(decide(empty(T), live({ a: 6, b: 2 }), me(BATCH, '急ぎ'), T).go);
 assert.match(decide(empty(T), live({ a: 6, b: 3 }), me(BATCH, '急ぎ'), T).why, /9台.*1番目で10台/);
-assert.equal(decide(empty(T), live({ a: 6 }), me(BATCH), T).table['許可'][0]['台'], 10, '許可した束を10台と数えていない');
+// 重い直しは広い検査を10台で回すので12台。ふつうの直し1本とは一緒に動け、2本動いていれば待つ
+const { WIDE_COST, WIDE_MARK, marked, markPr, planned } = require('./ci-turn'), heavy = { ref: 'claude/heavy', sha: 's', kind: 'ふつう', cost: WIDE_COST };
+assert.ok(decide(empty(T), live({ a: 6 }), heavy, T).go);
+assert.ok(!decide(empty(T), live({ a: 6, b: 6 }), heavy, T).go);
+const after = decide(empty(T), live({}), heavy, T).table;
+assert.ok(!decide(after, live({ 'claude/heavy': 1 }), me(BATCH), T + 1000).go, '始まったばかりの重い直しを、見えている仕事の数だけで少なく数えている');
+// 本文の改行・表・行末の空白を保存。正しい1行だけが印。再送しても増やさない。
+for (const body of ['', 'あ', '  ', 'あ\n', 'あ\r\n\r\n', 'あ\r\nい\n\n  ', '末尾\r', '| 列 | 値 |\r\n|---|---|\n| A | B |  \r\n',
+  ` ${WIDE_MARK}`, `${WIDE_MARK} です`, `例: ${WIDE_MARK}`, WIDE_MARK.replace('10', '1\r0')]) {
+  assert.equal(marked(body, false), body);
+  const added = marked(body, true);
+  assert.ok(added.startsWith(body) && added.endsWith(WIDE_MARK));
+  assert.equal(marked(added, true), added);
+  assert.equal(marked(added, false), body);
+}
+assert.equal(marked(`あ\r\n${WIDE_MARK}\nい  \r\n`, false), 'あ\r\nい  \r\n');
+assert.equal(marked(`${WIDE_MARK}\r\nあ\r\nい\n\n${WIDE_MARK}`, false), 'あ\r\nい\n');
+assert.equal(marked(null, true), WIDE_MARK);
+assert.equal(marked(null, false), '');
+assert.equal(planned((cmd, args) => {
+  assert.equal(cmd, 'node');
+  assert.deepEqual(args, ['tools/run-checks.js', '--changed', '--full', '--plan', '--shard', '1/1']);
+  return '変更 1 件 → 検査 799 本\n手元で通す検査 800 本（必須検査を含む）:';
+}), 800);
+assert.deepEqual([planned(() => { throw Error('x'); }), planned(() => '通す検査 800 本'), planned(() => '')], [0, 0, 0]);
+{
+  const slug = 'org/repo', ref = 'claude/work', url = 'repos/org/repo/pulls/7';
+  const text = `| 例 | ${WIDE_MARK} |\r\n追加した説明  \n`;
+  const pr = { number: 7, head: { ref, sha: '先端', repo: { full_name: slug } }, base: { ref: 'main' }, state: 'open', body: text };
+  const previous = { ...pr, body: '待つ前の説明' };
+  let writes = 0;
+  function api(...args) {
+    if (args.length === 1) { assert.equal(args[0], url); return pr; }
+    assert.deepEqual(args.slice(0, 4), ['-X', 'PATCH', url, '-f']);
+    assert.match(args[4], /^body=/);
+    pr.body = args[4].slice(5);
+    writes++;
+    return pr;
+  }
+  for (const on of [false, true, true, false]) {
+    markPr(slug, previous, ref, on, api);
+    assert.equal(pr.body, marked(text, on));
+  }
+  assert.equal(writes, 2);
+  assert.throws(() => markPr(slug, previous, '別の枝', true, api), TurnStop);
+  assert.throws(() => markPr(slug, { ...previous, head: { sha: '別の版' } }, ref, true, api), TurnStop);
+  assert.equal(writes, 2, '待つ間に別の版になった PR の本文を変えた');
+  assert.throws(() => markPr(slug, previous, ref, true, () => pr), TurnStop);
+}
 assert.deepEqual(running([run(BATCH), run('claude/x')], T).used, { [BATCH]: 10, 'claude/x': 6 }, '仕事がまだ見えない束を10台と数えていない');
 // 自分の検査と入れ替わるときは列を待たない。ただし収まらなければ待つ
 let q = decide(empty(T), live(FULL), me('first'), T).table;
@@ -98,6 +146,42 @@ assert.throws(() => wait(me('n'), w.io()), /5回続けて/);
 w = world({ runs: m => m < 3 ? ['a', 'b', 'c'].map(r => run(r)) : [], broken: true });
 wait(me('n'), w.io());
 assert.ok(w.minutes() >= 3 && w.log.some(s => /表が使えません/.test(s)));
+
+// 799本までは普通。800本からは12台を予約。20分を超えてから10台にはしない。
+for (const [checks, wide] of [[0, false], [799, false], [800, true], [1002, true]]) {
+  w = world({ runs: () => [run('a')] });
+  assert.equal(wait({ ...me('n'), checks }, w.io()), wide);
+  assert.deepEqual(w.table['許可'].map(g => g['台']), [wide ? 12 : 6]);
+  assert.equal(w.minutes(), 0);
+}
+w = world({ runs: m => m < 7 ? [run('a'), run('b')] : [run('a')] });
+assert.ok(wait({ ...me('n'), checks: 800 }, w.io()));
+assert.ok(w.minutes() >= 7 && w.minutes() < 8);
+for (const [ref, cost] of [['n', 6], [BATCH, 10]]) {
+  w = world({ runs: m => m < 20 ? [run('a'), run('b')] : [] });
+  assert.equal(wait({ ...me(ref), checks: 800 }, w.io()), false);
+  assert.equal(w.minutes(), 20);
+  assert.deepEqual(w.table['許可'].map(g => [g['台'], g['待ち分']]), [[cost, 20]]);
+  assert.equal(w.table['並び'].length, 0);
+}
+w = world({ runs: m => m < 23 ? [run('a'), run('b'), run('c')] : [run('a'), run('b')] });
+assert.equal(wait({ ...me('n'), checks: 800 }, w.io()), false);
+assert.ok(w.minutes() >= 23 && w.table['許可'][0]['待ち分'] >= 23, '20分で順番を失った');
+w = world({ runs: () => [run('a'), run('b'), run('c')] });
+assert.throws(() => wait({ ...me('n'), checks: 800 }, w.io()), /30分/);
+assert.equal(w.minutes(), 30);
+assert.equal(w.table['並び'][0]['台'], 6);
+assert.equal(w.table['許可'].length, 0);
+w = world({ runs: () => [], broken: true });
+assert.equal(wait({ ...me('n'), checks: 800 }, w.io()), false, '表が読めないのに10台を許可した');
+w = world({ runs: m => {
+  if (m === 20) throw Error('HTTP 502');
+  return [run('a'), run('b')];
+} });
+assert.equal(wait({ ...me('n'), checks: 800 }, w.io()), false);
+assert.ok(w.minutes() > 20 && w.minutes() < 21, '20分の境目で取り直しが連続した');
+w = world({ runs: () => { throw Error('HTTP 502'); } });
+assert.throws(() => wait({ ...me('n'), checks: 800 }, w.io()), /5回続けて/);
 
 // 道具を通さなかった push を数える(回し直しも・道具を入れる前の分は数えない)
 t = empty(T); t['許可'].push({ 枝: 'a', 先端: 's1', 時刻: T }, { 枝: 'b', 先端: 's2', 時刻: T, 取消: true });

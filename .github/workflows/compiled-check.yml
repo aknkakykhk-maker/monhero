@@ -220,9 +220,9 @@ jobs:
   # 選ばれる数百本)はここで回す。--full は手元で分けずに、選んだ検査を全部回す(検査は減らしていない・回す場所を分けただけ)。
   # 元から落ちる検査(tools/run-checks-known-fail.json)は手元と同じく、控えと同じ落ち方なら数えない。
   # 公開(build・deploy)とは別のジョブで、PR のときだけ回す(main への push では回さない)。
-  # 2026-12-07 r1207-018 社長「300分の検査ってどうなの？項目ごとにわけれないの？」: 選んだ検査を4台に分けて同時に回す。
-  #   選び方(--changed の選択・元から落ちる一覧・gate)は変えない。各台は同じ選び方をして、重さ(tools/run-checks-times.json)で分けた自分の分だけ回す(--shard i/4)。
-  #   束(まとめの PR)だけは8台に分ける(2026-12-27。検査が約1,000本と多く、1回りが52〜57分かかっていた)。台の数は tools/ci/shard-count.sh が決める。
+  # 2026-12-07 r1207-018 社長「300分の検査ってどうなの？項目ごとにわけれないの？」: 選んだ検査を複数台に分けて同時に回す。
+  #   選び方(--changed の選択・元から落ちる一覧・gate)は変えない。各台は同じ選び方をして、重さ(tools/run-checks-times.json)で分けた自分の分だけ回す(--shard i/N)。
+  #   束(まとめの PR)は8台、重い直し(800本から)は10台に分ける(検査が約1,000本だと、4台では1回りが52〜57分かかっていた)。台の数は tools/ci/shard-count.sh が決める。
   #   台ごとの結果は wide-checks-merge.js が1つの wide-checks.json に合わせ、漏れ・重複・台の欠けを確かめる(下の wide-checks ジョブ)。
   wide-checks-shard:
     if: github.event_name == 'pull_request'
@@ -234,8 +234,14 @@ jobs:
       actions: read
     strategy:
       fail-fast: false
+      # 休みの印を出す台も起動時に1枠使う。組み立て・照合を除く予約枠に収める。
+      # 先頭・末尾にも改行を補い、本文の独立した1行だけを見る(LF・CRLF)。
+      max-parallel: >-
+        ${{ (contains(format('{0}{1}{0}', fromJSON('"\n"'), github.event.pull_request.body), fromJSON('"\n<!-- 検査の台 10 -->\n"')) ||
+            contains(format('{0}{1}', fromJSON('"\n"'), github.event.pull_request.body), fromJSON('"\n<!-- 検査の台 10 -->\r\n"'))) && 10 ||
+            (startsWith(github.head_ref, 'claude/merge-batch-') || startsWith(github.head_ref, 'claude/batch-')) && 8 || 4 }}
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       # 取ってくる段が毎回 5〜13 分かかっていた(全部の枝の、全部の履歴の中身)。2026-12-08 r1207-012 追記3 社長の選択で短くする:
       # 履歴(コミットと木)は今までどおり全部取り、ファイルの中身(blob)は使うときだけ取る(git log・古い版を読む検査もそのまま動く)
@@ -254,14 +260,15 @@ jobs:
             /tools/repo/complete-checkout.sh
             /tools/repo/ci-materials.txt
             /tools/ci/shard-count.sh
-      # ふつうの PR は4台・文書と台帳だけの変更は2台・束(まとめの PR)は8台(2026-12-27)。使わない台は準備もせずに終わり、ほかの PR と公開に台を空ける。
-      # 枝の名前は送った人が決める文字なので、命令の中に直に書かず、環境変数で渡す
+      # ふつうの PR は4台・文書と台帳だけの変更は2台・束(まとめの PR)は8台・重い直しは10台(PR の本文の印)。使わない台は準備もせずに終わり、ほかの PR と公開に台を空ける。
+      # 枝の名前と本文は命令の中に直に書かず、環境変数で渡す
       - name: 使う台の数を決める
         id: size
         env:
           HEAD_REF: ${{ github.head_ref }}
+          PR_BODY: ${{ github.event.pull_request.body }}
         run: |
-          total="$(bash tools/ci/shard-count.sh "${{ github.event.pull_request.base.sha }}" "$HEAD_REF")"
+          total="$(bash tools/ci/shard-count.sh "${{ github.event.pull_request.base.sha }}" "$HEAD_REF" "$PR_BODY")"
           echo "この PR は ${total} 台で回す(ここは ${{ matrix.shard }} 台目)"
           echo "total=$total" >> "$GITHUB_OUTPUT"
           if [ "${{ matrix.shard }}" -le "$total" ]; then echo "run=yes" >> "$GITHUB_OUTPUT"
@@ -493,10 +500,10 @@ jobs:
         # 積んだ枝を別々に数えないよう、「不安定」の候補が出た時だけコミットの一覧を読む
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node tools/wide-checks-merge.js shard-results wide-checks.json 8 --history history.json --strict-always
+        run: node tools/wide-checks-merge.js shard-results wide-checks.json 10 --history history.json --strict-always
       - name: 配信物の照合表を台の数だけ突き合わせる
         if: always()
-        run: node tools/site-shards.js shard-results 8
+        run: node tools/site-shards.js shard-results 10
       - name: Keep the results
         if: always()
         uses: actions/upload-artifact@v4
