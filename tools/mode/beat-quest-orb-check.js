@@ -21,13 +21,18 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, wait, click, be
   const orbs = (r) => Object.entries(r.moves).filter(([k]) => /^玉/.test(k)).reduce((n, [, v]) => n + v, 0), rest = (r) => JSON.stringify(Object.entries(r.moves).filter(([k]) => !/^玉|^絵0\/320$/.test(k)).sort()); // 絵0/320 … 演奏の出だしに武器の形が変わる光。叩いた時の動きではない
   // 曲を鳴らす直前の確認を待つ間に一時停止しても、窓の裏で曲が進まず、頭から始まるか(前は、止めていた分だけ先へ飛び、最初のノーツを叩けなかった・2026-12-29)。確認を1.2秒に延ばして、必ずその間に止める
   if (!PERF && ONLY.includes('start')) {
-    await fresh(); await until('ally'); await ev(() => { const was = Audio_.startRhythmTrack; Audio_.startRhythmTrack = async (...x) => { const t = await was(...x); if (t && t.canStartQuest) { const ask = t.canStartQuest; t.canStartQuest = async () => { await new Promise((ok) => setTimeout(ok, 1200)); return ask(); }; window.__mhTrack = t; } return t; }; window.__mhTrackWas = was; });
+    await fresh(); await ev(() => { const was = Audio_.startRhythmTrack; Audio_.startRhythmTrack = async (...x) => { const t = await was(...x); if (t && t.canStartQuest) { const ask = t.canStartQuest; t.canStartQuest = async () => { await new Promise((ok) => setTimeout(ok, 1200)); return ask(); }; window.__mhTrack = t; } return t; }; window.__mhTrackWas = was; });
+    for (const [name, go] of [['物語', null], ['修行', () => beatQuestTrainBegin(beatQuestTrainSpot('c1_windmill'), 2, 4, '')], ['クエストバトル', () => beatQuestLapBegin(5, 2)]]) {
+    if (go) { await ev(() => BEAT_QUEST_STORE.update(() => ({ battle: null }))); must(await ev(go), `${name}を始める`); await wait('[data-beat-quest-battle]', 30000); await page.waitForFunction(() => !document.querySelector('[data-beat-quest-cut]'), null, { timeout: 30000 }); await ev(() => BEAT_QUEST_STORE.update((q) => ({ battle: { ...q.battle, foe: { ...q.battle.foe, hp: 999999, hpMax: 999999 } } }))); }
+    await until('ally'); const kind = await ev(() => { const r = BEAT_QUEST_STORE.get().battle.run; return `話${r.story || '-'}・修行${r.train || '-'}・初回${!!r.firstClear}`; });
     await begin(ATK, '始まりで止める'); await page.waitForFunction(() => !!document.querySelector('[data-rhythm-play-area]') && window.__mhTestHooks.rhythmSongMs() === 0, null, { timeout: 30000 }); await pause();
     const early = await ev(() => !window.__mhTrack.started() && window.__mhTestHooks.rhythmSongMs() === null), first = await ev(() => Math.min(...window.__mhTestHooks.rhythmNotes().map((n) => n.timeMs))); await page.waitForTimeout(3200);
     const held = await ev(() => ({ on: window.__mhTrack.started(), ms: window.__mhTrack.songTimeMs() })); await page.waitForTimeout(600); const held2 = await ev(() => window.__mhTrack.songTimeMs());
-    must(early && !held.on && Math.abs(held2 - held.ms) < 5, `始まる直前に止める: 窓が出ている間、曲は進まない(止めたのは鳴る前 ${early}・鳴っている ${held.on}・${Math.round(held.ms)} → ${Math.round(held2)}ms)`);
+    must(early && !held.on && Math.abs(held2 - held.ms) < 5, `始まる直前に止める(${name}・${kind}): 窓が出ている間、曲は進まない(止めたのは鳴る前 ${early}・鳴っている ${held.on}・${Math.round(held.ms)} → ${Math.round(held2)}ms)`);
     await click('[data-rhythm-pause-resume]'); await page.waitForFunction(() => window.__mhTestHooks.rhythmSongMs && window.__mhTestHooks.rhythmSongMs() > 0, null, { timeout: 30000 }); const back = await ev(() => window.__mhTestHooks.rhythmSongMs());
-    must(back < first - 500, `始まる直前に止める: 再開すると、最初のノーツの前から始まる(曲 ${Math.round(back)}ms・最初のノーツ ${Math.round(first)}ms)`); await ev(() => { Audio_.startRhythmTrack = window.__mhTrackWas; }); await wait('[data-beat-quest-battle]', 60000); await page.waitForTimeout(700);
+    must(back < first - 500, `始まる直前に止める(${name}): 再開すると、最初のノーツの前から始まる(曲 ${Math.round(back)}ms・最初のノーツ ${Math.round(first)}ms)`); await wait('[data-beat-quest-battle]', 60000); await page.waitForTimeout(700);
+    }
+    await ev(() => { Audio_.startRhythmTrack = window.__mhTrackWas; });
   }
   if (PERF) { const all = { true: [], false: [] }; await fresh(); for (let i = 0; i < PERF; i++) for (const on of [true, false]) { const r = await play('ally', on, '測る'); all[on].push(...r.frames); await fresh(); }
     for (const on of [true, false]) { const s = all[on].sort((a, b) => a - b), q = (k) => s[Math.floor(s.length * k)].toFixed(1); console.log(`玉を${on ? '出す' : '出さない'}: ${s.length}コマ 中央 ${q(0.5)}ms・遅い1割 ${q(0.9)}ms・遅い1分 ${q(0.99)}ms・33ms超 ${(s.filter((x) => x > 33.5).length / s.length * 100).toFixed(1)}%`); } }
