@@ -3409,7 +3409,12 @@ const RhythmBeatHubTile = ({ onHub }) => {
   React.useEffect(() => {
     if (!BEAT_QUEST_SLOTS_ON) return;
     let alive = true;
-    void beatQuestStoryRead().then((story) => { if (alive) setChoose(!story || beatQuestFirstFlow(story)); });
+    // 初めて遊ぶ時は、これまでどおり入口からそのまま始める。途中の記録があればここからも替えられる。
+    void beatQuestStoryRead().then(async (story) => {
+      if (!alive || (story && !beatQuestFirstFlow(story))) return;
+      const show = !story || await beatQuestHasAdventure();
+      if (alive) setChoose(show);
+    });
     return () => { alive = false; };
   }, []);
   const [glow, setGlow] = React.useState(false);

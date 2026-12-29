@@ -87,6 +87,20 @@ const beatQuestSlotRead = async (base, def) => {
   if (raw == null) return def;
   try { return parseStoredOrStash(key, raw); } catch (_) { return def; }
 };
+// 選択前の端末でも、引き継いだ記録や相棒を決める前の中断があれば切り替えられる。
+const beatQuestHasAdventure = async () => {
+  if (BEAT_QUEST_SLOT_START !== null) return true;
+  try {
+    for (const n of [1, 2, 3]) {
+      for (const base of [BEAT_QUEST_STORY_KEY, BEAT_QUEST_RESUME_KEY, BEAT_QUEST_STARTER_KEY, BEAT_QUEST_PARTY_KEY]) {
+        const raw = await beatQuestSlotRaw(beatQuestSlotKey(base, n));
+        if (raw != null && raw !== 'null') return true;
+      }
+    }
+    return false;
+  } catch (_) { return true; }
+};
+
 // 選んだ時に表示した記録と、最後の確認時の記録を同じ保存先で照合する。
 const beatQuestSlotSnapshot = async (n) => {
   const keys = [...BEAT_QUEST_SLOT_PRIVATE].map((key) => n === 1 && key === BEAT_QUEST_SLOT_PERKS ? BEAT_QUEST_FARM_KEY : beatQuestSlotKey(key, n));
