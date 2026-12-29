@@ -4661,7 +4661,7 @@
    "type": "TAP",
    "grid": 472,
    "lane": 0,
-   "subLane": 1,
+   "subLane": 0,
    "subLaneWidth": 3,
    "sourceStrength": 0.53,
    "sourcePeakOffsetMs": 10.28,
