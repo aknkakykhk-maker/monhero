@@ -2,7 +2,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const { changes, signals, spans } = require('./selection-lines');
-const { indexSources, select } = require('./selection');
+const { catalog, indexSources, select } = require('./selection');
 const { replay } = require('./replay-selection');
 
 const part = 'monster-hero/src/parts/01-panel.jsx';
@@ -40,6 +40,20 @@ function test(rc) {
   assert.throws(() => spans('function broken('));
 
   const visual = 'browser/visual-compare-check.js';
+  // #11301 では過去に赤の無い3本も候補に入った。実際の広い指定と、名前が一致しない1行で確かめる。
+  const whole = ['new-writing-check.js', 'ui/old-window-check.js', 'boot/harness-exit-check.js'];
+  const real = catalog(rc, new Map([['sample', whole]]));
+  for (const c of whole) assert.ok(real.sources.has(c) && real.fixed.has(c), c);
+  real.sources.set('unrelated', '');
+  const durations = Object.fromEntries([...real.sources.keys()].map(c => [c, 30]));
+  for (const audioOnly of [false, true]) {
+    const info = { names: ['unrelatedPartName'], audioOnly, sound: audioOnly };
+    const changed = audioOnly ? ['monster-hero/src/parts/14-audio.jsx'] : game;
+    const picked = [...whole, whole[0] + ' --part 1', 'unrelated'];
+    const result = select(picked, durations, changed, info, real);
+    assert.deepEqual(result.omitted, ['unrelated']);
+    assert.deepEqual(select(['unrelated'], durations, changed, info, real).selected, []);
+  }
   const screen = [visual, 'ui/rhythm-edge-band-check.js', 'mode/rhythm-notch-screens-check.js', 'mode/rhythm-rotated-screens-check.js'];
   const bgm = ['audio/bgm-check.js', 'audio/bgm-head-skip-check.js'];
   const guard = 'card/card-shop-two-tabs-browser-check.js';

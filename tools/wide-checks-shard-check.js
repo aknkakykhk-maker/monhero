@@ -229,7 +229,9 @@ for (const n of [1, 2, 3, 4, 5, 8, 10]) {
   const { PROTECTED_FILES } = require('./run-checks-protect');
   const guards = PROTECTED_FILES.flatMap(c => [c, c + ' --part 1']);
   ck('目で確かめて追加した守りの検査は全て実在し、重複が無い',
-    PROTECTED_FILES.length >= 85 && new Set(PROTECTED_FILES).size === PROTECTED_FILES.length && PROTECTED_FILES.every(c => all.includes(c)));
+    PROTECTED_FILES.length >= 87 && new Set(PROTECTED_FILES).size === PROTECTED_FILES.length && PROTECTED_FILES.every(c => all.includes(c)));
+  ck('データ選びと別のデータで装備中の品を守る検査を両方とも含む',
+    ['mode/beat-quest-slots-check.js', 'mode/beat-quest-slots-worn-check.js'].every(c => PROTECTED_FILES.includes(c)));
   ck('追加した守りは小分けでも他の3枝と同じ赤を「不安定」で通さない',
     guards.every(c => !passes(ng(c, two), others(ng(c, two)))));
   ck('追加した守りは300秒でも自動で夜へ送らない',

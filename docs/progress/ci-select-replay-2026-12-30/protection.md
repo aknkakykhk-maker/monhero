@@ -2,6 +2,17 @@
 
 [元の仕分け表](https://github.com/aknkakykhk-maker/monhero/blob/80d0566f4d406f00e4daeec0f1134d1f097f4cd6/docs/progress/ci-wait-duet-2026-12-29/checks-class.csv) の「守り」180本を、開始時の main（`09ca55075bea`）の判定と突き合わせた。94本は既に対象。残り86本の検査の中身を確認し、**85本を追加**した。表のリンクは判定の根拠にした行。
 
+## レビューで追加した保存の2本
+
+元の86本を調べた後、#11292 で増えた次の2本も確認した。今回の追加は下の表の85本と合わせて **87本**。どちらも単独の命令名で呼ばれるので、まとめ書きの検査名だけでは守れない。
+
+| 検査 | 確かめていること |
+| --- | --- |
+| [mode/beat-quest-slots-check.js](../../../tools/mode/beat-quest-slots-check.js) | まとめ書きのうち[データ選び](../../../tools/mode/lib/beat-quest-slots.js)を実行する。保存先の分離、書き込み中断時の復旧、別のデータを上書きしないこと |
+| [mode/beat-quest-slots-worn-check.js](../../../tools/mode/beat-quest-slots-worn-check.js) | 別のデータで装備中の品を溶かす・合成する・捨てる操作を拒否し、保存内容が変わらないこと |
+
+## 元の86本の内訳
+
 | 主な検査対象 | 追加本数 | 判断した内容 |
 | --- | ---: | --- |
 | 保存 | 51 | 移行・復旧・残高や所持品の整合・二重登録の防止。書き込み前に取引の成立条件を確かめる物も含む |

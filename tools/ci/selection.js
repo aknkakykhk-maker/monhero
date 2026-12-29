@@ -29,9 +29,16 @@ function catalog(rc, areas = rc.discoverAreas()) {
   for (const [c, deps] of libChains(all)) {
     for (const lib of deps) add(libraries, path.relative(ROOT, lib).split(path.sep).join('/'), c);
   }
-  const rules = rc.FORCE_CHECKS.filter(rule => !rc.isBroadForceRule(rule));
+  const rules = [];
   const fixed = new Set([...rc.REQUIRED, ...rc.REQUIRED.map(c => c.replace(/ --check$/, '')),
     ...rc.alwaysChecks(), ...SCREEN_CHECKS.map(([, c]) => c)]);
+  // 部品全体にかかる決まりは、変更行の名前や過去の赤では拾えない。
+  // 従来の選び方で入ったものは残す。画面の比較だけは下の音の表専用の判定に従う。
+  for (const rule of rc.FORCE_CHECKS) {
+    if (rc.isBroadForceRule(rule)) {
+      for (const c of rule.checks) if (!SCREENS.has(c)) fixed.add(c);
+    } else rules.push(rule);
+  }
   const index = indexSources(sources, { libraries, rules, fixed });
   // 単独で動かす確認用の道具もある。変更したものだけを、検査と同じ基準で調べる。
   index.toolMarkers = file => {
