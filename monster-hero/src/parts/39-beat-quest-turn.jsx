@@ -1527,8 +1527,19 @@ const beatQuestCurveEff = (rate, c) => {
 };
 // 成績の曲線の段 = わざのランク1〜5(社長 12/14 案R1。前は ★1〜3)
 const beatQuestStarsOf = (t) => (t ? beatQuestTechRank(t) : 1);
-// 攻める番の倍率(冴えは入れない)。stars … 技の★(1〜3・それ以外は1)
+// 従来の倍率。支援の効き目と80%以上の攻撃はそのまま。
 const beatQuestTechMul = (rate, stars) => { const c = BEAT_QUEST_TECH_CURVE[stars] || BEAT_QUEST_TECH_CURVE[1]; return c.b + (1.5 - c.b) * beatQuestCurveEff(rate, c); };
+// 味方の攻撃だけ。65%まではランク間の差を小さくし、そこから80%の元の倍率へつなぐ。
+// 同じ威力に対する割合は高いランクほど低く、どのランクでも成績とともに上がる。
+// 威力自体が逆の組や、80%ですでに逆の組まで揃えるために技の威力・装備の差を消すことはしない。
+const BEAT_QUEST_ATTACK_65 = Object.freeze([0, 0.80, 0.79, 0.78, 0.63, 0.43]);
+const beatQuestAttackMul = (rate, rank) => {
+  const r = Math.max(0, Number(rate) || 0);
+  if (r >= 0.8) return beatQuestTechMul(r, rank);
+  const mid = BEAT_QUEST_ATTACK_65[rank] || BEAT_QUEST_ATTACK_65[1];
+  if (r <= 0.65) return mid * (0.04 + 0.96 * r / 0.65);
+  return mid + (beatQuestTechMul(0.8, rank) - mid) * ((r - 0.65) / 0.15);
+};
 // 防ぐ番の効き目(敵の技の★)
 const beatQuestGuardEff = (rate, stars, story = false) => {
   const r = Math.max(0, Math.min(1, Number(rate) || 0));
@@ -1541,7 +1552,7 @@ const beatQuestPickTechFor = (m, rate) => {
   if (!m || !Array.isArray(m.techs)) return BEAT_QUEST_REST_ID;
   const g = Number.isFinite(m.guts) ? m.guts : BEAT_QUEST_GUTS_MAX;
   let best = null, bv = -1;
-  for (const id of m.techs) { const t = beatQuestTechById(m.sp, id, m); if (!t || beatQuestTechCost(t) > g) continue; const v = (Number(t.power) || 0) * beatQuestTechMul(rate, beatQuestStarsOf(t)); if (v > bv) { bv = v; best = id; } }
+  for (const id of m.techs) { const t = beatQuestTechById(m.sp, id, m); if (!t || beatQuestTechCost(t) > g) continue; const v = (Number(t.power) || 0) * beatQuestAttackMul(rate, beatQuestStarsOf(t)); if (v > bv) { bv = v; best = id; } }
   return best || BEAT_QUEST_REST_ID;
 };
 const BEAT_QUEST_RATE_W_SURE = Object.freeze({ ...BEAT_QUEST_RATE_W, GREAT: 0.85, GOOD: 0.55 });
@@ -2050,6 +2061,48 @@ const beatQuestLessonBegin = (st) => {
   if (no === 1) next.queue = beatQuestTurnOrder(next);
   return next;
 };
+// 第1章・物語の戦闘を作った直後に1回だけ反映。敵の一覧・武器の共通値・保存済みの戦闘には書き戻さない。
+// 1戦目は共通、道中の2戦目と山場は各話で決める。手下のLv・防御・速度は元のまま。
+const BEAT_QUEST_STORY_POWER = Object.freeze({
+  3: Object.freeze({ roadHp: 1.18, roadAtk: 4.87, bossHp: 1.04, bossAtk: 2.36 }),
+  4: Object.freeze({ roadHp: 1.1, roadAtk: 7.05, bossHp: 1.04, bossAtk: 3.14 }),
+  5: Object.freeze({ roadHp: 1.17, roadAtk: 5.68, bossHp: 1.095, bossAtk: 1.8 }),
+  6: Object.freeze({ roadHp: 1.09, roadAtk: 3.74, bossHp: 1.115, bossAtk: 1.52 }),
+  7: Object.freeze({ roadHp: 1.19, roadAtk: 4.88, bossHp: 1.01, bossAtk: 1.48 }),
+  8: Object.freeze({ roadHp: 1.13, roadAtk: 7.75, bossHp: 1.017, bossAtk: 2.34 }),
+  9: Object.freeze({ roadHp: 1.51, roadAtk: 5.0, bossHp: 1.01, bossAtk: 2.45 }),
+  10: Object.freeze({ roadHp: 1.19, roadAtk: 4.79, bossHp: 1.022, bossAtk: 2.5 }),
+});
+// 3・4話は仲間が2体の時に、道中とボスで受ける攻撃の回数が逆転する。
+// 人数による元の補正の後に使う、2体での物語専用の値。レベルや装備には連動させない。
+const BEAT_QUEST_STORY_PAIR_POWER = Object.freeze({
+  3: Object.freeze({ roadHp: 1.18, roadAtk: 4.45, bossHp: 1.01, bossAtk: 1.11 }),
+  4: Object.freeze({ roadHp: 1.3, roadAtk: 3, bossHp: 1.05, bossAtk: 1.75 }),
+});
+const beatQuestStoryPowerOf = (run) => (run && !run.lap && !run.train && Object.hasOwn(BEAT_QUEST_STORY_POWER, run.story) ? BEAT_QUEST_STORY_POWER[run.story] : null);
+const beatQuestStoryFightBegin = (st) => {
+  const base = beatQuestStoryPowerOf(st.run);
+  if (!base || !st.armed) return beatQuestLessonBegin(st);
+  const row = (st.members.length === 2 && BEAT_QUEST_STORY_PAIR_POWER[st.run.story]) || base;
+  return beatQuestFoePower(st, row, st.run.step === 1);
+};
+const beatQuestFoePower = (st, row, road) => {
+  const f = st.foe, boss = f.kind === 'boss';
+  const hp = Math.round(f.hpMax * (boss ? row.bossHp : road ? row.roadHp : 1.01));
+  const k = boss ? row.bossAtk : road ? row.roadAtk : 1.05;
+  return { ...st, foe: { ...f, hp, hpMax: hp, atk: Math.round(f.atk * k), pow: Math.round(f.pow * k), wise: Math.round(f.wise * k) } };
+};
+// 体験版の3体が話数と同じLvなら、満タンから1回で倒れない上限。第7話は「こだま」の最大35%ぶんも空ける。
+const beatQuestStoryHitLimit = (st, best) => {
+  const run = st.run, boss = st.foe.kind === 'boss';
+  // 周回と修行は第1章で強さを変えたボスの決め技だけ。通常技・手下・今週のボスは対象外。
+  if (run && (run.lap || run.train)) {
+    if (!boss || !best || run.ch !== 1) return Infinity;
+    if (run.train) return run.trainLv >= 3 && run.trainLv <= 16 ? 470 : Infinity;
+    if (!BEAT_QUEST_LAP_POWER[run.story]) return Infinity;
+  } else if (!beatQuestStoryPowerOf(run)) return Infinity;
+  return run.story === 7 && boss ? 335 : 470;
+};
 // ── 支援・回復のわざと、防ぐ番の別の行動(社長 12/14・台帳「防ぐ番の行動」「何もしない」) ──
 // 支援・回復のわざは当てない(ダメージを出さない)。効き目は攻める番と同じ★の曲線(beatQuestTechMul ÷ 1.5 = 0〜1)で決まる
 //   heal … 生きている全員の体力 + 最大の30% × 効き目 / guts … 生きている全員のガッツ + 40 × 効き目 /
@@ -2116,6 +2169,8 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const power = adventure ? 1.5 * (st.armed ? (t && t.from !== 'arm' && !t.own ? BEAT_QUEST_ARM_RULE.ownPower : 1) : m.adventurePower || 1) : 1;
     const arm = st.armed ? beatQuestArmHit(st, now.i, t, { good: beatQuestElVs(m.el || beatQuestElOf(m.sp), st.foe.el || beatQuestElOf(st.foe.sp)) === 'good' }) : null;
     const armMul = arm ? arm.mul * (1 + beatQuestPierceAdd(defense, kind, arm.pierce * 100)) * beatQuestQuirkTaken(st) * beatQuestExMul(st, now.i) : 1, dealt0 = st.dealt;
+    // 第1話の初回案内は、成績0%でも決められた手順で3戦を終えられる従来の進み方を守る。
+    const attackMul = beatQuestLessonFight(st.run) ? beatQuestTechMul : beatQuestAttackMul;
     const finishHit = (dmg) => {
       let hit = Math.round(dmg);
       if (adventure && raw > 0.5 && !(t && (t.from === 'arm' || t.own))) { // 新しい武器の技には下駄をはかせない(有利や応援の分が打ち消されるため)
@@ -2160,7 +2215,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       beatQuestSupportApply(st, now.i, t, p, true);
       const a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
       const elMul = beatQuestElAtkMul(beatQuestTechElOf(t, m.el || beatQuestElOf(m.sp)), st.foe.el || beatQuestElOf(st.foe.sp), !!beatQuestFxOn(st.foe, 'elWeak'));
-      const dmg = st.foe.hp > 0 ? finishHit(beatQuestAtkValue(a) * power * taken * (t.power / 20) * BEAT_QUEST_FORMULA.allyK * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * BEAT_QUEST_SUPPORT_HIT * gearMul * elMul * armMul) : 0;
+      const dmg = st.foe.hp > 0 ? finishHit(beatQuestAtkValue(a) * power * taken * (t.power / 20) * BEAT_QUEST_FORMULA.allyK * (attackMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * BEAT_QUEST_SUPPORT_HIT * gearMul * elMul * armMul) : 0;
       if (dmg > 0) {
         st.foe.hp = Math.max(0, st.foe.hp - dmg); st.dealt += dmg;
         if (!Array.isArray(st.rd)) st.rd = st.members.map(() => 0);
@@ -2173,7 +2228,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       const a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
       // 属性の相性(§13・会心や重撃と同じく装備の上限の外)。わざの属性 × 敵の属性。戦いの始めより前の状態(el が無い)は種族から
       const elMul = beatQuestElAtkMul(beatQuestTechElOf(t, m.el || beatQuestElOf(m.sp)), st.foe.el || beatQuestElOf(st.foe.sp), !!beatQuestFxOn(st.foe, 'elWeak'));
-      const dmg0 = finishHit(beatQuestAtkValue(a) * power * taken * ((t ? t.power : 10) / 20) * BEAT_QUEST_FORMULA.allyK * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul * cheer * elMul * armMul);
+      const dmg0 = finishHit(beatQuestAtkValue(a) * power * taken * ((t ? t.power : 10) / 20) * BEAT_QUEST_FORMULA.allyK * (attackMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul * cheer * elMul * armMul);
       // クリティカルは、弱い一撃の補いや敵の受ける割合まで入れた後の数に掛ける(画面の 1.3 倍どおりになる)
       const dmg = beatQuestLessonHit(st, crit2 && crit2.k > 0 ? Math.round(dmg0 * crit2.mul) : dmg0);
       st.foe.hp = Math.max(0, st.foe.hp - dmg); st.dealt += dmg;
@@ -2233,7 +2288,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     // かばう(r1216-001 タンク型): ほかの子への分の v% を、かばう子(生きている・いちばん数字の大きい子)が代わりに受ける。記録の v は、受けたダメージ(vs)の合計
     let covered = 0;
     const hit = (j, e) => {
-      if (st.armed) { covered += beatQuestArmHurt(st, j, e, lesson.hpFloor, vs); return; }
+      if (st.armed) { covered += beatQuestArmHurt(st, j, Math.min(e, beatQuestStoryHitLimit(st, t && t.best)), lesson.hpFloor, vs); return; }
       let c = -1, cv = 0; st.members.forEach((x, k) => { const v = k !== j && x.hp > 0 ? beatQuestFxNum(x, 'cover') : 0; if (v > cv) { cv = v; c = k; } });
       const moved = c >= 0 ? Math.round(e * Math.min(100, cv) / 100) : 0;
       st.members[j].hp = Math.max(lesson.hpFloor, st.members[j].hp - (e - moved)); vs[j] += e - moved;
@@ -2470,7 +2525,7 @@ const beatQuestRunNext = (st, party, equip = null) => {
     delete next.run.nextPhase;
     delete next.run.settled;
   }
-  return beatQuestLessonBegin(next);
+  return run.lap ? beatQuestLapFightBegin(next) : beatQuestStoryFightBegin(next);
 };
 
 // ── 装備(③で段3をターン制に入れ直し・r1211-022 Q6): 1体に4枠(武器・お守り・飾り・楽器。r1211-038) ──
