@@ -114,6 +114,17 @@ check('新しいキーが保存データの一覧に載っている', ['mh_debug
     check('3回以内で最初からにする確認に着く',await page.locator('[data-beat-quest-reset-go]').isVisible());
     await page.locator('[data-beat-quest-reset-no]').click();
     await back();
+    await page.locator('[data-category=reset]').click();
+    const resetRows=page.locator('[data-location=reset] button:visible');
+    check('既存の初期化を12行に集約',await resetRows.count()===12);
+    for(const row of await resetRows.all()){
+      if(await row.getAttribute('data-beat-quest-reset')!==null) continue;
+      await row.click();
+      const dialog=page.locator('.mh-debug-hub [role=dialog]');
+      await dialog.getByText('最初からにする',{exact:true}).waitFor();
+      await dialog.getByText('やめる',{exact:true}).click();
+    }
+    await back();
     const search=page.locator('[data-debug-menu-search]');
     const names=await page.locator('[data-tool]').evaluateAll(nodes=>nodes.map(n=>n.dataset.tool));
     check('道具の重複・欠落がない',new Set(names).size===names.length && names.length>=110);

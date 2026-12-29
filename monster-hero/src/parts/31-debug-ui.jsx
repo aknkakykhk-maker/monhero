@@ -140,7 +140,7 @@ const DEBUG_RHYTHM_TOOLS = [
 const DEBUG_PLATE = 'min-h-[44px] rounded-xl border border-cyan-400/50 bg-cyan-950 px-3 py-2 text-sm font-black text-cyan-50 shadow-[0_3px_0_#0f172a] active:translate-y-0.5';
 const DebugMenuGroup = ({id, title, children}) => <div data-debug-group={id} aria-label={title?.replace(/^\S+ /,'')} style={{display:'contents'}}>{children}</div>;
 
-function DebugTool({page, name, children, reset, order, aliases='', hint}) {
+function DebugTool({page, name, children, reset, order, aliases='', hint, impact}) {
   const nav = React.useContext(DebugNavigation);
   const [expanded,setExpanded] = useState(()=>!!hint && debugMenuOpenRead().includes(name));
   const visible = nav.page === page && !nav.query;
@@ -156,7 +156,7 @@ function DebugTool({page, name, children, reset, order, aliases='', hint}) {
       {expanded && <p className="text-slate-300">{hint}</p>}
     </div> : reset ? <div className="flex items-center justify-between gap-2 rounded-xl bg-slate-900 p-2">
       <strong>{reset}</strong>
-      {React.cloneElement(children, {className:DEBUG_PLATE+' shrink-0 border-rose-400 bg-rose-950', onClick:()=>nav.ask({reset, run:children.props.onClick})}, '最初からにする')}
+      {React.cloneElement(children, {className:DEBUG_PLATE+' shrink-0 border-rose-400 bg-rose-950', onClick:()=>nav.ask({reset, impact, run:children.props.onClick})}, '最初からにする')}
     </div> : children}
   </div>;
 }
@@ -257,7 +257,7 @@ function DebugHub({historyRef,onBack,children,searchBox,onTrial,onQuest,onRhythm
       </header>
       {confirm ? <section role="dialog" aria-modal="true" className="overflow-auto rounded-2xl border border-rose-400 bg-slate-900 p-4">
         <h3 className="text-base font-black">{confirm.reset}</h3>
-        <p className="my-3">この案内の既読・表示済みの印だけを消します。モンスター、ダイヤ、遊んだ記録は残ります。</p>
+        <p className="my-3">{confirm.impact || 'この案内の既読・表示済みの印だけを消します。モンスターやダイヤなどのセーブデータは消えません。'}</p>
         <div className="grid grid-cols-2 gap-2">
           <button className={DEBUG_PLATE} onClick={back}>やめる</button>
           <button className={DEBUG_PLATE+' border-rose-400 bg-rose-950'} onClick={()=>{back();confirm.run();}}>最初からにする</button>

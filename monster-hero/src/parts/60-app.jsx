@@ -12218,18 +12218,15 @@ function MonsterHeroGame() {
     catch { window.alert('保存できませんでした。'); }
   };
   const debugResetLoginBonus = async () => {
-    if (!window.confirm('ログインボーナスを未受け取りへ戻します。いまの連続日数・受け取り済みは失われます。よろしいですか？')) return;
     try { await storeSet('mh_login_bonus', LOGIN_BONUS_DEFAULT, false); setLoginBonusState(LOGIN_BONUS_DEFAULT); window.alert('戻しました。HOMEを開き直すと出ます。'); }
     catch { window.alert('保存できませんでした。'); }
   };
   const debugResetMissions = async () => {
-    if (!window.confirm('ミッションを未達成へ戻します。いまの進み具合と受け取り済みは失われます。よろしいですか？')) return;
     const fresh = normalizeMissions(null);
     try { await storeSet('mh_missions', fresh, false); setMissions(fresh); window.alert('戻しました。'); }
     catch { window.alert('保存できませんでした。'); }
   };
   const debugResetChangelogSeen = async () => {
-    if (!window.confirm('更新履歴を未読へ戻します。よろしいですか？')) return;
     try { saveChangelogRead({ v:1, base:'2000-01-01 00:00', ids:[] }); window.alert('戻しました。'); }
     catch { window.alert('保存できませんでした。'); }
   };
@@ -24879,9 +24876,6 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             onGrantPoints={debugGrantBreederPoints}
             onGrantItem={debugGrantItem}
             onCreateMasu={debugCreateMasu}
-            onResetLoginBonus={debugResetLoginBonus}
-            onResetMissions={debugResetMissions}
-            onResetChangelogSeen={debugResetChangelogSeen}
             onBack={()=>setGameState('DEBUG_SETTINGS')}/>
         )}
 
@@ -24961,8 +24955,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 </DebugTool>
                   {/* 条件が揃わないと始まらないもの(ログインボーナス・ミッション・購入・アイテム・育成)を用意する。
                       セーブデータを書き換えるので赤にしてある */}
-                <DebugTool page="device" name="データを用意する">
-                  <button data-debug-data-setup onClick={()=>setGameState('DEBUG_DATA_SETUP')} className="w-full min-h-[58px] rounded-2xl border-2 border-rose-400/60 bg-rose-950/50 px-3 py-2 text-left text-[12px] font-black active:scale-95">データを用意する<small className="mt-0.5 block text-[9px] font-bold leading-relaxed opacity-75">ダイヤ・アイテム・テストのマスモンを配る／ログインボーナスとミッションをもう1度出す</small></button>
+                <DebugTool page="device" name="データを用意する" aliases="ダイヤ アイテム マスモンをつくる クラウドに預ける">
+                  <button data-debug-data-setup onClick={()=>setGameState('DEBUG_DATA_SETUP')} className="w-full min-h-[58px] rounded-2xl border-2 border-rose-400/60 bg-rose-950/50 px-3 py-2 text-left text-[12px] font-black active:scale-95">データを用意する<small className="mt-0.5 block text-[9px] font-bold leading-relaxed opacity-75">ダイヤ・アイテム・テストのマスモンを配る</small></button>
                 </DebugTool>
                   {/* デバッグ戦の「難易度9個 → 敵10個 → 勇者モン → 開始」は、以前このメニューの中へ
                       そのまま埋まっていた。1500pxほど縦に伸びていて、次の欄へ行くのにそこを全部
@@ -25197,6 +25191,18 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                   {/* 確認待ちの試作(81-debug-trials.jsx の DEBUG_TRIALS)。いちばん上に出す。同じキーを覚えている本体の state も読み直す */}
                 <DebugTool page="reset" name="試したお話を未読に" reset="HELL の試作のお話" aliases="モンヒロビート HELL">
                   <button data-rhythm-hell-preview-reset onClick={()=>debugResetHellStory(refreshDebugHellStory)}>試したお話を未読に</button>
+                </DebugTool>
+                <DebugTool page="reset" name="ログインボーナスを未受け取りへ戻す" reset="ログインボーナス" impact="連続日数と受け取り済みの印が消えます。受け取った持ち物やほかの記録は残ります。">
+                  <button data-debug-reset-login="1" onClick={debugResetLoginBonus}>ログインボーナスを未受け取りへ戻す</button>
+                </DebugTool>
+                <DebugTool page="reset" name="ミッションを未達成へ戻す" reset="ミッション" impact="ミッションの進み具合と受け取り済みの印が消えます。受け取った持ち物やほかの記録は残ります。">
+                  <button data-debug-reset-missions="1" onClick={debugResetMissions}>ミッションを未達成へ戻す</button>
+                </DebugTool>
+                <DebugTool page="reset" name="更新履歴を未読へ戻す" reset="更新履歴">
+                  <button data-debug-reset-changelog="1" onClick={debugResetChangelogSeen}>更新履歴を未読へ戻す</button>
+                </DebugTool>
+                <DebugTool page="reset" name="親密度をリセット" reset="選んでいる助手の親密度" aliases="仲良し度" impact="いま選んでいる助手との仲良し度を0に戻します。ほかの助手との仲良し度や遊んだ記録は残ります。">
+                  <button onClick={()=>debugSetAssistantBond(0)}>親密度をリセット</button>
                 </DebugTool>
                 <DebugTrialsPanel/>
               </DebugMenuGroup>
@@ -28353,7 +28359,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                     </div>
                   ))}</div>
                 </div>
-                <button onClick={()=>{ if(!window.confirm('いま選んでいる助手との仲良し度を0に戻します。ほかのセーブデータは消えません。よろしいですか？')) return; debugSetAssistantBond(0); }} className="w-full min-h-[46px] rounded-xl bg-amber-950/60 border border-amber-500/50 text-amber-100 text-[10px] font-black active:scale-95">親密度をリセット（セーブは消えません）</button>
+                <p className="text-[13px]">親密度を戻すには、デバッグ設定の「データを最初からにする」を開きます。</p>
               </div>);
             })()}
             {/* ランダムテスト。同じ場面を何度も引いて、続けて同じセリフが出ないかを見る */}
