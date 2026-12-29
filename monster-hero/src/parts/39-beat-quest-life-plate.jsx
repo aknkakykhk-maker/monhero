@@ -8,7 +8,9 @@ const beatQuestLifeRows = (b, last) => b.members.map((m, i) => {
   return { i, m, max: Math.max(1, m.hpMax), pre, from, to, hurt, on: foe ? from > 0 && (last.target === 'all' || last.aim === i || hurt > 0) : to > from };
 });
 const BeatQuestLifePlates = ({ b, last }) => {
-  const R = beatQuestLifeRows(b, last).filter((r) => !last.help || r.to > 0), on = R.filter((r) => r.on), rest = R.filter((r) => !r.on), pct = (v, r) => `${(v / r.max) * 100}%`;
+  // 防ぐ番で先に回復を見せた場合は、次の場面も同じ幅で名前を収める。敵に当てられて倒れる仲間はその前のライフで判定。
+  const afterHelp = last.k === 'foe' && last.pre === 'sup' && BEAT_QUEST_CHARGE_SEEN.key === beatQuestSceneKey(b);
+  const R = beatQuestLifeRows(b, last).filter((r) => last.help ? r.to > 0 : !afterHelp || r.from > 0), on = R.filter((r) => r.on), rest = R.filter((r) => !r.on), pct = (v, r) => `${(v / r.max) * 100}%`;
   const one = (r) => {
     const nm = r.m.name || beatQuestMonName(r.m.sp), ch = Array.from(String(nm)).length;
     return <div key={r.i} className={`pl${r.on ? ' on' : ''}${last.k === 'heal' || last.help ? ' up' : ''}`} data-beat-quest-life={r.i} data-bq-rise={last.help && !r.from && r.to > 0 ? '1' : undefined} role="img" aria-label={r.on ? `${nm} ライフ ${r.from} から ${r.to}` : `${nm} ライフ ${r.to}`}>
@@ -20,7 +22,7 @@ const BeatQuestLifePlates = ({ b, last }) => {
       </div>
     </div>;
   };
-  return <div className={`bqh n${on.length}`} data-beat-quest-lifes>{on.length ? <div className="hit">{on.map(one)}</div> : null}{rest.length ? <div className="rest">{rest.map(one)}</div> : null}</div>;
+  return <div className={`bqh n${on.length}`} data-beat-quest-lifes data-bq-help-life={last.help || afterHelp ? '' : undefined}>{on.length ? <div className="hit">{on.map(one)}</div> : null}{rest.length ? <div className="rest">{rest.map(one)}</div> : null}</div>;
 };
 // 場面を出さない時(演出「なし」)の、受けた子の1行ずつ。帯は、減った分を橙で残して見せる
 const BeatQuestLifeLines = ({ b, last }) => { const R = last.k === 'foe' || last.k === 'heal' || last.help ? beatQuestLifeRows(b, last).filter((r) => r.on) : [], heal = last.k === 'heal' || last.help; return R.length ? <div data-beat-quest-life-lines style={{ marginTop: 8, display: 'grid', gap: 6, fontVariantNumeric: 'tabular-nums' }}>{R.map((r) => <div key={r.i} data-beat-quest-life={r.i}>
@@ -53,7 +55,7 @@ const beatQuestLifePlay = (root, b, last, { hit, end, steps = null }) => {
 const BEAT_QUEST_LIFE_CSS = `
 .mhqs .bqh{position:absolute;left:10px;right:10px;top:77cqh;z-index:5;display:grid;gap:6px;pointer-events:none}
 .mhqs [data-bq-rise]:not(.done){visibility:hidden}
-.mhqs[data-bq-help] .bqh .done .nm .d{animation-name:bqhGain}
+.mhqs .bqh[data-bq-help-life] .done .nm .d{animation-name:bqhGain}
 @keyframes bqhGain{from{opacity:.55}to{opacity:1}}
 @container (orientation:portrait){.mhqs[data-bq-help] .bqh{top:auto;bottom:calc(12px + var(--mh-sa-bottom,0px))}}
 .mhqs-heal .bqh{top:auto;bottom:calc(12px + var(--mh-sa-bottom,0px))}
@@ -109,28 +111,28 @@ const BEAT_QUEST_LIFE_CSS = `
 @container (orientation:portrait) and (max-height:620px){.mhqs.bqp:not(.bqbout) .bqp-hurt:not(.heal){bottom:22cqh}.mhqs.bqp .bqp-hurt.heal{bottom:27cqh;height:38cqh}.mhqs.bqp.mhqs-heal .party .num{top:-62cqh}}
 @container (orientation:landscape) and (max-width:640px){.bqh .hit .bd{column-gap:4px}.bqh:is(.n2,.n3) .hit .v s{display:none}.mhqs.bqp .bqh.n3 .hit .pl :is(img,canvas){width:28px;height:28px}}
 /* 助ける技。長い名前は2行に分ける。横は上に名前と回復量、下にライフの数字と棒を並べる。 */
-.mhqs[data-bq-help] .bqh .nm b{text-wrap:balance;overflow:visible;max-height:none;line-height:1.18}
-@container bqps (orientation:portrait){.mhqs[data-bq-help] .bqh:is(.n2,.n3) .hit .nm{height:42px}}
+.mhqs .bqh[data-bq-help-life] .nm b{text-wrap:balance;overflow:visible;max-height:none;line-height:1.18}
+@container bqps (orientation:portrait){.mhqs .bqh[data-bq-help-life]:is(.n2,.n3) .hit .nm{height:42px}}
 @container bqps (orientation:portrait) and (max-width:460px){
- .mhqs[data-bq-help] .bqh.n3 .hit .pl{padding-inline:3px;column-gap:2px}
- .mhqs[data-bq-help] .bqh.n3 .hit .pl :is(img,canvas){width:clamp(24px,33.333cqw - 85px,36px);height:auto;aspect-ratio:1}
- .mhqs[data-bq-help] .bqh.n1 .hit .pl{gap:6px;padding:4px 7px}
- .mhqs[data-bq-help] .bqh.n1 .hit .bd{column-gap:5px}
- .mhqs[data-bq-help] .bqh.n1 .hit .nm em{font-size:17px}
- .mhqs[data-bq-help] .bqh.n1 .hit .v .now{font-size:20px}
- .mhqs[data-bq-help] .bqh.n1 .hit .v s{font-size:13px}
+ .mhqs .bqh[data-bq-help-life].n3 .hit .pl{padding-inline:3px;column-gap:2px}
+ .mhqs .bqh[data-bq-help-life].n3 .hit .pl :is(img,canvas){width:clamp(24px,33.333cqw - 85px,36px);height:auto;aspect-ratio:1}
+ .mhqs .bqh[data-bq-help-life].n1 .hit .pl{gap:6px;padding:4px 7px}
+ .mhqs .bqh[data-bq-help-life].n1 .hit .bd{column-gap:5px}
+ .mhqs .bqh[data-bq-help-life].n1 .hit .nm em{font-size:17px}
+ .mhqs .bqh[data-bq-help-life].n1 .hit .v .now{font-size:20px}
+ .mhqs .bqh[data-bq-help-life].n1 .hit .v s{font-size:13px}
 }
 @container bqps (orientation:landscape){
- .mhqs[data-bq-help] .bqh :is(.hit,.rest) .pl{padding-inline:4px;gap:3px}
- .mhqs[data-bq-help] .bqh:is(.n2,.n3) .hit .nm{height:24px;--f:14px;grid-column:1/-1}
- .mhqs[data-bq-help] .bqh:is(.n2,.n3) .hit .bd{grid-template-columns:auto minmax(0,1fr);column-gap:5px}
- .mhqs[data-bq-help] .bqh:is(.n2,.n3) .hit .hp{grid-column:auto}
+ .mhqs .bqh[data-bq-help-life] :is(.hit,.rest) .pl{padding-inline:4px;gap:3px}
+ .mhqs .bqh[data-bq-help-life]:is(.n2,.n3) .hit .nm{height:24px;--f:14px;grid-column:1/-1}
+ .mhqs .bqh[data-bq-help-life]:is(.n2,.n3) .hit .bd{grid-template-columns:auto minmax(0,1fr);column-gap:5px}
+ .mhqs .bqh[data-bq-help-life]:is(.n2,.n3) .hit .hp{grid-column:auto}
 }
 @container bqps (orientation:landscape) and (max-width:740px){
- .mhqs[data-bq-help] .bqh.n1 .hit .nm em{font-size:16px}
- .mhqs[data-bq-help] .bqh.n1 .hit .v s{font-size:13px}
- .mhqs[data-bq-help] .bqh.n1 .hit .v .now{font-size:18px}
+ .mhqs .bqh[data-bq-help-life].n1 .hit .nm em{font-size:16px}
+ .mhqs .bqh[data-bq-help-life].n1 .hit .v s{font-size:13px}
+ .mhqs .bqh[data-bq-help-life].n1 .hit .v .now{font-size:18px}
 }
-.mhqs[data-bq-help] .bqh.n1 .hit .nm{height:auto;min-height:24px;--f:15px}
+.mhqs .bqh[data-bq-help-life].n1 .hit .nm{height:auto;min-height:24px;--f:15px}
 @media(prefers-reduced-motion:reduce){.bqh .nm em{animation:none!important}}
 `;

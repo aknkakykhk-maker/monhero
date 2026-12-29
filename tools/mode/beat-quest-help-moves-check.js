@@ -27,7 +27,7 @@ const moves = [
   ['Suezo', 'tome', 2, '見切りの目'], ['Suezo', 'flute', 2, '目覚めの歌'], ['Suezo', 'bell', 2, '癒しのまなざし'],
   ['Suezo', 'sword', 2, '大べろガード', 18],
 ];
-const ranks = [1, 2, 3, 7, 11];
+const ranks = Array.from({ length: 11 }, (_, i) => i + 1);
 const miss = moves.flatMap(([sp, form, line, n, power = 0]) => ranks.map((tier) => {
   const tech = c.armName(sp, form, tier, line), v = of(sp, tech, false, null, { form, line, power });
   return v && v[1] === `bq:${sp}・${n}・助` && file(v) === 'beat-quest-help' ? '' : `${sp}/${form}/${tier} ${tech}`;
@@ -97,6 +97,19 @@ const timing = (skip) => {
 };
 ok('光の届く順に数字と棒が同時に動き、防ぐ番のうちに回復し終わる', timing(false));
 ok('回復の途中で連打しても、動きも続きの数字も残らない', timing(true));
+// 題の帯の下で回り、仲間の顔の前を手が横切らない場所に着地する。待ち絵と舞台が同じ配置を使う。
+const aura = rd('src/parts/39-beat-quest-aura.jsx'), start = aura.indexOf('const beatQuestAuraPlace =');
+vm.runInContext(`${aura.slice(start, aura.indexOf('\n};', start) + 3)}
+${cut('const beatQuestBoutPlace =', '// 全体攻撃: 左に3体')}this.place = beatQuestBoutPlace;`, c);
+const screens = [[844, 390], [568, 320], [390, 664], [375, 553], [844, 390, 47, 21], [390, 664, 0, 34]];
+const room = screens.every(([W, H, edge = 0, bottom = 0]) => {
+  const g = { team: true, help: true, spin: true, A: { w: 90, h: 140 }, B: { w: 170, h: 200 }, M: [{ w: 160, h: 125 }, { w: 110, h: 130 }] };
+  const p = c.place(W, H, g, true, true, { left: edge, right: edge, bottom });
+  return p.G <= H - bottom - (W > H ? 60 : 150) && p.B + p.hB * 0.425 <= W - edge
+    && (W <= H || (p.G - p.hA * 1.8 >= 52 && p.all.every((m) => Math.abs(m.x - p.A) > (W - 2 * edge) * 0.16)))
+    && p.all.every((m) => m.x - m.h * g.M[Number(m.id[1]) - 1].w / g.M[Number(m.id[1]) - 1].h / 2 > edge);
+});
+ok('3体で助ける時は、横と縦で画面の端・技名・ライフをよける', room);
 // ---- 動きの中身 ----
 const P = 'src/parts/56-monsuc-boutfx-', v = { window: {}, Path2D: class {}, console }; v.globalThis = v; vm.createContext(v);
 vm.runInContext(`${['gl', 'tex', 'techs', 'show', 'moves'].map((k) => rd(`${P}${k}.jsx`)).join('\n')};globalThis.MV = MSX_FX_MOVES; globalThis.TX = MSX_FX_TEX;`, v);

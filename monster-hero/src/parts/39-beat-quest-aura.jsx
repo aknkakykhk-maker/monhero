@@ -287,6 +287,12 @@ const beatQuestAuraPlace = (W, H, g, boss) => {
     return { A: W * 0.33, B: W * 0.99 - wide(g.B, hB) / 2, hA: Math.min(hA, W * 0.20), hB, c: W / 2, G,
       all: g.M.map((v, i) => ({ id: `A${i + 1}`, x: W * (i ? 0.225 : 0.107), y: -H * (i ? 0.33 : 0.11), h: size(v) * (i ? 0.76 : 0.88), at: 90 * (i + 1), calm: true })).reverse() };
   }
+  // 助ける時は最初から全員が写る。手や武器が顔を横切らないよう奥の2体を広げる。
+  // 桜もちの宴は背の8割まで跳ぶ。技名が2行になっても頭が帯に入らない大きさにする。
+  if (g.help) {
+    return { A: W * 0.28, B: W * 0.99 - wide(g.B, hB) / 2, hA: g.spin ? Math.min(hA, (G - 56) / 1.8) : hA, hB, c: W / 2, G,
+      all: g.M.map((v, i) => ({ id: `A${i + 1}`, x: W * (i ? 0.466 : 0.10), y: -H * (i ? 0.225 : 0.15), h: size(v) * (i ? 0.80 : 0.85), at: 90 * (i + 1), calm: true })).reverse() };
+  }
   const x0 = W * (land ? 0.27 : 0.33), dx = W * (land ? 0.13 : 0.2), up = H * (land ? 0.12 : 0.055);
   return { A: x0, B: W - wide(g.B, hB) / 2 - W * 0.01, hA, hB, c: W / 2, G, all: g.M.map((v, i) => ({ id: `A${i + 1}`, x: x0 + (i ? dx : -dx), y: -up * (i ? 1.5 : 1), h: size(v) * (i ? 0.88 : 0.93), at: 90 * (i + 1), calm: true })).reverse() };
 };

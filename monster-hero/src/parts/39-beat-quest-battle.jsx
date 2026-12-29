@@ -3113,6 +3113,9 @@ body[data-bq-scene-over] [data-beat-quest-coach]:not([data-hold]) :is(.mhbq-coac
 .mhqs.bqp[data-bq-help]:not(.bqbout) .hero{left:5cqw;bottom:calc(126px + var(--mh-sa-bottom,0px));width:57cqw;height:36cqh;transform-origin:50% 100%;animation:mhqsIn .18s ease-out both,mhqsAim .6s 1.11s ease-in-out}
 .mhqs.bqp[data-bq-help="guard"]:not(.bqbout) .hero{animation-delay:0s,.09s}
 @container bqps (orientation:landscape){
+ .mhqs.bqp[data-bq-help] .band{left:var(--mh-sa-left,0px);max-width:calc(50cqw - var(--mh-sa-left,0px))}
+ .mhqs.bqp[data-bq-help] .bqp-foe-nm{right:calc(14px + var(--mh-sa-right,0px))}
+ .mhqs.bqp[data-bq-help] .ui .foe .hp{right:calc(12px + var(--mh-sa-right,0px))}
  .mhqs.bqp[data-bq-help]:not(.bqbout) .shake .foe{left:53cqw;right:calc(3cqw + var(--mh-sa-right,0px));top:calc(53px + var(--mh-sa-top,0px));height:calc(100cqh - 113px - var(--mh-sa-bottom,0px))}
  .mhqs.bqp[data-bq-help]:not(.bqbout) .hero{left:calc(4cqw + var(--mh-sa-left,0px));bottom:calc(60px + var(--mh-sa-bottom,0px));width:37cqw;height:calc(100cqh - 132px - var(--mh-sa-bottom,0px))}
 }
