@@ -105,12 +105,14 @@ const makeDevice = (initial, shared = null) => {
 };
 // 本物の復元の口(data/mhsave-backup.js)を、その端末の置き場で動かす
 const mhsaveSrc = fs.readFileSync(path.join(dir, '..', '..', 'data', 'mhsave-backup.js'), 'utf8');
-const realRestore = (device, data) => {
+const realBackup = (device) => {
   const win = { localStorage: device.ls, addEventListener() {} };
   const doc = { addEventListener() {}, querySelector: () => null, querySelectorAll: () => [], getElementById: () => null, createElement: () => ({ style: {}, appendChild() {}, setAttribute() {} }), readyState: 'loading', body: null, documentElement: null };
-  vm.runInNewContext(mhsaveSrc, { window: win, document: doc, console, btoa: s => s, atob: s => s, setTimeout, MutationObserver: class { observe() {} disconnect() {} } });
-  return win.mhApplyBackupRestore(data, Object.keys(data).filter(k => k.startsWith('mh_')));
+  const src = mhsaveSrc.replace('window.mhApplyBackupRestore =', 'Object.assign(window, { collectBackupCode, decodeBackupCode }); window.mhApplyBackupRestore =');
+  vm.runInNewContext(src, { window: win, document: doc, console, btoa, atob, setTimeout, MutationObserver: class { observe() {} disconnect() {} } });
+  return win;
 };
+const realRestore = (device, data) => realBackup(device).mhApplyBackupRestore(data, Object.keys(data).filter(k => k.startsWith('mh_')));
 const mhOnly = (store) => JSON.stringify([...store].filter(([k]) => k.startsWith('mh_') && !k.startsWith('mh_cloud_')).sort());
 
 // ---- 自分の書いた版を「別の端末」と言わない(2026-12-24 r1223-553) ----
@@ -264,6 +266,50 @@ const ownRevision = async (check) => {
   const o = await start(); o.store.set('mh_gold', '2'); age(o, { pending: [null, 5, { path: 'x' }, { path: server.rows.latest.object_path }] });
   check('守る⑬: 形の壊れた控えは無い物として読む', !o.api.cloudReadState().pending.length && (await o.api.mhCloudBackupNow()).ok);
   reset();
+};
+
+// ビートクエストの3つの記録。読み書きの窓口に渡る文字列を、空白・日本語も含めて照合する。
+const questSlots = async () => {
+  const quest = fs.readFileSync(path.join(dir, '39-beat-quest.jsx'), 'utf8');
+  const prefix = quest.match(/const BEAT_QUEST_PARTY_KEY = '(mh_beat_quest_(?:open_)?)party_v2'/)[1];
+  const party = prefix + 'party_v2';
+  const old = { [prefix + 'farm_v1']: '{"v":1,"exp":12,"perks":{}}', [party]: '{ "members": [{"sp":"Mocchi","exp":12,"name":"つき"}] }' };
+  const extra = {
+    [prefix + 'slot2_perks_v1']: '{"Tiger":{"10":"own"}}',
+    [prefix + 'slot3_perks_v1']: '{"Suezo":{"10":"own"}}',
+    [prefix + 'slot2_party_v2']: '{"members":[{"sp":"Tiger","exp":34,"name":"ほし"}]}',
+    [prefix + 'slot3_story_v2']: '{"v":1,"started":[1,2],"cleared":[1]}',
+    [prefix + 'slot_v1']: '3',
+    [prefix + 'slot2_played_v1']: '1798513200000',
+  };
+  const all = { [party]: '{"members":[{"sp":"Pixie","exp":56}]}', ...extra };
+  const app = fs.readFileSync(path.join(dir, '60-app.jsx'), 'utf8');
+  const code = app.slice(app.indexOf('const generateBackupCode ='), app.indexOf('const backupFileStamp ='));
+  for (const [label, source, dest] of [['3つの記録を別の端末へ', all, {}], ['以前の記録を戻してもデータ2・3と選択番号・日付は残る', old, all]]) {
+    const from = makeDevice(source), backup = realBackup(from);
+    const same = device => Object.entries({ ...dest, ...source }).every(([k, v]) => device.ls.getItem(k) === v);
+    const file = backup.collectBackupCode();
+    let written = '';
+    const appBackup = vm.runInNewContext(code + '\n ({ generateBackupCode, buildBackupCodeForFile, restoreFromBackupCode })', {
+      window: backup, hasLocalStorage: () => true, btoa, atob, setBackupCode: value => { written = value; },
+      restoreInput: file, setRestoreMsg() {}, setTimeout() {},
+    });
+    appBackup.generateBackupCode();
+    check('引き継ぎコードと2か所のファイルが一致・' + label, !!file && written === file && appBackup.buildBackupCodeForFile() === file);
+    const copied = makeDevice(dest);
+    backup.localStorage = copied.ls;
+    appBackup.restoreFromBackupCode();
+    check('コードから復元・' + label, same(copied));
+    const local = makeDevice(dest), restore = realBackup(local), decoded = restore.decodeBackupCode(file);
+    restore.mhApplyBackupRestore(decoded.data, decoded.keys);
+    check('ファイルから復元・' + label, same(local));
+    server.rows = {}; server.objects.clear();
+    const cloud = makeDevice(dest);
+    cloud.win.mhApplyBackupRestore = realBackup(cloud).mhApplyBackupRestore;
+    const saved = await from.api.mhCloudBackupNow();
+    const got = await cloud.api.mhCloudRestore('latest', 'before_restore');
+    check('クラウドから復元・' + label, saved.ok && got.ok && got.reload && same(cloud));
+  }
 };
 
 const run = async () => {
@@ -437,6 +483,7 @@ const run = async () => {
   const s1 = await S.api.mhCloudBackupNow();
   check('丸ごと移した端末が預けても、もう一方の端末のクラウドを上書きしない', r2.ok && !s1.ok && s1.reason === 'conflict' && JSON.stringify(server.rows.latest) === cloudR);
   await ownRevision(check);
+  await questSlots();
   // ---- 端末のデータを読めないまま始めた時(cloudHoldAuto): クラウドの元のデータを上書きしない ----
   for (const signedOut of [false, true]) {
     server.rows = {}; server.objects.clear();
