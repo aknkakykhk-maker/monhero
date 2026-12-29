@@ -1781,7 +1781,9 @@ const assistantCostumeStoryFor = (assistantId) => {
   const costume = id ? ASSISTANT_COSTUMES.find(c => c && c.id === id) : null;
   return costume && costume.assistantId === assistantId ? costume : null;
 };
-const assistantCostumeWornFor = (assistantId) => assistantCostumeStoryFor(assistantId) || assistantCostumeById(ASSISTANT_COSTUME_WORN_NOW[assistantId]);
+// 会話の服の表に { '*': '' } があれば、表に名前の無い助手は、着替えていてもふだんの服で出す(ビートクエストのお話・2026-12-29 社長 r1226-426)
+const ASSISTANT_COSTUME_STORY_PLAIN = Object.freeze({ '*': '' });
+const assistantCostumeWornFor = (assistantId) => assistantCostumeStoryFor(assistantId) || (ASSISTANT_COSTUME_STORY_NOW['*'] === '' ? null : assistantCostumeById(ASSISTANT_COSTUME_WORN_NOW[assistantId]));
 // 服の絵のパス。kind は 'face'(吹き出しの丸い顔)か 'full'(立ち絵)。服の絵が決まらないときは null(呼ぶ側が元の服へ落とす)
 const assistantCostumeImage = (who, expression, kind) => {
   const costume = who && assistantCostumeWornFor(who.id);
