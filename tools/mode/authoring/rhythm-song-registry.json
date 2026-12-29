@@ -8609,7 +8609,7 @@
   "hyouka": {
    "chartRevision": 53,
    "audio": "monster-hero/audio/bgm-hyouka.mp3",
-   "audioSha256": "2b10580031c2c586caceaf535a1cd9af3b3959e5c060a6e1bfbaae4217d76c6f",
+   "audioSha256": "72de5ff10b0c7e5ca259f3d3d1d4f08bfb42211d30f335e0a296f159c34c3835",
    "durationMs": 310800,
    "analyzedTiming": {
     "bpm": 183,
@@ -9634,7 +9634,7 @@
   "hyouka_short": {
    "chartRevision": 53,
    "audio": "monster-hero/audio/bgm-hyouka-short.mp3",
-   "audioSha256": "70e696bb06ae936e0765bd9204756952844aad11dee331181522dd8c61d99171",
+   "audioSha256": "c0ccebf254ed7702f9af24f5d2e1fd8e6b264042126add97b56127db62b7a753",
    "durationMs": 111870,
    "analyzedTiming": {
     "bpm": 183,

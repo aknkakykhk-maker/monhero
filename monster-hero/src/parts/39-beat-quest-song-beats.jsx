@@ -405,7 +405,7 @@ const BEAT_QUEST_SONG_BEATS = Object.freeze({
     [70106.9,108.696,2773440,3126720,2889,'AAAAAAAAQwAQ4mtVlQ4Y4Irbj4AI2eoIQIwgwQoAN0Ac8tmOeP-m0ccAvv',[],[11,10]],
     [78585.2,108.696,3112320,3466560,3242,'AAAAAAAAgQop6Uc10AAa8UsAnRKKyazLnpdjzLuJvWeWxAA4udmN4iP4_Z',[51,7],[57,10]],
   ] },
-  'hyouka_short': { v: '70e696bb06ae', sr: 48000, spf: 1152, dur: 111870, head: [0,73728,88,50688], s: [
+  'hyouka_short': { v: 'c0ccebf254ed', sr: 48000, spf: 1152, dur: 111870, head: [0,73728,88,50688], s: [
     [89201.1,82.102,2116800,2329344,3675,'AAAAAAAA2AWAkAeW9A3Adlvv1dA9iAAAsAbAAAIAAAAAhAAyAUsAjSAKALLZxJAA6wAA4QAAo',[10,-15,21,-20,27,-14,28,-12,34,-14,38,-19,49,8,58,15,65,-25,68,-11,72,11],[8,6,14,13,18,6,25,9,27,8,28,6,49,13,50,5,57,13,58,9]],
   ] },
   'kanon_short': { v: 'e15507211bd0', sr: 48000, spf: 1152, dur: 152760, s: [

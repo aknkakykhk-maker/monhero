@@ -1,4 +1,4 @@
-{"schemaVersion":1,"analysisType":"beat-quest-attack-onsets","audio":"monster-hero/audio/bgm-hyouka-short.mp3","audioSha256":"70e696bb06ae936e0765bd9204756952844aad11dee331181522dd8c61d99171","durationMs":111870,"timing":{"bpm":182.7,"beatZeroMs":84275,"gridMs":82.10180623973729,"beatsPerBar":4},"hot":[[83900,102400]],"onsets":[
+{"schemaVersion":1,"analysisType":"beat-quest-attack-onsets","audio":"monster-hero/audio/bgm-hyouka-short.mp3","audioSha256":"c0ccebf254ed7702f9af24f5d2e1fd8e6b264042126add97b56127db62b7a753","durationMs":111870,"timing":{"bpm":182.7,"beatZeroMs":84275,"gridMs":82.10180623973729,"beatsPerBar":4},"hot":[[83900,102400]],"onsets":[
 {"timeMs":2135.1,"strength":0.297,"sustainMs":40,"share":{"low":0.091,"mid":0.742,"hi":0.167}},
 {"timeMs":2207,"strength":0.299,"sustainMs":92,"share":{"low":0.057,"mid":0.888,"hi":0.055}},
 {"timeMs":2306.8,"strength":0.471,"sustainMs":40,"share":{"low":0.584,"mid":0.127,"hi":0.29}},

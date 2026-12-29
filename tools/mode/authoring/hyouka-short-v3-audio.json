@@ -3,7 +3,7 @@
  "analysisType": "rhythm-audio-v3",
  "trackId": "hyouka_short",
  "audio": "monster-hero/audio/bgm-hyouka-short.mp3",
- "audioSha256": "70e696bb06ae936e0765bd9204756952844aad11dee331181522dd8c61d99171",
+ "audioSha256": "c0ccebf254ed7702f9af24f5d2e1fd8e6b264042126add97b56127db62b7a753",
  "decodedVia": "ffmpeg",
  "durationMs": 111870,
  "reviewRequired": true,
