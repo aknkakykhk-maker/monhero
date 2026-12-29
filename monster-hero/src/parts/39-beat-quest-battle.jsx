@@ -2527,7 +2527,7 @@ const BeatQuestTechInfo = ({ t, sp, lv, on, full, onToggle }) => {
 //   st・m … その戦いの状態と隊員 / arms 武器の技 / own 戦いで使う自分の技 / rest 枠に入らない自分の技 / room 自分の技の枠
 const beatQuestArmTechSet = (party, equip, i) => {
   const st = beatQuestTurnStart({ party, boss: beatQuestStoryBossOf(1), tier: 2, equip, progression: true }), m = st.members[i];
-  const list = m.techs.map((id) => beatQuestTechById(m.sp, id, m)).filter(Boolean), arms = list.filter((t) => t.from === 'arm'), own = list.filter((t) => t.from !== 'arm'), all = beatQuestOwnTechs(m.sp).map((t) => beatQuestOwnTechNow(m.sp, t, m));
+  const list = m.techs.map((id) => beatQuestTechById(m.sp, id, m)).filter(Boolean), arms = list.filter((t) => t.from === 'arm'), own = list.filter((t) => t.from !== 'arm'), all = beatQuestOwnTechs(m.sp).map((t) => beatQuestTechById(m.sp, t.id, m));
   return { st, m, list, arms, own, rest: all.filter((t) => !own.some((x) => x.id === t.id)), room: Math.max(0, Math.min(all.length, BEAT_QUEST_ARM_SLOTS - arms.length)) };
 };
 // 自分の技を付ける・外す・入れ替える時に保存する並び(先頭から枠の分だけ戦いに出る)。今は使えない前の武器の技の id は、付ける・入れ替える時は後ろに残す。変えられない時は null
