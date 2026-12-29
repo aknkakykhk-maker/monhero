@@ -535,7 +535,7 @@ const BEAT_QUEST_STORE = (() => {
         if ('armWield' in patch) state = { ...state, armWieldRaw: saveVal('armWield', patch.armWield, state.arms) };
         if ('party' in patch) state = { ...state, armWield: beatQuestArmWieldFit(state.armWield, state.arms, state.party.members) }; // 酒場で入った隊員も、使えない組は枠から外す(読み込みの時と同じ・ここでは書かない)
         if (gcPatch && Object.keys(gcPatch).length && BEAT_QUEST_GEAR_BAG.get()) { const v = beatGearQuestView(BEAT_QUEST_GEAR_BAG.get()); common = v; state = { ...state, ...v }; }
-        if (typeof beatQuestSlotTouch === 'function' && (patch.starter || patch.party || patch.story || patch.battle)) await beatQuestSlotTouch();
+        if (typeof beatQuestSlotTouch === 'function' && (patch.starter || patch.story || patch.battle)) await beatQuestSlotTouch();
         seen = await look();
         emit();
         return true;

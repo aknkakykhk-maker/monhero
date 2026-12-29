@@ -633,7 +633,23 @@ const BeatQuestScene = ({ b, onDone }) => {
   const leave = () => { if (doneRef.current) return; stopFlorielSe(); doneRef.current = true; timers.current.forEach(clearTimeout); onDone(); };
   const finish = () => { if (!doneRef.current && !hold.stop(leave)) leave(); };
   // 説明の間は、舞台のコマと字の動きを止める(終わりの薄れる動きの手前。読み終えたら、そのまま次へ進む)
-  const freeze = () => { const el = rootRef.current; if (el) { el.setAttribute('data-held', ''); if (typeof el.getAnimations === 'function') { el.getAnimations().forEach((a) => a.cancel()); /* 場面ごと薄れる動き。重い端末で先に始まっていても、説明の間は消えない */ el.getAnimations({ subtree: true }).forEach((a) => a.pause()); } } if (fxRef.current && fxRef.current.freeze) fxRef.current.freeze(); finish(); };
+  const freeze = () => {
+    const el = rootRef.current;
+    if (el) {
+      el.setAttribute('data-held', '');
+      if (typeof el.getAnimations === 'function') {
+        el.getAnimations().forEach((a) => a.cancel()); // 重い端末で薄れ始めていても、説明の間は消えない
+        el.getAnimations({ subtree: true }).forEach((a) => a.pause());
+      }
+    }
+    if (fxRef.current && fxRef.current.freeze) fxRef.current.freeze();
+    // 舞台の用意が間に合わず、普通の絵で説明する時も、案内は2体の実際の位置を避ける。
+    if (el?.matches('.bqp:not(.bqbout)') && el.querySelector('.hit-readout')) {
+      el.setAttribute('data-bq-still-guide', '');
+      for (const art of el.querySelectorAll('.shake .hero,.shake .foe .art')) art.setAttribute('data-bq-body', '');
+    }
+    finish();
+  };
   const amp = Math.max(0.4, Math.min(1.25, (last.rate || 0) / 100 + (last.crit ? 0.2 : 0)));
   const split = beatQuestSplitOf(b, last);
   // 磨きの版は、あとから出していた合計の札をやめて、この場面の数字を合計にする(内訳は数字の下)
@@ -2956,6 +2972,19 @@ const BEAT_QUEST_POLISH_CSS = `
 /* 結果の場面が出る前と、うっすら出てくる間に、後ろの戦利品の札を見せない */
 /* 止めて説明する間は、もう見せ終えた「撃破!」を外す(指している CRITICAL! に重なる) */
 .mhqs[data-held] .ko-stamp{visibility:hidden}
+/* 普通の絵で止めた時だけ、2体・数字・説明の場所を分ける。 */
+.mhqs.bqp[data-bq-still-guide] :is(.shake,.hero,.art,.hit-readout,.critlbl,.num){animation:none!important;transform:none!important;scale:none!important;translate:none!important;opacity:1!important}
+.mhqs.bqp[data-bq-still-guide] .shake .foe{inset:19cqh 3cqw auto auto;width:45cqw;height:28cqh}
+.mhqs.bqp[data-bq-still-guide] .hero{inset:19cqh auto auto 3cqw;width:45cqw;height:28cqh}
+.mhqs.bqp[data-bq-still-guide] .hit-readout{position:absolute;left:50%!important;right:auto;top:60%!important;transform:translate(-50%,-50%)!important;justify-items:center;gap:2px}
+.mhqs.bqp[data-bq-still-guide] .hit-readout .num{font-size:min(18cqw,11cqh)!important;position:static}
+.mhqs.bqp[data-bq-still-guide] .hit-readout .critlbl b{font-size:min(7cqw,4cqh)!important;text-align:center}
+@container (orientation:landscape){
+ .mhqs.bqp[data-bq-still-guide] .shake .foe,.mhqs.bqp[data-bq-still-guide] .hero{top:19cqh;width:28cqw;height:42cqh}
+ .mhqs.bqp[data-bq-still-guide] .hit-readout{top:40%!important}
+ .mhqs.bqp[data-bq-still-guide] .hit-readout .num{font-size:min(10cqw,16cqh)!important}
+ .mhqs.bqp[data-bq-still-guide] .hit-readout .critlbl b{font-size:min(4cqw,6cqh)!important}
+}
 body[data-bq-scene-over] [data-beat-quest-coach]:not([data-hold]) :is(.mhbq-coach-ring,.mhbq-coach-bubble){visibility:hidden}
 [data-bq-scene-wait="over"] .bqv-panel:not(.bqlop),[data-bq-scene-wait="over"] .bqv-panel:not(.bqlop) *{visibility:hidden}
 .mhqs.bqx .bqp-hurt .ouch{animation:none}

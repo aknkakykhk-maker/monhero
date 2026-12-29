@@ -4,7 +4,7 @@ const BeatQuestSlotButton = ({ at, onCurrent = null }) => {
   return <>
     <ViewCss>{BEAT_QUEST_SLOT_BUTTON_CSS}</ViewCss>
     <button type="button" data-beat-quest-slot-open={at} aria-haspopup="dialog" onClick={() => setOpen(true)}>データを選ぶ</button>
-    {open ? <BeatQuestSlotWindow onClose={() => setOpen(false)} onCurrent={onCurrent} /> : null}
+    {open ? <BeatQuestSlotScreen onClose={() => setOpen(false)} onCurrent={onCurrent} /> : null}
   </>;
 };
 
@@ -35,7 +35,7 @@ const BeatQuestSlotCard = ({ row, busy, onChoose, onErase }) => {
         <span className="bqslot-art">{info.partner
           ? <BeatQuestBody m={info.partner} size={240} />
           : <img src="images/ui/beat-quest-hub/hub-party-crest.webp" alt="" />}</span>
-        <span className="bqslot-info"><b>{info.name}</b><span>最高Lv.{info.lv}</span><span>{info.episode}まで</span></span>
+        <span className="bqslot-info"><b style={{ '--bq-name-size': Array.from(info.name).length || 1 }}>{info.name}</b><span>最高Lv.{info.lv}</span><span>{info.episode}まで</span></span>
         <small className="bqslot-last">最後に遊んだ日 {info.last}</small>
       </> : <span className="bqslot-empty"><span aria-hidden="true">＋</span>新しく始める</span>}
     </TapCard>
@@ -43,7 +43,7 @@ const BeatQuestSlotCard = ({ row, busy, onChoose, onErase }) => {
   </div>;
 };
 
-const BeatQuestSlotWindow = ({ onClose, onCurrent }) => {
+const BeatQuestSlotScreen = ({ onClose, onCurrent }) => {
   const [rows, setRows] = React.useState(null), [erase, setErase] = React.useState(null);
   const [busy, setBusy] = React.useState(false), [error, setError] = React.useState('');
   React.useEffect(() => {
@@ -145,8 +145,8 @@ const BEAT_QUEST_SLOT_CSS = `
 .bqslot-label small{font-size:11px;color:#fff3d5}
 .bqslot-art{grid-area:1/1/4/2;min-width:0;align-self:stretch;position:relative;margin-right:8px}
 .bqslot-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.bqslot-info{display:grid;gap:0;min-width:0}
-.bqslot-info b{font-size:16px;overflow:hidden;text-overflow:ellipsis}
+.bqslot-info{display:grid;gap:0;min-width:0;container-type:inline-size}
+.bqslot-info b{font-size:clamp(12px,calc(98cqi / var(--bq-name-size)),var(--bq-name-max,16px));line-height:1.15;white-space:normal;word-break:break-all;text-wrap:balance}
 .bqslot-last{font-size:11px}
 .bqslot-empty{display:flex;align-items:center;gap:8px;font-size:16px;grid-area:2/1/4/3;justify-self:center}
 .bqslot-empty span{font-size:20px}
@@ -154,7 +154,7 @@ const BEAT_QUEST_SLOT_CSS = `
 @container bqSheet (max-width:354px){
   .bqslot-note{font-size:10px;letter-spacing:-.04em}
   .bqslot .bqslot-pick{grid-template-columns:24% minmax(0,1fr);column-gap:4px;font-size:11px}
-  .bqslot-info b{font-size:13px}
+  .bqslot-info{--bq-name-max:13px}
   .bqslot .mh-msheet-btn.danger{min-width:44px}
 }
 @container bqSheet (min-width:452px) and (min-aspect-ratio:1/1){
@@ -166,7 +166,7 @@ const BEAT_QUEST_SLOT_CSS = `
   .bqslot .mh-msheet-btn.danger{align-self:center;min-width:88px;margin-bottom:4px}
   .bqslot .bqslot-label,.bqslot:not(:has(.danger)) .bqslot-label,.bqslot-last{grid-column:1/-1;justify-content:center;text-align:center;margin:0}
   .bqslot-art{grid-area:2/1/3/2}
-  .bqslot-info b{font-size:13px}
+  .bqslot-info{--bq-name-max:13px}
   .bqslot-empty{grid-area:2/1/3/3}
 }
 @container bqSheet (min-aspect-ratio:1/1) and (max-width:620px){

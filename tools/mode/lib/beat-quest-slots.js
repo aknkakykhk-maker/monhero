@@ -85,6 +85,10 @@ module.exports = async ({ boot, base, part, cut }) => {
   assert.deepEqual(JSON.parse(only[prefix + 'farm_v1']), { v: 1, exp: 80 });
   assert(empty.beatQuestSlotReplayRead().reset);
   empty.check();
+  const edited = await open({ ...original });
+  assert(await edited.BEAT_QUEST_STORE.update((s) => ({ party: s.party })));
+  assert.equal(edited.disk[prefix + 'played_v1'], undefined);
+  edited.check();
   const one = await open(data), old = await open(data);
   assert(await one.beatQuestSlotChoose(2));
   assert.equal(await old.beatQuestTicketCheck({ cleared: [3] }), false);
@@ -95,6 +99,7 @@ module.exports = async ({ boot, base, part, cut }) => {
     assert.equal(z.S().starter, null);
     assert.equal(z.beatQuestSlotReplayRead().seen.length, 0);
     assert(await z.beatQuestStarterSave('Tiger'));
+    assert(JSON.parse(data[prefix + 'slot2_played_v1']) > 0);
     await z.beatQuestSlotReplayMark('bq_ch1_ep1');
     assert.equal(z.beatQuestSlotReplayRead().seen[0], 'bq_ch1_ep1');
     assert.equal(await z.beatQuestArmGiftTake(1, 'before'), i === 0);
