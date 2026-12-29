@@ -1,13 +1,17 @@
 // 第1章を通して測る。node tools/mode/beat-quest-all-monsters.js --chapter
 // --runs 48 --rate 80、武器なしは --bare、交互に試す時は --alternate。保存や配信は行わない。
+// --uses は相棒の変更技の使用数と、同じ仲間の体験版から手数が1割を超えて離れた相棒を出す。
+// --initial-comparison は前回の初期技の比較。
+// --no-aid では仲間も含めて回復・吸収・復活・守り・ガッツ補給の技と必殺技を選ばない。
 'use strict';
 const assert = require('node:assert/strict');
-module.exports = ({ Q: afterQ, beforeQ, roster, weapons, perfOf, reference16 }) => {
+module.exports = ({ Q: afterQ, beforeQ, roster, weapons, perfOf, reference16, initialComparison, changes, aid }) => {
   let Q;
   const args = process.argv.slice(2);
   const arg = (k, value) => args.includes(k) ? args[args.indexOf(k) + 1] : value;
   const runs = Number(arg('--runs', 48)), rate = Number(arg('--rate', 80)) / 100;
   const bare = args.includes('--bare'), alternate = args.includes('--alternate'), perf = perfOf(rate);
+  const noAid = args.includes('--no-aid');
   assert(!bare || !alternate);
   assert(Number.isInteger(runs) && runs > 0 && rate > 0 && rate <= 1);
   const size = no => no < 3 ? 1 : no < 5 ? 2 : 3;
@@ -52,7 +56,7 @@ module.exports = ({ Q: afterQ, beforeQ, roster, weapons, perfOf, reference16 }) 
     for (const m of st.members) for (const id of m.techs) {
       const t = Q.beatQuestTechById(m.sp, id, m);
       assert(t && (t.own || t.from === 'arm'), m.sp + 'の技 ' + id);
-      if (t.own || before || roster[m.sp].trial) continue;
+      if (t.own || (before && initialComparison) || roster[m.sp].trial) continue;
       const w = team.arms.items.find(x => x.uid === t.uid);
       assert(w && w.form === t.form);
       const form = weapons.equivalent(m.sp, w.form);
@@ -68,7 +72,7 @@ module.exports = ({ Q: afterQ, beforeQ, roster, weapons, perfOf, reference16 }) 
     st.run.story = no;
     st.run.firstClear = true;
     applyPlan(st, team, before);
-    let turns = 0, own = 0, total = 0;
+    let turns = 0, own = 0, total = 0, uses = 0;
     const visits = st.members.map(() => 0);
     for (let i = 0; i < 600; i++) {
       const now = Q.beatQuestTurnNow(st);
@@ -78,7 +82,7 @@ module.exports = ({ Q: afterQ, beforeQ, roster, weapons, perfOf, reference16 }) 
           const hp = st.members.reduce((sum, m) => sum + Math.max(0, m.hp) / m.hpMax, 0) * 100 / st.members.length;
           if (st.over === 'win') {
             for (const m of team.members.slice(0, size(no))) m.exp += st.run.exp || 0;
-            return { turns, hp, own, total };
+            return { turns, hp, own, total, uses };
           }
           return null;
         }
@@ -93,28 +97,35 @@ module.exports = ({ Q: afterQ, beforeQ, roster, weapons, perfOf, reference16 }) 
         continue;
       }
       turns++;
-      const ready = Q.beatQuestExReady(st);
+      const ready = noAid ? [] : Q.beatQuestExReady(st);
       if (ready.length) {
         st = Q.beatQuestExFire(st, ready);
         if (st.over) continue;
       }
       const m = st.members[now.i];
       const ownTech = id => roster[m.sp].techs.some(t => t.id === id);
-      let id = Q.beatQuestPickTechFor(m, rate) || Q.BEAT_QUEST_REST_ID;
+      const choices = noAid ? m.techs.filter(x => {
+        const t = Q.beatQuestTechById(m.sp, x, m);
+        return !aid(Q.beatQuestTechRole(t), Q.beatQuestSupportOf(t)).length;
+      }) : m.techs;
+      let id = Q.beatQuestPickTechFor(noAid ? { ...m, techs: choices } : m, rate) || Q.BEAT_QUEST_REST_ID;
       if (alternate) {
         const preferOwn = visits[now.i]++ % 2 === 0;
-        const group = m.techs.filter(x => ownTech(x) === preferOwn);
+        const group = choices.filter(x => ownTech(x) === preferOwn);
         const pick = Q.beatQuestPickTechFor({ ...m, techs: group }, rate);
         if (pick && pick !== Q.BEAT_QUEST_REST_ID) id = pick;
       }
       if (now.i === 0 && ownTech(id)) own++;
+      if (noAid && id !== Q.BEAT_QUEST_REST_ID) assert(choices.includes(id));
+      if (now.i === 0 && changes[m.sp]?.[m.wt?.[id]?.form]) uses++;
       st = Q.beatQuestTurnApply(st, id === Q.BEAT_QUEST_REST_ID ? 0 : perf, id);
     }
     throw Error('第' + no + '話が終わりません');
   }
   function chapter(sp, before) {
     Q = before ? beforeQ : afterQ;
-    const rows = Array.from({ length: 10 }, () => ({ turns: 0, total: 0, hp: 0, own: 0 }));
+    const rows = Array.from({ length: 10 }, () => ({ turns: 0, total: 0, hp: 0, own: 0,
+      ...(args.includes('--uses') ? { uses: 0 } : {}) }));
     const mates = Q.beatQuestStarterMatesOf(sp);
     assert.equal(mates.length, 2);
     for (let i = 0; i < runs; i++) {
@@ -137,8 +148,26 @@ module.exports = ({ Q: afterQ, beforeQ, roster, weapons, perfOf, reference16 }) 
   for (const [sp, m] of Object.entries(roster)) {
     const before = chapter(sp, true);
     const after = chapter(sp, false);
-    if (m.trial) assert.deepEqual(before, after);
+    if (m.trial || (bare && !initialComparison)) assert.deepEqual(before, after);
     members[sp] = { trial: m.trial, mates: Q.beatQuestStarterMatesOf(sp), before, after };
   }
-  return { runs, rate, bare, alternate, reference16, members };
+  const result = { runs, rate, bare, alternate, reference16, ...(noAid ? { noAid } : {}), members };
+  if (args.includes('--uses')) {
+    const trials = Object.values(members).filter(r => r.trial);
+    const proposed = Object.entries(members).filter(([, r]) => !r.trial);
+    // 全試行の手数に戻す。丸めた百分率ではちょうど1割の境界を判定できない。
+    const turns = rows => Math.round(rows.reduce((n, r) => n + r.turns, 0) * runs);
+    const outside = when => proposed.filter(([, r]) => {
+      const ref = trials.find(m => m.mates.join() === r.mates.join());
+      assert(ref, '同じ仲間の体験版を確認');
+      const standard = turns(ref[when]);
+      return Math.abs(turns(r[when]) - standard) * 10 > standard;
+    }).map(([s]) => roster[s].name);
+    result.outside = { before: outside('before'), after: outside('after') };
+    if (!bare && !alternate && !noAid && !reference16 && !initialComparison && runs === 48 && rate === 0.8) {
+      assert.equal(result.outside.before.length, 5);
+      assert(result.outside.after.length <= 5, '差が1割を超える相棒の数を確認');
+    }
+  }
+  return result;
 };

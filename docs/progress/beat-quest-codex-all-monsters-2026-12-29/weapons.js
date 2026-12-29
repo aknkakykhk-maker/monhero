@@ -287,4 +287,4 @@ function check(Q, roster) {
   }
   return { regular, extra: total - regular, total, tiers, minimum, unique, counts, overlap, shared };
 }
-module.exports = { name, equivalent, check };
+module.exports = { name, equivalent, check, forms: sp => Object.keys(table[sp]) };

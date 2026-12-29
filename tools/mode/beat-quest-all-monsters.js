@@ -6,6 +6,11 @@ const fs = require('node:fs'), path = require('node:path'), vm = require('node:v
 const { Q: base, setup, start, perfOf } = require('./beat-quest-arm-balance');
 const dir = path.resolve(__dirname, '../../docs/progress/beat-quest-codex-all-monsters-2026-12-29');
 const roster = structuredClone(require(path.join(dir, 'plan.js')));
+const weapons = require(path.join(dir, 'weapons.js'));
+const abilities = require(path.join(dir, 'abilities.js'));
+const changes = abilities.build(base.BEAT_QUEST_ARM_ROLES);
+// 通常の章比較は初期技を同じにして武器だけを替える。旧比較も再現できるようにする。
+const initialComparison = process.argv.includes('--initial-comparison');
 const read = file => fs.readFileSync(file, 'utf8');
 // 体験版はそのまま。--reference16 のときだけ、依頼時点の最高威力16の3体を比較用に読む。
 const reference16 = process.argv.includes('--reference16');
@@ -25,8 +30,10 @@ if (process.argv.includes('--cap14')) {
     }
   }
 }
-const shared = read(path.join(__dirname, 'beat-quest-measure.js')).split('const fieldOf =')[0];
-function measure(before) {
+// 測定環境内の技そのものから、現在の効果を確認する。
+const shared = read(path.join(__dirname, 'beat-quest-measure.js')).split('const fieldOf =')[0]
+  .replace('({ BEAT_QUEST_RUSH,', '({ beatQuestTechRole, BEAT_QUEST_RUSH,');
+function measure(before, fit) {
   // 案は測定用の別環境で初期技の表に足す。技の番号・処理・敵は本体と共通。
   const proposal = {};
   for (const [sp, m] of Object.entries(roster)) {
@@ -41,10 +48,19 @@ function measure(before) {
   const load = { ...vm, runInNewContext(code, ctx) {
     const begin = code.indexOf(marker), end = code.indexOf('\n});', begin);
     assert(begin >= 0 && end > begin, '初期技の表を確認');
-    const source = code.slice(0, end) + '\n  ...proposal,' + code.slice(end);
-    return vm.runInNewContext(source, { ...ctx, proposal });
+    let source = code.slice(0, end) + '\n  ...proposal,' + code.slice(end);
+    if (fit) {
+      // 武器の能力は戦闘中にも引き直す。威力・消費だけでなく、その参照先も測定中だけ変更。
+      const role = "const beatQuestArmRoleOf = (form, sp = '', line = 1) => {";
+      const help = 'const beatQuestArmHelpOf = (form, sp, line = 1) => ';
+      assert(source.includes(role) && source.includes(help), '武器の能力の参照先を確認');
+      source = source.replace(role, role + '\n  if (changes[sp]?.[form]) return changes[sp][form];')
+        .replace(help, help + 'changes[sp]?.[form] ? !!changes[sp][form].help : ');
+    }
+    return vm.runInNewContext(source, { ...ctx, proposal, changes });
   } };
   const api = vm.runInNewContext(shared + '\nQ', { console, __dirname, require: id => id === 'vm' ? load : require(id) });
+  assert.equal(typeof api.beatQuestTechRole, 'function');
   for (const [sp, m] of Object.entries(roster)) for (const r of m.techs) {
     const t = api.beatQuestTechById(sp, r.id, { ab: {} });
     assert(t && t.own && t.kind === r.kind && t.name === r.name && t.rank === r.rank, sp + r.name);
@@ -58,7 +74,7 @@ function measure(before) {
   }
   return api;
 }
-const Q = measure(previous);
+const Q = measure(previous, !initialComparison && !previous);
 const perf = perfOf(0.8);
 function prepare(group, stage) {
   const set = setup(10, false, group);
@@ -132,10 +148,19 @@ function axes(group, fallback) {
   const runs = Array.from({ length: 48 }, (_, i) => play(st, seq, 100 + i, true));
   return { group, fallback, ...avg(runs), swings: mean(runs, 'swings'), armedDamage: mean(runs, 'armedDamage') };
 }
+if (process.argv.includes('--abilities')) {
+  const run = require('./beat-quest-all-monsters-abilities');
+  const { worth } = require(path.join(dir, 'worth.js'));
+  const result = run({ Q, beforeQ: measure(false, false), roster, changes, weapons, abilities, worth, prepare, perf });
+  console.log(JSON.stringify(result, null, 2));
+  return;
+}
 if (process.argv.includes('--chapter') || process.argv.includes('--names')) {
-  const weapons = require(path.join(dir, 'weapons.js'));
   const result = process.argv.includes('--names') ? weapons.check(Q, roster)
-    : require('./beat-quest-all-monsters-chapter')({ Q, beforeQ: measure(true), roster, weapons, perfOf, reference16 });
+    : require('./beat-quest-all-monsters-chapter')({
+      Q, beforeQ: measure(initialComparison, false), roster, weapons, perfOf, reference16, initialComparison, changes,
+      aid: abilities.aid
+    });
   console.log(JSON.stringify(result, null, 2));
   return;
 }
