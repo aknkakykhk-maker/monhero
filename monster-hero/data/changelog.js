@@ -40,7 +40,7 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
-    date: '2026-12-30 01:47', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    date: '2026-12-30 04:30', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title: '物語と修行の場でも、技を選んでオートで使えます',
     items: [
       '味方の番に技の「オート」を押すと、その技を1回だけ、演奏せずに使えます。ボタンでダメージや回復などの効果を確かめられます。',
@@ -48,6 +48,21 @@ const CHANGELOG = [
       '演奏の成績が低いときは、ランクの高い技で前よりダメージを出しやすくなり、ランクの低い技のダメージは控えめになりました。',
       '物語の序盤を過ぎたあとの敵や、クエストバトルと修行の場の一部の敵が強くなりました。苦戦したら、Lvを上げたり、装備を強化したりしてみてください。',
     ],
+  },
+  {
+    date: '2026-12-30 03:05', type:'content', group:'rhythm', status:'new',
+    title: 'モンヒロビートに新曲「氷華の幻影」を追加しました',
+    image: 'images/song-art/hyouka.jpg?v=f7c01820b529',
+    items: [
+      '「氷華の幻影 ～Bouquet of Resolve～」の原曲（5分11秒）と short ver.（1分52秒）を、ビートP500でまとめて買えます。',
+      '曲選びでジャケットを押し、「歌詞カード」を開いてみてください。2本の指で広げると、細かな文字も大きく読めます。',
+      'クリスマス特別編「光の輪に花が咲くまで」の第11話でも、挿入歌として流れます。',
+      '【原曲】レベルは EASY Lv.8 ／ NORMAL Lv.9 ／ HARD Lv.15 ／ EXPERT Lv.23 ／ MASTER Lv.31 ／ HELL Lv.44 ／ SINGULARITY Lv.55 です。',
+      '【原曲】ノーツ数は 523 ／ 604 ／ 820 ／ 980 ／ 1120 ／ 1169 ／ 1169 です。',
+      '【short ver.】レベルは EASY Lv.8 ／ NORMAL Lv.10 ／ HARD Lv.14 ／ EXPERT Lv.22 ／ MASTER Lv.30 ／ HELL Lv.37 ／ SINGULARITY Lv.45 です。',
+      '【short ver.】ノーツ数は 192 ／ 224 ／ 298 ／ 353 ／ 407 ／ 423 ／ 423 です。',
+    ],
+    assistantNotice: { id:'update_notice_hyouka_v1', type:'content' },
   },
   {
     date: '2026-12-30 00:24', type:'update', group:'rhythm', status:'new', helpId:'beat-quest',

@@ -299,6 +299,8 @@ const RELEASED_MARKERS=Object.freeze({
   sayonara_no_mae_ni:'sayonara-no-mae-ni-v3',
   kanon:'kanon-v3',
   kanon_short:'kanon-short-v3',
+  hyouka:'hyouka-v3',
+  hyouka_short:'hyouka-short-v3',
 });
 
 // 曲id → 音源の一覧(tools/mode/authoring/rhythm-song-registry.json)のid。
@@ -428,6 +430,8 @@ const RELEASED_TRACKS=Object.freeze({
   sayonara_no_mae_ni:'sayonara_no_mae_ni',
   kanon:'kanon',
   kanon_short:'kanon_short',
+  hyouka:'hyouka',
+  hyouka_short:'hyouka_short',
 });
 
 module.exports={SLIDE_EASE_CODES,FLICK_DIR_CODES,heldSpan,HOLD_SHIFT_SUB,ROOT,RUNTIME,FINGER_GAP_SUB,loadRuntime,makeSpanAt,usableSpan,maxSeparation,
