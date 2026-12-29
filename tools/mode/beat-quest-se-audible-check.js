@@ -30,7 +30,7 @@ const RECORD = () => {
   L.top = async () => { const now = L.ctx.currentTime; for (let i = 0; i < 100 && !(L.blk.length && L.blk[L.blk.length - 1][0] >= now); i++) await new Promise((ok) => setTimeout(ok, 50)); if (!L.blk.length) throw Error('波を録れていない'); return Math.max(0, ...L.blk.filter((x) => x[0] > L.from).map((x) => x[1])); };
 };
 let bad = 0; const must = (ok, text) => { if (!ok) bad++; console.log(`${ok ? 'OK' : 'NG'}: ${text}`); };
-// 画面は1枚ずつ起こす。4枚を同時に起こすと台が詰まり、起動や画面の待ち(60秒)を超える(tools/audio/outlet-dead-launch-check.js と同じ・2026-12-29)。起きた後は、今までどおり同時に進める
+// 画面は1枚ずつ起こす。4枚を同時に起こすと台が詰まり、起動や画面の待ち(60秒)を超える(tools/audio/outlet-dead-launch-check.js と同じ・2026-12-29)。起動後も、遅い回線と演奏の音を測るときは他の場面が終わるのを待つ
 let gate1 = Promise.resolve(); const open = (...a) => { const p = gate1.then(() => openOne(...a)); gate1 = p.catch(() => {}); return p; };
 const openOne = async (browser, slowMs, seedStory) => {
   const asked = [], sent = []; let slow = 0; // 遅くするのは、地図へ入る直前から(起動を待たせない)
@@ -113,6 +113,6 @@ const both = async (P, name) => {
     await back(); await P.wait('[data-rhythm-hub]'); await note('入口', 'open'); await back(); await P.wait('[data-rhythm-mode-hub]'); await note('モード選び', 'shut');
     await back(); await P.wait('main.mh-home-scene'); await note('HOME', 'open'); const home = rows[rows.length - 1][1], pct = await P.ev(() => Number(JSON.parse(localStorage.getItem('mh_se_volume')))) / 100, quest = pct ** 3; must(pct > 0.4 && rows.every((r) => r[2]) && Math.abs(home - pct ** 3) < 1e-3 && Math.abs(full - quest) < 1e-3 && rows.every((r) => r[0] === 'HOME' || r[1] < 1e-4 || Math.abs(r[1] - quest) < 1e-3), `画面を回る: ${rows.map((r) => `${r[2] ? '' : '★'}${r[0]} ${r[1].toFixed(3)}`).join(' / ')}(目盛り ${Math.round(pct * 100)})`); await P.close();
   };
-  // 4画面を一斉に起動すると、混んだ台で演奏の画面切り替えと音の計測が重なる。演奏する組を分ける。
+  // 混んだ台では、起動後も4画面で音の計測が重なると画面の切り替えが遅れる。演奏は単独で確かめる。
   try { await Promise.all([fast(), story()]); await slow(); await tour(); } catch (e) { bad++; console.log('NG: ' + String((e && e.message) || e).slice(0, 400)); } finally { await browser.close(); console.log(bad ? `NG ${bad}件` : 'すべて OK'); process.exit(bad ? 1 : 0); }
 })();
