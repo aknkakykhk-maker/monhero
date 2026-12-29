@@ -262,11 +262,11 @@
 | r1226-399 | エイガくん | claude/novel-ed-20261228 | 3975c6eba3464ecf3bc3438f85817b5e50dfe15c | 2026-12-28 15:47 | 2026-12-28 16:14 | マージ済み | [#11272](https://github.com/aknkakykhk-maker/monhero/pull/11272) | PR #11272。CI 全部成功・ミハリくん66 OK・窓口 OK。マージ係へ渡した【自動: 先端が main に入っている】 |
 | handoff-novel-ed-1228 | エイガくん | claude/handoff-eiga-20261228 | 2b4f1179a046d125191df0d9bee6b378d1546de4 | 2026-12-28 17:58 | 2026-12-28 18:01 | 保留 | [#11275](https://github.com/aknkakykhk-maker/monhero/pull/11275) | PR #11275。資料だけ。CI 待ち・マージ係へ渡した |
 | r1226-427 | ワザくん | claude/bq-tech-fit-1229 | f7f9c5677a8ed9d895f84ba725557faa62b6eca5 | 2026-12-29 14:20 | 2026-12-29 15:20 | マージ済み | [#11293](https://github.com/aknkakykhk-maker/monhero/pull/11293) | CI全部緑・窓口の指示待ち【自動: #11293 は main に入った】 |
-| codex-1229-5 | コーデックス保存 | claude/codex-bq-slots-20261229 | 55e8a51bdd9d4ff1bbbfe65964f640bd0f7ae4ca | 2026-12-29 14:38 | 2026-12-29 15:35 | 保留 | [#11292](https://github.com/aknkakykhk-maker/monhero/pull/11292) | 送信前。現在のPRの先端 5ec6b3de2476ac042881a685000f8764040f973f。体験版の公開完了の連絡が来るまで保留。公開後の最新の本流を取り込み、保存名を再確認してから再開。自動マージなし |
 | codex-life-sleep-20261229 | コーデックス寝姿 | claude/codex-life-sleep-20261229 | 101d713cea2bdcf8bf3bc5946d487355a2a61112 | 2026-12-29 18:56 | 2026-12-29 20:22 | 保留 | [#11296](https://github.com/aknkakykhk-maker/monhero/pull/11296) | 社長の最新指示で体験版の公開完了の連絡までマージ保留。下書き。検査後はPR本文に引き継ぎを残して停止。 |
 | codex-1229-7 | コーデックス氷華 | claude/codex-hyouka-20261229 | 0a38bf07bd40c8291612c4e9aba6810d4d9b26a4 | 2026-12-29 18:10 | 2026-12-29 22:00 | 保留 | [#11297](https://github.com/aknkakykhk-maker/monhero/pull/11297) | 社長から再開の連絡があるまで取り込み禁止。検査と引き継ぎのみ |
 | codex-ci-wide-10 | コーデックス25 | claude/codex-ci-wide-10 | 227cc7a1bd5da1f0cfcf24754af8e8982f04952a | 2026-12-29 23:18 | 2026-12-29 23:25 | マージ済み | [#11299](https://github.com/aknkakykhk-maker/monhero/pull/11299) | 待機分の数え方も修正済み。送信終了・自動取り込みなし。クロードが中身を確認して main に入れた(09ca5507)。 |
 | success-meal-185 | コーデックス24 | claude/codex-success-meal-stuck | 9b9dc6db9d85821bb193b29334ee12773be86375 | 2026-12-29 23:50 | 2026-12-30 00:15 | マージ済み | [#11300](https://github.com/aknkakykhk-maker/monhero/pull/11300) | 全件成功、点検OK、マージ済み・本番確認中 main 61690a2cc261790f83f61f5b137d62528b4dc4a2 |
+| codex-1229-5 | コーデックス保存 | claude/codex-bq-slots-20261229 | f1c7ad60c635d7bebb0a1140e26a532d94d9b94a | 2026-12-29 14:38 | 2026-12-30 00:37 | 準備済み | [#11292](https://github.com/aknkakykhk-maker/monhero/pull/11292) | 送信前。現在のPRの先端 5ec6b3de2476ac042881a685000f8764040f973f。公開後の保存名と引き継ぎを照合。自動検査が終わったら窓口の点検待ち |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
