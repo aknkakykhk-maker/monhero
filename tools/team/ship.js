@@ -141,20 +141,29 @@ function turnReceipt(branch, sha, read = fs.readFileSync) {
 }
 
 const ciTurn = require('./ci-turn');
-function push(branch, confirmTurn, urgent) {
+function push(branch, confirmTurn, urgent, slug, pr) {
   let last = '';
   confirmTurn();
   // 検査が使う台が18台に収まるまで待つ(2台は公開のために空ける・ci-turn.js)
   const me = { ref: branch, sha: localHead(branch), kind: urgent ? '急ぎ' : 'ふつう', why: urgent };
-  try { ciTurn.wait(me); } catch (e) { stop(e.message); }
+  if (pr?.head.sha === me.sha) return false; // 同じ版で承認だけ取り直す時は、印を動かさない
+  let wide;
+  try { wide = ciTurn.wait({ ...me, checks: ciTurn.planned() }); } catch (e) { stop(e.message); }
   let sent = false;
-  try { send(); sent = true; } finally { if (!sent) ciTurn.release(me); }
+  try { send(); sent = true; return wide; } finally { if (!sent) ciTurn.release(me); }
   function send() {
     for (let i = 0; i < 5; i++) {
       if (i) { say(`  送り直し ${i} 回目(${2 ** i} 秒待ち)`); sleep(2 ** i); }
       confirmTurn();
+      if (localHead(branch) !== me.sha) stop('検査の順番待ちの間に手元の版が変わりました');
+      if (pr) {
+        try { ciTurn.markPr(slug, pr, branch, wide); } catch (e) { stop(e.message); }
+      }
       const r = run('git', ['push', '-u', 'origin', branch], { timeout: 180000 });
-      if (r.ok) return;
+      if (r.ok) {
+        if (pr) pr.head.sha = me.sha; // このあと追跡表などを送るときの照合元
+        return;
+      }
       last = r.timedOut ? '時間切れ(180秒)' : tail(r.err, 4);
       // main が進んだ・枝が食い違う のは送り直しても同じ
       if (/non-fast-forward|fetch first|rejected/.test(r.err)) stop(`送れません(枝が origin と食い違っています)。\n${last}\n→ git pull --rebase origin ${branch} か、枝を作り直してからもう一度`);
@@ -291,14 +300,14 @@ function main() {
 
   perfNote();
   const urgent = o.val['--urgent'];
-  say(`② 送る(${branch})`); push(branch, confirmTurn, urgent);
+  say(`② 送る(${branch})`); const wide = push(branch, confirmTurn, urgent, slug, pr);
 
   // PR(開いている物があれば使う)
   if (!pr) {
     let body = o.val['--body-file'] ? fs.readFileSync(path.resolve(ROOT, o.val['--body-file']), 'utf8') : git('log', '--reverse', '--format=- %s', 'origin/main..HEAD').out.split('\n').filter(l => !/^- origin\/main を取り込む/.test(l)).slice(0, 20).join('\n');
     if (needKensa || postKensa) body += `\n\n${gateText}`;
     confirmTurn();
-    const c = gh([`repos/${slug}/pulls`, '-f', `title=${o.title}`, '-f', `head=${branch}`, '-f', 'base=main', '-f', `body=${body}`]);
+    const c = gh([`repos/${slug}/pulls`, '-f', `title=${o.title}`, '-f', `head=${branch}`, '-f', 'base=main', '-f', `body=${ciTurn.marked(body, wide)}`]);
     if (!c.ok || !c.json || !c.json.number) stop(`PR を作れません。\n${tail(c.text, 6)}`);
     pr = c.json;
     say(`③ PR #${pr.number} を作りました。merge-turn.js link で自分の行に記録してください`);
@@ -319,7 +328,7 @@ function main() {
     if (dirtyFiles('tools/team/requests.json').length) {
       if (!git('add', '--', 'tools/team/requests.json').ok ||
           !git('commit', '-m', `追跡表: ${o.val['--done'].replace(/,/g, '・')} 完了(#${n})`).ok) stop('追跡表をコミットできません');
-      push(branch, confirmTurn, urgent);
+      push(branch, confirmTurn, urgent, slug, pr);
       say(`  追跡表: ${o.val['--done']} → 完了(#${n})`);
     }
   }
@@ -347,7 +356,7 @@ function main() {
       const after = gate.judge({});
       if (needKensa || after.mergeNeed)
         stop('取り込み後の版でミハリの確認が必要です。ship --no-merge で更新し、再確認を頼んでください。');
-      push(branch, confirmTurn, urgent);
+      push(branch, confirmTurn, urgent, slug, pr);
       if (after.postNeed) { postKensa = true; gateText = gate.format(after); }
       continue;
     }
@@ -407,7 +416,8 @@ function readGitHub(url) {
 }
 function held(pr) {
   const hold = /【保留|【β公開の日にマージ】|マージ(?:しない|禁止|を止め|を保留)|\bdo not merge\b/i;
-  return pr.draft || hold.test(pr.title || '') || hold.test(pr.body || '');
+  return pr.draft || /【[^【】]*マージ保留】|連絡待ち/.test(pr.title || '') ||
+    hold.test(pr.title || '') || hold.test(pr.body || '');
 }
 // 先行の1本だけ照合。自分自身・別の枝への差し替え・保留・失敗・取り下げは窓口に戻す。
 // main に入ったことが分かっても、検査の成功が確認できなければ次を送らない。
