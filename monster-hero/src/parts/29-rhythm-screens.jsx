@@ -146,6 +146,8 @@ const RHYTHM_SOLO_GALLERY_CSS=`[data-rhythm-song-select]:has(>style[data-rhythm-
 [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots] [data-rhythm-lyric-card]{
   border:1px solid #9982d7;border-radius:8px;padding:0 6px;color:#fff;white-space:nowrap;
 }
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]:has([data-rhythm-lyric-card]) [data-rhythm-listen-diff] small{font-size:10px;letter-spacing:-.04em;white-space:nowrap}
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]:has([data-rhythm-lyric-card]) :is([data-rhythm-listen-diff="NORMAL"],[data-rhythm-listen-diff="EXPERT"],[data-rhythm-listen-diff="MASTER"]){flex-grow:1.35}
 @container (max-width:710px) {
  [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots]:has([data-rhythm-lyric-card]){justify-content:center}
  [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots]:has([data-rhythm-lyric-card]) p{display:none}
@@ -164,7 +166,6 @@ const RHYTHM_SOLO_GALLERY_CSS=`[data-rhythm-song-select]:has(>style[data-rhythm-
 @container (orientation:landscape) and (min-width:540px) and (max-width:690px) {
  [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]:has([data-rhythm-lyric-card]){grid-template-columns:42% 56%;column-gap:2%}
  [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]:has([data-rhythm-lyric-card]) [data-rhythm-listen-diffs]{display:flex;flex-wrap:wrap}
- [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]:has([data-rhythm-lyric-card]) [data-rhythm-listen-diff] small{font-size:8px}
  [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]:has([data-rhythm-lyric-card]):has([data-rhythm-listen-diff="SINGULARITY"]) [data-rhythm-listen-panel]{margin-top:0;padding-top:0}
  [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]:has([data-rhythm-lyric-card]):has([data-rhythm-listen-diff="SINGULARITY"]) [data-rhythm-listen-panel]>p:first-child{display:none}
  [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]:has([data-rhythm-lyric-card])>div:last-child>b{font-size:13px;padding-block:3px}

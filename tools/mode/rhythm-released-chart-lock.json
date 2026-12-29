@@ -748,7 +748,9 @@
   "burning_flower/hell": "a4aa43390a435536",
   "sayonara_no_mae_ni/hell": "00ca16d3c68c1042",
   "kanon/hell": "c3e8de31fbce2b7c",
-  "kanon_short/hell": "9396fe1f4cec231b"
+  "hyouka/hell": "6bde9063b38dd6f3",
+  "kanon_short/hell": "9396fe1f4cec231b",
+  "hyouka_short/hell": "20f668c8b97282a9"
  },
  "history": [
   {
@@ -2020,6 +2022,14 @@
     "hyouka_short/hard",
     "hyouka_short/expert",
     "hyouka_short/master"
+   ]
+  },
+  {
+   "at": "2026-12-29 16:46",
+   "reason": "氷華の幻影の原曲と短縮版に解放譜面を追加",
+   "changed": [
+    "hyouka/hell",
+    "hyouka_short/hell"
    ]
   }
  ]
