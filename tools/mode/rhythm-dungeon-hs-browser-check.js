@@ -73,7 +73,12 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
     await RHYTHM_DUNGEON_STORE.update(() => ({ gear: g, loadout: { arm: 'seedband01', chest: 'seedplate1', charm: 'seedmua001' }, codex: { seen: { mochi_band: 5, suezo_lens: 2, ham_pouch: 3, tiger_claw: 1, mia_score: 1 } } }));
     await RHYTHM_DUNGEON_STORE.load();
   }, gearSeed);
-  check('保存は新しいキー mh_rhythm_dungeon_collection_v1', await page.evaluate(async () => { const c = await storeGet('mh_rhythm_dungeon_collection_v1', null); return !!c && c.seen.mochi_band === 5; }));
+  // ビートクエストの公開の印が真の版は、図鑑を共通の袋(mh_gear_common_book_v1・ダンジョンの物は d: 付き)に書き、前のキーには書かない。偽の版は前のキーのまま
+  const common = await page.evaluate(() => BEAT_QUEST_RELEASE === true);
+  const codexSaved = () => page.evaluate(async (on) => { const old = await storeGet('mh_rhythm_dungeon_collection_v1', null), book = await storeGet('mh_gear_common_book_v1', null), mark = await storeGet('mh_gear_common_migrated_v1', null);
+    const seen = on ? Object.fromEntries(Object.entries((book && book.seen) || {}).filter(([k]) => k.startsWith('d:')).map(([k, n]) => [k.slice(2), n])) : (old && old.seen) || {};
+    return { seen, place: on ? old === null && !!(mark && mark.v === 1) : book === null && mark === null }; }, common);
+  const saved1 = await codexSaved(); check(`図鑑の保存の場所は ${common ? '共通の袋 mh_gear_common_book_v1(前のキーには書かない)' : 'mh_rhythm_dungeon_collection_v1'}`, saved1.place && saved1.seen.mochi_band === 5, JSON.stringify(saved1));
   await click(page, '[data-rhythm-mode-dungeon]');
   await screenIs(page, 'entry');
   await click(page, '[data-rhythm-dungeon-gear-open]');
@@ -114,7 +119,7 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
     const cmp = await page.evaluate(() => [...document.querySelectorAll('[data-rhythm-dungeon-compare] p')].map((p) => p.innerText.replace(/\s+/g, ' ').trim()));
     check('比べ: いまの腕と比べて ▼ 最大ライフ・▲ 点数', cmp.some((t) => /いまの腕「頑丈な もち肌の腕輪」と比べて|いまの腕「もち肌の腕輪」と比べて/.test(t)) && cmp.includes('▼ 最大ライフ −20') && cmp.includes('▲ 点数 +2%'), JSON.stringify(cmp));
     await shot(page, 'hs3-gear-compare');
-    check('潜りを終えると拾った物が図鑑に足される(持ち込んだ物は数えない)', await page.evaluate(async () => { const c = await storeGet('mh_rhythm_dungeon_collection_v1', null); return c.seen.oboro_leaf === 1 && c.seen.mochi_band === 5; }));
+    check('潜りを終えると拾った物が図鑑に足される(持ち込んだ物は数えない)', await codexSaved().then((x) => x.place && x.seen.oboro_leaf === 1 && x.seen.mochi_band === 5));
     // 拾った画面(伝説・刻印2つ)
     await page.evaluate(async () => {
       const it = { uid: 'hsfoundL01', base: 'guard_crown', rarity: 'L', affixes: [{ k: 'curse', v: 25 }, { k: 'boss', v: 12 }], plus: 0, floor: 10, isNew: true };

@@ -216,10 +216,16 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     check('⑨ 共通の装備・ランキングの控え・見る印・ダンジョンのキーは残る', reset.kept.length === reset.keepN, reset.kept.join(' '));
     // 「最初からやり直す」のボタンと確かめの窓。上に残った窓は閉じてから、いちばん手前に描く
     await page.evaluate(() => { document.querySelectorAll('[data-beat-quest-pick]').forEach((x) => { const d = x.closest('[role="dialog"]') || x.parentElement; if (d) d.style.display = 'none'; }); const d = document.createElement('div'); d.id = 'dbgshot'; d.style.cssText = 'position:fixed;inset:0;z-index:70000;background:#0f172a;padding:16px;overflow:auto'; document.body.appendChild(d); ReactDOM.createRoot(d).render(React.createElement(BeatQuestResetButton)); });
+    // 公開の印が真の版では、見る印が残っている端末にも出さない。偽の版(公開前・公開を取り消した後)では、押した時の動きまで見る
+    if (await page.evaluate(() => BEAT_QUEST_RELEASE === true)) {
+      await page.waitForTimeout(1500); const seen = await page.evaluate(() => ({ mark: localStorage.getItem('mh_beat_quest_preview_proto'), host: !!document.getElementById('dbgshot'), n: document.querySelectorAll('[data-beat-quest-reset]').length }));
+      check('⑨ 公開した版では、見る印が残っていても「最初からやり直す」のボタンがどこにも無い', seen.mark === '1' && seen.host && seen.n === 0, JSON.stringify(seen));
+    } else {
     await page.waitForSelector('[data-beat-quest-reset]'); await shot(page, '7-debug');
     const stay = await page.evaluate(async () => { localStorage.setItem('mh_beat_quest_open_ui_v2', '{"x":1}'); const wait = () => new Promise((r) => setTimeout(r, 300)); document.querySelector('[data-beat-quest-reset]').click(); await wait(); const t = (document.querySelector('[data-beat-quest-reset-ask]') || { innerText: '' }).innerText.replace(/\s+/g, ''); return { t }; });
     check('⑨ 押すと確かめの窓が開き、何が消えて何が消えないかを言う', /ビートクエストだけを最初からにします/.test(stay.t) && /モンヒロビートの記録や、ほかの遊びのデータは消えません/.test(stay.t), stay.t); await shot(page, '7-debug-confirm');
     check('⑨ 「やめる」なら消さない', await page.evaluate(async () => { document.querySelector('[data-beat-quest-reset-no]').click(); await new Promise((r) => setTimeout(r, 300)); const ok = !document.querySelector('[data-beat-quest-reset-ask]') && localStorage.getItem('mh_beat_quest_open_ui_v2') === '{"x":1}'; localStorage.removeItem('mh_beat_quest_open_ui_v2'); return ok; }));
+    }
     // ①' 第0章は始まりに挟まず、第1・6・9話を初めて終えた後の回想で見せる(2026-12-24)
     const gate = await page.evaluate(() => ({ pre: beatQuestStoryIdOf(1, 'pre'), no: [1, 2, 6, 9, 10].map((n) => beatQuestPrologueNo(`bq_ch1_ep${n}_prologue`)), first: beatQuestLiveStoryOf('bq_ch1_ep1_pre').script.some((l) => /^第0章/.test(l.fxText || '')) }));
     check("①' 始まりは前半(bq_ch1_ep1_pre)だけ・第0章は第1・6・9話の後", gate.pre === 'bq_ch1_ep1_pre' && gate.first === false && gate.no.join() === '1,0,6,9,0', JSON.stringify(gate));
