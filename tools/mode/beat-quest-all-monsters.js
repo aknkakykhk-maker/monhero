@@ -46,7 +46,7 @@ function prepare(group, stage) {
   return state;
 }
 function play(initial, seq, seed, withWeapon = false) {
-  let swings = 0;
+  let swings = 0, armedDamage = 0;
   let st = { ...initial, run: { ...initial.run, seed } };
   const counts = initial.members.map(() => 0);
   while (!st.over && st.round <= 10) {
@@ -57,11 +57,14 @@ function play(initial, seq, seed, withWeapon = false) {
     const choices = withWeapon ? [m.techs[2], m.techs[k]].filter(Boolean) : [m.techs[k], m.techs[1 - k]];
     const id = choices.find(x => Q.beatQuestTechCost(m.wt[x]) <= m.guts);
     if (id && id === m.techs[2]) swings++;
+    const before = st.dealt;
     st = Q.beatQuestTurnApply(st, id ? perf : 0, id || Q.BEAT_QUEST_REST_ID);
+    // 斧を持つ仲間が出した合計。斧の合間の初期技も含め、応援役自身の一撃は除く。
+    if (withWeapon && m.techs[2]) armedDamage += st.dealt - before;
   }
   assert.equal(st.round, 11, "10ラウンド未満で終了");
   const hp = st.members.reduce((s,m) => s + Math.max(0,m.hp) / m.hpMax, 0) / st.members.length;
-  return { d: st.dealt, hp: hp * 100, swings };
+  return { d: st.dealt, hp: hp * 100, swings, armedDamage };
 }
 const mean = (list, key) => list.reduce((n,x) => n + x[key], 0) / list.length;
 const avg = list => ({ d: mean(list, 'd'), hp: mean(list, 'hp') });
@@ -87,7 +90,7 @@ function single(sp) {
 function axes(group, fallback) {
   const st = prepare(group, stage);
   const seq = st.members.map(m => {
-    if (m.sp === 'Melody') return String(fallback);
+    if (m.sp === 'Melody' || m.sp === 'Orihime') return String(fallback);
     assert(Q.BEAT_QUEST_ARM_CAN[m.sp].includes('axe'));
     const t = Q.beatQuestArmTech({ uid: 'axe' + m.sp, form: 'axe', tier: 1, rarity: 'N', plus: 0, dup: 0 }, m.sp);
     m.wt[t.id] = t;
@@ -95,9 +98,9 @@ function axes(group, fallback) {
     return group.length === 1 ? String(fallback) : '1';
   });
   const runs = Array.from({ length: 48 }, (_, i) => play(st, seq, 100 + i, true));
-  return { group, fallback, ...avg(runs), swings: mean(runs, 'swings') };
+  return { group, fallback, ...avg(runs), swings: mean(runs, 'swings'), armedDamage: mean(runs, 'armedDamage') };
 }
-const mixed = [['Golem'], ['Mitarashi'], ['Ham'], ['Golem','Mitarashi','Melody']]
+const mixed = [['Golem'], ['Mitarashi'], ['Ham'], ['Golem','Mitarashi','Melody'], ['Golem','Mitarashi','Orihime']]
   .flatMap(group => [0,1].map(i => axes(group, i)));
 if (process.argv.includes('--axes')) {
   console.log(JSON.stringify(mixed, null, 2));
