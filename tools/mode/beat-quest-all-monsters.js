@@ -1,0 +1,138 @@
+#!/usr/bin/env node
+// ビートクエストの初期技案を比べる。リポジトリの根で node tools/mode/beat-quest-all-monsters.js
+// ファイルへ書かず、保存・通信・画面を使わない。案の役割だけを測定用の別の環境へ渡す。
+'use strict';
+const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), assert = require('node:assert/strict');
+const { Q: base, setup, start, perfOf } = require('./beat-quest-arm-balance');
+const dir = path.resolve(__dirname, '../../docs/progress/beat-quest-codex-all-monsters-2026-12-29');
+const roster = require(path.join(dir, 'plan.js'));
+const read = file => fs.readFileSync(file, 'utf8');
+const roles = {};
+for (const [sp, m] of Object.entries(roster)) {
+  assert.equal(m.techs.length, 2);
+  m.techs.forEach((r, i) => { roles[sp + i] = r; });
+}
+// 共通測定器の定義までを再利用。武器の効果の表に比較用の行を足すだけで、技の処理と敵は本体のまま。
+const shared = read(path.join(__dirname, 'beat-quest-measure.js')).split('const fieldOf =')[0];
+const marker = 'const BEAT_QUEST_ARM_ROLES = Object.freeze({';
+const load = { ...vm, runInNewContext(code, ctx) {
+  assert(code.includes(marker), '武器の表を確認');
+  return vm.runInNewContext(code.replace(marker, marker + ' ...proposal,'), { ...ctx, proposal: roles });
+} };
+const Q = vm.runInNewContext(shared + '\nQ', { console, __dirname, require: id => id === 'vm' ? load : require(id) });
+const perf = perfOf(0.8);
+function prepare(group, stage) {
+  const set = setup(10, false, group);
+  set.equip.arms.items = [];
+  set.equip.armWield = {};
+  const state = start(stage, set);
+  state.foe.hp = state.foe.hpMax = Number.MAX_SAFE_INTEGER;
+  state.foe.el = 'none';
+  state.foe.quirks = [];
+  assert.equal(state.members.length, group.length);
+  for (const m of state.members) {
+    const plan = roster[m.sp];
+    assert.deepEqual([...m.techs].sort(), plan.techs.map(t => t.id).sort(), m.sp + "の初期技が変わりました");
+    assert(plan);
+    m.wt = {};
+    m.techs = plan.techs.map((r, i) => {
+      const form = m.sp + i;
+      const t = Q.beatQuestArmTech({ uid: form, form, tier: 1, rarity: 'N', plus: 0, dup: 0 }, m.sp);
+      assert(t && t.power === r.power && Q.beatQuestTechCost(t) === r.guts);
+      m.wt[t.id] = { ...t, name: r.name, rank: r.rank, kind: r.kind };
+      return t.id;
+    });
+  }
+  return state;
+}
+function play(initial, seq, seed) {
+  let st = { ...initial, run: { ...initial.run, seed } };
+  const counts = initial.members.map(() => 0);
+  while (!st.over && st.round <= 10) {
+    assert(st.log.length < 100);
+    const q = Q.beatQuestTurnNow(st);
+    if (q.who === 'foe') { st = Q.beatQuestTurnApply(st, perf, null); continue; }
+    const m = st.members[q.i], pattern = seq[q.i], k = Number(pattern[counts[q.i]++ % pattern.length]);
+    const id = [m.techs[k], m.techs[1 - k]].find(x => Q.beatQuestTechCost(m.wt[x]) <= m.guts);
+    st = Q.beatQuestTurnApply(st, id ? perf : 0, id || Q.BEAT_QUEST_REST_ID);
+  }
+  assert.equal(st.round, 11, "10ラウンド未満で終了");
+  const hp = st.members.reduce((s,m) => s + Math.max(0,m.hp) / m.hpMax, 0) / st.members.length;
+  return { d: st.dealt, hp: hp * 100, turns: st.round };
+}
+const mean = (list, key) => list.reduce((n,x) => n + x[key], 0) / list.length;
+const avg = list => ({ d: mean(list, 'd'), hp: mean(list, 'hp') });
+const byDamage = (a,b) => b.d - a.d || b.hp - a.hp;
+const order = ['0','1','01','10','011','100','001','110','1000','0111'];
+function trials(st, seq, count, offset) {
+  return avg(Array.from({length:count}, (_,i) => play(st, seq, offset + i)));
+}
+const all = Object.keys(roster);
+const list = all.filter(sp => !roster[sp].trial);
+assert.equal(list.length,28);
+assert.deepEqual(all.slice().sort(),Object.keys(base.BEAT_QUEST_ARM_CAN).sort());
+const stage = 5;
+function single(sp) {
+  const st = prepare([sp],stage);
+  const tests = order.map(p => ({ p, ...trials(st, [p], 12, 1) }));
+  const best = tests.sort(byDamage)[0];
+  const safe = tests.filter(x => x.d >= best.d * .85).sort((a,b) => b.hp-a.hp || byDamage(a,b))[0];
+  const run = p => trials(st,[p],48,100);
+  return { sp, ...run(best.p), p:best.p, safe:run(safe.p), safeP:safe.p, a:run('0'), b:run('1') };
+}
+const solo = all.map(single).sort(byDamage);
+const results = Object.fromEntries(solo.map(x => [x.sp,x]));
+const candidates = new Map();
+function add(group, why) {
+  const key = group.slice().sort().join('/');
+  if (new Set(group).size === 3 && !candidates.has(key))
+    candidates.set(key, {group,why});
+}
+const top = solo.slice(0,6).map(x=>x.sp);
+for (let i=0;i<top.length;i++) for (let j=i+1;j<top.length;j++)
+  for (const sp of all) add([top[i],top[j],sp],'火力上位の2体に1体');
+const has = (...keys) => all.filter(sp => roster[sp].techs.some(r => keys.some(k=>r[k])));
+for (const a of has('atkUp','teamGuts','heal','regen')) for (const b of has('defDown','atkDown','stagger'))
+  for (const c of top.slice(0,3)) add([a,b,c],'支援と弱体に主力');
+for (const a of has('perWeak','vsDefDown','spendWeak')) for (const b of has('defDown','atkDown'))
+  for (const c of top.slice(0,3)) add([a,b,c],'弱体から追撃');
+const cycle = ([a,b,c]) => [[a,b,c],[b,c,a],[c,a,b],[a,c,b],[c,b,a],[b,a,c]];
+function team({group,why}) {
+  const tests = [];
+  for (const g of cycle(group)) {
+    const st = prepare(g,stage);
+    const soloPlan = g.map(sp => results[sp].p);
+    const support = g.map((sp,i) => {
+      const j = roster[sp].techs.findIndex(r=>r.atkUp||r.teamGuts||r.defDown||r.atkDown||r.heal||r.regen);
+      if (j < 0) return soloPlan[i];
+      return String(j) + String(1-j).repeat((roster[sp].techs[j].turns || 1)-1);
+    });
+    for (const seq of (soloPlan.join() === support.join() ? [soloPlan] : [soloPlan,support])) {
+      tests.push({ group:g, why, seq, ...trials(st,seq,3,1) });
+    }
+  }
+  const x = tests.sort(byDamage)[0];
+  return { ...x, ...trials(prepare(x.group,stage),x.seq,12,100) };
+}
+const teams = [...candidates.values()].map(team).sort(byDamage);
+for (const x of teams.slice(0,40)) Object.assign(x, trials(prepare(x.group,stage),x.seq,48,100));
+teams.sort(byDamage);
+const control = ['Mocchi','Tiger','Suezo'];
+const ref = team({group:control,why:'体験版'});
+Object.assign(ref, trials(prepare(ref.group,stage),ref.seq,48,100));
+
+// 比較用の3体は型平均と中央値の母集団から外す。
+const sample = solo.filter(x => !roster[x.sp].trial);
+const mid = (sample[13].d + sample[14].d) / 2;
+const types = [...new Set(list.map(s => roster[s].type))].map(type => {
+  const group = sample.filter(x => roster[x.sp].type === type);
+  return { type, count: group.length, ...avg(group), safe: avg(group.map(x => x.safe)) };
+});
+for (const x of solo) {
+  x.name = roster[x.sp].name;
+  x.type = roster[x.sp].type;
+  x.mark = roster[x.sp].trial ? '比較用' : x.d > mid * 1.2 ? '強め' : x.d < mid * .9 ? '弱め' : '標準';
+}
+assert.equal(types.length, 6);
+assert(teams.length >= 10 && teams.length < all.length * (all.length - 1) * (all.length - 2) / 6);
+console.log(JSON.stringify({ types, solo, ref, top: teams.slice(0, 10), teams }, null, 2));
