@@ -140,7 +140,7 @@ async function xmasReadBookmark() {
 const xmasCuts = {
   2:[[79,100,'g01']],4:[[187,195,'g05']],5:[[362,380,'g02']],
   6:[[149,178,'g12'],[371,378,'g14']],7:[[203,203,'memory1'],[204,204,'memory4']],
-  11:[[20,31,'g03'],[272,279,'g08']],
+  11:[[13,31,'g03'],[272,279,'g08']],
   12:[[35,60,'g04a'],[61,61,'g04b'],[86,90,'g13'],[99,109,'g04a'],[110,118,'g04b'],[119,128,'g04c'],[129,132,'g04d'],[133,139,'g04e']],
   13:[[78,95,'g10']],14:[[38,43,'memory1'],[74,79,'memory2'],[97,100,'memory3'],[115,122,'g13'],[138,144,'g13'],[146,157,'memory4']]
 };
@@ -930,7 +930,8 @@ const xmasSpecialScore = {
   8:[[0,'silence'],[32,'original_home'],[59,'silence'],[105,'original_prep'],[117,'silence'],[216,'original_home'],[231,'silence'],[290,'melo_erfolg_piano'],[304,'silence']],
   9:[[0,'silence'],[125,'original_prep'],[151,'silence'],[211,'senjou_no_shippuu'],[240,'silence',1],[293,'original_battle'],[319,'silence'],[324,'close_to_your_heart_alt']],
   10:[[0,'silence'],[20,'original_battle'],[57,'silence'],[81,'senjou_no_shippuu'],[165,'silence',1],[195,'original_battle'],[212,'silence'],[275,'senjou_no_shippuu'],[290,'silence',1]],
-  11:[[0,'silence'],[100,'original_battle'],[165,'silence'],[202,'senjou_no_shippuu'],[235,'silence']],
+  // 光が弾けた。→ がんばれぇ！！ → 夜空に、光が広がった。→ 雪が降っている。
+  11:[[0,'silence'],[13,'hyouka_story1'],[235,'hyouka_story2'],[273,'hyouka_story3'],[306,'original_home']],
   12:[[0,'silence'],[62,'original_home'],[85,'silence'],[120,'close_to_your_heart_alt'],[205,'original_home'],[247,'silence']],
   13:[[0,'silence'],[11,'original_home'],[21,'silence'],[73,'original_home'],[107,'silence']],
   14:[[0,'original_home'],[31,'silence']]
@@ -955,6 +956,7 @@ const xmasSpecialAmbient = {
 };
 // 曲ごとの [大きさの上げ下げ dB, 特別編だけ飛ばす頭の無音 秒(ほかのお話では間を残すので、共通の BGM_HEAD_SKIP_SEC には入れない)]。曲の大きさを測り(ebur128)、どれも -20 LUFS にそろえる。特別編で使う曲は、必ずここにも足す。
 const xmasSpecialBgmTune = {
+  hyouka_story1:[-6], hyouka_story2:[-6,0,{end:134.65,fade:.04}], hyouka_story3:[-6,0,{end:56.77,fade:.04}],
   original_title:[-4.1], original_home:[-1.7], original_home_2:[-6], original_prep:[-5.5], original_market:[-1.6],
   original_battle:[-2.7], original_boss:[-2.7,.33], ichika_boss:[-5.8], senjou_no_shippuu:[-5.6],
   original_fusion:[-.6], original_profile:[-.6], close_to_your_heart_alt:[-5.6],
@@ -1058,7 +1060,7 @@ function useXmasSpecialSound(reading,se,chapter,i,onSpecialBgm) {
   const swell=reading && xmasSpecialCueAt(xmasSpecialSwell[episode],i)[1] || 0, tune=xmasSpecialBgmTune[bgm];
   React.useLayoutEffect(()=>{ Audio_.setBgmScene(swell && tune?{...xmasSpecialBgmTune,[bgm]:[tune[0]+swell,...tune.slice(1)]}:xmasSpecialBgmTune); },[bgm,swell]);
   // 次に鳴る曲は先に読んでおき、替わる段落で待たせない。
-  useEffect(()=>{ if (next) Audio_.preloadBGM(next); },[next]);
+  useEffect(()=>{ if (next?.startsWith('hyouka_story')) void Audio_.primeBGM(next); else if (next) Audio_.preloadBGM(next); },[next]);
   // 曲の下では、場所の音を曲より小さくする。
   useEffect(()=>{ Audio_.setAmbientUnder(bgm==='silence'?null:tune?.[2]?.under || xmasSpecialUnderDb); },[bgm]);
   useEffect(()=>()=>{ Audio_.setAmbientUnder(null); void Audio_.nvAmbient('none'); },[]);

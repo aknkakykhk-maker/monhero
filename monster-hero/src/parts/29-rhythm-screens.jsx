@@ -143,12 +143,25 @@ const RHYTHM_SOLO_GALLERY_CSS=`[data-rhythm-song-select]:has(>style[data-rhythm-
  [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]{grid-template-columns:minmax(0,370px) minmax(0,390px);column-gap:10px;}
 }
 
+[data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots] [data-rhythm-lyric-card]{
+  border:1px solid #9982d7;border-radius:8px;padding:0 6px;color:#fff;white-space:nowrap;
+}
+@container (max-width:710px) {
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots]:has([data-rhythm-lyric-card]){justify-content:center}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-dots]:has([data-rhythm-lyric-card]) p{display:none}
+}
 @container (max-width:350px) {
  [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]>div:last-child{padding-inline:9px;}
  [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diffs]{gap:1px;}
 }
 @container (min-width:540px) and (max-width:690px) and (orientation:landscape){
  [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-listen-diffs]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+@container (min-width:540px) and (max-width:690px) and (orientation:landscape) {
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]:has([data-rhythm-lyric-card]){grid-template-columns:42% 56%;column-gap:2%;}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]:has([data-rhythm-lyric-card]) [data-rhythm-listen-diffs]{grid-template-columns:repeat(5,minmax(0,1fr))}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]:has([data-rhythm-lyric-card])>div:last-child{padding-inline:6px}
+ [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]:has([data-rhythm-lyric-card])>div:last-child>b{font-size:13px}
 }
 @media (orientation:portrait){
  [data-mh-view-rotation="true"] [data-rhythm-song-select]:has(>style[data-rhythm-solo-gallery-skin]) [data-rhythm-song-art-modal]{grid-template-columns:minmax(0,370px) minmax(0,390px);column-gap:10px;}
@@ -2751,14 +2764,14 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
         const pages=[{src:artSrc,alt:`${rhythmSongFullName(song)}のジャケット`},...lyrics.map((src,i)=>({src,alt:`${rhythmSongFullName(song)}の歌詞カード${lyrics.length>1?` ${i+1}`:''}`,lyric:true}))];
         return <div data-rhythm-song-art-pages onClick={e=>e.stopPropagation()} className="flex w-full max-w-[92%] shrink-0 flex-col items-center [--mh-art-page-h:var(--mh-art-page-h-p)] landscape:max-w-[55%] landscape:[--mh-art-page-h:88cqh]">
           <div ref={artPagesRef} data-rhythm-song-art-pager
-            onScroll={e=>{const el=e.currentTarget;const i=Math.round(el.scrollLeft/Math.max(1,el.clientWidth));if(!loadLyrics&&el.scrollLeft>0)setLoadLyrics(true);if(i!==artPage)setArtPage(i);}}
+            onScroll={e=>{const el=e.currentTarget;const i=Math.round(el.scrollLeft/Math.max(1,el.clientWidth));if(loadLyrics!==(el.scrollLeft>0))setLoadLyrics(el.scrollLeft>0);if(i!==artPage)setArtPage(i);}}
             className="flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain"
             style={{scrollbarWidth:'none',WebkitOverflowScrolling:'touch',overflowY:'hidden',touchAction:'pan-x',overscrollBehavior:'contain'}}>
             {pages.map((page,i)=><div key={page.src} data-rhythm-song-art-page={page.lyric?'lyric':'art'}
               className="flex w-full shrink-0 snap-center items-center justify-center">
               {page.lyric
-                ?<button type="button" data-rhythm-song-lyric-open onFocus={()=>setLoadLyrics(true)} onClick={()=>setLyricFull(page.src)} aria-label={`${page.alt}を大きく見る`} className="relative">
-                  <img src={loadLyrics||typeof onListen!=='function'?page.src:undefined} alt={page.alt} className="max-h-[var(--mh-art-page-h)] min-h-[120px] w-auto max-w-full rounded-2xl border border-white/25 object-contain"/>
+                ?<button type="button" data-rhythm-song-lyric-open onClick={()=>setLyricFull(page.src)} aria-label={`${page.alt}を大きく見る`} className="relative">
+                  <img src={loadLyrics?page.src:undefined} alt={page.alt} className="max-h-[var(--mh-art-page-h)] min-h-[120px] w-auto max-w-full rounded-2xl border border-white/25 object-contain"/>
                   <span className="absolute bottom-2 right-2 rounded-full bg-black/70 px-2 py-1 text-[11px] font-black text-white">🔍 大きく見る</span>
                 </button>
                 :<button type="button" data-rhythm-song-art-open onClick={()=>setLyricFull(page.src)} aria-label={`${page.alt}を大きく見る`} className="relative" style={{cursor:'zoom-in'}}>
@@ -2780,6 +2793,8 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
           <div className="flex items-center gap-1.5">
             <button type="button" data-rhythm-song-art-prev disabled={cur<=0} onClick={()=>goArtPage(cur-1)} aria-label="前のページ"
               className="min-h-[40px] min-w-[40px] rounded-xl bg-white/10 text-xs font-black text-white disabled:opacity-30">◀</button>
+            <button type="button" data-rhythm-lyric-card onClick={()=>setLyricFull(lyrics[Math.max(0,cur-1)])}
+              className="min-h-[44px] rounded-xl border border-white/25 bg-white/10 px-2 text-[11px] font-black text-white">歌詞カード</button>
             {pages.map((page,i)=><button key={page.src} type="button" onClick={()=>goArtPage(i)} aria-label={`${i+1}ページ目(${page.lyric?'歌詞カード':'ジャケット'})`} aria-current={i===cur?'true':undefined}
               className={`min-h-[40px] px-1 text-sm leading-none ${i===cur?'text-white':'text-white/40'}`}>{i===cur?'●':'○'}</button>)}
             <button type="button" data-rhythm-song-art-next disabled={cur>=pages.length-1} onClick={()=>goArtPage(cur+1)} aria-label="次のページ"

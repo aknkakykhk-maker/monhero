@@ -40,6 +40,21 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: '2026-12-29 15:42', type:'content', group:'rhythm', status:'new',
+    title: 'モンヒロビートに新曲「氷華の幻影」を追加しました',
+    image: 'images/song-art/hyouka.jpg?v=f7c01820b529',
+    items: [
+      '「氷華の幻影 ～Bouquet of Resolve～」の原曲（5分11秒）と short ver.（1分52秒）を、ビートP500でまとめて買えます。',
+      '曲選びでジャケットを押し、「歌詞カード」を開いてみてください。2本の指で広げると、細かな文字も大きく読めます。',
+      'クリスマス特別編「光の輪に花が咲くまで」の第11話でも、挿入歌として流れます。',
+      '【原曲】レベルは EASY Lv.8 ／ NORMAL Lv.9 ／ HARD Lv.15 ／ EXPERT Lv.23 ／ MASTER Lv.31 です。',
+      '【原曲】ノーツ数は 523 ／ 604 ／ 820 ／ 980 ／ 1120 です。',
+      '【short ver.】レベルは EASY Lv.8 ／ NORMAL Lv.10 ／ HARD Lv.14 ／ EXPERT Lv.22 ／ MASTER Lv.30 です。',
+      '【short ver.】ノーツ数は 192 ／ 224 ／ 298 ／ 353 ／ 407 です。',
+    ],
+    assistantNotice: { id:'update_notice_hyouka_v1', type:'content' },
+  },
+  {
     date: '2026-12-28 22:16', seenAliases:['update-kumvw1'], type:'update', group:'other', status:'new', helpId:'casebook',
     title: 'モンヒロ事件簿の、あるエンディングの演出をよくしました',
     items: [
