@@ -368,8 +368,9 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
       const pm2 = await pops();
       check('使うとカットインとポップアップが出る', pm2.some(t => /EX おねがい♪メロディボックス！/.test(t)), pm2.slice(-6).join(' / '));
       await page.evaluate(() => document.querySelector('[data-battle-log-open], button[aria-label="ログ"]')?.click());
-      await page.waitForTimeout(400);
-      check('使った個数と効き目がログに残る', /クッキー\d+個を配った/.test(await bodyText()));
+      for (let i = 0; i < 40 && !/クッキー\d+個を配った/.test(await bodyText()); i++) await page.waitForTimeout(200); // 決まった0.4秒ではなく、ログの窓が描かれるまで待つ(混んだ台でだけ赤になっていた)
+      const logText = await bodyText();
+      check('使った個数と効き目がログに残る', /クッキー\d+個を配った/.test(logText), logText.slice(-200));
       await page.evaluate(() => [...document.querySelectorAll('button')].find(x => x.offsetParent && /^(閉じる|×)$/.test(x.textContent.trim()))?.click());
       await page.waitForTimeout(400);
       check('使うとクッキーは0個に戻り、札が消える', !/🍪\d+\/10/.test(await stackText()));

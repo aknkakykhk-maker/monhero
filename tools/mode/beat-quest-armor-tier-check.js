@@ -14,7 +14,7 @@ const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i + 1); asse
 const clone = (v) => JSON.parse(JSON.stringify(v));
 const src = (dir, p) => fs.readFileSync(path.join(dir, 'monster-hero', p), 'utf8');
 const part = (dir, p) => src(dir, 'src/parts/' + p + '.jsx');
-const KEY = { gear: 'mh_beat_quest_bag_v2', loadout:'mh_beat_quest_bag_loadout_v2', codex:'mh_beat_quest_bag_book_v2', meta:'mh_beat_quest_bag_armor_v2', rank:'mh_beat_quest_rank_v1',
+const KEY = { gear: 'mh_beat_quest_open_bag_v2', loadout:'mh_beat_quest_open_bag_loadout_v2', codex:'mh_beat_quest_open_bag_book_v2', meta:'mh_beat_quest_open_bag_armor_v2', rank:'mh_beat_quest_rank_v1',
   common:'mh_gear_common_v1', mark:'mh_gear_common_migrated_v1', dBest:'mh_rhythm_dungeon_best_v1' };
 const oldQuest = [
   { uid:'g_old_guard', base:'heavy_shield', from:'quest', rarity:'R', plus:10, star:3, lock:true, lb:true, insc:[{ id:'guard', v:15 }, { id:'hp', v:30 }] },
@@ -96,7 +96,7 @@ const same = (a,b,m) => assert.deepEqual(clone(a),clone(b),m);
   console.log('OK 旧品の装備データ・名前・固定値・効果は据え置き',sides);
   { // 案A(12/27): 装備ランクつきの品は、公開の印が入った時と「ビートクエストを試す」を入れた端末だけに落ちる。Ⅰ〜Ⅴは社長の決めた名前(r1226-310)
     const p=box(ROOT,{preview:true}); await p.BEAT_QUEST_STORE.load(); assert.equal(p.beatQuestArmorNewDropsOn(),true);
-    const off=box(ROOT); await off.BEAT_QUEST_STORE.load(); assert.equal(off.beatQuestArmorNewDropsOn(),false,'ふつうの端末には渡さない');
+    const off=box(ROOT); await off.BEAT_QUEST_STORE.load(); assert.equal(off.beatQuestArmorNewDropsOn(),true,'公開した後は、どの端末にも渡す');
     const ids=Object.keys(Q.BEAT_QUEST_GEAR_NAMES); assert.equal(ids.length,22);
     for(const id of ids){ const l=Q.BEAT_QUEST_GEAR_NAMES[id].split('|'); assert.equal(l.length,5,id); l.forEach((n,i)=>assert.equal(Q.beatQuestItemName({uid:'bqa-n',from:'quest',base:id,armorTier:i+1,rarity:'N'}),n)); }
     for(const [id,n] of [['stone_pendant','ひびき石の胸飾り'],['cursed_mask','楽団の呪い仮面'],['gamble_ring','興行師の賭け指輪'],['plain_sword','見習い兵の腕章'],['mu_horn','ムーの角笛']]) assert.equal(Q.beatQuestItemName({uid:'g_x',from:'quest',base:id,rarity:'N'}),n);

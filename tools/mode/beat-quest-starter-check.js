@@ -32,7 +32,7 @@ const elOf = (sp) => Z.BEAT_QUEST_SPECIES[sp].el;
 const C = Z.beatQuestStarterChoices();
 ok('選べる子は武器を持てる31種(2026-12-19 フロリエルを足した)', C.length === 31 && same([...C].sort(), [...Z.beatQuestWeaponSpecies()].filter((sp) => Z.BEAT_QUEST_SPECIES[sp]).sort()), C.length);
 ok('ジャック(武器が無い)は選べない', !C.includes('Jack'));
-ok('新しいキーの名前', Z.BEAT_QUEST_STARTER_KEY === 'mh_beat_quest_starter_v2');
+ok('新しいキーの名前', Z.BEAT_QUEST_STARTER_KEY === 'mh_beat_quest_open_starter_v2');
 
 { const S = Z.BEAT_QUEST_SPECIES, T = Z.BEAT_QUEST_STARTER_TRAIT, top = (k) => ['Mocchi', 'Tiger', 'Suezo'].sort((x, y) => S[y][k] - S[x][k])[0];
   ok('選ぶ画面の1行の特徴が、強さの並びと合う', same(Object.keys(T).sort(), ['Mocchi', 'Suezo', 'Tiger']) && top('hp') === 'Mocchi' && /ライフ/.test(T.Mocchi) && top('atk') === 'Tiger' && top('spd') === 'Tiger' && /攻撃が強く.*速い/.test(T.Tiger)); }
@@ -104,15 +104,17 @@ ok('戦いに出る隊: 相棒だけ → 2体 → 3体(そろったら隊その�
 const allKeys = new Set();
 for (const f of fs.readdirSync(path.join(ROOT, P)).filter((f) => f.endsWith('.jsx'))) for (const m of read(P + f).matchAll(/'(mh_beat_quest_[a-z0-9_]+)'/g)) allKeys.add(m[1]);
 // 12/17 全員1から: 前の _v1(装備の4つ)は読まない・消さない(ダンジョンの共通の装備へ写す元として残す)
-const KEEP = ['mh_beat_quest_play_v1', 'mh_beat_quest_wield_see_v1', 'mh_beat_quest_train_daily_v1', 'mh_beat_quest_train_intro_v1', 'mh_beat_quest_rank_v1', 'mh_beat_quest_preview_proto', 'mh_beat_quest_gear_v1', 'mh_beat_quest_loadout_v1', 'mh_beat_quest_gear_book_v1', 'mh_beat_quest_mats_v1', 'mh_beat_quest_volume_v1']; // 最後は専用の音量(12/28)。遊んだ中身ではなく設定なので、始めからにしても残す
-const NEW_EQUIP_KEY = 'mh_beat_quest_story_equip_v1';
+const KEEP = ['mh_beat_quest_play_v1', 'mh_beat_quest_wield_see_v1', 'mh_beat_quest_open_train_daily_v1', 'mh_beat_quest_open_train_intro_v1', 'mh_beat_quest_rank_v1', 'mh_beat_quest_preview_proto', 'mh_beat_quest_gear_v1', 'mh_beat_quest_loadout_v1', 'mh_beat_quest_gear_book_v1', 'mh_beat_quest_mats_v1', 'mh_beat_quest_volume_v1', 'mh_beat_quest_tried_drop_v1']; // 専用の音量(12/28)は、遊んだ中身ではなく設定なので、始めからにしても残す。最後は公開前の記録を捨て終えた印(12/29)
+const NEW_EQUIP_KEY = 'mh_beat_quest_open_story_equip_v1';
 // 12/24 武器と技の作り直し: 新しい武器と持ち方のキー2つ(39-beat-quest-arm.jsx)と、合体技の覚え書き1つ(39-beat-quest-combo.jsx)
-const NEW_ARM_KEYS = ['mh_beat_quest_weapons_v3', 'mh_beat_quest_wield_v3', 'mh_beat_quest_combo_v1', 'mh_beat_quest_farm_v1'], RESUME_KEY = 'mh_beat_quest_resume_v1', USUAL_KEY = 'mh_beat_quest_tech_rate_v1', GUIDE_KEY = 'mh_beat_quest_guide_v1'; // 途中で閉じた話の続き・案内をやめた印(12/27)・技ごとのいつもの成績(12/28)
+const NEW_ARM_KEYS = ['mh_beat_quest_open_weapons_v3', 'mh_beat_quest_open_wield_v3', 'mh_beat_quest_open_combo_v1', 'mh_beat_quest_open_farm_v1'], RESUME_KEY = 'mh_beat_quest_open_resume_v1', USUAL_KEY = 'mh_beat_quest_open_tech_rate_v1', GUIDE_KEY = 'mh_beat_quest_open_guide_v1'; // 途中で閉じた話の続き・案内をやめた印(12/27)・技ごとのいつもの成績(12/28)
 // 12/18 酒場(#10160 の引き取り): 酒場の名簿と入れ替えの印も _v2 なので、ほかの進みと一緒に消す
-const EXPECT_RESET = ['party','best','story','tutorial','starter','weapons','wield','wield_sub','bag','bag_loadout','bag_book','bag_armor','ui','weekly','tx','tavern','tavern_tx'].map((s) => 'mh_beat_quest_' + s + '_v2').concat(NEW_EQUIP_KEY, NEW_ARM_KEYS, RESUME_KEY, USUAL_KEY, GUIDE_KEY);
+const PRE = NEW_EQUIP_KEY.replace(/story_equip_v1$/, ''); // 公開の後は mh_beat_quest_open_(kokai.py が替える)
+const EXPECT_RESET = ['party','best','story','tutorial','starter','weapons','wield','wield_sub','bag','bag_loadout','bag_book','bag_armor','ui','weekly','tx','tavern','tavern_tx'].map((s) => PRE + s + '_v2').concat(NEW_EQUIP_KEY, NEW_ARM_KEYS, RESUME_KEY, USUAL_KEY, GUIDE_KEY);
 ok('手動で消す一覧は従来15個と酒場2個と新しい物語の付け方1個と新しい武器3個と話の続き1個といつもの成績1個と案内の印1個の完全一致(重複・余分・不足は不可)', same([...RESET].sort(), [...EXPECT_RESET].sort()), RESET.length);
 ok('今読んでいる _v2 と新しい物語の付け方と新しい武器3個と話の続きといつもの成績と案内の印だけ・旧版の _v1 は消さない', RESET.every((k) => /_v2$/.test(k) || k === NEW_EQUIP_KEY || k === RESUME_KEY || k === USUAL_KEY || k === GUIDE_KEY || NEW_ARM_KEYS.includes(k)), RESET.filter((k) => !/_v2$/.test(k) && k !== NEW_EQUIP_KEY && k !== RESUME_KEY && k !== USUAL_KEY && k !== GUIDE_KEY && !NEW_ARM_KEYS.includes(k)).join(' '));
-ok('初期化のキーと順序が整理前の25件と完全に一致する', require('crypto').createHash('sha256').update(JSON.stringify(RESET)).digest('hex') === 'a1bebad935b6aea180dc820e1dddd5ed73827a775d24ec2c12fe11ee065e2c6b');
+// 整理前の並びは公開前の名前で控えてある。公開で変わるのは、頭に付く open_ だけ(PRE)
+ok('初期化のキーと順序が整理前の25件と完全に一致する', require('crypto').createHash('sha256').update(JSON.stringify(RESET.map((k) => (k.startsWith(PRE) ? 'mh_beat_' + 'quest_' + k.slice(PRE.length) : k)))).digest('hex') === 'a1bebad935b6aea180dc820e1dddd5ed73827a775d24ec2c12fe11ee065e2c6b');
 ok('消すのはビートクエストだけのキー(mh_beat_quest_ で始まる)', RESET.every((k) => k.startsWith('mh_beat_quest_')));
 ok('共通の装備(mh_gear_common_*)・ランキングの控え・見る印は消さない', !RESET.some((k) => k.startsWith('mh_gear_common') || KEEP.includes(k)));
 ok('本編のマスモン(mh_masu_mons)・本編の保存は消さない(酒場を消しても本編の子はそのまま)', !RESET.some((k) => !k.startsWith('mh_beat_quest_')) && !/mh_masu_mons/.test(resetSrc.slice(0, resetSrc.indexOf('const beatQuestResetSave'))));

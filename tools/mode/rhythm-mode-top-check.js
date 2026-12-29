@@ -50,14 +50,22 @@ const SIZES = [['縦390(切り欠き)', 390, 844, 47, 34], ['縦375', 375, 667, 
       return document.querySelectorAll('[data-mode-v2-hero-visitors] [data-rhythm-beat-visitor]').length;
     }, n);
     const size = async ([, w, h, top, bottom]) => { await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top, topMax: top, bottom, bottomMax: bottom, left: 0, leftMax: 0, right: 0, rightMax: 0 } }); await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(450); };
+    // ビートクエストの石がある時は、1段増えるぶん道具の列が下へ送られる(社長 12/27 r1226-227 の「石で1段」。送れば見える形で OK)。
+    //   代わりに、石・4つの遊び方・ひとことが送らずに見える事と、いちばん下まで送れば道具の列が全部見える事を見る
     const measure = () => page.evaluate(() => {
+      const hubSeen = (M, body) => {
+        if (!M.querySelector('[data-rhythm-mode-hub]')) return { hub: false, first: [], dockEnd: 0 };
+        const sc = M.querySelector('[data-mode-v2-body]'), box = [sc, ...sc.querySelectorAll('*')].find((e) => e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY)) || sc;
+        const first = Object.entries({ ビートクエスト: '[data-rhythm-mode-hub-open]', フリーマッチ: '[data-rhythm-multi-free]', プライベート: '[data-rhythm-mode-private]', ダンジョン: '[data-rhythm-mode-dungeon]', ランキング: '[data-rhythm-mode-ranking]', ひとこと: '[data-rhythm-mode-assistant-line]' }).filter(([, q]) => { const e = M.querySelector(q), r = e && e.getBoundingClientRect(); return !r || !r.height || r.bottom > body.b + 1 || r.top < body.t - 1; }).map(([k]) => k);
+        const was = box.scrollTop; box.scrollTop = 1e6; const dockEnd = Math.round(M.querySelector('[data-mode-v2-dock]').getBoundingClientRect().bottom - body.b); box.scrollTop = was; return { hub: true, first, dockEnd };
+      };
       const M = document.querySelector('[data-rhythm-mode-select]'), h = M.querySelector(':scope>header'), q = (s) => M.querySelector(s), R = (e) => { if (!e || !e.getClientRects().length) return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
       const box = { 戻る: q('[data-rhythm-back]'), 題: q('.mhms-title'), モード選び: q('.mhbr-subtitle'), ランクの札: q('[data-player-rank-badge]'), ランクの棒: q('header [role=progressbar]'), 次のランクまで: q('[data-player-rank-strip]>small'), 周回の札: q('[data-rhythm-multi-quick-run]'), 向き: q('[data-rhythm-orientation-toggle]') };
       const on = Object.entries(box).map(([k, e]) => [k, R(e)]).filter(([, r]) => r), hit = [];
       for (let i = 0; i < on.length; i++) for (let j = i + 1; j < on.length; j++) { const [a, x] = on[i], [b, y] = on[j]; if (Math.min(x.r, y.r) - Math.max(x.l, y.l) > 1 && Math.min(x.b, y.b) - Math.max(x.t, y.t) > 1) hit.push(`${a}と${b}`); }
       const t = box.題, p = box.周回の札, card = R(q('[data-rhythm-mode-solo]')), body = R(q('[data-mode-v2-body]')), stage = R(q('.mhbr-stage')), line = R(q('.mhbr-entry-line')), dock = R(q('[data-mode-v2-dock]'));
       const face = [...M.querySelectorAll('[data-mode-v2-hero-visitors] [data-rhythm-beat-visitor]')].map(R).filter(Boolean);
-      return { head: Math.round(R(h).h), over: hit, titleCut: t.scrollWidth - t.clientWidth, pillCut: p ? Math.max(p.scrollWidth - p.clientWidth, p.scrollHeight - p.clientHeight) : 0, stage: Math.round(card.w - stage.w), line: Math.round(card.w - line.w), faces: face.length, faceOut: face.filter((r) => !(r.l >= stage.l - 1 && r.r <= stage.r + 1 && r.t >= stage.t - 1 && r.b <= stage.b + 1)).length, dockOut: Math.round(dock.b - body.b) };
+      return { head: Math.round(R(h).h), over: hit, titleCut: t.scrollWidth - t.clientWidth, pillCut: p ? Math.max(p.scrollWidth - p.clientWidth, p.scrollHeight - p.clientHeight) : 0, stage: Math.round(card.w - stage.w), line: Math.round(card.w - line.w), faces: face.length, faceOut: face.filter((r) => !(r.l >= stage.l - 1 && r.r <= stage.r + 1 && r.t >= stage.t - 1 && r.b <= stage.b + 1)).length, dockOut: Math.round(dock.b - body.b), ...hubSeen(M, body) };
     });
     const shot = async (n) => { if (!SHOT_DIR) return; fs.mkdirSync(SHOT_DIR, { recursive: true }); await page.screenshot({ path: path.join(SHOT_DIR, `${n}.png`) }); };
     for (const s of SIZES) {
@@ -75,7 +83,7 @@ const SIZES = [['縦390(切り欠き)', 390, 844, 47, 34], ['縦375', 375, 667, 
       await size(s); const bad = [];
       for (const n of [0, 1, 3]) {
         await pill(null); const seen = await practice(n); if (seen !== n) bad.push(`練習中 ${n}人のはずが、顔が ${seen}`); await page.waitForTimeout(150);
-        for (const run of [0, 1]) { await pill(PILLS[run][1]); const m = await measure(), at = `練習中${n}人${run ? '・周回中' : ''}`; await shot(`${s[1]}x${s[2]}-練習${n}-周回${run}`); if (m.stage > 6 || m.line > 6) bad.push(`${at}: 絵が札より ${m.stage}px 狭い`); if (m.faceOut) bad.push(`${at}: 顔が ${m.faceOut}つ、絵の外`); if (m.dockOut > 1) bad.push(`${at}: 道具の列が ${m.dockOut}px 隠れる`); if (m.over.length) bad.push(`${at}: ${m.over.join('・')}が重なる`); }
+        for (const run of [0, 1]) { await pill(PILLS[run][1]); const m = await measure(), at = `練習中${n}人${run ? '・周回中' : ''}`; await shot(`${s[1]}x${s[2]}-練習${n}-周回${run}`); if (m.stage > 6 || m.line > 6) bad.push(`${at}: 絵が札より ${m.stage}px 狭い`); if (m.faceOut) bad.push(`${at}: 顔が ${m.faceOut}つ、絵の外`); if (!m.hub && m.dockOut > 1) bad.push(`${at}: 道具の列が ${m.dockOut}px 隠れる`); if (m.dockEnd > 1) bad.push(`${at}: 下まで送っても、道具の列が ${m.dockEnd}px 隠れる`); if (m.first.length) bad.push(`${at}: ${m.first.join('・')}が、送らないと見えない`); if (m.over.length) bad.push(`${at}: ${m.over.join('・')}が重なる`); }
       }
       check(`${s[0]}: 練習中 0・1・3人 × 周回中 あり/なし で、顔は絵の中・道具の列まで見える`, !bad.length, bad.join(' / '));
     }

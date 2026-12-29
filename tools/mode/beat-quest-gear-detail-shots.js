@@ -23,13 +23,13 @@ const INIT = () => {
   put('mh_rhythm_dungeon_intro_seen_v1', true);
   localStorage.setItem('mh_beat_quest_preview_proto', '1');
   // 隊の Lv(サブの枠はレベルで開く・r1215-013): モッチー Lv25(3枠)・タイガー Lv1(0枠)・ピクシー Lv6(1枠)
-  if (!localStorage.getItem('mh_beat_quest_party_v2')) localStorage.setItem('mh_beat_quest_party_v2', JSON.stringify({ members: [{ sp: 'Mocchi', exp: 15040 }, { sp: 'Tiger', exp: 0 }, { sp: 'Pixie', exp: 618 }] }));
-  localStorage.setItem('mh_beat_quest_starter_v2', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); // 最初の相棒は選んだ端末(相棒を選ぶ流れは beat-quest-starter-flow-check.js)
+  if (!localStorage.getItem('mh_beat_quest_open_party_v2')) localStorage.setItem('mh_beat_quest_open_party_v2', JSON.stringify({ members: [{ sp: 'Mocchi', exp: 15040 }, { sp: 'Tiger', exp: 0 }, { sp: 'Pixie', exp: 618 }] }));
+  localStorage.setItem('mh_beat_quest_open_starter_v2', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); // 最初の相棒は選んだ端末(相棒を選ぶ流れは beat-quest-starter-flow-check.js)
   // 第1話はクリア済み(初めての人の流れ #10051 は入口を出さずに第1話へ入るので、装備の画面へ行けない)
   // 第4話までクリア済み(強化が開いた所・第1章の解放 #10175)
-  if (!localStorage.getItem('mh_beat_quest_story_v2')) localStorage.setItem('mh_beat_quest_story_v2', JSON.stringify({ v: 1, started: [1, 2, 3, 4], cleared: [1, 2, 3, 4] }));
-  // 遊び方の案内(mh_beat_quest_tutorial_v2)は全部見たことにする(止め絵に吹き出しを重ねない。案内そのものは beat-quest-tutorial-shots.js で撮る)
-  if (!localStorage.getItem('mh_beat_quest_tutorial_v2')) localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: ['ep1-pick', 'b1-pick', 'b1-dmg', 'b1-go', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'b3-wear', 'b3-arm', 'b3-go', 'guts-low', 'kill-able', 'next2-spot', 'next2-go', 'next3-spot', 'next3-go', 'map-rec', 'note-hold', 'note-slide', 'note-flick', 'note-sky','ep1-notes','ep1-finish','ep1-guard','ep1-exp','ep2-guts','ep2-order','ep2-map','ep3-techs','drops','gear','element','train','weekly','wpn-drop','gear-slots','gear-sub','tech-wpn','wpn-up','forge'] }));
+  if (!localStorage.getItem('mh_beat_quest_open_story_v2')) localStorage.setItem('mh_beat_quest_open_story_v2', JSON.stringify({ v: 1, started: [1, 2, 3, 4], cleared: [1, 2, 3, 4] }));
+  // 遊び方の案内(mh_beat_quest_open_tutorial_v2)は全部見たことにする(止め絵に吹き出しを重ねない。案内そのものは beat-quest-tutorial-shots.js で撮る)
+  if (!localStorage.getItem('mh_beat_quest_open_tutorial_v2')) localStorage.setItem('mh_beat_quest_open_tutorial_v2', JSON.stringify({ v: 1, seen: ['ep1-pick', 'b1-pick', 'b1-dmg', 'b1-go', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'b3-wear', 'b3-arm', 'b3-go', 'guts-low', 'kill-able', 'next2-spot', 'next2-go', 'next3-spot', 'next3-go', 'map-rec', 'note-hold', 'note-slide', 'note-flick', 'note-sky','ep1-notes','ep1-finish','ep1-guard','ep1-exp','ep2-guts','ep2-order','ep2-map','ep3-techs','drops','gear','element','train','weekly','wpn-drop','gear-slots','gear-sub','tech-wpn','wpn-up','forge'] }));
 };
 // 見本の持ち物: 11品ぜんぶ + かぶり。付け方には、楽器の枠を足す前の形(武器の枠に二刀の鈴)も混ぜて、読み直しで楽器へ寄るのを確かめる
 const SEED = () => {
@@ -44,16 +44,16 @@ const SEED = () => {
   //   (共通の袋と同じ形: 5枠の付け方は quest の下)。#10090 の防具・飾り14品も1つずつ足す(持ち物と枠の候補に出す)
   const more = ['ribbon', 'wood_bangle', 'wood_shield', 'leather_vest', 'traveler_scarf', 'sailor_vest', 'reef_shield', 'bell_charm', 'acorn_charm', 'feather_charm', 'moon_charm', 'earring', 'star_brooch', 'flower_crown'];
   const bagItems = [...ids, ...more].map((base, i) => ({ uid: `gs${i + 1}`, base, from: 'quest', ...(i === 9 || i === 10 ? { lock: true } : {}), ...(i === 17 ? { plus: 5 } : i === 0 ? { plus: 3 } : i === 6 ? { plus: 10 } : {}), ...(INSC[i] ? { insc: INSC[i] } : {}) }));
-  localStorage.setItem('mh_beat_quest_bag_v2', JSON.stringify({ v: 1, items: bagItems, mats: { shard: 128, stone: 5 } }));
-  localStorage.setItem('mh_beat_quest_bag_loadout_v2', JSON.stringify({ dungeon: {}, quest: { Mocchi: { inst: 'gs3', charm: 'gs2', arm: 'gs8' }, Tiger: { arm: 'gs4', chest: 'gs7' }, Pixie: { arm: 'gs19', charm: 'gs9', inst: 'gs21' } } }));
-  localStorage.setItem('mh_beat_quest_bag_book_v2', JSON.stringify({ seen: {} }));
+  localStorage.setItem('mh_beat_quest_open_bag_v2', JSON.stringify({ v: 1, items: bagItems, mats: { shard: 128, stone: 5 } }));
+  localStorage.setItem('mh_beat_quest_open_bag_loadout_v2', JSON.stringify({ dungeon: {}, quest: { Mocchi: { inst: 'gs3', charm: 'gs2', arm: 'gs8' }, Tiger: { arm: 'gs4', chest: 'gs7' }, Pixie: { arm: 'gs19', charm: 'gs9', inst: 'gs21' } } }));
+  localStorage.setItem('mh_beat_quest_open_bag_book_v2', JSON.stringify({ seen: {} }));
   // 専用武器(段1の形)。モッチー: メイン w1(剣・エピック)・サブ w2(①)・w3(②)。w4 はまだ持たせていない
-  localStorage.setItem('mh_beat_quest_weapons_v2', JSON.stringify({ v: 1, items: [
+  localStorage.setItem('mh_beat_quest_open_weapons_v2', JSON.stringify({ v: 1, items: [
     { uid: 'w1', sp: 'Mocchi', form: 'sword', rarity: 'R', plus: 2, tier: 3 }, { uid: 'w2', sp: 'Mocchi', form: 'bell', rarity: 'U', tier: 2 },
     { uid: 'w3', sp: 'Mocchi', form: 'staff', rarity: 'L', star: 2, tier: 7 }, { uid: 'w4', sp: 'Mocchi', form: 'axe', rarity: 'N' }] }));
-  localStorage.setItem('mh_beat_quest_wield_v2', JSON.stringify({ Mocchi: 'w1' }));
-  localStorage.setItem('mh_beat_quest_wield_sub_v2', JSON.stringify({ Mocchi: [{ u: 'w2', s: 'n' }, { u: 'w3', s: 'u' }] }));
-  localStorage.setItem('mh_beat_quest_ui_v2', JSON.stringify({ sort: 'new', seen: ids.slice(0, 14).map((_, i) => `gs${i + 1}`) }));
+  localStorage.setItem('mh_beat_quest_open_wield_v2', JSON.stringify({ Mocchi: 'w1' }));
+  localStorage.setItem('mh_beat_quest_open_wield_sub_v2', JSON.stringify({ Mocchi: [{ u: 'w2', s: 'n' }, { u: 'w3', s: 'u' }] }));
+  localStorage.setItem('mh_beat_quest_open_ui_v2', JSON.stringify({ sort: 'new', seen: ids.slice(0, 14).map((_, i) => `gs${i + 1}`) }));
 };
 const MEASURE = () => {
   const out = [];

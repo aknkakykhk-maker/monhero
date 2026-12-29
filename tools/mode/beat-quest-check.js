@@ -22,13 +22,13 @@ const Q = ctx.Q;
 
 // 公開の印・見る印
 // 社長 12/15「今日の15じぐらいにいけない？」: 体験版(第1章まで・装備あり)を公開
-ok('公開の印は偽(不具合でいったん取り下げ・社長 12/15 18時)', Q.BEAT_QUEST_RELEASE === false);
-ok('公開の印が偽なら、見る印が無い端末では開かない(取り下げ中)', Q.beatQuestOpen() === false);
+ok('公開の印は真(体験版の再開)', Q.BEAT_QUEST_RELEASE === true);
+ok('公開の印が真なら、見る印が無い端末でも開く', Q.beatQuestOpen() === true);
 store.mh_beat_quest_preview_proto = '1';
 ok('見る印が入ると開く', Q.beatQuestOpen() === true);
 
 // 保存は新しいキーだけ
-ok('保存のキーは mh_beat_quest_*_v1(新しいキー)', Q.BEAT_QUEST_PARTY_KEY === 'mh_beat_quest_party_v2' && Q.BEAT_QUEST_BEST_KEY === 'mh_beat_quest_best_v2');
+ok('保存のキーは mh_beat_quest_*_v1(新しいキー)', Q.BEAT_QUEST_PARTY_KEY === 'mh_beat_quest_open_party_v2' && Q.BEAT_QUEST_BEST_KEY === 'mh_beat_quest_open_best_v2');
 const keys = [...src.matchAll(/'(mh_[a-z0-9_]+)'/g)].map((m) => m[1]);
 ok('既存の mh_* のキーを書かない(この部品に出てくるキーは新しい物だけ)', keys.every((k) => k.startsWith('mh_beat_quest_')), keys.join(','));
 ok('キー名に dex・zukan を入れない(図鑑の検査と取り違えない)', keys.every((k) => !/dex|zukan/.test(k)));
@@ -153,8 +153,8 @@ const multi = read('monster-hero/src/parts/77-screen-rhythm-multi.jsx');
 ok('印の無い端末は「ダンジョン」1枚(RhythmDungeonModeTiles one)', multi.includes(": ms.multi && ms.onDungeon && typeof RhythmDungeonModeTiles === 'function' && <RhythmDungeonModeTiles one onDungeon={ms.onDungeon} onEndless={ms.onEndless} bestRecords={ms.bestRecords} />}") && multi.includes('ms.onHub && typeof RhythmBeatHubTile'));
 const screen = read('monster-hero/src/parts/80-screen-rhythm-quest.jsx');
 const sKeys = [...screen.matchAll(/'(mh_[a-z0-9_]+)'/g)].map((m) => m[1]);
-ok('画面の部品も既存の mh_* を直接書かない(出てくるのは新しい見る印・新しい保存の確定の印・酒場の名簿と入れ替えの印と、読むだけの育てたマスモン・ブリーダーの名前・物語の進み具合・ランキング用の記録・遊び方の案内の新しいキー)', sKeys.every((k) => k === 'mh_beat_quest_preview_proto' || k === 'mh_beat_quest_tx_v2' || k === 'mh_masu_mons' || k === 'mh_breeder_name' || k === 'mh_beat_quest_story_v2' || k === 'mh_beat_quest_rank_v1' || k === 'mh_beat_quest_tutorial_v2' || k === 'mh_beat_quest_train_daily_v1' || k === 'mh_beat_quest_train_intro_v1' || k === 'mh_beat_quest_tavern_v2' || k === 'mh_beat_quest_tavern_tx_v2'), sKeys.join(','));
-ok('酒場の新しいキー2つ(名簿・入れ替えの印)は _v2 の新しいキーで、本編のマスモン(mh_masu_mons)へは書かない', /const BEAT_QUEST_TAVERN_KEY = 'mh_beat_quest_tavern_v2';/.test(screen) && /const BEAT_QUEST_TAVERN_TX_KEY = 'mh_beat_quest_tavern_tx_v2';/.test(screen) && !/(storeSet|\.set)\(\s*['"]mh_masu_mons/.test(screen));
+ok('画面の部品も既存の mh_* を直接書かない(出てくるのは新しい見る印・新しい保存の確定の印・酒場の名簿と入れ替えの印と、読むだけの育てたマスモン・ブリーダーの名前・物語の進み具合・ランキング用の記録・遊び方の案内の新しいキー)', sKeys.every((k) => k === 'mh_beat_quest_preview_proto' || k === 'mh_beat_quest_open_tx_v2' || k === 'mh_masu_mons' || k === 'mh_breeder_name' || k === 'mh_beat_quest_open_story_v2' || k === 'mh_beat_quest_rank_v1' || k === 'mh_beat_quest_open_tutorial_v2' || k === 'mh_beat_quest_open_train_daily_v1' || k === 'mh_beat_quest_open_train_intro_v1' || k === 'mh_beat_quest_open_tavern_v2' || k === 'mh_beat_quest_open_tavern_tx_v2'), sKeys.join(','));
+ok('酒場の新しいキー2つ(名簿・入れ替えの印)は _v2 の新しいキーで、本編のマスモン(mh_masu_mons)へは書かない', /const BEAT_QUEST_TAVERN_KEY = 'mh_beat_quest_open_tavern_v2';/.test(screen) && /const BEAT_QUEST_TAVERN_TX_KEY = 'mh_beat_quest_open_tavern_tx_v2';/.test(screen) && !/(storeSet|\.set)\(\s*['"]mh_masu_mons/.test(screen));
 ok('ブリーダーの名前(mh_breeder_name)は読むだけ(ランキングに出す名前)', !/storeSet\(\s*'mh_breeder_name'/.test(screen));
 ok('結果の画面: 舞台・経験値の欄と戦利品の見比べは戦いに出た隊だけ(3体そろうまで、まだ仲間でない子を出さない)', /const \[fought\] = React\.useState\(\(\) => beatQuestFieldParty\(st\.party, st\.starter\)\.members\)/.test(screen) && /<BeatQuestLoot /.test(screen) && /const beatQuestLootFits = [\s\S]{0,200}?base = beatQuestForceRows\(st, equip\);[\s\S]{0,200}?return base\.filter\(/.test(read('monster-hero/src/parts/39-beat-quest-loot.jsx')) && /const beatQuestForceRows = [\s\S]{0,120}?const field = beatQuestFieldParty\([\s\S]{0,260}?return field\.members\.map\(/.test(read('monster-hero/src/parts/39-beat-quest-force-ui.jsx'))); // 動く形は beat-quest-loot-record-check.js の最後で見る
 ok('育てたマスモン(mh_masu_mons)は読むだけ(storeGet だけ・storeSet しない)', !/storeSet\(\s*'mh_masu_mons'/.test(screen) && /storeGet\('mh_masu_mons'/.test(screen));
@@ -167,7 +167,7 @@ ok('育てたマスモン(mh_masu_mons)は読むだけ(storeGet だけ・storeSe
   ok('ランキング: 週はサーバが決める(月曜4:00 JST)・上限と回数の制限がある', /date_trunc\('week', \(now\(\) at time zone 'Asia\/Tokyo'\) - interval '4 hours'\)/.test(sql) && /over_cap/.test(sql) && /'busy'/.test(sql));
   const sb = read('monster-hero/src/parts/26-supabase.jsx');
   ok('ランキング: 書く関数は検査のブラウザから本物へ届かない一覧に入っている', /SB_WRITE_RPCS[\s\S]*'beat_quest_rank_put'/.test(sb));
-  ok('ランキング: 公開の印で送る(印が偽なら送らない形のまま)', /const beatQuestRankOn = \(\) => !\(typeof BEAT_QUEST_TRIAL !== 'undefined' && BEAT_QUEST_TRIAL\) && typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true;/.test(screen) && /if \(!beatQuestRankOn\(\)\) return \{ ok: false, reason: 'off' \};/.test(screen) && Q.BEAT_QUEST_RELEASE === false);
+  ok('ランキング: 公開の印で送る(印が偽なら送らない形のまま)', /const beatQuestRankOn = \(\) => !\(typeof BEAT_QUEST_TRIAL !== 'undefined' && BEAT_QUEST_TRIAL\) && typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true;/.test(screen) && /if \(!beatQuestRankOn\(\)\) return \{ ok: false, reason: 'off' \};/.test(screen) && /^const BEAT_QUEST_TRIAL = true;/m.test(src));
   ok('ランキング: 送るのはランキング用の記録(新しいキー)を更新したときだけ', /if \(st\.last && st\.last\.rankNew && st\.battle && st\.battle\.over/.test(screen) && /const BEAT_QUEST_RANK_KEY = 'mh_beat_quest_rank_v1';/.test(screen));
   // 指摘3: 段・敵・週は始めたときに固定し、終わりに照合する。決まった段(HARD)だけ
   // 2026-12-13 r1213-001 追記14 案A: どの段も1つの表・点は段の倍率つき(HARD ×1)

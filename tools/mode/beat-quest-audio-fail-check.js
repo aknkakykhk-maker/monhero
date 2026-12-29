@@ -31,7 +31,7 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, wait, click, ha
   const lap = async () => { must(await ev(() => beatQuestLapBegin(5, 2)), '周回を始める'); await wait('[data-beat-quest-battle]'); }, train = async () => { must(await ev(() => beatQuestTrainBegin(beatQuestTrainSpot('c1_windmill'), 2, 4, '')), '修行を始める'); await wait('[data-beat-quest-battle]'); };
   if (ONLY.includes('attack')) await lost(five, 'ally', '攻撃');
   if (ONLY.includes('guard')) await lost(five, 'foe', '防ぐ番');
-  if (ONLY.includes('first')) { await ev(() => localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: [] }))); await lost(first, 'ally', '第1話の案内の番'); }
+  if (ONLY.includes('first')) { await ev(() => localStorage.setItem('mh_beat_quest_open_tutorial_v2', JSON.stringify({ v: 1, seen: [] }))); await lost(first, 'ally', '第1話の案内の番'); }
   if (ONLY.includes('lap')) await lost(lap, 'ally', '周回');
   if (ONLY.includes('train')) await lost(train, 'ally', '修行');
   if (ONLY.includes('slow')) await lost(five, 'ally', '遅い時', 1);

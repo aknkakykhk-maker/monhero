@@ -31,11 +31,11 @@ const BAG = () => {
   put('mh_rhythm_tutorial_seen_v1', true); put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true);
   put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Monol', 'Oboro', 'Mocchi']);
   localStorage.setItem('mh_beat_quest_preview_proto', '1');
-  put('mh_beat_quest_story_v2', { v: 1, started: [1], cleared: [] }); put('mh_beat_quest_starter_v2', { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] });
-  put('mh_beat_quest_tutorial_v2', { v: 1, seen: ['ep1-pick', 'b1-pick', 'b1-dmg', 'b1-go', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'judge', 'crit', 'crit-how', 'super', 'super-how', 'b3-wear', 'b3-arm', 'b3-go', 'guts-low', 'kill-able', 'next2-spot', 'next2-go', 'next3-spot', 'next3-go', 'map-rec', 'note-hold', 'note-slide', 'note-flick', 'note-sky', 'ep1-notes', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'ep1-crit', 'ep2-guts', 'ep2-order', 'ep2-map', 'ep3-techs', 'drops', 'gear', 'element', 'train', 'weekly', 'wpn-drop', 'gear-slots', 'gear-sub', 'tech-wpn', 'wpn-up', 'forge'] });
+  put('mh_beat_quest_open_story_v2', { v: 1, started: [1], cleared: [] }); put('mh_beat_quest_open_starter_v2', { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] });
+  put('mh_beat_quest_open_tutorial_v2', { v: 1, seen: ['ep1-pick', 'b1-pick', 'b1-dmg', 'b1-go', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'judge', 'crit', 'crit-how', 'super', 'super-how', 'b3-wear', 'b3-arm', 'b3-go', 'guts-low', 'kill-able', 'next2-spot', 'next2-go', 'next3-spot', 'next3-go', 'map-rec', 'note-hold', 'note-slide', 'note-flick', 'note-sky', 'ep1-notes', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'ep1-crit', 'ep2-guts', 'ep2-order', 'ep2-map', 'ep3-techs', 'drops', 'gear', 'element', 'train', 'weekly', 'wpn-drop', 'gear-slots', 'gear-sub', 'tech-wpn', 'wpn-up', 'forge'] });
   // 試し品: ふつうの防具(木の腕輪)を60個。どれも付けていない・鍵なし
-  put('mh_beat_quest_bag_v2', { v: 1, items: Array.from({ length: 60 }, (_, i) => ({ uid: `full${i}`, base: 'wood_bangle', from: 'quest' })), mats: { shard: 0, stone: 0 } });
-  put('mh_beat_quest_bag_loadout_v2', { dungeon: {}, quest: {} });
+  put('mh_beat_quest_open_bag_v2', { v: 1, items: Array.from({ length: 60 }, (_, i) => ({ uid: `full${i}`, base: 'wood_bangle', from: 'quest' })), mats: { shard: 0, stone: 0 } });
+  put('mh_beat_quest_open_bag_loadout_v2', { dungeon: {}, quest: {} });
 };
 (async () => {
   let chromium;

@@ -7,7 +7,7 @@
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.resolve(__dirname, '../..'), read = (n) => fs.readFileSync(path.join(root, 'monster-hero', n), 'utf8'), part = (n) => read(`src/parts/${n}.jsx`);
 const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i + 1); assert(i >= 0 && j > i, a); return s.slice(i, j); }, json = (x) => JSON.parse(JSON.stringify(x)), eq = (a, b, m) => assert.deepEqual(json(a), json(b), m);
-const ARMS = 'mh_beat_quest_weapons_v3', FARM = 'mh_beat_quest_farm_v1', BAG = 'mh_beat_quest_bag_v2', ALL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const ARMS = 'mh_beat_quest_open_weapons_v3', FARM = 'mh_beat_quest_open_farm_v1', BAG = 'mh_beat_quest_open_bag_v2', ALL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const NAMES = ['BEAT_QUEST_STORE', 'BEAT_QUEST_UQ_ON', 'BEAT_QUEST_UNIQUES', 'BEAT_QUEST_WEAPON_BAG_MAX', 'beatQuestUqList', 'beatQuestUqNeeds', 'beatQuestUqGo', 'beatQuestUqMake', 'beatQuestUqArt', 'beatQuestUqNameParts', 'bqgWeaponArt', 'beatQuestArmItemName', 'beatQuestArmSet', 'beatQuestArmFodder', 'beatQuestArmMerge', 'beatQuestMemberKey', 'beatQuestEquipOf', 'beatQuestTurnStart', 'beatQuestTalentCount', 'beatQuestCraftGo'];
 const quest = part('80-screen-rhythm-quest'), dungeon = part('80-screen-rhythm-dungeon'), gear = part('39-beat-quest-gear-ui'), src = part('39-beat-quest-unique');
 const build = (on) => new vm.Script([read('data/assistant-masmon-techs.js'), part('39-beat-quest'), cut(part('39-beat-quest-starter'), 'const BEAT_QUEST_STARTER_KEY', '// ── 相棒を選ぶ画面'), part('39-rhythm-dungeon'),
@@ -55,7 +55,7 @@ const tests = {
     for (const k of [ARMS, FARM]) await same(await start({ ...rows(), [k]: '{こわれた' }), (z) => z.beatQuestUqGo('u_bell'), k);
   },
   async '1体に持てるのは1本まで。ほかの子には持たせられる'() {
-    const z = await start({ ...rows([w('b', 'bell', { uniq: 'u_bell' }), w('h', 'hammer', { uniq: 'u_hammer' }), w('n', 'hammer')]), mh_beat_quest_party_v2: { members: [{ sp: 'Mocchi', exp: 0 }, { sp: 'Golem', exp: 0 }] } }), [A, B] = z.S().party.members.map((m) => z.beatQuestMemberKey(m)), row = (k) => (z.S().armWield[k] || []).filter(Boolean);
+    const z = await start({ ...rows([w('b', 'bell', { uniq: 'u_bell' }), w('h', 'hammer', { uniq: 'u_hammer' }), w('n', 'hammer')]), mh_beat_quest_open_party_v2: { members: [{ sp: 'Mocchi', exp: 0 }, { sp: 'Golem', exp: 0 }] } }), [A, B] = z.S().party.members.map((m) => z.beatQuestMemberKey(m)), row = (k) => (z.S().armWield[k] || []).filter(Boolean);
     assert(await z.beatQuestArmSet('other', 0, 'b')); assert(!(await z.beatQuestArmSet('other', 1, 'h'))); eq(row('other'), ['b']); assert(await z.beatQuestArmSet('other', 1, 'n')); assert(await z.beatQuestArmSet('other', 2, 'b'), '同じ1本は、別の枠へ動かせる'); assert(await z.beatQuestArmSet('other', 2, 'h'), '同じ枠なら入れ替えられる'); eq(row('other'), ['n', 'h']);
     assert(await z.beatQuestArmSet('next', 0, 'b')); eq([row('next'), A !== B], [['b'], true]);
   },

@@ -8,8 +8,8 @@
 
 // 保存は新しいキー2つ。前の _v2 は消さない・書き換えない・読まない
 //   武器 { v:3, items:[{ uid, form, rarity, tier, plus, dup, lock?, isNew? }] } / 持ち方 { 隊員の鍵: [メイン, サブ1, サブ2, サブ3](uid か null) }
-const BEAT_QUEST_ARMS_KEY = 'mh_beat_quest_weapons_v3';
-const BEAT_QUEST_ARM_WIELD_KEY = 'mh_beat_quest_wield_v3';
+const BEAT_QUEST_ARMS_KEY = 'mh_beat_quest_open_weapons_v3';
+const BEAT_QUEST_ARM_WIELD_KEY = 'mh_beat_quest_open_wield_v3';
 const BEAT_QUEST_ARM_SLOTS = 4;
 // 枠が開く話(メインは初めから)。その話に着いたら開く
 const BEAT_QUEST_ARM_SLOT_AT = Object.freeze([1, 2, 6, 8]);

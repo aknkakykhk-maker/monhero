@@ -31,7 +31,7 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, wait, click, ha
     const seen = await ev(() => window.__mhSeen.map((x) => x.n)), shot = await ev(() => BEAT_QUEST_STORE.get().battle.log.filter((x) => x.k === 'ex').map((x) => x.list.length)); must(shot.join() === String(n) && seen.join() === '戦い', `${what}の見せ場: ${shot.join() || 0}体で撃ち、出た画面は ${seen.join(' → ')}`);
     await begin(ATK, `${what}の次の攻撃`); await back(`${what}の次の攻撃の後`); }
   // 第1話の、遊び方の案内が出る番
-  if (ONLY.includes('first')) { await ev(() => { localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: [] })); }); await fresh(1); await until('ally'); await begin(ATK, '第1話の攻撃'); await back('第1話の攻撃の後'); await until('foe'); await begin(DEF, '第1話の防ぐ番'); await back('第1話の防ぐ番の後'); }
+  if (ONLY.includes('first')) { await ev(() => { localStorage.setItem('mh_beat_quest_open_tutorial_v2', JSON.stringify({ v: 1, seen: [] })); }); await fresh(1); await until('ally'); await begin(ATK, '第1話の攻撃'); await back('第1話の攻撃の後'); await until('foe'); await begin(DEF, '第1話の防ぐ番'); await back('第1話の防ぐ番の後'); }
   // 途中でやめた時(一時停止 → 戻る)
   if (ONLY.includes('quit')) { await fresh(); await until('ally'); await begin(ATK, '途中でやめる'); await page.waitForTimeout(3500); await ev(() => document.querySelector('[data-rhythm-pause]')?.click()); await wait('[data-rhythm-pause-exit]'); await click('[data-rhythm-pause-exit]'); await back('途中でやめた後'); }
   // 一時停止から再開する時に台がつまって、音の時計を見に行くのが遅れた時(遅い端末)。音の時計は動いているので、「この番をやり直す」の窓を出さず、続きから始まる

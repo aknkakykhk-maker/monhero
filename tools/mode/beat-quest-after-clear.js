@@ -94,17 +94,17 @@ const SCENES = {
     h.say(`枠: ${await h.ev(() => [...document.querySelectorAll('[data-beat-quest-gear-slots] [data-beat-quest-board-slot]')].map((x) => x.innerText.replace(/\s+/g, ' ')).join(' / '))}`);
     if (h.must(await h.click('[data-beat-quest-gear-slots] [data-beat-quest-board-slot="arm1"]') && (await h.wait(300), await h.click('[data-beat-quest-board-change]'), true), '武器の枠を押せる')) {
       await h.wait(600); await h.shot('arm-window'); h.say(`武器の候補: ${await h.ev(() => [...document.querySelectorAll('[data-beat-quest-arm-candidate]')].map((x) => x.innerText.replace(/\s+/g, ' ')).join(' / '))}`);
-      const before = JSON.stringify(await get(h, 'mh_beat_quest_wield_v3'));
+      const before = JSON.stringify(await get(h, 'mh_beat_quest_open_wield_v3'));
       await h.ev(() => { const c = [...document.querySelectorAll('[data-beat-quest-arm-candidate]')].find((x) => x.getAttribute('aria-pressed') !== 'true'); if (c) c.click(); }); await h.wait(500); await h.shot('arm-compare');
       await h.ev(() => { const b = document.querySelector('[data-beat-quest-arm-go]'); if (b) { b.click(); b.click(); } }); await h.wait(1200); await h.shot('arm-done');
-      h.must(JSON.stringify(await get(h, 'mh_beat_quest_wield_v3')) !== before, '武器を持たせると保存が変わる(二重に押しても壊れない)');
+      h.must(JSON.stringify(await get(h, 'mh_beat_quest_open_wield_v3')) !== before, '武器を持たせると保存が変わる(二重に押しても壊れない)');
     }
     if (await h.has('[data-beat-quest-board-back]')) await h.click('[data-beat-quest-board-back]'); await h.wait(500);
     await h.ev(() => { document.querySelector('[data-beat-quest-gear] .mhqg-hd button').click(); }); await h.wait(700); await h.click('[data-rhythm-hub-status]'); await h.wait(900); await h.shot('status'); // 合体技の入口はステータス
     if (h.must(await h.click('[data-beat-quest-combo-open]'), '合体技の一覧を開ける')) { await h.wait(900); await h.shot('combo-list'); h.say(`合体技の一覧: ${(await h.text('[data-beat-quest-combo-list]')).slice(0, 260)}`); await h.press('^(←|戻る|装備へ)', '.bqc'); await h.wait(700); if (!(await h.has(':is([data-beat-quest-gear=loadout],[data-beat-quest-gear=board])'))) { await h.click('.bqc .mh-screen-head button'); await h.wait(700); } h.must(await h.has(':is([data-beat-quest-gear=loadout],[data-beat-quest-gear=board])'), '合体技の一覧から戻れる'); }
     if (h.must(await h.click('[data-beat-quest-farm-open]'), '武器を育てる画面を開ける')) {
-      await h.wait(900); await h.shot('grow'); const s0 = (await get(h, 'mh_beat_quest_farm_v1') || {}).shard;
-      if (await h.click('[data-beat-quest-farm-plus]')) { await h.wait(1500); await h.shot('grow-plus'); h.say(`強化: かけら ${s0} → ${(await get(h, 'mh_beat_quest_farm_v1')).shard}・${(await h.text('[data-beat-quest-farm-result]')).slice(0, 80)}`); } else h.say(`強化は押せない: ${(await h.text('[data-beat-quest-farm-stage]')).slice(0, 160)}`);
+      await h.wait(900); await h.shot('grow'); const s0 = (await get(h, 'mh_beat_quest_open_farm_v1') || {}).shard;
+      if (await h.click('[data-beat-quest-farm-plus]')) { await h.wait(1500); await h.shot('grow-plus'); h.say(`強化: かけら ${s0} → ${(await get(h, 'mh_beat_quest_open_farm_v1')).shard}・${(await h.text('[data-beat-quest-farm-result]')).slice(0, 80)}`); } else h.say(`強化は押せない: ${(await h.text('[data-beat-quest-farm-stage]')).slice(0, 160)}`);
       await h.click('[data-beat-quest-grow-tab=dup]'); await h.wait(200); if (await h.click('[data-beat-quest-farm-dup]')) { await h.wait(500); await h.shot('grow-dup'); }
     }
   },
@@ -155,9 +155,9 @@ const SCENES = {
   },
   reopen: async (h) => {
     await startEp(h, 4, true); await h.wait(1500); for (let i = 0; i < 6 && await h.clear(); i++);
-    h.must(await h.has('[data-beat-quest-battle]'), '始めるボタンを二重に押しても戦いが1つ始まる'); const keep = await h.ev(() => ({ party: localStorage.getItem('mh_beat_quest_party_v2'), arms: localStorage.getItem('mh_beat_quest_weapons_v3'), story: localStorage.getItem('mh_beat_quest_story_v2'), wield: localStorage.getItem('mh_beat_quest_wield_v3') }));
+    h.must(await h.has('[data-beat-quest-battle]'), '始めるボタンを二重に押しても戦いが1つ始まる'); const keep = await h.ev(() => ({ party: localStorage.getItem('mh_beat_quest_open_party_v2'), arms: localStorage.getItem('mh_beat_quest_open_weapons_v3'), story: localStorage.getItem('mh_beat_quest_open_story_v2'), wield: localStorage.getItem('mh_beat_quest_open_wield_v3') }));
     await h.page.reload({ waitUntil: 'domcontentloaded' }); h.must(await h.toQuest(), '戦いの途中で閉じて開き直しても、クエストの画面を開ける'); await h.shot('reopened');
-    const now = await h.ev(() => ({ party: localStorage.getItem('mh_beat_quest_party_v2'), arms: localStorage.getItem('mh_beat_quest_weapons_v3'), story: localStorage.getItem('mh_beat_quest_story_v2'), wield: localStorage.getItem('mh_beat_quest_wield_v3') }));
+    const now = await h.ev(() => ({ party: localStorage.getItem('mh_beat_quest_open_party_v2'), arms: localStorage.getItem('mh_beat_quest_open_weapons_v3'), story: localStorage.getItem('mh_beat_quest_open_story_v2'), wield: localStorage.getItem('mh_beat_quest_open_wield_v3') }));
     for (const k of Object.keys(keep)) h.must(keep[k] === now[k], `開き直しても ${k} の保存が同じ`);
     await startEp(h, 4); await h.wait(1500); for (let i = 0; i < 6 && await h.clear(); i++);
     await h.ev(() => document.querySelector('[data-beat-quest-battle] button[aria-label="ビートクエストへ"]')?.click()); await h.wait(1200); await h.shot('left-battle'); h.say(`戦いから戻った画面: ${await h.ev(() => (document.querySelector('[data-beat-quest-map]') ? '地図' : document.querySelector('[data-beat-quest-battle]') ? '戦い' : document.querySelector('[data-beat-quest]') ? 'クエスト' : 'ほか'))}・ボタン ${(await h.ev(() => [...document.querySelectorAll('button')].filter((b) => b.getClientRects().length).map((b) => b.innerText.replace(/\s+/g, ' ')).slice(0, 12).join('|')))}`);

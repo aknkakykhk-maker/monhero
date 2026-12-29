@@ -4,10 +4,10 @@
 // 押すと開く窓 … ライフ(戦いの画面と同じライフバーと顔)→ 何%から倒せるか(耐えられるか)→ 大きい目盛り → クリティカル・属性・強化
 // 計算は beatQuestPredictAlly・beatQuestPredictFoe(39-beat-quest-battle.jsx)。ここは、いつもの成績の覚え書きと見た目だけ
 
-// ── いつもの成績の覚え書き(mh_beat_quest_tech_rate_v1) ──
+// ── いつもの成績の覚え書き(mh_beat_quest_open_tech_rate_v1) ──
 //   { v:1, all:[どの技でも・新しい順でなく古い順の成績%], by:{ '種族/技の印': [成績%] }, def:[防御の番の成績%] }。演奏し終えた番だけを足し、古い分から捨てる。強さ・ランキングには使わない
 //   無い・壊れた項目は「まだ無い」と読む。この版より新しい時(v が 1 でない)は読まず、書き戻さない
-const BEAT_QUEST_USUAL_KEY = 'mh_beat_quest_tech_rate_v1';
+const BEAT_QUEST_USUAL_KEY = 'mh_beat_quest_open_tech_rate_v1';
 const BEAT_QUEST_USUAL_MAX = Object.freeze({ all: 40, by: 20, def: 20 });
 const beatQuestUsualList = (x, max) => (Array.isArray(x) ? x.filter((n) => Number.isFinite(n) && n >= 0 && n <= 100).slice(-max) : []);
 const beatQuestNormalizeUsual = (raw) => {

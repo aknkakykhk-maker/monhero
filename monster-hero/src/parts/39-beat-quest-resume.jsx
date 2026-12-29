@@ -1,6 +1,6 @@
 // ── ビートクエストの物語を途中で閉じた時、続きから戻る(通しの点検 N11・2026-12-27) ──
 // 覚えるのは「どこまで済んだか」だけ。戦いの中身(ターン・敵のライフ)は覚えず、戦いの区切りから始める。
-//   保存は新しいキー1つ mh_beat_quest_resume_v1。ほかの保存には触らない。無い・壊れている・今の隊と合わない時は、今までどおり話の始めから
+//   保存は新しいキー1つ mh_beat_quest_open_resume_v1。ほかの保存には触らない。無い・壊れている・今の隊と合わない時は、今までどおり話の始めから
 //     { v:1, at:'pick' } … 第1話の前半を見終えた(相棒を選ぶ所から)
 //     { v:1, at:'run', no:話, tier, seed, step:勝った戦い(0から), seen:次の戦いの前の場面を見たか, exp:ここまでの経験値, foes:[敵の種族], team:[{ k:隊員の鍵, hp:残りの割合, x, xq }] }
 //       勝った戦いの戦利品をまだ選んでいない時は、drop:[候補] と armorOffers:[防具とアクセの段] も持つ。開き直すと、選ぶ所から始まる
@@ -9,7 +9,7 @@
 //   書くのは、初めて進めている話(firstClear)の戦いが区切りに来た時。その区切りで増えた持ち物と同じ1回の保存で書く(80-screen-rhythm-quest.jsx の BEAT_QUEST_STORE.update)
 //   経験値は話の終わりにまとめて入る物なので、ここの exp は「まだ渡していない分」。渡し終えた話の記録は残らない(残っていても、クリア済みなら読まない)
 //   書けなくても遊びは止めない(次に開いた時に、話の始めからになるだけ)
-const BEAT_QUEST_RESUME_KEY = 'mh_beat_quest_resume_v1';
+const BEAT_QUEST_RESUME_KEY = 'mh_beat_quest_open_resume_v1';
 // 選ぶ前の戦利品。今の版に無い品は外す(全部無ければ、選び終えた形)
 const beatQuestResumeDrops = (raw) => {
   const drop = (Array.isArray(raw.drop) ? raw.drop : []).filter((id) => typeof id === 'string' && (BEAT_QUEST_GEAR_BY_ID[id] || beatQuestIsWeaponDrop(id))).slice(0, 9);

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ビートクエストの物語の進み具合(mh_beat_quest_story_v2)の読み込みの正規化を確かめる。
+// ビートクエストの物語の進み具合(mh_beat_quest_open_story_v2)の読み込みの正規化を確かめる。
 //   第100話から先(最終話 第120話まで)の「見た」「勝った」が消えないこと、1〜99 の記録はそのまま、
 //   範囲外・小数・文字・重複は混ぜないこと、キーと形 { v:1, started, cleared } を変えないこと。
 'use strict';
@@ -14,7 +14,7 @@ const from = ui.indexOf('const beatQuestStoryNormalize =');
 const to = ui.indexOf('\n', ui.indexOf('const BEAT_QUEST_STORY_NO_MAX =', from));
 assert.ok(ui.slice(from, to).includes('BEAT_QUEST_STORY_NO_MAX =') && to < ui.indexOf('// 話ごとの山場の敵', from), '上限の定数は、関数と「話ごとの山場の敵」の間に置く');
 assert.ok(from >= 0 && to > from, 'beatQuestStoryNormalize と上限の定数が見つからない');
-assert.ok(ui.includes("const BEAT_QUEST_STORY_KEY = 'mh_beat_quest_story_v2';"), '保存キーの名前を変えない');
+assert.ok(ui.includes("const BEAT_QUEST_STORY_KEY = 'mh_beat_quest_open_story_v2';"), '保存キーの名前を変えない');
 const scope = {};
 vm.createContext(scope);
 vm.runInContext(`${ui.slice(from, to)}\nthis.norm = beatQuestStoryNormalize; this.max = BEAT_QUEST_STORY_NO_MAX;`, scope);
@@ -55,7 +55,7 @@ for (let n = 0; n <= 99; n++) {
 
 // 本物の「読む → 印を付けて書く」を、にせの置き場で通す
 const bodyOf = (name) => { const a = ui.indexOf(`const ${name} = `); const b = ui.indexOf('\n};', a); assert.ok(a >= 0 && b > a, `${name} が見つからない`); return ui.slice(a, b + 3); };
-const KEY = 'mh_beat_quest_story_v2';
+const KEY = 'mh_beat_quest_open_story_v2';
 const open = (text, broken) => {
   const box = { text, writes: 0 };
   const c = {
