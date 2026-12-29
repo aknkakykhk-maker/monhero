@@ -54,3 +54,7 @@
 |320×568|[使わない](success-hourglass-20261230-0015-codex24/lose-skip-320x568.jpg)|[負け確定](success-hourglass-20261230-0015-codex24/next-skip-320x568.jpg)| |
 |844×390|[優勝分から消費](success-hourglass-20261230-0015-codex24/lose-free-844x390.jpg)|[再戦](success-hourglass-20261230-0015-codex24/next-free-844x390.jpg)|[交換所](success-hourglass-20261230-0015-codex24/shop-free-844x390.jpg)・[案内](success-hourglass-20261230-0015-codex24/phone-free-844x390.jpg)|
 |568×320|[虹](success-hourglass-20261230-0015-codex24/lose-rainbow-568x320.jpg)|[再戦](success-hourglass-20261230-0015-codex24/next-rainbow-568x320.jpg)|[交換所](success-hourglass-20261230-0015-codex24/shop-rainbow-568x320.jpg)・[案内](success-hourglass-20261230-0015-codex24/phone-rainbow-568x320.jpg)|
+
+## 最終版の追加確認
+
+同一ブラウザの2つのタブで同じ敗北の記録を開き、両方で時渡りを使う場合、片方が時渡りでもう片方が虹を使う場合を確認しました。どちらも両タブで使用1回、合計1個の消費だけになり、試合の版も1つ進みました。保存の失敗を実際に起こした時の再開と二度押しも成功。構文・未定義の参照・JSXの波括弧・実行中のエラーの4検査、縦向きの案内の検査もすべて通過しました。
