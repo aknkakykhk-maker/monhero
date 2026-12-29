@@ -172,6 +172,8 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   burning_flower:require('./song-files/registry').readRegistry().hell.burning_flower,
   kanon:require('./song-files/registry').readRegistry().hell.kanon,
   kanon_short:require('./song-files/registry').readRegistry().hell.kanon_short,
+  hyouka:require('./song-files/registry').readRegistry().hell.hyouka,
+  hyouka_short:require('./song-files/registry').readRegistry().hell.hyouka_short,
   freedom_dive:{marker:'freedom-dive-v3',track:'freedom_dive',zero:188.0,beat:270.0027,levelRe:/const freedomDiveHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,hellDensity:1.2},
   only_my_railgun:{marker:'only-my-railgun-v3',track:'only_my_railgun',zero:152.9,beat:419.5804,levelRe:/const onlyMyRailgunHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   big_bridge_no_shitou:{marker:'big-bridge-no-shitou-v3',track:'big_bridge_no_shitou',zero:349.6,beat:337.6097,levelRe:/const bigBridgeNoShitouHellChart=mhChart\((\d+),/,source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1},

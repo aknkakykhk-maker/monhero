@@ -38,7 +38,8 @@ const MAX_PLAY_MS=5*60*1000;
 //   reason … 2026-12-02 社長「最後まで遊べる例外」(原曲は5分27秒・頭の無音2秒を足して5分29秒。短く遊びたい人はショート版)
 //   beyond_the_falling_sky_full … 2026-12-22 社長「フルは最後まで遊べるようにする」(原曲は5分38秒・頭の無音2秒を足して5分40秒。短く遊びたい人はショート版)
 //   kanon … 2026-12-28 社長「最後まで遊べる例外」(台帳 r1226-386。原曲は5分12秒・頭の無音2秒を足して5分14秒。短く遊びたい人は short ver.)
-const LONG_PLAY_ALLOWED=new Set(['altar_world_tree','walkure','kiss_mystery','reason','beyond_the_falling_sky_full','kanon']);
+//   hyouka … フル版の指定。末尾の演奏まで含め、下で長さを固定する。
+const LONG_PLAY_ALLOWED=new Set(['altar_world_tree','walkure','kiss_mystery','reason','beyond_the_falling_sky_full','kanon','hyouka']);
 
 for(const songId of RHYTHM_DEMO_SONG_IDS){
   const song=RHYTHM_SONGS.find(entry=>entry.songId===songId);
@@ -51,6 +52,7 @@ for(const songId of RHYTHM_DEMO_SONG_IDS){
   ok(`${song.displayName}: どの難易度でも曲の長さが同じ`,durations.size===1,
     [...durations].map(seconds).join(' / '));
   const durationMs=Number(charts[0].durationMs);
+  if (songId==="hyouka") ok("氷華の幻影はフル版を最後まで遊べる",durationMs===310800,seconds(durationMs));
 
   // 最後のノーツは曲の終わりより前にある（終わったあとに叩かせない）
   const lastNoteMs=Math.max(...charts.map(chart=>Math.max(...chart.notes

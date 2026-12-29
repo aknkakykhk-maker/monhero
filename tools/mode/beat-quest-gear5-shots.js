@@ -187,7 +187,7 @@ const SEED_ARMS = (mode) => {
       if (TABS) {
         await click('[data-beat-quest-gear-inv-open]'); await page.waitForSelector('[data-beat-quest-gear="inv"]');
         const want = await page.evaluate(() => { const g = BEAT_QUEST_GEAR_BAG.get().gear.items.filter((it) => it.from === 'quest'), n = { 武器: 0, 防具: 0, アクセ: 0 }; for (const it of g) n[{ weapon: '武器', chest: '防具' }[beatGearSlotOf(it)] || 'アクセ'] += 1;
-          for (const k of ['v2', 'v3']) n.武器 += (JSON.parse(localStorage.getItem('mh_beat_quest_weapons_' + k) || '{}').items || []).length; return { 全部: n.武器 + n.防具 + n.アクセ, ...n }; });
+          for (const k of ['mh_beat_quest_open_weapons_v2', 'mh_beat_quest_open_weapons_v3']) n.武器 += (JSON.parse(localStorage.getItem(k) || '{}').items || []).length; return { 全部: n.武器 + n.防具 + n.アクセ, ...n }; });
         const tabs = await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-gear-tabs] button')].map((b) => b.firstChild.textContent));
         must(JSON.stringify(tabs) === JSON.stringify(Object.keys(want)) && want.武器 && want.防具 && want.アクセ, `持ち物の札が 全部・武器・防具・アクセ: ${tabs}`);
         for (let i = 0; i < tabs.length; i++) {
