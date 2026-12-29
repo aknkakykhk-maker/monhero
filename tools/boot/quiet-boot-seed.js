@@ -149,7 +149,8 @@ const beatQuestTutorialIds = () => {
   return ids;
 };
 // 案内を全部見た事にする: ページの始めに1回だけ置く(検査の種の後に addInitScript で足す)。種の中に段の名前を書き写すと、段が増えた時に案内が出て、最初の1回の押しが「次へ」に使われる
-const beatQuestTutorialAllSeed = () => `(() => { try { if (sessionStorage.getItem('mh_check_bq_guide')) return; sessionStorage.setItem('mh_check_bq_guide', '1'); localStorage.setItem('mh_beat_quest_open_tutorial_v2', JSON.stringify({ v: 1, seen: ${JSON.stringify(beatQuestTutorialIds())} })); } catch (e) { /* 別の窓・空のページ */ } })()`;
+// 題の画面(続きがある人にも、起動ごとに1回)も出さない。題の画面を見る検査は、この後で window.__mhBeatQuestSkipOpening = false にする
+const beatQuestTutorialAllSeed = () => `(() => { window.__mhBeatQuestSkipOpening = true; try { if (sessionStorage.getItem('mh_check_bq_guide')) return; sessionStorage.setItem('mh_check_bq_guide', '1'); localStorage.setItem('mh_beat_quest_open_tutorial_v2', JSON.stringify({ v: 1, seen: ${JSON.stringify(beatQuestTutorialIds())} })); } catch (e) { /* 別の窓・空のページ */ } })()`;
 const ONE_TIME_NOTICE_SCRIPT = `(() => { try {
   const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
   put('mh_inherited_unique_level_compensation_v1', true);

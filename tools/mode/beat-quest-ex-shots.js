@@ -77,7 +77,7 @@ const SEED = ({ sps, book }) => {
       const talk = async (tag, id) => { await page.waitForFunction((x) => document.querySelector('[data-event-story]')?.dataset.eventStory === x, id, { timeout: 10000 }); const seen = new Set(), end = Date.now() + 45000; let at = null;
         while (Date.now() < end) { at = await page.evaluate((x) => { const e = document.querySelector('[data-event-story]'); return e && e.dataset.eventStory === x ? Number(e.dataset.storyStep) : -1; }, id); if (at < 0) break;
           if (!seen.has(at)) { seen.add(at); if ([0, 1, 3, 12, 14, 19].includes(at)) { await page.waitForTimeout(450); await shot(`open-${tag}-${String(at).padStart(2, '0')}`); } }
-          await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')].filter((x) => !/スキップ|戻/.test(x.textContent)).pop(); if (b) b.click(); }); await page.waitForTimeout(170); }
+          await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')].filter((x) => !x.closest('[data-bq-story-turn]')).filter((x) => !/スキップ|戻/.test(x.textContent)).pop(); if (b) b.click(); }); await page.waitForTimeout(170); }
         must(at < 0, `${id} が最後まで流れて閉じる(${seen.size}行${at < 0 ? '' : `・${at}行目で止まった`})`); };
       const step = () => page.evaluate(() => window.__bq.store().get().battle.run.step);
       await page.evaluate(() => window.__bq.gift(0)); await page.waitForSelector('[data-beat-quest-next]', { timeout: 15000 }); await page.waitForTimeout(500); await click('[data-beat-quest-next]'); await talk('mid', 'bq_ch1_ep1_mid'); await page.waitForTimeout(700); must(await step() === 1, '2戦目へ進む');

@@ -100,7 +100,7 @@ if (!args.includes('--pick')) {
       lastId = '';
       if (s.resume) { await press('[data-beat-quest-resume-yes]'); await page.waitForTimeout(500); continue; }
       if (s.scene) { if (EP > 1) await page.evaluate(() => [...document.querySelectorAll('button')].find((x) => x.offsetParent && !x.closest('[data-beat-quest-coach]') && /^次へ/.test((x.innerText || '').trim()))?.click()); await page.waitForTimeout(200); continue; } // 初めての合体技の「編み出した!」は、次へで進む
-      if (s.event) { await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')]; (b.find((x) => /^スキップ/.test(x.textContent.trim())) || b[b.length - 1])?.click(); }); await page.waitForTimeout(150); continue; }
+      if (s.event) { await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')].filter((x) => !x.closest('[data-bq-story-turn]')); (b.find((x) => /^スキップ/.test(x.textContent.trim())) || b[b.length - 1])?.click(); }); await page.waitForTimeout(150); continue; }
       if (s.starter) { await press(`[data-beat-quest-starter-card="${PICK}"]`); await page.waitForTimeout(200); await press('[data-beat-quest-starter-go]'); await page.waitForTimeout(300); continue; }
       if ((s.giftGo || s.wear) && OUT && !got.includes('gift')) { got.push('gift'); await page.waitForTimeout(500); await page.screenshot({ path: path.join(OUT, `${String(++shots).padStart(2, '0')}-gift.png`) }); }
       if (s.giftGo) { await press('[data-beat-quest-gift-go]'); await page.waitForTimeout(300); continue; }

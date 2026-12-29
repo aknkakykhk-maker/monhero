@@ -57,7 +57,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       if (s.play) { await page.waitForTimeout(150); continue; }
       if (s.id) { const go = /^b\d-(go|last)$/.test(s.id); if (go && !on) { await page.waitForTimeout(300); await quick(); await page.waitForTimeout(300); continue; } await page.waitForTimeout(400 * slow + 100); const n = await look(); if (n.id !== s.id) continue; await tap(n.next || n.ring, (n.next ? 1700 : 700) * slow + 350); continue; }
       if (s.scene) { await page.waitForTimeout(150); continue; }
-      if (s.event) { await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')]; (b.find((x) => /^スキップ/.test(x.textContent.trim())) || b[b.length - 1])?.click(); }); await page.waitForTimeout(200); continue; }
+      if (s.event) { await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')].filter((x) => !x.closest('[data-bq-story-turn]')); (b.find((x) => /^スキップ/.test(x.textContent.trim())) || b[b.length - 1])?.click(); }); await page.waitForTimeout(200); continue; }
       if (s.starter) { await page.evaluate((p) => document.querySelector(`[data-beat-quest-starter-card="${p}"]`)?.click(), PICK); await page.waitForTimeout(250); await page.evaluate(() => document.querySelector('[data-beat-quest-starter-go]')?.click()); await page.waitForTimeout(400); continue; }
       if (s.gift) { await tap(s.gift, 1200 * slow); continue; }
       if (s.over === 'win' && !s.ended) { await tap(s.drop || s.won, 1200 * slow); continue; }

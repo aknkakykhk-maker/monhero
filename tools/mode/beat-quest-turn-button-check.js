@@ -36,7 +36,9 @@ for (const [text, name, say] of [[title, 'BeatQuestTitle', '題の画面と旅�
   check(`${say}に横向きボタン`, a >= 0 && z > a && TURN.test(text.slice(a, z)));
 }
 // 全画面を覆う窓(role="dialog")を足した時は、上の一覧にも足す
-check('starter の全画面の窓は、相棒選び・名前の小窓の2つだけ', (starter.match(/role="dialog"/g) || []).length === 2, `${(starter.match(/role="dialog"/g) || []).length}個`);
+// (「最初からやり直す」の確かめは、試す端末だけのオプションの小窓。下の画面の頭に横向きボタンがある)
+const KNOWN = ['data-beat-quest-starter ', 'data-beat-quest-reset-ask', 'data-beat-quest-look="name"'], dialogs = starter.split('\n').filter((l) => l.includes('role="dialog"'));
+check('starter の窓は、相棒選び・名前の小窓・「最初からやり直す」の確かめの3つだけ', dialogs.length === KNOWN.length && KNOWN.every((k) => dialogs.filter((l) => l.includes(k)).length === 1), `${dialogs.length}個`);
 const app = fs.readFileSync(path.join(DIR, '60-app.jsx'), 'utf8');
 check('お話(ビートクエストの時だけ)に横向きボタン', /\{storyBq&&<div data-bq-story-turn [^\n]*beatQuestTurnButton\(\)/.test(app));
 const play = fs.readFileSync(path.join(DIR, '30-rhythm-play.jsx'), 'utf8');

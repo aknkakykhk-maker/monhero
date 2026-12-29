@@ -159,7 +159,11 @@ const BEAT_QUEST_STARTER_CSS = `
 .mhbqs.few .mhbqs-card .art{grid-area:art;width:100%;height:100%;min-height:0;aspect-ratio:auto;object-fit:contain}
 .mhbqs.few .mhbqs-card b{grid-area:name;align-self:end;font:900 20px/1.3 serif}.mhbqs.few .mhbqs-card .sk{grid-area:sk;font-size:13px;font-weight:700;color:#493720}
 .mhbqs.few .mhbqs-card .tr{display:block;word-break:auto-phrase;color:#7a3d1c}
+/* 低い画面: 「公開前に試した記録は…」の1行が増えても、下の数字まで全部見えるように、行の間と余白だけを詰める */
+@media(max-height:700px) and (orientation:portrait){.mhbqs.few .mhbqs-card{padding-block:2px}.mhbqs.few .mhbqs-card b{line-height:1.1}.mhbqs.few .mhbqs-card .sk{line-height:1.2}.mhbqs.few .mhbqs-card [data-beat-quest-stats]{margin-top:1px}}
 @media(max-height:640px) and (orientation:portrait){.mhbqs.few .mhbqs-card{column-gap:10px;padding-block:2px}.mhbqs.few .mhbqs-card .ex{display:none}.mhbqs.few .mhbqs-card .tr{font-size:12px;line-height:1.2}.mhbqs.few .mhbqs-card b{font-size:16px;line-height:1.1}.mhbqs.few .mhbqs-card [data-beat-quest-stats]{margin-top:1px}}
+@media(max-height:560px) and (orientation:portrait){.mhbqs.few .mhbqs-layout{gap:3px;padding-block:calc(var(--mh-sa-top,0px) + 4px) calc(var(--mh-sa-bottom,0px) + 3px)}.mhbqs.few .mhbqs-card{padding-block:0}}
+@media(max-height:345px) and (orientation:landscape){.mhbqs.few h2{font-size:17px}.mhbqs.few .mhbqs-hd i{display:none}.mhbqs.few .mhbqs-hd p{font-size:11px;line-height:1.25}.mhbqs.few .mhbqs-hd small{font-size:11px;line-height:1.2}.mhbqs.few .mhbqs-layout{row-gap:3px}.mhbqs.few .mhbqs-layout:has(.mhbqs-hd small) .ex{display:none}.mhbqs.few .mhbqs-card .sk{line-height:1.2}.mhbqs.few .mhbqs-card b{line-height:1.1}}
 .mhbqs.few .mhbqs-card [data-beat-quest-stats]{grid-area:st;align-self:start;margin-top:4px;max-width:150px!important}
 .mhbqs.few .mhbqs-card i{color:#574328!important}.mhbqs.few .mhbqs-card em{color:#2b2117!important;font-size:13px!important}
 .mhbqs.few .mhbqs-card .el{top:8px;left:8px;z-index:1}.mhbqs.few .mhbqs-card .art{translate:none!important}
