@@ -128,11 +128,27 @@ const room = screens.every(([W, H, edge = 0, bottom = 0, top = 0]) => {
     && p.all.every((m) => m.x - m.h * g.M[Number(m.id[1]) - 1].w / g.M[Number(m.id[1]) - 1].h / 2 > edge);
 });
 ok('3体で助ける時は、横と縦で画面の端・技名・ライフをよける', room);
+// 縦の大しっぽ割り。幅が狭い相手では回転する頭、広い相手では押し戻された敵、背の高い相手では刃の分の空きが要る。
+const tall = screens.filter(([w, h]) => w < h);
+const axeRoom = tall.every(([W, H, , , top = 0]) => [0.45, 0.8, 1.2, 1.7].every((w) => {
+  const g = { axe: true, A: { w: 76, h: 100, tall: 53 }, B: { w: 100 * w, h: 100, tall: 64 } };
+  const p = c.place(W, H, g, false, true, { textTop: top + 96 });
+  return p.G - 2.3 * p.hA > top + 96 && p.hA < W * 0.34 && p.B + w * p.hB / 2 < W * 0.83;
+}));
+ok('縦の大しっぽ割りは、回る頭と刃と跳ね返った相手の分を空ける', axeRoom);
 // ---- 動きの中身 ----
 const P = 'src/parts/56-monsuc-boutfx-', v = { window: {}, Path2D: class {}, console }; v.globalThis = v; vm.createContext(v);
 vm.runInContext(`${['gl', 'tex', 'techs', 'show', 'moves'].map((k) => rd(`${P}${k}.jsx`)).join('\n')};globalThis.MV = MSX_FX_MOVES; globalThis.TX = MSX_FX_TEX;`, v);
 const run = (f) => vm.runInContext(rd(`data/bout-moves/${f}.js`), v); ['common', 'tiger', 'mocchi', 'suezo', 'beat-quest-foes', 'beat-quest-kit', 'beat-quest-tiger', 'beat-quest-mocchi', 'beat-quest-suezo', 'beat-quest-help', 'beat-quest-help-mocchi', 'beat-quest-help-suezo'].forEach(run);
 const B = v.MV.bqfoe, rows = each.map(([s, , n, w]) => [`${s}/${n}`, B[w]]), bad = (f) => rows.filter(([, r]) => !r || !f(r)).map(([n]) => n).join('・');
+vm.runInContext(`${cut('const beatQuestBoutNumScale =', '// 縦画面の数字の場所')}this.scale = beatQuestBoutNumScale;`, c);
+const axeRow = B['bq:Suezo・大しっぽ割り'], tongueRow = B['bq:Suezo・大べろガード・助'];
+const feet = [axeRow.numV, axeRow.numVArm.axe, axeRow.numVArm.hammer, tongueRow.numV, tongueRow.numVArm.sword];
+ok('斧・大槌・剣の会心の数字は、ふくらむ時もふちと影まで縦の画面に入る', feet.every((nv) => tall.every(([W, H, , bottom = 0]) => {
+  const h = H - bottom, size = Math.min(W * 0.36, h * nv[2]), body = size * 0.9, box = body + size * 0.15;
+  const k = c.scale(h, nv[1], box, body);
+  return k > 1 && h * nv[1] + (box / 2 + body * 0.14) * k <= h - 3;
+})));
 // 大べろガードでは、舌を出す時の上くちびるだけを重ねる。3体とも武器を持つ時に、使わない顔で絵の面を埋めて舌を落とさない。
 // 実際の振り付けを通し、とどめで元の顔へ戻る時も含めて、必要な絵を調べる。
 const wall = B['bq:Suezo・大べろガード・助'].p[0], used = new Set(), kit = vm.runInContext('BQ_FX_KIT', v), body = kit.suezo;

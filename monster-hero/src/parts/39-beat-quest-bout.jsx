@@ -161,8 +161,13 @@ const beatQuestBoutPlace = (W, H, g, far, boss, pad = null) => {
   if (g.team) return beatQuestAuraPlace(W, H, g, boss);
   if (g.M && g.M.length) return beatQuestBoutPlaceAll(W, H, g, boss);
   const land = W > H, G = Math.round(H * (land ? 0.9 : 0.72)), T = land ? H * 0.5 : Math.min(H * 0.32, W * 0.68), m = Math.sqrt(g.A.tall * g.B.tall), wide = (k, h) => h * g[k].w / g[k].h;
-  let hA = T * Math.pow(g.A.tall / m, 0.4), hB = T * Math.pow(g.B.tall / m, 0.4) * (boss ? 1.28 : 1.1); const gap = W * (land ? 0.14 : far ? 0.08 : -0.03), z = Math.min(1, (W * (land ? 0.8 : g.axe ? 0.75 : 0.99) - gap) / (wide('A', hA) + wide('B', hB)), H * (land ? 0.66 : 0.43) / Math.max(hA, hB)); hA *= z; hB *= z;
-  const a = wide('A', hA), d = wide('B', hB), x0 = (W - a - gap - d) / 2 - (!land && g.axe ? W * 0.04 : 0) /* 縦の大しっぽ割りは、跳ね返った敵の分を右に空ける */; return { A: x0 + a / 2, B: x0 + a + gap + d / 2, hA, hB, c: W / 2, G };
+  let hA = T * Math.pow(g.A.tall / m, 0.4), hB = T * Math.pow(g.B.tall / m, 0.4) * (boss ? 1.28 : 1.1);
+  // 縦の大しっぽ割りは、跳んだ時の刃をライフの下へ。回り切った頭が左端に、跳ね返る敵が右端に収まるよう、背と2体の幅の両方を抑える。
+  const axe = !land && g.axe, gap = W * (land ? 0.14 : far ? 0.08 : -0.03);
+  const leap = axe ? Math.min(W * 0.335, Math.max(1, G - (pad?.textTop ?? 96)) / 2.35) / hA : 1;
+  const z = Math.min(1, leap, (W * (land ? 0.8 : axe ? 0.71 : 0.99) - gap) / (wide('A', hA) + wide('B', hB)), H * (land ? 0.66 : 0.43) / Math.max(hA, hB)); hA *= z; hB *= z;
+  const a = wide('A', hA), d = wide('B', hB), x0 = (W - a - gap - d) / 2 - (axe ? W * 0.04 : 0);
+  return { A: x0 + a / 2, B: x0 + a + gap + d / 2, hA, hB, c: W / 2, G };
 };
 // 全体攻撃: 左に3体(まん中の子が手前・ほかは少し奥)、右に敵
 //   奥の2体は、横へ広げて置き、足もとはどの背景でも地面の上に見える高さ(手前から画面の 13% まで)にそろえる。前は 35% まで上げていて、宙に浮いて見えた(窓口 2026-12-28)
@@ -306,11 +311,27 @@ const BEAT_QUEST_BOUT = (() => {
         const o9 = { W, H, w: w * 1.08, h: h * 1.08, ko: !!ko, me: beatQuestBoutFaceOf(x.ally ? x.me : x.foe), to: beatQuestBoutFaceOf(x.ally ? x.foe : x.me), out, at: beatQuestBoutNumAt(x, row) || (!x.ally && x.mates.length ? 'all' : 'side') }, fly = ko ? seats.slice(0, 13) : seats, p = beatQuestBoutNumSpot({ ...o9, seats: fly, keep: ko ? keep : [...keep, ...stamp] }), p2 = ko && seats.length > 16 ? beatQuestBoutNumSpot({ ...o9, seats: seats.slice(14), keep: [...keep, ...stamp], near: p }) : !ko && row.bqNumTo ? beatQuestBoutNumSpot({ ...o9, seats, keep, at: row.bqNumTo }) /* 倒れて来る子の顔が、はじめの場所に重なる技: 敵が上に居る間に、この場所へ寄せる [横, 縦, 時刻] */ : p; num.textContent = keep0; if (p2 !== p && Math.hypot(p2[0] - p[0], p2[1] - p[1]) > 12) { const g = p2.map((v, i) => v - p[i]), f = (u, y) => ({ translate: `${(g[0] * u).toFixed(1)}px ${(g[1] * u + y).toFixed(1)}px` }); move(box, [f(0, 0), { ...f(0.7, -H * 0.05), offset: 0.55, easing: 'ease-in' }, f(1, 0)], { duration: 240, delay: hit + (ko ? MSX_FX_KO_LAND : row.bqNumTo[2]) - 90, easing: 'ease-out', composite: 'add' }); }
         root.style.setProperty('--bq-num-x', `${Math.round(p[0] - w / 2 - b[0])}px`); root.style.setProperty('--bq-num-y', `${Math.round(p[1] - h / 2 - b[1])}px`); return out;
       };
-      const low = (num, text) => { // 縦だけ: 味方の技で、数字の場所を決め直したい技(numV)。会心の字も一緒に動くよう、箱ごとずらす。はじける向きは無し(0)
-        const NV = x.ally && beatQuestBoutNumV(x, row), box = root.querySelector('.hit-readout'); if (!box) return 0; box.style.translate = ''; if (!NV || !num) return 0;
-        const keep0 = num.textContent; num.textContent = text; const O = beatQuestCoachRectOf(root), r = beatQuestCoachRectOf(num); num.textContent = keep0; box.style.translate = `${Math.round(O.left + O.width * NV[0] - r.left - r.width / 2)}px ${Math.round(O.top + O.height * NV[1] - r.top - r.height / 2)}px`; return 0;
+      // 縦で数字の場所を決めてある味方の技。会心の字も含めて箱ごとずらし、はじける時の倍率の上限を返す。
+      const low = (num, text) => {
+        const NV = x.ally && beatQuestBoutNumV(x, row), box = root.querySelector('.hit-readout'); if (!box) return 2.1; box.style.translate = ''; if (!NV || !num) return 2.1;
+        const keep0 = num.textContent; num.textContent = text; const O = beatQuestCoachRectOf(root);
+        // 足もとへ出す時は、会心の傾き・ふちと影・下の切り欠きも見込んで、はじける瞬間の倍率を抑える。
+        const pair = NV[2] && box.querySelector('.critlbl'), detail = NV[2] && box.querySelector('.bqp-brk');
+        if (NV[2]) box.classList.add('bq-foot');
+        if (pair) box.classList.add('bq-pair');
+        const bottom = NV[2] ? parseFloat(getComputedStyle(root).getPropertyValue('--mh-sa-bottom')) || 0 : 0;
+        const H = O.height - bottom - (detail ? detail.offsetHeight + parseFloat(getComputedStyle(box).rowGap) : 0);
+        if (NV[2]) num.style.fontSize = `${Math.min(parseFloat(getComputedStyle(num).fontSize), H * NV[2])}px`;
+        const r = beatQuestCoachRectOf(num), frame = pair ? beatQuestCoachRectOf(box) : r; num.textContent = keep0;
+        box.style.translate = `${Math.round(O.left + O.width * NV[0] - frame.left - frame.width / 2)}px ${Math.round(O.top + H * NV[1] - r.top - r.height / 2)}px`;
+        const max = NV[2] && r.height ? beatQuestBoutNumScale(H, NV[1], r.height, num.offsetHeight) : 2.1;
+        return pair || detail ? Math.min(1.12, max) : max;
       };
-      const pop = (num, text) => { let ggAt = null; const gg = root.querySelector('.great-guard'), lbl = root.querySelector('.critlbl'), wide = root.offsetWidth > root.offsetHeight, go0 = wide ? 0 : low(num, text) /* 「撃破!」が数字をよけるので、縦の数字は先に動かす */, stamp = stampAt(num, text), go = wide ? seat(num, text, stamp) : go0, NV = wide ? null : beatQuestBoutNumV(x, row), V = !x.ally && NV && num && num.offsetParent ? [beatQuestCoachRectOf(num.offsetParent), beatQuestCoachRectOf(root)] : null, /* 縦の数字の場所を決め直したい技だけ: numV = [まん中の横, 縦](画面を1とした割合) */ top = beatQuestPopFit(root, num, 2.1, text, gg ? () => { ggAt = beatQuestGreatGuardRead(root, gg, num); } : null) /* 画面からはみ出さない上限 */, z = Math.min(top, x.ally ? (wide ? [1.2, 1.25, 1.3, 1.35] : [1.5, 1.7, 1.9, 2.1])[tier] : wide ? 1.18 : 1.35), z2 = beatQuestPopFit(root, lbl, wide ? 1.3 : 1.8); /* 横は背が低いので、ふくらみを小さく(技の名前の札と攻め手にかからない) */ const sl = (k) => (go ? { translate: `${-go * k * (x.ally ? 26 : 14)}px ${k * 8}px` } : {}); if (V) { const at = { left: `${V[1].left + V[1].width * NV[0] - V[0].left - num.offsetWidth / 2}px`, top: `${V[1].top + V[1].height * NV[1] - V[0].top - num.offsetHeight / 2}px`, right: 'auto', bottom: 'auto' }; move(num, [at, at], { duration: 1 }); } move(num, [{ opacity: 0, scale: String(z), ...sl(1) }, { opacity: 1, scale: String(z), offset: 0.01, ...sl(1) }, { opacity: 1, scale: '.86', offset: 0.4, easing: 'ease-out', ...sl(-0.3) }, { opacity: 1, scale: String(Math.min(1.1, z)), offset: 0.65, ...sl(-0.1) }, { opacity: 1, scale: '1', ...sl(0) }], { duration: 300, delay: hit, easing: 'cubic-bezier(.5,0,.7,.4)' }); if (tally) move(num, [{ scale: '1' }, { scale: String(x.ally ? Math.min(top, wide ? 1.6 : 1.9) /* 決めの一撃で、大きくはね上がる */ : Math.min(1.45, z)), offset: 0.18 }, { scale: '.92', offset: 0.55 }, { scale: '1' }], { duration: x.ally ? 380 : 280, delay: hit + tally.last, fill: 'none', easing: 'ease-out' }); move(lbl, [{ opacity: 0, scale: String(z2) }, { opacity: 1, scale: '.92', offset: 0.5 }, { opacity: 1, scale: '1' }], { duration: 300, delay: hit + 110, easing: 'ease-out' });
+      const pop = (num, text) => {
+        let ggAt = null;
+        const gg = root.querySelector('.great-guard'), lbl = root.querySelector('.critlbl'), wide = root.offsetWidth > root.offsetHeight;
+        const lowMax = wide ? 2.1 : low(num, text); // 「撃破!」が数字をよけるので、縦の数字は先に動かす
+        const stamp = stampAt(num, text), go = wide ? seat(num, text, stamp) : 0, NV = wide ? null : beatQuestBoutNumV(x, row), V = !x.ally && NV && num && num.offsetParent ? [beatQuestCoachRectOf(num.offsetParent), beatQuestCoachRectOf(root)] : null, /* 縦の数字の場所を決め直したい技だけ: numV = [まん中の横, 縦](画面を1とした割合) */ top = beatQuestPopFit(root, num, lowMax, text, gg ? () => { ggAt = beatQuestGreatGuardRead(root, gg, num); } : null) /* 画面からはみ出さない上限 */, z = Math.min(top, x.ally ? (wide ? [1.2, 1.25, 1.3, 1.35] : [1.5, 1.7, 1.9, 2.1])[tier] : wide ? 1.18 : 1.35), z2 = beatQuestPopFit(root, lbl, wide ? 1.3 : NV?.[2] ? 1.12 : 1.8); /* 横は背が低いので、ふくらみを小さく(技の名前の札と攻め手にかからない) */ const sl = (k) => (go ? { translate: `${-go * k * (x.ally ? 26 : 14)}px ${k * 8}px` } : {}); if (V) { const at = { left: `${V[1].left + V[1].width * NV[0] - V[0].left - num.offsetWidth / 2}px`, top: `${V[1].top + V[1].height * NV[1] - V[0].top - num.offsetHeight / 2}px`, right: 'auto', bottom: 'auto' }; move(num, [at, at], { duration: 1 }); } move(num, [{ opacity: 0, scale: String(z), ...sl(1) }, { opacity: 1, scale: String(z), offset: 0.01, ...sl(1) }, { opacity: 1, scale: '.86', offset: 0.4, easing: 'ease-out', ...sl(-0.3) }, { opacity: 1, scale: String(Math.min(1.1, z)), offset: 0.65, ...sl(-0.1) }, { opacity: 1, scale: '1', ...sl(0) }], { duration: 300, delay: hit, easing: 'cubic-bezier(.5,0,.7,.4)' }); if (tally) move(num, [{ scale: '1' }, { scale: String(x.ally ? Math.min(top, wide ? 1.6 : 1.9) /* 決めの一撃で、大きくはね上がる */ : Math.min(1.45, z)), offset: 0.18 }, { scale: '.92', offset: 0.55 }, { scale: '1' }], { duration: x.ally ? 380 : 280, delay: hit + tally.last, fill: 'none', easing: 'ease-out' }); move(lbl, [{ opacity: 0, scale: String(z2) }, { opacity: 1, scale: '.92', offset: 0.5 }, { opacity: 1, scale: '1' }], { duration: 300, delay: hit + 110, easing: 'ease-out' });
         if (ggAt) { const seats = [], F = (m) => (z) => beatQuestBoutFace(z, beatQuestBoutFaceOf(m)); for (let q = 80; q <= 1360; q += 160) { const z = eng.seatAt(q); if (z) seats.push(z); } /* よく防げた時の字(39-beat-quest-great-guard.jsx) */
           if (beatQuestGreatGuardPut({ el: gg, read: ggAt, numAt: V ? NV : null, seats, mates: x.mates.length ? BEAT_QUEST_BOUT_MATES.list : [], base: BEAT_QUEST_BOUT_MATES.base, faceMe: F(x.foe), faceTo: F(x.me) })) move(gg, BEAT_QUEST_GREAT_GUARD_POP(wide ? 1.3 : 1.6), { duration: 300, delay: hit + 110, easing: 'ease-out' }); } };
       if (layer && l.lag && (row.bqNumFade || (layer.team && root.offsetWidth > root.offsetHeight))) move(root.querySelector('.hit-readout'), [{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: hit + l.lag - 120, easing: 'ease-in' }); // 横で味方へ寄る時と、大しっぽ割りの「防御ダウン」を見せる時は、数字を先に消す
@@ -338,7 +359,9 @@ const BEAT_QUEST_BOUT = (() => {
 const beatQuestBoutNumAt = (x, row) => { const a = x.ally && row.bqNumArm ? beatQuestBoutArm(x, x.me, true, row) : null; return (a && a.tech && row.bqNumArm[a.form]) || (!x.ally && BEAT_QUEST_FOE_NUM.has(`${x.foe.look || x.foe.sp}/${x.mv || x.tech}`) ? [0.85, 0.74] : row.bqNum); };
 // 横: 受けた子の左へ駆け抜けて止まる敵の技。数字を左に置くと、止まった敵の顔に重なるので、右下に置く
 const BEAT_QUEST_FOE_NUM = new Set(['コンビネーション', '体当たり', '広場のワンツー', '村一番突き刺し', '自慢のひっかき'].map((n) => `BqStory9/${n}`));
-// 縦画面の数字の場所 [まん中の横, 縦](画面を1とした割合)。武器の技は体の動きがちがうので、その武器の場所(row.numVArm の種類)だけを使う
+// 縦の足もと。数字の半分にふちと影の厚みを足し、下に4px残す。傾いた会心の数字は外側の長方形で測る。
+const beatQuestBoutNumScale = (H, y, h, body) => Math.max(1, Math.min(2.1, (H * (1 - y) - 4) / (h / 2 + body * 0.14)));
+// 縦画面の数字の場所 [まん中の横, 縦, 足もとに出す時だけ文字の高さの上限](画面を1とした割合)。武器の技は体の動きがちがうので、その武器の場所(row.numVArm の種類)だけを使う
 const beatQuestBoutNumV = (x, row) => { const a = x.ally && (row.numV || row.numVArm) ? beatQuestBoutArm(x, x.me, true, row) : null; return a && a.tech ? (row.numVArm || {})[a.form] : row.numV; };
 // 効果を遅らせる長さ。武器の技は、その武器の数(row.lagArm の種類)があればそちら
 const beatQuestBoutLag = (x, row) => { const a = x.ally && row.lagArm ? beatQuestBoutArm(x, x.me, true, row) : null; return (a && a.tech && row.lagArm[a.form]) || row.lag; };
@@ -352,7 +375,7 @@ const BeatQuestBoutStill = ({ b }) => {
   const [, tick] = React.useState(0), ref = React.useRef(null), [box, setBox] = React.useState(null), x = BEAT_QUEST_BOUT.of(b), g = x && beatQuestBoutGeos(x), ok = !!g && g.ok;
   React.useLayoutEffect(() => {
     const e = ref.current; if (!e) return;
-    const css = g?.help ? getComputedStyle(e) : null, inset = (k) => parseFloat(css.getPropertyValue(`--mh-sa-${k}`)) || 0;
+    const css = g?.help || g?.axe ? getComputedStyle(e) : null, inset = (k) => parseFloat(css.getPropertyValue(`--mh-sa-${k}`)) || 0;
     const pad = css ? { left: inset('left'), right: inset('right'), bottom: inset('bottom'), textTop: inset('top') + 96 /* 縦の敵のライフの下 */ } : null;
     setBox([e.offsetWidth, e.offsetHeight, pad]); BEAT_QUEST_BOUT.open(b, e.offsetWidth, e.offsetHeight, pad);
   }, []);

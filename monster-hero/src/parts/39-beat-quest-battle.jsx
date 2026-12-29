@@ -2964,6 +2964,17 @@ const BEAT_QUEST_POLISH_CSS = `
 /* かなは太い字が無い端末があるので、同じ色の細いふちを重ねて太らせる(外側の濃いふちは影で作る) */
 .mhqs.bqp.bqx .critlbl.jp{font-style:normal}.mhqs.bqp.bqx .critlbl.jp b{font-size:min(13cqw,52px)!important;letter-spacing:-.02em;-webkit-text-stroke:2.5px #fff2a8;text-shadow:3px 0 0 #5a1206,-3px 0 0 #5a1206,0 3px 0 #5a1206,0 -3px 0 #5a1206,2.5px 2.5px 0 #5a1206,-2.5px 2.5px 0 #5a1206,2.5px -2.5px 0 #5a1206,-2.5px -2.5px 0 #5a1206,0 6px 0 #2a0803,0 8px 9px #000a}
 .mhqs.bqp.bqx .ko-stamp{animation:none!important;top:27%;font-size:min(27cqw,34cqh,128px);-webkit-text-stroke:9px #7c1d0c;text-shadow:0 5px 0 #3a0a04,0 8px 14px #000b}
+/* 縦の大しっぽ割りと、剣でかばう技。会心の字が舌や斧にかからないよう、数字の横に置く。 */
+@container bqps (orientation:portrait){
+ .mhqs.bqp.bqx.bqbout .hit-readout.bq-foot{justify-items:center;align-items:center;row-gap:3.5cqh}
+ .mhqs.bqp.bqx.bqbout .hit-readout.bq-pair{width:90cqw;grid-template-columns:42cqw 42cqw;column-gap:6cqw}
+ .mhqs.bqp.bqx.bqbout .hit-readout.bq-pair .num{font-size:min(20cqw,calc(66cqw / var(--bqp-n)),16cqh);transform-origin:center}
+ .mhqs.bqp.bqx.bqbout .hit-readout.bq-pair .critlbl{transform-origin:center;text-align:center}
+ .mhqs.bqp.bqx.bqbout .hit-readout.bq-pair .critlbl.s{display:block;translate:none;rotate:-4deg}
+ .mhqs.bqp.bqx.bqbout .hit-readout.bq-pair .critlbl b{font-size:min(6cqw,5cqh)!important;-webkit-text-stroke-width:4px}
+ .mhqs.bqp.bqx.bqbout .hit-readout.bq-pair .critlbl.jp b{-webkit-text-stroke-width:1.5px}
+ .mhqs.bqp.bqx.bqbout .hit-readout.bq-pair .bqp-brk{grid-column:1 / -1}
+}
 /* ボスの登場の強め。技の演出が使える時だけ(data-bq-fx) */
 /* 影が落ちてきて着地 → 後ろから光の筋・足もとに輪・画面が揺れる。白い全画面の点滅は使わない */
 [data-bq-fx] .bqp-boss::before{content:"";position:absolute;left:50%;top:39%;width:190vmax;height:190vmax;margin:-95vmax 0 0 -95vmax;background:repeating-conic-gradient(from 4deg,#ffcf6a38 0 7deg,transparent 7deg 20deg);-webkit-mask-image:radial-gradient(closest-side,#000 8%,#0008 34%,transparent 62%);mask-image:radial-gradient(closest-side,#000 8%,#0008 34%,transparent 62%);opacity:0;animation:bqpBossRay 1.35s linear both}

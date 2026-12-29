@@ -84,7 +84,7 @@
     // 剣はしっぽで持つ。武器を巻く舌と、舌を出さない時の上くちびるまで積むと3体の時に面があふれる。
     const wall = ['bqsTongue', 'bqsTail', 'bqsF_n', 'bqsF_sly', 'bqsF_half', 'bqsF_open', 'bqsF_joy', 'bqsU_n', 'bqsU_half', 'bqsU_open'];
     M['bq:Suezo・大べろガード・助'] = row({
-      numV: [0.5, 0.86], numVArm: { sword: [0.5, 0.86] }, // 剣でかばう時の数字は、奥の仲間の顔をよけて足もとの下。手甲の時は数字そのものを出さない
+      numV: [0.5, 0.86, 0.17], numVArm: { sword: [0.5, 0.86, 0.17] }, // 剣でかばう時の数字は、奥の仲間の顔をよけて足もとの下。手甲の時は数字そのものを出さない
       len: END, marks: { hop: -480, gape: -230, lick: -60, wall: 60, slurp: 690, back: 880, land: 1050 }, reach: REACH,
       k: '-640 | -581 | -580 a0 l | 1099 a0 | 1100 a1 l | 1380',
       p: [{ t: [...wall, ...X.need('dust')], b: (c, S, q) => { X.dim(c, S, 0.36 * msxEnv(q, -500, 860, 260, 300), '#320a20'); const x0 = S.ax + spot(S), h = S.ah, e = q - 60, xw = x0 + S.d * h * 0.8; X.dust(c, S, x0, h * 0.9, q + 250, { wait: 0, step: 52, a: 0.7 }); X.dust(c, S, xw, h * 1.7, e, { wait: 0, step: 62 }); if (e > 0) add(c, () => { msxPic(c, 'orb', xw, S.G - h * 0.6, h * 2.8, 0.75 * msxDec(e, 0, 460), 0, 1, 1, C[0]); for (let i = 0; i < 3; i++) { const v = (e - i * 95) / 420; if (v > 0 && v < 1) msxPic(c, 'ring', xw, S.G - h * 0.62, h * (0.7 + 1.9 * msxO3(v)), 0.95 * (1 - v), 0, 0.5, 1, i % 2 ? C[2] : C[0]); } }); X.dust(c, S, S.ax, h * 0.8, q - 1050, { wait: 0, step: 55, a: 0.7 }); },
