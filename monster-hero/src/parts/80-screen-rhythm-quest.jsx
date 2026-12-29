@@ -1503,11 +1503,14 @@ const beatQuestTurnButton = () => (typeof RhythmOrientationButton === 'function'
 // 頭の札の右に、ほかの物(持ち物の数・図鑑など)と並べて横向きボタンを置く(社長 12/13「全画面」・12/15 抜けていた戦い・装備の画面へ)。
 //   ビートクエストの画面の頭の札はどれもこれか beatQuestTurnButton を通す(tools/mode/beat-quest-turn-button-check.js が見張る)
 const beatQuestHeadRight = (x = null) => (x ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 }}>{x}{beatQuestTurnButton()}</span> : beatQuestTurnButton());
-// 入口の頭の札に置く「オプション」(r1223-885)。形は隣の横向きボタン・言葉はモード選びの「オプション」と同じ。開くのはモンヒロビートと同じ画面・同じ設定
-const BeatQuestOptionsButton = ({ onOpen }) => (
-  <button type="button" data-rhythm-hub-options aria-label="オプション" onClick={onOpen}
+// 入口の頭の札に置く「オプション」(r1223-885)。形は隣の横向きボタンと同じ。押すとビートクエストのオプションの窓(上が専用の音量・下が演奏の設定)が開き、
+//   「演奏の設定」で、モンヒロビートと同じ画面・同じ設定へ行く(2026-12-29 社長 r1226-414「ビークエ用の設定どこ？」)
+const BeatQuestOptionsButton = ({ onOpen }) => {
+  const [open, setOpen] = useState(false);
+  return <><button type="button" data-rhythm-hub-options aria-label="オプション" onClick={() => setOpen(true)}
     className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-white/15 bg-slate-900/80 leading-none text-slate-100" style={{ paddingInline: 7 }}><span className="whitespace-nowrap text-[10px] font-black leading-none">オプション</span></button>
-);
+    {open && <BeatQuestVolumeWindow onClose={() => setOpen(false)} onPlay={() => { setOpen(false); onOpen(); }} />}</>;
+};
 // ── 修行の場(2026-12-13 r1213-005 社長「物語のほうにレベル上げ用のまっぷとかないの？」→ 選択「章ごとの修行マップ(何度でも・回数の制限なし)」) ──
 // 地図の修行場で、その土地の主と1戦。物語の会話や手下戦は入れない。
 //   経験値は選んだLvに応じて調整。落とし物は旧修行の3回分を1画面にまとめる。

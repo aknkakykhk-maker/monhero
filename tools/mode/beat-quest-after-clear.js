@@ -92,7 +92,7 @@ const SCENES = {
   gear: async (h) => {
     await h.shot('quest'); (await h.click('[data-beat-quest-gear-open]') || await h.click('[data-rhythm-hub-gear]')); await h.wait(1200); for (let i = 0; i < 6 && await h.clear(); i++); await h.shot('loadout');
     h.say(`枠: ${await h.ev(() => [...document.querySelectorAll('[data-beat-quest-gear-slots] [data-beat-quest-board-slot]')].map((x) => x.innerText.replace(/\s+/g, ' ')).join(' / '))}`);
-    if (h.must(await h.click('[data-beat-quest-gear-slots] [data-beat-quest-board-slot="arm1"]') && (await h.wait(300), await h.click('[data-beat-quest-board-change]')), '武器の枠を押せる')) {
+    if (h.must(await h.click('[data-beat-quest-gear-slots] [data-beat-quest-board-slot="arm1"]') && (await h.wait(300), await h.click('[data-beat-quest-board-change]'), true), '武器の枠を押せる')) {
       await h.wait(600); await h.shot('arm-window'); h.say(`武器の候補: ${await h.ev(() => [...document.querySelectorAll('[data-beat-quest-arm-candidate]')].map((x) => x.innerText.replace(/\s+/g, ' ')).join(' / '))}`);
       const before = JSON.stringify(await get(h, 'mh_beat_quest_wield_v3'));
       await h.ev(() => { const c = [...document.querySelectorAll('[data-beat-quest-arm-candidate]')].find((x) => x.getAttribute('aria-pressed') !== 'true'); if (c) c.click(); }); await h.wait(500); await h.shot('arm-compare');

@@ -441,7 +441,6 @@ const beatQuestBattleBgmScene = (b) => {
   return kind === 'elite' || kind === 'mimic' ? 'mid' : 'minion';
 };
 let beatQuestBgmSceneNow = 'home';
-const beatQuestAtGate = () => beatQuestBgmSceneNow === 'home' || beatQuestBgmSceneNow === 'gear'; // 曲が入口と同じ画面か(地図・戦い・勝ち負けではない)
 const beatQuestBgmListeners = new Set();
 // 曲が替わるきっかけ(場面・地図で選んだ場所・見返している技)を1つの文字にまとめ、替わった時だけ 60-app.jsx の曲の決め方を走り直させる
 const beatQuestBgmTag = () => [beatQuestBgmSceneNow, beatQuestMapSpot ? `${beatQuestMapSpot.no}${beatQuestMapSpot.won ? 'w' : ''}` : '', beatQuestViewScene || '', beatQuestStoryGap ? 'gap' : '', beatQuestLookSong || ''].join('|');
