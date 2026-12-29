@@ -155,8 +155,8 @@ const beatQuestBoutGeo = (sp, colors, src) => {
 const beatQuestBoutGeos = (x) => { const c = (m) => beatQuestBoutGeo(m.sp, Array.isArray(m.colors) && m.colors.some(Boolean) ? m.colors : null, ''), M = (x.mates || []).map(c), A = c(x.me), B = beatQuestBoutGeo(x.foe.sp, null, x.foeSrc), L = [A, B, ...M]; return { A, B, M, foot: x.foot, ko: x.ko, team: !!(x.aura && x.aura.team), help: !!x.crew?.length, spin: x.name === 'bq:Mocchi・桜もちの宴・助', fan: x.name === 'bq:Mocchi・桜の花守り・助', cover: x.name === 'bq:Suezo・大べろガード・助' || x.name === 'bq:Mocchi・もちもちガード・助', axe: x.name === 'bq:Suezo・大しっぽ割り', ok: L.every((v) => v.ok), job: Promise.all(L.map((v) => v.job)) }; };
 // 立ち位置: 左に味方・右に敵。敵は体の差を縮めつつ、少し大きく。横幅に収める
 const beatQuestBoutPlace = (W, H, g, far, boss, pad = null) => {
-  // 横の会心と数字は敵の足もとに横並び。地面は残した高さの88～90％なので、下に画面の24％を確保できる。
-  if (g.foot && W > H) H = Math.round(H * 0.84) - (g.team ? 0 : pad?.bottom || 0);
+  // 横の会心と数字は敵の足もとに横並び。斧と大槌は地面より下へ刃先が出る分も空ける。
+  if (g.foot && W > H) H = Math.round(H * (g.axe ? 0.78 : 0.84)) - (g.team ? 0 : pad?.bottom || 0);
   // 横の切り欠きと、下にずらせないライフの高さを引く。背景は画面いっぱいのまま、味方と敵だけを内側へ。
   if (g.team && g.help && pad) {
     const P = beatQuestAuraPlace(W - pad.left - pad.right, H - pad.bottom, g, boss, pad.textTop);
@@ -169,8 +169,8 @@ const beatQuestBoutPlace = (W, H, g, far, boss, pad = null) => {
   let hA = T * Math.pow(g.A.tall / m, 0.4), hB = T * Math.pow(g.B.tall / m, 0.4) * (boss ? 1.28 : 1.1);
   // 縦の大しっぽ割りは、跳んだ時の刃をライフの下へ。回り切った頭が左端に、跳ね返る敵が右端に収まるよう、背と2体の幅の両方を抑える。
   const axe = !land && g.axe, gap = W * (land ? 0.14 : far ? 0.08 : -0.03);
-  // 横では技名が2行でも、回る頭と跳ね返った敵が帯の下に収まるようにする。とどめはもう一段高く跳ぶ。
-  const leap = !g.axe ? 1 : land ? Math.max(1, G - 62) / Math.max((g.ko ? 1.83 : 1.54) * hA, 1.18 * hB)
+  // 横では技名が2行でも、回る頭と刃先、跳ね返った敵が帯の下に収まるようにする。とどめはもう一段高く跳ぶ。
+  const leap = !g.axe ? 1 : land ? Math.max(1, G - 64) / Math.max((g.ko ? 1.86 : 1.76) * hA, 1.18 * hB)
     : Math.min(W * 0.335, Math.max(1, G - (pad?.textTop ?? 96)) / 2.35) / hA;
   const z = Math.min(1, leap, (W * (land ? 0.8 : axe ? 0.71 : 0.99) - gap) / (wide('A', hA) + wide('B', hB)), H * (land ? 0.66 : 0.43) / Math.max(hA, hB)); hA *= z; hB *= z;
   const a = wide('A', hA), d = wide('B', hB), x0 = (W - a - gap - d) / 2 - (axe ? W * 0.04 : 0);

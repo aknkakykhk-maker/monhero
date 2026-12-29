@@ -2968,10 +2968,13 @@ const BEAT_QUEST_POLISH_CSS = `
 @container bqps (orientation:landscape){
  .mhqs.bqp.bqx.bqbout .hit-readout.bq-floor{display:flex;align-items:center;justify-content:flex-end;gap:4cqw;left:auto!important;top:auto!important;right:calc(5cqw + var(--mh-sa-right,0px))!important;bottom:var(--mh-sa-bottom,0px);height:22cqh;max-width:calc(90cqw - var(--mh-sa-left,0px) - var(--mh-sa-right,0px))}
  .mhqs.bqp.bqx.bqbout[data-bq-tier] .hit-readout.bq-floor .num{flex:none;min-width:20cqw;text-align:center;font-size:min(14cqh,calc(32cqw / var(--bqp-n)))}
- .mhqs.bqp.bqx.bqbout .hit-readout.bq-floor .critlbl{flex:none;text-align:center;rotate:-4deg}
+ .mhqs.bqp.bqx.bqbout .hit-readout.bq-floor .critlbl{flex:none;text-align:center;rotate:-2deg}
+ .mhqs.bqp.bqx.bqbout .hit-readout.bq-floor .critlbl.s{display:flex;gap:.28em}
+ .mhqs.bqp.bqx.bqbout .hit-readout.bq-floor .critlbl.n b{transform:none}
  .mhqs.bqp.bqx.bqbout .hit-readout.bq-floor .critlbl b,.mhqs.bqp.bqx.bqbout .hit-readout.bq-floor .critlbl.s b:first-child{font-size:min(3.5cqw,5.5cqh)!important;-webkit-text-stroke-width:3px}
  .mhqs.bqp.bqx.bqbout .hit-readout.bq-floor .critlbl.jp b{-webkit-text-stroke-width:1.5px}
- .mhqs.bqp.bqx.bqbout .hit-readout.bq-floor .bqp-brk{order:-1;white-space:normal;word-break:keep-all;text-wrap:balance}
+ .mhqs.bqp.bqx.bqbout .hit-readout.bq-floor .bqp-brk{order:-1;padding-inline:6px;white-space:normal;word-break:keep-all;text-wrap:balance}
+ .mhqs.bqp.bqx.bqbout .hit-readout.bq-floor .bqp-brk b{font-size:14px}
 }
 /* 縦の大しっぽ割りと、剣でかばう技。会心の字が舌や斧にかからないよう、数字の横に置く。 */
 @container bqps (orientation:portrait){

@@ -147,7 +147,8 @@ const footRoom = ranks.every((tier) => [['axe', 1], ['hammer', 2], ['sword', 2],
     const p = c.place(W, H, g, true, true, { left: edge, right: edge, bottom });
     const end = c.place(W, H, { ...g, ko: true }, true, true, { left: edge, right: edge, bottom });
     return p.G > H * 0.6 && p.G + bottom + (x.foot ? H * 0.23 : 62) <= H && p.G - p.hB > 47
-      && (!g.axe || (p.G - 1.53 * p.hA > 60 && end.G - 1.82 * end.hA > 60 && p.G - 1.17 * p.hB > 57));
+      && (!g.axe || (p.G - 1.74 * p.hA > 62 && end.G - 1.84 * end.hA > 62 && p.G - 1.17 * p.hB > 57
+        && p.G + 0.36 * p.hA < H * 0.82 - bottom));
   });
 }));
 ok('横の剣・斧・大槌は足もとに会心と数字が入り、手甲はライフの分だけ空ける', footRoom);
