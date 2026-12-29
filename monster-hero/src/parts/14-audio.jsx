@@ -505,6 +505,8 @@ const Audio_ = (() => {
     "audio/se-bq-s-pots.mp3": "8ed72f218eaf",
     "audio/se-bq-s-stick.mp3": "e1eb290c2fd3",
     "audio/se-bq-s-taiko.mp3": "e2d01a583d20",
+    "audio/se-bq-title.mp3": "eabeec58229b",
+    "audio/se-bq-trip.mp3": "9ccadbdfc993",
     "audio/se-bq-w-2.mp3": "adaee91ee162",
     "audio/se-bq-w-3.mp3": "b78e69aed046",
     "audio/se-bt-blade-1.mp3": "97cf36993d66",

@@ -8,12 +8,7 @@
 // NEW の印は「まだ一度も入/切を押していない試作」に付く(押した試作は mh_debug_trials_seen_v1 に覚える)。
 // デバッグ専用(更新履歴・ヘルプに載せない)。判定・セーブデータの中身には触らない
 const DEBUG_TRIALS = [
-  // 2026-12-13 社長の選択「社長だけで試す」(窓口より)。ビートクエストは公開しない(公開の印 BEAT_QUEST_RELEASE は切ったまま)。
-  // 見る印 mh_beat_quest_preview_proto を '1' にするか消すかだけ(読むのは 80-screen-rhythm-quest.jsx の beatQuestPreviewOn)
-  { id: 'beat_quest_preview', added: '2026-12-13', area: 'モンヒロビート', key: 'mh_beat_quest_preview_proto', on: '1',
-    title: '🎵 ビートクエストを試す',
-    note: 'モンヒロビートに「BEAT QUEST」の入口が出て、体験版を公開した時と同じ形で遊べます(武器を持った姿・アビリティも出ます)。切にすると入口が消えます(遊んだ記録は残ります)',
-    when: 'モンヒロビートを開き直したときから' },
+  // 「ビートクエストを試す」(見る印 mh_beat_quest_preview_proto)は、体験版の公開で外した。キーは残す(公開の後は、入でも切でも同じ形で遊べる)
   // 2026-10-27 モンスターノーツのかくつきの犯人さがし。1曲の中のモンスターノーツごとに演出を1つずつ止め、止めた物を記録(stats.mon の i.ab)に控える。
   // 同じキーの値 '1' と '2'。どちらも見た目と音だけで、判定・スコア・ライフ・能力の効き目は変わらない
   { id: 'rhythm_mon_ab1', added: '2026-10-27', area: 'モンヒロビート', key: 'mh_rhythm_mon_ab_v1', on: '1',
@@ -127,7 +122,6 @@ function ScreenHeightPanel() {
 
 // 「全部切」はここに登録された試作だけ。設定・計測・記録は対象に含めない。
 const DEBUG_TRIAL_HINTS = {
-  beat_quest_preview:'体験版の入口を表示。切にしても記録は残ります。',
   rhythm_mon_ab1:'跳ね・能力名・光の輪を順に省き、4回目は通常です。',
   rhythm_mon_ab2:'金の光・音・カットインを順に省き、4回目は全て省きます。',
   rhythm_mon_layers:'マスモンと光の輪を演奏前に用意します。',
@@ -171,8 +165,9 @@ function DebugTrialsPanel() {
   const [hint,setHint] = useState('');
   const list = debugTrialsOrdered(debugTrialsSeen());
   const preview = list.find(trial=>trial.id==='beat_quest_preview');
-  const canReset = trial => trial.id === 'beat_quest_preview' && typeof BeatQuestResetButton === 'function' && debugTrialRead(trial);
-  const enabled = debugTrialRead(preview);
+  const canReset = trial => !!trial && trial.id === 'beat_quest_preview' && typeof BeatQuestResetButton === 'function' && debugTrialRead(trial);
+  const released = typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true; // 公開した後は、試す行も「最初からにする」も出さない。開くボタンはいつでも押せる
+  const enabled = released || (!!preview && debugTrialRead(preview));
   const resetPage = nav.page==='reset';
   return <section data-debug-trials style={{display:'contents'}}>
     <DebugTool page="device" name="画面の高さを測る"><ScreenHeightPanel/></DebugTool>
@@ -206,13 +201,13 @@ function DebugTrialsPanel() {
     <DebugTool page="quest" name="ビートクエストを開く" order={-3}>
       <button className={DEBUG_PLATE+' disabled:opacity-60'} disabled={!enabled} onClick={nav.onQuest}>ビートクエストを開く</button>
     </DebugTool>
-    <div data-tool="ビートクエストを最初からにする" data-aliases="ビークエ やり直す" data-location="reset" hidden={!resetPage && nav.page!=='quest'} style={{order:-2}} className="rounded-xl border border-rose-400/60 bg-rose-950/50 p-2">
+    {!released && <div data-tool="ビートクエストを最初からにする" data-aliases="ビークエ やり直す" data-location="reset" hidden={!resetPage && nav.page!=='quest'} style={{order:-2}} className="rounded-xl border border-rose-400/60 bg-rose-950/50 p-2">
       <div className="flex items-center justify-between gap-2" data-debug-beat-quest-reset>
         <strong>ビートクエスト</strong>
         {canReset(preview) ? <BeatQuestResetButton label="最初からにする"/> : <span>最初からにする</span>}
       </div>
       <p className="mt-1 text-rose-100">{enabled?'隊・物語・装備など、ビートクエストの記録だけを消します。':'「ビートクエストを試す」を入にしてください。'}</p>
-    </div>
+    </div>}
   </section>;
 }
 

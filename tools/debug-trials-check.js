@@ -108,15 +108,22 @@ check('新しいキーが保存データの一覧に載っている', ['mh_debug
     }
     await page.setViewportSize({width:390,height:844});
     await page.locator('[data-category=quest]').click();
+    // ビートクエストの公開の印が真の版は、試す行も「最初からにする」も出さず、開くボタンはいつでも押せる。偽の版(公開を取り消した後)は、試す行を入れると出る
+    const released = await page.evaluate(() => BEAT_QUEST_RELEASE === true);
     const preview = page.locator('[data-debug-trial="beat_quest_preview"] [role=switch]');
+    if (released) {
+      check('公開した版: 試す行と「最初からにする」が無い',await preview.count()===0 && await page.locator('[data-beat-quest-reset],[data-debug-beat-quest-reset]').count()===0);
+      check('公開した版: 「ビートクエストを開く」が押せる',await page.locator('[data-tool="ビートクエストを開く"] button:visible').isEnabled());
+    } else {
     if (await preview.getAttribute('aria-checked')==='false') await preview.click();
     await page.locator('[data-beat-quest-reset]').click();
     check('3回以内で最初からにする確認に着く',await page.locator('[data-beat-quest-reset-go]').isVisible());
     await page.locator('[data-beat-quest-reset-no]').click();
+    }
     await back();
     await page.locator('[data-category=reset]').click();
     const resetRows=page.locator('[data-location=reset] button:visible');
-    check('既存の初期化を12行に集約',await resetRows.count()===12);
+    check(released?'既存の初期化を11行に集約(ビートクエストの分は公開で外れる)':'既存の初期化を12行に集約',await resetRows.count()===(released?11:12));
     for(const row of await resetRows.all()){
       if(await row.getAttribute('data-beat-quest-reset')!==null) continue;
       await row.click();
@@ -135,6 +142,11 @@ check('新しいキーが保存データの一覧に載っている', ['mh_debug
     check('全ての名前で検索できる',true,names.length+'件');
     for(const alias of ['初期化','リセット','消す','最初から','ビークエ','モンビー']){
       await search.fill(alias);
+      if(released&&alias!=='モンビー'){
+        if(alias!=='ビークエ') await page.locator('[data-result]').first().waitFor(); else await page.waitForTimeout(300);
+        check('公開した版: 「'+alias+'」で、外した「最初からにする」が出ない',await page.locator('[data-result="ビートクエストを最初からにする"]').count()===0);
+        continue;
+      }
       const name=alias==='モンビー'?'座標校正':'ビートクエストを最初からにする';
       await page.locator('[data-result='+JSON.stringify(name)+']').waitFor();
     }

@@ -4,7 +4,7 @@
 // 見張る事(第1〜10話の山場 × 相棒3通り + 守り・かわす・かばうのある隊):
 //   味方の技 … 低い方の成績(50%。いつもの成績がもっと低い人は、その下の10%きざみ)から満点までの結果が、予測の幅に入る。いつもの成績の数は、その成績で撃った結果と同じ
 //              クリティカル・スーパークリティカルは「クリティカル時：最大」まで。「倒せる」= いつもの成績(無ければ低い方)で倒せる・「倒せる?」が結果と合う
-//   いつもの成績の覚え書き(mh_beat_quest_tech_rate_v1) … 無い・壊れた・新しい版の値の読み方、足し方、古い分の捨て方
+//   いつもの成績の覚え書き(mh_beat_quest_open_tech_rate_v1) … 無い・壊れた・新しい版の値の読み方、足し方、古い分の捨て方
 //   敵の番の行動 … 何もしない・支援や回復の技を選んだ時の予測が、実際に先に回復などをしてから受けた結果と同じ(防御とは別の数字になる・r1226-239)
 //   敵の技 … 1体ごとのダメージが予告の幅に入る。記録の合計 = 1体ごとの合計 = 減ったライフ。「危ない」「倒される」と、倒れる事が合う
 'use strict';
@@ -115,7 +115,7 @@ const ioDone = (async () => {
   const m = { sp: 'Mocchi' }, t = { id: 'mocchi1' }, name = '覚え書き: 読めない・壊れた・書けない時も、戦いは止まらない';
   for (const raw of ['throw', null, '{', '[]', '7', '{"v":1,"all":"x","by":3,"def":{}}']) for (const [how, set] of [['書ける', async () => true], ['書けない', async () => false], ['落ちる', async () => { throw Error('x'); }], ['その場で落ちる', () => { throw Error('x'); }]]) {
     try { const x = usualIo(raw, set); if (x.of(m, t) !== null || x.of(null, null, true) !== null) ng(name, `${raw} ${how} 初め`); x.note(m, t, 80); x.note(null, null, 60, true); await new Promise((r) => setTimeout(r, 0));
-      if (x.of(m, t)?.rate !== 0.8 || x.of(null, null, true)?.rate !== 0.6 || x.wrote.length !== 2 || x.wrote.some(([k]) => k !== 'mh_beat_quest_tech_rate_v1')) ng(name, `${raw} ${how}`); } catch (e) { ng(name, `${raw} ${how} ${e.message}`); } }
+      if (x.of(m, t)?.rate !== 0.8 || x.of(null, null, true)?.rate !== 0.6 || x.wrote.length !== 2 || x.wrote.some(([k]) => k !== 'mh_beat_quest_open_tech_rate_v1')) ng(name, `${raw} ${how}`); } catch (e) { ng(name, `${raw} ${how} ${e.message}`); } }
   const x = usualIo('{"v":2,"all":[50]}', async () => true); x.note(m, t, 80); await new Promise((r) => setTimeout(r, 0)); if (x.wrote.length) ng(name, '新しい版の値に書いた');
 })();
 const play = (st0, tag) => {

@@ -7,9 +7,9 @@ const assert = require('node:assert/strict'), fs = require('node:fs'), path = re
 const root = path.resolve(__dirname, '../..'), read = (n) => fs.readFileSync(path.join(root, n), 'utf8'), part = (n) => read(`monster-hero/src/parts/${n}.jsx`);
 const slice = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); assert(i >= 0 && j > i, a); return s.slice(i, j); };
 const src = part('80-screen-rhythm-quest'), ally = read('monster-hero/data/ally-monsters.js'), names = [...new Set(ally.match(/\b[A-Z][A-Z0-9_]*_(?:IMG|ICON|FACE_ICON|URL)\b/g) || [])];
-const A = 'mh_beat_quest_weapons_v3', W = 'mh_beat_quest_wield_v3', C = 'mh_beat_quest_combo_v1', TX = 'mh_beat_quest_tx_v2', json = (x) => JSON.parse(JSON.stringify(x)), eq = (a, b, m) => assert.deepEqual(json(a), json(b), m);
+const A = 'mh_beat_quest_open_weapons_v3', W = 'mh_beat_quest_open_wield_v3', C = 'mh_beat_quest_open_combo_v1', TX = 'mh_beat_quest_open_tx_v2', json = (x) => JSON.parse(JSON.stringify(x)), eq = (a, b, m) => assert.deepEqual(json(a), json(b), m);
 const prog = new vm.Script([
-  "const BEAT_QUEST_STORY_EQUIP_KEY='mh_beat_quest_story_equip_v1';const BEAT_QUEST_GEAR_BAG={subscribe(){},ready:async()=>({}),get:()=>null};",
+  "const BEAT_QUEST_STORY_EQUIP_KEY='mh_beat_quest_open_story_equip_v1';const BEAT_QUEST_GEAR_BAG={subscribe(){},ready:async()=>({}),get:()=>null};",
   names.map((n) => `var ${n} = '${n}';`).join('\n'), ally, read('monster-hero/data/assistant-masmon-techs.js'),
   slice(read('monster-hero/data/assistants.js'), 'const BEAT_QUEST_ARM_GIFT_LINES', '// <beat-quest-story-ch1>'),
   ...['39-beat-quest', '39-beat-quest-turn', '39-beat-quest-weapon', '39-beat-quest-arm', '39-beat-quest-farm', '39-beat-quest-arm-can', '39-beat-quest-auto', '39-beat-quest-song-chart', '39-beat-quest-foe-set', '39-beat-quest-arm-gift', '39-beat-quest-ex', '39-beat-quest-combo'].map((n) => (n === '39-beat-quest-arm-gift' ? part(n).split('// 「槍を手に入れた」の札の上に')[0] : part(n))), // 絵の部品(JSX)は画面で見る
@@ -29,7 +29,7 @@ const boot = (rows = {}, fault = () => false, bag = 0, share = null) => { // bag
   const ctx = vm.createContext({ console, __mhBeatQuestFull: full, BAG: bag, window: { localStorage: { getItem: (k) => { if (fault('get', k)) throw Error('読めない'); return disk.get(k) ?? null; }, setItem: (k, v) => { if (fault('set', k)) throw Error('書けない'); sets.push(k); disk.set(k, v); } } } });
   prog.runInContext(ctx); return { ...ctx.z, sets, raw: (k) => (disk.has(k) ? disk.get(k) : null), val: (k) => (disk.has(k) ? JSON.parse(disk.get(k)) : null), disk };
 };
-const F = 'mh_beat_quest_farm_v1', base = { mh_beat_quest_starter_v2: { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] } }, S = (z) => z.store.get();
+const F = 'mh_beat_quest_open_farm_v1', base = { mh_beat_quest_open_starter_v2: { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] } }, S = (z) => z.store.get();
 const arm = (uid, form = 'spear', o = {}) => ({ uid, form, rarity: 'N', tier: 1, plus: 0, dup: 0, ...o }), arms = (...items) => ({ v: 3, items });
 // 終わった戦いを、本体の決着の更新へ通す
 const won = (z, run = {}, over = 'win') => z.store.update((s) => { const b = z.last || (z.last = { armed: true, over, members: [], foe: { kind: 'boss' }, dealt: 0, log: [], run: { story: 3, step: 2, settled: 2, seed: 77, exp: 10, bossDealt: 0, ended: true, ch: 1, foes: [{}, {}, {}], ...run } }); return z.resolve(s, b); });

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 新しい武器・持ち方(_v3)と、合体技の覚え書き(mh_beat_quest_combo_v1)の保存を、本体の保存の窓口そのもので確かめる。本物の端末には書かない。
+// 新しい武器・持ち方(_v3)と、合体技の覚え書き(mh_beat_quest_open_combo_v1)の保存を、本体の保存の窓口そのもので確かめる。本物の端末には書かない。
 //   node tools/mode/beat-quest-arm-save-check.js
 // 守る事(ミハリ 12/24): 読めない時は書かない / 知らない項目と上限を超えた数を落とさない / 読めない武器の持ち方を落とさない。前の _v1・_v2 には触れない
 'use strict';
@@ -7,9 +7,9 @@ const assert = require('node:assert/strict'), fs = require('node:fs'), path = re
 const root = path.resolve(__dirname, '../..'), read = (n) => fs.readFileSync(path.join(root, n), 'utf8'), part = (n) => read(`monster-hero/src/parts/${n}.jsx`);
 const slice = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); assert(i >= 0 && j > i, a); return s.slice(i, j); };
 const src = part('80-screen-rhythm-quest'), ally = read('monster-hero/data/ally-monsters.js'), names = [...new Set(ally.match(/\b[A-Z][A-Z0-9_]*_(?:IMG|ICON|FACE_ICON|URL)\b/g) || [])];
-const A = 'mh_beat_quest_weapons_v3', W = 'mh_beat_quest_wield_v3', C = 'mh_beat_quest_combo_v1', TX = 'mh_beat_quest_tx_v2', json = (x) => JSON.parse(JSON.stringify(x)), eq = (a, b, m) => assert.deepEqual(json(a), json(b), m);
+const A = 'mh_beat_quest_open_weapons_v3', W = 'mh_beat_quest_open_wield_v3', C = 'mh_beat_quest_open_combo_v1', TX = 'mh_beat_quest_open_tx_v2', json = (x) => JSON.parse(JSON.stringify(x)), eq = (a, b, m) => assert.deepEqual(json(a), json(b), m);
 const prog = new vm.Script([
-  "const BEAT_QUEST_STORY_EQUIP_KEY='mh_beat_quest_story_equip_v1';const BEAT_QUEST_GEAR_BAG={subscribe(){},ready:async()=>({}),get:()=>null};",
+  "const BEAT_QUEST_STORY_EQUIP_KEY='mh_beat_quest_open_story_equip_v1';const BEAT_QUEST_GEAR_BAG={subscribe(){},ready:async()=>({}),get:()=>null};",
   names.map((n) => `var ${n} = '${n}';`).join('\n'), ally, read('monster-hero/data/assistant-masmon-techs.js'),
   ...['39-beat-quest', '39-beat-quest-turn', '39-beat-quest-weapon', '39-beat-quest-arm', '39-beat-quest-farm', '39-beat-quest-arm-can', '39-beat-quest-auto', '39-beat-quest-ex', '39-beat-quest-combo'].map(part),
   slice(part('39-beat-quest-starter'), 'const BEAT_QUEST_STARTER_KEY', 'const beatQuestStarterCast'),
@@ -27,7 +27,7 @@ const boot = (rows = {}, fault = () => false) => {
   prog.runInContext(ctx); return { ...ctx.z, sets, raw: (k) => (disk.has(k) ? disk.get(k) : null), val: (k) => (disk.has(k) ? JSON.parse(disk.get(k)) : null), disk };
 };
 const w = (uid, form = 'sword', o = {}) => ({ uid, form, rarity: 'N', tier: 1, plus: 0, dup: 0, ...o });
-const old = { mh_beat_quest_weapons_v2: { items: [{ uid: 'o1', zz: 1 }] }, mh_beat_quest_wield_v2: { Mocchi: 'o1' }, mh_beat_quest_wield_sub_v2: {}, mh_beat_quest_gear_v1: { items: [] }, mh_beat_quest_party_v1: { a: 1 } };
+const old = { mh_beat_quest_open_weapons_v2: { items: [{ uid: 'o1', zz: 1 }] }, mh_beat_quest_open_wield_v2: { Mocchi: 'o1' }, mh_beat_quest_open_wield_sub_v2: {}, mh_beat_quest_gear_v1: { items: [] }, mh_beat_quest_party_v1: { a: 1 } };
 let n = 0; const test = async (name, fn) => { await fn(); n++; console.log('OK ' + name); };
 (async () => {
   const rich = { [A]: { v: 3, note: '先の版', items: [w('a', 'sword', { plus: 9999, dup: 50, gem: { x: 1 } }), w('b', 'axe', { tier: 99, lock: true }), { uid: 'z', form: '未来の武器', rarity: 'S', power: 3 }, w('c', 'bell')] }, [W]: { Mocchi: ['a', 'z', null, null], Tiger: ['b', null, null, null, 'z5'], x: 'こわれた行' }, ...old };
@@ -57,7 +57,7 @@ let n = 0; const test = async (name, fn) => { await fn(); n++; console.log('OK '
   for (const [why, lost] of [['印を消せず、戻しも途中', (k, key) => k === 'set' && key === W], ['書けたが、印だけ消せない', () => false]]) await test(`残った印の古い中身で、後から書いた分が戻らない: ${why}`, async () => { let on = false, txN = 0; const s = boot({ [A]: { v: 3, items: [w('a'), w('b', 'axe')] }, [W]: {} }, (k, key) => on && (lost(k, key) || (k === 'set' && key === TX && ++txN > 1))); await s.store.load(); on = true; await s.store.update((q) => ({ arms: { ...q.arms, items: q.arms.items.map((x) => (x.uid === 'a' ? { ...x, isNew: true } : x)) }, armWield: { Mocchi: ['a', null, null, null] } })); assert.notEqual(s.val(TX), null); assert.equal(await s.set('Tiger', 0, 'b'), false, '片づかない間は書かない'); on = false; assert.equal(await s.set('Tiger', 0, 'b'), true); assert.equal(s.val(TX), null); const t = boot(Object.fromEntries(s.disk)); await t.store.load(); eq(t.store.get().armWield.Tiger, ['b', null, null, null]); eq(t.store.get().armWield, s.store.get().armWield); });
   // 「書けなかった」と返した更新は、後で書き切られない: 同じ物をもう一度受け取っても1回分だけ。失敗の形を変えて確かめる
   for (const [why, lost, times] of [['形1', (k, key) => k === 'set' && key === W, 1], ['形2', (k, key) => k === 'set' && (key === W || key === A), 1], ['形3', (k, key) => k === 'set' && key !== TX, 3]]) for (const again of ['同じ起動', '開き直し']) await test(`失敗した受け取りが2回分にならない: ${why}・${again}`, async () => {
-    let on = false, tx = 0; const P = 'mh_beat_quest_party_v2', s = boot({ [A]: { v: 3, items: [w('a')] }, [W]: {}, [P]: { members: [{ sp: 'Mocchi', exp: 100 }] } }, (k, key) => on && (lost(k, key) || (k === 'set' && key === TX && ++tx > 1))); await s.store.load();
+    let on = false, tx = 0; const P = 'mh_beat_quest_open_party_v2', s = boot({ [A]: { v: 3, items: [w('a')] }, [W]: {}, [P]: { members: [{ sp: 'Mocchi', exp: 100 }] } }, (k, key) => on && (lost(k, key) || (k === 'set' && key === TX && ++tx > 1))); await s.store.load();
     const take = (z) => z.store.update((q) => ({ party: { ...q.party, members: q.party.members.map((m) => ({ ...m, exp: m.exp + 50 })) }, arms: { ...q.arms, items: [...q.arms.items, w(`n${q.arms.items.length}`)] }, armWield: { Mocchi: ['a', null, null, null] } })), exp = (z) => z.val(P).members.find((m) => m.sp === 'Mocchi').exp;
     on = true; for (let i = 0; i < times; i++) { tx = 0; assert.equal(await take(s).catch(() => false), false, '書けなかったと返す'); } on = false;
     if (again === '同じ起動') { assert.equal(await take(s), true); assert.deepEqual([exp(s), s.val(A).items.length, s.store.get().party.members.find((m) => m.sp === 'Mocchi').exp], [150, 2, 150], '1回分だけ'); assert.equal(s.val(TX), null); const y = boot(Object.fromEntries(s.disk)); await y.store.load(); assert.equal(exp(y), 150); }
@@ -65,7 +65,7 @@ let n = 0; const test = async (name, fn) => { await fn(); n++; console.log('OK '
   });
   // 失敗がどこで起きても: 「書けた」と返した分は消えない・片方だけにならない。書き読みの失敗をくじで混ぜて600通り
   await test('失敗をくじで混ぜても、書けたと返した分が後で消えない・片方だけにならない', async () => {
-    let seed = 11; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }, P = 'mh_beat_quest_party_v2', lost = [], half = [];
+    let seed = 11; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }, P = 'mh_beat_quest_open_party_v2', lost = [], half = [];
     for (let n = 0; n < 600; n++) { let rate = 0; const s = boot({ [A]: { v: 3, items: [w('a')] }, [W]: {}, [P]: { members: [{ sp: 'Mocchi', exp: 100 }] } }, (k) => rnd() < (k === 'set' ? rate : rate * 0.3)); await s.store.load(); const sure = []; let tries = 0;
       const take = async (uid) => { tries++; const r = await s.store.update((q) => ({ party: { ...q.party, members: q.party.members.map((m) => ({ ...m, exp: m.exp + 50 })) }, arms: { ...q.arms, items: [...q.arms.items, w(uid)] } })).catch(() => false); if (r === true) sure.push(uid); return r; };
       for (let i = 0; i < 4; i++) { rate = 0.15 + 0.5 * rnd(); const uid = `n${i}`; if ((await take(uid)) !== true && rnd() < 0.6) await take(uid); } rate = 0; await take('z');

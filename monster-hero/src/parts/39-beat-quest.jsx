@@ -8,7 +8,7 @@
 // 公開の印は偽。見る印 mh_beat_quest_preview_proto を入れた端末だけに出る(入口まとめも同じ印・12/14 4時のダンジョン v2 の見え方は変えない)。
 
 // 見る印(mh_beat_quest_preview_proto)を読むのは画面の部品(80-screen-rhythm-quest.jsx の beatQuestOpen)。ここは計算だけ
-const BEAT_QUEST_RELEASE = false;
+const BEAT_QUEST_RELEASE = true;
 // 体験版(r1212-001 追記「体験版は装備なし」)。真のあいだは装備の入口(クエストの画面の「装備」の札)を出さず、戦いの合間の落とし物も出さない。
 //   装備まわりは別の会話が印を切ったまま作っている。装備を出すときにこれを偽にする
 const BEAT_QUEST_TRIAL_NO_GEAR = false;
@@ -39,8 +39,8 @@ const BEAT_QUEST_LOGO_ART = 'images/ui/beat-quest-logo.webp';
 //   試遊した人も初めての人も、_v2 が無いので第1話の相棒選びから始まる。_v1 は端末に残したまま読まない・書かない・消さない(保存の決まり⑦)。
 //   一度きりの写しはしない(写す物が無い)ので専用の印も要らない。装備は専用の袋 BEAT_QUEST_GEAR_BAG(80-screen-rhythm-dungeon.jsx)。
 //   変えないもの: ランキングの控え mh_beat_quest_rank_v1 と送信・点の式、共通の装備 mh_gear_common_*(ダンジョンではそのまま使う)、見る印
-const BEAT_QUEST_PARTY_KEY = 'mh_beat_quest_party_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
-const BEAT_QUEST_BEST_KEY = 'mh_beat_quest_best_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
+const BEAT_QUEST_PARTY_KEY = 'mh_beat_quest_open_party_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
+const BEAT_QUEST_BEST_KEY = 'mh_beat_quest_open_best_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
 const BEAT_QUEST_SLOTS = 3; // 左・中・右
 
 // このモードだけの6属性(2026-12-13 社長「属性は闇と光もついかできる？」→ 光・闇を足す)。弱点を突くと 1.3倍

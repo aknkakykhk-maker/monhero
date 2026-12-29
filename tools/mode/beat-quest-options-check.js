@@ -37,7 +37,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       put('mh_rhythm_tutorial_seen_v1', true); put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true);
       put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Monol', 'Oboro', 'Mocchi']);
       localStorage.setItem('mh_beat_quest_preview_proto', '1');
-      put('mh_beat_quest_story_v2', { v: 1, started: [1, 2, 3, 4], cleared: [1, 2, 3] });
+      put('mh_beat_quest_open_story_v2', { v: 1, started: [1, 2, 3, 4], cleared: [1, 2, 3] });
     });
     await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed());
     await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());

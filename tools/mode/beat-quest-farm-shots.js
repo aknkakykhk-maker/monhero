@@ -14,13 +14,13 @@ const SEED = ({ sps, book }) => {
   put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', 'Mocchi'); put('mh_assistant_selected_v1', 'mua');
   for (const k of ['mh_intro_done', 'mh_onboarded', 'mh_tutorial_seen_v1', 'mh_battle_tutorial_seen_v1', 'mh_battle_tutorial_guide_shown_v1', 'mh_assistant_unlock_seen_v1', 'mh_update_notice_seen_v1', 'mh_rhythm_tutorial_seen_v1', 'mh_rhythm_play_defaults_restored_v1', 'mh_rhythm_six_lane_seen_v1', 'mh_rhythm_look_intro_seen_v1', 'mh_quick_rhythm_intro_seen_v1', 'mh_quick_rhythm_bg_seen_v1', 'mh_inherited_unique_level_compensation_v1', 'mh_rhythm_dungeon_intro_seen_v1']) put(k, true);
   localStorage.setItem('mh_beat_quest_preview_proto', '1');
-  put('mh_beat_quest_party_v2', { members: sps.map((sp) => ({ sp, exp: 900 })) }); put('mh_beat_quest_starter_v2', { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] });
-  put('mh_beat_quest_story_v2', { v: 1, started: [1, 2, 3, 4, 5, 6, 7], cleared: [1, 2, 3, 4, 5, 6, 7] });
-  put('mh_beat_quest_tutorial_v2', { v: 1, seen: ['ep1-pick', 'b1-pick', 'b1-dmg', 'b1-go', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'b3-wear', 'b3-arm', 'b3-go', 'guts-low', 'kill-able', 'next2-spot', 'next2-go', 'next3-spot', 'next3-go', 'map-rec', 'note-hold', 'note-slide', 'note-flick', 'note-sky', 'ep1-notes', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'ep2-guts', 'ep2-order', 'ep2-map', 'ep3-techs', 'drops', 'gear', 'element', 'train', 'weekly', 'wpn-drop', 'gear-slots', 'gear-sub', 'tech-wpn', 'wpn-up', 'forge'] });
+  put('mh_beat_quest_open_party_v2', { members: sps.map((sp) => ({ sp, exp: 900 })) }); put('mh_beat_quest_open_starter_v2', { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] });
+  put('mh_beat_quest_open_story_v2', { v: 1, started: [1, 2, 3, 4, 5, 6, 7], cleared: [1, 2, 3, 4, 5, 6, 7] });
+  put('mh_beat_quest_open_tutorial_v2', { v: 1, seen: ['ep1-pick', 'b1-pick', 'b1-dmg', 'b1-go', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'b3-wear', 'b3-arm', 'b3-go', 'guts-low', 'kill-able', 'next2-spot', 'next2-go', 'next3-spot', 'next3-go', 'map-rec', 'note-hold', 'note-slide', 'note-flick', 'note-sky', 'ep1-notes', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'ep2-guts', 'ep2-order', 'ep2-map', 'ep3-techs', 'drops', 'gear', 'element', 'train', 'weekly', 'wpn-drop', 'gear-slots', 'gear-sub', 'tech-wpn', 'wpn-up', 'forge'] });
   const it = (uid, form, rarity, o = {}) => ({ uid, form, rarity, tier: 1, plus: 0, dup: 0, ...o });
-  put('mh_beat_quest_weapons_v3', { v: 3, gifts: ['1:spear', '2:bell', '3:axe', '3:greatsword', '4:fan', '5:gauntlet', '6:sword', '6:katana', '7:flute'], items: [it('a1', 'spear', 'R', { plus: 5, dup: 1 }), it('a2', 'spear', 'U'), it('a3', 'bell', 'U', { plus: 2 }), it('a4', 'axe', 'N', { plus: 1 }), it('a5', 'hammer', 'L', { lock: true }), it('a6', 'katana', 'R'), it('a7', 'tome', 'U'), it('a8', 'claw', 'N'), it('a9', 'bow', 'U'), it('b1', 'spear', 'N')] });
-  put('mh_beat_quest_wield_v3', { [sps[0]]: ['a1', 'a6', null, null] }); put('mh_beat_quest_farm_v1', { v: 1, shard: 214, owed: [] });
-  if (book && !localStorage.getItem('mh_beat_quest_combo_v1')) put('mh_beat_quest_combo_v1', book);
+  put('mh_beat_quest_open_weapons_v3', { v: 3, gifts: ['1:spear', '2:bell', '3:axe', '3:greatsword', '4:fan', '5:gauntlet', '6:sword', '6:katana', '7:flute'], items: [it('a1', 'spear', 'R', { plus: 5, dup: 1 }), it('a2', 'spear', 'U'), it('a3', 'bell', 'U', { plus: 2 }), it('a4', 'axe', 'N', { plus: 1 }), it('a5', 'hammer', 'L', { lock: true }), it('a6', 'katana', 'R'), it('a7', 'tome', 'U'), it('a8', 'claw', 'N'), it('a9', 'bow', 'U'), it('b1', 'spear', 'N')] });
+  put('mh_beat_quest_open_wield_v3', { [sps[0]]: ['a1', 'a6', null, null] }); put('mh_beat_quest_open_farm_v1', { v: 1, shard: 214, owed: [] });
+  if (book && !localStorage.getItem('mh_beat_quest_open_combo_v1')) put('mh_beat_quest_open_combo_v1', book);
 };
 (async () => {
   let hook = 0;
@@ -54,7 +54,7 @@ const SEED = ({ sps, book }) => {
     await click('[data-rhythm-mode-hub]'); await page.waitForSelector('[data-rhythm-hub]'); await closeAll(); await click('[data-rhythm-hub-quest]'); await page.waitForSelector('[data-beat-quest]'); await closeAll();
     await page.evaluate(() => { const s = document.createElement('style'); s.textContent = ''; document.head.append(s); });
     const fit = async (sel, what) => must(await page.evaluate((q) => { const r = document.querySelector(q); return !!r && r.scrollWidth <= r.clientWidth + 1 && [...r.querySelectorAll('button,b,h3,small,span')].every((x) => { const b = x.getBoundingClientRect(); return !b.width || x.closest('.bqf-list') || (b.right <= innerWidth + 1 && b.left >= -1); }); }, sel), what + ': 横にはみ出さない');
-    const T = `${W}x${H}`, val = (k) => page.evaluate((x) => JSON.parse(localStorage.getItem(x)), k), A = 'mh_beat_quest_weapons_v3', F = 'mh_beat_quest_farm_v1';
+    const T = `${W}x${H}`, val = (k) => page.evaluate((x) => JSON.parse(localStorage.getItem(x)), k), A = 'mh_beat_quest_open_weapons_v3', F = 'mh_beat_quest_open_farm_v1';
     await click('[data-beat-quest-gear-open]'); await page.waitForSelector('[data-beat-quest-farm-open]'); await page.waitForTimeout(900); await shot(`farm-1-equip-${T}`);
     await click('[data-beat-quest-farm-open]'); await page.waitForSelector('[data-beat-quest-gear=arms]'); await page.waitForTimeout(700); await shot(`farm-2-grow-${T}`); await fit('[data-beat-quest-gear=arms]', '育てる画面');
     must(await page.evaluate(() => [...document.querySelectorAll('.bqf .mhg-plate')].every((x) => { const b = x.getBoundingClientRect(); return b.height >= 40 && b.bottom <= innerHeight + 1; })), 'ボタンは送らずに見え、押せる高さがある');

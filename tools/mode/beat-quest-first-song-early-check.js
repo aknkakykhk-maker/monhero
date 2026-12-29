@@ -7,7 +7,7 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, wait, has, clic
   let net = true; const got = [];
   await page.route((u) => /\/bgm-[^/]*\.mp3$/i.test(u.pathname), (r) => { if (!net) return r.abort('internetdisconnected'); if (r.request().headers().range) got.push(decodeURIComponent(new URL(r.request().url()).pathname.split('/').pop())); return r.fallback(); });
   // 第5話を、まだ始めていない形から始める(始まりのお話が流れる)。地図の曲は丸ごと手元にあり電波が無くても鳴るので、くじから外す
-  await ev(() => { const k = 'mh_beat_quest_story_v2', s = JSON.parse(localStorage.getItem(k)); s.started = s.started.filter((n) => n < 5); s.cleared = s.cleared.filter((n) => n < 5); localStorage.setItem(k, JSON.stringify(s)); beatQuestSongLeave(); Audio_.dropQuestParts(); BEAT_QUEST_DRAW.last = 'emerald_rush'; });
+  await ev(() => { const k = 'mh_beat_quest_open_story_v2', s = JSON.parse(localStorage.getItem(k)); s.started = s.started.filter((n) => n < 5); s.cleared = s.cleared.filter((n) => n < 5); localStorage.setItem(k, JSON.stringify(s)); beatQuestSongLeave(); Audio_.dropQuestParts(); BEAT_QUEST_DRAW.last = 'emerald_rush'; });
   await ev(() => BEAT_QUEST_STORE.update(() => ({ battle: null }))); await ev(() => beatQuestStoryBegin(5, 2));
   must(await wait('[data-event-story]', 20000).then(() => true, () => false), '(前提) 戦いの前にお話が流れる');
   for (let i = 0; i < 60 && !(await ev(() => Object.keys(beatQuestKeptSecs()).length + (Audio_.questWholeSong() ? 1 : 0))); i++) await page.waitForTimeout(150);

@@ -6,7 +6,7 @@
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.resolve(__dirname, '../..'), read = (n) => fs.readFileSync(path.join(root, 'monster-hero', n), 'utf8'), part = (n) => read(`src/parts/${n}.jsx`);
 const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i + 1); assert(i >= 0 && j > i, a); return s.slice(i, j); }, json = (x) => JSON.parse(JSON.stringify(x)), eq = (a, b, m) => assert.deepEqual(json(a), json(b), m);
-const ARMS = 'mh_beat_quest_weapons_v3', FARM = 'mh_beat_quest_farm_v1', BAG = 'mh_beat_quest_bag_v2';
+const ARMS = 'mh_beat_quest_open_weapons_v3', FARM = 'mh_beat_quest_open_farm_v1', BAG = 'mh_beat_quest_open_bag_v2';
 const NAMES = ['BEAT_QUEST_STORE', 'BEAT_QUEST_ARM_INSC', 'BEAT_QUEST_GC', 'BEAT_QUEST_AI_ON', 'beatQuestAiRoll', 'beatQuestAiRange', 'beatQuestAiDress', 'beatQuestAiMoves', 'beatQuestAiMove', 'beatQuestArmInscOf', 'beatQuestNormalizeArm', 'beatQuestNormalizeArms', 'beatQuestArmsForSave', 'beatQuestRng', 'beatQuestEquipOf', 'beatQuestTurnStart', 'beatQuestMemberKey'];
 const quest = part('80-screen-rhythm-quest'), dungeon = part('80-screen-rhythm-dungeon'), src = part('39-beat-quest-arm-insc');
 const build = (on) => new vm.Script([read('data/assistant-masmon-techs.js'), part('39-beat-quest'), cut(part('39-beat-quest-starter'), 'const BEAT_QUEST_STARTER_KEY', '// ── 相棒を選ぶ画面'), part('39-rhythm-dungeon'),

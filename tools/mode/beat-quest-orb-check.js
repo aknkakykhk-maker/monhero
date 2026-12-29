@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // ビートクエスト: 叩くたびに敵(防ぐ番は味方)へ飛ぶ光の玉を、オプション「ダメージの玉」で消せるか(社長 r1226-151)。
-//   node tools/mode/beat-quest-orb-check.js [--size 390x844] [--cpu 4] [--only attack,guard] [--shots <フォルダ>] [--perf 3]
+//   node tools/mode/beat-quest-orb-check.js [--size 390x844] [--cpu 4] [--only start,attack,guard] [--shots <フォルダ>] [--perf 3]
 //   玉だけが消えて、ダメージの数・敵のひるみ・攻める側の動き・合計・成績が、出す時と同じ回数・同じ間合いで出るか。演奏の途中の一時停止から替えられて、設定が残るか。
 //   --perf … 出す・出さないを交互に演奏して、コマの間の長さを比べる(検査はしない)
 'use strict';
 require('./lib/beat-quest-battle-page')(async ({ page, must, ev, wait, click, begin, fresh, until, notes, shot, HANDS, ATK, DEF, argOf, SHOTS }) => {
-  const ONLY = argOf('--only', 'attack,guard').split(','), PERF = Number(argOf('--perf', 0));
+  const ONLY = argOf('--only', 'start,attack,guard').split(','), PERF = Number(argOf('--perf', 0));
   // 手前の部品が動かす物を数える(玉 i・数 b・舞台の絵)。at … 最後のノーツを叩いてからの遅れ
   await ev(() => { window.__mhMoves = []; const was = Element.prototype.animate; Element.prototype.animate = function (k, o) { const kind = this.closest('.bqv-fx') ? (this.tagName === 'I' ? '玉' : '数') : this.closest('[data-beat-quest-stage]') ? '絵' : ''; if (kind) window.__mhMoves.push(`${kind}${(o && o.delay) || 0}/${o && o.duration}`); return was.call(this, k, o); }; });
   // いま演奏した曲の区間を控える。次の区間が読めると、本体は前の区間を手放す(spare が空になる)ので、入った時に覚えておく
@@ -19,6 +19,21 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, wait, click, be
     await wait('[data-beat-quest-battle]', 60000); await page.waitForTimeout(700);
     return ev(([want, fr]) => { const n = {}; for (const x of window.__mhMoves) n[x] = (n[x] || 0) + 1; const l = BEAT_QUEST_STORE.get().battle.log.filter((x) => x.k === want).pop() || {}; const s = JSON.parse(localStorage.getItem(RHYTHM_SETTINGS_KEY) || '{}'); const jc = l.jc || {}, sum = (ks) => ks.reduce((q, k) => q + (jc[k] || 0), 0); return { moves: n, rate: want === 'ally' ? l.rate : l.q, calc: Math.round(beatQuestPerfOf({ judgments: jc }, l.habit || null).rate * 100), hit: sum(['MARVELOUS', 'EXCELLENT', 'GREAT', 'GOOD']), all: sum(['MARVELOUS', 'EXCELLENT', 'GREAT', 'GOOD', 'BAD', 'MISS']), jc: JSON.stringify(jc), notes: l.nn, saved: s.questOrb, frames: fr }; }, [who === 'ally' ? 'ally' : 'foe', frames]).then((r) => ({ ...r, now })); };
   const orbs = (r) => Object.entries(r.moves).filter(([k]) => /^玉/.test(k)).reduce((n, [, v]) => n + v, 0), rest = (r) => JSON.stringify(Object.entries(r.moves).filter(([k]) => !/^玉|^絵0\/320$/.test(k)).sort()); // 絵0/320 … 演奏の出だしに武器の形が変わる光。叩いた時の動きではない
+  // 曲を鳴らす直前の確認を待つ間に一時停止しても、窓の裏で曲が進まず、頭から始まるか(前は、止めていた分だけ先へ飛び、最初のノーツを叩けなかった・2026-12-29)。確認を1.2秒に延ばして、必ずその間に止める
+  if (!PERF && ONLY.includes('start')) {
+    await fresh(); await ev(() => { const was = Audio_.startRhythmTrack; Audio_.startRhythmTrack = async (...x) => { const t = await was(...x); if (t && t.canStartQuest) { const ask = t.canStartQuest; t.canStartQuest = async () => { await new Promise((ok) => setTimeout(ok, 1200)); return ask(); }; window.__mhTrack = t; } return t; }; window.__mhTrackWas = was; });
+    for (const [name, go] of [['物語', null], ['修行', () => beatQuestTrainBegin(beatQuestTrainSpot('c1_windmill'), 2, 4, '')], ['クエストバトル', () => beatQuestLapBegin(5, 2)]]) {
+    if (go) { await ev(() => BEAT_QUEST_STORE.update(() => ({ battle: null }))); must(await ev(go), `${name}を始める`); await wait('[data-beat-quest-battle]', 30000); await page.waitForFunction(() => !document.querySelector('[data-beat-quest-cut]'), null, { timeout: 30000 }); await ev(() => BEAT_QUEST_STORE.update((q) => ({ battle: { ...q.battle, foe: { ...q.battle.foe, hp: 999999, hpMax: 999999 } } }))); }
+    await until('ally'); const kind = await ev(() => { const r = BEAT_QUEST_STORE.get().battle.run; return `話${r.story || '-'}・修行${r.train || '-'}・初回${!!r.firstClear}`; });
+    await begin(ATK, '始まりで止める'); await page.waitForFunction(() => !!document.querySelector('[data-rhythm-play-area]') && window.__mhTestHooks.rhythmSongMs() === 0, null, { timeout: 30000 }); await pause();
+    const early = await ev(() => !window.__mhTrack.started() && window.__mhTestHooks.rhythmSongMs() === null), first = await ev(() => Math.min(...window.__mhTestHooks.rhythmNotes().map((n) => n.timeMs))); await page.waitForTimeout(3200);
+    const held = await ev(() => ({ on: window.__mhTrack.started(), ms: window.__mhTrack.songTimeMs() })); await page.waitForTimeout(600); const held2 = await ev(() => window.__mhTrack.songTimeMs());
+    must(early && !held.on && Math.abs(held2 - held.ms) < 5, `始まる直前に止める(${name}・${kind}): 窓が出ている間、曲は進まない(止めたのは鳴る前 ${early}・鳴っている ${held.on}・${Math.round(held.ms)} → ${Math.round(held2)}ms)`);
+    await click('[data-rhythm-pause-resume]'); await page.waitForFunction(() => window.__mhTestHooks.rhythmSongMs && window.__mhTestHooks.rhythmSongMs() > 0, null, { timeout: 30000 }); const back = await ev(() => window.__mhTestHooks.rhythmSongMs());
+    must(back < first - 500, `始まる直前に止める(${name}): 再開すると、最初のノーツの前から始まる(曲 ${Math.round(back)}ms・最初のノーツ ${Math.round(first)}ms)`); await wait('[data-beat-quest-battle]', 60000); await page.waitForTimeout(700);
+    }
+    await ev(() => { Audio_.startRhythmTrack = window.__mhTrackWas; });
+  }
   if (PERF) { const all = { true: [], false: [] }; await fresh(); for (let i = 0; i < PERF; i++) for (const on of [true, false]) { const r = await play('ally', on, '測る'); all[on].push(...r.frames); await fresh(); }
     for (const on of [true, false]) { const s = all[on].sort((a, b) => a - b), q = (k) => s[Math.floor(s.length * k)].toFixed(1); console.log(`玉を${on ? '出す' : '出さない'}: ${s.length}コマ 中央 ${q(0.5)}ms・遅い1割 ${q(0.9)}ms・遅い1分 ${q(0.99)}ms・33ms超 ${(s.filter((x) => x > 33.5).length / s.length * 100).toFixed(1)}%`); } }
   else for (const [key, who, what] of [['attack', 'ally', '攻撃'], ['guard', 'foe', '防ぐ番']]) if (ONLY.includes(key)) { // 2回とも、同じ戦いの同じ番を、同じ曲の同じ所で演奏する。戦いとくじを作り直すと譜面が替わり、ノーツの数が違って比べられない事がある
