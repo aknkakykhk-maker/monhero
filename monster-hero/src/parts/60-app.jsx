@@ -3366,7 +3366,7 @@ function MonsterHeroGame() {
   }, [eventReplayOpeningKey]);
   const [showDebugStoryList, setShowDebugStoryList] = useState(false);   // デバッグ設定の「全ストーリーを確認」の一覧(公開前も含めて全部。見たことにはしない)
   // イベントの会話が指定した服(ハロウィン・ナイトの衣装)を、会話のあいだだけ助手に着せる。閉じたら元へ戻る
-  setAssistantCostumeStoryNow(eventReplay ? (((eventReplay.debug ? eventReplayAllList() : eventReplayList()).find(ev => ev.id === eventReplay.id) || {}).costumes || null) : newyearScreen ? NEWYEAR_2027_COSTUMES : null);
+  setAssistantCostumeStoryNow(eventReplay ? (((eventReplay.debug ? eventReplayAllList() : eventReplayList()).find(ev => ev.id === eventReplay.id) || {}).costumes || (/^bq_/.test(String(eventReplay.id || '')) ? ASSISTANT_COSTUME_STORY_PLAIN : null) /* ビートクエストのお話は、台本が決めた服(無ければふだんの服) */) : newyearScreen ? NEWYEAR_2027_COSTUMES : null);
   const [breederPoints, setBreederPoints, breederPointsRef] = useWalletValue(0); // レベルアップ毎に+1、ブリーダーマーケットで消費(端末保存)
   const [ownedMarketIcons, setOwnedMarketIcons] = useState([]); // ブリーダーマーケットで購入済みのアイコンidリスト(端末保存)
   const [unlockedMonsterIds, setUnlockedMonsterIds] = useState(STARTER_MONSTER_IDS); // 解放済みモンスターid(初期8体+円盤石購入分、端末保存)
@@ -24827,8 +24827,6 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             {/* ビートダンジョンを公開の前に見る(端末だけ・2026-12-10) */}
             <HomeRefreshPreviewSwitch/>
             {typeof RhythmDungeonPreviewSwitch==='function'&&<section data-debug-rhythm-dungeon className="mb-3 rounded-2xl border border-violet-400/50 bg-violet-950/25 p-3"><h3 className="text-xs font-black text-violet-200">ビートダンジョン</h3><RhythmDungeonPreviewSwitch/>{typeof RhythmDungeonStoryPreviewSwitch==='function'&&<RhythmDungeonStoryPreviewSwitch/>}</section>}
-            {/* ビートクエストのセーブを消す(公開の前に社長が試すため・2026-12-14 窓口の判断。消すのはビートクエストだけのキー・39-beat-quest-starter.jsx) */}
-            {typeof BeatQuestResetDebug==='function'&&<BeatQuestResetDebug/>}
             {RHYTHM_PROTO_SONGS.map(song=>{const track=rhythmSongTrack(song);return <section key={song.songId} data-rhythm-proto-song={song.songId} className="mb-3 rounded-2xl border border-rose-400/50 bg-rose-950/25 p-3"><div className="mb-2"><small className="text-[8px] text-rose-300">試作・{song.songId}</small><h3 className="font-black">{song.displayName} <span className="text-xs text-rose-200">{song.subtitle}</span></h3>{song.debugDescription&&<p className="mt-1 text-[10px] font-bold text-amber-200">{song.debugDescription}</p>}<p className="break-all text-[9px] text-slate-400">BGM: {song.bgmTrackId} / {track?.src||'未登録'}</p></div><div className="space-y-2">{RHYTHM_PLAY_DIFFICULTIES.filter(difficulty=>rhythmChartPlayable(song,difficulty.id)).map(difficulty=>{const chart=song.difficulties[difficulty.id];return <button key={difficulty.id} type="button" data-rhythm-proto-start={difficulty.id} className={`min-h-[44px] w-full rounded-xl font-black ${difficulty.id==='HELL'?'bg-red-900 ring-1 ring-red-400/70':'bg-rose-700'}`} onClick={()=>{setRhythmPlay({song,difficulty,from:'proto'});setGameState('RHYTHM_PLAY');}}>{difficulty.id==='HELL'?'HELL をプレイ':'試作をプレイ'}（{difficulty.id} Lv.{chart.level}）</button>})}</div></section>})}
             {/* 公開曲を from:'debug' で演奏する古い縦の一覧(「リズムテストプレイ」)は外した(2026-10-11 社長「むしろそれいらない機能じゃない？」)。
                 終わると自己ベストを保存してしまう作りだった。同じことは上の「全解放の曲えらび」(記録しない)でできる。

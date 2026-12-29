@@ -158,6 +158,7 @@ function DebugTrialsPanel({ onChange, bare = false }) {
                     className={`min-h-[40px] flex-1 rounded-xl text-[12px] font-black active:scale-95 ${on === value ? 'bg-lime-400 text-slate-900' : 'border border-white/20 bg-slate-900 text-slate-200'}`}>{label}</button>
                 ))}
               </div>
+              {on && trial.id === 'beat_quest_preview' && typeof BeatQuestResetButton === 'function' && <div data-debug-beat-quest-reset className="mt-2 grid"><BeatQuestResetButton label="ビートクエストを最初からやり直す" /></div>}
             </div>
           );
         })}
