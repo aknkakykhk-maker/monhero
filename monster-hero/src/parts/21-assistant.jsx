@@ -241,12 +241,12 @@ const sharedAssistantFace = (who, src) => {
 // 顔の枠の太さと、板の厚みの影の色(2026-12-24 r1223-432 社長「案B 助手の色の枠」)。枠の色は渡された差し色
 const assistantFaceEdge = (size) => Math.max(2, Math.round(size * 0.045));
 const assistantFaceShade = (color) => { const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(color || '')); return m ? `rgb(${m.slice(1).map((x) => Math.round(parseInt(x, 16) * 0.42)).join(',')})` : '#1b1020'; };
-const AssistantFace = ({ who, size = 88, accent, expression = null }) => {
-  const wanted = assistantFaceSrc(who, expression);
+const AssistantFace = ({ who, size = 88, accent, expression = null, imageSrc = null }) => {
+  const wanted = imageSrc || assistantFaceSrc(who, expression);
   const fallback = assistantFaceSrc(who, null);
   const [src, setSrc] = useState(wanted);
   // 場面が変わって表情が切り替わったら読み直す
-  useEffect(() => { setSrc(assistantFaceSrc(who, expression)); }, [who.id, expression]);
+  useEffect(() => { setSrc(imageSrc || assistantFaceSrc(who, expression)); }, [who.id, expression, imageSrc]);
   const edge = assistantFaceEdge(size);
   return (
     <div className="relative shrink-0 overflow-hidden flex items-center justify-center bg-black/50" data-assistant-face

@@ -101,10 +101,10 @@ check('画像が読めなかったときも既定の表情へ落とす',
   has('onError={()=>setSrc(src === fallback ? null : fallback)}'));
 check('それでも駄目なら絵文字で出る', has('{who.emoji}</span>}'));
 // 表情が分かるよう、顔は以前(72px)より2割ほど大きくしている
-check('助手の顔は大きさと表情を指定して使い回せる', has('const AssistantFace = ({ who, size = 88, accent, expression = null })'));
+check('助手の顔は大きさと表情を指定して使い回せる', has('const AssistantFace = ({ who, size = 88, accent, expression = null, imageSrc = null })'));
 check('顔は以前より大きい(既定88px・コンパクト48px)',
   has('const size = faceSize != null ? faceSize : (compact ? 48 : 88);'));
-check('場面が変わったら表情を読み直す', has('useEffect(() => { setSrc(assistantFaceSrc(who, expression)); }, [who.id, expression]);'));
+check('場面や指定画像が変わったら顔を読み直す', has('useEffect(() => { setSrc(imageSrc || assistantFaceSrc(who, expression)); }, [who.id, expression, imageSrc]);'));
 // キャッシュキー付きで読み込んでいること。読み込み完了をローディングのゲージへ伝える
 // onload などの属性が付くことがあるので、タグの中身までは決め打ちしない
 check('index.htmlがdata/assistants.jsを読み込んでいる', /<script src="data\/assistants\.js\?v=[0-9a-f]{12}"[^>]*><\/script>/.test(indexHtml));

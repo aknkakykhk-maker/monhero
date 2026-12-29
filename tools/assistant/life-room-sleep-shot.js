@@ -1,7 +1,8 @@
-// 部屋で寝ている姿(ベッド・枕・布団)の全員×着替えの止め絵(r1205-009 社長「寝るときのみゅあのサイズ感がわるい」「みんな平気か確認して」)
+// 部屋で寝ている姿(ベッドの一枚絵)の全員×着替えの止め絵(r1205-009 社長「寝るときのみゅあのサイズ感がわるい」「みんな平気か確認して」)
 //   node tools/assistant/life-room-sleep-shot.js [出力先.png]
 //   SHOT_W=390(既定)。SHOT_IDS=mua,kiki で助手を絞る。SHOT_ROUNDS=1 でふだんの服だけ。SHOT_ROWS=1 で各子の絵の名前も出す
 //   助手ごとに、ふだんの服と、出ている着替え(released の服)をひとつずつ着せ、深夜に部屋でひとりで寝ている様子にしてベッドのあたりを撮り、並べて1枚にする
+require('../boot/first-tap');
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9273;
 const W = Number(process.env.SHOT_W) || 390;
@@ -10,7 +11,7 @@ const out = path.resolve(process.argv[2] || path.join(root, `docs/progress/assis
 (async () => {
   const { chromium } = require('playwright');
   const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
-  const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, waitFaces, finishTalk } = require(path.resolve(__dirname, 'life-browser-shared'));
+  const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, waitFaces, finishTalk, openRooms } = require(path.resolve(__dirname, 'life-browser-shared'));
   const server = http.createServer((req, res) => {
     const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, ''), file = path.join(root, rel);
     if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
@@ -22,7 +23,9 @@ const out = path.resolve(process.argv[2] || path.join(root, `docs/progress/assis
   const open = async (worn) => {
     const page = await browser.newPage({ viewport: { width: W, height: 844 }, deviceScaleFactor: 2 });
     page.on('pageerror', e => console.log('pageerror:', e.message));
-    await page.addInitScript(() => { window.__mhSupabaseStubbed = true; });
+    const night = new Date(); night.setUTCHours(14, 30, 0, 0); // 日本時間の23時半
+    await page.clock.setFixedTime(night);
+    await page.addInitScript(() => { window.__mhSupabaseStubbed = true; window.__mhKeepRoomFold = true; localStorage.setItem('mh_assistant_life_ui_v2', 'true'); });
     await page.addInitScript(quietBootSeed()); await page.addInitScript(updateNoticeSeed()); await page.addInitScript(oneTimeNoticeSeed());
     await page.addInitScript(seed, { storyIds: STORY_IDS, introKeys: INTRO_KEYS, life: true, intro: false, bondAll: null });
     await page.addInitScript((w) => { localStorage.setItem('mh_assistant_costume_owned_v1', JSON.stringify(Object.values(w))); localStorage.setItem('mh_assistant_costume_worn_v1', JSON.stringify(w)); }, worn);
@@ -43,14 +46,16 @@ const out = path.resolve(process.argv[2] || path.join(root, `docs/progress/assis
     await page.locator('[data-home-assistant-life]').click({ timeout: 20000 });
     await page.locator('[data-assistant-life-intro]').waitFor({ state: 'detached', timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(1500);
+    await openRooms(page);
     for (const id of (r ? Object.keys(worn) : IDS)) {
       const p = { id, cid: worn[id] || '' };
       await page.locator(`[data-assistant-life-room="${id}"]`).first().click({ timeout: 4000 }).catch(() => console.log(`${id}: 部屋が押せない`));
       await page.waitForTimeout(1800);
-      const pb = await page.locator('[data-assistant-life-roomview-pillow]').first().boundingBox().catch(() => null);
-      const src = await page.locator(`[data-assistant-life-roomview-sleeper="${id}"] img`).first().getAttribute('src').catch(() => '');
-      if (process.env.SHOT_ROWS) console.log(id, p.cid || '(ふだん)', (src || '').split('/').slice(-2).join('/'), 'k=' + await page.locator(`[data-assistant-life-roomview-sleeper="${id}"]`).first().getAttribute('data-sleep-k').catch(() => '?'));
-      const y = pb ? Math.max(0, pb.y - 120) : 200;
+      const bed = page.locator('[data-assistant-life-roomview-sleeper="' + id + '"]').first();
+      await bed.evaluate(img => img.decode());
+      const pb = await bed.boundingBox();
+      if (process.env.SHOT_ROWS) console.log(id, p.cid || '(ふだん)', await bed.getAttribute('src'));
+      const y = Math.max(0, pb.y + pb.height - 240);
       shots.push({ ...p, png: await page.screenshot({ clip: { x: 0, y, width: W, height: 240 } }) });
       if (process.env.SHOT_RAW) { fs.mkdirSync(process.env.SHOT_RAW, { recursive: true }); fs.writeFileSync(path.join(process.env.SHOT_RAW, `${id}-${p.cid || 'base'}.png`), shots[shots.length - 1].png); } // 1枚ずつ大きく見る
       await page.locator('[data-assistant-life-roomview-close]').first().click({ timeout: 3000 }).catch(() => page.mouse.click(20, 60));
