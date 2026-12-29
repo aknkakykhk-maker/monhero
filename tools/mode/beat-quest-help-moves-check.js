@@ -102,6 +102,16 @@ const P = 'src/parts/56-monsuc-boutfx-', v = { window: {}, Path2D: class {}, con
 vm.runInContext(`${['gl', 'tex', 'techs', 'show', 'moves'].map((k) => rd(`${P}${k}.jsx`)).join('\n')};globalThis.MV = MSX_FX_MOVES; globalThis.TX = MSX_FX_TEX;`, v);
 const run = (f) => vm.runInContext(rd(`data/bout-moves/${f}.js`), v); ['common', 'tiger', 'mocchi', 'suezo', 'beat-quest-foes', 'beat-quest-kit', 'beat-quest-tiger', 'beat-quest-mocchi', 'beat-quest-suezo', 'beat-quest-help', 'beat-quest-help-mocchi', 'beat-quest-help-suezo'].forEach(run);
 const B = v.MV.bqfoe, rows = each.map(([s, , n, w]) => [`${s}/${n}`, B[w]]), bad = (f) => rows.filter(([, r]) => !r || !f(r)).map(([n]) => n).join('・');
+// 大べろガードでは、舌を出す時の上くちびるだけを重ねる。3体とも武器を持つ時に、使わない顔で絵の面を埋めて舌を落とさない。
+// 実際の振り付けを通し、とどめで元の顔へ戻る時も含めて、必要な絵を調べる。
+const wall = B['bq:Suezo・大べろガード・助'].p[0], used = new Set(), kit = vm.runInContext('BQ_FX_KIT', v), body = kit.suezo;
+const visit = (c, s, p) => { used.add(`bqsF_${p.face}`); };
+kit.suezo = { ...body, HOLD9: () => null, doll: visit, tongue: (c, s, p) => { used.add('bqsTongue'); used.add(`bqsU_${p.face}`); } };
+const stage = { W: 568, H: 320, G: 258, ax: 170, ah: 112, tx: 460, d: 1, hit: 640, pose: () => ({}) };
+for (const fin of [false, true]) for (let q = -580; q < 1100; q += 5) wall.f({ size: () => null, strip() {} }, { ...stage, fin }, q);
+kit.suezo = body;
+const faces = wall.t.filter((k) => /^bqs[FU]_|^bqsTongue/.test(k));
+ok('大べろガードは舌と付け根の絵をすべて持ち、重ねない顔は読み込まない', used.has('bqsTongue') && used.has('bqsU_open') && faces.length === used.size && faces.every((k) => used.has(k)), [...used].join(' '));
 ok('表の全部に、動きの行がある', !bad(() => true), bad(() => true));
 ok('敵には当てない(当たりの時刻が無い)・仲間3体ぶんの届く時刻がある', !bad((r) => r.m.length === 0 && typeof r.help === 'function' && r.reach.length === 3 && r.reach.every(Number.isFinite)), bad((r) => r.m.length === 0 && r.reach.length === 3));
 ok('長さは1.5秒まで(当たりの合図から)', !bad((r) => r.len >= 900 && r.len <= 1500), bad((r) => r.len >= 900 && r.len <= 1500));
