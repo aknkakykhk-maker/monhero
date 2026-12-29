@@ -5,6 +5,8 @@
 //   見る事: 1行に収まる / 入らない時は2行を同じくらいに分ける(終わりの行が2字以下にならない。「・」がある名前はそこで折る)/ 字は10px以上 / 札の外へ出ない
 //   保存は検査のブラウザの中だけ。通信は全部止める
 'use strict';
+const { passTitle } = require('../boot/pass-boot');
+const { beatQuestTutorialAllSeed } = require('../boot/quiet-boot-seed');
 const http = require('http'), path = require('path'), fs = require('fs'), ROOT = path.resolve(__dirname, '..', '..'), A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : d; };
 const SIZES = opt('--sizes', '390x844,390x664,375x553,360x640,320x568').split(','), SHOTS = opt('--shots', ''), SCALE = SHOTS ? 2 : 1, PARTY = [['Suezo', 'staff+tome'], ['Mocchi', 'sword+bow'], ['Tiger', 'hammer+spear']]; if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
@@ -20,13 +22,17 @@ let ng = 0; const ok = (n, v, more = '') => { if (!v) ng++; console.log(`${v ? '
   const run = async (size) => {
     const [W, H] = size.split('x').map(Number), page = await (await br.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: SCALE, hasTouch: true, isMobile: true, serviceWorkers: 'block' })).newPage(), errs = []; page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
     await page.route(/^https?:\/\/(?!localhost)/, (r) => (/supabase/.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }) : r.abort())); await page.addInitScript(INIT); await page.addInitScript(() => localStorage.setItem('mh_beat_quest_open_guide_v1', JSON.stringify({ v: 1, stop: true })));
+    // 技名を測る戦い。案内が増えても最初の操作が「次へ」に使われないようにする。
+    await page.addInitScript(beatQuestTutorialAllSeed());
     const wait = (ms) => page.waitForTimeout(ms);
-    await page.goto(`http://localhost:${srv.address().port}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 }); await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 }); await page.waitForSelector('main.mh-home-scene', { timeout: 60000 });
+    await page.goto(`http://localhost:${srv.address().port}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 }); await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 }); await passTitle(page); await page.waitForSelector('main.mh-home-scene', { timeout: 60000 });
     for (let i = 0; i < 8 && await page.evaluate(() => { const x = [...document.querySelectorAll('button')].find((b) => b.offsetParent && /^(確認|受け取る|閉じる|OK|あとで読む|スキップ)$/.test((b.innerText || '').trim())); if (x) x.click(); return !!x; }); i++) await wait(250);
-    await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]').click()); await page.waitForSelector('[data-rhythm-mode-hub]', { timeout: 30000 }); await page.evaluate(() => document.querySelector('[data-rhythm-mode-hub]').click()); await wait(900); await page.evaluate(() => document.querySelector('[data-rhythm-hub-intro-ok]')?.click()); await wait(300); await page.evaluate(() => document.querySelector('[data-rhythm-hub-quest]')?.click());
+    await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]').click()); await page.waitForSelector('[data-rhythm-mode-hub]', { timeout: 30000 }); await page.evaluate(() => document.querySelector('[data-rhythm-mode-hub]').click()); await page.waitForSelector('[data-rhythm-hub-quest]', { timeout: 30000 }); await page.evaluate(() => document.querySelector('[data-rhythm-hub-intro-ok]')?.click()); await wait(300); await page.evaluate(() => document.querySelector('[data-rhythm-hub-quest]')?.click());
     await page.waitForFunction(() => typeof BEAT_QUEST_STORE === 'object' && typeof BeatQuestBattle === 'function' && document.querySelector('[data-beat-quest]'), null, { timeout: 60000 }); await wait(300);
-    await page.evaluate(BATTLE, [PARTY, 3, 3, 'ally', 'all', true]); await page.waitForSelector('.bqp-allies img', { timeout: 60000 }); await wait(1500);
-    await page.evaluate(() => [...document.querySelectorAll('button')].find((x) => x.offsetParent && !x.disabled && /攻撃する|使う|守る|助ける/.test(x.innerText) && !x.classList.contains('bqv-tech')).click()); await page.waitForSelector('[data-beat-quest-play-turn] .lb b', { timeout: 60000 }); await wait(300);
+    await page.evaluate(BATTLE, [PARTY, 3, 3, 'ally', 'all', true]); await page.waitForSelector('.bqp-allies img', { timeout: 60000 });
+    // 技の文字を含む別のボタンと区別し、戦闘の準備が整ったら「演奏する」側を押す。
+    await page.locator('[data-beat-quest-attack].wait:enabled').click({ timeout: 60000 });
+    await page.waitForSelector('[data-beat-quest-play-turn] .lb b', { timeout: 60000 }); await wait(300);
     const r = await page.evaluate(() => {
       const names = new Set(), foes = new Set(); for (const sp of Object.keys(BEAT_QUEST_ARM_MOVES)) { beatQuestTechsOf(sp).forEach((t) => names.add(t.name)); BEAT_QUEST_ARM_MOVES[sp].split('|').forEach((x) => x.split('>').forEach((n) => names.add(n))); [...Object.values(BEAT_QUEST_ARM_STEPS[sp] || {}), ...Object.values(BEAT_QUEST_ARM_LINE_NAMES[sp] || {})].forEach((x) => x.split(/[|/]/).forEach((n) => names.add(n))); }
       BEAT_QUEST_FOE_OWN.forEach((x) => foes.add(x.split('/')[1]));
