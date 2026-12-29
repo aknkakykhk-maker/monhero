@@ -65,28 +65,6 @@ const debugMenuOpenRead = () => { try { const v = JSON.parse(localStorage.getIte
 const debugMenuOpenWrite = (id, open) => {
   try { const set = new Set(debugMenuOpenRead()); if (open) set.add(id); else set.delete(id); localStorage.setItem(DEBUG_MENU_OPEN_KEY, JSON.stringify([...set].slice(-40))); } catch (e) {}
 };
-// 絞り込んでいるあいだに開け閉めしたものは覚えない(toggle の知らせはあとから届くので、印は絞り込みの間ずっと立てておく)
-let debugMenuFiltering = false;
-const DebugMenuGroup = ({ id, icon = '', title, desc = '', open = false, tone = 'slate', children }) => {
-  const [startOpen] = useState(() => open || debugMenuOpenRead().includes(id));
-  const toneClass = tone === 'pin' ? 'border-amber-400/60 bg-amber-950/25' : tone === 'trial' ? 'border-lime-400/50 bg-lime-950/20' : 'border-white/10 bg-slate-900/70';
-  return (
-    <details data-debug-group={id} open={startOpen} onToggle={(e) => { if (!open && !debugMenuFiltering) debugMenuOpenWrite(id, e.currentTarget.open); }}
-      className={`rounded-2xl border ${toneClass}`}>
-      <summary className="flex min-h-[52px] cursor-pointer select-none items-center gap-2 px-3 py-2">
-        {icon && <span className="shrink-0 text-[16px]" aria-hidden="true">{icon}</span>}
-        <span className="min-w-0 flex-1">
-          <b className="block text-[13px] font-black leading-tight text-white">{title}</b>
-          {desc && <small className="mt-0.5 block text-[9px] font-bold leading-snug text-slate-400">{desc}</small>}
-        </span>
-      </summary>
-      <div className="space-y-2 px-3 pb-3">{children}</div>
-    </details>
-  );
-};
-
-// 音の記録(デバッグ専用・2026-12-27)。音の出口が動かず、作り直した時の足あと(14-audio.jsx の noteOutlet・新しい8件)を、写真1枚に収まる形で出す。
-// 「状態/時計/周波数」の並び。時計が 0 のままなら、その出口は死んでいる
 const DebugAudioLog = () => {
   const [log, setLog] = useState(() => Audio_.readOutletLog());
   const now = Audio_.outletSnap(), ua = String((typeof navigator !== 'undefined' && navigator.userAgent) || '');
@@ -104,52 +82,209 @@ const DebugAudioLog = () => {
   );
 };
 
-// 名前で絞り込む欄。打った字を含む項目だけを残し、当たったまとまりは開く。消すと元の開き方へ戻す。
-// 項目はまとまりの中のボタン(と試作の札)。画面の作りには触らず、表示するかどうかだけを切り替える
-const debugMenuApplyFilter = (root, query) => {
-  if (!root) return 0;
-  const q = String(query || '').trim().toLowerCase();
-  const remembered = debugMenuOpenRead();
-  debugMenuFiltering = !!q;
-  let hits = 0;
-  root.querySelectorAll('[data-debug-group]').forEach((group) => {
-    const items = [...group.querySelectorAll(':scope > div button, :scope > div [data-debug-trial]')]
-      .filter((el) => !el.closest('[data-debug-trial]') || el.matches('[data-debug-trial]'));
-    let groupHits = 0;
-    items.forEach((el) => {
-      const ok = !q || (el.innerText || el.textContent || '').toLowerCase().includes(q);
-      el.hidden = !ok;
-      if (ok) groupHits += 1;
-    });
-    // 中のたたみ(チュートリアルと旧画面など)も、当たりがあれば開く
-    group.querySelectorAll(':scope > div details').forEach((d) => {
-      const any = [...d.querySelectorAll('button')].some((b) => !b.hidden);
-      d.hidden = !!q && !any;
-      if (q && any) d.open = true;
-    });
-    group.hidden = !!q && groupHits === 0;
-    if (q) group.open = groupHits > 0;
-    else group.open = group.dataset.debugGroup === 'pinned' || remembered.includes(group.dataset.debugGroup);
-    hits += groupHits;
-  });
-  return hits;
+// ページと検索の履歴は設定を閉じるまで。別画面に移っても戻り先を保つ。
+const DebugNavigation = React.createContext(null);
+const DEBUG_PAGES = {
+  "quest": "ビートクエスト",
+  "rhythm": "モンヒロビート",
+  "story": "お話を見る",
+  "battle": "バトル",
+  "home": "助手・モンスター",
+  "device": "音・端末とデータ",
+  "trials": "試作の入り切り",
+  "reset": "データを最初からにする",
+  "old": "昔の試作",
+  "active": "いま入の試作"
 };
-const DebugMenuSearch = ({ rootRef }) => {
-  const [query, setQuery] = useState('');
-  const [hits, setHits] = useState(null);
-  useEffect(() => { const n = debugMenuApplyFilter(rootRef.current, query); setHits(query.trim() ? n : null); }, [query]);
-  return (
-    <div className="mb-2 shrink-0">
-      <label className="flex min-h-[44px] items-center gap-2 rounded-2xl border border-white/15 bg-slate-900 px-3">
-        <span aria-hidden="true" className="text-[14px]">🔎</span>
-        <input data-debug-menu-search type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="名前で探す(例: 染色・ジャック・未読)"
-          className="min-w-0 flex-1 bg-transparent text-[13px] font-bold text-white outline-none placeholder:text-slate-500"/>
-        {query && <button type="button" data-debug-menu-search-clear onClick={() => setQuery('')} className="shrink-0 rounded-full bg-slate-700 px-2 py-1 text-[10px] font-black text-slate-100">消す</button>}
-      </label>
-      {hits !== null && <p data-debug-menu-search-hits className="mt-1 text-[10px] font-bold text-slate-400">{hits ? `${hits}件 見つかりました` : '見つかりませんでした'}</p>}
+const DEBUG_RHYTHM_TOOLS = [
+  ['settings','座標校正'],
+  ['settings','性能計測'],
+  ['settings','演奏中の表示「刃」'],
+  ['settings','演奏の光・サビ・曲の終わり'],
+  ['settings','ノーツの描き方'],
+  ['settings','スライドの帯の描き方'],
+  ['settings','床と空中の見た目（設定）','床と空中の見た目'],
+  ['settings','叩いたときの光の粒'],
+  ['settings','入力の記録'],
+  ['settings','最後の演奏の記録をコピー','入力の記録'],
+  ['settings','判定の文字の大きさの変わり方'],
+  ['settings','叩いたときの光の描き方'],
+  ['settings','動く物を1枚の板へ描く'],
+  ['settings','演奏前の準備'],
+  ['settings','ホールドの離しの遅れの戻し方'],
+  ['settings','ライブ背景の描き方'],
+  ['settings','モンスターノーツのマスモン設定'],
+  ['settings','保存中の設定'],
+  ['play','全解放の曲選びを開く'],
+  ['play','縦画面の空中の高さの差'],
+  ['play','空中の受け付けを構えに合わせる'],
+  ['play','SKY TAP の見た目'],
+  ['play','空中のレーンの見せ方'],
+  ['play','HELL の見やすさ'],
+  ['play','空中を叩いたときの手ごたえ'],
+  ['play','空中のタップと上フリックの見分け'],
+  ['play','地上の判定の文字の置き場所'],
+  ['play','HELL のお話と説明'],
+  ['play','新しいホームを見る'],
+  ['play','ビートダンジョン'],
+  ['play','試作曲'],
+  ['play','SINGULARITY を試す','HELL のお話と説明'],
+  ['play','HELL を試す','HELL のお話と説明'],
+  ['play','ビートダンジョンのお話を見る','ビートダンジョン'],
+  ['settings','記録をクリア','性能計測'],
+  ['settings','装飾を全部元に戻す','性能計測'],
+  ['settings','いまの記録を見る','性能計測'],
+  ['settings','装飾を切って切り分ける','性能計測'],
+  ['chart','譜面制作'],
+  ['play','オプション'],
+];
+const DEBUG_PLATE = 'min-h-[44px] rounded-xl border border-cyan-400/50 bg-cyan-950 px-3 py-2 text-sm font-black text-cyan-50 shadow-[0_3px_0_#0f172a] active:translate-y-0.5';
+const DebugMenuGroup = ({id, title, children}) => <div data-debug-group={id} aria-label={title?.replace(/^\S+ /,'')} style={{display:'contents'}}>{children}</div>;
+
+function DebugTool({page, name, children, reset, order, aliases='', hint, impact}) {
+  const nav = React.useContext(DebugNavigation);
+  const [expanded,setExpanded] = useState(()=>!!hint && debugMenuOpenRead().includes(name));
+  const visible = nav.page === page && !nav.query;
+  return <div data-tool={name} data-location={page} data-aliases={aliases} hidden={!visible} style={{order}}>
+    {hint ? <div className="rounded-xl bg-slate-900 p-2">
+      <div className="flex items-center gap-2">
+        <button aria-expanded={expanded} className="flex-1 text-left font-bold" onClick={()=>{debugMenuOpenWrite(name,!expanded);setExpanded(!expanded);}}>{name} {expanded?'▴':'▾'}</button>
+        {React.cloneElement(children, {
+          'aria-label':name,
+          className:'rounded-xl px-4 font-black '+(children.props['aria-pressed']?'bg-lime-400 text-slate-950':'bg-slate-700 text-white'),
+        }, children.props['aria-pressed']?'入':'切')}
+      </div>
+      {expanded && <p className="text-slate-300">{hint}</p>}
+    </div> : reset ? <div className="flex items-center justify-between gap-2 rounded-xl bg-slate-900 p-2">
+      <strong>{reset}</strong>
+      {React.cloneElement(children, {className:DEBUG_PLATE+' shrink-0 border-rose-400 bg-rose-950', onClick:()=>nav.ask({reset, impact, run:children.props.onClick})}, '最初からにする')}
+    </div> : children}
+  </div>;
+}
+
+function debugRhythmLinks() {
+  return [
+    ...DEBUG_RHYTHM_TOOLS,
+    ...(!rhythmDungeonV2Released() ? [['play','ダンジョンの違う遊びを見る','ビートダンジョン']] : []),
+    ...(!RHYTHM_DUNGEON_CODEX_RELEASE ? [['play','ダンジョンのハクスラの追加を見る','ビートダンジョン']] : []),
+    ...(!rhythmDungeonShortOn(Date.now()) ? [['play','ダンジョンの新しい階の数を見る','ビートダンジョン']] : []),
+    ...RHYTHM_PROTO_SONGS.map(song=>['play',[song.displayName,song.subtitle,song.songId].filter(Boolean).join(' '),song.songId]),
+  ];
+}
+
+function DebugMenuSearch({rootRef}) {
+  const nav = React.useContext(DebugNavigation);
+  const [matches,setMatches] = useState([]);
+  React.useEffect(()=>{
+    const q = nav.query.trim().normalize('NFKC').replace(/モンビー/g,'モンヒロビート').toLowerCase();
+    if (!q) { setMatches([]); return; }
+    const rows = Array.from(rootRef.current.querySelectorAll('[data-tool]'), el=>el.dataset);
+    setMatches(rows.filter(({tool,location,aliases})=>{
+      const synonyms = {reset:'初期化 リセット 消す 最初から',quest:'ビークエ',rhythm:'モンビー'};
+      return [tool,DEBUG_PAGES[location],synonyms[location],aliases].join(' ').normalize('NFKC').toLowerCase().includes(q);
+    }));
+  },[nav.query,rootRef]);
+  return <>
+    <div className="flex shrink-0 items-center rounded-xl border border-white/20 bg-slate-900 px-3">
+      <input type="search" aria-label="道具を探す" data-debug-menu-search className="min-h-[44px] min-w-0 flex-1 bg-transparent text-base text-white" placeholder="名前で探す（初期化・染色など）" value={nav.query} onChange={e=>nav.search(e.target.value)}/>
+      {nav.query && <button data-debug-menu-search-clear className="min-h-[44px] min-w-[44px]" onClick={()=>nav.search('')}>消す</button>}
     </div>
-  );
-};
+    {nav.query && <div className="min-h-0 overflow-y-auto mh-scroll">
+      <p data-debug-menu-search-hits className="py-2">{matches.length}件</p>
+      {matches.map(({tool,location})=><button data-result={tool} key={tool} className="block min-h-[52px] w-full border-b border-white/15 px-2 text-left font-bold" onClick={()=>nav.go(location,tool)}>
+        {tool}<small className="block text-cyan-300">{DEBUG_PAGES[location]}</small>
+      </button>)}
+    </div>}
+  </>;
+}
+
+function DebugHub({historyRef,onBack,children,searchBox,onTrial,onQuest,onRhythm,battleTrials}) {
+  const [,refresh] = useState(0);
+  const [confirm,setConfirm] = useState(null);
+  const rootRef = useRef(null);
+  const stack = historyRef.current;
+  const current = stack[stack.length-1];
+  const {page,query,target} = current;
+  const update = ()=>refresh(n=>n+1);
+  const search = value=>{current.query=value; update();};
+  const go = (next,tool='')=>{
+    const link = debugRhythmLinks().find(([,name])=>name===tool);
+    if (link) return onRhythm(link[0],link[2]||link[1]);
+    stack.push({page:next,query:'',target:tool});
+    update();
+  };
+  const back = ()=>{
+    if (confirm) return setConfirm(null);
+    if (query) return search('');
+    if (stack.length===1) return onBack();
+    stack.pop(); update();
+  };
+  React.useLayoutEffect(()=>{
+    const root=rootRef.current;
+    if (!root || query) return;
+    root.scrollTop=0;
+    const row=Array.from(root.querySelectorAll('[data-tool]')).find(el=>el.dataset.tool===target);
+    if (!row) return;
+    row.dataset.found='';
+    root.scrollTop=row.getBoundingClientRect().top-root.getBoundingClientRect().top-8;
+    return ()=>{delete row.dataset.found;};
+  },[page,query,target,rootRef]);
+  const extras = [...debugOtherTrials().filter(debugTrialRead), ...battleTrials.filter(t=>t.enabled)];
+  const active = [...DEBUG_TRIALS.filter(debugTrialRead), ...extras];
+  const toggle = (trial,on)=>{
+    if (trial.disable) return trial.disable();
+    debugTrialWrite(trial,on);
+    if (!trial.extra) debugTrialsMarkSeen(trial.id);
+    onTrial(trial);
+    update();
+  };
+  const nav = {page,query,go,search,toggle,extras,onQuest,ask:setConfirm};
+  return <DebugNavigation.Provider value={nav}>
+    <ViewCss>{`
+      .mh-debug-hub {padding:var(--mh-sa-top,0px) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));font-size:14px}
+      .mh-debug-hub [hidden]{display:none!important}
+      .mh-debug-hub :is(small,p,b,span,button,label,select,summary){font-size:max(13px,1em)}
+      .mh-debug-hub button{min-height:44px;min-width:44px}
+      .mh-debug-hub .mh-debug-grid button{font-size:16px;line-height:1.35;padding:4px}
+      .mh-debug-hub [data-tool]>button{width:100%}
+      .mh-debug-hub [data-tool]:not([hidden]){flex-shrink:0}
+      .mh-debug-hub [data-tool][data-found]{outline:2px solid #67e8f9;outline-offset:-2px;border-radius:12px}
+      .mh-debug-grid {grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
+      @media (orientation:landscape) and (max-height:480px){.mh-debug-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    `}</ViewCss>
+    <div className="mh-debug-hub flex min-h-0 flex-1 flex-col gap-2 bg-slate-950 text-white">
+      <header className="flex shrink-0 items-center gap-2">
+        <button aria-label="戻る" className="flex items-center justify-center rounded-xl bg-slate-800 p-3" onClick={back}><ArrowLeft size={20}/></button>
+        <h2 className="font-black">{DEBUG_PAGES[page]||'DEBUG MENU'}</h2>
+        {!page && <small className="ml-auto text-slate-300">用途ごとに畳んであります</small>}
+      </header>
+      {confirm ? <section role="dialog" aria-modal="true" className="overflow-auto rounded-2xl border border-rose-400 bg-slate-900 p-4">
+        <h3 className="text-base font-black">{confirm.reset}</h3>
+        <p className="my-3">{confirm.impact || 'この案内の既読・表示済みの印だけを消します。モンスターやダイヤなどのセーブデータは消えません。'}</p>
+        <div className="grid grid-cols-2 gap-2">
+          <button className={DEBUG_PLATE} onClick={back}>やめる</button>
+          <button className={DEBUG_PLATE+' border-rose-400 bg-rose-950'} onClick={()=>{back();confirm.run();}}>最初からにする</button>
+        </div>
+      </section> : <>
+        {searchBox}
+        {!query && !page && <>
+          <nav className="mh-debug-grid grid min-h-0 flex-1 gap-2">
+            {Object.keys(DEBUG_PAGES).slice(0,8).map(id=><button key={id} data-category={id} className={DEBUG_PLATE} style={id==='reset'?{background:'#4c0519',borderColor:'#fb7185'}:id==='quest'?{background:'#155e75',borderColor:'#67e8f9'}:undefined} onClick={()=>go(id)}>{DEBUG_PAGES[id]}</button>)}
+          </nav>
+          <button className="shrink-0 rounded-xl bg-slate-800 font-bold text-lime-200" data-active-trials onClick={()=>go('active')}>いま入: {active.length}つ　›</button>
+        </>}
+        <div ref={rootRef} hidden={!page||!!query} className="mh-scroll flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pb-2">
+          {page==='active' && <button style={{order:2}} className={DEBUG_PLATE} disabled={!active.length} onClick={()=>active.forEach(t=>toggle(t,false))}>{active.length?'全部切にする':'入の試作はありません'}</button>}
+          {children}
+          {debugRhythmLinks().map(([tab,name,destination])=><DebugTool key={name} page="rhythm" name={name} aliases={name==='HELL のお話と説明'?'説明だけ見る お話を見る':name==='新しいホームを見る'?'ホームの試作':''}>
+            <button className={DEBUG_PLATE+' text-left'} onClick={()=>onRhythm(tab,destination||name)}>{name}</button>
+          </DebugTool>)}
+          {page==='trials' && <button className={DEBUG_PLATE} onClick={()=>go('old')}>昔の試作　›</button>}
+        </div>
+      </>}
+    </div>
+  </DebugNavigation.Provider>;
+}
 
 // ビートクエストの技ランクの試し打ち(r1218-003)。デバッグ画面の中だけ。
 const BEAT_QUEST_TRIAL_RANKS = Object.freeze([

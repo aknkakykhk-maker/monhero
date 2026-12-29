@@ -119,7 +119,7 @@ const openDebugBattle = async (page) => {
   await page.locator('[data-mh-help]').waitFor({ timeout: 20000 });
   await page.locator('footer button[aria-label=""]').dispatchEvent('click');
   await page.getByText('DEBUG MENU').first().waitFor({ timeout: 20000 });
-  await page.locator('summary').filter({ hasText: '⚔️ バトル' }).first().click();
+  await page.locator('[data-category="battle"]').click();
   await page.locator('[data-debug-battle-mode]').dispatchEvent('click');
   await page.waitForTimeout(1500);
 };

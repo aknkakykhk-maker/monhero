@@ -106,7 +106,7 @@ function DebugDataScreen({
   gold = 0, breederPoints = 0, ownedItems = {}, masuMons = [],
   itemDefs = [], monsters = [], stageId = 'fresh', monsterId = '',
   onStage, onMonster, onGrantGold, onGrantPoints, onGrantItem, onCreateMasu,
-  onResetLoginBonus, onResetMissions, onResetChangelogSeen, onBack,
+  onBack,
 }) {
   const stage = DEBUG_MASU_STAGES.find(s => s.id === stageId) || DEBUG_MASU_STAGES[0];
   const mon = monsters.find(m => m.id === monsterId) || monsters[0] || null;
@@ -179,14 +179,7 @@ function DebugDataScreen({
           </div>
         ))}
 
-        {/* ④ もう一度出す。ここだけは進行が消えるので、文面で言い切ってから確認を取る */}
-        {section('④ もう1度出す（進行が消えます）', '待たずに出すための操作です。いまの進み具合は失われます。押すと確認が出ます。', (
-          <div className="grid grid-cols-1 gap-2">
-            {btn('ログインボーナスを未受け取りへ戻す', onResetLoginBonus, 'danger', { 'data-debug-reset-login': '1' })}
-            {btn('ミッションを未達成へ戻す', onResetMissions, 'danger', { 'data-debug-reset-missions': '1' })}
-            {btn('更新履歴を未読へ戻す', onResetChangelogSeen, 'danger', { 'data-debug-reset-changelog': '1' })}
-          </div>
-        ), 'danger')}
+        <p className="text-[13px] text-slate-300">ログインボーナス・ミッション・更新履歴を戻すには、デバッグ設定の「データを最初からにする」を開きます。</p>
 
         {/* ⑤ クラウドに預ける(段1・まだ公開していない。26-cloud-auth.jsx) */}
         <CloudAuthDebugPanel/>
