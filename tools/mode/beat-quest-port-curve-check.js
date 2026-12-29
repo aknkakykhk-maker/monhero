@@ -21,6 +21,11 @@ for (const mode of ['story', 'lap']) {
 }
 if (!Q.powerOn) assert.throws(() => measure({ part: 'A', smoke: false }), /186待ち/);
 for (const no of [8, 9, 10]) assert(Q.beatQuestForceGot(fixed(no).arms, no));
+for (const spot of Q.BEAT_QUEST_TRAIN_SPOTS[2]) {
+  const lv = Q.beatQuestTrainLevels({ cleared: range(1, 20) }, spot)[0], no = spot.after;
+  const b = begin(fixed(no, 1, 0, 'train', null, lv), { no, seed: seedOf(0, no), mode: 'train', spot, lv });
+  assert(unguarded(b).shots >= b.foe.techs.length);
+}
 
 // 順番を変えても、同じ種と同じ装備なら同じ戦いになる。別の隊の装備は渡さない。
 for (const no of range(11, 20)) {

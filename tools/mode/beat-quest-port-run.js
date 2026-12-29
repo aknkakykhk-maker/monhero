@@ -75,15 +75,23 @@ function damage(before, hit, result) {
 // 生き残った場合も試す。第16話は起きた直後から順番に撃たせ、寝起きの補正も本体に任せる。
 function unguarded(b) {
   const f = b.foe;
-  assert(f.port, '港の敵だけを対象にする');
+  assert(f.port || (b.run.train && b.run.ch === 2 && !f.set), '港の敵だけを対象にする');
   const report = { shots: 0, peak: 0, lethal: 0 };
   for (let acts = 0; acts < f.techs.length; acts++) {
-    const port = { ...f.port, acts };
-    if (f.kind === 'boss' && port.no === 16) port.awake = 1;
-    const turn = { ...b, round: 1 + acts, foe: { ...f, acts, port }, queue: [{ who: 'foe', i: 0 }] };
+    const foe = { ...f, acts };
+    if (f.port) {
+      foe.port = { ...f.port, acts };
+      if (f.kind === 'boss' && f.port.no === 16) foe.port.awake = 1;
+    } else {
+      // 修行の主は技を抽選する。候補を1つずつ残して、当たらなかった技も全て点検する。
+      foe.techs = [f.techs[acts]];
+    }
+    const turn = { ...b, round: 1 + acts, foe, queue: [{ who: 'foe', i: 0 }] };
     const tech = Q.beatQuestFoeTechNow(turn);
-    assert(['one', 'all'].includes(tech.target));
-    for (const aim of tech.target === 'all' ? [-1] : b.members.map((_, i) => i)) {
+    assert(tech);
+    const target = Q.beatQuestTechTarget(tech);
+    assert(['one', 'all'].includes(target));
+    for (const aim of target === 'all' ? [-1] : b.members.map((_, i) => i)) {
       const members = b.members.map((m, i) => ({ ...m, hp: aim < 0 || i === aim ? m.hpMax : 0 }));
       const start = { ...turn, members };
       const hit = Q.beatQuestTurnApply(start, 0, null).log.slice(b.log.length).find(x => x.k === 'foe');
@@ -135,6 +143,11 @@ function playOne(b, opt, result, rng) {
   }
   return Q.beatQuestRunSettle(b);
 }
+function suggested(b, arms) {
+  const { run, members } = b, lv = run.trainLv || run.story;
+  const base = Q.beatQuestForceNeed(lv, members.length, Q.beatQuestForceGot(arms, lv));
+  return Q.storyForce(base, run.train ? (run.ch === 1 ? lv : 0) : run.story, !!run.train);
+}
 function fight(s, opt, settle) {
   let b = begin(s, opt);
   const rng = Q.beatQuestRng(opt.seed ^ 0x83ac5);
@@ -145,8 +158,7 @@ function fight(s, opt, settle) {
     if (b.run.step === 0) {
       result.force = Q.beatQuestForceSum(b.members);
       result.level = b.members[0].lv;
-      const lv = b.run.trainLv || b.run.story;
-      result.need = Q.beatQuestForceNeed(lv, b.members.length, Q.beatQuestForceGot(s.arms, lv));
+      result.need = suggested(b, s.arms);
       assert.equal(result.force / result.need, dan.ratio, '推奨と譜面の物差しのずれ');
       result.shift = Q.beatQuestDanShift(dan.ratio);
     }
@@ -168,4 +180,4 @@ function fight(s, opt, settle) {
     // 道中で倒れた隊を勝った隊の集計へ混ぜない。未到達は残量0で全戦の平均に含める。
     road: result.road ?? 0, hp: result.boss ? hp(b) : 0, reason: b.over };
 }
-module.exports = { Q, range, chapter, seedOf, key, field, common, equipment, empty, begin, advance, hp, unguarded, fight };
+module.exports = { Q, range, chapter, seedOf, key, field, common, equipment, empty, begin, advance, hp, unguarded, suggested, fight };

@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // 先に node tools/build.js。全項目は node tools/mode/beat-quest-port-curve.js > 計測.json
 // --smoke は配線の確認だけ。--part A / B / C / train で分けても、画面との比較を先に通す。
+// --baseline は第10話までの A・B。--jobs 4 で話・相棒を4つに分担。各回の手順と種は変えない。
 'use strict';
 const assert = require('node:assert/strict');
+const { isMainThread, parentPort, workerData, Worker } = require('node:worker_threads');
 const { Q, range, seedOf, unguarded, fight } = require('./beat-quest-port-run');
 const { fixed, counters, baseTeam, levelOf } = require('./beat-quest-port-teams');
 const { journey, picks, routes } = require('./beat-quest-port-journey');
-const { verify } = require('./beat-quest-port-parity-check');
 
 const round = n => Math.round(n * 100) / 100;
 function summarize(list) {
@@ -33,7 +34,7 @@ function testTeam(no, runs, stage, index, opt, team) {
   const s = fixed(no, stage, index, opt.mode, team, opt.lv ?? levelOf(no));
   const { auto, ex } = opt;
   const probes = new Map();
-  const observe = no >= 11 && stage <= 2 && !auto && !ex && opt.mode !== 'train' ? b => {
+  const observe = no >= 11 && stage <= 2 && !auto && !ex ? b => {
     // 同じ段階・相手の重複を避ける。実際に出なかった敵には印を付けない。
     const key = [b.run.step + 1, b.foe.kind, b.foe.sp].join('/');
     if (!probes.has(key)) probes.set(key, unguarded(b));
@@ -48,6 +49,7 @@ function testTeam(no, runs, stage, index, opt, team) {
   const result = summarize(list);
   if (probes.size) result.unguarded = {
     foes: probes.size, shots: [...probes.values()].reduce((n, x) => n + x.shots, 0),
+    peak: round(100 * Math.max(...[...probes.values()].map(x => x.peak))),
     danger: [...probes].filter(([, x]) => x.lethal).map(([key]) => key),
   };
   return result;
@@ -87,11 +89,12 @@ function training(n) {
   }
   return rows;
 }
-function players(samples) {
+function players(samples, finish, assigned) {
   const entries = [];
   for (const plan of routes) for (const pick of picks) {
-    const history = range(0, samples - 1).map(k => journey(pick, plan, k));
-    const story = range(1, 20).map(no => {
+    if (!assigned(picks.indexOf(pick))) continue;
+    const history = range(0, samples - 1).map(k => journey(pick, plan, k, finish));
+    const story = range(1, finish).map(no => {
       const list = history.map(rows => rows[no - 1]).filter(Boolean);
       const laps = list.flatMap(x => x.laps), practice = list.flatMap(x => x.training);
       const avg = k => list.length ? round(list.reduce((s, x) => s + x[k], 0) / list.length) : null;
@@ -105,12 +108,13 @@ function players(samples) {
   return entries;
 }
 // 相棒ごとの結果も残す。未到達を分母から外すと、第4話のような行き止まりを見落とす。
-function byRoute(entries, samples) {
+function byRoute(entries, samples, finish = 20) {
   return Object.fromEntries(routes.map(({ code }) => {
     const runs = entries.filter(r => r.route === code);
+    assert.equal(runs.length, picks.length);
     assert.equal(new Set(runs.map(r => r.pick)).size, picks.length);
     const total = samples * picks.length;
-    const rows = range(1, 20).map(no => {
+    const rows = range(1, finish).map(no => {
       const list = runs.map(r => r.story[no - 1]);
       const sum = key => list.reduce((n, row) => n + row[key], 0);
       const missing = sum('missing'), wins = sum('wins');
@@ -123,34 +127,67 @@ function byRoute(entries, samples) {
     return [code, rows];
   }));
 }
-function measure({ part, smoke }) {
+function block({ part, smoke, baseline, jobs = 1 }, index) {
   if (!Q.powerOn && !smoke) throw Error('186待ち。準備の点検だけなら --smoke を指定してください。');
-  const all = !part, episodes = range(8, 20);
+  const assigned = i => i % jobs === index;
+  const all = !part, finish = baseline ? 10 : 20;
+  const episodes = range(8, finish).filter((_, i) => assigned(i));
   const n = smoke ? 1 : 100, samples = smoke ? 1 : 30;
-  const out = { smoke, powerOn: Q.powerOn };
+  const out = { smoke, powerOn: Q.powerOn, finish };
   if (all || part === 'A' || part === 'C') {
     out.A = {};
-    if (all || part === 'C') out.C = {};
+    if (!baseline && (all || part === 'C')) out.C = {};
     for (const no of episodes) {
       const a = out.A[no] = curve(no, n);
       if (no >= 11 && out.C) out.C[no] = preparation(no, n, a);
       console.error('固定隊 第' + no + '話');
     }
   }
-  if (all || part === 'train') out.train = training(samples);
+  if (!baseline && index === 0 && (all || part === 'train')) out.train = training(samples);
   if (all || part === 'B') {
     out.auto = Object.fromEntries(episodes.map(no => [no, automatic(no, n)]));
-    out.B = players(samples);
-    out.byRoute = byRoute(out.B, samples);
+    out.B = players(samples, finish, assigned);
   }
   return out;
+}
+function combine(blocks) {
+  const out = blocks[0];
+  for (const key of ['A', 'C', 'auto']) if (out[key]) {
+    for (const b of blocks.slice(1)) Object.assign(out[key], b[key]);
+    assert.deepEqual(Object.keys(out[key]).map(Number), range(key === 'C' ? 11 : 8, out.finish));
+  }
+  if (out.B) {
+    const order = ({ route, pick }) => routes.findIndex(p => p.code === route) * picks.length + picks.indexOf(pick);
+    out.B = blocks.flatMap(b => b.B).sort((a, b) => order(a) - order(b));
+    out.byRoute = byRoute(out.B, out.smoke ? 1 : 30, out.finish);
+  }
+  return out;
+}
+const measure = opt => combine([block({ ...opt, jobs: 1 }, 0)]);
+async function parallel(opt) {
+  if (opt.jobs === 1) return measure(opt);
+  // 持ち物を読む変数や乱数の状態が混ざらないように、分担ごとに別の環境で本体を読む。
+  const workers = range(0, opt.jobs - 1).map(index => new Worker(__filename, { workerData: { opt, index } }));
+  try {
+    return combine(await Promise.all(workers.map(w => new Promise((resolve, reject) => {
+      w.once('message', resolve);
+      w.once('error', reject);
+      w.once('exit', () => reject(Error('結果を受け取る前に測定が終了')));
+    }))));
+  } finally {
+    await Promise.all(workers.map(w => w.terminate()));
+  }
 }
 async function main() {
   const args = process.argv.slice(2), smoke = args.includes('--smoke');
   const part = args.includes('--part') ? args[args.indexOf('--part') + 1] : '';
+  const jobs = args.includes('--jobs') ? Number(args[args.indexOf('--jobs') + 1]) : 1;
+  const baseline = args.includes('--baseline');
   assert(['', 'A', 'B', 'C', 'train'].includes(part), '指定できるのは A・B・C・train');
-  const parity = await verify();
-  const data = measure({ part, smoke });
+  assert(!baseline || ['', 'A', 'B'].includes(part), '第1章は A・B だけ');
+  assert(Number.isInteger(jobs) && jobs >= 1 && jobs <= picks.length, '並行数は1〜8');
+  const parity = await require('./beat-quest-port-parity-check').verify();
+  const data = await parallel({ part, smoke, jobs, baseline });
   if (smoke) {
     // 本測定と取り違えないように、回した範囲と未到達だけを返す。合格とは判定しない。
     const blocked = (data.B || []).flatMap(({ pick, route, story }) =>
@@ -160,5 +197,8 @@ async function main() {
       training: data.train?.length, blocked }, null, 2));
   } else console.log(JSON.stringify({ parity, ...data }, null, 2));
 }
-if (require.main === module) main().catch(e => { console.error(e); process.exitCode = 1; });
+if (require.main === module) {
+  if (isMainThread) main().catch(e => { console.error(e); process.exitCode = 1; });
+  else parentPort.postMessage(block(workerData.opt, workerData.index));
+}
 module.exports = { summarize, byRoute, measure };

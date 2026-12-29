@@ -5,7 +5,7 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const { openQuest } = require('./beat-quest-port-browser');
-const { Q, begin, advance, range, chapter } = require('./beat-quest-port-run');
+const { Q, begin, advance, range, chapter, suggested } = require('./beat-quest-port-run');
 
 async function inspect({ no, mode, spotId, lv, size }) {
   const store = BEAT_QUEST_STORE;
@@ -36,12 +36,31 @@ async function inspect({ no, mode, spotId, lv, size }) {
   const s = store.get(), b = s.battle;
   requireOk(b?.armed && b.members.length === size, '装備か人数が違う');
   if (mode === 'story') requireOk(b.run.firstClear && !b.run.replayPlan, '初回でない');
+  // 地図と修行の出発前に使う札を描き、画面の表示値そのものを読む。段の計算からの逆算はしない。
+  const target = document.createElement('div'), root = ReactDOM.createRoot(target);
+  ReactDOM.flushSync(() => root.render(React.createElement(BeatQuestForceNote, {
+    lv: lv || no, no: spot ? 0 : no, trainCh: spot ? beatQuestTrainChapter(spot) : 0,
+    party: s.party, starter: s.starter, equip: beatQuestEquipOf(s, true),
+  })));
+  const sign = target.querySelector('[data-beat-quest-force]');
+  requireOk(sign, '推奨の札を表示できない');
+  const [force, need] = Array.from(sign.querySelectorAll('dd')).slice(0, 2).map(d => Number(d.textContent.replace(/\D/g, '')));
+  const note = { force, need, shift: Number(sign.dataset.beatQuestForce) };
+  root.unmount();
   const states = [];
   // 1戦ずつ、次戦を呼ぶ前の敵を記録。勝利と精算の印だけを与え、敵の初期値と次の敵の生成は画面に任せる。
   for (let i = 0; i < b.run.foes.length; i++) {
     const x = store.get().battle;
     requireOk(x.run.step === i && !x.over, '戦いの順が違う');
-    states.push({ foe: x.foe, dan: beatQuestDanStory(x, s.arms),
+    const dan = beatQuestDanStory(x, s.arms);
+    states.push({ foe: x.foe, dan, note: i === 0 ? note : null,
+      attack: x.members.map(m => m.techs.map(id => beatQuestTechDan(beatQuestTechById(m.sp, id, m), x.tier, dan))),
+      guard: x.foe.techs.map((_, acts) => {
+        const foe = { ...x.foe, acts, ...(x.foe.port ? { port: { ...x.foe.port, acts } } : {}) };
+        const t = beatQuestFoeTechNow({ ...x, foe, round: 1 + acts });
+        requireOk(t, '防ぐ技がない');
+        return [t.name, beatQuestTechDan(t, x.tier, dan, true)];
+      }),
       allies: x.members.map(m => [m.sp, m.lv, m.hpMax, m.pow, m.wise, m.tough, m.speed, m.techs, m.wt]) });
     if (i === b.run.foes.length - 1) break;
     requireOk(await store.update(() => ({ battle: { ...x, over: 'win',
@@ -59,7 +78,19 @@ function same(b, arms, observed, label) {
   const plain = x => JSON.parse(JSON.stringify(x));
   assert.deepEqual(plain(b.foe), plain(observed.foe), label + ' 敵が画面と違う');
   assert.deepEqual(plain(allies), plain(observed.allies), label + ' 味方が画面と違う');
-  assert.deepEqual(plain(Q.beatQuestDanStory(b, arms)), plain(observed.dan), label + ' 譜面の条件が画面と違う');
+  const dan = Q.beatQuestDanStory(b, arms);
+  assert.deepEqual(plain(dan), plain(observed.dan), label + ' 譜面の条件が画面と違う');
+  if (!b.run.step) assert.deepEqual({
+    force: Q.beatQuestForceSum(b.members), need: suggested(b, arms), shift: Q.beatQuestDanShift(dan.ratio),
+  }, observed.note, label + ' 出発前の総合力・推奨・譜面と戦闘が違う');
+  const attack = b.members.map(m => m.techs.map(id => Q.beatQuestTechDan(Q.beatQuestTechById(m.sp, id, m), b.tier, dan)));
+  const guard = b.foe.techs.map((_, acts) => {
+    const foe = { ...b.foe, acts, ...(b.foe.port ? { port: { ...b.foe.port, acts } } : {}) };
+    const t = Q.beatQuestFoeTechNow({ ...b, foe, round: 1 + acts });
+    return [t.name, Q.beatQuestTechDan(t, b.tier, dan, true)];
+  });
+  assert.deepEqual(plain(attack), observed.attack, label + ' 攻撃の譜面が違う');
+  assert.deepEqual(plain(guard), observed.guard, label + ' 防御の譜面が違う');
 }
 function cases() {
   const rows = [];

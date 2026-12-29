@@ -49,7 +49,7 @@ const loadQuest = (port = false, journey = false) => vm.runInNewContext([
        return beatQuestEquipOf(s, true);
      };
      const journeyApi = {
-       measureEquip, beatQuestFieldParty, beatQuestStarterJoinFor, beatQuestStarterJoinLv, beatQuestTicketGift, beatQuestArmReach, beatQuestArmAtkUp, beatQuestArmEquip,
+       measureEquip, beatQuestTechTarget, beatQuestFieldParty, beatQuestStarterJoinFor, beatQuestStarterJoinLv, beatQuestTicketGift, beatQuestArmReach, beatQuestArmAtkUp, beatQuestArmEquip,
        beatQuestElOf, beatQuestElVs, beatQuestPortAttack, beatQuestTrainChapter, beatQuestTrainPay, beatQuestFarmOpen, beatQuestArmEnhance,
        beatQuestArmPlusMax, beatQuestShardView, beatQuestShardSplit, beatQuestNormalizeMats, beatQuestTurnResolveBase,
        beatQuestFarmLoot, beatQuestLapResolve, beatQuestLapNext, beatQuestStoryNormalize, beatQuestStoryWith,
@@ -58,6 +58,7 @@ const loadQuest = (port = false, journey = false) => vm.runInNewContext([
        beatQuestGearPlusMaxOf, BEAT_QUEST_GEAR_BY_ID, BEAT_QUEST_ARMOR_BASE_IDS, BEAT_QUEST_GEAR_MAX, BEAT_QUEST_ARM_GROW,
        beatQuestNormalizeGear, beatQuestArmorNewDropsOn, beatQuestSalvage, beatQuestArmBreak, BEAT_QUEST_WEAPON_BAG_MAX,
        storyBegin: typeof beatQuestStoryFightBegin === 'function' ? beatQuestStoryFightBegin : beatQuestLessonBegin,
+       storyForce: typeof beatQuestStoryForce === 'function' ? beatQuestStoryForce : need => need,
        powerOn: typeof BEAT_QUEST_STORY_POWER !== 'undefined' && typeof BEAT_QUEST_LAP_POWER !== 'undefined',
      };`,
   ] : []),
