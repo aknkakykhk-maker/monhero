@@ -7,7 +7,7 @@
 // ⑤ compiled-check.yml の広い検査が --shard を使い、まとめの仕事(wide-checks)を持つ・on: の条件は変えていない
 // ⑥ 変更と関係のない失敗を分ける(r1207-012 追記3): 夜の全検査で同じ落ち方 → 元から / ほかの PR 3 本以上 → 不安定 / それ以外は新しく落ちた
 // ⑧ 落ちた台だけを回し直した時、いちばん新しい回の結果だけを使う(古い失敗で赤のままにしない・古い成功で緑に化けさせない)
-// ⑨ 束(まとめの PR)だけ8台。8台のどれかが起きない・途中で消える・担当の検査が抜ける時は、まとめを丸ごと動かして必ず赤になる(2026-12-27)
+// ⑨ 2・4・8・10台のどれでも台の欠けや漏れを見逃さない。
 // ⑦ build で always の全件を一度ずつ分担する。単独実行が必要なら従来の直列に戻す
 const fs = require('fs');
 const path = require('path');
@@ -47,7 +47,7 @@ const times = JSON.parse(fs.readFileSync(path.join(__dirname, 'run-checks-times.
   ck('先に終わった組は、ほかの組の残りを取る', got[0].some(c => !lanes[0].commands.includes(c)));
   fs.rmSync(dir, { recursive: true, force: true });
 }
-for (const n of [1, 2, 3, 4, 5, 8]) {
+for (const n of [1, 2, 3, 4, 5, 8, 10]) {
   const a = rc.shardPlan(sample, n), b = rc.shardPlan(sample, n);
   const flat = [].concat(...a.map(s => s.commands));
   const dup = flat.filter((c, i) => flat.indexOf(c) !== i);
@@ -74,7 +74,7 @@ for (const n of [1, 2, 3, 4, 5, 8]) {
   const picked = files => new Set(rc.planForChanges(files, areas, false, 60).picked);
   ck('文書だけ・道具の版だけの変更でも、いつも回す検査は全部選ぶ', [['docs/x.md'], ['tools/package-lock.json']].every(f => { const p = picked(f); return [...always].every(c => p.has(c)); }));
   const flow = fs.readFileSync(path.join(__dirname, '../.github/workflows/compiled-check.yml'), 'utf8');
-  ck('PR のまとめは --strict-always を使い、main に入った回の build はいつもの検査を回す', /wide-checks-merge\.js shard-results wide-checks\.json 8 .*--strict-always/.test(flow)
+  ck('PR のまとめは --strict-always を使い、main に入った回の build はいつもの検査を回す', /wide-checks-merge\.js shard-results wide-checks\.json 10 .*--strict-always/.test(flow)
     && /if: github\.event_name == 'push'\n\s+run: node tools\/ci-always\.js 4/.test(flow));
 }
 // 文書だけの変更は2台で回す。休みの印がそろわない・台が欠けた・ほかの変更が混ざったときは止めるか4台に戻す
@@ -279,7 +279,7 @@ for (const n of [1, 2, 3, 4, 5, 8]) {
   const y = fs.readFileSync(path.join(__dirname, '..', '.github/workflows/compiled-check.yml'), 'utf8');
   ck('compiled-check.yml: 広い検査が --shard で台に分かれる', /run-checks\.js --changed --full --fresh[^\n]*--shard/.test(y) && /matrix:/.test(y));
   ck('compiled-check.yml: まとめの仕事 wide-checks が wide-checks-merge.js を回す', /wide-checks:[\s\S]*wide-checks-merge\.js/.test(y));
-  ck('compiled-check.yml: まとめの仕事が夜の全検査・ほかの PR の結果と照らし合わせる(r1207-012 追記3)', /wide-checks-history\.js history\.json[\s\S]*wide-checks-merge\.js shard-results wide-checks\.json 8 --history history\.json/.test(y) && /actions: read/.test(y));
+  ck('compiled-check.yml: まとめの仕事が夜の全検査・ほかの PR の結果と照らし合わせる(r1207-012 追記3)', /wide-checks-history\.js history\.json[\s\S]*wide-checks-merge\.js shard-results wide-checks\.json 10 --history history\.json/.test(y) && /actions: read/.test(y));
 }
 // ⑧ 回し直した時の結果の選び方。成果物の番号は時刻の順に並ばない(2026-12-25 #10782)
 {
@@ -327,7 +327,7 @@ for (const n of [1, 2, 3, 4, 5, 8]) {
     ck('1回目は今までどおり(問い合わせもしない)', first.green && first.calls === 0);
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 }
-// ⑨ 束だけ8台(2026-12-27)。ワークフローに書いてある命令をそのまま取り出して動かし、わざと欠けさせる
+// ⑨ 2・4・8・10台。ワークフローに書いてある命令をそのまま取り出して動かし、わざと欠けさせる
 {
   const os = require('os'), { spawnSync, execFileSync } = require('child_process');
   const ROOT = path.join(__dirname, '..'), y = fs.readFileSync(path.join(ROOT, '.github/workflows/compiled-check.yml'), 'utf8');
@@ -335,13 +335,19 @@ for (const n of [1, 2, 3, 4, 5, 8]) {
   const shardJob = job('wide-checks-shard', 'site-compare'), compareJob = job('site-compare', 'wide-checks'), mergeJob = job('wide-checks', 'nightly-gate'), nightJob = job('nightly-checks', 'nightly-perf');
   const units = JSON.parse((/shard: (\[[\d, ]+\])/.exec(shardJob) || [])[1] || '[]'), N = units.length;
   const mergeCmd = (/run: node (tools\/wide-checks-merge\.js shard-results .*)/.exec(mergeJob) || [])[1] || '', siteCmd = (/run: node (tools\/site-shards\.js shard-results .*)/.exec(mergeJob) || [])[1] || '';
-  ck('束: 起こす台は1〜8で、まとめと照合表に渡す台数も同じ', same(units, [1, 2, 3, 4, 5, 6, 7, 8]) && mergeCmd.includes(` wide-checks.json ${N} `) && siteCmd.trim().endsWith(` ${N}`), `${units} / ${mergeCmd} / ${siteCmd}`);
+  ck('束: 起こす台は1〜10で、まとめと照合表に渡す台数も同じ', same(units, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) && mergeCmd.includes(` wide-checks.json ${N} `) && siteCmd.trim().endsWith(` ${N}`), `${units} / ${mergeCmd} / ${siteCmd}`);
   ck('束: 夜の全検査は今までどおり4台', /shard: \[1, 2, 3, 4\]/.test(job('nightly-checks-shard', 'nightly-checks')) && /nightly-checks\.json 4\n/.test(nightJob) && /site-shards\.js shard-results 4\n/.test(nightJob));
   // 照合の仕事は「4なら照合する」と読む。束の印を渡すと8になり、黙って飛ばす
   ck('束: 配信版の照合(site-compare)は台数の印を渡さず、「4なら照合」のまま', /shard-count\.sh "\$\{\{ github\.event\.pull_request\.base\.sha \}\}"\)"/.test(compareJob) && !/head_ref/i.test(compareJob) && /total == '4'/.test(compareJob));
-  ck('束: 枝の名前は環境変数で渡し、命令の中に直に書かない', /HEAD_REF: \$\{\{ github\.head_ref \}\}/.test(shardJob) && /shard-count\.sh "[^\n]*" "\$HEAD_REF"\)/.test(shardJob) && (y.match(/github\.head_ref/g) || []).length === 1);
+  const steps = shardJob.slice(shardJob.indexOf('    steps:'));
+  ck('枝の名前と本文を環境変数で渡し、命令の中に直に書かない', /HEAD_REF: \$\{\{ github\.head_ref \}\}/.test(steps) &&
+    /PR_BODY: \$\{\{ github\.event\.pull_request\.body \}\}/.test(steps) && /shard-count\.sh "[^\n]*" "\$HEAD_REF" "\$PR_BODY"\)/.test(steps) &&
+    (steps.match(/pull_request\.body/g) || []).length === 1 && (steps.match(/github\.head_ref/g) || []).length === 1);
+  const cap = shardJob.slice(shardJob.indexOf('max-parallel:'), shardJob.indexOf('      matrix:'));
+  ck('休みの台も含めて重い直し10・束8・ふつう4台の上限を守る', cap.includes('\\n<!-- 検査の台 10 -->\\n') &&
+    cap.includes('\\n<!-- 検査の台 10 -->\\r\\n') && /&& 10 \|\|[\s\S]*claude\/merge-batch-[\s\S]*claude\/batch-[\s\S]*&& 8 \|\| 4/.test(cap));
 
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mh-batch8-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mh-pr-shards-'));
   try {
     // 台数を決める道具: 束の名前だけ8台。順番の道具(ci-turn)が数える台数とも合う
     const repo = path.join(tmp, 'repo'); fs.mkdirSync(repo);
@@ -349,28 +355,37 @@ for (const n of [1, 2, 3, 4, 5, 8]) {
     git('init', '-q'); fs.writeFileSync(path.join(repo, 'a.js'), '1'); git('add', '-A'); git('commit', '-qm', '元'); const base = git('rev-parse', 'HEAD');
     const put = f => { git('checkout', '-q', '--detach', base); fs.writeFileSync(path.join(repo, f), 'x'); git('add', '-A'); git('commit', '-qm', '変更'); };
     const count = (...a) => execFileSync('bash', [path.join(__dirname, 'ci/shard-count.sh'), ...a], { cwd: repo, encoding: 'utf8' }).trim();
-    const { costOf } = require('./team/ci-turn');
+    const { costOf, WIDE_MARK, WIDE_COST } = require('./team/ci-turn');
     const batch = ['claude/merge-batch-20261226-120', 'claude/batch-202612271700'], plain = ['claude/gift-1227', 'claude/merge-batches', 'x/claude/merge-batch-1', 'claude/fix-merge-batch-1', '$(echo claude/merge-batch-1)', ''];
     put('b.js');
     ck('束: 束の枝だけ8台で、ほかの枝は4台', batch.every(b => count(base, b) === '8') && plain.every(b => count(base, b) === '4') && count(base) === '4');
+    const says = (body, b = plain[0]) => count(base, b, body);
+    ck('重い直し: 決まった1行がある時だけ10台で、順番の道具が数える台数とも合う', [WIDE_MARK, `説明\r\n\r\n${WIDE_MARK}\r\n表`, `${WIDE_MARK}\n${'あ'.repeat(20000)}`].every(b => says(b) === '10') && says(WIDE_MARK, batch[0]) === '10' && WIDE_COST === 12);
+    ck('重い直し: 似た文・別の数・命令の形では増えない', ['検査の台 10', `${WIDE_MARK} です`, `注: ${WIDE_MARK}`, ` ${WIDE_MARK}`, `${WIDE_MARK} `, WIDE_MARK.replace('10', '1\r0'), '<!-- 検査の台 99 -->', '$(echo 10)', ''].every(b => says(b) === '4'));
     ck('束: 順番の道具も、束は広い検査8台・ほかは4台と数える(ほかに build と照合の2台)', [...batch, ...plain].every(b => costOf(b) === Number(count(base, b)) + 2));
     ck('束: 比べる元が分からない・差が0件なら4台', count('0'.repeat(40), batch[0]) === '4' && count('HEAD', batch[0]) === '4');
     put('c.md');
-    ck('束: 文書だけの束は2台', count(base, batch[0]) === '2');
+    ck('文書だけなら印や束でも2台', count(base, batch[0]) === '2' && says(WIDE_MARK) === '2' && says(WIDE_MARK, batch[0]) === '2');
 
-    // 全部の検査を8台に分ける。どれも8台のどこかに、ちょうど1回ずつ入る
-    const { expand, fillTimes } = require('./ci/parts'), planned = expand(all), plan = rc.shardPlan(planned, N, fillTimes(planned, times), true);
-    const where = new Map(planned.map(c => [c, plan.filter(s => s.commands.includes(c)).length])), flat = plan.flatMap(s => s.commands);
-    ck(`束: 全部の検査 ${planned.length} 本が、8台のどこかに1回ずつ入る`, plan.length === 8 && plan.every(s => s.commands.length) && flat.length === planned.length && [...where.values()].every(n => n === 1),
-      [...where].filter(([, n]) => n !== 1).slice(0, 5).map(String).join(' / '));
+    const { expand, fillTimes } = require('./ci/parts'), planned = expand(all), weights = fillTimes(planned, times);
+    const plans = new Map([2, 4, 8, N].map(n => [n, rc.shardPlan(planned, n, weights, true)]));
+    for (const [n, plan] of plans) {
+      const flat = plan.flatMap(s => s.commands);
+      ck(`全${planned.length}本を${n}台に1回ずつ割り当てる`, plan.length === n && plan.every(s => s.commands.length) &&
+        new Set(flat).size === planned.length && same(flat.sort(), [...planned].sort()));
+    }
 
     const site = JSON.stringify({ files: { 'index.html': [1, 'a'.repeat(64)], 'monster-hero/version.json': [1, 'b'.repeat(64)], 'monster-hero/index.html': [1, 'c'.repeat(64)], 'monster-hero/asset-manifest.json': [1, 'd'.repeat(64)] }, count: 4, bytes: 4, derived: 2 });
-    const doc = (i, total = N, p = plan) => ({ areas: [], totalSec: 1, onMain: false, shard: { index: i, total, planned, assigned: p[i - 1].commands.slice() }, results: p[i - 1].commands.map(command => ({ command, status: 'OK', sec: 1 })) });
+    const doc = (i, total, p = plans.get(total)) => ({ areas: [], totalSec: 1, onMain: false, shard: { index: i, total, planned, assigned: p[i - 1].commands.slice() }, results: p[i - 1].commands.map(command => ({ command, status: 'OK', sec: 1 })) });
     const bin = path.join(tmp, 'bin'); fs.mkdirSync(bin); fs.writeFileSync(path.join(bin, 'gh'), '#!/bin/sh\nexit 1\n', { mode: 0o755 }); // GitHub へは問い合わせない
     let no = 0;
-    const go = (change = () => {}) => {
+    const go = (change = () => {}, total = N) => {
       const cwd = path.join(tmp, `go${++no}`), dir = path.join(cwd, 'shard-results'); fs.mkdirSync(dir, { recursive: true });
-      const docs = Object.fromEntries(units.map(i => [i, doc(i)])), sites = Object.fromEntries(units.map(i => [i, site]));
+      const docs = {}, sites = {};
+      for (const i of units) {
+        if (i <= total) { docs[i] = doc(i, total); sites[i] = site; }
+        else docs[i] = { idle: { index: i, of: total } };
+      }
       change(docs, sites);
       for (const [i, d] of Object.entries(docs)) fs.writeFileSync(path.join(dir, `wide-checks-shard-${i}.json`), JSON.stringify(d));
       for (const [i, s] of Object.entries(sites)) fs.writeFileSync(path.join(dir, `site-${i}.site`), s);
@@ -379,25 +394,23 @@ for (const n of [1, 2, 3, 4, 5, 8]) {
       return { merge: m.status, site: s.status, complete, said: `${m.stdout}${m.stderr}`.split('\n').filter(l => /^NG/.test(l)).slice(0, 3).join(' / ') };
     };
     const red = r => r.merge === 1 && r.complete === false;
-    const whole = go();
-    ck('束を丸ごと: 8台がそろって通れば緑', whole.merge === 0 && whole.site === 0 && whole.complete === true, JSON.stringify(whole));
-    const gone = units.map(i => go((d, s) => { delete d[i]; delete s[i]; }));
-    ck('束を丸ごと: 8台のどれが起きなくても赤(1台ずつ8回)', gone.every(r => red(r) && r.site !== 0), JSON.stringify(gone.find(r => !red(r) || r.site === 0)));
-    const died = units.map(i => go(d => { delete d[i]; }));
-    ck('束を丸ごと: 照合表だけ残して途中で消えた台があれば赤(1台ずつ8回)', died.every(red), JSON.stringify(died.find(r => !red(r))));
-    const lost = units.map(i => go(d => { d[i].results.pop(); }));
-    ck('束を丸ごと: 担当の検査が1本回っていなければ赤(1台ずつ8回)', lost.every(red), JSON.stringify(lost.find(r => !red(r))));
-    ck('束を丸ごと: 担当の割り当てから1本抜けていれば赤', red(go(d => { d[7].shard.assigned.pop(); d[7].results.pop(); })));
-    ck('束を丸ごと: 同じ検査が2台に入っていれば赤', red(go(d => { const c = d[1].shard.assigned[0]; d[8].shard.assigned.push(c); d[8].results.push({ command: c, status: 'OK', sec: 1 }); })));
-    ck('束を丸ごと: 後ろの4台がまとめて来なければ赤(4台分だけ見て緑にしない)', red(go((d, s) => { for (const i of [5, 6, 7, 8]) { delete d[i]; delete s[i]; } })));
-    ck('束を丸ごと: 8台で分けたのに、後ろの4台が「休み」と言えば赤', red(go((d, s) => { for (const i of [5, 6, 7, 8]) { d[i] = { idle: { index: i, of: 4 } }; delete s[i]; } })));
-    const four = rc.shardPlan(planned, 4, fillTimes(planned, times), true);
-    ck('束を丸ごと: 台数の答えが台ごとに食い違えば赤', red(go(d => { d[1] = doc(1, 4, four); })));
-    const failOne = go(d => { d[8].results[0] = { ...d[8].results[0], status: 'NG', failLines: ['NG: わざと'] }; });
-    ck('束を丸ごと: 8台目の検査が1本落ちれば赤', failOne.merge === 1, JSON.stringify(failOne));
-    const rest = go((d, s) => { for (const i of units) { if (i <= 4) d[i] = doc(i, 4, four); else { d[i] = { idle: { index: i, of: 4 } }; delete s[i]; } } });
-    ck('ふつうの PR を丸ごと: 4台で回し、残り4台が休みの印を出せば緑', rest.merge === 0 && rest.site === 0 && rest.complete === true, JSON.stringify(rest));
-    ck('ふつうの PR を丸ごと: 休みの印が1つ来なければ赤', red(go((d, s) => { for (const i of units) { if (i <= 4) d[i] = doc(i, 4, four); else { d[i] = { idle: { index: i, of: 4 } }; delete s[i]; } } delete d[6]; })));
+    for (const n of plans.keys()) {
+      const whole = go(undefined, n);
+      ck(`${n}台の実行結果と${N - n}台の休みがそろえば緑`, whole.merge === 0 && whole.site === 0 && whole.complete === true, JSON.stringify(whole));
+      const gone = units.map(i => go((d, s) => { delete d[i]; delete s[i]; }, n));
+      ck(`${n}台: 実働・休みのどの1台が欠けても赤`, gone.every(r => red(r) && r.site !== 0), JSON.stringify(gone.find(r => !red(r) || r.site === 0)));
+      const died = units.slice(0, n).map(i => go(d => { delete d[i]; }, n));
+      ck(`${n}台: 照合表だけ残して途中で消えた台があれば赤`, died.every(red), JSON.stringify(died.find(r => !red(r))));
+      const lost = units.slice(0, n).map(i => go(d => { d[i].results.pop(); }, n));
+      ck(`${n}台: 担当の検査が1本回っていなければ赤`, lost.every(red), JSON.stringify(lost.find(r => !red(r))));
+      ck(`${n}台: 担当の割り当てから1本抜けていれば赤`, red(go(d => { d[n].shard.assigned.pop(); d[n].results.pop(); }, n)));
+      ck(`${n}台: 同じ検査が2台に入っていれば赤`, red(go(d => { const c = d[1].shard.assigned[0]; d[n].shard.assigned.push(c); d[n].results.push({ command: c, status: 'OK', sec: 1 }); }, n)));
+      const failOne = go(d => { d[n].results[0] = { ...d[n].results[0], status: 'NG', failLines: ['NG: わざと'] }; }, n);
+      ck(`${n}台目の検査が1本落ちれば赤`, failOne.merge === 1, JSON.stringify(failOne));
+    }
+    ck('後ろの台がまとめて来なければ赤(4台分だけ見て緑にしない)', red(go((d, s) => { for (const i of units.slice(4)) { delete d[i]; delete s[i]; } })));
+    ck('10台で分けたのに、後ろの6台が「休み」と言えば赤', red(go((d, s) => { for (const i of units.slice(4)) { d[i] = { idle: { index: i, of: 4 } }; delete s[i]; } })));
+    ck('台数の答えが台ごとに食い違えば赤', red(go(d => { d[1] = doc(1, 4); })));
     ck('配信物の照合は、台の数を渡さなければ止まる', spawnSync(process.execPath, [path.join(__dirname, 'site-shards.js'), tmp], { encoding: 'utf8' }).status !== 0);
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 }
