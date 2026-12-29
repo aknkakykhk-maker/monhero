@@ -96,17 +96,22 @@ const both = async (P, name) => {
   };
   const tour = async () => {
     const P = await open(browser, 0, DONE), rows = [], note = async (name, want) => { await P.page.waitForTimeout(350); const g = (await P.gate()).bus; rows.push([name, g, want === 'open' ? g > 0.001 : g < 1e-4]); };
-    const back = () => P.ev(() => { const b = [...document.querySelectorAll('button')].find((x) => x.getClientRects().length && /戻る|クエストへ|入口へ/.test(`${x.innerText} ${x.getAttribute('aria-label') || ''}`)); if (b) b.click(); return !!b; });
+    // 切り替えの絵が残る間のクリックは絵を閉じるだけで、元の画面へ戻らない。
+    const back = async () => {
+      await P.page.waitForSelector('[data-beat-quest-cut]', { state: 'hidden', timeout: 30000 });
+      return P.ev(() => { const b = [...document.querySelectorAll('button')].find((x) => x.getClientRects().length && /戻る|クエストへ|入口へ/.test(`${x.innerText} ${x.getAttribute('aria-label') || ''}`)); if (b) b.click(); return !!b; });
+    };
     const full = (await P.gate()).bus; await note('地図', 'open');
     if (await P.page.$('[data-beat-quest-map-gear]')) { await P.ev(() => document.querySelector('[data-beat-quest-map-gear]').click()); await note('装備', 'open'); await back(); await P.page.waitForTimeout(300); }
     await P.ev(() => window.mhBeatQuestPlayStory('bq_ch1_ep5_start')); await P.wait('[data-event-story]'); await note('お話', 'open');
     for (let i = 0; i < 20 && await P.page.$('[data-event-story]'); i++) { await P.ev(() => { const s = document.querySelector('[data-event-story]'); if (s) ([...s.querySelectorAll('button')].find((x) => /^スキップ/.test(x.innerText.trim())) || s).click(); }); await P.page.waitForTimeout(200); }
     await P.ev(() => beatQuestStoryBegin(5, 2, true)); await P.wait('[data-beat-quest-battle]'); await tough(P); await note('戦い', 'open');
     for (let i = 0; i < 60 && !await P.page.$('[data-rhythm-play-area]'); i++) { await P.ev(() => { document.querySelector('[data-beat-quest-coach] button')?.click(); (document.querySelector('[data-beat-quest-attack]:not([disabled])') || document.querySelector('[data-beat-quest-guard]'))?.click(); }); await P.page.waitForTimeout(200); }
-    await note('演奏', 'shut'); for (let i = 0; i < 160 && await P.page.$('[data-rhythm-play-area]'); i++) { await P.ev(() => document.querySelector('[data-beat-quest-play-gate-next]')?.click()); await P.page.waitForTimeout(150); }
-    await note('演奏から戻った技の場面', 'open'); await P.ev(() => BEAT_QUEST_STORE.update(() => ({ battle: null }))); await P.wait('[data-beat-quest-map]'); await note('戦いを閉じた地図', 'open');
+    await P.wait('[data-rhythm-play-area]'); await note('演奏', 'shut'); for (let i = 0; i < 160 && await P.page.$('[data-rhythm-play-area]'); i++) { await P.ev(() => document.querySelector('[data-beat-quest-play-gate-next]')?.click()); await P.page.waitForTimeout(150); }
+    await P.wait('[data-beat-quest-battle]'); await note('演奏から戻った技の場面', 'open'); await P.ev(() => BEAT_QUEST_STORE.update(() => ({ battle: null }))); await P.wait('[data-beat-quest-map]'); await note('戦いを閉じた地図', 'open');
     await back(); await P.wait('[data-rhythm-hub]'); await note('入口', 'open'); await back(); await P.wait('[data-rhythm-mode-hub]'); await note('モード選び', 'shut');
     await back(); await P.wait('main.mh-home-scene'); await note('HOME', 'open'); const home = rows[rows.length - 1][1], pct = await P.ev(() => Number(JSON.parse(localStorage.getItem('mh_se_volume')))) / 100, quest = pct ** 3; must(pct > 0.4 && rows.every((r) => r[2]) && Math.abs(home - pct ** 3) < 1e-3 && Math.abs(full - quest) < 1e-3 && rows.every((r) => r[0] === 'HOME' || r[1] < 1e-4 || Math.abs(r[1] - quest) < 1e-3), `画面を回る: ${rows.map((r) => `${r[2] ? '' : '★'}${r[0]} ${r[1].toFixed(3)}`).join(' / ')}(目盛り ${Math.round(pct * 100)})`); await P.close();
   };
-  try { await Promise.all([fast(), slow(), story(), tour()]); } catch (e) { bad++; console.log('NG: ' + String((e && e.message) || e).slice(0, 400)); } finally { await browser.close(); console.log(bad ? `NG ${bad}件` : 'すべて OK'); process.exit(bad ? 1 : 0); }
+  // 4画面を一斉に起動すると、混んだ台で演奏の画面切り替えと音の計測が重なる。演奏する組を分ける。
+  try { await Promise.all([fast(), story()]); await slow(); await tour(); } catch (e) { bad++; console.log('NG: ' + String((e && e.message) || e).slice(0, 400)); } finally { await browser.close(); console.log(bad ? `NG ${bad}件` : 'すべて OK'); process.exit(bad ? 1 : 0); }
 })();
