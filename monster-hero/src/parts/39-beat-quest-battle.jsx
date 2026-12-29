@@ -2169,7 +2169,7 @@ const BEAT_QUEST_GO_VERB = Object.freeze({ atk: '攻撃する', heal: '回復す
 const beatQuestGoVerb = (t) => BEAT_QUEST_GO_VERB[beatQuestActSort(t)] || '攻撃する';
 const BeatQuestGoButton = ({ verb, name = '', tap = 0, wait = false, ...rest }) => (
   <PlateButton {...rest} data-beat-quest-go={verb} className={`bqgo${tap ? ' pop' : ''}${wait ? ' wait' : ''}`}>
-    {name ? <small style={{ '--n': Math.max(6, Array.from(String(name)).reduce((n, ch) => n + (ch.charCodeAt(0) < 256 ? 0.6 : 1), 0.3)) }}>{name}</small> : null}<b>{verb}<i aria-hidden="true">▶</i></b>
+    {name ? <small style={{ '--n': Math.max(6, Array.from(String(name)).reduce((n, ch) => n + (ch.charCodeAt(0) < 256 ? 0.6 : 1), 0.3)) }}>{name}</small> : null}<b style={{ '--verb-len': verb.length }}>{verb}<i aria-hidden="true">▶</i></b>
   </PlateButton>
 );
 const BEAT_QUEST_ADVENTURE_SHEET_CSS = `
@@ -3275,7 +3275,13 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   // 周回の戦い(39-beat-quest-auto-ui.jsx)。演出のボタンは、どの戦いにも出す
   const lapUi = useBeatQuestLap({ b, st, ready: !sceneWant && !scene && !total && !charge, onMap: () => { beatQuestCarryStop(); void beatQuestTurnClose(); if (onLapMap) onLapMap(b.run.story); } });
   const knobs = <BeatQuestLapKnobs log={logKnob ? React.cloneElement(logKnob, null, '記録') : null} loop={lapUi.loop} onLoop={lapUi.toggle} />;
-  const autoKnob = (techId, no = false) => (lapUi.lap ? <button type="button" className="bqv-notes-btn bqq-auto" data-beat-quest-auto-one disabled={no || lapUi.busy} onClick={() => { void lapUi.one(techId); }}>オート</button> : null);
+  const autoOne = beatQuestAutoOneOn(b) && (lapUi.lap || !resting);
+  // 通常の予測幅はそのまま。オートの数字は実際の1手と同じ式で、保存や報酬の処理は通さない。
+  const autoKnob = (techId, no = false) => {
+    if (!autoOne) return null;
+    const [label, value] = !no && picked && picked.id === techId ? beatQuestAutoPreview(b, mem, picked) : [];
+    return <button type="button" className="bqv-notes-btn bqq-auto" data-beat-quest-auto-one disabled={no || !notesReady || lapUi.busy} onClick={() => { void lapUi.one(techId); }}>オート{label && <small>{label}<br />{value}</small>}</button>;
+  };
   const [lost, setLost] = React.useState(() => BEAT_QUEST_TURN_LOST.key), [saving, setSaving] = React.useState(false);
   React.useEffect(() => { const on = () => setLost(BEAT_QUEST_TURN_LOST.key); BEAT_QUEST_TURN_LOST.on = on; on(); return () => { if (BEAT_QUEST_TURN_LOST.on === on) BEAT_QUEST_TURN_LOST.on = null; }; }, []);
   const wideNow = useBeatQuestWideView(), lostHead = wideNow && !!lost && lost === sceneKey; // 横は高さに余りが無いので、知らせを見出しの行と入れ替える
@@ -3328,7 +3334,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
               <small className="ds">このターンは攻撃しません</small>
             </button>
           </div>
-          <div className={`bqv-options${lapUi.lap ? ' bqq-3' : ''}`}>
+          <div className={`bqv-options${autoOne ? ' bqq-3' : ''}`}>
             {(resting || picked) ? effectKnob({ mode: 'ally', t: picked, m: mem, pred }) : <button type="button" className="bqv-notes-btn" disabled>効果</button>}
             {resting ? <BeatQuestGoButton key={`r${goTap}`} verb="ガッツをためる" name={`+${BEAT_QUEST_GUTS_REST}`} tap={goTap} wait={notesReady} data-beat-quest-rest onClick={() => { if (scene) sceneDone(); /* 技の場面の間に、キーボードや読み上げで押した時 */ void beatQuestTurnRest(); }} />
               : picked && canUse(mem, picked) ? <BeatQuestGoButton key={`a${goTap}`} data-beat-quest-attack verb={beatQuestGoVerb(picked)} name={picked.name} tap={goTap} wait={notesReady} onClick={() => play(picked, false)} />

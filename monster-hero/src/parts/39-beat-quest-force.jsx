@@ -55,9 +55,11 @@ const beatQuestForceNeed = (() => {
 //   戦いで落ちた同じ種類の武器は数えない(お話で渡した印 arms.gifts を見る)
 //   arms … 武器の箱(BEAT_QUEST_STORE の arms)。もらった物は付けていなくても、その種類を持っていれば「持っている」(外して弱くなった分は、そのまま数字に出す)
 const beatQuestForceGot = (arms, no) => { const items = arms && Array.isArray(arms.items) ? arms.items : [], gifts = arms && Array.isArray(arms.gifts) ? arms.gifts : [], n = Math.max(1, Math.round(Number(no)) || 1); return beatQuestArmGiftsOf(n, 'before').every(([form]) => gifts.includes(beatQuestArmGiftId(n, form)) && items.some((w) => w && w.form === form)); };
+// 物語と同じ場所の周回は推奨を共通にする。修行も第1章の場所だけ、選んだLvで補正。
+const beatQuestStoryForce = (base, no, train = false) => no >= 3 && no <= (train ? 16 : 10) ? Math.round(base * (1 + (no - 2) * 0.002)) : base;
 // 戦いから、物語・修行の段の決め手 { ratio: 隊の総合力 ÷ 推奨, ch: 章, no: 話 } を出す。物語・修行でなければ null
 const beatQuestDanStory = (b, arms) => {
   const run = b && b.run; if (!run || !(run.story || run.train)) return null;
-  const members = Array.isArray(b.members) ? b.members : [], lv = Number(run.trainLv) || Number(run.story) || 1, need = beatQuestForceNeed(lv, members.length, beatQuestForceGot(arms, lv));
+  const members = Array.isArray(b.members) ? b.members : [], lv = Number(run.trainLv) || Number(run.story) || 1, need = beatQuestStoryForce(beatQuestForceNeed(lv, members.length, beatQuestForceGot(arms, lv)), run.train ? (run.ch === 1 ? lv : 0) : run.story, !!run.train);
   return { ratio: need > 0 && members.length ? beatQuestForceSum(members) / need : 1, ch: Number(run.ch) || 1, no: Number(run.story) || Number(run.trainLv) || 0, ...(beatQuestLessonFight(run) === 1 ? { tap: true } : {}) /* はじめての1戦目は、叩くだけの譜面 */ };
 };
