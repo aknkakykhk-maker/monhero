@@ -40,6 +40,14 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: '2026-12-29 22:53', type:'fix', group:'success', status:'new',
+    title: 'ごほうびのごはんで先に進めない不具合を直しました',
+    items: [
+      '大会で優勝したあと、ホームのメニューにごはんのボタンが隠れて、押せないことがありました。',
+      'ごはんをあげる前にゲームを閉じた人も、もう一度開くと、続きから選べます。',
+    ],
+  },
+  {
     date: '2026-12-28 22:16', seenAliases:['update-kumvw1'], type:'update', group:'other', status:'new', helpId:'casebook',
     title: 'モンヒロ事件簿の、あるエンディングの演出をよくしました',
     items: [
