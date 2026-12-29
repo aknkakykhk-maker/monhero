@@ -261,7 +261,7 @@
 | 179 | 週次学習 | claude/chart-generation-tool-enhancement-acoxmz | 3e7c9c7e2877aa066547a23e2912cbb929a9a60d | 2026-12-28 06:00 | 2026-12-28 06:12 | マージ済み | [#11246](https://github.com/aknkakykhk-maker/monhero/pull/11246) | PR を作った【自動: #11246 は main に入った】 |
 | r1226-399 | エイガくん | claude/novel-ed-20261228 | 3975c6eba3464ecf3bc3438f85817b5e50dfe15c | 2026-12-28 15:47 | 2026-12-28 16:14 | マージ済み | [#11272](https://github.com/aknkakykhk-maker/monhero/pull/11272) | PR #11272。CI 全部成功・ミハリくん66 OK・窓口 OK。マージ係へ渡した【自動: 先端が main に入っている】 |
 | handoff-novel-ed-1228 | エイガくん | claude/handoff-eiga-20261228 | 2b4f1179a046d125191df0d9bee6b378d1546de4 | 2026-12-28 17:58 | 2026-12-28 18:01 | 保留 | [#11275](https://github.com/aknkakykhk-maker/monhero/pull/11275) | PR #11275。資料だけ。CI 待ち・マージ係へ渡した |
-| r1226-427 | ワザくん | claude/bq-tech-fit-1229 | 078c6558016511d9132ae2af797ebd07c7ed9468 | 2026-12-29 14:20 | 2026-12-29 14:20 | 処理中 | 未作成 | PRを作る |
+| r1226-427 | ワザくん | claude/bq-tech-fit-1229 | 078c6558016511d9132ae2af797ebd07c7ed9468 | 2026-12-29 14:20 | 2026-12-29 14:22 | 処理中 | [#11293](https://github.com/aknkakykhk-maker/monhero/pull/11293) | PR作成・CI待ち |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
