@@ -149,7 +149,7 @@ const beatQuestTutorialIds = () => {
   return ids;
 };
 // 案内を全部見た事にする: ページの始めに1回だけ置く(検査の種の後に addInitScript で足す)。種の中に段の名前を書き写すと、段が増えた時に案内が出て、最初の1回の押しが「次へ」に使われる
-const beatQuestTutorialAllSeed = () => `(() => { try { if (sessionStorage.getItem('mh_check_bq_guide')) return; sessionStorage.setItem('mh_check_bq_guide', '1'); localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: ${JSON.stringify(beatQuestTutorialIds())} })); } catch (e) { /* 別の窓・空のページ */ } })()`;
+const beatQuestTutorialAllSeed = () => `(() => { try { if (sessionStorage.getItem('mh_check_bq_guide')) return; sessionStorage.setItem('mh_check_bq_guide', '1'); localStorage.setItem('mh_beat_quest_open_tutorial_v2', JSON.stringify({ v: 1, seen: ${JSON.stringify(beatQuestTutorialIds())} })); } catch (e) { /* 別の窓・空のページ */ } })()`;
 const ONE_TIME_NOTICE_SCRIPT = `(() => { try {
   const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
   put('mh_inherited_unique_level_compensation_v1', true);
@@ -159,7 +159,7 @@ const ONE_TIME_NOTICE_SCRIPT = `(() => { try {
   put('mh_day_reset_20261107_v1', true);
   if (localStorage.getItem('mh_quick_guide_seen_v1') === null) put('mh_quick_guide_seen_v1', { v: 1, seen: ${JSON.stringify(quickGuideIds())} });
   if (localStorage.getItem('mh_quick_nudge_v1') === null) put('mh_quick_nudge_v1', { v: 1, n: 3, day: '' });
-  if (localStorage.getItem('mh_beat_quest_tutorial_v2') === null) put('mh_beat_quest_tutorial_v2', { v: 1, seen: ${JSON.stringify(beatQuestTutorialIds())} });
+  if (localStorage.getItem('mh_beat_quest_open_tutorial_v2') === null) put('mh_beat_quest_open_tutorial_v2', { v: 1, seen: ${JSON.stringify(beatQuestTutorialIds())} });
   if (localStorage.getItem('mh_card_auto_intro_seen_v1') === null) put('mh_card_auto_intro_seen_v1', true);
   // ビートクエストのオープニング(39-beat-quest-starter.jsx・12/17)は検査では飛ばす(保存を持たないので印でなく窓の旗。見るのは beat-quest-opening-check.js)
   window.__mhBeatQuestSkipOpening = true;

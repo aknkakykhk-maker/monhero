@@ -9,7 +9,7 @@
 const http = require('http'), path = require('path'), fs = require('fs');
 const seeds = require('../boot/quiet-boot-seed');
 const ROOT = path.resolve(__dirname, '..', '..'), PORT = Number(process.env.PORT) || 8979, W = Number(process.env.SHOT_W) || 390, H = Number(process.env.SHOT_H) || 844, SHOT_DIR = process.env.SHOT_DIR || '';
-const KEY = 'mh_beat_quest_resume_v1';
+const KEY = 'mh_beat_quest_open_resume_v1';
 let failed = 0; const check = (name, ok, d = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${d ? ` — ${d}` : ''}`); if (!ok) failed++; };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg' };
 const serve = () => new Promise((r) => { const s = http.createServer((q, res) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; } res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(PORT, () => r(s)); });

@@ -27,7 +27,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       put('mh_inherited_unique_level_compensation_v1', true); put('mh_inherited_unique_level_compensation_pending_v1', false); put('mh_first_battle_done_v1', true); put('mh_rhythm_tutorial_seen_v1', true); put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true); });
     for (const s of ['eventStorySeed', 'updateNoticeSeed', 'loginBonusDoneSeed', 'oneTimeNoticeSeed']) await page.addInitScript(seeds[s]());
     // 静かに開くための種は、案内を全部「見た」にする。ここでは案内を見るので、初めの1回だけ空に戻す
-    await page.addInitScript(() => { if (!sessionStorage.getItem('mh_check_seeded')) localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: [] })); sessionStorage.setItem('mh_check_seeded', '1'); });
+    await page.addInitScript(() => { if (!sessionStorage.getItem('mh_check_seeded')) localStorage.setItem('mh_beat_quest_open_tutorial_v2', JSON.stringify({ v: 1, seen: [] })); sessionStorage.setItem('mh_check_seeded', '1'); });
     await page.route(/\/Tone\.js$/, (r) => r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(path.join(ROOT, 'tools', 'node_modules', 'tone', 'build', 'Tone.js')) })); // 効果音の再生器は、手元の同じ版を返す
     await page.addInitScript(audioTapInit);
     await page.goto(url, { waitUntil: 'domcontentloaded' });

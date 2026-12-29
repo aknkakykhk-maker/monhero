@@ -88,8 +88,8 @@ const STORY_BG_BQ3_STOREHOUSE = "images/story-bg/bq3_bg_storehouse.jpg?v=307b1dd
 // ビートクエスト体験版の告知ポスター(2026-12-15 チャッピー作の絵の下の帯に「12月15日 15時 公開」を入れた物。原本 tools/art-sources/beat-quest-trial/received/)。
 //   告知のお話「広場の掲示板」の一枚絵(still:'bq_trial_notice')。一枚絵は横 2:1 なので横長(1000×500)、縦の画面は正方形(880×880・_tate)を幅いっぱいに出す。
 //   正方形は更新情報の絵と同じファイルを指す(写しは作らない)
-const STORY_STILL_BQ_TRIAL_NOTICE = "images/events/beat-quest-trial-notice-wide.jpg?v=eb2d0a696aa5";
-const STORY_STILL_BQ_TRIAL_NOTICE_TATE = "images/events/beat-quest-trial-notice.jpg?v=bb9c3443899e";
+const STORY_STILL_BQ_TRIAL_NOTICE = "images/events/beat-quest-trial-open-wide.jpg?v=b789fb327b8e";
+const STORY_STILL_BQ_TRIAL_NOTICE_TATE = "images/events/beat-quest-trial-open.jpg?v=88ad3ba890f7";
 // 第0章の背景。台本は既存の章と同じく場所の名前だけを使う。
 const STORY_BG_BQ0_TOWN_MORNING = "images/story-bg/bq0_town_morning.jpg?v=81f7a20f0747";
 const STORY_BG_BQ0_BELL_TOWER = "images/story-bg/bq0_bell_tower.jpg?v=caa93bad152f";

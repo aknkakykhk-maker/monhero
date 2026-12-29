@@ -61,7 +61,7 @@ const questAs = (release, trial) => flag(flag(quest, 'BEAT_QUEST_RELEASE', relea
 
   // ⑥ 引き継ぐ物の保存キー。名前が変わると、本番で持ち物が消えて見える
   const every = fs.readdirSync(path.join(ROOT, 'monster-hero/src/parts')).filter((f) => /beat-quest|rhythm-(quest|dungeon)|beat-gear/.test(f)).map((f) => read('monster-hero/src/parts/' + f)).join('\n');
-  await ok('本番へ引き継ぐ物の保存キーの名前が今のまま(資料にも書いてある)', () => { const doc = read('docs/spec/BEAT_QUEST_TRIAL.md'); for (const k of ['mh_beat_quest_weapons_v3', 'mh_beat_quest_farm_v1', 'mh_beat_quest_combo_v1']) { assert(every.includes(`'${k}'`), k); assert(doc.includes(k), '資料に無い ' + k); } const bag = [...new Set(every.match(/mh_beat_quest_(?:open_)?bag_(?:[a-z_]+_)?v2/g) || [])]; assert(bag.length >= 1, '装備の袋'); for (const k of bag) assert(doc.includes(k), '資料に無い ' + k); });
+  await ok('本番へ引き継ぐ物の保存キーの名前が今のまま(資料にも書いてある)', () => { const doc = read('docs/spec/BEAT_QUEST_TRIAL.md'); for (const k of ['mh_beat_quest_open_weapons_v3', 'mh_beat_quest_open_farm_v1', 'mh_beat_quest_open_combo_v1']) { assert(every.includes(`'${k}'`), k); assert(doc.includes(k), '資料に無い ' + k); } const bag = [...new Set(every.match(/mh_beat_quest_(?:open_)?bag_(?:[a-z_]+_)?v2/g) || [])]; assert(bag.length >= 1, '装備の袋'); for (const k of bag) assert(doc.includes(k), '資料に無い ' + k); });
   await ok('体験版の間は、体験版だけの保存キーを作らない', () => assert(!/mh_beat_quest_trial/.test(every)));
   // ⑦ 引き継ぎの文は1つ。ヘルプと更新履歴も同じ文
   await ok('引き継ぎの文が、画面・ヘルプ・更新履歴で同じ', () => { const e = vm.runInNewContext(cut(quest, 'const BEAT_QUEST_TRIAL_END', ';\n').replace('const BEAT_QUEST_TRIAL_END =', '') ); assert(e.carry); for (const f of ['help', 'changelog']) assert(read(`monster-hero/data/${f}.js`).includes(e.carry), f); });

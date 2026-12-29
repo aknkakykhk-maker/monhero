@@ -4,7 +4,7 @@
 //   見る印(mh_beat_quest_preview_proto)の端末だけ。印が無い端末は今の2枚のまま(12/14 4時のダンジョン v2 の見え方は変えない)
 // ・ビートクエストの画面(BeatQuestScreen): 3体のパーティ・今週のボス・難易度・始める・前の戦いの結果
 // ・演奏の上の絵(BeatQuestPlayFx): ボスの絵はレーンの奥(ノーツの下の層)、パーティ・字幕・倍率は判定線の下。ノーツと判定の上には札を重ねない
-// 保存は新しいキー2つ(mh_beat_quest_party_v2・mh_beat_quest_best_v2)だけ。今の自己ベスト・全国ランキング・バトルのマスモンには書かない
+// 保存は新しいキー2つ(mh_beat_quest_open_party_v2・mh_beat_quest_open_best_v2)だけ。今の自己ベスト・全国ランキング・バトルのマスモンには書かない
 // 2026-12-12 ランキングの直し(指摘3・9): ランキング用の記録を新しいキー mh_beat_quest_rank_v1 に分けた(BEAT_QUEST_RANK_KEY)
 
 // 公開の印(BEAT_QUEST_RELEASE・39-beat-quest.jsx)か、デバッグの見る印を入れた端末だけ開く
@@ -15,7 +15,7 @@ const beatQuestOpen = () => BEAT_QUEST_RELEASE === true || beatQuestPreviewOn();
 //   (2026-12-13 総点検 AUDIT.md #1・窓口の判断「社長が装備・図鑑・鍛冶場・覚醒にたどり着けない」)。鍵の無い端末は今のまま
 const beatQuestNoGear = () => (typeof BEAT_QUEST_TRIAL_NO_GEAR !== 'undefined' && BEAT_QUEST_TRIAL_NO_GEAR) && !beatQuestPreviewOn();
 
-// ── ランキング用の記録(2026-12-12 指摘3・9・設計 PLAN C-5)。ふつうの遠征の記録(mh_beat_quest_best_v2)とは別の新しいキー ──
+// ── ランキング用の記録(2026-12-12 指摘3・9・設計 PLAN C-5)。ふつうの遠征の記録(mh_beat_quest_open_best_v2)とは別の新しいキー ──
 // 段・今週のボス・週は遠征を始めたときに固定し(run.cond)、終わりに照合する
 // 形 { week, bossId, best(その週・決まった段の最大), sent(送れたと分かっている最大), party:[種族×3] }。best > sent は「まだ送れていない」
 const BEAT_QUEST_RANK_KEY = 'mh_beat_quest_rank_v1';
@@ -42,15 +42,15 @@ const beatQuestRankCondOk = (cond, battle) => {
 };
 // ── 保存の確定(複数のキーを1つの印でまとめて確定する・2026-12-12) ──
 // 分解(装備が減る + かけらが増える)のように2つ以上のキーを書く更新は、途中で止まると片方だけ残る。
-//   先に「これから書く中身」を印 mh_beat_quest_tx_v2(新しいキー)へ書き、全部書けたら印を消す。
+//   先に「これから書く中身」を印 mh_beat_quest_open_tx_v2(新しいキー)へ書き、全部書けたら印を消す。
 //   途中で書けなければ、書いた分を前の値へ戻して false(何も変わらない)。途中でアプリが落ちたら、次に読む時に印から書き切る。
 //   既存のキーの名前・形は変えない。印の中身は、書くはずだった値そのまま(読む時はいつもの正規化を通る)
 //   装備の袋も書く更新は、印に袋の行き先 bag も入れる(v:2。品と素材は長いので、見分ける短い印 mark だけ)。書く順は 印 → 袋 → ほかの記録 → 印を消す。戻す順は ほかの記録 → 袋。
 //   この順なので、袋が行き先と違う間は、ほかの記録もまだ書いていない(次に読む時は印だけ捨てる)。袋が行き先と同じなら最後まで書く
 //   ビートクエストの「減らして増やす」「1回だけ受け取る」は、全部ここを通す(見張り: tools/mode/beat-quest-commit-check.js)
-const BEAT_QUEST_TX_KEY = 'mh_beat_quest_tx_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
+const BEAT_QUEST_TX_KEY = 'mh_beat_quest_open_tx_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
 // 装備の4つ(gear・loadout・codex・mats)はここに無い: 専用の袋 BEAT_QUEST_GEAR_BAG だけへ書く(前のキー mh_beat_quest_gear_v1 などへは書かない・12/17)
-const BEAT_QUEST_TRAIN_DAILY_KEY = 'mh_beat_quest_train_daily_v1';
+const BEAT_QUEST_TRAIN_DAILY_KEY = 'mh_beat_quest_open_train_daily_v1';
 const BEAT_QUEST_TRAIN_DAILY_MAX = 5;
 const beatQuestTrainDayKey = (now) => rhythmBuddyDayKey(now);
 const beatQuestTrainDailyOf = (raw) => {
@@ -68,8 +68,8 @@ const beatQuestTrainDailySpend = (raw, now = Date.now()) => {
   const rec = beatQuestTrainDailyOf(raw), today = beatQuestTrainDayKey(now);
   return { day: rec && rec.day > today ? rec.day : today, used: BEAT_QUEST_TRAIN_DAILY_MAX - left + 1 };
 };
-const BEAT_QUEST_TAVERN_KEY = 'mh_beat_quest_tavern_v2';
-const BEAT_QUEST_STORY_KEY = 'mh_beat_quest_story_v2'; // 物語の進み具合。体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
+const BEAT_QUEST_TAVERN_KEY = 'mh_beat_quest_open_tavern_v2';
+const BEAT_QUEST_STORY_KEY = 'mh_beat_quest_open_story_v2'; // 物語の進み具合。体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
 const BEAT_QUEST_SAVE_KEYS = Object.freeze({ storyEquipRaw: BEAT_QUEST_STORY_EQUIP_KEY, trainDaily: BEAT_QUEST_TRAIN_DAILY_KEY, tavern: BEAT_QUEST_TAVERN_KEY, starter: BEAT_QUEST_STARTER_KEY, party: BEAT_QUEST_PARTY_KEY, best: BEAT_QUEST_BEST_KEY, rank: BEAT_QUEST_RANK_KEY, ui: BEAT_QUEST_UI_KEY, weekly: BEAT_QUEST_WEEKLY_KEY, weapons: BEAT_QUEST_WEAPONS_KEY, wield: BEAT_QUEST_WIELD_KEY, wsub: BEAT_QUEST_WIELD_SUB_KEY, arms: BEAT_QUEST_ARMS_KEY, armWield: BEAT_QUEST_ARM_WIELD_KEY, combo: BEAT_QUEST_COMBO_KEY, farm: BEAT_QUEST_FARM_KEY, story: BEAT_QUEST_STORY_KEY });
 // io … { get(key, 既定), set(key, 値) → 書けなければ false }。投げても「書けなかった」と読む
 const beatQuestSaveOne = async (io, k, v) => { try { return (await io.set(k, v)) !== false; } catch (_) { return false; } };
@@ -152,7 +152,7 @@ const beatQuestSaveReplay = async (io) => {
 };
 
 // 酒場の入れ替えだけの「元へ戻す」控え。既存の遠征・点・装備袋の印とは分ける。
-const BEAT_QUEST_TAVERN_TX_KEY = 'mh_beat_quest_tavern_tx_v2';
+const BEAT_QUEST_TAVERN_TX_KEY = 'mh_beat_quest_open_tavern_tx_v2';
 const BEAT_QUEST_TAVERN_TX_FIELDS = Object.freeze(['tavern', 'party', 'wield', 'wsub']);
 const beatQuestTavernTxKeys = () => BEAT_QUEST_TAVERN_TX_FIELDS.map(f => BEAT_QUEST_SAVE_KEYS[f]);
 // 欠けていて直しながら読む時・使えずに作り直す時は、元の中身を控えに写す(足すだけ・最初の1つだけ)。writes … [[キー, 読めた値, そのまま使えるか]]
@@ -257,7 +257,7 @@ const beatQuestTavernSave = async (io, writes, raw) => {
   } catch (_) { return 'pending'; }
 };
 
-// 防具の段の控え(mh_beat_quest_bag_armor_v2)が読めない時の知らせ(ビートクエストの装備の画面と結果の画面)
+// 防具の段の控え(mh_beat_quest_open_bag_armor_v2)が読めない時の知らせ(ビートクエストの装備の画面と結果の画面)
 const BEAT_QUEST_ARMOR_BROKEN_NOTE = '防具の記録が読めませんでした。ほかの記録は守られています。';
 // 入口(RhythmBeatHubScreen)から開くときの行き先: 'map' … 物語の地図を開いた状態 / 'boss' … 今週のボス(クエストの画面のまま)。開いたら消す
 const BEAT_QUEST_OPEN_AT = { v: '' };
@@ -581,7 +581,7 @@ const beatQuestTurnBegin = (tier, ch = 1) => BEAT_QUEST_STORE.update((s) => {
   const now = Date.now();
   const boss = beatQuestTurnWeeklyBoss(beatQuestWeekKey(now));
   const battle = beatQuestRunStart({ party: beatQuestFieldParty(s.party, s.starter), boss, tier, seed: (now ^ Math.floor(Math.random() * 1e9)) >>> 0, equip: beatQuestEquipOf(s) });
-  // 今週の記録(mh_beat_quest_best_v2 の wins・始めた週)がまだ 0 勝なら、この遠征のボスの武器はエピック以上(設計 §4・新しいキーは使わない)
+  // 今週の記録(mh_beat_quest_open_best_v2 の wins・始めた週)がまだ 0 勝なら、この遠征のボスの武器はエピック以上(設計 §4・新しいキーは使わない)
   const weekFirst = beatQuestNormalizeBest(s.best, beatQuestWeekKey(now)).wins === 0;
   if (battle.run) battle.run = { ...battle.run, cond: beatQuestRankCond(tier, boss, now) };
   if (battle.run) battle.run.ch = Math.max(1, Math.floor(Number(ch)) || 1);
@@ -935,7 +935,7 @@ const beatQuestTurnAfter = () => {
 // ── 物語(体験版・2026-12-12 r1212-002 社長の決め A): 物語の札 → 話の一覧 → 題の札 → 始まり → その話の山場の敵との遠征 → 勝つと終わり → 次の話が開く ──
 // 台本は data/assistants.js の BEAT_QUEST_STORY_CH1(台本の正本は docs/progress/beat-quest-story-2026-12-11/ch1-script.md)。
 // 今週のボスの遠征・今週の最大ダメージ・ランキングには触れない(物語の遠征は別に数える)。
-// 進み具合は新しいキー mh_beat_quest_story_v2 { v:1, started:[始まりを見た話の番号], cleared:[山場に勝った話の番号] }。壊れていれば空から(既存のキーは触らない)
+// 進み具合は新しいキー mh_beat_quest_open_story_v2 { v:1, started:[始まりを見た話の番号], cleared:[山場に勝った話の番号] }。壊れていれば空から(既存のキーは触らない)
 //   話の番号は章をまたいだ通し番号(第1章 1〜10・第2章 11〜20 = 第2章の第1〜10話。2026-12-13 第2章を足したとき。キーも形も変えず番号を足すだけ)
 // 話ごとの山場の敵(実装済みのマスモンか、ビートクエストだけの敵)。強さは話の番号で上がる(第1話 0.45倍 → 第10話 約0.95倍 / 今週のボスの体力 1250・攻撃 1.0 を1とする)
 //   第1章の第3話〜第10話は hp・atk を行に持つ(体験版 GAPS #4・窓口の判断 12/15): 推奨Lv・成績50% で勝つ割合が約半分・成績60% でほぼ勝てる体力にし、
@@ -1402,7 +1402,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
   if (previous) { const due = starter ? beatQuestStarterJoinFor(starter, no) : []; return starter && (!due.length || await beatQuestStarterJoinSave(due).catch(() => false)) ? go(beatQuestStoryCanSkip(p, no, BEAT_QUEST_STORE.get().starter)) : false; }
   if (skip) return beatQuestStoryCanSkip(p, no, starter) ? go(true) : false;
   const started = () => { beatQuestCutHold(); void beatQuestStoryMark('started', no).catch(() => null).then(() => go(false)); };
-  // 第1話で相棒を選んでいなければ(mh_beat_quest_starter_v2 が無い)、始まりの途中で選ぶ(最初の相棒 12/14)。
+  // 第1話で相棒を選んでいなければ(mh_beat_quest_open_starter_v2 が無い)、始まりの途中で選ぶ(最初の相棒 12/14)。
   //   前半(選ぶ行まで)→ 選ぶ画面 → 相棒と隊を書く → 後半 → 戦い。
   //   書けなかった時は後半と戦いへ進まず、選ぶ画面に戻す(別の隊で戦わせない・12/17 全員1から)。「やめる」で閉じれば次に第1話を始めた時にもう一度選ぶ
   if (no === 1 && !starter) {
@@ -1511,7 +1511,7 @@ const BeatQuestOptionsButton = ({ onOpen }) => {
 // 地図の修行場で、その土地の主と1戦。物語の会話や手下戦は入れない。
 //   経験値は選んだLvに応じて調整。落とし物は旧修行の3回分を1画面にまとめる。
 //   今週の最大ダメージ・ランキング・覚醒の魂には数えない。
-//   開くのは after の話の山場に勝ったら(物語の進み具合 mh_beat_quest_story_v2 を読むだけ・その進行データはそのまま)。全会場で1日5回まで
+//   開くのは after の話の山場に勝ったら(物語の進み具合 mh_beat_quest_open_story_v2 を読むだけ・その進行データはそのまま)。全会場で1日5回まで
 //   ahead … 選べる上限が、終えた話のいくつ先までか(社長 12/28 r1226-332・339「2つ先まで」)。話を進めるほど上限が伸び、hi で止まる。書いていない場所は、開いた時から hi まで選べる
 //   foes … 手下の顔ぶれ(最後の1体が、その土地の主の種族)。lv … 旧3連戦の基準。現在の主の強さは選んだ Lv で決まる(beatQuestTrainLord)
 const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
@@ -1964,7 +1964,7 @@ const BeatQuestMapRoad = ({ map, wide, harbor }) => {
 };
 // 地図の画面(クエストの画面の中で開く)。tier … クエストの画面で選んでいる段
 // 最初の修行の遊び方は専用の印に1回だけ記録する。既存の物語・案内の保存は変えない。
-const BEAT_QUEST_TRAIN_INTRO_KEY = 'mh_beat_quest_train_intro_v1';
+const BEAT_QUEST_TRAIN_INTRO_KEY = 'mh_beat_quest_open_train_intro_v1';
 let beatQuestTrainIntroSeen = false;
 const BEAT_QUEST_UNLOCK_SCENE_CSS = `
 .mh-msheet[data-bq-unlock-scene]{container-type:inline-size;container-name:bq-unlock}
@@ -3156,7 +3156,7 @@ const BeatQuestBodyImage = ({ sp, className, src, style, baked = false, mirrored
 // ── 戦いの場面の変身前の姿(2026-12-20 社長「バトル中は変身前の姿で、攻撃するときだけ変身して攻撃する」・本編は #10355) ──
 // 変身前の姿がある子(フロリエル)は、戦いの場面で待機中は変身前・攻撃の間だけ変身後(立ち絵)。ほかの子は今までどおり。
 // 変身前の色: 色の配列に付けてある変身前の色(getMasuColors の写し)→ 本編から連れてきた子(from)は本編の育てた子の変身前の色。
-//   ビートクエストの保存(mh_beat_quest_party_v2)には変身前の色を持たないので、本編の保存を読むだけ(書かない)。
+//   ビートクエストの保存(mh_beat_quest_open_party_v2)には変身前の色を持たないので、本編の保存を読むだけ(書かない)。
 //   ビートクエストで生まれた子の変身前は染めていない姿(ビートクエストの染めの窓は変身後の色だけ)
 const beatQuestBeforeSrc = (sp) => (typeof monsterHasBeforeForm === 'function' && monsterHasBeforeForm(sp) && typeof monsterBeforeArtUrl === 'function' ? monsterBeforeArtUrl(sp) : '');
 const BEAT_QUEST_BEFORE_COLORS_TTL = 30000;

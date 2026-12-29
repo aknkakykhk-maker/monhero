@@ -2,11 +2,11 @@
 // 第1話の始まりの途中で、武器を持てる31体から相棒を1体選ぶ。第3話と第5話で物語の仲間が1体ずつ入り、3体そろう(r1226-347)。
 //   仲間は中庭にいたライガー(水)・スエゾー(風)・モッチー(火)から、相棒と同じ属性の子を外し、この並びで先から2体
 //   3体そろうまでは、戦いに出るのは入った子だけ・敵の体力と攻撃を人数で下げる(1体 ×0.45・2体 ×0.7)・隊の入れ替えは閉じる
-// 保存は新しいキー mh_beat_quest_starter_v2 { v:1, pick, joined:[入った仲間] }(今のキーの形は変えない)。
+// 保存は新しいキー mh_beat_quest_open_starter_v2 { v:1, pick, joined:[入った仲間] }(今のキーの形は変えない)。
 //   キーが無い端末は、だれでも第1話の相棒選びから(窓口の判断 12/14・公開の印の中なので遊ぶのは社長だけ)
 //   下書き: docs/progress/beat-quest-starter-2026-12-15/DRAFT.md
 // このファイルは 39-beat-quest.jsx より先に読まれるので、上の段でほかのファイルの定数を使わない(関数の中だけで使う)
-const BEAT_QUEST_STARTER_KEY = 'mh_beat_quest_starter_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
+const BEAT_QUEST_STARTER_KEY = 'mh_beat_quest_open_starter_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
 const BEAT_QUEST_STARTER_MATES = Object.freeze(['Tiger', 'Suezo', 'Mocchi']);
 // 選ぶ画面の1行の特徴(体験版の3体・点検 N8)。Lv1 のライフ・攻撃・素早さ・防御の並びと食い違わない事を beat-quest-starter-check.js が見る
 const BEAT_QUEST_STARTER_TRAIT = Object.freeze({ Mocchi: 'ライフと防御が高く、倒れにくい', Tiger: '攻撃が強く、最も速い', Suezo: '攻撃と防御のつり合いがよい' });
@@ -398,17 +398,17 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && typeof s
 //   ダンジョン・無限回廊・ほかの遊びのキー。自動では消さない(押した時だけ)
 //   12/17 体験版の再開で、今読んでいるキー(_v2 と専用の装備の袋)だけを消す形にした。前の _v1 は読んでいないので消さない(BEAT_QUEST_FRESH_NOTE)
 const BEAT_QUEST_RESET_KEYS = Object.freeze([
-  'mh_beat_quest_party_v2', 'mh_beat_quest_best_v2', 'mh_beat_quest_story_v2', 'mh_beat_quest_tutorial_v2', 'mh_beat_quest_starter_v2',
-  'mh_beat_quest_weapons_v2', 'mh_beat_quest_wield_v2', 'mh_beat_quest_wield_sub_v2',
-  'mh_beat_quest_weapons_v3', 'mh_beat_quest_wield_v3', 'mh_beat_quest_combo_v1', // 武器と技の作り直し・合体技の覚え書き(12/24・39-beat-quest-arm.jsx・39-beat-quest-combo.jsx)
-  'mh_beat_quest_tech_rate_v1', // 技ごとの、いつもの成績の覚え書き(r1226-342・39-beat-quest-predict-ui.jsx)
-  'mh_beat_quest_guide_v1', // 案内をやめた印(12/27・39-beat-quest-guide.jsx)
-  'mh_beat_quest_resume_v1', // 途中で閉じた話の続き(12/27・39-beat-quest-resume.jsx)
-  'mh_beat_quest_farm_v1', // 周回で拾ったかけらなど(12/24・39-beat-quest-farm.jsx)
-  'mh_beat_quest_story_equip_v1', // 物語・修行だけの新しい付け方(旧版の装備4件は引き続き残す)
-  'mh_beat_quest_bag_v2', 'mh_beat_quest_bag_loadout_v2', 'mh_beat_quest_bag_book_v2', 'mh_beat_quest_bag_armor_v2',
-  'mh_beat_quest_ui_v2', 'mh_beat_quest_weekly_v2', 'mh_beat_quest_tx_v2',
-  'mh_beat_quest_tavern_v2', 'mh_beat_quest_tavern_tx_v2', // 酒場の名簿と入れ替えの途中の印(本編で育てた子の保存は消さない)
+  'mh_beat_quest_open_party_v2', 'mh_beat_quest_open_best_v2', 'mh_beat_quest_open_story_v2', 'mh_beat_quest_open_tutorial_v2', 'mh_beat_quest_open_starter_v2',
+  'mh_beat_quest_open_weapons_v2', 'mh_beat_quest_open_wield_v2', 'mh_beat_quest_open_wield_sub_v2',
+  'mh_beat_quest_open_weapons_v3', 'mh_beat_quest_open_wield_v3', 'mh_beat_quest_open_combo_v1', // 武器と技の作り直し・合体技の覚え書き(12/24・39-beat-quest-arm.jsx・39-beat-quest-combo.jsx)
+  'mh_beat_quest_open_tech_rate_v1', // 技ごとの、いつもの成績の覚え書き(r1226-342・39-beat-quest-predict-ui.jsx)
+  'mh_beat_quest_open_guide_v1', // 案内をやめた印(12/27・39-beat-quest-guide.jsx)
+  'mh_beat_quest_open_resume_v1', // 途中で閉じた話の続き(12/27・39-beat-quest-resume.jsx)
+  'mh_beat_quest_open_farm_v1', // 周回で拾ったかけらなど(12/24・39-beat-quest-farm.jsx)
+  'mh_beat_quest_open_story_equip_v1', // 物語・修行だけの新しい付け方(旧版の装備4件は引き続き残す)
+  'mh_beat_quest_open_bag_v2', 'mh_beat_quest_open_bag_loadout_v2', 'mh_beat_quest_open_bag_book_v2', 'mh_beat_quest_open_bag_armor_v2',
+  'mh_beat_quest_open_ui_v2', 'mh_beat_quest_open_weekly_v2', 'mh_beat_quest_open_tx_v2',
+  'mh_beat_quest_open_tavern_v2', 'mh_beat_quest_open_tavern_tx_v2', // 酒場の名簿と入れ替えの途中の印(本編で育てた子の保存は消さない)
 ]);
 const beatQuestResetSave = async () => {
   let ok = true;

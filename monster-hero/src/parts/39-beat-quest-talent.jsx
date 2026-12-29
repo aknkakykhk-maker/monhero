@@ -111,7 +111,7 @@ const BEAT_QUEST_ARM_INSC = Object.freeze({
 });
 const BEAT_QUEST_ARM_INSC_MAX = 2; // 武器1本の枠
 
-// ── 能力の保存: mh_beat_quest_farm_v1 の perks { 隊員の鍵: { 節目のLv: 能力のid } }。固有アビリティは、どのモンスターも own ──
+// ── 能力の保存: mh_beat_quest_open_farm_v1 の perks { 隊員の鍵: { 節目のLv: 能力のid } }。固有アビリティは、どのモンスターも own ──
 //   形が違う物・知らない id・並ばない id・Lv が足りない節目は、使わずに残す。書く時は選んだ1つだけを差し替える
 const beatQuestPerkBox = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const beatQuestPerksOf = (farm) => { const p = farm && farm.raw && farm.raw.perks; return beatQuestPerkBox(p) ? p : {}; };
