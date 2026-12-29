@@ -40,7 +40,18 @@ const INIT = () => {
         const top = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return { w: Math.round(r.width), h: Math.round(r.height), inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, top: !!top && b.contains(top), hit, dir: b.getAttribute('data-orientation') }; }, [root, near]);
       const good = (v) => !!v && v.w >= 44 && v.h >= 44 && v.inside && v.top && !v.hit.length;
       const a = await look(), k0 = await ev(keep); check(`${size} ${say}: 横向きボタンが見えて押せる`, good(a), JSON.stringify(a)); await shot(`${say}-1`); if (!a) return;
-      const press = async () => { await page.locator(`${root} [data-rhythm-orientation-toggle]`).first().tap(); await wait(700); await ev(() => document.querySelector('[data-rhythm-orientation-note]')?.click()); await wait(300); };
+      const press = async () => {
+        const toggle = page.locator(`${root} [data-rhythm-orientation-toggle]`).first();
+        const before = await toggle.getAttribute('data-orientation');
+        await toggle.tap();
+        // 本体の回転待ちだけで最大900ms。その後で表示を回す場合も、向きが変わってから案内を閉じる。
+        await page.waitForFunction(({ root, before }) => {
+          const button = document.querySelector(`${root} [data-rhythm-orientation-toggle]`);
+          return button && !button.disabled && button.getAttribute('data-orientation') !== before;
+        }, { root, before }, { timeout: 10000 });
+        await ev(() => document.querySelector('[data-rhythm-orientation-note]')?.click());
+        await wait(300);
+      };
       await press(); const b = await look(), k1 = await ev(keep); await shot(`${say}-2`);
       check(`${size} ${say}: 回った画面でも見えて押せる`, good(b) && b.dir !== a.dir, JSON.stringify(b)); check(`${size} ${say}: 回しても続きのまま`, k0 === k1 && !!k0, `${k0} → ${k1}`);
       await press(); const c = await look(); check(`${size} ${say}: もう一度押すと元の向き・続きのまま`, good(c) && c.dir === a.dir && await ev(keep) === k0, JSON.stringify(c));
