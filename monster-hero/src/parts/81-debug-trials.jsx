@@ -125,46 +125,61 @@ function ScreenHeightPanel() {
     </div>, document.body)}</>;
 }
 
-// onChange … 入/切を押したあとに呼ぶ(本体の画面が同じキーを覚えている state を読み直すため)
-// bare … デバッグメニューのまとまり(DebugMenuGroup)の中に置くとき。見出しと枠はまとまりの側が持つので出さない
-function DebugTrialsPanel({ onChange, bare = false }) {
-  const [, setTick] = useState(0);
-  const seen = debugTrialsSeen();
-  const list = debugTrialsOrdered(seen);
-  if (!list.length) return null;
-  const toggle = (trial, on) => { debugTrialWrite(trial, on); debugTrialsMarkSeen(trial.id); setTick((n) => n + 1); try { if (onChange) onChange(trial, on); } catch (e) {} };
-  return (
-    <section data-debug-trials className={bare ? '' : 'rounded-2xl border-2 border-lime-400/60 bg-lime-950/30 p-3'}>
-      {!bare && <h3 className="text-[12px] font-black text-lime-200">🧪 確認待ちの試作<small className="ml-1 text-[9px] font-bold text-lime-100/70">({list.length})</small></h3>}
-      <p className="mt-0.5 text-[9px] font-bold leading-relaxed text-lime-100/75">iPhone で確かめてほしい試作です。「入」にして遊び、気になる所があれば「切」で元に戻せます。新しいものほど上に出ます。</p>
-      <ScreenHeightPanel/>
-      {typeof MsxBoutPerfPanel === 'function' && <MsxBoutPerfPanel/>}
-      <div className="mt-2 space-y-2">
-        {list.map((trial) => {
-          const on = debugTrialRead(trial);
-          return (
-            <div key={trial.id} data-debug-trial={trial.id} data-debug-trial-on={on ? '1' : '0'} data-debug-trial-new={trial.fresh ? '1' : undefined} className="rounded-xl border border-white/10 bg-slate-950/60 p-2.5">
-              <div className="flex items-start gap-2">
-                <div className="min-w-0 flex-1">
-                  <b className="block text-[12px] font-black text-white">{trial.fresh && <span data-debug-trial-new-badge className="mr-1 rounded bg-rose-500 px-1 py-px align-middle text-[8px] font-black text-white">NEW</span>}{trial.title}</b>
-                  <small className="mt-0.5 block text-[9px] font-bold text-slate-400">{trial.area}・{trial.added}・{trial.when}</small>
-                </div>
-                <span data-debug-trial-state className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-black ${on ? 'bg-lime-400 text-slate-900' : 'bg-slate-700 text-slate-200'}`}>いま {on ? '入' : '切'}</span>
-              </div>
-              <p className="mt-1 text-[10px] font-bold leading-relaxed text-slate-300">{trial.note}</p>
-              <div className="mt-2 flex gap-2">
-                {[[true, '入'], [false, '切']].map(([value, label]) => (
-                  <button key={label} type="button" data-debug-trial-set={value ? 'on' : 'off'} aria-pressed={on === value} onClick={() => toggle(trial, value)}
-                    className={`min-h-[40px] flex-1 rounded-xl text-[12px] font-black active:scale-95 ${on === value ? 'bg-lime-400 text-slate-900' : 'border border-white/20 bg-slate-900 text-slate-200'}`}>{label}</button>
-                ))}
-              </div>
-              {on && trial.id === 'beat_quest_preview' && typeof BeatQuestResetButton === 'function' && <div data-debug-beat-quest-reset className="mt-2 grid"><BeatQuestResetButton label="ビートクエストを最初からやり直す" /></div>}
-            </div>
-          );
-        })}
+// 「全部切」はここに登録された試作だけ。設定・計測・記録は対象に含めない。
+const DEBUG_TRIAL_HINTS = {
+  beat_quest_preview:'体験版の入口を表示。切にしても記録は残ります。',
+  rhythm_mon_ab1:'跳ね・能力名・光の輪を順に省き、4回目は通常です。',
+  rhythm_mon_ab2:'金の光・音・カットインを順に省き、4回目は全て省きます。',
+  rhythm_mon_layers:'マスモンと光の輪を演奏前に用意します。',
+  rhythm_mon_steady:'演出の先読みの改善を止め、以前の動きに戻します。',
+  rhythm_edge_msaa:'ふちの処理を以前の重い方式に戻します。判定は同じです。',
+  rhythm_clear_view:'月蝕で視点を止め、空中の厚み・影と坂を表示します。',
+  bgm_light:'場面の曲を軽くして2曲まで保持。演奏と効果音は同じです。',
+  rhythm_floor3d:'地上は平らな板、空中は影のある箱で表示します。',
+  rhythm_floor3d2:'空中の箱に影と白い線、スライドに幕を付けます。',
+  rhythm_floor3d3:'ガラスの床と柱、空中に立方体と管を表示します。',
+  rhythm_floor3d_c3b:'案3の視点を寝かせ、押す位置も合わせます。',
+  rhythm_floor3d_c3:'空中は光る板、スライドは半透明の光の帯にします。',
+};
+function DebugTrialsPanel() {
+  const nav = React.useContext(DebugNavigation);
+  const [hint,setHint] = useState('');
+  const list = debugTrialsOrdered(debugTrialsSeen());
+  const preview = list.find(t=>t.id==='beat_quest_preview');
+  const enabled = debugTrialRead(preview);
+  const resetPage = nav.page==='reset';
+  return <section data-debug-trials style={{display:'contents'}}>
+    <DebugTool page="device" name="画面の高さを測る"><ScreenHeightPanel/></DebugTool>
+    <DebugTool page="device" name="モンサクの試合の重さ">{typeof MsxBoutPerfPanel === 'function' && <MsxBoutPerfPanel/>}</DebugTool>
+    {list.map(trial=>{
+      const on=debugTrialRead(trial), title=trial.title.replace(/^\S+ /,'');
+      const page=trial===preview?'quest':trial.added<'2026-10-29'?'old':'trials';
+      const visible=nav.page==='active'?on:nav.page===page || (resetPage && trial===preview && !on);
+      return <div key={trial.id} hidden={!visible} data-tool={title} data-location={page} data-aliases={trial.area==='モンヒロビート'?'モンヒロビート モンビー':''}
+        data-debug-trial={trial.id} data-debug-trial-on={on?'1':'0'} data-debug-trial-new={trial.fresh?'1':undefined}
+        className="rounded-xl border border-white/15 bg-slate-900 p-2" style={{order:trial===preview?-4:0}}>
+        <div className="flex items-center gap-2">
+          <button className="min-w-0 flex-1 text-left font-bold" aria-expanded={hint===trial.id} onClick={()=>setHint(hint===trial.id?'':trial.id)}>
+            {title} {trial.fresh && <span data-debug-trial-new-badge className="text-rose-300">新着</span>} {hint===trial.id?'▴':'▾'}
+          </button>
+          <button role="switch" aria-label={title} aria-checked={on} data-debug-trial-set={on?'off':'on'} data-debug-trial-state
+            className={'shrink-0 rounded-xl px-4 font-black '+(on?'bg-lime-400 text-slate-950':'bg-slate-700 text-white')}
+            onClick={()=>nav.toggle(trial,!on)}>{on?'入':'切'}</button>
+        </div>
+        {hint===trial.id && <p className="text-slate-300">{DEBUG_TRIAL_HINTS[trial.id]}</p>}
+      </div>;
+    })}
+    <DebugTool page="quest" name="ビートクエストを開く" order={-3}>
+      <button className={DEBUG_PLATE+' disabled:opacity-60'} disabled={!enabled} onClick={nav.onQuest}>ビートクエストを開く</button>
+    </DebugTool>
+    <div data-tool="ビートクエストを最初からにする" data-aliases="ビークエ やり直す" data-location="reset" hidden={!resetPage && nav.page!=='quest'} style={{order:-2}} className="rounded-xl border border-rose-400/60 bg-rose-950/50 p-2">
+      <div className="flex items-center justify-between gap-2" data-debug-beat-quest-reset>
+        <strong>ビートクエスト</strong>
+        {enabled && typeof BeatQuestResetButton==='function' ? <BeatQuestResetButton label="最初からにする"/> : <span>最初からにする</span>}
       </div>
-    </section>
-  );
+      <p className="mt-1 text-rose-100">{enabled?'隊・物語・装備など、ビートクエストの記録だけを消します。':'「ビートクエストを試す」を入にしてください。'}</p>
+    </div>
+  </section>;
 }
 
 // 助手ライフの帯(ナカヨシ10)が「マーケットの1割引き」を引く受け口(2026-11-11)。ASSISTANT_LIFE_LINKS は 56-assistant-life-house.jsx の定義より後の並びでしか触れないので、ここ(並びの後ろ)に置く
