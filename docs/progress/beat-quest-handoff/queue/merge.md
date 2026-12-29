@@ -280,7 +280,7 @@
 | success-hourglass-20261230-0015-codex24 | コーデックス24 | claude/codex-success-hourglass | 1fccde6e8d9b228110e4012e0132483745e91841 | 2026-12-30 00:39 | 2026-12-30 02:52 | 保留 | [#11301](https://github.com/aknkakykhk-maker/monhero/pull/11301) | 全13件緑。main 0d04d5ce を含む。見た目・保存の点検OK。窓口がマージ担当。再送・自動マージ停止 |
 | codex-1229-7 | コーデックス氷華 | claude/codex-hyouka-20261229 | edf0cb1efc629e50f2b81686ec5eaaa4b0653f81 | 2026-12-29 18:10 | 2026-12-30 02:07 | 保留 | [#11297](https://github.com/aknkakykhk-maker/monhero/pull/11297) | 検査へ送信済み。0a38bf07以降の音源の照合値4か所に差分があるため、社長指定の手順2でマージ保留 |
 | bq-auto-186-codex26 | コーデックス26 | claude/codex-bq-auto-anywhere | fbfdb8acd2215bd25f5d151beb0a826b5cf4a814 | 2026-12-30 05:32 | 2026-12-30 07:28 | マージ済み | [#11303](https://github.com/aknkakykhk-maker/monhero/pull/11303) | 第1章の指定検査とCI全成功でマージ。本番反映と動作確認へ main 07fc38cda5ff839dc864f7389f1a4afc0bc592ae |
-| codex-ci-select-replay | コーデックス25 | claude/codex-ci-select-replay | fee0e57f67915afa570cb255c1c7cae6410571fc | 2026-12-30 01:07 | 2026-12-30 07:53 | 準備済み | [#11302](https://github.com/aknkakykhk-maker/monhero/pull/11302) | 送信前。現在のPRの先端 7ef1d100f58b06ae1081af7cd9f563e2660808ea。main 7a3685db・ビルドと照合と公開の門を確認、新先端を送信。CI待ち、絞り込み切 |
+| codex-ci-select-replay | コーデックス25 | claude/codex-ci-select-replay | fee0e57f67915afa570cb255c1c7cae6410571fc | 2026-12-30 01:07 | 2026-12-30 08:07 | 準備済み | [#11302](https://github.com/aknkakykhk-maker/monhero/pull/11302) | 7a3685db取込済み・fee0e57f 全13件成功・424本全てOK、窓口で取り込みお願いします。選択切 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
