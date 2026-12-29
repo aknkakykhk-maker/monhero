@@ -1,4 +1,6 @@
-# 186　窓口・クロードへの引き継ぎ　社長確認待ち
+# 186　第1章　クロードのレビュー待ち
+
+**12月30日 01時23分　最新の社長指示を優先。** [クロードへのレビュー依頼](bq-auto-186-review-codex26.md) と [見本の差分](../shots/bq-auto-186-v2/review-186.zip) を確認してください。問題なければコーデックス26に戻し、同担当がマージ・公開まで進めます。返答先は `replies/bq-auto-186-codex26-review.md` です。以下は旧時点の記録です。
 
 ## 12月30日 01時18分　敵の強さで調整する方針と第2章以降の案
 [12章の表](../shots/bq-auto-186-v2/curve-186.html) ／ [図](../shots/bq-auto-186-v2/curve-186.png) ／ [章別CSV](../shots/bq-auto-186-v2/curve-plan-186.csv) ／ [第11〜30話CSV](../shots/bq-auto-186-v2/curve-current-186.csv)
