@@ -1,10 +1,16 @@
 # 仕事188　モンヒロサクセスの砂時計　窓口への引き継ぎ
 
-コーデックス24。社長からの直依頼。ごはんの修正 #11300 が入った main から開始し、#11292（0d04d5ce）も取り込みました。枝 `claude/codex-success-hourglass`、[PR #11301](https://github.com/aknkakykhk-maker/monhero/pull/11301)、先端 `1fccde6e8d9b228110e4012e0132483745e91841`。[GitHub再検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/52576261444)を実行中。
+コーデックス24。社長からの直依頼。ごはんの修正 #11300 が入った main から開始し、#11292（0d04d5ce）も取り込みました。枝 `claude/codex-success-hourglass`、[PR #11301](https://github.com/aknkakykhk-maker/monhero/pull/11301)、先端 `1fccde6e8d9b228110e4012e0132483745e91841`。[GitHub再検査](https://github.com/aknkakykhk-maker/monhero/actions/runs/52576261444)は 2026-12-30 02:52（日本時間）に成功しました。
 
-**見た目と [a38ab19f の保存点検](../replies/success-hourglass-11301-review.md) はOK。緑になったら窓口がマージします。**
+**見た目と [a38ab19f の保存点検](../replies/success-hourglass-11301-review.md) はOK。全件成功。窓口でマージをお願いします。**
 
 点検後、[窓口の指示](../replies/success-hourglass-11301-red.md)に沿って保存部品 56-monhero-success-store.jsx の msxKeepClocks を変更しました。古い画面の sand と rainbow を除いた所持品に、保存先にある種類と個数だけを戻します。交換・消費・中断復旧の処理はそのままです。
+
+## 窓口へのお願い
+
+ci-turn push で1回だけ再送。build、site-compare、wide-checks-shard 全10組、wide-checks の計13件すべて成功。全体の判定も success です。検査完了時の main は取り込み済みの 0d04d5ce。自動マージは無効で、担当からの再送は終了しました。担当はマージ・公開をしていません。
+
+公開後に検査用の記録で「交換してから負けた時に使い、1個減る」「使わない」を1回ずつ確かめることが残っています。
 
 ## 初回の検査で落ちた6本の修正
 
@@ -78,6 +84,6 @@
 |390|![調整前](success-hourglass-20261230-0015-codex24/before-space-390x844.jpg)|![調整後](success-hourglass-20261230-0015-codex24/after-space-390x844.jpg)|
 |320|![調整前](success-hourglass-20261230-0015-codex24/before-space-320x568.jpg)|![調整後](success-hourglass-20261230-0015-codex24/after-space-320x568.jpg)|
 
-## 最新の main を取り込んだ版
+## 初回送信時の main 取り込み
 
 #11292 を含む 0d04d5ce を取り込み、更新履歴だけ日付順に調整しました。先端 a38ab19f で、写真を撮った a37cba8d から砂時計のコードに差分なし。作り直しと照合に合格。保存148件、負けた後の控え21件、サクセス本体も再確認済みです。自動マージは無効です。
