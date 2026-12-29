@@ -470,7 +470,7 @@ const MSC_CSS = `
 /* 負けた時は、短い画面でも3つの選択を先に見せる。横は絵と選択を左右に分ける。 */
 @media (max-height:780px){
   .msc-root[data-msc-phase="lose"]{padding-top:max(10px,env(safe-area-inset-top))}
-  [data-msc-lose] .msc-hero.lose{min-height:clamp(150px,calc(100dvh - 400px),320px)}
+  [data-msc-lose] .msc-hero.lose{min-height:clamp(150px,calc(var(--mh-vh) - 400px),320px)}
   [data-msc-lose] .msc-hero.lose .big{top:3px;font-size:28px}
   [data-msc-lose] .msc-hero.lose .sub{top:48px;font-size:12px}
   [data-msc-lose] .msc-hero.lose .who{bottom:10px;height:52%}
@@ -480,7 +480,7 @@ const MSC_CSS = `
   [data-msc-lose] .msc-pick .n{font-size:17px;padding:4px 6px}
 }
 @media (orientation:portrait) and (max-height:670px){
-  [data-msc-lose] .msc-hero.lose{min-height:clamp(142px,calc(100dvh - 424px),245px)}
+  [data-msc-lose] .msc-hero.lose{min-height:clamp(142px,calc(var(--mh-vh) - 424px),245px)}
   [data-msc-lose] .msc-talk{align-items:center;padding:4px 6px}
   [data-msc-lose] .msc-talk img{width:38px;height:38px}
   [data-msc-lose] .msc-talk p{font-size:11px;line-height:1.35}

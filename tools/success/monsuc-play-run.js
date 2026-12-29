@@ -60,4 +60,10 @@ const playRun = (SUC, o) => {
   return { s, start, ev: SUC.evaluate(s), ...out };
 };
 
-module.exports = { playRun, K, rngOf };
+// 再戦しない旧版との比較用。優勝履歴から増えるべき個数を求め、所持数も含めて照合する。
+// プロの時渡りは旧版でも加算済み。
+const withLeagueClocks = (s) => {
+  const won = kind => Number(s.wonNow.includes(kind));
+  return { ...s, items: { ...s.items, sand: s.items.sand + won('junior') + won('middle'), rainbow: s.items.rainbow + won('pro') } };
+};
+module.exports = { playRun, K, rngOf, withLeagueClocks };

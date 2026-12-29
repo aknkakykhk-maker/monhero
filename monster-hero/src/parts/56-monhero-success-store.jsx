@@ -390,8 +390,8 @@ let msxSaveChain = Promise.resolve();
 const msxKeepClocks = (meta, before) => {
   const items = { ...meta.items };
   for (const k of ['sand', 'rainbow']) {
-    if (before && before.items && before.items[k] != null) items[k] = before.items[k];
-    else delete items[k];
+    const held = before && before.items && before.items[k];
+    if (held != null || items[k] != null) items[k] = held ?? 0;
   }
   return { ...meta, items };
 };
