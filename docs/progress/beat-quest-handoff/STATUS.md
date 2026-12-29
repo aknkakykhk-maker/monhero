@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-06:50 JST 確認 · 12月29日
+09:10 JST 確認 · 12月29日
 
 ## 最新状況（以下の過去の記録より優先）
+- **09:10 JST（12/29）照合**：社長が今朝 HARMONY HAVEN をホーム曲に決定。窓口枝 `de77a657` に [音源](https://github.com/aknkakykhk-maker/monhero/blob/de77a65763365b67fbad8267f7c260b2992197e9/docs/progress/beat-quest-handoff/music/harmony-haven.mp3) が追加された事を確認。採用テイクとの一致・ループ・実装は未確認。現行の `home`・`gear`・既定 `map` の Emerald Rush の使い分けに注意し、未クリア地域の環境音・クリア地域の戻った曲・戦闘3曲・ムーは維持する方針。ぽっけは採用曲のジャケットと別候補3曲のジャケットを納品済み。main `a1e871f9` 不変、公開の印は切。新規依頼・返信なし、ぽっけ制作残0・稼働0。
 - **06:50 JST（12/29）照合**：公開前通し点検 [#11288](https://github.com/aknkakykhk-maker/monhero/pull/11288)（#11287 を含む）が main `a1e871f9` にマージ、[Pages 52390804655](https://github.com/aknkakykhk-maker/monhero/actions/runs/52390804655) 成功。戦利品・分解の連打対策、EX、小画面、遅い回線の開始、倒れる演出の修正コードを反映。公開の印4つは main の実コードで全て false、体験版形の印は true。 [公開準備一覧](https://github.com/aknkakykhk-maker/monhero/blob/a1e871f981f2715c28c4a82b22bba32fce1f7185/docs/progress/beat-quest-tooshi2-2026-12-29/KOKAI-ICHIRAN.md) の社長合図待ち。公開・初期化はまだ行わない。実機・実演奏等の未確認範囲は前記のとおり。新規依頼・返信なし、ぽっけ制作残0・稼働0。
 - **03:10 JST（12/29）照合**：main `50d21373` 不変。体験版通し点検・倒れる演出の [#11288](https://github.com/aknkakykhk-maker/monhero/pull/11288) 最終 `0e5a900c` [CI 52349538512](https://github.com/aknkakykhk-maker/monhero/actions/runs/52349538512) 成功、未マージ。分解窓を閉じた後の連打対策と追加検査も含む。#11287 は候補に含まれる。前回の実演奏/実機・回転横などの確認範囲は別。公開準備一覧の社長合図待ち、通常公開は切。新規依頼と返信なし、ぽっけ制作残0・稼働0。
 - **02:50 JST（12/29）照合**：main `50d21373` 不変。通し点検 [#11288](https://github.com/aknkakykhk-maker/monhero/pull/11288) 旧 `4a9850b0` CI52344227753 は取消、新先端 `0e5a900c` [CI 52349538512](https://github.com/aknkakykhk-maker/monhero/actions/runs/52349538512) 実行中・未マージ。追加差分は分解窓を閉じた直後の450ms保護（連打で背後の受取/戻るに当たらない）、戦い中と話終了の両方で「戦利品へ」を3回タップして候補3個が残る、分解の3回タップで1個だけ減り勝手に受取せず候補が残る検査。前回の結果側分解の確認を前進させた。新検査は回転横を除く各寸法、候補数の確認までで、同じ候補をその後意図的に受取して上限に戻る一連・鍵/装着中の保護は別確認。#11287 は含まれている。公開準備一覧の社長合図待ち、通常公開は切、実機未確認。新規窓口依頼・返信なし、ぽっけ制作残0・稼働0。
