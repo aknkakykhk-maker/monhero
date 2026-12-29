@@ -74,6 +74,9 @@ function RhythmDungeonPreviewSwitch({ onChange }) {
   const set = (v) => { try { if (v) localStorage.setItem(RHYTHM_DUNGEON_PREVIEW_KEY, '1'); else localStorage.removeItem(RHYTHM_DUNGEON_PREVIEW_KEY); } catch (e) { /* 入れられなくても止めない */ } setOn(v); onChange && onChange(); };
   return <div data-rhythm-dungeon-preview className="mt-3 border-t border-violet-400/30 pt-2">
     <DebugPreviewSwitch storageKey={RHYTHM_DUNGEON_PREVIEW_KEY} pick="data-rhythm-dungeon-preview-pick" on={on} set={set}/>
+    {!rhythmDungeonV2Released() && <RhythmDungeonV2PreviewSwitch />}
+    {!RHYTHM_DUNGEON_CODEX_RELEASE && <RhythmDungeonHsPreviewSwitch />}
+    {!rhythmDungeonShortOn(Date.now()) && <RhythmDungeonShortPreviewSwitch />}
   </div>;
 }
 // モード選びの入口(ダンジョンと無限回廊の2枚・77-screen-rhythm-multi.jsx から呼ぶ)

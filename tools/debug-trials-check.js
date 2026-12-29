@@ -143,6 +143,15 @@ check('新しいキーが保存データの一覧に載っている', ['mh_debug
     check('検索からモンヒロビートの設定へ移動する',await page.locator('[data-rhythm-debug-calibration]').isVisible());
     await page.locator('[data-rhythm-debug-screen] header button').first().click();
     await page.locator('[data-result="座標校正"]').waitFor();
+    await search.fill('ビートダンジョン');
+    await page.locator('[data-result="ビートダンジョン"]').click();
+    const dungeon=page.locator('[data-debug-rhythm-dungeon]');
+    await dungeon.waitFor();
+    for(const name of names.filter(s=>/^(ビートダンジョン($|のお話)|ダンジョンの)/.test(s))){
+      check(name+'の切り替えが検索先にある',await dungeon.getByRole('switch',{name,exact:true}).isVisible());
+    }
+    await page.locator('[data-rhythm-debug-screen] header button').first().click();
+    await page.locator('[data-result="ビートダンジョン"]').waitFor();
     await back();
     await page.locator('[data-category="battle"]').click();
     await page.locator('[data-boost-trial-pref="new"]').click();
