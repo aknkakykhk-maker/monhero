@@ -290,7 +290,7 @@ const beatQuestAuraPlace = (W, H, g, boss, textTop = 96) => {
     for (const m of all) { m.h *= z; m.w *= z; m.y *= z; }
     return { A: W * 0.28, B: W * 0.985 - hB * g.B.w / g.B.h / 2, hA: hA * z, hB, c: W / 2, G, all };
   }
-  const land = W > H, G = Math.min(Math.round(H * (land ? 0.88 : 0.72)), g.help ? H - 62 : H), wide = (v, h) => h * v.w / v.h, box = W * (land ? 0.17 : 0.3), tall = H * (land ? 0.42 : 0.21), size = (v) => Math.min(tall, box * v.h / v.w), hA = size(g.A), hB = Math.min(H * (land ? 0.6 : 0.3), W * (land ? 0.3 : 0.42) * g.B.h / g.B.w) * (boss ? 1 : 0.86);
+  const land = W > H, G = Math.min(Math.round(H * (land ? 0.88 : 0.72)), g.help && !(land && g.foot) ? H - 62 : H), wide = (v, h) => h * v.w / v.h, box = W * (land ? 0.17 : 0.3), tall = H * (land ? 0.42 : 0.21), size = (v) => Math.min(tall, box * v.h / v.w), hA = size(g.A), hB = Math.min(H * (land ? 0.6 : 0.3), W * (land ? 0.3 : 0.42) * g.B.h / g.B.w) * (boss ? 1 : 0.86);
   // 横でかばう時は2体とも左に寄せる。飛び出す前も後も、奥の仲間が体の真後ろに隠れないようにする。
   if (g.cover && land) {
     return { A: W * 0.33, B: W * 0.99 - wide(g.B, hB) / 2, hA: Math.min(hA, W * 0.20), hB, c: W / 2, G,

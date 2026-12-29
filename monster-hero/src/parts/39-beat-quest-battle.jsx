@@ -2964,6 +2964,15 @@ const BEAT_QUEST_POLISH_CSS = `
 /* かなは太い字が無い端末があるので、同じ色の細いふちを重ねて太らせる(外側の濃いふちは影で作る) */
 .mhqs.bqp.bqx .critlbl.jp{font-style:normal}.mhqs.bqp.bqx .critlbl.jp b{font-size:min(13cqw,52px)!important;letter-spacing:-.02em;-webkit-text-stroke:2.5px #fff2a8;text-shadow:3px 0 0 #5a1206,-3px 0 0 #5a1206,0 3px 0 #5a1206,0 -3px 0 #5a1206,2.5px 2.5px 0 #5a1206,-2.5px 2.5px 0 #5a1206,2.5px -2.5px 0 #5a1206,-2.5px -2.5px 0 #5a1206,0 6px 0 #2a0803,0 8px 9px #000a}
 .mhqs.bqp.bqx .ko-stamp{animation:none!important;top:27%;font-size:min(27cqw,34cqh,128px);-webkit-text-stroke:9px #7c1d0c;text-shadow:0 5px 0 #3a0a04,0 8px 14px #000b}
+/* 横の斧・大槌と剣でかばう技は、会心・数字をひと続きにして敵の足もとへ。傾きとふくらみの分も空ける。 */
+@container bqps (orientation:landscape){
+ .mhqs.bqp.bqx.bqbout .hit-readout.bq-floor{display:flex;align-items:center;justify-content:flex-end;gap:4cqw;left:auto!important;top:auto!important;right:calc(5cqw + var(--mh-sa-right,0px))!important;bottom:var(--mh-sa-bottom,0px);height:22cqh;max-width:calc(90cqw - var(--mh-sa-left,0px) - var(--mh-sa-right,0px))}
+ .mhqs.bqp.bqx.bqbout[data-bq-tier] .hit-readout.bq-floor .num{flex:none;min-width:20cqw;text-align:center;font-size:min(14cqh,calc(32cqw / var(--bqp-n)))}
+ .mhqs.bqp.bqx.bqbout .hit-readout.bq-floor .critlbl{flex:none;text-align:center;rotate:-4deg}
+ .mhqs.bqp.bqx.bqbout .hit-readout.bq-floor .critlbl b,.mhqs.bqp.bqx.bqbout .hit-readout.bq-floor .critlbl.s b:first-child{font-size:min(3.5cqw,5.5cqh)!important;-webkit-text-stroke-width:3px}
+ .mhqs.bqp.bqx.bqbout .hit-readout.bq-floor .critlbl.jp b{-webkit-text-stroke-width:1.5px}
+ .mhqs.bqp.bqx.bqbout .hit-readout.bq-floor .bqp-brk{order:-1;white-space:normal;word-break:keep-all;text-wrap:balance}
+}
 /* 縦の大しっぽ割りと、剣でかばう技。会心の字が舌や斧にかからないよう、数字の横に置く。 */
 @container bqps (orientation:portrait){
  .mhqs.bqp.bqx.bqbout .hit-readout.bq-foot{justify-items:center;align-items:center;row-gap:3.5cqh}

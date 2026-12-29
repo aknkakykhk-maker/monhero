@@ -136,6 +136,21 @@ const axeRoom = tall.every(([W, H, , , top = 0]) => [0.45, 0.8, 1.2, 1.7].every(
   return p.G - 2.3 * p.hA > top + 96 && p.hA < W * 0.34 && p.B + w * p.hB / 2 < W * 0.83;
 }));
 ok('縦の大しっぽ割りは、回る頭と刃と跳ね返った相手の分を空ける', axeRoom);
+// 同じ動きを使う手甲と剣もある。実際の技から、数字が出る組だけを拾って横の下端まで測る。
+const footRoom = ranks.every((tier) => [['axe', 1], ['hammer', 2], ['sword', 2], ['gauntlet', 1]].every(([form, line]) => {
+  const t = c.arm({ uid: 'a', form, line, tier, rarity: 'N', plus: 0, dup: 0 }, 'Suezo'), b = prep(t);
+  b.members.forEach((m) => { m.hp = 50; });
+  const x = c.bout(b, { k: 'ally', i: 2, tech: t.name, id: t.id, help: !!t.help }), team = form === 'sword' || form === 'gauntlet';
+  if (!x || x.foot !== (form !== 'gauntlet') || !!x.crew.length !== team) return false;
+  const g = { team, cover: team, help: team, foot: x.foot, axe: !team, A: { w: 76, h: 100, tall: 53 }, B: { w: 114, h: 100, tall: 64 }, M: team ? [{ w: 160, h: 125 }, { w: 110, h: 130 }] : [] };
+  return screens.filter(([w, h]) => w > h).every(([W, H, edge = 0, bottom = 0]) => {
+    const p = c.place(W, H, g, true, true, { left: edge, right: edge, bottom });
+    const end = c.place(W, H, { ...g, ko: true }, true, true, { left: edge, right: edge, bottom });
+    return p.G > H * 0.6 && p.G + bottom + (x.foot ? H * 0.23 : 62) <= H && p.G - p.hB > 47
+      && (!g.axe || (p.G - 1.53 * p.hA > 60 && end.G - 1.82 * end.hA > 60 && p.G - 1.17 * p.hB > 57));
+  });
+}));
+ok('横の剣・斧・大槌は足もとに会心と数字が入り、手甲はライフの分だけ空ける', footRoom);
 // ---- 動きの中身 ----
 const P = 'src/parts/56-monsuc-boutfx-', v = { window: {}, Path2D: class {}, console }; v.globalThis = v; vm.createContext(v);
 vm.runInContext(`${['gl', 'tex', 'techs', 'show', 'moves'].map((k) => rd(`${P}${k}.jsx`)).join('\n')};globalThis.MV = MSX_FX_MOVES; globalThis.TX = MSX_FX_TEX;`, v);
