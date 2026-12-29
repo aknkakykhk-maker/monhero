@@ -276,10 +276,15 @@ const beatQuestAuraPlace = (W, H, g, boss) => {
   if (g.help && W <= H) {
     const size = (v, w, h) => Math.min(H * h, W * w * v.h / v.w, W * 0.28);
     const G = Math.min(Math.round(H * 0.72), H - 154), up = Math.min(H * 0.10, W * 0.18);
-    const hA = size(g.A, 0.25, 0.20), hB = Math.min(H * 0.30, W * 0.36 * g.B.h / g.B.w) * (boss ? 1 : 0.86);
+    const hA = g.spin ? Math.min(size(g.A, 0.25, 0.20), W * 0.23) : size(g.A, 0.25, 0.20), hB = Math.min(H * 0.30, W * 0.36 * g.B.h / g.B.w) * (boss ? 1 : 0.86);
     const back = g.cover ? Math.max(up * 1.40, hA * 1.55) : up * 1.40; // そり返した舌やふくらんだ体の上に、奥の仲間の顔を残す
     return { A: W * 0.28, B: W * 0.985 - hB * g.B.w / g.B.h / 2, hA, hB, c: W / 2, G,
-      all: g.M.map((v, i) => { const h = size(v, 0.22, 0.17) * (i ? 0.90 : 0.94); return { id: `A${i + 1}`, x: W * (i ? 0.44 : 0.136), y: -(i ? back : up), h, w: h * v.w / v.h, at: 90 * (i + 1), calm: true }; }).reverse() };
+      all: g.M.map((v, i) => {
+        // 空中で回る時は、両手を広げた高さよりも奥へ。仲間の足が鈴や笛に乗らないようにする。
+        const h = Math.min(size(v, 0.22, 0.17) * (i ? 0.90 : 0.94), g.spin ? W * 0.20 : Infinity);
+        const y = g.spin ? -hA * (i ? 1.64 : 1.54) : -(i ? back : up);
+        return { id: `A${i + 1}`, x: W * (i ? 0.44 : 0.136), y, h, w: h * v.w / v.h, at: 90 * (i + 1), calm: true };
+      }).reverse() };
   }
   const land = W > H, G = Math.min(Math.round(H * (land ? 0.88 : 0.72)), g.help ? H - 62 : H), wide = (v, h) => h * v.w / v.h, box = W * (land ? 0.17 : 0.3), tall = H * (land ? 0.42 : 0.21), size = (v) => Math.min(tall, box * v.h / v.w), hA = size(g.A), hB = Math.min(H * (land ? 0.6 : 0.3), W * (land ? 0.3 : 0.42) * g.B.h / g.B.w) * (boss ? 1 : 0.86);
   // 横でかばう時は2体とも左に寄せる。飛び出す前も後も、奥の仲間が体の真後ろに隠れないようにする。
@@ -288,10 +293,10 @@ const beatQuestAuraPlace = (W, H, g, boss) => {
       all: g.M.map((v, i) => ({ id: `A${i + 1}`, x: W * (i ? 0.225 : 0.107), y: -H * (i ? 0.33 : 0.11), h: size(v) * (i ? 0.76 : 0.88), at: 90 * (i + 1), calm: true })).reverse() };
   }
   // 助ける時は最初から全員が写る。手や武器が顔を横切らないよう奥の2体を広げる。
-  // 桜もちの宴は背の8割まで跳ぶ。技名が2行になっても頭が帯に入らない大きさにする。
+  // 桜もちの宴は背の8割まで跳ぶ。地上で回る桜の花守りも同じ大きさで、扇を仲間の顔より低く持つ。
   if (g.help) {
-    return { A: W * 0.28, B: W * 0.99 - wide(g.B, hB) / 2, hA: g.spin ? Math.min(hA, (G - 56) / 1.8) : hA, hB, c: W / 2, G,
-      all: g.M.map((v, i) => ({ id: `A${i + 1}`, x: W * (i ? 0.466 : 0.10), y: -H * (i ? 0.225 : 0.15), h: size(v) * (i ? 0.80 : 0.85), at: 90 * (i + 1), calm: true })).reverse() };
+    return { A: W * 0.28, B: W * 0.99 - wide(g.B, hB) / 2, hA: g.spin || g.fan ? Math.min(hA, (G - 56) / 1.8) : hA, hB, c: W / 2, G,
+      all: g.M.map((v, i) => ({ id: `A${i + 1}`, x: W * (i ? 0.50 : 0.10), y: -H * (i ? 0.225 : 0.15), h: size(v) * (i ? 0.80 : 0.85), at: 90 * (i + 1), calm: true })).reverse() };
   }
   const x0 = W * (land ? 0.27 : 0.33), dx = W * (land ? 0.13 : 0.2), up = H * (land ? 0.12 : 0.055);
   return { A: x0, B: W - wide(g.B, hB) / 2 - W * 0.01, hA, hB, c: W / 2, G, all: g.M.map((v, i) => ({ id: `A${i + 1}`, x: x0 + (i ? dx : -dx), y: -up * (i ? 1.5 : 1), h: size(v) * (i ? 0.88 : 0.93), at: 90 * (i + 1), calm: true })).reverse() };

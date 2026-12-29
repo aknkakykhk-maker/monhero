@@ -70,6 +70,16 @@ ok('防ぐ番は0.8秒以内。行動する位置が先頭以外でも、復活�
   return !v.over && last.beforeFoe && last.help && last.v === 0 && x.crew.join() === '2,1' && x.risen === 'A1' && !p[0].on && p[1].from === 0 && p[1].to === 20 && p[2].from === 40 && p[2].to === 60 && before === JSON.stringify(b);
 }));
 ok('防ぐ番で、通常の敵の技・ほかの行動に助ける動きを足さない', arms.filter((t) => !t.help).every((t) => !c.view(prep(t))) && !c.view({ log: [{ k: 'foe' }] }));
+// 防いだ時に見せ終えた分は、続く敵の攻撃で再び増やさない。まだ見せていない時は元の動き。
+const turn = rd('src/parts/39-beat-quest-turn.jsx');
+vm.runInContext([battle, turn].flatMap((s) => s.split('\n').filter((l) => /^const beatQuest(SceneKey|HurtOf|HpBefore) =/.test(l))).join('\n') + '\nthis.key = beatQuestSceneKey;', c);
+const seen = c.BEAT_QUEST_CHARGE_SEEN = { key: '' }, guard = prep(helps[0]), foe = guard.log.at(-1);
+foe.target = 'all'; foe.vs = [0, 20, 60];
+const pending = c.rows(guard, foe);
+seen.key = c.key(guard);
+const shown = c.rows(guard, foe);
+ok('防いで回復した後に同じ数字を二度出さず、倒れたままの仲間を被弾に含めない', pending.every((r, i) => r.pre === foe.p0[i])
+  && shown.every((r, i) => r.pre === r.from && r.from === foe.h0[i] && r.to === foe.h1[i] && r.on === (i !== 0)));
 // 時計と表示先だけを置き換え、実際のライフの処理で時刻・最後の値・途中で飛ばす場合を調べる。
 const timing = (skip) => {
   const b = c.view(prep(helps[0])), jobs = [], bars = [], signs = [], values = [];
@@ -107,6 +117,7 @@ const room = screens.every(([W, H, edge = 0, bottom = 0]) => {
   const p = c.place(W, H, g, true, true, { left: edge, right: edge, bottom });
   return p.G <= H - bottom - (W > H ? 60 : 150) && p.B + p.hB * 0.425 <= W - edge
     && (W <= H || (p.G - p.hA * 1.8 >= 52 && p.all.every((m) => Math.abs(m.x - p.A) > (W - 2 * edge) * 0.16)))
+    && (W > H ? p.all[0].x - p.A > (W - 2 * edge) * 0.20 : p.all.every((m) => m.y < -p.hA * 1.5 && p.G + m.y - m.h > 164))
     && p.all.every((m) => m.x - m.h * g.M[Number(m.id[1]) - 1].w / g.M[Number(m.id[1]) - 1].h / 2 > edge);
 });
 ok('3体で助ける時は、横と縦で画面の端・技名・ライフをよける', room);
