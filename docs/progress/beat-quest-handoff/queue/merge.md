@@ -263,7 +263,7 @@
 | handoff-novel-ed-1228 | エイガくん | claude/handoff-eiga-20261228 | 2b4f1179a046d125191df0d9bee6b378d1546de4 | 2026-12-28 17:58 | 2026-12-28 18:01 | 保留 | [#11275](https://github.com/aknkakykhk-maker/monhero/pull/11275) | PR #11275。資料だけ。CI 待ち・マージ係へ渡した |
 | r1226-427 | ワザくん | claude/bq-tech-fit-1229 | f7f9c5677a8ed9d895f84ba725557faa62b6eca5 | 2026-12-29 14:20 | 2026-12-29 15:20 | マージ済み | [#11293](https://github.com/aknkakykhk-maker/monhero/pull/11293) | CI全部緑・窓口の指示待ち【自動: #11293 は main に入った】 |
 | codex-1229-5 | コーデックス保存 | claude/codex-bq-slots-20261229 | 55e8a51bdd9d4ff1bbbfe65964f640bd0f7ae4ca | 2026-12-29 14:38 | 2026-12-29 15:35 | 保留 | [#11292](https://github.com/aknkakykhk-maker/monhero/pull/11292) | 送信前。現在のPRの先端 5ec6b3de2476ac042881a685000f8764040f973f。体験版の公開完了の連絡が来るまで保留。公開後の最新の本流を取り込み、保存名を再確認してから再開。自動マージなし |
-| codex-1229-7 | コーデックス氷華 | claude/codex-hyouka-20261229 | aa3feaae1e0c1f92c75150734998658889d0a5cc | 2026-12-29 18:10 | 2026-12-29 18:10 | 準備済み | 未作成 | 氷華の幻影と特別編第11話の挿入歌。手元396本と別担当の点検済み |
+| codex-1229-7 | コーデックス氷華 | claude/codex-hyouka-20261229 | aa3feaae1e0c1f92c75150734998658889d0a5cc | 2026-12-29 18:10 | 2026-12-29 18:11 | 処理中 | 未作成 | 確認済みの先端を送信準備 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
