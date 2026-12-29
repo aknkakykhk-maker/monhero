@@ -4075,6 +4075,8 @@ if(questAudioCurrent){
   startLockRef.current=false;
   if(!started){disposeRun();if(!questStartAgain(startBestValue,generation))setView(v=>({...v,status:'error'}));return;}
   audio.questDidStart?.();
+  // 上の確認を待つ間に一時停止されていたら、鳴り始めた所ですぐ止める(前は窓の裏で曲が進み、再開すると最初のノーツが過ぎていた・2026-12-29)
+  if(runRef.current&&runRef.current.audio===audio&&runRef.current.paused)audio.pause();
 }else if(audio.start()===false){disposeRun();setView(v=>({...v,status:'error'}));return;}
 /* ビートクエストのターン制(T1・r1211-026): 技の短い譜面は、ボスの曲の決まった区間から鳴らす(39-beat-quest-turn.jsx)。区間の位置は用意のときに渡してある(startRhythmTrack の atMs)。
    前の番から預かって流れ続けている曲は、いきなり止めずに短く消してから止める(新しい区間の頭と重ねてつなぐ) */if(dungeonRef.current&&dungeonRef.current.quest&&dungeonRef.current.quest.turn){if(typeof beatQuestCarryFade==='function')beatQuestCarryFade(BEAT_QUEST_CARRY_FADE_MS);else if(typeof beatQuestCarryStop==='function')beatQuestCarryStop();}
