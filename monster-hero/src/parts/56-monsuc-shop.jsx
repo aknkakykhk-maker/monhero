@@ -64,6 +64,11 @@ function MonsucShopList({ carryOnly = false, points = 0, busy = false, disabled 
   React.useEffect(() => { let alive = true; (async () => { try { if (typeof msxLoad === 'function') await msxLoad(); } catch (e) {} await reload(); if (alive) setReady(true); })(); return () => { alive = false; }; }, [reload]);
   if (!ready) return <p className="col-span-full text-center text-[12px] font-bold text-slate-300">読み込んでいます…</p>;
   return <>
+    {/* 虹だけは題が2行、説明が3行になる。札と交換ボタンの位置を保ったまま間を空ける。 */}
+    <style>{`
+      [data-market-card][data-monsuc-shop-offer="rainbow"] [data-market-card-name]{position:relative;bottom:2px;line-height:1.1}
+      [data-market-card][data-monsuc-shop-offer="rainbow"] [data-monsuc-shop-have]{line-height:1.1;padding-top:6px}
+    `}</style>
     <p data-monsuc-shop-note className="col-span-full text-[11px] font-bold leading-snug text-slate-300" style={typeof JA_WRAP_STYLE !== 'undefined' ? JA_WRAP_STYLE : undefined}>
       {typeof jaWrap === 'function' ? jaWrap('モンヒロサクセスで使えます。持ちこみの品は、育成を始めるときに選べます') : 'モンヒロサクセスで使えます。持ちこみの品は、育成を始めるときに選べます'}
     </p>
