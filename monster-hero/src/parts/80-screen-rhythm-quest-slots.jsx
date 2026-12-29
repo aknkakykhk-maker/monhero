@@ -107,7 +107,7 @@ const BeatQuestSlotStaleNotice = () => {
     dataProps={{ 'data-beat-quest-slot-stale': '', 'data-bq-adventure-sheet': 'stale' }}
     footer={<ModalSheetButton onClick={() => window.location.reload()}>開き直す</ModalSheetButton>}>
     <ViewCss>{BEAT_QUEST_ADVENTURE_SHEET_CSS}</ViewCss>
-    <p role="alert">別の画面でデータが替わりました。<br />開き直してください。</p>
+    <p role="alert" style={{ color: 'var(--bqs-ink)' }}>別の画面でデータが替わりました。<br />開き直してください。</p>
   </ModalSheet>;
 };
 
@@ -132,6 +132,7 @@ const BEAT_QUEST_SLOT_BUTTON_CSS = `
 
 const BEAT_QUEST_SLOT_CSS = `
 [data-beat-quest-slots] .mh-msheet-bd{font-size:13px;font-weight:700;line-height:1.5}
+[data-beat-quest-slots] .mh-msheet-bd p{color:var(--bqs-ink)}
 [data-beat-quest-slots] .mh-msheet-btn.danger{background:#892c20;border:1px solid #fcaa9d;border-radius:12px;color:white;box-shadow:0 2px 0 #481b10}
 .bqslot-warn p{margin:8px 0}.bqslot-warn b{display:inline-block;min-width:5em}
 .bqslot-note{text-align:center;font-size:11px;white-space:nowrap;margin:0 0 8px}
@@ -142,7 +143,7 @@ const BEAT_QUEST_SLOT_CSS = `
 .bqslot .bqslot-pick[aria-current]{outline:2px solid #fde047;outline-offset:-3px}
 .bqslot-label{display:flex;align-items:center;gap:8px;font-weight:900;color:#fde68a}
 .bqslot-label small{font-size:11px;color:#fff3d5}
-.bqslot-art{grid-area:1/1/4/2;min-width:0;align-self:stretch;position:relative}
+.bqslot-art{grid-area:1/1/4/2;min-width:0;align-self:stretch;position:relative;margin-right:8px}
 .bqslot-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .bqslot-info{display:grid;gap:0;min-width:0}
 .bqslot-info b{font-size:16px;overflow:hidden;text-overflow:ellipsis}
@@ -169,6 +170,7 @@ const BEAT_QUEST_SLOT_CSS = `
   .bqslot-empty{grid-area:2/1/3/3}
 }
 @container bqSheet (min-aspect-ratio:1/1) and (max-width:620px){
-  .bqslot .bqslot-pick{font-size:11px}
+  .bqslot .bqslot-pick{font-size:11px;min-height:96px;padding:4px}
+  .bqslot-note{margin-bottom:4px}
 }
 `;

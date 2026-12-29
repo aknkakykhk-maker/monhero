@@ -3462,7 +3462,7 @@ const RhythmBeatHubTile = ({ onHub }) => {
       <span className="txt"><img className="logo" src={BEAT_QUEST_LOGO_ART} alt="ビートクエスト" draggable={false} /><small>{beatQuestTrialOn() ? <span className="new trial" data-beat-quest-trial-badge>体験版</span> : <span className="new">NEW</span>}ノーツで戦う</small></span>
     </button>
     {/* 第1話が終わるまでは帯を押すとすぐに話が始まる。途中で戻ってきてもここで替えられる。 */}
-    {BEAT_QUEST_SLOTS_ON && beatQuestFirstFlow(q.story) ? <BeatQuestSlotButton at="mode" onCurrent={onHub} /> : null}
+    {BEAT_QUEST_SLOTS_ON && (beatQuestFirstFlow(q.story) || q.entryRead === 'failed') ? <BeatQuestSlotButton at="mode" onCurrent={onHub} /> : null}
     </>
   );
 };

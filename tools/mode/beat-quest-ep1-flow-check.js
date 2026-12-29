@@ -15,6 +15,7 @@
 // 見張る事: 案内の段がどの相棒でも同じ順に出る / 指す物が見えている / 読み終えるまで場面が進まない / 第1話を最後まで通せる / 画面のエラーが無い
 // 保存は試しの端末の中だけ。本番の Supabase には触らない。
 'use strict';
+require('../boot/first-tap'); // 単独で試す時も、起動の扉の最初のタップを行う
 const http = require('http'), path = require('path'), fs = require('fs'), seeds = require('../boot/quiet-boot-seed');
 const args = process.argv.slice(2), opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d), ROOT = path.resolve(__dirname, '..', '..');
 const PICK = opt('--pick', 'Mocchi'), [W, H] = opt('--size', '390x844').split('x').map(Number), RATE = Number(opt('--rate', 0.6)), RESUME = args.includes('--resume'), OUT = opt('--out', ''), EP = Number(opt('--ep', 1)), STATE = opt('--state', ''), SAVE = opt('--save', ''), PORT = Number(opt('--port', 0)), SLOW = Number(opt('--slow', 1)), LATE = Number(opt('--late', 0));

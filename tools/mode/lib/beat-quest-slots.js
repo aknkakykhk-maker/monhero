@@ -52,6 +52,13 @@ module.exports = async ({ boot, base, part, cut }) => {
   assert(await partial.beatQuestSlotChoose(3));
   assert.equal(partial.disk[prefix + 'slot2_party_v2'], '{');
   partial.check();
+  for (const pending of [{}, { slot: 4 }]) {
+    const raw = JSON.stringify({ v: 1, current: { seal: '', items: [] }, pending });
+    const bad = await open({ ...original, [prefix + 'bag_armor_v2']: raw });
+    assert(await bad.beatQuestSlotChoose(2));
+    assert.equal(bad.disk[prefix + 'bag_armor_v2'], raw);
+    bad.check();
+  }
   for (const key of ['bag_armor_v2', 'slot2_tavern_tx_v2']) {
     const bad = await open({ ...original, [pick]: '2', [prefix + key]: '{' }, false, undefined, key === 'bag_armor_v2' ? 'ready' : 'failed');
     assert(await bad.beatQuestSlotChoose(1));

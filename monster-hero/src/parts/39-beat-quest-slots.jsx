@@ -117,8 +117,14 @@ const beatQuestSlotChoose = async (n, erase = false) => {
         const tavern = read(beatQuestSlotKey(BEAT_QUEST_TAVERN_TX_KEY, i));
         if (tavern !== null && (erase || beatQuestTavernTxValid(tavern))) return false;
       }
-      const pending = read(BEAT_QUEST_ARMOR_META_KEY)?.pending;
-      if (pending && (erase || (pending.slot ?? 1) !== n)) return false;
+      const armor = read(BEAT_QUEST_ARMOR_META_KEY);
+      if (armor?.pending) {
+        if (erase) return false;
+        const owner = armor.pending.slot ?? 1, gear = read(BEAT_QUEST_GEAR_BAG_KEYS.gear);
+        // 復旧できる時だけ、書きかけを持つ番号へ戻る。
+        try { if (owner !== n && beatGearArmorRead(gear, armor, owner)) return false; }
+        catch (_) { /* 読めない時は元の記録を残す */ }
+      }
       const writes = new Map();
       if (erase) {
         const farm = n === 1 && JSON.parse(ls.getItem(BEAT_QUEST_FARM_KEY));
