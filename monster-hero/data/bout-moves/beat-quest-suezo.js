@@ -407,10 +407,11 @@ const shutMouth = (x, up = 0) => { x.scale(Z, Z); x.translate(-BOX[0], -BOX[1]);
     p.G = [p.x + S.d * S.ah * to(g('hx', h0[0]), h0[0]), p.y - S.ah * to(g('hy', h0[1]), h0[1])]; p.w = to(g('w', W.rest.w), W.rest.w); p.wz = to(g('wz', 1), 1); p.hz = 1 + (p.wz - 1) * 0.3; p.e = D.e ? g('e', 0) * (1 - k) : 0; p.t = g('t', 0); p.u = q; p.free = !!D.away && q0 >= D.away[0] && q0 < D.away[1]; return p;
   };
   // しっぽで持つ種類。しっぽは長さの決まった1本で、のびない(社長 r1223-777・778)。届かせるのは、体の動き(x・y)と回り(deg 度・+ 相手の側へ前回り)だけ。cu しっぽの先の曲がり(度・+ 相手の側)。柄は先といつも直角なので、武器の向き = deg - cu(0 = 相手・-90 = 真上)
+  const tailGrip = (S, p, W, deg, cu) => { p.P = beatQuestGripTail(W.K, cu, { T: world(S, p, 512, 684), turn: -deg, len: W.K.len * S.ah / W.box[3], d: S.d }); p.G = beatQuestGripAt(p.P, W.K.hold); p.w = deg - cu; };
   const tailStance = (S, q0, D, W) => {
     const e = S.fin ? msxEz(msxPr(q0, D.fin, 380)) : 0, q = e ? Math.min(q0, D.fin) : q0, g = (n, d) => (D[n] == null ? d : at(D[n], q)), m = (a, b) => msxLp(a, b, e), k = Math.max(e, W.seam(q) || 0), deg0 = g('deg', 0), deg = msxLp(deg0, Math.round(deg0 / 360) * 360, k), cu = msxLp(g('cu', -W.rest.w), -W.rest.w, k), R = Math.PI / 180;
     const p = { h: S.ah, x: m(msxLp(S.ax, S.tx, g(D.xT && S.W < S.H ? 'xT' /* 縦画面だけの x */ : 'x', 0)) + S.d * S.ah * g('o', 0), S.ax), y: S.G - S.ah * (m(g('y', 0), 0) + 0.45 * Math.sin(Math.PI * e) + W.K.lift / W.box[3]), sx: m(g('sx', 1), 1), sy: m(g('sy', 1), 1), r: deg * R, face: e > 0.5 ? 'n' : faceAt(D.face || '-9999 n', q), noTail: true };
-    p.P = beatQuestGripTail(W.K, cu, { T: world(S, p, 512, 684), turn: -deg, len: W.K.len * S.ah / W.box[3], d: S.d }); p.G = beatQuestGripAt(p.P, W.K.hold); p.w = deg - cu; p.wz = msxLp(g('wz', 1), 1, k); p.e = p.t = 0; p.u = q; p.free = !!D.away && q0 >= D.away[0] && q0 < D.away[1]; return p;
+    tailGrip(S, p, W, deg, cu); p.wz = msxLp(g('wz', 1), 1, k); p.e = p.t = 0; p.u = q; p.free = !!D.away && q0 >= D.away[0] && q0 < D.away[1]; return p;
   };
   // 舌を、体から武器を持つ所まで描く。先は、柄へ直角に着く(39-beat-quest-wield-hold.jsx の dock)
   const limb = (c, S, p, W) => {
@@ -534,5 +535,5 @@ const shutMouth = (x, up = 0) => { x.scale(Z, Z); x.translate(-BOX[0], -BOX[1]);
   const veil = (k) => { const L = msxFxKeys(k), a = L.findIndex((x) => x.a < 0.5), z = L.findIndex((x, i) => i > a && x.a > 0.5), t0 = L[Math.max(0, a)].t, t1 = z > 0 ? L[z].t : 1e9; return { t: [], f: (c, S, q) => { if ((S.fin && q > 0) || HOLD9(S) /* 武器の技は、武器を持った形から動き出す */) return; const u = q < t0 + 200 ? 1 - msxPr(q, t0, 200) : msxPr(q, t1 - 180, 180); if (u <= 0.01 || q < t0 || q >= t1) return; const v = S.pose(S.hit + q), n = (S.me && S.me.k) || `m${S.d > 0 ? 'A' : 'B'}0`, m = c.size(n); if (!m) return; const W = S.ah * m.w / m.h; c.save(); c.a *= u; c.translate(S.ax + (v.x || 0), S.G + (v.y || 0)); c.scale(-S.d * (v.sx || 1), v.sy || 1); c.img(n, -W / 2, -S.ah, W, S.ah); c.restore(); } }; };
   for (const n of Object.keys(OWN)) M[`bq:Suezo・${n}`] = { ...OWN[n], ...pull9(n), ...tex9(n), ...(RX9[n] ? { rxArm: RX9[n] } : {}), ...(CAM9[n] ? { camArm: CAM9[n] } : {}), ...(NUM9[n] ? { bqNum: NUM9[n] } : {}), ...(BNUM9[n] ? { bqNumArm: BNUM9[n] } : {}), ...(SE9[n] ? { seArm: SE9[n] } : {}), ...(LAG9[n] ? { brief: true, lag: LAG9[n] } : {}), p: OWN[n].base ? OWN[n].p : [...arm9(n, OWN[n].p), veil(OWN[n].k)] };
   // 味方を助ける技(beat-quest-help-suezo.js)が、同じ体と舌・目・音符を使う
-  K.suezo = { prep, self, bodyOf, doll, lipOver, world, at, faceAt, FACES, tongue, lick, rootOf, stance, armed, blade, eyeOf, gaze, hoop, tube, HOLD9, NOTES, SBODY };
+  K.suezo = { prep, self, bodyOf, doll, lipOver, world, at, faceAt, FACES, tongue, lick, rootOf, stance, tailGrip, armed, blade, eyeOf, gaze, hoop, tube, HOLD9, NOTES, SBODY };
 })();

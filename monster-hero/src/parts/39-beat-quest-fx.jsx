@@ -65,7 +65,7 @@ const BEAT_QUEST_FX_STAGE = (() => {
     idle(b) { return !G.root || this.ready(b); }, // 手放してよいか(絵を読み終えたか・もう持っていないか)
     ready(b) { const r = BATTLE_FX_BOOST.renderer; return !!(G.S && r && !r.dead && BATTLE_FX_BOOST.shown && beatQuestFxSets(b).every((n) => r.hasSet(n))); },
     close,
-    start: (o) => BEAT_QUEST_BOUT.start(o) || beatQuestFxStart(G, park, o),
+    start: (o) => BEAT_QUEST_BOUT.start(o) || (o.help ? null : beatQuestFxStart(G, park, o)),
   };
 })();
 // ---- 実機で前と新を比べる(デバッグ設定の「技の演出」を入れた端末だけ。印が切・設定なしの人には何も出ず、数えもしない) ----
@@ -90,7 +90,7 @@ const BeatQuestFxGate = ({ b, skip = false, children }) => {
     let id = 0, step = 0, t0 = performance.now();
     const old = () => { const ms = performance.now() - t0, ok = kit.ready(b); if (bout && BEAT_QUEST_BOUT.state(b) === 'ready') { kit.waited(0); setGo(true); return; } if (ok && ms < 700 && kit.prep(b, step++)) { id = requestAnimationFrame(old); return; } if (ok || ms > 700) { kit.waited(ok ? ms : 0); setGo(true); } else id = requestAnimationFrame(old); };
     let heard = false; const sound = () => { if (!heard) { heard = true; beatQuestFxSeLate(b); } }; // 前の演出だけが鳴らす音
-    const openOld = () => { sound(); kit.open(b); t0 = performance.now(); id = requestAnimationFrame(old); };
+    const openOld = () => { if (b.log[b.log.length - 1]?.help) { setGo(true); return; } sound(); kit.open(b); t0 = performance.now(); id = requestAnimationFrame(old); };
     // 試合の舞台で出す番は、舞台だけを待つ。作れなかった時・間に合わなかった時は、ここで前の演出の面を用意してから始める(戦いの画面は、この番では前の面を作っていない)
     const look = () => { const s = BEAT_QUEST_BOUT.state(b); if (s === 'wait' && performance.now() - t0 > BEAT_QUEST_BOUT_WAIT / 2) sound(); /* 切り替わる前に読み終わるように、待つ時間の半分で読み始める */ if (s === 'ready') { kit.waited(0); setGo(true); } else if (s === 'wait' && performance.now() - t0 < BEAT_QUEST_BOUT_WAIT) id = requestAnimationFrame(look); else openOld(); };
     if (bout) id = requestAnimationFrame(look); else openOld();

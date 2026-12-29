@@ -87,7 +87,15 @@
         f: (c, S, q) => { if (q < -580 || q >= 1100) return; const at = B().at, h = S.ah, g = msxO3(msxPr(q, D9.out[0], 210)) * (1 - msxI3(msxPr(q, D9.back[0], 160))), e = q - 60, wob = e > 0 ? 0.13 * Math.sin(e / 42) * Math.exp(-e / 190) + 0.012 * Math.sin(e / 80) : -0.10 * (1 - msxPr(q, -40, 100));
           const go = at('-480 0|-250 1 l|880 1|1050 0 l', q), up = msxHop(q, -480, 230) * 0.40 + msxHop(q, 880, 170) * 0.42, sq = at('-580 0|-490 1 o|-430 -.3|-255 0|-215 .8 o|-140 .4|-40 -.45 i|60 .35|150 0|690 0|800 .5 o|860 1 o|920 -.3|1050 0|1072 .6 o|1100 0', q);
           const p = B().bodyOf(S, q, { face: B().faceAt('-580 n|-500 sly|-240 half|-160 open|800 half|850 joy|1080 n', q), x: spot(S) * go, up: h * up, r: S.d * at('-480 0|-380 .14|-250 0|-160 -.14|-20 .10 i|80 -.05|200 0|690 0|800 .08|880 0|960 -.12|1050 0', q), tail: at('-480 0|-370 .4|-250 0|880 0|960 -.4|1050 0', q) }); p.sx *= 1 + 0.12 * sq; p.sy *= 1 - 0.16 * sq;
-          msxPic(c, 'shad', p.x, S.G + 2, h * 0.32, 0.7 * (1 - 0.6 * up)); if (g > 0.02) msxPic(c, 'shad', p.x + S.d * h * 0.75, S.G + 2, h * 0.36 * g, 0.7 * g); B().doll(c, S, p); if (g > 0.02) B().tongue(c, S, p, path(S, p, g, wob), 1 + 0.75 * msxEz(g) + 0.10 * msxDec(e, 0, 240));
+          msxPic(c, 'shad', p.x, S.G + 2, h * 0.32, 0.7 * (1 - 0.6 * up)); if (g > 0.02) msxPic(c, 'shad', p.x + S.d * h * 0.75, S.G + 2, h * 0.36 * g, 0.7 * g);
+          // 剣の第2系統は、しっぽに持ったまま舌を広げる。柄としっぽは通常の構えと同じ長さと角度。
+          const W = B().HOLD9(S);
+          if (W && W.how === 'tail') {
+            p.noTail = true; p.y -= h * W.K.lift / W.box[3]; p.wz = 1;
+            B().tailGrip(S, p, W, p.r * 180 / Math.PI, -W.rest.w);
+            B().armed(c, S, p, W);
+          } else B().doll(c, S, p);
+          if (g > 0.02) B().tongue(c, S, p, path(S, p, g, wob), 1 + 0.75 * msxEz(g) + 0.10 * msxDec(e, 0, 240));
           if (e > 0 && e < 420) { const xw = p.x + S.d * h * 0.92; add(c, () => { for (let i = 0; i < 9; i++) { const a = (i / 8 - 0.5) * 2.5, u1 = msxO3(e / 150), u0 = msxEz(msxPr(e, 80, 260)); if (u1 - u0 > 0.03) msxNeedle(c, xw, S.G - h * 0.62, S.d > 0 ? a : Math.PI - a, h * (0.18 + 0.7 * u0), h * (0.18 + (0.55 + 0.3 * H(i * 3)) * u1), h * 0.045, 1, C[0]); } }); } } }],
       se: [['hop', 'mb-p-leap', -9], ['gape', 'mb-p-breath-in', -10], ['lick', 'mb-p-lick', -3], ['wall', 'mb-p-boing', -6, 0.85], ['wall', 'mb-p-stomp', -10], ['wall', 'bt-guard', -9], ['slurp', 'mb-p-suck', -10], ['back', 'mb-p-pop', -11], ['land', 'mb-p-tap', -10]],
       help: team({ reach: REACH, end: END, word: 900, tex: ['aqGlint', 'hpDome'], dim: 0.14, shake: [[60, 10]],

@@ -8,6 +8,7 @@ let ng = 0; const ok = (n, v, note = '') => { if (!v) ng++; console.log(`${v ? '
 // ---- 引き方 ----
 const src = rd('src/parts/39-beat-quest-bout.jsx'), cut = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); if (i < 0 || j < 0) throw Error(`見つからない: ${a}`); return src.slice(i, j); };
 const c = { console, window: {}, Path2D: class {}, MSX_FX_FAMILY: { Tiger: 'tiger', Mocchi: 'mocchi', Suezo: 'suezo' }, BEAT_QUEST_BOUT_NEAR: {}, BEAT_QUEST_BOUT_LEND: {}, BEAT_QUEST_FOE_OWN: new Set(), beatQuestTechsOf: () => [], beatQuestFxBaseTech: () => '' }; vm.createContext(c);
+vm.runInContext(`${rd('src/parts/39-beat-quest-arm-moves.jsx')}\nthis.armName = beatQuestArmMoveName;`, c);
 vm.runInContext(`${cut('const BEAT_QUEST_BOUT_OWN', '// 敵の技と、ボスの体の部品')}\n${cut('const beatQuestBoutMoveOf = ', '// この1手を舞台で描けるか')}\nthis.Z = { HELP: BEAT_QUEST_BOUT_HELP, OWN: BEAT_QUEST_BOUT_OWN, of: beatQuestBoutMoveOf, file: beatQuestBoutOwnFile };`, c);
 const { HELP, OWN, of, file } = c.Z, name = (...a) => (of(...a) || [])[1], sps = Object.keys(HELP);
 ok('3体の、鈴・扇・笛に動きがある', sps.join() === 'Tiger,Mocchi,Suezo' && sps.every((s) => ['bell', 'fan', 'flute'].every((f) => HELP[s][f])));
@@ -18,6 +19,56 @@ ok('攻撃と同じ名前でも、敵への威力が0なら助ける動き(宵�
 ok('攻撃の名前で威力があれば、攻撃のまま', name('Mocchi', '枝垂ざくら', false, null, { form: 'flute', power: 12 }) === 'bq:Mocchi・枝垂ざくら' && name('Suezo', '歌う', false, null, { form: 'flute', power: 12 }) === 'bq:Suezo・歌う' && name('Tiger', '終狼咆哮', false, null, { form: 'bell', power: 8 }) === 'bq:Tiger・終狼咆哮');
 ok('武器でない技・敵の技・ほかの種類の武器は、助ける動きにならない', !/・助$/.test(name('Mocchi', '枝垂れ桜', false, null, null)) && !/・助$/.test(name('Mocchi', '枝垂れ桜', true, null, { form: 'flute', power: 0 }) || '') && !/・助$/.test(name('Mocchi', '桜もちの宴', false, null, { form: 'sword', power: 0 })));
 ok('大しっぽ割りは、敵に当てる技', name('Suezo', '大しっぽ割り', false, null, { form: 'axe', power: 24 }) === 'bq:Suezo・大しっぽ割り' && file(of('Suezo', '大しっぽ割り', false, null, { form: 'axe', power: 24 })) === OWN.Suezo[0]);
+// 本物の名前の表と系統を通す。別の武器の動き、同じ名前の攻撃、装備ランクの境目を含む。
+const moves = [
+  ...each.map(([sp, form, n]) => [sp, form, 1, n]),
+  ['Mocchi', 'flute', 2, '桜もちの宴'], ['Mocchi', 'bell', 2, '桜もちの宴'], ['Mocchi', 'gauntlet', 2, '桜の花守り'],
+  ['Tiger', 'gauntlet', 2, 'たてがみの守り'], ['Tiger', 'bell', 2, '奮い立つ咆哮'],
+  ['Suezo', 'tome', 2, '見切りの目'], ['Suezo', 'flute', 2, '目覚めの歌'], ['Suezo', 'bell', 2, '癒しのまなざし'],
+  ['Suezo', 'sword', 2, '大べろガード', 18],
+];
+const ranks = [1, 2, 3, 7, 11];
+const miss = moves.flatMap(([sp, form, line, n, power = 0]) => ranks.map((tier) => {
+  const tech = c.armName(sp, form, tier, line), v = of(sp, tech, false, null, { form, line, power });
+  return v && v[1] === `bq:${sp}・${n}・助` && file(v) === 'beat-quest-help' ? '' : `${sp}/${form}/${tier} ${tech}`;
+})).filter(Boolean);
+ok('武器と系統が違っても、名前の表に対応する助ける動きが出る', !miss.length, miss.join('・'));
+ok('斧と大槌の第2系統は大しっぽ割り', ranks.every((tier) => ['axe', 'hammer'].every((form) => {
+  const line = form === 'axe' ? 1 : 2;
+  return name('Suezo', c.armName('Suezo', form, tier, line), false, null, { form, line, power: 20 }) === 'bq:Suezo・大しっぽ割り';
+})));
+ok('攻撃の系統は助ける動きに変わらない', ranks.every((tier) => [
+  ['Suezo', 'fan', 2], ['Suezo', 'sword', 1], ['Suezo', 'sword', 3], ['Suezo', 'tome', 1], ['Tiger', 'gauntlet', 1],
+].every(([sp, form, line]) => !/・助$/.test(name(sp, c.armName(sp, form, tier, line), false, null, { form, line, power: 15 })) )));
+// 実際の武器から、助ける技の全系統を拾う。攻撃との取り違えと、将来の追加忘れを検出する。
+vm.runInContext(`${rd('src/parts/39-beat-quest-weapon.jsx')}\n${rd('src/parts/39-beat-quest-arm.jsx')}\nthis.arm = beatQuestArmTech; this.guard = beatQuestArmGuardTech; this.forms = BEAT_QUEST_WEAPON_FORMS;`, c);
+const arms = sps.flatMap((sp) => c.forms.flatMap(({ id: form }) => [1, 2, 3].flatMap((line) => ranks.map((tier) => {
+  const t = c.arm({ uid: 'a', form, line, tier, rarity: 'N', plus: 0, dup: 0 }, sp);
+  return t && (t.line || 1) === line ? t : null;
+})).filter(Boolean)));
+const helps = arms.filter((t) => t.help), fail = arms.filter((t) => {
+  const move = name(t.by, t.name, false, null, t), expected = moves.find(([sp, f, l]) => sp === t.by && f === t.form && l === (t.line || 1));
+  return t.help && (!c.guard(t) || t.power !== 0 || !expected) || (expected ? move !== `bq:${t.by}・${expected[3]}・助` : /・助$/.test(move));
+});
+ok('実際の武器で、味方専用の技はすべて威力0・防ぐ番にも選べる。攻撃と取り違えない', helps.length === moves.filter((m) => !m[4]).length * ranks.length && !fail.length, fail.map((t) => t.name).join('・'));
+// 防ぐ番は、敵に当てられる直前のライフへ戻してから、助ける技の見た目だけを作る。
+const battle = rd('src/parts/39-beat-quest-battle.jsx'), life = rd('src/parts/39-beat-quest-life-plate.jsx');
+vm.runInContext(`${battle.slice(battle.indexOf('const beatQuestGuardHelp ='), battle.indexOf('const BeatQuestScene ='))}
+${life.slice(life.indexOf('const beatQuestLifeRows ='), life.indexOf('const BeatQuestLifePlates ='))}
+${cut('const BEAT_QUEST_GUARD_HELP_MS =', 'const BEAT_QUEST_BOUT_LEAD =')}
+${cut('const BEAT_QUEST_BOUT_MARU =', '// 絵のまわりの空きと、並べた時の大きさ')}
+this.view = beatQuestGuardHelp; this.rows = beatQuestLifeRows; this.bout = beatQuestBoutOf; this.duration = BEAT_QUEST_GUARD_HELP_MS;`, c);
+Object.assign(c, { msxFxEngine() {}, ALL_PLAYER_MONSTERS: Object.fromEntries(sps.map((sp) => [sp, {}])), beatQuestFxOf: (b, l) => ({ sp: b.members[l.i].sp, tech: l.tech }), beatQuestSceneKo: () => false, beatQuestAuraPick: () => null, beatQuestFoeImg: () => '' });
+const prep = (t) => {
+  const act = { k: 'heal', sup: 'arm', i: 2, tech: t.name, id: t.id, rate: 90, v: 40, rise: 1 };
+  const foe = { k: 'foe', pre: 'sup', p0: [0, 0, 40], h0: [0, 20, 60], h1: [0, 0, 0] };
+  return { foe: {}, over: 'lose', log: [act, foe], members: ['Mocchi', 'Tiger', t.by].map((sp, i) => ({ sp, hp: 0, hpMax: 100, wt: i === 2 ? { [t.id]: t } : {} })) };
+};
+ok('防ぐ番は0.8秒以内。行動する位置が先頭以外でも、復活前後と敵の攻撃後を分け、戦闘記録を変えない', c.duration > 0 && c.duration <= 800 && helps.every((t) => {
+  const b = prep(t), before = JSON.stringify(b), v = c.view(b), last = v.log.at(-1), x = c.bout(v, last), p = c.rows(v, last);
+  return !v.over && last.beforeFoe && last.help && last.v === 0 && x.crew.join() === '2,1' && x.risen === 'A1' && !p[0].on && p[1].from === 0 && p[1].to === 20 && p[2].from === 40 && p[2].to === 60 && before === JSON.stringify(b);
+}));
+ok('防ぐ番で、通常の敵の技・ほかの行動に助ける動きを足さない', arms.filter((t) => !t.help).every((t) => !c.view(prep(t))) && !c.view({ log: [{ k: 'foe' }] }));
 // ---- 動きの中身 ----
 const P = 'src/parts/56-monsuc-boutfx-', v = { window: {}, Path2D: class {}, console }; v.globalThis = v; vm.createContext(v);
 vm.runInContext(`${['gl', 'tex', 'techs', 'show', 'moves'].map((k) => rd(`${P}${k}.jsx`)).join('\n')};globalThis.MV = MSX_FX_MOVES; globalThis.TX = MSX_FX_TEX;`, v);

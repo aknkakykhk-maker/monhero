@@ -620,6 +620,16 @@ const BeatQuestSceneArt = ({ m, className, centered = true, mirrored = false, at
   const mon = beatQuestMonOf(m.sp); const src = mon ? mon.imgUrl || '' : '';
   return <img className={className} src={src} alt="" draggable={false} />;
 };
+// 防ぐ番の武器の技は、敵の記録の直前にある。回復直後の隊で同じ振り付けを出す。
+// 計算と記録はそのまま。ここで回復を見せたら、続く敵の場面では h0 から減らすだけ。
+const beatQuestGuardHelp = (b) => {
+  const foe = b.log[b.log.length - 1], act = b.log[b.log.length - 2];
+  if (!foe || foe.k !== 'foe' || foe.pre !== 'sup' || !act || act.k !== 'heal' || act.sup !== 'arm' || !Array.isArray(foe.h0)) return null;
+  const t = b.members[act.i]?.wt?.[act.id];
+  if (!t || !t.help) return null;
+  const last = { ...act, k: 'ally', help: true, beforeFoe: true, v: 0, h0: foe.p0 || foe.h0, h1: foe.h0 };
+  return { ...b, over: null, members: b.members.map((m, i) => ({ ...m, hp: foe.h0[i] })), log: [...b.log.slice(0, -2), last] };
+};
 const BeatQuestScene = ({ b, onDone }) => {
   const polish = beatQuestPolishOn();
   const rootRef = React.useRef(null);
@@ -643,13 +653,13 @@ const BeatQuestScene = ({ b, onDone }) => {
   // 磨きの版は構えを短くする。動き・音・数字を同じ割合で速めるので、当たる瞬間はずれない(専用の音が溜めから1本のフロリエルはそのまま)
   const spd = polish && !floriel ? BEAT_QUEST_POLISH_SPD : 1;
   // 技の演出の共通の部品(バトル部)への継ぎ目。部品があるときだけ、当たる時刻・敵の絵・光をそちらに任せる。無い・使えないときは今までの場面のまま
-  const fxKit = polish && last.k !== 'heal' ? beatQuestFxKit(floriel) : null;
+  const fxKit = polish && last.k !== 'heal' && (!last.help || BEAT_QUEST_BOUT.state(b) === 'ready') ? beatQuestFxKit(floriel) : null;
   const fxRef = React.useRef(null), vanish = fxKit ? beatQuestVanishPlan(b, last) : null, fall = polish ? beatQuestFallPlan(b, last) : null; // 倒した敵が消える(39-beat-quest-vanish.jsx)
-  const sceneMs = polish ? (ko ? BEAT_QUEST_SCENE_KO_MS : BEAT_QUEST_SCENE_MS) / spd + BEAT_QUEST_POLISH_HOLD : ko ? BEAT_QUEST_SCENE_KO_MS : BEAT_QUEST_SCENE_MS;
+  const sceneMs = last.beforeFoe ? BEAT_QUEST_GUARD_HELP_MS : polish ? (ko ? BEAT_QUEST_SCENE_KO_MS : BEAT_QUEST_SCENE_MS) / spd + BEAT_QUEST_POLISH_HOLD : ko ? BEAT_QUEST_SCENE_KO_MS : BEAT_QUEST_SCENE_MS;
   React.useLayoutEffect(() => {
     if (!fxKit) return undefined;
     const el = rootRef.current; let run = null;
-    try { run = fxKit.start({ root: el, ally: last.k === 'ally', ...beatQuestFxOf(b, last), rate: Math.max(0, Math.min(1, (last.rate || 0) / 100)), ko, vanish, fall }); } catch (e) { run = null; }
+    try { run = fxKit.start({ root: el, help: !!last.help, ally: last.k === 'ally', ...beatQuestFxOf(b, last), rate: Math.max(0, Math.min(1, (last.rate || 0) / 100)), ko, vanish, fall }); } catch (e) { run = null; }
     if (!run) { el.classList.remove('bqx'); return undefined; } // 使えない時は、今までの場面に戻す
     fxRef.current = run; el.dataset.bqTier = run.tier; if (numRef.current) numRef.current.style.visibility = 'hidden'; // 数字は当たりと同時に。隠す動きが付くまでの1〜2コマ、はじめの「0」が見えていた
     const r0 = 1350 / run.hit, anims = run.anims; anims.forEach((a) => { if (!a.bqOwn) a.playbackRate = r0; });
@@ -669,7 +679,7 @@ const BeatQuestScene = ({ b, onDone }) => {
         if (fx.se.hush > 0) timers.current.push(setTimeout(() => { hushed = true; held.splice(0).forEach((h) => { try { h.stop(0.03); } catch (e) {} }); }, fx.se.hush));
         const spare = {}; for (const [at, src, db, rate] of fx.se.list) timers.current.push(setTimeout(() => { if (!doneRef.current) beatQuestSeNow(src, { db, ...(rate && rate !== 1 ? { rate } : {}) }, spare); }, at));
       }
-      else { const oldSpare = {}; for (const se of [...beatQuestSceneSe(last,floriel), ...(ko ? [{ at: 1950, src: 'audio/se-bt-ko.mp3' }, { at: 2600, src: 'audio/se-raid-boom-big.mp3' }] : [])]) timers.current.push(setTimeout(() => { if (!doneRef.current) {
+      else if (!last.help) { const oldSpare = {}; for (const se of [...beatQuestSceneSe(last,floriel), ...(ko ? [{ at: 1950, src: 'audio/se-bt-ko.mp3' }, { at: 2600, src: 'audio/se-raid-boom-big.mp3' }] : [])]) timers.current.push(setTimeout(() => { if (!doneRef.current) {
         beatQuestSeTame(se.src, last.k === 'heal'); if (!se.local) { if (last.k === 'heal') Audio_.fgPlaySeFile(se.src); else beatQuestSeNow(se.src, {}, oldSpare, 250); }
         else { const wanted = () => active && !doneRef.current;
           Promise.resolve(Audio_.fgPlaySeFile(se.src,{wanted})).then(h => { if (!h) return; if (wanted()) florielSe.current = h; else h.stop(0); }).catch(() => {}); }
@@ -691,7 +701,7 @@ const BeatQuestScene = ({ b, onDone }) => {
       if (t < to && !doneRef.current) counter = setTimeout(step, Math.min(34, Math.max(1, to - t)));
     };
     timers.current.push(setTimeout(step, from - 20), hold.due() ? setTimeout(freeze, (fx ? fx.end : sceneMs) - 240) : setTimeout(finish, fx ? fx.end : sceneMs));
-    const lifeStop = polish && (last.k === 'foe' || last.k === 'heal') ? beatQuestLifePlay(rootRef.current, b, last, { hit: fx ? fx.hit : 1350 / spd, end: fx ? fx.end : sceneMs, steps: fx ? fx.life : null }) : null;
+    const lifeStop = polish && (last.k === 'foe' || last.k === 'heal' || last.help) ? beatQuestLifePlay(rootRef.current, b, last, { hit: fx ? fx.hit : last.beforeFoe ? 220 : 1350 / spd, end: fx ? fx.end : sceneMs, steps: fx ? fx.life : null }) : null;
     const fallStop = fall ? beatQuestFallPlay(rootRef.current, fall, { at: fx && fx.fallAt ? fx.fallAt : Math.max(0, sceneMs - fall.len), seats: fx && fx.fallSeats ? (ms) => fx.fallSeats(ms - fx.hit) : null, muted: () => !active || doneRef.current }) : null;
     const vanishStop = vanish && fx && fx.seatAt ? beatQuestVanishPlay({ host: rootRef.current.querySelector('.bqx-host'), b, plan: vanish, at: fx.vanishAt, hit: fx.hit, seatAt: fx.seatAt, hide: fx.hide, burst: fx.burst, muted: () => !active || doneRef.current }) : null;
     return () => { active = false; if (lifeStop) lifeStop(); if (vanishStop) vanishStop(); if (fallStop) fallStop(); stopFlorielSe(); clearTimeout(counter); timers.current.forEach(clearTimeout); };
@@ -702,7 +712,7 @@ const BeatQuestScene = ({ b, onDone }) => {
   const pct = (v, max) => `${Math.max(0, Math.min(100, (v / max) * 100))}%`;
   const foeAfter = b.foe.hp, foeBefore = last.k === 'ally' ? Math.min(b.foe.hpMax, b.foe.hp + split.fin) : b.foe.hp;
   const finishMark = !floriel && shown > 0 ? beatQuestFinishLook(last) : null;
-  const motion = last.k === 'foe' ? 'lunge' : last.k === 'heal' ? 'pray' : ({ sure: 'aim', crit: 'dash', heavy: 'jump', drain: 'sway', eco: 'bob' }[last.habit] || 'bob');
+  const motion = last.k === 'foe' ? 'lunge' : last.k === 'heal' || last.help ? 'pray' : ({ sure: 'aim', crit: 'dash', heavy: 'jump', drain: 'sway', eco: 'bob' }[last.habit] || 'bob');
   // 剣を振る2技だけ公式の剣姿を一瞬出す。専用の剣姿には染色マスクがないため、染めた子は色を消さず花束のまま踏み込む。
   const swing = floriel && (floriel.key === 'u7' || floriel.key === 'u8');
   const swordArt = swing && !who?.colors?.some(Boolean);
@@ -713,13 +723,13 @@ const BeatQuestScene = ({ b, onDone }) => {
   const label = last.k === 'foe' ? `${b.foe.name}の「${last.tech}」` : `${who ? who.name || beatQuestMonName(who.sp) : ''}の「${last.tech}」`;
   const sup = last.k === 'ally' && last.crit && last.superCrit === true;
   return (
-    <div ref={rootRef} data-beat-quest-scene={last.k} data-bq-floriel-scene={floriel?.key} data-bq-floriel-armed-ready={armedReady || undefined} data-beat-quest-scene-big={big ? '1' : undefined} data-beat-quest-scene-ko={ko ? '1' : undefined} className={`mhqs mhqs-${last.k}${big ? ' big' : ''}${ko ? ' ko' : ''}${last.crit && last.k === 'ally' ? ' bqcrit' : ''}${last.crit && last.superCrit === true && last.k === 'ally' ? ' bqsuper' : ''}${polish ? ' bqp' : ''}${fxKit ? ' bqx' : ''}`} style={{ '--amp': amp, '--bqp-n': String(Math.abs(shown || 0)).length, '--bqp-out': `${Math.max(0, sceneMs * spd - 200)}ms`, ...beatQuestStoryBattleBgStyle(b) }} onClick={() => { if (!hold.due()) finish(); }}>
+    <div ref={rootRef} data-beat-quest-scene={last.k} data-bq-help={last.help ? last.beforeFoe ? 'guard' : 'ally' : undefined} data-bq-floriel-scene={floriel?.key} data-bq-floriel-armed-ready={armedReady || undefined} data-beat-quest-scene-big={big ? '1' : undefined} data-beat-quest-scene-ko={ko ? '1' : undefined} className={`mhqs mhqs-${last.k}${big ? ' big' : ''}${ko ? ' ko' : ''}${last.crit && last.k === 'ally' ? ' bqcrit' : ''}${last.crit && last.superCrit === true && last.k === 'ally' ? ' bqsuper' : ''}${polish ? ' bqp' : ''}${fxKit ? ' bqx' : ''}`} style={{ '--amp': amp, '--bqp-n': String(Math.abs(shown || 0)).length, '--bqp-out': `${Math.max(0, sceneMs * spd - 200)}ms`, ...beatQuestStoryBattleBgStyle(b) }} onClick={() => { if (!hold.due()) finish(); }}>
       {/* 揺れるのは戦場の絵(.shake)だけ。題の帯・数字・ライフ・クリティカルの文字は .ui に置いて揺らさない(r1218-002) */}
       <div className="shake">
         <i className="field-bg" aria-hidden="true" />
         {fxKit ? <i className="bqx-shade" aria-hidden="true" /> : null}
         <div className="foe">
-          <BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art ${last.k === 'foe' ? 'm-lunge' : last.k === 'ally' ? 'hit' : ''}`} src={beatQuestFoeImg(b.foe)} />
+          <BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art ${last.k === 'foe' ? 'm-lunge' : last.k === 'ally' && !last.help ? 'hit' : ''}`} src={beatQuestFoeImg(b.foe)} />
           {last.k === 'ally' ? bloom : null}
           {finishMark ? <BeatQuestFinishMark mark={finishMark} superHit={sup} /> : null}
         </div>
@@ -729,7 +739,7 @@ const BeatQuestScene = ({ b, onDone }) => {
           {b.members.map((m, i) => (m.hp > 0 ? <div key={i} className="hw" style={{ '--k': i }}><BeatQuestSceneArt m={m} size={BEAT_QUEST_POLISH_ART} className="h" /><i className="painted-hit" /></div> : null))}
         </div> : null}
         {polish && last.k === 'foe' ? <div className={`bqp-hurt${last.target === 'all' ? ' all' : ''}`}>
-          {b.members.map((m, i) => ((last.target === 'all' || last.aim === i) ? <BeatQuestSceneArt key={i} m={m} size={BEAT_QUEST_POLISH_ART} className={`h${beatQuestHurtOf(last, i) > 0 ? ' ouch' : ''}`} /> : null))}
+          {b.members.map((m, i) => ((last.h0?.[i] ?? m.hp) > 0 && (last.target === 'all' || last.aim === i) ? <BeatQuestSceneArt key={i} m={m} size={BEAT_QUEST_POLISH_ART} className={`h${beatQuestHurtOf(last, i) > 0 ? ' ouch' : ''}`} /> : null))}
         </div> : null}
         {ally && who ? <BeatQuestSceneArt m={who} size={polish ? BEAT_QUEST_POLISH_ART : 280} attacking={!(fxKit && floriel)} formFlash={!(fxKit && floriel)} className={`hero m-${floriel ? 'floriel-' + florielMove : motion}${swordArt ? ' bq-floriel-bouquet' : ''}`} /> : null}
         {swordArt ? <img className="hero m-floriel-swing bq-floriel-armed" src="images/xmas-special-2026/armed.webp" alt="" aria-hidden="true" draggable={false} onLoad={() => setArmedReady(true)} /> : null}
@@ -741,7 +751,7 @@ const BeatQuestScene = ({ b, onDone }) => {
       <div className="ui">
         <div className="band">{last.k === 'ally' && !last.help ? <i className="fin">フィニッシュ</i> : null}<em>{last.k === 'foe' ? <>{beatQuestFoeNameWrap(b.foe.name)}の<wbr />「{last.tech}」</> : <>{who ? who.name || beatQuestMonName(who.sp) : ''}の<wbr />「{last.tech}」</>}</em><small>{last.k === 'foe' ? beatQuestFoeRateText(last) : `成績 ${last.rate}%`}</small></div>
         <div className="foe">
-          {last.k === 'ally' ? <div className="hit-readout" data-wide-face={b.foe.sp === 'Ghost' ? "1" : undefined}>
+          {last.k === 'ally' && !last.help ? <div className="hit-readout" data-wide-face={b.foe.sp === 'Ghost' ? "1" : undefined}>
             {last.crit && shown > 0 ? (sup
               ? <span className="critlbl s" data-beat-quest-crit="super"><b>SUPER</b>{' '}<b>CRITICAL!</b></span>
               : <span className="critlbl n" data-beat-quest-crit="crit"><b>CRITICAL!</b></span>) : null}
@@ -768,7 +778,7 @@ const BeatQuestScene = ({ b, onDone }) => {
             <b className="num" ref={numRef}>0</b>
           </div>
         ) : null}
-        {polish && (last.k === 'foe' || last.k === 'heal') ? <BeatQuestLifePlates b={b} last={last} /> : null}
+        {polish && (last.k === 'foe' || last.k === 'heal' || last.help) ? <BeatQuestLifePlates b={b} last={last} /> : null}
       </div>
       {big && who && !last.crit && !polish ? (
         <div className="cutin"><BeatQuestSceneArt m={who} attacking className="face" centered={false} /><b>パーフェクト!</b></div>
@@ -3243,6 +3253,8 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   // 「ガッツをためる」「何もしない」の回復を、戦いの画面の上で見せる(39-beat-quest-charge.jsx)。出している間は1手前の並びのまま・技の場面は後に出す
   const chargePrev = React.useRef(b), [chargeOn, setCharge] = React.useState(null), charge = !fxOn ? null : chargeOn && chargeOn.key === sceneKey ? chargeOn : chargePrev.current !== b ? beatQuestChargeOf(chargePrev.current, b, sceneKey) : null;
   React.useLayoutEffect(() => { chargePrev.current = b; if (charge && charge !== chargeOn) setCharge(charge); });
+  const [helpSeen, setHelpSeen] = React.useState('');
+  const guardHelp = scene && fxOn && helpSeen !== sceneKey && beatQuestFxLen() !== 'none' ? beatQuestGuardHelp(b) : null;
   const sceneEx = !!(sceneLog && sceneLog.k === 'ex'); // EX と合体技は、専用の場面(39-beat-quest-ex-show.jsx)
   const sceneSkip = !sceneLog || sceneEx || sceneLog.k === 'heal' || sceneLog.k === 'rest' || (!!beatQuestFlorielScene(b, sceneLog) && !(fxOn && BEAT_QUEST_BOUT.of(b)));
   // 決着の場面の間は、画面の外側に出る案内の輪も隠す。body に印を付ける(:has で画面全体を調べる書き方は、演奏まで重さが残る)
@@ -3380,7 +3392,11 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
       {!scene && !again ? <BeatQuestFxTrialPanel canLoop={!sceneSkip} onLoop={() => setAgain(1)} /> : null}
       {charge ? <BeatQuestCharge key={`c${charge.key}`} charge={charge} onDone={() => setCharge(null)} /> : null}
       {scene && sceneEx ? <BeatQuestExShow key={sceneKey} b={b} log={sceneLog} fresh={exFresh.current} onDone={sceneDone} /> : null}
-      {charge ? null : scene && sceneLog && !sceneEx && beatQuestFxLen() === 'none' ? (b.run && b.run.lap ? <BeatQuestQuickNote key={`q${sceneKey}`} b={b} log={sceneLog} ms={600} onDone={sceneDone} /> : <BeatQuestPlainHit key={sceneKey} b={b} onDone={sceneDone} />) : scene && sceneLog && !sceneEx ? <BeatQuestFxGate key={sceneKey} b={b} skip={sceneSkip}><BeatQuestScene b={b} onDone={sceneDone} /></BeatQuestFxGate> : null}
+      {charge ? null : guardHelp ? (
+        <BeatQuestFxGate key={`guard-${sceneKey}`} b={guardHelp}>
+          <BeatQuestScene b={guardHelp} onDone={() => { BEAT_QUEST_CHARGE_SEEN.key = sceneKey; setHelpSeen(sceneKey); }} />
+        </BeatQuestFxGate>
+      ) : scene && sceneLog && !sceneEx && beatQuestFxLen() === 'none' ? (b.run && b.run.lap ? <BeatQuestQuickNote key={`q${sceneKey}`} b={b} log={sceneLog} ms={600} onDone={sceneDone} /> : <BeatQuestPlainHit key={sceneKey} b={b} onDone={sceneDone} />) : scene && sceneLog && !sceneEx ? <BeatQuestFxGate key={sceneKey} b={b} skip={sceneSkip}><BeatQuestScene b={b} onDone={sceneDone} /></BeatQuestFxGate> : null}
       {!scene && total && sceneLog && sceneLog.k !== 'rest' ? <BeatQuestTotal key={`t${sceneKey}`} b={b} log={sceneLog} onDone={() => setTotal(false)} /> : null}
       {gearOpen ? <BeatQuestGearTrim st={st} onClose={() => setGearOpen(false)} /> : null}
     </div>
