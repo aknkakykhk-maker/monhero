@@ -69,7 +69,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     await page.locator('[data-mh-help]').waitFor({ timeout: 20000 });
     await page.locator('footer button[aria-label=""]').dispatchEvent('click');
     await page.getByText('DEBUG MENU').first().waitFor({ timeout: 20000 });
-    await page.locator('summary').filter({ hasText: '⚔️ バトル' }).first().dispatchEvent('click');
+    await page.locator('[data-category="battle"]').dispatchEvent('click');
     await page.locator('[data-debug-card-battle]').dispatchEvent('click');
     await page.locator('[data-card-top="starter"]').waitFor({ timeout: 20000 });
     await page.locator('[data-card-kit="powerful"]').click();
@@ -83,8 +83,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     await page.locator('[data-card-top="top"]').waitFor({ timeout: 20000 });
     // ① レイド画面へ(カードのトップの「戻る」→ デバッグ → ジャック確認 → クリスマス)
     await page.getByRole('button', { name: '戻る' }).first().click();
-    await page.getByText('DEBUG MENU').first().waitFor({ timeout: 20000 });
-    await page.locator('summary').filter({ hasText: 'チュートリアルと旧画面' }).first().dispatchEvent('click');
+    await page.locator('.mh-debug-hub h2').filter({ hasText: /^バトル$/ }).waitFor({ timeout: 20000 });
     await page.locator('[data-debug-raid-jack]').dispatchEvent('click');
     await page.locator('[data-raid-xmas-open]').click();
     await page.locator('[data-raid-challenge-card]').first().waitFor({ timeout: 20000 });
@@ -119,15 +118,16 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     await page.waitForTimeout(800);
     await page.getByRole('button', { name: '戻る' }).first().click().catch(() => {});
     await page.waitForTimeout(800);
-    const debugOpen = await page.getByText('DEBUG MENU').first().isVisible().catch(() => false);
+    const debugOpen = await page.locator('.mh-debug-hub h2').filter({ hasText: /^バトル$/ }).isVisible().catch(() => false);
     if (!debugOpen) {
       await page.getByRole('button', { name: '設定' }).first().dispatchEvent('click');
       await page.getByRole('button', { name: 'ヘルプ' }).first().dispatchEvent('click');
       await page.locator('[data-mh-help]').waitFor({ timeout: 20000 });
       await page.locator('footer button[aria-label=""]').dispatchEvent('click');
       await page.getByText('DEBUG MENU').first().waitFor({ timeout: 20000 });
+      await page.locator('[data-category="battle"]').dispatchEvent('click');
     }
-    await page.locator('summary').filter({ hasText: '⚔️ バトル' }).first().dispatchEvent('click');
+    await page.locator('.mh-debug-hub h2').filter({ hasText: /^バトル$/ }).waitFor();
     await page.locator('[data-debug-card-battle]').dispatchEvent('click');
     await page.locator('[data-card-top="top"]').waitFor({ timeout: 20000 });
     await page.waitForTimeout(1200);
