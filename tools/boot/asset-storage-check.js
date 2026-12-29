@@ -276,7 +276,8 @@ async function gameSide() {
     const plays = (v, id) => v.on.length === 1 && v.key === id && v.kind === 'bgm' && !v.hold && !v.home;
     // 前の曲を鳴らしてから、届かない曲を頼む。how … 頼み方
     const begin = async (id, { from = OLD, limit = 600000, how = 'playBGM', arg } = {}) => {
-      farMode = 'ok'; await page.evaluate((k) => { window.__mhTestStandInWaits = [600000]; Audio_.setBgmVolume(50); return Audio_.playBGM(k); }, from);
+      // 前の回の「待つ長さ」が短いまま残っていると、混んだ台で前の曲を読み直す間に HOME の曲へ替わり、そのまま戻らない(2026-12-28)。前の曲が鳴るまでは長くしておく
+      farMode = 'ok'; await page.evaluate((k) => { window.__mhTestStandInWaits = [600000]; window.__mhTestBgmHoldMs = 600000; Audio_.setBgmVolume(50); return Audio_.playBGM(k); }, from);
       const was = await until((v) => plays(v, from)); farMode = 'gate';
       await page.evaluate(([k, l, h, a]) => { window.__mhTestBgmHoldMs = l; void Audio_[h](k, a); }, [id, limit, how, arg]); await wait(300);
       return { was, now: await see() };
@@ -312,7 +313,7 @@ async function gameSide() {
     check('待つ間に消音したらすぐ止まり、届いても鳴らない。音量を戻すと頼んだ曲が鳴る', v.on.length === 0 && s.on.length === 0 && plays(on, A), J({ v, s, on }));
     A = next(); ({ was } = await begin(A)); await page.evaluate(() => Audio_.stopBGM()); v = await see(); openGate(); await wait(1000); s = await see();
     check('待つ間に曲を止めたら、届いても鳴り出さない', v.on.length === 0 && s.on.length === 0 && s.want === null, J({ v, s }));
-    A = next(); farMode = 'ok'; await page.evaluate((k) => Audio_.playBGM(k), OLD); was = await until((x) => plays(x, OLD)); farMode = 'gate';
+    A = next(); farMode = 'ok'; await page.evaluate((k) => { window.__mhTestBgmHoldMs = 600000; return Audio_.playBGM(k); }, OLD); was = await until((x) => plays(x, OLD)); farMode = 'gate';
     await page.evaluate((k) => { void Audio_.fadeOutBGM(600); void Audio_.playBGM(k); }, A); await wait(200); v = await see(); openGate(); s = await until((x) => plays(x, A));
     check('わざと消している途中の曲は、待つ間に残さない', v.on.length === 0 && plays(s, A) && s.gain > 0, J({ v, s }));
     // 読めない曲のあと別の画面へ移り、また同じ画面へ来たら、取り直しの間(ここでは10分)を待たずに取りに行く
@@ -322,7 +323,7 @@ async function gameSide() {
       await page.evaluate((k) => { void Audio_.playBGM(k); }, A); s = await until((x) => plays(x, A), 6000);
       check(`代わりの曲のあと、${name}を通ってまた来たら、すぐ取りに行って頼んだ曲になる`, first.home && mid.on.length === 1 && plays(s, A) && far.length === 1, J({ first, mid, s, far: far.length }));
     }
-    A = next(); farMode = 'ok'; await page.evaluate((k) => Audio_.playBGM(k), OLD); was = await until((x) => plays(x, OLD)); farMode = '404'; await page.evaluate((k) => { void Audio_.playBGM(k); }, A); s = await until((x) => x.home);
+    A = next(); farMode = 'ok'; await page.evaluate((k) => { window.__mhTestBgmHoldMs = 600000; return Audio_.playBGM(k); }, OLD); was = await until((x) => plays(x, OLD)); farMode = '404'; await page.evaluate((k) => { void Audio_.playBGM(k); }, A); s = await until((x) => x.home);
     check('読めないと分かった時は、待ち切らずに HOME の曲へ替わる', s.home && s.on.length === 1 && s.on[0] !== was.on[0], J(s));
     A = next(); ({ was, now } = await begin(A, { limit: 1500, arg: { hold: false } })); s = await until((x) => x.home); openGate(); v = await until((x) => plays(x, A));
     check('勝ち負け・結果の画面(hold:false)は、前の曲を残さず止めて待ち、同じ長さで HOME の曲、届いたら頼んだ曲', quiet(now, A) && s.home && plays(v, A), J({ was, now, s, v }));
@@ -554,7 +555,11 @@ async function gameSide() {
     check('外した後: 長い曲は、鳴り始めた後につながらなくなっても、続きの区切りが鳴る', had > 0 && more > had, `${had} → ${more}`);
     await c13.close();
     const c14 = await browser.newContext(); reportReply = 'false';
-    page = await open(c14, FEW); far.length = 0; x = await read(page, pair[3]);
+    page = await open(c14, FEW);
+    // 読む前に端末の置き場を1度見る(ゲームは2秒まで待つ)。開いた直後の混んだ台では、その返事だけで1秒を超えて赤になった(2026-12-29。空いた台では1ms)。
+    // 置き場が続けて3回すぐ返事をするまで待ってから測る。落ち着かなければ、そのまま測って赤になる
+    await page.evaluate(async () => { for (let i = 0, n = 0; i < 150 && n < 3; i++) { const t = performance.now(); await (await caches.open(ASSET_CACHE_NAME)).match('mh-check-none'); n = performance.now() - t < 100 ? n + 1 : 0; await new Promise((r) => setTimeout(r, 200)); } });
+    far.length = 0; x = await read(page, pair[3]);
     check('外した後: サーバーが「止める」と返したら、残していない曲も置き場から読まない(2026-12-26 窓口)', x.sha === null && far.length === 0 && x.ms < 1000, tell(x));
     r = await play(page, song); check('外した後: 止まっていて曲が無い時、演奏は始めずに返る(窓が出て戻れる)', r.got === false && far.length === 0 && r.ms < 5000, `${r.got}・${r.ms}ms`);
     // 画面の曲は、残してある HOME の曲に替わる。鳴らし始めた音の中身で見分ける(先に、ふつうに鳴らした時の中身を取っておく)
