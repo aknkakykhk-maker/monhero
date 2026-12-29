@@ -240,8 +240,14 @@ const BGM_UNRELEASED_TRACKS = Object.freeze([
 // 場面の曲として裏で流す時(playBGM)だけ、頭の無音を飛ばす秒数(2026-12-24 社長「無音を飛ばす」r1223-561)。くり返しの2周目からも、ここへ戻る。
 // 演奏・鑑賞・曲選びとBGMアレンジの試聴は、曲の頭から鳴らす(譜面の時刻は曲の頭から数える)。音が始まる少し手前の秒を書く。
 // 後ろの2曲は、クリスマスのイベントページとレイド戦の曲。お話の曲は、間が場面に合っているかもしれないので入れない
-const BGM_HEAD_SKIP_SEC = Object.freeze({ melo_dear_santa: 2.12, melo_kiss_mystery: 2.5, melo_winter_fall: 2.19, melo_heroes_horizon: 1.8, title_light_heroes_horizon: 1.8, melo_kanon: 2, melo_kanon_short: 2 });
+const BGM_HEAD_SKIP_SEC = Object.freeze({ melo_dear_santa: 2.12, melo_kiss_mystery: 2.5, melo_winter_fall: 2.19, melo_heroes_horizon: 1.8, title_light_heroes_horizon: 1.8, melo_kanon: 2, melo_kanon_short: 2, melo_hyouka: 2, melo_hyouka_short: 2 });
 const BGM_TRACK_BY_ID = Object.fromEntries(BGM_TRACKS.map(track => [track.id, track]));
+// 第11話の挿入歌は曲選び・通常のBGM設定には並べない。
+[
+  {id:'hyouka_story1',src:'audio/hyouka-story1.mp3',loop:true},
+  {id:'hyouka_story2',src:'audio/hyouka-story2.mp3',loop:false},
+  {id:'hyouka_story3',src:'audio/hyouka-story3.mp3',loop:false},
+].forEach(track => { BGM_TRACK_BY_ID[track.id] = {...track, gain:1, insertSong:true}; });
 // 曲を選ぶ一覧(BGMアレンジ・自動戦闘のBGM・MFバトルカードの対戦BGMとその「おまかせ」)に出すかどうか(2026-11-26 ミハリの指摘・PR #7771)。
 // 公開を止めている曲は、はじめから BGM_TRACKS に入れない(上の BGM_UNRELEASED_TRACKS)。鳴らす口(BGM_TRACK_BY_ID)は絞らない。HOME やレイドの曲として決まった時刻から鳴らす物は、一覧に出る前でも鳴らせる。
 //  ・BGM_TRACK_LISTED_FROM … 一覧に出しはじめる時刻。モンヒロビートの RHYTHM_SONG_RELEASE_AT と同じ時刻にそろえる。見るたびに数え直す(CLAUDE.md ⑥-4)

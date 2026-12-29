@@ -3,9 +3,14 @@
 // 交換した物は、モンサクの持ちこみの数(mh_monsuc_meta_v1 の items)に足す。新しいキーは作らない・既存の値の意味は変えない。
 // ビートP(RHYTHM_EVENT_POINTS_KEY)と持ちこみの数は、1つの取引で保存する(どちらかが書けなければ両方戻す。曲・スタンプの交換と同じ)。
 // 公開の印 monheroSuccess が立つまで、売り場(交換所の「モンサク」タブ)を出さない・交換もしない。
-// 砂時計2種(時渡り・虹)は、育成への持ちこみ方が決まってから並べる(いまは育成の中でだけ手に入る)。
+// 砂時計はマーケットだけ。持ちこみ用の一覧や、贈り物・助手の見つけ物に加えない。
+const MONSUC_SHOP_CLOCKS = Object.freeze({
+  sand: { icon: 'images/success/items/hourglass.png', name: '時渡りの砂時計', e: '⏳', desc: '同じ相手ともう一度戦えます。持ちこみの枠は使いません' },
+  rainbow: { icon: 'images/success/items/hourglass-rainbow.png', name: '虹の時渡りの砂時計', e: '🌈', desc: '相手を引き直して戦えます。持ちこみの枠は使いません' },
+});
 
 const MONSUC_SHOP_OFFERS = Object.freeze([
+  { itemId: 'sand', cost: 450 }, { itemId: 'rainbow', cost: 1200 },
   { itemId: 'oil', cost: 75 }, { itemId: 'herb', cost: 75 },
   { itemId: 'band', cost: 225 }, { itemId: 'mag', cost: 225 }, { itemId: 'hachi', cost: 225 }, { itemId: 'omamori', cost: 225 }, { itemId: 'grass', cost: 225 },
   { itemId: 'dango', cost: 225 }, { itemId: 'guide', cost: 225 },
@@ -24,6 +29,9 @@ const monsucShopBuy = async (offerId, quantity = 1) => {
   const offer = monsucShopOffer(offerId);
   if (!offer) return { ok: false, reason: 'unknown' };
   if (!monsucShopOpen()) return { ok: false, reason: 'soon' };
+  return msxItemTurn(() => monsucShopPay(offer, quantity));
+};
+const monsucShopPay = async (offer, quantity) => {
   const q = Math.max(1, Math.min(MONSUC_SHOP_MAX, Math.floor(Number(quantity) || 1)));
   const cost = offer.cost * q;
   const beforePoints = await loadRhythmEventPoints();
@@ -38,14 +46,14 @@ const monsucShopBuy = async (offerId, quantity = 1) => {
   const saved = await saveStoredValuesOrRollback([
     { key: RHYTHM_EVENT_POINTS_KEY, before: beforePoints, next: nextPoints },
     { key: MSX_KEYS.meta, before: stored, next },
-  ], storeGet, storeSet);
+  ], storeGet, msxSetOrThrow);
   if (!saved) return { ok: false, reason: 'save', eventPoints: beforePoints };
   return { ok: true, eventPoints: nextPoints, cost, have: had + q };
 };
-const monsucShopReasonText = (r) => (r === 'points' ? 'ビートPが足りません。' : r === 'omaMax' ? 'おまかせ育成券は99枚まで持てます。' : r === 'max' ? `持てるのは${MONSUC_SHOP_MAX}個までです。` : r === 'soon' ? 'まだ交換できません。' : '交換を保存できませんでした。ビートPと持ちこみの数は変えていません。');
+const monsucShopReasonText = (r) => (r === 'points' ? 'ビートPが足りません。' : r === 'omaMax' ? 'おまかせ育成券は99枚まで持てます。' : r === 'max' ? `持てるのは${MONSUC_SHOP_MAX}個までです。` : r === 'soon' ? 'まだ交換できません。' : '交換を保存できませんでした。ビートPと持ち物の数は変えていません。');
 
 // 交換所の「モンサク」タブの中身。効き目は持ちこみの画面と同じ数値の説明(msxItemFx)を出すので、芯を読みこんでから並べる
-function MonsucShopList({ points = 0, busy = false, disabled = false, openSheet, onExchange }) {
+function MonsucShopList({ carryOnly = false, points = 0, busy = false, disabled = false, openSheet, onExchange }) {
   const [have, setHave] = React.useState({});
   const [omaTickets, setOmaTickets] = React.useState(0); // おまかせ育成券の数(mh_monsuc_omakase_v1)
   const [ready, setReady] = React.useState(false);
@@ -56,8 +64,13 @@ function MonsucShopList({ points = 0, busy = false, disabled = false, openSheet,
   React.useEffect(() => { let alive = true; (async () => { try { if (typeof msxLoad === 'function') await msxLoad(); } catch (e) {} await reload(); if (alive) setReady(true); })(); return () => { alive = false; }; }, [reload]);
   if (!ready) return <p className="col-span-full text-center text-[12px] font-bold text-slate-300">読み込んでいます…</p>;
   return <>
+    {/* 虹だけは題が2行、説明が3行になる。札と交換ボタンの位置を保ったまま間を空ける。 */}
+    <style>{`
+      [data-market-card][data-monsuc-shop-offer="rainbow"] [data-market-card-name]{position:relative;bottom:2px;line-height:1.1}
+      [data-market-card][data-monsuc-shop-offer="rainbow"] [data-monsuc-shop-have]{line-height:1.1;padding-top:6px}
+    `}</style>
     <p data-monsuc-shop-note className="col-span-full text-[11px] font-bold leading-snug text-slate-300" style={typeof JA_WRAP_STYLE !== 'undefined' ? JA_WRAP_STYLE : undefined}>
-      {typeof jaWrap === 'function' ? jaWrap('モンヒロサクセスの育成に持っていくアイテムです。交換した物は、育成を始めるときの「持ちこみ」で選べます') : 'モンヒロサクセスの育成に持っていくアイテムです。交換した物は、育成を始めるときの「持ちこみ」で選べます'}
+      {typeof jaWrap === 'function' ? jaWrap('モンヒロサクセスで使えます。持ちこみの品は、育成を始めるときに選べます') : 'モンヒロサクセスで使えます。持ちこみの品は、育成を始めるときに選べます'}
     </p>
     {typeof MSX_OMA_TICKET_OFFER !== 'undefined' ? (() => {
       const offer = MSX_OMA_TICKET_OFFER;
@@ -71,12 +84,14 @@ function MonsucShopList({ points = 0, busy = false, disabled = false, openSheet,
       />;
     })() : null}
     {MONSUC_SHOP_OFFERS.map((offer) => {
-      const t = typeof MSX_ITEM_BY_ID !== 'undefined' ? MSX_ITEM_BY_ID[offer.itemId] : null;
+      const clock = MONSUC_SHOP_CLOCKS[offer.itemId];
+      if (clock && carryOnly) return null;
+      const t = clock || (typeof MSX_ITEM_BY_ID !== 'undefined' ? MSX_ITEM_BY_ID[offer.itemId] : null);
       if (!t) return null;
       const n = Math.max(0, Math.floor(Number(have[offer.itemId]) || 0));
-      const desc = typeof msxItemDesc === 'function' ? msxItemDesc(offer.itemId) : t.desc;
-      const when = offer.itemId === 'pack' ? '持ちこむと中身が使える' : t.when === 'before' ? '始める前に効く' : '育成中にも使える'; // オイリーパックは中身が初めから持ち物に入る(2026-11-18)
-      const item = { id: offer.id, name: t.name, emoji: t.e, type: 'item', currency: 'beatPoint', cost: offer.cost, desc: `${when}。${desc}` };
+      const desc = clock ? clock.desc : typeof msxItemDesc === 'function' ? msxItemDesc(offer.itemId) : t.desc;
+      const when = clock ? '大会で負けたとき' : offer.itemId === 'pack' ? '持ちこむと中身が使える' : t.when === 'before' ? '始める前に効く' : '育成中にも使える'; // オイリーパックは中身が初めから持ち物に入る(2026-11-18)
+      const item = { id: offer.id, name: t.name, emoji: t.e, icon: clock && clock.icon, type: 'item', currency: 'beatPoint', cost: offer.cost, desc: `${when}。${desc}` };
       return <MarketProductCard key={offer.id} dataAttrs={{ 'data-monsuc-shop-offer': offer.itemId }}
         item={item} owned={false} comingSoon={false}
         canBuy={points >= offer.cost && !busy && n < MONSUC_SHOP_MAX}
@@ -141,7 +156,7 @@ function MonsucCarryShop({ onClose }) {
       </div>
       <div className="flex-1 min-h-0 overflow-y-auto px-3 py-2">
         <div className={MARKET_GRID_CLASS}>
-          <MonsucShopList points={points} busy={sheetPending} disabled={sheetPending} openSheet={openSheet} onExchange={onExchange}/>
+          <MonsucShopList carryOnly points={points} busy={sheetPending} disabled={sheetPending} openSheet={openSheet} onExchange={onExchange}/>
         </div>
       </div>
       {sheet && typeof MarketPurchaseSheet === 'function' ? <MarketPurchaseSheet

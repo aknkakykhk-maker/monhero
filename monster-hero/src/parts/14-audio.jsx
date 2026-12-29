@@ -332,6 +332,9 @@ const Audio_ = (() => {
     "audio/bgm-winter-fall.mp3": "7ba38a0b2856",
     "audio/bgm-wrath-of-the-thorn-king.mp3": "d1ea326a4ee2",
     "audio/bgm-zenbu-hissatsuwaza.mp3": "5b91503c1743",
+    "audio/hyouka-story1.mp3": "2f38d2adffc6",
+    "audio/hyouka-story2.mp3": "d84109bb7685",
+    "audio/hyouka-story3.mp3": "6f78fc5fddb9",
     "audio/jingle-victory.mp3": "689c9715a824",
     "audio/nv-amb-blizzard.mp3": "7bfea5f641ff",
     "audio/nv-amb-boil.mp3": "80ad8b27dbcc",
@@ -1531,7 +1534,34 @@ const Audio_ = (() => {
   };
   const stopSource = (source) => { if (source) { try { source.onended = null; source.stop(); } catch (e) {} try { source.disconnect(); } catch (e) {} } };
   const stopJingles = () => { if (jingleTimer) clearTimeout(jingleTimer); jingleTimer = null; stopSource(jingleSource); jingleSource = null; };
-  const stopOthers = () => { stopSource(bgmSource); bgmSource = null; bgmSourceKey = null; };
+  // 挿入歌は前の音だけを別の音量で下げる。早送り・非表示・退出では余韻も止める。
+  let insertTail = null;
+  const stopInsertTail = () => {
+    if (!insertTail) return;
+    clearTimeout(insertTail.timer);
+    stopSource(insertTail.source);
+    insertTail.out.disconnect();
+    insertTail = null;
+  };
+  const insertOutput = (ctx,track,source) => {
+    if (!track.insertSong) return bgmGain;
+    const out = ctx.createGain();
+    out.connect(bgmGain);
+    source.insertOut = out;
+    return out;
+  };
+  const stopOthers = () => { stopInsertTail(); stopSource(bgmSource); bgmSource = null; bgmSourceKey = null; };
+  // 次の歌を鳴らせる所まで前の歌を残し、切り替えの瞬間から重ねる。
+  const replaceBgmSource = (ctx, track) => {
+    if (!bgmSource?.insertOut || !track.insertSong) return stopOthers();
+    stopInsertTail();
+    const source = bgmSource, out = source.insertOut, at = ctx.currentTime;
+    out.gain.cancelScheduledValues(at);
+    out.gain.setValueAtTime(out.gain.value,at);
+    out.gain.linearRampToValueAtTime(0,at+.4);
+    insertTail = {source,out,timer:setTimeout(stopInsertTail,420)};
+    bgmSource = null; bgmSourceKey = null;
+  };
   const resolveTrack = key => BGM_TRACK_BY_ID[key] || BGM_TRACK_BY_KEY[key] || null;
   const safeTrackGain = track => Math.max(0, Math.min(1.25, Number.isFinite(track?.gain) ? track.gain : 1));
   // ★fadeToBGM で下げている途中でも、次の曲を鳴らすときは予定を消してから音量を戻す(0のまま止まらないように)
@@ -1552,6 +1582,7 @@ const Audio_ = (() => {
     let timer = null, t0 = null;
     const holder = { buffer: null, onended: null, disconnect: () => { try { out.disconnect(); } catch (e) {} },
       stop: () => { clearTimeout(timer); if (t0 !== null && !run.done) run.pos = Math.max(from, Math.min(plan.end, from + ctx.currentTime - t0)); halt(); } };
+    if (track.insertSong) holder.insertOut = out;
     bgmSource = holder; bgmSourceKey = bgmSoundId = track.id;
     t0 = start(out);
     if (t0 === false || t0 === null) { t0 = null; stopOthers(); return; }
@@ -1603,6 +1634,10 @@ const Audio_ = (() => {
   const setBgmScene = (scene) => {
     if (bgmScene === (scene || null)) return;
     bgmScene = scene || null;
+    if (!scene) {
+      stopInsertTail();
+      if (resolveTrack(currentKey)?.insertSong) stopBGM();
+    }
     // 特別編を閉じたあと、同じ曲がその画面の曲だった時は、いつもの輪で鳴らし直せるようにする
     if (onceRun && !onceOf(resolveTrack(onceRun.id))) { if (bgmSourceKey === onceRun.id) stopOthers(); onceRun = null; }
     if (bgmSource && bgmSourceKey && !previewSource && !bgmLowering) easeTrackGain(resolveTrack(bgmSourceKey));
@@ -1612,7 +1647,7 @@ const Audio_ = (() => {
     const ctx = getAudioCtx();
     if (!ctx || request !== bgmRequest || key !== currentKey || !enabled || bgmVolumePct <= 0 || pageHidden || jingleSource || previewSource) return;
     if (bgmSource && bgmSourceKey === key) return;
-    stopOthers();
+    replaceBgmSource(ctx, track);
     const source = ctx.createBufferSource();
     applyTrackGain(track); riseTrackGain(track);
     const once = !!(bgmOnce && bgmOnce.key === key), scene = once ? null : onceFor(track);
@@ -1622,7 +1657,7 @@ const Audio_ = (() => {
       if (ctx.state !== 'running') resumeAudioCtxNoWait();
       return;
     }
-    source.buffer = buffer; source.loop = once ? false : track.loop !== false; source.connect(bgmGain);
+    source.buffer = buffer; source.loop = once ? false : track.loop !== false; source.connect(insertOutput(ctx,track,source));
     // 頭の無音を飛ばす曲(裏で流す時だけ)。試聴のあとは丸ごと解いた音が残っていて、区切らずにここから鳴らす
     const headSkip = once ? 0 : headSkipOf(track);
     if (headSkip) { source.loopStart = headSkip; source.loopEnd = buffer.duration; }
@@ -1671,12 +1706,14 @@ const Audio_ = (() => {
     }
     if (!long) { dropPrimedLong(); try { long = await openLongSong(ctx, entry); } catch (e) { if (!stale() && !(bgmOnce && bgmOnce.key === key)) noteBgmMiss(key); return; } }
     if (stale() || (bgmSource && bgmSourceKey === key) || !bgmGain) { long.release(); return; }
-    stopOthers();
-    applyTrackGain(track); if (questRise) bgmGain.gain.value = 0;
     const once = !!(bgmOnce && bgmOnce.key === key), scene = once ? null : onceFor(track);
     if (scene) {
       try { await long.ready(scene.run.pos); } catch (e) {}
-      if (stale() || bgmSource || !bgmGain || scene.run !== onceRun) { long.release(); return; }
+      if (stale() || (bgmSource && bgmSourceKey === key) || !bgmGain || scene.run !== onceRun) { long.release(); return; }
+    }
+    replaceBgmSource(ctx, track);
+    applyTrackGain(track); if (questRise) bgmGain.gain.value = 0;
+    if (scene) {
       playSceneOnce(ctx, track, scene, (out) => long.playFrom(scene.run.pos, out, () => {}, { loop: false }), () => long.release());
       if (ctx.state !== 'running') resumeAudioCtxNoWait();
       return;
@@ -1702,7 +1739,7 @@ const Audio_ = (() => {
       if (unwanted()) { stopOthers(); return; }
     }
     riseTrackGain(track);
-    const t0 = long.playFrom(fromSec, bgmGain, () => { const f = holder.onended; if (f) f(); }, { loop: once ? false : track.loop !== false, loopFrom: track.loopTo ? track.loopFrom : headSkip, loopTo: track.loopTo });
+    const t0 = long.playFrom(fromSec, insertOutput(ctx,track,holder), () => { const f = holder.onended; if (f) f(); }, { loop: once ? false : track.loop !== false, loopFrom: track.loopTo ? track.loopFrom : headSkip, loopTo: track.loopTo });
     if (t0 === false) { stopOthers(); return; }
     if (ctx.state !== 'running') resumeAudioCtxNoWait();
   };
@@ -1716,7 +1753,9 @@ const Audio_ = (() => {
     if (!key) return;
     if (key !== currentKey) { missedKey = null; clearTimeout(missTimer); return; }
     // 試聴・ジングルの読み込み中(previewKey・jingleWaiting)も割り込まない。どちらも、終わると場面の曲を頼み直す
-    if ((bgmSource && !bgmHolding()) || jingleSource || jingleWaiting || previewKey || !enabled || pageHidden || bgmVolumePct <= 0) return;
+    // 挿入歌の切り替え待ちだけは、前の歌を鳴らしたまま次の歌を取り直す。
+    const waitingInsert = bgmSource?.insertOut && bgmSourceKey !== key && resolveTrack(key)?.insertSong;
+    if ((bgmSource && !bgmHolding() && !waitingInsert) || jingleSource || jingleWaiting || previewKey || !enabled || pageHidden || bgmVolumePct <= 0) return;
     missedKey = null; clearTimeout(missTimer);
     if (fresh) missCount = 0;
     playBGM(key);
@@ -1835,6 +1874,7 @@ const Audio_ = (() => {
     fadingKey = null;
     if (bgmOnce && bgmOnce.key !== track.id) bgmOnce = null;
     if (onceRun && onceRun.id !== track.id) onceRun = null;
+    if (!track.insertSong) stopInsertTail();
     const before = currentKey;
     // 代わりの曲を流したまま、別の曲を頼まれた。鳴っている音を本当の名前(HOME の曲)へ戻し、取り直しの数え方もここで終わりにする。
     // 残しておくと、同じ画面へまた来た時に、すぐ取りに行かず、前の間あけの続きを待ってしまう(2026-12-27 ミハリの指摘)
@@ -1849,7 +1889,7 @@ const Audio_ = (() => {
     if (bgmWait && bgmWait.key !== track.id) endBgmWait();
     missedKey = null; clearTimeout(missTimer); // いまから頼むので、前の取り直しの予約は消す
     const request = ++bgmRequest;
-    if (bgmSourceKey && bgmSourceKey !== track.id) {
+    if (bgmSourceKey && bgmSourceKey !== track.id && !(track.insertSong && bgmSource?.insertOut)) {
       if (!enabled || bgmVolumePct <= 0 || pageHidden || buffers.has(sceneBufferKey(track.src)) || !hold || !canHoldBgm(track, before)) stopOthers();
       else if (bgmLowering) easeTrackGain(resolveTrack(bgmSoundId)); // 別の曲へ替えようと下げていた途中。残す曲を元の大きさへ
     }
@@ -1867,7 +1907,7 @@ const Audio_ = (() => {
       rememberSongBuffer(bufKey);
       return Promise.resolve();
     }
-    if (bgmSource && bgmSourceKey !== track.id) waitForBgm(track, fade);
+    if (bgmSource && bgmSourceKey !== track.id && !track.insertSong) waitForBgm(track, fade);
     if (bgmLongEntry(track.src)) return startBgmLong(track.id, track, bgmLongEntry(track.src), request);
     if (standInLive()) { if (!standIn.timer && !standIn.busy) armStandIn(standIn); return Promise.resolve(); } // 取り直しは refetchStandIn が間をあけてする
     // 無音で待っている時(ジングルのあと・勝ち負けの画面など)も、置き場だけにある曲は、同じ長さで HOME の曲へ替える
@@ -1910,6 +1950,8 @@ const Audio_ = (() => {
     const track = resolveTrack(key); if (!track) return Promise.resolve();
     const ctx = getAudioCtx();
     if (!ctx || !bgmGain || !bgmSource || bgmSourceKey === track.id || !enabled || pageHidden) return playBGM(key);
+    if (bgmSource.insertOut && track.insertSong) return playBGM(key);
+    if (bgmSourceKey === 'hyouka_story3' && track.id === 'original_home') ms = 1500;
     // まだ届いていない曲なら、前の曲を下げずに流したまま待つ。届いてから下げて替える
     if (!buffers.has(sceneBufferKey(track.src)) && !bgmLongEntry(track.src) && canHoldBgm(track)) return playBGM(key, { fade: Math.max(50, Number(ms) || 0) });
     const req = ++fadeRequest;
@@ -1991,7 +2033,7 @@ const Audio_ = (() => {
       return true;
     } catch (e) { if (request === previewRequest && previewKey === track.id) stopPreview(true); return false; }
   };
-  const stopBGM = () => { currentKey = null; if (questMix) nvApplyBuses(); onceRun = null; ++bgmRequest; stopPreview(false); stopJingles(); stopOthers(); };
+  const stopBGM = () => { stopInsertTail(); currentKey = null; if (questMix) nvApplyBuses(); onceRun = null; ++bgmRequest; stopPreview(false); stopJingles(); stopOthers(); };
 
   // BGMの出口を丸ごと作り直す。設定画面の「音を鳴らし直す」から呼ぶ。
   // 「running なのに時計が止まっている」「resume しても戻らない」状態は、
@@ -2506,8 +2548,8 @@ const Audio_ = (() => {
   const questHeads = new Map(); // 頭に印のある mp3 の、端末ごとの頭のずれ(url → 秒)。曲ごとに1回だけ測る
   let questWhole = null; // 途中だけを返さない所から丸ごと届いた曲 { url, bytes }。1曲だけ持ち、しばらくはこの曲の中で鳴らす
   // 取り寄せた所は、縮めたままの形(1つ0.1〜0.4MB)で覚えておき、同じ所は取り直さない。周回・連戦でも使い回す。合わせて6MBまで(古い物から捨てる)
-  // questNet … この遠征で新しく取り寄せた量。上限をこえたら、くじは覚えている所からだけ引く(39-beat-quest-song-pick.jsx)。くじの29曲をひと回りする分(平均5.3MB)
-  const questKept = new Map(), QUEST_KEPT_MAX = 6 * 1048576, QUEST_NET_MAX = 5.35e6; let questNet = 0;
+  // questNet … この遠征で新しく取り寄せた量。上限をこえたら、くじは覚えている所からだけ引く(39-beat-quest-song-pick.jsx)。くじの30曲をひと回りする分(平均5.49MB)
+  const questKept = new Map(), QUEST_KEPT_MAX = 6 * 1048576, QUEST_NET_MAX = 5.55e6; let questNet = 0;
   const questPartKey = (url, from) => `${url}|${from}`;
   const keepQuestPart = (url, from, bytes) => {
     questNet += bytes.byteLength; questKept.set(questPartKey(url, from), bytes);
@@ -2968,7 +3010,7 @@ const Audio_ = (() => {
     };
     step(false);
   };
-  const setPageHidden = (hidden) => { pageHidden = !!hidden; ctxTimeMark = null; outletForget(); if (pageHidden) { ++questAudioEpoch; questAudioNeedsClock = true; if (returnHealTimer) clearTimeout(returnHealTimer); returnHealTimer = null; ++bgmRequest; stopPreview(false); stopOthers(); stopJingles(); } else { if (currentKey) playBGM(currentKey); healAfterReturn(); } };
+  const setPageHidden = (hidden) => { pageHidden = !!hidden; ctxTimeMark = null; outletForget(); if (pageHidden) { stopInsertTail(); ++questAudioEpoch; questAudioNeedsClock = true; if (returnHealTimer) clearTimeout(returnHealTimer); returnHealTimer = null; ++bgmRequest; stopPreview(false); stopOthers(); stopJingles(); } else { if (currentKey) playBGM(currentKey); healAfterReturn(); } };
   const setEnabled = async (on) => { enabled = !!on; if (typeof window !== 'undefined') window.__mhAudioEnabled = enabled; applyRhythmMute(); applyFilmGain(); if (!enabled) { ++bgmRequest; stopPreview(false); stopOthers(); stopJingles(); { const want = nvAmbWant; void nvAmbient('none'); nvAmbWant = want; } } else if (currentKey) playBGM(currentKey); await ensure(); if (enabled) nvAmbientResume(); };
   const isEnabled = () => enabled;
   // いま実際に鳴っている曲を、外(検査)から見るための口。

@@ -191,9 +191,9 @@ const chooseReact = (s) => {
 };
 
 const RIVALS = (rng) => [0, 1].map(i => { const r = makeRaised(rng, 'B'); return { kind: i ? 'friend' : 'aid', name: i ? 'フレンドの子' : '助手のマスモン', species: r.species, stats: r.stats }; });
-const playRun = (id, preset, aidLv, species, aid, rematch, carry, bag, rivals) => {
+const playRun = (id, preset, aidLv, species, aid, rematch, carry, bag, rivals, clocks) => {
   const rng = SUC.rngOf(id, 'team');
-  let s = SUC.newRun({ id, species, aid, ...(FORCE_TYPE !== null ? { type: FORCE_TYPE } : {}), team: PRESETS[preset].team(rng), aidBondLv: aidLv, items: rematch || {}, carry: carry || [], bag: bag || {}, rivals: rivals ? RIVALS(rng) : [] });
+  let s = SUC.newRun({ id, species, aid, ...(FORCE_TYPE !== null ? { type: FORCE_TYPE } : {}), team: PRESETS[preset].team(rng), ...(clocks ? { rankBeta4: true, aidSkill2: true, hpAssist3: true, uketsugu3: true, aidSkill3: true } : {}), aidBondLv: aidLv, items: rematch || {}, carry: carry || [], bag: bag || {}, rivals: rivals ? RIVALS(rng) : [] });
   const trace = { loyal60: null, periodSums: {} };
   let guard = 0;
   while (!s.over && guard++ < 200) {
@@ -204,7 +204,12 @@ const playRun = (id, preset, aidLv, species, aid, rematch, carry, bag, rivals) =
         let w = fight(s, opps[j], j);
         // 負けたら砂時計でやり直す(先に同じ相手の砂時計・無ければ虹で相手を変える)
         let cur = opps;
-        while (!w && (SUC.canRematch(s, 'sand') || SUC.canRematch(s, 'rainbow'))) { s = SUC.rematch(s, SUC.canRematch(s, 'sand') ? 'sand' : 'rainbow').state; cur = SUC.opponents(s); w = fight(s, cur[j], j); opps = cur; }
+        while (!w && clocks !== 'none') {
+          const item = clocks || (SUC.canRematch(s, 'sand') ? 'sand' : 'rainbow');
+          const owned = clocks ? { [item]: 3 } : {};
+          if (!SUC.canRematch(s, item, owned)) break;
+          s = SUC.rematch(s, item, owned).state; cur = SUC.opponents(s); w = fight(s, cur[j], j); opps = cur;
+        }
         wins.push(w); if (!w) break;
       }
       trace.battles = trace.battles || []; trace.battles.push({ kind: s.battle.kind, round: s.battle.round, won: wins.every(Boolean) && wins.length === opps.length });
@@ -288,6 +293,34 @@ const runVariant = (vr) => {
   };
 };
 
+// node tools/success/success-sim.js --hourglass --runs 100
+// 同じ育成を3通りで比較。ゲームオーバーは登録できないため別に数える。登録・通信はしない。
+if (args.includes('--hourglass')) {
+  const rows = [];
+  for (const team of ['none', 'B6', 'S6']) for (let i = 0; i < RUNS; i++) {
+    const row = { team, i };
+    for (const mode of ['none', 'sand', 'rainbow']) {
+      const { s, ev } = playRun(`clock-${team}-${i}`, team, 5, SPECIES[i % SPECIES.length], AIDS[i % AIDS.length], null, [], {}, false, mode);
+      row[mode] = { power: s.over === 'gameover' ? null : ev.power, grade: ev.grade.label, used: s.rematchUsed };
+    }
+    rows.push(row);
+  }
+  const base = rows.filter(r => r.none.power != null);
+  const place = (r, n) => 1 + base.filter(x => x !== r && x.none.power > n).length;
+  console.log('比較先は砂時計なしで登録できた', base.length, '件。自分の1件だけ差し替え、同点は同順位。');
+  for (const mode of ['sand', 'rainbow']) {
+    const pairs = base.filter(r => r[mode].power != null);
+    const gains = pairs.map(r => r[mode].power - r.none.power);
+    const up = pairs.map(r => place(r, r.none.power) - place(r, r[mode].power));
+    console.log(mode, { runs: rows.length, registered: rows.filter(r => r[mode].power != null).length,
+      used: mean(rows.map(r => r[mode].used)), used3: rows.filter(r => r[mode].used === 3).length,
+      pairs: pairs.length, before: mean(pairs.map(r => r.none.power)), after: mean(pairs.map(r => r[mode].power)),
+      gain: mean(gains), median: median(gains), placeUp: mean(up), medianUp: median(up),
+      better: up.filter(n => n > 0).length, worse: up.filter(n => n < 0).length });
+  }
+  if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify(rows));
+  process.exit(0);
+}
 const list = VARIANTS.filter(v => !ONLY || ONLY.split(',').includes(v.key));
 if (CALIBRATE) {
   // 「ふつうに育てた子」(編成なし・C 6体・B 6体)の大会の直前の様子を集め、狙いの勝率になる基準 B を二分探索で求める
