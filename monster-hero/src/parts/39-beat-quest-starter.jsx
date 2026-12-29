@@ -392,7 +392,9 @@ const BeatQuestResetButton = ({ label = '最初からやり直す' }) => {
     {ask && windowOnTop(
       <div className="mhcv ask" data-beat-quest-reset-ask role="dialog" aria-modal="true" aria-label="最初からやり直す" onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget && !busy) setAsk(false); }} onPointerDown={(e) => e.stopPropagation()}>
         <div className="mhcv-win"><h3>最初からやり直す</h3>
-          <p className="mhcv-ask" style={JA_WRAP_STYLE}>{jaWrap('ビートクエストだけを最初からにします。')}</p><p className="mhcv-ask" style={JA_WRAP_STYLE}>{jaWrap('モンヒロビートの記録や、ほかの遊びのデータは消えません。')}</p>{part ? <p className="mhcv-ask" role="alert" style={JA_WRAP_STYLE}>{jaWrap('一部を消せませんでした。読み込み直します。')}</p> : null}
+          <p className="mhcv-ask" style={JA_WRAP_STYLE}>{jaWrap('ビートクエストだけを最初からにします。')}</p>
+          {BEAT_QUEST_SLOTS_ON && <p className="mhcv-ask" style={JA_WRAP_STYLE}>{jaWrap('選択中のデータと、共通のアイテム・共有経験値が消えます。1つだけ消す時は「データを選ぶ」を使ってください。')}</p>}
+          <p className="mhcv-ask" style={JA_WRAP_STYLE}>{jaWrap('モンヒロビートの記録や、ほかの遊びのデータは消えません。')}</p>{part ? <p className="mhcv-ask" role="alert" style={JA_WRAP_STYLE}>{jaWrap('一部を消せませんでした。読み込み直します。')}</p> : null}
           <div className="mhcv-foot2 yn"><button type="button" className="mhcv-play" data-beat-quest-reset-no disabled={busy} onClick={() => setAsk(false)}>やめる</button><button type="button" className="mhcv-go" data-beat-quest-reset-go disabled={busy} onClick={run}>最初からにする</button></div>
         </div>
       </div>)}</>;

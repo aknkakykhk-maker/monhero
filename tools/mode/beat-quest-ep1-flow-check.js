@@ -50,13 +50,14 @@ if (!args.includes('--pick') && !second) {
     for (const s of ['eventStorySeed', 'updateNoticeSeed', 'loginBonusDoneSeed', 'oneTimeNoticeSeed']) await page.addInitScript(seeds[s]());
     // 静かに開くための種は、案内を全部「見た」にする。ここでは案内を見るので、初めの1回だけ空に戻す
     await page.addInitScript(() => { if (!sessionStorage.getItem('mh_check_seeded')) localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: [] })); sessionStorage.setItem('mh_check_seeded', '1'); });
-    if (second) await page.addInitScript(({ hasStrong, partner }) => {
-      const p = 'mh_beat_quest_';
+    const questKeys = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/39-beat-quest.jsx'), 'utf8');
+    const prefix = questKeys.match(/const BEAT_QUEST_PARTY_KEY = '(mh_beat_quest_(?:open_)?)party_v2'/)[1];
+    if (second) await page.addInitScript(({ hasStrong, partner, p }) => {
       if (localStorage.getItem(p + 'slot_v1')) return;
       localStorage.setItem(p + 'slot_v1', '2');
       localStorage.setItem(p + 'weapons_v3', JSON.stringify({ v: 3, gifts: ['1:spear'], items: hasStrong ? [{ uid: 'strong', form: 'spear', tier: 1, plus: 10, rarity: 'L', dup: 0 }] : [] }));
       if (hasStrong) localStorage.setItem(p + 'slot2_wield_v3', JSON.stringify({ [partner]: ['strong', null, null, null] }));
-    }, { hasStrong: strong, partner: PICK });
+    }, { hasStrong: strong, partner: PICK, p: prefix });
     if (STATE) await page.addInitScript((o) => { if (sessionStorage.getItem('mh_check_state')) return; sessionStorage.setItem('mh_check_state', '1'); Object.entries(o).forEach(([k, v]) => localStorage.setItem(k, v)); }, JSON.parse(fs.readFileSync(STATE, 'utf8')));
     if (FX) await page.addInitScript((fx) => localStorage.setItem('mh_beat_quest_play_v1', JSON.stringify({ v: 1, fx })), FX);
     const open = async () => { const o0 = Date.now(), say = (t) => { if (args.includes('--trace')) console.log(`  開く ${Date.now() - o0}ms ${t}`); };

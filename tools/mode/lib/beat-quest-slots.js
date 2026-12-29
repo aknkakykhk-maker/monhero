@@ -3,10 +3,11 @@
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 module.exports = async ({ boot, base, part, cut }) => {
-  const prefix = 'mh_beat_quest_', pick = prefix + 'slot_v1';
+  const prefix = part('39-beat-quest').match(/const BEAT_QUEST_PARTY_KEY = '(mh_beat_quest_(?:open_)?)party_v2'/)[1], pick = prefix + 'slot_v1';
   const individual = 'party_v2 starter_v2 story_v2 tavern_v2 tutorial_v2 guide_v1 train_intro_v1 resume_v1 replays_v1 wield_v2 wield_sub_v2 wield_v3 story_equip_v1 bag_loadout_v2 tx_v2 tavern_tx_v2 played_v1'.split(' ');
-  const common = 'weapons_v2 weapons_v3 bag_v2 bag_armor_v2 bag_book_v2 combo_v1 farm_v1 weekly_v2 train_daily_v1 rank_v1 best_v2 tech_rate_v1 ui_v2 volume_v1 play_v1 wield_see_v1'.split(' ');
-  const allowed = new Set([pick, prefix + 'slot2_perks_v1', prefix + 'slot3_perks_v1', ...common.map((s) => prefix + s), ...individual.flatMap((s) => ['', 'slot2_', 'slot3_'].map((n) => prefix + n + s))]);
+  const common = 'weapons_v2 weapons_v3 bag_v2 bag_armor_v2 bag_book_v2 combo_v1 farm_v1 weekly_v2 train_daily_v1 best_v2 tech_rate_v1 ui_v2'.split(' ');
+  const fixed = ['rank_v1', 'volume_v1', 'play_v1', 'wield_see_v1'].map((s) => 'mh_beat_quest_' + s);
+  const allowed = new Set([pick, ...fixed, prefix + 'slot2_perks_v1', prefix + 'slot3_perks_v1', ...common.map((s) => prefix + s), ...individual.flatMap((s) => ['', 'slot2_', 'slot3_'].map((n) => prefix + n + s))]);
   const locked = require('../../boot/saved-value-lock.json').storageKeys;
   for (const key of allowed) assert(locked.includes(key), key);
   const open = async (disk, off = false, fail = () => false, expected = 'ready') => {
@@ -30,7 +31,7 @@ module.exports = async ({ boot, base, part, cut }) => {
       cut(part('80-screen-rhythm-quest'), 'const beatQuestStarterSave =', '// 物語の仲間が入る'),
       'this.slot = { beatQuestSlotChoose, beatQuestSlotKey, beatQuestSlotRows, beatQuestSlotReplayMark, beatQuestSlotReplayRead, beatQuestStarterSave, beatQuestSlotWrite, BEAT_QUEST_SLOT };',
     ].join('\n'), z.ctx);
-    z.ctx.localStorage.setItem(prefix + 'preview_proto', '1');
+    z.ctx.localStorage.setItem('mh_beat_quest_preview_proto', '1');
     writes.length = 0;
     await z.BEAT_QUEST_STORE.load();
     assert.equal(z.S().entryRead, expected);
@@ -39,7 +40,7 @@ module.exports = async ({ boot, base, part, cut }) => {
       assert.deepEqual(other, [], 'ビートクエスト以外に書かない');
     } };
   };
-  const data = base(30, 50, { mh_beat_quest_story_v2: { v: 1, started: [1], cleared: [1] } });
+  const data = base(30, 50, { [prefix + 'story_v2']: { v: 1, started: [1], cleared: [1] } });
   const original = { ...data };
   for (const raw of [null, '壊れた値', '0', '4', '2.5', '"2"']) {
     const d = raw === null ? {} : { ...original, [pick]: raw };
@@ -65,11 +66,11 @@ module.exports = async ({ boot, base, part, cut }) => {
     assert.equal(bad.disk[prefix + key], '{');
     bad.check();
   }
-  const broken = { ...original, mh_beat_quest_party_v2: '{' };
+  const broken = { ...original, [prefix + 'party_v2']: '{' };
   (await open(broken)).check();
-  assert.equal(broken.mh_beat_quest_party_v2, '{');
+  assert.equal(broken[prefix + 'party_v2'], '{');
   // 最後の1つも消せる。全部を消す前のどの位置で書けなくなっても、元の値を保つ。
-  const only = { ...original, [prefix + 'preview_proto']: '1', [prefix + 'farm_v1']: '{"v":1,"exp":80,"perks":{"Tiger":{}}}' };
+  const only = { ...original, mh_beat_quest_preview_proto: '1', [prefix + 'farm_v1']: '{"v":1,"exp":80,"perks":{"Tiger":{}}}' };
   for (const key of [pick, ...individual.map((s) => prefix + s), prefix + 'farm_v1']) {
     const d = { ...only }, z = await open(d, false, (k) => k === key);
     assert.equal(await z.beatQuestSlotChoose(1, true), false, key);
@@ -112,8 +113,8 @@ module.exports = async ({ boot, base, part, cut }) => {
     assert.equal(first.S().arms.items.length, 4);
     assert.equal(first.S().farm.ticket, 3);
     assert.equal(first.S().farm.exp, 99999);
-    if (!shared) shared = common.map((s) => data[prefix + s]);
-    assert.deepEqual(common.map((s) => data[prefix + s]), shared);
+    if (!shared) shared = [...fixed, ...common.map((s) => prefix + s)].map((key) => data[key]);
+    assert.deepEqual([...fixed, ...common.map((s) => prefix + s)].map((key) => data[key]), shared);
     for (const s of individual) assert.equal(data[prefix + s], original[prefix + s]);
     assert.equal((await first.beatQuestSlotRows())[1].starter.pick, 'Tiger');
     assert(await first.beatQuestSlotChoose(2, true));

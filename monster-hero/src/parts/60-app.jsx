@@ -10534,9 +10534,9 @@ function MonsterHeroGame() {
     rhythmDungeonStory3Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_3'),
     rhythmDungeonStory4Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_4'),
     rhythmDungeonStory5Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_5'),
-    // ビートクエスト第1章のお話(bq_ch1_ep1〜10)。以前の見た印はデータ1を消すまで有効。ほかの遊びの印は変えない
+    // ビートクエスト第1章のお話(bq_ch1_ep1〜10)。以前の見た印は試用中のデータ1を消すまで有効。ほかの遊びの印は変えない
     ...Object.fromEntries((typeof EVENT_REPLAYS !== 'undefined' && Array.isArray(EVENT_REPLAYS) ? EVENT_REPLAYS : []).filter(ev => ev && ev.group === 'beat_quest').map(ev => [ev.unlockedKey,
-      !!questReplays?.seen.includes(ev.id) || (BEAT_QUEST_SLOT === 1 && !questReplays?.reset && Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(ev.id))])),
+      !!questReplays?.seen.includes(ev.id) || (BEAT_QUEST_SLOT_PREFIX === 'mh_beat_quest_' && BEAT_QUEST_SLOT === 1 && !questReplays?.reset && Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(ev.id))])),
     // クリスマスの序章(イベントページで読んだら、回想にも並ぶ。読んだ印は mh_xmas_story_v1)
     xmasStory00Seen: Array.isArray(xmasStoryClearedIds) && xmasStoryClearedIds.includes('xs00'),
     symphonyEventSeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(SYMPHONY_STORY_ID) };
