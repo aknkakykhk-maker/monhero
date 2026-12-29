@@ -23,14 +23,14 @@ const BQK_ROLES = Object.freeze({
 });
 const BQK_ATK_POWER = 16; // 威力がこれより小さい支える技には「攻撃」の印を付けない(何のための武器かが分かるように)
 const beatQuestKitRoles = (t) => {
-  if (!t) return []; if (t.from !== 'arm') return t.habit === 'drain' ? ['atk', 'weak'] : ['atk'];
-  const R = beatQuestArmRoleOf(t.form, t.by, t.line) || {}, has = (l) => l.some((k) => R[k]), out = [];
+  if (!t) return []; if (t.from !== 'arm' && !t.own) return t.habit === 'drain' ? ['atk', 'weak'] : ['atk'];
+  const R = beatQuestTechRole(t) || {}, has = (l) => l.some((k) => R[k]), out = [];
   if (has(['heal', 'regen', 'revive'])) out.push('heal'); if (has(['wall', 'cover', 'defUp'])) out.push('guard');
   if (has(['atkUp', 'longBuff', 'elWeak', 'teamGuts'])) out.push('cheer'); if (has(['defDown', 'atkDown', 'stagger', 'longWeak'])) out.push('weak');
-  return (!t.help && (Number(t.power) >= BQK_ATK_POWER || !out.length) ? ['atk', ...out] : out).slice(0, 2);
+  return (!t.help && (t.own || Number(t.power) >= BQK_ATK_POWER || !out.length) ? ['atk', ...out] : out).slice(0, 2);
 };
 const BeatQuestRoles = ({ list, bare = false }) => (list && list.length ? <span className={`bqk-roles${bare ? ' bare' : ''}`}>{list.map((k) => <i key={k} className={k} data-beat-quest-role={k} {...(bare ? { role: 'img', 'aria-label': BQK_ROLES[k].name } : {})}><u aria-hidden="true"><img src={BQK_ROLES[k].art} alt="" draggable={false} /></u>{bare ? null : BQK_ROLES[k].name}</i>)}</span> : null);
-const beatQuestKitTech = (t) => (t ? { name: t.name, say: (t.from === 'arm' ? t.say : beatQuestHabitText(t.habit)) || (t.help ? '味方を助ける' : '敵にダメージ'), roles: beatQuestKitRoles(t), rank: beatQuestTechRank(t), guts: beatQuestTechCost(t), power: t.help ? 0 : Number(t.power) || 0, help: !!t.help } : null);
+const beatQuestKitTech = (t) => (t ? { name: t.name, say: (t.from === 'arm' || t.own ? t.say : beatQuestHabitText(t.habit)) || (t.help ? '味方を助ける' : '敵にダメージ'), roles: beatQuestKitRoles(t), rank: beatQuestTechRank(t), guts: beatQuestTechCost(t), power: t.help ? 0 : Number(t.power) || 0, help: !!t.help } : null);
 // 5つの目盛りは、第1章の武器の技でもう満タンに見えたので、やめた(2026-12-29 社長)。戦いの技のボタンと同じ「ランク」と、威力の数字で見せる
 const BeatQuestPower = ({ T }) => (!T ? null : <span className={`bqk-pw${T.help ? ' help' : ''}`}><span className="rk"><span className="w">技</span>ランク <b>{T.rank}</b></span>{T.help ? <span className="pv">攻撃しない</span> : <span className="pv">威力 <b>{beatQuestPowText(T)}</b></span>}</span>);
 // 技の1行(紙の札)。n … 戦いのボタンの番号 / art … 武器の絵(自分の技はモンスターの顔)/ lead … 名前の上の小さい字(武器の名前など)/ stat … 威力とガッツも出す
