@@ -15,7 +15,7 @@ const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { ROOT, CORE, loadDeps, depsFor } = require('./load');
-const { playRun, withLeagueClocks } = require('./monsuc-play-run');
+const { playRun, withoutNewLeagueClocks } = require('./monsuc-play-run');
 
 const BASE_COMMIT = 'b5768463a'; // 比べる元の main。12/06 の bb5169b7 から、2026-12-09 の甘え・恐れの釣り合い(r1209-003・#9369 で甘え・恐れの数を意図して変えた)のあとへ進めた。#9369 は squash せずに入れるので、このコミットは main に残る
 let ng = 0; const ok = (c, m) => { if (!c) { ng += 1; console.log(`  NG ${m}`); } };
@@ -33,7 +33,7 @@ try {
 if (OLD) ['mua', 'kiki', 'atsu'].forEach((aid, ai) => [1, 2].forEach((seed) => {
   const o = { id: `ax3-${aid}-${seed}`, species: 'Mocchi', aid, team: [], seed: seed + ai * 5 };
   const a = playRun(OLD, o); const b = playRun(NEW, o);
-  ok(JSON.stringify(withLeagueClocks(a.s)) === JSON.stringify(b.s) && JSON.stringify(a.ev) === JSON.stringify(b.ev), `切の育成が前の芯と違う(${aid}・${seed})`);
+  ok(JSON.stringify(a.s) === JSON.stringify(withoutNewLeagueClocks(b.s)) && JSON.stringify(a.ev) === JSON.stringify(b.ev), `切の育成が前の芯と違う(${aid}・${seed})`);
 }));
 // 2
 [undefined, 1, 'true', 0, null, false].forEach((v) => { const s = NEW.newRun({ id: 'x', species: 'Mocchi', aid: 'mua', aidSkill3: v }); ok(!('ax3' in s), `aidSkill3=${JSON.stringify(v)} で ax3 が付いた`); });

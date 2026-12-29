@@ -388,10 +388,9 @@ const msxBeatMark = (run) => {
 let msxSaveChain = Promise.resolve();
 // 編成・持ちこみの古い画面から、交換・使用後の砂時計を上書きしない。
 const msxKeepClocks = (meta, before) => {
-  const items = { ...meta.items };
+  const items = Object.fromEntries(Object.entries(meta.items || {}).filter(([k]) => k !== 'sand' && k !== 'rainbow'));
   for (const k of ['sand', 'rainbow']) {
-    const held = before && before.items && before.items[k];
-    if (held != null || items[k] != null) items[k] = held ?? 0;
+    if (before && before.items && before.items[k] != null) items[k] = before.items[k];
   }
   return { ...meta, items };
 };

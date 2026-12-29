@@ -14,7 +14,7 @@ const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { ROOT, CORE, loadDeps, depsFor } = require('./load');
-const { playRun, K, withLeagueClocks } = require('./monsuc-play-run');
+const { playRun, K, withoutNewLeagueClocks } = require('./monsuc-play-run');
 
 const BASE_COMMIT = 'b5768463a'; // 比べる元の main。12/06 の bb5169b7 から、2026-12-09 の甘え・恐れの釣り合い(r1209-003・#9369 で甘え・恐れの数を意図して変えた)のあとへ進めた。#9369 は squash せずに入れるので、このコミットは main に残る
 let ng = 0; const fail = (m) => { ng += 1; console.log(`  NG ${m}`); };
@@ -51,7 +51,7 @@ for (const c of CASES) {
   if (!OLD) continue;
   const o = playRun(OLD, c); compared += 1;
   ok(same(a.start, o.start), `${c.id}: はじめの状態が前の芯と違う`);
-  ok(same(a.s, withLeagueClocks(o.s)), `${c.id}: 終わりの状態が前の芯と違う`);
+  ok(same(withoutNewLeagueClocks(a.s), o.s), `${c.id}: 終わりの状態が前の芯と違う`);
   ok(same(a.ev, o.ev), `${c.id}: 評価が前の芯と違う(${a.ev.power} / 前 ${o.ev.power})`);
 }
 if (OLD) {

@@ -61,7 +61,7 @@ const checkClocks = async () => {
     const e = makeEnv(), a = makeSave(e);
     e.store[meta] = { v: 1, items: { sand: 2 } };
     const saved = await a.msxStartRunSave(runOf('clock-start', 1, 0), { v: 1, items: { sand: 1, rainbow: 1 } });
-    ok(saved === true && e.store[meta].items.sand === 2 && e.store[meta].items.rainbow === 0, '古い編成画面から始めても交換分を失わず消費分も戻らない');
+    ok(saved === true && e.store[meta].items.sand === 2 && !('rainbow' in e.store[meta].items), '古い編成画面から始めても交換分を失わず消費分も戻らない');
   }
   for (const item of ['sand', 'rainbow']) {
     const e = makeEnv(), a = makeSave(e), b = makeSave(e);

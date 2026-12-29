@@ -11,7 +11,7 @@
 'use strict';
 const fs = require('fs'); const os = require('os'); const path = require('path'); const { execFileSync } = require('child_process');
 const { ROOT, CORE, loadDeps, depsFor } = require('./load');
-const { withLeagueClocks } = require('./monsuc-play-run');
+const { withoutNewLeagueClocks } = require('./monsuc-play-run');
 const BASE_COMMIT = 'bec14650'; // この仕組みを入れる前の main
 let ng = 0; let n = 0; const ok = (c, m) => { n += 1; if (!c) { ng += 1; console.log(`  NG ${m}`); } };
 const DEPS = loadDeps(); const S = require(CORE).create(depsFor(DEPS)); const KEYS = S.KEYS;
@@ -46,7 +46,9 @@ try {
   const O = require(f).create(arc0(dep)); const N = require(CORE).create(arc0(dep));
   for (const aid of ['mua', 'atsu', 'kiki', 'momosuke', 'dra', 'kyuko', 'sorashido', 'erubin']) for (const on3 of [false, true]) for (let i = 0; i < 2; i++) {
     const o = { id: `same-${aid}-${i}`, species: ['Mocchi', 'Tiger'][i], aid, team, aidBondLv: 8, assistFit: true, hpAssist3: true, ...(on3 ? { aidSkill3: true, atsuArrange3: true, muaHalf: aid === 'mua' } : {}) };
-    ok(JSON.stringify(withLeagueClocks(play(O, O.newRun(o)))) === JSON.stringify(play(N, N.newRun(o))), `切の育成が前と違う ${aid}`);
+    const oldRun = play(O, O.newRun(o)); const newRun = play(N, N.newRun(o));
+    ok(JSON.stringify(O.evaluate(oldRun)) === JSON.stringify(N.evaluate(newRun)), `切の評価が前と違う ${aid}`);
+    ok(JSON.stringify(oldRun) === JSON.stringify(withoutNewLeagueClocks(newRun)), `切の育成が前と違う ${aid}`);
   }
 } catch (e) { if (/bad object|unknown revision|invalid object|exists on disk/.test(String(e.stderr || e.message))) console.log('  (前の芯が git から引けないので、突き合わせは飛ばす)'); else throw e; }
 for (const aid of ['mua', 'atsu', 'kiki', 'momosuke', 'dra']) ok(!('a2' in start(aid)), `${aid} に a2 が付く`);
