@@ -7,6 +7,7 @@
 //     --fast … ボスまでの敵のライフを1にして、ボスを早く見る(第7話から先)
 //     --brace … ボスの戦いの味方の番を3ラウンド目(敵は動き終えた所)にして、次の大技の案内を通す
 //     --seed 7 … 戦いの運(クリティカル・戦利品)の種を決めて、毎回同じ戦いにする
+//     --sturdy … 味方の番のたびに、隊のライフを満タンに戻す(勝ち負けの運で案内の通しが止まらないように。強さは beat-quest-balance-check.js などが見る)
 //     --both … 2戦目で1度、全員の EX を満タンにして、合体技の案内を通す
 //     --fx none|short … 技の演出を「なし」「短く」にして通す(「なし」は成績の字が出ないので、judge は出ない)
 //     --slow 6 … 端末の速さを6分の1にして通す(遅い端末でも、止めて教える説明が抜けないか)
@@ -99,6 +100,7 @@ if (!args.includes('--pick') && !second) {
     await open();
     for (let i = 0; i < 900 && Date.now() - t0 < 260000 * Math.max(1, SLOW / 2); i++) {
       const s = await look(); if (args.includes('--trace')) console.log(`${Math.round((Date.now() - t0) / 100) / 10}s ${JSON.stringify(s)}`);
+      if (args.includes('--sturdy') && s.log && !s.scene && !s.over && (s.go || s.guard)) await page.evaluate(() => { const b = BEAT_QUEST_STORE.get().battle; if (b && !b.over && b.members.some((m) => m.hp < m.hpMax * 0.7)) return BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, members: x.battle.members.map((m) => ({ ...m, hp: m.hpMax })) } })); });
       if (SEED && s.step === 0 && !s.log && !s.over) await page.evaluate((n) => { const b = BEAT_QUEST_STORE.get().battle; if (b && b.run && b.run.step === 0 && !b.log.length && b.run.seed !== n) return BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, run: { ...x.battle.run, seed: n } } })); }, SEED); // 1手目の前に、運の種だけを入れ替える
       if (args.includes('--turn') && !turned && s.go) { turned = true; await press('[data-rhythm-orientation-toggle]'); await page.waitForTimeout(700); continue; }
       if (s.cleared && !s.scene && (SAVE ? s.map : EP === 1 || !s.id)) break;
