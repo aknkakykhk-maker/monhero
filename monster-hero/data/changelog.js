@@ -40,6 +40,24 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: '2026-12-30 13:17', type:'fix', group:'success', status:'new', releaseFlag:'monheroSuccess', helpId:'success-shugyo',
+    title: 'モンヒロサクセスの大会・修行を使いやすくしました',
+    items: [
+      '大会の日にも持ち物を1個使えます。修行に行けない日には、技を覚える率を上げる汁を使わないようにしました。',
+      '大会の受付と修行を選ぶ時に、それぞれの助手の台詞が出ます。',
+      '修行で足りない条件を押すと、能力ポイントを振る画面や覚えるべき技に進めます。戻ると選んでいた行き先や技が残ります。',
+    ],
+  },
+  {
+    date: '2026-12-30 11:26', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title: 'ビートクエストで、技のあとにライフとガッツの動きが見えます',
+    items: [
+      'ラウンドが終わると戻るガッツを、25から5に変更しました。「ガッツをためる」で戻る量は変わりません。',
+      '回復技やEX、合体技のあと、ライフとガッツがいくつ増えたか、技にガッツをいくつ使ったかが分かります。満タンに近いときは、実際に戻った分だけ出ます。',
+      '敵の番に回復や支援の技を使うと、味方の技が先に出てから敵が攻撃します。「何もしない」を選んだときも、回復してから敵の攻撃が始まります。',
+    ],
+  },
+  {
     date: '2026-12-30 11:44', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title: 'タイトル画面から冒険を選べるようになりました',
     items: [

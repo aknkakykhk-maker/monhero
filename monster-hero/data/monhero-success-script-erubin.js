@@ -414,6 +414,9 @@
     {"id":"scn.erubin.wear.xmas.a.erubin2","who":"erubin","e":"wink","t":"ふわふわでしょ。{mon}、寒かったら入っておいで☺️"},
     {"id":"scn.erubin.wear.xmas.b.erubin1","who":"erubin","e":"wink","t":"サンタさんの赤いマントだよ。ちょっと照れるね☺️"},
     {"id":"scn.erubin.wear.xmas.b.erubin2","who":"erubin","e":"happy","t":"{mon}、今年もよくがんばったね。今日は、いっぱいほめるね"},
+    {"id":"turn.cup.desk.erubin1","who":"erubin","e":"happy","t":"出てみたい大会、あるかな？ 体力と相談しながら、ゆっくり決めようね"},
+    {"id":"turn.cup.none.erubin1","who":"erubin","e":"normal","t":"今月は出られるのが無いみたいだね。その分、じっくり育てよっか"},
+    {"id":"turn.shugyo.choose.erubin1","who":"erubin","e":"happy","t":"どの技を覚えたい？ 2つ選ぶと超修行になるよ。組み合わせ、考えるの楽しいよね笑"},
   ];
   const heads = null;
   const part = Object.freeze({ rows: Object.freeze(rows), heads });
