@@ -672,6 +672,8 @@ const BeatQuestScene = ({ b, onDone }) => {
   const split = beatQuestSplitOf(b, last);
   // 磨きの版は、あとから出していた合計の札をやめて、この場面の数字を合計にする(内訳は数字の下)
   const shown = last.k === 'ally' && !polish ? split.fin : last.v;
+  // その場で戻るライフが無い助ける技(毎ラウンド回復・強化など)は、「+0」ではなく効果の名前を見せる
+  const word = last.k === 'heal' && !(last.v > 0) ? beatQuestFxWords(last).slice(0, 2).join('\n') || '変化なし' : '';
   const big = beatQuestSceneBig(last);
   const ko = beatQuestSceneKo(b, last), floriel = polish && beatQuestFxKit() && BEAT_QUEST_BOUT.state(b) === 'ready' ? null : beatQuestFlorielScene(b,last); // 舞台で描ける時は、フロリエルもほかの子と同じ
   // 磨きの版は構えを短くする。動き・音・数字を同じ割合で速めるので、当たる瞬間はずれない(専用の音が溜めから1本のフロリエルはそのまま)
@@ -710,14 +712,14 @@ const BeatQuestScene = ({ b, onDone }) => {
       } }, se.at / spd)); }
     }
     let counter = 0, lastNumber = null;
-    const numText = (v) => `${last.k === 'heal' ? '+' : last.k === 'foe' ? '−' : ''}${v.toLocaleString()}`;
+    const numText = (v) => word ? word : `${last.k === 'heal' ? '+' : last.k === 'foe' ? '−' : ''}${v.toLocaleString()}`;
     const t0 = performance.now(), from = fx ? fx.hit : 1350 / spd, to = fx ? fx.hit + (fx.tally ? fx.tally.end : 60) : 1750 / spd; // 技の演出がある時は、当たった瞬間に数字を出して弾けさせる(連打の技は、最後の1打で合計が決まるように積み上げる)
-    if (fx && numRef.current) fx.pop(numRef.current, shown === 0 && last.k !== 'heal' ? (last.k === 'ally' ? '' : 'ノーダメージ') : numText(shown));
+    if (fx && numRef.current) fx.pop(numRef.current, shown === 0 && !word && last.k !== 'heal' ? (last.k === 'ally' ? '' : 'ノーダメージ') : numText(shown));
     const step = () => {
       const t = performance.now() - t0;
       const u = Math.max(0, Math.min(1, (t - from) / (to - from)));
       const value = Math.round(shown * (fx && fx.tally ? fx.tally.at(t - from) : u));
-      const key = shown === 0 && last.k !== 'heal' ? (u > 0 ? 'miss' : '') : value;
+      const key = word ? (u > 0 ? 'word' : '') : shown === 0 && last.k !== 'heal' ? (u > 0 ? 'miss' : '') : value;
       if (numRef.current && key !== lastNumber) {
         lastNumber = key; if (fx) numRef.current.style.visibility = key === '' || key === 0 ? 'hidden' : ''; // 0 の間は出さない
         numRef.current.textContent = key === 'miss' ? (last.k === 'ally' ? '' : 'ノーダメージ') : key === '' ? '' : numText(value);
@@ -780,7 +782,7 @@ const BeatQuestScene = ({ b, onDone }) => {
               ? <span className="critlbl s" data-beat-quest-crit="super"><b>SUPER</b>{' '}<b>CRITICAL!</b></span>
               : <span className="critlbl n" data-beat-quest-crit="crit"><b>CRITICAL!</b></span>) : null}
             {polish && big && !last.crit && shown > 0 ? <span className="critlbl n jp"><b>パーフェクト!</b></span> : null}
-            <b className="num" ref={numRef}>0</b>
+            <b className={`num${word ? ' wd' : ''}`} ref={numRef}>{word ? '' : 0}</b>
             {polish && split.notes > 0 ? <span className="bqp-brk">ノーツ <b>{split.notes.toLocaleString()}</b> ＋ フィニッシュ <b>{split.fin.toLocaleString()}</b></span> : null}
           </div> : null}
           {polish && last.k !== 'heal' ? <p className="bqp-foe-nm">{b.foe.name}</p> : null}
@@ -799,7 +801,7 @@ const BeatQuestScene = ({ b, onDone }) => {
                 </div>
               );
             })}
-            <b className="num" ref={numRef}>0</b>
+            <b className={`num${word ? ' wd' : ''}`} ref={numRef}>{word ? '' : 0}</b>
           </div>
         ) : null}
         {polish && (last.k === 'foe' || last.k === 'heal') ? <BeatQuestLifePlates b={b} last={last} /> : null}
@@ -3179,6 +3181,8 @@ body[data-bq-scene-over] [data-beat-quest-coach]:not([data-hold]) :is(.mhbq-coac
 .mhqs.bqp .pm img{width:30px;height:30px;flex:none}
 .mhqs.bqp .pm .hp{flex:1;width:auto;height:12px;border-radius:0;border:2px solid #c9a56a;background:#2b1d12}
 .mhqs.bqp.mhqs-foe .party .num,.mhqs.bqp.mhqs-heal .party .num{top:-38cqh;font:900 min(26cqw,calc(110cqw / var(--bqp-n)),32cqh)/.9 BqImpactDigits,'Arial Black',sans-serif;-webkit-text-stroke:.09em #3a0f0c;color:#ff8f74;animation:bqpNumC 1.05s 1.35s both}
+.mhqs.bqp.mhqs-heal .party .num.wd{font:900 min(8cqw,13cqh,44px)/1.25 var(--bq-serif);white-space:pre;text-align:center;-webkit-text-stroke:.22em #12382a;paint-order:stroke fill;letter-spacing:.02em}
+@container (orientation:landscape){.mhqs.bqp.mhqs-heal .party .num.wd{top:-62cqh}}
 .mhqs.bqp.mhqs-heal .party .num{top:-55cqh;color:#b9ffb0;-webkit-text-stroke-color:#0f3a1c}
 @keyframes bqpNumC{0%{transform:translate(-50%,-50%) scale(2.1);opacity:0}12%{transform:translate(-50%,-50%) scale(.86);opacity:1}24%{transform:translate(-50%,-50%) scale(1.1)}36%,100%{transform:translate(-50%,-50%);opacity:1}}
 @container bqps (min-aspect-ratio:1/1){

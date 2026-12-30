@@ -12,7 +12,7 @@ const BEAT_QUEST_EX_CSS = `
 .bqx-g .tube u{position:absolute;top:2px;bottom:2px;width:2px;background:#0a050399}.bqx-g .tube s{position:absolute;top:0;bottom:0;width:4px;margin-left:-3px;background:#fff;box-shadow:0 0 8px 3px var(--c)}
 .bqx-g em,.bqx-g b{position:relative;z-index:3;flex:none;text-shadow:0 2px 0 #160a05,0 0 3px #160a05,2px 0 0 #160a05,-2px 0 0 #160a05,0 -1px 0 #160a05}
 .bqx-g em{font-size:19px;font-style:italic;letter-spacing:-.5px}.bqx-g b{font-size:22px;font-variant-numeric:tabular-nums}.bqx-g b small{font-size:12px;margin-left:1px}
-.bqx-g .up{position:absolute;z-index:4;right:0;bottom:calc(100% - 2px);padding:3px 7px;font-size:15px;line-height:1;color:#fff;background:#1b110b;border-bottom:3px solid var(--c);animation:bqxUp 1.5s ease-out both}
+.bqx-g .up{position:absolute;z-index:4;left:50%;top:50%;translate:-50% -50%;padding:2px 5px;font-size:14px;line-height:1;color:#fff;background:#1b110b;border-bottom:2px solid var(--c);animation:bqxUp 1.5s ease-out both}
 .bqx-g.full{min-height:44px}.bqx-g.full .tube{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c),0 0 14px 4px var(--c)}.bqx-g.full em{font-size:22px}.bqx-g.full b{font-size:17px}
 .bqx-g.full em,.bqx-g.full b{text-shadow:0 0 5px #160a05,0 0 9px #160a05;-webkit-text-stroke:6px #160a05;paint-order:stroke;letter-spacing:.5px}
 .bqp-mem:has(.bqx-g.full) .gt{position:relative;z-index:3}.bqp-mem:has(.bqx-g.full) .gt b{text-shadow:0 0 3px #fff4d8,0 0 3px #fff4d8,0 0 5px #fff4d8,0 0 7px #fff4d8}
