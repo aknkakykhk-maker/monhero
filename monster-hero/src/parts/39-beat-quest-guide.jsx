@@ -625,6 +625,128 @@ const beatQuestPracticeStatusStep = (s,f,step) => {
   if(q(info(p.into)) && into.dataset.used==='0') return d('apply',info(p.into)+' [data-beat-quest-tech-toggle]:enabled','「'+name(from)+'」を外し、||「'+name(into)+'」を付けます。','wait');
   return null;
 };
+// 装備・育てるの練習は、実際の画面の候補と結果を読むだけ。仮の武器もかけらも作らない。
+const beatQuestPracticeSkills = (s,key) => {
+  const party=beatQuestFieldParty(s.party,s.starter), i=party.members.findIndex(m=>beatQuestMemberKey(m)===key);
+  if(i<0) return [];
+  const v=beatQuestArmTechSet(party,beatQuestEquipOf(s,true),i);
+  return [...new Set([...v.list,...v.rest].filter(t=>t.from==='arm'||t.armRole).map(t=>t.name).filter(Boolean))];
+};
+const beatQuestPracticeNewSkills = (before,after) => after.filter(n=>!before.includes(n));
+const beatQuestPracticeWeaponText = (before,after,at=0) => {
+  const added=beatQuestPracticeNewSkills(before,after), lost=before.some(n=>!after.includes(n));
+  if(!added.length) return '武器を装備しました。';
+  const lead=lost?'武器の技を変更':('選べる技 ＋'+added.length);
+  return lead+(added.length>1?'　'+(at+1)+'/'+added.length:'')+'||'+added[at];
+};
+const beatQuestPracticeWorkshopPlans = (s,story,k) => {
+  if(!s?.starter || !s.party?.members?.length || s.battle || !s.armOk || !beatQuestArmsOn(s) || beatQuestNoGear()) return [];
+  const all=s.arms.items, worn=new Set(Object.values(s.armWield||{}).flat().filter(Boolean));
+  if(k==='upgrade'){
+    if(!s.farmOk || !beatQuestFarmOpen(story,'plus')) return [];
+    const order=Object.keys(BEAT_QUEST_ARM_GROW.rarity);
+    return all.filter(w=>w.plus<beatQuestArmPlusMax(w) && beatQuestShardTotal(s)>=beatQuestWeaponForgeCost(w.plus))
+      .sort((a,b)=>Number(worn.has(b.uid))-Number(worn.has(a.uid)) || order.indexOf(b.rarity)-order.indexOf(a.rarity) || b.dup-a.dup || b.plus-a.plus || a.uid.localeCompare(b.uid)).map(w=>({uid:w.uid}));
+  }
+  if(all.length<2 || !story?.cleared?.includes(1)) return [];
+  const team=beatQuestFieldParty(s.party,s.starter).members, slots=beatQuestArmSlotsAt(beatQuestArmReach(story)), gear=beatQuestEquipOf(s,true);
+  const rows=beatQuestForceRows(s,gear), oldTeam=beatQuestForceTotal(rows), options=[];
+  for(const m of team){
+    const key=beatQuestMemberKey(m), oldOne=rows.find(r=>r.key===key)?.v||0, mine=s.armWield?.[key]||[];
+    const usable=all.filter(w=>beatQuestArmCanUse(m.sp,w));
+    for(const at of Array.from({length:slots},(_,i)=>i).sort((a,b)=>Number(!!mine[a])-Number(!!mine[b]))){
+      const good=usable.filter(w=>w.uid!==mine[at] && !beatQuestUqClash(s.armWield,s.arms,key,at,w.uid) && beatQuestArmTwinAt(s.armWield,s.arms,key,m.sp,at,w.uid)<0);
+      // 装備画面と同じ総合力の順。他の仲間の物、本人か隊が弱くなる組はすすめない。
+      let best=null;
+      for(const w of good){
+        const r=beatQuestForceRows(s,{...gear,armWield:beatQuestArmEquip(s.armWield,s.arms,key,at,w.uid)}), one=r.find(x=>x.key===key)?.v||0,total=beatQuestForceTotal(r);
+        if(total<=oldTeam)continue;
+        if(!best || total>best.total || (total===best.total && one>best.one))best={key,uid:w.uid,slot:'arm'+at,previous:mine[at]||'',name:m.name||beatQuestMonName(m.sp),total,one};
+      }
+      if(best && !worn.has(best.uid) && best.one>=oldOne){options.push(best);break;}
+    }
+  }
+  return options.sort((a,b)=>Number(!!a.previous)-Number(!!b.previous));
+};
+const beatQuestPracticeWorkshopStep = (s,f,step) => {
+  const k=f.kind,p=f.p,q=x=>document.querySelector(x), a=(n,v)=>'['+n+'='+JSON.stringify(v)+']';
+  const board='[data-beat-quest-gear="board"]', grow='[data-beat-quest-gear="arms"]', map='[data-beat-quest-map]', back=root=>root+' .mh-screen-head > button[aria-label]';
+  const d=(id,sel,t,move,read=false)=>step(k+'-'+id,sel,t,move,read);
+  if(f.stage==='map-return') return d('return','[data-rhythm-hub-story]','物語の地図に戻ろう。','done');
+  if(f.stage==='board-return') return d('return',back(board),'もとの画面に戻ろう。',f.origin==='map'&&f.viaHub?'map-return':'done');
+  if(f.stage==='open'){
+    if(q(board)) f.stage=k==='weapon'?'member':'grow';
+    else if(q(map)&&!q('[data-beat-quest-map-gear]')){f.viaHub=true;return d('hub',back(map),'入口から装備を開こう。','open');}
+    else {const enter='[data-rhythm-hub-gear]:enabled,[data-beat-quest-map-gear]', label=q(enter)?.innerText?.trim()||'装備';return d('open',enter,(q(map)?'装備':label)+'を開こう。',k==='weapon'?'member':'grow');}
+  }
+  if(k==='weapon'){
+    if(!q(board) || q('[data-beat-quest-force-band]')) return null;
+    const member=a('data-bq-practice-member',p.key), slot='button'+a('data-beat-quest-board-slot',p.slot), item=a('data-bq-practice-uid',p.uid), pick=!!q(board+'[data-pick="1"]');
+    if(f.stage==='member'){if(q(member+'[aria-pressed="true"]'))f.stage='slot';else return d('member',member,p.name+'を選ぼう。','slot');}
+    if(f.stage==='slot'&&!pick){
+      if(p.previous && q(slot+'[aria-pressed="true"]'))f.stage='change';
+      else return d('slot',slot,'武器を付ける枠を選ぼう。',p.previous?'change':'item');
+    }
+    if(f.stage==='change'&&!pick) return d('change',a('data-beat-quest-board-look',p.slot)+' [data-beat-quest-board-change]','「替える」を押そう。','item');
+    if(f.stage==='slot'||f.stage==='change')f.stage='item';
+    if(f.stage==='item'){
+      if(!pick || !q(item) || !q(item+' .rec'))return null;
+      if(!q(item+'[aria-pressed="true"]')) return d('item',item,'この武器を選ぼう。','equip');
+      f.stage='equip';
+    }
+    if(f.stage==='equip'){
+      if(!pick || !q(item+'[aria-pressed="true"] .rec'))return null;
+      f.skills=beatQuestPracticeSkills(s,p.key);
+      return d('equip','[data-beat-quest-arm-go]:enabled','この武器を装備します。||同じ枠から元に戻せます。','worn');
+    }
+    if(f.stage==='worn'){
+      if(pick){if(q(board+' [role="alert"]'))f.stage='equip';return null;}
+      if(!beatQuestPracticeWorn(s,p))return null;
+      const after=beatQuestPracticeSkills(s,p.key), at=f.skillAt||0, more=beatQuestPracticeNewSkills(f.skills||[],after).length>at+1;
+      return d(at?'name'+(at+1)+'-result':'result',slot,beatQuestPracticeWeaponText(f.skills||[],after,at),more?'more-skills':f.local?'done':'board-return',true);
+    }
+  } else {
+    if(f.stage==='grow'){
+      if(!q(grow))return d('grow','[data-beat-quest-farm-open]:enabled','「育てる」を開こう。','choose');
+      f.stage='choose';
+    }
+    if(!q(grow)){const kind='[data-beat-quest-gc-kind="weapon"]';return q(kind)?d('kind',kind,'育てる物は「武器」。','choose'):null;}
+    const item=a('data-beat-quest-farm-arm',p.uid), w=s.arms.items.find(x=>x.uid===p.uid), stage=a('data-beat-quest-farm-stage',p.uid), row='[data-beat-quest-farm-row="plus"]';
+    if(!w || !s.farmOk || !s.armOk)return null;
+    if(f.stage==='choose'){
+      if(!q(stage)){return d('choose',item,'強化する武器を選ぼう。','cost');}
+      f.stage='cost';
+    }
+    if(!q(stage))return null;
+    if(f.stage==='cost'||f.stage==='pay'){
+      const btn='[data-beat-quest-farm-plus]:enabled', note=row+' .nt';
+      if(!q(btn))return null;
+      const cost=beatQuestWeaponForgeCost(w.plus);
+      if(f.stage==='cost')return d('cost',note,'かけらを'+cost+'個使います。||使った分は戻せません。','pay',true);
+      f.before={plus:w.plus,atk:Math.round((beatQuestArmAtkUp(w)-1)*100),shard:beatQuestShardTotal(s),n:s.forge?.n||0};
+      return d('pay',btn,'かけら'+cost+'個で強化します。||よければ1回押そう。','wait');
+    }
+    if(f.stage==='wait'){
+      const b=f.before, r=s.forge;
+      if(!b || r?.uid!==p.uid || !(r.n>b.n) || !['ok','fail'].includes(r.result) || !q(a('data-beat-quest-farm-result',r.result)) || (q('.bql-fig img.work') || q('[data-beat-quest-force-band]'))){
+        if(q(grow+' [role="alert"]'))f.stage='cost';return null;
+      }
+      const nowShards=beatQuestShardTotal(s), next=f.local?'done':'grow-return';
+      if(r.result==='fail'){
+        if(!f.showCost)return d('result','[data-beat-quest-farm-result="fail"]','失敗しました。||かけらだけ減ります。',nowShards!==b.shard?'show-cost':next,true);
+        return d('shards-result',grow+' [data-beat-quest-gear-shard]','かけら '+b.shard+' → '+nowShards,next,true);
+      }
+      const atk=Math.round((beatQuestArmAtkUp(w)-1)*100), diff=(b.atk!==atk?'攻撃 ＋'+b.atk+'% → ＋'+atk+'%':'強化 ＋'+b.plus+' → ＋'+w.plus);
+      const shards=nowShards!==b.shard?'||かけら '+b.shard+' → '+nowShards:'';
+      return d('result',stage+' .bql-tx .at',diff+shards,f.local?'done':'grow-return',true);
+    }
+    if(f.stage==='grow-return'){
+      const button=q(back(grow)), label=button?.getAttribute('aria-label')||button?.textContent?.trim()||'戻る';
+      return d('return',back(grow),'「'+label+'」を押そう。','board-return');
+    }
+  }
+  return null;
+};
 const beatQuestPracticePage = () => document.querySelector('[data-rhythm-hub]') ? 'hub' : document.querySelector('[data-beat-quest-map]') ? 'map' : '';
 const BeatQuestPracticeCoach = () => {
   const [show,setShow] = React.useState(null), view = React.useRef(null);
@@ -633,7 +755,7 @@ const BeatQuestPracticeCoach = () => {
     const readStory=()=>{ void beatQuestStoryLoad().then(v=>{ if(alive){story=v;tick();} }); };
     const cache = s => { const gc=BEAT_QUEST_GEAR_BAG.get(); if (s!==lastS || gc!==lastGc || story!==lastStory) {lastS=s;lastStory=story;lastGc=gc;plan=beatQuestPracticeGear(s,story);} return plan; };
     let cacheState=null, cacheStory=null, choices={};
-    const plans=(s,k)=>{if(s!==cacheState||story!==cacheStory){cacheState=s;cacheStory=story;choices={};} return choices[k] || (choices[k]=beatQuestPracticeStatusPlans(s,story,k));};
+    const plans=(s,k)=>{if(s!==cacheState||story!==cacheStory){cacheState=s;cacheStory=story;choices={};} return choices[k] || (choices[k]=['weapon','upgrade'].includes(k)?beatQuestPracticeWorkshopPlans(s,story,k):beatQuestPracticeStatusPlans(s,story,k));};
     const pick=(s,k)=>{const options=plans(s,k), key=document.querySelector('[data-bq-status-member][aria-pressed="true"]')?.dataset.bqStatusMember;return options.find(x=>x.key===key)||options[0];};
     const hide=()=>{ if (prev){prev='';setShow(null);} BQ_PRACTICE.active=false; view.current=null; };
     const end=(done=false)=>{
@@ -649,6 +771,7 @@ const BeatQuestPracticeCoach = () => {
     };
     const get=(s,f)=>{
       const q=x=>document.querySelector(x), val=x=>JSON.stringify(x), step=(stage,sel,text,move='',read=false)=>({stage,sel,text,move,read});
+      if (f.kind==='weapon' || f.kind==='upgrade') return beatQuestPracticeWorkshopStep(s,f,step);
       if (f.kind==='share' || f.kind==='tech') return beatQuestPracticeStatusStep(s,f,step);
       if (f.kind==='gear') {
         const p=f.p, gear=q('[data-beat-quest-gear="board"],[data-beat-quest-gear="loadout"]'), back='[data-beat-quest-gear] .mh-screen-head > button[aria-label]';
@@ -674,7 +797,7 @@ const BeatQuestPracticeCoach = () => {
           if (!a || !b) return null;
           // 変わった数字だけを見せる。武器は数字ではなく、使える技が増える
           const up=[['攻撃','atk'],['ライフ','hp']].filter(([,k])=>a[k]!==b[k]).map(([n,k])=>n+' '+b[k].toLocaleString()+' → '+a[k].toLocaleString());
-          return step('gear-result',back,up.length?up.join('||'):p.slot!=='armor'&&p.slot.startsWith('arm')?'使える技が|1つ増えました。':'装備できました。',f.viaHub?'map-return':'done');
+          return step('gear-result',back,up.length?up.join('||'):p.slot!=='armor'&&p.slot.startsWith('arm')?beatQuestPracticeWeaponText(f.skills||[],beatQuestPracticeSkills(s,p.key)):'装備できました。',f.viaHub?'map-return':'done');
         }
       } else {
         if (f.stage==='open') {
@@ -744,6 +867,20 @@ const BeatQuestPracticeCoach = () => {
             f=BQ_PRACTICE.flow={kind:k,stage:status?'member':'open',origin:status?'hub':page,p:{...pick(s,k)},manual:false};}
         }
       }
+      if (!f && !s.battle && story.cleared.includes(1)) {
+        const board=document.querySelector('[data-beat-quest-gear="board"][data-pick="0"]'), grow=document.querySelector('[data-beat-quest-gear="arms"]');
+        if(page==='hub'||page==='map') BQ_PRACTICE.workshopOffered=false;
+        if(board||grow||page){
+          const available=['weapon','upgrade'].filter(k=>!t.seen.includes('later-'+k)&&!t.seen.includes('did-'+k)&&plans(s,k).length);
+          const last=BQ_PRACTICE.workshopAvailable;
+          if(last)for(const k of available)if(!last.includes(k))(BQ_PRACTICE.workshopFresh||(BQ_PRACTICE.workshopFresh=new Set())).add(k);
+          BQ_PRACTICE.workshopAvailable=available;
+          const k=available.find(k=>!BQ_PRACTICE.workshopOffered && (k==='weapon'&&board || k==='upgrade'&&grow || page==='hub'&&!BQ_PRACTICE.visited&&BQ_PRACTICE.workshopFresh?.has(k)));
+          if(k){ BQ_PRACTICE.workshopOffered=true;BQ_PRACTICE.workshopFresh?.delete(k);
+            f=BQ_PRACTICE.flow={kind:k,stage:board?'member':grow?'choose':'open',origin:page||'hub',local:!!(board||grow),p:{...pick(s,k)},manual:false};
+          }
+        }
+      }
       if (!f) {hide();return;}
       if (f.kind==='gear' && f.stage==='open' && !f.manual && page && page!==f.origin) {end();return;}
       // 戻る・ほかの場所へ行く操作は常に自由。途中で離れたら「遊び方」に戻す。
@@ -771,7 +908,9 @@ const BeatQuestPracticeCoach = () => {
         if(BQ_PRACTICE.flow!==f) return;
         if(!f.manual){f.manual=true;void beatQuestTutorialMark('later-'+f.kind);}
         if(step.move==='done') end(true);
-        else if(step.move==='applied'){f.before=beatQuestPracticeNum(BEAT_QUEST_STORE.get(),f.p.key);}
+        else if(step.move==='show-cost')f.showCost=true;
+        else if(step.move==='more-skills')f.skillAt=(f.skillAt||0)+1;
+        else if(step.move==='applied'){f.before=beatQuestPracticeNum(BEAT_QUEST_STORE.get(),f.p.key);if(/^arm\d/.test(f.p.slot))f.skills=beatQuestPracticeSkills(s,f.p.key);}
         else if(step.move==='fight'){const m=beatQuestFieldParty(s.party,s.starter).members[0];if(!m){end();return;}Object.assign(f,{stage:'fight',at:Date.now(),member:beatQuestMemberKey(m),exp:m.exp,lv:beatQuestLevelOf(m.exp,m.aw).lv});}
         else {f.stage=step.move;if(step.move==='paid')f.paidAt=Date.now();}
         hide(); queueMicrotask(tick);
@@ -787,6 +926,10 @@ const BeatQuestPracticeCoach = () => {
         // 自分でほかの仲間・技を選んだ時や、途中で離れた時も普通の操作を止めない。
         const b=e.target.closest?.('button'), leave=b?.matches('[data-mh-back],.mh-screen-head > button[aria-label],.mh-msheet-ft button,[data-bq-status-member],[data-beat-quest-share-to],[data-beat-quest-tech-row],.who button,[data-beat-quest-tech-toggle]') || e.target.matches?.('[role="dialog"]');
         if(leave && !(view.current && !view.current.read && view.current.el.contains(e.target))){end();return;}
+      }
+      if(f && (f.kind==='weapon'||f.kind==='upgrade') && !e.target.closest?.('[data-beat-quest-guide],[data-bq-practice-step],[data-rhythm-orientation-toggle]')){
+        const other=e.target.closest?.('button');
+        if(other && !(view.current && !view.current.read && view.current.el.contains(e.target))){end();return;}
       }
       if(!view.current || ask) return; const {el,read,move}=view.current;
       if (!read && el.contains(e.target) && !el.disabled) move();
@@ -811,7 +954,7 @@ const BeatQuestPracticeCoach = () => {
 };
 
 const BEAT_QUEST_COACH_CSS = `
-@media (orientation:landscape){[data-bq-practice-step="share-confirm"] .mhbq-coach-arrow{display:none}}/* 横は窓の文に矢印が重なるので、光る枠だけ */
+@media (orientation:landscape){:is([data-bq-practice-step="share-confirm"],[data-bq-practice-step^="weapon-"],[data-bq-practice-step^="upgrade-"]) .mhbq-coach-arrow{display:none}}/* 横は窓の文に矢印が重なるので、光る枠だけ */
 .mhbq-practice-later{align-self:flex-end;min-height:44px;min-width:54px;border:0;background:none;color:#ffe4a0;font:inherit;font-weight:800;text-decoration:underline;pointer-events:auto}.mhbq-coach-bubble.read:has(.mhbq-practice-later){flex-wrap:wrap}.mhbq-coach-bubble.read:has(.mhbq-practice-later)>b{flex:1 1 100%}
 .mhbq-coach-ring{position:fixed;border-radius:12px;border:3px solid #ffd23f;box-shadow:0 0 0 1.5px #3a1a0c}
 .mhbq-coach-ring::after{content:"";position:absolute;inset:-3px;border-radius:12px;box-shadow:0 0 0 3px #fff3b0,0 0 18px 6px #ffcf3a;animation:mhbqCoachPulse 1.2s ease-in-out infinite}
@@ -835,6 +978,11 @@ body:has([data-beat-quest-story-equip-compare],[data-beat-quest-weapon-window]) 
 @keyframes mhbqCoachArrow{to{transform:translateY(-8px)}}
 .mhbq-coach-bubble:not(.read):not(.mhbq-gate-box){min-height:40px;justify-content:center;padding:4px 12px}
 .mhbq-coach-bubble.read{pointer-events:auto;flex-direction:row;align-items:center;justify-content:space-between;gap:10px}.mhbq-coach-bubble.read .mhg-plate{flex:none;width:auto;min-height:44px;padding:0 14px;font-size:15px;white-space:nowrap}
+/* 研究所横窓では結果の説明と「次へ」を並べても、2行のまま読める余白を取る。 */
+[data-bq-practice-step="upgrade-result"] .mhbq-coach-bubble.read{gap:4px;padding-inline:8px}
+[data-bq-practice-step="upgrade-result"] .mhbq-coach-bubble.read>b{flex:0 1 auto;text-wrap:wrap}
+[data-bq-practice-step="upgrade-result"] .mhbq-coach-bubble.read .mhg-plate{min-width:60px;width:68px;padding-inline:2px;font-size:14px}
+
 @keyframes mhbqCoachIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .mhbq-gate{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;padding:16px}
 .mhbq-gate .mhbq-gate-box{position:relative;width:min(320px,100%);gap:6px;padding:14px 16px}
