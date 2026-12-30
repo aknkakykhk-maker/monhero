@@ -6,6 +6,7 @@
 //     --low … 2戦目で1度ガッツを3にして、「ガッツが足りない → ためる → 戻った」を通す
 //     --fast … ボスまでの敵のライフを1にして、ボスを早く見る(第7話から先)
 //     --brace … ボスの戦いの味方の番を3ラウンド目(敵は動き終えた所)にして、次の大技の案内を通す
+//     --seed 7 … 戦いの運(クリティカル・戦利品)の種を決めて、毎回同じ戦いにする
 //     --both … 2戦目で1度、全員の EX を満タンにして、合体技の案内を通す
 //     --fx none|short … 技の演出を「なし」「短く」にして通す(「なし」は成績の字が出ないので、judge は出ない)
 //     --slow 6 … 端末の速さを6分の1にして通す(遅い端末でも、止めて教える説明が抜けないか)
@@ -19,7 +20,7 @@
 require('../boot/first-tap'); // 単独で試す時も、起動の扉の最初のタップを行う
 const http = require('http'), path = require('path'), fs = require('fs'), seeds = require('../boot/quiet-boot-seed');
 const args = process.argv.slice(2), opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d), ROOT = path.resolve(__dirname, '..', '..');
-const PICK = opt('--pick', 'Mocchi'), [W, H] = opt('--size', '390x844').split('x').map(Number), RATE = Number(opt('--rate', 0.6)), RESUME = args.includes('--resume'), OUT = opt('--out', ''), EP = Number(opt('--ep', 1)), STATE = opt('--state', ''), SAVE = opt('--save', ''), PORT = Number(opt('--port', 0)), SLOW = Number(opt('--slow', 1)), LATE = Number(opt('--late', 0));
+const PICK = opt('--pick', 'Mocchi'), [W, H] = opt('--size', '390x844').split('x').map(Number), RATE = Number(opt('--rate', 0.6)), RESUME = args.includes('--resume'), OUT = opt('--out', ''), EP = Number(opt('--ep', 1)), STATE = opt('--state', ''), SAVE = opt('--save', ''), PORT = Number(opt('--port', 0)), SLOW = Number(opt('--slow', 1)), LATE = Number(opt('--late', 0)), SEED = Number(opt('--seed', 0));
 let failed = 0; const check = (name, ok, d = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${d ? ` — ${d}` : ''}`); if (!ok) failed++; };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg' };
 // 出る順(演奏の頭の説明は、演奏を通らないのでここには出ない)
@@ -98,6 +99,7 @@ if (!args.includes('--pick') && !second) {
     await open();
     for (let i = 0; i < 900 && Date.now() - t0 < 260000 * Math.max(1, SLOW / 2); i++) {
       const s = await look(); if (args.includes('--trace')) console.log(`${Math.round((Date.now() - t0) / 100) / 10}s ${JSON.stringify(s)}`);
+      if (SEED && s.step === 0 && !s.log && !s.over) await page.evaluate((n) => { const b = BEAT_QUEST_STORE.get().battle; if (b && b.run && b.run.step === 0 && !b.log.length && b.run.seed !== n) return BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, run: { ...x.battle.run, seed: n } } })); }, SEED); // 1手目の前に、運の種だけを入れ替える
       if (args.includes('--turn') && !turned && s.go) { turned = true; await press('[data-rhythm-orientation-toggle]'); await page.waitForTimeout(700); continue; }
       if (s.cleared && !s.scene && (SAVE ? s.map : EP === 1 || !s.id)) break;
       if (args.includes('--low') && !lowed && s.step === 1 && !s.scene && !s.over && (s.go || s.guard)) { await page.evaluate(() => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, members: x.battle.members.map((m) => ({ ...m, guts: 3, x: 0 })) } }))); await page.waitForTimeout(400); lowed = await page.evaluate(() => { const b = BEAT_QUEST_STORE.get().battle; return !!b && b.run.step === 1 && b.members.every((m) => m.guts <= 12); }); /* 戦いの切り替えと重なって消えた時は、もう一度 */ continue; }
