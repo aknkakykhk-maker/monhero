@@ -3662,6 +3662,105 @@ const createAnimationStyle = () => {
         animation:storySceneIn .3s ease-out both !important
       }
     }
+
+    /* ビートクエストの通常のお話は、共通の立ち絵の層・紙の台詞枠。
+       説明帯と台詞枠を実測し、その空きの中で原寸比率の全身絵を収める。以前の負の bottom や固定幅で髪・足が切れないようにする。 */
+    [data-event-story][data-bq-story-fit] {
+      --bq-fit-top:calc(var(--mh-sa-top,0px) + 32px);
+      --bq-fit-art-bottom:calc(var(--story-sheet-h,50vh) + 10px);
+      --bq-fit-side:calc((var(--mh-vw,100vw) - var(--bq-sw,28rem)) / 2);
+    }
+    /* 帯は左右中央・上端基準。高さの測定と見えている位置を一致させる。題字の幕は従来どおり。 */
+    [data-event-story][data-bq-story-fit]:has([data-bq-stand],[data-story-figures]) [data-story-banner]:not([data-story-banner-big]):not([data-story-banner-sfx]) {
+      top:calc(var(--mh-sa-top,0px) + 52px) !important;left:50% !important;translate:none !important;
+      transform:translateX(-50%) !important;animation:storySceneIn .3s ease-out both !important;
+      width:calc(100% - 32px) !important;max-width:26rem !important;padding:6px 12px !important;
+    }
+    [data-event-story][data-bq-story-fit]:has([data-story-banner]:not([data-story-banner-big]):not([data-story-banner-sfx])) { --bq-fit-top:max(calc(var(--mh-sa-top,0px) + 32px),calc(var(--bq-fit-banner-bottom,116px) + 8px)); }
+    @media (orientation:portrait), (min-height:501px) {
+      [data-event-story][data-bq-story-fit] {--bq-fit-top:calc(var(--mh-sa-top,0px) + 56px);}
+      [data-event-story][data-bq-story-fit] [data-bq-stand][data-bq-stand],
+      [data-event-story][data-bq-story-fit] [data-story-figures][data-story-figures] {
+        position:absolute;top:var(--bq-fit-top) !important;bottom:var(--bq-fit-art-bottom) !important;
+        left:12px !important;right:12px !important;width:auto !important;height:auto !important;
+        padding:0 !important;display:flex;justify-content:center;align-items:flex-end;gap:6px;overflow:visible;
+      }
+      [data-event-story][data-bq-story-fit] :is([data-bq-stand],[data-story-figures]) > span {
+        position:relative !important;top:auto !important;left:auto !important;right:auto !important;bottom:auto !important;
+        margin:0 !important;min-width:0 !important;width:auto !important;height:min(100%,300px) !important;max-height:100%;
+        flex:1 1 0% !important;aspect-ratio:auto;align-self:flex-end !important;
+      }
+      [data-event-story][data-bq-story-fit] :is([data-bq-stand="1"],[data-story-figures][data-story-monsters="1"]) > span { flex:0 1 85% !important; }
+      [data-event-story][data-bq-story-fit] [data-bq-stand] > span.now {transform:none;}
+    }
+    @media (orientation:portrait) and (max-width:360px) {
+      [data-event-story][data-bq-story-fit]:has([data-bq-stand],[data-story-figures]):has([data-story-banner]:not([data-story-banner-big]):not([data-story-banner-sfx])) [data-story-bg-frame-label] {visibility:hidden;}
+      [data-event-story][data-bq-story-fit]:has([data-bq-stand],[data-story-figures]) [data-story-banner]:not([data-story-banner-big]):not([data-story-banner-sfx]) {
+        top:calc(var(--mh-sa-top,0px) + 8px) !important;left:12px !important;transform:none !important;
+        width:calc(100% - 72px) !important;padding:6px 10px !important;font-size:15px;line-height:1.35;
+      }
+    }
+    @media (orientation:landscape) and (max-height:500px) {
+      [data-event-story][data-bq-story-fit]:has([data-bq-stand],[data-story-figures]) [data-story-banner]:not([data-story-banner-big]):not([data-story-banner-sfx]) {
+        top:calc(var(--mh-sa-top,0px) + 26px) !important;width:calc(var(--bq-sw,28rem) - 16px) !important;max-width:none !important;
+      }
+      [data-event-story][data-bq-story-fit] [data-story-figures][data-story-figures],
+      [data-event-story][data-bq-story-fit] [data-bq-stand][data-bq-stand] {
+        position:absolute;top:calc(var(--mh-sa-top,0px) + 12px) !important;bottom:calc(var(--mh-sa-bottom,0px) + 12px) !important;
+        left:0 !important;right:0 !important;width:auto !important;height:auto !important;padding:0 !important;
+        display:block;overflow:visible;
+      }
+      [data-event-story][data-bq-story-fit] :is([data-bq-stand],[data-story-figures]) > span {
+        position:absolute !important;top:auto !important;left:10px !important;right:auto !important;bottom:0 !important;
+        margin:0 !important;width:max(0px,calc(var(--bq-fit-side) - 22px)) !important;
+        height:100% !important;max-height:100%;min-width:0 !important;aspect-ratio:auto;
+      }
+      [data-event-story][data-bq-story-fit] [data-story-figures][data-story-figures] > span {height:min(100%,238px) !important;}
+      [data-event-story][data-bq-story-fit] :is([data-bq-stand],[data-story-figures]) > span:last-child:not(:first-child),
+      [data-event-story][data-bq-story-fit] [data-bq-stand] > :is(.r,.g),
+      [data-event-story][data-bq-story-fit] [data-bq-stand="1"][data-mons] > .mon {
+        left:auto !important;right:10px !important;max-height:calc(100% - 44px);
+      }
+      /* 3人/3体は元のお話と同じ左1・右2の並び。同じ足元で、右の2人は少し奥行きを重ねて小さくなりすぎないように。全員の顔を見せ、台詞板には入らない。 */
+      [data-event-story][data-bq-story-fit] :is([data-bq-stand="3"],[data-story-figures][data-story-monsters="3"]) {
+        --bq-fit-side-room:max(0px,calc(var(--bq-fit-side) - 16px));
+      }
+      [data-event-story][data-bq-story-fit] [data-bq-stand="3"] > span:first-child {width:calc(var(--bq-fit-side-room) * .74) !important;}
+      [data-event-story][data-bq-story-fit] [data-bq-stand="3"] > span:nth-child(2),
+      [data-event-story][data-bq-story-fit] [data-bq-stand="3"] > span:nth-child(3),
+      [data-event-story][data-bq-story-fit] [data-story-figures][data-story-monsters="3"] > span:nth-child(2) {
+        width:calc(var(--bq-fit-side-room) * .62) !important;
+      }
+      [data-event-story][data-bq-story-fit] :is([data-bq-stand="3"],[data-story-figures][data-story-monsters="3"]) > span:nth-child(2) {
+        left:auto !important;right:calc(8px + var(--bq-fit-side-room) * .38) !important;
+      }
+      [data-event-story][data-bq-story-fit] [data-story-figures][data-story-monsters="3"] > span:nth-child(3) {
+        left:auto !important;right:8px !important;width:calc(var(--bq-fit-side-room) * .68) !important;
+      }
+      [data-event-story][data-bq-story-fit] [data-bq-stand="3"] > span:nth-child(3) {right:8px !important;}
+      /* 相棒を選んだ光の見せ場は中央のまま、跳ねる時の余白18pxを実測の説明帯・台詞板の間に確保する。 */
+      [data-event-story][data-bq-story-fit] [data-bq-stand="1"][data-joy] > .mon {
+        left:calc(50% - min(13vw,92px)) !important;right:auto !important;bottom:var(--bq-fit-art-bottom) !important;
+        width:min(26vw,184px) !important;height:max(0px,calc(var(--mh-vh,100vh) - var(--bq-fit-art-bottom) - var(--bq-fit-top) - 18px)) !important;
+      }
+      [data-event-story][data-bq-story-fit] [data-bq-stand] > span.now {transform:none;}
+    }
+    @media (orientation:landscape) and (max-height:345px) {
+      [data-event-story][data-bq-story-fit]:has([data-bq-stand],[data-story-figures]) [data-story-banner]:not([data-story-banner-big]):not([data-story-banner-sfx]) {padding-block:4px !important;font-size:15px;line-height:1.3;}
+    }
+    @media (orientation:landscape) and (max-width:640px) {
+      [data-event-story][data-bq-story-fit]:has([data-story-figures][data-story-monsters="3"]) {--bq-sw:min(28rem,max(20rem,calc(var(--mh-vw,100vw) - 248px)));}
+    }
+    /* 立ち絵自体の縦横比は変えない。人もモンスターも、元絵の耳・足先を含めて割り当て内に収める。 */
+    [data-event-story][data-bq-story-fit] :is([data-bq-stand],[data-story-figures]) > span > img {
+      width:100% !important;height:100% !important;max-height:100% !important;object-fit:contain;object-position:50% 100%;
+    }
+    [data-event-story][data-bq-story-fit] [data-bq-stand] > .mon > * {
+      width:100% !important;height:100% !important;max-height:100% !important;aspect-ratio:auto;object-fit:contain;object-position:50% 100%;
+    }
+    [data-event-story][data-bq-story-fit] [data-bq-stand] > .mon img {
+      width:100% !important;height:100% !important;max-height:100% !important;object-fit:contain;object-position:50% 100%;
+    }
     @media(prefers-reduced-motion:reduce){[data-bq0-motion] [data-story-bg]::before{animation:none !important}}
     [data-story-bg][data-story-bg-fx="fall"] { animation: storySceneFall 2.4s cubic-bezier(.55,0,.8,.4) both; }
     @keyframes storySceneFall { 0% { transform: none; filter: none; } 100% { transform: translateY(-85%) scale(1.25); filter: brightness(0); } }
