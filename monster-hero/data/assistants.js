@@ -14536,7 +14536,7 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { stand:["foe:BqMimic"], second:"mimic", bg:"<tambourine_village・仮>", who:"kiki", e:"surprise", fxText:"道の先の、古い小屋の前。誰も置いた覚えのない宝箱がある", holdMs:2000, t:"記録にない箱でつ。……いま、ふたの中で歯が動きました！" },
       ],
       boss: [
-        { stand:["foe"], who:"kiki", e:"troubled", fxText:"小屋の裏。ひときわ大きな手下が、広場の大太鼓のほうを見て、よ誰をたらしている", holdMs:2500, t:"今夜は、あの手下さんがかじりに来るつもりでつ。追い払ってもらえまつか？" },
+        { stand:["foe"], who:"kiki", e:"troubled", fxText:"小屋の裏。ひときわ大きな手下が、広場の大太鼓のほうを見て、よだれをたらしている", holdMs:2500, t:"今夜は、あの手下さんがかじりに来るつもりでつ。追い払ってもらえまつか？" },
         { need:"noPick", who:"mua", e:"excited", t:"任せて！ お祭りの太鼓、絶対守るよ！" },
         { stand:["mon:pick","mon:j1"], hop:"pick,j1", need:"pick", who:"mua", e:"excited", fxText:"{pick}と{j1}が、顔を見合わせて、順番に跳ねた", holdMs:1500, t:"息ぴったりぢゃん！ お祭りの太鼓、絶対守るよ！" },
         { need:"pick", who:"takt", e:"normal", t:"……いまの2体なら、力を合わせて、一つの技にできるかもしれません" },
