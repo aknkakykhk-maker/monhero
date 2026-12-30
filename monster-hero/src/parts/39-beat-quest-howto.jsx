@@ -68,8 +68,8 @@ const BeatQuestHowtoWindow = ({ onClose }) => {
   React.useEffect(() => { let alive = true; void beatQuestGuideLoad().then((v) => { if (alive) setOff(!!(v && v.stop)); }); return () => { alive = false; }; }, []);
   const [tab, setTab] = React.useState(0), [id, setId] = React.useState(BEAT_QUEST_HOWTO[0][1][0].id);
   const [practice, setPractice] = React.useState(null), [practiceHint,setPracticeHint] = React.useState('');
-  React.useEffect(() => { let live=true; void beatQuestStoryLoad().then(story=>{ if(!live)return; const s=BEAT_QUEST_STORE.get(), here=beatQuestPracticePage()&&!s.battle;setPractice({gear:!!here&&!!beatQuestPracticeGear(s,story),train:!!here&&beatQuestPracticeTrain(s,story),share:!!here&&!!beatQuestPracticeStatusPlans(s,story,'share').length,tech:!!here&&!!beatQuestPracticeStatusPlans(s,story,'tech').length});});return()=>{live=false;}; },[]);
-  const kind = id==='loot' ? 'gear' : id==='train' ? 'train' : id==='exp' ? 'share' : id==='techs' ? 'tech' : '';
+  React.useEffect(() => { let live=true; void beatQuestStoryLoad().then(story=>{ if(!live)return; const s=BEAT_QUEST_STORE.get(), here=beatQuestPracticePage()&&!s.battle;setPractice({weapon:!!here&&!!beatQuestPracticeWorkshopPlans(s,story,'weapon').length,upgrade:!!here&&!!beatQuestPracticeWorkshopPlans(s,story,'upgrade').length,gear:!!here&&!!beatQuestPracticeGear(s,story),train:!!here&&beatQuestPracticeTrain(s,story),share:!!here&&!!beatQuestPracticeStatusPlans(s,story,'share').length,tech:!!here&&!!beatQuestPracticeStatusPlans(s,story,'tech').length});});return()=>{live=false;}; },[]);
+  const kind = id==='arm' ? 'weapon' : id==='forge' ? 'upgrade' : id==='loot' ? 'gear' : id==='train' ? 'train' : id==='exp' ? 'share' : id==='techs' ? 'tech' : '';
   const list = BEAT_QUEST_HOWTO[tab][1], x = list.find((v) => v.id === id) || list[0];
   return (
     <ModalSheet title="遊び方" onClose={onClose} footer={off ? <>
