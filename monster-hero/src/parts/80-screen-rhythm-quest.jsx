@@ -1423,7 +1423,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
     if (direct) {
       const replayPlan = beatQuestRunPlan({ party, boss, seed });
       const foe = replayPlan[replayPlan.length - 1];
-      battle = beatQuestTurnStart({ party, boss: foe, tier, equip, progression: true, ch: at ? at.ch.chapter : 1 });
+      battle = beatQuestTurnStart({ party, boss: foe, tier, equip, seed, progression: true, ch: at ? at.ch.chapter : 1 });
       battle.run = { step: 0, foes: [foe], exp: 0, bossDealt: 0, ended: false, gained: 0, seed, replayPlan };
     } else {
       battle = beatQuestRunStart({ party, boss, tier, seed, equip, progression: true, ch: at ? at.ch.chapter : 1 });

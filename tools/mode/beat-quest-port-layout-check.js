@@ -100,12 +100,14 @@ async function measure() {
         const lap = mode === '周回';
         b.run = { step: lap ? 3 : 2, foes: lap ? [foes[0], ...foes] : foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed, story: ep, ch: 2, lap };
         if (ep === 16 && mode === '満タン') b.round = 4;
-        if (mode === 'しおり') b.foe.port.acts = b.foe.acts = 2;
-        if (mode === 'ひと休み') { b.foe.acts = 3; beatQuestPortAfterFoe(b, {}); }
+        if (mode === 'しおり') b.foe.port.next = 2;
+        if (mode === 'ひと休み') { b.foe.port.next = 2; b.foe.port.breath = 2; b.foe.acts = 3; beatQuestPortAfterFoe(b, {}); }
         b.queue = beatQuestPortOrder(b, [...b.queue.filter((u) => u.who === 'ally'), { who: 'foe', i: 0 }]);
         if (mode === '敵の番') {
           b.queue.unshift(b.queue.pop());
           b.foe.port.acts = b.foe.acts = 2;
+          if (ep === 14 || ep === 20) b.foe.port.next = 2;
+          if (ep === 20) b.foe.port.breath = 5;
         }
         b.members[1].x = 100;
         if (mode === '弦') b.foe.port.marks = b.members.map((_, i) => i !== beatQuestTurnNow(b).i);

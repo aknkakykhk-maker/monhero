@@ -81,6 +81,10 @@ function unguarded(b, guardRate = 0) {
     const foe = { ...f, acts };
     if (f.port) {
       foe.port = { ...f.port, acts };
+      if (f.port.next != null) {
+        foe.port.next = acts;
+        if (f.port.no === 20) foe.port.breath = 5; // 最大まで息をためた潮吹きも防げるか
+      }
       if (f.kind === 'boss' && f.port.no === 16) foe.port.awake = 1;
     } else {
       // 修行の主は技を抽選する。候補を1つずつ残して、当たらなかった技も全て点検する。

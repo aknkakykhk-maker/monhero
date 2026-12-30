@@ -2379,7 +2379,7 @@ const BeatQuestPortSign = ({ foe, lit }) => {
   const p = foe.port;
   if (p.no === 20 && p.untied && !p.rest) return null;
   const sign = {
-    14: () => p.acts % 3 === 2 ? <path d="M510 55h66v210l-33-32-33 32Z" fill="#eb4253" stroke="#ffdc6e" strokeWidth="7" /> : null,
+    14: () => beatQuestPortIndex(foe) === 2 ? <path d="M510 55h66v210l-33-32-33 32Z" fill="#eb4253" stroke="#ffdc6e" strokeWidth="7" /> : null,
     16: () => p.awake ? <path d="M687 67l57-45-22 69 50 12-80 50 19-54Z" fill="#ffdc66" stroke="#853133" strokeWidth="9" /> : null,
     17: () => <g strokeLinecap="round">
       {[424, 464, 504].map((x, i) => {

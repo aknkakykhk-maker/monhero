@@ -92,21 +92,34 @@ for (const no of range(11, 20)) {
     const boss = b.foe.kind === 'boss';
     const tech = acts => Q.beatQuestFoeTechNow({ ...b, foe: { ...b.foe, acts, port: { ...b.foe.port, acts } } });
     const first = tech(0), again = tech(b.foe.techs.length);
-    const hits = boss ? row.bossHits : row.roadHits;
-    assert.equal(hits.length, boss ? 4 : 2);
-    assert(hits.every(k => k > 0 && k < 1));
-    assert.equal(first.portSurge, lap ? 1 : hits[0]);
-    assert.equal(first.name, again.name);
-    assert.equal(again.portSurge, lap ? 1 : hits.at(-1));
-    assert.equal(tech(9).portSurge, lap ? 1 : hits.at(-1));
-    if (!lap && (!boss || row.wideStart)) assert.equal(first.target, 'all');
-    if (boss) {
-      assert.equal(tech(1).portSurge, lap ? 1 : hits[1]);
-      assert.equal(tech(2).portSurge, lap ? 1 : hits[2]);
-      if (no === 15) {
-        const notice = Q.beatQuestPortNotice({ ...b, foe: { ...b.foe, port: { ...b.foe.port, acts: 2 } } });
-        assert.equal(notice.name.includes(tech(2).name), !lap);
-        assert.equal(notice.hot, !lap);
+    if (no === 14 || no === 20) {
+      assert.equal(row.bossTaken, undefined);
+      assert.equal(row.bossHits, undefined);
+      assert.equal(row.roadHits, undefined);
+      if (boss && !lap) assert.equal(b.foe.tough, row.bossDef);
+      for (const n of range(0, 9)) {
+        const t = tech(n);
+        assert.equal(t.portSurge, undefined);
+        assert.equal(t.portMul, 1);
+        if (boss || n % b.foe.techs.length === 0) assert.deepEqual(t, first);
+      }
+    } else {
+      const hits = boss ? row.bossHits : row.roadHits;
+      assert.equal(hits.length, boss ? 4 : 2);
+      assert(hits.every(k => k > 0 && k < 1));
+      assert.equal(first.portSurge, lap ? 1 : hits[0]);
+      assert.equal(first.name, again.name);
+      assert.equal(again.portSurge, lap ? 1 : hits.at(-1));
+      assert.equal(tech(9).portSurge, lap ? 1 : hits.at(-1));
+      if (!lap && (!boss || row.wideStart)) assert.equal(first.target, 'all');
+      if (boss) {
+        assert.equal(tech(1).portSurge, lap ? 1 : hits[1]);
+        assert.equal(tech(2).portSurge, lap ? 1 : hits[2]);
+        if (no === 15) {
+          const notice = Q.beatQuestPortNotice({ ...b, foe: { ...b.foe, port: { ...b.foe.port, acts: 2 } } });
+          assert.equal(notice.name.includes(tech(2).name), !lap);
+          assert.equal(notice.hot, !lap);
+        }
       }
     }
     const cap = lap ? 470 : Infinity;

@@ -39,6 +39,8 @@ async function prepare() {
       // どちらの章も3手目の攻撃。同じ成績で防御し、人数は技の対象に従う。
       b.foe.acts = 2;
       if (ch === 2) b.foe.port.acts = 2;
+      if (no === 14 || no === 20) b.foe.port.next = 2;
+      if (no === 20) b.foe.port.breath = 2;
       if (no === 16) b.foe.port.awake = 3;
       b.queue.unshift({ who: 'foe', i: 0 });
       b = beatQuestTurnApply(b, { rate: .86, marv: .7, just: .22, done: true, nJ: 20, mJ: 14 }, null);

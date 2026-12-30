@@ -57,6 +57,10 @@ async function inspect({ no, mode, spotId, lv, size }) {
       attack: x.members.map(m => m.techs.map(id => beatQuestTechDan(beatQuestTechById(m.sp, id, m), x.tier, dan))),
       guard: (x.foe.port ? x.foe.techs.concat(x.foe.techs) : x.foe.techs).map((_, acts) => {
         const foe = { ...x.foe, acts, ...(x.foe.port ? { port: { ...x.foe.port, acts } } : {}) };
+        if (foe.port?.next != null) {
+          foe.port.next = acts % foe.techs.length;
+          if (foe.port.no === 20) foe.port.breath = acts < 3 ? 2 : 5;
+        }
         const t = beatQuestFoeTechNow({ ...x, foe, round: 1 + acts });
         requireOk(t, '防ぐ技がない');
         // 上限なしの Infinity は JSON 化すると null になる。上限の対象外と区別する。
@@ -90,6 +94,10 @@ function same(b, arms, observed, label) {
   const attack = b.members.map(m => m.techs.map(id => Q.beatQuestTechDan(Q.beatQuestTechById(m.sp, id, m), b.tier, dan)));
   const guard = (b.foe.port ? b.foe.techs.concat(b.foe.techs) : b.foe.techs).map((_, acts) => {
     const foe = { ...b.foe, acts, ...(b.foe.port ? { port: { ...b.foe.port, acts } } : {}) };
+    if (foe.port?.next != null) {
+      foe.port.next = acts % foe.techs.length;
+      if (foe.port.no === 20) foe.port.breath = acts < 3 ? 2 : 5;
+    }
     const t = Q.beatQuestFoeTechNow({ ...b, foe, round: 1 + acts });
     return [t.name, t.rank, t.power, Q.beatQuestTechTarget(t), t.portMul ?? 1, t.portSurge ?? 1, t.portEl ?? null,
       b.foe.port ? String(Q.beatQuestStoryHitLimit(b, t.best)) : null, Q.beatQuestTechDan(t, b.tier, dan, true)];

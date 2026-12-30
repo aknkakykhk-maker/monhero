@@ -19,9 +19,9 @@ const equipOf = (party, forms = ['dagger', 'bell', 'stick', 'axe']) => {
   }
   return { gear: { items: [] }, loadout: {}, arms: Q.beatQuestNormalizeArms({ items }), armWield, armSlots: 4 };
 };
-const start = (no, { party = partyOf(), forms, boss = Q.beatQuestStoryBossOf(no), ch = 2, gear = true, lap = false } = {}) => {
-  const st = Q.beatQuestTurnStart({ party, boss, tier: 2, equip: gear ? equipOf(party, forms) : null, progression: true, ch, lap });
-  st.run = { story: no, step: 2, seed: 1, ch, firstClear: true, foes: [boss, boss, boss] };
+const start = (no, { party = partyOf(), forms, boss = Q.beatQuestStoryBossOf(no), ch = 2, gear = true, lap = false, seed = 1 } = {}) => {
+  const st = Q.beatQuestTurnStart({ party, boss, tier: 2, equip: gear ? equipOf(party, forms) : null, progression: true, ch, lap, seed });
+  st.run = { story: no, step: 2, seed, ch, firstClear: true, foes: [boss, boss, boss] };
   return st;
 };
 const last = (b) => b.log.at(-1);
@@ -62,7 +62,8 @@ for (const [i, names] of stages.entries()) {
   const no = 11 + i, boss = Q.beatQuestStoryBossOf(no), party = partyOf();
   const initial = start(no);
   assert.equal(initial.foe.hpMax, boss.hp, '物語の表にあるライフを港で上書きしない');
-  assert.equal(initial.foe.port.taken, boss.adventureTaken);
+  const planned = no === 14 || no === 20;
+  assert.equal(initial.foe.port.taken, planned ? undefined : boss.adventureTaken);
   assert.equal(start(no, { lap: true }).foe.port.taken, undefined);
   let b = long(initial);
   assert.equal(b.foe.port.no, no);
@@ -70,15 +71,20 @@ for (const [i, names] of stages.entries()) {
   for (let n = 0; n < 6; n++) {
     b = beforeFoe(b);
     const t = Q.beatQuestFoeTechNow(b);
-    assert.equal(t.rank, 1 + n % 3);
+    if (planned) {
+      assert.equal(t.rank, 1 + b.foe.port.next);
+      assert.equal(t.chartId || t.id, b.foe.techs[t.rank - 1]);
+      assert.equal(t.target, t.rank === 1 ? 'one' : 'all');
+      assert.deepEqual(Q.beatQuestFoeTechNow(JSON.parse(JSON.stringify(b))), t);
+    } else assert.equal(t.rank, 1 + n % 3);
     assert.equal(t.name, names[t.rank]);
     assert.equal(t.best, t.rank === 3);
     if (no === 12) assert.equal(t.target, 'all', '灯台では毎回全員を防ぐ');
     if (no === 13) assert.equal(t.target, 'one', '宿では毎回1体を狙う');
     if (no === 16 && t.rank === 1) assert(t.power > 30, '寝起きの一投が重い');
     if (no === 17 && t.rank === 2) assert(t.power > 40 && t.target === 'all', '弦の2手目は強い全体技');
-    if (no === 20 && t.rank === 3) assert(t.power >= 40 && t.portMul === 1.8, 'ひと休みの前に大技');
-    if (n < 3) {
+    if (no === 20 && t.rank === 3) assert(t.power === 29 + 2 * (b.foe.port.breath - 2) && t.portMul === 1, 'ひと休みの前に大技');
+    if (planned || n < 3) {
       const chart = Q.beatQuestTechChart(t, boss.songId, b.tier, true, { ratio: 1, no, ch: 2 });
       assert(chart?.totalNotes > 0, '防ぐ譜面 ' + t.name);
     }
@@ -119,11 +125,12 @@ for (const [i, names] of stages.entries()) {
   assert.equal(raw.foe.hpMax, Math.round(full.foe.hpMax * .8));
   const atk = no >= 19 ? .5 : .6;
   for (const k of ['atk', 'pow', 'wise']) assert(Math.abs(raw.foe[k] - full.foe[k] * atk) <= 1);
-  assert.equal(Q.beatQuestFoeTechNow(trip).name, names[1]);
+  assert.equal(Q.beatQuestFoeTechNow(trip).name, names[planned ? 1 + trip.foe.port.next : 1]);
   assert.equal(start(no).foe.hpMax, full.foe.hpMax);
 
   assert.equal(Q.beatQuestFoeTechNow(lap).name, names[0]);
-  assert.equal(Q.beatQuestFoeTechNow(start(no, { boss: lap.run.foes.at(-1) })).name, names[1]);
+  const replay = start(no, { boss: lap.run.foes.at(-1) });
+  assert.equal(Q.beatQuestFoeTechNow(replay).name, names[planned ? 1 + replay.foe.port.next : 1]);
 }
 assert.equal(start(10, { ch: 1 }).foe.port, undefined);
 assert.equal(start(21, { ch: 3 }).foe.port, undefined);
@@ -154,14 +161,21 @@ console.log('港の道中12技・山場30技、技順、予告、防ぐ譜面、
 }
 {
   let b = beforeFoe(foe(long(start(14))));
+  b.foe.port.next = 1;
   b.queue.push({ who: 'ally', i: 0 });
   b.members.forEach((m) => { m.ab = { atkUp: { t: 4, v: 0.2 }, defUp: { t: 2, v: 0.1 } }; });
   b = act(b);
   assert(b.members.every((m) => !m.ab.atkUp && m.ab.defUp));
   assert.equal(last(b).port, 'bookmark');
-  assert(Q.beatQuestPortNotice(b).hot);
-  assert.equal(Q.beatQuestFoeTechNow(b).portMul, 1.6);
-  const none = foe(foe(long(start(14))));
+  // 回数は同じでも、嵐なら強化を消さない。予告も選ばれた技だけを見る。
+  const storm = beforeFoe(foe(long(start(14))));
+  storm.foe.port.next = 2;
+  storm.members[0].ab = { atkUp: { t: 4, v: 0.2 } };
+  assert(Q.beatQuestPortNotice(storm).hot && Q.beatQuestPortNotice(storm).text.includes('花びらの嵐'));
+  assert.equal(Q.beatQuestFoeTechNow(storm).power, 34);
+  assert(act(storm).members[0].ab.atkUp);
+  const none = long(start(14));
+  none.foe.port.next = 2;
   assert(Q.beatQuestPortNotice(none).hot, '強化なしでも大技の合図が出る');
 }
 {
@@ -300,12 +314,27 @@ console.log('第17話の全64通り、ラウンド末の生存者、回復、支
 }
 console.log('第18話の満ち引き、第19話の封印対象、残りの技、元に戻る順を確認');
 
+const untilSpout = (b) => {
+  for (let n = 1; n <= 6; n++) {
+    const t = Q.beatQuestFoeTechNow(b);
+    assert.equal(Q.beatQuestPortNotice(b).hot, t.best);
+    b = foe(b);
+    assert.equal(!!b.foe.port.rest, t.best);
+    if (t.best) {
+      assert(n >= 3);
+      assert.equal(b.foe.port.breath, 0);
+      return b;
+    }
+    assert.equal(b.foe.port.breath, n);
+  }
+  assert.fail('6手以内に吹かない');
+};
 // 第20話。敵が先頭・途中・最後のどこで吹いても、直後から本来の敵の番まで。全員が一度ずつ狙える。
 for (const speed of [0, 55, 65, 100]) {
   let b = long(start(20));
   b.foe.speed = speed; b.members.forEach((m, i) => { m.speed = 50 + i * 10; });
-  assert.equal(b.foe.adventureTaken, 0.75);
-  b = foe(foe(foe(b)));
+  assert.equal(b.foe.adventureTaken, 1);
+  b = untilSpout(b);
   assert.equal(last(b).port, 'spout');
   assert.equal(b.foe.port.rest, true);
   const go = (s, hit) => {
@@ -322,9 +351,9 @@ for (const speed of [0, 55, 65, 100]) {
   };
   b = go(b, false);
   assert(!b.foe.port.untied);
-  b = go(foe(foe(foe(b))), true);
+  b = go(untilSpout(b), true);
   assert(b.foe.port.untied);
-  b = go(foe(foe(foe(b))), true);
+  b = go(untilSpout(b), true);
   assert.equal(b.log.filter((l) => l.port === 'untie').length, 1);
 }
 {
@@ -335,9 +364,9 @@ for (const speed of [0, 55, 65, 100]) {
   assert.equal(last(won).port, 'finish');
   assert(won.foe.port.untied);
   assert(!b.foe.port.untied);
-  const opening = foe(foe(foe(long(start(20)))));
+  const opening = untilSpout(long(start(20)));
   assert(Q.beatQuestPortNotice(opening).text.includes('「的」'));
-  const aid = foe(foe(foe(long(start(20, { forms: ['bell', 'fan', 'stick', 'flute'] })))));
+  const aid = untilSpout(long(start(20, { forms: ['bell', 'fan', 'stick', 'flute'] })));
   assert(Q.beatQuestPortNotice(aid).text.includes('勝利でも解除'));
   aid.foe.hp = 1;
   assert.equal(act(aid, 0).foe.hp, 1, '回復の鈴だけでは救出しない');
@@ -355,14 +384,14 @@ for (const speed of [0, 55, 65, 100]) {
   assert.equal(final.over, 'win');
   assert.equal(last(final).port, 'untie', 'ひと休みの一撃が決着なら、潮を二度吹かない');
   const loss = beforeFoe(long(start(20)));
-  loss.foe.port.acts = 2;
+  loss.foe.port.next = 2; loss.foe.port.breath = 2;
   loss.members.forEach((m) => { m.hp = 1; });
   const lost = act(loss, -1, 0);
   assert.equal(lost.over, 'lose');
   assert(!lost.foe.port.untied && !lost.foe.port.rest);
   assert.equal(Q.beatQuestPortNotice(lost), null);
   // 途中で閉じ、もう一度始めたときも、前の潮吹き・弦の印・封印を引き継がない。
-  const abandoned = foe(foe(foe(long(start(20)))));
+  const abandoned = untilSpout(long(start(20)));
   assert(abandoned.foe.port.rest);
   const retry = start(20);
   assert(!retry.foe.port.rest && !retry.foe.port.untied);
