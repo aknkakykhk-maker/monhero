@@ -83,10 +83,16 @@ ok('大剣はランク3・譜面は HELL 並みまで・防御ダウン中の役
     const st = start(plain[2]), run = { story: no, ch, step: 2, firstClear: false };
     const story = Q.beatQuestStoryFightBegin({ ...st, run });
     const stronger = (f) => f.hpMax > st.foe.hpMax && f.atk > st.foe.atk;
-    good &&= changed ? stronger(story.foe) && stronger(lap.foe) && !same(story.foe, lap.foe) : same(story.foe, st.foe) && same(lap.foe, st.foe);
+    // 第2話のボスは、物語の時だけ攻撃1.42倍(社長 2026-12-31 r1226-569 の曲線)。周回と、ほかの数字は前のまま
+    const second = { ...st.foe }; if (no === 2) for (const k of ['atk', 'pow', 'wise']) second[k] = Math.round(st.foe[k] * 1.42);
+    good &&= changed ? stronger(story.foe) && stronger(lap.foe) && !same(story.foe, lap.foe) : same(story.foe, second) && same(lap.foe, st.foe);
+    // 第10話のボスだけ、物語で防御478。ほかの話の防御は変えない
+    good &&= story.foe.def === (no === 10 ? 478 : st.foe.def) && story.foe.tough === (no === 10 ? 478 : st.foe.tough);
     good &&= same(st.foe, start(Q.beatQuestRunPlan(args)[2]).foe);
     ok('第' + no + '話: 物語・周回の強さと4戦の引き継ぎ', good);
   }
+  // 物語と修行の防御は、190を超えても数字のまま効く(r1226-564)
+  ok('物語の防御は、190を超えた分も弱めない', [100, 190, 478, 780].every((tough) => Q.beatQuestAdventureDefense({ tough, pow: 300, wise: 40 }).tough === tough));
   // 物語で実際に山場に着いた時のライフ。第3・4話は2体用の補正も通す。
   const storyLife = [800, 1450, 2000, 3500, 3900, 4600, 5250, 5900, 6500, 8400];
   for (const [i, expected] of storyLife.entries()) {

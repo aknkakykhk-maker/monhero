@@ -39,6 +39,9 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2026-12-31 02:31', type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title:'ビートクエストの地図で、修行の場を選んだ時の音を直しました',
+    items:['修行の場を選ぶと、その場所に合わない曲が流れることがありました。同じ土地の話と同じ音が流れます。'] },
   { date:'2026-12-31 01:28', type:'update', group:'success', status:'new', releaseFlag:'monheroSuccess', helpId:'success-cup',
     title:'モンヒロサクセスの助手・フレンド・染色・移動攻撃を見直しました',
     items:['ソラシド・きゅうこ・えるびんにも得意と苦手が付き、トレーニングで一緒に上がる能力が6つとも同じだけ上がるようになりました。次に始める育成から変わります。',

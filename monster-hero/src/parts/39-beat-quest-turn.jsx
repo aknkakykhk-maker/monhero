@@ -1741,9 +1741,10 @@ const beatQuestAdventurePower = (lv, wpn, subs, exp = 0) => {
   const growth = 1 + Math.min(limit, Math.min(12, n) * 0.036 + forge(wpn) + subs.reduce((sum, x) => sum + forge(x.w) * 0.30, 0));
   return early * (growth + late);
 };
+// 物語と修行の、敵の防ぐ力。防御は数字のまま効く(190を超えた分を22%に弱める決まりは、社長 2026-12-31 r1226-564 でやめた)。攻撃の高さから来る守りだけ弱める
 const beatQuestAdventureDefense = (foe) => {
   const soften = (n, knee, slope) => Math.min(n, knee) + Math.max(0, n - knee) * slope;
-  return { ...foe, tough: soften(foe.tough, 190, 0.22), pow: soften(foe.pow, 50, 0.08), wise: soften(foe.wise, 50, 0.08) };
+  return { ...foe, pow: soften(foe.pow, 50, 0.08), wise: soften(foe.wise, 50, 0.08) };
 };
 // 防ぐ番の補正(効き目 0〜1 → 0.3〜3.0)
 const beatQuestGuardMul = (eff) => BEAT_QUEST_FORMULA.guardLo + BEAT_QUEST_FORMULA.guardSpan * Math.max(0, Math.min(1, Number(eff) || 0));
@@ -2071,8 +2072,8 @@ const BEAT_QUEST_STORY_POWER = Object.freeze({
   6: Object.freeze({ roadHp: 1.09, roadAtk: 3.74, bossHp: 4600 / 3500, bossAtk: 1.52 }),
   7: Object.freeze({ roadHp: 1.19, roadAtk: 4.88, bossHp: 5250 / 4400, bossAtk: 1.48 }),
   8: Object.freeze({ roadHp: 1.13, roadAtk: 7.75, bossHp: 5900 / 4500, bossAtk: 2.34 }),
-  9: Object.freeze({ roadHp: 1.51, roadAtk: 5.0, bossHp: 6500 / 5000, bossAtk: 2.45 }),
-  10: Object.freeze({ roadHp: 1.19, roadAtk: 4.79, bossHp: 8400 / 4300, bossAtk: 2.5 }),
+  9: Object.freeze({ roadHp: 1.51, roadAtk: 5.0, bossHp: 6500 / 5000, bossAtk: 2.65 }),
+  10: Object.freeze({ roadHp: 1.19, roadAtk: 4.79, bossHp: 8400 / 4300, bossAtk: 2.5, bossDef: 478 }),
 });
 // 3・4話は仲間が2体の時に、道中とボスで受ける攻撃の回数が逆転する。
 // 人数による元の補正の後に使う、2体での物語専用の値。レベルや装備には連動させない。
@@ -2081,9 +2082,14 @@ const BEAT_QUEST_STORY_PAIR_POWER = Object.freeze({
   4: Object.freeze({ roadHp: 1.3, roadAtk: 3, bossHp: BEAT_QUEST_STORY_POWER[4].bossHp, bossAtk: 1.75 }),
 });
 const beatQuestStoryPowerOf = (run) => (run && !run.lap && !run.train && Object.hasOwn(BEAT_QUEST_STORY_POWER, run.story) ? BEAT_QUEST_STORY_POWER[run.story] : null);
+// 第2話のボスの攻撃。第1話から第20話までの「敵の総合」の曲線に合わせた(社長 2026-12-31 r1226-562〜569)
+const BEAT_QUEST_STORY_SECOND_ATK = 1.42;
 const beatQuestStoryFightBegin = (st) => {
   const base = beatQuestStoryPowerOf(st.run);
-  if (!base || !st.armed) return beatQuestLessonBegin(st);
+  if (!base || !st.armed) {
+    const next = beatQuestLessonBegin(st), up = st.run && !st.run.lap && !st.run.train && st.run.story === 2 && next.foe.kind === 'boss' ? BEAT_QUEST_STORY_SECOND_ATK : 1;
+    return up === 1 ? next : { ...next, foe: { ...next.foe, atk: Math.round(next.foe.atk * up), pow: Math.round(next.foe.pow * up), wise: Math.round(next.foe.wise * up) } };
+  }
   const row = (st.members.length === 2 && BEAT_QUEST_STORY_PAIR_POWER[st.run.story]) || base;
   return beatQuestFoePower(st, row, st.run.step === 1);
 };
@@ -2091,7 +2097,7 @@ const beatQuestFoePower = (st, row, road) => {
   const f = st.foe, boss = f.kind === 'boss';
   const hp = Math.round(f.hpMax * (boss ? row.bossHp : road ? row.roadHp : 1.01));
   const k = boss ? row.bossAtk : road ? row.roadAtk : 1.05;
-  return { ...st, foe: { ...f, hp, hpMax: hp, atk: Math.round(f.atk * k), pow: Math.round(f.pow * k), wise: Math.round(f.wise * k) } };
+  return { ...st, foe: { ...f, hp, hpMax: hp, atk: Math.round(f.atk * k), pow: Math.round(f.pow * k), wise: Math.round(f.wise * k), ...(boss && row.bossDef ? { tough: row.bossDef, def: row.bossDef } : {}) } };
 };
 // 体験版の3体が話数と同じLvなら、満タンから1回で倒れない上限。第7話は「こだま」の最大35%ぶんも空ける。
 const beatQuestStoryHitLimit = (st, best) => {
