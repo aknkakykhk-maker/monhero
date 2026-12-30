@@ -113,12 +113,44 @@ const beatQuestSlotRows = async () => Promise.all([1, 2, 3].map(async (n) => {
     if (raw == null) return null;
     try { return JSON.parse(raw); } catch (_) { return {}; }
   };
-  const [pick, team, progress, played, resume] = [BEAT_QUEST_STARTER_KEY, BEAT_QUEST_PARTY_KEY, BEAT_QUEST_STORY_KEY, BEAT_QUEST_SLOT_PLAYED, BEAT_QUEST_RESUME_KEY].map(get);
-  return { n, snapshot, used: [pick, team, progress, resume].some((v) => v !== null), starter: beatQuestNormalizeStarter(pick),
+  const [pick, team, progress, played, resume, tut] = [BEAT_QUEST_STARTER_KEY, BEAT_QUEST_PARTY_KEY, BEAT_QUEST_STORY_KEY, BEAT_QUEST_SLOT_PLAYED, BEAT_QUEST_RESUME_KEY, BEAT_QUEST_TUTORIAL_KEY].map(get);
+  // 開いただけの案内の印は冒険ではない。途中まで読んだ第0章などは続きのあるデータ。
+  const begun = Array.isArray(tut?.seen) && tut.seen.some((id) => ['opening-parcel','opening-young','opening-trip-done'].includes(id));
+  // 読めない値のある記録は、空きとみなさない。
+  const unreadable = [...snapshot.values()].some((raw) => { try { if (raw != null) JSON.parse(raw); return false; } catch (_) { return true; } });
+  return { n, snapshot, unreadable, used: unreadable || begun || [pick, team, progress, resume].some((v) => v !== null), starter: beatQuestNormalizeStarter(pick),
     party: beatQuestNormalizeParty(team), story: beatQuestStoryNormalize(progress),
     date: Number.isSafeInteger(played) && played > 0 && played <= 8640000000000000 ? played : 0 };
 }));
 
+// 開き直した行き先は履歴だけに置く。保存の鍵と形は増やさない。
+// 旧 true や期限切れ・壊れた印は、記録に触れずモード選びへ。一回取り除けた時だけ直行。
+const BEAT_QUEST_SLOT_RETURN_TTL = 60000;
+const beatQuestSlotReturnSet = (selection, kind) => {
+  try {
+    if (beatQuestSlotPickRaw() !== JSON.stringify(selection)) return false;
+    const mark = { v: 1, n: selection.n, rev: selection.rev, at: Date.now(), kind };
+    window.history.replaceState({ ...window.history.state, beatQuestReturn: mark }, '');
+    const actual = window.history.state?.beatQuestReturn;
+    return !!actual && Object.keys(mark).every((k) => actual[k] === mark[k]);
+  } catch (_) { return false; }
+};
+const beatQuestSlotReturnTake = () => {
+  let state;
+  try { state = window.history.state; } catch (_) { return null; }
+  if (!state || !Object.hasOwn(state, 'beatQuestReturn')) return null;
+  try {
+    const { beatQuestReturn: mark, ...rest } = state;
+    // 消えたことを確かめてから読む。履歴が書けなければ直行しない。
+    window.history.replaceState(rest, '');
+    if (window.history.state && Object.hasOwn(window.history.state, 'beatQuestReturn')) return 'mode';
+    const pick = JSON.parse(beatQuestSlotPickRaw()), age = Date.now() - mark?.at;
+    if (!mark || mark.v !== 1 || !['enter','mode'].includes(mark.kind) || ![1,2,3].includes(mark.n) || !Number.isSafeInteger(mark.rev) || mark.rev <= 0 ||
+        !Number.isSafeInteger(mark.at) || age < 0 || age > BEAT_QUEST_SLOT_RETURN_TTL || !pick || pick.n !== mark.n || pick.rev !== mark.rev ||
+        BEAT_QUEST_SLOT_START !== beatQuestSlotPickRaw() || BEAT_QUEST_SLOT !== mark.n || beatQuestSlotStale()) return 'mode';
+    return mark.kind;
+  } catch (_) { return 'mode'; }
+};
 // 番号を替える前に、共有品を含むまとめ書きを終えたことを確かめる。
 // 削除は名簿の中だけ。空の値も書き出しに含め、復元先の以前の記録と混ざらないようにする。
 const beatQuestSlotChoose = async (n, erase = false, snapshot = null) => {
@@ -146,11 +178,11 @@ const beatQuestSlotChoose = async (n, erase = false, snapshot = null) => {
         catch (_) { /* 読めない時は元の記録を残す */ }
       }
       const writes = new Map();
+      if (snapshot && [...snapshot].some(([key, value]) => ls.getItem(key) !== value)) {
+        beatQuestSlotStop();
+        return false;
+      }
       if (erase) {
-        if (snapshot && [...snapshot].some(([key, value]) => ls.getItem(key) !== value)) {
-          beatQuestSlotStop();
-          return false;
-        }
         const farm = n === 1 && JSON.parse(ls.getItem(BEAT_QUEST_FARM_KEY));
         if (farm && Object.hasOwn(farm, 'perks')) {
           if (farm.v !== 1) return false;
@@ -164,7 +196,8 @@ const beatQuestSlotChoose = async (n, erase = false, snapshot = null) => {
         }
       }
       const rev = beatQuestSlotPick(BEAT_QUEST_SLOT_START).rev;
-      writes.set(BEAT_QUEST_SLOT_PICK, JSON.stringify({ n: erase ? BEAT_QUEST_SLOT : n, rev: rev < Number.MAX_SAFE_INTEGER ? rev + 1 : 1 }));
+      const selection = { n: erase ? BEAT_QUEST_SLOT : n, rev: rev < Number.MAX_SAFE_INTEGER ? rev + 1 : 1 };
+      writes.set(BEAT_QUEST_SLOT_PICK, JSON.stringify(selection));
       // ここからは同期。失敗したら元の字をそのまま戻す。長くなる物を先に試す。
       const plan = [...writes].map(([key, raw]) => ({ key, raw, old: ls.getItem(key) })).filter((w) => w.old !== w.raw);
       const growth = (w) => w.raw.length - (w.old || '').length;
@@ -183,13 +216,13 @@ const beatQuestSlotChoose = async (n, erase = false, snapshot = null) => {
         return false;
       }
       beatQuestSlotOld = true;
-      return true;
+      return selection;
     });
     if (ok) {
-      try { window.history.replaceState({ ...window.history.state, beatQuestReturn: true }, ''); } catch (_) { /* 通常の入口へ */ }
+      beatQuestSlotReturnSet(ok, erase ? 'mode' : 'enter');
       window.location.reload();
     }
-    return ok;
+    return !!ok;
   } catch (_) { return false; }
 };
 // 最終日は進みの確定後にだけ更新。日付を書けなくても、確定した戦いをやり直さない。

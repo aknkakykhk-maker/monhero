@@ -271,20 +271,30 @@ const BEAT_QUEST_OPENING_ASK = (() => {
 // after … 閉じたら(最後まで見た・スキップした)呼ぶ。部品が無い時はすぐ呼ぶ / cont … 続きがある人の言葉(「第3話から」)
 //   検査・撮る道具は window.__mhBeatQuestSkipOpening = true で飛ばす(tools/boot/quiet-boot-seed.js)
 const beatQuestOpeningSkip = () => typeof document === 'undefined' || (typeof window !== 'undefined' && window.__mhBeatQuestSkipOpening === true);
-const beatQuestOpeningPlay = (after, cont = '') => { const go = after || (() => {}); if (beatQuestOpeningSkip()) { go(); return; } BEAT_QUEST_OPENING_ASK.set({ go, cont }); };
 const beatQuestTripAgain = (after) => { const go = typeof after === 'function' ? after : () => {}; if (beatQuestOpeningSkip()) { go(); return; } if (!BEAT_QUEST_OPENING_ASK.get()) BEAT_QUEST_OPENING_ASK.set({ go, cont: '', again: true }); };
-let beatQuestTitleShown = false; // 続きがある人へは、ゲームを開くごとに1回
-const beatQuestTitleOnce = (cont) => { if (beatQuestTitleShown || beatQuestOpeningSkip() || BEAT_QUEST_OPENING_ASK.get()) return; beatQuestTitleShown = true; beatQuestOpeningPlay(null, cont); };
+// 最初の相棒を選んでいないデータだけが通る。完了した区間だけを同じスロットの案内の箱に足す。
+// 途中で閉じた区間を飛ばさず、選び済みの相棒・既存の再開データには一切書かない。
+const beatQuestOpeningRoute = async (onFirstEpisode) => {
+  if (beatQuestOpeningSkip()) { onFirstEpisode(); return; }
+  const seen = (await beatQuestTutorialLoad().catch(() => null))?.seen || [];
+  const parts = [
+    ['opening-parcel', done => beatQuestPlayStory('bq_ch1_ep1_parcel', done)],
+    ['opening-young', done => beatQuestPlayStory('bq_ch1_ep1_prologue', done)],
+    ['opening-trip-done', done => { if (bqtReduced()) done(); else BEAT_QUEST_OPENING_ASK.set({ go: done, again: true, firstTrip: true }); }],
+  ];
+  for (const [id, play] of parts) {
+    if (seen.includes(id)) continue;
+    await new Promise(done => play(done)); // 読了・その区間のスキップでだけ次へ進む
+    if (typeof beatQuestSlotStale === 'function' && beatQuestSlotStale()) return;
+    await beatQuestTutorialMark(id).catch(() => {});
+  }
+  onFirstEpisode();
+};
 const BeatQuestOpeningHost = () => {
-  const [ask, setAsk] = React.useState(() => BEAT_QUEST_OPENING_ASK.get()), [trip, setTrip] = React.useState(null);
-  React.useEffect(() => BEAT_QUEST_OPENING_ASK.subscribe((v) => setAsk(v)), []);
-  // 旅の絵をもう見たか(読めない時は、見ていないとして出す)
-  React.useEffect(() => {
-    if (!ask) { setTrip(null); return undefined; } if (ask.cont || ask.again) { setTrip(!!ask.again); return undefined; }
-    let alive = true; void beatQuestTutorialLoad().catch(() => null).then((v) => { if (alive) setTrip(!(v && v.seen.includes(BQ_TRIP_SEEN))); }); return () => { alive = false; };
-  }, [ask]);
-  if (!ask || trip === null) return null;
-  return <BeatQuestTitle cont={ask.cont} again={!!ask.again} trip={trip} trial={beatQuestTrialOn()} onTrip={ask.again ? null : () => { void beatQuestTutorialMark(BQ_TRIP_SEEN).catch(() => {}); }} onDone={() => { beatQuestTitleShown = true; BEAT_QUEST_OPENING_ASK.set(null); try { ask.go(); } catch (_) { /* 遊びは止めない */ } }} />;
+  const [ask, setAsk] = React.useState(() => BEAT_QUEST_OPENING_ASK.get());
+  React.useEffect(() => BEAT_QUEST_OPENING_ASK.subscribe(setAsk), []);
+  if (!ask) return null;
+  return <BeatQuestTitle key={ask.again ? 'trip' : 'title'} cont={ask.cont || ''} again={!!ask.again} firstTrip={!!ask.firstTrip} trip={!!ask.again} trial={beatQuestTrialOn()} onTrip={ask.firstTrip ? () => { void beatQuestTutorialMark(BQ_TRIP_SEEN).catch(() => {}); } : null} onDone={() => { BEAT_QUEST_OPENING_ASK.set(null); try { ask.go(); } catch (_) { /* 遊びは止めない */ } }} />;
 };
 
 // ── 公開前に試した記録(社長 12/27「前の体験版のデータは消しといて」→「公開の時に自動で消す」・台帳 r1226-150) ──
@@ -369,7 +379,7 @@ const BeatQuestResetButton = ({ label = '最初からやり直す' }) => {
       <div className="mhcv ask" data-beat-quest-reset-ask role="dialog" aria-modal="true" aria-label="最初からやり直す" onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget && !busy) setAsk(false); }} onPointerDown={(e) => e.stopPropagation()}>
         <div className="mhcv-win"><h3>最初からやり直す</h3>
           <p className="mhcv-ask" style={JA_WRAP_STYLE}>{jaWrap('ビートクエストだけを最初からにします。')}</p>
-          {BEAT_QUEST_SLOTS_ON && <p className="mhcv-ask" style={JA_WRAP_STYLE}>{jaWrap('選択中のデータと、共通のアイテム・共有経験値が消えます。1つだけ消す時は「データを選ぶ」を使ってください。')}</p>}
+          {BEAT_QUEST_SLOTS_ON && <p className="mhcv-ask" style={JA_WRAP_STYLE}>{jaWrap('選択中のデータと、共通のアイテム・共有経験値が消えます。1つだけ消す時はタイトルの「データを管理」を使ってください。')}</p>}
           <p className="mhcv-ask" style={JA_WRAP_STYLE}>{jaWrap('モンヒロビートの記録や、ほかの遊びのデータは消えません。')}</p>{part ? <p className="mhcv-ask" role="alert" style={JA_WRAP_STYLE}>{jaWrap('一部を消せませんでした。読み込み直します。')}</p> : null}
           <div className="mhcv-foot2 yn"><button type="button" className="mhcv-play" data-beat-quest-reset-no disabled={busy} onClick={() => setAsk(false)}>やめる</button><button type="button" className="mhcv-go" data-beat-quest-reset-go disabled={busy} onClick={run}>最初からにする</button></div>
         </div>

@@ -19,7 +19,8 @@ module.exports = async ({ boot, base, part, cut }) => {
     const z = boot(storage, undefined, undefined, null, (ctx) => {
       Object.assign(ctx.window, { location: { reload() {} }, history: { replaceState() {} } });
       ctx.Event = Event;
-      const slots = part('39-beat-quest-slots');
+      const slots = part('39-beat-quest-slots'), tutorialKey = part('39-beat-quest-guide').match(/^const BEAT_QUEST_TUTORIAL_KEY = '[^']+';/m)[0];
+      vm.runInContext(`if (typeof BEAT_QUEST_TUTORIAL_KEY === 'undefined') { globalThis.BEAT_QUEST_TUTORIAL_KEY = ${tutorialKey.match(/'[^']+'/)[0]}; }`, ctx);
       const slotScript = off ? slots.replace('BEAT_QUEST_SLOTS_ON = true', 'BEAT_QUEST_SLOTS_ON = false') : slots;
       vm.runInContext(slotScript.replace('BEAT_QUEST_PARTY_KEY.slice', `'${prefix}party_v2'.slice`), ctx);
     });

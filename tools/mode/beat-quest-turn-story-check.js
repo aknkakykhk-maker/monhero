@@ -58,7 +58,18 @@ const INIT = () => {
     };
     if (!(await until(() => !!document.querySelector('[data-beat-quest-opening-go]'), 90))) check(`${size} 題の画面が出る`, false);
     await wait(700); await turn('始まり', '[data-beat-quest-opening]', () => document.querySelector('[data-beat-quest-opening]')?.getAttribute('data-beat-quest-opening'), 'button,p,.bqtt-tag');
-    await ev(() => document.querySelector('[data-beat-quest-opening-go]').click()); await until(() => !!document.querySelector('[data-beat-quest-opening="trip"]')); await wait(300);
+    await ev(() => document.querySelector('[data-beat-quest-opening-go]').click());
+    for (const id of ['bq_ch1_ep1_parcel','bq_ch1_ep1_prologue']) {
+      const active = () => ev((id) => !!document.querySelector('[data-event-story="' + id + '"]'), id);
+      for (let i = 0; i < 40 && !(await active()); i++) await wait(250);
+      check(size + ' ' + id + 'が開く', await active());
+      for (let i = 0; i < 30 && await active(); i++) {
+        await ev(() => { const e = document.querySelector('[data-event-story]'); const b = [...e.querySelectorAll('button')]; (b.find(x => /^(スキップ|スキップする|はい)$/.test(x.innerText.trim())) || b.pop() || e).click(); });
+        await wait(300);
+      }
+      check(size + ' ' + id + 'を終える', !(await active()));
+    }
+    await until(() => !!document.querySelector('[data-beat-quest-opening="trip"]')); await wait(300);
     // 旅の絵の途中で回しても、旅の絵のまま続く(初めに戻らない・2回出ない)
     await turn('旅の絵', '[data-beat-quest-opening]', () => document.querySelector('[data-beat-quest-opening]')?.getAttribute('data-beat-quest-opening'), 'button,p'); await ev(() => document.querySelector('[data-beat-quest-opening-skip]')?.click()); await until(() => !!document.querySelector('[data-event-story]')); await wait(3600);
     const step = () => { const e = document.querySelector('[data-event-story]'); return e && `${e.getAttribute('data-event-story')}#${e.getAttribute('data-story-step')}`; };
