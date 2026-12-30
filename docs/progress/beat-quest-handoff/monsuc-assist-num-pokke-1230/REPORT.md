@@ -38,6 +38,6 @@
 
 正式の全体ビルド/CIは窓口側で最終点検してください。手元の正規の部品変換は成功。部分取得のためゲームで使わない曲の配信済みハッシュを使って検証用変換、音源は読まず・鳴らさず、画面に必要な正本画像を用い、共用の配信物はコミットしていません。
 
-## 12:10 現在
+## 12:17 現在
 - 既存の check-syntax、jsx-text-brace、undefined-reference（3352定数）、β4芯・記録保存の検査も合格。写真コミット [21d0f75a](https://github.com/aknkakykhk-maker/monhero/commit/21d0f75a5d9a7a728c60a15ee094885bf7a7bfa1)。
-- CIの送信枠上限により下書きPRの開設は順番待ち（予約 `chatgpt/monsuc-assist-num-1230`、先端e4108823）。コードは専用枝へ送信済み、正式CI未実行。空き次第下書きPRを出します。実装のみ完了で、公開可の判断ではありません。
+- CI枠の空きを確認して下書き [PR #11311](https://github.com/aknkakykhk-maker/monhero/pull/11311) を開設。先端 e4108823、mainは09eb2d53。[CI52669643585](https://github.com/aknkakykhk-maker/monhero/actions/runs/52669643585) は queued、正式結果未確認。窓口の点検まで下書き・未マージ・未公開です。
