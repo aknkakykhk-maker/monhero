@@ -113,7 +113,12 @@ assert(calm>flash && flash>cheer && cheer>iceStart);
 assert.equal(ctx.cuts[11].find(r=>r[2]==='g03')[0],iceStart);
 assert.equal(iceRows[iceAt('大きなディノが、雪の上に倒れた。')-1],'ドサッ。');
 iceRows.forEach((_,i)=>assert.equal(sound.at(sound.score[11],i)[1],i<iceStart?'silence':i<cheer?'hyouka_story1':i<flash?'hyouka_story2':i<calm?'hyouka_story3':'original_home'));
-assert(!sound.tune.hyouka_story1[2] && sound.tune.hyouka_story2[2].end>134 && sound.tune.hyouka_story3[2].end>56);
+assert.equal(sound.tune.hyouka_story1[2],undefined,'1曲目は繰り返す。3つ目の決めは1回再生になるため使わない');
+for(const [id,end] of [['hyouka_story2',134.65],['hyouka_story3',56.77]]){
+  const [db,head,plan]=sound.tune[id];
+  assert.equal(db,-2); assert.equal(head,0); assert.equal(plan.end,end); assert.equal(plan.fade,.04); assert.equal(plan.under,undefined);
+}
+assert.equal(sound.tune.hyouka_story1[0],-2);
 // 心が動く5つの場面の曲(2026-12-25 r1223-596)。入る段落と、終わる段落
 for(const [n,key,a,z] of [[1,'close_to_your_heart_alt',181,190],[2,'melo_erfolg_piano',172,191],[8,'melo_erfolg_piano',290,304],[9,'close_to_your_heart_alt',324,339],[12,'close_to_your_heart_alt',120,205]]){
   const on=i=>sound.at(sound.score[n],i)[1]===key;
