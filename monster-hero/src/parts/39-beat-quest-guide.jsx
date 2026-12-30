@@ -39,7 +39,10 @@ const beatQuestGuideLoad = async () => {
 const beatQuestGuideStop = async (stop = true) => { beatQuestGuideCache = { v: 1, stop }; try { await storeSet(BEAT_QUEST_GUIDE_KEY, beatQuestGuideCache, false); } catch (_) { /* 書けなくても、この起動の間はやめたまま */ } };
 // また見る: やめた印を戻し、見た印も空にする。縛る段は、第3話まで初めて進めている人にだけ出る
 const beatQuestGuideRestart = async () => {
-  await beatQuestGuideStop(false); beatQuestTutorialCache = beatQuestTutorialNormalize({ seen: [] }); beatQuestTutorialSaved = new Set();
+  // 物語の区間を読んだ印は遊び方の案内ではない。ガイドを初めてから見る時も残す。
+  const tutorial = await beatQuestTutorialLoad(); if (!tutorial) return;
+  const storySeen = tutorial.seen.filter(id => ['opening-parcel','opening-young','opening-trip-done'].includes(id));
+  await beatQuestGuideStop(false); beatQuestTutorialCache = beatQuestTutorialNormalize({ seen: storySeen }); beatQuestTutorialSaved = new Set(storySeen);
   try { await storeSet(BEAT_QUEST_TUTORIAL_KEY, beatQuestTutorialCache, false); } catch (_) { /* この起動の間は出る */ }
   window.dispatchEvent(new Event('mh-beat-quest-guide'));
 };

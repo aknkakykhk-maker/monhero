@@ -275,16 +275,29 @@ const beatQuestOpeningPlay = (after, cont = '') => { const go = after || (() => 
 const beatQuestTripAgain = (after) => { const go = typeof after === 'function' ? after : () => {}; if (beatQuestOpeningSkip()) { go(); return; } if (!BEAT_QUEST_OPENING_ASK.get()) BEAT_QUEST_OPENING_ASK.set({ go, cont: '', again: true }); };
 let beatQuestTitleShown = false; // 続きがある人へは、ゲームを開くごとに1回
 const beatQuestTitleOnce = (cont) => { if (beatQuestTitleShown || beatQuestOpeningSkip() || BEAT_QUEST_OPENING_ASK.get()) return; beatQuestTitleShown = true; beatQuestOpeningPlay(null, cont); };
+// 最初の相棒を選んでいないデータだけが通る。完了した区間だけを同じスロットの案内の箱に足す。
+// 途中で閉じた区間を飛ばさず、選び済みの相棒・既存の再開データには一切書かない。
+const beatQuestOpeningRoute = async (onFirstEpisode) => {
+  if (beatQuestOpeningSkip()) { onFirstEpisode(); return; }
+  const seen = (await beatQuestTutorialLoad().catch(() => null))?.seen || [];
+  const parts = [
+    ['opening-parcel', done => beatQuestPlayStory('bq_ch1_ep1_parcel', done)],
+    ['opening-young', done => beatQuestPlayStory('bq_ch1_ep1_prologue', done)],
+    ['opening-trip-done', done => { if (bqtReduced()) done(); else BEAT_QUEST_OPENING_ASK.set({ go: done, again: true, firstTrip: true }); }],
+  ];
+  for (const [id, play] of parts) {
+    if (seen.includes(id)) continue;
+    await new Promise(done => play(done)); // 読了・その区間のスキップでだけ次へ進む
+    if (typeof beatQuestSlotStale === 'function' && beatQuestSlotStale()) return;
+    await beatQuestTutorialMark(id).catch(() => {});
+  }
+  onFirstEpisode();
+};
 const BeatQuestOpeningHost = () => {
-  const [ask, setAsk] = React.useState(() => BEAT_QUEST_OPENING_ASK.get()), [trip, setTrip] = React.useState(null);
-  React.useEffect(() => BEAT_QUEST_OPENING_ASK.subscribe((v) => setAsk(v)), []);
-  // 旅の絵をもう見たか(読めない時は、見ていないとして出す)
-  React.useEffect(() => {
-    if (!ask) { setTrip(null); return undefined; } if (ask.cont || ask.again) { setTrip(!!ask.again); return undefined; }
-    let alive = true; void beatQuestTutorialLoad().catch(() => null).then((v) => { if (alive) setTrip(!(v && v.seen.includes(BQ_TRIP_SEEN))); }); return () => { alive = false; };
-  }, [ask]);
-  if (!ask || trip === null) return null;
-  return <BeatQuestTitle cont={ask.cont} again={!!ask.again} trip={trip} trial={beatQuestTrialOn()} onTrip={ask.again ? null : () => { void beatQuestTutorialMark(BQ_TRIP_SEEN).catch(() => {}); }} onDone={() => { beatQuestTitleShown = true; BEAT_QUEST_OPENING_ASK.set(null); try { ask.go(); } catch (_) { /* 遊びは止めない */ } }} />;
+  const [ask, setAsk] = React.useState(() => BEAT_QUEST_OPENING_ASK.get());
+  React.useEffect(() => BEAT_QUEST_OPENING_ASK.subscribe(setAsk), []);
+  if (!ask) return null;
+  return <BeatQuestTitle key={ask.again ? 'trip' : 'title'} cont={ask.cont || ''} again={!!ask.again} firstTrip={!!ask.firstTrip} trip={!!ask.again} trial={beatQuestTrialOn()} onTrip={ask.firstTrip ? () => { void beatQuestTutorialMark(BQ_TRIP_SEEN).catch(() => {}); } : null} onDone={() => { beatQuestTitleShown = true; BEAT_QUEST_OPENING_ASK.set(null); try { ask.go(); } catch (_) { /* 遊びは止めない */ } }} />;
 };
 
 // ── 公開前に試した記録(社長 12/27「前の体験版のデータは消しといて」→「公開の時に自動で消す」・台帳 r1226-150) ──

@@ -34,7 +34,13 @@ const part = (n) => plain(check(`beatQuestLiveStoryOf("bq_ch1_ep${n}_prologue").
 const old = plain(check('beatQuestLiveStoryOf("bq_ch1_ep1_pre").script'));
 const table = read('monster-hero/data/breeder.js');
 assert.equal(plain(check('beatQuestStoryChapters().map(c=>c.chapter)')).join(','),'1,2','第3章以降は未実装のまま');
-assert.deepEqual([...part(1), ...part(6).slice(1), ...part(9).slice(1)], pro, '3つをつなぐと第0章の全行が順番どおり');
+assert.deepEqual(part(1), plain(check('BEAT_QUEST_STORY_OPENING_CH0')), '地図の第1話の回想は短い第0章全文');
+assert.deepEqual(part(6).slice(1), pro.slice(15,45), '6話は旧回想の全行と同じ');
+assert.deepEqual(part(9).slice(1), pro.slice(45,69), '9話は手紙から、もう一回寝るねまでの全行');
+assert.equal(part(9).at(-1).t, '……帰ってきたら、あたし、もう一回寝るね');
+const parcel=plain(check('beatQuestLiveStoryOf("bq_ch1_ep1_parcel").script'));
+assert.equal(parcel.length,4); assert.ok(parcel[0].fxText.includes('小包') && parcel[3].bandArt && old[0].frame==='game' && old[0].fxText.includes('第1話') && old[0].bgm);
+assert.ok(!old.some(l=>l.fxText?.includes('小包') || l.bandArt) && !check('beatQuestLiveStoryOf("bq_ch2_ep1_parcel")'));
 for (const n of [6, 9]) { const l = part(n); assert.ok(l[0].bandBig && /^第0章/.test(l[0].fxText) && l[0].bg && l[0].bgm, `第${n}話の後の題の札`); }
 assert.equal(old.filter(l=>l.fxText?.startsWith('第0章')).length,0);
 for (const n of [2, 3, 10]) assert.ok(!check(`beatQuestLiveStoryOf("bq_ch1_ep${n}_prologue")`), `第${n}話の後には無い`);
@@ -91,3 +97,29 @@ assert.ok(!pro.slice(silent).some(l=>l.bq0Se||l.bgm));
 assert.ok(!pro.slice(silent).some(l=>l.fxText?.includes('鍵を回した')));
 assert.ok(app.includes("if ((bq0Sound || bqStorySound)?.music === '__silence_bgm__') return '__silence_bgm__';")&&app.includes("const bq0AudioRoute = typeof beatQuestPrologueNo === 'function' && beatQuestPrologueNo(eventReplay?.id) > 0;")&&app.includes('beatQuestPrologueNo(eventReplay?.id) > 0'));
 console.log(`第0章${pro.length}行・3つの回想・第1話の戦いの間・声の順番・無音 OK`);
+
+(async () => {
+  const js = range(read('monster-hero/src/parts/39-beat-quest-starter.jsx'), 'const beatQuestOpeningRoute =', 'const BeatQuestOpeningHost =');
+  const keys = ['opening-parcel', 'opening-young', 'opening-trip-done'];
+  for (let start=0; start<=3; start++) {
+    const seen=['title-trip', ...keys.slice(0,start)], actions=[], marks=[];
+    const env={beatQuestOpeningSkip:()=>false,beatQuestTutorialLoad:async()=>({seen}),bqtReduced:()=>false,
+      beatQuestSlotStale:()=>false,beatQuestTutorialMark:async id=>{marks.push(id);seen.push(id);},
+      beatQuestPlayStory:(id,done)=>actions.push({id,done}), BEAT_QUEST_OPENING_ASK:{set:x=>actions.push({id:'trip',done:x.go})}};
+    vm.createContext(env); const play=vm.runInContext(js+';beatQuestOpeningRoute',env); let finished=0;
+    const started=play(()=>finished++); const expected=['bq_ch1_ep1_parcel','bq_ch1_ep1_prologue','trip'];
+    for (let step=start;step<3;step++){
+      await new Promise(r=>setImmediate(r));assert.equal(actions.length,1); const item=actions.pop();
+      assert.equal(item.id,expected[step]);assert.deepEqual(marks,keys.slice(start,step),'見ている途中は読了にしない');item.done();
+    }
+    await started;assert.equal(finished,1);assert.deepEqual(marks,keys.slice(start));assert.deepEqual(seen,['title-trip',...keys]);
+  }
+  const guide=read('monster-hero/src/parts/39-beat-quest-guide.jsx');
+  const reset=range(guide,'const beatQuestGuideRestart =','// c …');
+  const env={beatQuestTutorialLoad:async()=>({seen:['hub-open','other',...keys]}),beatQuestGuideStop:async()=>{},
+    beatQuestTutorialNormalize:v=>v,storeSet:async(k,v)=>{env.saved=v;},BEAT_QUEST_TUTORIAL_KEY:'tutorial',Event,
+    window:{dispatchEvent:()=>{}},beatQuestTutorialCache:null,beatQuestTutorialSaved:new Set()};
+  vm.createContext(env); await vm.runInContext(reset+';beatQuestGuideRestart()',env);
+  assert.deepEqual(plain(env.saved.seen),keys,'案内のやり直しで物語3区間は巻き戻らない');
+  console.log('開く順と4つの中断位置、未完の旅の再開・案内の再開 OK');
+})().catch(e=>{console.error(e);process.exitCode=1});

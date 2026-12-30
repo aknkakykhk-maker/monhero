@@ -1307,8 +1307,9 @@ const beatQuestStoryOpenNo = (p, no) => no === 1 || p.cleared.includes(no - 1);
 //   始まり = 題の札(第1話は届いたソフトから)+始まり+宝箱・宿屋・寄り道・仲間の話+ボスの前 / 終わり = 終わり(第10話は章末まで)
 //   replayId … 最後まで見たら回想を開く id(終わりだけ)。noEnding … 終わりの札を出さない(遊びの途中で流すので)
 const beatQuestLiveStoryOf = (id) => {
-  const m = /^bq_ch(\d+)_ep(\d+)_(start|end|end1|end2|read|pre|post|prologue|gift|mid|plaza)$/.exec(String(id || ''));
+  const m = /^bq_ch(\d+)_ep(\d+)_(start|end|end1|end2|read|pre|post|prologue|gift|mid|plaza|parcel)$/.exec(String(id || ''));
   if (m?.[3] === 'prologue' && (typeof beatQuestPrologueNo !== 'function' || !beatQuestPrologueNo(id))) return null;
+  if (m?.[3] === 'parcel' && id !== 'bq_ch1_ep1_parcel') return null;
   if (m?.[3] === 'plaza' && id !== 'bq_ch1_ep2_plaza') return null;
   const at = m ? beatQuestStoryChapterAt(Number(m[1])) : null; if (!at) return null;
   const no = at.base + Number(m[2]), ep = beatQuestStoryEpisode(no); if (!ep || ep.no !== Number(m[2])) return null;
@@ -1338,6 +1339,18 @@ const beatQuestLiveStoryOf = (id) => {
       const before = full.slice(0, cut + 1); const last = (k) => { for (let i = before.length - 1; i >= 0; i--) if (before[i] && before[i][k]) return before[i][k]; return ''; };
       const bg = script[0].bg || last('bg'), bgm = script[0].bgm || last('bgm');
       script = [{ ...script[0], ...(bg ? { bg } : {}), ...(bgm ? { bgm } : {}) }, ...script.slice(1)];
+    }
+  }
+  // 小包と題字は0章より前、第1話の札は旅の後。同じ正本の行を切り分ける。
+  if (no === 1 && (m[2] === 'parcel' || m[2] === 'pre')) {
+    const splitAt = full.findIndex(l => l.bandBig && l.frame === 'game');
+    if (splitAt < 1) return null;
+    if (m[2] === 'parcel') script = full.slice(0, splitAt);
+    else {
+      script = script.slice(splitAt);
+      // 題字の行に指定されていた音楽を、別の窓で開く第1話の札に引き継ぐ。
+      const previousMusic = full.slice(0, splitAt).reduce((v, l) => l.bgm || v, '');
+      if (script.length && !script[0].bgm && previousMusic) script = [{ ...script[0], bgm: previousMusic }, ...script.slice(1)];
     }
   }
   return { id, title: `ビートクエスト 第${at.ch.chapter}章 第${ep.no}話 ～${ep.title}～`, script, noEnding: true, ...(m[2] === 'end' || m[2] === 'end2' ? { replayId: beatQuestStoryIdOf(no) } : {}) };
@@ -1437,7 +1450,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
   //   前半(選ぶ行まで)→ 選ぶ画面 → 相棒と隊を書く → 後半 → 戦い。
   //   書けなかった時は後半と戦いへ進まず、選ぶ画面に戻す(別の隊で戦わせない・12/17 全員1から)。「やめる」で閉じれば次に第1話を始めた時にもう一度選ぶ
   if (no === 1 && !starter) {
-    const pre = beatQuestStoryIdOf(1, 'pre'); // 第0章は、第1・6・9話を初めて終えた後の回想で見せる
+    const pre = beatQuestStoryIdOf(1, 'pre'); // 小包と第0章を終え、旅の絵を見た人に、第1話の札から
     const pick = (sp) => {
       void beatQuestStarterSave(sp).catch(() => false).then((ok) => {
         if (!ok && !BEAT_QUEST_STORE.get().starter) { beatQuestStarterAsk(pick, '相棒を記録できませんでした。もう一度選んでください。'); return; }
@@ -1448,7 +1461,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
     };
     // 前半の前にオープニング(社長 12/17・相棒が決まるまで・飛ばせる・39-beat-quest-starter.jsx)
     if (cont) { beatQuestSongEarly(); beatQuestStarterAsk(pick); return true; }
-    beatQuestOpeningPlay(() => { beatQuestSongEarly(); beatQuestPlayStory(pre, () => { if (typeof BEAT_QUEST_RESUME === 'object') void BEAT_QUEST_RESUME.edit(() => ({ v: 1, at: 'pick' })); beatQuestStarterAsk(pick); }); });
+    beatQuestOpeningPlay(() => beatQuestOpeningRoute(() => { beatQuestSongEarly(); beatQuestPlayStory(pre, () => { if (typeof BEAT_QUEST_RESUME === 'object') void BEAT_QUEST_RESUME.edit(() => ({ v: 1, at: 'pick' })); beatQuestStarterAsk(pick); }); }));
     return true;
   }
   // 第3話と第5話で物語の仲間が入る。入るときは、始まりを見たことがあってももう一度流す(仲間が入る行が始まりにある)
@@ -4078,7 +4091,7 @@ const BeatQuestRunResultBody = ({ st, story, firstMode, onMap, onGear }) => {
   const close = (after) => {
     const story = won && kind === 'story' && !run.replayPlan ? run.story : 0;
     // 初めて終えた時だけ、終わりのお話の後に続ける: 第0章の回想(第1・6・9話)・広場のひと休み(第2話)
-    const extra = story && run.firstClear ? (typeof beatQuestPrologueNo === 'function' && beatQuestPrologueNo(`bq_ch1_ep${story}_prologue`) ? `bq_ch1_ep${story}_prologue` : story === 2 ? 'bq_ch1_ep2_plaza' : '') : '';
+    const extra = story > 1 && run.firstClear ? (typeof beatQuestPrologueNo === 'function' && beatQuestPrologueNo(`bq_ch1_ep${story}_prologue`) ? `bq_ch1_ep${story}_prologue` : story === 2 ? 'bq_ch1_ep2_plaza' : '') : '';
     const bye = story && run.firstClear && typeof beatQuestTrialLast === 'function' && beatQuestTrialLast(story); // 体験版の最後の話(39-beat-quest-trial-bye.jsx)
     if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
     void beatQuestCut({ back: true }, () => beatQuestTurnClose().then(() => { if (story) beatQuestStoryEnding(story, extra ? () => beatQuestPlayStory(extra, null) : bye ? beatQuestTrialByeOpen : null); if (after) after(); }));

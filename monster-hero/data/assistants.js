@@ -14231,11 +14231,11 @@ const BEAT_QUEST_STORY_PROLOGUE = Object.freeze([
 // 前の試遊版の進み具合のキー。中身は端末に残したまま、今は読みも書きもしない。名前を使い回さないために残す(錠: tools/boot/saved-value-lock.json)
 const BEAT_QUEST_PROLOGUE_LEGACY_STORY_KEY = 'mh_beat_quest_story_v1';
 // 第0章は3つに分け、話を初めて終えた後に「回想」で見せる(社長 r1223-256・資料 OPENING.md)。話の番号 → 何行目から何行目の前まで
-const BEAT_QUEST_STORY_PROLOGUE_AT = Object.freeze({ 1: Object.freeze([0, 15]), 6: Object.freeze([15, 45]), 9: Object.freeze([45, 80]) });
+const BEAT_QUEST_STORY_PROLOGUE_AT = Object.freeze({ 1: Object.freeze([0, 15]), 6: Object.freeze([15, 45]), 9: Object.freeze([45, 69]) });
 const beatQuestPrologueNo = (id) => { const m = /^bq_ch1_ep(\d+)_prologue$/.exec(String(id || '')); return m && Object.hasOwn(BEAT_QUEST_STORY_PROLOGUE_AT, m[1]) ? Number(m[1]) : 0; };
 const beatQuestPrologueRows = (no) => {
   const at = BEAT_QUEST_STORY_PROLOGUE_AT[no], P = BEAT_QUEST_STORY_PROLOGUE; if (!at) return [];
-  if (!at[0]) return P.slice(...at);
+  if (no === 1) return [...BEAT_QUEST_STORY_OPENING_CH0]; // 地図の1話は、旅の前に読む短い第0章と同じ
   const last = (k) => { for (let i = at[0] - 1; i >= 0; i--) if (P[i][k]) return P[i][k]; return ''; };
   const first = P[at[0]], card = { ...P[0], fxText: '第0章　朝の鐘が鳴ったら\n(つづき)', bg: first.bg || last('bg'), bgm: first.bgm || last('bgm') };
   return [card, ...P.slice(...at)];

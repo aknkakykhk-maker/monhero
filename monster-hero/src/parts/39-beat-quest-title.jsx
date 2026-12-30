@@ -212,7 +212,7 @@ const bqtLoad = (map, into) => Promise.all(Object.entries(map).map(([k, src]) =>
 const bqtReduced = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
 // cont … 続きがある人に出す言葉('第3話から' など)。空なら「はじめる」。trip … 旅の絵を流す時だけ真。onDone … 閉じる時に1回だけ呼ぶ
 // again … 地図の「始まりを見る」。題を出さず、旅の絵だけを流す。cont・again は、閉じたら前に流れていた曲へ戻す(はじめての人は、次のお話が曲を決める)
-const BeatQuestTitle = ({ cont = '', trip = true, trial = false, again = false, onDone, onTrip = null }) => {
+const BeatQuestTitle = ({ cont = '', trip = true, trial = false, again = false, firstTrip = false, onDone, onTrip = null }) => {
   const root = React.useRef(null), cv = React.useRef(null), sa = React.useRef(null), R = React.useRef(null);
   const [phase, setPhase] = React.useState(again ? 'wait' : 'title'); // title → wait(旅の絵の用意待ち) → trip
   const [words, setWords] = React.useState(false), [line, setLine] = React.useState(false), [box, setBox] = React.useState(null);
@@ -220,8 +220,8 @@ const BeatQuestTitle = ({ cont = '', trip = true, trial = false, again = false, 
   const r = R.current;
   const sound = (src, db) => { const no = ++r.seNo; if (r.se) { r.se.stop(0.05); r.se = null; } try { void Audio_.fgPlaySeFile(src, { db, now: true, at: () => r.t, wanted: () => !r.over && no === r.seNo }).then((h) => { if (!h) return; if (r.over || no !== r.seNo) h.stop(0.05); else r.se = h; }).catch(() => {}); } catch (_) { /* 音が出ないだけ */ } };
   const hush = () => { r.seNo++; if (r.se) { r.se.stop(0.08); r.se = null; } };
-  const finish = () => { if (r.over) return; r.over = true; hush(); if (cont || again) { try { const now = Audio_.currentBgmKey(); if (r.back && (!now || now === BQ_TITLE_BGM)) void Audio_.playBGM(r.back); } catch (_) {} } onDone(); };
-  const startTrip = () => { r.mode = 'trip'; r.t = 0; r.at = performance.now(); setPhase('trip'); setWords(false); try { if (again) void Audio_.fadeOutBGM(250); } catch (_) {} sound(BQ_TRIP_SE, 0); if (onTrip) onTrip(); };
+  const finish = () => { if (r.over) return; r.over = true; hush(); if (cont || (again && !firstTrip)) { try { const now = Audio_.currentBgmKey(); if (r.back && (!now || now === BQ_TITLE_BGM)) void Audio_.playBGM(r.back); } catch (_) {} } onDone(); };
+  const startTrip = () => { r.mode = 'trip'; r.t = 0; r.at = performance.now(); setPhase('trip'); setWords(false); try { if (again && !firstTrip) void Audio_.fadeOutBGM(250); } catch (_) {} sound(BQ_TRIP_SE, 0); if (onTrip) onTrip(); };
   React.useEffect(() => {
     let alive = true; const el = root.current, c = cv.current, ctx = c && c.getContext('2d');
     const size = () => { const W = el.clientWidth, H = el.clientHeight; if (!(W > 0 && H > 0)) return; const k = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(1500000 / (W * H))); c.width = Math.round(W * k); c.height = Math.round(H * k); const q = getComputedStyle(sa.current), n = (v) => parseFloat(v) || 0; Object.assign(r, { W, H, k, sa: { t: n(q.paddingTop), r: n(q.paddingRight), b: n(q.paddingBottom), l: n(q.paddingLeft) } }); setBox({ ...bqtLayout(W, H, r.sa), W, H }); };
@@ -245,7 +245,7 @@ const BeatQuestTitle = ({ cont = '', trip = true, trial = false, again = false, 
     const slow = again ? 0 : setTimeout(() => { if (alive && !r.ready && !r.words) { r.words = true; setWords(true); } }, 3000); // 絵がそろうのを待たずに、字とボタンを出す
     void Promise.race([bqtLoad(BQ_TITLE_ART, r.A), new Promise((ok) => setTimeout(ok, 8000))]).then(() => {
       if (!alive || r.over) return;
-      if (again) { void bqtLoad(BQ_TRIP_ART, r.A).then(async () => { if (!alive || r.over) return; if ([...Object.keys(BQ_TITLE_ART), ...Object.keys(BQ_TRIP_ART)].some((k) => !r.A[k])) { finish(); return; } r.tone = bqtToner(bqTripToneJobs(r.A, r.G)); while (!r.over && !r.tone(24)) await new Promise((ok) => setTimeout(ok, 8)); if (!r.over) { r.ready = true; startTrip(); } }).catch(() => finish()); return; }
+      if (again) { void bqtLoad(BQ_TRIP_ART, r.A).then(async () => { if (!alive || r.over) return; if ([...Object.keys(BQ_TITLE_ART), ...Object.keys(BQ_TRIP_ART)].some((k) => !r.A[k])) { finish(); return; } r.tone = bqtToner(bqTripToneJobs(r.A, r.G)); while (!r.over && !r.tone(24)) await new Promise((ok) => setTimeout(ok, 8)); if (firstTrip && !r.over) { try { await Audio_.fadeOutBGM(250); } catch (_) {} } if (!r.over && alive) { r.ready = true; startTrip(); } }).catch(() => finish()); return; }
       if (Object.keys(BQ_TITLE_ART).some((k) => !r.A[k])) { r.words = true; setWords(true); return; } // 絵が読めない時も、ボタンは出して先へ進める
       r.t = bqtReduced() || r.words ? BQ_TITLE_T.end : 0; r.at = performance.now(); r.ready = true; if (r.t === 0) sound(BQ_TITLE_SE, -2);
       if (trip && !bqtReduced()) void bqtLoad(BQ_TRIP_ART, r.A).then(() => { if (alive && Object.keys(BQ_TRIP_ART).every((k) => r.A[k])) r.tone = bqtToner(bqTripToneJobs(r.A, r.G)); });
