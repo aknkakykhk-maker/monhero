@@ -10,6 +10,7 @@ const MSX_R3_QCOL = Object.freeze(['#38bdf8', '#a78bfa', '#f472b6', '#34d399', '
 function MsxR3Shugyo({ run, setRun, v, ev, onBack, onPause }) {
   const { SUC } = msxSuc;
   const s0 = run.s;
+  useMsxR3Lines(s0.aid);
   const SH = SUC.SHUGYO || { courses: {}, pick: 2, hp: 30 };
   const courses = Object.keys(SH.courses || {});
   const [course, setCourse] = useState(courses[0] || 'fire');
@@ -178,7 +179,8 @@ function MsxR3Shugyo({ run, setRun, v, ev, onBack, onPause }) {
   // 覚えられる技が1つも無いと修行へ行けない・枠が空でも行けない(2026-11-29 社長 r1129。プレイヤーの声「枠に入れずに修行に行けて、技を覚えてこなかった」)
   const noTech = !list.length;
   const noTechWhy = full || all.every((x) => (s0.techs || []).includes(x.id)) ? '覚えられる技がもうありません' : 'いま覚えられる技がありません(能力や熟練を上げると増える)';
-  const say = msxPh(want.length >= 2 ? '「2つで｜超修行!｜2つとも｜覚えることも｜あるよ。｜能力の上がりも｜疲れも｜2回分だからね」' : want.length === 1 ? (superWhy ? `「この技で｜いこう!｜(${superWhy}から、｜技は｜1つだけ)」` : '「いいね!｜もう1つ選ぶと｜超修行に｜なるよ」') : (noTech ? '「いまは｜覚えられる技が｜ないみたい」' : '「まず｜覚えたい技を｜枠に入れてね。｜2つ入れると｜超修行!」'));
+  const choiceLine = msxR3Line('turn.shugyo.choose', run, {}, '「まず｜覚えたい技を｜枠に入れてね。｜2つ入れると｜超修行!」');
+  const say = msxPh(want.length >= 2 ? '「2つで｜超修行!｜2つとも｜覚えることも｜あるよ。｜能力の上がりも｜疲れも｜2回分だからね」' : want.length === 1 ? (superWhy ? `「この技で｜いこう!｜(${superWhy}から、｜技は｜1つだけ)」` : '「いいね!｜もう1つ選ぶと｜超修行に｜なるよ」') : (noTech ? '「いまは｜覚えられる技が｜ないみたい」' : choiceLine.t));
   const slot = (id) => {
     if (!id) return <div className="q-slot msx-kp" data-msx-r3-qslot="0">{want.length ? (superWhy ? '超修行は できない' : <span>{msxKe('+ もう1つ選ぶと 🔥超修行')}</span>) : (noTech ? 'いま覚えられる技がない' : '＋ 下の緑の技を押して入れる')}</div>;
     const t = all.find((x) => x.id === id) || {};
@@ -199,7 +201,7 @@ function MsxR3Shugyo({ run, setRun, v, ev, onBack, onPause }) {
   const focusTech = focusT || all.find((x) => x.id === want[0]) || all[0] || null; // 右の欄に出す技(押した技 → 選んだ1つ目 → 表の1つ目)
   const body = (<>
     <MsxBand s={s0} v={v} ev={ev} use={hpOf(isSuper)}/>
-    <div className="q-say"><img src={typeof msxFace === 'function' ? msxFace(s0.aid, 'happy') : msxBody(s0.aid, 'happy')} alt=""/><p className="msx-kp" data-msx-r3-qsay>{say}</p></div>
+    <div className="q-say"><img src={typeof msxFace === 'function' ? msxFace(s0.aid, !want.length && !noTech ? choiceLine.e || 'happy' : 'happy') : msxBody(s0.aid, !want.length && !noTech ? choiceLine.e || 'happy' : 'happy')} alt=""/><p className="msx-kp" data-msx-r3-qsay>{say}</p></div>
     <div className="q-sec"><h3><i>1</i>行き先<span className="tk" data-ki={msxKiOf('🎫')}>{msxKiOf('🎫') ? null : '🎫 '}チケット {tickets}枚</span></h3>
       <div className="r3-bar q-dest">{courses.map((k) => <button type="button" key={k} className={`r3-chip ${k === course ? 'on' : ''}`} onClick={() => setCourse(k)} data-msx-r3-course={k}>{SH.courses[k].name}</button>)}</div>
       <div className="v-stg">{cur.stages.map((pair, i) => <React.Fragment key={i}>{msxKiOf(MSX_STAT_ICON[pair[0]])
