@@ -39,6 +39,10 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2026-12-30 22:48', type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title:'ビートクエストのタイトルと、技や武器の名前を見やすくしました',
+    items:['タイトルのボタンの大きさと並びを整えました。別のデータを選んだ時も、ビートクエストの画面のまま切り替わります。',
+      '技と武器の名前が途中で切れたり、おかしな所で改行されたりしないように直しました。'] },
   { date:'2026-12-30 22:13', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'ビートクエストで、武器の技も選べるようになりました',
     items:['武器の技が装備ランクとレア度で決まります。初めの武器は、威力を抑えたかわりに、少ないガッツで使える軽い技になります。',
