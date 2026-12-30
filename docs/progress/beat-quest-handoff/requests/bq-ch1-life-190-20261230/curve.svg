@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 866" width="1120" height="866" role="img" aria-labelledby="title desc">
+<title id="title">ビートクエスト 第1章の初回勝率</title>
+<desc id="desc">4条件を別々に表示。第10話は変更後の初回勝利が90回中、成績80％のEXありで90、なしで69、60％で53、修行を入れた50％で19回。計算上の比較。</desc>
+<g font-family="Noto Sans CJK JP, Hiragino Kaku Gothic ProN, Yu Gothic, sans-serif">
+<rect x="0" y="0" width="1120" height="866" rx="0" fill="#f1f5f7"/>
+<text x="36" y="45" font-size="28" font-weight="700" fill="#132e43" text-anchor="start">第1章　ボスのライフ調整と初回勝率</text>
+<text x="36" y="76" font-size="16" font-weight="400" fill="#435c70" text-anchor="start">ビートクエスト　／　2026年12月30日　／　相棒3種 × 各30回の試算</text>
+<line x1="826" y1="42" x2="864" y2="42" stroke="#788a99" stroke-width="3" stroke-dasharray="6 5" />
+<text x="876" y="48" font-size="16" font-weight="500" fill="#132e43" text-anchor="start">変更前</text>
+<line x1="973" y1="42" x2="1011" y2="42" stroke="#08736b" stroke-width="4" stroke-dasharray="none" />
+<text x="1023" y="48" font-size="16" font-weight="500" fill="#132e43" text-anchor="start">変更後</text>
+<rect x="32" y="103" width="518" height="298" rx="14" fill="white"/>
+<text x="54" y="140" font-size="22" font-weight="700" fill="#132e43" text-anchor="start">成績 80%</text>
+<text x="188" y="138" font-size="16" font-weight="500" fill="#455c71" text-anchor="start">EX あり</text>
+<text x="528" y="139" font-size="17" font-weight="700" fill="#08736b" text-anchor="end">10話　90/90</text>
+<rect x="488" y="162" width="40" height="198" rx="6" fill="#fff0d9"/>
+<line x1="100" y1="347.0" x2="520" y2="347.0" stroke="#dce5eb" stroke-width="1" stroke-dasharray="none" />
+<text x="85" y="352.0" font-size="13" font-weight="400" fill="#536679" text-anchor="end">0%</text>
+<line x1="100" y1="312.8" x2="520" y2="312.8" stroke="#dce5eb" stroke-width="1" stroke-dasharray="none" />
+<text x="85" y="317.8" font-size="13" font-weight="400" fill="#536679" text-anchor="end">20%</text>
+<line x1="100" y1="278.6" x2="520" y2="278.6" stroke="#dce5eb" stroke-width="1" stroke-dasharray="none" />
+<text x="85" y="283.6" font-size="13" font-weight="400" fill="#536679" text-anchor="end">40%</text>
+<line x1="100" y1="244.4" x2="520" y2="244.4" stroke="#dce5eb" stroke-width="1" stroke-dasharray="none" />
+<text x="85" y="249.4" font-size="13" font-weight="400" fill="#536679" text-anchor="end">60%</text>
+<line x1="100" y1="210.20000000000002" x2="520" y2="210.20000000000002" stroke="#dce5eb" stroke-width="1" stroke-dasharray="none" />
+<text x="85" y="215.20000000000002" font-size="13" font-weight="400" fill="#536679" text-anchor="end">80%</text>
+<line x1="100" y1="176.0" x2="520" y2="176.0" stroke="#dce5eb" stroke-width="1" stroke-dasharray="none" />
+<text x="85" y="181.0" font-size="13" font-weight="400" fill="#536679" text-anchor="end">100%</text>
+<text x="103" y="377" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">1</text>
+<text x="148" y="377" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">2</text>
+<text x="193" y="377" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">3</text>
+<text x="238" y="377" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">4</text>
+<text x="283" y="377" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">5</text>
+<text x="328" y="377" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">6</text>
+<text x="373" y="377" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">7</text>
+<text x="418" y="377" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">8</text>
+<text x="463" y="377" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">9</text>
+<text x="508" y="377" font-size="14" font-weight="700" fill="#884915" text-anchor="middle">10</text>
+<text x="59" y="377" font-size="14" font-weight="500" fill="#506677" text-anchor="start">話</text>
+<polyline points="103,176.0 148,176.0 193,176.0 238,176.0 283,176.0 328,176.0 373,176.0 418,176.0 463,176.0 508,176.0" stroke="#788a99" stroke-width="2.8" stroke-dasharray="6 5" stroke-linejoin="round" fill="none"/>
+<polyline points="103,176.0 148,176.0 193,176.0 238,176.0 283,176.0 328,176.0 373,176.0 418,176.0 463,176.0 508,176.0" stroke="#08736b" stroke-width="3.6" stroke-dasharray="none" stroke-linejoin="round" fill="none"/>
+<circle cx="103" cy="176.0" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="148" cy="176.0" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="193" cy="176.0" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="238" cy="176.0" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="283" cy="176.0" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="328" cy="176.0" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="373" cy="176.0" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="418" cy="176.0" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="463" cy="176.0" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="508" cy="176.0" r="6" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<text x="305" y="255" font-size="16" font-weight="500" fill="#526878" text-anchor="middle">全話で変更前後とも 90/90</text>
+<rect x="570" y="103" width="518" height="298" rx="14" fill="white"/>
+<text x="592" y="140" font-size="22" font-weight="700" fill="#132e43" text-anchor="start">成績 80%</text>
+<text x="726" y="138" font-size="16" font-weight="500" fill="#455c71" text-anchor="start">EX なし</text>
+<text x="1066" y="139" font-size="17" font-weight="700" fill="#08736b" text-anchor="end">10話　69/90</text>
+<rect x="1026" y="162" width="40" height="198" rx="6" fill="#fff0d9"/>
+<line x1="638" y1="347.0" x2="1058" y2="347.0" stroke="#dce5eb" stroke-width="1" stroke-dasharray="none" />
+<text x="623" y="352.0" font-size="13" font-weight="400" fill="#536679" text-anchor="end">0%</text>
+<line x1="638" y1="312.8" x2="1058" y2="312.8" stroke="#dce5eb" stroke-width="1" stroke-dasharray="none" />
+<text x="623" y="317.8" font-size="13" font-weight="400" fill="#536679" text-anchor="end">20%</text>
+<line x1="638" y1="278.6" x2="1058" y2="278.6" stroke="#dce5eb" stroke-width="1" stroke-dasharray="none" />
+<text x="623" y="283.6" font-size="13" font-weight="400" fill="#536679" text-anchor="end">40%</text>
+<line x1="638" y1="244.4" x2="1058" y2="244.4" stroke="#dce5eb" stroke-width="1" stroke-dasharray="none" />
+<text x="623" y="249.4" font-size="13" font-weight="400" fill="#536679" text-anchor="end">60%</text>
+<line x1="638" y1="210.20000000000002" x2="1058" y2="210.20000000000002" stroke="#dce5eb" stroke-width="1" stroke-dasharray="none" />
+<text x="623" y="215.20000000000002" font-size="13" font-weight="400" fill="#536679" text-anchor="end">80%</text>
+<line x1="638" y1="176.0" x2="1058" y2="176.0" stroke="#dce5eb" stroke-width="1" stroke-dasharray="none" />
+<text x="623" y="181.0" font-size="13" font-weight="400" fill="#536679" text-anchor="end">100%</text>
+<text x="641" y="377" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">1</text>
+<text x="686" y="377" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">2</text>
+<text x="731" y="377" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">3</text>
+<text x="776" y="377" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">4</text>
+<text x="821" y="377" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">5</text>
+<text x="866" y="377" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">6</text>
+<text x="911" y="377" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">7</text>
+<text x="956" y="377" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">8</text>
+<text x="1001" y="377" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">9</text>
+<text x="1046" y="377" font-size="14" font-weight="700" fill="#884915" text-anchor="middle">10</text>
+<text x="597" y="377" font-size="14" font-weight="500" fill="#506677" text-anchor="start">話</text>
+<polyline points="641,176.0 686,176.0 731,176.0 776,176.0 821,176.0 866,176.0 911,176.0 956,176.0 1001,176.0 1046,176.0" stroke="#788a99" stroke-width="2.8" stroke-dasharray="6 5" stroke-linejoin="round" fill="none"/>
+<polyline points="641,176.0 686,176.0 731,176.0 776,176.0 821,176.0 866,176.0 911,176.0 956,176.0 1001,179.8 1046,215.9" stroke="#08736b" stroke-width="3.6" stroke-dasharray="none" stroke-linejoin="round" fill="none"/>
+<circle cx="641" cy="176.0" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="686" cy="176.0" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="731" cy="176.0" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="776" cy="176.0" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="821" cy="176.0" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="866" cy="176.0" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="911" cy="176.0" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="956" cy="176.0" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="1001" cy="179.8" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="1046" cy="215.9" r="6" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<rect x="32" y="420" width="518" height="298" rx="14" fill="white"/>
+<text x="54" y="457" font-size="22" font-weight="700" fill="#132e43" text-anchor="start">成績 60%</text>
+<text x="188" y="455" font-size="16" font-weight="500" fill="#455c71" text-anchor="start">EX あり</text>
+<text x="528" y="456" font-size="17" font-weight="700" fill="#08736b" text-anchor="end">10話　53/90</text>
+<rect x="488" y="479" width="40" height="198" rx="6" fill="#fff0d9"/>
+<line x1="100" y1="664.0" x2="520" y2="664.0" stroke="#dce5eb" stroke-width="1" stroke-dasharray="none" />
+<text x="85" y="669.0" font-size="13" font-weight="400" fill="#536679" text-anchor="end">0%</text>
+<line x1="100" y1="629.8" x2="520" y2="629.8" stroke="#dce5eb" stroke-width="1" stroke-dasharray="none" />
+<text x="85" y="634.8" font-size="13" font-weight="400" fill="#536679" text-anchor="end">20%</text>
+<line x1="100" y1="595.6" x2="520" y2="595.6" stroke="#dce5eb" stroke-width="1" stroke-dasharray="none" />
+<text x="85" y="600.6" font-size="13" font-weight="400" fill="#536679" text-anchor="end">40%</text>
+<line x1="100" y1="561.4" x2="520" y2="561.4" stroke="#dce5eb" stroke-width="1" stroke-dasharray="none" />
+<text x="85" y="566.4" font-size="13" font-weight="400" fill="#536679" text-anchor="end">60%</text>
+<line x1="100" y1="527.2" x2="520" y2="527.2" stroke="#dce5eb" stroke-width="1" stroke-dasharray="none" />
+<text x="85" y="532.2" font-size="13" font-weight="400" fill="#536679" text-anchor="end">80%</text>
+<line x1="100" y1="493.0" x2="520" y2="493.0" stroke="#dce5eb" stroke-width="1" stroke-dasharray="none" />
+<text x="85" y="498.0" font-size="13" font-weight="400" fill="#536679" text-anchor="end">100%</text>
+<text x="103" y="694" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">1</text>
+<text x="148" y="694" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">2</text>
+<text x="193" y="694" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">3</text>
+<text x="238" y="694" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">4</text>
+<text x="283" y="694" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">5</text>
+<text x="328" y="694" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">6</text>
+<text x="373" y="694" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">7</text>
+<text x="418" y="694" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">8</text>
+<text x="463" y="694" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">9</text>
+<text x="508" y="694" font-size="14" font-weight="700" fill="#884915" text-anchor="middle">10</text>
+<text x="59" y="694" font-size="14" font-weight="500" fill="#506677" text-anchor="start">話</text>
+<polyline points="103,493.0 148,493.0 193,493.0 238,493.0 283,494.9 328,493.0 373,493.0 418,493.0 463,517.7 508,494.9" stroke="#788a99" stroke-width="2.8" stroke-dasharray="6 5" stroke-linejoin="round" fill="none"/>
+<polyline points="103,493.0 148,493.0 193,493.0 238,493.0 283,493.0 328,493.0 373,493.0 418,498.7 463,542.4 508,563.3" stroke="#08736b" stroke-width="3.6" stroke-dasharray="none" stroke-linejoin="round" fill="none"/>
+<circle cx="103" cy="493.0" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="148" cy="493.0" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="193" cy="493.0" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="238" cy="493.0" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="283" cy="493.0" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="328" cy="493.0" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="373" cy="493.0" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="418" cy="498.7" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="463" cy="542.4" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="508" cy="563.3" r="6" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<rect x="570" y="420" width="518" height="298" rx="14" fill="white"/>
+<text x="592" y="457" font-size="22" font-weight="700" fill="#132e43" text-anchor="start">成績 50%</text>
+<text x="726" y="455" font-size="16" font-weight="500" fill="#455c71" text-anchor="start">EX あり・修行あり</text>
+<text x="1066" y="456" font-size="17" font-weight="700" fill="#08736b" text-anchor="end">10話　19/90</text>
+<rect x="1026" y="479" width="40" height="198" rx="6" fill="#fff0d9"/>
+<line x1="638" y1="664.0" x2="1058" y2="664.0" stroke="#dce5eb" stroke-width="1" stroke-dasharray="none" />
+<text x="623" y="669.0" font-size="13" font-weight="400" fill="#536679" text-anchor="end">0%</text>
+<line x1="638" y1="629.8" x2="1058" y2="629.8" stroke="#dce5eb" stroke-width="1" stroke-dasharray="none" />
+<text x="623" y="634.8" font-size="13" font-weight="400" fill="#536679" text-anchor="end">20%</text>
+<line x1="638" y1="595.6" x2="1058" y2="595.6" stroke="#dce5eb" stroke-width="1" stroke-dasharray="none" />
+<text x="623" y="600.6" font-size="13" font-weight="400" fill="#536679" text-anchor="end">40%</text>
+<line x1="638" y1="561.4" x2="1058" y2="561.4" stroke="#dce5eb" stroke-width="1" stroke-dasharray="none" />
+<text x="623" y="566.4" font-size="13" font-weight="400" fill="#536679" text-anchor="end">60%</text>
+<line x1="638" y1="527.2" x2="1058" y2="527.2" stroke="#dce5eb" stroke-width="1" stroke-dasharray="none" />
+<text x="623" y="532.2" font-size="13" font-weight="400" fill="#536679" text-anchor="end">80%</text>
+<line x1="638" y1="493.0" x2="1058" y2="493.0" stroke="#dce5eb" stroke-width="1" stroke-dasharray="none" />
+<text x="623" y="498.0" font-size="13" font-weight="400" fill="#536679" text-anchor="end">100%</text>
+<text x="641" y="694" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">1</text>
+<text x="686" y="694" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">2</text>
+<text x="731" y="694" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">3</text>
+<text x="776" y="694" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">4</text>
+<text x="821" y="694" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">5</text>
+<text x="866" y="694" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">6</text>
+<text x="911" y="694" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">7</text>
+<text x="956" y="694" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">8</text>
+<text x="1001" y="694" font-size="14" font-weight="400" fill="#506677" text-anchor="middle">9</text>
+<text x="1046" y="694" font-size="14" font-weight="700" fill="#884915" text-anchor="middle">10</text>
+<text x="597" y="694" font-size="14" font-weight="500" fill="#506677" text-anchor="start">話</text>
+<polyline points="641,493.0 686,493.0 731,498.7 776,504.4 821,512.0 866,508.2 911,512.0 956,506.3 1001,540.5 1046,519.6" stroke="#788a99" stroke-width="2.8" stroke-dasharray="6 5" stroke-linejoin="round" fill="none"/>
+<polyline points="641,493.0 686,493.0 731,510.1 776,504.4 821,532.9 866,513.9 911,523.4 956,563.3 1001,565.2 1046,627.9" stroke="#08736b" stroke-width="3.6" stroke-dasharray="none" stroke-linejoin="round" fill="none"/>
+<circle cx="641" cy="493.0" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="686" cy="493.0" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="731" cy="510.1" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="776" cy="504.4" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="821" cy="532.9" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="866" cy="513.9" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="911" cy="523.4" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="956" cy="563.3" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="1001" cy="565.2" r="4.5" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<circle cx="1046" cy="627.9" r="6" fill="#08736b" stroke="white" stroke-width="1.6"/>
+<text x="36" y="774" font-size="17" font-weight="700" fill="#132e43" text-anchor="start">第10話は、成績60%で89勝から53勝へ。成績50%では修行を入れても、15回挑んで勝てない隊が51組。</text>
+<text x="36" y="808" font-size="15" font-weight="400" fill="#435c70" text-anchor="start">拾った武器と標準防具で進み、周回はしない。成績50%だけ、各話の後に選べる最上位の修行に3回挑む。</text>
+<text x="36" y="835" font-size="15" font-weight="400" fill="#435c70" text-anchor="start">各話の初挑戦を集計。第1話は導入の再現に制約あり。15回負けても次へ進む計算のため、章の通しクリア率は求めていない。</text>
+</g></svg>
