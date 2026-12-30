@@ -61,7 +61,7 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
   // 戦いで出るボタン(技セットの窓と同じ読み方)。武器の枠ごとに、何番のボタンになるか。武器の無い枠には、代わりに出る自分の技を順に当てる
   const fset = React.useMemo(() => { const f = beatQuestFieldParty(party, st.starter); return beatQuestArmTechSet(f, baseGear, Math.max(0, f.members.indexOf(m))); }, [st, key]), fight = fset.list, kitOf = (t) => beatQuestKitTechNow(fset, t);
   const own = fight.map((t, i) => ({ t, n: i + 1 })).filter((x) => x.t.from !== 'arm');
-  const duty = {}; { const rest = [...own]; for (const s of slots) if (s.at !== undefined && s.w) { const n = fight.findIndex((t) => t.uid === s.w.uid); if (n >= 0) duty[s.id] = { t: fight[n], n: n + 1 }; } for (const s of slots) if (s.at !== undefined && !s.w && rest.length) duty[s.id] = rest.shift(); }
+  const duty = {}; { const rest = [...own]; for (const s of slots) if (s.at !== undefined && s.w) { const n = fight.findIndex((t) => t.uid === s.w.uid); duty[s.id] = { t: n >= 0 ? fight[n] : beatQuestArmTech(s.w, m.sp), n: n + 1 }; } for (const s of slots) if (s.at !== undefined && !s.w && rest.length) duty[s.id] = rest.shift(); }
   const best = slots.some((s) => s.w && beatQuestArmBest(m.sp, s.w));
   const art = (x) => (x.form ? <BeatQuestWeaponArt w={x} /> : x.from === 'dungeon' && typeof rhythmDungeonGearArtSrc === 'function' && rhythmDungeonGearArtSrc(x) ? <img src={rhythmDungeonGearArtSrc(x)} alt="" draggable={false} /> : <BeatQuestItemArt baseId={x.base} rank={bqgRank(x)} />);
   const rarOf = (x) => (x.form ? x.rarity : bqgRealRarity(x));
@@ -157,7 +157,9 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
       {rec === c ? <span className="rec">おすすめ</span> : null}
     </button>); };
   const face = <img src={beatQuestFaceSrc(m.sp)} alt="" draggable={false} />;
-  const side = (x, label) => { const T = isArm ? techOf(x) : null; return { label, from: x ? nameOf(x) : isArm ? '自分の技' : 'なし', art: x ? art(x) : face, T: T || (x ? { say: beatQuestGearSays(x, st.farm).slice(0, 2).map((v) => <span key={v} className="ln">{beatQuestFxCut(v)}</span>) } : null) }; };
+  const side = (x, label) => {
+    const T = isArm ? techOf(x) : null, extra = isArm && x && beatQuestArmTechs(x, m.sp)[1];
+    return { label, guts: T ? T.guts : null, children: extra ? <p className="say" data-beat-quest-other-tech>{extra.name}・ランク{extra.rank} {extra.help ? '支援' : '威力' + extra.power} ガッツ{extra.guts}</p> : null, from: x ? nameOf(x) : isArm ? '自分の技' : 'なし', art: x ? art(x) : face, T: T || (x ? { say: beatQuestGearSays(x, st.farm).slice(0, 2).map((v) => <span key={v} className="ln">{beatQuestFxCut(v)}</span>) } : null) }; };
   const detail = sel ? (
     <section className="bqgb-d bqk-paper" data-beat-quest-board-detail={sel.uid || ''}>
       <BeatQuestCompare now={side(now, '今')} next={sel.on ? null : side(sel.x, sel.uid === null ? '外す' : sel === rec ? 'おすすめ' : '候補')} />

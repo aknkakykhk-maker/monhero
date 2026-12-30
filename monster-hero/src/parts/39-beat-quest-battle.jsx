@@ -2210,9 +2210,9 @@ const BEAT_QUEST_SUPPORT_TEXT = Object.freeze({ heal: '全員のライフ 最大
 // 種類は種類の表(BEAT_QUEST_TECH_KINDS・社長 12/14「わざごとに管理」)から。ガッツ・守りは強化と同じ紫の板
 const BEAT_QUEST_ACT_TONE = Object.freeze({ atk: 'atk', heal: 'heal', buff: 'buff', guts: 'buff', guard: 'def', debuff: 'debuff' }); // 守る技は「防御」のボタンと同じ盾
 const BEAT_QUEST_HELP_SORT = Object.freeze({ bell: 'heal', flute: 'heal', fan: 'guard', gauntlet: 'guard', tome: 'guard' }); // 味方だけを助ける武器の技の絵
-const beatQuestActSort = (t) => (t && t.help ? BEAT_QUEST_HELP_SORT[t.form] : typeof beatQuestTechSort === 'function' ? beatQuestTechSort(t) : '') || 'atk'; // 札の絵と、決めるボタンの字が同じ物を読む
+const beatQuestActSort = (t) => (t && t.help ? (t.armRole && t.armRole.atkUp ? 'buff' : t.armRole && t.armRole.heal ? 'heal' : BEAT_QUEST_HELP_SORT[t.form]) : typeof beatQuestTechSort === 'function' ? beatQuestTechSort(t) : '') || 'atk'; // 札の絵と、決めるボタンの字が同じ物を読む
 const beatQuestActTone = (t) => BEAT_QUEST_ACT_TONE[beatQuestActSort(t)] || 'atk';
-const beatQuestTechCovers = (t) => { const R = t && t.from === 'arm' ? beatQuestArmRoleOf(t.form, t.by, t.line) : null; return R && R.cover ? '1' : ''; }; // ほかの味方をかばう技か
+const beatQuestTechCovers = (t) => { const R = t && t.from === 'arm' ? beatQuestTechRole(t) : null; return R && R.cover ? '1' : ''; }; // ほかの味方をかばう技か
 const BQB_INK = { stroke: '#1b0f05', strokeWidth: 1.6, strokeLinejoin: 'round' };
 const BEAT_QUEST_ACT_ICON = Object.freeze({
   atk: <g {...BQB_INK}><path d="M25.5 3.5 28.5 6.5 14 21 11 18Z" fill="#e8eef7" /><path d="M25.5 3.5 28.5 6.5 20 15Z" fill="#aab6c8" stroke="none" /><path d="M8 15.5 16.5 24 14.5 26 6 17.5Z" fill="#f6c445" /><path d="M10.5 21.5 5.5 26.5" strokeWidth="4.6" strokeLinecap="round" /><path d="M10.5 21.5 5.5 26.5" stroke="#8a4b1c" strokeWidth="2.4" strokeLinecap="round" /><circle cx="4.6" cy="27.4" r="2.2" fill="#f6c445" /></g>,
@@ -2595,10 +2595,21 @@ const BeatQuestTechInfo = ({ t, sp, lv, on, full, onToggle }) => {
 const beatQuestArmTechSet = (party, equip, i) => {
   const st = beatQuestTurnStart({ party, boss: beatQuestStoryBossOf(1), tier: 2, equip, progression: true }), m = st.members[i];
   const list = m.techs.map((id) => beatQuestTechById(m.sp, id, m)).filter(Boolean), arms = list.filter((t) => t.from === 'arm'), own = list.filter((t) => t.from !== 'arm'), all = beatQuestOwnTechs(m.sp).map((t) => beatQuestTechById(m.sp, t.id, m));
-  return { st, m, list, arms, own, rest: all.filter((t) => !own.some((x) => x.id === t.id)), room: Math.max(0, Math.min(all.length, BEAT_QUEST_ARM_SLOTS - arms.length)) };
+  const candidates = Object.values(m.wt || {}).filter((t) => t.armRole);
+  const rest = [...candidates, ...all].filter((t) => !list.some((x) => x.id === t.id));
+  return { st, m, list, arms, own, rest, room: Math.max(0, Math.min(all.length, BEAT_QUEST_ARM_SLOTS - arms.length)) };
 };
 // 自分の技を付ける・外す・入れ替える時に保存する並び(先頭から枠の分だけ戦いに出る)。今は使えない前の武器の技の id は、付ける・入れ替える時は後ろに残す。変えられない時は null
-const beatQuestArmTechPick = (set, saved, id) => {
+const beatQuestArmTechPick = (set, saved, id, free = false) => {
+  if (free) {
+    const ids = set.list.map((t) => t.id);
+    if (!ids.includes(id) && !set.rest.some((t) => t.id === id)) return null;
+    const next = ids.includes(id) ? ids.filter((x) => x !== id) : [...ids.slice(0, BEAT_QUEST_TECH_MAX - 1), id];
+    if (!next.length) return null;
+    // 武器をすべて外した選択も、旧版の自動補充と区別できるよう、既存の技ID欄に印を付ける。
+    if (!next.some((x) => x.startsWith('wa:'))) next[0] = 'wa:own:' + next[0];
+    return next;
+  }
   const on = set.own.map((t) => t.id), off = set.rest.map((t) => t.id), mine = [...on, ...off];
   if (!set.room || !mine.includes(id)) return null;
   if (on.includes(id)) return on.length > 1 ? on.filter((x) => x !== id) : null;
@@ -2621,7 +2632,7 @@ const BeatQuestArmTechInfo = ({ set, t, lead, on, label, onPress, onGear }) => {
       <p className="say" style={JA_WRAP_STYLE}>{jaWrap(T.say)}</p>
       <p className="nu"><BeatQuestPower T={T} /><span className="g">ガッツ <b>{T.guts}</b></span>{turns ? <span className="g">{turns}ラウンド</span> : null}</p>
       {rows.map((e) => (e.at ? <p key={e.id} className="fx">{many ? <span style={JA_WRAP_STYLE}>{jaWrap(e.name)}</span> : null}{many && e.at[1].turns ? <span>{e.at[1].turns}ラウンド</span> : null}<span className="at"><em>成績</em>{e.at.map((x, j) => <span key={x.rate}><small>{x.rate ? `${pct(x.rate)}以上` : `${pct(e.at[j - 1].rate)}未満`}</small><b>{x.s}</b></span>)}</span></p> : many ? <p key={e.id} className="fx"><span style={JA_WRAP_STYLE}>{jaWrap(e.text)}</span></p> : null))}
-      {arm ? (onGear ? <BeatQuestKitSub data-beat-quest-tech-gear onClick={onGear}>武器を替える</BeatQuestKitSub> : null)
+      {arm && !t.armRole ? (onGear ? <BeatQuestKitSub data-beat-quest-tech-gear onClick={onGear}>武器を替える</BeatQuestKitSub> : null)
         : <BeatQuestKitSub data-beat-quest-tech-toggle disabled={!onPress} onClick={onPress}>{label}</BeatQuestKitSub>}
     </section>
   );
@@ -2630,9 +2641,9 @@ const BeatQuestArmTechInfo = ({ set, t, lead, on, label, onPress, onGear }) => {
 const BeatQuestArmTechSheet = ({ party, equip, first = 0, look = '', onGear = null, onClose }) => {
   const [slot, setSlot] = React.useState(Math.min(first, party.members.length - 1)), [focusId, setFocusId] = React.useState(look || null);
   const m = party.members[slot] || party.members[0], key = beatQuestMemberKey(m), saved = party.techs && party.techs[key];
-  const set = beatQuestArmTechSet(party, equip, party.members.indexOf(m)), all = [...set.arms, ...set.own, ...set.rest];
-  const focus = all.find((t) => t.id === focusId) || all[0], on = !!focus && set.list.includes(focus), next = focus && focus.from !== 'arm' ? beatQuestArmTechPick(set, saved, focus.id) : null;
-  const label = on ? (next ? '外す' : '外せません') : !set.room ? '枠がいっぱい' : set.own.length < set.room ? '付ける' : '入れ替える';
+  const set = beatQuestArmTechSet(party, equip, party.members.indexOf(m)), all = [...set.list, ...set.rest], free = beatQuestArmTrial(m.sp);
+  const focus = all.find((t) => t.id === focusId) || all[0], on = !!focus && set.list.includes(focus), next = focus && (free || focus.from !== 'arm') ? beatQuestArmTechPick(set, saved, focus.id, free) : null;
+  const label = on ? (next ? '外す' : '外せません') : free ? (set.list.length < BEAT_QUEST_TECH_MAX ? '付ける' : '4番と入れ替える') : !set.room ? '枠がいっぱい' : set.own.length < set.room ? '付ける' : '入れ替える';
   const armOf = (t) => (t.from === 'arm' && equip.arms ? equip.arms.items.find((w) => w.uid === t.uid) || null : null), leadOf = (t) => { const w = armOf(t); return w ? `${beatQuestArmItemName(w)}${w.plus ? ` +${w.plus}` : ''}` : '自分の技'; };
   const strip = (t, n) => { const w = armOf(t); return <BeatQuestTechStrip key={t.id} n={n} stat T={beatQuestKitTechNow(set, t)} lead={leadOf(t)} className={`${w ? `r${w.rarity}` : 'own'}${n ? '' : ' off'}`} art={w ? <BeatQuestWeaponArt w={w} /> : <BeatQuestFace m={m} size={44} />}
     data-beat-quest-tech-row={t.id} data-tech-from={t.from === 'arm' ? 'arm' : 'own'} data-used={n ? '1' : '0'} aria-pressed={focus.id === t.id} onClick={() => setFocusId(t.id)} />; };

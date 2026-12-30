@@ -2167,7 +2167,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     // 物語・修行の基準威力は初戦から一律1.5倍。話数や装備の有無で切り替えない。
     // 技のランクや武器技かどうかではなく、相性・追加効果などを乗せた後の小さい一撃を補う。
     // 成績50〜60%で補助を開き、最大+50%。同じ装備と成績では、元が大きい一撃ほど補正後も大きい。
-    const power = adventure ? 1.5 * (st.armed ? (t && t.from !== 'arm' && !t.own ? BEAT_QUEST_ARM_RULE.ownPower : 1) : m.adventurePower || 1) : 1;
+    const power = adventure ? (st.armed && beatQuestArmTrial(m.sp) ? 5 / 3 : 1.5) * (st.armed ? (t && t.from !== 'arm' && !t.own ? BEAT_QUEST_ARM_RULE.ownPower : 1) : m.adventurePower || 1) : 1;
     const arm = st.armed ? beatQuestArmHit(st, now.i, t, { good: beatQuestElVs(m.el || beatQuestElOf(m.sp), st.foe.el || beatQuestElOf(st.foe.sp)) === 'good' }) : null;
     const armMul = arm ? arm.mul * (1 + beatQuestPierceAdd(defense, kind, arm.pierce * 100)) * beatQuestQuirkTaken(st) * beatQuestExMul(st, now.i) : 1, dealt0 = st.dealt;
     // 第1話の初回案内は、成績0%でも決められた手順で3戦を終えられる従来の進み方を守る。

@@ -251,7 +251,7 @@ const beatQuestTalentAid = (st, i, t, raw, last) => {
   // ぷるぷる鈴: 続く間の回復のうち、入り切らない分が守りになる
   if (mine && own('spill')) st.members.forEach((x) => { const r = x.hp > 0 && x.ab && x.ab.regen; if (r) x.sh = Math.max(Number(x.sh) || 0, Math.round(Math.min(x.hpMax * own('spill'), Math.max(0, x.hpMax * r.v * r.t - (x.hpMax - x.hp))))); });
   // 消えない記録帳: 直前の仲間の武器の効果をもう一度(使い切る技の「使い切り」はくり返さない)
-  const R = last && last.i !== i ? beatQuestArmRoleOf(last.t.form, last.t.by, last.t.line) : null;
+  const R = last && last.i !== i ? beatQuestTechRole(last.t) : null;
   if (mine && own('replay') && R && last.t.form !== t.form && !R.spendBuff && !R.spendWeak) { beatQuestArmApply(st, i, last.t, raw, 0); beatQuestTalentNote(st, { k: 'replay', i, form: last.t.form }); }
 };
 // 自分の番の技の後。st0 … 技を使う前の状態 / dmg … その技で与えたダメージ
