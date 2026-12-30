@@ -283,7 +283,7 @@
 | codex-ci-select-replay | コーデックス25 | claude/codex-ci-select-replay | fee0e57f67915afa570cb255c1c7cae6410571fc | 2026-12-30 01:07 | 2026-12-30 08:07 | 準備済み | [#11302](https://github.com/aknkakykhk-maker/monhero/pull/11302) | 7a3685db取込済み・fee0e57f 全13件成功・424本全てOK、窓口で取り込みお願いします。選択切 |
 | bq-ch1-life-190 | コーデックス・ビークエ担当 | codex-bq-ch1-life-20261230 | f4b8fe9c1124c4c4ab3abd7a4b2a9055fead2d5e | 2026-12-30 09:28 | 2026-12-30 09:45 | マージ済み | [#11305](https://github.com/aknkakykhk-maker/monhero/pull/11305) | 第1章だけ取り込み済み、公開の確認を進めています。 main 176f8fbe1fa3802a93e7c5beeb979541610e7f9c |
 | pokke-1230-insert-song | ぽっけ | chappy/xmas-special-ep11-insert-level-1230 | ab995b48818da93cff4308d3ee08038529455991 | 2026-12-30 10:50 | 2026-12-30 10:50 | 保留 | [#11308](https://github.com/aknkakykhk-maker/monhero/pull/11308) | 下書き。1曲目の繰り返しを保つため環境音指定のみ保留。窓口の点検待ち、マージ・公開不可。 |
-| monsuc-fuse-choice-1230-pokke | ♪ぽっけ♪ | chatgpt/monsuc-fuse-choice-1230 | 4f3929543c4a1267f59fd400d201f128c14b90f6 | 2026-12-30 11:45 | 2026-12-30 11:47 | 準備済み | 未作成 | 合体候補と8文字名。検査・窓口点検のみ、マージ・公開禁止。 |
+| monsuc-fuse-choice-1230-pokke | ♪ぽっけ♪ | chatgpt/monsuc-fuse-choice-1230 | 4f3929543c4a1267f59fd400d201f128c14b90f6 | 2026-12-30 11:45 | 2026-12-30 11:47 | 保留 | [#11310](https://github.com/aknkakykhk-maker/monhero/pull/11310) | 下書き・窓口点検のみ。自動マージなし、マージ・公開禁止。 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
