@@ -17,7 +17,7 @@ async function measure() {
   const failures = [], q = (s) => slot.querySelector(s);
   const members = ['Mocchi', 'Tiger', 'Suezo'].map((sp) => ({ sp, exp: 2150 }));
   const party = { members, bank: {}, techs: {} }, seed = 7667;
-  const extra = { 14: ['周回', 'しおり', '敵の番'], 16: ['うたた寝'], 17: ['弦'], 18: ['周回'], 19: ['封印', '敵の番'], 20: ['周回', '救出', '回復', 'ひと休み', '敵の番'] };
+  const extra = { 11: ['敵の番'], 12: ['敵の番'], 14: ['周回', 'しおり', '敵の番'], 16: ['うたた寝'], 17: ['弦'], 18: ['周回'], 19: ['封印', '敵の番'], 20: ['周回', '救出', '回復', 'ひと休み', '敵の番'] };
   // 潮吹き、次の反撃、残り1からの決着。帯の右端を、当たる前・直後・白い帯が追いついた後に測る。
   let bars = 0, avoided = 0;
   async function checkLife(b, label, dodge = false) {
@@ -102,11 +102,13 @@ async function measure() {
         if (ep === 16 && mode === '満タン') b.round = 4;
         if (mode === 'しおり') b.foe.port.next = 2;
         if (mode === 'ひと休み') { b.foe.port.next = 2; b.foe.port.breath = 2; b.foe.acts = 3; beatQuestPortAfterFoe(b, {}); }
+        // 第11話は初手が敵。味方の番の配置も敵が1回動いた状態で検査する。
+        if (ep === 11) b.foe.port.acts = b.foe.acts = 1;
         b.queue = beatQuestPortOrder(b, [...b.queue.filter((u) => u.who === 'ally'), { who: 'foe', i: 0 }]);
         if (mode === '敵の番') {
           b.queue.unshift(b.queue.pop());
           b.foe.port.acts = b.foe.acts = 2;
-          if (ep === 14 || ep === 20) b.foe.port.next = 2;
+          if ([11, 12, 14, 20].includes(ep)) b.foe.port.next = 2;
           if (ep === 20) b.foe.port.breath = 5;
         }
         b.members[1].x = 100;
@@ -131,6 +133,11 @@ async function measure() {
         await frame(); await frame();
         for (const a of slot.getAnimations({ subtree: true })) if (a.animationName === 'bqpPop') a.finish();
         const need = ['[data-port-boss="' + ep + '"]', '.bqp-order'];
+        if (mode === '敵の番' && [11, 12, 14, 20].includes(ep)) {
+          need.push('.bqpt-alert', '.bqpt-signal');
+          const text = { 11: 'ゆりかご', 12: '巻きもどし', 14: '嵐', 20: '潮吹き' };
+          if (q('.bqpt-alert')?.textContent !== text[ep]) failures.push(label + ' 大技の合図が不一致');
+        }
         if (mode === '敵の番') need.push('[data-beat-quest-guard-pick]', '.bqp-pred.def[data-beat-quest-hurt]');
         else need.push('.bqp-pred', '.bqx-g.full');
         if (mode === 'うたた寝' || mode === 'ひと休み') {
@@ -144,7 +151,7 @@ async function measure() {
         for (const s of need) if (!q(s)?.getBoundingClientRect().height) failures.push(label + ' 表示なし ' + s);
         if (mode === '封印' && !b.foe.port.seal) failures.push(label + ' 封印なし');
         if (mode === 'しおり' && !q('.bqpt-cue')?.innerText.includes('しおりの合図')) failures.push(label + ' しおりの合図なし');
-        const boxes = [...slot.querySelectorAll('.bqp-sub>.steps, .bqp-sub>.tag, .bqp-next, .bqp-pred, .bqp-order, .bqpt-aim')];
+        const boxes = [...slot.querySelectorAll('.bqp-sub>.steps, .bqp-sub>.tag, .bqp-next, .bqp-pred, .bqp-order, .bqpt-aim, .bqpt-alert')];
         for (const [i, x] of boxes.entries()) {
           const a = x.getBoundingClientRect();
           if (a.left < -0.5 || a.right > innerWidth + 0.5 || a.top < -0.5 || a.bottom > innerHeight + 0.5) failures.push(label + ' 画面外 ' + x.className);

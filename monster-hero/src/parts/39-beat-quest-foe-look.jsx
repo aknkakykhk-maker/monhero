@@ -341,6 +341,7 @@ const beatQuestBraceReel = (p, q, h, d) => {
 const BeatQuestFoeStage = ({ foe, stage, down, turn, brace = false, open = 0, lit }) => {
   if (stage.no === 20) down = false;
   const pose = !down && foe.port && beatQuestPortPose(foe);
+  const PoseBox = foe.port && beatQuestPortPlans(stage.no) ? 'div' : React.Fragment;
   const air = pose && stage.no === 20 ? foe.port.breath || 0 : 0;
   const [bad, setBad] = React.useState(false), [live, setLive] = React.useState(false), can = React.useRef(BEAT_QUEST_FOE_GL.usable()).current;
   const r = foe.hp / Math.max(1, foe.hpMax), mood = down ? 'down' : r <= .25 ? 'rage weak' : r <= .5 ? 'rage' : '';
@@ -352,14 +353,14 @@ const BeatQuestFoeStage = ({ foe, stage, down, turn, brace = false, open = 0, li
       {!down ? <><i className="dust d1" /><i className="dust d2" /><i className="dust d3" /></> : null}
       <i className="shade" /><i className="foot" />
       {stage.prop ? <img className="spin" src={stage.art.prop} alt="" draggable={false} style={{ '--px': `${stage.prop.x}%`, '--py': `${stage.prop.y}%`, '--pw': `${stage.prop.w}%` }} /> : null}
-      <div className={pose || stage.no === 14 || stage.no === 20 ? 'bqpt-pose' : undefined} style={air ? { '--swell': (1 + air*.025) + ' ' + (1 + air*.014) } : undefined}>
+      <PoseBox {...(PoseBox === React.Fragment ? {} : { className: 'bqpt-pose', style: air ? { '--swell': (1 + air*.025) + ' ' + (1 + air*.014) } : undefined })}>
       <div className="body">
         <img className={`art${down ? ' down' : ''}`} src={bad ? beatQuestMonImg(foe.look || foe.sp) : stage.art.body} onLoad={foe.port ? e => beatQuestPortDressed(stage, e.currentTarget) : undefined} onError={() => setBad(true)} alt="" draggable={false} />
         {!down && !bad && stage.art.glow ? <><img className="glow" src={stage.art.glow} alt="" draggable={false} />{stage.art.rage ? <img className="ragecrack" src={stage.art.rage} alt="" draggable={false} /> : null}</> : null}
       </div>
       {foe.port ? <BeatQuestPortSign foe={foe} lit={lit} /> : null}
       {can && !down && !bad ? <BeatQuestFoePuppet art={stage.art} kind={stage.kind} hot={stage.hot} mode={{ charge: turn || brace ? 1 : 0, rage: r <= .5 ? 1 : 0, weak: r <= .25 ? 1 : 0 }} onReady={setLive} /> : null}
-      </div>
+      </PoseBox>
       {pose ? <BeatQuestPortSignal pose={pose} air={air} /> : null}
       {brace && !down ? <i className="kamae2" aria-hidden="true"><i /><i /></i> : null}
     </div>

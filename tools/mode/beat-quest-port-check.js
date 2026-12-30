@@ -62,7 +62,7 @@ for (const [i, names] of stages.entries()) {
   const no = 11 + i, boss = Q.beatQuestStoryBossOf(no), party = partyOf();
   const initial = start(no);
   assert.equal(initial.foe.hpMax, boss.hp, '物語の表にあるライフを港で上書きしない');
-  const planned = no === 14 || no === 20;
+  const planned = [11, 12, 14, 20].includes(no);
   assert.equal(initial.foe.port.taken, planned ? undefined : boss.adventureTaken);
   assert.equal(start(no, { lap: true }).foe.port.taken, undefined);
   let b = long(initial);
@@ -74,7 +74,7 @@ for (const [i, names] of stages.entries()) {
     if (planned) {
       assert.equal(t.rank, 1 + b.foe.port.next);
       assert.equal(t.chartId || t.id, b.foe.techs[t.rank - 1]);
-      assert.equal(t.target, t.rank === 1 ? 'one' : 'all');
+      assert.equal(t.target, no === 12 || t.rank === 2 || (no !== 11 && t.rank === 3) ? 'all' : 'one');
       assert.deepEqual(Q.beatQuestFoeTechNow(JSON.parse(JSON.stringify(b))), t);
     } else assert.equal(t.rank, 1 + n % 3);
     assert.equal(t.name, names[t.rank]);
@@ -151,13 +151,23 @@ console.log('港の道中12技・山場30技、技順、予告、防ぐ譜面、
   assert.equal(Q.beatQuestPortDamage(c, 1000, false), 850);
 }
 {
-  let b = beforeFoe(start(12)); b.round = 2;
+  assert.equal(Q.beatQuestTurnNow(start(11)).who, 'foe');
+}
+for (const round of [1, 2]) {
+  const b = beforeFoe(start(12)); b.round = round;
+  b.foe.port.next = 2;
   b.foe.ad = { defDown: { t: 3, v: 0.2 }, atkDown: { t: 1, v: 0.1 } };
   b.queue.push({ who: 'ally', i: 0 });
   const result = act(b);
   assert.equal(result.foe.ad.defDown.t, 2);
   assert.equal(result.foe.ad.atkDown, undefined);
   assert.equal(last(result).port, 'rewind');
+  for (const index of [0, 1]) {
+    b.foe.port.next = index;
+    const regular = act(b);
+    assert.deepEqual(JSON.parse(JSON.stringify(regular.foe.ad)), b.foe.ad);
+    assert.notEqual(last(regular).port, 'rewind');
+  }
 }
 {
   let b = beforeFoe(foe(long(start(14))));

@@ -2380,25 +2380,61 @@ const beatQuestPortPose = foe => {
   const p = foe.port;
   if (!p || foe.hp <= 0 || foe.kind !== 'boss') return null;
   const i = beatQuestPortIndex(foe);
+  if (p.no === 11) return i === 2 ? ['cradle', 'ゆりかご'] : i === 1 ? ['wave', '長ぐつ返し'] : null;
+  if (p.no === 12) return i === 2 ? ['rewind', '巻きもどし'] : i === 1 ? ['tide', '潮路の環'] : null;
   if (p.no === 14) return i === 2 ? ['storm', '嵐'] : i === 1 ? ['vine', 'しおり抜き'] : null;
   if (p.no === 20) return p.rest ? ['rest', 'ひと休み'] : i === 2 ? ['spout', '潮吹き'] : ['air', '息 ' + (p.breath || 0)];
   return null;
 };
 const BeatQuestPortSignal = ({ pose, air }) => {
   const [kind, label] = pose;
+  // 小さい端末の周回では弱体の札が2枚並ぶ。実際の札と予測の間の空きに合図を寄せる。
+  const alert = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const tag = alert.current, field = tag.closest('.bqp-field');
+    if (!field) return;
+    const others = [...field.querySelectorAll('.bqp-sub>.tag,.bqp-sub>.steps,.bqp-next,.bqp-order,.bqp-pred')];
+    const fit = () => {
+      tag.style.translate = '';
+      const a = tag.getBoundingClientRect(), b = field.getBoundingClientRect();
+      let lo = b.top, hi = b.bottom;
+      for (const item of others) {
+        const r = item.getBoundingClientRect();
+        if (r.left >= a.right || r.right <= a.left || !r.height) continue;
+        if (item.matches('.bqp-pred')) hi = Math.min(hi, r.top - 2);
+        else lo = Math.max(lo, r.bottom + 2);
+      }
+      const y = Math.min(Math.max(a.top, lo), hi - a.height);
+      if (y !== a.top) tag.style.translate = '0 ' + (y - a.top) + 'px';
+    };
+    fit();
+    const watcher = new ResizeObserver(fit);
+    for (const el of [field, tag, ...others]) watcher.observe(el);
+    return () => watcher.disconnect();
+  });
   return <>
     <svg className="bqpt-signal" viewBox="0 0 1000 1000" aria-hidden="true">
+      {kind === 'cradle' && <g className="flare" fill="#94fcff44" stroke="#baffff" strokeWidth="20">
+        <circle cx="500" cy="515" r="210" /><path d="M310 530Q500 730 690 530Q500 849 310 530" />
+      </g>}
+      {(kind === 'wave' || kind === 'tide') && <g className="flare" fill="none" stroke="#bdf8ff" strokeWidth="20">
+        <ellipse cx="500" cy="800" rx="464" ry="105" /><ellipse cx="500" cy="742" rx="369" ry="79" />
+      </g>}
+      {kind === 'rewind' && <g stroke="#fff0a0" strokeWidth="27" fill="none" strokeLinecap="round">
+        <circle cx="500" cy="500" r="423" strokeDasharray="30 81" />
+        <path className="clock" d="M500 235V500L666 578M151 496A349 349 0 0 1 500 151M151 496L88 383M151 496L252 396" />
+      </g>}
       {kind === 'storm' && <>
-        {[[174,472],[500,206],[818,469]].map(([x,y]) => <g key={x} transform={`translate(${x} ${y})`}>
-          <circle className="flare" r="133" fill="#ff002c99" stroke="#ff9685" strokeWidth="9" />
+        {[[186,467],[510,232],[814,467]].map(([x,y]) => <g key={x} transform={`translate(${x} ${y})`}>
+          <circle className="flare" r="124" fill="#ff002caa" style={{filter:"blur(18px)"}} />
           <circle r="47" fill="#ffecc1" />
         </g>)}
         <g className="petals">{Array.from({length:12}, (_, i) => <path key={i} transform={`rotate(${30*i} 500 500) translate(500 ${i%2 ? 42 : 111})`} d="M0 0Q33 -46 80 -12L64 1L86 15Q42 52 0 0" fill={i%2 ? '#ff4a74' : '#ffbdd8'} stroke="#ffe7de" strokeWidth="6" />)}</g>
       </>}
-      {kind === 'spout' && <path className="flare" d="M230 407Q230 136 449 119Q690 89 723 380" fill="none" stroke="#beffff" strokeWidth="34" strokeLinecap="round" />}
+      {kind === 'spout' && <path className="flare" d="M214 437Q191 142 446 99Q735 77 776 373" fill="none" stroke="#beffff" strokeWidth="31" strokeLinecap="round" />}
       {Array.from({length:3*air}, (_, i) => <circle key={i} className="foam" cx={90 + i*173%835} cy={882 + i%3*25} r={16 + i*11%24} fill="#56eaff88" stroke="#dcffff" strokeWidth="8" style={{animationDelay: -i*.31+'s'}} />)}
     </svg>
-    <span className="bqpt-alert">{label}</span>
+    <span ref={alert} className="bqpt-alert">{label}</span>
   </>;
 };
 // 根元は花の下、先端は実際に強化を外す子の立ち位置。縦横と手番による並び替えに追従する。
@@ -2459,9 +2495,15 @@ const BEAT_QUEST_PORT_BATTLE_CSS = `
 .bqpt-pose{position:absolute;inset:0;transform-origin:50% 94%;transition:scale .32s,rotate .32s;scale:var(--swell,1)}
 .bqpt-signal,.bqpt-vine{position:absolute;inset:0;z-index:2;width:100%;height:100%;overflow:visible;pointer-events:none}
 .bqpt-alert{position:absolute;z-index:3;top:14%;right:85%;white-space:nowrap;border:2px solid #ffdf9c;border-radius:12px;padding:2px 7px;background:#56213e;color:#fff4c4;font:bold 13px/1.2 sans-serif;box-shadow:0 2px 4px #28103980;pointer-events:none}
+@container bqcamp (max-height:380px) and (max-width:700px){.bqpt-alert{font-size:11px;padding:1px 4px}}
 [data-pose=air] .bqpt-alert,[data-pose=rest] .bqpt-alert{background:#113155;border-color:#84ebff;color:white}
-[data-pose=spout] .bqpt-pose{rotate:8deg;animation:bqptTremble .12s alternate infinite}
+[data-pose=spout] .bqpt-pose{rotate:10deg;animation:bqptTremble .12s alternate infinite}
 [data-pose=rest] .bqpt-pose{animation:bqptPant .84s ease-in-out alternate infinite}
+[data-pose=cradle] .bqpt-pose{animation:bqptRock 1s ease-in-out alternate infinite}
+[data-pose=wave] .bqpt-pose,[data-pose=tide] .bqpt-pose{scale:1.09 .91}
+[data-pose=rewind] .bqpt-pose{filter:drop-shadow(0 0 5px #ffc054)}
+.bqpt-signal .clock{transform-origin:50% 50%;animation:bqptSpin 1.8s linear reverse infinite}
+@keyframes bqptRock{from{rotate:-6deg}to{rotate:6deg}}
 .bqpt-signal .petals{transform-origin:50% 50%;animation:bqptSpin 2.8s linear infinite}
 .bqpt-signal .foam{animation:bqptRise 1.7s ease-out infinite}
 .bqpt-signal .flare{animation:bqptGlow .55s ease-in-out infinite alternate}

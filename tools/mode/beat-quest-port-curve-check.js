@@ -92,7 +92,7 @@ for (const no of range(11, 20)) {
     const boss = b.foe.kind === 'boss';
     const tech = acts => Q.beatQuestFoeTechNow({ ...b, foe: { ...b.foe, acts, port: { ...b.foe.port, acts } } });
     const first = tech(0), again = tech(b.foe.techs.length);
-    if (no === 14 || no === 20) {
+    if ([11, 12, 14, 20].includes(no)) {
       assert.equal(row.bossTaken, undefined);
       assert.equal(row.bossHits, undefined);
       assert.equal(row.roadHits, undefined);

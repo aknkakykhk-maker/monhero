@@ -1931,7 +1931,7 @@ const beatQuestTechSaveIds = (sp, lv, saved, extra, ids) => {
 // equip … { gear, loadout }(装備・③)。無ければ装備なし
 // ch … 物語・修行・クエストバトルの章(39-beat-quest-foe-set.jsx の技の組を使う)。今週のボス・ラッシュは渡さない
 // ── 港町ミナトーン(第2章)。物語とクエストバトルは、同じ技・同じ仕掛けで戦う ──
-// 道中1技と、山場の3技。第14・20話の主は戦況で次の技を選ぶ。全体かどうかは距離や種族に任せず、表で決める。
+// 道中1技と、山場の3技。第11・12・14・20話の主は戦況で次の技を選ぶ。全体かどうかは距離や種族に任せず、表で決める。
 // 山場のライフは物語の表をそのまま使う。ここで別の値をかぶせない。atk はちからとかしこさの高い側。
 const beatQuestPortMove = (name, power, target = 'one', mul = 1) => Object.freeze({ name, power, target, mul });
 const beatQuestPortFoe = (atk, road, ...skills) => Object.freeze({ atk, road, skills: Object.freeze(skills) });
@@ -1964,20 +1964,26 @@ const beatQuestPortBoss = (st) => st?.foe?.kind === 'boss' ? st.foe.port : null;
 const BEAT_QUEST_PORT_LAP_BOSS = Object.freeze({ hp: 0.8, atk: 0.6, lastAtk: 0.5 });
 // 予告を出すのは開戦時と敵が動いた直後だけ。編成画面の開閉、EXによる手番の
 // 延期、演奏時間では引き直さない。戦いの区切りからの再開にも元の種を使う。
-const beatQuestPortPlans = (no) => no === 14 || no === 20;
+const beatQuestPortPlans = (no) => no === 11 || no === 12 || no === 14 || no === 20;
 const beatQuestPortIndex = (f) => f.port.next ?? (f.port.acts % f.techs.length);
 const beatQuestPortPlan = (st, seed, used = null) => {
   const f = st.foe, p = f.port;
   const previous = p.last, twice = used != null && used === previous;
   p.last = used;
   let weights;
-  if (p.no === 14) {
+  if (p.no === 11) {
+    const healthy = st.members.filter(m => 2 * m.hp > m.hpMax).length === 3;
+    const weak = st.members.some(m => m.hp > 0 && 2 * m.hp <= m.hpMax);
+    weights = [28, healthy ? 72 : 18, used === null || used === 2 ? 0 : weak ? 80 : 18];
+  } else if (p.no === 12) {
+    // 巻きもどしの対象と同じ二つの弱体欄。期限が切れたものは数えない。
+    const count = [f.ad, f.xd].reduce((n, box) => n + Object.values(box || {}).filter(x => x.t > 0).length, 0);
+    weights = [32, 32, used === null || used === 2 ? 0 : 24 + 40 * count];
+  } else if (p.no === 14) {
     const buff = st.members.some((m) => m.hp > 0 && BEAT_QUEST_ARM_BUFFS.some((id) => beatQuestArmOn(m.ab, id)));
     // 嵐は初手と連発を避ける。栞を抜き終えた後なら、解除後の状態を見る。
     const storm = used === null || used === 2 ? 0 : (buff ? 12 : 34) * (previous === 2 ? .5 : 1) * (2 * f.hp < f.hpMax ? 2 : 1);
     weights = [32, buff ? 96 : 20, storm];
-    // 嵐の後は直前の技もくじの種に含める。再開しても同じ履歴なら同じ選択になる。
-    if (used != null) seed ^= Math.imul(used + 1, 0x9e3779b1);
   } else {
     // 潮吹きの直後に息を空に戻す。以後は実際に技を使うたびに一つためる。
     p.breath = used === null || used === 2 ? 0 : (p.breath || 0) + 1;
@@ -1986,6 +1992,8 @@ const beatQuestPortPlan = (st, seed, used = null) => {
     const fin = twice ? (used === 0 ? 0 : 1) : st.members.every((m) => m.hp > 0) ? 0.3 : 0.65;
     weights = [(100 - spout) * fin, (100 - spout) * (1 - fin), spout];
   }
+  // 直前の技もくじの種に含める。潮吹きは息ごとの同じくじで旧版と比較する。
+  if (p.no !== 20 && used != null) seed ^= Math.imul(used + 1, 0x9e3779b1);
   if (twice) weights[used] = 0;
   const roll = beatQuestRng(seed ^ Math.imul(p.acts + 1, 0x6d2b79f5) ^ p.no)();
   const draw = roll * (weights[0] + weights[1] + weights[2]);
@@ -2037,10 +2045,10 @@ const beatQuestPortTech = (st, t) => {
   const boss = f.kind === 'boss';
   if (beatQuestPortPlans(p.no)) {
     const power = boss && p.no === 20 && i === 2 ? beatQuestPortSpoutPower(p)
-      : story && !boss && i === 1 ? story.roadSecond : a.power;
+      : story && !boss && i === 1 ? story.roadSecond ?? a.power : a.power;
     return { ...t, name: a.name, bqRuleName: t.name, target: a.target, power, portMul: 1, rank: i + 1, best: i === 2 };
   }
-  // 残る8話は従来どおり。
+  // 残る6話は従来どおり。
   const wide = story && !p.acts && (!boss || story.wideStart);
   const pattern = story && (boss ? story.bossHits : story.roadHits);
   const surge = pattern ? pattern[Math.min(p.acts, pattern.length - 1)] : 1;
@@ -2051,6 +2059,7 @@ const beatQuestPortTech = (st, t) => {
 const beatQuestPortOrder = (st, order) => {
   const p = beatQuestPortBoss(st);
   if (!p) return order;
+  if (p.no === 11 && !p.acts) return order.filter(q => q.who === 'foe').concat(order.filter(q => q.who !== 'foe'));
   if (p.no === 16 && !p.awake && st.round >= 4) {
     p.awake = st.round; st.foe.adventureTaken = 1;
     if (st.log.length) st.log[st.log.length - 1].port = 'wake';
@@ -2095,7 +2104,7 @@ const beatQuestPortAfterFoe = (st, log) => {
   const used = beatQuestPortIndex(f);
   p.acts = f.acts;
   if (f.kind !== 'boss') return;
-  if (p.no === 12 && st.round % 2 === 0) {
+  if (p.no === 12 && used === 2) {
     for (const box of [f.ad, f.xd]) {
       for (const [id, x] of Object.entries(box || {})) {
         x.t -= 1;
@@ -2179,8 +2188,14 @@ const beatQuestPortNotice = (st) => {
   const f = st.foe, cue = (name, text, hot = false) => ({ name, text, hot });
   const next = st.round + (st.queue.some((q) => q.who === 'foe') ? 0 : 1);
   switch (p.no) {
-    case 11: return cue('水の体', '強い一撃を軽減・短剣で連打');
-    case 12: return cue('巻きもどし・全体技', next % 2 ? '偶数ラウンドに弱体を短縮' : '次の敵の番に弱体を短縮', !(next % 2));
+    case 11: {
+      const i = beatQuestPortIndex(f);
+      return cue('次は' + BEAT_QUEST_PORT_FOES[11].skills[i].name, (i === 1 ? '全体' : '単体') + '攻撃・強い一撃を軽減', i !== 0);
+    }
+    case 12: {
+      const i = beatQuestPortIndex(f);
+      return cue(BEAT_QUEST_PORT_FOES[12].skills[i].name, i === 2 ? '全体攻撃・弱体を短縮' : '全体攻撃・全員防御', i === 2);
+    }
     case 13: return cue('ふんばり 軽減' + Math.round(30 * f.hp / f.hpMax) + '%', '単体技をかばう・会心で貫通');
     case 14:
       if (beatQuestPortIndex(f) === 2) return cue('しおりの合図', '次は花びらの嵐・全員防御', true);
@@ -2375,15 +2390,12 @@ const BEAT_QUEST_STORY_POWER = Object.freeze({
   9: Object.freeze({ roadHp: 1.51, roadAtk: 5.0, bossHp: 6500 / 5000, bossAtk: 2.45 }),
   10: Object.freeze({ roadHp: 1.19, roadAtk: 4.79, bossHp: 8400 / 4300, bossAtk: 2.5 }),
   // 港の物語限定。roadHits は道中の初手と以後、bossHits は主の1〜3手目と以後。
-  // 第14・20話は手ごとの倍率を使わず、道中の別技の威力と主の丈夫さを設定。wideStart は主の初手を全体に広げる指定。
-  // 開幕型
-  11: Object.freeze({ roadHp: 1.12, roadAtk: 30.6, roadSpeed: 68,
-    roadHits: Object.freeze([0.765, 0.15]), bossHits: Object.freeze([0.95, 0.66, 0.2, 0.148]),
-    bossHp: 1, bossTaken: 1.96, bossAtk: 6.57, bossSpeed: 69, wideStart: true }),
-  // 一定型
-  12: Object.freeze({ roadHp: 1.26, roadAtk: 18.3, roadSpeed: 70,
-    roadHits: Object.freeze([0.7, 0.2]), bossHits: Object.freeze([0.7, 0.56, 0.38, 0.225]),
-    bossHp: 1, bossTaken: 1.91, bossAtk: 6.63, bossSpeed: 71, trainHp: 5235, trainAtk: Object.freeze({ Ark: 2.862 }) }),
+  // 第11・12・14・20話は手ごとの倍率を使わず、道中の別技の威力と主の丈夫さを設定。wideStart は主の初手を全体に広げる指定。
+  // 第11・12話は仮値。支給品・防御60％で一撃に耐える範囲。丈夫さは移行前の素の値。道中の別技は元の威力。
+  11: Object.freeze({ roadHp: 1.12, roadAtk: 7, roadSpeed: 68,
+    bossHp: 1, bossDef: 192, bossAtk: 2.9, bossSpeed: 69 }),
+  12: Object.freeze({ roadHp: 1.26, roadAtk: 8, roadSpeed: 70,
+    bossHp: 1, bossDef: 232, bossAtk: 5.17, bossSpeed: 71, trainHp: 5235, trainAtk: Object.freeze({ Ark: 2.862 }) }),
   // 一定型
   13: Object.freeze({ roadHp: 1.25, roadAtk: 29.75, roadSpeed: 70,
     roadHits: Object.freeze([0.666, 0.155]), bossHits: Object.freeze([0.25, 0.425, 0.177, 0.169]),
