@@ -2077,7 +2077,7 @@ const BEAT_QUEST_PORT_TRAIT = Object.freeze({
   15: Object.freeze({ heal: 0.001 }),                               // 吸ったガッツ1につき、最大ライフのこの割合だけ回復
   16: Object.freeze({ rage: 0.1, max: 1 }),                         // 起きてから、ラウンドごとに攻撃が上がり続ける
   17: Object.freeze({ closed: 0.4 }),                               // 全員の弦がそろうまで割れないシールド(受けるダメージの割合)
-  18: Object.freeze({ shield: 0.06, layers: 1, again: true }),      // 潮が変わるたびに張り直す
+  18: Object.freeze({ shield: 0.04, layers: 1, again: true }),      // 潮が変わるたびに張り直す
 });
 const beatQuestPortRage = (p) => { const r = BEAT_QUEST_PORT_TRAIT[p.no]; p.rage = Math.min(r.max || 9, (p.rage || 0) + r.rage); };
 const beatQuestPortShieldUp = (f) => {
@@ -2088,7 +2088,7 @@ const beatQuestPortShieldUp = (f) => {
 const beatQuestPortShield = (st, v) => {
   const p = beatQuestPortBoss(st);
   if (!p || !(p.sh > 0) || !(v > 0)) return v;
-  p.sh = Math.max(0, p.sh - v);
+  p.sh = Math.max(0, p.sh - v); p.shHit = p.sh ? 'hold' : 'break';
   if (!p.sh) {
     p.layers -= 1; p.broke = (p.broke || 0) + 1;
     if (BEAT_QUEST_PORT_TRAIT[p.no].rage) beatQuestPortRage(p);
@@ -2102,6 +2102,14 @@ const beatQuestPortRevive = (st) => {
   p.back = 1; f.hp = Math.round(f.hpMax * r.back); f.ad = {}; f.xd = {}; beatQuestPortRage(p);
   const log = st.log[st.log.length - 1]; if (log) log.revive = f.hp;
   return true;
+};
+// 敵の札に出す、いまの特徴(シールドの残り・上がった攻撃)
+const beatQuestPortTraitMarks = (st) => {
+  const p = beatQuestPortBoss(st), r = p && BEAT_QUEST_PORT_TRAIT[p.no], out = []; if (!r || st.over) return out;
+  if (p.sh > 0) out.push({ k: 'shield', t: r.layers > 1 ? `シールド ${p.layers}枚` : 'シールド' });
+  if (r.closed && !p.open) out.push({ k: 'shield', t: '弦のシールド' });
+  if (p.rage > 0) out.push({ k: 'up', t: `攻撃 +${Math.round(p.rage * 100)}%` });
+  return out;
 };
 const beatQuestPortTech = (st, t) => {
   const f = st.foe, p = f.port, row = BEAT_QUEST_PORT_FOES[p.no], i = beatQuestPortIndex(f);
@@ -2236,6 +2244,7 @@ const beatQuestPortEx = (st) => {
 };
 const beatQuestPortAfterAlly = (st, i, t) => {
   const p = st.foe.port, log = st.log[st.log.length - 1];
+  if (p.shHit) { log.shield = p.shHit; delete p.shHit; } // 場面に「割れた・防がれた」を出す
   const attack = log.k === 'ally' && beatQuestPortAttack(t);
   if (p.no === 17 && attack) p.marks[i] = true;
   beatQuestPortUnseal(st, p, i);

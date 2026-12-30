@@ -1396,7 +1396,7 @@ const BeatQuestScene = ({ b, onDone, onFinalHit }) => {
   const ally = last.k === 'ally' || last.k === 'heal';
   const who = ally ? b.members[last.i] : null;
   const pct = (v, max) => `${Math.max(0, Math.min(100, (v / max) * 100))}%`;
-  const foeAfter = b.foe.hp, foeBefore = last.k === 'ally' ? Math.min(b.foe.hpMax, b.foe.hp + split.fin) : b.foe.hp;
+  const foeAfter = b.foe.hp, foeBefore = last.revive ? 0 : last.shield ? b.foe.hp : last.k === 'ally' ? Math.min(b.foe.hpMax, b.foe.hp + split.fin) : b.foe.hp;
   const finishMark = !portLook && !floriel && shown > 0 ? beatQuestFinishLook(last) : null;
   const motion = last.k === 'foe' ? 'lunge' : last.k === 'heal' ? 'pray' : ({ sure: 'aim', crit: 'dash', heavy: 'jump', drain: 'sway', eco: 'bob' }[last.habit] || 'bob');
   // 剣を振る2技だけ公式の剣姿を一瞬出す。専用の剣姿には染色マスクがないため、染めた子は色を消さず花束のまま踏み込む。
@@ -1472,6 +1472,7 @@ const BeatQuestScene = ({ b, onDone, onFinalHit }) => {
       ) : null}
       {fall ? <p className="bqf-fell" data-beat-quest-fell role="status">{beatQuestFallText(b, fall)}</p> : null}
       {last.k === 'foe' && (last.quirk || []).includes('brace') ? <><i className="brace-burst" aria-hidden="true" /><b className="brace-stamp" data-beat-quest-brace-stamp>受け止めた！</b><span className="brace-mark" data-beat-quest-brace-mark><i /><span><small>受けるダメージ</small><b>+{Math.round(BEAT_QUEST_QUIRKS.brace.open * 100)}%</b></span></span></> : null}
+      {last.revive || last.shield ? <b className="brace-stamp" data-beat-quest-port-stamp={last.revive ? 'revive' : last.shield}>{last.revive ? '時を巻きもどした！' : last.shield === 'break' ? 'シールドが割れた！' : 'シールドで防がれた'}</b> : null}
       {fxKit && beatQuestGreatGuardOn(b, last) ? <span className="great-guard" data-beat-quest-great-guard aria-label="GREAT GUARD!"><b>GREAT</b><b>GUARD!</b></span> : null}
       {ko || vanish ? <b className="ko-stamp" data-beat-quest-ko-stamp>{b.run?.nextPhase ? '復活!' : '撃破!'}</b> : null}
     </div>
@@ -2555,10 +2556,18 @@ const BeatQuestPortVine = ({ target }) => {
   }, [target]);
   return <svg ref={ref} className="bqpt-vine" aria-hidden="true"><path pathLength="1" fill="none" stroke="#63ffd9" strokeLinecap="round" strokeWidth="4" /></svg>;
 };
+// シールド: 体を包む泡。n … 残りの枚数だけ、外側へ輪が重なる
+const BeatQuestPortBubble = ({ n = 1 }) => <g data-beat-quest-port-bubble={n}>
+  <ellipse cx="500" cy="560" rx="430" ry="420" fill="#8fe4ff24" stroke="#c9f5ff" strokeWidth="8" />
+  {Array.from({ length: n - 1 }, (_, i) => <ellipse key={i} cx="500" cy="560" rx={430 + 26 * (i + 1)} ry={420 + 24 * (i + 1)} fill="none" stroke="#8fdcff" strokeWidth="7" opacity={0.85 - i * 0.2} />)}
+  <path d="M205 400Q250 260 380 205" fill="none" stroke="#ffffffd0" strokeWidth="22" strokeLinecap="round" /><circle cx="790" cy="770" r="20" fill="#ffffff90" />
+</g>;
 const BeatQuestPortSign = ({ foe, lit }) => {
   const p = foe.port;
   if (p.no === 20 && p.untied && !p.rest) return null;
   const sign = {
+    11: () => p.sh > 0 ? <BeatQuestPortBubble /> : null,
+    13: () => p.sh > 0 ? <BeatQuestPortBubble n={p.layers} /> : null,
     14: () => beatQuestPortIndex(foe) === 2 ? <path d="M510 55h66v210l-33-32-33 32Z" fill="#eb4253" stroke="#ffdc6e" strokeWidth="7" /> : null,
     16: () => p.awake ? <path d="M687 67l57-45-22 69 50 12-80 50 19-54Z" fill="#ffdc66" stroke="#853133" strokeWidth="9" /> : null,
     17: () => <g strokeLinecap="round">
@@ -2567,11 +2576,11 @@ const BeatQuestPortSign = ({ foe, lit }) => {
         return <path key={x} d={`M${x} ${379 + i * 5}L${x - 14} ${624 + i * 12}`} stroke={on ? '#ffdf49' : '#98e6fa'} strokeWidth={on ? 11 : 4} />;
       })}
     </g>,
-    18: () => <g transform={foe.el === 'water' ? 'translate(0 -68)' : undefined} strokeLinecap="round">
+    18: () => <>{p.sh > 0 ? <BeatQuestPortBubble /> : null}<g transform={foe.el === 'water' ? 'translate(0 -68)' : undefined} strokeLinecap="round">
       <path d="M78 878Q156 829 283 865T531 882Q667 834 755 859T944 874C832 963 664 920 510 944S162 922 78 878Z" fill={foe.el === 'water' ? '#36dfff5c' : '#9bffd83d'} />
       <path d="M103 869Q169 840 256 858T397 891M620 859Q719 836 775 866T902 887" fill="none" stroke={foe.el === 'water' ? '#94faff' : '#c6ffdd'} strokeWidth="7" />
       <path d="M211 903q52 17 104 9M694 901q40 14 91 15" fill="none" stroke="#ffffffb0" strokeWidth="5" />
-    </g>,
+    </g></>,
     19: () => foe.hp > 0 ? <BeatQuestPortThreads /> : null,
     20: () => p.untied ? <g stroke="#b4f6ff" strokeWidth="7" fill="#65d4ff55"><circle cx="773" cy="702" r="67" /><circle cx="868" cy="607" r="31" /></g> : <BeatQuestPortKnot aim={p.rest} />,
   }[p.no];
@@ -2590,6 +2599,8 @@ const beatQuestPortMemberMark = (b, i) => {
   return undefined;
 };
 const BEAT_QUEST_PORT_BATTLE_CSS = `
+.bqv-bar .bqpt-sh{position:absolute;left:0;top:0;bottom:0;z-index:2;background:linear-gradient(#f2feff,#7fdcff 45%,#3aa6e6);box-shadow:inset 0 0 0 1px #ffffffb0;opacity:.92}
+.bqp-sub .tag.shield{background:#0f4a78;color:#dff6ff}
 .bqpt-pose{position:absolute;inset:0;transform-origin:50% 94%;transition:scale .32s,rotate .32s;scale:var(--swell,1)}
 .bqpt-signal,.bqpt-vine{position:absolute;inset:0;z-index:2;width:100%;height:100%;overflow:visible;pointer-events:none}
 .bqpt-alert{position:absolute;z-index:3;top:14%;right:85%;white-space:nowrap;border:2px solid #ffdf9c;border-radius:12px;padding:2px 7px;background:#56213e;color:#fff4c4;font:bold 13px/1.2 sans-serif;box-shadow:0 2px 4px #28103980;pointer-events:none}
@@ -2695,9 +2706,9 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide, onPred, onHurt
   const kind = BEAT_QUEST_RUN_KINDS[b.foe.kind || 'boss'] || BEAT_QUEST_RUN_KINDS.boss;
   const max = Math.max(1, b.foe.hpMax), hp = Math.max(0, b.foe.hp);
   const pct = (v) => `${Math.max(0, Math.min(100, (v / max) * 100))}%`;
-  const weak = beatQuestElWeak((b.foe.el || beatQuestElOf(b.foe.sp))), marks = beatQuestMarksOf(b.foe, true), timed = beatQuestBossTimed(b);
+  const weak = beatQuestElWeak((b.foe.el || beatQuestElOf(b.foe.sp))), marks = [...beatQuestPortTraitMarks(b), ...beatQuestMarksOf(b.foe, true)], timed = beatQuestBossTimed(b), sh = beatQuestPortBoss(b)?.sh > 0 ? beatQuestPortBoss(b) : null;
   const show = pred && !pred.heal && !pred.help;
-  // 手前に立つ子: 味方の番はその子、敵の番は狙われている子(全員に当たる技は真ん中)
+  // 手前に立つ味方: 味方の番はその子、敵の番は狙われている子(全員に当たる技は真ん中)
   const n = b.members.length;
   const front = active && active.who === 'ally' ? active.i : foeTurn && fp && fp.target !== 'all' && fp.aim >= 0 ? fp.aim : Math.min(1, n - 1);
   const rest = b.members.map((_, i) => i).filter((i) => i !== front);
@@ -2728,7 +2739,8 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide, onPred, onHurt
           <span className="hpn"><b data-beat-quest-foe-hp-num>{hp.toLocaleString()}</b>/{max.toLocaleString()}</span></p>
         <div className="bqv-bar" data-beat-quest-foe-hp>
           <i className="cur" style={{ width: pct(hp) }} />
-          {show ? <><i className="pred lo" style={{ left: pct(Math.max(0, hp - pred.lo)), width: pct(Math.min(hp, pred.lo)) }} /><i className="pred" style={{ left: pct(Math.max(0, hp - pred.hi)), width: pct(Math.max(0, Math.min(hp, pred.hi) - Math.min(hp, pred.lo))) }} /></> : null}
+          {sh ? <i className="bqpt-sh" data-beat-quest-foe-shield style={{ width: `${Math.max(4, (sh.sh / sh.shMax) * 100)}%` }} /> : null}
+          {show && !sh ? <><i className="pred lo" style={{ left: pct(Math.max(0, hp - pred.lo)), width: pct(Math.min(hp, pred.lo)) }} /><i className="pred" style={{ left: pct(Math.max(0, hp - pred.hi)), width: pct(Math.max(0, Math.min(hp, pred.hi) - Math.min(hp, pred.lo))) }} /></> : null}
         </div>
       </div>
       <div className="bqp-sub">
