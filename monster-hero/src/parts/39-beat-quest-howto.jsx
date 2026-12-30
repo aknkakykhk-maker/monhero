@@ -43,7 +43,7 @@ const BEAT_QUEST_HOWTO_ART = Object.freeze({
   equipment: 'images/ui/beat-quest-unlock/unlock-equipment.webp',
   forge: 'images/ui/beat-quest-unlock/unlock-forge.webp',
   gear: 'images/ui/beat-quest-hub/hub-gear-crest.webp',
-  party: 'images/ui/beat-quest-hub/hub-party-crest.webp'
+  party: 'images/ui/beat-quest-hub/hub-party-real.webp'
 });
 const BEAT_QUEST_HOWTO_EL = Object.freeze(['water', 'fire', 'wind', 'earth']);
 const BeatQuestHowtoPic = ({ x }) => {

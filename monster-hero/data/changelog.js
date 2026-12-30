@@ -41,7 +41,8 @@
 const CHANGELOG = [
   { date:'2026-12-30 23:36', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'クリアした話にもう一度挑む手順を、その場で試せます',
-    items:['「遊び方」の「育てる」にある「クエストバトル」から、クリアした話を選んで、相手と手に入る物を見て、戦いを始める所まで案内します。'] },
+    items:['「遊び方」の「育てる」にある「クエストバトル」から、クリアした話を選んで、相手と手に入る物を見て、戦いを始める所まで案内します。',
+      '入口の「酒場」と「遊び方」の絵を、モッチー・ライガー・スエゾーに替えました。'] },
   { date:'2026-12-30 22:48', type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'ビートクエストのタイトルと、技や武器の名前を見やすくしました',
     items:['タイトルのボタンの大きさと並びを整えました。別のデータを選んだ時も、ビートクエストの画面のまま切り替わります。',

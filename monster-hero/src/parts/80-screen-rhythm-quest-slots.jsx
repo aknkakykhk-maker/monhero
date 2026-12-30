@@ -88,7 +88,7 @@ const BeatQuestSlotCard = ({ row, busy, onChoose, onErase, last, eraseOnly = fal
       {row.unreadable ? <span className="bqslot-empty">読み込めませんでした</span> : info ? <>
         <span className="bqslot-art">{info.partner
           ? <BeatQuestBody m={info.partner} size={240} />
-          : <img src="images/ui/beat-quest-hub/hub-party-crest.webp" alt="" />}</span>
+          : <img src="images/ui/beat-quest-hub/hub-party-real.webp" alt="" />}</span>
         <span className="bqslot-info"><b style={{ '--bq-name-size': Array.from(info.name).length || 1 }}>{info.name}</b><span>最高Lv.{info.lv}</span><span>{info.episode}まで</span></span>
         <small className="bqslot-last">最後に遊んだ日 {info.last}</small>
       </> : <span className="bqslot-empty"><span aria-hidden="true">＋</span>新しく始める</span>}
