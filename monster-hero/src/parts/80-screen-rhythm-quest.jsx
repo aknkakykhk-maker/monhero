@@ -2076,7 +2076,7 @@ const BeatQuestTrainIntro = () => {
     beatQuestUnlockText(beatQuestNoGear() ? '準備ができたら|「修行に出る」を|押してください。' : '戦利品を選び、|「修行に出る」を|押してください。')];
   const next = () => {
     if (step < lines.length - 1) { setStep(step + 1); return; }
-    beatQuestTrainIntroSeen = true; setStep(-1);
+    beatQuestTrainIntroSeen = true; BQ_PRACTICE.unlockedTrain = true; setStep(-1);
     void storeSet(BEAT_QUEST_TRAIN_INTRO_KEY, true, false).catch(() => {});
   };
   if (step < 0) return null;
@@ -3881,6 +3881,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions 
           </button>
         </div>
       </div>
+      <BeatQuestPracticeCoach />
       {pickSlot !== null ? <BeatQuestPickSheet slot={pickSlot} party={q.party} st={q} lookOnly={hubLocked} onClose={() => setPickSlot(null)} /> : null}
       <BeatQuestLookHost />
       {hubIntro ? (
@@ -4431,7 +4432,7 @@ const BeatQuestScreen = (props) => (
   <>
     <BeatQuestScreenMain {...props} onBack={() => { beatQuestSongQuit(); props.onBack(); }} />
     <ViewCss>{BEAT_QUEST_COACH_CSS}{BEAT_QUEST_TRAVEL_CSS}</ViewCss>
-    <BeatQuestCoach />
+    <BeatQuestCoach /><BeatQuestPracticeCoach />
     {/* 最初の相棒を選ぶ画面(第1話の始まりの途中で出す・39-beat-quest-starter.jsx) */}
     <BeatQuestStarterHost />
     {typeof BeatQuestOpeningHost === 'function' ? <BeatQuestOpeningHost /> : null}
