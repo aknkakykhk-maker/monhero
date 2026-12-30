@@ -1130,6 +1130,15 @@
     {"id":"scn.sorashido.wear.xmas.b.sorashido2","who":"sorashido","e":"wink","t":"{mon}のほしい物、推理してみましょうか笑"},
     {"id":"scn.sorashido.wear.xmas.b.sorashido2c","who":"sorashido","e":"wink","bond":[9,15],"t":"{mon}のほしい物、推理してみるっす笑"},
     {"id":"scn.sorashido.wear.xmas.b.sorashido2d","who":"sorashido","e":"wink","bond":16,"t":"{mon}のほしい物か。推理してみましょう笑"},
+    {"id":"turn.cup.desk.sorashido1","who":"sorashido","e":"happy","t":"出られる大会をまとめておきました。体力も計算に入れてくださいね笑"},
+    {"id":"turn.cup.desk.sorashido1c","who":"sorashido","e":"happy","bond":[9,15],"t":"出られる大会をまとめておきました。体力も計算に入れてくださいね笑"},
+    {"id":"turn.cup.desk.sorashido1d","who":"sorashido","e":"happy","bond":16,"t":"出られる大会をまとめておきました。体力も計算に入れてくださいね笑"},
+    {"id":"turn.cup.none.sorashido1","who":"sorashido","e":"normal","t":"今月は出られる大会がないですね。次の月に合わせて組み直しましょう"},
+    {"id":"turn.cup.none.sorashido1c","who":"sorashido","e":"normal","bond":[9,15],"t":"今月は出られる大会がないですね。次の月に合わせて組み直しましょう"},
+    {"id":"turn.cup.none.sorashido1d","who":"sorashido","e":"normal","bond":16,"t":"今月は出られる大会がないですね。次の月に合わせて組み直しましょう"},
+    {"id":"turn.shugyo.choose.sorashido1","who":"sorashido","e":"happy","t":"覚えたい技を選んでください。2つ入れると超修行になります！"},
+    {"id":"turn.shugyo.choose.sorashido1c","who":"sorashido","e":"happy","bond":[9,15],"t":"覚えたい技を選んでください。2つ入れると超修行になります！"},
+    {"id":"turn.shugyo.choose.sorashido1d","who":"sorashido","e":"happy","bond":16,"t":"覚えたい技を選んでください。2つ入れると超修行になります！"},
   ];
   const heads = null;
   const part = Object.freeze({ rows: Object.freeze(rows), heads });

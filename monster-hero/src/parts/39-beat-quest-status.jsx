@@ -27,7 +27,7 @@ const BeatQuestStatusScreen = ({ st, story, first = '', onBack, onGear = null })
     <div data-mh-screen data-beat-quest-gear="status" data-beat-quest-status data-wide={wide ? '1' : '0'} className="mhqg bqs"><BeatQuestGearStyle /><BeatQuestKitStyle /><ViewCss>{BQG_FIT_CSS + BQS_CSS + (wide ? BQS_WIDE_CSS : '')}</ViewCss>
       <div className="mhqg-hd"><ScreenHead title="ステータス" onBack={onBack} backLabel="クエストへ" compact right={beatQuestGearHeadRight(null)} /></div>
       <div className="mhqg-who" data-beat-quest-status-who>{field.map((x) => { const k = beatQuestMemberKey(x); return (
-        <button key={k} type="button" aria-pressed={k === id} style={{ position: 'relative', overflow: 'visible' }} onClick={() => setKey(k)}><BeatQuestFace m={x} /><span><b {...beatQuestNmFit(x.name || beatQuestMonName(x.sp))}>{x.name || beatQuestMonName(x.sp)}</b><small className="num">Lv.{beatQuestLevelOf(x.exp, x.aw).lv}</small></span>{shut ? null : <BeatQuestPerkBadge n={beatQuestPerkWaiting(st, x)} className="low" />}</button>); })}</div>
+        <button key={k} type="button" data-bq-status-member={k} aria-pressed={k === id} style={{ position: 'relative', overflow: 'visible' }} onClick={() => setKey(k)}><BeatQuestFace m={x} /><span><b {...beatQuestNmFit(x.name || beatQuestMonName(x.sp))}>{x.name || beatQuestMonName(x.sp)}</b><small className="num">Lv.{beatQuestLevelOf(x.exp, x.aw).lv}</small></span>{shut ? null : <BeatQuestPerkBadge n={beatQuestPerkWaiting(st, x)} className="low" />}</button>); })}</div>
       <main ref={beatQuestMoreRef}>
         <div className="bqs-l">
           <div className="bqs-mon"><img className="bg" src={BEAT_QUEST_STATUS_BG} alt="" draggable={false} />

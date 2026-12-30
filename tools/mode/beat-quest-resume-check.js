@@ -91,6 +91,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((q, res) =>
     check('続きを始めただけでは、経験値は入らない', (await exps()).join() === had.join());
     await finish('win'); await page.evaluate(() => { beatQuestRunGo(); }); await skip(); await inBattle(2); await finish('win'); const end = await battle(), got = await exps(), field = 2;
     check('話の終わりに、3戦分の経験値が1回だけ入る', end.exp > e1.exp && got.slice(0, field).every((v, i) => v - had[i] === end.exp), JSON.stringify([had, got, end.exp])); await page.waitForTimeout(300); check('話を終えたら消える', (await rec()) === null);
+    await require('./beat-quest-arm-previous-check')(page);
+    check('旧版の武器8本と装備を保って第8話2戦目を再開でき、伝説の2技を選び直せる', true);
     check('画面のエラーが無い', !errors.length, errors.slice(0, 2).join(' / '));
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `\n${failed}件 NG` : '\nすべてOK'); process.exit(failed ? 1 : 0);

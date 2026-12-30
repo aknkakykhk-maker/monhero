@@ -7,8 +7,9 @@
 'use strict';
 const { spawn } = require('child_process'), fs = require('fs'), os = require('os'), path = require('path');
 const STATES = require('./lib/beat-quest-teach-states.json'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bq-teach-'));
-// 第7話だけ成績60%: 85%だと、クリティカルの運で、大技の来る4ラウンド目より前にボスを倒す事がある(7回に3回)。その時は「受け止める用意ができました」の番が来ない
-const RUNS = [['Mocchi', 2, '390x844', '--low'], ['Tiger', 3, '844x390', '--both'], ['Tiger', 3, '320x568'], ['Mocchi', 4, '390x844'], ['Mocchi', 6, '320x568'], ['Mocchi', 7, '390x844', '--fast', '--brace', '--rate', '0.6'], ['Mocchi', 7, '320x568', '--fast', '--brace', '--rate', '0.6'] /* 縦の短い画面: 戦場が低くても、大技の予告を消さない */];
+// 第7話だけ成績70%(2026-12-30 までは60%。毎ラウンドに戻るガッツが25 → 5になり、いつも1つ目の技だけを出すこの通しでは、60%だとボスに負けて話を終えられない。ふつうに技を選べば60%でも勝てる): 85%だと、クリティカルの運で、大技の来る4ラウンド目より前にボスを倒す事がある(7回に3回)。その時は「受け止める用意ができました」の番が来ない。
+//   70%でも運が悪いと負けるので(6回に1回)、戦いの運の種を決め、味方の番のたびにライフを戻す(2026-12-30。遅い台では操作の順がずれて、種だけではそろわなかった)。見る事は変えていない
+const RUNS = [['Mocchi', 2, '390x844', '--low'], ['Tiger', 3, '844x390', '--both'], ['Tiger', 3, '320x568'], ['Mocchi', 4, '390x844'], ['Mocchi', 6, '320x568'], ['Mocchi', 7, '390x844', '--fast', '--brace', '--rate', '0.7', '--seed', '11', '--sturdy'], ['Mocchi', 7, '320x568', '--fast', '--brace', '--rate', '0.7', '--seed', '11', '--sturdy'] /* 縦の短い画面: 戦場が低くても、大技の予告を消さない */];
 Promise.all(RUNS.map(([p, ep, z, ...more]) => new Promise((done) => {
   const key = `${p}-${ep - 1}`, f = path.join(dir, `${key}.json`); fs.writeFileSync(f, JSON.stringify(STATES[key]));
   const c = spawn(process.execPath, [path.join(__dirname, 'beat-quest-ep1-flow-check.js'), '--pick', p, '--ep', String(ep), '--state', f, '--size', z, ...(more.includes('--rate') ? [] : ['--rate', '0.85']), ...more]); let t = '';

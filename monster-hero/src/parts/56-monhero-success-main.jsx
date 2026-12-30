@@ -913,6 +913,11 @@ function MsxPlay({ owned, run, setRun, onPause, onFarm = null, onQuit, callNameO
   const v = useMemo(() => SUC.peek(s), [s]);
   const ev = useMemo(() => SUC.evaluate(s), [s]);
   const [sub, setSub] = useState('main');
+  // 修行の条件から能力へ寄り道する間だけ、表示中の技・枠・行き先を手元に残す。保存データには足さない。
+  const [questReturn, setQuestReturn] = useState(null);
+  const [conditionFocus, setConditionFocus] = useState(null);
+  const raiseFromQuest = (focus, view) => { setQuestReturn(view); setConditionFocus(focus); setSub('stats'); };
+  const leaveStats = () => { setSub(conditionFocus ? 'shugyo' : 'main'); setConditionFocus(null); };
   const [partyOpen, setPartyOpen] = useState(false); // 編成の列を押すと、7体の一覧の窓(r1119-069 育-136ほか)
   const [tevAt, setTevAt] = useState({ k: '', i: 0 }); // 編成の子のイベントの拍の位置(56-monsuc-tevent.jsx・6つの拍。-1 = 飛ばして結果だけ)。保存しない
   const [askLeave, setAskLeave] = useState(false); // 能力の画面で、決定していない振り分けがあるまま戻るとき(r1115-202 L8)
@@ -943,12 +948,14 @@ function MsxPlay({ owned, run, setRun, onPause, onFarm = null, onQuit, callNameO
   const [careSel, setCareSel] = useState('rest'); // 休む・遊ぶ・通院を選ぶ画面で選んでいる行動(Issue #6807 UI-2)
   // 期末の大会・最後の大会の当日(2026-11-14 社長「参考資料どおりに」・参考 te-30〜34): 芯が battle を立てても、すぐ組み合わせ表へは行かない。
   //   ① 当日のメイン(ボタンは「能力」と「大会(本番)」だけ)→ ② 受付に1つだけ → ③ 参加の確認 →「はい」で ④ 紋章の入り → ⑤ 表(MsxR3Battle)
-  //   「はい」を押した大会だけ preAt に持つ(保存しない。読み直したら当日のメインからもう一度)。やり直し・デビュー戦の再挑戦・勝ち負けのあとは挟まない
+  //   自主大会・デビュー戦の再挑戦も当日の持ち物を開ける。申し込みは済んでいるので受付・確認を重ねず、そのまま試合へ。
+  //   「はい」または出場を押した大会だけ preAt に持つ(保存しない)。砂時計のやり直し・勝ち負けのあとは挟まない。
   const [preAt, setPreAt] = useState(null);
   const [preDesk, setPreDesk] = useState(false);
-  const preB = run.phase === 'battle' && s.battle && s.battle.kind !== 'cup' ? s.battle : null;
-  const preKey = preB ? `${s.turn}|${preB.kind}|${preB.round || 0}` : null;
-  const preOn = !!(preB && typeof MsxR3PreDesk === 'function' && !preB.retry && !preB.again && !(run.out && run.out.r3) && !run.showPend && !msxLostOf(run) && !run.r3skip && preAt !== preKey);
+  const preB = run.phase === 'battle' && s.battle ? s.battle : null;
+  const preDirect = !!(preB && (preB.kind === 'cup' || preB.retry));
+  const preKey = preB ? `${s.turn}|${preB.kind}|${preB.round || 0}|${preB.id || ''}|${preB.retry || 0}` : null;
+  const preOn = !!(preB && typeof MsxR3PreDesk === 'function' && !preB.again && !(run.out && run.out.r3) && !run.showPend && !msxLostOf(run) && !run.r3skip && preAt !== preKey);
   const [, setScriptTick] = useState(0);
   // 台本(共通 + 助手の分)を読む。読み終わったら描き直して台詞を出す
   useEffect(() => { let alive = true; msxScriptLoad(s.aid).then(() => { if (alive) setScriptTick((n) => n + 1); }); return () => { alive = false; }; }, [s.aid]);
@@ -1064,8 +1071,9 @@ function MsxPlay({ owned, run, setRun, onPause, onFarm = null, onQuit, callNameO
   // 期末の大会の受付と参加の確認(②③)。「はい」で表の画面(MsxR3Battle)へ
   if (preOn && preDesk) return <MsxR3PreDesk run={run} v={v} ev={ev} onBack={() => setPreDesk(false)} onGo={() => { setPreDesk(false); setPreAt(preKey); }}/>;
   if (r3) return <MsxR3 owned={owned} kind={r3} run={run} setRun={setRun} v={v} ev={ev} ctx={ctx} bondLv={bondLv} debug={debug}
-    onBack={() => setSub('main')} onPause={onPause} onQuit={onQuit}
-    onActed={(next) => { setSub('main'); afterAct(next); }}/>;
+    onBack={() => { setQuestReturn(null); setSub('main'); }} onPause={onPause} onQuit={onQuit}
+    questReturn={questReturn} onRaiseCondition={raiseFromQuest}
+    onActed={(next) => { setQuestReturn(null); setSub('main'); afterAct(next); }}/>;
   const bandProps = {};
 
   // ---- 結果 ----
@@ -1154,7 +1162,7 @@ function MsxPlay({ owned, run, setRun, onPause, onFarm = null, onQuit, callNameO
   // ---- 覚醒・超覚醒(56-monsuc-awake.jsx の演出)。終わったら、ターンのはじめならメインへ・ターンの終わりなら閉じる ----
   else if (phase === 'awake' && run.out && run.out.fire && typeof MsxAwakeShow === 'function') {
     const f = run.out.fire; const then = run.out.then;
-    const done = () => { if (typeof msxSeenMark === 'function') msxSeenMark(f.kind === 2 ? 'aw.super' : 'aw.awake'); const next = pushLog({ ...run, out: null }, f.kind === 2 ? '超覚醒した!' : '覚醒した!'); const rest = Array.isArray(run.out.rest) ? run.out.rest : []; if (rest.length) setRun({ ...next, phase: 'awake', out: { fire: rest[0], rest: rest.slice(1), then } }); else if (then === 'item') setRun({ ...next, phase: 'main' }); else if (then === 'end') endTurnFlow({ ...next, phase: 'main' }); else toMain(next); };
+    const done = () => { if (typeof msxSeenMark === 'function') msxSeenMark(f.kind === 2 ? 'aw.super' : 'aw.awake'); const next = pushLog({ ...run, out: null }, f.kind === 2 ? '超覚醒した!' : '覚醒した!'); const rest = Array.isArray(run.out.rest) ? run.out.rest : []; if (rest.length) setRun({ ...next, phase: 'awake', out: { fire: rest[0], rest: rest.slice(1), then } }); else if (then === 'item') setRun({ ...next, phase: next.s.battle ? 'battle' : 'main' }); else if (then === 'end') endTurnFlow({ ...next, phase: 'main' }); else toMain(next); };
     // 超覚醒の実で 覚醒 → 超覚醒 と続くとき、1つ目の演出の数字はあとの分を引いて見せる(能力はもう両方ぶん上がっている)
     const later = Array.isArray(run.out.rest) ? run.out.rest : [];
     const showRun = later.length ? { ...run, s: { ...s, stats: Object.fromEntries(Object.entries(s.stats).map(([k, x]) => [k, x - later.reduce((a, r) => a + ((r.ups && r.ups[k]) || 0), 0)])) } } : run;
@@ -1433,9 +1441,9 @@ function MsxPlay({ owned, run, setRun, onPause, onFarm = null, onQuit, callNameO
       {partyOpen ? <MsxPartySheet s={s} tagAt={tagAt} onClose={() => setPartyOpen(false)}/> : null}
       <MsxStRow who={s} stats={s.stats}/>
       {preOn ? (
-        <div className="v-act v-act-pre" style={{ gridTemplateColumns: '1fr 1.5fr' }} data-msx-pre-main>
-          <button type="button" className="v-p" onClick={() => setSub('stats')}><div className="e">📊</div>能力{s.pts ? <small className="pt" data-msx-pts>能力P <b>{s.pts}</b></small> : <small>技・型・編成</small>}</button>
-          <button type="button" className="v-p main hb" onClick={() => setPreDesk(true)} data-msx-r3-precup><span className="hbt">本番</span>🏆 大会<small>{preName}</small></button>
+        <div className="v-act v-act-pre" style={{ gridTemplateColumns: preDirect ? '1fr' : '1fr 1.5fr' }} data-msx-pre-main>
+          {!preDirect ? <button type="button" className="v-p" onClick={() => setSub('stats')}><div className="e">📊</div>能力{s.pts ? <small className="pt" data-msx-pts>能力P <b>{s.pts}</b></small> : <small>技・型・編成</small>}</button> : null}
+          <button type="button" className="v-p main hb" onClick={() => preDirect ? setPreAt(preKey) : setPreDesk(true)} data-msx-r3-precup><span className="hbt">本番</span>🏆 大会<small>{preName}</small></button>
         </div>
       ) : can.includes('retry') ? (
         <div className="v-act" style={{ gridTemplateColumns: '1fr' }}><button type="button" className="v-p main" onClick={() => doAct({ kind: 'retry' })}>🏆 デビュー戦に再挑戦<small>勝つまでトレーニングはできない(負けるたび相手が少し弱くなる)</small></button></div>
@@ -1460,7 +1468,7 @@ function MsxPlay({ owned, run, setRun, onPause, onFarm = null, onQuit, callNameO
     </>);
     foot = <div className="v-ft">{/* 中断は左上の1つ(2026-11-19 r1119-013 ⑥ Q-4-5・M-7。下の帯にも同じ中断があった) */}<button type="button" onClick={() => setSheet('log')} data-ki="log">{msxIk('log', '📖')} 記録</button><button type="button" onClick={() => setSheet('menu')} data-ki="menu">{msxIk('menu', '☰')} メニュー</button></div>;
     if (sub === 'bag') body = <MsxBag owned={owned} run={run} setRun={setRun} v={v} ev={ev} onClose={() => setSub('main')}/>;
-    if (sub === 'stats') body = <MsxStats run={run} setRun={setRun} v={v} ev={ev} onClose={() => setSub('main')} onOpenTech={(id) => { setDetailTech(id); setDetail(true); }}/>;
+    if (sub === 'stats') body = <MsxStats run={run} setRun={setRun} v={v} ev={ev} focus={conditionFocus} onClose={leaveStats} onOpenTech={(id) => { setDetailTech(id); setDetail(true); }}/>;
     // 持ち物・能力を開いている間は、左上が「← 戻る」(パネルを閉じる)。下の帯は出さず、中身を下まで使う(2026-11-19 r1119-013 ⑥ M-2・M-3・M-7)。
     //   前は左上の「← 中断」が押せるままで、パネルを閉じるつもりで押すと確認なしに育成から出た。下にも「← 戻る」があり出口が2つだった
     if (sub === 'bag' || sub === 'stats') { foot = null; subPanel = true; }
@@ -1471,13 +1479,13 @@ function MsxPlay({ owned, run, setRun, onPause, onFarm = null, onQuit, callNameO
       {/* 詳しく・記録・メニューの窓を開いている間も、左上は「← 戻る」(その窓を閉じる)。中断は確認なしに抜けるので、窓の上からは押させない(M-2) */}
       {(detail || sheet) && !subPanel ? <MsxHd back="戻る" onBack={() => (detail ? setDetail(false) : setSheet(null))} sub={`${msxAidName(s.aid)}編`}/>
         : (sub === 'train' || sub === 'care') && phase === 'main' && !run.out ? <MsxHd back="戻る" onBack={() => { setSub('main'); setSel(null); }} sub={sub === 'train' ? 'トレーニング' : '休む・遊ぶ'}/>
-        : subPanel ? <MsxHd back="戻る" onBack={() => (sub === 'stats' && msxPtDraftN > 0 ? setAskLeave(true) : setSub('main'))} sub={sub === 'bag' ? '持ち物' : '能力'}/>
+        : subPanel ? <MsxHd back="戻る" onBack={() => (sub === 'stats' && msxPtDraftN > 0 ? setAskLeave(true) : sub === 'stats' ? leaveStats() : setSub('main'))} sub={sub === 'bag' ? '持ち物' : '能力'}/>
         : <MsxHd back="中断" onBack={onPause} sub={`${msxAidName(s.aid)}編`}/>}
       <div className="v-body">{body}</div>
       {foot}
       {askLeave ? <div className="msx-ov msx-fade" data-msx-leave-ask><div className="msx-sheet">
         <div style={{ fontSize: 13, fontWeight: 900, lineHeight: 1.6 }}>決定していない振り分けがあります。戻ると、その分は消えます(能力ポイントは減りません)</div>
-        <button type="button" className="msx-btn go" onClick={() => { setAskLeave(false); msxPtDraftN = 0; setSub('main'); }} data-msx-leave-yes>戻る(振り分けを消す)</button>
+        <button type="button" className="msx-btn go" onClick={() => { setAskLeave(false); msxPtDraftN = 0; leaveStats(); }} data-msx-leave-yes>戻る(振り分けを消す)</button>
         <button type="button" className="msx-btn sub" onClick={() => setAskLeave(false)}>続けて振る</button></div></div> : null}
       {detail && typeof MsxMonDetail === 'function' ? (() => {
         const pk = typeof SUC.peakInfo === 'function' ? SUC.peakInfo(s) : null;
@@ -1552,7 +1560,7 @@ function MsxBag({ owned = {}, run, setRun, v, ev, onClose }) {
     setRun({ ...run, s: r.state, log });
   };
   const blocked = t && !t.carry && typeof SUC.itemUsable === 'function' && !SUC.itemUsable(s, t.id); // 覚醒の実の期の条件・覚醒ずみ
-  const whyNot = blocked ? SUC.ITEMS && SUC.ITEMS[t.id] && SUC.ITEMS[t.id].fruit ? 'この日はトレーニングできないので使えない' : s.yosu && s.yosu.utsu && SUC.ITEMS && SUC.ITEMS[t.id] && (SUC.ITEMS[t.id].ama || SUC.ITEMS[t.id].fear) ? '「どんより」の間は使えない' : 'いまは使えない' : null; // 使えない理由(下のボタンと、選んだ物の札の両方に出す。縦320ではボタンが画面の下に隠れる)
+  const whyNot = blocked ? SUC.ITEMS && SUC.ITEMS[t.id] && SUC.ITEMS[t.id].fruit ? 'この日はトレーニングできないので使えない' : SUC.ITEMS && SUC.ITEMS[t.id] && Number.isInteger(SUC.ITEMS[t.id].elixir) ? 'この日は修行できないので使えない' : s.yosu && s.yosu.utsu && SUC.ITEMS && SUC.ITEMS[t.id] && (SUC.ITEMS[t.id].ama || SUC.ITEMS[t.id].fear) ? '「どんより」の間は使えない' : 'いまは使えない' : null; // 使えない理由(下のボタンと、選んだ物の札の両方に出す。縦320ではボタンが画面の下に隠れる)
   const ifxOn = ifx && typeof MsxItemUseFx === 'function';
   return (<>
     {ifxOn ? <MsxBand key={`ifx-${ifx.id}`} s={s} v={v} ev={ev} hpFrom={ifx.s0.hp} stFrom={ifx.s0.stress}/> : <MsxBand s={s} v={v} ev={ev}/>}
@@ -1560,7 +1568,7 @@ function MsxBag({ owned = {}, run, setRun, v, ev, onClose }) {
       {ifxOn ? <MsxItemUseFx key={ifx.id} run={run} fx={ifx} onDone={() => setIfx(null)}/> : null}
       <div className="v-bagw">
         {/* 見出しの「持ち物」は上の帯(戻るの横)にあるので、ここは決まりの1行だけ(育-109)。選んだ物の個数は下の札の ×N だけ */}
-        <div className="t"><small>使えるのは 1ターンに1個まで・使ってもターンは進まない</small></div>{/* 閉じるは左上の「← 戻る」1つ(M-7) */}
+        <div className="t"><small>育成の日・大会の日に各1個まで。使ってもターンは進まない</small></div>{/* 閉じるは左上の「← 戻る」1つ(M-7) */}
         <div className="v-bgrid">
           {bagList.map((x) => <button type="button" key={x.id} className={pick === x.id ? 'sel' : ''} onClick={() => setPick(x.id)}><span className="e" style={{ fontSize: 22 }}>{msxItemIco(x)}</span><i>×{x.n}</i><small style={JA_LABEL_STYLE}>{msxItemNameNode(x.name.replace('ガロエ印の', ''))}</small></button>)}
           {carryList.map((x) => <button type="button" key={`c-${x.id}`} className={`no${pick === x.id ? ' sel' : ''}`} onClick={() => setPick(x.id)}><span className="e" style={{ fontSize: 22 }}>{msxItemIco(x)}</span><small style={JA_LABEL_STYLE}>{msxItemNameNode(x.name.replace('ガロエ印の', ''))}</small></button>)}
@@ -1615,13 +1623,13 @@ function MsxPtTabs({ tab, setTab }) {
     </div>
   );
 }
-function MsxMasteryRows({ SUC, s, ws, techs, addOf, plus, minus }) {
+function MsxMasteryRows({ SUC, s, ws, techs, addOf, plus, minus, focusId = null }) {
   const M = SUC.MASTERY || { max: 100, boost: { pow: 0.10, hit: 0.05 } }; const cost = (SUC.PTS && SUC.PTS.mastery) || 10;
   const pc = (m, k) => `${(m / M.max * M.boost[k] * 100).toFixed(1)}%`;
   return (<>
     <div className="msx-note">{cost}点で熟練 +1(0〜{M.max})。熟練が {M.max} で、技の威力 +{M.boost.pow * 100}%・命中 +{M.boost.hit * 100}%。仮に振って「決定」で確定する</div>
     {techs.length ? techs.map((t) => { const k = `m:${t.id}`; const n = addOf(k); const m0 = Math.round(Number((s.mastery || {})[t.id]) || 0); const m1 = Math.round(Number((ws.mastery || {})[t.id]) || 0); return (
-      <div key={t.id} className="msx-ab-row" data-msx-pts-mrow={t.id}><span className="n">{t.kind === 'wise' ? '📖' : '🏋️'} {t.name}<small className="sub" style={{ display: 'block', fontSize: 10, color: '#94a3b8' }}>威力 +{pc(m1, 'pow')}・命中 +{pc(m1, 'hit')}{n ? `(いまは +${pc(m0, 'pow')}・+${pc(m0, 'hit')})` : ''}</small></span>
+      <div key={t.id} className="msx-ab-row" data-msx-pts-mrow={t.id} data-msx-condition-focus={focusId === t.id ? true : undefined}><span className="n">{t.kind === 'wise' ? '📖' : '🏋️'} {t.name}<small className="sub" style={{ display: 'block', fontSize: 10, color: '#94a3b8' }}>威力 +{pc(m1, 'pow')}・命中 +{pc(m1, 'hit')}{n ? `(いまは +${pc(m0, 'pow')}・+${pc(m0, 'hit')})` : ''}</small></span>
         <span style={{ fontSize: 12, fontWeight: 900, whiteSpace: 'nowrap' }}>{n ? <>{m0} → <b style={{ width: 'auto', color: '#fde047' }}>{m1}</b> <small style={{ color: '#fde047', fontSize: 11 }}>(+{n})</small></> : <b style={{ width: 'auto' }}>{m0}</b>}</span>
         <MsxPtBtn className="chip sym minus pt44" disabled={!n} onPress={() => minus(k)} aria-label={`${t.name}の熟練を戻す`}/>
         <MsxPtBtn className="chip on sym plus pt44" disabled={ws.pts < cost || m1 >= M.max} onPress={() => plus(k)} aria-label={`${t.name}の熟練を上げる`}/>
@@ -1631,7 +1639,7 @@ function MsxMasteryRows({ SUC, s, ws, techs, addOf, plus, minus }) {
 
 // ---- 能力(能力ポイントを振る・忠誠と方針・編成の親密度) ----
 let msxPtDraftN = 0; // 能力の画面の、決定していない振り分けの数(戻るときに聞くため。画面の外から見る)
-function MsxStats({ run, setRun, v, ev, onClose, onOpenTech = null }) {
+function MsxStats({ run, setRun, v, ev, onClose, onOpenTech = null, focus = null }) {
   // 育成中の「能力」: いじる物・育成中だけの物(能力ポイント・技・型・忠誠度と方針・編成の親密度)。能力の棒や図鑑は「くわしく」へ(2026-11-14 社長「役割で分ける」)
   const { SUC } = msxSuc;
   const s = run.s;
@@ -1645,7 +1653,25 @@ function MsxStats({ run, setRun, v, ev, onClose, onOpenTech = null }) {
   const [unit, setUnit] = useMsxPtUnit();
   const [unitM, setUnitM] = useMsxPtUnit(true); // 技の熟練のタブ(10点で +1)
   const mCost = (SUC.PTS && SUC.PTS.mastery) || 10;
-  const [ptTab, setPtTab] = useState('stat'); // 「能力」「技の熟練」(r1115-198)
+  const [ptTab, setPtTab] = useState(focus && focus.kind === 'mastery' ? 'mastery' : 'stat'); // 「能力」「技の熟練」(r1115-198)
+  const abilityScroll = useRef(null);
+  useEffect(() => {
+    if (!focus || ptTab !== focus.kind) return;
+    const frame = requestAnimationFrame(() => {
+      const panel = abilityScroll.current;
+      const row = panel && panel.querySelector('[data-msx-condition-focus]');
+      if (!row) return;
+      // 縦は能力の中、横では外の v-body がスクロールを受け持つ。同じ行を実際に画面内へ入れる。
+      const outer = panel.closest('.v-body');
+      for (const sc of [panel, outer]) {
+        if (!sc || sc.scrollHeight <= sc.clientHeight + 1) continue;
+        const a = sc.getBoundingClientRect(); const b = row.getBoundingClientRect();
+        const top = Math.max(0, a.top); const bottom = Math.min(window.innerHeight, a.bottom);
+        if (b.top < top || b.bottom > bottom) sc.scrollTop += b.top - top - Math.max(0, (bottom - top - b.height) / 2);
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focus, ptTab]);
   const draftRef = useRef(draft); draftRef.current = draft;
   msxPtDraftN = draft.length; useEffect(() => () => { msxPtDraftN = 0; }, []);
   const setDraftNow = (list) => { draftRef.current = list; setDraft(list); };
@@ -1684,7 +1710,7 @@ function MsxStats({ run, setRun, v, ev, onClose, onOpenTech = null }) {
   const peakSpan = Number.isInteger(pk.from) ? (() => { const a = SUC.periodOf(pk.from).name; const b = SUC.periodOf(pk.to).name; return a === b ? a : `${a}〜${b}`; })() : '';
   return (<>
     <MsxBand s={s} v={v} ev={ev}/>
-    <div className="msx-scroll" data-msx-ability>
+    <div className="msx-scroll" ref={abilityScroll} data-msx-ability>
       <div className="v-card pk" data-msx-pts>
         <div className="msx-row" style={{ justifyContent: 'space-between' }}><b className="h2" data-ki="stats">{msxIk('stats', '📊')} 能力ポイント</b></div>
         <div className="msx-row" style={{ justifyContent: 'space-around', margin: '6px 0' }}>
@@ -1694,12 +1720,12 @@ function MsxStats({ run, setRun, v, ev, onClose, onOpenTech = null }) {
         <MsxPtTabs tab={ptTab} setTab={setPtTab}/>
         <MsxPtUnits unit={ptTab === 'mastery' ? unitM : unit} setUnit={(x) => { if (ptTab === 'mastery') setUnitM(x); else setUnit(x); setPtWarn(''); }} mastery={ptTab === 'mastery'}/>
         {ptWarn ? <div className="msx-note" style={{ color: '#fbbf24' }} data-msx-pt-warn>{ptWarn}</div> : null}
-        {ptTab === 'mastery' ? <MsxMasteryRows SUC={SUC} s={s} ws={ws} techs={techs} addOf={addOf} plus={plus} minus={minus}/> : <>
+        {ptTab === 'mastery' ? <MsxMasteryRows SUC={SUC} s={s} ws={ws} techs={techs} addOf={addOf} plus={plus} minus={minus} focusId={focus && focus.kind === 'mastery' ? focus.id : null}/> : <>
         <div className="msx-row msx-pt-bulk" style={{ gap: 6, marginBottom: 6 }}><span style={{ fontSize: 10, color: '#cbd5e1', alignSelf: 'center' }}>まとめて</span><button type="button" className="chip msx-ptact" disabled={!ws.pts} onClick={autoTop}>全部 {MSX_STAT_NAME[(ev.top || [])[0]] || 'ちから'}</button><button type="button" className="chip msx-ptact" disabled={!ws.pts} onClick={auto}>おまかせで振る</button><button type="button" className="chip msx-ptact" disabled={!ws.pts} onClick={autoBal}>バランス</button></div>
         {/* 説明は短く1か所に。行ごとの「1点で +1」は2点のときだけ出す(2026-11-20 r1119-033 育-114・育-116: 同じ説明が7回・2行に詰め込まれていた) */}
         <div className="msx-note msx-kp">1点で能力 +1{lineOf ? `(${lineOf}を超えた能力は 2点で +1)` : ''}。＋で仮に振って、「決定」で確定する</div>
         {MSX_STATS.map((k) => { const n = addOf(k); const cost = SUC.ptsCost(ws, k); const over = lineOf != null && ws.stats[k] >= lineOf; return (
-          <div key={k} className="msx-ab-row" data-msx-pts-row={k}><span className="n" data-ki={k}>{msxIk(k, MSX_STAT_ICON[k], 'stat')} {MSX_STAT_NAME[k]}{over ? <small className="sub" style={{ display: 'block', fontSize: 10, color: '#fbbf24' }}>2点で +1</small> : null}</span>
+          <div key={k} className="msx-ab-row" data-msx-pts-row={k} data-msx-condition-focus={focus && focus.kind === 'stat' && focus.id === k ? true : undefined}><span className="n" data-ki={k}>{msxIk(k, MSX_STAT_ICON[k], 'stat')} {MSX_STAT_NAME[k]}{over ? <small className="sub" style={{ display: 'block', fontSize: 10, color: '#fbbf24' }}>2点で +1</small> : null}</span>
             {/* 上限はメインの能力の札と同じ「/999」の形で出す(育-246) */}
             <span style={{ fontSize: 12, fontWeight: 900, whiteSpace: 'nowrap' }}>{n ? <>{s.stats[k]} → <b style={{ width: 'auto', color: '#fde047' }}>{ws.stats[k]}</b> <small style={{ color: '#fde047', fontSize: 11 }}>(+{n})</small></> : <b style={{ width: 'auto' }}>{s.stats[k]}</b>}<small data-msx-cap={k} style={{ fontSize: 10, color: capK(k) > 999 ? '#f0abfc' : '#94a3b8', marginLeft: 1 }}>/{capK(k).toLocaleString()}</small></span>
             <MsxPtBtn className="chip sym minus pt44" disabled={!n} onPress={() => minus(k)} aria-label={`${MSX_STAT_NAME[k]}を戻す`}/>

@@ -905,7 +905,10 @@ const beatQuestTurnDone = async (result, quest) => {
 };
 // 1手を打ったあとの決着(技・ためるの共通)。遠征が終わっていなければ戦いの状態だけ、終わったら経験値・今週の記録を返す
 // 戦いの後の更新。勝った物語・修行では、新しい武器とかけらも同じ更新に足す(39-beat-quest-farm.jsx)
-const beatQuestTurnResolve = (s, battle) => battle.run && battle.run.lap ? beatQuestLapResolve(s, battle) : beatQuestFarmLoot(s, beatQuestTurnResolveBase(s, battle));
+const beatQuestTurnResolve = (s, battle) => {
+  if (typeof beatQuestFoeRemember === 'function') beatQuestFoeRemember(s.battle, battle); // 表示用。保存・勝敗・報酬は下の従来の処理だけ
+  return battle.run && battle.run.lap ? beatQuestLapResolve(s, battle) : beatQuestFarmLoot(s, beatQuestTurnResolveBase(s, battle));
+};
 const beatQuestTurnResolveBase = (s, battle) => {
     if (!battle.over || (battle.run && !battle.run.ended)) return { battle };
     // 遠征が終わった(ボスを倒した・倒れた)。経験値は遠征の合計、ランキングの物差しはボスへのダメージだけ
@@ -1309,8 +1312,9 @@ const beatQuestStoryOpenNo = (p, no) => no === 1 || p.cleared.includes(no - 1);
 //   始まり = 題の札(第1話は届いたソフトから)+始まり+宝箱・宿屋・寄り道・仲間の話+ボスの前 / 終わり = 終わり(第10話は章末まで)
 //   replayId … 最後まで見たら回想を開く id(終わりだけ)。noEnding … 終わりの札を出さない(遊びの途中で流すので)
 const beatQuestLiveStoryOf = (id) => {
-  const m = /^bq_ch(\d+)_ep(\d+)_(start|end|end1|end2|read|pre|post|prologue|gift|mid|plaza)$/.exec(String(id || ''));
+  const m = /^bq_ch(\d+)_ep(\d+)_(start|end|end1|end2|read|pre|post|prologue|gift|mid|plaza|parcel)$/.exec(String(id || ''));
   if (m?.[3] === 'prologue' && (typeof beatQuestPrologueNo !== 'function' || !beatQuestPrologueNo(id))) return null;
+  if (m?.[3] === 'parcel' && id !== 'bq_ch1_ep1_parcel') return null;
   if (m?.[3] === 'plaza' && id !== 'bq_ch1_ep2_plaza') return null;
   const at = m ? beatQuestStoryChapterAt(Number(m[1])) : null; if (!at) return null;
   const no = at.base + Number(m[2]), ep = beatQuestStoryEpisode(no); if (!ep || ep.no !== Number(m[2])) return null;
@@ -1340,6 +1344,18 @@ const beatQuestLiveStoryOf = (id) => {
       const before = full.slice(0, cut + 1); const last = (k) => { for (let i = before.length - 1; i >= 0; i--) if (before[i] && before[i][k]) return before[i][k]; return ''; };
       const bg = script[0].bg || last('bg'), bgm = script[0].bgm || last('bgm');
       script = [{ ...script[0], ...(bg ? { bg } : {}), ...(bgm ? { bgm } : {}) }, ...script.slice(1)];
+    }
+  }
+  // 小包と題字は0章より前、第1話の札は旅の後。同じ正本の行を切り分ける。
+  if (no === 1 && (m[2] === 'parcel' || m[2] === 'pre')) {
+    const splitAt = full.findIndex(l => l.bandBig && l.frame === 'game');
+    if (splitAt < 1) return null;
+    if (m[2] === 'parcel') script = full.slice(0, splitAt);
+    else {
+      script = script.slice(splitAt);
+      // 題字の行に指定されていた音楽を、別の窓で開く第1話の札に引き継ぐ。
+      const previousMusic = full.slice(0, splitAt).reduce((v, l) => l.bgm || v, '');
+      if (script.length && !script[0].bgm && previousMusic) script = [{ ...script[0], bgm: previousMusic }, ...script.slice(1)];
     }
   }
   // 物語の題札は章内の番号。見出しには地図・周回と同じ通算の話数も添える。
@@ -1408,9 +1424,9 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
   if (cont && rec.at === 'run' && await beatQuestResumeGo(rec)) return true;
   // 敵の並びの種は、お話の前に決める。お話を読んでいる間に、1戦目の当たりの音を先に取り寄せる(r1226-220。戦いを開いてからだと、4G の最初の1手に間に合わない)
   const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
-  const early = () => { try { beatQuestCutSeLoad(['foe', 'first']); const s = BEAT_QUEST_STORE.get(), at = beatQuestStoryAt(no); if (s.starter && beatQuestPolishOn() && beatQuestFxKit()) beatQuestFxSeLoad(beatQuestRunStart({ party: beatQuestFieldParty(s.party, s.starter), boss, tier, seed, equip: beatQuestEquipOf(s, true), progression: true, ch: at ? at.ch.chapter : 1 })); } catch (_) { /* 先に読めないだけ。戦いを開いた時に読む */ } };
+  const early = () => { try { if (typeof beatQuestEncounterWarm === 'function') beatQuestEncounterWarm(firstFoe(false)); beatQuestCutSeLoad(['foe', 'first']); const s = BEAT_QUEST_STORE.get(), at = beatQuestStoryAt(no); if (s.starter && beatQuestPolishOn() && beatQuestFxKit()) beatQuestFxSeLoad(beatQuestRunStart({ party: beatQuestFieldParty(s.party, s.starter), boss, tier, seed, equip: beatQuestEquipOf(s, true), progression: true, ch: at ? at.ch.chapter : 1 })); } catch (_) { /* 先に読めないだけ。戦いを開いた時に読む */ } };
   // 切り替えの演出が、始まる前に最初の敵を知るため
-  const firstFoe = (direct) => { const s = BEAT_QUEST_STORE.get(), plan = beatQuestRunPlan({ party: beatQuestFieldParty(s.party, s.starter), boss, seed }); const foe = plan[direct ? plan.length - 1 : 0]; return foe ? { ...foe, cutStory: no } : null; };
+  const firstFoe = (direct) => { const s = BEAT_QUEST_STORE.get(), plan = beatQuestRunPlan({ party: beatQuestFieldParty(s.party, s.starter), boss, seed }); const foe = plan[direct ? plan.length - 1 : 0]; return foe ? { ...foe, cutStory: no, cutStep:0, cutRetry:!!(direct || previous || skip || cont || p.cleared.includes(no) || p.started.includes(no)) } : null; };
   const go = (direct = false) => beatQuestCut({ foe: firstFoe(direct), first: no === 1 && !direct && !p.cleared.includes(1) }, () => BEAT_QUEST_STORE.update((s) => {
     if (previous) {
       if (s.battle !== previous || !previous.over || !previous.run?.ended || previous.run.story !== no) return null;
@@ -1436,12 +1452,12 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
   //   仲間の加入が残っていない記録なら、先に加入を保存してから
   if (previous) { const due = starter ? beatQuestStarterJoinFor(starter, no) : []; return starter && (!due.length || await beatQuestStarterJoinSave(due).catch(() => false)) ? go(beatQuestStoryCanSkip(p, no, BEAT_QUEST_STORE.get().starter)) : false; }
   if (skip) return beatQuestStoryCanSkip(p, no, starter) ? go(true) : false;
-  const started = () => { beatQuestCutHold(); void beatQuestStoryMark('started', no).catch(() => null).then(() => go(false)); };
+  const started = () => { beatQuestCutHold(false,true); void beatQuestStoryMark('started', no).catch(() => null).then(() => go(false)); };
   // 第1話で相棒を選んでいなければ(mh_beat_quest_open_starter_v2 が無い)、始まりの途中で選ぶ(最初の相棒 12/14)。
   //   前半(選ぶ行まで)→ 選ぶ画面 → 相棒と隊を書く → 後半 → 戦い。
   //   書けなかった時は後半と戦いへ進まず、選ぶ画面に戻す(別の隊で戦わせない・12/17 全員1から)。「やめる」で閉じれば次に第1話を始めた時にもう一度選ぶ
   if (no === 1 && !starter) {
-    const pre = beatQuestStoryIdOf(1, 'pre'); // 第0章は、第1・6・9話を初めて終えた後の回想で見せる
+    const pre = beatQuestStoryIdOf(1, 'pre'); // 小包と第0章を終え、旅の絵を見た人に、第1話の札から
     const pick = (sp) => {
       void beatQuestStarterSave(sp).catch(() => false).then((ok) => {
         if (!ok && !BEAT_QUEST_STORE.get().starter) { beatQuestStarterAsk(pick, '相棒を記録できませんでした。もう一度選んでください。'); return; }
@@ -1452,7 +1468,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
     };
     // 前半の前にオープニング(社長 12/17・相棒が決まるまで・飛ばせる・39-beat-quest-starter.jsx)
     if (cont) { beatQuestSongEarly(); beatQuestStarterAsk(pick); return true; }
-    beatQuestOpeningPlay(() => { beatQuestSongEarly(); beatQuestPlayStory(pre, () => { if (typeof BEAT_QUEST_RESUME === 'object') void BEAT_QUEST_RESUME.edit(() => ({ v: 1, at: 'pick' })); beatQuestStarterAsk(pick); }); });
+    void beatQuestOpeningRoute(() => { beatQuestSongEarly(); beatQuestPlayStory(pre, () => { if (typeof BEAT_QUEST_RESUME === 'object') void BEAT_QUEST_RESUME.edit(() => ({ v: 1, at: 'pick' })); beatQuestStarterAsk(pick); }); });
     return true;
   }
   // 第3話と第5話で物語の仲間が入る。入るときは、始まりを見たことがあってももう一度流す(仲間が入る行が始まりにある)
@@ -2067,7 +2083,7 @@ const BeatQuestTrainIntro = () => {
     beatQuestUnlockText(beatQuestNoGear() ? '準備ができたら|「修行に出る」を|押してください。' : '戦利品を選び、|「修行に出る」を|押してください。')];
   const next = () => {
     if (step < lines.length - 1) { setStep(step + 1); return; }
-    beatQuestTrainIntroSeen = true; setStep(-1);
+    beatQuestTrainIntroSeen = true; BQ_PRACTICE.unlockedTrain = true; setStep(-1);
     void storeSet(BEAT_QUEST_TRAIN_INTRO_KEY, true, false).catch(() => {});
   };
   if (step < 0) return null;
@@ -3414,21 +3430,11 @@ const BeatQuestTravelLanes = ({ colors }) => (
 //   はじめて押すまで、縁がゆっくり光る(印は遊び方の案内と同じ箱に 'mode-entry')
 const BEAT_QUEST_ENTRY_SEEN = 'mode-entry';
 const RhythmBeatHubTile = ({ onHub }) => {
-  const [choose, setChoose] = React.useState(false);
-  React.useEffect(() => {
-    if (!BEAT_QUEST_SLOTS_ON) return;
-    let alive = true;
-    // 初めて遊ぶ時は、これまでどおり入口からそのまま始める。途中の記録があればここからも替えられる。
-    void beatQuestStoryRead().then(async (story) => {
-      if (!alive || (story && !beatQuestFirstFlow(story))) return;
-      const show = !story || await beatQuestHasAdventure();
-      if (alive) setChoose(show);
-    });
-    return () => { alive = false; };
-  }, []);
+  const [title, setTitle] = React.useState(false);
   const [glow, setGlow] = React.useState(false);
   React.useEffect(() => { let alive = true; void beatQuestTutorialLoad().catch(() => null).then((v) => { if (alive) setGlow(!!v && !v.seen.includes(BEAT_QUEST_ENTRY_SEEN)); }); return () => { alive = false; }; }, []);
-  const open = () => { setGlow(false); void beatQuestTutorialMark(BEAT_QUEST_ENTRY_SEEN).catch(() => {}); onHub(); };
+  const enter = () => { setTitle(false); setGlow(false); void beatQuestTutorialMark(BEAT_QUEST_ENTRY_SEEN).catch(() => {}); onHub(); };
+  const open = () => { if (beatQuestOpeningSkip()) enter(); else setTitle(true); };
   return (
     <section data-mode-v2-group="quest" data-rhythm-mode-hub onClick={(e) => { if (e.target === e.currentTarget || e.target.closest('[data-rhythm-mode-hub-open]')) open(); }} className="mhbh-entry">
       <ViewCss>{BEAT_HUB_ENTRY_CSS}</ViewCss>
@@ -3438,7 +3444,7 @@ const RhythmBeatHubTile = ({ onHub }) => {
         <img className="kids" src="images/ui/beat-quest-title/kids.webp" alt="" draggable={false} />
         {glow ? <span className="glow" aria-hidden="true" data-rhythm-mode-hub-glow /> : null}
       </button>
-      {choose ? <BeatQuestSlotButton at="mode" onCurrent={onHub} /> : null}
+      {title ? <BeatQuestTitleMenu onEnter={enter} onBack={() => setTitle(false)} /> : null}
       {beatQuestTrialOn() ? <span className="tag" data-beat-quest-trial-badge>体験版</span> : null}
     </section>
   );
@@ -3809,8 +3815,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions 
     if (!first || q.entryRead !== 'ready' || q.tavernPending || q.reset) return;
     if (BEAT_QUEST_FIRST_LEFT.v) { BEAT_QUEST_FIRST_LEFT.v = false; onBack(); } else go('first');
   }, [first,q.entryRead,q.tavernPending,!!q.reset]);
-  // 続きがある人は、入口の上に題の画面を出す(ゲームを開くごとに1回・39-beat-quest-starter.jsx)
-  React.useEffect(() => { if (story && !first && q.entryRead === 'ready' && !q.tavernPending && !q.reset) beatQuestTitleOnce(nowEp ? `第${nowEp.no}話から` : 'クリアした話も遊べます'); }, [!!story, first, q.entryRead, q.tavernPending, !!q.reset]);
+  // 題の画面はモード選びから入る時だけ。演奏や戦いからここに戻る時は出さない。
   const hubIntro = !!(story && tut && story.cleared.includes(1) && !story.cleared.includes(3) && !tut.seen.includes('hub-open'));
   const land = beatQuestMapOf(chAt ? chAt.ch.chapter : 1).pic;
   const partyCrest = <img src="images/ui/beat-quest-hub/hub-party-crest.webp" alt="" draggable={false} />;
@@ -3821,7 +3826,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions 
   if (q.entryRead === 'failed') return <BeatQuestTavernRecoveryScreen onBack={onBack} readState="failed" />;
   if (q.reset) return <BeatQuestResetScreen onBack={onBack} reset={q.reset} />;
   if (story === undefined || first) return <div data-mh-screen data-rhythm-hub-wait className={SCREEN_SHELL_CLASS} style={{ background: '#0b0820' }} />;
-  if (statusAt !== null) return <><BeatQuestStatusScreen st={q} story={story} first={statusAt} onBack={() => setStatusAt(null)} onGear={beatQuestNoGear() || !story?.cleared.includes(1) ? null : () => { setStatusAt(null); go('gear'); }} /><ViewCss>{BEAT_QUEST_COACH_CSS + BEAT_QUEST_TRAVEL_CSS}</ViewCss><BeatQuestCoach /></>;
+  if (statusAt !== null) return <><BeatQuestStatusScreen st={q} story={story} first={statusAt} onBack={() => setStatusAt(null)} onGear={beatQuestNoGear() || !story?.cleared.includes(1) ? null : () => { setStatusAt(null); go('gear'); }} /><ViewCss>{BEAT_QUEST_COACH_CSS + BEAT_QUEST_TRAVEL_CSS}</ViewCss><BeatQuestCoach /><BeatQuestPracticeCoach /></>;
   return (
     <div data-mh-screen data-rhythm-hub data-beat-quest-wide={wide ? '1' : '0'} className={`${SCREEN_SHELL_CLASS}${wide ? ' mhbh-wide' : ''}`}>
       {typeof BeatQuestOpeningHost === 'function' ? <BeatQuestOpeningHost /> : null}
@@ -3884,6 +3889,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions 
           </button>
         </div>
       </div>
+      <BeatQuestPracticeCoach />
       {pickSlot !== null ? <BeatQuestPickSheet slot={pickSlot} party={q.party} st={q} lookOnly={hubLocked} onClose={() => setPickSlot(null)} /> : null}
       <BeatQuestLookHost />
       {hubIntro ? (
@@ -4091,7 +4097,7 @@ const BeatQuestRunResultBody = ({ st, story, firstMode, onMap, onGear }) => {
   const close = (after) => {
     const story = won && kind === 'story' && !run.replayPlan ? run.story : 0;
     // 初めて終えた時だけ、終わりのお話の後に続ける: 第0章の回想(第1・6・9話)・広場のひと休み(第2話)
-    const extra = story && run.firstClear ? (typeof beatQuestPrologueNo === 'function' && beatQuestPrologueNo(`bq_ch1_ep${story}_prologue`) ? `bq_ch1_ep${story}_prologue` : story === 2 ? 'bq_ch1_ep2_plaza' : '') : '';
+    const extra = story > 1 && run.firstClear ? (typeof beatQuestPrologueNo === 'function' && beatQuestPrologueNo(`bq_ch1_ep${story}_prologue`) ? `bq_ch1_ep${story}_prologue` : story === 2 ? 'bq_ch1_ep2_plaza' : '') : '';
     const bye = story && run.firstClear && typeof beatQuestTrialLast === 'function' && beatQuestTrialLast(story); // 体験版の最後の話(39-beat-quest-trial-bye.jsx)
     if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
     void beatQuestCut({ back: true }, () => beatQuestTurnClose().then(() => { if (story) beatQuestStoryEnding(story, extra ? () => beatQuestPlayStory(extra, null) : bye ? beatQuestTrialByeOpen : null); if (after) after(); }));
@@ -4196,7 +4202,7 @@ const BEAT_QUEST_RESULT_CSS = `
 @media(max-width:340px),(max-height:340px){.mhbq-result.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .face{grid-template-columns:28px minmax(0,1fr);gap:0 3px;padding-inline:4px}}
 /* 戦いの草原・布・紙・木を再利用。主役はこのクエストを戦った3体の元絵。 */
 .mhbq.mhbq-result{background:#3e2c1d;color:#fff2d3;--bqr-ink:#33271d;--bqr-muted:#584833;--bqr-serif:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;isolation:isolate}
-.mhbq-result .bqr-head{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;min-height:50px;padding:calc(3px + var(--mh-sa-top,0px)) max(9px,var(--mh-sa-right,0px)) 3px max(12px,var(--mh-sa-left,0px));background:#354339 url('images/ui/beat-quest-battle/battle-header.png') center/100% 100% no-repeat}
+.mhbq-result .bqr-head{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;min-height:50px;padding:3px max(9px,var(--mh-sa-right,0px)) 3px max(12px,var(--mh-sa-left,0px));background:#354339 url('images/ui/beat-quest-battle/battle-header.png') center/100% 100% no-repeat}
 .mhbq-result .bqr-orient{display:flex;align-items:center;min-width:44px;min-height:44px}
 .mhbq-result .bqr-orient button{min-width:44px;min-height:44px;border:1px solid #a28e62;border-radius:2px;background:transparent;box-shadow:none;color:#fff2d3}
 .mhbq-result .band{display:flex;flex-direction:column;gap:1px;align-items:flex-start;min-width:0}
@@ -4444,7 +4450,7 @@ const BeatQuestScreen = (props) => (
   <>
     <BeatQuestScreenMain {...props} onBack={() => { beatQuestSongQuit(); props.onBack(); }} />
     <ViewCss>{BEAT_QUEST_COACH_CSS}{BEAT_QUEST_TRAVEL_CSS}</ViewCss>
-    <BeatQuestCoach />
+    <BeatQuestCoach /><BeatQuestPracticeCoach />
     {/* 最初の相棒を選ぶ画面(第1話の始まりの途中で出す・39-beat-quest-starter.jsx) */}
     <BeatQuestStarterHost />
     {typeof BeatQuestOpeningHost === 'function' ? <BeatQuestOpeningHost /> : null}

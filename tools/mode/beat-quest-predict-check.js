@@ -82,7 +82,7 @@ const checkAlly = (st, i, t, tag) => {
   if (!!p.avg !== !!usual) ng('いつもの成績が無い時は、印を出さない', tag);
   if (p.avg) {
     const v = last(Q.beatQuestTurnApply(st, { ...perfOf(usual.rate), critForce: 0 }, t.id)).v;
-    if (p.avg.v > v || p.avg.v < v * 0.94 || p.avg.v < p.lo || p.avg.v > p.hi) ng('いつもの成績の数は、その成績で撃った結果とほぼ同じで、幅の中', `${tag}「${t.name}」${p.avg.v}/${v} ${p.lo}〜${p.hi}`);
+    if (p.avg.v > v || p.avg.v < Math.min(v * 0.94, v - 1) /* 6%が1点に満たない小さいダメージは、整数の1点の差まで(12 と 13) */ || p.avg.v < p.lo || p.avg.v > p.hi) ng('いつもの成績の数は、その成績で撃った結果とほぼ同じで、幅の中', `${tag}「${t.name}」${p.avg.v}/${v} ${p.lo}〜${p.hi}`);
   }
   if (p.avg && !(p.need === 100 && p.avg.rate === 100) && p.kill !== (p.need !== null && p.need <= p.avg.rate)) ng('「倒せる」は、いつもの成績で倒せる時だけ', tag);
   if (p.kill !== (st.foe.hp > 0 && (p.avg ? p.avg.v : p.lo) >= st.foe.hp)) ng('いつもの成績の数と、「○%以上で倒せる」が食い違わない', `${tag}「${t.name}」${p.need}% 平均${p.avg && p.avg.rate}% ${p.avg ? p.avg.v : p.lo}/${st.foe.hp}`);

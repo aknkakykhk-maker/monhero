@@ -105,13 +105,14 @@ const beatQuestRunGo = () => {
   if (beatQuestRunGoBusy || start.battle?.run?.portGift) return;
   const x = beatQuestRunScene(start); if (!x) { void beatQuestRunAdvance(); return; }
   beatQuestRunGoBusy = true;
+  if (typeof beatQuestEncounterWarm === 'function') beatQuestEncounterWarm(beatQuestCutNextFoe(BEAT_QUEST_STORE.get().battle));
   beatQuestPlayStory(x.id, () => {
     const port = beatQuestPortEpisode(x.no), wear = !!x.no && beatQuestGiftWearOn(x.no);
-    if (!wear && !port) beatQuestCutHold();
+    const restore = !port && beatQuestCutHold(wear, true);
     beatQuestSceneSeen.add(x.key);
     const gift = port ? BEAT_QUEST_STORE.update((s) => beatQuestPortGift(s, x.no)) : x.no ? beatQuestGiftWear(x.no).then((done) => done || beatQuestArmGiftTake(x.no, 'before')) : Promise.resolve();
     void gift.catch(() => false).then(() => {
-      if (wear) beatQuestCutHold();
+      if (wear && restore) restore();
       const b = BEAT_QUEST_STORE.get().battle;
       if (b && !b.run?.portGift && b.run?.story === start.battle?.run?.story && b.run?.step === start.battle?.run?.step) return beatQuestRunAdvance();
     }).finally(() => { beatQuestRunGoBusy = false; });

@@ -36,8 +36,8 @@ const BeatQuestArmDetail = ({ st, w, onClose, onGrow = null }) => {
       go={onGrow ? <ModalSheetButton kind="go" data-beat-quest-arm-detail-grow onClick={() => onGrow(w.uid)}>育てる</ModalSheetButton> : null}>
       <h4>{k ? '使える技' : '持たせると使える技'}</h4>
       <div className="ts" data-beat-quest-arm-tech-rows={users.length}>
-        {users.length ? users.map((x) => { const i = field.members.indexOf(x), T = beatQuestKitTechNow(i >= 0 ? beatQuestArmTechSet(field, equip, i) : null, beatQuestArmTech(w, x.sp)); return (
-          <div key={beatQuestMemberKey(x)} className="t"><BeatQuestFace m={x} size={40} /><div><p className="nm"><b>{T.name}</b><BeatQuestRoles list={T.roles} />{beatQuestArmBest(x.sp, w) ? <i className="fav">得意</i> : null}</p><p className="say" style={JA_WRAP_STYLE}>{jaWrap(T.say)}</p><p className="nu"><BeatQuestPower T={T} /><span>ガッツ <b>{T.guts}</b></span></p></div></div>); })
+        {users.length ? users.flatMap((x) => beatQuestArmTechs(w, x.sp).map((t) => { const i = field.members.indexOf(x), T = beatQuestKitTechNow(i >= 0 ? beatQuestArmTechSet(field, equip, i) : null, t); return (
+          <div key={beatQuestMemberKey(x) + t.id} className="t"><BeatQuestFace m={x} size={40} /><div><p className="nm"><b>{T.name}</b><BeatQuestRoles list={T.roles} />{beatQuestArmBest(x.sp, w) ? <i className="fav">得意</i> : null}</p><p className="say" style={JA_WRAP_STYLE}>{jaWrap(T.say)}</p><p className="nu"><BeatQuestPower T={T} /><span>ガッツ <b>{T.guts}</b></span></p></div></div>); }))
           : <p className="say" style={JA_WRAP_STYLE}>{jaWrap(`今の隊では持てない。${beatQuestArmLineSay(w)}`)}</p>}
       </div>
       {u ? <><h4>この武器だけの力</h4><p className="say" style={JA_WRAP_STYLE}>{jaWrap(u.say)}</p></> : null}

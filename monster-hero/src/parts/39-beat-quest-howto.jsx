@@ -67,6 +67,9 @@ const BeatQuestHowtoWindow = ({ onClose }) => {
   const [again, setAgain] = React.useState(false); // 「案内を始める」を押した。今の画面に教える物が無い事もあるので、いつ出るかを1文で返す
   React.useEffect(() => { let alive = true; void beatQuestGuideLoad().then((v) => { if (alive) setOff(!!(v && v.stop)); }); return () => { alive = false; }; }, []);
   const [tab, setTab] = React.useState(0), [id, setId] = React.useState(BEAT_QUEST_HOWTO[0][1][0].id);
+  const [practice, setPractice] = React.useState(null), [practiceHint,setPracticeHint] = React.useState('');
+  React.useEffect(() => { let live=true; void beatQuestStoryLoad().then(story=>{ if(!live)return; const s=BEAT_QUEST_STORE.get(), here=beatQuestPracticePage()&&!s.battle;setPractice({weapon:!!here&&!!beatQuestPracticeWorkshopPlans(s,story,'weapon').length,upgrade:!!here&&!!beatQuestPracticeWorkshopPlans(s,story,'upgrade').length,gear:!!here&&!!beatQuestPracticeGear(s,story),train:!!here&&beatQuestPracticeTrain(s,story),share:!!here&&!!beatQuestPracticeStatusPlans(s,story,'share').length,tech:!!here&&!!beatQuestPracticeStatusPlans(s,story,'tech').length});});return()=>{live=false;}; },[]);
+  const kind = id==='arm' ? 'weapon' : id==='forge' ? 'upgrade' : id==='loot' ? 'gear' : id==='train' ? 'train' : id==='exp' ? 'share' : id==='techs' ? 'tech' : '';
   const list = BEAT_QUEST_HOWTO[tab][1], x = list.find((v) => v.id === id) || list[0];
   return (
     <ModalSheet title="遊び方" onClose={onClose} footer={off ? <>
@@ -77,7 +80,9 @@ const BeatQuestHowtoWindow = ({ onClose }) => {
       <div className="bqhow">
         <div className="tabs" role="tablist">{BEAT_QUEST_HOWTO.map(([name, items], i) => <button key={name} type="button" role="tab" aria-selected={i === tab} data-beat-quest-howto-tab={i} onClick={() => { setTab(i); setId(items[0].id); }}>{name}</button>)}</div>
         <div className="names">{list.map((v) => <button key={v.id} type="button" aria-pressed={v.id === x.id} data-beat-quest-howto-item={v.id} onClick={() => setId(v.id)}>{v.name}</button>)}</div>
-        <div className="page" key={x.id}><BeatQuestHowtoPic x={x} /><div className="tx">{beatQuestGuideWords(x.t())}</div></div>
+        <div className="page" key={x.id}>{kind && practice?.[kind] && !off ? <div className="pw"><BeatQuestHowtoPic x={x} />{practiceHint ? <small className="try" role="status">{beatQuestGuideWords(practiceHint)}</small>
+          : <button type="button" className="try" data-bq-practice-try={kind} onClick={()=>{ if(beatQuestPracticeStart(kind)) onClose();else setPracticeHint('入口か地図から|試せます'); }}>やってみる</button>}</div> : <BeatQuestHowtoPic x={x} />}
+          <div className="tx">{beatQuestGuideWords(x.t())}</div></div>
       </div>
     </ModalSheet>
   );
@@ -106,6 +111,7 @@ const BEAT_QUEST_HOWTO_CSS = `
 .bqhow .names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-content:start}.bqhow .names button{min-height:44px}
 .bqhow .tabs button[aria-selected="true"],.bqhow .names button[aria-pressed="true"]{border-image:var(--bqs-green) 32 fill/12px stretch;color:#ffe25c}
 .bqhow .page{display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:0;overflow-y:auto}
+.bqhow .pw{position:relative;display:flex;flex-direction:column;flex:0 1 auto;min-height:0}.bqhow .pw .pic{padding-right:124px}.bqhow .pw .pic b{white-space:nowrap}.bqhow .pw .try{position:absolute;right:10px;top:50%;translate:0 -50%;width:108px;min-height:48px}.bqhow .pw button.try{font-size:16px;border-image:var(--bqs-green) 32 fill/12px stretch;color:#ffe25c}.bqhow .pw small.try{display:grid;place-content:center;text-align:center;font-size:12px;font-weight:800;color:#fff1d0}
 .bqhow .tx{text-align:center}.bqhow .tx b{font-size:16px;font-weight:900;line-height:1.5}.bqhow .tx b>span+span{margin-top:4px}
 .bqhow .bqnd,.bqhow .pic{flex:0 0 158px;height:158px;overflow:hidden}
 .bqhow .pic{display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:8px;background:#2f3a2f url('images/ui/beat-quest-battle/battle-header.png') center/cover;color:#fff1d0;box-shadow:inset 0 0 0 2px #3a1a0c}

@@ -23,7 +23,9 @@ let ng = 0; const ok = (n, v, more = '') => { if (!v) ng++; console.log(`${v ? '
     const wait = (ms) => page.waitForTimeout(ms);
     await page.goto(`http://localhost:${srv.address().port}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 }); await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 }); await page.waitForSelector('main.mh-home-scene', { timeout: 60000 });
     for (let i = 0; i < 8 && await page.evaluate(() => { const x = [...document.querySelectorAll('button')].find((b) => b.offsetParent && /^(確認|受け取る|閉じる|OK|あとで読む|スキップ)$/.test((b.innerText || '').trim())); if (x) x.click(); return !!x; }); i++) await wait(250);
-    await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]').click()); await page.waitForSelector('[data-rhythm-mode-hub]', { timeout: 30000 }); await page.evaluate(() => document.querySelector('[data-rhythm-mode-hub]').click()); await wait(900); await page.evaluate(() => document.querySelector('[data-rhythm-hub-intro-ok]')?.click()); await wait(300); await page.evaluate(() => document.querySelector('[data-rhythm-hub-quest]')?.click());
+    await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]').click()); await page.waitForSelector('[data-rhythm-mode-hub]', { timeout: 30000 }); await page.evaluate(() => document.querySelector('[data-rhythm-mode-hub]').click());
+    // 先に題の画面が出る(#11307)。人と同じに「続きから」で入る
+    await page.waitForSelector('[data-beat-quest-title-continue]:not([disabled])', { timeout: 60000 }); await page.evaluate(() => document.querySelector('[data-beat-quest-title-continue]').click()); await page.waitForSelector('[data-rhythm-hub]', { timeout: 60000 }); await wait(900); await page.evaluate(() => document.querySelector('[data-rhythm-hub-intro-ok]')?.click()); await wait(300); await page.evaluate(() => document.querySelector('[data-rhythm-hub-quest]')?.click());
     await page.waitForFunction(() => typeof BEAT_QUEST_STORE === 'object' && typeof BeatQuestBattle === 'function' && document.querySelector('[data-beat-quest]'), null, { timeout: 60000 }); await wait(300);
     await page.evaluate(() => { const M = new Map(); window.__css = (dt) => { for (const a of document.getAnimations()) { let m = M.get(a); if (m === undefined) { m = Number(a.currentTime) || 0; try { a.pause(); } catch (e) {} } else m += dt * (a.playbackRate || 1); M.set(a, m); try { const e = a.effect && a.effect.getComputedTiming().endTime; if (Number.isFinite(e) && m >= e) a.finish(); else a.currentTime = m; } catch (e) {} } };
       // 出ている絵が、どの武器を持った絵か(焼いた絵の控えから引く)。'' … 武器なし / '空' … 絵が出ていない
@@ -45,7 +47,12 @@ let ng = 0; const ok = (n, v, more = '') => { if (!v) ng++; console.log(`${v ? '
       if (!who && !FILM) { await page.evaluate(() => beatQuestWieldSeeAll(false)); const s = []; for (const k of [order[0], order[1]]) { await pick(k); for (let i = 0; i < 6; i++) s.push(await step(i)); } ok(`${tag}: 「武器」のランプが消えている間は、選んでも出ない`, s.slice(3).every((x) => x === ''), [...new Set(s)].join('・')); await page.evaluate(() => beatQuestWieldSeeAll(true)); for (let i = 0; i < 6; i++) await step(i); }
       if (who === PARTY.length - 1) { // 選んだまま演奏へ。奥の絵は、はじめのコマからその武器
         await pick(order[1]); for (let i = 0; i < 12; i++) await step(i); await page.clock.resume(); await wait(400); await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 700)));
-        await page.evaluate(() => [...document.querySelectorAll('button')].find((x) => x.offsetParent && !x.disabled && /攻撃する|使う|守る|助ける/.test(x.innerText) && !x.classList.contains('bqv-tech')).click()); const s = [];
+        await page.evaluate(() => {
+          const go = document.querySelector('[data-beat-quest-attack]:enabled'), m = BEAT_QUEST_STORE.get().battle.members[0];
+          const verb = beatQuestGoVerb(beatQuestTechById(m.sp, 'wa:a0x', m));
+          if (!go || !go.offsetParent || !go.innerText.includes(verb) || go.dataset.beatQuestGo !== verb) throw Error('サブ武器の決定ボタンが違う ' + verb);
+          go.click();
+        }); const s = [];
         // 見るのは、この番の演奏の間だけ。音は本当の時間で進むので、遅い台では見終わる前に演奏が最後まで行き、次の番の子の絵になる(番が進んだかと絵は、同じ時に読む)
         for (let i = 0; i < (FILM ? 40 : 24); i++) { await step(i, true); const [arm, over] = await page.evaluate(() => [window.__arm(document.querySelector('[data-beat-quest-stage] .hero img')), BEAT_QUEST_STORE.get().battle.log.length > 0]); if (over) break; s.push(arm); } const got = s.slice(s.findIndex((x) => x !== '空')); ok(`${tag}: 選んだ武器のまま演奏に入る`, got.length > 5 && got.every((x) => x === sub), got.filter((x, i) => !i || x !== got[i - 1]).join(' → '));
         // 演奏が終わって舞台が消えるまで、同じ子・同じ武器のまま(次の番の子に入れ替わって見えない)。時計を戻して、画面の1コマごとに見る

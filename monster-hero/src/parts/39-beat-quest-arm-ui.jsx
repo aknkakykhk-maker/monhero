@@ -17,7 +17,7 @@ const beatQuestArmShort = (form, sp = '', line = 1) => {
 const BQA_NAMES = Object.freeze(['メイン', 'サブ1', 'サブ2', 'サブ3']);
 const beatQuestArmKindName = (w) => (w.form === 'baton' ? '指揮棒' : (BEAT_QUEST_WEAPON_FORM_BY_ID[w.form] || {}).name || '武器'); // 仲間の「タクト」とまぎれないように(r1223-257)
 const beatQuestArmBest = (sp, w) => !!w && beatQuestWeaponFormsOf(sp).includes(w.form);
-const beatQuestArmName = (w, sp = '') => (w ? beatQuestPortLegend(w)?.move || beatQuestArmMoveName(sp, w.form, w.tier, beatQuestArmLineOf(w, sp)) : 'なし'); // sp … 持つ子(技の名前は、その子の技)
+const beatQuestArmName = (w, sp = '') => (w ? beatQuestArmTech(w, sp).name : 'なし'); // sp … 持つ子(技の名前は、その子の技)
 
 // 品だけを見せる所(戦利品・持ち物・育てる・作る)で「だれが持つと、何の技か」を出す。持っている子がいればその子だけ、いなければ隊で持てる子(得意な子が先)
 const beatQuestArmUsersOf = (st, w) => {
@@ -37,7 +37,7 @@ const bqaFaceStyle = (n) => ({ width: n, height: n, maxWidth: n, maxHeight: n, m
 const BeatQuestArmTechRows = ({ st, w }) => {
   const list = beatQuestArmUsersOf(st, w);
   return <div className="bqa-tr" data-beat-quest-arm-tech-rows={list.length} style={{ display: 'grid', gap: 4, fontSize: 12, lineHeight: 1.4, textAlign: 'left' }}>
-    {list.length ? list.map((m) => <span key={beatQuestMemberKey(m)} style={{ display: 'flex', alignItems: 'center', gap: 6 }}><BeatQuestFace m={m} size={24} style={bqaFaceStyle(24)} /><span style={JA_WRAP_STYLE}><b style={BQA_NB}>{beatQuestArmName(w, m.sp)}</b> <span style={BQA_NB}>{beatQuestArmShort(w.form, m.sp, w.line)}</span></span></span>) : <span>今の隊では持てません（{beatQuestArmLineSay(w)}）</span>}
+    {list.length ? list.map((m) => <span key={beatQuestMemberKey(m)} style={{ display: 'flex', alignItems: 'center', gap: 6 }}><BeatQuestFace m={m} size={24} style={bqaFaceStyle(24)} /><span style={JA_WRAP_STYLE}><b style={BQA_NB}>{beatQuestArmName(w, m.sp)}</b> <span style={BQA_NB}>{beatQuestArmTrial(m.sp) ? beatQuestArmTech(w, m.sp).say : beatQuestArmShort(w.form, m.sp, w.line)}</span></span></span>) : <span>今の隊では持てません（{beatQuestArmLineSay(w)}）</span>}
   </div>;
 };
 

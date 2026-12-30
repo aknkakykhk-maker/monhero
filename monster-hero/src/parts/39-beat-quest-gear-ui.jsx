@@ -1583,7 +1583,7 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null, trim 
   const who = (
     <div className="mhqg-who" data-beat-quest-gear-who>
       {party.members.map((x, i) => partyInField.includes(x) && (
-        <button key={i} type="button" aria-pressed={i === slot} style={{ position: 'relative', overflow: 'visible' }} onClick={() => { setSlot(i); clearPick(); }}>
+        <button key={i} type="button" data-bq-practice-member={beatQuestMemberKey(x)} aria-pressed={i === slot} style={{ position: 'relative', overflow: 'visible' }} onClick={() => { setSlot(i); clearPick(); }}>
           <BeatQuestFace m={x} /><span><b {...beatQuestNmFit(x.name || beatQuestMonName(x.sp))}>{x.name || beatQuestMonName(x.sp)}</b><small className="num">Lv.{beatQuestLevelOf(x.exp, x.aw).lv}</small></span>
         </button>
       ))}
@@ -1783,7 +1783,7 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null, trim 
           <div className="mhqg-story-choices" aria-label="比べる候補">
             {storyItems.map((it) => {
               const rarity = bqgRealRarity(it), wearer = advWearers.get(it.uid);
-              return <button key={it.uid} type="button" className={'r' + rarity} data-beat-quest-story-candidate={it.base} disabled={commitBusy} onClick={() => { setCandidate(it.uid); setNotice(''); }}>
+              return <button key={it.uid} type="button" className={'r' + rarity} data-beat-quest-story-candidate={it.base} data-bq-practice-uid={it.uid} disabled={commitBusy} onClick={() => { setCandidate(it.uid); setNotice(''); }}>
                 <span className="art">{it.from === 'dungeon' && typeof rhythmDungeonGearArtSrc === 'function' && rhythmDungeonGearArtSrc(it)
                   ? <img src={rhythmDungeonGearArtSrc(it)} alt="" draggable={false} /> : <BeatQuestItemArt baseId={it.base} rank={bqgRank(it)} />}</span>
                 <span className="label"><b>{advFullName(it)}</b><small><i>{(BEAT_QUEST_RARITY_BY_ID[rarity] || BEAT_QUEST_RARITIES[0]).name}</i> ・ {it.uid === storyCurrent?.uid ? (wearer || '自分') + '（装備中）' : wearer || '未装備'}</small></span>
