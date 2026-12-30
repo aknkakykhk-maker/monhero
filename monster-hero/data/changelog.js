@@ -39,6 +39,11 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2026-12-30 22:13', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title:'ビートクエストで、武器の技も選べるようになりました',
+    items:['武器の技が装備ランクとレア度で決まります。初めの武器は、威力を抑えたかわりに、少ないガッツで使える軽い技になります。',
+      '持っている武器も、そのまま新しい技に変わります。エピックなら1つ上の技、伝説なら1つ上と2つ上の技が使えます。',
+      '「技」で、持たせた武器の技とモンスター自身の技から、戦いで使う技を4つまで選べます。'] },
   { date:'2026-12-30 21:30', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'武器の装備と強化をその場で試せます',
     items:['武器を付けた後に、使えるようになった技を確認できます。強化は、使うかけらを先に見てから1回試し、実際の結果を確認できます。'] },

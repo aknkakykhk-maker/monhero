@@ -198,7 +198,7 @@ const beatQuestTalentBegin = (st, party, equip) => {
   st.members.forEach((m, i) => {
     const r = rows[i], s = (k) => beatQuestTalentSum(r.fx, k);
     m.tl = { ...r, prev: '', kinds: [], acted: 0, streak: 0, parry: 0, hurt: 0, mate: 0, mates: 0, weak: 0, buff: 0, told: 0, sup: null, rest: 0, free: 0, box: 0, cover: 0, store: 0, third: 0, end: 0, linger: s('linger') };
-    for (const t of Object.values(m.wt || {})) if (t.from === 'arm') { if (t.id !== r.main && s('subFx')) t.fxUp *= 1 + s('subFx'); if (t.id === r.uq && s('uguts')) t.guts = Math.max(5, t.guts - s('uguts')); }
+    for (const t of Object.values(m.wt || {})) if (t.from === 'arm') { if (beatQuestTalentArmId(t) !== r.main && s('subFx')) t.fxUp *= 1 + s('subFx'); if (beatQuestTalentArmId(t) === r.uq && s('uguts')) t.guts = Math.max(5, t.guts - s('uguts')); }
     if (!(m.hp > 0)) return;
     if (Number.isFinite(m.x)) m.x = Math.min(BEAT_QUEST_EX_RULE.max, m.x + Math.min(C.start, s('start')));
     if (s('dodge')) m.dodge = (Number(m.dodge) || 0) + s('dodge');
@@ -206,7 +206,9 @@ const beatQuestTalentBegin = (st, party, equip) => {
   });
 };
 // ゲージのたまる量に掛ける数。t … 自分の番の技(防ぐ番は無し)
-const beatQuestTalentGain = (m, t) => 1 + Math.min(BEAT_QUEST_TALENT_CAPS.gain, beatQuestTalentOwn(m, 'gain') + (t && t.from === 'arm' && t.id !== m.tl.main ? beatQuestTalentOwn(m, 'subGain') : 0));
+// 伝説の2つ目の技も同じ武器。持ち替え・専用効果・メインの判定は武器単位で行う。
+const beatQuestTalentArmId = (t) => t.from === 'arm' && t.uid ? `wa:${t.uid}` : t.id;
+const beatQuestTalentGain = (m, t) => 1 + Math.min(BEAT_QUEST_TALENT_CAPS.gain, beatQuestTalentOwn(m, 'gain') + (t && t.from === 'arm' && beatQuestTalentArmId(t) !== m.tl.main ? beatQuestTalentOwn(m, 'subGain') : 0));
 // 仲間から渡された物(自分が置いた物は使えない)
 const beatQuestTalentNext = (st, i) => (st.tl.next && st.tl.next.by !== i ? st.tl.next : null);
 const beatQuestTalentFree = (m) => !!beatQuestTalentPart(m.tl.fx, 'free') && (m.tl.free + 1) % 3 === 0;
@@ -215,9 +217,9 @@ const beatQuestTalentCost = (st, i, t) => { const c = beatQuestTechCost(t), n = 
 // この技の倍率(状態は変えない)。mul … ダメージ / crit … クリティカル率 / bolt … 追い打ちの割合 / eat … 食べるガッツ
 const beatQuestTalentHit = (st, i, t) => {
   const m = st.members[i], L = m.tl, G = st.tl, foe = st.foe, C = BEAT_QUEST_TALENT_CAPS; if (!t) return { mul: 1, crit: 0, bolt: 0, eat: 0 };
-  const arm = t.from === 'arm', weaks = beatQuestArmCount(foe.ad, BEAT_QUEST_ARM_WEAKS), n = beatQuestTalentNext(st, i), mine = arm && t.id === L.uq, K = beatQuestTalentKind(t);
+  const arm = t.from === 'arm', weaks = beatQuestArmCount(foe.ad, BEAT_QUEST_ARM_WEAKS), n = beatQuestTalentNext(st, i), mine = arm && beatQuestTalentArmId(t) === L.uq, K = beatQuestTalentKind(t);
   const cond = {
-    main: arm && t.id === L.main, sub: arm && t.id !== L.main, swap: arm && !!L.prev && L.prev !== t.id, kinds: arm ? new Set([...L.kinds, t.form]).size : L.kinds.length, low: m.hp <= m.hpMax * 0.5, opener: !L.acted, rested: L.rest,
+    main: arm && beatQuestTalentArmId(t) === L.main, sub: arm && beatQuestTalentArmId(t) !== L.main, swap: arm && !!L.prev && L.prev !== beatQuestTalentArmId(t), kinds: arm ? new Set([...L.kinds, t.form]).size : L.kinds.length, low: m.hp <= m.hpMax * 0.5, opener: !L.acted, rested: L.rest,
     rich: m.guts >= 60, big: beatQuestTechCost(t) >= 40, buffs: beatQuestArmCount(m.ab, BEAT_QUEST_ARM_BUFFS) >= 2, weaks: weaks >= 2, chase: weaks > 0, weakAny: weaks > 0 || beatQuestArmCount(foe.xd, ['taken', 'atkDown']) > 0, foeLow: foe.hp <= foe.hpMax * 0.3, streak: L.streak, parry: L.parry, hurt: L.hurt, mateHurt: L.mate,
     afterWeak: L.weak, afterBuff: L.buff, alt: L.sup !== null && L.sup !== K.sup, mates: L.mates, round: st.round - 1, always: 1, first: !st.armActed, told: L.told,
   };
@@ -244,19 +246,19 @@ const beatQuestTalentLong = (m) => (beatQuestTalentPart(m.tl.fx, 'long') ? 1 : 0
 const beatQuestTalentLinger = (m) => { if (!(m.tl.linger > 0)) return 0; m.tl.linger -= 1; return 1; };
 // 技の効果の後に起きる、支える側の部品(防ぐ番に使った時も同じ)。last … 直前の武器の技
 const beatQuestTalentAid = (st, i, t, raw, last) => {
-  const m = st.members[i], G = st.tl, K = beatQuestTalentKind(t), mine = t.id === m.tl.uq, own = (k) => beatQuestTalentOwn(m, k);
+  const m = st.members[i], G = st.tl, K = beatQuestTalentKind(t), mine = beatQuestTalentArmId(t) === m.tl.uq, own = (k) => beatQuestTalentOwn(m, k);
   if (K.buff || K.heal) st.members.forEach((x, k) => { if (k === i || !(x.hp > 0)) return; if (own('supGuts')) x.guts = Math.min(100, x.guts + Math.round(own('supGuts'))); if (own('supGauge') && Number.isFinite(x.x)) x.x = Math.min(BEAT_QUEST_EX_RULE.max, x.x + Math.round(own('supGauge'))); });
   if (K.buff && own('supHeal')) st.members.forEach((x) => beatQuestTalentHeal(x, own('supHeal')));
   if (K.heal) G.veil = Math.max(G.veil, own('veil'));
   // ぷるぷる鈴: 続く間の回復のうち、入り切らない分が守りになる
   if (mine && own('spill')) st.members.forEach((x) => { const r = x.hp > 0 && x.ab && x.ab.regen; if (r) x.sh = Math.max(Number(x.sh) || 0, Math.round(Math.min(x.hpMax * own('spill'), Math.max(0, x.hpMax * r.v * r.t - (x.hpMax - x.hp))))); });
   // 消えない記録帳: 直前の仲間の武器の効果をもう一度(使い切る技の「使い切り」はくり返さない)
-  const R = last && last.i !== i ? beatQuestArmRoleOf(last.t.form, last.t.by, last.t.line) : null;
+  const R = last && last.i !== i ? beatQuestTechRole(last.t) : null;
   if (mine && own('replay') && R && last.t.form !== t.form && !R.spendBuff && !R.spendWeak) { beatQuestArmApply(st, i, last.t, raw, 0); beatQuestTalentNote(st, { k: 'replay', i, form: last.t.form }); }
 };
 // 自分の番の技の後。st0 … 技を使う前の状態 / dmg … その技で与えたダメージ
 const beatQuestTalentAfter = (st0, st, i, t, raw, dmg) => {
-  const h = beatQuestTalentHit(st0, i, t), m = st.members[i], L = m.tl, G = st.tl, K = beatQuestTalentKind(t), arm = t.from === 'arm', mine = arm && t.id === L.uq, own = (k) => beatQuestTalentOwn(m, k), part = (k) => beatQuestTalentPart(L.fx, k);
+  const h = beatQuestTalentHit(st0, i, t), m = st.members[i], L = m.tl, G = st.tl, K = beatQuestTalentKind(t), arm = t.from === 'arm', mine = arm && beatQuestTalentArmId(t) === L.uq, own = (k) => beatQuestTalentOwn(m, k), part = (k) => beatQuestTalentPart(L.fx, k);
   if (h.bolt > 0 && dmg > 0) { const v = beatQuestExDeal(st, i, Math.round(dmg * h.bolt)); if (v) beatQuestExNote(st, { k: 'bolt', i, v, n: 1 }); }
   if (h.eat) m.guts = Math.max(0, m.guts - h.eat);
   if (own('pay') && m.hp > 0) m.hp = Math.max(1, m.hp - Math.round(m.hpMax * own('pay')));
@@ -270,7 +272,7 @@ const beatQuestTalentAfter = (st0, st, i, t, raw, dmg) => {
   G.roots = beatQuestArmOn(st0.foe.ad, 'defDown') > 0 ? G.roots + 1 : 0; G.run = raw + 1e-9 >= 0.6 ? G.run + 1 : 0; G.all += 1;
   st.members.forEach((x, k) => { const f = x.hp > 0 && beatQuestTalentPart(x.tl.fx, 'tails'); if (f && G.all % f[1] === 0) { const v = beatQuestExHit(st, k, f[2], raw); if (v) beatQuestExNote(st, { k: 'bolt', i: k, v, n: 1 }); } if (k !== i) x.tl.mates += 1; });
   Object.assign(L, { acted: 1, streak: L.streak + 1, sup: K.sup, weak: K.weak ? 1 : 0, buff: K.buff ? 1 : 0, told: mine && part('replay') ? 1 : 0, parry: 0, hurt: 0, mate: 0, mates: 0, rest: 0 });
-  if (arm) { L.prev = t.id; if (!L.kinds.includes(t.form)) L.kinds.push(t.form); G.last = { i, t: { id: t.id, from: 'arm', form: t.form, by: t.by, line: t.line, fxUp: t.fxUp } }; }
+  if (arm) { L.prev = beatQuestTalentArmId(t); if (!L.kinds.includes(t.form)) L.kinds.push(t.form); G.last = { i, t: { id: t.id, from: 'arm', form: t.form, by: t.by, line: t.line, armRole: t.armRole, fxUp: t.fxUp } }; }
 };
 // 「ガッツをためる」の後
 const beatQuestTalentRest = (st, i) => { const m = st.members[i], L = m.tl, store = beatQuestTalentPart(L.fx, 'store'); beatQuestTalentHeal(m, beatQuestTalentOwn(m, 'restHeal')); if (store) L.store = Math.min(store[2], L.store + 1); Object.assign(L, { streak: 0, rest: 1, hurt: 0, mate: 0, mates: 0 }); };
@@ -310,7 +312,7 @@ const beatQuestPerkBoost = (st, i, t) => {
 const beatQuestTalentLogText = (l) => ((Array.isArray(l.tl) ? l.tl : []).some((e) => e.k === 'endure') ? `・アビリティ「${BEAT_QUEST_PERKS.last_note.name}」で耐えた` : '');
 // 技の札に出す「今の数」(大槌「ドン 1/3」など)。{ name, n, max } か null
 const beatQuestTalentCount = (st, i, t) => {
-  const L = st.tl && st.members[i].tl; if (!L || !t || t.id !== L.uq) return null; const part = (k) => beatQuestTalentPart(L.fx, k);
+  const L = st.tl && st.members[i].tl; if (!L || !t || beatQuestTalentArmId(t) !== L.uq) return null; const part = (k) => beatQuestTalentPart(L.fx, k);
   if (part('third')) return { name: 'ドン', n: (L.third % 3) + 1, max: 3 };
   if (part('store')) return { name: '歌', n: L.store, max: part('store')[2] };
   if (part('coverUp')) return { name: '怒り', n: L.cover, max: part('coverUp')[2] };

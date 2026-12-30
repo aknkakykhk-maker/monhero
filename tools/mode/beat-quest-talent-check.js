@@ -123,9 +123,17 @@ const hitOf = (st, i, k) => Q.beatQuestTalentHit(st, i, st.members[i].wt[st.memb
   const cap = field({ [M]: { 5: 'sub_stage', 10: 'swap_beat', 20: 'quartet', 30: 'dawn', 35: 'sub_stage', 40: 'swap_beat', 50: 'quartet' } }, {}, FORMS, (st) => { const L = st.members[0].tl; L.prev = 'x'; L.kinds = ['a', 'b', 'c', 'd']; st.members[0].hp = 1; });
   ok('攻撃の上乗せは、合わせて +50% で止まる', near(hitOf(cap, 0, 1).mul, 1.5));
   const u = field({}, { a0: { uniq: 'u_spear' } }, FORMS, (st) => { st.armActed = true; st.members[0].guts = 86; }), t = u.members[0].wt['wa:a0'];
+  ok('エピックの槍はランク2、消費21。86から使うと残り65でも上限は同じ', t.rank === 2 && t.guts === 21 && Q.beatQuestTalentCount(u, 0, t).n === 65 && near(hitOf(u, 0, 0).mul, 2));
+  u.members[0].guts = 60 + t.guts;
   ok('まんぷく知らずの槍: 残りガッツ60なら +100%で止まる・ほかの武器の技には付かない', near(hitOf(u, 0, 0).mul, 2) && near(hitOf(u, 0, 1).mul, 1) && Q.beatQuestTalentCount(u, 0, t).n === 60);
   const G = ['greatsword', ...FORMS.filter((f) => f !== 'greatsword')], g = field({}, { a0: { uniq: 'u_greatsword' } }, G, (st) => { st.members[0].tl.store = 3; }), sf = UQ.u_greatsword.fx, sv = sf.find((p) => p[0] === 'store'), ug = sf.find((p) => p[0] === 'uguts');
-  ok('歌をのむ大剣: 3回ためた分だけ強い・ガッツが下がる', near(hitOf(g, 0, 0).mul, 1 + sv[1] * 3) && g.members[0].wt['wa:a0'].guts === Q.BEAT_QUEST_ARM_ROLES.greatsword.guts - (ug ? ug[1] : 0));
+  const plain = field({}, {}, G).members[0].wt['wa:a0'];
+  ok('エピック大剣は腰入れ両断・消費25。伝説は両方が同じ専用武器の効果を受ける', (() => {
+    const l = field({}, { a0: { uniq: 'u_greatsword', rarity: 'L' } }, G, (st) => { st.members[0].tl.store = 3; });
+    return plain.name === '腰入れ両断' && plain.guts === 25 && [31, 25].every((cost, i) =>
+      l.members[0].wt[l.members[0].techs[i]].guts === cost - ug[1] && near(hitOf(l, 0, i).mul, 1 + sv[1] * 3));
+  })());
+  ok('歌をのむ大剣: 3回ためた分だけ強い・ガッツが下がる', near(hitOf(g, 0, 0).mul, 1 + sv[1] * 3) && g.members[0].wt['wa:a0'].guts === plain.guts - (ug ? ug[1] : 0));
   const both = field({}, { a0: { uniq: 'u_spear' }, a3: { uniq: 'u_fan' } }, FORMS);
   ok('専用武器は1体に1本まで(2本目は、ふつうの武器として使う)', both.members[0].tl.uq === 'wa:a0' && !both.members[0].tl.fx.some((p) => p[0] === 'tailwind'));
   const wrong = field({}, { a0: { uniq: 'u_bell' }, a1: { uniq: 'constructor' } });

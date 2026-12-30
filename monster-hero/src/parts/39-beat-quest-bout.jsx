@@ -101,8 +101,57 @@ const beatQuestBoutRealMs = (row, m, len, guard) => { const tail = Math.min(1, M
 // 演奏でどれだけ防いだか → 守りの壁。2 みごとに受けた・1 受けた・0 割れる / null 壁を張っていない(応援の番など)
 const beatQuestFoeGuardLv = (last) => (last.pre ? null : last.rate >= 90 ? 2 : last.rate >= 60 ? 1 : 0);
 // 技 → 舞台の振り付け [種族, 技の名前, 借り物か]。無ければ null
+// 初めの一撃と上位の大技を区別する。専用の動きがある名前はそのまま使う。
+const BEAT_QUEST_ARM_MOTION = Object.freeze({
+  Tiger: {
+    spear1: '冷気弾 体当たり 雷撃コンボ 氷雷突殺'.split(' '),
+    spear2: 'ひっかき 空中回転アタック 氷雷突殺 突き刺し'.split(' '),
+    spear3: 'ひっかき 冷気弾 雷撃 ブリザード'.split(' '),
+    axe: '体当たり ワンツー 超雷撃 ライジングブースト'.split(' '),
+    claw: 'ひっかき ワンツー コンビネーション 落雷共鳴'.split(' '),
+    katana: 'ひっかき 影撃 超雷撃 氷雷突殺'.split(' '),
+    scythe: 'かみつき 影撃 雷撃コンボ 終狼咆哮'.split(' '),
+    chakram: '冷気弾 影撃 空中回転アタック ブリザード'.split(' '),
+    greatsword: '体当たり かみつき 空中回転アタック 終狼咆哮'.split(' '),
+    dagger: 'ひっかき 影撃 雷撃コンボ 氷雷突殺'.split(' '),
+    default: '体当たり ワンツー コンビネーション ライジングブースト'.split(' '),
+  },
+  Mocchi: {
+    spear1: 'もんた ローリンモッチ 超ローリンモッチ 超モッチ砲'.split(' '),
+    spear2: 'もんた もちき モッチ砲 大モッチ砲'.split(' '),
+    spear3: 'もちき ぺろりん ローリンモッチ 超ローリンモッチ'.split(' '),
+    sword: 'もんた ガッチョ ガッチャー 超ガッチョ'.split(' '),
+    stick: 'もんた さくら吹雪 枝垂ざくら 宵闇ざくら'.split(' '),
+    chakram: 'ローリンモッチ ガッチャー 超ローリンモッチ 超モッチ砲'.split(' '),
+    hammer: 'もちき もっちゃん もっさま もっさまん'.split(' '),
+    default: 'もんた もちき もっさま もっさまん'.split(' '),
+  },
+  Suezo: {
+    spear1: 'ツバはき なめる ベロビンタ 超熱視線'.split(' '),
+    spear2: 'ツバはき 熱視線 超熱視線 ベロビンタ'.split(' '),
+    spear3: 'しっぽアタック ツバはき なめる 食う'.split(' '),
+    staff: '熱視線 テレパシー サイコキネシス ラブインパクト'.split(' '),
+    sword: 'なめる しっぽアタック 熱視線 超熱視線'.split(' '),
+    whip: 'ツバはき なめる ベロビンタ 超熱視線'.split(' '),
+    dagger: 'ツバはき かみつき ベロビンタ 熱視線'.split(' '),
+    baton: 'テレパシー 歌う サイコキネシス ラブインパクト'.split(' '),
+    hammer: 'しっぽアタック かみつき サイコキネシス 食う'.split(' '),
+    chakram: 'テレパシー キッス サイコキネシス クロノキネシス'.split(' '),
+    default: 'しっぽアタック テレパシー 熱視線 クロノキネシス'.split(' '),
+  },
+});
+const beatQuestArmMotion = (sp, name) => {
+  if (typeof BEAT_QUEST_ARM_TRIAL === 'undefined' || !Object.hasOwn(BEAT_QUEST_ARM_MOTION, sp)) return '';
+  const moves = BEAT_QUEST_ARM_MOTION[sp];
+  for (const [key, series] of Object.entries(BEAT_QUEST_ARM_TRIAL[sp])) {
+    const i = series.findIndex((row, j) => j >= 2 && row[0] === name);
+    if (i >= 2) return (moves[key] || moves[key.slice(0, -1)] || moves.default)[i - 2];
+  }
+  return '';
+};
 const beatQuestBoutMoveOf = (sp, tech, foe, look) => { const v = beatQuestBoutMoveBase(sp, tech, foe, look), O = !foe && v && Object.hasOwn(BEAT_QUEST_BOUT_OWN, v[0]) ? BEAT_QUEST_BOUT_OWN[v[0]] : null; if (O && O[1].includes(String(tech))) return [v[0], `bq:${v[0]}・${tech}`, false]; /* 似た技を借りる名前でも、その名前の振り付けがあればそちら(氷雷突殺) */ return O && O[1].includes(v[1]) ? [v[0], `bq:${v[0]}・${v[1]}`, v[2]] : v; };
 const beatQuestBoutMoveBase = (sp, tech, foe, look) => {
+  const trial = !foe && beatQuestArmMotion(sp, tech); if (trial) return [sp, trial, false];
   const f = MSX_FX_FAMILY[sp], t = String(tech || ''); if (foe && BEAT_QUEST_FOE_OWN.has(`${look || sp}/${t}`)) return BEAT_QUEST_FOE_FROM[`${look || sp}/${t}`] ? [BEAT_QUEST_FOE_FROM[`${look || sp}/${t}`], `bq:${t}`, true] : [sp, `bq:${BEAT_QUEST_FOE_SAME[`${look || sp}/${t}`] || t}`, false]; if (!f) { const L = Object.hasOwn(BEAT_QUEST_BOUT_LEND, t) ? BEAT_QUEST_BOUT_LEND[t] : null; return L && foe ? [L[0], L[1], true] : null; }
   const N = BEAT_QUEST_BOUT_NEAR[f] || {}, n = foe || typeof beatQuestArmMoveFrom !== 'function' ? t : beatQuestArmMoveFrom(sp, t); /* 武器の技の新しい名前は、元にした動きで引く */ if (Object.hasOwn(N, n)) return [sp, N[n], false];
   if (f === 'mocchi' && /モッチ砲/.test(n)) return [sp, /^(大モッチ砲|モッチ砲)$/.exec(n) ? n : /大モッチ砲$/.test(n) ? '大モッチ砲' : /超|身勝手/.test(n) ? '超モッチ砲' : 'モッチ砲', false];

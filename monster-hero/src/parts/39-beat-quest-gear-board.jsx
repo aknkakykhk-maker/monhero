@@ -14,7 +14,7 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
   const kindOf = (s) => (s.at !== undefined ? '武器' : s.k === 'armor' ? '防具' : 'アクセ'), ownAny = (s) => (s.at !== undefined ? st.arms.items.length > 0 : (gc.gear.items || []).some((it) => beatQuestStoryEquipKind(it) === (s.k === 'armor' ? 'armor' : 'acc')));
   const cur = slots.find((s) => s.id === pick) || null, isArm = !!cur && cur.at !== undefined, now = cur ? (isArm ? cur.w : cur.it) : null;
   const [cand, setCand] = React.useState(undefined), [foc, setFoc] = React.useState('arm0'), [busy, setBusy] = React.useState(false), [bad, setBad] = React.useState('');
-  const nameOf = (x) => (!x ? 'なし' : `${x.form ? beatQuestArmItemName(x) : x.from === 'dungeon' ? (beatGearBaseOf(x) || {}).name || '装備' : beatQuestItemName(x)}${x.plus ? ` +${x.plus}` : ''}`);
+  const nameOf = (x) => (!x ? 'なし' : `${x.form ? beatQuestFxRarityName(x) + ' ' + beatQuestArmItemName(x) : x.from === 'dungeon' ? (beatGearBaseOf(x) || {}).name || '装備' : beatQuestItemName(x)}${x.plus ? ` +${x.plus}` : ''}`);
   const ownerOf = (uid) => {
     if (isArm) { const k = Object.keys(st.armWield).find((x) => st.armWield[x].includes(uid)), i = k ? st.armWield[k].indexOf(uid) : -1; return k ? { key: k, at: i } : null; }
     for (const [k, r] of Object.entries((storyLayout && storyLayout.record && storyLayout.record.members) || {})) { const i = [r.armor, ...r.acc].indexOf(uid); if (i >= 0) return { key: k, at: i }; } return null;
@@ -61,7 +61,7 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
   // 戦いで出るボタン(技セットの窓と同じ読み方)。武器の枠ごとに、何番のボタンになるか。武器の無い枠には、代わりに出る自分の技を順に当てる
   const fset = React.useMemo(() => { const f = beatQuestFieldParty(party, st.starter); return beatQuestArmTechSet(f, baseGear, Math.max(0, f.members.indexOf(m))); }, [st, key]), fight = fset.list, kitOf = (t) => beatQuestKitTechNow(fset, t);
   const own = fight.map((t, i) => ({ t, n: i + 1 })).filter((x) => x.t.from !== 'arm');
-  const duty = {}; { const rest = [...own]; for (const s of slots) if (s.at !== undefined && s.w) { const n = fight.findIndex((t) => t.uid === s.w.uid); if (n >= 0) duty[s.id] = { t: fight[n], n: n + 1 }; } for (const s of slots) if (s.at !== undefined && !s.w && rest.length) duty[s.id] = rest.shift(); }
+  const duty = {}; { const rest = [...own]; for (const s of slots) if (s.at !== undefined && s.w) { const n = fight.findIndex((t) => t.uid === s.w.uid); duty[s.id] = { t: n >= 0 ? fight[n] : beatQuestArmTech(s.w, m.sp), n: n + 1 }; } for (const s of slots) if (s.at !== undefined && !s.w && rest.length) duty[s.id] = rest.shift(); }
   const best = slots.some((s) => s.w && beatQuestArmBest(m.sp, s.w));
   const art = (x) => (x.form ? <BeatQuestWeaponArt w={x} /> : x.from === 'dungeon' && typeof rhythmDungeonGearArtSrc === 'function' && rhythmDungeonGearArtSrc(x) ? <img src={rhythmDungeonGearArtSrc(x)} alt="" draggable={false} /> : <BeatQuestItemArt baseId={x.base} rank={bqgRank(x)} />);
   const rarOf = (x) => (x.form ? x.rarity : bqgRealRarity(x));
@@ -125,7 +125,7 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
   // 技の比べ物: 武器を外した時・持っていない時は、代わりに出る自分の技
   const spare = own[0] ? kitOf(own[0].t) : (() => { const t = beatQuestArmOwnTech(m.sp, beatQuestOwnTechs(m.sp)[0]); return t ? beatQuestKitTech(t) : null; })();
   const techOf = (x) => (x ? kitOf(beatQuestArmTech(x, m.sp)) : spare);
-  const grown = (x) => (x ? beatQuestArmTech(x).power / beatQuestArmRoleOf(x.form).power : 0);
+  const grown = (x) => (x ? beatQuestArmAtkUp(x) : 0);
   // どちらが良いかは、総合力の1つで決める。威力と逆を向いた時は、そのわけを1行で言う
   // 支える技(回復・強化・守る・敵の弱体)を、この付け替えで失う時は、総合力が上がってもそれを書く。ほかの枠に同じ働きの技が残るなら書かない
   const LOSE = { heal: '回復の技', guard: '守りの技', cheer: '応援の技', weak: '弱体の技' };
@@ -157,7 +157,9 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
       {rec === c ? <span className="rec">おすすめ</span> : null}
     </button>); };
   const face = <img src={beatQuestFaceSrc(m.sp)} alt="" draggable={false} />;
-  const side = (x, label) => { const T = isArm ? techOf(x) : null; return { label, from: x ? nameOf(x) : isArm ? '自分の技' : 'なし', art: x ? art(x) : face, T: T || (x ? { say: beatQuestGearSays(x, st.farm).slice(0, 2).map((v) => <span key={v} className="ln">{beatQuestFxCut(v)}</span>) } : null) }; };
+  const side = (x, label) => {
+    const T = isArm ? techOf(x) : null, extra = isArm && x && beatQuestArmTechs(x, m.sp)[1];
+    return { label, guts: T ? T.guts : null, children: extra ? <p className="say" data-beat-quest-other-tech>{extra.name}・ランク{extra.rank} {extra.help ? '支援' : '威力' + extra.power} ガッツ{extra.guts}</p> : null, from: x ? nameOf(x) : isArm ? '自分の技' : 'なし', art: x ? art(x) : face, T: T || (x ? { say: beatQuestGearSays(x, st.farm).slice(0, 2).map((v) => <span key={v} className="ln">{beatQuestFxCut(v)}</span>) } : null) }; };
   const detail = sel ? (
     <section className="bqgb-d bqk-paper" data-beat-quest-board-detail={sel.uid || ''}>
       <BeatQuestCompare now={side(now, '今')} next={sel.on ? null : side(sel.x, sel.uid === null ? '外す' : sel === rec ? 'おすすめ' : '候補')} />
@@ -230,6 +232,8 @@ const BQGB_WIDE_CSS = `
 .bqgb-strip{--t:32px}.bqgb-strip figcaption{height:12px;line-height:12px}.bqgb-d{padding:3px 8px}.mhqg.bqgb .bqgb-ft .bqk-btn.bqk-btn.bqk-btn{height:44px;min-height:44px}
 @media (orientation:landscape) and (max-height:345px),(orientation:portrait) and (max-width:345px){.mhqg.bqgb.bqgb{grid-template-columns:246px minmax(0,1fr)}.bqgb .bqgb-nums .team{display:none}.bqgb .bqgb-nums{grid-template-columns:1.2fr repeat(4,1fr)!important}
  .bqgb-nums .force b{font-size:16px;line-height:17px}.bqgb-nums b{font-size:13px;line-height:14px}.bqgb-nums span{font-size:10px;line-height:11px}.bqgb[data-pick="0"]>main{--t:38px}.bqgb .bqgb-nums b,.bqgb .bqgb-nums .force b{font-size:13px}.bqgb-strip{--t:26px;gap:2px}.bqgb-strip figcaption{letter-spacing:-.13em;transform:scaleX(.88)}.bqgb .bqk-card .say .ln{letter-spacing:-.06em}.bqgb-d .bqk-score s{font-size:13px}.bqgb-d .bqk-score b{font-size:18px}.bqgb-d .bqk-score .bqk-d{font-size:15px}.bqgb-d .bqk-score{gap:0 4px}.bqgb[data-pick="1"] .bqk-card .bd:not(:has(b)){display:none}.bqgb .bqk-cmp .bd{grid-template-columns:30px minmax(0,1fr);margin:1px 0}.bqgb .bqk-cmp .ic{width:30px;height:30px}.bqgb .bqk-cmp .nm>b{font-size:13px;line-height:15px}.bqgb .bqk-cmp .say{font-size:12px;line-height:15px}.bqgb .bqk-cmp .bqk-roles{display:none}.bqgb-d .vd{margin-top:1px}.bqgb-d .bqk-score{line-height:22px}.bqgb-d :is(.why,.msg){font-size:11px;line-height:14px}
+ .bqgb-d .vd{margin-top:1px}.bqgb-d .bqk-card .bd{margin:1px 0}
+ .bqgb-d .bqk-cmp .bqk-card .say,.bqgb-d .bqk-cmp .bqk-card .say .ln{font-size:11px;line-height:14px;word-break:normal;letter-spacing:-.05em}
  .bqgb-d{padding-inline:7px}.bqgb-d .bqk-cmp{gap:4px}.bqgb-d .bqk-score :is(s,i){display:none}.bqgb-d .vd{gap:0 5px}.bqgb-d .bqk-cmp .bqk-card{padding:2px 5px}.bqgb-d .bqk-cmp .bqk-card.next{padding:1px 4px}
  .bqgb-d .bqk-cmp .bqk-card:has(.pg){position:relative}.bqgb-d .bqk-cmp .bqk-card:has(.pg) .lb span{display:none}.bqgb-d .bqk-cmp .bqk-card:has(.pg) .lb i{padding:0 3px;letter-spacing:-.04em}.bqgb-d .bqk-cmp .pg .rk{position:absolute;right:5px;top:3px;font-size:10px;line-height:14px}.bqgb-d .bqk-cmp .pg .rk b{font-size:12px}}`; // 横のいちばん小さい画面は、武器の名前(右の一覧にある)と「今の総合力」を外し、技ランクを見出しの横へ。チームの差と理由が、送らずに見える
 // 8つの枠と、押した枠の中身
