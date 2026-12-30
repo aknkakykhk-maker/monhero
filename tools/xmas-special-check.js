@@ -116,7 +116,7 @@ iceRows.forEach((_,i)=>assert.equal(sound.at(sound.score[11],i)[1],i<iceStart?'s
 assert.equal(sound.tune.hyouka_story1[2],undefined,'1曲目は繰り返す。3つ目の決めは1回再生になるため使わない');
 for(const [id,end] of [['hyouka_story2',134.65],['hyouka_story3',56.77]]){
   const [db,head,plan]=sound.tune[id];
-  assert.equal(db,-2); assert.equal(head,0); assert.equal(plan.end,end); assert.equal(plan.fade,.04); assert.equal(plan.under,12);
+  assert.equal(db,-2); assert.equal(head,0); assert.equal(plan.end,end); assert.equal(plan.fade,.04); assert.equal(plan.under,undefined);
 }
 assert.equal(sound.tune.hyouka_story1[0],-2);
 // 心が動く5つの場面の曲(2026-12-25 r1223-596)。入る段落と、終わる段落

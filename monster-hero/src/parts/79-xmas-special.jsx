@@ -957,7 +957,7 @@ const xmasSpecialAmbient = {
 // 曲ごとの [大きさの上げ下げ dB, 特別編だけ飛ばす頭の無音 秒(ほかのお話では間を残すので、共通の BGM_HEAD_SKIP_SEC には入れない)]。曲の大きさを測り(ebur128)、どれも -20 LUFS にそろえる。特別編で使う曲は、必ずここにも足す。
 const xmasSpecialBgmTune = {
   // 第11話の挿入歌は3曲とも同じ大きさにする。1曲目は繰り返すので、1回再生を示す3つ目の決めを付けない。
-  hyouka_story1:[-2], hyouka_story2:[-2,0,{end:134.65,fade:.04,under:12}], hyouka_story3:[-2,0,{end:56.77,fade:.04,under:12}],
+  hyouka_story1:[-2], hyouka_story2:[-2,0,{end:134.65,fade:.04}], hyouka_story3:[-2,0,{end:56.77,fade:.04}],
   original_title:[-4.1], original_home:[-1.7], original_home_2:[-6], original_prep:[-5.5], original_market:[-1.6],
   original_battle:[-2.7], original_boss:[-2.7,.33], ichika_boss:[-5.8], senjou_no_shippuu:[-5.6],
   original_fusion:[-.6], original_profile:[-.6], close_to_your_heart_alt:[-5.6],
