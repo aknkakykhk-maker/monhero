@@ -1914,8 +1914,14 @@
     //   くじは育成ごとの決まった乱数(育成の id + 勝った回数)で引くので、開き直し・中断のあとでも引き直しにならない。
     //   勝ったときに s.mealOpts に入れて保存する。古い途中の育成で項目が無ければ、ここで同じくじを引いて返す(同じ3つになる)
     const MEAL_PICK = 3;
+    // 最終戦の勝利では決着と同時に over が付く。引退評価に進む前の、まだ見ていない勝利エンドだけが対象。
+    const finalMealReady = (s) => Boolean(s && s.mealReady && s.turn === TOTAL_TURNS + 1 && s.over === 'done' && s.ending && !s.ending.seen &&
+      ['good', 'super'].includes(s.ending.kind) && s.wonNow && s.wonNow.includes('summit' + SUMMIT.length));
     const mealDraw = (s) => {
-      const all = Object.keys(MEALS); const rng = rngOf(s.id, 'meal3', num(s.log && s.log.wins)); const out = []; // 勝った回数で引く(大会のあとにターンが進んでも同じ3つ)
+      // 決勝のあとは持ち物を使えるターンがない。保存済みの3品は mealOpts 側でそのまま返す。
+      const final = s.battle ? s.battle.kind === 'summit' && s.battle.round === SUMMIT.length - 1 : finalMealReady(s);
+      const all = Object.keys(MEALS).filter(k => !final || !MEALS[k].gives);
+      const rng = rngOf(s.id, 'meal3', num(s.log && s.log.wins)); const out = []; // 勝った回数で引く(大会のあとにターンが進んでも同じ3つ)
       while (out.length < Math.min(MEAL_PICK, all.length)) { const k = all[Math.floor(rng() * all.length)]; if (!out.includes(k)) out.push(k); }
       return out;
     };
@@ -1926,7 +1932,7 @@
       const s = clone(s0); const m = Object.prototype.hasOwnProperty.call(MEALS, key) && mealOpts(s0).includes(key) ? MEALS[key] : null;
       // 2026-11-14 社長: 勝ったあとのごはんはただ(賞金を使わない)。
       // えるびんの見守りの大会に勝った印 freeMeal は「次のごはんの効き目 ×1.5(1回)」に読み替える(社長の決め 2026-11-14・食いしん坊と掛け合わせ)
-      if (!s.mealReady || !m || s.over) return { state: s0, out: { ok: false } };
+      if (!s.mealReady || !m || (s.over && !finalMealReady(s))) return { state: s0, out: { ok: false } };
       s.mealReady = false; s.mealOpts = null;
       const boost = s.freeMeal === true ? MEAL_WATCH_MULT : 1; s.freeMeal = false;
       const kui = (1 + stayNum(s, 'kuishinbo') / 100) * boost; // 🍙食いしん坊: ごはんの効き目が増える(見守りの ×1.5 と掛け合わせ)
@@ -2760,8 +2766,9 @@
           out.tickets = num(out.tickets) + got + luck;
         } else out.rankKeep = { step: from, name: rankNameOf(from) };
       }
-      s.mealReady = won; // 2026-11-13 社長: 大会に勝ったときだけごはんを選べる(負けたらなし)
-      s.mealOpts = won ? mealDraw(s) : null; // 2026-11-14 社長: 並ぶのは9種から3つ(くじ・保存して引き直しにならない)
+      // ファイナルは3戦で1大会。途中の勝ち抜けにはごはんを付けない。
+      s.mealReady = won && (b.kind !== 'summit' || b.round === SUMMIT.length - 1);
+      s.mealOpts = s.mealReady ? mealDraw(s) : null; // 2026-11-14 社長: 並ぶのは9種から3つ(くじ・保存して引き直しにならない)
       gainMastery(s, use); // 熟練: 出場で全部の技 +2・使った技は1回 +2(1試合で +6 まで)
       s.battle = null;
       if (b.kind === 'debut') {
@@ -2909,7 +2916,7 @@
     return Object.freeze({
       events: EV,
       VERSION, FIT_AT, FIT_MUL, FIT4_AT, fitEff, aptTop3, STORY, KEYS, STAT_NAMES, STAT_MAX, PERIODS, TOTAL_TURNS, FORCED, SUMMIT, SUMMIT_PTS, BASE, RESULTS, RATE, REST, PLAY, CLINIC, COND, LOYAL, GATHER, FAV_BY_RANK, BOND, STORY, LOTTERY,
-      polOfBond, POL_BANDS, CUP_PTS, techRate, techBoostConds, CAP_UP, STAT_ABS, statCapOf, capOfTeam, capTopOf, capRateOf, powerOverOf, techAptAdd, techCellOf, techCells, techPickNorm, techPickLocked, setTechPick, GROW_BY_SPECIES, speciesType, aptStr, gatherChanceOf, normStats, ASSISTS, ISSA, PTS, XP, SHUGYO, TECH_POWER, MASTERY, POP_TURN_MULT, techRowsOf, techPowerOfRows, powerOf, techBoostOf, techUseOf, ITEMS, ITEM_FX: Object.freeze({ fruit: FRUIT_MULT, pop: POP_TURN_MULT, elixir: ELIXIR_ADD }), GOOD, CARRY_MAX, useItem, FAME_V, FAME_SCALE, TICKET_BASE, TRAIN_LV, trainLvOf, REMATCH, canRematch, rematch, canSkip, battleKey, cupPrizeOf, SMILE_MAX, PRIZE, BEAT_PRIZE, beatOfPrize, BEAT_END, beatOfEnd, MEALS, meal, mealSkip, MEAL_SKIP_FEAR, mealOpts, MEAL_PICK, MEAL_WATCH_MULT, ticketsOfPrize, TECH_MAX, techsOf, canLearn, techRate, learnable, techRank, shugyoQ, superLeft, techMissOf, techCanon, canonTechList, shugyoLeft, shugyoHpOf, shugyoHpShort, shugyoPartsOf, shugyoPartsFit, shugyoMulOf, teachFrom, teachSelf, UK3, uk3Gate, techOfRun, techsOfRun, BENCH: BENCH_USE, STAR_MULT, TAG_POWER, BOND_START, RANK_ADD, TRAIN_COMBO, AIDS, speciesList, shugyoGainOf, EX_CUPS, EX_BY_SYS, cupItemsOf, CUP_REWARD, FAME_RANK, FAME_RANK_MAX, rankStepOf, rankNameOf, rankNeedG, rankTicketsOf, FOUR_DONE, fourWinsOf, forecastOf, ELIXIR_ADD, FRUIT_MULT,
+      polOfBond, POL_BANDS, CUP_PTS, techRate, techBoostConds, CAP_UP, STAT_ABS, statCapOf, capOfTeam, capTopOf, capRateOf, powerOverOf, techAptAdd, techCellOf, techCells, techPickNorm, techPickLocked, setTechPick, GROW_BY_SPECIES, speciesType, aptStr, gatherChanceOf, normStats, ASSISTS, ISSA, PTS, XP, SHUGYO, TECH_POWER, MASTERY, POP_TURN_MULT, techRowsOf, techPowerOfRows, powerOf, techBoostOf, techUseOf, ITEMS, ITEM_FX: Object.freeze({ fruit: FRUIT_MULT, pop: POP_TURN_MULT, elixir: ELIXIR_ADD }), GOOD, CARRY_MAX, useItem, FAME_V, FAME_SCALE, TICKET_BASE, TRAIN_LV, trainLvOf, REMATCH, canRematch, rematch, canSkip, battleKey, cupPrizeOf, SMILE_MAX, PRIZE, BEAT_PRIZE, beatOfPrize, BEAT_END, beatOfEnd, MEALS, meal, finalMealReady, mealSkip, MEAL_SKIP_FEAR, mealOpts, MEAL_PICK, MEAL_WATCH_MULT, ticketsOfPrize, TECH_MAX, techsOf, canLearn, techRate, learnable, techRank, shugyoQ, superLeft, techMissOf, techCanon, canonTechList, shugyoLeft, shugyoHpOf, shugyoHpShort, shugyoPartsOf, shugyoPartsFit, shugyoMulOf, teachFrom, teachSelf, UK3, uk3Gate, techOfRun, techsOfRun, BENCH: BENCH_USE, STAR_MULT, TAG_POWER, BOND_START, RANK_ADD, TRAIN_COMBO, AIDS, speciesList, shugyoGainOf, EX_CUPS, EX_BY_SYS, cupItemsOf, CUP_REWARD, FAME_RANK, FAME_RANK_MAX, rankStepOf, rankNameOf, rankNeedG, rankTicketsOf, FOUR_DONE, fourWinsOf, forecastOf, ELIXIR_ADD, FRUIT_MULT,
       rngOf, periodOf, aptMult, initStats, memberOf, memberEffect, tagPowerOf, newRun, gatherOf, cardMult, peek, failRateOf, sabRateOf, greatRateOf,
       arcOf, AID2, AID2_TRAIN, a2Of, a2Pick, a2Plan, a2Write, a2See, a2Look, a2Bet, a2Trouble, a2Help, a2Guests, a2Today,
       AX3, ax3For, arrFor, ax3Can, ax3Of, ax3Pick, atsuT, TRAIN_COMBO_B3, trainComboOf, comboOf,

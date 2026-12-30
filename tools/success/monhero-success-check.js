@@ -648,6 +648,16 @@ ok(near(SUC.failRateOf({ ...base, yosu: { sabori: { visits: 0 } } }) - fFull, 0.
     const s0 = { ...SUC.newRun({ id: `sp${round}`, species: 'Mocchi', aid: 'mua' }), turn: 44 + round, pts: 7, battle: { kind: 'summit', round } };
     const w1 = SUC.settle(JSON.parse(JSON.stringify(s0)), [true]).state; ok(w1.pts === 7 + 120, `ファイナル ${round + 1}戦目に勝った能力ポイントが +120 でない: +${w1.pts - 7}`);
     const l1 = SUC.settle(JSON.parse(JSON.stringify(s0)), [false]).state; ok(l1.pts === 7, `ファイナル ${round + 1}戦目に負けても能力ポイントが増える: +${l1.pts - 7}`);
+    ok(!l1.mealReady && !SUC.finalMealReady(l1), 'ファイナルの敗退でごはんが出る');
+    ok(w1.mealReady === (round === 2), 'ファイナルは優勝時だけごはんが出る');
+    if (round === 2) {
+      const back = SUC.restore(JSON.parse(JSON.stringify(w1)));
+      ok(SUC.finalMealReady(back) && JSON.stringify(SUC.mealOpts(back)) === JSON.stringify(w1.mealOpts), '優勝後の中断でごはんが変わった');
+      ok(w1.mealOpts.length === 3 && w1.mealOpts.every(k => !SUC.MEALS[k].gives), '決勝後に使う機会がない持ち物が並ぶ');
+      const pick = w1.mealOpts[0]; const fed = SUC.meal(back, pick);
+      ok(fed.out.ok && fed.state.over === 'done' && !fed.state.ending.seen && !SUC.meal(fed.state, pick).out.ok, '決勝のごはんはエンディング前の1回だけ');
+      ok(!SUC.meal(SUC.endingSeen(back).state, pick).out.ok, 'エンディングを見た後もごはんを受け取れる');
+    }
   }
   const sup = fin({ aidBond: 100, astory: { ep: 4, path: 'good', done: false } });
   ok(sup.out.ending === 'super' && sup.state.titles.includes('みゅあの最高のチーム') && sup.out.party.life === 52, `超グッドにならない: ${sup.out.ending} ${JSON.stringify(sup.out.party)}`);

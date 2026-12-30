@@ -47,7 +47,7 @@ const CHANGELOG = [
   { date:'2026-12-31 03:24', type:'update', group:'success', status:'new', releaseFlag:'monheroSuccess', helpId:'success-cup',
     title:'モンヒロサクセスの試合・ごはん・修行の画面を見直しました',
     items:['試合中に、誰がどの技を使ったか、当たっていくつ減ったかを順に表示します。',
-      '大会をスキップしても結果を確認できます。優勝して育成が続くときは、そのままごはんを選べます。',
+      '大会をスキップしても結果を確認できます。優勝したらそのままごはんを選べます。ヒーローズファイナルでも決勝に勝つと、エンディングの前に選べます。',
       '修行の行き先ごとに伸びる能力を比べて、技名と覚える率を見ながら選べます。',
       'トレーニングや修行を選んでいる途中でも、持ち物を使って同じ画面に戻れます。'] },
   { date:'2026-12-31 02:46', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',

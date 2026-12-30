@@ -796,6 +796,8 @@ function MsxHomeRefresh({ data, run, debug, onClose, onContinue, onNew, setMeta,
   const v = s && !s.over ? SUC.peek(s) : null;
   const pair = s ? msxNamePair(run.nick, s.species) : null;
   const [dex, setDex] = useState(false);
+  const mealPending = s && !run.omakase && msxMealPending(SUC, s);
+  const tileIcons = { bm: 'look', box: 'bag', rank: 'cup', dex: 'log' };
   const tiles = [
     onBase ? { key: 'bm', name: 'ベースモン', sub: `${(data.unlocked || []).length}体`, on: onBase, attr: { 'data-msx-home-basemon': true } } : null,
     onBox ? { key: 'box', name: 'マスモンボックス', sub: `${data.box.mons.length}/${data.box.cap}`, on: onBox, attr: { 'data-msx-r3-openbox': true } } : null,
@@ -808,7 +810,7 @@ function MsxHomeRefresh({ data, run, debug, onClose, onContinue, onNew, setMeta,
       {/* モンサクの最初の画面の名前は「モンヒロサクセス」(ゲーム全体の HOME と言い分ける。r1119-049 窓-33) */}
       <style>{MSX_REFRESH_HOME_CSS}</style>
       <MsxHd back={homeLabel} onBack={onClose} title="モンヒロサクセス"/>
-      <div className="v-body v-hm v-hm-refresh" data-msx-refresh-entry>
+      <div className="v-body v-hm v-hm-refresh" data-msx-refresh-entry data-msx-has-run={s ? 'yes' : 'no'}>
         <div className="v-hm-refresh-logo">
           <div className="v-hm-logo"><img src={MSX_LOGO_ART} alt="モンヒロサクセス"/>{typeof MsxBetaMark === 'function' ? <MsxBetaMark/> : null}</div>
         </div>
@@ -820,9 +822,9 @@ function MsxHomeRefresh({ data, run, debug, onClose, onContinue, onNew, setMeta,
           <button type="button" className="v-hm-cont v-hm-refresh-action" onClick={onContinue} data-msx-home-cont>
             <MsxHomeEntryMark/>
             <span className="v-hm-refresh-copy">
-              <span className="t">{s.over ? '結果を見る' : '続きから'}</span>
+              <span className="t">{mealPending ? 'ごはんの続きから' : s.over ? '結果を見る' : '続きから'}</span>
               <span className="d">{pair.nm}{pair.sp ? `(${pair.sp})` : ''}・{msxAidName(s.aid)}編</span>
-              <span className="d2">{s.over ? (s.over === 'gameover' ? 'デビュー戦に負けて終わりました' : 'この育成は終わりました(引退の続きから)') : `${v.period.name}・残り${v.period.left}ターン`}</span>
+              <span className="d2">{mealPending ? '優勝のごほうびを選ぼう' : s.over ? (s.over === 'gameover' ? 'デビュー戦に負けて終わりました' : 'この育成は終わりました(引退の続きから)') : `${v.period.name}・残り${v.period.left}ターン`}</span>
             </span>
             <span className="v-hm-refresh-action-arrow" aria-hidden="true">›</span>
           </button>
@@ -838,7 +840,8 @@ function MsxHomeRefresh({ data, run, debug, onClose, onContinue, onNew, setMeta,
         {tiles.length ? <>
           <h2>育成の手引き・記録</h2>
           <div className="v-hm-tiles">
-            {tiles.map((t) => <button key={t.key} type="button" className="v-hm-tile" onClick={t.on} {...t.attr}><b>{t.name === 'マスモンボックス' ? <>マスモン<wbr/>ボックス</> : t.name}</b>{t.sub ? <small>{t.sub}</small> : null}</button>)}
+            {tiles.map((t) => <button key={t.key} type="button" className="v-hm-tile" onClick={t.on} {...t.attr}>
+              {msxKitIcon(tileIcons[t.key])}<b>{t.name === 'マスモンボックス' ? <>マスモン<wbr/>ボックス</> : t.name}</b>{t.sub ? <small>{t.sub}</small> : null}</button>)}
           </div>
         </> : null}
         {debug && (
@@ -913,16 +916,21 @@ function MsxDbgFitToggle() {
 
 // ---- 育成の1ターン ----
 // ごはんの権利と候補は従来の育成データだけを使う。結果を見せる間の差分は保存しない。
+const msxMealPending = (SUC, s) => {
+  const mealWait = s.mealReady === true && !s.over;
+  return mealWait || SUC.finalMealReady(s);
+};
 function MsxVictoryMeal({ run, onPause, onGive, result, onDone }) {
   const { SUC } = msxSuc;
   const s = run.s;
-  const mealWait = s.mealReady === true && !s.over;
-  const [pickKey, setPickKey] = useState(null);
+  const mealWait = msxMealPending(SUC, s);
   const M = SUC.MEALS || {};
   const nm = run.nick || (typeof msxMonName === 'function' ? msxMonName(s.species) : s.species);
   // 並ぶ3品と効き目(大会の場だった頃と全く同じ作り: 芯の meal を試しに呼んで、本物の増え方を出す)
   const keys = typeof SUC.mealOpts === 'function' ? SUC.mealOpts(s) : Object.keys(M);
-  const can = (k) => s.mealReady && !s.over && !!M[k] && keys.includes(k);
+  // 先頭の効き目を初めから表示。実際に食べるのは下の「あげる」を押したときだけ。
+  const [pickKey, setPickKey] = useState(() => (s.over && keys.find(k => !M[k].gives)) || keys[0]);
+  const can = (k) => mealWait && !!M[k] && keys.includes(k);
   const tryMeal = (k) => { try { const r = SUC.meal(s, k); return r && r.out && r.out.ok ? r.state : null; } catch (e) { return null; } };
   const loyOf = (x) => Math.max(0, Math.min(100, (Number(x.ama) || 0) + (Number(x.fear) || 0)));
   const effOf = (k) => {
@@ -935,7 +943,7 @@ function MsxVictoryMeal({ run, onPause, onGive, result, onDone }) {
     const e = effOf(k); if (!e) return '';
     const hp = e.hp > 0 ? `体力+${e.hp}` : '体力 満タン';
     const ly = [e.m.ama ? (e.ama > 0 ? `甘え+${e.ama}` : '甘え 上限') : '', e.m.fear ? (e.fear > 0 ? `恐れ+${e.fear}` : '恐れ 上限') : ''].filter(Boolean).join('・');
-    if (e.m.gives) return '持ち物に入る';
+    if (e.m.gives) return s.over ? '育成終了のため使えません' : '持ち物に入る';
     if (e.m.stat) return [`${MSX_STAT_NAME[e.m.stat]}+${e.st}`, ly, e.m.hp ? hp : ''].filter(Boolean).join('・');
     if (e.m.pop || e.m.pts) return [`人気+${e.pop}`, `能力P+${e.pts}`, ly, hp].filter(Boolean).join('・');
     return [ly, e.m.hp ? hp : ''].filter(Boolean).join('・');
@@ -943,6 +951,7 @@ function MsxVictoryMeal({ run, onPause, onGive, result, onDone }) {
   const fxLong = (k) => {
     const e = effOf(k); if (!e) return '';
     const hp = e.hp > 0 ? `体力を上限の${Math.round(e.m.hp * 100)}%回復(+${e.hp}・いま ${s.hp}→${s.hp + e.hp} / ${s.hpMax})` : `体力はもう満タン(上限 ${s.hpMax})`;
+    if (e.m.gives && s.over) return '持ち物に入りますが、最後の大会が終わったため使えるターンがありません。';
     if (e.m.gives) { const it = SUC.ITEMS && SUC.ITEMS[e.m.gives]; return `持ち物に「${(it && it.name) || e.m.gives}」が1つ入る(使ったターンだけ、人気の上がり ×${SUC.POP_TURN_MULT || 1.5})`; }
     const parts = e.m.hp ? [hp] : [];
     if (e.m.stat) parts.push(`${MSX_STAT_NAME[e.m.stat]} +${e.st}(${s.stats[e.m.stat]}→${s.stats[e.m.stat] + e.st})`);
@@ -951,11 +960,10 @@ function MsxVictoryMeal({ run, onPause, onGive, result, onDone }) {
     if (e.m.pts) parts.push(`能力ポイント +${e.pts}`);
     return parts.join('・');
   };
-  const MEAL_ICON = { vitamin: '🐍', gochiso: '🍰', f_life: '🍓', f_pow: '🍍', f_wise: '🍏', f_hit: '🥗', f_eva: '🧃', f_tough: '🥫', prune: '⭐' };
   const gainItems = (before, after) => {
     const items = [];
     if ((after.hp || 0) !== (before.hp || 0)) items.push({ k: 'hp', e: '💗', name: '体力', from: before.hp || 0, to: after.hp || 0, max: after.hpMax || before.hpMax || 100 });
-    MSX_STATS.forEach((k) => { const f = (before.stats || {})[k] || 0; const t = (after.stats || {})[k] || 0; if (t !== f) items.push({ k, e: MSX_STAT_ICON[k], name: MSX_STAT_NAME[k], from: f, to: t, max: 999 }); });
+    MSX_STATS.forEach((k) => { const f = (before.stats || {})[k] || 0; const t = (after.stats || {})[k] || 0; if (t !== f) items.push({ k, e: MSX_STAT_ICON[k], name: MSX_STAT_NAME[k], from: f, to: t, max: SUC.statCapOf(after, k) }); });
     if ((after.ama || 0) !== (before.ama || 0)) items.push({ k: 'ama', e: '💞', name: '甘え度', from: before.ama || 0, to: after.ama || 0, max: 50 });
     if ((after.fear || 0) !== (before.fear || 0)) items.push({ k: 'fear', e: '😨', name: '恐れ度', from: before.fear || 0, to: after.fear || 0, max: 50 });
     if ((after.pop || 0) !== (before.pop || 0)) items.push({ k: 'pop', e: '⭐', name: '人気', from: before.pop || 0, to: after.pop || 0, max: 100 });
@@ -980,13 +988,13 @@ function MsxVictoryMeal({ run, onPause, onGive, result, onDone }) {
     <div className="v-body msx-supper">
       <div className="v-scene" style={{ flex: '1 1 0', minHeight: 128 }}>
         <img className="bg" src={msxSceneBg(s.turn).bg} alt=""/><div className="sh"/>
-        <div className="gr" style={{ bottom: '9%' }}/><MsxMonArt run={run} live noPeak className="mon" style={{ bottom: '9%', height: '52%' }}/>
+        <div className="gr" style={{ bottom: '9%' }}/><MsxMonArt run={run} live noPeak className="mon" style={{ bottom: '8%', height: '48%' }}/>
         <b className="supper-title">{mealWait ? `${nm}にごはんをあげよう` : `${M[result.key].name}をあげた！`}</b>
       </div>
       {mealWait ? <div data-msx-meal-notice className="v-card">
         <b>今日のごはんから1品を選ぼう{s.freeMeal ? `　効き目 ×${SUC.MEAL_WATCH_MULT || 1.5}` : ''}</b>
         {keys.map(k => <button type="button" key={k} data-meal-choice={k} aria-pressed={pickKey === k} disabled={!can(k)} onClick={() => setPickKey(k)}>
-          <span>{MEAL_ICON[k] || '🍙'}</span><div><b>{M[k].name}</b><small>{fx(k)}</small></div><strong>{pickKey === k ? '✓' : ''}</strong>
+          {msxKitIcon(M[k].stat || (M[k].gives ? 'bag' : 'loyal'))}<div><b>{M[k].name}</b><small>{fx(k)}</small></div><strong>{pickKey === k ? '✓' : ''}</strong>
         </button>)}
         <div className="supper-info">{pickKey ? fxLong(pickKey) : '選ぶと詳しい効き目が見られます'}</div>
       </div> : <div className="v-card" data-meal-result>
@@ -996,7 +1004,7 @@ function MsxVictoryMeal({ run, onPause, onGive, result, onDone }) {
     </div>
     <div className="v-ft">
       {mealWait ? (onFarm ? <button type="button" className="go" disabled={!can(pickKey)} onClick={onFarm} data-msx-meal-go>{pickKey ? M[pickKey].name + 'をあげる' : 'ごはんを選んでね'}</button> : null) : <MsxAutoNext ms={3500} onGo={onDone}/>}
-      {!mealWait && <button type="button" className="go" onClick={onDone} data-meal-done>育成に戻る</button>}
+      {!mealWait && <button type="button" className="go" onClick={onDone} data-meal-done>{s.over ? 'エンディングへ' : '育成に戻る'}</button>}
     </div>
   </>;
 }
@@ -1069,8 +1077,8 @@ function MsxPlay({ owned, run, setRun, onPause, onQuit, callNameOf, bondLvOf, de
   const [mealResult, setMealResult] = useState(null);
   const stage = run.out && run.out.r3 && run.out.r3.stage;
   // 決着・賞品・昇格の後、月送りや次の大会の前に止める。再開時にも同じ分岐を通る。
-  const mealDue = s.mealReady && !s.over && !run.showPend && !run.arcAfter &&
-    ['main', 'turn', 'battle'].includes(phase) && (!stage || stage === 'meal');
+  const mealDue = !run.omakase && msxMealPending(SUC, s) && !run.showPend && !run.arcAfter &&
+    ['main', 'turn', 'battle', 'over'].includes(phase) && (!stage || stage === 'meal');
   const mealOn = !!(mealDue || mealResult);
   const childSound = typeof MsxR3 === 'function' && ((run.phase === 'battle' && !preOn) || run.phase === 'over' || !!s.over || sub === 'cup' || sub === 'shugyo');
   // トレーニングを選ぶ画面は育成中の曲のまま。「◯◯をする」を押して動きが始まってからトレーニングの曲(2026-11-14 社長)。結果の場面は曲を替えないので、メインへ戻るまで続く
@@ -1172,7 +1180,7 @@ function MsxPlay({ owned, run, setRun, onPause, onQuit, callNameOf, bondLvOf, de
   if (mealDue || mealResult) return <MsxVictoryMeal run={run} onPause={onPause} result={mealResult}
     onGive={(state, result) => {
       setMealResult(result);
-      const resume = stage === 'meal' ? { phase: state.battle ? 'battle' : 'turn', out: null } : {};
+      const resume = stage === 'meal' ? { phase: state.over ? 'over' : state.battle ? 'battle' : 'turn', out: null } : {};
       setRun({ ...run, ...resume, s: state });
     }} onDone={() => setMealResult(null)}/>;
   if (phase === 'begin') return <><MsxHd back="中断" onBack={onPause}/><div className="v-body"/></>;
@@ -1460,7 +1468,7 @@ function MsxPlay({ owned, run, setRun, onPause, onQuit, callNameOf, bondLvOf, de
       {arrOpen && card && typeof MsxArrSheet === 'function' ? <MsxArrSheet SUC={SUC} s={s} stat={stat} card={card} ctx={ctx} init={arrUse} onOk={(p) => { setArrPick({ stat, ...p }); setArrOpen(false); }} onClose={() => setArrOpen(false)} onClear={() => { setArrPick(null); setArrOpen(false); }}/> : null}
       {arrCut && typeof MsxArrCutin === 'function' ? <MsxArrCutin s={s} n={arrCut.n} call={arrCut.call} ctx={ctx} onDone={() => { const a = arrCut.a; setArrCut(null); setArrPick(null); doAct(a); }}/> : null}
     </>);
-    foot = <div className="v-ft"><button type="button" className="msx-open-bag" onClick={() => openBag('train')} data-msx-train-bag>持ち物</button>{/* 選び直すのは左上の「← 戻る」(下にも同じ矢印の戻るがあった) */}{typeof MsxAidSpBtn === 'function' ? <MsxAidSpBtn s={s} v={v} ctx={{ run, setRun, stat, card, doAct, setArrOpen, arrOn: !!arrUse }}/> : null}{typeof MsxAxToggle === 'function' ? <MsxAxToggle s={s} pv={pv} on={axSel} set={setAxSel}/> : null}{(() => { const goTrain = () => { const a = { kind: card.kind, stat, ...arrArgs, ...(axGo ? { ax: true } : {}) }; if (arrUse && typeof MsxArrCutin === 'function' && typeof MsxAxCutin !== 'function') setArrCut({ a, n: card.members.length + (Number.isInteger(arrUse.call) ? 1 : 0), call: Number.isInteger(arrUse.call) }); else { if (arrUse) setArrPick(null); doAct(a); } };
+    foot = <div className="v-ft">{/* 選び直すのは左上の「← 戻る」(下にも同じ矢印の戻るがあった) */}{typeof MsxAidSpBtn === 'function' ? <MsxAidSpBtn s={s} v={v} ctx={{ run, setRun, stat, card, doAct, setArrOpen, arrOn: !!arrUse }}/> : null}{typeof MsxAxToggle === 'function' ? <MsxAxToggle s={s} pv={pv} on={axSel} set={setAxSel}/> : null}{(() => { const goTrain = () => { const a = { kind: card.kind, stat, ...arrArgs, ...(axGo ? { ax: true } : {}) }; if (arrUse && typeof MsxArrCutin === 'function' && typeof MsxAxCutin !== 'function') setArrCut({ a, n: card.members.length + (Number.isInteger(arrUse.call) ? 1 : 0), call: Number.isInteger(arrUse.call) }); else { if (arrUse) setArrPick(null); doAct(a); } };
       // 決める主ボタンは橙の厚い板(41-game-buttons.jsx の PlateButton・台帳 r1205-044)。絵文字の飾りと「をする」を外して「積み木パズル ▶」
       return typeof PlateButton === 'function'
         ? <PlateButton tone="orange" className="go msx-go-plate" disabled={!card || !!arrCut} onClick={goTrain}>{msxTrainName(stat, trainLv)} ▶</PlateButton>
@@ -1589,7 +1597,8 @@ function MsxPlay({ owned, run, setRun, onPause, onQuit, callNameOf, bondLvOf, de
     <>
       {/* 詳しく・記録・メニューの窓を開いている間も、左上は「← 戻る」(その窓を閉じる)。中断は確認なしに抜けるので、窓の上からは押させない(M-2) */}
       {(detail || sheet) && !subPanel ? <MsxHd back="戻る" onBack={() => (detail ? setDetail(false) : setSheet(null))} sub={`${msxAidName(s.aid)}編`}/>
-        : (sub === 'train' || sub === 'care') && phase === 'main' && !run.out ? <MsxHd back="戻る" onBack={() => { setSub('main'); setSel(null); }} sub={sub === 'train' ? 'トレーニング' : '休む・遊ぶ'}/>
+        : (sub === 'train' || sub === 'care') && phase === 'main' && !run.out ? <MsxHd back="戻る" onBack={() => { setSub('main'); setSel(null); }} sub={sub === 'train' ? 'トレーニング' : '休む・遊ぶ'}
+          right={sub === 'train' ? <button type="button" className="msx-train-bag" onClick={() => openBag('train')} data-msx-train-bag>{msxKitIcon('bag')}持ち物</button> : null}/>
         : subPanel ? <MsxHd back="戻る" onBack={() => (sub === 'stats' && msxPtDraftN > 0 ? setAskLeave(true) : sub === 'stats' ? leaveStats() : leaveBag())} sub={sub === 'bag' ? '持ち物' : '能力'}/>
         : <MsxHd back="中断" onBack={onPause} sub={`${msxAidName(s.aid)}編`}/>}
       <div className="v-body" key={`${phase}-${sub}-${s.turn}`}>{body}</div>

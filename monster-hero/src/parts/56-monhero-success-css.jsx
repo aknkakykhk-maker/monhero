@@ -1867,11 +1867,24 @@ const MSX_SCENE_CSS = `
 .msx.v3 .v-ft button.msx-open-bag{flex:0 0 68px;min-height:44px;padding-inline:0;font-size:13px;white-space:nowrap}
 .msx.v3[data-msx-view] .v-ft button{justify-content:center;align-items:center;text-align:center;line-height:1.2}
 .msx.v3[data-msx-view] .v-ft button:active:not(:disabled){translate:0 2px;filter:brightness(1.1)}
-.msx.v3.kit .v-hm-refresh.v-body .v-hm-tiles .v-hm-tile{align-items:center;text-align:center;justify-content:center}
+.msx.v3.kit .v-hm-refresh.v-body .v-hm-tiles .v-hm-tile{display:grid;grid-template-columns:30px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;text-align:center;column-gap:2px;padding-inline:1px}
+.msx.v3.kit .v-hm-refresh .v-hm-tile .msx-mk.k3{grid-row:1/3;width:30px;height:30px;filter:drop-shadow(0 1px 1px #45240b88)}
+.msx.v3.kit .v-hm-refresh.v-body h2{display:flex;align-items:center;gap:10px;justify-content:center}
+.msx.v3.kit .v-hm-refresh.v-body h2::before,.msx.v3.kit .v-hm-refresh.v-body h2::after{content:'';height:1px;background:linear-gradient(90deg,transparent,#d6a450);flex:1}
+.msx.v3.kit .v-hm-refresh.v-body h2::after{transform:scaleX(-1)}
+@media (max-width:370px){
+.msx.v3.kit .v-hm-refresh.v-body .v-hm-tiles .v-hm-tile{grid-template-columns:22px minmax(0,1fr)}
+.msx.v3.kit .v-hm-refresh.v-body .v-hm-tile .msx-mk.k3{width:22px;height:22px}
+.msx.v3.kit .v-hm-refresh.v-body .v-hm-tiles .v-hm-tile b{font-size:12px}
+}
+@media (max-height:640px) and (orientation:portrait){
+.msx.v3.kit .v-hm-refresh.v-body[data-msx-has-run=yes] .v-hm-refresh-logo{display:none}
+.msx.v3.kit .v-hm-refresh.v-body{gap:6px}
+}
 .msx.v3.kit .v-hm-refresh .v-hm-tiles .v-hm-tile b{font-size:14px;text-align:center}
 .msx.v3.kit .v-hm-refresh .v-hm-tiles .v-hm-tile small{font-size:11px}
 @media (min-height:730px) and (orientation:portrait){
-.msx.v3.kit .v-hm-refresh.v-body .v-scene.hm{height:clamp(220px,calc(100dvh - 525px),410px);max-height:none;aspect-ratio:auto;flex:none}
+.msx.v3.kit .v-hm-refresh.v-body .v-scene.hm{height:clamp(220px,calc(var(--mh-vh) - 525px),410px);max-height:none;aspect-ratio:auto;flex:none}
 .msx.v3.kit .v-hm-refresh.v-body .v-hm-tiles .v-hm-tile{min-height:62px}
 }
 .msx.v3.kit .v-band,.msx.v3.kit .v-st,.msx.v3.kit .v-trsum,.msx.v3.kit .q-sec{font-variant-numeric:tabular-nums}
@@ -1896,7 +1909,43 @@ const MSX_SCENE_CSS = `
 .msx.v3 .msx-supper .v-card{display:grid;gap:6px;padding:10px;flex:none;color:#ffedc4;font-size:13px;text-align:center}
 .msx.v3 .msx-supper button[data-meal-choice]{display:flex;align-items:center;gap:8px;min-height:54px;text-align:left;border:2px solid #b38446;background:linear-gradient(#fff2cb,#eac48b);color:#4b240e;border-radius:10px;padding:5px 8px;line-height:1.3}
 .msx.v3 .msx-supper button[aria-pressed=true]{background:linear-gradient(#ffdf65,#ffaf41);border-color:#fff0a9;box-shadow:0 0 5px #ffd257}
-.msx-supper button>span{font-size:22px}
+.msx .msx-supper button .msx-mk.k3{flex:none;width:28px;height:28px}
+/* 横向きのトレーニングは右列の上端まで総合力が入る。見出しと持ち物は左列に収める。 */
+.msx.v3 .v-hd:has(.msx-train-bag){min-height:46px;padding-block:1px}
+.msx.v3.land .v-hd:has(.msx-train-bag){width:40%;padding-inline:6px;gap:4px}
+.msx.v3.land .v-hd:has(.msx-train-bag) .ti{font-size:clamp(12px,1.85vw,16px)}
+.msx.v3.land .v-hd .msx-train-bag{padding-inline:6px}
+@media(max-width:675px){
+.msx.v3.land .v-hd .msx-train-bag .msx-mk.k3{display:none}
+.msx.v3.land .v-hd:has(.msx-train-bag) .ti{white-space:normal;line-height:1.15}
+}
+@media(max-height:460px) and (orientation:landscape){
+.msx.v3.land .v-body.v-hm-refresh .v-hm-refresh-logo{display:none}
+.msx.v3.land .v-body.v-hm-refresh{row-gap:6px;padding-block:5px}
+.msx.v3.land .v-body.v-hm-refresh .v-hm-tiles .v-hm-tile{min-height:49px}
+.msx.v3.land .v-body.v-hm-refresh button.v-hm-refresh-action{padding-block:3px}
+}
+@media(max-width:675px) and (orientation:landscape){
+.msx.v3.kit.land .v-body.v-hm-refresh .v-hm-tiles .v-hm-tile b{font-size:12px}
+.msx.v3.kit.land .v-body.v-hm-refresh .v-hm-tile .msx-mk.k3{width:22px;height:22px}
+.msx.v3.kit.land .v-body.v-hm-refresh .v-hm-tiles .v-hm-tile{grid-template-columns:22px 1fr;min-height:46px}
+.msx.v3.kit.land .v-body.v-hm-refresh h2{margin:0}
+.msx.v3.kit.land .v-body.v-hm-refresh button.v-hm-refresh-action{padding-block:0;border-width:9px;min-height:64px}
+.msx.v3.kit.land .v-body.v-hm-refresh .v-scene.hm{height:240px}
+.msx.v3.kit.land .v-hd:has(.msx-train-bag){z-index:6;position:relative}
+.msx.v3.kit.land:has(.msx-train-bag) .v-body{grid-template-columns:40% minmax(0,1fr);margin-top:-46px;overflow:auto}
+.msx.v3.kit.land:has(.msx-train-bag) .v-body>.v-band{margin:0;padding-inline:3px;min-width:0}
+.msx.v3.kit.land:has(.msx-train-bag) .v-body>.v-scene{margin-top:50px;min-height:186px}
+.msx.v3.kit.land:has(.msx-train-bag) .v-body>.v-band .v-b2{grid-template-columns:1fr;gap:3px}
+.msx.v3.kit.land:has(.msx-train-bag) .v-st .br{display:none}
+.msx.v3.kit.land:has(.msx-train-bag) .v-st small[data-ki]::before{display:none}
+.msx.v3.kit.land:has(.msx-train-bag) .v-st b{font-size:13px}
+.msx.v3.kit.land:has(.msx-train-bag) .v-body .v-tr .o{width:43px;height:43px;min-width:43px}
+.msx.v3.kit.land:has(.msx-train-bag) .v-body .v-tr.sel .o{width:49px;height:49px}
+}
+.msx.v3 .v-hd .rt:has(.msx-train-bag){padding:0;background:none;box-shadow:none}
+.msx.v3 .v-hd .msx-train-bag{display:flex;align-items:center;justify-content:center;min-height:44px;gap:4px;padding:0 9px;background:linear-gradient(#fff1c0,#e7b56a);color:#43200c;font-size:13px;font-weight:900;border-radius:8px;border:2px solid #915428;box-shadow:inset 0 0 0 1px #ffe198}
+.msx.v3 .v-hd .msx-train-bag .msx-mk.k3{width:23px;height:23px}
 .msx-supper button>strong{margin-left:auto;font-size:20px}
 .msx-supper button b{font-size:16px}
 .msx-supper button small{display:block;font-size:11px;font-weight:800}
