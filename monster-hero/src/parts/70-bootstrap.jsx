@@ -3691,6 +3691,8 @@ const createAnimationStyle = () => {
         flex:1 1 0% !important;aspect-ratio:auto;align-self:flex-end !important;
       }
       [data-event-story][data-bq-story-fit] :is([data-bq-stand="1"],[data-story-figures][data-story-monsters="1"]) > span { flex:0 1 85% !important; }
+      /* 人の全身絵は、縦に長い画面では元の大きさ(約450px)まで大きく見せる。空きを超える分は縮むので、頭と足は切れない。 */
+      [data-event-story][data-bq-story-fit] [data-bq-stand] > span:not(.mon) {height:min(100%,450px) !important;}
       [data-event-story][data-bq-story-fit] [data-bq-stand] > span.now {transform:none;}
     }
     @media (orientation:portrait) and (max-width:360px) {
