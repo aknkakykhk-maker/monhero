@@ -1,0 +1,308 @@
+{
+  "source": "71e5bac936bfc88e16682b8f88450a09c8a14253",
+  "w": 390,
+  "h": 664,
+  "nav": 1,
+  "origin": 1798638964602.9,
+  "transition": [
+    [
+      1798638983137,
+      "transition-start"
+    ],
+    [
+      1798638983873,
+      "enter",
+      {
+        "n": 3,
+        "rev": 8,
+        "kind": "enter"
+      }
+    ],
+    [
+      1798638984144,
+      "transition-end"
+    ]
+  ],
+  "entry": "はじめから→空き3→冒険の開始",
+  "changes": [
+    "mh_beat_quest_open_slot_v1"
+  ],
+  "keysBefore": [
+    [
+      "mh_beat_quest_open_bag_armor_v2",
+      "05aa28941117b82fb2fd68f6b46d2385bb82342fe9a5c3ac2516ea664d7be93d"
+    ],
+    [
+      "mh_beat_quest_open_bag_book_v2",
+      "fbe0f3a0fcd20c17f34bd041650d854c4d3eb9bebb5b5cc97fc1dadf50b88108"
+    ],
+    [
+      "mh_beat_quest_open_bag_loadout_v2",
+      "6755dd307532b50d8de9fa3463c64157cfc89e2669a2d2fc5b46a203d1e73586"
+    ],
+    [
+      "mh_beat_quest_open_bag_v2",
+      "0fca53771bb7f5eb2964b4f3fd875daec5b8b12fb26f74c52601b3c6ff97374e"
+    ],
+    [
+      "mh_beat_quest_open_combo_v1",
+      "99a408b5443d13e19fec2f768c11aa0250656af408f5bd29365a6a1944cbd195"
+    ],
+    [
+      "mh_beat_quest_open_farm_v1",
+      "6b0ccb421601cf30f0f6ce6a6bc7ac8f240191511bf5d8a448e7d79c074b4248"
+    ],
+    [
+      "mh_beat_quest_open_guide_v1",
+      "0921238123312fd529990c30fd4ce003093e25a1c7115d8d7adb9901247e237d"
+    ],
+    [
+      "mh_beat_quest_open_party_v2",
+      "f5594cdc32d3bccc4191b80db1cfcfcab7f1c0c3f84cdedfa57fd7827fd2153f"
+    ],
+    [
+      "mh_beat_quest_open_played_v1",
+      "23d7bd40ccce3e64a586fc0dbaa8a00a6af618123461cdf611f0380fc285b8e6"
+    ],
+    [
+      "mh_beat_quest_open_resume_v1",
+      "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    ],
+    [
+      "mh_beat_quest_open_slot2_bag_loadout_v2",
+      "6755dd307532b50d8de9fa3463c64157cfc89e2669a2d2fc5b46a203d1e73586"
+    ],
+    [
+      "mh_beat_quest_open_slot2_guide_v1",
+      "22a97e1f3fa445fdea299b21a6ac82bbda488287f9a6d9329e47833dca404362"
+    ],
+    [
+      "mh_beat_quest_open_slot2_party_v2",
+      "e60d4197f83b0be11f38d879d32af152bd05e775b69458dc0348daa866acb1dc"
+    ],
+    [
+      "mh_beat_quest_open_slot2_played_v1",
+      "303fbe5ad2b2b198ac7f789f5571d5336e05ad8b0e3c2aecdbb6b5c74cfeb86b"
+    ],
+    [
+      "mh_beat_quest_open_slot2_resume_v1",
+      "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    ],
+    [
+      "mh_beat_quest_open_slot2_starter_v2",
+      "25cb09a7b3da339016d8c83ad4322222d7d718d83e318799107036af80d1bbd5"
+    ],
+    [
+      "mh_beat_quest_open_slot2_story_v2",
+      "94ccfe2af853957a33065882386879824c4050a63056422835241824421775b5"
+    ],
+    [
+      "mh_beat_quest_open_slot2_train_intro_v1",
+      "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
+    ],
+    [
+      "mh_beat_quest_open_slot2_tutorial_v2",
+      "c12bd079c5238d052ca4b452dccdaf719706dbb9b3ba2c49b7acbd24409b03b3"
+    ],
+    [
+      "mh_beat_quest_open_slot2_tx_v2",
+      "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    ],
+    [
+      "mh_beat_quest_open_slot2_wield_v3",
+      "094f6e0b02ce35fcd503c354ed10dacc90bc65283fd794470f064ffd6bf8ecac"
+    ],
+    [
+      "mh_beat_quest_open_slot_v1",
+      "6b61010392d1937b826cf57a933f1fecc6f0af21e4950c9f08d114db6050a885"
+    ],
+    [
+      "mh_beat_quest_open_starter_v2",
+      "7e3aa2370d2392f487ebd4da7637d75bb4303df74c2f9440b346c4f33d767bf8"
+    ],
+    [
+      "mh_beat_quest_open_story_v2",
+      "cfb45aa7f114995020010129695dc7c0d6942b9237744a086ea7456ef876e240"
+    ],
+    [
+      "mh_beat_quest_open_train_intro_v1",
+      "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
+    ],
+    [
+      "mh_beat_quest_open_tutorial_v2",
+      "2accdaaf5a0f33e55639f3a2d8aea8c82bb972f57b413d065d5ff634d6dd982f"
+    ],
+    [
+      "mh_beat_quest_open_tx_v2",
+      "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    ],
+    [
+      "mh_beat_quest_open_weapons_v3",
+      "501ed72887c76a1ed5e8c3f859dfda577b2e7a50550139b88cee13aabe827075"
+    ],
+    [
+      "mh_beat_quest_open_wield_v3",
+      "094f6e0b02ce35fcd503c354ed10dacc90bc65283fd794470f064ffd6bf8ecac"
+    ],
+    [
+      "mh_beat_quest_preview_proto",
+      "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    ]
+  ],
+  "keysAfter": [
+    [
+      "mh_beat_quest_open_bag_armor_v2",
+      "05aa28941117b82fb2fd68f6b46d2385bb82342fe9a5c3ac2516ea664d7be93d"
+    ],
+    [
+      "mh_beat_quest_open_bag_book_v2",
+      "fbe0f3a0fcd20c17f34bd041650d854c4d3eb9bebb5b5cc97fc1dadf50b88108"
+    ],
+    [
+      "mh_beat_quest_open_bag_loadout_v2",
+      "6755dd307532b50d8de9fa3463c64157cfc89e2669a2d2fc5b46a203d1e73586"
+    ],
+    [
+      "mh_beat_quest_open_bag_v2",
+      "0fca53771bb7f5eb2964b4f3fd875daec5b8b12fb26f74c52601b3c6ff97374e"
+    ],
+    [
+      "mh_beat_quest_open_combo_v1",
+      "99a408b5443d13e19fec2f768c11aa0250656af408f5bd29365a6a1944cbd195"
+    ],
+    [
+      "mh_beat_quest_open_farm_v1",
+      "6b0ccb421601cf30f0f6ce6a6bc7ac8f240191511bf5d8a448e7d79c074b4248"
+    ],
+    [
+      "mh_beat_quest_open_guide_v1",
+      "0921238123312fd529990c30fd4ce003093e25a1c7115d8d7adb9901247e237d"
+    ],
+    [
+      "mh_beat_quest_open_party_v2",
+      "f5594cdc32d3bccc4191b80db1cfcfcab7f1c0c3f84cdedfa57fd7827fd2153f"
+    ],
+    [
+      "mh_beat_quest_open_played_v1",
+      "23d7bd40ccce3e64a586fc0dbaa8a00a6af618123461cdf611f0380fc285b8e6"
+    ],
+    [
+      "mh_beat_quest_open_resume_v1",
+      "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    ],
+    [
+      "mh_beat_quest_open_slot2_bag_loadout_v2",
+      "6755dd307532b50d8de9fa3463c64157cfc89e2669a2d2fc5b46a203d1e73586"
+    ],
+    [
+      "mh_beat_quest_open_slot2_guide_v1",
+      "22a97e1f3fa445fdea299b21a6ac82bbda488287f9a6d9329e47833dca404362"
+    ],
+    [
+      "mh_beat_quest_open_slot2_party_v2",
+      "e60d4197f83b0be11f38d879d32af152bd05e775b69458dc0348daa866acb1dc"
+    ],
+    [
+      "mh_beat_quest_open_slot2_played_v1",
+      "303fbe5ad2b2b198ac7f789f5571d5336e05ad8b0e3c2aecdbb6b5c74cfeb86b"
+    ],
+    [
+      "mh_beat_quest_open_slot2_resume_v1",
+      "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    ],
+    [
+      "mh_beat_quest_open_slot2_starter_v2",
+      "25cb09a7b3da339016d8c83ad4322222d7d718d83e318799107036af80d1bbd5"
+    ],
+    [
+      "mh_beat_quest_open_slot2_story_v2",
+      "94ccfe2af853957a33065882386879824c4050a63056422835241824421775b5"
+    ],
+    [
+      "mh_beat_quest_open_slot2_train_intro_v1",
+      "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
+    ],
+    [
+      "mh_beat_quest_open_slot2_tutorial_v2",
+      "c12bd079c5238d052ca4b452dccdaf719706dbb9b3ba2c49b7acbd24409b03b3"
+    ],
+    [
+      "mh_beat_quest_open_slot2_tx_v2",
+      "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    ],
+    [
+      "mh_beat_quest_open_slot2_wield_v3",
+      "094f6e0b02ce35fcd503c354ed10dacc90bc65283fd794470f064ffd6bf8ecac"
+    ],
+    [
+      "mh_beat_quest_open_slot_v1",
+      "aab78bdbc8d2a7517812b956d625dfd4e1eb5782216c46901172f495bc44ec4d"
+    ],
+    [
+      "mh_beat_quest_open_starter_v2",
+      "7e3aa2370d2392f487ebd4da7637d75bb4303df74c2f9440b346c4f33d767bf8"
+    ],
+    [
+      "mh_beat_quest_open_story_v2",
+      "cfb45aa7f114995020010129695dc7c0d6942b9237744a086ea7456ef876e240"
+    ],
+    [
+      "mh_beat_quest_open_train_intro_v1",
+      "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
+    ],
+    [
+      "mh_beat_quest_open_tutorial_v2",
+      "2accdaaf5a0f33e55639f3a2d8aea8c82bb972f57b413d065d5ff634d6dd982f"
+    ],
+    [
+      "mh_beat_quest_open_tx_v2",
+      "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    ],
+    [
+      "mh_beat_quest_open_weapons_v3",
+      "501ed72887c76a1ed5e8c3f859dfda577b2e7a50550139b88cee13aabe827075"
+    ],
+    [
+      "mh_beat_quest_open_wield_v3",
+      "094f6e0b02ce35fcd503c354ed10dacc90bc65283fd794470f064ffd6bf8ecac"
+    ],
+    [
+      "mh_beat_quest_preview_proto",
+      "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    ]
+  ],
+  "blocked": [
+    {
+      "method": "POST",
+      "own": false,
+      "path": "/rest/v1/rpc/rhythm_week_score_totals"
+    },
+    {
+      "method": "POST",
+      "own": false,
+      "path": "/rest/v1/rpc/rhythm_week_score_totals"
+    },
+    {
+      "method": "POST",
+      "own": false,
+      "path": "/rest/v1/rpc/card_tournament_list"
+    }
+  ],
+  "probe": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 390,
+        "height": 664,
+        "avg_frame_rate": "24/1"
+      }
+    ],
+    "format": {
+      "duration": "5.041667",
+      "size": "286835"
+    }
+  },
+  "sha256": "badf422e2759da71e16088f780c5e99c51902d562d6397b1a9915a3dc5a49147"
+}
