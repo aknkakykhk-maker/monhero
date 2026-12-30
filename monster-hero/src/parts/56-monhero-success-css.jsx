@@ -1860,3 +1860,98 @@ const MSX_CSS = `
 @container msxcm (max-height:264px){.msx .v-cmi.n8{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-content:flex-start;width:100%;max-width:none}.msx .v-cmi.n8 .v-cm{flex-direction:column;align-items:center;padding:2px 3px;gap:1px;flex:1 1 0;min-width:0}.msx .v-cmi.n8 .msx-cm-tap{width:auto;min-height:0;padding-right:3px}.msx .v-cmi.n8 .msx-cm-tap::after{width:calc(100% + 3px);height:max(100%,44px)}.msx .v-cmi.n8 .v-cm .tx{flex:none}.msx .v-cmi.n8 .v-cm .tx .r1{display:none}.msx .v-cmi.n8 .v-cm .afl{display:block}.msx .v-cmi.n8 .v-cm .afl .bd{display:none}.msx .v-cmi.n8 .v-cm .afl small{font-size:10px;display:block!important;margin:0;text-align:center}}
 `;
 
+
+// 育成の各場面で共有する文字、操作、短い場面転換
+const MSX_SCENE_CSS = `
+.msx.v3[data-msx-view] button:focus-visible{outline:3px solid #ffdf62;outline-offset:-3px}
+.msx.v3 .v-ft button.msx-open-bag{flex:0 0 68px;min-height:44px;padding-inline:0;font-size:13px;white-space:nowrap}
+.msx.v3[data-msx-view] .v-ft button{justify-content:center;align-items:center;text-align:center;line-height:1.2}
+.msx.v3[data-msx-view] .v-ft button:active:not(:disabled){translate:0 2px;filter:brightness(1.1)}
+.msx.v3.kit .v-hm-refresh.v-body .v-hm-tiles .v-hm-tile{align-items:center;text-align:center;justify-content:center}
+.msx.v3.kit .v-hm-refresh .v-hm-tiles .v-hm-tile b{font-size:14px;text-align:center}
+.msx.v3.kit .v-hm-refresh .v-hm-tiles .v-hm-tile small{font-size:11px}
+@media (min-height:730px) and (orientation:portrait){
+.msx.v3.kit .v-hm-refresh.v-body .v-scene.hm{height:clamp(220px,calc(100dvh - 525px),410px);max-height:none;aspect-ratio:auto;flex:none}
+.msx.v3.kit .v-hm-refresh.v-body .v-hm-tiles .v-hm-tile{min-height:62px}
+}
+.msx.v3.kit .v-band,.msx.v3.kit .v-st,.msx.v3.kit .v-trsum,.msx.v3.kit .q-sec{font-variant-numeric:tabular-nums}
+.msx.v3.kit .v-band{background:linear-gradient(180deg,#1e100c60,#1b1013cf);border-bottom:1px solid #f1c37180}
+.msx.v3.kit .v-trs .v-tr.sel{background:linear-gradient(#f4952900,#ffa03040);border-radius:12px}
+.msx.v3.kit .v-trs .v-tr.sel .fb{font-size:11px}
+.msx.v3.kit .v-card,.msx.v3.kit .r3 .q-sec,.msx.v3.kit .v-trsum{box-shadow:0 0 0 1px #daab56,inset 0 1px 0 #ffeba244,0 3px 5px #10060370}
+.msx.v3.kit .v-card>.t,.msx.v3.kit .r3 .q-sec h3{color:#ffe4ab;font-weight:900;font-size:13px}
+.msx.v3 .r3 .q-dest .r3-chip{min-height:60px;display:flex;flex-direction:column;align-items:center;padding:5px 0;gap:1px;line-height:1.2;white-space:nowrap;font-size:13px}
+.msx.v3 .r3 .q-dest .r3-chip small{font-weight:800;font-size:11px}
+.msx.v3 .r3 .q-dest .r3-chip.on{filter:drop-shadow(0 0 3px #ffb935)}
+.msx.v3 .q-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:4px;margin:5px 0 6px}
+.msx.v3 .r3 .q-quick button{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:3px;min-height:44px;padding:4px 7px;color:#fff3ce;background:linear-gradient(#553925,#321d13);border:1px solid #bc8d4b;border-radius:8px;font-size:13px;font-weight:800;line-height:1.15}
+.msx.v3 .r3 .q-quick button[aria-pressed=true]{background:linear-gradient(#ffdd79,#ffb43e);color:#4b2006;border-color:#fff2a6}
+.msx.v3 .q-quick button b{font-size:16px;color:#a1f2ab}
+.msx.v3 .q-quick button[aria-pressed=true] b{color:#732400}
+.msx.v3:not(.land) .v-body.r3:has(.q-quick){overflow-y:auto}
+.msx.v3:not(.land) .r3 .q-list{min-height:285px;flex:1 0 auto}
+.msx.v3 .r3 .q-want{flex-shrink:0}
+.msx.v3 .msx-supper.v-body{display:flex;flex-direction:column;gap:8px;overflow-y:auto}
+.msx.v3 .msx-supper .supper-title{position:absolute;top:6%;left:4%;width:92%;text-align:center;color:#ffedaa;font-size:16px;background:linear-gradient(90deg,transparent,#26150ce6 15% 85%,transparent);padding:4px;z-index:3;text-shadow:0 2px 2px #251306}
+.msx.v3 .msx-supper .v-card{display:grid;gap:6px;padding:10px;flex:none;color:#ffedc4;font-size:13px;text-align:center}
+.msx.v3 .msx-supper button[data-meal-choice]{display:flex;align-items:center;gap:8px;min-height:54px;text-align:left;border:2px solid #b38446;background:linear-gradient(#fff2cb,#eac48b);color:#4b240e;border-radius:10px;padding:5px 8px;line-height:1.3}
+.msx.v3 .msx-supper button[aria-pressed=true]{background:linear-gradient(#ffdf65,#ffaf41);border-color:#fff0a9;box-shadow:0 0 5px #ffd257}
+.msx-supper button>span{font-size:22px}
+.msx-supper button>strong{margin-left:auto;font-size:20px}
+.msx-supper button b{font-size:16px}
+.msx-supper button small{display:block;font-size:11px;font-weight:800}
+.msx-supper .supper-info{font-size:11px;line-height:1.45;text-align:left}
+.msx.v3.land .v-body.msx-supper{display:grid;grid-template-columns:1fr 1.25fr;grid-template-rows:auto;align-items:stretch}
+.msx.v3.land .msx-supper .v-scene{grid-area:1/1}
+.msx.v3.land .msx-supper .v-card{grid-area:1/2;align-content:center}
+.msx.v3 .msc-wrap .msc-hero.hi{min-height:0;flex:none}
+.msx.v3 .msc-hero.hi .who{height:clamp(116px,27vh,248px);width:62%;margin-right:28%}
+.msx.v3 .msc-hero.hi .msc-pops{top:25%;right:4%}
+.msx.v3 .msc-hero.hi .msc-pops b{font-size:16px}
+.msx.v3 .msc-hero.hi .big{font-size:40px}
+.msx.v3 .msc-hero.hi .sub{font-size:13px;line-height:1.25}
+.msx.v3 .msc-wrap .msc-foot{box-shadow:none}
+@media(max-width:359px){
+.msx.v3 .r3 .q-dest .r3-chip small{font-size:10px;letter-spacing:-.04em}
+.msx.v3 .r3 .q-quick button{font-size:11px;padding-inline:5px}
+.msx.v3 .q-quick button b{font-size:13px}
+.msx.v3 .v-ft button.msx-open-bag{flex-basis:57px;font-size:12px}
+.msx.v3 .v-ft:has(.msx-open-bag) .go{font-size:14px;white-space:normal}
+}
+/* 入口・編成・助手・育成の詳細。選択中のものは背景と枠の両方で区別する */
+.msx.v3.kit[data-msx-wood] .v-h{line-height:1.35;color:#ffe5ac;text-shadow:0 1px 2px #170c06}
+.msx.v3.kit[data-msx-wood] .v-h small{color:#ffedcf;font-size:11px}
+.msx.v3.kit[data-msx-wood] .v-steps .on{font-size:13px;box-shadow:inset 0 1px 0 #ffea95,0 2px 4px #27140c88}
+.msx.v3.kit[data-msx-wood] .v-aidbox .v-aidsum{padding:6px 8px;border-radius:8px;background:#170e0ab5}
+.msx.v3.kit[data-msx-wood] .v-aidbox .v-aidh{font-size:13px;color:#ffdf91}
+.msx.v3.kit[data-msx-wood] .v-aidbox .v-aidrow{align-items:center}
+.msx.v3.kit[data-msx-wood] .v-bagw .v-bgrid button.sel,.msx.v3.kit[data-msx-wood] .v-cup2.sel{filter:drop-shadow(0 0 3px #ffc144)}
+.msx.v3.kit[data-msx-wood] .v-bagw .t{padding-right:0;color:#ffdf91}
+.msx.v3.kit[data-msx-wood] .v-bagw .v-bsel{background:linear-gradient(105deg,#512e16,#211215);color:#fff3d6}
+.msx.v3.kit[data-msx-wood] .v-bagw .v-bsel b{color:#ffda79}
+.msx.v3.kit[data-msx-wood] .v-bagw .v-bsel small{font-size:11px;line-height:1.4}
+.msx.v3.kit[data-msx-wood] .v-opts .v-opt{min-height:44px;text-align:center;justify-content:center;line-height:1.35}
+.msx.v3.kit[data-msx-wood] .v-talk{line-height:1.5}
+.msx.v3.kit[data-msx-wood] .v-card[data-msx-ability-techs] .h2,.msx.v3.kit .v-card .h2{color:#ffda84;font-size:13px}
+.msx.v3.kit[data-msx-wood] .msx-b3 .row.me{background:linear-gradient(110deg,#67340e,#281507);border-color:#ffda69}
+.msx.v3.kit[data-msx-wood] .msx-b3 .row.me .rk{color:#ffe493}
+.msx.v3.kit[data-msx-wood] .msx-b3 .row.me .pw{color:#fff0bf}
+.msx.v3.kit.land:has([data-msx-kw]) .v-body{overflow:visible}
+.msx.v3.kit.land:has([data-msx-kw]) .v-body .v-band{z-index:5}
+.msx.v3 .msc-wrap[data-msc-win] .msc-rw.sm{color:#fff1ce;background:linear-gradient(110deg,#341e17,#211313);border:1px solid #b57b3c;border-radius:8px}
+.msx.v3 .msc-wrap[data-msc-win] .msc-rw.sm .k{color:#ffde91}
+.msx.v3 .msc-wrap[data-msc-win] .msc-rws{margin-bottom:6px}
+@media(max-height:620px) and (orientation:portrait){
+.msx.v3 .msc-wrap[data-msc-win] .msc-hero.hi .who{height:106px}
+.msx.v3 .msc-wrap[data-msc-win] .msc-hero.hi .big{font-size:32px}
+.msx.v3 .msc-wrap[data-msc-win] .msc-hero.hi .msc-pops b{font-size:13px}
+.msx.v3 .msc-wrap[data-msc-win] .msc-foot{position:static}
+.msx.v3 .r3 .q-quick{grid-template-columns:repeat(3,minmax(0,1fr))}
+.msx.v3 .r3 .q-quick button{flex-direction:column;justify-content:center}
+}
+@keyframes msxSceneIn{from{opacity:.45;translate:0 6px}to{opacity:1;translate:0 0}}
+.msx.v3 .v-body:not(:has(.mbv,.msc-root))>.v-scene:not(.msx-fade,.msx-swl,.msx-swr),.msx.v3 .r3>.q-sec,.msx.v3 .v-body.st>.v-card,.msx.v3 .msc-wrap:not(.mbv):not([data-msc-match]),.msx.v3 .msx-supper [data-meal-result]{animation:msxSceneIn .21s ease-out}
+@media(prefers-reduced-motion:reduce){
+.msx.v3 .v-body>.v-scene,.msx.v3 .r3>.q-sec,.msx.v3 .v-body.st>.v-card,.msx.v3 .msc-wrap,.msx.v3 .msx-supper [data-meal-result],.msx.v3 .msc-hero *,.msx.v3 .msc-rw,.msx.v3 .msx-r3-upcards b{animation-delay:0s!important;animation-duration:.01s!important;animation-iteration-count:1!important}
+}
+`;

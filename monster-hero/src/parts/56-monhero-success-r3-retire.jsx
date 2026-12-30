@@ -58,9 +58,9 @@ function MsxR3GameOver({ run, setRun, onPause }) {
     {!fxDone && typeof MsxFxMoment === 'function' ? <MsxFxMoment kind="over" title="育成は ここまで…" sub="デビュー戦に 3回 負けた" species={s.species} colors={run.colors} onDone={() => setFxDone(true)}/> : null}
     {log ? <div className="v-card">{(run.log || []).length ? run.log.slice().reverse().map((l, i) => <div key={i} className="msx-note">{l.turn}ターン目: {l.t}</div>) : <div className="msx-note">まだありません</div>}</div> : null}
   </>);
-  const foot = <>{ng ? <div className="v-card" style={{ margin: '0 10px 6px', textAlign: 'center' }} role="alert" data-msx-r3-over-ng>保存できませんでした。もう1度押してください</div> : null}<div className="v-ft"><button type="button" onClick={() => setLog(!log)}>📖 記録を見る</button><button type="button" className="go" disabled={busy} onClick={again} data-msx-r3-again>{msxKit() ? '' : '育成を終えて '}モンサクルームへ ▶</button></div></>;
+  const foot = <>{ng ? <div className="v-card" style={{ margin: '0 10px 6px', textAlign: 'center' }} role="alert" data-msx-r3-over-ng>保存できませんでした。もう1度押してください</div> : null}<div className="v-ft"><button type="button" onClick={() => setLog(!log)}>📖 記録を見る</button><button type="button" className="go" disabled={busy} onClick={again} data-msx-r3-again>{msxKit() ? '' : '育成を終えて '}最初の画面へ ▶</button></div></>;
   // 終わりの画面のボタンは行き先が分かる言葉にする(2026-11-19 r1119-025・U-22。前は「← 閉じる」で、どこへ行くか分からなかった)
-  // 上は「中断」(この画面のまま閉じる)・下は「育成を終えて モンサクルームへ」(終わらせる)で、行き先の違いを言葉で分ける(育-133・呼び名は r1119-049)
+  // 上は「中断」(この画面のまま閉じる)・下は「育成を終えて 最初の画面へ」(終わらせる)で、行き先の違いを言葉で分ける(育-133・呼び名は r1119-049)
   return <MsxR3Frame run={run} back="中断" onBack={onPause} body={body} foot={foot}/>;
 }
 
@@ -150,7 +150,7 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
       <MsxStRow who={ws} stats={ws.stats}/>
       <MsxSay aid={s.aid} ex="excited" text={`「${grade.label} だよ! ${run.nick || 'このモンスター'}、よくがんばったね!」`}/>
     </>);
-    return <MsxR3Frame run={run} back={s.pts > 0 ? '戻る' : 'モンサクルームへ'} onBack={s.pts > 0 ? () => setStep('e3') : onPause} right={right} body={body} foot={<div className="v-ft"><button type="button" className="go" onClick={() => setStep('e1')} data-msx-r3-e0>次へ ▶</button></div>}/>;
+    return <MsxR3Frame run={run} back={s.pts > 0 ? '戻る' : '最初の画面へ'} onBack={s.pts > 0 ? () => setStep('e3') : onPause} right={right} body={body} foot={<div className="v-ft"><button type="button" className="go" onClick={() => setStep('e1')} data-msx-r3-e0>次へ ▶</button></div>}/>;
   }
 
   // ---- E3 能力ポイントをまとめて使う ----
@@ -216,7 +216,7 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
       <MsxSay aid={s.aid} ex="excited" text={ws.pts > 0 ? '「能力ポイントが残ってるよ! 使い切ってから、最後の評価を見よう!」' : '「使い切ったね! それじゃあ、最後の評価を見よう!」'}/>
     </>);
     const foot = <div className="v-ft"><button type="button" onClick={() => setPtListNow([])}>振り直す</button><button type="button" className="go" onClick={() => { setRun({ ...run, s: ws }); setPtListNow([]); setStep('e0'); }} data-msx-r3-e3>決定 ▶</button></div>;
-    return <MsxR3Frame run={run} back="モンサクルームへ" onBack={onPause} right={right} body={body} foot={foot}/>;
+    return <MsxR3Frame run={run} back="最初の画面へ" onBack={onPause} right={right} body={body} foot={foot}/>;
   }
 
   // ---- E1 振り返り ----
@@ -333,7 +333,7 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
       </div>
       <MsxSay aid={ws.aid} ex="happy" text="「おつかれさま! 次の育成で、編成に入れてあげてね」"/>
     </>);
-    return <MsxR3Frame run={run} back="" onBack={() => { setRun(null); onPause(); }} right={right} body={body} foot={<div className="v-ft r3-done-ft"><button type="button" onClick={() => setShowBox(true)} data-msx-r3-done-box>マスモンボックス</button><button type="button" className="go" onClick={() => { setRun(null); onPause(); }} data-msx-r3-home>モンサクルームへ ▶</button></div>}/>;
+    return <MsxR3Frame run={run} back="" onBack={() => { setRun(null); onPause(); }} right={right} body={body} foot={<div className="v-ft r3-done-ft"><button type="button" onClick={() => setShowBox(true)} data-msx-r3-done-box>マスモンボックス</button><button type="button" className="go" onClick={() => { setRun(null); onPause(); }} data-msx-r3-home>最初の画面へ ▶</button></div>}/>;
   }
   // ---- 第3版の見た目(2026-12-06 r1206-014 社長「多すぎて分かりにくい」→ 案A): 色で分けた4つのタブ + 3列の升。押した1つを上の大きな札に出し、そこで −/＋。
   //   上にポイントの帯(使った分を能力ごとの色で区切る)と取った物の枠(8種類)。取れる物・値段・上限・保存の形は今のまま(tap・auto・decide は同じ)
@@ -445,12 +445,12 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
 
 // ---- 回2の MsxPlay から呼ぶ入口 ----
 // kind: 'battle'(期末・ヒーローズファイナル・月の大会の1戦。run.phase === 'battle')/'over'(引退・ゲームオーバー)/'cup'(受付)/'shugyo'(修行)
-function MsxR3({ owned, kind, run, setRun, v, ev, ctx, bondLv, debug, onBack, onPause, onActed, questReturn = null, onRaiseCondition = null }) {
+function MsxR3({ owned, onBag, kind, run, setRun, v, ev, ctx, bondLv, debug, onBack, onPause, onActed, questReturn = null, onRaiseCondition = null }) {
   if (!msxSuc || !run || !run.s) return null;
   if (kind === 'battle') return <MsxR3Battle owned={owned} run={run} setRun={setRun} v={v} ev={ev} ctx={ctx} bondLv={bondLv} onPause={onPause} debug={debug}/>;
   if (kind === 'over') return <MsxR3Over run={run} setRun={setRun} ctx={ctx} bondLv={bondLv} onPause={onPause} debug={debug}/>;
   if (kind === 'cup') return <MsxR3Cup run={run} setRun={setRun} v={v} ev={ev} onBack={onBack} onActed={onActed}/>;
-  if (kind === 'shugyo') return <MsxR3Shugyo run={run} setRun={setRun} v={v} ev={ev} onBack={onBack} onPause={onPause} questReturn={questReturn} onRaiseCondition={onRaiseCondition}/>;
+  if (kind === 'shugyo') return <MsxR3Shugyo onBag={onBag} run={run} setRun={setRun} v={v} ev={ev} onBack={onBack} onPause={onPause} questReturn={questReturn} onRaiseCondition={onRaiseCondition}/>;
   return null;
 }
 

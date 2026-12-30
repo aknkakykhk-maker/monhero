@@ -44,8 +44,14 @@ const msxFxArena = async (venue) => {
   await use('back', (im, iw, ih) => { const e = Math.round(iw * 40 / 1080); x.drawImage(im, 0, bt, 1, bh); x.drawImage(im, 0, 0, e, ih, -0.06, bt, 0.062, bh); x.drawImage(im, iw - e, 0, e, ih, 0.998, bt, 0.064, bh); const g = x.createLinearGradient(0, bt, 0, 0.75); [[0, 0], [0.3, V.a], [0.8, V.a * 0.9], [1, 0]].forEach(([p, a]) => g.addColorStop(p, `rgba(${V.shade},${a})`)); x.fillStyle = g; x.fillRect(-0.1, bt, 1.3, Math.max(0.01, 0.75 - bt)); });
   // 観客は焼きこみ、わいた時だけ上へはねる分を重ねる(毎コマの塗りを減らす)。上のふちの暗さと、炎の明かりのにじみも焼く
   const crowd = []; for (const n of ['c1', 'c2']) await use(n, (im, iw, ih) => { x.drawImage(im, 0, V.c, 1, ih / iw); crowd.push([n, fit(im, iw, ih)]); });
+  msxArenaLight(x);
   if (V.fire) MSX_BOUT_FIRE.forEach(([fx, fy]) => { const q = x.createRadialGradient(fx, fy, 0, fx, fy, 0.075); q.addColorStop(0, `rgba(${V.fire[0]},.38)`); q.addColorStop(0.5, `rgba(${V.fire[1]},.18)`); q.addColorStop(1, `rgba(${V.fire[1]},0)`); x.fillStyle = q; x.fillRect(fx - 0.075, fy - 0.075, 0.15, 0.15); }); const v = x.createLinearGradient(0, 0.02, 0, 0.30); v.addColorStop(0, `rgba(${V.vig},${V.va})`); v.addColorStop(1, `rgba(${V.vig},0)`); x.fillStyle = v; x.fillRect(-0.1, -0.1, 1.3, 0.4);
-  list.push(['far', far]); await use('floor', (im, iw, ih) => list.push(['floor', fit(im, iw, ih, Math.round(ih * 32 / 389))])); list.push(...crowd); const [f1, f2] = V.fire || ['255,243,208', '255,224,160'];
+  list.push(['far', far]); await use('floor', (im, iw, ih) => {
+    const floor = fit(im, iw, ih, Math.round(ih * 32 / 389));
+    const ctx = floor.getContext('2d');
+    ctx.save(); ctx.scale(floor.width, floor.height); msxArenaLight(ctx, true); ctx.restore();
+    list.push(['floor', floor]);
+  }); list.push(...crowd); const [f1, f2] = V.fire || ['255,243,208', '255,224,160'];
   list.push(['fire', msxFxCanvas(96, 96, (x) => { const g = x.createRadialGradient(48, 48, 0, 48, 48, 47); g.addColorStop(0, `rgba(${f1},.55)`); g.addColorStop(0.5, `rgba(${f2},.25)`); g.addColorStop(1, `rgba(${f2},0)`); x.fillStyle = g; x.fillRect(0, 0, 96, 96); })]); return { V, list };
 };
 const MSX_FX_TALL = [168, 148, 116, 86], MSX_FX_GAP = [-46, 34, 104, null]; // 間合いごとの、小さいほうの子の背と、2体の体のふちの間(px)。null = 画面の左右の端

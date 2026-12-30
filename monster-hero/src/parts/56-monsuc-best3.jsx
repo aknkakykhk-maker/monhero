@@ -65,9 +65,9 @@ function MsxBest3({ b, run }) {
           style={{ top: 8 + i * MSX_B3_ROW, height: MSX_B3_ROW - 8, transform: go ? 'none' : me ? 'scale(.7)' : `translateY(${startOf(i, e)}px)`, opacity: go || !me ? 1 : 0 }}>
           <b className={`pl p${i + 1}`}>{i + 1}</b>
           {thumb(e.species) ? <MsxMonFace species={e.species} colors={e.colors}/> : null}
-          {me ? <span className="nm"><small>今回</small></span> : <span className="nm">{name(e)}</span>}
+          {me ? <span className="nm"><small>今回</small> {name(e)}</span> : <span className="nm">{name(e)}</span>}
           <span className="rk">{e.rank}</span>
-          {me ? null : <b className="pw">{fmt(e.power)}</b>}
+          <b className="pw">{fmt(e.power)}</b>
         </div>);
       })}
     </div>

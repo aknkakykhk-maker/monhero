@@ -7,7 +7,7 @@ const MSX_R3_DIST = Object.freeze(['零', '近', '中', '遠']);
 const MSX_R3_COURSE_BG = Object.freeze({ fire: 'images/story-bg/monsuc_shugyo_fire.webp', ice: 'images/story-bg/xmas_mountain_road.jpg', wind: 'images/story-bg/bq_windmill_hill.webp', star: 'images/story-bg/monsuc_shugyo_star.webp' });
 const MSX_STAT_KEYS_R3 = ['life', 'pow', 'wise', 'hit', 'eva', 'tough'];
 const MSX_R3_QCOL = Object.freeze(['#38bdf8', '#a78bfa', '#f472b6', '#34d399', '#fb7185', '#facc15']); // 内訳の編成の子の色(段演出 MsxQfxRows と同じ並び)
-function MsxR3Shugyo({ run, setRun, v, ev, onBack, onPause, questReturn = null, onRaiseCondition = null }) {
+function MsxR3Shugyo({ onBag, run, setRun, v, ev, onBack, onPause, questReturn = null, onRaiseCondition = null }) {
   const { SUC } = msxSuc;
   const s0 = run.s;
   useMsxR3Lines(s0.aid);
@@ -41,7 +41,6 @@ function MsxR3Shugyo({ run, setRun, v, ev, onBack, onPause, questReturn = null, 
   const isSuper = want.length >= 2;
   // 率は行き先(旬)で変わるので、選んでいる行き先で出し直す。2つ選んだら超修行の率
   const list = typeof SUC.learnable === 'function' ? SUC.learnable(s0, course) : ((v.shugyo && v.shugyo.techs) || []);
-  const rateOf = {}; const rankOf = {}; list.forEach((t) => { rateOf[t.id] = isSuper && t.superRate != null ? t.superRate : t.rate; rankOf[t.id] = t.rank; });
   const tickets = (v.shugyo && v.shugyo.tickets) || s0.tickets || 0;
   // 1つ目はそのまま。2つ目は超修行の残りがあるときだけ(無ければ入れ替え)
   const superTk = SH.superTickets || 2; const tk0 = (v.shugyo && v.shugyo.tickets) || s0.tickets || 0;
@@ -49,6 +48,15 @@ function MsxR3Shugyo({ run, setRun, v, ev, onBack, onPause, questReturn = null, 
   const hpOf = (sup) => (typeof SUC.shugyoHpOf === 'function' ? SUC.shugyoHpOf(s0, sup) : (SH.hp || 30) * (sup ? 2 : 1));
   const shortOf = (sup) => Math.max(0, hpOf(sup) - Math.round(Number(s0.hp) || 0));
   const superWhy = superLeft <= 0 ? 'この育成の超修行は使いきった' : tk0 < superTk ? `超修行はチケットが${superTk}枚いる` : shortOf(true) ? `超修行は体力が${hpOf(true)}いる。体力があと${shortOf(true)}足りない` : '';
+  const withTech = (id) => want.length === 1 && !superWhy ? [...want, id] : [id];
+  const rateOf = {}; const rankOf = {};
+  list.forEach(t => {
+    const picks = want.includes(t.id) ? want : withTech(t.id);
+    const tech = all.find(x => x.id === t.id);
+    rateOf[t.id] = tech && SUC.techRate ? SUC.techRate(s0, tech, { course, super: picks.length === 2, picks })
+      : isSuper && t.superRate != null ? t.superRate : t.rate;
+    rankOf[t.id] = t.rank;
+  });
   // 修行の内訳の表示(予告・結果で共用): 小数は1桁まで・整数はそのまま。顔は段演出(MsxQfxRows)と同じ出し方
   const shFmt = (n) => { const x = Math.round(Number(n) * 10) / 10; return Number.isInteger(x) ? String(x) : x.toFixed(1); };
   const shThumb = (m) => (m ? <MsxMonFace species={m.species} colors={m.colors}/> : null);
@@ -69,7 +77,7 @@ function MsxR3Shugyo({ run, setRun, v, ev, onBack, onPause, questReturn = null, 
       {src.length ? <> → <span className="q-nw">合わせて <b>×{(Math.round(mi.mul * 100) / 100).toFixed(2)}</b></span></> : <span className="q-nw">×1.00</span>}
       {tail.length ? <>（{tail.map((t, i) => <React.Fragment key={i}>{i ? '・' : ''}<span className="q-nw">{t}</span></React.Fragment>)}）</> : null}</span>);
   };
-  const toggle = (id) => setWant((w) => (w.includes(id) ? w.filter((x) => x !== id) : w.length === 0 ? [id] : w.length === 1 && !superWhy ? [...w, id] : [id]));
+  const toggle = (id) => setWant(want.includes(id) ? want.filter(x => x !== id) : withTech(id));
   // 右の欄から枠を指定して入れる(入れ替え)。超修行ができないときは技1つだけなので、入れると今の技と入れ替わる
   const pickInto = (id, i) => setWant((w) => {
     const rest = w.filter((x) => x !== id);
@@ -191,7 +199,7 @@ function MsxR3Shugyo({ run, setRun, v, ev, onBack, onPause, questReturn = null, 
   const choiceLine = msxR3Line('turn.shugyo.choose', run, {}, '「まず｜覚えたい技を｜枠に入れてね。｜2つ入れると｜超修行!」');
   const say = msxPh(want.length >= 2 ? '「2つで｜超修行!｜2つとも｜覚えることも｜あるよ。｜能力の上がりも｜疲れも｜2回分だからね」' : want.length === 1 ? (superWhy ? `「この技で｜いこう!｜(${superWhy}から、｜技は｜1つだけ)」` : '「いいね!｜もう1つ選ぶと｜超修行に｜なるよ」') : (noTech ? '「いまは｜覚えられる技が｜ないみたい」' : choiceLine.t));
   const slot = (id) => {
-    if (!id) return <div className="q-slot msx-kp" data-msx-r3-qslot="0">{want.length ? (superWhy ? '超修行は できない' : <span>{msxKe('+ もう1つ選ぶと 🔥超修行')}</span>) : (noTech ? 'いま覚えられる技がない' : '＋ 下の緑の技を押して入れる')}</div>;
+    if (!id) return <div className="q-slot msx-kp" data-msx-r3-qslot="0">{want.length ? (superWhy ? '超修行は できない' : <span>{msxKe('+ もう1つ選ぶと 🔥超修行')}</span>) : (noTech ? 'いま覚えられる技がない' : '技名を押して選ぶ')}</div>;
     const t = all.find((x) => x.id === id) || {};
     // 覚える率が上がる条件(加点・満たした1つにつき +5%): いま選んでいる技の組み合わせで数える(選んだ技の段の合計)
     const bc = typeof SUC.techBoostConds === 'function' ? SUC.techBoostConds(s0, t, want) : [];
@@ -205,9 +213,10 @@ function MsxR3Shugyo({ run, setRun, v, ev, onBack, onPause, questReturn = null, 
   // 上がる見込み(予告): 芯の生内訳 shugyoPartsOf + 倍率 shugyoMulOf で、行き先を替えるたびに出し直す。最終見込みは act と同じ組み立て (①+② × mulB + toku) × mulA × (超修行なら 2)
   const pvParts = typeof SUC.shugyoPartsOf === 'function' ? SUC.shugyoPartsOf(s0, course) : null;
   const pvMul = typeof SUC.shugyoMulOf === 'function' ? SUC.shugyoMulOf(s0) : null;
-  const pvRows = pvParts ? MSX_STAT_KEYS_R3.map((k) => { const p = pvParts[k] || { base: 0, team: [] }; const raw = p.base + (p.team || []).reduce((a, x) => a + x.v, 0); if (!(raw > 0)) return null; const exp = Math.round((raw * (pvMul ? pvMul.mulB : 1) + (pvMul ? pvMul.toku : 0)) * (pvMul ? pvMul.mulA : 1) * (isSuper ? 2 : 1)); return { k, p, exp }; }).filter(Boolean) : [];
+  const previewRows = (pvParts) => pvParts ? MSX_STAT_KEYS_R3.map((k) => { const p = pvParts[k] || { base: 0, team: [] }; const raw = p.base + (p.team || []).reduce((a, x) => a + x.v, 0); if (!(raw > 0)) return null; const exp = Math.round((raw * (pvMul ? pvMul.mulB : 1) + (pvMul ? pvMul.toku : 0)) * (pvMul ? pvMul.mulA : 1) * (isSuper ? 2 : 1)); return { k, p, exp }; }).filter(Boolean) : [];
+  const pvRows = previewRows(pvParts);
   const pvTop = [...pvRows].sort((a, b) => b.exp - a.exp).slice(0, 2); // 閉じているときの要約(上がる量の多い順に2つ)
-  const focusTech = focusT || all.find((x) => x.id === want[0]) || all[0] || null; // 右の欄に出す技(押した技 → 選んだ1つ目 → 表の1つ目)
+  const focusTech = focusT || all.find((x) => x.id === want[0]) || all.find(x => rateOf[x.id] != null) || all[0] || null; // 右の欄に出す技(押した技 → 選んだ1つ目 → 表の1つ目)
   const raise = (c) => {
     const f = c.focus;
     if (f.kind === 'learn') {
@@ -231,10 +240,14 @@ function MsxR3Shugyo({ run, setRun, v, ev, onBack, onPause, questReturn = null, 
     <MsxBand s={s0} v={v} ev={ev} use={hpOf(isSuper)}/>
     <div className="q-say"><img src={typeof msxFace === 'function' ? msxFace(s0.aid, !want.length && !noTech ? choiceLine.e || 'happy' : 'happy') : msxBody(s0.aid, !want.length && !noTech ? choiceLine.e || 'happy' : 'happy')} alt=""/><p className="msx-kp" data-msx-r3-qsay>{say}</p></div>
     <div className="q-sec"><h3><i>1</i>行き先<span className="tk" data-ki={msxKiOf('🎫')}>{msxKiOf('🎫') ? null : '🎫 '}チケット {tickets}枚</span></h3>
-      <div className="r3-bar q-dest">{courses.map((k) => <button type="button" key={k} className={`r3-chip ${k === course ? 'on' : ''}`} onClick={() => setCourse(k)} data-msx-r3-course={k}>{SH.courses[k].name}</button>)}</div>
-      <div className="v-stg">{cur.stages.map((pair, i) => <React.Fragment key={i}>{msxKiOf(MSX_STAT_ICON[pair[0]])
+      <div className="r3-bar q-dest">{courses.map((k) => <button type="button" key={k} className={`r3-chip ${k === course ? 'on' : ''}`} onClick={() => setCourse(k)} data-msx-r3-course={k} aria-pressed={k === course}>
+        <b>{SH.courses[k].name}</b>
+        {(k === course ? pvTop : previewRows(SUC.shugyoPartsOf ? SUC.shugyoPartsOf(s0, k) : null).sort((a, b) => b.exp - a.exp).slice(0, 2)).map(row =>
+          <small key={row.k}>{MSX_STAT_NAME[row.k]} +{row.exp}</small>)}
+      </button>)}</div>
+      {pvOpen && <div className="v-stg">{cur.stages.map((pair, i) => <React.Fragment key={i}>{msxKiOf(MSX_STAT_ICON[pair[0]])
         ? <div data-ki={msxKiOf(MSX_STAT_ICON[pair[0]])}><small>第{i + 1}段</small>{MSX_STAT_NAME[pair[0]]}{pair[1] ? <> &amp; {msxKe(MSX_STAT_ICON[pair[1]])}{MSX_STAT_NAME[pair[1]]}</> : null}</div>
-        : <><div><small>第{i + 1}段</small>{pair.map((k) => `${MSX_STAT_ICON[k]} ${MSX_STAT_NAME[k]}`).join(' & ')}</div><i>▶</i></>}</React.Fragment>)}<div className="last" data-ki={msxKiOf('✨')}><small>さいごに</small>{msxKiOf('✨') ? null : '✨ '}技を覚える</div></div>
+        : <><div><small>第{i + 1}段</small>{pair.map((k) => `${MSX_STAT_ICON[k]} ${MSX_STAT_NAME[k]}`).join(' & ')}</div><i>▶</i></>}</React.Fragment>)}<div className="last" data-ki={msxKiOf('✨')}><small>さいごに</small>{msxKiOf('✨') ? null : '✨ '}技を覚える</div></div>}
       {pvRows.length ? <div className="q-pv" data-msx-r3-qpv>
         <button type="button" className="q-pv-h q-tgl" onClick={() => setPvOpen(!pvOpen)} aria-expanded={pvOpen}>上がる見込み{isSuper ? msxKe('（🔥超修行・2回分）') : ''}{pvOpen ? null : <span className="q-pv-sum">{pvTop.map(({ k, exp }) => `${MSX_STAT_NAME[k]} +${exp}`).join('・')}{pvRows.length > 2 ? ` ほか${pvRows.length - 2}つ` : ''}</span>}<span className="q-tgl-t">{pvOpen ? '閉じる ▴' : '開く ▾'}</span></button>
         {pvOpen ? <><div className="q-pv-grid">{pvRows.map(({ k, p, exp }) => (<div className="q-pv-c" key={k}>
@@ -246,13 +259,23 @@ function MsxR3Shugyo({ run, setRun, v, ev, onBack, onPause, questReturn = null, 
         </div>))}</div>
         {pvMul ? <div className="q-pv-mul msx-kp">{mulLine(pvMul, isSuper)}</div> : null}</> : null}
       </div> : null}
-      {SUC.DIST_UP && SUC.DIST_UP.course && Number.isInteger(SUC.DIST_UP.course[course]) ? <div className="q-note msx-kp" data-msx-r3-qapt>ときどき「{MSX_R3_DIST[SUC.DIST_UP.course[course]]}」の間合い適性が1段上がる{typeof SUC.aptUpRoom === 'function' && !SUC.aptUpRoom(s0, SUC.DIST_UP.course[course], 'quest') ? '(この育成では、もう上がらない)' : ''}</div> : null}
+      {pvOpen && SUC.DIST_UP && SUC.DIST_UP.course && Number.isInteger(SUC.DIST_UP.course[course]) ? <div className="q-note msx-kp" data-msx-r3-qapt>ときどき「{MSX_R3_DIST[SUC.DIST_UP.course[course]]}」の間合い適性が1段上がる{typeof SUC.aptUpRoom === 'function' && !SUC.aptUpRoom(s0, SUC.DIST_UP.course[course], 'quest') ? '(この育成では、もう上がらない)' : ''}</div> : null}
     </div>
     <div className={`q-sec q-want${want.length ? '' : ' need'}`} data-msx-r3-qwant><h3><i>2</i>覚えたい技<span className="tk" data-ki={msxKiOf('🔥')}>2つで{msxKiOf('🔥') ? null : '🔥'}超修行・残り{superLeft}回</span></h3>
+      {!noTech && <div className="q-quick">
+        {all.filter(t => rateOf[t.id] != null).map(t => {
+          const selected = want.includes(t.id);
+          const rate = rateOf[t.id];
+          return <button type="button" key={t.id} aria-pressed={selected} data-msx-learn={t.id}
+            onClick={() => { setFocusT(t); toggle(t.id); }}>
+            <span>{selected ? '✓ ' : ''}{t.name}</span><b>{Math.round(rate * 100)}%</b>
+          </button>;
+        })}
+      </div>}
       <div className="q-slots">{slot(want[0])}{slot(want[1])}</div>
       {/* 超修行のわけ・できないわけは上の吹き出しと空いた枠が言うので、ここでは言わない(2026-12-08 技の表を1画面に収めるため) */}
     </div>
-    <div className="q-sec q-list" ref={qRef} data-msx-r3-techlist><h3><i>3</i>覚えられる技<span className="tk">タップで右に詳しさ・入れ替え</span></h3>
+    <div className="q-sec q-list" ref={qRef} data-msx-r3-techlist><h3><i>3</i>覚えられる技<span className="tk">技の詳細と入れ替え</span></h3>
       {all.length ? <div className="q-twrap"><MsxTechGrid className="q" all={all} head={aptHead} cell={(alts, r, d, cellK) => {
         // 詳細の技の升目と同じ部品(2026-11-15 社長 r1115-040)。升の技: 覚えた技 → 選んだ技(その升の選び) → 並びの1つ目
         const gotOf = (x) => (s0.techs || []).includes(x.id);
@@ -304,6 +327,7 @@ function MsxR3Shugyo({ run, setRun, v, ev, onBack, onPause, questReturn = null, 
         覚えられる技が無いわけ(noTech)だけ帯に残す。頭の絵文字はやめた(束8 r1206-011・ui-rules §3-6・§0b-5) */}
     {pickWhy && noTech ? <div className="q-hpng msx-kp" data-msx-r3-qpick>{pickWhy}</div> : null}
     {hpShort ? <div className="q-hpng msx-kp" data-msx-r3-qhp>{isSuper ? '超修行' : '修行'}は体力を {hpOf(isSuper)} 使う。体力があと <b>{hpShort}</b> 足りない(休む・遊ぶで回復)</div> : null}
-    <div className="v-ft">{/* 戻るは左上の1つ(2026-11-20 r1119-013 ⑥ API 点検) */}<button type="button" className={`go${hpShort || pickWhy ? ' off' : ''}`} disabled={tickets <= 0 || hpShort > 0 || !!pickWhy} onClick={go} data-msx-r3-shugyo>{pickWhy ? (noTech ? '修行できない' : '技を枠に入れると修行できる') : hpShort ? `体力があと${hpShort}足りない` : <>{isSuper ? '超修行する' : '修行する'}<img src="images/success/items/training-ticket.png" alt="チケット" style={{ width: 20, height: 20, objectFit: 'contain', margin: '0 2px 0 6px' }}/>{tickets} → {Math.max(0, tickets - (isSuper ? superTk : 1))}</>}</button></div></>);
+    <div className="v-ft">{onBag && <button type="button" className="msx-open-bag" data-msx-quest-bag
+      onClick={() => onBag({ course, want, focusT: focusTech, pvOpen, scrollTop: qRef.current ? qRef.current.scrollTop : 0 })}>持ち物</button>}{/* 戻るは左上の1つ(2026-11-20 r1119-013 ⑥ API 点検) */}<button type="button" className={`go${hpShort || pickWhy ? ' off' : ''}`} disabled={tickets <= 0 || hpShort > 0 || !!pickWhy} onClick={go} data-msx-r3-shugyo>{pickWhy ? (noTech ? '修行できない' : '技を選んでね') : hpShort ? `体力があと${hpShort}足りない` : <>{isSuper ? '超修行する' : '修行する'}<img src="images/success/items/training-ticket.png" alt="チケット" style={{ width: 20, height: 20, objectFit: 'contain', margin: '0 2px 0 6px' }}/>{tickets} → {Math.max(0, tickets - (isSuper ? superTk : 1))}</>}</button></div></>);
   return <MsxR3Frame run={run} onBack={onBack} body={body} foot={foot}/>;
 }

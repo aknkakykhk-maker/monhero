@@ -39,6 +39,12 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2026-12-31 03:24', type:'update', group:'success', status:'new', releaseFlag:'monheroSuccess', helpId:'success-cup',
+    title:'モンヒロサクセスの試合・ごはん・修行の画面を見直しました',
+    items:['試合中に、誰がどの技を使ったか、当たっていくつ減ったかを順に表示します。',
+      '大会をスキップしても結果を確認できます。優勝して育成が続くときは、そのままごはんを選べます。',
+      '修行の行き先ごとに伸びる能力を比べて、技名と覚える率を見ながら選べます。',
+      'トレーニングや修行を選んでいる途中でも、持ち物を使って同じ画面に戻れます。'] },
   { date:'2026-12-31 02:31', type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'ビートクエストの地図で、修行の場を選んだ時の音を直しました',
     items:['修行の場を選ぶと、その場所に合わない曲が流れることがありました。同じ土地の話と同じ音が流れます。'] },
