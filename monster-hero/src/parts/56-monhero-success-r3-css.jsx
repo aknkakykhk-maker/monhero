@@ -86,6 +86,11 @@ const MSX_R3_CSS = `
 .msx .r3 .q-list>.q-note{font-size:9.5px;line-height:1.25}
 .msx .r3 .q-td .q-lock>div.ok{background:#14532d;border-color:#16a34a}
 .msx .r3 .q-td .q-lock>div b{color:#fca5a5}.msx .r3 .q-td .q-lock>div.ok b{color:#86efac}
+.msx .r3 .q-td .q-lock>button.q-need{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;box-sizing:border-box;width:100%;min-height:44px;border:1px solid #be984d;border-radius:7px;background:#2a180c;color:#fff0cb;font:inherit;text-align:left;padding:6px;cursor:pointer}
+.msx .r3 .q-td .q-lock>button.q-need i{font-style:normal;color:#dacba9;flex:none;font-size:10.5px}
+.msx .r3 .q-td .q-lock>button.q-need b{margin-left:auto;font-size:10.5px;color:#fca5a5}
+.msx .r3 .q-td .q-lock>button.q-need span{order:3;flex:1 1 100%;min-width:0}
+.msx .r3 .q-td .q-lock>button.q-need strong{flex:none;order:2;text-align:right;color:#ffda78;font-size:11px}
 .msx .r3 .q-td .q-lock p{color:#cbd5e1;font-size:10.5px}
 .msx .r3 .q-nw{white-space:nowrap}
 .msx .r3 .q-pv{margin-top:3px;padding:3px 7px 4px;border-radius:10px;background:rgba(15,23,42,.55);border:1px solid #ffffff1f}

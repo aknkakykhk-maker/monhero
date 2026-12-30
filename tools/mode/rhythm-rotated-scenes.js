@@ -136,7 +136,7 @@ const QUEST_INIT = () => {
   if (!localStorage.getItem('mh_beat_quest_open_tutorial_v2')) localStorage.setItem('mh_beat_quest_open_tutorial_v2', JSON.stringify({ v: 1, seen: ['ep1-pick', 'b1-pick', 'b1-dmg', 'b1-go', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'b3-wear', 'b3-arm', 'b3-go', 'guts-low', 'kill-able', 'next2-spot', 'next2-go', 'next3-spot', 'next3-go', 'map-rec', 'note-hold', 'note-slide', 'note-flick', 'note-sky', 'ep1-notes', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'ep2-guts', 'ep2-order', 'ep2-map', 'ep3-techs', 'drops', 'gear', 'element', 'train', 'weekly', 'tech-wpn'] }));
 };
 const QUEST = [
-  { id: 'クエストのお話', covers: [], go: async (t) => { await t.mode(); await t.tap('[data-rhythm-mode-hub]', { ms: 1800 }); return t.wait('[data-beat-quest]', 12000); } },
+  { id: 'クエストのお話', covers: [], go: async (t) => { await t.mode(); await t.tap('[data-rhythm-mode-hub]', { ms: 1800 }); if (await t.wait('[data-beat-quest-opening-go]', 12000)) await t.tap('[data-beat-quest-opening-go]', { ms: 1800 }); return t.wait('[data-beat-quest]', 12000); } },
   { id: 'クエストの戦い', covers: ['state:RHYTHM_QUEST'], go: async (t) => { for (let i = 0; i < 5 && !(await t.has('[data-beat-quest-battle]')); i++) { if (!(await t.text(/^(スキップ|飛ばす)$/, 900))) await t.text(/^(次へ|はい|OK|はじめる.*|.*はじめる)$/, 900); } await t.s.wait(900); return t.has('[data-beat-quest-battle]'); } },
   { id: 'クエストの戦いの記録', covers: [], go: async (t) => t.text(/^記録$/) },
 ];

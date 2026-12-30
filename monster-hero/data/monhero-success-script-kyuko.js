@@ -404,6 +404,9 @@
     {"id":"scn.kyuko.wear.xmas.a.kyuko2","who":"kyuko","e":"happy","t":"{mon}、いいところに気づくねぇ。見る目あるよぉw"},
     {"id":"scn.kyuko.wear.xmas.b.kyuko1","who":"kyuko","e":"happy","t":"今日は黄色のサンタだよぉ。町で一番目立つでしょw"},
     {"id":"scn.kyuko.wear.xmas.b.kyuko2","who":"kyuko","e":"wink","t":"{mon}、はぐれたら、この帽子を目印にしてねぇ笑"},
+    {"id":"turn.cup.desk.kyuko1","who":"kyuko","e":"happy","t":"出られる大会、並べといたよぉ。どれなら勝てるか見よ笑"},
+    {"id":"turn.cup.none.kyuko1","who":"kyuko","e":"normal","t":"今月はお休みだねぇ。次に向けて仕込んどこ"},
+    {"id":"turn.shugyo.choose.kyuko1","who":"kyuko","e":"happy","t":"どの技で組む？ 2つ選ぶと超修行だよぉ笑"},
   ];
   const heads = null;
   const part = Object.freeze({ rows: Object.freeze(rows), heads });
