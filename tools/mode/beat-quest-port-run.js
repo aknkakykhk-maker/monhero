@@ -73,7 +73,7 @@ function damage(before, hit, result) {
 }
 // 出会った港の敵の技を、通常の勝率とは別に点検。素の隊で防御を外し、単体技は1体ずつ
 // 生き残った場合も試す。第16話は起きた直後から順番に撃たせ、寝起きの補正も本体に任せる。
-function unguarded(b) {
+function unguarded(b, guardRate = 0) {
   const f = b.foe;
   assert(f.port || (b.run.train && b.run.ch === 2 && !f.set), '港の敵だけを対象にする');
   const report = { shots: 0, peak: 0, lethal: 0 };
@@ -95,7 +95,7 @@ function unguarded(b) {
     for (const aim of target === 'all' ? [-1] : b.members.map((_, i) => i)) {
       const members = b.members.map((m, i) => ({ ...m, hp: aim < 0 || i === aim ? m.hpMax : 0 }));
       const start = { ...turn, members };
-      const hit = Q.beatQuestTurnApply(start, 0, null).log.slice(b.log.length).find(x => x.k === 'foe');
+      const hit = Q.beatQuestTurnApply(start, guardRate, null).log.slice(b.log.length).find(x => x.k === 'foe');
       assert.equal(hit.aim, aim);
       damage(start, hit, report);
       report.shots++;
@@ -153,6 +153,7 @@ function playOne(b, opt, result, rng) {
       b = Q.beatQuestTurnApply(b, played ? perf : 0, id);
       if (b.run.lap && played) b.run.hand = true;
     }
+    if (opt.trace) opt.trace(before, b, now);
     record(before, b, now, result);
   }
   return Q.beatQuestRunSettle(b);

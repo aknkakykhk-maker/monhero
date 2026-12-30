@@ -38,7 +38,7 @@ const loadQuest = (port = false, journey = false) => vm.runInNewContext([
     defs(part('39-beat-quest-perk-ui'), ['BEAT_QUEST_PERK_ON', 'beatQuestPerkOn']),
     part('39-beat-quest-gear-craft'),
     defs(part('80-screen-rhythm-quest'), [
-      'BEAT_QUEST_STORY_NO_MAX', 'beatQuestStoryNormalize', 'beatQuestStoryWith', 'beatQuestTurnResolveBase',
+      'beatQuestPartySwap', 'BEAT_QUEST_STORY_NO_MAX', 'beatQuestStoryNormalize', 'beatQuestStoryWith', 'beatQuestTurnResolveBase',
       'BEAT_QUEST_TRAIN_DAILY_MAX', 'beatQuestTrainDayKey', 'beatQuestTrainDailyOf', 'beatQuestTrainDailyLeft', 'beatQuestTrainDailySpend',
     ]),
     // 端末の代わりに、測定用の袋と今の話数だけを渡す。持ち物や能力の読み方は画面と共通。
@@ -49,6 +49,7 @@ const loadQuest = (port = false, journey = false) => vm.runInNewContext([
        return beatQuestEquipOf(s, true);
      };
      const journeyApi = {
+       beatQuestPartySwap, beatQuestArmTechRole,
        beatQuestArmRoundEnd,
        measureEquip, beatQuestTrainStartLv, beatQuestTechTarget, beatQuestFieldParty, beatQuestStarterJoinFor, beatQuestStarterJoinLv, beatQuestTicketGift, beatQuestArmReach, beatQuestArmAtkUp, beatQuestArmEquip,
        beatQuestElOf, beatQuestElVs, beatQuestPortAttack, beatQuestTrainChapter, beatQuestTrainPay, beatQuestFarmOpen, beatQuestArmEnhance,

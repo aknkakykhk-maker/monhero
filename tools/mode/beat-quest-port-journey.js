@@ -98,10 +98,14 @@ function equipArmor(s) {
 }
 // 手持ちの防具とアクセを最大ライフ優先で付け直す。成績60％の比較は手持ちの写しを使う。
 // 両方の戦闘は同じ敵・同じ種で開始し、比較用の経験値や戦利品を本線へ持ち込まない。
-function equipLife(s) {
+function equipLife(s, defense = false) {
   const c = common(s), taken = new Set();
-  const life = it => Q.beatQuestArmorFlatOf(it).hpFlat || 0;
-  const items = c.gear.items.slice().sort((a, b) => life(b) - life(a) || Q.beatQuestItemScore(b) - Q.beatQuestItemScore(a));
+  // 防御を足す条件でもライフを見続ける。各装備の実数を合計し、同点は装備評価順。
+  const scores = new Map(c.gear.items.map(it => {
+    const f = Q.beatQuestArmorFlatOf(it);
+    return [it, [(f.hpFlat || 0) + (defense ? 3 * (f.defFlat || 0) : 0), Q.beatQuestItemScore(it)]];
+  }));
+  const items = c.gear.items.slice().sort((a, b) => scores.get(b)[0] - scores.get(a)[0] || scores.get(b)[1] - scores.get(a)[1]);
   let layout = Q.beatQuestStoryEquipRead(null, c);
   for (const pos of ['armor', 0, 1, 2]) for (const m of field(s).members) {
     for (const it of items) {
@@ -213,11 +217,14 @@ function practiceAt(s, limit = Infinity) {
 }
 function journey(pick, plan, sample, finish = 20) {
   assert(picks.includes(pick));
-  const s = empty([pick, ...Q.beatQuestStarterMatesOf(pick)]);
-  s.starter = { v: 1, pick, joined: [] };
-  let extraDays = 0, regroup = false;
-  const rows = [];
-  for (const no of range(1, finish)) {
+  // 第10話の開始直前まで条件が同じ比較は、持ち物・経過日数・再編の有無も丸ごと引き継ぐ。
+  const resume = plan.resume;
+  const s = resume ? structuredClone(resume.state) : empty([pick, ...Q.beatQuestStarterMatesOf(pick)]);
+  if (!resume) s.starter = { v: 1, pick, joined: [] };
+  let extraDays = resume?.extraDays || 0, regroup = resume?.regroup || false;
+  const rows = resume ? resume.rows.slice() : [];
+  for (const no of range(rows.length + 1, finish)) {
+    if (no === 10 && plan.snapshot) plan.snapshot(structuredClone({ state: s, rows, extraDays, regroup }));
     const add = Q.beatQuestStarterJoinFor(s.starter, no);
     if (add.length) {
       s.party = Q.beatQuestStarterJoinLv(s.party, pick, add);
@@ -228,7 +235,10 @@ function journey(pick, plan, sample, finish = 20) {
     function play(mode, kind, retry = 0, train = {}) {
       if (regroup) redistribute(s);
       else equipArms(s);
-      if (plan.lifeFromPort && no >= 11) equipLife(s);
+      const port = no >= 11 || (no === 10 && mode !== 'story');
+      if (port && plan.outfit) plan.outfit(s, mode === 'story' ? no : no + 1);
+      if ((no >= 11 && plan.defense) || (plan.days && regroup)) equipLife(s, true);
+      else if (plan.lifeFromPort && no >= 11) equipLife(s);
       else equipArmor(s);
       tidy(s);
       const seed = seedOf(sample, no, kind, retry);
@@ -239,7 +249,8 @@ function journey(pick, plan, sample, finish = 20) {
       const plus = s.arms.items.reduce((total, w) => total + (weapons.has(w.uid) ? w.plus : 0), 0);
       const opt = { ...plan, mode, no, seed, now, vary: true, regroup, ...train };
       const life = plan.compareLife && mode === 'story' && !retry && no >= 11 ? lifeTrial(s, opt) : null;
-      const result = fight(s, opt, settle);
+      const measure = plan.measure && mode === 'story' && !retry && no >= 11;
+      const result = measure ? plan.measure(s, opt, settle) : fight(s, opt, settle);
       return { ...result, lv, armor, picked, plus, ...(life ? { life } : {}) };
     }
     // 初戦の結果を先に確定する。やり直しでは実際に入った分だけ持ち越す。勝てない話を飛ばさない。
@@ -254,7 +265,7 @@ function journey(pick, plan, sample, finish = 20) {
       regroup = true;
       const growth = row.growth = { before: Q.beatQuestLevelOf(s.party.members[0].exp).lv, laps: 0, won: 0, training: 0, trained: 0, retries: 0 };
       let spot = no - 1, limit = Infinity;
-      for (let turn = 0; !cleared && turn < 80; turn++) {
+      for (let turn = 0; !cleared && turn < (plan.days ?? 80); turn++) {
         now = Date.UTC(2026, 11, no + ++extraDays, 3);
         // 修行は1日4回。時間切れなら1段下げ、勝てたら次の段を試す。
         for (let j = 0; j < 4; j++) {
@@ -279,17 +290,19 @@ function journey(pick, plan, sample, finish = 20) {
       }
       // 軽い技だけでは網の消耗が先に来る場合を切り分ける。育成の上限に達した時だけ、
       // 同じ隊と成績で最初の威力優先へ戻す。追加育成だけで勝てた組と区別する。
-      if (!cleared) {
+      if (!cleared && !plan.days) {
         growth.change = 0;
         while (!cleared && growth.change < 15) {
           cleared = play('story', 0, 15 + growth.retries + growth.change++, { regroup: false }).win;
         }
       }
       growth.cleared = cleared;
+      if (plan.days) regroup = false;
     }
     if (!cleared) { row.blocked = true; break; }
     assert(s.story.cleared.includes(no));
     if (no === finish) break;
+    if (plan.beforeLaps && no >= 10) plan.beforeLaps(s, no + 1);
     // 追加育成で修行の回数を使った日は、突破後の通常の周回・修行を翌日に行う。
     if (row.growth) now = Date.UTC(2026, 11, no + ++extraDays, 3);
     for (let j = 0; j < plan.laps; j++) row.laps.push(play('lap', j + 1).win);

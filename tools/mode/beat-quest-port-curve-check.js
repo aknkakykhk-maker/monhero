@@ -6,6 +6,7 @@ const { Q, range, seedOf, begin, hp, fight, unguarded } = require('./beat-quest-
 const { fixed, counters, levelOf } = require('./beat-quest-port-teams');
 const { picks, routes, journey } = require('./beat-quest-port-journey');
 const { summarize, byRoute } = require('./beat-quest-port-curve');
+const { measure, change, outfit, summarize: spreadSummary } = require('./beat-quest-port-spread');
 const { same, cases } = require('./beat-quest-port-parity-check');
 
 // 1戦目だけ違っても失敗しなければならない。第4話の組と第2章初戦は照合対象から外さない。
@@ -56,7 +57,7 @@ for (const spot of Q.BEAT_QUEST_TRAIN_SPOTS[2]) {
   }
 }
 
-// 小さいライフの子が全体攻撃で2人をかばう。1手目で盾を使い、次の手には倒れる。
+// 小さいライフの子が全体攻撃で2人をかばう。物語では実際の合計、周回・修行では上限を適用。
 for (const mode of ['story', 'lap', 'train']) {
   const no = 12, spot = Q.BEAT_QUEST_TRAIN_SPOTS[2][0];
   const b = begin(fixed(no, 1, 0, mode), { no, seed: seedOf(0, no), mode, spot, lv: 12 });
@@ -64,8 +65,8 @@ for (const mode of ['story', 'lap', 'train']) {
   m.hp = m.hpMax = 400; m.sh = 60; m.ac = { t: 1, v: .5 };
   for (const j of [1, 2, 0]) Q.beatQuestArmHurt(b, j, 300, 0, vs);
   assert.equal(m.sh, 0);
-  assert.equal(vs[0], 399);
-  assert.equal(m.hp, 1);
+  assert.equal(vs[0], mode === 'story' ? 540 : 399);
+  assert.equal(m.hp, mode === 'story' ? 0 : 1);
   Q.beatQuestArmHurt(b, 0, 10, 0, []);
   assert.equal(m.hp, 0);
 }
@@ -91,15 +92,24 @@ for (const no of range(11, 20)) {
     const boss = b.foe.kind === 'boss';
     const tech = acts => Q.beatQuestFoeTechNow({ ...b, foe: { ...b.foe, acts, port: { ...b.foe.port, acts } } });
     const first = tech(0), again = tech(b.foe.techs.length);
-    assert.equal(first.portSurge, 1);
+    const hits = boss ? row.bossHits : row.roadHits;
+    assert.equal(hits.length, boss ? 4 : 2);
+    assert(hits.every(k => k > 0 && k < 1));
+    assert.equal(first.portSurge, lap ? 1 : hits[0]);
     assert.equal(first.name, again.name);
-    assert.equal(again.portSurge, lap ? 1 : boss ? .07 : .06);
+    assert.equal(again.portSurge, lap ? 1 : hits.at(-1));
+    assert.equal(tech(9).portSurge, lap ? 1 : hits.at(-1));
     if (!lap && (!boss || row.wideStart)) assert.equal(first.target, 'all');
     if (boss) {
-      assert.equal(tech(1).portSurge, 1);
-      assert.equal(tech(2).portSurge, lap ? 1 : row.third);
+      assert.equal(tech(1).portSurge, lap ? 1 : hits[1]);
+      assert.equal(tech(2).portSurge, lap ? 1 : hits[2]);
+      if (no === 15) {
+        const notice = Q.beatQuestPortNotice({ ...b, foe: { ...b.foe, port: { ...b.foe.port, acts: 2 } } });
+        assert.equal(notice.name.includes(tech(2).name), !lap);
+        assert.equal(notice.hot, !lap);
+      }
     }
-    const cap = lap ? 470 : boss ? row.bossLimit || 470 : b.foe.kind === 'minion' ? row.minionLimit : 470;
+    const cap = lap ? 470 : Infinity;
     assert.equal(Q.beatQuestStoryHitLimit(b, true), cap);
   }
   const first = fight(plain, { no, seed, rate: .8, ex: false, observe(b) {
@@ -109,7 +119,9 @@ for (const no of range(11, 20)) {
       assert.equal(b.foe.port.taken, row.bossTaken, '物語だけに港の守りを反映');
     }
     const probe = unguarded(b);
-    assert(probe.shots >= b.foe.techs.length && !probe.lethal);
+    assert(probe.shots >= b.foe.techs.length);
+    // 防御を捨てれば満タンから倒れる。成績60％では支給品だけでも各技に耐える。
+    assert.equal(unguarded(b, .6).lethal, 0, '物語の一撃が強すぎる 第' + no + '話');
   } });
   for (const [index, team] of teams.entries()) {
     for (const el of targets) assert(team.some(sp => Q.beatQuestElVs(Q.beatQuestElOf(sp), el) === 'good'));
@@ -127,6 +139,12 @@ for (const no of range(11, 20)) {
     if (b.foe.kind === 'boss') assert.equal(b.foe.port.taken, undefined, '周回に物語の守りを重ねない');
   } });
   assert(first.boss && lapped.boss, '物語と周回の山場の両方に到達して調べる');
+  const { moves, count, team, ...measured } = measure(plain, { no, seed, rate: .8, ex: false });
+  assert.deepEqual(measured, first);
+  assert.equal(team.length, 3);
+  assert(moves.length > 0);
+  assert(count.road[0] > 0);
+  for (const [total, down] of Object.values(count)) assert(down >= 0 && down <= total);
   assert.deepEqual(fight(plain, { no, seed, rate: .8, ex: false }), first);
 }
 
@@ -164,4 +182,27 @@ assert.deepEqual(compared.map(({ life, ...record }) => record), usual);
 const survival = journey(picks[0], { ...equipped, lifeFromPort: true }, 0, 11);
 assert.deepEqual(survival.slice(0, 10), usual.slice(0, 10));
 assert.equal(survival[10].hp, compared[10].life.hp);
+// 前の話で育て直しがあった組も突破の追跡は続ける。直行の勝ち数にだけ足さない。
+const resumed = spreadSummary([
+  { pick: picks[0], rows: [{ growth: { cleared: true } }, { win: true, turns: 8 }] },
+  { pick: picks[1], rows: [{}, { win: true, turns: 9 }] },
+  { pick: picks[2], rows: [{ blocked: true }] },
+], 2);
+assert.deepEqual([resumed.total, resumed.reached, resumed.eligible, resumed.wins, resumed.turns], [3, 2, 1, 1, 9]);
+// 共有した第10話直前からの再開は、最初から進めた時と同じ。装備変更・交代は写しの中だけ。
+let saved;
+const snapshot = data => { saved = data; };
+assert.deepEqual(journey(picks[0], { ...equipped, snapshot }, 0, 12), usual);
+assert.equal(saved.rows.length, 9);
+const copy = structuredClone(saved);
+const team = saved.state.party.members.map(m => m.sp);
+const swapped = structuredClone(saved.state);
+change(swapped, 11);
+const changed = swapped.party.members.map(m => m.sp);
+assert.equal(changed[0], team[0]);
+assert.equal(changed.filter(sp => !team.includes(sp)).length, 1);
+outfit(swapped, 11);
+assert.deepEqual(swapped.party.members.map(m => m.sp), changed);
+assert.deepEqual(journey(picks[0], { ...equipped, resume: saved }, 0, 12), usual);
+assert.deepEqual(saved, copy);
 console.log('初戦の差・支給と強化の分離・属性3組・合計ライフ・未到達・再現性を確認');

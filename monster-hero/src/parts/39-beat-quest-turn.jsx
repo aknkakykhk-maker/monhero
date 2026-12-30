@@ -2002,13 +2002,13 @@ const beatQuestPortTech = (st, t) => {
   const a = f.kind === 'boss' ? row.skills[i] : i ? BEAT_QUEST_PORT_SECOND[f.kind] : row.road;
   const element = f.kind === 'boss' && p.no === 18 ? { portEl: st.round % 2 ? 'water' : 'wind' } : {};
   const up = p.awake && st.round < p.awake + 2 ? 1.3 : 1;
-  // 港の物語は初動に火力を寄せる。手下は初手、主は最初の一巡を過ぎると勢いが落ちる。
+  // 港の物語は技の威力・範囲に、話ごとの攻撃の出方を重ねる。
   // 眠り・ひと休みの間は進めない。予告と被害は同じ行動回数を読む。周回・修行には掛けない。
   const story = st.armed && st.run?.ch === 2 && beatQuestStoryPowerOf(st.run);
   const boss = f.kind === 'boss';
   const wide = story && !p.acts && (!boss || story.wideStart);
-  const surge = !story ? 1 : !boss ? (p.acts ? 0.06 : 1)
-    : p.acts < 2 ? 1 : p.acts === 2 ? story.third : 0.07;
+  const pattern = story && (boss ? story.bossHits : story.roadHits);
+  const surge = pattern ? pattern[Math.min(p.acts, pattern.length - 1)] : 1;
   return { ...t, ...element, name: a.name, bqRuleName: t.name, target: wide ? 'all' : a.target,
     power: a.power, portMul: a.mul * up, portSurge: surge, rank: i + 1, best: i === 2 };
 };
@@ -2148,7 +2148,9 @@ const beatQuestPortNotice = (st) => {
     case 13: return cue('ふんばり 軽減' + Math.round(30 * f.hp / f.hpMax) + '%', '単体技をかばう・会心で貫通');
     case 14: return p.acts % 3 === 2 ? cue('しおりの合図', '次は全体攻撃・魔導書で防御', true)
       : cue('しおり抜き', '味方の強化を1種類解除', p.acts % 3 === 1);
-    case 15: return cue('網の締めつけ', 'ラウンド末に全員のガッツ −10');
+    case 15: return p.acts === 2 && beatQuestStoryPowerOf(st.run)
+      ? cue('次は投網の輪舞', '全体攻撃・毎回ガッツ −10', true)
+      : cue('網の締めつけ', 'ラウンド末に全員のガッツ −10');
     case 16: return !p.awake ? cue('うたた寝', '強い一撃か第4ラウンドで起床')
       : st.round < p.awake + 2 ? cue('寝起き', '攻撃 +30%・残り' + (p.awake + 2 - st.round) + 'ラウンド', true) : null;
     case 17: {
@@ -2334,27 +2336,48 @@ const BEAT_QUEST_STORY_POWER = Object.freeze({
   8: Object.freeze({ roadHp: 1.13, roadAtk: 7.75, bossHp: 5900 / 4500, bossAtk: 2.34 }),
   9: Object.freeze({ roadHp: 1.51, roadAtk: 5.0, bossHp: 6500 / 5000, bossAtk: 2.45 }),
   10: Object.freeze({ roadHp: 1.19, roadAtk: 4.79, bossHp: 8400 / 4300, bossAtk: 2.5 }),
-  // 港は初手を全体技にする主だけ wideStart。third は最初の決め技の倍率（寝起き・潮吹きは別に重なる）。
-  11: Object.freeze({ roadHp: 1.12, roadAtk: 34, roadSpeed: 67, minionLimit: 248,
-    bossHp: 1, bossTaken: 2, bossAtk: 7.3, bossSpeed: 68, third: 0.16, wideStart: true, bossLimit: 315 }),
-  12: Object.freeze({ roadHp: 1.26, roadAtk: 18, roadSpeed: 68, minionLimit: 233,
-    bossHp: 1, bossTaken: 2.19, bossAtk: 7.6, bossSpeed: 68, third: 0.21, bossLimit: 300, trainHp: 5235, trainAtk: Object.freeze({ Ark: 2.862 }) }),
-  13: Object.freeze({ roadHp: 1.25, roadAtk: 35, roadSpeed: 68, minionLimit: 300,
-    bossHp: 1, bossTaken: 2.58, bossAtk: 7, bossSpeed: 70, third: 0.45, trainHp: 5370, trainAtk: Object.freeze({ Ark: 3.013 }) }),
-  14: Object.freeze({ roadHp: 1.14, roadAtk: 29, roadSpeed: 69, minionLimit: 265,
-    bossHp: 1, bossTaken: 2.67, bossAtk: 9, bossSpeed: 70, third: 0.17, trainHp: 5505, trainAtk: Object.freeze({ Ark: 1.495, MelWhip: 3.224 }) }),
-  15: Object.freeze({ roadHp: 1.28, roadAtk: 19, roadSpeed: 69, minionLimit: 235,
-    bossHp: 1, bossTaken: 3.1, bossAtk: 8.4, bossSpeed: 69, third: 0.165, wideStart: true, bossLimit: 340, trainHp: 5640, trainAtk: Object.freeze({ Ark: 1.577, MelWhip: 3.4 }) }),
-  16: Object.freeze({ roadHp: 1.15, roadAtk: 33, roadSpeed: 69, minionLimit: 220,
-    bossHp: 1, bossTaken: 2.58, bossAtk: 6.9, bossSpeed: 68, third: 0.22, wideStart: true, bossLimit: 310, trainHp: 5775, trainAtk: Object.freeze({ Ark: 1.635, MelWhip: 3.526, Tiger: 1.022 }) }),
-  17: Object.freeze({ roadHp: 1.12, roadAtk: 28, roadSpeed: 70, minionLimit: 277,
-    bossHp: 1, bossTaken: 3.6, bossAtk: 9.3, bossSpeed: 72, third: 0.18, trainHp: 5910, trainAtk: Object.freeze({ Ark: 1.647, MelWhip: 3.551, Tiger: 1.029 }) }),
-  18: Object.freeze({ roadHp: 1.15, roadAtk: 21, roadSpeed: 70, minionLimit: 240,
-    bossHp: 1, bossTaken: 3.77, bossAtk: 7.4, bossSpeed: 72, third: 0.18, wideStart: true, bossLimit: 395, trainHp: 6045, trainAtk: Object.freeze({ Ark: 1.717, MelWhip: 3.703, Tiger: 1.073, Yaobikuni: 1.674 }) }),
-  19: Object.freeze({ roadHp: 1.08, roadAtk: 30, roadSpeed: 71, minionLimit: 270,
-    bossHp: 1, bossTaken: 4.36, bossAtk: 9.4, bossSpeed: 72, third: 0.2, trainHp: 6180, trainAtk: Object.freeze({ Ark: 1.437, MelWhip: 3.098, Tiger: 0.898, Yaobikuni: 1.401 }) }),
-  20: Object.freeze({ roadHp: 1.23, roadAtk: 15, roadSpeed: 72, minionLimit: 260,
-    bossHp: 1, bossTaken: 4.35, bossAtk: 9, bossSpeed: 72, third: 0.15, wideStart: true, bossLimit: 350, trainHp: 6315, trainAtk: Object.freeze({ Ark: 1.296, MelWhip: 2.796, Tiger: 0.81, Yaobikuni: 1.264 }) }),
+  // 港の物語限定。roadHits は道中の初手と以後、bossHits は主の1〜3手目と以後。
+  // 技別の威力・寝起き・潮吹きは別に重なる。wideStart は主の初手を全体に広げる指定。
+  // 開幕型
+  11: Object.freeze({ roadHp: 1.12, roadAtk: 30.6, roadSpeed: 68,
+    roadHits: Object.freeze([0.765, 0.15]), bossHits: Object.freeze([0.95, 0.66, 0.2, 0.148]),
+    bossHp: 1, bossTaken: 1.96, bossAtk: 6.57, bossSpeed: 69, wideStart: true }),
+  // 一定型
+  12: Object.freeze({ roadHp: 1.26, roadAtk: 18.3, roadSpeed: 70,
+    roadHits: Object.freeze([0.7, 0.2]), bossHits: Object.freeze([0.7, 0.56, 0.38, 0.225]),
+    bossHp: 1, bossTaken: 1.91, bossAtk: 6.63, bossSpeed: 71, trainHp: 5235, trainAtk: Object.freeze({ Ark: 2.862 }) }),
+  // 一定型
+  13: Object.freeze({ roadHp: 1.25, roadAtk: 29.75, roadSpeed: 70,
+    roadHits: Object.freeze([0.666, 0.155]), bossHits: Object.freeze([0.25, 0.425, 0.177, 0.169]),
+    bossHp: 1, bossTaken: 2.36, bossAtk: 6.16, bossSpeed: 71, trainHp: 5370, trainAtk: Object.freeze({ Ark: 3.013 }) }),
+  // 追い込み型
+  14: Object.freeze({ roadHp: 1.14, roadAtk: 24.36, roadSpeed: 70,
+    roadHits: Object.freeze([0.7, 0.16]), bossHits: Object.freeze([0.3, 0.71, 0.34, 0.24]),
+    bossHp: 1, bossTaken: 2.48, bossAtk: 7.47, bossSpeed: 71, trainHp: 5505, trainAtk: Object.freeze({ Ark: 1.495, MelWhip: 3.224 }) }),
+  // 山場型
+  15: Object.freeze({ roadHp: 1.28, roadAtk: 16.36, roadSpeed: 72,
+    roadHits: Object.freeze([0.65, 0.187]), bossHits: Object.freeze([0.59, 0.585, 0.61, 0.14]),
+    bossHp: 1, bossTaken: 2.84, bossAtk: 6.68, bossSpeed: 70, wideStart: true, trainHp: 5640, trainAtk: Object.freeze({ Ark: 1.577, MelWhip: 3.4 }) }),
+  // 開幕型
+  16: Object.freeze({ roadHp: 1.15, roadAtk: 32.34, roadSpeed: 70,
+    roadHits: Object.freeze([0.48, 0.199]), bossHits: Object.freeze([0.53, 0.714, 0.224, 0.14]),
+    bossHp: 1, bossTaken: 2.53, bossAtk: 6.28, bossSpeed: 68, wideStart: true, trainHp: 5775, trainAtk: Object.freeze({ Ark: 1.635, MelWhip: 3.526, Tiger: 1.022 }) }),
+  // 一定型
+  17: Object.freeze({ roadHp: 1.12, roadAtk: 27.72, roadSpeed: 71,
+    roadHits: Object.freeze([0.646, 0.14]), bossHits: Object.freeze([0.355, 0.38, 0.52, 0.186]),
+    bossHp: 1, bossTaken: 3.38, bossAtk: 7.63, bossSpeed: 73, trainHp: 5910, trainAtk: Object.freeze({ Ark: 1.647, MelWhip: 3.551, Tiger: 1.029 }) }),
+  // 一定型
+  18: Object.freeze({ roadHp: 1.15, roadAtk: 20.16, roadSpeed: 71,
+    roadHits: Object.freeze([0.45, 0.22]), bossHits: Object.freeze([0.74, 0.72, 0.48, 0.202]),
+    bossHp: 1, bossTaken: 3.39, bossAtk: 6.59, bossSpeed: 73, wideStart: true, trainHp: 6045, trainAtk: Object.freeze({ Ark: 1.717, MelWhip: 3.703, Tiger: 1.073, Yaobikuni: 1.674 }) }),
+  // 追い込み型
+  19: Object.freeze({ roadHp: 1.08, roadAtk: 29.85, roadSpeed: 73,
+    roadHits: Object.freeze([0.47, 0.151]), bossHits: Object.freeze([0.152, 0.57, 0.244, 0.191]),
+    bossHp: 1, bossTaken: 3.85, bossAtk: 8.21, bossSpeed: 74, trainHp: 6180, trainAtk: Object.freeze({ Ark: 1.437, MelWhip: 3.098, Tiger: 0.898, Yaobikuni: 1.401 }) }),
+  // 山場型
+  20: Object.freeze({ roadHp: 1.23, roadAtk: 13.37, roadSpeed: 74,
+    roadHits: Object.freeze([0.65, 0.225]), bossHits: Object.freeze([0.72, 0.72, 0.224, 0.147]),
+    bossHp: 1, bossTaken: 4.05, bossAtk: 7.51, bossSpeed: 73, wideStart: true, trainHp: 6315, trainAtk: Object.freeze({ Ark: 1.296, MelWhip: 2.796, Tiger: 0.81, Yaobikuni: 1.264 }) }),
 });
 // 3・4話は仲間が2体の時に、道中とボスで受ける攻撃の回数が逆転する。
 // 人数による元の補正の後に使う、2体での物語専用の値。レベルや装備には連動させない。
@@ -2387,17 +2410,11 @@ const beatQuestFoePower = (st, row, road) => {
 };
 const beatQuestBossTaken = (st) => st.run?.story && st.foe.kind === 'boss'
   ? (st.foe.adventureTaken ?? 1) * (st.foe.port?.taken ?? 1) : 1;
-// 体験版の3体が話数と同じLvなら、満タンから1回で倒れない上限。第7話は「こだま」の最大35%ぶんも空ける。
+// 第1章は体験版の3体が話数と同じLvなら、満タンから1回で倒れない上限。第7話は「こだま」の最大35%ぶんも空ける。
 const beatQuestStoryHitLimit = (st, best) => {
   const run = st.run, boss = st.foe.kind === 'boss';
-  // 物語の通常の手下と一部の主は、全体技が重なりすぎないように1体あたりの上限を下げる。
-  if (run?.ch === 2 && st.foe.port && !run.lap && !run.train) {
-    const row = beatQuestStoryPowerOf(run);
-    if (boss && row?.bossLimit) return row.bossLimit;
-    if (st.foe.kind === 'minion' && row?.minionLimit) return row.minionLimit;
-  }
-  // 港の精鋭・ミミック、周回・修行にも一撃の上限を使う。
-  if (run?.ch === 2 && (st.foe.port || run.train)) return 470;
+  // 港の物語は敵の能力と技の威力で決める。周回と修行の保護は従来どおり。
+  if (run?.ch === 2 && (st.foe.port || run.train)) return run.lap || run.train ? 470 : Infinity;
   // 周回と修行は第1章で強さを変えたボスの決め技だけ。通常技・手下・今週のボスは対象外。
   if (run && (run.lap || run.train)) {
     if (!boss || !best || run.ch !== 1) return Infinity;

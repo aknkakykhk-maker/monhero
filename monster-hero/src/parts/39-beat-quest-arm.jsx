@@ -292,8 +292,8 @@ const beatQuestArmHurt = (st, j, e, floor = 0, vs = []) => {
   const c = beatQuestArmCover(st, j, e), f = st.foe;
   const took = (k, v) => {
     const prior = vs[k] || 0;
-    // 港の全体攻撃は、かばった分が1体に重なる。盾で防げた分を除く1手の合計でも満タン未満にする。
-    if (st.run?.ch === 2 && (f.port || st.run.train)) {
+    // 港の周回・修行は、かばった分を含む1手の合計も保護する。物語は計算した被害をそのまま使う。
+    if (st.run?.ch === 2 && ((st.run.lap && f.port) || st.run.train)) {
       const m = st.members[k];
       v = Math.min(v, Math.max(0, m.hpMax - 1 - prior) + (Number(m.sh) || 0));
     }
