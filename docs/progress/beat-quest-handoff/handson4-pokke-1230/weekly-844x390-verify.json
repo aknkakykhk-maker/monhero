@@ -1,0 +1,177 @@
+{
+  "programs": [],
+  "stream_groups": [],
+  "streams": [
+    {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 844,
+      "height": 390,
+      "avg_frame_rate": "24/1",
+      "nb_frames": "695"
+    }
+  ],
+  "format": {
+    "duration": "28.958333",
+    "size": "498819"
+  },
+  "sha256": "6373fa3adb04f12ac043fed886befc61bf1d15625aa7993262cbf8fefc38a6d8",
+  "stages": [
+    {
+      "秒": 7.31,
+      "段": "weekly-open",
+      "画面の案内": "今週のボスを開こう。",
+      "操作": "今週のボスを開こう。\nあとで"
+    },
+    {
+      "秒": 10.29,
+      "段": "weekly-foe",
+      "画面の案内": "ウンディーネ\n曲：Evans",
+      "操作": "ウンディーネ\n曲：Evans\n次へ ▶\nあとで"
+    },
+    {
+      "秒": 13.24,
+      "段": "weekly-rewards",
+      "画面の案内": "あと5日\n倒すと：経験値",
+      "操作": "あと5日\n倒すと：経験値\n次へ ▶\nあとで"
+    },
+    {
+      "秒": 16.21,
+      "段": "weekly-rank",
+      "画面の案内": "順位はダメージで競います。",
+      "操作": "順位はダメージで競います。\n次へ ▶\nあとで"
+    },
+    {
+      "秒": 19.2,
+      "段": "weekly-party",
+      "画面の案内": "戦う隊を確認しよう。",
+      "操作": "戦う隊を確認しよう。\n次へ ▶\nあとで"
+    },
+    {
+      "秒": 22.25,
+      "段": "weekly-tech",
+      "画面の案内": "技もここで確認できます。",
+      "操作": "技もここで確認できます。\n次へ ▶\nあとで"
+    },
+    {
+      "秒": 25.33,
+      "段": "weekly-start",
+      "画面の案内": "準備ができたら戦おう。",
+      "操作": "準備ができたら戦おう。\nあとで"
+    }
+  ],
+  "seed": "独立した合成保存。通常のブラウザ操作で案内を進め、開始は押さず、戦闘・得点送信なし。",
+  "frame": {
+    "chapter": "",
+    "items": [],
+    "week": "2026-12-28",
+    "weeklyName": "ウンディーネ",
+    "song": "Evans",
+    "days": "あと5日",
+    "reward": "経験値",
+    "score": "今週の最大ダメージ\n0",
+    "start": "今週のボスへ ▶︎"
+  },
+  "before": {
+    "battle": false,
+    "resume": false,
+    "best": {
+      "week": "2026-12-28",
+      "bossId": "naga",
+      "best": 0,
+      "wins": 0,
+      "plays": 0
+    },
+    "weekly": null,
+    "story": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "shards": 78,
+    "exp": 0,
+    "items": 20,
+    "party": [
+      [
+        "Mocchi",
+        796
+      ],
+      [
+        "Tiger",
+        686
+      ],
+      [
+        "Suezo",
+        550
+      ]
+    ]
+  },
+  "after": {
+    "battle": false,
+    "resume": false,
+    "best": {
+      "week": "2026-12-28",
+      "bossId": "naga",
+      "best": 0,
+      "wins": 0,
+      "plays": 0
+    },
+    "weekly": null,
+    "story": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "shards": 78,
+    "exp": 0,
+    "items": 20,
+    "party": [
+      [
+        "Mocchi",
+        796
+      ],
+      [
+        "Tiger",
+        686
+      ],
+      [
+        "Suezo",
+        550
+      ]
+    ]
+  },
+  "untouchedKeysCount": 13,
+  "externalWrites": 0,
+  "blockedPublicListReads": [
+    {
+      "method": "POST",
+      "own": false,
+      "path": "/rest/v1/rpc/rhythm_week_score_totals"
+    },
+    {
+      "method": "POST",
+      "own": false,
+      "path": "/rest/v1/rpc/rhythm_week_score_totals"
+    },
+    {
+      "method": "POST",
+      "own": false,
+      "path": "/rest/v1/rpc/card_tournament_list"
+    }
+  ],
+  "code": "26dab9645165bab2b6acf30e9c68b7e564d688bf"
+}

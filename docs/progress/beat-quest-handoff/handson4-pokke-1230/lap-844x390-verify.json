@@ -1,0 +1,168 @@
+{
+  "programs": [],
+  "stream_groups": [],
+  "streams": [
+    {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 844,
+      "height": 390,
+      "avg_frame_rate": "24/1",
+      "nb_frames": "589"
+    }
+  ],
+  "format": {
+    "duration": "24.541667",
+    "size": "528764"
+  },
+  "sha256": "86ef1add18a67c554407182a7035bc5d78827aa643be50a8e0c01270e7d8dd59",
+  "stages": [
+    {
+      "秒": 7.47,
+      "段": "lap-map",
+      "画面の案内": "クリアした話にもう一度行こう。",
+      "操作": "クリアした話にもう一度行こう。\nあとで"
+    },
+    {
+      "秒": 11.28,
+      "段": "lap-spot",
+      "画面の案内": "クリアした話を選ぼう。",
+      "操作": "クリアした話を選ぼう。\nあとで"
+    },
+    {
+      "秒": 14.6,
+      "段": "lap-foe",
+      "画面の案内": "記録帳どろぼうともう一度戦えます。",
+      "操作": "記録帳どろぼうともう一度戦えます。\n次へ ▶\nあとで"
+    },
+    {
+      "秒": 17.72,
+      "段": "lap-rewards",
+      "画面の案内": "手甲などが手に入ります。",
+      "操作": "手甲などが手に入ります。\n次へ ▶\nあとで"
+    },
+    {
+      "秒": 20.8,
+      "段": "lap-start",
+      "画面の案内": "戦いたい時に始めよう。",
+      "操作": "戦いたい時に始めよう。\nあとで"
+    }
+  ],
+  "seed": "独立した合成保存。通常のブラウザ操作で案内を進め、開始は押さず、戦闘・得点送信なし。",
+  "frame": {
+    "chapter": "記録帳どろぼう\nききの記録帳",
+    "items": [
+      "手甲",
+      "刀",
+      "投げ輪",
+      "鞭",
+      "ばち",
+      "麦わらの弦",
+      "風車の羽根",
+      "かけら",
+      "チケット",
+      "EXP\n共有も獲得"
+    ],
+    "week": "2026-12-28",
+    "weeklyName": "",
+    "song": "",
+    "days": "",
+    "reward": "",
+    "score": "",
+    "start": "クエストバトル\nオートあり"
+  },
+  "before": {
+    "battle": false,
+    "resume": false,
+    "best": {
+      "week": "2026-12-28",
+      "bossId": "naga",
+      "best": 0,
+      "wins": 0,
+      "plays": 0
+    },
+    "weekly": null,
+    "story": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "shards": 78,
+    "exp": 0,
+    "items": 20,
+    "party": [
+      [
+        "Mocchi",
+        796
+      ],
+      [
+        "Tiger",
+        686
+      ],
+      [
+        "Suezo",
+        550
+      ]
+    ]
+  },
+  "after": {
+    "battle": false,
+    "resume": false,
+    "best": {
+      "week": "2026-12-28",
+      "bossId": "naga",
+      "best": 0,
+      "wins": 0,
+      "plays": 0
+    },
+    "weekly": null,
+    "story": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "shards": 78,
+    "exp": 0,
+    "items": 20,
+    "party": [
+      [
+        "Mocchi",
+        796
+      ],
+      [
+        "Tiger",
+        686
+      ],
+      [
+        "Suezo",
+        550
+      ]
+    ]
+  },
+  "untouchedKeysCount": 13,
+  "externalWrites": 0,
+  "blockedPublicListReads": [
+    {
+      "method": "POST",
+      "own": false,
+      "path": "/rest/v1/rpc/rhythm_week_score_totals"
+    },
+    {
+      "method": "POST",
+      "own": false,
+      "path": "/rest/v1/rpc/rhythm_week_score_totals"
+    },
+    {
+      "method": "POST",
+      "own": false,
+      "path": "/rest/v1/rpc/card_tournament_list"
+    }
+  ],
+  "code": "26dab9645165bab2b6acf30e9c68b7e564d688bf"
+}
