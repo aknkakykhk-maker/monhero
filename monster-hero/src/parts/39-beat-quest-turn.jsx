@@ -2063,21 +2063,22 @@ const beatQuestLessonBegin = (st) => {
 };
 // 第1章・物語の戦闘を作った直後に1回だけ反映。敵の一覧・武器の共通値・保存済みの戦闘には書き戻さない。
 // 1戦目は共通、道中の2戦目と山場は各話で決める。手下のLv・防御・速度は元のまま。
+// bossHp は物語の目標ライフ ÷ BEAT_QUEST_ARM_FOE の共通ライフ。章末の差を大きくし、周回には掛けない。
 const BEAT_QUEST_STORY_POWER = Object.freeze({
-  3: Object.freeze({ roadHp: 1.18, roadAtk: 4.87, bossHp: 1.04, bossAtk: 2.36 }),
-  4: Object.freeze({ roadHp: 1.1, roadAtk: 7.05, bossHp: 1.04, bossAtk: 3.14 }),
-  5: Object.freeze({ roadHp: 1.17, roadAtk: 5.68, bossHp: 1.095, bossAtk: 1.8 }),
-  6: Object.freeze({ roadHp: 1.09, roadAtk: 3.74, bossHp: 1.115, bossAtk: 1.52 }),
-  7: Object.freeze({ roadHp: 1.19, roadAtk: 4.88, bossHp: 1.01, bossAtk: 1.48 }),
-  8: Object.freeze({ roadHp: 1.13, roadAtk: 7.75, bossHp: 1.017, bossAtk: 2.34 }),
-  9: Object.freeze({ roadHp: 1.51, roadAtk: 5.0, bossHp: 1.01, bossAtk: 2.45 }),
-  10: Object.freeze({ roadHp: 1.19, roadAtk: 4.79, bossHp: 1.022, bossAtk: 2.5 }),
+  3: Object.freeze({ roadHp: 1.18, roadAtk: 4.87, bossHp: 2000 / 1800, bossAtk: 2.36 }),
+  4: Object.freeze({ roadHp: 1.1, roadAtk: 7.05, bossHp: 3500 / 3300, bossAtk: 3.14 }),
+  5: Object.freeze({ roadHp: 1.17, roadAtk: 5.68, bossHp: 3900 / 3200, bossAtk: 1.8 }),
+  6: Object.freeze({ roadHp: 1.09, roadAtk: 3.74, bossHp: 4600 / 3500, bossAtk: 1.52 }),
+  7: Object.freeze({ roadHp: 1.19, roadAtk: 4.88, bossHp: 5250 / 4400, bossAtk: 1.48 }),
+  8: Object.freeze({ roadHp: 1.13, roadAtk: 7.75, bossHp: 5900 / 4500, bossAtk: 2.34 }),
+  9: Object.freeze({ roadHp: 1.51, roadAtk: 5.0, bossHp: 6500 / 5000, bossAtk: 2.45 }),
+  10: Object.freeze({ roadHp: 1.19, roadAtk: 4.79, bossHp: 8400 / 4300, bossAtk: 2.5 }),
 });
 // 3・4話は仲間が2体の時に、道中とボスで受ける攻撃の回数が逆転する。
 // 人数による元の補正の後に使う、2体での物語専用の値。レベルや装備には連動させない。
 const BEAT_QUEST_STORY_PAIR_POWER = Object.freeze({
-  3: Object.freeze({ roadHp: 1.18, roadAtk: 4.45, bossHp: 1.01, bossAtk: 1.11 }),
-  4: Object.freeze({ roadHp: 1.3, roadAtk: 3, bossHp: 1.05, bossAtk: 1.75 }),
+  3: Object.freeze({ roadHp: 1.18, roadAtk: 4.45, bossHp: BEAT_QUEST_STORY_POWER[3].bossHp, bossAtk: 1.11 }),
+  4: Object.freeze({ roadHp: 1.3, roadAtk: 3, bossHp: BEAT_QUEST_STORY_POWER[4].bossHp, bossAtk: 1.75 }),
 });
 const beatQuestStoryPowerOf = (run) => (run && !run.lap && !run.train && Object.hasOwn(BEAT_QUEST_STORY_POWER, run.story) ? BEAT_QUEST_STORY_POWER[run.story] : null);
 const beatQuestStoryFightBegin = (st) => {
