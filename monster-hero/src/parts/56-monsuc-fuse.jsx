@@ -129,6 +129,15 @@ const MONSUC_FUSE_SLOT_CSS = `
 [data-monsuc-fuse] .mfz-choice i{position:absolute;right:4px;top:2px;font-size:13px;font-weight:900;color:#ffd58d}
 [data-monsuc-fuse] [data-monsuc-fuse-go]{white-space:normal;overflow-wrap:anywhere;min-width:0;line-height:1.2}
 @media (max-height:520px){[data-monsuc-fuse] .mfz-slot{width:88px}[data-monsuc-fuse] .mfz-d{display:none}}
+/* 横は親の絵の右に名前。8字を切らず、候補と決定ボタンを初めから一緒に見せる。 */
+@media (orientation:landscape) and (min-width:600px) and (max-height:520px){
+[data-monsuc-fuse] .mfz-sm .mfz-slots,.mfz-slots.mfz-sm{margin-top:0;align-items:center}
+[data-monsuc-fuse] .mfz-sm .mfz-slot{width:min(43%,180px);display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:1fr 1fr;align-items:center;gap:1px 5px;padding:2px;min-width:0}
+[data-monsuc-fuse] .mfz-sm .mfz-slot .mcd{grid-column:1;grid-row:1/3;width:48px}
+[data-monsuc-fuse] .mfz-sm .mfz-lb,[data-monsuc-fuse] .mfz-sm .mfz-fullname{grid-column:2;align-self:end;text-align:left}
+[data-monsuc-fuse] .mfz-sm .mfz-fullname{align-self:start}
+[data-monsuc-fuse] .mfz-sm .mfz-x{margin:0}
+}
 `;
 function MonsucFuseSheet({ box, saveBox, onSave, readBox, locked = [], lockWhy = null, onDone, onClose, suc = null, keepNote = '', keptOf = null, onName = null, onRefresh = null }) {
   const SUC = suc || monsucFuseCore();
