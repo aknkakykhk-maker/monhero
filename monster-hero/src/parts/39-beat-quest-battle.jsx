@@ -210,6 +210,8 @@ const BEAT_QUEST_BATTLE_CSS = `
 /* 回復→敵の攻撃で、次の行動や被弾後の数字が場面の暗転／準備のすき間から見えないようにする。 */
 .mhqs.bqd-under{z-index:57;animation:none!important;opacity:1}
 .mhqs.bqd-under :is(.shake,.field-bg){animation:none!important}
+/* 防御の二場面目は、被弾後の札を閉じる直前まで残す。終端後の空の背景をなくす。 */
+[data-bq-defense-wait] .mhqs[data-beat-quest-scene="foe"]{opacity:1!important}
 [data-bq-defense-wait] .bqv-panel:not(.bqlop),[data-bq-defense-wait] .bqv-panel:not(.bqlop) *{visibility:hidden}
 .mhqs.big{animation:mhqsIn .16s ease-out,mhqsOut .2s 2.2s ease-in forwards}
 .mhqs .shake{position:absolute;inset:0;animation:mhqsQuake .5s 1.35s ease-out}
@@ -3306,7 +3308,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   const ending = React.useRef(false), sceneDone = () => { if (b.over && b.run && b.run.ended) { if (ending.current) return; ending.current = true; void beatQuestCut({ back: true, quick: !!b.run.lap }, sceneClose); return; } sceneClose(); };
   const sceneClose = () => { BEAT_QUEST_SCENE_SEEN.key = sceneKey; exFresh.current = false; setScene(false);
     if (b.over && b.run && b.run.ended) { BEAT_QUEST_TURN_LIVE.back = false; if (typeof BEAT_QUEST_SCENE_SEEN.onEnd === 'function') BEAT_QUEST_SCENE_SEEN.onEnd(); return; } // 遠征の終わり: 合計の札は結果の画面が出す
-    if (!beatQuestPolishOn() && !sceneEx) setTotal(true); if (BEAT_QUEST_TURN_LIVE.back) { BEAT_QUEST_TURN_LIVE.back = false; if (!lootWait) setEntering(true); /* 戦利品を選ぶ時は、もう並びが替わっているので、左右から戻さない */ } };
+    if (!beatQuestPolishOn() && !sceneEx) setTotal(true); if (BEAT_QUEST_TURN_LIVE.back) { BEAT_QUEST_TURN_LIVE.back = false; if (!lootWait && !pair) setEntering(true); /* 戦利品を選ぶ時は、もう並びが替わっているので、左右から戻さない */ } };
   // 再生位置はこのタブの表示用。中断して同じ戦闘状態を再表示しても、始めた場面には戻らない。
   React.useLayoutEffect(() => {
     if (!pair || !scene || resumed.attack) return;
@@ -3314,7 +3316,12 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
     else BEAT_QUEST_SCENE_SEEN.attack = sceneKey;
   }, [pair, scene, sceneKey, leadOn, resumed.attack]);
   React.useEffect(() => { if (pair && resumed.attack && BEAT_QUEST_SCENE_SEEN.key !== sceneKey) sceneDone(); }, [sceneKey]);
-  const finishShown = () => { if (leadOn) { setLeadDone(sceneKey); return; } sceneDone(); };
+  const [tailKey,setTailKey] = React.useState(''), tailOn = tailKey === sceneKey;
+  const finishAction = () => {
+    if (!tailOn && ['ex','ally'].includes(sceneLog?.k) && fxOn && beatQuestFxLen() !== 'none' && beatQuestLifeEffect(sceneLog)) { setTailKey(sceneKey); return; }
+    sceneDone();
+  };
+  const finishShown = () => { if (leadOn) { setLeadDone(sceneKey); return; } finishAction(); };
   const shownSkip = leadOn || sceneSkip;
   // 2つの場面が終わるまで、下の戦いには被弾前の姿を残す(短い札／演出なしでも同じ)。
   const pairBusy = !!pair && (sceneWant || scene), pairUnder = pairBusy && !charge && beatQuestFxLen() !== 'none' && !(leadOn && shown.k === 'idle');
@@ -3451,8 +3458,9 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
       {!scene && !again ? <BeatQuestFxTrialPanel canLoop={!sceneSkip} onLoop={() => setAgain(1)} /> : null}
       {pairUnder ? <div className="mhqs mhqs-ally bqp bqd-under" data-bq-defense-under aria-hidden="true" style={beatQuestStoryBattleBgStyle(b)}><div className="shake"><i className="field-bg" /></div></div> : null}
       {charge ? <BeatQuestCharge key={`c${charge.key}`} charge={charge} onDone={() => { if (leadOn && shown.k === 'idle') setLeadDone(sceneKey); setCharge(null); }} /> : null}
-      {scene && sceneEx ? <BeatQuestExShow key={sceneKey} b={b} log={sceneLog} fresh={exFresh.current} onDone={sceneDone} /> : null}
-      {charge || !scene || !shown || sceneEx || (pair && resumed.attack) ? null : leadOn && shown.k === 'idle' ?
+      {scene && tailOn ? <BeatQuestLifeTail key={'life'+sceneKey} b={b} last={sceneLog} onDone={sceneDone} /> : null}
+      {scene && !tailOn && sceneEx ? <BeatQuestExShow key={sceneKey} b={b} log={sceneLog} fresh={exFresh.current} onDone={finishAction} /> : null}
+      {charge || !scene || tailOn || !shown || sceneEx || (pair && resumed.attack) ? null : leadOn && shown.k === 'idle' ?
         <BeatQuestQuickNote key={playKey} b={view} log={shown} ms={600} onDone={finishShown} /> :
         beatQuestFxLen() === 'none' ? (b.run && b.run.lap ? <BeatQuestQuickNote key={playKey} b={view} log={shown} ms={600} onDone={finishShown} /> : <BeatQuestPlainHit key={playKey} b={view} onDone={finishShown} />) :
         <BeatQuestFxGate key={playKey} b={view} skip={shownSkip}><BeatQuestScene b={view} onDone={finishShown} /></BeatQuestFxGate>}

@@ -173,6 +173,7 @@ const beatQuestExFire = (st0, list) => {
   const mood = beatQuestExMood(st), cv = hit ? beatQuestExRun(st, lead, pick(hit.c.parts, lead).map((p) => (p[0] === 'hit' ? [p[0], p[1] * mood, ...p.slice(2)] : p)), cq, team) : 0; // 合体技の分(成績は、合体した子の平均)
   st.xMood = (hit ? 0 : Math.max(0, Number(st.xMood) || 0)) + go.filter((i) => !team.includes(i)).length;
   st.log.push({ k: 'ex', i: go[0], list: rows, ...(hit ? { combo: hit.c.id, team, cv } : {}), v: rows.reduce((n, x) => n + x.v, cv) }); if (st.foe.hp <= 0) { st.killed = true; if (!beatQuestBossOverkill(st)) st.over = 'win'; }
+  if (typeof beatQuestRememberLife === 'function') beatQuestRememberLife(st0, st);
   return st;
 };
 

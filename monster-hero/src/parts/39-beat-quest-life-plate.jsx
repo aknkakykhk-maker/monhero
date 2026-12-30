@@ -2,25 +2,37 @@
 //   受けた子は大きい札(名前・前→後の数字・受けた数・帯)、ほかの子は小さい札。当たった瞬間に緑が減り、減った分は橙で一瞬残ってから縮む。
 //   見た目だけ。減る量・計算・進む順には触れない。動かす時刻は、場面(BeatQuestScene)が渡す
 // 札に出す中身: pre … 場面の始め(敵の番に先に回復した時だけ from と違う)/ from … 当たる前 / to … 当たった直後
+// その場で計算した味方の変動だけ。WeakMap のキーは使い捨ての行そのもの。
+// 予測は別オブジェクト、保存・復帰した古い行は値を推定しない。
+const BEAT_QUEST_LIFE_FRAMES = new WeakMap();
+const beatQuestRememberLife = (before, after) => {
+  const log = after.log[after.log.length - 1];
+  if (!log || !['ally', 'ex', 'heal'].includes(log.k)) return;
+  const h0 = before.members.map(m => m.hp), h1 = after.members.map(m => m.hp);
+  if (h0.some((v,i) => v !== h1[i])) BEAT_QUEST_LIFE_FRAMES.set(log, { h0, h1 });
+};
+const beatQuestLifeEffect = (last) => last && BEAT_QUEST_LIFE_FRAMES.get(last);
 const beatQuestLifeRows = (b, last) => b.members.map((m, i) => {
   const at = (L, d) => (Array.isArray(L) && Number.isFinite(L[i]) ? Math.max(0, Math.min(m.hpMax, L[i])) : d), foe = last.k === 'foe', hurt = foe ? beatQuestHurtOf(last, i) : 0;
-  const to = at(last.h1, m.hp), from = foe ? beatQuestHpBefore(last, m, i, hurt) : at(last.h0, to), pre = foe && !(BEAT_QUEST_CHARGE_SEEN.key && BEAT_QUEST_CHARGE_SEEN.key === beatQuestSceneKey(b)) /* 回復は、戦いの画面で見せ終わっている */ ? at(last.p0, from) : from;
-  return { i, m, max: Math.max(1, m.hpMax), pre, from, to, hurt, on: foe ? from > 0 && (last.target === 'all' || last.aim === i || hurt > 0) : to > from };
+  const frame = beatQuestLifeEffect(last) || last;
+  const to = at(frame.h1, m.hp), from = foe ? beatQuestHpBefore(last, m, i, hurt) : at(frame.h0, to), pre = foe && !(BEAT_QUEST_CHARGE_SEEN.key && BEAT_QUEST_CHARGE_SEEN.key === beatQuestSceneKey(b)) /* 回復は、戦いの画面で見せ終わっている */ ? at(last.p0, from) : from;
+  return { i, m, max: Math.max(1, m.hpMax), pre, from, to, hurt, on: to !== from || (foe && pre < from) };
 });
 const BeatQuestLifePlates = ({ b, last }) => {
   const R = beatQuestLifeRows(b, last), on = R.filter((r) => r.on), rest = R.filter((r) => !r.on), pct = (v, r) => `${(v / r.max) * 100}%`;
+  if (!on.length) return null;
   const one = (r) => {
     const nm = r.m.name || beatQuestMonName(r.m.sp), ch = Array.from(String(nm)).length;
-    return <div key={r.i} className={`pl${r.on ? ' on' : ''}${last.k === 'heal' ? ' up' : ''}`} data-beat-quest-life={r.i} role="img" aria-label={r.on ? `${nm} ライフ ${r.from} から ${r.to}` : `${nm} ライフ ${r.to}`}>
+    return <div key={r.i} className={`pl${r.on ? ' on' : ''}${r.to > r.from ? ' up' : ''}`} data-beat-quest-life={r.i} role="img" aria-label={r.on ? `${nm} ライフ ${r.from} から ${r.to}` : `${nm} ライフ ${r.to}`}>
       <BeatQuestFace m={r.m} />
       <div className="bd">
-        {r.on ? <p className="nm"><b style={{ '--n': ch }}>{nm}</b>{r.pre < r.from ? <em className="cure">+{r.from - r.pre}</em> : null}<em className="d">{last.k === 'heal' ? `+${r.to - r.from}` : r.hurt > 0 ? `−${r.hurt}` : '0'}</em></p> : null}
+        {r.on ? <p className="nm"><b style={{ '--n': ch }}>{nm}</b>{r.pre < r.from ? <em className="cure">+{r.from - r.pre}</em> : null}<em className="d">{r.to === r.from ? '' : (r.to > r.from ? '+' : '−') + Math.abs(r.to - r.from)}</em></p> : null}
         <p className="v">{r.on ? <s><b>{r.from}</b>→</s> : null}<b className="now">{r.on ? r.pre : r.to}</b><small>/{r.m.hpMax}</small></p>
         <div className="hp"><i className="ghost" style={{ width: pct(r.on ? r.pre : r.to, r) }} /><i className="cur" style={{ width: pct(r.on ? r.pre : r.to, r) }} /></div>
       </div>
     </div>;
   };
-  return <div className={`bqh n${on.length}`} data-beat-quest-lifes>{on.length ? <div className="hit">{on.map(one)}</div> : null}{rest.length ? <div className="rest">{rest.map(one)}</div> : null}</div>;
+  return <div className={`bqh n${on.length}`} data-beat-quest-lifes>{on.length ? <div className="hit">{on.map(one)}</div> : null}{last.k === 'foe' && rest.length ? <div className="rest">{rest.map(one)}</div> : null}</div>;
 };
 // 場面を出さない時(演出「なし」)の、受けた子の1行ずつ。帯は、減った分を橙で残して見せる
 const BeatQuestLifeLines = ({ b, last }) => { const R = last.k === 'foe' || last.k === 'heal' ? beatQuestLifeRows(b, last).filter((r) => r.on) : [], heal = last.k === 'heal'; return R.length ? <div data-beat-quest-life-lines style={{ marginTop: 8, display: 'grid', gap: 6, fontVariantNumeric: 'tabular-nums' }}>{R.map((r) => <div key={r.i} data-beat-quest-life={r.i}>
@@ -37,7 +49,7 @@ const beatQuestLifePlay = (root, b, last, { hit, end, steps = null }) => {
     // 数字は、前の値から次の値へ短く数える
     const count = (t, v0, v1, ms) => { const n = still ? 1 : 5; for (let k = 1; k <= n; k++) at(t + (ms * k) / n, () => { num.textContent = String(Math.round(v0 + ((v1 - v0) * k) / n)); }); };
     const rise = (t, v0, v1, ms) => { count(t, v0, v1, ms); at(t, () => { go(cur, [{ width: W(v0) }, { width: W(v1) }], { duration: ms, easing: 'ease-out' }); go(ghost, [{ width: W(v1) }, { width: W(v1) }], { duration: 1 }); }); };
-    if (last.k === 'heal') { at(hit, () => el.classList.add('done')); rise(hit, r.from, r.to, 420); return; }
+    if (last.k !== 'foe') { at(hit, () => el.classList.add('done')); rise(hit, r.from, r.to, 420); return; }
     if (r.pre < r.from) { at(100, () => el.classList.add('cured')); rise(100, r.pre, r.from, Math.min(320, hit * 0.4)); }
     const L = (steps && steps[r.i] && steps[r.i].length ? steps[r.i] : [[0, 1]]).map(([t, v]) => [hit + t, v]), t0 = L[0][0], tz = L[L.length - 1][0], left = Math.max(200, end - tz - 120), v = (k) => r.from + (r.to - r.from) * k;
     L.forEach(([t, k], i) => { const was = v(i ? L[i - 1][1] : 0), will = i === L.length - 1 ? r.to : v(k); at(t, () => { go(cur, [{ width: W(will) }, { width: W(will) }], { duration: 1 }); if (i === 0) go(ghost, [{ width: W(r.from) }, { width: W(r.from) }], { duration: 1 }); }); count(t, was, will, L.length > 1 ? 30 : 160); });
@@ -46,7 +58,26 @@ const beatQuestLifePlay = (root, b, last, { hit, end, steps = null }) => {
   });
   return () => { timers.forEach(clearTimeout); anims.forEach((a) => { try { a.cancel(); } catch (e) { /* もう終わった動き */ } }); };
 };
+// EX・合体技・攻撃に付いた回復のあとだけ、同じライフの札で全席を同時に見せる。
+// 原画・技名に数字を重ねず、結果待ちは最大760ms。タップでそのまま進める。
+const BeatQuestLifeTail = ({ b, last, onDone }) => {
+  const root = React.useRef(null), finish = React.useRef(onDone), done = React.useRef(false);
+  finish.current = onDone;
+  const end = () => { if (!done.current) { done.current = true; finish.current(); } };
+  React.useLayoutEffect(() => {
+    const stop = beatQuestLifePlay(root.current,b,last,{hit:50,end:760}), timer = setTimeout(end,760);
+    return () => { stop(); clearTimeout(timer); };
+  }, []);
+  return <div ref={root} className="mhqs mhqs-heal bqp bqh-tail" data-bq-life-tail={last.k} role="status" aria-label="味方のライフの変化" onClick={end} style={beatQuestStoryBattleBgStyle(b)}><BeatQuestLifePlates b={b} last={last} /></div>;
+};
 const BEAT_QUEST_LIFE_CSS = `
+.mhqs.bqp.bqh-tail{animation:none!important;opacity:1!important}
+.mhqs.bqh-tail .bqh{inset:50% max(16px,6%) auto;transform:translateY(-50%);display:block}
+.mhqs.bqh-tail .bqh .hit{align-items:center;justify-content:center}
+.mhqs.bqh-tail .bqh .pl{max-width:240px;color:white;border:0;border-radius:0;background:none;text-shadow:0 1px 4px #050812,1px 0 2px #111}
+.mhqs.bqh-tail .bqh .pl em,.mhqs.bqh-tail .bqh .pl :is(.now,s,small){color:#fff}.mhqs.bqh-tail .bqh .pl .d{color:#ffab91}.mhqs.bqh-tail .bqh .pl.up .d{color:#abffbd}
+.mhqs.bqp .bqh .nm .d:empty{display:none}
+
 .mhqs .bqh{position:absolute;left:10px;right:10px;top:77cqh;z-index:5;display:grid;gap:6px;pointer-events:none}
 .mhqs-heal .bqh{top:auto;bottom:calc(12px + var(--mh-sa-bottom,0px))}
 .bqh :is(.hit,.rest){display:flex;gap:6px;min-width:0}
@@ -57,6 +88,8 @@ const BEAT_QUEST_LIFE_CSS = `
 .mhqs.bqp .bqh .rest .pl :is(img,canvas){width:24px;height:24px}
 .bqh .bd{flex:1;min-width:0}
 .bqh .nm{position:relative;display:flex;align-items:center;gap:4px;height:18px;min-width:0;container-type:inline-size;--r:38px;--f:14px}
+.bqh .nm:has(em){padding-inline-end:var(--r)}
+.bqh.n1 .hit .nm:has(em){padding-inline-end:0}
 .bqh .nm b{flex:0 1 auto;min-width:0;max-height:2.2em;overflow:hidden;word-break:break-all;font:900 clamp(10px,calc((100cqw - var(--r))/var(--n)),var(--f))/1.1 var(--bq-serif);letter-spacing:-.02em}
 .bqh .nm em{position:absolute;right:0;top:50%;translate:0 -50%;font:900 15px/1 BqImpactDigits,'Arial Black',sans-serif;opacity:0}
 .bqh .nm .d{color:#b3180c}.bqh .up .nm .d,.bqh .nm .cure{color:#146c2e}
@@ -84,7 +117,7 @@ const BEAT_QUEST_LIFE_CSS = `
 .bqh .hit{flex:3 1 0}.bqh.n1 .hit{flex:1.5 1 0}.bqh .rest{flex:1 1 0}.bqh.n2 .rest{flex:.8 1 0}
 .bqh .pl{padding-block:2px 3px}.mhqs.bqp .bqh .pl :is(img,canvas),.mhqs.bqp .bqh.n1 .hit .pl :is(img,canvas){width:32px;height:32px}
 .bqh .hit .bd{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center}.bqh .hit .hp{grid-column:1/-1}
-.bqh:is(.n2,.n3) .hit .nm em{position:static;translate:none;margin-left:auto;flex:none}.bqh:is(.n2,.n3) .hit .pl:not(.cured) .cure,.bqh:is(.n2,.n3) .hit .done .cure,.bqh:is(.n2,.n3) .hit .cured:not(.done) .d{display:none}.bqh:is(.n2,.n3) .hit .nm{height:20px;--r:46px}.bqh:is(.n2,.n3) .hit .nm b{line-height:1}
+.bqh:is(.n2,.n3) .hit .nm:has(em){padding-inline-end:0}.bqh:is(.n2,.n3) .hit .nm em{position:static;translate:none;margin-left:auto;flex:none}.bqh:is(.n2,.n3) .hit .pl:not(.cured) .cure,.bqh:is(.n2,.n3) .hit .done .cure,.bqh:is(.n2,.n3) .hit .cured:not(.done) .d{display:none}.bqh:is(.n2,.n3) .hit .nm{height:20px;--r:46px}.bqh:is(.n2,.n3) .hit .nm b{line-height:1}
 .bqh.n1 .hit .pl{padding:2px 10px 3px 6px}.bqh.n1 .hit :is(.nm,.v){height:22px;line-height:22px}.bqh.n1 .hit .v .now{font-size:21px}.bqh.n1 .hit .nm em{font-size:19px}.mhqs.bqp .bqh.n1 .hit .hp{height:13px;margin-top:0}
 }
 @container (orientation:portrait){
@@ -100,5 +133,23 @@ const BEAT_QUEST_LIFE_CSS = `
 @container (orientation:portrait){.mhqs.bqp .bqp-hurt.heal{bottom:18cqh}.mhqs-foe:not(.bqbout) .bqh{top:auto;bottom:calc(12px + var(--mh-sa-bottom,0px))}.mhqs.bqp:not(.bqbout) .bqp-hurt:not(.heal){bottom:16cqh}}
 @container (orientation:portrait) and (max-height:620px){.mhqs.bqp:not(.bqbout) .bqp-hurt:not(.heal){bottom:22cqh}.mhqs.bqp .bqp-hurt.heal{bottom:27cqh;height:38cqh}.mhqs.bqp.mhqs-heal .party .num{top:-62cqh}}
 @container (orientation:landscape) and (max-width:640px){.bqh .hit .bd{column-gap:4px}.bqh:is(.n2,.n3) .hit .v s{display:none}.mhqs.bqp .bqh.n3 .hit .pl :is(img,canvas){width:28px;height:28px}}
+/* 変動量と前→後は別の行。名前や4桁の数字を、弾んだ数字が覆わない。 */
+.bqh .done .nm .d,.bqh .cured:not(.done) .nm .cure{animation-name:bqhBound}
+@keyframes bqhBound{0%{transform:translateY(-3px)}65%{transform:translateY(1px)}100%{transform:none}}
+@container (orientation:portrait){
+.bqh.n1 .hit .bd{grid-template-columns:minmax(0,1fr);row-gap:14px}
+.bqh.n1 .hit .nm{display:grid;grid-template-columns:minmax(0,1fr) max-content;height:23px;min-height:23px;align-items:center;gap:8px}
+.bqh.n1 .hit .nm b{height:auto;max-height:none;white-space:normal;overflow-wrap:anywhere;font-size:clamp(11px,4cqw,16px)}
+.bqh.n1 .hit .nm em{margin:0;line-height:1}.bqh.n1 .hit .v{justify-content:flex-end;height:24px;line-height:24px}
+.bqh:is(.n2,.n3) .hit .pl{grid-template-columns:24px minmax(0,1fr);grid-template-rows:auto 24px auto auto;gap:5px 2px;padding:5px 5px 6px}
+.bqh:is(.n2,.n3) .hit .nm{display:contents}
+.bqh:is(.n2,.n3) .hit .nm b{grid-area:1/1/2/3;display:block;min-height:24px;max-height:none;overflow:visible;font:800 11px/1.1 var(--bq-serif);white-space:normal;overflow-wrap:anywhere;word-break:break-all;align-self:start}
+.mhqs.bqp .bqh:is(.n2,.n3) .hit .pl :is(img,canvas){grid-area:2/1;width:23px;height:23px}
+.bqh:is(.n2,.n3) .hit .nm em{position:static;translate:none;grid-area:2/2;justify-self:end;align-self:center;font-size:15px}
+.bqh:is(.n2,.n3) .hit .v{grid-area:3/1/4/3;font-family:Arial,sans-serif;justify-content:center;height:22px}
+.bqh:is(.n2,.n3) .hit .v .now{font-size:16px}.bqh:is(.n2,.n3) .hit .v s{font-size:11px}
+.bqh:is(.n2,.n3) .hit .hp{grid-area:4/1/5/3}
+
+}
 @media(prefers-reduced-motion:reduce){.bqh .nm em{animation:none!important}}
 `;

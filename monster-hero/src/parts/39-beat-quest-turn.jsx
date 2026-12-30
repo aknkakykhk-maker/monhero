@@ -2305,6 +2305,8 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     if (st.armed) { if (st.tl) beatQuestTalentFoeDone(st0, st, raw, !pre); beatQuestArmFoeDone(st); st.members.forEach((x) => beatQuestExGain(x, 'guard', raw)); beatQuestLessonEx(st); if (quirk.say || ev.length) foeLog.quirk = [...(quirk.say ? [quirk.say] : []), ...ev]; }
   }
   { const hl = st.log[st.log.length - 1]; if (hl && hl.k === 'heal' && !hl.h0) { hl.h0 = st0.members.map((m) => m.hp); hl.h1 = st.members.map((m) => m.hp); } } // 回復の前と後のライフ(場面の札が読む)
+  // 表示だけの前後値。ラウンド終了の効果が入る前に採る（戦闘記録には書き込まない）。
+  if (typeof beatQuestRememberLife === 'function' && now.who === 'ally') beatQuestRememberLife(st0, st);
   if (st.armed) beatQuestExFlush(st);
   st.queue.shift();
   // 物語の山場は撃破か全滅で決着。修行の主は時間切れあり。撃破後も4ラウンド目の終わりまで数えるのは今週のボスだけ。
