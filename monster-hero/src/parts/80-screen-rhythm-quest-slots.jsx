@@ -39,8 +39,11 @@ const BeatQuestTitleMenu = ({ onEnter, onBack }) => {
   const controls = <>
     {error ? <p role="alert">{error}</p> : !rows ? <p role="status">データを読み込んでいます。</p> : <>
       {used.length > 0 && <PlateButton data-beat-quest-opening-go data-beat-quest-title-continue disabled={working} onClick={() => used.length === 1 ? void choose(used[0]) : more('continue')}>つづきから</PlateButton>}
-      <PlateButton data-beat-quest-title-new {...(used.length ? {} : { 'data-beat-quest-opening-go': '' })} disabled={working} onClick={() => vacant ? void choose(vacant) : more('full')}>はじめから</PlateButton>
-      {used.length > 0 && <PlateButton data-beat-quest-title-manage className="bqtt-manage" disabled={working} onClick={() => more('manage')}>データを管理</PlateButton>}
+      {/* 「つづきから」だけを大きい金の板にし、控えの2つは同じ大きさで下に並べる(社長 2026-12-30「サイズ感とかバランス悪い」)。初めての人は「はじめから」が金の板 */}
+      {used.length > 0 ? <div className="bqtt-sub">
+        <PlateButton thin data-beat-quest-title-new disabled={working} onClick={() => vacant ? void choose(vacant) : more('full')}>はじめから</PlateButton>
+        <PlateButton thin data-beat-quest-title-manage disabled={working} onClick={() => more('manage')}>データを管理</PlateButton>
+      </div> : <PlateButton data-beat-quest-title-new data-beat-quest-opening-go disabled={working} onClick={() => vacant ? void choose(vacant) : more('full')}>はじめから</PlateButton>}
     </>}
   </>;
   const node = <><BeatQuestTitle instant={instant} trip={false} trial={beatQuestTrialOn()} menu={controls} onBack={() => { if (!busy.current) onBack(); }} onDone={onEnter} />

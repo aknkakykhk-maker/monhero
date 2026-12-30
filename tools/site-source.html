@@ -3586,6 +3586,53 @@ var TITLE_THUMBS = {"newyear":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFR
 <body>
 <div id="loading" class="mhb"><i class="mhb-sky"></i><img id="mhb-thumb" class="mhb-thumb" alt=""><img id="mhb-art" class="mhb-art" data-boot-bg alt=""><i class="mhb-veil"></i><div class="mhb-band"><div class="mhb-in"><div class="mhb-lane"><div class="mhb-run"><span class="mhb-mon" data-boot-art role="img" aria-label="モッチー"><b class="mhb-walk is-bare" id="mhb-mon-image"></b><img class="mhb-front" id="mhb-mon-front" alt=""><i></i></span></div><b class="mhb-flag"></b></div><div class="mhb-foot"><div class="mhb-gauge" data-boot-gauge><span></span></div><div class="mhb-row"><p data-boot-label>ゲームシステムを起動中</p><strong data-boot-pct>0%</strong></div></div><small class="mhb-ver" id="mhb-ver"></small></div></div></div>
 <script>
+// ビートクエストのデータを替えた時の開き直し(39-beat-quest-slots.jsx の beatQuestSlotReturnSet が履歴へ置く印)だけ、
+// 起動の絵の上にビートクエストの題の絵を重ねる。「タイトルに戻った」と見えないように(社長 2026-12-30)。
+// 読むだけで、印も保存も変えない。入口が出たら消える。読み込みの失敗・45秒でも必ず消えて、下の起動画面へ任せる。
+// 並べ方の数字は 39-beat-quest-title.jsx の bqtLayout・bqtDusk と同じ物
+try {
+  (function () {
+    var m = history.state && history.state.beatQuestReturn, W = innerWidth, H = innerHeight;
+    if (!m || m.kind !== 'enter' || !(m.n >= 1 && m.n <= 3) || !(Math.abs(Date.now() - m.at) < 60000) || !(W > 0 && H > 0)) return;
+    var root = document.createElement('div'), D = 'images/ui/beat-quest-title/', wide = W > H * 1.15, t0 = Date.now(), gone = 0, over = false;
+    root.id = 'mh-bq-curtain'; root.setAttribute('role', 'status');
+    root.style.cssText = 'position:fixed;inset:0;z-index:2147483000;overflow:hidden;background:linear-gradient(#8d72b2,#f39a86 34%,#e9a86f 46%,#77803c 60%,#5b6a46);transition:opacity .3s;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+    document.body.appendChild(root);
+    var q = getComputedStyle(root), n = function (v) { return parseFloat(v) || 0; }, sa = { t: n(q.paddingTop), r: n(q.paddingRight), b: n(q.paddingBottom), l: n(q.paddingLeft) }, iw = W - sa.l - sa.r;
+    var put = function (src, x, y, w, h, more) { var i = document.createElement('img'); i.alt = ''; i.style.cssText = 'position:absolute;max-width:none;left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px;' + (more || ''); i.src = src; root.appendChild(i); return i; };
+    var z = Math.max(W / 1080, H / 1920) * (wide ? 1 : 1.3), bw = 1080 * z, bh = 1920 * z, fx = wide ? 0.5 : 0.55, fy = wide ? 0.35 : 0.38;
+    var ground = put('images/story-bg/bq_op_04_rock.jpg?v=cd476dd13e6f', Math.min(0, Math.max(W - bw, W / 2 - bw * fx)), Math.min(0, Math.max(H - bh, H / 2 - bh * fy)), bw, bh);
+    var k, lw, lx, ly, by, team;
+    if (wide) {
+      var low = H < 350, x0 = sa.l + iw * 0.29, foot; k = Math.min(H / 390, iw / 750); lx = sa.l + iw * 0.77; lw = Math.min(iw * 0.45, low ? Math.min(210, 340 * Math.max(k, 0.8)) : 340 * Math.max(k, 0.8)); foot = H - Math.max(14, sa.b) - 6 * k;
+      ly = Math.max(sa.t + (low ? 44 : 56) + lw * 0.164, H * (low ? 0.25 : 0.3)); by = H - Math.max(18, sa.b + 10) - 126;
+      team = [['tiger', x0 + 16 * k, foot - 92 * k, 238 * k], ['mocchi', x0 - 104 * k, foot - 6 * k, 244 * k], ['suezo', x0 + 102 * k, foot, 240 * k]];
+    } else {
+      var meadow = document.createElement('i'); meadow.style.cssText = 'position:absolute;left:0;right:0;top:56%;bottom:0;mix-blend-mode:screen;visibility:hidden;background:linear-gradient(rgba(0,0,0,0),rgb(102,112,31) 34%,rgb(90,100,32) 62%,rgb(61,74,30))'; root.appendChild(meadow); ground.onload = function () { meadow.style.visibility = ''; }; if (ground.complete) ground.onload();
+      var top = sa.t + (H < 640 ? 44 : 50); lw = Math.min(W - 20, H * 0.44, 460); lx = W / 2; by = H - Math.max(18, sa.b + 18) - 126; k = Math.min(W / 390, (by - 12 - top - lw * 0.33 - 44) / 345, 1.35); ly = top + lw * 0.164 + Math.max(0, (H - 700) * 0.012);
+      team = [['tiger', W / 2 + 23 * k, by - 12 - 134 * k, 268 * k], ['mocchi', W / 2 - 64 * k, by - 12 - 12 * k, 264 * k], ['suezo', W / 2 + 101 * k, by - 12, 264 * k]];
+    }
+    team.forEach(function (a) { put(D + a[0] + '-on.webp', a[1] - a[3] / 2, a[2] - a[3], a[3], a[3]); });
+    var fs = wide ? 96 * Math.max(0.8, k) : Math.min(150, W * 0.36);
+    put(D + 'flw-l.webp', -6, H - fs * 0.98, fs, fs); put(D + 'flw-r.webp', W - fs + 6, H - fs * 0.98, fs, fs);
+    put('images/ui/beat-quest-logo.webp?v=f448c8cb5715', lx - lw / 2, ly - lw * 0.16375, lw, lw * 0.3275, 'filter:drop-shadow(0 5px 6px rgba(26,16,38,.6));');
+    var box = document.createElement('div'), gw = wide ? Math.min(280, lw * 0.92) : Math.min(300, W - 40);
+    box.style.cssText = 'position:absolute;left:' + (lx - gw / 2) + 'px;top:' + (by + 34) + 'px;width:' + gw + 'px;text-align:center;color:#fff8e6;font-size:16px;font-weight:900;line-height:1.3;white-space:nowrap;text-shadow:0 0 3px #20142e,0 2px 0 #20142e,1px 0 0 #20142e,-1px 0 0 #20142e,0 -1px 0 #20142e';
+    box.innerHTML = '<p style="margin:0 0 10px">データ' + m.n + 'を読み込んでいます</p><i style="display:block;height:12px;border:2px solid #20142e;border-radius:7px;background:#3a2c4a;overflow:hidden"><b style="display:block;height:100%;width:0;background:linear-gradient(#ffe08a,#e9a93a);transition:width .25s linear"></b></i>';
+    root.appendChild(box);
+    var bar = box.querySelector('b'), at = 0, timer, end = function () { if (over) return; over = true; clearInterval(timer); root.style.opacity = 0; root.style.pointerEvents = 'none'; setTimeout(function () { root.remove(); }, 320); };
+    timer = setInterval(function () {
+      var e = document.querySelector('[data-boot-pct]'), v = e ? parseFloat(e.textContent) || 0 : 100, now = Date.now();
+      at = Math.max(at, Math.min(100, v)); bar.style.width = at + '%';
+      if (document.querySelector('[data-boot-retry]') || now - t0 > 45000) return end();
+      if (!gone && !(history.state && history.state.beatQuestReturn)) gone = now;
+      // 入口の絵がそろうまで少し待つ
+      if (gone && (now - gone > 3000 || (now - gone > 500 && document.querySelector('[data-rhythm-hub],[data-rhythm-mode-hub]')))) end();
+    }, 100);
+  })();
+} catch (e) { var bqCurtain = document.getElementById('mh-bq-curtain'); if (bqCurtain) bqCurtain.remove(); }
+</script>
+<script>
 // 円盤石の扉の形へ組み替える(最初に描く前)。組み替えられなければ、上の今までの画面のまま進む
 if (window.__mhBootDoor) try {
   (function () {
