@@ -2,6 +2,8 @@
 // 先に node tools/build.js。全項目は node tools/mode/beat-quest-port-curve.js > 計測.json
 // --smoke は配線の確認だけ。--part A / B / C / train で分けても、画面との比較を先に通す。
 // --part growth は50％で15回負けた時だけ周回を足す別測定。通常の B には混ぜない。
+// --part armor は60％・2周・強化で、防具の選び方だけ変えた各相棒3組の比較。
+// --part survival は50％の追加育成で第11話からライフ優先の装備を使い続ける。
 // --baseline は第10話までの A・B。--jobs 4 で話・相棒を4つに分担。各回の手順と種は変えない。
 'use strict';
 const assert = require('node:assert/strict');
@@ -132,14 +134,15 @@ function byRoute(entries, samples, finish = 20) {
     return [code, rows];
   }));
 }
-function growth(samples, assigned) {
-  const plan = { ...routes.find(r => r.code === '50x3'), growth: true };
+function growth(samples, assigned, lifeFromPort) {
+  const plan = { ...routes.find(r => r.code === '50x3'), growth: true, lifeFromPort };
   return picks.flatMap((pick, i) => {
     if (!assigned(i)) return [];
     return range(0, samples - 1).map(sample => {
       const rows = journey(pick, plan, sample);
       const extra = rows.filter(r => r.growth).map(r => ({ no: r.no, ...r.growth }));
-      return { pick, sample, finish: rows.at(-1).no, cleared: !rows.at(-1).blocked, extra };
+      return { pick, sample, finish: rows.at(-1).no, cleared: !rows.at(-1).blocked, extra,
+        ...(lifeFromPort ? { first: rows.map(r => r.win) } : {}) };
     });
   });
 }
@@ -150,7 +153,17 @@ function block({ part, smoke, baseline, jobs = 1 }, index) {
   const episodes = range(8, finish).filter((_, i) => assigned(i));
   const n = smoke ? 1 : 100, samples = smoke ? 1 : 30;
   const out = { smoke, powerOn: Q.powerOn, finish, gutsRound: Q.BEAT_QUEST_ARM_RULE.gutsRound };
-  if (part === 'growth') out.growth = growth(samples, assigned);
+  if (part === 'growth' || part === 'survival') {
+    out.growth = growth(samples, assigned, part === 'survival');
+    out.lifeFromPort = part === 'survival';
+  }
+  if (part === 'armor') {
+    const plan = { ...routes.find(r => r.code === '60prep'), compareLife: true, growth: true };
+    out.armor = picks.filter((_, i) => assigned(i)).flatMap(pick => range(0, smoke ? 0 : 2).map(sample => {
+      const rows = journey(pick, plan, sample);
+      return { pick, sample, story: rows.filter(r => r.life).map(({ no, win, hp, life }) => ({ no, win, hp, life })) };
+    }));
+  }
   if (all || part === 'A' || part === 'C') {
     out.A = {};
     if (!baseline && (all || part === 'C')) out.C = {};
@@ -173,6 +186,10 @@ function combine(blocks) {
   for (const key of ['A', 'C', 'auto']) if (out[key]) {
     for (const b of blocks.slice(1)) Object.assign(out[key], b[key]);
     assert.deepEqual(Object.keys(out[key]).map(Number), range(key === 'C' ? 11 : 8, out.finish));
+  }
+  if (out.armor) {
+    out.armor = blocks.flatMap(b => b.armor);
+    assert.equal(out.armor.length, (out.smoke ? 1 : 3) * picks.length);
   }
   if (out.growth) {
     out.growth = blocks.flatMap(b => b.growth);
@@ -205,7 +222,7 @@ async function main() {
   const part = args.includes('--part') ? args[args.indexOf('--part') + 1] : '';
   const jobs = args.includes('--jobs') ? Number(args[args.indexOf('--jobs') + 1]) : 1;
   const baseline = args.includes('--baseline');
-  assert(['', 'A', 'B', 'C', 'train', 'growth'].includes(part), '指定できるのは A・B・C・train・growth');
+  assert(['', 'A', 'B', 'C', 'train', 'growth', 'survival', 'armor'].includes(part), '指定できるのは A・B・C・train・growth・survival・armor');
   assert(!baseline || ['', 'A', 'B'].includes(part), '第1章は A・B だけ');
   assert(Number.isInteger(jobs) && jobs >= 1 && jobs <= picks.length, '並行数は1〜8');
   const parity = await require('./beat-quest-port-parity-check').verify();
@@ -216,7 +233,7 @@ async function main() {
       story.filter(x => x.blocked).map(x => ({ pick, route, no: x.no })));
     console.log(JSON.stringify({ status: '動作確認のみ', parity,
       A: Object.keys(data.A || {}).length, B: data.B?.length, C: Object.keys(data.C || {}).length,
-      training: data.train?.length, blocked }, null, 2));
+      training: data.train?.length, armor: data.armor?.length, blocked }, null, 2));
   } else console.log(JSON.stringify({ parity, ...data }, null, 2));
 }
 if (require.main === module) {

@@ -96,6 +96,31 @@ function equipArmor(s) {
   }
   s.storyEquipRaw = layout.record;
 }
+// 手持ちの防具とアクセを最大ライフ優先で付け直す。成績60％の比較は手持ちの写しを使う。
+// 両方の戦闘は同じ敵・同じ種で開始し、比較用の経験値や戦利品を本線へ持ち込まない。
+function equipLife(s) {
+  const c = common(s), taken = new Set();
+  const life = it => Q.beatQuestArmorFlatOf(it).hpFlat || 0;
+  const items = c.gear.items.slice().sort((a, b) => life(b) - life(a) || Q.beatQuestItemScore(b) - Q.beatQuestItemScore(a));
+  let layout = Q.beatQuestStoryEquipRead(null, c);
+  for (const pos of ['armor', 0, 1, 2]) for (const m of field(s).members) {
+    for (const it of items) {
+      if (taken.has(it.uid)) continue;
+      const patch = Q.beatQuestStoryEquipChange(layout, c, key(m), pos, it.uid);
+      if (!patch.ok) continue;
+      layout = patch;
+      taken.add(it.uid);
+      break;
+    }
+  }
+  s.storyEquipRaw = layout.record;
+}
+function lifeTrial(state, opt) {
+  const s = structuredClone(state);
+  equipLife(s);
+  const result = fight(s, opt, settle);
+  return { win: result.win, hp: result.hp };
+}
 function tidy(s) {
   // 上限に近づいたら、着けていない通常品を弱い順に分解。装備中・保護中・支給品は避ける。
   if (s.gear.items.length > Q.BEAT_QUEST_GEAR_MAX - 6) {
@@ -203,7 +228,8 @@ function journey(pick, plan, sample, finish = 20) {
     function play(mode, kind, retry = 0, train = {}) {
       if (regroup) redistribute(s);
       else equipArms(s);
-      equipArmor(s);
+      if (plan.lifeFromPort && no >= 11) equipLife(s);
+      else equipArmor(s);
       tidy(s);
       const seed = seedOf(sample, no, kind, retry);
       if (plan.forge) forge(s, seed ^ 0x46e5);
@@ -211,8 +237,10 @@ function journey(pick, plan, sample, finish = 20) {
       const armor = worn(s).size, weapons = held(s);
       const picked = [...weapons].filter(uid => !uid.startsWith('gift-')).length;
       const plus = s.arms.items.reduce((total, w) => total + (weapons.has(w.uid) ? w.plus : 0), 0);
-      const result = fight(s, { ...plan, mode, no, seed, now, vary: true, regroup, ...train }, settle);
-      return { ...result, lv, armor, picked, plus };
+      const opt = { ...plan, mode, no, seed, now, vary: true, regroup, ...train };
+      const life = plan.compareLife && mode === 'story' && !retry && no >= 11 ? lifeTrial(s, opt) : null;
+      const result = fight(s, opt, settle);
+      return { ...result, lv, armor, picked, plus, ...(life ? { life } : {}) };
     }
     // 初戦の結果を先に確定する。やり直しでは実際に入った分だけ持ち越す。勝てない話を飛ばさない。
     const first = play('story', 0);

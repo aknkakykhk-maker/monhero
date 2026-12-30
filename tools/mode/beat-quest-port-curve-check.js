@@ -154,4 +154,14 @@ assert.equal(rows[4].complete, false);
 assert.equal(rows[4].win, 87.5);
 const run = () => journey(picks[0], routes.find(p => p.code === '60x1'), 0, 4);
 assert.deepEqual(run(), run());
+// 着替えた戦闘の報酬や乱数を、通常の進行に持ち込まない。
+const equipped = routes.find(p => p.code === '60prep');
+const usual = journey(picks[0], equipped, 0, 12);
+const compared = journey(picks[0], { ...equipped, compareLife: true }, 0, 12);
+assert(compared.some(r => r.no === 11 && typeof r.life.win === 'boolean'));
+assert(compared.every(r => r.no >= 11 || !r.life));
+assert.deepEqual(compared.map(({ life, ...record }) => record), usual);
+const survival = journey(picks[0], { ...equipped, lifeFromPort: true }, 0, 11);
+assert.deepEqual(survival.slice(0, 10), usual.slice(0, 10));
+assert.equal(survival[10].hp, compared[10].life.hp);
 console.log('初戦の差・支給と強化の分離・属性3組・合計ライフ・未到達・再現性を確認');
