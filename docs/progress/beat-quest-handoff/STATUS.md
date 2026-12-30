@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-12:52 JST 確認 · 12月30日
+12:56 JST 確認 · 12月30日
 
 ## 最新状況（以下の過去の記録より優先）
+- **12:56 JST 社長の追加修正**：[みゅあの表示切れ](https://github.com/aknkakykhk-maker/monhero/blob/ba0141160a97888e4d1bcf33aff74809e2b2d6f4/docs/progress/beat-quest-handoff/president/20261230-1254-chappy.md)。#11307 の第0章・第1話の実録で縦3体並びの右端、第1話の左の立ち絵、語り帯の重なりを確認。実装1・独立監査1、ぽっけ統括1（合計3）。320/390縦・568/844横、同一場面で前後比較を作る。台本・音・保存・検査条件は不変。下書き維持、マージ・公開なし。
 - **12:52 JST 正式検査結果**：合体#11310 `a798266f` [CI52672650621](https://github.com/aknkakykhk-maker/monhero/actions/runs/52672650621) **567/567合格**、アシスト#11311 `e4108823` 523/523合格。両方下書き、窓口点検・社長確認待ち。タイトル#11307 `4c72c751` [CI52666136440](https://github.com/aknkakykhk-maker/monhero/actions/runs/52666136440) **784/793合格・9NG**（BGMループ、画面回転の入口も失敗）を最終報告に追補。戦闘#11309 `8d8178c7` は新CI未実行、未解決2件判断待ち。挿入歌公開済み。現在ぽっけ照合1、稼働サブエージェント0。新しい窓口返信なし、main `09eb2d53` 不変。実機確認未了、Dotのマージ・公開なし。
 - **12:39 JST 正式CI追補**：合体#11310 `51f68846` は [旧CI52669308618](https://github.com/aknkakykhk-maker/monhero/actions/runs/52669308618) で表示数の新キーが保存台帳未記載の1検査のみ赤。コードを変えず、[a798266f](https://github.com/aknkakykhk-maker/monhero/commit/a798266fb8b6c923889f6f3ac986cf558c9f2c16) に台帳と保存値の錠の各1件を足し、[再検査52672650621](https://github.com/aknkakykhk-maker/monhero/actions/runs/52672650621) を順番予約6台で送信。アシスト#11311 `e4108823` は [CI52669643585](https://github.com/aknkakykhk-maker/monhero/actions/runs/52669643585) **523/523合格**。2件を統合する時の候補画面の点検項目を双方の報告に追記。まだ下書き、実機未確認、マージ・公開なし。
 - **12:20 JST 一括引き継ぎ**：[3件まとめ点検の頼み文](https://github.com/aknkakykhk-maker/monhero/blob/ee84279c6c3ca8d70b7cfc42cf08674a5fc93500/docs/progress/beat-quest-handoff/requests/pokke-1230-title-guts-insert-final-review.md) を社長に提出済み。タイトル#11307 `4c72c751` 第1〜5段の縦4:37・横4:17新規実録、続き縦横を提出、横3体の素材欠落・実機音・正式CIの赤を明記。戦闘#11309 `8d8178c7` 2件の未解決検査と第10話救済未達を明記。挿入歌#11308は窓口側で配信済み。合体#11310 `51f68846` 元の表示密度を標準に3〜6体/行を切替可能、全名8文字1行、1296札を確認、[報告](https://github.com/aknkakykhk-maker/monhero/blob/chappy/beat-quest-handoff/docs/progress/beat-quest-handoff/monsuc-fuse-pokke-1230/REPORT.md)・写真動画・引き継ぎ済み。アシスト#11311 `e4108823` 表示のみ変更、下書きPR作成・写真と引き継ぎ済、正式CI待ち。4件は下書きと照合済、iPhone未確認、ぽっけによるマージ・公開なし。
