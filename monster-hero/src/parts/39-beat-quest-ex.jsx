@@ -174,7 +174,7 @@ const beatQuestExFire = (st0, list) => {
   st.xMood = (hit ? 0 : Math.max(0, Number(st.xMood) || 0)) + go.filter((i) => !team.includes(i)).length;
   st.log.push({ k: 'ex', i: go[0], list: rows, ...(hit ? { combo: hit.c.id, team, cv } : {}), v: rows.reduce((n, x) => n + x.v, cv) }); if (st.foe.hp <= 0) { st.killed = true; if (!beatQuestBossOverkill(st)) st.over = 'win'; }
   if (typeof beatQuestRememberLife === 'function') beatQuestRememberLife(st0, st);
-  if (typeof window !== 'undefined' && typeof beatQuestGaugeTrace === 'function') { const gauge=beatQuestGaugeTrace(st0); gauge.mark('effect',st); gauge.save(st.log[st.log.length-1]); }
+  if (typeof beatQuestGaugeTrace === 'function') { const gauge=beatQuestGaugeTrace(st0); gauge.mark('effect',st); gauge.save(st.log[st.log.length-1]); }
   return st;
 };
 

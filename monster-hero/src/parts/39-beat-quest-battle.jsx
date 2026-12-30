@@ -211,7 +211,7 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqs.bqd-under{z-index:57;animation:none!important;opacity:1}
 .mhqs.bqd-under :is(.shake,.field-bg){animation:none!important}
 /* 防御の二場面目は、被弾後の札を閉じる直前まで残す。終端後の空の背景をなくす。 */
-[data-bq-defense-wait] .mhqs[data-beat-quest-scene="foe"]{opacity:1!important}
+[data-bq-defense-wait] .mhqs[data-beat-quest-scene=foe]{opacity:1!important}
 [data-bq-defense-wait] .bqv-panel:not(.bqlop),[data-bq-defense-wait] .bqv-panel:not(.bqlop) *{visibility:hidden}
 .mhqs.big{animation:mhqsIn .16s ease-out,mhqsOut .2s 2.2s ease-in forwards}
 .mhqs .shake{position:absolute;inset:0;animation:mhqsQuake .5s 1.35s ease-out}

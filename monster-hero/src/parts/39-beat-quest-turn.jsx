@@ -2148,7 +2148,8 @@ const beatQuestHpBefore = (log, m, i, hurt) => (Array.isArray(log.h0) && Number.
 const beatQuestHurtOf = (log, i) => (!log || log.k !== 'foe' ? 0 : Array.isArray(log.vs) ? Math.max(0, Number(log.vs[i]) || 0) : log.target === 'all' ? Math.round(log.v / 3) : log.aim === i ? log.v : 0);
 const beatQuestTurnApply = (st0, perf, techId, act = null) => {
   const st = JSON.parse(JSON.stringify(st0));
-  const gauge = typeof window !== 'undefined' && typeof beatQuestGaugeTrace === 'function' ? beatQuestGaugeTrace(st0) : null;
+  // 画面の部品がある時だけ、その一手の表示用弱参照を残す。計算・保存の中身には足さない。
+  const gauge = typeof beatQuestGaugeTrace === 'function' ? beatQuestGaugeTrace(st0) : null;
   const now = beatQuestTurnNow(st); if (!now) return st;
   const p = perf && typeof perf === 'object' ? perf : { rate: perf, crit: false };
   const r = beatQuestEffOf(p.rate); // 効き目(成績そのものは log.rate に出す)
