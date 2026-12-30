@@ -105,11 +105,15 @@ ok('大剣はランク3・譜面は HELL 並みまで・防御ダウン中の役
         const before = start(planned), base = before.foe, expected = { ...base };
         const first = ch === 1 && step === 0;
         expected.speed = speed(base, row, step === 2);
+        if (ch === 2 && step === 2) {
+          // 港の主の守りは物語の開戦時にだけ変わる。測定元とは独立の値で両方の欄を照合。
+          expected.def = [295, 440, 630, 560, 780, 610, 272, 252, 190, 120][no - 11];
+        }
         expected.hpMax = Math.round(base.hpMax * (step === 2 ? row.bossHp : first ? 1.01 : row.roadHp));
         for (const k of ['atk', 'pow', 'wise']) expected[k] = Math.round(base[k] * (step === 2 ? row.bossAtk : first ? 1.05 : row.roadAtk));
         const after = Q.beatQuestStoryFightBegin({ ...before, run: { ...run, step, firstClear: true } });
         good &&= same(after.foe, expected) && after.foe.hp === expected.hpMax;
-        if (ch === 2) good &&= inOrder(after);
+        if (ch === 2) good &&= inOrder(after) && (step !== 2 || after.foe.tough === expected.def);
       }
     }
     good &&= same(st.foe, start(Q.beatQuestRunPlan(args)[2]).foe);

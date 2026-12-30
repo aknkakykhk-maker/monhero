@@ -98,12 +98,12 @@ function equipArmor(s) {
 }
 // 手持ちの防具とアクセを最大ライフ優先で付け直す。成績60％の比較は手持ちの写しを使う。
 // 両方の戦闘は同じ敵・同じ種で開始し、比較用の経験値や戦利品を本線へ持ち込まない。
-function equipLife(s, defense = false) {
+function equipLife(s, defense = false, life = true) {
   const c = common(s), taken = new Set();
   // 防御を足す条件でもライフを見続ける。各装備の実数を合計し、同点は装備評価順。
   const scores = new Map(c.gear.items.map(it => {
     const f = Q.beatQuestArmorFlatOf(it);
-    return [it, [(f.hpFlat || 0) + (defense ? 3 * (f.defFlat || 0) : 0), Q.beatQuestItemScore(it)]];
+    return [it, [(life ? f.hpFlat || 0 : 0) + (defense ? 3 * (f.defFlat || 0) : 0), Q.beatQuestItemScore(it)]];
   }));
   const items = c.gear.items.slice().sort((a, b) => scores.get(b)[0] - scores.get(a)[0] || scores.get(b)[1] - scores.get(a)[1]);
   let layout = Q.beatQuestStoryEquipRead(null, c);
@@ -237,7 +237,7 @@ function journey(pick, plan, sample, finish = 20) {
       else equipArms(s);
       const port = no >= 11 || (no === 10 && mode !== 'story');
       if (port && plan.outfit) plan.outfit(s, mode === 'story' ? no : no + 1);
-      if ((no >= 11 && plan.defense) || (plan.days && regroup)) equipLife(s, true);
+      if ((no >= 11 && plan.defense) || (plan.days && regroup)) equipLife(s, true, !plan.defenseOnly || regroup);
       else if (plan.lifeFromPort && no >= 11) equipLife(s);
       else equipArmor(s);
       tidy(s);
@@ -249,7 +249,7 @@ function journey(pick, plan, sample, finish = 20) {
       const plus = s.arms.items.reduce((total, w) => total + (weapons.has(w.uid) ? w.plus : 0), 0);
       const opt = { ...plan, mode, no, seed, now, vary: true, regroup, ...train };
       const life = plan.compareLife && mode === 'story' && !retry && no >= 11 ? lifeTrial(s, opt) : null;
-      const measure = plan.measure && mode === 'story' && !retry && no >= 11;
+      const measure = plan.measure && mode === 'story' && !retry && no >= (plan.measureFrom || 11);
       const result = measure ? plan.measure(s, opt, settle) : fight(s, opt, settle);
       return { ...result, lv, armor, picked, plus, ...(life ? { life } : {}) };
     }
