@@ -517,9 +517,21 @@ const beatQuestWarmPlay = () => {
 // 会心・成績95%以上は、切り込みの絵と背景の色変わり。成績が良いほど揺れと光が大きい。音は BEAT_QUEST_SCENE_SE(社長「もっと派手に」「無音になるの？」)。押すと飛ばせる
 const BEAT_QUEST_SCENE_MS = 2400;
 const BEAT_QUEST_SCENE_KO_MS = 3600; // 倒した番(崩れる → 「撃破!」のぶん長い)
+// 防ぐ番だけの連続場面。前の番の記録を拾わないよう敵の pre と対で確認する。
+// 記録・戦闘結果は書き換えず、味方の技の舞台には「敵が当てる直前」の姿を渡す。
+const beatQuestDefensePair = (b) => {
+  const n = b.log.length, foe = b.log[n - 1], lead = b.log[n - 2];
+  if (!foe || foe.k !== 'foe' || !lead || !((foe.pre === 'sup' && lead.k === 'heal') || (foe.pre === 'idle' && lead.k === 'idle'))) return null;
+  const h1 = Array.isArray(foe.h0) ? foe.h0 : null, h0 = Array.isArray(foe.p0) ? foe.p0 : h1;
+  const entry = lead.k === 'heal' && h1 ? { ...lead, h0, h1 } : lead;
+  const allies = h1 ? b.members.map((m, i) => Number.isFinite(h1[i]) ? { ...m, hp: h1[i] } : m) : b.members;
+  return { lead: { ...b, members: allies, log: [...b.log.slice(0, -2), entry], over: null },
+    // 味方の場面で見せた回復を、敵の攻撃の場面でもう一度増やさない。
+    attack: foe.p0 ? { ...b, log: [...b.log.slice(0, -1), { ...foe, p0: undefined }] } : b };
+};
 // その番で敵を倒したか(味方の攻撃で体力が0になった)
 const beatQuestSceneKo = (b, last) => !!(b && last && last.k === 'ally' && b.foe && b.foe.hp <= 0 && b.over === 'win');
-const BEAT_QUEST_SCENE_SEEN = { key: '', onEnd: null }; // 同じ番の場面は1回だけ(画面を開き直しても出し直さない)。onEnd … 遠征の最後の場面を見終えたら結果の画面へ進める(BeatQuestScreenMain が置く)
+const BEAT_QUEST_SCENE_SEEN = { key: '', lead: '', attack: '', onEnd: null }; // 同じ番の場面は1回だけ(画面を開き直しても出し直さない)。onEnd … 遠征の最後の場面を見終えたら結果の画面へ進める(BeatQuestScreenMain が置く)
 // まだ見ていない場面があるか。遠征の最後の戦いで倒した番も、この場面(崩れる → 「撃破!」)を見てから結果の画面へ進む
 //   (前は決着と同時に結果の画面へ替わり、最後の一撃の演出が出なかった・社長 12/15「ダメージの演出なしで倒したことになっていた」)
 const beatQuestSceneDue = (b) => { if (!b || !b.log || !b.log.length) return false; const lg = b.log[b.log.length - 1]; return lg.k !== 'rest' && BEAT_QUEST_SCENE_SEEN.key !== beatQuestSceneKey(b); };
@@ -3235,7 +3247,14 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   // フィニッシュの専用画面(r1211-036 の攻撃の場面を、画面いっぱいのフィニッシュにした)→ 合計ダメージの札。新しいターンの記録があれば1回だけ
   const sceneKey = beatQuestSceneKey(b);
   const sceneLog = b.log.length ? b.log[b.log.length - 1] : null;
-  const sceneWant = !!(sceneLog && sceneLog.k !== 'rest' && BEAT_QUEST_SCENE_SEEN.key !== sceneKey);
+  const pair = React.useMemo(() => beatQuestDefensePair(b), [b]);
+  // この部品を開いた時だけ進み具合を写す。再描画で再生中の場面を飛ばさない。
+  const resumed = React.useMemo(() => ({ lead: BEAT_QUEST_SCENE_SEEN.lead === sceneKey, attack: BEAT_QUEST_SCENE_SEEN.attack === sceneKey }), [sceneKey]);
+  const [leadDone, setLeadDone] = React.useState('');
+  const leadOn = !!pair && !resumed.lead && !resumed.attack && leadDone !== sceneKey;
+  const view = !pair ? b : leadOn ? pair.lead : pair.attack, shown = view.log[view.log.length - 1];
+  const playKey = sceneKey + (pair ? leadOn ? '|lead' : '|attack' : '');
+  const sceneWant = !!(!(pair && resumed.attack) && sceneLog && sceneLog.k !== 'rest' && BEAT_QUEST_SCENE_SEEN.key !== sceneKey);
   const [scene, setScene] = React.useState(sceneWant);
   const [total, setTotal] = React.useState(false);
   // 演奏の舞台とフィニッシュに出す全身の絵(染めた子は焼く)を、戦いの画面を開いた時に先に焼いておく(押した瞬間の仕事を減らす・焼いた絵はためて使い回す)
@@ -3284,6 +3303,15 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   const sceneClose = () => { BEAT_QUEST_SCENE_SEEN.key = sceneKey; exFresh.current = false; setScene(false);
     if (b.over && b.run && b.run.ended) { BEAT_QUEST_TURN_LIVE.back = false; if (typeof BEAT_QUEST_SCENE_SEEN.onEnd === 'function') BEAT_QUEST_SCENE_SEEN.onEnd(); return; } // 遠征の終わり: 合計の札は結果の画面が出す
     if (!beatQuestPolishOn() && !sceneEx) setTotal(true); if (BEAT_QUEST_TURN_LIVE.back) { BEAT_QUEST_TURN_LIVE.back = false; if (!lootWait) setEntering(true); /* 戦利品を選ぶ時は、もう並びが替わっているので、左右から戻さない */ } };
+  // 再生位置はこのタブの表示用。中断して同じ戦闘状態を再表示しても、始めた場面には戻らない。
+  React.useLayoutEffect(() => {
+    if (!pair || !scene || resumed.attack) return;
+    if (leadOn) BEAT_QUEST_SCENE_SEEN.lead = sceneKey;
+    else BEAT_QUEST_SCENE_SEEN.attack = sceneKey;
+  }, [pair, scene, sceneKey, leadOn, resumed.attack]);
+  React.useEffect(() => { if (pair && resumed.attack && BEAT_QUEST_SCENE_SEEN.key !== sceneKey) sceneDone(); }, [sceneKey]);
+  const finishShown = () => { if (leadOn) { setLeadDone(sceneKey); return; } sceneDone(); };
+  const shownSkip = leadOn || sceneSkip;
   const notesReady = !!(now && !b.over && !sceneWant && !scene && !total && !charge);
   React.useLayoutEffect(() => { beatQuestSetChoosing(notesReady); return () => beatQuestSetChoosing(false); }, [notesReady]); // 技を選ぶ間だけ、戦いの曲を演奏と同じ大きさに
   // 次の演奏の曲を先に読む。技の場面の間は取り寄せだけ、選ぶ画面になったら広げる
@@ -3415,9 +3443,12 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
       {opened ? <BeatQuestBattleNotes info={opened} b={b} onClose={() => setNote(null)} /> : null}
       {!scene && again > 0 && !sceneSkip ? <BeatQuestFxGate key={`again${again}`} b={b}><BeatQuestScene b={b} onDone={againDone} /></BeatQuestFxGate> : null}
       {!scene && !again ? <BeatQuestFxTrialPanel canLoop={!sceneSkip} onLoop={() => setAgain(1)} /> : null}
-      {charge ? <BeatQuestCharge key={`c${charge.key}`} charge={charge} onDone={() => setCharge(null)} /> : null}
+      {charge ? <BeatQuestCharge key={`c${charge.key}`} charge={charge} onDone={() => { if (leadOn && shown.k === 'idle') setLeadDone(sceneKey); setCharge(null); }} /> : null}
       {scene && sceneEx ? <BeatQuestExShow key={sceneKey} b={b} log={sceneLog} fresh={exFresh.current} onDone={sceneDone} /> : null}
-      {charge ? null : scene && sceneLog && !sceneEx && beatQuestFxLen() === 'none' ? (b.run && b.run.lap ? <BeatQuestQuickNote key={`q${sceneKey}`} b={b} log={sceneLog} ms={600} onDone={sceneDone} /> : <BeatQuestPlainHit key={sceneKey} b={b} onDone={sceneDone} />) : scene && sceneLog && !sceneEx ? <BeatQuestFxGate key={sceneKey} b={b} skip={sceneSkip}><BeatQuestScene b={b} onDone={sceneDone} /></BeatQuestFxGate> : null}
+      {charge || !scene || !shown || sceneEx || (pair && resumed.attack) ? null : leadOn && shown.k === 'idle' ?
+        <BeatQuestQuickNote key={playKey} b={view} log={shown} ms={600} onDone={finishShown} /> :
+        beatQuestFxLen() === 'none' ? (b.run && b.run.lap ? <BeatQuestQuickNote key={playKey} b={view} log={shown} ms={600} onDone={finishShown} /> : <BeatQuestPlainHit key={playKey} b={view} onDone={finishShown} />) :
+        <BeatQuestFxGate key={playKey} b={view} skip={shownSkip}><BeatQuestScene b={view} onDone={finishShown} /></BeatQuestFxGate>}
       {!scene && total && sceneLog && sceneLog.k !== 'rest' ? <BeatQuestTotal key={`t${sceneKey}`} b={b} log={sceneLog} onDone={() => setTotal(false)} /> : null}
       {gearOpen ? <BeatQuestGearTrim st={st} onClose={() => setGearOpen(false)} /> : null}
     </div>

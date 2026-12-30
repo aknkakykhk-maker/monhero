@@ -174,6 +174,7 @@ const BeatQuestLapBar = ({ farm, b = null, auto = false }) => {
 // 演出「短く」「なし」の時の、1手の結果の札。戦場の上に、技の名前と数字だけを出す
 const BeatQuestQuickNote = ({ b, log, ms, onDone }) => {
   React.useEffect(() => { const t = setTimeout(onDone, ms); return () => clearTimeout(t); }, []);
+  if (log.k === 'idle') return <div className="bqq-note idle" data-beat-quest-quick="idle" role="status" onClick={onDone}><span>何もしない</span></div>;
   const who = log.k === 'foe' ? b.foe : b.members[log.i], sup = log.k === 'heal' ? beatQuestSupportResult(log) : null, name = who ? who.name || beatQuestMonName(who.sp) : '';
   return (<div className={`bqq-note ${log.k}`} data-beat-quest-quick={log.k} role="status" onClick={onDone}><span>{name}の「{log.tech}」{log.crit ? ' クリティカル' : ''}</span><b>{sup ? sup.amount : log.k === 'foe' ? (log.v ? `−${log.v.toLocaleString()}` : 'かわした') : (log.v || 0).toLocaleString()}</b>{sup && sup.extra ? <small>{sup.extra}</small> : null}{log.k === 'foe' && log.v ? <small>{beatQuestLifeRows(b, log).filter((r) => r.on).map((r) => `${r.m.name || beatQuestMonName(r.m.sp)} ${r.from}→${r.to}`).join('・')}</small> : null}</div>);
 };
