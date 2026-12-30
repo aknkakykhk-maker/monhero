@@ -76,7 +76,7 @@ const beatQuestExHit = (st, i, power, q, crit = false) => {
 // 敵のライフを減らす(返すのは、与えた数)
 const beatQuestExDeal = (st, i, v) => {
   if (!(v > 0) || (!(st.foe.hp > 0) && !beatQuestBossOverkill(st))) return 0; // 今週のボスは、倒した後の分も数える
-  st.foe.hp = Math.max(0, st.foe.hp - v); st.dealt += v; if (Array.isArray(st.rd)) st.rd[i] = (Number(st.rd[i]) || 0) + v; return v;
+  st.foe.hp = Math.max(0, st.foe.hp - beatQuestPortShield(st, v)); st.dealt += v; if (Array.isArray(st.rd)) st.rd[i] = (Number(st.rd[i]) || 0) + v; return v;
 };
 const beatQuestExPut = (box, id, v, t, n) => { const x = box[id]; if (v > 0 && t > 0 && (!x || !(x.t > 0) || x.v * x.t <= v * t)) box[id] = n ? { v, t, n } : { v, t }; };
 const beatQuestExWho = (st, i, who, team = [i]) => {
@@ -172,7 +172,7 @@ const beatQuestExFire = (st0, list) => {
   const lead = team.length ? team.reduce((a, i) => (beatQuestExForce(st.members[i]) > beatQuestExForce(st.members[a]) ? i : a), team[0]) : 0; // 威力は、合体した子の中でいちばん強い子の力(選んだ順では変わらない)
   const mood = beatQuestExMood(st), cv = hit ? beatQuestExRun(st, lead, pick(hit.c.parts, lead).map((p) => (p[0] === 'hit' ? [p[0], p[1] * mood, ...p.slice(2)] : p)), cq, team) : 0; // 合体技の分(成績は、合体した子の平均)
   st.xMood = (hit ? 0 : Math.max(0, Number(st.xMood) || 0)) + go.filter((i) => !team.includes(i)).length;
-  st.log.push({ k: 'ex', i: go[0], list: rows, ...(hit ? { combo: hit.c.id, team, cv } : {}), v: rows.reduce((n, x) => n + x.v, cv) }); if (st.foe.hp <= 0) { st.killed = true; if (!beatQuestBossOverkill(st)) st.over = 'win'; }
+  st.log.push({ k: 'ex', i: go[0], list: rows, ...(hit ? { combo: hit.c.id, team, cv } : {}), v: rows.reduce((n, x) => n + x.v, cv) }); beatQuestPortRevive(st); if (st.foe.hp <= 0) { st.killed = true; if (!beatQuestBossOverkill(st)) st.over = 'win'; }
   return st;
 };
 

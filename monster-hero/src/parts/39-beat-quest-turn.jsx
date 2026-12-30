@@ -1362,7 +1362,7 @@ const beatQuestFoeFxAfterTurn = (st) => {
 const beatQuestFoeBurnTick = (st) => {
   const b = beatQuestFxOn(st.foe, 'burn'); if (!b || !(st.foe.hp > 0)) return 0;
   const v = Math.min(st.foe.hp, Math.max(1, Math.round((Number(b.base) || 0) * (Number(b.v) || 0) / 100)));
-  st.foe.hp = Math.max(0, st.foe.hp - v); st.dealt += v;
+  st.foe.hp = Math.max(0, st.foe.hp - beatQuestPortShield(st, v)); st.dealt += v;
   b.turns -= 1; st.foe.buffs = st.foe.buffs.filter((x) => x.turns > 0);
   return v;
 };
@@ -2051,6 +2051,7 @@ const beatQuestPortBegin = (st, no, pool, few, lap, seed) => {
   });
   f.port = { no, acts: 0 };
   if (!boss) return;
+  beatQuestPortShieldUp(f);
   // 眠り・弦・潮吹きで一時的に変わる割合だけを持つ。
   // 技とEXが同じ隙を狙えるようにし、周回では物語の分を重ねない。
   if (beatQuestPortPlans(no)) beatQuestPortPlan(st, seed);
@@ -2064,13 +2065,49 @@ const beatQuestPortBegin = (st, no, pool, few, lap, seed) => {
   if (no === 18) f.el = 'water';
   if (no === 19) f.port.seal = null;
   if (no === 20) { f.port.rest = false; f.port.untied = false; }
-  f.adventureTaken = no === 16 ? 0.6 : no === 17 ? 0.8 : 1;
+  f.adventureTaken = no === 16 ? 0.6 : no === 17 ? BEAT_QUEST_PORT_TRAIT[17].closed : 1;
+};
+// ── 港のボスの特徴(社長 2026-12-31 r1226-581〜583「生き返りやシールドとかもモンスターの特徴であってもいいね」) ──
+//   shield … シールドの厚み(最大ライフに対する割合)/ layers … 何枚か。1回の攻撃で割れるのは1枚まで / rage … 攻撃が上がる割合
+const BEAT_QUEST_PORT_TRAIT = Object.freeze({
+  11: Object.freeze({ shield: 0.2, layers: 1 }),                    // 泡のシールドをまとって始まる
+  12: Object.freeze({ back: 0.5, rage: 0.25 }),                     // 倒した瞬間に1回だけ、時を巻きもどして立ち上がる
+  13: Object.freeze({ shield: 0.07, layers: 3, rage: 0.15 }),       // 3枚重ね。割るごとに攻撃が上がる
+  14: Object.freeze({ rage: 0.15, max: 0.6 }),                      // こちらの強化を抜き取って、自分の力にする
+  15: Object.freeze({ heal: 0.001 }),                               // 吸ったガッツ1につき、最大ライフのこの割合だけ回復
+  16: Object.freeze({ rage: 0.1, max: 1 }),                         // 起きてから、ラウンドごとに攻撃が上がり続ける
+  17: Object.freeze({ closed: 0.4 }),                               // 全員の弦がそろうまで割れないシールド(受けるダメージの割合)
+  18: Object.freeze({ shield: 0.06, layers: 1, again: true }),      // 潮が変わるたびに張り直す
+});
+const beatQuestPortRage = (p) => { const r = BEAT_QUEST_PORT_TRAIT[p.no]; p.rage = Math.min(r.max || 9, (p.rage || 0) + r.rage); };
+const beatQuestPortShieldUp = (f) => {
+  const r = f.port && f.kind === 'boss' ? BEAT_QUEST_PORT_TRAIT[f.port.no] : null;
+  if (r && r.shield) { f.port.shMax = Math.round(f.hpMax * r.shield); f.port.sh = f.port.shMax; f.port.layers = r.layers; }
+};
+// 敵のライフを減らす前に、シールドで受ける。返す値 = ライフへ通る分。割った一撃の余りは通らない
+const beatQuestPortShield = (st, v) => {
+  const p = beatQuestPortBoss(st);
+  if (!p || !(p.sh > 0) || !(v > 0)) return v;
+  p.sh = Math.max(0, p.sh - v);
+  if (!p.sh) {
+    p.layers -= 1; p.broke = (p.broke || 0) + 1;
+    if (BEAT_QUEST_PORT_TRAIT[p.no].rage) beatQuestPortRage(p);
+    if (p.layers > 0) p.sh = p.shMax;
+  }
+  return 0;
+};
+const beatQuestPortRevive = (st) => {
+  const f = st.foe, p = beatQuestPortBoss(st), r = p && BEAT_QUEST_PORT_TRAIT[p.no];
+  if (!r || !r.back || f.hp > 0 || p.back) return false;
+  p.back = 1; f.hp = Math.round(f.hpMax * r.back); f.ad = {}; f.xd = {}; beatQuestPortRage(p);
+  const log = st.log[st.log.length - 1]; if (log) log.revive = f.hp;
+  return true;
 };
 const beatQuestPortTech = (st, t) => {
   const f = st.foe, p = f.port, row = BEAT_QUEST_PORT_FOES[p.no], i = beatQuestPortIndex(f);
   const a = f.kind === 'boss' ? row.skills[i] : i ? BEAT_QUEST_PORT_SECOND[f.kind] : row.road;
   const element = f.kind === 'boss' && p.no === 18 ? { portEl: st.round % 2 ? 'water' : 'wind' } : {};
-  const up = p.awake && st.round < p.awake + 2 ? 1.3 : 1;
+  const up = (p.awake && st.round < p.awake + 2 ? 1.3 : 1) * (1 + (p.rage || 0));
   const story = st.armed && st.run?.ch === 2 && beatQuestStoryPowerOf(st.run);
   const boss = f.kind === 'boss';
   const power = boss && p.no === 20 && i === 2 ? beatQuestPortSpoutPower(p)
@@ -2121,10 +2158,10 @@ const beatQuestPortTechMark = (b, m, tech) => {
 };
 const beatQuestPortMarks = (st) => st.members.map((m, i) => m.hp > 0 && !!st.foe.port?.marks?.[i]);
 // 影縫いは使える攻撃のうち最も強い技を一度だけ外す。代わりの手を残せない子は除く。
-const beatQuestPortSealPick = (st) => {
+const beatQuestPortSealPick = (st, skip = -1) => {
   let best = null;
   st.members.forEach((m, i) => {
-    if (m.hp <= 0 || m.techs.length < 2) return;
+    if (i === skip || m.hp <= 0 || m.techs.length < 2) return;
     const ready = m.techs.map((id, at) => ({ id, at, t: beatQuestTechById(m.sp, id, m) }))
       .filter(({t}) => t && m.guts >= (st.tl ? beatQuestTalentCost(st, i, t) : beatQuestTechCost(t)));
     if (ready.length < 2) return;
@@ -2135,10 +2172,8 @@ const beatQuestPortSealPick = (st) => {
   return best;
 };
 const beatQuestPortSealTarget = st => beatQuestPortSealPick(st)?.i ?? -1;
-const beatQuestPortUnseal = (st, p) => {
-  if (!p.seal) return;
-  st.members[p.seal.i].techs.splice(p.seal.at || 0, 0, p.seal.id);
-  p.seal = null;
+const beatQuestPortUnseal = (st, p, only = null) => {
+  for (const k of ['seal', 'seal2']) if (p[k] && (only == null || p[k].i === only || st.members[p[k].i].hp <= 0)) { st.members[p[k].i].techs.splice(p[k].at || 0, 0, p[k].id); p[k] = null; }
 };
 const beatQuestPortAfterFoe = (st, log) => {
   const f = st.foe, p = f.port;
@@ -2156,7 +2191,7 @@ const beatQuestPortAfterFoe = (st, log) => {
   }
   if (p.no === 14 && used === 1) {
     const id = BEAT_QUEST_ARM_BUFFS.find((k) => st.members.some((m) => m.hp > 0 && beatQuestArmOn(m.ab, k)));
-    if (id) for (const m of st.members) delete m.ab[id];
+    if (id) { for (const m of st.members) delete m.ab[id]; beatQuestPortRage(p); }
     log.port = 'bookmark';
   }
   if (p.no === 19 && used === 2 && !p.seal && log.vs?.[log.aim] > 0) {
@@ -2165,6 +2200,8 @@ const beatQuestPortAfterFoe = (st, log) => {
       const {i, id, at} = pick;
       st.members[i].techs.splice(at, 1);
       p.seal = { i, id, at };
+      const b = beatQuestPortSealPick(st, i); // もう1体の強い技も封じる
+      if (b) { st.members[b.i].techs.splice(b.at, 1); p.seal2 = { i: b.i, id: b.id, at: b.at }; }
       log.port = 'seal';
     }
   }
@@ -2201,25 +2238,30 @@ const beatQuestPortAfterAlly = (st, i, t) => {
   const p = st.foe.port, log = st.log[st.log.length - 1];
   const attack = log.k === 'ally' && beatQuestPortAttack(t);
   if (p.no === 17 && attack) p.marks[i] = true;
-  if (p.seal && (p.seal.i === i || st.members[p.seal.i].hp <= 0)) beatQuestPortUnseal(st, p);
+  beatQuestPortUnseal(st, p, i);
   beatQuestPortHit(st, log, log.k === 'ally' ? log.v : log.dmg || 0, attack);
   if (p.rest && p.before && p.before[p.before.length - 1] === i) { p.rest = false; st.foe.adventureTaken = 1; }
 };
 const beatQuestPortRoundEnd = (st) => {
   const p = st.foe.port;
-  if (p.no === 15) for (const m of st.members) if (m.hp > 0) m.guts = Math.max(0, m.guts - 10);
+  if (p.no === 15) {
+    let took = 0;
+    for (const m of st.members) if (m.hp > 0) { const g = Math.min(10, m.guts); m.guts -= g; took += g; }
+    if (st.foe.hp > 0) st.foe.hp = Math.min(st.foe.hpMax, st.foe.hp + Math.round(st.foe.hpMax * BEAT_QUEST_PORT_TRAIT[15].heal * took));
+  }
+  if (p.no === 16 && p.awake) beatQuestPortRage(p);
   if (p.no === 17) {
     const up = st.members.filter((m) => m.hp > 0).length;
     p.open = up > 0 && st.members.every((m, i) => m.hp <= 0 || p.marks[i]);
     if (p.open) st.log[st.log.length - 1].port = 'chord';
     p.marks.fill(false);
-    st.foe.adventureTaken = p.open ? 1.35 : 0.8;
+    st.foe.adventureTaken = p.open ? 1.35 : BEAT_QUEST_PORT_TRAIT[17].closed;
   }
-  if (p.no === 18) st.foe.el = st.round % 2 ? 'wind' : 'water';
+  if (p.no === 18) { st.foe.el = st.round % 2 ? 'wind' : 'water'; beatQuestPortShieldUp(st.foe); }
 };
 const beatQuestPortEnd = (st) => {
   const p = st.foe.port;
-  if (p.seal) beatQuestPortUnseal(st, p);
+  beatQuestPortUnseal(st, p);
   if (p.no === 17) { p.marks.fill(false); p.open = false; }
   if (p.no === 20) {
     if (st.over === 'win' && !p.untied) { p.untied = true; st.log[st.log.length - 1].port = 'finish'; }
@@ -2639,7 +2681,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       const hit = st.foe.hp > 0 ? finishHit(beatQuestAtkValue(a) * power * taken * (t.power / 20) * BEAT_QUEST_FORMULA.allyK * (attackMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * BEAT_QUEST_SUPPORT_HIT * gearMul * elMul * armMul) : 0;
       const dmg = port ? beatQuestPortDamage(st, hit, false) : hit;
       if (dmg > 0) {
-        st.foe.hp = Math.max(0, st.foe.hp - dmg); st.dealt += dmg;
+        st.foe.hp = Math.max(0, st.foe.hp - beatQuestPortShield(st, dmg)); st.dealt += dmg;
         if (!Array.isArray(st.rd)) st.rd = st.members.map(() => 0);
         st.rd[now.i] = (Number(st.rd[now.i]) || 0) + dmg; st.log[st.log.length - 1].dmg = dmg;
       }
@@ -2654,7 +2696,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       // クリティカルは、弱い一撃の補いや敵の受ける割合まで入れた後の数に掛ける(画面の 1.3 倍どおりになる)
       const hit = crit2 && crit2.k > 0 ? Math.round(dmg0 * crit2.mul) : dmg0;
       const dmg = port ? beatQuestPortDamage(st, hit, critHit) : beatQuestLessonHit(st, hit);
-      st.foe.hp = Math.max(0, st.foe.hp - dmg); st.dealt += dmg;
+      st.foe.hp = Math.max(0, st.foe.hp - beatQuestPortShield(st, dmg)); st.dealt += dmg;
       if (!Array.isArray(st.rd)) st.rd = st.members.map(() => 0);
       st.rd[now.i] = (Number(st.rd[now.i]) || 0) + dmg;
       // 弱体の型の効き目(前は ×0.75)は、追加の効果の「攻撃ダウン」へ移した(社長 12/14 Q3・二重にかけない)。敵にかかる効果はここでかける
@@ -2734,6 +2776,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
   // 物語の山場は撃破か全滅で決着。修行の主は時間切れあり。撃破後も4ラウンド目の終わりまで数えるのは今週のボスだけ。
   // ラウンドの終わり(全員が動いた): 火傷のダメージ。最後の記録に burn として足す(画面は最後の記録を読む)
   if (!st.queue.length && st.foe.hp > 0) { const bv = beatQuestFoeBurnTick(st); if (bv && st.log.length) st.log[st.log.length - 1].burn = bv; }
+  beatQuestPortRevive(st);
   if (st.foe.hp <= 0 && !st.killed) st.killed = true;
   if (st.foe.hp <= 0 && !beatQuestBossOverkill(st)) st.over = 'win';
   else if (st.members.every((m) => m.hp <= 0)) st.over = 'lose';
