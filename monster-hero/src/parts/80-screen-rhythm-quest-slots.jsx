@@ -40,7 +40,7 @@ const BeatQuestSlotButton = ({ at, onCurrent = null }) => {
   const [open, setOpen] = React.useState(false);
   return <>
     <ViewCss>{BEAT_QUEST_SLOT_BUTTON_CSS}</ViewCss>
-    <button type="button" data-beat-quest-slot-open={at} aria-haspopup="dialog" onClick={() => setOpen(true)}>データを選ぶ</button>
+    <button type="button" data-beat-quest-slot-open={at} aria-haspopup="dialog" onClick={() => setOpen(true)}>データを管理</button>
     {open ? <BeatQuestSlotScreen onClose={() => setOpen(false)} onCurrent={onCurrent} /> : null}
   </>;
 };
