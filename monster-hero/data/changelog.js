@@ -40,6 +40,11 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: '2026-12-30 16:25', type:'update', group:'rhythm', status:'new', releaseFlag:'fxBundle', helpId:'beat-quest',
+    title:'ビートクエストの敵との出会いと、とどめの演出',
+    items:['物語から戦いに入るとき、敵が姿を見せてから味方が身構えます。','合体技やEXのあと、敵の残りライフが見えます。とどめを刺すと、敵が光に包まれて消えてから結果に進みます。'],
+  },
+  {
     date: '2026-12-30 11:26', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title: 'ビートクエストで、技のあとにライフとガッツの動きが見えます',
     items: [

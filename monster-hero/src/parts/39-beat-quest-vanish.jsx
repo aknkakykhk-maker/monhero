@@ -39,11 +39,11 @@ const beatQuestVanishDraw = (g, B, p, N, s, rnd, C) => {
 // burst() … はじける所の、字の四角 [左, 上, 右, 下](舞台の座標)
 const beatQuestVanishPlay = ({ host, b, plan, at, hit, seatAt, hide, burst, muted }) => {
   const timers = [], held = [], T0 = performance.now(), later = (ms, f) => timers.push(setTimeout(f, Math.max(0, ms))); let dead = false, id = 0, cv = null, B = null;
-  const geo = beatQuestBoutGeo(b.foe.sp, null, beatQuestFoeImg(b.foe)), pic = geo && geo.ok ? msxFxLoadImg(geo.src) : Promise.resolve(null), rnd = (i) => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
+  const geo = beatQuestBoutGeo(b.foe.sp, null, beatQuestFoeImg(b.foe)), pic = geo ? Promise.resolve(geo.job).then(() => geo.ok ? msxFxLoadImg(geo.src) : null).catch(() => null) : Promise.resolve(null), rnd = (i) => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
   const SE = beatQuestVanishSe(plan), sing = typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function'; if (sing) SE.forEach(([, n]) => Audio_.preloadSE(beatQuestVanishFile(n)));
   const free = () => { if (cv) { cv.remove(); cv.width = cv.height = 1; cv = null; } if (B) { B.body.width = B.light.width = 1; B = null; } };
   void pic.then((im) => {
-    if (dead || !im) return; const z0 = seatAt(at - hit); if (!z0) return; const W = host.clientWidth, H = host.clientHeight, q = Math.min(2, window.devicePixelRatio || 1, 1100 / Math.max(W, H)), r9 = (z0.r || 0) + (z0.spin || 0);
+    if (dead || !im || performance.now()-T0 >= at+plan.len) return; const z0 = seatAt(at - hit); if (!z0) return; const W = host.clientWidth, H = host.clientHeight, q = Math.min(2, window.devicePixelRatio || 1, 1100 / Math.max(W, H)), r9 = (z0.r || 0) + (z0.spin || 0);
     later(at - (performance.now() - T0) - 160, () => { // 写すのは始まる少し前(当たった瞬間の仕事に重ねない)
       if (dead) return; B = beatQuestVanishBake(im, geo, { ...z0, r: r9 }, q); cv = document.createElement('canvas'); cv.width = Math.round(W * q); cv.height = Math.round(H * q); cv.setAttribute('data-beat-quest-vanish', ''); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none'; host.appendChild(cv); const g = cv.getContext('2d'), s = Math.max(0.7, Math.min(1.5, Math.min(W, H) / 390)); const S9 = burst() || [z0.x - 90, z0.y - z0.h * 0.6 - 30, z0.x + 90, z0.y - z0.h * 0.6 + 30], pad = 26 * s; let gone = false;
       const draw = () => { id = 0; if (dead || !cv) return; const now = performance.now() - T0, p = (now - at) / plan.len; if (p >= 0) { if (p >= 1.02) { free(); return; } if (!gone) { gone = true; hide(); } const z = seatAt(now - hit) || z0, k = z.h / z0.h; g.setTransform(q, 0, 0, q, 0, 0); g.clearRect(0, 0, W, H); g.translate(z.x, z.y); g.scale(k, k); g.translate(B.x, B.y); beatQuestVanishDraw(g, B, Math.min(1, p), plan.n, s, rnd, { x: ((S9[0] + S9[2]) / 2 - z.x) / k - B.x, y: ((S9[1] + S9[3]) / 2 - z.y) / k - B.y, rx: ((S9[2] - S9[0]) / 2 + pad) / k, ry: ((S9[3] - S9[1]) / 2 + pad) / k }); } id = requestAnimationFrame(draw); }; id = requestAnimationFrame(draw);
@@ -62,3 +62,62 @@ const BEAT_QUEST_VANISH_CSS = `
 .mhqs.bqp.ko:not(.bqbout) .foe img.art.hit{animation:mhqsKnock .6s 1.35s ease-out,bqVanishStill .8s 1.95s ease-in forwards}
 @keyframes bqVanishStill{0%{filter:brightness(1);opacity:1}45%{filter:brightness(2.4) saturate(.4);opacity:1}100%{filter:brightness(3) saturate(0);opacity:0}}
 `;
+
+// 確定した1手の、画面だけの記録。過剰ダメージを足し戻すと撃つ前のライフにならないので、計算前の値を受け取る。保存には足さない。
+let beatQuestFoeHitView = null;
+const beatQuestFoeRemember = (before, after) => {
+  if (!before?.foe || !after?.foe || !after.log || !after.log.length || before.foe.hp <= after.foe.hp) { beatQuestFoeHitView = null; return; }
+  beatQuestFoeHitView = { key: beatQuestSceneKey(after), name: after.foe.name, hp: before.foe.hp, after: after.foe.hp, max: after.foe.hpMax };
+};
+const beatQuestFoeFinishOf = (b, last) => {
+  if (!last || !['ex', 'ally'].includes(last.k) || !(last.v > 0) || !b?.foe || b.run?.nextPhase || beatQuestBossOverkill(b)) return null;
+  const z = beatQuestFoeHitView;
+  // 再開した古い戦闘には、この1手が始まる前の値がない。架空の数字を描かず、確定した戦闘の表示へ。
+  if (!z || z.key !== beatQuestSceneKey(b) || z.name !== b.foe.name || z.after !== b.foe.hp || z.max !== b.foe.hpMax || !(z.hp > z.after)) return null;
+  return { before: z.hp, after: z.after, max: z.max, ko: beatQuestFoeGone(b) };
+};
+const BQ_FOE_TAIL_CSS = `
+.bq-foe-tail{position:fixed;inset:0;z-index:38000;isolation:isolate;overflow:hidden;container:bqtail / size;touch-action:manipulation;background:#271b25 var(--bq-ch2-battle-bg,url("images/ui/beat-quest-battle/battle-bg.png")) center 62%/cover no-repeat;color:#fff5dc;text-align:center}
+.bq-foe-tail:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#181017a6,transparent 37%,transparent 72%,#130f17a8)}
+.bq-foe-tail .bqft-art{position:absolute;left:10%;top:26%;width:80%;height:53%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 6px 4px #27172460)}
+.bq-foe-tail .bqft-card{position:absolute;z-index:5;left:50%;top:max(8%,var(--mh-sa-top,0px));translate:-50% 0;width:min(82%,390px);padding:10px 14px;border:1px solid #c79c5d;border-radius:5px;background:linear-gradient(110deg,#302026ed,#281b23f5);box-shadow:0 3px 12px #13081170;font:800 clamp(15px,4.5cqmin,23px)/1.2 system-ui}
+.bqft-damage{display:block;color:#ffdf86;font:900 clamp(15px,4cqmin,22px)/1.1 system-ui;margin-bottom:5px}.bqft-title{display:flex;align-items:baseline;justify-content:space-between;gap:6px}.bqft-title b{overflow-wrap:anywhere;text-align:left}.bqft-title output{font-weight:900;color:#ffe49b;white-space:nowrap;font-variant-numeric:tabular-nums}.bqft-title small{font-size:.58em;color:#f6e4cc}.bqft-track{display:block;height:10px;overflow:hidden;background:#180e17;border:1px solid #795b54;border-radius:3px;margin-top:7px}.bqft-track>i{display:block;height:100%;transform-origin:left;background:linear-gradient(#ffe391,#ff8762 40%,#c24242)}
+.bq-foe-tail .bqft-stamp{position:absolute;z-index:4;left:50%;top:51%;translate:-50% -50%;font:900 min(15cqmin,75px)/1.2 "Yu Mincho",serif;white-space:nowrap;letter-spacing:.04em;color:#ffe898;-webkit-text-stroke:1px #65301f;paint-order:stroke fill;text-shadow:0 3px #562824,0 0 16px #cb753e;transform:rotate(-6deg)}
+.bq-foe-tail .bqft-skip{position:absolute;z-index:6;bottom:max(3%,var(--mh-sa-bottom,0px));right:4%;min-height:40px;padding:4px 14px;border:1px solid #bb9c73;border-radius:4px;color:#fff4dc;background:#241a23da;font:700 14px/1.2 system-ui}
+@container bqtail (min-aspect-ratio:1/1){.bq-foe-tail .bqft-art{top:23%;height:67%}.bq-foe-tail .bqft-card{top:max(3%,var(--mh-sa-top,0px));padding:6px 12px}}
+.mhqs[data-bq-tail-pending] .ui .foe .hp,.mhqs[data-bq-tail-pending] .ko-stamp{visibility:hidden!important}
+`;
+const BeatQuestFoeFinish = ({ b, hit, short = false, onDone }) => {
+  const box = React.useRef(null), art = React.useRef(null), fill = React.useRef(null), num = React.useRef(null), stamp = React.useRef(null), advance = React.useRef(null), ended = React.useRef(false);
+  const done = React.useRef(onDone); done.current = onDone;
+  React.useLayoutEffect(() => {
+    const el = box.current, im = art.current; if (!el || !im) return;
+    let gone = false, raf = 0, stop = null, phase = 0, start = performance.now(), fast = short || beatQuestFxLen() !== 'full' || !!b.run?.lap || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const phases = hit.ko ? ['sweep','zero','vanish','hold'] : ['sweep','hold'];
+    const times = () => hit.ko ? (fast ? [210,45,220,125] : [800,250,900,500]) : (fast ? [230,90] : [800,180]);
+    const hp = n => { num.current.textContent = n.toLocaleString(); fill.current.style.transform = 'scaleX(' + Math.max(0, Math.min(1, n / Math.max(1, hit.max))) + ')'; };
+    const geo = beatQuestBoutGeo(b.foe.sp, null, beatQuestFoeImg(b.foe));
+    const runVanish = () => {
+      const len = times()[phase], plan = { len, n: fast ? 28 : b.foe.kind === 'boss' ? 84 : 52, quick: fast, boss: !fast && b.foe.kind === 'boss', final: !!b.run?.ended };
+      const seatAt = () => { const w = im.naturalWidth || 1, h = im.naturalHeight || 1, k = Math.min(im.clientWidth / w, im.clientHeight / h), [l,t,r,d] = geo.box;
+        return { x: im.offsetLeft + im.clientWidth / 2 + (l + r - 1) / 2 * w * k, y: im.offsetTop + im.clientHeight - (1-d)*h*k, w:(r-l)*w*k,h:(d-t)*h*k,r:0,face:1 }; };
+      if (!fast) beatQuestSeNow(beatQuestSeFile('ko-shatter'), { db:-6 }, {});
+      stop = beatQuestVanishPlay({ host:el, b, plan, at:0, hit:0, seatAt, hide:() => { im.style.visibility='hidden'; }, burst:() => { const W=el.clientWidth,H=el.clientHeight;return [W*.34,H*.44,W*.66,H*.58]; }, muted:() => gone });
+    };
+    const enter = () => { const p = phases[phase]; el.dataset.bqFoeFinish = p; if(p !== 'sweep') hp(hit.after); if(p === 'vanish') runVanish(); if(p === 'hold' && hit.ko){ im.style.visibility='hidden'; stamp.current.hidden=false; } };
+    const next = (at = performance.now()) => { if(gone || ended.current) return; phase++; if(phase>=phases.length){ ended.current=true; done.current(); return; } start=at; enter(); };
+    const frame = () => { if(gone || ended.current) return; const p=phases[phase], u=Math.min(1,(performance.now()-start)/times()[phase]);
+      if(p==='sweep') hp(Math.round(hit.before+(hit.after-hit.before)*u));
+      if(p==='vanish'){ if(u>=BEAT_QUEST_VANISH_POP){stamp.current.hidden=false; im.style.visibility='hidden';} else if(!geo.ok) im.style.opacity=String(1-u); }
+      if(u>=1) next(start+times()[phase]); if(!ended.current) raf=requestAnimationFrame(frame);
+    };
+    advance.current=(skip) => { if(skip){ if (!fast){ const now=performance.now(), fraction=Math.min(1,(now-start)/times()[phase]);fast=true;start=now-fraction*times()[phase]; } return; } if(!fast) next(); };
+    hp(hit.before);enter();raf=requestAnimationFrame(frame);
+    return () => { gone=true;advance.current=null;cancelAnimationFrame(raf);if(stop)stop(); };
+  }, []);
+  return <div ref={box} className="bq-foe-tail" data-bq-foe-finish="sweep" data-bq-hp-from={hit.before} data-bq-hp-to={hit.after} style={beatQuestStoryBattleBgStyle(b)} onClick={e=>{e.stopPropagation();advance.current?.(false);}}>
+    <ViewCss>{BQ_FOE_TAIL_CSS}</ViewCss><img ref={art} className="bqft-art" src={beatQuestFoeImg(b.foe)} alt="" draggable={false}/>
+    <div className="bqft-card"><small className="bqft-damage">ダメージ {b.log[b.log.length-1].v.toLocaleString()}</small><div className="bqft-title"><b>{b.foe.name}</b><output ref={num}>{hit.before.toLocaleString()}</output></div><span className="bqft-track" aria-label="敵のライフ"><i ref={fill}/></span></div>
+    <b hidden ref={stamp} className="bqft-stamp">撃破!</b><button type="button" className="bqft-skip" onClick={e=>{e.stopPropagation();advance.current?.(true);}}>飛ばす</button>
+  </div>;
+};
