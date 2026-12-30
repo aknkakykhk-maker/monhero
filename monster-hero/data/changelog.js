@@ -39,6 +39,7 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date: '2026-12-30 11:51', type:'fix', group:'success', status:'new', minor:true, title:'アシストを選ぶ画面の効果表示', items:['編成とアシストを選ぶ画面・効果詳細の割合をそろえました。実際のトレーニングの伸びは変わりません。'] },
   {
     date: '2026-12-30 10:45', type:'update', group:'other', status:'new',
     title:'クリスマス特別編の挿入歌',
