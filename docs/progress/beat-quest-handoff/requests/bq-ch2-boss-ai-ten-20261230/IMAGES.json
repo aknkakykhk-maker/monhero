@@ -1,0 +1,50 @@
+[
+  {
+    "no": 17,
+    "name": "三弦の和音",
+    "missing": {
+      "敵": 0,
+      "味方": 0,
+      "背景": 0
+    },
+    "sources": {
+      "敵": [
+        "images/monsters/bq-tsukumo-harp.png?v=b74436dcf5c6"
+      ],
+      "味方": [
+        "images/monsters/mocchi.png?v=6313d2c2226d",
+        "images/monsters/tiger.PNG?v=774d21917ef1",
+        "images/monsters/suezo.png?v=979846ef01a1"
+      ],
+      "背景": [
+        "images/story-bg/bq2_bg_lighthouse_night.jpg?v=395a8f32ce5f"
+      ]
+    },
+    "frames": 64,
+    "sounds": 5
+  },
+  {
+    "no": 19,
+    "name": "影縫い",
+    "missing": {
+      "敵": 0,
+      "味方": 0,
+      "背景": 0
+    },
+    "sources": {
+      "敵": [
+        "images/monsters/bq-blackband-member.png?v=3ee6496ef9cd"
+      ],
+      "味方": [
+        "images/monsters/mocchi.png?v=6313d2c2226d",
+        "images/monsters/tiger.PNG?v=774d21917ef1",
+        "images/monsters/suezo.png?v=979846ef01a1"
+      ],
+      "背景": [
+        "images/story-bg/bq2_bg_undersea_hall.jpg?v=04c5b2adcd9e"
+      ]
+    },
+    "frames": 100,
+    "sounds": 5
+  }
+]
