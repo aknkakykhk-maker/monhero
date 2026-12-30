@@ -1926,6 +1926,8 @@ const rhythmFullComboBandMode=settings=>{const v=rhythmFxPick(settings,'fullComb
   return 'full';};// ★2026-11-24(r1119-143 追記4): おまかせは軽量モード・演出量「最小」でも全部出す(控えめな形にしない)
 const RHYTHM_QUEST_BAND_MS=1600; // ビートクエストの演奏で、フルコンボの帯を見せておく長さ(帯を出した時だけ)
 const RHYTHM_FULLCOMBO_CONFETTI=Object.freeze(Array.from({length:22},(_,k)=>Object.freeze({x:((k*37)%100)+.5,h:(k*47)%360,d:((k*13)%9)/20,s:.8+((k*7)%5)/10,r:((k*29)%2)?1:-1})));
+// ビートクエストの演奏には、モンヒロビートで選んだマスモンを出さない(2026-12-31 社長「びーくえはもんびーで設定してるますもんは関係ないから出さないで」)
+const RHYTHM_NO_MONSTERS=Object.freeze([]);
 const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntries,onComplete,onExit,raidPlay=false,holdResultCount=false,onQuestOrb=null,quickRunAward=null,beatRankAward=null,onRankBarFull=null,onRankBarDone=null,onRankBarStart=null,debugPlay=false,tutorial=false,calibrating=false,onApplyCalibration=null,multi=false,multiRewardScale=1,lineAdjust=null,breederName='',rankTrialAtMs=0,regularSolo=false,onPlayHell=null,voiceAssistantId='',dungeon=null})=>{
   /* ビートダンジョン(39-rhythm-dungeon.jsx の rhythmDungeonPlayConfig)。null のときはふつうの演奏とまったく同じ */
   /* ダンジョンの呪いの階(左右反転・急に現れる・速いノーツ)は設定を上書きして遊ぶ(保存はしない)。呪いが無ければ元の設定のまま */

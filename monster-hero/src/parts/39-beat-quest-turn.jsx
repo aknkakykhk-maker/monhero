@@ -1484,6 +1484,10 @@ const beatQuestRateOf = (result) => {
   return n > 0 ? w / n : 0;
 };
 
+// 画面と記録に出す成績(%)。100 と出すのは満点(全部 MARVELOUS)の時だけ。四捨五入だと、EXCELLENT が1つ混ざっても 100% と出て、
+//   「100% なのにスーパークリティカルにならない」ように見えた(2026-12-31 社長)
+const beatQuestRatePct = (r) => (r >= 1 ? 100 : Math.min(99, Math.round((Number(r) || 0) * 100)));
+
 // 型ごとの成績(②)。精密は GREAT・GOOD を高く数える。会心は MARVELOUS が55%以上で会心(×1.5・12/14 案A でモンサクバトルにそろえた。前は2倍・r1211-037 で譜面が難しくなったので7割から下げた)
 const BEAT_QUEST_CRIT_MARV = 0.55;
 // 効き目(r1211-037): 譜面を大きく難しくしたので、満点でなくても戦えるよう、成績をそのまま使わず効き目へ直す。
@@ -2135,7 +2139,7 @@ const beatQuestSupportApply = (st, i, t, p, onAttack = false) => {
   else if (sup === 'guard') { v = Math.round(S.guard * eff * 100); st.wall = Math.max(Number(st.wall) || 1, 1 + S.guard * eff); }
   else if (sup === 'mend') { let room = 0; const g = Math.round(S.mend.guts * eff); up.forEach((x) => { room += x.hpMax; const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * S.mend.heal * eff)); x.hp += h; v += h; if (Number.isFinite(x.guts)) x.guts = Math.min(BEAT_QUEST_GUTS_MAX, x.guts + g); }); heal = room > 0 ? (v / room) * 3 : 0; }
   else if (sup === 'wind') { v = Math.round(S.wind * eff); if (v > 0) up.forEach((x) => beatQuestBuffPut(x, { id: 'first', name: BEAT_QUEST_TECH_FX.first.s, turns: BEAT_QUEST_TECH_FX.first.turns, bad: false, v })); }
-  st.log.push({ k: 'heal', sup, ...(onAttack ? { onAttack: true } : {}), i, tech: t.name, id: t.id, rate: Math.round(raw * 100), v, ...(p && p.full === true ? { full: true } : {}) });
+  st.log.push({ k: 'heal', sup, ...(onAttack ? { onAttack: true } : {}), i, tech: t.name, id: t.id, rate: beatQuestRatePct(raw), v, ...(p && p.full === true ? { full: true } : {}) });
   beatQuestHateAdd(st, i, beatQuestHateGain(m.sp, sup === 'heal' || sup === 'mend' ? 'heal' : 'buff', heal));
 };
 // 防ぐ番に使える支援・回復のわざ [{ i, t }](生きている子の付けているわざから・ガッツが足りる物)
@@ -2249,7 +2253,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       // 癒しの花: 攻撃はそのまま。技を使うたびに、立っている全員のライフが少し戻る(前は攻撃の代わりに回復していた・窓口 12/27 N24)
       let bloom = 0; if (fx.healer && t) st.members.forEach((x) => { if (x.hp > 0) { const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * BEAT_QUEST_HEALER_RATE * (0.5 + Math.min(1, r)))); x.hp += h; bloom += h; } });
       const healed = (armFx ? armFx.heal : 0) + bloom;
-      st.log.push({ k: 'ally', i: now.i, tech: t ? t.name : '', id: t ? t.id : '', habit: t ? t.habit : '', rate: Math.round(raw * 100), v: dmg, ...(t && t.help ? { help: true } : {}), ...(p.jc ? { jc: p.jc } : {}), ...(critHit ? { crit: true } : {}), ...(crit2 && crit2.k === 2 ? { superCrit: true } : {}), ...(crit2 ? { critP: Math.round(crit2.chance) } : {}), ...(drain ? { drain: true } : {}), ...(fxs.length ? { fx: fxs } : {}), ...(healed > 0 ? { hl: healed } : {}), ...(armFx && armFx.rise >= 0 ? { rise: armFx.rise } : {}), ...(sf.multi > 0 ? { hits: 2 } : {}), ...(streak ? { streak } : {}), ...(p.full === true ? { full: true } : {}) });
+      st.log.push({ k: 'ally', i: now.i, tech: t ? t.name : '', id: t ? t.id : '', habit: t ? t.habit : '', rate: beatQuestRatePct(raw), v: dmg, ...(t && t.help ? { help: true } : {}), ...(p.jc ? { jc: p.jc } : {}), ...(critHit ? { crit: true } : {}), ...(crit2 && crit2.k === 2 ? { superCrit: true } : {}), ...(crit2 ? { critP: Math.round(crit2.chance) } : {}), ...(drain ? { drain: true } : {}), ...(fxs.length ? { fx: fxs } : {}), ...(healed > 0 ? { hl: healed } : {}), ...(armFx && armFx.rise >= 0 ? { rise: armFx.rise } : {}), ...(sf.multi > 0 ? { hits: 2 } : {}), ...(streak ? { streak } : {}), ...(p.full === true ? { full: true } : {}) });
       beatQuestHateAdd(st, now.i, beatQuestHateGain(m.sp, beatQuestHateKind(t, st.log[st.log.length - 1])));
     }
     if (st.armed && t) { const hit = st.dealt - dealt0; beatQuestExGain(m, 'own', raw, t); beatQuestLessonEx(st); beatQuestExAfterTech(st, now.i, hit); if (st.tl) beatQuestTalentAfter(st0, st, now.i, t, raw, hit); }
@@ -2275,7 +2279,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       if (at && st.armed && beatQuestArmGuardTech(at) && (!Number.isFinite(am.guts) || am.guts >= beatQuestTechCost(at))) {
         if (Number.isFinite(am.guts)) am.guts = Math.max(0, am.guts - beatQuestTechCost(at));
         const { fx: fxs, heal, rise } = beatQuestArmApplyLog(st, act.i, at, p); pre = 'sup';
-        st.log.push({ k: 'heal', sup: 'arm', i: act.i, tech: at.name, id: at.id, rate: Math.round(raw * 100), v: heal, fx: fxs, ...(heal > 0 ? { hl: heal } : {}), ...(rise >= 0 ? { rise } : {}) }); beatQuestExAfterTech(st, act.i, 0); if (st.tl) beatQuestTalentAid(st, act.i, at, raw, st.tl.last);
+        st.log.push({ k: 'heal', sup: 'arm', i: act.i, tech: at.name, id: at.id, rate: beatQuestRatePct(raw), v: heal, fx: fxs, ...(heal > 0 ? { hl: heal } : {}), ...(rise >= 0 ? { rise } : {}) }); beatQuestExAfterTech(st, act.i, 0); if (st.tl) beatQuestTalentAid(st, act.i, at, raw, st.tl.last);
       } else if (at && beatQuestSupportOf(at) && (!Number.isFinite(am.guts) || am.guts >= beatQuestTechCost(at))) {
         if (Number.isFinite(am.guts)) am.guts = Math.max(0, am.guts - beatQuestTechCost(at));
         beatQuestSupportApply(st, act.i, at, p); pre = 'sup';
@@ -2304,13 +2308,13 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const h0 = st.members.map((m) => m.hp); // 当たる前のライフ。この技で倒れる子も場面に出し、前から倒れている子の帯は動かさない
     if (target === 'all') st.members.forEach((m, j) => { if (m.hp > 0) hit(j, Math.round(hurtAt(j) / 3)); });
     else { aim = beatQuestFoeAim(st); hit(aim, hurtAt(aim)); }
-    st.log.push({ k: 'foe', tech: t ? t.name : '', ...(t && t.bqRuleName ? { mv: t.bqRuleName } : {}), target, aim, rate: pre ? 0 : Math.round((story ? guarded : r) * 100), /* 防御の効き目(壁の強さ・見た目の段に使う。画面の字には出さない) */ ...(pre ? {} : { q: Math.round(raw * 100) }), /* 叩いた成績(画面に出す・r1223-878) */ v: 0, h0, ...(p.jc && !pre ? { jc: p.jc } : {}), ...(drained ? { drained: true } : {}), ...(pre ? { pre } : {}), ...(wall > 1 ? { wall: true } : {}), ...(covered > 0 ? { cover: covered } : {}) });
+    st.log.push({ k: 'foe', tech: t ? t.name : '', ...(t && t.bqRuleName ? { mv: t.bqRuleName } : {}), target, aim, rate: pre ? 0 : beatQuestRatePct(story ? guarded : r), /* 防御の効き目(壁の強さ・見た目の段に使う。画面の字には出さない) */ ...(pre ? {} : { q: beatQuestRatePct(raw) }), /* 叩いた成績(画面に出す・r1223-878) */ v: 0, h0, ...(p.jc && !pre ? { jc: p.jc } : {}), ...(drained ? { drained: true } : {}), ...(pre ? { pre } : {}), ...(wall > 1 ? { wall: true } : {}), ...(covered > 0 ? { cover: covered } : {}) });
     beatQuestFoeFxAfterTurn(st);
     const foeLog = st.log[st.log.length - 1], ev = st.armed ? beatQuestQuirkAfter(st, lesson.hpFloor, vs, quirk.say) : [];
     Object.assign(foeLog, { v: vs.reduce((n, v) => n + v, 0), vs, h1: st.members.map((m) => m.hp), ...(pre && h0.some((v, j) => v !== st0.members[j].hp) ? { p0: st0.members.map((m) => m.hp) } : {}) }); // p0 … 先に回復した時の、回復する前のライフ(場面の札が読む)/ h1 … 当たった直後のライフ(ラウンドの終わりの回復が入る前)
     if (st.armed) { if (st.tl) beatQuestTalentFoeDone(st0, st, raw, !pre); beatQuestArmFoeDone(st); st.members.forEach((x) => beatQuestExGain(x, 'guard', raw)); beatQuestLessonEx(st); if (quirk.say || ev.length) foeLog.quirk = [...(quirk.say ? [quirk.say] : []), ...ev]; }
   }
-  { const hl = st.log[st.log.length - 1]; if (hl && hl.k === 'heal' && !hl.h0) { hl.h0 = st0.members.map((m) => m.hp); hl.h1 = st.members.map((m) => m.hp); } } // 回復の前と後のライフ(場面の札が読む)
+  { const hl = st.log[st.log.length - 1]; if (hl && (hl.k === 'heal' || hl.help) && !hl.h0) { hl.h0 = st0.members.map((m) => m.hp); hl.h1 = st.members.map((m) => m.hp); } } // 回復の前と後のライフ(場面の札が読む)
   if (st.armed) beatQuestExFlush(st);
   st.queue.shift();
   // 物語の山場は撃破か全滅で決着。修行の主は時間切れあり。撃破後も4ラウンド目の終わりまで数えるのは今週のボスだけ。

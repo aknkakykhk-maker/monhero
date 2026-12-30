@@ -39,9 +39,13 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
-  { date:'2026-12-31 02:31', type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
-    title:'ビートクエストの地図で、修行の場を選んだ時の音を直しました',
-    items:['修行の場を選ぶと、その場所に合わない曲が流れることがありました。同じ土地の話と同じ音が流れます。'] },
+  { date:'2026-12-31 02:46', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title:'ビートクエストの戦いで、ダメージと技の効果を見やすくしました',
+    items:['敵の全体攻撃を受けた時と、みんなが回復した時に、1体ずつの数字が大きく出ます。',
+      '回復や支援だけの技は、敵へ攻撃する動きをやめて、味方に効果がかかる場面になりました。効果の中身と続くラウンドも出ます。',
+      '成績が100%と出るのは、全部MARVELOUSの時だけになりました。',
+      '技を選ぶ画面の効果の文が、言葉の途中で改行されないようにしました。',
+      'モンヒロビートで設定したモンスターは、ビートクエストの演奏には出なくなりました。'] },
   { date:'2026-12-30 23:36', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'クリアした話にもう一度挑む手順を、その場で試せます',
     items:['「遊び方」の「育てる」にある「クエストバトル」から、クリアした話を選んで、相手と手に入る物を見て、戦いを始める所まで案内します。',

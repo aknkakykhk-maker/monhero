@@ -109,6 +109,10 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, has, coach, fre
       await until('ally'); await full(0.5); await quiet();
       await film(s, () => ev(() => BEAT_QUEST_STORE.update((x) => { const b = x.battle, h0 = b.members.map((m) => m.hp), h1 = b.members.map((m, i) => (i < 2 ? Math.min(m.hpMax, m.hp + 120) : m.hp)), i = beatQuestTurnNow(b).i; return { battle: { ...b, members: b.members.map((m, k) => ({ ...m, hp: h1[k] })), log: [...b.log, { k: 'heal', sup: 'heal', i, tech: '癒しの歌', id: '', rate: 90, v: 240, h0, h1 }] } }; })));
     }
+    else if (s === 'help' || s === 'helpheal') { // 味方だけを助ける技(毎ラウンド回復 / その場の回復)。記録は攻撃と同じ k: 'ally' で、help が付く
+      await until('ally'); await full(0.5); await quiet();
+      await film(s, () => ev((heal) => BEAT_QUEST_STORE.update((x) => { const b = x.battle, i = beatQuestTurnNow(b).i, t = { id: 'wa:film', from: 'arm', form: 'bell', name: heal ? '毛づくろい' : '癒しの遠吠え', help: heal ? 'ライフ12%回復' : '毎ラウンド ライフ5%回復', power: 0, guts: 16, armRole: heal ? { heal: 0.12, turns: 0 } : { regen: 0.05, turns: 3 } }, h0 = b.members.map((m) => m.hp), h1 = heal ? b.members.map((m) => Math.min(m.hpMax, m.hp + 90)) : h0, hl = h1.reduce((n, v, k) => n + v - h0[k], 0); return { battle: { ...b, members: b.members.map((m, k) => ({ ...m, hp: h1[k], ...(k === i ? { wt: { ...(m.wt || {}), [t.id]: t } } : {}) })), log: [...b.log, { k: 'ally', help: true, i, tech: t.name, id: t.id, rate: 90, v: 0, fx: [heal ? 'heal' : 'regen'], h0, h1, ...(hl ? { hl } : {}) }] } }; }), s === 'helpheal'));
+    }
     else if (s === 'idle') { await foeTurn(false); await full(0.5); await quiet(); await film(s, () => ev(() => { void beatQuestTurnIdle(); }), 7); }
     else if (s === 'rest') { await until('ally'); await full(0.8); await quiet(); await film(s, () => ev(() => { void beatQuestTurnRest(); }), 3); }
     else if (s === 'hit' || s === 'win' || s === 'boss' || s === 'burn') {

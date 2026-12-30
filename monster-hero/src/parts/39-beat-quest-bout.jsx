@@ -161,7 +161,7 @@ const beatQuestBoutMoveBase = (sp, tech, foe, look) => {
 // モッチーが桜もちの形に丸くなる4つ(社長 r1223-735・736)。手に武器を持って出す技(wa:)は、持てる手が要るので全身の版のまま。武器の表示を切っていて手に出ない時は、素の技と同じ丸い版
 const BEAT_QUEST_BOUT_MARU = new Set(['もっちゃん', 'もっさま', 'ローリンモッチ', '超ローリンモッチ'].map((n) => `bq:Mocchi・${n}`)), beatQuestBoutMaru = (mv, me, id) => (mv && BEAT_QUEST_BOUT_MARU.has(mv[1]) && !(/^wa:/.test(String(id || '')) && typeof BEAT_QUEST_WIELD === 'object' && BEAT_QUEST_WIELD.of(me, String(id))) ? [mv[0], `${mv[1]}・丸`, mv[2]] : mv);
 const beatQuestBoutOf = (b, last) => {
-  if (!b || !b.foe || !last || (last.k !== 'ally' && last.k !== 'foe') || typeof msxFxEngine !== 'function') return null;
+  if (!b || !b.foe || !last || beatQuestIsHelp(last) || (last.k !== 'ally' && last.k !== 'foe') || typeof msxFxEngine !== 'function') return null;
   const o = beatQuestFxOf(b, last), ally = last.k === 'ally', every = !ally && last.target === 'all', up = b.members.map((m, i) => i).filter((i) => (!ally && Array.isArray(last.h0) ? last.h0[i] : b.members[i].hp) > 0 && ALL_PLAYER_MONSTERS[b.members[i].sp]); /* 敵の技は、当たる前に立っていた子(この技で倒れる子も写す) */
   const front = every ? (up.includes(1) ? 1 : up[0] || 0) : ally ? last.i : Math.max(0, last.aim | 0), me = b.members[front]; if (!me || !ALL_PLAYER_MONSTERS[me.sp]) return null;
   const mv0 = beatQuestBoutMoveOf(o.sp, o.tech, !ally, b.foe.look), mv = ally ? beatQuestBoutMaru(mv0, me, last.id) : mv0; if (!mv) return null;
