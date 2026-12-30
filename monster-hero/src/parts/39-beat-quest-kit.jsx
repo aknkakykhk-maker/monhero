@@ -37,13 +37,13 @@ const BeatQuestPower = ({ T }) => (!T ? null : <span className={`bqk-pw${T.help 
 const BeatQuestTechStrip = ({ n = 0, slot = '', art = null, lead = '', T, stat = false, className = '', children, ...rest }) => (
   <button type="button" {...rest} className={`bqk-strip${className ? ` ${className}` : ''}`}>
     <span className="n">{n ? <i>{n}</i> : null}{slot ? <small>{slot}</small> : null}</span><span className="ic">{art}</span>
-    <span className="tx">{lead ? <small className="ld">{lead}</small> : null}{T ? <><span className="nm"><b>{T.name}</b><BeatQuestRoles list={T.roles} /></span><span className="say" style={JA_WRAP_STYLE}>{jaWrap(T.say)}</span>{stat ? <span className="st"><BeatQuestPower T={T} /><span className="gt">ガッツ <b>{T.guts}</b></span></span> : null}</> : null}{children}</span>
+    <span className="tx">{lead ? <small className="ld">{lead}</small> : null}{T ? <><span className="nm"><b style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{beatQuestNmCut(T.name)}</b><BeatQuestRoles list={T.roles} /></span><span className="say" style={JA_WRAP_STYLE}>{jaWrap(T.say)}</span>{stat ? <span className="st"><BeatQuestPower T={T} /><span className="gt">ガッツ <b>{T.guts}</b></span></span> : null}</> : null}{children}</span>
   </button>
 );
 // 説明の札。T … beatQuestKitTech の形(名前と説明だけでもよい)/ art … 絵 / label … 上の小さい見出し(「今」「候補」など)/ from … どの武器の技か / guts … 使うガッツ(書く時だけ)/ tone … now 今・next 候補(赤い枠)
 const BeatQuestTechCard = ({ T, art = null, label = '', from = '', tone = '', guts = null, children, ...rest }) => (
   <div {...rest} className={`bqk-card bqk-paper${tone ? ` ${tone}` : ''}`}>
-    {label || from ? <p className="lb">{label ? <i>{label}</i> : null}<span>{from}</span></p> : null}
+    {label || from ? <p className="lb">{label ? <i>{label}</i> : null}<span>{beatQuestNmCut(from)}</span></p> : null}
     <div className={`bd${art ? '' : ' no'}`}>{art ? <span className="ic">{art}</span> : null}<div className="nm">{T && T.name ? <b>{beatQuestNmCut(T.name)}</b> : null}{T && T.power !== undefined ? <span className="pg"><BeatQuestPower T={T} />{guts === null ? null : <span className="gt">ガッツ <b>{guts}</b></span>}</span> : null}</div></div>
     <p className="say" style={JA_WRAP_STYLE}>{T && T.say ? jaWrap(T.say) : '—'}</p>
     {T ? <BeatQuestRoles list={T.roles} /> : null}{children}
@@ -80,9 +80,9 @@ const BQKIT_CSS = `
 .bqk-strip .st{display:flex;gap:12px;align-items:center}.bqk-strip .gt{font:700 11px/14px sans-serif}.bqk-strip .gt b{font-size:13px}
 
 .bqk-card{min-width:0;padding:4px 6px;text-align:left;color:#2c1a0c;border:1px solid #aa906c;background:#f6e7c4}.bqk-card.next{border:2px solid #b3261e;background:#fffaf0}
-.bqk-card p{margin:0}.bqk-card .lb{display:flex;gap:5px;align-items:center;font-size:11px;line-height:16px;color:#5a452c;white-space:nowrap;overflow:hidden}.bqk-card .lb i{flex:none;padding:0 5px;font-style:normal;font-weight:900;color:#fff3d6;background:#6b5137}.bqk-card.next .lb i{background:#b3261e}.bqk-card .lb span{overflow:hidden;text-overflow:ellipsis}
+.bqk-card p{margin:0}.bqk-card .lb{display:flex;gap:5px;align-items:flex-start;font-size:11px;line-height:16px;color:#5a452c}.bqk-card .lb i{flex:none;padding:0 5px;font-style:normal;font-weight:900;color:#fff3d6;background:#6b5137}.bqk-card.next .lb i{background:#b3261e}.bqk-card .lb span{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
 .bqk-card .bd{display:grid;grid-template-columns:40px minmax(0,1fr);gap:6px;align-items:center;margin:3px 0}.bqk-card .bd.no{display:block}.bqk-card .ic{position:relative;width:40px;height:40px;overflow:hidden;background:#2a2019}.bqk-card .ic :is(img,svg,canvas){position:absolute;left:6%;top:6%;width:88%;height:88%;object-fit:contain}
-.bqk-card .nm{min-width:0;display:grid;justify-items:start;gap:2px}.bqk-card .pg{display:flex;flex-wrap:wrap;gap:0 12px;align-items:center}.bqk-card .gt{font-size:11px;line-height:14px;font-weight:700;white-space:nowrap}.bqk-card .nm .gt b{font:900 14px/14px sans-serif}.bqk-card .nm>b{font:900 15px/18px var(--bq-serif,serif);overflow-wrap:anywhere}.bqk-card .say{font-size:13px;line-height:17px;font-weight:900;overflow-wrap:anywhere}.bqk-card .bqk-roles{margin-top:3px}
+.bqk-card .nm{min-width:0;display:grid;justify-items:start;gap:2px}.bqk-card .pg{display:flex;flex-wrap:wrap;gap:0 12px;align-items:center}.bqk-card .gt{font-size:11px;line-height:14px;font-weight:700;white-space:nowrap}.bqk-card .nm .gt b{font:900 14px/14px sans-serif}.bqk-card .nm>b{font:900 15px/18px var(--bq-serif,serif);word-break:keep-all;overflow-wrap:anywhere}.bqk-card .say{font-size:13px;line-height:17px;font-weight:900;overflow-wrap:anywhere}.bqk-card .bqk-roles{margin-top:3px}
 .bqk-cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.bqk-cmp.one{grid-template-columns:minmax(0,1fr)}
 .bqk-score{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;font-size:12px;line-height:26px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.bqk-score s{font-size:15px;text-decoration:none;opacity:.75}.bqk-score i{font-style:normal}.bqk-score b{font-size:22px;font-weight:900}.bqk-score .bqk-d{font-size:18px}
 .bqk-line{display:flex;align-items:center;gap:8px;min-height:36px;margin:0;padding:3px 10px 3px 6px;color:#fff4de;background:#201812;border-left:5px solid #3f86b8;font-size:13px;line-height:18px}.bqk-line.atk{border-color:#c2452e}.bqk-line.heal{border-color:#3a9a58}.bqk-line.weak{border-color:#8f62bd}

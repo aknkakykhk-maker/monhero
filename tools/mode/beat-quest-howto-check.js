@@ -54,13 +54,16 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       await page.locator('[data-beat-quest-howto-open]').click(); await page.waitForSelector('[data-beat-quest-howto]', { timeout: 5000 });
     };
     await open('入口'); const before = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter((k) => /beat_quest/.test(k)).sort().map((k) => [k, localStorage.getItem(k)])));
+    // 体験版には今週のボスが無いので「週替わり」は載らない。その後、本公開の形にして全部の項目を見る
+    await page.locator('[data-beat-quest-howto-tab="1"]').click(); ok(`${T}: 体験版には「週替わり」が載らない`, await page.locator('[data-beat-quest-howto-item="weekly"]').count() === 0 && await page.locator('[data-beat-quest-howto-item="el"]').count() === 1);
+    await page.evaluate(() => { window.__mhBeatQuestFull = true; });
     const tabs = await page.locator('[data-beat-quest-howto-tab]').count(), seen = [], cuts = [];
     for (let t = 0; t < tabs; t++) { await page.locator(`[data-beat-quest-howto-tab="${t}"]`).click(); const ids = await page.locator('[data-beat-quest-howto-item]').evaluateAll((l) => l.map((e) => e.getAttribute('data-beat-quest-howto-item')));
       for (const k of ids) { await page.locator(`[data-beat-quest-howto-item="${k}"]`).click(); await page.waitForTimeout(80); seen.push(k);
         const c = await page.evaluate(() => { const g = document.querySelector('.bqhow'), p = g.querySelector('.page'), box = document.querySelector('[data-beat-quest-howto] .mh-msheet-bd'), P = p.getBoundingClientRect(), tx = g.querySelector('.tx').getBoundingClientRect(), pc = p.firstElementChild, out = []; if (p.scrollHeight > p.clientHeight + 1) out.push('送らないと見えない'); if (box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1) out.push('窓からはみ出す'); if (tx.right > P.right + 1 || tx.left < P.left - 1) out.push('文が横にはみ出す'); if (!pc.children.length) out.push('絵が無い'); if (pc.matches('.pic') && (pc.scrollWidth > pc.clientWidth + 1 || pc.scrollHeight > pc.clientHeight + 1)) out.push('絵が切れる');
           g.querySelectorAll('button').forEach((b) => { const r = b.getBoundingClientRect(); if (b.scrollWidth > b.clientWidth + 1) out.push(`「${b.innerText}」が切れる`); if (r.height < 43.5) out.push(`「${b.innerText}」が低い`); }); if ([...g.querySelectorAll('img')].some((i) => i.complete && !i.naturalWidth)) out.push('絵を読めない'); return out; });
         if (c.length) cuts.push(`${k}: ${[...new Set(c)].join('・')}`); if (OUT) await pic(`${t + 1}-${String(ids.indexOf(k) + 1).padStart(2, '0')}-${k}`); } }
-    ok(`${T}: 全部の項目を見られる`, seen.length === rows.length && new Set(seen).size === rows.length, `${seen.length}/${rows.length}`); ok(`${T}: 字も絵も切れず、送らずに見える`, !cuts.length, cuts.join(' / '));
+    ok(`${T}: 全部の項目を見られる`, seen.length === rows.length && new Set(seen).size === rows.length, `${seen.length}/${rows.length}`); ok(`${T}: 字も絵も切れず、送らずに見える`, !cuts.length, cuts.join(' / ')); await page.evaluate(() => { window.__mhBeatQuestFull = false; });
     await page.locator('[data-beat-quest-howto] .mh-msheet-ft button').click(); await page.waitForTimeout(200); ok(`${T}: 閉じると入口へ戻り、保存は変わらない`, await page.evaluate((b) => !document.querySelector('[data-beat-quest-howto]') && !!document.querySelector('[data-rhythm-hub]') && JSON.stringify(Object.keys(localStorage).filter((k) => /beat_quest/.test(k)).sort().map((k) => [k, localStorage.getItem(k)])) === b, before));
     // 戦いの画面
     await page.evaluate(() => document.querySelector('[data-rhythm-hub-story]')?.click()); await page.waitForTimeout(600);

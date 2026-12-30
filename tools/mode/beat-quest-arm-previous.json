@@ -1,0 +1,267 @@
+{
+  "start": [
+    [
+      [
+        "wa:oldweapon0123456789012345678901234567890",
+        "突き刺し"
+      ],
+      [
+        "wa:pick1",
+        "炎撃"
+      ],
+      [
+        "wa:pick2",
+        "疾風コンボ"
+      ],
+      [
+        "sk-0386",
+        "かみつき"
+      ]
+    ],
+    [
+      [
+        "wa:pick3",
+        "桜もちの宴"
+      ],
+      [
+        "wa:pick4",
+        "ペッタンつき"
+      ],
+      [
+        "sk-0402",
+        "もんた"
+      ]
+    ],
+    [
+      [
+        "wa:pick5",
+        "巻きつく舌"
+      ],
+      [
+        "wa:pick6",
+        "目覚めの歌"
+      ],
+      [
+        "wa:pick7",
+        "テレパシー"
+      ],
+      [
+        "sk-0461",
+        "ツバはき"
+      ]
+    ]
+  ],
+  "save": {
+    "mh_beat_quest_open_party_v2": {
+      "members": [
+        {
+          "sp": "Tiger",
+          "exp": 2000
+        },
+        {
+          "sp": "Mocchi",
+          "exp": 2000
+        },
+        {
+          "sp": "Suezo",
+          "exp": 2000
+        }
+      ],
+      "bank": {},
+      "techs": {
+        "Tiger": [
+          "sk-0386",
+          "wq:old:n"
+        ],
+        "Mocchi": [
+          "sk-0402"
+        ],
+        "Suezo": [
+          "sk-0461",
+          "sk-0462"
+        ]
+      }
+    },
+    "mh_beat_quest_open_weapons_v3": {
+      "v": 3,
+      "items": [
+        {
+          "uid": "oldweapon0123456789012345678901234567890",
+          "tier": 1,
+          "rarity": "L",
+          "form": "spear",
+          "dup": 0,
+          "plus": 0
+        },
+        {
+          "uid": "pick1",
+          "tier": 2,
+          "rarity": "R",
+          "form": "axe",
+          "dup": 1,
+          "plus": 1,
+          "lock": true,
+          "insc": [
+            "fire"
+          ]
+        },
+        {
+          "uid": "pick2",
+          "tier": 3,
+          "rarity": "U",
+          "form": "sword",
+          "dup": 2,
+          "plus": 2
+        },
+        {
+          "uid": "pick3",
+          "tier": 1,
+          "rarity": "N",
+          "form": "bell",
+          "dup": 3,
+          "plus": 3
+        },
+        {
+          "uid": "pick4",
+          "tier": 2,
+          "rarity": "L",
+          "form": "hammer",
+          "dup": 4,
+          "plus": 0
+        },
+        {
+          "uid": "pick5",
+          "tier": 3,
+          "rarity": "R",
+          "form": "whip",
+          "dup": 5,
+          "plus": 1
+        },
+        {
+          "uid": "pick6",
+          "tier": 1,
+          "rarity": "U",
+          "form": "flute",
+          "dup": 6,
+          "plus": 2
+        },
+        {
+          "uid": "pick7",
+          "tier": 2,
+          "rarity": "N",
+          "form": "dagger",
+          "dup": 7,
+          "plus": 3
+        }
+      ]
+    },
+    "mh_beat_quest_open_wield_v3": {
+      "Tiger": [
+        "oldweapon0123456789012345678901234567890",
+        "pick1",
+        "pick2",
+        null
+      ],
+      "Mocchi": [
+        "pick3",
+        "pick4",
+        null,
+        null
+      ],
+      "Suezo": [
+        "pick5",
+        "pick6",
+        "pick7",
+        null
+      ]
+    },
+    "mh_beat_quest_open_starter_v2": {
+      "pick": "Tiger",
+      "joined": [
+        "Mocchi",
+        "Suezo"
+      ]
+    },
+    "mh_beat_quest_open_story_v2": {
+      "cleared": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "started": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "mh_beat_quest_open_resume_v1": {
+      "v": 1,
+      "at": "run",
+      "no": 8,
+      "tier": 2,
+      "seed": 6241,
+      "step": 0,
+      "seen": 0,
+      "exp": 23,
+      "foes": [
+        "BqNoise",
+        "BqMimic",
+        "BqBandMember"
+      ],
+      "team": [
+        {
+          "k": "Tiger",
+          "hp": 1,
+          "x": 30,
+          "xq": 1
+        },
+        {
+          "k": "Mocchi",
+          "hp": 1,
+          "x": 0,
+          "xq": 0.8
+        },
+        {
+          "k": "Suezo",
+          "hp": 1,
+          "x": 30,
+          "xq": 1
+        }
+      ],
+      "drop": [
+        "combo_gauntlet",
+        "gamble_ring",
+        "kiki_ribbon_n"
+      ],
+      "armorOffers": [
+        {
+          "at": 0,
+          "base": "combo_gauntlet",
+          "armorTier": 3,
+          "rarity": "N"
+        },
+        {
+          "at": 1,
+          "base": "gamble_ring",
+          "armorTier": 1,
+          "rarity": "R"
+        },
+        {
+          "at": 2,
+          "base": "kiki_ribbon_n",
+          "armorTier": 1,
+          "rarity": "N"
+        }
+      ]
+    }
+  }
+}

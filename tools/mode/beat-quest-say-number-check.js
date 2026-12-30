@@ -8,9 +8,9 @@ const assert = require('node:assert/strict');
 const { Q } = require('./beat-quest-measure');
 const RATES = [0.97, 0.85, 0.65, 0.3], RARITY = ['N', 'U', 'R', 'L'], copy = (x) => JSON.parse(JSON.stringify(x)), pct = (v) => Math.round(v * 100);
 let seen = 0; const bad = [], ok = (cond, note) => { seen++; if (!cond) bad.push(note); };
-const start = (sps, forms, rarity = 'N') => {
+const start = (sps, forms, rarity = 'N', line = 1, tier = 1) => {
   const party = { members: sps.map((sp) => ({ sp, exp: 4000 })), bank: {}, techs: {} }, armWield = {};
-  const arms = Q.beatQuestNormalizeArms({ items: forms.map((form, i) => ({ uid: `a${i}`, form, rarity, tier: 1, plus: 0, dup: 0 })) });
+  const arms = Q.beatQuestNormalizeArms({ items: forms.map((form, i) => ({ uid: `a${i}`, form, rarity, line, tier, plus: 0, dup: 0 })) });
   party.members.forEach((m, i) => { armWield[Q.beatQuestMemberKey(m)] = [forms[i] ? `a${i}` : null, null, null, null]; });
   const st = Q.beatQuestTurnStart({ party, boss: Q.beatQuestStoryBossOf(8), tier: 2, equip: { gear: { items: [] }, loadout: {}, arms, armWield, armSlots: 1 }, progression: true, ch: 1 });
   assert(st.armed, '新しい武器の戦いにならない'); st.run = { story: 8, step: 2, foes: [], seed: 1 };
@@ -21,15 +21,24 @@ const armTech = (m) => Q.beatQuestTechById(m.sp, m.techs.find((id) => /^wa:/.tes
 // ── 武器: 行に出る数 = 使った後の状態の数 ──
 // 効果 → 使った後の [大きさ, ラウンド](ラウンドの無い物は0)。全員にかかる物は、全員が同じかも見る
 const after = {
-  teamGuts: (a) => a.members.map((m) => [m.guts, 0]), heal: (a) => a.members.filter((m, i) => i !== 2).map((m) => [(m.hp - 1000) / m.hpMax * 100, 0]), revive: (a) => [[a.members[2].hp / a.members[2].hpMax * 100, 0]],
+  teamGuts: (a) => a.members.map((m) => [m.guts, 0]), heal: (a) => a.members.filter((m, i) => i !== 2).map((m) => [(m.hp - 1000) * 100 / m.hpMax, 0]), revive: (a) => [[a.members[2].hp * 100 / a.members[2].hpMax, 0]],
   ...Object.fromEntries(['atkUp', 'defUp', 'regen'].map((id) => [id, (a) => a.members.filter((m, i) => i !== 2 || m.ab[id]).map((m) => [m.ab[id].v * 100, m.ab[id].t])])),
   ...Object.fromEntries(['defDown', 'atkDown', 'elWeak'].map((id) => [id, (a) => [[a.foe.ad[id].v * 100, a.foe.ad[id].t]]])),
   stagger: (a) => [[a.foe.stag * 100, 0]], wall: (a) => [[a.aw * 100, 0]], cover: (a) => [[a.members[0].ac.v * 100, a.members[0].ac.t]],
 };
-for (const form of Object.keys(Q.BEAT_QUEST_ARM_ROLES)) for (const rarity of RARITY) {
-  const R = Q.BEAT_QUEST_ARM_ROLES[form], st = start(['Mocchi', 'Tiger', 'Suezo'], [form], rarity), t = armTech(st.members[0]); assert(t && t.form === form, `${form} の技が無い`);
+// 共通表の全効果に加えて、体験版の3体は個々の武器・系統・ランクの効果を比べる。
+const cases = Object.keys(Q.BEAT_QUEST_ARM_ROLES).map((form) => ['Golem', form, 1, 1]);
+for (const [sp, lines] of Object.entries(Q.BEAT_QUEST_ARM_TRIAL)) {
+  for (const key of Object.keys(lines)) for (const tier of [1, 5, 9, 13]) cases.push([sp, key.slice(0, -1), Number(key.slice(-1)), tier]);
+}
+for (const [sp, form, line, tier] of cases) for (const rarity of RARITY) {
+  const st = start([sp, ...['Mocchi', 'Tiger', 'Suezo'].filter((s) => s !== sp).slice(0, 2)], [form], rarity, line, tier);
+  const t = armTech(st.members[0]), R = Q.beatQuestTechRole(t);
+  assert(t && t.form === form && (t.line || 1) === line, sp + ' ' + form + ' の技が無い');
+  if (sp === 'Golem') assert.deepEqual(R, Q.BEAT_QUEST_ARM_ROLES[form]);
+  else assert(R[Q.BEAT_QUEST_ARM_TRIAL[sp][form + line][0]] > 0);
   if (R.revive) st.members[2].hp = 0;
-  const rows = Q.beatQuestArmRows(st, st.members[0], t), text = Object.fromEntries(rows.filter((r) => r.text).map((r) => [r.id, r.text])), at = `${form} ${rarity}`, num = (id) => ((/\+?(\d+)(?:%|ラウンド|$)/.exec(text[id] || '') || [])[1] || '') * 1;
+  const rows = Q.beatQuestArmRows(st, st.members[0], t), text = Object.fromEntries(rows.filter((r) => r.text).map((r) => [r.id, r.text])), at = `${sp} ${form} ${line} ${tier} ${rarity}`, num = (id) => ((/\+?(\d+)(?:%|ラウンド|$)/.exec(text[id] || '') || [])[1] || '') * 1;
   ok(rows.length > 0, `${at}: 説明の行が無い`);
   for (const k of Object.keys(R)) if (!['power', 'rank', 'guts', 'turns', 'say'].includes(k)) ok(rows.some((r) => r.id === k), `${at}: ${k} が説明に出ない`);
   for (const r of rows.filter((x) => x.at)) RATES.forEach((rate, k) => {
@@ -49,7 +58,7 @@ for (const form of Object.keys(Q.BEAT_QUEST_ARM_ROLES)) for (const rarity of RAR
   if (R.longBuff || R.longWeak) { const a = copy(st); a.members[0].ab = { atkUp: { v: 0.1, t: 2 } }; a.foe.ad = { atkDown: { v: 0.1, t: 2 } }; Q.beatQuestArmApply(a, 0, t, { rate: 0.85 }, 0); ok((R.longBuff ? a.members[0].ab.atkUp.t : a.foe.ad.atkDown.t) - 2 === Number(/(\d+)ラウンド/.exec(text.longBuff || text.longWeak)[1]), `${at}: 延長の数`); }
   if (R.cover) { const a = copy(st); a.members[0].ac = { v: 1, t: 2 }; ok(Q.beatQuestArmCover(a, 1, 10000).back === 100 * num('coverBack'), `${at}: 敵へ返す数`); }
   if (rarity === 'N') { // 短い説明の数字は、表にある数だけ
-    const have = new Set(Object.values(R).filter(Number.isFinite).flatMap((v) => [pct(v), v])), short = typeof Q.beatQuestArmShort === 'function' ? String(Q.beatQuestArmShort(form)) : '';
+    const have = new Set(Object.values(R).filter(Number.isFinite).flatMap((v) => [pct(v), v])), short = t.armRole ? t.say : typeof Q.beatQuestArmShort === 'function' ? String(Q.beatQuestArmShort(form)) : '';
     for (const s of [R.say, short]) for (const x of s.matchAll(/\d+/g)) ok(have.has(Number(x[0])) || (Number(x[0]) === 1 && /1つ|1体|1手目|1ラウンド/.test(s)), `${form}: 短い説明「${s}」の ${x[0]} が表に無い`);
   }
 }
@@ -121,12 +130,19 @@ for (const [sp, X] of Object.entries(Q.BEAT_QUEST_EX)) {
 }
 
 // ── 記録: 戻ったライフと復活 ──
-for (const guard of [false, true]) for (const rate of RATES) {
-  const st = start(['Mocchi', 'Tiger', 'Suezo'], ['flute']); st.members[2].hp = 0; const id = armTech(st.members[0]).id; st.members[0].guts = 100;
+for (const guard of [false, true]) for (const rate of RATES) for (const line of [1, 2]) {
+  const st = start(['Mocchi', 'Tiger', 'Suezo'], ['flute'], 'N', line); st.members[2].hp = 0; const id = armTech(st.members[0]).id; st.members[0].guts = 100;
   st.queue = guard ? [{ who: 'foe', i: 0 }] : [{ who: 'ally', i: 0 }, { who: 'foe', i: 0 }]; const b = copy(st); b.foe.pow = b.foe.wise = b.foe.atk = 1;
-  const a = guard ? Q.beatQuestTurnApply(b, { rate }, null, { i: 0, techId: id }) : Q.beatQuestTurnApply(b, { rate }, id), l = a.log.find((x) => x.id === id && (guard ? x.k === 'heal' : x.k === 'ally')), at = `笛 ${guard ? '防ぐ番' : '攻める番'} 成績${pct(rate)}%`;
+  const a = guard ? Q.beatQuestTurnApply(b, { rate }, null, { i: 0, techId: id }) : Q.beatQuestTurnApply(b, { rate }, id), l = a.log.find((x) => x.id === id && (guard ? x.k === 'heal' : x.k === 'ally')), at = `笛${line} ${guard ? '防ぐ番' : '攻める番'} 成績${pct(rate)}%`;
   ok(!!l, `${at}: 記録が無い`); if (!l) continue;
-  const up = Q.beatQuestArmFxNow(st, st.members[0], armTech(st.members[0]), 'heal', rate); ok(l.hl === 2 * Math.round(10000 * up), `${at}: 記録の回復 ${l.hl} が、戻った分 ${2 * Math.round(10000 * up)} と違う`); ok(l.rise === 2, `${at}: 復活が記録に無い`);
+  const up = Q.beatQuestArmFxNow(st, st.members[0], armTech(st.members[0]), line === 1 ? 'heal' : 'revive', rate);
+  if (line === 1) {
+    ok(l.hl === 2 * Math.round(10000 * up), `${at}: 記録の回復 ${l.hl} が、戻った分 ${2 * Math.round(10000 * up)} と違う`);
+    ok(l.rise === undefined && a.members[2].hp === 0, `${at}: 回復で復活した`);
+  } else {
+    ok(l.rise === 2, `${at}: 復活が記録に無い`);
+    ok(!l.hl && a.members[2].hp > 0, `${at}: 復活と回復の混同`);
+  }
 }
 console.log(`${seen}か所を突き合わせた(武器${Object.keys(Q.BEAT_QUEST_ARM_ROLES).length}種・EX${Object.keys(Q.BEAT_QUEST_EX).length}種)`);
 if (bad.length) { console.log([...new Set(bad)].slice(0, 40).map((x) => `NG ${x}`).join('\n')); console.log(`NG ${bad.length}件`); process.exitCode = 1; } else console.log('OK 説明の数字と、戦いで起きる事が合っている');

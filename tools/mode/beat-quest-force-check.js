@@ -11,7 +11,7 @@ ok('Lv が上がるほど高い(1〜40)', Array.from({ length: 39 }, (_, i) => f
 ok('同じ武器は、鍛える(+)・レア度・重ね・装備ランクのどれを上げても下がらない(20種)', FORMS.every((form) => { const b = f(5, [{ form }]); return [{ plus: 1 }, { plus: 5 }, { rarity: 'U' }, { rarity: 'L' }, { dup: 1 }, { tier: 2 }].every((x) => f(5, [{ form, ...x }]) >= b) && f(5, [{ form, plus: 5, rarity: 'L' }]) > b; }));
 ok('武器を1本足すと必ず高くなる(弱い武器でも・強い武器を持った後でも)', FORMS.every((form) => [[{}], [{ plus: 10, rarity: 'L' }], [{ plus: 10, rarity: 'L' }, { form: 'axe', plus: 10 }, { form: 'bell' }]].every((rows) => f(8, [...rows, { form }]) > f(8, rows))));
 { // 種類の違う武器へ替えても、画面に出る威力が上がるなら総合力は下がらない(窓口 12/27)。味方だけを助ける技は威力が無いので比べない
-  const hits = FORMS.flatMap((form) => [{}, { plus: 6 }, { rarity: 'L' }, { tier: 3 }].map((x) => { const m = team(6, [{ form, ...x }])[0], t = Object.values(m.wt)[0]; return { n: `${form}${JSON.stringify(x)}`, p: t.help ? 0 : t.power, f: Q.beatQuestForceOf(m) }; })).filter((x) => x.p > 0).sort((a, b) => a.p - b.p || a.f - b.f), odd = hits.filter((x, i) => i && x.p > hits[i - 1].p && x.f < hits[i - 1].f).map((x) => x.n);
+  const hits = FORMS.flatMap((form) => [{}, { plus: 6 }, { rarity: 'L' }, { tier: 3 }, { rarity: 'U' }, { rarity: 'R' }, { tier: 5 }, { tier: 9 }, { tier: 13 }].map((x) => { const m = team(6, [{ form, ...x }])[0], t = Object.values(m.wt)[0]; return { n: `${form}${JSON.stringify(x)}`, p: t.help ? 0 : t.power, f: Q.beatQuestForceOf(m) }; })).filter((x) => x.p > 0).sort((a, b) => a.p - b.p || a.f - b.f), odd = hits.filter((x, i) => i && x.p > hits[i - 1].p && x.f < hits[i - 1].f).map((x) => x.n);
   ok('威力が上がる持ち替えで、総合力は下がらない(攻める技の全部の組)', hits.length > 60 && !odd.length, odd.slice(0, 4).join()); }
 ok('武器を外すと低くなる・0本でも数字が出る', f(5, []) > 0 && f(5, []) < f(5, [{}]));
 { const m = team(5, [{}])[0], up = (k, r) => Q.beatQuestForceOf({ ...m, [k]: Math.round(m[k] * r) }); ok('ライフ・防御・素早さを上げると高くなる(防具の分)', up('hpMax', 1.1) > Q.beatQuestForceOf(m) && up('tough', 1.2) > Q.beatQuestForceOf(m) && up('speed', 1.5) > Q.beatQuestForceOf(m)); }
@@ -105,7 +105,7 @@ ok('大剣はランク3・譜面は HELL 並みまで・防御ダウン中の役
   const { execFileSync } = require('node:child_process');
   const trial = require.resolve('./beat-quest-trial-balance.js'), camps = 10;
   for (const pick of TEAM) {
-    const run = (rates, grow, n = camps) => execFileSync(process.execPath, [trial, '--fourth-json', '--pick', pick, '--eps', '4', '--gear', 'std', '--drops', '--ex', '1',
+    const run = (rates, grow, n = camps) => execFileSync(process.execPath, [trial, '--fourth-json', '--pick', pick, '--eps', '4', '--gear', 'std', '--drops', '--ex', '1', '--rec',
       '--camps', String(n), '--rates', rates, '--grow', String(grow)], { encoding: 'utf8' }).trim().split('\n').map((line) => JSON.parse(line));
     // 成績50%は初回に負けてもよい(社長 2026-12-30・ガッツの自動回復5)。そのかわり、5回挑めば8割以上の人が勝てる事を、40組で見る
     const [trained] = run('50', 3, 40), [mid, high] = run('60,80', 0), five = 1 - (1 - trained.wins / 40) ** 5;
