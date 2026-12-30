@@ -1,0 +1,196 @@
+{
+  "programs": [],
+  "stream_groups": [],
+  "streams": [
+    {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 390,
+      "height": 664,
+      "avg_frame_rate": "24/1",
+      "nb_frames": "593"
+    }
+  ],
+  "format": {
+    "duration": "24.708333",
+    "size": "598440"
+  },
+  "sha256": "372dbb29f14c15e906a9a526ffad763cd85932e838d552c936523c2c35558c5a",
+  "stages": [
+    {
+      "秒": 1.84,
+      "段": "upgrade-open",
+      "画面の案内": "研究所を開こう。",
+      "操作": "研究所を開こう。\nあとで"
+    },
+    {
+      "秒": 4.65,
+      "段": "upgrade-grow",
+      "画面の案内": "「育てる」を開こう。",
+      "操作": "「育てる」を開こう。\nあとで"
+    },
+    {
+      "秒": 7.57,
+      "段": "upgrade-cost",
+      "画面の案内": "かけらを2個使います。\n使った分は戻せません。",
+      "操作": "かけらを2個使います。\n使った分は戻せません。\n次へ ▶\nあとで"
+    },
+    {
+      "秒": 10.3,
+      "段": "upgrade-pay",
+      "画面の案内": "かけら2個で強化します。\nよければ1回押そう。",
+      "操作": "かけら2個で強化します。\nよければ1回押そう。\nあとで"
+    },
+    {
+      "秒": 14.28,
+      "段": "upgrade-result",
+      "画面の案内": "攻撃 ＋0% → ＋2%\nかけら 78 → 76",
+      "操作": "攻撃 ＋0% → ＋2%\nかけら 78 → 76\n次へ ▶"
+    },
+    {
+      "秒": 17.46,
+      "段": "upgrade-return",
+      "画面の案内": "「研究所へ」を押そう。",
+      "操作": "「研究所へ」を押そう。"
+    },
+    {
+      "秒": 20.58,
+      "段": "upgrade-return",
+      "画面の案内": "もとの画面に戻ろう。",
+      "操作": "もとの画面に戻ろう。"
+    }
+  ],
+  "seed": "隔離したMocchi-6の検査用保存。2本所持。実際の報酬は加えず、実際の装備・強化の操作だけを実施。",
+  "before": {
+    "pool": 600,
+    "shards": 78,
+    "arms": [
+      {
+        "uid": "gift-1-spear",
+        "form": "spear",
+        "plus": 0,
+        "cost": 2,
+        "chance": 1
+      },
+      {
+        "uid": "gift-2-bell",
+        "form": "bell",
+        "plus": 0,
+        "cost": 2,
+        "chance": 1
+      }
+    ],
+    "wield": {
+      "Mocchi": [
+        "gift-1-spear",
+        null,
+        null,
+        null
+      ]
+    },
+    "party": [
+      {
+        "sp": "Mocchi",
+        "exp": 796,
+        "lv": 7,
+        "own": [
+          "もちき",
+          "もんた"
+        ],
+        "rest": [],
+        "weapon": [
+          "もっちゃん"
+        ]
+      },
+      {
+        "sp": "Tiger",
+        "exp": 686,
+        "lv": 6,
+        "own": [
+          "かみつき",
+          "ひっかき"
+        ],
+        "rest": [],
+        "weapon": []
+      },
+      {
+        "sp": "Suezo",
+        "exp": 550,
+        "lv": 5,
+        "own": [
+          "ツバはき",
+          "しっぽアタック"
+        ],
+        "rest": [],
+        "weapon": []
+      }
+    ],
+    "items": 2
+  },
+  "after": {
+    "pool": 600,
+    "shards": 76,
+    "arms": [
+      {
+        "uid": "gift-1-spear",
+        "form": "spear",
+        "plus": 1,
+        "cost": 4,
+        "chance": 1
+      },
+      {
+        "uid": "gift-2-bell",
+        "form": "bell",
+        "plus": 0,
+        "cost": 2,
+        "chance": 1
+      }
+    ],
+    "wield": {
+      "Mocchi": [
+        "gift-1-spear",
+        null,
+        null,
+        null
+      ]
+    },
+    "party": [
+      {
+        "sp": "Mocchi",
+        "exp": 796,
+        "lv": 7,
+        "own": [
+          "もちき",
+          "もんた"
+        ],
+        "rest": [],
+        "weapon": [
+          "もっちゃん"
+        ]
+      },
+      {
+        "sp": "Tiger",
+        "exp": 686,
+        "lv": 6,
+        "own": [
+          "かみつき",
+          "ひっかき"
+        ],
+        "rest": [],
+        "weapon": []
+      },
+      {
+        "sp": "Suezo",
+        "exp": 550,
+        "lv": 5,
+        "own": [
+          "ツバはき",
+          "しっぽアタック"
+        ],
+        "rest": [],
+        "weapon": []
+      }
+    ],
+    "items": 2
+  }
+}
