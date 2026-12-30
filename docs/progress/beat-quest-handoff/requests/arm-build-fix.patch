@@ -1,0 +1,65 @@
+--- a/monster-hero/src/parts/39-beat-quest-arm.jsx
++++ b/monster-hero/src/parts/39-beat-quest-arm.jsx
+@@ -139,7 +139,7 @@
+ const BEAT_QUEST_ARM_OWN = Object.freeze({
+   Mocchi: Object.freeze({
+     'sk-0402': Object.freeze({ power: 10, guts: 13, say: BEAT_QUEST_ARM_PLAIN_SAY }), // もんた
+-    'sk-0401': Object.freeze({ power: 17, guts: 22, stagger: 0.25, say: '敵の次の技を −25%' }), // もちき
++    'sk-0401': Object.freeze({ power: 14, guts: 18, stagger: 0.25, say: '敵の次の技を −25%' }), // もちき
+   }),
+   Tiger: Object.freeze({
+     'sk-0386': Object.freeze({ power: 12, guts: 10, say: BEAT_QUEST_ARM_PLAIN_SAY }), // かみつき
+@@ -285,7 +285,7 @@
+     bell2: ['heal', 0, ['元気出して', 0, 16, 12], ['べたぼめ', 0, 21, 16], ['ごきげんウインク', 0, 26, 20], ['視界いっぱいの愛', 0, 33, 26]],
+     staff1: ['elWeak', 2, ['目玉光線', 13, 17, 15], ['心を読む目', 18, 22, 20], ['熱視線', 24, 28, 25], ['ラブインパクト', 32, 36, 30]],
+     staff2: ['defDown', 2, ['弱点さがし', 10, 14, 10], ['あら探し', 15, 19, 15], ['サイコキネシス', 20, 25, 15], ['裸の王様', 27, 33, 20]],
+-    spear1: ['first', 0, ['とんがり舌突き', 11, 15, 20], ['先回りの舌', 16, 20, 25], ['出会い頭の一突き', 22, 26, 30], ['だれよりも早く', 30, 34, 35]],
++    spear1: ['first', 0, ['とんがり舌突き', 12, 16, 20], ['先回りの舌', 16, 20, 25], ['出会い頭の一突き', 22, 26, 30], ['だれよりも早く', 30, 34, 35]],
+     spear2: ['pierce', 0, ['細目のねらい', 12, 16, 15], ['隙間ねらい', 17, 21, 20], ['鼻先すり抜け', 23, 27, 25], ['針穴を通す舌', 31, 35, 30]],
+     spear3: ['atkDown', 2, ['くすぐり攻め', 11, 16, 15], ['滑る水たまり', 16, 21, 20], ['なめる', 22, 27, 25], ['気力をひとなめ', 30, 35, 30]],
+     flute1: ['heal', 0, ['いやしの鼻歌', 0, 20, 15], ['上機嫌な口笛', 0, 26, 20], ['音はずれの愛情', 0, 32, 25], ['歌う', 0, 41, 33]],
+--- a/monster-hero/src/parts/39-beat-quest-force.jsx
++++ b/monster-hero/src/parts/39-beat-quest-force.jsx
+@@ -7,7 +7,7 @@
+ const BEAT_QUEST_FORCE = Object.freeze({
+   bare: 0.83, each: 0.17, grow: 0.335, // 武器の倍率 = bare + 武器1本ごとに(each + grow × 威力が基準からいくつ伸びたか)。威力20の1本で 1。種類ごとの元の威力の差も入る(窓口 12/27)
+   form: Object.freeze({ bell: 0.1, flute: 0.7 }), // 最大ライフの割合で回復する武器の上乗せ。1体が2本持っても1回だけ。鈴の回復は本数を増やしても重ならず、笛は撃った数だけ回復するので、分けて測って決めた(12/26 測り直し)
+-  power: 20, // 基準の威力(槍・弓)
++  power: 12, // 基準の威力(槍・弓)
+   spd: 0.1, spdRef: 50,
+ });
+ // m … 戦いの隊員(beatQuestTurnStart の members の1つ)
+@@ -18,7 +18,7 @@
+   const arms = Object.values(m.wt || {}).filter((t) => t && !String(t.id).endsWith(':2') && beatQuestArmRoleOf(t.form)), kinds = new Set(arms.map((t) => t.form));
+   // 武器1本の分: 威力20(ふつうの武器)で each。威力が大きいほど必ず大きい(20より下は二乗でなだらかに・上は grow の傾きで。つなぎ目の傾きは同じ)。だから、技の威力が上がる持ち替えで総合力は下がらない
+   //   味方だけを助ける技は威力が無いので、育ちの倍率(up)で見る
+-  const one = (t) => { const x = t.help ? n(t.up, 1) : n(t.power) / W.power; return x < 1 ? W.each * x * x : W.each + W.grow * (x - 1); };
++  const one = (t) => { const x = t.help ? (t.armRole ? n(t.up, 1) * [12, 17, 23, 31][Math.max(1, Math.min(4, n(t.rank, 1))) - 1] / W.power : n(t.up, 1)) : n(t.power) / W.power; return x < 1 ? W.each * x * x : W.each + W.grow * (x - 1); };
+   const arm = W.bare + arms.reduce((x, t) => x + one(t), 0) + Object.keys(W.form).reduce((x, k) => x + (kinds.has(k) ? W.form[k] : 0), 0);
+   return Math.round(Math.sqrt(Math.max(0, hit * life)) * (Math.max(1, n(m.speed, W.spdRef)) / W.spdRef) ** W.spd * arm);
+ };
+--- a/tools/mode/beat-quest-trial-balance.js
++++ b/tools/mode/beat-quest-trial-balance.js
+@@ -43,7 +43,11 @@
+   for (const m of field) { const row = (s.wield[Q.beatQuestMemberKey(m)] ||= [null, null, null, null]); row.fill(null); for (const w of s.items) if (Q.beatQuestArmCanUse(m.sp, w)) { const t = Q.beatQuestArmTech(w, m.sp); if (!t.help) all.push({ row, w, m, p: t.power, name: t.name }); } }
+   const used = new Set(); for (const x of all.sort((a, b) => b.p - a.p)) { const k = x.row.slice(0, slots).indexOf(null); if (k < 0 || used.has(x.w.uid) || Q.beatQuestArmTwinAt(s.wield, s, Q.beatQuestMemberKey(x.m), x.m.sp, k, x.w.uid) >= 0) continue; x.row[k] = x.w.uid; used.add(x.w.uid); } };
+ // 拾った武器を持ち物へ入れ、威力が上がる物へ替える・空いた枠へ入れる
++const forceNow = (s, no) => { const k = kit(s, no); return Q.beatQuestForceSum(Q.beatQuestForceTeam(k.party, k.equip)); };
+ const wear = (s, no, w) => {
++  if (A.includes('--rec')) { s.items.push(w); const slots = Q.beatQuestArmSlotsAt(no); let b = null; const now = forceNow(s, no);
++    for (const m of s.members.slice(0, sizeAt(no))) { if (!Q.beatQuestArmCanUse(m.sp, w)) continue; const row = (s.wield[Q.beatQuestMemberKey(m)] ||= [null, null, null, null]); for (let k = 0; k < slots; k++) { if (Q.beatQuestArmTwinAt(s.wield, s, Q.beatQuestMemberKey(m), m.sp, k, w.uid) >= 0) continue; const was = row[k]; row[k] = w.uid; const g = forceNow(s, no) - now; row[k] = was; if (g > 0 && (!b || g > b.g)) b = { row, k, g }; } }
++    if (b) b.row[b.k] = w.uid; return; }
+   s.items.push(w); if (A.includes('--best')) return arrange(s, no); const slots = Q.beatQuestArmSlotsAt(no), up = (x) => (x.tier - 1) * 0.04 + { N: 0, U: 0.04, R: 0.08, L: 0.14 }[x.rarity];
+   let best = null; for (const m of s.members.slice(0, sizeAt(no))) { if (!Q.beatQuestArmCanUse(m.sp, w)) continue; const row = (s.wield[Q.beatQuestMemberKey(m)] ||= [null, null, null, null]);
+     for (let k = 0; k < slots; k++) { const cur = row[k] && s.items.find((x) => x.uid === row[k]), gain = !cur ? 1 : cur.form === w.form ? up(w) - up(cur) : -1; if (gain > 0 && (!best || gain > best.gain)) best = { row, k, gain }; } }
+--- a/tools/mode/beat-quest-force-check.js
++++ b/tools/mode/beat-quest-force-check.js
+@@ -105,7 +105,7 @@
+   const { execFileSync } = require('node:child_process');
+   const trial = require.resolve('./beat-quest-trial-balance.js'), camps = 10;
+   for (const pick of TEAM) {
+-    const run = (rates, grow, n = camps) => execFileSync(process.execPath, [trial, '--fourth-json', '--pick', pick, '--eps', '4', '--gear', 'std', '--drops', '--ex', '1',
++    const run = (rates, grow, n = camps) => execFileSync(process.execPath, [trial, '--fourth-json', '--pick', pick, '--eps', '4', '--gear', 'std', '--drops', '--ex', '1', '--rec',
+       '--camps', String(n), '--rates', rates, '--grow', String(grow)], { encoding: 'utf8' }).trim().split('\n').map((line) => JSON.parse(line));
+     // 成績50%は初回に負けてもよい(社長 2026-12-30・ガッツの自動回復5)。そのかわり、5回挑めば8割以上の人が勝てる事を、40組で見る
+     const [trained] = run('50', 3, 40), [mid, high] = run('60,80', 0), five = 1 - (1 - trained.wins / 40) ** 5;
