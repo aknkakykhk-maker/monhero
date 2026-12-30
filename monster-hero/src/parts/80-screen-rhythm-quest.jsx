@@ -4183,7 +4183,7 @@ const BEAT_QUEST_RESULT_CSS = `
 @media(max-width:340px),(max-height:340px){.mhbq-result.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .face{grid-template-columns:28px minmax(0,1fr);gap:0 3px;padding-inline:4px}}
 /* 戦いの草原・布・紙・木を再利用。主役はこのクエストを戦った3体の元絵。 */
 .mhbq.mhbq-result{background:#3e2c1d;color:#fff2d3;--bqr-ink:#33271d;--bqr-muted:#584833;--bqr-serif:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;isolation:isolate}
-.mhbq-result .bqr-head{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;min-height:50px;padding:calc(3px + var(--mh-sa-top,0px)) max(9px,var(--mh-sa-right,0px)) 3px max(12px,var(--mh-sa-left,0px));background:#354339 url('images/ui/beat-quest-battle/battle-header.png') center/100% 100% no-repeat}
+.mhbq-result .bqr-head{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;min-height:50px;padding:3px max(9px,var(--mh-sa-right,0px)) 3px max(12px,var(--mh-sa-left,0px));background:#354339 url('images/ui/beat-quest-battle/battle-header.png') center/100% 100% no-repeat}
 .mhbq-result .bqr-orient{display:flex;align-items:center;min-width:44px;min-height:44px}
 .mhbq-result .bqr-orient button{min-width:44px;min-height:44px;border:1px solid #a28e62;border-radius:2px;background:transparent;box-shadow:none;color:#fff2d3}
 .mhbq-result .band{display:flex;flex-direction:column;gap:1px;align-items:flex-start;min-width:0}
