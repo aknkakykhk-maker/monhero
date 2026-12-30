@@ -213,6 +213,8 @@ const beatQuestTutorialTarget = (sel, stepId, tapSel, full = false) => {
   if (typeof document === 'undefined') return null;
   for (const el of beatQuestGuideFind(sel)) {
     const r = el.getBoundingClientRect(); if (!(r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < window.innerHeight)) continue;
+    // 技一覧の下端に数pxだけ出た行はまだ押せない。中央が隠れていれば、案内のスクロールに任せる。
+    if (tapSel && el.matches('[data-beat-quest-tech-row]') && !el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))) continue;
     // 演出などの上に重なった物に隠れていたら指さない(案内の枠と吹き出しは押せない作りなので、下の物が拾える)
     const x = Math.max(1, Math.min(window.innerWidth - 2, r.left + r.width / 2)), y = Math.max(1, Math.min(window.innerHeight - 2, r.top + Math.min(r.height / 2, 24)));
     const top = document.elementFromPoint(x, y); if (top && !el.contains(top) && !top.contains(el) && !(['kill-able', 'b1-dmg', 'b2-num', 'hate', 'brace'].includes(stepId) && el.closest('.bqp-field')?.contains(top)) && !(BEAT_QUEST_GUIDE_HOLD.id && el.closest('.mhqs,[data-bq-plain]')?.contains(top))) continue; // 予想の字・技の場面の字は押せない物なので、下の絵が拾われる
