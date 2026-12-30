@@ -903,7 +903,10 @@ const beatQuestTurnDone = async (result, quest) => {
 };
 // 1手を打ったあとの決着(技・ためるの共通)。遠征が終わっていなければ戦いの状態だけ、終わったら経験値・今週の記録を返す
 // 戦いの後の更新。勝った物語・修行では、新しい武器とかけらも同じ更新に足す(39-beat-quest-farm.jsx)
-const beatQuestTurnResolve = (s, battle) => battle.run && battle.run.lap ? beatQuestLapResolve(s, battle) : beatQuestFarmLoot(s, beatQuestTurnResolveBase(s, battle));
+const beatQuestTurnResolve = (s, battle) => {
+  if (typeof beatQuestFoeRemember === 'function') beatQuestFoeRemember(s.battle, battle); // 表示用。保存・勝敗・報酬は下の従来の処理だけ
+  return battle.run && battle.run.lap ? beatQuestLapResolve(s, battle) : beatQuestFarmLoot(s, beatQuestTurnResolveBase(s, battle));
+};
 const beatQuestTurnResolveBase = (s, battle) => {
     if (!battle.over || (battle.run && !battle.run.ended)) return { battle };
     // 遠征が終わった(ボスを倒した・倒れた)。経験値は遠征の合計、ランキングの物差しはボスへのダメージだけ
@@ -1417,9 +1420,9 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
   if (cont && rec.at === 'run' && await beatQuestResumeGo(rec)) return true;
   // 敵の並びの種は、お話の前に決める。お話を読んでいる間に、1戦目の当たりの音を先に取り寄せる(r1226-220。戦いを開いてからだと、4G の最初の1手に間に合わない)
   const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
-  const early = () => { try { beatQuestCutSeLoad(['foe', 'first']); const s = BEAT_QUEST_STORE.get(), at = beatQuestStoryAt(no); if (s.starter && beatQuestPolishOn() && beatQuestFxKit()) beatQuestFxSeLoad(beatQuestRunStart({ party: beatQuestFieldParty(s.party, s.starter), boss, tier, seed, equip: beatQuestEquipOf(s, true), progression: true, ch: at ? at.ch.chapter : 1 })); } catch (_) { /* 先に読めないだけ。戦いを開いた時に読む */ } };
+  const early = () => { try { if (typeof beatQuestEncounterWarm === 'function') beatQuestEncounterWarm(firstFoe(false)); beatQuestCutSeLoad(['foe', 'first']); const s = BEAT_QUEST_STORE.get(), at = beatQuestStoryAt(no); if (s.starter && beatQuestPolishOn() && beatQuestFxKit()) beatQuestFxSeLoad(beatQuestRunStart({ party: beatQuestFieldParty(s.party, s.starter), boss, tier, seed, equip: beatQuestEquipOf(s, true), progression: true, ch: at ? at.ch.chapter : 1 })); } catch (_) { /* 先に読めないだけ。戦いを開いた時に読む */ } };
   // 切り替えの演出が、始まる前に最初の敵を知るため
-  const firstFoe = (direct) => { const s = BEAT_QUEST_STORE.get(), plan = beatQuestRunPlan({ party: beatQuestFieldParty(s.party, s.starter), boss, seed }); const foe = plan[direct ? plan.length - 1 : 0]; return foe ? { ...foe, cutStory: no } : null; };
+  const firstFoe = (direct) => { const s = BEAT_QUEST_STORE.get(), plan = beatQuestRunPlan({ party: beatQuestFieldParty(s.party, s.starter), boss, seed }); const foe = plan[direct ? plan.length - 1 : 0]; return foe ? { ...foe, cutStory: no, cutStep:0, cutRetry:!!(direct || previous || skip || cont || p.cleared.includes(no) || p.started.includes(no)) } : null; };
   const go = (direct = false) => beatQuestCut({ foe: firstFoe(direct), first: no === 1 && !direct && !p.cleared.includes(1) }, () => BEAT_QUEST_STORE.update((s) => {
     if (previous) {
       if (s.battle !== previous || !previous.over || !previous.run?.ended || previous.run.story !== no) return null;
@@ -1445,7 +1448,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
   //   仲間の加入が残っていない記録なら、先に加入を保存してから
   if (previous) { const due = starter ? beatQuestStarterJoinFor(starter, no) : []; return starter && (!due.length || await beatQuestStarterJoinSave(due).catch(() => false)) ? go(beatQuestStoryCanSkip(p, no, BEAT_QUEST_STORE.get().starter)) : false; }
   if (skip) return beatQuestStoryCanSkip(p, no, starter) ? go(true) : false;
-  const started = () => { beatQuestCutHold(); void beatQuestStoryMark('started', no).catch(() => null).then(() => go(false)); };
+  const started = () => { beatQuestCutHold(false,true); void beatQuestStoryMark('started', no).catch(() => null).then(() => go(false)); };
   // 第1話で相棒を選んでいなければ(mh_beat_quest_open_starter_v2 が無い)、始まりの途中で選ぶ(最初の相棒 12/14)。
   //   前半(選ぶ行まで)→ 選ぶ画面 → 相棒と隊を書く → 後半 → 戦い。
   //   書けなかった時は後半と戦いへ進まず、選ぶ画面に戻す(別の隊で戦わせない・12/17 全員1から)。「やめる」で閉じれば次に第1話を始めた時にもう一度選ぶ
