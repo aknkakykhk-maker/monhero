@@ -275,6 +275,7 @@ const beatQuestTripAgain = (after) => { const go = typeof after === 'function' ?
 // 最初の相棒を選んでいないデータだけが通る。完了した区間だけを同じスロットの案内の箱に足す。
 // 途中で閉じた区間を飛ばさず、選び済みの相棒・既存の再開データには一切書かない。
 const beatQuestOpeningRoute = async (onFirstEpisode) => {
+  const owner = typeof beatQuestSlotToken === 'function' ? beatQuestSlotToken() : null, here = () => !owner || beatQuestGuideHere(owner);
   if (beatQuestOpeningSkip()) { onFirstEpisode(); return; }
   const seen = (await beatQuestTutorialLoad().catch(() => null))?.seen || [];
   const parts = [
@@ -283,12 +284,13 @@ const beatQuestOpeningRoute = async (onFirstEpisode) => {
     ['opening-trip-done', done => { if (bqtReduced()) done(); else BEAT_QUEST_OPENING_ASK.set({ go: done, again: true, firstTrip: true }); }],
   ];
   for (const [id, play] of parts) {
+    if (!here()) return;
     if (seen.includes(id)) continue;
     await new Promise(done => play(done)); // 読了・その区間のスキップでだけ次へ進む
-    if (typeof beatQuestSlotStale === 'function' && beatQuestSlotStale()) return;
+    if (!here() || (typeof beatQuestSlotStale === 'function' && beatQuestSlotStale())) return;
     await beatQuestTutorialMark(id).catch(() => {});
   }
-  onFirstEpisode();
+  if (here()) onFirstEpisode();
 };
 const BeatQuestOpeningHost = () => {
   const [ask, setAsk] = React.useState(() => BEAT_QUEST_OPENING_ASK.get());
@@ -355,11 +357,14 @@ const BEAT_QUEST_RESET_KEYS = Object.freeze([
   'mh_beat_quest_open_tavern_v2', 'mh_beat_quest_open_tavern_tx_v2', // 酒場の名簿と入れ替えの途中の印(本編で育てた子の保存は消さない)
 ]);
 const beatQuestResetSave = async () => {
+  const owner = typeof beatQuestSlotToken === 'function' ? beatQuestSlotToken() : null;
   let ok = true;
   for (const k of BEAT_QUEST_RESET_KEYS) {
+    if (owner && !beatQuestGuideHere(owner)) return false;
     if (typeof beatQuestSlotStale === 'function' && beatQuestSlotStale()) return false;
     try { if ((await storeSet(k, null)) === false) ok = false; } catch (_) { ok = false; }
-    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(typeof beatQuestSlotKey === 'function' ? beatQuestSlotKey(k) : k); } catch (_) { /* storeSet で null にしてある */ }
+    if (owner && !beatQuestGuideHere(owner)) return false;
+    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(typeof beatQuestSlotKey === 'function' ? beatQuestSlotKey(k,owner?.n) : k); } catch (_) { /* storeSet で null にしてある */ }
   }
   return ok;
 };

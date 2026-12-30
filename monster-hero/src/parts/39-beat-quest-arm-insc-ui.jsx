@@ -1,6 +1,6 @@
 // ── ビートクエスト: 武器の刻印の画面と動かす所(社長 12/24・台帳 r1223-359・401)。形は防具とアクセの刻印(39-beat-quest-gear-craft-ui.jsx)と同じ ──
 // 計算は 39-beat-quest-arm-insc.jsx、保存は 80-screen-rhythm-quest.jsx の BEAT_QUEST_STORE
-const beatQuestAiMoveGo = async (fromUid, id, toUid, drop = '') => (beatQuestFarmOpen(await beatQuestStoryLoad(), 'insc') ? BEAT_QUEST_STORE.update((s) => (s.battle && !s.battle.over ? null : beatQuestAiMove(s, fromUid, id, toUid, drop))) : false);
+const beatQuestAiMoveGo = async (fromUid, id, toUid, drop = '', store=BEAT_QUEST_STORE) => (beatQuestFarmOpen(await beatQuestStoryLoad(), 'insc') && store===BEAT_QUEST_STORE ? BEAT_QUEST_STORE.update((s) => (s.battle && !s.battle.over ? null : beatQuestAiMove(s, fromUid, id, toUid, drop))) : false);
 const beatQuestAiName = (id) => (BEAT_QUEST_ARM_INSC[id] || {}).name || '';
 const beatQuestAiSay = (x) => BEAT_QUEST_ARM_INSC[x.id].say(x.v);
 // 「ダメージ +6%」のような終わりのひとまとまりを、途中で折らない

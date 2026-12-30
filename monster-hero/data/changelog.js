@@ -39,6 +39,10 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2026-12-30 22:47', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title:'タイトルから別の冒険へ、そのまま切り替えられます',
+    items:['「つづきから」で選んだ冒険が、その場で開きます。「はじめから」で空きデータを選んだ時も、ゲームを起動し直さずに始められます。',
+      '別の窓でデータを切り替えた時は、古い窓での上書きを防ぐため、開き直してください。'] },
   { date:'2026-12-30 22:13', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'ビートクエストで、武器の技も選べるようになりました',
     items:['武器の技が装備ランクとレア度で決まります。初めの武器は、威力を抑えたかわりに、少ないガッツで使える軽い技になります。',

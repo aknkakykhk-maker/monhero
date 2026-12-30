@@ -20,7 +20,7 @@ const beatQuestSlotHandles = (key) => BEAT_QUEST_SLOT_PRIVATE.has(key) || BEAT_Q
 const beatQuestSlotPickRaw = () => {
   try { return window.localStorage.getItem(BEAT_QUEST_SLOT_PICK); } catch (_) { return undefined; }
 };
-const BEAT_QUEST_SLOT_START = BEAT_QUEST_SLOTS_ON ? beatQuestSlotPickRaw() : null;
+let BEAT_QUEST_SLOT_START = BEAT_QUEST_SLOTS_ON ? beatQuestSlotPickRaw() : null;
 // 同じ番号を消した時にも、前の画面と区別するため番号と世代を1つのキーで扱う。
 const beatQuestSlotPick = (raw) => {
   try {
@@ -30,15 +30,29 @@ const beatQuestSlotPick = (raw) => {
   } catch (_) { /* 変な値は1 */ }
   return { n: 1, rev: 0 };
 };
-const BEAT_QUEST_SLOT = beatQuestSlotPick(BEAT_QUEST_SLOT_START).n;
-const beatQuestSlotKey = (key, n = BEAT_QUEST_SLOT) => {
+// 番号が戻った時にも古い仕事を区別する。画面・記録の所有者はディスクから取り直さない。
+let BEAT_QUEST_SLOT = beatQuestSlotPick(BEAT_QUEST_SLOT_START).n;
+let beatQuestSlotOwner = Object.freeze(beatQuestSlotPick(BEAT_QUEST_SLOT_START));
+const beatQuestSlotCurrent = () => beatQuestSlotOwner.n;
+const beatQuestSlotToken = () => beatQuestSlotOwner;
+const beatQuestSlotIs = (owner) => owner === beatQuestSlotOwner && !beatQuestSlotOld;
+let beatQuestSlotJob = null, beatQuestSlotApp = null;
+// 既に引き受けた保存は最後まで行い、前の画面から遅れて届く操作だけを断る。
+const beatQuestSlotCanAct = (owner) => beatQuestSlotIs(owner) && (!beatQuestSlotJob || beatQuestSlotJob.ready);
+const beatQuestSlotIO = new Set();
+const beatQuestSlotTrack = (promise) => {
+  beatQuestSlotIO.add(promise);
+  promise.then(() => beatQuestSlotIO.delete(promise), () => beatQuestSlotIO.delete(promise));
+  return promise;
+};
+const beatQuestSlotKey = (key, n = beatQuestSlotCurrent()) => {
   if (n === 1 || !BEAT_QUEST_SLOT_PRIVATE.has(key)) return key;
   if (n !== 2 && n !== 3) throw Error('データの番号を確認してください');
   return BEAT_QUEST_SLOT_PREFIX + 'slot' + n + '_' + key.slice(BEAT_QUEST_SLOT_PREFIX.length);
 };
 const beatQuestSlotRaw = async (key) => window.storage ? (await window.storage.get(key, false))?.value : window.localStorage.getItem(key);
 
-// 切り替えはページを開き直して、案内や戦いの途中の状態を持ち越さない。
+// 別タブは読み直すまで止める。同じタブの切替は番号と世代をまとめて入れ替える。
 // 別の窓で一度でも替わったら、番号を戻しても、この窓では再開しない。
 let beatQuestSlotOld = false;
 const beatQuestSlotStop = () => {
@@ -60,7 +74,7 @@ const beatQuestSlotCanWrite = () => !isStorageWriteBlocked() && !beatQuestSlotSt
 // 復元直後など、他の番号に共有品の書きかけがある間はそちらの復旧を優先する。
 const beatQuestSlotPending = async () => {
   for (const n of [1, 2, 3]) {
-    if (n === BEAT_QUEST_SLOT) continue;
+    if (n === beatQuestSlotCurrent()) continue;
     const raw = await beatQuestSlotRaw(beatQuestSlotKey(BEAT_QUEST_TX_KEY, n));
     if (raw == null || raw === 'null') continue;
     let tx;
@@ -70,20 +84,25 @@ const beatQuestSlotPending = async () => {
   return 0;
 };
 // 容量不足でも、別の遊びの履歴を短くしたり、保存できない値をメモリに残したりしない。
-const beatQuestSlotWrite = async (base, val) => {
-  if (!beatQuestSlotHandles(base) || !beatQuestSlotCanWrite()) return false;
+let beatQuestSlotWriteFault = null;
+const beatQuestSlotWrite = (base, val, owner = beatQuestSlotToken()) => beatQuestSlotTrack((async () => {
+  if (!beatQuestSlotIs(owner) || !beatQuestSlotHandles(base) || !beatQuestSlotCanWrite()) return false;
   if (BEAT_QUEST_SLOT_SHARED.has(base) && await beatQuestSlotPending()) return false;
-  if (!beatQuestSlotCanWrite()) return false;
-  const key = beatQuestSlotKey(base), raw = JSON.stringify(val);
+  if (!beatQuestSlotIs(owner) || !beatQuestSlotCanWrite()) return false;
+  const key = beatQuestSlotKey(base, owner.n), raw = JSON.stringify(val);
   if (typeof raw !== 'string') return false;
   try {
     if (window.storage) await window.storage.set(key, raw, false);
     else window.localStorage.setItem(key, raw);
-    return (await beatQuestSlotRaw(key)) === raw;
-  } catch (_) { return false; }
-};
-const beatQuestSlotRead = async (base, def) => {
-  const key = beatQuestSlotKey(base), raw = await beatQuestSlotRaw(key);
+    const ok = (await beatQuestSlotRaw(key)) === raw && beatQuestSlotIs(owner);
+    if (!ok && beatQuestSlotJob?.owner===owner) beatQuestSlotWriteFault=owner;
+    return ok;
+  } catch (_) { if (beatQuestSlotJob?.owner===owner) beatQuestSlotWriteFault=owner; return false; }
+})());
+const beatQuestSlotRead = async (base, def, owner = beatQuestSlotToken()) => {
+  if (!beatQuestSlotIs(owner)) return def;
+  const key = beatQuestSlotKey(base, owner.n), raw = await beatQuestSlotRaw(key);
+  if (!beatQuestSlotIs(owner)) return def;
   if (raw == null) return def;
   try { return parseStoredOrStash(key, raw); } catch (_) { return def; }
 };
@@ -147,24 +166,25 @@ const beatQuestSlotReturnTake = () => {
     const pick = JSON.parse(beatQuestSlotPickRaw()), age = Date.now() - mark?.at;
     if (!mark || mark.v !== 1 || !['enter','mode'].includes(mark.kind) || ![1,2,3].includes(mark.n) || !Number.isSafeInteger(mark.rev) || mark.rev <= 0 ||
         !Number.isSafeInteger(mark.at) || age < 0 || age > BEAT_QUEST_SLOT_RETURN_TTL || !pick || pick.n !== mark.n || pick.rev !== mark.rev ||
-        BEAT_QUEST_SLOT_START !== beatQuestSlotPickRaw() || BEAT_QUEST_SLOT !== mark.n || beatQuestSlotStale()) return 'mode';
+        BEAT_QUEST_SLOT_START !== beatQuestSlotPickRaw() || (typeof beatQuestSlotCurrent === 'function' ? beatQuestSlotCurrent() : BEAT_QUEST_SLOT) !== mark.n || beatQuestSlotStale()) return 'mode';
     return mark.kind;
   } catch (_) { return 'mode'; }
 };
 // 番号を替える前に、共有品を含むまとめ書きを終えたことを確かめる。
 // 削除は名簿の中だけ。空の値も書き出しに含め、復元先の以前の記録と混ざらないようにする。
-const beatQuestSlotChoose = async (n, erase = false, snapshot = null) => {
+const beatQuestSlotCommitChoice = async (n, erase, snapshot, job) => {
   if (!BEAT_QUEST_SLOTS_ON || !beatQuestOpen() || ![1, 2, 3].includes(n) || !beatQuestSlotCanWrite() || window.storage) return false;
   try {
     const ok = await beatQuestAlone(async () => {
       const ls = window.localStorage;
+      if (job.cancelled || !beatQuestSlotIs(job.owner)) return false;
       if ((erase && await beatQuestSlotPending()) || !beatQuestSlotCanWrite()) return false;
       // 読めない値は残す。別の番号を開くだけなら復旧不能な印に閉じ込めない。
       const read = (key) => {
         const raw = ls.getItem(key);
         try { return JSON.parse(raw); } catch (_) { return null; }
       };
-      for (const i of erase ? [n, BEAT_QUEST_SLOT] : [BEAT_QUEST_SLOT]) {
+      for (const i of erase ? [n, job.owner.n] : [job.owner.n]) {
         if (beatQuestTxOf(read(beatQuestSlotKey(BEAT_QUEST_TX_KEY, i)))) return false;
         const tavern = read(beatQuestSlotKey(BEAT_QUEST_TAVERN_TX_KEY, i));
         if (tavern !== null && (erase || beatQuestTavernTxValid(tavern))) return false;
@@ -195,8 +215,9 @@ const beatQuestSlotChoose = async (n, erase = false, snapshot = null) => {
           writes.set(beatQuestSlotKey(key, n), JSON.stringify(empty));
         }
       }
-      const rev = beatQuestSlotPick(BEAT_QUEST_SLOT_START).rev;
-      const selection = { n: erase ? BEAT_QUEST_SLOT : n, rev: rev < Number.MAX_SAFE_INTEGER ? rev + 1 : 1 };
+      if (job.cancelled || !beatQuestSlotIs(job.owner) || !beatQuestSlotCanWrite()) return false;
+      const rev = job.owner.rev;
+      const selection = { n: erase ? job.owner.n : n, rev: rev < Number.MAX_SAFE_INTEGER ? rev + 1 : 1 };
       writes.set(BEAT_QUEST_SLOT_PICK, JSON.stringify(selection));
       // ここからは同期。失敗したら元の字をそのまま戻す。長くなる物を先に試す。
       const plan = [...writes].map(([key, raw]) => ({ key, raw, old: ls.getItem(key) })).filter((w) => w.old !== w.raw);
@@ -215,15 +236,132 @@ const beatQuestSlotChoose = async (n, erase = false, snapshot = null) => {
         }
         return false;
       }
+      // 同期区間内で旧世代を閉じる。更新が終わるまで新しい所有者は開かない。
       beatQuestSlotOld = true;
+      job.selection = selection;
       return selection;
     });
-    if (ok) {
-      beatQuestSlotReturnSet(ok, erase ? 'mode' : 'enter');
-      window.location.reload();
-    }
-    return !!ok;
+    return ok;
   } catch (_) { return false; }
+};
+// 旧画面の非同期入口を閉じた後・新画面を載せる前だけ呼ぶ。保存には触らない。
+// 予約済みの完了処理は発生元で beatQuestSlotIs(owner) を確認する。この関数だけでは止まらない。
+const beatQuestSlotResetScene = () => {
+  // 閉じた場面を「次へ」「装備した」「既読」にしない。戦闘待機・履歴・案内の参照を先に切る。
+  beatQuestStoryAfter = null; beatQuestArmGiftFresh.clear(); beatQuestSceneSeen.clear(); beatQuestRunGoBusy = false; BEAT_QUEST_GIFT_WEAR.on = null;
+  BEAT_QUEST_STARTER_ASK.set(null); BEAT_QUEST_OPENING_ASK.set(null); BEAT_QUEST_LOOK_ASK.set(null);
+  BEAT_QUEST_RESUME_ASK.set(null); BEAT_QUEST_TRIAL_BYE.set(false);
+  BEAT_QUEST_START_FAIL.v = null; BEAT_QUEST_ROAD_SEEN.cleared = null;
+  BEAT_QUEST_MAP_AT.v = ''; BEAT_QUEST_OPEN_AT.v = ''; BEAT_QUEST_GEAR_VIEW.v = ''; BEAT_QUEST_FIRST_LEFT.v = false;
+  Object.assign(BEAT_QUEST_RETURN, { ready: 0, busy: false });
+  Object.assign(BEAT_QUEST_TURN_LOST, { key: '', on: null, again: null });
+  beatQuestTrainIntroSeen = false; beatQuestArmReachNow = 1;
+
+  const gate = BEAT_QUEST_PLAY_GATE.cur; BEAT_QUEST_PLAY_GATE.cur = null; beatQuestPlayGateEmit();
+  // false は「案内消化」ではなく「破棄」。30-rhythm-play の await 側で false なら audio.stop()+return。
+  if (gate) gate.resolve(false);
+  for (const key of Object.keys(BQ_PRACTICE)) delete BQ_PRACTICE[key];
+  Object.assign(BQ_PRACTICE, { flow:null, owner:null, visited:false, lastPage:null, active:false });
+  Object.assign(BEAT_QUEST_GUIDE_HOLD, { id:'', forced:false });
+  beatQuestTutorialCache = null; beatQuestTutorialSaved = new Set(); beatQuestGuideCache = null;
+
+  // rootを離れる旧cutは「早送り＝次の戦い」を呼ばない。元のonce(swap)・SE・finallyも世代で止める。
+  const cut=BEAT_QUEST_CUT.on;
+  if (cut && !cut.slotSwitch) {cut.fast=true; if (typeof cut.step==='function') cut.step();}
+  if (BEAT_QUEST_CUT.hold) BEAT_QUEST_CUT.hold.off(); if (!cut?.slotSwitch) BEAT_QUEST_CUT.on=null;
+  if (typeof document!=='undefined') document.querySelectorAll('[data-beat-quest-cut]:not([data-beat-quest-slot-transition])').forEach(n=>n.remove());
+  BEAT_QUEST_BAKE_HOLD.off(); BEAT_QUEST_FX_STAGE.leave(); BEAT_QUEST_FX_TRIAL.T.loop=0;
+  Object.assign(BEAT_QUEST_BOUT_MATES,{ list:[], base:null });
+  // 最後に選んだ走りの立ち絵だけは名前だけの別名がある。その別名だけ外す(汎用技の絵は共通)。
+  for (const k of Object.keys(BEAT_QUEST_RUN_POSES)) BEAT_QUEST_POWER_PICS.delete(k);
+  beatQuestRunJob=null;
+  Object.assign(BEAT_QUEST_PALE,{now:false,seed:null});
+  Object.assign(BEAT_QUEST_SCENE_SEEN,{ key:'',lead:'',attack:'',onEnd:null });
+  Object.assign(BEAT_QUEST_TURN_LIVE,{q:null,unit:0,dealt:0,n:0,w:0,logAt:-1,on:null,reset:null,playing:false,back:false});
+  Object.assign(BEAT_QUEST_AUTO,{loop:false,boss:0}); Object.assign(BEAT_QUEST_RUSH_DONE,{seed:0,out:null});
+  BEAT_QUEST_RUSH_LAST.v=null; Object.assign(BEAT_QUEST_RUSH_VIEW,{on:null,reset:null}); // GO.settle/ENTRY.begin は機能本体なので切らない。
+  BEAT_QUEST_BOSS_SEEN.key=''; BEAT_QUEST_GAUGE_SEEN.clear(); BEAT_QUEST_CHARGE_SEEN.key='';
+  BEAT_QUEST_EX_SEEN.clear(); BEAT_QUEST_BRACE_SE.key=''; BEAT_QUEST_FOE_MET.clear();
+  BEAT_QUEST_FORCE_SHOW.key=''; BEAT_QUEST_FORCE_SHOW.hush=0; BEAT_QUEST_LOOT_DONE.key='';
+  BEAT_QUEST_LVUP_SEEN.id=''; beatQuestFoeHitView=null;
+
+  beatQuestCarryStop(); beatQuestSongQuit(); BEAT_QUEST_DRAW.last=BEAT_QUEST_DRAW.lastAt='';
+  BEAT_QUEST_SE_LINE.list=[]; BEAT_QUEST_SE_LINE.then=[]; // busy は実行中promiseで減算、ゼロにしない。
+  beatQuestMapSpot=null; beatQuestLookSong=null; beatQuestViewScene=null;
+  beatQuestStoryGap=false; beatQuestBgmSceneNow='home'; beatQuestSetChoosing(false); beatQuestBgmTell();
+};
+
+const beatQuestSlotClearMemory = () => {
+  BEAT_QUEST_STORE.retire();
+  BEAT_QUEST_RESUME.retire();
+  BEAT_QUEST_GEAR_BAG.retire();
+  if (typeof _memStore !== 'undefined') {
+    for (const base of BEAT_QUEST_SLOT_PRIVATE) for (const n of [1,2,3]) delete _memStore[beatQuestSlotKey(base,n)];
+  }
+  beatQuestSlotToday = '';
+  beatQuestSlotResetScene();
+  BEAT_QUEST_RESUME = beatQuestMakeResume();
+  BEAT_QUEST_GEAR_BAG = beatGearMakeBag(BEAT_QUEST_GEAR_BAG_KEYS, true);
+  BEAT_QUEST_STORE = beatQuestMakeStore();
+};
+// 保存列を順番に待つ。装備と続きの列には本体の列からも仕事が入るので、親の列を先に待つ。
+// どの待ちの最中でも時間切れ後の続きを実行しない。確定前なら元の番号、確定後なら選んだ番号を開く。
+const beatQuestSlotDrain = async () => {
+  const queues = [typeof BEAT_QUEST_STORE !== 'undefined' && BEAT_QUEST_STORE, typeof BEAT_QUEST_RESUME !== 'undefined' && BEAT_QUEST_RESUME, typeof BEAT_QUEST_GEAR_BAG !== 'undefined' && BEAT_QUEST_GEAR_BAG].filter(q=>q && q.idle);
+  // 完了通知が別の列へ足した保存も、同じ世代の中で書き終える。
+  for (;;) {
+    const heads = queues.map(q=>q.idle());
+    await Promise.all([...heads, ...beatQuestSlotIO]);
+    if (!beatQuestSlotIO.size && queues.every((q,i)=>q.idle()===heads[i])) return;
+  }
+};
+const beatQuestSlotChoose = async (n, erase = false, snapshot = null) => {
+  if (beatQuestSlotJob || !BEAT_QUEST_SLOTS_ON || ![1,2,3].includes(n) || !beatQuestOpen() || !beatQuestSlotCanWrite() || window.storage) return false;
+  const job = { owner: beatQuestSlotToken(), selection: null, cancelled: false, at:Date.now() }, kind = erase ? 'mode' : 'enter';
+  beatQuestSlotJob = job;
+  const fallback = () => {
+    if (job.cancelled) return false;
+    job.cancelled = true;
+    if (job.selection) beatQuestSlotReturnSet(job.selection, kind);
+    window.location.reload();
+    return false;
+  };
+  // 初期化前に画面が無い場合だけ従来どおり。操作できる画面ではイベントを受ける。
+  const live = typeof document !== 'undefined' && typeof beatQuestSlotApp === 'function';
+  const timer = live ? setTimeout(fallback, 10000) : 0;
+  const change = async () => {
+    if (live) beatQuestSlotApp('close');
+    await beatQuestSlotDrain();
+    if (job.cancelled) return false;
+    if (live && beatQuestSlotWriteFault===job.owner) return fallback();
+    const selected = await beatQuestSlotCommitChoice(n, erase, snapshot, job);
+    if (job.cancelled) return false;
+    if (!selected) { if (live) fallback(); return false; }
+    if (!live) { fallback(); return true; }
+    if (beatQuestSlotPickRaw() !== JSON.stringify(selected)) return fallback();
+    BEAT_QUEST_SLOT_START = JSON.stringify(selected);
+    BEAT_QUEST_SLOT = selected.n;
+    beatQuestSlotOwner = Object.freeze({ ...selected });
+    beatQuestSlotClearMemory();
+    beatQuestSlotOld = false;
+    await BEAT_QUEST_STORE.load();
+    if (job.cancelled) return false;
+    if (beatQuestSlotStale() || BEAT_QUEST_STORE.get().entryRead !== 'ready') return fallback();
+    // 拍の切り替えを約1秒にそろえ、閉じたままのちらつきを防ぐ。
+    await new Promise((resolve) => setTimeout(resolve, Math.max(0, 730 - (Date.now() - job.at))));
+    if (job.cancelled) return false;
+    if (beatQuestSlotStale()) return fallback();
+    job.ready = true;
+    beatQuestSlotApp(kind, selected);
+    window.dispatchEvent(new CustomEvent('beat-quest-slot-enter', { detail: { ...selected, kind } }));
+    return true;
+  };
+  try {
+    return live && typeof beatQuestCut === 'function'
+      ? await beatQuestCut({ back: true, slotSwitch:true }, change)
+      : await change();
+  } catch (_) { return fallback(); }
+  finally { if (timer) clearTimeout(timer); if (!job.cancelled || !live) beatQuestSlotJob = null; }
 };
 // 最終日は進みの確定後にだけ更新。日付を書けなくても、確定した戦いをやり直さない。
 let beatQuestSlotToday = '';
@@ -241,9 +379,10 @@ const beatQuestSlotReplayRead = () => {
     return Array.isArray(saved?.seen) ? saved : null;
   } catch (_) { return null; }
 };
-const beatQuestSlotReplayMark = (id) => beatQuestAlone(async () => {
+const beatQuestSlotReplayMark = (id, owner = beatQuestSlotToken()) => beatQuestSlotTrack(beatQuestAlone(async () => {
+  if (!beatQuestSlotIs(owner)) return null;
   const prev = beatQuestSlotReplayRead();
   if (!prev || prev.seen.includes(id)) return prev;
   const next = { ...prev, seen: [...prev.seen, id] };
-  return await beatQuestSlotWrite(BEAT_QUEST_SLOT_REPLAYS, next) ? next : prev;
-});
+  return await beatQuestSlotWrite(BEAT_QUEST_SLOT_REPLAYS, next, owner) ? next : prev;
+}));

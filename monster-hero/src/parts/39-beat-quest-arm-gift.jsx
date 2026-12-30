@@ -43,10 +43,10 @@ const beatQuestArmGiftTake = (no, when) => BEAT_QUEST_STORE.update((s) => beatQu
 //   now … 今勝った話。勝った後に渡す武器が入ったら、終わりのお話の頭に場面を足す(beatQuestLiveStoryOf)
 const beatQuestArmGiftFresh = new Set();
 const beatQuestArmGiftLate = async (story, now = 0) => {
-  const cleared = (story && story.cleared) || []; if (!cleared.length) return false;
+  const store=BEAT_QUEST_STORE; const cleared = (story && story.cleared) || []; if (!cleared.length) return false;
   const due = now ? beatQuestArmGiftLeft(BEAT_QUEST_STORE.get().arms, now, 'after') : []; beatQuestArmGiftFresh.clear();
   const ok = await BEAT_QUEST_STORE.update((s) => (s.battle && !s.battle.over ? null : beatQuestArmGiftGive(s, cleared.flatMap((no) => beatQuestArmGiftLeft(s.arms, no).map((g) => [no, g])), beatQuestArmReach(story))));
-  if (ok && due.length && !beatQuestArmGiftLeft(BEAT_QUEST_STORE.get().arms, now, 'after').length) beatQuestArmGiftFresh.add(now);
+  if (ok && store===BEAT_QUEST_STORE && due.length && !beatQuestArmGiftLeft(BEAT_QUEST_STORE.get().arms, now, 'after').length) beatQuestArmGiftFresh.add(now);
   return ok;
 };
 // 次の敵が山場で、まだ受け取っていない武器がある時だけ、その話の番号
@@ -80,11 +80,12 @@ const beatQuestGiftWear = (no) => {
 let beatQuestRunGoBusy = false;
 const beatQuestRunGo = () => {
   if (beatQuestRunGoBusy) return; // お話や、武器を装備する窓が済むまで、次の戦いへ進めない
+  const store=BEAT_QUEST_STORE, here=()=>store===BEAT_QUEST_STORE && (typeof beatQuestSlotJob==='undefined' || !beatQuestSlotJob || beatQuestSlotJob.ready);
   const x = beatQuestRunScene(BEAT_QUEST_STORE.get()); if (!x) { void beatQuestRunAdvance(); return; }
   // お話の写し(切り替えの演出が閉じるまで持つ)は、武器を装備する窓が出る時は、窓が閉じてから。先に置くと、写しが窓の後ろに残る
   beatQuestRunGoBusy = true;
   if (typeof beatQuestEncounterWarm === 'function') beatQuestEncounterWarm(beatQuestCutNextFoe(BEAT_QUEST_STORE.get().battle));
-  beatQuestPlayStory(x.id, () => { const wear = !!x.no && beatQuestGiftWearOn(x.no); const restore = beatQuestCutHold(wear,true); beatQuestSceneSeen.add(x.key); void (x.no ? beatQuestGiftWear(x.no).then((done) => done || beatQuestArmGiftTake(x.no, 'before')).catch(() => false) : Promise.resolve()).then(() => { if (wear && restore) restore(); return beatQuestRunAdvance(); }).finally(() => { beatQuestRunGoBusy = false; }); });
+  beatQuestPlayStory(x.id, () => { const wear = !!x.no && beatQuestGiftWearOn(x.no); const restore = beatQuestCutHold(wear,true); beatQuestSceneSeen.add(x.key); void (x.no ? beatQuestGiftWear(x.no).then((done) => done || here() && beatQuestArmGiftTake(x.no, 'before')).catch(() => false) : Promise.resolve()).then(() => { if (!here()) return; if (wear && restore) restore(); return beatQuestRunAdvance(); }).finally(() => { if (here()) beatQuestRunGoBusy = false; }); });
 };
 
 // 台詞は data/assistants.js の BEAT_QUEST_ARM_GIFT_LINES(お話の台本の置き場)
