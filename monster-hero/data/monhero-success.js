@@ -2818,11 +2818,10 @@
 
     // ---- 合体(PLAN.md §3「合体」・段取りの回3・2026-11-12 開発部) ----
     // 保存枠の「育て終えた子」2体から、未育成の子を1体つくる。ここは計算だけ(保存・画面はゲーム本体の部品)。
-    //   種類: 子の主血統 = 主の親の主血統・子の副血統 = もう一方の親の主血統か副血統(くじ)。その組み合わせのモンスターがいればその種類、
-    //         いなければ主の親の種類。血統の正本は data/lineages.js の MONSTER_LINEAGE_MAP(deps.lineage で受け取る・読むだけ)
+    //   種類: 主の親の主血統×副の親の主/副血統に合う非レアと、親自身を合わせる。種族は本人が選ぶ。
     //   6能力: 生まれた種類の初期値 + 上乗せ(助手マスモンの合体と同じ MASMON_CALC.fuseBonus。2体の平均を元に・そろいで効く・上限なし)
     //   技: 親の技のうち生まれた種類でも覚えられる技を2つまで(熟練は0から・mast は techs と同じ順の配列。保存枠の形は回3 56-monhero-success-r3-store.jsx) / 型: 生まれた種類の決まった型(2026-11-14) / 世代: 親の大きい方 + 1
-    //   くじは2体の id から作る決まった乱数なので、見通しと本番が同じになる(押し直しても変わらない)
+    //   子の id は親2体だけで決まる。候補を変えても二重には生まれない。
     const LINEAGE = (deps && deps.lineage) || {};
     const FUSE = Object.freeze({ techs: 2, typeChange: 0, genMax: 999 }); // typeChange は使わない(型は種類で決まる・2026-11-14)
     const lineOf = (sp) => { const x = LINEAGE[sp]; return x && typeof x.main === 'string' ? { main: x.main, sub: typeof x.sub === 'string' ? x.sub : x.main } : null; };
@@ -2830,30 +2829,27 @@
     const boxSt = (m) => normStats(m && m.st, m && m.species);
     const fuseOk = (a, b) => {
       if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return '2体を選んでください';
-      if (!a.id || a.id === b.id) return '同じモンスターどうしでは合体できません';
+      if (!a.id || !b.id || a.id === b.id) return '同じモンスターどうしでは合体できません';
       if (!speciesList.includes(a.species) || !speciesList.includes(b.species)) return 'このモンスターは合体に使えません';
       if (a.raised !== true || b.raised !== true) return '育て終えたモンスターどうしだけ合体できます';
       return true;
     };
-    // 子の種類の候補(くじの前): [{ species, sub, chance }]。同じ血統の組に複数の種類がいれば、主の親と同じ種類を先にし、なければ名前順の先頭
+    // 血統の区分が分からない子は、別種の親から新しく出さない。
+    const lineageDefs = (deps && deps.lineageDefs) || {};
     const fuseKinds = (mainSp, matSp) => {
-      const lm = lineOf(mainSp); const lt = lineOf(matSp);
-      if (!lm || !lt) return [{ species: mainSp, sub: null, chance: 1 }];
-      const subs = [lt.main, lt.sub].filter((v, i, a) => a.indexOf(v) === i);
-      const pick = (sub) => {
-        // 未所持の限定種を、別種の親どうしから新たに出さない（円盤石の入手経路は不変）。
-        const pool = mainSp === 'Floriel' || matSp === 'Floriel' ? speciesList : cpuSpecies;
-        const hit = pool.filter(sp => { const l = lineOf(sp); return l && l.main === lm.main && l.sub === sub; }).sort();
-        return hit.includes(mainSp) ? mainSp : (hit[0] || mainSp);
-      };
-      return subs.map(sub => ({ species: pick(sub), sub, chance: 1 / subs.length }));
+      if (!speciesList.includes(mainSp) || !speciesList.includes(matSp)) return [];
+      const lm = lineOf(mainSp), lt = lineOf(matSp);
+      const hits = lm && lt ? cpuSpecies.filter(sp => {
+        const l = lineOf(sp);
+        return l && l.main === lm.main && (l.sub === lt.main || l.sub === lt.sub)
+          && [l.main, l.sub].every(k => lineageDefs[k] && !lineageDefs[k].rare);
+      }) : [];
+      return [...new Set([...hits, mainSp, matSp])].map(species => ({ species }));
     };
-    const fusePlan = (a, b) => {
+    const fusePlan = (a, b, species) => {
       const okv = fuseOk(a, b); if (okv !== true) return { ok: false, why: okv };
-      const r = rngOf('fuse', a.id, b.id);
       const kinds = fuseKinds(a.species, b.species);
-      const kind = kinds[Math.min(kinds.length - 1, Math.floor(r() * kinds.length))];
-      const species = kind.species;
+      if (!kinds.some(k => k.species === species)) return { ok: false, why: '生まれるモンスターを候補から選んでください' };
       const base = initStats(species);
       const sa = boxSt(a); const sb = boxSt(b); const st = {}; const add = {};
       KEYS.forEach(k => { add[k] = C.fuseBonus(sa[k], sb[k]); st[k] = clamp(base[k] + add[k], 1, STAT_MAX); });
@@ -2865,7 +2861,7 @@
       const gen = clamp(Math.max(Math.round(num(a.gen, 1)), Math.round(num(b.gen, 1)), 1) + 1, 2, FUSE.genMax);
       const parentOf = (m) => ({ id: String(m.id), species: m.species, nick: typeof m.nick === 'string' ? m.nick.slice(0, 16) : '', rank: typeof m.rank === 'string' ? m.rank : null, gen: Math.max(1, Math.round(num(m.gen, 1))) });
       return {
-        ok: true, kinds, sub: kind.sub, base, add,
+        ok: true, kinds, base, add,
         typeChanged: changed, // 主の親と型が違う(表示用)
         parentInfo: [parentOf(a), parentOf(b)],
         child: { id: fuseId(a.id, b.id), species, nick: species === a.species && typeof a.nick === 'string' ? a.nick.slice(0, 16) : '', gen, st, techs, mast: techs.map(() => 0), gt, lv: 1, raised: false, parents: [String(a.id), String(b.id)], ...(aptInherit(a, b).some(n => n > 0) ? { aptBase: aptInherit(a, b) } : {}) },

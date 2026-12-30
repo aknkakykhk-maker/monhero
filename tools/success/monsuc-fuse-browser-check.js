@@ -61,7 +61,7 @@ const layoutNg = (page, sel) => page.evaluate((sel) => {
         ], memory: [] };
         window.__saveBox = async (next) => { window.__box = next; return true; };
         const el = document.createElement('div'); el.id = 'monsuc-fuse-check'; document.body.appendChild(el);
-        const Host = () => { const [, tick] = React.useState(0); return React.createElement(MonsucFuseSheet, { box: window.__box, saveBox: async (n) => { const r = await window.__saveBox(n); tick(x => x + 1); return r; }, locked: ['m3'], lockWhy: { m3: '育成中の編成に入っています' }, onClose: () => {} }); };
+        const Host = () => { const [, tick] = React.useState(0); return React.createElement(MonsucFuseSheet, { box: window.__box, readBox: () => window.__box, saveBox: async (n) => { const r = await window.__saveBox(n); tick(x => x + 1); return r; }, locked: ['m3'], lockWhy: { m3: '育成中の編成に入っています' }, onClose: () => {} }); };
         ReactDOM.createRoot(el).render(React.createElement(Host));
         return {};
       });
@@ -75,6 +75,10 @@ const layoutNg = (page, sel) => page.evaluate((sel) => {
       if (SHOTS) await page.screenshot({ path: path.join(shotDir, `fuse-1-main-${v.id}.png`) });
       await page.click('[data-monsuc-fuse-pick="m1"]');
       await page.click('[data-monsuc-fuse-pick="m2"]');
+      const opt = page.locator('[data-monsuc-fuse-choice]');
+      check(T+'3種の候補をすべて表示', (await opt.count()) === 3);
+      check(T+'未選択で合体しない', await page.locator('[data-monsuc-fuse-go]').isDisabled() && !await page.locator('[data-monsuc-fuse-plan]').count());
+      await page.click('[data-monsuc-fuse-choice="Yaobikuni"]');
       await page.locator('[data-monsuc-fuse-plan]').waitFor({ timeout: 5000 }).catch(() => {});
       const child = await page.getAttribute('[data-monsuc-fuse-child]', 'data-monsuc-fuse-child').catch(() => null);
       check(`${T}見通し: ウンディーネ + モッチー → ヤオビクニ`, child === 'Yaobikuni', String(child));

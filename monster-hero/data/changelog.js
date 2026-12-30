@@ -77,6 +77,11 @@ const CHANGELOG = [
     ],
   },
   {
+    date: '2026-12-30 11:40', type:'update', group:'success', status:'new', releaseFlag:'monheroSuccess', helpId:'success-end',
+    title: '合体で生まれるモンスターを選べるようになりました',
+    items: ['主の親と副の親を選ぶと、生まれる候補が並びます。候補を押すと、初めの能力や受け継ぐ技を見比べられます。レアは親と同じ種類だけが生まれます。', 'モンスター一覧は標準の大きさのまま、表示数から1行3〜6体に変更できます。8文字の名前も1行で表示します。'],
+  },
+  {
     date: '2026-12-30 10:45', type:'update', group:'other', status:'new',
     title:'クリスマス特別編の挿入歌',
     items:['第11話の挿入歌を、聞こえやすい大きさにしました。'],
