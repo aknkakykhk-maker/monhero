@@ -82,8 +82,8 @@ function MsxMmGrid({ mons, onPick, isOn, lockOf, label, attrs, fav, mark }) {
           {on ? <i className="mmg-ck" aria-hidden="true">✓</i> : null}
           {lock ? <i className="mmg-lk">{lock}</i> : null}
           {mark && mark(m) ? <i className="mmg-as">{mark(m)}</i> : null}
-          {lb === 'namepw' ? <span className="mmg-tx" data-msx-mm-tx data-ellipsis-ok><span className="mmg-nm2" style={{ fontSize: `max(9.5px, min(11.5px, 96cqw / ${Math.max(1, [...msxMmName(m)].length)}))` }}>{msxMmName(m)}</span><span className="mmg-sp" style={{ fontSize: `max(9px, min(10px, 96cqw / ${Math.max(1, [...msxMonName(m.species)].length)}))` }}>{msxMonName(m.species)}</span><span className="mmg-pw">{m.raised === false ? '—' : msxFmt(msxMmPow(m))}</span></span>
-            : lb === 'name' ? <><span className="mmg-nm2" style={{ fontSize: `max(9px, min(12px, 94cqw / ${Math.max(1, [...String(msxMmLabelOf(m, lb))].length)}))` }}>{msxMmLabelOf(m, lb)}</span>{m.nick && m.nick !== msxMonName(m.species) ? <span className="mmg-sp">{msxMonName(m.species)}</span> : null}</> : <span className="mmg-lb">{msxMmLabelOf(m, lb)}</span>}
+          {lb === 'namepw' ? <span className="mmg-tx" data-msx-mm-tx><span className="mmg-nm2" style={{ fontSize: `max(9.5px, min(11.5px, 96cqw / ${Math.max(1, [...msxMmName(m)].length)}))` }}>{msxMmName(m)}</span><span className="mmg-sp" style={{ fontSize: `max(9px, min(10px, 96cqw / ${Math.max(1, [...msxMonName(m.species)].length)}))` }}>{msxMonName(m.species)}</span><span className="mmg-pw">{m.raised === false ? '—' : msxFmt(msxMmPow(m))}</span></span>
+            : lb === 'name' ? <><span className="mmg-nm2" style={{ fontSize: `max(9px, min(12px, 94cqw / ${Math.max(1, [...String(msxMmLabelOf(m, lb))].length)}))` }}>{msxMmLabelOf(m, lb)}</span>{m.nick && m.nick !== msxMonName(m.species) ? <span className="mmg-sp">{msxMonName(m.species)}</span> : null}</> : <span className={lb === 'species' ? 'mmg-lb mmg-species' : 'mmg-lb'}>{msxMmLabelOf(m, lb)}</span>}
         </button>);
     })}
   </div>);
@@ -111,12 +111,13 @@ const MSX_MM_GRID_CSS = `
 .mmg .mm-art{display:block;position:relative;width:100%;height:100%}
 .mmg .mmg-fc img{width:100%!important;height:100%!important;object-fit:contain}
 
-/* 名前+総合力の札(r1205-006 追記1 社長「統一感ない」): どのモンスターも 名前・種族・総合力 の3行を1行ずつ・同じ高さ。長い名前は省略。Lv は絵の左下、ランクは右上(未育成にも札を出す) */
-.mmg .mmg-tx{display:flex;flex-direction:column;align-items:center;width:100%;min-width:0;height:42px;gap:1px}
-.mmg .mmg-tx>span{display:block;width:100%;height:13px;line-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0;letter-spacing:0}
-.mmg .mmg-tx .mmg-nm2{height:15px;line-height:15px;font-size:11.5px}
-.mmg .mmg-tx .mmg-sp{font-size:10px}
-.mmg .mmg-tx .mmg-pw{font-size:11px;color:#fde68a;font-variant-numeric:tabular-nums}
+/* 名前+総合力の札(r1205-006 追記1 社長「統一感ない」): どのモンスターも 名前・種族・総合力を縦にそろえる。狭い札は名前と種族を2行にし、8文字を切らない。Lv は絵の左下、ランクは右上(未育成にも札を出す) */
+/* 5列を維持したまま、横が足りない札の名前だけを折る。総合力は下に独立した行。 */
+.mmg .mmg-tx{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(15px,auto) minmax(13px,auto) auto;align-items:start;width:100%;min-width:0;gap:1px}
+.mmg .mmg-nm2,.mmg .mmg-sp,.mmg .mmg-species,.mmg .mmg-tx>span{box-sizing:border-box;max-width:100%;min-width:0;white-space:normal;overflow:visible;overflow-wrap:anywhere;text-overflow:clip;line-height:1.25;margin:0;text-align:center}
+.mmg .mmg-species{padding-inline:2px}
+.mmg .mmg-tx .mmg-pw{font-size:11px;color:#fde68a;font-variant-numeric:tabular-nums;white-space:nowrap}
+@container (max-width:80px){.mmg .mmg-tx{grid-template-rows:minmax(2.45em,auto) minmax(2.35em,auto) auto;font-size:10.5px}}
 .mmg .mmg-gd.no{background:#475569;border-color:#94a3b8;color:#e2e8f0}
 .mmg .mmg-lv{position:absolute;left:-2px;top:calc(100cqw - 17px);font-style:normal;font-size:10px;font-weight:900;color:#fff;background:#0f0d24e6;border:1.5px solid #fde047;border-radius:8px;padding:0 4px;line-height:14px;white-space:nowrap}
 .mmg .mmg-lg b{color:#fde68a}
@@ -234,6 +235,9 @@ html[data-mh-refresh] .msx:has(.mg):not([data-msx-wood]) .v-hd{height:44px;paddi
 .msx.s320 .mg-mon .nm{padding:0 4px 0 2px;height:18px}.msx.s320 .mg-mon .nm b{font-size:10px;line-height:18px}.msx.s320 .mg-mon .nm em{font-size:10px;min-width:14px;height:14px;line-height:14px}
 .msx.s320 .mg-mon .nm.lg{padding:0 4px}.msx.s320 .mg-mon .nm.lg em{position:absolute;left:-2px;top:-11px}
 .msx.s320 .mg-field[data-n="1"]{--ms:140px}.msx.s320 .mg-field[data-n="2"]{--ms:112px}.msx.s320 .mg-0 .mg-aid{height:190px}
+/* 牧場・思い出でも、実際に付けた名前を横幅だけを理由に省略しない。 */
+.msx .mg-mon .nm,.msx.s320 .mg-mon .nm{height:auto;min-height:18px}
+.msx .mg-mon .nm b,.msx.s320 .mg-mon .nm b,.msx .mg-memo small{min-width:0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.2;text-align:center}
 /* 横(パソコンだけに出る。スマホの横は「縦向きにしてね」): 左に牧場・右に札。マスモンは1列 */
 .msx.land .v-body:has(>.mg){display:block;overflow:hidden}
 .msx.land .mg{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:10px;height:100%;padding-bottom:8px;box-sizing:border-box;--ms:92px;--mb:92px;--talk:126px;--bg:-143px}
@@ -376,7 +380,7 @@ function MsxR3Box({ onClose, fromMb = false }) {
     if (lendId) lockWhy[lendId] = 'フレンドに貸し出し中です';
     if (runFrom) lockWhy[runFrom] = 'いま育成中です';
     fuseEl = (<>
-      <MonsucFuseSheet box={box} locked={locked} lockWhy={lockWhy} readBox={msxR3ReadBox} onName={async (id, nick, cols) => { const r = await msxR3EditMon(id, nick, cols); if (r && r.ok && r.box) setBox(r.box); return r; }} keepNote={(() => { const have = assist ? assist.mons.length : 0; const room = Math.max(0, MSX_ASSIST_CAP - have); if (room >= 2) return `メモリアルモンスターとして残ります(${have + 2}/${MSX_ASSIST_CAP})。\u200b育成には使えず、\u200b編成にだけ入れられます`; if (room <= 0) return `メモリアルモンスターがいっぱいなので、\u200bメモリアルモンスターには残りません(思い出に名前・ランク・代だけ残ります)`; return `片方だけ、\u200bメモリアルモンスターとして残ります。\u200bもう一方はメモリアルモンスターがいっぱいなので残りません`; })()}
+      <MonsucFuseSheet box={box} locked={locked} lockWhy={lockWhy} readBox={msxR3ReadBox} onRefresh={setBox} onName={async (id, nick, cols) => { const r = await msxR3EditMon(id, nick, cols); if (r && r.ok && r.box) setBox(r.box); return r; }} keepNote={(() => { const have = assist ? assist.mons.length : 0; const room = Math.max(0, MSX_ASSIST_CAP - have); if (room >= 2) return `メモリアルモンスターとして残ります(${have + 2}/${MSX_ASSIST_CAP})。\u200b育成には使えず、\u200b編成にだけ入れられます`; if (room <= 0) return `メモリアルモンスターがいっぱいなので、\u200bメモリアルモンスターには残りません(思い出に名前・ランク・代だけ残ります)`; return `片方だけ、\u200bメモリアルモンスターとして残ります。\u200bもう一方はメモリアルモンスターがいっぱいなので残りません`; })()}
         keptOf={() => (fuseKept.current)}
         onSave={async (n) => { let old = null; try { old = await msxR3ReadBox(); } catch (e) { old = null; } const r = await storeSet(MSX_KEYS.box, n); if (r === true && old && n && Array.isArray(n.mons)) { try { const left = old.mons.filter((m) => !n.mons.some((x) => x.id === m.id)); const k = await msxAssistKeep(left, 'fuse'); fuseKept.current = k ? k.kept : 0; if (k && k.assist) setAssist(k.assist); } catch (e) {} } return r; }} onDone={() => { msxR3ReadBox().then(setBox); }} onClose={() => { setPage('gate'); msxR3ReadBox().then(setBox); }}/>
     </>);

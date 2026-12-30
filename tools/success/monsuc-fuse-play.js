@@ -25,6 +25,7 @@ const OUT = process.env.OUT || path.join(P.ROOT, 'docs', 'progress', 'monsuc-soa
   const pick = async (n) => page.evaluate((n) => { const b = [...document.querySelectorAll('[data-monsuc-fuse-pick]')].filter((x) => !x.disabled)[n]; if (b) b.click(); return !!b; }, n);
   console.log('pick1', await pick(0)); await page.waitForTimeout(500); await dump('fuse2');
   console.log('pick2', await pick(1)); await page.waitForTimeout(700); await dump('fuse3');
+  await page.locator('[data-monsuc-fuse-choice]').first().click();
   console.log('go', await page.evaluate(() => { const b = document.querySelector('[data-monsuc-fuse-go]'); if (b) b.click(); return !!b; })); await page.waitForTimeout(1200);
   console.log('go2', await page.evaluate(() => { const b = document.querySelector('[data-monsuc-fuse-go]:not([disabled])'); if (b) b.click(); return !!b; })); await page.waitForTimeout(2500); await dump('fuse4');
   await page.fill('[data-monsuc-fuse-nameinput]', 'テスト子').catch((e) => console.log('fill NG', String(e).slice(0, 80)));

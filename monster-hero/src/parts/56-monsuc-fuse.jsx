@@ -26,7 +26,7 @@ const monsucFuseCore = () => {
     monsucFuseCoreCache = core.create({ calc: MASMON_CALC, apt: typeof AMG_APT !== 'undefined' ? AMG_APT : {}, init: typeof AMG_INIT !== 'undefined' ? AMG_INIT : {},
       atkNames: typeof HERO_ATK_NAMES !== 'undefined' ? HERO_ATK_NAMES : null, // 受け継ぎの技表も育成と同じ18枠
       techs: typeof ASSISTANT_MASMON_TECHS !== 'undefined' ? ASSISTANT_MASMON_TECHS : null, monsters: typeof ALL_PLAYER_MONSTERS !== 'undefined' ? ALL_PLAYER_MONSTERS : {},
-      lineage: typeof MONSTER_LINEAGE_MAP !== 'undefined' ? MONSTER_LINEAGE_MAP : {}, types: typeof MONSTER_TYPE_OF !== 'undefined' ? MONSTER_TYPE_OF : {},
+      lineageDefs: typeof MONSTER_LINEAGES !== 'undefined' ? MONSTER_LINEAGES : {}, lineage: typeof MONSTER_LINEAGE_MAP !== 'undefined' ? MONSTER_LINEAGE_MAP : {}, types: typeof MONSTER_TYPE_OF !== 'undefined' ? MONSTER_TYPE_OF : {},
       assist: typeof globalThis !== 'undefined' ? globalThis.MONHERO_SUCCESS_ASSIST || null : null }); // 第2版の表(読まれていなければ第1版。持ち物の段は削らない)
   } catch (_) { monsucFuseCoreCache = null; }
   return monsucFuseCoreCache;
@@ -62,7 +62,7 @@ const monsucFuseApply = (box, plan, at) => {
 };
 let monsucFuseBusy = false;
 // 合体する: true / 断る理由の文字列。log と storeGet/storeSet は検査で差し替えられるよう引数でも受ける
-const monsucFuse = async ({ box, saveBox: saveBox0, onSave, readBox, mainId, matId, locked, suc, at, io }) => {
+const monsucFuse = async ({ box, saveBox: saveBox0, onSave, readBox, mainId, matId, selected, locked, suc, at, io, onChanged }) => {
   const SUC = suc || monsucFuseCore();
   const saveBox = typeof saveBox0 === 'function' ? saveBox0 : onSave;
   if (!SUC || typeof saveBox !== 'function') return 'まだ使えません';
@@ -71,26 +71,32 @@ const monsucFuse = async ({ box, saveBox: saveBox0, onSave, readBox, mainId, mat
   if (lock.has(mainId) || lock.has(matId)) return '育成中の編成・貸し出し中・育成中のモンスターは合体に使えません';
   const mons = monsucBoxMons(box);
   const main = mons.find(m => m.id === mainId); const mat = mons.find(m => m.id === matId);
-  const plan = SUC.fusePlan(main, mat);
-  if (!plan.ok) return plan.why;
-  if (mons.some(m => m.id === plan.child.id)) return 'この2体はもう合体しています';
+  const preview = SUC.fusePlan(main, mat, selected);
+  if (!preview.ok) return preview.why;
+  if (mons.some(m => m.id === preview.child.id)) return 'この2体はもう合体しています';
   const get = (io && io.get) || (typeof storeGet === 'function' ? storeGet : null);
   const set = (io && io.set) || (typeof storeSet === 'function' ? storeSet : null);
   if (!get || !set) return 'まだ使えません';
   monsucFuseBusy = true;
   try {
     const day = at || (() => { try { const d = new Date(Date.now() + 9 * 3600 * 1000); return d.toISOString().slice(0, 16).replace('T', ' '); } catch (_) { return ''; } })();
-    // 書く直前に箱を読み直す(読めなければ開いたときの箱)。親2体がもういない・子がもういる → 何もしない
-    let cur = box;
-    if (typeof readBox === 'function') { try { const r = await readBox(); if (r && typeof r === 'object' && Array.isArray(r.mons)) cur = r; } catch (_) {} }
+    // 保存する親は最新の箱で確かめる。画面を開いた時点の箱で代用しない。
+    let cur = null;
+    try { if (typeof readBox === 'function') cur = await readBox(); } catch (_) {}
+    if (!cur || !Array.isArray(cur.mons)) return 'ボックスを読み直せませんでした。合体していません';
     const fresh = monsucBoxMons(cur);
-    if (fresh.some(m => m.id === plan.child.id)) return 'この2体はもう合体しています';
-    if (![mainId, matId].every(id => fresh.some(m => m.id === id))) return 'マスモンボックスが変わりました。選び直してください';
+    if (fresh.some(m => m.id === preview.child.id)) return 'この2体はもう合体しています';
+    const freshA = fresh.find(m => m.id === mainId), freshB = fresh.find(m => m.id === matId);
+    const plan = SUC.fusePlan(freshA, freshB, selected);
+    if (!plan.ok || JSON.stringify([main, mat]) !== JSON.stringify([freshA, freshB])) {
+      if (typeof onChanged === 'function') onChanged(cur);
+      return '親が変わりました。2体を選び直してください';
+    }
     const next = monsucFuseApply(cur, plan, day);
     if (!next) return 'この2体はもう合体しています';
-    let raw = null; try { raw = await get(MONSUC_FUSE_KEY, null, false); } catch (_) {}
+    let raw; try { raw = await get(MONSUC_FUSE_KEY, null, false); } catch (_) { return '合体の記録を読み直せませんでした。合体していません'; }
     const fs = normalizeMonsucFuse(raw);
-    const rec = { at: day, child: plan.child.id, species: plan.child.species, parents: [main, mat].map(m => JSON.parse(JSON.stringify(m))) };
+    const rec = { at: day, child: plan.child.id, species: plan.child.species, parents: [freshA, freshB].map(m => JSON.parse(JSON.stringify(m))) };
     let logged = false; try { logged = await set(MONSUC_FUSE_KEY, { ...fs, seq: fs.seq + 1, log: [...fs.log, rec].slice(-MONSUC_FUSE_LOG) }, false); } catch (_) { logged = false; }
     if (logged !== true) return '保存できませんでした。2体ともそのままです';
     let saved = false; try { saved = await saveBox(next); } catch (_) { saved = false; }
@@ -110,11 +116,27 @@ const MONSUC_FUSE_SLOT_CSS = `
 [data-monsuc-fuse] .mfz-d{font-size:11px;font-weight:800;color:#cbd5e1;text-align:center;line-height:1.3}
 [data-monsuc-fuse] .mfz-x{align-self:center;font-size:22px;font-weight:900;color:#f0abfc;margin-top:18px}
 [data-monsuc-fuse] .mfz-sm .mfz-slot{width:min(24vw,92px)}[data-monsuc-fuse] .mfz-sm .mfz-x{margin-top:12px}
+[data-monsuc-fuse] .mfz-slot .mcd-strip{visibility:hidden}
+[data-monsuc-fuse] .mfz-fullname,[data-monsuc-fuse] .mfz-choice b{width:100%;min-width:0;word-break:normal;overflow-wrap:anywhere;white-space:normal;text-align:center;font-size:12px;line-height:1.2}
+[data-monsuc-fuse] .mcd-grid.s{grid-template-columns:repeat(auto-fit,minmax(min(78px,100%),1fr))}
+[data-monsuc-fuse] .mcd-grid .mcd-nms,[data-monsuc-fuse] .mcd-grid .mcd-nmt{white-space:normal;overflow:visible;overflow-wrap:anywhere;transform:none!important;max-width:100%}
+[data-monsuc-fuse] .mfz-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(82px,100%),1fr));gap:5px;margin:5px 0}
+[data-monsuc-fuse] .mfz-choice{position:relative;min-width:0;min-height:76px;display:flex;align-items:center;flex-direction:column;justify-content:center;padding:4px;border:2px solid #666477;border-radius:10px;color:#f4f0fb;background:transparent}
+[data-monsuc-fuse] .mfz-choice[aria-pressed=true]{border-color:#efc477}
+[data-monsuc-fuse] .mfz-choice-img{display:block;width:44px;height:40px}
+[data-monsuc-fuse] .mfz-choice-img img{width:100%;height:100%;object-fit:contain}
+[data-monsuc-fuse] .mfz-choice small{font-size:10.5px;color:#cbd5e1}
+[data-monsuc-fuse] .mfz-choice i{position:absolute;right:4px;top:2px;font-size:13px;font-weight:900;color:#ffd58d}
+[data-monsuc-fuse] [data-monsuc-fuse-go]{white-space:normal;overflow-wrap:anywhere;min-width:0;line-height:1.2}
 @media (max-height:520px){[data-monsuc-fuse] .mfz-slot{width:88px}[data-monsuc-fuse] .mfz-d{display:none}}
 `;
-function MonsucFuseSheet({ box, saveBox, onSave, readBox, locked = [], lockWhy = null, onDone, onClose, suc = null, keepNote = '', keptOf = null, onName = null }) {
+function MonsucFuseSheet({ box, saveBox, onSave, readBox, locked = [], lockWhy = null, onDone, onClose, suc = null, keepNote = '', keptOf = null, onName = null, onRefresh = null }) {
   const SUC = suc || monsucFuseCore();
   const [mainId, setMain] = React.useState(null); const [matId, setMat] = React.useState(null); const [sure, setSure] = React.useState(0);
+  const [picked, setPicked] = React.useState(null);
+  const confirmTimer = React.useRef(null);
+  const clearPick = () => { clearTimeout(confirmTimer.current); setPicked(null); setSure(0); setReady(true); setErr(''); };
+  React.useEffect(() => () => clearTimeout(confirmTimer.current), []);
   const [nm, setNm] = React.useState(''); const [nmErr, setNmErr] = React.useState(''); const [named, setNamed] = React.useState(null); // 生まれた子の名前(合体したその場で決める・2026-11-14 社長 r1114-126)
   const [show, setShow] = React.useState(null); // 合体の演出(確定のあと・終わると結果の札)
   const [err, setErr] = React.useState(''); const [done, setDone] = React.useState(null); const [ready, setReady] = React.useState(true); const [busy, setBusy] = React.useState(false);
@@ -137,7 +159,12 @@ function MonsucFuseSheet({ box, saveBox, onSave, readBox, locked = [], lockWhy =
   const usableF = fq.trim() && typeof msxMatchQ === 'function' ? usable.filter(m => msxMatchQ(fq, monsucFuseNick(m), monsucFuseSpName(m.species))) : usable;
   const usableS = typeof msxMmSorted === 'function' ? msxMmSorted(usableF, fsort) : usableF; // 並び替えはボックス一覧と同じ処理(写しだけ。元の並び・保存データは変えない)
   const main = mons.find(m => m.id === mainId) || null; const mat = mons.find(m => m.id === matId) || null;
-  const plan = SUC && main && mat ? SUC.fusePlan(main, mat) : null;
+  const eligible = !!(SUC && main && mat && SUC.fuseOk(main, mat) === true);
+  const kinds = eligible ? SUC.fuseKinds(main.species, mat.species) : [];
+  const selected = kinds.length === 1 ? kinds[0].species : (picked && picked.a === mainId && picked.b === matId && kinds.some(k => k.species === picked.sp) ? picked.sp : null);
+  const plan = selected ? SUC.fusePlan(main, mat, selected) : null;
+  const choose = (sp) => { clearPick(); setPicked({ a: mainId, b: matId, sp }); };
+  const growName = (gt) => typeof MASMON_CALC !== 'undefined' && MASMON_CALC.typeOf ? MASMON_CALC.typeOf(gt).name : '';
   const fzChild = msxKit() && plan && plan.ok && plan.child ? plan.child.species : ''; // 新しい合体の演出の用意(56-monsuc-fusefx.jsx)。2体を選んだ時に先に作り、画面を閉じたら手放す
   React.useEffect(() => { if (fzChild) msxFzPrepare(fzChild); }, [fzChild]);
   React.useEffect(() => () => msxFzDrop(), []);
@@ -148,7 +175,8 @@ function MonsucFuseSheet({ box, saveBox, onSave, readBox, locked = [], lockWhy =
   const slot = (k, lb, m, d) => (
     <div className={`mfz-slot${(k === 'main' ? !main : main && !mat) ? ' now' : ''}`} key={k}>
       <b className="mfz-lb">{lb}</b>
-      {typeof MonsucMonCard === 'function' ? <MonsucMonCard size="m" m={m ? cardM(m) : null} empty="?" onClick={m ? () => { if (k === 'main') { setMain(null); setMat(null); } else setMat(null); setSure(0); setErr(''); } : null} attrs={{ 'data-monsuc-fuse-slot': k, 'aria-label': m ? `${lb}を選び直す` : `${lb}(まだ選んでいません)` }}/> : null}
+      {typeof MonsucMonCard === 'function' ? <MonsucMonCard size="m" m={m ? cardM(m) : null} empty="?" onClick={m && !busy ? () => { clearPick(); if (k === 'main') { setMain(null); setMat(null); } else setMat(null); setSure(0); setErr(''); } : null} attrs={{ 'data-monsuc-fuse-slot': k, 'aria-label': m ? `${lb}を選び直す` : `${lb}(まだ選んでいません)` }}/> : null}
+      {m ? <strong className="mfz-fullname">{monsucFuseNick(m)}</strong> : null}
       <small className="mfz-d">{m ? '押すと選び直す' : d}</small>
     </div>);
   const slots = (
@@ -165,8 +193,8 @@ function MonsucFuseSheet({ box, saveBox, onSave, readBox, locked = [], lockWhy =
       <p className="mt-1">合体には、育成を最後まで終えたマスモンが2体いります。{lockedRaised.length ? '育成中の編成に入っている・貸し出し中・育成中のモンスターは使えません(下の🔒)。' : ''}</p>
       <p className="mt-2 text-[12.5px] font-black text-fuchsia-200">合体のしかた</p>
       <p className="mt-0.5">① 主の親を選ぶ(生まれるモンスターの種類と主血統)</p>
-      <p>② 副の親を選ぶ(副血統)</p>
-      <p>③ 生まれるモンスターの見通しを見て「合体する」</p>
+      <p>② 副の親を選ぶ</p>
+      <p>③ 候補から生まれるモンスターを選んで「合体する」</p>
       <p className="mt-1 text-slate-300">2体はマスモンボックスからいなくなり、まだ育てていない新しいマスモンが1体生まれます</p>
     </div>);
   const names = SUC ? SUC.STAT_NAMES : {};
@@ -180,9 +208,9 @@ function MonsucFuseSheet({ box, saveBox, onSave, readBox, locked = [], lockWhy =
     </button>);
   const go = async () => {
     if (!ready || busy || !plan || !plan.ok) return;
-    if (sure < 1) { setSure(1); setReady(false); setTimeout(() => setReady(true), 800); return; }
+    if (sure < 1) { setSure(1); setReady(false); confirmTimer.current = setTimeout(() => setReady(true), 800); return; }
     setBusy(true);
-    const r = await monsucFuse({ box, saveBox, onSave, readBox, mainId: main.id, matId: mat.id, locked, suc: SUC });
+    const r = await monsucFuse({ box, saveBox, onSave, readBox, mainId: main.id, matId: mat.id, selected, locked, suc: SUC, onChanged: (fresh) => { clearPick(); setMain(null); setMat(null); if (typeof onRefresh === 'function') onRefresh(fresh); } });
     setBusy(false);
     if (r === true) { setShow({ a: main.species, b: mat.species, child: plan.child.species, name: monsucFuseSpName(plan.child.species) }); setDone({ child: plan.child, lost: [monsucFuseNick(main), monsucFuseNick(mat)] }); setNm(typeof plan.child.nick === 'string' ? plan.child.nick : ''); setNmErr(''); setNamed(null); setErr(''); if (typeof onDone === 'function') onDone(plan.child); }
     else { setErr(r); setSure(0); }
@@ -217,8 +245,9 @@ function MonsucFuseSheet({ box, saveBox, onSave, readBox, locked = [], lockWhy =
         </div>) : !(main && mat) ? (<div style={{ display: 'flex', flexDirection: 'column', minHeight: 0, flex: '1 1 auto', overflowY: 'auto', overscrollBehavior: 'contain' }}>{/* 低い画面では2枠ごと縦に流す(候補の欄が0にならない) */}
           {/* r1120 合体の窓の作り直し(④の型): 上に「主の親・副の親」の2枠、下に候補をカードの格子。いま選ぶ枠を光らせる */}
           {slots}
+          {err && <p role="alert" className="text-[12px] text-rose-200">{err}</p>}
           {usable.length < 2 ? howTo : (<>
-          <p className="mt-1.5 text-[12px] font-bold text-slate-200" style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{!main ? '主の親を選んでください。生まれるモンスターの主血統と種類は、主の親で決まります' : '副の親を選んでください。生まれるモンスターの副血統は、副の親で決まります'}</p>
+          <p className="mt-1.5 text-[12px] font-bold text-slate-200" style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{!main ? '主の親を選んでください。主血統から候補を探します' : '副の親を選んでください。2体の血統と親自身から候補が出ます'}</p>
           {typeof MsxPickTools === 'function' ? <MsxPickTools q={fq} onQ={setFq} sorts={typeof MSX_MM_SORTS !== 'undefined' ? MSX_MM_SORTS : null} sort={fsort} onSort={setFsort} count={cands.length} total={usable.length - (other ? 1 : 0)}/> : null}
           <div style={{ flex: '1 0 auto' }} data-monsuc-fuse-cands>
             {typeof MonsucMonCard === 'function'
@@ -228,33 +257,38 @@ function MonsucFuseSheet({ box, saveBox, onSave, readBox, locked = [], lockWhy =
           </div>
           </>)}
           {lockedEl}
-        </div>) : plan && plan.ok ? (<div style={{ overflowY: 'auto', minHeight: 0, flex: '1 1 auto' }}>
+        </div>) : eligible ? (<div style={{ overflowY: 'auto', minHeight: 0, flex: '1 1 auto' }}>
           <div className="mfz-sm">{slots}</div>
           <p className="mt-1.5 text-[12px] font-black text-slate-200">生まれるモンスターの見通し</p>
-          <div className="mt-1 flex items-center gap-3 rounded-xl border border-amber-300/60 bg-amber-950/40 p-2" data-monsuc-fuse-child={plan.child.species}>
-            {/* 生まれる子は④の型の札(中)で大きく(窓-02: 約24pxのアイコンだけで、生まれる喜びが無かった) */}
-            {typeof MonsucMonCard === 'function' ? <span style={{ width: 'min(30vw,112px)', flex: 'none' }}><MonsucMonCard size="m" m={{ species: plan.child.species, colors: Array.isArray(plan.child.colors) ? plan.child.colors : [] }}/></span> : typeof amgpMonIcon === 'function' ? amgpMonIcon(plan.child.species) : null}
-            <p className="text-[16px] font-black text-amber-100" style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>新しいマスモンが生まれます<small className="block text-[12px] font-bold text-slate-200">{plan.child.gen}代目・まだ育てていないマスモン</small><small className="mt-1 block text-[12px] font-bold text-slate-200">成長の型: {typeof MASMON_CALC !== 'undefined' && MASMON_CALC.typeOf ? MASMON_CALC.typeOf(plan.child.gt).name : ''}</small></p>
+          <p className="mt-1 text-[12px] text-slate-300">{kinds.length === 1 ? 'このモンスターが生まれます' : '生まれるモンスターを1体選んでください'}</p>
+          <div className="mfz-choices" role="group" aria-label="生まれるモンスターの候補">
+            {kinds.map(({ species: sp }) => <button type="button" key={sp} data-monsuc-fuse-choice={sp} aria-pressed={selected === sp} className="mfz-choice" disabled={busy} onClick={() => choose(sp)}>
+              <span className="mfz-choice-img">{typeof MsxMmArt === 'function' ? <MsxMmArt m={{species:sp}} size="100%" thumb lite/> : typeof amgpMonIcon === 'function' ? amgpMonIcon(sp) : null}</span>
+              <b>{monsucFuseSpName(sp)}</b><small>{growName(SUC.speciesType(sp))}</small>{selected === sp ? <i aria-hidden="true">✓</i> : null}
+            </button>)}
           </div>
+          {plan && plan.ok ? (<>
+          <p className="mt-1 text-[12px] font-black text-amber-100" data-monsuc-fuse-child={plan.child.species}>{monsucFuseSpName(plan.child.species)}・{plan.child.gen}代目</p>
           {/* いなくなる2体の注意は、下の決めるボタンの帯で切れていた(API 総点検① F2)。見通しのすぐ下に出し、送らなくても読めるようにする */}
           <div className="mt-1 rounded-xl border-2 border-rose-400 bg-rose-950/70 p-2" data-monsuc-fuse-lose>
             <p className="text-[12px] font-black text-rose-100" style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{monsucFuseNick(main)}と{monsucFuseNick(mat)}は、マスモンボックスからいなくなります。{keepNote ? keepNote : '元に戻せません'}</p>
             {!keepNote ? <p className="mt-0.5 text-[10.5px] font-bold text-rose-200">思い出に名前・ランク・代が残ります</p> : keepNote.includes('思い出') ? null : <p className="mt-0.5 text-[10.5px] font-bold text-rose-200" data-monsuc-fuse-keep>思い出の記録(名前・ランク・代)もそのまま残ります</p>}
           </div>
           <div className="mt-1 rounded-xl bg-slate-800 p-2" data-monsuc-fuse-plan>
-            <p className="mb-1 text-[11px] font-bold text-slate-300" style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>初めの能力に上乗せが付きます。2体ともに強いほど大きくなります</p>
+            <p className="mb-1 text-[11px] font-bold text-slate-300" style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>初めの能力 → 合体後の能力（上乗せ分）。親が2体とも強いほど上乗せが増えます</p>
             <p className="flex justify-between text-[10.5px] font-bold text-slate-400"><span>能力</span><span>上乗せのあと・上乗せ分</span></p>
-            {keys.map(k => <p key={k} className="flex justify-between text-[12px] font-black"><span>{names[k]}</span><span><b className="text-amber-200">{plan.child.st[k]}</b> <b className="ml-1 inline-block min-w-[3.4em] rounded-md bg-fuchsia-500/30 px-1 text-right text-[13px] text-fuchsia-100">+{plan.add[k]}</b></span></p>)}
+            {keys.map(k => <p key={k} className="flex justify-between text-[12px] font-black"><span>{names[k]}</span><span><span className="text-slate-300">{plan.base[k]} → </span><b className="text-amber-200">{plan.child.st[k]}</b> <b className="ml-1 inline-block min-w-[3.4em] rounded-md bg-fuchsia-500/30 px-1 text-right text-[13px] text-fuchsia-100">+{plan.add[k]}</b></span></p>)}
           </div>
           <p className="mt-1 text-[11px] font-bold text-slate-200" data-monsuc-fuse-techs>受け継ぐ技: {plan.child.techs.length ? plan.child.techs.map(t => { const x = SUC.techsOf(plan.child.species).find(y => y.id === t); return x ? x.name : t; }).join('・') + '(熟練は 0 から)' : 'なし'}</p>
           <p className="mt-1 text-[11px] font-bold text-slate-200" data-monsuc-fuse-apt>受け継ぐ間合い適性: {Array.isArray(plan.child.aptBase) && plan.child.aptBase.some(n => n > 0) ? plan.child.aptBase.map((n, i) => (n > 0 ? `${['零', '近', '中', '遠'][i]} +${n}段` : null)).filter(Boolean).join('・') : 'なし'}</p>
+          </>) : null}
           {err && <p className="mt-1 text-[11px] font-bold text-rose-200" data-monsuc-fuse-err>{err}</p>}
         </div>) : <p className="mt-2 text-[11px] font-bold text-slate-400" data-monsuc-fuse-err>{(plan && plan.why) || 'この2体では合体できません'}</p>}
         {/* 決めるボタンは送る所の外(下)に置き、窓の中を送らなくても見える(2026-11-19 r1119-013 ⑥ U-12。横で「キャンセル」だけが見え、「合体する」は送った先だった) */}
-        {!done && SUC && main && mat && plan && plan.ok ? <PlateRow className="mt-2 shrink-0" data-monsuc-fuse-foot>{/* 選び直すのは上の2枠を押す。いちばん押す「合体する」を大きく(API 点検) */}
+        {!done && eligible ? <PlateRow className="mt-2 shrink-0" data-monsuc-fuse-foot>{/* 選び直すのは上の2枠を押す。いちばん押す「合体する」を大きく(API 点検) */}
           {/* 桃・赤の塗りのボタンをやめ、副は薄い板・主は橙の板(2度目の「本当に合体する」は戻せないので赤の板)。束8 r1206-011・ui-rules §3-2 */}
           <PlateButton thin onClick={onClose} data-mhl-sheet-close>キャンセル</PlateButton>
-          <PlateButton tone={sure ? 'danger' : 'orange'} onClick={go} disabled={!ready || busy} data-monsuc-fuse-go={sure} data-monsuc-fuse-ready={ready ? 1 : 0}>{busy ? '合体しています…' : sure ? '本当に合体する' : '合体する'}</PlateButton>
+          <PlateButton tone={sure ? 'danger' : 'orange'} onClick={go} disabled={!ready || busy || !plan || !plan.ok} data-monsuc-fuse-go={sure} data-monsuc-fuse-ready={ready && plan && plan.ok ? 1 : 0}>{busy ? '合体しています…' : selected ? monsucFuseSpName(selected) + (sure ? 'に本当に合体する' : 'に合体する') : '生まれるモンスターを選んでください'}</PlateButton>
         </PlateRow>
         : !done && <button type="button" onClick={onClose} data-mhl-sheet-close className="mt-2 min-h-[44px] w-full text-center rounded-xl bg-slate-700 text-[13px] font-black">キャンセル</button>}
       </div>

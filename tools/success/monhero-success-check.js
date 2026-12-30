@@ -681,30 +681,55 @@ ok(near(SUC.failRateOf({ ...base, yosu: { sabori: { visits: 0 } } }) - fFull, 0.
 // ---- 合体(保存枠の育て終えた子どうし・PLAN.md §3) ----
 {
   const mk = (id, sp, v, extra) => ({ id, species: sp, raised: true, gen: 1, st: { life: v, pow: v, wise: v, hit: v, eva: v, tough: v }, techs: [], gt: 2, rank: 'B', ...(extra || {}) });
-  const p = SUC.fusePlan(mk('a', 'Undine', 999), mk('b', 'Mocchi', 999));
+  const p = SUC.fusePlan(mk('a', 'Undine', 999), mk('b', 'Mocchi', 999), 'Yaobikuni');
   ok(p.ok && p.child.species === 'Yaobikuni', 'ウンディーネ + モッチー がヤオビクニにならない');
   ok(p.child.raised === false && p.child.gen === 2 && p.child.parents.join() === 'a,b' && p.parentInfo[0].id === 'a' && p.parentInfo[0].rank === 'B', '生まれた子の未育成・世代・親が違う');
   ok(SUC.KEYS.every(k => p.child.st[k] === p.base[k] + p.add[k] && p.add[k] === 200), '6能力が「生まれた種類の初期値 + 上乗せ(平均999で+200)」になっていない');
-  const q = SUC.fusePlan(mk('a', 'Undine', 999), mk('b', 'Mocchi', 999));
+  const q = SUC.fusePlan(mk('a', 'Undine', 999), mk('b', 'Mocchi', 999), 'Yaobikuni');
   ok(JSON.stringify(p) === JSON.stringify(q) && p.child.id === SUC.fuseId('a', 'b') && SUC.fuseId('a', 'b') !== SUC.fuseId('b', 'a'), '同じ2体で見通しと結果が変わる・id が決まらない');
-  const lop = SUC.fusePlan(mk('a', 'Mocchi', 999), mk('b', 'Mocchi', 100));
+  const lop = SUC.fusePlan(mk('a', 'Mocchi', 999), mk('b', 'Mocchi', 100), 'Mocchi');
   ok(lop.ok && SUC.KEYS.every(k => lop.add[k] < 60), '片方だけ強いのに上乗せが大きい');
-  ok(SUC.fusePlan(mk('a', 'Mocchi', 999), mk('b', 'Mocchi', 999)).child.species === 'Mocchi', '同じ血統どうしで種類が変わる');
-  // 組み合わせのモンスターがいなければ主の親の種類
+  ok(SUC.fusePlan(mk('a', 'Mocchi', 999), mk('b', 'Mocchi', 999), 'Mocchi').child.species === 'Mocchi', '同じ血統どうしで種類が変わる');
+  // 血統に一致がなくても両方の親の種類を選べる
+  const ids = (m, s) => SUC.fuseKinds(m, s).map(x => x.species);
+  const examples = [
+    ['Snegurochka','Snegurochka','Undine,Snegurochka'], ['Undine','Mocchi','Yaobikuni,Undine,Mocchi'],
+    ['Mocchi','Undine','Mocchi,Undine'], ['Pandora','Pandora','Pixie,Pandora'], ['Mia','Pandora','Pixie,Mia,Pandora'],
+    ['Snegurochka','Mocchi','Yaobikuni,Snegurochka,Mocchi'], ['Mocchi','Mocchi','Mocchi']
+  ];
+  for (const [m,s,want] of examples) ok(ids(m,s).join() === want, m+' × '+s+' の候補・順番が違う');
+  const defs = deps.MONSTER_LINEAGES, lines = deps.MONSTER_LINEAGE_MAP;
+  ok(!SUC.speciesList.includes('Floriel') || (lines.Floriel && defs[lines.Floriel.sub].rare), '限定種の血統が検査に読み込まれていない');
+  for (const m of SUC.speciesList) for (const s of SUC.speciesList) {
+    const c = ids(m,s);
+    const expected = SUC.speciesList.filter(sp => {
+      if (sp === m || sp === s) return true;
+      const l = lines[sp];
+      return l && !defs[l.main].rare && !defs[l.sub].rare && sp !== 'Floriel' &&
+        l.main === lines[m].main && [lines[s].main,lines[s].sub].includes(l.sub);
+    });
+    ok(c.length > 0 && new Set(c).size === c.length && c.length === expected.length && expected.every(x => c.includes(x)), m+' × '+s+' 候補が過不足・重複');
+    const a = mk('a',m,800), b = mk('b',s,700);
+    ok(!SUC.fusePlan(a,b).ok && !SUC.fusePlan(a,b,'無効').ok, '未選択や候補外を自動決定した');
+    for (const sp of c) {
+      const plan = SUC.fusePlan(a,b,sp);
+      ok(plan.ok && plan.child.id === SUC.fuseId('a','b') && plan.child.species === sp && plan.child.gt === SUC.speciesType(sp), '明示選択・子のid・成長の型');
+    }
+  }
   const none = SUC.fuseKinds('Golem', 'Ghost');
-  ok(none.every(x => SUC.speciesList.includes(x.species)), '種類の候補に下書きや無い種類が入る');
-  ok(SUC.fusePlan(mk('a', 'Mocchi', 500), { ...mk('b', 'Mocchi', 500), raised: false }).ok === false, '未育成の子を合体に使える');
-  ok(SUC.fusePlan(mk('a', 'Mocchi', 500), mk('a', 'Mocchi', 500)).ok === false, '同じ子どうしで合体できる');
-  ok(SUC.fusePlan(mk('a', 'Mocchi', 500), mk('b', 'NoSuch', 500)).ok === false, '知らない種類で合体できる');
+  ok(none.map(x => x.species).join() === 'Golem,Ghost' && none.every(x => SUC.speciesList.includes(x.species)), '種類の候補に下書きや無い種類が入る');
+  ok(SUC.fusePlan(mk('a', 'Mocchi', 500), { ...mk('b', 'Mocchi', 500), raised: false }, 'Mocchi').ok === false, '未育成の子を合体に使える');
+  ok(SUC.fusePlan(mk('a', 'Mocchi', 500), mk('a', 'Mocchi', 500), 'Mocchi').ok === false, '同じ子どうしで合体できる');
+  ok(SUC.fusePlan(mk('a', 'Mocchi', 500), mk('b', 'NoSuch', 500), 'Mocchi').ok === false, '知らない種類で合体できる');
   // 技: 親の技のうち生まれた種類で覚えられるもの2つまで・熟練は0
   const all = SUC.techsOf('Mocchi').filter(t => !(t.learn || {}).start).map(t => t.id);
   if (all.length >= 3) {
-    const tp = SUC.fusePlan(mk('a', 'Mocchi', 500, { techs: all.slice(0, 2), gen: 3 }), mk('b', 'Mocchi', 500, { techs: [all[2], 'nope'], gen: 5 }));
+    const tp = SUC.fusePlan(mk('a', 'Mocchi', 500, { techs: all.slice(0, 2), gen: 3 }), mk('b', 'Mocchi', 500, { techs: [all[2], 'nope'], gen: 5 }), 'Mocchi');
     ok(tp.child.techs.length === 2 && tp.child.techs.every(t => all.includes(t)) && tp.child.mast.length === 2 && tp.child.mast.every(x => x === 0), '受け継ぐ技が2つまで・熟練0になっていない');
     ok(tp.child.gen === 6, '世代が「親の大きい方 + 1」になっていない');
   }
   // 型: いつも生まれた種類の決まった型(2026-11-14 社長。親の型は継がない・くじなし)
-  let same = 0; for (let i = 0; i < 200; i++) { const r = SUC.fusePlan(mk('m' + i, 'Mocchi', 500, { gt: 5 }), mk('n' + i, 'Mocchi', 500)); if (r.child.gt === SUC.speciesType(r.child.species)) same += 1; }
+  let same = 0; for (let i = 0; i < 200; i++) { const r = SUC.fusePlan(mk('m' + i, 'Mocchi', 500, { gt: 5 }), mk('n' + i, 'Mocchi', 500), 'Mocchi'); if (r.child.gt === SUC.speciesType(r.child.species)) same += 1; }
   ok(same === 200, `合体の子の型が種類の決まった型になっていない(${same}/200)`);
   // 新しく始める育成の型は種族の型・30種すべて表にある・空き枠に育てる子と同じ種を入れない
   ok(SUC.speciesList.every(sp => Number.isInteger(SUC.GROW_BY_SPECIES[sp]) && [1, 2, 3].includes(SUC.GROW_BY_SPECIES[sp])), '種族の成長の型の表に無い種族がある');
@@ -715,7 +740,7 @@ ok(near(SUC.failRateOf({ ...base, yosu: { sabori: { visits: 0 } } }) - fFull, 0.
     const a = SUC.newRun({ id: 'fz', species: 'Golem', team: T6, startSt: st }); const b = SUC.newRun({ id: 'fz', species: 'Golem', team: T6 }); const c = SUC.newRun({ id: 'fz', species: 'Golem', team: T6, startSt: 'x' });
     ok(K.every(k => a.stats[k] - b.stats[k] === st[k] - SUC.initStats('Golem')[k]) && JSON.stringify(c.stats) === JSON.stringify(b.stats), '合体で生まれたモンスターの能力から育成が始まっていない'); }
   // 壊れた保存値でも落ちない
-  const bad = SUC.fusePlan({ id: 'x', species: 'Mocchi', raised: true, st: { life: 'abc', pow: -5, wise: 1e9 }, techs: 'zz', gen: NaN }, mk('y', 'Mocchi', 500));
+  const bad = SUC.fusePlan({ id: 'x', species: 'Mocchi', raised: true, st: { life: 'abc', pow: -5, wise: 1e9 }, techs: 'zz', gen: NaN }, mk('y', 'Mocchi', 500), 'Mocchi');
   ok(bad.ok && SUC.KEYS.every(k => Number.isFinite(bad.child.st[k]) && bad.child.st[k] >= 1 && bad.child.st[k] <= 999) && bad.child.gen === 2, '壊れた保存値で合体の値がおかしくなる');
 }
 

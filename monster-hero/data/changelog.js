@@ -40,6 +40,11 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: '2026-12-30 11:40', type:'update', group:'success', status:'new', releaseFlag:'monheroSuccess', helpId:'success-end',
+    title: '合体で生まれるモンスターを選べるようになりました',
+    items: ['主の親と副の親を選ぶと、生まれる候補が並びます。候補を押すと、初めの能力や受け継ぐ技を見比べられます。レアは親と同じ種類だけが生まれます。'],
+  },
+  {
     date: '2026-12-30 10:45', type:'update', group:'other', status:'new',
     title:'クリスマス特別編の挿入歌',
     items:['第11話の挿入歌を、聞こえやすい大きさにしました。'],
