@@ -82,14 +82,14 @@ function MsxMmGrid({ mons, onPick, isOn, lockOf, label, attrs, fav, mark }) {
           {on ? <i className="mmg-ck" aria-hidden="true">✓</i> : null}
           {lock ? <i className="mmg-lk">{lock}</i> : null}
           {mark && mark(m) ? <i className="mmg-as">{mark(m)}</i> : null}
-          {lb === 'namepw' ? <span className="mmg-tx" data-msx-mm-tx><span className="mmg-nm2" style={{ fontSize: `max(9.5px, min(11.5px, 96cqw / ${Math.max(1, [...msxMmName(m)].length)}))` }}>{msxMmName(m)}</span><span className="mmg-sp" style={{ fontSize: `max(9px, min(10px, 96cqw / ${Math.max(1, [...msxMonName(m.species)].length)}))` }}>{msxMonName(m.species)}</span><span className="mmg-pw">{m.raised === false ? '—' : msxFmt(msxMmPow(m))}</span></span>
-            : lb === 'name' ? <><span className="mmg-nm2" style={{ fontSize: `max(9px, min(12px, 94cqw / ${Math.max(1, [...String(msxMmLabelOf(m, lb))].length)}))` }}>{msxMmLabelOf(m, lb)}</span>{m.nick && m.nick !== msxMonName(m.species) ? <span className="mmg-sp">{msxMonName(m.species)}</span> : null}</> : <span className={lb === 'species' ? 'mmg-lb mmg-species' : 'mmg-lb'}>{msxMmLabelOf(m, lb)}</span>}
+          {lb === 'namepw' ? <span className="mmg-tx" data-msx-mm-tx><span className="mmg-nm2" style={{ fontSize: `max(10.5px, min(12px, 96cqw / ${Math.max(1, [...msxMmName(m)].length)}))` }}>{msxMmName(m)}</span><span className="mmg-sp" style={{ fontSize: `max(10px, min(11px, 96cqw / ${Math.max(1, [...msxMonName(m.species)].length)}))` }}>{msxMonName(m.species)}</span><span className="mmg-pw">{m.raised === false ? '—' : msxFmt(msxMmPow(m))}</span></span>
+            : lb === 'name' ? <><span className="mmg-nm2" style={{ fontSize: `max(10.5px, min(12px, 94cqw / ${Math.max(1, [...String(msxMmLabelOf(m, lb))].length)}))` }}>{msxMmLabelOf(m, lb)}</span>{m.nick && m.nick !== msxMonName(m.species) ? <span className="mmg-sp">{msxMonName(m.species)}</span> : null}</> : <span className={lb === 'species' ? 'mmg-lb mmg-species' : 'mmg-lb'}>{msxMmLabelOf(m, lb)}</span>}
         </button>);
     })}
   </div>);
 }
 const MSX_MM_GRID_CSS = `
-.mmg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 6px;align-content:start;padding:8px 2px 6px}
+.mmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(86px,100%),1fr));gap:8px 6px;align-content:start;padding:8px 2px 6px}
 .mmg .mmg-c{container-type:inline-size;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;min-height:44px;text-align:center;background:none;border:0;padding:0;margin:0;color:#fff;font:inherit;cursor:pointer}
 .mmg .mmg-c:disabled{cursor:default}
 .mmg .mmg-fc{display:block;position:relative;width:100%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#e0e7ff 0,#a5b4fc 75%);border:2.5px solid #fde047;box-shadow:0 2px 0 #0006}
@@ -111,13 +111,12 @@ const MSX_MM_GRID_CSS = `
 .mmg .mm-art{display:block;position:relative;width:100%;height:100%}
 .mmg .mmg-fc img{width:100%!important;height:100%!important;object-fit:contain}
 
-/* 名前+総合力の札(r1205-006 追記1 社長「統一感ない」): どのモンスターも 名前・種族・総合力を縦にそろえる。狭い札は名前と種族を2行にし、8文字を切らない。Lv は絵の左下、ランクは右上(未育成にも札を出す) */
-/* 5列を維持したまま、横が足りない札の名前だけを折る。総合力は下に独立した行。 */
-.mmg .mmg-tx{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(15px,auto) minmax(13px,auto) auto;align-items:start;width:100%;min-width:0;gap:1px}
-.mmg .mmg-nm2,.mmg .mmg-sp,.mmg .mmg-species,.mmg .mmg-tx>span{box-sizing:border-box;max-width:100%;min-width:0;white-space:normal;overflow:visible;overflow-wrap:anywhere;text-overflow:clip;line-height:1.25;margin:0;text-align:center}
-.mmg .mmg-species{padding-inline:2px}
-.mmg .mmg-tx .mmg-pw{font-size:11px;color:#fde68a;font-variant-numeric:tabular-nums;white-space:nowrap}
-@container (max-width:80px){.mmg .mmg-tx{grid-template-rows:minmax(2.45em,auto) minmax(2.35em,auto) auto;font-size:10.5px}}
+/* 名前+総合力の札(r1205-006 追記1 社長「統一感ない」): どのモンスターも 名前・種族・総合力を縦にそろえる。狭い時は列数を減らし、8文字の名前に1行を割り当てる。Lv は絵の左下、ランクは右上(未育成にも札を出す) */
+/* 名前・種族・総合力は各1行。名前のための幅を確保し、詰め込む列数の方を減らす。 */
+.mmg .mmg-tx{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:16px 14px auto;width:100%;min-width:0;gap:1px}
+.mmg .mmg-nm2,.mmg .mmg-sp,.mmg .mmg-species,.mmg .mmg-tx>span{box-sizing:border-box;max-width:100%;min-width:0;white-space:nowrap;overflow:visible;text-overflow:clip;line-height:1.25;margin:0;text-align:center}
+.mmg .mmg-species{padding-inline:1px}
+.mmg .mmg-tx .mmg-pw{font-size:11px;color:#fde68a;font-variant-numeric:tabular-nums}
 .mmg .mmg-gd.no{background:#475569;border-color:#94a3b8;color:#e2e8f0}
 .mmg .mmg-lv{position:absolute;left:-2px;top:calc(100cqw - 17px);font-style:normal;font-size:10px;font-weight:900;color:#fff;background:#0f0d24e6;border:1.5px solid #fde047;border-radius:8px;padding:0 4px;line-height:14px;white-space:nowrap}
 .mmg .mmg-lg b{color:#fde68a}
@@ -222,7 +221,7 @@ html[data-mh-refresh] .msx:has(.mg):not([data-msx-wood]) .v-hd{height:44px;paddi
 .msx .mg-bub::after{content:'';position:absolute;right:-8px;top:50%;width:12px;height:12px;margin-top:-7px;background:#fff;border:2px solid var(--ac);border-width:2px 2px 0 0;transform:rotate(45deg)}
 .msx .mg-memo{display:flex;align-items:center;gap:8px;min-height:64px;padding:4px 10px;border-radius:12px;background:#0f1c17;box-shadow:inset 0 0 0 1px #5d7168}
 .msx .mg-memo>b{flex:none;font-size:13px;font-weight:900;color:#f3d494}
-.msx .mg-memo>div{flex:1;min-width:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.msx .mg-memo>div{flex:1;min-width:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(84px,1fr);gap:4px;overflow-x:auto;scroll-snap-type:x proximity}.msx .mg-memo>div>span{scroll-snap-align:start}
 .msx .mg-memo>div>span{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0}
 .msx .mg-memo em{position:absolute;left:0;top:28px;font-style:normal;font-size:10px;font-weight:900;line-height:14px;min-width:14px;height:14px;padding:0;text-align:center;border-radius:4px}
 .msx .mg-memo small{max-width:100%;font-size:10px;font-weight:700;line-height:14px;color:#dbe7e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -237,7 +236,9 @@ html[data-mh-refresh] .msx:has(.mg):not([data-msx-wood]) .v-hd{height:44px;paddi
 .msx.s320 .mg-field[data-n="1"]{--ms:140px}.msx.s320 .mg-field[data-n="2"]{--ms:112px}.msx.s320 .mg-0 .mg-aid{height:190px}
 /* 牧場・思い出でも、実際に付けた名前を横幅だけを理由に省略しない。 */
 .msx .mg-mon .nm,.msx.s320 .mg-mon .nm{height:auto;min-height:18px}
-.msx .mg-mon .nm b,.msx.s320 .mg-mon .nm b,.msx .mg-memo small{min-width:0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.2;text-align:center}
+.msx .mg-mon .nm b,.msx.s320 .mg-mon .nm b,.msx .mg-memo small{min-width:0;white-space:nowrap;overflow:visible;text-overflow:clip;line-height:1.2;text-align:center}
+/* 8文字の名札では評価を左上に退け、横幅は名前だけに使う。 */
+.msx .mg-mon .nm.lg{padding:1px 2px}.msx .mg-mon .nm.lg em{position:absolute;left:0;top:-13px}
 /* 横(パソコンだけに出る。スマホの横は「縦向きにしてね」): 左に牧場・右に札。マスモンは1列 */
 .msx.land .v-body:has(>.mg){display:block;overflow:hidden}
 .msx.land .mg{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:10px;height:100%;padding-bottom:8px;box-sizing:border-box;--ms:92px;--mb:92px;--talk:126px;--bg:-143px}

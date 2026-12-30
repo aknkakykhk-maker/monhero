@@ -109,22 +109,23 @@ const monsucFuse = async ({ box, saveBox: saveBox0, onSave, readBox, mainId, mat
 // 合体の窓の上の2枠(主の親・副の親)。札は④の型 MonsucMonCard の中(m)をそのまま使い、枠の見出しと一言だけをここで持つ
 const MONSUC_FUSE_SLOT_CSS = `
 [data-monsuc-fuse] .mfz-slots{display:flex;align-items:flex-start;justify-content:center;gap:6px;margin-top:6px;flex:none}
-[data-monsuc-fuse] .mfz-slot{width:min(34vw,128px);display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;border-radius:12px;border:2px solid transparent}
+[data-monsuc-fuse] .mfz-slot{width:min(42vw,128px);display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;border-radius:12px;border:2px solid transparent}
 [data-monsuc-fuse] .mfz-slot.now{border-color:#f0abfc;background:#4a044e66}
 [data-monsuc-fuse] .mfz-slot .mcd{width:100%}
 [data-monsuc-fuse] .mfz-lb{font-size:13px;font-weight:900;color:#f5d0fe}
 [data-monsuc-fuse] .mfz-d{font-size:11px;font-weight:800;color:#cbd5e1;text-align:center;line-height:1.3}
 [data-monsuc-fuse] .mfz-x{align-self:center;font-size:22px;font-weight:900;color:#f0abfc;margin-top:18px}
-[data-monsuc-fuse] .mfz-sm .mfz-slot{width:min(24vw,92px)}[data-monsuc-fuse] .mfz-sm .mfz-x{margin-top:12px}
+[data-monsuc-fuse] .mfz-sm .mfz-slot{width:min(42vw,124px)}[data-monsuc-fuse] .mfz-sm .mfz-slot .mcd{max-width:78px}[data-monsuc-fuse] .mfz-sm .mfz-x{margin-top:12px}
 [data-monsuc-fuse] .mfz-slot .mcd-strip{visibility:hidden}
-[data-monsuc-fuse] .mfz-fullname,[data-monsuc-fuse] .mfz-choice b{width:100%;min-width:0;word-break:normal;overflow-wrap:anywhere;white-space:normal;text-align:center;font-size:12px;line-height:1.2}
-[data-monsuc-fuse] .mcd-grid.s{grid-template-columns:repeat(auto-fit,minmax(min(78px,100%),1fr))}
-[data-monsuc-fuse] .mcd-grid .mcd-nms,[data-monsuc-fuse] .mcd-grid .mcd-nmt{white-space:normal;overflow:visible;overflow-wrap:anywhere;transform:none!important;max-width:100%}
-[data-monsuc-fuse] .mfz-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(82px,100%),1fr));gap:5px;margin:5px 0}
-[data-monsuc-fuse] .mfz-choice{position:relative;min-width:0;min-height:76px;display:flex;align-items:center;flex-direction:column;justify-content:center;padding:4px;border:2px solid #666477;border-radius:10px;color:#f4f0fb;background:transparent}
+[data-monsuc-fuse] .mfz-fullname,[data-monsuc-fuse] .mfz-choice b{width:100%;min-width:0;word-break:normal;white-space:nowrap;text-align:center;font-size:11px;line-height:1.2}
+[data-monsuc-fuse] .mcd-grid.s{grid-template-columns:repeat(auto-fill,minmax(min(89px,100%),1fr))}
+[data-monsuc-fuse] .mcd-grid .mcd-nms,[data-monsuc-fuse] .mcd-grid .mcd-nmt{white-space:nowrap;overflow:visible;max-width:100%}
+[data-monsuc-fuse] .mfz-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(92px,100%),1fr));gap:5px;margin:5px 0}
+[data-monsuc-fuse] .mfz-choice{position:relative;min-width:0;min-height:76px;display:flex;align-items:center;flex-direction:column;justify-content:center;padding:4px 1px;border:2px solid #666477;border-radius:10px;color:#f4f0fb;background:transparent}
 [data-monsuc-fuse] .mfz-choice[aria-pressed=true]{border-color:#efc477}
 [data-monsuc-fuse] .mfz-choice-img{display:block;width:44px;height:40px}
 [data-monsuc-fuse] .mfz-choice-img img{width:100%;height:100%;object-fit:contain}
+[data-monsuc-fuse] .mfz-choice b{font-size:10.5px;letter-spacing:0}
 [data-monsuc-fuse] .mfz-choice small{font-size:10.5px;color:#cbd5e1}
 [data-monsuc-fuse] .mfz-choice i{position:absolute;right:4px;top:2px;font-size:13px;font-weight:900;color:#ffd58d}
 [data-monsuc-fuse] [data-monsuc-fuse-go]{white-space:normal;overflow-wrap:anywhere;min-width:0;line-height:1.2}

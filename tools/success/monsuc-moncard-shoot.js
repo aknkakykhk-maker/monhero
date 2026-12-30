@@ -27,7 +27,7 @@ const demo = () => {
   const h = React.createElement;
   const sec = (t, body) => h('section', { style: { margin: '0 0 12px' } }, h('div', { style: { fontWeight: 900, fontSize: 12, color: '#fde68a', margin: '0 0 4px' } }, t), body);
   return h('div', { id: 'mcd-demo', style: { position: 'fixed', inset: 0, overflow: 'auto', background: '#14112a', padding: 10, zIndex: 99999, color: '#fff', fontFamily: 'sans-serif' } },
-    sec('小 s … 一覧(5列・横は7列)。札の下は総合力', h(MonsucCardGrid, { size: 's' }, mons.map((m, i) => h(MonsucMonCard, { key: m.id, m, size: 's', num: (9000 + i * 731).toLocaleString(), on: i === 1, lock: i === 3 ? '育成中' : null, slot: i === 0 ? 1 : i === 5 ? 5 : null, note: i === 4 ? '同じ種類' : null, onClick: () => {}, attrs: { 'data-mcd': 's' } })))),
+    sec('小 s … 一覧(名前に必要な幅を確保)。札の下は総合力', h(MonsucCardGrid, { size: 's' }, mons.map((m, i) => h(MonsucMonCard, { key: m.id, m, size: 's', num: (9000 + i * 731).toLocaleString(), on: i === 1, lock: i === 3 ? '育成中' : null, slot: i === 0 ? 1 : i === 5 ? 5 : null, note: i === 4 ? '同じ種類' : null, onClick: () => {}, attrs: { 'data-mcd': 's' } })))),
     sec('中 m … 編成の6枠(3列・横は6列)。札の下は役の帯', h(MonsucCardGrid, { size: 'm' }, [
       h(MonsucMonCard, { key: 1, m: mons[0], size: 'm', tag: { text: 'マスモン', kind: 'box' }, onClick: () => {}, attrs: { 'data-mcd': 'm' } }),
       h(MonsucMonCard, { key: 2, m: mons[1], size: 'm', tag: { text: 'メモモン', kind: 'memo' }, onClick: () => {}, attrs: { 'data-mcd': 'm' } }),
@@ -36,6 +36,7 @@ const demo = () => {
       h(MonsucMonCard, { key: 5, m: null, size: 'm', tag: { text: 'あき', kind: 'base' }, onClick: () => {}, attrs: { 'data-mcd': 'm' } }),
       h(MonsucMonCard, { key: 6, m: null, size: 'm', tag: { text: 'フレンド', kind: 'friend' }, onClick: () => {}, attrs: { 'data-mcd': 'm' } }),
     ])),
+    sec('ボックスとメモリアルの丸札', h(MsxMmGrid, { mons, label: 'namepw', fav: [] })),
     sec('大 l … 詳細の1体', h('div', { style: { width: 'min(42vw,180px)' } }, h(MonsucMonCard, { m: mons[0], size: 'l', attrs: { 'data-mcd': 'l' } }))));
 };
 
@@ -46,7 +47,7 @@ const demo = () => {
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(PORT, () => r(s)); });
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const errors = [];
-  const sizes = SHOT_DIR ? [[390, 844, ''], [844, 390, 'land'], [568, 320, 'sland']] : [[390, 844, '']];
+  const sizes = [[320, 568, 's320'], [390, 844, ''], [844, 390, 'land'], ...(SHOT_DIR ? [[568, 320, 'sland']] : [])];
   try {
     for (const [w, h, tag] of sizes) {
       const label = tag || 'tate';
@@ -75,6 +76,14 @@ const demo = () => {
           if (parseFloat(getComputedStyle(nm).fontSize) < 9) out.small.push(nm.innerText);
           if (c.dataset.mcd === 's' && parseFloat(getComputedStyle(nm).fontSize) < 11) out.s11.push(nm.innerText);
         });
+        // scrollWidthだけでは、折返しや左側の欠けを見逃す。実際に描かれる文字の矩形を取る。
+        const full = [...document.querySelectorAll('#mcd-demo .mcd-nmt, #mcd-demo .mmg-nm2')].filter(e => e.textContent === 'いわおだいまおう');
+        out.samples = full.length; out.name8 = [];
+        for (const e of full) {
+          const t = e.firstChild, bounds = e.closest('.mcd,.mmg-c').getBoundingClientRect(), rects = [];
+          for (let i = 0; i < t.length; i++) { const range = document.createRange(); range.setStart(t,i); range.setEnd(t,i+1); rects.push(range.getBoundingClientRect()); }
+          if (rects.length !== 8 || rects.some(r => r.width < 9 || Math.abs(r.top - rects[0].top) > 1 || r.left < bounds.left - 1 || r.right > bounds.right + 1)) out.name8.push(e.textContent);
+        }
         return out;
       });
       check(`${label}: 札が並ぶ(小7・中6・大1)`, q.n === 14, String(q.n));
@@ -82,6 +91,7 @@ const demo = () => {
       check(`${label}: 札の縦横比が 3:4 でそろう`, q.ratio.every((x) => Math.abs(x - 1.333) < 0.04), q.ratio.join(','));
       check(`${label}: 名前の字が 9px より小さくならない`, q.small.length === 0, q.small.join(' '));
       check(`${label}: 名前・帯の字が切れない(8文字の名前も全部読める)`, q.cut.length === 0, q.cut.join(' '));
+      check(`${label}: 丸札と小札で8文字が1行に収まり各文字が9px以上`, q.samples >= 2 && q.name8.length === 0, q.name8.join(' '));
       check(`${label}: 小の名前は 11px 以上`, q.s11.length === 0, q.s11.join(' '));
       if (SHOT_DIR) { fs.mkdirSync(SHOT_DIR, { recursive: true }); await page.screenshot({ path: path.join(SHOT_DIR, `moncard${tag ? `-${tag}` : ''}.png`), fullPage: false }); }
       await page.close();
