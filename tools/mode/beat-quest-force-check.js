@@ -105,7 +105,7 @@ ok('大剣はランク3・譜面は HELL 並みまで・防御ダウン中の役
   const { execFileSync } = require('node:child_process');
   const trial = require.resolve('./beat-quest-trial-balance.js'), camps = 10;
   for (const pick of TEAM) {
-    const run = (rates, grow, n = camps) => execFileSync(process.execPath, [trial, '--fourth-json', '--pick', pick, '--eps', '4', '--gear', 'std', '--drops', '--ex', '1',
+    const run = (rates, grow, n = camps) => execFileSync(process.execPath, [trial, '--fourth-json', '--pick', pick, '--eps', '4', '--gear', 'std', '--drops', '--ex', '1', '--rec',
       '--camps', String(n), '--rates', rates, '--grow', String(grow)], { encoding: 'utf8' }).trim().split('\n').map((line) => JSON.parse(line));
     // 成績50%は初回に負けてもよい(社長 2026-12-30・ガッツの自動回復5)。そのかわり、5回挑めば8割以上の人が勝てる事を、40組で見る
     const [trained] = run('50', 3, 40), [mid, high] = run('60,80', 0), five = 1 - (1 - trained.wins / 40) ** 5;

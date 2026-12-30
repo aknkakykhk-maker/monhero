@@ -43,7 +43,28 @@ const arrange = (s, no) => { const slots = Q.beatQuestArmSlotsAt(no), field = s.
   for (const m of field) { const row = (s.wield[Q.beatQuestMemberKey(m)] ||= [null, null, null, null]); row.fill(null); for (const w of s.items) if (Q.beatQuestArmCanUse(m.sp, w)) { const t = Q.beatQuestArmTech(w, m.sp); if (!t.help) all.push({ row, w, m, p: t.power, name: t.name }); } }
   const used = new Set(); for (const x of all.sort((a, b) => b.p - a.p)) { const k = x.row.slice(0, slots).indexOf(null); if (k < 0 || used.has(x.w.uid) || Q.beatQuestArmTwinAt(s.wield, s, Q.beatQuestMemberKey(x.m), x.m.sp, k, x.w.uid) >= 0) continue; x.row[k] = x.w.uid; used.add(x.w.uid); } };
 // 拾った武器を持ち物へ入れ、威力が上がる物へ替える・空いた枠へ入れる
+// --rec … 拾った武器を、隊の総合力の増加が最大になる枠に持たせる。
+const forceNow = (s, no) => { const k = kit(s, no); return Q.beatQuestForceSum(Q.beatQuestForceTeam(k.party, k.equip)); };
 const wear = (s, no, w) => {
+  if (A.includes('--rec')) {
+    s.items.push(w);
+    const slots = Q.beatQuestArmSlotsAt(no), now = forceNow(s, no);
+    let best = null;
+    for (const m of s.members.slice(0, sizeAt(no))) {
+      if (!Q.beatQuestArmCanUse(m.sp, w)) continue;
+      const key = Q.beatQuestMemberKey(m), row = (s.wield[key] ||= [null, null, null, null]);
+      for (let k = 0; k < slots; k++) {
+        if (Q.beatQuestArmTwinAt(s.wield, s, key, m.sp, k, w.uid) >= 0) continue;
+        const was = row[k];
+        row[k] = w.uid;
+        const gain = forceNow(s, no) - now;
+        row[k] = was;
+        if (gain > 0 && (!best || gain > best.gain)) best = { row, k, gain };
+      }
+    }
+    if (best) best.row[best.k] = w.uid;
+    return;
+  }
   s.items.push(w); if (A.includes('--best')) return arrange(s, no); const slots = Q.beatQuestArmSlotsAt(no), up = (x) => (x.tier - 1) * 0.04 + { N: 0, U: 0.04, R: 0.08, L: 0.14 }[x.rarity];
   let best = null; for (const m of s.members.slice(0, sizeAt(no))) { if (!Q.beatQuestArmCanUse(m.sp, w)) continue; const row = (s.wield[Q.beatQuestMemberKey(m)] ||= [null, null, null, null]);
     for (let k = 0; k < slots; k++) { const cur = row[k] && s.items.find((x) => x.uid === row[k]), gain = !cur ? 1 : cur.form === w.form ? up(w) - up(cur) : -1; if (gain > 0 && (!best || gain > best.gain)) best = { row, k, gain }; } }
@@ -92,6 +113,10 @@ for (const rate of RATES) { const TR = {}, row = Array.from({ length: 11 }, () =
       // 修行の表(--train): その話を終えた時に選べる場所と Lv を、同じ隊で全部1回ずつ試す(経験値と戦利品は受け取らない)
       if (A.includes('--train')) for (const spot of SPOTS) for (const lv of levelsAt(spot, no)) (TR[`${no}|${spot.id}|${lv}`] ||= []).push(train(copy(s), no, spot, lv, rate, 1000 * c + 31 * no + lv));
       for (let g = 0; g < GROW; g++) { let best = null; for (const spot of SPOTS) { const L = levelsAt(spot, no), lv = L[Math.max(0, L.length - 1 - GLV)]; if (lv && (!best || lv >= best.lv)) best = { spot, lv }; } if (best) (TR[`${no}|育てる|${best.lv}`] ||= []).push(train(s, no, best.spot, best.lv, rate, 1000 * c + 31 * no + 100 + g)); } } }
+  if (A.includes('--chapter-json')) {
+    console.log(JSON.stringify({ pick: PICK, rate, camps: N, wins: row.slice(1, EPS + 1).map((r) => r.w), stuck: row.slice(1, EPS + 1).map((r) => r.stuck) }));
+    continue;
+  }
   if (A.includes('--fourth-json')) { // force-check からは丸める前の初回勝ち数と、勝った時の平均残量を読む
     const r = row[4];
     console.log(JSON.stringify({ rate, wins: r.w, left: r.w ? r.left / r.w : 0 }));

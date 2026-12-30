@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path');
 const { Q } = require('./beat-quest-measure.js'); let ng = 0; const ok = (n, v, more = '') => { if (!v) ng++; console.log(`${v ? 'OK' : 'NG'} ${n}${more ? ` (${more})` : ''}`); };
 const src = (f) => fs.readFileSync(path.join(__dirname, '../../monster-hero/src/parts', f), 'utf8');
 const battle = src('39-beat-quest-battle.jsx'), cut = (name) => { const a = battle.indexOf(`const ${name} = `); if (a < 0) throw Error(`${name} が無い`); return battle.slice(a + `const ${name} = `.length, battle.indexOf('\n};', a) + 2); };
-const names = ['beatQuestTurnStart', 'beatQuestStoryBossOf', 'beatQuestTechById', 'beatQuestOwnTechs', 'BEAT_QUEST_ARM_SLOTS', 'BEAT_QUEST_TECH_MAX'];
+const names = ['beatQuestArmChoices', 'beatQuestTurnStart', 'beatQuestStoryBossOf', 'beatQuestTechById', 'beatQuestOwnTechs', 'BEAT_QUEST_ARM_SLOTS', 'BEAT_QUEST_TECH_MAX'];
 // 数の決めは、本体の行から読む
 for (const [n, f] of [['BEAT_QUEST_ARM_SLOTS', '39-beat-quest-arm.jsx'], ['BEAT_QUEST_TECH_MAX', '39-beat-quest-turn.jsx']]) if (Q[n] === undefined) { const m = new RegExp(`^const ${n} = (\\d+);`, 'm').exec(src(f)); if (m) Q[n] = Number(m[1]); }
 const miss = names.filter((n) => Q[n] === undefined); if (miss.length) { console.log('NG 読めない名前: ' + miss.join(' ')); process.exit(1); }
@@ -41,6 +41,19 @@ ok('枠に入らない自分の技も一覧に残る', !bad.all.length, bad.all.
   ok('武器1本: 付けた技が増え、外した技が消える', b && same(b.own, own) && c && same(c.own, [own[1]]));
   ok('武器4本の時・最後の1つは変えられない', after(FORMS.slice(0, 4), own, own[0]) === null && after(three, own, own[0]) === null);
   const keep = after(three, [own[0], 'wq:w1:n'], own[1]); ok('前の武器の技の選びを、入れ替えで消さない', keep && keep.next.includes('wq:w1:n'), keep && keep.next.join(' '));
+}
+// 同じ技の武器が2本ある旧保存。残りの候補まで調べ、装備も両方残っていることを確認。
+for (const sp of ['Mocchi', 'Tiger', 'Suezo']) {
+  const x = make(sp, ['spear', 'spear', 'bell', 'sword'], 4, ['wa:a0', 'wa:a1', 'wa:a2', 'wa:a3']);
+  const old = JSON.stringify(x), set = setOf(x.party, x.equip, 0), all = [...set.list, ...set.rest];
+  ok(sp + ' 同じ槍技は候補と戦闘枠を通して1つ、装備2本は保持', set.list.length === 4 && same(ids(set.list), fight(x))
+    && all.filter(t => t.form === 'spear').length === 1 && new Set(all.map(t => t.name)).size === all.length
+    && set.m.wt['wa:a0'] && set.m.wt['wa:a1'] && JSON.stringify(x) === old);
+}
+{
+  const a = Q.beatQuestArmTech({ uid: 'a', form: 'sword', tier: 1, rarity: 'N' }, 'Tiger');
+  const b = { ...a, id: 'wa:b', uid: 'b', form: 'axe', power: a.power + 1 };
+  ok('武器の種類が違っても同じ技名なら威力の高い方だけ', same(ids(Q.beatQuestArmChoices([a, b])), [b.id]));
 }
 ok('窓は新しい武器の時に、戦いから読む形を使う', /const BeatQuestTechSheet = \(props\) => \(props\.equip && props\.equip\.arms \? <BeatQuestArmTechSheet/.test(battle));
 { const quest = src('80-screen-rhythm-quest.jsx'), gear = src('39-beat-quest-gear-ui.jsx'), status = src('39-beat-quest-status.jsx'); ok('ステータス・地図・装備の画面の3か所から、物語の装備で開く', /<BeatQuestTechSheet[^>]*equip=\{equip\}/.test(status) && /const equip = beatQuestEquipOf\(st, true\)/.test(status) && /<BeatQuestStatusScreen st=\{q\}/.test(quest) && /<BeatQuestTechSheet[^>]*equip=\{adventureEquip\}/.test(quest) && /<BeatQuestTechSheet[\s\S]{0,200}equip=\{beatQuestEquipOf\(st, useAdventure\)\}/.test(gear)); }

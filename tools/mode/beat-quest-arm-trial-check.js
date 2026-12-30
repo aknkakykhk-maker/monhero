@@ -15,7 +15,8 @@ const growth = [
   ['Mocchi.sword2 Mocchi.sword3 Suezo.sword2 Suezo.sword3 Suezo.staff2 Tiger.sword3', '10/14 15/19 20/25 27/33'],
   ['Suezo.whip2', '10/15 15/20 20/26 27/34'],
   ['Mocchi.sword1 Suezo.sword1 Tiger.sword1', '11/14 16/19 22/25 30/33'],
-  ['Mocchi.stick1 Mocchi.chakram2 Suezo.spear1 Suezo.chakram2 Tiger.chakram2', '11/15 16/20 22/26 30/34'],
+  ['Suezo.spear1', '12/16 16/20 22/26 30/34'],
+  ['Mocchi.stick1 Mocchi.chakram2 Suezo.chakram2 Tiger.chakram2', '11/15 16/20 22/26 30/34'],
   ['Mocchi.spear3 Suezo.spear3 Suezo.fan2 Tiger.spear3', '11/16 16/21 22/27 30/35'],
   ['Tiger.scythe1', '11/17 16/22 22/28 30/36'],
   ['Mocchi.hammer2 Suezo.hammer2', '12/16 17/21 23/26 31/34'],
@@ -49,6 +50,8 @@ for (const [sp, count] of Object.entries({ Tiger: 25, Mocchi: 23, Suezo: 27 })) 
         assert.equal(new Set(list.map((t) => t.id)).size, ranks.length);
         list.forEach((t, i) => {
           assert.equal(t.rank, ranks[i]);
+          assert.ok(t.armRole && t.say === t.armRole.say && t.say.length > 0, t.name);
+          assert.doesNotMatch(t.say, /初手|次撃|被ダメ|与ダメ|次被弾|毎R|延長[0-9]+R|会心|強化消費|弱体消費/);
           assert.equal(t.name, series[t.rank + 1][0]);
           assert.ok(Number.isInteger(t.power) && Number.isInteger(t.guts) && t.guts > 0);
           const fx = Object.keys(Q.beatQuestTechRole(t)).filter((k) => !['say', 'turns'].includes(k));

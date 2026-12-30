@@ -5,9 +5,9 @@
 //   武器は、能力の数字に出ない分(技が増える・技の威力が伸びる・回復する)だけを、下の表で足す
 // 表の数は、同じ隊で1つずつ変えて「どれだけ強い敵に勝てるか」を測って決めた(docs/progress/beat-quest-dan-894-2026-12-26/README.md)
 const BEAT_QUEST_FORCE = Object.freeze({
-  bare: 0.83, each: 0.17, grow: 0.335, // 武器の倍率 = bare + 武器1本ごとに(each + grow × 威力が基準からいくつ伸びたか)。威力20の1本で 1。種類ごとの元の威力の差も入る(窓口 12/27)
+  bare: 0.83, each: 0.17, grow: 0.335, // 武器の倍率 = bare + 武器1本ごとに(each + grow × 威力が基準からいくつ伸びたか)。基準威力の1本で 1。種類ごとの元の威力の差も入る(窓口 12/27)
   form: Object.freeze({ bell: 0.1, flute: 0.7 }), // 最大ライフの割合で回復する武器の上乗せ。1体が2本持っても1回だけ。鈴の回復は本数を増やしても重ならず、笛は撃った数だけ回復するので、分けて測って決めた(12/26 測り直し)
-  power: 20, // 基準の威力(槍・弓)
+  power: 12, // ランク1の攻撃技の基準威力
   spd: 0.1, spdRef: 50,
 });
 // m … 戦いの隊員(beatQuestTurnStart の members の1つ)
@@ -16,9 +16,9 @@ const beatQuestForceOf = (m) => {
   const F = BEAT_QUEST_FORMULA, W = BEAT_QUEST_FORCE, n = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d), atk = Math.max(n(m.pow), n(m.wise));
   const hit = F.atkBase + atk * F.atkStat, life = n(m.hpMax) * (F.defRef + n(m.tough) * F.defTough + atk * F.defSame) / F.defRef;
   const arms = Object.values(m.wt || {}).filter((t) => t && !String(t.id).endsWith(':2') && beatQuestArmRoleOf(t.form)), kinds = new Set(arms.map((t) => t.form));
-  // 武器1本の分: 威力20(ふつうの武器)で each。威力が大きいほど必ず大きい(20より下は二乗でなだらかに・上は grow の傾きで。つなぎ目の傾きは同じ)。だから、技の威力が上がる持ち替えで総合力は下がらない
-  //   味方だけを助ける技は威力が無いので、育ちの倍率(up)で見る
-  const one = (t) => { const x = t.help ? n(t.up, 1) : n(t.power) / W.power; return x < 1 ? W.each * x * x : W.each + W.grow * (x - 1); };
+  // 武器1本の分: 基準威力で each。威力が大きいほど必ず大きい(基準より下は二乗でなだらかに・上は grow の傾きで。つなぎ目の傾きは同じ)。だから、技の威力が上がる持ち替えで総合力は下がらない
+  //   味方だけを助ける技は威力が無いので、技ランクの基準威力に育ちの倍率(up)を掛ける
+  const one = (t) => { const x = t.help ? (t.armRole ? n(t.up, 1) * [12, 17, 23, 31][Math.max(1, Math.min(4, n(t.rank, 1))) - 1] / W.power : n(t.up, 1)) : n(t.power) / W.power; return x < 1 ? W.each * x * x : W.each + W.grow * (x - 1); };
   const arm = W.bare + arms.reduce((x, t) => x + one(t), 0) + Object.keys(W.form).reduce((x, k) => x + (kinds.has(k) ? W.form[k] : 0), 0);
   return Math.round(Math.sqrt(Math.max(0, hit * life)) * (Math.max(1, n(m.speed, W.spdRef)) / W.spdRef) ** W.spd * arm);
 };

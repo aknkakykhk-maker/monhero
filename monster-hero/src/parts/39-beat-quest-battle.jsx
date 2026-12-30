@@ -2595,7 +2595,7 @@ const BeatQuestTechInfo = ({ t, sp, lv, on, full, onToggle }) => {
 const beatQuestArmTechSet = (party, equip, i) => {
   const st = beatQuestTurnStart({ party, boss: beatQuestStoryBossOf(1), tier: 2, equip, progression: true }), m = st.members[i];
   const list = m.techs.map((id) => beatQuestTechById(m.sp, id, m)).filter(Boolean), arms = list.filter((t) => t.from === 'arm'), own = list.filter((t) => t.from !== 'arm'), all = beatQuestOwnTechs(m.sp).map((t) => beatQuestTechById(m.sp, t.id, m));
-  const candidates = Object.values(m.wt || {}).filter((t) => t.armRole);
+  const candidates = beatQuestArmChoices(Object.values(m.wt || {})).filter((t) => t.armRole);
   const rest = [...candidates, ...all].filter((t) => !list.some((x) => x.id === t.id));
   return { st, m, list, arms, own, rest, room: Math.max(0, Math.min(all.length, BEAT_QUEST_ARM_SLOTS - arms.length)) };
 };
@@ -2672,7 +2672,7 @@ const BEAT_QUEST_ARM_TECH_CSS = `
 .bqts-i .nu{display:flex;align-items:center;gap:6px;font-size:11px;line-height:20px;font-weight:700}.bqts-i .nu b{font-size:15px;font-weight:900}.bqts-i .nu .g{margin-left:8px}.bqts-i .nu{margin-right:-118px;white-space:nowrap}
 .bqts-i .fx{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline;margin-right:-118px;font-size:12px;line-height:17px;font-weight:700}.bqts-i .at{flex-basis:100%;display:grid;grid-template-columns:repeat(5,auto);justify-content:start;gap:0 12px}.bqts-i .at em{font-style:normal;white-space:nowrap;font-size:11px;line-height:14px;color:#6a5336}.bqts-i .at span{display:grid}.bqts-i .at small{font-size:11px;line-height:14px;color:#6a5336;white-space:nowrap}.bqts-i .at b{font-size:14px;line-height:17px;font-weight:900}
 [data-bq-adventure-sheet] .bqts-i .mhg-plate.mhg-plate.mhg-plate.bqk-btn{position:absolute;right:8px;top:8px;width:112px;height:48px;min-height:48px;padding:0;font-size:14px}
-.bqts-l{display:grid;gap:4px;align-content:start}.bqts-l .cnt{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px;font-size:13px;line-height:18px;font-weight:900;color:#38271d}
+.bqts-l{display:grid;gap:4px;align-content:start;grid-auto-rows:max-content}.bqts-l .cnt{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px;font-size:13px;line-height:18px;font-weight:900;color:#38271d}
 .bqts .bqk-strip .ic img{max-width:none}.bqts .bqk-strip.own .ic{background:#5a7d9a;border-color:#e8dcc4}.bqts .bqk-strip.own .ic>img{left:0;top:0;width:100%;height:100%}.bqts .bqk-strip.off{opacity:.72}
 .bqts .bqk-strip[aria-pressed="true"]{outline:3px solid #b3261e;outline-offset:-4px;opacity:1}
 .bqts .bqk-strip .tx{grid-template-columns:minmax(0,1fr) auto;column-gap:8px}.bqts .bqk-strip .ld{grid-column:1;grid-row:1}.bqts .bqk-strip .st{grid-column:2;grid-row:1}.bqts .bqk-strip :is(.nm,.say){grid-column:1 / -1}.bqts .bqk-strip .nm{justify-content:space-between}
@@ -2681,9 +2681,9 @@ const BEAT_QUEST_ARM_TECH_CSS = `
  [data-bq-adventure-sheet="tech"] .bqts.bqts.mhqb-tsheet.tech{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);align-items:stretch;gap:4px 10px}[data-bq-adventure-sheet="tech"] .bqts .who{grid-column:1 / -1}
  .bqts-i{grid-area:2/1;align-self:start;max-height:100%;overflow-y:auto;min-height:0;padding:5px 10px}.bqts-i :is(.fx,.nu){margin-right:0}.bqts-i .at{gap:0 9px}[data-bq-adventure-sheet] .bqts-i .mhg-plate.mhg-plate.mhg-plate.bqk-btn{position:relative;top:auto;right:auto;width:100%;height:44px;min-height:44px;margin-top:5px}
  [data-bq-adventure-sheet="tech"] .bqts-l{grid-area:2/2;min-height:0;overflow-y:auto;overscroll-behavior:contain;gap:2px}[data-bq-adventure-sheet="tech"] .bqts-l .cnt{grid-area:auto;font-size:12px;line-height:16px}
- .bqts .bqk-strip{min-height:46px;padding-block:1px;grid-template-columns:auto 38px minmax(0,1fr)}.bqts .bqk-strip .ic{width:38px;height:38px}.bqts .bqk-strip .ld{display:none}.bqts .bqk-strip .nm{display:contents}.bqts .bqk-strip .nm>b{grid-area:1/1;font-size:14px}.bqts .bqk-strip .bqk-roles{grid-area:2/2;justify-self:end;flex-wrap:nowrap}.bqts .bqk-strip .say{grid-area:2/1;font-size:11px;line-height:13px;letter-spacing:-.03em;align-self:center}}
+ .bqts .bqk-strip{min-height:46px;padding-block:1px;grid-template-columns:auto 38px minmax(0,1fr)}.bqts .bqk-strip .ic{width:38px;height:38px}.bqts .bqk-strip .ld{display:none}.bqts .bqk-strip .nm{display:contents}.bqts .bqk-strip .nm>b{grid-area:1/1;font-size:14px}.bqts .bqk-strip .bqk-roles{grid-area:2/2;justify-self:end;flex-wrap:nowrap}.bqts .bqk-strip .say{grid-area:2/1/3/3;padding-right:64px;font-size:11px;line-height:13px;letter-spacing:-.03em;align-self:center}}
 @container bqSheet (min-aspect-ratio:1/1) and (max-width:620px){.bqts-i{position:relative}.bqts-i .hd{display:none}.bqts-i .nm{padding-right:86px;min-height:48px;align-content:center}.bqts-i .nm>b{font-size:13px;line-height:18px;letter-spacing:-.04em;flex-basis:100%;white-space:nowrap}.bqts-i .say{font-size:12px;line-height:16px}.bqts-i .nu{line-height:18px}.bqts-i .at{gap:0 4px;letter-spacing:-.07em}.bqts-i .at :is(small,em){font-size:10px}[data-bq-adventure-sheet] .bqts-i .mhg-plate.mhg-plate.mhg-plate.bqk-btn{position:absolute;top:4px;bottom:auto;left:auto;right:6px;width:82px;margin:0;font-size:12px}
- .bqts .bqk-strip .st{display:none}.bqts .bqk-strip .nm{display:flex}.bqts .bqk-strip .bqk-roles{grid-area:auto}.bqts .bqk-strip .say{grid-area:2/1/3/3}}
+ .bqts .bqk-strip .st{display:none}.bqts .bqk-strip .nm{display:flex}.bqts .bqk-strip .bqk-roles{grid-area:auto}.bqts .bqk-strip .say{padding-right:0}}
 `;
 // equip … 戦いに渡すのと同じ装備(80 の beatQuestEquipOf)。持っている武器のわざも、戦いと同じ候補・同じ付け方で見せる
 const BeatQuestTechSheet = (props) => (props.equip && props.equip.arms ? <BeatQuestArmTechSheet {...props} /> : <BeatQuestOldTechSheet {...props} />);
@@ -2974,6 +2974,15 @@ const BEAT_QUEST_POLISH_CSS = `
  .bqv-camp .bqp-main.bqp-wide .bqp-nums{gap:4px;font-size:9px;letter-spacing:-.4px}.bqv-camp .bqp-main.bqp-wide .bqp-nums strong{margin-left:1px;font-size:13px}
  .bqp-wide .bqp-nums .bqv-flames{position:absolute;right:4px;top:7px;display:flex;flex-direction:column}.bqv-camp .bqp-wide .bqv-tech:has(.fit){padding-inline:5px}.bqv-camp .bqp-wide .bqv-tech b:has(>em>.fit){padding-right:9px}.bqv-camp .bqp-wide .bqv-tech b em .fit{letter-spacing:-.06em;font-size:min(1em,calc(107.7cqi / var(--n)))} /* 狙われやすさの火は右の端に縦に並べ、名前に重ねない */.bqv-camp .bqp-wide .bqv-tech{position:relative}
  .bqv-camp .bqp-wide .bqv-tech.rest small:not(.ds){font-size:9px;letter-spacing:-.05em;text-align:left;overflow:visible;text-overflow:clip}.bqv-camp .bqp-wide .bqv-tech.rest:nth-child(odd) small:not(.ds){text-align:right}
+}
+@container bqcamp (max-width:700px) and (min-aspect-ratio:1/1){
+ .bqv-camp .bqp-wide .bqv-tech .mhqb-fxs[data-beat-quest-tech-say]{display:flex;grid-column:1/-1}
+ .bqv-camp .bqp-wide .bqv-tech:has(>[data-beat-quest-tech-say]){row-gap:0}
+ .bqv-camp .bqp-wide .bqv-tech [data-beat-quest-tech-say] .mhqb-fxc{font-size:10px;line-height:12px;letter-spacing:-.03em;word-break:normal}
+}
+@container bqcamp (max-width:700px) and (max-height:380px) and (min-aspect-ratio:1/1){
+ .bqv-camp .bqp-main.bqp-wide .bqv-tech:has(>[data-beat-quest-tech-say]){padding:2px 5px;min-height:58px;gap:0}
+ .bqv-camp .bqp-main.bqp-wide .bqv-tech:has(>[data-beat-quest-tech-say]) :is(b,.bqp-nums){line-height:14px}
 }
 /* 低い横: 技のダメージの予想を低くまとめ、順番の顔に重ねない */
 /* 低い横: Lv が2けたになっても、名前を切らない */
