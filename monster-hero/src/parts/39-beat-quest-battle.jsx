@@ -207,6 +207,10 @@ const BEAT_QUEST_BATTLE_CSS = `
 @media (max-height:640px){.mhqb-order{display:none}.mhqb-foe{flex-basis:130px;min-height:130px}.mhqb-foe img.art{height:70%}.mhqb-run .step{padding:2px}.mhqb-run .step small{display:none}.mhqb-run .step img,.mhqb-run .step i{width:28px;height:28px;flex-basis:28px}}
 
 .mhqs{position:fixed;inset:0;z-index:60;overflow:hidden;background:radial-gradient(80% 60% at 50% 35%,#2a1650,#0b0820);animation:mhqsIn .16s ease-out,mhqsOut .2s 2.2s ease-in forwards}
+/* 回復→敵の攻撃で、次の行動や被弾後の数字が場面の暗転／準備のすき間から見えないようにする。 */
+.mhqs.bqd-under{z-index:57;animation:none!important;opacity:1}
+.mhqs.bqd-under :is(.shake,.field-bg){animation:none!important}
+[data-bq-defense-wait] .bqv-panel:not(.bqlop),[data-bq-defense-wait] .bqv-panel:not(.bqlop) *{visibility:hidden}
 .mhqs.big{animation:mhqsIn .16s ease-out,mhqsOut .2s 2.2s ease-in forwards}
 .mhqs .shake{position:absolute;inset:0;animation:mhqsQuake .5s 1.35s ease-out}
 .mhqs .band{position:absolute;left:16px;right:16px;top:calc(12px + var(--mh-sa-top,0px));z-index:3;display:flex;align-items:baseline;justify-content:center;gap:8px;padding:8px 12px;border-radius:12px;background:#0f0b22;border:1px solid #3b3566;font-size:16px;font-weight:900;white-space:nowrap;min-width:0}
@@ -3312,6 +3316,8 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   React.useEffect(() => { if (pair && resumed.attack && BEAT_QUEST_SCENE_SEEN.key !== sceneKey) sceneDone(); }, [sceneKey]);
   const finishShown = () => { if (leadOn) { setLeadDone(sceneKey); return; } sceneDone(); };
   const shownSkip = leadOn || sceneSkip;
+  // 2つの場面が終わるまで、下の戦いには被弾前の姿を残す(短い札／演出なしでも同じ)。
+  const pairBusy = !!pair && (sceneWant || scene), pairUnder = pairBusy && !charge && beatQuestFxLen() !== 'none' && !(leadOn && shown.k === 'idle');
   const notesReady = !!(now && !b.over && !sceneWant && !scene && !total && !charge);
   React.useLayoutEffect(() => { beatQuestSetChoosing(notesReady); return () => beatQuestSetChoosing(false); }, [notesReady]); // 技を選ぶ間だけ、戦いの曲を演奏と同じ大きさに
   // 次の演奏の曲を先に読む。技の場面の間は取り寄せだけ、選ぶ画面になったら広げる
@@ -3435,14 +3441,15 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
     </div>
   );
   return (
-    <div data-mh-screen data-beat-quest data-beat-quest-battle data-bq-fx={fxOn ? '' : undefined} data-bq-foe-gone={fxOn && beatQuestFoeGone(b) ? '' : undefined} data-bq-scene-wait={fxOn && (sceneWant || scene) ? (b.over ? 'over' : '1') : undefined} className={`mhbq bqv-camp${entering ? ' bqv-entering' : ''}${charge ? ' bqc-on' : ''}`}><ViewCss>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS + (beatQuestPolishOn() ? BEAT_QUEST_POLISH_CSS + BEAT_QUEST_FOE_STAGE_CSS + BEAT_QUEST_LIFE_CSS + BEAT_QUEST_GREAT_GUARD_CSS + BEAT_QUEST_VANISH_CSS + BEAT_QUEST_CHARGE_CSS + BEAT_QUEST_FALL_CSS : '') + (b.armed ? BEAT_QUEST_EX_CSS : '') + BQF_CSS + BQQ_CSS + BQQ_BATTLE_CSS + BQ_FIT_CSS + (beatQuestPolishOn() ? BEAT_QUEST_FIELD_CSS + BEAT_QUEST_DAMAGE_CSS : '') + (lootWait ? BEAT_QUEST_LOOT_CSS : '')}</ViewCss>
+    <div data-mh-screen data-beat-quest data-beat-quest-battle data-bq-fx={fxOn ? '' : undefined} data-bq-foe-gone={fxOn && beatQuestFoeGone(b) ? '' : undefined} data-bq-defense-wait={pairBusy && !lapUi.loop ? '' : undefined} data-bq-scene-wait={fxOn && (sceneWant || scene) ? (b.over ? 'over' : '1') : undefined} className={`mhbq bqv-camp${entering ? ' bqv-entering' : ''}${charge ? ' bqc-on' : ''}`}><ViewCss>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS + (beatQuestPolishOn() ? BEAT_QUEST_POLISH_CSS + BEAT_QUEST_FOE_STAGE_CSS + BEAT_QUEST_LIFE_CSS + BEAT_QUEST_GREAT_GUARD_CSS + BEAT_QUEST_VANISH_CSS + BEAT_QUEST_CHARGE_CSS + BEAT_QUEST_FALL_CSS : '') + (b.armed ? BEAT_QUEST_EX_CSS : '') + BQF_CSS + BQQ_CSS + BQQ_BATTLE_CSS + BQ_FIT_CSS + (beatQuestPolishOn() ? BEAT_QUEST_FIELD_CSS + BEAT_QUEST_DAMAGE_CSS : '') + (lootWait ? BEAT_QUEST_LOOT_CSS : '')}</ViewCss>
       <div className="bqv-battle-lock" ref={boardRef}>
         <div className="bqv-mast"><ScreenHead title="ビートクエスト" onBack={back} backLabel="ビートクエストへ" compact right={typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight(<><BeatQuestHowtoButton />{beatQuestVolumeHeadButton()}</>) : null} /></div>
-        <BeatQuestBattleView b={charge ? charge.view : b} foeAct={charge ? null : foeAct} hold={charge ? (charge.kind === 'rest' && charge.who[0] ? { i: charge.who[0].i, id: '' } : null) : hold} pred={charge || exOn.length ? null : pred} exPick={exOn} onEx={notesReady && !lapUi.view ? exToggle : null} onPred={!charge && notesReady && picked ? (e) => showNote(e, { kind: 'pred', t: picked, m: mem, i: now.i, pred }) : null} onHurt={!charge && notesReady && fp && gPick === 'guard' ? (e) => showNote(e, { kind: 'hurt', fp }) : null} bare={!charge && !!foeTech && gPick !== 'guard'} loot={lootUnder && !lapUi.view ? run.drop.length : 0} panel={panel} cuePaused={!!charge || sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} />
+        <BeatQuestBattleView b={charge ? charge.view : pairBusy ? pair.lead : b} foeAct={charge ? null : foeAct} hold={charge ? (charge.kind === 'rest' && charge.who[0] ? { i: charge.who[0].i, id: '' } : null) : hold} pred={charge || exOn.length ? null : pred} exPick={exOn} onEx={notesReady && !lapUi.view ? exToggle : null} onPred={!charge && notesReady && picked ? (e) => showNote(e, { kind: 'pred', t: picked, m: mem, i: now.i, pred }) : null} onHurt={!charge && notesReady && fp && gPick === 'guard' ? (e) => showNote(e, { kind: 'hurt', fp }) : null} bare={!charge && !!foeTech && gPick !== 'guard'} loot={lootUnder && !lapUi.view ? run.drop.length : 0} panel={panel} cuePaused={!!charge || sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} />
       </div>
       {opened ? <BeatQuestBattleNotes info={opened} b={b} onClose={() => setNote(null)} /> : null}
       {!scene && again > 0 && !sceneSkip ? <BeatQuestFxGate key={`again${again}`} b={b}><BeatQuestScene b={b} onDone={againDone} /></BeatQuestFxGate> : null}
       {!scene && !again ? <BeatQuestFxTrialPanel canLoop={!sceneSkip} onLoop={() => setAgain(1)} /> : null}
+      {pairUnder ? <div className="mhqs mhqs-ally bqp bqd-under" data-bq-defense-under aria-hidden="true" style={beatQuestStoryBattleBgStyle(b)}><div className="shake"><i className="field-bg" /></div></div> : null}
       {charge ? <BeatQuestCharge key={`c${charge.key}`} charge={charge} onDone={() => { if (leadOn && shown.k === 'idle') setLeadDone(sceneKey); setCharge(null); }} /> : null}
       {scene && sceneEx ? <BeatQuestExShow key={sceneKey} b={b} log={sceneLog} fresh={exFresh.current} onDone={sceneDone} /> : null}
       {charge || !scene || !shown || sceneEx || (pair && resumed.attack) ? null : leadOn && shown.k === 'idle' ?
