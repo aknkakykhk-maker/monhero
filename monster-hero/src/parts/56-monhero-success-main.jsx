@@ -943,12 +943,14 @@ function MsxPlay({ owned, run, setRun, onPause, onFarm = null, onQuit, callNameO
   const [careSel, setCareSel] = useState('rest'); // 休む・遊ぶ・通院を選ぶ画面で選んでいる行動(Issue #6807 UI-2)
   // 期末の大会・最後の大会の当日(2026-11-14 社長「参考資料どおりに」・参考 te-30〜34): 芯が battle を立てても、すぐ組み合わせ表へは行かない。
   //   ① 当日のメイン(ボタンは「能力」と「大会(本番)」だけ)→ ② 受付に1つだけ → ③ 参加の確認 →「はい」で ④ 紋章の入り → ⑤ 表(MsxR3Battle)
-  //   「はい」を押した大会だけ preAt に持つ(保存しない。読み直したら当日のメインからもう一度)。やり直し・デビュー戦の再挑戦・勝ち負けのあとは挟まない
+  //   自主大会・デビュー戦の再挑戦も当日の持ち物を開ける。申し込みは済んでいるので受付・確認を重ねず、そのまま試合へ。
+  //   「はい」または出場を押した大会だけ preAt に持つ(保存しない)。砂時計のやり直し・勝ち負けのあとは挟まない。
   const [preAt, setPreAt] = useState(null);
   const [preDesk, setPreDesk] = useState(false);
-  const preB = run.phase === 'battle' && s.battle && s.battle.kind !== 'cup' ? s.battle : null;
-  const preKey = preB ? `${s.turn}|${preB.kind}|${preB.round || 0}` : null;
-  const preOn = !!(preB && typeof MsxR3PreDesk === 'function' && !preB.retry && !preB.again && !(run.out && run.out.r3) && !run.showPend && !msxLostOf(run) && !run.r3skip && preAt !== preKey);
+  const preB = run.phase === 'battle' && s.battle ? s.battle : null;
+  const preDirect = !!(preB && (preB.kind === 'cup' || preB.retry));
+  const preKey = preB ? `${s.turn}|${preB.kind}|${preB.round || 0}|${preB.id || ''}|${preB.retry || 0}` : null;
+  const preOn = !!(preB && typeof MsxR3PreDesk === 'function' && !preB.again && !(run.out && run.out.r3) && !run.showPend && !msxLostOf(run) && !run.r3skip && preAt !== preKey);
   const [, setScriptTick] = useState(0);
   // 台本(共通 + 助手の分)を読む。読み終わったら描き直して台詞を出す
   useEffect(() => { let alive = true; msxScriptLoad(s.aid).then(() => { if (alive) setScriptTick((n) => n + 1); }); return () => { alive = false; }; }, [s.aid]);
@@ -1154,7 +1156,7 @@ function MsxPlay({ owned, run, setRun, onPause, onFarm = null, onQuit, callNameO
   // ---- 覚醒・超覚醒(56-monsuc-awake.jsx の演出)。終わったら、ターンのはじめならメインへ・ターンの終わりなら閉じる ----
   else if (phase === 'awake' && run.out && run.out.fire && typeof MsxAwakeShow === 'function') {
     const f = run.out.fire; const then = run.out.then;
-    const done = () => { if (typeof msxSeenMark === 'function') msxSeenMark(f.kind === 2 ? 'aw.super' : 'aw.awake'); const next = pushLog({ ...run, out: null }, f.kind === 2 ? '超覚醒した!' : '覚醒した!'); const rest = Array.isArray(run.out.rest) ? run.out.rest : []; if (rest.length) setRun({ ...next, phase: 'awake', out: { fire: rest[0], rest: rest.slice(1), then } }); else if (then === 'item') setRun({ ...next, phase: 'main' }); else if (then === 'end') endTurnFlow({ ...next, phase: 'main' }); else toMain(next); };
+    const done = () => { if (typeof msxSeenMark === 'function') msxSeenMark(f.kind === 2 ? 'aw.super' : 'aw.awake'); const next = pushLog({ ...run, out: null }, f.kind === 2 ? '超覚醒した!' : '覚醒した!'); const rest = Array.isArray(run.out.rest) ? run.out.rest : []; if (rest.length) setRun({ ...next, phase: 'awake', out: { fire: rest[0], rest: rest.slice(1), then } }); else if (then === 'item') setRun({ ...next, phase: next.s.battle ? 'battle' : 'main' }); else if (then === 'end') endTurnFlow({ ...next, phase: 'main' }); else toMain(next); };
     // 超覚醒の実で 覚醒 → 超覚醒 と続くとき、1つ目の演出の数字はあとの分を引いて見せる(能力はもう両方ぶん上がっている)
     const later = Array.isArray(run.out.rest) ? run.out.rest : [];
     const showRun = later.length ? { ...run, s: { ...s, stats: Object.fromEntries(Object.entries(s.stats).map(([k, x]) => [k, x - later.reduce((a, r) => a + ((r.ups && r.ups[k]) || 0), 0)])) } } : run;
@@ -1433,9 +1435,9 @@ function MsxPlay({ owned, run, setRun, onPause, onFarm = null, onQuit, callNameO
       {partyOpen ? <MsxPartySheet s={s} tagAt={tagAt} onClose={() => setPartyOpen(false)}/> : null}
       <MsxStRow who={s} stats={s.stats}/>
       {preOn ? (
-        <div className="v-act v-act-pre" style={{ gridTemplateColumns: '1fr 1.5fr' }} data-msx-pre-main>
-          <button type="button" className="v-p" onClick={() => setSub('stats')}><div className="e">📊</div>能力{s.pts ? <small className="pt" data-msx-pts>能力P <b>{s.pts}</b></small> : <small>技・型・編成</small>}</button>
-          <button type="button" className="v-p main hb" onClick={() => setPreDesk(true)} data-msx-r3-precup><span className="hbt">本番</span>🏆 大会<small>{preName}</small></button>
+        <div className="v-act v-act-pre" style={{ gridTemplateColumns: preDirect ? '1fr' : '1fr 1.5fr' }} data-msx-pre-main>
+          {!preDirect ? <button type="button" className="v-p" onClick={() => setSub('stats')}><div className="e">📊</div>能力{s.pts ? <small className="pt" data-msx-pts>能力P <b>{s.pts}</b></small> : <small>技・型・編成</small>}</button> : null}
+          <button type="button" className="v-p main hb" onClick={() => preDirect ? setPreAt(preKey) : setPreDesk(true)} data-msx-r3-precup><span className="hbt">本番</span>🏆 大会<small>{preName}</small></button>
         </div>
       ) : can.includes('retry') ? (
         <div className="v-act" style={{ gridTemplateColumns: '1fr' }}><button type="button" className="v-p main" onClick={() => doAct({ kind: 'retry' })}>🏆 デビュー戦に再挑戦<small>勝つまでトレーニングはできない(負けるたび相手が少し弱くなる)</small></button></div>
@@ -1552,7 +1554,7 @@ function MsxBag({ owned = {}, run, setRun, v, ev, onClose }) {
     setRun({ ...run, s: r.state, log });
   };
   const blocked = t && !t.carry && typeof SUC.itemUsable === 'function' && !SUC.itemUsable(s, t.id); // 覚醒の実の期の条件・覚醒ずみ
-  const whyNot = blocked ? SUC.ITEMS && SUC.ITEMS[t.id] && SUC.ITEMS[t.id].fruit ? 'この日はトレーニングできないので使えない' : s.yosu && s.yosu.utsu && SUC.ITEMS && SUC.ITEMS[t.id] && (SUC.ITEMS[t.id].ama || SUC.ITEMS[t.id].fear) ? '「どんより」の間は使えない' : 'いまは使えない' : null; // 使えない理由(下のボタンと、選んだ物の札の両方に出す。縦320ではボタンが画面の下に隠れる)
+  const whyNot = blocked ? SUC.ITEMS && SUC.ITEMS[t.id] && SUC.ITEMS[t.id].fruit ? 'この日はトレーニングできないので使えない' : SUC.ITEMS && SUC.ITEMS[t.id] && Number.isInteger(SUC.ITEMS[t.id].elixir) ? 'この日は修行できないので使えない' : s.yosu && s.yosu.utsu && SUC.ITEMS && SUC.ITEMS[t.id] && (SUC.ITEMS[t.id].ama || SUC.ITEMS[t.id].fear) ? '「どんより」の間は使えない' : 'いまは使えない' : null; // 使えない理由(下のボタンと、選んだ物の札の両方に出す。縦320ではボタンが画面の下に隠れる)
   const ifxOn = ifx && typeof MsxItemUseFx === 'function';
   return (<>
     {ifxOn ? <MsxBand key={`ifx-${ifx.id}`} s={s} v={v} ev={ev} hpFrom={ifx.s0.hp} stFrom={ifx.s0.stress}/> : <MsxBand s={s} v={v} ev={ev}/>}
@@ -1560,7 +1562,7 @@ function MsxBag({ owned = {}, run, setRun, v, ev, onClose }) {
       {ifxOn ? <MsxItemUseFx key={ifx.id} run={run} fx={ifx} onDone={() => setIfx(null)}/> : null}
       <div className="v-bagw">
         {/* 見出しの「持ち物」は上の帯(戻るの横)にあるので、ここは決まりの1行だけ(育-109)。選んだ物の個数は下の札の ×N だけ */}
-        <div className="t"><small>使えるのは 1ターンに1個まで・使ってもターンは進まない</small></div>{/* 閉じるは左上の「← 戻る」1つ(M-7) */}
+        <div className="t"><small>育成の日・大会の日に各1個まで。使ってもターンは進まない</small></div>{/* 閉じるは左上の「← 戻る」1つ(M-7) */}
         <div className="v-bgrid">
           {bagList.map((x) => <button type="button" key={x.id} className={pick === x.id ? 'sel' : ''} onClick={() => setPick(x.id)}><span className="e" style={{ fontSize: 22 }}>{msxItemIco(x)}</span><i>×{x.n}</i><small style={JA_LABEL_STYLE}>{msxItemNameNode(x.name.replace('ガロエ印の', ''))}</small></button>)}
           {carryList.map((x) => <button type="button" key={`c-${x.id}`} className={`no${pick === x.id ? ' sel' : ''}`} onClick={() => setPick(x.id)}><span className="e" style={{ fontSize: 22 }}>{msxItemIco(x)}</span><small style={JA_LABEL_STYLE}>{msxItemNameNode(x.name.replace('ガロエ印の', ''))}</small></button>)}

@@ -2181,6 +2181,7 @@
       if (!it || it.use !== 'during' || it.gives || num(s.bag[key]) <= 0 || s.itemTurn === s.turn || s.over) return { state: s0, out: { ok: false } };
       if (it.awake && !awakeItemOk(s, it.awake)) return { state: s0, out: { ok: false, why: 'awake' } };
       if (it.fruit && !fruitDayOk(s)) return { state: s0, out: { ok: false, why: 'fruit-day' } };
+      if (Number.isInteger(it.elixir) && !fruitDayOk(s)) return { state: s0, out: { ok: false, why: 'elixir-day' } };
       if (loyalItemStop(s, it)) return { state: s0, out: { ok: false, why: 'utsu' } };
       s.bag[key] -= 1; s.itemTurn = s.turn;
       const fires = [];
@@ -2205,7 +2206,7 @@
     const fruitDayOk = (s) => Boolean(s) && !s.battle && !s.acted && !s.cond && !(s.debutLoss > 0 && !s.debutWon);
     // 甘え度・恐れ度だけを上げる物(ブリーダーライセンス)は、「どんより」の間は何も上がらない。減るだけになるので使わせない(社長 2026-12-26 r1223-997)
     const loyalItemStop = (s, it) => Boolean(s && s.yosu && s.yosu.utsu && (it.ama || it.fear || it.loyal) && !it.cure);
-    const itemUsable = (s, key) => { const it = ITEMS[key]; if (!it || it.use !== 'during' || it.gives || !s || s.over) return false; if (loyalItemStop(s, it)) return false; if (it.fruit && !fruitDayOk(s)) return false; return it.awake ? awakeItemOk(s, it.awake) : true; };
+    const itemUsable = (s, key) => { const it = ITEMS[key]; if (!it || it.use !== 'during' || it.gives || !s || s.over) return false; if (loyalItemStop(s, it)) return false; if ((it.fruit || Number.isInteger(it.elixir)) && !fruitDayOk(s)) return false; return it.awake ? awakeItemOk(s, it.awake) : true; };
 
     // ---- 助手からのお願い(WISH) ----
     // どの期にどのお願いを出すか(3種類を1回ずつ・育成の id で決まる)。能力はその時いちばん低い2つのどちらか
@@ -2240,7 +2241,9 @@
       else if (s.last && s.last.kind === 'cup') s.battle = { kind: 'cup', id: s.last.cup.id, sys: s.last.cup.sys, name: s.last.cup.name || null, star: s.last.cup.star, rival: s.last.cup.rival || null, round: 0 };
       else s.battle = forcedBattle(s);
       s.acted = false; s.reacted = false; s.issaDone = false; s.last = null; s.mealReady = false; s.mealOpts = null;
-      if (!s.battle) s.turn += 1;
+      // 大会の日は直前の育成の日とは別に1個使える。同じ大会中の再戦・同じ月の次の試合・復元ではリセットしない。
+      if (s.battle) s.itemTurn = 0;
+      else s.turn += 1;
       if (s.turn > TOTAL_TURNS) s.over = 'done';
       return { state: s, out: { ok: true, battle: s.battle } };
     };
