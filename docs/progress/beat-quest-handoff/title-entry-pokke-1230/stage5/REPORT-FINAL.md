@@ -1,5 +1,11 @@
 # ビートクエスト タイトル画面と始まりのお話：第1〜5段・最終点検用
 
+## 正式CIの最終結果（12:52 JST照合）
+- [CI 52666136440](https://github.com/aknkakykhk-maker/monhero/actions/runs/52666136440) は793本中784合格・9NG・時間切れ/欠落0。ビルドと配信物照合は成功。先に報告した7本に、組1の2本を追加。
+- `beat-quest-battle-bgm-loop-check.js`：20秒の selector 待ちで失敗。旧入口を通る試験か実行時不具合か特定し、タイトルの実操作を追従した上でBGMの合格条件を維持してください。
+- `rhythm-rotated-screens-check.js`：クエストのお話・戦い・記録の3画面が開かない。先に記した `rhythm-notch-screens-check.js` と共通の `rhythm-rotated-scenes.js` の入口を確認し、本来の画面を開く手順に合わせる。回転/表示/切り欠きの検査は緩めない。
+- 9本は未修正。マージ・公開不可、窓口点検待ち。
+
 - 対象 [下書きPR #11307](https://github.com/aknkakykhk-maker/monhero/pull/11307)、枝 `chatgpt/bq-title-entry-1230`。
 - 最終コード [4c72c751eb41162fff88c8a4344a9a219c0fa69c](https://github.com/aknkakykhk-maker/monhero/commit/4c72c751eb41162fff88c8a4344a9a219c0fa69c)。実録のローカル作業木はこのコミットと Git tree SHA `7e44ab92f6b2e660b1cc67f757811d886f3a9029` が一致。12/30 11:29 の社長指示に従って、段ごとの確認を続けて第5段まで下書きで作業。**main・マージ・公開は行っていません。**
 - 依頼: `requests/codex-1230-title-entry.md` と承認台本 `requests/bq-start-script-1230.md`。最新台本は冒頭追補を含みます。

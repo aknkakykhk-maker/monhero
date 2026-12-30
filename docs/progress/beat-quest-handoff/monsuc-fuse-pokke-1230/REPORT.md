@@ -1,5 +1,8 @@
 # モンヒロサクセス：合体候補を選ぶ／名前1行・表示数変更
 
+## 12:52 JST 正式CI合格
+- 追補 `a798266f` の [CI 52672650621](https://github.com/aknkakykhk-maker/monhero/actions/runs/52672650621) は **567/567 合格**、NG・時間切れ・欠落0、ビルド・配信物照合成功。保存台帳の漏れは解消。下書きPR #11310 のまま、保存ゲート・窓口点検・社長確認待ち。実機は未確認。
+
 ## 12:39 JST 正式CIと追補
 - 前先端 `51f68846` の [CI 52669308618](https://github.com/aknkakykhk-maker/monhero/actions/runs/52669308618) はビルド・配信物照合・9組合格、1組の `boot/save-keys-check.js` が新しい表示数設定キーの台帳漏れで初回・再試験とも失敗。ゲーム内データ破損を検出したものではありません。
 - [追補 a798266f](https://github.com/aknkakykhk-maker/monhero/commit/a798266fb8b6c923889f6f3ac986cf558c9f2c16) は `docs/spec/SAVE_DATA.md` に既定の標準・3〜6・不正値の扱い・表示だけの保存を1行追加、既存保護キーの錠にも1件追記（583→584、旧項目の並びも変更なし）。実装・検査条件・保存データは変更なし。正式 [再検査 52672650621](https://github.com/aknkakykhk-maker/monhero/actions/runs/52672650621) 待ち。保存ゲートと窓口点検を行い、マージ・公開はしない。
