@@ -620,12 +620,40 @@ const BEAT_QUEST_ARM_FOE = Object.freeze({
 });
 // 新しい武器の時の、Lv による攻撃とライフの伸び(今の伸びからの倍率)。装備の画面の数字もこれを通す
 const beatQuestArmLvUp = (lv) => (1 + BEAT_QUEST_ARM_LV_UP * (lv - 1)) / (1 + BEAT_QUEST_LV_GROW * (lv - 1));
+// ── 武器の能力(社長 2026-12-31 r1226-590〜593「武器ってステータスないの？」→ 形ごとに違う能力を付ける) ──
+//   [攻撃, ライフ, 防御, 素早さ]。攻撃・ライフ・防御は、装備ランク・強化・レア度で伸びる。素早さは伸びない。何本も持てば足す
+//   今週のボスには足さない(ランキングの点が変わるため)
+const BEAT_QUEST_ARM_STAT = Object.freeze({
+  greatsword: [26, 0, 0, -4], axe: [24, 0, 0, -4], staff: [22, 0, 0, -2], spear: [20, 0, 0, 2], katana: [20, 0, 0, 2], sword: [18, 0, 0, 0], bow: [18, 0, 0, 2], scythe: [18, 0, 0, 2], chakram: [18, 0, 0, 0],
+  claw: [17, 0, 0, 4], dagger: [16, 0, 0, 4], hammer: [16, 14, 12, -4], whip: [15, 12, 0, 2], gauntlet: [14, 20, 10, -4], stick: [14, 15, 0, 2], fan: [12, 18, 6, 2], baton: [12, 20, 0, 2], tome: [12, 16, 8, 0], bell: [10, 28, 0, 0], flute: [10, 26, 4, 0],
+});
+const BEAT_QUEST_ARM_STAT_GROW = Object.freeze({ tier: 0.25, plus: 0.03, rarity: Object.freeze({ N: 0, U: 0.15, R: 0.3, L: 0.5 }) });
+const beatQuestArmStatOf = (w) => {
+  const row = w && Object.hasOwn(BEAT_QUEST_ARM_STAT, w.form) ? BEAT_QUEST_ARM_STAT[w.form] : [0, 0, 0, 0], G = BEAT_QUEST_ARM_STAT_GROW;
+  const up = 1 + G.tier * (Math.max(1, Number(w && w.tier) || 1) - 1) + G.plus * Math.max(0, Number(w && w.plus) || 0) + (G.rarity[w && w.rarity] || 0);
+  return { atk: Math.round(row[0] * up), hp: Math.round(row[1] * up), def: Math.round(row[2] * up), spd: row[3] };
+};
+const beatQuestArmStatSum = (list) => list.map(beatQuestArmStatOf).reduce((n, x) => ({ atk: n.atk + x.atk, hp: n.hp + x.hp, def: n.def + x.def, spd: n.spd + x.spd }), { atk: 0, hp: 0, def: 0, spd: 0 });
+// 味方が武器の能力で強くなった割合だけ、敵も強くする(社長 r1226-591「敵の難易度曲線は同じラインになるように」)。[敵の強さの番号, ライフの倍率, 攻撃の倍率]。間は線でつなぐ
+//   数は、落ちた武器を順に持ち替えて進む隊で測った、攻め・耐える力の伸び(第1話の案内の3戦はそのまま)
+const BEAT_QUEST_ARM_FOE_UP = Object.freeze([[1, 1, 1], [2, 1.078, 1.058], [3, 1.125, 1.08], [4, 1.137, 1.095], [5, 1.166, 1.107], [6, 1.2, 1.128], [7, 1.22, 1.147], [8, 1.226, 1.152], [9, 1.233, 1.158], [10, 1.24, 1.168]]);
+const beatQuestArmFoeUp = (lv) => {
+  const L = BEAT_QUEST_ARM_FOE_UP, x = Math.max(1, Number(lv) || 1), k = L.findIndex((r) => r[0] >= x);
+  if (k < 0) return L[L.length - 1].slice(1); if (k === 0 || L[k][0] === x) return L[k].slice(1);
+  const a = L[k - 1], b = L[k], u = (x - a[0]) / (b[0] - a[0]); return [1, 2].map((i) => a[i] + (b[i] - a[i]) * u);
+};
 const beatQuestArmBegin = (st, party, equip, carry) => {
+  const statOn = !BEAT_QUEST_TURN_BOSSES.some((x) => x.id === st.bossId);
   st.armed = true; st.armActed = false; st.aw = 0;
   st.members.forEach((m, i) => {
     const key = beatQuestMemberKey(party.members[i]), up = beatQuestArmLvUp(m.lv), full = m.hp >= m.hpMax, was = m.hpMax;
     for (const k of ['atk', 'pow', 'wise']) if (Number.isFinite(m[k])) m[k] = Math.round(m[k] * up);
     m.hpMax = Math.round(m.hpMax * up);
+    if (statOn) {
+      const W = beatQuestArmStatSum(beatQuestArmsOf(equip.armWield, equip.arms, key, equip.armSlots || 1));
+      for (const k of ['atk', 'pow', 'wise']) if (Number.isFinite(m[k])) m[k] += W.atk;
+      m.hpMax += W.hp; if (Number.isFinite(m.tough)) m.tough += W.def; if (Number.isFinite(m.def)) m.def += W.def; if (Number.isFinite(m.speed)) m.speed = Math.max(1, m.speed + W.spd);
+    }
     const c = Array.isArray(carry) && carry[i]; m.hp = c && Number.isFinite(c.hp) ? Math.max(0, Math.min(m.hpMax, Math.round(c.hp))) : full ? m.hpMax : Math.round(m.hp * m.hpMax / was);
     m.guts = BEAT_QUEST_ARM_RULE.gutsStart; m.ab = (c && c.ab) || {}; m.ac = null;
     // だれでもどの武器も持てるので、武器の技は「ちから」「かしこさ」の高い方で撃つ
@@ -648,6 +676,7 @@ const beatQuestArmBegin = (st, party, equip, carry) => {
   const f = st.foe; f.quirks = beatQuestQuirksOf(st.bossId, f.kind); f.acts = 0; f.actAt = 0; f.cheer = 0; f.ad = {}; f.stag = 0;
   const no = /^bq_story_(\d+)$/.exec(String(st.bossId || '')), F = no && f.kind === 'boss' && BEAT_QUEST_ARM_FOE[no[1]];
   if (F) { if (F.hp) f.hpMax = f.hp = F.hp; if (F.atk) for (const k of ['atk', 'pow', 'wise']) f[k] = Math.max(1, Math.round(f[k] * F.atk)); }
+  if (statOn) { const [h, a] = beatQuestArmFoeUp(no ? Number(no[1]) : f.lv); f.hpMax = Math.max(1, Math.round(f.hpMax * h)); f.hp = f.hpMax; for (const k of ['atk', 'pow', 'wise']) if (Number.isFinite(f[k])) f[k] = Math.max(1, Math.round(f[k] * a)); }
   if (equip.talent) beatQuestTalentBegin(st, party, equip); // 渡すのは公開の印が入の時だけ(beatQuestEquipOf)
 };
 
