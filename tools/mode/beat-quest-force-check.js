@@ -105,12 +105,13 @@ ok('大剣はランク3・譜面は HELL 並みまで・防御ダウン中の役
   const { execFileSync } = require('node:child_process');
   const trial = require.resolve('./beat-quest-trial-balance.js'), camps = 10;
   for (const pick of TEAM) {
-    const run = (rates, grow) => execFileSync(process.execPath, [trial, '--fourth-json', '--pick', pick, '--eps', '4', '--gear', 'std', '--drops', '--ex', '1',
-      '--camps', String(camps), '--rates', rates, '--grow', String(grow)], { encoding: 'utf8' }).trim().split('\n').map((line) => JSON.parse(line));
-    const [trained] = run('50', 3), [mid, high] = run('60,80', 0);
-    ok(pick + ' 第4話の初回勝率: 成績50%で各話修行3回、60%と80%は修行なし',
-      trained.wins >= camps * 0.7 && mid.wins >= camps * 0.9 && high.wins === camps,
-      [trained, mid, high].map((r) => r.wins + '/' + camps).join('・'));
+    const run = (rates, grow, n = camps) => execFileSync(process.execPath, [trial, '--fourth-json', '--pick', pick, '--eps', '4', '--gear', 'std', '--drops', '--ex', '1',
+      '--camps', String(n), '--rates', rates, '--grow', String(grow)], { encoding: 'utf8' }).trim().split('\n').map((line) => JSON.parse(line));
+    // 成績50%は初回に負けてもよい(社長 2026-12-30・ガッツの自動回復5)。そのかわり、5回挑めば8割以上の人が勝てる事を、40組で見る
+    const [trained] = run('50', 3, 40), [mid, high] = run('60,80', 0), five = 1 - (1 - trained.wins / 40) ** 5;
+    ok(pick + ' 第4話: 成績50%は5回の挑戦で8割以上、60%は初回に9割以上、80%は全勝',
+      five >= 0.8 && mid.wins >= camps * 0.9 && high.wins === camps,
+      `${trained.wins}/40(5回で${Math.round(five * 100)}%)・${mid.wins}/${camps}・${high.wins}/${camps}`);
   }
 }
 console.log(ng ? `\nNG ${ng}件` : '\nすべてOK'); process.exit(ng ? 1 : 0);

@@ -9,7 +9,7 @@ const beatQuestChargeOf = (prev, b, key) => {
   const last = b.log[b.log.length - 1], idle = last.k === 'foe' && b.log.length > 1 && b.log[b.log.length - 2].k === 'idle' && b.log.length - prev.log.length === 2, num = (v, d) => (Number.isFinite(v) ? v : d);
   if (last.k !== 'rest' && !idle) return null;
   const G = BEAT_QUEST_GUTS_MAX, gain = idle ? num(b.log[b.log.length - 2].g, 0) : 0;
-  const who = prev.members.map((m, i) => ({ i, g0: num(m.guts, G), g1: idle ? Math.min(G, num(m.guts, G) + gain) : Math.min(G, num(m.guts, G) + num(last.v, 0)), h0: m.hp, h1: idle && Array.isArray(last.h0) ? num(last.h0[i], m.hp) : m.hp })).filter((x) => (idle ? prev.members[x.i].hp > 0 && (x.g1 > x.g0 || x.h1 > x.h0) : x.i === last.i));
+  const who = prev.members.map((m, i) => ({ i, g0: num(m.guts, G), g1: idle ? Math.min(G, num(m.guts, G) + gain) : Math.min(G, num(m.guts, G) + num(last.v, 0)), h0: m.hp, h1: idle && Array.isArray(last.h0) ? num(last.h0[i], m.hp) : m.hp })).filter((x) => (idle ? prev.members[x.i].hp > 0 && (x.g1 > x.g0 || x.h1 > x.h0) : x.i === last.i && (x.g1 !== x.g0 || x.h1 !== x.h0)));
   if (!who.length) return null;
   return { key, kind: idle ? 'idle' : 'rest', who, view: { ...prev, members: prev.members.map((m, i) => { const w = who.find((x) => x.i === i); return w ? { ...m, guts: w.g1, hp: w.h1 } : m; }) } };
 };
@@ -52,7 +52,7 @@ const BeatQuestCharge = ({ charge, onDone }) => {
     at(T.end, end);
     return () => { if (fix.current) fix.current(); dead = true; if (id) cancelAnimationFrame(id); timers.forEach(clearTimeout); anims.forEach((a) => { try { a.cancel(); } catch (e) { /* もう終わった動き */ } }); if (c) c.width = c.height = 1; };
   }, []);
-  return <div ref={ref} className="bqc" data-beat-quest-charge={charge.kind} role="status" onClick={end}><canvas ref={cv} aria-hidden="true" />{charge.who.map((w) => <p key={w.i} data-i={w.i}>{w.h1 > w.h0 ? <b className="hp">ライフ +{w.h1 - w.h0}</b> : null}<b>ガッツ +{w.g1 - w.g0}</b></p>)}</div>;
+  return <div ref={ref} className="bqc" data-beat-quest-charge={charge.kind} role="status" onClick={end}><canvas ref={cv} aria-hidden="true" />{charge.who.map((w) => <p key={w.i} data-i={w.i}>{w.h1 > w.h0 ? <b className="hp">ライフ +{w.h1 - w.h0}</b> : null}{w.g1 !== w.g0 ? <b>ガッツ +{w.g1 - w.g0}</b> : null}</p>)}</div>;
 };
 const BEAT_QUEST_CHARGE_CSS = `
 .bqc{position:absolute;inset:0;z-index:30;touch-action:manipulation}
