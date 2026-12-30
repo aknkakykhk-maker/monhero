@@ -228,7 +228,7 @@ const BeatQuestExShow = ({ b, log, fresh = false, demo = false, onDone }) => {
   }, []);
   const talking = (q) => (q && (q[0] === 'talk' || (q[0] === 'scene' && q[2] >= 0)) ? q[2] : -1);
   const tap = () => { if (!ph || board) return; if (talking(ph) >= 0 || ph[0] === 'found') go(k + 1); else if (!fresh) finish(true); };
-  if(tail) return <BeatQuestFoeFinish b={b} hit={hit} short={tail.short} drop={!!P.sc} onDone={after}/>;
+  if(tail) return <div data-beat-quest-ex-show="finish" style={{display:'contents'}}><BeatQuestFoeFinish b={b} hit={hit} short={tail.short} drop={!!P.sc} onDone={after}/></div>; // ライフが減り終えるまでは、まだ技の場面(案内や次の操作を出さない)
   const row = talking(ph) >= 0 ? P.talk[ph[2]] : null, sp = row && Number.isInteger(row[0]) ? P.c.sps[row[0]] : '', who = row ? (row[0] === '*' ? 'みんな' : sp ? row[2] || nameOf(b.members.find((m, i) => m.sp === sp && log.team.includes(i)) || { sp }) : '') : '';
   return (
     <div className={`bqe${wide ? ' wide' : ''}`} data-beat-quest-ex-show={ph ? ph[0] : 'load'} role="dialog" aria-label={P.c ? P.c.name : 'EX'} style={beatQuestStoryBattleBgStyle(b)} onClick={tap}>
