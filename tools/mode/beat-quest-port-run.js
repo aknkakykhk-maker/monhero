@@ -54,7 +54,7 @@ function begin(s, { no, seed, mode = 'story', spot, lv, tier = 2 }) {
   const b = Q.beatQuestRunStart({ ...args, boss });
   // ここで話数を確定した後、画面の初戦の処理をちょうど1回通す。次戦以降は RunNext が行う。
   b.run = { ...b.run, story: no, ch, firstClear: true };
-  return Q.storyBegin(b);
+  return Q.beatQuestStoryFightBegin(b);
 }
 function advance(s, b) {
   const next = b.run.lap ? Q.beatQuestLapNext : Q.beatQuestRunNext;
@@ -89,6 +89,7 @@ function unguarded(b) {
     const turn = { ...b, round: 1 + acts, foe, queue: [{ who: 'foe', i: 0 }] };
     const tech = Q.beatQuestFoeTechNow(turn);
     assert(tech);
+    assert(tech.rank >= 1 && tech.rank <= 3, '港の敵の技ランク ' + tech.name);
     const target = Q.beatQuestTechTarget(tech);
     assert(['one', 'all'].includes(target));
     for (const aim of target === 'all' ? [-1] : b.members.map((_, i) => i)) {
@@ -112,6 +113,15 @@ function record(before, after, now, result) {
     else assert(logs.length && logs.every(x => x.k !== 'foe') && after.over, '敵の手番を追えない');
   }
 }
+// 追加育成の再挑戦は、回復5で大技を連発できない時に備えて、軽い攻撃を選べるようにする。
+// 成績・ガッツ・所持品には手を加えず、実際に選べる技だけを候補にする。
+function economical(m) {
+  const choices = m.techs.filter(id => {
+    const t = Q.beatQuestTechById(m.sp, id, m);
+    return t && !t.help && t.guts <= 26 && t.guts <= m.guts;
+  });
+  return choices.length ? { ...m, techs: choices } : m;
+}
 function playOne(b, opt, result, rng) {
   const { auto, ex } = opt;
   assert(!auto || b.run.lap, '常にオートは周回の検査');
@@ -132,7 +142,11 @@ function playOne(b, opt, result, rng) {
       }
       // B は第1章の通し測定と同じ、中心の成績から1手ごとに上下8ポイント。A・C は攻守とも固定。
       const rate = opt.rate + (opt.vary ? (rng() - .5) * .16 : 0);
-      const id = now.who === 'ally' ? Q.beatQuestPickTechFor(b.members[now.i], rate) : null;
+      const m = now.who === 'ally' && b.members[now.i];
+      // 186の固定隊は支援専用技を攻撃候補に入れない。拾った装備で進むBは第1章の通し測定と同じ選び方。
+      const id = !m ? null : Q.beatQuestPickTechFor(opt.regroup ? economical(m) : opt.vary ? m : {
+        ...m, techs: m.techs.filter(t => !Q.beatQuestTechById(m.sp, t, m)?.help),
+      }, rate);
       const marv = Math.max(0, rate - .2);
       const perf = { rate, crit: false, marv, just: marv * .3, mJ: Math.round(marv * 20), nJ: 20, done: true };
       const played = id !== Q.BEAT_QUEST_REST_ID;
@@ -146,7 +160,7 @@ function playOne(b, opt, result, rng) {
 function suggested(b, arms) {
   const { run, members } = b, lv = run.trainLv || run.story;
   const base = Q.beatQuestForceNeed(lv, members.length, Q.beatQuestForceGot(arms, lv));
-  return Q.storyForce(base, run.train ? (run.ch === 1 ? lv : 0) : run.story, !!run.train);
+  return Q.beatQuestStoryForce(base, run.train ? lv : run.story, !!run.train, run.ch);
 }
 function fight(s, opt, settle) {
   let b = begin(s, opt);
@@ -173,6 +187,7 @@ function fight(s, opt, settle) {
       b = Q.beatQuestLapResolve(s, b, i => 'test-' + run.step + '-' + i, opt.now || 0).battle;
     }
     if (b.over !== 'win' || b.run.ended) break;
+    if (opt.bossTeam && run.step === run.foes.length - 2) s = opt.bossTeam;
     b = advance(s, b);
   }
   const win = b.over === 'win';

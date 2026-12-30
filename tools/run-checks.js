@@ -703,6 +703,13 @@ const SLOW_TOKEN_SEC = 120;   // ファイル名の語だけで選ばれたと�
 const BROAD_READERS = 30;      // これより多くの検査に名指しで読まれるファイルは「広く読まれる」(更新履歴・ヘルプ・譜面のデータなど)
 // 保存データ・ランキング・譜面を守る検査。選ばれたら必ず手元で回す(⑦・錠)。「unlock(解放)」と、画面の収まりだけを見る物(landscape・fit など)は錠ではない
 const { PROTECT_RE } = require('./run-checks-protect');
+// 行による絞り込みは過去の記録で検証中。切の間は差分の読み直しも計算もせず、同じ配列を返す。
+const SELECT_BY_LINE = false;
+function prSelection(picked, calculate) {
+  if (!SELECT_BY_LINE) return picked;
+  try { return calculate(picked.slice()); }
+  catch { console.warn('変更行の判定ができなかったので、従来の検査を全部残す'); return picked; }
+}
 function opensBrowser(c) { const meta = scriptMeta(c); return !!(meta.needsPlaywright || meta.needsServer || meta.ownServer); }
 // 機械の手が、本物の曲の時刻どおりに全部叩けた時を見る検査。ほかの検査と同時に回すと画面がつまり、手が遅れてノーツを落とす(2026-12-27・#11143 の CI)
 const HAND_PLAYED = new Set(['mode/beat-quest-play-return-check.js', 'mode/beat-quest-orb-check.js']);
@@ -1457,6 +1464,10 @@ async function main() {
       heavy=heavy.filter(c=>!plan.picked.includes(c));
     }
     if (opts.newSongs.length) console.log('新曲 '+opts.newSongs.join(' / ')+'。手元は追加曲と全体の軽い検査、PR は全曲を含む全体検査。');
+    if (opts.full && opts.shard && !opts.newSongs.length) {
+      plan.picked = prSelection(plan.picked, picked => require('./ci/selection').forPr(
+        module.exports, picked, opts.base, { ...readTimes(), ...require('./ci/check-times').recentTimes() }));
+    }
     const { reasons, core, dropped, identSkipped } = plan;
     const src = files.filter(f => !GENERATED_RE.test(f));
     if (!opts.parallel && !opts.serial) opts.parallel = Math.max(1, Math.min(4, require('os').cpus().length));
@@ -1627,5 +1638,5 @@ function printGate(opts) {
 }
 
 // 選び方を見張る検査(run-checks-select-check.js)から読み込めるようにする。直接打ったときだけ回す
-module.exports = { changedFiles, keepVisualCompare, checkEnv, buildShardTimes, executionTimes, localTimes, nightlyOnly, NIGHT_LIST, NIGHTLY_ONLY_SEC, shardPlan, takeFromQueue, localParts, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, failureText, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, portsOfCheck, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
+module.exports = { prSelection, changedFiles, keepVisualCompare, checkEnv, buildShardTimes, executionTimes, localTimes, nightlyOnly, NIGHT_LIST, NIGHTLY_ONLY_SEC, shardPlan, takeFromQueue, localParts, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, failureText, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, portsOfCheck, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
 if (require.main === module) main().catch(e => { console.error('NG: run-checks 自体が失敗:', e && e.stack || e); process.exit(2); });

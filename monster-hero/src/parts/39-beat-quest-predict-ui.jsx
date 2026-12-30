@@ -1,5 +1,5 @@
 // ==================== ビートクエスト: ダメージ予測の札と、押すと開く詳しい窓(攻め・守り・社長 r1226-342・354) ====================
-// 攻めも守りも同じ部品・同じ並び。目盛りは成績(%)で、色の付いた所 = 倒せる(金)/ 耐えられる(緑)。白い印 = いつもの成績
+// 攻撃の札はダメージの目盛り。守りと詳細の目盛りは成績(%)。白線は平均。
 // 札 … 「○○〜○○」・目盛り・「平均 72%」・「61%以上で撃破」/「41%以上で耐える」
 // 押すと開く窓 … ライフ(戦いの画面と同じライフバーと顔)→ 何%から倒せるか(耐えられるか)→ 大きい目盛り → クリティカル・属性・強化
 // 計算は beatQuestPredictAlly・beatQuestPredictFoe(39-beat-quest-battle.jsx)。ここは、いつもの成績の覚え書きと見た目だけ
@@ -62,20 +62,36 @@ const BeatQuestDamageBar = ({ pred, def = false, say = '' }) => {
     {pred.avg ? <i className="pin" style={{ left: `${beatQuestRateAt(pred, pred.avg.rate)}%` }} /> : null}
   </span>;
 };
+// 攻撃の帯はダメージを同じ縮尺で表示。白線が平均、赤い三角が敵の残りライフ。
+// 詳細の「何%で倒せるか」と防御は、これまでどおり成績の目盛り。
+const BeatQuestAttackRange = ({ pred, hp }) => {
+  const at = (v) => `${Math.max(0, Math.min(100, 100 * (v - pred.lo) / Math.max(1, pred.crit - pred.lo)))}%`;
+  return <span className="bqd-attack">
+    <span className="bqd-normal"><small>通常</small><strong>{beatQuestDamageRange(pred)}</strong></span>
+    <span className="bqd-extra"><small>クリティカル</small><strong>〜{pred.crit.toLocaleString()}</strong></span>
+    <span className="bqd-track" aria-hidden="true">
+      <i style={{ width: at(pred.hi) }} />
+      {pred.avg ? <i className="mean" style={{ left: at(pred.avg.v) }} /> : null}
+      {hp <= pred.crit ? <i className="hp-mark" style={{ left: at(hp) }} /> : null}
+    </span>
+  </span>;
+};
 // 札(攻め・守りで同じ形)。flat … 演奏の成績で変わらない時は、目盛りを出さない / stamp … 「61%以上で撃破」/ note … クリティカルの時だけの話(小さく)
-const BeatQuestRangeTag = ({ pred, def = false, label, stamp = '', bad = false, note = '', head = null, dan = 0, extra = null, flat = false, plus = null, onClick, ...rest }) => {
-  const range = beatQuestDamageRange(pred);
+const BeatQuestRangeTag = ({ pred, def = false, hp, label, stamp = '', bad = false, note = '', head = null, dan = 0, extra = null, flat = false, plus = null, onClick, ...rest }) => {
+  const range = beatQuestDamageRange(pred), split = !def && pred.crit > pred.hi && Number.isFinite(hp);
   return (
     <button type="button" {...rest} className={`bqp-pred bqd-tag${def ? ' def' : ''}`} style={{ '--n': range.length }} disabled={!onClick} onClick={onClick || undefined} aria-haspopup="dialog"
-      aria-label={`${label} ${range}${pred.avg ? `・平均${pred.avg.rate}%` : ''}${stamp || note ? `・${stamp || note}` : ''}`}>
+      aria-label={`${label} ${range}${split ? `・クリティカル最大${pred.crit}・敵の残りライフ${hp}` : ''}${pred.avg ? `・平均${pred.avg.rate}%` : ''}${stamp || note ? `・${stamp || note}` : ''}`}>
+      {split ? <BeatQuestAttackRange pred={pred} hp={hp} /> : <>
       <span className="t">{head}<span><small>{label}</small>{extra || (dan ? <BeatQuestDanPips d={dan} /> : null)}</span></span>
       <b>{range}</b>
       {plus}{flat ? null : <BeatQuestDamageBar pred={pred} def={def} />}
+      </>}
       <span className="g">{pred.avg ? <small data-beat-quest-pred-avg>平均 <strong>{pred.avg.rate}%</strong></small> : null}{stamp ? <em className={bad ? 'bad' : ''} data-beat-quest-kill={!def && pred.need !== null && pred.need < 100 ? '' : undefined /* はじめての案内(kill-able)が指す */}>{stamp}</em> : note ? <small className="cr">{note}</small> : null}</span>
     </button>
   );
 };
-const BeatQuestDamageTag = ({ pred, onClick }) => <BeatQuestRangeTag data-beat-quest-pred pred={pred} label="ダメージ" stamp={pred.need === null ? '' : beatQuestDamageSay(pred)} note={pred.maybe ? 'クリティカルで撃破' : ''} onClick={onClick} />;
+const BeatQuestDamageTag = ({ b, pred, onClick }) => <BeatQuestRangeTag data-beat-quest-pred hp={b.foe.hp} pred={pred} label="ダメージ" stamp={pred.need === null ? '' : beatQuestDamageSay(pred)} note={pred.maybe ? 'クリティカルで撃破' : ''} onClick={onClick} />;
 const beatQuestWhoFace = (m) => (typeof BeatQuestFace === 'function' ? <BeatQuestFace m={m} size={32} /> : <img src={beatQuestFaceSrc(m.sp)} alt="" />);
 // 敵の番の札。bare … 防御しない行動を選んでいる時(演奏の成績では変わらない)
 const BeatQuestHurtTag = ({ b, fp, bare = false, brace = false, braceOk = false, onClick }) => {
@@ -127,10 +143,10 @@ const BeatQuestDamageSheet = ({ info, b }) => {
   return <div className="bqd-sheet" data-beat-quest-damage-sheet>
     <p className="nm">{t.name}</p>
     <div className="lives"><BeatQuestLifeRow foe face={<img src={beatQuestFaceSrc(b.foe.look || b.foe.sp)} alt="" />} name="敵" hp={hp} max={Math.max(1, b.foe.hpMax)} lo={pred.lo} hi={pred.hi} /></div>
-    <p className={`say${pred.need === null ? ' no' : ''}`} data-beat-quest-need>{pred.need === null ? <>満点でも残り <b>{num(hp - pred.hi)}</b></> : pred.need <= 0 ? '必ず倒せる' : pred.need >= 100 ? '満点なら倒せる' : <><b>{pred.need}%</b>以上で倒せる</>}</p>
+    <p className={`say${pred.need === null ? ' no' : ''}`} data-beat-quest-need>{pred.need === null ? <>通常なら残り <b>{num(hp - pred.hi)}</b></> : pred.need <= 0 ? '必ず倒せる' : pred.need >= 100 ? '満点なら倒せる' : <><b>{pred.need}%</b>以上で倒せる</>}</p>
     <BeatQuestRateScale pred={pred} say="倒せる" avgText={pred.avg ? `約${num(pred.avg.v)}` : ''} />
     <dl>
-      {pred.crit ? <div><dt>クリティカル時</dt><dd><small>最大</small><b>{num(pred.crit)}</b>{pred.need === null && pred.crit >= hp ? <small>倒せる</small> : null}</dd></div> : null}
+      {pred.crit ? <div><dt>クリティカル・スーパー</dt><dd><small>最大</small><b>{num(pred.crit)}</b>{pred.need === null && pred.crit >= hp ? <small>倒せる</small> : null}</dd></div> : null}
       {foeEl && el ? <BeatQuestElRow from={el} to={foeEl} mul={<b className={mul > 0 ? 'up' : mul < 0 ? 'down' : ''}>{mul ? `${mul > 0 ? '得意' : '苦手'} ${beatQuestSigned(mul)}` : 'ふつう'}</b>} /> : null}
       <div><dt>いまの強化</dt><dd><b className={boost > 0 ? 'up' : boost < 0 ? 'down' : ''}>{boost ? beatQuestSigned(boost) : 'なし'}</b></dd></div>
     </dl>
@@ -178,6 +194,15 @@ const BEAT_QUEST_DAMAGE_CSS = `
 .bqd-tag .g small strong{font-size:14px;color:#fff;font-variant-numeric:tabular-nums}
 .bqd-tag .g em{order:0;margin:0 0 0 auto;padding:0;border:0;background:none;box-shadow:none;transform:none;font:900 14px/1.15 'Noto Sans JP',sans-serif;letter-spacing:0;color:#ffe25c;white-space:nowrap}
 .bqd-tag.def .g em{color:#a9f0b4}.bqd-tag .g em.bad{color:#ffb0a0}.bqd-tag .g .cr{margin-left:auto}
+.bqd-attack{grid-column:1/-1;display:grid;grid-template-columns:auto auto;align-items:end;gap:4px 9px;font:900 min(19px,calc(137px / var(--n)))/1.08 'Noto Sans JP',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;color:#ffdf76;text-align:left}
+.bqd-attack .bqd-extra{color:#80edff;text-align:right}
+.bqv-camp .bqd-tag .bqd-attack small{display:block!important;color:inherit;font-size:11px;line-height:1.2}
+.bqd-attack strong{color:inherit;font:inherit;letter-spacing:0}
+.bqd-track{grid-column:1/-1;position:relative;height:8px;border:1px solid #20120a;box-shadow:0 0 0 1px #d5b781;background:repeating-linear-gradient(120deg,#74efff 0 4px,#3799c6 4px 7px)}
+.bqd-track i{position:absolute;inset:0 auto 0 0;background:#ffda68;border-right:2px solid #231629}
+.bqd-track .mean{top:-2px;bottom:-2px;width:3px;background:white;border:0;box-shadow:0 0 0 1px #291c1b;transform:translateX(-50%)}
+.bqd-track .hp-mark{top:-4px;bottom:auto;transform:translateX(-50%);background:none;border:5px solid transparent;border-top:8px solid #ff6455;filter:drop-shadow(0 1px 1px #150d08)}
+@container bqcamp (max-width:360px) or (max-height:400px){.bqd-attack{font-size:min(16px,calc(115px / var(--n)));gap:3px 6px}}
 /* 目盛り: 墨のふちの帯。色の付いた所 = 倒せる(金)・耐えられる(緑) */
 .bqd-bar{position:relative;display:block;min-width:60px;height:8px;border:1.5px solid #20120a;background:repeating-linear-gradient(105deg,#6d5236 0 5px,#5c4329 5px 10px);box-shadow:0 0 0 1px #c9a56a}
 .bqd-bar i{position:absolute;top:0;bottom:0}

@@ -59,4 +59,81 @@ for (const spot of Q.BEAT_QUEST_TRAIN_SPOTS[1]) for (let lv = spot.lo; lv <= spo
 ok('第1章の修行の主: ランク2まで・Lv7 からは決め技だけランク3', !bad.length, bad.slice(0, 5).join(' / '));
 ok('今週のボス・ラッシュ(章を渡さない)は、前の選び方のまま', !start(Q.beatQuestStoryBossOf(1), 0).foe.set && start(Q.beatQuestStoryBossOf(1), 0).foe.techs.length === 5);
 ok('大剣はランク3・譜面は HELL 並みまで・防御ダウン中の役割は残る(r1223-903)', Q.BEAT_QUEST_ARM_ROLES.greatsword.rank === 3 && Q.BEAT_QUEST_ARM_ROLES.greatsword.vsDefDown === 0.5 && Math.max(...FORMS.map((k) => Q.BEAT_QUEST_ARM_ROLES[k].rank)) === 3);
+// 第1章の初戦・2戦目の違いと、港の道中2戦・山場の違いを調べる。周回は次の戦いで二重に掛けない。
+{
+  const equip = { arms: Q.beatQuestNormalizeArms({ items: [] }), armWield: {}, armSlots: 1 };
+  const same = (a, b) => ['hpMax', 'atk', 'pow', 'wise', 'lv', 'def', 'speed'].every((k) => a[k] === b[k]);
+  const speed = (base, row, boss) => boss ? row.bossSpeed || base.speed : Math.max(row.roadSpeed || 0, base.speed);
+  const inOrder = (st) => JSON.stringify(st.queue) === JSON.stringify(Q.beatQuestTurnOrder(JSON.parse(JSON.stringify(st))));
+  for (let no = 1; no <= 20; no++) {
+    const ch = Math.ceil(no / 10), boss = Q.beatQuestStoryBossOf(no), args = { party, boss, equip, ch, tier: 2, seed: 123 };
+    const plain = Q.beatQuestRunPlan(args), changed = no >= 3;
+    const start = (f, lap = false) => Q.beatQuestTurnStart({ ...args, boss: f, progression: true, lap });
+    let lap = Q.beatQuestLapStart({ ...args, no }), good = true;
+    for (let step = 0; step < 4; step++) {
+      const planned = lap.run.foes[step], base = start(planned, true).foe;
+      const row = Q.BEAT_QUEST_LAP_POWER[no], expected = { ...base };
+      if (changed) {
+        expected.hpMax = Math.round(base.hpMax * (step === 3 ? row.bossHp : row.roadHp));
+        expected.speed = speed(base, row, step === 3);
+        for (const k of ['atk', 'pow', 'wise']) expected[k] = Math.round(base[k] * (step === 3 ? row.bossAtk : row.roadAtk));
+      }
+      good &&= lap.run.step === step && same(lap.foe, expected) && lap.foe.hp === expected.hpMax;
+      if (ch === 2) good &&= inOrder(lap);
+      if (!step) good &&= same(base, start(plain[0]).foe);
+      if (step === 3) break;
+      lap = Q.beatQuestLapSettle({ ...lap, over: 'win' });
+      lap.run.lapDone = step;
+      lap = Q.beatQuestLapNext(lap, party, equip);
+    }
+    const st = start(plain[2]), run = { story: no, ch, step: 2, firstClear: false };
+    const story = Q.beatQuestStoryFightBegin({ ...st, run });
+    const stronger = (f, base) => f.hpMax > base.hpMax && f.atk > base.atk;
+    good &&= changed ? stronger(story.foe, st.foe) && stronger(lap.foe, start(plain[2], true).foe) && !same(story.foe, lap.foe) : same(story.foe, st.foe) && same(lap.foe, st.foe);
+    if (changed) {
+      const row = Q.BEAT_QUEST_STORY_POWER[no];
+      for (const [step, planned] of plain.entries()) {
+        const before = start(planned), base = before.foe, expected = { ...base };
+        const first = ch === 1 && step === 0;
+        expected.speed = speed(base, row, step === 2);
+        expected.hpMax = Math.round(base.hpMax * (step === 2 ? row.bossHp : first ? 1.01 : row.roadHp));
+        for (const k of ['atk', 'pow', 'wise']) expected[k] = Math.round(base[k] * (step === 2 ? row.bossAtk : first ? 1.05 : row.roadAtk));
+        const after = Q.beatQuestStoryFightBegin({ ...before, run: { ...run, step, firstClear: true } });
+        good &&= same(after.foe, expected) && after.foe.hp === expected.hpMax;
+        if (ch === 2) good &&= inOrder(after);
+      }
+    }
+    good &&= same(st.foe, start(Q.beatQuestRunPlan(args)[2]).foe);
+    ok('第' + no + '話: 物語・周回の強さと4戦の引き継ぎ', good);
+  }
+  // 物語で実際に山場に着いた時のライフ。第3・4話は2体用の補正も通す。
+  const storyLife = [800, 1450, 2000, 3500, 3900, 4600, 5250, 5900, 6500, 8400];
+  for (const [i, expected] of storyLife.entries()) {
+    const no = i + 1, size = no < 3 ? 1 : no < 5 ? 2 : 3;
+    const field = { members: party.members.slice(0, size) };
+    let b = Q.beatQuestRunStart({ party: field, boss: Q.beatQuestStoryBossOf(no), equip, tier: 2, seed: 123, progression: true, ch: 1 });
+    b = Q.beatQuestStoryFightBegin({ ...b, run: { ...b.run, story: no, ch: 1, firstClear: true } });
+    for (let n = 0; n < 2; n++) b = Q.beatQuestRunNext({ ...b, over: 'win' }, field, equip);
+    ok('第' + no + '話の山場に着いた時のライフ', b.foe.kind === 'boss' && b.foe.hpMax === expected && b.foe.hp === expected);
+  }
+  const members = team(12, [{}]), ratio = (ch) => Q.beatQuestDanStory({ members, run: { train: 'spot', trainLv: 12, ch } }).ratio;
+  const base = Q.beatQuestForceNeed(12, members.length, Q.beatQuestForceGot(null, 12)), power = Q.beatQuestForceSum(members);
+  ok('同じLv12でも第1章の修行の補正が第2章に掛からない', ratio(1) === power / Math.round(base * 1.02)
+    && ratio(2) === power / Math.round(base * 1.08) && ratio(3) === power / base);
+  const needs = Array.from({ length: 12 }, (_, i) => Q.beatQuestStoryForce(Q.beatQuestForceNeed(i + 10), i + 10));
+  ok('第10話から港の終わりまで推奨が上がり、次の章の推奨より低い', needs.every((v, i) => !i || v > needs[i - 1]));
+}
+// 第4話は2体で挑む。話数と同じLvの3体では見えない、低成績での難しさも自然な育ち方で検査する。
+{
+  const { execFileSync } = require('node:child_process');
+  const trial = require.resolve('./beat-quest-trial-balance.js'), camps = 10;
+  for (const pick of TEAM) {
+    const run = (rates, grow) => execFileSync(process.execPath, [trial, '--fourth-json', '--pick', pick, '--eps', '4', '--gear', 'std', '--drops', '--ex', '1',
+      '--camps', String(camps), '--rates', rates, '--grow', String(grow)], { encoding: 'utf8' }).trim().split('\n').map((line) => JSON.parse(line));
+    const [trained] = run('50', 3), [mid, high] = run('60,80', 0);
+    ok(pick + ' 第4話の初回勝率: 成績50%で各話修行3回、60%と80%は修行なし',
+      trained.wins >= camps * 0.7 && mid.wins >= camps * 0.9 && high.wins === camps,
+      [trained, mid, high].map((r) => r.wins + '/' + camps).join('・'));
+  }
+}
 console.log(ng ? `\nNG ${ng}件` : '\nすべてOK'); process.exit(ng ? 1 : 0);

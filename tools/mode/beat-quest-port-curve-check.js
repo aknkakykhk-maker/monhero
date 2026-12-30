@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { Q, range, seedOf, begin, hp, fight, unguarded } = require('./beat-quest-port-run');
 const { fixed, counters, levelOf } = require('./beat-quest-port-teams');
 const { picks, routes, journey } = require('./beat-quest-port-journey');
-const { summarize, byRoute, measure } = require('./beat-quest-port-curve');
+const { summarize, byRoute } = require('./beat-quest-port-curve');
 const { same, cases } = require('./beat-quest-port-parity-check');
 
 // 1戦目だけ違っても失敗しなければならない。第4話の組と第2章初戦は照合対象から外さない。
@@ -19,12 +19,55 @@ for (const mode of ['story', 'lap']) {
   assert.throws(() => same(b, s.arms, { foe: { ...b.foe, hp: b.foe.hp + 1 } }, '初戦'), /初戦 敵が画面と違う/);
   assert(unguarded(b).shots >= b.foe.techs.length);
 }
-if (!Q.powerOn) assert.throws(() => measure({ part: 'A', smoke: false }), /186待ち/);
-for (const no of [8, 9, 10]) assert(Q.beatQuestForceGot(fixed(no).arms, no));
+assert(Q.powerOn);
+for (const no of range(3, 20)) {
+  assert(Q.BEAT_QUEST_STORY_POWER[no] && Q.BEAT_QUEST_LAP_POWER[no], '物語か周回の強さの表が無い 第' + no + '話');
+}
+for (const no of [8, 9, 10]) {
+  const road = fixed(no, 1, 0, 'story', null, no, true), boss = fixed(no);
+  assert(!Q.beatQuestForceGot(road.arms, no) && Q.beatQuestForceGot(boss.arms, no));
+  assert.equal(road.arms.items.length + 1, boss.arms.items.length);
+  const first = boss.armWield[Q.beatQuestMemberKey(boss.party.members[0])][0];
+  assert.equal(boss.arms.items.find(w => w.uid === first).form, Q.beatQuestArmGiftsOf(no, 'before')[0][0]);
+}
 for (const spot of Q.BEAT_QUEST_TRAIN_SPOTS[2]) {
-  const lv = Q.beatQuestTrainLevels({ cleared: range(1, 20) }, spot)[0], no = spot.after;
-  const b = begin(fixed(no, 1, 0, 'train', null, lv), { no, seed: seedOf(0, no), mode: 'train', spot, lv });
-  assert(unguarded(b).shots >= b.foe.techs.length);
+  let previous;
+  for (const lv of Q.beatQuestTrainLevels({ cleared: range(1, 20) }, spot)) {
+    const no = spot.after;
+    const s = fixed(no, 1, 0, 'train', null, lv);
+    const b = begin(s, { no, seed: seedOf(0, no), mode: 'train', spot, lv });
+    const levels = Q.beatQuestTrainLevels(s.story, spot), power = { size: 3, arms: s.arms };
+    const now = Q.beatQuestStoryForce(Q.beatQuestForceNeed(lv, 3, Q.beatQuestForceGot(s.arms, lv)), lv, true, 2);
+    assert.equal(Q.beatQuestTrainStartLv(levels, { ...power, now }, 2), lv);
+    assert.equal(Q.beatQuestTrainStartLv(levels, { ...power, now: now - 1 }, 2), Math.max(spot.lo, lv - 1));
+    assert.equal(Q.beatQuestDanStory(b, s.arms).ratio, Q.beatQuestForceSum(b.members) / now);
+    const base = Q.beatQuestFoeStats(Q.beatQuestTrainLord(spot, lv), 2), row = Q.BEAT_QUEST_STORY_POWER[Math.min(20, lv)];
+    assert(b.foe.techs.length && b.foe.techs.every(id => Q.beatQuestTechById(b.foe.sp, id)?.rank <= 3),
+      '港の修行の技ランク ' + spot.id + ' Lv' + lv);
+    assert.equal(b.foe.hpMax, row.trainHp + Math.max(0, lv - 20) * 80);
+    for (const k of ['atk', 'pow', 'wise']) assert.equal(b.foe[k], Math.round(base[k] * row.trainAtk[spot.foes.at(-1)]));
+    if (previous) {
+      assert(b.foe.hpMax > previous.hpMax && b.foe.atk > previous.atk);
+      assert(b.foe.atk <= previous.atk * 1.08, '修行の攻撃が急に上がっている ' + spot.id + ' Lv' + lv);
+    }
+    const probe = unguarded(b);
+    assert(probe.shots >= b.foe.techs.length && !probe.lethal);
+    previous = b.foe;
+  }
+}
+
+// 小さいライフの子が全体攻撃で2人をかばう。1手目で盾を使い、次の手には倒れる。
+for (const mode of ['story', 'lap', 'train']) {
+  const no = 12, spot = Q.BEAT_QUEST_TRAIN_SPOTS[2][0];
+  const b = begin(fixed(no, 1, 0, mode), { no, seed: seedOf(0, no), mode, spot, lv: 12 });
+  const m = b.members[0], vs = [0, 0, 0];
+  m.hp = m.hpMax = 400; m.sh = 60; m.ac = { t: 1, v: .5 };
+  for (const j of [1, 2, 0]) Q.beatQuestArmHurt(b, j, 300, 0, vs);
+  assert.equal(m.sh, 0);
+  assert.equal(vs[0], 399);
+  assert.equal(m.hp, 1);
+  Q.beatQuestArmHurt(b, 0, 10, 0, []);
+  assert.equal(m.hp, 0);
 }
 
 // 順番を変えても、同じ種と同じ装備なら同じ戦いになる。別の隊の装備は渡さない。
@@ -34,8 +77,22 @@ for (const no of range(11, 20)) {
   const targets = no === 18 ? ['water', 'wind'] : [Q.beatQuestElOf(Q.beatQuestStoryBossOf(no).sp)].filter(Boolean);
   const plain = fixed(no);
   assert.equal(plain.gear.items.length, 0);
+  const need = Q.beatQuestStoryForce(Q.beatQuestForceNeed(no, 3, Q.beatQuestForceGot(plain.arms, no)), no);
+  const current = Q.beatQuestDanStory(begin(plain, { no, seed }), plain.arms);
+  assert.equal(Q.beatQuestDanShift(current.ratio), 0, '支給相当の隊で譜面の段がずれる');
+  const lap = fixed(no, 1, 0, 'lap');
+  const battle = begin(lap, { no, seed, mode: 'lap' });
+  assert.equal(Q.beatQuestDanStory(battle, lap.arms).ratio, Q.beatQuestForceSum(battle.members) / need);
+  assert.equal(current.ratio, Q.beatQuestDanStory(battle, lap.arms).ratio);
+  const boss = Q.beatQuestStoryBossOf(no);
+  const row = Q.BEAT_QUEST_STORY_POWER[no];
   const first = fight(plain, { no, seed, rate: .8, ex: false, observe(b) {
-    assert(unguarded(b).shots >= b.foe.techs.length);
+    if (b.foe.kind === 'boss') {
+      assert.equal(b.foe.hpMax, boss.hp, '物語の山場に周回の短縮を掛けない');
+      assert.equal(b.foe.port.taken, row.bossTaken, '物語だけに港の守りを反映');
+    }
+    const probe = unguarded(b);
+    assert(probe.shots >= b.foe.techs.length && !probe.lethal);
   } });
   for (const [index, team] of teams.entries()) {
     for (const el of targets) assert(team.some(sp => Q.beatQuestElVs(Q.beatQuestElOf(sp), el) === 'good'));
@@ -48,6 +105,10 @@ for (const no of range(11, 20)) {
       if (stage === 2) assert.deepEqual(s.arms.items, plain.arms.items);
     }
   }
+  const lapped = fight(lap, { no, mode: 'lap', seed, rate: .8, ex: false, observe(b) {
+    if (b.foe.kind === 'boss') assert.equal(b.foe.port.taken, undefined, '周回に物語の守りを重ねない');
+  } });
+  assert(first.boss && lapped.boss, '物語と周回の山場の両方に到達して調べる');
   assert.deepEqual(fight(plain, { no, seed, rate: .8, ex: false }), first);
 }
 
@@ -58,6 +119,7 @@ const summary = summarize([{ ...base, win: true, hp: 80 }, { ...base, win: false
 assert.equal(summary.winHp, 80);
 assert.equal(summary.hp, 40);
 assert.equal(summary.win, 50);
+assert.equal(summarize([{ ...base, hp: 40, win: false, reason: 'time' }]).timedOut, 1);
 assert.equal(summarize([]).win, null);
 
 // 第4話で1人が止まった場合、第5話以降を残る7人全勝で100%扱いにしない。

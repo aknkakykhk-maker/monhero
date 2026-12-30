@@ -32,6 +32,7 @@ async function prepare() {
     const foes = beatQuestRunPlan({ party, boss: beatQuestStoryBossOf(no), seed });
     let b = beatQuestTurnStart({ party, boss: foes[2], tier: 2, equip, progression: true, ch });
     b.run = { step: 2, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed, story: no, ch };
+    b = beatQuestStoryFightBegin(b);
     if (ch === 2 && b.foe.port?.no !== no) throw Error('山場が違う ' + no);
     b.queue = b.queue.filter((x) => x.who !== 'foe');
     if (attack) {

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // 先に node tools/build.js。全項目は node tools/mode/beat-quest-port-curve.js > 計測.json
 // --smoke は配線の確認だけ。--part A / B / C / train で分けても、画面との比較を先に通す。
+// --part growth は50％で15回負けた時だけ周回を足す別測定。通常の B には混ぜない。
 // --baseline は第10話までの A・B。--jobs 4 で話・相棒を4つに分担。各回の手順と種は変えない。
 'use strict';
 const assert = require('node:assert/strict');
@@ -18,10 +19,11 @@ function summarize(list) {
     return a.length ? round(a.reduce((sum, x) => sum + x, 0) / a.length) : null;
   };
   const wins = list.filter(x => x.win).length;
+  const timedOut = list.filter(x => x.reason === 'time').length;
   assert(list.every(x => [x.road, x.hp, x.peak, x.turns, x.force, x.need].every(Number.isFinite)), '測定値が欠けている');
   return {
     // 線の直前・直後を丸めて合格にしない。残量と勝率は表に載せるときだけ丸める。
-    n: list.length, wins, win: 100 * wins / list.length, road: mean(x => x.road),
+    n: list.length, wins, timedOut, win: 100 * wins / list.length, road: mean(x => x.road),
     hp: list.reduce((sum, x) => sum + x.hp, 0) / list.length,
     winHp: mean(x => x.win ? x.hp : null), reached: list.filter(x => x.boss).length,
     turns: mean(x => x.turns), longest: Math.max(...values(x => x.turns)), ex: mean(x => x.exCount),
@@ -31,7 +33,9 @@ function summarize(list) {
   };
 }
 function testTeam(no, runs, stage, index, opt, team) {
-  const s = fixed(no, stage, index, opt.mode, team, opt.lv ?? levelOf(no));
+  const complete = fixed(no, stage, index, opt.mode, team, opt.lv ?? levelOf(no));
+  const bossTeam = no <= 10 && stage === 1 && opt.mode === 'story' ? complete : null;
+  const s = bossTeam ? fixed(no, stage, index, opt.mode, team, levelOf(no), true) : complete;
   const { auto, ex } = opt;
   const probes = new Map();
   const observe = no >= 11 && stage <= 2 && !auto && !ex ? b => {
@@ -40,7 +44,7 @@ function testTeam(no, runs, stage, index, opt, team) {
     if (!probes.has(key)) probes.set(key, unguarded(b));
   } : undefined;
   const list = range(0, runs - 1).map(sample => fight(s, {
-    ...opt, no, seed: seedOf(sample, no), rate: .8, observe,
+    ...opt, no, seed: seedOf(sample, no), rate: .8, observe, bossTeam,
   }));
   if (auto || !ex) assert(list.every(x => x.exCount === 0));
   const lv = Q.beatQuestLevelOf(s.party.members[0].exp).lv;
@@ -99,7 +103,8 @@ function players(samples, finish, assigned) {
       const laps = list.flatMap(x => x.laps), practice = list.flatMap(x => x.training);
       const avg = k => list.length ? round(list.reduce((s, x) => s + x[k], 0) / list.length) : null;
       return { no, ...summarize(list), missing: samples - list.length, blocked: list.filter(x => x.blocked).length,
-        attempts: avg('attempts'), weapons: avg('picked'), armor: avg('armor'), plus: avg('plus'),
+        attempts: avg('attempts'), mostAttempts: Math.max(0, ...list.map(r => r.attempts)),
+        weapons: avg('picked'), armor: avg('armor'), plus: avg('plus'),
         lapRuns: laps.length, lapWins: laps.filter(Boolean).length, trainRuns: practice.length, trainWins: practice.filter(Boolean).length };
     });
     entries.push({ pick, route: plan.code, story });
@@ -127,13 +132,25 @@ function byRoute(entries, samples, finish = 20) {
     return [code, rows];
   }));
 }
+function growth(samples, assigned) {
+  const plan = { ...routes.find(r => r.code === '50x3'), growth: true };
+  return picks.flatMap((pick, i) => {
+    if (!assigned(i)) return [];
+    return range(0, samples - 1).map(sample => {
+      const rows = journey(pick, plan, sample);
+      const extra = rows.filter(r => r.growth).map(r => ({ no: r.no, ...r.growth }));
+      return { pick, sample, finish: rows.at(-1).no, cleared: !rows.at(-1).blocked, extra };
+    });
+  });
+}
 function block({ part, smoke, baseline, jobs = 1 }, index) {
-  if (!Q.powerOn && !smoke) throw Error('186待ち。準備の点検だけなら --smoke を指定してください。');
+  assert(Q.powerOn, '第1・2章の物語と周回の強さを読み込めません');
   const assigned = i => i % jobs === index;
   const all = !part, finish = baseline ? 10 : 20;
   const episodes = range(8, finish).filter((_, i) => assigned(i));
   const n = smoke ? 1 : 100, samples = smoke ? 1 : 30;
-  const out = { smoke, powerOn: Q.powerOn, finish };
+  const out = { smoke, powerOn: Q.powerOn, finish, gutsRound: Q.BEAT_QUEST_ARM_RULE.gutsRound };
+  if (part === 'growth') out.growth = growth(samples, assigned);
   if (all || part === 'A' || part === 'C') {
     out.A = {};
     if (!baseline && (all || part === 'C')) out.C = {};
@@ -152,9 +169,14 @@ function block({ part, smoke, baseline, jobs = 1 }, index) {
 }
 function combine(blocks) {
   const out = blocks[0];
+  assert(blocks.every(b => b.gutsRound === Q.BEAT_QUEST_ARM_RULE.gutsRound), '測定の途中でガッツの回復量が変わりました');
   for (const key of ['A', 'C', 'auto']) if (out[key]) {
     for (const b of blocks.slice(1)) Object.assign(out[key], b[key]);
     assert.deepEqual(Object.keys(out[key]).map(Number), range(key === 'C' ? 11 : 8, out.finish));
+  }
+  if (out.growth) {
+    out.growth = blocks.flatMap(b => b.growth);
+    assert.equal(out.growth.length, (out.smoke ? 1 : 30) * picks.length);
   }
   if (out.B) {
     const order = ({ route, pick }) => routes.findIndex(p => p.code === route) * picks.length + picks.indexOf(pick);
@@ -183,7 +205,7 @@ async function main() {
   const part = args.includes('--part') ? args[args.indexOf('--part') + 1] : '';
   const jobs = args.includes('--jobs') ? Number(args[args.indexOf('--jobs') + 1]) : 1;
   const baseline = args.includes('--baseline');
-  assert(['', 'A', 'B', 'C', 'train'].includes(part), '指定できるのは A・B・C・train');
+  assert(['', 'A', 'B', 'C', 'train', 'growth'].includes(part), '指定できるのは A・B・C・train・growth');
   assert(!baseline || ['', 'A', 'B'].includes(part), '第1章は A・B だけ');
   assert(Number.isInteger(jobs) && jobs >= 1 && jobs <= picks.length, '並行数は1〜8');
   const parity = await require('./beat-quest-port-parity-check').verify();
@@ -192,7 +214,7 @@ async function main() {
     // 本測定と取り違えないように、回した範囲と未到達だけを返す。合格とは判定しない。
     const blocked = (data.B || []).flatMap(({ pick, route, story }) =>
       story.filter(x => x.blocked).map(x => ({ pick, route, no: x.no })));
-    console.log(JSON.stringify({ status: Q.powerOn ? '動作確認のみ' : '186待ち', parity,
+    console.log(JSON.stringify({ status: '動作確認のみ', parity,
       A: Object.keys(data.A || {}).length, B: data.B?.length, C: Object.keys(data.C || {}).length,
       training: data.train?.length, blocked }, null, 2));
   } else console.log(JSON.stringify({ parity, ...data }, null, 2));

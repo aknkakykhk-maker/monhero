@@ -181,6 +181,32 @@ const beatQuestAutoTurn = (st, techId = '', rnd = Math.random) => {
 };
 
 // ── クエストバトルの1回(手下3戦とボス) ── run.lap … 周回の印。1戦ずつ受け取る。物語の番号(run.story)は強さと経験値の物差しに使うだけで、物語の進みは変えない
+// 周回専用。物語より手下が1戦多いので、4戦通した手動の成績で調整する。
+// 各戦の開始時に、武器による敵の補正を済ませた後で1回だけ掛ける。敵の並び・Lv・保存は共通のまま。
+const BEAT_QUEST_LAP_POWER = Object.freeze({
+  3: Object.freeze({ roadHp: 1.03, roadAtk: 1.05, bossHp: 1.07, bossAtk: 1.21 }),
+  4: Object.freeze({ roadHp: 1.04, roadAtk: 1.08, bossHp: 1.125, bossAtk: 1.76 }),
+  5: Object.freeze({ roadHp: 1.04, roadAtk: 1.07, bossHp: 1.06, bossAtk: 1.14 }),
+  6: Object.freeze({ roadHp: 1.04, roadAtk: 1.08, bossHp: 1.05, bossAtk: 1.15 }),
+  7: Object.freeze({ roadHp: 1.03, roadAtk: 1.05, bossHp: 1.02, bossAtk: 1.26 }),
+  8: Object.freeze({ roadHp: 1.06, roadAtk: 1.15, bossHp: 1.13, bossAtk: 2.14 }),
+  9: Object.freeze({ roadHp: 1.07, roadAtk: 1.18, bossHp: 1.14, bossAtk: 2.32 }),
+  10: Object.freeze({ roadHp: 1.08, roadAtk: 1.2, bossHp: 1.1, bossAtk: 1.73 }),
+  11: Object.freeze({ roadHp: 1.31, roadAtk: 5.75, bossHp: 0.64, bossAtk: 1.5 }),
+  12: Object.freeze({ roadHp: 1.26, roadAtk: 4.95, bossHp: 0.59, bossAtk: 1.44 }),
+  13: Object.freeze({ roadHp: 1.24, roadAtk: 5, bossHp: 0.56, bossAtk: 1.6 }),
+  14: Object.freeze({ roadHp: 1.24, roadAtk: 4.14, bossHp: 0.52, bossAtk: 1.31 }),
+  15: Object.freeze({ roadHp: 1.14, roadAtk: 4.15, bossHp: 0.46, bossAtk: 1.4 }),
+  16: Object.freeze({ roadHp: 1.13, roadAtk: 4.34, bossHp: 0.5, bossAtk: 1.5 }),
+  17: Object.freeze({ roadHp: 1.11, roadAtk: 3.52, bossHp: 0.47, bossAtk: 1.1 }),
+  18: Object.freeze({ roadHp: 1.09, roadAtk: 3.92, bossHp: 0.43, bossAtk: 1.21 }),
+  19: Object.freeze({ roadHp: 1.08, roadAtk: 3.4, bossHp: 0.41, bossAtk: 1.44 }),
+  20: Object.freeze({ roadHp: 1.05, roadAtk: 3.5, bossHp: 0.35, bossAtk: 1.41, roadSpeed: 69, bossSpeed: 68 }),
+});
+const beatQuestLapFightBegin = (st) => {
+  const row = (st.run.ch === 1 && st.run.story <= 10 || st.run.ch === 2 && st.foe.port) && BEAT_QUEST_LAP_POWER[st.run.story];
+  return row ? beatQuestFoePower(st, row, true) : st;
+};
 const beatQuestLapStart = ({ party, equip, boss, no, ch = 1, seed, tier = 2, matTarget = '' }) => {
   const foes = [], plans = Array.from({ length: BEAT_QUEST_LAP.minions * 3 }, (_, i) => beatQuestRunPlan({ party, boss, seed: (seed + i * 977) >>> 0 })[0]);
   for (const f of plans) if (foes.length < BEAT_QUEST_LAP.minions && !foes.some((x) => x.sp === f.sp)) foes.push(f); // 同じ手下は続けて出さない
@@ -188,7 +214,7 @@ const beatQuestLapStart = ({ party, equip, boss, no, ch = 1, seed, tier = 2, mat
   const all = beatQuestRunPlan({ party, boss, seed }); foes.push(all[all.length - 1]);
   const battle = beatQuestTurnStart({ party, boss: foes[0], tier, equip, progression: true, ch });
   battle.run = { lap: true, story: no, ch, ...(beatQuestPortRock(no, matTarget) ? { matTarget } : {}), step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed: seed >>> 0, drop: [], dropTaken: '', firstClear: false, sum: { down: 0, exp: 0, shared: 0, farmGot: [], farmMats: {}, farmShard: 0, farmTicket: 0 } };
-  return battle;
+  return beatQuestLapFightBegin(battle);
 };
 const beatQuestLapSettle = (st) => ({ ...st, run: { ...st.run, settled: st.run.step, gained: 0, drop: [], dropTaken: '', ended: st.over !== 'win' || st.run.step >= st.run.foes.length - 1 } });
 // 1戦の決着: 経験値・共有経験値・落ちた物・今日の勝利を、1回の更新にまとめる。同じ戦いを2回は受け取らない(run.lapDone … 受け取った戦いの番号)

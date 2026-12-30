@@ -289,7 +289,17 @@ const beatQuestArmCover = (st, j, e) => {
 // 1回分のダメージを、かばいこみで当てる(返すのは、かばった分)。vs … 1体ごとの受けたダメージの並び(ここへ足す)
 const beatQuestArmHurt = (st, j, e, floor = 0, vs = []) => {
   if (beatQuestExDodge(st, j, e)) return 0;
-  const c = beatQuestArmCover(st, j, e), f = st.foe, took = (k, v) => { vs[k] = (vs[k] || 0) + beatQuestExSuffer(st, k, v, floor); }; took(j, e - c.moved);
+  const c = beatQuestArmCover(st, j, e), f = st.foe;
+  const took = (k, v) => {
+    const prior = vs[k] || 0;
+    // 港の全体攻撃は、かばった分が1体に重なる。盾で防げた分を除く1手の合計でも満タン未満にする。
+    if (st.run?.ch === 2 && (f.port || st.run.train)) {
+      const m = st.members[k];
+      v = Math.min(v, Math.max(0, m.hpMax - 1 - prior) + (Number(m.sh) || 0));
+    }
+    vs[k] = prior + beatQuestExSuffer(st, k, v, floor);
+  };
+  took(j, e - c.moved);
   if (c.to >= 0) {
     if (st.tl && c.moved > 0) st.members[c.to].tl.cov = 1;
     took(c.to, c.moved);

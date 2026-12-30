@@ -70,7 +70,7 @@ const beatQuestExHit = (st, i, power, q, crit = false) => {
   const m = st.members[i], f = st.foe; if (!(f.hp > 0) && !beatQuestBossOverkill(st)) return 0;
   const story = !!(st.run && (st.run.story || st.run.train)), kind = (Number(m.wise) || 0) > (Number(m.pow) || 0) ? 'wise' : 'pow', a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
   const el = beatQuestElAtkMul(m.el || beatQuestElOf(m.sp), f.el || beatQuestElOf(f.sp)), taken = beatQuestDefFrac(story ? beatQuestAdventureDefense(f) : f, kind);
-  const mul = (story ? 1.5 : 1) * (1 + beatQuestArmOn(f.ad, 'defDown')) * (1 + beatQuestArmOn(f.xd, 'taken')) * beatQuestQuirkTaken(st) * (crit ? BEAT_QUEST_CRIT.mul : 1) * (st.run && st.run.story && f.kind === 'boss' ? f.adventureTaken ?? 1 : 1);
+  const mul = (story ? 1.5 : 1) * (1 + beatQuestArmOn(f.ad, 'defDown')) * (1 + beatQuestArmOn(f.xd, 'taken')) * beatQuestQuirkTaken(st) * (crit ? BEAT_QUEST_CRIT.mul : 1) * beatQuestBossTaken(st);
   return beatQuestExDeal(st, i, Math.round(beatQuestAtkValue(a) * taken * (power / 20) * BEAT_QUEST_FORMULA.allyK * beatQuestTechMul(q, BEAT_QUEST_EX_RULE.rank) * el * mul));
 };
 // 敵のライフを減らす(返すのは、与えた数)

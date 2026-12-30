@@ -189,7 +189,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     await skipStory();
     await waitFor(() => !!(BEAT_QUEST_STORE.get().battle && BEAT_QUEST_STORE.get().battle.run && BEAT_QUEST_STORE.get().battle.run.story === 5));
     const b5 = await page.evaluate(() => ({ st: BEAT_QUEST_STORE.get().starter, members: BEAT_QUEST_STORE.get().battle.members.map((m) => m.sp), hp: BEAT_QUEST_STORE.get().battle.foe.hpMax, full: beatQuestFoeStats(BEAT_QUEST_STORE.get().battle.run.foes[0], BEAT_QUEST_STORE.get().battle.tier).hpMax }));
-    check('⑦ 第5話の戦いは3体・敵は弱くしない', b5.members.join(',') === 'Undine,Suezo,Mocchi' && b5.hp === b5.full && b5.st.joined.length === 2, JSON.stringify(b5));
+    // 3体なら少人数用の弱体化なし。第5話の初戦で、物語の初戦補正が1回だけ掛かる。
+    check('⑦ 第5話は3体・敵は弱くせず、初戦の補正を1回だけ掛ける', b5.members.join(',') === 'Undine,Suezo,Mocchi' && b5.hp === Math.round(b5.full * 1.01) && b5.st.joined.length === 2, JSON.stringify(b5));
     await page.evaluate(() => beatQuestTurnClose());
     await page.waitForTimeout(800);
     await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /クエストへ/.test(`${x.getAttribute('aria-label') || ''}${x.textContent || ''}`)); if (b) b.click(); });

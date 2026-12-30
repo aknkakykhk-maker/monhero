@@ -19,8 +19,8 @@ const equipOf = (party, forms = ['dagger', 'bell', 'stick', 'axe']) => {
   }
   return { gear: { items: [] }, loadout: {}, arms: Q.beatQuestNormalizeArms({ items }), armWield, armSlots: 4 };
 };
-const start = (no, { party = partyOf(), forms, boss = Q.beatQuestStoryBossOf(no), ch = 2, gear = true } = {}) => {
-  const st = Q.beatQuestTurnStart({ party, boss, tier: 2, equip: gear ? equipOf(party, forms) : null, progression: true, ch });
+const start = (no, { party = partyOf(), forms, boss = Q.beatQuestStoryBossOf(no), ch = 2, gear = true, lap = false } = {}) => {
+  const st = Q.beatQuestTurnStart({ party, boss, tier: 2, equip: gear ? equipOf(party, forms) : null, progression: true, ch, lap });
   st.run = { story: no, step: 2, seed: 1, ch, firstClear: true, foes: [boss, boss, boss] };
   return st;
 };
@@ -60,7 +60,11 @@ const stages = [
 ];
 for (const [i, names] of stages.entries()) {
   const no = 11 + i, boss = Q.beatQuestStoryBossOf(no), party = partyOf();
-  let b = long(start(no));
+  const initial = start(no);
+  assert.equal(initial.foe.hpMax, boss.hp, '物語の表にあるライフを港で上書きしない');
+  assert.equal(initial.foe.port.taken, boss.adventureTaken);
+  assert.equal(start(no, { lap: true }).foe.port.taken, undefined);
+  let b = long(initial);
   assert.equal(b.foe.port.no, no);
   assert(Q.beatQuestPortNotice(b)?.text);
   for (let n = 0; n < 6; n++) {
@@ -69,6 +73,11 @@ for (const [i, names] of stages.entries()) {
     assert.equal(t.rank, 1 + n % 3);
     assert.equal(t.name, names[t.rank]);
     assert.equal(t.best, t.rank === 3);
+    if (no === 12) assert.equal(t.target, 'all', '灯台では毎回全員を防ぐ');
+    if (no === 13) assert.equal(t.target, 'one', '宿では毎回1体を狙う');
+    if (no === 16 && t.rank === 1) assert(t.power > 30, '寝起きの一投が重い');
+    if (no === 17 && t.rank === 2) assert(t.power > 40 && t.target === 'all', '弦の2手目は強い全体技');
+    if (no === 20 && t.rank === 3) assert(t.power >= 40 && t.portMul === 1.8, 'ひと休みの前に大技');
     if (n < 3) {
       const chart = Q.beatQuestTechChart(t, boss.songId, b.tier, true, { ratio: 1, no, ch: 2 });
       assert(chart?.totalNotes > 0, '防ぐ譜面 ' + t.name);
@@ -93,22 +102,23 @@ for (const [i, names] of stages.entries()) {
   assert.equal(seen.size, 3);
   const lap = Q.beatQuestLapStart({ party, equip: equipOf(party), boss, no, ch: 2, seed: 42 });
   assert.equal(lap.run.foes.length, 4);
-  const compare = start(no, { boss: lap.run.foes[0] });
-  assert.equal(lap.foe.hpMax, compare.foe.hpMax);
-  assert.equal(lap.foe.atk, compare.foe.atk);
-  // 手下3戦から同じ技・同じ仕掛けの周回ボスへ。物語との混同と累積を防ぐ。
+  // 周回の土台は手下のみ物語と共通。手下3戦、山場とも、そこに周回表が1回だけ掛かる。
+  const row = Q.BEAT_QUEST_LAP_POWER[no];
   let trip = lap;
-  for (let step = 1; step <= 3; step++) {
-    trip = Q.beatQuestRunNext({ ...trip, over: 'win' }, party, equipOf(party));
+  for (let step = 0; step <= 3; step++) {
+    if (step) trip = Q.beatQuestRunNext({ ...trip, over: 'win' }, party, equipOf(party));
     assert.equal(trip.run.step, step);
     assert.equal(trip.foe.port.no, no);
+    const foe = trip.run.foes[step], base = start(no, { boss: foe, lap: true }).foe;
+    if (step < 3) assert.deepEqual(base, start(no, { boss: foe }).foe);
+    assert.equal(trip.foe.hp, trip.foe.hpMax);
+    assert.equal(trip.foe.hpMax, Math.round(base.hpMax * (step === 3 ? row.bossHp : row.roadHp)));
+    for (const k of ['atk', 'pow', 'wise']) assert.equal(trip.foe[k], Math.round(base[k] * (step === 3 ? row.bossAtk : row.roadAtk)));
   }
-  const full = start(no);
-  assert.equal(trip.foe.hpMax, Math.round(full.foe.hpMax * .8));
+  const full = start(no), raw = start(no, { lap: true });
+  assert.equal(raw.foe.hpMax, Math.round(full.foe.hpMax * .8));
   const atk = no >= 19 ? .5 : .6;
-  assert(Math.abs(trip.foe.atk - full.foe.atk * atk) <= 1);
-  assert(Math.abs(trip.foe.pow - full.foe.pow * atk) <= 1);
-  assert(Math.abs(trip.foe.wise - full.foe.wise * atk) <= 1);
+  for (const k of ['atk', 'pow', 'wise']) assert(Math.abs(raw.foe[k] - full.foe[k] * atk) <= 1);
   assert.equal(Q.beatQuestFoeTechNow(trip).name, names[1]);
   assert.equal(start(no).foe.hpMax, full.foe.hpMax);
 
@@ -158,7 +168,7 @@ console.log('港の道中12技・山場30技、技順、予告、防ぐ譜面、
   let b = beforeFoe(start(15)); b.queue = [b.queue[0]];
   b.members.forEach((m) => { m.guts = 30; }); b.members[2].hp = 0;
   b = act(b);
-  assert.equal(b.members[0].guts, 45);
+  assert.equal(b.members[0].guts, 30 + Q.BEAT_QUEST_ARM_RULE.gutsRound - 10);
   assert.equal(b.members[2].guts, 30);
 }
 {

@@ -10,20 +10,24 @@ function receive(s, no, when) {
   const list = Q.beatQuestArmGiftLeft(s.arms, no, when).map(g => [no, g]);
   if (list.length) Object.assign(s, Q.beatQuestArmGiftGive(s, list, Q.beatQuestArmReach(s.story), true));
 }
-// 第1章の武器を本来の順に受け取って、実際に付いた12枠を固定する。2隊目は同じ物を同じ位置に持つ。
-function rowOfGifts() {
+// 186の固定測定は、受け取った物を新しい順に3体へ1本ずつ配る。Bでの自動装備とは分ける。
+// 第1章の道中は前話まで、山場と周回はその話まで。港の支給相当は章末の12本をⅡにする。
+function rowOfGifts(through) {
   const s = empty(baseTeam);
   s.starter = { pick: baseTeam[0], joined: baseTeam.slice(1) };
-  for (const no of range(1, 10)) {
+  const received = [];
+  for (const no of range(1, through)) {
     receive(s, no, 'before');
     s.story = Q.beatQuestStoryWith(s.story, 'cleared', no);
     receive(s, no, 'after');
+    for (const [form] of Q.beatQuestArmGiftsOf(no)) received.push(s.arms.items.find(w => w.form === form));
   }
-  const rows = s.party.members.map(m => s.armWield[key(m)].map(uid => s.arms.items.find(w => w.uid === uid)));
+  received.reverse();
+  const rows = baseTeam.map((_, i) => received.filter((w, j) => j % baseTeam.length === i));
   return { rows, gifts: s.arms.gifts };
 }
-const issued = rowOfGifts();
-assert.equal(new Set(issued.rows.flat().map(w => w.uid)).size, 12);
+const supplies = new Map(range(7, 10).map(no => [no, rowOfGifts(no)]));
+assert.equal(new Set(supplies.get(10).rows.flat().map(w => w.uid)).size, 12);
 const lineups = new Map();
 // 本番の勝敗を見てから隊を選び直さない。山場に有利な属性を優先し、無属性の山場は道中で選ぶ。
 // 潮で属性が替わる第18話は、両方を同じ重みで見る。同じ子を二度使わない3組を先に決める。
@@ -84,23 +88,24 @@ function dress(s, tier, max) {
   assert.deepEqual(JSON.parse(JSON.stringify(read.record.members)), members, '防具・アクセの枠が違う');
   for (const it of s.gear.items) assert.equal(it.plus, max ? Q.beatQuestGearPlusMaxOf(it) : 5);
 }
-function fixed(no, stage = 1, index = 0, mode = 'story', team = null, level = levelOf(no)) {
+function fixed(no, stage = 1, index = 0, mode = 'story', team = null, level = levelOf(no), road = false) {
   const max = stage === 4, good = stage >= 3, ch = chapter(no);
   const lv = level + (max ? 5 : 0);
   const s = empty(team || (stage === 1 ? baseTeam : counters(no)[index]), lv, mode === 'story' ? no - 1 : no);
   const tier = good ? Q.beatQuestRankDropHi(ch) - (max ? 0 : 1) : ch;
   const plus = no <= 10 ? [0, 0, 1, 2, 2, 3, 3, 4, 4, 5][no - 1] : 5;
+  const issued = supplies.get(Math.min(10, road ? no - 1 : no));
   const rows = s.party.members.map((m, i) => good ? preparedArms(m.sp, tier, max, i)
     : issued.rows[i].map(w => ({ ...w, tier, plus })));
   // 支給の印は、同じ種類の拾い物と区別して推奨の総合力を出すために必要。
   s.arms = Q.beatQuestNormalizeArms({ items: rows.flat(), gifts: good ? [] : issued.gifts });
-  assert.equal(s.arms.items.length, 12);
+  assert.equal(s.arms.items.length, good || no >= 11 ? 12 : no + (road ? 1 : 2));
   for (const w of s.arms.items) {
     assert.equal(w.tier, tier);
     assert.equal(w.plus, max ? Q.beatQuestArmPlusMax(w) : good ? 8 : plus);
     assert.equal(w.dup, max ? Q.BEAT_QUEST_ARM_GROW.dupMax : good ? 1 : 0);
   }
-  for (const [i, m] of s.party.members.entries()) s.armWield[key(m)] = rows[i].map(w => w.uid);
+  for (const [i, m] of s.party.members.entries()) s.armWield[key(m)] = range(0, 3).map(j => rows[i][j]?.uid || null);
   assert.equal(Q.beatQuestArmWieldFit(s.armWield, s.arms, s.party.members), s.armWield, '装備できない武器');
   if (good) dress(s, tier, max);
   return s;

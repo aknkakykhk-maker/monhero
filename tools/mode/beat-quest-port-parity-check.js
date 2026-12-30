@@ -53,13 +53,15 @@ async function inspect({ no, mode, spotId, lv, size }) {
     const x = store.get().battle;
     requireOk(x.run.step === i && !x.over, '戦いの順が違う');
     const dan = beatQuestDanStory(x, s.arms);
-    states.push({ foe: x.foe, dan, note: i === 0 ? note : null,
+    states.push({ foe: x.foe, queue: x.queue, dan, note: i === 0 ? note : null,
       attack: x.members.map(m => m.techs.map(id => beatQuestTechDan(beatQuestTechById(m.sp, id, m), x.tier, dan))),
       guard: x.foe.techs.map((_, acts) => {
         const foe = { ...x.foe, acts, ...(x.foe.port ? { port: { ...x.foe.port, acts } } : {}) };
         const t = beatQuestFoeTechNow({ ...x, foe, round: 1 + acts });
         requireOk(t, '防ぐ技がない');
-        return [t.name, beatQuestTechDan(t, x.tier, dan, true)];
+        // 港では技の表から威力・対象・潮の属性を補う。敵の技IDと譜面の段だけでは違いを見落とす。
+        return [t.name, t.rank, t.power, beatQuestTechTarget(t), t.portMul ?? 1, t.portEl ?? null,
+          beatQuestTechDan(t, x.tier, dan, true)];
       }),
       allies: x.members.map(m => [m.sp, m.lv, m.hpMax, m.pow, m.wise, m.tough, m.speed, m.techs, m.wt]) });
     if (i === b.run.foes.length - 1) break;
@@ -70,13 +72,14 @@ async function inspect({ no, mode, spotId, lv, size }) {
   const { gear, armWield, arms, farm, loadout, storyEquipRaw } = s;
   return { states, seed: b.run.seed, tier,
     s: { party: s.party, starter: s.starter, story: s.story, armOk: true, gear, arms, armWield, farm, loadout, storyEquipRaw },
-    powerOn: typeof BEAT_QUEST_STORY_POWER !== 'undefined' && typeof BEAT_QUEST_LAP_POWER !== 'undefined' };
+    powerOn: !!(BEAT_QUEST_STORY_POWER[10] && BEAT_QUEST_LAP_POWER[10] && BEAT_QUEST_STORY_POWER[20] && BEAT_QUEST_LAP_POWER[20]) };
 }
 function same(b, arms, observed, label) {
   const allies = b.members.map(m => [m.sp, m.lv, m.hpMax, m.pow, m.wise, m.tough, m.speed, m.techs, m.wt]);
   // 実行環境の違いを除いて、値は全項目を比較。最初の敵だけ抜けても必ず止める。
   const plain = x => JSON.parse(JSON.stringify(x));
   assert.deepEqual(plain(b.foe), plain(observed.foe), label + ' 敵が画面と違う');
+  assert.deepEqual(plain(b.queue), observed.queue, label + ' 最初の手番が画面と違う');
   assert.deepEqual(plain(allies), plain(observed.allies), label + ' 味方が画面と違う');
   const dan = Q.beatQuestDanStory(b, arms);
   assert.deepEqual(plain(dan), plain(observed.dan), label + ' 譜面の条件が画面と違う');
@@ -87,10 +90,11 @@ function same(b, arms, observed, label) {
   const guard = b.foe.techs.map((_, acts) => {
     const foe = { ...b.foe, acts, ...(b.foe.port ? { port: { ...b.foe.port, acts } } : {}) };
     const t = Q.beatQuestFoeTechNow({ ...b, foe, round: 1 + acts });
-    return [t.name, Q.beatQuestTechDan(t, b.tier, dan, true)];
+    return [t.name, t.rank, t.power, Q.beatQuestTechTarget(t), t.portMul ?? 1, t.portEl ?? null,
+      Q.beatQuestTechDan(t, b.tier, dan, true)];
   });
   assert.deepEqual(plain(attack), observed.attack, label + ' 攻撃の譜面が違う');
-  assert.deepEqual(plain(guard), observed.guard, label + ' 防御の譜面が違う');
+  assert.deepEqual(plain(guard), observed.guard, label + ' 敵の技か防御の譜面が違う');
 }
 function cases() {
   const rows = [];
@@ -116,6 +120,17 @@ async function verify() {
       await BEAT_QUEST_STORE.load();
       if (BEAT_QUEST_STORE.get().entryRead !== 'ready') throw Error('データ2が読み込めない');
     });
+    // 強化・技による回復を混ぜず、ラウンド終了処理そのものを画面と計算で照合する。
+    const gutsRound = await page.evaluate(() => {
+      const st = { members: [{ hp: 1, guts: 30 }], foe: {} };
+      beatQuestArmRoundEnd(st);
+      return st.members[0].guts - 30;
+    });
+    const check = { members: [{ hp: 1, guts: 30 }], foe: {} };
+    Q.beatQuestArmRoundEnd(check);
+    assert.equal(gutsRound, check.members[0].guts - 30, '画面と計算のガッツ回復が異なる');
+    assert.equal(gutsRound, Q.BEAT_QUEST_ARM_RULE.gutsRound);
+    console.error('ラウンド終了時のガッツ自動回復 ' + gutsRound);
     for (const row of cases()) {
       const { no, mode, spotId, lv } = row;
       const live = await page.evaluate(inspect, row);
@@ -133,7 +148,8 @@ async function verify() {
     }
     assert.deepEqual(errors, []);
     assert.deepEqual(await page.evaluate(() => [1, 3].map(n => localStorage.getItem(beatQuestSlotKey(BEAT_QUEST_STORY_KEY, n)))), [null, null]);
-    console.error('データ2で画面と一致。物語' + counts.story + '戦、周回' + counts.lap + '戦、修行' + counts.train + '戦。' + (Q.powerOn ? '186あり' : '186待ち'));
+    assert(Q.powerOn, '第1・2章の強さの表がありません');
+    console.error('データ2で画面と一致。物語' + counts.story + '戦、周回' + counts.lap + '戦、修行' + counts.train + '戦。');
     return counts;
   } finally {
     await browser.close();

@@ -40,6 +40,28 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: '2026-12-30 10:45', type:'update', group:'other', status:'new',
+    title:'クリスマス特別編の挿入歌',
+    items:['第11話の挿入歌を、聞こえやすい大きさにしました。'],
+  },
+  {
+    date: '2026-12-30 09:08', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title: 'ビートクエストの物語で、ボスのライフを調整しました',
+    items: [
+      '第1章の後半ほどボスのライフが増え、最後の戦いは特に長くなります。ガッツをためるタイミングや、回復の技を使う順番を工夫してみてください。',
+    ],
+  },
+  {
+    date: '2026-12-30 04:30', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title: '物語と修行の場でも、技を選んでオートで使えます',
+    items: [
+      '味方の番に技の「オート」を押すと、その技を1回だけ、演奏せずに使えます。ボタンでダメージや回復などの効果を確かめられます。',
+      '演奏して攻撃するときの予測は、通常のダメージと、クリティカルで届くところを色と斜線で分けました。',
+      '演奏の成績が低いときは、ランクの高い技で前よりダメージを出しやすくなり、ランクの低い技のダメージは控えめになりました。',
+      '物語の序盤を過ぎたあとの敵や、クエストバトルと修行の場の一部の敵が強くなりました。苦戦したら、Lvを上げたり、装備を強化したりしてみてください。',
+    ],
+  },
+  {
     date: '2026-12-30 03:05', type:'content', group:'rhythm', status:'new',
     title: 'モンヒロビートに新曲「氷華の幻影」を追加しました',
     image: 'images/song-art/hyouka.jpg?v=f7c01820b529',
@@ -2802,7 +2824,7 @@ const CHANGELOG = [
     // 2026-12-16 再開用の下書き(日時は仮・再開の日が決まったら窓口が入れる)。出すのは公開の印(RELEASE_FLAGS.beatQuestTrial=BEAT_QUEST_RELEASE と BEAT_QUEST_TRIAL_NOTICE_RELEASE が両方真)になってから。敵の数字・第2章より先は書かない
     date: "2026-12-29 15:28", type:'update', group:'rhythm', title:'ビートクエスト体験版が、新しくなって戻ってきました', status:'new', newsPin:'2027-01-06T23:59:59+09:00', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     image:'images/events/beat-quest-trial-open.jpg?v=88ad3ba890f7',
-    seenAliases:['update-11yt7w5'],
+    seenAliases:['update-11yt7w5','update-u4rmq2'],
     items:[
       '■遊べるもの',
       '体験版で遊べるのは、モッチー・ライガー・スエゾーの3体と、物語の第1章です。最初に相棒を1体選びます。',
@@ -2834,7 +2856,7 @@ const CHANGELOG = [
       '■遠征のおまけ',
       '物語の1話、クエストバトルの1周、修行の場に勝つと、遠征に「◯周ぶん」が入ります。数は場所ごとに決まっています。オートの番の分は入りません。',
       '■正式版への引き継ぎ',
-      '装備・素材などの持ち物と共有経験値は、正式版へ引き継ぎます。モンスターのLv・アビリティ・名前・色と、物語は最初からになります。',
+      '正式版へ引き継ぐ物：装備・素材などの持ち物、共有経験値、見つけた合体技。最初からになる物：モンスターのLv・アビリティ・名前・色、物語。',
     ],
   },
   {

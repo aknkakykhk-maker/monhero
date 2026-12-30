@@ -95,6 +95,7 @@ function fight(c,no,rate,seed,lap,auto = false,asStory = null) {
   const args = { ...c.set(no), no, boss:Q.beatQuestStoryBossOf(no), ch:2, tier:2, progression:true, seed };
   let b = lap ? Q.beatQuestLapStart(args) : Q.beatQuestRunStart(args);
   b.run.story = no; b.run.ch = 2; b.run.firstClear = !lap;
+  if (!lap) b = Q.beatQuestStoryFightBegin(b);
   const r = rng(seed ^ 0x83ac5), marv = rate - .2;
   const perf = { rate, marv, just:marv*.3, done:true, mJ:Math.round(marv*20), nJ:20 };
   const kinds = b.run.foes.map(f => f.kind || 'boss');

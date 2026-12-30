@@ -1527,8 +1527,19 @@ const beatQuestCurveEff = (rate, c) => {
 };
 // 成績の曲線の段 = わざのランク1〜5(社長 12/14 案R1。前は ★1〜3)
 const beatQuestStarsOf = (t) => (t ? beatQuestTechRank(t) : 1);
-// 攻める番の倍率(冴えは入れない)。stars … 技の★(1〜3・それ以外は1)
+// 従来の倍率。支援の効き目と80%以上の攻撃はそのまま。
 const beatQuestTechMul = (rate, stars) => { const c = BEAT_QUEST_TECH_CURVE[stars] || BEAT_QUEST_TECH_CURVE[1]; return c.b + (1.5 - c.b) * beatQuestCurveEff(rate, c); };
+// 味方の攻撃だけ。65%まではランク間の差を小さくし、そこから80%の元の倍率へつなぐ。
+// 同じ威力に対する割合は高いランクほど低く、どのランクでも成績とともに上がる。
+// 威力自体が逆の組や、80%ですでに逆の組まで揃えるために技の威力・装備の差を消すことはしない。
+const BEAT_QUEST_ATTACK_65 = Object.freeze([0, 0.80, 0.79, 0.78, 0.63, 0.43]);
+const beatQuestAttackMul = (rate, rank) => {
+  const r = Math.max(0, Number(rate) || 0);
+  if (r >= 0.8) return beatQuestTechMul(r, rank);
+  const mid = BEAT_QUEST_ATTACK_65[rank] || BEAT_QUEST_ATTACK_65[1];
+  if (r <= 0.65) return mid * (0.04 + 0.96 * r / 0.65);
+  return mid + (beatQuestTechMul(0.8, rank) - mid) * ((r - 0.65) / 0.15);
+};
 // 防ぐ番の効き目(敵の技の★)
 const beatQuestGuardEff = (rate, stars, story = false) => {
   const r = Math.max(0, Math.min(1, Number(rate) || 0));
@@ -1541,7 +1552,7 @@ const beatQuestPickTechFor = (m, rate) => {
   if (!m || !Array.isArray(m.techs)) return BEAT_QUEST_REST_ID;
   const g = Number.isFinite(m.guts) ? m.guts : BEAT_QUEST_GUTS_MAX;
   let best = null, bv = -1;
-  for (const id of m.techs) { const t = beatQuestTechById(m.sp, id, m); if (!t || beatQuestTechCost(t) > g) continue; const v = (Number(t.power) || 0) * beatQuestTechMul(rate, beatQuestStarsOf(t)); if (v > bv) { bv = v; best = id; } }
+  for (const id of m.techs) { const t = beatQuestTechById(m.sp, id, m); if (!t || beatQuestTechCost(t) > g) continue; const v = (Number(t.power) || 0) * beatQuestAttackMul(rate, beatQuestStarsOf(t)); if (v > bv) { bv = v; best = id; } }
   return best || BEAT_QUEST_REST_ID;
 };
 const BEAT_QUEST_RATE_W_SURE = Object.freeze({ ...BEAT_QUEST_RATE_W, GREAT: 0.85, GOOD: 0.55 });
@@ -1921,46 +1932,48 @@ const beatQuestTechSaveIds = (sp, lv, saved, extra, ids) => {
 // ch … 物語・修行・クエストバトルの章(39-beat-quest-foe-set.jsx の技の組を使う)。今週のボス・ラッシュは渡さない
 // ── 港町ミナトーン(第2章)。物語とクエストバトルは、同じ技・同じ仕掛けで戦う ──
 // 道中1技と、山場の3技。技の順は固定。全体かどうかは距離や種族に任せず、表で決める。
-// hp・atk は3体・標準の値。atk はちからとかしこさの高い側。技の威力と予告の倍率を分ける。
+// 山場のライフは物語の表をそのまま使う。ここで別の値をかぶせない。atk はちからとかしこさの高い側。
 const beatQuestPortMove = (name, power, target = 'one', mul = 1) => Object.freeze({ name, power, target, mul });
-const beatQuestPortFoe = (hp, atk, road, ...skills) => Object.freeze({ hp, atk, road, skills: Object.freeze(skills) });
+const beatQuestPortFoe = (atk, road, ...skills) => Object.freeze({ atk, road, skills: Object.freeze(skills) });
 const BEAT_QUEST_PORT_FOES = Object.freeze({
-  11: beatQuestPortFoe(3600, 460, beatQuestPortMove('霧つぶて', 12),
-    beatQuestPortMove('浮きはじき', 18), beatQuestPortMove('長ぐつ返し', 24, 'all'), beatQuestPortMove('水のゆりかご', 28)),
-  12: beatQuestPortFoe(3850, 475, beatQuestPortMove('階段流し', 18, 'all'),
-    beatQuestPortMove('翔べ泡沫の刃よ', 18), beatQuestPortMove('祈れ潮路の環よ', 24, 'all'), beatQuestPortMove('海よ時を巻きもどせ', 30, 'all')),
-  13: beatQuestPortFoe(3900, 445, beatQuestPortMove('枕はこび', 13),
-    beatQuestPortMove('綱さらい', 18), beatQuestPortMove('布団なだれ', 24, 'all'), beatQuestPortMove('帆柱倒し', 36)),
-  14: beatQuestPortFoe(4250, 435, beatQuestPortMove('背表紙打ち', 13),
-    beatQuestPortMove('根のはさみ', 18), beatQuestPortMove('しおり抜き', 24, 'all'), beatQuestPortMove('花びらの嵐', 30, 'all', 1.6)),
-  15: beatQuestPortFoe(4550, 470, beatQuestPortMove('貝の拍子木', 20, 'all'),
-    beatQuestPortMove('傘の石突き', 18), beatQuestPortMove('網渡り', 24, 'all'), beatQuestPortMove('投網の輪舞', 36, 'all')),
-  16: beatQuestPortFoe(4450, 485, beatQuestPortMove('忍び足', 14),
-    beatQuestPortMove('寝ぼけ投げ', 18), beatQuestPortMove('綱のうなり', 24, 'all'), beatQuestPortMove('寝返り大波', 34)),
-  17: beatQuestPortFoe(4800, 480, beatQuestPortMove('影踏み', 14),
-    beatQuestPortMove('爪弾き', 18), beatQuestPortMove('水晶のアルペジオ', 24, 'all'), beatQuestPortMove('三弦の和音', 38, 'all')),
-  18: beatQuestPortFoe(5400, 490, beatQuestPortMove('魚群返し', 20, 'all'),
-    beatQuestPortMove('三つ又突き', 18), beatQuestPortMove('逆風の門', 24, 'all'), beatQuestPortMove('沖つ波', 38, 'all')),
-  19: beatQuestPortFoe(5700, 465, beatQuestPortMove('針走り', 15),
-    beatQuestPortMove('黒弓の一閃', 18), beatQuestPortMove('仮面のカノン', 24, 'all'), beatQuestPortMove('影縫い', 42)),
-  20: beatQuestPortFoe(7500, 615, beatQuestPortMove('泡の檻', 22, 'all'),
-    beatQuestPortMove('ひれ返し', 18, 'one', 0.8), beatQuestPortMove('深海のうた', 24, 'all', 0.8), beatQuestPortMove('天まで潮吹き', 34, 'all', 1.8)),
+  11: beatQuestPortFoe(460, beatQuestPortMove('霧つぶて', 12),
+    beatQuestPortMove('浮きはじき', 18), beatQuestPortMove('長ぐつ返し', 30, 'all'), beatQuestPortMove('水のゆりかご', 26)),
+  12: beatQuestPortFoe(475, beatQuestPortMove('階段流し', 18, 'all'),
+    beatQuestPortMove('翔べ泡沫の刃よ', 20, 'all'), beatQuestPortMove('祈れ潮路の環よ', 32, 'all'), beatQuestPortMove('海よ時を巻きもどせ', 26, 'all')),
+  13: beatQuestPortFoe(445, beatQuestPortMove('枕はこび', 13),
+    beatQuestPortMove('綱さらい', 30), beatQuestPortMove('布団なだれ', 18), beatQuestPortMove('帆柱倒し', 42)),
+  14: beatQuestPortFoe(435, beatQuestPortMove('背表紙打ち', 13),
+    beatQuestPortMove('根のはさみ', 15), beatQuestPortMove('しおり抜き', 22, 'all'), beatQuestPortMove('花びらの嵐', 34, 'all', 1.6)),
+  15: beatQuestPortFoe(470, beatQuestPortMove('貝の拍子木', 20, 'all'),
+    beatQuestPortMove('傘の石突き', 28), beatQuestPortMove('網渡り', 30, 'all'), beatQuestPortMove('投網の輪舞', 26, 'all')),
+  16: beatQuestPortFoe(485, beatQuestPortMove('忍び足', 14),
+    beatQuestPortMove('寝ぼけ投げ', 34), beatQuestPortMove('綱のうなり', 21, 'all'), beatQuestPortMove('寝返り大波', 26)),
+  17: beatQuestPortFoe(480, beatQuestPortMove('影踏み', 14),
+    beatQuestPortMove('爪弾き', 18), beatQuestPortMove('水晶のアルペジオ', 42, 'all'), beatQuestPortMove('三弦の和音', 27, 'all')),
+  18: beatQuestPortFoe(490, beatQuestPortMove('魚群返し', 20, 'all'),
+    beatQuestPortMove('三つ又突き', 28), beatQuestPortMove('逆風の門', 28, 'all'), beatQuestPortMove('沖つ波', 32, 'all')),
+  19: beatQuestPortFoe(465, beatQuestPortMove('針走り', 15),
+    beatQuestPortMove('黒弓の一閃', 30), beatQuestPortMove('仮面のカノン', 31, 'all'), beatQuestPortMove('影縫い', 24)),
+  20: beatQuestPortFoe(615, beatQuestPortMove('泡の檻', 22, 'all'),
+    beatQuestPortMove('ひれ返し', 18, 'one', 0.8), beatQuestPortMove('深海のうた', 27, 'all', 0.8), beatQuestPortMove('天まで潮吹き', 40, 'all', 1.8)),
 });
 const BEAT_QUEST_PORT_SECOND = Object.freeze({ elite: beatQuestPortMove('追い風蹴り', 18), mimic: beatQuestPortMove('からくり噛み', 20) });
 const beatQuestPortBoss = (st) => st?.foe?.kind === 'boss' ? st.foe.port : null;
-// 周回は物語より道中が1戦長く、オートでは防御しない。港のボスだけを軽くし、手下・譜面・報酬は変えない。
+// 周回は物語より道中が1戦長く、オートでは防御しない。周回表を掛ける前に港のボスの土台を決める。
 // 封印と潮吹きはこちらの手数が減る。終盤の周回だけ攻撃をもう一段下げる。
 const BEAT_QUEST_PORT_LAP_BOSS = Object.freeze({ hp: 0.8, atk: 0.6, lastAtk: 0.5 });
 const beatQuestPortBegin = (st, no, pool, few, lap) => {
   const f = st.foe, row = BEAT_QUEST_PORT_FOES[no], ti = beatQuestTierOf(st.tier);
   if (!row) return;
   const boss = f.kind === 'boss', elite = f.kind === 'elite', mimic = f.kind === 'mimic';
-  const hp = boss ? row.hp * (lap ? BEAT_QUEST_PORT_LAP_BOSS.hp : 1) : Math.round((1050 + 75 * (no - 11)) * (elite ? 1.55 : mimic ? 1.2 : 1));
+  const roadHp = Math.round((1050 + 75 * (no - 11)) * (elite ? 1.55 : mimic ? 1.2 : 1));
   const lapAtk = no >= 19 ? BEAT_QUEST_PORT_LAP_BOSS.lastAtk : BEAT_QUEST_PORT_LAP_BOSS.atk;
   const atk = boss ? row.atk * (lap ? lapAtk : 1) : Math.round((160 + 8 * (no - 11)) * (elite ? 1.35 : mimic ? 1.2 : 1));
   const base = beatQuestBaseStats(f.sp), scale = atk * BEAT_QUEST_TIER_POWER.atk[ti] * few / Math.max(1, base.pow, base.wise);
   f.pow = Math.max(1, Math.round(base.pow * scale)); f.wise = Math.max(1, Math.round(base.wise * scale)); f.atk = Math.max(f.pow, f.wise);
-  f.hp = f.hpMax = Math.max(1, Math.round(hp * BEAT_QUEST_TIER_POWER.hp[ti] * few));
+  // 山場は人数と段の補正がすでに済んでいる。周回だけ手下が1戦多い分を調整する。
+  const hp = boss ? f.hpMax * (lap ? BEAT_QUEST_PORT_LAP_BOSS.hp : 1) : roadHp * BEAT_QUEST_TIER_POWER.hp[ti] * few;
+  f.hp = f.hpMax = Math.max(1, Math.round(hp));
   // 譜面・音・動きは元の同じランクの技から。上の章で使うランクの技名を流用しない。
   const skills = boss ? row.skills : elite || mimic ? [row.road, BEAT_QUEST_PORT_SECOND[f.kind]] : [row.road];
   f.techs = skills.map((skill, i) => {
@@ -1970,6 +1983,9 @@ const beatQuestPortBegin = (st, no, pool, few, lap) => {
   });
   f.port = { no, acts: 0 };
   if (!boss) return;
+  // 物語の表にある受ける割合と、眠り・弦・潮吹きで一時的に変わる割合を分ける。
+  // 技とEXが同じ隙を狙えるようにし、周回では物語の分を重ねない。
+  if (!lap && f.adventureTaken) f.port.taken = f.adventureTaken;
   if (no === 16) f.port.awake = 0;
   if (no === 17) {
     f.port.open = false;
@@ -2120,8 +2136,8 @@ const beatQuestPortNotice = (st) => {
   const next = st.round + (st.queue.some((q) => q.who === 'foe') ? 0 : 1);
   switch (p.no) {
     case 11: return cue('水の体', '強い一撃を軽減・短剣で連打');
-    case 12: return cue('巻きもどし', next % 2 ? '偶数ラウンドに弱体を短縮' : '次の敵の番に弱体を短縮', !(next % 2));
-    case 13: return cue('ふんばり 軽減' + Math.round(30 * f.hp / f.hpMax) + '%', 'クリティカルで貫通');
+    case 12: return cue('巻きもどし・全体技', next % 2 ? '偶数ラウンドに弱体を短縮' : '次の敵の番に弱体を短縮', !(next % 2));
+    case 13: return cue('ふんばり 軽減' + Math.round(30 * f.hp / f.hpMax) + '%', '単体技をかばう・会心で貫通');
     case 14: return p.acts % 3 === 2 ? cue('しおりの合図', '次は全体攻撃・魔導書で防御', true)
       : cue('しおり抜き', '味方の強化を1種類解除', p.acts % 3 === 1);
     case 15: return cue('網の締めつけ', 'ラウンド末に全員のガッツ −10');
@@ -2170,7 +2186,9 @@ const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null,
       ...(adventurePower > 1 ? { adventurePower } : {}), ...(wpn ? { wuid: wpn.uid } : {}), ...(subs.length ? { subs: subs.map((x) => x.w.uid) } : {}), ...(wt.length ? { wt: Object.fromEntries(wt.map((t) => [t.id, t])) } : {}) };
   });
   const kind = boss.kind || 'boss';
-  const maxRank = kind === 'minion' ? tier + 1 : kind === 'boss' ? tier + 2 : tier + 2;
+  // 港の修行は種族の技から選ぶ。物語の専用技と同じく、主もランク3まで。
+  const portTrain = progression && ch === 2 && kind === 'boss' && /^bq_train_c2_/.test(boss.id);
+  const maxRank = kind === 'minion' ? tier + 1 : portTrain ? Math.min(3, tier + 2) : tier + 2;
   // 戦闘途中の読み戻し・旧版への戻しのため、記録の抽選枠IDはこれまでと同じ。実際に振る技は専用IDから成る。
   const pool = beatQuestStoryFoeOriginals(boss.id, boss.sp, kind) || (boss.look && BEAT_QUEST_FOE_LOOK_TECHS[BEAT_QUEST_LOOK_TECH_OF[boss.look] || boss.look]) || beatQuestTechsOf(boss.sp);
   const foeTop = [...pool].filter((t) => t.rank <= maxRank).sort((a, b) => a.rank - b.rank || a.power - b.power).slice(kind === 'minion' ? -3 : -5), foeSet = ch ? beatQuestFoeSet(boss, ch, pool, foeTop) : null;
@@ -2197,6 +2215,13 @@ const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null,
     beatQuestPortBegin(st, no, pool, few, lap);
   }
   st.queue = beatQuestTurnOrder(st);
+  // 港の修行は5ラウンド。Lv21からは章末の攻撃補正を保ち、ライフの伸びを緩める。
+  if (st.armed && portTrain) {
+    const row = BEAT_QUEST_STORY_POWER[Math.min(20, boss.lv)];
+    const atk = row?.trainAtk?.[boss.sp];
+    const hp = row?.trainHp + Math.max(0, boss.lv - 20) * 80;
+    if (atk) return beatQuestFoePower(st, { bossHp: hp / boss.hp, bossAtk: atk }, false);
+  }
   return st;
 };
 // 素早さ順(同じなら味方が先)。倒れた子は飛ばす
@@ -2289,6 +2314,73 @@ const beatQuestLessonBegin = (st) => {
   if (no === 1) next.queue = beatQuestTurnOrder(next);
   return next;
 };
+// 物語の戦闘を作った直後に1回だけ反映。敵の一覧・武器の共通値・保存済みの戦闘には書き戻さない。
+// 第1章の初戦は共通。港は道中の最初から話ごとの値を使う。修行は選んだLvの行で、主の技の違いを補う。
+// bossHp は物語の目標ライフ ÷ BEAT_QUEST_ARM_FOE の共通ライフ。章末の差を大きくし、周回には掛けない。
+const BEAT_QUEST_STORY_POWER = Object.freeze({
+  3: Object.freeze({ roadHp: 1.18, roadAtk: 4.87, bossHp: 2000 / 1800, bossAtk: 2.36 }),
+  4: Object.freeze({ roadHp: 1.1, roadAtk: 7.05, bossHp: 3500 / 3300, bossAtk: 3.14 }),
+  5: Object.freeze({ roadHp: 1.17, roadAtk: 5.68, bossHp: 3900 / 3200, bossAtk: 1.8 }),
+  6: Object.freeze({ roadHp: 1.09, roadAtk: 3.74, bossHp: 4600 / 3500, bossAtk: 1.52 }),
+  7: Object.freeze({ roadHp: 1.19, roadAtk: 4.88, bossHp: 5250 / 4400, bossAtk: 1.48 }),
+  8: Object.freeze({ roadHp: 1.13, roadAtk: 7.75, bossHp: 5900 / 4500, bossAtk: 2.34 }),
+  9: Object.freeze({ roadHp: 1.51, roadAtk: 5.0, bossHp: 6500 / 5000, bossAtk: 2.45 }),
+  10: Object.freeze({ roadHp: 1.19, roadAtk: 4.79, bossHp: 8400 / 4300, bossAtk: 2.5 }),
+  11: Object.freeze({ roadHp: 1.12, roadAtk: 11.58, bossHp: 1, bossTaken: 1.68, bossAtk: 1.66, roadSpeed: 67, bossSpeed: 67 }),
+  12: Object.freeze({ roadHp: 1.26, roadAtk: 10.1, bossHp: 1, bossTaken: 1.85, bossAtk: 2.23, trainHp: 5235, trainAtk: Object.freeze({ Ark: 2.862 }) }),
+  13: Object.freeze({ roadHp: 1.25, roadAtk: 12.76, bossHp: 1, bossTaken: 2.12, bossAtk: 1.46, bossSpeed: 68, trainHp: 5370, trainAtk: Object.freeze({ Ark: 3.013 }) }),
+  14: Object.freeze({ roadHp: 1.14, roadAtk: 9.29, bossHp: 1, bossTaken: 2.04, bossAtk: 1.78, roadSpeed: 69, bossSpeed: 69, trainHp: 5505, trainAtk: Object.freeze({ Ark: 1.495, MelWhip: 3.224 }) }),
+  15: Object.freeze({ roadHp: 1.28, roadAtk: 5.4, bossHp: 1, bossTaken: 2.54, bossAtk: 2.31, roadSpeed: 69, bossSpeed: 66, trainHp: 5640, trainAtk: Object.freeze({ Ark: 1.577, MelWhip: 3.4 }) }),
+  16: Object.freeze({ roadHp: 1.15, roadAtk: 7.11, bossHp: 1, bossTaken: 2.55, bossAtk: 2.8, roadSpeed: 70, bossSpeed: 66, trainHp: 5775, trainAtk: Object.freeze({ Ark: 1.635, MelWhip: 3.526, Tiger: 1.022 }) }),
+  17: Object.freeze({ roadHp: 1.12, roadAtk: 6.19, bossHp: 1, bossTaken: 2.87, bossAtk: 2.02, roadSpeed: 70, bossSpeed: 70, trainHp: 5910, trainAtk: Object.freeze({ Ark: 1.647, MelWhip: 3.551, Tiger: 1.029 }) }),
+  18: Object.freeze({ roadHp: 1.15, roadAtk: 7.35, bossHp: 1, bossTaken: 3.05, bossAtk: 2.43, roadSpeed: 67, bossSpeed: 71, trainHp: 6045, trainAtk: Object.freeze({ Ark: 1.717, MelWhip: 3.703, Tiger: 1.073, Yaobikuni: 1.674 }) }),
+  19: Object.freeze({ roadHp: 1.08, roadAtk: 5.52, bossHp: 1, bossTaken: 3.35, bossAtk: 2.94, roadSpeed: 71, bossSpeed: 71, trainHp: 6180, trainAtk: Object.freeze({ Ark: 1.437, MelWhip: 3.098, Tiger: 0.898, Yaobikuni: 1.401 }) }),
+  20: Object.freeze({ roadHp: 1.23, roadAtk: 5.6, bossHp: 1, bossTaken: 3.03, bossAtk: 2.6, bossSpeed: 69, trainHp: 6315, trainAtk: Object.freeze({ Ark: 1.296, MelWhip: 2.796, Tiger: 0.81, Yaobikuni: 1.264 }) }),
+});
+// 3・4話は仲間が2体の時に、道中とボスで受ける攻撃の回数が逆転する。
+// 人数による元の補正の後に使う、2体での物語専用の値。レベルや装備には連動させない。
+const BEAT_QUEST_STORY_PAIR_POWER = Object.freeze({
+  3: Object.freeze({ roadHp: 1.18, roadAtk: 4.45, bossHp: BEAT_QUEST_STORY_POWER[3].bossHp, bossAtk: 1.11 }),
+  4: Object.freeze({ roadHp: 1.3, roadAtk: 3, bossHp: BEAT_QUEST_STORY_POWER[4].bossHp, bossAtk: 1.75 }),
+});
+const beatQuestStoryPowerOf = (run) => (run && !run.lap && !run.train && (run.story <= 10 || run.ch === 2) && Object.hasOwn(BEAT_QUEST_STORY_POWER, run.story) ? BEAT_QUEST_STORY_POWER[run.story] : null);
+const beatQuestStoryFightBegin = (st) => {
+  const base = beatQuestStoryPowerOf(st.run);
+  if (!base || !st.armed) return beatQuestLessonBegin(st);
+  const row = (st.members.length === 2 && BEAT_QUEST_STORY_PAIR_POWER[st.run.story]) || base;
+  return beatQuestFoePower(st, row, st.run.ch === 2 || st.run.step === 1);
+};
+const beatQuestFoePower = (st, row, road) => {
+  const f = st.foe, boss = f.kind === 'boss';
+  const hp = Math.round(f.hpMax * (boss ? row.bossHp : road ? row.roadHp : 1.01));
+  const k = boss ? row.bossAtk : road ? row.roadAtk : 1.05;
+  const next = { ...st, foe: { ...f, hp, hpMax: hp, atk: Math.round(f.atk * k), pow: Math.round(f.pow * k), wise: Math.round(f.wise * k) } };
+  // 港の手下は元から速い相手の個性を残す。速度は話ごとに固定。味方のLv・装備・成績では変えない。
+  const speed = boss ? row.bossSpeed : row.roadSpeed && Math.max(f.speed, row.roadSpeed);
+  // 物語の港だけ、主ごとの守りを反映。眠りや潮吹き中の隙はこの後に重なる。
+  if (boss && f.port && row.bossTaken) next.foe.port = { ...f.port, taken: row.bossTaken };
+  if (f.port && speed && speed !== f.speed) {
+    next.foe.speed = speed;
+    next.foe.port = { ...next.foe.port }; // 眠っている時の手番の控えも、初手から新しい順に揃える
+    next.queue = beatQuestTurnOrder(next);
+  }
+  return next;
+};
+const beatQuestBossTaken = (st) => st.run?.story && st.foe.kind === 'boss'
+  ? (st.foe.adventureTaken ?? 1) * (st.foe.port?.taken ?? 1) : 1;
+// 体験版の3体が話数と同じLvなら、満タンから1回で倒れない上限。第7話は「こだま」の最大35%ぶんも空ける。
+const beatQuestStoryHitLimit = (st, best) => {
+  const run = st.run, boss = st.foe.kind === 'boss';
+  // 港は周回の手下も修行の主も強くなるため、物語と同じ一撃の上限を使う。
+  if (run?.ch === 2 && (st.foe.port || run.train)) return 470;
+  // 周回と修行は第1章で強さを変えたボスの決め技だけ。通常技・手下・今週のボスは対象外。
+  if (run && (run.lap || run.train)) {
+    if (!boss || !best || run.ch !== 1) return Infinity;
+    if (run.train) return run.trainLv >= 3 && run.trainLv <= 16 ? 470 : Infinity;
+    if (!BEAT_QUEST_LAP_POWER[run.story]) return Infinity;
+  } else if (!beatQuestStoryPowerOf(run)) return Infinity;
+  return run.story === 7 && boss ? 335 : 470;
+};
 // ── 支援・回復のわざと、防ぐ番の別の行動(社長 12/14・台帳「防ぐ番の行動」「何もしない」) ──
 // 支援・回復のわざは当てない(ダメージを出さない)。効き目は攻める番と同じ★の曲線(beatQuestTechMul ÷ 1.5 = 0〜1)で決まる
 //   heal … 生きている全員の体力 + 最大の30% × 効き目 / guts … 生きている全員のガッツ + 40 × 効き目 /
@@ -2349,7 +2441,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const adventure = !!(st.run && (st.run.story || st.run.train));
     const defense = adventure ? beatQuestAdventureDefense(st.foe) : st.foe;
     // HPを厚くした物語の山場は、敵ごとの受ける割合で調整。味方の装備・Lvにも、敵側の攻撃にも掛けない。
-    const exposure = st.run && st.run.story && st.foe.kind === 'boss' ? (st.foe.adventureTaken ?? 1) : 1;
+    const exposure = beatQuestBossTaken(st);
     const kind = beatQuestKindOf(t);
     const taken = beatQuestDefFrac(defense, kind);
     // 物語・修行の基準威力は初戦から一律1.5倍。話数や装備の有無で切り替えない。
@@ -2358,6 +2450,8 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const power = adventure ? 1.5 * (st.armed ? (t && t.from !== 'arm' && !t.own ? BEAT_QUEST_ARM_RULE.ownPower : 1) : m.adventurePower || 1) : 1;
     const arm = st.armed ? beatQuestArmHit(st, now.i, t, { good: beatQuestElVs(m.el || beatQuestElOf(m.sp), st.foe.el || beatQuestElOf(st.foe.sp)) === 'good' }) : null;
     const armMul = arm ? arm.mul * (1 + beatQuestPierceAdd(defense, kind, arm.pierce * 100)) * beatQuestQuirkTaken(st) * beatQuestExMul(st, now.i) : 1, dealt0 = st.dealt;
+    // 第1話の初回案内は、成績0%でも決められた手順で3戦を終えられる従来の進み方を守る。
+    const attackMul = beatQuestLessonFight(st.run) ? beatQuestTechMul : beatQuestAttackMul;
     const finishHit = (dmg) => {
       let hit = Math.round(dmg);
       if (adventure && raw > 0.5 && !(t && (t.from === 'arm' || t.own))) { // 新しい武器の技には下駄をはかせない(有利や応援の分が打ち消されるため)
@@ -2402,7 +2496,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       beatQuestSupportApply(st, now.i, t, p, true);
       const a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
       const elMul = beatQuestElAtkMul(beatQuestTechElOf(t, m.el || beatQuestElOf(m.sp)), st.foe.el || beatQuestElOf(st.foe.sp), !!beatQuestFxOn(st.foe, 'elWeak'));
-      const hit = st.foe.hp > 0 ? finishHit(beatQuestAtkValue(a) * power * taken * (t.power / 20) * BEAT_QUEST_FORMULA.allyK * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * BEAT_QUEST_SUPPORT_HIT * gearMul * elMul * armMul) : 0;
+      const hit = st.foe.hp > 0 ? finishHit(beatQuestAtkValue(a) * power * taken * (t.power / 20) * BEAT_QUEST_FORMULA.allyK * (attackMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * BEAT_QUEST_SUPPORT_HIT * gearMul * elMul * armMul) : 0;
       const dmg = port ? beatQuestPortDamage(st, hit, false) : hit;
       if (dmg > 0) {
         st.foe.hp = Math.max(0, st.foe.hp - dmg); st.dealt += dmg;
@@ -2416,7 +2510,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       const a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
       // 属性の相性(§13・会心や重撃と同じく装備の上限の外)。わざの属性 × 敵の属性。戦いの始めより前の状態(el が無い)は種族から
       const elMul = beatQuestElAtkMul(beatQuestTechElOf(t, m.el || beatQuestElOf(m.sp)), st.foe.el || beatQuestElOf(st.foe.sp), !!beatQuestFxOn(st.foe, 'elWeak'));
-      const dmg0 = finishHit(beatQuestAtkValue(a) * power * taken * ((t ? t.power : 10) / 20) * BEAT_QUEST_FORMULA.allyK * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul * cheer * elMul * armMul);
+      const dmg0 = finishHit(beatQuestAtkValue(a) * power * taken * ((t ? t.power : 10) / 20) * BEAT_QUEST_FORMULA.allyK * (attackMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul * cheer * elMul * armMul);
       // クリティカルは、弱い一撃の補いや敵の受ける割合まで入れた後の数に掛ける(画面の 1.3 倍どおりになる)
       const hit = crit2 && crit2.k > 0 ? Math.round(dmg0 * crit2.mul) : dmg0;
       const dmg = port ? beatQuestPortDamage(st, hit, critHit) : beatQuestLessonHit(st, hit);
@@ -2478,7 +2572,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     // かばう(r1216-001 タンク型): ほかの子への分の v% を、かばう子(生きている・いちばん数字の大きい子)が代わりに受ける。記録の v は、受けたダメージ(vs)の合計
     let covered = 0;
     const hit = (j, e) => {
-      if (st.armed) { covered += beatQuestArmHurt(st, j, e, lesson.hpFloor, vs); return; }
+      if (st.armed) { covered += beatQuestArmHurt(st, j, Math.min(e, beatQuestStoryHitLimit(st, t && t.best)), lesson.hpFloor, vs); return; }
       let c = -1, cv = 0; st.members.forEach((x, k) => { const v = k !== j && x.hp > 0 ? beatQuestFxNum(x, 'cover') : 0; if (v > cv) { cv = v; c = k; } });
       const moved = c >= 0 ? Math.round(e * Math.min(100, cv) / 100) : 0;
       st.members[j].hp = Math.max(lesson.hpFloor, st.members[j].hp - (e - moved)); vs[j] += e - moved;
@@ -2718,7 +2812,7 @@ const beatQuestRunNext = (st, party, equip = null) => {
     delete next.run.nextPhase;
     delete next.run.settled;
   }
-  return beatQuestLessonBegin(next);
+  return run.lap ? beatQuestLapFightBegin(next) : beatQuestStoryFightBegin(next);
 };
 
 // ── 装備(③で段3をターン制に入れ直し・r1211-022 Q6): 1体に4枠(武器・お守り・飾り・楽器。r1211-038) ──

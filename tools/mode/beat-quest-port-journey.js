@@ -20,7 +20,8 @@ function equipArms(s) {
   // 本人が使える物から、空き枠を埋め、同じ形は育ちの大きい物へ。ほかの子からは取らない。
   const slots = Q.beatQuestArmSlotsAt(Q.beatQuestArmReach(s.story));
   const used = held(s), byUid = new Map(s.arms.items.map(w => [w.uid, w]));
-  const score = Q.beatQuestArmAtkUp;
+  const scores = new Map(s.arms.items.map(w => [w, Q.beatQuestArmAtkUp(w)]));
+  const score = w => scores.get(w);
   const candidates = s.arms.items.filter(w => !w.uniq && !used.has(w.uid)).sort((a, b) => score(b) - score(a));
   for (const w of candidates) {
     let best;
@@ -35,13 +36,44 @@ function equipArms(s) {
     if (best) s.armWield = Q.beatQuestArmEquip(s.armWield, s.arms, best.k, best.at, w.uid);
   }
 }
+// 追加育成の時だけ。強化の倍率だけで選ばず、使える武器を3人に1本ずつ配り直す。
+// 1枠目は威力、2枠目はガッツあたりの威力を優先。所持していない武器を足さない。
+function redistribute(s) {
+  const slots = Q.beatQuestArmSlotsAt(Q.beatQuestArmReach(s.story));
+  const members = field(s).members;
+  const choices = members.map(m => s.arms.items.filter(w => Q.beatQuestArmCanUse(m.sp, w))
+    .map(w => ({ w, t: Q.beatQuestArmTech(w, m.sp) })));
+  const used = new Set();
+  let wield = {};
+  for (let j = 0; j < slots; j++) members.forEach((m, i) => {
+    const score = ({ w, t }) => j < 2 ? t.power / (j === 1 ? Math.max(1, t.guts) : 1) : Q.beatQuestArmAtkUp(w);
+    const entry = choices[i].sort((a, b) => score(b) - score(a)).find(({ w }) =>
+      !used.has(w.uid) && Q.beatQuestArmTwinAt(wield, s.arms, key(m), m.sp, j, w.uid) < 0);
+    if (!entry) return;
+    used.add(entry.w.uid);
+    wield = Q.beatQuestArmEquip(wield, s.arms, key(m), j, entry.w.uid);
+  });
+  assert.equal(Q.beatQuestArmWieldFit(wield, s.arms, members), wield);
+  s.armWield = wield;
+  if (!Q.beatQuestFarmOpen(s.story, 'dup')) return;
+  for (const uid of used) {
+    const main = s.arms.items.find(w => w.uid === uid);
+    for (const mat of s.arms.items) {
+      if (mat.form !== main.form || mat.uid.startsWith('gift-') || used.has(mat.uid) || mat.lock || mat.uniq) continue;
+      const result = Q.beatQuestArmMerge(s.arms, wield, uid, mat.uid);
+      if (result.ok) s.arms = result.arms;
+    }
+  }
+}
 function equipArmor(s) {
   // 専用の防具1枠とアクセ3枠。重複と着用可否は装備画面と同じ処理で確認。
   const c = common(s), by = new Map(c.gear.items.map(it => [it.uid, it]));
   let layout = Q.beatQuestStoryEquipRead(s.storyEquipRaw, c);
   assert(layout.ok && layout.active);
   const used = worn(s);
-  const score = Q.beatQuestItemScore;
+  // 候補を比べている間は品物自体は変わらない。装備の組み替えごとに1品1回だけ本体で評価する。
+  const scores = new Map(c.gear.items.map(it => [it, Q.beatQuestItemScore(it)]));
+  const score = it => scores.get(it);
   const spare = c.gear.items.filter(it => !used.has(it.uid)).sort((a, b) => score(b) - score(a));
   for (const it of spare) {
     const kind = Q.beatQuestStoryEquipKind(it);
@@ -142,12 +174,12 @@ function settle(s, b, opt) {
   }
   return battle;
 }
-function practiceAt(s) {
+function practiceAt(s, limit = Infinity) {
   // クリア済みの範囲で、自分のLv以下の最高の修行。新しい場所から選ぶ。
   const cleared = Math.max(...s.story.cleared), lv = Q.beatQuestLevelOf(s.party.members[0].exp).lv;
   const spots = [...Q.BEAT_QUEST_TRAIN_SPOTS[1], ...Q.BEAT_QUEST_TRAIN_SPOTS[2]];
   return spots.flatMap(spot => Q.beatQuestTrainLevels(s.story, spot)
-    .filter(n => n <= lv && n <= cleared + 2)
+    .filter(n => n <= limit && n <= lv && n <= cleared + 2)
     .map(n => ({ spot, lv: n, no: Q.beatQuestTrainChapter(spot) === 1 ? Math.min(10, cleared) : cleared })))
     .sort((a, b) => b.lv - a.lv || b.spot.after - a.spot.after)[0];
 }
@@ -155,6 +187,7 @@ function journey(pick, plan, sample, finish = 20) {
   assert(picks.includes(pick));
   const s = empty([pick, ...Q.beatQuestStarterMatesOf(pick)]);
   s.starter = { v: 1, pick, joined: [] };
+  let extraDays = 0, regroup = false;
   const rows = [];
   for (const no of range(1, finish)) {
     const add = Q.beatQuestStarterJoinFor(s.starter, no);
@@ -163,9 +196,10 @@ function journey(pick, plan, sample, finish = 20) {
       s.starter.joined.push(...add);
     }
     s.story = Q.beatQuestStoryWith(s.story, 'started', no);
-    const now = Date.UTC(2026, 11, no, 3); // 1話ずつ別の日。1日5回とチケットを超えない
+    let now = Date.UTC(2026, 11, no + extraDays, 3); // 1話ずつ別の日。1日5回とチケットを超えない
     function play(mode, kind, retry = 0, train = {}) {
-      equipArms(s);
+      if (regroup) redistribute(s);
+      else equipArms(s);
       equipArmor(s);
       tidy(s);
       const seed = seedOf(sample, no, kind, retry);
@@ -174,7 +208,7 @@ function journey(pick, plan, sample, finish = 20) {
       const armor = worn(s).size, weapons = held(s);
       const picked = [...weapons].filter(uid => !uid.startsWith('gift-')).length;
       const plus = s.arms.items.reduce((total, w) => total + (weapons.has(w.uid) ? w.plus : 0), 0);
-      const result = fight(s, { ...plan, mode, no, seed, now, vary: true, ...train }, settle);
+      const result = fight(s, { ...plan, mode, no, seed, now, vary: true, regroup, ...train }, settle);
       return { ...result, lv, armor, picked, plus };
     }
     // 初戦の結果を先に確定する。やり直しでは実際に入った分だけ持ち越す。勝てない話を飛ばさない。
@@ -183,9 +217,50 @@ function journey(pick, plan, sample, finish = 20) {
     rows.push(row);
     let cleared = first.win;
     while (!cleared && row.attempts < 15) cleared = play('story', 0, row.attempts++).win;
+    // 別枠の追跡測定だけ。通常の初勝率・15回の打ち切りとは混ぜない。
+    // 一つ前を周回できなければ成功する場所まで戻る。所持品、経験値、強化費は全てそのまま。
+    if (!cleared && plan.growth && no > 1) {
+      regroup = true;
+      const growth = row.growth = { before: Q.beatQuestLevelOf(s.party.members[0].exp).lv, laps: 0, won: 0, training: 0, trained: 0, retries: 0 };
+      let spot = no - 1, limit = Infinity;
+      for (let turn = 0; !cleared && turn < 80; turn++) {
+        now = Date.UTC(2026, 11, no + ++extraDays, 3);
+        // 修行は1日4回。時間切れなら1段下げ、勝てたら次の段を試す。
+        for (let j = 0; j < 4; j++) {
+          const next = practiceAt(s, limit) || practiceAt(s);
+          if (!next) break;
+          const pay = Q.beatQuestTrainPay(s.trainDaily, s.farm, now);
+          assert(pay);
+          Object.assign(s, pay);
+          const practice = play('train', 22, growth.training++, next);
+          if (practice.win) growth.trained++;
+          limit = next.lv + (practice.win ? 1 : -1);
+        }
+        for (let j = 0; j < 2; j++) {
+          const lap = play('lap', 21, growth.laps++, { no: spot });
+          if (lap.win) { growth.won++; spot = Math.min(no - 1, spot + 1); }
+          else spot = Math.max(1, spot - 1);
+        }
+        const retry = play('story', 0, 15 + growth.retries++);
+        growth.after = retry.lv;
+        growth.plus = retry.plus;
+        cleared = retry.win;
+      }
+      // 軽い技だけでは網の消耗が先に来る場合を切り分ける。育成の上限に達した時だけ、
+      // 同じ隊と成績で最初の威力優先へ戻す。追加育成だけで勝てた組と区別する。
+      if (!cleared) {
+        growth.change = 0;
+        while (!cleared && growth.change < 15) {
+          cleared = play('story', 0, 15 + growth.retries + growth.change++, { regroup: false }).win;
+        }
+      }
+      growth.cleared = cleared;
+    }
     if (!cleared) { row.blocked = true; break; }
     assert(s.story.cleared.includes(no));
     if (no === finish) break;
+    // 追加育成で修行の回数を使った日は、突破後の通常の周回・修行を翌日に行う。
+    if (row.growth) now = Date.UTC(2026, 11, no + ++extraDays, 3);
     for (let j = 0; j < plan.laps; j++) row.laps.push(play('lap', j + 1).win);
     for (let j = 0; j < (plan.practice || 0); j++) {
       const next = practiceAt(s);

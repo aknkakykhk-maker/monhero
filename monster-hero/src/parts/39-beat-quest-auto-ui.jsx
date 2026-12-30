@@ -18,6 +18,26 @@ const BEAT_QUEST_AUTO = { loop: false, boss: 0 };
 const beatQuestAutoStop = () => { BEAT_QUEST_AUTO.loop = false; BEAT_QUEST_AUTO.boss = 0; };
 const beatQuestLapOn = (s = BEAT_QUEST_STORE.get()) => !beatQuestNoGear() && beatQuestArmsOn(s);
 
+// 押した時と同じ成績で見積もる。回復・応援だけの武器は、ダメージ0の代わりに効果を出す。
+const beatQuestAutoPreview = (b, m, t) => {
+  if (t.help) {
+    const role = beatQuestTechRole(t);
+    for (const [id, name] of [['heal', '回復'], ['regen', '継続回復'], ['cover', 'かばう'], ['defUp', '軽減'], ['wall', '次を軽減'], ['teamGuts', 'ガッツ'], ['atkUp', '攻撃']]) {
+      if (!role || !role[id]) continue;
+      const v = beatQuestArmFxNow(b, m, t, id, BEAT_QUEST_LAP.autoRate);
+      return [name, id === 'teamGuts' ? `+${Math.round(v)}` : `${id === 'atkUp' ? '+' : ''}${Math.round(v * 100)}%`];
+    }
+    return [role && role.revive ? '復活' : '応援', ''];
+  }
+  const hit = beatQuestAutoTurn(b, t.id).log[b.log.length];
+  if (!hit || !Number.isFinite(hit.v)) return [];
+  if (hit.k === 'heal') {
+    const name = { heal: '回復', mend: '回復', guts: 'ガッツ', cheer: '攻撃', guard: '防御', wind: '先手' }[hit.sup];
+    return [name || '応援', `+${hit.v}${hit.sup === 'cheer' || hit.sup === 'guard' ? '%' : ''}`];
+  }
+  return ['ダメージ', hit.v.toLocaleString()];
+};
+
 // ── 動かす所 ──
 const beatQuestLapSeed = () => (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
 // クエストバトルを始める。終えた話だけ。前の戦いが残っていれば始めない(結果を閉じてから)
@@ -32,11 +52,21 @@ const beatQuestLapBegin = async (no, tier = 2, matTarget = '') => {
 const beatQuestLapGo = () => BEAT_QUEST_STORE.update((s) => {
   const b = s.battle; if (!b) return null; const next = beatQuestLapNext(b, beatQuestFieldParty(s.party, s.starter), beatQuestEquipOf(s, true)); return next === b ? null : { battle: next, last: null };
 });
-// オートで1手。techId … 自分で選んだ技(無ければ自動)
-const beatQuestAutoDo = async (techId = '') => {
+// 物語と修行は、味方が選んだ技だけ。第1話の初回の案内中は選べない。
+const beatQuestAutoOneOn = (b) => {
+  const run = b && b.run, now = beatQuestTurnNow(b);
+  return !!(run && now && (run.lap || (now.who === 'ally' && (run.story || run.train) && !beatQuestLessonFight(run))));
+};
+// 自動で技を選ぶ・敵の番を進めるのは周回だけ。保存待ちに番が変わったら打たない。
+const beatQuestAutoDo = async (techId = '', expected = null) => {
   let skip = false;
   const ok = await BEAT_QUEST_STORE.update((s) => {
-    if (!s.battle || s.battle.over || !s.battle.run || !s.battle.run.lap || !beatQuestTurnNow(s.battle)) { skip = true; return null; }
+    const b = s.battle;
+    if ((expected && b !== expected) || !beatQuestAutoOneOn(b)) { skip = true; return null; }
+    if (!b.run.lap) {
+      const m = b.members[beatQuestTurnNow(b).i], t = m.techs.includes(techId) && beatQuestTechById(m.sp, techId, m);
+      if (!t || beatQuestTechCost(t) > (m.guts ?? BEAT_QUEST_GUTS_MAX)) { skip = true; return null; }
+    }
     return beatQuestTurnResolve(s, beatQuestRunSettle(beatQuestTripAuto(beatQuestAutoTurn(s.battle, techId))));
   });
   beatQuestTurnNote(!skip && !ok); if (ok) beatQuestTurnAfter(); return ok; // 保存できた時だけ「打てた」と答える(ずっとオートはここで止まる)
@@ -97,6 +127,18 @@ const BQQ_CSS = `
 .bqv-camp .bqq-kn .lamp{grid-auto-flow:column;gap:5px}.bqq-kn .lamp>i{width:12px;height:12px;border-radius:50%;background:#17120c;border:2px solid #826441}.bqq-kn .lamp[aria-pressed=true]>i{background:#fde047;border-color:#fff6c8}
 .bqv-camp .bqq-kn .lamp[aria-pressed=true]{border-image-source:url('images/ui/beat-quest-battle/battle-btn-selected.png')}
 .bqv-camp .bqv-options.bqq-3{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px}.bqv-camp .bqq-3 .bqq-auto{min-width:68px;font-size:13px}
+.bqv-camp .bqq-3 .bqq-auto{line-height:1.12;letter-spacing:0}.bqv-camp .bqq-auto small{display:block;white-space:nowrap;font-size:11px;line-height:1.12;font-variant-numeric:tabular-nums;color:#fde68a}
+/* 決定ボタンが狭いときは矢印を省き、長い支援の動作名も板の中に収める */
+@container (max-width:150px){
+ .bqv-camp .bqv-options.bqq-3 .bqgo b{font-size:min(17px,calc(100cqi / var(--verb-len)))}
+ .bqv-camp .bqv-options.bqq-3 .bqgo b i{display:none}
+}
+/* 低い縦画面では「効果・ためる・攻撃・オート」を同じ段に収める。技の右列は最後の2枠を使う */
+@container bqcamp (max-width:440px) and (max-height:745px){
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>.bqv-options.bqq-3){grid-template-columns:44px max(100px,calc(50% - 50px)) minmax(0,1fr) 52px}
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>.bqv-options.bqq-3) .bqv-techs>.bqv-tech:nth-child(even){grid-column:3/-1}
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel>.bqv-options.bqq-3>.bqq-auto{order:4;grid-column:4;padding:2px;font-size:12px}
+}
 .bqq-pr{display:grid;grid-template-columns:auto minmax(32px,1fr) auto;gap:10px;align-items:center;padding:8px 12px;background:#e9d7b0 url(images/ui/beat-quest-battle/battle-party-cloth.png) center/cover;color:#302215;font-size:13px;font-weight:700;white-space:nowrap}
 .bqq-pr>b{font-size:16px;font-weight:900}.bqq-pr .seg{display:flex;gap:4px}.bqq-pr .seg i{flex:1;height:12px;border:1px solid #826441}.bqq-pr .seg i.on{background:#b5482f;border-color:#5b2413}.bqv-panel .bqq-pr{gap:8px;padding-inline:8px;grid-template-columns:auto minmax(20px,1fr) auto}.bqv-panel .bqq-pr>b{font-size:14px}.bqv-panel .bqq-pr .day{font-size:11px}.bqv-panel .bqq-pr em{font-size:15px}.bqq .hh .note{display:block;margin-top:2px;font-size:11px;line-height:1.2;font-weight:700}
 @media(max-height:340px){.bqv-panel .bqq-pr>b{max-width:4.2em;white-space:normal;line-height:1.2}}
@@ -125,7 +167,7 @@ const BQQ_CSS = `
 // 横の戦いの画面: 見出し・技の名前を切らない。「この技のダメージ」を、苦手の札と味方の絵から離す
 const BQQ_BATTLE_CSS = `
 .bqv-camp .bqv-wide .bqv-panel .head h3{white-space:nowrap}.bqv-camp .bqv-wide .bqq-kn{gap:2px}.bqv-wide .bqq-note{width:64%}
-@container bqcamp (max-width:700px) and (min-aspect-ratio:1/1){.bqv-camp .bqv-panel .head.bqv-noted-head:has(.bqq-kn){grid-template-columns:minmax(0,1fr);justify-items:end}.bqv-camp .head:has(.bqq-kn)>div:first-child:not(.bqq-kn){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.bqv-camp .bqv-options.bqq-3{gap:3px}.bqv-camp .bqq-3 .bqq-auto{min-width:46px;padding:3px 4px;font-size:12px}.bqv-camp .bqq-3 .bqb{padding:0 6px;font-size:14px}.bqv-camp .bqq-3 .bqb .md{display:none}}
+@container bqcamp (max-width:700px) and (min-aspect-ratio:1/1){.bqv-camp .bqv-panel .head.bqv-noted-head:has(.bqq-kn){grid-template-columns:minmax(0,1fr);justify-items:end}.bqv-camp .head:has(.bqq-kn)>div:first-child:not(.bqq-kn){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.bqv-camp .bqv-options.bqq-3{gap:3px}.bqv-camp .bqq-3 .bqq-auto{min-width:48px;padding:2px 0;font-size:12px}.bqv-camp .bqq-3 .bqb{padding:0 6px;font-size:14px}.bqv-camp .bqq-3 .bqb .md{display:none}}
 @container bqcamp (min-aspect-ratio:1/1){.bqv-camp .bqq-kn{gap:2px}.bqv-camp .bqq-kn .bqv-notes-btn{min-width:46px;padding-inline:4px}.bqv-camp .bqp-wide .bqv-tech b,.bqv-camp .bqp-wide .bqv-tech b:has(svg){display:flex;flex-wrap:wrap;font-size:13px}.bqv-camp .bqp-wide .bqv-tech b em{flex:1 1 0;overflow:visible;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.1}.bqv-camp .bqp-wide .bqv-tech:not(.rest) b i{flex:0 0 100%;text-align:right;margin-top:-1px}}`;
 // 横に送る列を、選んだ品がまん中に全部見える所まで送る(列の中での位置で数える。offsetLeft は画面の左から数えるので、右の列では送りすぎる)
 const beatQuestListToPick = (el) => { const x = el && el.querySelector('[aria-pressed=true]'); if (!x) return; const a = x.getBoundingClientRect(), b = el.getBoundingClientRect(); el.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2; };
@@ -200,7 +242,7 @@ const useBeatQuestLap = ({ b, st, ready, onMap }) => {
   return { lap, view, bad, busy: busy.current, loop: lap ? BEAT_QUEST_AUTO.loop : null,
     toggle: () => { if (BEAT_QUEST_AUTO.loop) beatQuestAutoStop(); else { BEAT_QUEST_AUTO.loop = true; if (b.foe.kind === 'boss') BEAT_QUEST_AUTO.boss = run.seed; } setBad(false); again(); },
     stop: () => { beatQuestAutoStop(); again(); }, playBoss: () => { beatQuestAutoStop(); again(); }, autoBoss: () => { BEAT_QUEST_AUTO.boss = run.seed; again(); },
-    one: (techId) => act(() => beatQuestAutoDo(techId)), next: () => act(beatQuestLapGo), map: () => { beatQuestAutoStop(); onMap(); } };
+    one: (techId) => act(() => beatQuestAutoDo(techId, b)), next: () => act(beatQuestLapGo), map: () => { beatQuestAutoStop(); onMap(); } };
 };
 
 // 話の場所の絵
