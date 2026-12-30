@@ -89,4 +89,10 @@ for (const [name, b, want] of [['手下', fight({ kind: 'minion' }), 'minion'], 
   ...['BqMoo', 'BqAwakeMoo', 'BqFadingMoo'].map((look) => [`ムー(${look})`, fight({ kind: 'boss', look }), 'moo']), ['勝ち', fight({ kind: 'boss' }, { over: 'win', run: { ended: true } }), 'win'], ['負け', fight({ kind: 'boss' }, { over: 'lose', run: { ended: true } }), 'lose']]) check(`④ ${name}の曲の場面は ${want}(${G.scene[want]})`, b === want, b);
 const bgmTracks = settings.slice(settings.indexOf('const BGM_TRACKS = ['), settings.indexOf('\n];'));
 check('④ 公開前は、戦いの3曲を BGMアレンジの一覧に出さない', /const BEAT_QUEST_RELEASE = true/.test(quest) || !/melo_(first_clash|titans_march|fatebreaker)/.test(bgmTracks));
+{ // 修行の場を選んだ時は、同じ土地の話と同じ音(2026-12-31 社長「クリアしてないのに修行を押すと変な音楽が流れる」)。予備の地図の曲へ落ちない
+  const scr = read('monster-hero/src/parts/80-screen-rhythm-quest.jsx'), i = scr.indexOf('const BEAT_QUEST_TRAIN_SPOTS'), ch1 = scr.slice(i, scr.indexOf('\n  ]),', i));
+  const spots = [...ch1.matchAll(/id: '(c1_\w+)'[^\n]*? after: (\d+)[^\n]*?story-bg\/(\w+)\./g)];
+  check('⑤ 第1章の修行の場は、どれも同じ土地の話がある', spots.length === 4 && spots.every(([, , no, bg]) => G.table[no] && G.table[no].at === bg), JSON.stringify(spots.map((x) => x.slice(1))));
+  check('⑤ 地図は、修行の場を選んだ時も土地の番号を渡す', /const placeNo = epNo \|\| .*beatQuestTrainSpot\(cur\.train\).*\.after/.test(scr) && scr.includes('beatQuestSetMapSpot(placeNo, spotWon)'));
+}
 console.log(bad ? `\n${bad}件 NG` : '\nすべてOK'); process.exit(bad ? 1 : 0);
