@@ -63,9 +63,12 @@ const msxWearAtStart = (aid) => ({ aid: String(aid || ''), c: msxWearLiveOf(aid)
 const MSX_SEASON_WEAR = Object.freeze({
   halloween: Object.freeze(['mua', 'kiki', 'momosuke']),
   santa: Object.freeze(['mua', 'atsu', 'kiki', 'momosuke', 'dra', 'kyuko', 'sorashido', 'erubin']),
+  newyear: Object.freeze(['mua', 'atsu', 'kiki', 'momosuke', 'dra', 'kyuko', 'sorashido', 'erubin']),
 });
 // ふだんの出来事 oct1〜3・xmas1〜3 と、その月に遊ぶ日の出来事 poct1〜3・pdec2(クリスマスの前の日)。pdec1・pdec3 は雪とスケートの日なので着替えない
-const msxSeasonOfEvent = (evId) => { const t = String(evId || ''); return /^ev\.season\.p?oct[123]$/.test(t) ? 'halloween' : /^ev\.season\.(?:xmas[123]|pdec2)$/.test(t) ? 'santa' : ''; };
+// 初もうで jan1〜3・finaljan は正月の服(2026-12-30 社長 r1226-543)
+const MSX_SEASON_YEAR = Object.freeze({ newyear: 2027 }); // 服の id の年。書いていない季節は 2026
+const msxSeasonOfEvent = (evId) => { const t = String(evId || ''); return /^ev\.season\.p?oct[123]$/.test(t) ? 'halloween' : /^ev\.season\.(?:xmas[123]|pdec2)$/.test(t) ? 'santa' : /^ev\.season\.(?:jan[123]|finaljan)$/.test(t) ? 'newyear' : ''; };
 // 画面が描く瞬間の服の決まり。null … モンサクの外(何もしない)/ { season } … モンサクの中('' ならいつもの服)
 let msxWearNow = null;
 const msxWearSet = (w) => { msxWearNow = w && typeof w === 'object' ? w : null; };
@@ -75,11 +78,11 @@ const msxWearSeason = (run) => (run && run.phase === 'event' && run.out && run.o
 const msxWearFor = (aid) => {
   const w = msxWearNow;
   if (!w || !aid) return undefined;
-  return w.season && MSX_SEASON_WEAR[w.season] && MSX_SEASON_WEAR[w.season].includes(aid) ? `${aid}_${w.season}_2026` : '';
+  return w.season && MSX_SEASON_WEAR[w.season] && MSX_SEASON_WEAR[w.season].includes(aid) ? `${aid}_${w.season}_${MSX_SEASON_YEAR[w.season] || 2026}` : '';
 };
 // 服に絵が無い表情を、同じ服の近い表情へ
 const msxWearEx = (cid, ex) => {
-  const lack = MSX_WEAR_LACK[cid];
+  const lack = MSX_WEAR_LACK[cid] || (/_newyear_2027$/.test(cid || '') ? ['sleep'] : null); // 正月の服に寝顔は無い
   if (!lack || !lack.includes(ex)) return ex;
   const near = (MSX_WEAR_NEAR[ex] || []).find((e) => !lack.includes(e));
   return near || 'normal';
@@ -88,6 +91,12 @@ const msxWearEx = (cid, ex) => {
 const msxWearDraw = (aid, ex, draw) => {
   const cid = msxWearFor(aid);
   if (cid === undefined || typeof setAssistantCostumeWornNow !== 'function' || typeof ASSISTANT_COSTUME_WORN_NOW === 'undefined') return draw(ex);
+  // まだ売り出していない服(正月の服)は、着替えの決まりでは着られない。お正月のお話と同じ「場面のあいだだけ着る」口で着せる
+  const got = cid ? msxWearCostume(cid) : null;
+  if (got && got.released === false && typeof setAssistantCostumeStoryNow === 'function' && typeof ASSISTANT_COSTUME_STORY_NOW !== 'undefined') {
+    const was = ASSISTANT_COSTUME_STORY_NOW; setAssistantCostumeStoryNow({ ...(was && typeof was === 'object' ? was : {}), [aid]: cid });
+    try { return draw(msxWearEx(cid, ex)); } finally { setAssistantCostumeStoryNow(was); }
+  }
   const prev = ASSISTANT_COSTUME_WORN_NOW;
   const next = { ...(prev && typeof prev === 'object' ? prev : {}) };
   if (cid && msxWearCostume(cid)) next[aid] = cid; else delete next[aid];
