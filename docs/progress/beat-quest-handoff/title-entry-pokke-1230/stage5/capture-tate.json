@@ -1,0 +1,491 @@
+{
+  "w": 390,
+  "h": 664,
+  "frames": 3129,
+  "seconds": 273.3270990848541,
+  "visibleBroken": [],
+  "missing": [
+    "/monster-hero/images/song-art/mf-ichika-mix.jpg",
+    "/monster-hero/images/monster-icons/tiger.png",
+    "/monster-hero/images/ui/battle-cards/atk-1.webp",
+    "/monster-hero/images/ui/battle-cards/atk-2.webp",
+    "/monster-hero/images/ui/battle-cards/atk-3.webp",
+    "/monster-hero/images/ui/battle-cards/atk-4.webp",
+    "/monster-hero/images/ui/battle-cards/atk-5.webp",
+    "/monster-hero/images/ui/battle-cards/atk-6.webp",
+    "/monster-hero/images/ui/battle-cards/atk-7.webp",
+    "/monster-hero/images/ui/battle-cards/atk-8.webp",
+    "/monster-hero/images/ui/battle-cards/atk-9.webp",
+    "/monster-hero/images/ui/battle-cards/frame-blue.webp",
+    "/monster-hero/images/ui/battle-cards/frame-gold.webp",
+    "/monster-hero/images/ui/battle-cards/frame-green.webp",
+    "/monster-hero/images/ui/battle-cards/frame-purple.webp",
+    "/monster-hero/images/ui/battle-cards/frame-red.webp",
+    "/monster-hero/images/ui/battle-cards/guard-1.webp",
+    "/monster-hero/images/ui/battle-cards/guard-2.webp",
+    "/monster-hero/images/ui/battle-cards/guard-3.webp",
+    "/monster-hero/images/ui/battle-cards/guard-4.webp",
+    "/monster-hero/images/ui/battle-cards/guard-5.webp",
+    "/monster-hero/images/ui/battle-cards/guard-6.webp",
+    "/monster-hero/images/ui/battle-cards/guard-7.webp",
+    "/monster-hero/images/ui/battle-cards/guard-8.webp",
+    "/monster-hero/images/ui/battle-cards/guard-9.webp",
+    "/monster-hero/images/ui/battle-cards/plate-blue.webp",
+    "/monster-hero/images/ui/battle-cards/plate-gold.webp",
+    "/monster-hero/images/ui/battle-cards/plate-green.webp",
+    "/monster-hero/images/ui/battle-cards/plate-purple.webp",
+    "/monster-hero/images/ui/battle-cards/plate-red.webp",
+    "/monster-hero/images/ui/battle-cards/range-0.webp",
+    "/monster-hero/images/ui/battle-cards/range-1.webp",
+    "/monster-hero/images/ui/battle-cards/range-2.webp",
+    "/monster-hero/images/ui/battle-cards/range-3.webp",
+    "/monster-hero/images/ui/battle-cards/rule-blue.webp",
+    "/monster-hero/images/ui/battle-cards/rule-gold.webp",
+    "/monster-hero/images/ui/battle-cards/rule-green.webp",
+    "/monster-hero/images/ui/battle-cards/rule-purple.webp",
+    "/monster-hero/images/ui/battle-cards/rule-red.webp",
+    "/monster-hero/images/ui/beat-quest-combo/band-foe.webp",
+    "/monster-hero/images/ui/beat-quest-combo/band-us.webp",
+    "/monster-hero/images/ui/beat-quest-combo/board-foe.webp",
+    "/monster-hero/images/ui/beat-quest-combo/board-us.webp",
+    "/monster-hero/images/ui/beat-quest-combo/button.webp",
+    "/monster-hero/images/ui/beat-quest-combo/card.webp",
+    "/monster-hero/images/ui/beat-quest-combo/flag-aid.webp",
+    "/monster-hero/images/ui/beat-quest-combo/flag-atk.webp",
+    "/monster-hero/images/ui/beat-quest-combo/flag-mix.webp",
+    "/monster-hero/images/ui/beat-quest-combo/frame.webp",
+    "/monster-hero/images/ui/beat-quest-combo/marks.webp",
+    "/monster-hero/images/ui/beat-quest-combo/mist.webp",
+    "/monster-hero/images/ui/beat-quest-combo/new.webp",
+    "/monster-hero/images/ui/beat-quest-combo/scene-d01.webp",
+    "/monster-hero/images/ui/beat-quest-combo/scene-d02.webp",
+    "/monster-hero/images/ui/beat-quest-combo/scene-d05.webp",
+    "/monster-hero/images/ui/beat-quest-combo/scene-t01.webp",
+    "/monster-hero/images/ui/beat-quest-combo/tag-aid.webp",
+    "/monster-hero/images/ui/beat-quest-combo/tag-atk.webp",
+    "/monster-hero/images/ui/beat-quest-combo/tag-mix.webp",
+    "/monster-hero/images/ui/beat-quest-combo/title.webp",
+    "/monster-hero/images/ui/beat-quest-combo/who-dark.webp",
+    "/monster-hero/images/ui/beat-quest-combo/who-earth.webp",
+    "/monster-hero/images/ui/beat-quest-combo/who-fire.webp",
+    "/monster-hero/images/ui/beat-quest-combo/who-light.webp",
+    "/monster-hero/images/ui/beat-quest-combo/who-none.webp",
+    "/monster-hero/images/ui/beat-quest-combo/who-water.webp",
+    "/monster-hero/images/ui/beat-quest-combo/who-wind.webp",
+    "/monster-hero/images/ui/beat-quest-fx/cover-shield.webp",
+    "/monster-hero/images/ui/beat-quest-fx/crit-rainbow-brush.webp",
+    "/monster-hero/images/ui/beat-quest-fx/crit-rainbow-impact.webp",
+    "/monster-hero/images/ui/beat-quest-fx/crit-rainbow-star.webp",
+    "/monster-hero/images/ui/beat-quest-fx/open-shield.webp",
+    "/monster-hero/images/ui/beat-quest-fx/painted-strike.webp",
+    "/monster-hero/images/ui/beat-quest-gear/lock.webp",
+    "/monster-hero/images/ui/beat-quest-lab/fuse-box.webp",
+    "/monster-hero/images/ui/beat-quest-lab/issa-idea.webp",
+    "/monster-hero/images/ui/beat-quest-lab/issa-proud.webp",
+    "/monster-hero/images/ui/beat-quest-lab/issa-sad.webp",
+    "/monster-hero/images/ui/beat-quest-lab/issa-smile.webp",
+    "/monster-hero/images/ui/beat-quest-lab/issa-success.webp",
+    "/monster-hero/images/ui/beat-quest-lab/issa-surprise.webp",
+    "/monster-hero/images/ui/beat-quest-lab/issa-think.webp",
+    "/monster-hero/images/ui/beat-quest-lab/issa-work.webp",
+    "/monster-hero/images/ui/beat-quest-lab/lab-tall.webp",
+    "/monster-hero/images/ui/beat-quest-lab/lab-wide.webp",
+    "/monster-hero/images/ui/beat-quest-loot/frame-L-tall.webp",
+    "/monster-hero/images/ui/beat-quest-loot/frame-R-tall.webp",
+    "/monster-hero/images/ui/beat-quest-loot/frame-U-tall.webp",
+    "/monster-hero/images/ui/beat-quest-loot/ring-L.webp",
+    "/monster-hero/images/ui/beat-quest-loot/ring-R.webp",
+    "/monster-hero/images/ui/beat-quest-loot/ring-U.webp",
+    "/monster-hero/images/ui/beat-quest-loot/spark-L.webp",
+    "/monster-hero/images/ui/beat-quest-loot/star-L.webp",
+    "/monster-hero/images/ui/beat-quest-loot/star-R.webp",
+    "/monster-hero/images/ui/boot-mocchi-walk.webp",
+    "/monster-hero/images/ui/casebook/foil.webp",
+    "/monster-hero/images/ui/casebook/leather.webp",
+    "/monster-hero/images/ui/casebook/wax.webp",
+    "/monster-hero/images/monsters/gali.png",
+    "/monster-hero/images/monsters/dino.png",
+    "/monster-hero/images/monsters/naga.png",
+    "/monster-hero/images/monsters/phoenix.png",
+    "/monster-hero/images/monsters/jell.png",
+    "/monster-hero/images/monsters/henger.png",
+    "/monster-hero/images/monsters/mew.png",
+    "/monster-hero/images/monsters/plant.PNG",
+    "/monster-hero/images/monsters/worm.png",
+    "/monster-hero/images/monsters/dragon.png",
+    "/monster-hero/images/monsters/zilla.png",
+    "/monster-hero/images/monsters/metalner.png",
+    "/monster-hero/images/monsters/joker.png",
+    "/monster-hero/images/monsters/arrowhead.png",
+    "/monster-hero/images/monsters/centaur.png",
+    "/monster-hero/images/monsters/colorpandora.png",
+    "/monster-hero/images/monsters/durahan.png",
+    "/monster-hero/images/monsters/ghost.png",
+    "/monster-hero/images/monsters/c051.png",
+    "/monster-hero/images/monsters/c052.png",
+    "/monster-hero/images/monsters/c053.png",
+    "/monster-hero/images/monsters/c054.png",
+    "/monster-hero/images/monsters/c055.png",
+    "/monster-hero/images/monsters/c056.png",
+    "/monster-hero/images/monsters/c057.png",
+    "/monster-hero/images/monsters/c058.png",
+    "/monster-hero/images/monsters/c059.png",
+    "/monster-hero/images/monsters/c060.png",
+    "/monster-hero/images/monsters/c061.png",
+    "/monster-hero/images/monsters/c062.png",
+    "/monster-hero/images/monsters/c063.png",
+    "/monster-hero/images/monsters/c064.png",
+    "/monster-hero/images/monsters/c065.png",
+    "/monster-hero/images/monsters/c010.png",
+    "/monster-hero/images/monsters/c011.png",
+    "/monster-hero/images/monsters/c012.png",
+    "/monster-hero/images/monsters/c013.png",
+    "/monster-hero/images/monsters/c014.png",
+    "/monster-hero/images/monsters/c015.png",
+    "/monster-hero/images/monsters/c016.png",
+    "/monster-hero/images/monsters/c017.png",
+    "/monster-hero/images/monsters/c018.png",
+    "/monster-hero/images/monsters/c019.png",
+    "/monster-hero/images/monsters/c020.png",
+    "/monster-hero/images/monsters/c032.png",
+    "/monster-hero/images/monsters/c033.png",
+    "/monster-hero/images/monsters/c034.png",
+    "/monster-hero/images/monsters/c035.png",
+    "/monster-hero/images/monsters/c036.png",
+    "/monster-hero/images/monsters/c037.png",
+    "/monster-hero/images/monsters/c038.png",
+    "/monster-hero/images/monsters/c039.png",
+    "/monster-hero/images/monsters/c040.png",
+    "/monster-hero/images/monsters/c041.png",
+    "/monster-hero/images/monsters/c042.png",
+    "/monster-hero/images/monsters/c043.png",
+    "/monster-hero/images/monsters/c044.png",
+    "/monster-hero/images/monsters/c045.png",
+    "/monster-hero/images/monsters/kenshi-mocchi.png",
+    "/monster-hero/images/monsters/ark.png",
+    "/monster-hero/images/monsters/dreamy.png",
+    "/monster-hero/images/monsters/mitarashi.png",
+    "/monster-hero/images/monsters/mel-whip.png",
+    "/monster-hero/images/monsters/orihime.png",
+    "/monster-hero/images/monsters/snegurochka.png",
+    "/monster-hero/images/monsters/mia.PNG",
+    "/monster-hero/images/monsters/zan.png",
+    "/monster-hero/images/monsters/iblis.png",
+    "/monster-hero/images/monsters/yggdrasil.png",
+    "/monster-hero/images/monsters/yaobikuni.PNG",
+    "/monster-hero/images/monsters/spooky.png",
+    "/monster-hero/images/monsters/melody.png",
+    "/monster-hero/images/monsters/kuromy.png",
+    "/monster-hero/images/monsters/floriel-base.png",
+    "/monster-hero/images/monsters/c068.png",
+    "/monster-hero/images/card-battle/s/001.jpg",
+    "/monster-hero/images/card-battle/s/002.jpg",
+    "/monster-hero/images/card-battle/s/003.jpg",
+    "/monster-hero/images/card-battle/s/004.jpg",
+    "/monster-hero/images/card-battle/s/005.jpg",
+    "/monster-hero/images/card-battle/s/006.jpg",
+    "/monster-hero/images/card-battle/s/007.jpg",
+    "/monster-hero/images/card-battle/s/008.jpg",
+    "/monster-hero/images/card-battle/s/009.jpg",
+    "/monster-hero/images/card-battle/s/010.jpg",
+    "/monster-hero/images/card-battle/s/011.jpg",
+    "/monster-hero/images/card-battle/s/012.jpg",
+    "/monster-hero/images/card-battle/s/013.jpg",
+    "/monster-hero/images/card-battle/s/014.jpg",
+    "/monster-hero/images/card-battle/s/015.jpg",
+    "/monster-hero/images/card-battle/s/016.jpg",
+    "/monster-hero/images/card-battle/s/017.jpg",
+    "/monster-hero/images/card-battle/s/018.jpg",
+    "/monster-hero/images/card-battle/s/019.jpg",
+    "/monster-hero/images/card-battle/s/020.jpg",
+    "/monster-hero/images/card-battle/s/021.jpg",
+    "/monster-hero/images/card-battle/s/022.jpg",
+    "/monster-hero/images/card-battle/s/023.jpg",
+    "/monster-hero/images/card-battle/s/024.jpg",
+    "/monster-hero/images/card-battle/s/025.jpg",
+    "/monster-hero/images/card-battle/s/026.jpg",
+    "/monster-hero/images/card-battle/s/027.jpg",
+    "/monster-hero/images/card-battle/s/028.jpg",
+    "/monster-hero/images/card-battle/s/029.jpg",
+    "/monster-hero/images/card-battle/s/030.jpg"
+  ],
+  "errors": [],
+  "events": [
+    {
+      "name": "モード選び",
+      "time": 1798600319026
+    },
+    {
+      "name": "タイトル",
+      "time": 1798600323297
+    },
+    {
+      "name": "bq_ch1_ep1_parcel 0 12月のある日。モンヒロの広場。ベンチの上に、差出人の書いていない小包 ビートクエスト 第1章 第1話 ～旅立ちの朝～ 1 / 4 スキップ 音量 次へ 横画面",
+      "time": 1798600325973
+    },
+    {
+      "name": "bq_ch1_ep1_parcel 1 いゲームソフトが1本。ラベルには『ビートクエスト』。箱の裏に「勇者よ、消えた歌を取り戻せ」 ビートクエスト 第1章 第1話 ～旅立ちの朝～ 2 / 4 スキップ 音量 次へ 横画面",
+      "time": 1798600329555
+    },
+    {
+      "name": "bq_ch1_ep1_parcel 2 勇者の名前を入れてください」 ビートクエスト 第1章 第1話 ～旅立ちの朝～ みゅあ 名前はあつさんでいいぢゃん！ はい、コントローラー♪ 3 / 4 スキップ 音量 次へ 横画面",
+      "time": 1798600333609
+    },
+    {
+      "name": "bq_ch1_ep1_parcel 3 〜消えた歌をさがして〜 ビートクエスト 第1章 第1話 ～旅立ちの朝～ 4 / 4 閉じる 横画面",
+      "time": 1798600337696
+    },
+    {
+      "name": "bq_ch1_ep1_prologue 0 昔、歌で朝が始まる町があった スキップ",
+      "time": 1798600340424
+    },
+    {
+      "name": "bq_ch1_ep1_prologue 1 スト 第0章 ～朝の鐘が鳴ったら～ 朝一番に歌いだすのは、パン屋さん。二軒向こうの窓が続きを歌う。その声が、通りの端から端まで渡っていく 2 / 29 スキップ 音量 次へ 横画面",
+      "time": 1798600343046
+    },
+    {
+      "name": "bq_ch1_ep1_prologue 2 エスト ビートクエスト 第0章 ～朝の鐘が鳴ったら～ その歌で、1人の女の子が目を覚ました。名前は、みゅあ。城の鐘を鳴らす、鐘守りの娘だ 3 / 29 スキップ 音量 次へ 横画面",
+      "time": 1798600347313
+    },
+    {
+      "name": "bq_ch1_ep1_prologue 3 ビートクエスト ビートクエスト 第0章 ～朝の鐘が鳴ったら～ みゅあは布団の中で、最後の音まで口を動かした 4 / 29 スキップ 音量 次へ 横画面",
+      "time": 1798600351291
+    },
+    {
+      "name": "bq_ch1_ep1_prologue 4 ビートクエスト ビートクエスト 第0章 ～朝の鐘が鳴ったら～ もちまる パン屋さんのつづき、ぼくも歌うっちー♪ 5 / 29 スキップ 音量 次へ 横画面",
+      "time": 1798600354806
+    },
+    {
+      "name": "bq_ch1_ep1_prologue 5 ビートクエスト ビートクエスト 第0章 ～朝の鐘が鳴ったら～ みゅあ じゃ、最後は二人でね！ 6 / 29 スキップ 音量 次へ 横画面",
+      "time": 1798600358256
+    },
+    {
+      "name": "bq_ch1_ep1_prologue 6 ト ビートクエスト 第0章 ～朝の鐘が鳴ったら～ 城の鐘楼で、お父さんが綱を引く。ごおん。低い音が屋根を渡って、窓ガラスがぶるると鳴った 7 / 29 スキップ 音量 次へ 横画面",
+      "time": 1798600361713
+    },
+    {
+      "name": "bq_ch1_ep1_prologue 7 ビートクエスト ビートクエスト 第0章 ～朝の鐘が鳴ったら～ お父さん おはよう、みゅあ。今日はもう起きてるかな？ 8 / 29 スキップ 音量 次へ 横画面",
+      "time": 1798600365759
+    },
+    {
+      "name": "bq_ch1_ep1_prologue 8 ビートクエスト ビートクエスト 第0章 ～朝の鐘が鳴ったら～ みゅあ ……まだだよ。もう一回、起こして？ 9 / 29 スキップ 音量 次へ 横画面",
+      "time": 1798600369284
+    },
+    {
+      "name": "bq_ch1_ep1_prologue 9 ビートクエスト ビートクエスト 第0章 ～朝の鐘が鳴ったら～ お父さん おや。うちの布団は、寝たまま返事ができるのか 10 / 29 スキップ 音量 次へ 横画面",
+      "time": 1798600372645
+    },
+    {
+      "name": "bq_ch1_ep1_prologue 10 ビートクエスト ビートクエスト 第0章 ～朝の鐘が鳴ったら～ みゅあ だって、あたしが先に起きたら、お父さんの番がないぢゃん♪ 11 / 29 スキップ 音量 次へ 横画面",
+      "time": 1798600376209
+    },
+    {
+      "name": "bq_ch1_ep1_prologue 11 ビートクエスト ビートクエスト 第0章 ～朝の鐘が鳴ったら～ みゅあ ね、あたしの誕生日も、お父さんが来てくれる？ 12 / 29 スキップ 音量 次へ 横画面",
+      "time": 1798600379947
+    },
+    {
+      "name": "bq_ch1_ep1_prologue 12 ビートクエスト ビートクエスト 第0章 ～朝の鐘が鳴ったら～ お父さん うん。誕生日の朝は、一番きれいな鐘を鳴らして、起こしに来るよ 13 / 29 スキップ 音量 次へ 横画面",
+      "time": 1798600383474
+    },
+    {
+      "name": "bq_ch1_ep1_prologue 13 ートクエスト 第0章 ～朝の鐘が鳴ったら～ 歌い手のお母さんは、ふふっと笑ってから歌いだす。最後の一音の手前で、みゅあに手を差し出した 14 / 29 スキップ 音量 次へ 横画面",
+      "time": 1798600387295
+    },
+    {
+      "name": "bq_ch1_ep1_prologue 14 ビートクエスト ビートクエスト 第0章 ～朝の鐘が鳴ったら～ みゅあ え、あたしのとこ？ ……ラー！ 15 / 29 スキップ 音量 次へ 横画面",
+      "time": 1798600391437
+    },
+    {
+      "name": "bq_ch1_ep1_prologue 15 ビートクエスト ビートクエスト 第0章 ～朝の鐘が鳴ったら～ お母さん そこ。よく届いたね。広場の一番後ろの人も振り向いたよ 16 / 29 スキップ 音量 次へ 横画面",
+      "time": 1798600394756
+    },
+    {
+      "name": "bq_ch1_ep1_prologue 16 ビートクエスト ビートクエスト 第0章 ～朝の鐘が鳴ったら～ お母さんの歌が聞けなくなって、初めての誕生日が来た 17 / 29 スキップ 音量 次へ 横画面",
+      "time": 1798600398452
+    },
+    {
+      "name": "bq_ch1_ep1_prologue 17 ビートクエスト 第0章 ～朝の鐘が鳴ったら～ 朝日が枕の端に届いた。鐘は鳴らない。いつもならもう聞こえる、階段を上ってくる足音もしない 18 / 29 スキップ 音量 次へ 横画面",
+      "time": 1798600402356
+    },
+    {
+      "name": "bq_ch1_ep1_prologue 18 ビートクエスト ビートクエスト 第0章 ～朝の鐘が鳴ったら～ みゅあ ……今日はね、一回で起きてあげるのに 19 / 29 スキップ 音量 次へ 横画面",
+      "time": 1798600406517
+    },
+    {
+      "name": "bq_ch1_ep1_prologue 19 ビートクエスト ビートクエスト 第0章 ～朝の鐘が鳴ったら～ 城の鐘楼には、誰もいなかった。鐘の綱が、まっすぐ下がったままだった 20 / 29 スキップ 音量 次へ 横画面",
+      "time": 1798600409952
+    },
+    {
+      "name": "bq_ch1_ep1_prologue 20 ビートクエスト ビートクエスト 第0章 ～朝の鐘が鳴ったら～ もちまる ココア、持ってきたっちー。寒いと手がかじかむっちー 21 / 29 スキップ 音量 次へ 横画面",
+      "time": 1798600413838
+    },
+    {
+      "name": "bq_ch1_ep1_prologue 21 ビートクエスト ビートクエスト 第0章 ～朝の鐘が鳴ったら～ 近所の人 お父さんは、ゆうべ歌の旅に出たんだって 22 / 29 スキップ 音量 次へ 横画面",
+      "time": 1798600417526
+    },
+    {
+      "name": "bq_ch1_ep1_prologue 22 ビートクエスト ビートクエスト 第0章 ～朝の鐘が鳴ったら～ みゅあ ……じゃあ、明日の鐘は、誰が鳴らすの？ 23 / 29 スキップ 音量 次へ 横画面",
+      "time": 1798600421003
+    },
+    {
+      "name": "bq_ch1_ep1_prologue 23 ートクエスト 第0章 ～朝の鐘が鳴ったら～ 何日かたった朝。パン屋さんが歌い終わっても、次の声が来ない。二軒向こうの窓は開いているのに 24 / 29 スキップ 音量 次へ 横画面",
+      "time": 1798600424553
+    },
+    {
+      "name": "bq_ch1_ep1_prologue 24 ビートクエスト ビートクエスト 第0章 ～朝の鐘が鳴ったら～ みゅあ ……あれ？ 口は動いてるのに 25 / 29 スキップ 音量 次へ 横画面",
+      "time": 1798600428701
+    },
+    {
+      "name": "bq_ch1_ep1_prologue 25 スト 第0章 ～朝の鐘が鳴ったら～ 次の朝には、パン屋さんの歌。その次の朝には、道具屋の鈴。通りの笛は、長く伸ばした音の途中で途切れた 26 / 29 スキップ 音量 次へ 横画面",
+      "time": 1798600431992
+    },
+    {
+      "name": "bq_ch1_ep1_prologue 26 ビートクエスト ビートクエスト 第0章 ～朝の鐘が鳴ったら～ もちまる みゅあ、見て。手、振り返してくれたっちー 27 / 29 スキップ 音量 次へ 横画面",
+      "time": 1798600436248
+    },
+    {
+      "name": "bq_ch1_ep1_prologue 27 ビートクエスト ビートクエスト 第0章 ～朝の鐘が鳴ったら～ 城から町へ、知らせが届いた。「ムーという者が、音を奪ってまわっている」 28 / 29 スキップ 音量 次へ 横画面",
+      "time": 1798600439755
+    },
+    {
+      "name": "bq_ch1_ep1_prologue 28 ートクエスト 第0章 ～朝の鐘が鳴ったら～ それから、何年もの時が流れた。音の消えた所は、この町から隣の町へ、その先へ。毎年少しずつ、広がっていった 29 / 29 閉じる 横画面",
+      "time": 1798600443602
+    },
+    {
+      "name": "旅の絵（スキップなし）",
+      "time": 1798600448668
+    },
+    {
+      "name": "bq_ch1_ep1_pre 0 ビートクエスト 第1章 はじまりの草原 第1話 旅立ちの朝 ビートクエスト 第1章 第1話 ～旅立ちの朝～ 1 / 27 スキップ 音量 次へ 横画面",
+      "time": 1798600463585
+    },
+    {
+      "name": "bq_ch1_ep1_pre 1 っていない ビートクエスト 第1章 第1話 ～旅立ちの朝～ みゅあ 起きてー！ 鐘が鳴らないから、今日もあたしが鐘の代わり！ ごーん！ｗ 2 / 27 スキップ 音量 次へ 横画面",
+      "time": 1798600466899
+    },
+    {
+      "name": "bq_ch1_ep1_pre 2 トクエスト ビートクエスト 第1章 第1話 ～旅立ちの朝～ みゅあ お城から呼び出しだって！ あつさんとあたしに、頼みがあるみたい。…… 3 / 27 スキップ 音量 次へ 横画面",
+      "time": 1798600471942
+    },
+    {
+      "name": "bq_ch1_ep1_pre 2 ビートクエスト ビートクエスト 第1章 第1話 ～旅立ちの朝～ みゅあ 寝ぐせ、直してからね♪ 4 / 27 スキップ 音量 次へ 横画面",
+      "time": 1798600475813
+    },
+    {
+      "name": "bq_ch1_ep1_pre 3 ビートクエスト ビートクエスト 第1章 第1話 ～旅立ちの朝～ 王様 あれは、わしがまだ若く、髭も生えそろっておらなんだころ…… 5 / 27 スキップ 音量 次へ 横画面",
+      "time": 1798600479000
+    },
+    {
+      "name": "bq_ch1_ep1_pre 4 ビートクエスト ビートクエスト 第1章 第1話 ～旅立ちの朝～ みゅあ ちょ、そこから！？ 王様、そっからの話なの！？ｗ 6 / 27 スキップ 音量 次へ 横画面",
+      "time": 1798600482689
+    },
+    {
+      "name": "bq_ch1_ep1_pre 5 ビートクエスト ビートクエスト 第1章 第1話 ～旅立ちの朝～ 王様 おほん。本題じゃ。魔王ムーが、世界中の歌を奪っておる。 7 / 27 スキップ 音量 次へ 横画面",
+      "time": 1798600486333
+    },
+    {
+      "name": "bq_ch1_ep1_pre 5 ビートクエスト ビートクエスト 第1章 第1話 ～旅立ちの朝～ 王様 始まりは、何年も前のこの町じゃった。 8 / 27 スキップ 音量 次へ 横画面",
+      "time": 1798600490196
+    },
+    {
+      "name": "bq_ch1_ep1_pre 5 ートクエスト ビートクエスト 第1章 第1話 ～旅立ちの朝～ 王様 それから少しずつ広がり、とうとう、草原の向こうの村まで届いてしもうた 9 / 27 スキップ 音量 次へ 横画面",
+      "time": 1798600493555
+    },
+    {
+      "name": "bq_ch1_ep1_pre 6 外の鐘楼を、少しだけ長く見ていた ビートクエスト 第1章 第1話 ～旅立ちの朝～ みゅあ 鐘が鳴らない朝って、なんか……苦手なんだよね 10 / 27 スキップ 音量 次へ 横画面",
+      "time": 1798600497715
+    },
+    {
+      "name": "bq_ch1_ep1_pre 7 ビートクエスト ビートクエスト 第1章 第1話 ～旅立ちの朝～ 王様 あつさんよ。ムーを倒し、奪われた音を取り戻してくれるな？ 11 / 27 スキップ 音量 次へ 横画面",
+      "time": 1798600502150
+    },
+    {
+      "name": "bq_ch1_ep1_pre 8 ビートクエスト ビートクエスト 第1章 第1話 ～旅立ちの朝～ みゅあ いいえ！ ……って言ったら、どうなっちゃう？ｗ 12 / 27 スキップ 音量 次へ 横画面",
+      "time": 1798600505851
+    },
+    {
+      "name": "bq_ch1_ep1_pre 9 こえなかったふりをした ビートクエスト 第1章 第1話 ～旅立ちの朝～ 王様 あつさんよ。ムーを倒し、奪われた音を取り戻してくれるな？ 13 / 27 スキップ 音量 次へ 横画面",
+      "time": 1798600509452
+    },
+    {
+      "name": "bq_ch1_ep1_pre 10 ビートクエスト ビートクエスト 第1章 第1話 ～旅立ちの朝～ みゅあ 一字一句同じなんだけど🤣ｗ はい！ 行きまーす！ 14 / 27 スキップ 音量 次へ 横画面",
+      "time": 1798600513630
+    },
+    {
+      "name": "bq_ch1_ep1_pre 11 ビートクエスト ビートクエスト 第1章 第1話 ～旅立ちの朝～ 王様 うむ。では、旅のお供に、この木のタクトを授けよう 15 / 27 スキップ 音量 次へ 横画面",
+      "time": 1798600517205
+    },
+    {
+      "name": "bq_ch1_ep1_pre 12 った、その時。足元が、ぐらりと揺れた。シャンデリアが大きく振れたのに、音は一つもしない ビートクエスト 第1章 第1話 ～旅立ちの朝～ 16 / 27 スキップ 音量 次へ 横画面",
+      "time": 1798600520819
+    },
+    {
+      "name": "bq_ch1_ep1_pre 13 ぴかぴか光った ビートクエスト 第1章 第1話 ～旅立ちの朝～ タクト お話の途中に失礼します！ 地下で、歌の残りが食べられています！ 17 / 27 スキップ 音量 次へ 横画面",
+      "time": 1798600525365
+    },
+    {
+      "name": "bq_ch1_ep1_pre 14 ビートクエスト ビートクエスト 第1章 第1話 ～旅立ちの朝～ みゅあ え、いま棒がしゃべった！？ まぢ！？ 18 / 27 スキップ 音量 次へ 横画面",
+      "time": 1798600529626
+    },
+    {
+      "name": "bq_ch1_ep1_pre 15 ビートクエスト ビートクエスト 第1章 第1話 ～旅立ちの朝～ タクト わたくし、タクトと申します。 19 / 27 スキップ 音量 次へ 横画面",
+      "time": 1798600533024
+    },
+    {
+      "name": "bq_ch1_ep1_pre 15 クエスト ビートクエスト 第1章 第1話 ～旅立ちの朝～ タクト お話が終わるまで、黙っているつもりだったのですが……。急ぎましょう！ 20 / 27 スキップ 音量 次へ 横画面",
+      "time": 1798600536319
+    },
+    {
+      "name": "bq_ch1_ep1_pre 16 を見上げている ビートクエスト 第1章 第1話 ～旅立ちの朝～ みゅあ 鐘が鳴ってた頃はね、毎朝、1体ずつ順番に跳ねて遊んでたんだよ。 21 / 27 スキップ 音量 次へ 横画面",
+      "time": 1798600540286
+    },
+    {
+      "name": "bq_ch1_ep1_pre 16 ビートクエスト ビートクエスト 第1章 第1話 ～旅立ちの朝～ みゅあ とん、とん、とん、って。……いまも、ああやって待ってるの 22 / 27 スキップ 音量 次へ 横画面",
+      "time": 1798600545075
+    },
+    {
+      "name": "bq_ch1_ep1_pre 17 トクエスト ビートクエスト 第1章 第1話 ～旅立ちの朝～ タクト わたくしたちだけでは心もとないです。どなたか、力を貸してください！ 23 / 27 スキップ 音量 次へ 横画面",
+      "time": 1798600548805
+    },
+    {
+      "name": "bq_ch1_ep1_pre 18 手をあげた。もう片方の手は、おやつでふさがっている ビートクエスト 第1章 第1話 ～旅立ちの朝～ みゅあ 食べ終わってからでいいよｗ 24 / 27 スキップ 音量 次へ 横画面",
+      "time": 1798600552682
+    },
+    {
+      "name": "bq_ch1_ep1_pre 19  スエゾーは花壇のかげに隠れた。大きな目が、はみ出している ビートクエスト 第1章 第1話 ～旅立ちの朝～ タクト ……見えていますよ 25 / 27 スキップ 音量 次へ 横画面",
+      "time": 1798600556884
+    },
+    {
+      "name": "bq_ch1_ep1_pre 20 っぽを向いたまま下がって、花壇にしりもちをついた ビートクエスト 第1章 第1話 ～旅立ちの朝～ みゅあ ……見てないことにしとくねｗ 26 / 27 スキップ 音量 次へ 横画面",
+      "time": 1798600560880
+    },
+    {
+      "name": "bq_ch1_ep1_pre 21 ビートクエスト ビートクエスト 第1章 第1話 ～旅立ちの朝～ タクト 地下へ一緒に来てくれるのは、どなたですか？ 27 / 27 モンスターを選ぶ 横画面",
+      "time": 1798600565401
+    },
+    {
+      "name": "相棒を選ぶ",
+      "time": 1798600568978
+    },
+    {
+      "name": "bq_ch1_ep1_post 0 モッチーが力を貸してくれる ビートクエスト 第1章 第1話 ～旅立ちの朝～ 1 / 4 スキップ 音量 次へ 横画面",
+      "time": 1798600573139
+    },
+    {
+      "name": "bq_ch1_ep1_post 1 をじっと見てから、先に階段へ向かった ビートクエスト 第1章 第1話 ～旅立ちの朝～ みゅあ ありがと、モッチー！ 地下まで、よろしくね！ 2 / 4 スキップ 音量 次へ 横画面",
+      "time": 1798600576084
+    },
+    {
+      "name": "bq_ch1_ep1_post 2 が、こぼれた音符にむらがって食べている ビートクエスト 第1章 第1話 ～旅立ちの朝～ タクト あれが、歌の残りです。追いはらいましょう！ 3 / 4 スキップ 音量 次へ 横画面",
+      "time": 1798600580501
+    },
+    {
+      "name": "bq_ch1_ep1_post 3 が、いっせいにこちらを向いた ビートクエスト 第1章 第1話 ～旅立ちの朝～ タクト 曲に合わせて叩いてください。うまく叩けた分だけ、技が強くなります！ 4 / 4 戦いへ 横画面",
+      "time": 1798600584700
+    },
+    {
+      "name": "第1戦",
+      "time": 1798600591125
+    }
+  ]
+}
