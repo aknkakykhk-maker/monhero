@@ -142,7 +142,7 @@ const msxTpAssistIcons = (AT, mem) => { const as = AT && mem && Array.isArray(me
   return as.length ? <span className="msx-fp-as" data-msx-card-assists={as.length}>{as.slice(0, 4).map((a) => <i key={a.id}>{cardIconNode(AT.BY_ID[a.id].icon, 13)}</i>)}{as.length > 4 ? <small>+{as.length - 4}</small> : null}</span> : null; };
 
 // 選ぶ画面(全画面)。idx … 押した枠 / slots … いまの6枠(null は空き) / members … 編成の6体(芯の memberOf の結果)
-function MsxTeamPick({ idx, slots, members, own, unlocked, raised, stock, SUC, box, assistData, friendAt = null, onFriend = null, onDone, onClose }) {
+function MsxTeamPick({ idx, slots, members, own, unlocked, raised, stock, SUC, box, assistData, fitPrev = null, friendAt = null, onFriend = null, onDone, onClose }) {
   const [tab, setTab] = useState(raised.length ? 'box' : stock.length ? 'memo' : 'base');
   const [sort, setSort] = useState('power');
   const [q, setQ] = useState(''); // 名前・種族の検索(表示だけの絞り込み。選択は個体で持つので、隠れても外れない)
@@ -150,7 +150,7 @@ function MsxTeamPick({ idx, slots, members, own, unlocked, raised, stock, SUC, b
   const [only, setOnly] = useState('all'); // 得意な能力で絞る
   const [cand, setCand] = useState(slots[idx] || null);
   const [look, setLook] = useState(null);
-  const memOf = (slot) => { try { return SUC.memberOf(msxTeamSrc(slot, box, own, assistData)); } catch (e) { return null; } };
+  const memOf = (slot) => { try { return SUC.memberOf(msxTeamSrc(slot, box, own, assistData), fitPrev); } catch (e) { return null; } };
   const lists = useMemo(() => ({
     box: raised.map((m, i) => ({ key: m.id, kind: 'box', i, rec: m, species: m.species, slot: { box: m.id } })),
     memo: stock.map((m, i) => ({ key: m.id, kind: 'memo', i, rec: m, species: m.species, slot: { assist: m.id } })),
@@ -169,7 +169,7 @@ function MsxTeamPick({ idx, slots, members, own, unlocked, raised, stock, SUC, b
     }[sort];
     const sorted = f.sort(by); // f はこの場で作った並びだけ。元の並び・保存データは並べ替えない
     return rev ? sorted.reverse() : sorted;
-  }, [lists, tab, sort, only, q, rev]);
+  }, [lists, tab, sort, only, q, rev, SUC, box, own, assistData, fitPrev]);
   // 選んでいる候補の詳細用(いまのタブの並びにあればそれ、無ければ全タブから探して mem を付け直す。詳細 MsxTpDetail がそのまま使う)
   const candItem = cand ? (items.find((x) => msxTpSame(x.slot, cand)) || [...lists.box, ...lists.memo, ...lists.base].map((x) => ({ ...x, mem: memOf(x.slot) })).find((x) => msxTpSame(x.slot, cand)) || null) : null;
   // いまの枠に選んでいる物を入れたときの6枠(上の段・印に使う)
@@ -229,7 +229,7 @@ function MsxTeamPick({ idx, slots, members, own, unlocked, raised, stock, SUC, b
 }
 
 // フレンドの貸し出しの一覧(全画面)。参考04
-function MsxFriendPick({ idx = 5, friendAt = null, lendList, onLoad, friend, members, SUC, onPick, onOwn, onClose }) {
+function MsxFriendPick({ idx = 5, friendAt = null, lendList, onLoad, friend, members, SUC, fitPrev = null, onPick, onOwn, onClose }) {
   // 2026-11-20 社長「フレンドの所はいじってない? 同じ作りにできないの?」: 自分のモンスターを選ぶ画面(MsxTeamPick)と同じ作りにする。
   //   上に編成の6枠・タブ(フレンドのタブが選ばれた形)・検索の段・同じ札(MonsucMonCard)の並び・下の 戻る/外す/効果・詳細/決定。
   //   札の下の帯に、その子のアシスト効果の印を並べる。詳細は自分の子と同じ MsxTpDetail(アシスト詳細 → 技・素質)を通す
@@ -245,7 +245,7 @@ function MsxFriendPick({ idx = 5, friendAt = null, lendList, onLoad, friend, mem
   const others = members.filter((m, i) => m && !m.friend && i !== idx);
   const rows = lendList && lendList !== 'loading' && lendList.ok ? lendList.rows : [];
   const list0 = rows.map((row) => { let m = null; try { m = typeof monsucLendMember === 'function' ? monsucLendMember(row, SUC) : null; } catch (e) { m = null; }
-    const mem = m ? (() => { try { return SUC.memberOf(m); } catch (e) { return null; } })() : null;
+    const mem = m ? (() => { try { return SUC.memberOf(m, fitPrev); } catch (e) { return null; } })() : null;
     // 貸し出しに入っていたのに、端末の確かめ(能力に比べて大きすぎる)で外れたアシスト効果の数
     const sent = row.lend && Array.isArray(row.lend.assists) ? row.lend.assists.length : 0;
     const dropped = Math.max(0, sent - (m && Array.isArray(m.assists) ? m.assists.length : 0));
