@@ -665,16 +665,12 @@ function MsxDyeSheet({ species, name, colors, onSave, onClose }) {
         <button type="button" onClick={() => onSave(packFormColors(species, draft.after, draft.before))} className="flex-1 min-h-[44px] rounded-xl font-black text-xs bg-fuchsia-600 text-white active:scale-95" data-msx-dye-ok>この色に決定</button>
       </div>}/>
     {custom ? (
-      <div data-msx-dye-custom className="fixed inset-0 flex items-center justify-center p-4" style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.94)', zIndex: 32000 }}>
-        <div className="bg-slate-900 border-2 border-fuchsia-500/50 rounded-3xl p-4 w-full max-w-xs max-h-full overflow-y-auto mh-scroll flex flex-col gap-2">
-          <h3 className="text-sm font-black text-white">カスタムカラー</h3>
-          <CustomColorPicker h={custom.h} s={custom.s} v={custom.v} onChange={(h, s, v) => setCustom((p) => (p ? { ...p, h, s, v } : p))}/>
-          <div className="flex gap-2 mt-1 shrink-0">
-            <button type="button" onClick={() => setCustom(null)} className="flex-1 min-h-[44px] bg-slate-800 text-slate-300 rounded-xl font-black text-xs">キャンセル</button>
-            <button type="button" onClick={() => { put(custom.idx, withColorAlpha(_encodeCustomColorId(custom.h, custom.s, custom.v), colorAlphaOf(cur[custom.idx]))); setCustom(null); }} className="flex-1 min-h-[44px] rounded-xl font-black text-xs bg-fuchsia-600 text-white active:scale-95" data-msx-dye-custom-ok>この色に決定</button>
-          </div>
-        </div>
-      </div>) : null}
+      <ModalSheet title="カスタムカラー" onClose={() => setCustom(null)} zIndex={32000} dataProps={{ 'data-msx-dye-custom': '' }} footer={<>
+        <ModalSheetButton onClick={() => setCustom(null)}>キャンセル</ModalSheetButton>
+        <ModalSheetButton kind="primary" onClick={() => { put(custom.idx, withColorAlpha(_encodeCustomColorId(custom.h, custom.s, custom.v), colorAlphaOf(cur[custom.idx]))); setCustom(null); }} data-msx-dye-custom-ok>この色に決定</ModalSheetButton>
+      </>}>
+        <CustomColorPicker h={custom.h} s={custom.s} v={custom.v} onChange={(h, s, v) => setCustom((p) => (p ? { ...p, h, s, v } : p))}/>
+      </ModalSheet>) : null}
   </>);
 }
 // 名前と染色の画面に置く欄。いまの色を並べ、押すと染色の画面が開く
