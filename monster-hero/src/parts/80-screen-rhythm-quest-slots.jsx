@@ -1,6 +1,20 @@
 // モード選びから毎回開く題の画面。読むだけでは保存を変えない。
 let beatQuestTitleVisited = false;
+// 題を開いている間の印。題はモード選びの上に出るので、効果音とビートクエスト専用の音量を、本編(60-app.jsx)がこの印で入れる。
+const BEAT_QUEST_TITLE_OPEN = (() => {
+  let on = false; const ls = new Set();
+  return { get: () => on, set: (v) => { if (on === v) return; on = v; ls.forEach((f) => f(on)); }, subscribe: (f) => { ls.add(f); return () => { ls.delete(f); }; } };
+})();
+const useBeatQuestTitleOpen = () => {
+  const [on, setOn] = React.useState(BEAT_QUEST_TITLE_OPEN.get);
+  React.useLayoutEffect(() => { setOn(BEAT_QUEST_TITLE_OPEN.get()); return BEAT_QUEST_TITLE_OPEN.subscribe(setOn); }, []);
+  return on;
+};
 const BeatQuestTitleMenu = ({ onEnter, onBack }) => {
+  // 出す先の箱は1つのまま、回した時は箱ごと移す。出す先を直に替えると題が作り直され、ボタンが消えて絵も初めからになる。
+  const [box] = React.useState(() => document.createElement('div'));
+  React.useLayoutEffect(() => { const to = rotationAwarePortalTarget() || document.body; if (box.parentNode !== to) to.appendChild(box); });
+  React.useLayoutEffect(() => { BEAT_QUEST_TITLE_OPEN.set(true); return () => { BEAT_QUEST_TITLE_OPEN.set(false); box.remove(); }; }, []);
   const [instant] = React.useState(beatQuestTitleVisited);
   const [rows, setRows] = React.useState(null), [purpose, setPurpose] = React.useState(''), [error, setError] = React.useState('');
   const busy = React.useRef(false), [working, setWorking] = React.useState(false);
@@ -32,7 +46,7 @@ const BeatQuestTitleMenu = ({ onEnter, onBack }) => {
   const node = <><BeatQuestTitle instant={instant} trip={false} trial={beatQuestTrialOn()} menu={controls} onBack={() => { if (!busy.current) onBack(); }} onDone={onEnter} />
     {purpose && <BeatQuestSlotScreen purpose={purpose} onClose={() => setPurpose('')} onSelect={(row) => { setPurpose(''); void choose(row); }} />}
   </>;
-  return ReactDOM.createPortal(node, rotationAwarePortalTarget() || document.body);
+  return ReactDOM.createPortal(node, box);
 };
 
 // ビートクエストの入口。いつもは選んだデータへ直行し、このボタンを押した時だけ3つを読む。
@@ -190,7 +204,7 @@ const BEAT_QUEST_SLOT_CSS = `
 .bqslot-last{font-size:11px}
 .bqslot-empty{display:flex;align-items:center;gap:8px;font-size:16px;grid-area:2/1/4/3;justify-self:center}
 .bqslot-empty span{font-size:20px}
-.bqslot:not(:has(.danger)) .bqslot-label{grid-column:1/-1;margin-left:calc(32% + 8px)}
+.bqslot:has(.bqslot-empty):not(:has(.danger)) .bqslot-label{grid-column:1/-1;margin-left:calc(32% + 8px)}
 @container bqSheet (max-width:354px){
   .bqslot-note{font-size:10px;letter-spacing:-.04em}
   .bqslot .bqslot-pick{grid-template-columns:24% minmax(0,1fr);column-gap:4px;font-size:11px}
@@ -204,7 +218,7 @@ const BEAT_QUEST_SLOT_CSS = `
   .bqslot{align-items:stretch;flex-direction:column;gap:4px}
   .bqslot .bqslot-pick{grid-template-columns:35% minmax(0,1fr);min-height:min(164px,calc(100cqh - 192px));column-gap:4px}
   .bqslot .mh-msheet-btn.danger{align-self:center;min-width:88px;margin-bottom:4px}
-  .bqslot .bqslot-label,.bqslot:not(:has(.danger)) .bqslot-label,.bqslot-last{grid-column:1/-1;justify-content:center;text-align:center;margin:0}
+  .bqslot .bqslot-label,.bqslot:has(.bqslot-empty):not(:has(.danger)) .bqslot-label,.bqslot-last{grid-column:1/-1;justify-content:center;text-align:center;margin:0}
   .bqslot-art{grid-area:2/1/3/2}
   .bqslot-info{--bq-name-max:13px}
   .bqslot-empty{grid-area:2/1/3/3}

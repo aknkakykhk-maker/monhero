@@ -7675,7 +7675,8 @@ function MonsterHeroGame() {
   };
   const lastSpecialAudioRef = useRef(null);
   // ビートクエストの画面と、そのお話を読む間か。大きさはゲームの設定のまま(r1226-414)。専用の音量を選んでいる時だけ、決めを入れる(ここ)→ 場面の曲を決める(すぐ下)→ 同じ曲が続く時だけ合わせる(その後)の順を崩さない
-  const bqMixOn = typeof BEAT_QUEST_MIX !== 'undefined' && !xmasNovelOpen && (gameState === 'RHYTHM_QUEST' || gameState === 'RHYTHM_HUB' || bq0AudioRoute || bq0MemoryRoute);
+  const bqTitleOpen = typeof useBeatQuestTitleOpen === 'function' ? useBeatQuestTitleOpen() : false; // 題の画面(モード選びの上に出る)
+  const bqMixOn = typeof BEAT_QUEST_MIX !== 'undefined' && !xmasNovelOpen && (gameState === 'RHYTHM_QUEST' || gameState === 'RHYTHM_HUB' || bqTitleOpen || bq0AudioRoute || bq0MemoryRoute);
   // ビートクエスト専用の音量(r1226-337)。「ゲームに合わせる」なら null。超省エネの間は、環境音も効果音と同じに消す
   const bqVolume = typeof useBeatQuestVolume === 'function' ? useBeatQuestVolume() : null;
   if (typeof beatQuestVolumeGameSet === 'function') beatQuestVolumeGameSet({ bgm: bgmVolume, beat: rhythmSettings.bgmVolume, se: seVolume, amb: seVolume });
@@ -7769,7 +7770,7 @@ function MonsterHeroGame() {
   // ★ビートクエストの画面(RHYTHM_QUEST)は開けておく(2026-12-27 社長 r1226-220「攻撃とか防御時ってSEないんだっけ？」)。モンヒロビートの画面と一緒に0にしていたので、
   //   技の当たり・ボスの登場・お話の合図が1つも聞こえていなかった。裏の周回のバトルの音は、下の rhythmRunBackgroundQuiet が止める。演奏の画面(RHYTHM_PLAY)は今までどおり0
   //   見張り: tools/mode/beat-quest-se-audible-check.js
-  const rhythmSeMuted = rhythmScreenOpen && gameState !== 'RHYTHM_QUEST' && gameState !== 'RHYTHM_HUB'; // RHYTHM_HUB … ビートクエストの入口
+  const rhythmSeMuted = rhythmScreenOpen && gameState !== 'RHYTHM_QUEST' && gameState !== 'RHYTHM_HUB' && !bqTitleOpen; // RHYTHM_HUB … ビートクエストの入口
   useEffect(() => { Audio_.setSeVolume(((ultraEcoSession && !cardScreenOpen) || rhythmSeMuted || assistantLifeRunMuted) ? 0 : bqSeOwn); }, [bqSeOwn, ultraEcoSession, rhythmSeMuted, cardScreenOpen, assistantLifeRunMuted]);
   // ボタンのタップ音は別の口(Audio_.uiTap・uiBus)。モンヒロビートの画面・助手ライフの裏クイック中でも、保存してある効果音の音量で鳴らす
   //   (2026-11-24 r1119-164 社長「モンビーだけ各場所選択してもタップ音ならない」「助手ライフもならない」→ 案B)。超省エネの0は上と同じ

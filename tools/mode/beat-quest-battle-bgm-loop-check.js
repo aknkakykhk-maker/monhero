@@ -64,6 +64,7 @@ const flow = async (browser) => {
   await P.wait('[data-beat-quest-opening-go]:not([disabled])', 60000); const title = await P.ev(() => BQ_TITLE_BGM), t0 = await P.untilKey(title, 15000); must(title === 'bq_a_world_yet_to_sing' && t0 === title, `② 題の画面は題の曲(${t0})`);
   await P.click('[data-beat-quest-opening-go]'); await P.page.waitForSelector('[data-beat-quest-opening]', { state: 'detached', timeout: 15000 });
   const home = await P.untilKey('bq_harmony_haven'); must(home === 'bq_harmony_haven', `② 題を閉じた入口は HARMONY HAVEN(${home})`);
+  await P.wait('[data-rhythm-hub-story]'); await P.page.waitForTimeout(800); await P.closeAll();
   await P.click('[data-rhythm-hub-story]'); await P.wait('[data-beat-quest-map]'); await P.closeAll();
   const k0 = await P.untilKey(null), a0 = await amb(); must(k0 === null && a0 === 'bqWind', `② 地図: まだの場所(第5話)は環境音だけ(曲 ${k0}・環境音 ${a0})`);
   await P.ev(() => beatQuestSetMapSpot(3, true)); must(await P.untilKey(S[3]) === S[3] && await amb() === 'none', `② 地図: クリアした場所(第3話)は戻った曲(${await P.key()})`); await P.ev(() => beatQuestSetMapSpot(5, false));
