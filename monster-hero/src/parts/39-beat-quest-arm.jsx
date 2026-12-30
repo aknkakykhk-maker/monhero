@@ -476,15 +476,17 @@ const BEAT_QUEST_ARM_FX_SAY = Object.freeze({ // [何が, だれに(空なら書
 });
 // 助ける相手。かばう技は、自分には効かない
 const beatQuestHelpWho = (t) => { const R = t && beatQuestTechRole(t); return R && R.cover ? 'ほかの味方' : '味方全員'; };
+// ライフは整数にしてから戻す。18% × 1.25 が浮動小数点で 22.49999…% になっても表示は23%。
+const beatQuestArmPercent = (id, v) => Math.round(v * 100 + (['heal', 'revive'].includes(id) ? 1e-9 : 0));
 // 味方だけを助ける技の中身。成績80%の時の大きさ(「ライフ30%回復・復活」「被ダメージ −35%」)
-const beatQuestArmHelpText = (R, up) => { const v = (id) => Math.min(BEAT_QUEST_ARM_CAPS[id], R[id] * up), pc = (id) => `${Math.round(v(id) * 100)}%`;
+const beatQuestArmHelpText = (R, up) => { const v = (id) => Math.min(BEAT_QUEST_ARM_CAPS[id], R[id] * up), pc = (id) => `${beatQuestArmPercent(id, v(id))}%`;
   return [R.cover ? `かばう ${pc('cover')}` : '', R.regen ? `継続回復 ${pc('regen')}` : '', R.heal ? `回復 ${pc('heal')}` : '', R.revive ? '復活' : '', R.defUp ? `被ダメージ −${pc('defUp')}` : '', R.wall ? `次の被弾 −${pc('wall')}` : '', R.teamGuts ? `ガッツ +${Math.round(v('teamGuts'))}` : ''].filter(Boolean).join('・'); };
 // 技の効果の説明の並び。graded … 成績で変わる物 { id, name, who, at: [{ rate, s 数, turns }] }(at は成績の高い順)/ それ以外は { id, text }
 const beatQuestArmRows = (st, m, t) => {
   const R = beatQuestTechRole(t), out = []; if (!R) return out; const pc = (v) => `${Math.round(v * 100)}%`, healUp = st.tl ? beatQuestTalentHealUp(m) : 1, long = st.tl ? beatQuestTalentLong(m) : 0, linger = st.tl && m.tl.linger > 0 ? 1 : 0;
   for (const [id, [name, who, sign, point]] of Object.entries(BEAT_QUEST_ARM_FX_SAY)) if (R[id]) {
     const more = BEAT_QUEST_ARM_BUFFS.includes(id) ? long : BEAT_QUEST_ARM_WEAKS.includes(id) ? linger : 0;
-    out.push({ id, name, who, at: BEAT_QUEST_ARM_RULE.grades.map(([rate]) => { const v = beatQuestArmFxNow(st, m, t, id, rate); return { rate, s: `${sign}${point ? Math.round(v) : pc(v)}`, turns: R.turns ? R.turns + (rate >= BEAT_QUEST_ARM_RULE.long ? 1 : 0) + more : 0 }; }) });
+    out.push({ id, name, who, at: BEAT_QUEST_ARM_RULE.grades.map(([rate]) => { const v = beatQuestArmFxNow(st, m, t, id, rate); return { rate, s: `${sign}${point ? Math.round(v) : beatQuestArmPercent(id, v) + '%'}`, turns: R.turns ? R.turns + (rate >= BEAT_QUEST_ARM_RULE.long ? 1 : 0) + more : 0 }; }) });
   }
   const add = (id, text) => { if (R[id]) out.push({ id, text }); };
   add('longBuff', `味方全員の強化を${R.longBuff}ラウンド延長`); add('longWeak', `敵の弱体を${R.longWeak}ラウンド延長`);
