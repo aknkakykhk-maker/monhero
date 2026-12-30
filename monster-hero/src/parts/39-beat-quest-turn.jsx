@@ -1485,8 +1485,8 @@ const beatQuestRateOf = (result) => {
 };
 
 // 画面と記録に出す成績(%)。100 と出すのは満点(全部 MARVELOUS)の時だけ。四捨五入だと、EXCELLENT が1つ混ざっても 100% と出て、
-//   「100% なのにスーパークリティカルにならない」ように見えた(2026-12-31 社長)
-const beatQuestRatePct = (r) => (r >= 1 ? 100 : Math.min(99, Math.round((Number(r) || 0) * 100)));
+//   「100% なのにスーパークリティカルにならない」ように見えた(2026-12-31 社長)。小数第1位まで出し、切り捨てる(99.96% を 100% と出さない・r1226-604)
+const beatQuestRatePct = (r) => (r >= 1 ? 100 : Math.min(99.9, Math.floor((Number(r) || 0) * 1000 + 1e-6) / 10));
 
 // 型ごとの成績(②)。精密は GREAT・GOOD を高く数える。会心は MARVELOUS が55%以上で会心(×1.5・12/14 案A でモンサクバトルにそろえた。前は2倍・r1211-037 で譜面が難しくなったので7割から下げた)
 const BEAT_QUEST_CRIT_MARV = 0.55;
