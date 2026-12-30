@@ -39,9 +39,14 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
-  { date:'2026-12-30 17:15', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+  { date:'2026-12-30 18:26', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'装備と修行を、その場で試せるようになりました',
     items:['光っている所を押して戦利品を付けたり、修行の相手を選んで1戦したりできます。「あとで」で閉じても、「遊び方」から試せます。'] },
+  {
+    date: '2026-12-30 16:25', type:'update', group:'rhythm', status:'new', releaseFlag:'fxBundle', helpId:'beat-quest',
+    title:'ビートクエストの敵との出会いと、とどめの演出',
+    items:['物語から戦いに入るとき、敵が姿を見せてから味方が身構えます。','合体技やEXのあと、敵の残りライフが見えます。とどめを刺すと、敵が光に包まれて消えてから結果に進みます。'],
+  },
   {
     date: '2026-12-30 15:27', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title: 'タイトル画面から冒険を選べるようになりました',

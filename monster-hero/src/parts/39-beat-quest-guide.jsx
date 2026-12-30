@@ -366,7 +366,7 @@ const beatQuestGuideSides = () => {
   const probe = document.createElement('i'); probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;width:0;height:0;padding-left:var(--mh-sa-left,0px);padding-right:var(--mh-sa-right,0px)'; document.body.appendChild(probe);
   const c = getComputedStyle(probe), out = [n(c.paddingLeft), n(c.paddingRight)]; probe.remove(); return out;
 };
-const BeatQuestGuideSign = ({ low = false, demo = '', at = null, tap = false, inline = false, who = '', text = '', hint = '', flash = 0, onNext = null, nextProps = null, onAsk = null, onStop = null, onLater = null, near }) => {
+const BeatQuestGuideSign = ({ low = false, demo = '', at = null, tap = false, inline = false, who = '', text = '', hint = '', flash = 0, onNext = null, nextProps = null, onAsk = null, onStop = null, onLater = null, quit: canQuit = true, near }) => {
   const ref = React.useRef(null), [box, setBox] = React.useState(null);
   // 吹き出しの本当の大きさを測ってから置く(字を大きくした端末・長い名前でも、はみ出さない)
   React.useLayoutEffect(() => {
@@ -389,7 +389,7 @@ const BeatQuestGuideSign = ({ low = false, demo = '', at = null, tap = false, in
     {p && p.arrow ? <i className="mhbq-coach-arrow" style={{ left: p.arrow[0], top: p.arrow[1], '--r': p.up ? '0deg' : '180deg' }}>{beatQuestCoachArrow}</i> : null}
     {p && p.line && !low /* 止めた場面では、線が数字や顔を横切るので枠だけ */ ? <i className="mhbq-coach-line" style={{ left: p.line[0] - (p.line[2] ? 0 : 1), top: p.line[1] - (p.line[3] ? 0 : 1), width: p.line[2] || 2, height: p.line[3] || 2 }} /> : null}
     <div ref={ref} data-beat-quest-guide="" className={`mhbq-coach-bubble${tap ? '' : ' read'}`} style={{ maxWidth: tap ? Math.min(300, vw - 16) : vw > vh ? (low ? 330 : 276) : Math.min(350, vw - 24), ...(p ? { left: p.bubble[0], top: p.bubble[1] } : { left: 8, top: 8, visibility: 'hidden' }) }}>{body}</div>
-    <BeatQuestGuideQuit head={at.hd || at.head} low={low} left={low && vw > vh ? side[0] + 8 : -1} onAsk={onAsk} onStop={onStop} />
+    {canQuit ? <BeatQuestGuideQuit head={at.hd || at.head} low={low} left={low && vw > vh ? side[0] + 8 : -1} onAsk={onAsk} onStop={onStop} /> : null}
   </>);
 };
 // クエストの画面の一番外側に1つだけ置く(戦い・演奏・地図・結果のどの画面でも、出ている目印を探して指す)。
@@ -694,7 +694,7 @@ const BeatQuestPracticeCoach = () => {
   const {step,r}=show;
   return ReactDOM.createPortal(<div data-bq-practice-step={step.stage} aria-live="polite" style={{position:'fixed',inset:0,zIndex:r.dlg?MODAL_Z.dialog:80,pointerEvents:'none'}}>
     <ViewCss>{BEAT_QUEST_COACH_CSS}</ViewCss>
-    <BeatQuestGuideSign key={step.stage} at={r} tap={!step.read} text={step.text} onNext={step.read?show.move:null} onLater={/-(result|return)$/.test(step.stage)?null:show.later} onAsk={show.ask} onStop={show.stop} />
+    <BeatQuestGuideSign key={step.stage} at={r} tap={!step.read} text={step.text} onNext={step.read?show.move:null} quit={false /* やめるのは「あとで」。頭のボタンに重なる札は出さない */} onLater={/-(result|return)$/.test(step.stage)?null:show.later} onAsk={show.ask} onStop={show.stop} />
   </div>,beatQuestCoachHost());
 };
 

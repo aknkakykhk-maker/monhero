@@ -81,8 +81,10 @@ const openEntry = async (page) => {
   await page.locator('footer button[aria-label=""]').dispatchEvent('click');
   await page.getByText('DEBUG MENU').first().waitFor({ timeout: 20000 });
   const btn = page.locator('[data-debug-monster-lab]');
-  await btn.evaluate((el) => { for (let p = el.parentElement; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true; });
-  await btn.dispatchEvent('click');
+  // デバッグ画面は用途ごとの仕分け(31-debug-ui.jsx の DebugHub)。道具の置き場所を開いてから、見えているボタンを押す
+  const where = await btn.evaluate((el) => el.closest('[data-tool]').dataset.location);
+  await page.locator(`.mh-debug-hub [data-category="${where}"]`).click({ timeout: 20000 });
+  await btn.click({ timeout: 20000 });
   await page.waitForSelector('[data-monster-lab]', { timeout: 30000 });
   await page.waitForTimeout(400);
 };

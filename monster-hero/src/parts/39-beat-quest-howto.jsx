@@ -80,9 +80,9 @@ const BeatQuestHowtoWindow = ({ onClose }) => {
       <div className="bqhow">
         <div className="tabs" role="tablist">{BEAT_QUEST_HOWTO.map(([name, items], i) => <button key={name} type="button" role="tab" aria-selected={i === tab} data-beat-quest-howto-tab={i} onClick={() => { setTab(i); setId(items[0].id); }}>{name}</button>)}</div>
         <div className="names">{list.map((v) => <button key={v.id} type="button" aria-pressed={v.id === x.id} data-beat-quest-howto-item={v.id} onClick={() => setId(v.id)}>{v.name}</button>)}</div>
-        <div className="page" key={x.id}><BeatQuestHowtoPic x={x} /><div className="tx">{beatQuestGuideWords(x.t())}
-          {kind && practice?.[kind] && !off ? <PlateButton data-bq-practice-try={kind} onClick={()=>{ if(beatQuestPracticeStart(kind)) onClose();else setPracticeHint('入口か地図から試せます。'); }}>やってみる</PlateButton> : null}
-          {practiceHint && kind ? <small role="status">{practiceHint}</small> : null}</div></div>
+        <div className="page" key={x.id}>{kind && practice?.[kind] && !off ? <div className="pw"><BeatQuestHowtoPic x={x} />{practiceHint ? <small className="try" role="status">{beatQuestGuideWords(practiceHint)}</small>
+          : <button type="button" className="try" data-bq-practice-try={kind} onClick={()=>{ if(beatQuestPracticeStart(kind)) onClose();else setPracticeHint('入口か地図から|試せます'); }}>やってみる</button>}</div> : <BeatQuestHowtoPic x={x} />}
+          <div className="tx">{beatQuestGuideWords(x.t())}</div></div>
       </div>
     </ModalSheet>
   );
@@ -111,6 +111,7 @@ const BEAT_QUEST_HOWTO_CSS = `
 .bqhow .names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-content:start}.bqhow .names button{min-height:44px}
 .bqhow .tabs button[aria-selected="true"],.bqhow .names button[aria-pressed="true"]{border-image:var(--bqs-green) 32 fill/12px stretch;color:#ffe25c}
 .bqhow .page{display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:0;overflow-y:auto}
+.bqhow .pw{position:relative;display:flex;flex-direction:column;flex:0 1 auto;min-height:0}.bqhow .pw .pic{padding-right:124px}.bqhow .pw .try{position:absolute;right:10px;top:50%;translate:0 -50%;width:108px;min-height:48px}.bqhow .pw button.try{font-size:16px;border-image:var(--bqs-green) 32 fill/12px stretch;color:#ffe25c}.bqhow .pw small.try{display:grid;place-content:center;text-align:center;font-size:12px;font-weight:800;color:#fff1d0}
 .bqhow .tx{text-align:center}.bqhow .tx b{font-size:16px;font-weight:900;line-height:1.5}.bqhow .tx b>span+span{margin-top:4px}
 .bqhow .bqnd,.bqhow .pic{flex:0 0 158px;height:158px;overflow:hidden}
 .bqhow .pic{display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:8px;background:#2f3a2f url('images/ui/beat-quest-battle/battle-header.png') center/cover;color:#fff1d0;box-shadow:inset 0 0 0 2px #3a1a0c}
