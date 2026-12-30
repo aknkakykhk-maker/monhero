@@ -124,18 +124,15 @@ const __mod = { exports: {} };
   const CPU_MOVE_MAX = 2;
   // 移動攻撃(モンサク・助手対戦の端末の試合だけ・入力 moveAttack:true のときだけ。2026-12-07 r1207-003 A):
   //   1手で「1歩動いてから技」。払うガッツは移動の分(続けて動くほど上がる分)＋技の分。動くのはその手番、技が出るのは相手が次の手を打ったあと
-  //   (相手が動いて間合いがずれたら、ずれた先の間合いに届く技へ自動で切り替える。届く技が無ければ空振り。払ったガッツは戻らない)。
+  //   (相手が動いて間合いがずれたら、威力と命中が下がる。下の MOVE_ATK_OFF)。
   //   威力 ×MOVE_ATK_POW・命中 −MOVE_ATK_HIT(当たる率から引く)。渡さない試合(フレンド対戦のサーバ・見返し)は今までと同じ(指紋も変わらない)
   const MOVE_ATK_POW = 0.9;
   const MOVE_ATK_HIT = 0.05;
-  // 切り替える先の技: ずれた先の間合いに届く技のうち、払った技のガッツ以下で一番威力の大きい技(同じなら先に覚えた方)
-  const moveAtkSwitch = (u, key, paid, dist) => {
-    const own = u.moves.find(m => m.key === key);
-    if (own && inRange(own, dist)) return own;
-    let best = null;
-    for (const m of u.moves) if (inRange(m, dist) && m.guts <= paid && (!best || m.power > best.power)) best = m;
-    return best;
-  };
+  // 間合いのずれ(2026-12-31 社長 r1226-578「25%下がる。2距離ずれると50%下がる」): 相手が動いて技の届く間合いからずれても、選んだ技がそのまま出る。
+  //   威力と命中に ×(1 − MOVE_ATK_OFF × ずれた数)。わざとずれた所へ撃つことはできない(選べるのは1歩動けば届く技だけ)
+  const MOVE_ATK_OFF = 0.25;
+  const moveAtkOff = (mv, dist) => Math.min(...mv.dist.map(d => Math.abs(d - dist)));
+  const moveAtkMul = (mv, dist) => Math.max(0, 1 - MOVE_ATK_OFF * moveAtkOff(mv, dist));
   const CHARGE_TOTAL = 16;
   const chargeAddOf = (u) => Math.max(0, CHARGE_TOTAL - (u && u.regen > 0 ? u.regen : 0));
   const ROUND_PER_UNIT = 30;
@@ -577,9 +574,9 @@ const __mod = { exports: {} };
           const g = u.guts - mCost;
           const p0 = hitChance(u, f, mv, g, nd);
           const e = expected(u, f, mv, nd, false, g) * MOVE_ATK_POW * Math.max(0, p0 - MOVE_ATK_HIT) / Math.max(0.01, p0);
-          // 相手が1歩動いても撃てるか(ずれた先で切り替わる技があるか)。撃てない間合いが多いほど空振りしやすいので割り引く
+          // 相手が1歩動いても出る。ずれた先では威力も命中も下がるので、その分を割り引く
           const near = [nd - 1, nd, nd + 1].filter(x => x >= 0 && x <= 3);
-          const cover = near.filter(x => moveAtkSwitch(u, mv.key, mv.guts, x)).length / near.length;
+          const cover = near.reduce((t, x) => t + moveAtkMul(mv, x) ** 2, 0) / near.length;
           let score = Math.min(e, f.hp) / f.maxHp * 100 * sty.aggr * 0.7 * (0.3 + 0.7 * cover);
           score -= Math.max(0, mv.guts - u.regen) * 0.12 * sty.thrift * (1 - Math.min(1, danger));
           score -= costPain;
@@ -945,16 +942,12 @@ const __mod = { exports: {} };
       if (me.active !== ma.i) return;
       const u = unitOf(side), f = unitOf(foeSide);
       if (u.hp <= 0 || f.hp <= 0) return;
-      const decl = u.moves.find(m => m.key === ma.key);
-      const mv = moveAtkSwitch(u, ma.key, ma.paid, state.dist);
-      if (!mv) {
-        push({ ev: 'tech', side, i: me.active, ti: state.teams[foeSide].active, p: 0, why: 'moveAtk', move: ma.key, name: decl ? decl.name : '', kind: decl ? decl.kind : 'pow',
-          hit: false, crit: false, dmg: 0, guarded: false, guts: u.guts, foeHp: f.hp, gd: 0, foeGuts: f.guts, whiff: true });
-        return;
-      }
+      const mv = u.moves.find(m => m.key === ma.key);
+      if (!mv) return;
+      const off = moveAtkOff(mv, state.dist), mul = moveAtkMul(mv, state.dist);
       techFired();
       const g0 = Math.min(GUTS_MAX, u.guts + ma.paid);   // ふつうの技と同じく、技の分を払う前のガッツで当たり・重さを決める
-      const p = Math.max(HIT_MIN, buffedHit(hitChance(u, f, mv, g0, state.dist), buffs[side], buffs[foeSide], !usedFirst[side]) - MOVE_ATK_HIT);
+      const p = Math.max(HIT_MIN, (buffedHit(hitChance(u, f, mv, g0, state.dist), buffs[side], buffs[foeSide], !usedFirst[side]) - MOVE_ATK_HIT) * mul);
       usedFirst[side] = true;
       const hit = rng() < p;
       let dmg = 0, crit = false;
@@ -962,7 +955,7 @@ const __mod = { exports: {} };
         const cr = critWithPop(mv.crit, u.pop || 0);
         crit = rng() < (buffs[side] && buffs[side].crit ? Math.min(1, cr + buffs[side].crit) : cr);
         const swing = 0.9 + rng() * 0.2;
-        dmg = rawDamage(u, f, mv, state.dist, g0) * MOVE_ATK_POW * swing * (crit ? CRIT_MULT : 1) * (f.guarding ? 1 - guardCut(f) : 1);
+        dmg = rawDamage(u, f, mv, state.dist, g0) * MOVE_ATK_POW * mul * swing * (crit ? CRIT_MULT : 1) * (f.guarding ? 1 - guardCut(f) : 1);
         dmg = Math.max(1, Math.round(dmg));
         tally[side].dmg += Math.min(dmg, f.hp);
         f.hp = Math.max(0, f.hp - dmg);
@@ -970,7 +963,7 @@ const __mod = { exports: {} };
       const gd = hit && mv.gd > 0 ? Math.min(mv.gd, f.guts) : 0;
       f.guts -= gd;
       push({ ev: 'tech', side, i: me.active, ti: state.teams[foeSide].active, p: Math.round(p * 1000) / 10, why: 'moveAtk', move: mv.key, name: mv.name, kind: mv.kind, hit, crit, dmg,
-        guarded: !!(hit && f.guarding), guts: u.guts, foeHp: f.hp, gd, foeGuts: f.guts, ...(mv.key !== ma.key ? { switched: ma.key } : {}) });
+        guarded: !!(hit && f.guarding), guts: u.guts, foeHp: f.hp, gd, foeGuts: f.guts, ...(off ? { off } : {}) });
       if (mv.moveTo != null && mv.moveTo !== state.dist && f.hp > 0) {
         const from = state.dist; state.dist = mv.moveTo;
         push({ ev: 'move', side, i: me.active, why: 'techMove', step: mv.moveTo > from ? 1 : -1, to: state.dist, guts: u.guts, byTech: mv.key });
@@ -1156,7 +1149,7 @@ const __mod = { exports: {} };
       const swap = me.units.map((x, i) => ({ type: 'swap', to: i, name: x.name, hp: x.hp, maxHp: x.maxHp,
         ok: i !== me.active && x.hp > 0 && u.swapCooldown <= 0 && !flow.ctx.noSwap })).filter(x => x.to !== me.active);
       return { kind: 'act', side, round: st.round, dist: d, guts: u.guts, hp: u.hp, maxHp: u.maxHp,
-        tech, guard: { type: 'guard', ok: true }, move, blow, moveCost: mCost, moveLv: u.moveLv, ...(moveAtk ? { moveAtk, moveAtkPow: MOVE_ATK_POW, moveAtkHit: MOVE_ATK_HIT } : {}),
+        tech, guard: { type: 'guard', ok: true }, move, blow, moveCost: mCost, moveLv: u.moveLv, ...(moveAtk ? { moveAtk, moveAtkPow: MOVE_ATK_POW, moveAtkHit: MOVE_ATK_HIT, moveAtkOff: MOVE_ATK_OFF } : {}),
         blowed: st.blow ? { by: st.blow.by } : null,
         // charge の add/after/regen は表示用(ためるボタンの「+○(今→実行後)」。記録・指紋には入らない。Issue #6807 B-1: 合計16の内訳を分けて出す)
         charge: { type: 'charge', ok: u.guts < GUTS_MAX, add: Math.max(0, Math.min(GUTS_MAX, u.guts + chargeAddOf(u)) - u.guts), after: Math.min(GUTS_MAX, u.guts + chargeAddOf(u)), regen: u.regen, total: CHARGE_TOTAL }, swap,

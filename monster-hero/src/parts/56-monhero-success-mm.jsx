@@ -514,12 +514,8 @@ function MsxR3Box({ onClose, fromMb = false }) {
         <small>{(edit.nick || '').length} / {typeof MSX_NAME_MAX !== 'undefined' ? MSX_NAME_MAX : 8}文字</small>
       </label>
       {edit.err ? <div className="msx-note" style={{ color: '#fca5a5' }}>{edit.err}</div> : null}
-      {typeof DyeRegionColorControls === 'function'
-        ? <DyeRegionColorControls baseId={cur.species} count={typeof monsucDyeRegionCount === 'function' ? monsucDyeRegionCount(cur.species) : null} colors={edit.colors} tone="yellow"
-          onChange={(idx, colorId) => { const n = edit.colors.slice(); while (n.length <= idx) n.push(null); n[idx] = colorId; setEdit({ ...edit, colors: n }); }}
-          onCustom={(idx) => { const p = typeof _parseCustomColorId === 'function' ? _parseCustomColorId(edit.colors[idx]) : null; const h = p ? (p.h + 40) % 360 : 200; if (typeof _encodeCustomColorId === 'function') { const n = edit.colors.slice(); while (n.length <= idx) n.push(null); n[idx] = _encodeCustomColorId(h, 70, 55); setEdit({ ...edit, colors: n }); } }}
-          big names={typeof ASSISTANT_MASMON_DYE_PARTS !== 'undefined' && ASSISTANT_MASMON_DYE_PARTS[cur.species] ? ASSISTANT_MASMON_DYE_PARTS[cur.species].map((x) => x[0]) : null}/>
-        : <div className="msx-note">染色はこの端末では使えません</div>}
+      <MsxDyeRow species={cur.species} colors={edit.colors} onOpen={() => setEdit({ ...edit, dye: true })}/>
+      {edit.dye ? <MsxDyeSheet species={cur.species} name={edit.nick || msxMonName(cur.species)} colors={edit.colors} onClose={() => setEdit({ ...edit, dye: false })} onSave={(colors) => setEdit({ ...edit, colors, dye: false })}/> : null}
     </div>);
     foot = <div className="v-ft"><button type="button" onClick={() => { setEdit(null); setPage('detail'); }}>キャンセル</button><button type="button" className="go" onClick={saveEdit} data-msx-r3-editsave>これで決める</button></div>;
   }
@@ -647,3 +643,48 @@ function MonheroSuccessBoxHost({ callNameOf, bondLvOf, onOpenChange }) {
   if (!open || typeof msxReleased !== 'function' || !msxReleased()) return null;
   return <MonheroSuccessScreen key={open.at} startView="box" onClose={() => MSX_BOX_HOST.set(null)} callNameOf={callNameOf} bondLvOf={bondLvOf}/>;
 }
+
+// 名前と染色の「染色」(2026-12-31 社長「染色がほかのとちがくてやりづらい 最新染色にして」)。
+//   本編の染色と同じ画面(DyeTabbedSheet と CustomColorPicker)をそのまま開く。変身前の姿がある子は、上の切り替えで変身後・変身前を別々に染める。
+//   色の持ち方は packFormColors(配列1つ)。ここは選ぶだけで、保存は呼ぶ側がする
+const msxDyeForms = (sp) => (monsterHasBeforeForm(sp) ? ['before', 'after'] : ['after']);
+const msxDyeFormSrc = (sp, form) => (form === 'before' ? monsterBeforeArtUrl(sp) : monsterAfterArtUrl(sp, msxMonImg(sp)));
+function MsxDyeSheet({ species, name, colors, onSave, onClose }) {
+  const [draft, setDraft] = useState(() => unpackFormColors(species, colors)); // { after, before }
+  const [form, setForm] = useState(msxDyeForms(species)[0]);
+  const [custom, setCustom] = useState(null); // { idx, h, s, v }
+  const src = msxDyeFormSrc(species, form); const cur = draft[form];
+  const put = (idx, c) => setDraft((d) => { const n = d[form].slice(); while (n.length <= idx) n.push(null); n[idx] = c; return { ...d, [form]: n }; });
+  return shellWindow(<>
+    <DyeTabbedSheet rfc={refreshCWindow()} baseId={species} src={src} name={name} colors={cur} title={`${name}を染める`} aria-label={`${name}の染色`}
+      form={form} onFormChange={(f) => { setCustom(null); setForm(f); }} onClose={onClose} onChange={put}
+      onCustom={(idx) => { const p = _parseCustomColorId(cur[idx]); setCustom({ idx, h: p ? p.h : 210, s: p ? p.s : 0.7, v: p ? p.v : 0.7 }); }}
+      note={msxDyeForms(species).length > 1 ? <div className="shrink-0 -mt-1 text-center text-[11px] text-fuchsia-200 font-black">{form === 'before' ? 'ふだんの姿' : '攻撃するときの姿'}</div> : null}
+      footer={<div className="flex gap-2 shrink-0" data-msx-dye-ft>
+        <button type="button" onClick={onClose} className="flex-1 min-h-[44px] bg-slate-800 text-slate-300 rounded-xl font-black text-xs" data-msx-dye-cancel>キャンセル</button>
+        <button type="button" onClick={() => onSave(packFormColors(species, draft.after, draft.before))} className="flex-1 min-h-[44px] rounded-xl font-black text-xs bg-fuchsia-600 text-white active:scale-95" data-msx-dye-ok>この色に決定</button>
+      </div>}/>
+    {custom ? (
+      <div data-msx-dye-custom className="fixed inset-0 flex items-center justify-center p-4" style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.94)', zIndex: 32000 }}>
+        <div className="bg-slate-900 border-2 border-fuchsia-500/50 rounded-3xl p-4 w-full max-w-xs max-h-full overflow-y-auto mh-scroll flex flex-col gap-2">
+          <h3 className="text-sm font-black text-white">カスタムカラー</h3>
+          <CustomColorPicker h={custom.h} s={custom.s} v={custom.v} onChange={(h, s, v) => setCustom((p) => (p ? { ...p, h, s, v } : p))}/>
+          <div className="flex gap-2 mt-1 shrink-0">
+            <button type="button" onClick={() => setCustom(null)} className="flex-1 min-h-[44px] bg-slate-800 text-slate-300 rounded-xl font-black text-xs">キャンセル</button>
+            <button type="button" onClick={() => { put(custom.idx, withColorAlpha(_encodeCustomColorId(custom.h, custom.s, custom.v), colorAlphaOf(cur[custom.idx]))); setCustom(null); }} className="flex-1 min-h-[44px] rounded-xl font-black text-xs bg-fuchsia-600 text-white active:scale-95" data-msx-dye-custom-ok>この色に決定</button>
+          </div>
+        </div>
+      </div>) : null}
+  </>);
+}
+// 名前と染色の画面に置く欄。いまの色を並べ、押すと染色の画面が開く
+function MsxDyeRow({ species, colors, onOpen }) {
+  const f = unpackFormColors(species, colors); const forms = msxDyeForms(species);
+  return (<div className="v-dye" data-msx-dye-row>
+    {forms.map((k) => { const n = dyeRegionCountForArt(species, msxDyeFormSrc(species, k)); return (
+      <div className="r" key={k}>{forms.length > 1 ? <b>{k === 'before' ? '変身前' : '変身後'}</b> : <b>いまの色</b>}
+        <span className="sw">{Array.from({ length: n }, (_, i) => { const c = f[k][i]; return <i key={i} className={c && c !== MASU_COLOR_KEEP ? 'on' : ''} style={c && c !== MASU_COLOR_KEEP ? { background: getColorSwatchHex(c) } : undefined}/>; })}</span></div>); })}
+    <PlateButton thin wide onClick={onOpen} data-msx-dye-open>染色する</PlateButton>
+  </div>);
+}
+

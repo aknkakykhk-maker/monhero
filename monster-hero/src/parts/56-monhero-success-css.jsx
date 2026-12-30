@@ -596,7 +596,7 @@ const MSX_CSS = `
 .msx .v-aidv{min-width:0;font-size:12px;font-weight:800}.msx .v-aidv small{display:block;font-size:11px;font-weight:700;color:#cbd5e1;line-height:1.4}
 .msx .v-aidfeat{display:flex;align-items:center;gap:8px;width:100%;margin-top:6px;padding:7px 10px;border-radius:12px;text-align:left;background:linear-gradient(90deg,#3b1d5aee,#1e1b4bee);border:2px solid #fde047;box-shadow:0 2px 0 #a16207;color:#fff;min-height:52px}
 .msx .v-aidfeat .ic{flex:none;font-size:24px;line-height:1}.msx .v-aidfeat .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-.msx .v-aidfeat .tx b{font-size:14px;font-weight:900;color:#fde047;line-height:1.25}.msx .v-aidfeat .tx small{font-size:12px;font-weight:800;color:#f1f5f9;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.msx .v-aidfeat .tx b{font-size:14px;font-weight:900;color:#fde047;line-height:1.25}.msx .v-aidfeat .tx small{min-height:2.7em;font-size:12px;font-weight:800;color:#f1f5f9;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
 .msx .v-aidfeat .go{flex:none;display:flex;align-items:center;gap:2px;font-size:11px;font-weight:900;color:#fde047;white-space:nowrap}.msx .v-aidfeat .go i{font-style:normal;font-size:10px}
 /* 戻るは見出しの左上(r1205-060)。本文の下には画面の下に固定の「〜編にする」の高さ(52px)+ 切り欠きの分の余白を足し、
    iPhone で固定のボタンが窓の上に重なっても、助手の効き・性格・組み合わせの最後まで送って読めるようにする */
@@ -1460,6 +1460,17 @@ const MSX_CSS = `
 .msx .msx-tp-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px 8px 2px}
 .msx .msx-tp .msx-tp-chips button{min-width:0;padding:0 2px;font-size:11.5px;overflow:hidden}
 .msx .msx-tp-tabs{display:flex;flex-wrap:wrap;gap:5px;padding:6px 8px 2px}
+.msx .v-dye{display:flex;flex-direction:column;gap:8px}.msx .v-dye .r{display:flex;align-items:center;gap:10px}.msx .v-dye .r>b{flex:none;width:56px;font-size:13px;font-weight:900;color:#fde68a}
+.msx .v-dye .sw{display:flex;gap:6px;flex-wrap:wrap}.msx .v-dye .sw i{width:22px;height:22px;border-radius:50%;border:1.5px dashed #a8a29e;box-sizing:border-box}.msx .v-dye .sw i.on{border:1.5px solid #fff}
+.msx .v-dyef{position:absolute;bottom:4%;transform:translateX(-50%);z-index:3;padding:2px 10px;border-radius:8px;background:rgba(20,10,4,.82);color:#fff;font-size:11px;font-weight:900;white-space:nowrap}
+/* フレンドを選ぶ一覧(2026-12-31 社長「わかりづらい 効果とか見えない」): 1体1行。絵の右に、育て手・総合力・得意・アシスト効果の名前と効き目を全部出す */
+.msx .msx-tp>.msx-tp-list.one>.msx-fl{display:flex;align-items:flex-start;gap:10px;width:100%;margin-top:8px;padding:8px;border-radius:14px;border:2px solid #7c5a2c;background:#1c120b;color:#fff;font:inherit;text-align:left}
+.msx .msx-tp>.msx-tp-list.one>.msx-fl.on{border-color:#fde047;background:#33220f}.msx .msx-fl.ng{opacity:.6}
+.msx .msx-fl .pc{flex:none;width:84px;pointer-events:none}.msx .msx-fl .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.msx .msx-fl .ow{display:flex;align-items:baseline;gap:8px}.msx .msx-fl .ow b{flex:1;min-width:0;font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.msx .msx-fl .ow em{flex:none;font-style:normal;font-size:16px;font-weight:900;color:#fde047;font-variant-numeric:tabular-nums}
+.msx .msx-fl .st{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:11px;font-weight:900}.msx .msx-fl .st .v-ctag{border:0;padding:0;background:none;font-size:11px;line-height:1.3}.msx .msx-fl .st>span{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
+.msx .msx-fl .as{display:flex;flex-direction:column;gap:3px;padding-top:5px;border-top:1px solid #5b4326}.msx .msx-fl .as>span{display:flex;align-items:center;gap:5px;min-height:18px;font-size:12px;font-weight:800;line-height:1.3}
+.msx .msx-fl .as i{flex:none;width:16px;display:inline-flex;justify-content:center;font-style:normal}.msx .msx-fl .as .n{flex:1;min-width:0}.msx .msx-fl .as strong{flex:none;color:#86efac;font-weight:900}.msx .msx-fl .as .dp .n,.msx .msx-fl .as .dp strong{color:#a8a29e}.msx .msx-fl .as .no{color:#cbd5e1}
 /* フレンドの札: 下の帯にアシスト効果の印(2026-11-20 社長「フレンドのアシスト能力が見えない」) */
 .msx .msx-fp-as{display:inline-flex;align-items:center;gap:1px}.msx .msx-fp-as i{font-style:normal;line-height:1}.msx .msx-fp-as small{font-size:10px;font-weight:900;margin-left:1px}
 .msx .msx-fp-dup{font-size:10px;font-weight:900;color:#fde68a;margin-right:2px}

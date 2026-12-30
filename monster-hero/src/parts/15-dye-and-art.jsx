@@ -1936,10 +1936,6 @@ const isMonsterBeforeArt = (baseId, src) => {
   const arts = baseId && src ? MONSTER_BEFORE_ARTS[baseId] : null;
   return !!(arts && arts.some((a) => _plainArtUrl(a) === _plainArtUrl(src)));
 };
-// モンサクの染めは6色まで(保存 run.colors.slice(0, 6)・順位表の送り・サーバーの jsonb_array_length(dye) > 6)。
-//   7部位の子(フロリエルの変身後)は、モンサクでは⑦のタブを出さない(2026-12-19 窓口の決め 案1。本編だけ7部位)
-const MONSUC_DYE_REGION_MAX = 6;
-const monsucDyeRegionCount = (baseId) => Math.min(MONSUC_DYE_REGION_MAX, dyeRegionCount(baseId));
 // 絵ごとの部位数。変身前の絵は MONSTER_BEFORE_REGION_COUNT、ほかは種族の部位数(dyeRegionCount)
 const dyeRegionCountForArt = (baseId, src) => {
   const all = dyeRegionCount(baseId);
@@ -1954,12 +1950,42 @@ const withMonsterBeforeColors = (colors, before) => {
   try { Object.defineProperty(arr, 'colorsBefore', { value: normalizeMasuColorsBefore(before), enumerable: false }); } catch (_) {}
   return arr;
 };
+// モンサクの染めの持ち方(2026-12-31 社長「フロリエルが変身前の染色が入ってない」)。
+//   モンサクの色は 保存・ランキング・フレンドの貸し出し・編成の写し を「文字列6つまで・1つ40字まで」の配列のまま通るので、別の項目を足すと渡し漏れた画面だけ染まらない。
+//   そこで変身前の姿がある子だけ、1つの文字列に「変身後|変身前」を並べて入れる(濃さの @NN を色の名前に埋めるのと同じ考え)。
+//   変身前は5部位なので、6つめの「|」の後ろには変身後の⑦を入れる。変身前のカスタム色は 40字に収めるため custom: を c に縮める。
+//   「|」の無い今までの配列は、そのまま変身後の色として読む(変身前は染めていない)
+const FORM_COLOR_SEP = '|';
+const hasFormColors = (colors) => Array.isArray(colors) && colors.some((c) => typeof c === 'string' && c.includes(FORM_COLOR_SEP));
+const unpackFormColors = (baseId, colors) => {
+  const list = Array.isArray(colors) ? colors : [];
+  if (!hasFormColors(list)) return { after: list.slice(), before: normalizeMasuColorsBefore(list.colorsBefore) };
+  const nb = MONSTER_BEFORE_REGION_COUNT[baseId] || 0;
+  const after = [], before = [];
+  list.forEach((c, i) => {
+    const [a, b = ''] = typeof c === 'string' ? c.split(FORM_COLOR_SEP) : [c];
+    const sub = b ? b.replace(/^c(?=\d)/, 'custom:') : null;
+    after[i] = a || null;
+    if (i < nb) before[i] = sub; else if (i === nb && sub) after[nb + 1] = sub;
+  });
+  return { after: Array.from(after, (c) => c || null), before };
+};
+const packFormColors = (baseId, after, before) => {
+  const a = Array.isArray(after) ? after : [], nb = MONSTER_BEFORE_REGION_COUNT[baseId] || 0;
+  if (!monsterHasBeforeForm(baseId) || !nb) return a.slice(0, 6).map((c) => c || null);
+  const short = (c) => (typeof c === 'string' ? c.replace(/^custom:/, 'c') : '');
+  return Array.from({ length: nb + 1 }, (_, i) => {
+    const sub = short(i < nb ? (before || [])[i] : a[nb + 1]);
+    return sub ? `${a[i] || ''}${FORM_COLOR_SEP}${sub}` : (a[i] || null);
+  });
+};
 // 絵に合う色を選ぶ。変身前の絵なら付けてある変身前の色、それ以外は渡された色のまま
-const _dyeColorsForArt = (baseId, src, masuColors) => (isMonsterBeforeArt(baseId, src)
-  ? normalizeMasuColorsBefore(masuColors && masuColors.colorsBefore)
-  : masuColors);
+const _dyeColorsForArt = (baseId, src, masuColors) => {
+  if (hasFormColors(masuColors)) { const f = unpackFormColors(baseId, masuColors); return isMonsterBeforeArt(baseId, src) ? f.before : f.after; }
+  return isMonsterBeforeArt(baseId, src) ? normalizeMasuColorsBefore(masuColors && masuColors.colorsBefore) : masuColors;
+};
 const _dyedColorsOf = (baseId, masuColors, src) => {
-  const rawColors = (src !== undefined ? _dyeColorsForArt(baseId, src, masuColors) : masuColors) || [];
+  const rawColors = (src !== undefined ? _dyeColorsForArt(baseId, src, masuColors) : hasFormColors(masuColors) ? unpackFormColors(baseId, masuColors).after : masuColors) || [];
   const hues = MASU_COLOR_REGION_HUES[baseId];
   const fallbackMap = MASU_COLOR_FALLBACK_REGION[baseId];
   return (fallbackMap && hues) ? hues.map((_, idx) => _colorOrNone(rawColors[idx] || (fallbackMap[idx] !== undefined ? rawColors[fallbackMap[idx]] : rawColors[idx]))) : rawColors;

@@ -72,7 +72,6 @@ const msxNameGuard = (raw) => {
   return t;
 };
 // 染める画面の絵: モンサクの染めは変身後の色(6色まで)なので、変身前の姿がある子(フロリエル)は変身後の絵(ふだんの絵 imgUrl は変身前)
-const msxDyeImg = (id) => (typeof monsterAfterArtUrl === 'function' && monsterAfterArtUrl(id)) || msxMonImg(id);
 const msxAptOf = (sp) => {
   if (typeof msxSuc !== 'undefined' && msxSuc && msxSuc.SUC && typeof msxSuc.SUC.aptStr === 'function') return msxSuc.SUC.aptStr(sp).split(''); // 芯の育ちやすさと同じ表示
   const a = typeof AMG_APT !== 'undefined' && AMG_APT && typeof AMG_APT[sp] === 'string' && AMG_APT[sp].length === 6 ? AMG_APT[sp] : 'CCCCCC'; return a.split(''); };
@@ -447,11 +446,28 @@ const MSX_AID_POWER = Object.freeze({
   kyuko: Object.freeze({ ico: '👁️', line: () => '先の集まりを読んで、1番いい日に勝負する' }),
   erubin: Object.freeze({ ico: '🤲', line: () => '困っている仲間を助けると、あとで力になってくれる' }),
 });
+// 助手の上半身の絵。顔の位置と大きさを、助手ライフと同じ顔の表(assistantLifeStandFace)でそろえる
+//   (2026-12-31 社長「助手選択のときの顔位置があってない」: 絵の真ん中で合わせていたので、手や髪が片側へ広がる助手の顔が枠の外へ出ていた)
+function MsxAidPic({ aid, expr = 'happy' }) {
+  const src = msxBody(aid, expr); const ref = useRef(null);
+  const [size, setSize] = useState(null); const [art, setArt] = useState(() => ({ src, box: ASSISTANT_LIFE_STAND_BOX.get(src) || null }));
+  useEffect(() => { let on = true; assistantLifeStandBox(src).then((box) => { if (on) setArt({ src, box }); }); return () => { on = false; }; }, [src]);
+  useEffect(() => { const el = ref.current; if (!el) return undefined; const f = () => setSize((p) => (p && p.w === el.clientWidth && p.h === el.clientHeight ? p : { w: el.clientWidth, h: el.clientHeight })); f();
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(f) : null; if (ro) ro.observe(el); return () => { if (ro) ro.disconnect(); }; }, []);
+  const lay = (F) => assistantLifeStandRule({ face: assistantLifeStandFace(aid, src), box: art.box, F, topY: size.h * 0.22, cx: size.w / 2 });
+  let r = null;
+  if (size && size.h > 0 && art.src === src && art.box) {
+    const F = Math.min(size.h * 0.46, size.w * 0.56) / ASSISTANT_LIFE_STAND_FACE_LEN * (aid === 'kiki' ? 1.15 : 1); // ききは顔そのものが小さい絵なので少し大きく
+    r = lay(F); const top = size.h * 0.22; // 体の下が枠まで届かない絵は、届く大きさまで広げる
+    if (r && r.visBottom < size.h + 2) r = lay(F * Math.min(1.25, (size.h + 2 - top) / (r.visBottom - top)));
+  }
+  return <div ref={ref} className="pic" data-msx-aid-pic={aid}><img src={src} alt="" style={r ? { left: r.left, top: r.top, width: r.width, height: r.height, transform: 'none' } : { visibility: 'hidden' }}/></div>;
+}
 const msxAidTraits = (aid, SUC, on) => {
   if (!on) return null;
   const P = MSX_AID_POWER[aid];
   const name = aid === 'atsu' ? (typeof MSX_ARR_NAME === 'string' ? MSX_ARR_NAME : 'あつ流アレンジ') : (typeof MSX_AX_NAME !== 'undefined' && MSX_AX_NAME[aid] ? MSX_AX_NAME[aid].name : typeof MSX_A2_NAME !== 'undefined' && MSX_A2_NAME[aid] ? MSX_A2_NAME[aid] : '');
-  const T = SUC && SUC.AX3 && SUC.AX3[aid] && SUC.AX3[aid].train ? SUC.AX3[aid].train : {};
+  const T = SUC && SUC.AX3 && SUC.AX3[aid] && SUC.AX3[aid].train ? SUC.AX3[aid].train : (SUC && SUC.AID2_TRAIN && SUC.AID2_TRAIN[aid]) || {};
   const v = (k) => (Number.isFinite(Number(T[k])) ? Number(T[k]) : 0);
   const sc = MSX_SCENARIOS.find((x) => x.aid === aid);
   return { power: P && name ? { ico: P.ico, name, line: P.line(SUC) } : null,
@@ -718,6 +734,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
   const [dsc, setDsc] = useState(null); // あつの弟子(r1205-018 追記1)。押さなければ null = おすすめの子
   const [nick, setNick] = useState('');
   const [colors, setColors] = useState([]);
+  const [dyeOpen, setDyeOpen] = useState(false); // 染色の画面(MsxDyeSheet)
   const [nameErr, setNameErr] = useState('');
   const aidLv = Math.max(1, Math.min(10, Number(bondLvOf && bondLvOf(aid)) || 1));
   const sc0 = MSX_SCENARIOS.find((x) => x.aid === aid) || MSX_SCENARIOS[0];
@@ -765,10 +782,11 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
     <div className={`v-scene${sm ? ' sm' : ''}`}>
       <img className="bg" src={msxSceneBg(1).bg} alt=""/><div className="sh"/>
       <div className="gr" style={{ bottom: `calc(${style.mb} - 5px)` }}/>
-      {/* 名前と染色の画面だけで使う。染めるのは変身後の色なので、変身前の姿がある子(フロリエル)も変身後の絵で見せる */}
-      {colors.some(Boolean) && typeof DyedMonsterImage === 'function'
-        ? <span className="mon" style={{ bottom: style.mb, height: style.h }}><DyedMonsterImage baseId={species} src={msxDyeImg(species)} masuColors={colors} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/></span>
-        : <img className="mon" src={msxDyeImg(species)} alt="" style={monsterArtStyle(msxDyeImg(species), { bottom: style.mb, height: style.h })}/>}
+      {/* 名前と染色の画面だけで使う。変身前の姿がある子(フロリエル)は、ふだんの姿(変身前)と攻撃するときの姿(変身後)を並べて、両方の色を見せる */}
+      {msxDyeForms(species).map((f, i, all) => { const src = msxDyeFormSrc(species, f); const two = all.length > 1; const pos = { bottom: style.mb, height: two ? (i ? '56%' : '44%') : style.h, ...(two ? { left: i ? '74%' : '27%' } : {}) };
+        return <React.Fragment key={f}>{colors.some(Boolean) && typeof DyedMonsterImage === 'function'
+          ? <span className="mon" style={pos}><DyedMonsterImage baseId={species} src={src} masuColors={colors} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'contain' }}/></span>
+          : <img className="mon" src={src} alt="" style={monsterArtStyle(src, pos)}/>}{two ? <b className="v-dyef" style={{ left: pos.left }}>{i ? '変身後' : '変身前'}</b> : null}</React.Fragment>; })}
       {inner}
     </div>
   );
@@ -895,14 +913,14 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
       <MsxAidFeat aid={aid} SUC={SUC} tr={aidTr} sc={sc} onOpen={() => setAidDt(true)}/>
       <div ref={aidBoxRef} className="v-card sel v-aidbox" style={{ flex: '1 1 0', minHeight: 0, display: 'flex', flexDirection: 'column', gap: 6, overflowY: 'auto' }} data-msx-aid-box={aid}>
         {/* 3人とも同じ形・同じ順: 絵と見出し(〇〇編・題・説明・難しさ) → 助手ごとの違い → 助手の効き → 組み合わせ → 初めの親密度 → 話 → 台詞(r1205-003) */}
-        <div className="v-sc v-sc-aid"><div className="pic"><img src={msxBody(aid, 'happy')} alt=""/></div><div className="tx">
+        <div className="v-sc v-sc-aid"><MsxAidPic aid={aid}/><div className="tx">
           <small className="v-scby">{msxAidName(aid)}編</small>
           <h4 style={typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined}>{String(sc.title).split('ヒーローズファイナル').map((t, i) => <React.Fragment key={i}>{i ? <span style={{ whiteSpace: 'nowrap' }}>ヒーローズファイナル</span> : null}{typeof jaWrap === 'function' ? jaWrap(t) : t}</React.Fragment>)}</h4>{/* 大会名は途中で折らない */}
           <div className="v-sclead" style={typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined}>{typeof jaWrap === 'function' ? jaWrap(sc.lead) : sc.lead}</div>
           <div className="v-sctag"><span className="v-sctagh">難しさ</span><span className="chip on">{sc.tag}</span></div></div></div>
         {aidTr ? <div className="v-kv v-kvst v-aidsum" data-msx-aid-traits={aid}><div className="v-aidsum-h"><b>助手ごとの違い</b>{aidList.length > 1 ? <button type="button" className="v-cmp-go" onClick={() => setAidCmp(true)} data-msx-aid-compare-open>くらべる</button> : null}</div>
-          <div className="v-aidrow"><span className="v-aidh">得意</span><span className="v-aidv v-aidst">{aidTr.up.length ? aidTr.up.map((k) => <MsxStatTag key={k} k={k} mark="↑"/>) : '—'}</span></div>
-          <div className="v-aidrow"><span className="v-aidh">苦手</span><span className="v-aidv v-aidst">{aidTr.down.length ? aidTr.down.map((k) => <MsxStatTag key={k} k={k} mark="↓"/>) : '—'}</span></div>
+          <div className="v-aidrow"><span className="v-aidh">得意</span><span className="v-aidv v-aidst">{aidTr.up.length ? aidTr.up.map((k) => <MsxStatTag key={k} k={k} mark="↑"/>) : 'なし'}</span></div>
+          <div className="v-aidrow"><span className="v-aidh">苦手</span><span className="v-aidv v-aidst">{aidTr.down.length ? aidTr.down.map((k) => <MsxStatTag key={k} k={k} mark="↓"/>) : 'なし'}</span></div>
         </div> : null}
         <div className="v-kv v-kvst"><b>助手の効き</b><span className="v-kvperk" style={typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined}>{typeof jaWrap === 'function' ? jaWrap(sc.perk) : sc.perk}<small className="v-kvsub">甘え度は褒めると上がり、高いほどトレーニングがよく伸びる</small></span></div>{/* 見出しを上・中身を下に(開-38: 左の細い見出しが言葉の途中で折れた)。忠誠度を一言で(開-40) */}
         {combo && <div className="v-kv v-kvst"><b>トレーニングの組み合わせ</b><div className="v-combo" data-msx-train-combo>{MSX_STATS.map((k) => <div key={k} className="v-combo-r"><MsxStatTag k={k} main/><span className="v-combo-a">→</span>{combo[k].map((c) => <MsxStatTag key={c} k={c} pre="+"/>)}</div>)}</div></div>}
@@ -950,8 +968,6 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
     </>);
     go = '次へ ▶';
   } else if (step === 4) {
-    const onDye = (idx, colorId) => setColors((cur) => { const n = cur.slice(); while (n.length <= idx) n.push(null); n[idx] = colorId; return n; });
-    const onCustom = (idx) => { const p = typeof _parseCustomColorId === 'function' ? _parseCustomColorId(colors[idx]) : null; const h = p ? (p.h + 40) % 360 : 200; if (typeof _encodeCustomColorId === 'function') onDye(idx, _encodeCustomColorId(h, 0.7, 0.85)); };
     body = (<>
       <div className="v-h">名前と染色<small>あとからいつでも変えられる</small></div>
       {scene({ mb: '14%', h: '72%' }, <div className="v-chips"><span className="v-chip">成長の型: {growName}</span></div>)}
@@ -962,10 +978,9 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
         <small>{(nick || '').length} / {MSX_NAME_MAX}文字</small>
       </label>
       {nameErr && <div className="msx-note" style={{ color: '#fca5a5' }}>{nameErr}</div>}
-      <div className="v-card" style={{ maxHeight: '34%', overflowY: 'auto' }}>
-        {typeof DyeRegionColorControls === 'function' ? <DyeRegionColorControls baseId={species} count={typeof monsucDyeRegionCount === 'function' ? monsucDyeRegionCount(species) : null} colors={colors} onChange={onDye} onCustom={onCustom} big tone="yellow" names={typeof ASSISTANT_MASMON_DYE_PARTS !== 'undefined' && ASSISTANT_MASMON_DYE_PARTS[species] ? ASSISTANT_MASMON_DYE_PARTS[species].map((x) => x[0]) : null}/> : <div className="msx-note">染色はこの端末では使えません</div>}
+      <div className="v-card"><MsxDyeRow species={species} colors={colors} onOpen={() => setDyeOpen(true)}/></div>
       </div>
-      </div>
+      {dyeOpen ? <MsxDyeSheet species={species} name={nick || msxMonName(species)} colors={colors} onClose={() => setDyeOpen(false)} onSave={(c) => { setColors(c); setDyeOpen(false); }}/> : null}
     </>);
     go = '次へ ▶';
   } else {
