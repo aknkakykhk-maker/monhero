@@ -67,7 +67,9 @@ const MUST = [
     rows.push({ q, picked });
   }
   const xmasPicked = rows.filter(r => r.picked.includes('basics/xmas-event')).length;
-  check('10問のうち、クリスマスイベントのヘルプ項目が選ばれるのが6問以上(表は毎回渡るので、選ばれなくても答えられる)', xmasPicked >= 6, `${xmasPicked}/10`);
+  // イベントが終わると、ヘルプの項目はまとめから外れる(help.js の unreleasedFlag:'xmasEnded')。終わった後は、開催中の書き方の項目が1つも選ばれないことを見る
+  if (Date.now() < Date.parse('2026-12-31T04:00:00+09:00')) check('10問のうち、クリスマスイベントのヘルプ項目が選ばれるのが6問以上(表は毎回渡るので、選ばれなくても答えられる)', xmasPicked >= 6, `${xmasPicked}/10`);
+  else check('イベントが終わった後は、開催中のヘルプ項目を渡さない(期間と倍率の表だけで答える)', xmasPicked === 0, `${xmasPicked}/10`);
   if (process.argv.includes('--record')) {
     const table = (sec.match(/^・.*$/gm) || []).join('\n');
     const md = [

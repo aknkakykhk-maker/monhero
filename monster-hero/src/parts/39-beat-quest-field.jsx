@@ -99,7 +99,8 @@ const BEAT_QUEST_FIELD_CSS = `
 .bqp-pred small i{font-style:normal}
 .bqp-pred b{flex:0 0 100%;order:2;font:900 min(var(--pf),calc(78cqw/var(--n)))/1 'Arial Black','Noto Sans JP',sans-serif;letter-spacing:-.02em;color:#ffe25c;-webkit-text-stroke:5px #3a1a0c;paint-order:stroke;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bqp-pred.heal b{color:#b9ffb0}
-.bqp-pred.help b{font-size:min(20px,calc(96cqw/var(--n)))!important;line-height:1.2;white-space:normal;word-break:auto-phrase;text-wrap:balance;-webkit-text-stroke-width:4px} /* 効果の文は数字より長いので、2行までで収まる大きさにする */
+.bqp-pred.help b{font-size:min(20px,calc(96cqw/var(--n)))!important;line-height:1.2;white-space:normal;text-wrap:balance;-webkit-text-stroke-width:4px}
+.bqp-pred.help b span{display:inline-block;white-space:nowrap}.bqp-pred.help b .sp:not(:last-child){margin-right:.3em} /* 効果の文は数字より長いので、2行までで収まる大きさにする */
 .bqp-pred .x{display:contents}
 .bqp-pred small.cr{order:3}.bqp-pred small.cr strong{margin-left:4px;font-size:15px;color:#ffe25c;font-variant-numeric:tabular-nums}
 .bqp-pred:has(em) small:not(.cr){display:none} /* 「撃破」の札が出る時は見出しを出さず、敵の体に掛けない */
