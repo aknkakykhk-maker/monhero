@@ -90,6 +90,76 @@ ok('強化中・古い結果・別の武器には結果を出さない。実際�
   const r={...ws,forge:{uid:'b',n:2,result:'fail'}};assert.equal(C.wsStep(r,f,step),null);
   seen.add('[data-beat-quest-farm-result="fail"]');assert.equal(C.wsStep({...r,forge:{...r.forge,n:1}},f,step),null);assert.equal(C.wsStep({...r,forge:{...r.forge,uid:'a'}},f,step),null);
   for(const mark of ['.bql-fig img.work','[data-beat-quest-force-band]']){seen.add(mark);assert.equal(C.wsStep(r,f,step),null);seen.delete(mark);}
-  assert.equal(C.wsStep(r,f,step)[2],'失敗しました。||かけらだけ減ります。');
+  assert.equal(C.wsStep(r,f,step)[2],'失敗しました。||かけらだけ減りました。');
   assert.equal(C.wsStep(r,{...f,showCost:true},step)[2],'かけら 24 → 12');seen.add('[data-beat-quest-farm-result="ok"]');assert.equal(C.wsStep({...r,forge:{...r.forge,result:'ok'}},f,step)[2],'攻撃 ＋20% → ＋25%||かけら 24 → 12');
 });
+
+// 第4便: クリアした話と今週の相手。途中の保存は見て確かめるだけで、開始や精算を代わりに呼ばない。
+let week='2026-12-28', full=true, raw=null, bestRaw=null;
+const story4={cleared:[1,2,3,10,11,999]}, st4={...ws,storyOk:true,entryRead:'ready',starter:{},best:{week,plays:0,wins:0,best:0},lap:true};
+let mainSt=st4, marked=[];
+Object.assign(C,{
+  beatQuestStoryAt:n=>n<12?{ch:{chapter:n===11?2:1}}:null,beatQuestStoryBossOf:n=>n<12?{name:'実在ボス'}:null,
+  beatQuestTrialForm:()=>!full,beatQuestWeekKey:()=>week,beatQuestTurnWeeklyBoss:w=>({id:'boss-'+w,songId:'song-'+w}),
+  beatQuestSongOf:b=>({displayName:b.songId}),beatQuestNormalizeBest:(v,w)=>v?.week===w?v:{week:w,plays:0,wins:0,best:0},
+  BEAT_QUEST_RESUME_KEY:'resume',BEAT_QUEST_BEST_KEY:'best',BEAT_QUEST_STORY_KEY:'story',BEAT_QUEST_SLOT:1,beatQuestSlotStale:()=>false,beatQuestStoryNormalize:x=>x,beatQuestStoredRaw:async k=>{if(raw==='bad')throw Error('読めない');return JSON.stringify(k==='story'?story4:k==='best'?bestRaw:raw);},
+  beatQuestResumeNormalize:r=>r.v===1&&r.at==='done'&&Number.isInteger(r.no)?r:null,
+  BEAT_QUEST_STORE:{get:()=>mainSt},beatQuestStoryLoad:async()=>story4,
+  BQ_PRACTICE:{},beatQuestTutorialMark:async mark=>marked.push(mark)
+});
+vm.runInContext('globalThis.trip=beatQuestPracticeTripPlan;globalThis.resumeOK=beatQuestPracticeTripResume;globalThis.tripStart=beatQuestPracticeTripMayStart;globalThis.tripOutcome=beatQuestPracticeTripOutcome;globalThis.tripView=beatQuestPracticeTripActionView;globalThis.tripStep=beatQuestPracticeTripStep;',C);
+ok('再戦は開いているクリア話のみ。未クリア、壊れた記録、準備前、戦い中、途中記録ありでは案内しない',()=>{
+  assert.equal(C.trip(st4,story4,'lap',true).no,11);
+  assert.equal(C.trip(st4,story4,'lap',true,2).no,2);
+  assert.equal(C.trip(st4,story4,'lap',true,4),null);
+  assert.equal(C.trip(st4,story4,'lap',true,999),null);
+  for(const x of [{...st4,storyOk:false},{...st4,entryRead:'reading'},{...st4,starter:null},{...st4,farmOk:false},{...st4,armOk:false},{...st4,battle:{}},{...st4,lap:false}])assert.equal(C.trip(x,story4,'lap',true),null);
+  assert.equal(C.trip(st4,story4,'lap',false),null);
+});
+ok('週替わりの未解放・体験版・今週済みは出さない。週をまたぐと今週の敵だけを見る',()=>{
+  assert.equal(C.trip(st4,{cleared:[1,2,3]},'weekly',true),null);
+  full=false;assert.equal(C.trip(st4,story4,'weekly',true),null);full=true;
+  for(const b of [{plays:1},{wins:1},{best:100}])assert.equal(C.trip({...st4,best:{...st4.best,...b}},story4,'weekly',true),null);
+  assert.equal(C.trip(st4,story4,'weekly',true).boss,'boss-2026-12-28');
+  week='2027-01-04';assert.equal(C.trip({...st4,best:{...st4.best,plays:1}},story4,'weekly',true).boss,'boss-2027-01-04'); week='2026-12-28';
+});
+ok('再戦と週替わりの最終段は本物の開始ボタンを指すだけ。表示する敵・曲・報酬は実際の画面から',()=>{
+  const step=(...a)=>a, q={};
+  C.document={querySelector:s=>q[s]||null};
+  const lap='[data-beat-quest-lap="2"]', f={kind:'lap',stage:'open',p:{no:2}};
+  q[lap]={};q[lap+' .sc .nm b']={textContent:'本物の相手'};q[lap+' .rt .dr .d']={textContent:'本物の戦利品'};
+  assert.equal(C.tripStep(f,step)[2],'本物の相手と|もう一度戦えます。');
+  f.stage='lap-rewards';assert.equal(C.tripStep(f,step)[2],'本物の戦利品などが|手に入ります。');
+  f.stage='lap-start';assert.deepEqual(C.tripStep(f,step),['lap-start',lap+' [data-beat-quest-lap-go]:not(:disabled)','戦いたい時に|始めよう。','done']);
+  const p=C.trip(st4,story4,'weekly',true), w='[data-beat-quest-boss][data-bq-practice-week="'+week+'"][data-bq-practice-boss-id="'+p.boss+'"]';
+  const fw={kind:'weekly',stage:'open',p};q[w]={};q[w+' [data-bq-practice-boss-name]']={textContent:'今の敵'};q[w+' [data-bq-practice-boss-song]']={textContent:'今の曲'};
+  q[w+' [data-bq-practice-boss-day]']={textContent:'あと3日'};q[w+' [data-beat-quest-boss-gain] small']={textContent:'今の報酬'};
+  assert.equal(C.tripStep(fw,step)[2],'今の敵||曲：今の曲');fw.stage='weekly-rewards';assert.equal(C.tripStep(fw,step)[2],'あと3日||倒すと：今の報酬');
+  fw.stage='weekly-start';assert.deepEqual(C.tripStep(fw,step),['weekly-start','[data-beat-quest-start]:not(:disabled)','準備ができたら|戦おう。','done']);
+  delete q[w]; // 古い週の画面からは何も指さない
+  assert.equal(C.tripStep(fw,step),null);
+});
+(async()=>{
+  const before=JSON.stringify([story4,st4]);
+  assert.equal(await C.resumeOK(story4),true);
+  for(const r of ['bad',{v:1,at:'run',no:2},{v:1,at:'pick'},{v:1,at:'done',no:4},{v:1,at:'done',no:2,drop:['待ち']}]){raw=r;assert.equal(await C.resumeOK(story4),false);}
+  raw={v:1,at:'done',no:2};assert.equal(await C.resumeOK(story4),true);
+  raw=null;
+  const act=(kind,plan)=>{C.BQ_PRACTICE.tripAction={kind,...plan,slot:1};};
+  act('lap',{no:2});let gate=await C.tripStart('lap',2);assert.equal(gate.ok,true);
+  assert.equal((await C.tripStart('lap',2)).ok,false); // 開始の保存が終わるまで二度押し不可
+  assert.deepEqual(marked,[]);C.tripOutcome(gate,false);
+  assert.ok(C.BQ_PRACTICE.tripAction);gate=await C.tripStart('lap',2);C.tripOutcome(gate,true);assert.equal(C.BQ_PRACTICE.tripAction,null);
+  act('lap',{no:2});raw={v:1,at:'run',no:4};assert.equal((await C.tripStart('lap',2)).ok,false);
+  assert.equal((await C.tripStart('lap',2)).ok,false); // 2回目でも進めず、途中の記録を入れ替えない
+  assert.ok(C.BQ_PRACTICE.tripAction);raw=null;gate=await C.tripStart('lap',2);assert.equal(gate.ok,true);C.tripOutcome(gate,false);
+  act('weekly',C.trip(st4,story4,'weekly',true));week='2027-01-04';assert.equal((await C.tripStart('weekly')).ok,false);
+  assert.equal((await C.tripStart('weekly')).ok,false);assert.ok(C.BQ_PRACTICE.tripAction); // 古い週の案内を連打しても始めない
+  C.document={querySelector:()=>null};C.tripView();C.tripView();C.tripView();assert.equal(C.BQ_PRACTICE.tripAction,null);
+  act('weekly',C.trip(st4,story4,'weekly',true));mainSt={...st4,best:{week,plays:1}};assert.equal((await C.tripStart('weekly')).ok,false);
+  mainSt=st4;bestRaw={week,plays:1};assert.equal((await C.tripStart('weekly')).ok,false);assert.equal((await C.tripStart('weekly')).ok,false);bestRaw=null;
+  C.BEAT_QUEST_SLOT=2;assert.equal((await C.tripStart('weekly')).ok,false);C.BEAT_QUEST_SLOT=1;
+  gate=await C.tripStart('weekly');assert.equal(gate.ok,true);assert.deepEqual(marked,['did-lap']);C.tripOutcome(gate,true);
+  assert.deepEqual(marked,['did-lap','did-weekly']);assert.equal(JSON.stringify([story4,st4]),before);
+  console.log('OK: 開始ボタンを押した直後にも途中記録と新しい週を読む。通常の戦いの開始処理・点や回数・保存には触れない');
+})().catch(e=>{console.error(e);process.exitCode=1;});

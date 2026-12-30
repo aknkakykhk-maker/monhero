@@ -18,6 +18,7 @@ const BEAT_QUEST_HOWTO = Object.freeze([
     { id: 'crit', name: 'クリティカル', pic: 'crit', t: () => `MARVELOUS が|${BEAT_QUEST_CRIT.from}%以上で|出る事があり、|${BEAT_QUEST_CRIT.sure}%以上なら|必ず出ます。||全部 MARVELOUS なら、|スーパークリティカルです` },
     { id: 'guts', name: 'ガッツ', pic: 'guts', t: () => `技を出すと|減ります。|1ラウンドごとに|${BEAT_QUEST_GUTS_REGEN}戻ります。||「ガッツをためる」と、|さらに${BEAT_QUEST_GUTS_REST}|戻ります` },
     { id: 'el', name: '属性', pic: 'el', t: () => `得意な相手には|${BEAT_QUEST_EL_MUL.good}倍、||苦手な相手には|${BEAT_QUEST_EL_MUL.bad}倍の|ダメージに|なります` },
+    { id: 'weekly', name: '週替わり', pic: 'party', t: () => '今週の相手は|全員同じです。||与えたダメージで|順位が付きます' },
   ]],
   ['技', [
     { id: 'ex', name: 'EX と合体技', pic: 'ex', t: () => 'ゲージが満タンで、|大技を撃てます。|撃った番も、|技を使えます。||2体か3体で|一緒に撃つと、|合体技になる|組み合わせが|あります' },
@@ -68,8 +69,8 @@ const BeatQuestHowtoWindow = ({ onClose }) => {
   React.useEffect(() => { let alive = true; void beatQuestGuideLoad().then((v) => { if (alive) setOff(!!(v && v.stop)); }); return () => { alive = false; }; }, []);
   const [tab, setTab] = React.useState(0), [id, setId] = React.useState(BEAT_QUEST_HOWTO[0][1][0].id);
   const [practice, setPractice] = React.useState(null), [practiceHint,setPracticeHint] = React.useState('');
-  React.useEffect(() => { let live=true; void beatQuestStoryLoad().then(story=>{ if(!live)return; const s=BEAT_QUEST_STORE.get(), here=beatQuestPracticePage()&&!s.battle;setPractice({weapon:!!here&&!!beatQuestPracticeWorkshopPlans(s,story,'weapon').length,upgrade:!!here&&!!beatQuestPracticeWorkshopPlans(s,story,'upgrade').length,gear:!!here&&!!beatQuestPracticeGear(s,story),train:!!here&&beatQuestPracticeTrain(s,story),share:!!here&&!!beatQuestPracticeStatusPlans(s,story,'share').length,tech:!!here&&!!beatQuestPracticeStatusPlans(s,story,'tech').length});});return()=>{live=false;}; },[]);
-  const kind = id==='arm' ? 'weapon' : id==='forge' ? 'upgrade' : id==='loot' ? 'gear' : id==='train' ? 'train' : id==='exp' ? 'share' : id==='techs' ? 'tech' : '';
+  React.useEffect(() => { let live=true; void beatQuestStoryLoad().then(async story=>{ const [clear,weekClear]=await Promise.all([beatQuestPracticeTripResume(story),beatQuestPracticeTripWeeklyClear(beatQuestWeekKey())]); if(!live)return; const s=BEAT_QUEST_STORE.get(), here=beatQuestPracticePage()&&!s.battle;setPractice({lap:!!here&&!!beatQuestPracticeTripPlan(s,story,'lap',clear),weekly:!!here&&!!beatQuestPracticeTripPlan(s,story,'weekly',clear&&weekClear),weapon:!!here&&!!beatQuestPracticeWorkshopPlans(s,story,'weapon').length,upgrade:!!here&&!!beatQuestPracticeWorkshopPlans(s,story,'upgrade').length,gear:!!here&&!!beatQuestPracticeGear(s,story),train:!!here&&beatQuestPracticeTrain(s,story),share:!!here&&!!beatQuestPracticeStatusPlans(s,story,'share').length,tech:!!here&&!!beatQuestPracticeStatusPlans(s,story,'tech').length});});return()=>{live=false;}; },[]);
+  const kind = id==='arm' ? 'weapon' : id==='forge' ? 'upgrade' : id==='loot' ? 'gear' : id==='train' ? 'train' : id==='exp' ? 'share' : id==='techs' ? 'tech' : id==='lap'||id==='weekly' ? id : '';
   const list = BEAT_QUEST_HOWTO[tab][1], x = list.find((v) => v.id === id) || list[0];
   return (
     <ModalSheet title="遊び方" onClose={onClose} footer={off ? <>
@@ -108,7 +109,7 @@ const BEAT_QUEST_HOWTO_CSS = `
 .bqhow{display:grid;grid-template-rows:auto auto 1fr;gap:8px;height:min(500px,calc(100cqh - 148px));min-height:0;color:var(--bqs-ink)}
 .bqhow button{min-width:0;min-height:44px;padding:0 2px;border:1px solid transparent;border-radius:0;border-image:var(--bqs-wood) 24 fill/9px stretch;color:#fff1d0;font-size:13px;font-weight:900;line-height:1.2;white-space:nowrap}
 .bqhow .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.bqhow .tabs button{font-size:16px}
-.bqhow .names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-content:start}.bqhow .names button{min-height:44px}
+.bqhow .names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-content:start}.bqhow .names button{min-height:44px}.bqhow .names:has([data-beat-quest-howto-item="weekly"]){grid-template-columns:repeat(4,minmax(0,1fr))}.bqhow .names:has([data-beat-quest-howto-item="weekly"]) button{font-size:clamp(10px,3vw,12px)}
 .bqhow .tabs button[aria-selected="true"],.bqhow .names button[aria-pressed="true"]{border-image:var(--bqs-green) 32 fill/12px stretch;color:#ffe25c}
 .bqhow .page{display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:0;overflow-y:auto}
 .bqhow .pw{position:relative;display:flex;flex-direction:column;flex:0 1 auto;min-height:0}.bqhow .pw .pic{padding-right:124px}.bqhow .pw .pic b{white-space:nowrap}.bqhow .pw .try{position:absolute;right:10px;top:50%;translate:0 -50%;width:108px;min-height:48px}.bqhow .pw button.try{font-size:16px;border-image:var(--bqs-green) 32 fill/12px stretch;color:#ffe25c}.bqhow .pw small.try{display:grid;place-content:center;text-align:center;font-size:12px;font-weight:800;color:#fff1d0}

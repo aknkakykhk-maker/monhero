@@ -146,7 +146,7 @@ const beatQuestTutorialIds = () => {
   const more = ['BEAT_QUEST_PLAY_GATE_STEPS', 'BEAT_QUEST_NOTE_STEPS'].map((n) => src.split(`const ${n} = Object.freeze([`)[1] || '').map((x) => x.split('\n]);')[0]).join('\n'); // 演奏の頭の説明と、初めて来る音符の見本
   const ids = [...`${block}\n${more}`.matchAll(/\{ id: '([a-z0-9-]+)'/g)].map((m) => m[1]);
   if (ids.length < 10) throw new Error('ビートクエストの案内の段の表(BEAT_QUEST_TUTORIAL_STEPS)が読めない。置き場所が変わったら、ここの読み先も直す');
-  return [...ids, 'later-gear', 'later-train', 'later-share', 'later-tech', 'later-weapon', 'later-upgrade']; // 「やってみる」の案内(装備・修行)も、見た事にする
+  return [...ids, 'later-gear', 'later-train', 'later-share', 'later-tech', 'later-weapon', 'later-upgrade', 'later-lap', 'later-weekly']; // 「やってみる」の案内(装備・修行)も、見た事にする
 };
 // 案内を全部見た事にする: ページの始めに1回だけ置く(検査の種の後に addInitScript で足す)。種の中に段の名前を書き写すと、段が増えた時に案内が出て、最初の1回の押しが「次へ」に使われる
 // 題の画面(続きがある人にも、起動ごとに1回)も出さない。題の画面を見る検査は、この後で window.__mhBeatQuestSkipOpening = false にする
