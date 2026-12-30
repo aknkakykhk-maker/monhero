@@ -60,7 +60,7 @@ H :is(button.mm-fav,button.mm-ed) *{color:inherit!important}
 .msx.kit.land[data-msx-wood] .v-ft .mhg-plate{min-height:46px!important}
 H .v-ft>.mhg-plate:not(.thin):not(.msx-go-plate):enabled{border:13px solid!important;border-image:var(--k-go) 48 fill/16px stretch!important;color:#fff;-webkit-text-stroke:4px #7a2506;paint-order:stroke fill;text-shadow:0 2px 0 #5b1a03}
 .msx.kit.land[data-msx-wood] .v-body .v-ft{position:sticky;bottom:0}
-H .msx-ft3>.go{font-size:16.5px!important;letter-spacing:-.05em;padding:0 2px;white-space:nowrap}H .mcd .mcd-nmt{transform-origin:0 50%}
+H .msx-ft3>.go{font-size:16.5px!important;letter-spacing:-.05em;padding:0 2px;white-space:nowrap}
 H .ap-tile .ic[data-ki]::before{width:32px;height:32px;margin:-2px 0}H .ap-big .ic[data-ki]::before{width:46px;height:46px;margin:0}H .v-aidfeat .ic[data-ki]::before{width:38px;height:38px;margin:0}
 H .mm-card.mm-card{--pt-pic:#e3cb9a}
 /* 入口の部屋(モンサクルーム)。N = 部屋の根。下の共通メニュー・場面の絵・題字には触らない */
