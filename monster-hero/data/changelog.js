@@ -40,6 +40,15 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: '2026-12-30 11:26', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title: 'ビートクエストで、技のあとにライフとガッツの動きが見えます',
+    items: [
+      'ラウンドが終わると戻るガッツを、25から5に変更しました。「ガッツをためる」で戻る量は変わりません。',
+      '回復技やEX、合体技のあと、ライフとガッツがいくつ増えたか、技にガッツをいくつ使ったかが分かります。満タンに近いときは、実際に戻った分だけ出ます。',
+      '敵の番に回復や支援の技を使うと、味方の技が先に出てから敵が攻撃します。「何もしない」を選んだときも、回復してから敵の攻撃が始まります。',
+    ],
+  },
+  {
     date: '2026-12-30 09:08', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title: 'ビートクエストの物語で、ボスのライフを調整しました',
     items: [
