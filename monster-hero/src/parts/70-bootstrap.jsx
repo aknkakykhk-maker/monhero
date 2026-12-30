@@ -3741,7 +3741,7 @@ const createAnimationStyle = () => {
       /* 相棒を選んだ光の見せ場は中央のまま、跳ねる時の余白18pxを実測の説明帯・台詞板の間に確保する。 */
       [data-event-story][data-bq-story-fit] [data-bq-stand="1"][data-joy] > .mon {
         left:calc(50% - min(13vw,92px)) !important;right:auto !important;bottom:var(--bq-fit-art-bottom) !important;
-        width:min(26vw,184px) !important;height:max(0px,calc(var(--mh-vh,100vh) - var(--bq-fit-art-bottom) - var(--bq-fit-top) - 18px)) !important;
+        width:min(26vw,184px) !important;height:max(0px,calc(var(--mh-vh) - var(--bq-fit-art-bottom) - var(--bq-fit-top) - 18px)) !important;
       }
       [data-event-story][data-bq-story-fit] [data-bq-stand] > span.now {transform:none;}
     }
