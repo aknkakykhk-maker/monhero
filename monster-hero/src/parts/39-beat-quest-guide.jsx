@@ -556,13 +556,15 @@ const beatQuestPracticeStatusPlans = (s, story, kind) => {
   if (!equip.arms || !s.armOk) return [];
   return members.flatMap((m,i)=>{
     const key=beatQuestMemberKey(m), set=beatQuestArmTechSet(party,equip,i);
-    if (!set.room || !set.rest.length || set.own.length!==set.room) return [];
-    // 本番の「入れ替える」が1回で本当に入れ替える組だけ。武器由来の技には触らない。
-    for (const incoming of set.rest) {
-      const picked=beatQuestArmTechPick(set,party.techs?.[key],incoming.id); if(!picked) continue;
+    // free … 武器の技も外して4つを選べる形。その時は、付ける技が最後の番と入れ替わる(画面の「入れ替える」と同じ決まりで計算する)
+    const free=set.list.some(t=>t.armRole); // armRole … 4つから自由に選べる武器の技の印
+    if (!set.rest.length || (free ? set.list.length<BEAT_QUEST_TECH_MAX : !set.room || set.own.length!==set.room)) return [];
+    // 本番の「入れ替える」が1回で本当に入れ替える組だけ。威力の高い物から見て、わざわざ弱い技をすすめない。
+    for (const incoming of [...set.rest].sort((a,b)=>(b.power||0)-(a.power||0))) {
+      const picked=beatQuestArmTechPick(set,party.techs?.[key],incoming.id,free); if(!picked) continue;
       const after=beatQuestArmTechSet({...party,techs:{...party.techs,[key]:picked}},equip,i);
-      const out=set.own.filter(t=>!after.list.some(x=>x.id===t.id));
-      if(out.length===1 && after.list.length===set.list.length && after.own.some(t=>t.id===incoming.id))
+      const out=set.list.filter(t=>!after.list.some(x=>x.id===t.id));
+      if(out.length===1 && (free || out[0].from!=='arm') && after.list.length===set.list.length && after.list.some(t=>t.id===incoming.id))
         return [{key,name:m.name||beatQuestMonName(m.sp),out:out[0].id,into:incoming.id}];
     }
     return [];
@@ -593,7 +595,9 @@ const beatQuestPracticeStatusStep = (s,f,step) => {
     const level=beatQuestLevelOf(me.exp,me.aw).lv;
     if(level>p.lv) return d('result',back(share),p.name+'||Lv.'+p.lv+' → '+level,'status-return');
     const commit='[data-beat-quest-share-go]:enabled', confirm='[data-beat-quest-share-yes]:enabled';
-    if(q('[data-beat-quest-share-sure]')) return d('confirm',confirm,'共有経験値 '+q(share).dataset.bqShareCost+' を使います。||振った分は戻せません。','wait');
+    // 「振る」を押した後は、保存と Lv アップの場面が終わるまで案内を出さない(暗転に枠が残る)。窓が閉じて Lv が変わらない時だけ戻る
+    if(f.stage==='paid'){ if(q('[data-beat-quest-share-sure]') || Date.now()-f.paidAt<2500) return null; f.stage='spend'; }
+    if(q('[data-beat-quest-share-sure]')) return d('confirm',confirm,'共有経験値 '+q(share).dataset.bqShareCost+' を使います。||振った分は戻せません。','paid');
     // Lv+1 はもともと選ばれている。次も選べる時だけ「＋」を教え、加算を強制しない。
     if(f.stage==='amount' && q('[data-beat-quest-share-up]:enabled')) return d('amount','[data-beat-quest-share-up]:enabled','＋で Lv を選べます。||このままなら「次へ」。','spend',true);
     return d('spend',commit,'使う共有経験値は '+q(share).dataset.bqShareCost+'。||よければ確認へ。','confirm');
@@ -601,7 +605,7 @@ const beatQuestPracticeStatusStep = (s,f,step) => {
   if(f.stage==='place') return d('place',status+' [data-beat-quest-status-tech]','戦いで使う技の|付け替えを開こう。','out');
   if(f.stage==='close') return d('return','[data-bq-adventure-sheet="tech"] .mh-msheet-ft button','並びを確かめたら、|閉じよう。','status-return');
   if(!q(tech)) return null;
-  const row=id=>tech+' '+attr('data-beat-quest-tech-row',id)+'[data-tech-from="own"]';
+  const row=id=>tech+' '+attr('data-beat-quest-tech-row',id);
   const info=id=>tech+' '+attr('data-beat-quest-tech-info',id);
   const from=q(row(p.out)), into=q(row(p.into));
   if(!from || !into) return null;
@@ -609,7 +613,7 @@ const beatQuestPracticeStatusStep = (s,f,step) => {
   if(into.dataset.used==='1' && from.dataset.used==='0'){
     f.stage='lineup';
     // 並びは番号入りの本物の一覧を指す。長い名前を何個も吹き出しに詰めない。
-    return d('result',tech+' .bqts-l > .cnt:first-child','次の戦いの|技の順番です。','close',true);
+    return d('result',tech+' .bqts-l > .cnt:first-child','次の戦いの|技の順番です。||同じ手順で|元に戻せます。','close',true);
   }
   if(f.stage==='out') {
     if(from.getAttribute('aria-pressed')==='true') f.stage='into';
@@ -767,7 +771,7 @@ const BeatQuestPracticeCoach = () => {
         if(step.move==='done') end(true);
         else if(step.move==='applied'){f.before=beatQuestPracticeNum(BEAT_QUEST_STORE.get(),f.p.key);}
         else if(step.move==='fight'){const m=beatQuestFieldParty(s.party,s.starter).members[0];if(!m){end();return;}Object.assign(f,{stage:'fight',at:Date.now(),member:beatQuestMemberKey(m),exp:m.exp,lv:beatQuestLevelOf(m.exp,m.aw).lv});}
-        else f.stage=step.move;
+        else {f.stage=step.move;if(step.move==='paid')f.paidAt=Date.now();}
         hide(); queueMicrotask(tick);
       };
       view.current={el:r.el,move,read:step.read}; BQ_PRACTICE.active=true;
@@ -805,6 +809,7 @@ const BeatQuestPracticeCoach = () => {
 };
 
 const BEAT_QUEST_COACH_CSS = `
+@media (orientation:landscape){[data-bq-practice-step="share-confirm"] .mhbq-coach-arrow{display:none}}/* 横は窓の文に矢印が重なるので、光る枠だけ */
 .mhbq-practice-later{align-self:flex-end;min-height:44px;min-width:54px;border:0;background:none;color:#ffe4a0;font:inherit;font-weight:800;text-decoration:underline;pointer-events:auto}.mhbq-coach-bubble.read:has(.mhbq-practice-later){flex-wrap:wrap}.mhbq-coach-bubble.read:has(.mhbq-practice-later)>b{flex:1 1 100%}
 .mhbq-coach-ring{position:fixed;border-radius:12px;border:3px solid #ffd23f;box-shadow:0 0 0 1.5px #3a1a0c}
 .mhbq-coach-ring::after{content:"";position:absolute;inset:-3px;border-radius:12px;box-shadow:0 0 0 3px #fff3b0,0 0 18px 6px #ffcf3a;animation:mhbqCoachPulse 1.2s ease-in-out infinite}
