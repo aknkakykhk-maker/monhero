@@ -1309,7 +1309,15 @@ const beatQuestStoryOpenNo = (p, no) => no === 1 || p.cleared.includes(no - 1);
 // お話の画面(60-app.jsx)へ渡す、回想の一覧に載せない台本(id: bq_ch1_ep<番号>_start / _end)。
 //   始まり = 題の札(第1話は届いたソフトから)+始まり+宝箱・宿屋・寄り道・仲間の話+ボスの前 / 終わり = 終わり(第10話は章末まで)
 //   replayId … 最後まで見たら回想を開く id(終わりだけ)。noEnding … 終わりの札を出さない(遊びの途中で流すので)
-const beatQuestLiveStoryOf = (id) => {
+const beatQuestLiveStoryOf = (id) => { const s = beatQuestLiveStoryRaw(id); return s && !/_prologue$/.test(s.id) ? { ...s, script: beatQuestTwoStep(s.script) } : s; }; // 第0章は、前からト書きと台詞を分けて出す別の形
+// ト書きと台詞が同じ行にある時は、2回に分けて出す(2026-12-31 社長「同時に更新されるから見る順番がわからなくなる」r1226-597): 先にト書きだけ、押すと台詞。
+//   音・場面の替わり・揺れはト書きの方だけ。立っている人と動きは台詞の方にも残す(two … 動きを初めからやり直さない印)
+const beatQuestTwoStep = (rows) => (Array.isArray(rows) ? rows : []).flatMap((l) => {
+  if (!l || l.band || l.big || !l.who || typeof l.t !== 'string' || !l.t || typeof l.fxText !== 'string' || !l.fxText) return [l];
+  const { who, e, t, lookHere, pickHere, ...first } = l, { fxText, bg, holdMs, bq0Se, bq0Motion, bq0Sfx, cut, shake, frame, frameLabel, ...say } = l;
+  return [{ ...first, band: true }, { ...say, two: true }];
+});
+const beatQuestLiveStoryRaw = (id) => {
   const m = /^bq_ch(\d+)_ep(\d+)_(start|end|end1|end2|read|pre|post|prologue|gift|mid|plaza|parcel)$/.exec(String(id || ''));
   if (m?.[3] === 'prologue' && (typeof beatQuestPrologueNo !== 'function' || !beatQuestPrologueNo(id))) return null;
   if (m?.[3] === 'parcel' && id !== 'bq_ch1_ep1_parcel') return null;

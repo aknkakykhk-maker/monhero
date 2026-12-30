@@ -22,7 +22,7 @@ const GROUPS = {
   board: [['武器を選ぶ', ['t:クエストへ', '[data-rhythm-hub-gear]', '[data-beat-quest-board-change]']]],
   lab2: [['合体技の一覧', ['js:BEAT_QUEST_STORE.update((s)=>({combo:{...s.combo,found:[beatQuestComboShown()[0].id]}}))', 't:クエストへ', '[data-rhythm-hub-status]', '[data-beat-quest-combo-open]']]],
   lab3: [['育てる', ['t:クエストへ', '[data-rhythm-hub-gear]', '[data-beat-quest-farm-open]']]],
-  coach: [['案内 地図', [`js:${guide("['lap']")}`], 0, undefined, '[data-beat-quest-coach]'], ['案内 戦利品', ['fresh:1', `js:${guide("['drops']")}`, `js:${put('win', `{${END},got:[],drop:['traveler_scarf','heal_flower','mu_horn'],dropTaken:''}`)}`], 0, undefined, '[data-beat-quest-coach]']],
+  coach: [['案内 地図', [`js:${guide("['ep3-techs']")}`], 0, undefined, '[data-beat-quest-coach]'], ['案内 戦利品', ['fresh:1', `js:${guide("['drops']")}`, `js:${put('win', `{${END},got:[],drop:['traveler_scarf','heal_flower','mu_horn'],dropTaken:''}`)}`], 0, undefined, '[data-beat-quest-coach]']],
   fight: [['戦い 味方の番', 'fresh:5'], ['戦い 効果の窓', '[data-bq-battle-effect]', 1], ['戦い 守る番', ['t:閉じる', 'js:beatQuestTurnRest()']], ['戦利品 3つ', `js:${put('win', "{drop:['kiki_ribbon_n','heal_flower','mu_horn'],dropTaken:''}")}`]],
   end: [['勝ち 選ぶ物3', ['fresh:1', `js:${put('win', `{${END},got:['bell_charm'],drop:['traveler_scarf','heal_flower','mu_horn'],dropTaken:''}`)}`]], ['勝ち 受け取った後', `js:${put('win', `{${END},got:['bell_charm','mu_horn'],drop:[],dropTaken:'mu_horn'}`)}`], ['負け', ['fresh:4', `js:${put('lose', `{${END},drop:[],dropTaken:''}`)}`]]],
   perk: [['アビリティ', 't:アビリティ']],

@@ -104,7 +104,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     const post = await page.evaluate(() => beatQuestLiveStoryOf('bq_ch1_ep1_post').script);
     check('③ 後半は相棒の名前で話す({pick} が残らない)', post.some((l) => /ウンディーネ/.test(`${l.t || ''}${l.fxText || ''}`)) && !post.some((l) => /\{(pick|j1|j2|rest)\}/.test(`${l.t || ''}${l.fxText || ''}`)));
     check('③ 後半の頭に背景と曲が付いている', !!(post[0] && post[0].bg && post[0].bgm), JSON.stringify({ bg: post[0] && post[0].bg, bgm: post[0] && post[0].bgm }));
-    const mid = await page.evaluate(() => beatQuestLiveStoryOf('bq_ch1_ep1_mid').script); // 噴水のふちの行は、1戦目の後の場面へ移った(2026-12-24)
+    const mid = await page.evaluate(() => beatQuestLiveStoryOf('bq_ch1_ep1_end').script); // 残った3体を見る行は、勝った後の場面へ移った(2026-12-31 r1226-602)
     check('③ 中庭に残った子は ライガー・スエゾー・モッチー', mid.some((l) => /ライガーとスエゾーとモッチー/.test(l.fxText || '')));
     await shot(page, '4-post');
     const saved1 = await page.evaluate(() => ({ st: JSON.parse(localStorage.getItem('mh_beat_quest_open_starter_v2') || 'null'), party: (JSON.parse(localStorage.getItem('mh_beat_quest_open_party_v2') || 'null') || { members: [] }).members.map((m) => m.sp) }));
@@ -173,7 +173,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     const b3 = await page.evaluate(() => ({ st: BEAT_QUEST_STORE.get().starter, members: BEAT_QUEST_STORE.get().battle.members.map((m) => m.sp) }));
     check('⑥ 第3話の戦いは2体(相棒・スエゾー)・キーに入った仲間が残る', b3.members.join(',') === 'Undine,Suezo' && b3.st.joined.join(',') === 'Suezo', JSON.stringify(b3));
     // 間の場面は、2戦目が宝箱の時とそうでない時で1行ずつ
-    const mids = await page.evaluate(() => { const f = BEAT_QUEST_STORE.get().battle.run.foes[1], was = f.kind, at = (k) => { f.kind = k; return beatQuestLiveStoryOf('bq_ch1_ep3_mid').script.map((l) => l.fxText); }; const r = [at('minion'), at('mimic')]; f.kind = was; return r; });
+    const mids = await page.evaluate(() => { const f = BEAT_QUEST_STORE.get().battle.run.foes[1], was = f.kind, at = (k) => { f.kind = k; return beatQuestLiveStoryOf('bq_ch1_ep3_mid').script.map((l) => l.fxText).filter(Boolean); /* 台詞は次の行に分かれて出る(r1226-597) */ }; const r = [at('minion'), at('mimic')]; f.kind = was; return r; });
     check('⑥ 間の場面は、2戦目の相手に合う1行だけ', mids.every((x) => x.length === 1) && !/宝箱/.test(mids[0][0]) && /宝箱/.test(mids[1][0]), JSON.stringify(mids));
     await page.evaluate(async () => { await beatQuestStoryMark('cleared', 3); await beatQuestTurnClose(); beatQuestStoryEnding(3, null); });
     check("⑥' 第3話の終わりで仲間になり、名前と色を聞く", await story('bq_ch1_ep3_end1') && await page.evaluate(() => beatQuestLiveStoryOf('bq_ch1_ep3_end1').script.some((l) => /スエゾーが仲間に加わった/.test(l.fxText || ''))));

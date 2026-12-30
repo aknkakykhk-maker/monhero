@@ -7,12 +7,17 @@ const beatQuestLifeRows = (b, last) => b.members.map((m, i) => {
   const to = at(last.h1, m.hp), from = foe ? beatQuestHpBefore(last, m, i, hurt) : at(last.h0, to), pre = foe && !(BEAT_QUEST_CHARGE_SEEN.key && BEAT_QUEST_CHARGE_SEEN.key === beatQuestSceneKey(b)) /* 回復は、戦いの画面で見せ終わっている */ ? at(last.p0, from) : from;
   return { i, m, max: Math.max(1, m.hpMax), pre, from, to, hurt, on: foe ? from > 0 && (last.target === 'all' || last.aim === i || hurt > 0) : to > from };
 });
+// 2体以上が受けた時・回復した時は、1体ずつの数字を帯の上に大きく出し、合計は「合計」と書いて小さく出す
+//   (2026-12-31 社長「全体攻撃をうけたときのダメージ表記がわかりにくい」: 大きい数字が合計で、1体ずつは帯の中の小さい字だけだった)
+const beatQuestHurtMany = (b, last) => (last.k === 'foe' || last.k === 'heal') && beatQuestLifeRows(b, last).filter((r) => r.on).length > 1;
 const BeatQuestLifePlates = ({ b, last }) => {
   const R = beatQuestLifeRows(b, last), on = R.filter((r) => r.on), rest = R.filter((r) => !r.on), pct = (v, r) => `${(v / r.max) * 100}%`;
+  const many = beatQuestHurtMany(b, last);
   const one = (r) => {
     const nm = r.m.name || beatQuestMonName(r.m.sp), ch = Array.from(String(nm)).length;
     return <div key={r.i} className={`pl${r.on ? ' on' : ''}${last.k === 'heal' ? ' up' : ''}`} data-beat-quest-life={r.i} role="img" aria-label={r.on ? `${nm} ライフ ${r.from} から ${r.to}` : `${nm} ライフ ${r.to}`}>
       <BeatQuestFace m={r.m} />
+      {many && r.on ? <em className="hd" aria-hidden="true">{last.k === 'heal' ? `+${r.to - r.from}` : r.hurt > 0 ? `−${r.hurt}` : '0'}</em> : null}
       <div className="bd">
         {r.on ? <p className="nm"><b style={{ '--n': ch }}>{nm}</b>{r.pre < r.from ? <em className="cure">+{r.from - r.pre}</em> : null}<em className="d">{last.k === 'heal' ? `+${r.to - r.from}` : r.hurt > 0 ? `−${r.hurt}` : '0'}</em></p> : null}
         <p className="v">{r.on ? <s><b>{r.from}</b>→</s> : null}<b className="now">{r.on ? r.pre : r.to}</b><small>/{r.m.hpMax}</small></p>
@@ -64,6 +69,8 @@ const BEAT_QUEST_LIFE_CSS = `
 .bqh .nm .d{color:#b3180c}.bqh .up .nm .d,.bqh .nm .cure{color:#146c2e}
 .bqh .done .nm .d,.bqh .cured:not(.done) .nm .cure{opacity:1;animation:bqhPop .26s ease-out}
 @keyframes bqhPop{0%{scale:1.9}60%{scale:.9}100%{scale:1}}
+.bqh .pl:has(.hd){position:relative}.bqh .pl .hd{position:absolute;left:0;right:0;bottom:calc(100% + 3px);text-align:center;font:900 min(10.5cqw,40px)/1 BqImpactDigits,'Arial Black',sans-serif;color:#ff8f74;-webkit-text-stroke:.16em #3a0f0c;paint-order:stroke fill;opacity:0;white-space:nowrap}
+.bqh .up .hd{color:#b9ffb0;-webkit-text-stroke-color:#0f3a1c}.bqh .done .hd{opacity:1;animation:bqhPop .26s ease-out}.bqh .pl:has(.hd) .nm .d{display:none}.bqh .pl:has(.hd):not(.cured) .nm:has(em){padding-inline-end:0}
 .bqh .v{display:flex;align-items:baseline;justify-content:flex-start;gap:2px;height:18px;line-height:18px;white-space:nowrap}
 .bqh .v .now{font-size:15px;font-weight:900}.bqh .v small{font-size:10px;font-weight:700;color:#58462d}
 .bqh .v s{display:none;text-decoration:none;font-size:11px;font-weight:800;color:#58462d}.bqh .v s b{margin-right:1px}
