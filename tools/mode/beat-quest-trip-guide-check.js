@@ -41,5 +41,7 @@ require('./lib/beat-quest-battle-page')(async ({ page, ev, wait, must, shot }) =
   // ③ 記録が元に戻ったら始まる
   await ev(({ key, old }) => { if (old === null) localStorage.removeItem(key); else localStorage.setItem(key, old); }, spoiled); await page.waitForTimeout(1300); await tapGo(1);
   let on = false; for (let i = 0; i < 60 && !on; i++) { on = await ev(() => !!BEAT_QUEST_STORE.get().battle); await page.waitForTimeout(150); }
-  must(on, '記録が元に戻れば、同じボタンで始まる'); await page.waitForTimeout(500); must(await ev((k) => beatQuestTutorialCache.seen.includes('did-' + k), K), '始まった後に、済んだ印が付く');
+  must(on, '記録が元に戻れば、同じボタンで始まる'); // 印は、戦いへの切り替えの場面が終わってから付く。遅い台でも待てるよう、付くまで見る(12秒まで)
+  let did = false; const t1 = Date.now(); while (!did && Date.now() - t1 < 12000) { did = await ev((k) => beatQuestTutorialCache.seen.includes('did-' + k), K); if (!did) await page.waitForTimeout(150); }
+  must(did, `始まった後に、済んだ印が付く ${Date.now() - t1}ms`);
 });
