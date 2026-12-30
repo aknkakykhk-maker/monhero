@@ -150,7 +150,7 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
   const candBtn = (c) => {
     const T = isArm ? techOf(c.x) : null, o = whose(c);
     return (
-    <button key={c.uid} type="button" className={`bqgb-c r${rarOf(c.x)}${c.no ? ' no' : ''}`} {...(isArm ? { 'data-beat-quest-arm-candidate': c.uid } : { 'data-beat-quest-story-candidate': c.x.base })} aria-pressed={!!sel && sel.uid === c.uid} onClick={() => { setBad(''); setCand(c.uid); }}>
+    <button key={c.uid} type="button" data-bq-practice-uid={c.uid} className={`bqgb-c r${rarOf(c.x)}${c.no ? ' no' : ''}`} {...(isArm ? { 'data-beat-quest-arm-candidate': c.uid } : { 'data-beat-quest-story-candidate': c.x.base })} aria-pressed={!!sel && sel.uid === c.uid} onClick={() => { setBad(''); setCand(c.uid); }}>
       <span className="ic">{art(c.x)}{rankOf(c.x)}</span>
       <span className="tx">{T ? <span className="tn"><b>{beatQuestNmCut(T.name)}</b><BeatQuestRoles list={T.roles} /><BeatQuestPower T={T} /></span> : null}<b className="say">{T ? beatQuestFxCut(T.say) : fxText(c.x)}</b><small>{nameOf(c.x)}{o ? <u className={c.on ? 'on' : ''}>{o}</u> : null}{isArm && beatQuestArmBest(m.sp, c.x) ? <u className="fav">得意</u> : null}</small></span>
       <span className="ds">{c.no ? <span className="ng">{c.no}</span> : c.on ? <span className="ng">今の装備</span> : <><span>総合力</span><BeatQuestDelta d={c.force.d} good={c.force.good} zero /></>}</span>

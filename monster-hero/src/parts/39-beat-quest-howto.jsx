@@ -67,6 +67,9 @@ const BeatQuestHowtoWindow = ({ onClose }) => {
   const [again, setAgain] = React.useState(false); // 「案内を始める」を押した。今の画面に教える物が無い事もあるので、いつ出るかを1文で返す
   React.useEffect(() => { let alive = true; void beatQuestGuideLoad().then((v) => { if (alive) setOff(!!(v && v.stop)); }); return () => { alive = false; }; }, []);
   const [tab, setTab] = React.useState(0), [id, setId] = React.useState(BEAT_QUEST_HOWTO[0][1][0].id);
+  const [practice, setPractice] = React.useState(null), [practiceHint,setPracticeHint] = React.useState('');
+  React.useEffect(() => { let live=true; void beatQuestStoryLoad().then(story=>{ if(!live)return; const s=BEAT_QUEST_STORE.get(), here=beatQuestPracticePage()&&!s.battle;setPractice({gear:!!here&&!!beatQuestPracticeGear(s,story),train:!!here&&beatQuestPracticeTrain(s,story)});});return()=>{live=false;}; },[]);
+  const kind = id==='loot' ? 'gear' : id==='train' ? 'train' : '';
   const list = BEAT_QUEST_HOWTO[tab][1], x = list.find((v) => v.id === id) || list[0];
   return (
     <ModalSheet title="遊び方" onClose={onClose} footer={off ? <>
@@ -77,7 +80,9 @@ const BeatQuestHowtoWindow = ({ onClose }) => {
       <div className="bqhow">
         <div className="tabs" role="tablist">{BEAT_QUEST_HOWTO.map(([name, items], i) => <button key={name} type="button" role="tab" aria-selected={i === tab} data-beat-quest-howto-tab={i} onClick={() => { setTab(i); setId(items[0].id); }}>{name}</button>)}</div>
         <div className="names">{list.map((v) => <button key={v.id} type="button" aria-pressed={v.id === x.id} data-beat-quest-howto-item={v.id} onClick={() => setId(v.id)}>{v.name}</button>)}</div>
-        <div className="page" key={x.id}><BeatQuestHowtoPic x={x} /><div className="tx">{beatQuestGuideWords(x.t())}</div></div>
+        <div className="page" key={x.id}><BeatQuestHowtoPic x={x} /><div className="tx">{beatQuestGuideWords(x.t())}
+          {kind && practice?.[kind] && !off ? <PlateButton data-bq-practice-try={kind} onClick={()=>{ if(beatQuestPracticeStart(kind)) onClose();else setPracticeHint('入口か地図から試せます。'); }}>やってみる</PlateButton> : null}
+          {practiceHint && kind ? <small role="status">{practiceHint}</small> : null}</div></div>
       </div>
     </ModalSheet>
   );
