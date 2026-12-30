@@ -139,7 +139,7 @@ for (const no of [14, 20, 11, 12]) {
 }
 
 // 選ぶ瞬間の状態を固定し、直前の被弾やガッツ回復が条件に混ざらないようにする。
-function situation(no, label, setup = () => {}) {
+function situation(no, label, setup = () => {}, used = 0) {
   const tally = [0, 0, 0];
   for (const i of range(0, 31)) {
     const b = boss(no, i), f = b.foe;
@@ -148,7 +148,7 @@ function situation(no, label, setup = () => {}) {
     f.port.last = null;
     b.members.forEach(m => { m.hp = m.hpMax; m.guts = 40; });
     setup(b, f);
-    Q.beatQuestPortPlan(b, b.run.seed, 0);
+    Q.beatQuestPortPlan(b, b.run.seed, used);
     tally[f.port.next]++;
   }
   console.log('case', no, label, tally.join('/'));
@@ -162,9 +162,59 @@ assert(situation(13, '敵49%', late)[2] > mast[2]);
 const net = situation(15, '全員40');
 assert(situation(15, '全員100', high)[2] > net[2]);
 assert(situation(15, '1体10', b => { b.members[0].guts = 10; })[0] > net[0]);
-assert.equal(situation(16, '寝ぼけ投げ直後', (b, f) => { f.port.acts = f.acts = 1; f.port.awake = 2; })[2], 32);
-const rope = situation(16, '寝起き後', (b, f) => { b.round = 5; f.port.awake = 1; });
+// 同じ種に対する境界を直接検査し、少数の実戦の偏りで抽選率を判定しない。
+const first16 = [0, 0, 0], weak16 = [0, 0, 0], afterThrow = [0, 0, 0];
+for (const i of range(0, 31)) {
+  const b = boss(16, i), f = b.foe;
+  first16[f.port.next]++;
+  assert.equal(f.port.next, boss(16, i).foe.port.next);
+  b.members[0].hp = 1;
+  Q.beatQuestPortPlan(b, b.run.seed);
+  weak16[f.port.next]++;
+  b.round = f.port.awake = 2;
+  f.port.acts = f.acts = 1;
+  for (const repeat of [false, true]) {
+    f.port.last = repeat ? 0 : null;
+    Q.beatQuestPortPlan(b, b.run.seed, 0);
+    const roll = Q.beatQuestRng(b.run.seed ^ 0x9e3779b1 ^ Math.imul(2, 0x6d2b79f5) ^ 16)();
+    assert.equal(f.port.next === 2, roll >= .35);
+    if (repeat) assert.notEqual(f.port.next, 0);
+    else afterThrow[f.port.next]++;
+  }
+}
+assert(first16[0] && first16[1] && first16[2] === 0);
+assert(weak16[0] > first16[0] && weak16[1] && weak16[2] === 0);
+assert(afterThrow.every(x => x > 0));
+console.log('case 16 初手・1体弱り・投げ直後（弱りあり）', first16, weak16, afterThrow);
+const wave = situation(16, '寝ぼけ投げ直後', (b, f) => { f.port.acts = f.acts = 1; f.port.awake = 2; });
+assert(wave.every(x => x > 0));
+const rope = situation(16, '寝起き後・うなり直後', (b, f) => { b.round = 5; f.port.awake = 1; }, 1);
 assert(rope[1] > rope[0] && rope[1] > rope[2]);
+assert(wave[2] > rope[2]);
+// 戦闘は増やさず、同じ状態でくじだけを引く。実際に初手が投げだった種も別に集計。
+{
+  const b = boss(16, 0), p = b.foe.port;
+  const all = [0, 0, 0], natural = [0, 0, 0];
+  b.members.forEach(m => { m.hp = m.hpMax; });
+  for (const i of range(0, 1023)) {
+    const seed = seedOf(i, 16);
+    p.acts = b.foe.acts = 0;
+    p.awake = 0;
+    Q.beatQuestPortPlan(b, seed);
+    const first = p.next;
+    assert(first === 0 || first === 1);
+    p.acts = b.foe.acts = 1;
+    p.awake = b.round = 2;
+    Q.beatQuestPortPlan(b, seed, 0);
+    all[p.next]++;
+    if (first === 0) natural[p.next]++;
+  }
+  for (const counts of [all, natural]) {
+    const n = counts.reduce((a, b) => a + b);
+    assert(counts[2] >= .60 * n && counts[2] <= .70 * n);
+  }
+  console.log('case 16 投げ後の抽選・うち初手も投げ', all, natural);
+}
 const shield = situation(17, '守りあり'), open = situation(17, '守り低下', (b, f) => { f.port.open = true; });
 assert(open[2] > shield[2] && open[1] < shield[1]);
 const flood = situation(18, '次が満ち潮'), ebb = situation(18, '次が引き潮', b => { b.round = 1; });

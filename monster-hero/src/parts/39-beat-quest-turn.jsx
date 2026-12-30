@@ -1994,8 +1994,16 @@ const beatQuestPortPlan = (st, seed, used = null) => {
     const full = alive.length && alive.every(m => m.guts >= 60);
     weights = [tired ? 98 : 24, 36, ready ? (full ? 105 : 15) : 0];
   } else if (p.no === 16) {
-    // 睡眠中は予告だけ保持。起床後の初手は投げ、次に大波を予告する。
-    weights = used === null ? [1, 0, 0] : p.acts === 1 && used === 0 ? [0, 0, 1] : [24, 70, ready ? 18 : 0];
+    // 起床の予告は投げとうなりの二択。投げを続けた後も大波は65%のまま。
+    const weak = alive.some(m => 2 * m.hp <= m.hpMax);
+    if (used === null) weights = weak ? [75, 25, 0] : [55, 45, 0];
+    else if (used === 0) {
+      const again = twice ? 0 : weak ? 20 : 10;
+      weights = [again, 35 - again, 65];
+    } else {
+      const waking = p.awake && st.round < p.awake + 2;
+      weights = [24, 70, ready ? (waking ? 50 : 18) : 0];
+    }
   } else if (p.no === 17) {
     weights = [25, p.open ? 18 : 76, ready ? (p.open ? 100 : 13) : 0];
   } else if (p.no === 18) {
