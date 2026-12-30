@@ -92,33 +92,24 @@ for (const no of range(11, 20)) {
     const boss = b.foe.kind === 'boss';
     const tech = acts => Q.beatQuestFoeTechNow({ ...b, foe: { ...b.foe, acts, port: { ...b.foe.port, acts } } });
     const first = tech(0), again = tech(b.foe.techs.length);
-    if ([11, 12, 14, 20].includes(no)) {
-      assert.equal(row.bossTaken, undefined);
-      assert.equal(row.bossHits, undefined);
-      assert.equal(row.roadHits, undefined);
-      if (boss && !lap) assert.equal(b.foe.tough, row.bossDef);
-      for (const n of range(0, 9)) {
-        const t = tech(n);
-        assert.equal(t.portSurge, undefined);
-        assert.equal(t.portMul, 1);
-        if (boss || n % b.foe.techs.length === 0) assert.deepEqual(t, first);
-      }
-    } else {
-      const hits = boss ? row.bossHits : row.roadHits;
-      assert.equal(hits.length, boss ? 4 : 2);
-      assert(hits.every(k => k > 0 && k < 1));
-      assert.equal(first.portSurge, lap ? 1 : hits[0]);
-      assert.equal(first.name, again.name);
-      assert.equal(again.portSurge, lap ? 1 : hits.at(-1));
-      assert.equal(tech(9).portSurge, lap ? 1 : hits.at(-1));
-      if (!lap && (!boss || row.wideStart)) assert.equal(first.target, 'all');
-      if (boss) {
-        assert.equal(tech(1).portSurge, lap ? 1 : hits[1]);
-        assert.equal(tech(2).portSurge, lap ? 1 : hits[2]);
-        if (no === 15) {
-          const notice = Q.beatQuestPortNotice({ ...b, foe: { ...b.foe, port: { ...b.foe.port, acts: 2 } } });
-          assert.equal(notice.name.includes(tech(2).name), !lap);
-          assert.equal(notice.hot, !lap);
+    assert.equal(row.bossTaken, undefined);
+    assert.equal(row.bossHits, undefined);
+    assert.equal(row.roadHits, undefined);
+    assert.equal(row.wideStart, undefined);
+    if (boss && !lap) assert.equal(b.foe.tough, row.bossDef);
+    assert.equal(first.name, again.name);
+    for (const n of range(0, 9)) {
+      const t = tech(n);
+      assert.equal(t.portSurge, undefined);
+      assert.equal(t.portMul, 1);
+      if (boss || n % b.foe.techs.length === 0) assert.deepEqual(t, first);
+      assert.equal(t.target, Q.beatQuestTechTarget(t));
+      if (boss && no === 15) {
+        for (const next of [0, 1, 2]) {
+          const probe = { ...b, foe: { ...b.foe, port: { ...b.foe.port, acts: n, next } } };
+          const notice = Q.beatQuestPortNotice(probe);
+          assert(notice.name.includes(Q.beatQuestFoeTechNow(probe).name));
+          assert.equal(notice.hot, next === 2);
         }
       }
     }

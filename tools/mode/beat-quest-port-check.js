@@ -62,8 +62,7 @@ for (const [i, names] of stages.entries()) {
   const no = 11 + i, boss = Q.beatQuestStoryBossOf(no), party = partyOf();
   const initial = start(no);
   assert.equal(initial.foe.hpMax, boss.hp, '物語の表にあるライフを港で上書きしない');
-  const planned = [11, 12, 14, 20].includes(no);
-  assert.equal(initial.foe.port.taken, planned ? undefined : boss.adventureTaken);
+  assert.equal(initial.foe.port.taken, undefined);
   assert.equal(start(no, { lap: true }).foe.port.taken, undefined);
   let b = long(initial);
   assert.equal(b.foe.port.no, no);
@@ -71,12 +70,12 @@ for (const [i, names] of stages.entries()) {
   for (let n = 0; n < 6; n++) {
     b = beforeFoe(b);
     const t = Q.beatQuestFoeTechNow(b);
-    if (planned) {
+    {
       assert.equal(t.rank, 1 + b.foe.port.next);
       assert.equal(t.chartId || t.id, b.foe.techs[t.rank - 1]);
-      assert.equal(t.target, no === 12 || t.rank === 2 || (no !== 11 && t.rank === 3) ? 'all' : 'one');
+      assert.equal(t.target, no === 12 || (t.rank === 2 && no !== 13) || (t.rank === 3 && [14, 15, 17, 18, 20].includes(no)) ? 'all' : 'one');
       assert.deepEqual(Q.beatQuestFoeTechNow(JSON.parse(JSON.stringify(b))), t);
-    } else assert.equal(t.rank, 1 + n % 3);
+    }
     assert.equal(t.name, names[t.rank]);
     assert.equal(t.best, t.rank === 3);
     if (no === 12) assert.equal(t.target, 'all', '灯台では毎回全員を防ぐ');
@@ -84,7 +83,7 @@ for (const [i, names] of stages.entries()) {
     if (no === 16 && t.rank === 1) assert(t.power > 30, '寝起きの一投が重い');
     if (no === 17 && t.rank === 2) assert(t.power > 40 && t.target === 'all', '弦の2手目は強い全体技');
     if (no === 20 && t.rank === 3) assert(t.power === 29 + 2 * (b.foe.port.breath - 2) && t.portMul === 1, 'ひと休みの前に大技');
-    if (planned || n < 3) {
+    {
       const chart = Q.beatQuestTechChart(t, boss.songId, b.tier, true, { ratio: 1, no, ch: 2 });
       assert(chart?.totalNotes > 0, '防ぐ譜面 ' + t.name);
     }
@@ -125,12 +124,12 @@ for (const [i, names] of stages.entries()) {
   assert.equal(raw.foe.hpMax, Math.round(full.foe.hpMax * .8));
   const atk = no >= 19 ? .5 : .6;
   for (const k of ['atk', 'pow', 'wise']) assert(Math.abs(raw.foe[k] - full.foe[k] * atk) <= 1);
-  assert.equal(Q.beatQuestFoeTechNow(trip).name, names[planned ? 1 + trip.foe.port.next : 1]);
+  assert.equal(Q.beatQuestFoeTechNow(trip).name, names[1 + trip.foe.port.next]);
   assert.equal(start(no).foe.hpMax, full.foe.hpMax);
 
   assert.equal(Q.beatQuestFoeTechNow(lap).name, names[0]);
   const replay = start(no, { boss: lap.run.foes.at(-1) });
-  assert.equal(Q.beatQuestFoeTechNow(replay).name, names[planned ? 1 + replay.foe.port.next : 1]);
+  assert.equal(Q.beatQuestFoeTechNow(replay).name, names[1 + replay.foe.port.next]);
 }
 assert.equal(start(10, { ch: 1 }).foe.port, undefined);
 assert.equal(start(21, { ch: 3 }).foe.port, undefined);
@@ -310,12 +309,15 @@ console.log('第17話の全64通り、ラウンド末の生存者、回復、支
 {
   const x = beforeFoe(foe(long(start(19))));
   x.members[0].guts = 0; x.members[2].techs = x.members[2].techs.slice(0, 1);
+  x.foe.port.next = 2;
   const ids = [...x.members[1].techs];
+  const m = x.members[1], usable = ids.map(id => Q.beatQuestTechById(m.sp, id, m)).filter(t => !t.help && Q.beatQuestTechCost(t) <= m.guts);
+  const strongest = usable.sort((a,b) => b.power - a.power)[0].id;
   x.queue = [{ who: 'foe', i: 0 }, { who: 'ally', i: 1 }];
   let b = act(x);
-  assert.equal(b.foe.port.seal.i, 1); assert.equal(b.foe.port.seal.id, ids[0]);
-  assert.deepEqual([...b.members[1].techs], ids.slice(1));
-  assert.equal(Q.beatQuestTurnApply(b, 1, ids[0]), b);
+  assert.equal(b.foe.port.seal.i, 1); assert.equal(b.foe.port.seal.id, strongest);
+  assert.deepEqual([...b.members[1].techs], ids.filter(id => id !== strongest));
+  assert.equal(Q.beatQuestTurnApply(b, 1, strongest), b);
   b = act(b);
   assert.equal(b.foe.port.seal, null);
   assert.deepEqual([...b.members[1].techs], ids);
@@ -350,7 +352,7 @@ for (const speed of [0, 55, 65, 100]) {
   const go = (s, hit) => {
     const who = new Set();
     while (s.foe.port.rest && who.size <= 3) {
-      assert.equal(s.foe.adventureTaken, 1.8);
+      assert.equal(s.foe.adventureTaken, 1.5);
       const q = Q.beatQuestTurnNow(s);
       assert.equal(q.who, 'ally'); assert(!who.has(q.i)); who.add(q.i);
       s = act(s, hit ? 0 : -1);

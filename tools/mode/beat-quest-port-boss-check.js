@@ -1,19 +1,21 @@
 #!/usr/bin/env node
-// 第11・12・14・20話の予告と実戦。node tools/mode/beat-quest-port-boss-check.js
-// 同じ隊で山場だけを戦う。技を長く観察するため防御100%、攻撃80%、EXなし。第11・12話は奇数ラウンドにガッツをためる。勝率の測定とは分ける。
+// 港の10話の予告と実戦。node tools/mode/beat-quest-port-boss-check.js
+// 同じ隊で山場だけを戦う。技を長く観察するため防御100%、攻撃80%、EXなし。11・12・17は奇数ラウンド、13・15・16・18・19は4の倍数以外でガッツをためる。勝率の測定とは分ける。
 'use strict';
 const assert = require('node:assert/strict');
 const { Q, seedOf, begin, advance, range } = require('./beat-quest-port-run');
 const { fixed } = require('./beat-quest-port-teams');
 
 function boss(no, sample) {
-  const team = no !== 20 ? fixed(no, 3, 0) : fixed(no, 3, 2, 'story', null, 20);
+  const team = no <= 12 || no === 14 ? fixed(no, 3, 0) : no === 20 ? fixed(no, 3, 2, 'story', null, 20) : fixed(no, 4, 0, 'story', null, 15);
   let b = begin(team, { no, seed: seedOf(sample, no) });
   for (let step = 0; step < 2; step++) b = advance(team, { ...b, over: 'win', run: { ...b.run, settled: step } });
   return b;
 }
-function play(no, sample) {
+function play(no, sample, extended = false) {
   let b = boss(no, sample);
+  // 17は全体技で4〜6手で終わる隊。実戦の後、味方のライフだけを倍にした長時間観察も別記する。
+  if (extended) for (const m of b.members) m.hp = m.hpMax *= 2;
   const ranks = [], moves = [];
   let breath = 0;
   if (!sample) console.log(no, b.members.map(m => m.sp + ' Lv' + m.lv).join(' / '));
@@ -21,7 +23,8 @@ function play(no, sample) {
     assert(b.log.length < 200);
     const t = Q.beatQuestFoeTechNow(b), cue = Q.beatQuestPortNotice(b);
     const q = Q.beatQuestTurnNow(b), guard = q.who === 'foe';
-    const id = guard ? null : no <= 12 && b.round % 2 === 1 ? Q.BEAT_QUEST_REST_ID : Q.beatQuestPickTechFor(b.members[q.i], .8);
+    const charge = [13,15,16,18,19].includes(no) ? b.round % 4 !== 0 : no !== 14 && no !== 20 && b.round % 2 === 1;
+    const id = guard ? null : charge ? Q.BEAT_QUEST_REST_ID : Q.beatQuestPickTechFor(b.members[q.i], .8);
     // 閉じて開いても予告を読み直すだけ。味方の攻撃で半分を切っても確定した技は変えない。
     const copy = JSON.parse(JSON.stringify(b));
     assert.deepEqual(Q.beatQuestFoeTechNow(copy), t);
@@ -30,7 +33,7 @@ function play(no, sample) {
     if (guard) {
       const hit = next.log.slice(b.log.length).find(x => x.k === 'foe');
       assert.equal(hit.tech, t.name);
-      assert.equal(hit.target, no === 12 || t.rank === 2 || (no !== 11 && t.rank === 3) ? 'all' : 'one');
+      assert.equal(hit.target, no === 12 || (t.rank === 2 && no !== 13) || (t.rank === 3 && [14, 15, 17, 18, 20].includes(no)) ? 'all' : 'one');
       assert.equal(t.chartId || t.id, b.foe.techs[t.rank - 1]);
       assert(!b.foe.port.rest);
       assert.equal(hit.port === 'bookmark', no === 14 && t.rank === 2);
@@ -52,14 +55,24 @@ function play(no, sample) {
       assert(ranks.at(-2) !== t.rank || ranks.at(-1) !== t.rank);
       ranks.push(t.rank);
       moves.push(t.name + (no === 20 && t.best ? '(' + t.power + ')' : ''));
-    } else if (!next.over) assert.deepEqual(Q.beatQuestFoeTechNow(next), t);
+    } else if (!next.over) {
+      // 満ち引きと寝起きの残り時間はラウンドで進む。選んだ技と対象は変わらない。
+      const expected = Q.beatQuestFoeTechNow(b);
+      if (no === 18) expected.portEl = next.round % 2 ? 'water' : 'wind';
+      if (no === 16) expected.portMul = next.foe.port.awake && next.round < next.foe.port.awake + 2 ? 1.3 : 1;
+      assert.deepEqual(Q.beatQuestFoeTechNow(next), expected);
+    }
     b = next;
   }
   console.log('| ' + (sample + 1) + ' | ' + b.run.seed + ' | ' + moves.join(' → ') + ' | ' + (b.over === 'win' ? '勝' : '負') + ' |');
   return ranks.join('');
 }
-for (const no of [20, 14, 11, 12]) {
-  const rows = range(0, 9).map(i => play(no, i));
+for (const no of [20, 14, 11, 12, 13, 15, 16, 17, 18, 19]) {
+  if (no === 17) {
+    const normal = range(0, 9).map(i => play(no, i));
+    console.log('17 通常の並び', new Set(normal).size);
+  }
+  const rows = range(0, 9).map(i => play(no, i, no === 17));
   assert.equal(new Set(rows).size, 10);
 }
 
@@ -123,4 +136,64 @@ for (const no of [14, 20, 11, 12]) {
   assert.equal(after.log.at(-1).tech, {11:'水のゆりかご', 12:'海よ時を巻きもどせ', 14:'花びらの嵐', 20:'天まで潮吹き'}[no]);
   assert([0, 1].includes(after.foe.port.next));
   if (no === 20) assert(after.foe.port.rest && after.foe.port.breath === 0);
+}
+
+// 選ぶ瞬間の状態を固定し、直前の被弾やガッツ回復が条件に混ざらないようにする。
+function situation(no, label, setup = () => {}) {
+  const tally = [0, 0, 0];
+  for (const i of range(0, 31)) {
+    const b = boss(no, i), f = b.foe;
+    b.round = 2;
+    f.port.acts = f.acts = 3;
+    f.port.last = null;
+    b.members.forEach(m => { m.hp = m.hpMax; m.guts = 40; });
+    setup(b, f);
+    Q.beatQuestPortPlan(b, b.run.seed, 0);
+    tally[f.port.next]++;
+  }
+  console.log('case', no, label, tally.join('/'));
+  return tally;
+}
+const late = (b, f) => { f.hp = Math.floor(f.hpMax * .49); };
+const high = b => b.members.forEach(m => { m.guts = 100; });
+const mast = situation(13, '通常');
+assert(situation(13, 'かばう', b => { b.members[0].ac = {t: 3, v: .4}; })[2] > mast[2]);
+assert(situation(13, '敵49%', late)[2] > mast[2]);
+const net = situation(15, '全員40');
+assert(situation(15, '全員100', high)[2] > net[2]);
+assert(situation(15, '1体10', b => { b.members[0].guts = 10; })[0] > net[0]);
+assert.equal(situation(16, '寝ぼけ投げ直後', (b, f) => { f.port.acts = f.acts = 1; f.port.awake = 2; })[2], 32);
+const rope = situation(16, '寝起き後', (b, f) => { b.round = 5; f.port.awake = 1; });
+assert(rope[1] > rope[0] && rope[1] > rope[2]);
+const shield = situation(17, '守りあり'), open = situation(17, '守り低下', (b, f) => { f.port.open = true; });
+assert(open[2] > shield[2] && open[1] < shield[1]);
+const flood = situation(18, '次が満ち潮'), ebb = situation(18, '次が引き潮', b => { b.round = 1; });
+assert(flood[2] > ebb[2] && flood[1] < ebb[1]);
+assert(situation(18, '満ち潮・1体弱り', b => { b.members[0].hp = 1; })[0] > flood[0]);
+assert.equal(situation(19, 'ガッツ0', b => b.members.forEach(m => { m.guts = 0; }))[2], 0);
+const thread = situation(19, '全員100', high), bow = situation(19, '全員100・敵49%', (b, f) => { high(b); late(b, f); });
+assert(thread[2] > bow[2] && thread[0] < bow[0] && thread[1] < bow[1]);
+
+// 技を選ぶ頻度と、その技が実際に狙う子を別々に検査する。
+for (const no of [13, 15, 18]) {
+  for (const target of range(0, 2)) {
+    const b = boss(no, 0);
+    b.foe.port.next = no === 13 ? 2 : 0;
+    for (const m of b.members) { m.hp = m.hpMax; m.guts = 80; }
+    const m = b.members[target];
+    if (no === 13) m.ac = { t: 3, v: .4 };
+    if (no === 15) m.guts = 25;
+    if (no === 18) m.hp = Math.floor(m.hpMax / 2);
+    assert.equal(Q.beatQuestFoeAim(b), target);
+  }
+}
+{
+  const b = boss(19, 0);
+  high(b);
+  b.foe.port.next = 2;
+  const aim = Q.beatQuestFoeAim(b);
+  const before = b.members[aim].techs.slice();
+  Q.beatQuestPortAfterFoe(b, { aim, vs: [0, 0, 0] });
+  assert.equal(b.foe.port.seal, null);
+  assert.deepEqual(b.members[aim].techs, before);
 }

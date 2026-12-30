@@ -17,7 +17,7 @@ async function measure() {
   const failures = [], q = (s) => slot.querySelector(s);
   const members = ['Mocchi', 'Tiger', 'Suezo'].map((sp) => ({ sp, exp: 2150 }));
   const party = { members, bank: {}, techs: {} }, seed = 7667;
-  const extra = { 11: ['敵の番'], 12: ['敵の番'], 14: ['周回', 'しおり', '敵の番'], 16: ['うたた寝'], 17: ['弦'], 18: ['周回'], 19: ['封印', '敵の番'], 20: ['周回', '救出', '回復', 'ひと休み', '敵の番'] };
+  const extra = { 13: ['敵の番'], 15: ['敵の番'], 11: ['敵の番'], 12: ['敵の番'], 14: ['周回', 'しおり', '敵の番'], 16: ['うたた寝','敵の番'], 17: ['弦','敵の番'], 18: ['周回','敵の番'], 19: ['封印', '敵の番'], 20: ['周回', '救出', '回復', 'ひと休み', '敵の番'] };
   // 潮吹き、次の反撃、残り1からの決着。帯の右端を、当たる前・直後・白い帯が追いついた後に測る。
   let bars = 0, avoided = 0;
   async function checkLife(b, label, dodge = false) {
@@ -99,7 +99,7 @@ async function measure() {
         const b = beatQuestTurnStart({ party, boss: foes[2], tier: 2, equip, progression: true, ch: 2 });
         const lap = mode === '周回';
         b.run = { step: lap ? 3 : 2, foes: lap ? [foes[0], ...foes] : foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed, story: ep, ch: 2, lap };
-        if (ep === 16 && mode === '満タン') b.round = 4;
+        if (ep === 16 && mode !== 'うたた寝') b.round = 4;
         if (mode === 'しおり') b.foe.port.next = 2;
         if (mode === 'ひと休み') { b.foe.port.next = 2; b.foe.port.breath = 2; b.foe.acts = 3; beatQuestPortAfterFoe(b, {}); }
         // 第11話は初手が敵。味方の番の配置も敵が1回動いた状態で検査する。
@@ -108,7 +108,7 @@ async function measure() {
         if (mode === '敵の番') {
           b.queue.unshift(b.queue.pop());
           b.foe.port.acts = b.foe.acts = 2;
-          if ([11, 12, 14, 20].includes(ep)) b.foe.port.next = 2;
+          b.foe.port.next = 2;
           if (ep === 20) b.foe.port.breath = 5;
         }
         b.members[1].x = 100;
@@ -125,7 +125,8 @@ async function measure() {
           m.wt = { ...m.wt, [bell.id]: bell };
           b.members[0].hp = Math.floor(b.members[0].hpMax / 2);
         }
-        if (mode === '封印') { b.round = 2; b.foe.acts = 2; beatQuestPortAfterFoe(b, {}); }
+        if (mode === '封印') { b.round = 2; b.foe.acts = 2; b.foe.port.next = 2;
+          beatQuestPortAfterFoe(b, { aim: beatQuestPortSealTarget(b), vs: [1, 1, 1] }); }
         BEAT_QUEST_BOSS_SEEN.key = [seed, b.run.step, 0].join('|');
         ReactDOM.flushSync(() => root.render(React.createElement(BeatQuestBattle, {
           key: label, st: { ...state, ...gift, party, battle: b }, onBack: noop, onPlay: noop,
@@ -133,9 +134,9 @@ async function measure() {
         await frame(); await frame();
         for (const a of slot.getAnimations({ subtree: true })) if (a.animationName === 'bqpPop') a.finish();
         const need = ['[data-port-boss="' + ep + '"]', '.bqp-order'];
-        if (mode === '敵の番' && [11, 12, 14, 20].includes(ep)) {
+        if (mode === '敵の番') {
           need.push('.bqpt-alert', '.bqpt-signal');
-          const text = { 11: 'ゆりかご', 12: '巻きもどし', 14: '嵐', 20: '潮吹き' };
+          const text = { 13: '帆柱倒し', 15: '投網', 16: '大波', 17: '和音', 18: '沖つ波', 19: '影縫い', 11: 'ゆりかご', 12: '巻きもどし', 14: '嵐', 20: '潮吹き' };
           if (q('.bqpt-alert')?.textContent !== text[ep]) failures.push(label + ' 大技の合図が不一致');
         }
         if (mode === '敵の番') need.push('[data-beat-quest-guard-pick]', '.bqp-pred.def[data-beat-quest-hurt]');

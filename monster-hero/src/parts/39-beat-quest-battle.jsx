@@ -849,8 +849,60 @@ const beatQuestPortDraw = (g, box, look, t, finish, inks = {}) => {
     g.quadraticCurveTo(l+w*.12,y+h*.74,l,y);
     g.fillStyle=ink;g.fill();g.restore();
   };
-  // 潮は頭頂から。決着が早い時にも、先に潮が吹き上がる。
-  if ((kind === 'spout' || finish) && t < 1360) {
+  // 撃った時点の息を使う。戦闘側ではもう息を空にして次の番に進んでいる。
+  if (kind === 'spout' && t < 2020) {
+    const [x,y] = spout, width = unit * (.14 + .045 * (box.breath - 2));
+    const rise = clamp((t-95)/370), fade = clamp((1220-t)/360);
+    const top = y - (y + 20)*rise, beam = width * Math.sqrt(rise) * fade;
+    g.save();
+    if (beam > 0) {
+      const light = g.createLinearGradient(x-beam,0,x+beam,0);
+      for (const [at,c] of [[0,'#177cff00'],[.23,'#34cfff'],[.5,'#fff'],[.77,'#34dfff'],[1,'#117cff00']]) light.addColorStop(at,c);
+      g.beginPath(); g.moveTo(x-beam*.15,y);
+      g.quadraticCurveTo(x-beam*.52,y*.55,x-beam,top);
+      g.lineTo(x+beam,top); g.quadraticCurveTo(x+beam*.52,y*.55,x+beam*.15,y); g.fillStyle=light; g.fill();
+      for (let j=-12;j<=12;j++) {
+        const k=j/12, a=(t/365+(j+12)*.617)%1, h=(y-top)*a;
+        const dx=beam*k*(.13+.88*a*a);
+        line(x+dx,y-h,x+dx*1.3,y-h-beam*.31,unit*.009,j%2?'#f2ffffbf':'#80faffc9');
+        circle(x+dx*1.52,y-h,unit*(.007+.004*cos(j+t*.014)),'#deffff');
+      }
+    }
+    // 雨は画面上端から実際の被弾位置へ落とす。
+    for (const [j,[tx,ty]] of ends.entries()) {
+      for (let i=0;i<39;i++) {
+        const q=(t-430-((i*197+j*83)%750))/735;
+        if (q<0 || q>1.04) continue;
+        const px=tx+unit*.31*(sin(i*49+j)*.5+.17*(1-q)), py=ty*q*q;
+        const len=unit*(.08+.14*q);
+        g.globalAlpha=clamp(q*5)*clamp((1.04-q)*8);
+        line(px+len*.09,py-len,px,py,unit*(i%4===0?.026:.012),'#29cdffd9');
+        line(px+len*.07,py-len*.72,px,py,unit*.005,'#fff');
+      }
+    }
+    g.restore();
+  }
+  if (kind === 'petal' && t < 2160) {
+    g.save();
+    const wind = clamp((t-70)/490) * clamp((2160-t)/580);
+    for (let i=0;i<138;i++) {
+      const layer = (i%5)/5, phase = (i*.618+t*(.00061+layer*.00058))%1;
+      const x = box.w*(1.13-phase*1.26);
+      const y = box.h*((i*37%137)/137-.14+phase*.33) + sin(phase*7+i)*unit*.12;
+      const angle = i*2.4+t*.008;
+      g.globalAlpha = wind*(.52+.53*layer);
+      if (i%6===0) line(x,y,x+unit*.21,y-unit*.067,unit*.004,'#ffd3ebae');
+      petal(x,y,unit*(.012+.034*layer),angle,i%2?'#ff568f':'#ffb2d8');
+    }
+    for (const [x,y] of ends) for (let j=0;j<17;j++) {
+      const a = j*2.4+t*.011, d=unit*(.13+.06*cos(j))*(1.6-u*.72+v);
+      g.globalAlpha=wind*clamp((t-650)/480);
+      petal(x+d*cos(a),y+d*sin(a)*.62+unit*(j/16-.5)*.29,unit*.027,a,'#ffe0fb');
+    }
+    g.restore();
+  }
+  // 救出の短い噴水は従来の高さ。
+  if (finish && t < 1360) {
     const [x,y] = spout, s = clamp((t - 162)/1080), h = Math.max(0,Math.min(y-(box.roof || 8), unit*.37));
     g.globalAlpha = sin(s*Math.PI);
     // 上向きの細い水柱から大粒のしぶきへ。見切れないよう頭の上の空間に収める。
@@ -900,6 +952,7 @@ const beatQuestPortDraw = (g, box, look, t, finish, inks = {}) => {
       : kind === 'bounce' ? .21 : kind === 'cradle' ? .126*cos(p*tau) : 0;
     const spread = kind==='spout' && box.h>box.w ? unit*.142*(iEnd-(ends.length-1)/2) : 0;
     const x = x0 + (x1-x0)*k + spread*h, y = y0 + (y1-y0)*k + unit*(bend*h - (kind === 'steps' ? .08*Math.abs(sin(p*3*Math.PI)) : 0));
+    if (kind === 'spout' && t <= release) continue;
     if (t <= release) {
       // 全員への技は一つの構えから枝分かれ。最初から同じ輪郭を何枚も重ねない。
       const separate = ends.length>1 && iEnd!==Math.floor(ends.length/2) && !['spout','surf','chord','thread'].includes(kind);
@@ -1121,7 +1174,7 @@ const BeatQuestPortEffect = ({ look, last, speed }) => {
       }) : [point(art,knot ? .743 : .5,knot ? .724 : .50)];
       const hp = root.parentNode.querySelector('.ui .foe .hp');
       const roof = hp ? hp.getBoundingClientRect().bottom-rect.top+5 : 8;
-      box = { w,h,origin,ends,guard,walls,spout:point(art,.445,.149),roof,knot,unit:Math.min(w,h) };
+      box = { w,h,origin,ends,guard,walls,breath:last.breath ?? 2,spout:point(art,.445,.149),roof,knot,unit:Math.min(w,h) };
     };
     const tick = at => {
       const t = (at-stamp)*speed;
@@ -2383,6 +2436,12 @@ const beatQuestPortPose = foe => {
   if (p.no === 11) return i === 2 ? ['cradle', 'ゆりかご'] : i === 1 ? ['wave', '長ぐつ返し'] : null;
   if (p.no === 12) return i === 2 ? ['rewind', '巻きもどし'] : i === 1 ? ['tide', '潮路の環'] : null;
   if (p.no === 14) return i === 2 ? ['storm', '嵐'] : i === 1 ? ['vine', 'しおり抜き'] : null;
+  if (p.no === 13 && i === 2) return ['mast', '帆柱倒し'];
+  if (p.no === 15 && i === 2) return ['net', '投網'];
+  if (p.no === 16 && p.awake) return i === 2 ? ['breaker', '大波'] : i === 0 ? ['throw', '寝ぼけ投げ'] : null;
+  if (p.no === 17) return i === 2 ? ['chord', '和音'] : i === 1 ? ['tune', 'ためる'] : null;
+  if (p.no === 18) return i === 2 ? ['surf', '沖つ波'] : i === 1 ? ['wind', '逆風'] : null;
+  if (p.no === 19 && i === 2) return ['shadow', '影縫い'];
   if (p.no === 20) return p.rest ? ['rest', 'ひと休み'] : i === 2 ? ['spout', '潮吹き'] : ['air', '息 ' + (p.breath || 0)];
   return null;
 };
@@ -2414,6 +2473,25 @@ const BeatQuestPortSignal = ({ pose, air }) => {
   });
   return <>
     <svg className="bqpt-signal" viewBox="0 0 1000 1000" aria-hidden="true">
+      {kind === 'mast' && <g className="mast" stroke="#623430" strokeWidth="55" strokeLinecap="round">
+        <path d="M510 890V90M240 234H770" /><path d="M500 890V90M240 222H770" stroke="#ffca78" strokeWidth="21" />
+        <path d="M540 100L886 315L540 265Z" strokeWidth="12" fill="#ff7149" />
+      </g>}
+      {kind === 'net' && <g className="flare" stroke="#ffdc70" strokeWidth="16" fill="none">
+        {[-2,-1,0,1,2].map(j=><ellipse key={j} cx="500" cy="535" rx="158" ry="424" transform={`rotate(${j*36} 500 535)`} />)}
+      </g>}
+      {['breaker','surf','wind','throw'].includes(kind) && <g className="surge" stroke="#a4ffff" strokeWidth="24" fill={kind==='wind'?'#98ffc97d':'#20bfff9e'}>
+        <path d="M35 810Q129 178 484 327Q230 361 337 610T965 770Q536 1010 35 810Z" />
+        <path d="M61 728Q252 439 422 780T947 760" fill="none" stroke="white" />
+      </g>}
+      {(kind === 'chord' || kind === 'tune') && <g className="flare" stroke="#ffe490" strokeWidth="18" fill="#b578ff">
+        {[0,1,2].map(j=><g key={j} transform={`translate(${154+j*342} ${324-(j%2)*135})`}>
+          <circle r="75" /><path d="M69 0V-170L168 -112" fill="none" strokeWidth="33" />
+        </g>)}
+      </g>}
+      {kind === 'shadow' && <g className="flare" stroke="#ff93e2" fill="none" strokeWidth="25">
+        <circle cx="494" cy="480" r="327" strokeDasharray="92 22" /><path d="M494 74V331M494 625V878M90 480H333M652 480H903" />
+      </g>}
       {kind === 'cradle' && <g className="flare" fill="#94fcff44" stroke="#baffff" strokeWidth="20">
         <circle cx="500" cy="515" r="210" /><path d="M310 530Q500 730 690 530Q500 849 310 530" />
       </g>}
@@ -2488,7 +2566,7 @@ const beatQuestPortMemberMark = (b, i) => {
   const p = b.foe.port;
   if (!p || b.over || b.foe.kind !== 'boss' || b.members[i].hp <= 0) return undefined;
   if (p.no === 17) return p.marks[i] ? 'lit' : 'wait';
-  if (p.no === 19 && (p.seal ? p.seal.i === i : b.round % 2 === 0 && b.queue.some(q => q.who === 'foe') && beatQuestPortSealTarget(b) === i)) return 'thread';
+  if (p.no === 19 && (p.seal ? p.seal.i === i : beatQuestPortIndex(b.foe) === 2 && beatQuestPortSealTarget(b) === i)) return 'thread';
   return undefined;
 };
 const BEAT_QUEST_PORT_BATTLE_CSS = `
@@ -2499,6 +2577,12 @@ const BEAT_QUEST_PORT_BATTLE_CSS = `
 [data-pose=air] .bqpt-alert,[data-pose=rest] .bqpt-alert{background:#113155;border-color:#84ebff;color:white}
 [data-pose=spout] .bqpt-pose{rotate:10deg;animation:bqptTremble .12s alternate infinite}
 [data-pose=rest] .bqpt-pose{animation:bqptPant .84s ease-in-out alternate infinite}
+.bqpt-signal .mast{transform-origin:50% 89%;animation:bqptLean .9s ease-in-out infinite alternate}
+.bqpt-signal .surge{animation:bqptSwell .8s ease-in-out infinite alternate}
+@keyframes bqptLean{from{transform:rotate(-9deg)}to{transform:rotate(-38deg)}}
+@keyframes bqptSwell{from{transform:translate(4%,12%)}to{transform:translate(-4%,-9%)}}
+:is([data-pose=mast],[data-pose=net],[data-pose=shadow]) .bqpt-pose{rotate:-7deg;filter:drop-shadow(0 0 6px #ff82d3)}
+:is([data-pose=breaker],[data-pose=surf],[data-pose=chord]) .bqpt-pose{animation:bqptRock .35s ease-in-out infinite alternate;filter:drop-shadow(0 0 5px #66ebff)}
 [data-pose=cradle] .bqpt-pose{animation:bqptRock 1s ease-in-out alternate infinite}
 [data-pose=wave] .bqpt-pose,[data-pose=tide] .bqpt-pose{scale:1.09 .91}
 [data-pose=rewind] .bqpt-pose{filter:drop-shadow(0 0 5px #ffc054)}
@@ -2534,6 +2618,11 @@ const BEAT_QUEST_PORT_BATTLE_CSS = `
  .bqv-camp .bqp-wide[data-port-boss] .bqp-field .bqp-pred{right:30px;min-width:0;max-width:52cqw}
  .bqv-camp .bqp-wide[data-port-boss] .bqp-field .bqp-pred.def{max-width:58cqw;gap:1px 4px;padding:2px 6px;--pd:17px}
  .bqv-camp .bqp-wide[data-port-boss] .bqp-sub .bqp-next{gap:1px 2px;padding-inline:4px}
+}
+/* 封印で技の並びが変わっても、次の攻撃と行動順の分の高さを確保する。 */
+@container bqcamp (max-height:745px) and (max-aspect-ratio:1/1){
+ .bqv-camp .bqp-main[data-port-boss="19"][data-bq-turn="ally"]:not(.bqp-wide) .bqv-panel:has(>.bqv-techs){row-gap:1px;padding-block:2px max(2px,var(--mh-sa-bottom,0px))}
+ .bqv-camp .bqp-main[data-port-boss="19"][data-bq-turn="ally"]:not(.bqp-wide) .bqv-tech:has(>.arm):not(.rest){padding-block:2px}
 }
 /* 縦の低い端末でも、周回中の行動順・次の一撃・3体を同時に見せる。 */
 @container bqcamp (max-height:620px) and (max-aspect-ratio:1/1){

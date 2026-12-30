@@ -39,7 +39,7 @@ async function prepare() {
       // どちらの章も3手目の攻撃。同じ成績で防御し、人数は技の対象に従う。
       b.foe.acts = 2;
       if (ch === 2) b.foe.port.acts = 2;
-      if (no === 14 || no === 20) b.foe.port.next = 2;
+      if (ch === 2) b.foe.port.next = 2;
       if (no === 20) b.foe.port.breath = 2;
       if (no === 16) b.foe.port.awake = 3;
       b.queue.unshift({ who: 'foe', i: 0 });
@@ -59,7 +59,7 @@ async function prepare() {
         el('style', null, css), el(BeatQuestScene, { b, onDone: noop })));
     } else {
       if (no !== 16) b.queue.push({ who: 'foe', i: 0 });
-      if (no === 20) { b.foe.port.rest = true; b.foe.port.acts = 3; b.foe.adventureTaken = 1.8; }
+      if (no === 20) { b.foe.port.rest = true; b.foe.port.acts = 3; b.foe.adventureTaken = 1.5; }
       BEAT_QUEST_FOE_MET.delete(beatQuestFoeStageOf(b.foe).no);
       BEAT_QUEST_BOSS_SEEN.key = seed + '|2|0';
       BEAT_QUEST_SCENE_SEEN.key = beatQuestSceneKey(b);
