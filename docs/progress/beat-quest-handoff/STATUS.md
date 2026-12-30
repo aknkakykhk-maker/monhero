@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-03:50 JST 確認 · 12月31日
+07:40 JST 確認 · 12月31日
 
 ## 最新状況（以下の過去の記録より優先）
+- **12/31 07:40 JST 追加統合点検を窓口へ**：[点検メモ](https://github.com/aknkakykhk-maker/monhero/blob/c482aaa0ad6237d40f91e49eee76cae5e613457c/docs/progress/beat-quest-handoff/requests/pokke-1231-integration-checkpoints.md)。#11321の872/873で残る回転検査が、#11319で意図的に停止した自動lapを種にしていることをソース照合。#11325で現行ep3-techsに替えた小さな検査修正のみ利用可能、別途実際の再戦案内の枠分離確認が必要（他の戦闘・台本差分は混ぜない）。サクセスは#11323/#11326の詳細フレンド行が#11311 fitPrevを持たず、統合時に新形式と割合一致・自分の一覧3〜6枚/8文字を両立させる点検を記録。両者は統合前の懸念で本番不具合の断定ではない。正式CI #11323成功、#11326不合格、#11325不合格、#11327成功（いずれも下書き、積み重ね先を合格とみなさない）。追加ぽっけ実装依頼なし、稼働0、コード・保存・マージ・公開変更なし。
 - **12/31 03:50 JST 確認**：窓口の受け持ち表196（codex-monsuc、サクセス全画面刷新）が03:49に「済み」に変更。担当表上の完了であり、該当PR・検査・公開をここでは未確認。main `31ae6899`、データ切替 #11321 `ab94043a` は不変、下書きCI872/873・窓口点検待ち。ぽっけ新規依頼なし、稼働サブエージェント0、追加push・マージ・公開なし。
 - **12/31 03:10 JST 確認**：窓口が #11324 修行の場を選んだ時の音の修正を main `31ae6899` へマージ、[Pages52807425378](https://github.com/aknkakykhk-maker/monhero/actions/runs/52807425378) success。データ切替 #11321 は `ab94043a` 下書きで変わらず、CI872/873、最新mainへの追従・回転検査は窓口待ち。新着 `requests/codex-1231-monsuc-full.md` は板196でcodex-monsuc担当、#11323の内容を保ちつつ全画面刷新（試合・技演出→大会餌→修行・アイテム→残り）、別枝・下書き・公開なし。`requests/bq-script-ch1-1231.md` 第1章台本修正（第1・2・4〜9話、既存相棒選び・名前色維持）は共有資料でありぽっけへの新規指示なし。稼働サブエージェント0、追加push・マージ・公開なし。
 - **12/31 01:50 JST データ切替再検査**：[#11321](https://github.com/aknkakykhk-maker/monhero/pull/11321) `ab94043a` [CI52781473712](https://github.com/aknkakykhk-maker/monhero/actions/runs/52781473712) 873本中872合格、1不合格。旧2検査は今回のNG一覧に無し。`mode/beat-quest-turned-same-check.js --part a` は単独再実行もNG：地図の案内吹き出しが縦横で出ない（844×390/667×331/568×320）、再実行ログは戦利品画面の残留とnull.run TypeErrorも記録。未公開で窓口再点検が必要。別枝 #11322 第1章ボス曲線が窓口マージされ main `b8bfed7a`、[Pages52793265009](https://github.com/aknkakykhk-maker/monhero/actions/runs/52793265009) success。#11321 は新mainに対しmergeable=falseと表示、再追従が必要。追加依頼なし、ぽっけからのpush・マージ・公開なし、稼働サブエージェント0。
