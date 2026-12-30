@@ -14432,6 +14432,7 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { need:"pick", who:"takt", e:"normal", fxText:"タクトの先に、小さな色の光がともった", holdMs:2000, t:"音が戻ると、色も戻るんです。この光で、{pick}さんを染められますよ" },
         { need:"pick", lookHere:true, who:"mua", e:"wink", t:"相棒のしるし、いいぢゃん♪ ねえ{name}、なんて呼ぶ？" },
         { stand:["mua","mon:pick"], need:"pick", who:"mua", e:"happy", t:"あらためて、よろしくね、{pick}！" },
+        { stand:["mon:pick"], hop:"pick", need:"pick", who:"mua", e:"happy", bq0Se:["joinBeat"], fxText:"鳴らない鐘の下から、{rest}が見ている。{pick}は、とん、と1回、跳ねてみせた", holdMs:2000, t:"「またね」の合図かな。……うん。鐘を取り戻して、また、みんなで跳ねよ！" },
         { stand:["mua","npc_king"], who:"npc_king", e:"normal", fxText:"王様が、守ったかけらを大事そうに受け取った", holdMs:1500, t:"見事じゃ！ じゃが、かけら1つでは、鐘は鳴らん。残りの音は、ムーが持っておる" },
         { who:"npc_king", e:"normal", t:"草原の向こうのタンバリン村でも、音が消えたそうじゃ。{name}よ。奪われた音を、取り戻してくれるな？" },
         { e:"wink", who:"mua", t:"いいえ！ ……って言ったら、どうなっちゃう？ｗ" },
@@ -14666,7 +14667,7 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"mua", e:"troubled", fxText:"スプーキーは、取られまいと、ぎゅっと抱きしめた", holdMs:1500, t:"ごめんね、どうしても要るの。返してもらうよ！" },
       ],
       end: [
-        { stand:["foe"], who:"kiki", e:"happy", fxText:"スプーキーは、泣きながら記録帳を開いてみせた。去年のお祭りのページだ", holdMs:2500, t:"……お祭りが、好きだったんでつね。今年も来てくだちゃい。ちゃんと、鳴らしまつから" },
+        { stand:["foe"], who:"kiki", e:"happy", fxText:"スプーキーは、泣きながら記録帳を開いてみせた。去年のお祭りのページだ", holdMs:2500, t:"……お祭りが、好きだったんでつね。今年も来てください。ちゃんと、鳴らしまつから" },
         { who:"kiki", e:"normal", fxText:"スプーキーが、こくりとうなずいて、記録帳を返した", holdMs:2000, t:"ありました。『音が消えた夜。草原の地面の下で、太鼓が鳴った』" },
         { who:"mua", e:"surprise", t:"地面の下！？ ……太鼓の音、まだ近くにあるってこと！？" },
         { bg:"<village_inn・仮>", figOut:true, stand:"auto", who:"atsu", e:"troubled", fxText:"その夜の宿屋。あつとおじさんが、並んで歌っている", holdMs:2000, t:"チャララ〜……ン？" },
@@ -14787,7 +14788,7 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
       ],
       start: [
         { stand:["foe"], bg:"<great_rock・仮>", who:"atsu", e:"surprise", fxText:"草原の真ん中の大岩。近くで見ると、大きなゴーレムが丸くなっていた。ドン……ドドン……と太鼓の音がもれる", holdMs:3000, t:"お腹から、太鼓の音してる笑" },
-        { who:"kiki", e:"normal", fxText:"ゴーレムは、苦しそうにお腹をおさえている", holdMs:2000, t:"楽団の隊長さんが言っていまつた。『太鼓の音だけは、大岩に飲まれて奪えなかった』って" },
+        { who:"kiki", e:"normal", fxText:"ゴーレムは、苦しそうにお腹をおさえている", holdMs:2000, t:"楽団の隊長さんが言っていました。『太鼓の音だけは、大岩に飲まれて奪えなかった』って" },
         { who:"mua", e:"surprise", t:"ぢゃあ、この人が、楽団から守ってくれたってこと？" },
         { who:"takt", e:"normal", t:"ええ。ペザンテは、毎年ここで、祭りの太鼓を楽しみに聞いていたそうです。取られまいとして、飲みこんだのでしょう" },
         { who:"kiki", e:"troubled", t:"でも、出し方がわからなくて、苦しんでいまつ" },
@@ -14797,7 +14798,7 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"takt", e:"normal", fxText:"大岩へ続く道。手下のモンスターたちが、音のにおいに集まってきた", holdMs:2000, t:"太鼓の音を食べに来たんです。まず、追いはらいましょう！" },
       ],
       mid: [
-        { stand:["foe2"], second:"foe", who:"kiki", e:"normal", fxText:"大岩の足元。手下がもう1匹、もれてくる音に口を開けている", holdMs:2000, t:"食べさせまちぇん！ お祭りの音でつ！" },
+        { stand:["foe2"], second:"foe", who:"kiki", e:"normal", fxText:"大岩の足元。手下がもう1匹、もれてくる音に口を開けている", holdMs:2000, t:"食べさせません！ お祭りの音でつ！" },
         { stand:["foe:BqMimic"], second:"mimic", who:"kiki", e:"surprise", fxText:"大岩の足元に、宝箱が一つ。お腹の音に合わせて、ふたがぱかぱか動いている", holdMs:2000, t:"お供え物では、ありませんね。……歯がありまつ！" },
       ],
       boss: [

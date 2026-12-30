@@ -69,7 +69,7 @@ async function run(tag, port) {
     const un = CHANGELOG_ENTRIES.filter(e => !changelogIsMinor(e) && changelogIsUnread(read, ids, e.id, events.has(e.id)));
     const count = (list) => new Set(list.map(e => (events.has(e.id) || newsPinned(e, now) ? e.id : newsPlayOf(e)))).size, issue = (e) => ['fix', 'issue'].includes(e.type);
     const n = (sel, key) => { const e = document.querySelector(sel); return e ? +e.dataset[key] : 0; }, tabNo = (name) => { const b = [...document.querySelectorAll('.mh-changelog-tabs button')].find(x => x.innerText.includes(name)), e = b && b.querySelector('em'); return e ? +e.textContent : 0; };
-    const board = document.querySelector('[data-news-board]'), items = [...board.querySelectorAll('[data-news-item]')];
+    const board = document.querySelector('[data-news-board]') || document.querySelector('[data-changelog-list]') /* 開催中の物が無い時の「イベント」 */, items = [...board.querySelectorAll('[data-news-item]')];
     return { ids: un.map(e => e.id), want: { all: count(un), update: count(un.filter(e => !events.has(e.id) && !issue(e))), event: un.filter(e => events.has(e.id)).length, issue: count(un.filter(e => !events.has(e.id) && issue(e))) },
       got: { all: n('[data-changelog-new-unread]', 'changelogNewUnread'), update: tabNo('更新情報'), event: tabNo('イベント'), issue: tabNo('不具合情報') }, home: n('em[data-changelog-entry-count]', 'changelogEntryCount'),
       tab: board.dataset.newsBoard, keys: items.map(e => e.dataset.newsKey || `e:${e.dataset.newsId}`), fresh: items.filter(e => e.dataset.newsItem === 'new').length, left: n('[data-news-left]', 'newsLeft'),
