@@ -56,7 +56,7 @@ H :is(button.mm-fav,button.mm-ed) *{color:inherit!important}
 .msx.kit.land[data-msx-wood] .msx-team6 .mcd-f{aspect-ratio:auto!important;height:92px!important}
 .msx.kit.land[data-msx-wood] .v-body>:has(>.msx-bm),.msx.kit.land[data-msx-wood] :has(>.msx-bm){grid-template-columns:repeat(6,minmax(0,1fr))!important}
 
-.msx.kit.land[data-msx-wood] .mm-gridw :has(>[data-msx-r3-boxmon]){grid-template-columns:repeat(auto-fill,minmax(min(86px,100%),1fr))!important}
+.msx.kit.land[data-msx-wood] .mm-gridw :has(>[data-msx-r3-boxmon]){grid-template-columns:repeat(var(--msx-user-cols,8),minmax(0,1fr))!important}
 .msx.kit.land[data-msx-wood] .v-ft .mhg-plate{min-height:46px!important}
 H .v-ft>.mhg-plate:not(.thin):not(.msx-go-plate):enabled{border:13px solid!important;border-image:var(--k-go) 48 fill/16px stretch!important;color:#fff;-webkit-text-stroke:4px #7a2506;paint-order:stroke fill;text-shadow:0 2px 0 #5b1a03}
 .msx.kit.land[data-msx-wood] .v-body .v-ft{position:sticky;bottom:0}

@@ -2,7 +2,7 @@
 // モンサクのモンスター表示の共通の型(MonsucMonCard・r1119-017)を本物のブラウザで並べ、
 // 「名前に何も重ならない・札の縦横比が 3:4 でそろう・字が小さすぎない・ページのエラーが出ない」を見る。
 //
-//   node tools/success/monsuc-moncard-shoot.js                  … 縦390×844 で確かめる(撮らない)
+//   node tools/success/monsuc-moncard-shoot.js                  … 縦320・390、横844で確かめる(撮らない)
 //   SHOT_DIR=<フォルダ> node tools/success/monsuc-moncard-shoot.js … 縦・横・小さい横で撮る
 'use strict';
 const fs = require('fs');
@@ -27,7 +27,7 @@ const demo = () => {
   const h = React.createElement;
   const sec = (t, body) => h('section', { style: { margin: '0 0 12px' } }, h('div', { style: { fontWeight: 900, fontSize: 12, color: '#fde68a', margin: '0 0 4px' } }, t), body);
   return h('div', { id: 'mcd-demo', style: { position: 'fixed', inset: 0, overflow: 'auto', background: '#14112a', padding: 10, zIndex: 99999, color: '#fff', fontFamily: 'sans-serif' } },
-    sec('小 s … 一覧(名前に必要な幅を確保)。札の下は総合力', h(MonsucCardGrid, { size: 's' }, mons.map((m, i) => h(MonsucMonCard, { key: m.id, m, size: 's', num: (9000 + i * 731).toLocaleString(), on: i === 1, lock: i === 3 ? '育成中' : null, slot: i === 0 ? 1 : i === 5 ? 5 : null, note: i === 4 ? '同じ種類' : null, onClick: () => {}, attrs: { 'data-mcd': 's' } })))),
+    sec('小 s … 一覧(名前に必要な幅を確保)。札の下は総合力', h(MonsucCardGrid, { size: 's', adjustable: true }, mons.map((m, i) => h(MonsucMonCard, { key: m.id, m, size: 's', num: (9000 + i * 731).toLocaleString(), on: i === 1, lock: i === 3 ? '育成中' : null, slot: i === 0 ? 1 : i === 5 ? 5 : null, note: i === 4 ? '同じ種類' : null, onClick: () => {}, attrs: { 'data-mcd': 's' } })))),
     sec('中 m … 編成の6枠(3列・横は6列)。札の下は役の帯', h(MonsucCardGrid, { size: 'm' }, [
       h(MonsucMonCard, { key: 1, m: mons[0], size: 'm', tag: { text: 'マスモン', kind: 'box' }, onClick: () => {}, attrs: { 'data-mcd': 'm' } }),
       h(MonsucMonCard, { key: 2, m: mons[1], size: 'm', tag: { text: 'メモモン', kind: 'memo' }, onClick: () => {}, attrs: { 'data-mcd': 'm' } }),
@@ -58,7 +58,19 @@ const demo = () => {
       await page.waitForFunction(() => typeof MonsucMonCard === 'function' && typeof MsxMmArt === 'function', undefined, { timeout: 90000 });
       await page.evaluate((src) => { const el = Object.assign(document.createElement('div'), { id: 'mcd-root' }); document.body.appendChild(el); ReactDOM.createRoot(el).render(new Function(`return (${src})`)()()); }, demo.toString());
       await page.waitForSelector('#mcd-demo [data-mcd]'); await page.waitForTimeout(1500);
-      const q = await page.evaluate(() => {
+      const readWidths = () => page.evaluate(() => [...document.querySelectorAll('#mcd-demo [data-msx-grid-mode]')].map(g => ({
+        cols:getComputedStyle(g).gridTemplateColumns.split(' ').length,
+        width:g.querySelector('.mcd-f,.mmg-fc')?.getBoundingClientRect().width || 0,
+        mode:g.getAttribute('data-msx-grid-mode')
+      })));
+      const base=await readWidths(), picker=page.locator('#mcd-demo [data-msx-grid-count]').first();
+      check(label+': 標準の四角札は元の5列(横7)、丸札は5列',base.length===2 && base[0].cols===(w>h&&h<520?7:5) && base[1].cols===5);
+      for (const n of [6,4,3]) {
+        await picker.selectOption(String(n)); await page.waitForFunction(n=>[...document.querySelectorAll('#mcd-demo [data-msx-grid-mode]')].every(el=>el.dataset.msxGridMode===String(n)),n);
+        const current=await readWidths();
+        check(label+': 1行に'+n+'体の指定が2種類の札に反映',current.every(x=>x.cols===n));
+      }
+      const readCardGeometry = () => page.evaluate(() => {
         const out = { n: 0, hit: [], ratio: [], small: [], cut: [], s11: [] };
         document.querySelectorAll('#mcd-demo [data-mcd]').forEach((c) => {
           out.n += 1;
@@ -86,13 +98,18 @@ const demo = () => {
         }
         return out;
       });
+      const big=await readCardGeometry();
+      await picker.selectOption('auto'); await page.waitForFunction(()=>[...document.querySelectorAll('#mcd-demo [data-msx-grid-mode]')].every(el=>el.dataset.msxGridMode==='auto'));
+      const q=await readCardGeometry();
       check(`${label}: 札が並ぶ(小7・中6・大1)`, q.n === 14, String(q.n));
       check(`${label}: 名前に評価・得意な能力・印・理由が重ならず、印どうしも重ならない`, q.hit.length === 0, q.hit.join(' '));
       check(`${label}: 札の縦横比が 3:4 でそろう`, q.ratio.every((x) => Math.abs(x - 1.333) < 0.04), q.ratio.join(','));
       check(`${label}: 名前の字が 9px より小さくならない`, q.small.length === 0, q.small.join(' '));
       check(`${label}: 名前・帯の字が切れない(8文字の名前も全部読める)`, q.cut.length === 0, q.cut.join(' '));
-      check(`${label}: 丸札と小札で8文字が1行に収まり各文字が9px以上`, q.samples >= 2 && q.name8.length === 0, q.name8.join(' '));
+      check(`${label}: 大きめの3列で丸札・小札とも8文字が1行に収まり、各文字が9px以上`, big.samples >= 2 && big.name8.length === 0, big.name8.join(' '));
       check(`${label}: 小の名前は 11px 以上`, q.s11.length === 0, q.s11.join(' '));
+      await picker.selectOption('auto'); await page.waitForFunction(()=>[...document.querySelectorAll('#mcd-demo [data-msx-grid-mode]')].every(el=>el.dataset.msxGridMode==='auto'));
+      const restored=await readWidths();check(label+': 標準へ戻すと元の札幅と表示数',restored.every((x,i)=>x.cols===base[i].cols && Math.abs(x.width-base[i].width)<1));
       if (SHOT_DIR) { fs.mkdirSync(SHOT_DIR, { recursive: true }); await page.screenshot({ path: path.join(SHOT_DIR, `moncard${tag ? `-${tag}` : ''}.png`), fullPage: false }); }
       await page.close();
     }

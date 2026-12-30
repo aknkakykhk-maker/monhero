@@ -109,17 +109,17 @@ const monsucFuse = async ({ box, saveBox: saveBox0, onSave, readBox, mainId, mat
 // 合体の窓の上の2枠(主の親・副の親)。札は④の型 MonsucMonCard の中(m)をそのまま使い、枠の見出しと一言だけをここで持つ
 const MONSUC_FUSE_SLOT_CSS = `
 [data-monsuc-fuse] .mfz-slots{display:flex;align-items:flex-start;justify-content:center;gap:6px;margin-top:6px;flex:none}
-[data-monsuc-fuse] .mfz-slot{width:min(42vw,128px);display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;border-radius:12px;border:2px solid transparent}
+[data-monsuc-fuse] .mfz-slot{container-type:inline-size;width:min(42vw,128px);display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;border-radius:12px;border:2px solid transparent}
 [data-monsuc-fuse] .mfz-slot.now{border-color:#f0abfc;background:#4a044e66}
 [data-monsuc-fuse] .mfz-slot .mcd{width:100%}
 [data-monsuc-fuse] .mfz-lb{font-size:13px;font-weight:900;color:#f5d0fe}
 [data-monsuc-fuse] .mfz-d{font-size:11px;font-weight:800;color:#cbd5e1;text-align:center;line-height:1.3}
 [data-monsuc-fuse] .mfz-x{align-self:center;font-size:22px;font-weight:900;color:#f0abfc;margin-top:18px}
-[data-monsuc-fuse] .mfz-sm .mfz-slot{width:min(42vw,124px)}[data-monsuc-fuse] .mfz-sm .mfz-slot .mcd{max-width:78px}[data-monsuc-fuse] .mfz-sm .mfz-x{margin-top:12px}
+[data-monsuc-fuse] .mfz-sm .mfz-slot{width:min(24vw,92px)}[data-monsuc-fuse] .mfz-sm .mfz-x{margin-top:12px}
 [data-monsuc-fuse] .mfz-slot .mcd-strip{visibility:hidden}
 [data-monsuc-fuse] .mfz-fullname,[data-monsuc-fuse] .mfz-choice b{width:100%;min-width:0;word-break:normal;white-space:nowrap;text-align:center;font-size:11px;line-height:1.2}
-[data-monsuc-fuse] .mcd-grid.s{grid-template-columns:repeat(auto-fill,minmax(min(89px,100%),1fr))}
-[data-monsuc-fuse] .mcd-grid .mcd-nms,[data-monsuc-fuse] .mcd-grid .mcd-nmt{white-space:nowrap;overflow:visible;max-width:100%}
+
+
 [data-monsuc-fuse] .mfz-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(92px,100%),1fr));gap:5px;margin:5px 0}
 [data-monsuc-fuse] .mfz-choice{position:relative;min-width:0;min-height:76px;display:flex;align-items:center;flex-direction:column;justify-content:center;padding:4px 1px;border:2px solid #666477;border-radius:10px;color:#f4f0fb;background:transparent}
 [data-monsuc-fuse] .mfz-choice[aria-pressed=true]{border-color:#efc477}
@@ -186,7 +186,7 @@ function MonsucFuseSheet({ box, saveBox, onSave, readBox, locked = [], lockWhy =
     <div className={`mfz-slot${(k === 'main' ? !main : main && !mat) ? ' now' : ''}`} key={k}>
       <b className="mfz-lb">{lb}</b>
       {typeof MonsucMonCard === 'function' ? <MonsucMonCard size="m" m={m ? cardM(m) : null} empty="?" onClick={m && !busy ? () => { clearPick(); if (k === 'main') { setMain(null); setMat(null); } else setMat(null); setSure(0); setErr(''); } : null} attrs={{ 'data-monsuc-fuse-slot': k, 'aria-label': m ? `${lb}を選び直す` : `${lb}(まだ選んでいません)` }}/> : null}
-      {m ? <strong className="mfz-fullname">{monsucFuseNick(m)}</strong> : null}
+      {m ? <strong className="mfz-fullname" style={{fontSize:`min(11px, 96cqw / ${Math.max(1,[...monsucFuseNick(m)].length)})`}}>{monsucFuseNick(m)}</strong> : null}
       <small className="mfz-d">{m ? '押すと選び直す' : d}</small>
     </div>);
   const slots = (
@@ -261,7 +261,7 @@ function MonsucFuseSheet({ box, saveBox, onSave, readBox, locked = [], lockWhy =
           {typeof MsxPickTools === 'function' ? <MsxPickTools q={fq} onQ={setFq} sorts={typeof MSX_MM_SORTS !== 'undefined' ? MSX_MM_SORTS : null} sort={fsort} onSort={setFsort} count={cands.length} total={usable.length - (other ? 1 : 0)}/> : null}
           <div style={{ flex: '1 0 auto' }} data-monsuc-fuse-cands>
             {typeof MonsucMonCard === 'function'
-              ? <MonsucCardGrid size="s">{cands.map(m => <MonsucMonCard key={m.id} size="s" m={cardM(m)} onClick={() => (main ? setMat(m.id) : setMain(m.id))} attrs={{ 'data-monsuc-fuse-pick': m.id, 'aria-label': `${monsucFuseNick(m)}を${main ? '副の親' : '主の親'}にする` }}/>)}</MonsucCardGrid>
+              ? <MonsucCardGrid size="s" adjustable>{cands.map(m => <MonsucMonCard key={m.id} size="s" m={cardM(m)} onClick={() => (main ? setMat(m.id) : setMain(m.id))} attrs={{ 'data-monsuc-fuse-pick': m.id, 'aria-label': `${monsucFuseNick(m)}を${main ? '副の親' : '主の親'}にする` }}/>)}</MonsucCardGrid>
               : cands.map(m => card(m, () => (main ? setMat(m.id) : setMain(m.id)), 'border-white/15 bg-slate-800'))}
             {!cands.length ? <p className="mt-2 text-[12px] font-bold text-slate-300">{fq.trim() ? '検索に当てはまるモンスターがいません' : 'ほかに選べるモンスターがいません'}</p> : null}
           </div>
