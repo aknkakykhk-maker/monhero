@@ -60,18 +60,33 @@ const beatQuestLifePlay = (root, b, last, { hit, end, steps = null }) => {
 };
 // EX・合体技・攻撃に付いた回復のあとだけ、同じライフの札で全席を同時に見せる。
 // 原画・技名に数字を重ねず、結果待ちは最大760ms。タップでそのまま進める。
-const BeatQuestLifeTail = ({ b, last, onDone }) => {
+const BeatQuestLifeTail = ({ b, last, phases = [], life = true, onDone }) => {
+  const big = life || phases.some(x=>x.why!=='round' && x.why!=='extra'), ms = big ? 840 : 440;
   const root = React.useRef(null), finish = React.useRef(onDone), done = React.useRef(false);
   finish.current = onDone;
   const end = () => { if (!done.current) { done.current = true; finish.current(); } };
   React.useLayoutEffect(() => {
-    const stop = beatQuestLifePlay(root.current,b,last,{hit:50,end:760}), timer = setTimeout(end,760);
+    const stop = life ? beatQuestLifePlay(root.current,b,last,{hit:50,end:ms}) : () => {}, timer = setTimeout(end,ms);
     return () => { stop(); clearTimeout(timer); };
   }, []);
-  return <div ref={root} className="mhqs mhqs-heal bqp bqh-tail" data-bq-life-tail={last.k} role="status" aria-label="味方のライフの変化" onClick={end} style={beatQuestStoryBattleBgStyle(b)}><BeatQuestLifePlates b={b} last={last} /></div>;
+  return <div ref={root} className={'mhqs mhqs-heal bqp bqh-tail'+(phases.length?' bqg-on':'')+(life?' bqg-life':'')} data-bq-life-tail={last.k} role="status" aria-label="味方のゲージ変化" onClick={end} style={beatQuestStoryBattleBgStyle(b)}><div className="shake" aria-hidden="true"><i className="field-bg" /></div>{life ? <BeatQuestLifePlates b={b} last={last} /> : null}<BeatQuestGutsBands b={b} phases={phases} ms={ms} big={big} /></div>;
 };
 const BEAT_QUEST_LIFE_CSS = `
 .mhqs.bqp.bqh-tail{animation:none!important;opacity:1!important}
+.bqh-tail .shake,.bqh-tail .field-bg{animation:none!important}.bqh-tail .field-bg{filter:brightness(.42)}
+.mhqs.bqh-tail.bqg-life.bqg-on .bqh{top:35%;bottom:auto}
+.bqg-bands{position:absolute;z-index:6;left:5%;right:5%;top:50%;transform:translateY(-50%);color:#ffe27a;text-shadow:1px 2px 2px #331d06,0 1px 5px #24180b;text-align:center;pointer-events:none}
+.bqg-life .bqg-bands{top:71%}.bqg-label{font:800 13px/1.4 var(--bq-serif);color:#fff2c3;margin-bottom:7px}
+.bqg-party{display:flex;justify-content:center;align-items:start;gap:8px}
+.bqg-mem{min-width:0;flex:1 1 0;max-width:220px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;align-items:center}
+.bqg-mem>span{grid-column:1/-1;font:800 12px/1.15 var(--bq-serif);overflow-wrap:anywhere;color:#fff}
+.bqg-amounts{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:3px 6px}
+.bqg-amounts em{font:900 13px/1.2 BqImpactDigits,Arial,sans-serif;color:#efd7a4}.bqg-amounts small{font:700 10px sans-serif;margin-right:2px}
+.bqg-amounts em.active{color:#ffde78}.bqg-bands.big .bqg-amounts em{font-size:18px}
+.bqg-line{height:8px;background:#36291b;border:1px solid #95662c;box-shadow:0 1px 2px #241703;overflow:hidden}.bqg-line i{display:block;height:100%;background:#ffcc60 url('images/ui/beat-quest-battle/battle-gauge-guts.png') center/cover}
+.bqg-num{font:900 13px/1.2 Arial,sans-serif}
+.mhqs.bqp.bqh-tail .bqh .pl .v .now{color:white;text-shadow:0 1px 3px #14131f}
+
 .mhqs.bqh-tail .bqh{inset:50% max(16px,6%) auto;transform:translateY(-50%);display:block}
 .mhqs.bqh-tail .bqh .hit{align-items:center;justify-content:center}
 .mhqs.bqh-tail .bqh .pl{max-width:240px;color:white;border:0;border-radius:0;background:none;text-shadow:0 1px 4px #050812,1px 0 2px #111}

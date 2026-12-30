@@ -26,3 +26,17 @@ assert.equal(pair({ members, log: [idle, { k: 'foe', pre: 'sup' }] }), null);
 const old = pair({ members, log: [heal, { k: 'foe', pre: 'sup' }] });
 assert.equal(old.lead.members, members); assert.equal(old.lead.log.at(-1), heal);
 console.log('OK 防ぐ番の表示順・回復前後・待機・前の番との切り分け・旧記録・記録無変更');
+// 費用と返還が同じ手で相殺しても、2つの実差は独立。予測と復元ログには札を出さない。
+const c = fs.readFileSync(path.join(path.dirname(file),'39-beat-quest-charge.jsx'),'utf8');
+const src = c.slice(c.indexOf('const BEAT_QUEST_GAUGE_FRAMES'),c.indexOf('const beatQuestGaugeCaption'));
+const {trace,phases} = vm.runInNewContext(src+';({trace:beatQuestGaugeTrace,phases:beatQuestGaugePhases})');
+const state = (...g) => ({members:g.map(guts=>({guts}))});
+const s=state(98,100,60), g=trace(s), h={}, f={};
+g.mark('cost',state(78,100,60)); g.mark('effect',state(98,100,80));g.save(h);
+g.mark('round',state(100,100,85));g.save(f);
+assert.deepEqual(JSON.parse(JSON.stringify(phases(h))),[{why:'cost',from:[98,100,60],to:[78,100,60]},{why:'effect',from:[78,100,60],to:[98,100,80]}]);
+assert.deepEqual(JSON.parse(JSON.stringify(phases(f))),[{why:'round',from:[98,100,80],to:[100,100,85]}]);
+assert.equal(phases({...h}).length,0);assert.deepEqual(s,state(98,100,60));assert.deepEqual(h,{});
+const none=trace(s);none.mark('effect',s);const rest={};none.mark('rest',state(100,100,60));none.save(rest);
+assert.equal(phases(rest).length,0);
+console.log('OK 消費と返還・ラウンド回復・実差0・上限・別ログの独立・既存のためるは重複しない');

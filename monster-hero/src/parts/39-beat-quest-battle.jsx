@@ -537,7 +537,7 @@ const beatQuestDefensePair = (b) => {
 };
 // その番で敵を倒したか(味方の攻撃で体力が0になった)
 const beatQuestSceneKo = (b, last) => !!(b && last && last.k === 'ally' && b.foe && b.foe.hp <= 0 && b.over === 'win');
-const BEAT_QUEST_SCENE_SEEN = { key: '', lead: '', attack: '', onEnd: null }; // 同じ番の場面は1回だけ(画面を開き直しても出し直さない)。onEnd … 遠征の最後の場面を見終えたら結果の画面へ進める(BeatQuestScreenMain が置く)
+const BEAT_QUEST_SCENE_SEEN = { key: '', lead: '', attack: '', pulse: '', onEnd: null }; // 同じ番の場面は1回だけ(画面を開き直しても出し直さない)。onEnd … 遠征の最後の場面を見終えたら結果の画面へ進める(BeatQuestScreenMain が置く)
 // まだ見ていない場面があるか。遠征の最後の戦いで倒した番も、この場面(崩れる → 「撃破!」)を見てから結果の画面へ進む
 //   (前は決着と同時に結果の画面へ替わり、最後の一撃の演出が出なかった・社長 12/15「ダメージの演出なしで倒したことになっていた」)
 const beatQuestSceneDue = (b) => { if (!b || !b.log || !b.log.length) return false; const lg = b.log[b.log.length - 1]; return lg.k !== 'rest' && BEAT_QUEST_SCENE_SEEN.key !== beatQuestSceneKey(b); };
@@ -3255,12 +3255,12 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   const sceneLog = b.log.length ? b.log[b.log.length - 1] : null;
   const pair = React.useMemo(() => beatQuestDefensePair(b), [b]);
   // この部品を開いた時だけ進み具合を写す。再描画で再生中の場面を飛ばさない。
-  const resumed = React.useMemo(() => ({ lead: BEAT_QUEST_SCENE_SEEN.lead === sceneKey, attack: BEAT_QUEST_SCENE_SEEN.attack === sceneKey }), [sceneKey]);
+  const resumed = React.useMemo(() => ({ lead: BEAT_QUEST_SCENE_SEEN.lead === sceneKey, attack: BEAT_QUEST_SCENE_SEEN.attack === sceneKey, pulse: BEAT_QUEST_SCENE_SEEN.pulse === sceneKey }), [sceneKey]);
   const [leadDone, setLeadDone] = React.useState('');
   const leadOn = !!pair && !resumed.lead && !resumed.attack && leadDone !== sceneKey;
   const view = !pair ? b : leadOn ? pair.lead : pair.attack, shown = view.log[view.log.length - 1];
   const playKey = sceneKey + (pair ? leadOn ? '|lead' : '|attack' : '');
-  const sceneWant = !!(!(pair && resumed.attack) && sceneLog && sceneLog.k !== 'rest' && BEAT_QUEST_SCENE_SEEN.key !== sceneKey);
+  const sceneWant = !!(!resumed.pulse && !(pair && resumed.attack) && sceneLog && sceneLog.k !== 'rest' && BEAT_QUEST_SCENE_SEEN.key !== sceneKey);
   const [scene, setScene] = React.useState(sceneWant);
   const [total, setTotal] = React.useState(false);
   // 演奏の舞台とフィニッシュに出す全身の絵(染めた子は焼く)を、戦いの画面を開いた時に先に焼いておく(押した瞬間の仕事を減らす・焼いた絵はためて使い回す)
@@ -3315,13 +3315,19 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
     if (leadOn) BEAT_QUEST_SCENE_SEEN.lead = sceneKey;
     else BEAT_QUEST_SCENE_SEEN.attack = sceneKey;
   }, [pair, scene, sceneKey, leadOn, resumed.attack]);
-  React.useEffect(() => { if (pair && resumed.attack && BEAT_QUEST_SCENE_SEEN.key !== sceneKey) sceneDone(); }, [sceneKey]);
-  const [tailKey,setTailKey] = React.useState(''), tailOn = tailKey === sceneKey;
+  React.useEffect(() => { if (((pair && resumed.attack) || resumed.pulse) && BEAT_QUEST_SCENE_SEEN.key !== sceneKey) sceneDone(); }, [sceneKey]);
+  const [tailKey,setTailKey] = React.useState(''), tailOn = tailKey === playKey;
+  const pulseLog = pair && leadOn ? b.log[b.log.length-2] : sceneLog, meterPhases = beatQuestGaugePhases(pulseLog);
+  const pulseLife = !!(pulseLog && ['ex','ally'].includes(pulseLog.k) && beatQuestLifeEffect(pulseLog));
+  const showTail = !!(fxOn && beatQuestFxLen()!=='none' && (pulseLife || meterPhases.length));
+  React.useLayoutEffect(()=>{if(tailOn && !leadOn) BEAT_QUEST_SCENE_SEEN.pulse=sceneKey;},[tailOn,leadOn,sceneKey]);
+  const endPulse = () => { setTailKey(''); if (leadOn) setLeadDone(sceneKey); else sceneDone(); };
   const finishAction = () => {
-    if (!tailOn && ['ex','ally'].includes(sceneLog?.k) && fxOn && beatQuestFxLen() !== 'none' && beatQuestLifeEffect(sceneLog)) { setTailKey(sceneKey); return; }
+    if (!tailOn && showTail) { setTailKey(playKey); return; }
     sceneDone();
   };
-  const finishShown = () => { if (leadOn) { setLeadDone(sceneKey); return; } finishAction(); };
+  const finishShown = () => { if (leadOn && !showTail) { setLeadDone(sceneKey); return; } finishAction(); };
+  React.useLayoutEffect(()=>{ if (sceneLog?.k==='rest' && !resumed.pulse && showTail && !charge && !tailOn && BEAT_QUEST_SCENE_SEEN.key!==sceneKey) {setScene(true);setTailKey(playKey);} },[sceneKey,!!charge]);
   const shownSkip = leadOn || sceneSkip;
   // 2つの場面が終わるまで、下の戦いには被弾前の姿を残す(短い札／演出なしでも同じ)。
   const pairBusy = !!pair && (sceneWant || scene), pairUnder = pairBusy && !charge && beatQuestFxLen() !== 'none' && !(leadOn && shown.k === 'idle');
@@ -3458,7 +3464,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
       {!scene && !again ? <BeatQuestFxTrialPanel canLoop={!sceneSkip} onLoop={() => setAgain(1)} /> : null}
       {pairUnder ? <div className="mhqs mhqs-ally bqp bqd-under" data-bq-defense-under aria-hidden="true" style={beatQuestStoryBattleBgStyle(b)}><div className="shake"><i className="field-bg" /></div></div> : null}
       {charge ? <BeatQuestCharge key={`c${charge.key}`} charge={charge} onDone={() => { if (leadOn && shown.k === 'idle') setLeadDone(sceneKey); setCharge(null); }} /> : null}
-      {scene && tailOn ? <BeatQuestLifeTail key={'life'+sceneKey} b={b} last={sceneLog} onDone={sceneDone} /> : null}
+      {scene && tailOn ? <BeatQuestLifeTail key={'gauge'+playKey} b={b} last={pulseLog} phases={meterPhases} life={pulseLife} onDone={endPulse} /> : null}
       {scene && !tailOn && sceneEx ? <BeatQuestExShow key={sceneKey} b={b} log={sceneLog} fresh={exFresh.current} onDone={finishAction} /> : null}
       {charge || !scene || tailOn || !shown || sceneEx || (pair && resumed.attack) ? null : leadOn && shown.k === 'idle' ?
         <BeatQuestQuickNote key={playKey} b={view} log={shown} ms={600} onDone={finishShown} /> :
