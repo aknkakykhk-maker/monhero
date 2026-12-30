@@ -61,7 +61,7 @@ const stages = [
 for (const [i, names] of stages.entries()) {
   const no = 11 + i, boss = Q.beatQuestStoryBossOf(no), party = partyOf();
   const initial = start(no);
-  assert.equal(initial.foe.hpMax, boss.hp, '物語の表にあるライフを港で上書きしない');
+  assert.equal(initial.foe.hpMax, Math.round(boss.hp * Q.beatQuestArmFoeUp(no)[0]), '物語の表にあるライフ(武器の能力の分だけ増やした数)を港で上書きしない');
   assert.equal(initial.foe.port.taken, undefined);
   assert.equal(start(no, { lap: true }).foe.port.taken, undefined);
   let b = long(initial);
@@ -200,7 +200,7 @@ for (const round of [1, 2]) {
   b = beforeFoe(b);
   assert.equal(b.round, 4); assert.equal(b.foe.port.awake, 4); assert.equal(b.foe.adventureTaken, 1);
   assert.equal(Q.beatQuestFoeTechNow(b).portMul, 1.3);
-  assert.equal(Q.beatQuestFoeTechNow(beforeFoe(foe(foe(b)))).portMul, 1);
+  assert.equal(Q.beatQuestFoeTechNow(beforeFoe(foe(foe(b)))).portMul, 1.2); // 寝起きの +30% は切れるが、怒りはラウンドごとに +10% ずつ残る(r1226-583)
   const x = start(16, { boss: { ...Q.beatQuestStoryBossOf(16), speed: 1 } });
   const m = x.members[x.queue[0].i]; m.pow = m.wise = 3000;
   const woke = act(x, 3);
@@ -247,7 +247,7 @@ for (let mask = 0; mask < 64; mask++) {
   assert.equal(b.foe.port.open, open, '弦 ' + mask);
   assert(!b.foe.port.marks.some(Boolean));
   if (b.over) continue;
-  assert.equal(b.foe.adventureTaken, open ? 1.35 : 0.8);
+  assert.equal(b.foe.adventureTaken, open ? 1.35 : 0.4); // 弦がそろうまでのシールド(r1226-583)
   while (b.round === 2) b = act(b, 0);
   assert(b.foe.port.open, '次のラウンド ' + mask);
   while (b.round === 3) b = act(b);

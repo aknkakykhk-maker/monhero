@@ -14,8 +14,8 @@ function boss(no, sample) {
 }
 function play(no, sample, extended = false) {
   let b = boss(no, sample);
-  // 17は全体技で4〜6手で終わる隊。実戦の後、味方のライフだけを倍にした長時間観察も別記する。
-  if (extended) for (const m of b.members) m.hp = m.hpMax *= 2;
+  // 並びの種類を見るための長時間観察。早く負けると並びが短くなるので、味方のライフだけを4倍にする。
+  if (extended) for (const m of b.members) m.hp = m.hpMax *= 4;
   const ranks = [], moves = [];
   let breath = 0;
   if (!sample) console.log(no, b.members.map(m => m.sp + ' Lv' + m.lv).join(' / '));
@@ -60,6 +60,7 @@ function play(no, sample, extended = false) {
       const expected = Q.beatQuestFoeTechNow(b);
       if (no === 18) expected.portEl = next.round % 2 ? 'water' : 'wind';
       if (no === 16) expected.portMul = next.foe.port.awake && next.round < next.foe.port.awake + 2 ? 1.3 : 1;
+      if (next.foe.port.rage) expected.portMul = (no === 16 ? expected.portMul : 1) * (1 + next.foe.port.rage);
       assert.deepEqual(Q.beatQuestFoeTechNow(next), expected);
     }
     b = next;
@@ -72,7 +73,7 @@ for (const no of [20, 14, 11, 12, 13, 15, 16, 17, 18, 19]) {
     const normal = range(0, 9).map(i => play(no, i));
     console.log('17 通常の並び', new Set(normal).size);
   }
-  const rows = range(0, 9).map(i => play(no, i, no === 17));
+  const rows = range(0, 9).map(i => play(no, i, true));
   assert.equal(new Set(rows).size, 10);
 }
 

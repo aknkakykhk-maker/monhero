@@ -41,7 +41,7 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
     const rows = on ? [] : beatQuestForceRows(st, W.gear), me = rows.find((r) => r.key === key), one = on ? base.one : me ? me.v : 0, all = on ? base.all : beatQuestForceTotal(rows);
     const list = [];
     if (isArm) { const a = now ? beatQuestArmTech(now, m.sp) : null, b = x ? beatQuestArmTech(x, m.sp) : null; if (a || b) list.push(bqgbRow('威力', a ? a.power : 0, b ? b.power : 0), bqgbRow('ガッツ', a ? a.guts : 0, b ? b.guts : 0, -1)); }
-    else { const s = bqgStatsOf(m, beatQuestMemberEquipFx(W.gear, key, m.sp, lv).fx, true); for (const [k, label] of BQG_STAT_ROWS) list.push(bqgbRow(label, stats[k], s[k])); }
+    else { const s = bqgStatsOf(m, beatQuestMemberEquipFx(W.gear, key, m.sp, lv).fx, true, W.gear); for (const [k, label] of BQG_STAT_ROWS) list.push(bqgbRow(label, stats[k], s[k])); }
     return { x, uid, own, on, rows: list, one, all, force: bqgbRow('総合力', base.one, one), team: bqgbRow('チーム総合力', base.all, all) };
   };
   const items = !cur ? [] : isArm ? st.arms.items : (gc.gear.items || []).filter((it) => beatQuestStoryEquipKind(it) === (cur.k === 'armor' ? 'armor' : 'acc'));
@@ -107,7 +107,7 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
       <section className="bqgb-f bqk-paper" data-beat-quest-board-look={s.id}>
         <div className="tx" ref={beatQuestMoreRef}><p className="hd"><i>{s.name}</i><span>{s.shut ? '' : beatQuestNmCut(`${nameOf(x)}${star > 1 ? ` ★${star}` : ''}`)}</span></p>
           {s.shut ? <b className="big">第{BEAT_QUEST_ARM_SLOT_AT[s.at]}話で開く</b>
-            : s.at !== undefined ? <><p className="tn"><b>{T ? T.name : '—'}</b><BeatQuestRoles list={T ? T.roles : []} /></p><p className="say" style={JA_WRAP_STYLE}>{T ? jaWrap(T.say) : ''}</p>{T ? <p className="nu"><BeatQuestPower T={T} /><span>ガッツ <b>{T.guts}</b></span></p> : null}</>
+            : s.at !== undefined ? <><p className="tn"><b>{T ? T.name : '—'}</b><BeatQuestRoles list={T ? T.roles : []} /></p><p className="say" style={JA_WRAP_STYLE}>{T ? jaWrap(T.say) : ''}</p>{T ? <p className="nu"><BeatQuestPower T={T} /><span>ガッツ <b>{T.guts}</b></span></p> : null}{x ? <p className="say" data-beat-quest-arm-stat>{beatQuestArmStatText(x).join(' ')}</p> : null}</>
               : <ul>{fxs.length ? fxs.map((v) => <li key={v}>{beatQuestFxCut(v)}</li>) : <li>能力だけが上がる</li>}</ul>}</div>
         {s.shut ? null : <BeatQuestKitSub data-beat-quest-board-change onClick={() => setPick(s.id)}>替える ▶</BeatQuestKitSub>}
       </section>);
@@ -159,7 +159,7 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
   const face = <img src={beatQuestFaceSrc(m.sp)} alt="" draggable={false} />;
   const side = (x, label) => {
     const T = isArm ? techOf(x) : null, extra = isArm && x && beatQuestArmTechs(x, m.sp)[1];
-    return { label, guts: T ? T.guts : null, children: extra ? <p className="say" data-beat-quest-other-tech>{extra.name}・ランク{extra.rank} {extra.help ? '支援' : '威力' + extra.power} ガッツ{extra.guts}</p> : null, from: x ? nameOf(x) : isArm ? '自分の技' : 'なし', art: x ? art(x) : face, T: T || (x ? { say: beatQuestGearSays(x, st.farm).slice(0, 2).map((v) => <span key={v} className="ln">{beatQuestFxCut(v)}</span>) } : null) }; };
+    return { label, guts: T ? T.guts : null, children: <>{isArm && x ? <p className="say" data-beat-quest-arm-stat style={{ fontSize: 11, lineHeight: '15px' }}>{beatQuestArmStatText(x).map((v) => <span key={v} style={{ display: 'inline-block', whiteSpace: 'nowrap', marginRight: 4 }}>{v}</span>)}</p> : null}{extra ? <p className="say" data-beat-quest-other-tech style={{ fontSize: 11, lineHeight: '15px' }}>{extra.name}・ランク{extra.rank} {extra.help ? '支援' : '威力' + extra.power} ガッツ{extra.guts}</p> : null}</>, from: x ? nameOf(x) : isArm ? '自分の技' : 'なし', art: x ? art(x) : face, T: T || (x ? { say: beatQuestGearSays(x, st.farm).slice(0, 2).map((v) => <span key={v} className="ln">{beatQuestFxCut(v)}</span>) } : null) }; };
   const detail = sel ? (
     <section className="bqgb-d bqk-paper" data-beat-quest-board-detail={sel.uid || ''}>
       <BeatQuestCompare now={side(now, '今')} next={sel.on ? null : side(sel.x, sel.uid === null ? '外す' : sel === rec ? 'おすすめ' : '候補')} />

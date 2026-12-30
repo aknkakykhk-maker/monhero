@@ -20,11 +20,11 @@ const BeatQuestStoryAct = ({ script, step, wide }) => {
   const act = beatQuestActOf(script[step]); if (!act || !act.sp || act.kind === 'dash' || act.kind === 'back') return null;
   let frame = false; for (let i = 0; i <= step; i++) if (script[i] && typeof script[i].frame === 'string') frame = script[i].frame === 'game';
   // 足あと: 横は下の窓で道が隠れるので、道の所を大きく写した背景に替える
-  if (act.kind === 'foot') return <div key={`act${step}`} data-bq-act="foot" data-frame={frame ? '' : undefined} data-wide={wide ? '' : undefined} aria-hidden="true"><ViewCss>{BEAT_QUEST_ACT_CSS}</ViewCss>{wide ? <i className="road" /> : null}<BeatQuestActFoot sp={act.sp} wide={wide} /></div>;
+  if (act.kind === 'foot') return <div key={`act${script[step].two ? step - 1 : step}`} data-bq-act="foot" data-frame={frame ? '' : undefined} data-wide={wide ? '' : undefined} aria-hidden="true"><ViewCss>{BEAT_QUEST_ACT_CSS}</ViewCss>{wide ? <i className="road" /> : null}<BeatQuestActFoot sp={act.sp} wide={wide} /></div>;
   const hide = act.kind === 'drumHide', drum = hide || act.kind === 'drum', at = drum ? null : BEAT_QUEST_ACT_PEEK[act.kind]; if (!drum && !at) return null;
   const [u, v, w] = drum ? [0.415, 0.42, 0.2] : at[wide ? 1 : 0], hops = beatQuestHopsOf(script[step]).length;
   return (
-    <div key={`act${step}`} data-bq-act={act.kind} data-frame={frame ? '' : undefined} data-wide={wide ? '' : undefined} aria-hidden="true" style={{ '--wait': `${BEAT_QUEST_HOP_AT + hops * BEAT_QUEST_HOP_STEP}ms` }}><ViewCss>{BEAT_QUEST_ACT_CSS}</ViewCss>
+    <div key={`act${script[step].two ? step - 1 : step}`} data-bq-act={act.kind} data-frame={frame ? '' : undefined} data-wide={wide ? '' : undefined} aria-hidden="true" style={{ '--wait': `${BEAT_QUEST_HOP_AT + hops * BEAT_QUEST_HOP_STEP}ms` }}><ViewCss>{BEAT_QUEST_ACT_CSS}</ViewCss>
       <div className="pic">
         {!drum || hide || !wide ? null : <i className="cut" style={{ backgroundImage: 'url(images/story-bg/bq_village_day.webp)', clipPath: `polygon(${BEAT_QUEST_ACT_DRUM})` }} />}
         <span style={{ left: `${(u - w / 2) * 100}%`, width: `${w * 100}%`, height: `${w * 100}%`, top: `${(v - w) * 100}%` }}><b><BeatQuestActMon sp={act.sp} /></b></span>

@@ -1296,11 +1296,21 @@ const BeatQuestPortRelease = ({ b, log, onDone }) => {
     <div className="ui"><div className="band"><em>ひれの結び目</em></div></div>
   </div>;
 };
+// 味方だけを助ける技は、記録では攻撃(ダメージ0)なので、場面では回復・支援として見せる。敵へは殴りかからない
+//   (2026-12-31 社長「支援系や回復系なのに攻撃モーションになってる じっさいダメージは与えてない」)
+const beatQuestIsHelp = (l) => !!(l && l.k === 'ally' && l.help && !(l.v > 0));
+const beatQuestSceneLast = (b) => { const l = b.log[b.log.length - 1]; return beatQuestIsHelp(l) ? { ...l, k: 'heal', sup: 'arm', helped: true } : l; };
+// 助ける技の場面に出す字。技を選ぶ画面と同じ文に、続く長さを足す(戻ったライフは、1体ずつの帯の上に出る)。1行は10字くらいまで
+const beatQuestHelpLines = (b, l) => {
+  const m = b.members[l.i], t = m ? beatQuestTechById(m.sp, l.id, m) : null, R = (t && beatQuestTechRole(t)) || {}, text = (t && t.help) || beatQuestFxWords(l).join('・');
+  const lines = String(text).split('・').filter(Boolean).flatMap((x) => { const out = []; for (const w of x.split(/(?<=[ のがを])/)) { const at = out.length - 1; if (at >= 0 && (out[at] + w).trim().length <= 11) out[at] += w; else out.push(w); } return out.map((w) => w.trim()); });
+  return [...lines, ...(Number(t && t.turns || R.turns) > 0 && (R.regen || R.atkUp || R.defUp) ? [`（${t && t.turns || R.turns}ラウンド続く）`] : [])];
+};
 const BeatQuestScene = ({ b, onDone, onFinalHit }) => {
   const polish = beatQuestPolishOn();
   const rootRef = React.useRef(null);
-  const last = b.log[b.log.length - 1];
-  const numRef = React.useRef(null);
+  const last = React.useMemo(() => beatQuestSceneLast(b), [b]);
+  const numRef = React.useRef(null), many = polish && beatQuestHurtMany(b, last);
   const doneRef = React.useRef(false);
   const timers = React.useRef([]);
   const florielSe = React.useRef(null);
@@ -1331,7 +1341,8 @@ const BeatQuestScene = ({ b, onDone, onFinalHit }) => {
   // 磨きの版は、あとから出していた合計の札をやめて、この場面の数字を合計にする(内訳は数字の下)
   const shown = last.k === 'ally' && !polish ? split.fin : last.v;
   // その場で戻るライフが無い助ける技(毎ラウンド回復・強化など)は、「+0」ではなく効果の名前を見せる
-  const word = last.k === 'heal' && !(last.v > 0) ? beatQuestFxWords(last).slice(0, 2).join('\n') || '変化なし' : '';
+  const helpLines = last.helped ? beatQuestHelpLines(b, last) : null;
+  const word = helpLines && helpLines.length ? helpLines.join('\n') : last.k === 'heal' && !(last.v > 0) ? beatQuestFxWords(last).slice(0, 2).join('\n') || '変化なし' : '';
   const big = beatQuestSceneBig(last);
   const portLook = polish && beatQuestPortMoveLook(b, last);
   const rescue = beatQuestPortBoss(b)?.no === 20;
@@ -1372,7 +1383,7 @@ const BeatQuestScene = ({ b, onDone, onFinalHit }) => {
       } }, se.at / spd)); }
     }
     let counter = 0, lastNumber = null;
-    const numText = (v) => word ? word : `${last.k === 'heal' ? '+' : last.k === 'foe' ? '−' : ''}${v.toLocaleString()}`;
+    const numText = (v) => word ? word : `${many ? '合計 ' : ''}${last.k === 'heal' ? '+' : last.k === 'foe' ? '−' : ''}${v.toLocaleString()}`;
     const t0 = performance.now(), from = fx ? fx.hit : 1350 / spd, to = fx ? fx.hit + (fx.tally ? fx.tally.end : 60) : 1750 / spd; // 技の演出がある時は、当たった瞬間に数字を出して弾けさせる(連打の技は、最後の1打で合計が決まるように積み上げる)
     if (fx && numRef.current) fx.pop(numRef.current, shown === 0 && !word && last.k !== 'heal' ? (last.k === 'ally' ? '' : 'ノーダメージ') : numText(shown));
     const step = () => {
@@ -1462,7 +1473,7 @@ const BeatQuestScene = ({ b, onDone, onFinalHit }) => {
                 </div>
               );
             })}
-            <b className={`num${portLook && shown === 0 ? ' bqpt-no-hit' : ''}${word ? ' wd' : ''}`} ref={numRef}>{word || portLook ? '' : 0}</b>
+            <b className={`num${portLook && shown === 0 ? ' bqpt-no-hit' : ''}${word ? ` wd${helpLines && helpLines.length > 2 ? ' many' : ''}` : many ? ' sum' : ''}`} ref={numRef}>{word || portLook ? '' : 0}</b>
           </div>
         ) : null}
         {polish && (last.k === 'foe' || last.k === 'heal') ? <BeatQuestLifePlates b={b} last={last} /> : null}
@@ -2601,6 +2612,7 @@ const beatQuestPortMemberMark = (b, i) => {
 const BEAT_QUEST_PORT_BATTLE_CSS = `
 .bqv-bar .bqpt-sh{position:absolute;left:0;top:0;bottom:0;z-index:2;background:linear-gradient(#f2feff,#7fdcff 45%,#3aa6e6);box-shadow:inset 0 0 0 1px #ffffffb0;opacity:.92}
 .bqp-sub .tag.shield{background:#0f4a78;color:#dff6ff}
+.mhqs .brace-stamp[data-beat-quest-port-stamp]{top:19%;font-size:min(9.6cqw,13cqh,46px);color:#eefbff;-webkit-text-stroke-color:#12497a}.mhqs .brace-stamp[data-beat-quest-port-stamp=revive]{color:#fff3c4;-webkit-text-stroke-color:#5a2478}
 .bqpt-pose{position:absolute;inset:0;transform-origin:50% 94%;transition:scale .32s,rotate .32s;scale:var(--swell,1)}
 .bqpt-signal,.bqpt-vine{position:absolute;inset:0;z-index:2;width:100%;height:100%;overflow:visible;pointer-events:none}
 .bqpt-alert{position:absolute;z-index:3;top:14%;right:85%;white-space:nowrap;border:2px solid #ffdf9c;border-radius:12px;padding:2px 7px;background:#56213e;color:#fff4c4;font:bold 13px/1.2 sans-serif;box-shadow:0 2px 4px #28103980;pointer-events:none}
@@ -2755,7 +2767,7 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide, onPred, onHurt
       {stack ? null : next}
       {show ? <BeatQuestDamageTag b={b} pred={pred} onClick={onPred} /> : pred ? <div data-beat-quest-pred className={`bqp-pred heal${pred.help ? ' help' : ''}`} style={{ '--n': pred.help ? pred.help.length : `${pred.lo.toLocaleString()}${pred.lo === pred.hi ? '' : `〜${pred.hi.toLocaleString()}`}`.length }} key={`${pred.lo}-${pred.hi}-${pred.help || ''}`}>
         <small>{pred.help ? `${pred.who}へ` : beatQuestPredictionLabel(pred.sup)}</small>
-        <b>{pred.help ? pred.help : `+${pred.lo === pred.hi ? pred.lo.toLocaleString() : `${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}`}`}{pred.heal && (pred.sup === 'cheer' || pred.sup === 'guard') ? '%' : ''}</b>
+        <b>{pred.help ? beatQuestHelpPieces(pred.help) : `+${pred.lo === pred.hi ? pred.lo.toLocaleString() : `${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}`}`}{pred.heal && (pred.sup === 'cheer' || pred.sup === 'guard') ? '%' : ''}</b>
       </div> : null}
     </div>
   );
@@ -3075,6 +3087,8 @@ const beatQuestSupportResult = (l) => {
 // 合計ダメージの札(フィニッシュの専用画面のあと、戦いの画面に1.6秒・押すと閉じる)
 const BEAT_QUEST_TOTAL_MS = 1600;
 // 1体ぶんのダメージ。子ごとに違う時は「65〜69」。当たる前から倒れていた子は数えない
+// 味方を助ける技の見込みの字。言葉の切れ目(間・「・」・助詞の後)でだけ折る(2026-12-31 社長「表示ズレ」: iPhone は word-break: auto-phrase が効かず「ラ/イフ」と折れた)
+const beatQuestHelpPieces = (t) => String(t || '').split(/(?<=[ ・])|(?<=[のがを])(?=[^ ・])/).map((x, i) => <span key={i} className={/ $/.test(x) ? 'sp' : undefined}>{x.trim()}</span>);
 const beatQuestHurtSpan = (b, log) => { const l = b.members.map((m, i) => i).filter((i) => (log.target === 'all' ? beatQuestHpBefore(log, b.members[i], i, 0) > 0 : log.aim === i || beatQuestHurtOf(log, i) > 0)).map((i) => beatQuestHurtOf(log, i)), lo = Math.min(...l), hi = Math.max(...l); return !l.length ? '0' : lo === hi ? hi.toLocaleString() : `${lo.toLocaleString()}〜${hi.toLocaleString()}`; };
 const BeatQuestTotal = ({ b, log, onDone }) => {
   React.useEffect(() => { const t = setTimeout(onDone, BEAT_QUEST_TOTAL_MS); return () => clearTimeout(t); }, []);
@@ -4147,7 +4161,10 @@ body[data-bq-scene-over] [data-beat-quest-coach]:not([data-hold]) :is(.mhbq-coac
 .mhqs.bqp .pm img{width:30px;height:30px;flex:none}
 .mhqs.bqp .pm .hp{flex:1;width:auto;height:12px;border-radius:0;border:2px solid #c9a56a;background:#2b1d12}
 .mhqs.bqp.mhqs-foe .party .num,.mhqs.bqp.mhqs-heal .party .num{top:-38cqh;font:900 min(26cqw,calc(110cqw / var(--bqp-n)),32cqh)/.9 BqImpactDigits,'Arial Black',sans-serif;-webkit-text-stroke:.09em #3a0f0c;color:#ff8f74;animation:bqpNumC 1.05s 1.35s both}
+.mhqs.bqp:is(.mhqs-foe,.mhqs-heal) .party .num.sum{font:900 min(8cqw,13cqh,40px)/1.1 var(--bq-serif);white-space:pre;-webkit-text-stroke-width:.16em;paint-order:stroke fill}
+@container (orientation:landscape){.mhqs.bqp:is(.mhqs-foe,.mhqs-heal) .party .num.sum{display:none}}
 .mhqs.bqp.mhqs-heal .party .num.wd{font:900 min(8cqw,13cqh,44px)/1.25 var(--bq-serif);white-space:pre;text-align:center;-webkit-text-stroke:.22em #12382a;paint-order:stroke fill;letter-spacing:.02em}
+.mhqs.bqp.mhqs-heal .party .num.wd.many{font-size:min(6.6cqw,9cqh,36px)}
 @container (orientation:landscape){.mhqs.bqp.mhqs-heal .party .num.wd{top:-62cqh}}
 .mhqs.bqp.mhqs-heal .party .num{top:-55cqh;color:#b9ffb0;-webkit-text-stroke-color:#0f3a1c}
 @keyframes bqpNumC{0%{transform:translate(-50%,-50%) scale(2.1);opacity:0}12%{transform:translate(-50%,-50%) scale(.86);opacity:1}24%{transform:translate(-50%,-50%) scale(1.1)}36%,100%{transform:translate(-50%,-50%);opacity:1}}
@@ -4307,7 +4324,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   const chargePrev = React.useRef(b), [chargeOn, setCharge] = React.useState(null), charge = !fxOn ? null : chargeOn && chargeOn.key === sceneKey ? chargeOn : chargePrev.current !== b ? beatQuestChargeOf(chargePrev.current, b, sceneKey) : null;
   React.useLayoutEffect(() => { chargePrev.current = b; if (charge && charge !== chargeOn) setCharge(charge); });
   const sceneEx = !!(sceneLog && sceneLog.k === 'ex'); // EX と合体技は、専用の場面(39-beat-quest-ex-show.jsx)
-  const sceneSkip = !!beatQuestPortMoveLook(b, sceneLog) || !sceneLog || sceneEx || sceneLog.k === 'heal' || sceneLog.k === 'rest' || (!!beatQuestFlorielScene(b, sceneLog) && !(fxOn && BEAT_QUEST_BOUT.of(b)));
+  const sceneSkip = !!beatQuestPortMoveLook(b, sceneLog) || !sceneLog || sceneEx || sceneLog.k === 'heal' || beatQuestIsHelp(sceneLog) || sceneLog.k === 'rest' || (!!beatQuestFlorielScene(b, sceneLog) && !(fxOn && BEAT_QUEST_BOUT.of(b)));
   // 決着の場面の間は、画面の外側に出る案内の輪も隠す。body に印を付ける(:has で画面全体を調べる書き方は、演奏まで重さが残る)
   const overScene = !!(fxOn && (sceneWant || scene) && b.over);
   React.useLayoutEffect(() => { if (!overScene) return undefined; document.body.setAttribute('data-bq-scene-over', ''); return () => document.body.removeAttribute('data-bq-scene-over'); }, [overScene]);

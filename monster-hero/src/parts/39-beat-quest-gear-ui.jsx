@@ -878,10 +878,12 @@ const bqgSetsOn5 = (mine5, byUid) => {
   return BEAT_QUEST_SETS.filter((x) => got[x.id]).map((x) => ({ id: x.id, name: x.name, n: got[x.id].size, max: x.bases.length }));
 };
 // その子の強さ(装備こみ)
-const bqgStatsOf = (m, fx, armed = false) => {
+// equip … 装備一式(武器の能力も足す)
+const bqgStatsOf = (m, fx, armed = false, equip = null) => {
   const s = beatQuestStatsWithFx(beatQuestMemberStats(m), fx || {});
   const up = armed ? beatQuestArmLvUp(s.lv) : 1; // 新しい武器の時は、戦いと同じ伸びで見せる
-  return { lv: s.lv, atk: Math.round(s.atk * up), def: s.def, hp: Math.round(s.hp * up), speed: s.spd };
+  const W = beatQuestArmStatSum(armed && equip && equip.arms ? beatQuestArmsOf(equip.armWield, equip.arms, beatQuestMemberKey(m), equip.armSlots || 1) : []);
+  return { lv: s.lv, atk: Math.round(s.atk * up) + W.atk, def: s.def + W.def, hp: Math.round(s.hp * up) + W.hp, speed: s.spd + W.spd };
 };
 // 図鑑に並べる土台(第1章の40個)。まだ中身の無い土台は名前と部位だけ先に持つ(中身が入ったら BEAT_QUEST_GEAR_BASES の名前が勝つ)
 const BQG_CODEX_EXTRA = Object.freeze({
@@ -1555,7 +1557,7 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null, trim 
   // サブの枠はレベルで開く(r1215-013)。付けている物は全部見せ(subsAll)、開いていない枠の物は「Lv.○で開く」で効かない(保存は消さない)
   const subOpen = beatQuestSubSlots(lvM);
   const subsAll = beatQuestSubOf(st.wsub, st.weapons, key, m.sp).filter((x) => !eq.wpn || x.w.uid !== eq.wpn.uid);
-  const fx = eq.fx, stats = bqgStatsOf(m, fx, armsOn);
+  const fx = eq.fx, stats = bqgStatsOf(m, fx, armsOn, baseGear);
   const seen = new Set(st.ui.seen);
   const wearRows = storyLayout?.ok ? Object.fromEntries(Object.entries(storyLayout.record.members).map(([k, r]) => [k, [r.armor, ...r.acc]])) : loQ; // だれが付けているか(物語・修行は、その付け方で見る)
   const ownerSp = (uid) => { const k = Object.keys(wearRows).find((x) => Object.values(wearRows[x]).includes(uid)); const mm = k ? party.members.find((x) => beatQuestMemberKey(x) === k) : null; return mm ? mm.sp : ''; };
@@ -1736,7 +1738,7 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null, trim 
     ? beatQuestStoryEquipChange(storyLayout, gc, key, advKey, candidate) : null;
   const confirmedChange = change?.reason === 'move'
     ? beatQuestStoryEquipChange(storyLayout, gc, key, advKey, candidate, true) : change;
-  const newStats = confirmedChange?.ok ? bqgStatsOf(m, beatQuestMemberEquipFx({ ...baseGear, storyEquip: confirmedChange.record }, key, m.sp, lvM).fx, armsOn) : null;
+  const newStats = confirmedChange?.ok ? bqgStatsOf(m, beatQuestMemberEquipFx({ ...baseGear, storyEquip: confirmedChange.record }, key, m.sp, lvM).fx, armsOn, baseGear) : null;
   const advName = (it) => it ? it.from === 'quest' ? beatQuestItemName(it) : (beatGearBaseOf(it)?.name || '装備') : 'なし';
   const advFullName = (it) => it ? advName(it) + (it.plus ? ' +' + it.plus : '') : 'なし';
   const advWearers = new Map();

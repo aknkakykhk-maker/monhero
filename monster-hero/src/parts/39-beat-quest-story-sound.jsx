@@ -17,21 +17,19 @@ const BEAT_QUEST_AIR = 'bqAir'; // 音を全部消す所にも、ごく小さい
 //   曲は打楽器の少ない物から順に。「村の太鼓は鳴らない」と何度も書いてあるので、打楽器の多い曲は第10話で初めて出す
 const BEAT_QUEST_STORY_SOUND = Object.freeze({
   1: { at: 'bq_room', back: 'bq_the_first_echo', rows: [
-    ['シャンデリアが大きく振れたのに', { amb: BEAT_QUEST_AIR }],
-    ['城の門の外に、色の抜けた草原が', { bgm: BEAT_QUEST_HUSH }], // 門の外の草原は、まだ音が無い
-    ['鳴らないのに、指先がびりびり', { bgm: BEAT_QUEST_HUSH }],
+    ['その時、地面がぐらりと揺れた', { amb: BEAT_QUEST_AIR }],
   ] },
   2: { at: 'bq_field_gate', back: 'original_home_2', win: 'joinGrass' },
   3: { at: 'bq_village_day', back: 'monsuc_menu', win: 'joinClap' },
-  4: { at: 'bq_windmill_hill', back: 'original_prep', rows: [['風車が、正しく回りはじめる', { cue: 'bqMill' }]] },
-  5: { at: 'bq_wheat_maze', back: 'monsuc_rest', win: 'bqStick', rows: [['3回目。同じかかしが', { amb: BEAT_QUEST_AIR }]] },
-  6: { at: 'bq_village_day', back: 'melo_erfolg_piano', rows: [['装置が勝手に動きだし', { cue: 'bqPots' }], ['記録帳をそっと受け取った', { cue: 'cloth' }]] },
+  4: { at: 'bq_windmill_hill', back: 'original_prep', rows: [['風車が、正しく回りはじめた', { cue: 'bqMill' }]] },
+  5: { at: 'bq_wheat_maze', back: 'monsuc_rest', win: 'bqStick', rows: [['左へ進むと、同じかかしが', { amb: BEAT_QUEST_AIR }]] },
+  6: { at: 'bq_village_day', back: 'melo_erfolg_piano', rows: [['装置が勝手に動きだし', { cue: 'bqPots' }], ['こくりとうなずいて、記録帳を返した', { cue: 'cloth' }]] },
   7: { at: 'bq_whisper_cave', back: 'bq_forgotten_resonance', win: 'bqTaiko', rows: [['ドン……ドン……と、かすかな音', { cue: 'bqTaikoFar' }]] },
-  8: { at: 'bq_watchtower', back: 'monsuc_training', rows: [['ドン……ドン……と、低い音', { cue: 'bqTaikoFar' }]] },
+  8: { at: 'bq_watchtower', back: 'monsuc_training' },
   9: { at: 'bq_village_night', back: 'original_result', win: 'bqApplause' },
   10: { at: 'bq_great_rock', back: 'original_market', rows: [
     ['ドン……ドドン……と太鼓の音がもれる', { cue: 'bqTaikoFar' }],
-    ['お腹から、ドン、ドドン、ドン！', { bgm: BEAT_QUEST_HUSH, amb: BEAT_QUEST_AIR, cue: 'bqTaiko' }], // 太鼓 → 曲 の順。大太鼓が鳴ってから、祭りの曲
+    ['お腹から太鼓の音が飛び出し', { bgm: BEAT_QUEST_HUSH, amb: BEAT_QUEST_AIR, cue: 'bqTaiko' }], // 太鼓 → 曲 の順。大太鼓が鳴ってから、祭りの曲
     ['村の大太鼓が、ひとりでに', { bgm: BEAT_QUEST_HUSH, amb: BEAT_QUEST_AIR, cue: 'bqTaiko' }],
     ['収穫祭じゃ！', { bgm: 'back' }],
     ['低い鼻歌が一瞬だけ聞こえた', { bgm: BEAT_QUEST_HUSH, amb: BEAT_QUEST_AIR }],
@@ -96,7 +94,7 @@ const beatQuestStorySoundOn = (no, which, lines, ep, ch, cast) => {
     return { ...l, bgm, bq0Amb: amb, ...(cue.length ? { bq0Se: beatQuestCueList(beatQuestCueTimed(l, cue)) } : {}) };
   });
 };
-// 地図: 選んでいる場所(話)の音。クリアした場所は戻った曲、まだの場所は環境音。ほかの章・修行の場は、いつもの地図の曲
+// 地図: 選んでいる場所(話)の音。クリアした場所は戻った曲、まだの場所は環境音。修行の場は、同じ土地の話と同じ音。ほかの章は、いつもの地図の曲
 let beatQuestMapSpot = null; // { no, won }
 const beatQuestSetMapSpot = (no, won) => {
   const next = BEAT_QUEST_STORY_SOUND[no] ? { no, won: !!won } : null;

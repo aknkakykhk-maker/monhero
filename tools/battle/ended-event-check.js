@@ -110,7 +110,7 @@ check('ハロウィンの終章の流し直しも期間の判定を通す', /if 
   check('終わりのあるイベントのことを話す告知は、どれも終わりの時刻(notifyUntil)を持つ', noUntil.length === 0, noUntil.join(', '));
   for (const now of DATES) {
     const open = notices.filter((e) => assistantNoticeWithinPeriod(e.assistantNotice, now))
-      .filter((e) => { const p = EVENT_STORY_PERIODS.find((x) => kw.test(x.name) && (e.title + JSON.stringify(SC[e.assistantNotice.id] || '')).includes(x.name.split('／')[0])); return !p || now >= Date.parse(p.endAt); })
+      .filter((e) => { const p = EVENT_STORY_PERIODS.find((x) => kw.test(x.name) && (e.title + JSON.stringify(SC[e.assistantNotice.id] || '')).includes(x.name.split('／')[0])); return !p || (now >= Date.parse(p.endAt) && !(Date.parse(e.assistantNotice.notifyFrom) >= Date.parse(p.endAt))); }) // 終わった後に出し始める告知(「終わりました」の知らせ)は、出てよい
       .map((e) => e.assistantNotice.id);
     check(`${jst(now)}: 終わったイベントの告知は出ない`, open.length === 0, open.join(', '));
   }

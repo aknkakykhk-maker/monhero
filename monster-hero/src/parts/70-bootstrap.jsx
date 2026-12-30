@@ -3593,6 +3593,7 @@ const createAnimationStyle = () => {
       [data-event-story^="bq_"]:not([data-bq0-active])[data-story-zones] [data-story-speaker] { zoom: .92; }
       [data-event-story^="bq_"]:not([data-bq0-active]) [data-story-title-line] { display: none; }
       [data-event-story^="bq_"]:not([data-bq0-active])[data-story-zones] [data-story-speaker-row] [data-story-line-box] { height: 112px; }
+      [data-event-story^="bq_"]:not([data-bq0-active]) { --bq-row: 118px; }
     }
     [data-mh-view-rotation="true"] [data-event-story^="bq_"]:not([data-bq0-active]) [data-story-sheet][data-story-sheet][data-story-sheet] { height: auto !important; padding: 8px 14px calc(8px + env(safe-area-inset-bottom)) !important; }
     [data-mh-view-rotation="true"] [data-event-story^="bq_"]:not([data-bq0-active])[data-story-zones] [data-story-speaker][data-story-speaker] { zoom: .92; }
@@ -3601,6 +3602,7 @@ const createAnimationStyle = () => {
     /* 第0章の表示の分け方(社長 12/18 16:54): 地の文は名前と顔なしの紙の帯・短い音の字だけ絵の中 */
     [data-event-story] .bq0-prose-band{margin:0 0 8px;padding:8px 14px;background:#e4d3ad;color:#3a2c1c;font-size:13px;font-weight:700;line-height:1.7;text-align:center;border-top:1px solid #a4855a;border-bottom:1px solid #a4855a;text-wrap:pretty;animation:storyPop .28s ease-out both}
     [data-event-story] .bq0-prose-band[data-bq0-prose="only"]{display:flex;align-items:center;justify-content:center;margin:0;border:0 !important;border-top:1px solid #a4855a !important;border-bottom:1px solid #a4855a !important;background:#e4d3ad !important;color:#3a2c1c}
+    [data-event-story][data-story-zones] .bq0-prose-band[data-bq0-prose="page"][data-story-line-box][data-story-line-box]{display:flex;align-items:center;justify-content:center;box-sizing:border-box;height:var(--bq-row,125px);margin:0;padding:10px 18px;border:0 solid !important;border-radius:0;background:none !important;box-shadow:none !important;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill / 14px / 0 stretch !important;color:#2c2014;line-height:1.6}
     [data-event-story] .bq0-prose-band[data-bq0-prose="with-line"]{font-size:12px;padding:5px 12px;line-height:1.55}
     /* 第0章の縦: 地の文が2行でも名札とページ番号を収める。横・ほかの物語は今までどおり。 */
     @media (orientation:portrait){
