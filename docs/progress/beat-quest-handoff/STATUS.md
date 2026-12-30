@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-13:07 JST 確認 · 12月30日
+13:12 JST 確認 · 12月30日
 
 ## 最新状況（以下の過去の記録より優先）
+- **13:12 JST ストーリー表示を再点検**：#11307 `01ea19fc` の3ソースだけを同じ下書きPRへ送信。みゅあの切れ・セリフや地の文帯との重なりを共通の立ち絵領域で解消。第0/1/2/4話4サイズの独立376ページ・実絵520件、最終横190件で干渉0、回転維持、既存クリスマス5ページは新旧一致。第4話きき37表示はキャッシュ不足で未測定、実機未確認。[前後写真・縦横実演](https://github.com/aknkakykhk-maker/monhero/tree/chappy/beat-quest-handoff/docs/progress/beat-quest-handoff/title-entry-pokke-1230/layout-1254) を提出。社長13:11「悪くないね」。正式検査待ち、旧CI9NGは未修正。別件サクセス3件は第1段の芯24組・3幅の実画面を点検、第2段へ進行。現在実装・独立監査各1、ぽっけ1（計3）。公開なし。
 - **13:07 JST 新規3件**：[モンサク遊んだ人の声](https://github.com/aknkakykhk-maker/monhero/blob/chappy/beat-quest-handoff/docs/progress/beat-quest-handoff/requests/pokke-1230-monsuc3.md)・[承認台詞](https://github.com/aknkakykhk-maker/monhero/blob/chappy/beat-quest-handoff/docs/progress/beat-quest-handoff/requests/monsuc-lines-1230.md) を読了。既存合体・アシスト・ビークエとは別枝、1大会日アイテム→2助手別台詞→3修行条件→能力の順に実装・検査。実装1・独立監査1を開始。ビークエ立ち絵は第2/4話にも共通の欠けを発見したため、既存共通の木目セリフ枠と立ち絵方式を維持しつつ全話で安全な領域に収める。修正後4サイズを実装1・監査1が点検中。13:07時点でぽっけ統括1、稼働サブエージェント4（計5）。全件下書き、マージ・公開なし。
 - **12:56 JST 社長の追加修正**：[みゅあの表示切れ](https://github.com/aknkakykhk-maker/monhero/blob/ba0141160a97888e4d1bcf33aff74809e2b2d6f4/docs/progress/beat-quest-handoff/president/20261230-1254-chappy.md)。#11307 の第0章・第1話の実録で縦3体並びの右端、第1話の左の立ち絵、語り帯の重なりを確認。実装1・独立監査1、ぽっけ統括1（合計3）。320/390縦・568/844横、同一場面で前後比較を作る。台本・音・保存・検査条件は不変。下書き維持、マージ・公開なし。
 - **12:52 JST 正式検査結果**：合体#11310 `a798266f` [CI52672650621](https://github.com/aknkakykhk-maker/monhero/actions/runs/52672650621) **567/567合格**、アシスト#11311 `e4108823` 523/523合格。両方下書き、窓口点検・社長確認待ち。タイトル#11307 `4c72c751` [CI52666136440](https://github.com/aknkakykhk-maker/monhero/actions/runs/52666136440) **784/793合格・9NG**（BGMループ、画面回転の入口も失敗）を最終報告に追補。戦闘#11309 `8d8178c7` は新CI未実行、未解決2件判断待ち。挿入歌公開済み。現在ぽっけ照合1、稼働サブエージェント0。新しい窓口返信なし、main `09eb2d53` 不変。実機確認未了、Dotのマージ・公開なし。
