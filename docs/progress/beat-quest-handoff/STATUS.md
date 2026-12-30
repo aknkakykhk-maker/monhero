@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-03:10 JST 確認 · 12月31日
+03:50 JST 確認 · 12月31日
 
 ## 最新状況（以下の過去の記録より優先）
+- **12/31 03:50 JST 確認**：窓口の受け持ち表196（codex-monsuc、サクセス全画面刷新）が03:49に「済み」に変更。担当表上の完了であり、該当PR・検査・公開をここでは未確認。main `31ae6899`、データ切替 #11321 `ab94043a` は不変、下書きCI872/873・窓口点検待ち。ぽっけ新規依頼なし、稼働サブエージェント0、追加push・マージ・公開なし。
 - **12/31 03:10 JST 確認**：窓口が #11324 修行の場を選んだ時の音の修正を main `31ae6899` へマージ、[Pages52807425378](https://github.com/aknkakykhk-maker/monhero/actions/runs/52807425378) success。データ切替 #11321 は `ab94043a` 下書きで変わらず、CI872/873、最新mainへの追従・回転検査は窓口待ち。新着 `requests/codex-1231-monsuc-full.md` は板196でcodex-monsuc担当、#11323の内容を保ちつつ全画面刷新（試合・技演出→大会餌→修行・アイテム→残り）、別枝・下書き・公開なし。`requests/bq-script-ch1-1231.md` 第1章台本修正（第1・2・4〜9話、既存相棒選び・名前色維持）は共有資料でありぽっけへの新規指示なし。稼働サブエージェント0、追加push・マージ・公開なし。
 - **12/31 01:50 JST データ切替再検査**：[#11321](https://github.com/aknkakykhk-maker/monhero/pull/11321) `ab94043a` [CI52781473712](https://github.com/aknkakykhk-maker/monhero/actions/runs/52781473712) 873本中872合格、1不合格。旧2検査は今回のNG一覧に無し。`mode/beat-quest-turned-same-check.js --part a` は単独再実行もNG：地図の案内吹き出しが縦横で出ない（844×390/667×331/568×320）、再実行ログは戦利品画面の残留とnull.run TypeErrorも記録。未公開で窓口再点検が必要。別枝 #11322 第1章ボス曲線が窓口マージされ main `b8bfed7a`、[Pages52793265009](https://github.com/aknkakykhk-maker/monhero/actions/runs/52793265009) success。#11321 は新mainに対しmergeable=falseと表示、再追従が必要。追加依頼なし、ぽっけからのpush・マージ・公開なし、稼働サブエージェント0。
 - **12/31 00:50 JST 全8案内のmain反映確認**：[#11319](https://github.com/aknkakykhk-maker/monhero/pull/11319) 窓口最終 `91c9b2e0` [CI52776567104](https://github.com/aknkakykhk-maker/monhero/actions/runs/52776567104) 576/576合格、窓口マージ `8c9e97fe` [Pages52781231481](https://github.com/aknkakykhk-maker/monhero/actions/runs/52781231481) success。案内8つはmain反映完了、実iPhone未確認。#11321 は窓口が競合解消・最新main追従 `ab94043a`、未マージ下書き [CI52781473712](https://github.com/aknkakykhk-maker/monhero/actions/runs/52781473712) 待機。新tripAction統合をソース確認：slots.jsxでBQ_PRACTICE全キー削除、guide.jsxの開始待ち・完了は同一action参照の照合で旧値を拒否。切替中の実画面での追加再検査は未確認、窓口点検条件維持。新依頼 `requests/codex-1231-boss-traits.md` はCodex担当。第2章の旧勝率目標廃止、敵の数値は上げる方向のみ、第20話現状基準・変更なし、特徴（硬さ・事前予告付き技）を追加し1回測定後停止、PR/公開なし。ぽっけへの新規依頼なし、稼働サブエージェント0。
