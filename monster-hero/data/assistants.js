@@ -14242,8 +14242,10 @@ const beatQuestPrologueRows = (no) => {
 };
 // 2026-12-30承認台本。第0章の短い本編。従来の回想とは別に保持する。
 const BEAT_QUEST_STORY_OPENING_CH0 = Object.freeze([
-  { bg:"bq0_town_morning", frame:"game", frameLabel:"ビートクエスト", band:true, bgm:"original_home", fxText:"何年も前。みゅあが、まだ小さかった頃" },
-  { bg:"bq0_town_morning", band:true, bq0Amb:"bq0Out", bq0Se:["window","steps"], bq0People:["bq0_baker"], fxText:"朝一番に歌いだすのは、向かいのパン屋さん。二軒向こうの窓が続きを歌う。みゅあは布団の中で、最後の音まで口を動かした" },
+  { bg:"none", frame:"none", band:true, bq0Prelude:true, bq0Amb:"none", bgm:"original_home", fxText:"昔、歌で朝が始まる町があった" },
+  { bg:"bq0_town_morning", frame:"game", frameLabel:"ビートクエスト", band:true, bq0Amb:"bq0Out", bq0Se:["window","steps"], bq0People:["bq0_baker"], fxText:"朝一番に歌いだすのは、パン屋さん。二軒向こうの窓が続きを歌う。その声が、通りの端から端まで渡っていく" },
+  { bg:"bq0_mua_room", band:true, bq0Amb:"bq0Room", bq0People:["bq0_young_mua"], fxText:"その歌で、1人の女の子が目を覚ました。名前は、みゅあ。城の鐘を鳴らす、鐘守りの娘だ" },
+  { band:true, fxText:"みゅあは布団の中で、最後の音まで口を動かした" },
   { e:"happy", bq0People:["bq0_mochimaru","bq0_young_mua"], who:"bq0_mochimaru", t:"パン屋さんのつづき、ぼくも歌うっちー♪" },
   { e:"happy", who:"bq0_young_mua", t:"じゃ、最後は二人でね！" },
   { bg:"bq0_bell_tower", band:true, bq0Se:["bell","glass"], bq0People:["bq0_father"], bq0Motion:"bell", holdMs:950, fxText:"城の鐘楼で、お父さんが綱を引く。ごおん。低い音が屋根を渡って、窓ガラスがぶるると鳴った" },

@@ -27995,6 +27995,11 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           if(eventReplay.fromList) setShowEventReplayList(true);
           setEventReplay(null);
         };
+        // 第0章の冒頭の1行だけ。町の背景・枠・顔・ボタンの飾りはまだ出さず、画面全体で次へ。
+        if (bq0Route && line.bq0Prelude) return <div data-event-story={eventReplay.id} data-story-step={step} data-bq-dark-intro="" style={{position:'fixed',inset:0,zIndex:9999,background:'#000',color:'#f4f2ed',display:'grid',placeItems:'center'}}>
+          <button type="button" onClick={next} aria-label={line.fxText+'。次へ'} style={{width:'100%',height:'100%',background:'#000',color:'inherit',border:0,padding:'max(24px,5vw)',fontFamily:'serif',fontWeight:500,fontSize:'clamp(17px,4.6vmin,32px)',letterSpacing:'.04em',lineHeight:1.7}}>{line.fxText}</button>
+          <button type="button" onClick={skip} className="sr-only focus:not-sr-only" aria-label="第0章をスキップ">スキップ</button>
+        </div>;
         // お正月のお話は、おみくじの画面と同じ見た目(大きい立ち絵と木の板・82-newyear-omikuji.jsx)で出す。送り・飛ばす・見た印は、ほかのお話と同じ上の next・skip
         if(event&&event.id===NEWYEAR_STORY_ID) return <NewyearStory script={script} step={step} speak={speakText} onNext={next} onSkip={skip} skipLabel={eventReplay.live?'スキップ':'閉じる'}/>;
         return(

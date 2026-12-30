@@ -44,11 +44,14 @@ const L = (w) => plain(check(`beatQuestStoryLines(1,"${w}")`)), mid = L('mid'), 
 const approved = read('docs/progress/beat-quest-story-2026-12-11/start-approved-1230.md');
 const names = { 小さいみゅあ:'bq0_young_mua',もちまる:'bq0_mochimaru',お父さん:'bq0_father',お母さん:'bq0_mother',近所の人:'bq0_neighbor',みゅあ:'mua',王様:'npc_king',タクト:'takt' };
 const wordsOf = (title) => approved.split('## '+title+'\n')[1].split('---')[0].split('\n')
-  .map(s=>s.trim()).filter(s=>s&&!s.startsWith('(')).map(s=>s.replace(/^★ /,'').replace(/^\(最初に小さく出す字\)/,''))
+  .map(s=>s.trim()).filter(s=>s&&!s.startsWith('(')).map(s=>s.replace(/^★ /,'').replace(/^\([^)]*\)/,''))
   .map(s=>{const m=/^(小さいみゅあ|もちまる|お父さん|お母さん|近所の人|みゅあ|王様|タクト)「(.*)」$/.exec(s);return m?[names[m[1]],m[2]]:['',s];});
 const actualWords = (rs) => rs.flatMap(r=>[...(r.fxText?[['',r.fxText]]:[]),...(r.t?[[r.who,r.t]]:[])]);
 const opening0=plain(check('BEAT_QUEST_STORY_OPENING_CH0')), ep=plain(check('BEAT_QUEST_STORY_CH1.episodes[0]'));
 assert.deepEqual(actualWords(opening0),wordsOf('第0章　朝の鐘が鳴ったら'));
+assert.deepEqual([opening0[0].bq0Prelude, opening0[0].bg, opening0[1].bg, opening0[2].bg], [true,'none','bq0_town_morning','bq0_mua_room']);
+assert.ok(!opening0.some(l=>l.fxText?.includes('何年も前。みゅあが、まだ小さかった頃')));
+
 assert.deepEqual(actualWords(ep.start.slice(0,ep.start.findIndex(r=>r.stand?.length===1&&r.stand[0]==='mon:Mocchi'))),wordsOf('第1話　旅立ちの朝'));
 assert.deepEqual(actualWords(ep.mid.filter(r=>!r.second)),wordsOf('1戦目の後'));
 assert.ok(!actualWords(opening0).some(([,t])=>/手紙|タクト|鼻歌|消えない形/.test(t)));
