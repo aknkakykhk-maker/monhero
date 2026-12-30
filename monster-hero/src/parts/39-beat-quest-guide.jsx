@@ -604,14 +604,16 @@ const BeatQuestPracticeCoach = () => {
       if (!alive || ask) return;
       const g=beatQuestGuideCache,t=beatQuestTutorialCache,s=BEAT_QUEST_STORE.get();
       if (!g || !t || g.stop || !story) { if(g?.stop) BQ_PRACTICE.flow=null;hide();return; }
+      // 練習中でない通常戦には案内を持ち込まない。演奏中も画面の要素を探さない。
+      if (s.battle && !s.battle.run?.train) { if(BQ_PRACTICE.flow) end(); else hide(); return; }
       if (typeof BEAT_QUEST_TURN_LIVE!=='undefined' && BEAT_QUEST_TURN_LIVE.playing) {hide();return;}
       const page=beatQuestPracticePage();
       if (page && BQ_PRACTICE.lastPage!==page) {BQ_PRACTICE.visited=false; BQ_PRACTICE.lastPage=page;}
-      if (document.querySelector('[data-beat-quest-slots],[data-beat-quest-slot-stale],[data-beat-quest-howto],[data-beat-quest-train-intro],[data-bq-ch1-unlock],[data-beat-quest-opening],[data-beat-quest-starter],[data-beat-quest-look],[data-beat-quest-gift-wear-window]')) {hide();return;}
+      if (document.querySelector('[data-beat-quest-slots],[data-beat-quest-slot-stale],[data-beat-quest-howto],[data-rhythm-hub-intro],[data-beat-quest-train-intro],[data-bq-ch1-unlock],[data-beat-quest-opening],[data-beat-quest-starter],[data-beat-quest-look],[data-beat-quest-gift-wear-window]')) {hide();return;}
       let f=BQ_PRACTICE.flow;
       const advanced=story.cleared.includes(3);
-      // 以前から遊んでいる人には入口でまとめて勧めない。本人が装備を開いた日に、その画面の分だけ。
-      if (!f && advanced && !s.battle && !BQ_PRACTICE.visited && !t.seen.includes('later-gear') && !t.seen.includes('did-gear') && document.querySelector('[data-beat-quest-gear="board"],[data-quest-equip-mode="adventure"]') && cache(s)) {
+      // タクトの「装備工房へ」から直接開いた時もここから始める。古い記録では入口でまとめて勧めない。
+      if (!f && !s.battle && !BQ_PRACTICE.visited && !t.seen.includes('later-gear') && !t.seen.includes('did-gear') && document.querySelector('[data-beat-quest-gear="board"],[data-quest-equip-mode="adventure"]') && cache(s)) {
         f=BQ_PRACTICE.flow={kind:'gear',stage:'member',origin:BQ_PRACTICE.lastPage || 'hub',p:cache(s),manual:false};
       }
       if (!f && page && !BQ_PRACTICE.visited && !s.battle) {
@@ -625,7 +627,6 @@ const BeatQuestPracticeCoach = () => {
         if (kind) f=BQ_PRACTICE.flow={kind,stage:'open',origin:page,p:kind==='gear'?cache(s):null,manual:false};
       }
       if (!f) {hide();return;}
-      if (f.kind==='train' && s.battle && !s.battle.run?.train) {end();return;}
       if (f.kind==='gear' && f.stage==='open' && !f.manual && page && page!==f.origin) {end();return;}
       // 戻る・ほかの場所へ行く操作は常に自由。途中で離れたら「遊び方」に戻す。
       if (page && ((f.kind==='gear' && !['open','member','map-return'].includes(f.stage)) ||
