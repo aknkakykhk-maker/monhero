@@ -39,10 +39,18 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
-  { date:'2026-12-30 22:47', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
-    title:'タイトルから別の冒険へ、そのまま切り替えられます',
-    items:['「つづきから」で選んだ冒険が、その場で開きます。「はじめから」で空きデータを選んだ時も、ゲームを起動し直さずに始められます。',
-      '別の窓でデータを切り替えた時は、古い窓での上書きを防ぐため、開き直してください。'] },
+  { date:'2026-12-30 23:48', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title:'ビートクエストのデータを、その場で切り替えられます',
+    items:['「つづきから」で選んだデータがすぐに開きます。「はじめから」も、ゲームを開き直さずに始められます。',
+      '別の窓でデータを切り替えた時は、記録を守るため、古いほうの窓を開き直してください。'] },
+  { date:'2026-12-30 23:36', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title:'クリアした話にもう一度挑む手順を、その場で試せます',
+    items:['「遊び方」の「育てる」にある「クエストバトル」から、クリアした話を選んで、相手と手に入る物を見て、戦いを始める所まで案内します。',
+      '入口の「酒場」と「遊び方」の絵を、モッチー・ライガー・スエゾーに替えました。'] },
+  { date:'2026-12-30 22:48', type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title:'ビートクエストのタイトルと、技や武器の名前を見やすくしました',
+    items:['タイトルのボタンの大きさと並びを整えました。別のデータを選んだ時も、ビートクエストの画面のまま切り替わります。',
+      '技と武器の名前が途中で切れたり、おかしな所で改行されたりしないように直しました。'] },
   { date:'2026-12-30 22:13', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'ビートクエストで、武器の技も選べるようになりました',
     items:['武器の技が装備ランクとレア度で決まります。初めの武器は、威力を抑えたかわりに、少ないガッツで使える軽い技になります。',

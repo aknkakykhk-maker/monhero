@@ -9,7 +9,24 @@ const beatQuestNmFit = (name) => {
 // 技と EX の名前を折ってよい所。かな文字だけの名前は言葉の切れ目を道具が見つけられないので、頭の言葉と終わりの言葉をここに並べる(どちらにも無い名前は jaWrap のまま)
 const BEAT_QUEST_NM_HEAD = /^(サイコ|トリック|スイーツ|ミルフィー|クリスマス|オフリィ|しっぽ|超ローリン|ローリン|超モッチ砲|ドラゴン|オン・|ソード・|村はずれ|ベロ|超針|[^の]{2,4}の)(?=.{2})/;
 const BEAT_QUEST_NM_TAIL = /^(.{2,}?)((?:クロス|コズミック)?(?:レイ|バン)|ビーム.?|キャノン|ライン|かぎづめ|クロウ|ウェーブ|フレア|タイフーン|ブレイク|ノヴァ|ゼロ|もんた|スラント|ナックル|アタック|ハエタタキ|ライトニング|ニング|レイド|サンダー|クラウド|スラップ|キック|キッス|コズミック|ライライ|はり手|おれこみ|ゲート|ブースト|ネーション|キネシス|インパクト)$/;
-const beatQuestNmCut = (name) => { const s = String(name || ''), h = BEAT_QUEST_NM_HEAD.exec(s), t = h || Array.from(s).length < 5 ? null : BEAT_QUEST_NM_TAIL.exec(s), a = h ? h[0] : t ? t[1] : ''; return a ? <>{a}<wbr />{s.slice(a.length)}</> : jaWrap(name); };
+// 名前を2行にする時の切れ目(1つだけ)。狭い枠で「ぺしゃんこプレ/ス」のように字の途中で折れないようにする(社長 2026-12-30)
+//   の・で・に・を・と の後ろ > カタカナの頭 > ひらがなから漢字へ替わる所。両方の長さが近い所を選ぶ。決まりで分けられない名前だけ BQ_NAME_CUT に書く
+const BQ_NAME_CUT = Object.freeze(['のびのび|剣舞', 'よーい|どん', '口笛|さんぽ', 'ラブ|インパクト', 'やすらぐ|まなざし', 'どすんと|しっぽ', 'とろんと|ひと眠り', '真っ向|受け', '二の足|狩り', '走馬灯|一閃', '城門|くだき', '鼻先|ちくり', 'にらみ|つける', '耳もとで|ひそひそ', 'ふくらむ|おなか', 'やれば|できる', 'まかせて|おけ', 'あっち|向いてほい', 'ひび割れ|おかき', 'かけぬけ|斬り', 'すれちがい|斬り', 'しつこい|お誘い', '何でも|お見通し', '音はずれの|愛情', '泣きっ面に|針', 'その気に|させる', '尾を振って|指揮', '終わらない|狩場', '抜けられない|夢', '月に届ける|声', '逃がさぬ|追跡', '戻ってくる|帯', '交差する|爪痕', 'どすこい|モッチ', '出会い頭の|一突き', 'こだまする|歌', '切れない|もちの糸', '天を貫く|神槍', '虹を架ける|弓', '朝を告げる|聖剣', '朝を鳴らす|大槌', 'とんがり|舌突き', 'きりもち|一閃', 'きこり頭の|斧', 'まばたき|禁止令', '輪投げ|あそび', 'もちこね|打ち', '目くばせ|合図', '花道|パレード']);
+const BQ_NAME_KNOWN = new Map(BQ_NAME_CUT.map((x) => [x.replace('|', ''), x.indexOf('|')]));
+const beatQuestNameCut = (() => { const hira = /[ぁ-ゖ]/, kata = /[ァ-ヶー]/, kanji = /[一-龯々]/, seen = new Map();
+  return (name) => { if (seen.has(name)) return seen.get(name); const n = name.length; let at = BQ_NAME_KNOWN.get(name) || 0, best = -99;
+    if (!at && n >= 5) for (let i = 2; i < n; i++) { const a = name[i - 1], b = name[i]; if (/[ぁぃぅぇぉっゃゅょァィゥェォッャュョー、。・）」]/.test(b)) continue;
+      const p = a === 'の' && i > 2 ? 9 : /[でにをと]/.test(a) && kanji.test(name[i - 2] || '') === false && i > 2 && !hira.test(b) ? 6 : /[でを]/.test(a) && i > 2 ? 6 : kata.test(b) && !kata.test(a) ? 7 : hira.test(a) && kanji.test(b) ? 6 : kata.test(a) && !kata.test(b) ? 5 : 0;
+      if (!p) continue; const v = p - Math.abs(i - n / 2) * 0.9 - (n - i < 2 ? 1 : 0); if (v > best) { best = v; at = i; } }
+    if (seen.size > 2000) seen.clear(); seen.set(name, at); return at; }; })();
+// 名前だけでなく「エピック 城門番の槍 +5」のような並びも、空白ごとに分けて渡せる
+const beatQuestNmCut = (name) => {
+  const s = String(name || '');
+  if (/\s/.test(s)) return s.split(/(\s+)/).map((x, i) => (i % 2 ? x : <React.Fragment key={i}>{x ? beatQuestNmCut(x) : null}</React.Fragment>));
+  const c = beatQuestNameCut(s); if (c && BQ_NAME_KNOWN.has(s)) return <>{s.slice(0, c)}<wbr />{s.slice(c)}</>;
+  const h = BEAT_QUEST_NM_HEAD.exec(s), t = h || Array.from(s).length < 5 ? null : BEAT_QUEST_NM_TAIL.exec(s), a = h ? h[0].length : t ? t[1].length : c;
+  return a ? <>{s.slice(0, a)}<wbr />{s.slice(a)}</> : jaWrap(name);
+};
 // 効き目の文(「クリティカルのダメージ1.4倍」)。数と単位は折らない枠で包み、ほかは言葉の切れ目で折る(「1.／4倍」と小数点で折れていた・2026-12-29)
 const beatQuestFxCut = (text) => (typeof text !== 'string' ? text : text.split(/([一-龯]{0,2}[+＋−-]?\d[\d.,]*[%％倍回個秒]?)/).map((t, i) => (!t ? null : i % 2 ? <React.Fragment key={i}><wbr /><span style={{ whiteSpace: 'nowrap' }}>{t}</span></React.Fragment> : <React.Fragment key={i}>{jaWrap(t)}</React.Fragment>)));
 // 送れる欄に「まだ下がある」印(data-more)を付ける ref。中身が替わった時も測り直す。印の見た目は BQG_FIT_CSS

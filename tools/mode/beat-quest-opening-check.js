@@ -74,7 +74,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       check('① 題の絵が画面いっぱいに描けている・横にはみ出さない', t.colors >= 20 && t.fit && t.doc, JSON.stringify(t)); }
     // 割り付け: ロゴ・3体・ボタンが画面の中で、重なってはいけない物が重ならない(4つの大きさ + 切り欠き)
     { const bad = await page.evaluate(() => { const out = []; for (const [w, h, sa] of [[390, 844, { t: 47, r: 0, b: 34, l: 0 }], [320, 568, { t: 0, r: 0, b: 0, l: 0 }], [844, 390, { t: 0, r: 47, b: 21, l: 47 }], [568, 320, { t: 0, r: 0, b: 0, l: 0 }], [430, 932, { t: 59, r: 0, b: 34, l: 0 }], [820, 1180, { t: 24, r: 0, b: 20, l: 0 }]]) {
-      const L = bqtLayout(w, h, sa, true), lh = L.logo.w * 0.3275, x0 = L.logo.x - L.logo.w / 2, tag = `${w}x${h}`; if (x0 < sa.l || L.logo.x + L.logo.w / 2 > w - sa.r) out.push(`${tag} ロゴが横に出る`); if (L.logo.y - lh / 2 < sa.t + 44) out.push(`${tag} ロゴが右上のボタンに掛かる`); if (L.btn.y + 150 > h - sa.b) out.push(`${tag} ボタンが下に出る`);
+      const L = bqtLayout(w, h, sa, true), lh = L.logo.w * 0.3275, x0 = L.logo.x - L.logo.w / 2, tag = `${w}x${h}`; if (x0 < sa.l || L.logo.x + L.logo.w / 2 > w - sa.r) out.push(`${tag} ロゴが横に出る`); if (L.logo.y - lh / 2 < sa.t + 44) out.push(`${tag} ロゴが右上のボタンに掛かる`); if (L.btn.y + 126 > h - sa.b) out.push(`${tag} ボタンが下に出る`);
       const T = L.team, head = T.tiger[1] - T.tiger[2] * 0.735; if (!L.wide && head < L.words.y + 34) out.push(`${tag} 字がライガーの頭に掛かる`); if (T.mocchi[0] - T.mocchi[2] * 0.451 < sa.l - 1) out.push(`${tag} 大槌が左で切れる`); const right = T.suezo[0] + T.suezo[2] * 0.283; if (right > (L.wide ? x0 + 8 : w)) out.push(`${tag} スエゾーが右で当たる`); if (Math.max(T.suezo[1], T.mocchi[1]) > (L.wide ? h : L.btn.y)) out.push(`${tag} 足がボタンに掛かる`); }
       return out; }); check('① ロゴ・3体・ボタンが、どの大きさでも画面の中で重ならない', !bad.length, bad.join(' / ')); }
 
@@ -102,7 +102,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       check('① 記録'+n+'つ: はじめから・つづきから・管理の出し分け',await page.locator('[data-beat-quest-title-new]').count() === 1 && await page.locator('[data-beat-quest-title-continue]').count() === (n ? 1 : 0) && await page.locator('[data-beat-quest-title-manage]').count() === (n ? 1 : 0));
       for(const [w,h] of [[390,664],[844,390],[320,568],[568,320]]) {
         await page.setViewportSize({width:w,height:h}); await page.waitForTimeout(450);
-        const fits = await page.evaluate(() => {const m=document.querySelector('.bqtt-menu'), words=document.querySelector('.bqtt-words').getBoundingClientRect(), buttons=[...m.querySelectorAll('button')].map(b=>b.getBoundingClientRect()), base=m.getBoundingClientRect();return buttons.every((q,i)=>q.width>=44&&q.height>=44&&q.x>=0&&q.y>=base.top-1&&q.y>=words.bottom-1&&q.right<=innerWidth+1&&q.bottom<=innerHeight+1 && (!i || q.top>=buttons[i-1].bottom-1))&&[...document.querySelectorAll('.bqtt-back,.bqtt-top button')].every(b=>{const q=b.getBoundingClientRect();return q.width>=44&&q.height>=44&&q.x>=0&&q.y>=0&&q.right<=innerWidth+1&&q.bottom<=innerHeight+1;});});
+        const fits = await page.evaluate(() => {const m=document.querySelector('.bqtt-menu'), words=document.querySelector('.bqtt-words').getBoundingClientRect(), buttons=[...m.querySelectorAll('button')].map(b=>b.getBoundingClientRect()), base=m.getBoundingClientRect();return buttons.every((q,i)=>q.width>=44&&q.height>=44&&q.x>=0&&q.y>=base.top-1&&q.y>=words.bottom-1&&q.right<=innerWidth+1&&q.bottom<=innerHeight+1 && (!i || q.top>=buttons[i-1].bottom-1 || (Math.abs(q.top-buttons[i-1].top)<1 && q.left>=buttons[i-1].right-1)))&&[...document.querySelectorAll('.bqtt-back,.bqtt-top button')].every(b=>{const q=b.getBoundingClientRect();return q.width>=44&&q.height>=44&&q.x>=0&&q.y>=0&&q.right<=innerWidth+1&&q.bottom<=innerHeight+1;});});
         check('① 記録'+n+'つ '+w+'×'+h+' で操作部が画面内',fits);
         if (SHOT_DIR && n !== 2) await page.screenshot({path:path.join(SHOT_DIR,'title-'+n+'-'+w+'x'+h+'.png')});
       }
@@ -155,6 +155,20 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     const keysAfter = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('mh_beat_quest_') && !/_(story|tx|ui|best|rank|weekly|party)_v\d$/.test(k)).sort().join(','));
     check('④ 題の画面と旅の絵は保存のキーを増やさない(見た印は遊び方の案内と同じ箱)', !/opening|title|trip/.test(keysAfter), keysAfter);
     void keysBefore;
+    // ⑤ データを替えた時は、開き直さずにその場で入口へ着く。モンヒロの起動画面は1回も見えない(社長 2026-12-30)
+    const boot = async () => { for (let i = 0; i < 80; i++) { if (await page.locator('.mh-home-player').count()) break; await page.getByRole('button', { name: /TAP TO START|トップ画面へ進む|画面をタップ/ }).first().click({ timeout: 800 }).catch(() => {}); await page.waitForTimeout(500); } for (let i = 0; i < 10; i++) { if (!(await clickText('^(確認|受け取る|閉じる|OK|あとで読む|この助手にする|(?:分|わ)かった！?)$'))) break; await page.waitForTimeout(400); } };
+    await seedRows(2); await page.reload({ waitUntil: 'domcontentloaded' }); await boot();
+    check('⑤ ふつうに開いた時は、重ねる絵を出さない', await page.locator('#mh-bq-curtain').count() === 0);
+    await toQuest(); await page.locator('[data-beat-quest-title-continue]').click(); await page.evaluate(() => { window.__sameDoc = 1; }); await page.locator('[data-beat-quest-slots] [data-beat-quest-slot="2"]').click();
+    await page.waitForFunction(() => BEAT_QUEST_SLOT === 2 && !!document.querySelector('[data-rhythm-hub]') && !document.querySelector('[data-beat-quest-slot-transition]'), null, { timeout: 15000 });
+    check('⑤ データを替えても開き直さず、選んだデータの入口に着く', await page.evaluate(() => window.__sameDoc === 1 && !document.getElementById('mh-bq-curtain')));
+    // 保存できない・終わらない時の逃げ道(開き直し)。その間はビートクエストの題の絵だけが見える
+    await page.evaluate(() => { const p = JSON.parse(beatQuestSlotPickRaw()); beatQuestSlotReturnSet(p, 'enter'); location.reload(); });
+    await page.locator('#mh-bq-curtain').waitFor({ timeout: 20000 });
+    let bare = 0, seen = 0, hub = false;
+    for (let i = 0; i < 400 && !hub; i++) { const q = await page.evaluate(() => { const c = document.getElementById('mh-bq-curtain'), top = document.elementFromPoint(innerWidth / 2, innerHeight / 2), h = !!document.querySelector('[data-rhythm-hub]'); return { cover: !!c && (c === top || c.contains(top)), hub: h && !c, fade: h && !!c }; }).catch(() => null); if (q) { if (q.hub) hub = true; else if (q.cover) seen++; else if (!q.fade) bare++; } await page.waitForTimeout(100); }
+    check('⑤ 逃げ道の開き直しでも、ビートクエストの絵のまま入口へ着く', hub && seen > 0 && bare === 0, JSON.stringify({ hub, seen, bare }));
+    check('⑤ 着いた後は絵が残らず、選んだデータで開いている', await page.locator('#mh-bq-curtain').count() === 0 && await page.evaluate(() => BEAT_QUEST_SLOT) === 2);
     check('画面のエラーが無い', errors.length === 0, errors.slice(0, 3).join(' / '));
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `\n${failed}件 NG` : '\nすべてOK');

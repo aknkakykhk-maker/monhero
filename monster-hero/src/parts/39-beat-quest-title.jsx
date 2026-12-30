@@ -24,9 +24,9 @@ const bqtLayout = (W, H, sa, menu = false) => {
   if (W > H * 1.15) {
     const k = Math.min(H / 390, (W - sa.l - sa.r) / 750), cx = sa.l + (W - sa.l - sa.r) * 0.77, lw = Math.min((W - sa.l - sa.r) * 0.45, (menu && H < 350 ? Math.min(210, 340 * Math.max(k, 0.8)) : 340 * Math.max(k, 0.8))), x0 = sa.l + (W - sa.l - sa.r) * 0.29, foot = H - Math.max(14, sa.b) - 6 * k;
     const logo = { x: cx, y: Math.max(sa.t + (menu && H < 350 ? 44 : 56) + lw * 0.164, H * (menu && H < 350 ? 0.25 : 0.3)), w: lw }; // 右上の横向きボタンの下
-    return { wide: true, k, logo, team: { mocchi: [x0 - 104 * k, foot - 6 * k, 244 * k], tiger: [x0 + 16 * k, foot - 92 * k, 238 * k], suezo: [x0 + 102 * k, foot, 240 * k] }, words: { x: cx, y: logo.y + lw * 0.2 }, btn: { x: cx, y: H - Math.max(18, sa.b + 10) - (menu ? 150 : 58), w: Math.min(280, lw * 0.92) } };
+    return { wide: true, k, logo, team: { mocchi: [x0 - 104 * k, foot - 6 * k, 244 * k], tiger: [x0 + 16 * k, foot - 92 * k, 238 * k], suezo: [x0 + 102 * k, foot, 240 * k] }, words: { x: cx, y: logo.y + lw * 0.2 }, btn: { x: cx, y: H - Math.max(18, sa.b + 10) - (menu ? 126 : 58), w: Math.min(280, lw * 0.92) } };
   }
-  const lw = Math.min(W - 20, H * 0.44, 460), top = sa.t + (H < 640 ? 44 : 50), btnY = H - Math.max(18, sa.b + 18) - (menu ? 150 : 58), foot = btnY - 12, k = Math.min(W / 390, (foot - top - lw * 0.33 - 44) / 345, 1.35);
+  const lw = Math.min(W - 20, H * 0.44, 460), top = sa.t + (H < 640 ? 44 : 50), btnY = H - Math.max(18, sa.b + 18) - (menu ? 126 : 58), foot = btnY - 12, k = Math.min(W / 390, (foot - top - lw * 0.33 - 44) / 345, 1.35);
   const logo = { x: W / 2, y: top + lw * 0.164 + Math.max(0, (H - 700) * 0.012), w: lw };
   return { wide: false, k, logo, team: { mocchi: [W / 2 - 64 * k, foot - 12 * k, 264 * k], tiger: [W / 2 + 23 * k, foot - 134 * k, 268 * k], suezo: [W / 2 + 101 * k, foot, 264 * k] }, words: { x: W / 2, y: logo.y + lw * 0.2 }, btn: { x: W / 2, y: btnY, w: Math.min(300, W - 40) } };
 };
@@ -196,10 +196,11 @@ const BQ_TITLE_CSS = `
 .bqtt-act{position:absolute;z-index:3;transform:translateX(-50%);animation:bqttUp .35s .08s ease-out both}
 .bqtt-act .mhg-plate{width:100%;min-height:54px;font-size:20px!important;font-weight:900;line-height:1.25}
 .bqtt-act .mhg-plate span{display:flex;flex-direction:column;align-items:center}.bqtt-act .mhg-plate small{font-size:12px;font-weight:700}
-.bqtt-menu{display:flex;flex-direction:column;gap:4px;justify-content:flex-end;height:150px}
-.bqtt .bqtt-menu>.mhg-plate{box-sizing:border-box;min-height:44px!important;height:44px!important;flex:0 0 44px;padding-block:0!important;margin:0!important;font-size:16px!important;line-height:1.1}
-.bqtt .bqtt-menu>[data-beat-quest-opening-go]{height:54px!important;min-height:54px!important;flex-basis:54px;font-size:19px!important}
-.bqtt .bqtt-menu>.bqtt-manage{width:80%;align-self:center;font-size:13px!important}
+.bqtt-menu{display:flex;flex-direction:column;gap:14px;justify-content:flex-end;height:126px}
+.bqtt .bqtt-menu .mhg-plate{box-sizing:border-box;margin:0!important;padding-block:0!important;line-height:1.1}
+.bqtt .bqtt-menu>.mhg-plate{flex:0 0 60px;height:60px!important;min-height:60px!important;font-size:21px!important}
+.bqtt .bqtt-menu>.bqtt-sub{flex:0 0 46px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:0 0 6px}
+.bqtt .bqtt-menu>.bqtt-sub>.mhg-plate{width:100%;height:46px!important;min-height:46px!important;padding-inline:4px!important;font-size:15px!important;white-space:nowrap}
 .bqtt-back{position:absolute;z-index:4;top:calc(var(--mh-sa-top,0px) + 8px);left:calc(var(--mh-sa-left,0px) + 8px)}
 .bqtt-menu p{margin:0;text-align:center;color:#fff9e4;text-shadow:0 1px 3px #20142e;line-height:1.3;font-size:13px;font-weight:800}
 .bqtt-menu .mhg-plate:disabled{opacity:.65}

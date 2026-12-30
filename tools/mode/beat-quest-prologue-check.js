@@ -115,7 +115,7 @@ console.log(`第0章${pro.length}行・3つの回想・第1話の戦いの間・
     await started;assert.equal(finished,1);assert.deepEqual(marks,keys.slice(start));assert.deepEqual(seen,['title-trip',...keys]);
   }
   const guide=read('monster-hero/src/parts/39-beat-quest-guide.jsx');
-  const reset=range(guide,'const beatQuestGuideRestart =','// c …');
+  const reset=range(guide,'const beatQuestGuideOwner =',';')+';'+range(guide,'const beatQuestGuideHere =',';')+';'+range(guide,'const beatQuestGuideRestart =','// c …');
   const env={beatQuestTutorialLoad:async()=>({seen:['hub-open','other',...keys]}),beatQuestGuideStop:async()=>{},
     beatQuestTutorialNormalize:v=>v,storeSet:async(k,v)=>{env.saved=v;},BEAT_QUEST_TUTORIAL_KEY:'tutorial',Event,
     window:{dispatchEvent:()=>{}},beatQuestTutorialCache:null,beatQuestTutorialSaved:new Set()};
