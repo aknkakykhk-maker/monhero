@@ -89,7 +89,16 @@ ok('大剣はランク3・譜面は HELL 並みまで・防御ダウン中の役
     const st = start(plain[2]), run = { story: no, ch, step: 2, firstClear: false };
     const story = Q.beatQuestStoryFightBegin({ ...st, run });
     const stronger = (f, base) => f.hpMax > base.hpMax && f.atk > base.atk;
-    good &&= changed ? stronger(story.foe, st.foe) && stronger(lap.foe, start(plain[2], true).foe) && !same(story.foe, lap.foe) : same(story.foe, st.foe) && same(lap.foe, st.foe);
+    if (ch === 2) {
+      // 港の物語は表のライフをそのまま使い、道中が長い周回では短縮する。倍率の表とは独立に両方の実数を固定。
+      const storyHp = [7500, 8300, 9300, 10300, 12000, 11300, 12800, 14500, 16400, 20000][no - 11];
+      const lapHp = [3840, 3918, 4166, 4285, 4416, 4520, 4813, 4988, 5379, 5600][no - 11];
+      const baseLap = start(plain[2], true).foe;
+      good &&= story.foe.hpMax === storyHp && st.foe.hpMax === storyHp && story.foe.atk > st.foe.atk
+        && lap.foe.hpMax === lapHp && lapHp < baseLap.hpMax && lap.foe.atk > baseLap.atk && !same(story.foe, lap.foe);
+    } else {
+      good &&= changed ? stronger(story.foe, st.foe) && stronger(lap.foe, start(plain[2], true).foe) && !same(story.foe, lap.foe) : same(story.foe, st.foe) && same(lap.foe, st.foe);
+    }
     if (changed) {
       const row = Q.BEAT_QUEST_STORY_POWER[no];
       for (const [step, planned] of plain.entries()) {

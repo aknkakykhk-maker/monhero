@@ -12,6 +12,9 @@ const routes = [
   { code: '60', rate: .6, ex: true, laps: 0 },
   { code: '60x1', rate: .6, ex: true, laps: 1 },
   { code: '60x2', rate: .6, ex: true, laps: 2 },
+  // 2周分の収入で装備を強化する。周回だけの隊とは別に、第1話から費用を精算する。
+  { code: '80prep', rate: .8, ex: true, laps: 2, forge: true },
+  { code: '60prep', rate: .6, ex: true, laps: 2, forge: true },
   { code: '50x3', rate: .5, ex: true, laps: 3, practice: 3, forge: true },
 ];
 const held = s => new Set(Object.values(s.armWield).flat().filter(Boolean));

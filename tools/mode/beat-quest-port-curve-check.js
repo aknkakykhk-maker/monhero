@@ -86,7 +86,24 @@ for (const no of range(11, 20)) {
   assert.equal(current.ratio, Q.beatQuestDanStory(battle, lap.arms).ratio);
   const boss = Q.beatQuestStoryBossOf(no);
   const row = Q.BEAT_QUEST_STORY_POWER[no];
+  // 初手だけでなく一巡後まで。周回に物語の補正を持ち込まない。
+  function checkPort(b, lap) {
+    const boss = b.foe.kind === 'boss';
+    const tech = acts => Q.beatQuestFoeTechNow({ ...b, foe: { ...b.foe, acts, port: { ...b.foe.port, acts } } });
+    const first = tech(0), again = tech(b.foe.techs.length);
+    assert.equal(first.portSurge, 1);
+    assert.equal(first.name, again.name);
+    assert.equal(again.portSurge, lap ? 1 : boss ? .07 : .06);
+    if (!lap && (!boss || row.wideStart)) assert.equal(first.target, 'all');
+    if (boss) {
+      assert.equal(tech(1).portSurge, 1);
+      assert.equal(tech(2).portSurge, lap ? 1 : row.third);
+    }
+    const cap = lap ? 470 : boss ? row.bossLimit || 470 : b.foe.kind === 'minion' ? row.minionLimit : 470;
+    assert.equal(Q.beatQuestStoryHitLimit(b, true), cap);
+  }
   const first = fight(plain, { no, seed, rate: .8, ex: false, observe(b) {
+    checkPort(b, !!b.run.lap);
     if (b.foe.kind === 'boss') {
       assert.equal(b.foe.hpMax, boss.hp, '物語の山場に周回の短縮を掛けない');
       assert.equal(b.foe.port.taken, row.bossTaken, '物語だけに港の守りを反映');
@@ -106,6 +123,7 @@ for (const no of range(11, 20)) {
     }
   }
   const lapped = fight(lap, { no, mode: 'lap', seed, rate: .8, ex: false, observe(b) {
+    checkPort(b, !!b.run.lap);
     if (b.foe.kind === 'boss') assert.equal(b.foe.port.taken, undefined, '周回に物語の守りを重ねない');
   } });
   assert(first.boss && lapped.boss, '物語と周回の山場の両方に到達して調べる');

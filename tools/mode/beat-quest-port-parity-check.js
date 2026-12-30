@@ -55,13 +55,13 @@ async function inspect({ no, mode, spotId, lv, size }) {
     const dan = beatQuestDanStory(x, s.arms);
     states.push({ foe: x.foe, queue: x.queue, dan, note: i === 0 ? note : null,
       attack: x.members.map(m => m.techs.map(id => beatQuestTechDan(beatQuestTechById(m.sp, id, m), x.tier, dan))),
-      guard: x.foe.techs.map((_, acts) => {
+      guard: (x.foe.port ? x.foe.techs.concat(x.foe.techs) : x.foe.techs).map((_, acts) => {
         const foe = { ...x.foe, acts, ...(x.foe.port ? { port: { ...x.foe.port, acts } } : {}) };
         const t = beatQuestFoeTechNow({ ...x, foe, round: 1 + acts });
         requireOk(t, '防ぐ技がない');
         // 港では技の表から威力・対象・潮の属性を補う。敵の技IDと譜面の段だけでは違いを見落とす。
-        return [t.name, t.rank, t.power, beatQuestTechTarget(t), t.portMul ?? 1, t.portEl ?? null,
-          beatQuestTechDan(t, x.tier, dan, true)];
+        return [t.name, t.rank, t.power, beatQuestTechTarget(t), t.portMul ?? 1, t.portSurge ?? 1, t.portEl ?? null,
+          x.foe.port ? beatQuestStoryHitLimit(x, t.best) : null, beatQuestTechDan(t, x.tier, dan, true)];
       }),
       allies: x.members.map(m => [m.sp, m.lv, m.hpMax, m.pow, m.wise, m.tough, m.speed, m.techs, m.wt]) });
     if (i === b.run.foes.length - 1) break;
@@ -87,11 +87,11 @@ function same(b, arms, observed, label) {
     force: Q.beatQuestForceSum(b.members), need: suggested(b, arms), shift: Q.beatQuestDanShift(dan.ratio),
   }, observed.note, label + ' 出発前の総合力・推奨・譜面と戦闘が違う');
   const attack = b.members.map(m => m.techs.map(id => Q.beatQuestTechDan(Q.beatQuestTechById(m.sp, id, m), b.tier, dan)));
-  const guard = b.foe.techs.map((_, acts) => {
+  const guard = (b.foe.port ? b.foe.techs.concat(b.foe.techs) : b.foe.techs).map((_, acts) => {
     const foe = { ...b.foe, acts, ...(b.foe.port ? { port: { ...b.foe.port, acts } } : {}) };
     const t = Q.beatQuestFoeTechNow({ ...b, foe, round: 1 + acts });
-    return [t.name, t.rank, t.power, Q.beatQuestTechTarget(t), t.portMul ?? 1, t.portEl ?? null,
-      Q.beatQuestTechDan(t, b.tier, dan, true)];
+    return [t.name, t.rank, t.power, Q.beatQuestTechTarget(t), t.portMul ?? 1, t.portSurge ?? 1, t.portEl ?? null,
+      b.foe.port ? Q.beatQuestStoryHitLimit(b, t.best) : null, Q.beatQuestTechDan(t, b.tier, dan, true)];
   });
   assert.deepEqual(plain(attack), observed.attack, label + ' 攻撃の譜面が違う');
   assert.deepEqual(plain(guard), observed.guard, label + ' 敵の技か防御の譜面が違う');
