@@ -2644,7 +2644,7 @@ const BeatQuestArmTechSheet = ({ party, equip, first = 0, look = '', onGear = nu
   const set = beatQuestArmTechSet(party, equip, party.members.indexOf(m)), all = [...set.list, ...set.rest], free = beatQuestArmTrial(m.sp);
   const focus = all.find((t) => t.id === focusId) || all[0], on = !!focus && set.list.includes(focus), next = focus && (free || focus.from !== 'arm') ? beatQuestArmTechPick(set, saved, focus.id, free) : null;
   const label = on ? (next ? '外す' : '外せません') : free ? (set.list.length < BEAT_QUEST_TECH_MAX ? '付ける' : '4番と入れ替える') : !set.room ? '枠がいっぱい' : set.own.length < set.room ? '付ける' : '入れ替える';
-  const armOf = (t) => (t.from === 'arm' && equip.arms ? equip.arms.items.find((w) => w.uid === t.uid) || null : null), leadOf = (t) => { const w = armOf(t); return w ? `${beatQuestArmItemName(w)}${w.plus ? ` +${w.plus}` : ''}` : '自分の技'; };
+  const armOf = (t) => (t.from === 'arm' && equip.arms ? equip.arms.items.find((w) => w.uid === t.uid) || null : null), leadOf = (t) => { const w = armOf(t); return w ? `${beatQuestFxRarityName(w)} ${beatQuestArmItemName(w)}${w.plus ? ` +${w.plus}` : ''}` : '自分の技'; };
   const strip = (t, n) => { const w = armOf(t); return <BeatQuestTechStrip key={t.id} n={n} stat T={beatQuestKitTechNow(set, t)} lead={leadOf(t)} className={`${w ? `r${w.rarity}` : 'own'}${n ? '' : ' off'}`} art={w ? <BeatQuestWeaponArt w={w} /> : <BeatQuestFace m={m} size={44} />}
     data-beat-quest-tech-row={t.id} data-tech-from={t.from === 'arm' ? 'arm' : 'own'} data-used={n ? '1' : '0'} aria-pressed={focus.id === t.id} onClick={() => setFocusId(t.id)} />; };
   return (

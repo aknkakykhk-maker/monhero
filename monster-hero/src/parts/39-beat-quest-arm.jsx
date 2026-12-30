@@ -624,9 +624,9 @@ const beatQuestArmBegin = (st, party, equip, carry) => {
     m.techs = [...wt.map((t) => t.id), ...m.techs.filter((id) => !/^w[qa]:/.test(id)).slice(0, 2)].slice(0, BEAT_QUEST_ARM_SLOTS);
     // 旧版の自分の技だけの並びは、これまで通り武器を優先。手動選択後は、外した武器の枠だけを補う。
     const saved = party.techs && party.techs[key];
-    if (beatQuestArmTrial(m.sp) && Array.isArray(saved) && saved.some((id) => id.startsWith('wa:'))) {
+    if (beatQuestArmTrial(m.sp) && Array.isArray(saved) && saved.some((id) => typeof id === 'string' && id.startsWith('wa:'))) {
       const pool = [...wt.map((t) => t.id), ...beatQuestOwnTechs(m.sp).map((t) => t.id)];
-      const ids = saved.map((id) => id.replace(/^wa:own:/, '')).filter((id) => pool.includes(id));
+      const ids = saved.map((id) => String(id).replace(/^wa:own:/, '')).filter((id) => pool.includes(id));
       m.techs = [...new Set([...ids, ...pool])].slice(0, Math.min(saved.length, BEAT_QUEST_ARM_SLOTS));
     }
     beatQuestExBegin(m, c, st.foe.kind === 'boss');

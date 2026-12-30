@@ -2164,7 +2164,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const exposure = st.run && st.run.story && st.foe.kind === 'boss' ? (st.foe.adventureTaken ?? 1) : 1;
     const kind = beatQuestKindOf(t);
     const taken = beatQuestDefFrac(defense, kind);
-    // 物語・修行の基準威力は初戦から一律1.5倍。話数や装備の有無で切り替えない。
+    // 物語・修行で新しい武器を使う体験版3体は共通で5/3倍。武器を持つ前も同じ。
     // 技のランクや武器技かどうかではなく、相性・追加効果などを乗せた後の小さい一撃を補う。
     // 成績50〜60%で補助を開き、最大+50%。同じ装備と成績では、元が大きい一撃ほど補正後も大きい。
     const power = adventure ? (st.armed && beatQuestArmTrial(m.sp) ? 5 / 3 : 1.5) * (st.armed ? (t && t.from !== 'arm' && !t.own ? BEAT_QUEST_ARM_RULE.ownPower : 1) : m.adventurePower || 1) : 1;

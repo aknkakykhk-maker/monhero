@@ -77,3 +77,39 @@ for (const [sp, count] of Object.entries({ Tiger: 25, Mocchi: 23, Suezo: 27 })) 
   if (sp === 'Suezo') for (const n of ['べたぼめ', 'まばたきの一突き', '気力をひとなめ']) assert.ok(names.has(n));
   console.log('OK', sp, names.size, '技・装備Ⅰ〜ⅩⅥ・全レア度・ランク5なし');
 }
+
+// 変更前と同じ種で、今週のボス3体 × 成績2通り × 8回。平均ではなく1戦ずつ照合する。
+const before = {
+  kyubi: [[1986, 2061, 2055, 2136, 2162, 2114, 1934, 2024], [1164, 1193, 1182, 1191, 1150, 1204, 1174, 1088]],
+  pandora: [[1798, 1902, 1862, 1961, 1957, 1945, 1781, 1871], [976, 1098, 993, 1001, 1120, 951, 1112, 613]],
+  undine: [[1997, 2022, 1847, 1823, 1944, 1983, 2029, 1815], [1055, 1020, 1127, 1017, 1076, 1113, 1002, 1006]],
+};
+const party = { members: ['Mocchi', 'Tiger', 'Suezo'].map((sp) => ({ sp, exp: 2150 })), techs: {}, bank: {} };
+const state = { party, gear: { items: [] }, loadout: {}, armOk: true, arms: Q.beatQuestNormalizeArms({ items: [] }), armWield: {}, starter: { pick: 'Mocchi', joined: ['Tiger', 'Suezo'] } };
+const gifts = Array.from({ length: 10 }, (_, i) => Q.beatQuestArmGiftsOf(i + 1).map((x) => [i + 1, x])).flat();
+Object.assign(state, Q.beatQuestArmGiftGive(state, gifts, 10));
+const equip = Q.beatQuestEquipOf(state);
+assert.ok(!equip.arms);
+let fights = 0;
+for (const boss of Q.BEAT_QUEST_TURN_BOSSES) for (const [k, rate] of [0.8, 0.6].entries()) {
+  for (let i = 0; i < 8; i++) {
+    const seed = ((Math.imul(i + 1, 0x9e3779b1) ^ Math.imul(10, 0x85ebca77)) >>> 0) || 1;
+    const rng = Q.beatQuestRng(seed);
+    let b = Q.beatQuestRunStart({ party, boss, tier: 2, seed, equip });
+    for (let j = 0; j < 350 && !b.run.ended; j++) {
+      if (b.over) {
+        b = Q.beatQuestRunSettle(b);
+        if (!b.run.ended) b = Q.beatQuestRunNext(b, party, equip);
+        continue;
+      }
+      const q = Q.beatQuestTurnNow(b), r = rate + 0.16 * (rng() - 0.5);
+      const perf = { rate: r, crit: false, marv: r - 0.2, just: 0.18, nJ: 20, mJ: 12, done: true };
+      b = Q.beatQuestTurnApply(b, perf, q.who === 'foe' ? null : Q.beatQuestPickTechFor(b.members[q.i], r));
+    }
+    assert.ok(b.run.ended);
+    assert.equal(b.run.bossDealt, before[boss.id][k][i], [boss.id, rate, seed].join('/'));
+    fights++;
+  }
+}
+assert.equal(fights, 48);
+console.log('OK 今週のボスは48戦とも変更前と一致');

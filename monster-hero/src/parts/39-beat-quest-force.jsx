@@ -15,7 +15,7 @@ const beatQuestForceOf = (m) => {
   if (!m) return 0;
   const F = BEAT_QUEST_FORMULA, W = BEAT_QUEST_FORCE, n = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d), atk = Math.max(n(m.pow), n(m.wise));
   const hit = F.atkBase + atk * F.atkStat, life = n(m.hpMax) * (F.defRef + n(m.tough) * F.defTough + atk * F.defSame) / F.defRef;
-  const arms = Object.values(m.wt || {}).filter((t) => t && !t.id.endsWith(':2') && beatQuestArmRoleOf(t.form)), kinds = new Set(arms.map((t) => t.form));
+  const arms = Object.values(m.wt || {}).filter((t) => t && !String(t.id).endsWith(':2') && beatQuestArmRoleOf(t.form)), kinds = new Set(arms.map((t) => t.form));
   // 武器1本の分: 威力20(ふつうの武器)で each。威力が大きいほど必ず大きい(20より下は二乗でなだらかに・上は grow の傾きで。つなぎ目の傾きは同じ)。だから、技の威力が上がる持ち替えで総合力は下がらない
   //   味方だけを助ける技は威力が無いので、育ちの倍率(up)で見る
   const one = (t) => { const x = t.help ? n(t.up, 1) : n(t.power) / W.power; return x < 1 ? W.each * x * x : W.each + W.grow * (x - 1); };

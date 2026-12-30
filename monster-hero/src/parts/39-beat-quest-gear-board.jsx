@@ -14,7 +14,7 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
   const kindOf = (s) => (s.at !== undefined ? '武器' : s.k === 'armor' ? '防具' : 'アクセ'), ownAny = (s) => (s.at !== undefined ? st.arms.items.length > 0 : (gc.gear.items || []).some((it) => beatQuestStoryEquipKind(it) === (s.k === 'armor' ? 'armor' : 'acc')));
   const cur = slots.find((s) => s.id === pick) || null, isArm = !!cur && cur.at !== undefined, now = cur ? (isArm ? cur.w : cur.it) : null;
   const [cand, setCand] = React.useState(undefined), [foc, setFoc] = React.useState('arm0'), [busy, setBusy] = React.useState(false), [bad, setBad] = React.useState('');
-  const nameOf = (x) => (!x ? 'なし' : `${x.form ? beatQuestArmItemName(x) : x.from === 'dungeon' ? (beatGearBaseOf(x) || {}).name || '装備' : beatQuestItemName(x)}${x.plus ? ` +${x.plus}` : ''}`);
+  const nameOf = (x) => (!x ? 'なし' : `${x.form ? beatQuestFxRarityName(x) + ' ' + beatQuestArmItemName(x) : x.from === 'dungeon' ? (beatGearBaseOf(x) || {}).name || '装備' : beatQuestItemName(x)}${x.plus ? ` +${x.plus}` : ''}`);
   const ownerOf = (uid) => {
     if (isArm) { const k = Object.keys(st.armWield).find((x) => st.armWield[x].includes(uid)), i = k ? st.armWield[k].indexOf(uid) : -1; return k ? { key: k, at: i } : null; }
     for (const [k, r] of Object.entries((storyLayout && storyLayout.record && storyLayout.record.members) || {})) { const i = [r.armor, ...r.acc].indexOf(uid); if (i >= 0) return { key: k, at: i }; } return null;
@@ -125,7 +125,7 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
   // 技の比べ物: 武器を外した時・持っていない時は、代わりに出る自分の技
   const spare = own[0] ? kitOf(own[0].t) : (() => { const t = beatQuestArmOwnTech(m.sp, beatQuestOwnTechs(m.sp)[0]); return t ? beatQuestKitTech(t) : null; })();
   const techOf = (x) => (x ? kitOf(beatQuestArmTech(x, m.sp)) : spare);
-  const grown = (x) => (x ? beatQuestArmTech(x).power / beatQuestArmRoleOf(x.form).power : 0);
+  const grown = (x) => (x ? beatQuestArmAtkUp(x) : 0);
   // どちらが良いかは、総合力の1つで決める。威力と逆を向いた時は、そのわけを1行で言う
   // 支える技(回復・強化・守る・敵の弱体)を、この付け替えで失う時は、総合力が上がってもそれを書く。ほかの枠に同じ働きの技が残るなら書かない
   const LOSE = { heal: '回復の技', guard: '守りの技', cheer: '応援の技', weak: '弱体の技' };
