@@ -33,7 +33,7 @@ const BEAT_QUEST_GUIDE_KEY = 'mh_beat_quest_open_guide_v1';
 let beatQuestGuideCache = null; // 読めない間は null(案内を出さない・縛らない)
 const beatQuestGuideLoad = async () => {
   if (beatQuestGuideCache) return beatQuestGuideCache;
-  try { const v = await storeGet(BEAT_QUEST_GUIDE_KEY, null); beatQuestGuideCache = { v: 1, stop: !!(v && typeof v === 'object' && v.stop === true) }; } catch (_) { return null; }
+  try { const v = await storeGet(BEAT_QUEST_GUIDE_KEY, null); if (!beatQuestGuideCache) beatQuestGuideCache = { v: 1, stop: !!(v && typeof v === 'object' && v.stop === true) }; /* 2か所から同時に読んでも、控えは1つ(入れ替わると、出ている吹き出しが残る) */ } catch (_) { return null; }
   return beatQuestGuideCache;
 };
 const beatQuestGuideStop = async (stop = true) => { beatQuestGuideCache = { v: 1, stop }; try { await storeSet(BEAT_QUEST_GUIDE_KEY, beatQuestGuideCache, false); } catch (_) { /* 書けなくても、この起動の間はやめたまま */ } };
@@ -518,6 +518,12 @@ const beatQuestPracticeGear = (s, story) => {
   }
   return null;
 };
+// 選ぶ画面に並んだ順(総合力の上がる順)で、だれも付けていない最初の物。案内だけが弱い物をすすめない
+const beatQuestPracticeBest = (s, p) => {
+  const layout = beatQuestStoryEquipRead(s.storyEquipRaw, BEAT_QUEST_GEAR_BAG.get()), used = new Set([...Object.values(layout.ok ? layout.record.members : {}).flatMap(r => [r.armor,...r.acc]), ...Object.values(s.armWield || {}).flat()].filter(Boolean));
+  const free = [...document.querySelectorAll('[data-bq-practice-uid]')].filter(e => !e.disabled && !e.classList.contains('no') && !used.has(e.dataset.bqPracticeUid)), b = free.find(e => e.querySelector('.rec')) || free[0];
+  return b ? b.dataset.bqPracticeUid : p.uid;
+};
 const beatQuestPracticeTrain = (s, story) => !!story?.cleared?.includes(2) && s.armOk && s.farmOk && !s.trainDaily?.unreadable &&
   (beatQuestTrainDailyLeft(s.trainDaily)>0 || (beatQuestLapOn(s) && s.farm?.ticket>0));
 const beatQuestPracticeNum = (s,key) => {
@@ -530,6 +536,13 @@ const beatQuestPracticeWorn = (s,p) => {
   return (p.slot==='armor' ? row?.armor : row?.acc[+p.slot.slice(3)]) === p.uid;
 };
 const beatQuestPracticeStart = (kind) => { if (!BQ_PRACTICE.owner) return false; return BQ_PRACTICE.owner(kind); };
+// 指す物が一覧の中で隠れている時、その一覧だけを縦に送る(画面全体は動かさない)
+const beatQuestPracticeReveal = (el) => {
+  let box = el.parentElement; while (box && box !== document.body && !(box.scrollHeight > box.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+  if (!box || box === document.body) return;
+  const a = beatQuestCoachRectOf(el), b = beatQuestCoachRectOf(box), up = a.top - (b.top + 6), down = a.bottom - (b.bottom - 6);
+  if (up < 0) box.scrollTop += up; else if (down > 0) box.scrollTop += Math.min(down, up);
+};
 const beatQuestPracticePage = () => document.querySelector('[data-rhythm-hub]') ? 'hub' : document.querySelector('[data-beat-quest-map]') ? 'map' : '';
 const BeatQuestPracticeCoach = () => {
   const [show,setShow] = React.useState(null), view = React.useRef(null);
@@ -545,7 +558,7 @@ const BeatQuestPracticeCoach = () => {
     const start=(kind,manual=true)=>{
       const s=BEAT_QUEST_STORE.get(), page=beatQuestPracticePage(), p=kind==='gear' ? cache(s) : null;
       if (!page || s.battle || !story || (kind==='gear' ? !p : !beatQuestPracticeTrain(s,story))) return false;
-      BQ_PRACTICE.flow={kind,stage:'open',origin:page,p, manual};
+      BQ_PRACTICE.flow={kind,stage:'open',origin:page,p:p?{...p}:null, manual};
       if (manual) void beatQuestTutorialMark('later-'+kind);
       tick(); return true;
     };
@@ -561,8 +574,10 @@ const BeatQuestPracticeCoach = () => {
           if(gear) f.stage='member'; else return step('gear-open','[data-rhythm-hub-intro-equip],[data-rhythm-hub-gear]:not(:disabled),[data-beat-quest-map-gear]','装備を開いて、|戦利品を付けよう。','member');
         }
         if (!gear) return null;
+        if (f.stage==='member' && q('[data-bq-practice-member='+val(p.key)+'][aria-pressed="true"]')) f.stage='slot'; // もう選ばれている時は、押し直させない
         if (f.stage==='member') return step('gear-member','[data-bq-practice-member='+val(p.key)+']',p.name+'を|選ぼう。','slot');
         if (f.stage==='slot') return step('gear-slot','button[data-beat-quest-board-empty][data-beat-quest-board-slot='+val(p.slot)+'],button.empty[data-beat-quest-gear-slot='+val(p.slot)+']','空いている枠を|押そう。','item');
+        if (f.stage==='item' && !f.best && q('[data-bq-practice-uid]')) { f.best=true; p.uid=beatQuestPracticeBest(s,p); }
         if (f.stage==='item') return step('gear-item','[data-bq-practice-uid='+val(p.uid)+']','この戦利品を|選ぼう。','equip');
         if (f.stage==='equip') {
           if (beatQuestPracticeWorn(s,p) && f.before) f.stage='result';
@@ -571,7 +586,9 @@ const BeatQuestPracticeCoach = () => {
         if (f.stage==='result') {
           const a=beatQuestPracticeNum(s,p.key), b=f.before;
           if (!a || !b) return null;
-          return step('gear-result',back,'攻撃 '+b.atk+' → '+a.atk+'||ライフ '+b.hp+' → '+a.hp,f.viaHub?'map-return':'done');
+          // 変わった数字だけを見せる。武器は数字ではなく、使える技が増える
+          const up=[['攻撃','atk'],['ライフ','hp']].filter(([,k])=>a[k]!==b[k]).map(([n,k])=>n+' '+b[k].toLocaleString()+' → '+a[k].toLocaleString());
+          return step('gear-result',back,up.length?up.join('||'):p.slot!=='armor'&&p.slot.startsWith('arm')?'使える技が|1つ増えました。':'装備できました。',f.viaHub?'map-return':'done');
         }
       } else {
         if (f.stage==='open') {
@@ -592,7 +609,7 @@ const BeatQuestPracticeCoach = () => {
             const m=beatQuestFieldParty(s.party,s.starter).members.find(x=>beatQuestMemberKey(x)===f.member);
             const exp=m ? Math.max(0,m.exp-f.exp) : null;
             if (exp===null) return null;
-            return step('train-result','[data-beat-quest-close]','経験値 ＋'+exp+'　Lv.'+f.lv+' → '+beatQuestLevelOf(m.exp,m.aw).lv+'||地図に戻ろう。',f.origin==='hub'?'hub':'done');
+            return step('train-result','[data-beat-quest-close]','経験値 ＋'+exp+'　Lv.'+f.lv+(beatQuestLevelOf(m.exp,m.aw).lv!==f.lv ? ' → '+beatQuestLevelOf(m.exp,m.aw).lv : '')+'||地図に戻ろう。',f.origin==='hub'?'hub':'done');
           }
           if (!run && q('[data-beat-quest-train-card]') && !f.started && Date.now()-f.at>1800) f.stage='depart';
         }
@@ -614,7 +631,7 @@ const BeatQuestPracticeCoach = () => {
       const advanced=story.cleared.includes(3);
       // タクトの「装備工房へ」から直接開いた時もここから始める。古い記録では入口でまとめて勧めない。
       if (!f && !s.battle && !BQ_PRACTICE.visited && !t.seen.includes('later-gear') && !t.seen.includes('did-gear') && document.querySelector('[data-beat-quest-gear="board"],[data-quest-equip-mode="adventure"]') && cache(s)) {
-        f=BQ_PRACTICE.flow={kind:'gear',stage:'member',origin:BQ_PRACTICE.lastPage || 'hub',p:cache(s),manual:false};
+        f=BQ_PRACTICE.flow={kind:'gear',stage:'member',origin:BQ_PRACTICE.lastPage || 'hub',p:{...cache(s)},manual:false};
       }
       if (!f && page && !BQ_PRACTICE.visited && !s.battle) {
         const unseen=k=>!['later-','did-'].some(pre=>t.seen.includes(pre+k));
@@ -624,7 +641,7 @@ const BeatQuestPracticeCoach = () => {
         const inMapLesson=page==='map' && t.seen.includes('b1-go') && !story.cleared.includes(3) && !t.seen.includes(story.cleared.includes(2)?'next3-go':'next2-go');
         const kind=page==='map' && train && (!advanced || document.querySelector('[data-beat-quest-train-card]')) && (!inMapLesson || BQ_PRACTICE.unlockedTrain) ? 'train' : gear && !inMapLesson ? 'gear' : '';
         if (kind==='train') BQ_PRACTICE.unlockedTrain=false;
-        if (kind) f=BQ_PRACTICE.flow={kind,stage:'open',origin:page,p:kind==='gear'?cache(s):null,manual:false};
+        if (kind) f=BQ_PRACTICE.flow={kind,stage:'open',origin:page,p:kind==='gear'?{...cache(s)}:null,manual:false};
       }
       if (!f) {hide();return;}
       if (f.kind==='gear' && f.stage==='open' && !f.manual && page && page!==f.origin) {end();return;}
@@ -642,11 +659,11 @@ const BeatQuestPracticeCoach = () => {
       }
       let r=beatQuestTutorialTarget(step.sel,step.stage,!step.read,true);
       if (!r && !f.scroll?.includes(step.stage) && (f.manual || !['gear-open','train-open','train-place'].includes(step.stage))) {
-        const el=document.querySelector(step.sel); if (el && !el.disabled && el.getClientRects().length) { f.scroll=[...(f.scroll||[]),step.stage];el.scrollIntoView({block:'nearest',inline:'nearest'});r=beatQuestTutorialTarget(step.sel,step.stage,!step.read,true); }
+        const el=document.querySelector(step.sel); if (el && !el.disabled && el.getClientRects().length) { f.scroll=[...(f.scroll||[]),step.stage];beatQuestPracticeReveal(el);r=beatQuestTutorialTarget(step.sel,step.stage,!step.read,true); }
       }
       if (r && !step.read) {
         const rect=r.el.getBoundingClientRect(), x=rect.left+rect.width/2, y=rect.top+rect.height/2;
-        if (x<0 || x>=innerWidth || y<0 || y>=innerHeight || !r.el.contains(document.elementFromPoint(x,y))) r=null;
+        if (x<0 || x>=window.innerWidth || y<0 || y>=window.innerHeight || !r.el.contains(document.elementFromPoint(x,y))) r=null;
       }
       if (!r) {hide();return;}
       const move=()=>{
@@ -677,7 +694,7 @@ const BeatQuestPracticeCoach = () => {
   const {step,r}=show;
   return ReactDOM.createPortal(<div data-bq-practice-step={step.stage} aria-live="polite" style={{position:'fixed',inset:0,zIndex:r.dlg?MODAL_Z.dialog:80,pointerEvents:'none'}}>
     <ViewCss>{BEAT_QUEST_COACH_CSS}</ViewCss>
-    <BeatQuestGuideSign key={step.stage} at={r} tap={!step.read} text={step.text} onNext={step.read?show.move:null} onLater={show.later} onAsk={show.ask} onStop={show.stop} />
+    <BeatQuestGuideSign key={step.stage} at={r} tap={!step.read} text={step.text} onNext={step.read?show.move:null} onLater={/-(result|return)$/.test(step.stage)?null:show.later} onAsk={show.ask} onStop={show.stop} />
   </div>,beatQuestCoachHost());
 };
 
