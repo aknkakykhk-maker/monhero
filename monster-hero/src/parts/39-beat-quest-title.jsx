@@ -20,13 +20,13 @@ const bqtOut = (x) => 1 - (1 - x) ** 3, bqtSoft = (x) => x * x * (3 - 2 * x);
 const bqtBack = (x) => 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2; // 行きすぎて戻る
 const bqtRnd = (i) => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
 // 画面の割り付け。縦は 上=ロゴ・中=3体・下=ボタン / 横は 左=3体・右=ロゴとボタン。sa = 切り欠き { t, r, b, l }
-const bqtLayout = (W, H, sa) => {
+const bqtLayout = (W, H, sa, menu = false) => {
   if (W > H * 1.15) {
-    const k = Math.min(H / 390, (W - sa.l - sa.r) / 750), cx = sa.l + (W - sa.l - sa.r) * 0.77, lw = Math.min((W - sa.l - sa.r) * 0.45, 340 * Math.max(k, 0.8)), x0 = sa.l + (W - sa.l - sa.r) * 0.29, foot = H - Math.max(14, sa.b) - 6 * k;
-    const logo = { x: cx, y: Math.max(sa.t + 56 + lw * 0.164, H * 0.3), w: lw }; // 右上の横向きボタンの下
-    return { wide: true, k, logo, team: { mocchi: [x0 - 104 * k, foot - 6 * k, 244 * k], tiger: [x0 + 16 * k, foot - 92 * k, 238 * k], suezo: [x0 + 102 * k, foot, 240 * k] }, words: { x: cx, y: logo.y + lw * 0.2 }, btn: { x: cx, y: H - Math.max(18, sa.b + 10) - 58, w: Math.min(280, lw * 0.92) } };
+    const k = Math.min(H / 390, (W - sa.l - sa.r) / 750), cx = sa.l + (W - sa.l - sa.r) * 0.77, lw = Math.min((W - sa.l - sa.r) * 0.45, (menu && H < 350 ? Math.min(210, 340 * Math.max(k, 0.8)) : 340 * Math.max(k, 0.8))), x0 = sa.l + (W - sa.l - sa.r) * 0.29, foot = H - Math.max(14, sa.b) - 6 * k;
+    const logo = { x: cx, y: Math.max(sa.t + (menu && H < 350 ? 44 : 56) + lw * 0.164, H * (menu && H < 350 ? 0.25 : 0.3)), w: lw }; // 右上の横向きボタンの下
+    return { wide: true, k, logo, team: { mocchi: [x0 - 104 * k, foot - 6 * k, 244 * k], tiger: [x0 + 16 * k, foot - 92 * k, 238 * k], suezo: [x0 + 102 * k, foot, 240 * k] }, words: { x: cx, y: logo.y + lw * 0.2 }, btn: { x: cx, y: H - Math.max(18, sa.b + 10) - (menu ? 150 : 58), w: Math.min(280, lw * 0.92) } };
   }
-  const lw = Math.min(W - 20, H * 0.44, 460), top = sa.t + (H < 640 ? 44 : 50), btnY = H - Math.max(18, sa.b + 18) - 58, foot = btnY - 12, k = Math.min(W / 390, (foot - top - lw * 0.33 - 44) / 345, 1.35);
+  const lw = Math.min(W - 20, H * 0.44, 460), top = sa.t + (H < 640 ? 44 : 50), btnY = H - Math.max(18, sa.b + 18) - (menu ? 150 : 58), foot = btnY - 12, k = Math.min(W / 390, (foot - top - lw * 0.33 - 44) / 345, 1.35);
   const logo = { x: W / 2, y: top + lw * 0.164 + Math.max(0, (H - 700) * 0.012), w: lw };
   return { wide: false, k, logo, team: { mocchi: [W / 2 - 64 * k, foot - 12 * k, 264 * k], tiger: [W / 2 + 23 * k, foot - 134 * k, 268 * k], suezo: [W / 2 + 101 * k, foot, 264 * k] }, words: { x: W / 2, y: logo.y + lw * 0.2 }, btn: { x: W / 2, y: btnY, w: Math.min(300, W - 40) } };
 };
@@ -112,8 +112,8 @@ const bqtLogoShine = (A, c, L, t, on) => {
   c.save(); c.globalCompositeOperation = 'lighter'; c.drawImage(b, L.x - L.w / 2, L.y - (L.w * ih) / iw / 2, L.w, (L.w * ih) / iw); c.restore();
 };
 // ── 題の画面の1コマ ──
-const bqTitleDraw = (c, A, W, H, sa, t) => {
-  const L = bqtLayout(W, H, sa), S = BQ_TITLE_T, day = bqtSoft(bqtIn(t, S.day, 0.55)); c.clearRect(0, 0, W, H);
+const bqTitleDraw = (c, A, W, H, sa, t, menu = false) => {
+  const L = bqtLayout(W, H, sa, menu), S = BQ_TITLE_T, day = bqtSoft(bqtIn(t, S.day, 0.55)); c.clearRect(0, 0, W, H);
   if (day < 1) { // 夜。星が3つ流れる
     bqtPut(c, A.night, bqtCam(A.night, W, H, 0.5, L.wide ? 0.13 : 0.35, 0.5, 0.5, 1.12 - 0.05 * bqtIn(t, 0, 1.3))); c.save(); c.lineCap = 'round'; for (let i = 0; i < 26; i++) bqtStar(c, bqtRnd(i + 11) * W, bqtRnd(i + 70) * H * (L.wide ? 0.8 : 0.42), 2.5 + 3.5 * bqtRnd(i), 0.35 + 0.5 * Math.abs(Math.sin(t * 3 + i)));
     [[0.05, 0.92, 0.05, 0.5], [0.25, 0.62, 0.02, 0.34], [0.42, 1.02, 0.2, 0.62]].forEach(([s, x, y, len]) => { const p = bqtIn(t, s, 0.5); if (p <= 0 || p >= 1) return; const R = Math.max(W, H) * len, hx = x * W - R * p * 0.86, hy = y * H + R * p * 0.42, q = 0.34 * R * Math.sin(p * Math.PI), g = c.createLinearGradient(hx, hy, hx + q * 0.9, hy - q * 0.44); g.addColorStop(0, `rgba(255,255,255,${1 - p * 0.5})`); g.addColorStop(1, 'rgba(255,255,255,0)'); c.strokeStyle = g; c.lineWidth = 3; c.beginPath(); c.moveTo(hx, hy); c.lineTo(hx + q * 0.9, hy - q * 0.44); c.stroke(); bqtStar(c, hx, hy, 9, 1 - p); }); c.restore();
@@ -196,6 +196,14 @@ const BQ_TITLE_CSS = `
 .bqtt-act{position:absolute;z-index:3;transform:translateX(-50%);animation:bqttUp .35s .08s ease-out both}
 .bqtt-act .mhg-plate{width:100%;min-height:54px;font-size:20px!important;font-weight:900;line-height:1.25}
 .bqtt-act .mhg-plate span{display:flex;flex-direction:column;align-items:center}.bqtt-act .mhg-plate small{font-size:12px;font-weight:700}
+.bqtt-menu{display:flex;flex-direction:column;gap:4px;justify-content:flex-end;height:150px}
+.bqtt .bqtt-menu>.mhg-plate{box-sizing:border-box;min-height:44px!important;height:44px!important;flex:0 0 44px;padding-block:0!important;margin:0!important;font-size:16px!important;line-height:1.1}
+.bqtt .bqtt-menu>[data-beat-quest-opening-go]{height:54px!important;min-height:54px!important;flex-basis:54px;font-size:19px!important}
+.bqtt .bqtt-menu>.bqtt-manage{width:80%;align-self:center;font-size:13px!important}
+.bqtt-back{position:absolute;z-index:4;top:calc(var(--mh-sa-top,0px) + 8px);left:calc(var(--mh-sa-left,0px) + 8px)}
+.bqtt-menu p{margin:0;text-align:center;color:#fff9e4;text-shadow:0 1px 3px #20142e;line-height:1.3;font-size:13px;font-weight:800}
+.bqtt-menu .mhg-plate:disabled{opacity:.65}
+
 .bqtt-top{position:absolute;z-index:4;top:calc(var(--mh-sa-top,0px) + 8px);right:calc(var(--mh-sa-right,0px) + 8px);display:flex;gap:8px;align-items:flex-start}
 .bqtt-skip{min-height:44px;min-width:44px;padding:0 12px;border:1px solid rgba(255,255,255,.4);border-radius:12px;background:rgba(20,14,36,.72);color:#fff6dc;font-size:13px;font-weight:900;white-space:nowrap}
 .bqtt-skip:active{transform:translateY(2px)}
@@ -212,7 +220,7 @@ const bqtLoad = (map, into) => Promise.all(Object.entries(map).map(([k, src]) =>
 const bqtReduced = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
 // cont … 続きがある人に出す言葉('第3話から' など)。空なら「はじめる」。trip … 旅の絵を流す時だけ真。onDone … 閉じる時に1回だけ呼ぶ
 // again … 地図の「始まりを見る」。題を出さず、旅の絵だけを流す。cont・again は、閉じたら前に流れていた曲へ戻す(はじめての人は、次のお話が曲を決める)
-const BeatQuestTitle = ({ cont = '', trip = true, trial = false, again = false, firstTrip = false, onDone, onTrip = null }) => {
+const BeatQuestTitle = ({ cont = '', trip = true, trial = false, again = false, firstTrip = false, onDone, onTrip = null, menu = null, instant = false, onBack = null }) => {
   const root = React.useRef(null), cv = React.useRef(null), sa = React.useRef(null), R = React.useRef(null);
   const [phase, setPhase] = React.useState(again ? 'wait' : 'title'); // title → wait(旅の絵の用意待ち) → trip
   const [words, setWords] = React.useState(false), [line, setLine] = React.useState(false), [box, setBox] = React.useState(null);
@@ -224,7 +232,7 @@ const BeatQuestTitle = ({ cont = '', trip = true, trial = false, again = false, 
   const startTrip = () => { r.mode = 'trip'; r.t = 0; r.at = performance.now(); setPhase('trip'); setWords(false); try { if (again && !firstTrip) void Audio_.fadeOutBGM(250); } catch (_) {} sound(BQ_TRIP_SE, 0); if (onTrip) onTrip(); };
   React.useEffect(() => {
     let alive = true; const el = root.current, c = cv.current, ctx = c && c.getContext('2d');
-    const size = () => { const W = el.clientWidth, H = el.clientHeight; if (!(W > 0 && H > 0)) return; const k = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(1500000 / (W * H))); c.width = Math.round(W * k); c.height = Math.round(H * k); const q = getComputedStyle(sa.current), n = (v) => parseFloat(v) || 0; Object.assign(r, { W, H, k, sa: { t: n(q.paddingTop), r: n(q.paddingRight), b: n(q.paddingBottom), l: n(q.paddingLeft) } }); setBox({ ...bqtLayout(W, H, r.sa), W, H }); };
+    const size = () => { const W = el.clientWidth, H = el.clientHeight; if (!(W > 0 && H > 0)) return; const k = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(1500000 / (W * H))); c.width = Math.round(W * k); c.height = Math.round(H * k); const q = getComputedStyle(sa.current), n = (v) => parseFloat(v) || 0; Object.assign(r, { W, H, k, sa: { t: n(q.paddingTop), r: n(q.paddingRight), b: n(q.paddingBottom), l: n(q.paddingLeft) } }); setBox({ ...bqtLayout(W, H, r.sa, !!menu), W, H }); };
     size(); const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(size) : null; if (ro) ro.observe(el); else window.addEventListener('resize', size);
     try { r.back = Audio_.currentBgmKey(); if (!again && r.back !== BQ_TITLE_BGM) void Audio_.fadeOutBGM(500); /* 入口と同じ曲なら、途切れさせずに続ける */ if (!again) Audio_.preloadSE(BQ_TITLE_SE); if (trip) Audio_.preloadSE(BQ_TRIP_SE); } catch (_) {}
     const step = (now) => {
@@ -233,7 +241,7 @@ const BeatQuestTitle = ({ cont = '', trip = true, trial = false, again = false, 
       const hold = typeof window.__mhBqTitleAt === 'number' ? window.__mhBqTitleAt : null; r.t = hold != null ? hold : r.t + Math.min(0.1, Math.max(0, (now - r.at) / 1000)); r.at = now;
       if (hold == null && r.mode === 'title' && r.words && r.t > BQ_TITLE_T.end + 0.6 && (r.odd = !r.odd)) { if (r.tone && !r.toned) r.toned = r.tone(5); return; } // 決まった後はゆっくりした動きだけなので、描くのは1コマおき(端末を熱くしない)
       ctx.setTransform(r.k, 0, 0, r.k, 0, 0);
-      try { if (r.mode === 'title') bqTitleDraw(ctx, r.A, r.W, r.H, r.sa, r.t); else bqTripDraw(ctx, r.A, r.G, r.W, r.H, r.sa, r.t); } catch (_) { if (r.mode === 'trip') { finish(); return; } }
+      try { if (r.mode === 'title') bqTitleDraw(ctx, r.A, r.W, r.H, r.sa, r.t, !!menu); else bqTripDraw(ctx, r.A, r.G, r.W, r.H, r.sa, r.t); } catch (_) { if (r.mode === 'trip') { finish(); return; } }
       if (r.mode === 'title') {
         if (!r.music && r.t >= BQ_TITLE_T.logo + 0.3) { r.music = true; try { Audio_.playBGM(BQ_TITLE_BGM); } catch (_) {} }
         if (!r.words && r.t >= BQ_TITLE_T.words) { r.words = true; setWords(true); }
@@ -247,7 +255,7 @@ const BeatQuestTitle = ({ cont = '', trip = true, trial = false, again = false, 
       if (!alive || r.over) return;
       if (again) { void bqtLoad(BQ_TRIP_ART, r.A).then(async () => { if (!alive || r.over) return; if ([...Object.keys(BQ_TITLE_ART), ...Object.keys(BQ_TRIP_ART)].some((k) => !r.A[k])) { finish(); return; } r.tone = bqtToner(bqTripToneJobs(r.A, r.G)); while (!r.over && !r.tone(24)) await new Promise((ok) => setTimeout(ok, 8)); if (firstTrip && !r.over) { try { await Audio_.fadeOutBGM(250); } catch (_) {} } if (!r.over && alive) { r.ready = true; startTrip(); } }).catch(() => finish()); return; }
       if (Object.keys(BQ_TITLE_ART).some((k) => !r.A[k])) { r.words = true; setWords(true); return; } // 絵が読めない時も、ボタンは出して先へ進める
-      r.t = bqtReduced() || r.words ? BQ_TITLE_T.end : 0; r.at = performance.now(); r.ready = true; if (r.t === 0) sound(BQ_TITLE_SE, -2);
+      r.t = instant || bqtReduced() || r.words ? BQ_TITLE_T.end : 0; r.at = performance.now(); r.ready = true; if (r.t === 0) sound(BQ_TITLE_SE, -2);
       if (trip && !bqtReduced()) void bqtLoad(BQ_TRIP_ART, r.A).then(() => { if (alive && Object.keys(BQ_TRIP_ART).every((k) => r.A[k])) r.tone = bqtToner(bqTripToneJobs(r.A, r.G)); });
     });
     r.raf = requestAnimationFrame(step);
@@ -276,9 +284,10 @@ const BeatQuestTitle = ({ cont = '', trip = true, trial = false, again = false, 
       <canvas ref={cv} aria-hidden="true" data-beat-quest-title-art />
       {phase !== 'trip' && words && box ? <>
         <div className="bqtt-words" ref={fitWords} style={{ left: box.words.x, top: box.words.y, minWidth: box.logo.w - 24 }}><p style={{ fontSize: big }}>演奏で戦う RPG</p>{trial ? <span className="bqtt-tag" data-beat-quest-trial-badge>体験版<i />第1章</span> : null}</div>
-        <div className="bqtt-act" style={{ left: box.btn.x, top: box.btn.y, width: box.btn.w }}><PlateButton data-beat-quest-opening-go data-ui-se="decide" disabled={phase === 'wait'} onClick={(e) => { if (e && e.stopPropagation) e.stopPropagation(); void go(); }}>{cont ? <span>つづきから<small>{cont}</small></span> : '始める'}</PlateButton></div>
+        {menu ? <div className="bqtt-act bqtt-menu" style={{ left: box.btn.x, top: box.btn.y, width: box.btn.w }} onClick={(e) => e.stopPropagation()}>{menu}</div> : <div className="bqtt-act" style={{ left: box.btn.x, top: box.btn.y, width: box.btn.w }}><PlateButton data-beat-quest-opening-go data-ui-se="decide" disabled={phase === 'wait'} onClick={(e) => { if (e && e.stopPropagation) e.stopPropagation(); void go(); }}>{cont ? <span>つづきから<small>{cont}</small></span> : 'はじめから'}</PlateButton></div>}
       </> : null}
       {line && box ? <p className="bqtt-line" data-beat-quest-trip-line style={{ top: box.H * (box.wide ? 0.1 : 0.17), fontSize: Math.max(20, Math.min(34, box.W * (box.wide ? 0.04 : 0.066))) }}>{BQ_TRIP_LINE}</p> : null}
+      {onBack ? <button type="button" className="bqtt-skip bqtt-back" data-beat-quest-title-back onClick={(e) => { e.stopPropagation(); r.over = true; hush(); try { if (r.back) Audio_.playBGM(r.back); } catch (_) {} onBack(); }}>← 戻る</button> : null}
       <div className="bqtt-top" onClick={(e) => e.stopPropagation()}>
         {again || phase === 'trip' ? <button type="button" data-beat-quest-opening-skip className="bqtt-skip" onClick={finish}>スキップ</button> : null}
         {typeof beatQuestTurnButton === 'function' ? beatQuestTurnButton() : null}

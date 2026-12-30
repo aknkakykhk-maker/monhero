@@ -271,10 +271,7 @@ const BEAT_QUEST_OPENING_ASK = (() => {
 // after … 閉じたら(最後まで見た・スキップした)呼ぶ。部品が無い時はすぐ呼ぶ / cont … 続きがある人の言葉(「第3話から」)
 //   検査・撮る道具は window.__mhBeatQuestSkipOpening = true で飛ばす(tools/boot/quiet-boot-seed.js)
 const beatQuestOpeningSkip = () => typeof document === 'undefined' || (typeof window !== 'undefined' && window.__mhBeatQuestSkipOpening === true);
-const beatQuestOpeningPlay = (after, cont = '') => { const go = after || (() => {}); if (beatQuestOpeningSkip()) { go(); return; } BEAT_QUEST_OPENING_ASK.set({ go, cont }); };
 const beatQuestTripAgain = (after) => { const go = typeof after === 'function' ? after : () => {}; if (beatQuestOpeningSkip()) { go(); return; } if (!BEAT_QUEST_OPENING_ASK.get()) BEAT_QUEST_OPENING_ASK.set({ go, cont: '', again: true }); };
-let beatQuestTitleShown = false; // 続きがある人へは、ゲームを開くごとに1回
-const beatQuestTitleOnce = (cont) => { if (beatQuestTitleShown || beatQuestOpeningSkip() || BEAT_QUEST_OPENING_ASK.get()) return; beatQuestTitleShown = true; beatQuestOpeningPlay(null, cont); };
 // 最初の相棒を選んでいないデータだけが通る。完了した区間だけを同じスロットの案内の箱に足す。
 // 途中で閉じた区間を飛ばさず、選び済みの相棒・既存の再開データには一切書かない。
 const beatQuestOpeningRoute = async (onFirstEpisode) => {
@@ -297,7 +294,7 @@ const BeatQuestOpeningHost = () => {
   const [ask, setAsk] = React.useState(() => BEAT_QUEST_OPENING_ASK.get());
   React.useEffect(() => BEAT_QUEST_OPENING_ASK.subscribe(setAsk), []);
   if (!ask) return null;
-  return <BeatQuestTitle key={ask.again ? 'trip' : 'title'} cont={ask.cont || ''} again={!!ask.again} firstTrip={!!ask.firstTrip} trip={!!ask.again} trial={beatQuestTrialOn()} onTrip={ask.firstTrip ? () => { void beatQuestTutorialMark(BQ_TRIP_SEEN).catch(() => {}); } : null} onDone={() => { beatQuestTitleShown = true; BEAT_QUEST_OPENING_ASK.set(null); try { ask.go(); } catch (_) { /* 遊びは止めない */ } }} />;
+  return <BeatQuestTitle key={ask.again ? 'trip' : 'title'} cont={ask.cont || ''} again={!!ask.again} firstTrip={!!ask.firstTrip} trip={!!ask.again} trial={beatQuestTrialOn()} onTrip={ask.firstTrip ? () => { void beatQuestTutorialMark(BQ_TRIP_SEEN).catch(() => {}); } : null} onDone={() => { BEAT_QUEST_OPENING_ASK.set(null); try { ask.go(); } catch (_) { /* 遊びは止めない */ } }} />;
 };
 
 // ── 公開前に試した記録(社長 12/27「前の体験版のデータは消しといて」→「公開の時に自動で消す」・台帳 r1226-150) ──

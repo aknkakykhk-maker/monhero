@@ -36,7 +36,7 @@ const open = async (browser, story) => {
   return { page, ev, wait, click, closeAll, key, untilKey };
 };
 const toMap = async (P) => {
-  await P.click('[data-home-fac="rhythm"]'); await P.wait('[data-rhythm-mode-hub]', 30000); await P.closeAll(); await P.click('[data-rhythm-mode-hub]'); await P.wait('[data-rhythm-hub]'); await P.closeAll();
+  await P.click('[data-home-fac="rhythm"]'); await P.wait('[data-rhythm-mode-hub]', 30000); await P.closeAll(); await P.click('[data-rhythm-mode-hub]'); await P.wait('[data-beat-quest-opening]'); await P.closeAll();
   await P.ev(() => { window.__amb = 'none'; const o = Audio_.nvAmbient; Audio_.nvAmbient = (k) => { window.__amb = k || 'none'; return o(k); }; window.__se = []; const f = Audio_.fgPlaySeFile; Audio_.fgPlaySeFile = (s, o2) => { const row = { s, ok: null }; window.__se.push(row); const r = f(s, o2); Promise.resolve(r).then((h) => { row.ok = !!h; }); return r; }; });
 };
 const loops = async (browser, ids) => {

@@ -1,3 +1,40 @@
+// モード選びから毎回開く題の画面。読むだけでは保存を変えない。
+let beatQuestTitleVisited = false;
+const BeatQuestTitleMenu = ({ onEnter, onBack }) => {
+  const [instant] = React.useState(beatQuestTitleVisited);
+  const [rows, setRows] = React.useState(null), [purpose, setPurpose] = React.useState(''), [error, setError] = React.useState('');
+  const busy = React.useRef(false), [working, setWorking] = React.useState(false);
+  React.useEffect(() => {
+    let alive = true; beatQuestTitleVisited = true;
+    void beatQuestSlotRows().then((list) => { if (alive) setRows(list); }).catch(() => { if (alive) setError('データを読み込めませんでした。'); });
+    return () => { alive = false; };
+  }, []);
+  const used = (rows || []).filter((r) => r.used), vacant = (rows || []).find((r) => !r.used);
+  const choose = async (row) => {
+    if (!row || busy.current || beatQuestSlotStale()) return;
+    busy.current = true; setWorking(true); setError('');
+    try {
+      const snap = await beatQuestSlotSnapshot(row.n);
+      if (beatQuestSlotStale() || [...row.snapshot].some(([key, raw]) => snap.get(key) !== raw)) throw Error('記録が替わった');
+      if (row.n === BEAT_QUEST_SLOT) { onEnter(); return; }
+      if (await beatQuestSlotChoose(row.n, false, snap)) return;
+    } catch (_) {}
+    busy.current = false; setWorking(false); setError('保存できませんでした。開き直してください。');
+  };
+  const more = (kind) => { if (!working) setPurpose(kind); };
+  const controls = <>
+    {error ? <p role="alert">{error}</p> : !rows ? <p role="status">データを読み込んでいます。</p> : <>
+      {used.length > 0 && <PlateButton data-beat-quest-opening-go data-beat-quest-title-continue disabled={working} onClick={() => used.length === 1 ? void choose(used[0]) : more('continue')}>つづきから</PlateButton>}
+      <PlateButton data-beat-quest-title-new {...(used.length ? {} : { 'data-beat-quest-opening-go': '' })} disabled={working} onClick={() => vacant ? void choose(vacant) : more('full')}>はじめから</PlateButton>
+      {used.length > 0 && <PlateButton data-beat-quest-title-manage className="bqtt-manage" disabled={working} onClick={() => more('manage')}>データを管理</PlateButton>}
+    </>}
+  </>;
+  const node = <><BeatQuestTitle instant={instant} trip={false} trial={beatQuestTrialOn()} menu={controls} onBack={() => { if (!busy.current) onBack(); }} onDone={onEnter} />
+    {purpose && <BeatQuestSlotScreen purpose={purpose} onClose={() => setPurpose('')} onSelect={(row) => { setPurpose(''); void choose(row); }} />}
+  </>;
+  return ReactDOM.createPortal(node, rotationAwarePortalTarget() || document.body);
+};
+
 // ビートクエストの入口。いつもは選んだデータへ直行し、このボタンを押した時だけ3つを読む。
 const BeatQuestSlotButton = ({ at, onCurrent = null }) => {
   const [open, setOpen] = React.useState(false);
@@ -25,13 +62,13 @@ const beatQuestSlotProfile = ({ starter, party, story, date }) => {
   };
 };
 
-const BeatQuestSlotCard = ({ row, busy, onChoose, onErase }) => {
+const BeatQuestSlotCard = ({ row, busy, onChoose, onErase, last, eraseOnly = false, continueOnly = false }) => {
   const { n, used } = row, active = n === BEAT_QUEST_SLOT;
   const info = used ? beatQuestSlotProfile(row) : null;
   return <div className="bqslot">
-    <TapCard data-beat-quest-slot={n} className="bqslot-pick" disabled={busy} aria-current={active ? 'true' : undefined} onClick={() => onChoose(n)}>
-      <span className="bqslot-label">データ{n}{active && <small>選択中</small>}</span>
-      {info ? <>
+    <TapCard data-beat-quest-slot={n} className="bqslot-pick" disabled={busy || eraseOnly} aria-current={active ? 'true' : undefined} onClick={() => onChoose(n)}>
+      <span className="bqslot-label">データ{n}{active && <small>選択中</small>}{last && <small>最後に遊んだ</small>}</span>
+      {row.unreadable ? <span className="bqslot-empty">読み込めませんでした</span> : info ? <>
         <span className="bqslot-art">{info.partner
           ? <BeatQuestBody m={info.partner} size={240} />
           : <img src="images/ui/beat-quest-hub/hub-party-crest.webp" alt="" />}</span>
@@ -39,11 +76,11 @@ const BeatQuestSlotCard = ({ row, busy, onChoose, onErase }) => {
         <small className="bqslot-last">最後に遊んだ日 {info.last}</small>
       </> : <span className="bqslot-empty"><span aria-hidden="true">＋</span>新しく始める</span>}
     </TapCard>
-    {used ? <ModalSheetButton kind="danger" data-beat-quest-slot-erase={n} disabled={busy} aria-label={'データ' + n + 'を消す'} onClick={() => onErase(n)}>消す</ModalSheetButton> : null}
+    {used && !continueOnly ? <ModalSheetButton kind="danger" data-beat-quest-slot-erase={n} disabled={busy} aria-label={'データ' + n + 'を消す'} onClick={() => onErase(n)}>消す</ModalSheetButton> : null}
   </div>;
 };
 
-const BeatQuestSlotScreen = ({ onClose, onCurrent }) => {
+const BeatQuestSlotScreen = ({ onClose, onCurrent, purpose = 'manage', onSelect = null }) => {
   const [rows, setRows] = React.useState(null), [erase, setErase] = React.useState(null);
   const [busy, setBusy] = React.useState(false), [error, setError] = React.useState('');
   React.useEffect(() => {
@@ -60,6 +97,7 @@ const BeatQuestSlotScreen = ({ onClose, onCurrent }) => {
   };
   const choose = async (n, remove = false) => {
     if (busy) return;
+    if (!remove && onSelect) { onSelect(rows.find((row) => row.n === n)); return; }
     if (!remove && n === BEAT_QUEST_SLOT) { onClose(); if (onCurrent) onCurrent(); return; }
     setBusy(true);
     try {
@@ -74,7 +112,8 @@ const BeatQuestSlotScreen = ({ onClose, onCurrent }) => {
     if (erase.step === 1) setErase({ ...erase, step: 2 });
     else void choose(erase.n, true);
   };
-  const title = erase ? 'データ' + erase.n + (erase.step === 1 ? 'を消しますか？' : 'を本当に消しますか？') : 'データを選ぶ';
+  const title = erase ? 'データ' + erase.n + (erase.step === 1 ? 'を消しますか？' : 'を本当に消しますか？') : purpose === 'continue' ? 'つづきから' : purpose === 'full' ? '空きがありません' : 'データを管理';
+  const shown = rows?.filter((row) => purpose !== 'continue' || row.used), recent = Math.max(0, ...(rows || []).filter((row) => row.used).map((row) => row.date));
   return <ModalSheet title={title} onClose={busy ? null : back} size={erase ? 'fit' : 'wide'}
     dataProps={{ 'data-bq-adventure-sheet': 'slots', 'data-beat-quest-slots': '' }}
     footer={<>
@@ -87,8 +126,8 @@ const BeatQuestSlotScreen = ({ onClose, onCurrent }) => {
       <p><b>消える物</b>物語の進み・仲間とLv</p>
       <p><b>残る物</b>アイテム・共有経験値</p>
     </div> : rows ? <>
-      <p className="bqslot-note">データを替えても、アイテムと共有経験値は同じ物を使います</p>
-      <div className="bqslot-list">{rows.map((row) => <BeatQuestSlotCard key={row.n} row={row} busy={busy} onChoose={choose} onErase={(n) => setErase({ n, step: 1 })} />)}</div>
+      <p className="bqslot-note">{purpose === 'full' ? '空きがありません。消すデータを選んでください。' : 'データを替えても、アイテムと共有経験値は同じ物を使います'}</p>
+      <div className="bqslot-list">{shown.map((row) => <BeatQuestSlotCard key={row.n} row={row} busy={busy} onChoose={choose} onErase={(n) => setErase({ n, step: 1 })} last={row.used && !!recent && row.date === recent && rows.filter((x) => x.used && x.date === recent).length === 1} eraseOnly={purpose === 'full'} continueOnly={purpose === 'continue'} />)}</div>
     </> : <p role="status">データを読み込んでいます。</p>}
   </ModalSheet>;
 };
@@ -142,7 +181,7 @@ const BEAT_QUEST_SLOT_CSS = `
 .bqslot .mh-msheet-btn.danger{flex:none;min-width:52px;padding:0 8px;font-size:13px}
 .bqslot .bqslot-pick{position:relative;display:grid;grid-template-columns:32% minmax(0,1fr);grid-template-rows:auto 1fr auto;align-items:center;flex:1;min-width:0;min-height:112px;margin:0 0 4px;padding:8px;column-gap:8px;background:#273d34 url(images/ui/beat-quest-battle/battle-header.png) center/cover;color:#fff3d5;text-align:left;white-space:nowrap;border:1px solid #71553a;border-radius:16px;font-size:13px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums;box-shadow:0 3px 0 #38271d}
 .bqslot .bqslot-pick[aria-current]{outline:2px solid #fde047;outline-offset:-3px}
-.bqslot-label{display:flex;align-items:center;gap:8px;font-weight:900;color:#fde68a}
+.bqslot-label{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-weight:900;color:#fde68a}
 .bqslot-label small{font-size:11px;color:#fff3d5}
 .bqslot-art{grid-area:1/1/4/2;min-width:0;align-self:stretch;position:relative;margin-right:8px}
 .bqslot-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ビートクエストの題の画面と旅の絵(社長 12/27 r1226-226〜229)を実際のブラウザで通す。
-//   相棒を選んでいない端末で第1話 → 題の画面 →「始める」→ 旅の絵(1回だけ)→ 始まりの前半(相棒選びは飛ばさない)。
+//   相棒を選んでいない端末で第1話 → 題の画面 →「はじめから」→ 旅の絵(1回だけ)→ 始まりの前半(相棒選びは飛ばさない)。
 //   割り付け(ロゴ・3体・ボタン)を6つの大きさで計算して、重なり・はみ出しを見る。保存のキーを増やさない
 //   node tools/mode/beat-quest-opening-check.js                    … 確かめるだけ
 //   SHOT_DIR=<フォルダ> node tools/mode/beat-quest-opening-check.js … 止め絵も撮る(縦 390×844。SHOT_W / SHOT_H で替える)
@@ -65,18 +65,62 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     };
     await toQuest();
     check('① 相棒を選んでいない端末は、前半のお話の前に題の画面', await waitFor(() => !!document.querySelector('[data-beat-quest-opening="end"]'), 60) && await page.locator('[data-event-story]').count() === 0);
-    check('① 押さなくても、少しで「始める」が出る', await waitFor(() => !!document.querySelector('[data-beat-quest-opening-go]'), 60));
+    check('① 押さなくても、少しで「はじめから」が出る', await waitFor(() => !!document.querySelector('[data-beat-quest-opening-go]'), 60));
     await shot(page, 'title');
     const text = await page.evaluate(() => document.querySelector('[data-beat-quest-opening]').innerText);
-    check('① 字は「演奏で戦う RPG」と「始める」だけ(社長 12/27 r1226-226。「つづきから」は出さない)', /演奏で戦う RPG/.test(text) && /始める/.test(text) && !/つづきから/.test(text), text.replace(/\s+/g, ' '));
+    check('① 字は「演奏で戦う RPG」と「はじめから」だけ(社長 12/27 r1226-226。「つづきから」は出さない)', /演奏で戦う RPG/.test(text) && /はじめから/.test(text) && !/つづきから/.test(text), text.replace(/\s+/g, ' '));
     // 絵: キャンバスが画面いっぱいで、何も描けていない(1色)ままでない
     { const t = await page.evaluate(() => { const c = document.querySelector('[data-beat-quest-title-art]'), r = c.getBoundingClientRect(), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, s = new Set(); const step = Math.max(1, Math.floor(d.length / 4 / 400)) * 4; for (let i = 0; i < d.length; i += step) s.add(`${d[i] >> 4},${d[i + 1] >> 4},${d[i + 2] >> 4}`); return { colors: s.size, fit: r.width >= innerWidth - 1 && r.height >= innerHeight - 1, doc: document.documentElement.scrollWidth <= innerWidth + 1 }; });
       check('① 題の絵が画面いっぱいに描けている・横にはみ出さない', t.colors >= 20 && t.fit && t.doc, JSON.stringify(t)); }
     // 割り付け: ロゴ・3体・ボタンが画面の中で、重なってはいけない物が重ならない(4つの大きさ + 切り欠き)
     { const bad = await page.evaluate(() => { const out = []; for (const [w, h, sa] of [[390, 844, { t: 47, r: 0, b: 34, l: 0 }], [320, 568, { t: 0, r: 0, b: 0, l: 0 }], [844, 390, { t: 0, r: 47, b: 21, l: 47 }], [568, 320, { t: 0, r: 0, b: 0, l: 0 }], [430, 932, { t: 59, r: 0, b: 34, l: 0 }], [820, 1180, { t: 24, r: 0, b: 20, l: 0 }]]) {
-      const L = bqtLayout(w, h, sa), lh = L.logo.w * 0.3275, x0 = L.logo.x - L.logo.w / 2, tag = `${w}x${h}`; if (x0 < sa.l || L.logo.x + L.logo.w / 2 > w - sa.r) out.push(`${tag} ロゴが横に出る`); if (L.logo.y - lh / 2 < sa.t + 44) out.push(`${tag} ロゴが右上のボタンに掛かる`); if (L.btn.y + 58 > h - sa.b) out.push(`${tag} ボタンが下に出る`);
+      const L = bqtLayout(w, h, sa, true), lh = L.logo.w * 0.3275, x0 = L.logo.x - L.logo.w / 2, tag = `${w}x${h}`; if (x0 < sa.l || L.logo.x + L.logo.w / 2 > w - sa.r) out.push(`${tag} ロゴが横に出る`); if (L.logo.y - lh / 2 < sa.t + 44) out.push(`${tag} ロゴが右上のボタンに掛かる`); if (L.btn.y + 150 > h - sa.b) out.push(`${tag} ボタンが下に出る`);
       const T = L.team, head = T.tiger[1] - T.tiger[2] * 0.735; if (!L.wide && head < L.words.y + 34) out.push(`${tag} 字がライガーの頭に掛かる`); if (T.mocchi[0] - T.mocchi[2] * 0.451 < sa.l - 1) out.push(`${tag} 大槌が左で切れる`); const right = T.suezo[0] + T.suezo[2] * 0.283; if (right > (L.wide ? x0 + 8 : w)) out.push(`${tag} スエゾーが右で当たる`); if (Math.max(T.suezo[1], T.mocchi[1]) > (L.wide ? h : L.btn.y)) out.push(`${tag} 足がボタンに掛かる`); }
       return out; }); check('① ロゴ・3体・ボタンが、どの大きさでも画面の中で重ならない', !bad.length, bad.join(' / ')); }
+
+    // タイトルを閉じてモード選びへ戻る。選ぶ前に保存は変えない。同じ画面を再び開く。
+    const savedText = () => page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter(k => /^mh_beat_quest_open_/.test(k)).sort().map(k => [k,localStorage.getItem(k)])));
+    const seedRows = (n) => page.evaluate((count) => {
+      const prefix = BEAT_QUEST_SLOT_PREFIX;
+      for (let i = 1; i <= 3; i++) {
+        const pre = prefix + (i === 1 ? '' : 'slot' + i + '_');
+        for (const f of ['starter_v2','party_v2','story_v2','played_v1']) localStorage.removeItem(pre + f);
+        if (i <= count) {
+          localStorage.setItem(pre + 'starter_v2', JSON.stringify({ v:1,pick:'Mocchi',joined:['Tiger','Suezo'] }));
+          localStorage.setItem(pre + 'party_v2', JSON.stringify({ members:['Mocchi','Tiger','Suezo'].map(sp=>({sp,exp:100})) }));
+          localStorage.setItem(pre + 'story_v2', JSON.stringify({v:1,started:[1],cleared:[1]}));
+          localStorage.setItem(pre + 'played_v1', String(1798580000000+i*60000));
+        }
+      }
+    }, n);
+    const titleBack = async () => { await page.locator('[data-beat-quest-title-back]').click(); await page.locator('[data-beat-quest-opening="end"]').waitFor({state:'detached'}); };
+    const openTitle = async () => { await page.locator('[data-rhythm-mode-hub-open]').click(); await page.locator('[data-beat-quest-opening-go]').waitFor({timeout:15000}); await page.waitForTimeout(400); };
+    const beforeMenu = await savedText();
+    check('① モード選びの石にデータボタンが無い', await page.locator('[data-beat-quest-slot-open="mode"]').count() === 0);
+    for(const n of [0,1,2,3]) {
+      await titleBack(); await seedRows(n); const before = await savedText(); await openTitle();
+      check('① 記録'+n+'つ: はじめから・つづきから・管理の出し分け',await page.locator('[data-beat-quest-title-new]').count() === 1 && await page.locator('[data-beat-quest-title-continue]').count() === (n ? 1 : 0) && await page.locator('[data-beat-quest-title-manage]').count() === (n ? 1 : 0));
+      for(const [w,h] of [[390,664],[844,390],[320,568],[568,320]]) {
+        await page.setViewportSize({width:w,height:h}); await page.waitForTimeout(450);
+        const fits = await page.evaluate(() => {const m=document.querySelector('.bqtt-menu'), words=document.querySelector('.bqtt-words').getBoundingClientRect(), buttons=[...m.querySelectorAll('button')].map(b=>b.getBoundingClientRect()), base=m.getBoundingClientRect();return buttons.every((q,i)=>q.width>=44&&q.height>=44&&q.x>=0&&q.y>=base.top-1&&q.y>=words.bottom-1&&q.right<=innerWidth+1&&q.bottom<=innerHeight+1 && (!i || q.top>=buttons[i-1].bottom-1))&&[...document.querySelectorAll('.bqtt-back,.bqtt-top button')].every(b=>{const q=b.getBoundingClientRect();return q.width>=44&&q.height>=44&&q.x>=0&&q.y>=0&&q.right<=innerWidth+1&&q.bottom<=innerHeight+1;});});
+        check('① 記録'+n+'つ '+w+'×'+h+' で操作部が画面内',fits);
+        if (SHOT_DIR && n !== 2) await page.screenshot({path:path.join(SHOT_DIR,'title-'+n+'-'+w+'x'+h+'.png')});
+      }
+      if(n > 1) {
+        await page.locator('[data-beat-quest-title-continue]').click(); await page.locator('[data-beat-quest-slots]').waitFor();
+        await page.locator('[data-beat-quest-slots] [data-beat-quest-slot]').first().waitFor();
+        check('① 続きの窓は使用データ'+n+'つだけ、最近の印は1つ',await page.locator('[data-beat-quest-slots] [data-beat-quest-slot]').count()===n && await page.locator('[data-beat-quest-slots]').getByText('最後に遊んだ',{exact:true}).count()===1);
+        await page.locator('[data-beat-quest-slots]').getByRole('button',{name:'閉じる',exact:true}).click();
+      }
+      if(n === 3) {
+        await page.locator('[data-beat-quest-title-new]').click(); await page.locator('[data-beat-quest-slots] [data-beat-quest-slot]').first().waitFor();
+        check('① 満杯は消す窓だけ。勝手に選び直さない',await page.locator('[data-beat-quest-slots]').getByText('空きがありません。消すデータを選んでください。',{exact:true}).count()===1 && await page.locator('[data-beat-quest-slots] [data-beat-quest-slot]:disabled').count()===3);
+        await page.locator('[data-beat-quest-slots]').getByRole('button',{name:'閉じる',exact:true}).click();
+      }
+      check('① 開いて閉じる・続き/満杯の窓を見るだけなら記録不変',await savedText()===before);
+      await page.setViewportSize({width:W,height:H});
+    }
+    await titleBack(); await seedRows(0); check('① テスト前の空き状態へ戻る',await savedText()===beforeMenu); await openTitle();
     await page.evaluate(() => document.querySelector('[data-beat-quest-opening-go]')?.click());
     const section = id => page.locator('[data-event-story="' + id + '"]');
     const skipSection = async id => {
