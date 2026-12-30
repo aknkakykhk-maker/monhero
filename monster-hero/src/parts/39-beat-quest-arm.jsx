@@ -321,14 +321,13 @@ const beatQuestArmGuardTech = (t) => !!t && t.from === 'arm' && (!!t.help || (!(
 // 敵の番が終わったら、次の1回だけの物(ひるみ・守り)を使い切る
 const beatQuestArmFoeDone = (st) => { st.foe.stag = 0; st.aw = 0; beatQuestExFoeDone(st); };
 // ラウンドの終わり: 毎ラウンドの回復・ガッツ・残りラウンドを1つ減らす
-const beatQuestArmRoundEnd = (st, gauge = null) => {
+const beatQuestArmRoundEnd = (st) => {
   const tick = (box) => Object.fromEntries(Object.entries(box || {}).map(([k, x]) => [k, { v: x.v, t: x.t - 1 }]).filter(([, x]) => x.t > 0));
   for (const m of st.members) {
     const rg = beatQuestArmOn(m.ab, 'regen');
     if (m.hp > 0) { if (rg) m.hp = Math.min(m.hpMax, m.hp + Math.round(m.hpMax * rg)); if (Number.isFinite(m.guts)) m.guts = Math.min(100, m.guts + BEAT_QUEST_ARM_RULE.gutsRound); }
     m.ab = m.hp > 0 ? tick(m.ab) : {}; m.ac = m.hp > 0 && m.ac && m.ac.t > 1 ? { v: m.ac.v, t: m.ac.t - 1 } : null;
   }
-  if (gauge) gauge.mark('round',st); // 素の+5と、EX・才能の追加分を混ぜない
   st.foe.ad = tick(st.foe.ad); st.armActed = false; beatQuestExRoundEnd(st); if (st.tl) beatQuestTalentRoundEnd(st);
   if (Array.isArray(st.foe.quirks) && st.foe.quirks.includes('cheer')) st.foe.cheer = (Number(st.foe.cheer) || 0) + 1;
 };

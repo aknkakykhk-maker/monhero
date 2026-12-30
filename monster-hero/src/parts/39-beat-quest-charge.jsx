@@ -1,32 +1,6 @@
 // ビートクエスト: 「ガッツをためる」と「何もしない」の回復を、戦いの画面の上で見せる(社長 r1226-253)。体に光と音符が集まる → 足もとに輪 → ガッツの帯がぐんと伸びる → 「ガッツ +45」
 //   見た目と音だけ。戻る量・番の進みには触れない。体の絵は動かさず、光のふちだけ付ける。押すと飛ばせる
 //   出している間は、戦いの画面を「1手前の並び」のまま見せる(次の子が前に出て、ためた子が後ろへ下がってしまうため)
-// 戦闘の記録には加えない。新しく返した記録オブジェクトに、その一手で実際に変わった
-// 区間だけを関連づける。予測・履歴の読直しから表示が生まれることはない。
-const BEAT_QUEST_GAUGE_FRAMES = new WeakMap();
-const beatQuestGaugeTrace = b => {
-  const read = s => s.members.map(m => Number.isFinite(m.guts) ? m.guts : null);
-  let val = read(b), rows = [];
-  return { mark(why,s) { const next = read(s); if (next.some((g,i)=>g != null && val[i] != null && g !== val[i])) rows.push({why,from:val,to:next}); val = next; },
-    save(log) { if (log && rows.length) BEAT_QUEST_GAUGE_FRAMES.set(log,rows); rows = []; } };
-};
-const beatQuestGaugePhases = log => (log && BEAT_QUEST_GAUGE_FRAMES.get(log) || []).filter(x=>x.why!=='rest' && x.why!=='idle');
-const beatQuestGaugeCaption = {cost:'消費',effect:'技',round:'ラウンド',extra:'追加',rest:'ためる',idle:'待機'};
-const BeatQuestGutsBands = ({ b, phases, ms, big }) => {
-  // 同じ時刻→進み具合を全員で共有する。1人ずつの待ち時間は作らない。
-  const [elapsed,setElapsed] = React.useState(0);
-  React.useEffect(()=>{ const start=performance.now();let raf; const tick=()=>{const t=performance.now()-start;setElapsed(t);if(t<ms-100)raf=requestAnimationFrame(tick);};raf=requestAnimationFrame(tick);return ()=>cancelAnimationFrame(raf);},[ms]);
-  if (!phases.length) return null;
-  const slice=(ms-130)/phases.length, stage=Math.max(0,Math.min(phases.length-1,Math.floor((elapsed-35)/slice))), ph=phases[stage], frac=Math.max(0,Math.min(1,(elapsed-35-stage*slice)/(slice*0.58))), sign=v=>(v>0?'+':'−')+Math.abs(v), valid=(a,z)=>Number.isFinite(a)&&Number.isFinite(z)&&a!==z;
-  return <div className={'bqg-bands'+(big?' big':'')} data-bq-guts-changes role="group" aria-label="ガッツの変化">
-    <div className="bqg-label">{big?'ガッツ':'ラウンドのガッツ回復'}</div><div className="bqg-party">{b.members.map((m,i)=>{
-      const list=phases.filter(x=>valid(x.from[i],x.to[i]));if(!list.length)return null;
-      const a=ph.from[i],z=ph.to[i],v=Math.round(a+(z-a)*frac),name=m.name||beatQuestMonName(m.sp);
-      return <div className="bqg-mem" key={i} data-bq-guts-member={i} aria-label={name+' '+list.map(x=>beatQuestGaugeCaption[x.why]+' '+x.from[i]+'から'+x.to[i]).join('、')}>
-        <span>{name}</span><div className="bqg-amounts">{list.map((x,j)=><em key={j} className={x===ph?'active':''}><small>{beatQuestGaugeCaption[x.why]}</small>{sign(x.to[i]-x.from[i])}</em>)}</div>
-        <div className="bqg-line"><i style={{width:v+'%'}} /></div><b className="bqg-num">{v}</b></div>;
-    })}</div></div>;
-};
 const BEAT_QUEST_CHARGE_T = Object.freeze({ full: { hit: 430, end: 960 }, short: { hit: 180, end: 460 } });
 const BEAT_QUEST_CHARGE_SEEN = { key: '' };
 // 出すか。prev … 1手前の戦い・b … 今の戦い。返す物 { key, kind, who: [{ i, g0, g1, h0, h1 }], view 見せておく戦い }。周回・演出「なし」・開き直した時は null

@@ -26,17 +26,13 @@ assert.equal(pair({ members, log: [idle, { k: 'foe', pre: 'sup' }] }), null);
 const old = pair({ members, log: [heal, { k: 'foe', pre: 'sup' }] });
 assert.equal(old.lead.members, members); assert.equal(old.lead.log.at(-1), heal);
 console.log('OK 防ぐ番の表示順・回復前後・待機・前の番との切り分け・旧記録・記録無変更');
-// 費用と返還が同じ手で相殺しても、2つの実差は独立。予測と復元ログには札を出さない。
-const c = fs.readFileSync(path.join(path.dirname(file),'39-beat-quest-charge.jsx'),'utf8');
-const src = c.slice(c.indexOf('const BEAT_QUEST_GAUGE_FRAMES'),c.indexOf('const beatQuestGaugeCaption'));
-const {trace,phases} = vm.runInNewContext(src+';({trace:beatQuestGaugeTrace,phases:beatQuestGaugePhases})');
-const state = (...g) => ({members:g.map(guts=>({guts}))});
-const s=state(98,100,60), g=trace(s), h={}, f={};
-g.mark('cost',state(78,100,60)); g.mark('effect',state(98,100,80));g.save(h);
-g.mark('round',state(100,100,85));g.save(f);
-assert.deepEqual(JSON.parse(JSON.stringify(phases(h))),[{why:'cost',from:[98,100,60],to:[78,100,60]},{why:'effect',from:[78,100,60],to:[98,100,80]}]);
-assert.deepEqual(JSON.parse(JSON.stringify(phases(f))),[{why:'round',from:[98,100,80],to:[100,100,85]}]);
-assert.equal(phases({...h}).length,0);assert.deepEqual(s,state(98,100,60));assert.deepEqual(h,{});
-const none=trace(s);none.mark('effect',s);const rest={};none.mark('rest',state(100,100,60));none.save(rest);
-assert.equal(phases(rest).length,0);
-console.log('OK 消費と返還・ラウンド回復・実差0・上限・別ログの独立・既存のためるは重複しない');
+// 仲間のカードのゲージ: 使った分とラウンドの終わりに戻った分を分ける・動かない時は出さない・足した合計が実際の差と同じ
+const g0 = text.indexOf('const beatQuestGaugeSteps ='), steps = vm.runInNewContext(text.slice(g0, text.indexOf('\n', g0)) + '\nbeatQuestGaugeSteps;'), same = (a, b) => assert.equal(JSON.stringify(a), JSON.stringify(b));
+assert.ok(g0 >= 0);
+same(steps(60, 37, 5), [[60, 32], [32, 37]]); // 28使って5戻る
+same(steps(60, 65, 5), [[60, 65]]); // 戻った分だけ
+same(steps(60, 32, 0), [[60, 32]]); // ラウンドの途中
+same(steps(98, 100, 0), [[98, 100]]); // 満タンで止まった分だけ
+same(steps(3, 3, 0), []); same(steps(0, 3, 5), [[0, 3]]);
+for (let a = 0; a <= 100; a += 7) for (let z = 0; z <= 100; z += 7) for (const p of [0, 5]) { const L = steps(a, z, p); assert.equal(L.reduce((n, [x, y]) => n + y - x, 0), z - a); assert.ok(L.flat().every((x) => x >= 0 && x <= 100)); }
+console.log('OK ゲージの動き: 使う→戻るの順・実差0は出さない・上限・合計が実際の差と同じ');

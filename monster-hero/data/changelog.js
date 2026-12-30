@@ -49,6 +49,11 @@ const CHANGELOG = [
     ],
   },
   {
+    date: '2026-12-30 10:45', type:'update', group:'other', status:'new',
+    title:'クリスマス特別編の挿入歌',
+    items:['第11話の挿入歌を、聞こえやすい大きさにしました。'],
+  },
+  {
     date: '2026-12-30 09:08', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title: 'ビートクエストの物語で、ボスのライフを調整しました',
     items: [

@@ -2148,8 +2148,6 @@ const beatQuestHpBefore = (log, m, i, hurt) => (Array.isArray(log.h0) && Number.
 const beatQuestHurtOf = (log, i) => (!log || log.k !== 'foe' ? 0 : Array.isArray(log.vs) ? Math.max(0, Number(log.vs[i]) || 0) : log.target === 'all' ? Math.round(log.v / 3) : log.aim === i ? log.v : 0);
 const beatQuestTurnApply = (st0, perf, techId, act = null) => {
   const st = JSON.parse(JSON.stringify(st0));
-  // 画面の部品がある時だけ、その一手の表示用弱参照を残す。計算・保存の中身には足さない。
-  const gauge = typeof beatQuestGaugeTrace === 'function' ? beatQuestGaugeTrace(st0) : null;
   const now = beatQuestTurnNow(st); if (!now) return st;
   const p = perf && typeof perf === 'object' ? perf : { rate: perf, crit: false };
   const r = beatQuestEffOf(p.rate); // 効き目(成績そのものは log.rate に出す)
@@ -2186,7 +2184,6 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       return exposure === 1 ? hit : Math.round(hit * exposure);
     };
     if (Number.isFinite(m.guts) && t) m.guts = Math.max(0, m.guts - (st.tl ? beatQuestTalentCost(st, now.i, t) : beatQuestTechCost(t)));
-    if (gauge) gauge.mark('cost',st);
     // 装備: 連打の手甲(同技が続くと足す)・賭けの指輪(成績による得と引き換え)。数字は BEAT_QUEST_GEAR_CAP
     //   攻撃の数字(m.atk に入っている)と同じ系統として足し、最後に上限をかける。m.atk に入っている分は割って戻す
     const GC = BEAT_QUEST_GEAR_CAP;
@@ -2271,17 +2268,14 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       const am = st.members[act.i], at = beatQuestTechById(am.sp, act.techId, am);
       if (at && st.armed && beatQuestArmGuardTech(at) && (!Number.isFinite(am.guts) || am.guts >= beatQuestTechCost(at))) {
         if (Number.isFinite(am.guts)) am.guts = Math.max(0, am.guts - beatQuestTechCost(at));
-        if (gauge) gauge.mark('cost',st);
         const { fx: fxs, heal, rise } = beatQuestArmApplyLog(st, act.i, at, p); pre = 'sup';
         st.log.push({ k: 'heal', sup: 'arm', i: act.i, tech: at.name, id: at.id, rate: Math.round(raw * 100), v: heal, fx: fxs, ...(heal > 0 ? { hl: heal } : {}), ...(rise >= 0 ? { rise } : {}) }); beatQuestExAfterTech(st, act.i, 0); if (st.tl) beatQuestTalentAid(st, act.i, at, raw, st.tl.last);
       } else if (at && beatQuestSupportOf(at) && (!Number.isFinite(am.guts) || am.guts >= beatQuestTechCost(at))) {
         if (Number.isFinite(am.guts)) am.guts = Math.max(0, am.guts - beatQuestTechCost(at));
-        if (gauge) gauge.mark('cost',st);
         beatQuestSupportApply(st, act.i, at, p); pre = 'sup';
         const fxs = st.armed ? [] : [...beatQuestFoeFxApply(st, act.i, at, p, 0), ...beatQuestSelfFxApply(st, act.i, at, p, beatQuestSelfFxOf(st, act.i, at, p), 0)]; if (fxs.length) st.log[st.log.length - 1].fx = fxs;
       }
     }
-    if (gauge && pre) { gauge.mark(pre === 'idle' ? 'idle' : 'effect',st); gauge.save(st.log[st.log.length-1]); }
     const wall = Number(st.wall) > 1 ? Number(st.wall) : 1; st.wall = 0; // 守りの構えは次に受ける1回で使い切る
     const story = !!(st.run && st.run.story);
     const guarded = pre ? 0 : beatQuestGuardEff(raw, beatQuestStarsOf(t), story);
@@ -2311,9 +2305,6 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     if (st.armed) { if (st.tl) beatQuestTalentFoeDone(st0, st, raw, !pre); beatQuestArmFoeDone(st); st.members.forEach((x) => beatQuestExGain(x, 'guard', raw)); beatQuestLessonEx(st); if (quirk.say || ev.length) foeLog.quirk = [...(quirk.say ? [quirk.say] : []), ...ev]; }
   }
   { const hl = st.log[st.log.length - 1]; if (hl && hl.k === 'heal' && !hl.h0) { hl.h0 = st0.members.map((m) => m.hp); hl.h1 = st.members.map((m) => m.hp); } } // 回復の前と後のライフ(場面の札が読む)
-  // 表示だけの前後値。ラウンド終了の効果が入る前に採る（戦闘記録には書き込まない）。
-  if (typeof beatQuestRememberLife === 'function' && now.who === 'ally') beatQuestRememberLife(st0, st);
-  if (gauge) gauge.mark(st.log[st.log.length-1]?.k === 'rest' ? 'rest' : 'effect',st);
   if (st.armed) beatQuestExFlush(st);
   st.queue.shift();
   // 物語の山場は撃破か全滅で決着。修行の主は時間切れあり。撃破後も4ラウンド目の終わりまで数えるのは今週のボスだけ。
@@ -2327,13 +2318,12 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     if (!st.queue.length && beatQuestBossTimed(st) && st.round >= beatQuestRoundsOf(st)) st.over = st.killed ? 'win' : 'time';
     else if (!st.queue.length) {
       beatQuestHateRoundEnd(st);
-      if (st.armed) beatQuestArmRoundEnd(st,gauge);
+      if (st.armed) beatQuestArmRoundEnd(st);
       st.round += 1; st.queue = beatQuestTurnOrder(st);
       beatQuestFoeFxRoundEnd(st); beatQuestAllyFxRoundEnd(st);
       if (!st.armed) st.members.forEach((m) => { if (Number.isFinite(m.guts)) m.guts = Math.min(BEAT_QUEST_GUTS_MAX, m.guts + Math.round(BEAT_QUEST_GUTS_REGEN * ((m.fx && m.fx.gutsUp) || 1))); });
     }
   }
-  if (gauge) { gauge.mark(st.armed ? 'extra' : 'round',st); gauge.save(st.log[st.log.length-1]); }
   return st;
 };
 

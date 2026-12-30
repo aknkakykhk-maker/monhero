@@ -2,37 +2,25 @@
 //   受けた子は大きい札(名前・前→後の数字・受けた数・帯)、ほかの子は小さい札。当たった瞬間に緑が減り、減った分は橙で一瞬残ってから縮む。
 //   見た目だけ。減る量・計算・進む順には触れない。動かす時刻は、場面(BeatQuestScene)が渡す
 // 札に出す中身: pre … 場面の始め(敵の番に先に回復した時だけ from と違う)/ from … 当たる前 / to … 当たった直後
-// その場で計算した味方の変動だけ。WeakMap のキーは使い捨ての行そのもの。
-// 予測は別オブジェクト、保存・復帰した古い行は値を推定しない。
-const BEAT_QUEST_LIFE_FRAMES = new WeakMap();
-const beatQuestRememberLife = (before, after) => {
-  const log = after.log[after.log.length - 1];
-  if (!log || !['ally', 'ex', 'heal'].includes(log.k)) return;
-  const h0 = before.members.map(m => m.hp), h1 = after.members.map(m => m.hp);
-  if (h0.some((v,i) => v !== h1[i])) BEAT_QUEST_LIFE_FRAMES.set(log, { h0, h1 });
-};
-const beatQuestLifeEffect = (last) => last && BEAT_QUEST_LIFE_FRAMES.get(last);
 const beatQuestLifeRows = (b, last) => b.members.map((m, i) => {
   const at = (L, d) => (Array.isArray(L) && Number.isFinite(L[i]) ? Math.max(0, Math.min(m.hpMax, L[i])) : d), foe = last.k === 'foe', hurt = foe ? beatQuestHurtOf(last, i) : 0;
-  const frame = beatQuestLifeEffect(last) || last;
-  const to = at(frame.h1, m.hp), from = foe ? beatQuestHpBefore(last, m, i, hurt) : at(frame.h0, to), pre = foe && !(BEAT_QUEST_CHARGE_SEEN.key && BEAT_QUEST_CHARGE_SEEN.key === beatQuestSceneKey(b)) /* 回復は、戦いの画面で見せ終わっている */ ? at(last.p0, from) : from;
-  return { i, m, max: Math.max(1, m.hpMax), pre, from, to, hurt, on: to !== from || (foe && pre < from) };
+  const to = at(last.h1, m.hp), from = foe ? beatQuestHpBefore(last, m, i, hurt) : at(last.h0, to), pre = foe && !(BEAT_QUEST_CHARGE_SEEN.key && BEAT_QUEST_CHARGE_SEEN.key === beatQuestSceneKey(b)) /* 回復は、戦いの画面で見せ終わっている */ ? at(last.p0, from) : from;
+  return { i, m, max: Math.max(1, m.hpMax), pre, from, to, hurt, on: foe ? from > 0 && (last.target === 'all' || last.aim === i || hurt > 0) : to > from };
 });
 const BeatQuestLifePlates = ({ b, last }) => {
   const R = beatQuestLifeRows(b, last), on = R.filter((r) => r.on), rest = R.filter((r) => !r.on), pct = (v, r) => `${(v / r.max) * 100}%`;
-  if (!on.length) return null;
   const one = (r) => {
     const nm = r.m.name || beatQuestMonName(r.m.sp), ch = Array.from(String(nm)).length;
-    return <div key={r.i} className={`pl${r.on ? ' on' : ''}${r.to > r.from ? ' up' : ''}`} data-beat-quest-life={r.i} role="img" aria-label={r.on ? `${nm} ライフ ${r.from} から ${r.to}` : `${nm} ライフ ${r.to}`}>
+    return <div key={r.i} className={`pl${r.on ? ' on' : ''}${last.k === 'heal' ? ' up' : ''}`} data-beat-quest-life={r.i} role="img" aria-label={r.on ? `${nm} ライフ ${r.from} から ${r.to}` : `${nm} ライフ ${r.to}`}>
       <BeatQuestFace m={r.m} />
       <div className="bd">
-        {r.on ? <p className="nm"><b style={{ '--n': ch }}>{nm}</b>{r.pre < r.from ? <em className="cure">+{r.from - r.pre}</em> : null}<em className="d">{r.to === r.from ? '' : (r.to > r.from ? '+' : '−') + Math.abs(r.to - r.from)}</em></p> : null}
+        {r.on ? <p className="nm"><b style={{ '--n': ch }}>{nm}</b>{r.pre < r.from ? <em className="cure">+{r.from - r.pre}</em> : null}<em className="d">{last.k === 'heal' ? `+${r.to - r.from}` : r.hurt > 0 ? `−${r.hurt}` : '0'}</em></p> : null}
         <p className="v">{r.on ? <s><b>{r.from}</b>→</s> : null}<b className="now">{r.on ? r.pre : r.to}</b><small>/{r.m.hpMax}</small></p>
         <div className="hp"><i className="ghost" style={{ width: pct(r.on ? r.pre : r.to, r) }} /><i className="cur" style={{ width: pct(r.on ? r.pre : r.to, r) }} /></div>
       </div>
     </div>;
   };
-  return <div className={`bqh n${on.length}`} data-beat-quest-lifes>{on.length ? <div className="hit">{on.map(one)}</div> : null}{last.k === 'foe' && rest.length ? <div className="rest">{rest.map(one)}</div> : null}</div>;
+  return <div className={`bqh n${on.length}`} data-beat-quest-lifes>{on.length ? <div className="hit">{on.map(one)}</div> : null}{rest.length ? <div className="rest">{rest.map(one)}</div> : null}</div>;
 };
 // 場面を出さない時(演出「なし」)の、受けた子の1行ずつ。帯は、減った分を橙で残して見せる
 const BeatQuestLifeLines = ({ b, last }) => { const R = last.k === 'foe' || last.k === 'heal' ? beatQuestLifeRows(b, last).filter((r) => r.on) : [], heal = last.k === 'heal'; return R.length ? <div data-beat-quest-life-lines style={{ marginTop: 8, display: 'grid', gap: 6, fontVariantNumeric: 'tabular-nums' }}>{R.map((r) => <div key={r.i} data-beat-quest-life={r.i}>
@@ -49,7 +37,7 @@ const beatQuestLifePlay = (root, b, last, { hit, end, steps = null }) => {
     // 数字は、前の値から次の値へ短く数える
     const count = (t, v0, v1, ms) => { const n = still ? 1 : 5; for (let k = 1; k <= n; k++) at(t + (ms * k) / n, () => { num.textContent = String(Math.round(v0 + ((v1 - v0) * k) / n)); }); };
     const rise = (t, v0, v1, ms) => { count(t, v0, v1, ms); at(t, () => { go(cur, [{ width: W(v0) }, { width: W(v1) }], { duration: ms, easing: 'ease-out' }); go(ghost, [{ width: W(v1) }, { width: W(v1) }], { duration: 1 }); }); };
-    if (last.k !== 'foe') { at(hit, () => el.classList.add('done')); rise(hit, r.from, r.to, 420); return; }
+    if (last.k === 'heal') { at(hit, () => el.classList.add('done')); rise(hit, r.from, r.to, 420); return; }
     if (r.pre < r.from) { at(100, () => el.classList.add('cured')); rise(100, r.pre, r.from, Math.min(320, hit * 0.4)); }
     const L = (steps && steps[r.i] && steps[r.i].length ? steps[r.i] : [[0, 1]]).map(([t, v]) => [hit + t, v]), t0 = L[0][0], tz = L[L.length - 1][0], left = Math.max(200, end - tz - 120), v = (k) => r.from + (r.to - r.from) * k;
     L.forEach(([t, k], i) => { const was = v(i ? L[i - 1][1] : 0), will = i === L.length - 1 ? r.to : v(k); at(t, () => { go(cur, [{ width: W(will) }, { width: W(will) }], { duration: 1 }); if (i === 0) go(ghost, [{ width: W(r.from) }, { width: W(r.from) }], { duration: 1 }); }); count(t, was, will, L.length > 1 ? 30 : 160); });
@@ -58,41 +46,7 @@ const beatQuestLifePlay = (root, b, last, { hit, end, steps = null }) => {
   });
   return () => { timers.forEach(clearTimeout); anims.forEach((a) => { try { a.cancel(); } catch (e) { /* もう終わった動き */ } }); };
 };
-// EX・合体技・攻撃に付いた回復のあとだけ、同じライフの札で全席を同時に見せる。
-// 原画・技名に数字を重ねず、結果待ちは最大760ms。タップでそのまま進める。
-const BeatQuestLifeTail = ({ b, last, phases = [], life = true, onDone }) => {
-  const big = life || phases.some(x=>x.why!=='round' && x.why!=='extra'), ms = big ? 840 : 440;
-  const root = React.useRef(null), finish = React.useRef(onDone), done = React.useRef(false);
-  finish.current = onDone;
-  const end = () => { if (!done.current) { done.current = true; finish.current(); } };
-  React.useLayoutEffect(() => {
-    const stop = life ? beatQuestLifePlay(root.current,b,last,{hit:50,end:ms}) : () => {}, timer = setTimeout(end,ms);
-    return () => { stop(); clearTimeout(timer); };
-  }, []);
-  return <div ref={root} className={'mhqs mhqs-heal bqp bqh-tail'+(phases.length?' bqg-on':'')+(life?' bqg-life':'')} data-bq-life-tail={last.k} role="status" aria-label="味方のゲージ変化" onClick={end} style={beatQuestStoryBattleBgStyle(b)}><div className="shake" aria-hidden="true"><i className="field-bg" /></div>{life ? <BeatQuestLifePlates b={b} last={last} /> : null}<BeatQuestGutsBands b={b} phases={phases} ms={ms} big={big} /></div>;
-};
 const BEAT_QUEST_LIFE_CSS = `
-.mhqs.bqp.bqh-tail{animation:none!important;opacity:1!important}
-.bqh-tail .shake,.bqh-tail .field-bg{animation:none!important}.bqh-tail .field-bg{filter:brightness(.42)}
-.mhqs.bqh-tail.bqg-life.bqg-on .bqh{top:35%;bottom:auto}
-.bqg-bands{position:absolute;z-index:6;left:5%;right:5%;top:50%;transform:translateY(-50%);color:#ffe27a;text-shadow:1px 2px 2px #331d06,0 1px 5px #24180b;text-align:center;pointer-events:none}
-.bqg-life .bqg-bands{top:71%}.bqg-label{font:800 13px/1.4 var(--bq-serif);color:#fff2c3;margin-bottom:7px}
-.bqg-party{display:flex;justify-content:center;align-items:start;gap:8px}
-.bqg-mem{min-width:0;flex:1 1 0;max-width:220px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;align-items:center}
-.bqg-mem>span{grid-column:1/-1;font:800 12px/1.15 var(--bq-serif);overflow-wrap:anywhere;color:#fff}
-.bqg-amounts{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:3px 6px}
-.bqg-amounts em{font:900 13px/1.2 BqImpactDigits,Arial,sans-serif;color:#efd7a4}.bqg-amounts small{font:700 10px sans-serif;margin-right:2px}
-.bqg-amounts em.active{color:#ffde78}.bqg-bands.big .bqg-amounts em{font-size:18px}
-.bqg-line{height:8px;background:#36291b;border:1px solid #95662c;box-shadow:0 1px 2px #241703;overflow:hidden}.bqg-line i{display:block;height:100%;background:#ffcc60 url('images/ui/beat-quest-battle/battle-gauge-guts.png') center/cover}
-.bqg-num{font:900 13px/1.2 Arial,sans-serif}
-.mhqs.bqp.bqh-tail .bqh .pl .v .now{color:white;text-shadow:0 1px 3px #14131f}
-
-.mhqs.bqh-tail .bqh{inset:50% max(16px,6%) auto;transform:translateY(-50%);display:block}
-.mhqs.bqh-tail .bqh .hit{align-items:center;justify-content:center}
-.mhqs.bqh-tail .bqh .pl{max-width:240px;color:white;border:0;border-radius:0;background:none;text-shadow:0 1px 4px #050812,1px 0 2px #111}
-.mhqs.bqh-tail .bqh .pl em,.mhqs.bqh-tail .bqh .pl :is(.now,s,small){color:#fff}.mhqs.bqh-tail .bqh .pl .d{color:#ffab91}.mhqs.bqh-tail .bqh .pl.up .d{color:#abffbd}
-.mhqs.bqp .bqh .nm .d:empty{display:none}
-
 .mhqs .bqh{position:absolute;left:10px;right:10px;top:77cqh;z-index:5;display:grid;gap:6px;pointer-events:none}
 .mhqs-heal .bqh{top:auto;bottom:calc(12px + var(--mh-sa-bottom,0px))}
 .bqh :is(.hit,.rest){display:flex;gap:6px;min-width:0}
@@ -164,7 +118,6 @@ const BEAT_QUEST_LIFE_CSS = `
 .bqh:is(.n2,.n3) .hit .v{grid-area:3/1/4/3;font-family:Arial,sans-serif;justify-content:center;height:22px}
 .bqh:is(.n2,.n3) .hit .v .now{font-size:16px}.bqh:is(.n2,.n3) .hit .v s{font-size:11px}
 .bqh:is(.n2,.n3) .hit .hp{grid-area:4/1/5/3}
-
 }
 @media(prefers-reduced-motion:reduce){.bqh .nm em{animation:none!important}}
 `;
