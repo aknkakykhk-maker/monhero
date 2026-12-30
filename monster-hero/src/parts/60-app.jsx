@@ -27777,8 +27777,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const bottomLine=proseOnly?null:dimBottom?previousLine:line;
         // 第0章の表示の分け方(社長 12/18 16:54「この分け方で進める」): 鐘など短い音の字だけ絵の中(bq0Sfx)・地の文は名前と顔なしで下の紙の帯・
         //   台詞は名前と顔つきの欄。同じ行に地の文と台詞があれば帯と欄を別に置く。台本の文は変えない(表示の置き場だけ)
-        const bq0Prose=bq0Reading&&!line.bandBig&&typeof line.fxText==='string'?line.fxText:null;
-        const storyBannerText=bq0Reading?(line.bandBig?line.fxText:(typeof line.bq0Sfx==='string'?line.bq0Sfx:null)):line.fxText;
+        // ビートクエストの本編の、ト書きだけの行も、台詞と同じ場所の紙に出す(絵の上の帯だと、押すたびに目線と絵の高さが動いた・2026-12-31 r1226-597)
+        const bqProseRow=storyBq&&!bq0Reading&&line.band===true&&!line.bandBig&&!line.big&&!line.roll&&!storyStillImg;
+        const bq0Prose=(bq0Reading||bqProseRow)&&!line.bandBig&&typeof line.fxText==='string'?line.fxText:null;
+        const storyBannerText=bq0Reading?(line.bandBig?line.fxText:(typeof line.bq0Sfx==='string'?line.bq0Sfx:null)):(bqProseRow?null:line.fxText);
         const bottomSpeaker=bottomLine?assistantById(bottomLine.who):speaker;
         const fx=(storyZones&&storySub>0)?null:(line.fx||null);
         // ★お話の真ん中に出すモンスター(2026-10-27 社長「推しに会える夜」)。台本の行の monsters:[{ id, pose }] は、次に monsters を書いた行まで続く(monsters:[] で消す)。
@@ -28122,7 +28124,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             {/* 3つのゾーンのお話では、台詞の欄は3行ぶんの高さで固定(70-bootstrap.jsx の [data-story-zones] [data-story-line-box])。
                 台詞の長さで窓の高さが変わり、モンスターの大きさが行ごとに伸び縮みしていた(2026-11-02 社長「文字量によってサイズが変動してる」)。
                 収まらない台詞は、上の storyPagesOf でページに分ける */}
-            {bq0Prose&&<div key={`bq0prose${step}`} data-bq0-prose={line.who?'with-line':'only'} data-story-line-box={line.who?undefined:''} className="bq0-prose-band"><div data-bq0-prose-text>{storyCenter(storyFxText(bq0Prose),storyBoxW-(line.who?56:60),line.who?12:13)}</div></div>}
+            {bq0Prose&&<div key={`bq0prose${step}`} data-bq0-prose={bqProseRow?'page':line.who?'with-line':'only'} data-story-line-box={line.who?undefined:''} className="bq0-prose-band" style={bqProseRow?{fontSize:storyFs}:undefined}><div data-bq0-prose-text>{storyCenter(storyFxText(bq0Prose),storyBoxW-(line.who?56:60),bqProseRow?storyFs:line.who?12:13)}</div></div>}
             {!(bq0Prose&&!line.who)&&<div data-story-speaker-row={storyZones?'':undefined} className={storyZones?'flex items-start gap-2':undefined}>
             {/* 話している助手の顔(上部ゾーンのゲストと同じ大きさ・名前の札は顔の下)。ゲストが話しているあいだは、直前の助手を暗く残す */}
             {storyZones&&bottomLine&&<div key={`face-${bottomSpeaker.id}`} data-story-speaker={bottomSpeaker.id} className="shrink-0 text-center">

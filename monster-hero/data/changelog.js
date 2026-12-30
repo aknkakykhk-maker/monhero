@@ -39,6 +39,11 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2026-12-31 04:38', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title:'ビートクエスト第1章のお話を書き直しました',
+    items:['第1話から第10話まで、何が起きて、なぜ次の場所へ行くのかが分かるように、文を書き直しました。みゅあとの関係も、始まりのお話で分かります。',
+      '場面の説明と台詞が、同時に出なくなりました。説明が先に出て、押すと台詞が出ます。どちらも同じ紙に出ます。',
+      'もう読んだ話も、地図から読み返せます。'] },
   { date:'2026-12-31 02:46', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'ビートクエストの戦いで、ダメージと技の効果を見やすくしました',
     items:['敵の全体攻撃を受けた時と、みんなが回復した時に、1体ずつの数字が大きく出ます。',
