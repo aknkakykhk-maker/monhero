@@ -87,7 +87,7 @@ const BQ_FOE_TAIL_CSS = `
 @container bqtail (min-aspect-ratio:1/1){.bq-foe-tail .bqft-art{top:23%;height:67%}.bq-foe-tail .bqft-card{top:max(3%,var(--mh-sa-top,0px));padding:6px 12px}}
 .mhqs[data-bq-tail-pending] .ui .foe .hp,.mhqs[data-bq-tail-pending] .ko-stamp{visibility:hidden!important}
 `;
-const BeatQuestFoeFinish = ({ b, hit, short = false, onDone }) => {
+const BeatQuestFoeFinish = ({ b, hit, short = false, drop = false, onDone }) => {
   const box = React.useRef(null), art = React.useRef(null), fill = React.useRef(null), num = React.useRef(null), stamp = React.useRef(null), advance = React.useRef(null), ended = React.useRef(false);
   const done = React.useRef(onDone); done.current = onDone;
   React.useLayoutEffect(() => {
@@ -105,7 +105,9 @@ const BeatQuestFoeFinish = ({ b, hit, short = false, onDone }) => {
       stop = beatQuestVanishPlay({ host:el, b, plan, at:0, hit:0, seatAt, hide:() => { im.style.visibility='hidden'; }, burst:() => { const W=el.clientWidth,H=el.clientHeight;return [W*.34,H*.44,W*.66,H*.58]; }, muted:() => gone });
     };
     const enter = () => { const p = phases[phase]; el.dataset.bqFoeFinish = p; if(p !== 'sweep') hp(hit.after); if(p === 'vanish') runVanish(); if(p === 'hold' && hit.ko){ im.style.visibility='hidden'; stamp.current.hidden=false; } };
-    const next = (at = performance.now()) => { if(gone || ended.current) return; phase++; if(phase>=phases.length){ ended.current=true; done.current(); return; } start=at; enter(); };
+    // 専用場面で飛ばした敵は、上から落ちて戻ってから減る(飛んだのに立っている、を作らない)。
+    const fall = drop && !fast && im.animate ? im.animate([{transform:'translateY(-190%) rotate(-24deg)',easing:'cubic-bezier(.5,0,.9,.6)'},{transform:'translateY(0) scale(1.1,.86)',offset:.6,easing:'ease-out'},{transform:'translateY(-7%) scale(.98,1.03)',offset:.8,easing:'ease-in'},{transform:'none'}],{duration:430}) : null;
+    const next = (at = performance.now()) => { if(gone || ended.current) return; fall?.cancel(); phase++; if(phase>=phases.length){ ended.current=true; done.current(); return; } start=at; enter(); };
     const frame = () => { if(gone || ended.current) return; const p=phases[phase], u=Math.min(1,(performance.now()-start)/times()[phase]);
       if(p==='sweep') hp(Math.round(hit.before+(hit.after-hit.before)*u));
       if(p==='vanish'){ if(u>=BEAT_QUEST_VANISH_POP){stamp.current.hidden=false; im.style.visibility='hidden';} else if(!geo.ok) im.style.opacity=String(1-u); }

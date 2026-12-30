@@ -112,7 +112,7 @@ const beatQuestEncounter = async (el, me, was, foe, short, put) => {
 .bqcut-hold.bqenc-on :is([data-story-banner],[data-bq-roll],[data-bq-act],[data-bq-big],[data-bq-stand],[data-story-bg-frame-label]){opacity:0!important}
 .bqenc .arr{position:absolute;right:12%;top:19%;width:58%;height:48%;object-fit:contain;object-position:center bottom;opacity:0;transform-origin:50% 100%;filter:drop-shadow(0 4px 4px #35213670)}
 .bqenc .company{position:absolute;left:6%;bottom:9%;width:48%;height:25%;display:flex;align-items:flex-end;justify-content:flex-start;pointer-events:none}
-.bqenc .company img{min-width:0;max-width:75%;height:90%;flex:1 1 0;object-fit:contain;object-position:center bottom;transform-origin:50% 100%;filter:drop-shadow(0 3px 3px #33221f80)}
+.bqenc .company img{min-width:0;max-width:75%;height:90%;flex:1 1 0;object-fit:contain;object-position:center bottom;transform-origin:50% 100%;opacity:0;filter:drop-shadow(0 3px 3px #33221f80)}
 .bqenc .enemy-name{position:absolute;right:4%;top:68%;max-width:88%;padding:7px 18px 8px;background:linear-gradient(90deg,#2b171f00,#2b171feb 12%,#2b171fea 88%,#2b171f00);color:#fff2d6;text-shadow:0 2px #32131b;font:900 clamp(17px,6cqmin,29px)/1.2 var(--bq-serif);text-align:center;opacity:0}
 .bqenc .story-floor{position:absolute;inset:0;z-index:-1;pointer-events:none;background-size:cover;background-position:50% 64%;opacity:0;transition:opacity .24s ease}
 .bqenc[data-bq-encounter="arrival"] .story-floor,.bqenc[data-bq-encounter="brace"] .story-floor{opacity:1}
@@ -127,8 +127,11 @@ const beatQuestEncounter = async (el, me, was, foe, short, put) => {
   const snd=(n,db)=>{ if(typeof Audio_==='object' && Audio_?.fgPlaySeFile) Audio_.fgPlaySeFile(beatQuestSeFile(n),{db:db+BEAT_QUEST_SE.master,now:true,wanted:beatQuestSeSoon()}); };
   const wa=(n,v,t)=> n.animate(v,{duration:t,fill:'forwards',easing:'cubic-bezier(.18,.7,.25,1)'}), wait=(ms)=>new Promise(resolve=>{ let timer;const pass=()=>{clearTimeout(timer);me.step=null;resolve();};me.step=pass;timer=setTimeout(pass,ms); });
   was.pic.classList.add('bqenc-on');was.keep();await wait(step[0]);layer.dataset.bqEncounter='arrival';
+  // 仲間は台詞の枠が下がり切ってから、敵の方を向いて左から入る(台詞のボタンに重ねない)。
+  [...group.children].forEach((i,k,a)=>wa(i,[{transform:'translateX(-130%) scaleX(-1)',opacity:0},{opacity:1,offset:.35},{transform:'scaleX(-1)',opacity:1}],step[1]*(.62+.12*(a.length-1-k))));
+ 
   const inMove=wa(img, fly ? [{transform:'translate(10%,-155%) rotate(-9deg)',opacity:1},{transform:'translate(0,2%)',offset:.78},{transform:'none',opacity:1}] : [{transform:'translateX(155%)',opacity:1},{transform:'translateX(-3%) scale(1.04,.96)',offset:.8},{transform:'none',opacity:1}],step[1]);snd(fly?'k-gust-1':'k-foot-1',-10);await wait(step[1]);inMove.finish();
-  layer.dataset.bqEncounter='brace';snd('low-1',-5);wa(nm,[{transform:'translateY(5px)',opacity:0},{transform:'none',opacity:1}],Math.min(120,step[2]));for (const i of group.children) wa(i,[{transform:'scaleX(-.8) translateY(0)'},{transform:'scaleX(-.55) translateY(-5%)',offset:.38},{transform:'scaleX(-1) translateY(0)'}],step[2]);await wait(step[2]);
+  layer.dataset.bqEncounter='brace';snd('low-1',-5);wa(nm,[{transform:'translateY(5px)',opacity:0},{transform:'none',opacity:1}],Math.min(120,step[2]));for (const i of group.children) wa(i,[{transform:'scaleX(-1) translateY(0)',opacity:1},{transform:'scaleX(-1) translateY(-7%)',opacity:1,offset:.38},{transform:'scaleX(-1) translateY(0)',opacity:1}],step[2]);await wait(step[2]);
   // 音の波が閉じるまで同じ背景・敵を保持する(前後で一瞬地図に戻らない)。
   me.step=null;return layer;
 };
