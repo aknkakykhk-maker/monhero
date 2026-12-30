@@ -7430,10 +7430,12 @@ function MonsterHeroGame() {
       : (eventReplay ? (EVENT_BGM_SCENES[eventReplay.id] || null) : null);
   // 第0章入場のときだけ使う行の音。飛ばす・閉じる・次の話へ進むと必ずここを抜ける。
   useEffect(() => {
-    if (bootPhase !== 'GAME' || !dataLoaded || !onboarded || gameState !== 'HOME' || !window.history?.state?.beatQuestReturn) return;
-    const { beatQuestReturn, ...rest } = window.history.state;
-    window.history.replaceState(rest, '');
-    if (typeof beatQuestOpen === 'function' && beatQuestOpen()) setGameState('RHYTHM_HUB');
+    if (!['ENTRY_READY','TITLE','GAME'].includes(bootPhase) || !dataLoaded || gameState !== 'HOME' || typeof beatQuestSlotReturnTake !== 'function') return;
+    const at = beatQuestSlotReturnTake();
+    if (!at || !onboarded || typeof beatQuestOpen !== 'function' || !beatQuestOpen()) return;
+    // 読込と必須の起動準備が済んだ端末だけ。題の二重表示や本編タイトルへの操作を挟まない。
+    setGameState(at === 'enter' ? 'RHYTHM_HUB' : 'RHYTHM_MODE_SELECT');
+    setBootPhase('GAME');
   }, [bootPhase, dataLoaded, onboarded, gameState]);
   const bq0AudioRoute = typeof beatQuestPrologueNo === 'function' && beatQuestPrologueNo(eventReplay?.id) > 0;
   const bq0Step = bq0AudioRoute ? eventReplay.step : -1;
