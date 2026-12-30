@@ -231,4 +231,4 @@ function touchedNames(rel, ranges, changedText) {
   return touched;
 }
 
-module.exports = { buildDepIndex, LIB_DIRECT_MAX, touchedNames };
+module.exports = { buildDepIndex, LIB_DIRECT_MAX, touchedNames, libChains };

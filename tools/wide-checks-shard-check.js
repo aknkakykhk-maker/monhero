@@ -226,6 +226,18 @@ for (const n of [1, 2, 3, 4, 5, 8, 10]) {
   ck('試し: 撮り比べは、どちらに当てはまっても止める', !passes(ng(vis, two), others(ng(vis, two))) && !passes(ng(vis, two), night(ng(vis, two))));
   const save = 'boot/save-keys-check.js';
   ck('試し: 保存データの検査は「不安定」では通さない', !passes(ng(save, two), others(ng(save, two))));
+  const { PROTECTED_FILES } = require('./run-checks-protect');
+  const guards = PROTECTED_FILES.flatMap(c => [c, c + ' --part 1']);
+  ck('目で確かめて追加した守りの検査は全て実在し、重複が無い',
+    PROTECTED_FILES.length >= 87 && new Set(PROTECTED_FILES).size === PROTECTED_FILES.length && PROTECTED_FILES.every(c => all.includes(c)));
+  ck('データ選びと別のデータで装備中の品を守る検査を両方とも含む',
+    ['mode/beat-quest-slots-check.js', 'mode/beat-quest-slots-worn-check.js'].every(c => PROTECTED_FILES.includes(c)));
+  ck('追加した守りは小分けでも他の3枝と同じ赤を「不安定」で通さない',
+    guards.every(c => !passes(ng(c, two), others(ng(c, two)))));
+  ck('追加した守りは300秒でも自動で夜へ送らない',
+    !rc.nightlyOnly(guards, new Map(), Object.fromEntries(guards.map(c => [c, 300]))).length);
+  ck('受取済みの表示だけの検査や似た名前まで一括で守りにしない',
+    !rc.PROTECT_RE.test('mode/species-challenge-reward-claimed-check.js') && !rc.PROTECT_RE.test('other/rite-press-check.js'));
   ck('試し: いつも回す検査は止める', !passes(ng(wrap, two), others(ng(wrap, two)), new Set([wrap])));
   ck('試し: ファイルが無い(MISSING)・材料が無いときは止める', !passes({ command: wrap, status: 'MISSING' }, others(ng(wrap, two))) && !passes(ng(wrap, two), null));
   ck('試し: 回していない検査がある・形が違うときは止める', judgeShard({ shard: { assigned: [wrap, 'z'] }, results: [{ command: wrap, status: 'OK' }] }, null, now).problems.length === 1 && judgeShard({}, null, now).problems.length === 1);

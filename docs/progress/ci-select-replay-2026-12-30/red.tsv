@@ -1,0 +1,398 @@
+PR	実行番号	保存番号	集約時刻（日本時間）	区分	検査	状態	秒	印	元表の同名検査の分類と件数（個々の判定ではない）	試作	修正後	備考
+10751	51578428993	17766231957	2026-12-24 21:08:03	その他	browser/visual-compare-check.js --part tate	NG	417.6		見た目の違い80・たまに落ちる6	残す	残す	—
+10751	51578428993	17766231957	2026-12-24 21:08:03	その他	browser/visual-compare-check.js --part yoko	NG	458.5		見た目の違い80・たまに落ちる6	残す	残す	—
+10751	51578428993	17766231957	2026-12-24 21:08:03	その他	browser/visual-compare-check.js --part pc	NG	466.6		見た目の違い80・たまに落ちる6	残す	残す	—
+10745	51580967707	17768775744	2026-12-24 21:38:05	画面	browser/visual-compare-check.js --part tate	NG	875.1		見た目の違い80・たまに落ちる6	残す	残す	—
+10752	51583093415	17767299156	2026-12-24 21:43:35	画面	browser/visual-intended-check.js	NG	0.2		見た目の違い5	残す	残す	—
+10752	51583093415	17767299156	2026-12-24 21:43:35	画面	browser/visual-compare-check.js --part tate	NG	580.6		見た目の違い80・たまに落ちる6	残す	残す	—
+10752	51583093415	17767299156	2026-12-24 21:43:35	画面	browser/visual-compare-check.js --part yoko	NG	727		見た目の違い80・たまに落ちる6	残す	残す	—
+10752	51583093415	17767299156	2026-12-24 21:43:35	画面	browser/visual-compare-check.js --part pc	NG	749.1		見た目の違い80・たまに落ちる6	残す	残す	—
+10752	51583093415	17767299156	2026-12-24 21:43:35	画面	browser/visual-compare-check.js --part rot	NG	336.3		見た目の違い80・たまに落ちる6	残す	残す	—
+10739	51584157867	17768503230	2026-12-24 21:50:35	画面	browser/visual-compare-check.js --part tate	NG	448.5		見た目の違い80・たまに落ちる6	残す	残す	—
+10756	51585964006	17769747329	2026-12-24 21:55:25	画面	browser/visual-compare-check.js --part tate	NG	537		見た目の違い80・たまに落ちる6	残す	残す	—
+10752	51589859208	17770124239	2026-12-24 22:19:22	画面	boot/ja-wrap-check.js	NG	436.4		たまに落ちる2	残す	残す	—
+10758	51590518694	17772249678	2026-12-24 22:44:04	重い直し	browser/visual-compare-check.js --part tate	NG	571.6		見た目の違い80・たまに落ちる6	残す	残す	—
+10758	51590518694	17772249678	2026-12-24 22:44:04	重い直し	card/card-battle-settings-browser-check.js	NG	28.1		直しに合わせる所1	残す	残す	—
+10758	51590518694	17772249678	2026-12-24 22:44:04	重い直し	browser/visual-compare-check.js --part pc	NG	736.6		見た目の違い80・たまに落ちる6	残す	残す	—
+10758	51590518694	17772249678	2026-12-24 22:44:04	重い直し	masu/rite-press-check.js	NG	342.9		たまに落ちる1	残す	残す	—
+10758	51590518694	17772249678	2026-12-24 22:44:04	重い直し	browser/visual-compare-check.js --part yoko	NG	517.4		見た目の違い80・たまに落ちる6	残す	残す	—
+10761	51594176618	17772608341	2026-12-24 22:50:02	画面	boot/ja-wrap-check.js	NG	437.1		たまに落ちる2	残す	残す	—
+10758	51601535872	17777018799	2026-12-24 23:48:18	重い直し	card/card-battle-browser-check.js	NG	173.4		直しに合わせる所2・たまに落ちる2	残す	残す	—
+10772	51606161715	17778796410	2026-12-25 00:05:00	画面	mode/rhythm-song-intro-check.js	NG	63.6		直しに合わせる所1	残す	残す	—
+10779	51623019848	17785613339	2026-12-25 01:54:26	重い直し	assistant/assistant-life-friend-browser-check.js	NG	100.7		直しに合わせる所1	残す	残す	—
+10782	51630579728	17787711514	2026-12-25 02:22:37	画面	browser/visual-compare-check.js --part tate	NG	487.3		見た目の違い80・たまに落ちる6	残す	残す	—
+10782	51630579728	17787711514	2026-12-25 02:22:37	画面	run/expedition-landscape-fit-check.js	NG	6.9		本物の不具合1	残す	残す	—
+10782	51630579728	17787711514	2026-12-25 02:22:37	画面	browser/visual-compare-check.js --part yoko	NG	401.6		見た目の違い80・たまに落ちる6	残す	残す	—
+10782	51637073847	17790726957	2026-12-25 03:07:44	画面	browser/visual-compare-check.js --part tate	NG	609.4		見た目の違い80・たまに落ちる6	残す	残す	—
+10782	51637073847	17790726957	2026-12-25 03:07:44	画面	browser/visual-compare-check.js --part yoko	NG	382.9		見た目の違い80・たまに落ちる6	残す	残す	—
+10784	51640001562	17792755196	2026-12-25 03:31:50	その他	mode/rhythm-hud-look-check.js	NG	446.4		たまに落ちる4	外す候補	外す候補	—
+10782	51643489175	17793226168	2026-12-25 03:50:55	画面	browser/visual-compare-check.js --part tate	NG	748.4		見た目の違い80・たまに落ちる6	残す	残す	—
+10782	51643489175	17793226168	2026-12-25 03:50:55	画面	browser/visual-compare-check.js --part yoko	NG	581.7		見た目の違い80・たまに落ちる6	残す	残す	—
+10790	51658456417	17797898520	2026-12-25 05:22:23	その他	success/success-layout-ip-check.js	NG	491.7		不明1	残す	残す	—
+10792	51662155378	17800595394	2026-12-25 05:48:24	その他	mode/rhythm-song-title-fit-check.js	NG	183	既知		残す	残す	—
+10792	51669673759	17803003747	2026-12-25 06:41:41	その他	browser/visual-compare-check.js --part yoko	NG	504.1		見た目の違い80・たまに落ちる6	残す	残す	—
+10792	51673307390	17803498550	2026-12-25 07:05:19	その他	browser/visual-compare-check.js --part yoko	NG	441		見た目の違い80・たまに落ちる6	残す	残す	—
+10782	51677174735	17806561921	2026-12-25 07:42:44	画面	assistant/assistant-life-furn-browser-check.js	NG	344.7		たまに落ちる1・不明1	残す	残す	—
+10782	51677174735	17807187287	2026-12-25 08:02:24	画面	assistant/assistant-life-furn-browser-check.js	NG	344.7		たまに落ちる1・不明1	残す	残す	初回の赤を再掲
+10798	51677904508	17806452390	2026-12-25 07:36:42	その他	battle/quick-run-anywhere-strip-overlap-check.js	NG	153.3		たまに落ちる3・本物の不具合1	外す候補	残す	—
+10799	51678487627	17807152457	2026-12-25 07:50:12	その他	assistant/event-line-bgm-check.js	NG	0.1		決まり・登録もれ1	残す	残す	—
+10799	51678487627	17807152457	2026-12-25 07:50:12	その他	novel/xmas-novel-sound-map-check.js	NG	0.4		直しに合わせる所1・決まり・登録もれ1	残す	残す	—
+10803	51683496489	17807574608	2026-12-25 08:28:00	画面	battle/quick-run-anywhere-strip-overlap-check.js	NG	154.3		たまに落ちる3・本物の不具合1	外す候補	残す	—
+10803	51683496489	17809398717	2026-12-25 08:54:43	画面	battle/quick-run-anywhere-strip-overlap-check.js	NG	156.2		たまに落ちる3・本物の不具合1	外す候補	残す	—
+10813	51689153354	17810559019	2026-12-25 09:18:58	画面	team/team-tools-check.js	NG	3.5		決まり・登録もれ6	残す	残す	—
+10819	51694492765	17813856279	2026-12-25 09:51:42	その他	image/dye-recolor-worker-check.js	TIMEOUT	600.2		たまに落ちる1	残す	残す	—
+10822	51697401101	17814526867	2026-12-25 10:15:42	画面	assistant/assistant-life-furn-stagec-browser-check.js	NG	51		たまに落ちる1	残す	残す	—
+10837	51707054363	17818680967	2026-12-25 11:27:21	画面	mode/beat-quest-se-hold-check.js	NG	28.4		直しに合わせる所1・たまに落ちる4・先にmainで赤2	残す	残す	—
+10840	51712634057	17819489588	2026-12-25 12:09:59	その他	mode/beat-quest-se-hold-check.js	NG	28.1		直しに合わせる所1・たまに落ちる4・先にmainで赤2	残す	残す	—
+10847	51719239328	17823316584	2026-12-25 12:55:20	その他	undefined-reference-check.js	NG	14.7		決まり・登録もれ1	残す	残す	—
+10846	51719975667	17824155242	2026-12-25 13:08:50	画面	card/card-pvp-watch-browser-check.js	NG	110.5		直しに合わせる所1・本物の不具合1	残す	残す	—
+10864	51732603123	17828586141	2026-12-25 14:47:30	画面	viewport-height-check.js	NG	0.4		決まり・登録もれ2	残す	残す	—
+10881	51748505412	17835125004	2026-12-25 16:46:55	その他	mode/beat-quest-armor-tier-check.js	NG	0.8		直しに合わせる所1	残す	残す	—
+10885	51753782441	17837144756	2026-12-25 17:57:21	重い直し	browser/visual-compare-check.js --part tate	NG	506.1		見た目の違い80・たまに落ちる6	残す	残す	—
+10885	51753782441	17837144756	2026-12-25 17:57:21	重い直し	browser/visual-compare-check.js --part pc	NG	578.7		見た目の違い80・たまに落ちる6	残す	残す	—
+10885	51753782441	17837144756	2026-12-25 17:57:21	重い直し	browser/visual-compare-check.js --part yoko	NG	465.5		見た目の違い80・たまに落ちる6	残す	残す	—
+10885	51753782441	17837144756	2026-12-25 17:57:21	重い直し	card/card-pvp-void-browser-check.js	NG	41.7		直しに合わせる所2	残す	残す	—
+10886	51755306464	17837529174	2026-12-25 18:02:47	画面	browser/visual-compare-check.js --part yoko	NG	536.2		見た目の違い80・たまに落ちる6	残す	残す	—
+10886	51755306464	17837529174	2026-12-25 18:02:47	画面	mode/beat-quest-bout-room-check.js	TIMEOUT	600.3		たまに落ちる7	残す	残す	—
+10889	51758798774	17838541590	2026-12-25 18:09:54	その他	mode/beat-quest-bout-room-check.js	TIMEOUT	600.2		たまに落ちる7	残す	残す	—
+10890	51759596343	17839083495	2026-12-25 18:26:22	画面	boot/quiet-boot-seed-coverage-check.js	NG	3.2		決まり・登録もれ3	残す	残す	—
+10891	51760368368	17839356187	2026-12-25 18:19:38	その他	mode/beat-quest-se-hold-check.js	NG	76		直しに合わせる所1・たまに落ちる4・先にmainで赤2	残す	残す	—
+10893	51762399314	17839568008	2026-12-25 18:35:08	その他	mode/beat-quest-bout-cover-check.js	NG	25.6		直しに合わせる所1	残す	残す	—
+10890	51762806483	17840877569	2026-12-25 18:49:33	画面	browser/visual-compare-check.js --part yoko	NG	611.2		見た目の違い80・たまに落ちる6	残す	残す	—
+10899	51767518188	17841673127	2026-12-25 19:17:44	その他	mode/beat-quest-se-hold-check.js	NG	73.5		直しに合わせる所1・たまに落ちる4・先にmainで赤2	残す	残す	—
+10899	51769243868	17842149202	2026-12-25 19:33:11	その他	mode/beat-quest-se-hold-check.js	NG	82.6		直しに合わせる所1・たまに落ちる4・先にmainで赤2	残す	残す	—
+10900	51770160681	17843492156	2026-12-25 19:51:57	画面	mode/beat-quest-bout-room-check.js	TIMEOUT	600.2		たまに落ちる7	残す	残す	—
+10900	51770160681	17844442635	2026-12-25 20:11:46	画面	mode/beat-quest-bout-room-check.js	TIMEOUT	600.2		たまに落ちる7	残す	残す	—
+10903	51773681795	17844024734	2026-12-25 20:04:40	画面	monster/dex-tech-name-check.js	NG	22.4		本物の不具合2・たまに落ちる1	残す	残す	—
+10904	51773994933	17846921340	2026-12-25 20:58:48	その他	mode/beat-quest-bout-room-check.js	TIMEOUT	600.2		たまに落ちる7	残す	残す	—
+10903	51777350110	17846250259	2026-12-25 20:35:16	画面	monster/dex-tech-name-check.js	NG	17.6		本物の不具合2・たまに落ちる1	残す	残す	—
+10920	51784884873	17849732248	2026-12-25 21:54:24	画面	browser/visual-compare-check.js --part tate	NG	644.5		見た目の違い80・たまに落ちる6	残す	残す	—
+10920	51784884873	17849732248	2026-12-25 21:54:24	画面	browser/visual-compare-check.js --part yoko	NG	475.1		見た目の違い80・たまに落ちる6	残す	残す	—
+10920	51784884873	17849732248	2026-12-25 21:54:24	画面	browser/visual-compare-check.js --part pc	NG	642.5		見た目の違い80・たまに落ちる6	残す	残す	—
+10920	51790961329	17851462859	2026-12-25 22:40:44	画面	browser/visual-compare-check.js --part tate	NG	549		見た目の違い80・たまに落ちる6	残す	残す	—
+10920	51790961329	17851462859	2026-12-25 22:40:44	画面	mode/rhythm-hud-look-check.js	NG	392.7		たまに落ちる4	外す候補	外す候補	—
+10931	51802124434	17854458700	2026-12-25 23:55:09	その他	monster/dex-tech-foe-check.js	NG	68.3		たまに落ちる1	残す	残す	—
+10963	51830151446	17865667742	2026-12-26 03:44:45	その他	mode/beat-quest-orient-check.js	NG	141.9		先にmainで赤2	外す候補	残す	—
+10967	51833260185	17866334624	2026-12-26 04:13:07	画面	ui/ui-kanji-check.js	NG	6.9		決まり・登録もれ6	残す	残す	—
+10971	51836809981	17868347626	2026-12-26 04:41:08	その他	boot/ja-wrap-pc-check.js	NG	158		先にmainで赤1	外す候補	残す	—
+10972	51838332894	17870693462	2026-12-26 05:30:16	重い直し	mode/rhythm-chart-level-check.js	NG	6.1		決まり・登録もれ1	残す	残す	—
+10972	51838332894	17870693462	2026-12-26 05:30:16	重い直し	audio/bgm-check.js	NG	65.4		直しに合わせる所1	残す	残す	—
+10972	51838332894	17870693462	2026-12-26 05:30:16	重い直し	mode/rhythm-hell-level-check.js	NG	5.6		決まり・登録もれ1	残す	残す	—
+10972	51838332894	17870693462	2026-12-26 05:30:16	重い直し	mode/beat-quest-orient-check.js	NG	141.5		先にmainで赤2	残す	残す	—
+10972	51838332894	17870693462	2026-12-26 05:30:16	重い直し	mode/rhythm-dungeon-wide-browser-check.js --part turn320	NG	109.1		決まり・登録もれ1・不明1	外す候補	残す	—
+10972	51838332894	17870693462	2026-12-26 05:30:16	重い直し	mode/rhythm-chart-v3-check.js	NG	3.9		決まり・登録もれ3・先にmainで赤1	残す	残す	—
+10972	51845470316	17873525748	2026-12-26 06:20:17	重い直し	mode/rhythm-dungeon-wide-browser-check.js --part turn320	NG	108.9		決まり・登録もれ1・不明1	外す候補	残す	—
+10980	51848220953	17872982916	2026-12-26 06:25:56	その他	browser/visual-compare-check.js --part tate	NG	173.3		見た目の違い80・たまに落ちる6	残す	残す	—
+10986	51858072105	17879471257	2026-12-26 08:37:02	画面	mode/tactics-ex-skills-browser-check.js	TIMEOUT	602.2		直しに合わせる所1・たまに落ちる1	残す	残す	—
+10986	51858072105	17879471257	2026-12-26 08:37:02	画面	novel/xmas-novel-body-box-check.js	NG	354		たまに落ちる1	外す候補	残す	—
+10986	51858072105	17879471257	2026-12-26 08:37:02	画面	monster/dex-tech-name-check.js	NG	40.1		本物の不具合2・たまに落ちる1	残す	残す	—
+10986	51858072105	17879471257	2026-12-26 08:37:02	画面	ui/rhythm-options-refresh-check.js	NG	359		たまに落ちる1	外す候補	残す	—
+10988	51861703272	17878609073	2026-12-26 08:28:37	曲1つ	audio/bgm-all-tracks-check.js	NG	0.1		決まり・登録もれ1	残す	残す	—
+10988	51861703272	17878609073	2026-12-26 08:28:37	曲1つ	audio/title-bgm-check.js	NG	14.4		直しに合わせる所1	残す	残す	—
+10990	51865515053	17880033152	2026-12-26 08:51:09	画面	mode/beat-quest-arm-gift-check.js	NG	0.3		直しに合わせる所2	残す	残す	—
+10991	51866316302	17881031210	2026-12-26 09:14:15	その他	card/card-rules-check.js	NG	148.9		直しに合わせる所1・決まり・登録もれ1	外す候補	残す	—
+10996	51875693383	17883987854	2026-12-26 10:35:51	画面	browser/visual-compare-check.js --part yoko	TIMEOUT	1200.5		見た目の違い80・たまに落ちる6	残す	残す	—
+11007	51881626020	17887446140	2026-12-26 11:34:01	画面	browser/visual-compare-check.js --part tate	NG	571.1		見た目の違い80・たまに落ちる6	残す	残す	—
+11007	51881626020	17887446140	2026-12-26 11:34:01	画面	browser/visual-compare-check.js --part yoko	NG	487.6		見た目の違い80・たまに落ちる6	残す	残す	—
+11007	51881626020	17887446140	2026-12-26 11:34:01	画面	browser/visual-compare-check.js --part rot	NG	55.5		見た目の違い80・たまに落ちる6	残す	残す	—
+11007	51881626020	17887446140	2026-12-26 11:34:01	画面	browser/visual-intended-check.js	NG	0.2		見た目の違い5	残す	残す	—
+11007	51881626020	17887446140	2026-12-26 11:34:01	画面	team/team-tools-check.js	NG	5.1		決まり・登録もれ6	残す	残す	—
+11007	51881626020	17887446140	2026-12-26 11:34:01	画面	browser/visual-compare-check.js --part pc	NG	718.7		見た目の違い80・たまに落ちる6	残す	残す	—
+11016	51886502774	17888769436	2026-12-26 12:19:35	画面	image/market-icon-framing-check.js	NG	2.7		直しに合わせる所1	残す	残す	—
+11016	51886502774	17888769436	2026-12-26 12:19:35	画面	success/monsuc-xmas-season-check.js	NG	7.9		直しに合わせる所1	残す	残す	—
+11016	51886502774	17888769436	2026-12-26 12:19:35	画面	run-checks-select-check.js	NG	25.6		決まり・登録もれ1	残す	残す	—
+11007	51887785811	17890290113	2026-12-26 12:33:42	画面	boot/mission-go-run-check.js	NG	74.4		たまに落ちる1	残す	残す	—
+11027	51893228779	17890827963	2026-12-26 13:13:36	画面	browser/visual-compare-check.js --part yoko	NG	471.3		見た目の違い80・たまに落ちる6	残す	残す	—
+11027	51893228779	17890827963	2026-12-26 13:13:36	画面	browser/visual-intended-check.js	NG	0.1		見た目の違い5	残す	残す	—
+11027	51893228779	17890827963	2026-12-26 13:13:36	画面	browser/visual-compare-check.js --part tate	NG	543.9		見た目の違い80・たまに落ちる6	残す	残す	—
+11027	51893228779	17890827963	2026-12-26 13:13:36	画面	browser/visual-compare-check.js --part pc	NG	527.2		見た目の違い80・たまに落ちる6	残す	残す	—
+11027	51893228779	17890827963	2026-12-26 13:13:36	画面	browser/visual-compare-check.js --part rot	NG	54.1		見た目の違い80・たまに落ちる6	残す	残す	—
+11030	51894704319	17892018144	2026-12-26 13:31:08	画面	battle/wave-result-layout-check.js	NG	2.4		直しに合わせる所1	残す	残す	—
+11031	51895323732	17892167471	2026-12-26 13:41:00	画面	browser/visual-compare-check.js --part yoko	NG	553		見た目の違い80・たまに落ちる6	残す	残す	—
+11031	51895323732	17892167471	2026-12-26 13:41:00	画面	browser/visual-compare-check.js --part tate	NG	473.4		見た目の違い80・たまに落ちる6	残す	残す	—
+11031	51895323732	17892167471	2026-12-26 13:41:00	画面	browser/visual-compare-check.js --part pc	NG	585.7		見た目の違い80・たまに落ちる6	残す	残す	—
+11032	51896630179	17893298195	2026-12-26 14:06:52	重い直し	assistant/art-edge-check.js	TIMEOUT	600.1		たまに落ちる1	残す	残す	—
+11034	51897941964	17893421628	2026-12-26 14:06:17	その他	browser/visual-compare-check.js --part tate	NG	513.4		見た目の違い80・たまに落ちる6	残す	残す	—
+11034	51897941964	17893421628	2026-12-26 14:06:17	その他	browser/visual-compare-check.js --part pc	NG	551.1		見た目の違い80・たまに落ちる6	残す	残す	—
+11034	51897941964	17893421628	2026-12-26 14:06:17	その他	browser/visual-compare-check.js --part rot	NG	54.2		見た目の違い80・たまに落ちる6	残す	残す	—
+11034	51897941964	17893421628	2026-12-26 14:06:17	その他	browser/visual-compare-check.js --part yoko	NG	498.3		見た目の違い80・たまに落ちる6	残す	残す	—
+11034	51897941964	17893421628	2026-12-26 14:06:17	その他	browser/visual-intended-check.js	NG	0.2		見た目の違い5	残す	残す	—
+11034	51897941964	17893421628	2026-12-26 14:06:17	その他	assistant/assistant-life-browser-check.js	TIMEOUT	900.2		直しに合わせる所1・たまに落ちる1	残す	残す	—
+11041	51903669784	17897131430	2026-12-26 15:35:38	重い直し	browser/visual-compare-check.js --part pc	TIMEOUT	1203		見た目の違い80・たまに落ちる6	残す	残す	—
+11041	51903669784	17897131430	2026-12-26 15:35:38	重い直し	browser/visual-compare-check.js --part tate	TIMEOUT	1200.8		見た目の違い80・たまに落ちる6	残す	残す	—
+11041	51903669784	17897131430	2026-12-26 15:35:38	重い直し	browser/visual-compare-check.js --part yoko	TIMEOUT	1201.4		見た目の違い80・たまに落ちる6	残す	残す	—
+11056	51911221114	17899646098	2026-12-26 16:33:10	画面	masu/unique-boost-screens-check.js	NG	16.1		本物の不具合1	残す	残す	—
+11034	51914464606	17898988819	2026-12-26 16:37:42	その他	assistant/assistant-life-browser-check.js	NG	386.4		直しに合わせる所1・たまに落ちる1	残す	残す	—
+11031	51915089339	17900660660	2026-12-26 16:51:00	画面	browser/visual-compare-check.js --part pc	NG	661.2		見た目の違い80・たまに落ちる6	残す	残す	—
+11031	51915089339	17900660660	2026-12-26 16:51:00	画面	browser/visual-compare-check.js --part tate	NG	519.6		見た目の違い80・たまに落ちる6	残す	残す	—
+11031	51915089339	17900660660	2026-12-26 16:51:00	画面	browser/visual-compare-check.js --part yoko	NG	459.3		見た目の違い80・たまに落ちる6	残す	残す	—
+11062	51916902859	17902730025	2026-12-26 17:37:59	重い直し	changelog/news-board-check.js	NG	89.3		直しに合わせる所4	残す	残す	—
+11062	51916902859	17902730025	2026-12-26 17:37:59	重い直し	ranking/breeder-level-table-check.js	NG	1.8		決まり・登録もれ1	残す	残す	—
+11062	51916902859	17902730025	2026-12-26 17:37:59	重い直し	mode/beat-quest-full-bag-landscape-check.js	NG	115.2		たまに落ちる2・直しに合わせる所1	残す	残す	—
+11063	51917041771	17900498587	2026-12-26 17:16:02	画面	late-text-check.js	NG	61.7		決まり・登録もれ1	残す	残す	—
+11063	51917041771	17900498587	2026-12-26 17:16:02	画面	battle/quick-run-anywhere-strip-overlap-check.js	NG	172.7		たまに落ちる3・本物の不具合1	残す	残す	—
+11066	51921994014	17901903931	2026-12-26 17:49:32	画面	browser/visual-compare-check.js --part tate	NG	720.6		見た目の違い80・たまに落ちる6	残す	残す	—
+11066	51921994014	17901903931	2026-12-26 17:49:32	画面	team/team-tools-check.js	NG	4		決まり・登録もれ6	残す	残す	—
+11068	51924641106	17904510954	2026-12-26 18:28:03	画面	mode/rhythm-hud-look-check.js	NG	308.8		たまに落ちる4	外す候補	外す候補	—
+11069	51925768458	17904475516	2026-12-26 18:23:50	画面	ui/help-scroll-top-check.js	NG	29.4		たまに落ちる1	外す候補	残す	—
+11076	51932029798	17907521790	2026-12-26 19:37:12	重い直し	mode/rhythm-chart-v3-check.js	NG	3.8		決まり・登録もれ3・先にmainで赤1	残す	残す	—
+11081	51939605165	17909348930	2026-12-26 20:47:40	画面	browser/visual-compare-check.js --part pc-1	NG	350.8		見た目の違い80・たまに落ちる6	残す	残す	—
+11081	51939605165	17909348930	2026-12-26 20:47:40	画面	browser/visual-compare-check.js --part yoko-1	NG	354.8		見た目の違い80・たまに落ちる6	残す	残す	—
+11081	51939605165	17909348930	2026-12-26 20:47:40	画面	browser/visual-compare-check.js --part tate-1	NG	390.8		見た目の違い80・たまに落ちる6	残す	残す	—
+11076	51940037926	17911055981	2026-12-26 20:59:49	重い直し	mode/rhythm-dungeon-story-browser-check.js	NG	69.8		直しに合わせる所1	外す候補	残す	—
+11083	51941981301	17910356628	2026-12-26 20:53:34	画面	browser/visual-compare-check.js --part pc-2	NG	95.7		見た目の違い80・たまに落ちる6	残す	残す	—
+11088	51944792415	17911152121	2026-12-26 21:14:22	その他	battle/battle-mode-check.js	NG	2.9		決まり・登録もれ1	残す	残す	—
+11031	51951251057	17914053157	2026-12-26 22:31:25	画面	browser/visual-compare-check.js --part tate-2	NG	303.1		見た目の違い80・たまに落ちる6	残す	残す	—
+11031	51951251057	17914053157	2026-12-26 22:31:25	画面	browser/visual-compare-check.js --part yoko-1	NG	223.6		見た目の違い80・たまに落ちる6	残す	残す	—
+11095	51952724842	17916807960	2026-12-26 23:21:59	重い直し	card/card-ai-deck-browser-check.js	TIMEOUT	600.7		たまに落ちる2	残す	残す	—
+11031	51954661905	17915953078	2026-12-26 23:14:01	重い直し	run/auto-settings-leave-check.js	NG	74		直しに合わせる所1	外す候補	残す	—
+11099	51959714106	17918497499	2026-12-26 23:58:16	重い直し	mode/rhythm-hud-look-check.js	NG	371.5		たまに落ちる4	残す	残す	—
+11101	51963374697	17918770529	2026-12-27 00:00:24	その他	novel/xmas-novel-first-guide-browser-check.js	NG	50.5		直しに合わせる所1	外す候補	残す	—
+11102	51963833185	17920243424	2026-12-27 00:41:03	重い直し	browser/visual-compare-check.js --part pc-1	NG	412		見た目の違い80・たまに落ちる6	残す	残す	—
+11104	51964688258	17919006728	2026-12-27 00:13:46	画面	browser/visual-compare-check.js --part pc-1	NG	145.8		見た目の違い80・たまに落ちる6	残す	残す	—
+11103	51969662328	17922087033	2026-12-27 01:13:54	画面	boot/monsuc-ep2-story-browser-check.js	NG	132		直しに合わせる所1	残す	残す	—
+11102	51970186472	17922993275	2026-12-27 01:47:59	重い直し	card/card-ai-deck-browser-check.js	TIMEOUT	600.4		たまに落ちる2	残す	残す	—
+11104	51977918117	17923878362	2026-12-27 02:08:32	画面	browser/visual-compare-check.js --part tate-1	NG	403.7		見た目の違い80・たまに落ちる6	残す	残す	—
+11120	51991904929	17930415796	2026-12-27 04:10:20	画面	ui/ui-kanji-check.js	NG	5.2		決まり・登録もれ6	残す	残す	—
+11120	51991904929	17930415796	2026-12-27 04:10:20	画面	novel/xmas-notice-wrap-browser-check.js --part tablet	NG	304.2		先にmainで赤12	外す候補	外す候補	—
+11120	51991904929	17930415796	2026-12-27 04:10:20	画面	novel/xmas-notice-wrap-browser-check.js --part yoko	NG	310		先にmainで赤12	外す候補	外す候補	—
+11121	51992874968	17930607615	2026-12-27 04:27:54	画面	novel/xmas-notice-wrap-browser-check.js --part tate-2	NG	145.7		先にmainで赤12	残す	残す	—
+11123	51993610190	17930482465	2026-12-27 04:24:39	画面	novel/xmas-notice-wrap-browser-check.js --part tablet	NG	388.3		先にmainで赤12	外す候補	外す候補	—
+11123	51993610190	17930482465	2026-12-27 04:24:39	画面	novel/xmas-notice-wrap-browser-check.js --part tate	NG	313		先にmainで赤12	外す候補	外す候補	—
+11123	51993610190	17930482465	2026-12-27 04:24:39	画面	novel/xmas-notice-wrap-browser-check.js --part yoko	NG	256.4		先にmainで赤12	外す候補	外す候補	—
+11124	51993649408	17929453855	2026-12-27 04:15:17	画面	browser/visual-intended-check.js	NG	0.2		見た目の違い5	残す	残す	—
+11120	51995913600	17931019827	2026-12-27 04:44:24	画面	novel/xmas-notice-wrap-browser-check.js --part tate	NG	257.9		先にmainで赤12	外す候補	外す候補	—
+11120	51995913600	17931019827	2026-12-27 04:44:24	画面	novel/xmas-notice-wrap-browser-check.js --part yoko	NG	366.9		先にmainで赤12	外す候補	外す候補	—
+11120	51995913600	17931019827	2026-12-27 04:44:24	画面	novel/xmas-notice-wrap-browser-check.js --part tablet	NG	343		先にmainで赤12	外す候補	外す候補	—
+11066	51999101106	17933700205	2026-12-27 05:12:16	画面	novel/xmas-notice-wrap-browser-check.js --part yoko	NG	400.1		先にmainで赤12	外す候補	外す候補	—
+11066	51999101106	17933700205	2026-12-27 05:12:16	画面	team/team-tools-check.js	NG	5.8		決まり・登録もれ6	残す	残す	—
+11066	51999101106	17933700205	2026-12-27 05:12:16	画面	novel/xmas-notice-wrap-browser-check.js --part tate	TIMEOUT	600.3		先にmainで赤12	外す候補	外す候補	—
+11066	51999101106	17933700205	2026-12-27 05:12:16	画面	novel/xmas-notice-wrap-browser-check.js --part tablet	NG	351.5		先にmainで赤12	外す候補	外す候補	—
+11126	52000035997	17932574983	2026-12-27 05:29:12	重い直し	card/card-battle-browser-check.js	NG	332.8		直しに合わせる所2・たまに落ちる2	残す	残す	—
+11129	52004892722	17935451884	2026-12-27 06:02:50	画面	mode/rhythm-fullcombo-se-check.js	NG	0.1		決まり・登録もれ1	残す	残す	—
+11132	52008860442	17937080915	2026-12-27 06:29:45	画面	ui/rotation-height-check.js	NG	3.6		決まり・登録もれ3	残す	残す	—
+11132	52008860442	17937080915	2026-12-27 06:29:45	画面	mode/tactics-ex-skills-browser-check.js	NG	52.3		直しに合わせる所1・たまに落ちる1	残す	残す	—
+11136	52018226345	17939263353	2026-12-27 07:36:36	その他	mode/rhythm-chart-v3-check.js	NG	3.7		決まり・登録もれ3・先にmainで赤1	残す	残す	—
+11132	52018808064	17940571000	2026-12-27 07:54:13	その他	audio/title-first-tap-sound-check.js	NG	66.3		先にmainで赤4	残す	残す	—
+11132	52018808064	17941703000	2026-12-27 08:29:03	その他	audio/title-first-tap-sound-check.js	NG	67.9	不安定	先にmainで赤4	残す	残す	—
+11134	52019096902	17940478591	2026-12-27 08:14:55	重い直し	audio/title-first-tap-sound-check.js	NG	60.1	不安定	先にmainで赤4	残す	残す	—
+11134	52019096902	17940478591	2026-12-27 08:14:55	重い直し	assistant/assistant-art-scenes-check.js	NG	323.6		たまに落ちる1	残す	残す	—
+11120	52019480155	17939579529	2026-12-27 08:02:16	画面	audio/title-first-tap-sound-check.js	NG	62.2		先にmainで赤4	残す	残す	—
+11125	52021115275	17940564093	2026-12-27 08:10:33	その他	audio/title-first-tap-sound-check.js	NG	68.7		先にmainで赤4	残す	残す	—
+11108	52022264121	17942315979	2026-12-27 08:27:48	画面	audio/title-first-tap-sound-check.js	NG	64	不安定	先にmainで赤4	残す	残す	—
+11066	52022474627	17942371692	2026-12-27 08:32:30	画面	audio/title-first-tap-sound-check.js	NG	57.4	不安定	先にmainで赤4	残す	残す	—
+11141	52027517781	17943554101	2026-12-27 09:11:13	その他	image/art-body-axis-check.js	NG	36.8		決まり・登録もれ2	残す	残す	—
+11141	52027517781	17943554101	2026-12-27 09:11:13	その他	audio/title-first-tap-sound-check.js	NG	58.4	不安定	先にmainで赤4	残す	残す	—
+11143	52029411082	17944748743	2026-12-27 09:45:38	その他	mode/rhythm-touch-bridge-check.js	NG	172.6		直しに合わせる所1	残す	残す	—
+11141	52031079825	17944733689	2026-12-27 09:44:06	その他	image/art-body-axis-check.js	NG	36.4		決まり・登録もれ2	残す	残す	—
+11144	52031492932	17944849968	2026-12-27 09:46:27	その他	novel/xmas-novel-update-notice-browser-check.js	NG	444.6		先にmainで赤2	外す候補	外す候補	—
+11143	52033731318	17947036158	2026-12-27 10:20:22	その他	mode/beat-quest-orb-check.js	NG	59.5		たまに落ちる4・直しに合わせる所1	残す	残す	—
+11146	52034846971	17946322593	2026-12-27 10:18:12	画面	assistant/life-now-house-check.js	NG	81.2		本物の不具合1	残す	残す	—
+11147	52037609444	17947324095	2026-12-27 10:44:58	画面	novel/xmas-novel-update-notice-browser-check.js	NG	446.7		先にmainで赤2	外す候補	外す候補	—
+11150	52041446902	17948859909	2026-12-27 11:34:46	その他	mode/beat-quest-orb-check.js	NG	48.8		たまに落ちる4・直しに合わせる所1	残す	残す	—
+11152	52043476505	17950950708	2026-12-27 11:46:10	画面	market/halloween-icon-browser-check.js	NG	44.7		直しに合わせる所1	残す	残す	—
+11152	52043476505	17950950708	2026-12-27 11:46:10	画面	market/assistant-costume-browser-check.js	NG	45.4		直しに合わせる所1	残す	残す	—
+11152	52043476505	17950950708	2026-12-27 11:46:10	画面	market/frame-shop-browser-check.js	NG	70.9		直しに合わせる所1	残す	残す	—
+11152	52043476505	17950950708	2026-12-27 11:46:10	画面	ui/rotation-height-check.js	NG	3		決まり・登録もれ3	残す	残す	—
+11152	52043476505	17950950708	2026-12-27 11:46:10	画面	assistant-bubble-wrap-check.js	NG	1.3		決まり・登録もれ1	残す	残す	—
+11143	52050090697	17953059847	2026-12-27 12:59:52	その他	mode/beat-quest-play-return-check.js	NG	410.6		たまに落ちる1	残す	残す	—
+11165	52058585659	17957297150	2026-12-27 14:31:03	重い直し	assistant/assistant-life-quick-run-browser-check.js	NG	183.5		不明1	残す	残す	—
+11168	52062512661	17956764428	2026-12-27 14:43:33	画面	browser/visual-compare-check.js --part yoko-2	NG	66		見た目の違い80・たまに落ちる6	残す	残す	—
+11168	52062512661	17956764428	2026-12-27 14:43:33	画面	browser/visual-compare-check.js --part tate-2	NG	92.6		見た目の違い80・たまに落ちる6	残す	残す	—
+11168	52062512661	17956764428	2026-12-27 14:43:33	画面	browser/visual-compare-check.js --part pc-2	NG	73.8		見た目の違い80・たまに落ちる6	残す	残す	—
+11175	52066445295	17960475189	2026-12-27 15:37:04	その他	browser/visual-compare-check.js --part tate-1	NG	223.1		見た目の違い80・たまに落ちる6	残す	残す	—
+11175	52066445295	17960475189	2026-12-27 15:37:04	その他	changelog/news-board-check.js	NG	129.8		直しに合わせる所4	残す	残す	—
+11175	52066445295	17960475189	2026-12-27 15:37:04	その他	browser/visual-compare-check.js --part yoko-1	NG	193.2		見た目の違い80・たまに落ちる6	残す	残す	—
+11175	52066445295	17960475189	2026-12-27 15:37:04	その他	browser/visual-compare-check.js --part pc-1	NG	200.7		見た目の違い80・たまに落ちる6	残す	残す	—
+11178	52069998620	17960412876	2026-12-27 15:51:54	画面	mode/difficulty-item-check.js	NG	23.8		直しに合わせる所1	残す	残す	—
+11183	52073921146	17963433696	2026-12-27 17:09:07	重い直し	changelog/news-board-check.js	NG	99.2		直しに合わせる所4	残す	残す	—
+11178	52075783164	17962638603	2026-12-27 16:45:48	画面	changelog/news-board-check.js	NG	74.8		直しに合わせる所4	残す	残す	—
+11184	52080083754	17966299126	2026-12-27 18:11:07	重い直し	mode/rhythm-multi-spectate-check.js	NG	177.7		たまに落ちる1	残す	残す	—
+11184	52080083754	17966299126	2026-12-27 18:11:07	重い直し	boot/asset-storage-check.js	NG	341.5		たまに落ちる3	残す	残す	—
+11185	52080707144	17964692985	2026-12-27 17:40:14	その他	browser/visual-compare-check.js --part yoko-2	NG	54.5		見た目の違い80・たまに落ちる6	残す	残す	—
+11185	52080707144	17964692985	2026-12-27 17:40:14	その他	browser/visual-compare-check.js --part tate-2	NG	53.9		見た目の違い80・たまに落ちる6	残す	残す	—
+11185	52080707144	17964692985	2026-12-27 17:40:14	その他	browser/visual-compare-check.js --part pc-2	NG	57.5		見た目の違い80・たまに落ちる6	残す	残す	—
+11188	52082396654	17965727103	2026-12-27 17:56:01	画面	boot/asset-storage-check.js	NG	394		たまに落ちる3	残す	残す	—
+11188	52082396654	17965727103	2026-12-27 17:56:01	画面	battle/battle-text-cover-check.js	NG	43.6		本物の不具合1	残す	残す	—
+11192	52087106061	17969015247	2026-12-27 18:50:01	その他	card/card-battle-browser-check.js	NG	339.9		直しに合わせる所2・たまに落ちる2	残す	残す	—
+11194	52087940759	17968744083	2026-12-27 19:01:47	重い直し	browser/visual-compare-check.js --part tate-2	NG	345.3		見た目の違い80・たまに落ちる6	残す	残す	—
+11194	52087940759	17968744083	2026-12-27 19:01:47	重い直し	browser/visual-compare-check.js --part yoko-2	NG	217.2		見た目の違い80・たまに落ちる6	残す	残す	—
+11194	52087940759	17968744083	2026-12-27 19:01:47	重い直し	browser/visual-compare-check.js --part pc-1	NG	360.3		見た目の違い80・たまに落ちる6	残す	残す	—
+11194	52087940759	17968744083	2026-12-27 19:01:47	重い直し	browser/visual-compare-check.js --part yoko-1	NG	350.8		見た目の違い80・たまに落ちる6	残す	残す	—
+11194	52087940759	17968744083	2026-12-27 19:01:47	重い直し	browser/visual-compare-check.js --part rot	NG	94.2		見た目の違い80・たまに落ちる6	残す	残す	—
+11194	52087940759	17968744083	2026-12-27 19:01:47	重い直し	browser/visual-compare-check.js --part tate-1	NG	377.3		見た目の違い80・たまに落ちる6	残す	残す	—
+11198	52095229381	17971581465	2026-12-27 19:53:58	画面	browser/visual-compare-check.js --part yoko-2	NG	210.2		見た目の違い80・たまに落ちる6	残す	残す	—
+11198	52095229381	17971581465	2026-12-27 19:53:58	画面	browser/text-scale-fit-check.js	NG	57.5		本物の不具合1	残す	残す	—
+11198	52095229381	17971581465	2026-12-27 19:53:58	画面	browser/visual-compare-check.js --part tate-2	NG	222.7		見た目の違い80・たまに落ちる6	残す	残す	—
+11198	52095229381	17971581465	2026-12-27 19:53:58	画面	browser/visual-compare-check.js --part tate-1	NG	419.8		見た目の違い80・たまに落ちる6	残す	残す	—
+11199	52096185100	17971872809	2026-12-27 20:13:33	重い直し	masu/monster-detail-actions-check.js	NG	0.3		直しに合わせる所1	残す	残す	—
+11199	52096185100	17971872809	2026-12-27 20:13:33	重い直し	masu/fusion-detail-check.js	NG	21.1		直しに合わせる所1	残す	残す	—
+11199	52096185100	17971872809	2026-12-27 20:13:33	重い直し	masu/transcendence-check.js	NG	0.8		直しに合わせる所1	残す	残す	—
+11199	52096185100	17971872809	2026-12-27 20:13:33	重い直し	mode/rhythm-result-effect-check.js	NG	1.8		直しに合わせる所1	残す	残す	—
+11200	52098054000	17974758256	2026-12-27 21:09:30	重い直し	ui/battle-result-fx-check.js	NG	320		たまに落ちる1	残す	残す	—
+11199	52106267871	17977128751	2026-12-27 22:12:39	重い直し	assistant/assistant-life-map-check.js	NG	385.4		不明1	残す	残す	—
+11199	52106267871	17977128751	2026-12-27 22:12:39	重い直し	assistant/assistant-life-furn-browser-check.js	NG	302.7		たまに落ちる1・不明1	残す	残す	—
+11204	52108487956	17976159410	2026-12-27 21:54:20	画面	mode/beat-quest-se-hold-check.js	NG	98.6		直しに合わせる所1・たまに落ちる4・先にmainで赤2	残す	残す	—
+11204	52108487956	17976159410	2026-12-27 21:54:20	画面	mode/beat-quest-audio-fail-check.js	NG	125.3		たまに落ちる2	残す	残す	—
+11207	52110975164	17977276634	2026-12-27 22:01:53	画面	ui/ui-kanji-check.js	NG	4.2		決まり・登録もれ6	残す	残す	—
+11207	52112559490	17978805481	2026-12-27 22:24:04	画面	mode/beat-quest-audio-fail-check.js	NG	124.4		たまに落ちる2	外す候補	外す候補	—
+11212	52115551320	17979427857	2026-12-27 22:47:15	その他	boot/boot-door-fit-check.js	NG	80.6		本物の不具合1	残す	残す	—
+11212	52115551320	17979427857	2026-12-27 22:47:15	その他	ui/rotation-height-check.js	NG	4.5		決まり・登録もれ3	残す	残す	—
+11219	52119400184	17981443759	2026-12-27 23:33:15	重い直し	mode/beat-quest-arm-gift-check.js	NG	0.4		直しに合わせる所2	残す	残す	—
+11219	52119400184	17981443759	2026-12-27 23:33:15	重い直し	mode/beat-quest-fx-se-check.js	NG	5		決まり・登録もれ1	残す	残す	—
+11219	52119400184	17981443759	2026-12-27 23:33:15	重い直し	mode/beat-quest-prologue-check.js	NG	0.1		直しに合わせる所1	残す	残す	—
+11221	52121809295	17981889552	2026-12-27 23:45:23	その他	browser/feature-check.js	NG	19.3		直しに合わせる所1	残す	残す	—
+11221	52121809295	17981889552	2026-12-27 23:45:23	その他	browser/visual-compare-check.js --part yoko-1	NG	199.3		見た目の違い80・たまに落ちる6	残す	残す	—
+11221	52121809295	17981889552	2026-12-27 23:45:23	その他	browser/visual-compare-check.js --part tate-1	NG	209.8		見た目の違い80・たまに落ちる6	残す	残す	—
+11224	52126919436	17984111806	2026-12-28 00:19:17	画面	mode/beat-quest-turn-check.js	NG	77.9		直しに合わせる所1	残す	残す	—
+11224	52126919436	17984111806	2026-12-28 00:19:17	画面	mode/beat-quest-se-audible-check.js	NG	64.8		たまに落ちる4	残す	残す	—
+11224	52126919436	17984111806	2026-12-28 00:19:17	画面	ui/ui-kanji-check.js	NG	6.2		決まり・登録もれ6	残す	残す	—
+11226	52131203281	17986035559	2026-12-28 00:56:02	画面	mode/beat-quest-story-skip-check.js	NG	0.3		直しに合わせる所3	残す	残す	—
+11224	52131580155	17984929188	2026-12-28 00:57:13	画面	ui/ui-kanji-check.js	NG	5.4		決まり・登録もれ6	残す	残す	—
+11224	52131580155	17984929188	2026-12-28 00:57:13	画面	mode/beat-quest-story-skip-check.js	NG	0.3		直しに合わせる所3	残す	残す	—
+11229	52133734474	17986048279	2026-12-28 01:12:17	画面	mode/beat-quest-se-audible-check.js	NG	69.3		たまに落ちる4	残す	残す	—
+11230	52136427273	17987348093	2026-12-28 01:34:09	画面	mode/beat-quest-commit-check.js	NG	24.9		直しに合わせる所1	残す	残す	—
+11230	52136427273	17987348093	2026-12-28 01:34:09	画面	mode/beat-quest-se-audible-check.js	NG	69.8		たまに落ちる4	残す	残す	—
+11224	52137655859	17987694574	2026-12-28 02:02:29	画面	mode/beat-quest-story-skip-check.js	NG	0.3		直しに合わせる所3	残す	残す	—
+11230	52146934621	17991753805	2026-12-28 03:11:23	画面	mode/beat-quest-outlet-retry-check.js	NG	50.1		直しに合わせる所1	残す	残す	—
+11235	52147966217	17993017752	2026-12-28 03:24:18	画面	mode/beat-quest-battle-loud-check.js	NG	79.9		直しに合わせる所1・たまに落ちる1	残す	残す	—
+11238	52152377164	17993337928	2026-12-28 03:44:44	重い直し	novel/xmas-novel-se-level-check.js	NG	270		たまに落ちる3	残す	残す	—
+11239	52153097582	17994932830	2026-12-28 04:04:33	重い直し	mode/beat-quest-battle-bgm-loop-check.js	NG	28.3		直しに合わせる所2	残す	残す	—
+11239	52153097582	17994932830	2026-12-28 04:04:33	重い直し	novel/xmas-novel-se-level-check.js	NG	270.6		たまに落ちる3	残す	残す	—
+11241	52159844925	17996207525	2026-12-28 04:42:39	画面	mode/beat-quest-full-bag-landscape-check.js	NG	144.7		たまに落ちる2・直しに合わせる所1	残す	残す	—
+11242	52160666062	17997352752	2026-12-28 05:02:32	画面	ui/rhythm-safe-area-raw-check.js	NG	0.1		決まり・登録もれ1	残す	残す	—
+11243	52163909557	17998656566	2026-12-28 05:23:13	画面	mode/beat-quest-turn-button-check.js	NG	0.1		直しに合わせる所1・決まり・登録もれ1	残す	残す	—
+11243	52163909557	17998656566	2026-12-28 05:23:13	画面	mode/beat-quest-fx-off-check.js	NG	59.1		本物の不具合1	残す	残す	—
+11243	52167279246	17999892921	2026-12-28 05:52:23	画面	mode/beat-quest-orb-check.js	NG	120.8		たまに落ちる4・直しに合わせる所1	残す	残す	—
+11247	52171389590	18000264905	2026-12-28 06:22:05	画面	mode/beat-quest-full-bag-landscape-check.js	NG	150.7		たまに落ちる2・直しに合わせる所1	残す	残す	—
+11247	52171389590	18000264905	2026-12-28 06:22:05	画面	mode/beat-quest-starter-flow-check.js	NG	19.8		直しに合わせる所1	残す	残す	—
+11247	52171389590	18000264905	2026-12-28 06:22:05	画面	mode/rhythm-has-recalc-check.js	NG	41.3		決まり・登録もれ1	残す	残す	—
+11248	52175492641	18003475453	2026-12-28 06:53:28	画面	mode/beat-quest-commit-guard-check.js	NG	16.1		本物の不具合1	残す	残す	—
+11259	52204533388	18014945792	2026-12-28 11:03:22	画面	mode/beat-quest-howto-check.js	NG	21.6		本物の不具合1	残す	残す	—
+11260	52208661232	18015926643	2026-12-28 11:33:09	画面	changelog/monster-ko-check.js	NG	4.4		決まり・登録もれ1	残す	残す	—
+11260	52210650851	18015878040	2026-12-28 11:47:41	画面	mode/beat-quest-bag-tabs-check.js	NG	75.7		先にmainで赤2	残す	残す	—
+11261	52215532897	18020291673	2026-12-28 13:02:37	重い直し	mode/beat-quest-bag-tabs-check.js	NG	68.5		先にmainで赤2	外す候補	残す	—
+11261	52215532897	18020291673	2026-12-28 13:02:37	重い直し	mode/beat-quest-force-show-check.js	NG	17.5		たまに落ちる1	残す	残す	—
+11261	52215532897	18020291673	2026-12-28 13:02:37	重い直し	mode/beat-quest-lab-press-check.js	NG	58.4		たまに落ちる1	外す候補	残す	—
+11261	52215532897	18020291673	2026-12-28 13:02:37	重い直し	mode/extreme-browser-check.js	NG	36.6		たまに落ちる1	外す候補	残す	—
+11263	52221148265	18020734924	2026-12-28 13:46:11	重い直し	assistant/assistant-life-gift-check.js	NG	0.9		直しに合わせる所1・決まり・登録もれ1	残す	残す	—
+11263	52221148265	18020734924	2026-12-28 13:46:11	重い直し	boot/event-replay-tap-check.js	NG	1.5		直しに合わせる所2	残す	残す	—
+11263	52221148265	18020734924	2026-12-28 13:46:11	重い直し	boot/newyear-omikuji-paper-check.js	NG	24.4		決まり・登録もれ1・本物の不具合2	残す	残す	—
+11263	52221148265	18020734924	2026-12-28 13:46:11	重い直し	boot/quiet-boot-seed-coverage-check.js	NG	2.8		決まり・登録もれ3	残す	残す	—
+11263	52221148265	18020734924	2026-12-28 13:46:11	重い直し	team/team-tools-check.js	NG	5.1		決まり・登録もれ6	残す	残す	—
+11263	52221148265	18020734924	2026-12-28 13:46:11	重い直し	image/art-content-box-check.js	NG	31.3		決まり・登録もれ2	残す	残す	—
+11263	52221148265	18020734924	2026-12-28 13:46:11	重い直し	assistant/assistant-life-check.js	NG	7.7		決まり・登録もれ2	残す	残す	—
+11263	52221148265	18020734924	2026-12-28 13:46:11	重い直し	card/card-event-bonus-check.js	NG	0.1		直しに合わせる所1・決まり・登録もれ1	残す	残す	—
+11263	52221148265	18020734924	2026-12-28 13:46:11	重い直し	boot/ja-wrap-lines-check.js	NG	70.4		決まり・登録もれ2	残す	残す	—
+11267	52225734344	18022234555	2026-12-28 14:09:29	重い直し	boot/newyear-omikuji-paper-check.js	NG	25.5		決まり・登録もれ1・本物の不具合2	残す	残す	—
+11267	52225734344	18022234555	2026-12-28 14:09:29	重い直し	boot/event-replay-tap-check.js	NG	1.6		直しに合わせる所2	残す	残す	—
+11267	52225734344	18022234555	2026-12-28 14:09:29	重い直し	card/card-event-bonus-check.js	NG	0.1		直しに合わせる所1・決まり・登録もれ1	残す	残す	—
+11267	52225734344	18022234555	2026-12-28 14:09:29	重い直し	team/team-tools-check.js	NG	4.9		決まり・登録もれ6	残す	残す	—
+11267	52225734344	18022234555	2026-12-28 14:09:29	重い直し	assistant/assistant-life-gift-check.js	NG	1		直しに合わせる所1・決まり・登録もれ1	残す	残す	—
+11267	52225734344	18022234555	2026-12-28 14:09:29	重い直し	assistant/assistant-life-check.js	NG	8.6		決まり・登録もれ2	残す	残す	—
+11267	52225734344	18022234555	2026-12-28 14:09:29	重い直し	boot/ja-wrap-lines-check.js	NG	69.2		決まり・登録もれ2	残す	残す	—
+11267	52225734344	18022234555	2026-12-28 14:09:29	重い直し	boot/quiet-boot-seed-coverage-check.js	NG	3.1		決まり・登録もれ3	残す	残す	—
+11267	52225734344	18022234555	2026-12-28 14:09:29	重い直し	image/art-content-box-check.js	NG	37.5		決まり・登録もれ2	残す	残す	—
+11267	52230123609	18024718337	2026-12-28 14:41:28	重い直し	boot/newyear-omikuji-paper-check.js	NG	57.7		決まり・登録もれ1・本物の不具合2	残す	残す	—
+11269	52234543935	18026004542	2026-12-28 15:14:55	画面	viewport-height-check.js	NG	0.5		決まり・登録もれ2	残す	残す	—
+11269	52240935364	18029251993	2026-12-28 16:03:42	画面	mode/beat-quest-ep1-flow-check.js	NG	106.4		たまに落ちる1・本物の不具合2	残す	残す	—
+11271	52241899334	18029056896	2026-12-28 15:59:44	画面	mode/beat-quest-ep1-flow-check.js	NG	105.3		たまに落ちる1・本物の不具合2	残す	残す	—
+11271	52243893617	18029704019	2026-12-28 16:19:29	画面	mode/beat-quest-teach-later-check.js	NG	200.2		直しに合わせる所1・本物の不具合1・たまに落ちる1	残す	残す	—
+11274	52249799384	18031927919	2026-12-28 16:54:36	画面	novel/xmas-novel-se-level-check.js	NG	381.7		たまに落ちる3	残す	残す	—
+11271	52270863003	18039354737	2026-12-28 19:19:41	画面	mode/beat-quest-arm-hold-check.js	NG	83.4		たまに落ちる3	残す	残す	—
+11271	52270863003	18039354737	2026-12-28 19:19:41	画面	mode/beat-quest-bout-room-check.js --part yoko2	NG	341		たまに落ちる7	残す	残す	—
+11271	52270863003	18039354737	2026-12-28 19:19:41	画面	mode/beat-quest-bout-room-check.js --part tate1	NG	356.5		たまに落ちる7	残す	残す	—
+11279	52287483459	18048631986	2026-12-28 21:05:20	その他	mode/beat-quest-teach-later-check.js	NG	186.8		直しに合わせる所1・本物の不具合1・たまに落ちる1	残す	残す	—
+11278	52287557066	18049565474	2026-12-28 21:09:58	画面	mode/beat-quest-turned-same-check.js	NG	305.9		直しに合わせる所4・不明2	残す	残す	—
+11278	52287557066	18049565474	2026-12-28 21:09:58	画面	mode/beat-quest-arm-hold-check.js	NG	41.4		たまに落ちる3	残す	残す	—
+11280	52288788464	18049566055	2026-12-28 21:13:52	重い直し	mode/beat-quest-turned-same-check.js	NG	383.6		直しに合わせる所4・不明2	残す	残す	—
+11278	52292387784	18050233318	2026-12-28 21:38:51	画面	mode/beat-quest-turned-same-check.js	NG	322.7		直しに合わせる所4・不明2	残す	残す	—
+11284	52305956302	18057666361	2026-12-28 23:10:10	画面	mode/beat-quest-trip-check.js	NG	50.7		直しに合わせる所1	残す	残す	—
+11284	52305956302	18057666361	2026-12-28 23:10:10	画面	mode/beat-quest-check.js	NG	0.1		直しに合わせる所1	残す	残す	—
+11289	52418532971	18102893042	2026-12-29 10:07:49	画面	novel/xmas-novel-sound-map-check.js	NG	0.5		直しに合わせる所1・決まり・登録もれ1	残す	残す	—
+11289	52418532971	18102893042	2026-12-29 10:07:49	画面	mode/beat-quest-turned-same-check.js --part b	NG	111.5		直しに合わせる所4・不明2	残す	残す	—
+11290	52424630232	18105208606	2026-12-29 10:58:10	画面	mode/beat-quest-ep1-flow-check.js	NG	105.6		たまに落ちる1・本物の不具合2	残す	残す	—
+11290	52437835386	18110592959	2026-12-29 12:29:22	その他	audio/outlet-dead-launch-check.js	NG	88.8		たまに落ちる1	残す	残す	—
+11290	52437835386	18110592959	2026-12-29 12:29:22	その他	boot/asset-storage-check.js --part base	NG	406.5		たまに落ちる3	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-choose-browser-check.js	NG	35.3		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-pvp-browser-check.js --part modoru	NG	35.9		直しに合わせる所5	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-pvp-edge-browser-check.js	NG	35.8		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	mode/species-challenge-browser-check.js	NG	35.3		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	battle/battle-mode-card-fit-check.js	NG	40		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	layout-consistency-check.js	NG	3.5		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	mode/rhythm-screen-layout-check.js	NG	2		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-art-preload-browser-check.js	NG	35.2		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-battle-browser-check.js	NG	40		直しに合わせる所2・たまに落ちる2	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-cup-pvp-browser-check.js	NG	35.7		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-drag-set-browser-check.js	NG	35.1		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-guard-motion-once-browser-check.js	NG	36.6		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-pvp-browser-check.js --part hajime	NG	35.6		直しに合わせる所5	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-pvp-browser-check.js --part tomaru	NG	35.8		直しに合わせる所5	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-pvp-watch-browser-check.js	NG	36.2		直しに合わせる所1・本物の不具合1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-qa-board-browser-check.js	NG	35.1		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-tour-home-browser-check.js	NG	36.7		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	mode/raid-jack-battle-browser-check.js	NG	34.9		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	mode/raid-jack-home-aura-check.js	NG	36.5		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	mode/raid-jack-debug-browser-check.js	NG	35		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-big-guts-browser-check.js	NG	35		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-bind-browser-check.js	NG	35		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-focus-browser-check.js	NG	35.2		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-footer-fit-browser-check.js --part nashi	NG	35		直しに合わせる所2	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-footer-fit-browser-check.js --part ari	NG	35		直しに合わせる所2	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-head-browser-check.js	NG	73.3		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-pvp-browser-check.js --part nukeru	NG	35.5		直しに合わせる所5	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-pvp-void-browser-check.js	NG	35.6		直しに合わせる所2	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-raid-browser-check.js	NG	35		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-save-fresh-browser-check.js	NG	35		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	mode/raid-jack-reward-browser-check.js	NG	34.9		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	mode/raid-jack-screen-browser-check.js	NG	35.1		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	battle/raid-xmas-chain-browser-check.js	NG	35.6		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-drag-tap-browser-check.js	NG	35.4		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-field-browser-check.js	NG	35.4		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-ghost-browser-check.js	NG	36.8		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-idle-motion-browser-check.js	NG	37		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-pvp-browser-check.js --part sagasu	NG	35.9		直しに合わせる所5	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-raid-xmas-browser-check.js	NG	35.4		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	mode/raid-jack-home-say-tap-check.js	NG	36.1		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	mode/species-challenge-reward-claimed-check.js	NG	35.3		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	card/card-raid-xmas-starter-browser-check.js	NG	35.4		直しに合わせる所1	残す	残す	—
+11291	52445980548	18116050376	2026-12-29 13:43:05	重い直し	mode/raid-xmas-rhythm-browser-check.js	NG	36.8		直しに合わせる所1	残す	残す	—
+11292	52450297757	18116841293	2026-12-29 14:08:51	画面	ui/screen-parts-check.js	NG	0.3		決まり・登録もれ2	残す	残す	—
+11292	52450297757	18116841293	2026-12-29 14:08:51	画面	mode/beat-quest-gear-board-check.js	NG	64.3		本物の不具合1	残す	残す	—
+11292	52450297757	18116841293	2026-12-29 14:08:51	画面	ui/ui-kanji-check.js	NG	5.5		決まり・登録もれ6	残す	残す	—
+11291	52451853315	18118221863	2026-12-29 14:29:54	重い直し	ui/screen-parts-check.js	NG	0.3		決まり・登録もれ2	残す	残す	—
+11293	52455745665	18119175548	2026-12-29 14:41:47	その他	mode/beat-quest-se-audible-check.js	NG	321.1		たまに落ちる4	残す	残す	—
+11295	52470673803	18126652738	2026-12-29 17:12:48	重い直し	browser/visual-compare-check.js --part tate-1	NG	317.7		見た目の違い80・たまに落ちる6	残す	残す	—
+11295	52470673803	18126652738	2026-12-29 17:12:48	重い直し	browser/visual-compare-check.js --part yoko-2	NG	330.5		見た目の違い80・たまに落ちる6	残す	残す	—
+11295	52470673803	18126652738	2026-12-29 17:12:48	重い直し	mode/beat-quest-clock-stall-check.js	NG	93.3		直しに合わせる所1	残す	残す	—
+11295	52470673803	18126652738	2026-12-29 17:12:48	重い直し	mode/beat-quest-orb-check.js	NG	121		たまに落ちる4・直しに合わせる所1	残す	残す	—
+11295	52470673803	18126652738	2026-12-29 17:12:48	重い直し	mode/beat-quest-outlet-retry-check.js	NG	49.5		直しに合わせる所1	残す	残す	—
+11295	52470673803	18126652738	2026-12-29 17:12:48	重い直し	mode/beat-quest-turn-button-check.js	NG	0.1		直しに合わせる所1・決まり・登録もれ1	残す	残す	—
+11295	52470673803	18126652738	2026-12-29 17:12:48	重い直し	mode/beat-quest-turned-same-check.js --part b	NG	306.3		直しに合わせる所4・不明2	残す	残す	—
+11295	52470673803	18126652738	2026-12-29 17:12:48	重い直し	card/card-rules-check.js	TIMEOUT	600.1		直しに合わせる所1・決まり・登録もれ1	残す	残す	—
+11295	52470673803	18126652738	2026-12-29 17:12:48	重い直し	browser/visual-compare-check.js --part pc-2	NG	415.2		見た目の違い80・たまに落ちる6	残す	残す	—
+11295	52470673803	18126652738	2026-12-29 17:12:48	重い直し	mode/beat-quest-battle-loud-check.js	NG	143.7		直しに合わせる所1・たまに落ちる1	残す	残す	—
+11295	52470673803	18126652738	2026-12-29 17:12:48	重い直し	mode/beat-quest-loot-fit-check.js	NG	166.8		直しに合わせる所1	残す	残す	—
+11295	52470673803	18126652738	2026-12-29 17:12:48	重い直し	mode/beat-quest-se-hold-check.js	NG	317.6		直しに合わせる所1・たまに落ちる4・先にmainで赤2	残す	残す	—
+11295	52470673803	18126652738	2026-12-29 17:12:48	重い直し	mode/beat-quest-teach-later-check.js	NG	266.3		直しに合わせる所1・本物の不具合1・たまに落ちる1	残す	残す	—
+11295	52470673803	18126652738	2026-12-29 17:12:48	重い直し	mode/rhythm-mode-top-check.js	NG	15.9		直しに合わせる所1	残す	残す	—
+11295	52470673803	18126652738	2026-12-29 17:12:48	重い直し	mode/rhythm-multi-layout-check.js	NG	161.2		直しに合わせる所1	残す	残す	—
+11295	52470673803	18126652738	2026-12-29 17:12:48	重い直し	mode/beat-quest-battle-bgm-loop-check.js	NG	53.8		直しに合わせる所2	残す	残す	—
+11295	52470673803	18126652738	2026-12-29 17:12:48	重い直し	mode/beat-quest-resume-check.js	NG	77		直しに合わせる所1	残す	残す	—
+11295	52470673803	18126652738	2026-12-29 17:12:48	重い直し	mode/beat-quest-turned-same-check.js --part a	NG	135.5		直しに合わせる所4・不明2	残す	残す	—
+11295	52470673803	18126652738	2026-12-29 17:12:48	重い直し	browser/visual-compare-check.js --part tate-2	NG	217.1		見た目の違い80・たまに落ちる6	残す	残す	—
+11295	52470673803	18126652738	2026-12-29 17:12:48	重い直し	browser/visual-compare-check.js --part yoko-1	NG	211.1		見た目の違い80・たまに落ちる6	残す	残す	—
+11295	52470673803	18126652738	2026-12-29 17:12:48	重い直し	browser/visual-compare-check.js --part pc-1	NG	225.4		見た目の違い80・たまに落ちる6	残す	残す	—
+11295	52470673803	18126652738	2026-12-29 17:12:48	重い直し	mode/beat-quest-volume-check.js	NG	52.7		直しに合わせる所1	残す	残す	—
+11295	52480254181	18130478342	2026-12-29 18:10:25	重い直し	mode/beat-quest-orb-check.js	NG	97.6		たまに落ちる4・直しに合わせる所1	残す	残す	—
+11295	52493806168	18134749612	2026-12-29 19:34:13	重い直し	mode/beat-quest-arm-hold-check.js	NG	100		たまに落ちる3	残す	残す	—
+11297	52496330105	18138270654	2026-12-29 19:51:51	重い直し	mode/rhythm-assistant-session-check.js	NG	1		決まり・登録もれ1	残す	残す	—
+11297	52496330105	18138270654	2026-12-29 19:51:51	重い直し	mode/rhythm-chart-v3-check.js	NG	5.4		決まり・登録もれ3・先にmainで赤1	残す	残す	—
+11297	52496330105	18138270654	2026-12-29 19:51:51	重い直し	mode/rhythm-climax-fx-check.js	NG	2.4		決まり・登録もれ1	残す	残す	—
+11297	52509257865	18142742934	2026-12-29 21:13:33	重い直し	mode/beat-quest-orb-check.js	NG	95.5		対象期間の後	残す	残す	元の集計後
+11297	52509257865	18142742934	2026-12-29 21:13:33	重い直し	mode/beat-quest-se-audible-check.js	NG	303.5		対象期間の後	残す	残す	元の集計後
+11297	52525981863	18148884500	2026-12-29 22:53:11	重い直し	mode/beat-quest-bag-tabs-check.js	NG	74.3		対象期間の後	外す候補	残す	元の集計後
+11292	52555496947	18161861785	2026-12-30 01:13:34	画面	browser/visual-compare-check.js --part tate-2	NG	216		対象期間の後	—	残す	追加
+11292	52555496947	18161861785	2026-12-30 01:13:34	画面	browser/visual-compare-check.js --part pc-2	NG	203.7		対象期間の後	—	残す	追加
+11292	52555496947	18161861785	2026-12-30 01:13:34	画面	browser/visual-compare-check.js --part yoko-2	NG	192.7		対象期間の後	—	残す	追加
+11292	52555496947	18161861785	2026-12-30 01:13:34	画面	mode/beat-quest-trial-check.js	NG	0.2		対象期間の後	—	残す	追加
