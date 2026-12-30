@@ -11,13 +11,19 @@ const rows = [...table.matchAll(/\{ id: '([\w-]+)', name: '([^']+)', pic: '([\w-
 ok('項目を全部読めた', rows.length === (table.match(/\{ id: /g) || []).length && rows.length >= 20, String(rows.length));
 // 「1つ・2体・3体・2本・1ラウンド・1日」は数え方の言葉。倍率・割合・量・話の番号は、値から作る
 const raw = rows.filter((r) => /\d/.test(r.text.replace(/\$\{[^}]*\}/g, '').replace(/[1-3](つ|体|本|ラウンド|日)/g, ''))).map((r) => r.name); ok('文に、値から出していない数字が無い', !raw.length, raw.join());
-const NEED = ['tap', 'hold', 'slide', 'flick', 'sky', 'judge', 'order', 'pred', 'guard', 'crit', 'guts', 'el', 'ex', 'help', 'weak', 'brace', 'hate', 'exp', 'loot', 'force', 'arm', 'rank', 'techs', 'forge', 'train', 'lap']; ok('案内で教える仕組みが、全部ある', NEED.every((k) => rows.some((r) => r.id === k)), NEED.filter((k) => !rows.some((r) => r.id === k)).join());
+const NEED = ['tap', 'hold', 'slide', 'flick', 'sky', 'judge', 'order', 'pred', 'guard', 'crit', 'guts', 'el', 'ex', 'help', 'weak', 'brace', 'hate', 'exp', 'loot', 'force', 'arm', 'rank', 'techs', 'forge', 'train', 'lap', 'weekly']; ok('案内で教える仕組みが、全部ある', NEED.every((k) => rows.some((r) => r.id === k)), NEED.filter((k) => !rows.some((r) => r.id === k)).join());
 // 「遊び方」の項目ごとに、遊んでいる間に教える所(段の表の id・演奏の頭の説明の id・窓)がある。教わらないまま進む仕組みを作らない(r1226-344)
 { const guide = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/39-beat-quest-guide.jsx'), 'utf8'), quest = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/80-screen-rhythm-quest.jsx'), 'utf8');
   const ids = new Set([...guide.matchAll(/\{ id: '([a-z0-9-]+)'/g)].map((m) => m[1])), cap = Number((/seen\)\]\.slice\(0, (\d+)\)/.exec(guide) || [])[1]) || 0; ok('見た印の上限が、段の数の2倍より多い', cap > ids.size * 2, `${cap} / ${ids.size}`);
   const TEACH = { tap: 'ep1-notes', judge: 'judge', order: 'ep2-order', pred: 'b1-dmg', brace: 'brace', guard: 'b2-go', crit: 'crit', guts: 'ep2-guts', el: 'element', ex: 'b3-ex', help: 'ep2-gift', weak: 'weaken', hate: 'hate', exp: 'ep1-exp', loot: 'drops', force: 'map-rec', arm: 'b3-arm', rank: 'rank', techs: 'ep3-techs', lap: 'lap' };
   const live = (id) => { const line = guide.split('\n').find((x) => x.includes(`{ id: '${id}',`)); return !!line && !/when: \(\) => false/.test(line); }, by = { hold: /hold:|'hold'/, slide: /slide:|'slide'/, flick: /flick:|'flick'/, sky: /sky:|'sky'/ };
-  const none = rows.map((r) => r.id).filter((k) => !(TEACH[k] ? live(TEACH[k]) : by[k] ? by[k].test(guide) : k === 'forge' ? /\['強化', 'forge'/.test(quest) : k === 'train' ? quest.includes("'data-beat-quest-train-intro'") : false));
+  // 読むだけの lap/weekly は「やってみる」に変わった。旧の read 段でなく、実際の入口・確認・開始の各段と結び付くかを調べる。
+  const travel={lap:['lap-map','lap-spot','lap-foe','lap-rewards','lap-start'],weekly:['weekly-open','weekly-foe','weekly-rewards','weekly-rank','weekly-party','weekly-tech','weekly-start']};
+  const liveTravel=k=>guide.includes("if (beatQuestPracticeTripKind(f.kind)) return beatQuestPracticeTripStep(f,step)") &&
+    guide.includes("if (kind==='"+k+"'") && src.includes("id==='lap'||id==='weekly' ? id") &&
+    travel[k].every(id=>guide.includes("step('"+id+"'")) &&
+    guide.includes(k==='lap'?"[data-beat-quest-lap-go]:not(:disabled)":"[data-beat-quest-start]:not(:disabled)");
+  const none = rows.map((r) => r.id).filter((k) => !(travel[k] ? liveTravel(k) : TEACH[k] ? live(TEACH[k]) : by[k] ? by[k].test(guide) : k === 'forge' ? /\['強化', 'forge'/.test(quest) : k === 'train' ? quest.includes("'data-beat-quest-train-intro'") : false));
   ok('「遊び方」の全部の項目に、遊んでいる間に教える所がある', !none.length, none.join()); }
 ok('用語: 共有経験値・ボス・モンスター(「共通経験値」「主」「子」を使わない)', !/共通経験値|山場|の子|この子/.test(table));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg' }, seeds = require('../boot/quiet-boot-seed');
@@ -48,13 +54,16 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       await page.locator('[data-beat-quest-howto-open]').click(); await page.waitForSelector('[data-beat-quest-howto]', { timeout: 5000 });
     };
     await open('入口'); const before = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter((k) => /beat_quest/.test(k)).sort().map((k) => [k, localStorage.getItem(k)])));
+    // 体験版には今週のボスが無いので「週替わり」は載らない。その後、本公開の形にして全部の項目を見る
+    await page.locator('[data-beat-quest-howto-tab="1"]').click(); ok(`${T}: 体験版には「週替わり」が載らない`, await page.locator('[data-beat-quest-howto-item="weekly"]').count() === 0 && await page.locator('[data-beat-quest-howto-item="el"]').count() === 1);
+    await page.evaluate(() => { window.__mhBeatQuestFull = true; });
     const tabs = await page.locator('[data-beat-quest-howto-tab]').count(), seen = [], cuts = [];
     for (let t = 0; t < tabs; t++) { await page.locator(`[data-beat-quest-howto-tab="${t}"]`).click(); const ids = await page.locator('[data-beat-quest-howto-item]').evaluateAll((l) => l.map((e) => e.getAttribute('data-beat-quest-howto-item')));
       for (const k of ids) { await page.locator(`[data-beat-quest-howto-item="${k}"]`).click(); await page.waitForTimeout(80); seen.push(k);
         const c = await page.evaluate(() => { const g = document.querySelector('.bqhow'), p = g.querySelector('.page'), box = document.querySelector('[data-beat-quest-howto] .mh-msheet-bd'), P = p.getBoundingClientRect(), tx = g.querySelector('.tx').getBoundingClientRect(), pc = p.firstElementChild, out = []; if (p.scrollHeight > p.clientHeight + 1) out.push('送らないと見えない'); if (box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1) out.push('窓からはみ出す'); if (tx.right > P.right + 1 || tx.left < P.left - 1) out.push('文が横にはみ出す'); if (!pc.children.length) out.push('絵が無い'); if (pc.matches('.pic') && (pc.scrollWidth > pc.clientWidth + 1 || pc.scrollHeight > pc.clientHeight + 1)) out.push('絵が切れる');
           g.querySelectorAll('button').forEach((b) => { const r = b.getBoundingClientRect(); if (b.scrollWidth > b.clientWidth + 1) out.push(`「${b.innerText}」が切れる`); if (r.height < 43.5) out.push(`「${b.innerText}」が低い`); }); if ([...g.querySelectorAll('img')].some((i) => i.complete && !i.naturalWidth)) out.push('絵を読めない'); return out; });
         if (c.length) cuts.push(`${k}: ${[...new Set(c)].join('・')}`); if (OUT) await pic(`${t + 1}-${String(ids.indexOf(k) + 1).padStart(2, '0')}-${k}`); } }
-    ok(`${T}: 全部の項目を見られる`, seen.length === rows.length && new Set(seen).size === rows.length, `${seen.length}/${rows.length}`); ok(`${T}: 字も絵も切れず、送らずに見える`, !cuts.length, cuts.join(' / '));
+    ok(`${T}: 全部の項目を見られる`, seen.length === rows.length && new Set(seen).size === rows.length, `${seen.length}/${rows.length}`); ok(`${T}: 字も絵も切れず、送らずに見える`, !cuts.length, cuts.join(' / ')); await page.evaluate(() => { window.__mhBeatQuestFull = false; });
     await page.locator('[data-beat-quest-howto] .mh-msheet-ft button').click(); await page.waitForTimeout(200); ok(`${T}: 閉じると入口へ戻り、保存は変わらない`, await page.evaluate((b) => !document.querySelector('[data-beat-quest-howto]') && !!document.querySelector('[data-rhythm-hub]') && JSON.stringify(Object.keys(localStorage).filter((k) => /beat_quest/.test(k)).sort().map((k) => [k, localStorage.getItem(k)])) === b, before));
     // 戦いの画面
     await page.evaluate(() => document.querySelector('[data-rhythm-hub-story]')?.click()); await page.waitForTimeout(600);

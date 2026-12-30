@@ -3810,7 +3810,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions 
   // 題の画面はモード選びから入る時だけ。演奏や戦いからここに戻る時は出さない。
   const hubIntro = !!(story && tut && story.cleared.includes(1) && !story.cleared.includes(3) && !tut.seen.includes('hub-open'));
   const land = beatQuestMapOf(chAt ? chAt.ch.chapter : 1).pic;
-  const partyCrest = <img src="images/ui/beat-quest-hub/hub-party-crest.webp" alt="" draggable={false} />;
+  const partyCrest = <img src="images/ui/beat-quest-hub/hub-party-real.webp" alt="" draggable={false} />;
   const gearCrest = <img src="images/ui/beat-quest-hub/hub-gear-crest.webp" alt="" draggable={false} />;
   const closeIntro = () => { void beatQuestTutorialMark('hub-open'); setTut((t) => (t ? { ...t, seen: [...t.seen, 'hub-open'] } : t)); };
   if (q.entryRead === 'reading') return <BeatQuestTavernRecoveryScreen onBack={onBack} readState="reading" />;
@@ -4449,7 +4449,14 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   const [, sceneTick] = React.useState(0);
   React.useEffect(() => { BEAT_QUEST_SCENE_SEEN.onEnd = () => sceneTick((n) => n + 1); return () => { BEAT_QUEST_SCENE_SEEN.onEnd = null; }; }, []);
   // ターン制(T1): 今週のボスは実装済みのマスモン(絵と技表がそろう)と曲
-  const tboss = beatQuestTurnWeeklyBoss();
+  const week = beatQuestWeekKey();
+  const [, setWeekView] = React.useState('');
+  React.useEffect(() => {
+    const update=()=>setWeekView(beatQuestWeekKey()+':'+beatQuestWeekDaysLeft()), timer=setInterval(update,1000);
+    update();document.addEventListener('visibilitychange',update);
+    return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',update);};
+  },[]);
+  const tboss = beatQuestTurnWeeklyBoss(week);
   const boss = { id: tboss.id, name: tboss.name, songId: tboss.songId, img: (ALL_PLAYER_MONSTERS[tboss.sp] || {}).imgUrl || '', weak: beatQuestElWeak(beatQuestElOf(tboss.sp))[0] || '' };
   const song = beatQuestSongOf(boss);
   const [diff, setDiff] = React.useState('HARD');
@@ -4461,7 +4468,8 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   const [rankOpen, setRankOpen] = React.useState(false);
   const [lapNo, setLapNo] = React.useState(0); // 開いている、クリアした話の画面(0 … 地図)
   const [mapOpen, setMapOpen] = React.useState(() => openAt === 'map');
-  const [showLast, setShowLast] = React.useState(true);
+  const [showLast, setShowLast] = React.useState(true), [startBad,setStartBad]=React.useState(false);
+  React.useEffect(()=>{setStartBad(false);},[mapOpen,gearOpen,week]);
   const [rush, setRush] = React.useState(() => BEAT_QUEST_RUSH_LAST.v); // ビートラッシュを終えたところ(39-beat-quest-rush-result.jsx)
   const [story, setStory] = React.useState(null); // 物語の進み具合(地図の札に出す)
   React.useEffect(() => {
@@ -4492,10 +4500,15 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   const qLocked = beatQuestStarterLocked(st.starter), qField = new Set(beatQuestFieldParty(party, st.starter).members);
   const el = BEAT_QUEST_ELEMENTS[boss.weak];
   const tier = Math.max(1, BEAT_QUEST_DIFFS.indexOf(diff) + 1) || 2;
-  const start = () => {
+  const start = async () => {
     if (!song) return;
-    setShowLast(false);
-    void beatQuestTurnBegin(tier, story ? beatQuestStoryCurrentChapter(story) : 1);
+    const gate=await beatQuestPracticeTripMayStart('weekly');if(!gate.ok){if(!gate.busy)setStartBad(true);return;}setStartBad(false);
+    let ok=false;
+    try {
+      if (week!==beatQuestWeekKey()) {setWeekView(beatQuestWeekKey()+':'+beatQuestWeekDaysLeft());return;}
+      setShowLast(false);
+      ok=await beatQuestTurnBegin(tier, story ? beatQuestStoryCurrentChapter(story) : 1);
+    } finally {beatQuestPracticeTripOutcome(gate,ok);}
   };
   // 初めての人の流れ(入口から 'first' で開いた・第1話をまだクリアしていない)。開いたらすぐ第1話を始め(始まりのお話 → 相棒選び → 案内つきの戦い)、
   //   クリアして戦いを閉じたら入口へ(入口が開く)。途中で戻ったら、入口を出さずにモード選びへ戻る(BEAT_QUEST_FIRST_LEFT)
@@ -4572,13 +4585,13 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
           </div>
         ) : null}
         {/* 今週のボス: 何か(週替わり・全員共通・ダメージで競う・倒すと覚醒の魂)を札で伝える(r1213-005 社長「今週のボスってのはなに？」) */}
-        <div data-beat-quest-boss className="mhbq-boss">
+        <div data-beat-quest-boss data-bq-practice-week={week} data-bq-practice-boss-id={boss.id} className="mhbq-boss">
           <img className="art" src={boss.img} alt="" draggable={false} />
-          <div className="tag"><small>今週のボス</small><b>{boss.name}</b><span>{song ? song.displayName : ''}</span>
+          <div className="tag"><small>今週のボス</small><b data-bq-practice-boss-name>{boss.name}</b><span data-bq-practice-boss-song>{song ? song.displayName : ''}</span>
             {el ? <span className="weak" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#1e1a36', color: '#e2e8f0' }}>弱点<BeatQuestElementIcon el={boss.weak} size={18} /></span> : null}</div>
           <ul data-beat-quest-boss-what className="what">
-            <li><b>週替わり</b><small>あと{beatQuestWeekDaysLeft()}日</small></li>
-            <li><b>全員同じボス</b><small>ダメージで順位</small></li>
+            <li><b>週替わり</b><small data-bq-practice-boss-day>あと{beatQuestWeekDaysLeft()}日</small></li>
+            <li data-bq-practice-boss-rank><b>全員同じボス</b><small>ダメージで順位</small></li>
             {/* 覚醒の魂が本当に入るときだけ(装備を出した後・beatQuestAwakeMatsOn)。入らない形では経験値と書く(GAPS 12) */}
             <li data-beat-quest-boss-gain><b>倒すと</b><small>{typeof beatQuestAwakeMatsOn === 'function' && beatQuestAwakeMatsOn() ? '覚醒の魂(週3つ)' : '経験値'}</small></li>
           </ul>
@@ -4632,6 +4645,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
           <PlateButton thin data-beat-quest-rank-open onClick={() => setRankOpen(true)}>ランキング</PlateButton>
         </div>
       </div>
+      {startBad?<p role="status" style={{textAlign:'center',fontSize:12,margin:0}}>記録を確かめるため、入口に戻ってください。</p>:null}
       <div className="mhbq-ft"><PlateButton data-beat-quest-start disabled={!song} onClick={start}>今週のボスへ ▶︎</PlateButton></div>
       {pickSlot !== null ? <BeatQuestPickSheet slot={pickSlot} party={party} st={st} lookOnly={qLocked} onClose={() => setPickSlot(null)} /> : null}
       {techOpen && typeof BeatQuestTechSheet === 'function' ? <BeatQuestTechSheet party={party} equip={beatQuestEquipOf(st)} onClose={() => setTechOpen(false)} /> : null}

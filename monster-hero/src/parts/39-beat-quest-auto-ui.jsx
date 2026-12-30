@@ -261,7 +261,7 @@ const BeatQuestLapScreen = ({ no, tier = 2, wide = false, onBack }) => {
   React.useLayoutEffect(() => { beatQuestSetMapSpot(no, true); }, [no]); // クリアした話の画面では、その土地の戻った曲(39-beat-quest-story-sound.jsx)
   const st = useBeatQuestStore(), [bad, setBad] = React.useState(false), foe = BEAT_QUEST_STORY_FOES[no], ep = beatQuestStoryEpisode(no), forms = beatQuestFarmForms('', no, beatQuestFarmAxeOk(st)), rare = no >= BEAT_QUEST_FARM_FROM.L ? 'L' : no >= BEAT_QUEST_FARM_FROM.R ? 'R' : 'U', mats = beatQuestMatsOf('', no) || [];
   const mon = foe ? beatQuestMonOf(foe.look || foe.sp) : null;
-  const bg = beatQuestLapPlace(no), go = async () => { setBad(false); if (!await beatQuestLapBegin(no, tier)) setBad(true); };
+  const bg = beatQuestLapPlace(no), go = async () => { setBad(false); const gate=await beatQuestPracticeTripMayStart('lap',no); if(!gate.ok){if(!gate.busy)setBad(true);return;} let ok=false;try {ok=await beatQuestLapBegin(no,tier);if(!ok)setBad(true);} finally {beatQuestPracticeTripOutcome(gate,ok);} };
   const story = () => beatQuestPlayStory(beatQuestStoryIdOf(no, 'read'), null), read = () => (no === 1 && typeof beatQuestTripAgain === 'function' ? beatQuestTripAgain(story) : story()) /* 第1話は、始まりの旅の絵から */, rush = st.farmOk && !beatQuestTrialForm() ? BEAT_QUEST_RUSH_ENTRY.begin : null; // 周回の記録が読めない間は、ラッシュで受け取れないので出さない
   return (<div data-mh-screen data-beat-quest data-beat-quest-lap={no} className="mhqg bqq"><BeatQuestGearStyle /><ViewCss>{BQF_CSS + BQQ_CSS + (wide ? BQQ_WIDE_CSS : '')}</ViewCss>
     <div className="mhqg-hd"><ScreenHead title={`第${ep ? ep.no : no}話`} onBack={onBack} backLabel="地図へ" compact right={beatQuestGearHeadRight(<ChipButton data-beat-quest-lap-story onClick={read}>お話を読む</ChipButton>)} /></div>

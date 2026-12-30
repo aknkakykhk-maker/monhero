@@ -30,7 +30,7 @@ const strong = args.includes('--strong'), second = args.includes('--slot2') || s
 const WANT = { 1: ['b1-pick', 'b1-dmg', 'b1-go', 'judge', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'crit', 'crit-how', 'super', 'super-how', ...(second ? [] : ['b3-wear']), 'b3-arm', 'b3-go', 'b3-gauge', 'b3-ex', 'b3-fire', 'b3-last'],
   2: ['map-rec', 'next2-go', 'ep2-guts', ...(args.includes('--low') ? ['guts-low', 'guts-back'] : []), 'ep2-gift'],
   3: ['ep3-techs', 'next3-go', 'ep2-order', ...(args.includes('--both') ? ['combo', 'combo-fire'] : [])],
-  4: W > H ? [] : ['hate'] /* 横は、敵が1体だけを狙う番に出る */, 6: ['lap', 'cover', 'weaken'], 7: args.includes('--brace') ? ['brace', 'brace-tech', 'brace-guard'] : [] }[EP] || [], FX = opt('--fx', ''); if (FX === 'none' && EP === 1) WANT.splice(WANT.indexOf('judge'), 1);
+  4: W > H ? [] : ['hate'] /* 横は、敵が1体だけを狙う番に出る */, 6: ['cover', 'weaken'] /* 再戦は、読むだけの案内から「やってみる」に替わった(2026-12-30)。beat-quest-trip-guide-check.js が、最後まで通す所と開始を断る所を見る */, 7: args.includes('--brace') ? ['brace', 'brace-tech', 'brace-guard'] : [] }[EP] || [], FX = opt('--fx', ''); if (FX === 'none' && EP === 1) WANT.splice(WANT.indexOf('judge'), 1);
 // --pick を付けない時は、相棒3体を並べて通す(成績は低め・途中で開き直す人も入れる)。検査で回すのはこの形
 if (!args.includes('--pick') && !second) {
   const { spawn } = require('child_process'), RUNS = [['Mocchi', '390x844', '0.6'], ['Tiger', '844x390', '0'], ['Suezo', '320x568', '0.3', '--resume', '--late', '800']];

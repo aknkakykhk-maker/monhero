@@ -160,10 +160,10 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   // 結果と地図(第4話から先)
   { id: 'rank', t: '数字が|大きいほど、|強い装備です。||Ⅰ → Ⅱ → Ⅲ', read: true, near: 12, sel: '.bqlo[data-ready="1"][data-sel="0"] .bqlo-card [data-bq-rank],[data-bq-rank]:not(.bqlo *),.mhqg-tile .tr:not([data-bq-rank])' /* 戦利品は、カードが並んだ所(選ぶ前)だけ。選んだ後は、紙の▲を見てもらう */, when: (c) => !c.noGear && !!c.story && c.story.cleared.includes(3) },
   { id: 'shared-exp', t: '共有経験値は、|「ステータス」で、||好きな仲間に|振れます', read: true, sel: '[data-beat-quest-shared-exp]', when: () => true },
-  { id: 'lap', t: 'クリアした話は、|何度でも|戦えます', read: true, sel: '.road-dots button.done:nth-child(5)', when: (c) => !!c.story && c.story.cleared.includes(5) },
+  { id: 'lap', t: 'クリアした話は、|何度でも|戦えます', read: true, sel: '.road-dots button.done:nth-child(5)', when: () => false },
   { id: 'gear', t: '拾った物は、|「装備」で|付けられます', tap: true, sel: '[data-beat-quest-gear-open]', when: (c) => !c.noGear && c.seen.includes('drops') },
   { id: 'train', t: '修行の場。|Lv を上げられます', read: true, sel: '[data-beat-quest-train][data-open]', when: () => false },
-  { id: 'weekly', t: '週替わりの|強い相手です。|ダメージで|順位が付きます', read: true, sel: '[data-beat-quest-start]', when: (c) => c.story && c.story.cleared.includes(10) },
+  { id: 'weekly', t: '週替わりの|強い相手です。|ダメージで|順位が付きます', read: true, sel: '[data-beat-quest-start]', when: () => false },
   // 装備の仕組み(LEVEL-AND-TECH-PLAN.md §16-11・社長 12/14「装備とかその辺の仕組みが変わるなら、チュートリアルを足さないとね」)。初めての場面ごとに1つ
   { id: 'gear-slots', t: '武器は|使える技が増え、|ほかの枠は|能力が上がります', read: true, sel: ':is([data-beat-quest-gear="loadout"],[data-beat-quest-gear="board"]) [data-beat-quest-gear-slots]', when: (c) => !c.noGear },
   { id: 'gear-sub', t: 'サブ武器の技も、|1本につき1つ|使えます', read: true, sel: '[data-beat-quest-gear-subs] figure:not(.shut) [data-beat-quest-gear-sub]', when: (c) => !c.noGear && c.seen.includes('gear-slots') },
@@ -733,7 +733,7 @@ const beatQuestPracticeWorkshopStep = (s,f,step) => {
       }
       const nowShards=beatQuestShardTotal(s), next=f.local?'done':'grow-return';
       if(r.result==='fail'){
-        if(!f.showCost)return d('result','[data-beat-quest-farm-result="fail"]','失敗しました。||かけらだけ減ります。',nowShards!==b.shard?'show-cost':next,true);
+        if(!f.showCost)return d('result','[data-beat-quest-farm-result="fail"]','失敗しました。||かけらだけ減りました。',nowShards!==b.shard?'show-cost':next,true);
         return d('shards-result',grow+' [data-beat-quest-gear-shard]','かけら '+b.shard+' → '+nowShards,next,true);
       }
       const atk=Math.round((beatQuestArmAtkUp(w)-1)*100), diff=(b.atk!==atk?'攻撃 ＋'+b.atk+'% → ＋'+atk+'%':'強化 ＋'+b.plus+' → ＋'+w.plus);
@@ -747,6 +747,126 @@ const beatQuestPracticeWorkshopStep = (s,f,step) => {
   }
   return null;
 };
+// 再戦と週替わりは、戦う直前だけ。途中の記録を読み取るだけで、消す・書き換える・代わりに戦う処理は呼ばない。
+const beatQuestPracticeTripKind = k => k==='lap' || k==='weekly';
+const beatQuestPracticeTripRaw = async key => {
+  if(beatQuestSlotStale()) throw Error('記録を開き直してください');
+  const raw=await beatQuestStoredRaw(key);return raw==null?null:JSON.parse(raw);
+};
+const beatQuestPracticeTripResume = async story => {
+  try {
+    const raw=await beatQuestPracticeTripRaw(BEAT_QUEST_RESUME_KEY);
+    // 済んだ話の印だけならよい。戦利品の受け取り・続き・読めない形はまだ案内しない。
+    return raw==null || (raw.v===1 && raw.at==='done' && story?.cleared.includes(raw.no) && (raw.drop===undefined || Array.isArray(raw.drop)&&!raw.drop.length) && !!beatQuestResumeNormalize(raw));
+  } catch (_) { return false; }
+};
+// 同じ週に、別の窓で終えた記録も「まだ遊んでいない」としない。点や記録の送信・変更は行わない。
+const beatQuestPracticeTripWeeklyClear = async week => {
+  try {
+    const raw=await beatQuestPracticeTripRaw(BEAT_QUEST_BEST_KEY);
+    if (raw!=null && (typeof raw!=='object' || !/^\d{4}-\d{2}-\d{2}$/.test(raw.week) || raw.week>week))return false;
+    const best=beatQuestNormalizeBest(raw,week);
+    return !best.plays && !best.wins && !best.best;
+  } catch (_) {return false;}
+};
+const beatQuestPracticeTripPlan = (s,story,kind,clear,selected=0) => {
+  if (!clear || !s?.storyOk || s.entryRead!=='ready' || s.reset || s.tavernPending || s.battle || !s.starter || !story?.cleared?.length) return null;
+  if (kind==='lap') {
+    if (!beatQuestLapOn(s) || !s.armOk || !s.farmOk) return null;
+    const nos=selected?[selected]:[...story.cleared].sort((a,b)=>b-a);
+    for(const no of nos) {
+      if (!story.cleared.includes(no)) continue;
+      const at=beatQuestStoryAt(no); if(at && beatQuestStoryBossOf(no)) return {no,ch:at.ch.chapter};
+    }
+    return null;
+  }
+  if (kind==='weekly' && !beatQuestTrialForm() && story.cleared.includes(10)) {
+    const week=beatQuestWeekKey(), best=beatQuestNormalizeBest(s.best,week), boss=beatQuestTurnWeeklyBoss(week);
+    // すでに今週を終えた記録には案内を出さない。先の週の記録を今週の済んだ印にも使わない。
+    if (!best.plays && !best.wins && !best.best && boss && beatQuestSongOf(boss)) return {week,boss:boss.id};
+  }
+  return null;
+};
+// 押した開始ボタンの本来の処理が呼ぶ。案内を通った場合だけ、押した後・戦う直前にも記録を確かめる。
+const beatQuestPracticeTripMayStart = async (kind,no=0) => {
+  const p=BQ_PRACTICE.tripAction;
+  if(!p || p.kind!==kind || (kind==='lap' && p.no!==no))return {ok:true,action:null}; // 通常操作は以前どおり
+  if(p.checking || p.left || p.slot!==BEAT_QUEST_SLOT)return {ok:false,action:null,busy:p.checking};
+  p.checking=true;
+  let ok=false;
+  try {
+    const story=await beatQuestPracticeTripRaw(BEAT_QUEST_STORY_KEY).then(v=>v==null?null:beatQuestStoryNormalize(v)).catch(()=>null);
+    if(!story || !await beatQuestPracticeTripResume(story) || kind==='weekly'&&!await beatQuestPracticeTripWeeklyClear(p.week))return {ok:false,action:null};
+    const now=beatQuestPracticeTripPlan(BEAT_QUEST_STORE.get(),story,kind,true,no);
+    ok=!!now && !p.left && p.slot===BEAT_QUEST_SLOT && !beatQuestSlotStale() && BQ_PRACTICE.tripAction===p &&
+      (kind==='lap'?now.no===p.no:now.week===p.week&&now.boss===p.boss);
+    return {ok,action:ok?p:null};
+  } finally {if(!ok){p.checking=false;if(p.left&&BQ_PRACTICE.tripAction===p)BQ_PRACTICE.tripAction=null;}} // 拒否しても同じ画面のボタンは次も照合する
+};
+const beatQuestPracticeTripOutcome = (gate,ok) => {
+  const p=gate.action;
+  if(!p || BQ_PRACTICE.tripAction!==p)return;
+  p.checking=false;
+  if(ok){BQ_PRACTICE.tripAction=null;void beatQuestTutorialMark('did-'+p.kind);}
+  else if(p.left)BQ_PRACTICE.tripAction=null;
+};
+const beatQuestPracticeTripActionView = () => {
+  const p=BQ_PRACTICE.tripAction;if(!p)return;
+  const here=document.querySelector(p.kind==='lap'?'[data-beat-quest-lap="'+p.no+'"]':'[data-beat-quest-boss][data-bq-practice-week]');
+  // 同じ画面にいる間は拒否した案内の照合をそっと残す。一時的な再描画で消さない。
+  if(here){p.absent=0;return;}
+  if((p.absent=(p.absent||0)+1)>=3){p.left=true;if(!p.checking)BQ_PRACTICE.tripAction=null;}
+};
+const beatQuestPracticeTripStep = (f,step) => {
+  const q=x=>document.querySelector(x), tx=x=>q(x)?.textContent?.trim()||'';
+  const map='[data-beat-quest-map]', lap='[data-beat-quest-lap="'+f.p.no+'"]', weekly='[data-beat-quest-boss][data-bq-practice-week="'+f.p.week+'"][data-bq-practice-boss-id="'+f.p.boss+'"]';
+  if (f.kind==='lap') {
+    if (q(lap)) {
+      if (['open','spot','lap-open'].includes(f.stage)) f.stage='lap-foe';
+      if(f.stage==='lap-foe') {
+        const name=tx(lap+' .sc .nm b'); if(!name)return null;
+        return step('lap-foe',lap+' .sc .nm b',name+'と|もう一度戦えます。','lap-rewards',true);
+      }
+      if(f.stage==='lap-rewards') {
+        const reward=tx(lap+' .rt .dr .d'); if(!reward)return null;
+        return step('lap-rewards',lap+' .rt .dr',reward+'などが|手に入ります。','lap-start',true);
+      }
+      if(f.stage==='lap-start') return step('lap-start',lap+' [data-beat-quest-lap-go]:not(:disabled)','戦いたい時に|始めよう。','done');
+      return null;
+    }
+    if(f.stage==='open' && !q(map)) return step('lap-map','[data-rhythm-hub-story],[data-beat-quest-story-open]','クリアした話に|もう一度行こう。','spot');
+    if(f.stage==='open')f.stage='spot';
+    if(f.stage==='spot' || f.stage==='lap-open'){
+      if(!q(map))return null;
+      if(!q(map+'[data-beat-quest-map-chapter="'+f.p.ch+'"]')) return step('lap-chapter','[data-beat-quest-map-ch="'+f.p.ch+'"]','クリアした話の章を|選ぼう。','spot');
+      // 道の札を押すと周回の画面が開く。すでに選んだ話なら下のボタンで開く。
+      const spot='[data-beat-quest-story-ep="'+f.p.no+'"][data-open="1"][data-done="1"]';
+      if(q(spot+'[aria-pressed="true"]') && q('[data-beat-quest-lap-open]'))return step('lap-open','[data-beat-quest-lap-open]','クエストバトルを|開こう。','lap-foe');
+      f.stage='spot';return step('lap-spot',spot,'クリアした話を|選ぼう。','lap-foe');
+    }
+    return null;
+  }
+  if (q(weekly)) {
+    if(f.stage==='open'||f.stage==='weekly-open')f.stage='weekly-foe';
+    if(f.stage==='weekly-foe') {
+      const name=tx(weekly+' [data-bq-practice-boss-name]'), song=tx(weekly+' [data-bq-practice-boss-song]');
+      if(!name||!song)return null;
+      return step('weekly-foe',weekly+' .tag',name+'||曲：'+song,'weekly-rewards',true);
+    }
+    if(f.stage==='weekly-rewards') {
+      const day=tx(weekly+' [data-bq-practice-boss-day]'), reward=tx(weekly+' [data-beat-quest-boss-gain] small'); if(!day||!reward)return null;
+      return step('weekly-rewards',weekly+' [data-beat-quest-boss-what]',day+'||倒すと：'+reward,'weekly-rank',true);
+    }
+    if(f.stage==='weekly-party') return step('weekly-party','[data-beat-quest-party]','戦う隊を|確認しよう。','weekly-tech',true);
+    if(f.stage==='weekly-tech') return step('weekly-tech','[data-beat-quest-techs-open]','技もここで|確認できます。','weekly-start',true);
+    if(f.stage==='weekly-rank') return step('weekly-rank',weekly+' [data-bq-practice-boss-rank]','順位は|ダメージで競います。','weekly-party',true);
+    if(f.stage==='weekly-start') return step('weekly-start','[data-beat-quest-start]:not(:disabled)','準備ができたら|戦おう。','done');
+    return null;
+  }
+  if(f.stage==='open' && q(map)) return step('weekly-hub',map+' .mh-screen-head > button[aria-label]','入口に戻ろう。','weekly-open');
+  if(f.stage==='open'||f.stage==='weekly-open')return step('weekly-open','[data-rhythm-hub-quest],[data-rhythm-hub-boss]','今週のボスを|開こう。','weekly-foe');
+  return null;
+};
 const beatQuestPracticePage = () => document.querySelector('[data-rhythm-hub]') ? 'hub' : document.querySelector('[data-beat-quest-map]') ? 'map' : '';
 const BeatQuestPracticeCoach = () => {
   const [show,setShow] = React.useState(null), view = React.useRef(null);
@@ -754,8 +874,14 @@ const BeatQuestPracticeCoach = () => {
     let alive=true, story=null, lastS=null, lastGc=null, lastStory=null, plan=null, timer=0, prev='', ask=false;
     const readStory=()=>{ void beatQuestStoryLoad().then(v=>{ if(alive){story=v;tick();} }); };
     const cache = s => { const gc=BEAT_QUEST_GEAR_BAG.get(); if (s!==lastS || gc!==lastGc || story!==lastStory) {lastS=s;lastStory=story;lastGc=gc;plan=beatQuestPracticeGear(s,story);} return plan; };
-    let cacheState=null, cacheStory=null, choices={};
+    let cacheState=null, cacheStory=null, choices={}, tripClear=false, tripChecked=0, tripChecking=false, tripState=null, tripStory=null, tripWeek=null, tripWeekClear=false;
+    const checkTrip=(s)=>{
+      if (tripState!==s || tripStory!==story) {tripState=s;tripStory=story;tripClear=false;tripWeekClear=false;tripChecked=0;}
+      if(tripChecking || Date.now()-tripChecked<1000 || !story || s.battle || !s.storyOk) return;
+      tripChecking=true;const ss=s, ps=story, w=beatQuestWeekKey();void Promise.all([beatQuestPracticeTripResume(ps),beatQuestPracticeTripWeeklyClear(w)]).then(([ok,wOk])=>{if(alive && ss===tripState && ps===tripStory){tripClear=ok;tripWeek=w;tripWeekClear=wOk;tripChecked=Date.now();}}).finally(()=>{tripChecking=false;});
+    };
     const plans=(s,k)=>{if(s!==cacheState||story!==cacheStory){cacheState=s;cacheStory=story;choices={};} return choices[k] || (choices[k]=['weapon','upgrade'].includes(k)?beatQuestPracticeWorkshopPlans(s,story,k):beatQuestPracticeStatusPlans(s,story,k));};
+    const tripReady=k=>tripClear && (k!=='weekly'||tripWeek===beatQuestWeekKey()&&tripWeekClear);
     const pick=(s,k)=>{const options=plans(s,k), key=document.querySelector('[data-bq-status-member][aria-pressed="true"]')?.dataset.bqStatusMember;return options.find(x=>x.key===key)||options[0];};
     const hide=()=>{ if (prev){prev='';setShow(null);} BQ_PRACTICE.active=false; view.current=null; };
     const end=(done=false)=>{
@@ -763,14 +889,17 @@ const BeatQuestPracticeCoach = () => {
       BQ_PRACTICE.flow=null; BQ_PRACTICE.visited=true; hide();
     };
     const start=(kind,manual=true)=>{
-      const s=BEAT_QUEST_STORE.get(), page=beatQuestPracticePage(), p=kind==='gear' ? cache(s) : kind==='train' ? null : pick(s,kind);
-      if (!page || s.battle || !story || (kind==='train' ? !beatQuestPracticeTrain(s,story) : !p)) return false;
+      const s=BEAT_QUEST_STORE.get(), page=beatQuestPracticePage(), trip=beatQuestPracticeTripKind(kind), here=trip && (page==='map'||page==='hub');
+      const selected=kind==='lap'?Number(document.querySelector('[data-beat-quest-story-ep][data-done][aria-pressed="true"]')?.dataset.beatQuestStoryEp)||0:0;
+      const p=trip ? beatQuestPracticeTripPlan(s,story,kind,tripReady(kind) && tripState===s && tripStory===story,selected) : kind==='gear' ? cache(s) : kind==='train' ? null : pick(s,kind);
+      if (!page || (trip && !here) || s.battle || !story || (kind==='train' ? !beatQuestPracticeTrain(s,story) : !p)) return false;
       BQ_PRACTICE.flow={kind,stage:'open',origin:page,p:p?{...p}:null, manual};
       if (manual) void beatQuestTutorialMark('later-'+kind);
       tick(); return true;
     };
     const get=(s,f)=>{
       const q=x=>document.querySelector(x), val=x=>JSON.stringify(x), step=(stage,sel,text,move='',read=false)=>({stage,sel,text,move,read});
+      if (beatQuestPracticeTripKind(f.kind)) return beatQuestPracticeTripStep(f,step);
       if (f.kind==='weapon' || f.kind==='upgrade') return beatQuestPracticeWorkshopStep(s,f,step);
       if (f.kind==='share' || f.kind==='tech') return beatQuestPracticeStatusStep(s,f,step);
       if (f.kind==='gear') {
@@ -828,11 +957,13 @@ const BeatQuestPracticeCoach = () => {
     };
     const tick=()=>{
       if (!alive || ask) return;
+      beatQuestPracticeTripActionView();
       const g=beatQuestGuideCache,t=beatQuestTutorialCache,s=BEAT_QUEST_STORE.get();
       if (!g || !t || g.stop || !story) { if(g?.stop) BQ_PRACTICE.flow=null;hide();return; }
       // 練習中でない通常戦には案内を持ち込まない。演奏中も画面の要素を探さない。
       if (s.battle && !s.battle.run?.train) { if(BQ_PRACTICE.flow) end(); else hide(); return; }
       if (typeof BEAT_QUEST_TURN_LIVE!=='undefined' && BEAT_QUEST_TURN_LIVE.playing) {hide();return;}
+      checkTrip(s);
       const page=beatQuestPracticePage();
       if (page && BQ_PRACTICE.lastPage!==page) {BQ_PRACTICE.visited=false; BQ_PRACTICE.lastPage=page;}
       if (document.querySelector('[data-beat-quest-slots],[data-beat-quest-slot-stale],[data-beat-quest-howto],[data-rhythm-hub-intro],[data-beat-quest-train-intro],[data-bq-ch1-unlock],[data-beat-quest-opening],[data-beat-quest-starter],[data-beat-quest-look],[data-beat-quest-gift-wear-window]')) {hide();return;}
@@ -881,7 +1012,25 @@ const BeatQuestPracticeCoach = () => {
           }
         }
       }
+      // 昔から遊ぶ人には入口で押し付けない。その場所を実際に開いた時に1つだけ。
+      if (!f && !s.battle && tripClear && tripState===s && tripStory===story && story.cleared.includes(3)) {
+        const available=['lap','weekly'].filter(k=>!t.seen.includes('did-'+k)&&!t.seen.includes('later-'+k)&&beatQuestPracticeTripPlan(s,story,k,tripReady(k)));
+        const previous=BQ_PRACTICE.tripAvailable;
+        if(previous) for(const k of available) if(!previous.includes(k))(BQ_PRACTICE.tripFresh||(BQ_PRACTICE.tripFresh=new Set())).add(k);
+        BQ_PRACTICE.tripAvailable=available;
+        const n=Number(document.querySelector('[data-beat-quest-lap]')?.dataset.beatQuestLap)||0;
+        const dest=n?'lap':document.querySelector('[data-beat-quest-boss][data-bq-practice-week]')?'weekly':'';
+        const k=dest?available.includes(dest)&&dest:page==='hub'&&!BQ_PRACTICE.visited&&available.find(x=>BQ_PRACTICE.tripFresh?.has(x));
+        const p=k?beatQuestPracticeTripPlan(s,story,k,true,n):null;
+        if(p){BQ_PRACTICE.tripFresh?.delete(k);f=BQ_PRACTICE.flow={kind:k,stage:'open',origin:page||'hub',p,manual:false};}
+      }
       if (!f) {hide();return;}
+      if (beatQuestPracticeTripKind(f.kind)) {
+        if (document.querySelector('[data-beat-quest-cut],[data-beat-quest-cut-hold],[data-event-story],[data-beat-quest-resume]')) {end();return;}
+        if(!tripReady(f.kind) || tripState!==s || tripStory!==story){if(tripChecked && !tripChecking)end();else hide();return;}
+        const p=beatQuestPracticeTripPlan(s,story,f.kind,true,f.p.no||0);
+        if(!p || (f.kind==='weekly' && (p.week!==f.p.week || p.boss!==f.p.boss))){end();return;}
+      }
       if (f.kind==='gear' && f.stage==='open' && !f.manual && page && page!==f.origin) {end();return;}
       // 戻る・ほかの場所へ行く操作は常に自由。途中で離れたら「遊び方」に戻す。
       if (page && ((f.kind==='gear' && !['open','member','map-return'].includes(f.stage)) ||
@@ -890,10 +1039,16 @@ const BeatQuestPracticeCoach = () => {
       if (f.kind==='gear' && f.stage==='open' && !cache(s)) {end();return;}
       const step=get(s,f); if (!step) {hide();return;}
       // 地図は画面の内側でも、道自身の左右で切れる。ボタンの中心が本当に押せる位置まで、道だけを送る。
-      const pin=step.stage==='train-place' ? document.querySelector(step.sel) : null, road=pin?.closest('.road-view');
+      const pin=['train-place','lap-spot','lap-chapter'].includes(step.stage) ? document.querySelector(step.sel) : null, road=pin?.closest('.road-view,[data-beat-quest-map-chapters]');
       if (road) {
         const a=beatQuestCoachRectOf(pin), b=beatQuestCoachRectOf(road);
         if (a.left < b.left+2 || a.right > b.right-2) road.scrollLeft+=(a.left+a.width/2)-(b.left+b.width/2);
+        // 道の移動アニメが止まるまでは古い位置に枠を残さない。回転後も新しい中心が落ち着いてから光らせる。
+        if(step.stage==='lap-spot'||step.stage==='lap-chapter'){
+          const r=pin.getBoundingClientRect(), pos=[r.left,r.top,r.width,r.height].map(Math.round).join(',');
+          if(f.tripPin!==pos){f.tripPin=pos;f.tripPinStable=0;hide();return;}
+          if((f.tripPinStable=(f.tripPinStable||0)+1)<2){hide();return;}
+        }
       }
       let r=beatQuestTutorialTarget(step.sel,step.stage,!step.read,true);
       if (!r && !f.scroll?.includes(step.stage) && (f.manual || !['gear-open','train-open','train-place'].includes(step.stage))) {
@@ -907,7 +1062,11 @@ const BeatQuestPracticeCoach = () => {
       const move=()=>{
         if(BQ_PRACTICE.flow!==f) return;
         if(!f.manual){f.manual=true;void beatQuestTutorialMark('later-'+f.kind);}
-        if(step.move==='done') end(true);
+        if(step.move==='done') {
+          const trip=beatQuestPracticeTripKind(f.kind);
+          if(trip) BQ_PRACTICE.tripAction={kind:f.kind,...f.p,slot:BEAT_QUEST_SLOT};
+          end(!trip); // 開始の案内の済んだ印は、実際のボタンで記録を確かめた後だけ
+        }
         else if(step.move==='show-cost')f.showCost=true;
         else if(step.move==='more-skills')f.skillAt=(f.skillAt||0)+1;
         else if(step.move==='applied'){f.before=beatQuestPracticeNum(BEAT_QUEST_STORE.get(),f.p.key);if(/^arm\d/.test(f.p.slot))f.skills=beatQuestPracticeSkills(s,f.p.key);}
@@ -921,13 +1080,24 @@ const BeatQuestPracticeCoach = () => {
     };
     const click=e=>{
       const f=BQ_PRACTICE.flow;
+      // 案内途中でも本人が開始を押したら、実ボタンに渡す前に印を置く。古い週・途中記録なら2回目以降も同じ画面では止める。
+      const pending=BQ_PRACTICE.tripAction;
+      if(pending && e.target.closest?.('[data-mh-back],.mh-screen-head > button[aria-label]') && !e.target.closest?.('[data-rhythm-orientation-toggle]')) {
+        pending.left=true;if(!pending.checking)BQ_PRACTICE.tripAction=null;
+      }
+      if(f && beatQuestPracticeTripKind(f.kind) && e.target.closest?.(f.kind==='lap'?'[data-beat-quest-lap="'+f.p.no+'"] [data-beat-quest-lap-go]':'[data-beat-quest-start]')) {
+        BQ_PRACTICE.tripAction={kind:f.kind,...f.p,slot:BEAT_QUEST_SLOT};
+        const st=BEAT_QUEST_STORE.get(), now=beatQuestPracticeTripPlan(st,story,f.kind,tripReady(f.kind)&&tripState===st&&tripStory===story,f.p.no||0);
+        if(!now || f.kind==='weekly'&&(now.week!==f.p.week||now.boss!==f.p.boss)) {e.preventDefault();e.stopPropagation();}
+        end();return;
+      }
       if(f && ['share','tech'].includes(f.kind) && !e.target.closest?.('[data-beat-quest-guide],[data-rhythm-orientation-toggle]')){
         if(f.kind==='share' && e.target.closest?.('[data-beat-quest-share-up]') && f.stage==='amount') f.stage='spend';
         // 自分でほかの仲間・技を選んだ時や、途中で離れた時も普通の操作を止めない。
         const b=e.target.closest?.('button'), leave=b?.matches('[data-mh-back],.mh-screen-head > button[aria-label],.mh-msheet-ft button,[data-bq-status-member],[data-beat-quest-share-to],[data-beat-quest-tech-row],.who button,[data-beat-quest-tech-toggle]') || e.target.matches?.('[role="dialog"]');
         if(leave && !(view.current && !view.current.read && view.current.el.contains(e.target))){end();return;}
       }
-      if(f && (f.kind==='weapon'||f.kind==='upgrade') && !e.target.closest?.('[data-beat-quest-guide],[data-bq-practice-step],[data-rhythm-orientation-toggle]')){
+      if(f && (f.kind==='weapon'||f.kind==='upgrade'||beatQuestPracticeTripKind(f.kind)) && !e.target.closest?.('[data-beat-quest-guide],[data-bq-practice-step],[data-rhythm-orientation-toggle]')){
         const other=e.target.closest?.('button');
         if(other && !(view.current && !view.current.read && view.current.el.contains(e.target))){end();return;}
       }
@@ -954,7 +1124,7 @@ const BeatQuestPracticeCoach = () => {
 };
 
 const BEAT_QUEST_COACH_CSS = `
-@media (orientation:landscape){:is([data-bq-practice-step="share-confirm"],[data-bq-practice-step^="weapon-"],[data-bq-practice-step^="upgrade-"]) .mhbq-coach-arrow{display:none}}/* 横は窓の文に矢印が重なるので、光る枠だけ */
+@media (orientation:landscape){:is([data-bq-practice-step="share-confirm"],[data-bq-practice-step^="weapon-"],[data-bq-practice-step^="upgrade-"],[data-bq-practice-step^="lap-"],[data-bq-practice-step^="weekly-"]) .mhbq-coach-arrow{display:none}}/* 横は窓の文に矢印が重なるので、光る枠だけ */
 .mhbq-practice-later{align-self:flex-end;min-height:44px;min-width:54px;border:0;background:none;color:#ffe4a0;font:inherit;font-weight:800;text-decoration:underline;pointer-events:auto}.mhbq-coach-bubble.read:has(.mhbq-practice-later){flex-wrap:wrap}.mhbq-coach-bubble.read:has(.mhbq-practice-later)>b{flex:1 1 100%}
 .mhbq-coach-ring{position:fixed;border-radius:12px;border:3px solid #ffd23f;box-shadow:0 0 0 1.5px #3a1a0c}
 .mhbq-coach-ring::after{content:"";position:absolute;inset:-3px;border-radius:12px;box-shadow:0 0 0 3px #fff3b0,0 0 18px 6px #ffcf3a;animation:mhbqCoachPulse 1.2s ease-in-out infinite}
