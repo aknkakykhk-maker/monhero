@@ -1743,7 +1743,7 @@ const beatQuestAdventurePower = (lv, wpn, subs, exp = 0) => {
 };
 const beatQuestAdventureDefense = (foe) => {
   const soften = (n, knee, slope) => Math.min(n, knee) + Math.max(0, n - knee) * slope;
-  return { ...foe, tough: soften(foe.tough, 190, 0.22), pow: soften(foe.pow, 50, 0.08), wise: soften(foe.wise, 50, 0.08) };
+  return { ...foe, pow: soften(foe.pow, 50, 0.08), wise: soften(foe.wise, 50, 0.08) };
 };
 // 防ぐ番の補正(効き目 0〜1 → 0.3〜3.0)
 const beatQuestGuardMul = (eff) => BEAT_QUEST_FORMULA.guardLo + BEAT_QUEST_FORMULA.guardSpan * Math.max(0, Math.min(1, Number(eff) || 0));
@@ -1936,7 +1936,7 @@ const beatQuestTechSaveIds = (sp, lv, saved, extra, ids) => {
 const beatQuestPortMove = (name, power, target = 'one', mul = 1) => Object.freeze({ name, power, target, mul });
 const beatQuestPortFoe = (atk, road, ...skills) => Object.freeze({ atk, road, skills: Object.freeze(skills) });
 const BEAT_QUEST_PORT_FOES = Object.freeze({
-  11: beatQuestPortFoe(160, beatQuestPortMove('霧つぶて', 12),
+  11: beatQuestPortFoe(222, beatQuestPortMove('霧つぶて', 12),
     beatQuestPortMove('浮きはじき', 18), beatQuestPortMove('長ぐつ返し', 30, 'all'), beatQuestPortMove('水のゆりかご', 26)),
   12: beatQuestPortFoe(360, beatQuestPortMove('階段流し', 18, 'all'),
     beatQuestPortMove('翔べ泡沫の刃よ', 20, 'all'), beatQuestPortMove('祈れ潮路の環よ', 32, 'all'), beatQuestPortMove('海よ時を巻きもどせ', 26, 'all')),
@@ -1946,13 +1946,13 @@ const BEAT_QUEST_PORT_FOES = Object.freeze({
     beatQuestPortMove('根のはさみ', 13), beatQuestPortMove('しおり抜き', 22, 'all'), beatQuestPortMove('花びらの嵐', 34, 'all')),
   15: beatQuestPortFoe(470, beatQuestPortMove('貝の拍子木', 20, 'all'),
     beatQuestPortMove('傘の石突き', 28), beatQuestPortMove('網渡り', 30, 'all'), beatQuestPortMove('投網の輪舞', 26, 'all')),
-  16: beatQuestPortFoe(485, beatQuestPortMove('忍び足', 14),
+  16: beatQuestPortFoe(640, beatQuestPortMove('忍び足', 14),
     beatQuestPortMove('寝ぼけ投げ', 34), beatQuestPortMove('綱のうなり', 21, 'all'), beatQuestPortMove('寝返り大波', 26)),
-  17: beatQuestPortFoe(432, beatQuestPortMove('影踏み', 14),
+  17: beatQuestPortFoe(449, beatQuestPortMove('影踏み', 14),
     beatQuestPortMove('爪弾き', 18), beatQuestPortMove('水晶のアルペジオ', 42, 'all'), beatQuestPortMove('三弦の和音', 27, 'all')),
-  18: beatQuestPortFoe(490, beatQuestPortMove('魚群返し', 20, 'all'),
+  18: beatQuestPortFoe(603, beatQuestPortMove('魚群返し', 20, 'all'),
     beatQuestPortMove('三つ又突き', 28), beatQuestPortMove('逆風の門', 28, 'all'), beatQuestPortMove('沖つ波', 32, 'all')),
-  19: beatQuestPortFoe(465, beatQuestPortMove('針走り', 15),
+  19: beatQuestPortFoe(698, beatQuestPortMove('針走り', 15),
     beatQuestPortMove('黒弓の一閃', 30), beatQuestPortMove('仮面のカノン', 31, 'all'), beatQuestPortMove('影縫い', 26)),
   20: beatQuestPortFoe(615, beatQuestPortMove('泡の檻', 22, 'all'),
     beatQuestPortMove('ひれ返し', 11), beatQuestPortMove('深海のうた', 31, 'all'), beatQuestPortMove('天まで潮吹き', 29, 'all')),
@@ -2439,12 +2439,12 @@ const BEAT_QUEST_STORY_POWER = Object.freeze({
   6: Object.freeze({ roadHp: 1.09, roadAtk: 3.74, bossHp: 4600 / 3500, bossAtk: 1.52 }),
   7: Object.freeze({ roadHp: 1.19, roadAtk: 4.88, bossHp: 5250 / 4400, bossAtk: 1.48 }),
   8: Object.freeze({ roadHp: 1.13, roadAtk: 7.75, bossHp: 5900 / 4500, bossAtk: 2.34 }),
-  9: Object.freeze({ roadHp: 1.51, roadAtk: 5.0, bossHp: 6500 / 5000, bossAtk: 2.45 }),
-  10: Object.freeze({ roadHp: 1.19, roadAtk: 4.79, bossHp: 8400 / 4300, bossAtk: 2.5 }),
+  9: Object.freeze({ roadHp: 1.51, roadAtk: 5.0, bossHp: 6500 / 5000, bossAtk: 2.65 }),
+  10: Object.freeze({ roadHp: 1.19, roadAtk: 4.79, bossHp: 8400 / 4300, bossAtk: 2.5, bossDef: 478 }),
   // 港の主と道中は技ごとに対象と威力を決める。手数や初手で変えない。
   // 新たに抽選化した話の攻撃は仮値。支給品・防御60％で一撃に耐える範囲。丈夫さは移行前の素の値。道中の別技は元の威力。
   11: Object.freeze({ roadHp: 1.12, roadAtk: 5.5, roadSpeed: 68,
-    bossHp: 1, bossDef: 295, bossAtk: 2.9, bossSpeed: 87 }),
+    bossHp: 1, bossDef: 295, bossAtk: 2.9, bossSpeed: 100 }),
   12: Object.freeze({ roadHp: 1.26, roadAtk: 8, roadSpeed: 70,
     bossHp: 1, bossDef: 440, bossAtk: 5.17, bossSpeed: 87, trainHp: 5235, trainAtk: Object.freeze({ Ark: 2.862 }) }),
   // 一定型
@@ -2458,16 +2458,16 @@ const BEAT_QUEST_STORY_POWER = Object.freeze({
     bossHp: 1, bossDef: 780, bossAtk: 2.45, bossSpeed: 84, trainHp: 5640, trainAtk: Object.freeze({ Ark: 1.577, MelWhip: 3.4 }) }),
   // 開幕型
   16: Object.freeze({ roadHp: 1.15, roadAtk: 11, roadSpeed: 70,
-    bossHp: 1, bossDef: 610, bossAtk: 1.9, bossSpeed: 86, trainHp: 5775, trainAtk: Object.freeze({ Ark: 1.635, MelWhip: 3.526, Tiger: 1.022 }) }),
+    bossHp: 1, bossDef: 630, bossAtk: 1.9, bossSpeed: 86, trainHp: 5775, trainAtk: Object.freeze({ Ark: 1.635, MelWhip: 3.526, Tiger: 1.022 }) }),
   // 一定型
   17: Object.freeze({ roadHp: 1.12, roadAtk: 5.8, roadSpeed: 71,
     bossHp: 1, bossDef: 272, bossAtk: 3.85, bossSpeed: 73, trainHp: 5910, trainAtk: Object.freeze({ Ark: 1.647, MelWhip: 3.551, Tiger: 1.029 }) }),
   // 一定型
   18: Object.freeze({ roadHp: 1.15, roadAtk: 10.1, roadSpeed: 71,
-    bossHp: 1, bossDef: 252, bossAtk: 3.1, bossSpeed: 77, trainHp: 6045, trainAtk: Object.freeze({ Ark: 1.717, MelWhip: 3.703, Tiger: 1.073, Yaobikuni: 1.674 }) }),
+    bossHp: 1, bossDef: 417, bossAtk: 3.1, bossSpeed: 77, trainHp: 6045, trainAtk: Object.freeze({ Ark: 1.717, MelWhip: 3.703, Tiger: 1.073, Yaobikuni: 1.674 }) }),
   // 追い込み型
   19: Object.freeze({ roadHp: 1.08, roadAtk: 9.2, roadSpeed: 73,
-    bossHp: 1, bossDef: 190, bossAtk: 2.35, bossSpeed: 83, trainHp: 6180, trainAtk: Object.freeze({ Ark: 1.437, MelWhip: 3.098, Tiger: 0.898, Yaobikuni: 1.401 }) }),
+    bossHp: 1, bossDef: 270, bossAtk: 2.35, bossSpeed: 92, trainHp: 6180, trainAtk: Object.freeze({ Ark: 1.437, MelWhip: 3.098, Tiger: 0.898, Yaobikuni: 1.401 }) }),
   // 山場型
   20: Object.freeze({ roadHp: 1.14, roadAtk: 7.8, roadSecond: 9, roadSpeed: 70,
     bossHp: 1, bossDef: 120, bossAtk: 4.5, bossSpeed: 82, trainHp: 6315, trainAtk: Object.freeze({ Ark: 1.296, MelWhip: 2.796, Tiger: 0.81, Yaobikuni: 1.264 }) }),
@@ -2479,9 +2479,14 @@ const BEAT_QUEST_STORY_PAIR_POWER = Object.freeze({
   4: Object.freeze({ roadHp: 1.3, roadAtk: 3, bossHp: BEAT_QUEST_STORY_POWER[4].bossHp, bossAtk: 1.75 }),
 });
 const beatQuestStoryPowerOf = (run) => (run && !run.lap && !run.train && (run.story <= 10 || run.ch === 2) && Object.hasOwn(BEAT_QUEST_STORY_POWER, run.story) ? BEAT_QUEST_STORY_POWER[run.story] : null);
+// 第2話のボスの攻撃。第1話から第20話までの「敵の総合」の曲線に合わせた(社長 2026-12-31 r1226-562〜569)
+const BEAT_QUEST_STORY_SECOND_ATK = 1.42;
 const beatQuestStoryFightBegin = (st) => {
   const base = beatQuestStoryPowerOf(st.run);
-  if (!base || !st.armed) return beatQuestLessonBegin(st);
+  if (!base || !st.armed) {
+    const next = beatQuestLessonBegin(st), up = st.run && !st.run.lap && !st.run.train && st.run.story === 2 && next.foe.kind === 'boss' ? BEAT_QUEST_STORY_SECOND_ATK : 1;
+    return up === 1 ? next : { ...next, foe: { ...next.foe, atk: Math.round(next.foe.atk * up), pow: Math.round(next.foe.pow * up), wise: Math.round(next.foe.wise * up) } };
+  }
   const row = (st.members.length === 2 && BEAT_QUEST_STORY_PAIR_POWER[st.run.story]) || base;
   return beatQuestFoePower(st, row, st.run.ch === 2 || st.run.step === 1);
 };
@@ -2493,7 +2498,7 @@ const beatQuestFoePower = (st, row, road) => {
   // 港の手下は元から速い相手の個性を残す。速度は話ごとに固定。味方のLv・装備・成績では変えない。
   const speed = boss ? row.bossSpeed : row.roadSpeed && Math.max(f.speed, row.roadSpeed);
   // 物語の港だけ、主ごとの守りを反映。眠りや潮吹き中の隙はこの後に重なる。
-  if (boss && f.port && row.bossDef != null) next.foe.tough = next.foe.def = row.bossDef;
+  if (boss && row.bossDef != null) next.foe.tough = next.foe.def = row.bossDef;
   if (f.port && speed && speed !== f.speed) {
     next.foe.speed = speed;
     next.foe.port = { ...next.foe.port }; // 眠っている時の手番の控えも、初手から新しい順に揃える
