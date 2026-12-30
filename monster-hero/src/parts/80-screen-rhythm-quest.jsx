@@ -2353,8 +2353,10 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
   const nextClosed = beatQuestStoryNextClosed(ch.chapter);
   const epNo = cur && cur.ep ? cur.ep : 0; // 通し番号
   // 選んでいる場所の音(クリアした場所は戻った曲・まだの場所は環境音・39-beat-quest-story-sound.jsx)。進み具合を読み終わるまでは、前の場所のまま(初めてなら音の無い第1話)
-  const spotWon = !!(p && epNo && p.cleared.includes(epNo));
-  React.useLayoutEffect(() => { if (p) beatQuestSetMapSpot(epNo, spotWon); else if (!beatQuestMapSpot) beatQuestSetMapSpot(1, false); }, [!!p, epNo, spotWon]);
+  //   修行の場は、同じ土地の話(spot.after)と同じ音にする(2026-12-31 社長「クリアしてないのに修行を押すと変な音楽が流れる」: 土地が無い扱いになり、予備の地図の曲が鳴っていた)
+  const placeNo = epNo || (cur && cur.train && beatQuestTrainSpot(cur.train) || {}).after || 0;
+  const spotWon = !!(p && placeNo && p.cleared.includes(placeNo));
+  React.useLayoutEffect(() => { if (p) beatQuestSetMapSpot(placeNo, spotWon); else if (!beatQuestMapSpot) beatQuestSetMapSpot(1, false); }, [!!p, placeNo, spotWon]);
   const ep = epNo ? ch.episodes.find((e) => base + e.no === epNo) : null;
   const spot = cur && cur.train ? beatQuestTrainSpot(cur.train) : null;
   const trainLevels = spot ? beatQuestTrainLevels(p, spot) : [], trainTop = trainLevels.length ? trainLevels[trainLevels.length - 1] : 0;

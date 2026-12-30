@@ -80,7 +80,7 @@ const beatQuestStorySoundOn = (no, which, lines, ep, ch, cast) => {
     return { ...l, bgm, bq0Amb: amb, ...(cue.length ? { bq0Se: beatQuestCueList(beatQuestCueTimed(l, cue)) } : {}) };
   });
 };
-// 地図: 選んでいる場所(話)の音。クリアした場所は戻った曲、まだの場所は環境音。ほかの章・修行の場は、いつもの地図の曲
+// 地図: 選んでいる場所(話)の音。クリアした場所は戻った曲、まだの場所は環境音。修行の場は、同じ土地の話と同じ音。ほかの章は、いつもの地図の曲
 let beatQuestMapSpot = null; // { no, won }
 const beatQuestSetMapSpot = (no, won) => {
   const next = BEAT_QUEST_STORY_SOUND[no] ? { no, won: !!won } : null;
