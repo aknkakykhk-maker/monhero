@@ -2375,6 +2375,52 @@ const BeatQuestPortThreads = () => (
     </g>)}
   </g>
 );
+// 予告と同じ確定済みの技を読む。演出画面では次の手を先に見せない。
+const beatQuestPortPose = foe => {
+  const p = foe.port;
+  if (!p || foe.hp <= 0 || foe.kind !== 'boss') return null;
+  const i = beatQuestPortIndex(foe);
+  if (p.no === 14) return i === 2 ? ['storm', '嵐'] : i === 1 ? ['vine', 'しおり抜き'] : null;
+  if (p.no === 20) return p.rest ? ['rest', 'ひと休み'] : i === 2 ? ['spout', '潮吹き'] : ['air', '息 ' + (p.breath || 0)];
+  return null;
+};
+const BeatQuestPortSignal = ({ pose, air }) => {
+  const [kind, label] = pose;
+  return <>
+    <svg className="bqpt-signal" viewBox="0 0 1000 1000" aria-hidden="true">
+      {kind === 'storm' && <>
+        {[[174,472],[500,206],[818,469]].map(([x,y]) => <g key={x} transform={`translate(${x} ${y})`}>
+          <circle className="flare" r="133" fill="#ff002c99" stroke="#ff9685" strokeWidth="9" />
+          <circle r="47" fill="#ffecc1" />
+        </g>)}
+        <g className="petals">{Array.from({length:12}, (_, i) => <path key={i} transform={`rotate(${30*i} 500 500) translate(500 ${i%2 ? 42 : 111})`} d="M0 0Q33 -46 80 -12L64 1L86 15Q42 52 0 0" fill={i%2 ? '#ff4a74' : '#ffbdd8'} stroke="#ffe7de" strokeWidth="6" />)}</g>
+      </>}
+      {kind === 'spout' && <path className="flare" d="M230 407Q230 136 449 119Q690 89 723 380" fill="none" stroke="#beffff" strokeWidth="34" strokeLinecap="round" />}
+      {Array.from({length:3*air}, (_, i) => <circle key={i} className="foam" cx={90 + i*173%835} cy={882 + i%3*25} r={16 + i*11%24} fill="#56eaff88" stroke="#dcffff" strokeWidth="8" style={{animationDelay: -i*.31+'s'}} />)}
+    </svg>
+    <span className="bqpt-alert">{label}</span>
+  </>;
+};
+// 根元は花の下、先端は実際に強化を外す子の立ち位置。縦横と手番による並び替えに追従する。
+const BeatQuestPortVine = ({ target }) => {
+  const ref = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const svg = ref.current, field = svg.parentElement;
+    const draw = () => {
+      const root = field.querySelector('.bqfl.port14'), to = field.querySelector('.bqp-allies .p'+target);
+      if (!root || !to) return;
+      const r = root.getBoundingClientRect(), a = to.getBoundingClientRect(), b = svg.getBoundingClientRect();
+      const x = r.left + r.width*.32 - b.left, y = r.top + r.height*.54 - b.top;
+      const X = a.left + a.width*.65 - b.left, Y = a.top + a.height*.43 - b.top;
+      svg.querySelector('path').setAttribute('d',`M${x} ${y} C${x-43} ${y-40} ${X+56} ${Y+32} ${X} ${Y} q-10 -12 4 -15 q11 1 5 9`);
+    };
+    draw();
+    const watch = new ResizeObserver(draw);
+    watch.observe(field);
+    return () => watch.disconnect();
+  }, [target]);
+  return <svg ref={ref} className="bqpt-vine" aria-hidden="true"><path pathLength="1" fill="none" stroke="#63ffd9" strokeLinecap="round" strokeWidth="4" /></svg>;
+};
 const BeatQuestPortSign = ({ foe, lit }) => {
   const p = foe.port;
   if (p.no === 20 && p.untied && !p.rest) return null;
@@ -2410,6 +2456,24 @@ const beatQuestPortMemberMark = (b, i) => {
   return undefined;
 };
 const BEAT_QUEST_PORT_BATTLE_CSS = `
+.bqpt-pose{position:absolute;inset:0;transform-origin:50% 94%;transition:scale .32s,rotate .32s;scale:var(--swell,1)}
+.bqpt-signal,.bqpt-vine{position:absolute;inset:0;z-index:2;width:100%;height:100%;overflow:visible;pointer-events:none}
+.bqpt-alert{position:absolute;z-index:3;top:14%;right:85%;white-space:nowrap;border:2px solid #ffdf9c;border-radius:12px;padding:2px 7px;background:#56213e;color:#fff4c4;font:bold 13px/1.2 sans-serif;box-shadow:0 2px 4px #28103980;pointer-events:none}
+[data-pose=air] .bqpt-alert,[data-pose=rest] .bqpt-alert{background:#113155;border-color:#84ebff;color:white}
+[data-pose=spout] .bqpt-pose{rotate:8deg;animation:bqptTremble .12s alternate infinite}
+[data-pose=rest] .bqpt-pose{animation:bqptPant .84s ease-in-out alternate infinite}
+.bqpt-signal .petals{transform-origin:50% 50%;animation:bqptSpin 2.8s linear infinite}
+.bqpt-signal .foam{animation:bqptRise 1.7s ease-out infinite}
+.bqpt-signal .flare{animation:bqptGlow .55s ease-in-out infinite alternate}
+.bqpt-vine path{stroke-dasharray:1;animation:bqptReach .66s ease-out both;filter:drop-shadow(0 1px 2px #00295f)}
+@keyframes bqptReach{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes bqptTremble{from{translate:-1.6% 0}to{translate:1% -1%}}
+@keyframes bqptPant{from{scale:1.03 .86}to{scale:.98 .97}}
+@keyframes bqptSpin{to{transform:rotate(360deg)}}
+@keyframes bqptRise{0%{opacity:0}25%{opacity:1}100%{opacity:0;transform:translateY(-28%)}}
+@keyframes bqptGlow{from{opacity:.55}to{opacity:1;filter:drop-shadow(0 0 28px #fff)}}
+@media(prefers-reduced-motion:reduce){.bqpt-pose,.bqpt-signal *,.bqpt-vine path{animation:none!important;transition:none}}
+
 .bqpt-sign{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none}
 .bqpt-aim{transform-origin:0 0;animation:bqptAim 1.1s ease-in-out infinite alternate}
 @keyframes bqptAim{from{transform:scale(.88)}to{transform:scale(1.12)}}
@@ -2495,12 +2559,16 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide, onPred, onHurt
         <strong data-beat-quest-aim style={{ '--n': `${fp.lo < fp.v ? `${fp.lo}〜` : ''}${fp.v}`.length + 1 }}>−{fp.lo < fp.v ? `${fp.lo}〜${fp.v}` : fp.v}</strong>
         {brace ? <span className="guard" data-beat-quest-brace={braceOk ? 'ok' : ''} role="img" aria-label={braceOk ? '受け止められる' : '守りか弱体で受け止められる'}><i /><em>{braceOk ? '受け止められる' : '守りか弱体で受け止める'}</em></span> : null}
       </div> : null;
+  const bookmark = !b.over && beatQuestPortBoss(b)?.no === 14 && beatQuestPortIndex(b.foe) === 1;
+  const buff = bookmark && BEAT_QUEST_ARM_BUFFS.find(id => b.members.some(m => m.hp > 0 && beatQuestArmOn(m.ab, id)));
+  const vine = buff ? b.members.findIndex(m => m.hp > 0 && beatQuestArmOn(m.ab, buff)) : -1;
   const foeStage = beatQuestFoeStageOf(b.foe); // 山場の敵の見せ方(39-beat-quest-foe-look.jsx)。無い敵は今までの絵
   const stack = !foeTurn; // 味方の番は、左上の札の列の続きに置く
   return (
     <div className={`bqp-field${foeTurn ? ' foeturn' : ''}`} data-port-fin={beatQuestPortBoss(b)?.no === 20 && !b.foe.port.untied || undefined}>
       <div className="bqp-bg" aria-hidden="true"><i className="bqp-sky" /><i className="bqp-near" /></div>
       {foeStage ? <BeatQuestFoeStage foe={b.foe} stage={foeStage} turn={foeTurn} lit={beatQuestPortBoss(b)?.no === 17 && beatQuestPortMarks(b)} brace={brace} open={open} down={b.killed || hp <= 0} /> : <><i className="bqfl-sun" aria-hidden="true" /><div className="bqp-foe-art" style={beatQuestFootGap(BEAT_QUEST_FOOT_GAP.FOE, b.foe.look || b.foe.sp, 0.045)}><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art${b.killed || hp <= 0 ? ' down' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} />{b.killed || hp <= 0 || Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, b.foe.look || b.foe.sp) ? null : <BeatQuestFoeLight src={beatQuestMonImg(b.foe.look || b.foe.sp)} />}</div></>}
+      {vine >= 0 ? <BeatQuestPortVine target={vine === front ? 0 : rest.indexOf(vine)+1} /> : null}
       <div className="bqp-allies" aria-hidden="true">
         {b.members.map((m, i) => <div key={i} className={`f p${i === front ? 0 : rest.indexOf(i) + 1}${n === 1 ? ' solo' : ''}${m.hp <= 0 ? ' gone' : ''}${m.wield && m.sp !== 'Tiger' ? ' side' : ''}${fp && !b.over && m.hp > 0 && (fp.target === 'all' || fp.aim === i) ? ' aim' : ''}`} style={beatQuestFootGap(BEAT_QUEST_FOOT_GAP.MEM, m.wield && m.sp !== 'Tiger' ? '' : m.sp, 0)}><BeatQuestSceneArt m={held[i]} size={BEAT_QUEST_POLISH_ART} className={m.hp <= 0 ? 'down' : ''} /></div>)}
       </div>

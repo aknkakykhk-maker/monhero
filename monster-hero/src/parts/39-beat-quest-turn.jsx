@@ -1968,18 +1968,20 @@ const beatQuestPortPlans = (no) => no === 14 || no === 20;
 const beatQuestPortIndex = (f) => f.port.next ?? (f.port.acts % f.techs.length);
 const beatQuestPortPlan = (st, seed, used = null) => {
   const f = st.foe, p = f.port;
-  const twice = used != null && used === p.last;
+  const previous = p.last, twice = used != null && used === previous;
   p.last = used;
   let weights;
   if (p.no === 14) {
     const buff = st.members.some((m) => m.hp > 0 && BEAT_QUEST_ARM_BUFFS.some((id) => beatQuestArmOn(m.ab, id)));
     // 嵐は初手と連発を避ける。栞を抜き終えた後なら、解除後の状態を見る。
-    const storm = used === null || used === 2 ? 0 : (buff ? 12 : 48) * (2 * f.hp < f.hpMax ? 2 : 1);
+    const storm = used === null || used === 2 ? 0 : (buff ? 12 : 34) * (previous === 2 ? .5 : 1) * (2 * f.hp < f.hpMax ? 2 : 1);
     weights = [32, buff ? 96 : 20, storm];
+    // 嵐の後は直前の技もくじの種に含める。再開しても同じ履歴なら同じ選択になる。
+    if (used != null) seed ^= Math.imul(used + 1, 0x9e3779b1);
   } else {
     // 潮吹きの直後に息を空に戻す。以後は実際に技を使うたびに一つためる。
     p.breath = used === null || used === 2 ? 0 : (p.breath || 0) + 1;
-    const spout = [0, 0, 20, 40, 65, 100][p.breath];
+    const spout = [0, 0, 30, 50, 70, 100][p.breath];
     // 3体そろっていれば全体技を多めに。2連続の後は通常技の枠だけをもう一方へ渡す。
     const fin = twice ? (used === 0 ? 0 : 1) : st.members.every((m) => m.hp > 0) ? 0.3 : 0.65;
     weights = [(100 - spout) * fin, (100 - spout) * (1 - fin), spout];
