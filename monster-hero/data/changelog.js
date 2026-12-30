@@ -40,6 +40,13 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: '2026-12-30 09:08', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title: 'ビートクエストの物語で、ボスのライフを調整しました',
+    items: [
+      '第1章の後半ほどボスのライフが増え、最後の戦いは特に長くなります。ガッツをためるタイミングや、回復の技を使う順番を工夫してみてください。',
+    ],
+  },
+  {
     date: '2026-12-30 04:30', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title: '物語と修行の場でも、技を選んでオートで使えます',
     items: [
