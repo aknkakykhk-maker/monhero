@@ -87,6 +87,16 @@ ok('大剣はランク3・譜面は HELL 並みまで・防御ダウン中の役
     good &&= same(st.foe, start(Q.beatQuestRunPlan(args)[2]).foe);
     ok('第' + no + '話: 物語・周回の強さと4戦の引き継ぎ', good);
   }
+  // 物語で実際に山場に着いた時のライフ。第3・4話は2体用の補正も通す。
+  const storyLife = [800, 1450, 2000, 3500, 3900, 4600, 5250, 5900, 6500, 8400];
+  for (const [i, expected] of storyLife.entries()) {
+    const no = i + 1, size = no < 3 ? 1 : no < 5 ? 2 : 3;
+    const field = { members: party.members.slice(0, size) };
+    let b = Q.beatQuestRunStart({ party: field, boss: Q.beatQuestStoryBossOf(no), equip, tier: 2, seed: 123, progression: true, ch: 1 });
+    b = Q.beatQuestStoryFightBegin({ ...b, run: { ...b.run, story: no, ch: 1, firstClear: true } });
+    for (let n = 0; n < 2; n++) b = Q.beatQuestRunNext({ ...b, over: 'win' }, field, equip);
+    ok('第' + no + '話の山場に着いた時のライフ', b.foe.kind === 'boss' && b.foe.hpMax === expected && b.foe.hp === expected);
+  }
   const members = team(12, [{}]), ratio = (ch) => Q.beatQuestDanStory({ members, run: { train: 'spot', trainLv: 12, ch } }).ratio;
   ok('同じLv12でも第1章の修行の補正が第2章に掛からない', ratio(1) < ratio(2) && ratio(2) === Q.beatQuestForceSum(members) / Q.beatQuestForceNeed(12, members.length, Q.beatQuestForceGot(null, 12)));
 }
