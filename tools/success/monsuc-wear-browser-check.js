@@ -21,7 +21,7 @@ const WORN = { mua: 'mua_santa_2026', atsu: 'atsu_santa_2026', kiki: 'kiki_hallo
 // 出来事の途中の育成。芯の events.open が作るのと同じ形(pend)から、画面が出す view を作る
 const runOf = (aid, evId) => {
   const s = SUC.newRun({ id: `wear-${aid}`, species: 'Mocchi', aid, team: [], aidBondLv: 5, rankBeta3: true, assistFit: true, hpAssist3: true, uketsugu3: true });
-  const y = Number(evId.slice(-1)); s.turn = [0, 17, 29, 41][y] - (/oct/.test(evId) ? 2 : 0); /* 10月か12月 */ s.debutWon = true; if (s.astory) s.astory.ep = 1; s.ev = { v: EV.VERSION, rolled: {}, seen: [], seasons: {}, pend: { id: evId, slot: 'start', turn: s.turn } };
+  const y = Number(evId.slice(-1)) || 3; s.turn = [0, 17, 29, 41][y] - (/oct/.test(evId) ? 2 : /jan/.test(evId) ? -1 : 0); /* 10月か12月か1月 */ s.debutWon = true; if (s.astory) s.astory.ep = 1; s.ev = { v: EV.VERSION, rolled: {}, seen: [], seasons: {}, pend: { id: evId, slot: 'start', turn: s.turn } };
   const r = EV.open(s, 'start'); if (!r.out.ev || r.out.ev.id !== evId) throw new Error(`出来事を開けない ${evId}`);
   return { v: 1, id: s.id, s: r.state, wear: { aid, c: WORN[aid] || '' }, scn: 'hero', nick: 'もちまる', colors: [], from: { base: 'Mocchi' }, items: [], used: 0, phase: 'event', out: { ev: r.out.ev }, log: [], startAt: Date.now() };
 };
@@ -33,7 +33,7 @@ const SEED = ([run, worn]) => {
   if (!sessionStorage.getItem('w')) { set('mh_monsuc_run_v1', run); set('mh_assistant_costume_owned_v1', Object.values(worn)); set('mh_assistant_costume_worn_v1', worn); sessionStorage.setItem('w', '1'); }
   window.__mhSupabaseStubbed = true;
 };
-const CASES = [['mua', 'ev.season.oct1', 'halloween'], ['kiki', 'ev.season.poct2', 'halloween'], ['atsu', 'ev.season.oct1', 'normal'], ['mua', 'ev.season.xmas1', 'santa'], ['atsu', 'ev.season.xmas2', 'santa'], ['kiki', 'ev.season.pdec2', 'santa'], ['mua', 'ev.season.dec1', '']];
+const CASES = [['mua', 'ev.season.oct1', 'halloween'], ['kiki', 'ev.season.poct2', 'halloween'], ['atsu', 'ev.season.oct1', 'normal'], ['mua', 'ev.season.xmas1', 'santa'], ['atsu', 'ev.season.xmas2', 'santa'], ['kiki', 'ev.season.pdec2', 'santa'], ['mua', 'ev.season.dec1', ''], ['kiki', 'ev.season.jan1', 'newyear'], ['erubin', 'ev.season.jan2', 'newyear']];
 
 (async () => {
   const server = await serve(); const port = server.address().port; const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
@@ -50,30 +50,30 @@ const CASES = [['mua', 'ev.season.oct1', 'halloween'], ['kiki', 'ev.season.poct2
         const T = await page.evaluate((aids) => { // 絵の口を全部の表情で
           const EX = ['normal', 'happy', 'wink', 'surprise', 'troubled', 'angry', 'crying', 'excited', 'sleep']; const out = [];
           const outside = aids.map((a) => msxFace(a, 'happy')); // モンサクの外
-          for (const season of ['', 'halloween', 'santa']) { msxWearSet({ season }); for (const a of aids) for (const ex of EX) out.push({ season, a, ex, src: [msxFace(a, ex), msxBody(a, ex), typeof msxArcFullBody === 'function' ? msxArcFullBody(a, ex) : '', typeof mscFace === 'function' ? mscFace(a, ex) : ''].filter(Boolean) }); }
+          for (const season of ['', 'halloween', 'santa', 'newyear']) { msxWearSet({ season }); for (const a of aids) for (const ex of EX) out.push({ season, a, ex, src: [msxFace(a, ex), msxBody(a, ex), typeof msxArcFullBody === 'function' ? msxArcFullBody(a, ex) : '', typeof mscFace === 'function' ? mscFace(a, ex) : ''].filter(Boolean) }); }
           msxWearSet(null); return { out, outside, worn: JSON.parse(localStorage.getItem('mh_assistant_costume_worn_v1')) };
         }, AIDS);
-        const SEASON = /\/(?:stand-)?(halloween|santa|winter|twintail|card-master|sekiyuou|hosei|fullbody[^/]*\/[^/]*_(?:halloween|santa|winter))\b/; const has = { halloween: ['mua', 'kiki', 'momosuke'], santa: AIDS }; const bad = []; const miss = new Set();
+        const SEASON = /\/(?:stand-)?(halloween|santa|newyear|winter|twintail|card-master|sekiyuou|hosei|fullbody[^/]*\/[^/]*_(?:halloween|santa|winter))\b/; const has = { halloween: ['mua', 'kiki', 'momosuke'], santa: AIDS, newyear: AIDS }; const bad = []; const miss = new Set();
         for (const r of T.out) for (const u of r.src) { const m = SEASON.exec(u); const w = r.season && has[r.season].includes(r.a) ? r.season : ''; if (w ? !u.includes(w) : !!m) bad.push(`${r.season || 'いつも'} ${r.a} ${r.ex}: ${u}`); if (/^images\//.test(u) && !fs.existsSync(path.join(ROOT, 'monster-hero', u.split('?')[0]))) miss.add(u); }
-        check('絵の口: いつもはいつもの服・季節だけ季節の服(8人×9表情×3)', bad.length === 0, bad.slice(0, 6).join(' / ')); check('絵の口: 出す絵のファイルがある', miss.size === 0, [...miss].slice(0, 4).join(' / '));
+        check('絵の口: いつもはいつもの服・季節だけ季節の服(8人×9表情×4)', bad.length === 0, bad.slice(0, 6).join(' / ')); check('絵の口: 出す絵のファイルがある', miss.size === 0, [...miss].slice(0, 4).join(' / '));
         check('モンサクの外では、家の着替えのまま', T.outside[0].includes('santa') && T.outside[2].includes('halloween'), T.outside.slice(0, 3).join(' '));
       }
       await page.locator('[data-home-monhero-success]').dispatchEvent('click'); await page.waitForSelector('.msx[data-msx-view="home"]', { timeout: 30000 }); await page.waitForTimeout(300);
       await page.evaluate(() => { const b = [...document.querySelectorAll('.msx button')].find((x) => /続き/.test(x.innerText)); if (b) b.click(); }); await page.waitForSelector('.v-talk', { timeout: 10000 }); await page.waitForTimeout(300);
       const imgs = () => page.evaluate(() => ({ wear: (document.querySelector('[data-msx-ev-season]') || { dataset: {} }).dataset.msxEvWear || '', src: [...document.querySelectorAll('.msx img')].map((i) => i.getAttribute('src')).filter((u) => /images\/assistant\//.test(u || '')), broken: [...document.querySelectorAll('.msx img')].filter((i) => i.complete && !i.naturalWidth).length }));
-      const okOf = (r) => (want === '' ? !r.wear && r.src.every((u) => !/santa|halloween/.test(u)) : want === 'normal' ? r.wear === 'normal' && r.src.every((u) => !/santa|halloween/.test(u)) : r.wear.includes(want) && r.src.length > 0 && r.src.every((u) => u.includes(want)));
+      const okOf = (r) => (want === '' ? !r.wear && r.src.every((u) => !/santa|halloween|newyear/.test(u)) : want === 'normal' ? r.wear === 'normal' && r.src.every((u) => !/santa|halloween|newyear/.test(u)) : r.wear.includes(want) && r.src.length > 0 && r.src.every((u) => u.includes(want)));
       const talk = []; // 本文の前の会話(56-monsuc-seasontalk.jsx): 全部の行で同じ服
       for (let i = 0; i < 6 && await page.$('[data-msx-season-talk]'); i++) {
         const t = await page.evaluate(() => ({ t: document.querySelector('.v-talk').innerText, skip: !!document.querySelector('[data-msx-season-skip]'), over: [...document.querySelectorAll('.v-talk,.msx .v-ft button')].some((e) => { if (e.scrollWidth > e.clientWidth + 1) return true; if (!e.matches('button')) return e.scrollHeight > e.clientHeight + 1; const q = e.getBoundingClientRect(); const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()].some((r) => r.width > 0 && (r.top < q.top + 2 || r.bottom > q.bottom - 2 || r.left < q.left || r.right > q.right)); }) /* ボタンは、描いた字の枠がボタンの見た目の枠に収まるかで見る(木のボタンは縁が太く、縁の内側だけの高さと比べると、収まっていても超える) */, src: [...document.querySelectorAll('.v-scene img')].map((x) => x.getAttribute('src')).filter((u) => /images\/assistant\//.test(u || '')) }));
         talk.push(t); if (i === 0) await shot('t'); await page.evaluate(() => document.querySelector('[data-msx-season-next]').click()); await page.waitForTimeout(250);
       }
-      check(`${tag}: 本文の前の会話 ${want === '' ? 'なし' : want === 'normal' ? '1行' : '2〜4行'}`, want === '' ? talk.length === 0 : want === 'normal' ? talk.length === 1 : talk.length >= 2 && talk.length <= 4 && talk[0].skip, talk.map((x) => x.t.replace(/\s+/g, ' ')).join(' / '));
-      check(`${tag}: 会話の間も同じ服・字がはみ出さない`, talk.every((x) => !x.over && x.src.length === 1 && (want === 'normal' ? !/santa|halloween/.test(x.src[0]) : x.src[0].includes(want))), JSON.stringify(talk.map((x) => [x.over, x.src])));
+      check(`${tag}: 本文の前の会話 ${want === '' || want === 'newyear' ? 'なし' : want === 'normal' ? '1行' : '2〜4行'}`, want === '' || want === 'newyear' ? talk.length === 0 : want === 'normal' ? talk.length === 1 : talk.length >= 2 && talk.length <= 4 && talk[0].skip, talk.map((x) => x.t.replace(/\s+/g, ' ')).join(' / '));
+      check(`${tag}: 会話の間も同じ服・字がはみ出さない`, talk.every((x) => !x.over && x.src.length === 1 && (want === 'normal' ? !/santa|halloween|newyear/.test(x.src[0]) : x.src[0].includes(want))), JSON.stringify(talk.map((x) => [x.over, x.src])));
       const a = await imgs(); check(`${tag}: 出来事の服 ${want || '着替えない'}`, okOf(a) && a.broken === 0, JSON.stringify(a)); await shot('1');
       await page.evaluate(() => { const b = document.querySelector('.v-opts .v-opt:not([disabled])') || document.querySelector('.msx .v-ft button.go'); if (b) b.click(); }); await page.waitForTimeout(400);
       const b = await imgs(); check(`${tag}: 選んだあとも同じ服`, okOf(b), JSON.stringify(b)); await shot('2');
       for (let i = 0; i < 12 && !(await page.$('.v-scene.home')); i++) { await page.evaluate(() => { const x = [...document.querySelectorAll('.msx .v-ft button.go')].pop(); if (x) x.click(); }); await page.waitForTimeout(300); }
-      const c = await imgs(); check(`${tag}: 育成に戻るといつもの服`, c.src.length > 0 && c.src.every((u) => !/santa|halloween|winter/.test(u)), c.src.slice(0, 3).join(' ')); await shot('3');
+      const c = await imgs(); check(`${tag}: 育成に戻るといつもの服`, c.src.length > 0 && c.src.every((u) => !/santa|halloween|winter|newyear/.test(u)), c.src.slice(0, 3).join(' ')); await shot('3');
       const run = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_monsuc_run_v1'))); check(`${tag}: 前の版の記録 wear は残る`, !!run && !!run.wear && run.wear.c === (WORN_OF[aid] || ''), JSON.stringify(run && run.wear));
     } catch (e) { check(`${tag}: 最後まで進む`, false, String(e.message).slice(0, 200)); }
     check(`${tag}: ページのエラーが出ない`, errors.length === 0, errors.slice(0, 2).join(' / ')); await ctx.close();
