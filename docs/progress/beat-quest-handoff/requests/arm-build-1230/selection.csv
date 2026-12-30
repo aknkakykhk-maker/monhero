@@ -1,0 +1,13 @@
+隊員,枠,旧ID,前の技,今回のID,読み直した技
+Tiger,1,wa:oldweapon0123456789012345678901234567890,突き刺し,wa:oldweapon0123456789012345678901234567890,先陣突破
+Tiger,2,wa:pick1,炎撃,wa:oldweapon0123456789012345678901234567890:2,一番駆け
+Tiger,3,wa:pick2,疾風コンボ,wa:pick1,炎撃
+Tiger,4,sk-0386,かみつき,wa:pick2,かけぬけ斬り
+Mocchi,1,wa:pick3,桜もちの宴,wa:pick3,桜もちの宴
+Mocchi,2,wa:pick4,ペッタンつき,wa:pick4,ぺしゃんこプレス
+Mocchi,3,sk-0402,もんた,wa:pick4:2,しりもち落とし
+Mocchi,4,,,sk-0402,もんた
+Suezo,1,wa:pick5,巻きつく舌,wa:pick5,じっとり視線
+Suezo,2,wa:pick6,目覚めの歌,wa:pick6,いやしの鼻歌
+Suezo,3,wa:pick7,テレパシー,wa:pick7,ちくりと一言
+Suezo,4,sk-0461,ツバはき,sk-0461,ツバはき

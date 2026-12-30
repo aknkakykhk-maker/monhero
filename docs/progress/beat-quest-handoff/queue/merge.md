@@ -284,6 +284,7 @@
 | bq-ch1-life-190 | コーデックス・ビークエ担当 | codex-bq-ch1-life-20261230 | f4b8fe9c1124c4c4ab3abd7a4b2a9055fead2d5e | 2026-12-30 09:28 | 2026-12-30 09:45 | マージ済み | [#11305](https://github.com/aknkakykhk-maker/monhero/pull/11305) | 第1章だけ取り込み済み、公開の確認を進めています。 main 176f8fbe1fa3802a93e7c5beeb979541610e7f9c |
 | pokke-1230-insert-song | ぽっけ | chappy/xmas-special-ep11-insert-level-1230 | ab995b48818da93cff4308d3ee08038529455991 | 2026-12-30 10:50 | 2026-12-30 10:50 | 保留 | [#11308](https://github.com/aknkakykhk-maker/monhero/pull/11308) | 下書き。1曲目の繰り返しを保つため環境音指定のみ保留。窓口の点検待ち、マージ・公開不可。 |
 | monsuc-fuse-choice-1230-pokke | ♪ぽっけ♪ | chatgpt/monsuc-fuse-choice-1230 | 51f6884632990567ed35d18e546f6d4ae3d1792f | 2026-12-30 11:45 | 2026-12-30 12:14 | 保留 | [#11310](https://github.com/aknkakykhk-maker/monhero/pull/11310) | 標準の表示数を保ち、3〜6体／行へ変更可能。名前8文字は1行。窓口点検待ち・下書き、マージ公開禁止。 |
+| arm-build-1230 | コーデックス（武器） | codex-bq-arm-trial-1230 | 78aa177a84d099a4e9a5fcfd4839df3bf3b64dcd | 2026-12-30 18:51 | 2026-12-30 18:51 | 保留 | [#11315](https://github.com/aknkakykhk-maker/monhero/pull/11315) | [動画・旧保存・動きと検査](../requests/arm-build-1230/REPORT.md)　回復武器の総合力と第4話の成績50%で保留。マージは窓口 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
