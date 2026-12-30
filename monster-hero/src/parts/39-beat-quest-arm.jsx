@@ -175,7 +175,7 @@ const BEAT_QUEST_ARM_HELP_GROW = 0.5; // 助ける技には威力が無いので
 const BEAT_QUEST_ARM_BUFFS = Object.freeze(['atkUp', 'defUp', 'regen']);
 const BEAT_QUEST_ARM_WEAKS = Object.freeze(['defDown', 'atkDown', 'elWeak']);
 const BEAT_QUEST_ARM_RULE = Object.freeze({
-  gutsStart: 60, gutsRound: 25,
+  gutsStart: 60, gutsRound: 5,
   ownPower: 0.6, ownLift: 0.1, // 空いた枠を埋める自分の技: 威力に掛ける数と、小さい一撃を補う分の上限(前は 1 と 0.5。武器を持たない方が早かった・r1223-404)
   // 効果の大きさは成績で変わる(0 にはしない)。long … この成績から続く効果が1ラウンド長い
   grades: Object.freeze([Object.freeze([0.95, 1.25]), Object.freeze([0.8, 1]), Object.freeze([0.6, 0.8]), Object.freeze([0, 0.5])]), long: 0.95,
