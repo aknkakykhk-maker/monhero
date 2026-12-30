@@ -40,7 +40,21 @@ assert.equal(old.filter(l=>l.fxText?.startsWith('第0章')).length,0);
 for (const n of [2, 3, 10]) assert.ok(!check(`beatQuestLiveStoryOf("bq_ch1_ep${n}_prologue")`), `第${n}話の後には無い`);
 // 第1話: 1戦目までは短い・間の文とボスの前は始まりに入れない・回想では全部つながる
 const L = (w) => plain(check(`beatQuestStoryLines(1,"${w}")`)), mid = L('mid'), boss = L('boss');
-assert.ok(L('start').length <= 23, `1戦目までの行 ${L('start').length}`); assert.equal(mid.length, 12); // 1戦目と2戦目の間は12行(12/27 に21行から短くした・r1226-280)。相棒を選んだ後だけの1行(噴水のふち)は、ここでは出ない
+// r1226-499〜504: 合否を行数だけの上限で決めず、正本の話者・全文・句読点・順番を比較。
+const approved = read('docs/progress/beat-quest-story-2026-12-11/start-approved-1230.md');
+const names = { 小さいみゅあ:'bq0_young_mua',もちまる:'bq0_mochimaru',お父さん:'bq0_father',お母さん:'bq0_mother',近所の人:'bq0_neighbor',みゅあ:'mua',王様:'npc_king',タクト:'takt' };
+const wordsOf = (title) => approved.split('## '+title+'\n')[1].split('---')[0].split('\n')
+  .map(s=>s.trim()).filter(s=>s&&!s.startsWith('(')).map(s=>s.replace(/^★ /,'').replace(/^\(最初に小さく出す字\)/,''))
+  .map(s=>{const m=/^(小さいみゅあ|もちまる|お父さん|お母さん|近所の人|みゅあ|王様|タクト)「(.*)」$/.exec(s);return m?[names[m[1]],m[2]]:['',s];});
+const actualWords = (rs) => rs.flatMap(r=>[...(r.fxText?[['',r.fxText]]:[]),...(r.t?[[r.who,r.t]]:[])]);
+const opening0=plain(check('BEAT_QUEST_STORY_OPENING_CH0')), ep=plain(check('BEAT_QUEST_STORY_CH1.episodes[0]'));
+assert.deepEqual(actualWords(opening0),wordsOf('第0章　朝の鐘が鳴ったら'));
+assert.deepEqual(actualWords(ep.start.slice(0,ep.start.findIndex(r=>r.stand?.length===1&&r.stand[0]==='mon:Mocchi'))),wordsOf('第1話　旅立ちの朝'));
+assert.deepEqual(actualWords(ep.mid.filter(r=>!r.second)),wordsOf('1戦目の後'));
+assert.ok(!actualWords(opening0).some(([,t])=>/手紙|タクト|鼻歌|消えない形/.test(t)));
+const alternatives = [[1,'……草原、灰色になってる。'],[3,'旅のお方。とうとう、'],[9,'小さい頃は毎朝、']];
+for(const [n,prefix] of alternatives){const rs=plain(check('BEAT_QUEST_STORY_CH1.episodes['+(n-1)+']'));const line=Object.values(rs).filter(Array.isArray).flat().find(r=>r.t?.startsWith(prefix));assert.ok(line&&approved.includes('★「'+line.t+'」'),'第'+n+'話の承認台詞と一致');}
+assert.equal(L('start').length,26); assert.equal(mid.length,4); // 相棒未選択の比較用。選択後の中庭・2戦目の相手で分かれる行は上で全文を確認
  assert.equal(boss.length, 2); assert.ok(mid[0].bg && mid[0].bgm && boss[0].bg);
 assert.ok(!L('start').some(l=>[...mid,...boss].some(x=>x.t&&x.t===l.t))); const bare = (rows) => rows.map(({ bg, bgm, ...l }) => l); // 別に流す分の頭には背景と曲を足すので、その2つだけ外して、行と順番を全部比べる
 assert.deepEqual(bare(L('all')), bare([...L('start'), ...mid, ...boss, ...L('end')]));
@@ -50,7 +64,7 @@ vm.runInContext('var beatQuestArmGiftScript = (no, when, read) => (no === 3 || w
   assert.equal(at(a1, 'before'), a1.length - of(1, 'end').length - 1); assert.equal(a1.at(at(a1, 'before')).read, true); assert.equal(at(a3, 'after'), a3.length - of(3, 'end').length - 1); assert.ok(at(a3, 'before') < at(a3, 'after'));
   assert.equal(a3[at(a3, 'after')].bgm, of(3, 'end')[0].bgm, '終わりの曲は、大剣の場面の頭から'); for (const w of ['start', 'mid', 'boss', 'end']) for (const n of [1, 3]) assert.ok(!of(n, w).some((x) => x.gift)); }
 vm.runInContext('beatQuestArmGiftScript = undefined;', scope);
-assert.equal(plain(check('beatQuestLiveStoryOf("bq_ch1_ep1_mid").script')).length, 12);
+assert.equal(plain(check('beatQuestLiveStoryOf("bq_ch1_ep1_mid").script')).length, 4);
 assert.equal(plain(check('beatQuestLiveStoryOf("bq_ch1_ep2_plaza").script')).length, 5); assert.ok(!check('beatQuestLiveStoryOf("bq_ch1_ep3_plaza")'));
 assert.ok(!check('beatQuestLiveStoryOf("bq_ch2_ep1_prologue")'));
 assert.ok(!check('beatQuestStoryLines(1,"start").some(l=>l.fxText?.startsWith("第0章"))'),'回想と通常の話は第0章なし');

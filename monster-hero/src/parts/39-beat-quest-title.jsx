@@ -13,7 +13,7 @@ const BQ_TRIP_ART = Object.freeze({ fest: 'images/story-bg/bq_village_festival.w
 const BQ_TITLE_T = Object.freeze({ day: 0.75, team: Object.freeze([['mocchi', 0.95, 1.5], ['suezo', 1.15, 1.68], ['tiger', 1.35, 1.86]]), logo: 2.0, words: 2.5, end: 2.8 });
 // 旅の絵の時刻(秒)。音(audio/se-bq-trip.mp3・116BPM = 1拍 0.517秒)と同じ物差し。時刻を変えたら tools/audio/beat-quest-title-mix.js で音も作り直す
 const BQ_TRIP_T = Object.freeze({ beat: 0.517, bell: 1.55, fest: 3.1, hushDrum: 4.3, toBell: 5.45, hushBell: 5.65, toHill: 6.8, hushSong: 7.0, still: 8.4, team: 9.6, arm: Object.freeze([10.4, 10.65, 10.9]), wave: 11.6, words: 12.3, out: 14.1, end: 14.5 });
-const BQ_TRIP_LINE = '消えた歌を、取りもどせ';
+const BQ_TRIP_LINE = '消えた歌を、取り戻せ';
 const bqtClamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
 const bqtIn = (t, a, d) => bqtClamp((t - a) / d); // a 秒から d 秒かけて 0→1
 const bqtOut = (x) => 1 - (1 - x) ** 3, bqtSoft = (x) => x * x * (3 - 2 * x);

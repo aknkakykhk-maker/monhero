@@ -81,7 +81,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     // 旅の絵: 1回だけ。押すと次の場面へ進む・言葉が1つ出る・右上で全部飛ばせる
     check('① 「始める」で旅の絵へ', await waitFor(() => !!document.querySelector('[data-beat-quest-opening="trip"]'), 60) && await page.locator('[data-beat-quest-opening-skip]').count() === 1);
     for (let i = 0; i < 6; i++) { await page.evaluate(() => document.querySelector('[data-beat-quest-opening="trip"]')?.click()); await page.waitForTimeout(120); if (i === 2) await shot(page, 'trip'); }
-    check('① 旅の絵の終わりに「消えた歌を、取りもどせ」', await waitFor(() => /消えた歌を、取りもどせ/.test((document.querySelector('[data-beat-quest-trip-line]') || {}).textContent || ''), 40));
+    check('① 旅の絵の終わりに「消えた歌を、取り戻せ」', await waitFor(() => /消えた歌を、取り戻せ/.test((document.querySelector('[data-beat-quest-trip-line]') || {}).textContent || ''), 40));
     { const bad = await page.evaluate(() => { const el = document.querySelector('[data-beat-quest-trip-line]'), out = []; if (!el) return ['言葉が無い']; const an = el.getAnimations(), one = parseFloat(getComputedStyle(el).fontSize) * 1.9; an.forEach((a) => a.pause());
       for (const w of [390, 320]) for (const ms of [0, 200, 600, 1100]) { el.style.width = `${w}px`; el.style.right = 'auto'; an.forEach((a) => { a.currentTime = ms; }); const r = document.createRange(); r.selectNodeContents(el); const lines = new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size; if (lines !== 1 || el.offsetHeight > one || (w >= innerWidth && el.scrollWidth > w + 1)) out.push(`${w}幅 ${ms}ms ${lines}行 ${el.scrollWidth}`); } el.style.width = ''; el.style.right = ''; an.forEach((a) => a.play()); return out; });
       check('① その言葉は、出はじめから1行(r1226-266)', !bad.length, bad.join(' / ')); }
