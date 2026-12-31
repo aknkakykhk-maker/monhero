@@ -1,5 +1,5 @@
 # モンサクのクリスマス(2・3年目)の小物を描く。 python xm_props.py -- <名前> <出力フォルダ> [細かさ]
-#   sack-<a|b|c>-<shut|open> 贈り物の袋 / claw つかみ棒の胴 / arm つかみ棒のうで(左。右は鏡うつし) / pack-<gold|green|blue|violet> つかむ箱 / title-xm2 題字
+#   sack-<a|b|c>-<shut|open> 贈り物の袋 / claw つかみ棒の胴 / arm つかみ棒のうで(左。右は鏡うつし) / pack-<gold|green|blue|violet> つかむ箱 / stall 縦の画面で包みをのせる、雪の屋台の台 / rail つかみ棒が走る、しま模様の棒(左の端に金の玉) / title-xm2 題字
 #   題字の字体は環境変数 SEASON_FONT(Mochiy Pop One・SIL OFL 1.1)
 from hw import *
 import cv2; SRC_ = open(os.path.join(HERE, 'hw_props.py')).read(); FONT = os.environ.get('SEASON_FONT', '')
@@ -29,6 +29,28 @@ if q[0] == 'pack':
     c, r = {'red': ('#e0404a', '#fff0d0'), 'gold': ('#ffb83a', '#e0404a'), 'green': ('#35a368', '#ffe08a'), 'blue': ('#3f86e0', '#fff0d0'), 'violet': ('#8a5ad8', '#ffe08a')}[q[1]]; g = Mesh(); M = T(rz=.42); v, f = box(1.3, 1.3, 1.0, .05); g.add(v, f, c, M@T(0, 0, -.12)); v, f = box(1.42, 1.42, .28, .05); g.add(v, f, c, M@T(0, 0, .46))
     for a, b_, d, z in ((.26, 1.33, 1.02, -.12), (1.33, .26, 1.02, -.12), (.28, 1.45, .30, .46), (1.45, .28, .30, .46)): v, f = box(a, b_, d, .012); g.add(v, f, r, M@T(0, 0, z))
     bow(g, T(0, -.05, .66), .95, r); g.build('pk', material('paper', .3, coat=.6, noise=.03), True, split=.6); light(); PIC(440, 440, 2.36, 14, (0, 0, .16))
+if NAME == 'stall': # 雪をかぶった屋台の台: 天板・雪・しまの幕・板の前面・灯り
+    W = 6.6; D = .62; rng = np.random.default_rng(5); g = Mesh(); planks = 13; pw = W/planks
+    for i in range(planks): c = L3('#a8693a')*(.86+.28*rng.random()); v, f = box(pw*.97, .16, 1.9, .03); g.add(v, f, tuple(c), T(-W/2+pw*(i+.5), .02*rng.random(), -1.32))
+    for z, h, y in ((-.16, .22, -.10), (-2.16, .24, -.10)): v, f = box(W, .22, h, .05); g.add(v, f, '#7a4526', T(0, y, z))
+    v, f = box(W, .05, 2.2, .01); g.add(v, f, '#4a2814', T(0, .13, -1.3)) # すき間の奥
+    v, f = box(W, 2*D, .14, .04); g.add(v, f, '#b97a48', T(0, D-.12, -.03)); g.build('st', material('wood', .6, noise=.14, nscale=7, bump=.3), True, split=.6)
+    n = 420; X = np.linspace(-W/2-.1, W/2+.1, n); drop = .13+.05*np.sin(X*3.1+.6)+.05*np.sin(X*7.3+2)+.10*np.clip(np.sin(X*4.4+1.2), 0, 1)**3; lump = 1+.22*np.sin(X*2.3)+.14*np.sin(X*5.9+1); V = []; K = 0
+    for x, d, l in zip(X, drop, lump):
+        th = .10*l; ring = [(2*D-.10, .02), (2*D-.10, th), (D, th*1.1), (.05, th*1.05), (-.18, th*.85), (-.27, th*.3), (-.30, -.04), (-.29, -d*.7), (-.25, -d), (-.20, -d*.96), (-.18, -d*.5)]; K = len(ring); V += [(x, y, z+.04) for y, z in ring]
+    F = [(i*K+j, (i+1)*K+j, (i+1)*K+j+1, i*K+j+1) for i in range(n-1) for j in range(K-1)]; obj('snow', V, F, material('snow', .75, noise=.05, nscale=3, bump=.2, sss=.35), L3('#eef5ff'), True)
+    cl = Mesh(); m = 12; sw = W/m
+    for i in range(m): # 半円の幕(赤と白)
+        a = np.linspace(0, math.pi, 18); P = [(-sw/2, 0), (-sw/2, -.34)]+[(-sw/2*math.cos(t), -.34-.30*math.sin(t)) for t in a[1:-1]]+[(sw/2, -.34), (sw/2, 0)]; v, f = prism(P, .05, .015, 2); cl.add(v, f, '#d8323e' if i % 2 else '#fff3e2', T(-W/2+sw*(i+.5), -.27+.02*(i % 2), -.12, rx=math.pi/2))
+    cl.build('cl', material('cloth', .8, noise=.06, nscale=14, bump=.2, sss=.1), True, split=.7); b = Mesh()
+    for i in range(m+1): b.add(*ball(.075, 18, 12), ('#ffd24a', '#7fe0ff', '#ff8fb0', '#9dea7a')[i % 4], T(-W/2+sw*i, -.36, -.42))
+    b.build('bu', material('bulb', .15, coat=1, sss=.3), True); s = Mesh(); p = np.array([(.26*(1 if i % 2 == 0 else .48)*math.sin(i*math.pi/5), .26*(1 if i % 2 == 0 else .48)*math.cos(i*math.pi/5)) for i in range(10)][::-1])
+    for x in (-2.2, 0, 2.2): v, f = prism(smooth(p, 1).tolist(), .07, .02, 2); s.add(v, f, '#ffcf5c', T(x, -.13, -1.42, rx=math.pi/2))
+    s.build('sr', material('satin', .3, coat=.5), True, split=.6); light(); PIC(1320, 580, 6.6, 12, (0, 0, -.97))
+if NAME == 'rail': # しまの棒。左の端に金の玉。絵は横に長く、右は画面の外へ続く
+    W = 9.0; n = 900; k = 28; V = np.array([(-W/2+.34+W*i/(n-1), .13*math.cos(a-i*W/(n-1)*2.6*2*math.pi), .13*math.sin(a-i*W/(n-1)*2.6*2*math.pi)) for i in range(n) for a in np.linspace(0, 2*math.pi, k, endpoint=False)]); r = Mesh() # 点をらせんに並べて、しまの境目をなめらかにする
+    red, wht = [[(i*k+j, i*k+(j+1) % k, (i+1)*k+(j+1) % k, (i+1)*k+j) for i in range(n-1) for j in range(*o)] for o in ((0, k//2), (k//2, k))]
+    [r.add(V, fs, c) for fs, c in ((red, '#e0404a'), (wht, '#fff3e2'))]; r.build('rl', material('enamel', .2, coat=1), True); g = Mesh(); g.add(*ball(.21, 30, 20), '#ffcf5c', T(-W/2+.24, 0, 0)); v, f = tube([(-W/2+.40, 0, 0), (-W/2+.52, 0, 0)], .165, 24); g.add(v, f, '#ffcf5c'); g.build('gd', material('gold', .22, metal=.6, coat=.6), True, split=.7); light(); PIC(1500, 84, 9.0, 0, (0, 0, 0))
 if q[0] == 'title': # 雪をかぶった字
     exec(SRC_[SRC_.index('def closed('):SRC_.index('def bat(')]); L1, L2 = {'xm2': ('プレゼント', 'つかみどり')}[q[1]]; big = 1.12
     rim = plainm('rim', '#ffe6a8', .22, .25, .8); dk = plainm('dk', '#142a66', .4); lay = lambda sz, y, tag, cols: [(.105, .10, .0, dk, .05), (.052, .10, .14, rim, .035), (.017, .07, .27, lambda i, c=cols, n=tag: dripmat(f'{n}{i}', c[i % len(c)], '#f7fbff', y, sz), .03)]

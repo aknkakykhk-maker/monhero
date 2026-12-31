@@ -14,6 +14,8 @@ const MSX_XM2_ART = Object.freeze({
   'sack-b-open': 'images/success/season/xmas/sack-b-open.webp',
   'sack-c-shut': 'images/success/season/xmas/sack-c-shut.webp',
   'sack-c-open': 'images/success/season/xmas/sack-c-open.webp',
+  'stall': 'images/success/season/xmas/stall.webp',
+  'rail': 'images/success/season/xmas/rail.webp',
   'claw': 'images/success/season/xmas/claw.webp',
   'arm': 'images/success/season/xmas/arm.webp',
   'pack-gold': 'images/success/season/xmas/pack-gold.webp',
@@ -28,11 +30,23 @@ const MSX_XM2_PLAY = Object.freeze({ speed: Object.freeze([0.36, 0.47, 0.6]), pe
 const msxXm2Judge = (d) => (d <= MSX_XM2_PLAY.perfect ? 2 : d <= MSX_XM2_PLAY.good ? 1 : 0);
 // 狙う包みの順番。育成ごとに決まる(開き直しても同じ)。左から1つ目は、動かす間が無いので1回目には選ばない
 const msxXm2Order = (id) => { let h = 7; for (const ch of String(id || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const a = [0, 1, 2, 3]; for (let i = 3; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = (h >>> 8) % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } if (a[0] === 0) { a[0] = a[2]; a[2] = 0; } return a.slice(0, 3); };
+// 助手とモンスターの顔の前を、つかみ棒が通らない置き方(社長 r1226-733「顔をよけて進める」)。人物は遊んでいる間だけ動く(aid・mon の [横, 縦])
+//   縦: 包みを雪の屋台の台にのせ、助手とモンスターはその手前の下に立つ。つかみ棒は台の少し下までしか降りない / 横: つかみ棒は、モンスターの右の端より右だけを動く
 const msxXm2Layout = (W, H) => {
-  const L = msxSeaLayout(W, H, 0.55); if (L.land) { const s = Math.min(W * 0.1, H * 0.23); const x0 = W * 0.505; const gap = W * 0.099; return { ...L, word: { ...L.word, y: H * 0.36 }, big: { x: L.big.x, y: H - 10, s: Math.min(W * 0.3, H * 0.62) }, crane: { s, floor: H * 0.95, rail: H * 0.2, from: x0 - gap * 0.9, to: x0 + gap * 3.4, x: [0, 1, 2, 3].map((i) => x0 + gap * i), sack: { x: W * 0.92, s: H * 0.33 } } }; }
-  const s = Math.min(W * 0.185, H * 0.115); const x0 = W * 0.165; const gap = W * 0.172; return { ...L, big: { x: W / 2, y: H - (L.low ? 8 : 18), s: Math.min(W * 0.66, H * 0.33) }, crane: { s, floor: H * 0.955, rail: H * (L.low ? 0.2 : 0.17), from: W * 0.06, to: x0 + gap * 3.35, x: [0, 1, 2, 3].map((i) => x0 + gap * i), sack: { x: W * 0.885, s: W * 0.26 } } };
+  const L = msxSeaLayout(W, H, 0.55); const wide = 0.98; // つかみ棒の、開いた時の幅の半分(包みの幅に対して)
+  if (L.land) {
+    const s = Math.min(W * 0.082, H * 0.23); const from = W * 0.51; const x0 = W * 0.572; const gap = W * 0.084; const mx = Math.min(0, from - s * wide - W * 0.032 - (L.mon.x + L.mon.h / 2));
+    return { ...L, word: { ...L.word, y: H * 0.655 }, big: { x: L.big.x, y: H - 10, s: Math.min(W * 0.3, H * 0.62) }, crane: { s, k: 0.82, floor: H * 0.95, rail: H * 0.2, from, to: x0 + gap * 3.35, x: [0, 1, 2, 3].map((i) => x0 + gap * i), sack: { x: W * 0.933, s: Math.min(W * 0.13, H * 0.33) }, end: from - s * 0.95, aid: [mx * 0.5, 0], mon: [mx, 0] } };
+  }
+  const s = Math.min(W * 0.185, H * 0.115); const x0 = W * 0.165; const gap = W * 0.172; const floor = H * (L.low ? 0.56 : 0.53); const head = floor + s * 0.3;
+  return { ...L, big: { x: W / 2, y: H - (L.low ? 8 : 18), s: Math.min(W * 0.66, H * 0.33) }, crane: { s, k: 1, floor, rail: H * (L.low ? 0.2 : 0.17), from: W * 0.06, to: x0 + gap * 3.35, x: [0, 1, 2, 3].map((i) => x0 + gap * i), sack: { x: W * 0.885, s: W * 0.26 }, end: -W * 0.08, stall: W * 1.02, aid: [0, head - (L.aid.y - L.aid.h)], mon: [0, head + H * 0.075 - (L.mon.y - L.mon.h)] } };
 };
-function MsxXm2Stage({ P }) { const lit = P.opened && P.grade !== 'miss'; return <img className="sea-bg" src={msxXm2Src(`xm2-${P.L.land ? 'yoko' : 'tate'}-${lit ? 1 : 0}`)} alt="" draggable={false} data-msx-xm2-lit={lit ? 1 : 0}/>; }
+function MsxXm2Stage({ P }) {
+  const lit = P.opened && P.grade !== 'miss'; const C = P.L.crane; const on = P.phase === 'zoom' || P.phase === 'play'; const v = (q) => `${Math.round(q[0])}px ${Math.round(q[1])}px`; const h = (C.stall || 0) * 0.439;
+  return <><img className="sea-bg" src={msxXm2Src(`xm2-${P.L.land ? 'yoko' : 'tate'}-${lit ? 1 : 0}`)} alt="" draggable={false} data-msx-xm2-lit={lit ? 1 : 0}/>
+    {on ? <style>{`.msx-xm.xm2 .xm-aid{translate:${v(C.aid)}}.msx-xm.xm2 .xm-mon{translate:${v(C.mon)}}`}</style> : null}
+    {on && C.stall ? <img className="x2-stall" src={msxXm2Src('stall')} alt="" draggable={false} style={{ left: `${(P.L.W - C.stall) / 2}px`, top: `${C.floor - h * 0.13}px`, width: `${C.stall}px`, height: `${h}px` }}/> : null}</>;
+}
 // つかみ棒と包み。動きは、描き直さずに置き場所(transform)だけを1コマごとに書きかえる
 function MsxXm2Crane({ P }) {
   const { L, c, hits, hold, fx, calm } = P; const C = L.crane; const s = C.s; const A = MSX_XM2_PLAY; const root = useRef(null); const cable = useRef(null); const arms = useRef([]); const packs = useRef([]); const sack = useRef(null);
@@ -44,7 +58,7 @@ function MsxXm2Crane({ P }) {
     const f = (n) => {
       raf = requestAnimationFrame(f); const dt = Math.min(50, Math.max(0, n - last)); last = n; const p = now.current; const i = Math.min(2, p.hits.length); q.t += dt; let y = rest; let open = 24; let vx = 0;
       const go = (m) => { q.mode = m; q.t = 0; };
-      if (q.mode === 'move') { const v = A.speed[i] * L.W * Math.min(1, 0.35 + q.t / 260); vx = v * dt / 1000; q.x += vx; q.went += vx; q.motor += dt; if (q.motor > 190) { q.motor = 0; p.se('crane'); } if (q.x >= C.to) { q.x = C.to; drop(); } }
+      if (q.mode === 'move') { const v = A.speed[i] * C.k * L.W * Math.min(1, 0.35 + q.t / 260); vx = v * dt / 1000; q.x += vx; q.went += vx; q.motor += dt; if (q.motor > 190) { q.motor = 0; p.se('crane'); } if (q.x >= C.to) { q.x = C.to; drop(); } }
       else if (q.mode === 'down') { const k = Math.min(1, q.t / A.down); y = rest + (low - rest) * k * k; if (k >= 1) go('shut'); }
       else if (q.mode === 'shut') { y = low; open = 24 - (q.j ? 26 : 12) * Math.min(1, q.t / A.shut); if (q.t >= A.shut) { touch(); go('up'); } }
       else if (q.mode === 'up') { const k = Math.min(1, q.t / A.up); y = low + (rest - low) * (1 - (1 - k) * (1 - k)); open = q.j ? -2 : 12 + 12 * k; if (k >= 1) { q.x0 = q.x; go(q.j ? 'carry' : 'back'); } }
@@ -63,8 +77,8 @@ function MsxXm2Crane({ P }) {
   const can = P.phase === 'play' && hold === null && !busy && !P.wait && hits.length < 3;
   const down = (e) => { if (e.cancelable && e.type !== 'keydown') e.preventDefault(); const q = st.current; if (!can || q.mode !== 'idle') return; try { if (e.pointerId !== undefined) e.currentTarget.setPointerCapture(e.pointerId); } catch (_) { /* 使えない端末 */ } q.mode = 'move'; q.t = 0; q.motor = 190; };
   const up = () => { const q = st.current; if (q.mode !== 'move') return; if (q.went < A.tap * L.W) { q.mode = 'idle'; return; } drop(); };
-  const px = (v) => `${Math.round(v * 10) / 10}px`; const aim = order[round];
-  return <><div className="x2-rail" style={{ left: 0, right: 0, top: px(C.rail - 7) }}/><i ref={cable} className="x2-cable"/>
+  const px = (v) => `${Math.round(v * 10) / 10}px`; const aim = order[round]; const rh = Math.max(32, (L.W - C.end) / 17.5);
+  return <><img className="x2-rail" src={msxXm2Src('rail')} alt="" draggable={false} style={{ left: px(C.end), top: px(C.rail - rh / 2), height: px(rh) }}/><i ref={cable} className="x2-cable"/>
     <div className="x2-sack" style={{ left: px(C.sack.x - C.sack.s / 2), top: px(C.floor - C.sack.s * MSX_XM2_AR), width: px(C.sack.s), height: px(C.sack.s * MSX_XM2_AR) }}><i className="sd"/><img ref={sack} src={msxXm2Src(`sack-${c}-open`)} alt="" draggable={false}/></div>
     {A.pack.map((k, i) => <div key={k} ref={(el) => { packs.current[i] = el; }} className={`x2-pack${i === aim && hold === null ? ' aim' : ''}`} style={{ width: px(s), height: px(s), ...(st.current.gone[i] ? { opacity: 0 } : null), ...(st.current.got === i ? null : { transform: `translate3d(${px(C.x[i] - s / 2)},${px(C.floor - s)},0)` }) }}>{i === aim && can ? <i className="gl"/> : null}<img src={msxXm2Src(`pack-${k}`)} alt="" draggable={false}/></div>)}
     {can ? <img className="x2-star" src={msxXm2Src('goal-on')} alt="" draggable={false} style={{ left: px(C.x[aim]), top: px(C.floor - s * 1.42), width: px(s * 0.52) }}/> : null}
@@ -88,9 +102,10 @@ MSX_SEASON_DEFS.xm2 = {
   onOpen: ({ L, fx, grade, big, after }) => { const y = L.big.y - L.big.s * 0.8; const f = fx.current; f.paper(L.big.x, y, big ? 130 : grade === 'good' ? 70 : 26); f.spark(L.big.x, y, big ? 46 : 22, big ? '#ffd84a' : '#9fd0ff', big ? 520 : 340); if (big) after(420, () => fx.current && fx.current.paper(L.big.x, y, 60)); },
   Stage: MsxXm2Stage, Main: MsxXm2Main,
   css: `
-.msx-xm.xm2.p-play .xm-dim{opacity:.35}.msx-xm.xm2:is(.p-zoom,.p-play) .xm-cam{transform:none}
+.msx-xm.xm2.p-play .xm-dim{opacity:.16}.msx-xm.xm2 .xm-word{z-index:9}.msx-xm.xm2:is(.p-zoom,.p-play) .xm-cam{transform:none}
 .msx-xm.xm2 .x2-bag .in>img{object-fit:contain}.msx-xm.xm2 .x2-bag .sd{bottom:0;height:12%}.msx-xm.xm2 .x2-bag .li{bottom:74%;height:90%}.msx-xm.xm2 .x2-bag .hit{inset:-4% -4% -26%}
-.msx-xm.xm2 .x2-rail{position:absolute;z-index:4;height:14px;background:repeating-linear-gradient(115deg,#e0404a 0 14px,#fff6ea 14px 28px);box-shadow:0 0 0 2px #7a1a26,0 4px 0 #0a1440aa;pointer-events:none}
+.msx-xm.xm2 .x2-rail{position:absolute;z-index:4;width:auto;max-width:none;pointer-events:none;animation:x2Rail .4s cubic-bezier(.3,1.3,.5,1)}@keyframes x2Rail{from{transform:translateY(-120px)}}
+.msx-xm.xm2 .x2-stall{position:absolute;max-width:none;animation:x2Stall .55s cubic-bezier(.3,1.25,.45,1)}@keyframes x2Stall{from{transform:translateY(70%);opacity:0}}
 .msx-xm.xm2 .x2-cable{position:absolute;left:-2px;top:0;z-index:4;width:4px;height:1px;transform-origin:50% 0;background:#ffe6a8;pointer-events:none}
 .msx-xm.xm2 .x2-claw{position:absolute;left:0;top:0;z-index:6;transform-origin:50% -20%;pointer-events:none}.msx-xm.xm2 .x2-claw img{position:absolute;max-width:none}.msx-xm.xm2 .x2-claw .bd{inset:0;width:100%;height:100%}.msx-xm.xm2 .x2-claw span{position:absolute;width:0;height:0}.msx-xm.xm2 .x2-claw span img{transform-origin:82.6% 13.9%}.msx-xm.xm2 .x2-claw span:nth-child(2) img{transform-origin:82.6% 13.9%}
 .msx-xm.xm2 .x2-pack{position:absolute;left:0;top:0;z-index:5;transform-origin:50% 60%;pointer-events:none}.msx-xm.xm2 .x2-pack img{position:relative;display:block;width:100%;height:100%;object-fit:contain}.msx-xm.xm2 .x2-pack .gl{position:absolute;inset:-34%;border-radius:50%;background:radial-gradient(circle,#fff6c8 0,#ffd84abb 30%,#ffd84a00 68%);animation:xmPul .8s ease-in-out infinite alternate}
