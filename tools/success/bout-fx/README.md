@@ -14,3 +14,4 @@
 - `bout-se-mix.py` 動画のコマに、ゲームと同じ決まりで音を重ねる / `bout-se-pair.sh` 2つの技を左右に並べる
 - `bout-techs.js` 技ごとの「何が起きる技か」(もとの表は `docs/progress/monsuc-bout-20261222/TECHS.md`)
 - `bout-log.js` 見本の試合の記録(数字は作り物。ゲームの計算は使わない)
+- 描き直しの前後を見せる道具: `bout-shoot.js --old <前の技のファイル> --old-se <前の音の表>`(前の姿で撮る)→ `bout-pair-film.py`(前 → 後の動画・音つき)/ `bout-gap.js`(前後のコマの間隔。処理4倍遅く)/ `bout-zoom.py`(付け根と継ぎ目を5倍で見る)
