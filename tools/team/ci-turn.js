@@ -28,12 +28,12 @@ const BATCH_REF = /^claude\/(merge-batch|batch)-/; // 束の枝。広い検査�
 const costOf = ref => (BATCH_REF.test(ref || '') ? COST + 4 : COST);
 const WIDE_MARK = '<!-- 検査の台 10 -->'; // PR の本文に入れる印(tools/ci/shard-count.sh が読む)
 const WIDE_COST = 12;      // 広い検査10台+build+照合。18台のうち6台(ふつうの直し1本分)は残る
-const WIDE_MIN = 800;      // 小分けした後の、CI で選ばれた本数
+const WIDE_MIN = 600;      // 小分けした後の、CI で選ばれた本数
 const MIN = 60000;
 const HOLD = 5 * MIN;      // 許可してから検査が GitHub に現れるまで
 const DEAD = 12 * MIN;     // 知らせ(4分ごと)が途切れた並びは、いない物として飛ばす
 const KEEP = 90 * MIN;     // 途切れても、この間に打ち直せば元の順番に戻る
-const WIDE_WAIT = 20 * MIN;
+const WIDE_WAIT = 5 * MIN;
 const ALERT = 30 * MIN;
 const STALE = { pull_request: 170 * MIN, push: 60 * MIN, schedule: 240 * MIN, workflow_dispatch: 240 * MIN }; // これより長く「動いている」回は壊れているとみなして数えない
 const RANK = { 急ぎ: 0, まとめ: 1, ふつう: 2 };
@@ -133,7 +133,7 @@ function edit(x, change, note) {
   }
 }
 
-// 予約できたら10台かどうかを返す。20分で元の台数に戻し、順番と30分の上限は引き継ぐ。
+// 予約できたら10台かどうかを返す。5分で元の台数に戻し、順番と30分の上限は引き継ぐ。
 function wait(me, x = io()) {
   const start = x.now();
   let said = '', wrote = 0, bad = 0;
@@ -150,7 +150,7 @@ function wait(me, x = io()) {
           if (wide && now - start >= WIDE_WAIT) {
             wide = false;
             wrote = 0; // まだ進めなくても、後ろの人に新しい台数を知らせる
-            x.log('検査の順番: 20分たったので通常の台数に戻します');
+            x.log(`検査の順番: ${WIDE_WAIT / MIN}分たったので通常の台数に戻します`);
           }
           const live = running(runs, now, table['許可']);
           const d = decide(table, live, wide ? { ...me, cost: WIDE_COST } : me, now);
@@ -173,7 +173,7 @@ function wait(me, x = io()) {
     if (x.now() - start >= ALERT) throw new TurnStop(`検査の順番を30分待ちましたが空きません(${said || '様子が読めない'})。送っていません。\n→ node tools/ctx.js ci-turn で、動いている物が本当に動いているかを見て窓口へ知らせる。打ち直せば元の順番に戻ります`);
     // 先頭は30秒ごと。後ろの人は間隔を空け、GitHub への問い合わせを増やさない(1回に、動いている回の数+2回聞く)
     const next = (r && r.at > 0 ? 75000 : 30000) + Math.random() * 10000;
-    // 20分の境目に API が読めないときも、間隔を空けて取り直す。
+    // 5分の境目に API が読めないときも、間隔を空けて取り直す。
     const deadline = wide && x.now() < start + WIDE_WAIT ? WIDE_WAIT : ALERT;
     x.sleep(Math.max(0, Math.min(next, start + deadline - x.now())));
   }
