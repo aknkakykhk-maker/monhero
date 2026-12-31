@@ -29,14 +29,18 @@ const BEAT_QUEST_HOWTO = Object.freeze([
   ]],
   ['育てる', [
     { id: 'exp', name: '経験値と Lv', pic: 'exp', t: () => '叩いた分だけ、|経験値が入ります。||Lv が上がると、|能力が上がり、|「ステータス」で|アビリティを|選べる事もあります' },
-    { id: 'loot', name: '戦利品', pic: 'equipment', t: () => '勝つと、|戦利品を1つ|選べます。||「装備」で付けると|強くなります' },
     { id: 'force', name: '総合力', pic: 'party', t: () => 'Lv と装備で上がる|強さの数字です。||「推奨」より高いと、|譜面が|やさしくなります' },
-    { id: 'arm', name: '武器の技', pic: 'gear', t: () => `武器を付けると、|その武器の技を|使えます。||武器の枠は、|第${BEAT_QUEST_ARM_SLOT_AT.slice(1).join('・')}話で|1つずつ開きます` },
-    { id: 'rank', name: '装備ランク', pic: 'rank', t: () => '絵の右下の数字が|大きいほど、|強い装備です。||枠の色は|レア度です' },
     { id: 'techs', name: '技セット', pic: 'atk', t: () => '「ステータス」で、|戦いで使う技を|選べます。||強い技ほど、|譜面が難しく、|ガッツを多く|使います' },
-    { id: 'forge', name: '強化', pic: 'forge', t: () => `第${BEAT_QUEST_FARM_OPEN.plus}話のクリアで|開きます。|かけらを使って、|装備を強くします。||失敗すると、|かけらだけ|減ります` },
     { id: 'train', name: '修行の場', pic: 'exp', t: () => `場所と敵の Lv を|選んで、|ボスと戦います。||1日${BEAT_QUEST_TRAIN_DAILY_MAX}回まで。|その後は、|修行チケットで|挑めます` },
     { id: 'lap', name: 'クエストバトル', pic: 'party', t: () => 'クリアした話は、|何度でも戦えます。||たまった|共有経験値は、|「ステータス」で|好きなモンスターに|振れます' },
+  ]],
+  ['装備', [
+    { id: 'loot', name: '戦利品', pic: 'equipment', t: () => '勝つと、|戦利品を1つ|選べます。||「装備」で付けると|強くなります' },
+    { id: 'arm', name: '武器の技', pic: 'gear', t: () => `武器を付けると、|その武器の技を|使えます。||武器の枠は、|第${BEAT_QUEST_ARM_SLOT_AT.slice(1).join('・')}話で|1つずつ開きます` },
+    { id: 'rank', name: '装備ランク', pic: 'rank', t: () => '絵の右下の数字が|大きいほど、|強い装備です。||枠の色は|レア度です' },
+    { id: 'forge', name: '強化', pic: 'forge', t: () => `第${BEAT_QUEST_FARM_OPEN.plus}話のクリアで|開きます。|かけらを使って、|装備を強くします。||失敗すると、|かけらだけ|減ります` },
+    { id: 'insc', name: '刻印', pic: 'insc', t: () => `武器に付く、|特別な効果です。|◆の数で|分かります。||レア度が高いほど、|付きやすく|なります。||第${BEAT_QUEST_FARM_OPEN.insc}話のクリアで、|別の武器へ|移せます` },
+    { id: 'mine', name: '名前と染色', pic: 'mine', t: () => '「持ち物」で|武器を選ぶと、|名前と色を|変えられます。||本体と飾りを、|別々に染められます。||変えた武器には、|「銘」の印が|付きます' },
   ]],
 ]);
 const BEAT_QUEST_HOWTO_ART = Object.freeze({
@@ -60,6 +64,7 @@ const BeatQuestHowtoPic = ({ x }) => {
     : x.pic === 'order' ? <div className="row">{face('Tiger')}<i>▶</i>{face('Mocchi')}<i>▶</i>{face('Suezo')}</div>
     : x.pic === 'hate' ? <div className="row">{face('Tiger', 72)}<BeatQuestFlames n={3} size={36} /></div>
     : x.pic === 'exp' ? <div className="row">{face('Mocchi', 72)}<b className="lv">Lv ▲</b></div>
+    : x.pic === 'insc' || x.pic === 'mine' ? <BeatQuestArmSample kind={x.pic} />
     : x.pic === 'rank' ? <div className="row rk">{['Ⅰ', 'Ⅱ', 'Ⅲ'].map((r, i) => <span key={r}><img src={BEAT_QUEST_HOWTO_ART.gear} alt="" draggable={false} style={{ width: 44 + i * 10 }} /><b>{r}</b></span>)}</div> : null;
   return <div className="pic" aria-hidden="true">{inside}</div>;
 };
@@ -108,7 +113,7 @@ const BEAT_QUEST_HOWTO_OPEN_CSS = `
 const BEAT_QUEST_HOWTO_CSS = `
 .bqhow{display:grid;grid-template-rows:auto auto 1fr;gap:8px;height:min(500px,calc(100cqh - 148px));min-height:0;color:var(--bqs-ink)}
 .bqhow button{min-width:0;min-height:44px;padding:0 2px;border:1px solid transparent;border-radius:0;border-image:var(--bqs-wood) 24 fill/9px stretch;color:#fff1d0;font-size:13px;font-weight:900;line-height:1.2;white-space:nowrap}
-.bqhow .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.bqhow .tabs button{font-size:16px}
+.bqhow .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.bqhow .tabs button{font-size:min(16px,4.1vmin);padding-inline:2px}
 .bqhow .names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-content:start}.bqhow .names button{min-height:44px}.bqhow .names:has([data-beat-quest-howto-item="weekly"]){grid-template-columns:repeat(4,minmax(0,1fr))}.bqhow .names:has([data-beat-quest-howto-item="weekly"]) button{font-size:clamp(10px,3vw,12px)}
 .bqhow .tabs button[aria-selected="true"],.bqhow .names button[aria-pressed="true"]{border-image:var(--bqs-green) 32 fill/12px stretch;color:#ffe25c}
 .bqhow .page{display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:0;overflow-y:auto}

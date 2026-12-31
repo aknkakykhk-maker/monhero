@@ -67,6 +67,12 @@ const BEAT_QUEST_ARM_DYE = (() => {
   };
 })();
 
+// 「遊び方」の見本: 刻印の数 / 元の色 → 染めた色
+const BeatQuestArmSample = ({ kind }) => {
+  const [, set] = React.useState(0); React.useEffect(() => BEAT_QUEST_ARM_DYE.subscribe(() => set((n) => n + 1)), []);
+  const w = { form: 'sword', rarity: 'R', tier: 3 }, pic = (x, mark) => <span style={{ position: 'relative', display: 'inline-block', width: 68, height: 68 }}><img src={bqgWeaponArt(x)} alt="" draggable={false} style={{ width: 68, height: 68, objectFit: 'contain' }} />{mark}</span>;
+  return <div className="row"><ViewCss>{BQAD_MARK_CSS}</ViewCss>{kind === 'insc' ? pic(w, <i className="dia num" style={{ right: -8, top: 0, fontSize: 14, lineHeight: '20px' }}>◆2</i>) : <>{pic(w)}<i>▶</i>{pic({ ...w, dye: ['sky', 'pink'] }, <i className="mei" style={{ left: 0, top: 0 }}>銘</i>)}</>}</div>;
+};
 // ── 保存 ── 名前か色を付けた武器には鍵もかける(まとめて分解で失くさないように)
 const beatQuestArmSetLook = (uid, patch) => BEAT_QUEST_STORE.update((s) => {
   if (!s.armOk || !s.arms.items.some((w) => w.uid === uid)) return null;
