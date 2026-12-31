@@ -50,4 +50,7 @@ async function openQuest(browser, { slot = 2 } = {}) {
   return { page, errors };
 }
 
-module.exports = { openQuest };
+// 入れてあるブラウザをそのまま使う(版の違う物を取りに行かない)
+const installed = '/opt/pw-browsers/chromium';
+const chrome = process.env.CHROMIUM_PATH || (fs.existsSync(installed) ? installed : undefined);
+module.exports = { openQuest, chrome };

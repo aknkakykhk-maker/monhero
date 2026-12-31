@@ -4,7 +4,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
-const { openQuest } = require('./beat-quest-port-browser');
+const { openQuest, chrome } = require('./beat-quest-port-browser');
 const { Q, begin, advance, range, chapter, suggested } = require('./beat-quest-port-run');
 
 async function inspect({ no, mode, spotId, lv, size }) {
@@ -120,7 +120,7 @@ function cases() {
   return rows;
 }
 async function verify() {
-  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-gpu', '--disable-webgl'] });
+  const browser = await chromium.launch({ headless: true, executablePath: chrome, args: ['--no-sandbox', '--disable-gpu', '--disable-webgl'] });
   const counts = { story: 0, lap: 0, train: 0 };
   try {
     const { page, errors } = await openQuest(browser);

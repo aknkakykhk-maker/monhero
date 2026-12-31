@@ -8,7 +8,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { chromium } = require('playwright');
-const { openQuest } = require('./beat-quest-port-browser');
+const { openQuest, chrome } = require('./beat-quest-port-browser');
 
 async function setup(no) {
   await document.fonts.ready;
@@ -155,7 +155,7 @@ async function main() {
   const out = process.argv[2];
   if (!out) throw Error('空の出力先を指定してください');
   fs.mkdirSync(out, { recursive: true });
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--enable-unsafe-swiftshader'] });
+  const browser = await chromium.launch({ executablePath: chrome, args: ['--enable-unsafe-swiftshader'] });
   try {
     const { page, errors } = await openQuest(browser);
     await page.setViewportSize({ width: 390, height: 664 });
