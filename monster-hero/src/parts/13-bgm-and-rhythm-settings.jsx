@@ -252,6 +252,7 @@ const BGM_TRACK_BY_ID = Object.fromEntries(BGM_TRACKS.map(track => [track.id, tr
 [
   { id:'monsuc_xmas', name:'モンヒロサクセス 雪の夜', creator:'オリジナル', src:'audio/bgm-monsuc-xmas.mp3', gain:1, loop:true },
   { id:'monsuc_hanami', name:'モンヒロサクセス 花の下の散歩', creator:'オリジナル', src:'audio/bgm-monsuc-hanami.mp3', gain:1, loop:true },
+  { id:'monsuc_natsu', name:'モンヒロサクセス 夜店の道', creator:'オリジナル', src:'audio/bgm-monsuc-natsu.mp3', gain:1, loop:true },
   { id:'monsuc_halloween', name:'モンヒロサクセス かぼちゃ畑の夜', creator:'オリジナル', src:'audio/bgm-monsuc-halloween.mp3', gain:1, loop:true },
 ].forEach(track => { BGM_TRACK_BY_ID[track.id] = track; });
 // 曲を選ぶ一覧(BGMアレンジ・自動戦闘のBGM・MFバトルカードの対戦BGMとその「おまかせ」)に出すかどうか(2026-11-26 ミハリの指摘・PR #7771)。

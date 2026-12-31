@@ -25,6 +25,7 @@
     // 作り込んだ季節の行事(2026-12-31・56-monsuc-season-xmas.jsx)。曲は自作の合成(tools/success/season-props/sound.py)で、鳴らす口にだけ足してある
     { id: 'playXmas', name: '遊ぶ: 雪の夜のプレゼント', bgm: 'monsuc_xmas', mean: null },
     { id: 'playHanami', name: '花見', bgm: 'monsuc_hanami', mean: null },
+    { id: 'playNatsu', name: '夏祭り', bgm: 'monsuc_natsu', mean: null },
     { id: 'playHalloween', name: '遊ぶ: ハロウィン', bgm: 'monsuc_halloween', mean: null },
     { id: 'hospital', name: '通院', bgm: 'original_profile', mean: null },
     // 育成の外の画面(モンヒロサクセスを開いたときのメニュー・ボックス・ランキング・図鑑・始めるまでの準備)。2026-11-14 社長の「モンサク メインBGM」

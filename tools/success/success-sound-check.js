@@ -35,7 +35,7 @@ const REQUIRED = ['main', 'training', 'rest', 'play', 'hospital', 'menu', 'cupPr
   'qStage', 'qCharge', 'qStrike', 'qLeap', 'qSlam', 'qShine', 'qLearn', 'qMiss', 'awakeShow', 'awQi', 'awFlash', 'awKira', 'kiShow', 'kiNext',
   // 2026-11-14 博士の大きな賭けの演出(窓口経由の社長の依頼「大成功の専用の効果音と演出」)
   'issaIn', 'issaDrum', 'issaZap', 'issaPuff', 'issaWin', 'issaWin2', 'issaLose',
-  'playXmas', 'playHalloween', 'playHanami']; // 2026-12-31 作り込んだ季節の行事の曲(12月・10月)。窓口 OK。曲だけで、効果音の意味(mean)は持たない
+  'playXmas', 'playHalloween', 'playHanami', 'playNatsu']; // 2026-12-31 作り込んだ季節の行事の曲(12月・10月)。窓口 OK。曲だけで、効果音の意味(mean)は持たない
 const trackIds = new Set([...bgmSrc.matchAll(/\{\s*id:'([a-z0-9_]+)'/g)].map((m) => m[1]));
 const fgStart = audioSrc.indexOf('const fgSe = {');
 const fgEnd = audioSrc.indexOf('const se = Object.fromEntries', fgStart);

@@ -39,6 +39,15 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2027-01-01 04:39', type:'update', group:'success', status:'new', releaseFlag:'monsucSeason', helpId:'success-dex',
+    title:'モンヒロサクセスに「金魚すくい」を追加',
+    image:'images/success/season/news-natsu1.webp?v=dbda562cb5fe',
+    items:[
+      'モンヒロサクセスの1年目の夏祭りが、指で遊べる「金魚すくい」になりました。8月になると始まり、ターンは使いません。夏祭りが出るかどうかは、育成ごとに変わります。',
+      'ポイを水の中でそっと動かし、金魚の下で指をはなすとすくえます。ポイは3枚で、速く動かすと紙がやぶれ、金魚も逃げます。黒い金魚は2点、金色の金魚は3点です。',
+      '記念の品は「はねる金魚」です。その育成の間、トレーニングで失敗する確率が3%下がります。',
+      '次に始める育成からです。途中の育成は、始めた時の行事のまま続きます。',
+    ] },
   { date:'2027-01-01 03:55', type:'update', group:'success', status:'new', releaseFlag:'monsucSeason', helpId:'success-dex',
     title:'モンヒロサクセスに「夜桜ちょうちん」を追加',
     image:'images/success/season/news-hana3.webp?v=ab496dcfbb51',

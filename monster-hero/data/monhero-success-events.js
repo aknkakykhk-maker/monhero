@@ -77,10 +77,10 @@
   //   mem … 記念の品(育成が終わるまで効く・MEMENTO)。できばえを渡さない呼び方(おまかせ育成・試算)は good
   //   版 … 1 = 12月(1年目) / 2 = 10月(1年目) / 3 = 10月(2年目) / 4 = 10月(3年目) / 5 = 12月(2年目) / 6 = 12月(3年目) / 7 = 4月(1年目)
   //   free … 月の初めに起き、ターンを使わない行事(1月・4月・8月)。伸びは miss ≒ 0.5倍・good ≒ 0.7倍・great ≒ 1.1倍
-  const SEA_V = 9;
+  const SEA_V = 10;
   const GRADES = Object.freeze(['miss', 'good', 'great']);
-  // 記念の品の効き目は、行事の月ごとに1種類(great … トレーニングの大成功の確率 / tech … 修行で技を覚える確率 / guts … 大会の試合を始める時のガッツ)。その育成の間だけ
-  const MEMENTO = Object.freeze({ xmas1: Object.freeze({ name: '雪のオーナメント', great: 0.03 }), hw1: Object.freeze({ name: 'かぼちゃの小さなランタン', tech: 0.04 }), hw2: Object.freeze({ name: 'おばけの人形', tech: 0.03 }), hw3: Object.freeze({ name: '金の包みのあめ', tech: 0.03 }), xmas2: Object.freeze({ name: '雪のもみの木', great: 0.02 }), xmas3: Object.freeze({ name: '贈り物のそり', great: 0.02 }), hana1: Object.freeze({ name: '一輪の桜', guts: 2 }), hana2: Object.freeze({ name: '花見だんごの飾り', guts: 2 }), hana3: Object.freeze({ name: '夜桜の木', guts: 2 }) });
+  // 記念の品の効き目は、行事の月ごとに1種類(great … トレーニングの大成功の確率 / tech … 修行で技を覚える確率 / guts … 大会の試合を始める時のガッツ / safe … トレーニングの失敗の確率を下げる)。その育成の間だけ
+  const MEMENTO = Object.freeze({ xmas1: Object.freeze({ name: '雪のオーナメント', great: 0.03 }), hw1: Object.freeze({ name: 'かぼちゃの小さなランタン', tech: 0.04 }), hw2: Object.freeze({ name: 'おばけの人形', tech: 0.03 }), hw3: Object.freeze({ name: '金の包みのあめ', tech: 0.03 }), xmas2: Object.freeze({ name: '雪のもみの木', great: 0.02 }), xmas3: Object.freeze({ name: '贈り物のそり', great: 0.02 }), hana1: Object.freeze({ name: '一輪の桜', guts: 2 }), hana2: Object.freeze({ name: '花見だんごの飾り', guts: 2 }), hana3: Object.freeze({ name: '夜桜の木', guts: 2 }), natsu1: Object.freeze({ name: 'はねる金魚', safe: 0.03 }) });
   const SHOW = Object.freeze({
     'ev.season.pdec1': Object.freeze({ since: 1, show: 'xmas', year: 1, lines: 'ev.season.pdec1.x', mem: 'xmas1', size: Object.freeze({ miss: 1.1, good: 1.4, great: 2.2 }),
       st: Object.freeze({ a: Object.freeze(['pow', 'tough']), b: Object.freeze(['hit', 'eva']), c: Object.freeze(['life', 'wise']) }) }),
@@ -93,6 +93,8 @@
     'ev.season.apr2': Object.freeze({ since: 8, show: 'hn2', year: 2, free: true, lines: 'ev.season.apr2.x', mem: 'hana2', size: Object.freeze({ miss: 0.85, good: 1.2, great: 1.9 }),
       st: Object.freeze({ a: Object.freeze(['pow', 'tough']), b: Object.freeze(['hit', 'eva']), c: Object.freeze(['life', 'wise']) }) }),
     'ev.season.apr3': Object.freeze({ since: 9, show: 'hn3', year: 3, free: true, lines: 'ev.season.apr3.x', mem: 'hana3', size: Object.freeze({ miss: 1.05, good: 1.5, great: 2.35 }),
+      st: Object.freeze({ a: Object.freeze(['pow', 'tough']), b: Object.freeze(['hit', 'eva']), c: Object.freeze(['life', 'wise']) }) }),
+    'ev.season.aug1': Object.freeze({ since: 10, show: 'nt1', year: 1, free: true, lines: 'ev.season.aug1.x', mem: 'natsu1', size: Object.freeze({ miss: 0.62, good: 0.88, great: 1.36 }),
       st: Object.freeze({ a: Object.freeze(['pow', 'tough']), b: Object.freeze(['hit', 'eva']), c: Object.freeze(['life', 'wise']) }) }),
     'ev.season.poct1': Object.freeze({ since: 2, show: 'hw1', year: 1, lines: 'ev.season.poct1.x', mem: 'hw1', size: Object.freeze({ miss: 1.1, good: 1.4, great: 2.2 }),
       st: Object.freeze({ a: Object.freeze(['pow', 'tough']), b: Object.freeze(['hit', 'eva']), c: Object.freeze(['life', 'wise']) }) }),
@@ -555,7 +557,7 @@
         case 'scold': return has(s, 'futekusare') ? EFFECT.scold : 0;
         case 'iki': return Array.isArray(ev.buff) && ev.buff.some(b => b.k === 'iki' && b.with === a) ? EFFECT.iki : 0;
         case 'boost': return ev.boost && Number.isFinite(Number(ev.boost[a])) ? Number(ev.boost[a]) : 0;
-        case 'fail': return ev.fav && ev.fav === a ? EFFECT.fav : 0;
+        case 'fail': return (ev.fav && ev.fav === a ? EFFECT.fav : 0) - memSum(ev, 'safe');
         case 'inj': return ev.flags && ev.flags.injRisk === s.turn ? EFFECT.inj : 1;
         case 'guts': return (ev.flags && ev.flags.guts === s.turn ? EFFECT.guts : 0) + memSum(ev, 'guts');
         case 'issa': return (has(s, 'yaruki') ? EFFECT.issaUp : 0) + (has(s, 'futekusare') ? EFFECT.issaDown : 0);

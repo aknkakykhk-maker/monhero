@@ -18,7 +18,7 @@ const msxSeasonRunFix = (run, E) => {
 };
 const msxSeaPlayFile = (f) => { if (typeof SuccessSound !== 'undefined' && SuccessSound.seFile) SuccessSound.seFile(f, { now: true }); };
 // 記念の品の効き目の言い方(芯の表 MEMENTO。1つの品に1種類)
-const msxMemoFx = (M) => (!M ? '' : M.guts ? `大会の始めのガッツ +${M.guts}` : M.tech ? `修行で技を覚える確率 +${Math.round(M.tech * 100)}%` : `大成功の確率 +${Math.round((M.great || 0) * 100)}%`);
+const msxMemoFx = (M) => (!M ? '' : M.guts ? `大会の始めのガッツ +${M.guts}` : M.tech ? `修行で技を覚える確率 +${Math.round(M.tech * 100)}%` : M.safe ? `トレーニングの失敗 −${Math.round(M.safe * 100)}%` : `大成功の確率 +${Math.round((M.great || 0) * 100)}%`);
 // 遊びの途中の控え。置き場所は途中の育成の記録の中だけ(mh_monsuc_run_v1 の out.sea)。結果が決まると消える
 //   { v:1, id:行事, c:選んだ物, hits:[1回ごとの判定] } / 2年目の10月 { k:向き, g:[[隠れる場所, 見つけたか]], left:残りms } / 3年目の10月 { t:進んだms, n:点, x:[落ちる所], e:'0未・1受けた・2落ちた' }
 const msxSeaPlayOf = (run, view) => { const o = run && run.out; const q = o && !o.picked ? o.sea : null; if (!q || typeof q !== 'object' || q.v !== 1 || !view || q.id !== view.id || !['a', 'b', 'c'].includes(q.c)) return null; return { ...q, hits: Array.isArray(q.hits) ? q.hits.filter((x) => x === 0 || x === 1 || x === 2).slice(0, 3) : [] }; };
@@ -45,7 +45,7 @@ function MsxSeaPanel({ L, s, picked, stats, row, calm, keep, toy, mem, onNext })
   return <div className="xm-panel" style={{ left: L.panel.left, right: L.panel.right, bottom: L.panel.bottom }}>
     {stats.map((x, i) => { const up = gained[x] || 0; const now = s.stats[x]; const was = picked ? picked.before[x] : now; return <div key={x} className={`xm-row${row > i ? ' on' : ''}`}><img src={toy(x)} alt="" draggable={false}/><span className="nm">{MSX_STAT_NAME[x]}</span><MsxXmNum from={was} to={now} on={row > i} calm={calm}/><em>+{up}</em><i className="tr"><u style={{ transform: `scaleX(${(row > i ? now : was) / Math.max(1, (s.cap && s.cap[x]) || 999)})` }}/></i></div>; })}
     <div className={`xm-chips${row > 2 ? ' on' : ''}`}>{chips.map((x) => { const d = Math.round(x.to) - Math.round(x.from); return <span key={x.k}><span className="e" data-ki={msxKiOf(x.e)}>{msxKiOf(x.e) ? null : x.e}</span>{x.name}<b className={(x.good === undefined ? d > 0 : x.good) ? 'u' : 'd'}>{d > 0 ? `+${d}` : `−${Math.abs(d)}`}</b></span>; })}</div>
-    {M && look ? <div className={`xm-mem${keep ? ' on' : ''}`} data-msx-season-mem={mem}><img src={look.art} alt="" draggable={false}/><span><small>記念の品</small><b>{M.name}</b><u>{msxMemoFx(M)}・{M.tech ? '育成中だけ' : '育成が終わるまで'}</u></span></div> : null}
+    {M && look ? <div className={`xm-mem${keep ? ' on' : ''}`} data-msx-season-mem={mem}><img src={look.art} alt="" draggable={false}/><span><small>記念の品</small><b>{M.name}</b><u>{msxMemoFx(M)}・{M.tech || M.safe ? '育成中だけ' : '育成が終わるまで'}</u></span></div> : null}
     <div className="v-ft"><button type="button" className="go" onClick={(e) => { e.stopPropagation(); onNext(); }} data-msx-season-next>次へ ▶</button></div>
   </div>;
 }
