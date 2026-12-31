@@ -26,3 +26,9 @@
 | 林 (c3_grove) | ![林・縦](c3_grove-tate.jpg) | ![林・横](c3_grove-yoko.jpg) |
 | 丘 (c3_hill) | ![丘・縦](c3_hill-tate.jpg) | ![丘・横](c3_hill-yoko.jpg) |
 | 波止場 (c3_quay) | ![波止場・縦](c3_quay-tate.jpg) | ![波止場・横](c3_quay-yoko.jpg) |
+
+## 4　ふだんの話の小物
+
+左から花、スマートフォン、葉っぱの傘、湯気の立つカップ、足あとの付いた手紙。各512×512の透過PNGです。
+
+![小物5点](props.png)
