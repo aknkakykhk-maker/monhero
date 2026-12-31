@@ -49,8 +49,10 @@ const BEAT_QUEST_RESUME = (() => {
 const beatQuestResumeDue = (b) => { const run = b && b.run; return !!(run && run.story && run.firstClear === true && !run.replayPlan); };
 const beatQuestResumeWait = (run) => !!(Array.isArray(run.drop) && run.drop.length && !run.dropTaken);
 const beatQuestResumeSame = (rec, run) => !!(rec && rec.at !== 'pick' && rec.no === run.story && rec.seed === run.seed);
+// 記録が、もう先の話に進んでいるか。よその窓で先へ進んだ時
+const beatQuestResumePast = (rec, run) => !!(rec && rec.at !== 'pick' && rec.no > run.story);
 // この戦いの戦利品は、記録の上でもう決まっているか
-const beatQuestResumeChosen = (rec, b) => beatQuestResumeDue(b) && beatQuestResumeSame(rec, b.run) && (rec.step > b.run.step || (rec.step === b.run.step && (!rec.drop || rec.at === 'done'))); // done の drop は、次の戦い(話の終わり)の候補
+const beatQuestResumeChosen = (rec, b) => beatQuestResumeDue(b) && (beatQuestResumePast(rec, b.run) || beatQuestResumeSame(rec, b.run) && (rec.step > b.run.step || (rec.step === b.run.step && (!rec.drop || rec.at === 'done')))); // done の drop は、次の戦い(話の終わり)の候補
 // 勝った戦いから、覚える記録を作る。覚えない所では null
 const beatQuestResumeMake = (b, party) => {
   const run = b && b.run; if (!run || !run.story || run.firstClear !== true || run.replayPlan || run.nextPhase || run.ended || b.over !== 'win' || run.settled !== run.step) return null;
@@ -61,6 +63,7 @@ const beatQuestResumeMake = (b, party) => {
 const beatQuestResumeNext = (b, party, rec) => {
   if (!beatQuestResumeDue(b)) return undefined;
   const run = b.run, same = beatQuestResumeSame(rec, run);
+  if (beatQuestResumePast(rec, run)) return undefined;
   if (run.ended) {
     const wait = beatQuestResumeWait(run), step = run.step - (wait ? 1 : 0); if (same && rec.step >= step && rec.at === 'done') return undefined;
     return beatQuestResumeNormalize({ v: 1, at: 'done', no: run.story, seed: run.seed, step, ...(wait ? { tier: b.tier, exp: Math.round(run.exp) || 0, dealt: Math.round(run.bossDealt) || 0, drop: run.drop, armorOffers: run.armorOffers } : {}) });
