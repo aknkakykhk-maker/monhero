@@ -17,6 +17,7 @@ function MsxTechTaught({ list, by, from, on, onPick }) {
 }
 
 const MSX_TEACH_ART = Object.freeze({ post: 'images/success/teach/post.webp', scroll: 'images/success/teach/scroll.webp' });
+const MSX_TEACH_SE = Object.freeze({ scroll: 'audio/se-x-festival-scroll.mp3', learn: 'audio/se-x-festival-learn.mp3' }); // 巻物が開く・覚えた!(2026-12-31 社長の OK・r1226-729)
 const MSX_TEACH_AT = ['meet', 'show', 'name', 'try', 'got'];
 function MsxTeachShow({ run, m, o, onDone }) {
   const s = run.s, SUC = msxSuc && msxSuc.SUC, id = o.taught, b = msxTeacherOf(s.techBy, s.techFrom, id) || { sp: m.species, nm: m.name, cl: m.colors };
@@ -35,7 +36,9 @@ function MsxTeachShow({ run, m, o, onDone }) {
     if (at >= 4) return undefined; const ms = at === 0 ? (on ? 1500 : stage ? 3200 : 1500) : at === 2 ? 1700 : on ? now.total : 1500;
     const t = setTimeout(() => { if (at === 0 && stage && !on) setLive(false); go(at + 1); }, ms); return () => clearTimeout(t);
   }, [at, on, stage]);
-  msxUseTimedSe(calm ? [] : k === 'meet' ? [['actTag', 60]] : k === 'name' ? [['actIdea', 40]] : k === 'got' ? [['actTagFin', 40], ['actTagSpark', 260]] : [], [at]);
+  msxUseTimedSe(calm ? [] : k === 'meet' ? [['actTag', 60]] : [], [at]);
+  useEffect(() => { if (!calm && SuccessSound.preloadFiles) SuccessSound.preloadFiles(Object.values(MSX_TEACH_SE)); }, []);
+  useEffect(() => { const f = k === 'name' ? MSX_TEACH_SE.scroll : k === 'got' ? MSX_TEACH_SE.learn : ''; if (f && SuccessSound.isActive()) SuccessSound.seFile(f); }, [at]);
   const press = (e) => { e.stopPropagation(); if (at >= 4) onDone(); else go(4); };
   const body = (sp, colors) => (Array.isArray(colors) && colors.some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={sp} src={msxMonImg(sp)} masuColors={colors} alt="" draggable={false}/> : <img src={msxMonImg(sp)} alt="" draggable={false} style={monsterArtStyle(msxMonImg(sp))}/>);
   return (
