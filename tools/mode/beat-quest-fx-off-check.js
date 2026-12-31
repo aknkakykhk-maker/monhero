@@ -21,6 +21,16 @@ const INIT = (on) => {
   window.__gl = 0; const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { if (/webgl/.test(t)) window.__gl += 1; return g.call(this, t, ...a); };
 };
 let ng = 0; const ok = (n, v, more = '') => { console.log(`${v ? 'OK' : 'NG'}: ${n}${v ? '' : ' — ' + more}`); if (!v) ng++; };
+// 手を確定した後に待ち始めると、混んだ台では短い場面が既に終わる。先に表示を待ち受ける。
+// 表示から350msで同じ部品を数え、消えたことは描画の次のコマを待たずに DOM で確かめる。
+const sceneFrame = async (page) => {
+  const scene = '[data-beat-quest-scene]';
+  await page.waitForSelector(scene, { timeout: 6000 });
+  await page.waitForTimeout(350);
+  const frame = await page.evaluate(() => ({ bqx: !!document.querySelector('.mhqs.bqx'), extra: document.querySelectorAll('.bqx-box,.bqx-gate,.bqx-host,.bqx-shade,.bfi-scene,[data-bq-fx-trial],[data-bq-scene-wait],[data-bq-fx]').length }));
+  await page.waitForSelector(scene, { state: 'detached', timeout: 12000 });
+  return frame;
+};
 const run = async (br, on) => {
   const page = await (await br.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block', reducedMotion: on ? 'no-preference' : 'reduce' })).newPage(), errs = [], art = [];
   page.on('pageerror', (e) => errs.push(String(e).slice(0, 200))); page.on('request', (r) => { if (/fx\/battle\/boost-/.test(r.url())) art.push(r.url().split('/').pop()); });
@@ -44,11 +54,12 @@ const run = async (br, on) => {
   const log = [], seen = [];
   for (let k = 0; k < 5 && !(await page.evaluate(() => BEAT_QUEST_STORE.get().battle?.over)); k++) {
     if (k === 4) await page.evaluate(() => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, foe: { ...x.battle.foe, hp: 1 } } }))); // 最後の1手は、とどめの場面を通す
-    await page.evaluate(async (k2) => { const b = BEAT_QUEST_STORE.get().battle, now = beatQuestTurnNow(b); let techId = null; if (now.who === 'ally') { const m = b.members[now.i]; techId = m.techs.find((id) => { const t = beatQuestTechById(m.sp, id, m); return t && beatQuestTechCost(t) <= m.guts; }); }
-      const hit = [30, 34, 40, 36, 40][k2]; await beatQuestTurnDone({ judgments: { MARVELOUS: hit, MISS: 40 - hit }, fullCombo: hit === 40, cleared: true, precise: 0 }, { turn: true, techId }); }, k);
-    await page.waitForSelector('[data-beat-quest-scene]', { timeout: 6000 }); await page.waitForTimeout(350);
-    seen.push(await page.evaluate(() => ({ bqx: !!document.querySelector('.mhqs.bqx'), extra: document.querySelectorAll('.bqx-box,.bqx-gate,.bqx-host,.bqx-shade,.bfi-scene,[data-bq-fx-trial],[data-bq-scene-wait],[data-bq-fx]').length })));
-    await page.waitForFunction(() => !document.querySelector('[data-beat-quest-scene]'), null, { timeout: 12000 });
+    const [frame] = await Promise.all([
+      sceneFrame(page),
+      page.evaluate(async (k2) => { const b = BEAT_QUEST_STORE.get().battle, now = beatQuestTurnNow(b); let techId = null; if (now.who === 'ally') { const m = b.members[now.i]; techId = m.techs.find((id) => { const t = beatQuestTechById(m.sp, id, m); return t && beatQuestTechCost(t) <= m.guts; }); }
+        const hit = [30, 34, 40, 36, 40][k2]; await beatQuestTurnDone({ judgments: { MARVELOUS: hit, MISS: 40 - hit }, fullCombo: hit === 40, cleared: true, precise: 0 }, { turn: true, techId }); }, k),
+    ]);
+    seen.push(frame);
     await page.waitForTimeout(250); log.push(await page.evaluate(() => { const b = BEAT_QUEST_STORE.get().battle; return JSON.stringify({ foe: b.foe.hp, m: b.members.map((m) => [m.hp, m.guts]), log: b.log, over: b.over, round: b.round, queue: b.queue }); }));
   }
   const gl = await page.evaluate(() => window.__gl); await page.context().close(); return { intro, log, seen, gl, art, errs };
@@ -56,7 +67,8 @@ const run = async (br, on) => {
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }); await new Promise((o) => srv.listen(0, o)); PORT = srv.address().port;
   const br = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  const off = await run(br, false), on = await run(br, true);
+  // 同じブラウザの別々の端末。保存・乱数・通信記録は入と切で混ぜない。
+  const [off, on] = await Promise.all([run(br, false), run(br, true)]);
   ok('切: 5手とも、演出の部品・札・印が1つも出ない', off.seen.length === 5 && off.seen.every((x) => !x.bqx && x.extra === 0), JSON.stringify(off.seen));
   ok('切: 描く面(WebGL)を作らず、演出の絵を読まない', off.gl === 0 && off.art.length === 0, `${off.gl} ${off.art.join()}`);
   ok('切: ボスの登場は、うすく消えるだけ', off.intro === 'bqpBossOut|none|none', off.intro);
