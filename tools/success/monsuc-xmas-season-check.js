@@ -224,7 +224,7 @@ E.load(E.ASSTS).then(() => {
     for (const id of ['xmas1', 'xmas2', 'xmas3', 'pdec2']) ok(f(`ev.season.${id}`) === 'santa', `${id} がクリスマスにならない`);
     for (const id of ['jan1', 'jan2', 'jan3', 'finaljan']) ok(f(`ev.season.${id}`) === 'newyear', `${id} が正月の服にならない`);
     { const src = fs.readFileSync(path.join(ROOT, 'monster-hero', 'data', 'breeder.js'), 'utf8'), m = /NEWYEAR_COSTUME_EXPRESSIONS = [^\n]*?\[(\[[^\]]*\]|[^\]]*)\]/.exec(src); const has = [...m[1].matchAll(/'([a-z]+)'/g)].map((x) => x[1]).sort(); ok(JSON.stringify(wearOf('newyear')) === JSON.stringify(has), `正月に着替える助手 ${wearOf('newyear')} が、着替えの表 ${has} と違う`); }
-    for (const id of ['dec1', 'dec2', 'dec3', 'pdec1', 'pdec3', 'aug1', 'apr1']) ok(f(`ev.season.${id}`) === '', `${id} で着替えてしまう`);
+    for (const id of ['dec1', 'dec2', 'dec3', 'pdec1', 'pdec3', 'aug1', 'apr1', 'apr2']) ok(f(`ev.season.${id}`) === '', `${id} で着替えてしまう`);
     const n = (k) => common.rows.find(r => r.id === `ev.season.${k}.narr1`); ok(/クリスマス/.test(n('pdec2').t) && !/クリスマス/.test(n('pdec1').t + n('pdec3').t), '12月に遊ぶ日の地の文が変わった(着替える出来事を見直す)'); }
   // 本文の前の会話(2026-12-22 社長「着替えの会話も足す」・56-monsuc-seasontalk.jsx): 全員に2通りずつ。服が無い助手は1行で服の話をしない。サンタ服ではない2人は「サンタ」と言わない
   for (const aid of ASSTS) for (const k of ['oct', 'xmas']) for (const v of ['a', 'b']) for (const bond of [1, 5, 12, 18]) {

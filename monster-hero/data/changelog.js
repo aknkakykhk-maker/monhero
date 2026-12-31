@@ -39,6 +39,15 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2027-01-01 03:25', type:'update', group:'success', status:'new', releaseFlag:'monsucSeason', helpId:'success-dex',
+    title:'モンヒロサクセスに「ごちそう重箱」を追加',
+    image:'images/success/season/news-hana2.webp?v=3d016be83d41',
+    items:[
+      'モンヒロサクセスの2年目の花見が、指で遊べる「ごちそう重箱」になりました。4月になると始まり、ターンは使いません。花見が出るかどうかは、育成ごとに変わります。',
+      'エビフライやおにぎりを指で運んで、三段の重箱へすき間なくつめます。早くつめるほど、選んだ能力が大きく伸びます。時間がたつと、置き方の手本が点線で出ます。',
+      '記念の品は「花見だんごの飾り」です。その育成の間、大会の試合を始める時のガッツが2増えます。',
+      '次に始める育成からです。途中の育成は、始めた時の行事のまま続きます。',
+    ] },
   { date:'2027-01-01 02:05', type:'update', group:'success', status:'new', releaseFlag:'monsucSeason', helpId:'success-dex',
     title:'モンヒロサクセスに「花びらあつめ」を追加',
     image:'images/success/season/news-hana1.webp?v=0c94c5563847',

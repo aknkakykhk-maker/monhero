@@ -1,5 +1,6 @@
 # モンサクの花見(1〜3年目)の絵を、番号13の絵(PR #11349。番号17の枝 codex-monsuc-season2-1231 にも入っている)から作る。 python hn_make.py <番号17の images/success/season> <出力フォルダ>
 #   hn1-<tate|yoko>-0 川ぞいの桜(元のまま)/ -1 虹のかかった川(光の筋・まう花びらを足す) / hanaball 花びらの玉 / petal-<1|2|3> 花びら / food-<a|b|c> だんご・ひょうたん・重箱
+#   hn2-<tate|yoko>-0 夕方の屋台(元のまま)/ -1 灯りがともった夕ぐれ(空を暮れさせ、灯りをにじませ、花びらを足す)
 import sys, os, math, shutil, cv2, numpy as np
 from PIL import Image
 SRC, OUT = sys.argv[1:3]; P = SRC+'/props/'; os.makedirs(OUT, exist_ok=True); PET = [Image.open(f'{P}hanami-petal-{n}.webp').convert('RGBA') for n in ('blush', 'pink', 'rose')]
@@ -18,3 +19,12 @@ for i in range(K): z = -.15+1.15*(i+.5)/K; r = math.sqrt(max(0, 1-min(1, max(0, 
 save(B, 'hanaball')
 for i, im in enumerate(PET): save(im.resize((160, 160), Image.LANCZOS), f'petal-{i+1}')
 for k, n in (('a', 'dango'), ('b', 'hyotan'), ('c', 'jubako')): shutil.copy(f'{P}hanami-{n}.webp', f'{OUT}/food-{k}.webp')
+def lit2(n, seed): # 夕ぐれにして、もともと明るい灯り・窓だけを光らせる
+    a = np.asarray(Image.open(f'{SRC}/places/hanami2-{n}.webp').convert('RGB')).astype(np.float32)/255; H, W = a.shape[:2]; yy = np.mgrid[0:H, 0:W][0].astype(np.float32)/H; hz = .34 if n == 'tate' else .44
+    lamp = np.clip((a[..., 0]-.88)/.1, 0, 1)*np.clip((a[..., 1]-.66)/.16, 0, 1)*np.clip((a[..., 0]-a[..., 2]-.22)/.2, 0, 1)*(yy < hz+.02); lamp = cv2.morphologyEx(lamp, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)); k = max(W, H)/2532
+    up = np.clip((hz+.10-yy)/.45, 0, 1)[..., None]; d = a*(np.array([.92, .82, .92])*(1-up)+np.array([.68, .58, .88])*up); d = d*(1-lamp[..., None])+a*lamp[..., None]
+    glow = sum(cv2.GaussianBlur(lamp, (0, 0), s*k)*w for s, w in ((10, .9), (38, 1.35), (110, 1.8), (260, 1.7))); o = screen(d, glow[..., None]*np.array([1, .70, .30])); fl = np.clip((yy-hz)/.05, 0, 1)*np.exp(-np.clip(yy-hz, 0, 1)/.28); o = screen(o, fl[..., None]*np.array([.42, .24, .08])) # 地面の照り返し
+    im = Image.fromarray((np.clip(o*1.02, 0, 1)*255+.5).astype(np.uint8)).convert('RGBA'); rng = np.random.default_rng(seed)
+    for k_ in range(80 if n == 'tate' else 100): s = int(min(W, H*1.6)*rng.uniform(.014, .040)); q = PET[rng.integers(0, 3)].resize((s, s), Image.LANCZOS).rotate(rng.uniform(0, 360), Image.BICUBIC, True); q = q.resize((max(4, int(q.width*rng.uniform(.5, 1))), q.height)); im.alpha_composite(q, (int(rng.uniform(0, W-q.width)), int(rng.uniform(0, H*.60))))
+    return im.convert('RGB')
+for n in ('tate', 'yoko'): shutil.copy(f'{SRC}/places/hanami2-{n}.webp', f'{OUT}/hn2-{n}-0.webp'); save(lit2(n, 5), f'hn2-{n}-1', 86)

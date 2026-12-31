@@ -77,10 +77,10 @@
   //   mem … 記念の品(育成が終わるまで効く・MEMENTO)。できばえを渡さない呼び方(おまかせ育成・試算)は good
   //   版 … 1 = 12月(1年目) / 2 = 10月(1年目) / 3 = 10月(2年目) / 4 = 10月(3年目) / 5 = 12月(2年目) / 6 = 12月(3年目) / 7 = 4月(1年目)
   //   free … 月の初めに起き、ターンを使わない行事(1月・4月・8月)。伸びは miss ≒ 0.5倍・good ≒ 0.7倍・great ≒ 1.1倍
-  const SEA_V = 7;
+  const SEA_V = 8;
   const GRADES = Object.freeze(['miss', 'good', 'great']);
   // 記念の品の効き目は、行事の月ごとに1種類(great … トレーニングの大成功の確率 / tech … 修行で技を覚える確率 / guts … 大会の試合を始める時のガッツ)。その育成の間だけ
-  const MEMENTO = Object.freeze({ xmas1: Object.freeze({ name: '雪のオーナメント', great: 0.03 }), hw1: Object.freeze({ name: 'かぼちゃの小さなランタン', tech: 0.04 }), hw2: Object.freeze({ name: 'おばけの人形', tech: 0.03 }), hw3: Object.freeze({ name: '金の包みのあめ', tech: 0.03 }), xmas2: Object.freeze({ name: '雪のもみの木', great: 0.02 }), xmas3: Object.freeze({ name: '贈り物のそり', great: 0.02 }), hana1: Object.freeze({ name: '一輪の桜', guts: 2 }) });
+  const MEMENTO = Object.freeze({ xmas1: Object.freeze({ name: '雪のオーナメント', great: 0.03 }), hw1: Object.freeze({ name: 'かぼちゃの小さなランタン', tech: 0.04 }), hw2: Object.freeze({ name: 'おばけの人形', tech: 0.03 }), hw3: Object.freeze({ name: '金の包みのあめ', tech: 0.03 }), xmas2: Object.freeze({ name: '雪のもみの木', great: 0.02 }), xmas3: Object.freeze({ name: '贈り物のそり', great: 0.02 }), hana1: Object.freeze({ name: '一輪の桜', guts: 2 }), hana2: Object.freeze({ name: '花見だんごの飾り', guts: 2 }) });
   const SHOW = Object.freeze({
     'ev.season.pdec1': Object.freeze({ since: 1, show: 'xmas', year: 1, lines: 'ev.season.pdec1.x', mem: 'xmas1', size: Object.freeze({ miss: 1.1, good: 1.4, great: 2.2 }),
       st: Object.freeze({ a: Object.freeze(['pow', 'tough']), b: Object.freeze(['hit', 'eva']), c: Object.freeze(['life', 'wise']) }) }),
@@ -89,6 +89,8 @@
     'ev.season.pdec3': Object.freeze({ since: 6, show: 'xm3', year: 3, lines: 'ev.season.pdec3.x', mem: 'xmas3', size: Object.freeze({ miss: 2.8, good: 3.65, great: 5.7 }),
       st: Object.freeze({ a: Object.freeze(['pow', 'tough']), b: Object.freeze(['hit', 'eva']), c: Object.freeze(['life', 'wise']) }) }),
     'ev.season.apr1': Object.freeze({ since: 7, show: 'hn1', year: 1, free: true, lines: 'ev.season.apr1.x', mem: 'hana1', size: Object.freeze({ miss: 0.7, good: 0.95, great: 1.5 }),
+      st: Object.freeze({ a: Object.freeze(['pow', 'tough']), b: Object.freeze(['hit', 'eva']), c: Object.freeze(['life', 'wise']) }) }),
+    'ev.season.apr2': Object.freeze({ since: 8, show: 'hn2', year: 2, free: true, lines: 'ev.season.apr2.x', mem: 'hana2', size: Object.freeze({ miss: 0.85, good: 1.2, great: 1.9 }),
       st: Object.freeze({ a: Object.freeze(['pow', 'tough']), b: Object.freeze(['hit', 'eva']), c: Object.freeze(['life', 'wise']) }) }),
     'ev.season.poct1': Object.freeze({ since: 2, show: 'hw1', year: 1, lines: 'ev.season.poct1.x', mem: 'hw1', size: Object.freeze({ miss: 1.1, good: 1.4, great: 2.2 }),
       st: Object.freeze({ a: Object.freeze(['pow', 'tough']), b: Object.freeze(['hit', 'eva']), c: Object.freeze(['life', 'wise']) }) }),
