@@ -77,6 +77,33 @@ async function checkTrain(page, shot, aid) {
   assert.equal(expected, out.gain.pow, aid + 'の果実を使った後の上昇量');
 }
 
+async function checkQuest(page, shot) {
+  const item = 'elixir0';
+  // 得意な能力の加算に端数が出る編成。ちからの基礎値は 17.46875 → 17.5。
+  const team = [{ kind: 'raised', species: 'Golem', stats: { pow: 445, life: 200, tough: 180, hit: 80, eva: 80, wise: 80 }, lv: 20, loy: 60, pop: 40, techs: [], assists: [] }];
+  await page.evaluate(arg => showTest(arg), { aid: 'mua', stats: { pow: 600, life: 996, wise: 997, tough: 999 }, team, item });
+  await page.locator('.v-act button.v-p').filter({ hasText: '修行' }).click();
+  await page.locator('[data-msx-r3-course=ice]').click();
+  await page.locator('[data-msx-learn="sk-0406"]').click();
+  await page.locator('.q-pv-h').click();
+  const rate = () => page.locator('[data-msx-r3-qrate]').innerText();
+  const before = await rate();
+  await useItem(page, 'quest', item);
+  assert.equal(await page.locator('[data-msx-r3-course=ice]').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('[data-msx-learn="sk-0406"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('.q-pv-h').getAttribute('aria-expanded'), 'true');
+  const after = await rate();
+  assert(parseInt(after, 10) > parseInt(before, 10));
+  await page.locator('.q-pv-grid').scrollIntoViewIfNeeded();
+  const expected = await page.locator('.q-pv-t').evaluateAll(els => els.map(e => Number(e.textContent)));
+  await shot('quest');
+  await page.locator('[data-msx-r3-shugyo]').click();
+  await page.waitForFunction(() => testRun.phase === 'react');
+  const out = await page.evaluate(() => testRun.out);
+  assert.equal(after, Math.round(out.tries[0].rate * 100) + '%');
+  assert.deepEqual(expected, ['life', 'pow', 'wise', 'hit', 'eva', 'tough'].map(k => out.gain[k] || 0));
+}
+
 async function main() {
   const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
   try {
@@ -106,6 +133,7 @@ async function main() {
       };
       await page.evaluate(mount);
       for (const aid of ['mua', 'kiki']) await checkTrain(page, shot, aid);
+      await checkQuest(page, shot);
       assert.deepEqual(errors, []);
       console.log('OK: ' + width + '×' + height + ' 持ち物から戻ったときの見込み');
       await page.evaluate(() => { window.unmountTest(); });

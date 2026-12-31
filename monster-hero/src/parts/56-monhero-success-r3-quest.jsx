@@ -210,11 +210,18 @@ function MsxR3Shugyo({ onBag, run, setRun, v, ev, onBack, onPause, questReturn =
       {bc.length ? <ul data-msx-r3-qconds>{bc.slice(0, 4).map((c, i) => <li key={`${c.type}${i}`} className={c.ok ? 'ok' : ''}><i>上乗せ</i><span>{(BC[c.type] || (() => ''))(c)}</span><em className={c.ok ? '' : 'no'}>{c.ok ? '済 +5%' : 'まだ'}</em></li>)}</ul> : <ul><li><i>条件</i>なし</li></ul>}
     </div>);
   };
-  // 上がる見込み(予告): 芯の生内訳 shugyoPartsOf + 倍率 shugyoMulOf で、行き先を替えるたびに出し直す。最終見込みは act と同じ組み立て (①+② × mulB + toku) × mulA × (超修行なら 2)
-  const pvParts = typeof SUC.shugyoPartsOf === 'function' ? SUC.shugyoPartsOf(s0, course) : null;
-  const pvMul = typeof SUC.shugyoMulOf === 'function' ? SUC.shugyoMulOf(s0) : null;
-  const previewRows = (pvParts) => pvParts ? MSX_STAT_KEYS_R3.map((k) => { const p = pvParts[k] || { base: 0, team: [] }; const raw = p.base + (p.team || []).reduce((a, x) => a + x.v, 0); if (!(raw > 0)) return null; const exp = Math.round((raw * (pvMul ? pvMul.mulB : 1) + (pvMul ? pvMul.toku : 0)) * (pvMul ? pvMul.mulA : 1) * (isSuper ? 2 : 1)); return { k, p, exp }; }).filter(Boolean) : [];
-  const pvRows = previewRows(pvParts);
+  // 行き先ごとに実行と同じ小数1桁の基礎値に倍率をかけ、最後に能力の上限で止める。
+  const pvMul = SUC.shugyoMulOf(s0);
+  const previewRows = (dest) => {
+    const fixed = SUC.shugyoGainOf(s0, dest);
+    const parts = dest === course ? SUC.shugyoPartsOf(s0, dest) : null;
+    return MSX_STAT_KEYS_R3.filter(k => fixed[k] > 0).map(k => {
+      const gain = (fixed[k] * pvMul.mulB + pvMul.toku) * pvMul.mulA * (isSuper ? 2 : 1);
+      const after = Math.min(SUC.statCapOf(s0, k), Math.round(s0.stats[k] + gain));
+      return { k, p: parts && parts[k], exp: Math.max(0, after - s0.stats[k]) };
+    });
+  };
+  const pvRows = previewRows(course);
   const pvTop = [...pvRows].sort((a, b) => b.exp - a.exp).slice(0, 2); // 閉じているときの要約(上がる量の多い順に2つ)
   const focusTech = focusT || all.find((x) => x.id === want[0]) || all.find(x => rateOf[x.id] != null) || all[0] || null; // 右の欄に出す技(押した技 → 選んだ1つ目 → 表の1つ目)
   const raise = (c) => {
@@ -242,7 +249,7 @@ function MsxR3Shugyo({ onBag, run, setRun, v, ev, onBack, onPause, questReturn =
     <div className="q-sec"><h3><i>1</i>行き先<span className="tk" data-ki={msxKiOf('🎫')}>{msxKiOf('🎫') ? null : '🎫 '}チケット {tickets}枚</span></h3>
       <div className="r3-bar q-dest">{courses.map((k) => <button type="button" key={k} className={`r3-chip ${k === course ? 'on' : ''}`} onClick={() => setCourse(k)} data-msx-r3-course={k} aria-pressed={k === course}>
         <b>{SH.courses[k].name}</b>
-        {(k === course ? pvTop : previewRows(SUC.shugyoPartsOf ? SUC.shugyoPartsOf(s0, k) : null).sort((a, b) => b.exp - a.exp).slice(0, 2)).map(row =>
+        {(k === course ? pvTop : previewRows(k).sort((a, b) => b.exp - a.exp).slice(0, 2)).map(row =>
           <small key={row.k}>{MSX_STAT_NAME[row.k]} +{row.exp}</small>)}
       </button>)}</div>
       {pvOpen && <div className="v-stg">{cur.stages.map((pair, i) => <React.Fragment key={i}>{msxKiOf(MSX_STAT_ICON[pair[0]])
