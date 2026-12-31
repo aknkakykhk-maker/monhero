@@ -114,6 +114,9 @@ assert.ok(uses(cmd('dated'), x => { x.prev.made.startedAt = jst('2027-01-06 15:1
   assert.ok(!closed.has('tools/audio/long-song-chunk-check.js') && closed.size < 200, `広すぎる(${closed.size})`);
 }
 
+// 夜の検査の時刻が読めない・これから先の時刻なら、回った事にしない
+for (const at of ['', 'きのう', new Date(jst('2027-01-06 23:00')).toISOString()]) assert.equal(run(x => { x.prev.made.nightly.at = at; }).use, false, `夜の検査の時刻「${at}」で前の結果を使った`);
+
 // ---- 読む道具のたどり方
 const index = R.toolIndex(['tools/a-check.js', 'tools/lib/x.js', 'tools/lib/y.py'], f => ({ 'tools/a-check.js': "const load = n => require(path.join(DIR, n)); load('x'); spawnSync('python3', ['tools/lib/y.py']);", 'tools/lib/x.js': '', 'tools/lib/y.py': '' }[f]));
 assert.deepEqual([...index('a-check.js').files].sort(), ['tools/a-check.js', 'tools/lib/x.js', 'tools/lib/y.py'], '変数で渡した名前・python をたどれない');
