@@ -39,7 +39,7 @@ const won = (z, run = {}, over = 'win') => z.store.update((s) => { const b = z.l
     const st = S(z).battle; eq([st.run.farmGot.length, st.run.farmShard, st.run.farmStep], [1, 8, 2]); z.last = st; await won(z); eq([z.val(A).items.length, z.val(F).shard], [n, 8], '2回は渡さない');
     const l = boot({ ...base, [A]: arms(arm('a1')) }); await l.store.load(); await won(l, {}, 'lose'); eq([l.val(A).items.length, l.val(F)], [1, null], '負けたら落ちない');
     const w = boot({ ...base, [A]: arms(arm('a1')) }); await w.store.load(); await won(w, { story: 0, cond: { week: '' } }).catch(() => false); eq(w.val(A).items.length, 1, '今週のボスでは落ちない');
-    const t = boot({ ...base, [A]: arms(arm('a1')) }); await t.store.load(); await won(t, { story: 0, train: 'c1_cave', trainLv: 9, step: 0, settled: 0, foes: [{}] }); eq([t.val(A).items.length, t.val(F).shard], [4, 25]); assert(t.val(A).items.slice(1).every((x) => t.sets && ['hammer', 'scythe', 'claw', 'staff', 'tome'].includes(x.form) && x.rarity !== 'N'), '修行の場は、その場所の5種だけ');
+    const t = boot({ ...base, [A]: arms(arm('a1')) }); await t.store.load(); await won(t, { story: 0, train: 'c1_cave', trainLv: 9, step: 0, settled: 0, foes: [{}] }); eq([t.val(A).items.length, t.val(F).shard], [4, 25]); assert(t.val(A).items.slice(1).every((x) => t.sets && ['hammer', 'scythe', 'claw', 'staff', 'tome', 'mirror'].includes(x.form) && x.rarity !== 'N'), '修行の場は、その場所の6種だけ');
   }
   { // 第1章の落ち方(r1226-297・305): 第3話まではⅡまで・第6話まではⅢが少し・第7話からは元の割合。装備ランクはレア度と別に引く。斧は第3話で村長からもらった後から
     const z = boot(), N = 20000, want = { 1: [[60, 40], [40, 60]], 3: [[60, 40], [40, 60]], 4: [[55, 37, 6, 1.5, 0.5], [35, 47, 14, 3, 1]], 6: [[55, 37, 6, 1.5, 0.5], [35, 47, 14, 3, 1]], 7: [[50, 33, 15, 1.5, 0.5], [30, 40, 26, 3, 1]], c1_gate: [null, [40, 60]], c1_wheat: [null, [35, 47, 14, 3, 1]], c1_cave: [null, [30, 40, 26, 3, 1]] };
@@ -100,8 +100,8 @@ const won = (z, run = {}, over = 'win') => z.store.update((s) => { const b = z.l
     stop = { b: 1 }; eq(await z.save(rows(2), io), false); eq([mem.get('a'), mem.has(TX), !!io.undo], [1, true, true], '戻し切れない時は印を残す'); stop = {}; eq(await z.replay(io), true); eq([mem.get('a'), mem.get('b'), mem.has(TX)], [1, 1, false]);
     io.undo = { tx: 'old', rows: [] }; eq(await z.save(rows(3), io), true); eq([io.undo, mem.get('a'), mem.get('b')], [null, 3, 3]);
   }
-  { // 確率: 種類の分け方は20種を1回ずつ。画面に出す割合と、実際に引いた割合が合う。レア度の始まる話を守る
-    const z = boot(); const all = z.forms('', 10); eq([...all].sort(), Object.keys(z.roles).sort()); eq(z.forms('', 5).length, 5);
+  { // 確率: 種類の分け方は24種を1回ずつ(1か所6種)。画面に出す割合と、実際に引いた割合が合う。レア度の始まる話を守る
+    const z = boot(); const all = z.forms('', 10); eq([...all].sort(), Object.keys(z.roles).sort()); eq(all.length, 24); eq(z.forms('', 5).length, 6); eq(Object.fromEntries(['c1_gate', 'c1_windmill', 'c1_wheat', 'c1_cave'].map((k) => { const l = z.forms(k, 9); return [k, [l.length, l.filter((f) => ['cannon', 'knuckle', 'mirror', 'flag'].includes(f)).join()]]; })), { c1_gate: [6, 'cannon'], c1_windmill: [6, 'flag'], c1_wheat: [6, 'knuckle'], c1_cave: [6, 'mirror'] }, '足した4種は1か所に1種ずつ');
     for (const [kind, no] of [['minion', 10], ['boss', 10], ['minion', 5], ['boss', 2], ['train', 9]]) {
       const rnd = z.rng(4242 + no), r = z.rarity(kind, no), c = { N: 0, U: 0, R: 0, L: 0 }; let n = 0, tries = 20000; for (let i = 0; i < tries; i++) for (const x of z.roll({ kind, no, owned: [] }, rnd).arms) { c[x.rarity]++; n++; }
       assert(Math.abs(n / tries - z.drop[kind].rate * z.drop[kind].n) < 0.02, `${kind} の本数`); for (const k of 'NURL') assert(Math.abs(c[k] / n - r[k]) < 0.015, `${kind} ${no}話 ${k}: ${c[k] / n} と ${r[k]}`);

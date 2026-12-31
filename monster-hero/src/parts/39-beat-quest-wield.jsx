@@ -30,6 +30,10 @@ const BEAT_QUEST_WIELD_FORMS = Object.freeze({
   tome: { a: -90, len: 0.23, g: 0.10, wd: 84, neck: 0, fat: 1, how: 'hang', swing: 'cast' },
   gauntlet: { a: 55, len: 0.155, g: 0.56, wd: 0, neck: 0, fat: 1, how: 'wear', sleeve: 0.34, swing: 'swing' },
   claw: { a: 40, len: 0.24, g: 0.25, wd: 0, neck: 0, fat: 1, how: 'wear', sleeve: 0.5, swing: 'swing' },
+  cannon: { a: 48, len: 0.58, g: 0.12, wd: -10, neck: 0, fat: 1, how: 'hold', swing: 'fire', new4: true },
+  knuckle: { a: 90, len: 0.16, g: 0.2, wd: 0, neck: 0, fat: 1, how: 'wear', sleeve: 0.2, swing: 'punch', new4: true },
+  mirror: { a: 47, len: 0.35, g: 0.13, wd: -60, neck: 0.22, fat: 0.86, how: 'hold', swing: 'cast', new4: true },
+  flag: { a: 72, len: 0.58, g: 0.12, wd: -86, neck: 0, fat: 1, how: 'hold', swing: 'raise', new4: true },
 });
 // その子の手。box … 立ち絵の中身の四角(元の絵の画素)。ほかの点は、その四角の左上からの画素
 //   hw 手の幅÷背 / mir 左右同じ形の子の、左右の点の和 / P 肩・E ひじ・G 手のひら(絵の左の腕)/ hand 手の輪郭 / R 絵の右の手 / size 武器の大きさ / float 足が無い子(石突きを地面へ付けない)
@@ -41,7 +45,7 @@ const BEAT_QUEST_WIELD_KIDS = {
   Undine: { box: [218, 14, 720, 1491], hw: 0.054, mir: 0, size: 0.86, float: true, P: [180, 456], E: [126, 601], G: [60, 740], hand: [[32, 715], [24, 735], [18, 760], [17, 780], [20, 795], [28, 801], [33, 797], [40, 805], [50, 796], [55, 796], [62, 800], [72, 791], [80, 766], [83, 769], [90, 774], [98, 763], [105, 750], [114, 730], [100, 716], [62, 708]], R: { G: [464, 742], hand: [[413, 717], [420, 737], [430, 757], [440, 772], [445, 773], [448, 763], [457, 778], [465, 795], [472, 800], [476, 795], [478, 786], [485, 795], [492, 804], [497, 803], [501, 796], [507, 800], [510, 794], [511, 767], [507, 743], [498, 723], [460, 712]] } },
   Snegurochka: { box: [289, 54, 446, 915], hw: 0.047, mir: 0, size: 0.86, float: true, P: [165, 312], E: [131, 394], G: [98, 470], hand: [[80, 462], [77, 475], [76, 490], [80, 500], [88, 503], [98, 503], [106, 498], [115, 485], [124, 474], [112, 464], [96, 458]] },
 };
-const beatQuestWieldCan = (sp, form) => beatQuestWieldOn() && (Object.hasOwn(BEAT_QUEST_WIELD_KIDS, sp) || BEAT_QUEST_GRIP.can(sp, form)) && Object.hasOwn(BEAT_QUEST_WIELD_FORMS, form); // 体験版の3体は 39-beat-quest-wield-grip.jsx
+const beatQuestWieldCan = (sp, form) => beatQuestWieldOn() && (Object.hasOwn(BEAT_QUEST_WIELD_KIDS, sp) || BEAT_QUEST_GRIP.can(sp, form)) && Object.hasOwn(BEAT_QUEST_WIELD_FORMS, form) && (!BEAT_QUEST_WIELD_FORMS[form].new4 || BEAT_QUEST_NEW4_ON); // 体験版の3体は 39-beat-quest-wield-grip.jsx
 const beatQuestWieldCv = (w, h, f) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; if (f) f(x); return c; };
 // 手の点。back … 絵の右の手(腕をのばす技の間だけ)
 const beatQuestWieldHand = (K, back) => { if (!back) return { G: K.G, E: K.E, hand: K.hand }; if (K.R) return { ...K.R, E: K.R.E || [K.R.G[0] - (K.E[0] - K.G[0]), K.E[1]] }; if (!K.mir) return null; const m = ([x, y]) => [K.mir - x, y]; return { G: m(K.G), E: m(K.E), hand: K.hand.map(m) }; };
@@ -114,6 +118,8 @@ const beatQuestWieldParts = (im, sp, px, iw) => {
 // 腕の動き。u … 当たりが 1.06 の時刻(秒)。[上腕, 前腕, 武器] の向き(度・0 = 相手の方・90 = 真下)。r1・r2 … 立っている時の腕の向き
 const beatQuestWieldTrack = (t, K) => { if (t <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (t < K[i][0]) { const x = (t - K[i - 1][0]) / (K[i][0] - K[i - 1][0]), e = K[i][2] || 's', v = e === 'i' ? x * x * x : e === 'o' ? 1 - (1 - x) ** 3 : e === 'l' ? x : x * x * (3 - 2 * x); return K[i - 1][1] + (K[i][1] - K[i - 1][1]) * v; } return K[K.length - 1][1]; };
 const BEAT_QUEST_WIELD_MOVES = {
+  // 旗を立てたまま上げ、仲間へ合図を送る
+  raise: (a, b) => [[[0.65, 42], [0.92, 36], [1.06, 12, 'i'], [1.18, 8, 'o'], [1.5, 18]], [[0.65, 12], [0.92, 20], [1.06, -24, 'i'], [1.18, -28, 'o'], [1.5, -14]], [[0.65, -72], [0.92, -70], [1.06, -88, 'i'], [1.18, -92, 'o'], [1.5, -82]]],
   swing: (a, b) => [[[0.54, a + 8], [0.82, -14], [0.95, -26], [1.06, 22, 'i'], [1.14, 50, 'o'], [1.34, 44], [1.55, 46]], [[0.54, b - 6], [0.82, -72], [0.95, -88], [1.06, 4, 'i'], [1.14, 32, 'o'], [1.34, 26], [1.55, 28]], [[0.54, -42], [0.72, -82], [0.90, -112], [0.97, -118], [1.02, -88, 'i'], [1.06, -26, 'l'], [1.14, -6, 'o'], [1.28, -14], [1.55, -12]]],
   // 突く: ひじを後ろへ引き、ひじを少し曲げたまま斜め下へ出す(腕を水平に伸ばし切らない・槍のお尻は、わきの下から腰の横を通す)
   thrust: (a, b) => [[[0.70, a + 34], [0.95, a + 42], [1.06, 50, 'i'], [1.18, 46, 'o'], [1.5, 50]], [[0.70, 34], [0.95, 28], [1.06, 14, 'i'], [1.18, 10, 'o'], [1.5, 18]], [[0.66, -20], [0.95, -9], [1.06, -5, 'i'], [1.4, -6]]],
@@ -152,9 +158,12 @@ const BEAT_QUEST_WIELD = {
   // この隊員の武器を見せるか。武器の絵を出す所は、必ず of(下)か、これを通す
   shown(m) { const v = beatQuestWieldSee(); return v.all && !v.off.includes(beatQuestMemberKey(m)); },
   // 戦いの始まりに、隊員へ持ち物を覚えさせる: m.wield = { hold: 1本目の技の id, by: { 技の id: [種類, 絵] } }。印が切の間は付けない
-  begin(m, arms) { if (!beatQuestWieldOn() || !(Object.hasOwn(BEAT_QUEST_WIELD_KIDS, m.sp) || BEAT_QUEST_GRIP.has(m.sp)) || !arms.length) return; m.wield = { hold: `wa:${arms[0].uid}`, by: Object.fromEntries(arms.map((w) => [`wa:${w.uid}`, [w.form, w.dye ? BEAT_QUEST_ARM_DYE.art(beatQuestArmPlainArt(w), w) : bqgWeaponArt(w)]])) }; },
+  //   equip・key … 装備の見た目(39-beat-quest-wear-kit.jsx。印が切の間は何もしない)へ、防具とアクセを渡す時
+  begin(m, arms, equip = null, key = '') { if (equip && beatQuestWieldOn() && typeof BEAT_QUEST_WEAR_IN === 'object' && BEAT_QUEST_WEAR_IN.begin) BEAT_QUEST_WEAR_IN.begin(m, equip, key); if (!beatQuestWieldOn() || !(Object.hasOwn(BEAT_QUEST_WIELD_KIDS, m.sp) || BEAT_QUEST_GRIP.has(m.sp)) || !arms.length) return; m.wield = { hold: `wa:${arms[0].uid}`, by: Object.fromEntries(arms.map((w) => [`wa:${w.uid}`, [w.form, w.dye ? BEAT_QUEST_ARM_DYE.art(beatQuestArmPlainArt(w), w) : bqgWeaponArt(w)]])) }; },
   // 装備の画面と入口: 体験版の3体に、いま付けている武器を持たせる(社長 r1223-676)。戦いと同じ焼いた絵を使う。武器なし・ほかの子は、そのままの m
-  dress(m, equip) { if (!beatQuestWieldOn() || !m || !equip || !equip.arms || !BEAT_QUEST_GRIP.has(m.sp)) return m; const x = { ...m }; this.begin(x, beatQuestArmsOf(equip.armWield, equip.arms, beatQuestMemberKey(m), equip.armSlots || 1)); return x.wield ? x : m; },
+  dress(m, equip) { if (!beatQuestWieldOn() || !m || !equip || !equip.arms || !BEAT_QUEST_GRIP.has(m.sp)) return m; const x = { ...m }, key = beatQuestMemberKey(m); this.begin(x, beatQuestArmsOf(equip.armWield, equip.arms, key, equip.armSlots || 1), equip, key); return x.wield || x.worn ? x : m; },
+  // 焼く1枚の注文: いま持つ1本に、見せる装備を足した物。装備の見た目が無い間は of と同じ
+  look(m, tech = '') { const a = this.of(m, tech); return typeof BEAT_QUEST_WEAR_IN === 'object' && BEAT_QUEST_WEAR_IN.look ? BEAT_QUEST_WEAR_IN.look(m, a) : a; },
   // いま持つ1本。ふだんは1本目、武器の技を出す時はその技の武器。見せない時は null(技は、武器を持っていない時の動きになる)
   of(m, tech = '') { if (m && !this.shown(m)) return null; const x = m && m.wield, v = x && (x.by[String(tech).replace(/:2$/, '')] || x.by[x.hold]); return v && beatQuestWieldCan(m.sp, v[0]) ? { sp: m.sp, form: v[0], art: v[1], key: v[1].replace(/^.*\/|\.webp(?=$|#)/g, '') } : null; },
   // 選んでいる技の武器に持ち替えた隊員(社長 r1226-395)。自分の技・「ガッツをためる」はメイン武器。m そのものは変えない(戦いの計算・保存には触らない)
@@ -163,9 +172,9 @@ const BEAT_QUEST_WIELD = {
   hands(b, at) { return b.members.map((m, i) => { if (!m || !m.wield) return m; if (at && at.i === i) return this.hand(m, at.id); let l = null; for (let k = b.log.length - 1; k >= 0 && !l; k--) { const x = b.log[k]; if (x.i === i && (x.k === 'ally' || x.k === 'heal' || x.k === 'rest')) l = x; } /* findLast は古い Android に無い */ return this.hand(m, l && l.id); }); },
   // 全身の絵を先に焼いておく(絵が遅れて出ないように)。1枚ずつ、手が空いた時に。戻り値で止める
   //   all … 戦いを開いた時に、持っている武器ぶん全部 / ないと、いま手に持っている物だけ(演奏の奥の絵)
-  warmKey(list, all) { return list.map((m) => (m && m.wield ? (all ? Object.keys(m.wield.by) : ['']).map((id) => (this.of(m, id) || { key: '' }).key).join() : '')).join('|'); }, // 焼き直す合図。絵が替わった時だけ変わる(「武器」のランプの入切も入る)
+  warmKey(list, all) { return list.map((m) => (m && (m.wield || m.worn) ? (all && m.wield ? Object.keys(m.wield.by) : ['']).map((id) => { const a = this.look(m, id); return a ? a.look || a.key : ''; }).join() : '')).join('|'); }, // 焼き直す合図。絵が替わった時だけ変わる(「武器」のランプの入切も入る)
   warm(list, px, all, wait) {
-    const jobs = list.flatMap((m) => (m && m.wield && m.hp > 0 ? (all ? Object.keys(m.wield.by) : ['']).map((id) => [m, this.of(m, id)]) : [])).filter((x) => x[1]); let stop = false, t = 0;
+    const jobs = list.flatMap((m) => (m && (m.wield || m.worn) && m.hp > 0 ? (all && m.wield ? Object.keys(m.wield.by) : ['']).map((id) => [m, this.look(m, id)]) : [])).filter((x) => x[1]); let stop = false, t = 0;
     const go = () => { if (stop || !jobs.length) return; const [m, arm] = jobs.shift(); void beatQuestBakeArt('body', m.sp, Array.isArray(m.colors) ? m.colors : [], px, false, arm).catch(() => {}).then(() => { t = setTimeout(go, 60); }); };
     t = setTimeout(go, wait); return () => { stop = true; clearTimeout(t); };
   },
