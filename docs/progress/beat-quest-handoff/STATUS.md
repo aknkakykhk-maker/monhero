@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-14:10 JST 確認 · 12月31日
+14:50 JST 確認 · 12月31日
 
 ## 最新状況（以下の過去の記録より優先）
+- **12/31 14:50 JST 確認**：正月曲 [#11331](https://github.com/aknkakykhk-maker/monhero/pull/11331) 下書き最終 `1bd1772e`、[CI52910720609](https://github.com/aknkakykhk-maker/monhero/actions/runs/52910720609) 待機。追加差分は教え方の通し第6話に固定種と既存のライフ回復fixtureを追加した検査1本のみ。案内通過のための条件で、無補助の戦闘難易度の実測とは分ける。曲の公開はまだ、1/1 0:00条件は変更なし。main `12eaf214`、#11321 `ab94043a` 不変。連絡枝は検査順番更新のみ、新規返信・実装依頼なし。ぽっけ稼働0、コード・マージ・公開なし。
 - **12/31 14:10 JST 新規依頼とお正月曲**：Codexへ装備t15/16武器40・防具40、新武器4種×16=64、道具73点のイラスト生成での描き直しを追加（#5〜8、画面接続なし、担当の進捗未確認）。既存3D73点 [#11332](https://github.com/aknkakykhk-maker/monhero/pull/11332) `73d3cba0` [CI52904323060](https://github.com/aknkakykhk-maker/monhero/actions/runs/52904323060) success、下書き・サクセス用に残す。お正月曲 [#11331](https://github.com/aknkakykhk-maker/monhero/pull/11331) `e0c145e4` [CI52905697733](https://github.com/aknkakykhk-maker/monhero/actions/runs/52905697733) 実行中、下書き。1/1 0:00 JST開始条件、価格500BP、全7難度、ビークエの曲くじは通信量制限で対象外。公開未確認。main `12eaf214`、#11321 `ab94043a` 不変。追加のCodex依頼は作業終了・停止時のコピー用コード枠を指定。装備3枝の共通絵表/parts.jsonは統合時に全件残す。ぽっけへの実装依頼なし、稼働0、コード・マージ・公開なし。
 - **12/31 13:50 JST 新規4件の担当依頼確認**：Codexの道具31品（合間15・お守り9・素材7）、絵73点、検査短縮（検査範囲維持）、モンサク通しプレイが連絡枝に追加。担当の着手・完成は未確認。main `12eaf214`、#11321 `ab94043a` 下書き不変。現在の保存キー分類・まとめ書き許可一覧と新しい道具キーの接続、再開と効果の一度きり消費・データ1→2→1の点検を[窓口へ](https://github.com/aknkakykhk-maker/monhero/blob/9f2dcf25f616d8c47955f11c50e77ef6d78237e2/docs/progress/beat-quest-handoff/requests/pokke-1231-item-slot-checkpoint.md)。絵のみの42点の実装や既存モンサク品の重複追加はしない。ぽっけへの新規実装依頼なし、稼働0、コード・保存・マージ・公開なし。
 - **12/31 12:50 JST 確認**：窓口が [#11330](https://github.com/aknkakykhk-maker/monhero/pull/11330) 過去イベントのクリスマス特別編の白い写真を修正・マージ、最終 `68e81b68` [CI52891974464](https://github.com/aknkakykhk-maker/monhero/actions/runs/52891974464) success、main `12eaf214` [Pages52894404958](https://github.com/aknkakykhk-maker/monhero/actions/runs/52894404958) success。差分で専用写真参照と既存写真の選択維持を確認。実機未確認。#11321 `ab94043a` は未マージ下書きのまま。連絡枝に新規依頼なし、ぽっけ稼働0、コード・マージ・公開変更なし。
