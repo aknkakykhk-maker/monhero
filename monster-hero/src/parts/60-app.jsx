@@ -6610,7 +6610,7 @@ function MonsterHeroGame() {
     //   はじめての人は「れんしゅうの案内 →(見る/見ない)→ れんしゅう → HOME → お話」の順になり、重ならない(2026-10-10・G8)
     // ★ログインボーナスの窓が出ているあいだも待つ(2026-10-27 カゲあつ「お話がログインボーナスの窓の上に重なる」)。窓を閉じてから流す
     if (!(bootPhase === 'GAME' && gameState === 'HOME' && onboarded && !onboardingPreview
-      && tutorialStep == null && kikiIntroStep == null && momosukeIntroStep == null && !eventReplay
+      && tutorialStep == null && kikiIntroStep == null && momosukeIntroStep == null && !eventReplay && !newyearScreen /* おみくじを引いている間は待つ(2027-01-01 社長) */
       && battleGuideChecked && battleTutorialStep == null && !loginBonusPopup)) return;
     // ★本番のバトルのあとは、「つづきのれんしゅう」の誘いの判定が終わるまで待つ。誘いが出たら、閉じてから(または練習のあとで)流す
     if (battleMoreUndecided()) return;
@@ -6633,7 +6633,7 @@ function MonsterHeroGame() {
       rhythmEventStoryStartedRef.current = [...rhythmEventStoryStartedRef.current, storyId];
     }
     setEventReplay({ id: storyId, step: 0, live: true });
-  }, [rhythmEventStoryPending, bootPhase, gameState, onboarded, onboardingPreview, tutorialStep, kikiIntroStep, momosukeIntroStep, eventReplay, battleGuideChecked, battleTutorialStep, loginBonusPopup, storyOneAtATime, firstBattleDone, dailyMasuAdvice, battleMoreTick]);
+  }, [rhythmEventStoryPending, bootPhase, gameState, onboarded, onboardingPreview, tutorialStep, kikiIntroStep, momosukeIntroStep, eventReplay, newyearScreen, battleGuideChecked, battleTutorialStep, loginBonusPopup, storyOneAtATime, firstBattleDone, dailyMasuAdvice, battleMoreTick]);
   // 行動カードの絵は、ゲームに入ったら(バトルが始まる前に)1回だけ読み込んでおく。出すときだけ(公開の印かデバッグの切り替え)
   useEffect(() => { if (bootPhase === 'GAME' && battleCardArtOn()) preloadBattleCardArt(); }, [bootPhase, battleCardArtDebug]);
   // 難易度 HELL のお話を、公開した日に全員へ1回だけ流す(RHYTHM_HELL_STORY_TRIGGER が 'release'・2026-10-12 社長の決定)。
@@ -6879,13 +6879,29 @@ function MonsterHeroGame() {
     const id = setInterval(() => { if (newyearOpenAt(Date.now() + 60000) || newyearOpenAt(Date.now() - 60000)) setNewyearTick(n => n + 1); }, 30000);
     return () => clearInterval(id);
   }, []);
+  //   ★クリスマスの終わりをまだ見ていない人には、終章のお話と終わりの知らせを先に出す(2027-01-01 社長「クリスマスが先に流れないとおかしい」)。
+  //     どちらの終章かは共有の合計で決まるので、ここで取りに行く。取れない時・8秒たっても返らない時は、お正月を止めずに進める
+  const newyearXmasAskRef = useRef(''); // '' まだ / 'busy' 取りに行っている / 'skip' 先に流す物は無い
   useEffect(() => {
     if (!newyearOpenAt() || !newyear.loaded || newyearScreen) return;
     if (!Array.isArray(rhythmEventStorySeen) || rhythmEventStorySeen.includes(NEWYEAR_STORY_ID)) return;
     if (!(bootPhase === 'GAME' && gameState === 'HOME') || eventReplay || rhythmEventStoryPending || rhythmHellGuide) return;
     if (rhythmEventStoryStartedRef.current.includes(NEWYEAR_STORY_ID)) return;
+    if (updateGuideQueue.some(n => n && n.id === 'update_notice_xmas_2026_end_v1')) return;
+    const endings = [RAID_XMAS_ENDING_CLEARED_ID, RAID_XMAS_ENDING_NOTCLEARED_ID], known = [...rhythmEventStorySeen, ...rhythmEventStoryStartedRef.current];
+    if (newyearXmasAskRef.current !== 'skip' && RELEASE_FLAGS.raidXmas === true && known.includes(RAID_XMAS_STORY_START_ID)
+      && !endings.some(id => known.includes(id)) && eventStoryAutoPlayOpen(endings[0], Date.now())) {
+      if (newyearXmasAskRef.current === 'busy') return;
+      newyearXmasAskRef.current = 'busy';
+      Promise.race([Promise.resolve().then(() => raidXmasFetchTotals(RAID_XMAS_EVENT.id)), new Promise(done => setTimeout(done, 8000))]).catch(() => null).then((totals) => {
+        const id = totals ? raidXmasStoryCandidates(totals, Date.now()).find(x => endings.includes(x)) : null;
+        newyearXmasAskRef.current = id ? '' : 'skip';
+        if (id) setRhythmEventStoryPending(prev => prev || id); else setNewyearTick(n => n + 1);
+      });
+      return;
+    }
     setRhythmEventStoryPending(prev => prev || NEWYEAR_STORY_ID);
-  }, [newyearTick, newyear.loaded, newyearScreen, rhythmEventStorySeen, bootPhase, gameState, eventReplay, rhythmEventStoryPending, rhythmHellGuide]);
+  }, [newyearTick, newyear.loaded, newyearScreen, updateGuideQueue, rhythmEventStorySeen, bootPhase, gameState, eventReplay, rhythmEventStoryPending, rhythmHellGuide]);
   // 引いて保存できたあと: 減った回数でもう届いているミッションを、今日・今週のコンプリートの数え(マンスリー)に入れておく
   const newyearDrawn = () => {
     const reconciled = reconcileMonthlyMissionCompletions(missionsRef.current);
@@ -13767,7 +13783,7 @@ function MonsterHeroGame() {
   }, [dataLoaded]);
   // 割り込まない場面。お話・おしゃべり・ほかの案内・小窓・演奏中・れんしゅう中・はじめの設定がすむ前
   const quickGuideBusy = bootPhase !== 'GAME' || !dataLoaded || !onboarded || !assistantChosen || tutorialStep != null || battleTutorialStep != null
-    || !!eventReplay || assistantChatOpen || showAssistantPicker || kikiIntroStep != null || momosukeIntroStep != null || !!rhythmPlay
+    || !!eventReplay || !!newyearScreen || assistantChatOpen || showAssistantPicker || kikiIntroStep != null || momosukeIntroStep != null || !!rhythmPlay
     || updateGuideQueue.length > 0 || updateNoticeVisible || !!loginBonusPopup || !!levelCapCompensation || !!soulRankRescueNotice || !!inheritedUniqueCompensation || !!dailyMasuAdvice
     || !!cardTeaserOpen || !!peerReplay || friendShowNotice === 'wait' || friendShowNotice === 'done';
   const quickGuideQuickUnlocked = typeof QUICK_DIFFICULTY_SETTINGS === 'object'
@@ -14237,7 +14253,7 @@ function MonsterHeroGame() {
   useEffect(() => {
     if (bootPhase !== 'GAME' || gameState !== 'HOME' || !dataLoaded || !onboarded ||
         tutorialStep != null || updateGuideQueue.length > 0 || updateNoticeVisible || loginBonusPopup || levelCapCompensation || soulRankRescueNotice || inheritedUniqueCompensation ||
-        dailyMasuAdvice || eventReplay || xmasNovelOpen || dailyMasuAdviceCheckedRef.current || friendShowNotice === '' || friendShowNotice === 'wait' || friendShowNotice === 'done') return;
+        dailyMasuAdvice || eventReplay || newyearScreen || xmasNovelOpen || dailyMasuAdviceCheckedRef.current || friendShowNotice === '' || friendShowNotice === 'wait' || friendShowNotice === 'done') return;
     dailyMasuAdviceCheckedRef.current = true;
     let cancelled = false;
     (async () => {
@@ -14262,7 +14278,7 @@ function MonsterHeroGame() {
       if (!cancelled) setDailyMasuAdvice({ debugCount:null, eligible:true, shortcut: quickClearTotal >= DAILY_MASU_SHORTCUT_MIN_QUICK_CLEARS });
     })();
     return () => { cancelled = true; };
-  }, [bootPhase, gameState, dataLoaded, onboarded, tutorialStep, updateGuideQueue.length, updateNoticeVisible, loginBonusPopup, levelCapCompensation, soulRankRescueNotice, inheritedUniqueCompensation, dailyMasuAdvice, eventReplay, xmasNovelOpen, masuMons.length, friendShowNotice]);
+  }, [bootPhase, gameState, dataLoaded, onboarded, tutorialStep, updateGuideQueue.length, updateNoticeVisible, loginBonusPopup, levelCapCompensation, soulRankRescueNotice, inheritedUniqueCompensation, dailyMasuAdvice, eventReplay, newyearScreen, xmasNovelOpen, masuMons.length, friendShowNotice]);
 
   // モンヒロバトルの入口で仕組みを選んだとき(2026-09-20 ユーザー指示)。
   // 中にモードが1つだけのもの(クイック)は、選んだらそのまま難易度選択へ進める
@@ -14309,7 +14325,7 @@ function MonsterHeroGame() {
     setGameState('BATTLE_DIFFICULTY_SELECT');
   };
   // 「最近のできごとがフレンドに見える」の知らせを出す所。ほかのお話・知らせ・申請が出た起動では出さず、次の起動へ回す。ログインの報酬・お知らせの窓などは、閉じるまで待つ
-  const friendShowNoticeCrowded = updateGuideQueue.length > 0 || !!eventReplay || !!rhythmEventStoryPending || tutorialStep != null || battleTutorialStep != null || kikiIntroStep != null || momosukeIntroStep != null
+  const friendShowNoticeCrowded = updateGuideQueue.length > 0 || !!eventReplay || !!newyearScreen || !!rhythmEventStoryPending || tutorialStep != null || battleTutorialStep != null || kikiIntroStep != null || momosukeIntroStep != null
     || !!dailyMasuAdvice || !!levelCapCompensation || !!soulRankRescueNotice || !!inheritedUniqueCompensation || !!cardTeaserOpen || !!peerReplay || !!rhythmHellGuide || friendRequestInfo.count > 0;
   const friendShowNoticeHold = bootPhase !== 'GAME' || gameState !== 'HOME' || !!loginBonusPopup || updateNoticeVisible || assistantChatOpen || showAssistantPicker || !!successScreenOpen || !!xmasNovelOpen || !!rhythmPlay;
   useEffect(() => {
@@ -27607,7 +27623,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       {/* 助手(みゅあ)のデバッグ表示。デバッグ設定からだけ開ける。通常のプレイでは出ない */}
       {/* ★会話ストーリーが先。流している途中・流す予約があるあいだは、助手の告知を出さない
           (2026-09-11・ユーザー指示「みゅあの前にイベント発生で会話、そのあとに助手からの説明」) */}
-      {bootPhase==='GAME'&&gameState==='HOME'&&onboarded&&tutorialStep==null&&kikiIntroStep==null&&momosukeIntroStep==null&&!eventReplay&&!rhythmEventStoryPending&&!successScreenOpen&&updateGuideQueue.length>0&&(
+      {bootPhase==='GAME'&&gameState==='HOME'&&onboarded&&tutorialStep==null&&kikiIntroStep==null&&momosukeIntroStep==null&&!eventReplay&&!newyearScreen&&!rhythmEventStoryPending&&!successScreenOpen&&updateGuideQueue.length>0&&(
         <HomeUpdateGuideOverlay
           activeAssistant={activeAssistant} assistantBondLevelNow={assistantBondLevelNow}
           assistantCallStyle={assistantCallStyle} breederName={breederName}
@@ -27626,7 +27642,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
 
       {/* フレンド申請が届いているとき、起動して最初にHOMEへ来たところで助手が知らせる。
           閉じたら、同じ申請の組み合わせではこの起動のあいだ出さない(保存はしない。次の起動でまだ届いたままなら、また知らせる) */}
-      {bootPhase==='GAME'&&gameState==='HOME'&&onboarded&&tutorialStep==null&&kikiIntroStep==null&&momosukeIntroStep==null&&!eventReplay&&!rhythmEventStoryPending&&updateGuideQueue.length===0
+      {bootPhase==='GAME'&&gameState==='HOME'&&onboarded&&tutorialStep==null&&kikiIntroStep==null&&momosukeIntroStep==null&&!eventReplay&&!newyearScreen&&!rhythmEventStoryPending&&updateGuideQueue.length===0
         &&RELEASE_FLAGS.friends===true&&friendRequestInfo.count>0&&friendNoticeDismissed!==(friendRequestInfo.ids||[]).join(',')&&(
         <HomeFriendRequestNotice
           activeAssistant={activeAssistant} count={friendRequestInfo.count} names={friendRequestInfo.names}

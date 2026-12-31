@@ -88,11 +88,13 @@ const storyEpisodeTitleParts = (title) => {
 };
 // お話の台詞の窓の上に出る題(10px)。空白で分かれるかたまり(「第1話」「～落ちたひとつ～」)ごとに折る。
 // 1行に入らないと「～落ちたひと／つ～」と最後の字だけ次の行へ落ちていた(2026-12-22)。検査: tools/boot/ja-wrap-check.js(全部の題を同じ部品で描いて見る)
-const StoryTitleLine = ({ prefix = '', title = '' }) => (
-  <p data-story-title-line className="mb-2 text-center text-[10px] font-black tracking-widest text-fuchsia-300">
+// 石の板の窓では、題の帯が1行ぶんの高さなので、長い題は字を縮めて1行に収める(--st-n = 字数)。終わりの「(煉獄まで倒せた)」は一覧で見分けるための印なので、ここでは出さない(2027-01-01 社長「文字位置もずれてる」)
+const storyTitleShown = (title) => String(title || '').replace(/[(（][^()（）]*[)）](～?)$/, '$1');
+const StoryTitleLine = ({ prefix = '', title: fullTitle = '' }) => { const title = storyTitleShown(fullTitle); return (
+  <p data-story-title-line style={{ '--st-n': Math.ceil(storyTextUnits(`${prefix}${title}`)) + 1 }} className="mb-2 text-center text-[10px] font-black tracking-widest text-fuchsia-300">
     {`${prefix}${title || ''}`.trim().split(/\s+/).map((part, i) => <React.Fragment key={i}>{i > 0 ? ' ' : ''}<span className="inline-block max-w-full" style={JA_LABEL_STYLE}>{jaWrap(part)}</span></React.Fragment>)}
   </p>
-);
+); };
 // 'YYYY-MM-DD HH:MM'(日本時間)を時刻へ。読めなければ NaN
 const storyJstMs = (text) => Date.parse(`${String(text || '').trim().replace(' ', 'T')}:00+09:00`);
 const storyTextUnits = (s) => [...String(s)].reduce((a, ch) => a + (/[\x20-\x7e｡-ﾟ]/.test(ch) ? 0.55 : 1), 0);

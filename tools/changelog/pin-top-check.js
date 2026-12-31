@@ -33,6 +33,17 @@ vm.runInContext(`${changelogSrc}\n${partSrc.slice(from, to + 3)}\nglobalThis.x =
 const { CHANGELOG, changelogEventLive } = ctx.x;
 const at = (s) => Date.parse(s);
 
+// 2027-01-01 お正月の札が「イベント」に出ていなかった。助手の告知を付けないイベントも、eventEndAt まで並べる
+{
+  const quiet = CHANGELOG.filter((e) => e && e.type === 'event' && !e.assistantNotice && e.eventEndAt);
+  check('告知を付けないイベントがある(お正月)', quiet.some((e) => /みんなの初詣/.test(e.title)));
+  for (const e of quiet) {
+    const s0 = at(e.visibleFrom || ''), t0 = at(e.eventEndAt);
+    check(`「${e.listTitle || e.title}」は期間の間だけ並ぶ`, Number.isFinite(s0) && !changelogEventLive(e, s0 - 1) && changelogEventLive(e, s0) && changelogEventLive(e, t0 - 1) && !changelogEventLive(e, t0));
+  }
+  check('終わりの分からないイベントは並べない', !changelogEventLive({ type: 'event', eventEndAt: 'x' }, at('2027-01-02T00:00:00+09:00')) && !changelogEventLive({ type: 'event' }, at('2027-01-02T00:00:00+09:00')));
+}
+
 const grand = CHANGELOG.find((e) => e && e.title === 'モンヒロビート本オープン記念のプレゼント');
 check('本オープン記念のお知らせがある', !!grand);
 if (grand) {
