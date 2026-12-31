@@ -56,3 +56,10 @@ for i, c in enumerate(prog):
     for k in (1, 3): put(m, wood(1250), t0 + k * B, .09, .4)
     if i % 8 == 7: [put(m, koto(x, .9), t0 + (3 + j * .125) * B, .15, -.4 + .1 * j) for j, x in enumerate((62, 67, 69, 74, 79, 81, 86, 91))]
 m = room(m, .22, 1.5); k = .5 * np.abs(m).max(); m = np.tanh(m / k) * k; save_bgm('bgm-monsuc-hanami', m, L)
+
+# ---- 3年目「夜桜ちょうちん」: 4つの提灯の合図。高さも音色も変えて、耳だけでも聞き分けられる ----
+b = new(1.0); put(b, koto(62, .95, .5), 0, .75); put(b, drum(118, .3), 0, .40); put(b, bell(74, .8, .4), .01, .22); save('se-hn-lan1', room(b, .2), -4)                               # 1 丸・桜: 低い琴と小太鼓
+b = new(1.0); put(b, flute(69, .55), 0, .62); put(b, koto(69, .7), 0, .30); save('se-hn-lan2', room(b, .2), -4)                                                                        # 2 長い・三日月: 笛
+b = new(1.0); put(b, wood(1480, .12), 0, .55); put(b, koto(76, .9, .2), 0, .72); put(b, koto(76, .5, .2), .11, .34); save('se-hn-lan3', room(b, .2), -4)                                # 3 四角・星: 拍子木と、2つ続く琴
+b = new(1.0); put(b, bell(83, 1.0, .9), 0, .62); put(b, bell(95, .7, .5), .02, .20); save('se-hn-lan4', room(b, .24), -4)                                                              # 4 ひょうたん・だんご: 高い鈴
+b = new(1.2); put(b, wood(980), 0, .4); put(b, koto(81, .8), .10, .45); put(b, koto(86, .9), .22, .5); save('se-hn-turn', room(b, .2), -7)                                             # 「あなたの番」の合図

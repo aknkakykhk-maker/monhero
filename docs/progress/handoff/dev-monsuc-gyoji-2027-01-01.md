@@ -1,7 +1,7 @@
 # 引き継ぎメモ: モンサクの季節の行事(2027-01-01)
 
 担当の名前は「モンサク行事くん4」。受け持ちは季節の行事だけ。モンサクのほかの画面(重さ・試合の勝ち負け・技の伝授)は「モンサクくん2」なので触らない。
-最初に [`docs/progress/monsuc-remake-1231/README.md`](../monsuc-remake-1231/README.md) の「1つ目」「2つ目」を読む。写真と動画は同じ所の `xmas/`・`hw1/`〜`hw3/`・`xmas2/`・`xmas3/`・`hana1/`・`hana2/`。
+最初に [`docs/progress/monsuc-remake-1231/README.md`](../monsuc-remake-1231/README.md) の「1つ目」「2つ目」を読む。写真と動画は同じ所の `xmas/`・`hw1/`〜`hw3/`・`xmas2/`・`xmas3/`・`hana1/`〜`hana3/`。
 
 ## いまの場所(2027-01-01 4時ごろ・担当「モンサク行事くん4」)
 
@@ -15,15 +15,15 @@
 | 4 | そりすべりの丘(12月3年目) | `claude/monsuc-season-xmas3` | 動画を見せて返事待ち(窓口の指摘2点は直し済み) | 3の後に PR |
 | 5 | 花びらあつめ(花見1年目) | `claude/monsuc-season-hana` | 題字の雪を桜に替えた(1/1 3:20)。返事待ち | 4の後に PR |
 | 6 | ごちそう重箱(花見2年目) | `claude/monsuc-season-hana2` | 動画を窓口へ送った。返事待ち | 5の後に PR |
+| 7 | 夜桜ちょうちん(花見3年目) | `claude/monsuc-season-hana3` | 動画を窓口へ送った。返事待ち | 6の後に PR |
 
-次に作る順: 花見3年目 → 夏祭り1〜3 → 初もうで1〜3 → 七夕1〜3 → バレンタイン1〜3 → 最後の初もうで・最後の花見。お盆は作らない。
+次に作る順: 夏祭り1〜3 → 初もうで1〜3 → 七夕1〜3 → バレンタイン1〜3 → 最後の初もうで・最後の花見。お盆は作らない。
 
-### 次の1手: 花見3年目(`ev.season.apr3`・33ターン目)
+### 次の1手
 
-- 遊び(窓口 OK): **夜桜の提灯がともる順番を覚えて、同じ順に押す**
-- 絵は番号17の枝 `codex-monsuc-season2-1231` の `places/hanami3-*`・`kinen/kinen-hanami3`。提灯と題字は `hn2_props.py` に足す(題字は `title-hn2` と同じ作り。雪の糖衣は使わない)
-- 芯: `SEA_V` を 9、`since: 9`、`free: true`、id は `hana3`、効き目は `guts`。`TURN` と撮る道具の `EV`(`month: 4`)・途中で閉じる検査の `job`・`act`・`monsuc-xmas-season-check.js` の着替えない一覧に足す
-- 縦の画面で手前に大きな物を置く時は `MsxHnBack`(56-monsuc-season-hn1.jsx)で、助手とモンスターを奥に立たせる。足・顔に重ねない
+1. #11350 が main に入ったら(窓口が知らせる)、下から1つずつ PR。毎回 main を取り込み、`node tools/build.js` → `run-checks.js --changed`(手元 約520本・20分)→ `ci-turn push`。ミハリの確認は窓口が頼む
+2. 待つ間は夏祭り1年目(`ev.season.aug1`・id は `natsu1`)。遊びの案を先に窓口へ出す(済んだ遊び: 灯りを止める・なぞる・照らして探す・受け止める・押して放す・引いて放す・なでて集める・形を合わせてつめる・順番を覚えて押す。同じ物は使わない)。絵は番号13・17・18 の枝 `codex-monsuc-season2-1231` の `places/natsu*` を先に見る
+3. 手本は `56-monsuc-season-hn2.jsx`・`hn3.jsx`、絵は `hn2_props.py`・`hn3_props.py`(共通の部品 `m`・`put`・`plate`・`lantern`・`petal5` がそのまま使える)。芯の `SEA_V` は次が 10
 
 ### 月の初めに起きる行事(1月・4月・8月)の決まり
 
@@ -63,6 +63,9 @@
 - `xm_props.py` の `slab` は、横 ±1.5 の中の形しか描けない
 
 - 撮る時に、ほかの重い仕事を同時に動かすと、題字が消えた後を撮ってしまう。Blender と撮影は同時に動かさない
+- `run-checks.js` を回している間に、ファイルや枝を変えると結果が混ざる。回し終わってから次へ進む
+- `monsuc-aid2-check.js` は、昔のコミット `bec14650` が手元に無いと落ちる(履歴の浅い手元だけ)。`git fetch --depth=1 origin <全けたの番号>` で取り寄せると通る
+- 前の行事が「選ぶ所の無い形」(3年目の花見・最後の花見など)の時は、`msxSeasonRunFix` が `watch` に戻す。検査は `OLD(id)` で見る
 - 上から見下ろす絵で、種や粒を「だいたいの高さ」に置くと、ななめから見た絵で浮いて見える。面の式から高さを出す
 - `monsuc-season-shoot.js --live` は、行事ごとの部品(`MSX_SEASON_DEFS`)だけを今の中身に差し替える。共通の台・芯・台本を直した時は `node tools/build.js`(約75秒)をしてから撮る
 - Blender の平らな形を `offset` で縮めると、とがった所が裏返る。輪かくは距離の絵から取る(`inset`・`soft`・`glyph`)

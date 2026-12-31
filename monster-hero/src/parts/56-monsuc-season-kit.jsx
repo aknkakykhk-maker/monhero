@@ -14,7 +14,7 @@ const msxSeasonShowOf = (view) => { const k = msxShowKind(view); return k === 'x
 const msxSeasonRunFix = (run, E) => {
   const o = run && run.out; const v = o && o.ev; if (!v || !v.show || o.picked || !E || E.showOf(run.s, v.id)) return run;
   const p = run.s.ev && run.s.ev.pend; const r = p && p.id === v.id ? E.open(run.s, p.slot) : null; const old = r && r.out && r.out.ev; const { show: _show, ...rest } = v; void _show;
-  const ch = (E.BY_ID[v.id] && E.BY_ID[v.id].ch) || {}; return { ...run, out: { ...o, ev: old && !old.show ? old : { ...rest, lines: v.id, choices: (v.choices || []).filter((x) => ch[x.c]) } } };
+  const ch = (E.BY_ID[v.id] && E.BY_ID[v.id].ch) || {}; const choices = (v.choices || []).filter((x) => ch[x.c]); return { ...run, out: { ...o, ev: old && !old.show ? old : { ...rest, lines: v.id, choices, watch: !choices.length } } }; // 選ぶ所の無い前の行事(3年目の花見)は、見るだけの形(watch)に戻す
 };
 const msxSeaPlayFile = (f) => { if (typeof SuccessSound !== 'undefined' && SuccessSound.seFile) SuccessSound.seFile(f, { now: true }); };
 // 記念の品の効き目の言い方(芯の表 MEMENTO。1つの品に1種類)

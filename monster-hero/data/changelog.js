@@ -39,6 +39,15 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2027-01-01 03:55', type:'update', group:'success', status:'new', releaseFlag:'monsucSeason', helpId:'success-dex',
+    title:'モンヒロサクセスに「夜桜ちょうちん」を追加',
+    image:'images/success/season/news-hana3.webp?v=ab496dcfbb51',
+    items:[
+      'モンヒロサクセスの3年目の花見が、指で遊べる「夜桜ちょうちん」になりました。4月になると始まり、ターンは使いません。花見が出るかどうかは、育成ごとに変わります。',
+      '4つの提灯がともる順番を覚えて、同じ順に押します。3回あり、数は3つ・4つ・5つと増えます。提灯は形・絵がら・音がそれぞれ違います。1回まちがえても、もう一度見てやり直せます。',
+      '記念の品は「夜桜の木」です。その育成の間、大会の試合を始める時のガッツが2増えます。',
+      '次に始める育成からです。途中の育成は、始めた時の行事のまま続きます。',
+    ] },
   { date:'2027-01-01 03:25', type:'update', group:'success', status:'new', releaseFlag:'monsucSeason', helpId:'success-dex',
     title:'モンヒロサクセスに「ごちそう重箱」を追加',
     image:'images/success/season/news-hana2.webp?v=7f786d05678d',

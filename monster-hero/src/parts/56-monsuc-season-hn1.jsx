@@ -36,6 +36,8 @@ const msxHn1Layout = (W, H) => {
 };
 // 縦の画面で、手前に大きな物がある間だけ、助手とモンスターを少し奥(上)に立たせる(足や顔に重ねない)。foot … 足の高さ(画面の高さに対して)/ a・m … 助手・モンスターの大きさ
 function MsxHnBack({ P, on, foot, a, m, x = 0 }) { const { L } = P; if (!on || L.land) return null; const y = (q, k) => Math.round(L.H * (foot + k) - q.y); return <style>{`.msx-xm.hn .xm-aid{translate:${Math.round(L.W * x)}px ${y(L.aid, 0)}px;scale:${a}}.msx-xm.hn .xm-mon{translate:0 ${y(L.mon, 0.012)}px;scale:${m}}`}</style>; }
+// 遊びの途中で1つうまくいくたびに、モンスターが小さくはねる(判定の字は出さない)
+const msxHnHop = (P) => { const e = !P.calm && P.mon.current && P.mon.current.querySelector('.mv'); if (e && e.animate) e.animate([{ transform: 'none' }, { transform: 'translateY(-9%) scale(.97,1.04)' }, { transform: 'scale(1.04,.95)' }, { transform: 'none' }], { duration: 360, easing: 'ease-out' }); };
 function MsxHn1Stage({ P }) { const lit = P.opened && P.grade !== 'miss'; return <><MsxHnBack P={P} on={P.phase === 'shake' || P.phase === 'open'} foot={0.628} a={0.78} m={0.86}/><img className="sea-bg" src={msxHnSrc(`hn1-${P.L.land ? 'yoko' : 'tate'}-${lit ? 1 : 0}`)} alt="" draggable={false} data-msx-hn-lit={lit ? 1 : 0}/></>; }
 // 舞う花びらと指の跡は1枚の canvas に描く。集めた花びらは玉へ飛び、玉の大きさだけを書きかえる
 function MsxHn1Play({ P }) {
