@@ -84,6 +84,7 @@ for (const mode of ['story', 'lap', 'train']) {
 }
 
 const tooHard = []; // 一撃で倒れる技は、ほかの項目を見終えてから全部まとめて知らせる
+const bossHard = [];
 // 順番を変えても、同じ種と同じ装備なら同じ戦いになる。別の隊の装備は渡さない。
 for (const no of range(11, 20)) {
   const teams = counters(no), seed = seedOf(0, no);
@@ -140,10 +141,11 @@ for (const no of range(11, 20)) {
     }
     const probe = unguarded(b);
     assert(probe.shots >= b.foe.techs.length);
-    // その話までに拾える防具とアクセ・同じ装備ランクの武器を付けた隊なら、成績60％の防御で、どの技の1撃にも耐える。
+    // その話までに拾える防具とアクセ・同じ装備ランクの武器を付けた隊なら、成績60％の防御で、道中はどの技の1撃にも耐える。
+    // ボスの1撃には上限を付けない(社長 r1226-601)。ボスは落とさず、ライフに対する割合を記録に出す。
     //   敵の1撃に上限は無い(社長 r1226-518・610)ので、「付けられる物を付ければ耐える」で見る(2026-12-31 窓口の決め)。見る戦いと技の数は前と同じ
     const ready60 = { ...b, members: worn(b.run.step) }, hard = unguarded(ready60, .6);
-    if (hard.lethal) tooHard.push(`第${no}話 ${b.run.step + 1}戦目 ${b.foe.sp} ${hard.lethal}/${hard.shots}通り(最大 ライフの${Math.round(hard.peak * 100)}%)`);
+    if (hard.lethal) (b.foe.kind === 'boss' ? bossHard : tooHard).push(`第${no}話 ${b.run.step + 1}戦目 ${b.foe.sp} ${hard.lethal}/${hard.shots}通り(最大 ライフの${Math.round(hard.peak * 100)}%)`);
     seen++;
   }
   assert.equal(seen, 3);
@@ -232,5 +234,6 @@ outfit(swapped, 11);
 assert.deepEqual(swapped.party.members.map(m => m.sp), changed);
 assert.deepEqual(journey(picks[0], { ...equipped, resume: saved }, 0, 12), usual);
 assert.deepEqual(saved, copy);
+if (bossHard.length) console.log('記録: 1撃でライフを超えるボスの技(上限なし・r1226-601)\n' + bossHard.join('\n'));
 assert.equal(tooHard.length, 0, '物語の一撃が強すぎる\n' + tooHard.join('\n'));
 console.log('初戦の差・支給と強化の分離・属性3組・合計ライフ・未到達・再現性を確認');
