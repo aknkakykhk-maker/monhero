@@ -69,7 +69,7 @@ async function game(page) {
 }
 
 async function shot(page, gear) {
-  await wear.dress(page, gear);
+  await wear.dress(page, gear, sp);
   await page.evaluate(BATTLE, [[[sp, weapons[sp]]], 1, 1, 'ally', 'wa', true]);
   await page.waitForFunction(() => {
     const images = [...document.querySelectorAll('.bqp-allies img')];

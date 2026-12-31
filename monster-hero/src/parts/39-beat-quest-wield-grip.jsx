@@ -135,7 +135,7 @@ const beatQuestGripParts = (im, sp, form, W0, k, key = '') => {
     if (K.how === 'tongue') lay('bed', 440, 690, 280, 66, (x) => { x.beginPath(); x.moveTo(466, 694); x.lineTo(692, 694); x.quadraticCurveTo(704, 722, 672, 738); x.quadraticCurveTo(628, 751.5, 580, 751.5); x.quadraticCurveTo(528, 751.5, 486, 738); x.quadraticCurveTo(456, 722, 466, 694); x.closePath(); x.fillStyle = beatQuestGripMix(cl, cl, 0); x.fill(); }); // 口の中に描いてある舌の先を、奥の色で平らにする(のびた舌と2枚に見えないように)
     if (K.how === 'tongue') lay('lip', 280, 490, 510, 206, (x) => { beatQuestGripLine(x, [[318, 490], ...K.lip, [784, 490]], true); x.clip(); pic(x); }); // 上くちびる。舌の付け根の上へ重ね、口の中から出ているように見せる
     if (K.how === 'tail') {
-      L.leg = beatQuestGripTailArt(im, K, k);
+      L.leg = beatQuestGripTailArt(im, K, k); if (typeof beatQuestWearTail === 'function') beatQuestWearTail(L.leg.cv, sp, K, k, BEAT_QUEST_WEAR.still({ sp, form })); // 足元の装備
     } else {
       // 舌: 広い舌が柄の手前を通り、丸くて太い先が向こうへ回りこんで、のり巻きのように1回くるむ。下の縁に厚み、まん中に浅いみぞ(社長 r1223-681)
       const h = w / 2, y0 = -r - 26, x0 = F0.x0 || 0, y1 = r + h * 0.42; L.x0 = x0; L.yB = y0 + 5; L.sl = 0;
