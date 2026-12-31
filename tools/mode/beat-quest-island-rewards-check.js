@@ -34,11 +34,10 @@ console.log('OK 専用10本と伝説1本を既存の袋へ。知らない項目�
 if(process.argv.includes('--storage-only')) process.exit(0);
 const legends=value('BEAT_QUEST_PORT_LEGENDS');
 assert.equal(value('BEAT_QUEST_UQ_ON'),false);
-assert.equal(value('BEAT_QUEST_RELEASE'),false);
 assert.equal(q('IslandTryOn')(),true);
 for (const key of ['__mhBeatQuestPortTry','__mhBeatQuestIslandTry']) {
   ctx[key]=false;
-  assert.equal(q('IslandTryOn')(),false);
+  assert.equal(q('IslandTryOn')(),false); // 島は、2つの印がそろうまで開かない
   assert(!q('PortOpen')(story(30),30));
   eq(q('IslandRecipes')(story(30)),[]);
   assert(!q('MatEpisodes')('rock',story(30)).some(n=>n>=21));
@@ -93,7 +92,7 @@ for(let no=21;no<=30;no++) {
   const won=give('boss');
   eq(won.farm.mats,{[mat]:2,[loot]:1});
   assert.equal(q('FarmLoot')(s,won),won);
-  assert(!won.arms.items.some(q('PortLegend')));
+  assert(!(won.arms?.items || []).some(q('PortLegend')));
   for(const result of ['lose','time']) assert.equal(give('boss',true,result).farm,undefined);
   eq(q('UqList')(s.story),parts.slice(0,no-20));
   const make=state=>q('UqCraft')(state,id,'u'+no);

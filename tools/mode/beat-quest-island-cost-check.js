@@ -3,8 +3,8 @@
 // 素材の持ち越し、分解と消費はなし。成績ではなく手動勝利時の当日通算で端数の追加を計算。
 'use strict';
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
-const { plans } = require('../../docs/progress/beat-quest-ch2-build-2026-12-27/balance.json');
-const src = ['turn','island','auto','farm'].map(n=>fs.readFileSync(path.join(__dirname,'../../monster-hero/src/parts/39-beat-quest-'+n+'.jsx'),'utf8'));
+const plans = { '半分': [1, 2, 1, 1, 1, 2, 1, 1, 1, 2], '目安': [2, 3, 2, 3, 2, 3, 2, 3, 2, 3] }; // 第21〜30話を、1話あたり何周するか
+const src = ['weapon','turn','island','auto','farm'].map(n=>fs.readFileSync(path.join(__dirname,'../../monster-hero/src/parts/39-beat-quest-'+n+'.jsx'),'utf8'));
 const { cost, weapon, drop, first, mul, small, pair } = vm.runInNewContext(src.join('\n;\n') + [
   '\n({cost:BEAT_QUEST_ISLAND_COST, weapon:BEAT_QUEST_ISLAND_LEGEND, pair:beatQuestIslandMats,',
   'drop:BEAT_QUEST_LAP_DROP, first:BEAT_QUEST_FARM_DROP, mul:beatQuestLapMul, small:BEAT_QUEST_LAP.minions})'

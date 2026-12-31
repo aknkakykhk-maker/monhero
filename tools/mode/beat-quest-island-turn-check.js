@@ -4,7 +4,8 @@
 'use strict';
 const assert = require('node:assert/strict');
 const Q = require('./beat-quest-measure').measureIsland();
-const party = { members: ['Mocchi','Tiger','Suezo'].map((sp) => ({ sp, exp: 10421 })) };
+const teamOf = (...sps) => ({ members: sps.map((sp) => ({ sp, exp: 10421 })) });
+let party = teamOf('Mocchi','Tiger','Suezo');
 const arm = (form, unique = false) => ({
   form, uid: form, rarity: form === 'spear' && unique ? 'L' : 'R', plus: 0, dup: 0,
   tier: form === 'spear' ? 4 : 3, ...(unique ? { uniq:'island_' + form } : {}),
@@ -19,7 +20,7 @@ const start = (no, forms = ['stick','claw','whip'], special = [], boss = Q.beatQ
   const equip = { arms: Q.beatQuestNormalizeArms({ v:3,items }), armWield, armSlots:4 };
   const b = Q.beatQuestTurnStart({ party, tier:2, ch:no>20 ? 3 : no>10 ? 2 : 1, progression:true, boss, equip });
   b.run = { story:no, ch:Math.ceil(no/10), step:2 };
-  assert.equal(b.foe.island?.no,no>20?no:undefined);
+  if (no>20) assert.equal(b.foe.port?.no,no);
   assert.equal(!!b.islandGear,special.length>0);
   return b;
 };
@@ -56,52 +57,67 @@ const chart = (b,t) => {
   }
 };
 for(let no=21;no<=30;no++){
-  const b=start(no), cycle=(no===24||no===30)?4:3;
+  const b=start(no);
   const f=Q.beatQuestStoryBossOf(no);
-  assert.equal(b.foe.port,undefined);
   assert.equal(start(no,['stick','claw','whip'],['claw']).members[1].wt['wa:claw'].islandUq,21);
   if(no===30){assert.equal(b.foe.name,'八音の大波'); assert.equal(f.name,'鈴の姫チェレ');}
   const seen=new Set();
   for(let k=0;k<10;k++){
     const route=Q.beatQuestRunPlan({party,boss:f,seed:30*k+no});
     for(const mob of route.slice(0,2)){
-      assert.equal(mob.islandNo,no);
+      assert.equal(mob.portNo,no);
       const key=[mob.sp,mob.look,mob.kind].join('/');
       if(seen.has(key)) continue;
       seen.add(key);
       const road=start(no,undefined,[],mob);
       for(let r=1;r<=road.foe.techs.length;r++){
-        road.round=r;
+        road.round=r; road.foe.acts=r-1;
         chart(road,Q.beatQuestFoeTechNow(road));
       }
     }
   }
-  for(let k=1;k<=cycle*2;k++){
-    b.round=k;
-    const t=Q.beatQuestFoeTechNow(b), j=(k-1)%cycle;
-    assert.equal(t.rank,[1,2,no===30?4:3,1][j]);
+  // 次の技はくじで決まるので、3つを1つずつ番にして、実際の演奏譜と攻撃対象を見る(くじと仕掛けは beat-quest-island-rules-check.js)
+  for(const next of [0,1,2]){
+    b.foe.port.next=next;
+    const t=Q.beatQuestFoeTechNow(b);
+    assert.equal(t.name,Q.BEAT_QUEST_ISLAND_FOES[no].skills[next].name);
     chart(b,t);
     const log=last(call(b,-1));
     assert.equal(log.tech,t.name);assert.equal(log.target,t.target);
     assert.equal(log.vs.filter(x=>x>0).length,log.target==='all'?3:1);
   }
 }
-assert.equal(moves.size,42);
-console.log('OK 敵42技の譜面、推奨比3段階で計'+chartCount+'件の同じ手の間隔・同時押し・長押し・地上と空中');
+assert.deepEqual([...moves].sort(),Object.values(Q.BEAT_QUEST_ISLAND_FOES).flatMap(f=>[f.road,...f.skills].map(t=>t.name)).sort(),'譜面を見ていない技がある');
+console.log('OK 敵'+moves.size+'技の譜面、推奨比3段階で計'+chartCount+'件の同じ手の間隔・同時押し・長押し・地上と空中');
 assert(start(20).foe.port);
 assert(!start(1).foe.port);
-console.log('OK 島のボス10体、各2巡の実際の演奏譜と攻撃対象。港・第1章では島の印なし');
+console.log('OK 島のボス10体、3つの技の実際の演奏譜と攻撃対象');
 {
-  // 味方の支援と、攻撃が回復になる場合。どちらも一撃の扱いにしない。
+  // 味方の支援は一撃の扱いにしない。「癒しの花」の攻撃は、回復が付いても一撃
   const b=start(21), aid=call(b,0);
-  assert.equal(aid.foe.island.sand,undefined);
+  assert(aid.foe.port.sand);
   b.members[1].fx={healer:true};
   b.queue=[{who:'ally',i:1},{who:'foe',i:0}];
   const nurse=Q.beatQuestTurnApply(b,.8,'wa:claw');
-  assert.equal(last(nurse).k,'heal');assert.equal(nurse.foe.island.sand,undefined);
-  const smash=call(aid,1);assert.equal(smash.foe.island.sand,1);
-  assert.equal(aid.foe.island.sand,undefined);
+  assert.equal(last(nurse).k,'ally');assert(!nurse.foe.port.sand);
+  const smash=call(aid,1);assert(!smash.foe.port.sand);
+  assert(aid.foe.port.sand);
 }
+{
+  // 相棒3体は、武器の技の表が別(beatQuestArmRankTech)。そちらでも、島の専用武器の働きと説明が付く
+  let n=0;
+  for(const [id,u] of Object.entries(Q.BEAT_QUEST_ISLAND_UNIQUES)) for(const sp of ['Mocchi','Tiger','Suezo']) {
+    const w={uid:id,form:u.form,uniq:id,rarity:'R',tier:3,plus:0,dup:0};
+    if(!Q.beatQuestArmCanUse(sp,w)) continue;
+    const t=Q.beatQuestArmTech(w,sp), b=start(21);
+    assert.equal(t.islandUq,u.ep,sp+' '+u.name+'の働きが付かない');
+    assert(Q.beatQuestArmRows(b,b.members[0],t).some(x=>x.text===u.say),sp+' '+u.name+'の説明が出ない');
+    n++;
+  }
+  assert(n>=10); console.log('OK 相棒3体に島の専用武器の働きが付く '+n+'組');
+}
+// ここからは、元の役割の技を持つ3体で、働きの数字を見る
+party=teamOf('Golem','Zan','Oboro');
 {
   const b=start(27,['spear','claw','whip'],['claw','whip']);
   const claw=call(b,1);

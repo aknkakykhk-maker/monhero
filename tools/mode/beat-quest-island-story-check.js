@@ -13,7 +13,7 @@ const lines = book.split('\n').filter(l => l.startsWith('{'));
 const rows = parse('[' + lines.join('\n') + ']');
 const loc = { '始まり':'start', '1戦目の後':'mid', 'ボスの前':'boss', '終わり':'end' };
 const sections = new Map(), where = [], boxes = [], art = new Set(), fx = new Set();
-let ep = 0, scene = '', i = 0;
+let ep = 0, scene = '', i = 0, stand = [];
 for (const line of book.split('\n')) {
   if (/^## 第/.test(line)) ep = 20 + Number(line.match(/第(\d+)話/)[1]);
   if (/^## OUT-/.test(line)) { ep = 0; scene = ''; }
@@ -22,6 +22,7 @@ for (const line of book.split('\n')) {
   if (!line.startsWith('{')) continue;
   const r = rows[i++];
   where.push([ep,scene]);
+  if (r.stand) stand = r.stand; else if (r.bg) stand = []; // 立つ人は、次に書き直すか背景が変わるまで続く
   if (ep && scene) {
     const name = ep + '/' + scene;
     if (!sections.has(name)) {
@@ -40,7 +41,7 @@ for (const line of book.split('\n')) {
     assert(r.t || r.fxText, '読み返しの文');
     assert(!r.bandBig && !r.memory && !r.islandArt && !r.islandFx, '箱だけを出す');
   }
-  if (r.islandArt) { assert.equal(r.stand?.length,1); art.add(r.islandArt); }
+  if (r.islandArt) { assert.equal(stand.length,1,`第${ep}話 ${scene} ボスの絵の隣に立つのは1人`); art.add(r.islandArt); }
   if (r.islandFx) fx.add(r.islandFx);
   assert(!r.portArt && !r.portFx && !r.weaponArt);
 }
@@ -58,7 +59,7 @@ assert.equal(rows[rows.findIndex(r=>r.islandBox==='pack')+1].islandFx,'address')
 const back=cape.findIndex(r=>r.islandBox==='return');
 assert.deepEqual(cape.slice(back+1,back+5).map(r=>r.islandFx),['address','unseal','closed','open']);
 assert(cape.findIndex(r=>r.islandBox==='cape') < cape.findIndex(r=>r.bg==='bq3_chest_cape_color'));
-assert.equal(rows.filter(r=>r.islandFx==='notes').length,2);
+assert.equal(rows.filter((r,k)=>r.islandFx==='notes'&&rows[k-1]?.islandFx!=='notes').length,2);
 assert(ui.includes('BEAT_QUEST_STORY_FOES[no]'));
 console.log('OK 台本 '+rows.length+'行・台詞'+rows.filter(r=>r.t).length+'行・40場面・合図'+rows.filter(r=>r.islandFx).length+'か所・10体・箱4回');
 if (!process.argv.includes('--source-only')) {

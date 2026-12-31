@@ -59,7 +59,7 @@ md.forEach((raw, i) => {
     const who = field(line, 'who'); const e = field(line, 'e');
     const t = field(line, 't'); const fx = field(line, 'fxText');
     if (who) row.who = who; if (e) row.e = e; if (t) row.t = t; if (fx) row.fxText = fx;
-    for (const k of ['bandArt', 'bg', 'bgm', 'frame', 'cut', 'portFx', 'portArt', 'islandFx', 'islandArt', 'islandBox', 'second']) { const v = field(line, k); if (v) row[k] = v; } // bandArt … 題字の帯に出す絵(本体の定数の名前・BEAT_QUEST_LOGO_ART)
+    for (const k of ['bandArt', 'bg', 'bgm', 'frame', 'cut', 'portFx', 'portArt', 'islandFx', 'islandArt', 'islandBox', 'tint', 'second']) { const v = field(line, k); if (v) row[k] = v; } // bandArt … 題字の帯に出す絵(本体の定数の名前・BEAT_QUEST_LOGO_ART)
     if (/band:true/.test(line)) row.band = true; if (/bandBig:true/.test(line)) row.bandBig = true;
     const hm = line.match(/holdMs:(\d+)/); if (hm) row.holdMs = Number(hm[1]);
     // 父の回想(社長 12/18 選択「第1・2章の2つを先に」): memory … 回想の色・figOut … 立ち絵を出さない・bq0Se … 第0章の音の合図(新しい音は足さない)
@@ -71,6 +71,7 @@ md.forEach((raw, i) => {
     if (row.stand && (row.stand.length > 2 || row.stand.some((id) => !known.has(id) && !/^foe2$|^foe:\w+$/.test(id)))) problems.push(`${where} ${i + 1}行目: 立ち絵は登録済みの話し手を2人まで`);
     if (row.portArt && (row.stand?.length !== 1 || !/^port_[a-z]+$/.test(row.portArt))) problems.push(`${where} ${i + 1}行目: 港の山場の絵は話し手1人と組にする`);
     if (row.islandArt && ((row.stand && row.stand.length > 1) || !(Number(row.islandArt) >= 21 && Number(row.islandArt) <= 30))) problems.push(`${where} ${i + 1}行目: 島の相手の絵は話し手1人と組にする`);
+    if (row.tint && !['dusk', 'night', 'lamp'].includes(row.tint)) problems.push(`${where} ${i + 1}行目: 知らない時間の色 ${row.tint}`);
     if (row.islandBox && !['lesson', 'pack', 'return', 'cape'].includes(row.islandBox)) problems.push(`${where} ${i + 1}行目: 知らない箱の遊び ${row.islandBox}`);
     if (who && !known.has(who) && !NEW.has(who)) problems.push(`${where} ${i + 1}行目: 話し手 ${who} が登録されていない`);
     if (e && !EXPR.includes(e)) problems.push(`${where} ${i + 1}行目: 表情 ${e} は8つのどれでもない`);
@@ -127,7 +128,7 @@ const jsStr = (v) => JSON.stringify(String(v).replace(/\\n/g, '\n').replace(/\\'
 const rowJs = (r) => {
   const parts = [];
   if (r.band) parts.push('band:true'); if (r.bandBig) parts.push('bandBig:true');
-  for (const k of ['bandArt', 'bg', 'bgm', 'frame', 'cut', 'portFx', 'portArt', 'islandFx', 'islandArt', 'islandBox', 'second', 'who', 'e']) if (r[k]) parts.push(`${k}:${jsStr(r[k])}`);
+  for (const k of ['bandArt', 'bg', 'bgm', 'frame', 'cut', 'portFx', 'portArt', 'islandFx', 'islandArt', 'islandBox', 'tint', 'second', 'who', 'e']) if (r[k]) parts.push(`${k}:${jsStr(r[k])}`);
   if (r.frame === 'game') parts.push('frameLabel:"ビートクエスト"'); // わくの見出し(60-app.jsx のお話の画面・書かなければ「モンヒロ事件簿」)
   if (r.floor) parts.push(`floor:${jsStr(r.floor)}`);
   if (r.fxText) parts.push(`fxText:${jsStr(r.fxText)}`);

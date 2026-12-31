@@ -9,7 +9,7 @@ const portOnly=process.argv.includes('--port-only');
 const code=fs.readFileSync(path.join(__dirname,'beat-quest-playthrough.js'),'utf8');
 const init=code.slice(code.indexOf('const INIT = () => {'),code.indexOf('const AUDIO_HOOK ='));
 async function run(){
-  const b=await browser.launch({executablePath:process.env.BQ_EXECUTABLE||undefined, headless:true});
+  const b=await browser.launch({executablePath: process.env.BQ_EXECUTABLE || require('./beat-quest-port-browser').chrome, headless:true});
   try {
     if(dir)fs.mkdirSync(dir,{recursive:true});
     const p=await b.newPage({hasTouch:true,isMobile:true,viewport:{width:390,height:844},serviceWorkers:'block'});

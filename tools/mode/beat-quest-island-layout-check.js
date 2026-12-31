@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 const { openQuest } = require('./beat-quest-port-browser');
 
 // 1場面を組んで画面に置く。round … ラウンド / foe … 敵の番 / hp … 敵の残りの割合 / lap … 4戦の周回で長い名前と弱体つき
-function draw({ ep, round = 1, foe = false, hp = 1, lap = false, legend = false, loose = false }) {
+function draw({ ep, round = 1, foe = false, hp = 1, lap = false, legend = false, loose = false, best = false }) {
   window.__bqIsland?.root.unmount(); window.__bqIsland?.slot.remove();
   const slot = document.createElement('div');
   slot.style.cssText = 'position:fixed;inset:0;z-index:100000;isolation:isolate';
@@ -27,13 +27,16 @@ function draw({ ep, round = 1, foe = false, hp = 1, lap = false, legend = false,
   const b = beatQuestTurnStart({ party, boss: foes[2], tier: 2, equip, progression: true, ch: 3 });
   b.run = { step: lap ? 3 : 2, foes: lap ? [foes[0], ...foes] : foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed, story: ep, ch: 3, lap };
   b.round = round; b.foe.hp = Math.max(1, Math.round(b.foe.hpMax * hp)); b.members[1].x = 100;
-  if (loose) b.foe.island.loose = true;
+  if (loose) b.foe.port.loose = true;
+  if (best) b.foe.port.next = 2; // 決め技の予告(合図の札と、体の後ろの幕も出る)
+  if (best && ep === 30) b.foe.port.left = 3;
+  beatQuestIslandSync(b);
   if (legend) b.members[0].gravity = 1;
   if (lap) { b.members[0].name = 'クリスマスピクシー'; b.foe.xd = { taken: { v: 0.25, t: 2 }, atkDown: { v: 0.1, t: 2 } }; }
   const allies = b.queue.filter((u) => u.who === 'ally');
   b.queue = foe ? [{ who: 'foe', i: 0 }, ...allies] : [...allies, { who: 'foe', i: 0 }];
   BEAT_QUEST_BOSS_SEEN.key = [seed, b.run.step, 0].join('|');
-  ReactDOM.flushSync(() => root.render(React.createElement(BeatQuestBattle, { key: JSON.stringify([ep, round, foe, hp, lap, legend]), st: { ...state, ...gift, party, battle: b }, onBack: noop, onPlay: noop })));
+  ReactDOM.flushSync(() => root.render(React.createElement(BeatQuestBattle, { key: JSON.stringify([ep, round, foe, hp, lap, legend, best, loose]), st: { ...state, ...gift, party, battle: b }, onBack: noop, onPlay: noop })));
 }
 async function measure({ ep, foe }) {
   await document.fonts.ready;
@@ -41,13 +44,13 @@ async function measure({ ep, foe }) {
   await frame(); await frame();
   const { slot } = window.__bqIsland, fail = [], q = (s) => slot.querySelector(s);
   for (const a of slot.getAnimations({ subtree: true })) if (a.animationName === 'bqpPop') a.finish();
-  const need = ['[data-port-boss="' + ep + '"]', '[data-beat-quest-foe-stage="' + ep + '"]', '.bqpt-cue', '.bqp-order', ...(foe ? ['[data-beat-quest-guard-pick]', '.bqp-next.now'] : ['.bqp-pred', '.bqp-next'])];
+  const need = ['[data-port-boss="' + ep + '"]', '[data-beat-quest-foe-stage="' + ep + '"]', '.bqpt-cue', '.bqp-order', ...(foe ? ['[data-beat-quest-guard-pick]', '[data-beat-quest-hurt]'] : ['.bqp-pred', '.bqp-next'])];
   for (const s of need) if (!q(s)?.getBoundingClientRect().height) fail.push('表示なし ' + s);
   const cue = q('.bqpt-cue');
   if (cue) for (const x of cue.children) if (x.scrollWidth > cue.parentElement.getBoundingClientRect().width + 1) fail.push('仕掛けの字がはみ出す ' + x.innerText);
   const back = slot.querySelector('.bqv-mast button')?.getBoundingClientRect(), c = cue?.getBoundingClientRect();
   if (back && c && c.left < back.right - 1) fail.push('仕掛けの字と戻るボタン');
-  const boxes = [...slot.querySelectorAll('.bqp-sub>.steps, .bqp-sub>.tag, .bqp-next, .bqp-pred, .bqp-order, .bqis-score')];
+  const boxes = [...slot.querySelectorAll('.bqp-sub>.steps, .bqp-sub>.tag, .bqp-next, .bqp-pred, .bqp-order, .bqis-score, .bqpt-alert, [data-beat-quest-hurt], .bqp-plate .nm>b, .bqp-plate .hpn')];
   for (const [i, x] of boxes.entries()) {
     const a = x.getBoundingClientRect(); if (!a.width) continue;
     if (a.left < -0.5 || a.right > innerWidth + 0.5 || a.top < -0.5 || a.bottom > innerHeight + 0.5) fail.push('画面外 ' + x.className);
@@ -62,7 +65,7 @@ async function measure({ ep, foe }) {
 const SCENES = [];
 for (let ep = 21; ep <= 30; ep++) {
   SCENES.push({ ep }, { ep, foe: true, round: 3 }, { ep, round: 4, lap: true });
-  if (ep === 27) SCENES.push({ ep, round: 2 });
+  SCENES.push({ ep, round: 2, best: true }, { ep, round: 2, best: true, foe: true });
   if (ep === 28) SCENES.push({ ep, round: 2, loose: true });
   if (ep === 29) SCENES.push({ ep, round: 2, hp: 0.4 });
   if (ep === 30) SCENES.push({ ep, round: 2, legend: true }, { ep, round: 4, hp: 0.01 });
@@ -71,18 +74,20 @@ for (let ep = 21; ep <= 30; ep++) {
   const dir = process.env.SHOT_DIR, only = process.env.SIZE, browser = await chromium.launch({ ...(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}) });
   if (dir) fs.mkdirSync(dir, { recursive: true });
   try {
-    const { page, errors } = await openQuest(browser, { island: true });
-    for (const [width, height] of [[320, 568], [375, 667], [390, 844], [844, 390]]) {
-      if (only && only !== width + 'x' + height) continue;
+    // 大きさごとに別の空の端末で、並べて測る
+    const errors = []; await Promise.all([[320, 568], [360, 740], [375, 667], [390, 844], [667, 375], [844, 390]].map(async ([width, height]) => {
+      if (only && only !== width + 'x' + height) return;
+      const { page, errors: broken } = await openQuest(browser, { island: true });
+      await page.evaluate(() => { BEAT_QUEST_FOE_GL.usable = () => false; return beatQuestIslandStage({ port: { no: 30 }, look: 'BqStory30', sp: 'Pandora' }).ready; }); // 動く絵の面は置き場所を変えないので、測る間は止める(速さのため)
       await page.setViewportSize({ width, height });
       let n = 0;
       for (const s of SCENES) {
         await page.evaluate(draw, s);
         for (const f of await page.evaluate(measure, s)) { errors.push(`${width}×${height} 第${s.ep}話 ${JSON.stringify(s)} ${f}`); n++; }
-        if (dir) { await page.waitForTimeout(420); await page.screenshot({ path: path.join(dir, `${width}-${s.ep}-r${s.round || 1}${s.foe ? '-foe' : ''}${s.lap ? '-lap' : ''}${s.hp ? '-hp' : ''}${s.legend ? '-legend' : ''}.png`) }); }
+        if (dir) { await page.waitForTimeout(420); await page.screenshot({ path: path.join(dir, `${width}-${s.ep}-r${s.round || 1}${s.foe ? '-foe' : ''}${s.lap ? '-lap' : ''}${s.hp ? '-hp' : ''}${s.legend ? '-legend' : ''}${s.best ? '-best' : ''}.png`) }); }
       }
-      console.log(`${width}×${height}　${SCENES.length}場面　${n}件`);
-    }
+      console.log(`${width}×${height}　${SCENES.length}場面　${n}件`); errors.push(...broken);
+    }));
     if (errors.length) console.log([...new Set(errors)].slice(0, 60).join('\n'));
     assert.equal(errors.length, 0);
   } finally { await browser.close(); }

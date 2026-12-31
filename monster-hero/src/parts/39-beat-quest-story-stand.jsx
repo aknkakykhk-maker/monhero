@@ -131,12 +131,13 @@ const BeatQuestPortStand = ({ script, step, port = false, island = false }) => {
     }
     return 'normal';
   };
-  const roll = Array.isArray(line.roll) ? line.roll : null; if (!ids.length && !line.cut && !roll && !cue && !isle) return null;
+  const roll = Array.isArray(line.roll) ? line.roll : null; const tint = island ? beatQuestIslandTint(script, step) : ''; if (!ids.length && !line.cut && !roll && !cue && !isle && !tint) return null;
   return (<>
     <ViewCss>{BEAT_QUEST_STAND_CSS}</ViewCss>
     {port ? <ViewCss>{BEAT_QUEST_PORT_CSS}</ViewCss> : null}
     {island ? <ViewCss>{BEAT_QUEST_ISLAND_STORY_CSS}</ViewCss> : null}
-    {ids.length ? <div data-bq-stand={ids.length} data-bq-port={port ? '' : undefined} data-wide={wide ? '' : undefined} aria-hidden="true">{ids.map((id, i) => {
+    {tint ? <i key={tint} data-bq-island-tint={tint} aria-hidden="true" /> : null}
+    {ids.length ? <div data-bq-stand={ids.length} data-bq-tint={tint || undefined} data-bq-port={port ? '' : undefined} data-wide={wide ? '' : undefined} aria-hidden="true">{ids.map((id, i) => {
       const mob = id.startsWith('foe:') ? beatQuestStandFoe(id) : null, a = mob ? { src: () => mob.src } : beatQuestStandArt(id), now = line.who === id; if (!a) return null; // foe: … 道中の相手
       const side = port ? (i === 1 || (ids.length === 1 && id === 'npc_mia') ? 'r' : 'l') : a.side;
       return <span key={id} data-cast={port ? id : undefined} className={`${side}${now ? ' now' : line.who && id !== foe && !mob ? ' off' : ''}`}>
@@ -148,7 +149,7 @@ const BeatQuestPortStand = ({ script, step, port = false, island = false }) => {
     {cue && !threads ? <BeatQuestPortCue key={cue === 'night' ? 'night' : step} cue={cue} wide={wide}
       distant={cue === 'glove' && script.some((row) => row.bg === 'bq2_fog_bridge')}
       loan={cue === 'glove' && line.band} reply={cue === 'glove' && script[step - 1]?.portFx === 'glove'} /> : null}
-    {isle ? <BeatQuestIslandCue key={beatQuestIslandCueFrom(script, step)} cue={isle} wide={wide} band={line.band} live /> : null}
+    {isle ? <BeatQuestIslandCue key={beatQuestIslandCueFrom(script, step)} cue={isle} wide={wide} band={line.band} solo={ids.length === 1} live /> : null}
     {roll ? <BeatQuestCastRoll roll={roll} wide={wide} /> : null}
     {line.cut === 'slide' ? <i key={`cut${step}`} data-bq-cut aria-hidden="true" /> : null}
   </>);

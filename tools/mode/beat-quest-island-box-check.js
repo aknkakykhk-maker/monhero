@@ -10,7 +10,7 @@ const row = fs.readFileSync(path.join(root, '../docs/progress/beat-quest-story-2
 const line = / t:'([^']+)'/.exec(row)[1];
 const app = js.transformSync(code + '\nwindow.draw=(kind,bg,t)=>ReactDOM.render(<BeatQuestIslandBox key={++window.seq} line={{ islandBox:kind,t }} bg={bg} id="bq_ch3" step={0} onDone={()=>window.end++}/>,document.querySelector("main"));', { presets: [require('@babel/preset-react')] }).code;
 const run = async () => {
-  const b = await browser.launch({ headless: true, executablePath: process.env.BQ_EXECUTABLE || undefined });
+  const b = await browser.launch({ headless: true, executablePath: process.env.BQ_EXECUTABLE || require('./beat-quest-port-browser').chrome });
   try {
     if (dir) fs.mkdirSync(dir, { recursive: true });
     const p = await b.newPage({ hasTouch: true, reducedMotion: 'reduce' });

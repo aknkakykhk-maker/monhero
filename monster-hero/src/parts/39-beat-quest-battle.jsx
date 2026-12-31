@@ -2499,7 +2499,7 @@ const BeatQuestPortSignal = ({ pose, air, back = false }) => {
   React.useLayoutEffect(() => {
     const tag = alert.current, field = tag.closest('.bqp-field');
     if (!field) return;
-    const others = [...field.querySelectorAll('.bqp-sub>.tag,.bqp-sub>.steps,.bqp-next,.bqp-order,.bqp-pred')];
+    const others = [...field.querySelectorAll('.bqp-sub>.tag,.bqp-sub>.steps,.bqp-next,.bqp-order,.bqis-score,.bqp-pred')];
     const fit = () => {
       tag.style.translate = '';
       const a = tag.getBoundingClientRect(), b = field.getBoundingClientRect();
@@ -2615,7 +2615,7 @@ const BeatQuestPortSign = ({ foe, lit }) => {
 };
 const BeatQuestPortNotice = ({ cue }) => (
   <span className={`bqpt-cue${cue.hot ? ' hot' : ''}${cue.who ? ' one' : ''}`} role="status">
-    <b>{cue.name}</b><small>{cue.who ? <i>{cue.who}・</i> : null}{cue.text}</small>
+    <b style={cue.who && cue.name.length > 8 ? { letterSpacing: '-.14em' } : undefined /* 9字の名前だけ、縦320の幅に詰める */}>{cue.name}</b><small>{cue.who ? <i>{cue.who}・</i> : null}{cue.text}</small>
   </span>
 );
 // ボスの特徴が起きた手に、場面へ重ねる知らせ。1手に1つ(戦況がいちばん変わる物から)

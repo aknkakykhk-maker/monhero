@@ -428,7 +428,8 @@ const beatQuestArmRankTech = (w, sp, second = false) => {
   const guts = base ? cost : Math.max(5, cost - Math.round((grow + 8 * step) / 8));
   const say = BEAT_QUEST_ARM_EFFECT_LABEL[effect](amount);
   const armRole = { [effect]: flat ? amount : amount / 100, turns, say };
-  return { id: `wa:${w.uid}${second ? ':2' : ''}`, from: 'arm', uid: w.uid, form: w.form, by: sp, ...(line > 1 ? { line } : {}), name, kind: 'best', dist: [], habit: '',
+  const island = !second && typeof beatQuestIslandUniqueOf === 'function' && beatQuestIslandUniqueOf(w); // 島の専用武器の働きは、1つ目の技に付く
+  return { id: `wa:${w.uid}${second ? ':2' : ''}`, from: 'arm', uid: w.uid, form: w.form, by: sp, ...(line > 1 ? { line } : {}), ...(island ? { islandUq: island.ep } : {}), name, kind: 'best', dist: [], habit: '',
     power, rank, guts, armRole, say, fxUp: 1, ...(!base ? { help: say, up: beatQuestArmAtkUp(w) } : {}) };
 };
 const beatQuestArmTech = (w, sp = '') => {

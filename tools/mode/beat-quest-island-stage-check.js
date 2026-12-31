@@ -64,7 +64,7 @@ window.checkMoves = (w,h) => {
 window.waveSrc=()=>BEAT_QUEST_ISLAND_STAGE.get(30)?.art.body;
 `].join('\n'), { presets: [require('@babel/preset-react')] }).code;
 async function run() {
-  const b = await browser.launch({ headless: true, executablePath: process.env.BQ_EXECUTABLE || undefined });
+  const b = await browser.launch({ headless: true, executablePath: process.env.BQ_EXECUTABLE || require('./beat-quest-port-browser').chrome });
   try {
     if (dir) fs.mkdirSync(dir, { recursive: true });
     const p = await b.newPage({ viewport: { width: 1100, height: 640 }, reducedMotion: 'reduce' });
