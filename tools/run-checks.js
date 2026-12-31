@@ -1190,7 +1190,7 @@ const portsOfCheck = (file, src) => {
 // 時間を測る検査は、ほかと同時に回すと遅く出て落ちるので、最後に1本ずつ回す
 const TIMING_SENSITIVE_RE = /(perf|fps|budget|timing|latency|jank|sync|frame-rate|smooth|long-task|stall|freeze|cost|speed|slow|gpu|touch-bridge|flicker|background-run|recolor-worker|arm-hold)/i; // arm-hold: 1コマずつ、何コマ目で持ち替わるかを見る。CI で4組と同時に回すと、4回続けて1回目に落ちた(2026-12-28)
 // recolor-worker: 一覧が開くまでの時間も測る。4組で同時に回すと続けて落ちた(2026-12-23)
-const MANY_PAGES_RE = /^(?:mode\/beat-quest-(?:bout-room|ep1-flow|teach-later|fx-off|map-go)|changelog\/news-board)-check\.js(?: |$)/;
+const MANY_PAGES_RE = /^(?:mode\/beat-quest-(?:bout-room|ep1-flow|teach-later|map-go)|changelog\/news-board)-check\.js(?: |$)/;
 // PR の台ごとの分担にだけ使う。選定・夜だけに回す閾値・手元の上限が参照する readTimes は変更しない。
 // 2026-12-17〜19 の広い検査8回で3回以上を測れた60秒以上の検査。中央値(偶数時は上側)。
 const PR_COST_SEC = {
@@ -1257,7 +1257,9 @@ function planLanes(commands, n, times = readTimes(), prShards = false, separateM
     // ブラウザで重い場面を通す検査どうしが同じ台で重なると、どれも2〜4倍遅くなり、時間切れで落ちる
     // (2026-12-28 #11271: 4本が重なり、ふだん74〜158秒の bout-room が350秒かかって、絵を待つ40秒を超えた)。同じ台の中では1本ずつ。別の台どうしは同時に回せる
     if (!separateMachines && MANY_PAGES_RE.test(c)) resources.push('ブラウザを何枚も開く通し');
-    const solo = ownsShared || needsSolo(c, browser);
+    // 技の表示は6秒まで。ほかの3組と重なった時だけ同じ台で時間切れになった(#11340)。
+    // 検査を選んだ後に、最初からこの台の単独実行に入れる。手元で選ぶ本数や期限は変えない。
+    const solo = ownsShared || needsSolo(c, browser) || c === 'mode/beat-quest-fx-off-check.js';
     // PR の台を決める時だけ、単独実行は4組すべてを使う重さで初めから分担する。
     // 各台のCPU数に左右されない共通の見積もり。台内での実行順は従来どおり最後に1本ずつ。
     if (prShards && solo) return { c, sec: sec * 4, resources: [], solo: false };

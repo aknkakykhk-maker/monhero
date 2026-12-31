@@ -58,7 +58,7 @@ const run = async (br, on) => {
       sceneFrame(page),
       page.evaluate(async (k2) => { const b = BEAT_QUEST_STORE.get().battle, now = beatQuestTurnNow(b); let techId = null; if (now.who === 'ally') { const m = b.members[now.i]; techId = m.techs.find((id) => { const t = beatQuestTechById(m.sp, id, m); return t && beatQuestTechCost(t) <= m.guts; }); }
         const hit = [30, 34, 40, 36, 40][k2]; await beatQuestTurnDone({ judgments: { MARVELOUS: hit, MISS: 40 - hit }, fullCombo: hit === 40, cleared: true, precise: 0 }, { turn: true, techId }); }, k),
-    ]);
+    ]).catch((e) => { throw new Error(`演出の${on ? '入' : '切'}・${k + 1}手目で停止 — ${e.message}`); });
     seen.push(frame);
     await page.waitForTimeout(250); log.push(await page.evaluate(() => { const b = BEAT_QUEST_STORE.get().battle; return JSON.stringify({ foe: b.foe.hp, m: b.members.map((m) => [m.hp, m.guts]), log: b.log, over: b.over, round: b.round, queue: b.queue }); }));
   }

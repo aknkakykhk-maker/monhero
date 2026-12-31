@@ -123,10 +123,13 @@ for (const n of [1, 2, 3, 4, 5, 8, 10]) {
   const firstTimes = rc.prExecutionTimes([], {}), recent = rc.prExecutionTimes([], { [parts[0]]: 37 });
   ck('同時に開いていた組にそれぞれ初期の秒数があり、実測を優先する',
     parts.every(c => firstTimes[c] > 0) && recent[parts[0]] === 37);
-  const busy = [`${stories} --part ep7-320`, `${first} --part Tiger`, `${news} --part p844`, 'mode/beat-quest-fx-off-check.js'];
+  const busy = [`${stories} --part ep7-320`, `${first} --part Tiger`, `${news} --part p844`];
+  const fx = 'mode/beat-quest-fx-off-check.js', mixed = [...busy, fx], machine = rc.planLanes(mixed, 4, times);
   ck('ブラウザの重い通しは同じ台なら重ねず、別の台なら分ける',
-    rc.planLanes(busy, 4, times).lanes.some(l => busy.every(c => l.commands.includes(c))) &&
-    rc.shardPlan(busy, 4, times, true).every(sh => sh.commands.length === 1));
+    machine.lanes.some(l => busy.every(c => l.commands.includes(c))) &&
+    rc.shardPlan(mixed, 4, times, true).every(sh => sh.commands.length === 1));
+  ck('演出の入と切は、この台のほかの検査が終わってから1回だけ回す',
+    same(machine.solo, [fx]) && machine.lanes.every(l => !l.commands.includes(fx)));
   const vc = 'browser/visual-compare-check.js', vcParts = expand([vc]);
   ck('手元で同時に回す時も CI と同じ小分け(撮り比べも)・秒数の表を作り直す回は分けない', same(rc.localParts(all), e) && vcParts.length === 7 && same(rc.localParts([vc]), vcParts) && same(rc.localParts(all, { saveTimes: true }), all));
   ck('同じポートの検査を見落とさない(短い名前で受けていても)', same(rc.portsOf("const P = Number(process.env.PORT) || 8951, server = 1;"), [8951]) && same(rc.portsOf("const PORT = Number(process.env.CARD_PORT) || 8951;"), [8951]) && rc.portsOf('const wait = opts.timeout || 8000;').length === 0);
