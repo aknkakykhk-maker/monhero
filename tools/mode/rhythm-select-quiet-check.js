@@ -27,6 +27,7 @@ const TYPE = { js: 'text/javascript', css: 'text/css', html: 'text/html; charset
   try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, serviceWorkers: 'block' }), page = await context.newPage(), errors = []; page.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
     const sb = createFakeSupabase(); await context.route('**/*', (r) => { const u = r.request().url(); if (u.startsWith(BASE) || /^(data|blob):/.test(u)) return r.continue(); if (/supabase\.co/.test(u)) return sb.handle(r).catch(() => r.abort()); return r.abort(); });
+    await page.addInitScript(require('../boot/quiet-boot-seed').eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
     // App の作り直しの回数と、曲えらびの部品を作り直した回数を数える
     await page.addInitScript(() => {
       window.__n = { app: 0, select: 0 }; let real;

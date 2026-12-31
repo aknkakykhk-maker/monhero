@@ -5,6 +5,7 @@ require('../shared-serve'); // :8899 が無ければ立てる
 //   node tools/mode/rhythm-dungeon-browser-check.js            縦 390×844
 //   SHOT_DIR=<フォルダ> SHOT_W=320 SHOT_H=568 node …            止め絵も撮る(大きさは SHOT_W・SHOT_H)
 const { passTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -78,6 +79,7 @@ const dive = async (page) => { await click(page, '[data-rhythm-dungeon-dive]'); 
     const ctx = await browser.newContext({ viewport: { width: W, height: H } });
     await ctx.addInitScript(seed(false));
     const page = await ctx.newPage();
+    await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
     await openModeSelect(page);
     // 公開した(印が真)ので、デバッグの見る印が無い端末でも出る
     // 追記53(社長 12/15「今の本番もまとめる」): モード選びは「ダンジョン」1枚・無限回廊はダンジョンの段の5つ目「無限」から
@@ -98,6 +100,7 @@ const dive = async (page) => { await click(page, '[data-rhythm-dungeon-dive]'); 
   await ctx.route(/\/rest\/v1\/rhythm_dungeon_weekly\?/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(
     ['あおぞら', 'ミルクティ', 'こだま', 'ねこまる', 'ひかり', 'ソラシド', 'もちもち', 'ゆうやけ'].map((n, i) => ({ breeder_id: `bot${i}xxxxx`, week: '2026-12-07', user_name: n, icon: null, profile_frame: null, depth: 41 - i * 3, score: 38000000 - i * 2500000, updated_at: '2026-12-08T00:00:00Z' }))) }));
   const page = await ctx.newPage();
+  await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
   page.on('pageerror', (e) => errors.push(String(e && e.message || e)));
   await openModeSelect(page);
   check('見る印の端末でも、モード選びは「ダンジョン」1枚(追記53)', !!(await page.$('[data-rhythm-mode-dungeon]')) && !(await page.$('[data-rhythm-mode-endless]')));

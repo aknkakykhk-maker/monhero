@@ -14,6 +14,7 @@
 // 上限は ja-wrap-beat-screen-check.js と同じ BEAT_SCREEN_WRAP_LIMIT・BEAT_SCREEN_CLIP_LIMIT、わざと切っている所も同じ CLIP_ALLOW
 'use strict';
 const { passTitle } = require('./pass-boot');
+const { eventStorySeed } = require('./quiet-boot-seed');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const { SCAN, CLIP, CLIP_ALLOW } = require('./ja-wrap-beat-screen-check.js');
@@ -49,6 +50,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       // 回ごとに貯めて、終わってから元の順で足す(同時に進めても、出てくる順を変えない・2026-12-06)
       const found = [], clipped = []; parts[partIndex] = { found, clipped };
       const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+      await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
       const errors = []; page.on('pageerror', (e) => errors.push(String(e).slice(0, 160)));
       // ランキングの送信は本番へ行かせない(空の返事で受ける)。ゲーム側の「自動操作では書き込まない」止めも外す(26-supabase.jsx)
       await page.route('**/rest/v1/**', (r) => r.fulfill({ status: 201, contentType: 'application/json', body: '[]' }));

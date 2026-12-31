@@ -12,6 +12,7 @@
 //   ③ 実ブラウザ: デバッグの「新モンスター確認」→ 攻撃アクションで、技を押すとその技の型が出る
 // バトルの待ち時間とプレビューの長さが技ごとに同じかは tools/battle/attack-preview-parity-check.js が見る。
 const { passTitle, waitTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -160,6 +161,7 @@ check('図鑑の攻撃アクションでも、技を1つずつ選んで再生で
   try {
     browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.addInitScript(() => {
       const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));

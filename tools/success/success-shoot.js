@@ -627,7 +627,7 @@ const makeRun = async (kind) => {
               }
               // 横画面の下の帯(.v-ft)は送り箱の中に貼りつけてある(position:sticky)ので、上の送り箱の切り取りでは除けない。
               //   帯の裏に隠れているだけの所も、上と同じく押せる所ではないので数えない(2026-12-21 イッサ博士の札・横667)
-              for (const ft of document.querySelectorAll('.msx .v-ft, .msx .v-lmain>.v-big')) { // 6段目の「育成を始める」も、横では送り箱の下に貼りつく(2026-12-23)
+              for (const ft of document.querySelectorAll('.msx .v-ft, .msx .v-lmain>.v-big, .msx .v-bagw>.v-big')) { // 6段目の「育成を始める」も、横では送り箱の下に貼りつく(2026-12-23)。持ち物の「◯◯を使う」も同じ(隠れた札が送れば出る事は、すぐ下の bagEnd で見る・2027-01-01)
                 if (ft.contains(el) || getComputedStyle(ft).position !== 'sticky') continue;
                 const f = ft.getBoundingClientRect(); if (f.left < r.right && f.right > r.left && f.top < r.bottom && f.top > r.top) r.bottom = Math.min(r.bottom, f.top);
               }
@@ -646,6 +646,25 @@ const makeRun = async (kind) => {
           });
           if (process.env.TAP_DUMP) console.log('TAP', name, tag, miss.length, miss.slice(0, 6).join(' / '));
           else check(`${L}: 札の端を押しても隣の札に当たらない`, miss.length === 0, miss.slice(0, 4).join(' / '));
+        }
+        // 持ち物の「◯◯を使う」は、送り箱の下に貼りつく。裏に隠れた札は、送れば最後の段まで全部見えて押せること(上で「隠れた所は数えない」とした分の見張り・2027-01-01)
+        {
+          const bagEnd = await page.evaluate(() => {
+            const box = document.querySelector('.msx .v-bagw'); const use = box && box.querySelector(':scope>.v-big');
+            if (!use || getComputedStyle(use).position !== 'sticky') return null;
+            const was = box.scrollTop; box.scrollTop = 0;
+            const cards = [...box.querySelectorAll('.v-bgrid button')]; const bottom = (e) => e.getBoundingClientRect().bottom; const last = cards.length ? Math.max(...cards.map(bottom)) : 0;
+            const row = cards.filter((e) => bottom(e) >= last - 2);
+            // 最後の段が「使う」のすぐ上に来るまで送る(そこまで送れなければ、隠れたままで落ちる)
+            if (row.length) box.scrollTop += Math.max(0, bottom(row[0]) - use.getBoundingClientRect().top + 4);
+            const bad = [];
+            for (const e of row) {
+              const r = e.getBoundingClientRect(); const x = r.left + r.width / 2;
+              for (const y of [r.top + 2, r.top + r.height / 2, r.bottom - 2]) { const hit = document.elementFromPoint(x, y); if (!hit || !e.contains(hit)) { bad.push(`${(e.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 14)}(${Math.round(y)}px)`); break; } }
+            }
+            box.scrollTop = was; return { cards: cards.length, bad };
+          });
+          if (bagEnd) check(`${L}: 持ち物を送ると、最後の段の札が「使う」に隠れずに押せる`, bagEnd.cards > 0 && !bagEnd.bad.length, bagEnd.bad.join(' / ') || `札 ${bagEnd.cards}枚`);
         }
         if (SHOT_DIR) { fs.mkdirSync(SHOT_DIR, { recursive: true }); if (STABLE) await stableShot.stableShot(page, path.join(SHOT_DIR, `msx-${name}${tag ? `-${tag}` : ''}.png`)); else await page.screenshot({ path: path.join(SHOT_DIR, `msx-${name}${tag ? `-${tag}` : ''}.png`) }); await uiMeasure.record(page, path.join(SHOT_DIR, `msx-${name}${tag ? `-${tag}` : ''}.png`)); }
       }
