@@ -18,7 +18,7 @@ const CALLS = {
   beatQuestArmGiftTake: '贈り物の武器', beatQuestArmGiftLate: '贈り物の武器(あとで)', beatQuestCraftGo: '武器を作る', beatQuestUqGo: '専用武器を作る', beatQuestLootFuseGo: '武器を素材で重ねる', beatQuestSharedGo: '共有経験値を分ける', beatQuestTicketCheck: '修行チケットのごほうび', beatQuestRushSettle: 'ラッシュの受け取り',
   beatQuestArmPlus: '武器の強化', beatQuestArmFuse: '武器を重ねる', beatQuestArmMelt: '武器の分解', beatQuestTakeDrop: '落とし物を受け取る', beatQuestDiscardGear: '装備を捨てる', beatQuestEnhanceGear: '装備の強化', beatQuestEvolveGear: '装備の進化', beatQuestEnhanceWeapon: '前の武器の強化', beatQuestEvolveWeapon: '前の武器の進化',
   beatQuestAwakenMember: '覚醒', beatQuestLimitGear: '限界突破', beatQuestFuseGear: '合成', beatQuestInheritGear: '継承', beatQuestRerollGear: '作り直し', beatQuestSalvageGear: 'まとめて分解', beatQuestEndlessKeeper: '番人の石', beatQuestTurnDone: '今週のボスの魂', beatQuestAutoDo: 'クエストバトルの受け取り', beatQuestTrainBegin: '修行の回数とチケット',
-  beatQuestGcCraftGo: '防具とアクセを作る', beatQuestGcPlusGo: '防具とアクセの強化', beatQuestGcFuseGo: '防具とアクセを重ねる', beatQuestGcLootGo: '防具とアクセを素材で重ねる', beatQuestGcMoveGo: '防具とアクセの刻印を移す', beatQuestAiMoveGo: '武器の刻印を移す', beatQuestPerkGo: '節目の能力', beatQuestStoryMark: 'お話の印',
+  beatQuestGcCraftGo: '防具とアクセを作る', beatQuestGcPlusGo: '防具とアクセの強化', beatQuestGcFuseGo: '防具とアクセを重ねる', beatQuestGcLootGo: '防具とアクセを素材で重ねる', beatQuestGcMoveGo: '防具とアクセの刻印を移す', beatQuestGcRerollGo: '防具とアクセの刻印を作り直す', beatQuestAiMoveGo: '武器の刻印を移す', beatQuestPerkGo: '節目の能力', beatQuestStoryMark: 'お話の印',
   beatQuestTurnRest: '-今週のボスの魂と同じ beatQuestTurnResolve', beatQuestExUse: '-同じ beatQuestTurnResolve', beatQuestTurnIdle: '-同じ beatQuestTurnResolve', beatQuestFinishBattle: '-経験値と自己ベストを足すだけ(今は使っていない前の戦い)',
   beatQuestArmGrow: '-入口。中身は上の武器の3つ', beatQuestForgeApply: '-入口。中身は上の装備と前の武器', beatQuestGcDo: '-入口。中身は上の防具とアクセ', beatQuestGcGrow: '-入口。中身は上の防具とアクセ',
   beatQuestLapBegin: '-戦いを始める(保存しない)', beatQuestLapGo: '-次の1戦(保存しない)', beatQuestTurnBegin: '-戦いを始める(保存しない)', beatQuestRunAdvance: '-次の1戦(保存しない)', beatQuestStoryBegin: '-戦いを始める(保存しない)', beatQuestResumeGo: '-途中で閉じた話の戦いを組み直す(保存しない・39-beat-quest-resume.jsx)', beatQuestResumeLootGo: '-話の終わりの戦利品を選ぶ所を組み直す(保存しない・39-beat-quest-resume.jsx)', beatQuestTurnClose: '-戦いを閉じる(保存しない)', beatQuestSkipDrop: '-受け取らずに進む(増える物は無い。続きの記録だけ)', beatQuestStoryFinish: '-結果の札(保存しない)', beatQuestTripSettle: '-遠征のおまけを渡した印(戦いの中だけ・保存しない)。周は遠征の入口が入れる',
@@ -134,7 +134,7 @@ Object.assign(jobs, { '段のある防具を受け取る': [TIER], '段のある
 const AW = 'mh_beat_quest_open_weapons_v3', INSC = () => ({ [AW]: { v: 3, items: [arm('a1', 'spear', { rarity: 'R', insc: [{ id: 'lead', v: 6 }] }), arm('a2', 'spear', { rarity: 'R', uniq: 'later' })] } }), MADE = async (z) => { assert(await z.beatQuestGcCraftGo('leather_vest', 'R')); };
 const CRAFT = {
   専用武器を作る: [(z) => z.beatQuestUqGo('u_hammer'), PAY], 防具とアクセを作る: [(z) => z.beatQuestGcCraftGo('heavy_shield', 'R'), PAY], 防具とアクセの強化: [(z) => z.beatQuestGcPlusGo('g1'), PAY], 防具とアクセを重ねる: [(z) => z.beatQuestGcFuseGo('g1', 'g2')], 防具とアクセを素材で重ねる: [(z) => z.beatQuestGcLootGo('g1')],
-  防具とアクセの刻印を移す: [(z) => z.beatQuestGcMoveGo('g1', 'hp', 'n1'), PAY], 武器の刻印を移す: [(z) => z.beatQuestAiMoveGo('a1', 'lead', 'a2'), PAY, INSC],
+  防具とアクセの刻印を移す: [(z) => z.beatQuestGcMoveGo('g1', 'hp', 'n1'), PAY], 防具とアクセの刻印を作り直す: [(z) => z.beatQuestGcRerollGo('g1', 'hp'), PAY], 武器の刻印を移す: [(z) => z.beatQuestAiMoveGo('a1', 'lead', 'a2'), PAY, INSC],
   '作った防具の強化': [(z) => { z.win(); return z.beatQuestGcPlusGo(tierUid(z)); }, 'lap', null, MADE], '作った防具を材料に重ねる': [(z) => z.beatQuestGcFuseGo('g3', tierUid(z)), 0, null, MADE],
 }; Object.assign(jobs, CRAFT);
 // 記録のそろい方(node tools/mode/beat-quest-commit-guard-check.js)
