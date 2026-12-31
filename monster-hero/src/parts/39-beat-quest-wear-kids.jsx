@@ -400,6 +400,9 @@ Object.assign(BEAT_QUEST_WEAR_KIDS, {
 });
 // 技で、絵の左の腕をのばす子(MSX_FX_LIMBS が腕の子)。腕の物を、のばす腕の絵にも焼く
 for (const sp of ['Ham', 'Mitarashi', 'Golem', 'Zan', 'Pixie', 'Mia', 'Pandora', 'Undine', 'Snegurochka', 'Yaobikuni', 'Illumine', 'Dreamy', 'Ghost', 'Spooky']) BEAT_QUEST_WEAR_KIDS[sp].arm.limb = true;
+// 技で、体の絵を切り分けて描く子(data/bout-moves/*.js)。エイキは、刀を抜いた体の方を切り分ける
+for (const sp of ['Ham', 'Golem', 'Zan', 'Pandora', 'Undine', 'Snegurochka', 'Yaobikuni', 'Illumine', 'Dreamy', 'Kyubi', 'Orihime', 'Monol']) BEAT_QUEST_WEAR_KIDS[sp].flat = 'body';
+BEAT_QUEST_WEAR_KIDS.Eiki.flat = 'cut';
 // 書いていない倍率は、体の大きさから決める(首飾りの紋・胴の紋・留め具が、つぶれたり伸びたりしないように)
 for (const K of Object.values(BEAT_QUEST_WEAR_KIDS)) {
   const T = K.torso, N = K.neck; if (K.z == null) continue;

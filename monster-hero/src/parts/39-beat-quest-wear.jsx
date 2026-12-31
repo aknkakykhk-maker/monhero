@@ -509,17 +509,16 @@ async function beatQuestWearStage(f, stand, t, m, list) {
     if (!back) into(c, x, y, w9, h9, () => { for (const side of cut ? [1] : [0, 1]) { const [sx, sy] = side ? S : A0.S, ang = side ? down : lift(), px = sx + Math.cos(ang) * len * 0.7, py = sy + Math.sin(ang) * len * 0.7, [dx, dy] = f9((px - l * W) / bw, (py - a * H) / bh); w.arm(c, side, sx + dx * bw / w9, sy + dy * bh / h9, ang); } });
   };
   if (K.z == null) return; // ここから下は、残りの28体だけ(先の3体は、振り付けが自分で体を描く)
-  if (f.limb && K.arm.limb) { w.cut = { ...w, over: (...v) => w.over(...v, true), bend: (...v) => w.bend(...v, true) }; beatQuestWearLimbArt(f, t, m, list, made.limb, z, [l * W, a * H]); }
+  w.side ||= w.front; // 横を向かない子(ミタラシ)の、専用の振り付け(beat-quest-mocchi.js)で使う
+  // 体を切り分けて描く技がある子だけ: 装備まで焼いた体の1枚(面を節約して少し小さく)
+  const flat = (key, side) => { const q = list.find(v => v[0] === key); if (!q || !K.flat || m.plain) return ''; const g = beatQuestWearCv(Math.round(t.w * 0.8), Math.round(t.h * 0.8)), s = z * 0.8; g.imageSmoothingQuality = 'high'; g.drawImage(q[1], 0, 0, g.canvas.width, g.canvas.height); g.scale(s, s); g.translate(-l * W, -a * H); const lay = (v) => { if (v) g.drawImage(v.cv, v.x, v.y, v.w, v.h); };
+    lay(made.F); for (const n of side) for (const v of made.limb) if (v && (n || v.both)) { const A9 = beatQuestWearArm(K, n); g.save(); g.translate(...A9.S); g.rotate(A9.a - Math.PI / 2); g.scale(n ? A9.z : -A9.z, A9.z); lay(v); g.restore(); } list.push([`${key}Wf`, g.canvas]); return `${key}Wf`; };
+  if (f.limb) { w.cut = K.arm.limb ? { ...w, over: (...v) => w.over(...v, true), bend: (...v) => w.bend(...v, true) } : { ...w }; if (K.flat === 'cut') w.cut.flat = flat(f.cut, [0, 1]); if (K.arm.limb) beatQuestWearLimbArt(f, t, m, list, made.limb, z, [l * W, a * H]); }
+  if (K.flat !== 'cut') w.flat = flat(f.key, [0, 1]);
   // 武器の技で曲げる腕(39-beat-quest-wield.jsx の act)。x, y 手の場所・ang 前腕の向き。反対の腕はそのまま
   w.fore = (c, x, y, ang) => { w.arm(c, 0, x, y, ang, 1, 0.01); w.arm(c, 1, S[0], S[1], down); };
-  // 体を四角で切り分けて動かす技(56-monsuc-boutfx-moves.jsx の msxRig)。腕の物は、その手が入っている一切れと一緒に回す。手を出さない間は描かない
-  w.rig = (c, w9, h9, P, draw) => {
-    const x = -w9 / 2, y = -h9; w.under(c, x, y, w9, h9); draw(); into(c, x, y, w9, h9, () => put(c, w.front));
-    for (const side of [0, 1]) {
-      const A9 = beatQuestWearArm(K, side), u = 1 - (A9.H[0] - l * W) / bw, v = (A9.H[1] - a * H) / bh, p = P.filter(q => u >= q.r[0] && u <= q.r[2] && v >= q.r[1] && v <= q.r[3]).pop(); if (!p) continue;
-      c.save(); if (p.j) { const jx = w9 / 2 - p.j[0] * w9, jy = -h9 + p.j[1] * h9; c.translate(jx, jy); c.rotate(p.an || 0); c.scale(p.sx || 1, p.sy || 1); c.translate(-jx, -jy); } into(c, x, y, w9, h9, () => w.arm(c, side, ...A9.S, A9.a)); c.restore();
-    }
-  };
+  // 体を四角で切り分けて動かす技(56-monsuc-boutfx-moves.jsx の msxRig)。1枚のままなら、いつもと同じに後ろと前へ重ねる。切り分ける時は、装備を焼いた1枚(flat)から切るので、マントだけ後ろへ
+  w.rig = (c, w9, h9, P, draw) => { const x = -w9 / 2, y = -h9, one = P.length === 1; w.under(c, x, y, w9, h9); const net = c.net; if (one) c.net = true; draw(); c.net = net; if (one) w.over(c, x, y, w9, h9); };
 }
 // のばす腕の絵(56-monsuc-boutfx-moves.jsx の msxFxCutLimb)に、その腕の装備を焼く。置き方は msxFxCutLimb と同じ(根もとが左・先が右)。幅だけ、装備がはみ出す分を広げる
 function beatQuestWearLimbArt(f, t, m, list, limb, z, [bx, by]) {
