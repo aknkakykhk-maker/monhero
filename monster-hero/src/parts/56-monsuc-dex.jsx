@@ -91,7 +91,10 @@ const msxChoiceLines = (ch) => {
   return out.length ? out : ['なにも変わらない'];
 };
 // 表の出来事の選択肢(無ければ null)
-const msxEvChoice = (evId, c) => { const E = msxSuc && msxSuc.SUC && msxSuc.SUC.events; const e = E && E.BY_ID ? E.BY_ID[evId] : null; return e && e.ch ? (e.ch[c] || (c === 'a' && e.ch.fx ? e.ch : null)) : null; };
+// 作り込んだ季節の行事(芯の表 SHOW・公開の印 monsucSeason)は、図鑑の題・文・選択肢も新しいほうを出す
+const msxDexShow = (id) => { const E = msxSuc && msxSuc.SUC && msxSuc.SUC.events; return E && E.SHOW && Object.prototype.hasOwnProperty.call(E.SHOW, id) && typeof msxSeasonOn === 'function' && msxSeasonOn() ? E.SHOW[id] : null; };
+const MSX_SHOW_TITLE = Object.freeze({ 'ev.season.pdec1': '雪の夜のプレゼント' });
+const msxEvChoice = (evId, c) => { const E = msxSuc && msxSuc.SUC && msxSuc.SUC.events; const sw = msxDexShow(evId); if (sw) return E.showCh(sw)[c] || null; const e = E && E.BY_ID ? E.BY_ID[evId] : null; return e && e.ch ? (e.ch[c] || (c === 'a' && e.ch.fx ? e.ch : null)) : null; };
 
 const msxChoiceNoteSrc = (open, ev0, chOf) => chOf(open).map((c) => (open.ep != null || String(open.id).startsWith('story.') || open.id === 'issa' ? '' : msxChoiceLines(msxEvChoice(open.id, c)).join(' '))).join(' ');
 function MsxChoiceInfo({ evId, c, open }) {
@@ -129,7 +132,7 @@ const MSX_DEX_TABS = Object.freeze([
 const msxDexList = () => {
   const SUC = msxSuc && msxSuc.SUC; const E = SUC && SUC.events; const out = {};
   MSX_DEX_TABS.forEach((t) => { out[t.key] = []; });
-  if (E && Array.isArray(E.LIST)) E.LIST.forEach((e) => { const t = MSX_DEX_TABS.find((x) => x.kinds && x.kinds.includes(e.kind)); if (t) out[t.key].push({ id: e.id, title: MSX_EV_TITLE[e.id] || '出来事', scene: e.id }); });
+  if (E && Array.isArray(E.LIST)) E.LIST.forEach((e) => { const t = MSX_DEX_TABS.find((x) => x.kinds && x.kinds.includes(e.kind)); if (t) out[t.key].push(msxDexShow(e.id) ? { id: e.id, title: MSX_SHOW_TITLE[e.id] || MSX_EV_TITLE[e.id] || '出来事', scene: msxDexShow(e.id).lines } : { id: e.id, title: MSX_EV_TITLE[e.id] || '出来事', scene: e.id }); });
   const aids = SUC && Array.isArray(SUC.AIDS) ? SUC.AIDS : [];
   aids.forEach((aid) => {
     [1, 2, 3, 4].forEach((n) => out.story.push({ id: `story.${aid}.ep${n}`, aid, title: `第${n}話`, ep: n }));
@@ -164,7 +167,7 @@ function MsxDex({ aid = 'mua', nick = '', onClose }) {
   let cont = null; try { cont = open && chosen && se && typeof se.event === 'function' && !open.awake && open.id !== 'issa' ? se.event(`${scene}.${chosen}`, c2) : null; } catch (e) { cont = null; }
   const aw = open && open.awake && typeof msxPickLine === 'function' ? msxPickLine({ ...c2 }, scene, { bondLv: 10 }) : null;
   const who = (l) => (l.who === 'narr' ? null : l.who === 'issa' ? 'イッサ博士' : l.who === 'mon' ? (nick || 'モンスター') : (typeof msxAidName === 'function' ? msxAidName(l.who) : l.who));
-  const chOf = (x) => { const E = msxSuc && msxSuc.SUC && msxSuc.SUC.events; const e = E && E.BY_ID ? E.BY_ID[x.id] : null; return e && e.ch && (e.ch.a || e.ch.b) ? Object.keys(e.ch) : x.ep ? ['a', 'b'] : x.id === 'issa' && typeof MSX_ISSA_KEYS !== 'undefined' ? MSX_ISSA_KEYS.map((k) => k.key) : []; };
+  const chOf = (x) => { if (msxDexShow(x.id)) return Object.keys(msxDexShow(x.id).st); const E = msxSuc && msxSuc.SUC && msxSuc.SUC.events; const e = E && E.BY_ID ? E.BY_ID[x.id] : null; return e && e.ch && (e.ch.a || e.ch.b) ? Object.keys(e.ch) : x.ep ? ['a', 'b'] : x.id === 'issa' && typeof MSX_ISSA_KEYS !== 'undefined' ? MSX_ISSA_KEYS.map((k) => k.key) : []; };
   // 2026-11-20 社長「見た目悪い」: 種類は 4つ×2段の札(読む間は隠す)、助手は顔の大きい別の見た目の列、一覧は 読んだ・まだ・準備中 を見分ける形に(閉じるは ModalSheet)
   const aidOpen = (a) => (typeof msxBetaAidOk !== 'function' || msxBetaAidOk(a) || a === aid); // 遊べる助手(β はみゅあだけ・56-monsuc-beta.jsx)。いま育てている助手(デバッグの試しの「きき」など)も読める
   const eps = msxSuc && msxSuc.SUC && msxSuc.SUC.ASTORY ? msxSuc.SUC.ASTORY.eps : [];

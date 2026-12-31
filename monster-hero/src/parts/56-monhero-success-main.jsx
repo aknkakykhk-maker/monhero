@@ -533,7 +533,7 @@ function MonheroSuccessScreen({ onClose, onFarm = null, callNameOf, bondLvOf, de
     const hp3On = b3 || (!!debug && msxDbgHp3Read()); // 体力のアシスト β3
     const arr3On = cfg.aid === 'atsu' && (b3 || (!!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead())); // あつ流アレンジ(あつの育成だけ)
     const ax3On = b3 || (!!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead()); // みゅあ「キラキラ声援」・きき「一撃入魂」(芯の ax3)
-    const s = SUC.newRun({ id, rivals, ...(typeof msxRv1On === 'function' && msxRv1On() ? { rivalOne: true } : {}), ...(typeof msxWishOn === 'function' && msxWishOn() && !cfg.omakase ? { wish: true } : {}), species: cfg.species, ...(cfg.techPick && typeof cfg.techPick === 'object' ? { techPick: cfg.techPick } : {}), aid: cfg.aid, team: cfg.team, aidBondLv: cfg.aidBondLv, carry, bag, ...(fromMon && Array.isArray(fromMon.aptBase) ? { aptBase: fromMon.aptBase } : {}), ...(fromMon && Number.isInteger(fromMon.gt) ? { type: fromMon.gt } : {}), ...(fromMon && fromMon.st && typeof fromMon.st === 'object' ? { startSt: fromMon.st } : {}), wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [], ...(fitOn ? { assistFit: true } : {}) , ...(hp3On ? { hpAssist3: true } : {}), ...(arr3On ? { atsuArrange3: true, ...(Number.isInteger(cfg.disciple) ? { disciple: cfg.disciple } : {}) } : {}), ...(uk3On ? { uketsugu3: true } : {}), ...(mua05On ? { muaHalf: true } : {}), ...(ax3On ? { aidSkill3: true } : {}), ...(b3 ? { rankBeta3: true } : {}), ...(b4 ? { rankBeta4: true, aidSkill2: true } : {}) });
+    const s = SUC.newRun({ id, rivals, ...(typeof msxRv1On === 'function' && msxRv1On() ? { rivalOne: true } : {}), ...(typeof msxWishOn === 'function' && msxWishOn() && !cfg.omakase ? { wish: true } : {}), species: cfg.species, ...(cfg.techPick && typeof cfg.techPick === 'object' ? { techPick: cfg.techPick } : {}), aid: cfg.aid, team: cfg.team, aidBondLv: cfg.aidBondLv, carry, bag, ...(fromMon && Array.isArray(fromMon.aptBase) ? { aptBase: fromMon.aptBase } : {}), ...(fromMon && Number.isInteger(fromMon.gt) ? { type: fromMon.gt } : {}), ...(fromMon && fromMon.st && typeof fromMon.st === 'object' ? { startSt: fromMon.st } : {}), wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [], ...(fitOn ? { assistFit: true } : {}) , ...(hp3On ? { hpAssist3: true } : {}), ...(arr3On ? { atsuArrange3: true, ...(Number.isInteger(cfg.disciple) ? { disciple: cfg.disciple } : {}) } : {}), ...(uk3On ? { uketsugu3: true } : {}), ...(mua05On ? { muaHalf: true } : {}), ...(ax3On ? { aidSkill3: true } : {}), ...(b3 ? { rankBeta3: true } : {}), ...(b4 ? { rankBeta4: true, aidSkill2: true } : {}), ...(typeof msxSeasonOn === 'function' && msxSeasonOn() ? { season2: true } : {}) });
     // 育成を始めたときの助手の服を固定する(β3 の切替が入のときだけ・r1204-003 追記6。mh_assistant_costume_worn_v1 は読むだけ)
     const wear = (b3 || (!!debug && msxDbgKikiRead())) && typeof msxWearAtStart === 'function' ? msxWearAtStart(cfg.aid) : null;
     let r = { v: 1, id, s, ...(wear ? { wear } : {}), scn: typeof msxScenarioId === 'function' ? msxScenarioId(cfg.scn) : 'hero', nick: cfg.nick, colors: cfg.colors, from: cfg.from, items: cfg.items, used: 0, phase: typeof MsxBirth === 'function' ? 'birth' : 'begin', out: null, log: [], startAt: Date.now() };
@@ -1304,8 +1304,11 @@ function MsxPlay({ owned, run, setRun, onPause, onQuit, callNameOf, bondLvOf, de
   }
   // ---- 出来事(ランダムイベント・助手の連続イベント) ----
   else if ((phase === 'event' && run.out && run.out.ev) || (phase === 'story' && run.out && run.out.ep != null)) {
-    body = <MsxEvent run={run} setRun={setRun} v={v} ev={ev} ctx={ctx} bondLv={bondLv}
-      onDone={(r) => { const slot = run.phase === 'event' ? run.out.slot : 'story'; const next = { ...r, out: null }; if (slot === 'after') afterIssa(next); else if (slot === 'story') toMain(next, true); else setRun({ ...next, phase: 'main' }); }}/>;
+    // 作り込んだ季節の行事(芯の表 SHOW・育成の印 s.sea がある育成だけ)は、行事ごとの専用の画面
+    const Show = phase === 'event' && typeof MsxXmasShow === 'function' && msxShowKind(run.out.ev) === 'xmas' ? MsxXmasShow : null;
+    const evDone = (r) => { const slot = run.phase === 'event' ? run.out.slot : 'story'; const next = { ...r, out: null }; if (slot === 'after') afterIssa(next); else if (slot === 'story') toMain(next, true); else setRun({ ...next, phase: 'main' }); };
+    body = Show ? <Show key={`show-${s.turn}`} run={run} setRun={setRun} view={run.out.ev} ctx={ctx} bondLv={bondLv} playPre={run.out.playPre || null} onDone={evDone}/>
+      : <MsxEvent run={run} setRun={setRun} v={v} ev={ev} ctx={ctx} bondLv={bondLv} onDone={evDone}/>;
   }
   // ---- 叱る/褒める ----
   else if (phase === 'react') {
@@ -1554,7 +1557,8 @@ function MsxPlay({ owned, run, setRun, onPause, onQuit, callNameOf, bondLvOf, de
           {s.cond ? <span className="v-chip bad">🤕 {MSX_COND[s.cond.kind]}(あと{s.cond.left})</span> : null}
           {typeof MsxAxChip === 'function' ? <MsxAxChip s={s}/> : null}
           {typeof MsxArrChip === 'function' ? <MsxArrChip s={s}/> : null}
-          {typeof MsxBuffChips === 'function' ? <MsxBuffChips s={s}/> : null}</div>
+          {typeof MsxBuffChips === 'function' ? <MsxBuffChips s={s}/> : null}
+          {typeof MsxSeaMem === 'function' ? <MsxSeaMem s={s}/> : null}</div>
       </div>
       {typeof MsxA2Host === 'function' ? <MsxA2Host run={run} setRun={setRun} ctx={ctx}/> : null}
       {/* 編成・持ち物・詳細は風景の下にまとめる(2026-11-16 UI改修: 風景に重ねず、下の帯でいつも同じ場所に) */}

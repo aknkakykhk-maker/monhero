@@ -22,6 +22,8 @@
     // 場面の側では鳴らさない(両方で鳴って二重になっていた・点検 Q-1-7)
     // 遊ぶ・通院(2026-11-14 社長「なにか曲を当てはめといて」)。専用の曲が届くまで、ゲームにある曲から仮に当てた(曲を替えるときはここ)
     { id: 'play', name: '遊ぶ', bgm: 'ichika_home', mean: null },
+    // 作り込んだ季節の行事(2026-12-31・56-monsuc-season-xmas.jsx)。曲は自作の合成(tools/success/season-props/sound.py)で、鳴らす口にだけ足してある
+    { id: 'playXmas', name: '遊ぶ: 雪の夜のプレゼント', bgm: 'monsuc_xmas', mean: null },
     { id: 'hospital', name: '通院', bgm: 'original_profile', mean: null },
     // 育成の外の画面(モンヒロサクセスを開いたときのメニュー・ボックス・ランキング・図鑑・始めるまでの準備)。2026-11-14 社長の「モンサク メインBGM」
     { id: 'menu', name: 'メニュー(育成の外)', bgm: 'monsuc_menu', mean: null },

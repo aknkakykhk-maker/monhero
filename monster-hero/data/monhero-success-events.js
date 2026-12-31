@@ -70,6 +70,20 @@
   const PARTY_IDS = Object.freeze(['ev.season.xmas3', 'ev.season.oct3']);
   // 決まった月に遊ぶと起きる出来事の月(id は ev.season.<キー><何年目>)
   const PLAY_DAY_KEY = Object.freeze({ 2: 'pfeb', 7: 'pjul', 10: 'poct', 12: 'pdec' });
+  // 作り込んだ季節の行事(2026-12-31 社長「季節イベント弱すぎるからとれするより効果高くしたい」「ひとつひとつの作りが弱い」)。画面は 56-monsuc-season-*.jsx
+  //   効くのは、育成の印 s.sea が since 以上の育成(これから始める育成)だけ。印の無い途中の育成は、上の表の ch のまま。
+  //   st … その選択肢で伸びる能力 / size … できばえごとの大きさ(「トレーニング1回ぶん」の倍数・能力1つあたり)。
+  //     1年目のトレーニング1回の合計は平均32。miss 1.1 ≒ 33(損をしない)・good 1.4 ≒ 42(1.3倍)・great 2.2 ≒ 65(2倍)
+  //   mem … 記念の品(育成が終わるまで効く・MEMENTO)。できばえを渡さない呼び方(おまかせ育成・試算)は good
+  const SEA_V = 1;
+  const GRADES = Object.freeze(['miss', 'good', 'great']);
+  const MEMENTO = Object.freeze({ xmas1: Object.freeze({ name: '雪のオーナメント', great: 0.03 }) });
+  const SHOW = Object.freeze({
+    'ev.season.pdec1': Object.freeze({ since: 1, show: 'xmas', year: 1, lines: 'ev.season.pdec1.x', mem: 'xmas1', size: Object.freeze({ miss: 1.1, good: 1.4, great: 2.2 }),
+      st: Object.freeze({ a: Object.freeze(['pow', 'tough']), b: Object.freeze(['hit', 'eva']), c: Object.freeze(['life', 'wise']) }) }),
+  });
+  const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const showCh = (x) => Object.fromEntries(Object.entries(x.st).map(([c, ks]) => [c, { fx: ks.map((k) => ['st', k, x.size.good]), by: Object.fromEntries(GRADES.map((g) => [g, ks.map((k) => ['st', k, x.size[g]])])) }]));
   const SEASON_PER_YEAR = 2; // 1年に2つ(EVENTS §0・§5 の「約15回」に収めるため。§5 の表の3つより1つ少ない)。どの2つかは育成ごとに決まった乱数で選ぶ(くり返し遊んでも同じにならない)
 
   // ---- 出来事の表 ----
@@ -229,7 +243,7 @@
       const out = {
         v: VERSION, seen: strs(o.seen, 128), gap: n(o.gap, 0, 0, 99), lastTurn: n(o.lastTurn, 0, 0, 99), n: n(o.n, 0, 0, 999),
         buff: (Array.isArray(o.buff) ? o.buff : []).filter(b => b && BUFFS[b.k]).slice(0, BUFF_MAX).map(b => ({ k: b.k, left: n(b.left, BUFFS[b.k].left, 0, 9), ...(Number.isInteger(b.with) ? { with: clamp(b.with, 0, 5) } : {}) })),
-        goal: {}, flags: {}, boost: {}, tag: (Array.isArray(o.tag) ? o.tag : []).filter(i => Number.isInteger(i) && i >= 0 && i < 6).slice(0, 6),
+        goal: {}, flags: {}, boost: {}, ...(Array.isArray(o.mem) && o.mem.some(k => typeof k === 'string' && hasOwn(MEMENTO, k)) ? { mem: [...new Set(o.mem.filter(k => typeof k === 'string' && hasOwn(MEMENTO, k)))] } : {}), tag: (Array.isArray(o.tag) ? o.tag : []).filter(i => Number.isInteger(i) && i >= 0 && i < 6).slice(0, 6),
         fav: typeof o.fav === 'string' && KEYS.includes(o.fav) ? o.fav : null, bad: n(o.bad, 0, 0, 99), condWas: ['injury', 'ill', 'away'].includes(o.condWas) ? o.condWas : null,
         healed: ['injury', 'ill', 'away'].includes(o.healed) ? o.healed : null, rolled: {}, seasons: {}, pend: null,
       };
@@ -337,9 +351,13 @@
       return {};
     };
     const lookOf = (p) => (p >= 0.7 ? 'good' : p >= 0.45 ? 'even' : 'risky'); // いけそう / 五分五分 / ちょっとあぶない(数字は言わない・ソラシドだけ p を見せる)
+    // その育成で、作り込んだほうの行事を出すか(印の無い途中の育成は null)
+    const showOf = (s, id) => (hasOwn(SHOW, id) && num(s && s.sea) >= SHOW[id].since ? SHOW[id] : null);
     const viewOf = (e, s, cast, o) => {
-      const ch = e.ch && (e.ch.a || e.ch.b) ? Object.entries(e.ch).map(([c, v]) => ({ c, look: v.p ? lookOf(v.p) : (v.lottery ? 'even' : 'safe'), p: v.p || null, ok: !v.need || Object.entries(v.need).every(([k, n]) => num(s[k]) >= n), need: v.need || null, fx: v.fx ? v.fx.map(f => f.slice()) : null })) : [];
-      const view = { id: e.id, kind: e.kind, head: HEAD[e.kind] || '育成イベント', lines: e.id, watch: ch.length === 0, choices: ch, turn: s.turn };
+      const sw = showOf(s, e.id); const ech = sw ? showCh(sw) : e.ch;
+      const ch = ech && (ech.a || ech.b) ? Object.entries(ech).map(([c, v]) => ({ c, look: v.p ? lookOf(v.p) : (v.lottery ? 'even' : 'safe'), p: v.p || null, ok: !v.need || Object.entries(v.need).every(([k, n]) => num(s[k]) >= n), need: v.need || null, fx: v.fx ? v.fx.map(f => f.slice()) : null })) : [];
+      const view = { id: e.id, kind: e.kind, head: HEAD[e.kind] || '育成イベント', lines: sw ? sw.lines : e.id, watch: ch.length === 0, choices: ch, turn: s.turn };
+      if (sw) view.show = { kind: sw.show, year: sw.year, mem: sw.mem || null };
       if (cast && Number.isInteger(cast.cheer)) { view.cheer = cast.cheer; view.cheerName = s.team[cast.cheer] && s.team[cast.cheer].name; }
       if (cast && Number.isInteger(cast.cheer2)) { view.cheer2 = cast.cheer2; view.cheer2Name = s.team[cast.cheer2] && s.team[cast.cheer2].name; }
       if (e.kind === 'uniq') { view.aid = e.aid; view.title = e.title || ''; } // 固有イベント(助手1人分のストーリー)
@@ -473,13 +491,14 @@
       ev.buff = keep; (delta.buffs = delta.buffs || []).push(k);
     };
 
-    // 選ぶ(c = 'a' | 'b' | 'c'。見るだけの出来事は null)
-    const pick = (s0, c) => {
+    // 選ぶ(c = 'a' | 'b' | 'c'。見るだけの出来事は null)。o.grade … 作り込んだ行事のできばえ('miss' | 'good' | 'great'。無ければ good)
+    const pick = (s0, c, o) => {
       const s = clone(s0); const ev = evOf(s); const p = ev.pend;
       if (!p) return { state: s0, out: { ok: false, why: 'no-event' } };
       const e = BYX[p.id]; const ctx = { cheer: p.cheer, cheer2: p.cheer2 };
-      const hasCh = e.ch && (e.ch.a || e.ch.b);
-      const choice = hasCh ? e.ch[c] : e.ch;
+      const sw = showOf(s, p.id); const ech = sw ? showCh(sw) : e.ch; const grade = sw ? (o && GRADES.includes(o.grade) ? o.grade : 'good') : null;
+      const hasCh = ech && (ech.a || ech.b);
+      const choice = hasCh ? ech[c] : ech;
       if (hasCh && !choice) return { state: s0, out: { ok: false, why: 'bad-choice' } };
       if (choice.need && !Object.entries(choice.need).every(([k, n]) => num(s[k]) >= n)) return { state: s0, out: { ok: false, why: 'need' } };
       const rng = rngOf(s.id, s.turn, 'evpick', p.id, c || '-');
@@ -491,7 +510,8 @@
       } else if (choice.p) {
         const win = rng() < choice.p; res = win ? 'ok' : 'ng'; scene = choice.scene ? choice.scene[res] : `${p.id}.${c}.${res}`; // 結果の文: 台本 random.js の <出来事>.<選択肢>.ok / .ng
         applyFx(s, win ? choice.ok : choice.ng, ctx, rng, delta);
-      } else applyFx(s, choice.fx || [], ctx, rng, delta);
+      } else applyFx(s, (grade && choice.by[grade]) || choice.fx || [], ctx, rng, delta);
+      if (sw && sw.mem && !(ev.mem || []).includes(sw.mem)) { ev.mem = [...(ev.mem || []), sw.mem]; delta.mem = sw.mem; } // 記念の品
       // 期の目標の結果(ごほうびは達成のときだけ・願い札で ×1.5)
       if ((e.id === 'ev.goal.done') && p.goal && GOAL_REWARD[p.goal]) {
         const mul = ev.flags.goalPlus ? 1.5 : 1;
@@ -500,7 +520,7 @@
       if (e.id === 'ev.body.healed' || e.id === 'ev.body.home') ev.healed = null;
       if (!ev.seen.includes(e.id)) ev.seen.push(e.id); // repeat の出来事も記録は残す(出すかどうかは when が決める)
       ev.pend = null; ev.gap = 0; ev.lastTurn = s.turn; ev.n += 1;
-      return { state: s, out: { ok: true, id: e.id, c: hasCh ? c : null, res, scene, next: hasCh ? `${e.id}.${c}` : null, delta } }; // 台本エンジン: event(next) → 結果があれば event(scene)
+      return { state: s, out: { ok: true, id: e.id, c: hasCh ? c : null, res, scene, next: hasCh ? `${sw ? sw.lines : e.id}.${c}` : null, delta, ...(grade ? { grade } : {}) } }; // 台本エンジン: event(next) → 結果があれば event(scene)
     };
 
     // ---- 芯が読む効き(ひとときの状態・旗) ----
@@ -508,7 +528,7 @@
     const mod = (s, k, a) => {
       const ev = s && s.ev; if (!ev || typeof ev !== 'object') return k === 'stress' || k === 'inj' ? 1 : 0;
       switch (k) {
-        case 'great': return has(s, 'yaruki') ? EFFECT.great : 0;
+        case 'great': return (has(s, 'yaruki') ? EFFECT.great : 0) + (Array.isArray(ev.mem) ? ev.mem.reduce((x, k) => x + (hasOwn(MEMENTO, k) ? MEMENTO[k].great : 0), 0) : 0);
         case 'sab': return has(s, 'neboke') ? EFFECT.sab : 0;
         case 'stress': return has(s, 'gokigen') ? EFFECT.stress : 1;
         case 'tech': return has(s, 'hirameki') ? EFFECT.tech : 0;
@@ -537,11 +557,11 @@
     };
     const buffs = (s) => (s && s.ev && Array.isArray(s.ev.buff) ? s.ev.buff.filter(b => BUFFS[b.k]).map(b => ({ k: b.k, icon: BUFFS[b.k].icon, name: BUFFS[b.k].name, text: BUFFS[b.k].text, long: BUFFS[b.k].long, good: BUFFS[b.k].good !== false, left: b.k === 'hirameki' ? null : b.left, with: b.with })) : []);
 
-    return Object.freeze({ VERSION, LIST: EVENTS, BY_ID: BYX, UNIQ, BUFFS, EFFECT, RATE, OMIKUJI, GOAL_LINE, GOAL_REWARD, XMAS_RATE, PARTY_IDS, PLAY_DAY_KEY, xmasYear, norm, due: peekDue, open, pick, mod, tick, buffs, STAT_TARGETS, lookOf,
+    return Object.freeze({ VERSION, LIST: EVENTS, BY_ID: BYX, UNIQ, BUFFS, EFFECT, RATE, OMIKUJI, GOAL_LINE, GOAL_REWARD, XMAS_RATE, PARTY_IDS, PLAY_DAY_KEY, SHOW, SEA_V, MEMENTO, showCh, showOf, xmasYear, norm, due: peekDue, open, pick, mod, tick, buffs, STAT_TARGETS, lookOf,
       buff: (s, k, ctx) => { const d = {}; addBuff(s, k, ctx || {}, d); return d; } }); // 芯の血統ごとのお話がしばらく効く状態を足す(r1209-001 ①)
   };
 
-  const api = Object.freeze({ VERSION, LIST: EVENTS, BY_ID, BUFFS, RATE, SLOTS, create });
+  const api = Object.freeze({ VERSION, LIST: EVENTS, BY_ID, BUFFS, RATE, SLOTS, SHOW, SEA_V, MEMENTO, create });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.MONHERO_SUCCESS_EVENTS = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -248,6 +248,10 @@ const BGM_TRACK_BY_ID = Object.fromEntries(BGM_TRACKS.map(track => [track.id, tr
   {id:'hyouka_story2',src:'audio/hyouka-story2.mp3',loop:false},
   {id:'hyouka_story3',src:'audio/hyouka-story3.mp3',loop:false},
 ].forEach(track => { BGM_TRACK_BY_ID[track.id] = {...track, gain:1, insertSong:true}; });
+// モンサクの季節の行事の中だけで流す曲(2026-12-31・自作の合成 tools/success/season-props/sound.py)。曲を選ぶ一覧には並べない
+[
+  { id:'monsuc_xmas', name:'モンヒロサクセス 雪の夜', creator:'オリジナル', src:'audio/bgm-monsuc-xmas.mp3', gain:1, loop:true },
+].forEach(track => { BGM_TRACK_BY_ID[track.id] = track; });
 // 曲を選ぶ一覧(BGMアレンジ・自動戦闘のBGM・MFバトルカードの対戦BGMとその「おまかせ」)に出すかどうか(2026-11-26 ミハリの指摘・PR #7771)。
 // 公開を止めている曲は、はじめから BGM_TRACKS に入れない(上の BGM_UNRELEASED_TRACKS)。鳴らす口(BGM_TRACK_BY_ID)は絞らない。HOME やレイドの曲として決まった時刻から鳴らす物は、一覧に出る前でも鳴らせる。
 //  ・BGM_TRACK_LISTED_FROM … 一覧に出しはじめる時刻。モンヒロビートの RHYTHM_SONG_RELEASE_AT と同じ時刻にそろえる。見るたびに数え直す(CLAUDE.md ⑥-4)
