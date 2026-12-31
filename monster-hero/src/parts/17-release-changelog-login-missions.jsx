@@ -565,6 +565,11 @@ const changelogEventLive = (entry, nowMs = Date.now()) => {
     return Number.isFinite(pinEnd) && nowMs < pinEnd && (!Number.isFinite(pinFrom) || nowMs >= pinFrom);
   }
   const notice = entry && entry.type === 'event' ? entry.assistantNotice : null;
+  // 助手の告知を付けていないイベント(お話やHOMEの帯で知らせる物)は、eventEndAt まで並べる(2027-01-01 お正月の札が「イベント」に出ていなかった)
+  if (entry && entry.type === 'event' && !notice && entry.eventEndAt) {
+    const startMs = Date.parse(entry.visibleFrom || ''), endMs = Date.parse(entry.eventEndAt);
+    return Number.isFinite(endMs) && nowMs < endMs && (!Number.isFinite(startMs) || nowMs >= startMs);
+  }
   if (!notice || !notice.notifyUntil) return false;
   const from = Date.parse(notice.notifyFrom || entry.visibleFrom || '');
   const until = Date.parse(notice.notifyUntil);
