@@ -26719,9 +26719,15 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const episodeTitle=(t)=>{const p=storyEpisodeTitleParts(t);return p.serial&&p.series&&activeGroup&&(seriesInLabel(p.series)||p.series===sharedSeries)?`${p.ep} ${p.sub}`.trim():t;};
           const titleWrap=(t)=>String(t||'').split(/(\s+)/).map((x,i)=>!x||/^\s+$/.test(x)?x:([...x].length<=12?<span key={i} data-ja-keep style={{whiteSpace:'nowrap'}}>{x}</span>:<React.Fragment key={i}>{jaWrap(x)}</React.Fragment>));
           return (
-          <div className="fixed inset-0 flex flex-col items-center justify-center p-5 max-[359px]:p-3 [@media(max-height:500px)]:p-2" style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.92)',zIndex:90000}}>
+          <div className="fixed inset-0 grid justify-items-center [--replay-pad:1.25rem] max-[359px]:[--replay-pad:0.75rem] [@media(max-height:500px)]:[--replay-pad:0.5rem]"
+            style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.92)',zIndex:90000,
+              // 1話だけなど余裕のある時は上下を等分。長い一覧だけ時計・下のバーの手前で止める。
+              gridTemplateColumns:'minmax(0,1fr)',
+              gridTemplateRows:'minmax(max(var(--replay-pad),var(--mh-sa-top,0px)),1fr) minmax(0,max-content) minmax(max(var(--replay-pad),var(--mh-sa-bottom,0px)),1fr)',
+              paddingLeft:'max(var(--replay-pad),var(--mh-sa-left,0px))',
+              paddingRight:'max(var(--replay-pad),var(--mh-sa-right,0px))'}}>
             {/* 横向き(背の低い画面)では窓が低く、話が3つしか見えなかった(2026-10-26 ダメダシの見回り)。窓を広げて余白を詰め、2列に並べる */}
-            <div data-event-replay-page={activeGroup?'episodes':activeGenre?(activeGenre.id==='event'?'panels':'genre'):'genres'} className={`${homeRefreshOn()?'rfb-album ':''}bg-slate-900 border border-white/15 rounded-3xl p-5 max-[359px]:p-3 w-full max-w-xs shadow-2xl max-h-full flex flex-col [@media(max-height:500px)]:max-w-2xl [@media(max-height:500px)]:p-3`}>
+            <div data-event-replay-page={activeGroup?'episodes':activeGenre?(activeGenre.id==='event'?'panels':'genre'):'genres'} style={{gridRow:2,minHeight:0}} className={`${homeRefreshOn()?'rfb-album ':''}bg-slate-900 border border-white/15 rounded-3xl p-5 max-[359px]:p-3 w-full max-w-xs shadow-2xl max-h-full flex flex-col [@media(max-height:500px)]:max-w-2xl [@media(max-height:500px)]:p-3`}>
               {!activeGroup&&!activeGenre&&(
                 <>
                   {/* 1ページ目: ジャンルの扉4枚(2026-11-23 案B)。まとまりの札はジャンルの中へ */}
