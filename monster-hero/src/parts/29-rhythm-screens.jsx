@@ -2037,8 +2037,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
     if(!ids.length)return null;
     return difficulty&&ids.includes(difficulty.id)?difficulty.id:ids[ids.length-1];
   };
-  const rowLevel=entry=>{
-    const id=rowDifficultyId(entry);
+  const rowLevel=(entry,id=rowDifficultyId(entry))=>{
     return id?Number(entry.difficulties[id].level)||0:0;
   };
   // ★イベントの対象曲は、一覧で見てすぐ分かるようにする
@@ -2222,7 +2221,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
     const main=mainBlockRef.current, prev=main?.previousElementSibling;
     return prev?Math.max(1,layoutTop(main)-layoutTop(prev)):0;
   };
-  React.useEffect(()=>{
+  React.useLayoutEffect(()=>{
     const el=listRef.current;
     if(!el)return;
     if(!loopEnabled){loopReadyRef.current=false;return;}
@@ -2260,10 +2259,11 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
   },[loopEnabled,rows.length,state.sort,state.desc]);
   // 輪の前と後ろの組(影)は、本体の組の端が画面に近づくまで、同じ高さの空の箱にしておく
   //   (2026-12-12 r1210-002 Android で曲えらびの最中に落ちる件・3組ぶんの部品 約8,700個をいつも作っていた)。
-  //   箱の高さは本体の組の実の高さ(mainBlockH)なので、一覧の全体の高さ・輪の継ぎ目の位置は前と同じ。測る前は今までどおり全部作る
+  //   箱の高さは本体の組の実の高さ(mainBlockH)なので、一覧の全体の高さ・輪の継ぎ目の位置は前と同じ。測る前は格子の3段を同じ高さにして、本体の組だけで位置を決める。
   const [mainBlockH,setMainBlockH]=React.useState(0);
   const [shadowLive,setShadowLive]=React.useState('11'); // 前の影・後ろの影を作るか('1'=作る)
   const updateShadowLive=()=>{
+    if(typeof ResizeObserver!=='function')return;
     const el=listRef.current,main=mainBlockRef.current;
     if(!el||!main)return;
     const start=layoutTop(main)-layoutTop(el)-el.clientTop-el.scrollTop;
@@ -2271,7 +2271,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
     const next=`${start>-near?1:0}${start+main.offsetHeight<el.clientHeight+near?1:0}`;
     setShadowLive(old=>old===next?old:next);
   };
-  React.useEffect(()=>{
+  React.useLayoutEffect(()=>{
     const el=mainBlockRef.current;
     if(!el||!loopEnabled||typeof ResizeObserver!=='function')return undefined;
     const measure=()=>{const h=el.offsetHeight;setMainBlockH(old=>Math.abs(old-h)>=1?h:old);updateShadowLive();};
@@ -2377,23 +2377,21 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
   // 影の組は、作るときも画面の外にある間は描かない(content-visibility)。作らないときは同じ高さの空の箱
   // 新しい見た目の行の◆(難易度ごとの達成)は、文字の列が300pxより広い時(縦の大きい画面)だけ出る。スマホでは作らない
   const rowMarks=!rfb||(typeof window!=='undefined'&&window.innerWidth>425&&window.innerHeight>window.innerWidth);
-  const songRowsList=React.useMemo(()=><div className="space-y-0.5">{blocks.map(copy=>copy!==1&&mainBlockH>0&&shadowLive[copy===0?0:1]!=='1'
-    ?<div key={copy} aria-hidden="true" data-rhythm-song-block="shadow-idle" style={{height:`${mainBlockH}px`}}/>
-    :<ul key={copy} ref={copy===1?mainBlockRef:undefined} data-rhythm-song-block={copy===1?'main':'shadow'} className="space-y-0.5"
-    style={copy!==1&&mainBlockH>0?{contentVisibility:'auto',containIntrinsicSize:`${mainBlockH}px`}:undefined}>{rows.map((row,index)=>{
+  // 高さや輪の端が変わっても、本体の行を作り直さない。前後の影では同じ行の定義を使う。
+  const makeSongRows=React.useCallback(main=>rows.map((row,index)=>{
           const entry=row.entry;
-          const main=copy===1;
+          const rowId=rowDifficultyId(entry);
           const selected=!!song&&entry.songId===song.songId;
           // イベントの印は、組のどれかが対象なら出す(切り替えた先の版にも分かるよう、版のボタンにも出す)
           const eventSong=row.members.some(item=>eventSongIds.has(item.songId));
-          return <li key={`${copy}-${row.head}`} aria-hidden={main?undefined:'true'}>
+          return <li key={row.head} aria-hidden={main?undefined:'true'}>
             <button type="button" {...(main?{'data-rhythm-song-row':entry.songId}:{'data-rhythm-song-row-loop':entry.songId})}
               tabIndex={main?undefined:-1} aria-pressed={selected}
               data-rhythm-song-row-versions={row.versions}
               onClick={()=>setSongId(selected?entry.songId:row.pick.songId)}
               className={`flex w-full min-h-[58px] items-center gap-2.5 rounded-xl border px-2 py-1 text-left [container-type:inline-size] ${selected?'border-amber-200 bg-slate-800/90 shadow-[inset_0_0_0_1px_#fde047]':eventSong?'border-amber-300/50 bg-amber-500/[0.07]':'border-transparent border-b-white/10 bg-transparent'}${rfb?' rbt-row':''}`}>
               <RhythmSongArt deferThumb={index>=12&&!selected&&typeof IntersectionObserver==='function'} song={entry} marked={main} skin={rfb?' rbt-j':''} newMark={row.members.every(item=>rhythmSongNeverPlayed(bestRecords,item.songId))}/>
-              {rfb&&(()=>{const rowId=rowDifficultyId(entry),record=rowId?rhythmBestRecord(bestRecords,entry.songId,rowId):null,rank=record&&record.played?rhythmRankForScore(rhythmBareScore(record.bestScore,record)):'',tier=rank?rhythmDetailAchieveTier(record):null;
+              {rfb&&(()=>{const record=rowId?rhythmBestRecord(bestRecords,entry.songId,rowId):null,rank=record&&record.played?rhythmRankForScore(rhythmBareScore(record.bestScore,record)):'',tier=rank?rhythmDetailAchieveTier(record):null;
                 return <RefreshBeatDisc mini rank={rank} color={RHYTHM_RANK_COLORS[rank]||''} tier={tier?tier.id:''}/>;})()}
               {/* 曲名は**1行**で高さを固定する(はみ出すぶんは「…」)。行の高さがそろい、枠がずれない
                   (2026-09-05・ユーザー指摘「文字数で枠がずれるのがださい」)。
@@ -2424,9 +2422,9 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
                 <span className={`flex items-center gap-1 [@container(max-width:220px)]:gap-0.5${spot('achievement')}`}>
                   {/* 楽曲Lv.(いま選んでいる難易度のLv.)。札の色は、その難易度のボタンと同じ色にする
                       (2026-09-26・ユーザー指摘「左側の曲選択と右側の難易度の数字の色があってない」。はじめは赤で固定していた) */}
-                  <span data-rhythm-song-row-level-tone={rowDifficultyId(entry)||''} className={`mr-1 inline-flex shrink-0 items-baseline gap-0.5 rounded-md [@container(max-width:220px)]:mr-0 [@container(max-width:220px)]:px-1 ${(rhythmDifficultyTone(rowDifficultyId(entry))||rhythmDifficultyTone('EXPERT')).solid||'bg-rose-600'} px-1.5 py-0.5 leading-none`}>
+                  <span data-rhythm-song-row-level-tone={rowId||''} className={`mr-1 inline-flex shrink-0 items-baseline gap-0.5 rounded-md [@container(max-width:220px)]:mr-0 [@container(max-width:220px)]:px-1 ${(rhythmDifficultyTone(rowId)||rhythmDifficultyTone('EXPERT')).solid||'bg-rose-600'} px-1.5 py-0.5 leading-none`}>
                     <small className={`text-[10px] font-black text-white/80${rfb?' rbt-l':''}`}>Lv.</small>
-                    <b {...(main?{'data-rhythm-song-row-level':''}:{})} className={`text-[14px] font-black leading-none tabular-nums text-white${spot('songLevel')}${rfb?' rbt-l':''}`}>{rowLevel(entry)}</b>
+                    <b {...(main?{'data-rhythm-song-row-level':''}:{})} className={`text-[14px] font-black leading-none tabular-nums text-white${spot('songLevel')}${rfb?' rbt-l':''}`}>{rowLevel(entry,rowId)}</b>
                   </span>
                   {/* HELL など5難易度の外の難易度は、その曲に譜面があるときだけ◆を出す(HELL の無い曲は今までどおり5つ) */}
                   {(rowMarks?difficulties||[]:[]).filter(item=>RHYTHM_DIFFICULTIES.some(d=>d.id===item.id)||rhythmChartPlayable(entry,item.id)).map(item=>{
@@ -2441,7 +2439,6 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
                       1曲ずつ選び直さないと分からなかった。
                       ★Lv.と同じ難易度(rowDifficultyId)を見るので、数字とランクが食い違わない */}
                   {(()=>{
-                    const rowId=rowDifficultyId(entry);
                     const record=rowId?rhythmBestRecord(bestRecords,entry.songId,rowId):null;
                     const played=!!(record&&record.played);
                     const rank=played?rhythmRankForScore(rhythmBareScore(record.bestScore,record)):'';
@@ -2476,8 +2473,21 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
               </span>
             </button>
           </li>;
-        })}</ul>)}</div>,
-    [mainBlockH,shadowLive,rows,blocks.length,song?song.songId:'',bestRecords,difficultiesKey,difficulty?difficulty.id:'',eventKey,favoritesKey,firstSongId,songLock?songLock.owned:null,unlockAll,songRowsSpotKey,RHYTHM_BEAT_RANK_PASS.on,rfb,rowMarks]);
+        }),
+    [rows,song?song.songId:'',bestRecords,difficultiesKey,difficulty?difficulty.id:'',eventKey,favoritesKey,firstSongId,songLock?songLock.owned:null,unlockAll,songRowsSpotKey,RHYTHM_BEAT_RANK_PASS.on,rfb,rowMarks]);
+  const mainRows=React.useMemo(()=>makeSongRows(true),[makeSongRows]);
+  const measuring=loopEnabled&&!mainBlockH&&typeof ResizeObserver==='function';
+  const showShadow=loopEnabled&&!measuring&&shadowLive!=='00';
+  const shadowRows=React.useMemo(()=>showShadow?makeSongRows(false):null,[makeSongRows,showShadow]);
+  const songRowsList=React.useMemo(()=><div className={measuring?undefined:'space-y-0.5'}
+    style={measuring?{display:'grid',gridTemplateColumns:'minmax(0,1fr)',gridAutoRows:'1fr',rowGap:'2px'}:undefined}>
+    {blocks.map(copy=>copy!==1&&(measuring||shadowLive[copy===0?0:1]!=='1')
+      ?<div key={copy} aria-hidden="true" data-rhythm-song-block="shadow-idle" style={measuring?undefined:{height:`${mainBlockH}px`}}/>
+      :<ul key={copy} ref={copy===1?mainBlockRef:undefined} data-rhythm-song-block={copy===1?'main':'shadow'} className="space-y-0.5"
+        style={copy!==1&&mainBlockH>0?{contentVisibility:'auto',containIntrinsicSize:`${mainBlockH}px`}:undefined}>
+        {copy===1?mainRows:shadowRows}
+      </ul>)}
+  </div>,[mainRows,shadowRows,blocks.length,measuring,mainBlockH,shadowLive]);
   // 先頭12行と選択中は従来通り。残りの小さい絵だけ、枠の上下約12行まで来たら読む。
   // いちど読んだ札と、縮小版が無い時の元絵への切り替えはそのまま。
   React.useLayoutEffect(()=>{
