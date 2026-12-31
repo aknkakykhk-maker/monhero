@@ -8,10 +8,11 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const wear = require('./beat-quest-wear-inject.js');
 const ROOT = path.resolve(__dirname, '../..');
 const [sp, dir, list = 'none', dpr = '3'] = process.argv.slice(2);
 const weapons = { Mocchi: 'sword', Tiger: 'spear', Suezo: 'staff' };
-const shots = list.split(',').map(s => s === 'none' ? [] : s.split('+').map(v => v.split(':')));
+const shots = list.split(',').map(wear.parse);
 if (!Object.hasOwn(weapons, sp) || !dir || shots.flat().some(v => !/^[a-z-]+$/.test(v[0]) || !/^(U|t\d\d)$/.test(v[1] || ''))) throw Error('引数を確認してください');
 const out = path.resolve(dir);
 fs.mkdirSync(out, { recursive: true });
@@ -64,26 +65,11 @@ async function game(page) {
   await click('[data-rhythm-hub-quest]');
   await page.waitForFunction(() => typeof BEAT_QUEST_STORE === 'object' && typeof BeatQuestBattle === 'function' && document.querySelector('[data-beat-quest]'), null, { timeout:60000 });
   await wait(300);
-  const wear = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/39-beat-quest-wear.jsx'), 'utf8');
-  await page.addScriptTag({ content: wear.replace('BEAT_QUEST_WEAR_ON = false', 'BEAT_QUEST_WEAR_ON = true') });
+  await wear.load(page);
 }
 
 async function shot(page, gear) {
-  await page.evaluate(async ([sp, gear]) => {
-    const load = async src => { const im = new Image(); im.src = src; await im.decode(); return im; };
-    const pics = {}, ranks = {}, base = await load(ALL_PLAYER_MONSTERS[sp].imgUrl);
-    for (const [n, r] of gear) { pics[n] = await load('images/beat-quest-armor/' + n + '-' + r + '.webp'); ranks[n] = r; }
-    // 武器を持たせた体(回りに余白のある1枚)ができた所へ、後ろの布と前の装備をはさむ
-    const plain = window.__wearPlain ||= BEAT_QUEST_GRIP.onBody.bind(BEAT_QUEST_GRIP);
-    BEAT_QUEST_GRIP.onBody = async (cv, arm, wim, iw, ih, z, x0, y0) => {
-      const out = await plain(cv, arm, wim, iw, ih, z, x0, y0), p = (out.width - cv.width) / 2, X = p + x0, Y = p * 2 + y0;
-      const L = gear.length && beatQuestWearLayers(sp, base, pics, ranks, { posed: beatQuestWieldCv(iw, ih, g => g.drawImage(out, -X / z, -Y / z, out.width / z, out.height / z)), k: Math.min(1, z), arms: beatQuestGripKid(arm.sp, arm.form).how === 'hand' ? [Math.PI - (beatQuestGripPose(arm.sp, arm.form).a) * Math.PI / 180, null] : null });
-      if (!L) return out;
-      const put = (g, im) => g.drawImage(im, X - L.m * z, Y - L.m * z, im.width / L.k * z, im.height / L.k * z);
-      return beatQuestWieldCv(out.width, out.height, g => { g.imageSmoothingQuality = 'high'; put(g, L.back); g.drawImage(out, 0, 0); put(g, L.front); });
-    };
-    beatQuestArtCache.clear(); beatQuestArtDone.clear(); BEAT_QUEST_BOUT_GEO.clear(); BEAT_QUEST_WIELD.stills.clear();
-  }, [sp, gear]);
+  await wear.dress(page, gear);
   await page.evaluate(BATTLE, [[[sp, weapons[sp]]], 1, 1, 'ally', 'wa', true]);
   await page.waitForFunction(() => {
     const images = [...document.querySelectorAll('.bqp-allies img')];
