@@ -34,12 +34,13 @@ const draft = JSON.parse(read('docs/progress/beat-quest-tech-effects-2026-12-14/
 // 形のわざ(20)は台帳 r1216-001(PLAN.md §14-2)で、効果の1つ目・2つ目を形ごとの決め打ちに変えた。下書きの前の形のわざの名前は下書きと比べず、下の「形のわざ」で見る
 const FORM_OLD = new Set(['切り返し', '二段突き', '連打', '鈴の音', '癒しの光', '狙い撃ち', '連撃', '突進', '調べ', '叩き割り', '風払い', '絡め取り', '指揮', '引き裂き', '地鳴り', '居合', '返し刃', '断ち切り', '詠唱', '刈り取り']);
 {
-  const bad = [];
+  // 足した4種は形ごとの決め打ちを持たない(fx が空)。役目と型から決まる1つ目・2つ目を、ここに書いて見る
+  const bad = [], NEW4 = { cannon: ['defDown', 'crit'], knuckle: ['multi', 'guts'], mirror: ['pierce', 'defDown'], flag: ['defUp', 'guts'] };
   for (const sp of Z.beatQuestWeaponSpecies()) for (const f of Z.BEAT_QUEST_WEAPON_FORMS) for (const ff of [f.f, ...Object.values(f.tank || {})]) {
     const got = Z.beatQuestTechFxIds({ ...ff, slot: 'f', fxIds: ff.fx }, sp);
-    if (!(got.length === 3 && same(got.slice(0, 2), ff.fx) && new Set(got).size === 3 && got.every((id) => FX[id]))) bad.push(`${sp}:${ff.name} ${got}`);
+    if (!(got.length === 3 && same(got.slice(0, 2), NEW4[f.id] || ff.fx) && (!NEW4[f.id] || !ff.fx.length) && new Set(got).size === 3 && got.every((id) => FX[id]))) bad.push(`${sp}:${ff.name} ${got}`);
   }
-  ok('形のわざ(20形 + 剣の騎士の段)は1つ目・2つ目が PLAN.md §14-2 の決め打ち・3つ目は重ならない', !bad.length, bad.slice(0, 5).join(' / '));
+  ok('形のわざ(24形 + 剣の騎士の段)は1つ目・2つ目が決めたとおり(前からの20形は PLAN.md §14-2・足した4形は役目と型)・3つ目は重ならない', Z.BEAT_QUEST_WEAPON_FORMS.length === 24 && !bad.length, bad.slice(0, 5).join(' / '));
 }
 {
   let n = 0; const bad = [];
@@ -83,7 +84,7 @@ const FORM_OLD = new Set(['切り返し', '二段突き', '連打', '鈴の音',
       if (e.length !== want || new Set(e.map((x) => x.id)).size !== e.length || e.some((x) => !FX[x.id])) bad.push(`${sp}/${f.id}/${r}/${t.name}`);
     }
   }
-  ok(`武器のわざ ${n} 本(30種×20形×4レア度)の効果の数・重なり`, n > 5000 && !bad.length, bad.slice(0, 5).join(' / '));
+  ok(`武器のわざ ${n} 本(31種×24形×4レア度)の効果の数・重なり`, n > 5000 && !bad.length, bad.slice(0, 5).join(' / '));
   const selfBad = [];
   for (const sp of SP) for (const t of Z.beatQuestTechsOf(sp)) { const e = Z.beatQuestTechEffects(t, { sp }); if (e.length !== 1 || !FX[e[0].id]) selfBad.push(`${sp}/${t.name}`); }
   ok('自身のわざは全部効果が1つ', !selfBad.length, selfBad.slice(0, 5).join(' / '));

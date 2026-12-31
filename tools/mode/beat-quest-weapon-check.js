@@ -2,7 +2,7 @@
 // ビートクエストの血統の専用武器(段1: データと計算・2026-12-14・台帳 r1213-001 追記1〜4)を確かめる。
 //   node tools/mode/beat-quest-weapon-check.js
 // 本体の部品 39-beat-quest-weapon.jsx を読み込んで、にせの武器で回す。本物の保存・Supabase には触れない。
-// 見張る事: 20の形・30種・18技が全部どこかに出る・レア度の型(枠・始まりの段・上限)・熟練のたまり方と進化・前の段を選べる・
+// 見張る事: 24の形・30種・18技が全部どこかに出る・レア度の型(枠・始まりの段・上限)・熟練のたまり方と進化・前の段を選べる・
 //   保存の形の正規化(壊れた1品だけ落とす・数を収める・新しいキーの名前が今の装備のキーと別)
 //   試遊 02(2026-12-16): 戦いで使える武器の技は N/U/R=1つ・L=2つ(L だけサブで選べる)。使わない枠の技・熟練・ID は保存に残ることも見る
 'use strict';
@@ -31,10 +31,11 @@ const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 
 // 1. 形と種
-ok('形は20', Z.BEAT_QUEST_WEAPON_FORMS.length === 20);
-{ const c = {}; Z.BEAT_QUEST_WEAPON_FORMS.forEach((f) => { c[f.freq] = (c[f.freq] || 0) + 1; }); ok('出やすさは よく出る6・ふつう6・まれ5・とてもまれ3', same(c, { common: 6, normal: 6, rare: 5, vrare: 3 }), JSON.stringify(c)); }
+const NEW4 = ['cannon', 'knuckle', 'mirror', 'flag']; // 2026-12-31 に足した4種(大砲・拳当て・鏡・旗)
+ok('形は24(前からの20と、足した4)', Z.BEAT_QUEST_WEAPON_FORMS.length === 24 && same(Z.BEAT_QUEST_WEAPON_FORMS.slice(20).map((f) => f.id), NEW4));
+{ const c = {}; Z.BEAT_QUEST_WEAPON_FORMS.forEach((f) => { c[f.freq] = (c[f.freq] || 0) + 1; }); ok('出やすさは よく出る6・ふつう8・まれ6・とてもまれ4', same(c, { common: 6, normal: 8, rare: 6, vrare: 4 }), JSON.stringify(c)); }
 { const n = new Set(Z.BEAT_QUEST_WEAPON_FORMS.map((f) => f.n)), u = new Set(Z.BEAT_QUEST_WEAPON_FORMS.map((f) => f.u));
-  ok('20の形で通常の9段・固有の9段が全部どこかの始まりに出る', n.size === 9 && u.size === 9); }
+  ok('24の形で通常の9段・固有の9段が全部どこかの始まりに出る', n.size === 9 && u.size === 9); }
 const SP = Z.beatQuestWeaponSpecies();
 ok('専用武器を持てる子は31種(2026-12-19 フロリエルを足した)', SP.length === 31, SP.length);
 ok('30種とも通常9段・固有9段の名前がある', SP.every((sp) => { const x = Z.beatQuestWeaponNamesOf(sp); return x && x.n.slice(0, 9).every((s) => typeof s === 'string' && s) && x.u.slice(0, 9).every((s) => typeof s === 'string' && s); }));
@@ -396,14 +397,14 @@ const mk3 = (form, rarity) => Z.beatQuestWeaponMake({ uid: 'w1', sp: 'Mocchi', f
 // ── 段(r1215-010・PLAN docs/progress/beat-quest-weapon-tiers-2026-12-15/PLAN.md) ──
 {
   const T = Z.BEAT_QUEST_WEAPON_TIERS, ids = Z.BEAT_QUEST_WEAPON_FORMS.map((f) => f.id);
-  ok('装備ランクⅠ〜ⅩⅣの全20形に名前がある', ids.every((f) => Array.isArray(T[f]) && T[f].length === 14), ids.filter((f) => !(T[f] && T[f].length === 14)).join(','));
+  const top = (f) => (NEW4.includes(f) ? 16 : 14); ok('全24形に名前がある(前からの20形はⅠ〜ⅩⅣ・足した4形はⅠ〜ⅩⅥ)', ids.length === 24 && ids.every((f) => Array.isArray(T[f]) && T[f].length === top(f) && T[f].every(Boolean)), ids.filter((f) => !(T[f] && T[f].length === top(f))).join(','));
   const names = ids.flatMap((f) => T[f] || []);
   ok('段: 名前はかぶらない', new Set(names).size === names.length, names.length);
   const O = Z.BEAT_QUEST_WEAPON_FORMS_OF, sps = Z.beatQuestWeaponSpecies();
   ok('子ごとの形: 武器を持てる全員に2〜3形・形の id は表にある物', sps.every((sp) => Array.isArray(O[sp]) && O[sp].length >= 2 && O[sp].length <= 3 && O[sp].every((f) => ids.includes(f))), sps.filter((sp) => !(O[sp] && O[sp].length >= 2 && O[sp].length <= 3)).join(','));
   const use = {}; sps.forEach((sp) => (O[sp] || []).forEach((f) => { use[f] = (use[f] || 0) + 1; }));
-  ok('子ごとの形: 20形すべてを2体以上が使う', ids.every((f) => (use[f] || 0) >= 2), JSON.stringify(use));
-  ok('子ごとの形: 表に無い子は全部の形', Z.beatQuestWeaponFormsOf('NoSuchMon').length === 20);
+  ok('子ごとの形: 前からの20形すべてを2体以上が使う・足した4形は前の専用武器の表に入れない(使える子は 39-beat-quest-arm-can.jsx)', ids.every((f) => (NEW4.includes(f) ? !use[f] : (use[f] || 0) >= 2)), JSON.stringify(use));
+  ok('子ごとの形: 表に無い子は全部の形', same(Z.beatQuestWeaponFormsOf('NoSuchMon'), ids));
   // 保存: 段の無い武器は1段目・壊れた段は1段目・大きすぎる段はその形の上・強化は段の上限まで
   const base = { uid: 't1', sp: 'Pixie', form: 'staff', rarity: 'N', techs: [] };
   const n0 = Z.beatQuestNormalizeWeapon(base), nBad = ['x', -3, 1.7, null, true, {}].map((t) => Z.beatQuestNormalizeWeapon({ ...base, tier: t }).tier);

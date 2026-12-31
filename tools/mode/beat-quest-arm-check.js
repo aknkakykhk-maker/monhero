@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ビートクエストの武器と技の作り直しの土台(39-beat-quest-arm.jsx・台帳 r1223-229〜241)を確かめる。
 //   node tools/mode/beat-quest-arm-check.js
-// 見張る事: 役割の表が武器20種と設計の計算(role-sim.js・balance-table.js)の数字とそろう / つながりの倍率 / 効果の上限(無敵にならない) /
+// 見張る事: 役割の表が武器24種と設計の計算(role-sim.js・balance-table.js)の数字とそろう / つながりの倍率 / 効果の上限(無敵にならない) /
 //   v3 の保存の形(壊れた値・知らない武器・二重持ち)と、前の _v2 に触れない事 / 重ねる・分解で持っている武器が消えない事
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -14,7 +14,7 @@ const Z = ctx.Z, near = (a, b) => Math.abs(a - b) < 1e-9, same = (a, b) => JSON.
 const roles = Z.BEAT_QUEST_ARM_ROLES, forms = Z.BEAT_QUEST_WEAPON_FORMS.map((f) => f.id);
 
 // 1. 役割の表
-ok('武器20種の全部に役割が1つずつある', forms.length === 20 && same([...forms].sort(), Object.keys(roles).sort()));
+ok('武器24種の全部に役割が1つずつある', forms.length === 24 && same([...forms].sort(), Object.keys(roles).sort()));
 {
   const D = '../../docs/progress/beat-quest-mitra-2026-12-24/', { W } = require(D + 'role-sim.js'), T = require(D + 'balance-table.js'), N = require('../../docs/progress/beat-quest-numbers-2026-12-24/changed.js'), bad = []; // N … 測り直して変えた数
   const map = { p: 'power', k: 'rank', g: 'guts', t: 'turns', extendBuff: 'longBuff', extendDebuff: 'longWeak', perDebuff: 'perWeak', spendDebuff: 'spendWeak' };
@@ -56,7 +56,7 @@ ok('役割の一言は、札に入る長さ(20字まで)', Object.values(roles).
   const bt = read(P + '39-beat-quest-battle.jsx'), line = (n) => { const m = bt.match(new RegExp(`^const ${n} = .*$`, 'm')); if (!m) throw new Error('定義なし: ' + n); return m[0]; };
   const verb = new Function('beatQuestTechSort', `${['BEAT_QUEST_HELP_SORT', 'beatQuestActSort', 'BEAT_QUEST_GO_VERB', 'beatQuestGoVerb'].map(line).join('\n')}\nreturn beatQuestGoVerb;`)(() => 'atk');
   const odd = []; let help = 0;
-  for (const sp of ['Mocchi', 'Tiger', 'Suezo', 'Golem']) for (const form of forms) for (const no of [1, 2, 3]) { const t = Z.beatQuestArmTech({ uid: 'v', form, rarity: 'N', tier: 1, plus: 0, dup: 0, ...(no > 1 ? { line: no } : {}) }, sp); if (t.help) help++; const r = Z.beatQuestTechRole(t), up = r.heal || r.regen || r.revive, wall = r.defUp || r.wall || r.cover, want = !t.help ? ['攻撃する'] : [...(up ? ['回復する'] : []), ...(wall ? ['守りを固める'] : []), ...(r.atkUp ? ['強化する'] : [])]; if (!want.includes(verb(t))) odd.push(`${sp}.${form}.${no}「${t.name}」${verb(t)}`); }
+  for (const sp of ['Mocchi', 'Tiger', 'Suezo', 'Golem']) for (const form of forms) for (const no of [1, 2, 3]) { const t = Z.beatQuestArmTech({ uid: 'v', form, rarity: 'N', tier: 1, plus: 0, dup: 0, ...(no > 1 ? { line: no } : {}) }, sp); if (t.help) help++; const r = Z.beatQuestTechRole(t), up = r.heal || r.regen || r.revive, wall = r.defUp || r.wall || r.cover || r.lastStand, want = !t.help ? ['攻撃する'] : [...(up ? ['回復する'] : []), ...(wall ? ['守りを固める'] : []), ...(r.atkUp ? ['強化する'] : [])]; if (!want.includes(verb(t))) odd.push(`${sp}.${form}.${no}「${t.name}」${verb(t)}`); }
   ok('決めるボタンの字が、技のする事と合う(助ける技は「攻撃する」にならない)', help > 0 && !odd.length, odd.join()); }
 
 // 2. 戦いの計算
@@ -164,9 +164,9 @@ ok('新しいキーは _v3・前の _v2 のキーに触れない', Z.BEAT_QUEST_
   // 味方だけを助ける技(社長 r1226-272): 体験版の3体の 鈴・笛・扇・指揮棒・本 と、もちもちガード・大べろガード(手甲・r1226-329)は、敵のライフを減らさない・クリティカルも出ない・効果はかかる。ほかの武器と、ほかの子は、今までどおり敵に当たる
   { const HELP = ['bell', 'flute', 'fan', 'baton', 'tome'], odd = [], ally = (sp, form) => { let x = start(3, setup(3, false, [sp, ...['Mocchi', 'Tiger', 'Suezo', 'Golem'].filter((y) => y !== sp)].slice(0, 3))); while (!x.over && !(Q.beatQuestTurnNow(x).who === 'ally' && Q.beatQuestTurnNow(x).i === 0)) x = turn(x, Q.beatQuestTurnNow(x).who === 'ally' ? Q.BEAT_QUEST_REST_ID : null);
       const m = x.members[0], t = Z.beatQuestArmTech({ uid: 'h1', form, rarity: 'L', tier: 3, plus: 5, dup: 1 }, sp); m.wt = { ...m.wt, [t.id]: { ...t, kind: 'pow' } }; m.techs = [t.id, ...m.techs]; m.guts = 100; return { x, t, y: Q.beatQuestTurnApply(x, { ...perfOf(1), crit: true, critForce: 2 }, t.id) }; };
-    for (const sp of ['Mocchi', 'Tiger', 'Suezo', 'Golem']) for (const form of forms) { const { x, t, y } = ally(sp, form), l = y.log.find((z) => z.id === t.id), help = sp !== 'Golem' && (HELP.includes(form) || (form === 'gauntlet' && sp !== 'Tiger')), lost = x.foe.hp - y.foe.hp;
+    for (const sp of ['Mocchi', 'Tiger', 'Suezo', 'Golem']) for (const form of forms) { const { x, t, y } = ally(sp, form), l = y.log.find((z) => z.id === t.id), help = form === 'flag' || (sp !== 'Golem' && (HELP.includes(form) || (form === 'gauntlet' && sp !== 'Tiger'))), lost = x.foe.hp - y.foe.hp;
       if (help ? lost !== 0 || !l || l.v !== 0 || l.crit || !l.help || !(l.fx || []).length || t.power !== 0 || !t.help || Z.beatQuestPowText(t) !== 'なし' : !(lost > 0) || !(t.power > 0) || t.help || (l && l.help)) odd.push(`${sp}.${form} ${lost}`); }
-    ok('味方だけを助ける技は、敵に当たらず効果だけがかかる(3体×5種と、かばう技2つ)。ほかは今までどおり敵に当たる', !odd.length, odd.join()); }
+    ok('味方だけを助ける技は、敵に当たらず効果だけがかかる(3体×5種と、かばう技2つと、旗はどの子でも)。ほかは今までどおり敵に当たる', !odd.length, odd.join()); }
   // くじの手で全話を回す: 数が壊れない・必ず終わる
   let seed = 3; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }, bad = [], seen = new Set(), okNum = (v, max) => Number.isFinite(v) && v >= 0 && v <= max;
   for (let no = 1; no <= 10; no++) for (let k = 0; k < 6; k++) {

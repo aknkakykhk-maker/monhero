@@ -278,7 +278,7 @@ const beatQuestTalentAid = (st, i, t, raw, last) => {
   if (mine && own('spill')) st.members.forEach((x) => { const r = x.hp > 0 && x.ab && x.ab.regen; if (r) x.sh = Math.max(Number(x.sh) || 0, Math.round(Math.min(x.hpMax * own('spill'), Math.max(0, x.hpMax * r.v * r.t - (x.hpMax - x.hp))))); });
   // 消えない記録帳: 直前の仲間の武器の効果をもう一度(使い切る技の「使い切り」はくり返さない)
   const R = last && last.i !== i ? beatQuestTechRole(last.t) : null;
-  if (mine && own('replay') && R && last.t.form !== t.form && !R.spendBuff && !R.spendWeak) { beatQuestArmApply(st, i, last.t, raw, 0); beatQuestTalentNote(st, { k: 'replay', i, form: last.t.form }); }
+  if (mine && own('replay') && R && last.t.form !== t.form && !R.spendBuff && !R.spendWeak && !beatQuestTechLocked(st, m, last.t)) { beatQuestArmApply(st, i, last.t, raw, 0); beatQuestTalentNote(st, { k: 'replay', i, form: last.t.form }); }
 };
 // 自分の番の技の後。st0 … 技を使う前の状態 / dmg … その技で与えたダメージ
 const beatQuestTalentAfter = (st0, st, i, t, raw, dmg) => {
@@ -297,7 +297,7 @@ const beatQuestTalentAfter = (st0, st, i, t, raw, dmg) => {
   G.roots = beatQuestArmOn(st0.foe.ad, 'defDown') > 0 ? G.roots + 1 : 0; G.run = raw + 1e-9 >= 0.6 ? G.run + 1 : 0; G.all += 1;
   st.members.forEach((x, k) => { const f = x.hp > 0 && beatQuestTalentPart(x.tl.fx, 'tails'); if (f && G.all % f[1] === 0) { const v = beatQuestExHit(st, k, f[2], raw); if (v) beatQuestExNote(st, { k: 'bolt', i: k, v, n: 1 }); } if (k !== i) x.tl.mates += 1; });
   Object.assign(L, { acted: 1, streak: L.streak + 1, sup: K.sup, weak: K.weak ? 1 : 0, buff: K.buff ? 1 : 0, told: mine && part('replay') ? 1 : 0, parry: 0, hurt: 0, mate: 0, mates: 0, rest: 0 });
-  if (arm) { L.prev = beatQuestTalentArmId(t); if (!L.kinds.includes(t.form)) L.kinds.push(t.form); G.last = { i, t: { id: t.id, from: 'arm', form: t.form, by: t.by, line: t.line, armRole: t.armRole, fxUp: t.fxUp } }; }
+  if (arm) { L.prev = beatQuestTalentArmId(t); if (!L.kinds.includes(t.form)) L.kinds.push(t.form); G.last = { i, t: { id: t.id, from: 'arm', form: t.form, by: t.by, line: t.line, armRole: t.armRole, fxUp: t.fxUp, ...(t.reflect ? { reflect: t.reflect } : {}) } }; }
 };
 // 「ガッツをためる」の後
 const beatQuestTalentRest = (st, i) => { const m = st.members[i], L = m.tl, store = beatQuestTalentPart(L.fx, 'store'); beatQuestTalentHeal(m, beatQuestTalentOwn(m, 'restHeal')); if (store) L.store = Math.min(store[2], L.store + 1); Object.assign(L, { streak: 0, rest: 1, hurt: 0, mate: 0, mates: 0 }); };
