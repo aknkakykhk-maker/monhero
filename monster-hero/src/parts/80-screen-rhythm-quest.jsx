@@ -481,6 +481,7 @@ const BEAT_QUEST_STORE = (() => {
         if (!state.storyOk && 'story' in patch) { emit(); return false; } // 物語の進み具合も、読めた時だけ書く
         if (!state.farmOk && 'farm' in patch) { emit(); return false; } // 周回の記録も、読めた時だけ書く
         if ((!state.armOk && ('arms' in patch || 'armWield' in patch)) || ('combo' in patch && (state.combo.locked || !beatQuestComboForSave(patch.combo)))) { emit(); return false; }
+        if (patch.arms && typeof beatQuestArmsMeet === 'function') patch = { ...patch, arms: beatQuestArmsMeet(before.arms, patch.arms) }; // 図鑑の「見つけた品」
         // まとめた形: 装備の4つは袋へ、残りは今のキーへ。どちらも beatQuestSaveKeys が1つの印でまとめて書く
         if (!common && GC_FIELDS.some((f) => f in patch)) { emit(); return false; } // 袋が読めていない: 装備は書かない
         const gcPatch = common ? Object.fromEntries(GC_FIELDS.filter((f) => f in patch).map((f) => [f, patch[f]])) : null;

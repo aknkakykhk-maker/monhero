@@ -822,8 +822,13 @@ const beatQuestNormalizeArms = (raw) => {
   }
   const { items: _items, v: _v, ...rest } = beatQuestArmBox(raw) ? raw : {};
   // gifts … お話で渡した武器の印(39-beat-quest-arm-gift.jsx)。知らない印も rest に残して書き戻す
-  return { v: 3, items, keep, gifts: Array.isArray(rest.gifts) ? [...new Set(rest.gifts.filter((x) => typeof x === 'string'))] : [], raw: { own, rest } };
+  return { v: 3, items, keep, gifts: Array.isArray(rest.gifts) ? [...new Set(rest.gifts.filter((x) => typeof x === 'string'))] : [], met: Array.isArray(rest.met) ? [...new Set(rest.met.filter((x) => typeof x === 'string'))] : [], raw: { own, rest } };
 };
+// 見つけた品の覚え(図鑑)。met … 「形-装備ランク」の並び(例 sword-3)。分解・重ねるで手元から無くなっても残す。専用武器は形も段も別物なので数えない
+const beatQuestArmMetId = (w) => (w && !w.uniq ? `${w.form}-${w.tier}` : '');
+const beatQuestArmsMet = (arms) => [...new Set([...((arms && arms.met) || []), ...((arms && arms.items) || []).map(beatQuestArmMetId).filter(Boolean)])];
+// 武器を書き換える時に、前から有った品と増えた品の両方を覚える(BEAT_QUEST_STORE.update が通す)
+const beatQuestArmsMeet = (before, after) => { const met = [...new Set([...beatQuestArmsMet(before), ...beatQuestArmsMet(after)])]; return met.length === (after.met || []).length ? after : { ...after, met }; };
 const beatQuestArmsForSave = (arms) => {
   const { own = {}, rest = {} } = arms.raw || {};
   const back = (w) => {
@@ -832,7 +837,8 @@ const beatQuestArmsForSave = (arms) => {
     return out;
   };
   const old = Array.isArray(rest.gifts) ? rest.gifts : [], add = (Array.isArray(arms.gifts) ? arms.gifts : []).filter((x) => !old.includes(x));
-  return { ...rest, v: 3, items: [...arms.items.map(back), ...(Array.isArray(arms.keep) ? arms.keep : [])], ...(add.length ? { gifts: [...old, ...add] } : {}) };
+  const metOld = Array.isArray(rest.met) ? rest.met : [], metAdd = (Array.isArray(arms.met) ? arms.met : []).filter((x) => !metOld.includes(x));
+  return { ...rest, v: 3, items: [...arms.items.map(back), ...(Array.isArray(arms.keep) ? arms.keep : [])], ...(add.length ? { gifts: [...old, ...add] } : {}), ...(metAdd.length ? { met: [...metOld, ...metAdd] } : {}) };
 };
 // 持ち方: 1体4枠。持ち物に無い uid は空き・同じ1本は先の枠だけ
 const beatQuestNormalizeArmWield = (raw, arms) => {

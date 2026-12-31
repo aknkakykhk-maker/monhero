@@ -39,6 +39,11 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2026-12-31 21:58', type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title:'ビートクエストの図鑑に、いまの武器が並ぶようになりました',
+    items:['持ち物の「図鑑」で、24種類の武器を集めた数が分かります。前は、手に入らない武器が「？？？」のまま並んでいました。',
+      '分解した武器も、図鑑には残ります。',
+      '分け方を、持ち物と同じ「武器・防具・アクセ」にそろえました。'] },
   { date:'2026-12-31 20:55', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'ビートクエストの装備が、モンスターの見た目に出るようになりました',
     items:['付けている防具とアクセが、モンスターの体に付いて見えます。まずはモッチー・ライガー・スエゾーです。',
