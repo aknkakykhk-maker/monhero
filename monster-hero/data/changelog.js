@@ -39,6 +39,15 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2027-01-01 01:33', type:'update', group:'success', status:'new', releaseFlag:'monsucSeason', helpId:'success-dex',
+    title:'モンヒロサクセスに「そりすべりの丘」を追加',
+    image:'images/success/season/news-xmas3.webp',
+    items:[
+      'モンヒロサクセスで3年目の12月に「遊ぶ」を選ぶと、雪の丘で「そりすべりの丘」が始まります。',
+      'うしろへ引いて放すと、モンスターを乗せたそりがすべります。強く引くほど遠くまで進みます。3回のうち、旗の所で止められた回数が多いほど、選んだ能力が大きく伸びます。',
+      '記念の品は「贈り物のそり」です。その育成の間、トレーニングの大成功の確率が2%上がります。',
+      '次に始める育成からです。途中の育成は、始めた時の行事のまま続きます。',
+    ] },
   { date:'2027-01-01 01:20', type:'update', group:'success', status:'new', releaseFlag:'monsucSeason', helpId:'success-dex',
     title:'モンヒロサクセスに「プレゼントつかみどり」を追加',
     image:'images/success/season/news-xmas2.webp?v=3a9b31e0ce54',

@@ -1,5 +1,5 @@
 # モンサクのクリスマス(2・3年目)の小物を描く。 python xm_props.py -- <名前> <出力フォルダ> [細かさ]
-#   sack-<a|b|c>-<shut|open> 贈り物の袋 / claw つかみ棒の胴 / arm つかみ棒のうで(左。右は鏡うつし) / pack-<gold|green|blue|violet> つかむ箱 / stall 縦の画面で包みをのせる、雪の屋台の台 / rail つかみ棒が走る、しま模様の棒(左の端に金の玉) / title-xm2 題字 / title-kinen 記念の棚の題(木の台に、金のふちの立体の字)
+#   sack-<a|b|c>-<shut|open> 贈り物の袋 / claw つかみ棒の胴 / arm つかみ棒のうで(左。右は鏡うつし) / pack-<gold|green|blue|violet> つかむ箱 / stall 縦の画面で包みをのせる、雪の屋台の台 / rail つかみ棒が走る、しま模様の棒(左の端に金の玉) / title-xm2・title-xm3 題字 / title-kinen 記念の棚の題(木の台に、金のふちの立体の字)
 #   題字の字体は環境変数 SEASON_FONT(Mochiy Pop One・SIL OFL 1.1)
 from hw import *
 import cv2; SRC_ = open(os.path.join(HERE, 'hw_props.py')).read(); FONT = os.environ.get('SEASON_FONT', '')
@@ -55,8 +55,9 @@ if NAME == 'title-kinen':
     exec(SRC_[SRC_.index('def closed('):SRC_.index('def bat(')]); rim = plainm('rim', '#ffd766', .2, .55, .8); dk = plainm('dk', '#4a200c', .45); fc = plainm('fc', '#fff4d6', .3, 0, .7)
     text('記念の品', 0, 0, 1.0, [(.088, .09, .0, dk, .04), (.026, .09, .13, rim, .022), (-.016, .06, .24, fc, .018)], seed=0); light(); PIC(1200, 340, 4.5, 0, (0, 0, 0))
 elif q[0] == 'title': # 雪をかぶった字
-    exec(SRC_[SRC_.index('def closed('):SRC_.index('def bat(')]); L1, L2 = {'xm2': ('プレゼント', 'つかみどり')}[q[1]]; big = 1.12
+    exec(SRC_[SRC_.index('def closed('):SRC_.index('def bat(')]); L1, L2 = {'xm2': ('プレゼント', 'つかみどり'), 'xm3': ('そりすべり', 'の丘')}[q[1]]; big = 1.12
     rim = plainm('rim', '#ffe6a8', .22, .25, .8); dk = plainm('dk', '#142a66', .4); lay = lambda sz, y, tag, cols: [(.105, .10, .0, dk, .05), (.052, .10, .14, rim, .035), (.017, .07, .27, lambda i, c=cols, n=tag: dripmat(f'{n}{i}', c[i % len(c)], '#f7fbff', y, sz), .03)]
     text(L1, 0, .72, 1.0, lay(1.0, .72, 'u', ['#e0404a', '#2f9d5c']), seed=0); text(L2, 0, -.55, big, lay(big, -.55, 'l', ['#2f74d8', '#e0404a', '#ffab2e']), seed=1)
     if q[1] == 'xm2': g = Mesh(); gift(g, T(3.02, -.55, -.62, rz=.35, ry=-.12), .74, '#35a368', '#ffe08a'); bow(g, T(3.07, -.62, -.20, ry=-.12), .52, '#ffe08a'); gift(g, T(-2.90, -.5, 1.02, rz=-.3, ry=.2), .56, '#ffb83a', '#e0404a'); bow(g, T(-2.85, -.56, 1.34, ry=.2), .40, '#e0404a'); g.build('gi', material('paper', .3, coat=.6), True, split=.6)
+    if q[1] == 'xm3': g = Mesh(); gift(g, T(-1.72, -.55, -.62, rz=.35, ry=.12), .80, '#8a5ad8', '#ffe08a'); bow(g, T(-1.67, -.62, -.17, ry=.12), .56, '#ffe08a'); gift(g, T(1.72, -.55, -.66, rz=-.3, ry=-.14), .86, '#ffb83a', '#e0404a'); bow(g, T(1.67, -.62, -.18, ry=-.14), .60, '#e0404a'); g.build('gi', material('paper', .3, coat=.6), True, split=.6)
     light(); PIC(1560, 800, 7.15, 0, (.02, 0, .12))
