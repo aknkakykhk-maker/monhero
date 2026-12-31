@@ -19,6 +19,9 @@ const BEAT_QUEST_ATTACK_ARTS = Object.freeze({
 const beatQuestAttackArt = (name) => BEAT_QUEST_ATTACK_ARTS[name] || '', beatQuestAttackBg = (boss, wide) => beatQuestAttackArt(`attack-${boss.pic}${wide ? '-wide' : ''}`), beatQuestAttackPose = (boss, pose = '') => beatQuestAttackArt(`boss-${boss.pic}${pose ? `-${pose}` : ''}`);
 const BEAT_QUEST_ATTACK_POSES = Object.freeze(['', 'charge', 'attack', 'hit']); // 演奏中に使う姿の並び(絵は始めに全部置く)
 const BEAT_QUEST_ATTACK_FOCUS = Object.freeze({ donga: 0.5, triton: 0.6, campane: 0.5, organu: 0.5 }); // 顔のある横の位置(絵の幅を1として)。演奏中は、ここがレーンの外に出るように置く
+// 技の光が飛ぶ間の向き(左へ飛ぶ時の、始めと終わりの角度)。絵は属性の手描きの絵(39-beat-quest-battle.jsx の BEAT_QUEST_EL_ART)。大ボスが右へ飛ばす時は、左右を返して同じ動き
+const BEAT_QUEST_ATTACK_FLY = Object.freeze({ fire: [90, 90], water: [-8, 6], earth: [30, -150], wind: [0, -420], light: [0, -160], dark: [0, -220] });
+const beatQuestAttackElOf = (m) => { const el = (m && (m.el || beatQuestElOf(m.sp))) || ''; return BEAT_QUEST_EL_ART[el] ? el : 'light'; };
 // 効果音(社長 r1226-729)。大きさは効果音の設定に従う
 const beatQuestAttackSe = (name, db = 0) => { if (typeof Audio_ === 'undefined' || !Audio_ || typeof Audio_.fgPlaySeFile !== 'function') return; const t = Date.now(); void Promise.resolve(Audio_.fgPlaySeFile(`audio/se-x-beat-${name}.mp3`, { db, wanted: () => Date.now() - t < 600 })).catch(() => {}); };
 const BEAT_QUEST_ATTACK_TIER_SE = Object.freeze({ wood: 'wood', bronze: 'copper', silver: 'silver', gold: 'gold', rainbow: 'rainbow' });
@@ -33,7 +36,8 @@ const beatQuestAttackConfig = (diff) => {
   if (!beatQuestAttackReady(s) || s.battle || !song || !beatQuestAttackDiffMul(diff) || !rhythmChartPlayable(song, diff)) return null;
   const party = beatQuestFieldParty(s.party, s.starter), equip = beatQuestEquipOf(s, true); if (!party.members.length) return null;
   const sec = (Number(song.playDurationMs) || Number(chart.durationMs) || 0) / 1000, power = beatQuestAttackPower({ party, equip, boss: W.boss }), difficulty = { ...(RHYTHM_DIFFICULTIES.concat(RHYTHM_EXTRA_DIFFICULTIES).find((d) => d.id === diff) || { id: diff }) };
-  const allies = party.members.map((m) => ({ ...m, arm: equip.arms ? beatQuestArmsOf(equip.armWield, equip.arms, beatQuestMemberKey(m), equip.armSlots)[0] || null : null }));
+  // 武器は、戦いと同じ「手に持った1枚」で出す(39-beat-quest-wield.jsx の begin)。持ち方の無い子だけ、体の横に武器の絵を置く
+  const allies = party.members.map((m) => { const key = beatQuestMemberKey(m), arms = equip.arms ? beatQuestArmsOf(equip.armWield, equip.arms, key, equip.armSlots) : [], x = { ...m }; BEAT_QUEST_WIELD.begin(x, arms, equip, key); return { ...x, arm: x.wield || x.worn ? null : arms[0] || null }; });
   const rush = beatQuestAttackStart({ week, bossId: W.boss.id, songId: song.songId, diff, seed: (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0, power, notes: chart.totalNotes, sec, allies: allies.length });
   return { song, difficulty, dungeon: { damageScale: 1, quest: { turn: true, rush, ep: 0, label: '', team: allies, attackBoss: W.boss, song, difficulty } } };
 };
@@ -91,23 +95,28 @@ const BEAT_QUEST_ATTACK_CSS = `
 .bqat .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px}
 @media(max-width:345px){.bqat .side{padding-inline:8px;gap:6px}.bqat .tiers img{width:36px;height:36px}.bqat .tiers i{top:14px;right:calc(50% - 30px)}.bqat .best{min-height:56px;padding-block:4px}.bqat .best b{font-size:24px;line-height:28px}.bqat .box{grid-template-columns:72px minmax(0,1fr)}.bqat .box>img{width:72px;height:72px}.bqat .jk{width:84px}.bqat .jk img{width:54px;height:54px}.bqat .loot>span{width:42px;height:42px}}
 /* 演奏中(土台は .bqr-) */
-.bqa-foe{position:absolute;left:calc(19% - 84% * var(--fx,.5));top:calc(64px + var(--mh-sa-top,0px));width:84%;height:42%}.bqa-foe img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;opacity:0}.bqa-foe img.on{opacity:1}
+.bqa-foe{position:absolute;left:calc(19% - 84% * var(--fx,.5));top:calc(64px + var(--mh-sa-top,0px));width:84%;height:42%}.bqa-foe img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;opacity:.004}.bqa-foe img.on{opacity:1}
 .bqr-back.wide .bqa-foe{left:calc(17% - 46% * var(--fx,.5));top:auto;bottom:3%;width:46%;height:92%}
 .bqa-sum{position:absolute;left:0;top:calc(6px + var(--mh-sa-top,0px));padding:4px 10px 5px calc(8px + var(--mh-sa-left,0px));background:#1f1a12ee;border-right:3px solid #d9b25c;white-space:nowrap}.bqa-sum small{display:block;font-size:11px;line-height:14px}.bqa-sum b{display:block;font-size:24px;line-height:26px;font-weight:900;color:#ffe08a;font-variant-numeric:tabular-nums}
 .bqa-life{display:block;margin-bottom:6px;font-size:11px;line-height:14px;font-weight:900;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 2px #000}.bqa-life i{position:relative;display:block;height:10px;margin-top:1px;background:#120d08;border:1px solid #826441;overflow:hidden}.bqa-life i i{position:absolute;inset:0;margin:0;border:0;background:#fff;transform-origin:0 50%;transition:transform .4s ease-out .2s}.bqa-life i i+i{background:#6fbf5a;transition:transform .12s ease-out}.bqa-life[data-low="1"] i i+i{background:#d2452f}
-.bqa-warn{position:absolute;left:4px;top:calc(43% + var(--mh-sa-top,0px));opacity:0;padding:3px 9px;background:#c23b22;border:3px solid #fff0d0;color:#fff;font-size:16px;font-weight:900;white-space:nowrap}.bqr-front.wide .bqa-warn{top:58%}
-.bqa-red{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 60%,#0000 45%,#b3261ecc)}.bqa-down{position:absolute;inset:0;display:grid;place-items:center;opacity:0;background:#100a08b8}.bqa-down b{font-size:44px;font-weight:900;color:#fff0d0;-webkit-text-stroke:6px #7c2d12;paint-order:stroke fill}
-main[data-bq-attack] .bqr-low{top:calc(36% + var(--mh-sa-top,0px))}@media(max-width:340px){.bqa-sum b{font-size:19px;line-height:21px}.bqa-warn{font-size:13px;padding:2px 6px}main[data-bq-attack] .bqr-low{top:44%}}`;
+.bqa-foe,.bqr-back[data-bqa-back] .bqr-ally{transform-origin:50% 100%}.bqa-foe img{transform-origin:50% 100%}.bqr-back[data-bqa-back]:not(.wide) .bqr-ally{right:4px}
+.bqa-fx{position:absolute;inset:0;container-type:size;--s:50cqw}.bqa-fx img{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);object-fit:contain;opacity:.004}.bqr-back.wide .bqa-fx{--s:62cqh}
+.bqa-warn{position:absolute;left:calc(5px + var(--mh-sa-left,0px));top:calc(36% + var(--mh-sa-top,0px));opacity:0;transform:rotate(-7deg);transform-origin:30% 50%;color:#ffe9b8;font-size:27px;line-height:1.02;font-weight:900;white-space:pre;-webkit-text-stroke:7px #9c1c12;paint-order:stroke fill}.bqr-front.wide .bqa-warn{left:calc(8px + var(--mh-sa-left,0px));top:50%;font-size:36px}
+.bqa-red{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 60%,#0000 22%,#b3261ee6)}.bqa-down{position:absolute;inset:0;display:grid;place-items:center;opacity:0;background:#100a08b8}.bqa-down b{font-size:44px;font-weight:900;color:#fff0d0;-webkit-text-stroke:6px #7c2d12;paint-order:stroke fill}
+main[data-bq-attack] .bqr-low{top:calc(36% + var(--mh-sa-top,0px))}@media(max-width:340px){.bqa-sum b{font-size:19px;line-height:21px}.bqa-warn{font-size:21px;-webkit-text-stroke-width:6px}main[data-bq-attack] .bqr-low{top:44%}}`;
 
-// ── 演奏中 ── 奥: 舞台・大ボス・攻撃する1体。絵は始めに全部置き、出す物だけ見せる
+// ── 演奏中 ── 奥: 舞台・大ボス・攻撃する1体。絵は始めに全部置き、出す物だけ見せる(隠す時も見えない薄さで描いておく。0 にすると、初めて出す時に絵の展開が間に合わず、大ボスが一瞬消える)
 const BeatQuestAttackBack = ({ quest }) => {
   const wide = useBeatQuestWideView(), ref = React.useRef(null), boss = quest.attackBoss;
   React.useLayoutEffect(() => { const main = ref.current && ref.current.closest('main'); if (!main) return undefined; for (const k of ['data-bq-rush', 'data-bq-attack']) main.setAttribute(k, '1'); return () => { for (const k of ['data-bq-rush', 'data-bq-attack']) main.removeAttribute(k); }; }, []);
   React.useEffect(() => { BEAT_QUEST_TURN_LIVE.playing = true; return () => { BEAT_QUEST_TURN_LIVE.playing = false; }; }, []);
   return (<div ref={ref} data-beat-quest-back data-bqr-back data-bqa-back aria-hidden="true" className={`mhbq bqv-back bqr-back${wide ? ' wide' : ''}`} style={{ backgroundImage: `url("${beatQuestAttackBg(boss, wide)}")` }}>
     <ViewCss>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_RUSH_CSS + BEAT_QUEST_ATTACK_CSS}</ViewCss>
+    <i className="bqa-red" />
     <div className="bqa-foe" style={{ '--fx': BEAT_QUEST_ATTACK_FOCUS[boss.id] || 0.5 }}>{BEAT_QUEST_ATTACK_POSES.map((p, i) => <img key={p} className={i ? '' : 'on'} src={beatQuestAttackPose(boss, p)} alt="" draggable={false} decoding="async" />)}</div>
     <div className="bqr-ally">{quest.team.map((m, i) => <div key={i} className={i ? '' : 'on'}><BeatQuestSceneArt m={m} className="art" mirrored attacking />{m.arm ? <img className="wp" src={bqgWeaponArt(m.arm)} alt="" draggable={false} /> : null}</div>)}</div>
+    {/* 技の光。レーンの奥に置くので、ノーツには重ならない。.t 味方が飛ばす / .h 大ボスに当たる / .z 当たった時の火花 / .g 大ボスがためる / .b 大ボスが飛ばす / .c 味方に当たる */}
+    <div className="bqa-fx">{['t', 'h'].map((k) => quest.team.map((m, i) => <img key={k + i} className={k} src={BEAT_QUEST_EL_ART[beatQuestAttackElOf(m)][1]} alt="" draggable={false} decoding="async" />))}<img className="z" src={BEAT_QUEST_EL_ART.light[1]} alt="" draggable={false} decoding="async" />{['g', 'g', 'g', 'g', 'b', 'b', 'b', 'c'].map((k, i) => <img key={i} className={k} src={BEAT_QUEST_EL_ART[beatQuestAttackElOf(boss)][1]} alt="" draggable={false} decoding="async" />)}</div>
   </div>);
 };
 // 手前: 総ダメージ・隊のライフ・攻撃までの目盛り・玉と数字。演奏中は React を描き直さない(transform と opacity だけを動かす)
@@ -116,46 +125,70 @@ const BeatQuestAttackFront = ({ quest }) => {
   React.useEffect(() => {
     const root = ref.current, back = root && root.closest('main')?.querySelector('[data-bqa-back]'); if (!root || !back) return undefined;
     const R = quest.rush, $ = (s) => root.querySelector(s), all = (s) => [...root.querySelectorAll(s)], foe = back.querySelector('.bqa-foe'), poses = [...foe.children], ally = back.querySelector('.bqr-ally'), heroes = [...ally.children];
-    const sum = $('.bqa-sum b'), life = $('.bqa-life'), bars = all('.bqa-life i i'), cells = all('.bqr-cells i'), waits = all('.bqr-wait span'), orbs = all('.o'), nums = all('.n'), warn = $('.bqa-warn'), red = $('.bqa-red'), down = $('.bqa-down');
-    let on1 = 0, nn = 0, box = null, who = 0, cell = 0, pose = 0; const timers = new Set(), anims = [];
+    const sum = $('.bqa-sum b'), life = $('.bqa-life'), bars = all('.bqa-life i i'), cells = all('.bqr-cells i'), waits = all('.bqr-wait span'), orbs = all('.o'), nums = all('.n'), warn = $('.bqa-warn'), red = back.querySelector('.bqa-red'), down = $('.bqa-down');
+    const fxs = (k) => [...back.querySelectorAll(`.bqa-fx .${k}`)], flies = fxs('t'), lands = fxs('h'), [spark] = fxs('z'), gathers = fxs('g'), throws = fxs('b'), [blast] = fxs('c'), els = quest.team.map(beatQuestAttackElOf), foeEl = beatQuestAttackElOf(quest.attackBoss);
+    let on1 = 0, nn = 0, box = null, who = 0, cell = 0, pose = 0, charging = false; const timers = new Set(), anims = [], loops = [];
     const later = (f, ms) => { const t = setTimeout(() => { timers.delete(t); f(); }, ms); timers.add(t); };
-    const run = (el, k, o) => { const a = el.animate(k, o); anims.push(a); if (anims.length > 24) { const x = anims.shift(); try { x.cancel(); } catch (_) { /* もう終わっている */ } } };
+    const run = (el, k, o) => { const a = el.animate(k, o); anims.push(a); if (anims.length > 60) { const x = anims.shift(); try { x.cancel(); } catch (_) { /* もう終わっている */ } } };
     const measure = () => { const r = RHYTHM_VIEW_ROTATION.rectOf(root), c = (el) => { const b = RHYTHM_VIEW_ROTATION.rectOf(el); return [b.left - r.left + b.width / 2, b.top - r.top + b.height / 2, b.width, b.height]; }; box = { ally: c(ally), foe: c(foe), w: r.width, h: r.height }; };
     const stand = (i) => { if (i === pose) return; poses[pose].className = ''; pose = i; poses[i].className = 'on'; };
     const bar = () => { const v = `scaleX(${R.life})`; bars.forEach((x) => { x.style.transform = v; }); life.dataset.low = R.life < 0.35 ? '1' : '0'; };
     const paint = (n, color) => { if (n < cell) { cells.forEach((x) => { x.style.background = ''; }); cell = 0; } for (; cell < n; cell++) cells[cell].style.background = color; };
-    const rest = () => { const c = beatQuestAttackCharging(R); stand(c ? 1 : 0); warn.style.opacity = c ? '1' : '0'; }; // ためている間は、姿と「攻撃が来る!」で知らせる
+    // ためている間: 大ボスがふるえながら大きくなり、まわりから力が集まる。両わきが赤く脈打ち、「攻撃が来る!」が打ちつけられる。動く物は字のほか全部レーンの奥
+    const calm = () => { charging = false; loops.splice(0).forEach((a) => { try { a.cancel(); } catch (_) { /* もう終わっている */ } }); warn.style.opacity = '0'; };
+    const charge = () => {
+      if (charging || !box) return; charging = true; warn.style.opacity = '1'; const loop = (el, k, o) => loops.push(el.animate(k, { iterations: Infinity, ...o })), [fx, fy] = spot();
+      run(warn, [{ transform: 'rotate(-7deg) scale(2.6)', opacity: 0 }, { transform: 'rotate(-7deg) scale(.86)', opacity: 1, offset: 0.55 }, { transform: 'rotate(-7deg) scale(1)', opacity: 1 }], { duration: 280, easing: 'ease-in' });
+      loop(warn, [{ transform: 'rotate(-7deg) scale(1)' }, { transform: 'rotate(-7deg) scale(1.12)' }], { duration: 380, delay: 280, direction: 'alternate', easing: 'ease-in-out' });
+      loop(red, [{ opacity: 0.25 }, { opacity: 0.8 }], { duration: 380, direction: 'alternate', easing: 'ease-in-out' });
+      loop(poses[1], [{ transform: 'translateX(-1.1%)' }, { transform: 'translateX(1.1%)' }], { duration: 55, direction: 'alternate' });
+      loops.push(poses[1].animate([{ scale: '1' }, { scale: '1.14' }], { duration: 1400, easing: 'ease-out', fill: 'forwards' }));
+      gathers.forEach((g, i) => { const a = -2.5 + i * 1.25, d = box.foe[3] * 0.62, t = (x, z) => `translate(${fx + Math.cos(a) * d * x}px,${fy + Math.sin(a) * d * x}px) scale(${z}) rotate(${40 * i * x}deg)`; loop(g, [{ transform: t(1, 0.42), opacity: 0 }, { transform: t(0.7, 0.34), opacity: 1, offset: 0.35 }, { transform: t(0.1, 0.12), opacity: 0.9 }], { duration: 640, delay: i * 160, easing: 'ease-in' }); });
+    };
+    const spot = () => [box.w * (wide ? 0.17 : 0.19), box.foe[1]]; // 大ボスの、レーンの外に見えている所の真ん中
+    const rest = () => { if (beatQuestAttackCharging(R)) { stand(1); charge(); } else { stand(0); calm(); } };
+    const fly = (img, el, from, to, o, back1) => { const [a, b] = BEAT_QUEST_ATTACK_FLY[el], m = back1 ? 'scaleX(-1) ' : '', t = (x, z) => `translate(${from[0] + (to[0] - from[0]) * x}px,${from[1] + (to[1] - from[1]) * x}px) ${m}rotate(${a + (b - a) * x}deg) scale(${z})`; run(img, [{ transform: t(0, o.z * 0.5), opacity: 0 }, { transform: t(0.12, o.z * 0.8), opacity: 1, offset: 0.2 }, { transform: t(1, o.z), opacity: 1 }], { duration: o.ms, delay: o.at, easing: 'ease-in' }); };
+    const burst = (img, [x, y], z, at, ms, turn = 8) => { const t = (k, r1) => `translate(${x}px,${y}px) rotate(${r1}deg) scale(${z * k})`; run(img, [{ transform: t(0.35, -turn), opacity: 1 }, { transform: t(1.08, 0), opacity: 1, offset: 0.3 }, { transform: t(1.14, turn * 0.4), opacity: 1, offset: 0.62 }, { transform: t(1.32, turn), opacity: 0 }], { duration: ms, delay: at, easing: 'ease-out' }); };
     measure(); bar(); rest(); const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => measure()) : null; if (ro) ro.observe(root);
     BEAT_QUEST_RUSH_VIEW.on = (judgment, w, hit, just) => {
       const color = w <= 0 ? '#5b5b66' : just ? BEAT_QUEST_JUST_COLOR : BEAT_QUEST_JUDGE_COLOR[judgment] || '#fff'; if (!box) return;
       if (w > 0 && !R.fell) { const o = orbs[on1++ % orbs.length], [ax, ay] = box.ally; o.style.setProperty('--c', color); const sx = box.w * (wide ? 0.86 : 0.88), sy = box.h * (wide ? 0.74 : 0.66); run(o, [{ transform: `translate(${sx}px,${sy}px) scale(1.1)`, opacity: 1 }, { transform: `translate(${ax}px,${ay}px) scale(.7)`, opacity: 1, offset: 0.85 }, { transform: `translate(${ax}px,${ay}px) scale(1.4)`, opacity: 0 }], { duration: 300, easing: 'ease-in' }); }
       if (!hit) { if (!R.fell) paint(beatQuestAttackCells(R), color); return; }
-      paint(BEAT_QUEST_RUSH.cells, color); const next = R.turn % R.allies, amp = Math.max(0.35, hit.rate), fx = box.w * (wide ? 0.17 : 0.19), fy = box.foe[1];
-      run(ally, [{ transform: 'none' }, { transform: `translateX(${-22 * amp}px)`, offset: 0.35 }, { transform: 'none' }], { duration: 320, easing: 'ease-out' });
+      paint(BEAT_QUEST_RUSH.cells, color); const next = R.turn % R.allies, amp = Math.max(0.35, hit.rate), [fx, fy] = spot(), me = hit.who, [ax, ay, aw, ah] = box.ally, HIT = 370, BLOW = 560;
+      // 味方: かがむ → レーンのわきに沿って前へ跳び出す → 技の光を飛ばす → 着地。レーンは上ほど細いので、斜め上へ跳べばレーンに隠れない
+      const lx = aw * (wide ? 0.4 : 0.2) * (0.55 + 0.45 * amp), ly = ah * (wide ? 0.3 : 0.36) * (0.55 + 0.45 * amp), up = 1 + (wide ? 0.2 : 0.3) * amp, air = `translate(${-lx}px,${-ly}px) rotate(-9deg) scale(${up})`;
+      run(ally, [{ transform: 'none', easing: 'ease-out' }, { transform: 'translate(3%,2%) scale(1.07,.88)', offset: 0.16, easing: 'cubic-bezier(.2,.9,.3,1)' }, { transform: air, offset: 0.4 }, { transform: air, offset: 0.6, easing: 'ease-in' }, { transform: 'scale(1.07,.9)', offset: 0.84 }, { transform: 'none' }], { duration: 600 });
       if (hit.dmg > 0) {
-        const n = nums[nn++ % nums.length], x = Math.max(6, fx - 46), y = fy - box.foe[3] * 0.06, z = 0.75 + 0.35 * amp; n.textContent = hit.dmg.toLocaleString(); sum.textContent = Math.round(R.dealt).toLocaleString();
-        run(n, [{ transform: `translate(${x}px,${y + 14}px) scale(${z * 0.6})`, opacity: 0 }, { transform: `translate(${x}px,${y}px) scale(${z * 1.1})`, opacity: 1, offset: 0.2 }, { transform: `translate(${x}px,${y}px) scale(${z})`, opacity: 1, offset: 0.7 }, { transform: `translate(${x}px,${y - 14}px) scale(${z})`, opacity: 0 }], { duration: 900, delay: 110, fill: 'backwards' });
-        run(foe, [{ transform: 'none' }, { transform: `translateX(${-9 * amp}px)`, offset: 0.3 }, { transform: 'none' }], { duration: 260, delay: 110, easing: 'ease-out' });
+        fly(flies[me], els[me], [ax - lx - aw * 0.2, ay - ly - ah * 0.1], [fx, fy], { z: 0.3 + 0.35 * amp, ms: HIT - 200, at: 200 }); burst(lands[me], [fx, fy], 0.55 + 0.5 * amp, HIT, 460); if (amp > 0.6) burst(spark, [fx, fy - box.foe[3] * 0.05], 0.4 + 0.6 * amp, HIT, 220, 20);
+        const n = nums[nn++ % nums.length], x = Math.max(6, fx - 46), y = fy - box.foe[3] * 0.06, z = 0.75 + 0.35 * amp, sumNow = Math.round(R.dealt).toLocaleString(); n.textContent = hit.dmg.toLocaleString(); later(() => { sum.textContent = sumNow; }, HIT);
+        run(n, [{ transform: `translate(${x}px,${y + 14}px) scale(${z * 0.6})`, opacity: 0 }, { transform: `translate(${x}px,${y}px) scale(${z * 1.25})`, opacity: 1, offset: 0.16 }, { transform: `translate(${x}px,${y}px) scale(${z})`, opacity: 1, offset: 0.7 }, { transform: `translate(${x}px,${y - 14}px) scale(${z})`, opacity: 0 }], { duration: 900, delay: HIT, fill: 'backwards' });
+        run(foe, [{ transform: 'none' }, { transform: `translate(${-7 * amp}%,1%) rotate(${-4 * amp}deg)`, offset: 0.22 }, { transform: `translate(${2 * amp}%,0)`, offset: 0.6 }, { transform: 'none' }], { duration: 320, delay: HIT, easing: 'ease-out' });
       }
-      if (hit.blow) { // ためていた攻撃が来る。成績が良いほど、減るライフも、揺れも小さい
-        warn.style.opacity = '0'; stand(2); const hard = Math.min(1, hit.hurt / 0.2); run(foe, [{ transform: 'none' }, { transform: 'translate(10px,8px) scale(1.09)', offset: 0.3 }, { transform: 'none' }], { duration: 520, easing: 'ease-out' });
-        run(red, [{ opacity: 0 }, { opacity: 0.35 + 0.6 * hard, offset: 0.25 }, { opacity: 0 }], { duration: 620, delay: 80 }); run(ally, [{ transform: 'none' }, { transform: `translate(${8 + 16 * hard}px,4px) rotate(${3 + 6 * hard}deg)`, offset: 0.35 }, { transform: 'none' }], { duration: 480, delay: 90, easing: 'ease-out' }); later(bar, 120);
-        if (hit.fell) { run(down, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 350, fill: 'both' }); later(() => { if (typeof BEAT_QUEST_RUSH_VIEW.end === 'function') BEAT_QUEST_RUSH_VIEW.end(); }, 1500); return; }
-        later(rest, 620);
-      } else if (hit.dmg > 0 && amp > 0.9) { stand(3); later(rest, 340); } else later(rest, 120); // うまく決まった時はひるむ
-      later(() => { paint(0, ''); const c = beatQuestAttackCells(R); if (c) paint(c, color); if (next !== who) { heroes[who].className = ''; if (waits[who]) waits[who].className = ''; who = next; heroes[who].className = 'on'; if (waits[who]) waits[who].className = 'now'; } }, 340);
+      const after = hit.blow ? BLOW + 940 : 640;
+      if (hit.blow) { // ためていた攻撃が来る。成績が良いほど、減るライフも、揺れも小さい。揺れるのは奥(背景・大ボス・味方)だけで、レーンは動かさない
+        const hard = Math.min(1, hit.hurt / 0.2), hitAt = BLOW + 400;
+        later(() => { warn.style.opacity = '0'; }, HIT - 10); /* ダメージの数字と重ねない */ later(() => { calm(); stand(2); }, BLOW + 110); run(foe, [{ transform: 'none' }, { transform: 'translate(-5%,2%) scale(.92)', offset: 0.145 }, { transform: 'translate(-5%,2%) scale(1.05)', offset: 0.145, easing: 'cubic-bezier(.2,.9,.3,1)' }, { transform: 'translate(8%,5%) scale(1.36)', offset: 0.4 }, { transform: 'translate(8%,5%) scale(1.36)', offset: 0.66 }, { transform: 'none' }], { duration: 760, delay: BLOW });
+        throws.forEach((t, i) => fly(t, foeEl, [fx, fy + (i - 1) * ah * 0.24], [ax, ay + (i - 1) * ah * 0.16], { z: [0.7, 1, 0.8][i], ms: 230, at: BLOW + 170 + i * 45 }, true)); burst(blast, [ax, ay], 0.8 + 0.4 * hard, hitAt, 480);
+        run(red, [{ opacity: 0.4 }, { opacity: 1, offset: 0.12 }, { opacity: 0.55 + 0.45 * hard, offset: 0.4 }, { opacity: 0 }], { duration: 720, delay: hitAt }); const q = 4 + 7 * hard, sh = (x, y) => ({ transform: `translate(${x * q}px,${y * q}px) scale(1.05)` });
+        run(back, [{ transform: 'none' }, sh(1, 0.4), sh(-0.9, -0.5), sh(0.7, -0.4), sh(-0.5, 0.4), sh(0.3, 0), { transform: 'none' }], { duration: 420, delay: hitAt });
+        run(ally, [{ transform: 'none' }, { transform: `translate(${10 + 12 * hard}%,3%) rotate(${8 + 9 * hard}deg)`, offset: 0.2 }, { transform: `translate(${8 + 10 * hard}%,3%) rotate(${6 + 7 * hard}deg)`, offset: 0.55 }, { transform: 'none' }], { duration: 560, delay: hitAt, easing: 'ease-out' }); later(bar, hitAt + 30);
+        if (hit.fell) { run(down, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: hitAt + 420, fill: 'both' }); later(() => { if (typeof BEAT_QUEST_RUSH_VIEW.end === 'function') BEAT_QUEST_RUSH_VIEW.end(); }, hitAt + 1500); return; }
+        later(rest, after);
+      } else if (hit.dmg > 0 && amp > 0.75) { later(() => stand(3), HIT); later(rest, after + 60); } else later(rest, after); // うまく決まった時はひるむ
+      later(() => { paint(0, ''); const c = beatQuestAttackCells(R); if (c) paint(c, color); }, 340);
+      later(() => { if (next === who) return; heroes[who].className = ''; if (waits[who]) waits[who].className = ''; who = next; heroes[who].className = 'on'; if (waits[who]) waits[who].className = 'now'; run(ally, [{ transform: 'translateX(46%)' }, { transform: 'none' }], { duration: 200, easing: 'ease-out' }); }, after); // 次の子が右から入る
     };
     BEAT_QUEST_RUSH_VIEW.reset = () => { // リスタート
-      timers.forEach(clearTimeout); timers.clear(); anims.splice(0).forEach((a) => { try { a.cancel(); } catch (_) { /* もう終わっている */ } });
+      calm(); timers.forEach(clearTimeout); timers.clear(); anims.splice(0).forEach((a) => { try { a.cancel(); } catch (_) { /* もう終わっている */ } });
       heroes.forEach((x, i) => { x.className = i ? '' : 'on'; }); waits.forEach((x, i) => { x.className = i ? '' : 'now'; }); who = 0; paint(0, ''); sum.textContent = '0'; bar(); rest();
     };
-    return () => { BEAT_QUEST_RUSH_VIEW.on = BEAT_QUEST_RUSH_VIEW.reset = null; if (ro) ro.disconnect(); timers.forEach(clearTimeout); anims.forEach((a) => { try { a.cancel(); } catch (_) { /* もう終わっている */ } }); };
+    return () => { BEAT_QUEST_RUSH_VIEW.on = BEAT_QUEST_RUSH_VIEW.reset = null; if (ro) ro.disconnect(); calm(); timers.forEach(clearTimeout); anims.forEach((a) => { try { a.cancel(); } catch (_) { /* もう終わっている */ } }); };
   }, [quest, wide]);
   return (<div ref={ref} data-beat-quest-front data-bqr-front data-bqa-front aria-hidden="true" className={`bqr-front${wide ? ' wide' : ''}`}>
-    <i className="bqa-red" /><div className="bqa-sum"><small>総ダメージ</small><b>0</b></div>
+    <div className="bqa-sum"><small>総ダメージ</small><b>0</b></div>
     <div className="bqr-low"><div className="bqa-life">隊のライフ<i><i /><i /></i></div><div className="bqr-cells">{Array.from({ length: BEAT_QUEST_RUSH.cells }, (_, i) => <i key={i} />)}</div>
       <div className="bqr-wait">{quest.team.map((m, i) => <span key={i} className={i ? '' : 'now'}><BeatQuestFace m={m} size={44} /></span>)}</div></div>
-    <div className="bqa-warn">攻撃が来る!</div>{Array.from({ length: 6 }, (_, i) => <i key={`o${i}`} className="o" />)}{[0, 1].map((i) => <b key={`n${i}`} className="n" />)}<div className="bqa-down"><b>ダウン</b></div>
+    <div className="bqa-warn">{'攻撃が\n来る!'}</div>{Array.from({ length: 6 }, (_, i) => <i key={`o${i}`} className="o" />)}{[0, 1].map((i) => <b key={`n${i}`} className="n" />)}<div className="bqa-down"><b>ダウン</b></div>
   </div>);
 };
 

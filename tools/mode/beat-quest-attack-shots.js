@@ -2,12 +2,13 @@
 // ビートクエストのビートアタックを、本物の画面で入口 → 難易度 → 演奏 → 結果、と押して確かめて撮る(r1226-690)。
 //   node tools/mode/beat-quest-attack-shots.js --out <フォルダ> [--size 390x844] [--boss 1] [--diff NORMAL]   … 大きさ・大ボスごとに分けて並べて回せる
 //   --movie … 入口から演奏・結果まで音つきで録画する(--play 40 秒ぶん演奏したら、残りは同じ成績で終えた事にして結果へ進む)
+//   --moves … 跳び出し・技の光が当たる所・ためる所・大ボスの一撃を、動きを止めて3倍の細かさで撮る(絵の付け根と継ぎ目を拡大して見るため)。撮ったら終わる
 //   --fall … ライフを残りわずかにして始め、大ボスの攻撃で倒れて終わる所まで
 // 保存データは撮るブラウザの中だけ。通信は止める。公開の印は、配る JS の中だけで入にする(ファイルは書き換えない)。演奏は自動の指が本物のノーツを叩く(tools/mode/lib/beat-quest-video.js)
 'use strict';
 const { passTitle } = require('../boot/pass-boot'), V = require('./lib/beat-quest-video.js'), { audioTapInit } = require('../battle/lib/audio-tap.js'), path = require('path'), http = require('http'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..'), args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
-const OUT = path.resolve(argOf('--out', path.join(ROOT, 'tools', 'out', 'beat-quest-attack'))), [W, H] = argOf('--size', '390x844').split('x').map(Number), MOVIE = args.includes('--movie'), FALL = args.includes('--fall'), BOSS = Number(argOf('--boss', 1)), DIFF = argOf('--diff', 'NORMAL'), PLAY = Number(argOf('--play', MOVIE ? 40 : 14)); fs.mkdirSync(OUT, { recursive: true });
+const OUT = path.resolve(argOf('--out', path.join(ROOT, 'tools', 'out', 'beat-quest-attack'))), [W, H] = argOf('--size', '390x844').split('x').map(Number), MOVIE = args.includes('--movie'), FALL = args.includes('--fall'), MOVES = args.includes('--moves'), BOSS = Number(argOf('--boss', 1)), DIFF = argOf('--diff', 'NORMAL'), PLAY = Number(argOf('--play', MOVIE ? 40 : 14)); fs.mkdirSync(OUT, { recursive: true });
 const farmShots = fs.readFileSync(path.join(__dirname, 'beat-quest-farm-shots.js'), 'utf8'), at = farmShots.indexOf('const SEED ='), SEED = eval(`(${farmShots.slice(at + 12, farmShots.indexOf('\n};', at) + 2)})`); // 保存データの元は武器の撮り道具と同じ
 const KEY = 'mh_beat_quest_open_attack_v1', T = `${BOSS}-${W}x${H}`;
 (async () => {
@@ -24,7 +25,7 @@ const KEY = 'mh_beat_quest_open_attack_v1', T = `${BOSS}-${W}x${H}`;
   }).listen(0); await new Promise((ok) => server.once('listening', ok));
   const { chromium } = require(path.join(__dirname, '..', 'node_modules', 'playwright')), browser = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
   try {
-    const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: MOVIE ? 1 : 2, hasTouch: true, isMobile: true });
+    const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: MOVIE ? 1 : MOVES ? 3 : 2, hasTouch: true, isMobile: true });
     seen = page; page.setDefaultTimeout(20000); if (args.includes('--log')) page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) console.log('    ' + m.text().slice(0, 400)); }); page.on('pageerror', (e) => { bad++; console.log('  NG 画面のエラー ' + String((e && e.stack) || e).slice(0, 600)); });
     await page.route(/supabase\.co/, (r) => r.abort()); await page.addInitScript(() => { window.__mhBeatQuestFull = true; }); await page.addInitScript(SEED, { sps: ['Mocchi', 'Tiger', 'Suezo'], book: null });
     await page.addInitScript(require('../boot/quiet-boot-seed').beatQuestTutorialAllSeed()); await page.addInitScript(() => { setInterval(() => { const x = document.querySelector('[data-newyear-close]'); if (x) x.click(); }, 200); }); /* お正月の間は、おみくじの窓が上に出る */
@@ -42,6 +43,13 @@ const KEY = 'mh_beat_quest_open_attack_v1', T = `${BOSS}-${W}x${H}`;
     await click('[data-rhythm-hub-dungeon]'); await wait('[data-beat-quest-attack=gate]'); await click(`[data-beat-quest-attack-diff="${DIFF}"]`); await shot('1-gate');
     let cam = null; if (MOVIE) { await page.waitForTimeout(600); cam = await V.recorder(page, W, H); await cam.start(); await page.waitForTimeout(1800); } await page.evaluate(V.FINGERS);
     await click('[data-beat-quest-attack-go]'); await wait('[data-bqa-front]', 40000);
+    if (MOVES) { // [名前, 攻撃から何ミリ秒か, 大ボスが攻撃する番か(-1 = ためている間)]
+      for (const [name, ms, blow] of [['air', 290, 0], ['fly', 340, 0], ['hit', 480, 0], ['hit2', 620, 0], ['charge', 0, -1], ['lunge', 890, 1], ['blow', 1060, 1], ['blow2', 1240, 1]]) {
+        await page.evaluate(([ms, blow]) => new Promise((ok) => { const R = window.__R, t0 = R.turn, stop = () => { window.__held = document.getAnimations().filter((a) => a.effect && a.effect.target && a.effect.target.closest('[data-bqa-back],[data-bqa-front]') && a.playState === 'running'); window.__held.forEach((a) => a.pause()); ok(); }; const see = () => { const warn = document.querySelector('.bqa-warn').style.opacity === '1'; if (blow < 0 ? warn : R.turn > t0 && (R.turn % R.per === 0) === (blow > 0)) setTimeout(stop, blow < 0 ? 900 : ms); else requestAnimationFrame(see); }; see(); }), [ms, blow]);
+        await page.screenshot({ path: path.join(OUT, `m-${name}-${T}.jpg`), type: 'jpeg', quality: 92 }); await page.evaluate(() => window.__held.forEach((a) => a.play())); console.log('  撮った ' + name + ' ' + await page.evaluate(() => [...document.querySelectorAll('.bqa-foe img')].map((x) => `${x.className || '-'}:${x.complete}:${getComputedStyle(x).opacity}:${Math.round(x.getBoundingClientRect().width)}`).join(' '))); await page.waitForTimeout(300);
+      }
+      return;
+    }
     if (FALL) { await page.waitForFunction(() => window.__R.n > 0, null, { timeout: 40000 }); await page.evaluate(() => { window.__R.life = 0.03; }); }
     // 味方が攻撃する所・大ボスがためる所・攻撃した所
     if (!MOVIE) { await page.waitForFunction(() => window.__R.turn >= 2, null, { timeout: 60000 }); await page.waitForTimeout(220); await snap('2-play'); await page.waitForFunction(() => document.querySelector('.bqa-warn').style.opacity === '1', null, { timeout: 60000 }); await page.waitForTimeout(500); await snap('3-charge'); const blow = await page.evaluate(() => window.__R.turn + 1); await page.waitForFunction((n) => window.__R.turn >= n, blow, { timeout: 60000 }); await page.waitForTimeout(170); await snap('4-blow'); }
