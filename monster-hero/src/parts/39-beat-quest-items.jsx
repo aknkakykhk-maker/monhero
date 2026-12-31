@@ -6,6 +6,11 @@ const BEAT_QUEST_ITEM_RUN_KEY = 'mh_beat_quest_open_item_run_v1';
 // 隊の枠。{ charm: id, bag: [id, id, id] }。空は ''。データ(1〜3)ごとに持つ
 const BEAT_QUEST_ITEM_SET_KEY = 'mh_beat_quest_open_item_set_v1';
 const BEAT_QUEST_ITEM_BAG = 3;
+// 強化素材の使い道(39-beat-quest-hard.jsx)。切の間は、使う所を出さない・受け付けない・持ち物の1行の文は前のまま
+const BEAT_QUEST_HM_ON = false; // 公開の印
+const beatQuestHmOn = () => BEAT_QUEST_HM_ON === true;
+const BEAT_QUEST_HARD_SAY = Object.freeze({ kedama: '強化の成功+20%(1回)', kagayaki: '強化が1回 必ず成功', silver: '重ねる時の同じ品の代わり(ふつう・レア)', gold: '重ねる時の同じ品の代わり(エピック・伝説)', papas: '3つで刻印の枠+1', emerald: '刻印を別の種類に替える', diamond: '刻印の数を引き直す' });
+const beatQuestHardSay = (id) => (beatQuestHmOn() ? BEAT_QUEST_HARD_SAY[id] : '装備の強化素材');
 const BEAT_QUEST_ITEMS = Object.freeze([
   ['oily', 'オイリーオイル', 'rest', 'ライフ+30%', { life: .30 }, true],
   // 悪い状態は戦いの間に残らない。次の一手を助けるガッツに振り替え、回復も付く冬美草は半量。
@@ -37,7 +42,7 @@ const BEAT_QUEST_ITEMS = Object.freeze([
   ['kaze_taiko', '風ダイコ', 'charm', '大技の与ダメージ+6%', { big: .06 }],
   ['artemis', 'アルテミス像', 'charm', '戦闘後 全員ライフ+5%', { after: .05 }],
   ...[['kedama', '七色毛玉'], ['kagayaki', 'かがやき石'], ['papas', 'パパス杉の丸太'], ['gold', '金のかたまり'],
-    ['silver', '銀のかたまり'], ['diamond', 'ダイヤモンド'], ['emerald', 'エメラルド']].map(([id, name]) => [id, name, 'material', '装備の強化素材', {}]),
+    ['silver', '銀のかたまり'], ['diamond', '金剛石'], ['emerald', 'エメラルド']].map(([id, name]) => [id, name, 'material', beatQuestHardSay(id), {}]),
 ].map(([id, name, kind, desc, effect, one = false]) => Object.freeze({ id, name, kind, desc, effect: Object.freeze(effect), one, source: '冒険の戦利品' })));
 const BEAT_QUEST_ITEM_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_ITEMS.map((x) => [x.id, x])));
 const beatQuestNormalizeItems = (raw) => !raw || typeof raw !== 'object' || Array.isArray(raw) ? {} :
@@ -182,9 +187,9 @@ const beatQuestItemReward = (s, patch) => {
   const after = BEAT_QUEST_ITEM_BY_ID[r.itemCharm]?.effect.after;
   const members = after ? b.members.map((m) => beatQuestItemHeal(m, after)) : b.members;
   const battle = { ...b, members, run: { ...r, itemActive: [], itemStep: r.step, itemGot, itemAll: [...(r.itemAll || []), ...itemGot] } };
-  // itemSkip … 続きの記録だけが書けない端末で、道具なしで勝ちを受け取って先へ進むための形(保存はしない)
+  // itemSkip … 道具か続きの記録だけが書けない端末で、道具なしで勝ちを受け取って先へ進むための形(保存はしない)
   const itemSkip = { ...b, run: { ...r, itemActive: [], itemStep: r.step, itemGot: [] } };
-  return { ...patch, items, battle, ...(beatQuestResumeDue(b) ? { itemRun: beatQuestItemRecord(battle), itemSkip } : {}) };
+  return { ...patch, items, battle, itemSkip, ...(beatQuestResumeDue(b) ? { itemRun: beatQuestItemRecord(battle) } : {}) };
 };
 // 出発する時に、隊の枠の中身を持っていく
 const beatQuestItemDepart = (s, battle) => { const x = beatQuestItemSetOf(s); return beatQuestItemBegin(battle, x.charm, false, x.bag); };
