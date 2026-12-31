@@ -5,6 +5,7 @@
 //   ライフは、味方の攻めの伸びと同じ割合だけ増やす(倒すまでのラウンドがそろう)。攻撃は grid の倍率を順に当てて、5割になる所を探す
 // 先の話の隊: 第2章の終わりの隊を、第n話で Lv n・武器と防具の装備ランクを1章に1つずつ上げ(いちばん上は14)・強化の上限の伸び(1ランクで2)も足し・その Lv までのアビリティを選んだ形にする
 //   --at '{"30":[3000,3400]}' … 味方の点を探さず、その点の敵に当てた時の勝率と1発の割合を出す
+//   --deep 5 … やり込んだ人(Lv を5足し、装備を育て切る。中身は grow の中)/ --rate 0.95 … 演奏の成績
 //   --to 1 … 育てずに、--src の話の隊のままで測る(第2〜20話) / --hp 1.2 … ボスのライフの割合を増やして測る
 //   入れていない伸び: レア度・覚醒・新しい武器の種類・EXの育ち。先の章の話はまだ無いので、見込みの隊
 'use strict';
@@ -14,7 +15,7 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ?
 const FOE = { 2: [1, 1, 33], 3: [1, 1, 73], 4: [1, 1, 98], 5: [1, 1, 153], 6: [1, 1, 213], 7: [1, 1, 215], 8: [1, 1, 214], 9: [1, 1, 252], 10: [1, 1, 341], 11: [.9, .345, 354], 12: [1, .702, 630], 13: [1, .501, 476], 14: [1, .735, 773], 15: [.9, .588, 591], 16: [.9, .448, 665], 17: [1, .631, 747], 18: [1.21, .554, 742], 19: [1, .708, 909], 20: [1, .567, 933] };
 const chapterOf = (n) => Math.ceil(n / 10);
 if (!isMainThread) {
-  const { at, jobs, targets, src, grid, tries, plan, hp } = workerData;
+  const { deep, at, jobs, targets, src, grid, tries, plan, hp } = workerData;
   require('./beat-quest-port-world').use({ items: false, armFoe: false });
   const { Q, seedOf, fight } = require('./beat-quest-port-run'), { journey, pickPerks, held, worn } = require('./beat-quest-port-journey');
   const scale = (h, a) => (b) => Q.beatQuestFoePower(b, { bossHp: h, bossAtk: a, roadHp: 1.4, roadAtk: 1.4 }, true), out = [];
@@ -24,6 +25,14 @@ if (!isMainThread) {
     if (c > 0) {
       for (const x of t.arms.items) if (w.has(x.uid)) { const top = Math.min(14, x.tier + c); x.plus += 2 * (top - x.tier); x.tier = top; }
       for (const x of t.gear.items) if (g.has(x.uid) && x.armorTier) { const top = Math.min(14, x.armorTier + c); x.plus = (x.plus || 0) + 2 * (top - x.armorTier); x.armorTier = top; }
+    }
+    if (deep) { // やり込んだ人: Lvを足し、武器と防具をその章でふつうに出るいちばん上のランク・エピック以上・強化の上限・重ねの上限にし、武器の刻印を2つ、覚醒を段の Lv どおりに
+      const top = Math.min(14, Math.max(2, chapterOf(n)) + 2), up = (r) => (r === 'L' ? 'L' : 'R');
+      for (const m of t.party.members) for (let i = 0, l = Q.beatQuestLevelOf(m.exp).lv; i < deep; i++) m.exp += Q.beatQuestExpToNext(l + i);
+      for (const x of t.arms.items) if (w.has(x.uid) && !x.uid.startsWith('gift-')) { x.tier = Math.max(x.tier, top); x.rarity = up(x.rarity); }
+      for (const x of t.arms.items) if (w.has(x.uid)) { x.plus = 10 + 2 * (x.tier - 1); x.dup = 6; x.insc = [{ id: 'brace', v: 5 }, { id: 'keen', v: 8 }]; }
+      for (const x of t.gear.items) if (g.has(x.uid) && x.armorTier) { x.armorTier = Math.max(x.armorTier, top); x.rarity = up(x.rarity); x.plus = 10 + 2 * (x.armorTier - 1); }
+      for (const m of t.party.members) { const lv = Q.beatQuestLevelOf(m.exp).lv, a = lv >= 50 ? 2 : lv >= 30 ? 1 : 0; if (a) { m.aw = a; t.party.awake = { ...(t.party.awake || {}), [Q.beatQuestMemberKey(m)]: a }; } }
     }
     if (plan.perks) pickPerks(t, plan.rate);
     return t;
@@ -52,11 +61,11 @@ if (!isMainThread) {
   parentPort.postMessage(out);
 } else {
   const { picks } = require('./beat-quest-port-journey'), J = 4, list = Array.from({ length: +arg('samples', 1) }, (_, k) => picks.map((p, i) => [p, k * 8 + i])).flat();
-  const who = arg('who', 'std'), plan = { rate: who === '60' ? .6 : .8, ex: true, laps: who === '60' ? 6 : 3, practice: 3, forge: true, perks: true, armorForge: true, lifeFromPort: true };
+  const who = arg('who', 'std'), plan = { rate: +arg('rate', who === '60' ? .6 : .8), ex: true, laps: who === '60' ? 6 : 3, practice: 3, forge: true, perks: true, armorForge: true, lifeFromPort: true };
   const AT = arg('at') && JSON.parse(arg('at')); // { 話: [点, …] }
   const src = arg('src', '13,16,17,19,20').split(',').map(Number), targets = AT ? Object.keys(AT).map(Number) : arg('to', '20,30,60,90,120').split(',').map(Number), grid = arg('grid', '1,1.6,2.4,3.6,5.5,8.5,13,20,31').split(',').map(Number);
   Promise.all(Array.from({ length: J }, (_, j) => new Promise((ok, no) => {
-    const w = new Worker(__filename, { workerData: { at: AT, plan, src, targets, grid, tries: +arg('tries', 2), hp: +arg('hp', 0), jobs: list.filter((_, i) => i % J === j) } });
+    const w = new Worker(__filename, { workerData: { deep: +arg('deep', 0), at: AT, plan, src, targets, grid, tries: +arg('tries', 2), hp: +arg('hp', 0), jobs: list.filter((_, i) => i % J === j) } });
     w.on('message', ok); w.on('error', no);
   }))).then((parts) => {
     const all = parts.flat(), mean = (a) => a.reduce((x, y) => x + y, 0) / a.length, res = {};
