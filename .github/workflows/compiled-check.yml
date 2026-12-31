@@ -222,7 +222,7 @@ jobs:
   # 公開(build・deploy)とは別のジョブで、PR のときだけ回す(main への push では回さない)。
   # 2026-12-07 r1207-018 社長「300分の検査ってどうなの？項目ごとにわけれないの？」: 選んだ検査を複数台に分けて同時に回す。
   #   選び方(--changed の選択・元から落ちる一覧・gate)は変えない。各台は同じ選び方をして、重さ(tools/run-checks-times.json)で分けた自分の分だけ回す(--shard i/N)。
-  #   束(まとめの PR)は8台、重い直し(800本から)は10台に分ける(検査が約1,000本だと、4台では1回りが52〜57分かかっていた)。台の数は tools/ci/shard-count.sh が決める。
+  #   束(まとめの PR)は8台、重い直し(600本から)は10台に分ける(検査が約1,000本だと、4台では1回りが52〜57分かかっていた)。台の数は tools/ci/shard-count.sh が決める。
   #   台ごとの結果は wide-checks-merge.js が1つの wide-checks.json に合わせ、漏れ・重複・台の欠けを確かめる(下の wide-checks ジョブ)。
   wide-checks-shard:
     if: github.event_name == 'pull_request'
