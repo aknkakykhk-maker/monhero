@@ -176,6 +176,7 @@ const FORCE_CHECKS = [
   { re: /^tools\/ci\/no-production\.js$|^tools\/hooks\/no-production-env|^\.claude\/settings\.json$/, checks: ['hooks/no-production-env-check.js'], why: '直接打った検査も本番へ出ず、道具が無くても node が動くか' },
   { re: /^tools\/ci\/(no-production|block-production)|^monster-hero\/src\/parts\/26-supabase\.jsx$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['repo/no-production-check.js'], why: '検査が本番の Supabase へ通信を出さないか' },
   { re: /^tools\/team\/(ci-turn|ship|push-gate|early-red)\.js$|^tools\/run-checks\.js$/, checks: ['team/push-gate-check.js'], why: '送る前の速い検査の門と、赤い台の早い知らせ' },
+  { re: /^tools\/ci\/(reuse|check-times|parts)\.js$|^tools\/(run-checks|run-checks-deps|run-checks-protect|wide-checks-merge|wide-checks-history|site-revision)\.js$|^tools\/team\/pr-ci\.js$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['repo/ci-reuse-check.js'], why: '前の回の結果を使うのは、条件を全部満たす時だけか' },
   { re: /^tools\/hooks\/(direct-push-stop|slow-git-guard)\.js$|^\.claude\/settings\.json$/, checks: ['hooks/direct-push-stop-check.js', 'hooks/slow-git-guard-check.js'], why: '素の push と重い git を止めるフック' },
   { re: /^\.github\/workflows\/compiled-check\.yml$|^tools\/repo\/live-age\.js$/, checks: ['repo/deploy-gate-check.js', 'repo/night-news-check.js'], why: '公開を飛ばす条件と、本番が古いままの知らせ' },
   { re: /^tools\/(?!art-sources\/|out\/).+\.(js|py|cjs|mjs)$|^tools\/repo\/(ci-materials\.txt|complete-checkout\.sh)$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['repo/ci-materials-check.js'], why: 'PR の検査の台が取り寄せない制作資料を、検査が読んでいないか' },
@@ -1520,8 +1521,12 @@ async function main() {
     if (opts.prTimes) opts.prTimes = require('./ci/parts').fillTimes(planned, opts.prTimes);
     if (opts.prTimes && sceneNote) for (const c of planned) if (c.startsWith(VISUAL_COMPARE)) opts.prTimes[c] = visualCompareSec(c);
     if (opts.localTimes) opts.localTimes = executionTimes(rawFiles, opts.localTimes);
-    const picked = opts.shard ? shardPlan(planned, opts.shard.total, opts.prTimes, opts.full)[opts.shard.index - 1].commands : planned;
-    if (opts.shard) { opts.shardInfo = { index: opts.shard.index, total: opts.shard.total, planned, assigned: picked, dropped: dropped || 0, limit: opts.limit }; console.log(`分担: ${opts.shard.index}/${opts.shard.total} 台目 → 選んだ ${planned.length} 本のうち ${picked.length} 本`); }
+    // 検査の道具か資料だけを直した送り直しなら、同じ PR の前の回で通った重い検査の結果を使う(CI だけ・条件は tools/ci/reuse.js)。一覧(planned)には残し、まとめが確かめる
+    const again = opts.shard && opts.full ? require('./ci/reuse').forShards(planned, { fixed: new Set([...REQUIRED, ...alwaysChecks()]), newSongs: opts.newSongs.length > 0 }) : {};
+    // 全部を分けてから、自分の分だけを抜く。前の結果を使えない台があっても、その台は自分の分を全部回すだけで、漏れも食い違いも出ない
+    const mine = opts.shard ? shardPlan(planned, opts.shard.total, opts.prTimes, opts.full)[opts.shard.index - 1].commands : planned;
+    const used = new Set(again.reused ? again.reused.commands.filter(c => mine.includes(c)) : []), picked = mine.filter(c => !used.has(c));
+    if (opts.shard) { opts.shardInfo = { index: opts.shard.index, total: opts.shard.total, planned, assigned: picked, dropped: dropped || 0, limit: opts.limit, ...(again.made ? { made: again.made } : {}), ...(used.size ? { reused: { ...again.reused, commands: [...used] } } : {}) }; console.log(`分担: ${opts.shard.index}/${opts.shard.total} 台目 → 選んだ ${planned.length} 本のうち ${picked.length} 本`); }
     console.log(`変更 ${src.length} 件（ほかに生成物 ${files.length - src.length + stamps.size} 件）→ 検査 ${plan.picked.length} 本${split && split.ci.length ? `(手元 ${picked.length} 本・GitHub の CI ${split.ci.length} 本)` : ''}`);
     if (sceneNote) console.log(`  ※ ${sceneNote}`);
     if (heavy.length) console.log(`  ※ 重い検査(実測 ${NIGHTLY_ONLY_SEC} 秒超・夜の一覧 run-checks-night.json)${heavy.length} 本は公開のときは回さず、夜の全検査で回す(公開のときも回すなら --with-heavy): ${heavy.slice(0, 8).join(' / ')}${heavy.length > 8 ? ` ほか ${heavy.length - 8} 本` : ''}`);

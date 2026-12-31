@@ -73,7 +73,7 @@ async function main() {
     const n = artifacts('nightly-checks').filter(a => a.workflow_run && a.workflow_run.head_branch === 'main').sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
     if (n) {
       const j = await readArtifactJson(n.id, tmp);
-      history.nightly = { at: j.at || n.created_at, onMain: j.onMain === true, results: (j.results || []).map(r => ({ command: r.command, status: r.status, failLines: r.failLines, output: r.output })) };
+      history.nightly = { at: j.at || n.created_at, onMain: j.onMain === true, complete: j.complete === true, results: (j.results || []).map(r => ({ command: r.command, status: r.status, failLines: r.failLines, output: r.output })) };
     }
   } catch (e) { console.log(`(夜の全検査の結果を取れなかった: ${e.message})`); }
   try {
