@@ -6896,6 +6896,8 @@ function MonsterHeroGame() {
       Promise.race([Promise.resolve().then(() => raidXmasFetchTotals(RAID_XMAS_EVENT.id)), new Promise(done => setTimeout(done, 8000))]).catch(() => null).then((totals) => {
         const id = totals ? raidXmasStoryCandidates(totals, Date.now()).find(x => endings.includes(x)) : null;
         newyearXmasAskRef.current = id ? '' : 'skip';
+        // 返事を待つ間に、1分おきの見回りが先に流し始めている事がある。その時はもう一度並べない
+        if (id && [...rhythmEventStoryStartedRef.current, ...(rhythmEventStorySeenRef.current || [])].some(x => endings.includes(x))) { setNewyearTick(n => n + 1); return; }
         if (id) setRhythmEventStoryPending(prev => prev || id); else setNewyearTick(n => n + 1);
       });
       return;
