@@ -40,7 +40,7 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   { date:'2026-12-31 21:32', type:'update', group:'success', status:'new', releaseFlag:'monsucSeason', helpId:'success-dex',
-    title:'12月と10月の行事を、指で遊べるようにしました',
+    title:'モンヒロサクセスの行事を、指で遊べるようにしました',
     image:'images/success/season/news-season.webp?v=312ec19050fd',
     items:[
       'モンヒロサクセスで1年目の12月と、1〜3年目の10月に「遊ぶ」を選ぶと、専用の場面で指を使って遊べます。4つとも遊び方が違います。',
