@@ -39,6 +39,15 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2027-01-01 01:20', type:'update', group:'success', status:'new', releaseFlag:'monsucSeason', helpId:'success-dex',
+    title:'モンヒロサクセスに「プレゼントつかみどり」を追加',
+    image:'images/success/season/news-xmas2.webp?v=3a9b31e0ce54',
+    items:[
+      'モンヒロサクセスで2年目の12月に「遊ぶ」を選ぶと、おもちゃ屋の前で「プレゼントつかみどり」が始まります。',
+      '押している間だけ、つかみ棒が進みます。放すと降りて、包みをつかみます。3回のうち、真ん中でつかめた回数が多いほど、選んだ能力が大きく伸びます。',
+      '記念の品は「雪のもみの木」です。その育成の間、トレーニングの大成功の確率が2%上がります。同じ育成で1年目の品ももらっていれば、合わせて5%です。',
+      '次に始める育成からです。途中の育成は、始めた時の行事のまま続きます。',
+    ] },
   { date:'2026-12-31 23:03', type:'update', group:'success', status:'new', releaseFlag:'monsucSeason', helpId:'success-dex',
     title:'モンヒロサクセスの行事を、指で遊べるようにしました',
     image:'images/success/season/news-season.webp?v=312ec19050fd',
