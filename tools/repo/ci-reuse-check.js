@@ -29,7 +29,7 @@ const CODE = {
 const cmd = n => `mode/${n}-check.js`;
 const planned = ['heavy', 'other', 'fixed', 'quick', 'doc', 'deep', 'scan', 'git', 'built', 'save-storage'].map(cmd).concat(cmd('other') + ' --part a', 'browser/visual-compare-check.js');
 const base = () => ({
-  now: { pr: 7, run: '200', main: 'm1', base: 'b1', head: 'h2', tree: 't2', sentAt: jst('2027-01-06 14:30') },
+  now: { pr: 7, run: '200', main: 'm1', base: 'b1', head: 'h2', tree: 't2' },
   prev: {
     at: new Date(jst('2027-01-06 14:20')).toISOString(), complete: true,
     made: { pr: 7, run: '100', main: 'm1', base: 'b1', head: 'h1', tree: 't1', startedAt: jst('2027-01-06 14:00'), full: true, nightly: { at: new Date(jst('2027-01-06 03:10')).toISOString(), onMain: true, complete: true } },
@@ -71,17 +71,17 @@ const broken = {
   '道具の JSON': M('tools/run-checks-known-fail.json'), '道具の Python': M('tools/ui/a.py'), '譜面の JSON': M('tools/mode/authoring/a.json'), '元絵': M('tools/art-sources/a.js'), '資料の JSON': M('docs/progress/a.json'), 'package': M('tools/package.json'),
   '選ぶ道具': M('tools/run-checks.js'), '選ぶ道具2': M('tools/run-checks-deps.js'), 'この道具': M('tools/ci/reuse.js'), '小分け': M('tools/ci/parts.js'), 'まとめ': M('tools/wide-checks-merge.js'), '配信の道具': M('tools/site-time.js'), '土台': M('tools/harness.js'), '組み立ての道具': M('tools/build.js'),
   '消した': x => { x.changed = [{ status: 'D', file: 'tools/lib/open.js' }]; }, '実行の印が変わった': x => { x.changed = [{ status: 'T', file: 'tools/lib/open.js' }]; },
-  '日が違う': x => { x.prev.made.startedAt = jst('2027-01-05 23:50'); }, 'もうすぐ日が変わる': x => { x.prev.made.startedAt = jst('2027-01-06 22:00'); x.now.sentAt = jst('2027-01-06 22:40'); x.at = jst('2027-01-06 22:45'); },
-  '4時をまたぐ': x => { x.prev.made.startedAt = jst('2027-01-06 03:20'); x.now.sentAt = jst('2027-01-06 04:10'); x.at = jst('2027-01-06 04:12'); },
-  '翌日に回し直した': x => { x.at = jst('2027-01-07 10:00'); }, '始まりが分からない': x => { x.prev.made.startedAt = null; }, '始まりが先': x => { x.prev.made.startedAt = x.at + 1; }, '送った時刻が無い': x => { x.now.sentAt = NaN; },
-  '催しの終わり': x => { x.sources = ["{ endAt: '2027-01-06T14:10:00+09:00' }"]; }, '催しの始まり(回っている間)': x => { x.sources = ["{ startAt: '2027-01-06T15:50:00+09:00' }"]; }, '催し(UTC)': x => { x.sources = ['Date.UTC(2027, 0, 6, 5, 25)']; }, '催し(Z)': x => { x.sources = ["'2027-01-06T05:25:00Z'"]; }, '時差の無い書き方': x => { x.sources = ['"2027-01-06 14:15"']; },
+  '日が違う': x => { x.prev.made.startedAt = jst('2027-01-05 23:50'); }, 'もうすぐ日が変わる': x => { x.prev.made.startedAt = jst('2027-01-06 22:00'); x.at = jst('2027-01-06 22:45'); },
+  '4時をまたぐ': x => { x.prev.made.startedAt = jst('2027-01-06 03:20'); x.at = jst('2027-01-06 04:12'); },
+  '翌日に回し直した': x => { x.at = jst('2027-01-07 10:00'); }, '始まりが分からない': x => { x.prev.made.startedAt = null; }, '始まりが先': x => { x.prev.made.startedAt = x.at + 1; },
+  '催しの終わり': x => { x.sources = ["{ endAt: '2027-01-06T14:10:00+09:00' }"]; }, '催しの始まり(回っている間)': x => { x.sources = ["{ startAt: '2027-01-06T16:00:00+09:00' }"]; }, '催し(UTC)': x => { x.sources = ['Date.UTC(2027, 0, 6, 5, 25)']; }, '催し(Z)': x => { x.sources = ["'2027-01-06T05:25:00Z'"]; }, '時差の無い書き方': x => { x.sources = ['"2027-01-06 14:15"']; },
   'お知らせの固定の終わり': x => { x.sources = ["{ date: '2026-12-23 14:15', pinTop:{ days:14 } }"]; }, '読めない日時': x => { x.sources = ["'2027-01-06 午後2時'"]; },
   '夜の検査が無い': x => { x.prev.made.nightly = null; }, '夜の検査が前の日': x => { x.prev.made.nightly.at = new Date(jst('2027-01-05 03:10')).toISOString(); }, '夜の検査が欠けた': x => { x.prev.made.nightly.complete = false; }, '夜の検査が main でない': x => { x.prev.made.nightly.onMain = false; },
   '使える物が無い': x => { x.planned = [cmd('quick')]; },
 };
 for (const [name, change] of Object.entries(broken)) { const r = run(change); assert.equal(r.use, false, `「${name}」でも前の結果を使った`); assert.ok(r.why, name); }
 // 期間の外の日時・ほかの日の読めない日時では止めない
-assert.equal(run(x => { x.sources = ["'2027-01-06T13:59:00+09:00' '2027-01-06T16:05:00+09:00' '2026-12-01〜2026-12-25' '2027-01-06'"]; }).use, true);
+assert.equal(run(x => { x.sources = ["'2027-01-06T13:59:00+09:00' '2027-01-06T16:06:00+09:00' '2026-12-01〜2026-12-25' '2027-01-06'"]; }).use, true);
 assert.equal(run(x => { x.changed.push({ status: 'A', file: 'docs/progress/a.md' }, { status: 'A', file: 'tools/mode/new-check.js' }); }).use, true, '足しただけの資料と検査で止まった');
 // 夜の検査は、朝6時までは前の日の分でもよい
 for (const [at, now, want] of [['2027-01-05 03:00', '2027-01-06 01:30', true], ['2027-01-05 03:00', '2027-01-06 06:30', false], ['2027-01-04 03:00', '2027-01-06 01:30', false], ['2027-01-06 03:00', '2027-01-06 23:00', true]]) assert.equal(R.nightlyFresh({ at: new Date(jst(at)).toISOString(), onMain: true, complete: true }, jst(now)), want, `${at} → ${now}`);
@@ -130,28 +130,60 @@ try {
   fs.writeFileSync(path.join(b, '5.json'), '{'); assert.equal(R.previousOf(7, [a, b]), null);
 } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 
-// ---- まとめ: 使った物も一覧に載る・台で違えば赤・必ず回す検査が混ざれば赤
+// ---- yml の段を本物のまま動かす(GitHub だけ作り物): 同じ枝の、送る前のいちばん新しい結果を1つ。取り寄せに失敗しても段は通り、どの結果も使わない
+{
+  const yml = fs.readFileSync(path.join(__dirname, '../../.github/workflows/compiled-check.yml'), 'utf8'), from = yml.indexOf('- name: 直近の検査の時間を取得');
+  const step = yml.slice(yml.indexOf('run: |\n', from) + 7, yml.indexOf('\n      - ', from + 9)).replace(/^ {10}/gm, '');
+  assert.match(yml, /MH_PREVIOUS_DIR: \$\{\{ runner\.temp \}\}\/previous-checks\n/);
+  const at = fs.mkdtempSync(path.join(os.tmpdir(), 'reuse-step-')), bin = path.join(at, 'bin');
+  try {
+    fs.mkdirSync(bin);
+    const item = (id, ref, created_at, more = {}) => ({ id, created_at, expired: false, workflow_run: { head_branch: ref, head_repository_id: 1, repository_id: 1 }, ...more });
+    const artifacts = [item(1, 'claude/me', '2027-01-06T04:00:00Z'), item(2, 'claude/me', '2027-01-06T04:58:00Z'), item(3, 'claude/me-2', '2027-01-06T04:59:00Z'), item(4, 'claude/me', '2027-01-06T05:01:00Z'),
+      item(5, 'claude/me', '2027-01-06T04:59:00Z', { expired: true }), item(6, 'claude/me', '2027-01-06T04:59:00Z', { workflow_run: { head_branch: 'claude/me', head_repository_id: 2, repository_id: 1 } })];
+    fs.writeFileSync(path.join(at, 'list.json'), JSON.stringify({ artifacts }));
+    const tool = (name, body) => fs.writeFileSync(path.join(bin, name), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
+    tool('gh', `case "$2" in *per_page*) cat "${at}/list.json";; */"$FAIL"/zip) exit 1;; */zip) n="\${2%/zip}"; printf '{"at":"2027-01-06T04:00:00Z","made":{"pr":7,"run":"%s"}}' "\${n##*/}";; *) echo ok;; esac`);
+    tool('unzip', 'cat "$2"'); tool('sleep', '');
+    const go = (ref, fail = '-') => {
+      const temp = fs.mkdtempSync(path.join(at, 'run-'));
+      execFileSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', step], { env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, RUNNER_TEMP: temp, GITHUB_REPOSITORY: 'a/b', GITHUB_HEAD_REF: ref, UPDATED: '2027-01-06T05:00:00Z', FAIL: fail }, stdio: ['ignore', 'pipe', 'pipe'] });
+      return [path.join(temp, 'check-times'), path.join(temp, 'previous-checks')];
+    };
+    let dirs = go('claude/me');
+    assert.deepEqual(fs.readdirSync(dirs[1]).filter(f => f.endsWith('.json')), ['2.json'], '送る前のいちばん新しい結果ではない');
+    assert.ok(R.previousOf(7, dirs));
+    dirs = go('claude/me', '2');
+    assert.ok(fs.existsSync(path.join(dirs[0], '1.json')), '試しの形が違う');
+    assert.equal(R.previousOf(7, dirs), null, '取り寄せに失敗したのに、別の回の結果を使った');
+    assert.deepEqual(fs.readdirSync(go('claude/none')[1]), [], '前の結果が無い枝');
+  } finally { fs.rmSync(at, { recursive: true, force: true }); }
+}
+
+// ---- まとめ: 使った物も一覧に載る・元の回が台で違えば赤・使えない台が混ざっても漏れない・必ず回す検査が混ざれば赤
 const all = ['a-check.js', 'b-check.js', 'c-check.js', 'd-check.js'];
-const reused = { run: '100', head: 'h1', until: Date.now() + 1e6, commands: ['c-check.js', 'd-check.js'] };
-const made = i => ({ pr: 7, run: '200', main: 'm', base: 'b', head: 'h2', tree: 't', startedAt: 1000 + i, sentAt: 5 });
-const shard = (i, more = {}) => ({ totalSec: 1, onMain: false, shard: { index: i, total: 2, planned: all, assigned: [all[i - 1]], made: made(i), reused, ...more }, results: [{ command: all[i - 1], status: 'OK', sec: 1 }] });
+const at = '2027-01-06T06:00:00Z', until = Date.parse(at) + 1e6;
+const made = i => ({ pr: 7, run: '200', main: 'm', base: 'b', head: 'h2', tree: 't', startedAt: 1000 + i });
+const reuse = (i, more) => ({ run: '100', head: 'h1', until, commands: [all[i + 1]], ...more });
+const shard = (i, more = {}) => ({ at, totalSec: 1, onMain: false, shard: { index: i, total: 2, planned: all, assigned: [all[i - 1]], made: made(i), reused: reuse(i), ...more }, results: [{ command: all[i - 1], status: 'OK', sec: 1 }] });
 let m = merge([shard(1), shard(2)], 2);
 assert.deepEqual(m.problems, []);
-assert.deepEqual([m.merged.planned, m.merged.results.length, m.merged.results.filter(r => r.reused).map(r => r.command)], [4, 4, reused.commands]);
+assert.deepEqual([m.merged.planned, m.merged.results.length, m.merged.results.filter(r => r.reused).map(r => r.command)], [4, 4, ['c-check.js', 'd-check.js']]);
 assert.deepEqual([m.merged.reused.run, m.merged.made.full, m.merged.made.startedAt], ['100', false, 1001]);
 assert.deepEqual(missingAlways(m.merged, new Set(['a-check.js', 'c-check.js'])).length, 1, '前の結果を「いつも回す検査を回した」に数えた');
+// 1台だけ材料を取り寄せられなかった: その台は自分の分を全部回すだけで、赤にならない
+const alone = shard(2, { reused: undefined, assigned: ['b-check.js', 'd-check.js'] }); alone.results.push({ command: 'd-check.js', status: 'OK', sec: 60 });
+m = merge([shard(1), alone], 2);
+assert.deepEqual([m.problems, m.merged.reused.commands, m.merged.made.full], [[], ['c-check.js'], false]);
 const reds = {
-  '台ごとに別の回': { reused: { ...reused, run: '99' } }, '片方だけ使った': { reused: undefined }, '使った検査が違う': { reused: { ...reused, commands: ['c-check.js'] } },
+  '台ごとに別の回': [{ run: '99' }, /と違う/], '別の先端': [{ head: 'h0' }, /と違う/], '日をまたいだ': [{ until: Date.parse(at) - 1 }, /時間を過ぎた/], '期限が無い': [{ until: undefined }, /時間を過ぎた/],
+  '印が空': [{ commands: [] }, /漏れ: d-check/], '印の形': [{ run: '' }, /形が違う/], '同じ物を2台が使った': [{ commands: ['c-check.js', 'd-check.js'] }, /重複: c-check/], '回した物にも使った': [{ commands: ['a-check.js', 'd-check.js'] }, /重複: a-check/],
+  '選んでいない物': [{ commands: ['d-check.js', 'z-check.js'] }, /選んでいない z-check/], '使う物が足りない': [{ commands: ['c-check.js'] }, /漏れ: d-check/],
 };
-for (const [name, more] of Object.entries(reds)) assert.ok(merge([shard(1), shard(2, more)], 2).problems.some(p => /他の台と違う/.test(p)), name);
-const both = change => merge([1, 2].map(i => shard(i, { reused: { ...reused, ...change } })), 2).problems;
-assert.ok(both({ until: Date.now() - 1 }).some(p => /時間を過ぎた/.test(p)), '日をまたいだのに緑');
-assert.ok(both({ commands: ['c-check.js'] }).some(p => /漏れ: d-check/.test(p)), '漏れが緑');
-assert.ok(both({ commands: ['b-check.js', ...reused.commands] }).some(p => /重複: b-check/.test(p)), '重複が緑');
-assert.ok(both({ commands: [...reused.commands, 'z-check.js'] }).some(p => /選んでいない z-check/.test(p)));
-assert.ok(both({ commands: [] }).length && both({ run: '' }).length && both({ commands: ['c-check.js', 'c-check.js', 'd-check.js'] }).length);
+for (const [name, [more, want]] of Object.entries(reds)) assert.ok(merge([shard(1), shard(2, { reused: reuse(2, more) })], 2).problems.some(p => want.test(p)), `「${name}」が緑`);
+assert.ok(merge([shard(1), shard(2, { reused: undefined })], 2).problems.some(p => /漏れ: d-check/.test(p)), '回しも使いもしない検査が緑');
 for (const c of ['mode/save-storage-check.js', 'browser/visual-compare-check.js --part tate-1', JSON.parse(fs.readFileSync(path.join(__dirname, '../run-checks-always.json'), 'utf8')).checks[0]]) {
-  const list = [...all, c], p = merge([1, 2].map(i => shard(i, { planned: list, reused: { ...reused, commands: [...reused.commands, c] } })), 2).problems;
+  const list = [...all, c], p = merge([shard(1, { planned: list }), shard(2, { planned: list, reused: reuse(2, { commands: ['d-check.js', c] }) })], 2).problems;
   assert.ok(p.some(x => /必ず回す検査/.test(x)), `${c} の使い回しが緑`);
 }
 // 使っていない回は今までどおり。次の回が使える「全部回した回」の記録になる。版の違う台があれば記録を残さない

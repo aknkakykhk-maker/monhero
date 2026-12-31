@@ -1523,9 +1523,10 @@ async function main() {
     if (opts.localTimes) opts.localTimes = executionTimes(rawFiles, opts.localTimes);
     // 検査の道具か資料だけを直した送り直しなら、同じ PR の前の回で通った重い検査の結果を使う(CI だけ・条件は tools/ci/reuse.js)。一覧(planned)には残し、まとめが確かめる
     const again = opts.shard && opts.full ? require('./ci/reuse').forShards(planned, { fixed: new Set([...REQUIRED, ...alwaysChecks()]), newSongs: opts.newSongs.length > 0 }) : {};
-    const used = new Set(again.reused ? again.reused.commands : []);
-    const picked = opts.shard ? shardPlan(planned.filter(c => !used.has(c)), opts.shard.total, opts.prTimes, opts.full)[opts.shard.index - 1].commands : planned;
-    if (opts.shard) { opts.shardInfo = { index: opts.shard.index, total: opts.shard.total, planned, assigned: picked, dropped: dropped || 0, limit: opts.limit, ...(again.made ? { made: again.made } : {}), ...(again.reused ? { reused: again.reused } : {}) }; console.log(`分担: ${opts.shard.index}/${opts.shard.total} 台目 → 選んだ ${planned.length} 本のうち ${picked.length} 本`); }
+    // 全部を分けてから、自分の分だけを抜く。前の結果を使えない台があっても、その台は自分の分を全部回すだけで、漏れも食い違いも出ない
+    const mine = opts.shard ? shardPlan(planned, opts.shard.total, opts.prTimes, opts.full)[opts.shard.index - 1].commands : planned;
+    const used = new Set(again.reused ? again.reused.commands.filter(c => mine.includes(c)) : []), picked = mine.filter(c => !used.has(c));
+    if (opts.shard) { opts.shardInfo = { index: opts.shard.index, total: opts.shard.total, planned, assigned: picked, dropped: dropped || 0, limit: opts.limit, ...(again.made ? { made: again.made } : {}), ...(used.size ? { reused: { ...again.reused, commands: [...used] } } : {}) }; console.log(`分担: ${opts.shard.index}/${opts.shard.total} 台目 → 選んだ ${planned.length} 本のうち ${picked.length} 本`); }
     console.log(`変更 ${src.length} 件（ほかに生成物 ${files.length - src.length + stamps.size} 件）→ 検査 ${plan.picked.length} 本${split && split.ci.length ? `(手元 ${picked.length} 本・GitHub の CI ${split.ci.length} 本)` : ''}`);
     if (sceneNote) console.log(`  ※ ${sceneNote}`);
     if (heavy.length) console.log(`  ※ 重い検査(実測 ${NIGHTLY_ONLY_SEC} 秒超・夜の一覧 run-checks-night.json)${heavy.length} 本は公開のときは回さず、夜の全検査で回す(公開のときも回すなら --with-heavy): ${heavy.slice(0, 8).join(' / ')}${heavy.length > 8 ? ` ほか ${heavy.length - 8} 本` : ''}`);

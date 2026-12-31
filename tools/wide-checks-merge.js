@@ -10,7 +10,7 @@
 // 終わりのコード: 確かめが崩れた・元から落ちる一覧に無い失敗がある → 1(今の広い検査と同じ見え方)
 //
 // 前の回の結果を使った時(tools/ci/reuse.js・検査の道具か資料だけを直した送り直し)は、使った検査も一覧に載せて漏れを見る。
-// 台ごとに使う物が違う・錠や必ず回す検査が混ざる・日や催しをまたいだ時は NG。どの回の何を使ったかを wide-checks.json の reused に残し、画面に出す
+// 台ごとに元の回が違う・錠や必ず回す検査が混ざる・日や催しをまたいだ時は NG。使わなかった台が混ざるのはよい。どの回の何を使ったかを wide-checks.json の reused に残し、画面に出す
 //
 // 変更と関係のない失敗を分ける(2026-12-08 r1207-012 追記3 社長の選択「1-A+1-B」)。--history <history.json>(wide-checks-history.js が CI で作る)を渡すと:
 //   ・夜の全検査(main・36 時間以内)でも同じ落ち方をした物 → 「元から(夜の全検査でも落ちる)」。元から落ちる一覧(手で作る json)を毎朝作り直すのと同じ働き
@@ -200,17 +200,25 @@ function madeOf(list, full) {
   if (!list.length || !list.every(m => m && Number.isFinite(m.startedAt) && key(m) === key(list[0]))) return null;
   return { ...list[0], startedAt: Math.min(...list.map(m => m.startedAt)), full };
 }
-// 使った物を、選んだ側とは別に確かめ直す
-function reusedProblems(reused, planned, seen, now) {
-  if (!reused.run || !reused.head || !Array.isArray(reused.commands) || !reused.commands.length || new Set(reused.commands).size !== reused.commands.length) return ['前の回の結果の印の形が違う'];
-  const { PROTECT_RE } = require('./run-checks-protect'), always = alwaysSet(), out = [];
-  if (!(now <= reused.until)) out.push('前の回の結果を使える時間を過ぎた(日や催しの境目をまたいだ)。全部の台を回し直してください');
-  for (const c of reused.commands) {
-    if (!planned.includes(c)) out.push(`選んでいない ${c} に前の回の結果を使った`);
-    if (seen.has(c)) out.push(`重複: ${c} を回したのに、前の回の結果も使った`);
-    if (always.has(c) || PROTECT_RE.test(c) || NEVER_PASS.has(baseName(c))) out.push(`必ず回す検査 ${c} に前の回の結果を使った`);
+// 各台が前の回の結果を使った検査を合わせ、選んだ側とは別に確かめ直す
+function reusedOf(byIndex, planned, seen) {
+  const { PROTECT_RE } = require('./run-checks-protect'), always = alwaysSet(), problems = [], from = new Map();
+  let reused = null;
+  for (const [i, s] of byIndex) {
+    const r = s.shard.reused;
+    if (!r) continue;
+    if (!r.run || !r.head || !Array.isArray(r.commands) || !r.commands.length) { problems.push(`${i} 台目: 前の回の結果の印の形が違う`); continue; }
+    if (reused && (reused.run !== r.run || reused.head !== r.head)) problems.push(`${i} 台目が使った前の回(${r.run})が、他の台(${reused.run})と違う`);
+    reused = reused || { run: r.run, head: r.head, commands: [] };
+    if (!(Date.parse(s.at) <= r.until)) problems.push(`${i} 台目: 前の回の結果を使える時間を過ぎた(日や催しの境目をまたいだかもしれない)。この台を回し直してください`);
+    for (const c of r.commands) {
+      if (!planned.includes(c)) problems.push(`選んでいない ${c} に前の回の結果を使った`);
+      if (seen.has(c) || from.has(c)) problems.push(`重複: ${c} に前の回の結果を使ったのに、${seen.get(c) || from.get(c)} 台目にも割り当てられた`);
+      if (always.has(c) || PROTECT_RE.test(c) || NEVER_PASS.has(baseName(c))) problems.push(`必ず回す検査 ${c} に前の回の結果を使った`);
+      from.set(c, i); reused.commands.push(c);
+    }
   }
-  return out;
+  return { reused, problems };
 }
 
 // 台ごとの結果(配列)から、まとめた結果と問題点を作る。道具の検査(wide-checks-shard-check.js)からも使う
@@ -235,10 +243,9 @@ function merge(shards, expectTotal) {
     for (const c of s.shard.assigned) if (!ran.has(c)) problems.push(`${i} 台目: ${c} を回していない`);
     for (const c of ran) if (!s.shard.assigned.includes(c)) problems.push(`${i} 台目: 割り当てていない ${c} を回した`);
   }
-  // 前の回の結果を使った検査。全部の台が同じ物を使った時だけ認める
-  const reusedOf = s => (s.shard && s.shard.reused) || null, reused = byIndex.size ? reusedOf([...byIndex.values()][0]) : null, used = new Set(reused ? reused.commands : []);
-  for (const [i, s] of byIndex) if (JSON.stringify(reusedOf(s)) !== JSON.stringify(reused)) problems.push(`${i} 台目が使った前の回の結果が、他の台と違う。全部の台を回し直してください`);
-  if (reused) problems.push(...reusedProblems(reused, planned, seen, Date.now()));
+  // 前の回の結果を使った検査。使わなかった台が混ざってもよい(その台は自分の分を全部回している)
+  const { reused, problems: reusedNg } = reusedOf(byIndex, planned, seen), used = new Set(reused ? reused.commands : []);
+  problems.push(...reusedNg);
   for (const c of planned) if (!seen.has(c) && !used.has(c)) problems.push(`漏れ: ${c} がどの台にも割り当てられていない`);
   for (const c of seen.keys()) if (!planned.includes(c)) problems.push(`選んでいない ${c} が割り当てられた`);
   const results = [];

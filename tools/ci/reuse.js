@@ -3,7 +3,7 @@
 //
 // 【決め】1つでも外れたら、分からなければ、必ず全部回す。使った回と検査は台の結果に書き、まとめ(wide-checks-merge.js)が確かめて残す。
 // 【使わない検査】前の回で10秒未満だった物は、使わずに毎回回す(全部足しても1台30秒ほど)。残るのは重い検査だけなので、見落としの入る所が小さい。
-// どの台も、この回の始まりより前にできた同じ結果を読んで、同じ答えを出す。食い違ったら、まとめが赤にする。
+// 分担は全部の検査で決め、各台が自分の分から抜く。材料を取り寄せられなかった台は、自分の分を全部回すだけ(漏れない・赤にもしない)。
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
@@ -13,7 +13,7 @@ const ROOT = path.resolve(__dirname, '../..');
 
 const HOUR = 3600e3, DAY = 24 * HOUR, JST = 9 * HOUR;
 const MIN_SEC = 10;
-const MARGIN = 1.5 * HOUR; // 送ってから回り終わるまでの見込み。この間に日や催しの境目があれば、初めから使わない
+const MARGIN = 1.5 * HOUR; // 台が回り終わるまでの見込み。この間に日や催しの境目があれば、初めから使わない
 const BUILDERS = ['build.js', 'site-proof.js', 'site-release.js', 'site-revision.js'];
 const NEVER = new Set(['browser/visual-compare-check.js']); // 撮り比べは PR の差と控えで見る物が変わる
 const baseOf = c => c.split(' ')[0];
@@ -141,9 +141,9 @@ function decide({ now, prev, changed, closed = new Set(), readsOf, fixed = new S
     if (!DOC.test(file) && !/^tools\/(?!art-sources\/).*\.js$/.test(file)) return no(`検査の道具(js)と資料のほかを直した: ${file}`);
   }
   const from = Number(made.startedAt);
-  if (!Number.isFinite(from) || !(from > 0) || from > at || !Number.isFinite(now.sentAt)) return no('前の回の始まった時刻が分からない');
+  if (!Number.isFinite(from) || !(from > 0) || from > at) return no('前の回の始まった時刻が分からない');
   if (!nightlyFresh(made.nightly, at)) return no('夜の全検査が前の晩に回っていない');
-  const until = Math.max(at, now.sentAt + MARGIN), edge = boundaryBetween(from, until, sources);
+  const until = at + MARGIN, edge = boundaryBetween(from, until, sources);
   if (edge) return no(`前の回からこの回の終わりまでに境目がある: ${edge}`);
 
   const before = new Map(prev.results.map(r => [r.command, r])), tools = changed.map(c => c.file).filter(f => f.startsWith('tools/')), docs = changed.some(c => c.file.startsWith('docs/'));
@@ -170,7 +170,7 @@ function madeNow(env = process.env, run = git, at = Date.now()) {
     const pr = JSON.parse(fs.readFileSync(env.GITHUB_EVENT_PATH, 'utf8')).pull_request;
     const [, main, head, more] = run('rev-list', '-1', '--parents', 'HEAD').split(' ');
     if (!env.GITHUB_RUN_ID || !head || more || head !== pr.head.sha) return null;
-    return { pr: pr.number, run: String(env.GITHUB_RUN_ID), main, base: pr.base.sha, head, tree: run('rev-parse', 'HEAD^{tree}'), startedAt: at, sentAt: Date.parse(pr.updated_at) };
+    return { pr: pr.number, run: String(env.GITHUB_RUN_ID), main, base: pr.base.sha, head, tree: run('rev-parse', 'HEAD^{tree}'), startedAt: at };
   } catch { return null; }
 }
 // 前の回の木を作り直し、記録と同じ時だけ、今の木との差を出す
@@ -188,7 +188,7 @@ function changedSince(made, now, run = git) {
     return out;
   } catch { return null; }
 }
-// 同じ PR の、いちばん新しい回。記録の無い回は使わない
+// 同じ PR の、いちばん新しい回。記録の無い回は使わない。読めない結果が1つでもあれば(取り寄せの失敗の印も)、どれも使わない
 function previousOf(pr, dirs) {
   const docs = [];
   for (const dir of dirs) if (dir && fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) if (f.endsWith('.json')) { try { docs.push(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'))); } catch { return null; } }
@@ -200,7 +200,7 @@ function sourcesOfDates() {
   read('monster-hero/data'); read('monster-hero/src/parts');
   return out;
 }
-// planned: 小分けにした後の、この PR で選んだ全部の検査 / 返す物: { made, reused(台の結果に書く), why }
+// planned: 小分けにした後の、この PR で選んだ全部の検査 / 返す物: { made, reused(使える検査の全部), why }
 function forShards(planned, { fixed, newSongs = false, env = process.env, log = s => console.log(s) } = {}) {
   const made = madeNow(env);
   if (!made) return { made: null };
@@ -217,7 +217,7 @@ function forShards(planned, { fixed, newSongs = false, env = process.env, log = 
     const closed = new Set([...BUILDERS.flatMap(c => [...readsOf(c).files]), ...[...chain.values()].flatMap(s => [...s]).map(f => path.relative(ROOT, f).split(path.sep).join('/'))]);
     const r = decide({ now: made, prev, changed, closed, fixed, planned, readsOf, sources: sourcesOfDates() });
     if (!r.use) return skip(r.why);
-    log(`前の回 ${r.from.run} の結果を ${r.from.commands.length} 本使う(前は合わせて ${Math.round(r.sec / 60)} 分)。残りは全部回す`);
+    log(`前の回 ${r.from.run} の結果を使える検査 ${r.from.commands.length} 本(前は合わせて ${Math.round(r.sec / 60)} 分)。自分の分から抜いて、残りは全部回す`);
     return { made, reused: r.from };
   } catch (e) { return skip(`確かめられない(${String(e.message).split('\n')[0]})`); }
 }
