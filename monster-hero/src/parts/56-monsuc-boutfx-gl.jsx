@@ -59,7 +59,7 @@ const msxFxRenderer = (canvas, W, H, keep = false) => {
       let ok = true; if (dead) return false; gl.bindTexture(gl.TEXTURE_2D, tx);
       for (const [k, im] of list.filter(([k, im]) => im && !map.has(k)).sort((a, b) => (wide ? Math.max(b[1].width, b[1].height) - Math.max(a[1].width, a[1].height) : b[1].height - a[1].height))) {
         const w = im.width, h = im.height, at = place(w + 2, h + 2); if (!at) { ok = false; miss++; continue; } const [px, py] = at; area += (w + 2) * (h + 2);
-        gl.texSubImage2D(gl.TEXTURE_2D, 0, px, py, gl.RGBA, gl.UNSIGNED_BYTE, im); map.set(k, { x: px, y: py, w, h, t: tilesOf(im, w, h) });
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, px, py, gl.RGBA, gl.UNSIGNED_BYTE, im); map.set(k, { x: px, y: py, w, h, t: tilesOf(im, w, h), snap: !!(this.snapOf && this.snapOf(k)), body: !!this.snapOf && /^mA0[cx]?$/.test(k) });
         if (im.getContext) { im.width = 1; im.height = 1; } // 元の絵は手放す
       }
       gl.flush(); return ok; // 絵の受け渡しを貯めない(貯めると、最初の1コマで全部まとめて待つ)
@@ -77,7 +77,7 @@ const msxFxRenderer = (canvas, W, H, keep = false) => {
     // 絵 k を (x, y, w, h) へ。s = 絵の中の範囲 [左, 上, 右, 下](0〜1)
     img(k, x, y, w, h, s) {
       if (this.ext && k === 'rays') { const e = 1 / this.ext.z; x -= w * (e - 1) / 2; y -= h * (e - 1) / 2; w *= e; h *= e; }
-      const R = at(k); if (!R || this.a <= 0.004) return; const wr = R.wear && !s && !this.bare ? R.wear : null; if (wr) wr.under(this, x, y, w, h); if (R.on && R.on.live && !s && !this.bare && R.on.live(this, x, y, w, h)) { if (wr && !wr.first) wr.over(this, x, y, w, h); return; } /* 武器を振っている間は、腕と武器を動かした体を代わりに描く */ const m = this.M;
+      const R = at(k); if (!R || this.a <= 0.004) return; if (R.mute) return; if (R.body && this.tint >>> 24 !== 255) { if (this.a >= 0.9) this.full = 2; else if (this.solo && this.a < 0.6) return; } if (R.snap && this.a < 0.97) { if (this.a < 0.5) return; const a9 = this.a; this.a = 1; this.img(k, x, y, w, h, s); this.a = a9; return; } if (R.form && !s && !this.bare && R.form(this, k, x, y, w, h)) return; const wr = R.wear && !s && !this.bare ? R.wear : null; if (wr) wr.under(this, x, y, w, h); if (R.on && R.on.live && !s && !this.bare && R.on.live(this, x, y, w, h)) { if (wr && !wr.first) wr.over(this, x, y, w, h); return; } /* 武器を振っている間は、腕と武器を動かした体を代わりに描く */ const m = this.M;
       const one = (f0, g0, f1, g1) => {
         if (n + 6 * F > fd.length) return; const xa = x + w * f0, xb = x + w * f1, ya = y + h * g0, yb = y + h * g1;
         const X0 = m[0] * xa + m[2] * ya + m[4], Y0 = m[1] * xa + m[3] * ya + m[5], X1 = m[0] * xb + m[2] * ya + m[4], Y1 = m[1] * xb + m[3] * ya + m[5], X2 = m[0] * xb + m[2] * yb + m[4], Y2 = m[1] * xb + m[3] * yb + m[5], X3 = m[0] * xa + m[2] * yb + m[4], Y3 = m[1] * xa + m[3] * yb + m[5];
@@ -86,11 +86,16 @@ const msxFxRenderer = (canvas, W, H, keep = false) => {
         this.v(X0, Y0, u0, v0, al); this.v(X1, Y1, u1, v0, al); this.v(X2, Y2, u1, v1, al); this.v(X0, Y0, u0, v0, al); this.v(X2, Y2, u1, v1, al); this.v(X3, Y3, u0, v1, al);
       };
       if (R.t && !s) for (const t of R.t) one(t[0], t[1], t[2], t[3]); else one(0, 0, 1, 1);
-      if (wr && wr.first) wr.over(this, x, y, w, h); const o = this.bare ? null : R.on; if (o && !o.off) { const [a0, b0, a1, b1] = s || [0, 0, 1, 1]; if (o.gx >= a0 && o.gx < a1 && o.gy >= b0 && o.gy < b1) { const zx = w / (a1 - a0), zy = h / (b1 - b0); this.img(o.lit && o.lit[1] === o.k && this.tint >>> 24 === 255 && map.has(o.lit[0]) ? o.lit[0] /* 1色で光らせる時は、体と重なる所を抜いた絵。重なった所だけ2度光って、四角い切れ目に見えるのを防ぐ */ : o.k, x + (o.x - a0) * zx, y + (o.y - b0) * zy, o.w * zx, o.h * zy); } }
+      if (wr && wr.first) wr.over(this, x, y, w, h); const o = this.bare ? null : R.on; if (o && !o.off && !(this.snapOf && this.a < 0.6) /* 薄い残像には、武器を付けない */) { const [a0, b0, a1, b1] = s || [0, 0, 1, 1]; if (o.gx >= a0 && o.gx < a1 && o.gy >= b0 && o.gy < b1) { const zx = w / (a1 - a0), zy = h / (b1 - b0); this.img(o.lit && o.lit[1] === o.k && this.tint >>> 24 === 255 && map.has(o.lit[0]) ? o.lit[0] /* 1色で光らせる時は、体と重なる所を抜いた絵。重なった所だけ2度光って、四角い切れ目に見えるのを防ぐ */ : o.k, x + (o.x - a0) * zx, y + (o.y - b0) * zy, o.w * zx, o.h * zy); } }
       if (wr && !wr.first) wr.over(this, x, y, w, h);
     },
     // 絵 k を描く時に、いつも一緒に重ねる絵 o をひも付ける(手に持った武器)。o = { k, x, y, w, h … k の絵に対する割合の場所, gx, gy … 握る所。絵の一部だけを描く時は、握る所が入っている時だけ重ねる }
     join(k, o) { const R = map.get(k); if (R && map.has(o.k)) R.on = o; },
+    // 絵 k の代わりに、体の形を動かして描く(ビートクエストの28体の技。39-beat-quest-form.jsx)。fn が真を返した時は、k は描かない
+    form(k, fn) { const R = map.get(k); if (R) R.form = fn; }, mute(k) { const R = map.get(k); if (R) R.mute = true; }, // mute … この絵は描かない(振り付けの腕の代わりに、型の腕が動く時)
+    full: 0, solo: 0, // 1 の間、技を出す体がはっきり見えている: 前の形の薄い体(残像)は描かない
+    // snapOf(名前)が真の絵(腕・手)は、薄く重ねない。濃さが半分より下なら描かず、半分から上なら濃く描く(前の形と次の形が二重に見えない。ビートクエストの28体の技だけ)
+    snapOf: null,
     // 絵 k の後ろと前に、いつも一緒に描く物(ビートクエストの装備。39-beat-quest-wear.jsx)
     wear(k, o) { const R = map.get(k); if (R) R.wear = o; },
     // 折れ線を1本の帯で描く。k = 幅方向の断面の絵(横長)。w0 → w1 = はじめと終わりの太さ。a0・a1 = 濃さ
@@ -105,7 +110,7 @@ const msxFxRenderer = (canvas, W, H, keep = false) => {
       }
     },
     // 4つの角で置く(めくれるページ・かたむく板)。P = [左上, 右上, 右下, 左下]
-    quad(k, P, s, al = 1) { const R = at(k); if (!R || n + 6 * F > fd.length) return; const m = this.M, [a0, b0, a1, b1] = s || [0, 0, 1, 1], Q = P.map(([x, y]) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]), u0 = (R.x + 0.5 + (R.w - 1) * a0) / A, u1 = (R.x + 0.5 + (R.w - 1) * a1) / A, v0 = (R.y + 0.5 + (R.h - 1) * b0) / A, v1 = (R.y + 0.5 + (R.h - 1) * b1) / A, o = Math.min(1, this.a * al); if (o <= 0.004) return; this.v(Q[0][0], Q[0][1], u0, v0, o); this.v(Q[1][0], Q[1][1], u1, v0, o); this.v(Q[2][0], Q[2][1], u1, v1, o); this.v(Q[0][0], Q[0][1], u0, v0, o); this.v(Q[2][0], Q[2][1], u1, v1, o); this.v(Q[3][0], Q[3][1], u0, v1, o); },
+    quad(k, P, s, al = 1) { const R = at(k); if (!R || R.mute || n + 6 * F > fd.length) return; const m = this.M, [a0, b0, a1, b1] = s || [0, 0, 1, 1], Q = P.map(([x, y]) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]), u0 = (R.x + 0.5 + (R.w - 1) * a0) / A, u1 = (R.x + 0.5 + (R.w - 1) * a1) / A, v0 = (R.y + 0.5 + (R.h - 1) * b0) / A, v1 = (R.y + 0.5 + (R.h - 1) * b1) / A, o9 = Math.min(1, this.a * al), o = R.snap ? (o9 < 0.5 ? 0 : 1) : o9; if (o <= 0.004) return; this.v(Q[0][0], Q[0][1], u0, v0, o); this.v(Q[1][0], Q[1][1], u1, v0, o); this.v(Q[2][0], Q[2][1], u1, v1, o); this.v(Q[0][0], Q[0][1], u0, v0, o); this.v(Q[2][0], Q[2][1], u1, v1, o); this.v(Q[3][0], Q[3][1], u0, v1, o); },
     // 絵を細かい升に分けて、升の角を f(u, v) → [dx, dy] だけずらして描く(体のへこみ・波打ち)
     mesh(k, x, y, w, h, f, nx = 9, ny = 11) { const wr = !this.bare && (at(k) || {}).wear; if (wr) wr.bend(this, x, y, w, h, f, true); const G = []; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const u = i / nx, v = j / ny, [a, b] = f(u, v); G.push([x + w * u + a, y + h * v + b]); } for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i; this.quad(k, [G[a], G[a + 1], G[a + nx + 2], G[a + nx + 1]], [i / nx, j / ny, (i + 1) / nx, (j + 1) / ny]); } const R = at(k), o = R && R.on; if (o && !o.off) this.mesh(o.k, x + o.x * w, y + o.y * h, o.w * w, o.h * h, (u, v) => f(o.x + u * o.w, o.y + v * o.h), 5, 7); if (wr) wr.bend(this, x, y, w, h, f, false); },
     // 横長の絵を、折れ線にそって曲げてのばす(腕・尾・舌)。W = 点ごとの太さ / U = 点ごとの絵の位置(0 根もと 〜 1 先)
@@ -115,7 +120,7 @@ const msxFxRenderer = (canvas, W, H, keep = false) => {
     // 会場の上へ、画面いっぱいの色 [r, g, b](0〜1)を濃さ a で敷く。会場を描く計算に混ぜるので、幕を1枚重ねる分の塗りが要らない(見え方は同じ)。会場のすぐ後でない時は false(呼ぶ側で幕を重ねる)
     wash(q, a) { if (!cut || n !== cut) return false; const w = this.wq || [0, 0, 0, 0], k = 1 - a; this.wq = [w[0] * k + q[0] * a, w[1] * k + q[1] * a, w[2] * k + q[2] * a, 1 - (1 - w[3]) * k]; return true; },
     // ext = { z, tx, ty }(引いている間だけ・ビートクエストの28体の技): ふだんの画面の上の外で終わるまっすぐな光の帯は、先をのばす。引いた時に、切れた端が見えない
-    ext: null, begin() { cut = 0; this.ext = null; this.suf = ''; this.dim = 0; this.wq = null; n = 0; this.M = [1, 0, 0, 1, 0, 0]; this.st = []; this.a = 1; this.add = 0; this.tint = 0; },
+    ext: null, begin() { cut = 0; this.solo = 0; if (this.full) this.full--; this.ext = null; this.suf = ''; this.dim = 0; this.wq = null; n = 0; this.M = [1, 0, 0, 1, 0, 0]; this.st = []; this.a = 1; this.add = 0; this.tint = 0; },
     flush() { if (dead) return; gl.viewport(0, 0, canvas.width, canvas.height); gl.clear(gl.COLOR_BUFFER_BIT); if (!n) return; if (!cut) gl.useProgram(pr.q); gl.bufferSubData(gl.ARRAY_BUFFER, 0, fd.subarray(0, n)); if (cut) { gl.useProgram(p0.q); { const [r, g, b, w] = this.wq || [0, 0, 0, 0], k = (this.dim || 0) * (1 - w); gl.uniform4f(ud0, 0.04 * k + r, 0.024 * k + g, 0.094 * k + b, 1 - k - w); } gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLES, 0, cut / F); gl.enable(gl.BLEND); gl.useProgram(pr.q); } if (n > cut) gl.drawArrays(gl.TRIANGLES, cut / F, (n - cut) / F); },
     quads: () => n / F / 6, used: () => Math.round(area / A / A * 100), missed: () => miss,
     lost: () => dead || gl.isContextLost(),

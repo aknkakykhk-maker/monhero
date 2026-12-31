@@ -509,6 +509,10 @@
       "role": "ビートクエストの28体の武器の技で、持っている武器が光をまとって斬る・突く・撃つ「一撃」。効果の重ね(39-beat-quest-aura.jsx)と同じ口で舞台へ渡す。体験版の3体は通らない"
     },
     {
+      "file": "39-beat-quest-form.jsx",
+      "role": "ビートクエストの28体の技で、体の形(前かがみ・ひねり・沈み・足・腕・袖・耳)と武器を動かす型 BEAT_QUEST_FORM_KIDS・振り方 BEAT_QUEST_FORM_ACTS。舞台が体の絵を描く所から呼ばれる。体験版の3体と敵は通らない。数えるのは node tools/mode/beat-quest-arm-all-form.js"
+    },
+    {
       "file": "39-beat-quest-power-sheets.jsx",
       "role": "ビートクエストの強い炎・当たり・雷の絵の場所の表。手で直さない(作り直し: node tools/mode/beat-quest-power-bake.js)"
     },
