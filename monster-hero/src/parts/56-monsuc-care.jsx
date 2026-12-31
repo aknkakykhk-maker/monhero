@@ -36,15 +36,15 @@ const msxCareWide = (b) => b.w / b.h > 1.3; // 横の絵を使う形(幅320の�
 const MSX_CARE_WARM = new Map();
 const msxCareWarm = (kind) => { const ks = { rest: ['bath', 'rest', 'asa'], play: ['play'], clinic: ['clinic'] }[kind]; if (!ks || typeof Image !== 'function') return; const ways = window.innerHeight < 700 ? ['tate', 'yoko'] : ['tate']; [...ks.flatMap((k) => ways.map((w) => MSX_CARE_PIC[k][w][0])), ...(kind === 'rest' ? ways.map((w) => MSX_CARE_BED[w].q) : kind === 'play' ? [MSX_CARE_PROP.beach, MSX_CARE_PROP.star] : [MSX_CARE_PROP.scope, MSX_CARE_PROP.med])].forEach((u) => { if (MSX_CARE_WARM.has(u)) return; const i = new Image(); i.src = u; MSX_CARE_WARM.set(u, i); }); };
 // 絵を枠いっぱいに敷く(縦長・ましかくは縦の絵、横に広い時は横の絵)。中の物は絵に対する % で置くので、画面の大きさが変わっても寝床からずれない
-function MsxCarePic({ k, box, cls = '', near = false, mid = 0, children }) { // mid … 見せたい所を置く高さ(px)。書かなければ枠の真ん中
+function MsxCarePic({ k, box, cls = '', near = false, mid = 0, own = null, children }) { // mid … 見せたい所を置く高さ(px)。書かなければ枠の真ん中 / own … 表に無い絵 [絵, fx, fy, 寄り, 縦横の比]
   if (!box) return null;
-  const yoko = msxCareWide(box), [src, x0, y0] = MSX_CARE_PIC[k][yoko ? 'yoko' : 'tate'], [zoom, fx, fy] = near ? MSX_CARE_BED[yoko ? 'yoko' : 'tate'].cam : [1, x0, y0], r = yoko ? 2532 / 1170 : 1170 / 2532;
+  const yoko = msxCareWide(box), [src, x0, y0, z0 = 1, r0] = own || MSX_CARE_PIC[k][yoko ? 'yoko' : 'tate'], [zoom, fx, fy] = near ? MSX_CARE_BED[yoko ? 'yoko' : 'tate'].cam : [z0, x0, y0], r = r0 || (yoko ? 2532 / 1170 : 1170 / 2532);
   const w = Math.max(box.w, box.h * r) * zoom, h = w / r, at = (v, f, b, m) => Math.max(b - v, Math.min(0, (m || b / 2) - v * f));
   return <div className={`pic ${cls}`} data-msx-care-pic={k} style={{ left: at(w, fx, box.w), top: at(h, fy, box.h, mid), width: w, height: h }}><img className="pi" src={src} alt="" draggable={false}/>{children ? children(yoko ? 'yoko' : 'tate', w, h) : null}</div>;
 }
 // 眠る姿: 目の所を布団の中に置き、頭の先だけを枕に出す(寝床の絵の中に置く)。quiet … 寝息の Z を出さない
-function MsxCareSleeper({ sp, art, way, w, h, quiet }) {
-  const b = MSX_CARE_BED[way], f = msxCareHead(sp), px = (w * b.face) / 100, z = Math.max(px * 0.9, Math.min(px * 4.4, px / f[2])), x = (w * b.eye[0]) / 100, y = (h * b.eye[1]) / 100;
+function MsxCareSleeper({ sp, art, way, w, h, quiet, head }) {
+  const b = MSX_CARE_BED[way], f = head || msxCareHead(sp), px = (w * b.face) / 100, z = Math.max(px * 0.9, Math.min(px * 4.4, px / f[2])), x = (w * b.eye[0]) / 100, y = (h * b.eye[1]) / 100;
   return <>
     <div className="zz" style={{ clipPath: b.cut, transformOrigin: `${b.eye[0]}% ${b.eye[1]}%` }}><div style={{ left: x - z * f[0], top: y - z * f[1], width: z, height: z, transformOrigin: `${f[0] * 100}% ${f[1] * 100}%`, transform: `rotate(${b.rot}deg)` }}>{art}</div></div>
     <img className="qu" src={b.q} alt="" style={{ left: `${b.qu[0]}%`, top: `${b.qu[1]}%`, width: `${b.qu[2]}%` }}/>

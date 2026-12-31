@@ -9,13 +9,13 @@ const until = async (f, ms = 8000) => { const t = Date.now(); while (Date.now() 
 (async () => {
   const t = await open({ root: opt('--root', undefined), dsf: Number(opt('--dsf', 1)), throttle: 1, w: W, h: H, species: opt('--sp', 'Mocchi'), aid: opt('--aid', 'mua') }), { p } = t;
   const all = await p.evaluate(() => (typeof MSX_DAY === 'undefined' ? [] : Object.keys(MSX_DAY))), ids = opt('--ids') ? opt('--ids').split(',') : all, base = await p.evaluate(() => localStorage.getItem(MSX_KEYS.run)); let ng = 0;
-  for (const id of ids) for (const c of A.includes('--q') ? ['q'] : ['q', 'a', 'b']) {
-    const has = await p.evaluate(({ id, c }) => c === 'q' || typeof MSX_DAY === 'undefined' || !!(MSX_DAY[id][c] || (c === 'a' && MSX_DAY[id].z)), { id, c }); if (!has) continue;
-    const ok = await p.evaluate(({ id, base, aid0 }) => { const { SUC } = msxSuc, R = JSON.parse(base), m = /^scn\.(\w+)\.uq/.exec(id); let s = { ...R.s, acted: false, aid: m ? m[1] : aid0 }; s = SUC.events.open(s, 'start').state; s.ev.pend = { id, slot: 'start', turn: s.turn }; const o = SUC.events.open(s, 'start'); if (!o.out || !o.out.ev || o.out.ev.id !== id) return false; localStorage.setItem(MSX_KEYS.run, JSON.stringify({ ...R, s: o.state, phase: 'event', out: { ev: o.out.ev, slot: 'start' } })); return true; }, { id, base, aid0: opt('--aid', 'mua') });
+  for (const id of ids) for (const c of A.includes('--q') ? ['q'] : ['q', 'a', 'b', 'c']) {
+    const has = await p.evaluate(({ id, c }) => c === 'q' || typeof MSX_DAY === 'undefined' || !!(MSX_DAY[id][c] || MSX_DAY[id][`${c}.ok`] || (c === 'a' && (MSX_DAY[id].z || MSX_DAY[id].ok))), { id, c }); if (!has) continue;
+    const ok = await p.evaluate(({ id, base, aid0 }) => { const { SUC } = msxSuc, R = JSON.parse(base), m = /^scn\.(\w+)\.uq/.exec(id); let s = { ...R.s, acted: false, aid: m ? m[1] : aid0 }; s = SUC.events.open(s, 'start').state; s.ev.pend = { id, slot: 'start', turn: s.turn, ...(/^ev\.team/.test(id) ? { cheer: 0, cheer2: 1 } : {}) }; const o = SUC.events.open(s, 'start'); if (!o.out || !o.out.ev || o.out.ev.id !== id) return false; localStorage.setItem(MSX_KEYS.run, JSON.stringify({ ...R, s: o.state, phase: 'event', out: { ev: o.out.ev, slot: 'start' } })); return true; }, { id, base, aid0: opt('--aid', 'mua') });
     if (!ok) { console.log('出せない話', id); ng++; break; }
     // モンサクの最初の画面を開き直して、続きから入る
     await press(p, '中断'); await until(() => press(p, 'ホームへ戻る')); await until(() => p.evaluate(() => { const e = document.querySelector('[data-home-monhero-success]'); if (e) e.click(); return !!e; })); await until(() => press(p, '^続きから')); await until(() => p.$('[data-msx-day],.msx-evsc'));
-    if (c !== 'q') { await p.waitForTimeout(250); await p.evaluate((c) => { const o = [...document.querySelectorAll('.v-opt')]; const e = o.length ? o[c === 'b' ? 1 : 0] : document.querySelector('.v-ft .go'); if (e) e.click(); }, c); }
+    if (c !== 'q') { await p.waitForTimeout(250); await p.evaluate((c) => { const o = [...document.querySelectorAll('.v-opt')]; const e = o.length ? o['abc'.indexOf(c)] : document.querySelector('.v-ft .go'); if (e) e.click(); }, c); }
     await p.waitForTimeout(1500); await p.screenshot({ path: `${OUT}/${id}-${c}.jpg`, type: 'jpeg', quality: 86, scale: Number(opt('--dsf', 1)) > 1 ? 'device' : 'css' });
     console.log(id, c, await p.evaluate(() => { const e = document.querySelector('[data-msx-day]'); return e ? e.dataset.msxDayAt : '庭のまま'; }));
   }

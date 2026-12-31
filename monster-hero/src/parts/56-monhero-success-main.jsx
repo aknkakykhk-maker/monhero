@@ -1980,7 +1980,7 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
   return (<>
     {picked && Number.isFinite(picked.hp0) ? <MsxBand s={s} v={v} ev={ev} hpFrom={picked.hp0} stFrom={picked.st0} gainTag={typeof MsxGaugeFx !== 'function'}/> : pp ? <MsxBand s={{ ...s, hp: pp.hp0, stress: pp.st0 }} v={v} ev={ev}/> : <MsxBand s={s} v={v} ev={ev}/>}
     <div className="v-scene msx-evsc">
-      {typeof MsxDayStage === 'function' && !isStory && view && msxDayOf(view.id, null) ? <MsxDayStage run={run} id={view.id} c={picked ? msxDayPick(view.id, picked.scenes) : null}/> : <>{/* 表 MSX_DAY(56-monsuc-daily.jsx)に無い話は、いつもの庭 */}
+      {typeof MsxDayStage === 'function' && !isStory && view && msxDayOf(view.id, null) ? <MsxDayStage run={run} id={view.id} c={picked ? msxDayPick(view.id, picked.scenes) : null} view={view} ico={giftItem ? msxItemIco(giftItem) : null}/> : <>{/* 表 MSX_DAY(56-monsuc-daily.jsx)に無い話は、いつもの庭 */}
         <img className="bg" src={msxSceneBg(s.turn).bg} alt=""/><div className="sh"/>
       <div className="gr" style={{ left: '30%', bottom: 'calc(30% - 5px)' }}/>
       <MsxMonArt run={run} className="mon" style={{ left: '30%', bottom: '30%', height: '17%' }} live/>

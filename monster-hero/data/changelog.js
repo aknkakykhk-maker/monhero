@@ -39,6 +39,12 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2027-01-01 01:03', type:'update', group:'success', status:'new', helpId:'success-dex', image:'images/success/daily/day-news.webp?v=c7d26c23f8a2',
+    title:'ふだんの出来事と助手の日々に、話ごとの場面ができました',
+    items:['星を見る夜は外の星空、記念日はケーキのある食卓、迷子を見つけるのは町の広場というように、話に合う場所で助手とモンスターが動きます。',
+      '選んだ答えで、その後の場面も替わります。「早く寝かせる」なら布団で眠り、「本気で追いかける」ならちょうちょを追って走ります。',
+      '編成のモンスターとの出来事では、相手のモンスターも大きく出ます。',
+      '選択肢の効き目と、出来事の起きやすさは変わりません。'] },
   { date:'2026-12-31 23:54', type:'update', group:'success', status:'new', helpId:'success-body', image:'images/success/season/care-news.webp?v=b0ffb7145987',
     title:'休む・遊ぶ・通院に、それぞれの場面ができました',
     items:['休むと、モンスターが布団をかぶって眠り、朝になって起きてきます。がっつり休めた時は、眠る前に湯あがりの縁側で涼みます。',
