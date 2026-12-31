@@ -35,7 +35,7 @@ const base = () => ({ armOk: true, farmOk: true, storyOk: true, party: { members
     eq([...tiers], [2, 3, 4, 5, 6]);
     for (const [sp, forms] of Object.entries(users)) for (const form of forms) {
       for (const tier of tiers) for (const line of [1, 2]) {
-        const t = tech({ uid: 'ordinary', form, tier, line, rarity: 'L', plus: 0, dup: 0 }, sp);
+        const t = tech({ uid: 'ordinary', form, tier, line, rarity: tier > 4 ? 'R' : 'L' /* 第2章の伝説は装備ランク4まで(r1226-533) */, plus: 0, dup: 0 }, sp);
         assert(t && !t.legend && t.rank >= 1 && t.rank <= 3, [sp, form, tier, line].join(' '));
       }
     }

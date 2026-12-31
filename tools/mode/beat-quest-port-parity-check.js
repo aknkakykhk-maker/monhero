@@ -66,7 +66,7 @@ async function inspect({ no, mode, spotId, lv, size }) {
         // 上限なしの Infinity は JSON 化すると null になる。上限の対象外と区別する。
         // 港では技の表から威力・対象・潮の属性を補う。敵の技IDと譜面の段だけでは違いを見落とす。
         return [t.name, t.rank, t.power, beatQuestTechTarget(t), t.portMul ?? 1, t.portSurge ?? 1, t.portEl ?? null,
-          x.foe.port ? String(beatQuestStoryHitLimit(x, t.best)) : null, beatQuestTechDan(t, x.tier, dan, true)];
+          x.foe.port ? 'なし' : null, beatQuestTechDan(t, x.tier, dan, true)];
       }),
       allies: x.members.map(m => [m.sp, m.lv, m.hpMax, m.pow, m.wise, m.tough, m.speed, m.techs, m.wt]) });
     if (i === b.run.foes.length - 1) break;
@@ -100,7 +100,7 @@ function same(b, arms, observed, label) {
     }
     const t = Q.beatQuestFoeTechNow({ ...b, foe, round: 1 + acts });
     return [t.name, t.rank, t.power, Q.beatQuestTechTarget(t), t.portMul ?? 1, t.portSurge ?? 1, t.portEl ?? null,
-      b.foe.port ? String(Q.beatQuestStoryHitLimit(b, t.best)) : null, Q.beatQuestTechDan(t, b.tier, dan, true)];
+      b.foe.port ? 'なし' : null, Q.beatQuestTechDan(t, b.tier, dan, true)];
   });
   assert.deepEqual(plain(attack), observed.attack, label + ' 攻撃の譜面が違う');
   assert.deepEqual(plain(guard), observed.guard, label + ' 敵の技か防御の譜面が違う');

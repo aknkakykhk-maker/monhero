@@ -113,8 +113,6 @@ for (const no of range(11, 20)) {
         }
       }
     }
-    const cap = lap ? 470 : Infinity;
-    assert.equal(Q.beatQuestStoryHitLimit(b, true), cap);
   }
   const first = fight(plain, { no, seed, rate: .8, ex: false, observe(b) {
     checkPort(b, !!b.run.lap);

@@ -65,7 +65,7 @@ const beatQuestFarmForms = (spot, no, axe = true) => { const k = spot ? BEAT_QUE
 // 落ちる武器1本ぶんのくじ(種類・レア度・装備ランク)。装備ランクとレア度は別々に引く(レア度で装備ランクの下限は付けない・r1226-305)。usable … 隊のだれかが使える種類。10回に7回は、その中から選ぶ(r1223-449)
 const beatQuestFarmArm = ({ kind, spot = '', no = 1, chapter = 1, owned = [], usable = null, axe = true }, rnd = Math.random) => {
   const all = beatQuestFarmForms(spot, no, axe), fit = usable ? all.filter((f) => usable.includes(f)) : all, forms = fit.length && fit.length < all.length && rnd() < BEAT_QUEST_ARM_USABLE_RATE ? fit : all, have = new Set(owned), fresh = forms.filter((f) => !have.has(f)), pool = fresh.length && rnd() < 0.5 ? fresh : forms, form = pool[Math.floor(rnd() * pool.length) % pool.length], rarity = beatQuestFarmPick(beatQuestFarmRarity(kind, no), rnd);
-  return { form, rarity, tier: beatQuestWeaponTierClamp(form, beatQuestWeaponRollTier({ chapter, boss: kind !== 'minion', no, spot }, rnd)), ...beatQuestArmLineRoll(form, rnd) };
+  return { form, rarity, tier: beatQuestWeaponTierClamp(form, Math.min(beatQuestWeaponRollTier({ chapter, boss: kind !== 'minion', no, spot }, rnd), rarity === 'L' && chapter === 2 ? 4 : Infinity)) /* 第2章は、伝説でも技ランク3まで(社長 r1226-533) */, ...beatQuestArmLineRoll(form, rnd) };
 };
 // 1戦ぶんの抽選。owned … 今持っている種類(候補の半分は、まだ持っていない種類から選ぶ)
 const beatQuestFarmRoll = ({ kind, spot = '', no = 1, chapter = 1, owned = [], usable = null, axe = true }, rnd = Math.random) => {
