@@ -2310,7 +2310,7 @@ const beatQuestPortNotice = (st) => {
       const i = beatQuestPortIndex(f);
       return cue(BEAT_QUEST_PORT_FOES[12].skills[i].name, i === 2 ? '全体攻撃・弱体を短縮' : '全体攻撃・全員防御', i === 2);
     }
-    case 13: return warn('軽減' + Math.round(30 * f.hp / f.hpMax) + '%' + (i === 2 ? '・かばう子を狙う' : '・会心で貫通'));
+    case 13: return warn('軽減' + Math.round(30 * f.hp / f.hpMax) + '%' + (i === 2 ? '・かばう味方を狙う' : '・会心で貫通'));
     case 14:
       if (beatQuestPortIndex(f) === 2) return cue('しおりの合図', '次は花びらの嵐・全員防御', true);
       if (beatQuestPortIndex(f) === 1) return cue('次はしおり抜き', '全体攻撃・強化を1種類解除', true);
