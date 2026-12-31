@@ -11,8 +11,8 @@ ok('Lv が上がるほど高い(1〜40)', Array.from({ length: 39 }, (_, i) => f
 ok('同じ武器は、鍛える(+)・レア度・重ね・装備ランクのどれを上げても下がらない(20種)', FORMS.every((form) => { const b = f(5, [{ form }]); return [{ plus: 1 }, { plus: 5 }, { rarity: 'U' }, { rarity: 'L' }, { dup: 1 }, { tier: 2 }].every((x) => f(5, [{ form, ...x }]) >= b) && f(5, [{ form, plus: 5, rarity: 'L' }]) > b; }));
 ok('武器を1本足すと必ず高くなる(弱い武器でも・強い武器を持った後でも)', FORMS.every((form) => [[{}], [{ plus: 10, rarity: 'L' }], [{ plus: 10, rarity: 'L' }, { form: 'axe', plus: 10 }, { form: 'bell' }]].every((rows) => f(8, [...rows, { form }]) > f(8, rows))));
 { // 種類の違う武器へ替えても、画面に出る威力が上がるなら総合力は下がらない(窓口 12/27)。味方だけを助ける技は威力が無いので比べない
-  const hits = FORMS.flatMap((form) => [{}, { plus: 6 }, { rarity: 'L' }, { tier: 3 }, { rarity: 'U' }, { rarity: 'R' }, { tier: 5 }, { tier: 9 }, { tier: 13 }].map((x) => { const m = team(6, [{ form, ...x }])[0], t = Object.values(m.wt)[0]; return { n: `${form}${JSON.stringify(x)}`, p: t.help ? 0 : t.power, f: Q.beatQuestForceOf(m) }; })).filter((x) => x.p > 0).sort((a, b) => a.p - b.p || a.f - b.f), odd = hits.filter((x, i) => i && x.p > hits[i - 1].p && x.f < hits[i - 1].f).map((x) => x.n);
-  ok('威力が上がる持ち替えで、総合力は下がらない(攻める技の全部の組)', hits.length > 60 && !odd.length, odd.slice(0, 4).join()); }
+  const hits = FORMS.flatMap((form) => [{}, { plus: 6 }, { rarity: 'L' }, { tier: 3 }, { rarity: 'U' }, { rarity: 'R' }, { tier: 5 }, { tier: 9 }, { tier: 13 }].map((x) => { const m = team(6, [{ form, ...x }])[0], t = Object.values(m.wt)[0], W = Q.beatQuestArmStatOf({ form, rarity: 'N', tier: 1, plus: 0, ...x }); for (const [k, v] of [['atk', W.atk], ['pow', W.atk], ['wise', W.atk], ['hpMax', W.hp], ['tough', W.def], ['speed', W.spd]]) m[k] -= v; /* 武器の能力(r1226-590)は種類で違うので、外して技の分だけを比べる */ return { n: `${form}${JSON.stringify(x)}`, p: t.help ? 0 : t.power, f: Q.beatQuestForceOf(m) }; })).filter((x) => x.p > 0).sort((a, b) => a.p - b.p || a.f - b.f), odd = hits.filter((x, i) => i && x.p > hits[i - 1].p && x.f < hits[i - 1].f).map((x) => x.n);
+  ok('威力が上がる持ち替えで、総合力の技の分は下がらない(攻める技の全部の組)', hits.length > 60 && !odd.length, odd.slice(0, 4).join()); }
 ok('武器を外すと低くなる・0本でも数字が出る', f(5, []) > 0 && f(5, []) < f(5, [{}]));
 { const m = team(5, [{}])[0], up = (k, r) => Q.beatQuestForceOf({ ...m, [k]: Math.round(m[k] * r) }); ok('ライフ・防御・素早さを上げると高くなる(防具の分)', up('hpMax', 1.1) > Q.beatQuestForceOf(m) && up('tough', 1.2) > Q.beatQuestForceOf(m) && up('speed', 1.5) > Q.beatQuestForceOf(m)); }
 { // 回復の武器の上乗せは、測った強さ(ふつうの武器と替えた時に、隊が何倍強い敵に勝てるか: 鈴は1〜3本とも約1.05倍・笛は1本約1.2倍、2本約1.35倍、3本約1.45倍)に合わせる。測り方は docs/progress/beat-quest-force-hakari-2026-12-26/README.md
@@ -95,13 +95,15 @@ ok('大剣はランク3・譜面は HELL 並みまで・防御ダウン中の役
   ok('物語の防御は、190を超えた分も弱めない', [100, 190, 478, 780].every((tough) => Q.beatQuestAdventureDefense({ tough, pow: 300, wise: 40 }).tough === tough));
   // 物語で実際に山場に着いた時のライフ。第3・4話は2体用の補正も通す。
   const storyLife = [800, 1450, 2000, 3500, 3900, 4600, 5250, 5900, 6500, 8400];
-  for (const [i, expected] of storyLife.entries()) {
-    const no = i + 1, size = no < 3 ? 1 : no < 5 ? 2 : 3;
+  // 武器の能力の分だけ、敵のライフも上がる(r1226-591)。倍率の表も、数で押さえる
+  const up = [1, 1.078, 1.125, 1.137, 1.166, 1.2, 1.22, 1.226, 1.233, 1.24];
+  for (const [i, base] of storyLife.entries()) {
+    const no = i + 1, expected = no === 4 ? 3979 : Math.round(base * up[i]), size = no < 3 ? 1 : no < 5 ? 2 : 3;
     const field = { members: party.members.slice(0, size) };
     let b = Q.beatQuestRunStart({ party: field, boss: Q.beatQuestStoryBossOf(no), equip, tier: 2, seed: 123, progression: true, ch: 1 });
     b = Q.beatQuestStoryFightBegin({ ...b, run: { ...b.run, story: no, ch: 1, firstClear: true } });
     for (let n = 0; n < 2; n++) b = Q.beatQuestRunNext({ ...b, over: 'win' }, field, equip);
-    ok('第' + no + '話の山場に着いた時のライフ', b.foe.kind === 'boss' && b.foe.hpMax === expected && b.foe.hp === expected);
+    ok('第' + no + '話の山場に着いた時のライフ', b.foe.kind === 'boss' && b.foe.hpMax === expected && b.foe.hp === expected, `${b.foe.hpMax}/${expected}`);
   }
   const members = team(12, [{}]), ratio = (ch) => Q.beatQuestDanStory({ members, run: { train: 'spot', trainLv: 12, ch } }).ratio;
   ok('同じLv12でも第1章の修行の補正が第2章に掛からない', ratio(1) < ratio(2) && ratio(2) === Q.beatQuestForceSum(members) / Q.beatQuestForceNeed(12, members.length, Q.beatQuestForceGot(null, 12)));

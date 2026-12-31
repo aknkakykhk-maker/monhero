@@ -11,7 +11,7 @@ const BeatQuestStatusScreen = ({ st, story, first = '', onBack, onGear = null })
   const [key, setKey] = React.useState(first || beatQuestMemberKey(field[0])), [view, setView] = React.useState(''), [see, setSee] = React.useState(false), [tech, setTech] = React.useState(null); // tech … 技セットの窓(null 閉じている / 最初に見せる技の id・'' は1つめ)
   const at = Math.max(0, field.findIndex((x) => beatQuestMemberKey(x) === key)), m = field[at], id = beatQuestMemberKey(m), name = m.name || beatQuestMonName(m.sp);
   const equip = beatQuestEquipOf(st, true), lv = beatQuestLevelOf(m.exp, m.aw), shut = beatQuestStarterLocked(st.starter), armsOn = beatQuestArmsOn(st);
-  const stats = bqgStatsOf(m, beatQuestMemberEquipFx(equip, id, m.sp, lv.lv).fx, armsOn), back = () => setView('');
+  const stats = bqgStatsOf(m, beatQuestMemberEquipFx(equip, id, m.sp, lv.lv).fx, armsOn, equip), back = () => setView('');
   const set = React.useMemo(() => beatQuestArmTechSet(party, equip, at), [st, id]);
   if (view === 'share') return <BeatQuestShareScreen backLabel="ステータスへ" st={st} first={id} wide={wide} onBack={back} />;
   if (view === 'perk') return <BeatQuestPerkScreen backLabel="ステータスへ" st={st} story={story} first={id} wide={wide} onBack={back} />;
