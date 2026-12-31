@@ -11,6 +11,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //   ③ 読み込み直しても残っている(既存の mh_auto_settings_v1 へ足した項目が保存されている)
 //   ④ 既存の項目(AUTO方針・供モン)を巻き込んで消していない
 const { passTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const { chromium } = require('playwright');
 
 const PAGE_URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.html';
@@ -37,6 +38,7 @@ const seed = () => {
 (async () => {
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
   const fatal = [];
   page.on('pageerror', (e) => fatal.push(e.message));
   await page.addInitScript(seed);

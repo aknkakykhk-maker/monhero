@@ -13,6 +13,7 @@
 //   ・演奏の前後で localStorage が1文字も変わらない(自己ベスト・クリア回数・実績・ビートP・ミッション)
 //   ・ランキングへ何も送らない(Supabase への書き込みの通信が0件)
 const { passTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const http=require('http'),path=require('path'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'..','..'),PORT=9067;
 let playwright;try{playwright=require('playwright');}catch{console.log('SKIP: playwright が入っていないので確認できません');process.exit(0);}
@@ -67,6 +68,7 @@ const snapshot=page=>page.evaluate(()=>{const o={};for(let i=0;i<localStorage.le
   const browser=await playwright.chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:['--autoplay-policy=no-user-gesture-required']});
   try{
     const page=await browser.newPage({viewport:{width:844,height:390}});
+    await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
     await page.addInitScript(()=>{const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
       if(localStorage.getItem('mh_intro_done'))return;
       put('mh_breeder_name','あつ');put('mh_breeder_icon','🐣');put('mh_intro_done',true);put('mh_onboarded',true);

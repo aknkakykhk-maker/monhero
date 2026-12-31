@@ -11,6 +11,7 @@
 //   (デバッグの全解放の曲えらびは別の入れ物 rhythmDebugSelectDifficultyId を使い、この保存値へは書かない)
 //   ・関数だけの確かめ: normalizeRhythmLastDifficulty
 const { passTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http=require('http'),path=require('path'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'..','..'),PORT=9068;
@@ -26,6 +27,7 @@ const KEY='mh_rhythm_last_difficulty_v1';
 // stored: undefined なら書かない。文字列はそのまま localStorage へ入れる(壊れた値も試すため JSON にしない)
 const openSelect=async(browser,stored)=>{
   const page=await browser.newPage({viewport:{width:390,height:844}});
+  await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
   await page.addInitScript(([key,stored])=>{
     if(sessionStorage.getItem('__seeded'))return;sessionStorage.setItem('__seeded','1');
     const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
