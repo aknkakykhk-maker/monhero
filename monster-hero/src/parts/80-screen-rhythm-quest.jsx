@@ -977,8 +977,8 @@ const beatQuestTurnResolveBase = (s, battle) => {
 //   受け取れた潜りの終わり(last)を覚えておき、無限回廊の結果の画面が1行出す(BeatQuestKeeperNote)
 const BEAT_QUEST_KEEPER_GOT = new WeakSet();
 const beatQuestEndlessKeeper = (last) => {
-  if (typeof beatQuestMugenOn === 'function' && beatQuestMugenOn()) return Promise.resolve(false); // 番人の石は、ビートクエストの無限回廊で渡す(持っている石はそのまま)
   if (!beatQuestAwakeMatsOn() || !beatQuestEndlessKeeperOk(last)) return Promise.resolve(false);
+  if (typeof beatQuestMugenOn === 'function' && beatQuestMugenOn()) return Promise.resolve(false); // 番人の石は、ビートクエストの無限回廊で渡す(持っている石はそのまま)
   let got = false;
   return BEAT_QUEST_STORE.update((s) => {
     const g = beatQuestAwakeGrant(s.mats, s.weekly, beatQuestWeekKey(), 'keeper'); if (!g) return null;

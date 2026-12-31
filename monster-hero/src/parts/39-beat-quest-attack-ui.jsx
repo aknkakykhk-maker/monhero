@@ -240,7 +240,7 @@ const BeatQuestAttackScreen = ({ st, onBack, onPlay }) => {
   const [last, setLast] = React.useState(() => BEAT_QUEST_ATTACK_LAST.v), [, tick] = React.useState(0), wait = !!last && last.state === 'saving' && !last.shown, close = () => { BEAT_QUEST_ATTACK_LAST.v = null; setLast(null); };
   React.useEffect(() => { if (!wait) return undefined; last.on = () => tick((v) => v + 1); if (last.state !== 'saving') tick((v) => v + 1); return () => { last.on = null; }; }, [wait]);
   if (!last) return <BeatQuestAttackGate st={st} onBack={onBack} onPlay={onPlay} />;
-  if (wait) return <div data-mh-screen data-beat-quest-attack="wait" className="bqat" role="status" aria-label="受け取っています"><ViewCss>{BEAT_QUEST_ATTACK_CSS}</ViewCss></div>;
+  if (wait) return <div data-mh-screen data-beat-quest-attack="wait" className="bqat" role="status" aria-label="受け取っています"><ViewCss>{BEAT_QUEST_ATTACK_CSS}</ViewCss><ScreenHead title="ビートアタック" onBack={close} backLabel="入口へ" compact disabled right={beatQuestTurnButton()} /></div>;
   last.shown = true; const g = last.got;
   const again = () => { const c = last.run.week === beatQuestWeekKey() ? beatQuestAttackConfig(last.run.diff) : null; if (!c) { close(); return; } BEAT_QUEST_ATTACK_LAST.v = null; onPlay(c.song, c.difficulty, c.dungeon); };
   // 経験値と Lv の場面を1回出してから、結果へ(ビートラッシュと同じ部品)。last.team は、もらう前の経験値
