@@ -39,6 +39,9 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2027-01-01 03:15', type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title:'演奏が始まる直前に一時停止しても、止まったままになるように直しました',
+    items:['ビートクエストの戦いで、再開すると、最初のノーツから叩けます。'] },
   { date:'2027-01-01 01:57', type:'fix', group:'success', status:'new', helpId:'success-cup',
     title:'試合が決まった直後に閉じても、結果が残ります',
     items:['モンヒロサクセスの大会で、「勝ち!」「負け…」が出ている間にゲームを閉じると、試合の前に戻っていました。閉じても、その結果の続きから始まります。'] },
