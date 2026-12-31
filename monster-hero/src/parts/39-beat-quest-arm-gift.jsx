@@ -78,7 +78,7 @@ const beatQuestGiftWear = (no) => {
 };
 // 「次の戦いへ」: 流す場面があれば、場面 → 武器を渡す → 次の戦い。武器を書けなくても戦いへ進む
 let beatQuestRunGoBusy = false;
-const beatQuestRunGo = () => {
+const beatQuestRunGo = async () => {
   if (beatQuestRunGoBusy) return; // お話や、武器を装備する窓が済むまで、次の戦いへ進めない
   const x = beatQuestRunScene(BEAT_QUEST_STORE.get()); if (!x) { void beatQuestRunAdvance(); return; }
   // お話の写し(切り替えの演出が閉じるまで持つ)は、武器を装備する窓が出る時は、窓が閉じてから。先に置くと、写しが窓の後ろに残る

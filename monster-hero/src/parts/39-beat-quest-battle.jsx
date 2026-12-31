@@ -3449,8 +3449,8 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
           <PlateButton data-beat-quest-next onClick={beatQuestRunGo}>立ち向かう ▶</PlateButton>
         </>) : b.over && run && !run.ended ? (<>
           <h3 data-beat-quest-over>{b.foe.name} 撃破!</h3>
-          <p className="mhqb-num">{run.dropTaken && beatQuestDropName(run.dropTaken) ? `${beatQuestDropName(run.dropTaken)}を入手・` : ''}経験値 +{run.gained}・次の戦いの前にライフが少し回復</p>
-          <PlateButton data-beat-quest-next onClick={beatQuestRunGo}>次の戦いへ ▶</PlateButton>
+          <p className="mhqb-num">{beatQuestGotLine(run)}経験値 +{run.gained}・次の戦いの前に少し回復</p>
+          <BeatQuestItemRestRow b={b}><PlateButton data-beat-quest-next onClick={beatQuestRunGo}>次の戦いへ ▶</PlateButton></BeatQuestItemRestRow>
         </>) : b.over ? (<>
           <h3 data-beat-quest-over>{b.over === 'win' ? `${b.foe.name} 撃破! ${run && run.train ? '修行完了' : 'クエストクリア'}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${beatQuestRoundsOf(b)}ターン)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`}</h3>
           <p className="mhqb-num">{run && run.dropTaken && beatQuestDropName(run.dropTaken) ? `${beatQuestDropName(run.dropTaken)}を入手・` : ''}{run && run.train ? '' : `ボスへのダメージ ${(st.last ? st.last.dealt : b.dealt).toLocaleString()}${st.last && st.last.newBest ? '(今週の最大を更新)' : ''}・`}経験値 +{st.last ? st.last.exp : 0}{st.last && st.last.soul ? `・覚醒の魂 +1(今週 ${st.last.soul}/${BEAT_QUEST_AWAKE_WEEKLY.soul})` : ''}</p>

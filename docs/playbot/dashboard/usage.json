@@ -1823,6 +1823,35 @@
      "used_tokens": 491966
     }
    }
+  },
+  {
+   "at": "2026-12-31 20:05",
+   "sessions": {
+    "session_0113GBaCCe57vnmvsZ6f3TFr": {
+     "name": "窓口 統括部長モンヒロくん",
+     "dept": "窓口",
+     "cost_usd": 5384.04,
+     "used_tokens": 547333
+    },
+    "session_0113GBaAsdo6iU9DNz8Jg4fn": {
+     "name": "キセカエくん",
+     "dept": "ビート部",
+     "cost_usd": 19.53,
+     "used_tokens": 714285
+    },
+    "session_0113GBaF9AJGRJSBYKHkyez1": {
+     "name": "モンサクくん",
+     "dept": "開発部",
+     "cost_usd": 21.8,
+     "used_tokens": 773625
+    },
+    "session_0113GBaFC1D4eKWgaoi5tau1": {
+     "name": "ミハリ71",
+     "dept": "検査部",
+     "cost_usd": 2.44,
+     "used_tokens": 242729
+    }
+   }
   }
  ],
  "unknown": {

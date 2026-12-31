@@ -1,14 +1,4 @@
 {
  "note": "撮り比べの「意図した違い」の控え。社長が写真で OK した見た目の変更だけを、その PR の間だけ1画面・1サイズずつ書く。main に入ったら消す。書き方は docs/rules/BUILD_CHECKS.md",
- "entries": [
-  {"scene":"monsuc-home","size":"tate","maxRate":36.5,"reason":"ホームの入口4つに絵を付けて並べ直し、横画面でも4つ全部見えるようにした","ok":"r1226-648"},
-  {"scene":"monsuc-home","size":"yoko","maxRate":49.5,"reason":"ホームの入口4つに絵を付けて並べ直し、横画面でも4つ全部見えるようにした","ok":"r1226-648"},
-  {"scene":"monsuc-home","size":"pc","maxRate":15,"reason":"ホームの入口4つに絵を付けて並べ直し、横画面でも4つ全部見えるようにした","ok":"r1226-648"},
-  {"scene":"monsuc-train","size":"tate","maxRate":30.5,"reason":"「持ち物」のボタンを足し、横画面で切れていた倍率・残りターン・総合力を直した","ok":"r1226-648"},
-  {"scene":"monsuc-train","size":"yoko","maxRate":28,"reason":"「持ち物」のボタンを足し、横画面で切れていた倍率・残りターン・総合力を直した","ok":"r1226-648"},
-  {"scene":"monsuc-train","size":"pc","maxRate":13.5,"reason":"「持ち物」のボタンを足し、横画面で切れていた倍率・残りターン・総合力を直した","ok":"r1226-648"},
-  {"scene":"monsuc-main","size":"tate","maxRate":0.6,"reason":"ボタンの絵と位置のわずかな調整。並びと中身は同じ","ok":"r1226-648"},
-  {"scene":"monsuc-main","size":"yoko","maxRate":9,"reason":"ボタンの絵と位置のわずかな調整。並びと中身は同じ","ok":"r1226-648"},
-  {"scene":"monsuc-main","size":"pc","maxRate":0.3,"reason":"ボタンの絵と位置のわずかな調整。並びと中身は同じ","ok":"r1226-648"}
- ]
+ "entries": []
 }
