@@ -34,13 +34,14 @@ MSX_FX_MOVES.golem = (() => {
   const on = (S, q) => S.res !== 'evade' && !(S.fin && S.res === 'hit' && q > 230);
   // 腕の道すじ: [時刻, 場所(null = 立ち絵のまま), 速さ i・o・なし]
   const way = (S, q, K) => { const n = msxTip(S, q), g = (p) => p || n; let i = 0; while (i < K.length - 1 && q >= K[i + 1][0]) i++; const a = K[i], b = K[i + 1]; if (!b || q <= a[0]) return g(a[1]); const u = (q - a[0]) / (b[0] - a[0]); return msxMix2(g(a[1]), g(b[1]), b[2] === 'i' ? Math.pow(u, 2.4) : b[2] === 'o' ? msxO3(u) : msxEz(u)); };
-  const shoulder = (S, q) => S.pt(S.hit + q, (S.limb.o[0] - 0.5) * 2, 1 - S.limb.o[1]);
+  const shoulder = (S, q) => S.pt(S.limbT = S.hit + q, (S.limb.o[0] - 0.5) * 2, 1 - S.limb.o[1]);
   // 腕を from から to までつなぐ。近ければ腕1本、遠ければ前腕の岩が何個もつながる。手は hand の絵(無ければ立ち絵の拳)
   const arm = (c, S, from, to, o = {}) => {
     const L = S.limb; if (!L) return; const a = o.a == null ? 1 : o.a, hz = o.z || 1, h = S.ah, an = Math.atan2(to[1] - from[1], to[0] - from[0]), X = Math.cos(an), Y = Math.sin(an), D = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1, hl = (o.hand ? 0.13 : 0.075) * h * hz, D1 = Math.max(4, D - hl), W = L.wid * h * 0.92, at = (s) => [from[0] + X * s, from[1] + Y * s], w1 = W * msxLp(1, hz, 0.45), r = Math.min(D1, h * 0.26);
     c.bend(L.k, [at(-h * 0.1), at(r)], [W, W * 0.92], [0, D1 <= r ? 0.72 : 0.46], a);
     if (D1 > r) { const n = Math.max(1, Math.round((D1 - r) / (h * 0.25))), l = (D1 - r) / n; for (let i = 0; i < n; i++) { const v = Math.sin(i * 1.9 + 0.6) * h * 0.012 * Math.min(1, n - 1), p = at(r + l * i - h * 0.025), e = at(r + l * (i + 1) + h * 0.015), w = msxLp(W * 0.86, w1, (i + 1) / n) * (i % 2 ? 0.93 : 1); c.bend(L.k, [[p[0] - Y * v, p[1] + X * v], [e[0] - Y * v, e[1] + X * v]], [w, w], [0.46, 0.73], a); } }
     if (o.hand) msxPic(c, o.hand, to[0], to[1], h * (o.hh || 0.34) * hz, a, o.r == null ? an + Math.PI / 2 : o.r, o.fx || 1, o.fy || 1); else c.bend(L.k, [at(D - h * 0.12 * hz), at(D + h * 0.09 * hz)], [w1, w1], [0.72, 1], a);
+    if (L.over && a === 1) msxLimbOver(c, S, S.limbT, 1); // 肩の板を手前に重ねる(ビートクエストの味方の技だけ)
   };
   const reach = (c, S, q, K, o = {}) => { if (o.tr && q > o.tr[0] && q < o.tr[1]) for (let i = 4; i > 0; i--) arm(c, S, shoulder(S, q), way(S, q - i * 13, K), { ...o, a: 0.24, r: o.rr ? o.rr(q - i * 13) : o.r }); const to = way(S, q, K); arm(c, S, shoulder(S, q), to, { ...o, r: o.rr ? o.rr(q) : o.r }); return to; };
   // 立ち絵を分けて描く。leg = 前の脚の角度 / back = 後ろの脚 / noL・noR = その腕のひじから先を出さない
