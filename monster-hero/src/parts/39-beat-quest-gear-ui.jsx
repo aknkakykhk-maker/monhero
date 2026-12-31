@@ -197,9 +197,13 @@ const BQG_WEAPON_ART = Object.freeze({
 //   ボス専用武器(39-beat-quest-unique.jsx)は、専用の絵と名前
 // 絵の番号(1〜14)= 装備ランク。品名(beatQuestArmItemName)もこの番号で引く。レア度は札の枠の色と光で見せる(r1215-010・r1226-295)
 const bqgWeaponArtNo = (w) => beatQuestWeaponTierOf(w);
-const bqgWeaponArt = (w) => { const u = typeof beatQuestUqArt === 'function' && beatQuestUqArt(w), a = w && BQG_WEAPON_ART[w.form]; return u ? u : a && a.length ? a[Math.min(bqgWeaponArtNo(w), a.length) - 1] : ''; };
+const beatQuestArmPlainArt = (w) => { const u = typeof beatQuestUqArt === 'function' && beatQuestUqArt(w), a = w && BQG_WEAPON_ART[w.form]; return u ? u : a && a.length ? a[Math.min(bqgWeaponArtNo(w), a.length) - 1] : ''; };
 // 新しい武器の品名「銀細工の槌」(r1223-409)。絵と同じ番号で引く。指揮棒は、仲間の「タクト」とまぎれないように言い換える
-const beatQuestArmItemName = (w) => { const u = typeof beatQuestUqOf === 'function' && beatQuestUqOf(w), g = typeof beatQuestArmGiftName === 'function' ? beatQuestArmGiftName(w) : '', l = w && BEAT_QUEST_WEAPON_TIERS[w.form]; return u ? u.name : g ? g : l ? (l[Math.min(bqgWeaponArtNo(w), l.length) - 1] || '').replace('タクト', '指揮棒') : beatQuestArmKindName(w || {}); };
+// 染めた武器は、染めた絵(39-beat-quest-arm-dye.jsx)。まだできていない間は元の絵
+const bqgWeaponArt = (w) => (w && w.dye ? BEAT_QUEST_ARM_DYE.url(BEAT_QUEST_ARM_DYE.art(beatQuestArmPlainArt(w), w)) : beatQuestArmPlainArt(w));
+const beatQuestArmBaseName = (w) => { const u = typeof beatQuestUqOf === 'function' && beatQuestUqOf(w), g = typeof beatQuestArmGiftName === 'function' ? beatQuestArmGiftName(w) : '', l = w && BEAT_QUEST_WEAPON_TIERS[w.form]; return u ? u.name : g ? g : l ? (l[Math.min(bqgWeaponArtNo(w), l.length) - 1] || '').replace('タクト', '指揮棒') : beatQuestArmKindName(w || {}); };
+// 画面に出す名前。付けた名前(nick)があればそれ
+const beatQuestArmItemName = (w) => (w && typeof w.nick === 'string' && beatQuestLookName(w.nick)) || beatQuestArmBaseName(w);
 // 武器の絵(札の中)。読めなかったら仮の SVG に戻す
 const BeatQuestWeaponArt = ({ w }) => {
   const src = bqgWeaponArt(w);
@@ -806,7 +810,7 @@ const BQG_BOX = <img className="fbox" src="images/ui/beat-quest-lab/fuse-box.web
 // 数字で比べられる効き目(攻撃・体力・防御)。割合を % の整数で返す
 // 表示の言葉だけを統一。技・装備の固有名や保存済みの刻印IDは変更しない。
 const bqgStatCaption = (text) => typeof text === 'string' ? text.replace(/体力/g, 'ライフ') : text;
-const BQG_NUM_FX = Object.freeze([['atk', '攻撃'], ['hp', 'ライフ'], ['guardUp', '防御'], ['holdUp', '長押し'], ['flickUp', 'フリック'], ['outerUp', '外側レーン'], ['marvUp', 'MARVELOUS'], ['fullUp', 'フルコンボ'], ['greatUp', 'GREAT 救い']]);
+const BQG_NUM_FX = Object.freeze([['atk', '攻撃'], ['hp', 'ライフ'], ['guardUp', '防御'], ['holdUp', '長押し'], ['flickUp', 'フリック'], ['outerUp', '外側レーン'], ['marvUp', 'MARVELOUS'], ['fullUp', 'フルコンボ'], ['greatUp', 'GREAT 救い'], ['gutsStart', '初期ガッツ'], ['gutsCap', '最大ガッツ'], ['gutsRound', '自動ガッツ回復'], ['lifeRound', '自動ライフ回復']]);
 // 固定ステータスは割合の効果とは別に表示する(最大ライフは戦いの数)。
 const BQG_FLAT_FX = Object.freeze([['atkFlat', '攻撃'], ['hpFlat', '最大ライフ'], ['defFlat', '防御'], ['spdFlat', '素早さ']]);
 const bqgFlatVal = (v) => Math.round(Number(v) || 0);
@@ -819,7 +823,7 @@ const BeatQuestFlatForgeRows = ({ now, next = null }) => bqgFlatRows(now, next |
 // 装備の割合(%)の見せ方(社長 12/18「+2.7% のような小数が分かりにくい」→「効果は%のままでいいけど、いくつ増えるかの比較はわかるようにしたいね」)。
 //   数字は強化(+1 ごとに 8%)・★・刻印(書いた値の 1/6)を掛けた後の値なので小数になる。式・保存は変えず、見せ方だけを変える
 //   効果は整数の%に丸め、何に効くかの言葉で出す(長押しの成績 +6% など)。見比べの表だけ、その子の能力がいくつ増えるかを添える(+4%(+12))
-const BQG_FX_AIM = Object.freeze({ atk: '攻撃', hp: 'ライフ', guardUp: '防御', holdUp: '長押しの成績', flickUp: 'フリックの成績', outerUp: '外側レーンの成績', marvUp: 'MARVELOUSのダメージ', fullUp: 'フルコンボのダメージ', greatUp: 'GREATの成績', tapUp: 'タップの成績', hateBias: '狙われやすさ' });
+const BQG_FX_AIM = Object.freeze({ atk: '攻撃', hp: 'ライフ', guardUp: '防御', holdUp: '長押しの成績', flickUp: 'フリックの成績', outerUp: '外側レーンの成績', marvUp: 'MARVELOUSのダメージ', fullUp: 'フルコンボのダメージ', greatUp: 'GREATの成績', tapUp: 'タップの成績', hateBias: 'ヘイト' });
 // 0 でない値は 1% 未満でも 1% と出す(0% と出して「効いていない」と読ませない)
 const bqgPctRound = (v) => { const n = Math.abs(Number(v) || 0) * 100; return n ? Math.max(1, Math.round(n)) : 0; };
 const bqgSign = (v) => (v < 0 ? '−' : '+');
@@ -831,7 +835,7 @@ const bqgFxReal = (m, k, v) => {
   return beatQuestStatsWithFx(s, { [k]: v })[f] - beatQuestStatsWithFx(s, {})[f];
 };
 // 値だけ(+6%)
-const bqgFxVal = (k, v) => (v ? `${bqgSign(v)}${bqgPctRound(v)}%` : '—');
+const bqgFxVal = (k, v) => (v ? `${bqgSign(v)}${bqgPctRound(v)}${k === 'gutsStart' || k === 'gutsCap' ? '' : '%'}` : '—'); // 初期ガッツと最大ガッツは点
 // 見比べの表の値(+4%(+12))。m … その子(攻撃・防御・ライフはいくつ増えるかを添える)
 const bqgFxCmp = (k, v, m) => { const r = v ? bqgFxReal(m, k, v) : null; return bqgFxVal(k, v) + (r ? `(${bqgSign(r)}${Math.abs(r).toLocaleString()})` : ''); };
 // 見比べの表の欄(装備の詳細): +4% の下に小さく(+12)。狭い幅でも切れないよう2行にする
@@ -878,10 +882,12 @@ const bqgSetsOn5 = (mine5, byUid) => {
   return BEAT_QUEST_SETS.filter((x) => got[x.id]).map((x) => ({ id: x.id, name: x.name, n: got[x.id].size, max: x.bases.length }));
 };
 // その子の強さ(装備こみ)
-const bqgStatsOf = (m, fx, armed = false) => {
+// equip … 装備一式(武器の能力も足す)
+const bqgStatsOf = (m, fx, armed = false, equip = null) => {
   const s = beatQuestStatsWithFx(beatQuestMemberStats(m), fx || {});
   const up = armed ? beatQuestArmLvUp(s.lv) : 1; // 新しい武器の時は、戦いと同じ伸びで見せる
-  return { lv: s.lv, atk: Math.round(s.atk * up), def: s.def, hp: Math.round(s.hp * up), speed: s.spd };
+  const W = beatQuestArmStatSum(armed && equip && equip.arms ? beatQuestArmsOf(equip.armWield, equip.arms, beatQuestMemberKey(m), equip.armSlots || 1) : []);
+  return { lv: s.lv, atk: Math.round(s.atk * up) + W.atk, def: s.def + W.def, hp: Math.round(s.hp * up) + W.hp, speed: s.spd + W.spd };
 };
 // 図鑑に並べる土台(第1章の40個)。まだ中身の無い土台は名前と部位だけ先に持つ(中身が入ったら BEAT_QUEST_GEAR_BASES の名前が勝つ)
 const BQG_CODEX_EXTRA = Object.freeze({
@@ -1118,7 +1124,7 @@ const BeatQuestGearDetail = ({ st, it, m, gc = null, gcByUid = null, onClose, on
           </div>
         ) : null}
         {hateRows ? <div className="tbl" data-beat-quest-hate-effect>
-          <div><span>狙われやすさ</span><span>今の物</span><span>この装備</span></div>
+          <div><span>ヘイト</span><span>今の物</span><span>この装備</span></div>
           <div><span>単体技の狙い</span><span className="num">{bqgFxVal('hateBias', fxC.hateBias)}</span><span className="num">{bqgFxVal('hateBias', fxB.hateBias)}</span></div>
         </div> : null}
         <div className="insc" data-beat-quest-gear-insc>
@@ -1555,7 +1561,7 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null, trim 
   // サブの枠はレベルで開く(r1215-013)。付けている物は全部見せ(subsAll)、開いていない枠の物は「Lv.○で開く」で効かない(保存は消さない)
   const subOpen = beatQuestSubSlots(lvM);
   const subsAll = beatQuestSubOf(st.wsub, st.weapons, key, m.sp).filter((x) => !eq.wpn || x.w.uid !== eq.wpn.uid);
-  const fx = eq.fx, stats = bqgStatsOf(m, fx, armsOn);
+  const fx = eq.fx, stats = bqgStatsOf(m, fx, armsOn, baseGear);
   const seen = new Set(st.ui.seen);
   const wearRows = storyLayout?.ok ? Object.fromEntries(Object.entries(storyLayout.record.members).map(([k, r]) => [k, [r.armor, ...r.acc]])) : loQ; // だれが付けているか(物語・修行は、その付け方で見る)
   const ownerSp = (uid) => { const k = Object.keys(wearRows).find((x) => Object.values(wearRows[x]).includes(uid)); const mm = k ? party.members.find((x) => beatQuestMemberKey(x) === k) : null; return mm ? mm.sp : ''; };
@@ -1736,7 +1742,7 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null, trim 
     ? beatQuestStoryEquipChange(storyLayout, gc, key, advKey, candidate) : null;
   const confirmedChange = change?.reason === 'move'
     ? beatQuestStoryEquipChange(storyLayout, gc, key, advKey, candidate, true) : change;
-  const newStats = confirmedChange?.ok ? bqgStatsOf(m, beatQuestMemberEquipFx({ ...baseGear, storyEquip: confirmedChange.record }, key, m.sp, lvM).fx, armsOn) : null;
+  const newStats = confirmedChange?.ok ? bqgStatsOf(m, beatQuestMemberEquipFx({ ...baseGear, storyEquip: confirmedChange.record }, key, m.sp, lvM).fx, armsOn, baseGear) : null;
   const advName = (it) => it ? it.from === 'quest' ? beatQuestItemName(it) : (beatGearBaseOf(it)?.name || '装備') : 'なし';
   const advFullName = (it) => it ? advName(it) + (it.plus ? ' +' + it.plus : '') : 'なし';
   const advWearers = new Map();
@@ -1748,7 +1754,7 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null, trim 
     if (!it) return 'なし';
     const base = beatGearBaseOf(it), effects = armsOn && beatQuestGcOn() && beatQuestGcKind(it) ? beatQuestGcShowFx(it, st.farm) : beatGearBattleFx(it);
     // 強化・刻印を反映した数字を正とする。条件や引き換えの文は省略しない。
-    const fields = [...BQG_NUM_FX, ['tapUp', 'タップ'], ['hateBias', '狙われやすさ']];
+    const fields = [...BQG_NUM_FX, ['tapUp', 'タップ'], ['hateBias', 'ヘイト']];
     const pct = fields.filter(([code]) => effects[code]).map(([code, title]) => bqgFxText(code, effects[code], title));
     const special = beatGearPassiveOf(it);
     const text = effects.healUp ? [`鈴と笛の回復 +${bqgPct(effects.healUp)}%`] : special ? bqgStatCaption(special.text).replace(/[-－](?=\d)/g, '−').split('・').filter((line) => {

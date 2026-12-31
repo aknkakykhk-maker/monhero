@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 節目の能力47種・ボス専用武器10本・武器の刻印8種(39-beat-quest-talent.jsx・台帳 r1223-399〜402)を、本体の計算そのもので確かめる。
+// 節目の能力47種・ボス専用武器10本・武器の刻印(39-beat-quest-talent.jsx・台帳 r1223-399〜402)を、本体の計算そのもので確かめる。
 //   node tools/mode/beat-quest-talent-check.js
 // 見張る事: 表が社長に見せた設計(talents.js・uniques.js)と同じ / 渡していない戦いは今までと1文字も変わらない / どの能力・武器・刻印も本当に効く /
 //   合わせた上限 / 保存(perks)は、読めない物・知らない物を消さない・かけらと同じ1回で書く
@@ -72,7 +72,7 @@ const lift = (set) => { set.party.members.forEach((m) => { m.exp = 1e6; }); set.
   const dead3 = Object.entries(UQ).filter(([id, u]) => !differs(lift(equipOf(10, TEAM, swapTo(u.form))), lift(equipOf(10, TEAM, swapTo(u.form), {}, { a0: { uniq: id } })))).map(([id]) => id);
   ok('ボス専用武器10本は、どれも戦いが変わる', !dead3.length, dead3.join());
   const dead4 = Object.entries(I).filter(([id, d]) => !differs(equipOf(10, TEAM, FORMS), equipOf(10, TEAM, FORMS, {}, Object.fromEntries(FORMS.map((_, i) => [`a${i}`, { rarity: d.only || 'R', insc: [{ id, v: d.hi }] }]))))).map(([id]) => id);
-  ok('刻印8種は、どれも戦いが変わる', !dead4.length, dead4.join());
+  ok('刻印は、どれも戦いが変わる', !dead4.length, dead4.join());
 }
 
 // 4. 数の確かめ(1つの場面を作って、倍率だけを見る)

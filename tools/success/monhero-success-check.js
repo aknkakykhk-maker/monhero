@@ -649,12 +649,13 @@ ok(near(SUC.failRateOf({ ...base, yosu: { sabori: { visits: 0 } } }) - fFull, 0.
     const w1 = SUC.settle(JSON.parse(JSON.stringify(s0)), [true]).state; ok(w1.pts === 7 + 120, `ファイナル ${round + 1}戦目に勝った能力ポイントが +120 でない: +${w1.pts - 7}`);
     const l1 = SUC.settle(JSON.parse(JSON.stringify(s0)), [false]).state; ok(l1.pts === 7, `ファイナル ${round + 1}戦目に負けても能力ポイントが増える: +${l1.pts - 7}`);
     ok(!l1.mealReady && !SUC.finalMealReady(l1), 'ファイナルの敗退でごはんが出る');
-    ok(w1.mealReady === (round === 2), 'ファイナルは優勝時だけごはんが出る');
+    ok(w1.mealReady === true && w1.mealOpts.length === 3, 'ファイナルに勝ったのに、ごはんが出ない');
     if (round === 2) {
       const back = SUC.restore(JSON.parse(JSON.stringify(w1)));
-      ok(SUC.finalMealReady(back) && JSON.stringify(SUC.mealOpts(back)) === JSON.stringify(w1.mealOpts), '優勝後の中断でごはんが変わった');
-      ok(w1.mealOpts.length === 3 && w1.mealOpts.every(k => !SUC.MEALS[k].gives), '決勝後に使う機会がない持ち物が並ぶ');
-      const pick = w1.mealOpts[0]; const fed = SUC.meal(back, pick);
+      ok(SUC.finalMealReady(back) && JSON.stringify(SUC.mealOpts(back)) === JSON.stringify(SUC.mealOpts(w1)) && JSON.stringify(back.mealOpts) === JSON.stringify(w1.mealOpts), '優勝後の中断でごはんが変わった');
+      for (let i = 0; i < 60; i++) { const o = SUC.mealOpts({ ...w1, id: `fin-meal-${i}`, mealOpts: null }); ok(o.length === 3 && new Set(o).size === 3 && o.every(k => !SUC.MEALS[k].gives), `決勝後のごはん ${i}: ${o}`); }
+      ok(SUC.mealOpts(w1).length === 3 && SUC.mealOpts(w1).every(k => !SUC.MEALS[k].gives), '決勝後に使う機会がない持ち物が並ぶ');
+      const pick = SUC.mealOpts(w1)[0]; const fed = SUC.meal(back, pick);
       ok(fed.out.ok && fed.state.over === 'done' && !fed.state.ending.seen && !SUC.meal(fed.state, pick).out.ok, '決勝のごはんはエンディング前の1回だけ');
       ok(!SUC.meal(SUC.endingSeen(back).state, pick).out.ok, 'エンディングを見た後もごはんを受け取れる');
     }
@@ -821,5 +822,10 @@ if (SUC.ITEMS.awakeFruit && SUC.ITEMS.superAwakeFruit) {
 }
 function num0(v) { return Number.isFinite(Number(v)) ? Number(v) : 0; }
 
+{ // ファイナルの1・2戦目に勝った時: 試合のあとの掛け合いを先に出してから、ごはんを出す(準決勝の勝ちで、掛け合いもごはんも出ずに消えた・2026-12-31)
+  const main = fs.readFileSync(path.join(ROOT, 'monster-hero', 'src', 'parts', '56-monhero-success-main.jsx'), 'utf8');
+  const arc = main.indexOf("if (run.arcAfter && !run.showPend && ['turn', 'main'].includes(phase)"), meal = main.indexOf('if (mealDue || mealResult) return <MsxVictoryMeal');
+  ok(arc > 0 && meal > arc, 'ファイナルの途中の勝ち: 掛け合いを出してから、ごはんの画面へ進む');
+}
 if (errors.length) { console.error(`NG monhero-success-check: ${errors.length}件`); errors.forEach(e => console.error('  - ' + e)); process.exit(1); }
 console.log('OK monhero-success-check: 46ターン・決まった乱数・結果4種・休む/遊ぶ/通院・忠誠・編成とタッグ・イッサ博士・大会の流れ・修行と技・トレーニングLv・再戦とスキップ・持ちこみ・月の大会とライバル・見通しと保存から戻す・シナリオの大会とお話・助手の連続イベント・評価の番号とひらめきのアシスト・合体');

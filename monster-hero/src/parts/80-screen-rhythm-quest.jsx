@@ -567,6 +567,7 @@ const useBeatQuestStore = (verifyEntry = false, fromPlay = false) => {
   const [s, setS] = React.useState(BEAT_QUEST_STORE.get);
   const [entryChecked, setEntryChecked] = React.useState(() => fromPlay && beatQuestReturnTake());
   const readNow = React.useRef(entryChecked); // 画面を替える直前に読み終えている
+  const [, dyed] = React.useState(0); React.useEffect(() => BEAT_QUEST_ARM_DYE.subscribe(() => dyed((n) => n + 1)), []); // 染めた武器の絵ができたら描き直す
   React.useEffect(() => {
     let alive = true;
     const off = BEAT_QUEST_STORE.subscribe(setS);
@@ -4586,7 +4587,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
           <div data-beat-quest-result className="mhbq-res">
             <div className={`band${last.won ? '' : ' lose'}`}>{last.won ? `${lastBoss.name} 撃破!` : `${lastBoss.name} に逃げられた`}</div>
             <div className="cells">
-              <div><small>与えたダメージ</small><b>{last.dealt.toLocaleString()}</b></div>
+              <div><small>与ダメージ</small><b>{last.dealt.toLocaleString()}</b></div>
               <div><small>防いだ</small><b>{last.guarded}</b></div>
               <div><small>必殺</small><b>{last.skills}</b></div>
             </div>

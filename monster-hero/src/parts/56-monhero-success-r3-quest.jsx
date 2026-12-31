@@ -249,7 +249,7 @@ function MsxR3Shugyo({ onBag, run, setRun, v, ev, onBack, onPause, questReturn =
         ? <div data-ki={msxKiOf(MSX_STAT_ICON[pair[0]])}><small>第{i + 1}段</small>{MSX_STAT_NAME[pair[0]]}{pair[1] ? <> &amp; {msxKe(MSX_STAT_ICON[pair[1]])}{MSX_STAT_NAME[pair[1]]}</> : null}</div>
         : <><div><small>第{i + 1}段</small>{pair.map((k) => `${MSX_STAT_ICON[k]} ${MSX_STAT_NAME[k]}`).join(' & ')}</div><i>▶</i></>}</React.Fragment>)}<div className="last" data-ki={msxKiOf('✨')}><small>さいごに</small>{msxKiOf('✨') ? null : '✨ '}技を覚える</div></div>}
       {pvRows.length ? <div className="q-pv" data-msx-r3-qpv>
-        <button type="button" className="q-pv-h q-tgl" onClick={() => setPvOpen(!pvOpen)} aria-expanded={pvOpen}>上がる見込み{isSuper ? msxKe('（🔥超修行・2回分）') : ''}{pvOpen ? null : <span className="q-pv-sum">{pvTop.map(({ k, exp }) => `${MSX_STAT_NAME[k]} +${exp}`).join('・')}{pvRows.length > 2 ? ` ほか${pvRows.length - 2}つ` : ''}</span>}<span className="q-tgl-t">{pvOpen ? '閉じる ▴' : '開く ▾'}</span></button>
+        <button type="button" className="q-pv-h q-tgl" onClick={() => setPvOpen(!pvOpen)} aria-expanded={pvOpen}>{isSuper ? '2回分の見込み' : '上がる見込み'}{pvOpen ? null : <span className="q-pv-sum">{pvTop.map(({ k, exp }) => `${MSX_STAT_NAME[k]} +${exp}`).join('・')}{pvRows.length > 2 ? ` ほか${pvRows.length - 2}つ` : ''}</span>}<span className="q-tgl-t">{pvOpen ? '閉じる ▴' : '開く ▾'}</span></button>
         {pvOpen ? <><div className="q-pv-grid">{pvRows.map(({ k, p, exp }) => (<div className="q-pv-c" key={k}>
           <div className="q-pv-r1"><span className="q-pv-k">{msxKe(MSX_STAT_ICON[k])} {MSX_STAT_NAME[k]}</span><b className="q-pv-t">+{exp}</b></div>
           <div className="q-pv-r2">

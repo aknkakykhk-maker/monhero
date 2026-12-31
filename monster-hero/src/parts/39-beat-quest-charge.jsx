@@ -8,8 +8,8 @@ const beatQuestChargeOf = (prev, b, key) => {
   if (!b || !b.log.length || !prev || BEAT_QUEST_CHARGE_SEEN.key === key || prev.log.length >= b.log.length || (prev.run && b.run && prev.run.step !== b.run.step) || (b.run && b.run.lap) || beatQuestFxLen() === 'none') return null;
   const last = b.log[b.log.length - 1], idle = last.k === 'foe' && b.log.length > 1 && b.log[b.log.length - 2].k === 'idle' && b.log.length - prev.log.length === 2, num = (v, d) => (Number.isFinite(v) ? v : d);
   if (last.k !== 'rest' && !idle) return null;
-  const G = BEAT_QUEST_GUTS_MAX, gain = idle ? num(b.log[b.log.length - 2].g, 0) : 0;
-  const who = prev.members.map((m, i) => ({ i, g0: num(m.guts, G), g1: idle ? Math.min(G, num(m.guts, G) + gain) : Math.min(G, num(m.guts, G) + num(last.v, 0)), h0: m.hp, h1: idle && Array.isArray(last.h0) ? num(last.h0[i], m.hp) : m.hp })).filter((x) => (idle ? prev.members[x.i].hp > 0 && (x.g1 > x.g0 || x.h1 > x.h0) : x.i === last.i && (x.g1 !== x.g0 || x.h1 !== x.h0)));
+  const gain = idle ? num(b.log[b.log.length - 2].g, 0) : 0;
+  const who = prev.members.map((m, i) => [m, i, beatQuestGutsMaxOf(m)]).map(([m, i, G]) => ({ i, g0: num(m.guts, G), g1: idle ? Math.min(G, num(m.guts, G) + gain) : Math.min(G, num(m.guts, G) + num(last.v, 0)), h0: m.hp, h1: idle && Array.isArray(last.h0) ? num(last.h0[i], m.hp) : m.hp })).filter((x) => (idle ? prev.members[x.i].hp > 0 && (x.g1 > x.g0 || x.h1 > x.h0) : x.i === last.i && (x.g1 !== x.g0 || x.h1 !== x.h0)));
   if (!who.length) return null;
   return { key, kind: idle ? 'idle' : 'rest', who, view: { ...prev, members: prev.members.map((m, i) => { const w = who.find((x) => x.i === i); return w ? { ...m, guts: w.g1, hp: w.h1 } : m; }) } };
 };
@@ -25,7 +25,7 @@ const BeatQuestCharge = ({ charge, onDone }) => {
     charge.who.forEach((w) => {
       const m = mems[w.i], f = figs[w.i], img = f && f.querySelector('img,canvas');
       // 帯と数字: 集まり切った瞬間に、ぐんと伸びる
-      const bar = m && m.querySelector('.gt .bqv-bar'), fill = bar && bar.querySelector('i'), num = m && m.querySelector('.gt b'), G = BEAT_QUEST_GUTS_MAX, grow = Math.min(260, T.end - T.hit - 60);
+      const bar = m && m.querySelector('.gt .bqv-bar'), fill = bar && bar.querySelector('i'), num = m && m.querySelector('.gt b'), G = beatQuestGutsMaxOf(charge.view.members[w.i]), grow = Math.min(260, T.end - T.hit - 60);
       go(fill, [{ width: pct(w.g0, G), offset: 0 }, { width: pct(w.g0, G), offset: T.hit / (T.hit + grow) }, { width: pct(w.g1, G), offset: 1, easing: 'cubic-bezier(.2,1.4,.4,1)' }], { duration: T.hit + grow });
       if (num) { held.push([num, w.g1]); num.textContent = String(w.g0); for (let k = 1; k <= 6; k++) at(T.hit + grow * k / 6, () => { num.textContent = String(Math.round(w.g0 + (w.g1 - w.g0) * k / 6)); }); }
       go(bar, [{ boxShadow: '0 0 0 0 #ffe9a000' }, { boxShadow: '0 0 0 3px #ffe9a0', offset: 0.25 }, { boxShadow: '0 0 0 0 #ffe9a000' }], { duration: T.end - T.hit, delay: T.hit });

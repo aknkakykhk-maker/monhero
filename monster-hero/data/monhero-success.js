@@ -1918,15 +1918,18 @@
     const finalMealReady = (s) => Boolean(s && s.mealReady && s.turn === TOTAL_TURNS + 1 && s.over === 'done' && s.ending && !s.ending.seen &&
       ['good', 'super'].includes(s.ending.kind) && s.wonNow && s.wonNow.includes('summit' + SUMMIT.length));
     const mealDraw = (s) => {
-      // 決勝のあとは持ち物を使えるターンがない。保存済みの3品は mealOpts 側でそのまま返す。
-      const final = s.battle ? s.battle.kind === 'summit' && s.battle.round === SUMMIT.length - 1 : finalMealReady(s);
-      const all = Object.keys(MEALS).filter(k => !final || !MEALS[k].gives);
-      const rng = rngOf(s.id, 'meal3', num(s.log && s.log.wins)); const out = []; // 勝った回数で引く(大会のあとにターンが進んでも同じ3つ)
+      const all = Object.keys(MEALS); const rng = rngOf(s.id, 'meal3', num(s.log && s.log.wins)); const out = []; // 勝った回数で引く(大会のあとにターンが進んでも同じ3つ)
       while (out.length < Math.min(MEAL_PICK, all.length)) { const k = all[Math.floor(rng() * all.length)]; if (!out.includes(k)) out.push(k); }
       return out;
     };
     const mealOptsOk = (x) => Array.isArray(x) && x.length === Math.min(MEAL_PICK, Object.keys(MEALS).length) && new Set(x).size === x.length && x.every(k => Object.prototype.hasOwnProperty.call(MEALS, k));
-    const mealOpts = (s) => (!s || !s.mealReady ? [] : mealOptsOk(s.mealOpts) ? s.mealOpts.slice() : mealDraw(s));
+    const mealOpts = (s) => {
+      if (!s || !s.mealReady) return [];
+      const got = mealOptsOk(s.mealOpts) ? s.mealOpts.slice() : mealDraw(s);
+      if (!finalMealReady(s)) return got;
+      // 決勝のあとは持ち物を使えるターンがない。持ち物をもらう品だけ、並びの次の品へ替えて見せる(保存した3品は変えない・何度開いても同じ)
+      const all = Object.keys(MEALS); return got.reduce((out, k) => { let i = all.indexOf(k); while (MEALS[all[i]].gives || out.includes(all[i]) || (all[i] !== k && got.includes(all[i]))) i = (i + 1) % all.length; out.push(all[i]); return out; }, []);
+    };
     // 大会のあとのごほうびのごはん(1回だけ・ただ)。並んだ3つ(mealOpts)の中からだけ選べる
     const meal = (s0, key) => {
       const s = clone(s0); const m = Object.prototype.hasOwnProperty.call(MEALS, key) && mealOpts(s0).includes(key) ? MEALS[key] : null;
@@ -2766,9 +2769,8 @@
           out.tickets = num(out.tickets) + got + luck;
         } else out.rankKeep = { step: from, name: rankNameOf(from) };
       }
-      // ファイナルは3戦で1大会。途中の勝ち抜けにはごはんを付けない。
-      s.mealReady = won && (b.kind !== 'summit' || b.round === SUMMIT.length - 1);
-      s.mealOpts = s.mealReady ? mealDraw(s) : null; // 2026-11-14 社長: 並ぶのは9種から3つ(くじ・保存して引き直しにならない)
+      s.mealReady = won; // 2026-11-13 社長: 大会に勝ったときだけごはんを選べる(負けたらなし)。ヒーローズファイナルの1・2戦目の勝ちも同じ
+      s.mealOpts = won ? mealDraw(s) : null; // 2026-11-14 社長: 並ぶのは9種から3つ(くじ・保存して引き直しにならない)
       gainMastery(s, use); // 熟練: 出場で全部の技 +2・使った技は1回 +2(1試合で +6 まで)
       s.battle = null;
       if (b.kind === 'debut') {

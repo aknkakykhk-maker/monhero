@@ -681,6 +681,10 @@
       "role": "ビートクエストの武器の刻印の画面 BeatQuestAiScreen と、保存の窓口へ渡す所 beatQuestAiMoveGo(r1223-359・401)。計算は 39-beat-quest-arm-insc.jsx・見た目の決めは 39-beat-quest-gear-craft-ui.jsx の BQGC_CSS"
     },
     {
+      "file": "39-beat-quest-arm-dye.jsx",
+      "role": "ビートクエストの武器に名前を付ける・武器を染める(r1226-619・620)。色の替え方 beatQuestArmRecolor・染めた絵の控え BEAT_QUEST_ARM_DYE・画面 BeatQuestArmLook。絵の出口は 39-beat-quest-gear-ui.jsx の bqgWeaponArt"
+    },
+    {
       "file": "39-beat-quest-predict-ui.jsx",
       "role": "ビートクエストのダメージ予測の札 BeatQuestDamageTag と、押すと開く詳しい窓 BeatQuestDamageSheet。いつもの成績の覚え書き mh_beat_quest_open_tech_rate_v1 の読み書き(r1226-342)。計算は 39-beat-quest-battle.jsx の beatQuestPredictAlly"
     },
@@ -1334,6 +1338,10 @@
     {
       "file": "56-quick-guide.jsx",
       "role": "クイック・AUTO設定・裏周回の一度きりの案内(QuickGuideOverlay・quickGuidePick)と誘導の回数。保存は mh_quick_guide_seen_v1・mh_quick_nudge_v1・mh_card_auto_intro_seen_v1 の新しいキーだけ"
+    },
+    {
+      "file": "56-monhero-success-art3d.jsx",
+      "role": "モンヒロサクセスの立体の絵(大会ごとのトロフィー・ごはん・果実・賞品)の置き場所の表と、トロフィーを出す部品 MsxCupArt。絵は tools/success/cup-trophies/render.js で作る。保存は触らない"
     },
     {
       "file": "56-monhero-success-fx.jsx",

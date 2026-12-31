@@ -34,7 +34,7 @@ const beatQuestLvupRows = (st, pairs) => {
   try {
     const list = pairs.map(([a, m]) => ({ a, m, lv0: beatQuestLevelOf(a.exp, a.aw).lv, lv1: beatQuestLevelOf(m.exp, m.aw).lv })), up = list.filter((x) => x.lv1 > x.lv0); if (!up.length) return [];
     const armed = beatQuestArmsOn(st), equip = beatQuestEquipOf(st, true), force = (k) => { if (!armed) return []; const r = beatQuestForceRows({ ...st, starter: null }, equip, list.map((x) => x[k])); return list.map((x) => (r.find((y) => y.key === beatQuestMemberKey(x.m)) || {}).v); }, f0 = force('a'), f1 = force('m');
-    const stat = (x) => { const s = bqgStatsOf(x, beatQuestMemberEquipFx(equip, beatQuestMemberKey(x), x.sp, beatQuestMemberStats(x).lv).fx, armed); return [s.hp, s.atk, s.def]; };
+    const stat = (x) => { const s = bqgStatsOf(x, beatQuestMemberEquipFx(equip, beatQuestMemberKey(x), x.sp, beatQuestMemberStats(x).lv).fx, armed, equip); return [s.hp, s.atk, s.def]; };
     return up.map((x) => { const i = list.indexOf(x), s0 = stat(x.a), s1 = stat(x.m); return { m: x.m, key: beatQuestMemberKey(x.m), lv0: x.lv0, lv1: x.lv1, st: ['ライフ', '攻撃', '防御'].map((n, k) => [n, s0[k], s1[k]]), force: Number.isFinite(f0[i]) && Number.isFinite(f1[i]) ? [f0[i], f1[i]] : null }; });
   } catch (_) { return []; /* 数えられない時は場面を出さず、結果へ進む */ }
 };

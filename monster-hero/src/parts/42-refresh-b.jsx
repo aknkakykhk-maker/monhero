@@ -67,7 +67,7 @@ const RfbStoryPhoto = ({ event, max = 3 }) => {
   const view = useMemo(() => {
     const steps = event && Array.isArray(event.script) ? event.script : [], names = [...new Set(steps.map((x) => x && x.who).filter(Boolean))];
     const small = steps.map((x) => x && x.bg).filter(Boolean).flatMap((bg) => ['jpg', 'webp'].map((x) => `images/story-bg/${bg}.${x}`)).map((a) => [a, mhSmallArt(a)]).find(([a, b]) => a !== b);
-    return { bg: small ? small[1] : '', cast: names.map(assistantById).filter(Boolean).slice(0, max) };
+    return { bg: event && typeof event.photo === 'string' ? event.photo : small ? small[1] : '', cast: names.map(assistantById).filter(Boolean).slice(0, max) };
   }, [event, max]);
   return <span className={`rfb-photo${event ? '' : ' none'}`} aria-hidden="true">{event ? <>{view.bg && <img className="bg" src={view.bg} alt="" loading="lazy" decoding="async" draggable={false}/>}<span>{view.cast.map((w) => <RfbFace key={w.id} who={w} size={30}/>)}</span></> : <GameMark id="lock" size={24}/>}</span>;
 };

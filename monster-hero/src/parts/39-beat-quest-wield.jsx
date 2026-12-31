@@ -152,11 +152,11 @@ const BEAT_QUEST_WIELD = {
   // この隊員の武器を見せるか。武器の絵を出す所は、必ず of(下)か、これを通す
   shown(m) { const v = beatQuestWieldSee(); return v.all && !v.off.includes(beatQuestMemberKey(m)); },
   // 戦いの始まりに、隊員へ持ち物を覚えさせる: m.wield = { hold: 1本目の技の id, by: { 技の id: [種類, 絵] } }。印が切の間は付けない
-  begin(m, arms) { if (!beatQuestWieldOn() || !(Object.hasOwn(BEAT_QUEST_WIELD_KIDS, m.sp) || BEAT_QUEST_GRIP.has(m.sp)) || !arms.length) return; m.wield = { hold: `wa:${arms[0].uid}`, by: Object.fromEntries(arms.map((w) => [`wa:${w.uid}`, [w.form, bqgWeaponArt(w)]])) }; },
+  begin(m, arms) { if (!beatQuestWieldOn() || !(Object.hasOwn(BEAT_QUEST_WIELD_KIDS, m.sp) || BEAT_QUEST_GRIP.has(m.sp)) || !arms.length) return; m.wield = { hold: `wa:${arms[0].uid}`, by: Object.fromEntries(arms.map((w) => [`wa:${w.uid}`, [w.form, w.dye ? BEAT_QUEST_ARM_DYE.art(beatQuestArmPlainArt(w), w) : bqgWeaponArt(w)]])) }; },
   // 装備の画面と入口: 体験版の3体に、いま付けている武器を持たせる(社長 r1223-676)。戦いと同じ焼いた絵を使う。武器なし・ほかの子は、そのままの m
   dress(m, equip) { if (!beatQuestWieldOn() || !m || !equip || !equip.arms || !BEAT_QUEST_GRIP.has(m.sp)) return m; const x = { ...m }; this.begin(x, beatQuestArmsOf(equip.armWield, equip.arms, beatQuestMemberKey(m), equip.armSlots || 1)); return x.wield ? x : m; },
   // いま持つ1本。ふだんは1本目、武器の技を出す時はその技の武器。見せない時は null(技は、武器を持っていない時の動きになる)
-  of(m, tech = '') { if (m && !this.shown(m)) return null; const x = m && m.wield, v = x && (x.by[String(tech).replace(/:2$/, '')] || x.by[x.hold]); return v && beatQuestWieldCan(m.sp, v[0]) ? { sp: m.sp, form: v[0], art: v[1], key: v[1].replace(/^.*\/|\.webp$/g, '') } : null; },
+  of(m, tech = '') { if (m && !this.shown(m)) return null; const x = m && m.wield, v = x && (x.by[String(tech).replace(/:2$/, '')] || x.by[x.hold]); return v && beatQuestWieldCan(m.sp, v[0]) ? { sp: m.sp, form: v[0], art: v[1], key: v[1].replace(/^.*\/|\.webp(?=$|#)/g, '') } : null; },
   // 選んでいる技の武器に持ち替えた隊員(社長 r1226-395)。自分の技・「ガッツをためる」はメイン武器。m そのものは変えない(戦いの計算・保存には触らない)
   hand(m, id) { const x = m && m.wield; id = String(id).replace(/:2$/, ''); return x && id !== x.hold && Object.hasOwn(x.by, id) ? { ...m, wield: { ...x, hold: id } } : m; },
   // 隊員みんなの、いま手に持つ物。at = { i, id } は選んでいる子と技。ほかの子は、最後に出した技の武器のまま(番が替わるたびに持ち替わって見えない)
@@ -170,7 +170,7 @@ const BEAT_QUEST_WIELD = {
     t = setTimeout(go, wait); return () => { stop = true; clearTimeout(t); };
   },
   imgs: new Map(),
-  img(src) { if (!this.imgs.has(src)) { const p = msxFxLoadImg(src); this.imgs.set(src, p); while (this.imgs.size > 12) this.imgs.delete(this.imgs.keys().next().value); /* 装備の画面でつぎつぎ替えても、ためこまない(戦いで要るのは最大12本) */ p.then((im) => { if (!im) this.imgs.delete(src); }); } return this.imgs.get(src); },
+  img(src) { if (!this.imgs.has(src)) { const p = src && src.includes('#dye=') ? BEAT_QUEST_ARM_DYE.load(src).then(msxFxLoadImg) : msxFxLoadImg(src); this.imgs.set(src, p); while (this.imgs.size > 12) this.imgs.delete(this.imgs.keys().next().value); /* 装備の画面でつぎつぎ替えても、ためこまない(戦いで要るのは最大12本) */ p.then((im) => { if (!im) this.imgs.delete(src); }); } return this.imgs.get(src); },
   // 選ぶ画面: 焼いた全身の絵(正方形の canvas)へ、武器を1度だけ描き足す
   async onBody(cv, arm, src) {
     const K = BEAT_QUEST_WIELD_KIDS[arm.sp], [base, wim] = await Promise.all([msxFxLoadImg(src), this.img(arm.art)]); if (!cv || !base || !wim) return null; // 武器の絵が読めない時は、武器なしの絵を出す

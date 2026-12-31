@@ -72,6 +72,7 @@ const beatQuestFxSeLoad = (b) => {
   if (b.foe.kind === 'boss' || (b.run && !b.run.ended && (b.run.foes || []).some((f) => f && f.kind === 'boss'))) ['boss-rise', 'boss-slam', 'foe-wave', 'k-quake-1', 'k-quake-2'].forEach((n) => need.add(n)); // 登場の音(39-beat-quest-foe-look.jsx)。戦いを開いた瞬間に鳴るので、その遠征の1戦目から読んでおく。foe-wave は2回目から
   [...b.members, b.foe].forEach((m) => (m.techs || []).forEach((id) => beatQuestFxSeOf(b, m, id).forEach((n) => need.add(n))));
   const line = [...Object.values(BEAT_QUEST_SE_SPARE), beatQuestSeFile('low-1'), beatQuestSeFile('rise')]; let open = true; beatQuestHitSeLoad(b, (f) => { if (open) line.push(f); else beatQuestSeLine([f]); }); open = false; // 種類ごとの当たりの音(39-beat-quest-hit-se.jsx)。後から分かる武器の振り付けの音は、分かった時に足す
+  if (typeof beatQuestQuirkHas === 'function' && b.armed && beatQuestQuirkHas(b, 'brace')) line.push(...BEAT_QUEST_BRACE_REEL.se.map((v) => v[1])); // 「大技の構え」を持つ敵: 受け止めて体勢を崩した時の音
   const shine = beatQuestVanishFile('xmas-love-shimmer'); beatQuestSeTame(shine); // 倒した敵が消える時の音
   beatQuestSeLine([...line, ...[...need].map(beatQuestSeFile), shine], 16);
 };

@@ -141,7 +141,7 @@ const shot = async (page, name) => { if (!SHOT_DIR) return; fs.mkdirSync(SHOT_DI
     check('入: 次へのボタンが「きき編にする」', /きき編にする/.test(goTxt), goTxt);
     for (let i = 0; i < 6; i++) {
       await page.waitForTimeout(250);
-      if (await clickText(/^🌱 育成を始める$/)) break;
+      if (await clickText(/^(🌱 )?育成を始める( ▶)?$/)) break;
       if (!(await click('.msx .v-ft button.go:not([disabled])'))) break;
     }
     // 生まれる場面・始まりの場面を進める(押せる所を押していく)

@@ -289,13 +289,13 @@ const MSX_BOUT_CSS = `
 @keyframes mbvPl{from{opacity:0;transform:translateX(var(--fx)) scale(.9)}}
 .mbv .msa-bands{top:calc(134px + var(--safe));z-index:7}.mbv .msa-bands .msa-band{font-size:12px;line-height:18px;border:0;background:#3a2010d9;color:#ffe9b8;border-radius:5px;padding:1px 8px}
 .mbv-say{position:absolute;left:10px;right:10px;bottom:8px;z-index:8;min-height:36px;display:flex;align-items:center;justify-content:center;border:8px solid;border-image:${msxBoutKit('talk')} 34 fill/11px stretch;color:#3a2010;font-size:14px;line-height:1.35;text-align:center;pointer-events:none}.mbv-say .msa-call{margin:0;padding:0;background:none;color:#a3260c;font-size:inherit;border:0;box-shadow:none;animation:none;white-space:normal!important}.mbv-say span{min-width:0}
-.mbv .msa-end{background:linear-gradient(#0009,#0000 60%);padding-top:calc(84px + var(--safe))}.mbv .msa-end.w b{color:#ffd23f}.mbv .msa-end small{border-radius:6px;background:#3a2010e6;color:#ffe6ac;font-size:13px}
+.mbv .msa-end{background:linear-gradient(#0009,#0000 60%);padding-top:calc(84px + var(--safe))}.mbv .msa-end .msa-rays{display:none}.mbv-ended .mbv-dist{visibility:hidden}.mbv .msa-end.w b{color:#ffd23f}.mbv .msa-end small{border-radius:6px;background:#3a2010e6;color:#ffe6ac;font-size:13px}
 .mbv .msa-end .msa-endgo{bottom:54px;left:0;right:0;margin:0 auto;width:180px;transform:none;border:9px solid;border-image:${msxBoutKit('board')} 40 fill/11px stretch;border-radius:0;background:none;color:#4a2408;min-height:52px}
 .mbv-desk{flex:none;padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px));background:#1c120b ${msxBoutKit('desk')} 50% 100%/cover}
 .mbv-desk button{font:inherit;color:inherit;margin:0;padding:0;background:none;border:0;min-width:0;cursor:pointer}.mbv-desk button:disabled{cursor:default}
 .mbv-desk .no{font-size:12px;opacity:.8}
 .mbv-desk.done{filter:brightness(.55) saturate(.7);pointer-events:none}
-.mbv .msa-intro{background:linear-gradient(#2b1708d9,#2b170859 45%,#2b1708b3)}/* 今の演出で出る試合: 対面の絵が消えたら(1.2秒)、READY・FIGHT の間は2体が場に立っている */.mbv .msa-stage:has(.msa-intro) .msa-f{animation:mbvIn .25s 1s both}.mbv-main.mbv-intro .mbv-say{opacity:0}.mbv .msa-ko.big{top:auto;bottom:62%}.mbv .msa-critcut{z-index:7}.mbv .msa-hx[data-msb-ko]{z-index:2}/* K.O. の字を、はじける絵より手前に */.mbv .msa-intro .ttl{color:#ffe169;text-shadow:0 3px 0 #7a2506,0 0 4px #2b1708}
+.mbv .msa-intro{background:linear-gradient(#2b1708d9,#2b170833 40%,#2b170826 75%,#2b170899)}/* 登場は舞台の2体が歩いて入る。小さい絵を重ねない(同じモンスターが2体ずつ見えた) */.mbv .msa-intro :is(.pa,.pb)>:not(.nm){display:none!important}.mbv .msa-intro :is(.pa,.pb){bottom:6%}.mbv .msa-intro .nm{font-size:15px;padding:3px 14px;border-radius:6px;background:#2b1708e6;color:#ffe6ac}.mbv .msa-intro .pa .nm,.mbv .msa-intro .pb .nm{border:1.5px solid #c9963f}/* 今の演出で出る試合: 対面の絵が消えたら(1.2秒)、READY・FIGHT の間は2体が場に立っている */.mbv .msa-stage:has(.msa-intro) .msa-f{animation:mbvIn .25s 1s both}.mbv-main.mbv-intro .mbv-say{opacity:0}.mbv .msa-ko.big{top:auto;bottom:62%}.mbv .msa-critcut{z-index:7}.mbv .msa-hx[data-msb-ko]{z-index:2}/* K.O. の字を、はじける絵より手前に */.mbv .msa-intro .ttl{color:#ffe169;text-shadow:0 3px 0 #7a2506,0 0 4px #2b1708}
 .mbv-foe{margin-top:7px;display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:5px;align-items:center}.mbv-foe .h{font-size:11px;line-height:1.2;color:#ffd9a0}
 .mbv-foe button{height:44px;padding:0 2px;border-radius:8px;background:#1a0f08d9;border:1.5px solid #c9963f55;color:#e6d3bb;font-size:12px;line-height:1.25;position:relative}.mbv-foe em{position:absolute;right:-3px;top:-10px;height:16px;padding:0 5px;border-radius:5px;background:#ffe9b8;color:#4a2408;font-size:11px;font-style:normal;line-height:16px;letter-spacing:-.03em}.mbv-foe button:has(em){padding-top:5px}.mbv-foe button>span{display:block}.mbv-foe button b{margin-right:3px;color:#ffb27a}.mbv .mbv-foe .msa-tn{display:block;font-size:12px;line-height:1.1;overflow:hidden}.mbv .mbv-desk .msa-tn:not(.msa-tn-brk){white-space:nowrap}.mbv .mbv-desk .msa-tn:not(.msa-tn-brk) wbr{display:none}
 .mbv-foe{--cw:calc(25vw - 21px)}.mbv-desk .mbv-foe button:has(.tn2){line-height:1}.mbv-desk .mbv-foe button:has(.tn2):has(em){padding-top:4px}.mbv-foe .tn2 i{display:block;font-style:normal;white-space:nowrap;line-height:1;font-size:clamp(10px,calc(var(--cw) / var(--n)),12px);letter-spacing:min(0px,calc(var(--cw) / var(--n) - 10px))}
@@ -334,7 +334,7 @@ const MSX_BOUT_CSS = `
 @keyframes mbvCutR{from{opacity:0}}
 @keyframes mbvCutL{to{transform:translateX(20px)}}
 /* 結果: 実況と「次へ」を、暗くした下の段の上に縦に並べて、勝ったモンスターを隠さない。ほかは、中くらいの高さの縦(iPhone の Safari で上下の帯が出た時・幅320で背の高い画面): 会心の帯を技名の札の下へ */
-@media (orientation:portrait) and (max-height:760px){.mbv-say{border-width:6px;font-size:13px;line-height:1.15}.mbv-ended .mbv-say{position:fixed;left:10px;right:10px;bottom:calc(178px + env(safe-area-inset-bottom,0px))}.mbv .msa-end{padding-top:calc(66px + var(--safe))}.mbv .msa-end>b{font-size:48px}.mbv .msa-end .msa-endgo{position:fixed;bottom:calc(118px + env(safe-area-inset-bottom,0px))}.mbv .mbx-band.low{top:calc(130px + var(--safe))}.mbv-hud.low.crit .msa-gtags{animation:mbvTagOff 1ms var(--hit) both}}
+@media (orientation:portrait) and (max-height:760px){.mbv:has(.mbv-ended) .mbv-desk>:is(.mbv-cards,.mbv-foe,.mbv-foew){visibility:hidden}.mbv-say{border-width:6px;font-size:13px;line-height:1.15}.mbv-ended .mbv-say{position:fixed;left:10px;right:10px;bottom:calc(178px + env(safe-area-inset-bottom,0px))}.mbv .msa-end{padding-top:calc(66px + var(--safe))}.mbv .msa-end>b{font-size:48px}.mbv .msa-end .msa-endgo{position:fixed;bottom:calc(118px + env(safe-area-inset-bottom,0px))}.mbv .mbx-band.low{top:calc(130px + var(--safe))}.mbv-hud.low.crit .msa-gtags{animation:mbvTagOff 1ms var(--hit) both}}
 /* 場の低い縦: 技の番は、間合いの石を消し(間合いは相手の札の赤い枠でも分かる)、増減の札は受けた側だけ1列で出し(使ったガッツは技名の札にある)、ダメージの数字をよける */
 @media (orientation:portrait) and (max-height:620px){.mbv-hud.low~.mbv-dist{visibility:hidden}.mbv-hud.low .msa-gt{flex:none}.mbv-hud.low .msa-gtags{gap:6px;flex-wrap:nowrap;white-space:nowrap;margin-top:42px}.mbv .msa-bands{top:calc(112px + var(--safe))}
 .mbv-plate{top:calc(70px + var(--safe));max-width:calc(100% - 12px);border-width:6px;display:flex;align-items:baseline;gap:6px;white-space:nowrap}.mbv-plate.B{flex-direction:row-reverse}.mbv-plate small{order:1}.mbv-plate small i{display:none}.mbv-plate b,.mbv-plate.big b{font-size:min(16px,calc((100vw - 178px) / var(--n,1)));line-height:20px}
@@ -361,6 +361,7 @@ const MSX_BOUT_CSS = `
 .mbv .msa-spot.on::before{content:"";position:absolute;inset:2px 8px;border:1px dashed var(--ring);border-radius:50%}
 .mbv .mbv-hud.low.own .msa-gtags{display:none}
 .mbv .mbv-hud:not(.low) .msa-gtags,.mbv .mbv-hud.low.foe .msa-gtags{margin-top:1px}
+.mbv .mbv-hud .msa-gtags{flex-direction:column;flex-wrap:nowrap;gap:2px;align-items:flex-start}.mbv .mbv-hud.B .msa-gtags{align-items:flex-end}/* 2つ出る時は縦に。横に並べると、後ろの物が前の物に重なる */
 .mbv .mbv-hud .msa-gt{border:1px solid #ffd481;border-radius:0 0 6px 6px;box-shadow:0 2px 3px #210d0b66}
 .mbv .mbv-say:has(.mbv-impact){background:linear-gradient(90deg,#311426f5,#472520,#311426f5);border:1px solid #f2cb7b;border-radius:8px;color:#fff3cf;box-shadow:0 2px 4px #23080880}
 .mbv-impact{display:flex;align-items:center;justify-content:center;gap:6px;padding:2px 4px;line-height:1.15}
@@ -368,9 +369,12 @@ const MSX_BOUT_CSS = `
 .mbv-impact span{font-size:11px}
 .mbv .mbx-num{filter:drop-shadow(0 3px 2px #200b19aa)}
 @media(max-width:359px),(orientation:landscape) and (max-width:740px){
+.mbv .mbv-cards .msa-tn{flex:none;min-height:20px;line-height:20px;font-size:16px}.mbv-hud .msa-g.gt>b{inset:0 3px;font-size:11px;letter-spacing:-.05em}.mbv-hud.B .msa-g.gt>b{inset:0 3px}
 .mbv .mbv-desk .mbv-cards .s,.mbv .mbv-desk :is(.mbv-tools,.mbv-ops) button small{font-size:10px;letter-spacing:-.06em}
 .mbv .mbv-desk .mbv-cards .s .ht>i:first-child{display:none}
 .mbv .mbv-desk .mbv-cards .s .ht b{font-size:13px}
 .mbv .mbv-desk .mbv-foe button>span:first-of-type{font-size:11px}
 }
+/* 背の低い縦: 技の名前の板が広いので、出ている間は増減の小さい札を重ねない(ガッツの数字は上の帯で見える) */
+@media (orientation:portrait) and (max-height:620px),(orientation:landscape) and (max-height:350px){.mbv .mbv-hud.low.low .msa-gtags{display:none}}
 `;

@@ -232,7 +232,7 @@ H .msx-roam .v-nm{max-width:62%;white-space:nowrap;overflow:hidden;text-overflow
 H .v-ft>button.go::before,H .v-ft .mhg-plate::before,H .v-ft .mhg-plate>.mhg-shine{display:none!important}
 .msx.kit i.msx-ke.msx-ke{all:unset;display:inline-block;font-size:inherit;line-height:1}
 H .v-cup.ng>*{opacity:.78}H .q-say .msx-kp{background:none;border:1px solid;border-image:var(--k-talk) 34 fill/10px stretch;border-radius:0;padding:4px 12px}
-.msx.kit.lk[data-msx-view="play"]:not(:has(.v-scene.home,[data-msx-kw])){background:linear-gradient(180deg,color-mix(in srgb,var(--lk,#8a5a30) 22%,#0000),color-mix(in srgb,var(--lk,#8a5a30) 14%,#0000)),var(--k-desk) 50% 100%/cover no-repeat!important}
+.msx.kit.lk[data-msx-view="play"]:not(:has(.v-scene.home,[data-msx-kw])){background:linear-gradient(180deg,color-mix(in srgb,var(--lk,#8a5a30) 12%,#0000),color-mix(in srgb,var(--lk,#8a5a30) 5%,#0000)),var(--k-desk) 50% 100%/cover no-repeat!important;box-shadow:none!important}
 @media (min-height:701px){.msx.kit[data-msx-view="play"]:not(.land) .lk-mini{display:none!important}}
 /* ===== 持ち物・声かけ・出来事・月替わり・窓 ===== */
 H .v-scene:not(.home):not([data-msx-kw]):not(.low):not(.sm){border:13px solid;border-image:var(--k-frame) 62/21px stretch;border-radius:12px;box-shadow:0 5px 5px #0008;background:none}

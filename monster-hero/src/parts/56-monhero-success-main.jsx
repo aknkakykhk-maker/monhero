@@ -280,7 +280,7 @@ function MsxPartySheet({ s, tagAt, onClose }) {
   const row = (key, face, name, subTx, b) => (<div key={key} className={`msx-pty-r${b >= tagAt ? ' tag' : ''}`} data-msx-party-row>
     <span className="fc">{face}</span>
     <span className="tx"><b className="nm">{name}</b><small>{subTx}</small>
-      <span className="bd">親密度{bar(b)}<b>{b}</b>{b >= tagAt ? <span className="msx-pty-tg">🤝 タッグ</span> : null}</span></span></div>);
+      <span className="bd">親密度{bar(b)}<b>{b}</b>{b >= tagAt ? <span className="msx-pty-tg">友情タッグ</span> : null}</span></span></div>);
   return (
     <div className="msx-ov msx-fade" data-msx-party onClick={onClose}>
       <div className="msx-sheet msx-dt msx-pty" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
@@ -824,7 +824,7 @@ function MsxHomeRefresh({ data, run, debug, onClose, onContinue, onNew, setMeta,
             <span className="v-hm-refresh-copy">
               <span className="t">{mealPending ? 'ごはんの続きから' : s.over ? '結果を見る' : '続きから'}</span>
               <span className="d">{pair.nm}{pair.sp ? `(${pair.sp})` : ''}・{msxAidName(s.aid)}編</span>
-              <span className="d2">{mealPending ? '優勝のごほうびを選ぼう' : s.over ? (s.over === 'gameover' ? 'デビュー戦に負けて終わりました' : 'この育成は終わりました(引退の続きから)') : `${v.period.name}・残り${v.period.left}ターン`}</span>
+              <span className="d2">{mealPending ? '勝利のごほうびを選ぼう' : s.over ? (s.over === 'gameover' ? 'デビュー戦に負けて終わりました' : 'この育成は終わりました(引退の続きから)') : `${v.period.name}・残り${v.period.left}ターン`}</span>
             </span>
             <span className="v-hm-refresh-action-arrow" aria-hidden="true">›</span>
           </button>
@@ -984,17 +984,18 @@ function MsxVictoryMeal({ run, onPause, onGive, result, onDone }) {
     if (r.out.ok) onGive(r.state, { before: s, key: pickKey });
   } : null;
   return <>
-    <MsxHd back="中断" onBack={onPause} sub="優勝のごほうび"/>
+    <MsxHd back="中断" onBack={onPause} sub="勝利のごほうび"/>
     <div className="v-body msx-supper">
       <div className="v-scene" style={{ flex: '1 1 0', minHeight: 128 }}>
         <img className="bg" src={msxSceneBg(s.turn).bg} alt=""/><div className="sh"/>
         <div className="gr" style={{ bottom: '9%' }}/><MsxMonArt run={run} live noPeak className="mon" style={{ bottom: '8%', height: '48%' }}/>
+        {(mealWait ? pickKey : result.key) ? <img key={mealWait ? pickKey : 'g'} className={`supper-dish${mealWait ? '' : ' ate'}`} src={MSX_DISH_ART[mealWait ? pickKey : result.key]} alt="" draggable={false}/> : null}
         <b className="supper-title">{mealWait ? `${nm}にごはんをあげよう` : `${M[result.key].name}をあげた！`}</b>
       </div>
       {mealWait ? <div data-msx-meal-notice className="v-card">
         <b>今日のごはんから1品を選ぼう{s.freeMeal ? `　効き目 ×${SUC.MEAL_WATCH_MULT || 1.5}` : ''}</b>
         {keys.map(k => <button type="button" key={k} data-meal-choice={k} aria-pressed={pickKey === k} disabled={!can(k)} onClick={() => setPickKey(k)}>
-          {msxKitIcon(M[k].stat || (M[k].gives ? 'bag' : 'loyal'))}<div><b>{M[k].name}</b><small>{fx(k)}</small></div><strong>{pickKey === k ? '✓' : ''}</strong>
+          <img className="meal-ic" src={MSX_DISH_ART[k]} alt="" draggable={false}/><div><b>{M[k].name}</b><small>{fx(k)}</small></div><strong>{pickKey === k ? '✓' : ''}</strong>
         </button>)}
         <div className="supper-info">{pickKey ? fxLong(pickKey) : '選ぶと詳しい効き目が見られます'}</div>
       </div> : <div className="v-card" data-meal-result>
@@ -1177,6 +1178,9 @@ function MsxPlay({ owned, run, setRun, onPause, onQuit, callNameOf, bondLvOf, de
   // 期のはじめの控え run.ki(期の区切りの演出で、期のあいだに増えた賞金と総合力を出す)もここで1回だけ取る
   // 育成の始まり: シナリオの始まりの場面(56-monsuc-intro.jsx)→ 1ターン目。部品が無いときはすぐ1ターン目へ
   useEffect(() => { if (run.phase === 'begin') { const r0 = { ...run, out: null, ki: run.ki || { p: 0, fame: Number.isFinite(run.s.fameTotal) ? run.s.fameTotal : 0, power: SUC.evaluate(run.s).power } }; if (typeof MsxRunIntro === 'function') setRun({ ...r0, phase: 'intro' }); else toMain(r0); } }, [run.phase]);
+  // ヒーローズファイナルの試合のあとの掛け合い: 賞金ランクが上がらなかった勝ちは、賞品の段をはさまずにここ(ターンの頭)へ来る。
+  //   ここで出さないと、掛け合いが出ないまま、その後のごはんも止まって消えていた(準決勝の勝ちで起きる・2026-12-31)
+  if (run.arcAfter && !run.showPend && ['turn', 'main'].includes(phase) && typeof MsxArcAfter === 'function') return <MsxArcAfter run={run} v={v} ev={ev} onPause={onPause} ctx={ctx} bondLv={bondLv} after={run.arcAfter} onDone={() => setRun({ ...run, arcAfter: undefined })}/>;
   if (mealDue || mealResult) return <MsxVictoryMeal run={run} onPause={onPause} result={mealResult}
     onGive={(state, result) => {
       setMealResult(result);
@@ -1370,9 +1374,9 @@ function MsxPlay({ owned, run, setRun, onPause, onQuit, callNameOf, bondLvOf, de
         {/* 期と年は上の帯に出ているので、暦は月だけ(育-26) */}
         <div className="v-cal msx-pop"><div className="mth">{cal.month}<small>月</small></div><div className="old">{prev.month}月 おつかれさま</div></div>
         {/* 残りのターンは上の帯の1か所だけ(2026-11-20 r1119-033 育-19・育-26・育-95: 帯・暦の下・大会の札に同じ数が3回出ていた) */}
-        {v.period.key === 'final' ? <div className="v-chip hot" style={{ position: 'static' }}>🏆 ヒーローズファイナル</div> : v.period.left <= 1 ? <div className="v-chip hot" style={{ position: 'static' }}>🏆 このあと期末の大会</div> : null}
+        {v.period.key === 'final' ? <div className="v-chip hot" style={{ position: 'static' }}><MsxCupArt b={{ kind: 'summit' }} size={34} className="in"/> ヒーローズファイナル</div> : v.period.left <= 1 ? <div className="v-chip hot" style={{ position: 'static' }}>🏆 このあと期末の大会</div> : null}
         {/* バ-28: 大会のあとの月替わりで、何の大会でどうだったかが分からない → 前の月の大会の結果を札で出す */}
-        {(() => { const e = (Array.isArray(run.log) ? run.log : []).filter((x) => x && Number(x.turn) === s.turn - 1 && /: (優勝|負け)$/.test(String(x.t || ''))).pop(); if (!e) return null; const [nm, rs] = String(e.t).split(': '); return <div className={`v-chip${rs === '優勝' ? ' hot' : ''}`} style={{ position: 'static', fontSize: 16, padding: '6px 16px', ...(rs === '優勝' ? { background: 'linear-gradient(90deg,#b45309,#f59e0b)', color: '#fff', border: '2px solid #fde047', boxShadow: '0 0 14px #fde04788' } : {}) }} data-msx-turn-cup={rs === '優勝' ? 'win' : 'lose'}>{rs === '優勝' ? `🏆 ${nm} 優勝!` : `${nm} は 負け…`}</div>; })()}
+        {(() => { const e = (Array.isArray(run.log) ? run.log : []).filter((x) => x && Number(x.turn) === s.turn - 1 && /: (優勝|負け)$/.test(String(x.t || ''))).pop(); if (!e) return null; const [nm, rs] = String(e.t).split(': '); return <div className={`v-chip${rs === '優勝' ? ' hot' : ''}`} style={{ position: 'static', fontSize: nm.length > 9 ? 13 : 16, padding: '6px 12px', maxWidth: '96%', ...(rs === '優勝' ? { background: 'linear-gradient(90deg,#b45309,#f59e0b)', color: '#fff', border: '2px solid #fde047', boxShadow: '0 0 14px #fde04788' } : {}) }} data-msx-turn-cup={rs === '優勝' ? 'win' : 'lose'}>{rs === '優勝' ? `🏆 ${nm} ${/(?:\d回戦|準決勝)$/.test(nm) ? '勝ち抜け!' : '優勝!'}` : `${nm} は 負け…`}</div>; })()}
         {seasonChanged ? <div className="v-chip" style={{ position: 'static' }}>{MSX_SEASON[cal.season]}になった</div> : null}
         <div className="v-phs">{P.map((p, i) => <span key={p.key} style={{ flex: p.len }} className={i === v.period.index ? 'now' : ''}><i style={{ width: `${i < v.period.index ? 100 : i === v.period.index ? (v.period.at - 1) / p.len * 100 : 0}%` }}/><b>{p.name.replace('期', '').replace('最後の', '最後')}</b></span>)}</div>
       </div></div>
@@ -1649,7 +1653,10 @@ const MSX_EXTRA_ITEM = Object.freeze({ oil: { e: '🫙', desc: '体力を上限�
   stamina: { e: '🍑', desc: '体力の最大値 +15(体力も15回復)' },
   prune: { e: '⭐', desc: '使ったターンだけ、人気の上がり ×1.5' } });
 // 持ち物の絵(2026-11-15 r1115-055)。絵がある物は絵、無い物は絵文字。距離の汁は汁ごとに色を分けた小瓶(tools/success/item-icons.js)
-const MSX_ITEM_IMG = Object.freeze({ elixir0: 'images/success/items/elixir-red.png', elixir1: 'images/success/items/elixir-orange.png', elixir2: 'images/success/items/elixir-green.png', elixir3: 'images/success/items/elixir-blue.png' });
+const MSX_ITEM_IMG = Object.freeze({ elixir0: 'images/success/items/elixir-red.png', elixir1: 'images/success/items/elixir-orange.png', elixir2: 'images/success/items/elixir-green.png', elixir3: 'images/success/items/elixir-blue.png',
+  guide: 'images/success/items/doctor-guidebook.png', loupe: 'images/success/items/doctor-loupe.png', band: 'images/success/items/meeting-misanga.png', mag: 'images/success/items/weekly-training.png', hachi: 'images/success/items/training-hachimaki.png', omamori: 'images/success/items/bond-charm.png', dango: 'images/success/items/momo-kibidango.png', grass: 'images/success/items/uketsugi-grass.png', juice: 'images/success/items/garoe-veggie-juice.png', powder: 'images/success/items/akusamasan.png', license: 'images/success/items/breeder-license.png', pack: 'images/success/items/oily-pack.png',
+  // 2026-12-31 r1226-628: 絵文字のままだった物も立体の絵に(tools/success/cup-trophies/render.js --items で作る)
+  ...Object.fromEntries(['oil', 'oilyoil', 'herb', 'stamina', 'prune', 'fruit_life', 'fruit_pow', 'fruit_wise', 'fruit_hit', 'fruit_eva', 'fruit_tough'].map((k) => [k, MSX_DISH_ART[k]])) });
 // x … { e, img }。size … 絵の大きさ(px)。既定は字の1.45倍(絵の周りの余白の分だけ絵文字より大きく)
 const msxItemIco = (x, size = '1.45em') => (x && x.img
   ? <img src={x.img} alt="" draggable={false} data-msx-item-img style={{ width: size, height: size, objectFit: 'contain', verticalAlign: 'middle', display: 'inline-block' }}/>
