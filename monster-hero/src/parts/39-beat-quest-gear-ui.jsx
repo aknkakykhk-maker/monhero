@@ -957,7 +957,7 @@ const BeatQuestGearCodex = ({ st, onBack, lab = '' }) => {
                 <button type="button" data-beat-quest-gear-codex-item={c.id} className={`mhqg-tile ${ok ? `r${c.rarity}` : 'unk'}`} aria-pressed={sel === c.id} aria-label={ok ? c.name : '未入手の装備'} onClick={() => setSel(c.id)}>
                   {art(c)}{ok && n > 1 ? <i className="got num">×{n}</i> : null}
                 </button>
-                <p>{ok ? c.name : '？？？'}</p>
+                <p style={JA_WRAP_STYLE}>{ok ? beatQuestNmCut(c.name) : '？？？'}</p>
               </div>
             );
           })}
@@ -966,7 +966,7 @@ const BeatQuestGearCodex = ({ st, onBack, lab = '' }) => {
       <div className={`mhqg-hint${cur && curGot ? ` r${cur.rarity}` : ''}`} data-beat-quest-gear-codex-hint>
         {cur ? <>
           <span className={`mhqg-tile ${curGot ? `r${cur.rarity}` : 'unk'}`} style={{ display: 'block' }}>{art(cur)}</span>
-          <div><b>{curGot ? cur.name : '？？？'}</b><span>{realSlot ? realSlot.name : '武器'}・{!curGot ? how : curBase ? bqgStatCaption(curBase.gain) : `見つけた品 ${found[cur.form].length}つ`}</span></div>
+          <div><b style={JA_WRAP_STYLE}>{curGot ? beatQuestNmCut(cur.name) : '？？？'}</b><span>{realSlot ? realSlot.name : '武器'}・{!curGot ? how : curBase ? bqgStatCaption(curBase.gain) : `見つけた品 ${found[cur.form].length}つ`}</span></div>
         </> : <div><b>装備の図鑑</b><span>{have}種類を拾った</span></div>}
       </div>
     </div>
