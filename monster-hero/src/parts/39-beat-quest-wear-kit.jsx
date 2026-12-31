@@ -60,17 +60,30 @@ const BEAT_QUEST_WEAR_SETS = new Map();
 const beatQuestWearOf = (m) => {
   if (!m || !Array.isArray(m.worn) || !Object.hasOwn(BEAT_QUEST_WEAR_KIDS, m.sp)) return null;
   const at = beatQuestMemberKey(m), L = m.worn.filter(([n]) => beatQuestWearShown(at, beatQuestWearPart(n))); if (!L.length) return null;
-  const key = `${m.sp}=${L.map((q) => q.join(':')).join('+')}`, C = BEAT_QUEST_WEAR_SETS; let w = C.get(key);
-  if (w) C.delete(key); else w = { key, sp: m.sp, ranks: Object.fromEntries(L), gear: null, base: null, job: null };
-  C.set(key, w); while (C.size > 12) C.delete(C.keys().next().value); return w;
+  const id = `${m.sp}=${L.map((q) => q.join(':')).join('+')}`, C = BEAT_QUEST_WEAR_SETS; let w = C.get(id);
+  if (w) C.delete(id); else w = { id, key: beatQuestWearKeyOf(id), sp: m.sp, ranks: Object.fromEntries(L), gear: null, base: null, job: null };
+  beatQuestWearAgain(w); C.set(id, w); while (C.size > 12) C.delete(C.keys().next().value); return w;
 };
 // 絵を読み、曲げる計算を1枚ずつ済ませる。読めない絵は、その装備だけ出さない
-const beatQuestWearReady = (w) => (w.job ||= (async () => {
-  const [base, ...ims] = await Promise.all([msxFxLoadImg(msaStandSrc(w.sp)), ...Object.entries(w.ranks).map(([n, r]) => msxFxLoadImg(`images/beat-quest-armor/${n}-${r}.webp`))]);
-  const gear = Object.fromEntries(Object.keys(w.ranks).map((n, i) => [n, ims[i]]).filter(([, im]) => im));
-  if (!base || !Object.keys(gear).length) { w.job = null; return w; }
-  await beatQuestWearBakeAhead(w.sp, base, gear, w.ranks); w.base = base; w.gear = gear; void beatQuestWearAfter(w, beatQuestWearAfterSrc(w.sp)); if (BEAT_QUEST_WEAR_KIDS[w.sp].arm.one) await beatQuestWearDressed(w); /* しっぽの絵へ焼く分は、先に要る */ return w;
-})().catch(() => { w.job = null; return w; }));
+//   読めない絵があった時は LACK に覚え、次に開いた時(4秒より後)に読み直す。読めた物が増えたら名札 w.key を替えるので、足りないまま焼いた絵の控え(着せた形・面へ置く絵・出来上がりの絵)は、どれも使われなくなる
+const BEAT_QUEST_WEAR_LACK = new Map(); // 装備の組 id → { n 読み直して替わった回数, got 読めた数(全部読めたら null・重ねるのに失敗したら -1), at 最後に読んだ時刻 }
+const beatQuestWearKeyOf = (id) => { const q = BEAT_QUEST_WEAR_LACK.get(id); return q && q.n ? `${id}#${q.n}` : id; };
+const beatQuestWearLoad = async (w) => {
+  const names = Object.keys(w.ranks), [base, ...ims] = await Promise.all([msxFxLoadImg(msaStandSrc(w.sp)), ...names.map((n) => msxFxLoadImg(`images/beat-quest-armor/${n}-${w.ranks[n]}.webp`))]);
+  const gear = Object.fromEntries(names.map((n, i) => [n, ims[i]]).filter(([, im]) => im)), have = base ? Object.keys(gear) : [], got = have.length === names.length ? null : have.length, was = BEAT_QUEST_WEAR_LACK.get(w.id);
+  if (have.length) await beatQuestWearBakeAhead(w.sp, base, gear, w.ranks);
+  const fresh = !!was && was.got !== null && have.length > was.got; // 前は足りなかった
+  if (was || got !== null) BEAT_QUEST_WEAR_LACK.set(w.id, { n: (was ? was.n : 0) + (fresh ? 1 : 0), got: was && was.got !== null && got !== null ? Math.max(was.got, got) : got, at: Date.now() });
+  w.key = beatQuestWearKeyOf(w.id); if (!have.length) return false;
+  if (fresh || !w.gear) { w.base = base; w.gear = gear; w.dressed = w.after = w.forms = null; void beatQuestWearAfter(w, beatQuestWearAfterSrc(w.sp)); if (BEAT_QUEST_WEAR_KIDS[w.sp].arm.one) await beatQuestWearDressed(w); /* しっぽの絵へ焼く分は、先に要る */ }
+  return fresh;
+};
+const beatQuestWearReady = (w) => (w.job ||= beatQuestWearLoad(w).then(() => { if (!w.gear) w.job = null; return w; }, () => { w.job = null; return w; }));
+// 足りない絵の読み直し。いま使っている物はそのままにして、読めたら、出ている絵を描き直す(「武器を見せる」と同じ合図)
+const beatQuestWearAgain = (w) => {
+  const q = BEAT_QUEST_WEAR_LACK.get(w.id); if (!q || q.got === null || w.again || Date.now() - q.at < 4000) return;
+  w.again = beatQuestWearLoad(w).then((ok) => { w.again = null; if (!ok) return; w.job = Promise.resolve(w); const v = { ...beatQuestWieldSee() }; BEAT_QUEST_WIELD_SEE.subs.forEach((f) => f(v)); }, () => { w.again = null; });
+};
 // 技の舞台で使えるか。入口や選ぶ画面で焼けているのがふつう。戦いを開いてすぐの1回目で間に合わない時は、場面を待たせずに、その1回だけ装備なしで出す(焼く方は続ける)
 const beatQuestWearSoon = async (m) => {
   const w = m.wear, all = beatQuestWearReady(w).then(() => (w.gear ? beatQuestWearDressed(w, m.arm ? m.arm.form : '').then(() => beatQuestWearAfter(w, beatQuestWearAfterSrc(w.sp))).then(() => true) : false)).catch(() => false);
@@ -86,11 +99,16 @@ const beatQuestWearBody = async (cv, arm, src) => {
   const W = cv.width, iw = base.naturalWidth, ih = base.naturalHeight, d = (typeof monsterArtScaleOf === 'function' && monsterArtScaleOf(arm.sp, src, 'object-contain', null)) || { scale: 1, tx: 0, ty: 0 }, z = W / Math.max(iw, ih) * d.scale, p = Math.round(W * BEAT_QUEST_GRIP_PAD);
   const g = beatQuestWearCv(W + p * 2, W + p * 2); g.translate(p, p * 2); const body = (x) => x.drawImage(cv, 0, 0);
   if (isMonsterAfterArt(arm.sp, src) && beatQuestWearAfterSrc(arm.sp)) { await beatQuestWearReady(arm.wear); const L = await beatQuestWearAfter(arm.wear, src); if (!L) { body(g); return g.canvas; } const x0 = W / 2 + d.tx * W - iw * z / 2, y0 = W / 2 + d.ty * W - ih * z / 2; g.translate(x0, y0); g.scale(z, z); beatQuestWearAfterPut(g, L, () => { g.save(); g.scale(1 / z, 1 / z); g.translate(-x0, -y0); body(g); g.restore(); }); return g.canvas; } // 変身後の姿
-  if (!(await beatQuestWearStill(arm, g, body, () => {}, iw, ih, z, W / 2 + d.tx * W - iw * z / 2, W / 2 + d.ty * W - ih * z / 2))) body(g);
+  if (!(await beatQuestWearStillSafe(arm, g, body, () => {}, iw, ih, z, W / 2 + d.tx * W - iw * z / 2, W / 2 + d.ty * W - ih * z / 2))) body(g);
   return g.canvas;
 };
 // 技の舞台を用意している間の1枚(体・武器・装備をまとめて)。box … 体の四角(絵に対する割合)。戻り値の url は、できるまで空
 const BEAT_QUEST_WEAR_PREPS = new Map();
+// 重ねるのに失敗しても、武器を持った体は残す: 描きかけを消して「装備なし」で返す(呼ぶ側が、体と武器だけを描く)
+const beatQuestWearFail = (w) => { const q = w && BEAT_QUEST_WEAR_LACK.get(w.id); if (w && !(q && q.n >= 3)) BEAT_QUEST_WEAR_LACK.set(w.id, { n: q ? q.n : 0, got: -1, at: Date.now() }); }; // 次に開いた時にやり直す(3回まで)
+const beatQuestWearStillSafe = async (arm, x, ...rest) => { const m = x.getTransform(); try { return await beatQuestWearStill(arm, x, ...rest); } catch (_) { beatQuestWearFail(arm.wear); x.canvas.width = x.canvas.width; /* 描きかけと筆の設定を全部消す */ x.setTransform(m); return false; } };
+const beatQuestWearStageSafe = async (f, stand, t, m, list) => { const n = list.length; try { await beatQuestWearStage(f, stand, t, m, list); } catch (_) { beatQuestWearFail(m.wear); f.wear = null; list.length = n; } };
+const beatQuestWearSideSafe = (...at) => { try { return beatQuestWearSide(...at); } catch (_) { return null; } };
 const beatQuestWearPrep = (m, arm, box, done, src) => {
   const w = beatQuestWearOf(m); if (!w) return null;
   const key = `${w.key}|${arm ? arm.key : ''}|${src}`, C = BEAT_QUEST_WEAR_PREPS; let v = C.get(key); if (v) return v;
@@ -101,7 +119,7 @@ const beatQuestWearPrep = (m, arm, box, done, src) => {
     const iw = back ? back.W : w.base.naturalWidth, ih = back ? back.H : w.base.naturalHeight, p = Math.round(iw * BEAT_QUEST_GRIP_PAD), K = arm && beatQuestGripKid(arm.sp, arm.form), k = K ? 420 / K.box[3] : 0.6, hold = arm && { ...arm, wear: w };
     const o = K && beatQuestGripBake(im, arm.sp, arm.form, BEAT_QUEST_GRIP.parts(im, wim, hold, k), k), under = K && beatQuestGripCuts(K) ? beatQuestGripUnder(im, arm.sp, k, arm.form) : im, g = beatQuestWearCv(Math.round((iw + p * 2) * k), Math.round((ih + p * 2) * k));
     g.scale(k, k); g.translate(p, p); g.imageSmoothingQuality = 'high';
-    if (back) beatQuestWearAfterPut(g, back, () => g.drawImage(im, 0, 0, iw, ih)); else if (!(await beatQuestWearStill(hold || { sp: m.sp, bare: true, wear: w }, g, (x) => x.drawImage(under, 0, 0, iw, ih), (x) => { if (o) x.drawImage(o.cv, K.box[0] + o.x * K.box[2], K.box[1] + o.y * K.box[3], o.w * K.box[2], o.h * K.box[3]); }, iw, ih, 1, 0, 0))) return;
+    if (back) beatQuestWearAfterPut(g, back, () => g.drawImage(im, 0, 0, iw, ih)); else if (!(await beatQuestWearStillSafe(hold || { sp: m.sp, bare: true, wear: w }, g, (x) => x.drawImage(under, 0, 0, iw, ih), (x) => { if (o) x.drawImage(o.cv, K.box[0] + o.x * K.box[2], K.box[1] + o.y * K.box[3], o.w * K.box[2], o.h * K.box[3]); }, iw, ih, 1, 0, 0))) return;
     const [l, a, r, b] = box, bw = (r - l) * iw, bh = (b - a) * ih, bl = await new Promise((ok) => g.canvas.toBlob(ok)); g.canvas.width = 1;
     if (bl && C.get(key) === v) { Object.assign(v, { x: (-p - l * iw) / bw, y: (-p - a * ih) / bh, w: (iw + p * 2) / bw, h: (ih + p * 2) / bh, url: URL.createObjectURL(bl) }); if (done) done(); }
   }).catch(() => {});
@@ -110,5 +128,5 @@ const beatQuestWearPrep = (m, arm, box, done, src) => {
 // 本体の差し込み口(39-beat-quest-wield-grip.jsx)へ入れる。印が切なら入れない
 if (BEAT_QUEST_WEAR_ON && typeof BEAT_QUEST_WEAR_IN === 'object') Object.assign(BEAT_QUEST_WEAR_IN, {
   has: (sp) => Object.hasOwn(BEAT_QUEST_WEAR_KIDS, sp), begin: beatQuestWearBegin, of: beatQuestWearOf, ready: beatQuestWearReady, soon: beatQuestWearSoon, look: beatQuestWearLook, body: beatQuestWearBody, prep: beatQuestWearPrep, Panel: BeatQuestWearPanel,
-  still: beatQuestWearStill, stage: beatQuestWearStage, side: beatQuestWearSide, tail: beatQuestWearTail,
+  still: beatQuestWearStillSafe, stage: beatQuestWearStageSafe, side: beatQuestWearSideSafe, tail: beatQuestWearTail,
 });

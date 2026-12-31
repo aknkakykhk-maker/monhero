@@ -1,6 +1,10 @@
 # ビートクエスト: 装備の見た目を、残りの28体にも広げる
 
-**公開の印 `BEAT_QUEST_WEAR_ON` は切・配信の一覧(`parts.json`)にも入れていない。** 作り方・見え方の決まり・印を入れる手順は、先の3体の [README](../beat-quest-wear-2-1231/README.md)。
+**まだ公開していない。** 先の3体は 12/31 に公開済み(`BEAT_QUEST_WEAR_ON` は入)。28体は、体の表 `39-beat-quest-wear-kids.jsx` を配信の一覧(`parts.json`)に入れていないので、遊ぶ人の画面は変わらない。
+
+**公開する日にする事**: ①`parts.json` で `39-beat-quest-wear.jsx` と `39-beat-quest-wear-kit.jsx` の間に `39-beat-quest-wear-kids.jsx` を並べる ②`beat-quest-wear-off-check.js` の `KIDS_OPEN` を `true` にする ③更新履歴とヘルプ ④ミハリの確認
+
+作り方・見え方の決まりは、先の3体の [README](../beat-quest-wear-2-1231/README.md)。
 
 ## 写真(1体15通り: 仮面・マント・胴着・盾・首飾り × U・t08・t14。アクセも一緒)
 
@@ -29,7 +33,7 @@
 
 ## 部品
 
-- `39-beat-quest-wear-kids.jsx`(新しい部品・28体の体の表)。`39-beat-quest-wear.jsx` の後、`39-beat-quest-wear-kit.jsx` の前に並べる。**印を入れる日に並べる部品は、3つから4つになる**
+- `39-beat-quest-wear-kids.jsx`(新しい部品・28体の体の表)。`39-beat-quest-wear.jsx` の後、`39-beat-quest-wear-kit.jsx` の前に並べる
 - 技の間:
   - のばす腕には、その腕の装備を焼いておく(`beatQuestWearLimbArt`)
   - 体を切り分けて動かす技は、装備まで焼いた体の1枚(`flat`)から切る。`56-monsuc-boutfx-gl.jsx` と `-moves.jsx` の `msxRig` に、装備がある時だけ通る枝を足した

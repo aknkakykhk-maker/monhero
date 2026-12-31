@@ -3,7 +3,7 @@
 // 一覧用の絵は斜め向き・たたんだ形なので、そのまま貼らない。装備の目印(目の穴・背すじ・すそ…)を、体の目印(目・首・胴の輪かく…)へ
 // なめらかに曲げて運び、体の前と後ろに分けて重ねる。モンスターの元の絵は1画素も変えない。
 // 装備の表(39-beat-quest-wear-gear.jsx の GEAR)は「装備の絵の点 → 体のどこか(割合)」、体の表(KIDS)は「体のどこか → 元の絵の画素」。掛け合わせるので、体を1つ足せば全部の装備が付く。
-const BEAT_QUEST_WEAR_ON = false;
+const BEAT_QUEST_WEAR_ON = true;
 
 // one … 目が1つ・足が1本の子。
 // 元の絵の画素。face: 顔の軸x・目の横の離れ・目の高さ・目の半分の大きさ・目の高さでの顔の半幅・頭のてっぺん・あご / over: 装備の上に出し直す所(くちばしなど)
@@ -119,7 +119,7 @@ function beatQuestWearWarp(im, part, pairs, W, H, M, mirror, K = 1) { // K … �
   const ox = mirror == null ? bx0 : mirror, bw = bx1 - bx0, bh = by1 - by0;
   const S = 8, dw = Math.round(bw * K), dh = Math.round(bh * K), gw = Math.ceil((bx1 - ox) / S) + 2, gh = Math.ceil(bh / S) + 2, G = new Float32Array(gw * gh * 2);
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { const o = f(ox + i * S, by0 + j * S); G[(j * gw + i) * 2] = o[0]; G[(j * gw + i) * 2 + 1] = o[1]; }
-  const g = beatQuestWearCv(dw, dh), out = new ImageData(dw, dh), O = out.data; // 要る所だけの面(ためておいても重くならない)
+  const g = beatQuestWearCv(dw, dh), out = new window.ImageData(dw, dh), O = out.data; // 要る所だけの面(ためておいても重くならない)
   const C = BEAT_QUEST_WEAR_CUB, step = 1 / K / S;
   for (let y = 0; y < dh; y++) {
     const gy = (y + 0.5) * step, j = gy | 0, b = gy - j, b1 = 1 - b;
@@ -436,7 +436,7 @@ function beatQuestWearDressed(w, form = '') {
     let L; for (;;) { const q = go.next(); if (q.done) { L = q.value; break; } await rest(); }
     const crop = (cv, m) => cv && beatQuestWearCrop(cv, L.k, m, L.k), out = { back: crop(L.back, L.m), front: crop(L.front, L.m), leg: crop(L.leg, L.m) }; await rest();
     out.limb = L.limb.map(q => { const c = crop(q.cv, 0), f = c && q.w / (q.cv.width / L.k); return c && { cv: c.cv, x: c.x * f + q.x, y: c.y * f + q.y, w: c.w * f, h: c.h * f, both: q.both, shield: q.shield }; }).filter(Boolean);
-    if (how === 'body') w.dressed = out; return out;
+    if (how === 'body' && id === `${w.key}|${how}`) w.dressed = out; return out; // 絵を読み直して替わっていたら、古い方は覚えない
   })();
   C.set(id, v); v.catch(() => C.delete(id)); while (C.size > 8) C.delete(C.keys().next().value); return v;
 }

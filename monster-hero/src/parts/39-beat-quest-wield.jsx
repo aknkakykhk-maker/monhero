@@ -30,6 +30,10 @@ const BEAT_QUEST_WIELD_FORMS = Object.freeze({
   tome: { a: -90, len: 0.23, g: 0.10, wd: 84, neck: 0, fat: 1, how: 'hang', swing: 'cast' },
   gauntlet: { a: 55, len: 0.155, g: 0.56, wd: 0, neck: 0, fat: 1, how: 'wear', sleeve: 0.34, swing: 'swing' },
   claw: { a: 40, len: 0.24, g: 0.25, wd: 0, neck: 0, fat: 1, how: 'wear', sleeve: 0.5, swing: 'swing' },
+  cannon: { a: 48, len: 0.58, g: 0.12, wd: -10, neck: 0, fat: 1, how: 'hold', swing: 'fire', new4: true },
+  knuckle: { a: 90, len: 0.16, g: 0.2, wd: 0, neck: 0, fat: 1, how: 'wear', sleeve: 0.2, swing: 'punch', new4: true },
+  mirror: { a: 47, len: 0.35, g: 0.13, wd: -60, neck: 0.22, fat: 0.86, how: 'hold', swing: 'cast', new4: true },
+  flag: { a: 72, len: 0.58, g: 0.12, wd: -86, neck: 0, fat: 1, how: 'hold', swing: 'raise', new4: true },
 });
 // その子の手。box … 立ち絵の中身の四角(元の絵の画素)。ほかの点は、その四角の左上からの画素
 //   hw 手の幅÷背 / mir 左右同じ形の子の、左右の点の和 / P 肩・E ひじ・G 手のひら(絵の左の腕)/ hand 手の輪郭 / R 絵の右の手 / size 武器の大きさ / float 足が無い子(石突きを地面へ付けない)
@@ -41,7 +45,7 @@ const BEAT_QUEST_WIELD_KIDS = {
   Undine: { box: [218, 14, 720, 1491], hw: 0.054, mir: 0, size: 0.86, float: true, P: [180, 456], E: [126, 601], G: [60, 740], hand: [[32, 715], [24, 735], [18, 760], [17, 780], [20, 795], [28, 801], [33, 797], [40, 805], [50, 796], [55, 796], [62, 800], [72, 791], [80, 766], [83, 769], [90, 774], [98, 763], [105, 750], [114, 730], [100, 716], [62, 708]], R: { G: [464, 742], hand: [[413, 717], [420, 737], [430, 757], [440, 772], [445, 773], [448, 763], [457, 778], [465, 795], [472, 800], [476, 795], [478, 786], [485, 795], [492, 804], [497, 803], [501, 796], [507, 800], [510, 794], [511, 767], [507, 743], [498, 723], [460, 712]] } },
   Snegurochka: { box: [289, 54, 446, 915], hw: 0.047, mir: 0, size: 0.86, float: true, P: [165, 312], E: [131, 394], G: [98, 470], hand: [[80, 462], [77, 475], [76, 490], [80, 500], [88, 503], [98, 503], [106, 498], [115, 485], [124, 474], [112, 464], [96, 458]] },
 };
-const beatQuestWieldCan = (sp, form) => beatQuestWieldOn() && (Object.hasOwn(BEAT_QUEST_WIELD_KIDS, sp) || BEAT_QUEST_GRIP.can(sp, form)) && Object.hasOwn(BEAT_QUEST_WIELD_FORMS, form); // 体験版の3体は 39-beat-quest-wield-grip.jsx
+const beatQuestWieldCan = (sp, form) => beatQuestWieldOn() && (Object.hasOwn(BEAT_QUEST_WIELD_KIDS, sp) || BEAT_QUEST_GRIP.can(sp, form)) && Object.hasOwn(BEAT_QUEST_WIELD_FORMS, form) && (!BEAT_QUEST_WIELD_FORMS[form].new4 || BEAT_QUEST_NEW4_ON); // 体験版の3体は 39-beat-quest-wield-grip.jsx
 const beatQuestWieldCv = (w, h, f) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; if (f) f(x); return c; };
 // 手の点。back … 絵の右の手(腕をのばす技の間だけ)
 const beatQuestWieldHand = (K, back) => { if (!back) return { G: K.G, E: K.E, hand: K.hand }; if (K.R) return { ...K.R, E: K.R.E || [K.R.G[0] - (K.E[0] - K.G[0]), K.E[1]] }; if (!K.mir) return null; const m = ([x, y]) => [K.mir - x, y]; return { G: m(K.G), E: m(K.E), hand: K.hand.map(m) }; };
@@ -114,6 +118,8 @@ const beatQuestWieldParts = (im, sp, px, iw) => {
 // 腕の動き。u … 当たりが 1.06 の時刻(秒)。[上腕, 前腕, 武器] の向き(度・0 = 相手の方・90 = 真下)。r1・r2 … 立っている時の腕の向き
 const beatQuestWieldTrack = (t, K) => { if (t <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (t < K[i][0]) { const x = (t - K[i - 1][0]) / (K[i][0] - K[i - 1][0]), e = K[i][2] || 's', v = e === 'i' ? x * x * x : e === 'o' ? 1 - (1 - x) ** 3 : e === 'l' ? x : x * x * (3 - 2 * x); return K[i - 1][1] + (K[i][1] - K[i - 1][1]) * v; } return K[K.length - 1][1]; };
 const BEAT_QUEST_WIELD_MOVES = {
+  // 旗を立てたまま上げ、仲間へ合図を送る
+  raise: (a, b) => [[[0.65, 42], [0.92, 36], [1.06, 12, 'i'], [1.18, 8, 'o'], [1.5, 18]], [[0.65, 12], [0.92, 20], [1.06, -24, 'i'], [1.18, -28, 'o'], [1.5, -14]], [[0.65, -72], [0.92, -70], [1.06, -88, 'i'], [1.18, -92, 'o'], [1.5, -82]]],
   swing: (a, b) => [[[0.54, a + 8], [0.82, -14], [0.95, -26], [1.06, 22, 'i'], [1.14, 50, 'o'], [1.34, 44], [1.55, 46]], [[0.54, b - 6], [0.82, -72], [0.95, -88], [1.06, 4, 'i'], [1.14, 32, 'o'], [1.34, 26], [1.55, 28]], [[0.54, -42], [0.72, -82], [0.90, -112], [0.97, -118], [1.02, -88, 'i'], [1.06, -26, 'l'], [1.14, -6, 'o'], [1.28, -14], [1.55, -12]]],
   // 突く: ひじを後ろへ引き、ひじを少し曲げたまま斜め下へ出す(腕を水平に伸ばし切らない・槍のお尻は、わきの下から腰の横を通す)
   thrust: (a, b) => [[[0.70, a + 34], [0.95, a + 42], [1.06, 50, 'i'], [1.18, 46, 'o'], [1.5, 50]], [[0.70, 34], [0.95, 28], [1.06, 14, 'i'], [1.18, 10, 'o'], [1.5, 18]], [[0.66, -20], [0.95, -9], [1.06, -5, 'i'], [1.4, -6]]],

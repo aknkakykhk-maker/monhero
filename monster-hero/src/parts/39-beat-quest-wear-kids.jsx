@@ -1,4 +1,4 @@
-// ── ビートクエスト: 装備の見た目の体の表・残りの28体(印は切。39-beat-quest-wear.jsx の表 BEAT_QUEST_WEAR_KIDS へ足す。項目の意味はそちら) ──
+// ── ビートクエスト: 装備の見た目の体の表・残りの28体(まだ配信の parts.json に入れていない。39-beat-quest-wear.jsx の表 BEAT_QUEST_WEAR_KIDS へ足す。項目の意味はそちら) ──
 //   z 影・縁取り・ひもの太さ(1 = モッチー)/ fine 焼く細かさ(絵が小さい子は細かく)/ room 絵の回りの余白 / chain.fall 飾りの下がり具合 / arm.L 絵の左の腕 [肩, 手](左右で形がちがう子)
 //   hug 着る物の上に出し直す所(胸の前で組んだ腕など)/ cordFlat 飾りひもを、端で止める(体の外へのばさない)/ face.tilt 首のかしげ(度)
 Object.assign(BEAT_QUEST_WEAR_KIDS, {
