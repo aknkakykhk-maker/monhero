@@ -1,3 +1,4 @@
+// 水さし・像・石・バッチ・しっぽ・楽器の立体を組み立てる。
 import { T, mt, me, poly, sh, star, ring, lathe, group, ball, rod, box, tube, badge, leaf, gold, silver } from './shapes.js';
 
 const ivory = '#fff1cd',

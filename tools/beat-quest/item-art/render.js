@@ -1,4 +1,4 @@
-// 例は README.md を参照。three はリポジトリ外に置く。
+// 自作の立体から道具の絵を透過WebPに書き出す。使用例は README.md を参照。
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
