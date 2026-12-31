@@ -87,6 +87,7 @@ const BATTLE = async ([party, tier, ep, side, tech, on]) => {
       if (!(hit > 0) && name9 && await page.evaluate(() => { const l = BEAT_QUEST_STORE.get().battle.log; return l.length && l[l.length - 1].k === 'heal'; })) { await page.clock.resume(); continue; } // 回復の技は別の画面
       if (!(hit > 0)) { console.log(tag, '舞台で描けていない', hit, errs, await page.evaluate(() => { const b = BEAT_QUEST_STORE.get ? BEAT_QUEST_STORE.get().battle : null, l = b && b.log && b.log[b.log.length - 1]; let x = null; try { x = b && BEAT_QUEST_BOUT.of(b); } catch (e) { x = String(e); } return JSON.stringify([l && [l.k, l.tech, l.target, l.v], x && (x.name || x), b && BEAT_QUEST_BOUT.state(b)]); }).catch((e) => String(e).slice(0, 200))); bad++; await page.clock.resume(); continue; }
       let n = await page.evaluate(() => performance.now()); for (const [i, a] of AT.entries()) { while (n < hit + a - 1) { const m = Math.max(1, Math.min(33, Math.round(hit + a - n))); await go(m); n += m; } await page.screenshot({ path: path.join(OUT, `${tag}-${String(i).padStart(2, '0')}.jpg`), type: 'jpeg', quality: 90, ...CLIP }); }
+      if (name9) { const lack = await page.evaluate(() => BEAT_QUEST_BOUT.lack); if (lack && lack.length) { console.log(tag, own9, '絵の面(2048角)に入らなかった絵', lack.join(' ')); bad++; } }
       await go(2500); await page.clock.resume();
     }
     if (errs.length) { bad++; console.log(`${W}x${H} エラー`, errs); } else console.log(`${W}x${H} エラー0`);

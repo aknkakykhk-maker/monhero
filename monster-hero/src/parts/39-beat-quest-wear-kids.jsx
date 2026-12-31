@@ -166,7 +166,7 @@ Object.assign(BEAT_QUEST_WEAR_KIDS, {
     neck: { x: 511, top: [[511, 308], [534, 310], [558, 320], [586, 350]], bot: [[511, 364], [536, 368], [562, 374], [594, 386]] },
     chain: { x: 511, end: [542, 316], low: 342, z: 0.42, fall: 0.42 },
     arm: { S: [566, 352], H: [632, 532], w: [16, 20], L: [[454, 352], [380, 532]], shield: [0, 0.9, 0.6] },
-    pin: { flower: [580, 214, 0.5, 12], plume: [446, 122, -0.5, 6], hipR: [566, 572, 0.46, 0], hipL: [454, 572, 0.46, 0], hipM: [510, 586, 0.42, 0] },
+    pin: { flower: [592, 186, 0.5, 12], plume: [446, 122, -0.5, 6], hipR: [566, 572, 0.46, 0], hipL: [454, 572, 0.46, 0], hipM: [510, 586, 0.42, 0] },
     cord: [[424, 542], [510, 586], [594, 542]],
   },
   Yaobikuni: {
@@ -192,7 +192,7 @@ Object.assign(BEAT_QUEST_WEAR_KIDS, {
     neck: { x: 511, top: [[511, 276], [548, 264], [600, 254], [660, 290]], bot: [[511, 362], [552, 366], [612, 362], [676, 372]] },
     chain: { x: 511, end: [562, 280], low: 328, z: 0.5, fall: 0.5 },
     arm: { S: [655, 340], H: [790, 640], w: [28, 32], L: [[367, 340], [236, 625]], shield: [0, 0.8, 1] },
-    pin: { flower: [592, 170, 0.7, 12], plume: [436, 132, -0.7, 6], hipR: [584, 590, 0.62, 0], hipL: [446, 590, 0.62, 0], hipM: [514, 612, 0.58, 0] },
+    pin: { flower: [604, 138, 0.66, 12], plume: [436, 132, -0.7, 6], hipR: [584, 590, 0.62, 0], hipL: [446, 590, 0.62, 0], hipM: [514, 612, 0.58, 0] },
     cord: [[418, 548], [514, 612], [614, 548]],
   },
   Illumine: {
@@ -309,7 +309,7 @@ Object.assign(BEAT_QUEST_WEAR_KIDS, {
     neck: { x: 511, top: [[511, 562], [550, 560], [592, 580], [632, 630]], bot: [[511, 640], [552, 646], [602, 654], [650, 676]] },
     chain: { x: 511, end: [566, 560], low: 592, z: 0.55, fall: 0.5 },
     arm: { S: [560, 590], H: [700, 540], w: [13, 14], mir: 1022, shield: [-3, 1.3, 0.9], glove: [-32, 150, 30], cuff: [-10, 130, 24] },
-    pin: { flower: [604, 612, 0.8, 12], plume: [424, 606, -0.8, 6], hipR: [580, 812, 0.7, 0], hipL: [444, 812, 0.7, 0], hipM: [511, 828, 0.64, 0] },
+    pin: { flower: [630, 584, 0.7, 12], plume: [424, 606, -0.8, 6], hipR: [580, 812, 0.7, 0], hipL: [444, 812, 0.7, 0], hipM: [511, 828, 0.64, 0] },
     cord: [[390, 778], [511, 832], [634, 778]],
   },
   Oboro: {
@@ -323,7 +323,7 @@ Object.assign(BEAT_QUEST_WEAR_KIDS, {
     neck: { x: 512, top: [[512, 530], [556, 532], [604, 560], [650, 620]], bot: [[512, 620], [560, 628], [620, 640], [670, 672]] },
     chain: { x: 512, end: [574, 540], low: 586, z: 0.65, fall: 0.6 },
     arm: { S: [580, 590], H: [708, 548], w: [15, 16], mir: 1024, shield: [-3, 1.3, 1], glove: [-34, 160, 32], cuff: [-10, 134, 27] },
-    pin: { flower: [610, 640, 0.9, 12], plume: [414, 640, -0.9, 6], hipR: [596, 858, 0.8, 0], hipL: [430, 858, 0.8, 0], hipM: [512, 876, 0.74, 0] },
+    pin: { flower: [646, 606, 0.8, 12], plume: [414, 640, -0.9, 6], hipR: [596, 858, 0.8, 0], hipL: [430, 858, 0.8, 0], hipM: [512, 876, 0.74, 0] },
     cord: [[362, 818], [512, 882], [664, 818]],
   },
   // 四角い板。仮面は上の方に載せ、胴着は帯のように巻く。手甲は、板の横に浮かぶ手
@@ -364,7 +364,7 @@ Object.assign(BEAT_QUEST_WEAR_KIDS, {
     neck: { x: 342, top: [[342, 340], [364, 342], [388, 354], [410, 384]], bot: [[342, 388], [366, 392], [394, 398], [418, 414]] },
     chain: { x: 342, end: [374, 342], low: 360, z: 0.38, fall: 0.38 },
     arm: { S: [380, 362], H: [412, 410], w: [12, 15], L: [[300, 380], [243, 380]], shield: [2.4, 0.9, 0.62], glove: [-6, 74, 18], cuff: [-6, 62, 17] },
-    pin: { flower: [400, 262, 0.42, 12], plume: [288, 236, -0.42, 6], hipR: [392, 480, 0.46, 0], hipL: [292, 480, 0.46, 0], hipM: [342, 498, 0.42, 0] },
+    pin: { flower: [414, 246, 0.4, 12], plume: [288, 236, -0.42, 6], hipR: [392, 480, 0.46, 0], hipL: [292, 480, 0.46, 0], hipM: [342, 498, 0.42, 0] },
     cord: [[262, 440], [342, 502], [424, 440]],
   },
   Melody: {
@@ -397,15 +397,48 @@ Object.assign(BEAT_QUEST_WEAR_KIDS, {
     pin: { flower: [410, 298, 0.5, 12], plume: [258, 296, -0.5, 6], hipR: [342, 580, 0.5, 0], hipL: [286, 580, 0.5, 0], hipM: [314, 588, 0.46, 0] },
     cord: [[180, 562], [313, 598], [450, 562]], cordDim: true, cordFlat: true,
   },
+  // フロリエルの変身後(攻撃の間だけの姿)。花束を持つ手の下に着る
+  FlorielAfter: {
+    z: 0.5, fine: 0.8,
+    face: { x: 512, ex: 39, ey: 389, rx: 12, ry: 12, w: 74, top: 316, chin: 420 },
+    eyes: [[474, 389, 25, 23], [552, 389, 25, 23]], over: [],
+    torso: [[466, 456, 568], [510, 452, 572], [560, 456, 568], [610, 466, 558], [680, 432, 598]],
+    chin: 'M380 180V420L430 440L452 444L480 452L512 455L544 452L572 444L594 440L650 420V180Z',
+    hug: 'M423 577L456 562L459 532L494 517L529 517L564 545L568 560L600 577L595 612L530 643V663H494V638L435 622Z',
+    cape: { x: 512, neck: 462, spine: 950, r: { shoulder: [584, 486], edge: [690, 740], hem: [738, 940] }, l: { shoulder: [440, 486], edge: [334, 746], hem: [286, 926] } },
+    neck: { x: 512, top: [[512, 462], [544, 466], [578, 484], [608, 520]], bot: [[512, 526], [548, 530], [586, 538], [620, 556]] },
+    chain: { x: 512, end: [550, 466], low: 494, z: 0.42, fall: 0.42 },
+    arm: { S: [588, 545], H: [540, 624], w: [18, 20], L: [[436, 545], [488, 624]], shield: [2.4, 0.5, 0.72] },
+    pin: { flower: [580, 308, 0.56, 12], plume: [444, 290, -0.56, 6], hipR: [558, 718, 0.5, 0], hipL: [466, 718, 0.5, 0], hipM: [512, 732, 0.46, 0] },
+    cord: [[424, 688], [512, 732], [606, 688]],
+  },
 });
 // 技で、絵の左の腕をのばす子(MSX_FX_LIMBS が腕の子)。腕の物を、のばす腕の絵にも焼く
 for (const sp of ['Ham', 'Mitarashi', 'Golem', 'Zan', 'Pixie', 'Mia', 'Pandora', 'Undine', 'Snegurochka', 'Yaobikuni', 'Illumine', 'Dreamy', 'Ghost', 'Spooky']) BEAT_QUEST_WEAR_KIDS[sp].arm.limb = true;
-// 技で、体の絵を切り分けて描く子(data/bout-moves/*.js)。エイキは、刀を抜いた体の方を切り分ける
+// 技で、体の絵を切り分けて描く子(data/bout-moves/*.js)。エイキは、刀を抜いた体も切り分ける
 for (const sp of ['Ham', 'Golem', 'Zan', 'Pandora', 'Undine', 'Snegurochka', 'Yaobikuni', 'Illumine', 'Dreamy', 'Kyubi', 'Orihime', 'Monol']) BEAT_QUEST_WEAR_KIDS[sp].flat = 'body';
-BEAT_QUEST_WEAR_KIDS.Eiki.flat = 'cut';
+BEAT_QUEST_WEAR_KIDS.Eiki.flat = 'both';
+for (const sp of ['Ghost', 'Spooky']) BEAT_QUEST_WEAR_KIDS[sp].hat = BEAT_QUEST_WEAR_KIDS[sp].over[0];
+// パンドラが技で分かれる、天使と悪魔の姿(元の絵は半分の大きさ)。体の置き方がほぼ同じなので、パンドラの表を動かして作る
+//   x 横へ・y 縦の [パンドラの高さ, その姿の高さ]・ex 目の離れ・arm 腕 [右の肩, 右の手, 左の肩, 左の手](どれもパンドラの絵の画素)
+for (const [name, F] of Object.entries({
+  PandoraAngel: { x: 5, ex: 60, y: [[0, -35], [363, 328], [498, 451], [778, 748], [845, 822], [1454, 1454]], arm: [[604, 537], [768, 805], [400, 537], [256, 805]] },
+  PandoraDevil: { x: 30, ex: 61, y: [[0, 8], [363, 358], [498, 487], [778, 768], [845, 861], [1454, 1450]], arm: [[651, 557], [803, 836], [430, 557], [262, 836]] },
+})) {
+  const K = JSON.parse(JSON.stringify(BEAT_QUEST_WEAR_KIDS.Pandora)), h = 0.5, X = (x) => (x + F.x) * h, Y = (y) => { const i = Math.max(1, F.y.findIndex((q) => q[0] >= y)), a = F.y[i - 1], b = F.y[i]; return (a[1] + (y - a[0]) * (b[1] - a[1]) / (b[0] - a[0])) * h; }, P = ([x, y]) => [X(x), Y(y)], z = (v) => v * h;
+  const f = K.face, half = [f.x - f.ex, f.x + f.ex]; K.eyes = K.eyes.map(([, y, rx, ry], i) => [X(half[i] + (i ? 1 : -1) * (F.ex - f.ex)), Y(y), z(rx), z(ry)]);
+  K.face = { x: X(f.x), ex: z(F.ex), ey: Y(f.ey), rx: z(f.rx), ry: z(f.ry), w: z(f.w), top: Y(f.top), chin: Y(f.chin) }; K.torso = K.torso.map(([y, a, b]) => [Y(y), X(a), X(b)]);
+  K.chin = K.chin.replace(/([ML])([\d.]+) ([\d.]+)/g, (_, c, x, y) => `${c}${X(+x)} ${Y(+y)}`).replace(/V([\d.]+)/g, (_, y) => `V${Y(+y)}`);
+  for (const s of ['l', 'r']) for (const k of ['shoulder', 'edge', 'hem']) K.cape[s][k] = P(K.cape[s][k]); Object.assign(K.cape, { x: X(K.cape.x), neck: Y(K.cape.neck), spine: Y(K.cape.spine) });
+  K.neck = { x: X(K.neck.x), top: K.neck.top.map(P), bot: K.neck.bot.map(P) }; Object.assign(K.chain, { x: X(K.chain.x), end: P(K.chain.end), low: Y(K.chain.low), z: z(K.chain.z), fall: z(K.chain.fall) });
+  const [S, H, S2, H2] = F.arm.map((p) => p.map(z)); Object.assign(K.arm, { S, H, L: [S2, H2], w: K.arm.w.map(z), shield: [K.arm.shield[0], K.arm.shield[1], z(K.arm.shield[2])] });
+  for (const p of Object.values(K.pin)) p.splice(0, 3, ...P(p), z(p[2])); K.cord = K.cord.map(P); K.z = z(K.z); K.fine = 1; BEAT_QUEST_WEAR_KIDS[name] = K;
+}
+BEAT_QUEST_WEAR_KIDS.Pandora.forms = { pandoraAngel: 'PandoraAngel', pandoraDevil: 'PandoraDevil' }; // 技の絵の名前(data/bout-moves/pandora.js) → 体の表
 // 書いていない倍率は、体の大きさから決める(首飾りの紋・胴の紋・留め具が、つぶれたり伸びたりしないように)
 for (const K of Object.values(BEAT_QUEST_WEAR_KIDS)) {
   const T = K.torso, N = K.neck; if (K.z == null) continue;
+  K.cordOut = K.pin.hipR[1] > T[T.length - 1][0]; // 下げる物が胴着のすそより下に来る子は、胴着の時もひもを見せる
   K.torsoZ ||= Math.min((T[2][2] - T[2][1]) / 458, (T[T.length - 1][0] - T[0][0]) / 466); N.z ||= (N.bot[0][1] - N.top[0][1]) / 124; K.arm.room ||= Math.max(...K.arm.w) * 4.4;
   const { S, H, w } = K.arm, l = Math.hypot(H[0] - S[0], H[1] - S[1]), h = w[1] * 1.3; if (l / w[1] > 6.4 && !K.arm.glove) { K.arm.glove = [l - h * 5.4, h * 5.4, h]; K.arm.cuff = [l - h * 5.6, h * 4.8, h]; } // 細長い腕
 }

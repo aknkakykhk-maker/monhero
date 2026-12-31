@@ -13,7 +13,8 @@ const FULL = [['chest-mask', 'arm-gauntlet', 'charm-flower', 'inst-bell'], ['che
 const SETS = opt('--sets', '') ? opt('--sets').split(',').map(wear.parse) : RANKS.flatMap((r) => FULL.map((l) => l.map((n) => [n, r])));
 const BOX = opt('--box', '') ? opt('--box').split(',').map(Number) : null, PX = Number(opt('--px', 330)), COLS = Number(opt('--cols', Math.min(5, SETS.length)));
 const art = (() => { const a = fs.readFileSync(path.join(ROOT, 'monster-hero/data/ally-monsters.js'), 'utf8'), b = fs.readFileSync(path.join(ROOT, 'monster-hero/data/images/images-ally.js'), 'utf8');
-  return (sp) => { const at = a.search(new RegExp(`^  ${sp}:\\s*\\{`, 'm')), c = /imgUrl:\s*(\w+)/.exec(a.slice(at))[1]; return new RegExp(`const ${c} = "([^"?]+)`).exec(b)[1]; }; })();
+  return (sp) => { const own = { FlorielAfter: 'floriel.png', PandoraAngel: 'pandora-angel.PNG', PandoraDevil: 'pandora-devil.PNG' }[sp]; if (own) return `images/monsters/${own}`; // 攻撃の間だけの姿
+    const at = a.search(new RegExp(`^  ${sp}:\\s*\\{`, 'm')), c = /imgUrl:\s*(\w+)/.exec(a.slice(at))[1]; return new RegExp(`const ${c} = "([^"?]+)`).exec(b)[1]; }; })();
 const code = transformSync(wear.FILES.filter((f) => !/-kit/.test(f)).map((f) => fs.readFileSync(path.join(wear.DIR, f), 'utf8')).join('\n').replace('BEAT_QUEST_WEAR_ON = false', 'BEAT_QUEST_WEAR_ON = true'), { configFile: false, babelrc: false }).code;
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
