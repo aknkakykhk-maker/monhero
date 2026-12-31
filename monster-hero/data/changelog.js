@@ -39,6 +39,14 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2027-01-01 01:35', type:'update', group:'success', status:'new', releaseFlag:'monsucSeason', helpId:'success-dex',
+    title:'モンヒロサクセスに「記念の品の棚」ができました',
+    image:'images/success/season/news-tana.webp?v=37b500d38ae5',
+    items:[
+      'モンヒロサクセスの最初の画面に、行事でもらった記念の品を飾る棚ができました。押すと、行事ごと・年ごとに並んだ大きな棚が開きます。',
+      '品を押すと、効き目と、どの行事でもらったかを見られます。まだ持っていない所には空の台座が並び、押すと、もらえる行事が分かります。',
+      'これまでにもらった品も、そのまま棚に並びます。',
+    ] },
   { date:'2027-01-01 01:20', type:'update', group:'success', status:'new', releaseFlag:'monsucSeason', helpId:'success-dex',
     title:'モンヒロサクセスに「プレゼントつかみどり」を追加',
     image:'images/success/season/news-xmas2.webp?v=3a9b31e0ce54',

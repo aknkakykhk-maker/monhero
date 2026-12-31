@@ -51,6 +51,9 @@ if NAME == 'rail': # しまの棒。左の端に金の玉。絵は横に長く�
     W = 9.0; n = 900; k = 28; V = np.array([(-W/2+.34+W*i/(n-1), .13*math.cos(a-i*W/(n-1)*2.6*2*math.pi), .13*math.sin(a-i*W/(n-1)*2.6*2*math.pi)) for i in range(n) for a in np.linspace(0, 2*math.pi, k, endpoint=False)]); r = Mesh() # 点をらせんに並べて、しまの境目をなめらかにする
     red, wht = [[(i*k+j, i*k+(j+1) % k, (i+1)*k+(j+1) % k, (i+1)*k+j) for i in range(n-1) for j in range(*o)] for o in ((0, k//2), (k//2, k))]
     [r.add(V, fs, c) for fs, c in ((red, '#e0404a'), (wht, '#fff3e2'))]; r.build('rl', material('enamel', .2, coat=1), True); g = Mesh(); g.add(*ball(.21, 30, 20), '#ffcf5c', T(-W/2+.24, 0, 0)); v, f = tube([(-W/2+.40, 0, 0), (-W/2+.52, 0, 0)], .165, 24); g.add(v, f, '#ffcf5c'); g.build('gd', material('gold', .22, metal=.6, coat=.6), True, split=.7); light(); PIC(1500, 84, 9.0, 0, (0, 0, 0))
+if NAME == 'nameplate': # 棚の行事の名前の板(金のふち・こげ茶の木・両はしに鋲)。画面では border-image で横に伸ばす
+    exec(SRC_[SRC_.index('def closed('):SRC_.index('def bat(')]); slab(rrect(2.6, .56, .17), .12, .04, plainm('gd', '#ffcf5c', .22, .6, .7), T(0, 0, 0, rx=math.pi/2), .03); slab(rrect(2.46, .42, .12), .06, .02, material('wal', .45, coat=.4, noise=.12, nscale=6, bump=.2, flat='#35170a'), T(0, -.065, 0, rx=math.pi/2), .02)
+    g = Mesh(); [g.add(*ball(.042, 20, 14), '#ffd766', T(x, -.105, 0)) for x in (-1.12, 1.12)]; g.build('rv', material('rv', .2, metal=.6, coat=.6), True); light(); PIC(780, 180, 2.7, 0, (0, 0, 0))
 if NAME == 'title-kinen':
     exec(SRC_[SRC_.index('def closed('):SRC_.index('def bat(')]); rim = plainm('rim', '#ffd766', .2, .55, .8); dk = plainm('dk', '#4a200c', .45); fc = plainm('fc', '#fff4d6', .3, 0, .7)
     text('記念の品', 0, 0, 1.0, [(.088, .09, .0, dk, .04), (.026, .09, .13, rim, .022), (-.016, .06, .24, fc, .018)], seed=0); light(); PIC(1200, 340, 4.5, 0, (0, 0, 0))
