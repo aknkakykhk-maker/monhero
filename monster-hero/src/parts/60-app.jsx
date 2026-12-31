@@ -26489,6 +26489,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const shown = (c) => _dyedColorsOf(masu.baseId, c, dyeSrc);
           const sameLook = DYE_V2_ON && dyeForm!=='before' && (() => { const a = shown(dyePreviewColors), b = shown(curColors); return Array.from({length:regionCount},(_,i)=>(a[i]||null)===(b[i]||null)).every(Boolean); })();
           const noChange = sameLook || Array.from({length:regionCount},(_,i)=>(dyePreviewColors[i]||null)===(curColors[i]||null)).every(Boolean);
+          // 道具がなくても色の見本は試せる。確定できない理由を「染める」の位置に出す。
+          const needsDye = ownedItemCount(ownedItems, 'dye_mock') <= 0;
+          const dyeDisabled = needsDye || noChange;
           const hasAnyColor = dyePreviewColors.some(Boolean);
           // 部位ごとのタブで切り替える形(DyeTabbedSheet。2026-10-27 社長が案Cを選んだ)。保存の形はこれまでと同じ
           return (
@@ -26503,7 +26506,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               </div>}
               footer={<div className="flex gap-2 shrink-0">
                 <button onClick={closeDyePicker} className="flex-1 min-h-[44px] bg-slate-800 text-slate-300 rounded-xl font-black text-xs">キャンセル</button>
-                <button onClick={()=>{ const look = { baseId:masu.baseId, src:dyeSrc, name:masu.name, before:curColors, after:dyePreviewColors }; if (homeRefreshOn()) riteDyeSoon.until = Date.now() + 5000; useDyeItem(masu.id, dyePreviewColors, dyeForm).then(ok=>{ if (ok && homeRefreshOn()) setDyeDone(look); else riteDyeSoon.until = 0; }); closeDyePicker(); }} disabled={noChange} className={`flex-1 min-h-[44px] rounded-xl font-black text-xs ${noChange?'bg-slate-800 text-slate-600':'bg-fuchsia-600 text-white active:scale-95'}`}>この色に染める</button>
+                <button onClick={()=>{ const look = { baseId:masu.baseId, src:dyeSrc, name:masu.name, before:curColors, after:dyePreviewColors }; if (homeRefreshOn()) riteDyeSoon.until = Date.now() + 5000; useDyeItem(masu.id, dyePreviewColors, dyeForm).then(ok=>{ if (ok && homeRefreshOn()) setDyeDone(look); else riteDyeSoon.until = 0; }); closeDyePicker(); }} disabled={dyeDisabled} className={`flex-1 min-h-[44px] rounded-xl font-black text-xs ${dyeDisabled?'bg-slate-800 text-slate-400':'bg-fuchsia-600 text-white active:scale-95'}`}>{needsDye ? '染色もどきが必要' : 'この色に染める'}</button>
               </div>}/>
           );
         })()}
