@@ -196,7 +196,7 @@ const beatQuestTalentOwn = (m, k) => (m && m.tl ? beatQuestTalentSum(m.tl.fx, k)
 // 立っている子の「全員の」部品を重ねて掛けた残り(5% と 5% なら 0.9025)
 const beatQuestTalentTeam = (st, k) => st.members.reduce((n, m) => (m.hp > 0 ? n * (1 - beatQuestTalentOwn(m, k)) : n), 1);
 const beatQuestTalentUp = (st) => st.members.filter((m) => m.hp > 0);
-const beatQuestTalentHeal = (m, r) => { if (m.hp > 0 && r > 0) m.hp = Math.min(m.hpMax, m.hp + Math.round(m.hpMax * r)); };
+const beatQuestTalentHeal = (m, r) => { if (m.hp > 0 && r > 0) m.hp = Math.min(m.hpMax, m.hp + Math.round(m.hpMax * r * beatQuestItemsHealMul(m))); };
 // 起きた事を、最後の記録に残す(画面はまだ読まない)
 const beatQuestTalentNote = (st, ev) => { const l = st.log[st.log.length - 1]; if (l) l.tl = [...(l.tl || []), ev]; };
 
@@ -285,7 +285,7 @@ const beatQuestTalentAfter = (st0, st, i, t, raw, dmg) => {
   const h = beatQuestTalentHit(st0, i, t), m = st.members[i], L = m.tl, G = st.tl, K = beatQuestTalentKind(t), arm = t.from === 'arm', mine = arm && beatQuestTalentArmId(t) === L.uq, own = (k) => beatQuestTalentOwn(m, k), part = (k) => beatQuestTalentPart(L.fx, k);
   if (h.bolt > 0 && dmg > 0) { const v = beatQuestExDeal(st, i, Math.round(dmg * h.bolt)); if (v) beatQuestExNote(st, { k: 'bolt', i, v, n: 1 }); }
   if (h.eat) m.guts = Math.max(0, m.guts - h.eat);
-  if (own('drink') && dmg > 0 && m.hp > 0) m.hp = Math.min(m.hpMax, m.hp + Math.round(Math.min(m.hpMax * 0.15, dmg * own('drink')))); // 1回に戻るのは最大ライフの15%まで
+  if (own('drink') && dmg > 0 && m.hp > 0) m.hp = Math.min(m.hpMax, m.hp + Math.round(Math.min(m.hpMax * 0.15, dmg * own('drink') * beatQuestItemsHealMul(m)))); // 1回に戻るのは最大ライフの15%まで
   if (own('pay') && m.hp > 0) m.hp = Math.max(1, m.hp - Math.round(m.hpMax * own('pay')));
   if (part('box')) { if (L.box % 3 === 1) m.guts = Math.min(beatQuestGutsMaxOf(m), m.guts + Math.round(part('box')[2])); if (L.box % 3 === 2) beatQuestTalentHeal(m, part('box')[3]); L.box += 1; }
   if (part('free')) L.free += 1;

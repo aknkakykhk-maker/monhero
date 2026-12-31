@@ -16,6 +16,11 @@ const BEAT_QUEST_SLOT_SHARED = new Set([
 ].map((s) => BEAT_QUEST_SLOT_PREFIX + s));
 // 公開時にも名前が変わらない成績とオプション。
 for (const key of ['mh_beat_quest_rank_v1', 'mh_beat_quest_play_v1', 'mh_beat_quest_volume_v1', 'mh_beat_quest_wield_see_v1']) BEAT_QUEST_SLOT_SHARED.add(key);
+if (typeof BEAT_QUEST_ITEMS_ON !== 'undefined' && BEAT_QUEST_ITEMS_ON) {
+  BEAT_QUEST_SLOT_SHARED.add(BEAT_QUEST_ITEMS_KEY);
+  BEAT_QUEST_SLOT_PRIVATE.add(BEAT_QUEST_ITEM_RUN_KEY);
+  BEAT_QUEST_SLOT_PRIVATE.add(BEAT_QUEST_ITEM_SET_KEY);
+}
 const beatQuestSlotHandles = (key) => BEAT_QUEST_SLOT_PRIVATE.has(key) || BEAT_QUEST_SLOT_SHARED.has(key);
 const beatQuestSlotPickRaw = () => {
   try { return window.localStorage.getItem(BEAT_QUEST_SLOT_PICK); } catch (_) { return undefined; }
