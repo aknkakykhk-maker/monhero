@@ -284,7 +284,7 @@ const beatQuestSlotResetScene = () => {
   Object.assign(BEAT_QUEST_SCENE_SEEN,{ key:'',lead:'',attack:'',onEnd:null });
   Object.assign(BEAT_QUEST_TURN_LIVE,{q:null,unit:0,dealt:0,n:0,w:0,logAt:-1,on:null,reset:null,playing:false,back:false});
   Object.assign(BEAT_QUEST_AUTO,{loop:false,boss:0}); Object.assign(BEAT_QUEST_RUSH_DONE,{seed:0,out:null});
-  BEAT_QUEST_RUSH_LAST.v=null; Object.assign(BEAT_QUEST_RUSH_VIEW,{on:null,reset:null}); // GO.settle/ENTRY.begin は機能本体なので切らない。
+  BEAT_QUEST_RUSH_LAST.v=null; Object.assign(BEAT_QUEST_RUSH_VIEW,{on:null,reset:null,end:null}); // GO.settle/ENTRY.begin は機能本体なので切らない。
   BEAT_QUEST_BOSS_SEEN.key=''; BEAT_QUEST_GAUGE_SEEN.clear(); BEAT_QUEST_CHARGE_SEEN.key='';
   BEAT_QUEST_EX_SEEN.clear(); BEAT_QUEST_BRACE_SE.key=''; BEAT_QUEST_FOE_MET.clear();
   BEAT_QUEST_FORCE_SHOW.key=''; BEAT_QUEST_FORCE_SHOW.hush=0; BEAT_QUEST_LOOT_DONE.key='';

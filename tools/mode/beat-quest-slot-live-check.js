@@ -122,7 +122,10 @@ const guideDone=p=>p.waitForFunction(()=>{if(BQ_PRACTICE.flow||!beatQuestTutoria
 async function stages(){const ctx=await context();try{const h=await open(ctx), map=h.locator('[data-rhythm-hub-story]');
  // ボタンやApp同じ入口で、Reactが実際に描いた物を出してから切り替える。残りの時間差の検査は下で行う。
  await h.locator('[data-beat-quest-howto-open]').first().click();await h.waitForSelector('[data-beat-quest-howto]');
- let old=await snapshot(h);await go(h,3);same(old,await snapshot(h));assert.equal(await h.locator('[data-beat-quest-howto]').count(),0);await readState(h,3);ok('案内を開いた途中で切替。古い窓が次の隊に残らない');
+ // 無限回廊・ビートアタックの画面の控え(開いている印・前の結果・順位)も、次のデータへ持ち越さない
+ await h.evaluate(()=>{BEAT_QUEST_MUGEN_AT.v=true;BEAT_QUEST_MUGEN_DOWN.key='前';BEAT_QUEST_MUGEN_RANK.place=5;BEAT_QUEST_ATTACK_AT.v=true;BEAT_QUEST_ATTACK_LAST.v={run:1};BEAT_QUEST_ATTACK_DIFF.v='前';BEAT_QUEST_ATTACK_RANK.place=5;});
+ let old=await snapshot(h);await go(h,3);same(old,await snapshot(h));assert.equal(await h.locator('[data-beat-quest-howto]').count(),0);await readState(h,3);
+ assert.deepEqual(await h.evaluate(()=>[BEAT_QUEST_MUGEN_AT.v,BEAT_QUEST_MUGEN_DOWN.key,BEAT_QUEST_MUGEN_RANK.place,BEAT_QUEST_ATTACK_AT.v,BEAT_QUEST_ATTACK_LAST.v,BEAT_QUEST_ATTACK_DIFF.v,BEAT_QUEST_ATTACK_RANK.place]),[false,'',0,false,null,'',0],'前のデータの無限回廊・ビートアタックの控えが残った');ok('案内を開いた途中で切替。古い窓が次の隊に残らない');
  await h.evaluate(()=>window.mhBeatQuestPlayStory('bq_ch1_ep1_prologue'));await h.waitForSelector('[data-event-story="bq_ch1_ep1_prologue"]');
  old=await snapshot(h);await go(h,2);same(old,await snapshot(h));assert.equal(await h.locator('[data-event-story]').count(),0);await readState(h,2);ok('物語を読んでいる間に切替。旧台詞と回想既読を持ち越さない');
  await map.click();await h.waitForFunction(()=>BEAT_QUEST_STORE.get().battle?.over==='win'&&BEAT_QUEST_STORE.get().battle?.run?.drop?.includes('plain_charm'));
