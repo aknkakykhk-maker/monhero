@@ -39,9 +39,16 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
-  { date:'2027-01-01 03:15', type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
-    title:'演奏が始まる直前に一時停止しても、止まったままになるように直しました',
-    items:['ビートクエストの戦いで、再開すると、最初のノーツから叩けます。'] },
+  { date:'2027-01-01 04:14', type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title:'演奏前の一時停止と、技の途中で消える装備や光を直しました', seenAliases:['fix-11gbbnz'],
+    items:[
+      '■技の途中で、装備や光が消えることがあったのを直しました',
+      '装備を着けたスエゾーが「かみつき」「テレポート」「クロノキネシス」を出す時も、装備が付いたままになります。',
+      '防具とアクセをたくさん着けていると、スエゾーの「食う」「超熱視線」や、ライガーの「コンビネーション」などで、光・炎・土けむりが出ないことがありました。いつも全部出ます。',
+      'ボスの技を受ける時も、同じように出ない絵があったのを直しました。',
+      '■演奏が始まる直前に一時停止しても、止まったままになるように直しました',
+      'ビートクエストの戦いで、再開すると、最初のノーツから叩けます。',
+    ] },
   { date:'2027-01-01 02:51', type:'update', group:'success', status:'new', helpId:'success-body', image:'images/success/season/care-news.webp?v=b0ffb7145987',
     title:'休む・遊ぶ・通院に、それぞれの場面ができました',
     items:['休むと、モンスターが布団をかぶって眠り、朝になって起きてきます。がっつり休めた時は、眠る前に湯あがりの縁側で涼みます。',
