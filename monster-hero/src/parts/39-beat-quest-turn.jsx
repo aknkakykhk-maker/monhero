@@ -2078,12 +2078,12 @@ const beatQuestPortBegin = (st, no, pool, few, lap, seed) => {
 // ── 港のボスの特徴(社長 2026-12-31 r1226-581〜583「生き返りやシールドとかもモンスターの特徴であってもいいね」) ──
 //   shield … シールドの厚み(最大ライフに対する割合)/ layers … 何枚か。1回の攻撃で割れるのは1枚まで / rage … 攻撃が上がる割合
 const BEAT_QUEST_PORT_TRAIT = Object.freeze({
-  11: Object.freeze({ shield: 0.2, layers: 1 }),                    // 泡のシールドをまとって始まる
+  11: Object.freeze({ shield: 0.35, layers: 1 }),                    // 泡のシールドをまとって始まる
   12: Object.freeze({ back: 0.5, rage: 0.25 }),                     // 倒した瞬間に1回だけ、時を巻きもどして立ち上がる
-  13: Object.freeze({ shield: 0.07, layers: 3, rage: 0.15 }),       // 3枚重ね。割るごとに攻撃が上がる
-  14: Object.freeze({ rage: 0.15, max: 0.6 }),                      // こちらの強化を抜き取って、自分の力にする
+  13: Object.freeze({ shield: 0.07, layers: 3, rage: 0.2 }),       // 3枚重ね。割るごとに攻撃が上がる
+  14: Object.freeze({ rage: 0.22, max: 0.6 }),                      // こちらの強化を抜き取って、自分の力にする
   15: Object.freeze({ heal: 0.001 }),                               // 吸ったガッツ1につき、最大ライフのこの割合だけ回復
-  16: Object.freeze({ rage: 0.1, max: 1 }),                         // 起きてから、ラウンドごとに攻撃が上がり続ける
+  16: Object.freeze({ rage: 0.13, max: 1 }),                         // 起きてから、ラウンドごとに攻撃が上がり続ける
   17: Object.freeze({ closed: 0.4 }),                               // 全員の弦がそろうまで割れないシールド(受けるダメージの割合)
   18: Object.freeze({ shield: 0.04, layers: 1, again: true }),      // 満ち潮になるたびに張り直す
 });
@@ -2512,33 +2512,33 @@ const BEAT_QUEST_STORY_POWER = Object.freeze({
   // 港の主と道中は技ごとに対象と威力を決める。手数や初手で変えない。
   // 新たに抽選化した話の攻撃は仮値。支給品・防御60％で一撃に耐える範囲。丈夫さは移行前の素の値。道中の別技は元の威力。
   11: Object.freeze({ roadHp: 1.12, roadAtk: 5.5, roadSpeed: 68,
-    bossHp: 1, bossDef: 295, bossAtk: 2.9, bossSpeed: 100 }),
+    bossHp: 1.2, bossDef: 295, bossAtk: 7.2, bossSpeed: 100 }),
   12: Object.freeze({ roadHp: 1.26, roadAtk: 8, roadSpeed: 70,
-    bossHp: 1, bossDef: 440, bossAtk: 5.17, bossSpeed: 87, trainHp: 5235, trainAtk: Object.freeze({ Ark: 2.862 }) }),
+    bossHp: 1, bossDef: 440, bossAtk: 5.45, bossSpeed: 87, trainHp: 5235, trainAtk: Object.freeze({ Ark: 2.862 }) }),
   // 一定型
   13: Object.freeze({ roadHp: 1.25, roadAtk: 6.8, roadSpeed: 70,
-    bossHp: 1, bossDef: 630, bossAtk: 1.35, bossSpeed: 87, trainHp: 5370, trainAtk: Object.freeze({ Ark: 3.013 }) }),
+    bossHp: 0.9, bossDef: 630, bossAtk: 1.9, bossSpeed: 87, trainHp: 5370, trainAtk: Object.freeze({ Ark: 3.013 }) }),
   // 追い込み型
   14: Object.freeze({ roadHp: 1.14, roadAtk: 9, roadSecond: 15, roadSpeed: 70,
-    bossHp: 1, bossDef: 560, bossAtk: 5.3, bossSpeed: 80, trainHp: 5505, trainAtk: Object.freeze({ Ark: 1.495, MelWhip: 3.224 }) }),
+    bossHp: 1, bossDef: 560, bossAtk: 7.0, bossSpeed: 80, trainHp: 5505, trainAtk: Object.freeze({ Ark: 1.495, MelWhip: 3.224 }) }),
   // 山場型
   15: Object.freeze({ roadHp: 1.28, roadAtk: 8.2, roadSpeed: 72,
-    bossHp: 1, bossDef: 780, bossAtk: 2.45, bossSpeed: 84, trainHp: 5640, trainAtk: Object.freeze({ Ark: 1.577, MelWhip: 3.4 }) }),
+    bossHp: 0.75, bossDef: 780, bossAtk: 4.15, bossSpeed: 84, trainHp: 5640, trainAtk: Object.freeze({ Ark: 1.577, MelWhip: 3.4 }) }),
   // 開幕型
   16: Object.freeze({ roadHp: 1.15, roadAtk: 11, roadSpeed: 70,
-    bossHp: 1, bossDef: 630, bossAtk: 1.9, bossSpeed: 86, trainHp: 5775, trainAtk: Object.freeze({ Ark: 1.635, MelWhip: 3.526, Tiger: 1.022 }) }),
+    bossHp: 1, bossDef: 630, bossAtk: 3.05, bossSpeed: 86, trainHp: 5775, trainAtk: Object.freeze({ Ark: 1.635, MelWhip: 3.526, Tiger: 1.022 }) }),
   // 一定型
   17: Object.freeze({ roadHp: 1.12, roadAtk: 5.8, roadSpeed: 71,
-    bossHp: 1, bossDef: 272, bossAtk: 3.85, bossSpeed: 73, trainHp: 5910, trainAtk: Object.freeze({ Ark: 1.647, MelWhip: 3.551, Tiger: 1.029 }) }),
+    bossHp: 1, bossDef: 272, bossAtk: 5.9, bossSpeed: 73, trainHp: 5910, trainAtk: Object.freeze({ Ark: 1.647, MelWhip: 3.551, Tiger: 1.029 }) }),
   // 一定型
   18: Object.freeze({ roadHp: 1.15, roadAtk: 10.1, roadSpeed: 71,
-    bossHp: 1, bossDef: 417, bossAtk: 3.1, bossSpeed: 77, trainHp: 6045, trainAtk: Object.freeze({ Ark: 1.717, MelWhip: 3.703, Tiger: 1.073, Yaobikuni: 1.674 }) }),
+    bossHp: 0.8, bossDef: 417, bossAtk: 5.3, bossSpeed: 77, trainHp: 6045, trainAtk: Object.freeze({ Ark: 1.717, MelWhip: 3.703, Tiger: 1.073, Yaobikuni: 1.674 }) }),
   // 追い込み型
   19: Object.freeze({ roadHp: 1.08, roadAtk: 9.2, roadSpeed: 73,
-    bossHp: 1, bossDef: 270, bossAtk: 2.35, bossSpeed: 92, trainHp: 6180, trainAtk: Object.freeze({ Ark: 1.437, MelWhip: 3.098, Tiger: 0.898, Yaobikuni: 1.401 }) }),
+    bossHp: 1, bossDef: 270, bossAtk: 3.45, bossSpeed: 92, trainHp: 6180, trainAtk: Object.freeze({ Ark: 1.437, MelWhip: 3.098, Tiger: 0.898, Yaobikuni: 1.401 }) }),
   // 山場型
   20: Object.freeze({ roadHp: 1.14, roadAtk: 7.8, roadSecond: 9, roadSpeed: 70,
-    bossHp: 1, bossDef: 120, bossAtk: 4.5, bossSpeed: 82, trainHp: 6315, trainAtk: Object.freeze({ Ark: 1.296, MelWhip: 2.796, Tiger: 0.81, Yaobikuni: 1.264 }) }),
+    bossHp: 1, bossDef: 120, bossAtk: 6.7, bossSpeed: 82, trainHp: 6315, trainAtk: Object.freeze({ Ark: 1.296, MelWhip: 2.796, Tiger: 0.81, Yaobikuni: 1.264 }) }),
 });
 // 3・4話は仲間が2体の時に、道中とボスで受ける攻撃の回数が逆転する。
 // 人数による元の補正の後に使う、2体での物語専用の値。レベルや装備には連動させない。

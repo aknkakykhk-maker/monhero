@@ -232,6 +232,7 @@ function journey(pick, plan, sample, finish = 20) {
   const s = resume ? structuredClone(resume.state) : empty([pick, ...Q.beatQuestStarterMatesOf(pick)]);
   if (!resume) s.starter = { v: 1, pick, joined: [] };
   let extraDays = resume?.extraDays || 0, regroup = resume?.regroup || false;
+  let learned = false;
   const rows = resume ? resume.rows.slice() : [];
   for (const no of range(rows.length + 1, finish)) {
     if (no === 10 && plan.snapshot) plan.snapshot(structuredClone({ state: s, rows, extraDays, regroup }));
@@ -243,12 +244,12 @@ function journey(pick, plan, sample, finish = 20) {
     s.story = Q.beatQuestStoryWith(s.story, 'started', no);
     let now = Date.UTC(2026, 11, no + extraDays, 3); // 1話ずつ別の日。1日5回とチケットを超えない
     function play(mode, kind, retry = 0, train = {}) {
-      if (regroup) redistribute(s);
+      if (regroup || (plan.wise && no >= 9) || (learned && no >= 11)) redistribute(s); // plan.wise … 武器を、使う技の威力で配り直す人
       else equipArms(s);
       const port = no >= 11 || (no === 10 && mode !== 'story');
       if (port && plan.outfit) plan.outfit(s, mode === 'story' ? no : no + 1);
       if ((no >= 11 && plan.defense) || (plan.days && regroup)) equipLife(s, true, !plan.defenseOnly || regroup);
-      else if (plan.lifeFromPort && no >= 11) equipLife(s);
+      else if ((plan.lifeFromPort || learned) && no >= 11) equipLife(s);
       else equipArmor(s);
       tidy(s);
       packItems(s, mode === 'story');
@@ -258,7 +259,7 @@ function journey(pick, plan, sample, finish = 20) {
       const armor = worn(s).size, weapons = held(s);
       const picked = [...weapons].filter(uid => !uid.startsWith('gift-')).length;
       const plus = s.arms.items.reduce((total, w) => total + (weapons.has(w.uid) ? w.plus : 0), 0);
-      const opt = { ...plan, mode, no, seed, now, vary: true, regroup, ...train };
+      const opt = { ...plan, mode, no, seed, now, vary: true, regroup: regroup || !!plan.light, ...train };
       const life = plan.compareLife && mode === 'story' && !retry && no >= 11 ? lifeTrial(s, opt) : null;
       const measure = plan.measure && mode === 'story' && !retry && no >= (plan.measureFrom || 11);
       const result = measure ? plan.measure(s, opt, settle) : fight(s, opt, settle);
@@ -269,7 +270,21 @@ function journey(pick, plan, sample, finish = 20) {
     const row = { no, ...first, attempts: 1, laps: [], training: [] };
     rows.push(row);
     let cleared = first.win;
-    while (!cleared && row.attempts < 15) cleared = play('story', 0, row.attempts++).win;
+    while (!cleared && row.attempts < 15) {
+      if (plan.learn && no >= 11) learned = true; // plan.learn … 港で1度負けたら、その後は武器を威力で配り直し、防具はライフを優先して付ける人
+      // plan.between … 2回負けるごとに、翌日、ふだんと同じ回数の周回と修行をしてから挑み直す(同じ装備のまま挑み続けない人)
+      if (plan.between && no > 1 && row.attempts % 2 === 0) {
+        now = Date.UTC(2026, 11, no + ++extraDays, 3);
+        for (let j = 0; j < plan.laps; j++) play('lap', 41, row.attempts * 10 + j, { no: no - 1 });
+        for (let j = 0; j < (plan.practice || 0); j++) {
+          const next = practiceAt(s), pay = next && Q.beatQuestTrainPay(s.trainDaily, s.farm, now);
+          if (!pay) break;
+          Object.assign(s, pay);
+          play('train', 42, row.attempts * 10 + j, next);
+        }
+      }
+      cleared = play('story', 0, row.attempts++).win;
+    }
     // 別枠の追跡測定だけ。通常の初勝率・15回の打ち切りとは混ぜない。
     // 一つ前を周回できなければ成功する場所まで戻る。所持品、経験値、強化費は全てそのまま。
     if (!cleared && plan.growth && no > 1) {
@@ -315,7 +330,7 @@ function journey(pick, plan, sample, finish = 20) {
     if (no === finish) break;
     if (plan.beforeLaps && no >= 10) plan.beforeLaps(s, no + 1);
     // 追加育成で修行の回数を使った日は、突破後の通常の周回・修行を翌日に行う。
-    if (row.growth) now = Date.UTC(2026, 11, no + ++extraDays, 3);
+    if (row.growth || (plan.between && row.attempts > 2)) now = Date.UTC(2026, 11, no + ++extraDays, 3);
     for (let j = 0; j < plan.laps; j++) row.laps.push(play('lap', j + 1).win);
     for (let j = 0; j < (plan.practice || 0); j++) {
       const next = practiceAt(s);

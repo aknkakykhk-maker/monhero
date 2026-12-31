@@ -5,7 +5,7 @@ const { Q, seedOf, begin, advance, range } = require('./beat-quest-port-run');
 const { fixed } = require('./beat-quest-port-teams');
 
 function windowDamage(sample, factor) {
-  const no = 20, team = fixed(no, 3, 2, 'story', null, 20);
+  const no = 20, team = fixed(no, 4, 2, 'story', null, 20);
   let b = begin(team, { no, seed: seedOf(sample, no) });
   for (let step = 0; step < 2; step++) b = advance(team, { ...b, over: 'win', run: { ...b.run, settled: step } });
   const life = b.foe.hpMax;

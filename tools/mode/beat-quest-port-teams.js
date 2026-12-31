@@ -69,12 +69,12 @@ function preparedArms(sp, tier, max, i) {
   const chosen = [...new Set([...first, ...options.filter(x => x.support), ...options])].slice(0, 4);
   return chosen.map(x => x.w);
 }
-function dress(s, tier, max) {
+function dress(s, tier, max, rarity = max ? 'R' : 'U', plus = 5) {
   const items = [], members = {};
   for (const [i, m] of s.party.members.entries()) {
     const ids = ['wood_shield', 'drum_stick', 'plain_charm', 'metronome'].map((base, j) => {
-      const it = { uid: Q.beatQuestArmorUidOf('c' + i + '-' + j), ...Q.beatQuestArmorDropMeta(base, tier, max ? 'R' : 'U') };
-      it.plus = max ? Q.beatQuestGearPlusMaxOf(it) : 5;
+      const it = { uid: Q.beatQuestArmorUidOf('c' + i + '-' + j), ...Q.beatQuestArmorDropMeta(base, tier, rarity) };
+      it.plus = max ? Q.beatQuestGearPlusMaxOf(it) : plus;
       items.push(it);
       return it.uid;
     });
@@ -86,7 +86,7 @@ function dress(s, tier, max) {
   const read = Q.beatQuestStoryEquipRead(s.storyEquipRaw, common(s));
   assert(read.ok && read.active);
   assert.deepEqual(JSON.parse(JSON.stringify(read.record.members)), members, '防具・アクセの枠が違う');
-  for (const it of s.gear.items) assert.equal(it.plus, max ? Q.beatQuestGearPlusMaxOf(it) : 5);
+  for (const it of s.gear.items) assert.equal(it.plus || 0, max ? Q.beatQuestGearPlusMaxOf(it) : plus);
 }
 function fixed(no, stage = 1, index = 0, mode = 'story', team = null, level = levelOf(no), road = false) {
   const max = stage === 4, good = stage >= 3, ch = chapter(no);
@@ -110,4 +110,10 @@ function fixed(no, stage = 1, index = 0, mode = 'story', team = null, level = le
   if (good) dress(s, tier, max);
   return s;
 }
-module.exports = { baseTeam, levelOf, fixed, counters, receive };
+// その話までに拾える防具とアクセを付けた隊。武器は同じ装備ランク(もらった物相当)のまま、防具は拾ったままの強化なし・ふつうのレア度。
+function picked(no) {
+  const s = fixed(no);
+  dress(s, chapter(no), false, 'N', 0);
+  return s;
+}
+module.exports = { picked, baseTeam, levelOf, fixed, counters, receive };

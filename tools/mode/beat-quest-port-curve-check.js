@@ -3,7 +3,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const { Q, range, seedOf, begin, advance, hp, fight, unguarded } = require('./beat-quest-port-run');
-const { fixed, counters, levelOf } = require('./beat-quest-port-teams');
+const { fixed, picked, counters, levelOf } = require('./beat-quest-port-teams');
 const { picks, routes, journey } = require('./beat-quest-port-journey');
 const { summarize, byRoute } = require('./beat-quest-port-curve');
 const { measure, change, outfit, summarize: spreadSummary } = require('./beat-quest-port-spread');
@@ -129,16 +129,20 @@ for (const no of range(11, 20)) {
   }
   // 勝敗に左右されずに3戦とも必ず見る。勝った印だけを付けて、次の敵は本体に作らせる(支給の隊では山場に着けない話がある)
   let seen = 0;
+  const gearOn = picked(no), wornAt = [];
+  for (let b = begin(gearOn, { no, seed }); b; b = b.run.step < b.run.foes.length - 1 ? advance(gearOn, { ...b, over: 'win', run: { ...b.run, settled: b.run.step } }) : null) wornAt.push(b.members.map((m) => ({ ...m, hp: m.hpMax })));
+  const worn = (step) => wornAt[step];
   for (let b = begin(plain, { no, seed }); b; b = b.run.step < b.run.foes.length - 1 ? advance(plain, { ...b, over: 'win', run: { ...b.run, settled: b.run.step } }) : null) {
     checkPort(b, !!b.run.lap);
     if (b.foe.kind === 'boss') {
-      assert.equal(b.foe.hpMax, scaledHp(boss.hp, no), '物語の山場に周回の短縮を掛けない');
+      assert.equal(b.foe.hpMax, scaledHp(boss.hp * row.bossHp, no), '物語の山場に周回の短縮を掛けない');
       assert.equal(b.foe.port.taken, row.bossTaken, '物語だけに港の守りを反映');
     }
     const probe = unguarded(b);
     assert(probe.shots >= b.foe.techs.length);
-    // 防御を捨てれば満タンから倒れる。成績60％では支給品だけでも各技に耐える。
-    const hard = unguarded(b, .6);
+    // その話までに拾える防具とアクセ・同じ装備ランクの武器を付けた隊なら、成績60％の防御で、どの技の1撃にも耐える。
+    //   敵の1撃に上限は無い(社長 r1226-518・610)ので、「付けられる物を付ければ耐える」で見る(2026-12-31 窓口の決め)。見る戦いと技の数は前と同じ
+    const ready60 = { ...b, members: worn(b.run.step) }, hard = unguarded(ready60, .6);
     if (hard.lethal) tooHard.push(`第${no}話 ${b.run.step + 1}戦目 ${b.foe.sp} ${hard.lethal}/${hard.shots}通り(最大 ライフの${Math.round(hard.peak * 100)}%)`);
     seen++;
   }

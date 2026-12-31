@@ -200,7 +200,7 @@ for (const round of [1, 2]) {
   b = beforeFoe(b);
   assert.equal(b.round, 4); assert.equal(b.foe.port.awake, 4); assert.equal(b.foe.adventureTaken, 1);
   assert.equal(Q.beatQuestFoeTechNow(b).portMul, 1.3);
-  assert.equal(Q.beatQuestFoeTechNow(beforeFoe(foe(foe(b)))).portMul, 1.2); // 寝起きの +30% は切れるが、怒りはラウンドごとに +10% ずつ残る(r1226-583)
+  assert.equal(Q.beatQuestFoeTechNow(beforeFoe(foe(foe(b)))).portMul, 1 + 2 * Q.BEAT_QUEST_PORT_TRAIT[16].rage); // 寝起きの +30% は切れるが、怒りはラウンドごとに残る(r1226-583。割合は特徴の表)
   const x = start(16, { boss: { ...Q.beatQuestStoryBossOf(16), speed: 1 } });
   const m = x.members[x.queue[0].i]; m.pow = m.wise = 3000;
   const woke = act(x, 3);

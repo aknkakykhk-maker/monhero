@@ -22,7 +22,7 @@ const strike = (b, set) => { for (let g = 0; g < 12 && !(Q.beatQuestTurnNow(b).w
 {
   let b = boss(13), rage = []; ok('第13話: シールドは3枚', Q.beatQuestPortTraitMarks(b).some((x) => x.t === 'シールド 3枚'));
   for (let i = 0; i < 3; i++) { b = strike(b, (f) => { f.port.sh = 1; }).b; rage.push(b.foe.port.rage); }
-  ok('1枚割るごとに攻撃が上がり、3枚で無くなる', !(b.foe.port.sh > 0) && rage.every((v, i) => Math.abs(v - 0.15 * (i + 1)) < 1e-9), rage.join('/'));
+  ok('1枚割るごとに攻撃が上がり、3枚で無くなる', !(b.foe.port.sh > 0) && rage.every((v, i) => Math.abs(v - Q.BEAT_QUEST_PORT_TRAIT[13].rage * (i + 1)) < 1e-9), rage.join('/'));
 }
 {
   let b = boss(18); const up = []; b.foe.port.sh = 0; b.foe.port.layers = 0;
