@@ -623,6 +623,10 @@
       "role": "ビートクエストの22体の、武器を持つ所の点(手の輪郭・大きさ・浮かせる所)。公開の印 BEAT_QUEST_ALL31_ON が入っている時だけ、39-beat-quest-wield.jsx の表へ足す"
     },
     {
+      "file": "39-beat-quest-form-kids.jsx",
+      "role": "ビートクエストの28体の技で、体の形を動かす型の、残りの22体(腕の輪郭・羽・しっぽ・傘・枝・パンドラの天使と悪魔・フロリエルの変わった姿)。公開の印 BEAT_QUEST_ALL31_ON が入っている時だけ、39-beat-quest-form.jsx の表へ足す"
+    },
+    {
       "file": "39-beat-quest-arm.jsx",
       "role": "ビートクエストの武器と技の作り直しの土台(r1223-229〜241)の計算と保存の形だけ。武器20種の役割の表・技のつながりの倍率・効果をかける/使い切る・敵の番とラウンドの終わり・新しいキー mh_beat_quest_open_weapons_v3・mh_beat_quest_open_wield_v3 の正規化・1体4枠・重ねる・分解。戦いと画面へはまだつないでいない",
       "pure": true
