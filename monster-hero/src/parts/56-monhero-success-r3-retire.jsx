@@ -99,7 +99,12 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
   const [showBox, setShowBox] = useState(false);
   const [, setTablesReady] = useState(0);
   useMsxR3Lines(s.aid);
-  useEffect(() => { let alive = true; msxR3ReadBox().then((b) => { if (alive) setBox(b); }); return () => { alive = false; }; }, [res]);
+  useEffect(() => {
+    if (showBox) return undefined;
+    let alive = true;
+    msxR3ReadBox().then((b) => { if (alive) setBox(b); });
+    return () => { alive = false; };
+  }, [res, showBox]);
   useEffect(() => { let alive = true; msxR3LoadTables().then(() => { if (alive) setTablesReady((n) => n + 1); }); return () => { alive = false; }; }, []);
   // 引退の結果の画面: 登録待ちが残っていたら送り直し、送れたら自分の順位を出し直す(待たない・落ちない)
   // ★フックは早期リターンより前に置く(後ろに置くと step が進んだときにフックの数が変わって画面が落ちる)
@@ -128,7 +133,7 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
   const near = RK.slice(Math.max(0, Math.min(ri - 1, RK.length - 4)), Math.max(0, Math.min(ri - 1, RK.length - 4)) + 4); // 1つ下・いま・上2つの4枚
   const nextR = RK[ri + 1] || null;
 
-  if (showBox) return <MsxR3Box onClose={() => { setShowBox(false); setRes(null); }}/>;
+  if (showBox) return <MsxR3Box onClose={() => { setShowBox(false); if (res && res.full) setRes(null); }}/>;
 
   // ---- E0 最終の評価(育成グレード) ----
   // 参考 v4 180〜186秒の形: モンスターを場面いっぱいに → 大きなグレードの印 → 総合力を真ん中に・次のグレードまでの棒(docs/spec/MONSUC_UI.md)
