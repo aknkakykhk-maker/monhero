@@ -64,10 +64,13 @@ const beatQuestStoryForce = (base, no, train = false, ch = 1) => {
   if (!train && BEAT_QUEST_FORCE_LINE[no]) return BEAT_QUEST_FORCE_LINE[no];
   return no >= 3 && no <= (train ? 16 : 10) ? Math.round(base * (1 + (no - 2) * 0.002)) : base;
 };
+// 譜面の段を決める数。見せる推奨(上の表)とは分ける: 準備した人の譜面が、表に合わせてむずかしくならないようにする(窓口 2027-01-01)
+//   第2章は、もらった武器と拾った装備での進み方。話数と同じLvで見積もった値との差は後半ほど小さく、第3章は見積もりのまま続く。第1章と修行は、見せる推奨と同じ
+const beatQuestDanForce = (base, no, train = false, ch = 1) => (train || no <= 10 ? beatQuestStoryForce(base, no, train, ch) : no <= 20 ? Math.round(base * (1 + (21 - no) * .0085)) : base);
 // 戦いから、物語・修行の段の決め手 { ratio: 隊の総合力 ÷ 推奨, ch: 章, no: 話 } を出す。物語・修行でなければ null
 const beatQuestDanStory = (b, arms) => {
   const run = b && b.run; if (!run || !(run.story || run.train)) return null;
   const members = Array.isArray(b.members) ? b.members : [], lv = Number(run.trainLv) || Number(run.story) || 1;
-  const need = beatQuestStoryForce(beatQuestForceNeed(lv, members.length, beatQuestForceGot(arms, lv)), lv, !!run.train, run.ch);
+  const need = beatQuestDanForce(beatQuestForceNeed(lv, members.length, beatQuestForceGot(arms, lv)), lv, !!run.train, run.ch);
   return { ratio: need > 0 && members.length ? beatQuestForceSum(members) / need : 1, ch: Number(run.ch) || 1, no: Number(run.story) || Number(run.trainLv) || 0, ...(beatQuestLessonFight(run) === 1 ? { tap: true } : {}) /* はじめての1戦目は、叩くだけの譜面 */ };
 };

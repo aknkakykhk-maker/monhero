@@ -190,10 +190,10 @@ function playOne(b, opt, result, rng) {
   }
   return Q.beatQuestRunSettle(b);
 }
-function suggested(b, arms) {
+function suggested(b, arms, of = Q.beatQuestStoryForce) { // of … 譜面の段を決める数を見る時は beatQuestDanForce
   const { run, members } = b, lv = run.trainLv || run.story;
   const base = Q.beatQuestForceNeed(lv, members.length, Q.beatQuestForceGot(arms, lv));
-  return Q.beatQuestStoryForce(base, run.train ? lv : run.story, !!run.train, run.ch);
+  return of(base, run.train ? lv : run.story, !!run.train, run.ch);
 }
 function fight(s, opt, settle) {
   const mod = b => (opt.mod ? opt.mod(b) : b); // 測る時だけ、敵のライフと攻撃に倍率を掛ける(beat-quest-port-total.js)
@@ -207,7 +207,7 @@ function fight(s, opt, settle) {
       result.force = Q.beatQuestForceSum(b.members);
       result.level = b.members[0].lv;
       result.need = suggested(b, s.arms);
-      assert.equal(result.force / result.need, dan.ratio, '推奨と譜面の物差しのずれ');
+      assert.equal(result.force / suggested(b, s.arms, Q.beatQuestDanForce), dan.ratio, '画面と譜面の物差しのずれ');
       result.shift = Q.beatQuestDanShift(dan.ratio);
     }
     if (result.boss) result.bossShift = Q.beatQuestDanShift(dan.ratio);
