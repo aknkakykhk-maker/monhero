@@ -261,6 +261,8 @@ const BGM_TRACK_LISTED_FROM = Object.freeze({
   melo_dear_santa_short: '2026-11-28T10:00:00+09:00',
   melo_winter_fall: '2026-11-28T10:00:00+09:00',
   melo_winter_fall_short: '2026-11-28T10:00:00+09:00',
+  // お正月の新曲 YOU SHALL RISE(台帳 r1226-625・626)。1/1 0:00 から
+  melo_you_shall_rise: '2027-01-01T00:00:00+09:00',
 });
 const bgmTrackListed = (track, nowMs = Date.now()) => {
   const id = track && track.id;

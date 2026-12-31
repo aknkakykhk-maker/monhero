@@ -1,0 +1,8 @@
+listen:you_shall_rise | mua excited 0:55からぐっと来て、2:00でいちばん強いの来る！ 声出してこ〜っ♪
+listen:you_shall_rise | kiki happy 1:47からすこし落ち着くんでつ。2:00の前の、しずかなどきどきが好きでつ
+listen:you_shall_rise | momosuke excited 2:00から2:26まで、ずーっといちばん強いの！！ ももは最後まで全力だよ♡
+listen:you_shall_rise | dra happy どっしりした速さで、一段ずつ上っていく曲だな。2:00が頂上だよ
+listen:you_shall_rise | atsu happy 2:26まで強いまま走りきる曲だからさ、最後の一打までバシッと締めよ笑
+listen:you_shall_rise | kyuko normal 0:55で上げて、1:21で一回引いて、2:00で一番上。引き算が効いてるんだよね〜
+listen:you_shall_rise | sorashido excited BPM110、強い音41%・軽い音2%・・・！ 一打一打が重いぜ・・・！
+listen:you_shall_rise | erubin normal 1:21からと1:47からは、少し肩の力を抜けるよ。2:00に備えておこうか

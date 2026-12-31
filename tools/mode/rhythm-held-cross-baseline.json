@@ -249,7 +249,9 @@
   "kanon/MASTER": 0,
   "kanon/HELL": 0,
   "kanon_short/MASTER": 0,
-  "kanon_short/HELL": 0
+  "kanon_short/HELL": 0,
+  "you_shall_rise/MASTER": 0,
+  "you_shall_rise/HELL": 0
  },
  "history": [
   {
@@ -386,6 +388,11 @@
    "at": "2026-12-28T02:36",
    "reason": "新曲 Kanon(原曲・short ver.)を公開",
    "changed": 4
+  },
+  {
+   "at": "2026-12-31T04:16",
+   "reason": "新曲 YOU SHALL RISE を公開(新曲の行だけ足した・台帳 r1226-625・626)",
+   "changed": 2
   }
  ]
 }
