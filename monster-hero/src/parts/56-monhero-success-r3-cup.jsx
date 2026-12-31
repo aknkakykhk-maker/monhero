@@ -640,7 +640,7 @@ function MsxR3Battle({ owned = {}, run, setRun, v, ev, ctx, bondLv, onPause, deb
     const r = SUC.rematch(s, item, owned);
     if (using || !r.out.ok) return;
     setUsing(true);
-    const saved = await setRun({ ...run, lost: undefined, ...(b.kind === 'summit' ? { arcPick: `${s.turn}:${b.round}` } : {}), s: r.state, log: [...(run.log || []), { turn: s.turn, t: `${item === 'rainbow' ? '虹の時渡りの砂時計' : '時渡りの砂時計'}でやり直した` }].slice(-20) }, false, r.out);
+    const saved = await setRun({ ...run, lost: undefined, ...(b.kind === 'summit' ? { arcPick: `${s.turn}:${b.round}` } : {}), s: r.state, r3skip: undefined, log: [...(run.log || []), { turn: s.turn, t: `${item === 'rainbow' ? '虹の時渡りの砂時計' : '時渡りの砂時計'}でやり直した` }].slice(-20) }, false, r.out);
     setUsing(false);
     if (saved === true) setStep('card');
   };
