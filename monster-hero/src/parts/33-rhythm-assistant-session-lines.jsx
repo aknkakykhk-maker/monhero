@@ -126,6 +126,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:humanoid': [['excited', '0:57から30秒、ずっとサビなの！ ここまぢでアガる♪']],
     'listen:walkure': [['excited', '1:37でいちばん強いとこ来るの！ そこからずっとアガるぢゃん♪']],
     'listen:winter_fall': [['excited', '1:10でいちばん強いとこ来るの！ そこからずっとアガるぢゃん♪']],
+    'listen:you_shall_rise': [['excited', '0:55からぐっと来て、2:00でいちばん強いの来る！ 声出してこ〜っ♪']],
     'listen:zenbu_hissatsuwaza': [['excited', '1:31からいちばん強いの！ 最後まで全開で駆け抜けるやつなのー♪']],
   },
   kiki: {
@@ -250,6 +251,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:humanoid': [['normal', '0:25で1度静かになるところ、すっとした感じが好きでつ']],
     'listen:walkure': [['normal', '5:02からの静かな所、音がすっと引いてとてもきれいでつ♪']],
     'listen:winter_fall': [['normal', '0:02から0:24までの静かな始まり、とてもきれいでつ♪']],
+    'listen:you_shall_rise': [['happy', '1:47からすこし落ち着くんでつ。2:00の前の、しずかなどきどきが好きでつ']],
     'listen:zenbu_hissatsuwaza': [['normal', '1:03の静かなところで1回ひと息つけまつ。そこからまた全力でつ']],
   },
   momosuke: {
@@ -374,6 +376,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:humanoid': [['excited', '0:57からのサビで、もう最高潮！！ 一緒に盛り上がろ♡']],
     'listen:walkure': [['excited', '2:20も2:39もいちばん強い！ ももはこの勢いが大好き♡']],
     'listen:winter_fall': [['excited', '2:22も2:48も3:07もいちばん強い！ ももはこの勢いが大好き♡']],
+    'listen:you_shall_rise': [['excited', '2:00から2:26まで、ずーっといちばん強いの！！ ももは最後まで全力だよ♡']],
     'listen:zenbu_hissatsuwaza': [['excited', 'サビは1:31から最後までだよ♡ ずっと最高潮で止まらないよ♡']],
   },
   dra: {
@@ -498,6 +501,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:humanoid': [['troubled', 'Lv.50だぞ。短いけど、おでには大冒険だな']],
     'listen:walkure': [['normal', '11分32秒もある長い冒険だな。BPM216で駆け抜けるからな']],
     'listen:winter_fall': [['normal', '5分近くある長い冒険だな。BPM166で駆け抜けるからな']],
+    'listen:you_shall_rise': [['happy', 'どっしりした速さで、一段ずつ上っていく曲だな。2:00が頂上だよ']],
     'listen:zenbu_hissatsuwaza': [['happy', 'BPM193の全力疾走だな。2分足らずで一気に突っ切るぞ']],
   },
   atsu: {
@@ -622,6 +626,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:humanoid': [['happy', '1:33で静かに締めるとこ、きれいだよね笑']],
     'listen:walkure': [['happy', '8:12からいちばん強いまま、最後まで押し切るの熱いよね笑']],
     'listen:winter_fall': [['happy', '3:58でいちばん強いところを越えて、最後に静かに締めるのいいよね笑']],
+    'listen:you_shall_rise': [['happy', '2:26まで強いまま走りきる曲だからさ、最後の一打までバシッと締めよ笑']],
     'listen:zenbu_hissatsuwaza': [['happy', '1:45でもう1回いちばん強くなって、そのまま締めるのいいね笑']],
   },
   kyuko: {
@@ -746,6 +751,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:humanoid': [['normal', '強め→静か→強め、を2回やってからサビに入るんだよねぇ']],
     'listen:walkure': [['happy', '4:33で1回静かに落として、8:12でまた1番上まで上げる。構成が効いてるんだよね〜']],
     'listen:winter_fall': [['happy', '1:37でいったん落として、2:22でまた1番上まで上げる。構成が効いてるんだよね〜']],
+    'listen:you_shall_rise': [['normal', '0:55で上げて、1:21で一回引いて、2:00で一番上。引き算が効いてるんだよね〜']],
     'listen:zenbu_hissatsuwaza': [['happy', '0:34で強めに入って、1:03で1回静かにして、1:31で爆発する構成なんだよね〜']],
   },
   sorashido: {
@@ -870,6 +876,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:humanoid': [['excited', '好きな曲です！ BPM159で606ノーツ、Lv.50。全部計算済みです・・・！']],
     'listen:walkure': [['normal', 'BPM216で3460ノーツ！ 強い音54%・軽い音3%、力で押し切る配分だぜ・・・！']],
     'listen:winter_fall': [['normal', 'BPM166、強い音46%・軽い音6%。力で押していく配分だぜ・・・！']],
+    'listen:you_shall_rise': [['excited', 'BPM110、強い音41%・軽い音2%・・・！ 一打一打が重いぜ・・・！']],
     'listen:zenbu_hissatsuwaza': [['normal', 'BPM193です。強く打つ音が46%・・・！ 叩きごたえのある音です']],
   },
   erubin: {
@@ -994,6 +1001,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:humanoid': [['normal', '1:27で強めに落ちる所、少しほっとできるね']],
     'listen:walkure': [['normal', '5:14や6:33の静かな所は落ち着くね。長い曲だし、そこで息を整えようかな']],
     'listen:winter_fall': [['normal', '1:37や3:13の落ち着いた所でひと息。長い曲だし、そこで整えようかな']],
+    'listen:you_shall_rise': [['normal', '1:21からと1:47からは、少し肩の力を抜けるよ。2:00に備えておこうか']],
     'listen:zenbu_hissatsuwaza': [['normal', '1:03の静かなところ、ここで落ち着いて息を整えようね']],
   },
 });
