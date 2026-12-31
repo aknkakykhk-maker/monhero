@@ -21,18 +21,19 @@ const MSX_XM3_ART = Object.freeze({
 });
 const msxXm3Src = (n) => MSX_XM3_ART[n] || msxXmSrc(n);
 // すべる遊びの決まり。far … いっぱいまで引いた時に進む幅(画面の幅に対して)/ at … 旗までの幅(3つ。順番は育成ごと)/ perfect・good … 旗からのずれ(画面の幅に対して)/ tap … これより短く引いただけなら、すべらない / pull … いっぱいまで引くのに要る指の動き(画面の幅に対して・最大px)
-const MSX_XM3_PLAY = Object.freeze({ tate: Object.freeze({ far: 0.7, at: Object.freeze([0.34, 0.45, 0.56]), perfect: 0.04, good: 0.115 }), yoko: Object.freeze({ far: 0.58, at: Object.freeze([0.28, 0.37, 0.46]), perfect: 0.026, good: 0.075 }), tap: 0.1, pull: Object.freeze([0.5, 230]), roll: 760 });
+const MSX_XM3_PLAY = Object.freeze({ tate: Object.freeze({ far: 0.66, at: Object.freeze([0.32, 0.42, 0.52]), perfect: 0.04, good: 0.115 }), yoko: Object.freeze({ far: 0.58, at: Object.freeze([0.28, 0.37, 0.46]), perfect: 0.026, good: 0.075 }), tap: 0.1, pull: Object.freeze([0.5, 230]), roll: 760 });
 const msxXm3Judge = (d, A) => (d <= A.perfect ? 2 : d <= A.good ? 1 : 0);
 // 旗までの遠さの順番。育成ごとに決まる(開き直しても同じ)
 const msxXm3Order = (id) => { let h = 11; for (const ch of String(id || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return [[0, 1, 2], [1, 0, 2], [1, 2, 0], [0, 2, 1], [2, 0, 1]][(h >>> 4) % 5]; };
 const msxXm3Layout = (W, H) => {
   const L = msxSeaLayout(W, H, 0.52); const land = L.land; const sw = land ? Math.min(W * 0.15, H * 0.34) : Math.min(W * 0.33, H * 0.2);
-  const run = { ...(land ? MSX_XM3_PLAY.yoko : MSX_XM3_PLAY.tate), sw, x: W * (land ? 0.37 : 0.22), y: H * (land ? 0.71 : 0.795), k: land ? 0.2 : 0.36, mh: sw * 1.12, flag: sw * (land ? 0.95 : 0.98) }; // k … 丘のかたむき(横に1進むと下へ k)
+  const run = { ...(land ? MSX_XM3_PLAY.yoko : MSX_XM3_PLAY.tate), sw, back: land ? 0.42 : 0.24, x: W * (land ? 0.37 : 0.215), y: H * (land ? 0.71 : 0.795), k: land ? 0.2 : 0.36, mh: sw * 1.12, flag: sw * (land ? 0.95 : 0.8) }; // k … 丘のかたむき(横に1進むと下へ k)/ back … 引いた時に下がる幅。縦は、いちばん遠い旗の先まで画面に入る所が最長
   return { ...L, box: L.box.map((b) => ({ ...b, s: b.s * 1.04 })), big: land ? { x: L.big.x, y: H + 6, s: Math.min(W * 0.33, H * 0.74) } : { x: W / 2, y: H - (L.low ? 2 : 10), s: Math.min(W * 0.78, H * 0.4) }, toy: land ? [{ x: L.big.x - W * 0.19, y: H * 0.42 }, { x: L.big.x + W * 0.19, y: H * 0.42 }] : L.toy, run };
 };
 function MsxXm3Stage({ P }) {
   const lit = P.opened && P.grade !== 'miss'; const R = P.L.run; const go = P.phase === 'zoom' || P.phase === 'play'; const s = R.mh / P.L.mon.h; const c = P.L.mon; const px = (v) => `${v.toFixed(1)}px`;
   return <><img className="sea-bg" src={msxXm3Src(`xm3-${P.L.land ? 'yoko' : 'tate'}-${lit ? 1 : 0}`)} alt="" draggable={false} data-msx-xm3-lit={lit ? 1 : 0}/>
+    {go && !P.L.land ? <style>{`.msx-xm.xm3 .xm-aid{translate:${px(P.L.W * 0.4)} ${px(-P.L.H * 0.075)};scale:.86}`}</style> : null /* 縦は、助手が丘の右の上に立つ(出発の所のモンスターと旗が、足を隠さない) */}
     {go ? <style>{`.msx-xm.xm3 .xm-mon{scale:${s.toFixed(3)};translate:${px(R.x - c.x - c.h * 0.5 * (1 - s))} ${px(R.y - R.sw * 0.17 - c.y)}}`}</style> : null}
     {P.phase === 'play' ? <MsxXm3Slope P={P}/> : null}</>;
 }
@@ -44,7 +45,7 @@ function MsxXm3Slope({ P }) {
     const q = st.current; let raf = 0; let last = performance.now(); const m0 = R.mh / L.mon.h; const at = (i) => R.at[order[Math.min(2, i)]] * W; const put = (e, x, extra = '') => { if (e) e.style.transform = `translate3d(${(R.x + x).toFixed(1)}px,${(R.y + x * R.k).toFixed(1)}px,0)${extra}`; };
     const f = (n) => {
       raf = requestAnimationFrame(f); const dt = Math.min(50, Math.max(0, n - last)); last = n; const p = now.current; q.t += dt; let x = 0; let lean = 0; const E = el.current;
-      if (q.mode === 'idle' || q.mode === 'pull') { const s = q.mode === 'pull' ? q.p : 0; q.d += (-s * R.sw * 0.42 - q.d) * (1 - Math.pow(0.62, dt / 16.7)); x = q.d; lean = -s * 5 + (s > 0.75 && !calm ? Math.sin(n / 28) * 1.1 : 0); }
+      if (q.mode === 'idle' || q.mode === 'pull') { const s = q.mode === 'pull' ? q.p : 0; q.d += (-s * R.sw * R.back - q.d) * (1 - Math.pow(0.62, dt / 16.7)); x = q.d; lean = -s * 5 + (s > 0.75 && !calm ? Math.sin(n / 28) * 1.1 : 0); }
       if (q.mode === 'slide') { const k = Math.min(1, q.t / q.ms); const e = 1 - Math.pow(1 - k, 2.3); x = q.from + (q.to - q.from) * e; lean = (1 - k) * 4 + (calm ? 0 : Math.sin(n / 46) * 1.6 * (1 - k)); q.puff += dt; if (q.puff > 85 && k < 0.8) { q.puff = 0; if (fx.current && !p.lite) fx.current.puff(R.x + x - R.sw * 0.34, R.y + x * R.k + 2, R.sw * 0.42 * (1.2 - k)); } if (k >= 1) { q.mode = 'stop'; q.t = 0; q.x = q.to; const j = q.j; if (fx.current) { fx.current.puff(R.x + x + R.sw * 0.3, R.y + x * R.k + 4, R.sw * 0.8); if (j === 2) fx.current.spark(R.x + x, R.y + x * R.k - R.flag * 0.6, 26, '#ffd84a', 320); } p.judge(j); } }
       if (q.mode === 'stop') { x = q.x; if (q.t > (calm ? 200 : 620) && q.i < 2) { q.mode = 'roll'; q.t = 0; } }
       if (q.mode === 'roll') { const k = Math.min(1, q.t / (calm ? 60 : MSX_XM3_PLAY.roll)); const e = k * k * (3 - 2 * k); q.cam = q.x * e; x = q.x; if (k >= 1) { q.i += 1; q.mode = 'idle'; q.t = 0; q.cam = 0; q.d = 0; x = 0; p.setExt({ i: q.i }); } }
@@ -96,7 +97,7 @@ MSX_SEASON_DEFS.xm3 = {
   Stage: MsxXm3Stage, Main: MsxXm3Main,
   css: `
 .msx-xm.xm3:is(.p-zoom,.p-play) .xm-dim{opacity:0}.msx-xm.xm3:is(.p-zoom,.p-play) .xm-cam{transform:none}.msx-xm.xm3 .xm-word{z-index:9}
-.msx-xm.xm3 .xm-mon{transform-origin:50% 100%}.msx-xm.xm3.p-zoom .xm-mon{transition:translate .56s cubic-bezier(.3,1.2,.4,1),scale .56s ease-out}.msx-xm.xm3.p-play .xm-mon{transition:none}.msx-xm.xm3:is(.p-zoom,.p-play) .xm-mon .sd{opacity:0}.msx-xm.xm3:is(.p-shake,.p-open) .xm-mon{transition:translate .5s ease-out,scale .5s ease-out}
+.msx-xm.xm3 .xm-aid{transform-origin:50% 100%;transition:translate .6s cubic-bezier(.3,1.2,.4,1),scale .6s ease-out}.msx-xm.xm3 .xm-mon{transform-origin:50% 100%}.msx-xm.xm3.p-zoom .xm-mon{transition:translate .56s cubic-bezier(.3,1.2,.4,1),scale .56s ease-out}.msx-xm.xm3.p-play .xm-mon{transition:none}.msx-xm.xm3:is(.p-zoom,.p-play) .xm-mon .sd{opacity:0}.msx-xm.xm3:is(.p-shake,.p-open) .xm-mon{transition:translate .5s ease-out,scale .5s ease-out}
 .msx-xm.xm3.p-play .x3-at:not(.bk){z-index:1}.msx-xm.xm3.p-play .xm-mon{z-index:2}.msx-xm.xm3 .x3-at{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}.msx-xm.xm3 .x3-at img{position:absolute;max-width:none}
 .msx-xm.xm3 .x3-trk{position:absolute;left:0;top:0;transform-origin:0 0;background:linear-gradient(#8f93d8 0 12%,#c3c5f2 12% 26%,#0000 26% 74%,#8f93d8 74% 86%,#c3c5f2 86%);opacity:.75;-webkit-mask:linear-gradient(90deg,#0000,#000 40%);mask:linear-gradient(90deg,#0000,#000 40%)}
 .msx-xm.xm3 .x3-ring{position:absolute;left:0;top:0;border-radius:50%;border:4px solid #ffb52a;background:#ffe08a55;box-shadow:0 0 0 2px #fff8}.msx-xm.xm3 .x3-ring.in{border:0;background:#ff9a1f;box-shadow:0 0 0 3px #fff6d0;animation:x3Ring .7s ease-in-out infinite alternate}@keyframes x3Ring{to{scale:1.22}}
