@@ -117,6 +117,8 @@ async function go(p,n,erase=false){await p.waitForFunction(()=>typeof beatQuestS
  const returned=await p.evaluate(async({n,erase})=>await beatQuestSlotChoose(n,erase,erase?await beatQuestSlotSnapshot(n):null),{n,erase});
  await p.waitForFunction(v=>slotAudit.events.length===v+1,old,{timeout:11500});const mark=await p.evaluate(()=>({doc:slotAudit.doc,last:slotAudit.events.at(-1)}));assert.equal(mark.doc,doc,'通常は読み込み直さない');assert.notEqual(returned,false);assert.equal(mark.last.kind,erase?'mode':'enter');if(!erase)assert.equal(mark.last.n,n);return Date.now()-start;}
 const checks=[];const ok=s=>{checks.push(s);console.log('OK '+s);};
+// 入口で自動で始まった案内は、地図や戦いへ移ると終わり、「後で」の印をその番号の記録へ書く。書き終わる前に控えを取ると、切り替えの前の書き込みを切り替えのせいと取り違える(2027-01-01)
+const guideDone=p=>p.waitForFunction(()=>{if(BQ_PRACTICE.flow||!beatQuestTutorialCache)return false;const n=JSON.parse(localStorage.getItem(BEAT_QUEST_SLOT_PICK)).n,v=JSON.parse(localStorage.getItem(beatQuestSlotKey(BEAT_QUEST_TUTORIAL_KEY,n))||'{}');return beatQuestTutorialCache.seen.every(id=>(v.seen||[]).includes(id));},null,{timeout:8000});
 async function stages(){const ctx=await context();try{const h=await open(ctx), map=h.locator('[data-rhythm-hub-story]');
  // ボタンやApp同じ入口で、Reactが実際に描いた物を出してから切り替える。残りの時間差の検査は下で行う。
  await h.locator('[data-beat-quest-howto-open]').first().click();await h.waitForSelector('[data-beat-quest-howto]');
@@ -124,13 +126,13 @@ async function stages(){const ctx=await context();try{const h=await open(ctx), m
  await h.evaluate(()=>window.mhBeatQuestPlayStory('bq_ch1_ep1_prologue'));await h.waitForSelector('[data-event-story="bq_ch1_ep1_prologue"]');
  old=await snapshot(h);await go(h,2);same(old,await snapshot(h));assert.equal(await h.locator('[data-event-story]').count(),0);await readState(h,2);ok('物語を読んでいる間に切替。旧台詞と回想既読を持ち越さない');
  await map.click();await h.waitForFunction(()=>BEAT_QUEST_STORE.get().battle?.over==='win'&&BEAT_QUEST_STORE.get().battle?.run?.drop?.includes('plain_charm'));
- await h.waitForSelector('[data-beat-quest-run-result=win] [data-beat-quest-result-drop]');old=await snapshot(h);await go(h,1);same(old,await snapshot(h));await readState(h,1);assert.equal(await h.locator('[data-beat-quest-battle]').count(),0);ok('戦利品を選ぶ直前のデータ2から切替。隊・品物・報酬は増減しない');
+ await h.waitForSelector('[data-beat-quest-run-result=win] [data-beat-quest-result-drop]');await guideDone(h);old=await snapshot(h);await go(h,1);same(old,await snapshot(h));await readState(h,1);assert.equal(await h.locator('[data-beat-quest-battle]').count(),0);ok('戦利品を選ぶ直前のデータ2から切替。隊・品物・報酬は増減しない');
  await map.click();await h.locator('[data-beat-quest-items-open]').click();await h.waitForSelector('[data-beat-quest-items]');
- old=await snapshot(h);await go(h,3);same(old,await snapshot(h));assert.equal(await h.locator('[data-beat-quest-items]').count(),0);await readState(h,3);await go(h,1);await readState(h,1);ok('隊の道具を選ぶ窓を開いた途中で切替。窓が残らず、お守りは選んだ隊の物に替わる');
+ await guideDone(h);old=await snapshot(h);await go(h,3);same(old,await snapshot(h));assert.equal(await h.locator('[data-beat-quest-items]').count(),0);await readState(h,3);await go(h,1);await readState(h,1);ok('隊の道具を選ぶ窓を開いた途中で切替。窓が残らず、お守りは選んだ隊の物に替わる');
  await map.click();assert(await h.evaluate(async()=>{const s=BEAT_QUEST_STORE.get(),party=beatQuestFieldParty(s.party,s.starter);
  const b=beatQuestTurnStart({party,boss:beatQuestStoryBossOf(2),tier:1,equip:beatQuestEquipOf(s,true),progression:true,ch:1});return await BEAT_QUEST_STORE.update(()=>({battle:b}));}));
  await h.waitForSelector('[data-beat-quest-battle]');assert(await h.evaluate(()=>!BEAT_QUEST_STORE.get().battle.over&&BEAT_QUEST_STORE.get().battle.foe.hp>0));
- old=await snapshot(h);await go(h,2);same(old,await snapshot(h));assert.equal(await h.locator('[data-beat-quest-battle]').count(),0);await readState(h,2);ok('戦いの途中から切替。古い敵・手番が残らず、他の隊の戦利品再開記録はそのまま');
+ await guideDone(h);old=await snapshot(h);await go(h,2);same(old,await snapshot(h));assert.equal(await h.locator('[data-beat-quest-battle]').count(),0);await readState(h,2);ok('戦いの途中から切替。古い敵・手番が残らず、他の隊の戦利品再開記録はそのまま');
  }finally{await ctx.close();}}
 try{
  if(process.env.BQ_SLOT_PERF_ONLY==='1'){await performanceCheck();return;}
