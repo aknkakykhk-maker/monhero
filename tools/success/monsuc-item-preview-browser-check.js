@@ -67,6 +67,13 @@ async function checkTrain(page, shot, aid) {
   assert.equal(await page.locator('.v-tr.sel [data-tm]').getAttribute('data-tm'), 'pow');
   const expected = await gain();
   assert(expected > before);
+  const tag = await page.locator('[data-msx-aidx-name="' + aid + '"]').boundingBox();
+  assert(tag && tag.width > 0 && tag.height > 0, '助手の名札が出ていない');
+  for (const selector of ['.v-hd .bk', '.v-hd .ti', '[data-msx-train-bag]']) {
+    const box = await page.locator(selector).boundingBox();
+    assert(tag.x + tag.width <= box.x || box.x + box.width <= tag.x ||
+      tag.y + tag.height <= box.y || box.y + box.height <= tag.y, '助手の名札が重なる ' + selector);
+  }
   await shot('train-' + aid);
   await page.locator('.v-ft .go').click();
   await page.waitForFunction(() => testRun.phase === 'result');

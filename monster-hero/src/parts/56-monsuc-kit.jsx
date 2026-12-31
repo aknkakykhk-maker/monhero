@@ -173,6 +173,9 @@ H .v-st small[data-ki]{font-size:10.5px;letter-spacing:-.05em}.msx.kit.s320:has(
 .msx.kit.lk[data-msx-view="play"] .v-p.main{background:none!important;box-shadow:none!important}
 .msx.kit.lk[data-msx-view="play"] .lk-name{background:color-mix(in srgb,var(--lk) 78%,#3a1a08);box-shadow:0 0 0 1.5px #ffd98a,0 2px 3px #0008;text-shadow:0 1px 1px #0009}
 .msx.kit-w.lk:not(.land):has(:is(.v-scene.home,[data-msx-kw])) .lk-name{left:auto;right:12px;top:11px}.msx.kit-w.lk:not(.land):has(:is(.v-scene.home,[data-msx-kw])) [data-msx-kw] .v-chips{top:194px!important}
+/* 縦のトレーニングでは右端に持ち物がある。見出しの中央を上下に分けて助手の名札を出す。 */
+.msx.kit-w.lk:not(.land):has([data-msx-kw="train"] .lk-name) .v-hd:has(.msx-train-bag) .ti{align-self:flex-start;line-height:20px;text-align:center}
+.msx.kit-w.lk:not(.land):has(.msx-train-bag) [data-msx-kw="train"] .lk-name{left:calc(50% - 10px);right:auto;top:22px;transform:translateX(-50%);padding:0 6px 0 2px}
 .msx.kit-w.lk:not(.land):has(:is(.v-scene.home,[data-msx-kw])):has([data-msx-kw]) .v-body>*{order:3}.msx.kit-w.lk:not(.land):has(:is(.v-scene.home,[data-msx-kw])):has([data-msx-kw]) .v-body>.v-band{order:0}.msx.kit-w.lk:not(.land):has(:is(.v-scene.home,[data-msx-kw])):has([data-msx-kw]) .v-body>[data-msx-kw]{order:1}
 .msx.kit.lk[data-msx-view="play"] .lk-strip{margin:7px 0 0;min-height:34px;max-height:48px;border:1.5px solid #d9a94c;border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--lk) 62%,#1a0f08),#1a0f08e6);box-shadow:0 2px 3px #0007;position:relative;z-index:2}
 .msx.kit.lk[data-msx-view="play"] .v-ft .lk-sp{min-height:52px;border:12px solid;border-image:var(--k-foot) 40 fill/12px stretch;border-radius:0;background:none;box-shadow:none;padding:0 4px;text-shadow:0 1px 2px #000}.msx.kit.lk[data-msx-view="play"] .v-ft .lk-sp.on{border-image-source:var(--k-boardtag);color:var(--kc-board);text-shadow:none}
