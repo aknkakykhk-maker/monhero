@@ -216,6 +216,8 @@ const BEAT_QUEST_PORT_LEGENDS = Object.freeze({
     power: 20, rank: 4, guts: 24, teamGuts: 28, say: '攻撃・味方全員のガッツ回復' }),
   20: Object.freeze({ ep: 20, uniq: 'port_axe', form: 'axe', name: 'ミステリアス・アクス', move: 'デュー・オルタンシア',
     power: 20, rank: 3, guts: 24, heal: 0.4, weakest: true, say: '攻撃・ライフ割合が最低の味方1体を回復' }),
+  // 島の1本(39-beat-quest-island.jsx)。働きは使うたびに替わる(39-beat-quest-island-arm.jsx)
+  ...(typeof BEAT_QUEST_ISLAND_LEGEND === 'object' ? { 30: BEAT_QUEST_ISLAND_LEGEND } : {}),
 });
 const beatQuestPortLegend = (w) => {
   if (!w || w.rarity !== 'L' || !w.uniq) return null;
@@ -431,10 +433,10 @@ const beatQuestArmRankTech = (w, sp, second = false) => {
 };
 const beatQuestArmTech = (w, sp = '') => {
   if (w && beatQuestArmTrial(sp) && !beatQuestPortLegend(w)) return beatQuestArmRankTech(w, sp);
-  const line = beatQuestArmLineOf(w, sp), R = beatQuestPortLegend(w) || beatQuestArmRoleOf(w && w.form, sp, line), help = !!R && !R.ep && beatQuestArmHelpOf(w.form, sp, line), up = beatQuestArmAtkUp(w), fx = beatQuestArmFxUp(w), fxUp = help ? fx + (up - fx) * BEAT_QUEST_ARM_HELP_GROW : fx; if (!R) return null; // up … 武器の育ちの倍率(総合力が読む)
+  const line = beatQuestArmLineOf(w, sp), R = beatQuestPortLegend(w) || beatQuestArmRoleOf(w && w.form, sp, line), help = !!R && !R.ep && beatQuestArmHelpOf(w.form, sp, line), up = beatQuestArmAtkUp(w), fx = beatQuestArmFxUp(w), fxUp = help ? fx + (up - fx) * BEAT_QUEST_ARM_HELP_GROW : fx, island = typeof beatQuestIslandUniqueOf === 'function' && beatQuestIslandUniqueOf(w); if (!R) return null; // up … 武器の育ちの倍率(総合力が読む)
   // 体験版以外でも、鏡の反射率は同じ装備ランク・レア度の主技にそろえる。
   const mirror = R.reflect && beatQuestArmRankTech(w, 'Suezo');
-  return { id: `wa:${w.uid}`, from: 'arm', uid: w.uid, form: w.form, by: sp, ...(line > 1 ? { line } : {}), ...(R.ep ? { legend: R.ep } : {}), name: R.move || (typeof beatQuestArmMoveName === 'function' && beatQuestArmMoveName(sp, w.form, w.tier, line)) || BEAT_QUEST_ARM_TECH_NAMES[w.form], kind: 'best', dist: [], habit: '', power: help ? 0 : Math.round(R.power * up * 10) / 10, ...(help ? { help: beatQuestArmHelpText(R, fxUp), up } : {}), rank: R.rank, guts: R.guts, fxUp, say: R.say, ...(mirror ? { reflect: mirror.armRole.reflect, say: mirror.say } : {}) };
+  return { id: `wa:${w.uid}`, from: 'arm', uid: w.uid, form: w.form, by: sp, ...(line > 1 ? { line } : {}), ...(R.ep ? { legend: R.ep } : {}), ...(island ? { islandUq: island.ep } : {}), name: R.move || (typeof beatQuestArmMoveName === 'function' && beatQuestArmMoveName(sp, w.form, w.tier, line)) || BEAT_QUEST_ARM_TECH_NAMES[w.form], kind: 'best', dist: [], habit: '', power: help ? 0 : Math.round(R.power * up * 10) / 10, ...(help ? { help: beatQuestArmHelpText(R, fxUp), up } : {}), rank: R.rank, guts: R.guts, fxUp, say: R.say, ...(mirror ? { reflect: mirror.armRole.reflect, say: mirror.say } : {}) };
 };
 
 const beatQuestArmTechs = (w, sp) => {
@@ -482,7 +484,7 @@ const beatQuestArmHit = (st, i, t, { good = false } = {}) => {
   const own = combo + n * (R.spendBuff || R.spendWeak || R.perWeak || 0) + (R.first && !st.armActed ? R.first : 0) + (R.vsDefDown && beatQuestArmOn(foe.ad, 'defDown') > 0 ? R.vsDefDown : 0);
   const mul = (1 + beatQuestArmOn(m.ab, 'atkUp')) * (1 + beatQuestArmOn(foe.ad, 'defDown')) * (good ? 1 + beatQuestArmOn(foe.ad, 'elWeak') : 1) * (1 + own);
   const T = st.tl ? beatQuestTalentHit(st, i, t) : null; // 能力・刻印・専用武器(39-beat-quest-talent.jsx)。武器のつながりの上限の外で掛ける
-  return { mul: Math.min(BEAT_QUEST_ARM_RULE.mulMax, mul) * (T ? T.mul : 1), own, n, crit: (R.crit || 0) + (T ? T.crit : 0), pierce: R.pierce || 0 };
+  return { mul: Math.min(BEAT_QUEST_ARM_RULE.mulMax, mul) * (T ? T.mul : 1), own, n, crit: (R.crit || 0) + (T ? T.crit : 0), pierce: (R.pierce || 0) + (st.islandGear ? beatQuestIslandPierce(st, i, t) : 0) };
 };
 // 同じ効果は重ねない。「大きさ × 残り」が同じか上の時だけ入れ替える
 const beatQuestArmPut = (box, id, v, t) => { const x = box[id]; if (v > 0 && t > 0 && (!x || !(x.t > 0) || x.v * x.t <= v * t)) box[id] = { v, t }; };
@@ -499,6 +501,7 @@ const beatQuestArmApply = (st, i, t, p, dmg = 0) => {
     if (R?.lastStand) { st.flag = { i, active: true, until: st.round + 1 }; out.push('lastStand'); } // 記録に残す(無いと、結果の札に「変化なし」と出る)
   }
   if (!R) return out;
+  const weakCount = st.islandGear ? beatQuestArmCount(st.foe.ad, BEAT_QUEST_ARM_WEAKS) : 0; // 島の鎌だけが読む。使い切る前に数える
   const m = st.members[i], foe = st.foe, rate = st.tl ? beatQuestTalentRate(m, beatQuestArmRate(p)) : beatQuestArmRate(p), healUp = beatQuestArmHealUp(st, m, 'drain');
   const fx = (id) => beatQuestArmFxNow(st, m, t, id, p);
   const turns = (R.turns || 0) + (rate + 1e-9 >= BEAT_QUEST_ARM_RULE.long ? 1 : 0), up = st.members.filter((x) => x.hp > 0);
@@ -525,6 +528,7 @@ const beatQuestArmApply = (st, i, t, p, dmg = 0) => {
   if (R.cover && m.hp > 0) { m.ac = { v: fx('cover'), t: turns }; out.push('cover'); }
   if (R.taunt) beatQuestHateAdd(st, i, R.taunt); if (R.calm) beatQuestHateAdd(st, i, -R.calm);
   if (R.wall) { st.aw = Math.max(Number(st.aw) || 0, fx('wall')); out.push('wall'); }
+  if (st.islandGear && (t.islandUq || t.legend === 30)) beatQuestIslandArmApply(st, i, t, p, weakCount, out);
   return out;
 };
 // 敵の攻撃に掛ける数(隊全体)と、受ける子ごとの数。守りを全部重ねても foeMin は残す
@@ -556,10 +560,11 @@ const beatQuestArmHurt = (st, j, e, floor = 0, vs = []) => {
     const prior = vs[k] || 0;
     if (st.members[k].itemFight) v = beatQuestItemsTaken(st.members[k], v);
     // 港の周回・修行は、かばった分を含む1手の合計も保護する。物語は計算した被害をそのまま使う。
-    if (st.run?.ch === 2 && ((st.run.lap && f.port) || st.run.train)) {
+    if (st.run?.ch >= 2 && ((st.run.lap && f.port) || st.run.train)) {
       const m = st.members[k];
       v = Math.min(v, Math.max(0, m.hpMax - 1 - prior) + (Number(m.sh) || 0));
     }
+    if (st.members[k].shell) v = Math.round(v * 0.8); // 波止場の手甲
     const before = st.members[k].hp, hurt = beatQuestExSuffer(st, k, v, floor);
     if (BEAT_QUEST_ARM_NEW4) beatQuestArmSurvive(st, k, before, hurt);
     vs[k] = prior + hurt;
@@ -567,6 +572,7 @@ const beatQuestArmHurt = (st, j, e, floor = 0, vs = []) => {
   took(j, e - c.moved);
   if (c.to >= 0) {
     if (st.tl && c.moved > 0) st.members[c.to].tl.cov = 1;
+    if (c.moved > 0 && st.members[c.to].shellCover) st.members[c.to].nextShell = true; // 波止場の手甲
     took(c.to, c.moved);
     // 返した分で敵は倒れない(1は残す)。数えるのは本当に減った分だけ・もう倒れている敵には返さない
     if (f.hp > 0) { const was = f.hp; f.hp = Math.max(1, was - c.back); st.dealt += was - f.hp; }
@@ -579,7 +585,7 @@ const beatQuestArmApplyLog = (st, i, t, p, dmg = 0) => {
   return { fx, heal: up.reduce((n, v) => n + v, 0), rise: st.members.findIndex((m, k) => !(h0[k] > 0) && m.hp > 0) };
 };
 // ── 画面の説明 ── 名前は1か所(記録・効果の窓が読む)。数字は下の beatQuestArmRows が、戦いと同じ計算から出す
-const BEAT_QUEST_ARM_FX_NAMES = Object.freeze({ teamGuts: 'ガッツ回復', heal: 'ライフ回復', regen: '毎ラウンド回復', revive: '復活', atkUp: '与ダメージ増加', defUp: '被ダメージ減少', defDown: '防御ダウン', atkDown: '攻撃ダウン', elWeak: '属性の弱み', stagger: 'ひるみ', wall: '守り', cover: 'かばう', longBuff: '強化を延長', longWeak: '弱体を延長', spendBuff: '強化を消費', spendWeak: '弱体を消費', drain: '吸収', lastStand: '致死回避' });
+const BEAT_QUEST_ARM_FX_NAMES = Object.freeze({ teamGuts: 'ガッツ回復', heal: 'ライフ回復', regen: '毎ラウンド回復', revive: '復活', atkUp: '与ダメージ増加', defUp: '被ダメージ減少', defDown: '防御ダウン', atkDown: '攻撃ダウン', elWeak: '属性の弱み', stagger: 'ひるみ', wall: '守り', cover: 'かばう', longBuff: '強化を延長', longWeak: '弱体を延長', spendBuff: '強化を消費', spendWeak: '弱体を消費', drain: '吸収', lastStand: '致死回避', gravity: '追い打ち', islandBell: '八音の回復' });
 const BEAT_QUEST_ARM_FX_SAY = Object.freeze({ // [何が, だれに(空なら書かない), 数の前の印, 点で書くか]
   teamGuts: ['ガッツ', '味方全員', '+', true], heal: ['ライフ回復', '味方全員', ''], regen: ['毎ラウンドのライフ回復', '味方全員', ''], revive: ['復活（復活時のライフ）', '戦闘不能の味方1体', ''],
   atkUp: ['与ダメージ', '味方全員', '+'], defUp: ['被ダメージ', '味方全員', '−'], defDown: ['敵の被ダメージ', '', '+'], atkDown: ['敵の攻撃', '', '−'], elWeak: ['有利属性ダメージ', '味方全員', '+'],
@@ -595,6 +601,7 @@ const beatQuestArmHelpText = (R, up) => { const v = (id) => Math.min(BEAT_QUEST_
   return [R.cover ? `かばう ${pc('cover')}` : '', R.regen ? `継続回復 ${pc('regen')}` : '', R.heal ? `回復 ${pc('heal')}` : '', R.revive ? '復活' : '', R.defUp ? `被ダメージ −${pc('defUp')}` : '', R.wall ? `次の被弾 −${pc('wall')}` : '', R.teamGuts ? `ガッツ +${Math.round(v('teamGuts'))}` : ''].filter(Boolean).join('・'); };
 // 技の効果の説明の並び。graded … 成績で変わる物 { id, name, who, at: [{ rate, s 数, turns }] }(at は成績の高い順)/ それ以外は { id, text }
 const beatQuestArmRows = (st, m, t) => {
+  if (t && t.legend === 30) return beatQuestGravityRows(m, t);
   const R = beatQuestTechRole(t), out = []; if (!R) return out; const pc = (v) => `${Math.round(v * 100)}%`, healUp = beatQuestArmHealUp(st, m, 'drain'), long = st.tl ? beatQuestTalentLong(m) : 0, linger = st.tl && m.tl.linger > 0 ? 1 : 0;
   for (const [id, [name, who, sign, point]] of Object.entries(BEAT_QUEST_ARM_FX_SAY)) if (R[id]) {
     const more = BEAT_QUEST_ARM_BUFFS.includes(id) ? long : BEAT_QUEST_ARM_WEAKS.includes(id) ? linger : 0;
@@ -611,6 +618,7 @@ const beatQuestArmRows = (st, m, t) => {
   add('first', `この技のダメージ：ラウンドの1手目は +${pc(R.first)}`); add('vsDefDown', `この技のダメージ：敵が防御ダウン中は +${pc(R.vsDefDown)}`);
   add('crit', `クリティカル率：+${R.crit}`); add('pierce', `敵の防御を無視：${pc(R.pierce)}`); add('drain', `ライフ吸収：与ダメージの${pc(R.drain * healUp)}（最大ライフの${pc(BEAT_QUEST_ARM_RULE.drainMax)}まで）`);
   if (R.cover) out.push({ id: 'coverBack', text: `かばったダメージの${pc(BEAT_QUEST_ARM_RULE.coverBack)}を敵へ返す` });
+  if (t.islandUq) out.push({ id: 'islandUq', text: beatQuestIslandUniqueText(t.islandUq) });
   add('taunt', `ヘイト：+${R.taunt}`); add('calm', `ヘイト：−${R.calm}`);
   return out;
 };
@@ -821,6 +829,7 @@ const beatQuestArmBegin = (st, party, equip, carry, ch = 0) => {
   if (F) { if (F.hp) f.hpMax = f.hp = F.hp; if (F.atk) for (const k of ['atk', 'pow', 'wise']) f[k] = Math.max(1, Math.round(f[k] * F.atk)); }
   if (statOn) { const [h, a] = beatQuestArmFoeUp(Math.min(ch >= 2 ? Infinity : 10, no ? Number(no[1]) : f.lv)); /* 第1章の場所(修行の Lv11〜16 も)は、公開している強さのまま10で止める */ f.hpMax = Math.max(1, Math.round(f.hpMax * h)); f.hp = f.hpMax; for (const k of ['atk', 'pow', 'wise']) if (Number.isFinite(f[k])) f[k] = Math.max(1, Math.round(f[k] * a)); }
   if (equip.talent) beatQuestTalentBegin(st, party, equip); // 渡すのは公開の印が入の時だけ(beatQuestEquipOf)
+  if (st.members.some((m) => Object.values(m.wt).some((t) => t.islandUq || t.legend === 30))) st.islandGear = {}; // 島の武器の数えは、持って出た戦いだけ
   // ガッツの刻印: 上限を上げてから、始めのガッツを足す(今週のボスには足さない)
   if (statOn) st.members.forEach((m) => { m.keepOn = 1; const cap = Math.round(beatQuestArmKeep(m, 'gutsCap')); if (cap) m.gutsMax = BEAT_QUEST_GUTS_MAX + cap; if (Number.isFinite(m.guts)) m.guts = Math.min(beatQuestGutsMaxOf(m), m.guts + Math.round(beatQuestArmKeep(m, 'gutsStart'))); });
 };

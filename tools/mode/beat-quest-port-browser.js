@@ -1,4 +1,4 @@
-// 第2章の配置と描画の計測に共通の入口。毎回新しい検査用のブラウザを使う。
+// 第2章・第3章の配置と描画の計測に共通の入口。island … 第20話クリア後に「第3章を試す」も入れた形。毎回新しい検査用のブラウザを使う。
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');

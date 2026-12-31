@@ -59,7 +59,7 @@ md.forEach((raw, i) => {
     const who = field(line, 'who'); const e = field(line, 'e');
     const t = field(line, 't'); const fx = field(line, 'fxText');
     if (who) row.who = who; if (e) row.e = e; if (t) row.t = t; if (fx) row.fxText = fx;
-    for (const k of ['bandArt', 'bg', 'bgm', 'frame', 'cut', 'portFx', 'portArt']) { const v = field(line, k); if (v) row[k] = v; } // bandArt … 題字の帯に出す絵(本体の定数の名前・BEAT_QUEST_LOGO_ART)
+    for (const k of ['bandArt', 'bg', 'bgm', 'frame', 'cut', 'portFx', 'portArt', 'islandFx', 'islandArt', 'islandBox']) { const v = field(line, k); if (v) row[k] = v; } // bandArt … 題字の帯に出す絵(本体の定数の名前・BEAT_QUEST_LOGO_ART)
     if (/band:true/.test(line)) row.band = true; if (/bandBig:true/.test(line)) row.bandBig = true;
     const hm = line.match(/holdMs:(\d+)/); if (hm) row.holdMs = Number(hm[1]);
     // 父の回想(社長 12/18 選択「第1・2章の2つを先に」): memory … 回想の色・figOut … 立ち絵を出さない・bq0Se … 第0章の音の合図(新しい音は足さない)
@@ -70,6 +70,8 @@ md.forEach((raw, i) => {
     }
     if (row.stand && (row.stand.length > 2 || row.stand.some((id) => !known.has(id)))) problems.push(`${where} ${i + 1}行目: 立ち絵は登録済みの話し手を2人まで`);
     if (row.portArt && (row.stand?.length !== 1 || !/^port_[a-z]+$/.test(row.portArt))) problems.push(`${where} ${i + 1}行目: 港の山場の絵は話し手1人と組にする`);
+    if (row.islandArt && (row.stand?.length !== 1 || !(Number(row.islandArt) >= 21 && Number(row.islandArt) <= 30))) problems.push(`${where} ${i + 1}行目: 島の相手の絵は話し手1人と組にする`);
+    if (row.islandBox && !['lesson', 'pack', 'return', 'cape'].includes(row.islandBox)) problems.push(`${where} ${i + 1}行目: 知らない箱の遊び ${row.islandBox}`);
     if (who && !known.has(who) && !NEW.has(who)) problems.push(`${where} ${i + 1}行目: 話し手 ${who} が登録されていない`);
     if (e && !EXPR.includes(e)) problems.push(`${where} ${i + 1}行目: 表情 ${e} は8つのどれでもない`);
     if (!row.band && !t) problems.push(`${where} ${i + 1}行目: 台詞(t)が無い`);
@@ -105,7 +107,7 @@ if (out.episodes.length !== 10) problems.push(`話の数が ${out.episodes.lengt
 out.episodes.forEach((ep) => {
   if (ep.no > 1 && !(ep.card && ep.card.length)) problems.push(`第${ep.no}話: 題の札が無い`);
   if (!(ep.start && ep.start.length)) problems.push(`第${ep.no}話: 始まりが無い`);
-  if (CH === 2) for (const k of ['mid', 'boss']) {
+  if (CH === 2 || CH === 3) for (const k of ['mid', 'boss']) {
     if (!ep[k]?.[0]?.bg || !ep[k][0].bgm) problems.push(`第${ep.no}話: ${k} の先頭に背景と曲が必要`);
   }
   if (!(ep.end && ep.end.length)) problems.push(`第${ep.no}話: 終わりが無い`);
@@ -125,7 +127,7 @@ const jsStr = (v) => JSON.stringify(String(v).replace(/\\n/g, '\n').replace(/\\'
 const rowJs = (r) => {
   const parts = [];
   if (r.band) parts.push('band:true'); if (r.bandBig) parts.push('bandBig:true');
-  for (const k of ['bandArt', 'bg', 'bgm', 'frame', 'cut', 'portFx', 'portArt', 'who', 'e']) if (r[k]) parts.push(`${k}:${jsStr(r[k])}`);
+  for (const k of ['bandArt', 'bg', 'bgm', 'frame', 'cut', 'portFx', 'portArt', 'islandFx', 'islandArt', 'islandBox', 'who', 'e']) if (r[k]) parts.push(`${k}:${jsStr(r[k])}`);
   if (r.frame === 'game') parts.push('frameLabel:"ビートクエスト"'); // わくの見出し(60-app.jsx のお話の画面・書かなければ「モンヒロ事件簿」)
   if (r.floor) parts.push(`floor:${jsStr(r.floor)}`);
   if (r.fxText) parts.push(`fxText:${jsStr(r.fxText)}`);
@@ -142,7 +144,7 @@ if (process.argv.includes('--write-data') && !problems.length) {
     `// <beat-quest-story-ch${CH}>`,
     `// ビートクエスト第${CH}章「${out.title}」の台本(${CHAPTERS[CH].note})。`,
     `// 正本は docs/progress/beat-quest-story-2026-12-11/${CHAPTERS[CH].file}。ここは node tools/mode/beat-quest-story-build.js${CH > 1 ? ` --ch ${CH}` : ''} --write-data が作る(手で直さない)。`,
-    CH === 2 ? '//   out0 … 追加のディスク・題字 / episodes … card 題の札・start 始まり・map 地図の1行・mid 1戦目の後・boss ボスの前・end 終わり / outEnd … 画面の前へ' :
+    CH === 2 || CH === 3 ? '//   out0 … 追加のディスク・題字 / episodes … card 題の札・start 始まり・map 地図の1行・mid 1戦目の後・boss ボスの前・end 終わり / outEnd … 画面の前へ' :
       '//   out0 … 届いたソフト(外側)・題字・第1話の札 / episodes … 10話(card 題の札・start 始まり・map 地図の1行(floor)・chest 宝箱・inn 宿屋・side 寄り道・companion 仲間の話・boss ボスの前・end 終わり) / outEnd … 章末(外側)',
     `const BEAT_QUEST_STORY_CH${CH} = Object.freeze({`,
     `  chapter: ${CH}, title: ${jsStr(out.title)},`,
@@ -162,6 +164,8 @@ if (process.argv.includes('--write-data') && !problems.length) {
   const src = fs.readFileSync(file, 'utf8');
   const re = new RegExp(`// <beat-quest-story-ch${CH}>[\\s\\S]*?// </beat-quest-story-ch${CH}>`);
   if (!re.test(src)) { console.log(`NG: data/assistants.js に印 // <beat-quest-story-ch${CH}> 〜 // </beat-quest-story-ch${CH}> が無い`); process.exit(1); }
+  // 本体の側で手直しした章(第1章)は、注意書きを読んで止める。古い台本で上書きしない
+  if (/--write-data で書き戻さない/.test(src.match(re)[0])) { console.log(`NG: 第${CH}章は data/assistants.js の側で書き直してある。--write-data では書き戻さない`); process.exit(1); }
   fs.writeFileSync(file, src.replace(re, () => block));
   console.log(`書き込み: data/assistants.js の BEAT_QUEST_STORY_CH${CH}`);
 }

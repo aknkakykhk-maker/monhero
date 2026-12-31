@@ -6587,7 +6587,8 @@ function MonsterHeroGame() {
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     // 港の最後は、初めの行で1拍置いてから泡が弾ける。連打でもその間を保つ。
-    window.mhBeatQuestPlayStory = (id) => setEventReplay({ id, step: 0, live: true, opened: true, ...(id === 'bq_ch2_ep10_end' ? { shownAt: Date.now() } : {}) });
+    //   first … その話を初めて進めている時だけ真。宝箱の島の箱の遊びは、この時だけ出す(読み返しでは普通の行)
+    window.mhBeatQuestPlayStory = (id, first = false) => setEventReplay({ id, step: 0, live: true, opened: true, ...(first ? { islandPlay: true } : {}), ...(id === 'bq_ch2_ep10_end' ? { shownAt: Date.now() } : {}) });
     return () => { try { delete window.mhBeatQuestPlayStory; } catch (_) { /* 何もしない */ } };
   }, []);
   const [questReplays, setQuestReplays] = useState(() => beatQuestSlotReplayRead());
@@ -27715,7 +27716,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 下の窓に小さい顔の列を残すか(21-assistant.jsx の STORY_BOTTOM_KEEP_ROW。読めないときは残す=いまの形)
         // ビートクエストのお話は、下の窓を木の板・紙・金の板の見た目にする(社長 r1223-482・483。色と形は 70-bootstrap.jsx の [data-event-story^="bq_"])。
         //   顔の列は出さず、話している人の顔と台詞の字を大きくする。ほかのお話は今までどおり
-        const storyBq=/^bq_/.test(String(eventReplay.id||''));
+        const storyBq=/^bq_/.test(String(eventReplay.id||'')),storyIsland=/^bq_ch3_ep/.test(String(eventReplay.id||'')); // 宝箱の島は人物も相手も BeatQuestStoryStand が立たせる
         const storyStone=!storyBq&&!/^xmas_story_/.test(String(eventReplay.id||'')); // 石の板の窓(事件簿の本文は革の本、ビートクエストは木の板のまま。形は 42-refresh-windows.jsx の [data-story-stone])
         const storyKeepRow=!storyBq&&(typeof STORY_BOTTOM_KEEP_ROW==='undefined'?true:!!STORY_BOTTOM_KEEP_ROW);
         let last=step===script.length-1;
@@ -27823,7 +27824,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 全身の絵を持つ話し手(storyFigure・クリスマスのレイドのハムとサンタ・r1126-090 追記1 社長「真ん中に全身絵とかにして」)は、顔の枠ではなく画面のまん中に全身で出す。
         //   初めて話した行から、場面の絵が替わるか、去る行(figOut)まで残す。話していないときは暗くする。同じ枠(storyFigureSlot・赤と黒のサンタ)は1人ぶん
         const storyFigures=[];
-        if(monstersIdx<0&&!storyStillImg){
+        if(monstersIdx<0&&!storyStillImg&&!storyIsland){
           let figBase=null;
           for(let i=0;i<=step;i++){
             const l=script[i];if(!l)continue;
@@ -28033,6 +28034,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           if(eventReplay.fromList) setShowEventReplayList(true);
           setEventReplay(null);
         };
+        // 宝箱の島「次に開ける人へ」。箱を開け終えたら、同じ話の同じ行から1回だけ次の行へ(39-beat-quest-island-box.jsx)
+        if(storyIsland&&line.islandBox&&eventReplay.islandPlay) return <BeatQuestIslandBox key={`${eventReplay.id}:${step}`} id={eventReplay.id} step={step} line={line} bg={storySceneImg||''}
+          onDone={()=>setEventReplay(r=>!r||r.id!==eventReplay.id||r.step!==step?r:{...r,step:step+1,sub:0,shownAt:Date.now()})}/>;
         // 第0章の冒頭の1行だけ。町の背景・枠・顔・ボタンの飾りはまだ出さず、画面全体で次へ。
         if (bq0Route && line.bq0Prelude) return <div data-event-story={eventReplay.id} data-story-step={step} data-bq-dark-intro="" style={{position:'fixed',inset:0,zIndex:9999,background:'#000',color:'#f4f2ed',display:'grid',placeItems:'center'}}>
           <button type="button" onClick={next} aria-label={line.fxText+'。次へ'} style={{width:'100%',height:'100%',background:'#000',color:'inherit',border:0,padding:'max(24px,5vw)',fontFamily:'serif',fontWeight:500,fontSize:'clamp(17px,4.6vmin,32px)',letterSpacing:'.04em',lineHeight:1.7}}>{line.fxText}</button>
@@ -28095,7 +28099,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             </div>
           )}
           {storyBq?<BeatQuestStoryTurn/>:null}
-          {typeof eventReplay.id==='string'&&eventReplay.id.startsWith('bq_')&&!storyStillImg?<BeatQuestStoryStand script={script} step={step} port={eventReplay.id.startsWith('bq_ch2_ep')} onEnd={next}/>:null}
+          {typeof eventReplay.id==='string'&&eventReplay.id.startsWith('bq_')&&!storyStillImg?<BeatQuestStoryStand script={script} step={step} port={/^bq_ch[23]_ep/.test(eventReplay.id)} island={storyIsland} onEnd={next}/>:null}
           {/* 全身の絵の話し手(storyFigures・r1126-090 追記1)。置き場は真ん中のモンスターと同じ層(70-bootstrap.jsx の [data-story-monsters])。赤↔黒に替わると出し直す */}
           {storyFigures.length>0&&(
             <div data-story-monsters={storyFigures.length} data-story-figures="" data-story-figure-side={storyFigSide||undefined} aria-hidden="true" className="pointer-events-none" style={{top:'calc(env(safe-area-inset-top) + 6vh)'}}>
@@ -28184,7 +28188,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             <div data-story-buttons className={storyStone?'mhg-row relative shrink-0':`relative mt-3 grid shrink-0 ${last?'grid-cols-1':'grid-cols-[1fr_2fr]'} gap-2`} style={{pointerEvents:'auto',zIndex:2,...(storyBq&&!last?{gridTemplateColumns:'minmax(92px,.8fr) minmax(72px,.6fr) minmax(0,2fr)'}:{})}}>
               {!last&&<button type="button" onClick={(e)=>{e.stopPropagation();skip();}} className={storyBq?'bqst-stone':storyStone?'mhg-plate thin':'min-h-[50px] rounded-2xl bg-slate-700 text-sm font-black text-white active:scale-[.98]'}>スキップ</button>}
               {storyBq&&!last&&typeof BeatQuestVolumeButton==='function'&&<BeatQuestVolumeButton className="bqst-stone" style={{paddingInline:0}}/>}
-              <button type="button" onClick={(e)=>{e.stopPropagation();next();}} className={storyBq||storyStone?'mhg-plate':'min-h-[50px] rounded-2xl bg-fuchsia-500 text-sm font-black text-slate-950 active:scale-[.98]'}>{last&&!(storyEnding&&!eventReplay.ending)?(storyBq&&typeof beatQuestStoryLastLabel==='function'?beatQuestStoryLastLabel(eventReplay.id):'閉じる'):'次へ'}</button>
+              <button type="button" onClick={(e)=>{e.stopPropagation();next();}} className={storyBq||storyStone?'mhg-plate':'min-h-[50px] rounded-2xl bg-fuchsia-500 text-sm font-black text-slate-950 active:scale-[.98]'}>{last&&!(storyEnding&&!eventReplay.ending)?(storyBq&&typeof beatQuestStoryLastLabel==='function'?beatQuestStoryLastLabel(eventReplay.id):'閉じる'):storyIsland&&eventReplay.islandPlay&&!storyMore?beatQuestIslandNext(line.islandFx):'次へ'}</button>
             </div>}
           </div>
           {/* ビートクエストのお話は、右上に横向きボタン(社長 12/27・r1226-221)。押しても次の行へは進まない。回しても行(step)はそのまま */}

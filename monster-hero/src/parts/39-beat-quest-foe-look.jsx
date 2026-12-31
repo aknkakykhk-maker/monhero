@@ -32,6 +32,7 @@ const beatQuestPortStage = (foe) => {
 };
 const beatQuestFoeStageOf = (foe) => {
   if (foe && foe.port && foe.kind === 'boss') return beatQuestPortStage(foe);
+  if (foe && beatQuestIslandEpisode(foe.port?.no) && (foe.kind === 'boss' || foe.port.no === 30)) { const z = beatQuestIslandStage(foe); return foe.kind === 'boss' ? z : null; } // 第30話の大波は、道中の間に絵を用意しておく
   const key = foe && (foe.kind || 'boss') === 'boss' && (foe.look || foe.sp), z = key && Object.prototype.hasOwnProperty.call(BEAT_QUEST_FOE_STAGE, key) ? BEAT_QUEST_FOE_STAGE[key] : null;
   const art = z && typeof BEAT_QUEST_STORY_BOSS_ART === 'object' && BEAT_QUEST_STORY_BOSS_ART ? BEAT_QUEST_STORY_BOSS_ART[z.no] : null;
   return art ? { ...z, art } : null;
@@ -71,6 +72,8 @@ const BEAT_QUEST_FOE_RIG = (() => {
       joint(o, 500 + side * 140, 478, side * (.05 * p.lag + .12 * p.k), E(104, 239, Math.abs(x - 500)) * E(410, 530, y) * (1 - E(755, 866, y)));
       puff(o, x, y, 494, 532, 135, .04 * p.beat);
     }, [238, 506]),
+    // 島の9体(39-beat-quest-island-stage.jsx)
+    ...(typeof beatQuestIslandRigs === 'function' ? beatQuestIslandRigs(portRig, E, joint, tide, puff) : {}),
     // 冠と両翼。水盤を軸に翼を開き、冠だけ一拍遅れる。
     port12: portRig(4, [1, 3], (o, x, y, p) => {
       const side = x < 500 ? -1 : 1;
@@ -379,6 +382,8 @@ const beatQuestFoeImg = (foe) => {
 const BEAT_QUEST_FOE_FX = { mode: () => beatQuestFxLen() }; // 技の演出の段('full' ふつう / 'short' 短く / 'none' なし)。味方の技と同じ段を読む(39-beat-quest-aura.jsx)
 const beatQuestFoeFxMode = () => BEAT_QUEST_FOE_FX.mode();
 const BeatQuestFoeEntrance = ({ b, stage, onDone }) => {
+  const [, redraw] = React.useState(0);
+  React.useEffect(() => { let on = true; if (stage.ready) void stage.ready.then(() => { if (on) redraw(1); }); return () => { on = false; }; }, []);
   const long = React.useRef(!BEAT_QUEST_FOE_MET.has(stage.no) && beatQuestFoeFxMode() === 'full').current, hit = long ? 1500 : 240;
   // 逆光が晴れたときから、戦いと同じ位置に糸を出す。縦長でも原画と糸の下端を合わせる。
   const tied = b.foe.port?.no === 19 || (b.foe.port?.no === 20 && !b.foe.port.untied);

@@ -2,11 +2,11 @@
 // 保存と通信は行わない。係数や敵の能力を測定側に置かない。
 'use strict';
 const assert = require('node:assert/strict');
-const Q = require('./beat-quest-measure').measurePort({ journey: true });
+const Q = require('./beat-quest-measure').measurePort({ journey: true, island: true });
 const range = (lo, hi) => Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
 const chapter = no => {
-  assert(Number.isInteger(no) && no >= 1 && no <= 20);
-  return no <= 10 ? 1 : 2;
+  assert(Number.isInteger(no) && no >= 1 && no <= 30);
+  return Math.ceil(no / 10);
 };
 const seedOf = (sample, no, kind = 0, retry = 0) =>
   ((Math.imul(sample + 1, 0x9e3779b1) ^ Math.imul(no, 0x85ebca77) ^ Math.imul(kind, 0xc2b2ae3d) ^ Math.imul(retry, 0x27d4eb2d)) >>> 0) || 1;
@@ -101,7 +101,7 @@ function damage(before, hit, result) {
 // 生き残った場合も試す。第16話は起きた直後から順番に撃たせ、寝起きの補正も本体に任せる。
 function unguarded(b, guardRate = 0) {
   const f = b.foe;
-  assert(f.port || (b.run.train && b.run.ch === 2 && !f.set), '港の敵だけを対象にする');
+  assert(f.port || (b.run.train && b.run.ch >= 2 && !f.set), '港の敵だけを対象にする');
   const report = { shots: 0, peak: 0, lethal: 0 };
   for (let acts = 0; acts < f.techs.length; acts++) {
     const foe = { ...f, acts };

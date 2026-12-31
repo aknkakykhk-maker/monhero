@@ -274,17 +274,17 @@ function packItems(s, story) {
 // 育てて越える人の修行: 自分のLvに縛られず、limit までの、選べるいちばん高いLv
 function practiceUp(s, limit) {
   const cleared = Math.max(...s.story.cleared);
-  return [...Q.BEAT_QUEST_TRAIN_SPOTS[1], ...Q.BEAT_QUEST_TRAIN_SPOTS[2]].flatMap(spot => Q.beatQuestTrainLevels(s.story, spot)
-    .filter(n => n <= limit).map(n => ({ spot, lv: n, no: Q.beatQuestTrainChapter(spot) === 1 ? Math.min(10, cleared) : cleared })))
+  return [1, 2, 3].flatMap(ch => Q.BEAT_QUEST_TRAIN_SPOTS[ch]).flatMap(spot => Q.beatQuestTrainLevels(s.story, spot)
+    .filter(n => n <= limit).map(n => ({ spot, lv: n, no: Math.min(10 * Q.beatQuestTrainChapter(spot), cleared) })))
     .sort((x, y) => y.lv - x.lv || y.spot.after - x.spot.after)[0];
 }
 function practiceAt(s, limit = Infinity) {
   // クリア済みの範囲で、自分のLv以下の最高の修行。新しい場所から選ぶ。
   const cleared = Math.max(...s.story.cleared), lv = Q.beatQuestLevelOf(s.party.members[0].exp).lv;
-  const spots = [...Q.BEAT_QUEST_TRAIN_SPOTS[1], ...Q.BEAT_QUEST_TRAIN_SPOTS[2]];
+  const spots = [1, 2, 3].flatMap(ch => Q.BEAT_QUEST_TRAIN_SPOTS[ch]);
   return spots.flatMap(spot => Q.beatQuestTrainLevels(s.story, spot)
     .filter(n => n <= limit && n <= lv && n <= cleared + 2)
-    .map(n => ({ spot, lv: n, no: Q.beatQuestTrainChapter(spot) === 1 ? Math.min(10, cleared) : cleared })))
+    .map(n => ({ spot, lv: n, no: Math.min(10 * Q.beatQuestTrainChapter(spot), cleared) })))
     .sort((a, b) => b.lv - a.lv || b.spot.after - a.spot.after)[0];
 }
 function journey(pick, plan, sample, finish = 20) {
