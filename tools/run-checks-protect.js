@@ -97,6 +97,7 @@ const PROTECTED_FILES = Object.freeze([
   'repo/pages-songs-check.js',
   'site-revision-check.js',
   'success/monsuc-bout-flag-check.js',
+  'success/monsuc-teach-by-check.js',
   'update-notice-check.js',
 ]);
 const extra = new Set(PROTECTED_FILES);
