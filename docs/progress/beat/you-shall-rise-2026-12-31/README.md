@@ -23,4 +23,6 @@
 
 ## 見本
 
-`master-full.mp4`(MASTER 通し)・`hell-climax.mp4`(HELL の 1:54〜2:24)。撮るブラウザの時計だけを進めた(`rhythm-chart-sample-video.js --now`)
+`song-select.png`(曲えらび)・`master-full.mp4`(MASTER 通し)・`hell-climax.mp4`(HELL の 1:54〜2:24)。撮るブラウザの時計だけを進めた(`rhythm-chart-sample-video.js --now`)
+
+途中から撮った区間は、点の表示が0のままになる。撮り始めより前のノーツを全部逃した扱いでライフが0になり、そのあと点が入らないため(曲の頭からの区間では普通に増える)。
