@@ -359,9 +359,9 @@ const MSX_BOUT_CSS = `
 .mbv .msa-spot.on.lb{--ring:#ff8763}
 .mbv .msa-spot.on::before{content:"";position:absolute;inset:2px 8px;border:1px dashed var(--ring);border-radius:50%}
 .mbv .mbv-hud.low.own .msa-gtags{display:none}
-.mbv .mbv-hud:not(.low) .msa-gtags,.mbv .mbv-hud.low.foe .msa-gtags{margin-top:1px}
+.mbv .mbv-hud:not(.low) .msa-gtags,.mbv .mbv-hud.low.foe .msa-gtags{margin-top:4px}
 .mbv .mbv-hud .msa-gtags{flex-direction:column;flex-wrap:nowrap;gap:2px;align-items:flex-start}.mbv .mbv-hud.B .msa-gtags{align-items:flex-end}/* 2つ出る時は縦に。横に並べると、後ろの物が前の物に重なる */
-.mbv .mbv-hud .msa-gt{border:1px solid #ffd481;border-radius:0 0 6px 6px;box-shadow:0 2px 3px #210d0b66}
+.mbv .mbv-hud .msa-gt{border:1px solid #ffd481;border-radius:6px;text-shadow:none;-webkit-text-stroke:0;box-shadow:0 2px 3px #210d0b66}
 .mbv .mbv-say:has(.mbv-impact){background:linear-gradient(90deg,#311426f5,#472520,#311426f5);border:1px solid #f2cb7b;border-radius:8px;color:#fff3cf;box-shadow:0 2px 4px #23080880}
 .mbv-impact{display:flex;align-items:center;justify-content:center;gap:6px;padding:2px 4px;line-height:1.15}
 .mbv-impact strong{color:#ffdf70;font-size:16px;font-weight:900}

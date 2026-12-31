@@ -8,14 +8,14 @@ const fs = require('fs'), path = require('path'), http = require('http'); const 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
 const mods = path.resolve(arg('--mods', 'node_modules')), out = arg('--out', path.join(ROOT, 'monster-hero/images/success/ending')), only = arg('--only', '').split(',').filter(Boolean);
 // [名前, 色の組, 字の行, 高さ]
-const WORDS = [['w-win', 'gold', ['勝ち！'], 260], ['w-lose', 'calm', ['負け…'], 260], ['w-draw', 'blue', ['引き分け'], 260], ['w-champ', 'gold', ['優勝！'], 260], ['w-through', 'gold', ['勝ち抜け！'], 260], ['w-over', 'calm', ['育成は', 'ここまで…'], 360], ['w-learn', 'gold', ['覚えた！'], 260]];
+const WORDS = [['w-win', 'gold', ['勝ち！'], 260], ['w-lose', 'calm', ['負け…'], 260], ['w-draw', 'blue', ['引き分け'], 260], ['w-champ', 'gold', ['優勝！'], 260], ['w-through', 'gold', ['勝ち抜け！'], 260], ['w-over', 'calm', ['育成は', 'ここまで…'], 360], ['w-learn', 'gold', ['覚えた！'], 260], ['w-ep1', 'sun', ['第1話'], 260]];
 (async () => {
   const { chromium } = require(path.join(ROOT, 'tools/node_modules/playwright')); const sharp = require(path.join(ROOT, 'tools/node_modules/sharp'));
   const ot = require(path.join(mods, 'opentype.js')); const buf = fs.readFileSync(path.join(mods, '@expo-google-fonts/mochiy-pop-one/400Regular/MochiyPopOne_400Regular.ttf'));
   const font = ot.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
   // 字を並べる。「！」だけは、全角のます目のまん中ではなく、前の字のすぐ横に置く(ます目のまま置くと、字から離れて見える)。行は、墨のある所の左右でまん中にそろえる
   const GAP = 0.2, glyphs = (rows) => rows.map((ln, li) => {
-    let ink = 0; const row = [...ln].map((c, i) => { const q = font.charToGlyph(c).getPath(0, 0, 1, {}, font), b = q.getBoundingBox(), x = c === '！' && i ? ink + GAP - b.x1 : i * 1.02; ink = x + b.x2; return { x, y: li ? -1.2 : 0, cmds: q.commands, l: x + b.x1, r: ink }; });
+    let ink = 0; const row = [...ln].map((c, i, all) => { const q = font.charToGlyph(c).getPath(0, 0, 1, {}, font), b = q.getBoundingBox(), x = (c === '！' || /\d/.test(c) || /\d/.test(all[i - 1] || '')) && i ? ink + (c === '！' ? GAP : 0.1) - b.x1 : i * 1.02; ink = x + b.x2; return { x, y: li ? -1.2 : 0, cmds: q.commands, l: x + b.x1, r: ink }; });
     const mid = (row[0].l + ink) / 2; return row.map(({ x, y, cmds }) => ({ x: x - mid, y, cmds }));
   });
   const page0 = '<!doctype html><script type="importmap">{"imports":{"three":"/m/three/build/three.module.js"}}</script><body><script type="module" src="/scene.js"></script>';
