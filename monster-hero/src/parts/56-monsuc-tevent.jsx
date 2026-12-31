@@ -124,6 +124,8 @@ const msxTevSteps = (run, o, ctx) => {
   const steps = e.story ? [{ b: 1 }, { b: 2 }] : [{ b: 1 }]; // 小さな出来事は間をとらない
   narr.forEach((r) => msxTevSplit(r.t).forEach((t) => steps.push({ b: 3, who: 'narr', t })));
   talk.forEach((r) => msxTevSplit(r.t).forEach((t) => steps.push({ b: 4, who: r.who, e: r.e, t })));
+  // 第3話「受け継ぐもの」: 技の伝授の見せ場(56-monsuc-teach.jsx)。覚えられなかった時は、わけを1枚で
+  if (e.story === 3 && m && typeof MsxTeachShow === 'function') steps.push({ b: 4.5, k: o.taught ? 'teach' : 'teachno' });
   // 結果は1つずつ: 能力(と体力・ストレスなど)→ 親密度
   const pops = msxTevPops(s, o); const bFrom = e.d && Number.isFinite(e.d.bondFrom) ? e.d.bondFrom : s.bond[e.who];
   if (pops.length) steps.push({ b: 5 });
@@ -133,12 +135,12 @@ const msxTevSteps = (run, o, ctx) => {
   return steps;
 };
 // 弾けさせる結果(親密度はハートの棒が受け持つので入れない)
-const msxTevPops = (s, o) => {
+const msxTevPops = (s, o, all = false) => { // all … 飛ばした時のまとめ。ふつうに見た時は、技の行を出さない(見せ場でもう見せた)
   const e = o.event; const d = e.d && typeof e.d === 'object' ? e.d : null; const out = [];
   if (d && d.ups && typeof d.ups === 'object') Object.entries(d.ups).forEach(([k, n]) => { if (n > 0) out.push({ k: 'st', t: `${MSX_STAT_NAME[k] || '能力'} +${n}` }); }); // 血統ごとのお話は上がった能力を全部(r1209-001 ①)
   else if (d && d.stat && Number(d.up) > 0) out.push({ k: 'st', t: `${MSX_STAT_NAME[d.stat] || '能力'} +${d.up}` });
   const fromTo = (now, dv, max) => (Number.isFinite(now) && Number.isFinite(dv) && dv ? `(${Math.max(0, Math.min(max, Math.round(now - dv)))}→${Math.round(now)})` : '');
-  msxTevChanges(s, o).filter((t) => !/親密度/.test(t)).forEach((t) => {
+  msxTevChanges(s, o).filter((t) => !/親密度/.test(t) && (all || e.story !== 3 || !/^⚔/.test(t) || typeof MsxTeachShow !== 'function')).forEach((t) => {
     const tx = t.replace(/^[^ぁ-んァ-ヶ一-龠A-Za-z0-9]+\s*/, '');
     const sub = d && /^体力/.test(tx) ? fromTo(s.hp, d.hp, s.hpMax) : d && /^ストレス/.test(tx) ? fromTo(s.stress, d.stress, 100) : '';
     // 体力・ストレスは、親密度と同じ「棒つきの箱」で前から後へ動かす(上の帯は畳んでいるので、ここが持ち場)
@@ -186,7 +188,7 @@ function MsxTrainEvent({ run, o, ctx, at = 0, go = null, onNext = null, style = 
   const i = sum ? steps.length - 1 : Math.max(0, Math.min(steps.length - 1, at));
   const st = steps[i]; const b = sum ? 7 : st.b;
   const calm = typeof msxFxCalm === 'function' && msxFxCalm();
-  const pops = msxTevPops(s, o);
+  const pops = msxTevPops(s, o, sum);
   const bondNow = s.bond[e.who];
   const bondFrom = e.d && Number.isFinite(e.d.bondFrom) ? e.d.bondFrom : bondNow;
   const bondUp = bondNow !== bondFrom || (e.d && e.d.bond);
@@ -233,6 +235,8 @@ function MsxTrainEvent({ run, o, ctx, at = 0, go = null, onNext = null, style = 
       {b === 5 && !bk ? <div className="tev-pops" data-msx-tev-pops>{pops.map((p, k) => (p.g
         ? <MsxTevGauge key={k} g={p.g} t={p.t} kind={/ストレス/.test(p.g.lb) ? 'st' : 'hp'} delay={0.3 + k * 0.7}/>
         : <b key={k} className={`tev-pop ${p.k}`} style={{ animationDelay: `${0.3 + k * 0.7}s` }}>{p.t}{p.sub ? <small>{p.sub}</small> : null}</b>))}</div> : null}
+      {b === 4.5 && st.k === 'teach' ? <MsxTeachShow key="teach" run={run} m={m} o={o} onDone={next}/> : null}
+      {b === 4.5 && st.k === 'teachno' ? <MsxTeachNo s={s} m={m} o={o}/> : null}
       {talk ? <div className={`v-talk tev-talk${aidWho ? ' say' : ' narr'}`} style={JA_LABEL_STYLE} key={i} data-msx-tev-talk={aidWho ? 'say' : 'narr'}>
         {aidWho ? <><img className="fc" src={msxFace(aidWho, talk.e || 'happy')} alt=""/><span className="who">{msxAidName(aidWho)}</span></> : null}
         <div>{jaWrap(talk.t)}</div>

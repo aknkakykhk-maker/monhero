@@ -943,13 +943,19 @@ function MonsucCupShowInner({ skipEntry, owned, using, suc, s, me, settle, onRem
   const shown = played && played.result ? { ...match, r: played.result } : match;
   // 技の熟練は、画面で戦った試合で使った回数で数える(記録が無い「結果だけ見る」などは、これまでどおり計算ずみの試合)
   const useOf = (x) => (x && x.result && Array.isArray(x.result.log) && typeof suc.techUseOf === 'function' ? suc.techUseOf(x.result.log, 'A') : undefined);
-  const finish = (won, extra) => {
-    const now = extra && extra.result ? extra : null; setPlayed(now); // やり直したあとの「結果だけ見る」で、前の試合の記録を残さない
-    if (won) { const o = typeof settle === 'function' ? settle(true, useOf(now)) : null; setOut(o || {}); setPhase('win'); return; }
+  // 決着の保存(decide)と、画面を結果へ替える事(finish)を分ける。decide は決着が付いた時、finish は勝ち負けの場面を見せ終わった時。1試合に1回だけ保存する
+  const decided = useRef(null);
+  const decide = (won, extra) => {
+    if (decided.current) return decided.current; const now = extra && extra.result ? extra : null;
+    if (won) return (decided.current = { won, now, out: (typeof settle === 'function' ? settle(true, useOf(now)) : null) || {} });
     // 負けた: 選ぶ前に閉じても続けられるように、先に控えを渡して保存してもらう
     const r = now ? now.result : match && match.r; const note = { use: useOf(now), ...monsucLoseNote(r && r.log, info && info.meName) };
-    setLostNote(note); if (typeof onLost === 'function') onLost(note);
-    setPhase('lose');
+    decided.current = { won, now, note }; if (typeof onLost === 'function') onLost(note); return decided.current;
+  };
+  const finish = (won, extra) => {
+    const d = decide(won, extra); decided.current = null; setPlayed(d.now); // やり直したあとの「結果だけ見る」で、前の試合の記録を残さない
+    if (d.won) { setOut(d.out); setPhase('win'); return; }
+    setLostNote(d.note); setPhase('lose');
   };
   const canSkip = typeof suc.canSkip === 'function' && suc.canSkip(s);
   // 受付でスキップを選んだ時も「結果だけ見る」と同じ決着・再戦・賞品の流れを通す。
@@ -966,8 +972,8 @@ function MonsucCupShowInner({ skipEntry, owned, using, suc, s, me, settle, onRem
   else if (phase === 'cutin') body = <MonsucCutin s={s} info={info} onGo={() => setPhase('match')}/>;
   else if (phase === 'match') {
     const canPlay = match && match.input && engine && typeof engine.createMatch === 'function';
-    body = canPlay ? <MonsucArena s={s} info={info} engine={engine} input={match.input} onEnd={finish}/>
-      : match && match.r ? <MonsucArena s={s} info={info} watch={match} onEnd={finish}/>
+    body = canPlay ? <MonsucArena s={s} info={info} engine={engine} input={match.input} onDecide={decide} onEnd={finish}/>
+      : match && match.r ? <MonsucArena s={s} info={info} watch={match} onDecide={decide} onEnd={finish}/>
       : match ? <MonsucMatchSkip won={match.won} onEnd={finish}/>
       : <p className="msc-note">{failed ? '試合を読み込めませんでした。もう1度開いてください' : '試合の準備をしています…'}</p>;
   }

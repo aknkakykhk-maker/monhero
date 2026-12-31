@@ -1,0 +1,14 @@
+#!/usr/bin/env node
+// 大会の試合で、勝ち負けの場面が出ている間に決着が保存されているかと、そこで閉じて開き直した続きを見る。先に node tools/build.js
+//   node tools/success/monsuc-cup-decide-run.js win|lose <見る版のフォルダ> <写真のフォルダ> [stay](stay = 閉じずに最後まで見る)
+const { open } = require('./monsuc-perf-run'); const kind = process.argv[2], root = process.argv[3], out = process.argv[4]; (async () => {
+  const strong = { life: 720, pow: 760, wise: 640, hit: 740, eva: 700, tough: 690 }, weak = { life: 150, pow: 120, wise: 120, hit: 130, eva: 120, tough: 110 };
+  const t = await open({ root, dsf: 1, throttle: 1, patch: { stats: kind === 'lose' ? weak : strong, items: { sand: 2, rainbow: 1 } } }), { p } = t;
+  const go = async (css, ms, re) => { const w0 = Date.now(); let ok = false; while (Date.now() - w0 < 20000 && !ok) { ok = await p.evaluate(([css, re]) => { const e = re ? [...document.querySelectorAll('.msx button')].filter((x) => new RegExp(re).test((x.innerText || '').trim()) && !x.disabled).pop() : document.querySelector(css); if (e && !e.disabled) { e.click(); return true; } return false; }, [css, re]); if (!ok) await p.waitForTimeout(60); } if (!ok) throw Error('押せない ' + (css || re)); await p.waitForTimeout(ms); };
+  const st = () => p.evaluate(() => { const r = JSON.parse(localStorage.getItem('mh_monsuc_run_v1')); return { showPend: r.showPend ? { won: r.showPend.won } : null, lost: r.lost ? r.lost.foe : null, turn: r.s.turn, prize: r.s.fame, box: !!document.querySelector('[data-msc-end]'), res: !!document.querySelector('[data-msc-win],[data-msc-lose]') }; });
+  await go(0, 900, '続きから'); await go(0, 700, '^大会'); await go('[data-msx-r3-enter]', 500); await go('[data-msx-r3-yes]', 1200); await go('[data-msx-r3-precup]', 400); await go('[data-msx-r3-cupintro-go]', 1200); await go('[data-msc-go]', 900); await go('[data-msc-ready]', 4000); await go('[data-msa-ctl]', 300); await go(0, 200, '^×4'); await go('[data-msc-skip]', 10);
+  await p.waitForSelector('[data-msc-end]', { timeout: 60000 }); await p.waitForTimeout(300); console.log(kind, '勝ち負けの場面の途中:', JSON.stringify(await st()));
+  await p.screenshot({ path: `${out}/${kind}-a.jpg`, type: 'jpeg', quality: 80 });
+  if (process.argv[5] === 'stay') { await p.waitForSelector('[data-msc-win],[data-msc-lose]', { timeout: 9000 }); await p.waitForTimeout(2500); console.log(kind, '見終わった後:', JSON.stringify(await st())); }
+  else { await p.evaluate(() => { window.onbeforeunload = null; }); await p.reload({ waitUntil: 'load' }); const { passBoot } = require('../boot/pass-boot'); await passBoot(p); await p.waitForSelector('[data-home-monhero-success]', { timeout: 20000 }); await p.locator('[data-home-monhero-success]').dispatchEvent('click'); await go(0, 3500, '続きから'); }
+  await p.screenshot({ path: `${out}/${kind}-b.jpg`, type: 'jpeg', quality: 80 }); console.log(t.errors); await t.close(); })().catch((e) => { console.error(String(e).slice(0, 400)); process.exit(1); });
