@@ -176,12 +176,15 @@ function playOne(b, opt, result, rng) {
       const who = now.who === 'ally' && b.members[now.i];
       const m = who && { ...who, techs: who.techs.filter(t => !Q.beatQuestTechLocked(b, who, Q.beatQuestTechById(who.sp, t, who))) };
       // 186の固定隊は支援専用技を攻撃候補に入れない。拾った装備で進むBは第1章の通し測定と同じ選び方。
-      const id = !m ? null : Q.beatQuestPickTechFor(opt.regroup ? economical(m) : opt.vary ? m : {
+      // uniqUse … 島の専用武器を進んで使う人。ガッツが足りれば、自分の番の2回に1回は、その技を選ぶ
+      const own = m && opt.uniqUse && !result.uniqLast?.[now.i] ? m.techs.find(t => { const x = Q.beatQuestTechById(m.sp, t, m); return x?.islandUq && x.guts <= m.guts; }) : null;
+      const id = !m ? null : own ? own : Q.beatQuestPickTechFor(opt.regroup ? economical(m) : opt.vary ? m : {
         ...m, techs: m.techs.filter(t => !Q.beatQuestTechById(m.sp, t, m)?.help),
       }, rate);
       const marv = Math.max(0, rate - .2);
       const perf = { rate, crit: false, marv, just: marv * .3, mJ: Math.round(marv * 20), nJ: 20, done: true };
       const played = id !== Q.BEAT_QUEST_REST_ID;
+      if (opt.uniqUse && m) { result.uniqPlays = (result.uniqPlays || 0) + (own ? 1 : 0); result.allyPlays = (result.allyPlays || 0) + 1; result.uniqLast = { ...result.uniqLast, [now.i]: !!own }; }
       b = Q.beatQuestTurnApply(b, played ? perf : 0, id);
       if (b.run.lap && played) b.run.hand = true;
     }

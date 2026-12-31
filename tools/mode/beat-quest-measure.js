@@ -26,7 +26,7 @@ const loadQuest = (port = false, journey = false, island = false) => vm.runInNew
     'tacticsHateNum', 'tacticsHateProfile', 'tacticsHateGainLevel', 'tacticsHateStartOf', 'tacticsHateWeightMult',
   ]),
   part('39-beat-quest-starter').split('// ── 相棒を選ぶ画面')[0], part('39-beat-quest'),
-  part('39-beat-quest-song-beats'), part('39-beat-quest-song-chart'), part('39-beat-quest-turn'), part('39-beat-quest-island'), part('39-beat-quest-song-pick'), part('39-beat-quest-weapon'), part('39-beat-quest-arm'), part('39-beat-quest-island-arm'), defs(part('39-beat-quest-arm-gift'), ['BEAT_QUEST_ARM_GIFTS', 'beatQuestArmGiftId', 'beatQuestArmGiftsOf', 'beatQuestArmGiftLeft', 'beatQuestArmGiftSpOf', 'beatQuestArmGiftGive']), part('39-beat-quest-force'), part('39-beat-quest-foe-set'), part('39-beat-quest-farm'), part('39-beat-quest-arm-can'), part('39-beat-quest-auto'), part('39-beat-quest-rush'), part('39-beat-quest-ex'), part('39-beat-quest-talent'), part('39-beat-quest-combo'), defs(part('39-beat-quest-fx-board'), ['beatQuestFxRowOf', 'beatQuestFxRows']), part('39-beat-gear-common'),
+  part('39-beat-quest-song-beats'), part('39-beat-quest-song-chart'), part('39-beat-quest-turn'), part('39-beat-quest-island'), part('39-beat-quest-song-pick'), part('39-beat-quest-weapon'), part('39-beat-quest-arm'), part('39-beat-quest-island-arm'), ...(journey ? [part('39-beat-quest-unique')] : []), defs(part('39-beat-quest-arm-gift'), ['BEAT_QUEST_ARM_GIFTS', 'beatQuestArmGiftId', 'beatQuestArmGiftsOf', 'beatQuestArmGiftLeft', 'beatQuestArmGiftSpOf', 'beatQuestArmGiftGive']), part('39-beat-quest-force'), part('39-beat-quest-foe-set'), part('39-beat-quest-farm'), part('39-beat-quest-arm-can'), part('39-beat-quest-auto'), part('39-beat-quest-rush'), part('39-beat-quest-ex'), part('39-beat-quest-talent'), part('39-beat-quest-combo'), defs(part('39-beat-quest-fx-board'), ['beatQuestFxRowOf', 'beatQuestFxRows']), part('39-beat-gear-common'),
   defs(part('80-screen-rhythm-quest'), [
     'BEAT_QUEST_STORY_FOES', 'BEAT_QUEST_STORY_BALANCE', 'beatQuestStoryBossBaseOf', 'beatQuestStoryBossOf', 'BEAT_QUEST_TIER_DIFF', 'BEAT_QUEST_RANK_MUL', 'beatQuestRankScore',
     'beatQuestNoGear', 'beatQuestEquipOf', 'BEAT_QUEST_TRAIN_SPOTS', 'beatQuestTrainPlan',
@@ -65,7 +65,7 @@ const loadQuest = (port = false, journey = false, island = false) => vm.runInNew
        beatQuestStoryEquipRead, beatQuestStoryEquipKind, beatQuestStoryEquipChange, beatQuestStoryEquipFamily,
        beatQuestRunArmorOffer, beatQuestArmorDropMeta, beatQuestArmorUidOf, beatQuestRollInsc, beatQuestItemScore,
        beatQuestGearPlusMaxOf, beatQuestArmorFlatOf, BEAT_QUEST_GEAR_BY_ID, BEAT_QUEST_ARMOR_BASE_IDS, BEAT_QUEST_GEAR_MAX, BEAT_QUEST_ARM_GROW,
-       beatQuestNormalizeGear, beatQuestArmorNewDropsOn, beatQuestSalvage, beatQuestEnhance, beatQuestArmBreak, BEAT_QUEST_WEAPON_BAG_MAX,
+       beatQuestUqCraft, beatQuestUqClash, beatQuestUqNeeds, beatQuestIslandRecipes, beatQuestIslandUniqueOf, beatQuestNormalizeGear, beatQuestArmorNewDropsOn, beatQuestSalvage, beatQuestEnhance, beatQuestArmBreak, BEAT_QUEST_WEAPON_BAG_MAX,
        powerOn: !!(BEAT_QUEST_STORY_POWER[10] && BEAT_QUEST_LAP_POWER[10] && BEAT_QUEST_STORY_POWER[20] && BEAT_QUEST_LAP_POWER[20]),
      };`,
   ] : []),
