@@ -22,6 +22,9 @@ const BEAT_QUEST_MUGEN_ARTS = Object.freeze({
 });
 const beatQuestMugenPart = (name) => BEAT_QUEST_MUGEN_ARTS[name] || '', beatQuestMugenArt = (name, wide = beatQuestWideNow()) => beatQuestMugenPart(`${name}-${wide ? 'h' : 'v'}`);
 const BEAT_QUEST_MUGEN_DOOR_ART = Object.freeze({ arm: ['weapon', 886], mats: ['material', 891], item: ['item', 891], strong: ['elite', 845], rest: ['rest', 848] }); // [絵の名前, 足もとの高さ(絵の高さ 900 のうち)]。足もとは、いちばん低い 891 にそろえて並べる
+// 音(社長 r1226-729「この音で組み込む」)。大きさは効果音の設定に従う
+const BEAT_QUEST_MUGEN_DOOR_SE = Object.freeze({ arm: 'iron', mats: 'crystal', item: 'shop', strong: 'black', rest: 'leaves', guard: 'gate' });
+const beatQuestMugenSe = (name, db = 0) => { if (!name || typeof Audio_ === 'undefined' || !Audio_ || typeof Audio_.fgPlaySeFile !== 'function') return; const t = Date.now(); void Promise.resolve(Audio_.fgPlaySeFile(`audio/se-x-maze-${name}.mp3`, { db, wanted: () => Date.now() - t < 600 })).catch(() => {}); };
 const beatQuestMugenSeal = (floor) => beatQuestMugenPart(`guard-seal-${floor <= 10 ? 1 : floor <= 25 ? 2 : 3}`);
 // 持ち帰る袋の3段。拾った物の多さで替える(かけらは数えない)
 const beatQuestMugenSack = (bag) => { const sum = (o) => Object.values(o).reduce((n, v) => n + v, 0), n = (bag.arms.length + bag.gears.length) * 3 + sum(bag.items) * 2 + sum(bag.mats); return beatQuestMugenPart(`bag-${n < 30 ? 1 : n < 80 ? 2 : 3}`); };
@@ -120,10 +123,11 @@ const BeatQuestMugenSteps = ({ floor, week }) => {
 };
 const BEAT_QUEST_MUGEN_GAIN = Object.freeze({ arm: '1本', item: '1つ', strong: 'ごほうび2倍', rest: `ライフ +${Math.round(BEAT_QUEST_MUGEN.rest * 100)}%` });
 // 階を下りる場面。同じ階では1回だけ。押すと飛ばせる
-const BEAT_QUEST_MUGEN_DOWN = { key: '' };
-const BeatQuestMugenStairs = ({ id, floor, wide }) => {
+const BEAT_QUEST_MUGEN_DOWN = { key: '', guard: '' };
+const BeatQuestMugenStairs = ({ id, floor, wide, guard = false }) => {
   const [on, setOn] = React.useState(() => BEAT_QUEST_MUGEN_DOWN.key !== id && beatQuestFxLen() !== 'none' && !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches));
-  React.useEffect(() => { BEAT_QUEST_MUGEN_DOWN.key = id; if (!on) return undefined; const t = setTimeout(() => setOn(false), 1560); return () => clearTimeout(t); }, []);
+  React.useEffect(() => { BEAT_QUEST_MUGEN_DOWN.key = id; if (!on) return undefined; beatQuestMugenSe('stairs'); const t = setTimeout(() => setOn(false), 1560); return () => clearTimeout(t); }, []);
+  React.useEffect(() => { if (!on && guard && BEAT_QUEST_MUGEN_DOWN.guard !== id) { BEAT_QUEST_MUGEN_DOWN.guard = id; beatQuestMugenSe('keeper'); } }, [on]); // 番人の姿が見えた時
   return on ? <button type="button" className="stairs" data-beat-quest-mugen-stairs aria-label={`地下${floor}階へ`} onClick={() => setOn(false)}><img src={beatQuestMugenArt('mugen-stairs', wide)} alt="" draggable={false} /><span><b>地下{floor}階</b></span></button> : null;
 };
 const BeatQuestMugenScreen = ({ st, onBack }) => {
@@ -158,13 +162,13 @@ const BeatQuestMugenScreen = ({ st, onBack }) => {
   // 番人をたおした後
   if (r.at === 'camp') return frame('camp', [`地下${r.floor}階`, () => void go(beatQuestMugenPause), '中断'], <>{pic(beatQuestMugenScene(r.floor, true))}<div className="top"><div className="won"><img src={beatQuestMugenSeal(r.floor)} alt="" draggable={false} /><p className="big s">番人をたおした!</p></div></div><BeatQuestMugenTeam members={field.members} /></>,
     <><div className="paper"><p className="hd"><span>持ち帰る物</span><small>経験値 +{r.exp.toLocaleString()}</small></p><div className="sack"><img src={beatQuestMugenSack(r.safe)} alt="" draggable={false} /><BeatQuestMugenLoot bag={r.safe} hot={r.last} /></div>{b.run.keeper ? <p className="nt" data-beat-quest-mugen-keeper>番人の石を1つ手に入れた</p> : null}</div>
-      {warn}<div className="two"><PlateButton thin data-beat-quest-mugen-home disabled={busy} onClick={() => void go(() => beatQuestMugenLeaveGo(true))}>持ち帰る</PlateButton><PlateButton data-beat-quest-mugen-next disabled={busy} onClick={() => void go(beatQuestMugenDownGo)}><span className="nx"><img src={beatQuestMugenPart('next-stairs')} alt="" draggable={false} />地下{r.floor + 1}階へ</span></PlateButton></div>
+      {warn}<div className="two"><PlateButton thin data-beat-quest-mugen-home disabled={busy} onClick={() => { beatQuestMugenSe('bag'); void go(() => beatQuestMugenLeaveGo(true)); }}>持ち帰る</PlateButton><PlateButton data-beat-quest-mugen-next disabled={busy} onClick={() => void go(beatQuestMugenDownGo)}><span className="nx"><img src={beatQuestMugenPart('next-stairs')} alt="" draggable={false} />地下{r.floor + 1}階へ</span></PlateButton></div>
       <p className="nt">次の番人の前で倒れると、ここから後に拾った物は半分になります</p></>);
   // 扉を選ぶ・番人の前
   const F = beatQuestMugenFloor(r.seed, r.floor, r.week), all = beatQuestMugenBagAdd(r.safe, r.loose);
   const shade = (sp) => <span className="o"><i className="gd" />{sp ? <img className="foe" data-beat-quest-mugen-shade={sp} style={beatQuestMugenShade(sp)} src={beatQuestMonImg(sp)} alt="" draggable={false} /> : <img className="bud" src={BEAT_QUEST_ITEM_PAINT.fuyumi} alt="" draggable={false} />}</span>;
   // 押したら、選んだ扉へ近づいてから入る
-  const enter = (e, d, at) => { if (busy) return; const lay = e.currentTarget.closest('.lay'), o = e.currentTarget.querySelector('.o'); let x = o.offsetWidth / 2, y = o.offsetHeight * 0.7, n = o; while (n && n !== lay) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+  const enter = (e, d, at) => { if (busy) return; beatQuestMugenSe(BEAT_QUEST_MUGEN_DOOR_SE[d.id]); const lay = e.currentTarget.closest('.lay'), o = e.currentTarget.querySelector('.o'); let x = o.offsetWidth / 2, y = o.offsetHeight * 0.7, n = o; while (n && n !== lay) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
     const still = beatQuestFxLen() === 'none' || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches); if (!still) setNear(`${Math.round(x)}px ${Math.round(y)}px`);
     void go(async () => { if (!still) await new Promise((ok) => setTimeout(ok, 560)); return beatQuestMugenEnterGo(at, d.sp ? beatQuestMugenFoe(r.floor, d) : null); }); };
   const icon = (d) => (d.sp ? <BeatQuestElementIcon el={beatQuestElOf(d.sp)} size={20} /> : null);
@@ -178,7 +182,7 @@ const BeatQuestMugenScreen = ({ st, onBack }) => {
     <img className="wall" style={{ '--r': wide ? 0.4621 : 2.1641, '--line': g ? (wide ? 0.65 : 0.63) : wide ? 0.63 : 0.62 }} src={beatQuestMugenArt(g ? g.pic : 'mugen-door', wide)} alt="" draggable={false} />{top}
     {g ? <button type="button" className="big1" data-beat-quest-mugen-door="guard" data-beat-quest-mugen-front="" disabled={busy || !ready} onClick={(e) => enter(e, g, 0)}>{shade(g.sp)}<span className="pl"><img src={beatQuestMugenSeal(r.floor)} alt="" draggable={false} /><span>{icon(g)}番人</span><b>{beatQuestMonName(g.sp)}</b></span></button>
       : <><div className="doors">{F.doors.map(door)}</div><BeatQuestMugenTeam members={field.members} /></>}</div>
-    <BeatQuestMugenStairs key={`${r.seed}|${r.floor}`} id={`${r.seed}|${r.floor}`} floor={r.floor} wide={wide} /></>,
+    <BeatQuestMugenStairs key={`${r.seed}|${r.floor}`} id={`${r.seed}|${r.floor}`} floor={r.floor} wide={wide} guard={!!g} /></>,
     <>{warn}<div className="hp">{b.members.map((x, i) => { const k = x.hpMax ? x.hp / x.hpMax : 0; return <span key={i} className={x.hp <= 0 ? 'dead' : k < 0.35 ? 'low' : ''}><BeatQuestFace m={x} size={36} /><span>{x.hp > 0 ? x.hp.toLocaleString() : '戦闘不能'}<i><i style={{ width: `${Math.round(k * 100)}%` }} /></i></span></span>; })}</div>
       <div className="bagrow"><span>拾った物</span>{beatQuestMugenBagN(all) ? <BeatQuestMugenLoot bag={all} hot={r.last} /> : <span>なし</span>}<BeatQuestItemRestButton b={b} /></div></>, true);
 };
