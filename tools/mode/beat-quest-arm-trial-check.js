@@ -33,8 +33,12 @@ const growth = [
   ['Tiger.gauntlet1', '8/16 13/21 18/27 24/35'],
   ['Suezo.dagger2 Tiger.dagger2', '9/13 14/18 19/24 26/32'],
   ['Suezo.whip1', '9/15 14/20 19/26 26/34'],
+  ['Mocchi.cannon1 Suezo.cannon1', '17/24 23/30 31/37 41/46'],
+  ['Mocchi.knuckle1 Tiger.knuckle1', '7/10 11/13 15/18 19/24'],
+  ['Suezo.mirror1', '6/13 10/18 14/25 18/32'],
+  ['Tiger.flag1', '0/30 0/28 0/26 0/24'],
 ];
-for (const [sp, count] of Object.entries({ Tiger: 25, Mocchi: 23, Suezo: 27 })) {
+for (const [sp, count] of Object.entries({ Tiger: 27, Mocchi: 25, Suezo: 29 })) {
   const names = new Set();
   for (const [key, series] of Object.entries(Q.BEAT_QUEST_ARM_TRIAL[sp])) {
     const form = key.slice(0, -1), line = Number(key.slice(-1));

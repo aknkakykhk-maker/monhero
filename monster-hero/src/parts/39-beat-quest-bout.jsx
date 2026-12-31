@@ -104,6 +104,7 @@ const beatQuestFoeGuardLv = (last) => (last.pre ? null : last.rate >= 90 ? 2 : l
 // 初めの一撃と上位の大技を区別する。専用の動きがある名前はそのまま使う。
 const BEAT_QUEST_ARM_MOTION = Object.freeze({
   Tiger: {
+    knuckle: 'ワンツー 雷撃コンボ 氷雷突殺 ライジングブースト'.split(' '),
     spear1: '冷気弾 体当たり 雷撃コンボ 氷雷突殺'.split(' '),
     spear2: 'ひっかき 空中回転アタック 氷雷突殺 突き刺し'.split(' '),
     spear3: 'ひっかき 冷気弾 雷撃 ブリザード'.split(' '),
@@ -117,6 +118,8 @@ const BEAT_QUEST_ARM_MOTION = Object.freeze({
     default: '体当たり ワンツー コンビネーション ライジングブースト'.split(' '),
   },
   Mocchi: {
+    cannon: 'モッチ砲 大モッチ砲 宵闇ざくら 超モッチ砲'.split(' '),
+    knuckle: 'ガッチョ もっちゃん もっさま もっさまん'.split(' '),
     spear1: 'もんた ローリンモッチ 超ローリンモッチ 超モッチ砲'.split(' '),
     spear2: 'もんた もちき モッチ砲 大モッチ砲'.split(' '),
     spear3: 'もちき ぺろりん ローリンモッチ 超ローリンモッチ'.split(' '),
@@ -127,6 +130,8 @@ const BEAT_QUEST_ARM_MOTION = Object.freeze({
     default: 'もんた もちき もっさま もっさまん'.split(' '),
   },
   Suezo: {
+    cannon: 'ツバはき 熱視線 超熱視線 超熱視線'.split(' '),
+    mirror: 'テレパシー キッス 歌う 食う'.split(' '),
     spear1: 'ツバはき なめる ベロビンタ 超熱視線'.split(' '),
     spear2: 'ツバはき 熱視線 超熱視線 ベロビンタ'.split(' '),
     spear3: 'しっぽアタック ツバはき なめる 食う'.split(' '),
