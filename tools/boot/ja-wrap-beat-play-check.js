@@ -59,6 +59,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
         put('mh_tutorial_seen_v1', true); put('mh_battle_tutorial_seen_v1', true); put('mh_battle_tutorial_guide_shown_v1', true);
         put('mh_assistant_unlock_seen_v1', true); put('mh_update_notice_seen_v1', true); put('mh_rhythm_tutorial_seen_v1', true);
       });
+      await page.addInitScript(require('./quiet-boot-seed').eventStorySeed()); // HOME で自動で流れるお話は見た事にする(お正月のおみくじの画面が残ると、下のボタンを押せない・2027-01-01)
       const clickText = (p) => page.evaluate((s) => { const rx = new RegExp(s); const b = [...document.querySelectorAll('button')].find((x) => rx.test((x.innerText || '').replace(/\s+/g, ' ').trim())); if (!b) return false; b.click(); return true; }, p);
       const closeAll = async () => { for (let i = 0; i < 10; i++) { if (!(await clickText('^(受け取る|閉じる|OK|確認|スキップ|あとで読む|とじる)$'))) break; await page.waitForTimeout(300); } };
       const scan = async (name) => {

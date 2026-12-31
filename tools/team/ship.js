@@ -8,6 +8,7 @@
 //   node tools/ctx.js ship "<題>" --gate-ok "<ミハリの OK の出どころ>"  … gate が「要る」の PR を、ミハリの OK のあとにマージする
 //   表を手動で更新した場合は --queue-owner "表の担当名" を付ける。
 //   node tools/ctx.js ship "<題>" --urgent "<理由>"           … 検査の順番(ci-turn.js)の先頭に並ぶ(期限つき・急ぎの直し)
+//   node tools/ctx.js ship "<題>" --red-ok "<理由>"           … 速い検査が赤でも送る(main でも赤、など。急ぎは --urgent だけでよい)
 //   node tools/ctx.js ship "<題>" --no-merge                 … PR を作る所まで(社長の止め絵待ちなど)
 //   node tools/ctx.js ship "<題>" --wait-deploy [分]          … マージのあと、本番の公開(Actions)が終わるまで待って結果を出す(既定20分)
 //   node tools/ctx.js ship --ledger --dry                    … 窓口: 何をコミットするか・題だけ出す(枝・コミット・公開はしない)
@@ -73,7 +74,7 @@ const tail = (s, n = 12) => String(s || '').split('\n').slice(-n).join('\n');
 
 // ---- 引数 -------------------------------------------------------------
 function parse(argv) {
-  const VAL = ['--urgent', '--queue-owner', '--done', '--body-file', '--gate-ok', '--after-pr'];
+  const VAL = ['--urgent', '--red-ok', '--queue-owner', '--done', '--body-file', '--gate-ok', '--after-pr'];
   const o = { title: '', flags: new Set(), val: {} };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -141,14 +142,14 @@ function turnReceipt(branch, sha, read = fs.readFileSync) {
 }
 
 const ciTurn = require('./ci-turn');
-function push(branch, confirmTurn, urgent, slug, pr) {
+function push(branch, confirmTurn, urgent, slug, pr, redOk) {
   let last = '';
   confirmTurn();
   // 検査が使う台が18台に収まるまで待つ(2台は公開のために空ける・ci-turn.js)
   const me = { ref: branch, sha: localHead(branch), kind: urgent ? '急ぎ' : 'ふつう', why: urgent };
   if (pr?.head.sha === me.sha) return false; // 同じ版で承認だけ取り直す時は、印を動かさない
   let wide;
-  try { wide = ciTurn.wait({ ...me, checks: ciTurn.planned() }); } catch (e) { stop(e.message); }
+  try { const g = ciTurn.gate({ urgent, redOk }); wide = ciTurn.wait({ ...me, gate: g.how, checks: g.wide ?? ciTurn.planned() }); } catch (e) { stop(e.message); }
   let sent = false;
   try { send(); sent = true; return wide; } finally { if (!sent) ciTurn.release(me); }
   function send() {
@@ -299,8 +300,8 @@ function main() {
   };
 
   perfNote();
-  const urgent = o.val['--urgent'];
-  say(`② 送る(${branch})`); const wide = push(branch, confirmTurn, urgent, slug, pr);
+  const urgent = o.val['--urgent'], redOk = o.val['--red-ok'];
+  say(`② 送る(${branch})`); const wide = push(branch, confirmTurn, urgent, slug, pr, redOk);
 
   // PR(開いている物があれば使う)
   if (!pr) {
@@ -328,7 +329,7 @@ function main() {
     if (dirtyFiles('tools/team/requests.json').length) {
       if (!git('add', '--', 'tools/team/requests.json').ok ||
           !git('commit', '-m', `追跡表: ${o.val['--done'].replace(/,/g, '・')} 完了(#${n})`).ok) stop('追跡表をコミットできません');
-      push(branch, confirmTurn, urgent, slug, pr);
+      push(branch, confirmTurn, urgent, slug, pr, redOk);
       say(`  追跡表: ${o.val['--done']} → 完了(#${n})`);
     }
   }
@@ -356,7 +357,7 @@ function main() {
       const after = gate.judge({});
       if (needKensa || after.mergeNeed)
         stop('取り込み後の版でミハリの確認が必要です。ship --no-merge で更新し、再確認を頼んでください。');
-      push(branch, confirmTurn, urgent, slug, pr);
+      push(branch, confirmTurn, urgent, slug, pr, redOk);
       if (after.postNeed) { postKensa = true; gateText = gate.format(after); }
       continue;
     }
@@ -463,6 +464,11 @@ function ciState(repo, n, branch, sha, get, pr) {
     const removed = !pr && run.pull_requests?.length === 0 && run.head_repository?.full_name === repo.slice(6);
     if (!run.id || run.event !== 'pull_request' || run.head_sha !== sha || run.head_branch !== branch ||
         (!match && !removed)) stop('最新の CI がこの PR のものか確認できません');
+    // 赤い台が1つ終わったら、全部の終わりを待たずに知らせる(回は止めない)
+    if (run.status !== 'completed') {
+      const early = require('./early-red'), jobs = get(`${repo}/actions/runs/${run.id}/jobs?filter=latest&per_page=100`)?.jobs;
+      if (early.redJobs(run, jobs).length) stop(early.report(repo.slice(6), n, run, jobs));
+    }
     if (run.status === 'completed' && run.conclusion !== 'success') stop(`PR #${n} の CI は ${run.conclusion}: ${run.html_url}`);
   }
   // main が進んで衝突したら、通っても使えない回の完了を待たない。計算中(null)なら待つ。

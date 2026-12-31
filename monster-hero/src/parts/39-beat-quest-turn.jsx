@@ -3106,6 +3106,12 @@ const beatQuestReroll = (gear, mats, uid, inscId, rnd = Math.random) => {
 };
 const BEAT_QUEST_UID_RE = /^[\w-]{1,40}$/;
 // 持ち物を整える(知らない元・壊れた値は落とす・数の上限)
+// この版の知らない刻印は、inscKeep に分けて持ったまま書き戻す(新しい版と古い版の窓を両方開いた時に、消さない)。知っている版で読むと、空いている枠へ戻る
+const beatQuestInscKeep = (it, insc) => {
+  const ids = new Set(insc.map((x) => x.id)), seen = new Set();
+  return [...(Array.isArray(it.insc) ? it.insc.filter((x) => x && !Object.hasOwn(BEAT_QUEST_INSC_BY_ID, x.id)) : []), ...(Array.isArray(it.inscKeep) ? it.inscKeep : [])]
+    .filter((x) => x && typeof x === 'object' && typeof x.id === 'string' && /^[\w-]{1,24}$/.test(x.id) && Number.isFinite(x.v) && !ids.has(x.id) && !seen.has(x.id) && seen.add(x.id)).slice(0, 8);
+};
 const beatQuestNormalizeGear = (raw) => {
   const list = raw && Array.isArray(raw.items) ? raw.items : [];
   const seen = new Set(); const items = [];
@@ -3113,9 +3119,9 @@ const beatQuestNormalizeGear = (raw) => {
     if (!it || typeof it !== 'object' || typeof it.uid !== 'string' || !BEAT_QUEST_UID_RE.test(it.uid) || seen.has(it.uid)) continue;
     const b = BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b) continue;
     const { plus } = beatQuestGearForgeQuote(it), armorTier = beatQuestArmorTierOf(it);
-    const insc = beatQuestNormalizeInsc(it.insc, it.lb === true);
+    const insc = beatQuestNormalizeInsc([...(Array.isArray(it.insc) ? it.insc : []), ...(Array.isArray(it.inscKeep) ? it.inscKeep : [])], it.lb === true), keep = beatQuestInscKeep(it, insc);
     const star = Number.isFinite(it.star) ? Math.max(1, Math.min(BEAT_QUEST_FORGE.starMax, Math.floor(it.star))) : 1;
-    seen.add(it.uid); items.push({ uid: it.uid, base: b.id, rarity: beatQuestArmorRarityOf(it), ...(armorTier ? { armorTier } : {}), ...(it.lock === true ? { lock: true } : {}), ...(plus ? { plus } : {}), ...(star > 1 ? { star } : {}), ...(it.lb === true ? { lb: true } : {}), ...(insc.length ? { insc } : {}) });
+    seen.add(it.uid); items.push({ uid: it.uid, base: b.id, rarity: beatQuestArmorRarityOf(it), ...(armorTier ? { armorTier } : {}), ...(it.lock === true ? { lock: true } : {}), ...(plus ? { plus } : {}), ...(star > 1 ? { star } : {}), ...(it.lb === true ? { lb: true } : {}), ...(insc.length ? { insc } : {}), ...(keep.length ? { inscKeep: keep } : {}) });
     if (items.length >= BEAT_QUEST_GEAR_MAX) break;
   }
   return { items };

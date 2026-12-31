@@ -1615,7 +1615,7 @@ const BEAT_QUEST_CAMP_CSS = `
 /* 決めるボタン: 技の名前(小)と、する事(大)。幅が足りない時は、名前が上・する事が下の2行になる */
 .bqv-camp .bqv-options>.bqgo:enabled{color:#2f1b02;background:#e2b048;border-color:#6b430f}
 .bqv-camp .bqv-options>.bqgo{min-height:52px;padding:2px 8px}
-.bqv-camp .bqp-main .bqv-tech.rest small.wrap{white-space:normal;overflow:visible;font-size:11px;line-height:1.3;letter-spacing:-.02em}
+.bqv-camp .bqp-main .bqv-tech.rest small.wrap{white-space:normal;overflow:visible;font-size:11px;line-height:1.3;letter-spacing:-.02em}.bqv-camp .bqp-main .bqv-tech.rest small.wrap span{display:inline-block} /* 「10%回/復」のように、言葉の途中で折らない */
 .bqgo>span{container-type:inline-size;flex:1 1 0;width:100%;min-width:0;display:flex;flex-flow:row wrap;align-items:baseline;justify-content:center;gap:0 10px;line-height:1.15}
 .bqgo small{max-width:100%;font-size:min(13px,calc(100cqi/var(--n)));font-weight:800;white-space:nowrap}
 .bqgo b{font-size:21px;font-weight:900;white-space:nowrap}.bqgo i{margin-left:6px;font-size:.72em;font-style:normal}
@@ -3159,6 +3159,17 @@ body[data-bq-scene-over] [data-beat-quest-coach]:not([data-hold]) :is(.mhbq-coac
  .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(.bqv-tech.rest[aria-pressed=true])>.bqv-options>.bqgo b{font-size:15px;letter-spacing:-.03em}
 }
 @container bqcamp (max-width:440px) and (min-height:621px) and (max-height:745px){.bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>.bqv-techs){grid-template-columns:44px max(107px,calc(50% - 50px)) minmax(0,1fr)}} /* 幅のある画面では、左右の技の札を同じ幅に */
+/* いちばん低い画面(375x553・320x568)の敵の番: 防御と支援の技が5枚以上の時は3列にして1段減らす。2列のままだと、EX が満タンの時に戦場が150pxを切って敵と味方の絵が消える */
+@container bqcamp (max-width:440px) and (max-height:600px){
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>[data-beat-quest-guard-acts]>:nth-child(6)){grid-template-columns:repeat(12,minmax(0,1fr))}
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>[data-beat-quest-guard-acts]>:nth-child(6))>.bqv-techs>.bqv-tech.bqv-tech{order:0;grid-column:span 4}
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>[data-beat-quest-guard-acts]>:nth-child(6))>.bqv-techs>.bqv-tech:not(.rest)>b{font-size:13px;letter-spacing:-.04em}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>[data-beat-quest-guard-acts]>:nth-child(6))>.bqv-techs>.bqv-tech:not(.rest)>b>i{display:none}
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>[data-beat-quest-guard-acts]>:nth-child(6))>.bqv-options>.bqv-notes-btn.bqv-notes-btn{grid-column:1/3}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>[data-beat-quest-guard-acts]>:nth-child(6))>.bqv-options>.bqgo.bqgo{grid-column:3/-1}
+}
+@container bqcamp (max-width:350px) and (max-height:600px){ /* 320幅の3列: 名前とガッツを2行に分けて、名前を「モッ…」と切らない。印は枠の幅に収める */
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>[data-beat-quest-guard-acts]>:nth-child(6))>.bqv-techs>.bqv-tech small.by.by{flex-direction:column;line-height:12px}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>[data-beat-quest-guard-acts]>:nth-child(6))>.bqv-techs>.bqv-tech small.by u{display:none}
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>[data-beat-quest-guard-acts]>:nth-child(6))>.bqv-techs>.bqv-tech .bqp-brace.bqp-brace{right:0;padding-inline:4px;gap:1px;font-size:11px;letter-spacing:-.06em}
+}
 .mhqs.bqp .shake .foe img.art,.mhqs.bqp .hero,.mhqs.bqp .bqp-hurt .h{filter:drop-shadow(2px 5px 4px #2a1a1080)}
 .mhqs.bqp .ui .foe .hp::after{content:'';position:absolute;inset:0;background:linear-gradient(#ffffff80,#ffffff14 45%,transparent 52%,#00000040),repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#1a100859 calc(10% - 1px) 10%)}
 @media(prefers-reduced-motion:reduce){.bqp-field img,.bqk .artbox img,.bqk .bqv-cast img{animation:none!important}}
@@ -3507,7 +3518,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
                 {braceNeed && beatQuestBraceAct(b, { i, techId: t.id }) ? <strong className="bqp-cnt bqp-brace" data-beat-quest-tech-brace><i aria-hidden="true" />受け止められる</strong> : null}
                 <b><em><BeatQuestTechNm name={t.name} /></em><i>{`ランク${beatQuestTechRank(t)}`}</i></b>
                 {twinArm(t, gActs.filter((x) => x.i === i && x.t.name === t.name))}
-                <small className="by"><span>{nameOf(b.members[i])}</span><em>・ガッツ {beatQuestTechCost(t)}</em></small>
+                <small className="by"><span>{nameOf(b.members[i])}</span><em><u style={{ textDecoration: 'none' }}>・</u>ガッツ {beatQuestTechCost(t)}</em></small>
                 <small className="ds">{BEAT_QUEST_SUPPORT_TEXT[beatQuestSupportOf(t)] || ''}</small>
               </button>
             ))}
