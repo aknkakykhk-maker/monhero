@@ -64,6 +64,8 @@ const beatQuestWieldStraight = (wim, form, K, px, F = BEAT_QUEST_WIELD_FORMS[for
 // そばに浮かせる種族(手の輪郭が無い): 置き忘れに見えないよう、自分の力で浮かせていると分かる形にする。武器のまわりのうすい光・握る所を回る光の輪・体から輪へのびる光の糸
 //   体と武器のすき間は、どの種族・どの武器でも BEAT_QUEST_FLOAT.gap(背の割合)にそろえる。色は、その種族の技の光の色
 const BEAT_QUEST_FLOAT = Object.freeze({ gap: 0.03, max: 0.3, rx: 0.092, ry: 0.03, bob: 0.012, ms: 2600 });
+// 腕をのばす技の間も、浮かせた武器は同じ場所(持ち替える手が無い)
+const beatQuestFloatBack = (K, back) => !!back && !(K.float && !K.hand);
 const beatQuestFloatColor = (sp) => { const o = typeof beatQuestOmenOf === 'function' ? beatQuestOmenOf(sp) : null; return (o && o.glow) || '#fff0b0'; };
 // 武器を横へずらす量(焼く画素)と、握る所の高さでの体のふち。draw(x) … 武器だけを、体の四角の左上を 0 として描く
 const beatQuestFloatSet = (base, K, k, g, draw) => {
@@ -73,6 +75,8 @@ const beatQuestFloatSet = (base, K, k, g, draw) => {
   const gy = Math.round(up + g[1] / k * z); let edge = 1e9; for (let i = Math.max(0, gy - near * 2); i <= Math.min(H - 1, gy + near * 2); i++) if (A[i][0] >= 0) edge = Math.min(edge, A[i][0]); if (edge > 1e8) edge = pad + bw * z * 0.3;
   const d = gap > 1e8 ? 0 : Math.max(-BEAT_QUEST_FLOAT.max, Math.min(BEAT_QUEST_FLOAT.max, gap / z / bh - BEAT_QUEST_FLOAT.gap)) * bh * k; return { d, edge: (edge - pad) / z * k };
 };
+// ゆっくり上下に浮く。握る所が体の絵の外にあると重ねる絵が描かれないので、内へ入れる
+const beatQuestFloatSway = (a) => { const y = a.y, v = 6.283 / BEAT_QUEST_FLOAT.ms; a.gx = Math.max(0.02, Math.min(0.98, a.gx)); a.gy = Math.max(0.02, Math.min(0.98, a.gy)); Object.defineProperty(a, 'y', { get: () => y + Math.sin(performance.now() * v) * BEAT_QUEST_FLOAT.bob }); };
 // 光の輪(front = 手前の半分)と、体からの糸
 const beatQuestFloatRing = (x, g, u, col, front) => { x.save(); x.lineCap = 'round'; for (const [w, a, c] of [[0.03, 0.3, col], [0.013, 0.75, col], [0.0055, 0.95, '#fff']]) { x.globalAlpha = a * (front ? 1 : 0.6); x.strokeStyle = c; x.lineWidth = w * u; x.beginPath(); x.ellipse(g[0], g[1], BEAT_QUEST_FLOAT.rx * u, BEAT_QUEST_FLOAT.ry * u, -0.12, front ? -0.25 : Math.PI - 0.25, front ? Math.PI + 0.25 : Math.PI * 2 + 0.25); x.stroke(); } x.restore(); };
 const beatQuestFloatThread = (x, g, edge, u, col) => {
@@ -82,8 +86,8 @@ const beatQuestFloatThread = (x, g, edge, u, col) => {
 };
 // 武器の1枚を焼く。base … 染める前の立ち絵(濃さだけを使う)・px … 背の高さを何画素で焼くか
 //   戻り値 { cv, x, y, w, h } … 場所と大きさは、立ち絵の中身の四角に対する割合(はみ出す分は 0 より小さい・1 より大きい)
-const beatQuestWieldBake = (base, sp, form, wim, px, back = false) => {
-  const K = BEAT_QUEST_WIELD_KIDS[sp], F = BEAT_QUEST_WIELD_FORMS[form], M = K && beatQuestWieldHand(K, back); if (!M || !F || !wim || !base) return null;
+const beatQuestWieldBake = (base, sp, form, wim, px, back = false, K = BEAT_QUEST_WIELD_KIDS[sp]) => {
+  const F = BEAT_QUEST_WIELD_FORMS[form], M = K && beatQuestWieldHand(K, back); if (!M || !F || !wim || !base) return null;
   const [bx, by, bw, bh] = K.box, k = px / bh, S = beatQuestWieldStraight(wim, form, K, px), rad = Math.PI / 180, sets = [];
   const arm = (Q) => Math.atan2(Q.G[1] - Q.E[1], Q.G[0] - Q.E[0]);
   if (F.how === 'wear') { sets.push([M, arm(M), M.G[0] > bw / 2 ? 1 : -1]); const O = beatQuestWieldHand(K, !back); if (O) sets.push([O, arm(O), O.G[0] > bw / 2 ? 1 : -1]); }
@@ -216,8 +220,10 @@ const BEAT_QUEST_WIELD = {
   // 技の舞台: 面へ置く絵を list へ足し、f.arm に場所を覚える。t … msxFxTrim の戻り値。場所は、置いた立ち絵の四角に対する割合
   async stage(f, stand, t, m, list) {
     const A = m.arm, K = BEAT_QUEST_WIELD_KIDS[A.sp], [base, wim] = await Promise.all([msxFxLoadImg(msaStandSrc(A.sp)), this.img(A.art)]); if (!base || !wim) return;
-    if (BEAT_QUEST_GRIP.has(A.sp)) { BEAT_QUEST_GRIP.stage(f, stand, t, A, wim, base.naturalWidth, base.naturalHeight, list); return; } const iw = base.naturalWidth, ih = base.naturalHeight, [bx, by, bw, bh] = K.box, [l, a, r, b] = t.box, W = (r - l) * iw, H = (b - a) * ih, px = t.h * bh / H, o = beatQuestWieldBake(base, A.sp, A.form, wim, px, A.back), M = beatQuestWieldHand(K, A.back); if (!o) return;
-    f.arm = { sp: A.sp, form: A.form, q: null, k: `${f.key}w`, x: (bx + o.x * bw - l * iw) / W, y: (by + o.y * bh - a * ih) / H, w: o.w * bw / W, h: o.h * bh / H, gx: (bx + M.G[0] - l * iw) / W, gy: (by + M.G[1] - a * ih) / H }; if (K.float && !K.hand) { const y9 = f.arm.y, sway = 6.283 / BEAT_QUEST_FLOAT.ms; Object.defineProperty(f.arm, 'y', { get: () => y9 + Math.sin(performance.now() * sway) * BEAT_QUEST_FLOAT.bob }); } /* ゆっくり上下に浮く */ list.push([f.arm.k, o.cv]); // どの技が体の絵を描いても武器が付いてくるよう、面の絵どうしをひも付ける(56-monsuc-boutfx-gl.jsx の join)
+    if (BEAT_QUEST_GRIP.has(A.sp)) { BEAT_QUEST_GRIP.stage(f, stand, t, A, wim, base.naturalWidth, base.naturalHeight, list); return; } const iw = base.naturalWidth, ih = base.naturalHeight, [bx, by, bw, bh] = K.box, [l, a, r, b] = t.box, W = (r - l) * iw, H = (b - a) * ih, px = t.h * bh / H, bk = beatQuestFloatBack(K, A.back), o = beatQuestWieldBake(base, A.sp, A.form, wim, px, bk), M = beatQuestWieldHand(K, bk);
+    if (f.after) { const im = (list.find((v) => v[0] === f.after) || [])[1]; /* 技の間だけ姿が変わる種族(フロリエル)は、変わった姿の両手がふさがっているので、そばに浮かせる */ if (im) { const w = im.width, h = im.height, K9 = { ...K, box: [0, 0, w, h], size: K.size / 1.28, float: true, mir: 0, R: null, P: [w * 0.4, h * 0.42], E: [w * 0.2, h * 0.5], G: [0, h * 0.58], hand: null }, o9 = beatQuestWieldBake(im, A.sp, A.form, wim, h, false, K9); if (o9) { f.arm9 = { sp: A.sp, form: A.form, q: null, k: `${f.key}wx`, x: o9.x, y: o9.y, w: o9.w, h: o9.h, gx: 0.02, gy: 0.58 }; list.push([f.arm9.k, o9.cv]); beatQuestFloatSway(f.arm9); } } }
+    if (!o) return;
+    f.arm = { sp: A.sp, form: A.form, q: null, k: `${f.key}w`, x: (bx + o.x * bw - l * iw) / W, y: (by + o.y * bh - a * ih) / H, w: o.w * bw / W, h: o.h * bh / H, gx: (bx + M.G[0] - l * iw) / W, gy: (by + M.G[1] - a * ih) / H }; if (K.float && !K.hand) beatQuestFloatSway(f.arm); list.push([f.arm.k, o.cv]); // どの技が体の絵を描いても武器が付いてくるよう、面の絵どうしをひも付ける(56-monsuc-boutfx-gl.jsx の join)
     if (A.act && !A.back && Object.hasOwn(BEAT_QUEST_WIELD_ARMS, A.sp) && BEAT_QUEST_WIELD_FORMS[A.form].how !== 'wear') {
       const P = beatQuestWieldParts(stand, A.sp, px, iw), s = beatQuestWieldStraight(wim, A.form, K, px), F = BEAT_QUEST_WIELD_FORMS[A.form]; if (!P) return; let sl = 0; if (F.how === 'up') { const low = (1 - K.G[1] / bh) - 0.012, dr = s.butt * Math.sin(-F.wd * Math.PI / 180); if (!K.float || dr > low) sl = Math.max(-0.16, Math.min(0.16, (dr - low) / Math.sin(-F.wd * Math.PI / 180))); }
       const act = { ox: (bx - l * iw) / W, oy: (by - a * ih) / H, sw: bw / W, sh: bh / H, p: {}, wp: { k: `${f.key}s`, x: (-s.gx / px + sl) * bh, y: -s.gy / px * bh, w: s.cv.width / px * bh, h: s.cv.height / px * bh } }; list.push([act.wp.k, s.cv]); for (const [n, v] of Object.entries(P)) { const k = `${f.key}p${n}`; act.p[n] = { ...v, k, im: null }; list.push([k, v.im]); } f.arm.act = act;
@@ -238,6 +244,6 @@ const BEAT_QUEST_WIELD = {
   stills: new Map(),
   still(arm, box, done, src = '') {
     const grip = BEAT_QUEST_GRIP.has(arm.sp), key = `${arm.sp}|${arm.key}|${arm.back ? 1 : 0}${grip ? `|${src}` : ''}`; let v = this.stills.get(key); if (v) return v; v = { url: '' }; this.stills.set(key, v); while (this.stills.size > 8) { const [k0, v0] = this.stills.entries().next().value; this.stills.delete(k0); for (const u of [v0.url, v0.body]) if (u) URL.revokeObjectURL(u); }
-    Promise.all([msxFxLoadImg(msaStandSrc(arm.sp)), this.img(arm.art), grip && src ? msxFxLoadImg(src) : null]).then(async ([base, wim, own]) => { if (!base || !wim) return; const K = grip ? beatQuestGripKid(arm.sp, arm.form) : BEAT_QUEST_WIELD_KIDS[arm.sp], k9 = 420 / K.box[3], o = grip ? beatQuestGripBake(own || base, arm.sp, arm.form, BEAT_QUEST_GRIP.parts(own || base, wim, arm, k9), k9) : beatQuestWieldBake(base, arm.sp, arm.form, wim, 420, arm.back); if (!o) return; if (grip && beatQuestGripCuts(K)) { const q = beatQuestGripUnder(own || base, arm.sp, k9, arm.form), bl = await new Promise((ok) => q.toBlob(ok)); q.width = 1; if (bl) v.body = URL.createObjectURL(bl); } const [bx, by, bw, bh] = K.box, iw = base.naturalWidth, ih = base.naturalHeight, [l, a, r, b] = box, W = (r - l) * iw, H = (b - a) * ih; Object.assign(v, { x: (bx + o.x * bw - l * iw) / W, y: (by + o.y * bh - a * ih) / H, w: o.w * bw / W, h: o.h * bh / H }); o.cv.toBlob((bl) => { o.cv.width = o.cv.height = 1; if (bl) { v.url = URL.createObjectURL(bl); if (done) done(); } }); }); return v;
+    Promise.all([msxFxLoadImg(msaStandSrc(arm.sp)), this.img(arm.art), grip && src ? msxFxLoadImg(src) : null]).then(async ([base, wim, own]) => { if (!base || !wim) return; const K = grip ? beatQuestGripKid(arm.sp, arm.form) : BEAT_QUEST_WIELD_KIDS[arm.sp], k9 = 420 / K.box[3], o = grip ? beatQuestGripBake(own || base, arm.sp, arm.form, BEAT_QUEST_GRIP.parts(own || base, wim, arm, k9), k9) : beatQuestWieldBake(base, arm.sp, arm.form, wim, 420, beatQuestFloatBack(K, arm.back)); if (!o) return; if (grip && beatQuestGripCuts(K)) { const q = beatQuestGripUnder(own || base, arm.sp, k9, arm.form), bl = await new Promise((ok) => q.toBlob(ok)); q.width = 1; if (bl) v.body = URL.createObjectURL(bl); } const [bx, by, bw, bh] = K.box, iw = base.naturalWidth, ih = base.naturalHeight, [l, a, r, b] = box, W = (r - l) * iw, H = (b - a) * ih; Object.assign(v, { x: (bx + o.x * bw - l * iw) / W, y: (by + o.y * bh - a * ih) / H, w: o.w * bw / W, h: o.h * bh / H }); o.cv.toBlob((bl) => { o.cv.width = o.cv.height = 1; if (bl) { v.url = URL.createObjectURL(bl); if (done) done(); } }); }); return v;
   },
 };

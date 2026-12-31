@@ -46,7 +46,7 @@ MSX_FX_MOVES.monol = (() => {
   // 黒い針: 中は闇、ふちが光る
   const spike = (c, A, B, w, a, col) => { if (a <= 0.01 || Math.hypot(B[0] - A[0], B[1] - A[1]) < 3) return; msxStrip(c, [A, B], w * 1.9, w * 0.7, 'halo', a * 0.35, a, col); msxStrip(c, [A, B], w * 1.08, 0.6, 'flat', a, a, '!#120c22'); msxStrip(c, [[A[0], A[1] - w * 0.22], [B[0], B[1]]], w * 0.14, 0.6, 'flat', a * 0.35, a, '#d8ccff'); };
   // 振り付けどおりの場所に、板を立体で描く。o.in(F) = 面の上に描く物(板と同じ場所の中)
-  const body = (c, S, q, yaw, o = {}) => { const p = S.pose(S.hit + q), h = S.ah * (o.z || 1); if (!o.a) sil(c, S, S.ax + p.x, 0.8 * Math.max(0.3, 1 + p.y / S.H)); c.save(); c.translate(S.ax + p.x + (o.dx || 0), S.G + p.y); if (p.r) c.rotate(p.r); c.scale(p.sx || 1, p.sy || 1); const F = slab(c, S, 0, -h / 2, h, { yaw, ...o }); if (o.in) o.in(F); c.restore(); };
+  const body = (c, S, q, yaw, o = {}) => { const p = S.pose(S.hit + q), h = S.ah * (o.z || 1); if (!o.a) sil(c, S, S.ax + p.x, 0.8 * Math.max(0.3, 1 + p.y / S.H)); c.save(); c.translate(S.ax + p.x + (o.dx || 0), S.G + p.y); if (p.r) c.rotate(p.r); c.scale(p.sx || 1, p.sy || 1); const F = slab(c, S, 0, -h / 2, h, { yaw, ...o }); if (o.in) o.in(F); if (S.near && S.arm && !S.arm.off && !o.dx && c.has(S.arm.k)) { const w = S.aw * 2, W = S.arm; c.scale(-S.d, 1); c.img(W.k, -w / 2 + W.x * w, -h + W.y * h, W.w * w, W.h * h); } /* ビートクエストの28体の技: 板のそばに浮かせた武器。板は自分で描くので、武器も自分で重ねる */ c.restore(); };
   // 分かれた板(0 赤・1 黄・2 青)。うすくて、ふちが色で光る
   const trio = (c, S, x, y, h, i, o = {}) => { const F = slab(c, S, x, y, h, { dp: 0.055, ...o }); box(c, F, 0.015, h * 0.016 * (0.7 + 0.3 * (o.glow || 1)), o.a == null ? 1 : o.a, o.col || TRI[i]); return F; };
   const M = {
