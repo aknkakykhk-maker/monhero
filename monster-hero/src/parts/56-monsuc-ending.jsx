@@ -3,7 +3,7 @@
 //   題字と表彰台は自作の立体(tools/success/ending-props/render.js)。助手の全身と紙ふぶきもここに持つ(季節の行事には頼らない)
 //   決まり: 主役のモンスターは大きく・助手は足元まで・題字は顔に重ねない・動く物に影のぼかし(filter)と重ね方の指定を付けない(重さ)
 //   勝ち負けの計算・ごほうび・保存には触らない(見せるだけ)
-const MSX_EN_W = { win: ['images/success/ending/w-win.webp', '勝ち！', 513 / 260], lose: ['images/success/ending/w-lose.webp', '負け…', 664 / 260], draw: ['images/success/ending/w-draw.webp', '引き分け', 799 / 260], champ: ['images/success/ending/w-champ.webp', '優勝！', 517 / 260], through: ['images/success/ending/w-through.webp', '勝ち抜け！', 872 / 260], over: ['images/success/ending/w-over.webp', '育成は ここまで…', 734 / 360] };
+const MSX_EN_W = { win: ['images/success/ending/w-win.webp', '勝ち！', 513 / 260], lose: ['images/success/ending/w-lose.webp', '負け…', 664 / 260], draw: ['images/success/ending/w-draw.webp', '引き分け', 799 / 260], champ: ['images/success/ending/w-champ.webp', '優勝！', 517 / 260], learn: ['images/success/ending/w-learn.webp', '覚えた！', 687 / 260], through: ['images/success/ending/w-through.webp', '勝ち抜け！', 872 / 260], over: ['images/success/ending/w-over.webp', '育成は ここまで…', 734 / 360] };
 const MSX_EN_RAY = 'images/success/ending/ray.webp'; // 回る光の筋
 const MsxEnWord = ({ k, className = '', ...at }) => { const [f, t, r] = MSX_EN_W[k] || MSX_EN_W.lose; return <b className={`en-w ${k} ${className}`} style={{ aspectRatio: String(r) }} {...at}><img src={f} alt={t} draggable={false}/></b>; };
 // 足元まである助手の絵。服の決まり(56 の msxWearPick)を通し、全身の絵が無い時はいつもの体の絵
