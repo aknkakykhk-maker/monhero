@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-18:50 JST 確認 · 12月31日
+19:10 JST 確認 · 12月31日
 
 ## 最新状況（以下の過去の記録より優先）
+- **12/31 19:10 JST 道具の公開候補を確認**：[#11339](https://github.com/aknkakykhk-maker/monhero/pull/11339) 更新 `6750c255`、[CI52943603921](https://github.com/aknkakykhk-maker/monhero/actions/runs/52943603921) 待機。ソースで `BEAT_QUEST_ITEMS_ON=true` に変更、更新履歴・ヘルプ追加、戦いの合間の道具を押した時だけ開く方式に変更（使わない人は次の戦いへ1回）。PR説明の旧OFFより新しい差分が優先、まだ下書き未マージでmain `88fcc5a1` 不変・本番未公開。#11343 は新しい土台に対してmergeable=false、#11321・#11311・#11341不変。新規ぽっけ依頼なし、稼働0。保存の共有/個別と中断・再開・データ切替の統合点検は既報の条件を維持。ぽっけからコード・マージ・公開なし。
 - **12/31 18:50 JST 確認**：担当表199 モンサク全体の見た目・演出・行事の作り込み（モンサクくん）が18:46停止、窓口のクリスマス見本の見た目OKと重い順の表待ち。[担当表の変更](https://github.com/aknkakykhk-maker/monhero/commit/439c440e399fc05e12f9dddb6567c1bf5f868fc5)。見本の確定版・公開は未確認。#11321・#11311・#11339・#11341・#11343、main `88fcc5a1` 不変。新しいぽっけ担当なし、稼働0、コード・マージ・公開なし。
 - **12/31 18:30 JST 装備の見本の所在を確認**：担当表198 キセカエくんは18:19に停止、三体の写真・動画の窓口OK待ち。旧[#11341](https://github.com/aknkakykhk-maker/monhero/pull/11341) `3476e6e9` は番号9のまま（変更24ファイル、番号10のv2/着る絵なし）。別枝 `claude/bq-wear-1231` の最新 `5433b4d4` に[引き継ぎ](https://github.com/aknkakykhk-maker/monhero/blob/5433b4d427a4889be713a063c6f8352db09b622f/docs/progress/handoff/beat-quest-wear-2026-12-31.md)、[三体の新しい曲げ重ね見本・比較・動画](https://github.com/aknkakykhk-maker/monhero/blob/bc1e2813a9b0dfdabe92cc5dba3eb58993fe5382/docs/progress/beat-quest-wear-2-1231/README.md) の証拠コミット `bc1e2813a9b0dfdabe92cc5dba3eb58993fe5382` と画像/動画の存在を照合。こちらは既存絵の曲げ重ね方式、番号10の生成専用絵とは別。担当報告は縦390×844、横・実機・染色・残り28体・ライガーとスエゾーの倒れ・合体等未確認、全身表示の採否は窓口待ち。PRなし/OFF/本番装備接続前。部位別表示切替は次段、#11339取り込み後に行う予定。写真の品質や採否は判断していない。main `88fcc5a1` 不変、ぽっけ稼働0、コード・マージ・公開なし。
 - **12/31 17:50 JST 確認**：道具統合[#11339](https://github.com/aknkakykhk-maker/monhero/pull/11339) が最新main `88fcc5a1` 取り込み `88c4317e`、[CI52928881993](https://github.com/aknkakykhk-maker/monhero/actions/runs/52928881993) success。新4種試作[#11343](https://github.com/aknkakykhk-maker/monhero/pull/11343) `fea74509` [CI52929694014](https://github.com/aknkakykhk-maker/monhero/actions/runs/52929694014) success、ただし先に動いた土台#11339との再統合・実機は未確認。両方下書き・OFF。担当表199 モンサク全体の見た目・演出・行事の作り込み、モンサクくん17:38進行中。#11311・#11321・#11341不変、main不変。新しいぽっけ宛の依頼なし、稼働0、コード・マージ・公開なし。
