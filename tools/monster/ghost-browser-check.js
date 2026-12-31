@@ -132,14 +132,8 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
         b.click(); return true;
       });
       if (!opened) return 'タクティクスプロの「難易度を選ぶ」が押せない';
-      await page.waitForTimeout(1500);
-      const go = await page.evaluate(() => {
-        const b = [...document.querySelectorAll('button')].find(x => x.textContent.includes('この難易度で挑戦') && !x.disabled);
-        if (b) b.click(); return !!b;
-      });
-      if (!go) return '「この難易度で挑戦」が押せない';
-      await page.waitForTimeout(1500);
-      // プロモードの編成: 枠へ入れてから勇者モンを選ぶ(tools/battle/lib/pro-party-pick.js)
+      await page.getByRole('button', { name: /この難易度で挑戦/, disabled: false }).first().click({ timeout: 1500 });
+      // 編成の枠が出るのは、従来どおり pickProParty の中で待つ。ここで別の制限時間を設けない。
       const proPickError = await pickProParty(page, heroName);
       if (proPickError) return proPickError;
       await page.waitForTimeout(1200);
@@ -297,9 +291,18 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
     };
 
     await page.getByRole('button', { name: 'モンヒロバトル' }).dispatchEvent('click', {}, { timeout: 15000 });
-    await page.waitForTimeout(600);
     await page.locator('[data-battle-system="systemTactics"]').dispatchEvent('click', {}, { timeout: 15000 });
-    const started = await startTacticsPro('ゴースト');
+    // 3手がすべて移動や様子見なら、回避が壊れていても正常でも「0回」になる。
+    // ゴースト戦の開始時に抽選する敵の2手だけ、通常攻撃を入力にする。攻撃の処理・防御・回避は本物のまま。
+    // 初手を出す前に元の重みに戻し、次の抽選や別の戦いに持ち越さない。
+    const weights = await page.evaluate(() => TACTICS_ACTION_DEFINITIONS.map((move) => {
+      const weight = move.weight;
+      move.weight = move.id === 'normal' ? 1 : 0;
+      return weight;
+    }));
+    const started = await startTacticsPro('ゴースト').finally(() => page.evaluate((prev) => {
+      TACTICS_ACTION_DEFINITIONS.forEach((move, i) => { move.weight = prev[i]; });
+    }, weights));
     check('タクティクスプロをゴーストで始められる', started === 'ok', started);
     if (started === 'ok') {
       await page.waitForTimeout(1500);
@@ -319,8 +322,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
       const rolls = p.filter(t => /^帯:🎩 ゴーストのトリックスタート (当たり！|はずれ…)/.test(t)).length;
       check('4ターン目にもう一度抽選が出る(1・4ターン目で2回)', rolls >= 2 && (await turnNo()) === 4, `${rolls}回 / TURN ${await turnNo()}`);
       check('2・3ターン目には抽選しない(1・4ターン目の2回だけ)', rolls === 2, `${rolls}回`);
-      // 3ターンのあいだに敵が殴ってきていれば、完全回避でかわしている(殴られた回数ぶん、2回まで)
-      const log = await page.evaluate(() => document.body.innerText);
+      // 3ターンのあいだに狙われた攻撃を完全回避でかわしている(殴られた回数ぶん、2回まで)
       const avoided = p.filter(t => /👻 完全回避！/.test(t)).length;
       check('狙われた攻撃を完全回避でかわす(1回ごとに1つ減る)', avoided >= 1 && avoided <= 2 && p.some(t => /完全回避！ (残り1回|これで最後)/.test(t)),
         `${avoided}回 / ${p.filter(t => /完全回避/.test(t)).join(' / ')}`);
@@ -349,7 +351,6 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
     await closePopups();
     await page.evaluate(() => { window.__pops = []; });
     await page.getByRole('button', { name: 'モンヒロバトル' }).dispatchEvent('click', {}, { timeout: 15000 });
-    await page.waitForTimeout(600);
     await page.locator('[data-battle-system="systemTactics"]').dispatchEvent('click', {}, { timeout: 15000 });
     const started2 = await startTacticsPro('スプーキー');
     check('タクティクスプロをスプーキーで始められる', started2 === 'ok', started2);

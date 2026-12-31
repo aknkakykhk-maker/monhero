@@ -319,10 +319,24 @@ const checkRetire = async () => {
     const run2 = { ...run, id: 'r2' };
     await R.msxR3Retire(run2, s, ev, [], false);
     ok(env.store[META].retired === 10 && ['r1', 'old2', 'r2'].every((id) => env.store[META].retiredIds.includes(id)), 'a: 古い meta に retiredIds を足すとき、保存枠の子の id で埋める'); }
+  // 振り返りに出す数・空きの案内と、実際の引退結果が一致すること。
+  const boxText = new Function(`${r3Src}; ${cut(RETIRE, 'const msxR3RetireBoxText', 'function MsxR3Retire(')}; return msxR3RetireBoxText;`)();
+  ok(RETIRE.includes('{msxR3RetireBoxText(run, box)}'), 'a: 振り返りで引退後のボックスの数を使う');
+  for (const [n, swap, expected] of [[98, false, 99], [99, false, 100], [100, true, 100]]) {
+    const env = makeEnv(); const R = makeRetire(env, { n: 0 });
+    const box = { v: 1, cap: 100, mons: Array.from({ length: n }, (_, i) => ({ id: `m${i}`, species: 'Mocchi', raised: !(swap && i === 0) })), memory: [] };
+    env.store[BOX] = box;
+    const current = swap ? { ...run, from: { box: 'm0' } } : run;
+    const msg = boxText(current, box);
+    const r = await R.msxR3Retire(current, s, ev, [], false);
+    ok(r.ok && env.store[BOX].mons.length === expected && msg.startsWith(`${expected} / 100体`) && !msg.includes('いっぱい'), `a: ${n}体からの引退で枠数の予告と結果が一致(${msg})`);
+    ok(boxText(current, env.store[BOX]) === msg, 'a: 同じ育成結果ならもう1体分足さない');
+  }
   // 保存枠がいっぱいなら何も書かない
   { const env = makeEnv(); const R = makeRetire(env, { n: 0 });
     env.store[META] = { v: 1, retired: 1, best: {} }; env.store[BOX] = { v: 1, cap: 100, mons: Array.from({ length: 100 }, (_, i) => ({ id: `m${i}`, species: 'Mocchi' })), memory: [] };
     const r = await R.msxR3Retire(run, s, ev, [], false);
+    ok(boxText(run, env.store[BOX]).startsWith('100 / 100体でいっぱい'), 'a: 満杯では入ると表示せず、空きが必要と知らせる');
     ok(r.full && env.store[META].retired === 1, 'a: 保存枠がいっぱいなら成績も書かない'); }
   // β4(2026-12-21 一旦取り下げ・r1221-001)で始めた途中の育成: 芯で開き直しても rankBeta 4 のまま。引退させても今の版の best・best3 を書き換えない
   { const { load } = require('./load.js'); const SUC = (load().SUC || load());

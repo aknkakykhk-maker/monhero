@@ -125,7 +125,7 @@ function MsxIssaMeet({ run, v, ev, ctx, onChoose }) {
       {usedVid.current ? null : <><span className="msx-is-ring" aria-hidden="true"/>
       <span className="msx-is-spark" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map((i) => <i key={i} style={{ '--i': i }}/>)}</span></>}
       {vid === 'alpha' ? <MsxIssaVid kind="alpha" onEnd={vidEnd}/> : <img className={`v-issa${usedVid.current ? '' : ' msx-is-in'}`} src={MSX_ISSA_ART} alt="イッサ博士" data-msx-issa-still/>}
-      <div className="v-machine msx-is-mc">⚙️💡<small>のびのび装置</small><MsxMonArt run={run} style={{ height: '46%', aspectRatio: '1', objectFit: 'contain' }}/></div>
+      <div className="v-machine msx-is-mc">⚙️💡<small>のびのび装置</small><MsxMonArt run={run} noPeak style={{ height: '46%', aspectRatio: '1', objectFit: 'contain' }}/></div>
       <MsxEvHead kind="issa" className="msx-is-band" style={{ top: 'auto', bottom: 8, borderRadius: '0 99px 99px 0' }} title="イッサ博士があらわれた!"/>
       {vid ? null : <div className="v-ibub msx-is-bub" style={MSX_IS_WRAP}>{msxIsJw(`「${meet ? meet.t : 'やっほー! ちょっと強くなってみない?'}」`)}</div>}
       {vid === 'bg' ? <MsxIssaVid kind="bg" out={vOut} onEnd={vidEnd}/> : null}
@@ -170,7 +170,7 @@ function MsxIssaResult({ run, res, v, ev, ctx, onNext }) {
       {st < 2 ? <span className="msx-is-dim" aria-hidden="true"/> : null}
       <img className={`v-issa${done && !win && !none ? ' sad' : ''}${st === 0 ? ' back' : ''}`} src={MSX_ISSA_ART} alt="イッサ博士"/>
       {st < 2 ? (
-        <div className="v-machine msx-is-go">⚙️💡<small>のびのび装置</small><MsxMonArt run={run} style={{ height: '46%', aspectRatio: '1', objectFit: 'contain' }}/>
+        <div className="v-machine msx-is-go">⚙️💡<small>のびのび装置</small><MsxMonArt run={run} noPeak style={{ height: '46%', aspectRatio: '1', objectFit: 'contain' }}/>
           <span className="msx-is-lamp" aria-hidden="true">{[0, 1, 2].map((i) => <i key={i} style={{ '--i': i }}/>)}</span></div>
       ) : <MsxMonArt run={run} className={`mon msx-is-mon ${tone}`} style={{ left: '70%', bottom: '12%', height: '44%' }} live={win}/>}
       {st === 0 ? <div className="msx-is-chip">{k ? `${k.icon} ${k.name}に賭けた!` : ''}<small>装置が うなりを上げている…</small></div> : null}

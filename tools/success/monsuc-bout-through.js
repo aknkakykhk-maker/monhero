@@ -2,6 +2,7 @@
 // モンサクの試合の新しい画面(印 monsucBoutNew)を、登場 → 技 → 大技の名前 → とどめ → 結果 まで通しで流し、字のはみ出しと重なりを見る。時計はこちらで送る(同じ物が撮れる)
 //   node tools/success/monsuc-bout-through.js <出す先> [--size 320x568] [--speed x1|x2|x4|hl] [--case base,flip,small,big,dye,long,names,draft,draftflip] [--every 100] [--shots] [--skip 9000] [--all]
 //     --case … base = 見本の試合 / flip = 左右を入れ替えた試合(右の相手が大技でとどめ・負け)/ small・big = 小さい子どうし・大きい子どうし / dye = 染めた子どうし / long = 名前の長い子どうし / names = 名前の長い技どうし / draft = 技の作り込みの済んでいない子(技だけ今の演出)
+//     --film … --every ごとのコマを全部残す(つないで動画にする)
 //     --shots … 場面ごと(行の始まり・大技の帯・当たり・結果)の写真も撮る / --skip ms … その時刻に「飛ばす」を押す / --calm reduce|minimal … 動きを抑える設定 / 演出の量「最軽量」
 //     --old … 今までの画面 / --all … 一瞬だけの重なりも全部出す
 'use strict';
@@ -54,6 +55,7 @@ const look = () => {
     let t = 0; let done = 0; let posWas = ''; let posAt = 0; let n = 0; let skipped = false; const shot = (k) => pg.screenshot({ path: path.join(OUT, `${W}-${SPEED}-${name}${CALM ? `-${CALM}` : ''}-${k}.jpg`), type: 'jpeg', quality: 88 }); const taken = new Set();
     for (; t < 60000; t += EVERY) {
       for (let q = EVERY; q > 0; q -= 33) await step(Math.min(33, q));
+      if (has('--film')) await shot(`film-${String(Math.round(t / EVERY)).padStart(4, '0')}`);
       if (SKIP && !skipped && t >= SKIP) { skipped = true; await pg.evaluate(() => { const b = document.querySelector('[data-msc-skip]'); if (b) b.click(); }); }
       const info = await pg.evaluate((f) => { const R = document.querySelector('[data-msa-pos]'); const c = document.querySelector('.msa-cut'); return { bad: (0, eval)(`(${f})`)(), pos: R ? R.getAttribute('data-msa-pos') : '', end: !!document.querySelector('[data-msc-end]'), cut: !!c, crit: !!document.querySelector('.msa-critcut') && +getComputedStyle(document.querySelector('.msa-critcut')).opacity > 0.9 && !!document.querySelector('.msa-dmg') || [...document.querySelectorAll('.mbx-band')].some((e) => e.style.visibility === 'visible' && [...document.querySelectorAll('.mbx-num')].some((q) => q.style.visibility === 'visible' && q.children.length && +getComputedStyle(q.lastElementChild).opacity > 0.9 && !/scale\([2-9]/.test(q.style.transform))), num: !!document.querySelector('.msa-dmg') || [...document.querySelectorAll('.mbx-num')].some((e) => e.style.visibility === 'visible') }; }, look.toString());
       if (info.pos !== posWas) { posWas = info.pos; posAt = t; }

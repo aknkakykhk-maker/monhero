@@ -13,7 +13,7 @@ const exact =
   "mua": {
     "turn.cup.desk": "大会、どれ出る？ 賞品もチェックしとこ✨",
     "turn.cup.none": "今月は出れる大会ないっぽい💦 トレーニングがんばろ！",
-    "turn.shugyo.choose": "覚えたい技、枠に入れてね♪ 2つ入れたら超修行だよ！"
+    "turn.shugyo.choose": "覚えたい技、えらんでね♪ 2つえらんだら超修行だよ！"
   },
   "atsu": {
     "turn.cup.desk": "お、大会あるじゃん。どれで暴れる？笑",

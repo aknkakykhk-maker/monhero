@@ -79,7 +79,8 @@ const beatQuestResumeBattle = (s, rec) => {
   const foes = beatQuestRunPlan({ party, boss, seed: rec.seed }); if (foes.length !== rec.foes.length || foes.some((f, i) => f.sp !== rec.foes[i])) return null;
   const b = beatQuestTurnStart({ party, boss: foes[rec.step], tier: rec.tier, equip: beatQuestEquipOf(s, true), progression: true, ch: at.ch.chapter, carry: team.map((m) => ({ hp: 1, ...(Number.isFinite(m.x) ? { x: m.x, xq: m.xq } : {}) })) });
   b.members = b.members.map((m, i) => ({ ...m, hp: Math.round(m.hpMax * team[i].hp) }));
-  return { ...b, foe: { ...b.foe, hp: 0 }, over: 'win', queue: [], run: { step: rec.step, foes, exp: rec.exp, bossDealt: 0, ended: false, gained: 0, seed: rec.seed, story: rec.no, ch: at.ch.chapter, firstClear: true, settled: rec.step, farmStep: rec.step /* かけら・素材は受け取り済み */, drop: rec.drop || [], ...(rec.armorOffers ? { armorOffers: rec.armorOffers } : {}), dropTaken: '' } };
+  const battle = { ...b, foe: { ...b.foe, hp: 0 }, over: 'win', queue: [], run: { step: rec.step, foes, exp: rec.exp, bossDealt: 0, ended: false, gained: 0, seed: rec.seed, story: rec.no, ch: at.ch.chapter, firstClear: true, settled: rec.step, farmStep: rec.step /* かけら・素材は受け取り済み */, drop: rec.drop || [], ...(rec.armorOffers ? { armorOffers: rec.armorOffers } : {}), dropTaken: '' } };
+  return typeof BEAT_QUEST_ITEMS_ON !== 'undefined' && BEAT_QUEST_ITEMS_ON ? beatQuestItemRestore(s, battle) : battle;
 };
 // 続きから始める。間の場面をまだ見ていなければ、場面から。始められなければ false
 const beatQuestResumeGo = async (rec) => {
@@ -100,8 +101,10 @@ const beatQuestResumeLootGo = async (p) => {
     const party = beatQuestFieldParty(s.party, s.starter), foes = beatQuestRunPlan({ party, boss, seed: rec.seed }), step = foes.length - 1; if (rec.step !== step - 1) return null;
     const b = beatQuestTurnStart({ party, boss: foes[step], tier: rec.tier, equip: beatQuestEquipOf(s, true), progression: true, ch: at.ch.chapter });
     BEAT_QUEST_LVUP_SEEN.id = `run|${rec.seed}|${step}`;
-    return { last: { won: true, dealt: rec.dealt, newBest: false, exp: rec.exp, story: rec.no },
+    const patch = { last: { won: true, dealt: rec.dealt, newBest: false, exp: rec.exp, story: rec.no },
       battle: { ...b, foe: { ...b.foe, hp: 0 }, over: 'win', queue: [], run: { step, foes, exp: rec.exp, bossDealt: rec.dealt, ended: true, gained: 0, seed: rec.seed, story: rec.no, ch: at.ch.chapter, firstClear: true, settled: step, farmStep: step, drop: rec.drop, ...(rec.armorOffers ? { armorOffers: rec.armorOffers } : {}), dropTaken: '', back: true } } };
+    if (typeof BEAT_QUEST_ITEMS_ON !== 'undefined' && BEAT_QUEST_ITEMS_ON) patch.battle = beatQuestItemRestore(s, patch.battle);
+    return patch;
   });
 };
 // この話に、使える続きがあるか

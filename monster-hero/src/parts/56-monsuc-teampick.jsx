@@ -261,7 +261,6 @@ function MsxFriendPick({ idx = 5, friendAt = null, lendList, onLoad, friend, mem
   const list = listF.slice().sort(fby); // 写しを並べ替える(元の並びは変えない)
   if (frev) list.reverse();
   const candX = cand ? list0.find((x) => x.row.friendId === cand) || null : null;
-  const asIcons = (mem) => msxTpAssistIcons(AT, mem);
   const seenOf = (row) => { const t = row.lastSeenAt && typeof friendsLastSeenText === 'function' ? friendsLastSeenText(row.lastSeenAt, Date.now()) : null; if (t) return t;
     const d = row.lend && row.lend.updatedAt ? Math.floor(Math.max(0, Date.now() - row.lend.updatedAt) / 86400000) : null; return d != null ? `貸し出し更新 ${d === 0 ? '今日' : `${d}日前`}` : ''; };
   const anyMark = list.some((x) => x.dup.length || !x.m);
@@ -278,16 +277,19 @@ function MsxFriendPick({ idx = 5, friendAt = null, lendList, onLoad, friend, mem
           <label className="msx-tp-sel"><select value={only} onChange={(e) => setOnly(e.target.value)} aria-label="得意な能力で絞る" data-msx-fp-only><option value="all">得意: 全て</option>{MSX_STATS.map((k) => <option key={k} value={k}>{MSX_STAT_ICON[k]}{MSX_STAT_NAME[k]}</option>)}</select></label></div> : null}
         {friendAt != null && friendAt !== idx ? <div className="msx-tp-note" data-msx-fp-move>フレンドは1体まで。選ぶと、{friendAt + 1}枠目のフレンドがこの枠へ移ります</div> : null}
         {anyMark ? <div className="msx-tp-note" data-msx-fp-marknote>「重複」… 1体だけ効く効果が、編成のほかのモンスターと重なっている</div> : null}
-        <div className="msx-tp-list" data-msx-fp-list>
+        <div className="msx-tp-list one" data-msx-fp-list>
           {lendList === null || lendList === 'loading' ? <div className="msx-tp-none">探しています…</div>
             : !lendList.ok ? <div className="msx-tp-none">{typeof monsucLendReasonText === 'function' ? monsucLendReasonText(lendList.reason) : '今は借りられません'}</div>
             : !list.length ? <div className="msx-tp-none">{rows.length ? (fq.trim() ? '検索に当てはまるモンスターがいません' : '当てはまるモンスターがいません') : '貸し出しているフレンドはいません'}</div>
-            : <MonsucCardGrid size="s">{list.map(({ row, m, mem, dup }) => { const on = cand === row.friendId; const sp = m ? m.species : row.lend && row.lend.species;
-              const cm = mem ? { ...msxTpCardM(null, mem, sp), nick: (row.lend && row.lend.name) || (m && m.name) || '' } : { species: sp, nick: (row.lend && row.lend.name) || '' };
-              return (<MonsucMonCard key={row.friendId} m={sp ? cm : null} size="s" on={on} slot={on ? idx + 1 : null} lock={m ? null : '編成不可'}
-                note={m ? <>{dup.length ? <b className="msx-fp-dup" data-msx-fp-dup>重複</b> : null}{asIcons(mem)}</> : null}
-                num={mem ? msxFmt(mem.power) : ''}
-                attrs={{ 'data-msx-fp-row': row.friendId }} onClick={m ? () => setCand(on ? null : row.friendId) : null}/>); })}</MonsucCardGrid>}
+            : list.map(({ row, m, mem, dup }) => { const on = cand === row.friendId; const sp = m ? m.species : row.lend && row.lend.species;
+              const nm = (row.lend && row.lend.name) || (m && m.name) || ''; const as = AT && mem && Array.isArray(mem.assists) ? mem.assists.filter((a) => a && AT.BY_ID[a.id]) : [];
+              return (<button type="button" key={row.friendId} className={`msx-fl${on ? ' on' : ''}${m ? '' : ' ng'}`} disabled={!m} aria-pressed={on} data-msx-fp-row={row.friendId} onClick={() => setCand(on ? null : row.friendId)}>
+                <span className="pc"><MonsucMonCard m={sp ? (mem ? { ...msxTpCardM(null, mem, sp), nick: nm } : { species: sp, nick: nm }) : null} size="s" slot={on ? idx + 1 : null} lock={m ? null : '編成不可'}/></span>
+                <span className="tx">
+                  <span className="ow"><b>{row.name || 'フレンド'}さん</b>{mem ? <em>{msxFmt(mem.power)}</em> : null}</span>
+                  {mem ? <span className="st">{(mem.top || []).slice(0, 3).map((k) => <span key={k}><MsxStatTag k={k}/>+{Math.round((mem.bonus && mem.bonus[k]) || 0)}%</span>)}</span> : null}
+                  {m ? <span className="as">{as.length ? as.map((a) => { const d = dup.includes(a); return <span key={a.id} className={d ? 'dp' : ''} data-msx-fp-as={a.id}><i>{cardIconNode(AT.BY_ID[a.id].icon, 14)}</i><span className="n">{AT.BY_ID[a.id].name}</span>{d ? <b className="msx-fp-dup" data-msx-fp-dup>重複</b> : null}<strong>{msxTpAssistText(AT, a)}</strong></span>; }) : <span className="no">アシスト効果なし</span>}</span> : <span className="as"><span className="no">今の版では編成に入れられません</span></span>}
+                </span></button>); })}
         </div>
         {candX ? <div className="msx-tp-note" data-msx-fp-who>{candX.row.name || 'フレンド'}さんの{(candX.row.lend && candX.row.lend.name) || ''}{seenOf(candX.row) ? `・${seenOf(candX.row)}` : ''}</div> : null}
         <div className="v-ft msx-tp-ft">

@@ -141,6 +141,8 @@ const msxFxSkillName = (species, kind = 'normal', lv = 0) => {
 };
 
 // ---- 育てる子(待機アニメ+気分+しぐさ+反応+ふきだし) ----
+// メインの庭で左を向いている間は、体ごと左右を返している(msx-roam-f)。吹き出しの字まで裏返らないよう、字だけを同じ時計で返し直す
+const msxBubFace = (el) => { const f = el && el.closest && el.closest('.msx-roam-f'); if (!f || typeof f.getAnimations !== 'function') return; const a = f.getAnimations().find((x) => x.animationName === 'msx-roam-fl'); if (a) el.style.animation = `msx-roam-fl 28s steps(1,end) ${-(Number(a.currentTime) || 0) % 28000}ms infinite`; };
 function MsxLiveMon({ species, colors, mood = 'calm', season, time, react, onReactEnd, seed = '', voice = true, calm, pose = false, pyoko = false, className = '', style, alt = '' }) {
   msxFxEnsureCss();
   const still = calm === true || msxFxCalm();
@@ -214,7 +216,7 @@ function MsxLiveMon({ species, colors, mood = 'calm', season, time, react, onRea
       </div></div>
       {atk && atk.kind === 'unique' && atk.anim && typeof SpecialMoveFx === 'function' ? <div className="msxfx-special" aria-hidden="true"><SpecialMoveFx compact slotSkill={{ slotIndex: -1, name: atk.name || msxFxSkillName(species, 'unique') || '必殺技', type: 'unique', sig: !atk.name }} attackAnim={atk.anim} mon={mon} ownerId={species}/></div> : null}
       {fxCh ? <div key={`fx-${act.n}`} className={`msxfx-fx msxfx-fx-${act.fx}`} aria-hidden="true">{[0, 1, 2].map((i) => <i key={i} style={{ '--i': i }}>{fxCh}</i>)}</div> : null}
-      {act && act.say ? <div key={`b-${act.n}`} className="msxfx-bub">{act.say}</div> : null}
+      {act && act.say ? <div key={`b-${act.n}`} className="msxfx-bub"><span className="msxfx-bubt" ref={msxBubFace}>{act.say}</span></div> : null}
     </div>
   );
 }
@@ -333,6 +335,7 @@ const MSXFX_CSS = `
 .msxfx-bub{position:absolute;left:50%;bottom:100%;margin-bottom:2px;transform:translateX(-50%);z-index:3;background:#fff;color:#1e1b4b;font-weight:900;font-size:13px;line-height:1.3;
   padding:5px 11px;border-radius:14px;white-space:nowrap;max-width:180%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 8px #0006;
   animation:msxfx-bub 1.7s ease-out forwards;pointer-events:none}
+.msxfx-bubt{display:inline-block}
 .msxfx-bub:after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
 @keyframes msxfx-bub{0%{opacity:0;transform:translateX(-50%) translateY(6px) scale(.8)}12%{opacity:1;transform:translateX(-50%) scale(1.05)}20%{transform:translateX(-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
 /* 節目 */

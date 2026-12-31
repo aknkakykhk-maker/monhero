@@ -1396,7 +1396,7 @@ const beatQuestPierceAdd = (foe, kind, v) => (v > 0 ? Math.max(0, beatQuestDefFr
 const beatQuestSelfFxApply = (st, i, t, p, sf, dmg = 0) => {
   const ids = Object.keys(sf); if (!ids.length) return [];
   const m = st.members[i], raw = Math.max(0, Math.min(1, Number(p && p.rate) || 0)), long = beatQuestStoryFxRateAt(st, p, raw, BEAT_QUEST_FX_RULE.longAt) ? 1 : 0;
-  if (sf.drain > 0 && dmg > 0 && m.hp > 0) m.hp = Math.min(m.hpMax, m.hp + Math.max(1, Math.round(dmg * sf.drain / 100)));
+  if (sf.drain > 0 && dmg > 0 && m.hp > 0) m.hp = Math.min(m.hpMax, m.hp + Math.max(1, Math.round(dmg * sf.drain / 100 * beatQuestItemsHealMul(m))));
   if (sf.guts > 0 && Number.isFinite(m.guts)) m.guts = Math.min(beatQuestGutsMaxOf(m), m.guts + Math.round(sf.guts));
   if (sf.taunt > 0) beatQuestHateAdd(st, i, sf.taunt);
   if (sf.stealth > 0) beatQuestHateAdd(st, i, -sf.stealth);
@@ -1412,7 +1412,7 @@ const beatQuestAllyFxRoundEnd = (st) => {
   st.members.forEach((m) => {
     if (!Array.isArray(m.buffs) || !m.buffs.length) return;
     const rg = beatQuestFxNum(m, 'regen');
-    if (rg > 0 && m.hp > 0) m.hp = Math.min(m.hpMax, m.hp + Math.max(1, Math.round(m.hpMax * rg / 100)));
+    if (rg > 0 && m.hp > 0) m.hp = Math.min(m.hpMax, m.hp + Math.max(1, Math.round(m.hpMax * rg / 100 * beatQuestItemsHealMul(m))));
     m.buffs = m.buffs.map((x) => (BEAT_QUEST_FX_BY_ROUND.includes(x.id) ? { ...x, turns: x.turns - 1 } : x)).filter((x) => x.turns > 0);
   });
 };
@@ -2125,11 +2125,11 @@ const beatQuestSupportApply = (st, i, t, p, onAttack = false) => {
   const eff = Math.max(0, Math.min(1, beatQuestTechMul(p && p.rate, beatQuestStarsOf(t)) / 1.5));
   const up = st.members.filter((x) => x.hp > 0);
   let v = 0, heal = 0;
-  if (sup === 'heal') { let room = 0; up.forEach((x) => { room += x.hpMax; const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * S.heal * eff)); x.hp += h; v += h; }); heal = room > 0 ? (v / room) * 3 : 0; }
+  if (sup === 'heal') { let room = 0; up.forEach((x) => { room += x.hpMax; const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * S.heal * eff * beatQuestItemsHealMul(x))); x.hp += h; v += h; }); heal = room > 0 ? (v / room) * 3 : 0; }
   else if (sup === 'guts') { v = Math.round(S.guts * eff); up.forEach((x) => { if (Number.isFinite(x.guts)) x.guts = Math.min(beatQuestGutsMaxOf(x), x.guts + v); }); }
   else if (sup === 'cheer') { v = Math.round(S.cheer * eff * 100); up.forEach((x) => { x.cheer = Math.max(Number(x.cheer) || 1, 1 + S.cheer * eff); }); }
   else if (sup === 'guard') { v = Math.round(S.guard * eff * 100); st.wall = Math.max(Number(st.wall) || 1, 1 + S.guard * eff); }
-  else if (sup === 'mend') { let room = 0; const g = Math.round(S.mend.guts * eff); up.forEach((x) => { room += x.hpMax; const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * S.mend.heal * eff)); x.hp += h; v += h; if (Number.isFinite(x.guts)) x.guts = Math.min(beatQuestGutsMaxOf(x), x.guts + g); }); heal = room > 0 ? (v / room) * 3 : 0; }
+  else if (sup === 'mend') { let room = 0; const g = Math.round(S.mend.guts * eff); up.forEach((x) => { room += x.hpMax; const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * S.mend.heal * eff * beatQuestItemsHealMul(x))); x.hp += h; v += h; if (Number.isFinite(x.guts)) x.guts = Math.min(beatQuestGutsMaxOf(x), x.guts + g); }); heal = room > 0 ? (v / room) * 3 : 0; }
   else if (sup === 'wind') { v = Math.round(S.wind * eff); if (v > 0) up.forEach((x) => beatQuestBuffPut(x, { id: 'first', name: BEAT_QUEST_TECH_FX.first.s, turns: BEAT_QUEST_TECH_FX.first.turns, bad: false, v })); }
   st.log.push({ k: 'heal', sup, ...(onAttack ? { onAttack: true } : {}), i, tech: t.name, id: t.id, rate: beatQuestRatePct(raw), v, ...(p && p.full === true ? { full: true } : {}) });
   beatQuestHateAdd(st, i, beatQuestHateGain(m.sp, sup === 'heal' || sup === 'mend' ? 'heal' : 'buff', heal));
@@ -2148,6 +2148,43 @@ const beatQuestGuardActs = (st) => {
 const beatQuestHpBefore = (log, m, i, hurt) => (Array.isArray(log.h0) && Number.isFinite(log.h0[i]) ? Math.max(0, Math.min(m.hpMax, log.h0[i])) : Math.min(m.hpMax, m.hp + hurt));
 // 敵の番の記録から、その味方が受けたダメージ(vs … 1体ごとの並び)。vs の無い前の記録は、全体の技なら合計の1/3
 const beatQuestHurtOf = (log, i) => (!log || log.k !== 'foe' ? 0 : Array.isArray(log.vs) ? Math.max(0, Number(log.vs[i]) || 0) : log.target === 'all' ? Math.round(log.v / 3) : log.aim === i ? log.v : 0);
+// 冒険の道具。戦いが始まる時にだけ隊員ごとの効果を受け取る。装備や次の戦いへの引継ぎには入れない。
+const beatQuestItemsFightOn = () => typeof BEAT_QUEST_ITEMS_ON !== 'undefined' && BEAT_QUEST_ITEMS_ON;
+const beatQuestItemsFightBegin = (st, effects) => {
+  if (!beatQuestItemsFightOn() || !st.run?.story || st.run.train || !Array.isArray(effects)) return st;
+  const el = st.foe.el || beatQuestElOf(st.foe.sp);
+  st.members.forEach((m, i) => {
+    const fx = effects[i];
+    if (!fx || m.itemFight) return;
+    const hero = fx.hero && beatQuestTypeOf(m.sp).main === 'attacker' ? fx.hero : 0;
+    // 敵の技の属性は相性の計算と同じ。氷の属性が無いので、だんろ石は水に効く。
+    const resist = el === 'water' ? fx.water : el === 'fire' ? fx.fire : 0;
+    m.itemFight = { atk: (fx.atk || 0) + hero, take: (fx.take || 0) - (resist || 0), big: fx.big || 0, hit: fx.hit || 0, dodge: fx.dodge || 0, heal: fx.heal || 0 };
+    if (fx.guts) m.guts = Math.min(beatQuestGutsMaxOf(m), m.guts + fx.guts);
+  });
+  return st;
+};
+const beatQuestItemsFightFx = (m) => m?.itemFight && beatQuestItemsFightOn() ? m.itemFight : null;
+const beatQuestItemsHealMul = (m) => 1 + (beatQuestItemsFightFx(m)?.heal || 0);
+// 大技の条件は武器の刻印と共通。命中は演奏成績で代用し、攻撃の威力にだけ反映する。
+const beatQuestItemsAttack = (m, t, dmg) => {
+  const fx = beatQuestItemsFightFx(m);
+  if (!fx) return dmg;
+  const big = fx.big && t && beatQuestTechCost(t) >= 40 ? fx.big : 0;
+  return Math.round(dmg * (1 + fx.atk + big));
+};
+// かばった分は肩代わりした隊員自身の効果で計算する。
+const beatQuestItemsTaken = (m, v) => {
+  const take = beatQuestItemsFightFx(m)?.take;
+  return take ? Math.max(0, Math.round(v * (1 + take))) : v;
+};
+const beatQuestItemsDodge = (st, j) => {
+  const chance = beatQuestItemsFightFx(st.members[j])?.dodge;
+  if (!chance) return false;
+  // 戦いをやり直しても予測画面で試しても同じ結果にする。戦利品のくじは進めない。
+  const roll = beatQuestHash(`dodge|${st.run.seed}|${st.run.step}|${st.foe.phase || 0}|${st.round}|${beatQuestFoeSecond(st)}|${j}`);
+  return (roll % 10000) / 10000 < chance;
+};
 const beatQuestTurnApply = (st0, perf, techId, act = null) => {
   const st = JSON.parse(JSON.stringify(st0));
   const now = beatQuestTurnNow(st); if (!now) return st;
@@ -2174,6 +2211,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const armMul = arm ? arm.mul * (1 + beatQuestPierceAdd(defense, kind, arm.pierce * 100)) * beatQuestQuirkTaken(st) * beatQuestExMul(st, now.i) : 1, dealt0 = st.dealt;
     // 第1話の初回案内は、成績0%でも決められた手順で3戦を終えられる従来の進み方を守る。
     const attackMul = beatQuestLessonFight(st.run) ? beatQuestTechMul : beatQuestAttackMul;
+    const accuracy = beatQuestItemsFightFx(m)?.hit, attackRate = accuracy ? Math.min(1, raw + accuracy) : p.rate;
     const finishHit = (dmg) => {
       let hit = Math.round(dmg);
       if (adventure && raw > 0.5 && !(t && (t.from === 'arm' || t.own))) { // 新しい武器の技には下駄をはかせない(有利や応援の分が打ち消されるため)
@@ -2183,7 +2221,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
         hit = Math.round(dmg * (1 + ratio));
       }
       // 貫通や相性を先に計算し、共通の割合を最後に掛ける。技同士の強さの順はこれで変わらない。
-      return exposure === 1 ? hit : Math.round(hit * exposure);
+      return beatQuestItemsAttack(m, t, exposure === 1 ? hit : Math.round(hit * exposure));
     };
     if (Number.isFinite(m.guts) && t) m.guts = Math.max(0, m.guts - (st.tl ? beatQuestTalentCost(st, now.i, t) : beatQuestTechCost(t)));
     // 装備: 連打の手甲(同技が続くと足す)・賭けの指輪(成績による得と引き換え)。数字は BEAT_QUEST_GEAR_CAP
@@ -2218,7 +2256,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       beatQuestSupportApply(st, now.i, t, p, true);
       const a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
       const elMul = beatQuestElAtkMul(beatQuestTechElOf(t, m.el || beatQuestElOf(m.sp)), st.foe.el || beatQuestElOf(st.foe.sp), !!beatQuestFxOn(st.foe, 'elWeak'));
-      const dmg = st.foe.hp > 0 ? finishHit(beatQuestAtkValue(a) * power * taken * (t.power / 20) * BEAT_QUEST_FORMULA.allyK * (attackMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * BEAT_QUEST_SUPPORT_HIT * gearMul * elMul * armMul) : 0;
+      const dmg = st.foe.hp > 0 ? finishHit(beatQuestAtkValue(a) * power * taken * (t.power / 20) * BEAT_QUEST_FORMULA.allyK * (attackMul(attackRate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * BEAT_QUEST_SUPPORT_HIT * gearMul * elMul * armMul) : 0;
       if (dmg > 0) {
         st.foe.hp = Math.max(0, st.foe.hp - dmg); st.dealt += dmg;
         if (!Array.isArray(st.rd)) st.rd = st.members.map(() => 0);
@@ -2231,7 +2269,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       const a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
       // 属性の相性(§13・会心や重撃と同じく装備の上限の外)。わざの属性 × 敵の属性。戦いの始めより前の状態(el が無い)は種族から
       const elMul = beatQuestElAtkMul(beatQuestTechElOf(t, m.el || beatQuestElOf(m.sp)), st.foe.el || beatQuestElOf(st.foe.sp), !!beatQuestFxOn(st.foe, 'elWeak'));
-      const dmg0 = finishHit(beatQuestAtkValue(a) * power * taken * ((t ? t.power : 10) / 20) * BEAT_QUEST_FORMULA.allyK * (attackMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul * cheer * elMul * armMul);
+      const dmg0 = finishHit(beatQuestAtkValue(a) * power * taken * ((t ? t.power : 10) / 20) * BEAT_QUEST_FORMULA.allyK * (attackMul(attackRate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul * cheer * elMul * armMul);
       // クリティカルは、弱い一撃の補いや敵の受ける割合まで入れた後の数に掛ける(画面の 1.3 倍どおりになる)
       const dmg = beatQuestLessonHit(st, crit2 && crit2.k > 0 ? Math.round(dmg0 * crit2.mul) : dmg0);
       st.foe.hp = Math.max(0, st.foe.hp - dmg); st.dealt += dmg;
@@ -2243,7 +2281,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       const fxs = byArm ? foeFx : [...foeFx, ...beatQuestSelfFxApply(st, now.i, t, p, sf, dmg)];
       const drain = foeFx.includes('atkDown') || foeFx.includes('para');
       // 癒しの花: 攻撃はそのまま。技を使うたびに、立っている全員のライフが少し戻る(前は攻撃の代わりに回復していた・窓口 12/27 N24)
-      let bloom = 0; if (fx.healer && t) st.members.forEach((x) => { if (x.hp > 0) { const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * BEAT_QUEST_HEALER_RATE * (0.5 + Math.min(1, r)))); x.hp += h; bloom += h; } });
+      let bloom = 0; if (fx.healer && t) st.members.forEach((x) => { if (x.hp > 0) { const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * BEAT_QUEST_HEALER_RATE * (0.5 + Math.min(1, r)) * beatQuestItemsHealMul(x))); x.hp += h; bloom += h; } });
       const healed = (armFx ? armFx.heal : 0) + bloom;
       st.log.push({ k: 'ally', i: now.i, tech: t ? t.name : '', id: t ? t.id : '', habit: t ? t.habit : '', rate: beatQuestRatePct(raw), v: dmg, ...(t && t.help ? { help: true } : {}), ...(p.jc ? { jc: p.jc } : {}), ...(critHit ? { crit: true } : {}), ...(crit2 && crit2.k === 2 ? { superCrit: true } : {}), ...(crit2 ? { critP: Math.round(crit2.chance) } : {}), ...(drain ? { drain: true } : {}), ...(fxs.length ? { fx: fxs } : {}), ...(healed > 0 ? { hl: healed } : {}), ...(armFx && armFx.rise >= 0 ? { rise: armFx.rise } : {}), ...(sf.multi > 0 ? { hits: 2 } : {}), ...(streak ? { streak } : {}), ...(p.full === true ? { full: true } : {}) });
       beatQuestHateAdd(st, now.i, beatQuestHateGain(m.sp, beatQuestHateKind(t, st.log[st.log.length - 1])));
@@ -2264,7 +2302,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     let pre = '';
     if (act && act.idle) {
       const I = BEAT_QUEST_IDLE; let hp = 0;
-      st.members.forEach((x) => { if (!(x.hp > 0)) return; const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * I.hp)); x.hp += h; hp += h; if (Number.isFinite(x.guts)) x.guts = Math.min(beatQuestGutsMaxOf(x), x.guts + Math.round(BEAT_QUEST_GUTS_MAX * I.guts)); });
+      st.members.forEach((x) => { if (!(x.hp > 0)) return; const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * I.hp * beatQuestItemsHealMul(x))); x.hp += h; hp += h; if (Number.isFinite(x.guts)) x.guts = Math.min(beatQuestGutsMaxOf(x), x.guts + Math.round(BEAT_QUEST_GUTS_MAX * I.guts)); });
       st.log.push({ k: 'idle', v: hp, g: Math.round(BEAT_QUEST_GUTS_MAX * I.guts) }); pre = 'idle';
     } else if (act && Number.isInteger(act.i) && st.members[act.i] && st.members[act.i].hp > 0) {
       const am = st.members[act.i], at = beatQuestTechById(am.sp, act.techId, am);
@@ -2291,11 +2329,16 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     // かばう(r1216-001 タンク型): ほかの子への分の v% を、かばう子(生きている・いちばん数字の大きい子)が代わりに受ける。記録の v は、受けたダメージ(vs)の合計
     let covered = 0;
     const hit = (j, e) => {
+      if (e > 0 && beatQuestItemsDodge(st, j)) {
+        if (st.armed) beatQuestExNote(st, { k: 'dodge', i: j });
+        return;
+      }
       if (st.armed) { covered += beatQuestArmHurt(st, j, e, lesson.hpFloor, vs); return; }
       let c = -1, cv = 0; st.members.forEach((x, k) => { const v = k !== j && x.hp > 0 ? beatQuestFxNum(x, 'cover') : 0; if (v > cv) { cv = v; c = k; } });
       const moved = c >= 0 ? Math.round(e * Math.min(100, cv) / 100) : 0;
-      st.members[j].hp = Math.max(lesson.hpFloor, st.members[j].hp - (e - moved)); vs[j] += e - moved;
-      if (moved > 0) { st.members[c].hp = Math.max(lesson.hpFloor, st.members[c].hp - moved); vs[c] += moved; covered += moved; }
+      const direct = beatQuestItemsTaken(st.members[j], e - moved), cover = moved > 0 ? beatQuestItemsTaken(st.members[c], moved) : 0;
+      st.members[j].hp = Math.max(lesson.hpFloor, st.members[j].hp - direct); vs[j] += direct;
+      if (moved > 0) { st.members[c].hp = Math.max(lesson.hpFloor, st.members[c].hp - cover); vs[c] += cover; covered += cover; }
     };
     const h0 = st.members.map((m) => m.hp); // 当たる前のライフ。この技で倒れる子も場面に出し、前から倒れている子の帯は動かさない
     if (target === 'all') st.members.forEach((m, j) => { if (m.hp > 0) hit(j, Math.round(hurtAt(j) / 3)); });
@@ -2517,7 +2560,8 @@ const beatQuestRunSettle = (st) => {
 const beatQuestRunNext = (st, party, equip = null) => {
   const run = st && st.run;
   if (!run || st.over !== 'win' || run.ended) return st;
-  const carry = st.members.map((m) => ({ hp: Math.min(m.hpMax, m.hp + Math.round(m.hpMax * BEAT_QUEST_RUN_HEAL)), ...(st.armed ? { ab: beatQuestArmCarry(m), ...beatQuestExCarry(m) } : {}) }));
+  const heal = beatQuestItemsFightOn() && run.story ? BEAT_QUEST_RUN_HEAL * beatQuestItemRestHealMul(run) : BEAT_QUEST_RUN_HEAL;
+  const carry = st.members.map((m) => ({ hp: Math.min(m.hpMax, m.hp + Math.round(m.hpMax * heal)), ...(st.armed ? { ab: beatQuestArmCarry(m), ...beatQuestExCarry(m) } : {}) }));
   // 復活時も通常の戦いの合間と同じだけ回復し、道中の数と報酬の順番は変えない。
   const step = run.nextPhase ? run.step : run.step + 1;
   const boss = run.nextPhase ? { ...run.foes[step], phase: run.nextPhase } : run.foes[step];
@@ -2528,7 +2572,8 @@ const beatQuestRunNext = (st, party, equip = null) => {
     delete next.run.nextPhase;
     delete next.run.settled;
   }
-  return run.lap ? beatQuestLapFightBegin(next) : beatQuestStoryFightBegin(next);
+  const fight = run.lap ? beatQuestLapFightBegin(next) : beatQuestStoryFightBegin(next);
+  return beatQuestItemsFightOn() && run.story ? beatQuestItemBegin(fight, run.itemCharm, !!run.nextPhase) : fight;
 };
 
 // ── 装備(③で段3をターン制に入れ直し・r1211-022 Q6): 1体に4枠(武器・お守り・飾り・楽器。r1211-038) ──

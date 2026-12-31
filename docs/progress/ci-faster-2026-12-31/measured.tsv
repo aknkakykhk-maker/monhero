@@ -1,0 +1,34 @@
+比較	内容	命令（tools/ 以下）	開始UTC	秒	終了値	OK項目	NG項目
+前・全体	戦闘計算	mode/beat-quest-turn-check.js	2026-12-31T04:34:29Z	141.87	0	249	0
+後・全体	戦闘計算	mode/beat-quest-turn-check.js	2026-12-31T04:52:14Z	50.01	0	249	0
+前・全体	曲と譜面	mode/beat-quest-song-chart-check.js	2026-12-31T04:53:04Z	44.67	0	30	0
+後・全体	曲と譜面	mode/beat-quest-song-chart-check.js	2026-12-31T04:56:17Z	27.94	0	30	0
+前・全体	保存の中断	mode/beat-quest-commit-check.js	2026-12-31T04:53:48Z	67.67	0	44	0
+後・全体	保存の中断	mode/beat-quest-commit-check.js	2026-12-31T04:56:45Z	52.32	0	44	0
+前・全体	本文の分割	late-text-check.js	2026-12-31T05:03:27Z	74.03	0	18	0
+後・全体	本文の分割	late-text-check.js	2026-12-31T05:19:29Z	51.42	0	18	0
+前・全体	染色	image/dye-v2-check.js	2026-12-31T05:04:41Z	96.03	0	11	0
+後・全体	染色	image/dye-v2-check.js	2026-12-31T05:20:20Z	75.61	0	11	0
+前・全体	演出の入と切	mode/beat-quest-fx-off-check.js	2026-12-31T04:48:47Z	59.01	0	6	0
+後・全体	演出の入と切	mode/beat-quest-fx-off-check.js	2026-12-31T04:57:37Z	51.92	0	6	0
+前・全体	ゴースト戦	monster/ghost-browser-check.js	2026-12-31T04:46:29Z	133.72	0	23	0
+後・全体	ゴースト戦	monster/ghost-browser-check.js	2026-12-31T05:17:30Z	118.18	0	23	0
+前・全体	第1話	mode/beat-quest-ep1-flow-check.js	2026-12-31T05:32:54Z	129.33	0	22	0
+後・全体	第1話	mode/beat-quest-ep1-flow-check.js	2026-12-31T05:35:03Z	120.44	0	22	0
+後・分担	第1話	mode/beat-quest-ep1-flow-check.js --part Mocchi	2026-12-31T05:21:36Z	75.57	0	7	0
+後・分担	第1話	mode/beat-quest-ep1-flow-check.js --part Tiger	2026-12-31T05:22:51Z	79.14	0	7	0
+後・分担	第1話	mode/beat-quest-ep1-flow-check.js --part Suezo	2026-12-31T05:24:10Z	110.70	0	8	0
+前・全体	第2話以降	mode/beat-quest-teach-later-check.js	2026-12-31T06:25:02Z	266.78	0	42	0
+後・全体	第2話以降	mode/beat-quest-teach-later-check.js	2026-12-31T06:29:29Z	279.99	0	42	0
+後・分担	第2話以降	mode/beat-quest-teach-later-check.js --part ep7-390	2026-12-31T04:58:29Z	175.12	0	6	0
+後・分担	第2話以降	mode/beat-quest-teach-later-check.js --part ep7-320	2026-12-31T05:08:21Z	172.65	0	6	0
+後・分担	第2話以降	mode/beat-quest-teach-later-check.js --part ep6	2026-12-31T06:34:09Z	174.18	0	6	0
+後・分担	第2話以降	mode/beat-quest-teach-later-check.js --part ep3	2026-12-31T05:13:43Z	112.94	0	12	0
+後・分担	第2話以降	mode/beat-quest-teach-later-check.js --part ep2-4	2026-12-31T05:15:36Z	110.82	0	12	0
+前・全体	お知らせ	changelog/news-board-check.js	2026-12-31T04:49:46Z	147.77	0	258	0
+後・全体	お知らせ	changelog/news-board-check.js	2026-12-31T05:01:24Z	119.01	0	258	0
+後・分担	お知らせ	changelog/news-board-check.js --part p390	2026-12-31T05:26:01Z	48.72	0	62	0
+後・分担	お知らせ	changelog/news-board-check.js --part p320	2026-12-31T05:26:50Z	40.83	0	36	0
+後・分担	お知らせ	changelog/news-board-check.js --part p360	2026-12-31T05:27:31Z	40.76	0	59	0
+後・分担	お知らせ	changelog/news-board-check.js --part p844	2026-12-31T05:28:11Z	40.20	0	39	0
+後・分担	お知らせ	changelog/news-board-check.js --part p568	2026-12-31T05:28:52Z	40.73	0	62	0

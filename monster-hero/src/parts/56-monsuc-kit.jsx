@@ -173,6 +173,9 @@ H .v-st small[data-ki]{font-size:10.5px;letter-spacing:-.05em}.msx.kit.s320:has(
 .msx.kit.lk[data-msx-view="play"] .v-p.main{background:none!important;box-shadow:none!important}
 .msx.kit.lk[data-msx-view="play"] .lk-name{background:color-mix(in srgb,var(--lk) 78%,#3a1a08);box-shadow:0 0 0 1.5px #ffd98a,0 2px 3px #0008;text-shadow:0 1px 1px #0009}
 .msx.kit-w.lk:not(.land):has(:is(.v-scene.home,[data-msx-kw])) .lk-name{left:auto;right:12px;top:11px}.msx.kit-w.lk:not(.land):has(:is(.v-scene.home,[data-msx-kw])) [data-msx-kw] .v-chips{top:194px!important}
+/* 縦のトレーニングでは右端に持ち物がある。見出しの中央を上下に分けて助手の名札を出す。 */
+.msx.kit-w.lk:not(.land):has([data-msx-kw="train"] .lk-name) .v-hd:has(.msx-train-bag) .ti{align-self:flex-start;line-height:20px;text-align:center}
+.msx.kit-w.lk:not(.land):has(.msx-train-bag) [data-msx-kw="train"] .lk-name{left:calc(50% - 10px);right:auto;top:22px;transform:translateX(-50%);padding:0 6px 0 2px}
 .msx.kit-w.lk:not(.land):has(:is(.v-scene.home,[data-msx-kw])):has([data-msx-kw]) .v-body>*{order:3}.msx.kit-w.lk:not(.land):has(:is(.v-scene.home,[data-msx-kw])):has([data-msx-kw]) .v-body>.v-band{order:0}.msx.kit-w.lk:not(.land):has(:is(.v-scene.home,[data-msx-kw])):has([data-msx-kw]) .v-body>[data-msx-kw]{order:1}
 .msx.kit.lk[data-msx-view="play"] .lk-strip{margin:7px 0 0;min-height:34px;max-height:48px;border:1.5px solid #d9a94c;border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--lk) 62%,#1a0f08),#1a0f08e6);box-shadow:0 2px 3px #0007;position:relative;z-index:2}
 .msx.kit.lk[data-msx-view="play"] .v-ft .lk-sp{min-height:52px;border:12px solid;border-image:var(--k-foot) 40 fill/12px stretch;border-radius:0;background:none;box-shadow:none;padding:0 4px;text-shadow:0 1px 2px #000}.msx.kit.lk[data-msx-view="play"] .v-ft .lk-sp.on{border-image-source:var(--k-boardtag);color:var(--kc-board);text-shadow:none}
@@ -232,7 +235,7 @@ H .msx-roam .v-nm{max-width:62%;white-space:nowrap;overflow:hidden;text-overflow
 H .v-ft>button.go::before,H .v-ft .mhg-plate::before,H .v-ft .mhg-plate>.mhg-shine{display:none!important}
 .msx.kit i.msx-ke.msx-ke{all:unset;display:inline-block;font-size:inherit;line-height:1}
 H .v-cup.ng>*{opacity:.78}H .q-say .msx-kp{background:none;border:1px solid;border-image:var(--k-talk) 34 fill/10px stretch;border-radius:0;padding:4px 12px}
-.msx.kit.lk[data-msx-view="play"]:not(:has(.v-scene.home,[data-msx-kw])){background:linear-gradient(180deg,color-mix(in srgb,var(--lk,#8a5a30) 22%,#0000),color-mix(in srgb,var(--lk,#8a5a30) 14%,#0000)),var(--k-desk) 50% 100%/cover no-repeat!important}
+.msx.kit.lk[data-msx-view="play"]:not(:has(.v-scene.home,[data-msx-kw])){background:linear-gradient(180deg,color-mix(in srgb,var(--lk,#8a5a30) 12%,#0000),color-mix(in srgb,var(--lk,#8a5a30) 5%,#0000)),var(--k-desk) 50% 100%/cover no-repeat!important;box-shadow:none!important}
 @media (min-height:701px){.msx.kit[data-msx-view="play"]:not(.land) .lk-mini{display:none!important}}
 /* ===== 持ち物・声かけ・出来事・月替わり・窓 ===== */
 H .v-scene:not(.home):not([data-msx-kw]):not(.low):not(.sm){border:13px solid;border-image:var(--k-frame) 62/21px stretch;border-radius:12px;box-shadow:0 5px 5px #0008;background:none}
@@ -313,6 +316,11 @@ H .v-ix{background:var(--kc-panel);border:1.5px solid #c9963f66}H .v-ix.sel{bord
 /* 生まれる演出: 上の帯を画面の幅に収める(外へ 10px 出していた) */
 .msx.kit>.v-band{margin-left:0!important;margin-right:0!important}
 /* 背の低い縦のトレーニング: 仲間の札が 1〜2枚なら、押せる高さ 44px を守る。そのぶん下の板を薄くする */
+/* 横のトレーニング: 「上がる量 ×1.15」が切れず、種目の名前どうしがくっつかないように */
+.msx.kit.kit.land .v-trov>.v-fx.v-fx .t{gap:4px;font-size:10px}.msx.kit.kit.land .v-trov>.v-fx.v-fx .t .big{font-size:13px}.msx.kit.kit.land .v-trov>.v-fx.v-fx .t .mx{font-size:16px}
+.msx.kit.kit.land .v-trs .v-tr .nm{margin-top:7px;line-height:1.1}.msx.kit.kit.land .v-trs .v-tr .tn.one{white-space:normal;letter-spacing:0;margin:0;font-size:10px;line-height:1.15}@media (min-width:760px){.msx.kit.kit.land .v-trs .v-tr .tn.one{max-height:1.2em;overflow:hidden}}
+/* 続きがあるときのホーム: 絵を少し低くして、下の4つの入口を切らずに見せる */
+.msx.v3.kit.kit:not(.land) .v-hm-refresh.v-body[data-msx-has-run="yes"] .v-scene.hm{height:clamp(220px,calc(var(--mh-vh) - 590px),350px)}
 @media (max-height:700px){.msx.kit:not(.land):has([data-msx-kw]) .v-trov .v-cmi:is(.n1,.n2) .msx-cm-tap{min-height:44px}.msx.kit-w:not(.land):not(.s320):has([data-msx-kw]) .v-fx.v-fx{border-width:5px;padding:0 6px;margin-top:2px}.msx.kit-w:not(.land):not(.s320):has([data-msx-kw]) .v-trov{bottom:0}.msx.kit-w.s320:not(.land):has([data-msx-kw]) .v-fx.v-fx{border-width:5px;margin-top:2px}.msx.kit-w.s320:not(.land):has([data-msx-kw]) .v-trov{bottom:-2px}}
 /* 縦320で仲間が2枚: 札は低いままなので、押せる範囲を上下の外側へ広げて 44px にする(2枚の範囲は重ならない) */
 .msx.kit.s320:has([data-msx-kw]) .v-trov .v-cmi.n2 .msx-cm-tap::after{left:0;right:5px;width:auto;top:-8px;bottom:-2px;height:auto;transform:none;display:flex;align-items:center;justify-content:flex-end}.msx.kit.s320:has([data-msx-kw]) .v-trov .v-cmi.n2 .msx-cm-tap+.msx-cm-tap::after{top:-2px;bottom:-8px}

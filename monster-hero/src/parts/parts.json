@@ -409,6 +409,19 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-item-paint.jsx",
+      "role": "ビートクエストの道具の絵の場所を、道具のIDで引く表 BEAT_QUEST_ITEM_PAINT",
+      "pure": true
+    },
+    {
+      "file": "39-beat-quest-items.jsx",
+      "role": "ビートクエストの道具・お守り・素材の表、合間の使用と戦利品、続きの記録"
+    },
+    {
+      "file": "39-beat-quest-items-ui.jsx",
+      "role": "ビートクエストの道具の一覧、お守りを選ぶ窓、戦いの合間に使う窓"
+    },
+    {
       "file": "39-beat-quest-slots.jsx",
       "role": "ビートクエスト専用の保存先・データ選びと削除。個別と共有の名簿以外は扱わない"
     },
@@ -1338,6 +1351,10 @@
     {
       "file": "56-quick-guide.jsx",
       "role": "クイック・AUTO設定・裏周回の一度きりの案内(QuickGuideOverlay・quickGuidePick)と誘導の回数。保存は mh_quick_guide_seen_v1・mh_quick_nudge_v1・mh_card_auto_intro_seen_v1 の新しいキーだけ"
+    },
+    {
+      "file": "56-monhero-success-art3d.jsx",
+      "role": "モンヒロサクセスの立体の絵(大会ごとのトロフィー・ごはん・果実・賞品)の置き場所の表と、トロフィーを出す部品 MsxCupArt。絵は tools/success/cup-trophies/render.js で作る。保存は触らない"
     },
     {
       "file": "56-monhero-success-fx.jsx",

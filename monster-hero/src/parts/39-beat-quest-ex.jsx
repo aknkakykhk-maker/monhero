@@ -71,7 +71,7 @@ const beatQuestExHit = (st, i, power, q, crit = false) => {
   const story = !!(st.run && (st.run.story || st.run.train)), kind = (Number(m.wise) || 0) > (Number(m.pow) || 0) ? 'wise' : 'pow', a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
   const el = beatQuestElAtkMul(m.el || beatQuestElOf(m.sp), f.el || beatQuestElOf(f.sp)), taken = beatQuestDefFrac(story ? beatQuestAdventureDefense(f) : f, kind);
   const mul = (story ? 1.5 : 1) * (1 + beatQuestArmOn(f.ad, 'defDown')) * (1 + beatQuestArmOn(f.xd, 'taken')) * beatQuestQuirkTaken(st) * (crit ? BEAT_QUEST_CRIT.mul : 1) * (st.run && st.run.story && f.kind === 'boss' ? f.adventureTaken ?? 1 : 1);
-  return beatQuestExDeal(st, i, Math.round(beatQuestAtkValue(a) * taken * (power / 20) * BEAT_QUEST_FORMULA.allyK * beatQuestTechMul(q, BEAT_QUEST_EX_RULE.rank) * el * mul));
+  return beatQuestExDeal(st, i, beatQuestItemsAttack(m, null, Math.round(beatQuestAtkValue(a) * taken * (power / 20) * BEAT_QUEST_FORMULA.allyK * beatQuestTechMul(q, BEAT_QUEST_EX_RULE.rank) * el * mul)));
 };
 // 敵のライフを減らす(返すのは、与えた数)
 const beatQuestExDeal = (st, i, v) => {
@@ -86,7 +86,7 @@ const beatQuestExWho = (st, i, who, team = [i]) => {
 // 部品の並びを1体ぶん起こす(st を書き替える)。合体技も、この同じ部品を使う。返すのは与えたダメージ
 const beatQuestExRun = (st, i, parts, q, team) => {
   const g = beatQuestArmGrade(q), R = BEAT_QUEST_EX_RULE, m = st.members[i], f = st.foe; f.xd = f.xd || {}; let dmg = 0;
-  const each = (who, fn) => beatQuestExWho(st, i, who, team).forEach((k) => fn(st.members[k])), heal = (x, v) => { x.hp = Math.min(x.hpMax, x.hp + Math.round(x.hpMax * v)); };
+  const each = (who, fn) => beatQuestExWho(st, i, who, team).forEach((k) => fn(st.members[k])), heal = (x, v) => { x.hp = Math.min(x.hpMax, x.hp + Math.round(x.hpMax * v * beatQuestItemsHealMul(x))); };
   for (const [k, a, b, c, d] of parts) {
     if (k === 'hit') dmg += beatQuestExHit(st, i, a, q, b === 'crit');
     else if (k === 'guts') each(a, (x) => { const top = beatQuestGutsMaxOf(x); x.guts = b * g >= 100 ? top : Math.min(top, x.guts + Math.round(b * g)); });
@@ -186,7 +186,7 @@ const beatQuestExAfterTech = (st, i, dmg) => {
   const L = st.relay; if (L) L.on = L.team.includes(i) ? L.team.filter((k) => k !== i) : L.on;
   if (st.stage && st.stage.t > 0) { st.members.forEach((x) => { if (x.hp > 0) x.guts = Math.min(beatQuestGutsMaxOf(x), x.guts + st.stage.v); }); beatQuestExNote(st, { k: 'stage', v: st.stage.v }); }
   const B = st.bloom; if (!B) return;
-  B.n += 1; B.d += dmg; if (B.heal) st.members.forEach((x) => { if (x.hp > 0) x.hp = Math.min(x.hpMax, x.hp + Math.round(x.hpMax * B.heal)); });
+  B.n += 1; B.d += dmg; if (B.heal) st.members.forEach((x) => { if (x.hp > 0) x.hp = Math.min(x.hpMax, x.hp + Math.round(x.hpMax * B.heal * beatQuestItemsHealMul(x))); });
   if (B.n < BEAT_QUEST_EX_RULE.bloomNeed) { beatQuestExNote(st, { k: 'bloom', n: B.n }); return; }
   st.bloom = null; beatQuestExNote(st, { k: 'bloomed', i: B.i, v: beatQuestExDeal(st, B.i, Math.round(B.d * B.v)) });
 };
@@ -197,7 +197,7 @@ const beatQuestExDodge = (st, j, e) => { const m = st.members[j]; if (!(e > 0) |
 // ダメージを受ける: 守りが先に減り、受けた分の何割かがライフに戻る。返すのは、守りで止めた分を引いたダメージ
 const beatQuestExSuffer = (st, k, v, floor = 0) => {
   const x = st.members[k], s = Math.min(Math.max(0, v), Number(x.sh) || 0); if (s) x.sh -= s;
-  const was = x.hp; x.hp = Math.max(floor, x.hp - (v - s)); const back = beatQuestArmOn(x.xb, 'back'); if (back && x.hp > 0) x.hp = Math.min(x.hpMax, x.hp + Math.round((was - x.hp) * Math.min(1, back)));
+  const was = x.hp; x.hp = Math.max(floor, x.hp - (v - s)); const back = beatQuestArmOn(x.xb, 'back'); if (back && x.hp > 0) x.hp = Math.min(x.hpMax, x.hp + Math.round((was - x.hp) * Math.min(1, back * beatQuestItemsHealMul(x))));
   return Math.max(0, v - s);
 };
 // 敵の番の後: カウンター・次の1回だけの物を使い切る
@@ -207,7 +207,7 @@ const beatQuestExFoeDone = (st) => {
 const beatQuestExRoundEnd = (st) => {
   const tick = (box) => Object.fromEntries(Object.entries(box || {}).map(([k, x]) => [k, { ...x, t: x.t - 1 }]).filter(([, x]) => x.t > 0));
   for (const m of st.members) {
-    if (m.hp > 0) { const r = beatQuestArmOn(m.xb, 'regen'), g = beatQuestArmOn(m.xb, 'gutsRegen'); if (r) m.hp = Math.min(m.hpMax, m.hp + Math.round(m.hpMax * r)); if (g) m.guts = Math.min(beatQuestGutsMaxOf(m), m.guts + Math.round(g)); }
+    if (m.hp > 0) { const r = beatQuestArmOn(m.xb, 'regen'), g = beatQuestArmOn(m.xb, 'gutsRegen'); if (r) m.hp = Math.min(m.hpMax, m.hp + Math.round(m.hpMax * r * beatQuestItemsHealMul(m))); if (g) m.guts = Math.min(beatQuestGutsMaxOf(m), m.guts + Math.round(g)); }
     m.xb = m.hp > 0 ? tick(m.xb) : {}; if (!(m.hp > 0)) { m.sh = 0; m.dodge = 0; m.counter = null; }
   }
   st.foe.xd = tick(st.foe.xd); if (st.stage) st.stage = st.stage.t > 1 ? { ...st.stage, t: st.stage.t - 1 } : null;
