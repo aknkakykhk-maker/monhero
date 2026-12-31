@@ -20,8 +20,8 @@ ok(lose && /settle\(false, \(lostNote && lostNote\.use\) \|\| undefined\)/.test(
 ok(/const settleShow = \(won, use\) =>/.test(R3) && /SUC\.settle\(s, won, use \|\| \(fight && fight\.use\)\)/.test(R3), '② 試合の後の計算が、渡された回数を先に使っていない');
 // 画面の部品の finish と「あきらめる」を、そのまま取り出して動かす
 let kept = null; // 負けたときに保存へ渡る控え
-const screen = (settle) => { const c = vm.createContext({ Array, Object, Number, Math, String, info: { meName: 'x' }, match: null, onLost: (v) => { kept = v; }, settle, suc: SUC, onNext: () => {}, setOut: () => {}, setPhase: () => {} }); vm.runInContext(`${why}
-let lostNote = null; const setLostNote = (v) => { lostNote = v; }; let played = null; const setPlayed = (v) => { played = v; };\n${src}\nglobalThis.x = { finish, giveUp: ${lose ? lose[1] : '() => {}'} };`, c); return c.x; };
+const screen = (settle) => { const c = vm.createContext({ useRef: (v) => ({ current: v }), Array, Object, Number, Math, String, info: { meName: 'x' }, match: null, onLost: (v) => { kept = v; }, settle, suc: SUC, onNext: () => {}, setOut: () => {}, setPhase: () => {} }); vm.runInContext(`${why}
+let lostNote = null; const setLostNote = (v) => { lostNote = v; }; let played = null; const setPlayed = (v) => { played = v; };\n${src}\nglobalThis.x = { decide, finish, giveUp: ${lose ? lose[1] : '() => {}'} };`, c); return c.x; };
 
 let match = 0; let moved = 0;
 for (let i = 0; i < 18; i++) {
@@ -33,6 +33,8 @@ for (let i = 0; i < 18; i++) {
   const result = m.result(); const real = {}; result.log.forEach((e) => { if (e.ev === 'tech' && e.side === 'A') real[e.move] = (real[e.move] || 0) + 1; }); match += 1; if (J(real) !== J(f.use)) moved += 1;
   for (const won of [true, false]) {
     const got = []; const sc = screen((w, use) => { const r = SUC.settle(s, w, use || f.use); got.push({ w, use, st: r.state }); return {}; });
+    sc.decide(won, { result }); const early = won ? got.length : kept && J(kept.use); sc.decide(won, { result }); // 決着が付いた時(勝ち負けの場面を見せる前)。2回呼ばれても1回だけ
+    ok(won ? early === 1 : got.length === 0 && early, '③ 勝ち負けの場面を見せる前に、決着を残していない');
     sc.finish(won, { result }); if (!won) sc.giveUp();
     ok(got.length === 1 && got[0].w === won, '③ 試合の後の計算が1回でない', String(got.length));
     if (!won) ok(kept && J(SUC.settle(s, false, JSON.parse(J(kept)).use || f.use).state) === J(got[0].st), '① 保存した控えから続けると、熟練が変わる');

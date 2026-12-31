@@ -123,7 +123,7 @@ const BQQ_CSS = `
 /* 低い縦画面では「効果・ためる・攻撃・オート」を同じ段に収める。技の右列は最後の2枠を使う */
 @container bqcamp (max-width:440px) and (max-height:745px){
  .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>.bqv-options.bqq-3){grid-template-columns:44px max(100px,calc(50% - 50px)) minmax(0,1fr) 52px}
- .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>.bqv-options.bqq-3) .bqv-techs>.bqv-tech:nth-child(even){grid-column:3/-1}
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>.bqv-options.bqq-3) .bqv-techs>.bqv-tech:not(.rest):nth-child(even){grid-column:3/-1} /* 「ガッツをためる」は動かさない。技が3つの番(4番目に来る)だけ決めるボタンと別の段へ落ち、戦場が150pxを切って敵と味方の絵が消えていた */
  .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel>.bqv-options.bqq-3>.bqq-auto{order:4;grid-column:4;padding:2px;font-size:12px}
 }
 .bqq-pr{display:grid;grid-template-columns:auto minmax(32px,1fr) auto;gap:10px;align-items:center;padding:8px 12px;background:#e9d7b0 url(images/ui/beat-quest-battle/battle-party-cloth.png) center/cover;color:#302215;font-size:13px;font-weight:700;white-space:nowrap}
