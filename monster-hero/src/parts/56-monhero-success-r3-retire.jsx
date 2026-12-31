@@ -65,6 +65,12 @@ function MsxR3GameOver({ run, setRun, onPause }) {
 }
 
 // ---- 引退 ----
+const msxR3RetireBoxText = (run, box) => {
+  if (!box) return '…';
+  const { full, count } = msxR3RetireRoom(run, box);
+  return full ? `${count} / ${box.cap}体でいっぱい。1体分の空きが必要` : `${count} / ${box.cap}体。次の育成の編成・対戦・合体に使える`;
+};
+
 function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
   const s = run.s;
   const [step, setStep] = useState(() => (run.s.pts > 0 ? 'e3' : 'e0')); // 能力ポイントが残っていれば先に使う → 最終の評価
@@ -241,7 +247,7 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
       <div className="v-card"><div className="sub" style={{ color: '#f9a8d4', fontWeight: 900 }} data-ki={msxKiOf('🏅')}>{msxKiSplit('🏅 この育成で手に入れたもの').t}</div>
         <div className="v-kv"><b>賞金</b><span>合計 {msxFmt(ws.fameTotal || 0)}G</span></div>
         <div className="v-kv"><b>称号</b><span>{(ws.titles || []).length ? ws.titles.slice(0, 6).map((t) => `「${msxR3TitleName(t)}」`).join('') : 'なし'}</span></div>
-        <div className="v-kv"><b style={{ width: 'auto', whiteSpace: 'nowrap' }}>マスモンボックス</b><span>{box ? `${box.mons.length + 1} / ${box.cap}体 に入る。次の育成の編成・対戦・合体に使える` : '…'}</span></div></div>
+        <div className="v-kv"><b style={{ width: 'auto', whiteSpace: 'nowrap' }}>マスモンボックス</b><span>{msxR3RetireBoxText(run, box)}</span></div></div>
     </>);
     return <MsxR3Frame run={run} back="戻る" onBack={() => setStep('e0')} right={right} body={body} foot={<div className="v-ft"><button type="button" className="go" onClick={() => setStep('e2')} data-msx-r3-e1>{msxKit() ? <>アシスト効果を取る({msxR3T().assist ? msxR3T().assist.pointsOf(ev.power) : ev.points}ポイント) ▶</> : <>✨ アシスト効果を取る({msxR3T().assist ? msxR3T().assist.pointsOf(ev.power) : ev.points}ポイント) ▶</>}</button></div>}/>;
   }
