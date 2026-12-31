@@ -494,6 +494,7 @@ function MonheroSuccessScreen({ onClose, onFarm = null, callNameOf, bondLvOf, de
   //   ★先に並べた保存が終わってから読む(r1115-171 c)
   const toHome = () => { setSaveNg(null); (typeof msxSaveWait === 'function' ? msxSaveWait() : Promise.resolve()).then(() => msxReadAll(msxSuc.SUC)).then((d) => { setData(d); setRunLoaded(d.run); }).catch(() => {}); setView('home'); };
 
+  if (typeof useMsxMemoKeep === 'function') useMsxMemoKeep(run && run.s); // 季節の行事の記念の品を、育成の後も残す(56-monsuc-memento.jsx)
   const startingRef = useRef(false); // 保存を待つ間の二度押しで、アイテムを2回減らさない(r1115-200)
   const [omaBusy, setOmaBusy] = useState(false); // おまかせ育成で最後まで育てている間(56-monsuc-omakase.jsx)
   const startRun = async (cfg) => {
@@ -533,7 +534,7 @@ function MonheroSuccessScreen({ onClose, onFarm = null, callNameOf, bondLvOf, de
     const hp3On = b3 || (!!debug && msxDbgHp3Read()); // 体力のアシスト β3
     const arr3On = cfg.aid === 'atsu' && (b3 || (!!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead())); // あつ流アレンジ(あつの育成だけ)
     const ax3On = b3 || (!!debug && typeof msxDbgKikiRead === 'function' && msxDbgKikiRead()); // みゅあ「キラキラ声援」・きき「一撃入魂」(芯の ax3)
-    const s = SUC.newRun({ id, rivals, ...(typeof msxRv1On === 'function' && msxRv1On() ? { rivalOne: true } : {}), ...(typeof msxWishOn === 'function' && msxWishOn() && !cfg.omakase ? { wish: true } : {}), species: cfg.species, ...(cfg.techPick && typeof cfg.techPick === 'object' ? { techPick: cfg.techPick } : {}), aid: cfg.aid, team: cfg.team, aidBondLv: cfg.aidBondLv, carry, bag, ...(fromMon && Array.isArray(fromMon.aptBase) ? { aptBase: fromMon.aptBase } : {}), ...(fromMon && Number.isInteger(fromMon.gt) ? { type: fromMon.gt } : {}), ...(fromMon && fromMon.st && typeof fromMon.st === 'object' ? { startSt: fromMon.st } : {}), wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [], ...(fitOn ? { assistFit: true } : {}) , ...(hp3On ? { hpAssist3: true } : {}), ...(arr3On ? { atsuArrange3: true, ...(Number.isInteger(cfg.disciple) ? { disciple: cfg.disciple } : {}) } : {}), ...(uk3On ? { uketsugu3: true } : {}), ...(mua05On ? { muaHalf: true } : {}), ...(ax3On ? { aidSkill3: true } : {}), ...(b3 ? { rankBeta3: true } : {}), ...(b4 ? { rankBeta4: true, aidSkill2: true } : {}) });
+    const s = SUC.newRun({ id, rivals, ...(typeof msxRv1On === 'function' && msxRv1On() ? { rivalOne: true } : {}), ...(typeof msxWishOn === 'function' && msxWishOn() && !cfg.omakase ? { wish: true } : {}), species: cfg.species, ...(cfg.techPick && typeof cfg.techPick === 'object' ? { techPick: cfg.techPick } : {}), aid: cfg.aid, team: cfg.team, aidBondLv: cfg.aidBondLv, carry, bag, ...(fromMon && Array.isArray(fromMon.aptBase) ? { aptBase: fromMon.aptBase } : {}), ...(fromMon && Number.isInteger(fromMon.gt) ? { type: fromMon.gt } : {}), ...(fromMon && fromMon.st && typeof fromMon.st === 'object' ? { startSt: fromMon.st } : {}), wonBefore: Array.isArray(data.meta.wonCups) ? data.meta.wonCups : [], ...(fitOn ? { assistFit: true } : {}) , ...(hp3On ? { hpAssist3: true } : {}), ...(arr3On ? { atsuArrange3: true, ...(Number.isInteger(cfg.disciple) ? { disciple: cfg.disciple } : {}) } : {}), ...(uk3On ? { uketsugu3: true } : {}), ...(mua05On ? { muaHalf: true } : {}), ...(ax3On ? { aidSkill3: true } : {}), ...(b3 ? { rankBeta3: true } : {}), ...(b4 ? { rankBeta4: true, aidSkill2: true } : {}), ...(typeof msxSeasonOn === 'function' && msxSeasonOn() ? { season2: true } : {}) });
     // 育成を始めたときの助手の服を固定する(β3 の切替が入のときだけ・r1204-003 追記6。mh_assistant_costume_worn_v1 は読むだけ)
     const wear = (b3 || (!!debug && msxDbgKikiRead())) && typeof msxWearAtStart === 'function' ? msxWearAtStart(cfg.aid) : null;
     let r = { v: 1, id, s, ...(wear ? { wear } : {}), scn: typeof msxScenarioId === 'function' ? msxScenarioId(cfg.scn) : 'hero', nick: cfg.nick, colors: cfg.colors, from: cfg.from, items: cfg.items, used: 0, phase: typeof MsxBirth === 'function' ? 'birth' : 'begin', out: null, log: [], startAt: Date.now() };
@@ -820,6 +821,7 @@ function MsxHomeRefresh({ data, run, debug, onClose, onContinue, onNew, setMeta,
         <div className="v-scene hm">
           <img className="bg" src={s ? msxSceneBg(s.turn).bg : 'images/home-refresh/scenes/success.webp'} alt="" draggable={false}/><div className="sh"/>
           {s ? <><div className="gr"/><MsxMonArt run={run} className="mon"/><span className="v-nm">{pair.nm}{pair.sp ? <small>{pair.sp}</small> : null}</span></> : <MsxHomeDeco data={data} entry/>}
+          {typeof MsxMemHome === 'function' ? <MsxMemHome/> : null}
         </div>
         {s ? <>
           <button type="button" className="v-hm-cont v-hm-refresh-action" onClick={onContinue} data-msx-home-cont>
@@ -1311,8 +1313,11 @@ function MsxPlay({ owned, run, setRun, onPause, onQuit, callNameOf, bondLvOf, de
   }
   // ---- 出来事(ランダムイベント・助手の連続イベント) ----
   else if ((phase === 'event' && run.out && run.out.ev) || (phase === 'story' && run.out && run.out.ep != null)) {
-    body = <MsxEvent run={run} setRun={setRun} v={v} ev={ev} ctx={ctx} bondLv={bondLv}
-      onDone={(r) => { const slot = run.phase === 'event' ? run.out.slot : 'story'; const next = { ...r, out: null }; if (slot === 'after') afterIssa(next); else if (slot === 'story') toMain(next, true); else setRun({ ...next, phase: 'main' }); }}/>;
+    // 作り込んだ季節の行事(芯の表 SHOW・育成の印 s.sea がある育成だけ)は、行事ごとの専用の画面
+    const er = phase === 'event' && typeof msxSeasonRunFix === 'function' ? msxSeasonRunFix(run, SUC.events) : run; const Show = phase === 'event' && typeof msxSeasonShowOf === 'function' ? msxSeasonShowOf(er.out.ev) : null; // 56-monsuc-season-kit.jsx
+    const evDone = (r) => { const slot = run.phase === 'event' ? run.out.slot : 'story'; const next = { ...r, out: null }; if (slot === 'after') afterIssa(next); else if (slot === 'story') toMain(next, true); else setRun({ ...next, phase: 'main' }); };
+    body = Show ? <Show key={`show-${s.turn}`} run={er} setRun={setRun} view={er.out.ev} ctx={ctx} bondLv={bondLv} playPre={er.out.playPre || null} onDone={evDone}/>
+      : <MsxEvent run={er} setRun={setRun} v={v} ev={ev} ctx={ctx} bondLv={bondLv} onDone={evDone}/>;
   }
   // ---- 叱る/褒める ----
   else if (phase === 'react') {
@@ -1562,7 +1567,8 @@ function MsxPlay({ owned, run, setRun, onPause, onQuit, callNameOf, bondLvOf, de
           {s.cond ? <span className="v-chip bad">🤕 {MSX_COND[s.cond.kind]}(あと{s.cond.left})</span> : null}
           {typeof MsxAxChip === 'function' ? <MsxAxChip s={s}/> : null}
           {typeof MsxArrChip === 'function' ? <MsxArrChip s={s}/> : null}
-          {typeof MsxBuffChips === 'function' ? <MsxBuffChips s={s}/> : null}</div>
+          {typeof MsxBuffChips === 'function' ? <MsxBuffChips s={s}/> : null}
+          {typeof MsxSeaMem === 'function' ? <MsxSeaMem s={s}/> : null}</div>
       </div>
       {typeof MsxA2Host === 'function' ? <MsxA2Host run={run} setRun={setRun} ctx={ctx}/> : null}
       {/* 編成・持ち物・詳細は風景の下にまとめる(2026-11-16 UI改修: 風景に重ねず、下の帯でいつも同じ場所に) */}
@@ -2023,7 +2029,7 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
       <div className="v-opts">{choices.map((ch) => (typeof MsxChoiceInfo === 'function' && seenId ? <React.Fragment key={ch.c}>
         <div className="msx-optrow"><button type="button" className="v-opt" disabled={ch.ok === false} onClick={() => choose(ch.c)}><span style={JA_LABEL_STYLE}>{jaWrap(ch.t)}</span>{ch.ok === false && ch.need ? <small data-msx-ch-need>{msxChNeedText(ch.need)}</small> : MSX_LOOK[ch.look] ? <small>{MSX_LOOK[ch.look]}</small> : null}</button>
           <button type="button" className={`msx-info sym info${info === ch.c ? ' on' : ''}`} aria-label="詳細" onClick={() => setInfo(info === ch.c ? null : ch.c)} data-msx-info={ch.c}/></div>
-        <MsxChoiceInfo evId={seenId} c={ch.c} open={info === ch.c}/></React.Fragment>
+        <MsxChoiceInfo evId={seenId} c={ch.c} open={info === ch.c} s={run.s}/></React.Fragment>
         : <button type="button" key={ch.c} className="v-opt" disabled={ch.ok === false} onClick={() => choose(ch.c)}><span style={JA_LABEL_STYLE}>{jaWrap(ch.t)}</span>{ch.ok === false && ch.need ? <small data-msx-ch-need>{msxChNeedText(ch.need)}</small> : MSX_LOOK[ch.look] ? <small>{MSX_LOOK[ch.look]}</small> : null}</button>))}</div>
     ) : (
       <div className="v-ft" style={{ marginTop: 6 }}><button type="button" className="go" onClick={() => (isStory ? choose('a') : choose(null))}>次へ ▶</button></div>

@@ -759,6 +759,7 @@
     if (!C || typeof C.power !== 'function') throw new Error('monhero-success: calc(MASMON_CALC)が要る');
     // ランダムイベント(monhero-success-events.js・開発部 2026-11-12)。部品は create の終わりで作る(芯の内部の関数を渡すため)。無ければ今までどおり
     let EV = null;
+    const seaMax = () => (EV && EV.SEA_V) || 1; // 作り込んだ季節の行事の、いまの版(monhero-success-events.js の SEA_V)
     const evMod = (s, k, a) => (EV ? EV.mod(s, k, a) : (k === 'stress' || k === 'inj' ? 1 : 0));
     // アシスト能力: 第2版の表があれば、芯が効き目を持つ種類を第2版の段と数字にする(無い・壊れていれば第1版)。新しい種類は効き目を作るまで出さない
     const AT = deps && deps.assist && deps.assist.BY_ID && typeof deps.assist.BY_ID === 'object' ? deps.assist : null;
@@ -1098,6 +1099,7 @@
         ...(src.hpAssist3 === true ? { hp3: 1 } : {}), // 体力のアシスト β3 の試し(既定は切。入のときだけ印を持つ)
         ...(src.aidSkill3 === true && AX3[aid] && aid !== 'atsu' ? { ax3: { e: 0, n: 0, c: '' } } : {}), // 助手の独自の仕組み β3 の試し(既定は切。みゅあ・ききの育成で入のときだけ持つ)
         ...(src.aidSkill2 === true && AID2[aid] ? { a2: { n: 0, c: '', v: 2 } } : {}), // ソラシド・きゅうこ・えるびんの独自の仕組み(既定は切。入のときだけ持つ)
+        ...(src.season2 === true ? { sea: seaMax() } : {}), // 作り込んだ季節の行事(2026-12-31・始めるときの印が入のときだけ。切・古い育成には項目そのものが無く、行事は始めた時のまま)
         ...(src.uketsugu3 === true ? { uk3: 1 } : {}), // 「受け継ぐもの」β3 の試し(r1119-005・既定は切。入のときだけ印を持つ。切の育成には項目そのものが無い)
         ...(src.wish === true ? { wish: { cur: null, log: [] } } : {}), // 助手からのお願い(始めるときの印が入のときだけ。切・古い育成には項目そのものが無い)
         ...(src.atsuArrange3 === true && aid === 'atsu' ? { ar3: 1, arrN: 0, ds: { i: dscPick(team, species, src.disciple), lv: 0 } } : {}), // あつ流アレンジ・弟子(β3 の印の中・既定は切。あつの育成だけ)
@@ -2012,9 +2014,11 @@
         assistFit: raw.afit === 1, uketsugu3: raw.uk3 === 1, hpAssist3: raw.hp3 === 1, muaHalf: raw.mh05 === 1,
         aidSkill3: !!raw.ax3 && typeof raw.ax3 === 'object' && !Array.isArray(raw.ax3), atsuArrange3: raw.ar3 === 1,
         aidSkill2: !!raw.a2 && typeof raw.a2 === 'object' && !Array.isArray(raw.a2),
+        season2: Number.isInteger(raw.sea) && raw.sea >= 1,
       });
       const out = clone(base);
       out.rankBeta = rankBeta;
+      if (out.sea) out.sea = clamp(raw.sea, 1, seaMax()); // 始めた時の版のまま(あとから行事が足されても、途中の育成では増えない)
       // β4 は相性の印が欠けても β4 の計算を続ける。版の矛盾を直した記録は再保存後も送信対象にしない。
       const invalid = rankBeta === 4 ? raw.v !== VERSION || raw.afit !== 1 : raw.v > LEGACY_VERSION;
       if (invalid || raw.rankInvalid === 1) out.rankInvalid = 1;
