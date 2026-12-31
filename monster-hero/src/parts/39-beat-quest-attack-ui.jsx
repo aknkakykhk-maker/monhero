@@ -103,7 +103,7 @@ const BEAT_QUEST_ATTACK_CSS = `
 .bqa-fx{position:absolute;inset:0;container-type:size;--s:50cqw}.bqa-fx img{position:absolute;left:0;top:0;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);object-fit:contain;opacity:.004}.bqr-back.wide .bqa-fx{--s:62cqh}
 .bqa-warn{position:absolute;left:calc(5px + var(--mh-sa-left,0px));top:calc(36% + var(--mh-sa-top,0px));opacity:0;transform:rotate(-7deg);transform-origin:30% 50%;color:#ffe9b8;font-size:27px;line-height:1.02;font-weight:900;white-space:pre;-webkit-text-stroke:7px #9c1c12;paint-order:stroke fill}.bqr-front.wide .bqa-warn{left:calc(8px + var(--mh-sa-left,0px));top:50%;font-size:36px}
 .bqa-red{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 60%,#0000 22%,#b3261ee6)}.bqa-down{position:absolute;inset:0;display:grid;place-items:center;opacity:0;background:#100a08b8}.bqa-down b{font-size:44px;font-weight:900;color:#fff0d0;-webkit-text-stroke:6px #7c2d12;paint-order:stroke fill}
-main[data-bq-attack] .bqr-low{top:calc(36% + var(--mh-sa-top,0px))}@media(max-width:340px){.bqa-sum b{font-size:19px;line-height:21px}.bqa-warn{font-size:21px;-webkit-text-stroke-width:6px}main[data-bq-attack] .bqr-low{top:44%}}`;
+main[data-bq-attack] .bqr-low{top:calc(36% + var(--mh-sa-top,0px))}main[data-bq-attack] .bqr-front.wide .bqr-low{top:calc(6px + var(--mh-sa-top,0px));right:calc(62px + var(--mh-sa-right,0px))}main[data-bq-attack] .bqr-front.wide .bqa-life{margin-bottom:4px}@media(max-width:340px){.bqa-sum b{font-size:19px;line-height:21px}.bqa-warn{font-size:21px;-webkit-text-stroke-width:6px}main[data-bq-attack] .bqr-low{top:44%}}`;
 
 // ── 演奏中 ── 奥: 舞台・大ボス・攻撃する1体。絵は始めに全部置き、出す物だけ見せる(隠す時も見えない薄さで描いておく。0 にすると、初めて出す時に絵の展開が間に合わず、大ボスが一瞬消える)
 const BeatQuestAttackBack = ({ quest }) => {
@@ -155,8 +155,8 @@ const BeatQuestAttackFront = ({ quest }) => {
       if (w > 0 && !R.fell) { const o = orbs[on1++ % orbs.length], [ax, ay] = box.ally; o.style.setProperty('--c', color); const sx = box.w * (wide ? 0.86 : 0.88), sy = box.h * (wide ? 0.74 : 0.66); run(o, [{ transform: `translate(${sx}px,${sy}px) scale(1.1)`, opacity: 1 }, { transform: `translate(${ax}px,${ay}px) scale(.7)`, opacity: 1, offset: 0.85 }, { transform: `translate(${ax}px,${ay}px) scale(1.4)`, opacity: 0 }], { duration: 300, easing: 'ease-in' }); }
       if (!hit) { if (!R.fell) paint(beatQuestAttackCells(R), color); return; }
       paint(BEAT_QUEST_RUSH.cells, color); const next = R.turn % R.allies, amp = Math.max(0.35, hit.rate), [fx, fy] = spot(), me = hit.who, [ax, ay, aw, ah] = box.ally, HIT = 370, BLOW = 560;
-      // 味方: かがむ → レーンのわきに沿って前へ跳び出す → 技の光を飛ばす → 着地。レーンは上ほど細いので、斜め上へ跳べばレーンに隠れない
-      const lx = aw * (wide ? 0.4 : 0.2) * (0.55 + 0.45 * amp), ly = ah * (wide ? 0.3 : 0.36) * (0.55 + 0.45 * amp), up = 1 + (wide ? 0.2 : 0.3) * amp, air = `translate(${-lx}px,${-ly}px) rotate(-9deg) scale(${up})`;
+      // 味方: かがむ → レーンのわきに沿って前へ跳び出す → 技の光を飛ばす → 着地。レーンは上ほど細いので、斜め上へ跳べばレーンに隠れない。横画面は、上にある隊のライフに頭が重ならない高さまで
+      const lx = aw * (wide ? 0.34 : 0.2) * (0.55 + 0.45 * amp), ly = ah * (wide ? 0.1 : 0.36) * (0.55 + 0.45 * amp), up = 1 + (wide ? 0.18 : 0.3) * amp, air = `translate(${-lx}px,${-ly}px) rotate(-9deg) scale(${up})`;
       run(ally, [{ transform: 'none', easing: 'ease-out' }, { transform: 'translate(3%,2%) scale(1.07,.88)', offset: 0.16, easing: 'cubic-bezier(.2,.9,.3,1)' }, { transform: air, offset: 0.4 }, { transform: air, offset: 0.6, easing: 'ease-in' }, { transform: 'scale(1.07,.9)', offset: 0.84 }, { transform: 'none' }], { duration: 600 });
       if (hit.dmg > 0) {
         fly(flies[me], els[me], [ax - lx - aw * 0.2, ay - ly - ah * 0.1], [fx, fy], { z: 0.3 + 0.35 * amp, ms: HIT - 200, at: 200 }); burst(lands[me], [fx, fy], 0.55 + 0.5 * amp, HIT, 460); if (amp > 0.6) burst(spark, [fx, fy - box.foe[3] * 0.05], 0.4 + 0.6 * amp, HIT, 220, 20);
