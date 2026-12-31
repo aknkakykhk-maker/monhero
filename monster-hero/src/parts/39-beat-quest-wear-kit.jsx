@@ -54,7 +54,7 @@ const beatQuestWearItems = (equip, key) => {
   }
   return [...out];
 };
-const beatQuestWearBegin = (m, equip, key) => { const L = Object.hasOwn(BEAT_QUEST_WEAR_KIDS, m.sp) && BEAT_QUEST_GRIP.has(m.sp) ? beatQuestWearItems(equip, key) : []; if (L.length) m.worn = L; else delete m.worn; };
+const beatQuestWearBegin = (m, equip, key) => { const L = Object.hasOwn(BEAT_QUEST_WEAR_KIDS, m.sp) ? beatQuestWearItems(equip, key) : []; if (L.length) m.worn = L; else delete m.worn; };
 // いま見せる装備 w。見せる物が無ければ null。同じ組み合わせは同じ w を返す(絵も1度だけ読む)
 const BEAT_QUEST_WEAR_SETS = new Map();
 const beatQuestWearOf = (m) => {
@@ -107,6 +107,6 @@ const beatQuestWearPrep = (m, arm, box, done, src) => {
 };
 // 本体の差し込み口(39-beat-quest-wield-grip.jsx)へ入れる。印が切なら入れない
 if (BEAT_QUEST_WEAR_ON && typeof BEAT_QUEST_WEAR_IN === 'object') Object.assign(BEAT_QUEST_WEAR_IN, {
-  begin: beatQuestWearBegin, of: beatQuestWearOf, ready: beatQuestWearReady, soon: beatQuestWearSoon, look: beatQuestWearLook, body: beatQuestWearBody, prep: beatQuestWearPrep, Panel: BeatQuestWearPanel,
+  has: (sp) => Object.hasOwn(BEAT_QUEST_WEAR_KIDS, sp), begin: beatQuestWearBegin, of: beatQuestWearOf, ready: beatQuestWearReady, soon: beatQuestWearSoon, look: beatQuestWearLook, body: beatQuestWearBody, prep: beatQuestWearPrep, Panel: BeatQuestWearPanel,
   still: beatQuestWearStill, stage: beatQuestWearStage, side: beatQuestWearSide, tail: beatQuestWearTail,
 });

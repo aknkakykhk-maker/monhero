@@ -5,7 +5,7 @@
 const fs = require('node:fs'), path = require('node:path');
 const { transformSync } = require('@babel/core');
 const DIR = path.resolve(__dirname, '../../monster-hero/src/parts');
-const FILES = ['39-beat-quest-wear-gear.jsx', '39-beat-quest-wear.jsx', '39-beat-quest-wear-kit.jsx'];
+const FILES = ['39-beat-quest-wear-gear.jsx', '39-beat-quest-wear.jsx', '39-beat-quest-wear-kids.jsx', '39-beat-quest-wear-kit.jsx'];
 const parse = (s) => (!s || s === 'none' ? [] : s.split('+').map((v) => v.split(':')));
 const source = () => FILES.map((f) => fs.readFileSync(path.join(DIR, f), 'utf8')).join('\n').replace('BEAT_QUEST_WEAR_ON = false', 'BEAT_QUEST_WEAR_ON = true');
 const code = () => transformSync(source(), { presets: [[require.resolve('@babel/preset-react'), { runtime: 'classic' }]], configFile: false, babelrc: false }).code;

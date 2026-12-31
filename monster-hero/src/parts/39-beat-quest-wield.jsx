@@ -155,7 +155,7 @@ const BEAT_QUEST_WIELD = {
   //   equip・key … 装備の見た目(39-beat-quest-wear-kit.jsx。印が切の間は何もしない)へ、防具とアクセを渡す時
   begin(m, arms, equip = null, key = '') { if (equip && beatQuestWieldOn() && typeof BEAT_QUEST_WEAR_IN === 'object' && BEAT_QUEST_WEAR_IN.begin) BEAT_QUEST_WEAR_IN.begin(m, equip, key); if (!beatQuestWieldOn() || !(Object.hasOwn(BEAT_QUEST_WIELD_KIDS, m.sp) || BEAT_QUEST_GRIP.has(m.sp)) || !arms.length) return; m.wield = { hold: `wa:${arms[0].uid}`, by: Object.fromEntries(arms.map((w) => [`wa:${w.uid}`, [w.form, w.dye ? BEAT_QUEST_ARM_DYE.art(beatQuestArmPlainArt(w), w) : bqgWeaponArt(w)]])) }; },
   // 装備の画面と入口: 体験版の3体に、いま付けている武器を持たせる(社長 r1223-676)。戦いと同じ焼いた絵を使う。武器なし・ほかの子は、そのままの m
-  dress(m, equip) { if (!beatQuestWieldOn() || !m || !equip || !equip.arms || !BEAT_QUEST_GRIP.has(m.sp)) return m; const x = { ...m }, key = beatQuestMemberKey(m); this.begin(x, beatQuestArmsOf(equip.armWield, equip.arms, key, equip.armSlots || 1), equip, key); return x.wield || x.worn ? x : m; },
+  dress(m, equip) { if (!beatQuestWieldOn() || !m || !equip || !equip.arms) return m; const x = { ...m }, key = beatQuestMemberKey(m); if (!BEAT_QUEST_GRIP.has(m.sp)) { if (typeof BEAT_QUEST_WEAR_IN !== 'object' || !BEAT_QUEST_WEAR_IN.begin) return m; BEAT_QUEST_WEAR_IN.begin(x, equip, key); return x.worn ? x : m; } /* ほかの子は、防具とアクセだけ */ this.begin(x, beatQuestArmsOf(equip.armWield, equip.arms, key, equip.armSlots || 1), equip, key); return x.wield || x.worn ? x : m; },
   // 焼く1枚の注文: いま持つ1本に、見せる装備を足した物。装備の見た目が無い間は of と同じ
   look(m, tech = '') { const a = this.of(m, tech); return typeof BEAT_QUEST_WEAR_IN === 'object' && BEAT_QUEST_WEAR_IN.look ? BEAT_QUEST_WEAR_IN.look(m, a) : a; },
   // いま持つ1本。ふだんは1本目、武器の技を出す時はその技の武器。見せない時は null(技は、武器を持っていない時の動きになる)
@@ -178,7 +178,9 @@ const BEAT_QUEST_WIELD = {
   async onBody(cv, arm, src) {
     const K = BEAT_QUEST_WIELD_KIDS[arm.sp], [base, wim] = await Promise.all([msxFxLoadImg(src), this.img(arm.art)]); if (!cv || !base || !wim) return null; // 武器の絵が読めない時は、武器なしの絵を出す
     const W = cv.width, iw = base.naturalWidth, ih = base.naturalHeight, d = (typeof monsterArtScaleOf === 'function' && monsterArtScaleOf(arm.sp, src, 'object-contain', null)) || { scale: 1, tx: 0, ty: 0 }, z = W / Math.max(iw, ih) * d.scale, x0 = W / 2 + d.tx * W - iw * z / 2, y0 = W / 2 + d.ty * W - ih * z / 2;
-    if (BEAT_QUEST_GRIP.has(arm.sp)) return BEAT_QUEST_GRIP.onBody(cv, arm, wim, iw, ih, z, x0, y0); const [bx, by, bw, bh] = K.box, o = beatQuestWieldBake(base, arm.sp, arm.form, wim, bh * z); if (!o) return cv; const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(o.cv, x0 + (bx + o.x * bw) * z, y0 + (by + o.y * bh) * z, o.w * bw * z, o.h * bh * z); o.cv.width = o.cv.height = 1; return cv;
+    if (BEAT_QUEST_GRIP.has(arm.sp)) return BEAT_QUEST_GRIP.onBody(cv, arm, wim, iw, ih, z, x0, y0); const [bx, by, bw, bh] = K.box, o = beatQuestWieldBake(base, arm.sp, arm.form, wim, bh * z); if (!o) return cv; const pic = (x) => x.drawImage(o.cv, x0 + (bx + o.x * bw) * z, y0 + (by + o.y * bh) * z, o.w * bw * z, o.h * bh * z);
+    if (arm.wear && BEAT_QUEST_WEAR_IN.still) { const p = Math.round(W * BEAT_QUEST_GRIP_PAD), out = beatQuestWieldCv(W + p * 2, W + p * 2, (x) => x.translate(p, p * 2)), x = out.getContext('2d'), body = (g) => g.drawImage(cv, 0, 0); if (!(await BEAT_QUEST_WEAR_IN.still(arm, x, body, pic, iw, ih, z, x0, y0))) { body(x); pic(x); } o.cv.width = o.cv.height = 1; return out; } // 装備の見た目(39-beat-quest-wear.jsx)
+    const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; pic(c); o.cv.width = o.cv.height = 1; return cv;
   },
   // 技の舞台: 面へ置く絵を list へ足し、f.arm に場所を覚える。t … msxFxTrim の戻り値。場所は、置いた立ち絵の四角に対する割合
   async stage(f, stand, t, m, list) {
@@ -195,11 +197,11 @@ const BEAT_QUEST_WIELD = {
     if (f.arm.grip) return BEAT_QUEST_GRIP.act(c, f, w, h); const A = f.arm, S = A.act, u = 1.06 + A.q / 1000; if (!S || A.q == null || u < 0.36 || u > 1.96) return false; const K = BEAT_QUEST_WIELD_KIDS[A.sp], Q = BEAT_QUEST_WIELD_ARMS[A.sp], F = BEAT_QUEST_WIELD_FORMS[A.form], bh = K.box[3], bw = K.box[2], D = 180 / Math.PI, ang = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0]), len = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]);
     const g1 = ang(K.P, K.E), g2 = ang(K.E, K.G), l1 = len(K.P, K.E), l2 = len(K.E, K.G), a = 180 - g1 * D, b = 180 - g2 * D, M = BEAT_QUEST_WIELD_MOVES[F.swing](a, b), go = (v, ks) => beatQuestWieldTrack(u, [[0.36, v], ...ks, [1.96, v]]), up = Math.PI - go(a, M[0]) / D, fo = Math.PI - go(b, M[1]) / D, wd = go(F.wd, M[2]) / D;
     const E = [K.P[0] + Math.cos(up) * l1, K.P[1] + Math.sin(up) * l1], G = [E[0] + Math.cos(fo) * l2, E[1] + Math.sin(fo) * l2], one = (p) => p && c.img(p.k, p.x, p.y, p.w, p.h), bone = (p, pv, to, r) => { if (!p) return; c.save(); c.translate(to[0], to[1]); c.rotate(r); c.img(p.k, p.x - pv[0], p.y - pv[1], p.w, p.h); c.restore(); };
-    c.save(); c.translate(-w / 2 + S.ox * w, -h + S.oy * h); c.scale(S.sw * w / bw, S.sh * h / bh);
+    c.save(); c.translate(-w / 2 + S.ox * w, -h + S.oy * h); c.scale(S.sw * w / bw, S.sh * h / bh); const worn = (go) => { if (!f.wear || !f.wear.fore) return; c.save(); c.translate(-K.box[0], -K.box[1]); go(f.wear); c.restore(); }; worn((v) => v.put(c, v.back)); // 装備の見た目(39-beat-quest-wear.jsx)
     // 尾のある子: 腰から下ほど大きくしなる。ためる時は後ろ、当たる時に尾をけって、当てた後は遅れて戻る
-    if (K.float) { const p = S.p.body, amp = beatQuestWieldTrack(u, [[0.36, 0], [0.9, 0.055], [1.1, -0.075, 'i'], [1.34, 0.03], [1.62, -0.012], [1.96, 0]]) * bh; c.mesh(p.k, p.x, p.y, p.w, p.h, (x, y) => { const v = Math.max(0, (p.y + y * p.h) / bh - 0.52) / 0.48; return [amp * v * v * Math.cos(v * 1.9 - 0.5), 0]; }, 2, 10); } else one(S.p.body);
+    if (K.float) { const p = S.p.body, amp = beatQuestWieldTrack(u, [[0.36, 0], [0.9, 0.055], [1.1, -0.075, 'i'], [1.34, 0.03], [1.62, -0.012], [1.96, 0]]) * bh; c.mesh(p.k, p.x, p.y, p.w, p.h, (x, y) => { const v = Math.max(0, (p.y + y * p.h) / bh - 0.52) / 0.48; return [amp * v * v * Math.cos(v * 1.9 - 0.5), 0]; }, 2, 10); } else one(S.p.body); worn((v) => v.put(c, v.front));
     bone(S.p.el, K.E, E, fo - g2); bone(S.p.up, K.P, K.P, up - g1); bone(S.p.fo, K.E, E, fo - g2); one(S.p.over);
-    c.save(); c.translate(G[0], G[1]); c.scale(-1, 1); c.rotate(wd); c.img(S.wp.k, S.wp.x, S.wp.y, S.wp.w, S.wp.h); c.restore(); bone(S.p.hand, K.E, E, fo - g2); c.restore(); return true;
+    c.save(); c.translate(G[0], G[1]); c.scale(-1, 1); c.rotate(wd); c.img(S.wp.k, S.wp.x, S.wp.y, S.wp.w, S.wp.h); c.restore(); bone(S.p.hand, K.E, E, fo - g2); worn((v) => v.fore(c, G[0] + K.box[0], G[1] + K.box[1], fo)); c.restore(); return true;
   },
   // 舞台を用意している間の絵に重ねる1枚(blob の絵)。戻り値の url は、できるまで空
   stills: new Map(),
