@@ -75,7 +75,7 @@ H .v-p.main.worn .mt{padding-left:30px}
 H .r3 .arc-foe{background:linear-gradient(180deg,#5e3417f2,#24140af2);border:2px solid #c9963f;box-shadow:0 4px 5px #0008}H .r3 .arc-foe small{color:#ffe6ac}
 H .msx-r3-upcards>b{background:linear-gradient(180deg,#4a2c16f2,#24140af2);border:1.5px solid #c9963f}.msx.kit .msx-rk{background:linear-gradient(180deg,#4a2c16f2,#1a0f08f2);box-shadow:0 0 0 1.5px #c9963f}
 H .q-quick button[aria-pressed=true] span{letter-spacing:-.1em;font-size:12px}
-/* お祝いの場面・記念写真・はじめての案内・ボックスの詳細 */
+/* お祝いの場面・記念写真・初めての案内・ボックスの詳細 */
 H .r3 .arc-party{top:9%}H .r3 .arc-party b{background:none;border:13px solid;border-image:var(--k-foot) 40 fill/15px stretch;border-radius:0;box-shadow:none;color:#ffe27a;-webkit-text-stroke:4px #4a1a04;paint-order:stroke fill;font-size:24px;padding:0 14px;filter:drop-shadow(0 4px 3px #0008)}H .r3 .arc-party small{display:table;margin:-4px auto 0;padding:3px 16px;border-radius:6px;background:#1a0f08d9;box-shadow:0 0 0 1.5px #c9963f;color:#ffe27a;font-size:15px;text-shadow:none}
 H .r3 .arc-photo{width:86%;top:9%}H .r3 .arc-photo .pic{height:min(300px,36vh)}H .r3 .arc-photo .cap{color:#8a3210;font-size:14px}
 .msx.kit.s320 .r3 .arc-aid{height:26vh;width:52%}.msx.kit .r3 .arc-foe{z-index:3}
