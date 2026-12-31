@@ -40,7 +40,7 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
-    date: "2027-01-01 00:23", type:'fix', group:'rhythm', releaseFlag:'beatQuestTrial', title:'技の途中で、装備や光が消えることがあったのを直しました', status:'new',
+    date: "2027-01-01 03:28", type:'fix', group:'rhythm', releaseFlag:'beatQuestTrial', title:'技の途中で、装備や光が消えることがあったのを直しました', status:'new',
     items:[
       '装備を着けたスエゾーが「かみつき」「テレポート」「クロノキネシス」を出す時も、装備が付いたままになります。',
       '防具とアクセをたくさん着けていると、スエゾーの「食う」「超熱視線」や、ライガーの「コンビネーション」などで、光・炎・土けむりが出ないことがありました。いつも全部出ます。',
