@@ -76,7 +76,7 @@ const msxFxRenderer = (canvas, W, H, keep = false) => {
     v(x, y, u, v, al) { fd[n] = x; fd[n + 1] = y; fd[n + 2] = u; fd[n + 3] = v; const A8 = al * 255 | 0, w = this.add ? 0 : A8, t = this.tint, m = t >>> 24; if (!m) { ud[n + 4] = (A8 | A8 << 8 | A8 << 16 | w << 24) >>> 0; ud[n + 5] = 0; } else { const q = ((t & 255) * al | 0) | ((t >> 8 & 255) * al | 0) << 8 | ((t >> 16 & 255) * al | 0) << 16; if (m === 255) { ud[n + 4] = (w << 24) >>> 0; ud[n + 5] = q; } else { ud[n + 4] = (q | w << 24) >>> 0; ud[n + 5] = 0; } } n += F; },
     // 絵 k を (x, y, w, h) へ。s = 絵の中の範囲 [左, 上, 右, 下](0〜1)
     img(k, x, y, w, h, s) {
-      const R = at(k); if (!R || this.a <= 0.004) return; const wr = R.wear && !s && !this.bare ? R.wear : null; if (wr) wr.under(this, x, y, w, h); if (R.on && R.on.live && !s && !this.bare && R.on.live(this, x, y, w, h)) { if (wr) wr.over(this, x, y, w, h); return; } /* 武器を振っている間は、腕と武器を動かした体を代わりに描く */ const m = this.M;
+      const R = at(k); if (!R || this.a <= 0.004) return; const wr = R.wear && !s && !this.bare ? R.wear : null; if (wr) wr.under(this, x, y, w, h); if (R.on && R.on.live && !s && !this.bare && R.on.live(this, x, y, w, h)) { if (wr && !wr.first) wr.over(this, x, y, w, h); return; } /* 武器を振っている間は、腕と武器を動かした体を代わりに描く */ const m = this.M;
       const one = (f0, g0, f1, g1) => {
         if (n + 6 * F > fd.length) return; const xa = x + w * f0, xb = x + w * f1, ya = y + h * g0, yb = y + h * g1;
         const X0 = m[0] * xa + m[2] * ya + m[4], Y0 = m[1] * xa + m[3] * ya + m[5], X1 = m[0] * xb + m[2] * ya + m[4], Y1 = m[1] * xb + m[3] * ya + m[5], X2 = m[0] * xb + m[2] * yb + m[4], Y2 = m[1] * xb + m[3] * yb + m[5], X3 = m[0] * xa + m[2] * yb + m[4], Y3 = m[1] * xa + m[3] * yb + m[5];
@@ -85,8 +85,8 @@ const msxFxRenderer = (canvas, W, H, keep = false) => {
         this.v(X0, Y0, u0, v0, al); this.v(X1, Y1, u1, v0, al); this.v(X2, Y2, u1, v1, al); this.v(X0, Y0, u0, v0, al); this.v(X2, Y2, u1, v1, al); this.v(X3, Y3, u0, v1, al);
       };
       if (R.t && !s) for (const t of R.t) one(t[0], t[1], t[2], t[3]); else one(0, 0, 1, 1);
-      const o = this.bare ? null : R.on; if (o && !o.off) { const [a0, b0, a1, b1] = s || [0, 0, 1, 1]; if (o.gx >= a0 && o.gx < a1 && o.gy >= b0 && o.gy < b1) { const zx = w / (a1 - a0), zy = h / (b1 - b0); this.img(o.lit && o.lit[1] === o.k && this.tint >>> 24 === 255 && map.has(o.lit[0]) ? o.lit[0] /* 1色で光らせる時は、体と重なる所を抜いた絵。重なった所だけ2度光って、四角い切れ目に見えるのを防ぐ */ : o.k, x + (o.x - a0) * zx, y + (o.y - b0) * zy, o.w * zx, o.h * zy); } }
-      if (wr) wr.over(this, x, y, w, h);
+      if (wr && wr.first) wr.over(this, x, y, w, h); const o = this.bare ? null : R.on; if (o && !o.off) { const [a0, b0, a1, b1] = s || [0, 0, 1, 1]; if (o.gx >= a0 && o.gx < a1 && o.gy >= b0 && o.gy < b1) { const zx = w / (a1 - a0), zy = h / (b1 - b0); this.img(o.lit && o.lit[1] === o.k && this.tint >>> 24 === 255 && map.has(o.lit[0]) ? o.lit[0] /* 1色で光らせる時は、体と重なる所を抜いた絵。重なった所だけ2度光って、四角い切れ目に見えるのを防ぐ */ : o.k, x + (o.x - a0) * zx, y + (o.y - b0) * zy, o.w * zx, o.h * zy); } }
+      if (wr && !wr.first) wr.over(this, x, y, w, h);
     },
     // 絵 k を描く時に、いつも一緒に重ねる絵 o をひも付ける(手に持った武器)。o = { k, x, y, w, h … k の絵に対する割合の場所, gx, gy … 握る所。絵の一部だけを描く時は、握る所が入っている時だけ重ねる }
     join(k, o) { const R = map.get(k); if (R && map.has(o.k)) R.on = o; },
