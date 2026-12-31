@@ -693,7 +693,15 @@ const beatQuestSetTechs = (sp, ids) => BEAT_QUEST_STORE.update((s) => {
   return { party: { ...s.party, techs } };
 });
 // 勝った戦いのあと、次の戦いへ(体力は持ち越し)
-const beatQuestRunAdvance = () => beatQuestCut({ foe: beatQuestCutNextFoe(BEAT_QUEST_STORE.get().battle), quick: !!(BEAT_QUEST_STORE.get().battle?.run?.lap || BEAT_QUEST_STORE.get().battle?.run?.train) }, () => BEAT_QUEST_STORE.update((s) => (s.battle ? { battle: beatQuestRunNext(s.battle, beatQuestFieldParty(s.party, s.starter), beatQuestEquipOf(s, !!(s.battle.run?.story || s.battle.run?.train))) } : null)));
+const beatQuestRunAdvance = () => beatQuestCut({ foe: beatQuestCutNextFoe(BEAT_QUEST_STORE.get().battle), quick: !!(BEAT_QUEST_STORE.get().battle?.run?.lap || BEAT_QUEST_STORE.get().battle?.run?.train) }, () => BEAT_QUEST_STORE.update((s) => {
+  const b = s.battle;
+  if (!b) return null;
+  // 同じ合間に別の窓で道具を使っていたら、進む前に回復と予約を反映する。個数は保存済み。
+  const newer = typeof BEAT_QUEST_ITEMS_ON !== 'undefined' && BEAT_QUEST_ITEMS_ON && beatQuestResumeDue(b) &&
+    beatQuestItemRest(b) && beatQuestItemRev(s.itemRun) > (b.run.itemRev || 0);
+  const ready = newer ? beatQuestItemRestore(s, b) : b;
+  return { battle: beatQuestRunNext(ready, beatQuestFieldParty(s.party, s.starter), beatQuestEquipOf(s, !!(b.run?.story || b.run?.train))) };
+}));
 // 落とし物を1つ受け取る(戦いのあと・1回だけ)。持ち物が上限なら受け取らない(勝手に外さない・ミハリの指摘)。捨ててから受け取るか、受け取らずに進む
 const beatQuestTakeDrop = (baseId, index, seed) => BEAT_QUEST_STORE.update((s) => {
   const b = s.battle; const run = b && b.run;

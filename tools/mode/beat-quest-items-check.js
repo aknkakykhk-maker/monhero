@@ -7,6 +7,7 @@ const part = (name) => read('src/parts/39-beat-quest-' + name + '.jsx');
 const items = part('items'), flag = 'const BEAT_QUEST_ITEMS_ON = false;';
 assert.ok(items.includes(flag), '公開の印は切');
 const screen = read('src/parts/80-screen-rhythm-quest.jsx');
+const advance = screen.slice(screen.indexOf('const beatQuestRunAdvance ='), screen.indexOf('const beatQuestTakeDrop ='));
 for (const name of ['BeatQuestItemsHost', 'BeatQuestItemsGot', 'data-beat-quest-items-open']) {
   assert.ok(screen.split('\n').some((line) => line.includes(name) && line.includes('&& BEAT_QUEST_ITEMS_ON ')), name + ' は印が入った時だけ');
 }
@@ -108,6 +109,17 @@ run(true, `
   assert.equal(realNext.run.step, 1);
   assert.equal(realNext.run.itemNext.length, 0);
   assert.equal(beatQuestItemsAttack(realNext.members[0], tech, 100), 120);
+  // 別の窓が同じ続きを開いていた。保存は読み直したが、画面には使用前の戦いが残っている。
+  const stale = { ...reopened, battle: st.battle, party };
+  const BEAT_QUEST_STORE = { get: () => stale, update: fn => fn(stale) };
+  const beatQuestCut = (_, go) => go(), beatQuestCutNextFoe = () => boss;
+  const beatQuestFieldParty = p => p, beatQuestEquipOf = () => null;
+  ${advance}
+  const fromOther = beatQuestRunAdvance().battle;
+  assert.deepEqual(fromOther.members.map(m => [m.hp, m.guts]), realNext.members.map(m => [m.hp, m.guts]));
+  assert.equal(beatQuestItemsAttack(fromOther.members[0], tech, 100), 120);
+  assert.equal(beatQuestItemReward(stale, { battle: win(fromOther) }).battle.run.itemGot.length, 2);
+  assert.deepEqual(stale.items, s.items);
   const next = start(); next.run = { ...back.run, step: 1 };
   const enemy = copy(next.foe);
   beatQuestItemBegin(next, next.run.itemCharm);
