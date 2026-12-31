@@ -1170,6 +1170,7 @@ const Audio_ = (() => {
     "audio/voice-result2-sorashido_am_2.mp3": "3e772f35f41e",
     "audio/voice-result2-sorashido_fc_1.mp3": "1a87df507330",
     "audio/voice-result2-sorashido_fc_2.mp3": "e8ea0759bd57",
+    "audio/綺季一閃_～花雪に舞う詠姫～.mp3": "099d201c53b1",
 // </audio-cache-keys>
   };
   // 表に無い音源はキーを付けない(取り違えて404にするより、キャッシュが残るほうがまだ軽い)
