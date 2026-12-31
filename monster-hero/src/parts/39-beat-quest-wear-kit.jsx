@@ -24,13 +24,23 @@ const beatQuestWearSeeTurn = (list, part, on) => (on ? list.filter((k) => k !== 
 const beatQuestWearSeeAll = (part, on) => { const v = beatQuestWearSee(); beatQuestWearSeePut({ ...v, all: beatQuestWearSeeTurn(v.all, part, on) }); };
 const beatQuestWearSeeOne = (key, part, on) => { const v = beatQuestWearSee(); beatQuestWearSeePut({ ...v, off: { ...v.off, [key]: beatQuestWearSeeTurn(v.off[key] || [], part, on) } }); };
 const beatQuestWearShown = (key, part) => { const v = beatQuestWearSee(); return !v.all.includes(part) && !((Object.hasOwn(v.off, key) && v.off[key]) || []).includes(part); };
-// 部位ごとのランプ。左がこの1体・右がまとめて。全員が消えている間は、1体のランプは押せない(選びは残る)
-const BeatQuestWearLamps = ({ m, name }) => {
-  useBeatQuestWieldSee(); const v = beatQuestWearSee(), key = beatQuestMemberKey(m), off = (Object.hasOwn(v.off, key) && v.off[key]) || [];
-  return BEAT_QUEST_WEAR_PARTS.map(([part, label]) => (<div key={part} className="see" role="group" aria-label={`${label}の装備を見せる`} data-beat-quest-wear-see={part}><small><span>{label}</span></small>
-    <ChipButton data-beat-quest-wear-see-one className="lamp" aria-pressed={!off.includes(part)} disabled={v.all.includes(part)} onClick={() => beatQuestWearSeeOne(key, part, off.includes(part))}><i aria-hidden="true" /><span {...beatQuestNmFit(name)}>{name}</span></ChipButton>
-    <ChipButton data-beat-quest-wear-see-all className="lamp" aria-pressed={!v.all.includes(part)} onClick={() => beatQuestWearSeeAll(part, v.all.includes(part))}><i aria-hidden="true" />全員</ChipButton></div>));
+// 「装備の表示」の窓の中身。上にいまの姿、下に部位ごとのランプ(左がこの1体・右が全員)。全員が消えている間は、1体のランプは押せない(選びは残る)
+const BeatQuestWearPanel = ({ m, name, equip }) => {
+  const w = useBeatQuestWieldSee(), v = beatQuestWearSee(), key = beatQuestMemberKey(m), off = (Object.hasOwn(v.off, key) && v.off[key]) || [];
+  const rows = [['weapon', '武器', !w.off.includes(key), w.all, (on) => beatQuestWieldSeeOne(key, on), beatQuestWieldSeeAll],
+    ...BEAT_QUEST_WEAR_PARTS.map(([p, label]) => [p, label, !off.includes(p), !v.all.includes(p), (on) => beatQuestWearSeeOne(key, p, on), (on) => beatQuestWearSeeAll(p, on)])];
+  return (<div className="bqw-see" data-beat-quest-wear-panel><ViewCss>{BEAT_QUEST_WEAR_CSS}</ViewCss>
+    <div className="pic"><img className="bg" src={BEAT_QUEST_STATUS_BG} alt="" draggable={false} /><div className="mon"><BeatQuestBody m={BEAT_QUEST_WIELD.dress(m, equip)} size={300} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} /></div></div>
+    <div className="sw"><b {...beatQuestNmFit(name)}>{name}</b><b>まとめて</b>
+      {rows.map(([id, label, one, all, setOne, setAll]) => <div key={id} className="row" role="group" aria-label={`${label}を見せる`} data-beat-quest-wear-see={id}>
+        <LampToggle data-beat-quest-wear-see-one on={one} disabled={!all} onChange={setOne} label={label} /><LampToggle data-beat-quest-wear-see-all on={all} onChange={setAll} label="全員" /></div>)}</div></div>);
 };
+const BEAT_QUEST_WEAR_CSS = `
+.bqw-see{display:grid;gap:8px}.bqw-see .pic{position:relative;height:clamp(130px,26vh,210px);overflow:hidden;border:1px solid #826441}.bqw-see .pic .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 78%}
+.bqw-see .mon{position:absolute;inset:26px 8px 6px;display:flex;align-items:flex-end;justify-content:center}.bqw-see .mon img{object-position:center bottom;filter:drop-shadow(0 5px 3px #1a0d0699)}.bqw-see .mon img[data-wield]{transform-origin:50% 100%}
+.bqw-see .sw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.72fr);gap:6px 8px;align-content:start}.bqw-see .sw>b{min-width:0;font-size:13px;line-height:18px;font-weight:900;color:#fff3cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bqw-see .row{display:contents}.bqw-see .row .mhg-tag{width:100%;min-height:44px;margin:0}
+@media (max-height:620px){.bqw-see{gap:4px}.bqw-see .pic{height:104px}.bqw-see .mon{inset:8px 8px 4px}.bqw-see .sw{gap:3px 6px}.bqw-see .sw>b{line-height:15px}}
+@media (orientation:landscape) and (max-height:480px){.bqw-see{gap:8px;grid-template-columns:minmax(0,.8fr) minmax(0,1fr)}.bqw-see .pic{height:auto;min-height:150px}.bqw-see .mon{inset:30px 8px 6px}.bqw-see .sw{gap:2px 6px}}`;
 
 // ── いま付けている物 ──
 // 隊員 key の防具とアクセを、見た目の [名前, 位] で返す。絵の無い物(ダンジョンの装備など)は入らない。同じ絵が2つなら1つだけ
@@ -92,6 +102,6 @@ const beatQuestWearPrep = (m, arm, box, done, src) => {
 };
 // 本体の差し込み口(39-beat-quest-wield-grip.jsx)へ入れる。印が切なら入れない
 if (BEAT_QUEST_WEAR_ON && typeof BEAT_QUEST_WEAR_IN === 'object') Object.assign(BEAT_QUEST_WEAR_IN, {
-  begin: beatQuestWearBegin, of: beatQuestWearOf, ready: beatQuestWearReady, look: beatQuestWearLook, body: beatQuestWearBody, prep: beatQuestWearPrep, Lamps: BeatQuestWearLamps,
+  begin: beatQuestWearBegin, of: beatQuestWearOf, ready: beatQuestWearReady, look: beatQuestWearLook, body: beatQuestWearBody, prep: beatQuestWearPrep, Panel: BeatQuestWearPanel,
   still: beatQuestWearStill, stage: beatQuestWearStage, side: beatQuestWearSide, tail: beatQuestWearTail,
 });
