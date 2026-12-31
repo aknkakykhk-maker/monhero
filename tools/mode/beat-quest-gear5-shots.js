@@ -113,6 +113,8 @@ const SEED_LONG_NAMES = () => {
 };
 const MEASURE = () => {
   const out = [];
+  // 下へ送って読める所か(窓そのものは画面に収まっていて、中が本当に送れる時だけ)。技が増えて、武器の詳細の技の一覧が送りになった(2026-12-31)
+  const canScroll = (el) => { for (let p = el.parentElement; p; p = p.parentElement) { if (/auto|scroll/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight + 1) { const q = p.getBoundingClientRect(); return q.bottom <= innerHeight + 1 && q.top >= -1; } } return false; };
   const root = document.querySelector('[role="dialog"]') || document.querySelector('[data-beat-quest-gear]');
   if (!root) return ['装備の画面が無い'];
   root.querySelectorAll('*').forEach((el) => {
@@ -121,7 +123,7 @@ const MEASURE = () => {
     const cs = getComputedStyle(el), fs2 = parseFloat(cs.fontSize), t = el.textContent.trim().slice(0, 14);
     if (fs2 < 10) out.push(`小さい字 ${fs2}px: ${t}`);
     if (el.scrollWidth > el.clientWidth + 1 && cs.display !== 'inline' && !el.closest('.mhg-chip,.mhg-seg')) out.push(`はみ出し: ${t}`);
-    const r = el.getBoundingClientRect(); if (r.width && (r.right > innerWidth + 1 || r.left < -1 || (r.bottom > innerHeight + 1 && !el.closest('.mhqg-list,.mhqg-grid')))) out.push(`画面の外: ${t}`);
+    const r = el.getBoundingClientRect(); if (r.width && (r.right > innerWidth + 1 || r.left < -1 || (r.bottom > innerHeight + 1 && !el.closest('.mhqg-list,.mhqg-grid') && !canScroll(el)))) out.push(`画面の外: ${t}`);
   });
   root.querySelectorAll('button').forEach((b) => { const r = b.getBoundingClientRect(); const pad = b.classList.contains('mhg-chip') ? 12 : 0; if (r.width && (r.height + pad < 44 || r.width < 44)) out.push(`押す所が小さい ${Math.round(r.width)}×${Math.round(r.height)}: ${(b.innerText || b.getAttribute('aria-label') || '').trim().slice(0, 10)}`); });
   return [...new Set(out)];
@@ -178,7 +180,10 @@ const SEED_ARMS = (mode) => {
     await closeOverlays();
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click());
     await page.waitForSelector('[data-rhythm-mode-hub]', { timeout: 30000 }); await closeOverlays();
-    await click('[data-rhythm-mode-hub]'); await page.waitForSelector('[data-rhythm-hub]', { timeout: 15000 }); await closeOverlays();
+    await click('[data-rhythm-mode-hub]');
+    // 続きがある人には、先に題の画面が出る(#11307)。人と同じに「つづきから」で入る
+    await page.waitForSelector('[data-beat-quest-title-continue]:not([disabled]),[data-rhythm-hub]', { timeout: 30000 }); if (await page.$('[data-beat-quest-title-continue]')) await click('[data-beat-quest-title-continue]:not([disabled])');
+    await page.waitForSelector('[data-rhythm-hub]', { timeout: 15000 }); await closeOverlays();
     await click('[data-rhythm-hub-quest]'); await page.waitForSelector('[data-beat-quest]', { timeout: 15000 }); await closeOverlays();
     await click('[data-beat-quest-gear-open]'); await page.waitForSelector(':is([data-beat-quest-gear=loadout],[data-beat-quest-gear=board])', { timeout: 15000 });
     if (ARMS) {

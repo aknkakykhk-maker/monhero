@@ -188,9 +188,9 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     check('⑦ 第5話の始まりで、2体目(モッチー)が力を貸してくれる', /モッチーが力を貸してくれる/.test(ep5) && !/仲間に加わった/.test(ep5));
     await skipStory();
     await waitFor(() => !!(BEAT_QUEST_STORE.get().battle && BEAT_QUEST_STORE.get().battle.run && BEAT_QUEST_STORE.get().battle.run.story === 5));
-    const b5 = await page.evaluate(() => ({ st: BEAT_QUEST_STORE.get().starter, members: BEAT_QUEST_STORE.get().battle.members.map((m) => m.sp), hp: BEAT_QUEST_STORE.get().battle.foe.hpMax, full: beatQuestFoeStats(BEAT_QUEST_STORE.get().battle.run.foes[0], BEAT_QUEST_STORE.get().battle.tier).hpMax }));
-    // 3体なら少人数用の弱体化なし。第5話の初戦で、物語の初戦補正が1回だけ掛かる。
-    check('⑦ 第5話は3体・敵は弱くせず、初戦の補正を1回だけ掛ける', b5.members.join(',') === 'Undine,Suezo,Mocchi' && b5.hp === Math.round(b5.full * 1.01) && b5.st.joined.length === 2, JSON.stringify(b5));
+    const b5 = await page.evaluate(() => ({ st: BEAT_QUEST_STORE.get().starter, members: BEAT_QUEST_STORE.get().battle.members.map((m) => m.sp), hp: BEAT_QUEST_STORE.get().battle.foe.hpMax, full: beatQuestFoeStats(BEAT_QUEST_STORE.get().battle.run.foes[0], BEAT_QUEST_STORE.get().battle.tier).hpMax, up: beatQuestArmFoeUp(BEAT_QUEST_STORE.get().battle.foe.lv)[0] }));
+    // 3体なら少人数用の弱体化なし。第5話の初戦で、物語の初戦補正(1.01)が1回だけ掛かり、そのあと武器の能力の分(社長 r1226-591・敵Lv3 は 1.125)が1回掛かる。
+    check('⑦ 第5話は3体・敵は弱くせず、初戦の補正を1回だけ掛ける', b5.members.join(',') === 'Undine,Suezo,Mocchi' && b5.up === 1.125 && b5.hp === Math.round(Math.round(b5.full * 1.01) * b5.up) && b5.st.joined.length === 2, JSON.stringify(b5));
     await page.evaluate(() => beatQuestTurnClose());
     await page.waitForTimeout(800);
     await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /クエストへ/.test(`${x.getAttribute('aria-label') || ''}${x.textContent || ''}`)); if (b) b.click(); });
