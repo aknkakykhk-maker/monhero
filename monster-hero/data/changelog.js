@@ -39,7 +39,7 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
-  { date:'2026-12-31 21:32', type:'update', group:'success', status:'new', releaseFlag:'monsucSeason', helpId:'success-dex',
+  { date:'2026-12-31 23:03', type:'update', group:'success', status:'new', releaseFlag:'monsucSeason', helpId:'success-dex',
     title:'モンヒロサクセスの行事を、指で遊べるようにしました',
     image:'images/success/season/news-season.webp?v=312ec19050fd',
     items:[
@@ -48,6 +48,16 @@ const CHANGELOG = [
       '行事でもらえる記念の品は、育成が終わったあとも、モンヒロサクセスの最初の画面に飾られます。',
       '次に始める育成からです。途中の育成は、今までの行事のまま続きます。',
     ] },
+  { date:'2026-12-31 22:23', type:'update', group:'success', status:'new', image:'images/success/ending/w-champ.webp?v=b4de6b000e17',
+    title:'試合の勝ち負けと優勝の場面を作り直しました',
+    items:['試合が終わると、闘技場が画面いっぱいに広がり、助手が駆けつけて、いっしょに喜んだり心配したりします。',
+      '負けた時は、自分のモンスターが起き上がる姿が映ります。「時渡りの砂時計」か「虹の時渡りの砂時計」を持っていれば、そのままその試合をやり直せます。',
+      '優勝すると表彰台に上がり、トロフィーとごほうびが1つずつ出てきます。育成がゲームオーバーになった時の場面も新しくなりました。'] },
+  { date:'2026-12-31 22:18', type:'fix', group:'success', status:'new',
+    title:'モンヒロサクセスの試合の動きがなめらかになりました',
+    items:['モンヒロサクセスの試合で、モンスターと技の動きがなめらかになりました。技を選んでいる間の、立っている時の動きも同じです。',
+      '動きが追いつかないスマホでは、自動で軽い見せ方に切り替わります。',
+      'ライフとガッツの棒が光る時に、金色の縁が一瞬消えていたのも直しました。'] },
   { date:'2026-12-31 20:55', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'ビートクエストの装備が、モンスターの見た目に出るようになりました',
     items:['付けている防具とアクセが、モンスターの体に付いて見えます。まずはモッチー・ライガー・スエゾーです。',
