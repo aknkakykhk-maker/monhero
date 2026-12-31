@@ -62,15 +62,17 @@ const msxXmBody = (aid, ex) => { const w = msxWho(aid); const u = w && typeof as
 const msxXmLayout = (W, H) => {
   const land = W > H * 1.1;
   if (land) {
+    const tw = Math.min(W * 0.665 - H * 0.28 - 44, H * 1.3); // 題字は、モンスターの右の端より右へ置く
     const bs = Math.min(H * 0.44, W * 0.165); const cx = W * 0.71; const big = H * 0.46; const by = H - 78;
-    return { land, W, H, aid: { x: W * 0.13, y: H * 0.97, h: H * 0.86 }, mon: { x: W * 0.335, y: H * 0.95, h: H * 0.56 }, tree: { x: W * 0.5, y: H * 0.88, h: H * 0.8 }, title: { x: W * 0.5, y: H * 0.42, w: Math.min(W * 0.62, H * 1.35) },
+    return { land, W, H, aid: { x: W * 0.13, y: H * 0.97, h: H * 0.86 }, mon: { x: W * 0.335, y: H * 0.95, h: H * 0.56 }, tree: { x: W * 0.5, y: H * 0.88, h: H * 0.8 }, title: { x: W * 0.335 + H * 0.28 + 32 + tw / 2, y: H * 0.42, w: tw },
       box: [0.545, 0.715, 0.885].map((k) => ({ x: W * k, y: H * 0.79, s: bs })), tag: { y: H * 0.8, w: Math.min(W * 0.155, 132) }, big: { x: cx, y: by, s: big }, arc: { x: cx, y: by - big * 0.42, rx: W * 0.215, ry: H * 0.35 }, bulb: Math.min(30, W * 0.034),
       talk: { left: W * 0.44, right: 12, top: 12 }, word: { x: cx, y: H * 0.14, h: H * 0.17 }, stamp: { x: cx, y: H * 0.17, h: H * 0.21 }, toy: [{ x: cx - W * 0.15, y: H * 0.4 }, { x: cx + W * 0.15, y: H * 0.4 }], toyS: H * 0.24, panel: { left: W * 0.45, right: 12, bottom: 8 } };
   }
   const low = H < 640; const bs = Math.min(W * 0.35, H * 0.19); const big = Math.min(W * 0.52, H * 0.245); const by = H - (low ? 72 : 84); const cx = W / 2;
-  return { land, low, W, H, aid: { x: W * 0.27, y: H * 0.735, h: H * 0.555 }, mon: { x: W * 0.71, y: H * 0.755, h: H * 0.31 }, tree: { x: W * 0.7, y: H * 0.665, h: Math.min(H * 0.515, W * 1.2) }, title: { x: cx, y: H * 0.23, w: W * 0.9 },
+  const tw = W * 0.88; const th = tw * 0.463; const ty = th / 2 + 14; const dn = Math.max(0, Math.round(ty + th / 2 + 12 - H * (0.735 - 0.555))); // 題字の間だけ人物を下げて、頭が必ず題字の下に来るようにする
+  return { land, low, W, H, dn, aid: { x: W * 0.27, y: H * 0.735, h: H * 0.555 }, mon: { x: W * 0.71, y: H * 0.755, h: H * 0.31 }, tree: { x: W * 0.7, y: H * 0.665, h: Math.min(H * 0.515, W * 1.2) }, title: { x: cx, y: ty, w: tw },
     box: [0.185, 0.5, 0.815].map((k, i) => ({ x: W * k, y: H * (i === 1 ? 0.885 : 0.865), s: bs })), tag: { y: H * 0.865, w: W * 0.29 }, big: { x: cx, y: by, s: big }, arc: { x: cx, y: by - big * 0.36, rx: W * 0.42, ry: H * 0.205 }, bulb: Math.max(24, W * 0.082),
-    talk: { left: 10, right: 10, top: low ? 50 : 62 }, word: { x: cx, y: H * 0.155, h: Math.min(W * 0.16, 62) }, stamp: { x: cx, y: H * (low ? 0.17 : 0.15), h: Math.min(W * 0.24, 92) }, toy: [{ x: W * 0.2, y: H * 0.475 }, { x: W * 0.8, y: H * 0.475 }], toyS: Math.min(W * 0.33, H * 0.17), panel: { left: 8, right: 8, bottom: 8 } };
+    talk: { left: 10, right: 10, top: low ? 50 : 62 }, word: { x: cx, y: H * 0.11, h: Math.min(W * 0.16, 62) }, stamp: { x: cx, y: H * (low ? 0.125 : 0.11), h: Math.min(W * 0.24, 92) }, toy: [{ x: W * 0.2, y: H * 0.475 }, { x: W * 0.8, y: H * 0.475 }], toyS: Math.min(W * 0.33, H * 0.17), panel: { left: 8, right: 8, bottom: 8 } };
 };
 const msxXmArc = (L, i) => { const t = Math.PI * (1.12 - 1.24 * (i / (MSX_XM_PLAY.n - 1))); return { x: L.arc.x + Math.cos(t) * L.arc.rx, y: L.arc.y - Math.sin(t) * L.arc.ry, r: 90 - (t * 180) / Math.PI }; };
 
@@ -181,6 +183,7 @@ function MsxXmasShow({ run, setRun, view, ctx, bondLv, playPre, onDone }) {
     if (typeof msxSeenMark === 'function') msxSeenMark(view.id, c);
     const r = SUC.events.pick(s, c, { grade: g }); if (!r.out || !r.out.ok) return; const pp = playPre;
     const log = typeof msxFlowOn === 'function' && msxFlowOn() ? { log: [...(run.log || []), { turn: s.turn, t: msxFlowEvText('雪の夜のプレゼント', ((view.choices || []).length && ((evOf(view.lines) || { choices: [] }).choices.find((x) => x.c === c) || {}).t) || '', s, r.state) }].slice(-20) } : {};
+    if (r.out.delta && r.out.delta.mem && typeof msxMemoKeep === 'function') msxMemoKeep(s.id, [r.out.delta.mem]); // 品は育成の後も残す(56-monsuc-memento.jsx)
     setRun({ ...run, ...log, s: r.state, out: { ...o, picked: { c, grade: g, scenes: [], before: s.stats, hp0: pp ? pp.hp0 : s.hp, st0: pp ? pp.st0 : s.stress, ...gfxSnap(s), ...(pp && Number.isFinite(pp.ama0) ? { ama0: pp.ama0, ...(Number.isFinite(pp.loy0) ? { loy0: pp.loy0 } : {}) } : {}), delta: r.out.delta || null } } });
   };
   const choose = (k) => { if (phase !== 'pick') return; setC(k); setPhase('zoom'); };
@@ -193,7 +196,7 @@ function MsxXmasShow({ run, setRun, view, ctx, bondLv, playPre, onDone }) {
   const chips = picked && typeof msxGfxItemsOf === 'function' ? msxGfxItemsOf(picked, s).filter((x) => Math.round(x.from) !== Math.round(x.to)) : [];
   const px = (v) => `${Math.round(v * 10) / 10}px`;
   return (
-    <div ref={root} className={`msx-xm p-${phase}${L && L.land ? ' land' : ''}${L && L.low ? ' low' : ''}${calm ? ' calm' : ''}${opt.lite ? ' lite' : ''}${hold !== null ? ` h${hold}` : ''}${opened && big ? ' big' : ''}`} data-msx-season-show="xmas" data-msx-season-phase={phase} data-msx-season-grade={picked ? grade : ''} onClick={skip}>
+    <div ref={root} className={`msx-xm p-${phase}${L && L.land ? ' land' : ''}${L && L.low ? ' low' : ''}${calm ? ' calm' : ''}${opt.lite ? ' lite' : ''}${hold !== null ? ` h${hold}` : ''}${opened && big ? ' big' : ''}`} style={L && L.dn ? { '--dn': `${L.dn}px` } : undefined} data-msx-season-show="xmas" data-msx-season-phase={phase} data-msx-season-grade={picked ? grade : ''} onClick={skip}>
       <style>{MSX_XM_CSS}</style>
       {L ? <>
         <div className="xm-cam">
@@ -240,23 +243,17 @@ function MsxXmasShow({ run, setRun, view, ctx, bondLv, playPre, onDone }) {
     </div>
   );
 }
-// 育成のホームに飾る記念の品(名札の横)。押すと効き目が出る
-function MsxSeaMem({ s }) {
-  const [open, setOpen] = useState(null); const M = msxSuc && msxSuc.SUC && msxSuc.SUC.events ? msxSuc.SUC.events.MEMENTO : null; const list = M && s && s.ev && Array.isArray(s.ev.mem) ? s.ev.mem.filter((k) => M[k]) : [];
-  if (!list.length) return null;
-  return <><style>{MSX_MEM_CSS}</style>{list.map((k) => <button type="button" key={k} className="msx-mem" aria-label={M[k].name} onClick={() => setOpen(k)} data-msx-mem={k}><img src={msxXmSrc('ornament')} alt="" draggable={false}/></button>)}
-    {open ? <ModalSheet title={M[open].name} label={M[open].name} onClose={() => setOpen(null)}><div style={{ textAlign: 'center' }}><img src={msxXmSrc('ornament')} alt="" style={{ height: 170, maxWidth: '100%', objectFit: 'contain' }}/><p style={{ fontSize: 13, fontWeight: 800, margin: '8px 0 0' }}>トレーニングの大成功の確率 +{Math.round(M[open].great * 100)}%</p><p style={{ fontSize: 11, margin: '4px 0 0' }}>クリスマスの記念の品。この育成が終わるまで効く</p></div></ModalSheet> : null}</>;
-}
 const MSX_XM_CSS = `
 .msx .msx-xm{position:absolute;inset:0;z-index:30;overflow:hidden;background:#101c4a;color:#fff;cursor:pointer;touch-action:manipulation;contain:strict}
 .msx-xm img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 .msx-xm .xm-cam,.msx-xm .xm-dim,.msx-xm .xm-arc,.msx-xm .xm-fx,.msx-xm .xm-flash,.msx-xm .xm-cur{position:absolute;inset:0;pointer-events:none}
 .msx-xm .xm-fx{width:100%;height:100%}
 .msx-xm .xm-cam{transform-origin:66% 30%;transition:transform .7s cubic-bezier(.3,.9,.3,1)}
-.msx-xm.p-in .xm-cam{animation:xmCam 3.2s cubic-bezier(.35,.1,.2,1) both}
-.msx-xm.p-zoom .xm-cam,.msx-xm.p-play .xm-cam,.msx-xm.p-shake .xm-cam{transform:scale(1.05) translateY(-3%)}
+.msx-xm.p-in .xm-cam{animation:xmCam 1.7s cubic-bezier(.35,.1,.2,1) both}.msx-xm .xm-who{transition:translate .6s cubic-bezier(.3,1.2,.4,1)}.msx-xm.p-in .xm-who{translate:0 var(--dn,0px)}
+/* 題字が落ちてから、助手とモンスターが下から跳ねて入る(題字と顔を重ねない) */.msx-xm.p-in .xm-aid{animation:xmCome .75s 1.25s cubic-bezier(.25,1.25,.4,1) both}.msx-xm.p-in .xm-mon{animation:xmCome .75s 1.5s cubic-bezier(.25,1.25,.4,1) both}@keyframes xmCome{from{transform:translateX(-50%) translateY(190%)}to{transform:translateX(-50%)}}
+.msx-xm.p-zoom .xm-cam,.msx-xm.p-play .xm-cam,.msx-xm.p-shake .xm-cam{transform:scale(1.03) translateY(1%)}
 .msx-xm.p-grow .xm-cam,.msx-xm.p-keep .xm-cam{transform:translateY(-3%)}.msx-xm.low.p-grow .xm-cam,.msx-xm.low.p-keep .xm-cam{transform:none}.msx-xm.land .xm-cam{transform:none!important}
-@keyframes xmCam{0%{transform:scale(1.75) translateY(16%)}45%{transform:scale(1.5) translateY(8%)}100%{transform:none}}
+@keyframes xmCam{from{transform:scale(1.4) translateY(5%)}to{transform:none}}
 .msx-xm .xm-bg{position:absolute;left:0;top:0;width:100%;height:112%;object-fit:cover;object-position:8% 50%}.msx-xm.land .xm-bg{height:100%;object-position:50% 78%}
 .msx-xm .xm-floor{position:absolute;left:0;right:0;bottom:-12%;height:52%;background:linear-gradient(#0000,#0a1644a6 78%)}
 .msx-xm .xm-tree{position:absolute;transform:translateX(-50%)}.msx-xm .xm-tree img{width:100%;height:100%;object-fit:contain}.msx-xm .xm-tree .dk{position:absolute;inset:0;filter:brightness(.34) saturate(.8);animation:xmTree 1.7s .5s ease-out both}
@@ -342,9 +339,4 @@ const MSX_XM_CSS = `
 .msx-xm .xm-cur{background:#eef4ff;opacity:0}.msx-xm.p-in .xm-cur{animation:xmCur .8s ease-out both}@keyframes xmCur{from{opacity:1}to{opacity:0}}
 .msx-xm.lite .xm-tree i:not(.st){animation:xmOn .5s ease-out both}.msx-xm.lite .xm-ray{animation:none}
 .msx-xm.calm *,.msx-xm.calm{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0ms!important;transition-duration:.01ms!important}.msx-xm.calm .xm-title img{animation:none!important}.msx-xm.calm .xm-word{animation:none!important}
-`;
-const MSX_MEM_CSS = `
-.msx .msx-mem{flex:none;pointer-events:auto;margin:-2px 0 0 4px;padding:0;border:0;background:none;box-shadow:none;width:44px;height:54px;min-height:0;transform-origin:50% 0;animation:msxMem 2.4s ease-in-out infinite alternate}.msx .msx-mem img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 3px #0008)}
-@media (prefers-reduced-motion:reduce){.msx .msx-mem{animation:none}}
-@keyframes msxMem{from{rotate:-7deg}to{rotate:7deg}}
 `;
