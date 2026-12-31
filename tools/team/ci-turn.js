@@ -4,7 +4,9 @@
 //   node tools/ctx.js ci-turn                         … 今の様子(動いている検査・並んでいる枝・道具を通さなかった push の数)
 //   node tools/ctx.js ci-turn push ["PR の題"] [--body-file <ファイル>] … 空くのを待って、いまの枝を送る。PR が無く題があれば作る
 //   node tools/ctx.js ci-turn rerun <PR番号>           … 空くのを待って、落ちた検査だけを回し直す
+//   node tools/ctx.js ci-turn watch [PR番号] [--all]    … 赤い台が1つ終わった時点で、赤い検査の名前を出して終わる(--all は全部の台がそろうまで待つ)
 //   どれも --urgent "<理由>" で列の先頭へ(期限つき・急ぎの直し)。空きが出るまで待つのは同じ。--batch はまとめの PR(急ぎの次)
+//   push の前に速い検査(1〜5分)を確かめる(push-gate.js)。赤を承知で送るなら --red-ok "<理由>"。
 //   ship と merge-batch --make は、自分でこの順番を通る。30分待っても空かなければ止まって知らせる(打ち直せば元の順番に戻る)。
 //   長く待つことがあるので、会話からは Bash の run_in_background で打つ。
 //
@@ -47,14 +49,17 @@ function readTable(text, now) {
 }
 // GitHub は max-parallel の外で待つ台も queued として返す。初回の予約と10台の組が
 // 確認できるときだけ、同時には動けない待機分を引く。実際に動いている台は引かない。
+// 道具を通さなかった回も、10台の印が付く所(この道具)を1度も通っていない枝なら、ふつうの台数しか同時に動かない。
+// 前は12台と数えていたので、素の push が続くと、順番を守る人だけが30分待っても送れなかった(2026-12-31 23時。実際は4台ずつの回を74台と数えた)。
 function waitingOutsideLimit(r, grants) {
   if (r.event !== 'pull_request' || r.run_attempt !== 1 || !r.head_sha) return 0;
   const grant = grants.find(g => !g['取消'] && g['枝'] === r.head_branch && g['先端'] === r.head_sha);
-  if (grant?.['台'] !== costOf(r.head_branch)) return 0; // 予約不明・重い直しは全部数える
+  // 印は PR の本文に残る。前に重い直しの予約を取った枝は、今回の予約が無くても10台で動くかもしれないので全部数える
+  if (grant ? grant['台'] !== costOf(r.head_branch) : grants.some(g => g['枝'] === r.head_branch && g['台'] > costOf(r.head_branch))) return 0;
   const shards = (r.jobs || []).filter(j => /^wide-checks-shard \(([1-9]|10)\)$/.test(j.name));
   if (shards.length !== 10 || new Set(shards.map(j => j.name)).size !== 10) return 0;
   const left = shards.filter(j => j.status !== 'completed');
-  const limit = grant['台'] - 2; // build と site-compare は別に数える
+  const limit = costOf(r.head_branch) - 2; // build と site-compare は別に数える
   return Math.min(left.filter(j => j.status === 'queued').length, Math.max(0, left.length - limit));
 }
 // 動いている検査が使う台: 枝の名前(夜の検査は回の番号)→ 台の数。run.jobs は、その回の仕事の一覧。本番の公開(main への push)は数えない
@@ -92,7 +97,7 @@ function decide(table, live, me, now) {
   const go = busy + ahead + cost <= CAP;
   if (go) {
     t['並び'] = t['並び'].filter(w => w !== mine);
-    t['許可'].push({ 枝: me.ref, 先端: me.sha, 時刻: now, 待ち分: Math.round((now - mine['時刻']) / MIN), 種類: me.kind, 台: cost });
+    t['許可'].push({ 枝: me.ref, 先端: me.sha, 時刻: now, 待ち分: Math.round((now - mine['時刻']) / MIN), 種類: me.kind, 台: cost, ...(me.gate ? { 速い検査: me.gate } : {}) });
   }
   const why = go ? '' : `検査が${busy}台を使っている(${Object.entries(used).map(([k, n]) => `${k} ${n}台`).join('・')})・自分は${at + 1}番目で${cost}台`;
   return { go, why, at, table: t };
@@ -183,6 +188,13 @@ function release(me, x = io()) {
   try { edit(x, t => { const g = t['許可'].findLast(a => a['枝'] === me.ref && a['先端'] === me.sha); if (g) g['取消'] = true; return { table: t, write: !!g }; }, `検査の順番 ${me.ref} 送れなかった`.slice(0, 80)); } catch { /* 5分たてば空く */ }
 }
 
+// 並ぶ前に、速い検査を確かめる。まとめの PR は元の PR が通っているので、ここでは見ない
+function gate(o, quick = require('./push-gate').quickGate) {
+  if (o.batch) return { how: 'まとめ' };
+  const r = quick(o);
+  if (r.stop) throw new TurnStop(r.stop);
+  return r;
+}
 // main とぶつかる枝は GitHub が検査を始めない。順番だけ使ってしまうので、並ぶ前と進む前に止める(2026-12-22 #10546・#10547)
 function clash(sha, run = git) {
   try { run('merge-tree', '--write-tree', '--name-only', 'origin/main', sha); return []; } catch (e) {
@@ -249,26 +261,60 @@ function planned(run = sh) {
 }
 
 function parse(argv) {
-  const o = { op: '', words: [], kind: 'ふつう', why: '', body: '' };
+  const o = { op: '', words: [], kind: 'ふつう', why: '', body: '', redOk: '', all: false };
   const a = [...argv];
   while (a.length) {
     const w = a.shift();
-    if (w === '--urgent' || w === '--body-file') {
+    if (w === '--urgent' || w === '--body-file' || w === '--red-ok') {
       const v = a.shift();
-      if (!v?.trim() || v.startsWith('--')) throw new TurnStop(w === '--urgent' ? '--urgent には理由が要ります(例: --urgent "今日までの配布の直し")' : '--body-file のファイルを指定してください');
-      if (w === '--urgent') { o.kind = '急ぎ'; o.why = v.trim(); } else o.body = v;
-    } else if (w === '--batch') { if (o.kind === 'ふつう') o.kind = 'まとめ'; }
+      if (!v?.trim() || v.startsWith('--')) throw new TurnStop(w === '--red-ok' ? '--red-ok には、赤のまま送る理由が要ります(例: --red-ok "main でも赤・#12345 で直している")' : w === '--urgent' ? '--urgent には理由が要ります(例: --urgent "今日までの配布の直し")' : '--body-file のファイルを指定してください');
+      if (w === '--urgent') { o.kind = '急ぎ'; o.why = v.trim(); } else if (w === '--red-ok') o.redOk = v.trim(); else o.body = v;
+    } else if (w === '--all') o.all = true;
+    else if (w === '--batch') { if (o.kind === 'ふつう') o.kind = 'まとめ'; }
     else if (w.startsWith('-')) throw new TurnStop(`知らない指定です: ${w}`);
     else if (!o.op) o.op = w; else o.words.push(w);
   }
-  if (!['', 'push', 'rerun'].includes(o.op)) throw new TurnStop('使い方: ci-turn / ci-turn push ["PR の題"] / ci-turn rerun <PR番号>');
+  if (!['', 'push', 'rerun', 'watch'].includes(o.op)) throw new TurnStop('使い方: ci-turn / ci-turn push ["PR の題"] / ci-turn rerun <PR番号> / ci-turn watch [PR番号] [--all]');
   if (o.op === 'rerun' && !(o.words.length === 1 && /^#?[1-9]\d*$/.test(o.words[0]))) throw new TurnStop('回し直す PR の番号を1つ指定してください');
+  if (o.op === 'watch' && o.words.length && !(o.words.length === 1 && /^#?[1-9]\d*$/.test(o.words[0]))) throw new TurnStop('見る PR の番号は1つだけ指定してください');
   return o;
+}
+// 赤い台が1つ終わったら(all なら全部そろったら)終わる。裏で回せば、終わりが会話に届く
+function watch(n, all, x = { gh, sleep, now: Date.now, log: s => console.log(s) }) {
+  const early = require('./early-red'), start = x.now();
+  let bad = 0, said = '';
+  for (;;) {
+    let got = null;
+    try {
+      const pr = x.gh(`repos/${SLUG}/pulls/${n}`);
+      // 送った直後は、PR の先端が前の版のままのことがある。前の版の緑を今の緑と取り違えないよう、枝の今の先端と同じになるまで待つ
+      const tip = pr.state === 'open' ? x.gh(`repos/${SLUG}/git/ref/heads/${pr.head.ref}`).object.sha : '';
+      const run = tip && tip === pr.head.sha ? x.gh(`${RUNS}?event=pull_request&head_sha=${tip}&per_page=1`).workflow_runs[0] : null;
+      got = { pr, run, jobs: run ? x.gh(`repos/${SLUG}/actions/runs/${run.id}/jobs?filter=latest&per_page=100`).jobs : [] };
+      bad = 0;
+    } catch (e) { if (++bad >= 5) throw new TurnStop(`#${n} の検査の様子を5回続けて読めません: ${String(e.stderr || e.message).trim().slice(0, 200)}`); }
+    if (got && got.pr.state !== 'open') { x.log(`#${n} は閉じています`); return true; }
+    if (got && got.run) {
+      const done = got.run.status === 'completed', reds = early.redJobs(got.run, got.jobs);
+      if (reds.length && (done || !all)) { x.log(early.report(SLUG, n, got.run, got.jobs, x.read)); return false; }
+      if (done) { x.log(`#${n} の検査(${got.pr.head.sha.slice(0, 8)}): ${got.run.conclusion === 'success' ? '全部通りました' : got.run.conclusion}(${got.run.html_url})`); return got.run.conclusion === 'success'; }
+      const s = `#${n}: 残り ${early.leftJobs(got.jobs).length} 台${reds.length ? `・赤 ${reds.length} 台` : ''}`;
+      if (s !== said) x.log(said = s);
+    }
+    if (x.now() - start > 170 * MIN) throw new TurnStop(`#${n} の検査が170分たっても終わりません。窓口へ`);
+    x.sleep(30000);
+  }
 }
 function main(argv) {
   if (argv.some(a => a === '--help' || a === '-h')) { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 11).map(l => l.replace(/^\/\/ ?/, '')).join('\n')); return; }
   const o = parse(argv);
   if (!o.op) return status();
+  if (o.op === 'watch') {
+    const n = o.words[0]?.replace('#', '') || gh(`repos/${SLUG}/pulls?state=open&head=${SLUG.split('/')[0]}:${encodeURIComponent(git('branch', '--show-current'))}`)[0]?.number;
+    if (!n) throw new TurnStop('この枝の開いている PR がありません。番号を付けてください');
+    if (!watch(n, o.all)) process.exitCode = 1;
+    return;
+  }
   if (o.op === 'rerun') {
     const n = o.words[0].replace('#', '');
     const last = () => {
@@ -301,19 +347,25 @@ function main(argv) {
   // PR が無くて作りもしない push では検査が動かないので、並ばずに送る
   const me = { ref, sha, kind: o.kind, why: o.why }, needs = !!(open || title);
   let wide = false;
-  if (needs) { stopIfClash(sha); wide = wait({ ...me, checks: planned() }); }
+  if (needs) {
+    stopIfClash(sha);
+    const g = gate({ urgent: o.why, redOk: o.redOk, batch: o.kind === 'まとめ' });
+    me.gate = g.how;
+    wide = wait({ ...me, checks: g.wide ?? planned() });
+  }
   try {
     if (needs) stopIfClash(sha); // 待つ間に main が進んでいることがある
     if (git('rev-parse', 'HEAD') !== sha) throw new TurnStop('待つ間に手元の版が変わりました。もう一度打ってください');
     // 印は送る前に本文へ入れる。検査は、送った時の本文を読んで台の数を決める(回し直しても同じ)
     if (open) markPr(SLUG, open, ref, wide);
     sh('git', ['push', '-u', 'origin', `${ref}:${ref}`], 180000);
-    if (open || !title) { console.log(`送りました: ${ref} ${sha.slice(0, 8)}${open ? `(#${open.number})` : '(PR はまだ無い)'}`); return; }
+    const tell = n => `\n赤が出た時点で知るには(裏で回す): node tools/ctx.js ci-turn watch ${n}`;
+    if (open || !title) { console.log(`送りました: ${ref} ${sha.slice(0, 8)}${open ? `(#${open.number})${tell(open.number)}` : '(PR はまだ無い)'}`); return; }
     const pr = gh(`repos/${SLUG}/pulls`, '-f', `title=${title}`, '-f', `head=${ref}`, '-f', 'base=main', '-f', `body=${marked(body || git('log', '--reverse', '--format=- %s', 'origin/main..HEAD'), wide)}`);
-    console.log(`PR #${pr.number} を作りました: ${pr.html_url}`);
+    console.log(`PR #${pr.number} を作りました: ${pr.html_url}${tell(pr.number)}`);
   } catch (e) { if (needs) release(me); throw e; }
 }
-module.exports = { decide, running, bypassed, wait, release, clash, parse, empty, TurnStop, CAP, COST, costOf, marked, markPr, planned, WIDE_COST, WIDE_MARK };
+module.exports = { gate, watch, decide, running, bypassed, wait, release, clash, parse, empty, TurnStop, CAP, COST, costOf, marked, markPr, planned, WIDE_COST, WIDE_MARK };
 if (require.main === module) {
   try { main(process.argv.slice(2)); } catch (e) { console.error('NG(ci-turn):', String(e.stderr || e.message).trim()); process.exitCode = 1; }
 }
