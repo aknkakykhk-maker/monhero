@@ -43,8 +43,8 @@ const BeatQuestArmTechRows = ({ st, w }) => {
 
 // 持ち物の一覧の武器の札。持っている仲間の顔(holder)・新着の点・何をする武器かの印(右下)。sp … その印を決めるモンスター
 const BeatQuestArmTile = ({ w, sp, holder = null, isNew = false, onClick, ...rest }) => (
-  <button type="button" {...rest} className={`mhqg-tile wpn r${w.rarity} bag`} aria-label={`${beatQuestArmItemName(w)}「${beatQuestArmName(w, sp)}」`} onClick={onClick}>
-    <BeatQuestWeaponArt w={w} />
+  <button type="button" {...rest} className={`mhqg-tile wpn r${w.rarity} bag${beatQuestArmCustom(w) ? ' cus' : ''}`} aria-label={`${beatQuestArmItemName(w)}「${beatQuestArmName(w, sp)}」`} onClick={onClick}>
+    <ViewCss>{BQAD_MARK_CSS}</ViewCss><BeatQuestWeaponArt w={w} /><BeatQuestArmMarks w={w} />
     {w.plus ? <i className="pl num">+{w.plus}</i> : null}
     {beatQuestArmStar(w) > 1 ? <i className="st num">★{beatQuestArmStar(w)}</i> : null}
     {w.lock ? BQG_LOCK : null}

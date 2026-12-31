@@ -567,6 +567,7 @@ const useBeatQuestStore = (verifyEntry = false, fromPlay = false) => {
   const [s, setS] = React.useState(BEAT_QUEST_STORE.get);
   const [entryChecked, setEntryChecked] = React.useState(() => fromPlay && beatQuestReturnTake());
   const readNow = React.useRef(entryChecked); // 画面を替える直前に読み終えている
+  const [, dyed] = React.useState(0); React.useEffect(() => BEAT_QUEST_ARM_DYE.subscribe(() => dyed((n) => n + 1)), []); // 染めた武器の絵ができたら描き直す
   React.useEffect(() => {
     let alive = true;
     const off = BEAT_QUEST_STORE.subscribe(setS);

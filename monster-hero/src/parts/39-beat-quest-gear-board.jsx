@@ -87,7 +87,7 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
     return (
       <button key={s.id} type="button" className={`bqgb-g${x ? ` r${rarOf(x)}` : ' none'}${s.shut ? ' shut' : ''}`} data-beat-quest-board-slot={s.id} {...(s.shut ? { 'data-beat-quest-board-shut': s.at } : {})} aria-pressed={foc === s.id} onClick={() => setFoc(s.id)}>
         <span className="cp">{s.name}</span>
-        <span className="tl">{s.shut ? <BeatQuestLock label={`${s.name}は第${BEAT_QUEST_ARM_SLOT_AT[s.at]}話で開く`} /> : x ? <><span className="ic">{art(x)}</span>{x.form && beatQuestArmBest(m.sp, x) ? <i className="bqgb-fav">得意</i> : null}{x.plus ? <i className="pl num">+{x.plus}</i> : null}{star > 1 ? <i className="st">{'★'.repeat(star)}</i> : null}{rankOf(x)}</> : null}</span>
+        <span className="tl">{s.shut ? <BeatQuestLock label={`${s.name}は第${BEAT_QUEST_ARM_SLOT_AT[s.at]}話で開く`} /> : x ? <><span className="ic">{art(x)}</span>{x.form ? <><ViewCss>{BQAD_MARK_CSS}</ViewCss><BeatQuestArmMarks w={x} /></> : null}{x.form && beatQuestArmBest(m.sp, x) ? <i className="bqgb-fav">得意</i> : null}{x.plus ? <i className="pl num">+{x.plus}</i> : null}{star > 1 ? <i className="st">{'★'.repeat(star)}</i> : null}{rankOf(x)}</> : null}</span>
         <b className="nm">{s.shut ? `第${BEAT_QUEST_ARM_SLOT_AT[s.at]}話で開く` : T ? beatQuestNmCut(T.name) : beatQuestNmCut(nameOf({ ...x, plus: 0 }))}</b>
         {s.at !== undefined ? (T ? <BeatQuestRoles list={T.roles} /> : <small />) : <small>{beatQuestGearShort(x, st.farm)}</small>}
       </button>);
@@ -153,7 +153,7 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
     const T = isArm ? techOf(c.x) : null, o = whose(c);
     return (
     <button key={c.uid} type="button" data-bq-practice-uid={c.uid} className={`bqgb-c r${rarOf(c.x)}${c.no ? ' no' : ''}`} {...(isArm ? { 'data-beat-quest-arm-candidate': c.uid } : { 'data-beat-quest-story-candidate': c.x.base })} aria-pressed={!!sel && sel.uid === c.uid} onClick={() => { setBad(''); setCand(c.uid); }}>
-      <span className="ic">{art(c.x)}{rankOf(c.x)}</span>
+      <span className="ic">{art(c.x)}{rankOf(c.x)}{isArm && beatQuestArmCustom(c.x) ? <><ViewCss>{BQAD_MARK_CSS}</ViewCss><i className="mei">銘</i></> : null}</span>
       <span className="tx">{T ? <span className="tn"><b>{beatQuestNmCut(T.name)}</b><BeatQuestRoles list={T.roles} /><BeatQuestPower T={T} /></span> : null}<b className="say">{T ? beatQuestFxCut(T.say) : fxText(c.x)}</b>{isArm ? <span className="sts" data-beat-quest-arm-stat>{beatQuestArmStatText(c.x).map((v) => <span key={v}>{v}</span>)}<BeatQuestAiLines w={c.x} short /></span> : null}<small>{beatQuestNmCut(nameOf(c.x))}{o ? <u className={c.on ? 'on' : ''}>{o}</u> : null}{isArm && beatQuestArmBest(m.sp, c.x) ? <u className="fav">得意</u> : null}</small></span>
       <span className="ds">{c.no ? <span className="ng">{c.no}</span> : c.on ? <span className="ng">今の装備</span> : <><span>総合力</span><BeatQuestDelta d={c.force.d} good={c.force.good} zero /></>}</span>
       {rec === c ? <span className="rec">おすすめ</span> : null}

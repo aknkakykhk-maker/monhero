@@ -197,9 +197,13 @@ const BQG_WEAPON_ART = Object.freeze({
 //   ボス専用武器(39-beat-quest-unique.jsx)は、専用の絵と名前
 // 絵の番号(1〜14)= 装備ランク。品名(beatQuestArmItemName)もこの番号で引く。レア度は札の枠の色と光で見せる(r1215-010・r1226-295)
 const bqgWeaponArtNo = (w) => beatQuestWeaponTierOf(w);
-const bqgWeaponArt = (w) => { const u = typeof beatQuestUqArt === 'function' && beatQuestUqArt(w), a = w && BQG_WEAPON_ART[w.form]; return u ? u : a && a.length ? a[Math.min(bqgWeaponArtNo(w), a.length) - 1] : ''; };
+const beatQuestArmPlainArt = (w) => { const u = typeof beatQuestUqArt === 'function' && beatQuestUqArt(w), a = w && BQG_WEAPON_ART[w.form]; return u ? u : a && a.length ? a[Math.min(bqgWeaponArtNo(w), a.length) - 1] : ''; };
 // 新しい武器の品名「銀細工の槌」(r1223-409)。絵と同じ番号で引く。指揮棒は、仲間の「タクト」とまぎれないように言い換える
-const beatQuestArmItemName = (w) => { const u = typeof beatQuestUqOf === 'function' && beatQuestUqOf(w), g = typeof beatQuestArmGiftName === 'function' ? beatQuestArmGiftName(w) : '', l = w && BEAT_QUEST_WEAPON_TIERS[w.form]; return u ? u.name : g ? g : l ? (l[Math.min(bqgWeaponArtNo(w), l.length) - 1] || '').replace('タクト', '指揮棒') : beatQuestArmKindName(w || {}); };
+// 染めた武器は、染めた絵(39-beat-quest-arm-dye.jsx)。まだできていない間は元の絵
+const bqgWeaponArt = (w) => (w && w.dye ? BEAT_QUEST_ARM_DYE.url(BEAT_QUEST_ARM_DYE.art(beatQuestArmPlainArt(w), w)) : beatQuestArmPlainArt(w));
+const beatQuestArmBaseName = (w) => { const u = typeof beatQuestUqOf === 'function' && beatQuestUqOf(w), g = typeof beatQuestArmGiftName === 'function' ? beatQuestArmGiftName(w) : '', l = w && BEAT_QUEST_WEAPON_TIERS[w.form]; return u ? u.name : g ? g : l ? (l[Math.min(bqgWeaponArtNo(w), l.length) - 1] || '').replace('タクト', '指揮棒') : beatQuestArmKindName(w || {}); };
+// 画面に出す名前。付けた名前(nick)があればそれ
+const beatQuestArmItemName = (w) => (w && typeof w.nick === 'string' && beatQuestLookName(w.nick)) || beatQuestArmBaseName(w);
 // 武器の絵(札の中)。読めなかったら仮の SVG に戻す
 const BeatQuestWeaponArt = ({ w }) => {
   const src = bqgWeaponArt(w);

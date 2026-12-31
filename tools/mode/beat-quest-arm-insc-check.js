@@ -52,7 +52,7 @@ const tests = {
       const y = await start(how === '落ちる' ? snap : z.disk); eq(all(y), want, `${how} ${at}`); } assert(steps >= 2, how); }
   },
   async '武器の保存: 刻印と専用の印は、使える物も知らない物も、読んで書いても残る'() {
-    const odd = [w('to', 'U', [i('ring', 8), { id: 'later', v: 3, more: 1 }], { uniq: 'bell_king' }), w('a', 'R', [i('lead', 6)], { uniq: 7 }), w('b', 'N', 'x'), w('c', 'N')];
+    const odd = [w('to', 'U', [i('ring', 8), { id: 'later', v: 3, more: 1 }], { uniq: 'bell_king', nick: 'わたしの槍', dye: ['sky@60', null] }), w('a', 'R', [i('lead', 6)], { uniq: 7 }), w('b', 'N', 'x'), w('c', 'N')];
     for (const on of [true, false]) { const z = await start(rows(odd), { on }); eq(z.S().arms.items.map((x) => [x.insc || null, x.uniq || null]), [[odd[0].insc, 'bell_king'], [odd[1].insc, null], [null, null], [null, null]]);
       assert.equal(await z.BEAT_QUEST_STORE.update((s) => ({ arms: { ...s.arms, items: s.arms.items.map((x) => ({ ...x, plus: 1 })) } })), true); eq(z.val(ARMS).items, odd.map((x) => ({ ...x, plus: 1 })), 'ほかの項目だけを変えても、そのまま残る');
       assert.equal(await z.BEAT_QUEST_STORE.update((s) => ({ arms: { ...s.arms, items: [...s.arms.items, w('n', 'L', [i('light', 6)], { uniq: 'q' })] } })), true); const y = await start(z.disk, { on }); eq(y.S().arms.items[4], w('n', 'L', [i('light', 6)], { uniq: 'q' }), '足した1本も残る'); }

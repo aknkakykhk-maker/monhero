@@ -2415,14 +2415,14 @@ const DYE_REGION_LABELS = ['①','②','③','④','⑤','⑥','⑦','⑧'];
 // rfc: 新しい見た目の時だけ '' を渡す(refreshCWindow())。石と金の見た目は 42-refresh-c-win.jsx の [data-rfc-dye]。渡さなければ今までの色のまま(ビートクエスト)
 //   どちらの姿を染めているかは呼ぶ側が持ち、src(その姿の絵)と colors(その姿の5色)を替えて渡す。渡さなければ今までどおり
 const DYE_FORM_ITEMS = [{ id: 'after', label: '変身後', attrs: { 'data-dye-form': 'after' } }, { id: 'before', label: '変身前', attrs: { 'data-dye-form': 'before' } }];
-const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, plainTitle = false, onClose, footer, note, form = null, onFormChange = null, rfc, 'aria-label': ariaLabel }) => {
+const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, plainTitle = false, onClose, footer, note, form = null, onFormChange = null, rfc, parts = null, stage = null, 'aria-label': ariaLabel }) => { // parts・stage … モンスターでない物(ビートクエストの武器)を染める時の、部位の名前と見せる絵
   const [region, setRegion] = useState(0);
-  const regionCount = dyeRegionCountForArt(baseId, src);
+  const regionCount = parts ? parts.length : dyeRegionCountForArt(baseId, src);
   const current = Math.min(region, Math.max(0, regionCount - 1));
   // 部位の名前(助手のマスモンの表と共用)。タブに書くのは、部位が5つ以上で名前がどれも4字までのとき(2段・1つ70px前後に収まる)
   const partRows = DYE_V2_ON && typeof ASSISTANT_MASMON_DYE_PARTS !== 'undefined' ? ASSISTANT_MASMON_DYE_PARTS[baseId] : null;
-  const partNames = Array.isArray(partRows) && partRows.length === regionCount && !isMonsterBeforeArt(baseId, src) ? partRows.map((x) => x[0]) : null;
-  const tabNames = !!partNames && regionCount > 4 && partNames.every((n) => n.length <= 4);
+  const partNames = parts || Array.isArray(partRows) && partRows.length === regionCount && !isMonsterBeforeArt(baseId, src) ? parts || partRows.map((x) => x[0]) : null;
+  const tabNames = !!partNames && (!!parts || regionCount > 4) && partNames.every((n) => n.length <= 4);
   const showForm = !!(onFormChange && monsterHasBeforeForm(baseId) && typeof SegSwitch === 'function');
   // 変身前の絵を出すときは、その色を変身前の色として付けて渡す(染めの部品は変身前の絵に付けてある色だけを使う)
   const stageColors = isMonsterBeforeArt(baseId, src) ? withMonsterBeforeColors([], colors) : colors;
@@ -2439,7 +2439,7 @@ const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, 
         <div className="shrink-0 h-[42%] flex flex-col gap-1 [@media(orientation:landscape)_and_(max-height:500px)]:h-full [@media(orientation:landscape)_and_(max-height:500px)]:w-[42%]">
         {/* モンスターの全身 */}
         <div data-dye-stage className="relative flex-1 min-h-0 rounded-2xl bg-gradient-to-b from-fuchsia-950/60 to-slate-950 border border-fuchsia-400/30 flex items-center justify-center p-2">
-          <DyedMonsterImage baseId={baseId} src={src} alt={name} masuColors={stageColors} draggable={false} className="w-full h-full object-contain"/>
+          {stage || <DyedMonsterImage baseId={baseId} src={src} alt={name} masuColors={stageColors} draggable={false} className="w-full h-full object-contain"/>}
         </div>
         {note}
         </div>
@@ -2449,7 +2449,7 @@ const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, 
         {/* 部位のタブ。6つでも縦320で読めるよう、番号と選んだ色の小さな丸だけにする(押せる高さ44px) */}
         {regionCount > 1 && (
           // 7つ以上は4つずつ2段、名前を書く5〜6つは3つずつ2段にする(1つの幅を56px近く残すため。ui-rules の「6つ以上は2段」)
-          <div data-dye-tabs role="tablist" aria-label="染める部位" className={regionCount > 6 || tabNames ? `grid ${regionCount > 6 ? 'grid-cols-4' : 'grid-cols-3'} gap-1 shrink-0` : 'flex gap-1 shrink-0'}>
+          <div data-dye-tabs role="tablist" aria-label="染める部位" className={regionCount > 6 || (tabNames && !parts) ? `grid ${regionCount > 6 ? 'grid-cols-4' : 'grid-cols-3'} gap-1 shrink-0` : 'flex gap-1 shrink-0'}>
             {Array.from({ length: regionCount }, (_, i) => (
               <button key={i} type="button" role="tab" aria-selected={current === i} aria-label={`染色${DYE_REGION_LABELS[i] || i + 1}${partNames ? ` ${partNames[i]}` : ''}`} onClick={() => setRegion(i)}
                 className={`flex-1 min-w-0 min-h-[44px] rounded-xl border font-black text-[15px] flex items-center justify-center gap-1 active:scale-95 ${current === i ? 'bg-fuchsia-600 border-fuchsia-300 text-white' : 'bg-slate-800 border-white/10 text-fuchsia-200'}`}>

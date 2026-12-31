@@ -27,12 +27,13 @@ const BeatQuestItemSheet = ({ title, data, r, art, rank = '', plus = 0, star = 1
 // 武器
 const BeatQuestArmDetail = ({ st, w, onClose, onGrow = null }) => {
   const k = Object.keys(st.armWield).find((x) => st.armWield[x].includes(w.uid)), m = k ? st.party.members.find((x) => beatQuestMemberKey(x) === k) : null, star = beatQuestArmStar(w), u = typeof beatQuestUqOf === 'function' && beatQuestUqOf(w);
-  const used = beatQuestSlotWornText(st, 'arms', w.uid);
+  const used = beatQuestSlotWornText(st, 'arms', w.uid), [look, setLook] = React.useState('');
   const field = beatQuestFieldParty(st.party, st.starter), equip = beatQuestEquipOf(st, true), users = beatQuestArmUsersOf(st, w);
+  if (look) return <BeatQuestArmLook w={w} mode={look} onEnd={() => setLook('')} />;
   return (
     <BeatQuestItemSheet title="武器の詳細" data={{ 'data-beat-quest-arm-detail': w.uid }} onClose={onClose} r={w.rarity} art={<BeatQuestWeaponArt w={w} />} plus={w.plus} star={star} lock={w.lock} name={beatQuestArmItemName(w)}
-      meta={[BEAT_QUEST_RARITY_BY_ID[w.rarity].name, beatQuestArmKindName(w)]} m={m} holder={used || (k ? `${m ? m.name || beatQuestMonName(m.sp) : 'ほかの仲間'}が装備中` : '誰も持っていない')}
-      ops={onGrow ? <BeatQuestKitSub data-beat-quest-arm-detail-lock aria-pressed={!!w.lock} onClick={() => void beatQuestArmLock(w.uid)}>{w.lock ? '鍵を外す' : '鍵をかける'}</BeatQuestKitSub> : null}
+      meta={[BEAT_QUEST_RARITY_BY_ID[w.rarity].name, beatQuestArmKindName(w), ...(w.nick ? [beatQuestArmBaseName(w)] : [])]} m={m} holder={used || (k ? `${m ? m.name || beatQuestMonName(m.sp) : 'ほかの仲間'}が装備中` : '誰も持っていない')}
+      ops={onGrow ? <><BeatQuestKitSub data-beat-quest-arm-detail-lock aria-pressed={!!w.lock} onClick={() => void beatQuestArmLock(w.uid)}>{w.lock ? '鍵を外す' : '鍵をかける'}</BeatQuestKitSub><BeatQuestKitSub data-beat-quest-arm-detail-name onClick={() => setLook('name')}>名前</BeatQuestKitSub><BeatQuestKitSub data-beat-quest-arm-detail-dye onClick={() => setLook('dye')}>染める</BeatQuestKitSub></> : null}
       go={onGrow ? <ModalSheetButton kind="go" data-beat-quest-arm-detail-grow onClick={() => onGrow(w.uid)}>育てる</ModalSheetButton> : null}>
       <h4>{k ? '使える技' : '持たせると使える技'}</h4>
       <div className="ts" data-beat-quest-arm-tech-rows={users.length}>
@@ -69,6 +70,6 @@ const BQDT_CSS = `
 .bqdt .top .tx>b{display:block;font:900 19px/25px var(--bq-serif,serif);color:var(--rc);overflow-wrap:anywhere}.bqdt .top p{font-size:12px;line-height:18px;font-weight:700;color:#5a452c}.bqdt .top p>span{display:inline-block;margin-right:10px;white-space:nowrap}.bqdt .top .who>span{white-space:normal;word-break:auto-phrase}.bqdt .top .who{display:flex;align-items:center;gap:6px;min-height:28px;font-size:13px;color:#2c1a0c}.bqdt .top .who img{width:28px;height:28px;flex:none;border-radius:50%;object-fit:cover;background:#4a3b2b}
 .bqdt h4{font-size:12px;line-height:18px;font-weight:900;color:#6a5336;border-bottom:1px solid #aa906c}.bqdt .body{display:grid;gap:6px;align-content:start}.bqdt li{padding:3px 0;font-size:15px;line-height:21px;font-weight:900}.bqdt .say{font-size:13px;line-height:18px;font-weight:900}
 .bqdt .t{display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px;align-items:center;padding:5px 0}.bqdt .t+.t{border-top:1px solid #aa906c80}.bqdt .t>img{width:40px;height:40px;object-fit:contain}.bqdt .t .nm{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}.bqdt .t .nm b{font-size:16px;line-height:22px;font-weight:900}.bqdt .t .fav{padding:0 5px;font-size:11px;line-height:16px;font-weight:900;color:#fff;background:#b3261e}.bqdt .t .nu{display:flex;align-items:center;gap:14px;font-size:11px;line-height:17px;font-weight:700}.bqdt .t .nu b{font-size:14px;font-weight:900}
-.bqdt .ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}[data-bq-adventure-sheet] .bqdt .ops .mhg-plate.mhg-plate.mhg-plate.bqk-btn{width:100%;height:46px;min-height:46px;padding:0;font-size:14px;color:#fff0d7}
+.bqdt .ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px}[data-bq-adventure-sheet] .bqdt .ops .mhg-plate.mhg-plate.mhg-plate.bqk-btn{width:100%;height:46px;min-height:46px;padding:0;font-size:14px;color:#fff0d7}
 @container bqSheet (max-width:350px){.bqdt .top{grid-template-columns:76px minmax(0,1fr);gap:8px}.bqdt .pic{height:76px}.bqdt .top .tx>b{font-size:17px;line-height:22px}.bqdt .t .nm b{font-size:15px}}
 @container bqSheet (min-aspect-ratio:1/1){[data-bq-adventure-sheet=item] .mh-msheet-box{max-width:680px}.bqdt{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:8px 14px}.bqdt .top{grid-area:1/1}.bqdt .ops{grid-area:2/1;align-self:end}.bqdt .body{grid-area:1/2/3/3}}`;
