@@ -39,6 +39,10 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2026-12-31 09:27', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title:'ビートクエストの装備画面で、装備で増えた分が見られるようになりました',
+    items:['研究所の装備画面で、攻撃・防御・ライフ・素早さの下に、装備で増えた分が出ます。武器・防具・アクセサリーを合わせた数です。',
+      '敵の攻撃1回のダメージにあった上限をなくしました。強い技は、防御や回復で備えましょう。'] },
   { date:'2026-12-31 08:07', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'ビートクエストの武器に、能力が付きました',
     items:['武器を持つと、攻撃・ライフ・防御・素早さが変わるようになりました。上がる能力は、武器の種類ごとに違います。大剣や斧は攻撃が大きく上がり、鈴や笛はライフが大きく上がります。',

@@ -2075,7 +2075,7 @@ const BEAT_QUEST_STORY_POWER = Object.freeze({
   5: Object.freeze({ roadHp: 1.17, roadAtk: 5.68, bossHp: 3900 / 3200, bossAtk: 1.8 }),
   6: Object.freeze({ roadHp: 1.09, roadAtk: 3.74, bossHp: 4600 / 3500, bossAtk: 1.52 }),
   7: Object.freeze({ roadHp: 1.19, roadAtk: 4.88, bossHp: 5250 / 4400, bossAtk: 1.48 }),
-  8: Object.freeze({ roadHp: 1.13, roadAtk: 7.75, bossHp: 5900 / 4500, bossAtk: 2.34 }),
+  8: Object.freeze({ roadHp: 1.13, roadAtk: 6.6, bossHp: 5900 / 4500, bossAtk: 2.12 }),
   9: Object.freeze({ roadHp: 1.51, roadAtk: 5.0, bossHp: 6500 / 5000, bossAtk: 2.65 }),
   10: Object.freeze({ roadHp: 1.19, roadAtk: 4.79, bossHp: 8400 / 4300, bossAtk: 2.5, bossDef: 478 }),
 });
@@ -2103,17 +2103,7 @@ const beatQuestFoePower = (st, row, road) => {
   const k = boss ? row.bossAtk : road ? row.roadAtk : 1.05;
   return { ...st, foe: { ...f, hp, hpMax: hp, atk: Math.round(f.atk * k), pow: Math.round(f.pow * k), wise: Math.round(f.wise * k), ...(boss && row.bossDef ? { tough: row.bossDef, def: row.bossDef } : {}) } };
 };
-// 体験版の3体が話数と同じLvなら、満タンから1回で倒れない上限。第7話は「こだま」の最大35%ぶんも空ける。
-const beatQuestStoryHitLimit = (st, best) => {
-  const run = st.run, boss = st.foe.kind === 'boss';
-  // 周回と修行は第1章で強さを変えたボスの決め技だけ。通常技・手下・今週のボスは対象外。
-  if (run && (run.lap || run.train)) {
-    if (!boss || !best || run.ch !== 1) return Infinity;
-    if (run.train) return run.trainLv >= 3 && run.trainLv <= 16 ? 470 : Infinity;
-    if (!BEAT_QUEST_LAP_POWER[run.story]) return Infinity;
-  } else if (!beatQuestStoryPowerOf(run)) return Infinity;
-  return run.story === 7 && boss ? 335 : 470;
-};
+// 敵の1撃に上限は設けない。強さは敵のステータスで合わせる(社長 r1226-518・610)
 // ── 支援・回復のわざと、防ぐ番の別の行動(社長 12/14・台帳「防ぐ番の行動」「何もしない」) ──
 // 支援・回復のわざは当てない(ダメージを出さない)。効き目は攻める番と同じ★の曲線(beatQuestTechMul ÷ 1.5 = 0〜1)で決まる
 //   heal … 生きている全員の体力 + 最大の30% × 効き目 / guts … 生きている全員のガッツ + 40 × 効き目 /
@@ -2299,7 +2289,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     // かばう(r1216-001 タンク型): ほかの子への分の v% を、かばう子(生きている・いちばん数字の大きい子)が代わりに受ける。記録の v は、受けたダメージ(vs)の合計
     let covered = 0;
     const hit = (j, e) => {
-      if (st.armed) { covered += beatQuestArmHurt(st, j, Math.min(e, beatQuestStoryHitLimit(st, t && t.best)), lesson.hpFloor, vs); return; }
+      if (st.armed) { covered += beatQuestArmHurt(st, j, e, lesson.hpFloor, vs); return; }
       let c = -1, cv = 0; st.members.forEach((x, k) => { const v = k !== j && x.hp > 0 ? beatQuestFxNum(x, 'cover') : 0; if (v > cv) { cv = v; c = k; } });
       const moved = c >= 0 ? Math.round(e * Math.min(100, cv) / 100) : 0;
       st.members[j].hp = Math.max(lesson.hpFloor, st.members[j].hp - (e - moved)); vs[j] += e - moved;
