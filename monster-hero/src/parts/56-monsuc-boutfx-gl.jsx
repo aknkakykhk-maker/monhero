@@ -59,7 +59,7 @@ const msxFxRenderer = (canvas, W, H, keep = false) => {
       let ok = true; if (dead) return false; gl.bindTexture(gl.TEXTURE_2D, tx);
       for (const [k, im] of list.filter(([k, im]) => im && !map.has(k)).sort((a, b) => (wide ? Math.max(b[1].width, b[1].height) - Math.max(a[1].width, a[1].height) : b[1].height - a[1].height))) {
         const w = im.width, h = im.height, at = place(w + 2, h + 2); if (!at) { ok = false; miss++; continue; } const [px, py] = at; area += (w + 2) * (h + 2);
-        gl.texSubImage2D(gl.TEXTURE_2D, 0, px, py, gl.RGBA, gl.UNSIGNED_BYTE, im); map.set(k, { x: px, y: py, w, h, t: tilesOf(im, w, h), snap: !!(this.snapOf && this.snapOf(k)), body: !!this.snapOf && /^mA0[cx]?$/.test(k) });
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, px, py, gl.RGBA, gl.UNSIGNED_BYTE, im); map.set(k, { x: px, y: py, w, h, t: tilesOf(im, w, h), snap: !!(this.snapOf && this.snapOf(k)), body: !!this.snapOf && /^mA0[cx]?$/.test(k), form: this.forms && this.forms.get(k.replace(/@.*$/, '')) });
         if (im.getContext) { im.width = 1; im.height = 1; } // 元の絵は手放す
       }
       gl.flush(); return ok; // 絵の受け渡しを貯めない(貯めると、最初の1コマで全部まとめて待つ)
@@ -93,6 +93,7 @@ const msxFxRenderer = (canvas, W, H, keep = false) => {
     join(k, o) { const R = map.get(k); if (R && map.has(o.k)) R.on = o; },
     // 絵 k の代わりに、体の形を動かして描く(ビートクエストの28体の技。39-beat-quest-form.jsx)。fn が真を返した時は、k は描かない
     form(k, fn) { const R = map.get(k); if (R) R.form = fn; }, mute(k) { const R = map.get(k); if (R) R.mute = true; }, // mute … この絵は描かない(振り付けの腕の代わりに、型の腕が動く時)
+    forms: null, // Map(絵の名前 → form の fn)。技の間だけ置く絵(パンドラの天使と悪魔)は、置くたびにひも付ける
     full: 0, solo: 0, // 1 の間、技を出す体がはっきり見えている: 前の形の薄い体(残像)は描かない
     // snapOf(名前)が真の絵(腕・手)は、薄く重ねない。濃さが半分より下なら描かず、半分から上なら濃く描く(前の形と次の形が二重に見えない。ビートクエストの28体の技だけ)
     snapOf: null,
