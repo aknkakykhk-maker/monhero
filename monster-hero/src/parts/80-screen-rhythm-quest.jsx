@@ -4586,7 +4586,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
           <div data-beat-quest-result className="mhbq-res">
             <div className={`band${last.won ? '' : ' lose'}`}>{last.won ? `${lastBoss.name} 撃破!` : `${lastBoss.name} に逃げられた`}</div>
             <div className="cells">
-              <div><small>与えたダメージ</small><b>{last.dealt.toLocaleString()}</b></div>
+              <div><small>与ダメージ</small><b>{last.dealt.toLocaleString()}</b></div>
               <div><small>防いだ</small><b>{last.guarded}</b></div>
               <div><small>必殺</small><b>{last.skills}</b></div>
             </div>

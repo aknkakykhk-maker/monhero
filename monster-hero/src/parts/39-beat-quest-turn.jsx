@@ -1165,24 +1165,24 @@ const beatQuestTechTarget = (t) => (t && (t.kind === 'wise' || (Array.isArray(t.
 //   ここは表と数字の計算だけ(戦いに効かせるのは次の段)。下書きの道具 tools/mode/beat-quest-tech-effect-draft.js と検査 beat-quest-tech-effect-check.js はこの表を読む(二重に持たない)。
 //   v … [熟練0, 熟練5] / turns … 続くラウンド(0 はその場だけ)/ side … foe 敵にかかる・ally 味方全員・self 自分 / w … 使うガッツの重み(追記45・GUTS.md)
 const BEAT_QUEST_TECH_FX = Object.freeze({
-  atkDown: Object.freeze({ name: '攻撃ダウン', s: '攻↓', side: 'foe', v: [10, 20], u: '%', turns: 2, w: 6, text: '敵の与えるダメージが減る' }),
-  defDown: Object.freeze({ name: '防御ダウン', s: '防↓', side: 'foe', v: [10, 20], u: '%', turns: 2, w: 6, text: '敵の受けるダメージが増える' }),
-  burn: Object.freeze({ name: '火傷', s: '火傷', side: 'foe', v: [8, 15], u: '%', turns: 3, w: 7, text: 'ラウンドの終わりに、当てたダメージの一部を敵に与える' }),
-  para: Object.freeze({ name: '麻痺', s: '麻痺', side: 'foe', v: [10, 20], u: '%', turns: 1, w: 6, text: '敵の番が最後に回り、攻撃も弱まる' }),
-  slow: Object.freeze({ name: '鈍足', s: '鈍足', side: 'foe', v: [10, 30], u: '', turns: 2, w: 4, text: '敵の素早さが下がる' }),
-  pierce: Object.freeze({ name: '防御無視', s: '貫通', side: 'self', v: [20, 40], u: '%', turns: 0, w: 5, text: '敵の防御の一部を無視する' }),
-  multi: Object.freeze({ name: '連撃', s: '連撃', side: 'self', v: [10, 20], u: '%', turns: 0, w: 6, text: '2回に分けて当たり、合計が増える' }),
-  crit: Object.freeze({ name: 'クリ率アップ', s: 'クリ率', side: 'self', v: [10, 20], u: 'ポイント', turns: 0, w: 4, text: 'クリティカルが出やすい' }),
-  drain: Object.freeze({ name: '吸収', s: '吸収', side: 'self', v: [8, 15], u: '%', turns: 0, w: 5, text: '与えたダメージの一部だけライフを回復' }),
-  first: Object.freeze({ name: '先制', s: '先制', side: 'self', v: [10, 30], u: '', turns: 2, w: 3, text: '素早さが上がり、先に動ける' }),
-  atkUp: Object.freeze({ name: '攻撃アップ', s: '攻↑', side: 'ally', v: [10, 20], u: '%', turns: 2, w: 8, text: '味方全員の与えるダメージが増える' }),
-  defUp: Object.freeze({ name: '防御アップ', s: '防↑', side: 'ally', v: [10, 20], u: '%', turns: 2, w: 7, text: '味方全員の受けるダメージが減る' }),
-  guts: Object.freeze({ name: 'ガッツ回復', s: 'ガッツ', side: 'self', v: [8, 16], u: '', turns: 0, w: 4, text: '自分のガッツを回復' }),
-  regen: Object.freeze({ name: '自然回復', s: '回復', side: 'ally', v: [3, 6], u: '%', turns: 3, w: 8, text: 'ラウンドの終わりに、味方全員のライフを回復' }),
+  atkDown: Object.freeze({ name: '攻撃ダウン', s: '攻↓', side: 'foe', v: [10, 20], u: '%', turns: 2, w: 6, text: '敵の与ダメージ減少' }),
+  defDown: Object.freeze({ name: '防御ダウン', s: '防↓', side: 'foe', v: [10, 20], u: '%', turns: 2, w: 6, text: '敵の被ダメージ増加' }),
+  burn: Object.freeze({ name: '火傷', s: '火傷', side: 'foe', v: [8, 15], u: '%', turns: 3, w: 7, text: 'ラウンド終了時：敵に継続ダメージ' }),
+  para: Object.freeze({ name: '麻痺', s: '麻痺', side: 'foe', v: [10, 20], u: '%', turns: 1, w: 6, text: '敵の行動順が最後・攻撃ダウン' }),
+  slow: Object.freeze({ name: '鈍足', s: '鈍足', side: 'foe', v: [10, 30], u: '', turns: 2, w: 4, text: '敵の素早さ減少' }),
+  pierce: Object.freeze({ name: '防御無視', s: '貫通', side: 'self', v: [20, 40], u: '%', turns: 0, w: 5, text: '敵の防御を一部無視' }),
+  multi: Object.freeze({ name: '連撃', s: '連撃', side: 'self', v: [10, 20], u: '%', turns: 0, w: 6, text: '2回攻撃・合計ダメージ増加' }),
+  crit: Object.freeze({ name: 'クリ率アップ', s: 'クリ率', side: 'self', v: [10, 20], u: 'ポイント', turns: 0, w: 4, text: 'クリティカル率増加' }),
+  drain: Object.freeze({ name: '吸収', s: '吸収', side: 'self', v: [8, 15], u: '%', turns: 0, w: 5, text: '与ダメージの一部をライフ吸収' }),
+  first: Object.freeze({ name: '先制', s: '先制', side: 'self', v: [10, 30], u: '', turns: 2, w: 3, text: '素早さ増加・先制' }),
+  atkUp: Object.freeze({ name: '攻撃アップ', s: '攻↑', side: 'ally', v: [10, 20], u: '%', turns: 2, w: 8, text: '味方全員の与ダメージ増加' }),
+  defUp: Object.freeze({ name: '防御アップ', s: '防↑', side: 'ally', v: [10, 20], u: '%', turns: 2, w: 7, text: '味方全員の被ダメージ減少' }),
+  guts: Object.freeze({ name: 'ガッツ回復', s: 'ガッツ', side: 'self', v: [8, 16], u: '', turns: 0, w: 4, text: '自分のガッツ回復' }),
+  regen: Object.freeze({ name: '自然回復', s: '回復', side: 'ally', v: [3, 6], u: '%', turns: 3, w: 8, text: 'ラウンド終了時：味方全員のライフ回復' }),
   // かばう(台帳 r1216-001 タンク型・PLAN.md §14-5): ほかの味方が受けるダメージの v% を代わりに受ける(1体を狙う技も全体の技も・自分が倒れていれば効かない)
-  cover: Object.freeze({ name: 'かばう', s: 'かばう', side: 'self', v: [30, 50], u: '%', turns: 2, w: 5, text: 'ほかの味方が受けるダメージの一部を代わりに受ける' }),
-  taunt: Object.freeze({ name: '挑発', s: '挑発', side: 'self', v: [20, 35], u: '', turns: 0, w: 2, text: '敵に狙われやすくなる(仲間をかばう)' }),
-  stealth: Object.freeze({ name: '隠れ身', s: '隠れ', side: 'self', v: [20, 35], u: '', turns: 0, w: 2, text: '敵に狙われにくくなる' }),
+  cover: Object.freeze({ name: 'かばう', s: 'かばう', side: 'self', v: [30, 50], u: '%', turns: 2, w: 5, text: 'ほかの味方の被ダメージを一部肩代わり' }),
+  taunt: Object.freeze({ name: '挑発', s: '挑発', side: 'self', v: [20, 35], u: '', turns: 0, w: 2, text: 'ヘイト増加' }),
+  stealth: Object.freeze({ name: '隠れ身', s: '隠れ', side: 'self', v: [20, 35], u: '', turns: 0, w: 2, text: 'ヘイト −25' }),
   // 属性の弱み(窓口の判断 12/14 案A・下書きで後回しにした分): 敵が受ける属性の相性が1段こちら寄り(苦手 ×0.8 → ×1.0・相性なし ×1.0 → ×1.3・得意はそのまま)。
   //   強さは段で決まっていて、熟練は続く長さに効く(v = ラウンド数 2 → 3・端数は切り捨て)。付くのは役目 element のわざ(魔導書の「詠唱」・添えの「属性の一撃」)だけ
   elWeak: Object.freeze({ name: '属性の弱み', s: '属弱', side: 'foe', v: [2, 3], u: 'ラウンド', turns: 0, w: 6, text: '敵が受ける属性の相性が1段こちら寄りになる' }),
@@ -2284,7 +2284,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const guard = beatQuestGuardMul(guarded) * wall;
     const lesson = beatQuestLessonOf(st);
     const hurtOn = (m) => Math.round(beatQuestAtkValue(fa) * beatQuestDefFrac(m, kind, guard) * ((t ? t.power : 15) / 20) * BEAT_QUEST_FORMULA.foeK * weakMul * (1 - Math.min(90, beatQuestFxNum(m, 'defUp')) / 100) * (1 + foeHurt) * lesson.foeAtk * beatQuestElTakeMul(st.foe.el || beatQuestElOf(st.foe.sp), m.el || beatQuestElOf(m.sp)));
-    let aim = -1; const vs = st.members.map(() => 0); // vs … 1体ごとの受けたダメージ(かわした子は0・かばった子は代わりに受けた分も)
+    let aim = -1; const vs = st.members.map(() => 0); // vs … 1体ごとの被ダメージ(かわした子は0・かばった子は代わりに受けた分も)
     const quirk = st.armed ? beatQuestQuirkFoe(st, target !== 'all') : null, exFoe = st.armed ? beatQuestExFoe(st) : 1;
     const hurtAt = (j) => (st.armed ? Math.round(hurtOn(st.members[j]) * beatQuestArmTake(st, j) * quirk.mul * exFoe) : hurtOn(st.members[j]));
     // 全体の技: 1体に当たる分は、1体を狙う技の 1/3
@@ -2576,14 +2576,14 @@ const BEAT_QUEST_GEAR_BASES = Object.freeze([
   Object.freeze({ id: 'plain_sword', slot: 'weapon', rarity: 'N', name: '見習い兵の腕章', flat: Object.freeze({ atkFlat: 18 }), fx: { atk: 0.03 }, gain: '攻撃 +3%', cost: '' }),
   Object.freeze({ id: 'plain_charm', slot: 'charm', rarity: 'N', name: '草原の草守り', flat: Object.freeze({ hpFlat: 28, defFlat: 6 }), fx: { hp: 0.05 }, gain: '体力 +5%', cost: '' }),
   Object.freeze({ id: 'twin_bell', slot: 'inst', rarity: 'U', name: '連れそう二つ鈴', flat: Object.freeze({ atkFlat: 10, hpFlat: 14 }), fx: { outer: 1 }, gain: `外側レーンの成績の重み +${beatQuestGearPct(BEAT_QUEST_GEAR_NOTE_FACE.outer - 1)}%`, cost: `中央2レーンの重み −${beatQuestGearPct(1 - BEAT_QUEST_GEAR_NOTE_FACE.inner)}%` }),
-  Object.freeze({ id: 'combo_gauntlet', slot: 'weapon', rarity: 'U', name: '連打の指ぬき', flat: Object.freeze({ atkFlat: 20 }), fx: { streak: 1 }, gain: `同じ技を続けるとダメージ +${beatQuestGearPct(BEAT_QUEST_GEAR_CAP.streakStep)}%ずつ(${BEAT_QUEST_GEAR_CAP.streakMax}回まで)`, cost: '別の技で戻る' }),
+  Object.freeze({ id: 'combo_gauntlet', slot: 'weapon', rarity: 'U', name: '連打の指ぬき', flat: Object.freeze({ atkFlat: 20 }), fx: { streak: 1 }, gain: `同じ技の連続使用：ダメージ +${beatQuestGearPct(BEAT_QUEST_GEAR_CAP.streakStep)}%(${BEAT_QUEST_GEAR_CAP.streakMax}回まで)`, cost: '別の技でリセット' }),
   Object.freeze({ id: 'hold_staff', slot: 'inst', rarity: 'U', name: '長押しの音叉', flat: Object.freeze({ hpFlat: 30 }), fx: { hold: 1 }, gain: `長押しの成績の重み +${beatQuestGearPct(BEAT_QUEST_GEAR_NOTE_FACE.hold - 1)}%`, cost: `タップの重み −${beatQuestGearPct(1 - BEAT_QUEST_GEAR_NOTE_FACE.holdTap)}%` }),
   Object.freeze({ id: 'flick_wing', slot: 'inst', rarity: 'U', name: 'フリックの羽ペン', flat: Object.freeze({ atkFlat: 15 }), fx: { flick: 1 }, gain: `フリックの成績の重み +${beatQuestGearPct(BEAT_QUEST_GEAR_NOTE_FACE.flick - 1)}%`, cost: `ほかの重み −${beatQuestGearPct(1 - BEAT_QUEST_GEAR_NOTE_FACE.flickOther)}%` }),
   Object.freeze({ id: 'heavy_shield', slot: 'charm', rarity: 'R', name: '王城の銀大盾', flat: Object.freeze({ hpFlat: 72, defFlat: 26, spdFlat: -2 }), fx: { guardUp: 0.08, atk: -0.04, hateBias: 0.08 }, gain: '防御 +8%', cost: '攻撃 −4%' }),
-  Object.freeze({ id: 'gamble_ring', slot: 'deco', rarity: 'R', name: '興行師の賭け指輪', flat: Object.freeze({ atkFlat: 24 }), fx: { gamble: 1 }, gain: `成績${beatQuestGearPct(BEAT_QUEST_GEAR_CAP.gambleAt)}%以上でダメージ +${beatQuestGearPct(BEAT_QUEST_GEAR_CAP.gambleUp)}%`, cost: `未満はダメージ −${beatQuestGearPct(1 - BEAT_QUEST_GEAR_CAP.gambleDown)}%` }),
-  Object.freeze({ id: 'heal_flower', slot: 'charm', rarity: 'R', name: '癒しの野花', flat: Object.freeze({ hpFlat: 52, defFlat: 12 }), fx: { healer: 1 }, gain: '技を使うたびに、全員のライフを少し回復', cost: '' }),
-  Object.freeze({ id: 'mu_horn', slot: 'deco', rarity: 'L', name: 'ムーの角笛', flat: Object.freeze({ atkFlat: 15, defFlat: 12 }), fx: { gutsUp: 1.2, foeHurt: 0.06 }, gain: '毎ラウンドのガッツ回復 1.2倍', cost: '敵の技のダメージ +6%' }),
-  Object.freeze({ id: 'cursed_mask', slot: 'deco', rarity: 'L', name: '楽団の呪い仮面', flat: Object.freeze({ hpFlat: 48, defFlat: 20 }), fx: { drop: 1, foeHurt: 0.08 }, gain: '戦利品の候補が1つ増える', cost: '敵の技のダメージ +8%(呪い)' }),
+  Object.freeze({ id: 'gamble_ring', slot: 'deco', rarity: 'R', name: '興行師の賭け指輪', flat: Object.freeze({ atkFlat: 24 }), fx: { gamble: 1 }, gain: `成績${beatQuestGearPct(BEAT_QUEST_GEAR_CAP.gambleAt)}%以上：ダメージ +${beatQuestGearPct(BEAT_QUEST_GEAR_CAP.gambleUp)}%`, cost: `${beatQuestGearPct(BEAT_QUEST_GEAR_CAP.gambleAt)}%未満：ダメージ −${beatQuestGearPct(1 - BEAT_QUEST_GEAR_CAP.gambleDown)}%` }),
+  Object.freeze({ id: 'heal_flower', slot: 'charm', rarity: 'R', name: '癒しの野花', flat: Object.freeze({ hpFlat: 52, defFlat: 12 }), fx: { healer: 1 }, gain: '技を使うごと：全員のライフ小回復', cost: '' }),
+  Object.freeze({ id: 'mu_horn', slot: 'deco', rarity: 'L', name: 'ムーの角笛', flat: Object.freeze({ atkFlat: 15, defFlat: 12 }), fx: { gutsUp: 1.2, foeHurt: 0.06 }, gain: '自動ガッツ回復 +20%', cost: '相手技ダメージ +6%' }),
+  Object.freeze({ id: 'cursed_mask', slot: 'deco', rarity: 'L', name: '楽団の呪い仮面', flat: Object.freeze({ hpFlat: 48, defFlat: 20 }), fx: { drop: 1, foeHurt: 0.08 }, gain: '戦利品候補 +1', cost: '相手技ダメージ +8%(呪い)' }),
   // 打楽器の組(セット・設計書 §A-5・2026-12-13 窓口の判断 r1211-038 追記13)。1品はレア(U)・攻撃 +3%。組の効き目は BEAT_QUEST_SETS
   Object.freeze({ id: 'drum_stick', slot: 'weapon', rarity: 'U', name: '祭り囃子の小太鼓', flat: Object.freeze({ atkFlat: 12 }), fx: { atk: 0.03 }, gain: '攻撃 +3%', cost: '', set: 'perc' }),
   Object.freeze({ id: 'stone_pendant', slot: 'charm', rarity: 'U', name: 'ひびき石の胸飾り', flat: Object.freeze({ hpFlat: 52, defFlat: 16 }), fx: { atk: 0.03 }, gain: '攻撃 +3%', cost: '', set: 'perc' }),
@@ -2790,9 +2790,9 @@ const BEAT_QUEST_INSCS = Object.freeze([
   Object.freeze({ id: 'full', name: 'フルコンボ', max: 50, fx: 'fullUp', live: true }),
   // ガッツとライフの刻印(社長 r1226-613)。効くのは物語と修行だけ(beatQuestArmBegin)。gstart・gcap は点(戦いの数 0.1 = 10点)、ほかは上限に対する割合
   Object.freeze({ id: 'gstart', name: '初期ガッツ', max: 60, fx: 'gutsStart', live: true }),
-  Object.freeze({ id: 'gcap', name: 'ガッツ上限', max: 60, fx: 'gutsCap', live: true }),
-  Object.freeze({ id: 'ground', name: '毎ラウンドのガッツ', max: 12, fx: 'gutsRound', live: true }),
-  Object.freeze({ id: 'lround', name: '毎ラウンドのライフ', max: 9, fx: 'lifeRound', live: true }),
+  Object.freeze({ id: 'gcap', name: '最大ガッツ', max: 60, fx: 'gutsCap', live: true }),
+  Object.freeze({ id: 'ground', name: '自動ガッツ回復', max: 12, fx: 'gutsRound', live: true }),
+  Object.freeze({ id: 'lround', name: '自動ライフ回復', max: 9, fx: 'lifeRound', live: true }),
 ]);
 const BEAT_QUEST_INSC_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_INSCS.map((x) => [x.id, x])));
 // レア度ごとの刻印の数(少〜多)と、強さの幅(上限に対する割合)

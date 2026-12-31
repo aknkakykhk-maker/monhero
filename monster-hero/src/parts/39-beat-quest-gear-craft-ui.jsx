@@ -26,7 +26,7 @@ const beatQuestGcMoveGo = (fromUid, id, toUid, drop = '') => beatQuestGcGrow('in
 // 作る品の一覧に出す短い名前(押すと、上に正式な名前が大きく出る)
 const BEAT_QUEST_GC_SHORT = Object.freeze({ wood_shield: '盾', leather_vest: '胸当て', traveler_scarf: '外套', cursed_mask: '呪い仮面', heavy_shield: '大盾', stone_pendant: '胸飾り', plain_sword: '腕章', ribbon: 'リボン', plain_charm: '草守り', bell_charm: '鈴守り', feather_charm: '羽守り', flick_wing: '羽ペン', heal_flower: '癒しの野花', wood_bangle: '腕輪',
   acorn_charm: 'どんぐり', combo_gauntlet: '指ぬき', gamble_ring: '賭け指輪', hold_staff: '長押し音叉', drum_stick: '小太鼓', metronome: '拍子計', twin_bell: '二つ鈴', kiki_ribbon: 'ききリボン' });
-const BEAT_QUEST_GC_INSC_SAY = Object.freeze({ atk: '与えるダメージが増える', hp: 'ライフの上限が増える', guard: '防御が増える', hold: '長押しの成績が上がる', flick: 'フリックの成績が上がる', outer: '外側のレーンの成績が上がる', marv: 'MARVELOUS が多いほど、与えるダメージが増える', great: 'GREAT の成績が上がる', full: 'フルコンボの時、与えるダメージが増える' });
+const BEAT_QUEST_GC_INSC_SAY = Object.freeze({ atk: '与ダメージ増加', hp: '最大ライフ増加', guard: '防御増加', hold: '長押しの成績アップ', flick: 'フリックの成績アップ', outer: '外側のレーンの成績アップ', marv: 'MARVELOUS が多いほど与ダメージ増加', great: 'GREAT の成績アップ', full: 'フルコンボ時：与ダメージ増加' });
 const beatQuestGcInscName = (id) => bqgStatCaption((BEAT_QUEST_INSC_BY_ID[id] || {}).name || '');
 const beatQuestGcInscText = (x, it) => `${beatQuestGcInscName(x.id)} +${beatQuestGcInscPct(x, it)}%`;
 // 1品の数字と特別な効き目の字 [数字の行, 効き目の行]
@@ -34,7 +34,7 @@ const beatQuestGcSay = (it, dup) => {
   const fx = beatQuestGcItemFx(it, dup), b = BEAT_QUEST_GEAR_BY_ID[it.base], own = Object.keys(b.fx).filter((k) => k !== 'hateBias');
   const nums = [['攻撃', 'atkFlat'], ['ライフ', 'hpFlat'], ['防御', 'defFlat'], ['素早さ', 'spdFlat']].filter(([, k]) => fx[k]).map(([n, k]) => `${n} ${fx[k] > 0 ? '+' : '−'}${Math.abs(fx[k])}`).join('・');
   const more = fx.healUp ? `鈴と笛の回復 +${Math.round(fx.healUp * 100)}%` : own.length ? [b.gain, b.cost].filter(Boolean).map(bqgStatCaption).map((x) => (x.startsWith('攻撃 +') ? x.replace('攻撃 +', '攻撃 さらに +') : x)).join('・') : ''; // 数字の行の攻撃と、割合の攻撃を分ける
-  return [nums, [more, fx.hateBias > 0 ? '狙われやすい' : fx.hateBias < 0 ? '狙われにくい' : ''].filter(Boolean).join('・')];
+  return [nums, [more, fx.hateBias > 0 ? 'ヘイト増加' : fx.hateBias < 0 ? 'ヘイト減少' : ''].filter(Boolean).join('・')];
 };
 // 語の途中で折れないよう、「・」の区切りごとに1つにまとめる。間で区切り、行の終わりに「・」を残さない(地図の札と同じ)
 const BeatQuestGcWords = ({ text }) => <span className="ws">{text.split('・').map((x, i) => <span key={i} className="w">{x}</span>)}</span>;

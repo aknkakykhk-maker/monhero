@@ -17,112 +17,112 @@ const BEAT_QUEST_ARM_SLOT_AT = Object.freeze([1, 2, 6, 8]);
 // 20種の役割。power 威力(本体の技の威力と同じ物差し)・rank 譜面の難しさ1〜4・guts ガッツ・turns 続くラウンド・ほかは効果の数字(割合)
 //   say … 技の札に出す役割の一言
 const BEAT_QUEST_ARM_ROLES = Object.freeze({
-  sword: Object.freeze({ power: 22, rank: 2, guts: 20, longBuff: 1, say: '味方の強化を1ラウンド延ばす' }),
-  dagger: Object.freeze({ power: 13, rank: 1, guts: 12, perWeak: 0.3, say: '敵の弱体1つにつき +30%' }),
+  sword: Object.freeze({ power: 22, rank: 2, guts: 20, longBuff: 1, say: '味方の強化を1ラウンド延長' }),
+  dagger: Object.freeze({ power: 13, rank: 1, guts: 12, perWeak: 0.3, say: '敵の弱体1つごと：ダメージ +30%' }),
   stick: Object.freeze({ power: 12, rank: 1, guts: 10, teamGuts: 20, say: '味方全員のガッツ +20' }),
   bell: Object.freeze({ power: 8, rank: 1, guts: 18, regen: 0.1, turns: 3, say: '毎ラウンド ライフ10%回復' }),
-  staff: Object.freeze({ power: 19, rank: 2, guts: 34, elWeak: 0.3, turns: 3, say: '有利な属性の攻撃が +30%' }),
-  bow: Object.freeze({ power: 20, rank: 2, guts: 26, pierce: 0.3, calm: 25, say: '敵の防御を30%無視・狙われにくい' }),
-  gauntlet: Object.freeze({ power: 14, rank: 1, guts: 12, cover: 0.6, turns: 2, taunt: 40, say: '仲間のダメージを60%かばう' }),
-  spear: Object.freeze({ power: 20, rank: 2, guts: 26, first: 0.4, say: 'ラウンドの1手目なら +40%' }),
-  flute: Object.freeze({ power: 12, rank: 2, guts: 28, heal: 0.3, revive: 0.4, say: 'ライフ30%回復・倒れた仲間を1体起こす' }),
-  axe: Object.freeze({ power: 24, rank: 3, guts: 46, defDown: 0.2, turns: 2, say: '敵が受けるダメージ +20%' }),
-  fan: Object.freeze({ power: 12, rank: 1, guts: 18, defUp: 0.35, turns: 3, say: '味方全員の受けるダメージ −35%' }),
+  staff: Object.freeze({ power: 19, rank: 2, guts: 34, elWeak: 0.3, turns: 3, say: '有利属性：ダメージ +30%' }),
+  bow: Object.freeze({ power: 20, rank: 2, guts: 26, pierce: 0.3, calm: 25, say: '防御無視 30%・ヘイト減少' }),
+  gauntlet: Object.freeze({ power: 14, rank: 1, guts: 12, cover: 0.6, turns: 2, taunt: 40, say: 'かばう 60%' }),
+  spear: Object.freeze({ power: 20, rank: 2, guts: 26, first: 0.4, say: 'ラウンドの1手目：ダメージ +40%' }),
+  flute: Object.freeze({ power: 12, rank: 2, guts: 28, heal: 0.3, revive: 0.4, say: 'ライフ30%回復・味方1体復活' }),
+  axe: Object.freeze({ power: 24, rank: 3, guts: 46, defDown: 0.2, turns: 2, say: '敵の被ダメージ +20%' }),
+  fan: Object.freeze({ power: 12, rank: 1, guts: 18, defUp: 0.35, turns: 3, say: '味方全員の被ダメージ −35%' }),
   whip: Object.freeze({ power: 16, rank: 2, guts: 18, atkDown: 0.35, turns: 3, say: '敵の攻撃 −35%' }),
-  baton: Object.freeze({ power: 8, rank: 2, guts: 28, atkUp: 0.18, turns: 3, say: '味方全員の与えるダメージ +18%' }),
+  baton: Object.freeze({ power: 8, rank: 2, guts: 28, atkUp: 0.18, turns: 3, say: '味方全員の与ダメージ +18%' }),
   claw: Object.freeze({ power: 25, rank: 2, guts: 24, crit: 30, say: 'クリティカル率 +30' }),
-  hammer: Object.freeze({ power: 22, rank: 2, guts: 24, stagger: 0.6, say: '敵の次の技を −60%' }),
-  katana: Object.freeze({ power: 28, rank: 3, guts: 40, spendBuff: 0.4, say: '自分の強化を使い切る・1つ +40%' }),
-  chakram: Object.freeze({ power: 22, rank: 2, guts: 20, longWeak: 1, say: '敵の弱体を1ラウンド延ばす' }),
-  greatsword: Object.freeze({ power: 30, rank: 3, guts: 42, vsDefDown: 0.5, say: '敵が防御ダウン中なら +50%' }),
-  tome: Object.freeze({ power: 14, rank: 1, guts: 16, wall: 0.7, say: '味方全員が次に受ける攻撃を −70%' }),
-  scythe: Object.freeze({ power: 27, rank: 3, guts: 34, spendWeak: 0.5, drain: 0.25, say: '敵の弱体を使い切る・1つ +50%' }),
+  hammer: Object.freeze({ power: 22, rank: 2, guts: 24, stagger: 0.6, say: '敵の次の攻撃 −60%' }),
+  katana: Object.freeze({ power: 28, rank: 3, guts: 40, spendBuff: 0.4, say: '強化1つ消費ごと：ダメージ +40%' }),
+  chakram: Object.freeze({ power: 22, rank: 2, guts: 20, longWeak: 1, say: '敵の弱体を1ラウンド延長' }),
+  greatsword: Object.freeze({ power: 30, rank: 3, guts: 42, vsDefDown: 0.5, say: '敵が防御ダウン中：ダメージ +50%' }),
+  tome: Object.freeze({ power: 14, rank: 1, guts: 16, wall: 0.7, say: '味方全員の次の被ダメージ −70%' }),
+  scythe: Object.freeze({ power: 27, rank: 3, guts: 34, spendWeak: 0.5, drain: 0.25, say: '弱体1つ消費ごと：ダメージ +50%' }),
 });
 // 1体ごとの違い(社長 r1226-269・272 の表のまま)。武器の役割は上の表のまま残し、ここに書いた数だけ替える。無い子・無い武器は上の表どおり
 //   2つ目は、会心・ひるみ・攻撃低下のどれかを持つ。
 const BEAT_QUEST_ARM_SP = Object.freeze({
   Tiger: Object.freeze({
-    spear: Object.freeze({ power: 19, first: 0.5, say: 'ラウンドの1手目なら +50%' }),
+    spear: Object.freeze({ power: 19, first: 0.5, say: 'ラウンドの1手目：ダメージ +50%' }),
     bell: Object.freeze({ regen: 0.15, turns: 2, say: '毎ラウンド ライフ15%回復' }),
-    axe: Object.freeze({ power: 26, defDown: 0.15, say: '敵が受けるダメージ +15%' }),
-    greatsword: Object.freeze({ power: 31, vsDefDown: 0.45, say: '敵が防御ダウン中なら +45%' }),
-    fan: Object.freeze({ defUp: 0.5, turns: 2, say: '味方全員の受けるダメージ −50%' }),
-    gauntlet: Object.freeze({ power: 16, cover: 0.5, say: '仲間のダメージを50%かばう' }),
-    katana: Object.freeze({ power: 29, spendBuff: 0.35, say: '自分の強化を使い切る・1つ +35%' }),
-    flute: Object.freeze({ heal: 0.25, revive: 0.6, say: 'ライフ25%回復・倒れた仲間を1体起こす' }),
-    hammer: Object.freeze({ power: 23, stagger: 0.55, say: '敵の次の技を −55%' }),
+    axe: Object.freeze({ power: 26, defDown: 0.15, say: '敵の被ダメージ +15%' }),
+    greatsword: Object.freeze({ power: 31, vsDefDown: 0.45, say: '敵が防御ダウン中：ダメージ +45%' }),
+    fan: Object.freeze({ defUp: 0.5, turns: 2, say: '味方全員の被ダメージ −50%' }),
+    gauntlet: Object.freeze({ power: 16, cover: 0.5, say: 'かばう 50%' }),
+    katana: Object.freeze({ power: 29, spendBuff: 0.35, say: '強化1つ消費ごと：ダメージ +35%' }),
+    flute: Object.freeze({ heal: 0.25, revive: 0.6, say: 'ライフ25%回復・味方1体復活' }),
+    hammer: Object.freeze({ power: 23, stagger: 0.55, say: '敵の次の攻撃 −55%' }),
     whip: Object.freeze({ atkDown: 0.45, turns: 2, say: '敵の攻撃 −45%' }),
-    scythe: Object.freeze({ power: 28, spendWeak: 0.45, say: '敵の弱体を使い切る・1つ +45%' }),
+    scythe: Object.freeze({ power: 28, spendWeak: 0.45, say: '弱体1つ消費ごと：ダメージ +45%' }),
   }),
   Mocchi: Object.freeze({
-    spear: Object.freeze({ power: 21, first: 0.35, say: 'ラウンドの1手目なら +35%' }),
+    spear: Object.freeze({ power: 21, first: 0.35, say: 'ラウンドの1手目：ダメージ +35%' }),
     bell: Object.freeze({ regen: 0.08, turns: 4, say: '毎ラウンド ライフ8%回復' }),
-    axe: Object.freeze({ power: 23, defDown: 0.15, turns: 3, say: '敵が受けるダメージ +15%' }),
-    greatsword: Object.freeze({ power: 29, vsDefDown: 0.55, say: '敵が防御ダウン中なら +55%' }),
-    fan: Object.freeze({ defUp: 0.27, turns: 4, say: '味方全員の受けるダメージ −27%' }),
-    gauntlet: Object.freeze({ cover: 0.6, turns: 3, say: '仲間のダメージを60%かばう' }), // 敵へのダメージは無し(BEAT_QUEST_ARM_HELP_SP)。無くした分、45% → 60%
-    katana: Object.freeze({ power: 27, spendBuff: 0.45, say: '自分の強化を使い切る・1つ +45%' }),
-    flute: Object.freeze({ heal: 0.35, revive: 0.3, say: 'ライフ35%回復・倒れた仲間を1体起こす' }),
-    hammer: Object.freeze({ power: 21, stagger: 0.65, say: '敵の次の技を −65%' }),
+    axe: Object.freeze({ power: 23, defDown: 0.15, turns: 3, say: '敵の被ダメージ +15%' }),
+    greatsword: Object.freeze({ power: 29, vsDefDown: 0.55, say: '敵が防御ダウン中：ダメージ +55%' }),
+    fan: Object.freeze({ defUp: 0.27, turns: 4, say: '味方全員の被ダメージ −27%' }),
+    gauntlet: Object.freeze({ cover: 0.6, turns: 3, say: 'かばう 60%' }), // 敵へのダメージは無し(BEAT_QUEST_ARM_HELP_SP)。無くした分、45% → 60%
+    katana: Object.freeze({ power: 27, spendBuff: 0.45, say: '強化1つ消費ごと：ダメージ +45%' }),
+    flute: Object.freeze({ heal: 0.35, revive: 0.3, say: 'ライフ35%回復・味方1体復活' }),
+    hammer: Object.freeze({ power: 21, stagger: 0.65, say: '敵の次の攻撃 −65%' }),
     whip: Object.freeze({ atkDown: 0.27, turns: 4, say: '敵の攻撃 −27%' }),
     scythe: Object.freeze({ power: 26, drain: 0.3 }),
   }),
   Suezo: Object.freeze({
-    spear: Object.freeze({ power: 19, first: 0.45, say: 'ラウンドの1手目なら +45%' }),
+    spear: Object.freeze({ power: 19, first: 0.45, say: 'ラウンドの1手目：ダメージ +45%' }),
     bell: Object.freeze({ regen: 0.09, teamGuts: 5, say: '毎ラウンド ライフ9%・ガッツ +5' }),
-    axe: Object.freeze({ power: 22, defDown: 0.22, say: '敵が受けるダメージ +22%' }),
-    greatsword: Object.freeze({ power: 29, vsDefDown: 0.55, say: '敵が防御ダウン中なら +55%' }),
+    axe: Object.freeze({ power: 22, defDown: 0.22, say: '敵の被ダメージ +22%' }),
+    greatsword: Object.freeze({ power: 29, vsDefDown: 0.55, say: '敵が防御ダウン中：ダメージ +55%' }),
     fan: Object.freeze({ defUp: 0.3, teamGuts: 5, say: '全員の被ダメージ −30%・ガッツ +5' }),
-    gauntlet: Object.freeze({ cover: 0.7, taunt: 50, say: '仲間のダメージを70%かばう' }), // 同じく 60% → 70%
-    katana: Object.freeze({ power: 27, spendBuff: 0.45, say: '自分の強化を使い切る・1つ +45%' }),
+    gauntlet: Object.freeze({ cover: 0.7, taunt: 50, say: 'かばう 70%' }), // 同じく 60% → 70%
+    katana: Object.freeze({ power: 27, spendBuff: 0.45, say: '強化1つ消費ごと：ダメージ +45%' }),
     flute: Object.freeze({ heal: 0.25, teamGuts: 10, say: 'ライフ25%・ガッツ +10・復活' }),
-    hammer: Object.freeze({ power: 21, stagger: 0.65, say: '敵の次の技を −65%' }),
+    hammer: Object.freeze({ power: 21, stagger: 0.65, say: '敵の次の攻撃 −65%' }),
     scythe: Object.freeze({ power: 25, drain: 0.35 }),
   }),
 });
 // 武器の技の系統(社長 r1226-304「もっと増やしたほうがいいね」): 同じ種類の武器でも、品に付いた系統(w.line)で技が変わる。1つめ(line が無い)は上の表のまま。ここは2つめ・3つめ
 //   働きは武器の種類で同じ(BEAT_QUEST_ARM_LINE_KIND)。数字は子で違う。体験版3体の技ランクと数値は下の専用表を使う。help … 味方だけを助ける技(敵へは当てない)
 //   表に無い子・知らない番号は、1つめの技になる(品の番号は消さない)。数字は、1つめと並べて測ってそろえた(カゲンくん2・12/27)
-const BEAT_QUEST_ARM_LINE_KIND = Object.freeze({ sword: '強化を延ばす|かばう|クリティカル', spear: '1手目に強い|防御を無視|攻撃を下げる', chakram: '弱体を延ばす|弱体に強い|狙われにくい', hammer: 'ひるませる|防御を下げる', axe: '防御を下げる|クリティカル', greatsword: '防御ダウンに強い|ひるませる', katana: '強化を使い切る|クリティカル', scythe: '弱体を使い切る|吸収', claw: 'クリティカル|弱体に強い', staff: '属性の弱み|防御を下げる', whip: '攻撃を下げる|ひるませる', dagger: '弱体に強い|クリティカル', stick: 'ガッツ|与えるダメージ', bell: '毎ラウンド回復|すぐ回復', gauntlet: 'かばう|全員を守る', flute: '回復と復活|回復とガッツ', fan: '全員を守る|ひるませる', baton: '与えるダメージ|ガッツと攻め', tome: '次の攻撃を防ぐ|防いで回復' });
+const BEAT_QUEST_ARM_LINE_KIND = Object.freeze({ sword: '強化を延ばす|かばう|クリティカル', spear: '1手目に強い|防御を無視|攻撃を下げる', chakram: '弱体を延ばす|弱体に強い|ヘイト減少', hammer: 'ひるませる|防御を下げる', axe: '防御を下げる|クリティカル', greatsword: '防御ダウンに強い|ひるませる', katana: '強化を使い切る|クリティカル', scythe: '弱体を使い切る|吸収', claw: 'クリティカル|弱体に強い', staff: '属性の弱み|防御を下げる', whip: '攻撃を下げる|ひるませる', dagger: '弱体に強い|クリティカル', stick: 'ガッツ|与ダメージ', bell: '毎ラウンド回復|すぐ回復', gauntlet: 'かばう|全員を守る', flute: '回復と復活|回復とガッツ', fan: '全員を守る|ひるませる', baton: '与ダメージ|ガッツと攻め', tome: '次の攻撃を防ぐ|防いで回復' });
 const BEAT_QUEST_ARM_LINES = Object.freeze({
   Mocchi: Object.freeze({
-    greatsword: Object.freeze([Object.freeze({ power: 29, guts: 42, stagger: 0.55, say: '敵の次の技を −55%' })]),
+    greatsword: Object.freeze([Object.freeze({ power: 29, guts: 42, stagger: 0.55, say: '敵の次の攻撃 −55%' })]),
     axe: Object.freeze([Object.freeze({ power: 25, guts: 34, crit: 20, say: 'クリティカル率 +20' })]),
-    sword: Object.freeze([Object.freeze({ power: 19, guts: 20, cover: 0.35, turns: 3, say: '仲間のダメージを35%かばう' }), Object.freeze({ power: 22, guts: 22, crit: 15, say: 'クリティカル率 +15' })]),
-    spear: Object.freeze([Object.freeze({ power: 19, guts: 26, pierce: 0.25, say: '敵の防御を25%無視' }), Object.freeze({ power: 16, guts: 24, atkDown: 0.12, turns: 3, say: '敵の攻撃 −12%' })]),
-    hammer: Object.freeze([Object.freeze({ power: 20, guts: 24, defDown: 0.08, turns: 3, say: '敵が受けるダメージ +8%' })]),
-    chakram: Object.freeze([Object.freeze({ power: 19, guts: 20, perWeak: 0.15, say: '敵の弱体1つにつき +15%' }), Object.freeze({ power: 21, guts: 20, calm: 25, say: '敵に狙われにくくなる' })]),
+    sword: Object.freeze([Object.freeze({ power: 19, guts: 20, cover: 0.35, turns: 3, say: 'かばう 35%' }), Object.freeze({ power: 22, guts: 22, crit: 15, say: 'クリティカル率 +15' })]),
+    spear: Object.freeze([Object.freeze({ power: 19, guts: 26, pierce: 0.25, say: '防御無視 25%' }), Object.freeze({ power: 16, guts: 24, atkDown: 0.12, turns: 3, say: '敵の攻撃 −12%' })]),
+    hammer: Object.freeze([Object.freeze({ power: 20, guts: 24, defDown: 0.08, turns: 3, say: '敵の被ダメージ +8%' })]),
+    chakram: Object.freeze([Object.freeze({ power: 19, guts: 20, perWeak: 0.15, say: '敵の弱体1つごと：ダメージ +15%' }), Object.freeze({ power: 21, guts: 20, calm: 25, say: 'ヘイト −25' })]),
     flute: Object.freeze([Object.freeze({ power: 8, guts: 26, help: 1, regen: 0.05, teamGuts: 10, turns: 4, say: '毎ラウンド ライフ5%回復・ガッツ +10' })]),
-    stick: Object.freeze([Object.freeze({ power: 11, guts: 14, atkUp: 0.07, turns: 3, say: '味方全員の与えるダメージ +7%' })]),
+    stick: Object.freeze([Object.freeze({ power: 11, guts: 14, atkUp: 0.07, turns: 3, say: '味方全員の与ダメージ +7%' })]),
     bell: Object.freeze([Object.freeze({ power: 8, guts: 20, help: 1, heal: 0.14, say: 'ライフ14%回復' })]),
-    gauntlet: Object.freeze([Object.freeze({ power: 8, guts: 14, help: 1, defUp: 0.22, turns: 3, say: '味方全員の受けるダメージ −22%' })]),
+    gauntlet: Object.freeze([Object.freeze({ power: 8, guts: 14, help: 1, defUp: 0.22, turns: 3, say: '味方全員の被ダメージ −22%' })]),
   }),
   Tiger: Object.freeze({
-    greatsword: Object.freeze([Object.freeze({ power: 31, guts: 42, stagger: 0.45, say: '敵の次の技を −45%' })]),
+    greatsword: Object.freeze([Object.freeze({ power: 31, guts: 42, stagger: 0.45, say: '敵の次の攻撃 −45%' })]),
     axe: Object.freeze([Object.freeze({ power: 27, guts: 36, crit: 20, say: 'クリティカル率 +20' })]),
     katana: Object.freeze([Object.freeze({ power: 30, guts: 40, crit: 20, say: 'クリティカル率 +20' })]),
-    scythe: Object.freeze([Object.freeze({ power: 27, guts: 36, drain: 0.4, say: '与えたダメージの40%を回復' })]),
-    claw: Object.freeze([Object.freeze({ power: 24, guts: 24, perWeak: 0.18, say: '敵の弱体1つにつき +18%' })]),
-    sword: Object.freeze([Object.freeze({ power: 20, guts: 20, cover: 0.35, turns: 1, say: '仲間のダメージを35%かばう' }), Object.freeze({ power: 23, guts: 22, crit: 15, say: 'クリティカル率 +15' })]),
-    spear: Object.freeze([Object.freeze({ power: 22, guts: 24, pierce: 0.3, say: '敵の防御を30%無視' }), Object.freeze({ power: 19, guts: 22, atkDown: 0.3, turns: 2, say: '敵の攻撃 −30%' })]),
-    chakram: Object.freeze([Object.freeze({ power: 21, guts: 20, perWeak: 0.15, say: '敵の弱体1つにつき +15%' }), Object.freeze({ power: 22, guts: 20, calm: 25, say: '敵に狙われにくくなる' })]),
+    scythe: Object.freeze([Object.freeze({ power: 27, guts: 36, drain: 0.4, say: 'ライフ吸収 40%' })]),
+    claw: Object.freeze([Object.freeze({ power: 24, guts: 24, perWeak: 0.18, say: '敵の弱体1つごと：ダメージ +18%' })]),
+    sword: Object.freeze([Object.freeze({ power: 20, guts: 20, cover: 0.35, turns: 1, say: 'かばう 35%' }), Object.freeze({ power: 23, guts: 22, crit: 15, say: 'クリティカル率 +15' })]),
+    spear: Object.freeze([Object.freeze({ power: 22, guts: 24, pierce: 0.3, say: '防御無視 30%' }), Object.freeze({ power: 19, guts: 22, atkDown: 0.3, turns: 2, say: '敵の攻撃 −30%' })]),
+    chakram: Object.freeze([Object.freeze({ power: 21, guts: 20, perWeak: 0.15, say: '敵の弱体1つごと：ダメージ +15%' }), Object.freeze({ power: 22, guts: 20, calm: 25, say: 'ヘイト −25' })]),
     dagger: Object.freeze([Object.freeze({ power: 15, guts: 13, crit: 20, say: 'クリティカル率 +20' })]),
-    gauntlet: Object.freeze([Object.freeze({ power: 8, guts: 14, help: 1, defUp: 0.35, turns: 2, say: '味方全員の受けるダメージ −35%' })]),
+    gauntlet: Object.freeze([Object.freeze({ power: 8, guts: 14, help: 1, defUp: 0.35, turns: 2, say: '味方全員の被ダメージ −35%' })]),
     bell: Object.freeze([Object.freeze({ power: 8, guts: 20, help: 1, heal: 0.18, say: 'ライフ18%回復' })]),
   }),
   Suezo: Object.freeze({
-    staff: Object.freeze([Object.freeze({ power: 17, guts: 32, defDown: 0.12, turns: 2, say: '敵が受けるダメージ +12%' })]),
-    sword: Object.freeze([Object.freeze({ power: 18, guts: 20, cover: 0.3, turns: 2, say: '仲間のダメージを30%かばう' }), Object.freeze({ power: 22, guts: 22, crit: 15, say: 'クリティカル率 +15' })]),
-    hammer: Object.freeze([Object.freeze({ power: 20, guts: 24, defDown: 0.1, turns: 2, say: '敵が受けるダメージ +10%' })]),
-    chakram: Object.freeze([Object.freeze({ power: 19, guts: 20, perWeak: 0.15, say: '敵の弱体1つにつき +15%' }), Object.freeze({ power: 20, guts: 20, calm: 25, say: '敵に狙われにくくなる' })]),
-    spear: Object.freeze([Object.freeze({ power: 19, guts: 26, pierce: 0.25, say: '敵の防御を25%無視' }), Object.freeze({ power: 16, guts: 24, atkDown: 0.15, turns: 2, say: '敵の攻撃 −15%' })]),
-    whip: Object.freeze([Object.freeze({ power: 16, guts: 18, stagger: 0.5, say: '敵の次の技を −50%' })]),
+    staff: Object.freeze([Object.freeze({ power: 17, guts: 32, defDown: 0.12, turns: 2, say: '敵の被ダメージ +12%' })]),
+    sword: Object.freeze([Object.freeze({ power: 18, guts: 20, cover: 0.3, turns: 2, say: 'かばう 30%' }), Object.freeze({ power: 22, guts: 22, crit: 15, say: 'クリティカル率 +15' })]),
+    hammer: Object.freeze([Object.freeze({ power: 20, guts: 24, defDown: 0.1, turns: 2, say: '敵の被ダメージ +10%' })]),
+    chakram: Object.freeze([Object.freeze({ power: 19, guts: 20, perWeak: 0.15, say: '敵の弱体1つごと：ダメージ +15%' }), Object.freeze({ power: 20, guts: 20, calm: 25, say: 'ヘイト −25' })]),
+    spear: Object.freeze([Object.freeze({ power: 19, guts: 26, pierce: 0.25, say: '防御無視 25%' }), Object.freeze({ power: 16, guts: 24, atkDown: 0.15, turns: 2, say: '敵の攻撃 −15%' })]),
+    whip: Object.freeze([Object.freeze({ power: 16, guts: 18, stagger: 0.5, say: '敵の次の攻撃 −50%' })]),
     baton: Object.freeze([Object.freeze({ power: 8, guts: 22, atkUp: 0.12, teamGuts: 14, turns: 3, say: '全員の攻撃 +12%・ガッツ +14' })]),
     flute: Object.freeze([Object.freeze({ power: 8, guts: 24, help: 1, regen: 0.09, teamGuts: 14, turns: 3, say: '毎ラウンド ライフ9%回復・ガッツ +14' })]),
     dagger: Object.freeze([Object.freeze({ power: 13, guts: 13, crit: 20, say: 'クリティカル率 +20' })]),
     tome: Object.freeze([Object.freeze({ power: 8, guts: 16, help: 1, wall: 0.55, heal: 0.12, say: '次の被弾 −55%・ライフ12%回復' })]),
     bell: Object.freeze([Object.freeze({ power: 8, guts: 20, help: 1, heal: 0.14, teamGuts: 4, say: 'ライフ14%回復・ガッツ +4' })]),
-    fan: Object.freeze([Object.freeze({ power: 12, guts: 14, stagger: 0.45, say: '敵の次の技を −45%' })]),
+    fan: Object.freeze([Object.freeze({ power: 12, guts: 14, stagger: 0.45, say: '敵の次の攻撃 −45%' })]),
   }),
 });
 const beatQuestArmLineOf = (w, sp) => { const n = Number(w && w.line) || 1, L = n > 1 && Object.hasOwn(BEAT_QUEST_ARM_LINES, String(sp)) ? BEAT_QUEST_ARM_LINES[sp] : null; return L && Object.hasOwn(L, w.form) && L[w.form][n - 2] ? n : 1; };
@@ -139,7 +139,7 @@ const BEAT_QUEST_ARM_PLAIN_SAY = '効果なし';
 const BEAT_QUEST_ARM_OWN = Object.freeze({
   Mocchi: Object.freeze({
     'sk-0402': Object.freeze({ power: 10, guts: 13, say: BEAT_QUEST_ARM_PLAIN_SAY }), // もんた
-    'sk-0401': Object.freeze({ power: 14, guts: 18, stagger: 0.25, say: '敵の次の技を −25%' }), // もちき
+    'sk-0401': Object.freeze({ power: 14, guts: 18, stagger: 0.25, say: '敵の次の攻撃 −25%' }), // もちき
   }),
   Tiger: Object.freeze({
     'sk-0386': Object.freeze({ power: 12, guts: 10, say: BEAT_QUEST_ARM_PLAIN_SAY }), // かみつき
@@ -315,28 +315,28 @@ const BEAT_QUEST_ARM_TRIAL = Object.freeze({
   },
 });
 const BEAT_QUEST_ARM_EFFECT_LABEL = Object.freeze({
-  longBuff: n => `味方の強化を${n}ラウンド延ばす`,
-  longWeak: n => `敵の弱体を${n}ラウンド延ばす`,
+  longBuff: n => `味方の強化を${n}ラウンド延長`,
+  longWeak: n => `敵の弱体を${n}ラウンド延長`,
   perWeak: n => `敵の弱体1つごとに +${n}%`,
   teamGuts: n => `味方全員のガッツ +${n}`,
   regen: n => `毎ラウンド ライフ${n}%回復`,
   heal: n => `味方全員のライフ${n}%回復`,
-  revive: n => `倒れた味方1体をライフ${n}%で復活`,
-  elWeak: n => `有利属性なら +${n}%`,
-  pierce: n => `敵の防御を${n}%無視`,
-  cover: n => `仲間のダメージを${n}%かばう`,
-  first: n => `ラウンドの1手目なら +${n}%`,
-  defDown: n => `敵が受けるダメージ +${n}%`,
-  defUp: n => `味方全員の受けるダメージ −${n}%`,
+  revive: n => `味方1体復活・ライフ${n}%で復活`,
+  elWeak: n => `有利属性：ダメージ +${n}%`,
+  pierce: n => `防御無視 ${n}%`,
+  cover: n => `かばう ${n}%`,
+  first: n => `ラウンドの1手目：ダメージ +${n}%`,
+  defDown: n => `敵の被ダメージ +${n}%`,
+  defUp: n => `味方全員の被ダメージ −${n}%`,
   atkDown: n => `敵の攻撃 −${n}%`,
   atkUp: n => `味方全員のダメージ +${n}%`,
   crit: n => `クリティカル率 +${n}`,
-  stagger: n => `敵の次の技を −${n}%`,
-  spendBuff: n => `自分の強化を使い切る・1つ +${n}%`,
-  spendWeak: n => `敵の弱体を使い切る・1つ +${n}%`,
-  drain: n => `与えたダメージの${n}%回復`,
-  vsDefDown: n => `敵が防御ダウン中なら +${n}%`,
-  wall: n => `味方全員が次に受けるダメージ −${n}%`,
+  stagger: n => `敵の次の攻撃 −${n}%`,
+  spendBuff: n => `強化1つ消費ごと：ダメージ +${n}%`,
+  spendWeak: n => `弱体1つ消費ごと：ダメージ +${n}%`,
+  drain: n => `ライフ吸収 ${n}%`,
+  vsDefDown: n => `敵が防御ダウン中：ダメージ +${n}%`,
+  wall: n => `味方全員の次の被ダメージ −${n}%`,
   calm: n => `ヘイト −${n}`,
 });
 const beatQuestArmTrial = (sp) => Object.hasOwn(BEAT_QUEST_ARM_TRIAL, sp);
@@ -480,11 +480,11 @@ const beatQuestArmApplyLog = (st, i, t, p, dmg = 0) => {
   return { fx, heal: up.reduce((n, v) => n + v, 0), rise: st.members.findIndex((m, k) => !(h0[k] > 0) && m.hp > 0) };
 };
 // ── 画面の説明 ── 名前は1か所(記録・効果の窓が読む)。数字は下の beatQuestArmRows が、戦いと同じ計算から出す
-const BEAT_QUEST_ARM_FX_NAMES = Object.freeze({ teamGuts: 'ガッツ回復', heal: 'ライフ回復', regen: '毎ラウンド回復', revive: '復活', atkUp: '与えるダメージ増加', defUp: '受けるダメージ減少', defDown: '防御ダウン', atkDown: '攻撃ダウン', elWeak: '属性の弱み', stagger: 'ひるみ', wall: '守り', cover: 'かばう', longBuff: '強化を延長', longWeak: '弱体を延長', spendBuff: '強化を消費', spendWeak: '弱体を消費', drain: '吸収' });
+const BEAT_QUEST_ARM_FX_NAMES = Object.freeze({ teamGuts: 'ガッツ回復', heal: 'ライフ回復', regen: '毎ラウンド回復', revive: '復活', atkUp: '与ダメージ増加', defUp: '被ダメージ減少', defDown: '防御ダウン', atkDown: '攻撃ダウン', elWeak: '属性の弱み', stagger: 'ひるみ', wall: '守り', cover: 'かばう', longBuff: '強化を延長', longWeak: '弱体を延長', spendBuff: '強化を消費', spendWeak: '弱体を消費', drain: '吸収' });
 const BEAT_QUEST_ARM_FX_SAY = Object.freeze({ // [何が, だれに(空なら書かない), 数の前の印, 点で書くか]
   teamGuts: ['ガッツ', '味方全員', '+', true], heal: ['ライフ回復', '味方全員', ''], regen: ['毎ラウンドのライフ回復', '味方全員', ''], revive: ['復活（復活時のライフ）', '戦闘不能の味方1体', ''],
-  atkUp: ['与えるダメージ', '味方全員', '+'], defUp: ['受けるダメージ', '味方全員', '−'], defDown: ['敵の受けるダメージ', '', '+'], atkDown: ['敵の攻撃', '', '−'], elWeak: ['有利な属性のダメージ', '味方全員', '+'],
-  stagger: ['敵の次の攻撃', '', '−'], wall: ['次に受ける攻撃', '味方全員', '−'], cover: ['かばう（ほかの味方のダメージを代わりに受ける）', '', ''],
+  atkUp: ['与ダメージ', '味方全員', '+'], defUp: ['被ダメージ', '味方全員', '−'], defDown: ['敵の被ダメージ', '', '+'], atkDown: ['敵の攻撃', '', '−'], elWeak: ['有利属性ダメージ', '味方全員', '+'],
+  stagger: ['敵の次の攻撃', '', '−'], wall: ['次の被ダメージ', '味方全員', '−'], cover: ['かばう（被ダメージ肩代わり）', '', ''],
 });
 // 助ける相手。かばう技は、自分には効かない
 const beatQuestHelpWho = (t) => { const R = t && beatQuestTechRole(t); return R && R.cover ? 'ほかの味方' : '味方全員'; };
@@ -504,7 +504,7 @@ const beatQuestArmRows = (st, m, t) => {
   add('longBuff', `味方全員の強化を${R.longBuff}ラウンド延長`); add('longWeak', `敵の弱体を${R.longWeak}ラウンド延長`);
   add('perWeak', `この技のダメージ：敵の弱体1つごとに +${pc(R.perWeak)}`); add('spendBuff', `この技のダメージ：自分の強化1つごとに +${pc(R.spendBuff)}（強化は消費）`); add('spendWeak', `この技のダメージ：敵の弱体1つごとに +${pc(R.spendWeak)}（弱体は消費）`);
   add('first', `この技のダメージ：ラウンドの1手目は +${pc(R.first)}`); add('vsDefDown', `この技のダメージ：敵が防御ダウン中は +${pc(R.vsDefDown)}`);
-  add('crit', `クリティカル率：+${R.crit}`); add('pierce', `敵の防御を無視：${pc(R.pierce)}`); add('drain', `ライフ吸収：与えたダメージの${pc(R.drain * healUp)}（最大ライフの${pc(BEAT_QUEST_ARM_RULE.drainMax)}まで）`);
+  add('crit', `クリティカル率：+${R.crit}`); add('pierce', `敵の防御を無視：${pc(R.pierce)}`); add('drain', `ライフ吸収：与ダメージの${pc(R.drain * healUp)}（最大ライフの${pc(BEAT_QUEST_ARM_RULE.drainMax)}まで）`);
   if (R.cover) out.push({ id: 'coverBack', text: `かばったダメージの${pc(BEAT_QUEST_ARM_RULE.coverBack)}を敵へ返す` });
   add('taunt', `ヘイト：+${R.taunt}`); add('calm', `ヘイト：−${R.calm}`);
   return out;
@@ -539,7 +539,7 @@ const beatQuestArmCarry = (m) => { const l = m && m.hp > 0 ? BEAT_QUEST_ARM_BUFF
 const BEAT_QUEST_QUIRKS = Object.freeze({
   munch: Object.freeze({ name: 'もぐもぐ', up: 1.3, text: '奇数ラウンドは食べていて動かない。食べた次は攻撃が強い' }),
   swell: Object.freeze({ name: 'ふくらむ', up: 0.6, text: '体力が減るほど攻撃が上がる' }),
-  shell: Object.freeze({ name: '固い守り', taken: 0.75, text: '受けるダメージが減る。防御ダウンの間だけ崩れる' }),
+  shell: Object.freeze({ name: '固い守り', taken: 0.75, text: '被ダメージ減少。防御ダウン中だけ無効' }),
   twice: Object.freeze({ name: '追い風', at: 0.5, text: '体力が半分を切ると、1ラウンドに2回動く' }),
   aimWeak: Object.freeze({ name: 'にらむ', up: 1.6, text: '1番弱った相手を狙い、強く攻撃する' }),
   steal: Object.freeze({ name: '盗む', every: 2, heal: 0.1, text: '2回に1回、味方の強化を1種類取って元気になる' }),
@@ -599,7 +599,7 @@ const beatQuestQuirkAfter = (st, floor = 0, vs = [], say = '') => {
     if (id) { st.members.forEach((m) => { if (m.ab) delete m.ab[id]; }); f.hp = Math.min(f.hpMax, f.hp + Math.round(f.hpMax * Q.steal.heal)); out.push('steal'); }
   }
   if (beatQuestQuirkHas(st, 'echo') && f.top) { const m = st.members[f.top.i]; if (m && m.hp > 0) { const v = Math.round(m.hpMax * Math.min(Q.echo.max, Q.echo.back * f.top.d / f.hpMax)); m.hp = Math.max(floor, m.hp - v); vs[f.top.i] = (vs[f.top.i] || 0) + v; out.push('echo'); } f.top = null; }
-  if (say === 'brace') { f.xd = f.xd || {}; const x = f.xd.taken; if (!(x && x.t > 0 && x.v > Q.brace.open)) f.xd.taken = { v: Q.brace.open, t: 2, by: 'brace' }; } // 体勢が崩れる: 次のラウンドの終わりまで、受けるダメージが増える
+  if (say === 'brace') { f.xd = f.xd || {}; const x = f.xd.taken; if (!(x && x.t > 0 && x.v > Q.brace.open)) f.xd.taken = { v: Q.brace.open, t: 2, by: 'brace' }; } // 体勢が崩れる: 次のラウンドの終わりまで、被ダメージが増える
   f.acts = (Number(f.acts) || 0) + 1; f.actAt = st.round;
   return out;
 };

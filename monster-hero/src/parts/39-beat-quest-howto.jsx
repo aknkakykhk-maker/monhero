@@ -9,7 +9,7 @@ const BEAT_QUEST_HOWTO = Object.freeze([
     { id: 'slide', name: 'なぞる', pic: 'note', t: () => '指を付けたまま、|帯のとおりに|動かして|ください' },
     { id: 'flick', name: 'はじく', pic: 'note', t: () => '叩いた指を、|そのまま矢印の向きへ|はらって|ください' },
     { id: 'sky', name: '上の線', pic: 'note', t: () => '線が2本の時、|赤い音符は|上の線で|叩いてください' },
-    { id: 'judge', name: '判定と成績', pic: 'judge', t: () => 'ぴったり叩くと|MARVELOUS です。|多いほど|成績が上がります。||成績が高いほど、|ダメージが|大きくなり、|受けるダメージが|減ります' },
+    { id: 'judge', name: '判定と成績', pic: 'judge', t: () => 'ぴったり叩くと|MARVELOUS です。|多いほど|成績が上がります。||成績が高いほど、|ダメージが|大きくなり、|被ダメージが|減ります' },
   ]],
   ['戦い', [
     { id: 'order', name: '行動の順番', pic: 'order', t: () => 'すばやさの|高い順に|動きます。||画面の右上の顔が、|次に動く順番です' },
@@ -18,7 +18,7 @@ const BEAT_QUEST_HOWTO = Object.freeze([
     { id: 'crit', name: 'クリティカル', pic: 'crit', t: () => `MARVELOUS が|${BEAT_QUEST_CRIT.from}%以上で|出る事があり、|${BEAT_QUEST_CRIT.sure}%以上なら|必ず出ます。||全部 MARVELOUS なら、|スーパークリティカルです` },
     { id: 'guts', name: 'ガッツ', pic: 'guts', t: () => `技を出すと|減ります。|1ラウンドごとに|上限の${BEAT_QUEST_GUTS_REGEN}%戻ります。||「ガッツをためる」と、|さらに${BEAT_QUEST_GUTS_REST}|戻ります` },
     { id: 'el', name: '属性', pic: 'el', t: () => `得意な相手には|${BEAT_QUEST_EL_MUL.good}倍、||苦手な相手には|${BEAT_QUEST_EL_MUL.bad}倍の|ダメージに|なります` },
-    { id: 'weekly', name: '週替わり', pic: 'party', t: () => '今週の相手は|全員同じです。||与えたダメージで|順位が付きます' },
+    { id: 'weekly', name: '週替わり', pic: 'party', t: () => '今週の相手は|全員同じです。||与ダメージで|順位が付きます' },
   ]],
   ['技', [
     { id: 'ex', name: 'EX と合体技', pic: 'ex', t: () => 'ゲージが満タンで、|大技を撃てます。|撃った番も、|技を使えます。||2体か3体で|一緒に撃つと、|合体技になる|組み合わせが|あります' },

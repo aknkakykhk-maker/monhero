@@ -806,7 +806,7 @@ const BQG_BOX = <img className="fbox" src="images/ui/beat-quest-lab/fuse-box.web
 // 数字で比べられる効き目(攻撃・体力・防御)。割合を % の整数で返す
 // 表示の言葉だけを統一。技・装備の固有名や保存済みの刻印IDは変更しない。
 const bqgStatCaption = (text) => typeof text === 'string' ? text.replace(/体力/g, 'ライフ') : text;
-const BQG_NUM_FX = Object.freeze([['atk', '攻撃'], ['hp', 'ライフ'], ['guardUp', '防御'], ['holdUp', '長押し'], ['flickUp', 'フリック'], ['outerUp', '外側レーン'], ['marvUp', 'MARVELOUS'], ['fullUp', 'フルコンボ'], ['greatUp', 'GREAT 救い']]);
+const BQG_NUM_FX = Object.freeze([['atk', '攻撃'], ['hp', 'ライフ'], ['guardUp', '防御'], ['holdUp', '長押し'], ['flickUp', 'フリック'], ['outerUp', '外側レーン'], ['marvUp', 'MARVELOUS'], ['fullUp', 'フルコンボ'], ['greatUp', 'GREAT 救い'], ['gutsStart', '初期ガッツ'], ['gutsCap', '最大ガッツ'], ['gutsRound', '自動ガッツ回復'], ['lifeRound', '自動ライフ回復']]);
 // 固定ステータスは割合の効果とは別に表示する(最大ライフは戦いの数)。
 const BQG_FLAT_FX = Object.freeze([['atkFlat', '攻撃'], ['hpFlat', '最大ライフ'], ['defFlat', '防御'], ['spdFlat', '素早さ']]);
 const bqgFlatVal = (v) => Math.round(Number(v) || 0);
@@ -819,7 +819,7 @@ const BeatQuestFlatForgeRows = ({ now, next = null }) => bqgFlatRows(now, next |
 // 装備の割合(%)の見せ方(社長 12/18「+2.7% のような小数が分かりにくい」→「効果は%のままでいいけど、いくつ増えるかの比較はわかるようにしたいね」)。
 //   数字は強化(+1 ごとに 8%)・★・刻印(書いた値の 1/6)を掛けた後の値なので小数になる。式・保存は変えず、見せ方だけを変える
 //   効果は整数の%に丸め、何に効くかの言葉で出す(長押しの成績 +6% など)。見比べの表だけ、その子の能力がいくつ増えるかを添える(+4%(+12))
-const BQG_FX_AIM = Object.freeze({ atk: '攻撃', hp: 'ライフ', guardUp: '防御', holdUp: '長押しの成績', flickUp: 'フリックの成績', outerUp: '外側レーンの成績', marvUp: 'MARVELOUSのダメージ', fullUp: 'フルコンボのダメージ', greatUp: 'GREATの成績', tapUp: 'タップの成績', hateBias: '狙われやすさ' });
+const BQG_FX_AIM = Object.freeze({ atk: '攻撃', hp: 'ライフ', guardUp: '防御', holdUp: '長押しの成績', flickUp: 'フリックの成績', outerUp: '外側レーンの成績', marvUp: 'MARVELOUSのダメージ', fullUp: 'フルコンボのダメージ', greatUp: 'GREATの成績', tapUp: 'タップの成績', hateBias: 'ヘイト' });
 // 0 でない値は 1% 未満でも 1% と出す(0% と出して「効いていない」と読ませない)
 const bqgPctRound = (v) => { const n = Math.abs(Number(v) || 0) * 100; return n ? Math.max(1, Math.round(n)) : 0; };
 const bqgSign = (v) => (v < 0 ? '−' : '+');
@@ -831,7 +831,7 @@ const bqgFxReal = (m, k, v) => {
   return beatQuestStatsWithFx(s, { [k]: v })[f] - beatQuestStatsWithFx(s, {})[f];
 };
 // 値だけ(+6%)
-const bqgFxVal = (k, v) => (v ? `${bqgSign(v)}${bqgPctRound(v)}%` : '—');
+const bqgFxVal = (k, v) => (v ? `${bqgSign(v)}${bqgPctRound(v)}${k === 'gutsStart' || k === 'gutsCap' ? '' : '%'}` : '—'); // 初期ガッツと最大ガッツは点
 // 見比べの表の値(+4%(+12))。m … その子(攻撃・防御・ライフはいくつ増えるかを添える)
 const bqgFxCmp = (k, v, m) => { const r = v ? bqgFxReal(m, k, v) : null; return bqgFxVal(k, v) + (r ? `(${bqgSign(r)}${Math.abs(r).toLocaleString()})` : ''); };
 // 見比べの表の欄(装備の詳細): +4% の下に小さく(+12)。狭い幅でも切れないよう2行にする
@@ -1120,7 +1120,7 @@ const BeatQuestGearDetail = ({ st, it, m, gc = null, gcByUid = null, onClose, on
           </div>
         ) : null}
         {hateRows ? <div className="tbl" data-beat-quest-hate-effect>
-          <div><span>狙われやすさ</span><span>今の物</span><span>この装備</span></div>
+          <div><span>ヘイト</span><span>今の物</span><span>この装備</span></div>
           <div><span>単体技の狙い</span><span className="num">{bqgFxVal('hateBias', fxC.hateBias)}</span><span className="num">{bqgFxVal('hateBias', fxB.hateBias)}</span></div>
         </div> : null}
         <div className="insc" data-beat-quest-gear-insc>
@@ -1750,7 +1750,7 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null, trim 
     if (!it) return 'なし';
     const base = beatGearBaseOf(it), effects = armsOn && beatQuestGcOn() && beatQuestGcKind(it) ? beatQuestGcShowFx(it, st.farm) : beatGearBattleFx(it);
     // 強化・刻印を反映した数字を正とする。条件や引き換えの文は省略しない。
-    const fields = [...BQG_NUM_FX, ['tapUp', 'タップ'], ['hateBias', '狙われやすさ']];
+    const fields = [...BQG_NUM_FX, ['tapUp', 'タップ'], ['hateBias', 'ヘイト']];
     const pct = fields.filter(([code]) => effects[code]).map(([code, title]) => bqgFxText(code, effects[code], title));
     const special = beatGearPassiveOf(it);
     const text = effects.healUp ? [`鈴と笛の回復 +${bqgPct(effects.healUp)}%`] : special ? bqgStatCaption(special.text).replace(/[-－](?=\d)/g, '−').split('・').filter((line) => {

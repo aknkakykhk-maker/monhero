@@ -6,9 +6,34 @@ const beatQuestAiSay = (x) => BEAT_QUEST_ARM_INSC[x.id].say(x.v);
 // 「ダメージ +6%」のような終わりのひとまとまりを、途中で折らない
 const BeatQuestAiText = ({ x }) => { const t = beatQuestAiSay(x), i = t.search(/(ダメージ|の量|たまる量|ゲージ) [+−]\d+%?$/); return i < 0 ? jaWrap(t) : <>{jaWrap(t.slice(0, i))}<span className="w">{t.slice(i)}</span></>; };
 // 能力の並びの横に置く、短い効き目(v は刻印の数)
-const BEAT_QUEST_AI_SHORT = Object.freeze({ ring: 'EXゲージ+v%', start: '始めのEX+v', lead: '1手目+v%', care: '回復量+v%', chase: '弱体中の敵+v%', brace: '受けるダメージ−v%', light: '持ち替え+v%', linger: '弱体が長い',
-  ready: '初期ガッツ+v', vessel: 'ガッツ上限+v', pulse: 'ガッツ回復+v%', thrift: 'ガッツ消費−v%', spring: '毎ラウンド回復v%', drink: '与ダメージv%回復', rest: 'ためるとv%回復', ward: '始めの守りv%',
-  keen: 'クリティカル+v', pride: '余裕の時+v%', grit: 'ピンチの時+v%', finish: 'とどめ+v%', dash: '最初の技+v%', heavy: '大技+v%', flow: '連続技+v%', parry: '好防御の後+v%', payback: '仕返し+v%', swift: '素早さ+v' });
+const BEAT_QUEST_AI_SHORT = Object.freeze({
+  ring: 'EXゲージ獲得+v%',
+  start: '初期EXゲージ+v',
+  lead: '1手目ダメージ+v%',
+  care: '回復量+v%',
+  chase: '弱体特効+v%',
+  brace: '被ダメージ−v%',
+  light: '武器切替ダメージ+v%',
+  linger: '弱体延長+1ラウンド',
+  ready: '初期ガッツ+v',
+  vessel: '最大ガッツ+v',
+  pulse: '自動ガッツ回復+v%',
+  thrift: '消費ガッツ−v%',
+  spring: '自動ライフ回復+v%',
+  drink: 'ライフ吸収v%',
+  rest: 'ためる時回復v%',
+  ward: '初期シールドv%',
+  keen: 'クリティカル率+v',
+  pride: '高ライフ時ダメージ+v%',
+  grit: '低ライフ時ダメージ+v%',
+  finish: 'とどめダメージ+v%',
+  dash: '初回技ダメージ+v%',
+  heavy: '大技ダメージ+v%',
+  flow: '連続技ダメージ+v%',
+  parry: '防御成功後ダメージ+v%',
+  payback: '被弾後ダメージ+v%',
+  swift: '素早さ+v',
+});
 const beatQuestAiShort = (x) => (BEAT_QUEST_AI_SHORT[x.id] || beatQuestAiName(x.id)).replace('v', x.v);
 // 1本の刻印を見せる(装備の画面・武器の詳細)。short … 短い効き目だけ・無しなら名前と全文
 const BeatQuestAiLines = ({ w, short = false }) => { const l = beatQuestAiOn() ? beatQuestArmInscOf(w) : []; return !l.length ? null : short ? <span className="ai" data-beat-quest-ai-names>{l.map((x) => <i key={x.id}>{beatQuestAiShort(x)}</i>)}</span>
