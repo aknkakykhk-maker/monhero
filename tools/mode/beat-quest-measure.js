@@ -41,7 +41,7 @@ const loadQuest = (port = false, journey = false) => vm.runInNewContext([
     part('39-beat-quest-items'),
     defs(part('39-beat-quest-resume'), ['beatQuestResumeDue', 'beatQuestResumeSame']),
     defs(part('80-screen-rhythm-quest'), [
-      'beatQuestPartySwap', 'BEAT_QUEST_STORY_NO_MAX', 'beatQuestStoryNormalize', 'beatQuestStoryWith', 'beatQuestTurnResolveBase',
+      'beatQuestLastChapter', 'beatQuestPartySwap', 'BEAT_QUEST_STORY_NO_MAX', 'beatQuestStoryNormalize', 'beatQuestStoryWith', 'beatQuestTurnResolveBase',
       'BEAT_QUEST_TRAIN_DAILY_MAX', 'beatQuestTrainDayKey', 'beatQuestTrainDailyOf', 'beatQuestTrainDailyLeft', 'beatQuestTrainDailySpend',
     ]),
     // 端末の代わりに、測定用の袋と今の話数だけを渡す。持ち物や能力の読み方は画面と共通。
@@ -52,6 +52,7 @@ const loadQuest = (port = false, journey = false) => vm.runInNewContext([
        return beatQuestEquipOf(s, true);
      };
      const journeyApi = {
+       beatQuestDeepNow, beatQuestWeaponPlusRead, beatQuestGearPlusReadOf, beatQuestGearForgeQuote, beatQuestNormalizeArm, BEAT_QUEST_DEEP,
        measureSeed: (seed) => { Math.random = beatQuestRng(seed); }, beatQuestFoePower,
        beatQuestGcOn, beatQuestGcCraft, beatQuestGcList, beatQuestGcKind, beatQuestGcMake, beatQuestGcShowFx, beatQuestGcItemFx,
        beatQuestPartySwap, beatQuestArmTechRole,

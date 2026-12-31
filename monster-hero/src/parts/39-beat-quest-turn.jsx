@@ -1860,6 +1860,7 @@ const beatQuestAdventureRewardLv = (run) => {
 // 新しい武器の隊で、話より強すぎる時は経験値が減る(r1223-373)。隊の平均の Lv が2つ上までは減らず、そこから1つごとに2割ずつ・5% で止まる。初めてのクリアは減らさない
 const BEAT_QUEST_EXP_FADE = Object.freeze({ free: 2, per: 0.2, floor: 0.05 });
 const beatQuestExpFade = (st, rewardLv) => {
+  if (st && st.run && st.run.ch >= 2) return 1; // 第2章からは、Lv が上がっても減らない(社長 r1226-710・742「育てれば進める」)
   const l = st && st.armed && rewardLv > 0 && !(st.run && st.run.firstClear === true) ? (st.members || []).map((m) => Number(m.lv)).filter(Number.isFinite) : [];
   return l.length ? Math.max(BEAT_QUEST_EXP_FADE.floor, Math.min(1, 1 - BEAT_QUEST_EXP_FADE.per * (l.reduce((a, b) => a + b, 0) / l.length - rewardLv - BEAT_QUEST_EXP_FADE.free))) : 1;
 };
@@ -2512,33 +2513,33 @@ const BEAT_QUEST_STORY_POWER = Object.freeze({
   // 港の主と道中は技ごとに対象と威力を決める。手数や初手で変えない。
   // 新たに抽選化した話の攻撃は仮値。支給品・防御60％で一撃に耐える範囲。丈夫さは移行前の素の値。道中の別技は元の威力。
   11: Object.freeze({ roadHp: 1.12, roadAtk: 5.5, roadSpeed: 68,
-    bossHp: 1.2, bossDef: 295, bossAtk: 7.2, bossSpeed: 100 }),
+    bossHp: 1.166, bossDef: 295, bossAtk: 7.71, bossSpeed: 100 }),
   12: Object.freeze({ roadHp: 1.26, roadAtk: 8, roadSpeed: 70,
-    bossHp: 1, bossDef: 440, bossAtk: 5.45, bossSpeed: 87, trainHp: 5235, trainAtk: Object.freeze({ Ark: 2.862 }) }),
+    bossHp: 1.094, bossDef: 440, bossAtk: 8.39, bossSpeed: 87, trainHp: 5235, trainAtk: Object.freeze({ Ark: 2.862 }) }),
   // 一定型
   13: Object.freeze({ roadHp: 1.25, roadAtk: 6.8, roadSpeed: 70,
-    bossHp: 0.9, bossDef: 630, bossAtk: 1.9, bossSpeed: 87, trainHp: 5370, trainAtk: Object.freeze({ Ark: 3.013 }) }),
+    bossHp: 0.998, bossDef: 630, bossAtk: 2.36, bossSpeed: 87, trainHp: 5370, trainAtk: Object.freeze({ Ark: 3.013 }) }),
   // 追い込み型
   14: Object.freeze({ roadHp: 1.14, roadAtk: 9, roadSecond: 15, roadSpeed: 70,
-    bossHp: 1, bossDef: 560, bossAtk: 7.0, bossSpeed: 80, trainHp: 5505, trainAtk: Object.freeze({ Ark: 1.495, MelWhip: 3.224 }) }),
+    bossHp: 1.12, bossDef: 560, bossAtk: 10.51, bossSpeed: 80, trainHp: 5505, trainAtk: Object.freeze({ Ark: 1.495, MelWhip: 3.224 }) }),
   // 山場型
   15: Object.freeze({ roadHp: 1.28, roadAtk: 8.2, roadSpeed: 72,
-    bossHp: 0.75, bossDef: 780, bossAtk: 4.15, bossSpeed: 84, trainHp: 5640, trainAtk: Object.freeze({ Ark: 1.577, MelWhip: 3.4 }) }),
+    bossHp: 0.763, bossDef: 780, bossAtk: 4.73, bossSpeed: 84, trainHp: 5640, trainAtk: Object.freeze({ Ark: 1.577, MelWhip: 3.4 }) }),
   // 開幕型
   16: Object.freeze({ roadHp: 1.15, roadAtk: 11, roadSpeed: 70,
-    bossHp: 1, bossDef: 630, bossAtk: 3.05, bossSpeed: 86, trainHp: 5775, trainAtk: Object.freeze({ Ark: 1.635, MelWhip: 3.526, Tiger: 1.022 }) }),
+    bossHp: 1.028, bossDef: 630, bossAtk: 3.77, bossSpeed: 86, trainHp: 5775, trainAtk: Object.freeze({ Ark: 1.635, MelWhip: 3.526, Tiger: 1.022 }) }),
   // 一定型
   17: Object.freeze({ roadHp: 1.12, roadAtk: 5.8, roadSpeed: 71,
-    bossHp: 1, bossDef: 272, bossAtk: 5.9, bossSpeed: 73, trainHp: 5910, trainAtk: Object.freeze({ Ark: 1.647, MelWhip: 3.551, Tiger: 1.029 }) }),
+    bossHp: 1.155, bossDef: 272, bossAtk: 5.77, bossSpeed: 73, trainHp: 5910, trainAtk: Object.freeze({ Ark: 1.647, MelWhip: 3.551, Tiger: 1.029 }) }),
   // 一定型
   18: Object.freeze({ roadHp: 1.15, roadAtk: 10.1, roadSpeed: 71,
-    bossHp: 0.8, bossDef: 417, bossAtk: 5.3, bossSpeed: 77, trainHp: 6045, trainAtk: Object.freeze({ Ark: 1.717, MelWhip: 3.703, Tiger: 1.073, Yaobikuni: 1.674 }) }),
+    bossHp: 1.018, bossDef: 417, bossAtk: 4.75, bossSpeed: 77, trainHp: 6045, trainAtk: Object.freeze({ Ark: 1.717, MelWhip: 3.703, Tiger: 1.073, Yaobikuni: 1.674 }) }),
   // 追い込み型
   19: Object.freeze({ roadHp: 1.08, roadAtk: 9.2, roadSpeed: 73,
-    bossHp: 1, bossDef: 270, bossAtk: 3.45, bossSpeed: 92, trainHp: 6180, trainAtk: Object.freeze({ Ark: 1.437, MelWhip: 3.098, Tiger: 0.898, Yaobikuni: 1.401 }) }),
+    bossHp: 1.182, bossDef: 270, bossAtk: 3.72, bossSpeed: 92, trainHp: 6180, trainAtk: Object.freeze({ Ark: 1.437, MelWhip: 3.098, Tiger: 0.898, Yaobikuni: 1.401 }) }),
   // 山場型
   20: Object.freeze({ roadHp: 1.14, roadAtk: 7.8, roadSecond: 9, roadSpeed: 70,
-    bossHp: 1, bossDef: 120, bossAtk: 6.7, bossSpeed: 82, trainHp: 6315, trainAtk: Object.freeze({ Ark: 1.296, MelWhip: 2.796, Tiger: 0.81, Yaobikuni: 1.264 }) }),
+    bossHp: 1.194, bossDef: 120, bossAtk: 7.14, bossSpeed: 82, trainHp: 6315, trainAtk: Object.freeze({ Ark: 1.296, MelWhip: 2.796, Tiger: 0.81, Yaobikuni: 1.264 }) }),
 });
 // 3・4話は仲間が2体の時に、道中とボスで受ける攻撃の回数が逆転する。
 // 人数による元の補正の後に使う、2体での物語専用の値。レベルや装備には連動させない。
@@ -3397,12 +3398,14 @@ const BEAT_QUEST_FORGE = Object.freeze({
 // 段が伸ばすのは体力・防御の土台だけ。攻撃・素早さ・狙われやすさ・割合・特殊効果は段/レアで増やさない。
 const BEAT_QUEST_ARMOR_FIXED_GROWTH = Object.freeze({ plus: 0.02, star: 0.15, stepFallback: 0.08, rarity: Object.freeze({ N: 0, U: 0.03, R: 0.06, L: 0.09 }) });
 const beatQuestGearPlusMaxOf = (it) => (beatQuestArmorTierOf(it) ? 10 + 2 * (beatQuestArmorTierOf(it) - 1) : BEAT_QUEST_FORGE.plusMax);
+// 読む時の上限は、第2章からの育つ道(39-beat-quest-weapon.jsx の BEAT_QUEST_DEEP)で育てた分まで
+const beatQuestGearPlusReadOf = (it) => beatQuestGearPlusMaxOf(it) + (beatQuestArmorTierOf(it) && typeof BEAT_QUEST_DEEP === 'object' ? BEAT_QUEST_DEEP.plus : 0);
 const beatQuestGearForgeQuote = (it) => {
-  const max = beatQuestGearPlusMaxOf(it);
-  const plus = it && Number.isFinite(it.plus) ? Math.max(0, Math.min(max, Math.floor(it.plus))) : 0;
+  const deep = beatQuestArmorTierOf(it) && typeof beatQuestDeepPlus === 'function' ? beatQuestDeepPlus() : 0, max = beatQuestGearPlusMaxOf(it) + deep;
+  const plus = it && Number.isFinite(it.plus) ? Math.max(0, Math.min(beatQuestGearPlusReadOf(it), Math.floor(it.plus))) : 0;
   if (plus >= max) return { plus, max, cost: 0, rate: 0 };
   const cost = BEAT_QUEST_FORGE.cost[plus] || 2 * (plus + 1);
-  const rate = BEAT_QUEST_FORGE.rate[plus] ?? (plus < 15 ? 0.4 : plus < 20 ? 0.35 : 0.3);
+  const rate = BEAT_QUEST_FORGE.rate[plus] ?? (deep ? BEAT_QUEST_DEEP.rate : plus < 15 ? 0.4 : plus < 20 ? 0.35 : 0.3);
   return { plus, max, cost, rate };
 };
 const beatQuestArmorProfileFor = (it) => {

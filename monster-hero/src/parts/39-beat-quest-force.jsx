@@ -57,7 +57,7 @@ const beatQuestForceNeed = (() => {
 const beatQuestForceGot = (arms, no) => { const items = arms && Array.isArray(arms.items) ? arms.items : [], gifts = arms && Array.isArray(arms.gifts) ? arms.gifts : [], n = Math.max(1, Math.round(Number(no)) || 1); return beatQuestArmGiftsOf(n, 'before').every(([form]) => gifts.includes(beatQuestArmGiftId(n, form)) && items.some((w) => w && w.form === form)); };
 // 物語と同じ場所の周回は推奨を共通にする。修行のLvは章をまたぐので、場所の章で区別する。
 const beatQuestStoryForce = (base, no, train = false, ch = 1) => {
-  if (train && ch !== 1) return ch === 2 && no >= 12 && no <= 26 ? Math.round(base * 1.08) : base;
+  if (train && ch !== 1) return ch === 2 && no >= 12 && no <= 40 ? Math.round(base * 1.08) : base;
   // 港では支給相当のⅡと拾った装備での進み方を基準にする。話数と同じLvで見積もった値との差は後半ほど小さい。
   if (!train && no >= 11 && no <= 20) return Math.round(base * (1 + (21 - no) * .0085));
   return no >= 3 && no <= (train ? 16 : 10) ? Math.round(base * (1 + (no - 2) * 0.002)) : base;

@@ -128,7 +128,7 @@ const beatQuestFarmLoot = (s, patch, uidOf) => {
 // 開く話(終えたら使える)。強化は第3話、重ねるは第7話、刻印を移すのは第9話
 const BEAT_QUEST_FARM_OPEN = Object.freeze({ plus: 3, dup: 7, insc: 9 });
 const beatQuestFarmOpen = (story, id) => !!(story && Array.isArray(story.cleared) && story.cleared.includes(BEAT_QUEST_FARM_OPEN[id]));
-const beatQuestArmPlusMax = (w) => beatQuestWeaponPlusMax(beatQuestWeaponTierOf(w));
+const beatQuestArmPlusMax = (w) => Math.min(BEAT_QUEST_WEAPON_POWER.plusCap, beatQuestWeaponPlusMax(beatQuestWeaponTierOf(w)) + beatQuestDeepPlus());
 // 強化を1回。{ arms, mats, result } か、できない時 null(上限・かけら不足・無い武器)。失敗はかけらだけ失う
 const beatQuestArmEnhance = (arms, mats, uid, rnd = Math.random) => {
   const w = arms.items.find((x) => x.uid === uid); if (!w || w.plus >= beatQuestArmPlusMax(w)) return null;

@@ -99,7 +99,7 @@ const beatQuestRushSettle = async ({ no, kills, rate, seed, loot }) => {
   if (BEAT_QUEST_RUSH_DONE.out && BEAT_QUEST_RUSH_DONE.seed === seed) return BEAT_QUEST_RUSH_DONE.out;
   let out = null; const at = beatQuestStoryAt(no);
   const ok = await BEAT_QUEST_STORE.update((s) => {
-    const field = beatQuestFieldParty(s.party, s.starter).members, fade = beatQuestExpFade({ armed: true, members: field.map((m) => ({ lv: beatQuestLevelOf(m.exp).lv })) }, no);
+    const field = beatQuestFieldParty(s.party, s.starter).members, fade = beatQuestExpFade({ armed: true, run: { ch: at ? at.ch.chapter : 1 }, members: field.map((m) => ({ lv: beatQuestLevelOf(m.exp).lv })) }, no);
     const r = beatQuestRushLoot(s, { no, kills, rate, seed, chapter: Math.min(at ? at.ch.chapter : 1, Math.ceil(no / 10)), fade, loot }); if (!r) return null; out = r.out; return r.patch;
   });
   if (!ok) return null; BEAT_QUEST_RUSH_DONE.seed = seed; BEAT_QUEST_RUSH_DONE.out = out; return out;

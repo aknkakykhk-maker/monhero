@@ -1146,7 +1146,7 @@ const BeatQuestGearForge = ({ st: stNow, it: itNow, story, onBack }) => {
   const it = (show.work && st.gear.items.find((x) => x.uid === itNow.uid)) || itNow;
   const b = BEAT_QUEST_GEAR_BY_ID[it.base], rarity = bqgRealRarity(it), r = BEAT_QUEST_RARITY_BY_ID[rarity], armorTier = bqgArmorTier(it);
   const armorLocked = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' && BEAT_QUEST_GEAR_BAG.armorState() === 'broken' && typeof beatQuestArmorUidOk === 'function' && beatQuestArmorUidOk(it.uid);
-  const plus = it.plus || 0, top = typeof beatQuestGearPlusMaxOf === 'function' ? beatQuestGearPlusMaxOf(it) : BEAT_QUEST_FORGE.plusMax;
+  const plus = it.plus || 0, top = typeof beatQuestGearForgeQuote === 'function' ? beatQuestGearForgeQuote(it).max : BEAT_QUEST_FORGE.plusMax;
   const max = plus >= top, can = beatQuestCanEnhance(it);
   const quote = typeof beatQuestGearForgeQuote === 'function' ? beatQuestGearForgeQuote(it) : null;
   const cost = max ? 0 : quote ? quote.cost : BEAT_QUEST_FORGE.cost[plus], rate = max ? 0 : quote ? quote.rate : BEAT_QUEST_FORGE.rate[plus], lack = st.mats.shard < cost;
