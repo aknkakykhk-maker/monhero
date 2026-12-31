@@ -7,7 +7,7 @@ const BRACE = arg('--brace', '0') === '1';
 const sizeAt = (no) => (no < 3 ? 1 : no < 5 ? 2 : 3); // 戦いに出る数。仲間は第3話で1体目・第5話で2体目(r1226-347)
 const GIFTS = { 1: [['spear', 'pick', 'before']], 2: [['bell', 'pick', 'before']], 3: [['axe', '', 'before'], ['greatsword', '', 'after']], 4: [['fan', '', 'before']], 5: [['gauntlet', '', 'before']], 6: [['sword', '', 'before'], ['katana', '', 'before']], 7: [['flute', '', 'before']], 8: [['hammer', '', 'before']], 9: [['whip', '', 'before']], 10: [['scythe', '', 'before']] };
 const mates = Q.beatQuestStarterMatesOf(PICK).filter((x) => ['Mocchi', 'Tiger', 'Suezo'].includes(x));
-const team = [PICK, ...['Mocchi', 'Tiger', 'Suezo'].filter((x) => x !== PICK).sort((a, b) => mates.indexOf(a) - mates.indexOf(b))], EPS = +arg('--eps', 10), LESS = arg('--less', '') ? arg('--less').split(',').map(Number) : null, expAt = (lv) => { let e = 0; for (let l = 1; l < lv; l++) e += Q.beatQuestExpToNext(l); return e; }; // --eps 何話まで・--less 1,2 後から入る1体目・2体目が、相棒よりいくつ低い Lv で入るか(試し)
+const team = [PICK, ...(['Mocchi', 'Tiger', 'Suezo'].includes(PICK) ? ['Mocchi', 'Tiger', 'Suezo'].filter((x) => x !== PICK).sort((a, b) => mates.indexOf(a) - mates.indexOf(b)) : mates)], EPS = +arg('--eps', 10), LESS = arg('--less', '') ? arg('--less').split(',').map(Number) : null, expAt = (lv) => { let e = 0; for (let l = 1; l < lv; l++) e += Q.beatQuestExpToNext(l); return e; }; // --eps 何話まで・--less 1,2 後から入る1体目・2体目が、相棒よりいくつ低い Lv で入るか(試し)
 if (JSON.stringify(Q.beatQuestStarterMatesOf(PICK)) !== JSON.stringify(team.slice(1))) console.log('仲間の順', PICK, Q.beatQuestStarterMatesOf(PICK), '→', team.slice(1));
 const TIERS = arg('--tiers', '') ? arg('--tiers').split(',').map(Number) : null; // 持っている武器の装備ランクを、話ごとにそろえて試す(10話ぶん)
 const ARMORS = arg('--armors', '') ? arg('--armors').split(',').map(Number) : null; // 防具・アクセの装備ランクを、話ごとにそろえて試す(10話ぶん・0 は防具なし。--gear std と一緒に)
@@ -115,8 +115,12 @@ for (const rate of RATES) { const TR = {}, row = Array.from({ length: 11 }, () =
       // 修行の表(--train): その話を終えた時に選べる場所と Lv を、同じ隊で全部1回ずつ試す(経験値と戦利品は受け取らない)
       if (A.includes('--train')) for (const spot of SPOTS) for (const lv of levelsAt(spot, no)) (TR[`${no}|${spot.id}|${lv}`] ||= []).push(train(copy(s), no, spot, lv, rate, 1000 * c + 31 * no + lv));
       for (let g = 0; g < GROW; g++) { let best = null; for (const spot of SPOTS) { const L = levelsAt(spot, no), lv = L[Math.max(0, L.length - 1 - GLV)]; if (lv && (!best || lv >= best.lv)) best = { spot, lv }; } if (best) (TR[`${no}|育てる|${best.lv}`] ||= []).push(train(s, no, best.spot, best.lv, rate, 1000 * c + 31 * no + 100 + g)); } } }
+  if (A.includes('--uses')) { // 第5〜10話の隊員ごとの、番の割合・助ける技とためるの割合・1番あたりのダメージ
+    const u = {}; for (const r of row.slice(5)) for (const [k, [n, d]] of Object.entries(r.use.tech)) { const [sp, name] = k.split(':'), x = (u[sp] ||= { n: 0, d: 0, help: 0, rest: 0 }); x.n += n; x.d += d; if (name === 'ためる') x.rest += n; else if (!d) x.help += n; }
+    console.log(`USES ${PICK} ` + Object.entries(u).map(([sp, x]) => `${sp} 番${(x.n / N).toFixed(0)} 1番${Math.round(x.d / x.n)} 助ける${Math.round(x.help / x.n * 100)}% ためる${Math.round(x.rest / x.n * 100)}%`).join(' | ')); continue;
+  }
   if (A.includes('--chapter-json')) {
-    console.log(JSON.stringify({ pick: PICK, rate, camps: N, wins: row.slice(1, EPS + 1).map((r) => r.w), stuck: row.slice(1, EPS + 1).map((r) => r.stuck) }));
+    console.log(JSON.stringify({ pick: PICK, rate, camps: N, wins: row.slice(1, EPS + 1).map((r) => r.w), stuck: row.slice(1, EPS + 1).map((r) => r.stuck), turns: row.slice(1, EPS + 1).map((r) => r.t / N), left: row.slice(1, EPS + 1).map((r) => (r.w ? r.left / r.w : 0)) }));
     continue;
   }
   if (A.includes('--fourth-json')) { // force-check からは丸める前の初回勝ち数と、勝った時の平均残量を読む
@@ -125,7 +129,7 @@ for (const rate of RATES) { const TR = {}, row = Array.from({ length: 11 }, () =
     continue;
   }
   console.log(`# 相棒${PICK} 成績${rate * 100}% 装備=${NOW ? '全部外す' : GEAR} 選び方=${POL} EX=${EX ? 'あり' : 'なし'} (${N}回)`);
-  for (let no = 1; no <= EPS; no++) { const R = row[no], tot = Object.values(R.use.tech).reduce((a, u) => a + u[1], 0) + (R.use.ex || 0), top = Object.entries(R.use.tech).sort((a, b) => b[1][1] - a[1][1]).slice(0, 3).map(([k, u]) => `${k} ${Math.round(u[1] / tot * 100)}%`).join(' / ');
+  for (let no = 1; no <= EPS; no++) { const R = row[no], tot = Object.values(R.use.tech).reduce((a, u) => a + u[1], 0) + (R.use.ex || 0), top = Object.entries(R.use.tech).sort((a, b) => b[1][1] - a[1][1]).slice(0, +arg("--top3", 3)).map(([k, u]) => `${k} ${Math.round(u[1] / tot * 100)}%`).join(' / ');
     console.log(`第${no}話 Lv${(R.lv / N).toFixed(1)} 初回勝ち${Math.round(R.w / N * 100)}% 挑戦${(R.tries / N).toFixed(2)}${R.stuck ? ` 詰まり${R.stuck}` : ''} 全番${(R.t / N).toFixed(0)}(最大${R.max}) ボス${R.w ? (R.b / R.w).toFixed(1) : '-'}(最大${R.bmax}) 残${R.w ? Math.round(R.left / R.w * 100) : 0}% 低${Math.round(R.low / N * 100)}% 危${Math.round(R.danger / N * 100)}% EX${Math.round((R.use.ex || 0) / tot * 100)}% ${top}`);
     if (A.includes('--hits')) console.log(['手下1', '手下2', 'ボス'].map((k, i) => { const f = R.foes[i]; return `   ${k}: 曲${avg(f.map((x) => x.n)).toFixed(1)} 攻撃${avg(f.map((x) => x.a)).toFixed(1)}発(最少${Math.min(...f.map((x) => x.a))}) 受け${avg(f.map((x) => x.f)).toFixed(1)} EX${avg(f.map((x) => x.x)).toFixed(1)} 最大の一撃${pct(avg(f.map((x) => x.big)))}% 1発${pct(avg(f.map((x) => +(x.a + x.x <= 1))))}%${avg(f.map((x) => x.up)) ? ` 構え${avg(f.map((x) => x.up)).toFixed(1)}回 受け止め${avg(f.map((x) => x.br)).toFixed(1)}回 大技の最大${pct(avg(f.map((x) => x.hurt)))}% ライフ半分から倒れた${avg(f.map((x) => x.ko)).toFixed(2)}回` : ''}`; }).join('\n')); }
   for (const [k, xs] of Object.entries(TR)) console.log(`  修行 第${k.split('|')[0]}話の後 ${k.split('|')[1]} Lv${k.split('|')[2]} ${trainRow(xs)}`); }

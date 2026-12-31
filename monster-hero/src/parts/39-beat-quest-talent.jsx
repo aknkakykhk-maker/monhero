@@ -202,9 +202,11 @@ const beatQuestTalentNote = (st, ev) => { const l = st.log[st.log.length - 1]; i
 
 // 支える技(パンドラの「交互に」で数える)・弱体の技・強化の技・回復の技
 const BEAT_QUEST_TALENT_SUPPORT = Object.freeze(['stick', 'bell', 'flute', 'fan', 'baton', 'tome', 'whip', 'staff', 'axe', 'hammer', 'sword', 'gauntlet']);
+const BEAT_QUEST_TALENT_AIDS = Object.freeze(['teamGuts', 'atkUp', 'defUp', 'longBuff', 'cover', 'atkDown', 'defDown', 'elWeak', 'longWeak', 'stagger']);
 const beatQuestTalentKind = (t) => {
   const R = beatQuestTechRole(t) || {}, any = (l) => l.some((k) => R[k]);
-  return { sup: BEAT_QUEST_TALENT_SUPPORT.includes(t && t.form), weak: any(BEAT_QUEST_ARM_WEAKS), buff: any(BEAT_QUEST_ARM_BUFFS), heal: any(['heal', 'regen']) };
+  const sup = beatQuestArmBySp(t) ? !!t.help || beatQuestArmHasFx(t, BEAT_QUEST_TALENT_AIDS) : BEAT_QUEST_TALENT_SUPPORT.includes(t && t.form); // 28体は、武器の種類でなく能力で見る
+  return { sup, weak: any(BEAT_QUEST_ARM_WEAKS), buff: any(BEAT_QUEST_ARM_BUFFS), heal: any(['heal', 'regen']) };
 };
 
 // ── 戦いの流れからの呼び出し口(どれも st.tl がある時だけ呼ばれる) ──

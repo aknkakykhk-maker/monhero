@@ -879,7 +879,7 @@ const BeatQuestEl = ({ el, s }) => <BeatQuestElementIcon el={el} size={s ? 16 : 
 // 戦いの記録に、かけた追加の効果の名前を足す(「・攻撃ダウン・火傷」)
 //   武器の技は、戻ったライフ(hl)と復活(rise)を数で出し、残りは効果の名前。名前の無い効果だけなら何も足さない
 const beatQuestFxWords = (l) => {
-  if (!l || !(Array.isArray(l.fx) || l.hl > 0)) return []; const list = l.fx || [], arm = beatQuestArmLikeId(l.id);
+  if (!l || !(Array.isArray(l.fx) || l.hl > 0)) return []; const list = l.fx || [], arm = beatQuestArmLikeId(l.id, l.k === 'foe');
   return [...(l.hl > 0 ? [`ライフ回復 +${l.hl.toLocaleString()}`] : []), ...(Number.isInteger(l.rise) ? ['味方1体が復活'] : []), ...list.filter((id) => !arm || !['heal', 'drain', 'revive'].includes(id)).map((id) => (arm ? BEAT_QUEST_ARM_FX_NAMES[id] : (BEAT_QUEST_TECH_FX[id] || {}).name))].filter(Boolean);
 };
 const beatQuestFxLogText = (last) => { const w = beatQuestFxWords(last); return w.length ? `・${w.join('・')}` : ''; };
@@ -2225,7 +2225,7 @@ const BEAT_QUEST_SUPPORT_TEXT = Object.freeze({ heal: '全員のライフ 最大
 // 種類は種類の表(BEAT_QUEST_TECH_KINDS・社長 12/14「わざごとに管理」)から。ガッツ・守りは強化と同じ紫の板
 const BEAT_QUEST_ACT_TONE = Object.freeze({ atk: 'atk', heal: 'heal', buff: 'buff', guts: 'buff', guard: 'def', debuff: 'debuff' }); // 守る技は「防御」のボタンと同じ盾
 const BEAT_QUEST_HELP_SORT = Object.freeze({ bell: 'heal', flute: 'heal', fan: 'guard', gauntlet: 'guard', tome: 'guard', flag: 'guard' }); // 味方だけを助ける武器の技の絵
-const beatQuestActSort = (t) => (t && t.help ? (t.armRole && t.armRole.atkUp ? 'buff' : t.armRole && t.armRole.heal ? 'heal' : BEAT_QUEST_HELP_SORT[t.form]) : typeof beatQuestTechSort === 'function' ? beatQuestTechSort(t) : '') || 'atk'; // 札の絵と、決めるボタンの字が同じ物を読む
+const beatQuestActSort = (t) => (t && t.help ? (!t.armRole ? BEAT_QUEST_HELP_SORT[t.form] : t.armRole.atkUp ? 'buff' : t.armRole.heal || t.armRole.regen || t.armRole.revive ? 'heal' : 'guard') : typeof beatQuestTechSort === 'function' ? beatQuestTechSort(t) : '') || 'atk'; // 札の絵と、決めるボタンの字が同じ物を読む
 const beatQuestActTone = (t) => BEAT_QUEST_ACT_TONE[beatQuestActSort(t)] || 'atk';
 const beatQuestTechCovers = (t) => { const R = t && t.from === 'arm' ? beatQuestTechRole(t) : null; return R && R.cover ? '1' : ''; }; // ほかの味方をかばう技か
 const BQB_INK = { stroke: '#1b0f05', strokeWidth: 1.6, strokeLinejoin: 'round' };
