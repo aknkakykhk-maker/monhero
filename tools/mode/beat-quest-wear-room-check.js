@@ -3,10 +3,11 @@
 //   入らない絵は黙って描かれない(スエゾーの「食う」で、土けむりと光が消えていた・2026-12-31)。装備を着けられるモンスターの、自分の技・武器の技・ボスの技を受ける時を、装備なしと一式とで舞台を組み立てて比べ、一式の時だけ足りない絵を数える
 //   node tools/mode/beat-quest-wear-room-check.js [--sp Suezo,Mocchi] [--tech 食う] [--dpr 3] [--sizes 844x390,390x844] [--ranks U,t08,t14(既定は U と t14)] [--list] [--soon]
 //   --soon … まだ公開していないモンスターの体の表(39-beat-quest-wear-kids.jsx)も、検査するページの中だけで入れて見る
+//   回す時は、横と縦・技の半分ずつの4つに分ける(--part yoko1 / yoko2 / tate1 / tate2。仕組みは tools/ci/parts.js。1本のままだと検査機で420〜600秒かかり、時間切れになった・2027-01-01)
 //   仕組みは beat-quest-bout-room-check.js と同じ(置き場所の計算は舞台の本体のまま・WebGL へ写す所だけ空にする)
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright'), ROOT = path.resolve(__dirname, '../..'), A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : d; };
-const SP = opt('--sp', ''), TECH = opt('--tech', ''), DPR = Number(opt('--dpr', 3)), SIZES = opt('--sizes', '844x390,390x844').split(',').map((v) => v.split('x').map(Number)), RANKS = opt('--ranks', 'U,t14').split(',');
+const SP = opt('--sp', ''), TECH = opt('--tech', ''), DPR = Number(opt('--dpr', 3)), PART = { yoko: '844x390', tate: '390x844' }, PARTS = require('../ci/parts').pick(['yoko1', 'yoko2', 'tate1', 'tate2']), HALF = PARTS.length === 1 ? Number(PARTS[0].slice(-1)) - 1 : -1 /* 技の並びの偶数番目か奇数番目。-1 は全部 */, SIZES = opt('--sizes', [...new Set(PARTS.map((p) => PART[p.slice(0, -1)]))].join(',')).split(',').map((v) => v.split('x').map(Number)), RANKS = opt('--ranks', 'U,t14').split(',');
 const SET = ['chest-mantle', 'arm-gauntlet', 'inst-feather', 'inst-bell']; // いちばん面を使う組: 後ろの布・両手・頭の上へ出る羽・いちばん下へ下がる鈴
 const wear = require('./beat-quest-wear-inject.js');
 (async () => {
@@ -22,6 +23,7 @@ const wear = require('./beat-quest-wear-inject.js');
     for (const sp of kids) { for (const n of new Set(beatQuestTechsOf(sp).map((t) => t.name))) L.push({ sp, name: n }); for (const form of BEAT_QUEST_WEAPON_FORMS_OF[sp] || []) for (const line of [1, 2, 3]) L.push({ sp, form, line }); }
     for (const o of BEAT_QUEST_FOE_OWN) { const [look, tech] = o.split('/'); for (let ep = 1; ep <= 10; ep++) { const p = beatQuestRunPlan({ party: { members: [{ sp: 'Mocchi', exp: 900 }] }, boss: beatQuestStoryBossOf(ep), seed: 11 }), f = p[p.length - 1]; if ((f.look || f.sp) === look) { L.push({ sp: kids[0], foe: tech, ep }); break; } } }
     return L.filter((j) => !TECH || TECH.split(',').includes(j.name || j.foe || j.form)); }, [SP, TECH]).catch((e) => { throw e; });
+  if (HALF >= 0) jobs.splice(0, jobs.length, ...jobs.filter((_, i) => i % 2 === HALF));
   const out = []; await Promise.all(pages.map(async (pg) => { for (let j = jobs.shift(); j; j = jobs.shift()) out.push(await pg.evaluate(async ([j, SIZES, RANKS, SET]) => {
     const T = [j.sp, ...['Suezo', 'Tiger', 'Mocchi'].filter((s) => s !== j.sp)].slice(0, 3), members = T.map((s) => ({ sp: s, exp: 900 })), plan = beatQuestRunPlan({ party: { members }, boss: beatQuestStoryBossOf(j.ep || 1), seed: 11 }), k = plan.length - 1, items = T.map((s, i) => ({ uid: `a${i}`, form: (!i && j.form) || (BEAT_QUEST_WEAPON_FORMS_OF[s] || ['sword'])[0], ...(!i && j.line > 1 ? { line: j.line } : {}), rarity: 'N', tier: 1, plus: 0, dup: 0 })), bad = []; let n = 0, name = j.name || j.foe || '';
     const lack = async (W, H, gear) => { window.__wear = gear; const b = beatQuestTurnStart({ party: { members }, boss: plan[k], tier: 2, equip: { arms: { v: 3, items }, armWield: Object.fromEntries(members.map((m, i) => [beatQuestMemberKey(m), [`a${i}`, null, null, null]])), armSlots: 1 }, progression: true });
