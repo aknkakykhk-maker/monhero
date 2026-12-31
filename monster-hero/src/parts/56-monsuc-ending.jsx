@@ -3,9 +3,8 @@
 //   題字と表彰台は自作の立体(tools/success/season-props/render.js --set ending)。助手の全身と紙ふぶきは季節の行事(56-monsuc-season-xmas.jsx)の部品
 //   決まり: 主役のモンスターは大きく・助手は足元まで・題字は顔に重ねない・動く物に影のぼかし(filter)と重ね方の指定を付けない(重さ)
 //   勝ち負けの計算・ごほうび・保存には触らない(見せるだけ)
-const MSX_EN_W = { win: ['w-win', '勝ち！', 579 / 260], lose: ['w-lose', '負け…', 664 / 260], draw: ['w-draw', '引き分け', 799 / 260], champ: ['w-champ', '優勝！', 560 / 260], through: ['w-through', '勝ち抜け！', 920 / 260], over: ['w-over', '育成は ここまで…', 734 / 360] };
-const msxEnArt = (n) => `images/success/ending/${n}.webp`;
-const MsxEnWord = ({ k, className = '', ...at }) => { const [f, t, r] = MSX_EN_W[k] || MSX_EN_W.lose; return <b className={`en-w ${k} ${className}`} style={{ aspectRatio: String(r) }} {...at}><img src={msxEnArt(f)} alt={t} draggable={false}/></b>; };
+const MSX_EN_W = { win: ['images/success/ending/w-win.webp', '勝ち！', 579 / 260], lose: ['images/success/ending/w-lose.webp', '負け…', 664 / 260], draw: ['images/success/ending/w-draw.webp', '引き分け', 799 / 260], champ: ['images/success/ending/w-champ.webp', '優勝！', 560 / 260], through: ['images/success/ending/w-through.webp', '勝ち抜け！', 920 / 260], over: ['images/success/ending/w-over.webp', '育成は ここまで…', 734 / 360] };
+const MsxEnWord = ({ k, className = '', ...at }) => { const [f, t, r] = MSX_EN_W[k] || MSX_EN_W.lose; return <b className={`en-w ${k} ${className}`} style={{ aspectRatio: String(r) }} {...at}><img src={f} alt={t} draggable={false}/></b>; };
 // 助手の全身。how … 入ってくる動き(run 走ってくる・hop 跳ねてよろこぶ・stand そのまま)
 const MsxEnAid = ({ aid, face, how = 'stand' }) => { const u = aid && typeof msxXmBody === 'function' ? msxXmBody(aid, face) : null; return u ? <div className={`en-aid ${how}`} data-msx-en-aid={face}><i className="sd"/><img src={u} alt="" draggable={false}/></div> : null; };
 // 紙ふぶき・光の粒。bursts … [[ms, 何, 横(0〜1), 高さ(0〜1), 数], …]
@@ -42,7 +41,7 @@ function MsxEnScene({ bg, tone, word, wordAt, aid, face, how, mon, pose, podium,
       <img className="bg" src={bg} alt="" draggable={false}/><i className="sh"/>
       {tone === 'win' ? <i className="ray" aria-hidden="true"/> : null}
       <div className="flr">
-        {podium ? <img className="pod" src={msxEnArt('podium')} alt="" draggable={false}/> : null}
+        {podium ? <img className="pod" src="images/success/ending/podium.webp" alt="" draggable={false}/> : null}
         <MsxEnAid aid={aid} face={face} how={how}/>
         <div className={`en-mon ${pose || ''}`}><i className="sd"/><div className="b">{mon}</div>{pose === 'tired' ? <><u className="swt a"/><u className="swt b"/></> : null}</div>
         {trophy ? <div className="en-tro">{trophy}</div> : null}
@@ -122,13 +121,13 @@ const MSX_EN_CSS = `
 .en-glass button:disabled{filter:grayscale(.75) brightness(.72)}.en-glass .quit{grid-column:1/-1;min-height:46px;justify-content:center;border-width:9px;border-image:var(--k-foot) 40 fill/12px stretch;font-size:14px;color:var(--kc-foot,#ffe6ac);text-shadow:0 2px 0 #2b1405}
 @keyframes enGl{0%,70%,100%{transform:none}78%{transform:rotate(-12deg)}88%{transform:rotate(180deg)}96%{transform:rotate(180deg)}}
 /* 育成の歩み */
-.v-body>.en-sc.over,.en-sc.over{min-height:max(300px,calc(var(--mh-vh,100vh) - 366px))}.en-sc.over>.en-w{width:min(78%,330px,50vh)}
+.v-body>.en-sc.over,.en-sc.over{min-height:max(300px,calc(var(--mh-vh) - 366px))}.en-sc.over>.en-w{width:min(78%,330px,50vh)}
 .en-steps{display:flex;justify-content:space-around;gap:6px}.en-steps div{text-align:center;font-size:12px;font-weight:900;color:#ffe6ac}.en-steps b{display:block;font-size:28px;line-height:1.05;color:#fff;-webkit-text-stroke:5px #2b1405;paint-order:stroke fill}
 .en-keep{margin:0;text-align:center;font-size:12px;font-weight:800;color:#e9d3b0;line-height:1.45;word-break:keep-all}
 @media (max-width:359px){.en-pz .k{font-size:9.5px!important;letter-spacing:-.04em}.en-pz .v{font-size:13px!important}.en-glass button{min-height:112px;font-size:12px}.en-glass button img{height:48px}.en-pz .i{font-size:30px}.en-pz .i :is(img,.msx-ke){width:36px;height:36px}.en-sc{min-height:232px}.en-low{gap:6px;padding-top:6px}}
 @media (orientation:landscape){.msc-wrap.en{flex-direction:row}.en-sc{flex:1 1 54%;min-height:0}.en-low{flex:0 0 46%;overflow-y:auto;justify-content:center;padding-right:calc(10px + env(safe-area-inset-right,0px))}.en-sc>.en-w{width:min(52%,250px,58vh)}.en-glass button{min-height:104px}.en-glass button img{height:44px}.en-sc.win .pod{width:min(74%,300px)}}
 /* 背の低い画面(iPhone の上下の帯が出ている時・小さい機種): 場面と「次へ」を残し、ごほうびは1列に、ひとことはしまう */
-@media (orientation:portrait) and (max-height:700px){.en-sc{min-height:190px}.en-sc.over{min-height:max(210px,calc(var(--mh-vh,100vh) - 330px))}.en-low{gap:6px;padding-top:6px}.en-sc>.en-w{width:min(56%,34vh)}.en-sc.over>.en-w{width:min(56%,31vh);top:2%}.en-sc .flr{bottom:34px;height:calc(76% - 34px)}.en-sc.over .flr{height:calc(68% - 34px)}.en-note{font-size:11.5px;bottom:4px}
+@media (orientation:portrait) and (max-height:700px){.en-sc{min-height:190px}.en-sc.over{min-height:max(210px,calc(var(--mh-vh) - 330px))}.en-low{gap:6px;padding-top:6px}.en-sc>.en-w{width:min(56%,34vh)}.en-sc.over>.en-w{width:min(56%,31vh);top:2%}.en-sc .flr{bottom:34px;height:calc(76% - 34px)}.en-sc.over .flr{height:calc(68% - 34px)}.en-note{font-size:11.5px;bottom:4px}
 .msc-wrap.en .en-say{display:none}.en-pz{display:flex;justify-content:space-around;gap:2px}.en-pz .pzc{flex:1 1 0}.en-pz small{display:none}.en-pz .i :is(img,.msx-ke){width:36px;height:36px}.en-pz .v{font-size:14.5px}.en-pz .k{font-size:10.5px;white-space:normal;line-height:1.15}.en-band{min-height:36px;font-size:15px}.en-foot>button{min-height:52px}
 .en-glass button{min-height:104px}.en-glass button img{height:46px}.en-why{font-size:12px}.en-sc .msc-pops b{font-size:16px}}
 @media (prefers-reduced-motion:reduce){.en-end *,.en-sc *,.en-low *,.mbv.over .mbv-desk{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
