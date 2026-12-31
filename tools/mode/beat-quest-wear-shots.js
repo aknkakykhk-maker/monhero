@@ -77,9 +77,9 @@ async function shot(page, gear) {
     const plain = window.__wearPlain ||= BEAT_QUEST_GRIP.onBody.bind(BEAT_QUEST_GRIP);
     BEAT_QUEST_GRIP.onBody = async (cv, arm, wim, iw, ih, z, x0, y0) => {
       const out = await plain(cv, arm, wim, iw, ih, z, x0, y0), p = (out.width - cv.width) / 2, X = p + x0, Y = p * 2 + y0;
-      const L = gear.length && beatQuestWearLayers(sp, base, pics, ranks, beatQuestWieldCv(iw, ih, g => g.drawImage(out, -X / z, -Y / z, out.width / z, out.height / z)));
+      const L = gear.length && beatQuestWearLayers(sp, base, pics, ranks, { posed: beatQuestWieldCv(iw, ih, g => g.drawImage(out, -X / z, -Y / z, out.width / z, out.height / z)), k: Math.min(1, z), arms: beatQuestGripKid(arm.sp, arm.form).how === 'hand' ? [Math.PI - (beatQuestGripPose(arm.sp, arm.form).a) * Math.PI / 180, null] : null });
       if (!L) return out;
-      const put = (g, im) => g.drawImage(im, X - L.m * z, Y - L.m * z, im.width * z, im.height * z);
+      const put = (g, im) => g.drawImage(im, X - L.m * z, Y - L.m * z, im.width / L.k * z, im.height / L.k * z);
       return beatQuestWieldCv(out.width, out.height, g => { g.imageSmoothingQuality = 'high'; put(g, L.back); g.drawImage(out, 0, 0); put(g, L.front); });
     };
     beatQuestArtCache.clear(); beatQuestArtDone.clear(); BEAT_QUEST_BOUT_GEO.clear(); BEAT_QUEST_WIELD.stills.clear();

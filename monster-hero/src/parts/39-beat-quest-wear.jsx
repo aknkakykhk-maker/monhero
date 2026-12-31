@@ -5,7 +5,7 @@
 const BEAT_QUEST_WEAR_ON = false;
 
 // 元の絵の画素。face: 顔の軸x・目の横の離れ・目の高さ・目の半分の大きさ・目の高さでの顔の半幅・頭のてっぺん・あご / over: 装備の上に出し直す所(くちばしなど)
-// torso: 胴の輪かく [y, 左, 右](上から順・首の付け根→すそ) / cape: 首・肩・外のすその角・背すじのすそ / neck: 肩を包むえりの上の縁・下の縁(真ん中→腕の外側) / chin: 首元の装備の上に出し直す、あごから上
+// torso: 胴の輪かく [y, 左, 右](上から順・首の付け根→すそ) / cape: 首・肩・外のすその角・背すじのすそ / chain・arm・pin は下 / neck: 肩を包むえりの上の縁・下の縁(真ん中→腕の外側) / chin: 首元の装備の上に出し直す、あごから上
 const BEAT_QUEST_WEAR_KIDS = {
   Mocchi: {
     face: { x: 510, ex: 139, ey: 219, rx: 29, ry: 31, w: 236, top: 48, chin: 402 },
@@ -16,6 +16,14 @@ const BEAT_QUEST_WEAR_KIDS = {
     // 左右それぞれ(絵の左・右)。少しだけ左右で変えて、左右に返しただけに見えないようにする
     cape: { x: 515, neck: 392, spine: 946, r: { shoulder: [764, 430], edge: [892, 640], hem: [950, 866] }, l: { shoulder: [266, 430], edge: [144, 650], hem: [90, 846] } },
     neck: { x: 515, top: [[515, 400], [612, 388], [722, 352], [810, 436]], bot: [[515, 524], [618, 536], [722, 566], [830, 560]] },
+    // 首飾りの鎖の両端と、いちばん下がる所
+    chain: { x: 515, end: [716, 372], low: 486 },
+    // 腕。S 肩・H 手のひら(絵の右の腕。左は mir - x)・w 腕の太さの半分(肩・手のひら)
+    arm: { S: [722, 412], H: [803, 640], w: [36, 46], mir: 1034 },
+    // 形を変えずに付ける物の場所 [x, y, 倍率, 傾き(度)]
+    pin: { flower: [676, 96, 1.08, 12], shield: [812, 596, 1.1, 4], plume: [368, 128, -1, 6], hipR: [634, 738, 1, 0], hipL: [398, 738, 1, 0] },
+    // 腰のひも(お守り・楽器を下げる)[左, 真ん中のいちばん下, 右]
+    cord: [[277, 700], [515, 772], [757, 700]],
   },
 };
 
@@ -81,6 +89,58 @@ const BEAT_QUEST_WEAR_GEAR = {
       [38, 228, -1.24, 1.05], [218, 228, 1.24, 1.05], [52, 180, -1.16, 0.85], [204, 180, 1.16, 0.85],
     ] },
   },
+  // chain の割合: 横 -1/1=鎖の両端 / 縦 0=鎖の線の上(下がり具合に沿う)。画素で下へ何画素か
+  'chest-pendant': {
+    U: { keep: [[36, 96], [58, 96], [64, 130], [100, 152], [116, 150], [140, 150], [156, 152], [192, 130], [198, 96], [220, 96], [214, 134], [182, 162], [152, 172], [160, 244], [96, 244], [104, 172], [74, 162], [42, 134]], at: [
+      [47, 98, -1, 0], [58, 128, -0.78, 0], [90, 156, -0.40, 0], [128, 162, 0, 0], [166, 156, 0.40, 0], [198, 128, 0.78, 0], [209, 98, 1, 0], ['o', 128, 205, 26, 0, 108, 2.7],
+    ] },
+    t08: { keep: [[30, 62], [54, 62], [84, 82], [116, 88], [128, 76], [140, 88], [172, 82], [202, 62], [226, 62], [214, 86], [180, 104], [146, 112], [190, 120], [196, 190], [128, 246], [60, 190], [66, 120], [110, 112], [76, 104], [42, 86]], at: [
+      [42, 66, -1, 0], [62, 88, -0.74, 0], [92, 98, -0.40, 0], [128, 103, 0, 0], [164, 98, 0.40, 0], [194, 88, 0.74, 0], [214, 66, 1, 0], ['o', 128, 172, 52, 0, 122, 1.75],
+    ] },
+    t14: { keep: [[30, 72], [52, 72], [66, 88], [96, 98], [112, 96], [128, 60], [144, 96], [160, 98], [190, 88], [204, 72], [228, 72], [226, 90], [222, 130], [206, 146], [204, 206], [150, 212], [128, 246], [106, 212], [50, 206], [50, 146], [36, 130], [30, 90]], at: [
+      [40, 74, -1, 0], [52, 86, -0.82, 0], [84, 102, -0.52, 0], [172, 102, 0.52, 0], [204, 86, 0.82, 0], [216, 74, 1, 0], ['o', 128, 140, 58, 0, 34, 2.1], ['o', 128, 222, 14, 0, 200, 2.1],
+    ] },
+  },
+  // 形を変えずに付ける物。c 絵の中の軸・s 倍率
+  'chest-shield': { pin: 'shield', U: { c: [123, 127], s: 1.42 }, t08: { c: [128, 126], s: 1.42 }, t14: { c: [128, 126], s: 1.34 } },
+  'charm-flower': {
+    pin: 'flower',
+    U: { c: [124, 157], s: 1.18, keep: [[40, 220], [45, 165], [60, 112], [100, 112], [120, 92], [146, 92], [156, 112], [220, 98], [204, 160], [190, 195], [158, 226], [110, 216]] },
+    t08: { c: [128, 137], s: 0.86, keep: [[10, 112], [60, 80], [96, 44], [112, 52], [124, 82], [144, 84], [190, 70], [244, 126], [195, 222], [125, 244], [60, 252], [36, 220], [16, 180]] },
+    t14: { c: [133, 128], s: 0.90, keep: [[16, 95], [80, 28], [106, 14], [124, 34], [132, 60], [152, 62], [160, 76], [186, 90], [236, 92], [236, 170], [205, 216], [150, 248], [105, 248], [50, 222], [16, 165]] },
+  },
+  // 腰のひもに下げる物・髪に差す物。pin 体のどこか・c 下げる点・a 傾き。hang は、腰のひもも描く
+  'charm-pouch': { pin: 'hipR', hang: true, U: { c: [122, 60], s: 0.84, keep: [[60, 57], [196, 57], [204, 244], [60, 244]] }, t08: { c: [128, 14], s: 0.76 }, t14: { c: [126, 26], s: 0.74 } },
+  'charm-nut': { pin: 'hipR', hang: true, U: { c: [120, 42], s: 0.80, a: -14 }, t08: { c: [142, 44], s: 0.80, a: -14 }, t14: { c: [152, 52], s: 0.76, a: -18 } },
+  'charm-horn': { pin: 'hipR', hang: true, U: { c: [134, 92], s: 0.76 }, t08: { c: [120, 84], s: 0.74 }, t14: { c: [112, 72], s: 0.72 } },
+  'charm-jewel': { pin: 'hipR', hang: true, U: { c: [128, 30], s: 0.80 }, t08: { c: [128, 8], s: 0.74 }, t14: { c: [128, 10], s: 0.76 } },
+  'inst-bell': { pin: 'hipL', hang: true, U: { c: [136, 80], s: 0.86, keep: [[50, 90], [112, 90], [120, 74], [150, 72], [160, 90], [220, 110], [210, 240], [50, 240]] }, t08: { c: [128, 10], s: 0.74 }, t14: { c: [128, 8], s: 0.74 } },
+  'inst-drum': { pin: 'hipL', hang: true, U: { c: [124, 52], s: 0.80 }, t08: { c: [120, 52], s: 0.76 }, t14: { c: [128, 34], s: 0.72 } },
+  'inst-gear': { pin: 'hipL', hang: true, U: { c: [128, 26], s: 0.74 }, t08: { c: [128, 10], s: 0.72 }, t14: { c: [128, 8], s: 0.72 } },
+  'inst-staff': { pin: 'hipL', hang: true, U: { c: [92, 150], s: 1.0, a: -84 }, t08: { c: [104, 140], s: 0.98, a: -84 }, t14: { c: [100, 146], s: 0.92, a: -84 } },
+  'inst-feather': { pin: 'plume', U: { c: [48, 178], s: 1.0 }, t08: { c: [62, 160], s: 0.96 }, t14: { c: [62, 160], s: 0.92 } },
+  // 腕の割合: 横 -1/1=腕の両わき / 縦 0=肩 1=手のひら。both: 両腕に付ける・片方だけなら武器と反対の腕
+  'arm-bangle': {
+    U: { both: true, keep: [[30, 109], [46, 113], [80, 127], [128, 134], [176, 127], [210, 113], [226, 109], [228, 172], [200, 200], [128, 216], [56, 200], [28, 172]], at: [
+      [32, 112, -1.25, 0.51], [128, 138, 0.0, 0.59], [224, 112, 1.25, 0.51], [34, 166, -1.25, 0.8], [128, 211, 0.0, 0.94], [222, 166, 1.25, 0.8],
+    ] },
+    t08: { both: true, keep: [[16, 95], [60, 98], [90, 94], [128, 86], [166, 94], [196, 98], [242, 95], [242, 160], [200, 198], [128, 230], [56, 198], [16, 160]], at: [
+      [22, 112, -1.34, 0.48], [60, 100, -0.77, 0.46], [196, 100, 0.77, 0.46], [234, 112, 1.34, 0.48], ['o', 128, 150, 20, 0, 0.7, 0.76], [30, 164, -1.28, 0.79], [226, 164, 1.28, 0.79], [128, 222, 0.0, 1.0],
+    ] },
+    t14: { both: true, keep: [[8, 86], [30, 108], [60, 120], [100, 104], [128, 92], [156, 104], [196, 120], [226, 108], [248, 86], [248, 142], [200, 188], [128, 218], [56, 188], [8, 142]], at: [
+      [14, 100, -1.65, 0.37], [242, 100, 1.65, 0.37], ['o', 128, 158, 20, 0, 0.7, 0.84], [40, 165, -1.3, 0.73], [216, 165, 1.3, 0.73], [128, 210, 0.0, 0.97], [128, 100, 0.0, 0.34],
+    ] },
+  },
+  'arm-gauntlet': {
+    U: { both: true, keep: [[28, 158], [44, 174], [66, 169], [92, 183], [111, 206], [115, 226], [130, 232], [162, 168], [242, 120], [242, 56], [170, 8], [118, 28], [84, 70], [84, 112]], at: [[38, 174, -1.22, 0.42], [122, 222, 1.22, 0.42], [82, 200, 0, 0.44], [90, 112, -1.18, 0.80], [156, 156, 1.18, 0.80], [164, 26, -0.86, 1.28], [230, 96, 1.0, 1.22], [198, 60, 0.1, 1.32]] },
+    t08: { both: true, keep: [[26, 152], [38, 171], [68, 172], [98, 188], [117, 208], [122, 232], [142, 232], [152, 200], [168, 160], [242, 120], [242, 50], [165, 6], [103, 40], [94, 110], [50, 128]], at: [[32, 176, -1.24, 0.42], [120, 226, 1.24, 0.42], [80, 206, 0, 0.45], [92, 104, -1.18, 0.80], [152, 150, 1.18, 0.80], [164, 22, -0.86, 1.28], [230, 98, 1.0, 1.22], [198, 58, 0.1, 1.32]] },
+    t14: { both: true, at: [[168, 14, -1.30, 0.34], [232, 76, 1.30, 0.34], ['o', 107, 133, 20, 0, 0.80, 0.68], [58, 160, -1.05, 1.0], [114, 182, 1.05, 1.0], [26, 218, -0.80, 1.28], [70, 236, 0.60, 1.30]] },
+  },
+  'arm-band': {
+    U: { keep: [[108, 116], [126, 102], [150, 94], [196, 74], [218, 132], [192, 152], [224, 204], [186, 208], [170, 190], [130, 230], [102, 216], [118, 160], [106, 150]], at: [['o', 136, 128, 60, 0, 0.34, 0.92]] },
+    t08: { keep: [[58, 78], [112, 60], [165, 42], [218, 42], [220, 112], [190, 122], [220, 175], [214, 218], [150, 218], [120, 170], [60, 228], [22, 218], [22, 160], [90, 130], [48, 122]], at: [['o', 140, 92, 60, 0.1, 0.36, 0.88]] },
+    t14: { keep: [[16, 56], [60, 70], [105, 50], [135, 16], [165, 45], [215, 4], [228, 80], [190, 110], [236, 170], [218, 240], [185, 240], [150, 130], [118, 130], [70, 244], [30, 240], [16, 170], [80, 110], [24, 95]], at: [['o', 135, 72, 60, 0, 0.36, 0.86]] },
+  },
 };
 
 const beatQuestWearCv = (w, h) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return cv.getContext('2d', { willReadFrequently: true }); };
@@ -107,7 +167,7 @@ function beatQuestWearBend(pairs) {
   };
 }
 // 絵を曲げて、回りに M の余白を付けた W×H の面へ(頭上の飾りや広がった布が、元の絵の縁で切れないように)。mirror があれば、その x を軸に右半分を左へ返す
-function beatQuestWearWarp(im, part, pairs, W, H, M, mirror) {
+function beatQuestWearWarp(im, part, pairs, W, H, M, mirror, K = 1) { // K … 焼く細かさ(1 = 元の絵の画素)
   const sw = im.naturalWidth || im.width, sh = im.naturalHeight || im.height, k = sw / 256;
   const s = beatQuestWearCv(sw, sh);
   if (part.keep) { s.beginPath(); part.keep.forEach(([x, y]) => s.lineTo(x * k, y * k)); s.closePath(); s.clip(); }
@@ -121,12 +181,12 @@ function beatQuestWearWarp(im, part, pairs, W, H, M, mirror) {
   // 目印のある範囲だけを計算する
   const xs = pairs.map(q => q[2]), ys = pairs.map(q => q[3]), far = 70, bx0 = Math.max(-M, Math.floor(mirror == null ? Math.min(...xs) : 2 * mirror - Math.max(...xs)) - far), bx1 = Math.min(W + M, Math.ceil(Math.max(...xs)) + far), by0 = Math.max(-M, Math.floor(Math.min(...ys)) - far), by1 = Math.min(H + M, Math.ceil(Math.max(...ys)) + far);
   const ox = mirror == null ? bx0 : mirror, bw = bx1 - bx0, bh = by1 - by0;
-  const S = 8, gw = Math.ceil((bx1 - ox) / S) + 2, gh = Math.ceil(bh / S) + 2, G = new Float32Array(gw * gh * 2);
+  const S = 8, dw = Math.round(bw * K), dh = Math.round(bh * K), gw = Math.ceil((bx1 - ox) / S) + 2, gh = Math.ceil(bh / S) + 2, G = new Float32Array(gw * gh * 2);
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { const o = f(ox + i * S, by0 + j * S); G[(j * gw + i) * 2] = o[0]; G[(j * gw + i) * 2 + 1] = o[1]; }
-  const g = beatQuestWearCv(W + M * 2, H + M * 2), out = g.createImageData(bw, bh), O = out.data;
+  const g = beatQuestWearCv(Math.round((W + M * 2) * K), Math.round((H + M * 2) * K)), out = g.createImageData(dw, dh), O = out.data;
   const cub = t => [((-t + 2) * t - 1) * t / 2, ((3 * t - 5) * t * t + 2) / 2, ((-3 * t + 4) * t + 1) * t / 2, (t - 1) * t * t / 2];
-  for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
-    const px = mirror == null ? x + 0.5 : Math.abs(bx0 + x + 0.5 - mirror), gx = px / S, gy = (y + 0.5) / S, i = gx | 0, j = gy | 0;
+  for (let y = 0; y < dh; y++) for (let x = 0; x < dw; x++) {
+    const ax = (x + 0.5) / K, px = mirror == null ? ax : Math.abs(bx0 + ax - mirror), gx = px / S, gy = (y + 0.5) / K / S, i = gx | 0, j = gy | 0;
     if (i >= gw - 1) continue;
     const a = gx - i, b = gy - j, q = (j * gw + i) * 2, r = q + gw * 2;
     const at = o => (G[q + o] * (1 - a) + G[q + 2 + o] * a) * (1 - b) + (G[r + o] * (1 - a) + G[r + 2 + o] * a) * b;
@@ -137,9 +197,9 @@ function beatQuestWearWarp(im, part, pairs, W, H, M, mirror) {
       for (let l = 0; l < 4; l++) { const xx = iu + l - 1; if (xx < 0 || xx >= sw) continue; const t = cu[l] * cv[m], z = (yy * sw + xx) * 4; c[0] += A[z] * t; c[1] += A[z + 1] * t; c[2] += A[z + 2] * t; c[3] += A[z + 3] * t; e += E[z >> 2] * t; } }
     e = (e - 127.5) * 3 + 127.5;
     if (c[3] < 4 || e < 1) continue;
-    const z = (y * bw + x) * 4, al = c[3] / 255; O[z] = c[0] / al; O[z + 1] = c[1] / al; O[z + 2] = c[2] / al; O[z + 3] = e;
+    const z = (y * dw + x) * 4, al = c[3] / 255; O[z] = c[0] / al; O[z + 1] = c[1] / al; O[z + 2] = c[2] / al; O[z + 3] = e;
   }
-  g.putImageData(out, bx0 + M, by0 + M); g.translate(M, M);
+  g.putImageData(out, Math.round((bx0 + M) * K), Math.round((by0 + M) * K)); g.scale(K, K); g.translate(M, M);
   return g;
 }
 
@@ -156,6 +216,14 @@ const beatQuestWearSpots = {
     let i = 0; while (i < T.length - 2 && y > T[i + 1][0]) i++;
     const t = Math.max(0, Math.min(1, (y - T[i][0]) / (T[i + 1][0] - T[i][0]))), l = T[i][1] + (T[i + 1][1] - T[i][1]) * t, r = T[i][2] + (T[i + 1][2] - T[i][2]) * t;
     return [u, v, (l + r) / 2 + a * (r - l) / 2, y];
+  },
+  chain: (K) => ([u, v, a, b]) => { // 鎖は両端から垂れる弧
+    const C = K.chain, y = C.low + (C.end[1] - C.low) * a * a;
+    return [u, v, C.x + (C.end[0] - C.x) * a, y + b];
+  },
+  arm: (K) => ([u, v, a, b]) => { // 腕の座標。肩が 0, 0・手の方が下
+    const { S, H, w } = K.arm, l = Math.hypot(H[0] - S[0], H[1] - S[1]), t = Math.max(0, Math.min(1, b));
+    return [u, v, a * (w[0] + (w[1] - w[0]) * t), b * l];
   },
   cape: (K, side) => ([u, v, a, b]) => {
     const C = K.cape, [[x0, y0], [x1, y1], [x2, y2]] = [C[side].shoulder, C[side].edge, C[side].hem];
@@ -182,20 +250,20 @@ const beatQuestWearPairs = (at, spot) => at.flatMap(p => {
   return [[0, 0], [1, 0], [0.7, 0.7], [0.7, -0.7], [0, 1], [0, -1], [0.45, 0], [0, 0.45], [0, -0.45], [-1, 0], [-0.7, 0.7], [-0.7, -0.7], [-0.45, 0]].slice(0, p[0] === 'h' ? 9 : 13).map(([i, j]) => [u + i * r, v + j * r, x + i * r * s, y + j * r * s]);
 });
 
-// 体の後ろと前の2枚を作る。どちらも元の絵の画素で、回りに m の余白がある(元の絵の左上 = 面の m, m)。印が切・表に無い子・装備なしは null
+// 体の後ろ・前・腕に付ける物を作る。後ろと前は、元の絵の画素で、回りに m の余白がある(元の絵の左上 = 面の m, m)。印が切・表に無い子・装備なしは null
 //   gear { 'chest-mask': 絵 }・ranks { 'chest-mask': 'U' } / posed … 武器を持たせた後の体(元の絵と同じ置き方)。腕を動かした後の形に影を落とす
 //   hide … 見せない部位の id の並び(装備の枠と同じ 'arm' 腕・'chest' 胸・'charm' お守り・'inst' 楽器。社長「部位ごとのオンオフ機能も忘れずに」)。見た目だけで、効果はそのまま
-function beatQuestWearLayers(sp, base, gear, ranks, posed = base, hide = []) {
+function beatQuestWearLayers(sp, base, gear, ranks, { posed = base, hide = [], arms = null, k = 1 } = {}) {
   const K = BEAT_QUEST_WEAR_KIDS[sp];
   if (!BEAT_QUEST_WEAR_ON || !K || !gear) return null;
   gear = Object.fromEntries(Object.entries(gear).filter(([name]) => !hide.includes(name.split('-')[0])));
   if (!Object.keys(gear).length) return null;
   const W = base.naturalWidth || base.width, H = base.naturalHeight || base.height, M = Math.round(W * 0.12);
-  const sheet = () => { const g = beatQuestWearCv(W + M * 2, H + M * 2); g.translate(M, M); return g; };
-  const lay = (g, cv) => g.drawImage(cv, -M, -M); // 余白つきの面どうしを重ねる
+  const sheet = () => { const g = beatQuestWearCv(Math.round((W + M * 2) * k), Math.round((H + M * 2) * k)); g.scale(k, k); g.translate(M, M); return g; };
+  const lay = (g, cv) => g.drawImage(cv, -M, -M, cv.width / k, cv.height / k); // 余白つきの面どうしを重ねる
   const back = sheet(), front = sheet();
   const spec = (name) => gear[name] && BEAT_QUEST_WEAR_GEAR[name]?.[ranks[name]];
-  const bake = (name, part, where, axis, side) => beatQuestWearWarp(gear[name], part, beatQuestWearPairs(part.at, beatQuestWearSpots[where](K, side)), W, H, M, axis);
+  const bake = (name, part, where, axis, side) => beatQuestWearWarp(gear[name], part, beatQuestWearPairs(part.at, beatQuestWearSpots[where](K, side)), W, H, M, axis, k);
   const tint = (g, paint) => { g.save(); g.globalCompositeOperation = 'source-atop'; paint(g); g.restore(); };
   // 引き伸ばした縁を、なめらかな線で切りそろえて細い縁取りを付ける。line は切る線、corner はその外側を回る点。corner の側を消す
   const trim = (g, line, corner) => {
@@ -207,7 +275,7 @@ function beatQuestWearLayers(sp, base, gear, ranks, posed = base, hide = []) {
   // 体に落ちる影。体の外(背景)には落とさない
   const drop = (cv, blur, dy, color) => {
     const s = sheet();
-    s.shadowColor = color; s.shadowBlur = blur; s.shadowOffsetY = dy; lay(s, cv); s.shadowColor = 'transparent';
+    s.shadowColor = color; s.shadowBlur = blur * k; s.shadowOffsetY = dy * k; lay(s, cv); s.shadowColor = 'transparent';
     s.globalCompositeOperation = 'destination-in'; s.drawImage(posed, 0, 0);
     lay(front, s.canvas);
   };
@@ -217,7 +285,7 @@ function beatQuestWearLayers(sp, base, gear, ranks, posed = base, hide = []) {
     const s = sheet(), path = new Path2D(), was = sheet();
     for (const d of paths) path.addPath(new Path2D(d));
     s.save(); s.clip(path); s.drawImage(base, 0, 0); s.restore();
-    was.shadowColor = 'rgba(28,12,48,0.7)'; was.shadowBlur = W * 0.012; was.shadowOffsetY = W * 0.004; lay(was, s.canvas);
+    was.shadowColor = 'rgba(28,12,48,0.7)'; was.shadowBlur = W * 0.012 * k; was.shadowOffsetY = W * 0.004 * k; lay(was, s.canvas);
     tint(front, g => lay(g, was.canvas)); // 装備の無い所(素の体・背景)には何も足さない
   };
 
@@ -228,10 +296,10 @@ function beatQuestWearLayers(sp, base, gear, ranks, posed = base, hide = []) {
       const c = bake('chest-mantle', G.back, 'cape', null, side), x = Math.round(K.cape.x), [from, w] = side === 'l' ? [-M, x + M] : [x, W + M - x];
       const edge = beatQuestWearSpots.cape(K, side), far = side === 'l' ? -M : W + M, line = smooth(24, t => edge([0, 0, 1 + 0.5 * Math.max(0, t - 0.6) ** 2, t * 0.74]).slice(2));
       trim(c, line, [[far, line[24][1]], [far, -M], [line[0][0], -M]]);
-      cloth.drawImage(c.canvas, from + M, 0, w, H + M * 2, from, -M, w, H + M * 2);
+      cloth.save(); cloth.beginPath(); cloth.rect(from, -M, w, H + M * 2); cloth.clip(); lay(cloth, c.canvas); cloth.restore();
     }
     // 体の影を布に落とす。体のすぐ後ろほど暗く、離れるほど明るい
-    tint(cloth, g => { g.shadowColor = 'rgba(28,12,48,0.85)'; g.shadowBlur = W * 0.055; g.drawImage(posed, 0, 0); });
+    tint(cloth, g => { g.shadowColor = 'rgba(28,12,48,0.85)'; g.shadowBlur = W * 0.055 * k; g.drawImage(posed, 0, 0); });
     tint(cloth, g => { g.fillStyle = 'rgba(30,16,52,0.14)'; g.fillRect(-M, -M, W + M * 2, H + M * 2); });
     lay(back, cloth.canvas);
     const clasp = bake('chest-mantle', G.front, 'neck', K.neck.x);
@@ -255,7 +323,13 @@ function beatQuestWearLayers(sp, base, gear, ranks, posed = base, hide = []) {
     drop(vest.canvas, W * 0.016, W * 0.010, 'rgba(96,26,70,0.55)');
     lay(front, vest.canvas);
   }
-  if (spec('chest-mantle') || spec('chest-vest')) again([K.chin]); // あごを、えりや肩ひもの上へ
+  G = spec('chest-pendant');
+  if (G) {
+    const chain = bake('chest-pendant', G, 'chain');
+    drop(chain.canvas, W * 0.012, W * 0.008, 'rgba(96,26,70,0.55)');
+    lay(front, chain.canvas);
+  }
+  if (spec('chest-mantle') || spec('chest-vest') || spec('chest-pendant')) again([K.chin]); // あごを、えりや肩ひもの上へ
   G = spec('chest-mask');
   if (G) {
     const mask = bake('chest-mask', G, 'face', G.mirror ? K.face.x : null);
@@ -263,11 +337,50 @@ function beatQuestWearLayers(sp, base, gear, ranks, posed = base, hide = []) {
     lay(front, mask.canvas);
     again([...K.eyes.map(([x, y, rx, ry]) => `M${x - rx} ${y}A${rx} ${ry} 0 1 0 ${x + rx} ${y}A${rx} ${ry} 0 1 0 ${x - rx} ${y}Z`), ...K.over]); // 目・くちばし・鼻先
   }
-  return { back: back.canvas, front: front.canvas, m: M };
+  // 腕に付ける物: 腕の座標で1枚だけ焼き、腕の向きに合わせて回して置く(技で腕を振る時も同じ1枚)。左の腕は左右に返す
+  const { S, H: palm, mir } = K.arm, A = M, limb = Object.keys(gear).filter(n => n.startsWith('arm-') && spec(n)).map(n => {
+    const P = spec(n), g = beatQuestWearWarp(gear[n], P, beatQuestWearPairs(P.at, beatQuestWearSpots.arm(K)), A, A * 2.6, A, null, k);
+    return { both: !!P.both, cv: g.canvas, x: -A, y: -A, w: g.canvas.width / k, h: g.canvas.height / k };
+  });
+  // arms [左の腕の向き, 右の腕の向き](弧度・元の絵の向きは null)。武器を持って腕を上げた時に渡す
+  const down = Math.atan2(palm[1] - S[1], palm[0] - S[0]);
+  if (limb.length) {
+    const s = sheet();
+    for (const side of [0, 1]) for (const L of limb) {
+      if (!side && !L.both) continue;
+      const a = arms && arms[side] != null ? arms[side] : down;
+      s.save(); if (!side) { s.translate(mir, 0); s.scale(-1, 1); }
+      s.translate(S[0], S[1]); s.rotate((side ? a : arms && arms[0] != null ? Math.PI - a : a) - Math.PI / 2); s.drawImage(L.cv, L.x, L.y, L.w, L.h); s.restore();
+    }
+    drop(s.canvas, W * 0.010, W * 0.006, 'rgba(96,26,70,0.5)');
+    lay(front, s.canvas);
+  }
+  // 腰のひも。2色のより目。色は下げる物の絵から取る
+  const pins = Object.keys(gear).filter(n => BEAT_QUEST_WEAR_GEAR[n]?.pin && spec(n)), hung = pins.filter(n => BEAT_QUEST_WEAR_GEAR[n].hang);
+  if (hung.length) {
+    const t = beatQuestWearCv(1, 1); t.drawImage(gear[hung[0]], 0, 0, 1, 1);
+    const c = [...t.getImageData(0, 0, 1, 1).data].slice(0, 3), mix = (to, v) => `rgb(${c.map(q => Math.round(q + (to - q) * v)).join(',')})`;
+    const [a, b, d] = K.cord, s = sheet(), line = (w, color, dash, off = 0) => { s.beginPath(); s.moveTo(...a); s.quadraticCurveTo(b[0], b[1] * 2 - (a[1] + d[1]) / 2, ...d); s.setLineDash(dash || []); s.lineDashOffset = off; s.lineWidth = w; s.strokeStyle = color; s.stroke(); };
+    line(17, mix(10, 0.72)); line(12, mix(20, 0.25)); line(12, mix(255, 0.42), [7, 9]); line(4, mix(255, 0.62), [6, 10], 1);
+    drop(s.canvas, W * 0.008, W * 0.006, 'rgba(96,26,70,0.5)');
+    lay(front, s.canvas);
+  }
+  // 形を変えずに付ける物
+  for (const name of pins) {
+    G = spec(name);
+    const s = sheet(), im = gear[name], z = 256 / (im.naturalWidth || im.width), [x, y, size, turn] = K.pin[BEAT_QUEST_WEAR_GEAR[name].pin], q = G.s * Math.abs(size);
+    s.imageSmoothingQuality = 'high'; // 倍率が負なら左右を返す
+    s.translate(x, y); s.scale(Math.sign(size), 1); s.rotate((turn + (G.a || 0)) * Math.PI / 180); s.scale(q, q); s.translate(-G.c[0], -G.c[1]);
+    if (G.keep) { s.beginPath(); G.keep.forEach(q => s.lineTo(...q)); s.clip(); }
+    s.scale(z, z); s.drawImage(im, 0, 0);
+    drop(s.canvas, W * 0.014, W * 0.010, 'rgba(70,16,52,0.6)');
+    lay(front, s.canvas);
+  }
+  return { back: back.canvas, front: front.canvas, limb, m: M, k };
 }
 // 1枚にまとめる(元の絵と同じ大きさ。はみ出した所は切れる)
 function beatQuestWear(sp, base, gear, ranks, hide = []) {
-  const L = beatQuestWearLayers(sp, base, gear, ranks, base, hide);
+  const L = beatQuestWearLayers(sp, base, gear, ranks, { hide });
   if (!L) return base;
   const g = beatQuestWearCv(base.naturalWidth || base.width, base.naturalHeight || base.height);
   g.drawImage(L.back, -L.m, -L.m); g.drawImage(base, 0, 0); g.drawImage(L.front, -L.m, -L.m);
