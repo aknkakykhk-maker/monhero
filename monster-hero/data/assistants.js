@@ -19385,7 +19385,9 @@ const beatQuestStoryLines = (no, which) => {
     if (typeof bg === 'string' && BEAT_QUEST_STORY_BG[bg]) bg = BEAT_QUEST_STORY_BG[bg];
     else if (i === 0 && part && !bg && BEAT_QUEST_STORY_PART_BG[no] && BEAT_QUEST_STORY_PART_BG[no][part]) bg = BEAT_QUEST_STORY_PART_BG[no][part];
     if (!bg && l && typeof l.fxText === 'string' && BEAT_QUEST_STORY_LINE_BG[no]) { const k = Object.keys(BEAT_QUEST_STORY_LINE_BG[no]).find((x) => l.fxText.startsWith(x)); if (k) bg = BEAT_QUEST_STORY_LINE_BG[no][k]; }
-    out.push(bgm !== (l && l.bgm) || bg !== (l && l.bg) ? { ...l, bgm, ...(bg ? { bg } : {}) } : l);
+    // bqPlace … 台本に書いてある場所の名前。第5章から先は仮の絵を使い回すので、環境音は絵でなく、この名前で選ぶ(39-beat-quest-story-sound.jsx)
+    const place = l && typeof l.bg === 'string' && /^</.test(l.bg) ? l.bg.replace(/^<|・仮>$/g, '') : '';
+    out.push(bgm !== (l && l.bgm) || bg !== (l && l.bg) ? { ...l, bgm, ...(bg ? { bg } : {}), ...(place ? { bqPlace: place } : {}) } : l);
   });
   const pick = (k) => ep[k];
   // mid … 1戦目と2戦目の間に流す分がある話(第1話・2026-12-24)は、間の分とボスの前を別に流すので、始まりには入れない
