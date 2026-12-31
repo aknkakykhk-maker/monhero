@@ -49,14 +49,17 @@ function readTable(text, now) {
 }
 // GitHub は max-parallel の外で待つ台も queued として返す。初回の予約と10台の組が
 // 確認できるときだけ、同時には動けない待機分を引く。実際に動いている台は引かない。
+// 道具を通さなかった回も、10台の印が付く所(この道具)を1度も通っていない枝なら、ふつうの台数しか同時に動かない。
+// 前は12台と数えていたので、素の push が続くと、順番を守る人だけが30分待っても送れなかった(2026-12-31 23時。実際は4台ずつの回を74台と数えた)。
 function waitingOutsideLimit(r, grants) {
   if (r.event !== 'pull_request' || r.run_attempt !== 1 || !r.head_sha) return 0;
   const grant = grants.find(g => !g['取消'] && g['枝'] === r.head_branch && g['先端'] === r.head_sha);
-  if (grant?.['台'] !== costOf(r.head_branch)) return 0; // 予約不明・重い直しは全部数える
+  // 印は PR の本文に残る。前に重い直しの予約を取った枝は、今回の予約が無くても10台で動くかもしれないので全部数える
+  if (grant ? grant['台'] !== costOf(r.head_branch) : grants.some(g => g['枝'] === r.head_branch && g['台'] > costOf(r.head_branch))) return 0;
   const shards = (r.jobs || []).filter(j => /^wide-checks-shard \(([1-9]|10)\)$/.test(j.name));
   if (shards.length !== 10 || new Set(shards.map(j => j.name)).size !== 10) return 0;
   const left = shards.filter(j => j.status !== 'completed');
-  const limit = grant['台'] - 2; // build と site-compare は別に数える
+  const limit = costOf(r.head_branch) - 2; // build と site-compare は別に数える
   return Math.min(left.filter(j => j.status === 'queued').length, Math.max(0, left.length - limit));
 }
 // 動いている検査が使う台: 枝の名前(夜の検査は回の番号)→ 台の数。run.jobs は、その回の仕事の一覧。本番の公開(main への push)は数えない
