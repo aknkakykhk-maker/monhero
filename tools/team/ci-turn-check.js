@@ -129,12 +129,15 @@ const matrix = (ref, active) => run(ref, 'pull_request', { head_sha: me(ref).sha
   assert.equal(used(matrix('a', 0), ordinary), 6, 'まだ起動していない4台も見込む');
   assert.equal(used(matrix('a', 5), ordinary), 7, '動いている台を引かない');
   assert.equal(used(a, grant('a', 12)), 12, '重い直しの起動中は12台');
-  for (const g of [{ ...ordinary, 枝: 'b' }, { ...ordinary, 先端: '前の版' }, { ...ordinary, 取消: true }])
-    assert.equal(used(a, g), 12);
+  // 道具を通さなかった回: 重い直しの予約を1度も取っていない枝なら、同時に動く6台。取った事があれば(印が残る)全部数える
+  for (const more of [{ 枝: 'b' }, { 先端: '前の版' }, { 取消: true }]) assert.equal(used(a, { ...ordinary, ...more }), 6);
+  for (const more of [{ 先端: '前の版' }, { 取消: true }]) assert.equal(used(a, { ...grant('a', 12), ...more }), 12, '10台の印が残る枝を少なく数えた');
+  assert.equal(used(matrix('a', 7), { ...ordinary, 枝: 'b' }), 9, '実際に動いている台は必ず数える');
+  assert.equal(used(matrix(BATCH, 8), { ...ordinary, 枝: 'b' }), 10);
   assert.equal(used({ ...a, run_attempt: 2 }, ordinary), 12);
   assert.equal(used({ ...a, jobs: a.jobs.slice(0, -1) }, ordinary), 11);
   assert.equal(used({ ...a, jobs: a.jobs.slice(0, -1).concat(a.jobs[2]) }, ordinary), 12);
-  assert.equal(running([a], T).used.a, 12, '予約が不明なら引かない');
+  assert.equal(running([a], T).used.a, 6, '道具を通さないふつうの回を、同時に動けない台まで数えた');
 }
 
 // 作り物の世界で待つ
