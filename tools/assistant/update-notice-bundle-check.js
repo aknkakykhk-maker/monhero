@@ -8,6 +8,7 @@
 //
 //   node tools/assistant/update-notice-bundle-check.js
 const { passTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -41,6 +42,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
   const untilBundle = async () => { for (let i = 0; i < 60; i++) { if (await bundle()) return true; await s.dismissOverlays(1); await s.wait(300); } return !!(await bundle()); };
   try {
     await prepareLegacy(s);
+    await s.page.addInitScript(eventStorySeed()); // 期間中のお話(お正月など)が先に流れると、知らせはその後まで待つ
     await s.boot({ toHome: false });
     await passTitle(s.page); await s.wait(2200);
     const shown = await untilBundle();

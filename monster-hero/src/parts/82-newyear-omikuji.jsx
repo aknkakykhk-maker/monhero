@@ -13,7 +13,7 @@ const NEWYEAR_GLYPHS = Object.freeze({
 // 絵は images/newyear/(箱・棒・紙・結んだおみくじ。原本は tools/art-sources/promo/newyear-2027/event/・作り方は tools/assistant/newyear-costume-make.py)
 const NEWYEAR_CSS = `
 .nyo{position:fixed;inset:0;z-index:10040;overflow:hidden;background:#1d0f0b;color:#fff;font-weight:700;display:flex;flex-direction:column;--wood:url("images/newyear/wood.webp");--woodd:url("images/newyear/wood-dark.webp");--washi:url("images/newyear/washi.webp");--gold:linear-gradient(180deg,#fff0bd,#d9a441 45%,#8a5a17 55%,#e9c268)}
-html[data-nyo-cover] .mh-home-scene,html[data-nyo-cover] .mh-home-scene *{visibility:hidden!important;animation-play-state:paused!important}
+html[data-nyo-cover] .mh-home-scene,html[data-nyo-cover] .mh-home-scene *,html[data-nyo-cover] [data-assistant-life-home-faces],html[data-nyo-cover] [data-assistant-life-home-faces] *{visibility:hidden!important;animation-play-state:paused!important}
 .nyo *{box-sizing:border-box}
 .nyo-bg{position:absolute;inset:0;background:var(--bg) center 38%/cover}
 .nyo-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,10,6,.28),rgba(24,10,6,.04) 30%,rgba(24,10,6,.62))}
