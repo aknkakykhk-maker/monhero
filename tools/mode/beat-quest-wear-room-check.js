@@ -18,7 +18,7 @@ const wear = require('./beat-quest-wear-inject.js');
     if (A.includes('--soon')) await wear.load(pg); await wear.dress(pg, []); await pg.evaluate(() => { const get = HTMLCanvasElement.prototype.getContext, none = () => ({}); // WebGL は、写す所が空の代わりの物にする
       HTMLCanvasElement.prototype.getContext = function (k, ...a) { if (k !== 'webgl') return get.call(this, k, ...a); const o = { canvas: this, isContextLost: () => false, getProgramParameter: () => true, getExtension: () => null }; return new Proxy(o, { get: (t, n) => (n in t ? t[n] : n in WebGLRenderingContext ? WebGLRenderingContext[n] : none) }); };
       const put = BEAT_QUEST_WEAR_IN.stage; window.__put = 0; BEAT_QUEST_WEAR_IN.stage = (...a) => { window.__put++; return put(...a); }; }); return pg; };
-  const pages = await Promise.all([1, 2, 3, 4].map(open));
+  const pages = await Promise.all((HALF >= 0 ? [1] : [1, 2, 3, 4]).map(open)); // 小分けの時は1ページだけ。4ページだとブラウザが4.4GBを使い、4本を同時に回す検査機が息切れして、組み立てが40秒を超えた(1ページなら2GB・2027-01-01)
   const jobs = await pages[0].evaluate(([SP, TECH]) => { const kids = Object.keys(BEAT_QUEST_WEAR_KIDS).filter((s) => ALL_PLAYER_MONSTERS[s] && (!SP || SP.split(',').includes(s))), L = [];
     for (const sp of kids) { for (const n of new Set(beatQuestTechsOf(sp).map((t) => t.name))) L.push({ sp, name: n }); for (const form of BEAT_QUEST_WEAPON_FORMS_OF[sp] || []) for (const line of [1, 2, 3]) L.push({ sp, form, line }); }
     for (const o of BEAT_QUEST_FOE_OWN) { const [look, tech] = o.split('/'); for (let ep = 1; ep <= 10; ep++) { const p = beatQuestRunPlan({ party: { members: [{ sp: 'Mocchi', exp: 900 }] }, boss: beatQuestStoryBossOf(ep), seed: 11 }), f = p[p.length - 1]; if ((f.look || f.sp) === look) { L.push({ sp: kids[0], foe: tech, ep }); break; } } }
