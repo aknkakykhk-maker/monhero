@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-12:10 JST 確認 · 12月31日
+12:50 JST 確認 · 12月31日
 
 ## 最新状況（以下の過去の記録より優先）
+- **12/31 12:50 JST 確認**：窓口が [#11330](https://github.com/aknkakykhk-maker/monhero/pull/11330) 過去イベントのクリスマス特別編の白い写真を修正・マージ、最終 `68e81b68` [CI52891974464](https://github.com/aknkakykhk-maker/monhero/actions/runs/52891974464) success、main `12eaf214` [Pages52894404958](https://github.com/aknkakykhk-maker/monhero/actions/runs/52894404958) success。差分で専用写真参照と既存写真の選択維持を確認。実機未確認。#11321 `ab94043a` は未マージ下書きのまま。連絡枝に新規依頼なし、ぽっけ稼働0、コード・マージ・公開変更なし。
 - **12/31 12:10 JST 配信確認**：#11329 の main `6e98526c` [Pages52888617890](https://github.com/aknkakykhk-maker/monhero/actions/runs/52888617890) success。刻印26種類・武器の銘と染色・装備能力表示等の配信処理が成功。実機動作は未確認。#11321 `ab94043a` 未マージ下書きのまま、連絡枝に新規依頼なし。ぽっけ稼働サブエージェント0、コード・マージ・公開変更なし。
 - **12/31 11:52 JST 確認**：窓口が [#11329](https://github.com/aknkakykhk-maker/monhero/pull/11329) 武器の刻印26種類・銘・染色・装備能力表示等をマージ、最終 `8faa2afc` [CI52884873125](https://github.com/aknkakykhk-maker/monhero/actions/runs/52884873125) success、main `6e98526c`。[Pages52888617890](https://github.com/aknkakykhk-maker/monhero/actions/runs/52888617890) 実行中。銘・染色の追加点検は前回窓口に伝達済み、実機未確認。データ切替 #11321 `ab94043a` は未マージ下書きのまま。連絡枝に新規依頼なし、ぽっけ稼働サブエージェント0、コード・マージ・公開変更なし。
 - **12/31 11:32 JST 武器の銘・染色点検**：#11329 `8faa2afc` に刻印拡張、銘・染色、鍵等の追加差分、[CI52884873125](https://github.com/aknkakykhk-maker/monhero/actions/runs/52884873125) 待機。武器v3内nick/dye追加、保存・正規化・鍵つき分解除外をソース照合。既存gear-board検査で再開・描画を確認するが、再開後一括分解までの検査は別途必要（既存検査で担保済みなら重複不要）。[窓口へ](https://github.com/aknkakykhk-maker/monhero/blob/4d1a165deccf982f9dcb77fb787cc4ccdb0351db/docs/progress/beat-quest-handoff/requests/pokke-1231-arm-look-checkpoint.md) 隔離2本のうち通常武器だけ消えること、#11321統合時1→2→1後も銘・色・鍵維持を点検提案。銘つき武器の消失を確認したわけではない。main `d464169d`、#11321 `ab94043a` 不変。新規ぽっけ実装依頼なし、稼働0、コード・マージ・公開なし。
