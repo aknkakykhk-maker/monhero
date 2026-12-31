@@ -102,7 +102,7 @@ function fixed(no, stage = 1, index = 0, mode = 'story', team = null, level = le
   assert.equal(s.arms.items.length, good || no >= 11 ? 12 : no + (road ? 1 : 2));
   for (const w of s.arms.items) {
     assert.equal(w.tier, tier);
-    assert.equal(w.plus, max ? Q.beatQuestArmPlusMax(w) : good ? 8 : plus);
+    assert.equal(w.plus, max ? Q.beatQuestWeaponPlusMax(w.tier) : good ? 8 : plus);
     assert.equal(w.dup, max ? Q.BEAT_QUEST_ARM_GROW.dupMax : good ? 1 : 0);
   }
   for (const [i, m] of s.party.members.entries()) s.armWield[key(m)] = range(0, 3).map(j => rows[i][j]?.uid || null);

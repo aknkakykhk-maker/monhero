@@ -96,7 +96,7 @@ ok('大剣はランク3・譜面は HELL 並みまで・防御ダウン中の役
       const UP2 = [1.26, 1.27, 1.28, 1.2933, 1.3067, 1.32, 1.33, 1.34, 1.35, 1.36]; // 味方の武器の能力の分(r1226-591)
       const storyHp = [7500, 8300, 9300, 10300, 12000, 11300, 12800, 14500, 16400, 20000].map((v, i) => Math.round(v * UP2[i]))[no - 11];
       const lapHp = [3840, 3918, 4166, 4285, 4416, 4520, 4813, 4988, 5379, 5600].map((v, i) => Math.round(v * UP2[i]))[no - 11];
-      const storyUp = [1.2, 1, 0.9, 1, 0.75, 1, 1, 0.8, 1, 1][no - 11]; // 話ごとのライフの調整(社長 2026-12-31「全体をもっと難しく」。長すぎる3話はライフを減らし、攻撃を大きく上げた)
+      const storyUp = [1.166, 1.094, 0.998, 1.12, 0.763, 1.028, 1.155, 1.018, 1.182, 1.194][no - 11]; // 話ごとのライフの調整(社長 2027-01-01 r1226-742。敵の強さの線 29 + 67×(話−1)^1.10 に合わせた数)
       const baseLap = start(plain[2], true).foe;
       good &&= Math.abs(story.foe.hpMax - storyHp * storyUp) <= 1 && st.foe.hpMax === storyHp && story.foe.atk > st.foe.atk
         && Math.abs(lap.foe.hpMax - lapHp) <= 1 /* 端数 */ && lapHp < baseLap.hpMax && lap.foe.atk > baseLap.atk && !same(story.foe, lap.foe);
