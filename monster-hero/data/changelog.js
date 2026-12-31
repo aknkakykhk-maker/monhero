@@ -41,7 +41,7 @@
 const CHANGELOG = [
   { date:'2027-01-01 03:54', type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'ビートクエストの図鑑に、いまの武器が並ぶようになりました',
-    items:['持ち物の「図鑑」で、24種類の武器を集めた数が分かります。前は、手に入らない武器が「？？？」のまま並んでいました。',
+    items:['持ち物の「図鑑」で、集めた武器の数が分かります。前は、手に入らない武器が「？？？」のまま並んでいました。',
       '分解した武器も、図鑑には残ります。',
       '分け方を、持ち物と同じ「武器・防具・アクセ」にそろえました。'] },
   { date:'2027-01-01 03:15', type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',

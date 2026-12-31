@@ -904,6 +904,13 @@ const bqgCodexAll = () => (bqgCodexList = bqgCodexList || [
 // 武器の形 → 見つけた品の並び [{ tier, uniq? }](装備ランクの小さい順・専用武器は後ろ)
 const bqgCodexFound = (arms) => { const out = {}; for (const x of beatQuestArmsMet(arms)) { const m = /^([a-z]+)-(?:(\d+)|([\w]+))$/.exec(x); if (m) (out[m[1]] = out[m[1]] || []).push(m[2] ? { tier: Number(m[2]) } : { tier: 1, uniq: m[3] }); } for (const l of Object.values(out)) l.sort((a, b) => !!a.uniq - !!b.uniq || a.tier - b.tier); return out; };
 const bqgCodexBases = (id) => (id === 'kiki_ribbon_n' ? ['n', 'u', 'r', 'l'].map((r) => `kiki_ribbon_${r}`) : [id]);
+// 今の版で手に入る道がある品か。無い品は並べず、総数にも入れない(もう見つけた品は出す)。
+//   武器 … 落ちる種類(体験版は3体のだれかが使える種類だけ・beatQuestFarmForms)か、遊べる話で渡す武器 / 防具・アクセ … 遊べる章までに落ちる品。使える子や章が増えれば、自動で並ぶ
+const bqgCodexWays = () => {
+  const chapters = beatQuestStoryChapterList(), eps = chapters.reduce((n, c) => n + c.episodes.length, 0), last = Math.max(0, ...chapters.map((c) => c.chapter));
+  const forms = new Set(beatQuestFarmForms('', 0)); for (let no = 1; no <= eps; no++) for (const [form] of beatQuestArmGiftsOf(no)) forms.add(form);
+  return (c) => (c.form ? forms.has(c.form) : bqgCodexBases(c.id).some((id) => (BEAT_QUEST_GEAR_BY_ID[id].chapter || 1) <= last));
+};
 // 持ち物の絞り込み(その場だけ・保存しない)。rar … 選んだレア度の id / free … 付けていない物 / fresh … 新着 / open … 鍵なし
 const BQG_FILTER_NONE = Object.freeze({ rar: [], insc: [], free: false, fresh: false, open: false });
 const bqgFilterCount = (f) => (f.rar.length ? 1 : 0) + (f.insc.length ? 1 : 0) + (f.free ? 1 : 0) + (f.fresh ? 1 : 0) + (f.open ? 1 : 0);
@@ -932,8 +939,9 @@ const BeatQuestGearFilter = ({ value, count, onApply, onClose }) => {
 const BeatQuestGearCodex = ({ st, onBack, lab = '' }) => {
   const [tab, setTab] = React.useState('all');
   const [sel, setSel] = React.useState('');
-  const all = bqgCodexAll();
-  const found = bqgCodexFound(st.arms), had = beatQuestCodexGot(st.codex, st.gear), got = new Set(all.filter((c) => (c.form ? found[c.form] : bqgCodexBases(c.id).some((id) => had.has(id)))).map((c) => c.id));
+  const every = bqgCodexAll();
+  const found = bqgCodexFound(st.arms), had = beatQuestCodexGot(st.codex, st.gear), got = new Set(every.filter((c) => (c.form ? found[c.form] : bqgCodexBases(c.id).some((id) => had.has(id)))).map((c) => c.id));
+  const way = bqgCodexWays(), all = every.filter((c) => got.has(c.id) || way(c));
   const inTab = (id) => all.filter((c) => id === 'all' || c.tab === id);
   const list = inTab(tab), total = all.length, have = all.filter((c) => got.has(c.id)).length;
   const cur = all.find((c) => c.id === sel) || null, curGot = cur && got.has(cur.id), curBase = cur && !cur.form ? BEAT_QUEST_GEAR_BY_ID[cur.id] : null;
