@@ -1050,6 +1050,7 @@ function MsxPlay({ owned, run, setRun, onPause, onQuit, callNameOf, bondLvOf, de
   // 期の区切りの演出(56-monsuc-kifx.jsx)を見終えたターン(保存しない。読み直したときはもう一度出る)
   const [kiAt, setKiAt] = useState(null);
   // トレーニングしている場面(56-monsuc-actfx.jsx)をまだ見せていないターン。押した直後だけ立てる(読み直したときは出さない・保存しない)
+  const [careAt, setCareAt] = useState(''); // 休む・遊ぶ・通院で、結果の場面まで見せた行動(56-monsuc-care.jsx)
   const [actAt, setActAt] = useState(null);
   // 押す前の育成(演出のあいだ、上の帯に結果を先に見せない。Fable の点検 ①-11。保存しない)
   const [actFrom, setActFrom] = useState(null);
@@ -1230,12 +1231,15 @@ function MsxPlay({ owned, run, setRun, onPause, onQuit, callNameOf, bondLvOf, de
     const evLine = o.event ? (o.event.story ? ((typeof msxCheerType === 'function' && msxPickLine({ ...ctx, cheer: msxMemberName(evMember) }, `cheer.${msxCheerType(evMember)}.ep${o.event.story}`, { who: 'narr' })) || msxPickLine({ ...ctx, cheer: msxMemberName(evMember) }, `cheer.base.ep${o.event.story}`, { who: 'narr' })) : msxPickLine({ ...ctx, cheer: msxMemberName(evMember) }, `cheer.lot.${MSX_LOT[o.event.lottery] || 'friend'}`, { who: '*' })) : null;
     const bandS = acting && actFrom ? actFrom : null; // 演出のあいだは押す前の値
     const careOn = !isTrain && !acting && typeof msxCareOn === 'function' && msxCareOn(o); // 休む・遊ぶ・通院の場面(56-monsuc-care.jsx)
+    // 途中の場面(眠っている・診てもらっている)の間は、結果の文・助手の一言・数の動きを出さない(題字より先に結果が読めていた。ミハリ75の気づき)
+    const careKey = `${s.id}-${s.turn}-${o.kind}`, careWait = careOn && careAt !== careKey;
+    const careS = careWait ? { ...s, hp: Number.isFinite(o.hpFrom) ? o.hpFrom : s.hp, stress: Number.isFinite(o.stFrom) ? o.stFrom : s.stress, yosu: { ...s.yosu, ...Object.fromEntries((o.cured || []).map((k) => [k, { visits: 0 }])) } } : null;
     const hpUp = !isTrain && Number.isFinite(o.hpFrom) && Number.isFinite(s.hp) ? Math.round(s.hp - o.hpFrom) : 0;
     const stDown = !isTrain && Number.isFinite(o.stFrom) ? Math.round(o.stFrom - s.stress) : 0;
     body = (<>
-      {bandS ? <MsxBand s={bandS} v={SUC.peek(bandS)} ev={SUC.evaluate(bandS)} {...(isTrain ? {} : { hpFrom: o.hpFrom, stFrom: o.stFrom, gainTag: typeof MsxGaugeFx !== 'function' })}/> : <MsxBand s={s} v={v} ev={ev} {...(isTrain ? {} : { hpFrom: o.hpFrom, stFrom: o.stFrom, gainTag: typeof MsxGaugeFx !== 'function' })}/>}
+      {bandS ? <MsxBand s={bandS} v={SUC.peek(bandS)} ev={SUC.evaluate(bandS)} {...(isTrain ? {} : { hpFrom: o.hpFrom, stFrom: o.stFrom, gainTag: typeof MsxGaugeFx !== 'function' })}/> : careS ? <MsxBand s={careS} v={v} ev={ev}/> : <MsxBand s={s} v={v} ev={ev} {...(isTrain ? {} : { hpFrom: o.hpFrom, stFrom: o.stFrom, gainTag: typeof MsxGaugeFx !== 'function' })}/>}
       <div className={`v-scene${isTrain && !acting ? ' msx-trres' : ''}`} style={{ flex: '1 1 0' }}>
-        {careOn ? <MsxCareScene key={`care-${s.turn}-${o.kind}`} run={run} o={o}/> : <><img className="bg" src={isTrain ? msxResBg(o.result, s.turn) : msxHomeBg('day', s.turn)} alt=""/><div className="sh"/></>}
+        {careOn ? <MsxCareScene key={`care-${s.turn}-${o.kind}`} run={run} o={o} onShown={() => setCareAt(careKey)}/> : <><img className="bg" src={isTrain ? msxResBg(o.result, s.turn) : msxHomeBg('day', s.turn)} alt=""/><div className="sh"/></>}
         {axCutOn ? <MsxAxCutin key={`ax-${s.turn}`} run={run} o={o} ctx={ctx} onDone={() => { setAxCut(null); if (actAt !== s.turn) setActFrom(null); }}/> : null}
         {a2CutOn ? <MsxA2Cutin key={`a2-${s.turn}`} s={s} o={o} ctx={ctx} onDone={() => { setAxCut(null); if (actAt !== s.turn) setActFrom(null); }}/> : null}
         {!acting && isTrain && typeof MsxA2ResTag === 'function' ? <MsxA2ResTag s={s} o={o}/> : null}
@@ -1252,7 +1256,7 @@ function MsxPlay({ owned, run, setRun, onPause, onQuit, callNameOf, bondLvOf, de
       </div>
       {/* 演出のあいだは押す前の値(先に上がった数を見せない・大型アップデートから) */}
       {isTrain ? <MsxStRow who={s} stats={bandS && msxKit() ? bandS.stats : (!acting && typeof MsxTrainEvent === 'function' && o.event && o.event.d && o.event.d.stat && Number.isFinite(o.event.d.up) && o.event.d.up > 0) ? { ...s.stats, [o.event.d.stat]: s.stats[o.event.d.stat] - o.event.d.up } : s.stats} ups={acting ? null : gains} main={o.card && o.card.stat}/> : null}
-      {acting ? <div className="v-log" style={{ visibility: 'hidden' }} aria-hidden="true" data-msx-acting-log><span className="hd2" data-ki={msxKiOf(MSX_STAT_ICON[o.card.stat])}>{msxKit() ? null : `${msxTrainIcon(o.card.stat, tlv)} `}{msxTrainName(o.card.stat, tlv)}をしている…</span></div> : <div className="v-log">
+      {acting ? <div className="v-log" style={{ visibility: 'hidden' }} aria-hidden="true" data-msx-acting-log><span className="hd2" data-ki={msxKiOf(MSX_STAT_ICON[o.card.stat])}>{msxKit() ? null : `${msxTrainIcon(o.card.stat, tlv)} `}{msxTrainName(o.card.stat, tlv)}をしている…</span></div> : <div className="v-log" {...(careWait ? { 'data-msx-care-wait': o.kind === 'clinic' ? '先生にみてもらっている…' : 'ゆっくり休んでいる…' } : {})}>
         {isTrain && o.dsc && typeof MsxDscUp === 'function' ? <MsxDscUp s={s} o={o}/> : null}
         {isTrain && o.lvUp ? <div className="v-lvup">⬆ トレーニングLvアップ! {MSX_STAT_ICON[o.card.stat]} {MSX_STAT_NAME[o.card.stat]} <b>Lv.{o.trainLv - 1} → Lv.{o.trainLv}</b><small>次から、{MSX_STAT_NAME[o.card.stat]}のトレーニングの基本の伸びが上がる</small></div> : null}
         {isTrain ? <><span className="hd2" data-ki={msxKiOf(MSX_STAT_ICON[o.card.stat])}>{msxKit() ? null : `${msxTrainIcon(o.card.stat, tlv)} `}{msxTrainName(o.card.stat, tlv)}({MSX_STAT_NAME[o.card.stat]}のトレーニング){o.arrange ? <span className="msx-arr-mark" data-msx-arr-mark>🔀アレンジ</span> : null}</span><br/>
@@ -1265,8 +1269,8 @@ function MsxPlay({ owned, run, setRun, onPause, onQuit, callNameOf, bondLvOf, de
         {o.cond && isTrain ? <><br/><b style={{ color: '#fca5a5' }}>{MSX_COND[o.cond]}</b>をしてしまった…しばらく休み</> : null}
       </div>}
       {!acting && !isTrain && (o.kind === 'rest' || o.kind === 'play' || o.kind === 'clinic') && typeof MsxGaugeFx === 'function' && (hpUp > 0 || stDown > 0)
-        ? <MsxGaugeFx key={`gfx-act-${s.turn}-${o.kind}`} items={msxGfxItemsOf({ hp0: s.hp - hpUp, st0: s.stress + stDown }, s)}/> : null}
-      {!acting && say && say.t ? <MsxSay aid={s.aid} ex={say.e || 'normal'} text={say.t}/> : null}
+        ? (careWait ? <div className="msx-care-hide" aria-hidden="true"><MsxGaugeFx items={msxGfxItemsOf({ hp0: s.hp - hpUp, st0: s.stress + stDown }, s)}/></div> : <MsxGaugeFx key={`gfx-act-${s.turn}-${o.kind}`} items={msxGfxItemsOf({ hp0: s.hp - hpUp, st0: s.stress + stDown }, s)}/>) : null}
+      {!acting && say && say.t ? (careWait ? <div className="msx-care-hide" aria-hidden="true"><MsxSay aid={s.aid} ex={say.e || 'normal'} text={say.t}/></div> : <MsxSay aid={s.aid} ex={say.e || 'normal'} text={say.t}/>) : null}
     </>);
     // 編成のモンスターとの出来事があれば、結果のあとに場面を1枚挟む(56-monsuc-tevent.jsx。とばすと飛ぶ)
     const tev = isTrain && o.event && typeof MsxTrainEvent === 'function';

@@ -53,8 +53,9 @@ function MsxCareSleeper({ sp, art, way, w, h, quiet, head }) {
 }
 // 助手(ax・寝床の横は rx)とモンスター(mx・助手が右の時は ux)の立つ所(px)。横に広い画面でも離れすぎない
 const msxCarePos = (box, sp, low) => ({ '--hy': msxCareTall(sp, low ? 62 : 52).toFixed(1), '--u': `${box.h / 100}px`, '--ax': `${Math.max(box.w * 0.23, box.w / 2 - box.h * 0.55)}px`, '--mx': `${Math.min(box.w * 0.69, box.w / 2 + box.h * 0.38)}px`, '--rx': `${Math.min(box.w * 0.81, box.w / 2 + box.h * 0.5)}px`, '--ux': `${Math.max(box.w * 0.36, box.w / 2 - box.h * 0.2)}px` });
-function MsxCareScene({ run, o }) {
+function MsxCareScene({ run, o, onShown }) { // onShown … 結果の場面(題字の出る所)になった時に1回呼ぶ
   const s = run.s, k = o.kind, calm = typeof msxFxCalm === 'function' && msxFxCalm(), steps = msxCareSteps(o), [at, setAt] = useState(calm ? steps.length - 1 : 0), step = steps[at][0], on = step === 'after';
+  useEffect(() => { if (on && onShown) onShown(); }, [on]);
   const root = useRef(null), [box, setBox] = useState(null);
   React.useLayoutEffect(() => { const e = root.current; if (!e) return undefined; const fit = () => { const w = e.clientWidth, h = e.clientHeight; if (w && h) setBox((b) => (b && b.w === w && b.h === h ? b : { w, h })); }; fit(); if (typeof ResizeObserver !== 'function') return undefined; const ob = new ResizeObserver(fit); ob.observe(e); return () => ob.disconnect(); }, []);
   useEffect(() => { if (on) return undefined; const t = setTimeout(() => setAt((n) => Math.min(n + 1, steps.length - 1)), steps[at][1]); return () => clearTimeout(t); }, [at]);
@@ -85,6 +86,8 @@ function MsxCareScene({ run, o }) {
 }
 const MSX_CARE_CSS = `
 .v-scene>.care{background:#2a1c14;position:absolute;inset:0;overflow:hidden;isolation:isolate}.v-scene>.care.pre~.v-stamp{display:none}
+/* 途中の場面の間: 場所だけ取っておき、結果の文と数は見せない */
+.msx-care-hide{opacity:0;pointer-events:none}.v-log[data-msx-care-wait]{position:relative;color:transparent!important}.v-log[data-msx-care-wait]>*{opacity:0}.v-log[data-msx-care-wait]::after{content:attr(data-msx-care-wait);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#4a2f1c;font-weight:900;font-size:14px}
 .care .pic{position:absolute}.care .pic .pi{position:absolute;inset:0;width:100%;height:100%;display:block}
 .care::after{content:'';position:absolute;left:0;right:0;top:0;height:34%;background:linear-gradient(#0b071690,#0b071600);z-index:1;pointer-events:none}
 .care .en-aid{left:var(--ax);bottom:5%;height:72%;width:0;display:flex;justify-content:center}.care .en-aid img{flex:none}.care .en-aid .sd{left:calc(var(--u,3.7px)*-14);right:calc(var(--u,3.7px)*-14)}.care .en-aid.hop img{animation:enHop 1.5s ease-in-out .2s infinite}

@@ -39,6 +39,9 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2027-01-01 04:10', type:'fix', group:'success', minor:true, helpId:'success-body',
+    title:'休む・通院の結果が、場面の終わりに出ます',
+    items:['モンヒロサクセスで休む・通院を選ぶと、場面の途中で結果の文が先に読めていました。題字と同時に出ます。'] },
   { date:'2027-01-01 03:34', type:'update', group:'success', status:'new', helpId:'success-dex', image:'images/success/daily/day-news.webp?v=c7d26c23f8a2',
     title:'ふだんの出来事と助手の日々に、話ごとの場面ができました',
     items:['星を見る夜は外の星空、記念日はケーキのある食卓、迷子を見つけるのは町の広場というように、話に合う場所で助手とモンスターが動きます。',

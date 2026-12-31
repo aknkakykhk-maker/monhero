@@ -114,7 +114,8 @@ const msxDayPic = (at, wide, s) => {
 };
 const msxDayOf = (id, c) => { const d = typeof MsxCarePic === 'function' && MSX_DAY[id]; return d ? (c == null ? d.q : d[c] || d[String(c).split('.')[0]] || d.z || d.q) : null; };
 // 選んだ答え(a・b.ok など)は、結果の台本の名前「話の id.b.ok」から分かる(保存に項目を足さない)
-const msxDayPick = (id, scenes) => (scenes || []).map((x) => (typeof x === 'string' && x.startsWith(`${id}.`) ? x.slice(id.length + 1) : '')).find((x) => /^([a-c]|ok|ng)(\.|$)/.test(x)) || 'z';
+//   結果の名前は [「話.b」, 「話.b.ng」] の順で入る。成功・失敗まで分かる後ろの名前を先に見る
+const msxDayPick = (id, scenes) => (scenes || []).map((x) => (typeof x === 'string' && x.startsWith(`${id}.`) ? x.slice(id.length + 1) : '')).reverse().find((x) => /^([a-c]|ok|ng)(\.|$)/.test(x)) || 'z';
 const msxDayKin = (list, not) => list.filter((k) => k !== not && typeof ALL_PLAYER_MONSTERS !== 'undefined' && ALL_PLAYER_MONSTERS[k]); // 話にだけ出るモンスター(育てているモンスターと同じ種族は避ける)
 const MSX_DAY_LAMPS = Object.freeze([[[88, 47, 15], [14, 45.5, 13], [64, 41.5, 8.5], [55, 36.5, 6], [43, 33.5, 4.5]], [[66, 56, 7], [22, 55, 6], [52, 50, 4], [40, 45, 3], [35, 42, 2.2]]]);
 const MSX_DAY_TABLE = Object.freeze({ dining: [[49, 42.5, 21], [50, 50.5, 9]], snackshop: [[45, 44.5, 15], [52, 54, 6.5]] }); // 机や台の上に物を置く所(絵の %)[横, 物の下, 幅]
