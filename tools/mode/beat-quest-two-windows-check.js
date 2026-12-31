@@ -52,6 +52,11 @@ const seed = (cleared) => ({
         const one = await a.evaluate(() => look()); assert.equal(one.rec.no, 5, '次の話の続きがある'); await b.evaluate(() => take()); const two = await b.evaluate(() => look());
         assert.deepEqual([two.gear, two.rec], [one.gear, one.rec]); assert(await b.evaluate(() => !!BEAT_QUEST_STORE.get().battle.run.dropTaken), '残った窓は、選び終えた形になって先へ進める'); await w.c.close();
       }),
+      test('先の話の続きの記録が残っていても、まだ終えていない話の戦利品は受け取れる', async () => {
+        const w = await world(3), p = await w.open(); await p.evaluate((k) => localStorage.setItem(k, JSON.stringify({ v: 1, at: 'done', no: 9, seed: 77, step: 2 })), P + 'resume_v1');
+        for (const st of [0, 1, 2]) { assert(await p.evaluate((s) => winAt(4, s, 66), st)); assert.equal((await p.evaluate(() => look())).rec.no, 4, `${st + 1}戦目: この話の記録に替わる`); const g0 = (await p.evaluate(() => look())).gear; if (await p.evaluate(() => (BEAT_QUEST_STORE.get().battle.run.drop || []).length > 0)) { assert(await p.evaluate(() => take())); assert((await p.evaluate(() => look())).gear > g0, `${st + 1}戦目: 選んだ戦利品が増える`); w.took = 1; } }
+        assert(w.took, '戦利品を選ぶ所があった'); await w.c.close();
+      }),
       test('全員が倒れたのと同時に勝った戦い: 閉じても続きから始められ、次の戦いは全員が起き上がっている', async () => {
         const w = await world(3), a = await w.open(); assert(await a.evaluate(() => winAt(4, 0, 55, true, true))); const rec = await a.evaluate(() => look().rec); assert(rec && rec.at === 'run' && rec.team.every((m) => m.hp === 0), '勝った記録が残る');
         if (await a.evaluate(() => (BEAT_QUEST_STORE.get().battle.run.drop || []).length > 0)) assert(await a.evaluate(() => take())); await a.close();

@@ -517,7 +517,7 @@ const BEAT_QUEST_STORE = (() => {
         let resume = null;
         if (!tavern && due(patch.battle)) {
           if (rec === undefined) rec = await BEAT_QUEST_RESUME.fresh();
-          const party = beatQuestFieldParty(patch.party || state.party, patch.starter || state.starter), next = beatQuestResumeNext(patch.battle, party, rec);
+          const party = beatQuestFieldParty(patch.party || state.party, patch.starter || state.starter), next = beatQuestResumeNext(patch.battle, party, rec, patch.story || state.story);
           if (next !== undefined && JSON.stringify(next) !== JSON.stringify(rec)) resume = [BEAT_QUEST_RESUME_KEY, next, rec];
         }
         // クリア済みの話と周回でも、道具だけが書けない時は、道具を外して勝ちと経験値を受け取る(保存がほぼ満杯の端末)
@@ -715,7 +715,7 @@ const beatQuestRunAdvance = () => beatQuestCut({ foe: beatQuestCutNextFoe(BEAT_Q
 const beatQuestTakeDrop = (baseId, index, seed) => BEAT_QUEST_STORE.update((s) => {
   const b = s.battle; const run = b && b.run;
   if (run && !beatQuestRunDropGuard(run, index, seed)) return null;
-  if (typeof beatQuestResumeChosen === 'function' && beatQuestResumeChosen(s.resumeRec, b)) return { battle: { ...b, run: beatQuestRunDropDone(run, 'skip') } }; // 記録の上で決め終えた戦い。次へ進むだけ
+  if (typeof beatQuestResumeChosen === 'function' && beatQuestResumeChosen(s.resumeRec, b, s.story)) return { battle: { ...b, run: beatQuestRunDropDone(run, 'skip') } }; // 記録の上で決め終えた戦い。次へ進むだけ
   // 倒した敵の専用武器(段4)。武器の持ち物が読めた時(wok)だけ・いっぱい(BEAT_QUEST_WEAPON_BAG_MAX)なら受け取らない
   if (typeof beatQuestIsWeaponDrop === 'function' && beatQuestIsWeaponDrop(baseId)) {
     if (!run || !Array.isArray(run.drop) || !run.drop.includes(baseId) || run.dropTaken || !s.wok) return null;
