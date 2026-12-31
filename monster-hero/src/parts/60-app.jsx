@@ -6884,8 +6884,11 @@ function MonsterHeroGame() {
   //     どちらの終章かは共有の合計で決まるので、ここで取りに行く。取れない時・8秒たっても返らない時は、お正月を止めずに進める
   // お正月のお話がこのあと流れる間は、新曲などの知らせを待たせる(お話とお話の合間に出て、読んでいる途中で消えていた)。クリスマスの終わりの知らせだけは先に出す
   const newyearDue = newyearOpenAt() && newyear.loaded && Array.isArray(rhythmEventStorySeen) && !rhythmEventStorySeen.includes(NEWYEAR_STORY_ID) && !rhythmEventStoryStartedRef.current.includes(NEWYEAR_STORY_ID);
-  const updateGuideShown = newyearDue ? updateGuideQueue.slice(0, 1).filter(n => n && n.id === 'update_notice_xmas_2026_end_v1') : updateGuideQueue;
   const newyearXmasAskRef = useRef(''); // '' まだ / 'busy' 取りに行っている / 'skip' 先に流す物は無い
+  // 終章をまだ見ていないかもしれない間は true。終わりの知らせもここで待たせる(返事を待つ1秒ほど、知らせが先に見えてから終章に替わっていた)
+  const newyearXmasWait = () => { const endings = [RAID_XMAS_ENDING_CLEARED_ID, RAID_XMAS_ENDING_NOTCLEARED_ID], known = [...rhythmEventStorySeen, ...rhythmEventStoryStartedRef.current];
+    return newyearXmasAskRef.current !== 'skip' && RELEASE_FLAGS.raidXmas === true && known.includes(RAID_XMAS_STORY_START_ID) && !endings.some(id => known.includes(id)) && eventStoryAutoPlayOpen(endings[0], Date.now()); };
+  const updateGuideShown = !newyearDue ? updateGuideQueue : newyearXmasWait() ? [] : updateGuideQueue.slice(0, 1).filter(n => n && n.id === 'update_notice_xmas_2026_end_v1');
   useEffect(() => {
     if (!newyearOpenAt() || !newyear.loaded || newyearScreen) return;
     if (!Array.isArray(rhythmEventStorySeen) || rhythmEventStorySeen.includes(NEWYEAR_STORY_ID)) return;
@@ -6893,10 +6896,8 @@ function MonsterHeroGame() {
     if (rhythmEventStoryStartedRef.current.includes(NEWYEAR_STORY_ID)) return;
     const xmasEnd = updateGuideQueue.findIndex(n => n && n.id === 'update_notice_xmas_2026_end_v1');
     if (xmasEnd > 0) setUpdateGuideQueue(queue => [...queue.filter(n => n && n.id === 'update_notice_xmas_2026_end_v1'), ...queue.filter(n => !n || n.id !== 'update_notice_xmas_2026_end_v1')]);
-    if (xmasEnd >= 0) return;
-    const endings = [RAID_XMAS_ENDING_CLEARED_ID, RAID_XMAS_ENDING_NOTCLEARED_ID], known = [...rhythmEventStorySeen, ...rhythmEventStoryStartedRef.current];
-    if (newyearXmasAskRef.current !== 'skip' && RELEASE_FLAGS.raidXmas === true && known.includes(RAID_XMAS_STORY_START_ID)
-      && !endings.some(id => known.includes(id)) && eventStoryAutoPlayOpen(endings[0], Date.now())) {
+    const endings = [RAID_XMAS_ENDING_CLEARED_ID, RAID_XMAS_ENDING_NOTCLEARED_ID];
+    if (newyearXmasWait()) {
       if (newyearXmasAskRef.current === 'busy') return;
       newyearXmasAskRef.current = 'busy';
       Promise.race([Promise.resolve().then(() => raidXmasFetchTotals(RAID_XMAS_EVENT.id)), new Promise(done => setTimeout(done, 8000))]).catch(() => null).then((totals) => {
@@ -6908,6 +6909,7 @@ function MonsterHeroGame() {
       });
       return;
     }
+    if (xmasEnd >= 0) return; // 終わりの知らせを読み終えるまで待つ
     setRhythmEventStoryPending(prev => prev || NEWYEAR_STORY_ID);
   }, [newyearTick, newyear.loaded, newyearScreen, updateGuideQueue, rhythmEventStorySeen, bootPhase, gameState, eventReplay, rhythmEventStoryPending, rhythmHellGuide]);
   // 引いて保存できたあと: 減った回数でもう届いているミッションを、今日・今週のコンプリートの数え(マンスリー)に入れておく
