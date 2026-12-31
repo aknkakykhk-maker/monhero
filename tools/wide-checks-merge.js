@@ -9,6 +9,9 @@
 //   ・全台の割り当ての和 = 選んだ全部で、同じ検査が2台に載っていない(漏れ・重複なし)
 // 終わりのコード: 確かめが崩れた・元から落ちる一覧に無い失敗がある → 1(今の広い検査と同じ見え方)
 //
+// 前の回の結果を使った時(tools/ci/reuse.js・検査の道具か資料だけを直した送り直し)は、使った検査も一覧に載せて漏れを見る。
+// 台ごとに使う物が違う・錠や必ず回す検査が混ざる・日や催しをまたいだ時は NG。どの回の何を使ったかを wide-checks.json の reused に残し、画面に出す
+//
 // 変更と関係のない失敗を分ける(2026-12-08 r1207-012 追記3 社長の選択「1-A+1-B」)。--history <history.json>(wide-checks-history.js が CI で作る)を渡すと:
 //   ・夜の全検査(main・36 時間以内)でも同じ落ち方をした物 → 「元から(夜の全検査でも落ちる)」。元から落ちる一覧(手で作る json)を毎朝作り直すのと同じ働き
 //   ・ここ 24 時間に、ほかの PR(枝)3 本以上で**同じ所が**落ちた物 → 「不安定」(2026-12-23: 名前だけでなく落ちた所まで見る。
@@ -191,6 +194,25 @@ function splitIdle(shards, expectTotal) {
   return { ran, total: ok ? of : expectTotal, problems: ok ? [] : [`休みの台の印が合わない(${JSON.stringify(idle)})`] };
 }
 
+// この回の材料の記録(次の回が、この結果を使えるかを確かめる)。全部の台が同じ版で回した時だけ残す。始まりは、いちばん早い台
+function madeOf(list, full) {
+  const key = m => JSON.stringify({ ...m, startedAt: 0 });
+  if (!list.length || !list.every(m => m && Number.isFinite(m.startedAt) && key(m) === key(list[0]))) return null;
+  return { ...list[0], startedAt: Math.min(...list.map(m => m.startedAt)), full };
+}
+// 使った物を、選んだ側とは別に確かめ直す
+function reusedProblems(reused, planned, seen, now) {
+  if (!reused.run || !reused.head || !Array.isArray(reused.commands) || !reused.commands.length || new Set(reused.commands).size !== reused.commands.length) return ['前の回の結果の印の形が違う'];
+  const { PROTECT_RE } = require('./run-checks-protect'), always = alwaysSet(), out = [];
+  if (!(now <= reused.until)) out.push('前の回の結果を使える時間を過ぎた(日や催しの境目をまたいだ)。全部の台を回し直してください');
+  for (const c of reused.commands) {
+    if (!planned.includes(c)) out.push(`選んでいない ${c} に前の回の結果を使った`);
+    if (seen.has(c)) out.push(`重複: ${c} を回したのに、前の回の結果も使った`);
+    if (always.has(c) || PROTECT_RE.test(c) || NEVER_PASS.has(baseName(c))) out.push(`必ず回す検査 ${c} に前の回の結果を使った`);
+  }
+  return out;
+}
+
 // 台ごとの結果(配列)から、まとめた結果と問題点を作る。道具の検査(wide-checks-shard-check.js)からも使う
 function merge(shards, expectTotal) {
   const problems = [];
@@ -213,11 +235,17 @@ function merge(shards, expectTotal) {
     for (const c of s.shard.assigned) if (!ran.has(c)) problems.push(`${i} 台目: ${c} を回していない`);
     for (const c of ran) if (!s.shard.assigned.includes(c)) problems.push(`${i} 台目: 割り当てていない ${c} を回した`);
   }
-  for (const c of planned) if (!seen.has(c)) problems.push(`漏れ: ${c} がどの台にも割り当てられていない`);
+  // 前の回の結果を使った検査。全部の台が同じ物を使った時だけ認める
+  const reusedOf = s => (s.shard && s.shard.reused) || null, reused = byIndex.size ? reusedOf([...byIndex.values()][0]) : null, used = new Set(reused ? reused.commands : []);
+  for (const [i, s] of byIndex) if (JSON.stringify(reusedOf(s)) !== JSON.stringify(reused)) problems.push(`${i} 台目が使った前の回の結果が、他の台と違う。全部の台を回し直してください`);
+  if (reused) problems.push(...reusedProblems(reused, planned, seen, Date.now()));
+  for (const c of planned) if (!seen.has(c) && !used.has(c)) problems.push(`漏れ: ${c} がどの台にも割り当てられていない`);
   for (const c of seen.keys()) if (!planned.includes(c)) problems.push(`選んでいない ${c} が割り当てられた`);
   const results = [];
   for (const i of [...byIndex.keys()].sort((a, b) => a - b)) for (const r of byIndex.get(i).results) results.push(r);
+  for (const c of used) results.push({ command: c, status: 'OK', sec: 0, reused: true });
   const bad = results.filter(r => !['OK', 'SKIP'].includes(r.status) && !r.knownFail);
+  const made = madeOf([...byIndex.values()].map(s => s.shard.made), !reused);
   const merged = {
     at: new Date().toISOString(),
     areas: [...new Set([].concat(...shards.map(s => s.areas || [])))],
@@ -228,6 +256,8 @@ function merge(shards, expectTotal) {
     shardSec: [...byIndex.keys()].sort((a, b) => a - b).map(i => Math.round(byIndex.get(i).totalSec || 0)),
     planned: planned.length,
     dropped: Math.max(0, ...shards.map(s => (s.shard && s.shard.dropped) || 0)), // 当てはまるのに、本数の上限で回さなかった検査
+    ...(made ? { made } : {}),
+    ...(reused ? { reused } : {}),
     results,
   };
   return { merged, problems, bad };
@@ -240,7 +270,7 @@ const droppedLine = (m) => (m.dropped ? `::${m.dropped >= DROPPED_WARN ? 'warnin
 
 // いつも回す短い検査が、1本でもどの台でも回っていなければ問題にする
 function missingAlways(merged, strict) {
-  const ran = new Set(merged.results.map(r => r.command));
+  const ran = new Set(merged.results.filter(r => !r.reused).map(r => r.command));
   return [...strict].filter(c => !ran.has(c)).map(c => `漏れ: いつも回す検査 ${c} が回っていない`);
 }
 
@@ -318,6 +348,9 @@ function main() {
   for (const r of cls.flaky) r.flaky = true;
   merged.passed = passedOf(merged.results);
   merged.repeat = repeats(merged.passed, history, Date.now());
+  // 夜の全検査が回っているかは、次の回がこの結果を使ってよいかの条件(tools/ci/reuse.js)
+  const night = history && history.nightly;
+  if (merged.made) merged.made.nightly = night ? { at: night.at, onMain: night.onMain === true, complete: night.complete === true } : null;
   // 結果の控えは夜の修正依頼(main-failures.js)なども読む。欠けがある時・新しい回の物と確かめられない時は「そろった」と書かない
   if (problems.length) merged.complete = false;
   fs.writeFileSync(out, JSON.stringify(merged, null, 2));
@@ -329,6 +362,13 @@ function main() {
   if (cls.mainFail.length) console.log(`うち ${cls.mainFail.length} 本は元から(夜の全検査の main でも同じ落ち方・数えない): ${cls.mainFail.map(r => r.command).join(' / ')}`);
   if (cls.flaky.length) console.log(`うち ${cls.flaky.length} 本は不安定(ここ 24 時間にほかの PR ${FLAKY_MIN_BRANCHES} 本以上でも同じ所が落ちた・数えない。持ち主の部で直す): ${cls.flaky.map(r => `${r.command}(${r.flakyBranches} 本)`).join(' / ')}`);
   for (const r of merged.results) for (const l of r.notices || []) console.log(`${r.command}: ${l}`);
+  if (merged.reused) {
+    const { run, head, commands } = merged.reused, url = `https://github.com/${process.env.GITHUB_REPOSITORY || 'aknkakykhk-maker/monhero'}/actions/runs/${run}`;
+    const line = `前の回 ${run}(${String(head).slice(0, 9)})の結果を ${commands.length} 本使った。残り ${merged.planned - commands.length} 本はこの回で回した`;
+    console.log(`::notice title=前の回の結果::${line}`);
+    for (const c of commands) console.log(`  前の回の結果: ${c}`);
+    if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### ${line}\n\n検査の道具か資料だけを直した送り直しです。[前の回](${url})\n\n${commands.map(c => `- ${c}`).join('\n')}\n`);
+  }
   const cut = droppedLine(merged); if (cut) console.log(cut);
   for (const x of merged.repeat) console.log(`::warning::止めずに通した物が24時間に${x.count}回(${x.why}): ${x.command}`);
   for (const p of problems) console.log(`NG(分け方): ${p}`);
