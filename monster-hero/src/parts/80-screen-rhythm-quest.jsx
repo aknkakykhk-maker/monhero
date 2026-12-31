@@ -517,8 +517,18 @@ const BEAT_QUEST_STORE = (() => {
         let resume = null;
         if (!tavern && due(patch.battle)) {
           if (rec === undefined) rec = await BEAT_QUEST_RESUME.fresh();
-          const party = beatQuestFieldParty(patch.party || state.party, patch.starter || state.starter), next = beatQuestResumeNext(patch.battle, party, rec);
+          const party = beatQuestFieldParty(patch.party || state.party, patch.starter || state.starter), next = beatQuestResumeNext(patch.battle, party, rec, patch.story || state.story);
           if (next !== undefined && JSON.stringify(next) !== JSON.stringify(rec)) resume = [BEAT_QUEST_RESUME_KEY, next, rec];
+        }
+        // クリア済みの話と周回でも、道具だけが書けない時は、道具を外して勝ちと経験値を受け取る(保存がほぼ満杯の端末)
+        let saved = false;
+        if (itemSkip && !resume && !tavern) {
+          saved = await beatQuestSaveKeys(writes, io, bagMove);
+          if (!saved) {
+            if (await beatQuestTxLeft(io)) { emit(); return false; }
+            for (const k of [BEAT_QUEST_ITEMS_KEY, BEAT_QUEST_ITEM_RUN_KEY]) { const i = writes.findIndex((w) => w[0] === k); if (i >= 0) writes.splice(i, 1); }
+            patch = { ...patch, battle: itemSkip }; delete patch.items; delete patch.itemRun;
+          }
         }
         if (resume && !writes.length && !bagMove) await BEAT_QUEST_RESUME.join(() => beatQuestSaveOne(io, resume[0], resume[1]));
         else if (resume) {
@@ -538,7 +548,7 @@ const BEAT_QUEST_STORE = (() => {
             if (outcome === 'pending') state = { ...state, tavernPending: true };
             emit(); return false;
           }
-        } else if (!(await beatQuestSaveKeys(writes, io, bagMove))) { emit(); return false; }
+        } else if (saved) { /* 上で書けている */ } else if (!(await beatQuestSaveKeys(writes, io, bagMove))) { emit(); return false; }
         state = { ...state, ...patch };
         if (typeof beatQuestSlotWornRead === 'function' && ['wield', 'wsub', 'armWield', 'loadout', 'storyEquipRaw'].some((k) => k in patch)) {
           state = { ...state, slotWorn: await beatQuestSlotWornRead() };
@@ -707,7 +717,7 @@ const beatQuestRunAdvance = () => beatQuestCut({ foe: beatQuestCutNextFoe(BEAT_Q
 const beatQuestTakeDrop = (baseId, index, seed) => BEAT_QUEST_STORE.update((s) => {
   const b = s.battle; const run = b && b.run;
   if (run && !beatQuestRunDropGuard(run, index, seed)) return null;
-  if (typeof beatQuestResumeChosen === 'function' && beatQuestResumeChosen(s.resumeRec, b)) return { battle: { ...b, run: beatQuestRunDropDone(run, 'skip') } }; // 記録の上で決め終えた戦い。次へ進むだけ
+  if (typeof beatQuestResumeChosen === 'function' && beatQuestResumeChosen(s.resumeRec, b, s.story)) return { battle: { ...b, run: beatQuestRunDropDone(run, 'skip') } }; // 記録の上で決め終えた戦い。次へ進むだけ
   // 倒した敵の専用武器(段4)。武器の持ち物が読めた時(wok)だけ・いっぱい(BEAT_QUEST_WEAPON_BAG_MAX)なら受け取らない
   if (typeof beatQuestIsWeaponDrop === 'function' && beatQuestIsWeaponDrop(baseId)) {
     if (!run || !Array.isArray(run.drop) || !run.drop.includes(baseId) || run.dropTaken || !s.wok) return null;
@@ -926,7 +936,9 @@ const beatQuestTurnResolveBase = (s, battle) => {
     if (!battle.over || (battle.run && !battle.run.ended)) return { battle };
     // 遠征が終わった(ボスを倒した・倒れた)。経験値は遠征の合計、ランキングの物差しはボスへのダメージだけ
     const won = battle.over === 'win';
-    const exp = battle.run ? battle.run.exp : beatQuestFightExp(battle, null);
+    // よその窓でもう済んだ話は、そちらの記録を使う
+    const twice = !!(battle.run && battle.run.story && battle.run.firstClear === true && s.storyOk && s.story.cleared.includes(battle.run.story));
+    const exp = twice ? 0 : battle.run ? battle.run.exp : beatQuestFightExp(battle, null);
     const dealt = battle.run ? battle.run.bossDealt : battle.dealt;
     // 経験値は戦いに出た子だけ(3体そろうまでは、まだ入っていない仲間に足さない・最初の相棒 12/14)
     const fieldKeys = new Set(beatQuestFieldParty(s.party, s.starter).members.map(beatQuestMemberKey));

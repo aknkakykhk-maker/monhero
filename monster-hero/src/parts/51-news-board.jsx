@@ -289,7 +289,8 @@ const NewsRow = ({ entry, open, mark = null, onToggle, detail }) => (
     {open && detail}
   </div>
 );
-const newsShortDay = (date) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(date || '')); return m ? `${+m[1] === new Date().getFullYear() ? '' : `${m[1]}/`}${+m[2]}/${+m[3]}` : ''; };
+// 年は、300日より前の物にだけ付ける。年が変わっただけの12月の日付に付けると、横の画面で題に重なる(2027-01-01)
+const newsShortDay = (date) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(date || '')); return m ? `${Math.abs(Date.now() - Date.parse(`${m[0]}T00:00:00+09:00`)) < 300 * 864e5 ? '' : `${m[1]}/`}${+m[2]}/${+m[3]}` : ''; };
 
 // 遊びの1枚。fresh=まだ見ていなかった物(newsCards の1つ・無ければ null) / past=前の更新(新しい順)
 //   件数は、中のまだ押していない題の数。0になったら NEW も件数も消える(札を開いただけでは消えない)

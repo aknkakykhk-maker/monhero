@@ -92,7 +92,8 @@ const openReplay = async (s, end) => {
   if (!(await click('[data-profile-door="memories"]')) && !(await click('button', 'イベント回想'))) return false;
   await s.wait(900);
   if (await click('[data-event-replay-genre="event"]')) await s.wait(700);
-  if (!(await click('[data-event-replay-group]'))) return false;
+  // お話の締め(「終わり」の札)が無いお正月の回は、締めを撮る時だけ飛ばす(2027-01-01。元日から一覧の先頭に来て、撮れなくなっていた)
+  if (!(await click(`[data-event-replay-group]${end ? ':not([data-event-replay-group*="newyear"])' : ''}`))) return false;
   await s.wait(900);
   if (!end) return true;
   if (!(await click('[data-event-replay-episodes] button'))) return false;
