@@ -33,6 +33,12 @@ for (const [id, sw] of Object.entries(E.SHOW)) {
     check(`${key}: 待ちの控えが無くても、新しい画面は出さない / 結果のあとは変えない`, !d.out.ev.show && d.out.ev.choices.every((q) => E.BY_ID[id].ch[q.c]) && !!e.out.ev.show);
   }
 }
+{ // 選択肢の「詳細」: 育成の中では、その育成で出る行事の効き目(選ぶと本当に伸びる能力)を出す。公開の印には左右されない
+  const DEX = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/56-monsuc-dex.jsx'), 'utf8'); const i = DEX.indexOf('const msxDexShow ='); const code = `${DEX.slice(i, DEX.indexOf('\n', i))}\n${DEX.slice(DEX.indexOf('const msxEvChoice ='), DEX.indexOf('const msxChoiceNoteSrc'))}\nreturn msxEvChoice;`;
+  for (const flag of [true, false]) { const f = new Function('msxSuc', 'msxSeasonOn', code)({ SUC }, () => flag); const bad = [];
+    for (const id of Object.keys(E.SHOW)) for (const on of [true, false]) { const x = E.open(start(id, TURN[id.replace('ev.season.', '')], on), 'after'); x.out.ev.choices.forEach(({ c }) => { const say = f(id, c, x.state); const all = say && say.fx && say.fx.some((q) => q[0] === 'st' && !K.includes(q[1])); const want = say && say.fx ? say.fx.filter((q) => q[0] === 'st').map((q) => q[1]).sort().join() : ''; const got = Object.keys(E.pick(x.state, c).out.delta.stats).sort().join(); if (!say || say !== (on ? say : E.BY_ID[id].ch[c]) || (!all && want !== got)) bad.push(`${id}.${c} ${on ? '新' : '前'}: ${want} / ${got}`); }); }
+    check(`育成の中の「詳細」が、本当に伸びる能力と同じ(公開の印 ${flag ? '入' : '切'})`, !bad.length, bad.slice(0, 3).join(' ・ ')); }
+}
 for (const bad of ['x', -1, 0, 99, null, [1], { a: 1 }]) { const raw = cl(SUC.newRun({ id: 'bad', species: 'Mocchi', season2: true })); raw.sea = bad; raw.ev = { v: 1, mem: bad }; const s = SUC.restore(raw); if (!s || (s.sea !== undefined && !(s.sea >= 1 && s.sea <= E.SEA_V)) || (s.ev && s.ev.mem !== undefined && !Array.isArray(s.ev.mem))) check(`壊れた印でも読める(${JSON.stringify(bad)})`, false); }
 check('壊れた印・記念の品でも途中の育成を読める', true); check('前からの途中の育成には印が付かない', !('sea' in SUC.restore(cl(SUC.newRun({ id: 'old', species: 'Mocchi' })))));
 const PARTS = path.join(ROOT, 'monster-hero/src/parts'); const src = fs.readdirSync(PARTS).filter((f) => /^56-monsuc-season-.+\.jsx$/.test(f)).map((f) => fs.readFileSync(path.join(PARTS, f), 'utf8')).join('\n'); const art = [...src.matchAll(/'(images\/success\/season\/[\w/-]+\.webp)'/g)].map((x) => x[1]); const none = art.filter((f) => !fs.existsSync(path.join(ROOT, 'monster-hero', f))); check('画面が使う絵がそろっている', art.length > 25 && !none.length, none.slice(0, 5).join(' '));
