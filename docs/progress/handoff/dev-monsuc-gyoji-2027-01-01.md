@@ -1,7 +1,7 @@
 # 引き継ぎメモ: モンサクの季節の行事(2027-01-01)
 
-担当の名前は「モンサク行事くん5」(1/1 4時から。その前は行事くん4)。受け持ちは季節の行事だけ。モンサクのほかの画面(重さ・試合の勝ち負け・技の伝授)は「モンサクくん2」なので触らない。
-最初に [`docs/progress/monsuc-remake-1231/README.md`](../monsuc-remake-1231/README.md) の「1つ目」「2つ目」を読む。写真と動画は同じ所の `xmas/`・`hw1/`〜`hw3/`・`xmas2/`・`xmas3/`・`hana1/`〜`hana3/`。
+担当の名前は「モンサク行事くん6」(1/1 6時から。その前は行事くん5)。受け持ちは季節の行事だけ。モンサクのほかの画面(重さ・試合の勝ち負け・技の伝授)は「モンサクくん2」なので触らない。
+最初に [`docs/progress/monsuc-remake-1231/README.md`](../monsuc-remake-1231/README.md) の「1つ目」「2つ目」を読む。写真と動画は同じ所の `xmas/`・`hw1/`〜`hw3/`・`xmas2/`・`xmas3/`・`hana1/`〜`hana3/`・`natsu1/`〜`natsu3/`。
 
 ## 目的
 
@@ -16,12 +16,12 @@
 ## 触るファイルと関数
 
 - 芯: `monster-hero/data/monhero-success-events.js` の `SEA_V`・`MEMENTO`・`SHOW`・`mod` / 台本: `docs/progress/player-raise/script/season-show.js` → `node tools/success/build-script.js`
-- 画面: `56-monsuc-season-kit.jsx`(共通の台 `MsxSeasonShow`・`MSX_SEASON_DEFS`)・`56-monsuc-season-nt1.jsx`・`nt2.jsx`(夏祭り。共通の絵 `msxNtSrc`・泳ぐ金魚 `msxNtFrames`・旗 `msxNt2Cloth`)・`56-monsuc-memento.jsx` の `MSX_MEMO_LOOK`・`56-monsuc-dex.jsx` の `MSX_SHOW_TITLE`
-- 絵と音: `tools/success/season-props/`(夏祭りは `nt1_props.py`・`nt2_props.py`・`nt_make.py`・`nt2_make.py`・`sound_nt.py`)。元の絵は枝 `codex-monsuc-season2-1231` の `images/success/season`
+- 画面: `56-monsuc-season-kit.jsx`(共通の台 `MsxSeasonShow`・`MSX_SEASON_DEFS`)・`56-monsuc-season-nt1.jsx`・`nt2.jsx`・`nt3.jsx`(夏祭り。共通の絵 `msxNtSrc`・泳ぐ金魚 `msxNtFrames`・旗 `msxNt2Cloth`)・`56-monsuc-memento.jsx` の `MSX_MEMO_LOOK`・`56-monsuc-dex.jsx` の `MSX_SHOW_TITLE`
+- 絵と音: `tools/success/season-props/`(夏祭りは `nt1_props.py`・`nt2_props.py`・`nt_make.py`・`nt2_make.py`・`nt3_props.py`・`nt3_make.py`・`sound_nt.py`)。元の絵は枝 `codex-monsuc-season2-1231` の `images/success/season`
 - 確かめる: `tools/success/monsuc-season-shoot.js` の `EV` と遊びを通す所・`monsuc-season-resume-check.js` の `job`・`act`・`monsuc-season-show-check.js` の `TURN`
 - 枝と PR は下の表
 
-## いまの場所(2027-01-01 6時ごろ・担当「モンサク行事くん5」)
+## いまの場所(2027-01-01 7時ごろ・担当「モンサク行事くん6」)
 
 枝は下から順に積んである。**送るのは下から1つずつ、窓口の合図(前の PR が main に入った知らせ)の後に1回で**(`node tools/ctx.js ci-turn push "題"`)。
 
@@ -36,16 +36,17 @@
 | 7 | 夜桜ちょうちん(花見3年目) | `claude/monsuc-season-hana3` | 動画を窓口へ送った。返事待ち | 6の後に PR |
 | 8 | 金魚すくい(夏祭り1年目) | `claude/monsuc-season-natsu1` | 窓口から社長へ送った(1/1)。返事待ち。手元の検査は全部OK | 7の後に PR |
 | 9 | たるの力くらべ(夏祭り2年目) | `claude/monsuc-season-natsu2` | 窓口から社長へ送った(1/1)。窓口の指摘2点(ろくろ → 車輪・吹き出しの位置)は直し済み。返事待ち。手元523本OK | 8の後に PR |
+| 10 | 花火の夜(夏祭り3年目) | `claude/monsuc-season-natsu3` | 窓口へ送った(1/1)。返事待ち | 9の後に PR |
 
 PR のまとめ方(窓口と決めた形): 1本目 = 2と3(枝 `claude/monsuc-kinen-shelf` 1つ)、2本目 = 4〜7(社長の返事がそろってから、いちばん上の枝1つ)、金魚すくいと力くらべはその後。**窓口のマージの操作が社長の許可待ちなので、窓口の合図までPRを出さない**
 
-次に作る順: 夏祭り3 → 初もうで1〜3 → 七夕1〜3 → バレンタイン1〜3 → 最後の初もうで・最後の花見。お盆は作らない。
+次に作る順: 初もうで1〜3 → 七夕1〜3 → バレンタイン1〜3 → 最後の初もうで・最後の花見。お盆は作らない。
 
 ### 次の1手
 
 1. #11350 が main に入ったら(窓口が知らせる)、下から1つずつ PR。毎回 main を取り込み、`node tools/build.js` → `run-checks.js --changed`(手元 約520本・20分)→ `ci-turn push`。ミハリの確認は窓口が頼む
-2. 待つ間は夏祭り3年目(`ev.season.aug3`・id は `natsu3`)。遊びの案を先に窓口へ出す(済んだ遊び: 灯りを止める・なぞる・照らして探す・受け止める・押して放す・引いて放す・なでて集める・形を合わせてつめる・順番を覚えて押す・そっと動かしてすくう・指で車輪をぐるぐる回す。同じ物は使わない)。背景は番号13の `natsu3`(花火の夜)、花火玉3色の絵 `natsu-firework-*`、記念の品は番号17の `kinen-natsu3`(花火と太鼓やぐら)。前の行事は選ぶ所の無い形(見るだけ)。音は `sound_nt.py`(曲と `se-nt-*` は使い回せる。新しい音は、曲がずれないよう終わりに足す)
-3. 手本は `56-monsuc-season-nt1.jsx`・`nt2.jsx`、絵は `hn2_props.py`・`hn3_props.py`(共通の部品 `m`・`put`・`plate`・`lantern`・`petal5` がそのまま使える)。芯の `SEA_V` は次が 12
+2. 待つ間は初もうで1年目(`ev.season.jan1`・id は `sho1`)。遊びの案を先に窓口へ出す(済んだ遊び: 灯りを止める・なぞる・照らして探す・受け止める・押して放す・引いて放す・なでて集める・形を合わせてつめる・順番を覚えて押す・そっと動かしてすくう・車輪をぐるぐる回す・板を回して道をつなぐ。同じ物は使わない)。絵は枝 `codex-monsuc-season2-1231` の `images/success/season`
+3. 手本は `56-monsuc-season-nt1.jsx`・`nt3.jsx`、絵は `hn2_props.py`・`hn3_props.py`(共通の部品 `m`・`put`・`plate`・`lantern`・`petal5` がそのまま使える)。芯の `SEA_V` は次が 13
 
 ### 月の初めに起きる行事(1月・4月・8月)の決まり
 
@@ -97,6 +98,8 @@ PR のまとめ方(窓口と決めた形): 1本目 = 2と3(枝 `claude/monsuc-ki
 - Blender の平らな形を `offset` で縮めると、とがった所が裏返る。輪かくは距離の絵から取る(`inset`・`soft`・`glyph`)
 - くりぬいた後の色は、点でなく面の角ごとに持たせる(点だと切り口で白くにじむ)
 - 320幅は、記念の品の効き目の行が2行になると板からはみ出す。1行に収める
+
+- 行事の共通の台は、音を `shake`・`open`・`open-s` の名前で鳴らす。年ごとに別の音を使う時は、`MSX_SEASON_DEFS` の `se` で読みかえる(2年目の夏祭りは、これを忘れて1年目の音が鳴っていた)
 
 ## まだの事
 

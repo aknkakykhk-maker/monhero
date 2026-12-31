@@ -77,3 +77,28 @@ if __name__ == '__main__':
             for at, m, d in ((.72, 81, .18), (.92, 86, .18), (1.12, 90, .30), (1.44, 88, .16), (1.62, 86, .16), (1.80, 93, 1.1)): put(b, flute(m, d), at, .30)
             for at, g in ((.70, 1), (.90, .45), (1.05, .5), (1.20, .85), (1.42, .5), (1.62, .6), (1.80, 1), (2.10, .5), (2.25, .6), (2.40, 1)): put(b, taiko(72, .5), at, g * .8); put(b, kane(.3), at, .16, .4)
         save(name, room(b, .26), -2 if big else -4)
+
+    # ---- 3年目「花火の夜」: 板を回す音・導火線・打ち上げ・開く音 ----
+    def boom(d=1.6, f=46, k=3.6, cr=1.0): t = T(d); x = thud(f, d, k) * 1.25 + noise(d, 45, 520, lambda q: np.exp(-q * 6.5) * np.minimum(1, q / .004)) * .85; c = noise(d, 1800, 9000, lambda q: np.exp(-q * 3.2) * np.minimum(1, np.maximum(0, q - .12) / .10) * (rng.random(len(q)) > .986)); c = band(c, 1500, 9500); return x + c / (np.abs(c).max() + 1e-9) * .42 * cr  # ドーン … パラパラ
+    def whis(d=.8, f0=900, f1=2300, g=1): t = T(d); f = f0 + (f1 - f0) * (1 - (1 - t / d) ** 2.2) + 26 * np.sin(2 * np.pi * 9 * t); return (np.sin(2 * np.pi * np.cumsum(f) / SR) * .5 + noise(d, 1200, 5200, lambda q: np.ones(len(q))) * .13) * np.minimum(1, t / .05) * np.minimum(1, (d - t) / .10) * (.35 + .65 * t / d) * g  # ひゅるるる
+    def fizz_(d, dens=.02): t = T(d); return noise(d, 2500, 11000, lambda q: (.35 + .65 * (rng.random(len(q)) > 1 - dens)) * np.minimum(1, q / .03) * np.minimum(1, (d - q) / .08))                              # しゅわしゅわ
+    b = new(.22); put(b, wood(540, .08), 0, .9); put(b, wood(840, .05), .03, .5); save('se-nt-kaku', b, -9)                                                                                         # 板が回る
+    b = new(.5); put(b, wood(600, .08), 0, .7); put(b, koto(81, .45, .5), .02, .5); save('se-nt-link', room(b, .12), -8)                                                                            # 線がのびた
+    for i, m in enumerate((74, 78, 81, 86)): b = new(1.0); put(b, wood(600, .08), 0, .5); put(b, koto(m, .9), .02, .6); put(b, koto(m + 7, .9), .09, .6); put(b, bell(m + 12, .8, .5), .09, .28); save(f'se-nt-tube{i + 1}', room(b, .2), -5)  # 筒に届いた
+    b = new(1.5); put(b, noise(.25, 700, 7000, lambda t: np.minimum(1, t / .02) * np.exp(-t * 12)), 0, .8); put(b, fizz_(1.35), .06, .55); save('se-nt-fire', b, -8)                                # 導火線に火がつく
+    b = new(.6); put(b, thud(120, .4, 14), 0, 1); put(b, noise(.3, 300, 3000, lambda t: np.exp(-t * 20)), 0, .6); put(b, whis(.5, 1100, 2400), .08, .28); save('se-nt-pon', room(b, .12), -5)       # 筒から飛び出す
+    for i, f in enumerate((50, 44, 56)): b = new(1.8); put(b, boom(1.7, f), 0, 1, (-.25, 0, .25)[i]); save(f'se-nt-bang{i + 1}', room(b, .35), -3)
+    b = new(.7); put(b, noise(.5, 600, 3500, lambda t: np.exp(-t * 7) * np.minimum(1, t / .02)), 0, .5); put(b, koto(57, .5, .7), .1, .4); save('se-nt-fizz', b, -10)                              # 火が消える
+    b = new(.2); put(b, wood(980, .05), 0, .8); save('se-nt-tick', b, -14)
+    b = new(2.15); put(b, taiko(74, .5), 0, .5); put(b, taiko(80, .4), .30, .5); put(b, wood(300, .2), .66, .6); put(b, fizz_(.55, .03), .66, .5); put(b, thud(62, .9, 6), 1.15, 1.2); put(b, noise(.5, 150, 2500, lambda t: np.exp(-t * 11)), 1.15, .8); put(b, whis(.95, 700, 2500), 1.18, .5); save('se-nt-shake3', room(b, .16), -4, fade=.02)  # 大筒に玉を入れて、打ち上げ(ひゅるる…で終わる)
+    for name, big in (('se-nt-open3', 1), ('se-nt-open3-s', 0)):                                                                                                                                   # 大玉 → 連発 → 形の花火。時刻は 56-monsuc-season-nt3.jsx の msxNt3Show と同じ
+        b = new(6.6 if big else 3.0); put(b, boom(2.4, 40, 2.6), 0, 1.25); put(b, taiko(60, 1, 6), 0, .6); [put(b, boom(1.5, f), at, g, p) for at, f, g, p in ((.72, 54, .7, -.5), (.98, 58, .7, .5))]
+        for i, m in enumerate(Y[:12] if big else Y[:8]): put(b, koto(m, 1.4), .10 + i * .05, .30, -.7 + i * .12)
+        if not big: put(b, boom(1.5, 50), 1.45, .6); [put(b, koto(m, 1.6), 1.45, .3) for m in (62, 69, 74, 78)]
+        else:
+            [put(b, boom(1.3, f), at, g, p) for at, f, g, p in ((1.60, 60, .5, -.5), (1.87, 62, .5, .5), (2.45, 52, .55, -.4), (2.65, 54, .55, .4), (4.60, 58, .5, -.6), (4.85, 60, .5, .6), (5.20, 56, .5, -.5), (5.40, 54, .55, .5))]; [put(b, noise(.12, 1500, 8000, lambda t: np.exp(-t * 40)), at, rng.uniform(.2, .5), rng.uniform(-.8, .8)) for at in np.sort(rng.uniform(2.6, 3.5, 22))]; put(b, whis(.8, 600, 2700), 3.05, .34); put(b, boom(2.6, 38, 2.4), 3.90, 1.35)
+            put(b, noise(3.6, 3000, 9000, lambda t: np.minimum(1, t / .8) * np.minimum(1, (3.6 - t) / 1.0)), 2.3, .07)                                                                              # 光の滝
+            for at, m, d in ((1.60, 86, .30), (1.95, 88, .16), (2.15, 90, .40), (2.62, 88, .16), (2.80, 86, .16), (2.98, 83, .55), (3.92, 86, .22), (4.16, 90, .22), (4.40, 93, 1.5)): put(b, flute(m, d), at, .25)
+            for m in (62, 69, 74, 78, 81, 86): put(b, koto(m, 2.0), 3.92, .30); put(b, bell(m + 12, 2.2, .4), 3.92, .12)
+            for at, g in ((1.60, .8), (1.95, .4), (2.15, .8), (2.62, .5), (2.80, .5), (2.98, .8), (3.30, .5), (3.45, .6), (3.60, .7), (3.75, .8), (3.92, 1), (4.40, .9), (4.75, .6), (4.93, .7), (5.10, 1)): put(b, taiko(72, .5), at, g * .55); put(b, kane(.3), at, .12, .4)
+        save(name, room(b, .28), -2 if big else -3)

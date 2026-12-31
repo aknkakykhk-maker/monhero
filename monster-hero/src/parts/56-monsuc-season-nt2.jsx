@@ -131,7 +131,7 @@ function MsxNt2Main({ P }) {
   </>;
 }
 MSX_SEASON_DEFS.nt2 = {
-  title: 'たるの力くらべ', bgm: 'playNatsu', season: 'summer', cls: 'hn nt nt2', src: msxNt2Src, se: (n) => `audio/se-nt-${n}.mp3`, ses: ['in', 'drop', 'pick', 'don', 'go', 'gara0', 'gara1', 'gara2', 'turn', 'hit1', 'hit2', 'hit3', 'good', 'off', 'shake2', 'open2', 'open2-s', 'stat1', 'stat2', 'keep'], layout: msxNt2Layout, shakeMs: 1250, endMs: 1100, gold: '#ffd84a',
+  title: 'たるの力くらべ', bgm: 'playNatsu', season: 'summer', cls: 'hn nt nt2', src: msxNt2Src, se: (n) => `audio/se-nt-${{ shake: 'shake2', open: 'open2', 'open-s': 'open2-s' }[n] || n}.mp3`, ses: ['in', 'drop', 'pick', 'don', 'go', 'gara0', 'gara1', 'gara2', 'turn', 'hit1', 'hit2', 'hit3', 'good', 'off', 'shake2', 'open2', 'open2-s', 'stat1', 'stat2', 'keep'], layout: msxNt2Layout, shakeMs: 1250, endMs: 1100, gold: '#ffd84a',
   art: (land) => { msxNt2Warm(); return [...Object.entries(MSX_NT2_ART).filter(([k]) => !k.startsWith(land ? 'nt2-tate' : 'nt2-yoko')).map(([, u]) => u), ...Object.entries(MSX_XM_ART).filter(([k]) => /^(toy|w|ray|goal)-/.test(k)).map(([, u]) => u), MSX_MEMO_LOOK.natsu2.art]; },
   onDrop: (f, b) => f.puff(b.x, b.y - 6, b.s * 0.8),
   onOpen: ({ L, fx, grade, big, after }) => { const y = L.big.y - L.big.s * 0.72; const f = fx.current; f.paper(L.big.x, y, big ? 90 : grade === 'good' ? 56 : 20); f.spark(L.big.x, y, big ? 50 : 22, '#ffd84a', big ? 560 : 340); if (big) { after(420, () => fx.current && fx.current.paper(L.big.x, y, 60)); after(900, () => fx.current && fx.current.paper(L.big.x, y, 40)); } },

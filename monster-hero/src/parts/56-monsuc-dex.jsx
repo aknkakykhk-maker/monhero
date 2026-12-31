@@ -93,7 +93,7 @@ const msxChoiceLines = (ch) => {
 // 表の出来事の選択肢(無ければ null)
 // 作り込んだ季節の行事(芯の表 SHOW・公開の印 monsucSeason)は、図鑑の題・文・選択肢も新しいほうを出す
 const msxDexShow = (id) => { const E = msxSuc && msxSuc.SUC && msxSuc.SUC.events; return E && E.SHOW && Object.prototype.hasOwnProperty.call(E.SHOW, id) && typeof msxSeasonOn === 'function' && msxSeasonOn() ? E.SHOW[id] : null; };
-const MSX_SHOW_TITLE = Object.freeze({ 'ev.season.pdec1': '雪の夜のプレゼント', 'ev.season.pdec2': 'プレゼントつかみどり', 'ev.season.pdec3': 'そりすべりの丘', 'ev.season.apr1': '花びらあつめ', 'ev.season.apr2': 'ごちそう重箱', 'ev.season.apr3': '夜桜ちょうちん', 'ev.season.aug1': '金魚すくい', 'ev.season.aug2': 'たるの力くらべ', 'ev.season.poct1': 'かぼちゃのランタン', 'ev.season.poct2': 'おばけとかくれんぼ', 'ev.season.poct3': 'お菓子の宝さがし' });
+const MSX_SHOW_TITLE = Object.freeze({ 'ev.season.pdec1': '雪の夜のプレゼント', 'ev.season.pdec2': 'プレゼントつかみどり', 'ev.season.pdec3': 'そりすべりの丘', 'ev.season.apr1': '花びらあつめ', 'ev.season.apr2': 'ごちそう重箱', 'ev.season.apr3': '夜桜ちょうちん', 'ev.season.aug1': '金魚すくい', 'ev.season.aug2': 'たるの力くらべ', 'ev.season.aug3': '花火の夜', 'ev.season.poct1': 'かぼちゃのランタン', 'ev.season.poct2': 'おばけとかくれんぼ', 'ev.season.poct3': 'お菓子の宝さがし' });
 const msxEvChoice = (evId, c) => { const E = msxSuc && msxSuc.SUC && msxSuc.SUC.events; const sw = msxDexShow(evId); if (sw) return E.showCh(sw)[c] || null; const e = E && E.BY_ID ? E.BY_ID[evId] : null; return e && e.ch ? (e.ch[c] || (c === 'a' && e.ch.fx ? e.ch : null)) : null; };
 
 const msxChoiceNoteSrc = (open, ev0, chOf) => chOf(open).map((c) => (open.ep != null || String(open.id).startsWith('story.') || open.id === 'issa' ? '' : msxChoiceLines(msxEvChoice(open.id, c)).join(' '))).join(' ');

@@ -39,6 +39,16 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2027-01-01 06:41', type:'update', group:'success', status:'new', releaseFlag:'monsucSeason', helpId:'success-dex',
+    title:'モンヒロサクセスに「花火の夜」を追加',
+    image:'images/success/season/news-natsu3.webp?v=c4936bb6619d',
+    items:[
+      'モンヒロサクセスの3年目の夏祭りが、指で遊べる「花火の夜」になりました。8月になると始まり、ターンは使いません。夏祭りが出るかどうかは、育成ごとに変わります。',
+      '板をたたいて回し、火だねから筒まで導火線をつなぎます。つながった筒の数だけ、夜空に花火が上がります。3回あり、筒は2本・3本・4本と増えます。時間が過ぎると、つながった所までで火がつきます。',
+      '大成功すると、最後に、育てているモンスターの形の花火が上がります。',
+      '記念の品は「花火と太鼓やぐら」です。その育成の間、トレーニングで失敗する確率が3%下がります。',
+      '次に始める育成からです。途中の育成は、始めた時の行事のまま続きます。',
+    ] },
   { date:'2027-01-01 05:24', type:'update', group:'success', status:'new', releaseFlag:'monsucSeason', helpId:'success-dex',
     title:'モンヒロサクセスに「たるの力くらべ」を追加',
     image:'images/success/season/news-natsu2.webp?v=532d857312ac',
