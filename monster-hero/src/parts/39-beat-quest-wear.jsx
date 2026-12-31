@@ -415,7 +415,7 @@ function beatQuestWearDressed(w, form = '') {
     let L; for (;;) { const q = go.next(); if (q.done) { L = q.value; break; } await rest(); }
     const crop = (cv, m) => cv && beatQuestWearCrop(cv, L.k, m, L.k), out = { back: crop(L.back, L.m), front: crop(L.front, L.m), leg: crop(L.leg, L.m) }; await rest();
     out.limb = L.limb.map(q => { const c = crop(q.cv, 0), f = c && q.w / (q.cv.width / L.k); return c && { cv: c.cv, x: c.x * f + q.x, y: c.y * f + q.y, w: c.w * f, h: c.h * f, both: q.both, shield: q.shield }; }).filter(Boolean);
-    if (how === 'body') w.dressed = out; return out;
+    if (how === 'body' && id === `${w.key}|${how}`) w.dressed = out; return out; // 絵を読み直して替わっていたら、古い方は覚えない
   })();
   C.set(id, v); v.catch(() => C.delete(id)); while (C.size > 8) C.delete(C.keys().next().value); return v;
 }
