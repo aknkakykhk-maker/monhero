@@ -169,6 +169,17 @@ const beatQuestGcMove = (s, fromUid, id, toUid, drop = '') => {
   }) } };
 };
 
+// ── 刻印を作り直す ── 前の鍛冶場の「作り直し」と同じ費用・同じ数の幅。替わる先は、その仲間(防具・アクセ)に付く刻印のうち、まだ付いていない物
+const beatQuestGcRerollPool = (it) => (BEAT_QUEST_GC_INSC_OF[beatQuestGcKind(it)] || []).filter((id) => !((it && it.insc) || []).some((x) => x.id === id));
+const beatQuestGcRerollCost = (it) => beatQuestRerollCost({ rarity: beatQuestGcRarity(it) });
+// { gear, farm, made: 付いた刻印 } か null(かけらが足りない・替わる先が無い)
+const beatQuestGcReroll = (s, uid, id, rnd = Math.random) => {
+  const it = s.gear.items.find((x) => x.uid === uid), at = ((it && it.insc) || []).findIndex((x) => x.id === id), pool = beatQuestGcRerollPool(it); if (at < 0 || !pool.length || !s.farmOk || !beatQuestGcOn()) return null;
+  const farm = beatQuestShardPay(s, beatQuestGcRerollCost(it)); if (!farm) return null;
+  const to = pool[Math.floor(rnd() * pool.length) % pool.length], rule = BEAT_QUEST_INSC_RULE[beatQuestGcRarity(it)] || BEAT_QUEST_INSC_RULE.N, made = { id: to, v: Math.max(1, Math.round(BEAT_QUEST_INSC_BY_ID[to].max * (rule.lo + rnd() * (rule.hi - rule.lo)))) };
+  return { farm, made, gear: { items: s.gear.items.map((x) => (x === it ? { ...it, insc: it.insc.map((y, i) => (i === at ? made : y)) } : x)) } };
+};
+
 // ── 落ちる品 ── 武器とは別のくじ。割合は武器の半分で、防具とアクセは出る品の数に合わせて出る。レア度の割合は武器と同じ
 const beatQuestGcForms = (spot, no) => { const k = spot ? BEAT_QUEST_FARM_SPOTS[spot] : BEAT_QUEST_FARM_EPS[no]; const l = k ? [BEAT_QUEST_GC_SETS[k]] : Object.values(BEAT_QUEST_GC_SETS); return l.flatMap((x) => [...x.armor, ...x.acc]); };
 const beatQuestGcRoll = ({ kind, spot = '', no = 1, chapter = 1, rate }, uid, rnd = Math.random) => {
