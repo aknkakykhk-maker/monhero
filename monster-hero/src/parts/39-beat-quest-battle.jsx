@@ -3002,6 +3002,7 @@ const BEAT_QUEST_POLISH_CSS = `
 @container bqcamp (max-width:700px) and (max-height:380px) and (min-aspect-ratio:1/1){
  .bqv-camp .bqp-main.bqp-wide .bqv-tech:has(>[data-beat-quest-tech-say]){padding:2px 5px;min-height:58px;gap:0}
  .bqv-camp .bqp-main.bqp-wide .bqv-tech:has(>[data-beat-quest-tech-say]) :is(b,.bqp-nums){line-height:14px}
+ .bqv-camp .bqp-main.bqp-wide .bqv-tech:has(.two):has(>[data-beat-quest-tech-say]){padding-block:1px}.bqv-camp .bqp-main.bqp-wide .bqv-tech:has(.two)>.bqp-nums{margin-block:-1px}.bqv-camp .bqp-main.bqp-wide .bqv-tech:has(.two)>[data-beat-quest-tech-say] .mhqb-fxc{line-height:11px} /* 名前も効果も2行の札 */
 }
 /* 低い横: 技のダメージの予想を低くまとめ、順番の顔に重ねない */
 /* 低い横: Lv が2けたになっても、名前を切らない */

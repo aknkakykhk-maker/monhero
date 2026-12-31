@@ -168,3 +168,10 @@
 
 - (済み)横画面で体が上に切れる技。全部の動きを1回ずつ見る: `node tools/mode/beat-quest-arm-all-shots.js --out <dir> --list 'Mia:*' --uniq --size 844x390`
 - 印を入れた形での画面の確かめ(名前がボタンに収まるか・説明の文の折れ方・320×568)
+
+## 仕上げ(2027-01-01・ゼンモンくん6)
+
+- 技の名前の字: いちばん小さくて 9.5px。1行に入らない31個だけ、言葉の切れ目で2行にする(名前は変えない)。`beatQuestTechNmOf`(39-beat-quest-battle.jsx)が折る所を決め、画面の幅で1行に足りれば1行のまま。検査 `beat-quest-tech-name-fit-check.js --all31` は、決めた切れ目で折れているか・札の上下からはみ出さないかも見る
+- 装備の見た目(#11357)を、体の型に合わせて動かす: マントは体の後ろ・胴と頭の物は体と同じだけずれ・手甲や腕輪は動いた前腕に合わせて回る(39-beat-quest-form.jsx の `cloth`・`cuff`)。28体に2組の装備を着せて、1技ずつ見た: `beat-quest-arm-all-peek.js --each 2 --wear chest-vest:U+chest-mask:U+arm-gauntlet:U+charm-flower:U`
+- フロリエルの変わった姿: 羽の先と花の輪が欠けていたのを直した(なびく範囲の端で絵が折れていた)
+- 図鑑の画面は、印を入れても今と同じ(種族に関わる所が無い)。作り直しは #11360
