@@ -84,8 +84,17 @@
 - ゴーレムの腕は、肩の岩の板ごと回っていて尖って見えたので、肩を体に残し、丸い岩の関節で回す切り方にした
 - 撮る道具: `node tools/mode/beat-quest-arm-all-shots.js --out <dir> --list 'Golem:*' --uniq`(写真)/ `--film`(動画のコマ)
 
+## 28体ぜんぶへ広げた分(社長 r1226-706「2つ直して広げる」の後)
+
+見る物: `2-24tai-a.jpg`・`2-24tai-b.jpg`(24体を1技ずつ・横)/ `2-hirumi-28.jpg`(ひるみの形)/ `2-buki-22.jpg`(武器を持つ姿・浮かせる姿)
+
+- ひるみのかたまりは `39-beat-quest-aura-omen.jsx`(種族ごとの形と色)。体験版の3体は赤い玉のまま
+- 武器を持つ所は `39-beat-quest-wield-kids.jsx`。手がある種族は握る・無いかふさがっている種族はそばに浮く
+- 武器の技の当たりに重ねる一撃は `39-beat-quest-wield-strike.jsx`(斬る・突く・3回突く・撃つ・光の輪)
+- 当たる音は `39-beat-quest-hit-se.jsx` の `BEAT_QUEST_HIT_KIDS`。相棒選びの1行は `39-beat-quest-starter.jsx` の `BEAT_QUEST_STARTER_TRAIT_MORE`
+
 ## まだの物
 
-- 残り24体の動きの表(見本の OK の後)
-- 当たる音・武器を持つ姿(ゴーレム・エイキ・モノリスは、技の間に武器がまだ出ない)・相棒選びの紹介文
-- 印を入れた形での画面の確かめ(名前がボタンに収まるか・説明の文の折れ方)
+- 横画面で体が上に切れる技を、`39-beat-quest-bout.jsx` の `BEAT_QUEST_BOUT_HIGH` に足す(見つけた物: ミーア ギガレイ・パンドラ デュアルスラップ・ミタラシ もっちゃん)。全部の動きを1回ずつ見る: `node tools/mode/beat-quest-arm-all-shots.js --out <dir> --list 'Mia:*' --uniq --size 844x390`
+- 5〜6体ずつの動画と付け根の拡大を窓口へ(ゴーレム以外の腕の切り抜きは、まだ拡大で見ていない)
+- 印を入れた形での画面の確かめ(名前がボタンに収まるか・説明の文の折れ方・320×568)

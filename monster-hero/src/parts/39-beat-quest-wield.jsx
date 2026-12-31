@@ -48,7 +48,7 @@ const BEAT_QUEST_WIELD_KIDS = {
 const beatQuestWieldCan = (sp, form) => beatQuestWieldOn() && (Object.hasOwn(BEAT_QUEST_WIELD_KIDS, sp) || BEAT_QUEST_GRIP.can(sp, form)) && Object.hasOwn(BEAT_QUEST_WIELD_FORMS, form) && (!BEAT_QUEST_WIELD_FORMS[form].new4 || BEAT_QUEST_NEW4_ON); // 体験版の3体は 39-beat-quest-wield-grip.jsx
 const beatQuestWieldCv = (w, h, f) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; if (f) f(x); return c; };
 // 手の点。back … 絵の右の手(腕をのばす技の間だけ)
-const beatQuestWieldHand = (K, back) => { if (!back) return { G: K.G, E: K.E, hand: K.hand }; if (K.R) return { ...K.R, E: K.R.E || [K.R.G[0] - (K.E[0] - K.G[0]), K.E[1]] }; if (!K.mir) return null; const m = ([x, y]) => [K.mir - x, y]; return { G: m(K.G), E: m(K.E), hand: K.hand.map(m) }; };
+const beatQuestWieldHand = (K, back) => { if (!back) return { G: K.G, E: K.E, hand: K.hand }; if (K.R) return { ...K.R, E: K.R.E || [K.R.G[0] - (K.E[0] - K.G[0]), K.E[1]] }; if (!K.mir) return null; const m = ([x, y]) => [K.mir - x, y]; return { G: m(K.G), E: m(K.E), hand: K.hand && K.hand.map(m) }; };
 // 武器の絵を、軸が右向きの1本に直して、柄だけを手に合う太さまで細くする。戻り値 { cv, z 1画素の大きさ(背の高さを1とした長さ), gx, gy 握る所 }
 const beatQuestWieldStraight = (wim, form, K, px, F = BEAT_QUEST_WIELD_FORMS[form]) => {
   const N = 256, an = F.a * Math.PI / 180, R = 384, C = R / 2;
@@ -80,7 +80,7 @@ const beatQuestWieldBake = (base, sp, form, wim, px, back = false) => {
     if (F.how === 'wear') { for (const p of P) { const t = K.hw * bh * k * 0.5, d = S.gx, e = d * F.sleeve; x.save(); x.translate(p.g[0], p.g[1]); x.rotate(p.wd); x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.moveTo(-d - 4, -t * 0.92); x.lineTo(-d + e, -t); x.quadraticCurveTo(-d + e + t * 0.55, 0, -d + e, t); x.lineTo(-d - 4, t * 0.92); x.closePath(); x.fill(); x.restore(); } return; }
     // 指: 元の絵の手の形で抜く。抜く前に、指のまわりの武器へ薄い影を落とす
     for (const p of P) {
-      const pts = p.Q.hand, bx0 = Math.min(...pts.map((q) => q[0])) - 14, by0 = Math.min(...pts.map((q) => q[1])) - 14, hw = Math.max(...pts.map((q) => q[0])) + 14 - bx0, hh = Math.max(...pts.map((q) => q[1])) + 14 - by0;
+      if (!p.Q.hand) continue; /* そばに浮かせる種族 */ const pts = p.Q.hand, bx0 = Math.min(...pts.map((q) => q[0])) - 14, by0 = Math.min(...pts.map((q) => q[1])) - 14, hw = Math.max(...pts.map((q) => q[0])) + 14 - bx0, hh = Math.max(...pts.map((q) => q[1])) + 14 - by0;
       const m = beatQuestWieldCv(hw * k, hh * k, (y) => { y.scale(k, k); y.translate(-bx0, -by0); y.beginPath(); pts.forEach((q, i) => y[i ? 'lineTo' : 'moveTo'](q[0], q[1])); y.closePath(); y.fill(); y.globalCompositeOperation = 'source-in'; y.drawImage(base, bx + bx0, by + by0, hw, hh, bx0, by0, hw, hh); });
       const sh = beatQuestWieldCv(m.width, m.height, (y) => { y.drawImage(m, 0, 0); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#1c0f16'; y.fillRect(0, 0, m.width, m.height); });
       x.save(); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = 0.16; for (const [a, b] of [[-1.6, 1], [1.6, 1], [0, 2.4], [0, 1.2]]) x.drawImage(sh, (bx0 + a * bh / 256) * k, (by0 + b * bh / 256) * k); x.restore();

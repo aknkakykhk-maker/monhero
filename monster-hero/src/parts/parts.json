@@ -505,6 +505,10 @@
       "role": "ビートクエストの戦いのあいだ、武器を手に持つ見た目(r1223-598・599)。武器ごとの持ち方の表 BEAT_QUEST_WIELD_FORMS・子ごとの手の点 BEAT_QUEST_WIELD_KIDS・武器だけの1枚を1度だけ焼く beatQuestWieldBake・使う所から呼ぶ口 BEAT_QUEST_WIELD。印 BEAT_QUEST_WIELD_RELEASE が切の間は何も描かない。計算・保存には触れない"
     },
     {
+      "file": "39-beat-quest-wield-strike.jsx",
+      "role": "ビートクエストの28体の武器の技で、持っている武器が光をまとって斬る・突く・撃つ「一撃」。効果の重ね(39-beat-quest-aura.jsx)と同じ口で舞台へ渡す。体験版の3体は通らない"
+    },
+    {
       "file": "39-beat-quest-power-sheets.jsx",
       "role": "ビートクエストの強い炎・当たり・雷の絵の場所の表。手で直さない(作り直し: node tools/mode/beat-quest-power-bake.js)"
     },
@@ -601,6 +605,10 @@
     {
       "file": "39-beat-quest-arm-all-motion.jsx",
       "role": "ビートクエストの28体の武器の技の動き。技の名前(39-beat-quest-arm-all.jsx)ごとに、data/bout-moves/<なかま>.js のどの振り付けを使うかの表。引くのは 39-beat-quest-bout.jsx の beatQuestArmMotion"
+    },
+    {
+      "file": "39-beat-quest-wield-kids.jsx",
+      "role": "ビートクエストの22体の、武器を持つ所の点(手の輪郭・大きさ・浮かせる所)。公開の印 BEAT_QUEST_ALL31_ON が入っている時だけ、39-beat-quest-wield.jsx の表へ足す"
     },
     {
       "file": "39-beat-quest-arm.jsx",
