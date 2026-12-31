@@ -7,7 +7,7 @@ const fs = require('fs'); const path = require('path'); const ROOT = path.resolv
 const { SUC } = require('./load.js').load(); const E = SUC.events; const K = SUC.KEYS; const cl = (o) => JSON.parse(JSON.stringify(o));
 let ng = 0; const check = (n, ok, d = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n}${d ? ` — ${d}` : ''}`); if (!ok) ng += 1; };
 const sum = (a, b) => K.reduce((x, k) => x + a[k] - b[k], 0); const AVG = { 1: 32, 2: 51, 3: 56 }; // トレーニング1回の伸びの合計(窓口の実測・2026-12-31)
-const TURN = { pdec1: 17, poct1: 15, poct2: 27, poct3: 39 };
+const TURN = { pdec1: 17, pdec2: 29, poct1: 15, poct2: 27, poct3: 39 };
 const start = (id, turn, on, sp = 'Mocchi', i = 0) => { const s = SUC.restore(cl(SUC.newRun({ id: `sea-${i}`, species: sp, team: [], ...(on ? { season2: true } : {}) }))); return { ...s, turn, last: { kind: 'play' }, acted: true }; };
 for (const [id, sw] of Object.entries(E.SHOW)) {
   const key = id.replace('ev.season.', ''); const turn = TURN[key]; check(`${key}: 検査のターンが表にある`, Number.isInteger(turn)); if (!turn) continue;
