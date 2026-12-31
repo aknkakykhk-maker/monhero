@@ -4,6 +4,7 @@
 //   決まり: 主役のモンスターは大きく・助手は足元まで・題字は顔に重ねない・動く物に影のぼかし(filter)と重ね方の指定を付けない(重さ)
 //   勝ち負けの計算・ごほうび・保存には触らない(見せるだけ)
 const MSX_EN_W = { win: ['images/success/ending/w-win.webp', '勝ち！', 513 / 260], lose: ['images/success/ending/w-lose.webp', '負け…', 664 / 260], draw: ['images/success/ending/w-draw.webp', '引き分け', 799 / 260], champ: ['images/success/ending/w-champ.webp', '優勝！', 517 / 260], through: ['images/success/ending/w-through.webp', '勝ち抜け！', 872 / 260], over: ['images/success/ending/w-over.webp', '育成は ここまで…', 734 / 360] };
+const MSX_EN_RAY = 'images/success/ending/ray.webp'; // 回る光の筋
 const MsxEnWord = ({ k, className = '', ...at }) => { const [f, t, r] = MSX_EN_W[k] || MSX_EN_W.lose; return <b className={`en-w ${k} ${className}`} style={{ aspectRatio: String(r) }} {...at}><img src={f} alt={t} draggable={false}/></b>; };
 // 足元まである助手の絵。服の決まり(56 の msxWearPick)を通し、全身の絵が無い時はいつもの体の絵
 const msxEnBody = (aid, ex) => { const w = msxWho(aid); const u = w && typeof assistantFullBodyImage === 'function' ? msxWearPick(aid, ex, (e) => assistantFullBodyImage(w, e)) : null; return u || msxBody(aid, ex); };
@@ -114,7 +115,7 @@ const MSX_EN_CSS = `
 .en-sc{position:relative;flex:1 1 0;min-height:320px;overflow:hidden;isolation:isolate;border:12px solid;border-image:var(--k-frame) 62/20px stretch}
 .en-sc>.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%}.en-sc>.sh{position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 62%,#0000 40%,#0b071699),linear-gradient(#0b0716b0,#0b071600 34%)}
 .en-sc.lose>.sh{background:linear-gradient(#10163ad0,#1a1c4a80 40%,#22183c66 72%,#0b0716a0)}.en-sc.over>.sh{background:linear-gradient(#1a1240d0,#3a1c4a60 40%,#5a2a1a22 72%,#0b071670)}
-.en-sc>.ray{position:absolute;left:50%;top:58%;width:640px;height:640px;margin:-320px 0 0 -320px;background:url(images/success/ending/ray.webp) center/100% 100%;animation:enSpin 26s linear infinite}
+.en-sc>.ray{position:absolute;left:50%;top:58%;width:640px;height:640px;margin:-320px 0 0 -320px;background:url(${MSX_EN_RAY}) center/100% 100%;animation:enSpin 26s linear infinite}
 .en-sc .flr{position:absolute;left:0;right:0;bottom:44px;height:calc(70% - 44px);z-index:2}.en-sc::after{content:'';position:absolute;z-index:1;left:0;right:0;bottom:0;height:34%;background:linear-gradient(#0b071600,#0b0716d9)}
 .en-sc>.en-w{--c:translateX(-50%);position:absolute;z-index:5;left:50%;top:3.5%;width:min(66%,300px,46vh);transform:translateX(-50%);animation:enWord .52s cubic-bezier(.3,.9,.4,1) .12s both}.en-sc>.en-w:is(.lose,.over){animation:enDrop .6s cubic-bezier(.3,.9,.4,1) .12s both}
 .en-note{position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:8px;max-width:94%;text-align:center;font-size:12.5px;font-weight:900;line-height:1.35;color:#fff;-webkit-text-stroke:3px #1c0f08;paint-order:stroke fill;word-break:keep-all}.en-note .nw{display:inline-block}
