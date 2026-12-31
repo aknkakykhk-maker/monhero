@@ -163,7 +163,7 @@ flute1 heal.b 甘だれの香り/団子屋の口笛/夕焼け帰り道/満腹の
 scythe1 spendWeak.a 焼き残し狩り/超モッチ砲3/とどめの大口/草原を焼く尾`,
   Ham: `
 gauntlet1 crit.c 正拳/肘打ち/みぞおち狙い/会心の右拳
-gauntlet2 stagger.b 掌底/鼻っ柱はじき/顎先ゆらし/寸止めの気迫
+gauntlet2 stagger.b 掌底/鼻っ柱はじき/顎先ゆらし/紙一重の気迫
 claw1 pierce.a 二本指突き/点穴/瞬撃/鉄をも通す指
 claw2 perWeak.a 傷口なぞり/痛い所突き/古傷ひらき/見抜いた急所
 dagger1 crit.a 裏拳小突き/死角の一打/バックナックル/まばたき百打
@@ -220,12 +220,12 @@ sword1 longBuff.a 石柱斬り/鉱石の刃/磨いた一枚岩/千年かけた�
 whip1 atkDown.b 腕ぶらん/地面を叩く/鎖の岩球/押さえこむ巨腕`,
   Pixie: `
 staff1 pierce.b 小さな灯/光の針/ギガレイ/城も貫く光
-staff2 defDown.a いたずら呪文/ほころぶ魔法陣/帳をめくる/丸見えの守り
-tome1 drain.a 誘う指先/ディープキッス/魅惑の契約/魂のおねだり
+staff2 defDown.a いたずら呪文/ほころぶ魔法陣/かくれんぼ破り/丸見えの守り
+tome1 drain.a ゆびきりの魔法/ディープキッス/魔法陣のいたずら/まるごといただき
 tome2 elWeak.a 弱点の頁/属性あばき/禁書のささやき/真名の呪文
 bow1 crit.c 光の矢/メガレイ/流れ星射ち/テラレイ
 whip1 stagger.b サンダー/びりびり鞭/ギガサンダー/雷雲のむち打ち
-whip2 atkDown.a からかい上手/足元の稲妻/甘い罠/言いなりの夜
+whip2 atkDown.a おどかし魔法/足元の稲妻/くすぐり魔法/こびと変身の呪文
 dagger1 first.b バン/先制の火花/瞬きの魔弾/一番乗りの爆発
 dagger2 perWeak.a つねり/意地悪な針/泣きどころ/涙目の一押し
 spear1 pierce.a 羽ばたき突き/ライトニング/雲間の一条/夜空を縫う雷
@@ -233,7 +233,7 @@ spear2 crit.d 飛び立ち蹴り/空からの奇襲/最速の魔弾/翼の先駆
 spear3 stagger.a しびれ針/感電の槍/避雷針/落ちる蒼雷
 scythe1 spendWeak.a 弱みにつけこむ/刈り取る光/テラバン/堕ちた三日月
 scythe2 perWeak.b 闇夜の爪跡/追い詰める翼/逃げても無駄/小悪魔の収穫
-baton1 atkUp.z ご機嫌な合図/応援ウインク/翼の贈り物/夜宴の開幕
+baton1 atkUp.z ご機嫌な合図/応援ウインク/翼の贈り物/真夜中のお茶会
 baton2 stagger.d 指先の電気/タクトの火花/ギガライトニング/雷の楽団
 fan1 defUp.a 翼のカーテン/光の屈折/まやかしの羽/妖精の隠れ家
 fan2 calm.a 知らん顔/煙に消える/後ろにいるよ/透明な微笑み
@@ -242,10 +242,10 @@ chakram2 crit.a 光輪とばし/跳ね回る光/七色の軌道/星屑の環
 chakram3 atkDown.b ハイキック/宙返り退避/影武者/夜霧の翼
 mirror1 reflect.a お返しの光/合わせ鏡/コズミッグバン/逆さまの世界
 axe1 defDown.d 光の斧/割れた結界/魔法障壁割り/天地返しの光
-bell1 heal.a なげキッス/薬指の鈴/香水ひと吹き/満月の口づけ
+bell1 heal.a なげキッス/すずらんの音/きらきらの粉/満月の祝福
 flute1 heal.b 夜風の笛/羽休め/ヒールレイド/妖精たちの夜会
 gauntlet1 cover.c 羽で受ける/身代わりの幻/魔弾の相殺/手出しは無用
-greatsword1 vsDefDown.a 光の大剣/無防備ですよ/焼き切る閃光/ビッグバン
+greatsword1 vsDefDown.a 光の大剣/すきありですよ/焼き切る閃光/ビッグバン
 hammer1 stagger.e おもちゃの金づち/おでこに一発/重力の呪文/星を落とす指
 katana1 spendBuff.a 魔力の抜刀/光を溜めて/解き放つ一閃/全魔力の刃
 sword1 longBuff.a 光刃一つ/重ねがけ/舞う光剣/終わらない魔法`,
@@ -253,7 +253,7 @@ sword1 longBuff.a 光刃一つ/重ねがけ/舞う光剣/終わらない魔法`,
 bow1 crit.c 高音の矢/メロディレイ/音符の速射/テラメロディ
 flute1 heal.b ヒールソング/そよ風の旋律/客席への贈り物/涙のバラード
 flute2 revive.a 起床ラッパ/アンコールの声/もう一曲お願い/復活ライブ
-bell1 atkDown.a なげキッス/うっとりの鐘/アンコールキッス/会場総立ち
+bell1 atkDown.a なげキッス/聞きほれる鐘/アンコールキッス/会場総立ち
 bell2 heal.a 水分補給/楽屋の差し入れ/優しいハミング/虹色の歌声
 baton1 atkUp.z 手拍子お願い/サビ前の合図/メガメロディ/熱狂の指揮
 baton2 teamGuts.b 合いの手/三三七拍子/客席あおり/ギガメロディ
@@ -263,7 +263,7 @@ spear3 stagger.a 音割れ/大音量の壁/ハウリング/轟くアンプ
 dagger1 perWeak.a ハミング/耳に残る歌/口ずさむ毒/頭から離れない
 dagger2 crit.a 早口の歌/息つぎなし/刻む十六分/超絶技巧
 claw1 crit.d ハイキック/爪弾き/弦をはじく爪/野性の歌姫
-claw2 drain.a 熱視線のお返し/歓声を力に/喝采を浴びる/客席まるごと
+claw2 drain.a アイコンタクト/歓声を力に/喝采を浴びる/客席まるごと
 sword1 stagger.c サンダービート/痺れる重低音/ギガサンダー/揺れる床
 sword2 longBuff.a 歌いながら斬る/間奏の舞/転調の剣/終わらない公演
 sword3 cover.c 前に出る歌い手/照明を背に/ファンは守る/ここは任せて
@@ -283,29 +283,29 @@ scythe1 drain.b 追加公演の刃/拍手を刈る/声援の収穫/伝説の一�
   Pandora: `
 staff1 elWeak.a 光と闇の天秤/片翼の祈り/セイクリッドレイ/表と裏の審判
 staff2 pierce.a 白い光条/黒い稲光/デュアルバン/天界を抜く光
-bell1 defDown.a デュアルキッス/甘い耳打ち/甘い嘘/堕ちる誘惑
-bell2 heal.a 白衣の私/白い羽根/優しい方の私/光の口づけ
+bell1 defDown.a デュアルキッス/ないしょ話/甘い嘘/揺れる二つの心
+bell2 heal.a 白衣の私/白い羽根/優しい方の私/光の祝福
 scythe1 spendWeak.a 告白の刃/罪を数える/ダイスキライライ/裁きの二枚刃
-scythe2 drain.a 黒い羽根/愛を奪う/飲みこむ闇/堕天の晩餐
+scythe2 drain.a 黒い羽根/光も闇も一口/飲みこむ闇/堕天の晩餐
 tome1 wall.a 封じた小箱/開けてはだめ/鎖の封印/最後に残る希望
 tome2 crit.d 禁じ手/箱の隙間/カオスコズミック/災いの蓋が開く
 sword1 stagger.c ナイトサンダー/黒刃の雷/表裏の連撃/夜を呼ぶ剣
 sword2 cover.c 白翼の盾/黒翼の盾/二人で受ける/離れない二人
 sword3 longBuff.a 光を継ぐ/交代の合図/二重奏の剣/混ざり合う光
 bow1 pierce.b ホーリーライトニング/アビスサンダー/アストラルクロスレイ/カオスメガレイ
-whip1 atkDown.b ダークライトニング/茨の抱擁/束縛の愛/黒いリボン
-whip2 longWeak.a 赤い糸/ほどけない約束/からまる嫉妬/永遠の束縛
-greatsword1 vsDefDown.a 羽ばたく大剣/無垢な一振り/心の隙間/エクリプスノヴァ
+whip1 atkDown.b ダークライトニング/茨のリボン/大好きの鎖/黒いリボン
+whip2 longWeak.a 赤い糸/ほどけない約束/やきもちの糸/ずっと一緒の輪
+greatsword1 vsDefDown.a 羽ばたく大剣/迷わぬ一振り/心の隙間/エクリプスノヴァ
 greatsword2 stagger.e 振り下ろす翼/怒った方の私/ツインビッグバン/世界を分ける剣
 fan1 atkDown.a エクリプスキッス/扇の陰の笑み/まどろむ瞳/夢と現の境
 fan2 defUp.a 白と黒の羽衣/翼を重ねて/光闇の帳/楽園の門
 spear1 crit.e 一途な槍/セラフキック/アビスレイド/心臓を射抜く愛
 spear2 first.b 先に言わせて/一目ぼれ/光速の返事/待てない二人
-spear3 defDown.d 鍵穴突き/心の扉/封印破り/全部見せて
+spear3 defDown.d 鍵穴突き/心の扉/封印破り/箱の中身拝見
 mirror1 reflect.a 鏡の中の私/左右逆の笑み/映らない影/もう一人の自分
 axe1 vsDefDown.b 箱こじ開け/泣き顔割り/隠し事は無し/楽園追放
 flute1 heal.b 天使のアリア/木漏れ日の羽/祝福の調べ/許しの歌
-gauntlet1 cover.z 両手で包む/片方が盾に/手を離さない/愛ゆえの犠牲
+gauntlet1 cover.z 両手で包む/片方が盾に/手を離さない/大切な人の盾
 hammer1 stagger.d 鉄槌の天使/叱る悪魔/目覚めの鐘/審判の槌音
 katana1 spendBuff.a 光を収める/闇を抜く/双極の居合/白黒つける一刀`,
   Monol: `
@@ -356,7 +356,7 @@ tome1 wall.a 年輪の盾/固いつぼみ/雑草魂/古木の抱擁
 tome2 spendBuff.a 月の満ち欠け/夜を溜める/闇に咲く一篇/語り部の満月
 bow1 pierce.b とげ飛ばし/種マシンガン/茨の矢/闇夜の一粒
 dagger1 perWeak.c 小さなとげ/抜けない棘/フェイスドリル/毒草の一刺し
-dagger2 crit.f くちばし突き/夜目が利く/花芯突き/朧の刃
+dagger2 crit.f くちばし突き/夜目が利く/花の芯まで一突き/朧の刃
 scythe1 vsDefDown.a 捕食/夜の刈り入れ/超捕食/根こそぎ頂く
 scythe2 spendWeak.a 枯れ草刈り/弱った虫/肥やしになれ/冬枯れの大鎌
 flag1 lastStand.a 踏まれても/また生える/根は残る/春まで待て
@@ -388,7 +388,7 @@ fan2 atkDown.b 葉をゆする/目に入る花粉/つむじ葉/花嵐
 spear1 pierce.a フェイスドリル/とがった茎/地中の根/岩を割る芽
 spear2 first.b 早咲き/朝一番の芽/春一番/真っ先に咲く
 spear3 defDown.c 根を張る/土をゆるめる/地盤ほぐし/畑にされた鎧
-dagger1 perWeak.c 種ガン/つぼみ突き/急所に植える/体に咲く花
+dagger1 perWeak.c 種ガン/つぼみ突き/急所に植える/鎧に咲く花
 dagger2 spendWeak.a 芽かき/間引き/草の根分け/刈り取り時
 flag1 lastStand.a 咲き続ける/枯れない花/雑草魂/希望の一輪
 axe1 defDown.d まき割り/ドリルコンビネーション/開墾/荒れ地を割る
@@ -404,7 +404,7 @@ katana2 pierce.b すれ違いざま/鎧の継ぎ目/無音の一刀/闇を断つ
 dagger1 perWeak.a ダブルショット/傷を追う影/逃さぬ短剣/闇夜の仕留め
 dagger2 crit.a 影から一刺し/首筋の冷気/二度目はない/背後の刃
 chakram1 longWeak.a 回る刃/戻る影/トリプルサマー/永遠の残像
-chakram2 drain.a 血を呼ぶ輪/ダブルサマー/赤い弧/影が喰らう
+chakram2 drain.a 紅の輪/ダブルサマー/赤い弧/影が喰らう
 chakram3 calm.a 気配を消す/アサルトダンス/影に沈む/そこにいた筈
 claw1 crit.d サマーソルト/研いだ爪/ソニックナイフ/漆黒の五本線
 claw2 comboUp.a 切り返し/連なる爪痕/止まらぬ疾走/影の千撃
@@ -414,8 +414,8 @@ sword1 vsDefDown.a 崩れた守り/隙を逃さず/リバースレイド/奈落�
 sword2 stagger.b 剣を弾く/受け流し/間合いを奪う/後の先
 sword3 crit.b 返す刀/影の二の太刀/ソニックレイヴ/刹那の十字
 greatsword1 stagger.d 影の大剣/振り抜く闇/アサルトライジング/夜が落ちてくる
-greatsword2 crit.e 重い一振り/闇の重圧/両断の影/無慈悲な処刑
-gauntlet1 first.b レッグアーク/踏みこむ影/先に動く者/開幕の暗殺
+greatsword2 crit.e 重い一振り/闇の重圧/両断の影/情けなしの闇
+gauntlet1 first.b レッグアーク/踏みこむ影/先に動く者/開幕の奇襲
 gauntlet2 defUp.b 影の中へ/身代わり/闇の外套/守るための影
 axe1 defDown.d かかとの斧/守りを削る/メテオドライブ/奈落割り
 axe2 atkDown.b 腕を狙う/握りを断つ/力を奪う刃/武器砕き
@@ -436,7 +436,7 @@ greatsword2 stagger.e 大桜の一振り/花吹雪の圧/山桜崩し/春の雪�
 sword1 comboUp.b 二の舞/三の舞/千花連刃/百花の舞
 sword2 cover.c 花守の剣/背に桜/舞い降りる盾/散らせはしない
 sword3 longBuff.a 舞の続き/重ねる花びら/咲き継ぐ剣/終わらぬ春
-spear1 pierce.a 花芯通し/細雪の突き/氷花一閃/天に咲く穂先
+spear1 pierce.a 花輪通し/細雪の突き/氷花一閃/天に咲く穂先
 spear2 first.b 桜の先触れ/一番咲き/花より早く/開花の一突き
 spear3 defDown.a 散り初め/綻びる守り/つぼみ開き/満開の隙
 bow1 pierce.b 花の矢/枝垂れの弓/千華氷嵐/桜雨
@@ -448,7 +448,7 @@ axe1 defDown.d 桜割り/花氷双牙/桜華絶閃爪/冬を割る春
 axe2 crit.e 緋色の斧/燃える桜/桜月斬華/緋の満月
 chakram1 longWeak.a 花霞斬/花の輪/桜月輪/巡る季節
 chakram2 spendWeak.a 散る花を斬る/花弁の渦/緋雪乱刃/花の終わり
-chakram3 atkDown.b 桜の絡み糸/花いかだ/酔わせる香/花冷え
+chakram3 atkDown.b 桜の絡み糸/花いかだ/まどう花の香/花冷え
 flag1 lastStand.a 花の御旗/散らぬ誓い/最後の一片/また咲くために
 bell1 regen.a 花の鈴/木陰の休み/春の陽だまり/桜湯のひととき
 gauntlet1 cover.z 袖で隠す/花びらの盾/緋の羽織/桜の古木
@@ -487,19 +487,19 @@ scythe1 drain.a 月の刃/光を集める/命の巡り/終焉に救いを与え�
 whip1 atkDown.a 光の鎖/天の縄/罪を縛る/星雲の戒め`,
   Iblis: `
 scythe1 spendWeak.a 契約の刃/魂の値踏み/闇の取り立て/終焉に救いを与えよ
-scythe2 drain.a 影を刈る/甘い魂/黒き晩餐/死神の収穫祭
+scythe2 drain.a 影を刈る/魂のつまみ食い/黒き晩餐/死神の収穫祭
 tome1 drain.b 契約書の一行/血の署名/今こそ真なる目醒め/魂の全額払い
 tome2 elWeak.a 禁忌の頁/弱さを読む/呪文を裏返す/黒の経典
 greatsword1 vsDefDown.a 奈落の剣/跪け/魔王の大剣/永劫の贖いを全うせよ
 greatsword2 crit.e 気まぐれな闇/嘲笑う刃/黒月の一振り/破滅の気分
-staff1 defDown.b 魔眼を開く/守りよ腐れ/神光よ汚れを祓え/堕落の光
+staff1 defDown.b 魔眼を開く/守りよ腐れ/神光よ汚れを祓え/光を曇らす闇
 staff2 pierce.a 黒い炎/闇の一筋/冥府の光線/光を喰らう闇
 whip1 atkDown.a 影の荊/鎖よ絡め/蒼き荊よ咎を穿て/冥界の檻
 whip2 longWeak.a 呪いの縄/解けぬ契り/千夜の呪縛/来世まで続く呪い
 bell1 pierce.b 不吉な鐘/弔いの音/聖夜の鐘を鳴響け/滅びの晩鐘
-bell2 atkDown.b 耳元の囁き/悪夢への誘い/眠れ愚か者/深淵の子守歌
+bell2 atkDown.b 闇の囁き/悪夢への誘い/眠れ愚か者/深淵の子守歌
 baton1 atkUp.z 我に従え/魔を授ける/終わりなき祈りよ響け/魔軍の進撃
-baton2 teamGuts.a 闇の手拍子/野心を煽る/欲望のままに/狂宴の指揮
+baton2 teamGuts.a 闇の手拍子/野心を煽る/野望のままに/大宴会の主
 dagger1 crit.c 闇を裂く刃となれ/影の短剣/心臓に触れる/王の気まぐれ
 dagger2 perWeak.a 傷口に塩/苦しみの続き/弱者の末路/慈悲なき一刺し
 hammer1 stagger.d 地獄の槌/黙れ/世界を揺らせ/大地よ裂けよ
@@ -526,7 +526,7 @@ flute2 vsDefDown.a 氷の割れ目よ/崩れゆく冬よ/目醒めよ氷棺の�
 baton1 atkUp.z 花たちよ目覚めよ/光へ手を伸ばせ/雪原の花よ奇跡を灯せ/満開の刻よ来たれ
 baton2 teamGuts.b 種よ力を蓄えよ/花の輪よ踊れ/花明かりよ地平を渡れ/花祭りよ始まれ
 fan1 defUp.a 粉雪よ包め/白き袖よ/蒼き翼よ吹雪を纏え/氷花の壁よ
-fan2 atkDown.a 花粉よ惑わせ/花弁よ蒼穹を舞え/香りよ酔わせよ/花嵐よ道を隠せ
+fan2 atkDown.a 花粉よ惑わせ/花弁よ蒼穹を舞え/香りよ漂え/花嵐よ道を隠せ
 chakram1 longWeak.a 雪の輪よ巡れ/凍土よ解けるな/冬虹よ夜空に架かれ/終わらぬ冬よ万花に還れ
 chakram2 perWeak.a 六花の欠片よ/降り積もれ/六花よ星を連れて降れ/雪月花よ重なれ
 chakram3 calm.a 雪に紛れよ/花影よ隠せ/白き静寂よ/足跡よ消えよ
@@ -567,14 +567,14 @@ gauntlet1 cover.z 手袋で包む/雪の壁/私が前に/溶けるまで守る
 greatsword1 vsDefDown.a 氷の大剣/雪山の重み/霜柱踏み/流氷の一撃
 hammer1 stagger.d ドルフィンブロー/雪玉の大槌/屋根の雪落とし/大雪崩
 katana1 spendBuff.a 氷刀/息を凍らせて/音のない冬/純白の一閃
-scythe1 drain.a ブラッドミスト/体温を奪う/氷の晩餐/冬将軍の鎌
+scythe1 drain.a ブラッドミスト/ぬくもり集め/氷の晩餐/冬将軍の鎌
 sword1 longBuff.a 氷の剣/超アクアウィップ/積もる雪/溶けぬ誓い
-whip1 atkDown.a 氷の鞭/凍りつく足元/雪女の袖/白魔の抱擁`,
+whip1 atkDown.a 氷の鞭/凍りつく足元/雪女の袖/白魔の吹雪`,
   Undine: `
 staff1 elWeak.b 水鏡の占い/湖の光/アクアブラスト/水脈をたどる
 staff2 defDown.d 染み入る水/雨だれ/石を削る流れ/深みに沈む鎧
-whip1 atkDown.b 絡む水草/湖の誘い/超アクアウィップ/底へ引く手
-whip2 longWeak.a 濡れた衣/水底の鎖/渦の名残/溺れる記憶
+whip1 atkDown.b 絡む水草/湖の手招き/超アクアウィップ/底へ引く手
+whip2 longWeak.a 重たい水しずく/水底の鎖/渦の名残/沈む記憶
 fan1 defUp.a 霧のヴェール/アクアウェイブ/水のとばり/湖上の城
 fan2 atkDown.a 水しぶき/視界を洗う/引き潮/凪の支配
 spear1 first.c 水鉄砲/ダブルバレッド/アイスアロー/湖底からの槍
@@ -651,7 +651,7 @@ scythe1 drain.b キャンディボム/落ち葉集め/森に還れ/命の循環
 sword1 perWeak.b 葉の刃/舞う木の葉/パピヨンバースト/蝶の通り道
 whip1 atkDown.b 長い蔓/つる草の罠/森の迷路/千本の枝`,
   MelWhip: `
-whip1 atkDown.a ぴろぴろ舌/飴細工の鞭/絡まる水飴/甘い誘惑
+whip1 atkDown.a ぴろぴろ舌/飴細工の鞭/絡まる水飴/ケーキの誘惑
 whip2 stagger.b クリームびんた/伸びるガム/チョコの鎖/特大ロールケーキ
 baton1 atkUp.z 泡立て開始/味見の合図/オーロラハック/魔法の仕上げ
 baton2 heal.c つまみ食い係/試食会/焼きたての香り/夢のお菓子工場
@@ -675,7 +675,7 @@ spear2 pierce.a 絞り口/シャドウレギオン/中まで火を通す/千層�
 spear3 defDown.b バターナイフ/溶けるチョコ/ふやけたビスケット/崩れるタワー
 cannon1 reload.a ホイップ砲/キャンディボム/メテオストーム/特大パイ投げ
 axe1 defDown.d 板チョコ割り/月面水爆/堅焼きせんべい/飴の城くずし
-gauntlet1 cover.z 鍋つかみ/ふんわり受け止め/スポンジの盾/甘い包容力
+gauntlet1 cover.z 鍋つかみ/ふんわり受け止め/スポンジの盾/ふかふかの守り
 greatsword1 vsDefDown.a 特大ナイフ/柔らかい所から/エターナルアーク/三段ケーキ斬り
 hammer1 stagger.e めん棒/生地たたき/どっさり砂糖/菓子箱の雪崩
 katana1 spendBuff.a 仕込みの一刀/煮詰めた蜜/会心の焼き上がり/一世一代の菓子
@@ -749,7 +749,7 @@ tome2 defDown.b 解読/構造を見抜く/錬成分解/万物の解法
 staff1 elWeak.a 元素の見極め/プリズム/アルカナフレア/四元の秘術
 staff2 drain.a 魔力の吸引/光を集める影/ノクターン/夜想の代償
 scythe1 spendWeak.a 影の刈り手/罪状読み上げ/レクイエムエンド/鎮魂の一振り
-scythe2 perWeak.c 無言の処刑/追う者の刃/モーニングスター/夜明けを見せない
+scythe2 perWeak.c 無言の裁き/追う者の刃/モーニングスター/夜明けを見せない
 fan1 defUp.a 扇の陰/影のヴェール/ムーンライトヴェール/月下の結界
 fan2 stagger.a 扇で弾く/一礼の間/目くらまし/静止の舞
 dagger1 perWeak.a 袖口の刃/毒の跡/アサシンクロウ/影の仕上げ
@@ -759,13 +759,13 @@ whip2 stagger.b 引き倒し/シールドバッシュ/糸の結界/操り人形
 chakram1 longWeak.a 毒の輪/巡る毒/ミラージュクロウ/抜けない猛毒
 chakram2 atkDown.b 輪で受け流す/腕を絡め取る/回る暗器/月の輪舞
 chakram3 calm.a 影潜み/人混みに紛れる/最初から影/気配のない護衛
-bell1 regen.a 静養の鈴/夜の休息/ルミナスオーロラ/月明かりの寝室
+bell1 regen.a 静養の鈴/夜の休息/ルミナスオーロラ/月明かりの中庭
 bell2 heal.a お茶の時間/手当ていたします/主の一声/至れり尽くせり
 mirror1 reflect.a 影写し/鏡の間/クリムゾンノヴァ/虚像の護衛
 axe1 defDown.d 盾割り/重装崩し/封印の破壊/門番の斧
 flute1 heal.b 夜会の笛/影の歌/安らぎの旋律/月夜の小夜曲
 gauntlet1 cover.z お下がりください/完璧な護衛/鉄壁の袖/忠義の盾
-greatsword1 vsDefDown.a 露払い/守りを失った者/断罪の大剣/容赦なき執行
+greatsword1 vsDefDown.a 露払い/守りを失った者/断罪の大剣/容赦なき一振り
 hammer1 stagger.d ストレート/静粛に/床に沈める/鉄の作法
 katana1 pierce.b 袖の下の刀/一礼一閃/鎧の隙間/月を断つ
 spear1 pierce.a 影の槍/アサルトアロー/暗がりの一突き/闇夜の標的`,
@@ -784,16 +784,16 @@ flute1 heal.b 夢の笛/昼寝の歌/ふわふわの調べ/星空の合唱
 flute2 atkDown.c 子羊の歌/まどろみの音/ララバイノクターン/深い深い眠り
 tome1 wall.a 夢日記/絵本の盾/飛び出す絵本/夢の図書館
 tome2 heal.c 温かいミルク/読み聞かせ/薬草枕/安眠の処方
-stick1 stagger.a ストレート/枕でぽかり/ドールバッシュ/ベッドの上で大暴れ
+stick1 stagger.a ストレート/枕でぽかり/ドールバッシュ/お布団で大暴れ
 stick2 teamGuts.a 目覚まし太鼓/夢の遊園地/寝る前の大騒ぎ/夜通しパレード
 dagger1 perWeak.c ハートアロー/ぬいぐるみの針/夢の綻び/悪夢の入り口
 dagger2 calm.a 布団に隠れる/夢に逃げこむ/寝たふり/夢だったのかも
-whip1 atkDown.a 寝間着のひも/毛布で包む/手足のしびれ/金縛り
+whip1 atkDown.a 帽子のひも/毛布で包む/手足のしびれ/金縛り
 whip2 stagger.c おもちゃの爆弾/びっくり箱/モーニングスター/ドリーミィパレード
 knuckle1 comboUp.b ねこの手/ぽかぽか連打/夢中の連打/寝相の悪い夜
 axe1 defDown.d パステルソード/ケーキの夢/砂の城/崩れ落ちる夢
 gauntlet1 cover.z 抱き枕/ふわもこの盾/そばにいる/夢の番人
-greatsword1 vsDefDown.a 大きな鋏/雲を切る/無防備な寝顔/夢の終わり
+greatsword1 vsDefDown.a 大きな鋏/雲を切る/すやすや寝顔/夢の終わり
 hammer1 stagger.d 積み木の槌/転がり落ちる/鳴り響く時計/夢から叩き出す
 katana1 spendBuff.a あくびを溜めて/半目の居合/クリムゾンノヴァ/一夜の夢
 scythe1 drain.a 夢を摘む/眠りを吸う/夢喰い/甘い悪夢
@@ -810,7 +810,7 @@ katana1 elWeak.b 狐火の太刀/火色を変える/神狐蒼火/五行の刃
 katana2 crit.d 妖刀/月下の抜き打ち/赤い目の一閃/殺生石
 staff1 defDown.b 狐火/ちろちろ燃やす/超狐火/鎧を溶かす炎
 staff2 longWeak.a 消えぬ狐火/燃え移り/怪火の列/百年燃える火
-flute1 drain.a 誘いの笛/生気すすり/夜の口づけ/傾国の調べ
+flute1 drain.a こんこん笛/元気を拝借/夜のつまみ食い/いなりのごちそう
 flute2 heal.b 里の笛/祭り囃子/豊作祈願/稲荷の神楽
 scythe1 spendWeak.a 火種を刈る/刃と化す尾/煉獄九尾陣/焼け野の鎌
 scythe2 perWeak.c 闇夜の狐狩り/尾の一薙ぎ/骨まで炙る/地獄の業火
@@ -833,7 +833,7 @@ flute1 heal.b 星の笛/糸車の歌/織姫のくちづけ/七夕の調べ
 flute2 atkDown.c ため息/会えない夜/涙の夜想曲/年に一度の雨
 fan1 defUp.a 羽衣/織物の幕/五色の帳/天の羽衣
 fan2 longWeak.a 絡む絹糸/ほどけぬ結び目/運命の赤い糸/千年織り
-bell1 regen.b 星の瞬き/絹の寝床/夜空の揺りかご/星に抱かれて
+bell1 regen.b 星の瞬き/絹の寝床/夜空の揺りかご/星のまどろみ
 bell2 comboUp.a 出会いの鈴/駆け出す心/天河天翔/待ちきれない夜
 staff1 elWeak.a 星の色分け/星座占い/超狐火・星/天球儀
 staff2 crit.c 星を射る光/瞬く火花/狐火/超新星
@@ -858,7 +858,7 @@ spear1 pierce.b 針通し/一筋の光/銀の縫い針/天を縫う槍
 sword1 perWeak.b 星の刃/糸のほつれ/綻びを追う/星降る剣`,
   Ghost: `
 scythe1 perWeak.c 影のいたずら/一つずつ消す/種は見えない/グランドイリュージョン
-scythe2 drain.a 魂を拝借/お代は命で/消えた生気/亡霊の晩餐会
+scythe2 drain.a 魂を拝借/お代は元気で/消えた生気/亡霊の晩餐会
 hammer1 stagger.d ハトのおとしもの/帽子で一発/大パンチ/大きなおとしもの
 hammer2 crit.e 当たるも八卦/大当たりの槌/とっておきの種/奇跡の一打
 chakram1 comboUp.a カード/切り混ぜ/手札が増える/五十二枚の嵐
@@ -878,7 +878,7 @@ gauntlet1 pierce.b 体当たり/通り抜け/びっくりドクロ/幽霊の手
 gauntlet2 cover.c 身代わり人形/帽子の中へ/すり替えの盾/煙の標的
 cannon1 reload.a 人間大砲/鳩の砲弾/ドクロ大砲/最後の大仕掛け
 mirror1 reflect.a 鏡の幽霊/映らない客/合わせ鏡の間/無限の幽霊
-axe1 defDown.d 箱割り/胴体切断/コンビネーション/真っ二つの奇術
+axe1 defDown.d 箱割り/箱の胴切り/コンビネーション/真っ二つの奇術
 bell1 regen.a 幕間の休憩/楽屋のお茶/墓守の子守歌/墓場の安らぎ
 fan1 defUp.a 煙幕/目くらましの扇/暗転/見えない舞台
 flute1 heal.b 笛と蛇/夜霧の調べ/花の出る笛/大団円の復活劇
@@ -896,7 +896,7 @@ tome2 wall.a お守りの頁/畑の教え/お化け避け/収穫祭の結界
 scythe1 perWeak.c 麦刈り/夜の畑/かかしの鎌/グランドイリュージョン
 scythe2 spendWeak.a 刈り入れ時/実った恐怖/魂の収穫/ハロウィンの終わり
 staff1 elWeak.a 提灯の灯/鬼火の色/ドクロビーム/怨念の光
-staff2 drain.a 魂を吸う灯/青い炎/熟れた魂/お菓子か命か
+staff2 drain.a 魂を吸う灯/青い炎/熟れた魂/お菓子か魂か
 axe1 vsDefDown.a 薪の一割り/まっぷたつ/大きなおとしもの/夜を割る斧
 axe2 stagger.d 体当たり/板戸破り/倒れるかかし/嵐の夜
 hammer1 stagger.e 棒で叩く/グリンネーション/大袋の一振り/屋根が落ちる
