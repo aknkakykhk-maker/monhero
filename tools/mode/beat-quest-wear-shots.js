@@ -13,7 +13,7 @@ const ROOT = path.resolve(__dirname, '../..');
 const [sp, dir, list = 'none', dpr = '3'] = process.argv.slice(2);
 const weapons = { Mocchi: 'sword', Tiger: 'spear', Suezo: 'staff' };
 const shots = list.split(',').map(wear.parse);
-if (!Object.hasOwn(weapons, sp) || !dir || shots.flat().some(v => !/^[a-z-]+$/.test(v[0]) || !/^(U|t\d\d)$/.test(v[1] || ''))) throw Error('引数を確認してください');
+if (!Object.hasOwn(weapons, sp) || !dir || shots.flat().some(v => !/^[a-z-]+$/.test(v[0]) || !/^([NURL]|t\d\d)$/.test(v[1] || ''))) throw Error('引数を確認してください');
 const out = path.resolve(dir);
 fs.mkdirSync(out, { recursive: true });
 const source = fs.readFileSync(path.join(ROOT, 'tools/mode/beat-quest-wield-shots.js'), 'utf8');

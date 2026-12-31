@@ -166,7 +166,7 @@ const beatQuestWearSpots = {
     return [u, v, C.x + (C.end[0] - C.x) * a, y + b + (b > 0 && C.least ? Math.max(0, C.least - first) : 0)];
   },
   arm: (K, name) => ([u, v, a, b]) => { // 腕の座標。肩が 0, 0・手の方が下
-    if (name === 'arm-gauntlet' && K.arm.glove) { const [y, len, w] = K.arm.glove; return [u, v, a * w, y + b * len]; }
+    if (/gauntlet|fingerless/.test(name) && K.arm.glove) { const [y, len, w] = K.arm.glove; return [u, v, a * w, y + b * len]; }
     const { S, H, w } = K.arm, l = Math.hypot(H[0] - S[0], H[1] - S[1]), t = Math.max(0, Math.min(1, b));
     return [u, v, a * (w[0] + (w[1] - w[0]) * t), b * l];
   },
@@ -192,8 +192,8 @@ const beatQuestWearSpots = {
 // z … その子の体の大きさに合わせた倍率(モッチー = 1)
 const beatQuestWearPairs = (at, spot, z = 1) => at.flatMap(p => {
   if (p[0] !== 'o' && p[0] !== 'h') return [spot(p)];
-  const [, u, v, r, a, b, s] = p, [, , x, y] = spot([u, v, a, b]);
-  return [[0, 0], [1, 0], [0.7, 0.7], [0.7, -0.7], [0, 1], [0, -1], [0.45, 0], [0, 0.45], [0, -0.45], [-1, 0], [-0.7, 0.7], [-0.7, -0.7], [-0.45, 0]].slice(0, p[0] === 'h' ? 9 : 13).map(([i, j]) => [u + i * r, v + j * r, x + i * r * s * z, y + j * r * s * z]);
+  const [, u, v, r, a, b, s, turn = 0] = p, [, , x, y] = spot([u, v, a, b]), C = Math.cos(turn) * r * s * z, S = Math.sin(turn) * r * s * z; // turn … 絵を回して置く(指輪)
+  return [[0, 0], [1, 0], [0.7, 0.7], [0.7, -0.7], [0, 1], [0, -1], [0.45, 0], [0, 0.45], [0, -0.45], [-1, 0], [-0.7, 0.7], [-0.7, -0.7], [-0.45, 0]].slice(0, p[0] === 'h' ? 9 : 13).map(([i, j]) => [u + i * r, v + j * r, x + i * C - j * S, y + i * S + j * C]);
 });
 
 // 下げる物の絵のまん中の色から、ひもの色を作る。(寄せる明るさ, 割合) → 色
@@ -357,7 +357,7 @@ function beatQuestWearLayers(sp, base, gear, ranks, { posed = base, arms = null,
     again([...(K.eyes || []).map(([x, y, rx, ry]) => `M${x - rx} ${y}A${rx} ${ry} 0 1 0 ${x + rx} ${y}A${rx} ${ry} 0 1 0 ${x - rx} ${y}Z`), ...K.over]); // 目・くちばし・鼻先
   }
   // 形を変えずに付ける物。pinOn … 胴着・盾に隠れないように、一緒の時だけずらす
-  const pinAt = (n) => Object.entries(K.pinOn || {}).reduce((v, [on, P]) => (spec(on) && P[n]) || v, K.pin[n]);
+  const pinAt = (n) => Object.entries(K.pinOn || {}).reduce((v, [on, P]) => ((spec(on) || (on === 'chest-shield' && spec('chest-towershield'))) && P[n]) || v, K.pin[n]);
   for (const name of pins) {
     G = spec(name); if (K.face.one) G = { ...G, ...BEAT_QUEST_WEAR_GEAR[name].one }; // 指揮棒は、口に掛からないように先を下へ
     const s = sheet(), im = gear[name], z = 256 / (im.naturalWidth || im.width), [x, y, size, turn] = pinAt(at9[name]), q = G.s * Math.abs(size);
@@ -372,12 +372,12 @@ function beatQuestWearLayers(sp, base, gear, ranks, { posed = base, arms = null,
   // 腕に付ける物: 腕の座標で1枚だけ焼き、腕の向きに合わせて回して置く(技で腕を振る時も同じ1枚)。左の腕は左右に返す
   const { S, H: palm, mir } = K.arm, A = M, limb = Object.keys(gear).filter(n => n.startsWith('arm-') && spec(n)).map(n => {
     const v = warped(n, 'arm');
-    const low = spec('chest-vest') && n !== 'arm-gauntlet' && K.arm.low, q = low ? 0.8 : 1;
+    const low = spec('chest-vest') && !/gauntlet|fingerless/.test(n) && K.arm.low, q = low ? 0.8 : 1;
     return { both: !!spec(n).both, cv: v.cv, x: v.x * q, y: v.y * q + (low || 0), w: v.w * q, h: v.h * q };
   });
-  G = spec('chest-shield'); // 盾は、武器と反対の腕に。腕を下げた時にまっすぐ立つ向き
+  const shield = ['chest-shield', 'chest-towershield'].find(spec); G = shield && spec(shield); // 盾は、武器と反対の腕に。腕を下げた時にまっすぐ立つ向き
   if (G) {
-    const im = gear['chest-shield'], z = 256 / (im.naturalWidth || im.width), n = Math.round(A * 3.4), g = beatQuestWearCv(n * 2 * k, n * 2 * k), l = Math.hypot(palm[0] - S[0], palm[1] - S[1]), [a, b, size] = K.arm.shield;
+    const im = gear[shield], z = 256 / (im.naturalWidth || im.width), n = Math.round(A * 3.4), g = beatQuestWearCv(n * 2 * k, n * 2 * k), l = Math.hypot(palm[0] - S[0], palm[1] - S[1]), [a, b, size] = K.arm.shield;
     g.imageSmoothingQuality = 'high'; g.scale(k, k); g.translate(n + a * K.arm.w[1], n + b * l); g.rotate(Math.PI / 2 - Math.atan2(palm[1] - S[1], palm[0] - S[0])); g.scale(G.s * size, G.s * size); g.translate(-G.c[0], -G.c[1]); g.scale(z, z); g.drawImage(im, 0, 0);
     limb.push({ both: false, shield: true, cv: g.canvas, x: -n, y: -n, w: n * 2, h: n * 2 });
   }
@@ -514,6 +514,20 @@ const BEAT_QUEST_WEAR_SIDE = {
     t14: { at: [[158, 148], [204, 130], [158, 200]], to: [[100, -37], [-14, -66], [92, 50]], front: 0.34, keep: [[112, 160], [112, 0], [256, 0], [256, 256], [140, 256], [128, 176]] },
   },
 };
+// ほかの位は、正面の表の点から作る
+(() => {
+  const V = BEAT_QUEST_WEAR_SIDE, xy = (q) => [q[0], q[1]], lo = Math.min, hi = Math.max;
+  for (const [r, v] of Object.entries(BEAT_QUEST_WEAR_CAPE)) V['chest-mantle'][r] = [xy(v.fr[0]), v.ed[4], v.sp[2]];
+  for (const [r, v] of Object.entries(BEAT_QUEST_WEAR_VEST)) V['chest-vest'][r] = [lo(v.s[0][0], v.w[0][0]) - 2, hi(v.s[1][0], v.w[1][0]) + 2, v.f[1], v.t[1] - 6];
+  for (const [r, v] of Object.entries(BEAT_QUEST_WEAR_CHAIN)) V['chest-pendant'][r] = [xy(v.ch[0]), xy(v.ch[v.ch.length - 1]), xy(v.o[v.o.length > 2 ? 1 : 0])];
+  const face = (x, y, axis) => ({ at: [[x, y], [x + 42, y - 24], [x, y + 54]], to: [[100, -37], [-10, -82], [91, 50]], front: 0.38, keep: [[axis, 0], [256, 0], [256, 256], [axis, 256]] });
+  for (const [r, v] of Object.entries(BEAT_QUEST_WEAR_MASK)) V['chest-mask'][r] = face((v.e[0][0] + v.e[1][0]) / 2, (v.e[0][1] + v.e[1][1]) / 2, v.e[0][0] - 10);
+  for (const [r, v] of Object.entries(BEAT_QUEST_WEAR_MASK_FACE)) { const E = v.at.filter(q => q[2] === 'e'); V['chest-mask'][r] = face((E[0][0] + E[1][0]) / 2, (E[0][1] + E[1][1]) / 2, E[0][0] - 12); }
+  for (const name of Object.keys(V)) for (const r of ['N', 'R', 'L']) { // U と同じ形
+    const A = BEAT_QUEST_WEAR_BOX[name].U, Z = BEAT_QUEST_WEAR_BOX[name][r], X = (x) => Z[0] + (x - A[0]) * (Z[2] - Z[0]) / (A[2] - A[0]), Y = (y) => Z[1] + (y - A[1]) * (Z[3] - Z[1]) / (A[3] - A[1]), P = (L) => L.map(([x, y]) => [X(x), Y(y)]), U = V[name].U;
+    V[name][r] = name === 'chest-vest' ? [X(U[0]), X(U[1]), Y(U[2]), Y(U[3])] : name === 'chest-mask' ? { ...U, at: P(U.at), keep: P(U.keep) } : P(U);
+  }
+})();
 function beatQuestWearSide(sp, base, w) {
   if (!w || !w.gear) return null;
   const names = Object.keys(w.gear), has = (n) => w.gear[n], K = BEAT_QUEST_WEAR_KIDS[sp], pins = beatQuestWearPins(w.gear, w.ranks);
@@ -560,7 +574,7 @@ function beatQuestWearSide(sp, base, w) {
         const [x, y] = T.at(0.94, -0.30), [bx, by] = T.at(0.10, -0.30), l = Math.hypot(bx - x, by - y) || 1, u = (bx - x) / l, v = (by - y) / l, to = (d, h) => [x + u * d + v * h, y + v * d - u * h];
         pin3(g, 'chest-mantle', pick('chest-mantle'), [[x, y], to(430, -96), to(130, 205)]);
       }
-      if (has('chest-shield')) pin1(g, 'chest-shield', ...T.at(0.62, 0.05), 1.0, 0, -1);
+      const sh = ['chest-shield', 'chest-towershield'].find(has); if (sh) pin1(g, sh, ...T.at(0.62, 0.05), 1.0, 0, -1);
     },
     head(g) {
       if (has('chest-mask')) { const m = pick('chest-mask'); const [E, B, D] = m.at, [e, b, d] = m.to, cut = (x0, x1) => { g.beginPath(); g.rect(x0, 0, x1 - x0, 256); g.clip(); };
