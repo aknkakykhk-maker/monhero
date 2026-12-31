@@ -1,101 +1,64 @@
 #!/usr/bin/env node
-// 宝箱の島の表と境目を単独で点検。端末の記録・通信なし。
+// 宝箱の島(第21〜30話)のボスの仕掛けを、本体の手番(beatQuestTurnApply)で動かして確かめる。端末の記録・通信なし。
+//   見る事: 次の技がくじで替わる(決まった順番でない)/ 決め技の予告の後に必ず味方の番がある / 掛かっている割合が、全部、敵の札に出ている / 10体の仕掛けの始まりと終わり
 'use strict';
 const assert = require('node:assert/strict');
-const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
-const src = ['turn', 'island', 'weapon', 'arm'].map((name) => fs.readFileSync(path.resolve(__dirname, '../../monster-hero/src/parts/39-beat-quest-' + name + '.jsx'), 'utf8'));
-const Q = vm.runInNewContext(src.join('\n;\n') + '\n({ beatQuestIslandBegin, beatQuestIslandTech, beatQuestIslandDamage, beatQuestIslandHarm, beatQuestIslandNotice, beatQuestIslandRoundEnd, beatQuestTechTarget, beatQuestIslandTechMark })');
-// 正が単体、負が全体。ボスのライフ・攻撃、道中、山場の順。
-const data = [
-  [5900, 400, 14, 18, -24, 34], [6100, 410, 14, 16, 22, 40], [6700, 440, -19, 18, 22, -36],
-  [7300, 465, 15, 20, -26, 38, -18], [7350, 490, -21, -20, 24, -36], [7300, 410, 16, 18, -25, 40],
-  [8150, 525, 16, -21, 24, -42], [8500, 550, -22, 20, 26, -42], [8100, 355, 16, 20, -26, 44],
-  [9650, 520, -22, 20, -28, -42, 16],
-];
-const pool = [1, 2, 3, 4].map((rank) => ({ id: 'chart-' + rank, rank, name: '元の技', kind: 'wise', dist: [3] }));
-const start = (no, round = 1, kind = 'boss', lap = false) => {
-  const st = { round, tier: 2, foe: { kind, pow: 100, wise: 80, atk: 100 }, members: [], queue: [{ who: 'foe' }] };
-  Q.beatQuestIslandBegin(st, no, pool, 1, lap);
-  return st;
+const { Q, begin, seedOf } = require('./beat-quest-port-run'), { fixed } = require('./beat-quest-port-teams');
+const T = Q.BEAT_QUEST_ISLAND_TRAIT, last = (b) => b.log.at(-1), P = (b) => b.foe.port, NOS = Object.keys(T).map(Number);
+assert.deepEqual(NOS, Array.from({ length: 10 }, (_, i) => i + 21));
+const boss = (no, seed = 1, mode = 'story') => {
+  const s = { ...fixed(no, 1, 0, mode), itemSet: null }; let b = begin(s, { no, seed: seedOf(seed, no), mode });
+  const foes = b.run.foes, run = { ...b.run, step: foes.length - 1 };
+  b = Q.beatQuestTurnStart({ party: s.party, boss: foes.at(-1), tier: 2, equip: Q.measureEquip(s, { gear: { items: [] }, loadout: {} }), progression: true, ch: 3, lap: mode === 'lap', seed: run.seed });
+  b.run = run; if (mode === 'story') b = Q.beatQuestStoryFightBegin(b);
+  for (const m of b.members) m.hp = m.hpMax = 9e6; // 手順だけを見るので、倒れない隊にする
+  b.foe.hp = 9e7; return b;
 };
-const hit = Q.beatQuestIslandDamage, harm = Q.beatQuestIslandHarm, cue = Q.beatQuestIslandNotice;
-for (const no of [1, 20, 31, 120]) {
-  const b = start(no);
-  assert.equal(b.foe.island, undefined); assert.equal(cue(b), null);
-  assert.equal(hit(b, 450), 450); assert.equal(harm(b), 1);
-}
-for (const [index, [life, atk, mob, ...boss]] of data.entries()) {
-  const no = index + 21;
-  for (const lap of [false, true]) for (const kind of ['boss', 'minion', 'elite', 'mimic']) {
-    const b = start(no, 1, kind, lap), f = b.foe;
-    const hp = kind === 'boss' ? life * (!lap ? 1 : no >= 28 ? 0.7 : 0.8) : (1650 + 80 * index) * ({ minion: 1, elite: 1.55, mimic: 1.2 })[kind];
-    const attack = kind === 'boss' ? atk * (!lap ? 1 : no >= 28 ? 0.45 : 0.6) : (226 + 9 * index) * ({ minion: 1, elite: 1.35, mimic: 1.2 })[kind];
-    assert.equal(f.hpMax, Math.round(hp)); assert.equal(f.hp, f.hpMax); assert.equal(f.atk, Math.round(attack)); assert.equal(Math.max(f.pow, f.wise), f.atk);
-    const powers = kind === 'boss' ? boss : kind === 'minion' ? [mob] : [mob, kind === 'elite' ? 20 : 22];
-    assert.equal(f.techs.length, powers.length);
-    for (let r = 1; r <= 12; r++) {
-      b.round = r;
-      const i = (r - 1) % powers.length, power = powers[i], rank = i === 2 && no === 30 ? 4 : [1, 2, 3, 1][i];
-      const t = Q.beatQuestIslandTech(b, pool[rank - 1]);
-      assert.equal(t.rank, rank); assert.equal(t.power, Math.abs(power)); assert.equal(t.best, i === 2);
-      assert.equal(t.kind, power > 0 ? 'pow' : 'wise'); assert.equal(Q.beatQuestTechTarget(t), power > 0 ? 'one' : 'all');
-      if (kind !== 'boss') {
-        assert.equal(cue(b), null); assert.equal(hit(b, 500), 500); assert.equal(harm(b), 1);
-      } else {
-        assert(cue(b)?.name && cue(b).text);
-        if (no === 24 || no === 30) assert.equal(cue(b).name, ['2/8 ラン、リ', '4/8 ラ、リ', '6/8 ラン、リ', '8/8 ラ、ロン'][i]);
+const attacks = (b, i) => b.members[i].techs.map((id) => Q.beatQuestTechById(b.members[i].sp, id, b.members[i])).filter((t) => Q.beatQuestPortAttack(t));
+const step = (b, pick) => {
+  const now = Q.beatQuestTurnNow(b); for (const m of b.members) m.guts = Math.max(m.guts, 80);
+  const id = now.who === 'foe' ? null : pick ? pick(b, now.i) : attacks(b, now.i)[0]?.id ?? Q.BEAT_QUEST_REST_ID;
+  return Q.beatQuestTurnApply(b, id === Q.BEAT_QUEST_REST_ID ? 0 : { rate: .8, crit: false, marv: 0, just: 0, nJ: 20, mJ: 0, done: true }, id);
+};
+const rest = () => Q.BEAT_QUEST_REST_ID, until = (b, ok, pick, n = 200) => { while (n-- > 0) { if (ok(b)) return b; b = step(b, pick); } throw Error('そこまで進まない 第' + b.run.story + '話'); };
+const pc = (v) => `${v > 1 ? '+' : '−'}${Math.round(Math.abs(v - 1) * 100)}%`;
+
+for (const no of NOS) {
+  const orders = new Set(), used = new Set();
+  for (let seed = 1; seed <= 6; seed++) {
+    let b = boss(no, seed), order = ''; assert(P(b).next < 2, '開幕に決め技を予告しない ' + no);
+    for (let n = 0; n < 60; n++) {
+      const now = Q.beatQuestTurnNow(b), next = P(b).next, a = b; b = step(b);
+      const texts = Q.beatQuestPortTraitMarks(b).map((x) => x.t), take = b.foe.adventureTaken, mul = Q.beatQuestIslandMul(b);
+      if (take !== 1) assert(texts.includes('被ダメージ ' + pc(take)), `第${no}話 受ける割合 ${take} が札に出ていない`);
+      if (mul !== 1) assert(texts.includes('攻撃 ' + pc(mul)), `第${no}話 攻撃の割合 ${mul} が札に出ていない`);
+      assert.equal(Q.beatQuestFoeTechNow(b).portMul, mul); assert([T[no].sh, T[no].op].includes(take));
+      const cue = Q.beatQuestPortNotice(b); assert(cue.name && cue.text); if (no !== 22) assert([...cue.text].length <= 16, `第${no}話 予告が長い「${cue.text}」`);
+      if (now.who === 'foe') {
+        order += next; used.add(next); assert(!(next === 2 && P(b).next === 2), '決め技が続く ' + no);
+        // 決め技を予告した時は、次の敵の番までに必ず味方の番がある
+        if (P(b).next === 2) assert.equal(Q.beatQuestTurnNow(b).who, 'ally', `第${no}話 予告に手を打てない`);
       }
+      assert(a.round <= b.round);
     }
-    b.over = 'win'; assert.equal(cue(b), null);
+    orders.add(order);
   }
+  assert(orders.size >= 4, `第${no}話 技の順番が決まっている`); assert.equal(used.size, 3, `第${no}話 使わない技がある`);
+  assert.equal(boss(no, 1, 'lap').queue.filter((q) => q.who === 'foe').length, 1, '周回は1回だけ動く');
+  assert.equal(boss(no).queue.filter((q) => q.who === 'foe').length, T[no].twice ? 2 : 1);
 }
-assert.equal(start(30).foe.name, '八音の大波');
-assert.equal(start(30, 1, 'boss', true).foe.name, '八音の大波');
-assert.notEqual(start(30, 1, 'elite').foe.name, '八音の大波');
-for (const [no, mark] of [[21, '砂'], [27, '荷札'], [28, '弓'], [30, '波']]) {
-  const b = start(no, no === 27 ? 2 : 1);
-  const m = { hp: 5, techs: ['wa:a'], wt: { 'wa:a': { from: 'arm', form: 'claw' } } };
-  const a = { hp: 8, techs: ['wa:b'], wt: { 'wa:b': { from: 'arm', form: 'fan' } } };
-  b.members = [m, a];
-  assert(!cue(b).text.includes('攻撃技なし'));
-  assert.equal(Q.beatQuestIslandTechMark(b, m, m.wt['wa:a']), mark);
-  assert.equal(Q.beatQuestIslandTechMark(b, a, a.wt['wa:b']), undefined);
-  m.fx = { healer: true };
-  assert.equal(Q.beatQuestIslandTechMark(b, m, m.wt['wa:a']), undefined);
-  if (no !== 30) assert(cue(b).text.includes('攻撃技なし'));
-  m.fx = {}; m.hp = 0;
-  assert.equal(Q.beatQuestIslandTechMark(b, m, m.wt['wa:a']), undefined);
-  if (no !== 30) assert(cue(b).text.includes('攻撃技なし'));
-  m.hp = 5; hit(b, 450);
-  if (no !== 30) assert.equal(Q.beatQuestIslandTechMark(b, m, m.wt['wa:a']), undefined);
-  b.over = 'win';
-  assert.equal(Q.beatQuestIslandTechMark(b, m, m.wt['wa:a']), undefined);
-}
-const sand = start(21);
-assert.equal(hit(sand, 0), 0); assert.equal(cue(sand).name, '砂の壁');
-assert.equal(hit(sand, 100), 65); assert.equal(cue(sand).name, '崩れた砂');
-assert.equal(hit(sand, 100), 125); sand.round++; assert.equal(hit(sand, 100), 65);
-for (const [no, values] of [[22, [70, 140]], [23, [80, 80, 160]], [24, [85, 85, 85, 165]], [26, [75, 155, 75]], [30, [80, 80, 80, 185]]]) {
-  for (let i = 0; i < 12; i++) {
-    const b = start(no, i + 1);
-    assert.equal(hit(b, 100), values[i % values.length]);
-    assert.equal(harm(b), no === 24 && i % 4 === 3 ? 0.5 : no === 30 && i % 4 === 2 ? 1.35 : 1);
-  }
-}
-for (let r = 1; r <= 6; r++) {
-  const b = start(25, r);
-  b.members = [{ hp: 1, guts: 7 }, { hp: 1, guts: 12 }, { hp: 0, guts: 10 }];
-  Q.beatQuestIslandRoundEnd(b);
-  assert.deepEqual(b.members.map((m) => m.guts), r % 3 === 0 ? [7, 12, 10] : [0, 4, 10]);
-}
-const tag = start(27);
-hit(tag, 900); tag.round++; hit(tag, 0); tag.round++; assert.equal(harm(tag), 1);
-tag.round = 5; hit(tag, 1); assert.equal(cue(tag).name, '荷札固定'); assert.equal(harm(tag), 1);
-tag.round++; assert.equal(harm(tag), 0.55); tag.round += 3; assert.equal(harm(tag), 1);
-const bow = start(28);
-hit(bow, 449); hit(bow, 1); assert.equal(harm(bow), 1); hit(bow, 450); assert.equal(harm(bow), 0.75);
-bow.round++; assert.equal(harm(bow), 0.75); assert.equal(harm(start(28)), 1);
-const race = start(29);
-race.foe.hp = race.foe.hpMax / 2 + 1; assert.equal(hit(race, 100), 80); assert.equal(harm(race), 1);
-race.foe.hp--; assert.equal(hit(race, 100), 135); assert.equal(harm(race), 1.25);
-console.log('OK 島の10話・初回と周回・4種の敵・各12ラウンドの技、予告、直接攻撃と防御の境目');
+{ let b = boss(21); assert(P(b).sand); b = until(b, (x) => last(x)?.k === 'ally'); assert(!P(b).sand && last(b).port === 'sand'); const n = b.log.length; b = until(b, (x) => x.log.length > n && last(x).k === 'ally'); assert(P(b).sand, '次の1撃で戻る'); }
+{ // 閉じている間に最後に見せた技だけ、開いた時にガッツが増える。1回使うか、ふたが閉じたら戻る
+  let b = until(boss(22), (x) => P(x).lid && P(x).copy), c = P(b).copy.id, i = b.members.findIndex((m) => m.techs.includes(c)), m = b.members[i];
+  assert.equal(Q.beatQuestTechById(m.sp, c, m).guts, Q.beatQuestTechById(m.sp, c, { ...m, cost: null }).guts + T[22].cost);
+  assert.equal(Q.beatQuestTechById(m.sp, c, { ...m, guts: Q.beatQuestTechById(m.sp, c, { ...m, cost: null }).guts }).guts, Q.beatQuestTechById(m.sp, c, { ...m, cost: null }).guts, '払える所までしか増えない');
+  b = until(b, (x) => !P(x).lid, rest); assert(!P(b).copy && b.members.every((x) => !x.cost)); }
+{ let b = until(boss(23), (x) => P(x).futon === 0 && !P(x).land); b.foe.port.next = 2; assert.equal(Q.beatQuestFoeTechNow(b).target, 'one'); b.foe.port.futon = 1; assert.equal(Q.beatQuestFoeTechNow(b).target, 'all'); }
+{ let b = until(boss(24), (x) => P(x).land && P(x).steps === 2, rest); const i = Q.beatQuestTurnNow(b).i, m = b.members[i], t = attacks(b, i)[0]; assert.equal(t.guts, Q.beatQuestTechById(m.sp, t.id, { ...m, cost: null }).guts - 2 * T[24].ease); b = step(b, () => t.id); assert.equal(P(b).steps, 0); assert(b.members.every((x) => !x.cost)); }
+{ let b = until(boss(25), (x) => last(x)?.port === 'cage', rest); assert(last(b).back.v >= 0 && P(b).cage === 0 && P(b).land); }
+{ let b = until(boss(26), (x) => P(x).next === 2); b.foe.port.pow = b.foe.port.wise = true; assert.equal(Q.beatQuestIslandMul(b), T[26].weak); const n = b.log.length; b = until(b, (x) => x.log.length > n && last(x).k === 'foe', rest); assert(!P(b).pow && !P(b).wise); }
+{ let b = until(boss(27), (x) => Number.isInteger(P(x).pin)); assert.equal(Q.beatQuestIslandMul(b), T[27].pin); b = until(b, (x) => last(x).k === 'foe', rest); assert.equal(last(b).port, 'tag'); assert(!Number.isInteger(P(b).pin)); }
+{ let b = until(boss(28), (x) => P(x).loose, (x, i) => attacks(x, i).find((t) => t.id !== P(x).seen)?.id ?? Q.BEAT_QUEST_REST_ID); assert.equal(Q.beatQuestIslandMul(b), T[28].loose); }
+{ let b = boss(29); b.foe.hp = Math.floor(b.foe.hpMax / 2) + 1; b = until(b, (x) => P(x).heavy); assert(P(b).wait && Q.beatQuestIslandMul(b) === 1); let c = until(b, (x) => !P(x).wait, rest); assert(P(c).steady && Q.beatQuestIslandMul(c) === 1); c = until(b, (x) => !P(x).wait); assert.equal(Q.beatQuestIslandMul(c), T[29].rush); }
+{ let b = boss(30); assert.equal(b.foe.name, '八音の大波'); assert.equal(P(b).left, 8); b = until(b, (x) => last(x)?.k === 'ally'); assert.equal(P(b).left, 7); b.foe.port.next = 2; assert(Math.abs(Q.beatQuestIslandMul(b) - (1 + T[30].wave * 7 / 8)) < 1e-9); }
+console.log('OK 島の10体: 技はくじ・予告の後に味方の番・割合は全部札に出る・仕掛けの始まりと終わり');

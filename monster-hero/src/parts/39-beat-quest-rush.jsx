@@ -28,7 +28,7 @@ const beatQuestRushPerf = (r) => { const marv = Math.max(0, r - 0.2); return { r
 // 成績ごとの1手の平均ダメージと、手下1体の体力。倒れない的に24手ずつ打ってみる。曲の前に1回だけ呼ぶ
 const beatQuestRushPower = ({ no, party, equip, boss, tier = 2, tries = 6 }) => {
   // 手下の種族で効きが2割ほど変わるので、決まった6通りの手下でならす(同じ隊なら毎回同じ数になる)
-  const plans = Array.from({ length: tries }, (_, k) => beatQuestRunPlan({ party, boss, seed: (k + 1) * 977 })[0]); let hp = 0;
+  const plans = Array.from({ length: tries }, (_, k) => beatQuestRunPlan({ party, boss, seed: (k + 1) * 977, mix: true })[0]); let hp = 0;
   const hits = BEAT_QUEST_RUSH_RATES.map((rate, ri) => {
     if (!rate) return 0;
     let sum = 0;

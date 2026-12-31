@@ -25,7 +25,6 @@ const BEAT_QUEST_ISLAND_FOES = Object.freeze({
 });
 // 修行のボス。Lv1つごとのライフと、種族ごとの攻撃の割合(港の修行と同じ手ごたえに合わせる)
 const BEAT_QUEST_ISLAND_TRAIN = Object.freeze({ hp: 130, atk: Object.freeze({ Undine: 12.6, BqMimic: 11, Plant: 10.2, Monol: 14.6 }) });
-const beatQuestPortRow = (no) => BEAT_QUEST_PORT_FOES[no] || BEAT_QUEST_ISLAND_FOES[no] || null;
 // 周回のボスのライフと攻撃(第28〜30話は社長 r1226-190)
 const beatQuestIslandLapBoss = (no) => (no < 28 ? { hp: 0.8, atk: 0.6 } : { hp: 0.7, atk: 0.45 });
 // ── ボスの特徴。sh … 構えている間 / op … 隙の間に、敵が受けるダメージの割合 / twice … 1ラウンドに2回動く(1発を軽くする代わり) ──
@@ -215,17 +214,18 @@ const beatQuestIslandTechMark = (b, m, tech) => {
 const beatQuestIslandNotice = (st) => {
   const f = st.foe, p = f.port, r = BEAT_QUEST_ISLAND_TRAIT[p.no], i = beatQuestPortIndex(f), best = i === 2, skill = BEAT_QUEST_ISLAND_FOES[p.no].skills[i];
   const all = beatQuestIslandTarget(p, i, skill.target) === 'all' ? '全体' : '単体', cue = (text, hot = best) => ({ name: '次は' + skill.name, text: `${all}・${text}`, hot });
+  // 字は「全体・」を入れて15字まで(縦390で1行に収まる長さ)。技の名前が入る第22話だけ2行
   switch (p.no) {
-    case 21: return p.sand ? cue('砂の壁を崩そう') : cue('砂崩れ・次の1撃が有効', true);
-    case 22: return p.lid ? (p.copy ? cue(`まねっこ「${p.copy.name}」ガッツ +${r.cost}`, true) : cue('ふた開き・攻撃の好機', true)) : cue(p.copy ? `ふた閉じ・記憶「${p.copy.name}」` : 'ふた閉じ・攻撃を記憶');
-    case 23: return p.land ? cue('着地・攻撃の好機', true) : cue(p.futon ? `布団 ${p.futon}枚・技で1枚おろす` : '布団 0枚・全体攻撃が単体に');
-    case 24: return p.land ? cue(p.steps ? `着地・最初の攻撃のガッツ −${r.ease * p.steps}` : '着地・攻撃の好機', true) : cue(`助走 ${p.steps}/${r.steps}・支援かためるで1歩`);
-    case 25: return p.land ? cue('風やみ・攻撃の好機', true) : cue(`かご ${p.cage}・ラウンド末ガッツ −${r.blow}`);
-    case 26: return best ? (p.pow && p.wise ? cue('はさみ開き・突進の弱体成功') : cue('ちからとかしこさの技で弱体')) : cue('岩の殻・はさみの開き待ち');
-    case 27: return best ? (Number.isInteger(p.pin) ? cue('荷札固定・被ダメージ軽減') : cue('荷札に攻撃で被ダメージ軽減')) : cue('紙のしっぽ・荷札の着地待ち');
-    case 28: return p.loose ? cue('弓のゆるみ・攻撃低下') : cue(`糸 ${p.thread}本・1撃${beatQuestIslandCut(f).toLocaleString()}か違う技`);
-    case 29: return !p.heavy ? cue('残り半分で荷くずれ') : p.wait ? cue('荷くずれ・支援かためるで軽減', true) : cue(p.steady ? '立て直し・攻撃上昇なし' : '荷くずれ・与ダメージ増', true);
-    case 30: return p.land ? cue('波引き・攻撃の好機', true) : cue(`残り${p.left}音・攻撃−1 回復−2`);
+    case 21: return p.sand ? cue('砂の壁を崩そう') : cue('次の1撃が有効', true);
+    case 22: return p.lid ? (p.copy ? cue(`まね「${p.copy.name}」ガッツ+${r.cost}`, true) : cue('ふた開き・好機', true)) : cue(p.copy ? `ふた閉じ・記憶「${p.copy.name}」` : 'ふた閉じ・技を記憶');
+    case 23: return p.land ? cue('着地・攻撃の好機', true) : cue(p.futon ? `布団 ${p.futon}枚・技で下ろす` : '布団 0枚');
+    case 24: return p.land ? cue(p.steps ? `着地・ガッツ −${r.ease * p.steps}` : '着地・攻撃の好機', true) : cue(`助走 ${p.steps}/${r.steps}・支援かためる`);
+    case 25: return p.land ? cue('風やみ・攻撃の好機', true) : cue(`毎ラウンドガッツ −${r.blow}`);
+    case 26: return best ? (p.pow && p.wise ? cue('突進の弱体に成功') : cue('力と賢さの技で弱体')) : cue('はさみの開き待ち');
+    case 27: return best ? (Number.isInteger(p.pin) ? cue('荷札固定・軽減') : cue('荷札に攻撃で軽減')) : cue('荷札の着地待ち');
+    case 28: return p.loose ? cue('弓のゆるみ') : cue(`糸${p.thread}本・違う技か${beatQuestIslandCut(f).toLocaleString()}`);
+    case 29: return !p.heavy ? cue('残り半分で荷くずれ') : p.wait ? cue('支援かためるで軽減', true) : cue(p.steady ? '立て直し' : '荷くずれ', true);
+    case 30: return p.land ? cue('波引き・攻撃の好機', true) : cue(`残り${p.left}音・攻撃か回復`);
     default: return null;
   }
 };

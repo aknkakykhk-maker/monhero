@@ -2479,6 +2479,7 @@ const beatQuestPortPose = foe => {
   const p = foe.port;
   if (!p || foe.hp <= 0 || foe.kind !== 'boss') return null;
   const i = beatQuestPortIndex(foe);
+  if (p.no > 20) return i === 2 ? BEAT_QUEST_ISLAND_POSE[p.no] : null;
   if (p.no === 11) return i === 2 ? ['cradle', 'ゆりかご'] : i === 1 ? ['wave', '長ぐつ返し'] : null;
   if (p.no === 12) return i === 2 ? ['rewind', '巻きもどし'] : i === 1 ? ['tide', '潮路の環'] : null;
   if (p.no === 14) return i === 2 ? ['storm', '嵐'] : i === 1 ? ['vine', 'しおり抜き'] : null;
@@ -2589,6 +2590,7 @@ const BeatQuestPortBubble = ({ n = 1 }) => <g data-beat-quest-port-bubble={n}>
 </g>;
 const BeatQuestPortSign = ({ foe, lit }) => {
   const p = foe.port;
+  if (p.no > 20) return <BeatQuestIslandSign foe={foe} />;
   if (p.no === 20 && p.untied && !p.rest) return null;
   const sign = {
     11: () => p.sh > 0 ? <BeatQuestPortBubble /> : null,
@@ -2775,7 +2777,7 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide, onPred, onHurt
   return (
     <div className={`bqp-field${foeTurn ? ' foeturn' : ''}`} data-port-fin={beatQuestPortBoss(b)?.no === 20 && !b.foe.port.untied || undefined}>
       <div className="bqp-bg" aria-hidden="true"><i className="bqp-sky" /><i className="bqp-near" /></div>
-      {foeStage && beatQuestIslandBoss(b) ? <BeatQuestIslandField b={b} stage={foeStage} down={b.killed || hp <= 0} turn={foeTurn} /> : foeStage ? <BeatQuestFoeStage foe={b.foe} stage={foeStage} turn={foeTurn} lit={beatQuestPortBoss(b)?.no === 17 && beatQuestPortMarks(b)} brace={brace} open={open} down={b.killed || hp <= 0} /> : <><i className="bqfl-sun" aria-hidden="true" /><div className="bqp-foe-art" style={beatQuestFootGap(BEAT_QUEST_FOOT_GAP.FOE, b.foe.look || b.foe.sp, 0.045)}><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art${b.killed || hp <= 0 ? ' down' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} />{b.killed || hp <= 0 || Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, b.foe.look || b.foe.sp) ? null : <BeatQuestFoeLight src={beatQuestMonImg(b.foe.look || b.foe.sp)} />}</div></>}
+      {foeStage && beatQuestIslandBoss(b) ? <BeatQuestIslandField b={b} stage={foeStage} down={b.killed || hp <= 0} turn={foeTurn} brace={brace} open={open} /> : foeStage ? <BeatQuestFoeStage foe={b.foe} stage={foeStage} turn={foeTurn} lit={beatQuestPortBoss(b)?.no === 17 && beatQuestPortMarks(b)} brace={brace} open={open} down={b.killed || hp <= 0} /> : <><i className="bqfl-sun" aria-hidden="true" /><div className="bqp-foe-art" style={beatQuestFootGap(BEAT_QUEST_FOOT_GAP.FOE, b.foe.look || b.foe.sp, 0.045)}><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art${b.killed || hp <= 0 ? ' down' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} />{b.killed || hp <= 0 || Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, b.foe.look || b.foe.sp) ? null : <BeatQuestFoeLight src={beatQuestMonImg(b.foe.look || b.foe.sp)} />}</div></>}
       {vine >= 0 ? <BeatQuestPortVine target={vine === front ? 0 : rest.indexOf(vine)+1} /> : null}
       <div className="bqp-allies" aria-hidden="true">
         {b.members.map((m, i) => <div key={i} className={`f p${i === front ? 0 : rest.indexOf(i) + 1}${n === 1 ? ' solo' : ''}${m.hp <= 0 ? ' gone' : ''}${m.wield && m.sp !== 'Tiger' ? ' side' : ''}${fp && !b.over && m.hp > 0 && (fp.target === 'all' || fp.aim === i) ? ' aim' : ''}`} style={beatQuestFootGap(BEAT_QUEST_FOOT_GAP.MEM, m.wield && m.sp !== 'Tiger' ? '' : m.sp, 0)}><BeatQuestSceneArt m={held[i]} size={BEAT_QUEST_POLISH_ART} className={m.hp <= 0 ? 'down' : ''} /></div>)}

@@ -1972,6 +1972,8 @@ const beatQuestPortBoss = (st) => st?.foe?.kind === 'boss' ? st.foe.port : null;
 const BEAT_QUEST_PORT_LAP_BOSS = Object.freeze({ hp: 0.8, atk: 0.6, lastAtk: 0.5 });
 // 予告を出すのは開戦時と敵が動いた直後だけ。編成画面の開閉、EXによる手番の
 // 延期、演奏時間では引き直さない。戦いの区切りからの再開にも元の種を使う。
+// 第2・3章のボスの行。宝箱の島の分は 39-beat-quest-island.jsx
+const beatQuestPortRow = (no) => BEAT_QUEST_PORT_FOES[no] || (typeof BEAT_QUEST_ISLAND_FOES === 'object' && BEAT_QUEST_ISLAND_FOES[no]) || null;
 const beatQuestPortPlans = (no) => no >= 11 && no <= 30;
 const beatQuestPortIndex = (f) => f.port.next ?? (f.port.acts % f.techs.length);
 const beatQuestPortPlan = (st, seed, used = null) => {
@@ -2437,7 +2439,7 @@ const beatQuestFoeSecond = (st) => !!st.armed && st.foe.actAt === st.round;
 const beatQuestFoeRound = (st) => {
   if (st.queue.some((q) => q.who === 'foe')) return st.round;
   const has = (id) => !!st.armed && beatQuestQuirkHas(st, id), step = has('munch') ? 2 : 1, next = st.round + (step === 2 && st.round % 2 === 0 ? 2 : 1);
-  return st.foeSkip && !beatQuestIslandTwice(st) && !(has('twice') && st.foe.hp < st.foe.hpMax * BEAT_QUEST_QUIRKS.twice.at) ? next + step : next;
+  return st.foeSkip && !(st.foe.port?.no > 20 && beatQuestIslandTwice(st)) && !(has('twice') && st.foe.hp < st.foe.hpMax * BEAT_QUEST_QUIRKS.twice.at) ? next + step : next;
 };
 // 敵が使う技。港では予告済みの技に対応した譜面を読む
 const beatQuestFoeTechNow = (st) => {
@@ -2924,6 +2926,7 @@ const BEAT_QUEST_RUN_HEAL = 0.25; // 戦いの合間に戻る体力(最大の割
 const beatQuestRunSecondKind = (r) => (r < 0.2 ? 'mimic' : r < 0.5 ? 'elite' : 'minion');
 // 道中の敵(社長 12/24 r1223-458「この案で作る」・docs/progress/beat-quest-playthrough-2026-12-24/FOES.md)。
 // 話の通し番号 → お話の文と場所に合う種族。遠征・もう一度遊ぶ時・ビートラッシュ・クエストバトルが、同じこの表を読む。章を足す時は行を足すだけ
+//   order … 島は、台本の文と合うように、並べた順に出す(隊にいる種族は飛ばして次へ)。周回とビートラッシュ(mix)は、これまで通りこの中から抽選 / noMimic … 2戦目にミミックを出さない(ボスが本物のミミックの話)
 //   sps … 1戦目と2戦目に出る種族 / second … 2戦目の種類を決めておく話だけ(第8話は、お話の「宝箱がふたつ。どちらかが動いた」)
 const BEAT_QUEST_STORY_MINIONS = Object.freeze({
   1: Object.freeze({ sps: Object.freeze(['BqNoise']) }), 2: Object.freeze({ sps: Object.freeze(['Mocchi', 'Plant', 'Ham']) }),
@@ -2931,6 +2934,16 @@ const BEAT_QUEST_STORY_MINIONS = Object.freeze({
   5: Object.freeze({ sps: Object.freeze(['Ham', 'Plant', 'Mocchi']) }), 6: Object.freeze({ sps: Object.freeze(['Ghost', 'Mocchi', 'Plant']) }),
   7: Object.freeze({ sps: Object.freeze(['Ghost', 'BqNoise', 'Monol']) }), 8: Object.freeze({ sps: Object.freeze(['BqBandMember', 'BqNoise']), second: 'mimic' }),
   9: Object.freeze({ sps: Object.freeze(['Ham', 'Golem', 'KenshiMocchi']) }), 10: Object.freeze({ sps: Object.freeze(['Monol', 'Plant', 'Mocchi']) }),
+  21: Object.freeze({ order: true, sps: Object.freeze(['Ham', 'Plant', 'Ghost', 'Pixie', 'Monol', 'Tiger', 'Golem', 'KenshiMocchi', 'Mocchi']) }),
+  22: Object.freeze({ order: true, sps: Object.freeze(['Ghost', 'Ham', 'Pixie', 'Plant', 'Monol', 'Tiger', 'Golem', 'KenshiMocchi', 'Mocchi']), noMimic: true }),
+  23: Object.freeze({ order: true, sps: Object.freeze(['Golem', 'Ham', 'Plant', 'Monol', 'Tiger', 'KenshiMocchi', 'Mocchi', 'Ghost']) }),
+  24: Object.freeze({ order: true, sps: Object.freeze(['Tiger', 'Golem', 'Mocchi', 'Ghost', 'Plant', 'Monol', 'KenshiMocchi']) }),
+  25: Object.freeze({ order: true, sps: Object.freeze(['Monol', 'Plant', 'Tiger', 'Golem', 'KenshiMocchi', 'Mocchi', 'Pixie']) }),
+  26: Object.freeze({ order: true, sps: Object.freeze(['Plant', 'Golem', 'Pixie', 'KenshiMocchi', 'Mocchi', 'Ham', 'Tiger']) }),
+  27: Object.freeze({ order: true, sps: Object.freeze(['Golem', 'Ghost', 'Ham', 'KenshiMocchi', 'Mocchi', 'Pixie', 'Plant', 'Tiger']) }),
+  28: Object.freeze({ order: true, sps: Object.freeze(['BqNoise', 'Golem', 'Monol', 'KenshiMocchi', 'Mocchi', 'Ham', 'Pixie', 'Ghost', 'Plant', 'Tiger']) }),
+  29: Object.freeze({ order: true, sps: Object.freeze(['KenshiMocchi', 'Ham', 'Tiger', 'Pixie', 'Ghost', 'Plant', 'Monol', 'Mocchi']) }),
+  30: Object.freeze({ order: true, sps: Object.freeze(['Ham', 'Pixie', 'Ghost', 'Plant', 'Monol', 'Tiger', 'KenshiMocchi', 'Mocchi']) }),
 });
 // その話の手下の種族(隊にいる種族 mine を除く。1つも残らなければ音を食べる影)。表に無い話は null(全種族からの抽選のまま)
 const beatQuestStoryMinionPool = (no, mine = new Set()) => {
@@ -2938,7 +2951,7 @@ const beatQuestStoryMinionPool = (no, mine = new Set()) => {
   const left = row.sps.filter((sp) => !mine.has(sp)); return left.length ? left : [BEAT_QUEST_RARE_MINION.sp];
 };
 // 3戦の敵を決める。手下は上の表(物語)、表に無い話と今週のボスは、ボスとパーティの子以外の実装済みのマスモンから
-const beatQuestRunPlan = ({ party, boss, seed = 1 }) => {
+const beatQuestRunPlan = ({ party, boss, seed = 1, mix = false }) => {
   const rnd = beatQuestRng(seed);
   const mine = new Set(party.members.map((m) => m.sp));
   const table = Object.keys(beatQuestTechTable());
@@ -2947,7 +2960,8 @@ const beatQuestRunPlan = ({ party, boss, seed = 1 }) => {
   if (pool.length < 2) pool = table.filter((sp) => sp !== boss.sp);
   const storyNo = Number((/^bq_story_(\d+)$/.exec(String(boss.id || '')) || [])[1]) || 0, own = beatQuestStoryMinionPool(storyNo, mine);
   if (own) pool = own.slice();
-  const pickSp = () => (pool.length ? pool.splice(Math.floor(rnd() * pool.length), 1)[0] : own ? own[0] : boss.sp); // 1種だけの話は、2戦目も同じ種族
+  const line = own ? BEAT_QUEST_STORY_MINIONS[storyNo] : null;
+  const pickSp = () => (pool.length ? pool.splice(line && line.order && !mix ? 0 : Math.floor(rnd() * pool.length), 1)[0] : own ? own[0] : boss.sp); // 1種だけの話は、2戦目も同じ種族
   const mk = (kind) => {
     // 個別に強さを決めた山場は話の Lv を保つ。指定のない敵は今までどおり攻撃から逆算する。
     if (kind === 'boss') return { kind, id: boss.id, sp: boss.sp, ...(boss.look ? { look: boss.look } : {}), name: boss.name, songId: boss.songId, hp: boss.hp, atk: boss.atk, speed: boss.speed, ...(Number.isFinite(boss.lv) ? { lv: boss.lv } : {}), ...(Number.isFinite(boss.adventureTaken) ? { adventureTaken: boss.adventureTaken } : {}) };
@@ -2959,7 +2973,7 @@ const beatQuestRunPlan = ({ party, boss, seed = 1 }) => {
     const c = boss.crowd && Number.isFinite(boss.crowd.hp) && Number.isFinite(boss.crowd.atk) ? boss.crowd : boss;
     return { kind, id: `${kind}-${sp}`, ...(beatQuestPortRow(storyNo) ? { portNo: storyNo } : {}), sp, name: (m && m.name) || sp, songId, hp: Math.round(c.hp * k.hp), atk: Math.round(c.atk * k.atk * 100) / 100, speed: beatQuestSpeedOf(sp, 1) + k.speed };
   };
-  const foes = [mk('minion'), mk((own && BEAT_QUEST_STORY_MINIONS[storyNo].second) || beatQuestRunSecondKind(rnd())), mk('boss')];
+  const foes = [mk('minion'), mk((line && line.second) || ((k) => (k === 'mimic' && line && line.noMimic ? 'elite' : k))(beatQuestRunSecondKind(rnd()))), mk('boss')];
   // 第120話のムーは山場1体分。山場だけの再戦でも魔王ムーから始める。
   const phases = boss.phases;
   if (boss.id === 'bq_story_120' && Array.isArray(phases) && phases.length === 3

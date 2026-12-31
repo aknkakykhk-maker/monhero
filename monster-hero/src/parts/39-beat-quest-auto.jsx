@@ -230,7 +230,7 @@ const beatQuestLapFightBegin = (st) => {
   return row ? beatQuestFoePower(st, row, true) : st;
 };
 const beatQuestLapStart = ({ party, equip, boss, no, ch = 1, seed, tier = 2, matTarget = '' }) => {
-  const foes = [], plans = Array.from({ length: BEAT_QUEST_LAP.minions * 3 }, (_, i) => beatQuestRunPlan({ party, boss, seed: (seed + i * 977) >>> 0 })[0]);
+  const foes = [], plans = Array.from({ length: BEAT_QUEST_LAP.minions * 3 }, (_, i) => beatQuestRunPlan({ party, boss, seed: (seed + i * 977) >>> 0, mix: true })[0]);
   for (const f of plans) if (foes.length < BEAT_QUEST_LAP.minions && !foes.some((x) => x.sp === f.sp)) foes.push(f); // 同じ手下は続けて出さない
   while (foes.length < BEAT_QUEST_LAP.minions) foes.push(plans[foes.length]);
   const all = beatQuestRunPlan({ party, boss, seed }); foes.push(all[all.length - 1]);

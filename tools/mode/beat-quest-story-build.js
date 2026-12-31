@@ -12,7 +12,7 @@ const CH = (() => { const i = process.argv.indexOf('--ch'); return i > 0 ? Numbe
 const CHAPTERS = {
   1: { file: 'ch1-script.md', title: 'はじまりの草原', note: '2026-12-12 r1212-002 社長「読んだ。このまま入れてよい」' },
   2: { file: 'ch2-script.md', title: '港町ミナトーン', note: '2026-12-13 社長「台本のまま作り始める」' },
-  3: { file: 'ch3-script.md', title: '宝箱の島', note: '2026-12-18 20:12 指示・本筋の口調を点検。体験版には含めない' },
+  3: { file: 'ch3-script.md', title: '宝箱の島', note: '2027-01-01 第2稿・説明の紙が先で、押すと台詞。体験版には含めない' },
 };
 if (!CHAPTERS[CH]) { console.log(`NG: 第${CH}章の台本は無い`); process.exit(1); }
 const SRC = path.join(ROOT, 'docs/progress/beat-quest-story-2026-12-11', CHAPTERS[CH].file);
@@ -59,7 +59,7 @@ md.forEach((raw, i) => {
     const who = field(line, 'who'); const e = field(line, 'e');
     const t = field(line, 't'); const fx = field(line, 'fxText');
     if (who) row.who = who; if (e) row.e = e; if (t) row.t = t; if (fx) row.fxText = fx;
-    for (const k of ['bandArt', 'bg', 'bgm', 'frame', 'cut', 'portFx', 'portArt', 'islandFx', 'islandArt', 'islandBox']) { const v = field(line, k); if (v) row[k] = v; } // bandArt … 題字の帯に出す絵(本体の定数の名前・BEAT_QUEST_LOGO_ART)
+    for (const k of ['bandArt', 'bg', 'bgm', 'frame', 'cut', 'portFx', 'portArt', 'islandFx', 'islandArt', 'islandBox', 'second']) { const v = field(line, k); if (v) row[k] = v; } // bandArt … 題字の帯に出す絵(本体の定数の名前・BEAT_QUEST_LOGO_ART)
     if (/band:true/.test(line)) row.band = true; if (/bandBig:true/.test(line)) row.bandBig = true;
     const hm = line.match(/holdMs:(\d+)/); if (hm) row.holdMs = Number(hm[1]);
     // 父の回想(社長 12/18 選択「第1・2章の2つを先に」): memory … 回想の色・figOut … 立ち絵を出さない・bq0Se … 第0章の音の合図(新しい音は足さない)
@@ -68,9 +68,9 @@ md.forEach((raw, i) => {
     for (const [, key, values] of line.matchAll(/\b(bq0Se|stand):\[([^\]]*)\]/g)) {
       row[key] = values.split(',').map((x) => x.trim().replace(/^['"]|['"]$/g, '')).filter(Boolean);
     }
-    if (row.stand && (row.stand.length > 2 || row.stand.some((id) => !known.has(id)))) problems.push(`${where} ${i + 1}行目: 立ち絵は登録済みの話し手を2人まで`);
+    if (row.stand && (row.stand.length > 2 || row.stand.some((id) => !known.has(id) && !/^foe2$|^foe:\w+$/.test(id)))) problems.push(`${where} ${i + 1}行目: 立ち絵は登録済みの話し手を2人まで`);
     if (row.portArt && (row.stand?.length !== 1 || !/^port_[a-z]+$/.test(row.portArt))) problems.push(`${where} ${i + 1}行目: 港の山場の絵は話し手1人と組にする`);
-    if (row.islandArt && (row.stand?.length !== 1 || !(Number(row.islandArt) >= 21 && Number(row.islandArt) <= 30))) problems.push(`${where} ${i + 1}行目: 島の相手の絵は話し手1人と組にする`);
+    if (row.islandArt && ((row.stand && row.stand.length > 1) || !(Number(row.islandArt) >= 21 && Number(row.islandArt) <= 30))) problems.push(`${where} ${i + 1}行目: 島の相手の絵は話し手1人と組にする`);
     if (row.islandBox && !['lesson', 'pack', 'return', 'cape'].includes(row.islandBox)) problems.push(`${where} ${i + 1}行目: 知らない箱の遊び ${row.islandBox}`);
     if (who && !known.has(who) && !NEW.has(who)) problems.push(`${where} ${i + 1}行目: 話し手 ${who} が登録されていない`);
     if (e && !EXPR.includes(e)) problems.push(`${where} ${i + 1}行目: 表情 ${e} は8つのどれでもない`);
@@ -127,7 +127,7 @@ const jsStr = (v) => JSON.stringify(String(v).replace(/\\n/g, '\n').replace(/\\'
 const rowJs = (r) => {
   const parts = [];
   if (r.band) parts.push('band:true'); if (r.bandBig) parts.push('bandBig:true');
-  for (const k of ['bandArt', 'bg', 'bgm', 'frame', 'cut', 'portFx', 'portArt', 'islandFx', 'islandArt', 'islandBox', 'who', 'e']) if (r[k]) parts.push(`${k}:${jsStr(r[k])}`);
+  for (const k of ['bandArt', 'bg', 'bgm', 'frame', 'cut', 'portFx', 'portArt', 'islandFx', 'islandArt', 'islandBox', 'second', 'who', 'e']) if (r[k]) parts.push(`${k}:${jsStr(r[k])}`);
   if (r.frame === 'game') parts.push('frameLabel:"ビートクエスト"'); // わくの見出し(60-app.jsx のお話の画面・書かなければ「モンヒロ事件簿」)
   if (r.floor) parts.push(`floor:${jsStr(r.floor)}`);
   if (r.fxText) parts.push(`fxText:${jsStr(r.fxText)}`);

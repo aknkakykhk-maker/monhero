@@ -17,6 +17,8 @@ const BeatQuestIslandChime = ({ from = 0, to = 8 }) => {
 };
 // 岬の小箱はチェレの側で開ける。台詞を読むボタンを使い、回想はいつもの送り方にする。
 const beatQuestIslandNext = (cue) => cue === 'unseal' ? 'ふたを閉じる' : cue === 'closed' ? 'もう一度開ける' : '次へ';
+// 同じ小道具が続く行では、出し直さない(始めの行の番号を返す)
+const beatQuestIslandCueFrom = (script, step) => { let i = step; while (i > 0 && script[i - 1]?.islandFx === script[step].islandFx && !script[i].bg) i--; return i; };
 const BeatQuestIslandCue = ({ cue, wide, band, live }) => {
   const A = BEAT_QUEST_ISLAND_ART;
   const img = (k) => <img src={A[k]} alt="" draggable={false} data-bqi-prop={k}/>;

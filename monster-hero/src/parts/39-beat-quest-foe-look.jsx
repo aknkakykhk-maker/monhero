@@ -31,8 +31,8 @@ const beatQuestPortStage = (foe) => {
   return BEAT_QUEST_PORT_STAGE.get(no);
 };
 const beatQuestFoeStageOf = (foe) => {
+  if (foe && beatQuestIslandEpisode(foe.port?.no)) { const z = foe.kind === 'boss' || foe.port.no === 30 ? beatQuestIslandStage(foe) : null; return foe.kind === 'boss' ? z : null; } // 第30話の大波は、道中の間に絵を用意しておく
   if (foe && foe.port && foe.kind === 'boss') return beatQuestPortStage(foe);
-  if (foe && beatQuestIslandEpisode(foe.port?.no) && (foe.kind === 'boss' || foe.port.no === 30)) { const z = beatQuestIslandStage(foe); return foe.kind === 'boss' ? z : null; } // 第30話の大波は、道中の間に絵を用意しておく
   const key = foe && (foe.kind || 'boss') === 'boss' && (foe.look || foe.sp), z = key && Object.prototype.hasOwnProperty.call(BEAT_QUEST_FOE_STAGE, key) ? BEAT_QUEST_FOE_STAGE[key] : null;
   const art = z && typeof BEAT_QUEST_STORY_BOSS_ART === 'object' && BEAT_QUEST_STORY_BOSS_ART ? BEAT_QUEST_STORY_BOSS_ART[z.no] : null;
   return art ? { ...z, art } : null;
@@ -342,7 +342,7 @@ const beatQuestBraceReel = (p, q, h, d) => {
   return { ...p, x: k(p.x || 0, d * h * 0.07), y: k(p.y || 0, 0) - hop, r: k(p.r || 0, d * lean), spin: k(p.spin || 0, 0), sx: k(p.sx == null ? 1 : p.sx, 1) * (1 + 0.10 * hit), sy: k(p.sy == null ? 1 : p.sy, 1) * (1 - 0.11 * hit), a: 1 };
 };
 const BeatQuestFoeStage = ({ foe, stage, down, turn, brace = false, open = 0, lit }) => {
-  if (stage.no === 20) down = false;
+  if (stage.no === 20 || beatQuestIslandRace(stage.no)) down = false; // 倒さずに終わる相手
   const pose = !down && foe.port && beatQuestPortPose(foe);
   const PoseBox = foe.port && beatQuestPortPlans(stage.no) ? 'div' : React.Fragment;
   const air = pose && stage.no === 20 ? foe.port.breath || 0 : 0;

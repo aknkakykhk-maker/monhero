@@ -6,7 +6,7 @@ const src = ['turn', 'weapon', 'arm', 'island-arm'].map((name) => fs.readFileSyn
 const ctx = { visible: false, beatQuestIslandTryOn: () => ctx.visible };
 const { table, recipes, of, role, apply, played, after, end, pierce, echo, fx, power, rows } = vm.runInNewContext(src.join('\n;\n') + '\n(' + [
   '{ table: BEAT_QUEST_ISLAND_UNIQUES, recipes: beatQuestIslandRecipes, of: beatQuestIslandUniqueOf, role: beatQuestArmRoleOf,',
-  'apply:beatQuestIslandArmApply, played:beatQuestIslandPlayed, after:beatQuestIslandAfterFoe, end:beatQuestIslandGearRoundEnd,',
+  'apply:beatQuestIslandArmApply, played:beatQuestIslandPlayed, after:beatQuestIslandGearAfterFoe, end:beatQuestIslandGearRoundEnd,',
   'pierce:beatQuestIslandPierce, echo:beatQuestIslandEcho, fx:beatQuestGravityFx, power:beatQuestIslandPower, rows:beatQuestGravityRows }',
 ].join('') + ')', ctx);
 const chapters = (hi) => ({ cleared: Array.from({ length: hi }, (_, j) => j + 1) });
