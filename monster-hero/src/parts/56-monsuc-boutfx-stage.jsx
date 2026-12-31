@@ -60,9 +60,28 @@ const MSX_FX_TALL = [138, 124, 104, 84], MSX_FX_GAP = [-30, 40, 108, null]; // �
 // opt の後ろの4つは、モンサクの外(ビートクエスト 39-beat-quest-bout.jsx)から使う時だけ渡す。渡さなければ今までどおり
 //   place = 立ち位置と背 { A, B, hA, hB, c, G, all }(all = 一緒に受ける子 [{ id:'A1', x, y, h, at 遅れ }])/ field = 会場の代わりの背景1枚(canvas を返す関数)(canvas.up = 上へ足した分の高さ。引く技だけ)/ num:false = 数字を出さない / members[i].src = 種族の絵の代わりに使う絵 / members[i].plain = 腕を切り出さない(種族と違う形の絵)
 // 舞台を描く間([当たる前後, 動いている間, 立っている間]。1 = 1/60秒に1回)。段0 から始め、描き切れない端末だけ下げる。段2 は描く細かさも下げる
-const MSX_FX_PACE = [[1, 1, 2], [2, 2, 4], [2, 2, 6]]; let msxFxPace = 0;
+const MSX_FX_PACE = [[1, 1, 2], [2, 2, 4], [2, 2, 6]], MSX_FX_PACE_AT = { pace: 0, at: -1e9 };
+// 描くか・待つか・次の技の絵を作るかだけを決める(時計の値だけを見る。検査 tools/success/monsuc-bout-pace-check.js が、毎秒15〜144の時計で動かす)
+//   下げるのは、動いている間の約1秒ごとの割合で決める。1つの試合の中では上げない。次の試合は1段だけ戻して試す(変えてから45秒たっていれば。技ごとに舞台を作り直すビートクエストで、上げ下げを繰り返さない)
+const msxFxPacer = (now, light = false, fix = null) => {
+  const M = MSX_FX_PACE_AT; if (!light && !fix && M.pace > 0 && now - M.at > 45000) { M.pace--; M.at = now; }
+  const P = { pace: light ? 2 : fix ? 0 : M.pace, gap: 0 }; let last = -1e9, tick = 0, clock = 17, made = 0, W = null, was = false;
+  const down = (T, to) => { P.pace = M.pace = to; M.at = T; W = null; };
+  // k … 0 当たる前後 / 1 動いている / 2 立っている。ready … 次の技の絵が残っている。fresh … 行の変わり目(必ず描く)
+  P.step = (T, k, ready, fresh) => {
+    if (T > tick && T - tick < 70) clock += (T - tick - clock) * 0.12; tick = T; if (fresh) { last = T; P.gap = 0; was = false; return 'draw'; }
+    const n = (fix || MSX_FX_PACE[P.pace])[k], d = T - last, act = k < 2 && !ready; P.gap = (ready ? Math.max(2, n) : n) * 1000 / 60;
+    if (d < P.gap - 5) return ready ? 'make' : 'wait';
+    if (ready && clock > 25 && ++made > (k < 2 ? 2 : 1)) { made = 0; return 'make'; } // 時計が毎秒30の端末は描かないコマが無いので、何コマかに1回を絵作りに回す
+    if (act && was && !fix && P.pace < 2) { if (!W) W = { t: 0, n: 0, late: 0, even: 0 }; const v = Math.min(d, 120); W.t += v; W.n++; if (d > P.gap * 1.5) W.late += v; if (Math.abs(d - 100 / 3) < 3) W.even++;
+      if (W.t >= 1000) { if (W.t / W.n > 40) down(T, 2); /* とても遅い: 1段飛ばして、細かさも下げる */ else if (W.late > W.t * 0.45 && W.even < W.n * 0.85 /* 毎秒30でそろっている時は、省電力の時計。遅いとは数えない */) down(T, P.pace + 1); else W = null; } }
+    was = act; last = T; return 'draw';
+  };
+  P.left = (t) => last + P.gap - t;
+  return P;
+};
 const msxFxEngine = (canvas, lay, host, opt) => {
-  let W = opt.w, H = opt.h, G = 0, c = null, I = null, R = null, key = '', T0 = 0, now = 0, last = -1e9, dead = false, ready = false, arena = null, cheer = [0, 0], LY = null, lyKey = '', nums = [], eco = null, gap = 0, dens = 1, pace = opt.light ? 2 : msxFxPace; /* 「軽量」の設定は、はじめからいちばん軽い段 */ const F = {}, keep = typeof window !== 'undefined' && window.__MSX_BOUT_KEEP === true, FIT = { k: 1, land: false, low: false, num: 1, edge: 0 };
+  let W = opt.w, H = opt.h, G = 0, c = null, I = null, R = null, key = '', T0 = 0, now = 0, dead = false, ready = false, arena = null, cheer = [0, 0], LY = null, lyKey = '', nums = [], dens = 1; const pacer = msxFxPacer(performance.now(), !!opt.light /* 「軽量」の設定は、はじめからいちばん軽い段 */, window.__MSX_BOUT_GAP || null); const F = {}, keep = typeof window !== 'undefined' && window.__MSX_BOUT_KEEP === true, FIT = { k: 1, land: false, low: false, num: 1, edge: 0 };
   const ko = document.createElement('div'); ko.className = 'mbx-ko'; ko.innerHTML = '<span>K</span><span>.</span><span>O</span><span>.</span><span>!</span>'; lay.appendChild(ko);
   const fit = () => { G = opt.place ? opt.place.G : Math.round(H * MSX_BOUT_GROUND); FIT.land = W > H; FIT.low = H < 450; FIT.top = FIT.low ? (H < 300 ? 146 : 164) : 168; FIT.bot = H - 42; /* 数字を置いてよい縦の間: 技名の札とガッツの札の下 〜 実況の札の上 */ FIT.num = Math.min(1, Math.max(0.62, W / 390), H / 400); FIT.k = Math.max(0.3, Math.min(1, (G - (FIT.low ? 78 : 130)) / 240)); FIT.edge = Math.max(0, Math.min(58, (Math.max(W * 1.12, H * 1.05) - W) / 2 - 4)); };
   const size = () => { canvas.width = Math.max(1, Math.round(W * dens)); canvas.height = Math.max(1, Math.round(H * dens)); };
@@ -91,7 +110,7 @@ const msxFxEngine = (canvas, lay, host, opt) => {
   let restAt = 0; const rest = () => (keep || (opt.place && performance.now() - restAt < 24) ? Promise.resolve() : new Promise((ok) => setTimeout(() => { restAt = performance.now(); ok(); }, 0))); // 準備を小分けにして、画面を長く止めない(撮る道具は時計を止めているので待たない)
   const load = async () => {
     canvasBlurFix(); // canvas の filter が効かない端末だけ、代わりのぼかしを用意する(24-canvas-blur.jsx)
-    fit(); dens = Math.min(window.__MSX_BOUT_D || 1.5, window.devicePixelRatio || 1); if (pace === 2) dens = Math.min(dens, 1.2); size(); c = msxFxRenderer(canvas, W, H, keep); if (!c) return false;
+    fit(); dens = Math.min(window.__MSX_BOUT_D || 1.5, window.devicePixelRatio || 1); if (pacer.pace === 2) dens = Math.min(dens, 1.2); size(); c = msxFxRenderer(canvas, W, H, keep); if (!c) return false;
     const [a] = await Promise.all([opt.field ? opt.field().then((im) => (im ? { V: { flat: true, up: im.up || 0 }, list: [['far', im]] } : null)) : msxFxArena(opt.venue), ...['A', 'B'].flatMap((sd) => ((opt.teams[sd] && opt.teams[sd].members) || []).map((m) => msxFxLoadMoves(m.species)))]); if (dead || !a) return false; arena = a.V; for (const x of a.list) { await rest(); if (dead || !c) return false; c.put([x]); }
     if (opt.guard && MSX_FX_GUARD[opt.guard.k]) c.put(MSX_FX_GUARD[opt.guard.k].t.filter((k) => !c.has(k)).map((k) => [k, msxFxTex(k)])); await rest(); const f0 = opt.frames[0], ids = ['A', 'B'].flatMap((sd) => ((opt.teams[sd] && opt.teams[sd].members) || []).slice(0, 3).map((_, i) => `${sd}${i}`)); for (const id of ids.filter((x) => (opt.place && opt.place.all) || x === idOf(x[0], f0))) { await loadFighter(id); await rest(); } if (dead || !['A', 'B'].every((s) => F[idOf(s, f0)] && F[idOf(s, f0)].ok)) return false;
     const need = [...(arena.flat ? MSX_FX_BASE.filter((k) => !/^(ra|peb|d\d)$/.test(k)) : MSX_FX_BASE), ...((opt.layer && opt.layer.tex) || [])]; for (let i = 0; i < need.length; i += 8) { if (dead || !c) return false; c.put(need.slice(i, i + 8).map((k) => [k, msxFxTex(k)])); await rest(); } const s = opt.log[0] || {}, names = []; ['A', 'B'].forEach((sd) => ((sd === 'A' ? s.aMoves : s.bMoves) || []).forEach((l, i) => (Array.isArray(l) ? l : []).forEach((m) => m && m.name && names.push([m.name, m.kind, 1, (mem(sd, i) || {}).species, `${sd}${i}`])))); // 染めた公式の絵(作るのに時間がかかる)までを残す絵にして、技の絵は入る所まで先に置く。入らなかった技の絵は、その技の行で置き直す
@@ -260,12 +279,11 @@ const msxFxEngine = (canvas, lay, host, opt) => {
     draw(T) {
       if (!ready || dead || !I) return; now = T; const k = `${I.pos}-${I.ended ? 1 : 0}`; const nw = k !== key;
       if (!nw && !keep) { const fast = I.e.ev === 'tech' || I.e.ev === 'move' || I.e.ev === 'start' || I.e.ev === 'ko'; const busy = R && (R.sh ? T - T0 < R.hit + 1000 + R.sh.last + R.ex : fast && T - T0 < 1600); const near = R && R.sh && Math.abs(T - T0 - R.hit) < 260; const cutOn = R && R.sh && R.cut > 400 && T - T0 > 160 && T - T0 < R.cut - 120; /* 大技の帯が出ている間。後ろは濃い幕でほとんど見えない(ミガキくん3の測り) */
-        const n = (window.__MSX_BOUT_GAP || MSX_FX_PACE[pace])[near ? 0 : busy && !cutOn ? 1 : 2], ready9 = calm(T); gap = (ready9 ? Math.max(2, n) : n) * 1000 / 60; /* 次の技の絵を作る間だけは、描かないコマを1つはさむ */ if (T - last < gap - 5) { if (ready9) makeAhead(busy ? 0 : 5); return; }
-        // 遅い端末: 動いている間の30コマのうち4割より多くが、決めた間の1.5倍より遅れたら、1段軽くする(次の試合もその軽さから始める)
-        if (gap < 40 && !ready9 && (busy || near) && !cutOn) { if (!eco) eco = { n: 0, s: 0 }; eco.n++; if (T - last > gap * 1.5) eco.s++; if (eco.n >= 30) { const slow = eco.s > 12; eco = null; if (slow && !window.__MSX_BOUT_GAP && pace < 2) { pace++; msxFxPace = Math.max(msxFxPace, pace); if (pace === 2 && dens > 1.2) { dens = 1.2; size(); } } } } } else gap = 0;
-      last = T; if (nw) { if (key.replace(/\*+$/, '') !== k) T0 = I.at || T; key = k; open(); } const t = Math.max(0, T - T0); paint(t); dom(t);
+        const todo = pacer.step(T, near ? 0 : busy && !cutOn ? 1 : 2, calm(T), false); if (todo !== 'draw') { if (todo === 'make') makeAhead(busy ? 0 : 5); return; } if (pacer.pace === 2 && dens > 1.2) { dens = 1.2; size(); }
+      } else pacer.step(T, 2, false, true);
+      if (nw) { if (key.replace(/\*+$/, '') !== k) T0 = I.at || T; key = k; open(); } const t = Math.max(0, T - T0); paint(t); dom(t);
     },
-    wait: () => (keep || !ready || !I || calm(performance.now()) ? 0 : Math.max(0, last + gap - performance.now() - 12)), // 次に描くまで、あと何ms寝ていてよいか(画面の1コマ分は残す)
+    wait: () => (keep || !ready || !I || calm(performance.now()) ? 0 : Math.max(0, pacer.left(performance.now()) - 12)), // 次に描くまで、あと何ms寝ていてよいか(画面の1コマ分は残す)
     free() { dead = true; dropMade(); next = null; if (c) c.free(); c = null; lay.textContent = ''; },
   };
 };
