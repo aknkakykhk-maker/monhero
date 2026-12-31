@@ -14,7 +14,7 @@ const load = async (page) => {
       const out = await plain(cv, arm, wim, iw, ih, z, x0, y0), W = window.__wear, t0 = performance.now();
       if (!W || !Object.hasOwn(BEAT_QUEST_WEAR_KIDS, arm.sp)) return out;
       const p = (out.width - cv.width) / 2, X = p + x0, Y = p * 2 + y0, base = await msxFxLoadImg(msaStandSrc(arm.sp));
-      const L = beatQuestWearLayers(arm.sp, base, W.gear, W.ranks, { posed: beatQuestWieldCv(iw, ih, (g) => g.drawImage(out, -X / z, -Y / z, out.width / z, out.height / z)), k: Math.min(1, z), arms: beatQuestGripKid(arm.sp, arm.form).how === 'hand' ? [Math.PI - beatQuestGripPose(arm.sp, arm.form).a * Math.PI / 180, null] : null });
+      const L = beatQuestWearLayers(arm.sp, base, W.gear, W.ranks, { posed: beatQuestWieldCv(iw, ih, (g) => g.drawImage(out, -X / z, -Y / z, out.width / z, out.height / z)), arms: beatQuestGripKid(arm.sp, arm.form).how === 'hand' ? [Math.PI - beatQuestGripPose(arm.sp, arm.form).a * Math.PI / 180, null] : null });
       if (!L) return out;
       const put = (g, im) => g.drawImage(im, X - L.m * z, Y - L.m * z, im.width / L.k * z, im.height / L.k * z);
       const v = beatQuestWieldCv(out.width, out.height, (g) => { g.imageSmoothingQuality = 'high'; put(g, L.back); g.drawImage(out, 0, 0); put(g, L.front); });
