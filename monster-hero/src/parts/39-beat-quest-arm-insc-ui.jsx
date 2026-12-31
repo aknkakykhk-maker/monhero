@@ -4,7 +4,40 @@ const beatQuestAiMoveGo = async (fromUid, id, toUid, drop = '') => (beatQuestFar
 const beatQuestAiName = (id) => (BEAT_QUEST_ARM_INSC[id] || {}).name || '';
 const beatQuestAiSay = (x) => BEAT_QUEST_ARM_INSC[x.id].say(x.v);
 // 「ダメージ +6%」のような終わりのひとまとまりを、途中で折らない
-const BeatQuestAiText = ({ x }) => { const t = beatQuestAiSay(x), i = t.search(/(ダメージ|の量|たまる量|ゲージ) [+−]\d+%?$/); return i < 0 ? t : <>{t.slice(0, i)}<span className="w">{t.slice(i)}</span></>; };
+const BeatQuestAiText = ({ x }) => { const t = beatQuestAiSay(x), i = t.search(/(ダメージ|の量|たまる量|ゲージ) [+−]\d+%?$/); return i < 0 ? jaWrap(t) : <>{jaWrap(t.slice(0, i))}<span className="w">{t.slice(i)}</span></>; };
+// 能力の並びの横に置く、短い効き目(v は刻印の数)
+const BEAT_QUEST_AI_SHORT = Object.freeze({
+  ring: 'EXゲージ獲得+v%',
+  start: '初期EXゲージ+v',
+  lead: '1手目ダメージ+v%',
+  care: '回復量+v%',
+  chase: '弱体特効+v%',
+  brace: '被ダメージ−v%',
+  light: '武器切替ダメージ+v%',
+  linger: '弱体延長+1ラウンド',
+  ready: '初期ガッツ+v',
+  vessel: '最大ガッツ+v',
+  pulse: '自動ガッツ回復+v%',
+  thrift: '消費ガッツ−v%',
+  spring: '自動ライフ回復+v%',
+  drink: 'ライフ吸収v%',
+  rest: 'ためる時回復v%',
+  ward: '初期シールドv%',
+  keen: 'クリティカル率+v',
+  pride: '高ライフ時ダメージ+v%',
+  grit: '低ライフ時ダメージ+v%',
+  finish: 'とどめダメージ+v%',
+  dash: '初回技ダメージ+v%',
+  heavy: '大技ダメージ+v%',
+  flow: '連続技ダメージ+v%',
+  parry: '防御成功後ダメージ+v%',
+  payback: '被弾後ダメージ+v%',
+  swift: '素早さ+v',
+});
+const beatQuestAiShort = (x) => (BEAT_QUEST_AI_SHORT[x.id] || beatQuestAiName(x.id)).replace('v', x.v);
+// 1本の刻印を見せる(装備の画面・武器の詳細)。short … 短い効き目だけ・無しなら名前と全文
+const BeatQuestAiLines = ({ w, short = false }) => { const l = beatQuestAiOn() ? beatQuestArmInscOf(w) : []; return !l.length ? null : short ? <span className="ai" data-beat-quest-ai-names>{l.map((x) => <i key={x.id}>{beatQuestAiShort(x)}</i>)}</span>
+  : <span className="ail" data-beat-quest-ai-lines>{l.map((x) => <span key={x.id}><i>{beatQuestAiName(x.id)}</i>{beatQuestAiSay(x)}</span>)}</span>; };
 const BQAI_CSS = `
 .bqc .shop.ai p{margin:0}.bqc .own.ai{margin-top:0}
 .bqc.pick.ai .ln>span b{font-size:16px}.bqc.pick.ai .ln small{display:block;font-size:12px;line-height:1.4}`;

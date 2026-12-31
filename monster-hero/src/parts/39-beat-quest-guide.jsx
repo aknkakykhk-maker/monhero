@@ -159,6 +159,9 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   { id: 'drops', t: '戦利品を|1つ選ぶ', tap: '[data-beat-quest-result-drop]', sel: '[data-beat-quest-run-result] [data-beat-quest-loot-ready]', when: (c) => !c.noGear },
   // 結果と地図(第4話から先)
   { id: 'rank', t: '数字が|大きいほど、|強い装備です。||Ⅰ → Ⅱ → Ⅲ', read: true, near: 12, sel: '.bqlo[data-ready="1"][data-sel="0"] .bqlo-card [data-bq-rank],[data-bq-rank]:not(.bqlo *),.mhqg-tile .tr:not([data-bq-rank])' /* 戦利品は、カードが並んだ所(選ぶ前)だけ。選んだ後は、紙の▲を見てもらう */, when: (c) => !c.noGear && !!c.story && c.story.cleared.includes(3) },
+  // 刻印と、武器の名前・色(r1226-622)。初めて◆を見た時・初めて武器の詳細を開いた時
+  { id: 'insc', t: '◆は、|刻印の数です。||武器に付く、|特別な効果です', read: true, near: 6, sel: '.bqgb-g [data-beat-quest-arm-insc-n],.mhqg-tile.bag [data-beat-quest-arm-insc-n]', when: (c) => !c.noGear },
+  { id: 'mine', t: '武器の|名前と色を|変えられます', read: true, sel: '[data-beat-quest-arm-detail-name]', when: (c) => !c.noGear },
   { id: 'shared-exp', t: '共有経験値は、|「ステータス」で、||好きな仲間に|振れます', read: true, sel: '[data-beat-quest-shared-exp]', when: () => true },
   { id: 'lap', t: 'クリアした話は、|何度でも|戦えます', read: true, sel: '.road-dots button.done:nth-child(5)', when: () => false },
   { id: 'gear', t: '拾った物は、|「装備」で|付けられます', tap: true, sel: '[data-beat-quest-gear-open]', when: (c) => !c.noGear && c.seen.includes('drops') },

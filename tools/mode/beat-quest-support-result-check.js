@@ -47,5 +47,5 @@ check('未登録の種類をライフとして表示しない',()=>assert(!log({
 check('技の札にも両方の説明がある',()=>{assert(cards.wind.includes('素早さ')); assert(/ライフ.*ガッツ/.test(cards.mend))});
 for(const k of ['ally','foe'])check('支援でない結果 '+k,()=>{const b={members:[{name:'味方'}],foe:{name:'敵'}};
   const el=total({b,log:{k,i:0,target:'one',aim:0,tech:'技',v:32,rate:60}});
-  assert.equal(txt(cls(el,'sum')),'32');assert.equal(txt(cls(el,'h')),k==='ally'?'合計ダメージ':'受けたダメージ')});
+  assert.equal(txt(cls(el,'sum')),'32');assert.equal(txt(cls(el,'h')),k==='ally'?'合計ダメージ':'被ダメージ')});
 console.log('合格 '+count+'件');

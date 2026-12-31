@@ -9,7 +9,7 @@ const ROOT = path.resolve(__dirname, '..', '..'), P = 'monster-hero/src/parts/',
 let ng = 0; const ok = (name, cond, note = '') => { if (!cond) ng++; console.log(`${cond ? 'OK' : 'NG'} ${name}${note !== '' && !cond ? ` (${note})` : ''}`); };
 const src = read(P + '39-beat-quest-arm.jsx'), names = [...src.matchAll(/^const (\w+) =/gm)].map((m) => m[1]);
 const ctx = { console }; vm.createContext(ctx);
-vm.runInContext(`const beatQuestHateAdd = () => {};\n${read(P + '39-beat-quest-weapon.jsx')}\n${src}\n${read(P + '39-beat-quest-ex.jsx')}\nthis.Z = { BEAT_QUEST_WEAPON_FORMS, BEAT_QUEST_WEAPON_BAG_MAX, ${names.join(', ')} };`, ctx);
+vm.runInContext(`const beatQuestHateAdd = () => {};\n${read(P + "39-beat-quest-turn.jsx").match(/^const (?:BEAT_QUEST_GUTS_MAX|beatQuestGutsMaxOf) = .*$/gm).join("\n")}\n${read(P + '39-beat-quest-weapon.jsx')}\n${src}\n${read(P + '39-beat-quest-ex.jsx')}\nthis.Z = { BEAT_QUEST_WEAPON_FORMS, BEAT_QUEST_WEAPON_BAG_MAX, ${names.join(', ')} };`, ctx);
 const Z = ctx.Z, near = (a, b) => Math.abs(a - b) < 1e-9, same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const roles = Z.BEAT_QUEST_ARM_ROLES, forms = Z.BEAT_QUEST_WEAPON_FORMS.map((f) => f.id);
 
@@ -159,7 +159,7 @@ ok('新しいキーは _v3・前の _v2 のキーに触れない', Z.BEAT_QUEST_
       const y = pin(start(7, setup(7))); y.round = 3; y.queue = [{ who: 'ally', i: 0 }]; const a = Q.beatQuestBraceNow(y), b = Q.beatQuestBraceNow({ ...y, foeSkip: 1 }), c = Q.beatQuestBraceNow({ ...y, round: 2, foeSkip: 1 }), d = go({ ...y, foeSkip: 1 }); if (!a || b || !c || d.round !== 4 || d.queue.some((q) => q.who === 'foe') || Q.beatQuestBraceNow(d)) odd.push(`先に止めた番の構え ${a} ${b} ${c} ${d.round}`); }
     for (const no of [8, 10]) { // ためた大技と決め技が重なった番は、2倍でなく1.3倍(1回で倒れきらない)
       const v = (round, acts) => { const x = start(no, setup(no)); x.round = round; x.foe.acts = acts; x.members.forEach((m) => { m.hp = m.hpMax = 1e6; }); x.queue = [{ who: 'foe', i: 0 }]; return Q.beatQuestTurnApply(x, { rate: 0.5 }, null).log.slice(-1)[0].v; }, C = Z.BEAT_QUEST_QUIRKS.charge;
-      if ((v(4, 2) !== 470 /* 1回で倒れきらない上限(beatQuestStoryHitLimit)に届いた時は、倍率どおりにならない */ && Math.abs(v(4, 2) / v(4, 0) - C.bigBest / C.small) > 0.03) || v(4, 2) <= v(4, 0) || Math.abs(v(3, 2) / v(3, 0) - C.big / C.small) > 0.03) odd.push(`第${no}話 重なった番 ${v(4, 2) / v(4, 0)} ${v(3, 2) / v(3, 0)}`); }
+      if (Math.abs(v(4, 2) / v(4, 0) - C.bigBest / C.small) > 0.03 || Math.abs(v(3, 2) / v(3, 0) - C.big / C.small) > 0.03) odd.push(`第${no}話 重なった番 ${v(4, 2) / v(4, 0)} ${v(3, 2) / v(3, 0)}`); }
     ok('決め技は、本当の流れで4ラウンドごと(終盤は2ラウンドごと)に必ず来る。構えも同じ番に出る。1ラウンドに2回動く敵の2回目には来ない・番を止めてもずれない・ためた番と重なっても2倍にしない', !odd.length, `${odd.length}件 ${odd.slice(0, 6).join(' / ')}`); }
   // 味方だけを助ける技(社長 r1226-272): 体験版の3体の 鈴・笛・扇・指揮棒・本 と、もちもちガード・大べろガード(手甲・r1226-329)は、敵のライフを減らさない・クリティカルも出ない・効果はかかる。ほかの武器と、ほかの子は、今までどおり敵に当たる
   { const HELP = ['bell', 'flute', 'fan', 'baton', 'tome'], odd = [], ally = (sp, form) => { let x = start(3, setup(3, false, [sp, ...['Mocchi', 'Tiger', 'Suezo', 'Golem'].filter((y) => y !== sp)].slice(0, 3))); while (!x.over && !(Q.beatQuestTurnNow(x).who === 'ally' && Q.beatQuestTurnNow(x).i === 0)) x = turn(x, Q.beatQuestTurnNow(x).who === 'ally' ? Q.BEAT_QUEST_REST_ID : null);

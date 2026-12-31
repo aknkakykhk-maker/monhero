@@ -51,7 +51,7 @@ for (const [sp, count] of Object.entries({ Tiger: 25, Mocchi: 23, Suezo: 27 })) 
         list.forEach((t, i) => {
           assert.equal(t.rank, ranks[i]);
           assert.ok(t.armRole && t.say === t.armRole.say && t.say.length > 0, t.name);
-          assert.doesNotMatch(t.say, /初手|次撃|被ダメ|与ダメ|次被弾|毎R|延長[0-9]+R|会心|強化消費|弱体消費/);
+          assert.doesNotMatch(t.say, /初手|次撃|被ダメ(?!ージ)|与ダメ(?!ージ)|次被弾|毎R|延長[0-9]+R|会心|強化消費|弱体消費/);
           assert.equal(t.name, series[t.rank + 1][0]);
           assert.ok(Number.isInteger(t.power) && Number.isInteger(t.guts) && t.guts > 0);
           const fx = Object.keys(Q.beatQuestTechRole(t)).filter((k) => !['say', 'turns'].includes(k));

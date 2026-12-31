@@ -70,24 +70,24 @@ const EX_SAY = [ // 文, 1体ごと(who)に見る / 全体で見る, 変わる�
   [new RegExp(`^${W}ガッツ全回復$`), (a, i, k) => (a.members[k].guts === 100 ? [] : ['100でない'])], [new RegExp(`^${W}ガッツ \\+(\\d+)$`), (a, i, k) => [a.members[k].guts]],
   [new RegExp(`^${W}ライフ全回復$`), (a, i, k) => (a.members[k].hp === a.members[k].hpMax ? [] : ['満タンでない'])], [new RegExp(`^${W}ライフ(\\d+)%回復$`), (a, i, k, b) => [Math.round((a.members[k].hp - b.members[k].hp) / b.members[k].hpMax * 100)]],
   [new RegExp(`^${W}守り（ライフの(\\d+)%分）$`), (a, i, k) => [pct(a.members[k].sh / a.members[k].hpMax)]],
-  [new RegExp(`^${W}攻撃 \\+(\\d+)%（(\\d+)ラウンド）$`), box('atk')], [new RegExp(`^${W}受けるダメージ −(\\d+)%（(\\d+)ラウンド）$`), box('take')], [new RegExp(`^${W}クリティカル率 \\+(\\d+)（(\\d+)ラウンド）$`), box('crit', 1)],
-  [new RegExp(`^毎ラウンド ${W}ライフ(\\d+)%回復（(\\d+)ラウンド）$`), box('regen')], [new RegExp(`^毎ラウンド ${W}ガッツ \\+(\\d+)（(\\d+)ラウンド）$`), box('gutsRegen', 1)], [new RegExp(`^${W}受けたダメージの(\\d+)%を回復（(\\d+)ラウンド）$`), box('back')],
+  [new RegExp(`^${W}攻撃 \\+(\\d+)%（(\\d+)ラウンド）$`), box('atk')], [new RegExp(`^${W}被ダメージ −(\\d+)%（(\\d+)ラウンド）$`), box('take')], [new RegExp(`^${W}クリティカル率 \\+(\\d+)（(\\d+)ラウンド）$`), box('crit', 1)],
+  [new RegExp(`^毎ラウンド ${W}ライフ(\\d+)%回復（(\\d+)ラウンド）$`), box('regen')], [new RegExp(`^毎ラウンド ${W}ガッツ \\+(\\d+)（(\\d+)ラウンド）$`), box('gutsRegen', 1)], [new RegExp(`^${W}被ダメージの(\\d+)%を回復（(\\d+)ラウンド）$`), box('back')],
   [new RegExp(`^${W}技に追加ダメージ(\\d+)回・合計(\\d+)%（(\\d+)ラウンド）$`), (a, i, k) => { const x = a.members[k].xb.bolt; return [x.n, pct(x.v), x.t]; }],
   [/^(全員が|ほかの味方が|)攻撃を(\d+)回回避$/, (a, i, k) => [a.members[k].dodge]],
-  [/^()敵の攻撃の後に反撃(\d+)回$/, (a, i) => [a.members[i].counter.reduce((n, x) => n + x.n, 0)]], [/^()次に受けるダメージ(\d+)倍$/, (a, i) => [1 + a.members[i].bare]], [/^()ライフ(\d+)%消費$/, (a, i, k, b) => [Math.round((b.members[i].hp - a.members[i].hp) / b.members[i].hpMax * 100)]],
+  [/^()敵の攻撃の後に反撃(\d+)回$/, (a, i) => [a.members[i].counter.reduce((n, x) => n + x.n, 0)]], [/^()次の被ダメージ(\d+)倍$/, (a, i) => [1 + a.members[i].bare]], [/^()ライフ(\d+)%消費$/, (a, i, k, b) => [Math.round((b.members[i].hp - a.members[i].hp) / b.members[i].hpMax * 100)]],
   [/^()戦闘不能の味方1体が復活（ライフ(\d+)%）$/, (a) => [pct(a.members[2].hp / a.members[2].hpMax)]], [/^()ほかの味方をかばう・ダメージの(\d+)%（(\d+)ラウンド）$/, (a, i) => [pct(a.members[i].ac.v), a.members[i].ac.t]],
   [/^()味方の強化を(\d+)ラウンド延長$/, (a) => [a.members[1].ab.atkUp.t - 2]], [/^()敵の次の行動を止める$/, (a) => (a.foeSkip === 1 || !a.queue.some((x) => x.who === 'foe') ? [] : ['止まっていない'])],
-  [/^()敵の受けるダメージ \+(\d+)%（(\d+)ラウンド）$/, (a) => [pct(a.foe.xd.taken.v), a.foe.xd.taken.t]], [/^()敵の攻撃 −(\d+)%（(\d+)ラウンド）$/, (a) => [pct(a.foe.xd.atkDown.v), a.foe.xd.atkDown.t]], [/^()敵の次の攻撃 −(\d+)%$/, (a) => [pct(a.foe.stag)]],
+  [/^()敵の被ダメージ \+(\d+)%（(\d+)ラウンド）$/, (a) => [pct(a.foe.xd.taken.v), a.foe.xd.taken.t]], [/^()敵の攻撃 −(\d+)%（(\d+)ラウンド）$/, (a) => [pct(a.foe.xd.atkDown.v), a.foe.xd.atkDown.t]], [/^()敵の次の攻撃 −(\d+)%$/, (a) => [pct(a.foe.stag)]],
   [/^()敵の攻撃が1回おきに空振り（(\d+)ラウンド）$/, (a) => [a.foe.xd.confuse.t]], [/^()味方が技を使うたびに全員のガッツ \+(\d+)（(\d+)ラウンド）$/, (a) => [a.stage.v, a.stage.t]],
   [/^()味方が技を(\d+)回使うと、合計の(\d+)%の追加ダメージ(?:・技のたびに全員のライフ(\d+)%回復)?$/, (a) => [Q.BEAT_QUEST_EX_RULE.bloomNeed, pct(a.bloom.v), ...(a.bloom.heal ? [pct(a.bloom.heal)] : [])]],
 ];
 // 状態の変わった所の名前(文に出ていない変化を見つける)
 const changed = (b, a, i) => {
   const out = new Set(); a.members.forEach((m, k) => {
-    const o = b.members[k]; if (m.guts !== o.guts) out.add('ガッツ'); if (m.hp !== o.hp) out.add('ライフ'); if (m.sh !== o.sh) out.add('守り（'); if (m.dodge !== o.dodge) out.add('回避'); if (m.counter && m.counter !== o.counter && m.counter.length) out.add('反撃'); if (m.bare) out.add('次に受けるダメージ'); if (m.ac && m.ac.t) out.add('かばう');
-    for (const id of Object.keys(m.xb || {})) out.add({ atk: '攻撃 +', take: '受けるダメージ −', crit: 'クリティカル率', regen: '毎ラウンド', gutsRegen: '毎ラウンド', back: '受けたダメージ', bolt: '追加ダメージ' }[id]);
+    const o = b.members[k]; if (m.guts !== o.guts) out.add('ガッツ'); if (m.hp !== o.hp) out.add('ライフ'); if (m.sh !== o.sh) out.add('守り（'); if (m.dodge !== o.dodge) out.add('回避'); if (m.counter && m.counter !== o.counter && m.counter.length) out.add('反撃'); if (m.bare) out.add('次の被ダメージ'); if (m.ac && m.ac.t) out.add('かばう');
+    for (const id of Object.keys(m.xb || {})) out.add({ atk: '攻撃 +', take: '被ダメージ −', crit: 'クリティカル率', regen: '毎ラウンド', gutsRegen: '毎ラウンド', back: '被ダメージ', bolt: '追加ダメージ' }[id]);
   });
-  for (const id of Object.keys(a.foe.xd || {})) out.add({ taken: '敵の受けるダメージ', atkDown: '敵の攻撃 −', confuse: '空振り' }[id]);
+  for (const id of Object.keys(a.foe.xd || {})) out.add({ taken: '敵の被ダメージ', atkDown: '敵の攻撃 −', confuse: '空振り' }[id]);
   if (a.foe.stag) out.add('敵の次の攻撃'); if (a.stage) out.add('技を使うたびに'); if (a.bloom) out.add('回使うと'); if (a.foeSkip || a.queue.length !== b.queue.length) out.add('止める'); return [...out];
 };
 for (const sp of Object.keys(Q.BEAT_QUEST_EX)) for (const best of [false, true]) for (const q of RATES) {

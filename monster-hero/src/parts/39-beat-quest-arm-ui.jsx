@@ -6,8 +6,8 @@ const beatQuestArmShort = (form, sp = '', line = 1) => {
   const R = beatQuestArmRoleOf(form, sp, line); if (!R) return '';
   const p = (v) => `${Math.round(v * 100)}%`;
   if (beatQuestArmLineOf({ form, line }, sp) > 1) { // 2つめ・3つめの系統は、持っている効果の1つめ
-    const [id, say] = [['stagger', '敵の次技：−'], ['crit', 'クリ率：+'], ['cover', 'かばう：'], ['pierce', '防御無視：'], ['atkDown', '敵の攻↓：'], ['defDown', '敵の防↓：'], ['perWeak', '弱体1つ：+'], ['calm', '狙われにくい'], ['regen', '継続回復：'], ['wall', '次の被弾：−'], ['heal', '回復：'], ['atkUp', '全員の攻↑：'], ['defUp', '全員の防↑：'], ['drain', '吸収：']].find(([k]) => R[k]);
-    return id === 'calm' ? say : say + (id === 'crit' ? R[id] : p(R[id]));
+    const [id, say] = [['stagger', '敵の次技：−'], ['crit', 'クリ率：+'], ['cover', 'かばう：'], ['pierce', '防御無視：'], ['atkDown', '敵の攻↓：'], ['defDown', '敵の防↓：'], ['perWeak', '弱体1つ：+'], ['calm', 'ヘイト：−'], ['regen', '継続回復：'], ['wall', '次の被弾：−'], ['heal', '回復：'], ['atkUp', '全員の攻↑：'], ['defUp', '全員の防↑：'], ['drain', '吸収：']].find(([k]) => R[k]);
+    return say + (id === 'crit' || id === 'calm' ? R[id] : p(R[id]));
   }
   return ({ sword: () => `強化：+${R.longBuff}ラウンド`, dagger: () => `弱体1つ：+${p(R.perWeak)}`, stick: () => `全員ガッツ：+${R.teamGuts}`, bell: () => `継続回復：${p(R.regen)}`, staff: () => `有利属性：+${p(R.elWeak)}`,
     bow: () => `防御無視：${p(R.pierce)}`, gauntlet: () => `かばう：${p(R.cover)}`, spear: () => `1手目：+${p(R.first)}`, flute: () => `回復${p(R.heal)}・復活`, axe: () => `敵の防↓：${p(R.defDown)}`, fan: () => `全員の防↑：${p(R.defUp)}`,
@@ -43,8 +43,8 @@ const BeatQuestArmTechRows = ({ st, w }) => {
 
 // 持ち物の一覧の武器の札。持っている仲間の顔(holder)・新着の点・何をする武器かの印(右下)。sp … その印を決めるモンスター
 const BeatQuestArmTile = ({ w, sp, holder = null, isNew = false, onClick, ...rest }) => (
-  <button type="button" {...rest} className={`mhqg-tile wpn r${w.rarity} bag`} aria-label={`${beatQuestArmItemName(w)}「${beatQuestArmName(w, sp)}」`} onClick={onClick}>
-    <BeatQuestWeaponArt w={w} />
+  <button type="button" {...rest} className={`mhqg-tile wpn r${w.rarity} bag${beatQuestArmCustom(w) ? ' cus' : ''}`} aria-label={`${beatQuestArmItemName(w)}「${beatQuestArmName(w, sp)}」`} onClick={onClick}>
+    <ViewCss>{BQAD_MARK_CSS}</ViewCss><BeatQuestWeaponArt w={w} /><BeatQuestArmMarks w={w} />
     {w.plus ? <i className="pl num">+{w.plus}</i> : null}
     {beatQuestArmStar(w) > 1 ? <i className="st num">★{beatQuestArmStar(w)}</i> : null}
     {w.lock ? BQG_LOCK : null}
