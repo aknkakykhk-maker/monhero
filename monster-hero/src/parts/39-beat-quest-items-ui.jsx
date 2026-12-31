@@ -37,6 +37,16 @@ const BeatQuestItemsGot = ({ ids }) => {
   </div> : null;
 };
 
+// 戦いの合間の「道具」。窓は押した時だけ開く(使わない人は「次の戦いへ」を1回押すだけ)
+const beatQuestGotLine = (run) => {
+  const names = [run.dropTaken && beatQuestDropName(run.dropTaken), ...(BEAT_QUEST_ITEMS_ON ? run.itemGot || [] : []).map((id) => BEAT_QUEST_ITEM_BY_ID[id]?.name)].filter(Boolean);
+  return names.length ? <>{names.join('・')}を入手<br /></> : null;
+};
+const beatQuestItemRestShown = (b) => beatQuestItemRest(b) && !!((b.run.itemBag || []).length || b.run.itemNext?.length);
+const BeatQuestItemRestButton = ({ b }) => (beatQuestItemRestShown(b)
+  ? <PlateButton thin data-bq-item-rest onClick={() => { void beatQuestItemsAsk('rest'); }}>道具 残り{(b.run.itemBag || []).length}</PlateButton> : null);
+const BeatQuestItemRestRow = ({ b, children }) => (beatQuestItemRestShown(b) ? <PlateRow><BeatQuestItemRestButton b={b} />{children}</PlateRow> : children);
+
 const BeatQuestItemsSheet = ({ mode, close }) => {
   const [st, setSt] = React.useState(BEAT_QUEST_STORE.get);
   // 親の画面で読み込み済み。使ったときに保存が済んだ数・ライフだけを反映。
@@ -74,9 +84,9 @@ const BeatQuestItemsSheet = ({ mode, close }) => {
   const go = () => { if (!lock.current) close(''); };
   const left = (id) => (rest ? carried.filter((x) => x === id).length : held[id] || 0);
   return (
-    <ModalSheet title={rest ? '道具を使う' : '隊の道具'} onClose={bag ? go : null}
+    <ModalSheet title={rest ? '道具を使う' : '隊の道具'} onClose={go}
       dataProps={{ 'data-bq-adventure-sheet': 'items', 'data-beat-quest-items': mode }}
-      footer={<PlateButton data-bq-items-go="" thin={bag} disabled={busy} onClick={go}>{bag ? '閉じる' : '次の戦いへ ▶'}</PlateButton>}>
+      footer={<PlateButton data-bq-items-go="" thin disabled={busy} onClick={go}>閉じる</PlateButton>}>
       <ViewCss>{BEAT_QUEST_ADVENTURE_SHEET_CSS + BEAT_QUEST_ITEMS_CSS}</ViewCss>
       {bag ? <div className="bqi-status">
         <div className="bqi-slots" role="group" aria-label="隊の枠">

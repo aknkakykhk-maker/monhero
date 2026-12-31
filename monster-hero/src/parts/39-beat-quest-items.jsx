@@ -1,5 +1,5 @@
 // ビートクエストの道具。入手は冒険の戦利品だけ。隊で共通の枠(お守り1つ・道具3つ)に入れて持っていく(社長 r1226-647)。
-const BEAT_QUEST_ITEMS_ON = false;
+const BEAT_QUEST_ITEMS_ON = true;
 const BEAT_QUEST_ITEMS_KEY = 'mh_beat_quest_items_v1';
 // 続きの記録の形を変えず、同じ話・同じ回・同じ戦いの分だけ重ねる。
 const BEAT_QUEST_ITEM_RUN_KEY = 'mh_beat_quest_open_item_run_v1';

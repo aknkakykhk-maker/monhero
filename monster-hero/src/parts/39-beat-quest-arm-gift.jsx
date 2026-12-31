@@ -80,12 +80,6 @@ const beatQuestGiftWear = (no) => {
 let beatQuestRunGoBusy = false;
 const beatQuestRunGo = async () => {
   if (beatQuestRunGoBusy) return; // お話や、武器を装備する窓が済むまで、次の戦いへ進めない
-  const b = BEAT_QUEST_STORE.get().battle;
-  if (typeof BEAT_QUEST_ITEMS_ON !== 'undefined' && BEAT_QUEST_ITEMS_ON && beatQuestItemRest(b)) {
-    beatQuestRunGoBusy = true;
-    try { await beatQuestItemsAsk('rest'); } finally { beatQuestRunGoBusy = false; }
-    if (BEAT_QUEST_STORE.get().battle?.run?.seed !== b.run.seed) return;
-  }
   const x = beatQuestRunScene(BEAT_QUEST_STORE.get()); if (!x) { void beatQuestRunAdvance(); return; }
   // お話の写し(切り替えの演出が閉じるまで持つ)は、武器を装備する窓が出る時は、窓が閉じてから。先に置くと、写しが窓の後ろに残る
   beatQuestRunGoBusy = true;

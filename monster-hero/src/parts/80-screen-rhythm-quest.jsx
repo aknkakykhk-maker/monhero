@@ -2411,7 +2411,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
             {chList.map((c) => <button key={c.chapter} type="button" data-beat-quest-map-ch={c.chapter} aria-label={"第" + c.chapter + "章"} aria-pressed={c.chapter === ch.chapter} onClick={() => { setChPick(c.chapter); setSel(null); }}><span className="chapter-word">第</span>{c.chapter}<span className="chapter-word">章</span></button>)}
           </span>
         ) : null}
-        {typeof BEAT_QUEST_ITEMS_ON !== 'undefined' && BEAT_QUEST_ITEMS_ON ? <PlateButton thin data-beat-quest-items-open="" style={{ width: 'auto', paddingInline: 8 }} onClick={() => { void beatQuestItemsAsk('bag'); }}>隊の道具</PlateButton> : null}
+        {typeof BEAT_QUEST_ITEMS_ON !== 'undefined' && BEAT_QUEST_ITEMS_ON ? <PlateButton thin data-beat-quest-items-open="" style={{ width: 'auto', paddingInline: 8, marginInline: 'auto 8px' }} onClick={() => { void beatQuestItemsAsk('bag'); }}>隊の道具</PlateButton> : null}
         {starter && p?.cleared.includes(1) && typeof BeatQuestTechSheet === 'function' ? (
           <PlateButton thin className="mhbq-map-tech" data-beat-quest-map-techs-open onClick={() => setAdventureTechOpen(true)}>技セット</PlateButton>
         ) : null}

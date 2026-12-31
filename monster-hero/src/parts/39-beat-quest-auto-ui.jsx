@@ -208,7 +208,7 @@ const BeatQuestLapPanel = ({ b, st, view, knobs, busy, bad, onStop, onPlayBoss, 
   if (view === 'boss') return (<div className="bqv-panel" data-beat-quest-lap-panel="boss">{head('ボスが出た')}<BeatQuestLapBar farm={st.farm} b={b} /><p className="bqq-h">ボスの武器はレア以上</p><div className="bqq-two"><PlateButton data-beat-quest-boss-play onClick={onPlayBoss}>演奏する</PlateButton><PlateButton thin data-beat-quest-boss-auto onClick={onAutoBoss}>オートで挑む</PlateButton></div></div>);
   return (<div className="bqv-panel" data-beat-quest-lap-panel="win">{head('手下に勝利')}<BeatQuestLapBar farm={st.farm} b={b} />
     <BeatQuestLapExpRow names={field} exp={run.gained} shared={run.farmExp || 0} />{run.farmBad ? <p className="warn" role="alert">周回の記録を読み込めず、経験値だけ入りました</p> : null}<BeatQuestLapGot run={run} />{warn}
-    <div className="bqq-two"><PlateButton thin data-beat-quest-lap-map onClick={onMap}>キャンセル</PlateButton><PlateButton data-beat-quest-lap-next disabled={busy} onClick={onNext}>{run.step + 1 >= run.foes.length - 1 ? 'ボスへ ▶' : '次の戦いへ ▶'}</PlateButton></div></div>);
+    <BeatQuestItemRestButton b={b} /><div className="bqq-two"><PlateButton thin data-beat-quest-lap-map onClick={onMap}>キャンセル</PlateButton><PlateButton data-beat-quest-lap-next disabled={busy} onClick={onNext}>{run.step + 1 >= run.foes.length - 1 ? 'ボスへ ▶' : '次の戦いへ ▶'}</PlateButton></div></div>);
 };
 // 戦いの画面が使う。周回の戦いの間、ずっとオートを進める。ready … 場面が終わって、選べる時
 const useBeatQuestLap = ({ b, st, ready, onMap }) => {
@@ -225,10 +225,7 @@ const useBeatQuestLap = ({ b, st, ready, onMap }) => {
   return { lap, view, bad, busy: busy.current, loop: lap ? BEAT_QUEST_AUTO.loop : null,
     toggle: () => { if (BEAT_QUEST_AUTO.loop) beatQuestAutoStop(); else { BEAT_QUEST_AUTO.loop = true; if (b.foe.kind === 'boss') BEAT_QUEST_AUTO.boss = run.seed; } setBad(false); again(); },
     stop: () => { beatQuestAutoStop(); again(); }, playBoss: () => { beatQuestAutoStop(); again(); }, autoBoss: () => { BEAT_QUEST_AUTO.boss = run.seed; again(); },
-    one: (techId) => act(() => beatQuestAutoDo(techId, b)), next: () => act(async () => {
-      if (typeof BEAT_QUEST_ITEMS_ON !== 'undefined' && BEAT_QUEST_ITEMS_ON && !BEAT_QUEST_AUTO.loop && beatQuestItemRest(b)) await beatQuestItemsAsk('rest');
-      return beatQuestLapGo();
-    }), map: () => { beatQuestAutoStop(); onMap(); } };
+    one: (techId) => act(() => beatQuestAutoDo(techId, b)), next: () => act(beatQuestLapGo), map: () => { beatQuestAutoStop(); onMap(); } };
 };
 
 // 話の場所の絵

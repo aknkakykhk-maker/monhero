@@ -4,8 +4,8 @@
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), assert = require('node:assert/strict');
 const read = (file) => fs.readFileSync(path.resolve(__dirname, '../../monster-hero', file), 'utf8');
 const part = (name) => read('src/parts/39-beat-quest-' + name + '.jsx');
-const items = part('items'), flag = 'const BEAT_QUEST_ITEMS_ON = false;';
-assert.ok(items.includes(flag), '公開の印は切');
+const items = part('items'), flag = 'const BEAT_QUEST_ITEMS_ON = true;';
+assert.ok(items.includes(flag), '公開の印は入(12/31)');
 const screen = read('src/parts/80-screen-rhythm-quest.jsx');
 for (const name of ['BeatQuestItemsHost', 'BeatQuestItemsGot', 'data-beat-quest-items-open']) {
   assert.ok(screen.split('\n').some((line) => line.includes(name) && line.includes('&& BEAT_QUEST_ITEMS_ON ')), name + ' は印が入った時だけ');
@@ -13,7 +13,7 @@ for (const name of ['BeatQuestItemsHost', 'BeatQuestItemsGot', 'data-beat-quest-
 const src = [read('data/assistant-masmon-techs.js'), ...['turn', 'arm', 'ex', 'talent', 'auto', 'song-chart', 'foe-set'].map(part),
   part('resume').split('// 「続きから / 最初から」を聞く窓')[0],
   part('item-paint'), part('items-ui').split('const BeatQuestItemsHost')[0]].join('\n');
-const run = (enabled, test) => vm.runInNewContext([src, enabled ? items.replace(flag, 'const BEAT_QUEST_ITEMS_ON = true;') : items, `
+const run = (enabled, test) => vm.runInNewContext([src, enabled ? items : items.replace(flag, 'const BEAT_QUEST_ITEMS_ON = false;'), `
   const party = { members: [{ sp: 'Mocchi' }, { sp: 'Tiger' }] };
   const boss = { id: 'b', name: '検査', sp: 'Pixie', kind: 'boss', lv: 1, speed: 1, songId: 'a' };
   const start = () => {
