@@ -472,6 +472,7 @@ const BEAT_QUEST_STORE = (() => {
         if (typeof beatQuestSlotPending === 'function' && Object.keys(patch).some((f) =>
           GC_FIELDS.includes(f) || BEAT_QUEST_SLOT_SHARED.has(BEAT_QUEST_SAVE_KEYS[f])) && await beatQuestSlotPending()) return false;
         if (!tavern && state.trainBroken) patch = { trainDaily: state.trainDaily, ...patch, trainBroken: false };
+        const itemSkip = patch && patch.itemSkip; if (itemSkip) { patch = { ...patch }; delete patch.itemSkip; }
         if (tavern && Object.keys(patch).some(f => !BEAT_QUEST_TAVERN_TX_FIELDS.includes(f))) return false;
         if ('storyEquipRaw' in patch && (!readStoryEquip || !beatQuestStoryEquipRead(before.storyEquipRaw, bag).ok || !beatQuestStoryEquipShapeOk(patch.storyEquipRaw))) return false;
         // 武器の3つは、読めた時だけ書く(wok)。袋を書く前に見る(先に袋を書いてから断ると、袋だけ変わる)
@@ -523,7 +524,12 @@ const BEAT_QUEST_STORE = (() => {
         else if (resume) {
           let ok = await BEAT_QUEST_RESUME.join(async () => await beatQuestSaveKeys([...writes, resume], io, bagMove));
           // 進みの保存は、続きの記録だけが書けない時にも止めない。戦利品を決める時は、両方書けた時だけ進む
-          if (!ok && !('itemRun' in patch) && !beatQuestResumeWait(state.battle?.run || {}) && !(await beatQuestTxLeft(io))) ok = await beatQuestSaveKeys(writes, io, bagMove);
+          //   道具は、続きの記録と一緒に書けた時だけ増える。書けない端末では、道具なしで勝ちだけを受け取る(二重に増やさない)
+          if (!ok && (itemSkip || !('itemRun' in patch)) && !beatQuestResumeWait(state.battle?.run || {}) && !(await beatQuestTxLeft(io))) {
+            if (itemSkip) for (const k of [BEAT_QUEST_ITEMS_KEY, BEAT_QUEST_ITEM_RUN_KEY]) { const i = writes.findIndex((w) => w[0] === k); if (i >= 0) writes.splice(i, 1); }
+            ok = await beatQuestSaveKeys(writes, io, bagMove);
+            if (ok && itemSkip) { patch = { ...patch, battle: itemSkip }; delete patch.items; delete patch.itemRun; }
+          }
           if (!ok) { emit(); return false; }
         }
         else if (tavern) {

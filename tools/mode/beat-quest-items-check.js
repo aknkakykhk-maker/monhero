@@ -114,8 +114,13 @@ run(true, `
   for (const [id, i, can] of [['torokachin_ex', 0, false], ['torokachin_ex', 1, false], ['niku_big', 0, false], ['prune', 0, true]]) assert.equal(beatQuestItemCanUse(ate.battle, id, i), can, id);
   const alive = copy(ate.battle); alive.members[1].hp = 20; assert.equal(beatQuestItemCanUse(alive, 'torokachin_ex', 1), true);
   // 敵は、隊の枠の分だけ強い
-  const strong = start(), was = copy(strong.foe); strong.foe.lv = 5; beatQuestItemBegin(strong, '');
+  const strong = start(), was = copy(strong.foe); strong.foe.lv = 5; beatQuestItemBegin(strong, '', false, []);
   assert.equal(strong.foe.hpMax, Math.round(was.hpMax * BEAT_QUEST_ITEM_FOE_UP.at(-1)[1])); assert.equal(strong.foe.hp, strong.foe.hpMax);
+  // 道具が始まる前に出発した冒険は、敵も前の強さのまま。読み直しても同じ
+  const oldTrip = start(); oldTrip.foe.lv = 5; const oldFoe = copy(oldTrip.foe); beatQuestItemBegin(oldTrip, ''); assert.deepEqual(copy(oldTrip.foe), oldFoe); assert.equal(oldTrip.run.itemBag, undefined);
+  const oldWon = beatQuestItemReward({ items: held }, { battle: win(oldTrip) }); assert.equal(beatQuestItemRestore(copy({ items: held, itemRun: oldWon.itemRun }), win(start())).run.itemBag, undefined);
+  // 続きの記録だけが書けない端末の、道具なしで受け取る形
+  assert.deepEqual(oldWon.itemSkip.run.itemGot, []); assert.equal(oldWon.itemSkip.over, 'win'); assert.equal(oldWon.itemSkip.members[0].hp, 40);
   let s = beatQuestItemSpend(spent, spent.battle,'oily',0);
   assert.equal(s.battle.members[0].hp, 70);
   for (const id of ['prune', 'torokachin_ex']) s = beatQuestItemSpend(s, s.battle, id, 0);

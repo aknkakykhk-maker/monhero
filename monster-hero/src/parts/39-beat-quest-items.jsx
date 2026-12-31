@@ -85,7 +85,7 @@ const beatQuestItemRestHealMul = (run) => 1 + (BEAT_QUEST_ITEM_BY_ID[run.itemCha
 
 // 隊の並び順が変わっても、効き目とライフは使った隊員に戻す。強さの数字は保存せず、表から引き直す。
 const beatQuestItemRecord = ({ run, members }) => ({
-  no: run.story, seed: run.seed, step: run.step, rev: run.itemRev || 0, charm: run.itemCharm || '', bag: run.itemBag || [],
+  no: run.story, seed: run.seed, step: run.step, rev: run.itemRev || 0, charm: run.itemCharm || '', bag: run.itemBag || null,
   next: run.itemNext || [], got: run.itemGot || [], all: run.itemAll || [],
   team: members.map((m) => ({ key: beatQuestMemberKey(m), life: m.hp / m.hpMax })),
 });
@@ -96,7 +96,7 @@ const beatQuestItemRestore = (s, b) => {
   if (!BEAT_QUEST_ITEMS_ON || !beatQuestItemSame(r, b.run)) return b;
   const itemCharm = s.items?.[r.charm] && BEAT_QUEST_ITEM_BY_ID[r.charm]?.kind === 'charm' ? r.charm : '';
   const known = (ids, max) => Array.isArray(ids) ? ids.filter((id) => typeof id === 'string' && BEAT_QUEST_ITEM_BY_ID[id]?.kind).slice(0, max) : [];
-  const itemBag = known(r.bag, BEAT_QUEST_ITEM_BAG).filter((id) => BEAT_QUEST_ITEM_BY_ID[id].kind === 'rest');
+  const itemBag = Array.isArray(r.bag) && known(r.bag, BEAT_QUEST_ITEM_BAG).filter((id) => BEAT_QUEST_ITEM_BY_ID[id].kind === 'rest');
   const itemNext = [], itemGot = known(r.got, 2), itemAll = known(r.all || r.got, 6);
   const members = b.members.map((m) => {
     const a = Array.isArray(r.team) && r.team.find((v) => v?.key === beatQuestMemberKey(m));
@@ -107,7 +107,7 @@ const beatQuestItemRestore = (s, b) => {
     if (x?.kind !== 'rest' || !beatQuestItemQueued(x) || (x.one ? !members.some((m) => beatQuestMemberKey(m) === v.key) : v.key !== '')) continue;
     if (!itemNext.some((a) => a.id === x.id && a.key === v.key)) itemNext.push({ id: x.id, key: v.key });
   }
-  return { ...b, members, run: { ...b.run, itemNext, itemGot, itemCharm, itemBag, itemAll, itemStep: r.step, itemRev: beatQuestItemRev(r) } };
+  return { ...b, members, run: { ...b.run, itemNext, itemGot, itemCharm, ...(itemBag ? { itemBag } : {}), itemAll, itemStep: r.step, itemRev: beatQuestItemRev(r) } };
 };
 const beatQuestItemSpend = (s, b, id, index) => {
   if (s.battle !== b || !s.items?.[id] || !beatQuestItemCanUse(b, id, index)) return null;
@@ -147,8 +147,9 @@ const beatQuestItemBegin = (b, charm, phase = false, bag = b.run?.itemBag) => {
   if (!BEAT_QUEST_ITEMS_ON || !b.run?.story || b.run.cond || b.run.train) return b;
   const itemCharm = BEAT_QUEST_ITEM_BY_ID[charm]?.kind === 'charm' ? charm : '';
   const active = (phase ? b.run.itemActive : b.run.itemNext) || [];
-  b.run = { ...b.run, itemCharm, itemBag: (bag || []).filter((id) => BEAT_QUEST_ITEM_BY_ID[id]?.kind === 'rest'), itemActive: active, itemNext: [], itemGot: [] };
-  beatQuestItemFoeUp(b);
+  // 道具が始まる前に出発した冒険(持ち物の記録が無い)は、敵も前の強さのまま終わりまで
+  b.run = { ...b.run, itemCharm, ...(bag ? { itemBag: bag.filter((id) => BEAT_QUEST_ITEM_BY_ID[id]?.kind === 'rest') } : {}), itemActive: active, itemNext: [], itemGot: [] };
+  if (bag) beatQuestItemFoeUp(b);
   const effects = b.members.map((m) => {
     const fx = { ...BEAT_QUEST_ITEM_BY_ID[itemCharm]?.effect };
     for (const { id, key } of active) if (!key || key === beatQuestMemberKey(m)) {
@@ -180,7 +181,9 @@ const beatQuestItemReward = (s, patch) => {
   const after = BEAT_QUEST_ITEM_BY_ID[r.itemCharm]?.effect.after;
   const members = after ? b.members.map((m) => beatQuestItemHeal(m, after)) : b.members;
   const battle = { ...b, members, run: { ...r, itemActive: [], itemStep: r.step, itemGot, itemAll: [...(r.itemAll || []), ...itemGot] } };
-  return { ...patch, items, battle, ...(beatQuestResumeDue(b) ? { itemRun: beatQuestItemRecord(battle) } : {}) };
+  // itemSkip … 続きの記録だけが書けない端末で、道具なしで勝ちを受け取って先へ進むための形(保存はしない)
+  const itemSkip = { ...b, run: { ...r, itemActive: [], itemStep: r.step, itemGot: [] } };
+  return { ...patch, items, battle, ...(beatQuestResumeDue(b) ? { itemRun: beatQuestItemRecord(battle), itemSkip } : {}) };
 };
 // 出発する時に、隊の枠の中身を持っていく
 const beatQuestItemDepart = (s, battle) => { const x = beatQuestItemSetOf(s); return beatQuestItemBegin(battle, x.charm, false, x.bag); };

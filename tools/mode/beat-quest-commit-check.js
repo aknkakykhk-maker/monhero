@@ -195,6 +195,19 @@ const guard = async () => {
     { const d = { ...full(), [PK]: '{"x":1}' }; delete d[ST]; const z = await start(d); if (z.S().entryRead !== 'ready' || !z.S().reset || d[`mh_corrupt_${PK}_v1`] !== '{"x":1}') ng.push('相棒がまだの時'); }
     { const z = await start({ ...full(), [SK]: '{', [ST]: '{', [PK]: '{' }); if (z.S().reset.names.length !== 3) ng.push('3つとも'); } ok('はじめからの知らせ', ng); }
 };
+(async () => { // 道具: 容量不足などで新しい続きの記録だけが断られた時も、勝ちは受け取って先へ進める。道具は増やさない(ミハリ 12/31)。戻す書きこみは通る
+  const PK = 'mh_beat_quest_open_party_v2', RK = 'mh_beat_quest_open_resume_v1', IK = 'mh_beat_quest_items_v1', data = () => base(0, 500, { [IK]: { banana: 2 } }), ng = [], start = async (disk, fail) => { const z = boot(disk, fail); await z.BEAT_QUEST_STORE.load(); return z; }, read = (d, k) => JSON.parse(d[k] || 'null');
+  const win = (z, step) => z.BEAT_QUEST_STORE.update((s) => { try { return vm.runInContext('beatQuestItemReward', z.ctx)(s, { party: { ...s.party, members: s.party.members.map((x, i) => (i ? x : { ...x, exp: x.exp + 7 })) }, battle: { over: 'win', tier: 2, foe: { kind: 'minion', sp: 'Ham' }, members: s.party.members.map((m) => ({ ...m, hp: 10, hpMax: 20 })), run: { story: 3, ch: 1, firstClear: true, seed: 77, step, settled: step, exp: 40, drop: [], dropTaken: '', foes: [{ sp: 'Ham' }, { sp: 'Plant' }, { sp: 'Golem' }], itemBag: [] } } }); } catch (e) { ng.push(String(e)); return null; } });
+  for (const [name, bad, more] of [['ふつう', false, 1], ['新しい続きだけ断られる', true, 0]]) {
+    let no = false; const disk = data(), z = await start(disk, (k) => { if (!no || k !== RK) return false; no = false; return true; }), count = (v) => Object.values(v || {}).reduce((a, n) => a + n, 0);
+    if (!(await win(z, 0)) || count(read(disk, IK)) !== 3) ng.push(`${name}: 1勝目`);
+    const exp = z.S().party.members[0].exp; no = bad;
+    if (!(await win(z, 1)) || z.S().battle?.over !== 'win' || z.S().battle.run.step !== 1 || z.S().party.members[0].exp !== exp + 7 || read(disk, PK).members[0].exp !== exp + 7) ng.push(`${name}: 勝ちを受け取れない`);
+    if (count(z.S().items) !== 3 + more || count(read(disk, IK)) !== 3 + more || z.S().battle?.run.itemGot.length !== more) ng.push(`${name}: 道具の数 画面${count(z.S().items)} 端末${count(read(disk, IK))}`);
+    if ('itemSkip' in z.S()) ng.push(`${name}: 印が残る`);
+  }
+  ok('道具: 新しい続きの記録だけが断られても、道具なしで勝ちを受け取れる', ng);
+})().catch((e) => ok('道具: 続きの記録だけが書けない端末', [String(e.stack || e).slice(0, 300)]));
 const HOW = { 落ちる: 0, '1回だけ書けない': 0, ずっと書けない: 0 }, only = process.argv[2];
 (async () => {
   if (!only || only === 'データ選び') await require('./lib/beat-quest-slots')({ boot, base, part, cut });
