@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // モンサク: 休む・遊ぶ・通院の結果の出し方(本物の画面)。先に node tools/build.js
 //   2027-01-01 ミハリ75: ①待っている間に数の部品を透明で置いて、回復の音が2度鳴った ②途中で「次へ」を押すと、結果を見ないまま次の月へ進んだ
-//   見る物: 途中の間は結果の文と数を出さない・音は動いた数の分だけ1回ずつで、結果の場面になってから・途中の「次へ」は結果の場面を見せ、もう1度で進む
+//   見る物: 途中の間は結果の文と数を出さない・音は動いた数の分だけ1回ずつで、結果の場面になってから・途中の「次へ」は結果の場面を見せ、もう1度で進む・素早い2度押しでも結果を見せる
 //   使い方: node tools/success/monsuc-care-flow-check.js
 'use strict';
 const { open } = require('./monsuc-perf-run'); let fail = 0, pass = 0; const ok = (c, m) => { if (c) pass += 1; else { fail += 1; console.log(`NG: ${m}`); } };
@@ -27,6 +27,13 @@ const look = (p) => p.evaluate(() => { const c = document.querySelector('[data-m
     await start(kind, over); const a = await look(p); ok(a.wait, `${kind}: 途中の場面から始まらない`); await press(p, '^次へ'); await p.waitForTimeout(250); const b = await look(p);
     ok(b.step === 'after' && !b.wait && b.stamp && b.gfx, `${kind}: 途中の「次へ」で、結果の場面が出ない ${JSON.stringify(b)}`); await p.waitForTimeout(700); await press(p, '^次へ'); ok(await until(async () => !(await look(p)).step, 6000), `${kind}: 結果を見た後の「次へ」で進まない`);
     await start(kind, over); await press(p, '^スキップ'); ok(await until(async () => !(await look(p)).step, 6000), `${kind}: 「スキップ」で進まない`);
+  }
+  // 素早い2度押し: 結果の場面に替わった直後の押しは受けない。少し待てば進む
+  for (const gap of [0, 60, 200]) {
+    await start('clinic', { cured: ['sabori'] }); ok((await look(p)).wait, '2度押し: 途中の場面から始まらない');
+    await p.evaluate(async (gap) => { const go = () => [...document.querySelectorAll('button')].find((x) => /^次へ/.test((x.innerText || '').trim()) && x.getBoundingClientRect().width).click(); go(); if (gap) await new Promise((r) => setTimeout(r, gap)); go(); }, gap);
+    await p.waitForTimeout(350); const b = await look(p); ok(b.step === 'after' && b.stamp && b.gfx, `2度押し(間 ${gap}ms): 結果が見えないまま進む ${JSON.stringify(b)}`);
+    await p.waitForTimeout(400); await press(p, '^次へ'); ok(await until(async () => !(await look(p)).step, 6000), `2度押し(間 ${gap}ms): 結果を見た後の「次へ」で進まない`);
   }
   ok(!t.errors.length, `画面のエラー ${t.errors.join(' / ')}`); await t.close(); console.log(fail ? `\n${fail}件のNGがあります` : `OK monsuc-care-flow-check: 休む・通院・遊ぶの結果は題字と同時・音は1回ずつ・途中の「次へ」は結果を見せる(確かめ ${pass}件)`); process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

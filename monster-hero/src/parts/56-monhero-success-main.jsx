@@ -1052,6 +1052,7 @@ function MsxPlay({ owned, run, setRun, onPause, onQuit, callNameOf, bondLvOf, de
   // トレーニングしている場面(56-monsuc-actfx.jsx)をまだ見せていないターン。押した直後だけ立てる(読み直したときは出さない・保存しない)
   const [careAt, setCareAt] = useState(''); // 休む・遊ぶ・通院で、結果の場面まで見せた行動(56-monsuc-care.jsx)
   const [careJump, setCareJump] = useState(''); // 途中の場面で「次へ」を押した行動。まず結果の場面へ飛ばす
+  const careT = useRef(0); // 結果の場面に替わった時刻。替わった直後の「次へ」は受けない(素早い2度押しで、結果が見えないまま進まないように)
   const [actAt, setActAt] = useState(null);
   // 押す前の育成(演出のあいだ、上の帯に結果を先に見せない。Fable の点検 ①-11。保存しない)
   const [actFrom, setActFrom] = useState(null);
@@ -1240,7 +1241,7 @@ function MsxPlay({ owned, run, setRun, onPause, onQuit, callNameOf, bondLvOf, de
     body = (<>
       {bandS ? <MsxBand s={bandS} v={SUC.peek(bandS)} ev={SUC.evaluate(bandS)} {...(isTrain ? {} : { hpFrom: o.hpFrom, stFrom: o.stFrom, gainTag: typeof MsxGaugeFx !== 'function' })}/> : careS ? <MsxBand s={careS} v={v} ev={ev}/> : <MsxBand s={s} v={v} ev={ev} {...(isTrain ? {} : { hpFrom: o.hpFrom, stFrom: o.stFrom, gainTag: typeof MsxGaugeFx !== 'function' })}/>}
       <div className={`v-scene${isTrain && !acting ? ' msx-trres' : ''}`} style={{ flex: '1 1 0' }}>
-        {careOn ? <MsxCareScene key={`care-${s.turn}-${o.kind}`} run={run} o={o} jump={careJump === careKey} onShown={() => setCareAt(careKey)}/> : <><img className="bg" src={isTrain ? msxResBg(o.result, s.turn) : msxHomeBg('day', s.turn)} alt=""/><div className="sh"/></>}
+        {careOn ? <MsxCareScene key={`care-${s.turn}-${o.kind}`} run={run} o={o} jump={careJump === careKey} onShown={() => { careT.current = performance.now(); setCareAt(careKey); }}/> : <><img className="bg" src={isTrain ? msxResBg(o.result, s.turn) : msxHomeBg('day', s.turn)} alt=""/><div className="sh"/></>}
         {axCutOn ? <MsxAxCutin key={`ax-${s.turn}`} run={run} o={o} ctx={ctx} onDone={() => { setAxCut(null); if (actAt !== s.turn) setActFrom(null); }}/> : null}
         {a2CutOn ? <MsxA2Cutin key={`a2-${s.turn}`} s={s} o={o} ctx={ctx} onDone={() => { setAxCut(null); if (actAt !== s.turn) setActFrom(null); }}/> : null}
         {!acting && isTrain && typeof MsxA2ResTag === 'function' ? <MsxA2ResTag s={s} o={o}/> : null}
@@ -1275,7 +1276,7 @@ function MsxPlay({ owned, run, setRun, onPause, onQuit, callNameOf, bondLvOf, de
     </>);
     // 編成のモンスターとの出来事があれば、結果のあとに場面を1枚挟む(56-monsuc-tevent.jsx。とばすと飛ぶ)
     const tev = isTrain && o.event && typeof MsxTrainEvent === 'function';
-    foot = <div className="v-ft"><button type="button" onClick={() => (isTrain ? afterAct({ ...run, phase: 'main' }) : afterAct(run))}>{msxSkipT('スキップ ⏭')}</button><button type="button" className="go" onClick={() => (careWait ? setCareJump(careKey) : tev ? setRun({ ...run, phase: 'tevent' }) : isTrain ? toReact(run) : afterAct(run))}>次へ ▶</button></div>;
+    foot = <div className="v-ft"><button type="button" onClick={() => (isTrain ? afterAct({ ...run, phase: 'main' }) : afterAct(run))}>{msxSkipT('スキップ ⏭')}</button><button type="button" className="go" onClick={() => (careWait ? setCareJump(careKey) : careOn && performance.now() - careT.current < 400 ? undefined : tev ? setRun({ ...run, phase: 'tevent' }) : isTrain ? toReact(run) : afterAct(run))}>次へ ▶</button></div>;
     // 結果と「どう声をかける?」を1枚にまとめる(56-monsuc-flow.jsx・押すまで待つのは同じ)。編成の子との出来事がある月は、いままでどおり出来事のあとに出す
     const askSc = flowOn && msxFlowRoom() && isTrain && !tev && !acting && !s.reacted && typeof SUC.reactOf === 'function' ? SUC.reactOf(s) : null;
     if (askSc && MSX_REACT[askSc]) foot = <MsxFlowAsk key={`ask-${s.turn}`} rc={MSX_REACT[askSc]} nick={run.nick} s={s} onPick={(how) => {
