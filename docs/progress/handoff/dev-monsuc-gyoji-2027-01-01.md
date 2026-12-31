@@ -1,0 +1,72 @@
+# 引き継ぎメモ: モンサクの季節の行事(2027-01-01)
+
+担当の名前は「モンサク行事くん3」。受け持ちは季節の行事だけ。モンサクのほかの画面(重さ・試合の勝ち負け・技の伝授)は「モンサクくん2」なので触らない。
+最初に [`docs/progress/monsuc-remake-1231/README.md`](../monsuc-remake-1231/README.md) の「1つ目」「2つ目」を読む。写真と動画は同じ所の `xmas/`・`hw1/`・`hw2/`・`hw3/`。
+
+## いまの場所(2027-01-01 2時すぎ・担当「モンサク行事くん3」)
+
+枝は下から順に積んである。**送るのは下から1つずつ、窓口の合図(前の PR が main に入った知らせ)の後に1回で**(`node tools/ctx.js ci-turn push "題"`)。
+
+| 順 | 物 | 枝 | 社長 | 残り |
+| --- | --- | --- | --- | --- |
+| 1 | クリスマス1年目・ハロウィン1〜3年目 | `claude/monsuc-season-halloween`(PR #11350・行事くん2の担当) | OK | main に入るのを待つ |
+| 2 | プレゼントつかみどり(12月2年目) | `claude/monsuc-season-xmas2` | OK(r1226-744) | main を取り込み、検査 → PR。お知らせ・ヘルプは入れ済み |
+| 3 | 記念の品の棚 | `claude/monsuc-kinen-shelf` | OK(r1226-747「字を直して進める」・直し済み) | 2の後に PR |
+| 4 | そりすべりの丘(12月3年目) | `claude/monsuc-season-xmas3` | 動画を見せて返事待ち(窓口の指摘2点は直し済み) | 3の後に PR |
+| 5 | 花びらあつめ(花見1年目) | `claude/monsuc-season-hana` | まだ見せていない | 4の後に PR |
+
+次に作る順: 花見2年目 → 花見3年目 → 夏祭り1〜3 → 初もうで1〜3 → 七夕1〜3 → バレンタイン1〜3 → 最後の初もうで・最後の花見。お盆は作らない。
+
+### 次の1手: 花見2年目(`ev.season.apr2`・21ターン目)
+
+- 遊び(窓口 OK): **重箱に、ごちそうを指で運んでつめる**。形の合う所へ入れるパズル。3年目は、夜桜の提灯がともる順番を覚えて同じ順に押す
+- 絵は番号13・17・18の `season/places/hanami2-*`(夕方の屋台)・`props/hanami-*`。ごちそうの絵は足りないので `xm_props.py` に足して立体で描く。記念の品は `kinen-hanami2`・id は `hana2`・効き目は 4月にそろえて `guts`(芯の `MEMENTO`)
+- 芯: `SEA_V` を 8、`since: 8`、`free: true`。`size` は1年目が 0.7/0.95/1.5。`monsuc-season-show-check.js` が 0.5・0.7・1.1倍の幅を見るので、合わせて決める。`TURN` に `apr2: 21`、撮る道具の `EV` に `month: 4`
+- 手本は `56-monsuc-season-hn1.jsx`(共通の絵 `MSX_HN_ART`・音 `MSX_HN_SE`・漂う花びら `msxHnAmb` はそのまま使える)。曲は `playHanami`
+
+### 月の初めに起きる行事(1月・4月・8月)の決まり
+
+- 「遊ぶ」と関係なく起き、ターンを使わない。1年に5つの月のうち2つ(育成ごと)。伸びは窓口の決め(案1): おしい 0.5・成功 0.7・大成功 1.1倍。芯の表に `free: true`
+- 道具で開く時は、`seen` に同じターンのほかの出来事を全部入れる(入れないと、助手のお話が先に出る)。`SUC.restore` を通してから `ev` を足す(通さないと `rolled` が無くて止まる)
+
+## 決まった事
+
+- 伸びは、大成功がその年のトレーニング1回の約2倍・成功1.3倍・おしい1倍。芯の `size` は 1年目 1.1/1.4/2.2・2年目 1.85/2.35/3.65・3年目 2.8/3.65/5.7(能力2つを伸ばす形のとき)。`monsuc-season-show-check.js` が見張る
+- 手で遊ぶ所は行事ごとに違う物。済み: 走る灯りを止める(12月1年目)・線をなぞる・暗い所を照らして探す・左右に動かして受け止める・押している間だけ動かして放す(12月2年目)
+- 記念の品の効き目は月ごとに1種類。12月 = 大成功の確率、10月 = 修行で技を覚える確率。ストレスの割引は丸めで消えるので使わない。2月・7月は別の種類にして、重なりすぎを防ぐ(芯の `mod` にある `sab`・`fail` が候補)
+- 大成功と成功では、場所の絵を「灯りのついた絵」に差し替える。光で隠れた瞬間に1枚を替え、2枚を重ねない
+- 行事の服がある助手だけ着替える(ハロウィンはみゅあ・きき・ももすけ)。社長の絵は描き直さない
+
+## 直した事(2026-12-31・窓口のA〜C)
+
+- A おまかせ育成でもらった品が残らない → `useMsxMemoKeep` を MonheroSuccessScreen が呼び、どの画面からでも残す
+- B 窓2つで前の品が消える・読めない時に空で書く → `msxMemoKeep` が書く直前に読み直す。読めなければ書かない
+- C やり直し防止 → `useMsxSeaPlay`(共通の台)。遊びの部品は `P.keep(残す物)`・`P.saved`・`P.paused`、時間のある遊びは `over(saved)` を書く。**新しい行事の遊びにも必ず入れ、`monsuc-season-resume-check.js` に足す**
+- 「おばけの人形」の吊り輪が帽子から離れていた → 輪を帽子の先に付け、写す位置だけをずらした(大きさは同じ)
+
+## 作り方(1つの行事)
+
+1. 芯: `data/monhero-success-events.js` の `SHOW`・`MEMENTO` に足し、`SEA_V` と `since` を1つ上げる。2月は 7・19・31 ターン、7月は 12・24・36、12月は 17・29・41
+2. 台本: `docs/progress/player-raise/script/season-show.js` → `node tools/success/build-script.js`。ききは「ました・ません・ましょう」をそのまま使う(「まちた」は検査が止める)
+3. 場所と小物: `tools/success/season-props/` の `hw1_place.py`〜`hw3_place.py`・`hw_props.py`・`hw.py`。用意は `bash tools/programs/install.sh blender`、字体は npm の `@expo-google-fonts/mochiy-pop-one` を環境変数 `SEASON_FONT` で渡す。細かさは 22〜24 で足りる(1枚20〜40秒・場所は1枚1〜3分)。整えるのは `hw_pack.py`・`hw_props_pack.py`
+4. 音: `synth.py` の音色で `sound_hw.py` と同じ形に書く
+5. 画面: `56-monsuc-season-kit.jsx` の `MSX_SEASON_DEFS` に1つ足す。手本は `56-monsuc-season-hw1.jsx`〜`hw3.jsx`。名前は `parts.json`、題は `56-monsuc-dex.jsx`、品は `56-monsuc-memento.jsx`、曲は `13-bgm-and-rhythm-settings.jsx` と `data/success-sounds.js` にも足す
+6. 確かめる: `node tools/success/monsuc-season-shoot.js --event poct1`(`--dsf 2`・`SHOT_DIR=`・`--video`)。新しい行事は道具の `EV` の表と、遊びを通す所を足す。途中で閉じる確かめは `monsuc-season-resume-check.js` の `job` と `act` に足す
+
+## 試して駄目だった事
+
+- つかみ棒のように上から降りる物は、人物を少し下げるだけでは顔を避けられない(縦は、包みを台にのせて人物を手前の下へ置いた)。`monsuc-season-shoot.js` が、顔のある所との重なりを1コマごとに見る
+- `node tools/build.js | grep …` で流すと、組み立ての失敗に気づかない。**終わりの番号を必ず見る**(お知らせの表の閉じかっこを落とした時、古い組み立てのまま撮っていた)
+- お知らせの表は、枝を合わせるたびに同じ場所でぶつかる。両方を残し、`] },` が抜けていないか `node --check monster-hero/data/changelog.js` で見る
+- 細い板に `border-image` を使うと、細かい画面で継ぎ目の線が出る。`background: … / 100% 100%` にする
+- `xm_props.py` の `slab` は、横 ±1.5 の中の形しか描けない
+
+- `monsuc-season-shoot.js --live` は、行事ごとの部品(`MSX_SEASON_DEFS`)だけを今の中身に差し替える。共通の台・芯・台本を直した時は `node tools/build.js`(約75秒)をしてから撮る
+- Blender の平らな形を `offset` で縮めると、とがった所が裏返る。輪かくは距離の絵から取る(`inset`・`soft`・`glyph`)
+- くりぬいた後の色は、点でなく面の角ごとに持たせる(点だと切り口で白くにじむ)
+- 320幅は、記念の品の効き目の行が2行になると板からはみ出す。1行に収める
+
+## まだの事
+
+- 実機では見ていない。遊びの難しさ(`MSX_HW1_PLAY`・`MSX_HW2_PLAY`・`MSX_HW3_PLAY`)と音は、社長が触ってから直す見込み
+- 更新履歴とヘルプは、印 `monsucSeason` と同時に出る形で書いた。保存は、前の PR で足したキーに品の id が増えるだけだが、マージの前にミハリの確認が要る
