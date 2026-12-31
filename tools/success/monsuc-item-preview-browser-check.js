@@ -91,13 +91,13 @@ async function checkQuest(page, shot) {
   await page.evaluate(arg => showTest(arg), { aid: 'mua', stats: { pow: 600, life: 996, wise: 997, tough: 999 }, team, item });
   await page.locator('.v-act button.v-p').filter({ hasText: '修行' }).click();
   await page.locator('[data-msx-r3-course=ice]').click();
-  await page.locator('[data-msx-learn="sk-0406"]').click();
+  await page.locator('.q-cell[data-msx-r3-tech="sk-0406"]').click();
   await page.locator('.q-pv-h').click();
   const rate = () => page.locator('[data-msx-r3-qrate]').innerText();
   const before = await rate();
   await useItem(page, 'quest', item);
   assert.equal(await page.locator('[data-msx-r3-course=ice]').getAttribute('aria-pressed'), 'true');
-  assert.equal(await page.locator('[data-msx-learn="sk-0406"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('.q-cell[data-msx-r3-tech="sk-0406"]').getAttribute('aria-pressed'), 'true');
   assert.equal(await page.locator('.q-pv-h').getAttribute('aria-expanded'), 'true');
   const after = await rate();
   assert(parseInt(after, 10) > parseInt(before, 10));
@@ -112,7 +112,7 @@ async function checkQuest(page, shot) {
 }
 
 async function main() {
-  const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
+  const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || ['/opt/pw-browsers/chromium', '/usr/bin/chromium'].find((f) => require('fs').existsSync(f)) });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
     const errors = [];

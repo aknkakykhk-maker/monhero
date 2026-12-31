@@ -115,6 +115,8 @@ const makeRun = async (kind) => {
     ['R1', 'mid', ['react:great']], ['R1b', 'mid', ['react:great', 'how:praise']], ['R2', 'mid', ['react:fail']], ['R2b', 'mid', ['react:fail', 'how:scold']],
     // トレーニングの途中で持ち物を使う → 同じトレーニングへ戻って見込みが変わる(TB1 前・TB2 持ち物・TB3 使った後)/ 声援・一撃(TB4 選ぶ所・TB5 押した後・TB6 やった後)
     ['TB1', 'bagall', ['cont', 'train']], ['TB2', 'bagall', ['cont', 'train', 'bag', 'btn:セメール']], ['TB3', 'bagall', ['cont', 'train', 'bag', 'btn:セメール', 'btn:を使う$', 'w2500', 'css:.msx-ifx', 'w900']],
+    // 修行の画面の持ち物: 技を選ぶ → 持ち物 → 汁を使う → 同じ行き先と技のまま戻り、覚える率が変わる
+    ['TB7', 'bagall', ['cont', 'btn:^(⚔ ?)?修行', 'w400', 'css:[data-msx-quest-bag]']], ['TB8', 'bagall', ['cont', 'btn:^(⚔ ?)?修行', 'w400', 'css:[data-msx-quest-bag]', 'btn:赤汁', 'btn:を使う$', 'w2500', 'css:.msx-ifx', 'w900']], ['TB9', 'bagall', ['cont', 'btn:^(⚔ ?)?修行', 'w400']],
     ['TB4', 'mid', ['patch:{"ax3":{"e":9,"n":0,"c":"___"}}', 'cont', 'train']], ['TB5', 'mid', ['patch:{"ax3":{"e":9,"n":0,"c":"___"}}', 'cont', 'train', 'btn:キラキラ声援']], ['TB6', 'mid', ['patch:{"ax3":{"e":9,"n":0,"c":"___"}}', 'cont', 'train', 'btn:キラキラ声援', 'go', 'w1500']],
     ['R3', 'mid', ['react:sab']], ['R3b', 'mid', ['react:sab', 'how:scold']], ['R4', 'mid', ['react:shugyo']], ['R4b', 'mid', ['react:shugyo', 'how:praise']],
     ['PL1', 'ama14', ['cont', 'train', 'go', 'next', 'praise', ...(beta4.B4 ? [] : ['next']), 'pick', 'next']], // (β4 は月の替わり目の1枚が無く、「次へ」が1回少ない) 方針が変わったあとのメイン画面(助手が知らせる)

@@ -78,6 +78,12 @@ function MsxR3Shugyo({ onBag, run, setRun, v, ev, onBack, onPause, questReturn =
       {tail.length ? <>（{tail.map((t, i) => <React.Fragment key={i}>{i ? '・' : ''}<span className="q-nw">{t}</span></React.Fragment>)}）</> : null}</span>);
   };
   const toggle = (id) => setWant(want.includes(id) ? want.filter(x => x !== id) : withTech(id));
+  // 技の表の升を押す: 覚えられる技は、押すだけで選ぶ・選んだ技をもう一度押すと外す(2026-12-31 r1226-634「覚えたい技」の欄をなくして1画面に)。2つ選んだあとは、右の欄で入れ替える
+  const tapCell = (t, can, sel) => {
+    const same = focusTech && focusTech.id === t.id; setFocusT(t); if (!can) return;
+    if (sel) { if (same) toggle(t.id); return; }
+    if (superWhy) pickInto(t.id, 0); else if (want.length < 2) toggle(t.id);
+  };
   // 右の欄から枠を指定して入れる(入れ替え)。超修行ができないときは技1つだけなので、入れると今の技と入れ替わる
   const pickInto = (id, i) => setWant((w) => {
     const rest = w.filter((x) => x !== id);
@@ -196,20 +202,8 @@ function MsxR3Shugyo({ onBag, run, setRun, v, ev, onBack, onPause, questReturn =
   // 覚えられる技が1つも無いと修行へ行けない・枠が空でも行けない(2026-11-29 社長 r1129。プレイヤーの声「枠に入れずに修行に行けて、技を覚えてこなかった」)
   const noTech = !list.length;
   const noTechWhy = full || all.every((x) => (s0.techs || []).includes(x.id)) ? '覚えられる技がもうありません' : 'いま覚えられる技がありません(能力や熟練を上げると増える)';
-  const choiceLine = msxR3Line('turn.shugyo.choose', run, {}, '「まず｜覚えたい技を｜枠に入れてね。｜2つ入れると｜超修行!」');
+  const choiceLine = msxR3Line('turn.shugyo.choose', run, {}, '「まず｜覚えたい技を｜選んでね。｜2つ選ぶと｜超修行!」');
   const say = msxPh(want.length >= 2 ? '「2つで｜超修行!｜2つとも｜覚えることも｜あるよ。｜能力の上がりも｜疲れも｜2回分だからね」' : want.length === 1 ? (superWhy ? `「この技で｜いこう!｜(${superWhy}から、｜技は｜1つだけ)」` : '「いいね!｜もう1つ選ぶと｜超修行に｜なるよ」') : (noTech ? '「いまは｜覚えられる技が｜ないみたい」' : choiceLine.t));
-  const slot = (id) => {
-    if (!id) return <div className="q-slot msx-kp" data-msx-r3-qslot="0">{want.length ? (superWhy ? '超修行は できない' : <span>{msxKe('+ もう1つ選ぶと 🔥超修行')}</span>) : (noTech ? 'いま覚えられる技がない' : '技名を押して選ぶ')}</div>;
-    const t = all.find((x) => x.id === id) || {};
-    // 覚える率が上がる条件(加点・満たした1つにつき +5%): いま選んでいる技の組み合わせで数える(選んだ技の段の合計)
-    const bc = typeof SUC.techBoostConds === 'function' ? SUC.techBoostConds(s0, t, want) : [];
-    const rate = typeof SUC.techRate === 'function' ? SUC.techRate(s0, t, { course, super: isSuper, picks: want }) : (rateOf[id] || 0);
-    const BC = { n: (c) => `覚えた技 ${c.need}つ以上`, pop: (c) => `人気 ${c.need}以上`, sum: (c) => `選んだ技の段の合計 ${c.need}以上` };
-    return (<div className="q-slot on msx-kp" onClick={() => toggle(id)} data-msx-r3-qslot={id}>
-      <small>{MSX_R3_DIST[Math.min(...(t.dist || [1]))]}・R{rankOf[id] || '-'}{typeof SUC.techAptAdd === 'function' ? ` ・適性 ${(() => { const a = SUC.techAptAdd(s0, t); return a ? `${a > 0 ? '+' : ''}${a}%` : '±0'; })()}` : ''}</small><div className="q-slot-nr"><b className="n">{t.name}</b><b className="r" data-msx-r3-qrate>{Math.round(rate * 100)}%</b></div>
-      {bc.length ? <ul data-msx-r3-qconds>{bc.slice(0, 4).map((c, i) => <li key={`${c.type}${i}`} className={c.ok ? 'ok' : ''}><i>上乗せ</i><span>{(BC[c.type] || (() => ''))(c)}</span><em className={c.ok ? '' : 'no'}>{c.ok ? '済 +5%' : 'まだ'}</em></li>)}</ul> : <ul><li><i>条件</i>なし</li></ul>}
-    </div>);
-  };
   // 行き先ごとに実行と同じ小数1桁の基礎値に倍率をかけ、最後に能力の上限で止める。
   const pvMul = SUC.shugyoMulOf(s0);
   const previewRows = (dest) => {
@@ -268,21 +262,7 @@ function MsxR3Shugyo({ onBag, run, setRun, v, ev, onBack, onPause, questReturn =
       </div> : null}
       {pvOpen && SUC.DIST_UP && SUC.DIST_UP.course && Number.isInteger(SUC.DIST_UP.course[course]) ? <div className="q-note msx-kp" data-msx-r3-qapt>ときどき「{MSX_R3_DIST[SUC.DIST_UP.course[course]]}」の間合い適性が1段上がる{typeof SUC.aptUpRoom === 'function' && !SUC.aptUpRoom(s0, SUC.DIST_UP.course[course], 'quest') ? '(この育成では、もう上がらない)' : ''}</div> : null}
     </div>
-    <div className={`q-sec q-want${want.length ? '' : ' need'}`} data-msx-r3-qwant><h3><i>2</i>覚えたい技<span className="tk" data-ki={msxKiOf('🔥')}>2つで{msxKiOf('🔥') ? null : '🔥'}超修行・残り{superLeft}回</span></h3>
-      {!noTech && <div className="q-quick">
-        {all.filter(t => rateOf[t.id] != null).map(t => {
-          const selected = want.includes(t.id);
-          const rate = rateOf[t.id];
-          return <button type="button" key={t.id} aria-pressed={selected} data-msx-learn={t.id}
-            onClick={() => { setFocusT(t); toggle(t.id); }}>
-            <span>{selected ? '✓ ' : ''}{t.name}</span><b>{Math.round(rate * 100)}%</b>
-          </button>;
-        })}
-      </div>}
-      <div className="q-slots">{slot(want[0])}{slot(want[1])}</div>
-      {/* 超修行のわけ・できないわけは上の吹き出しと空いた枠が言うので、ここでは言わない(2026-12-08 技の表を1画面に収めるため) */}
-    </div>
-    <div className="q-sec q-list" ref={qRef} data-msx-r3-techlist><h3><i>3</i>覚えられる技<span className="tk">技の詳細と入れ替え</span></h3>
+    <div className="q-sec q-list" ref={qRef} data-msx-r3-techlist><h3><i>2</i>覚える技<span className="tk" data-ki={msxKiOf('🔥')}>2つで{msxKiOf('🔥') ? null : '🔥'}超修行・残り{superLeft}回</span></h3>
       {all.length ? <div className="q-twrap"><MsxTechGrid className="q" all={all} head={aptHead} cell={(alts, r, d, cellK) => {
         // 詳細の技の升目と同じ部品(2026-11-15 社長 r1115-040)。升の技: 覚えた技 → 選んだ技(その升の選び) → 並びの1つ目
         const gotOf = (x) => (s0.techs || []).includes(x.id);
@@ -294,7 +274,8 @@ function MsxR3Shugyo({ onBag, run, setRun, v, ev, onBack, onPause, questReturn =
         const rk = Math.max(1, Math.min(5, Number(t.rank) || 1));
         return (<button type="button" className={`tc ${t.kind === 'wise' ? 'wise' : 'pow'} q-cell ${state}${got || ok || sel ? ' got' : ' tg-not'}${focusTech && focusTech.id === t.id ? ' foc' : ''}`} data-msx-r3-tech={t.id} data-msx-cell={cellK}
           aria-label={`${t.name}${got ? '(覚えた)' : sel ? '(選んだ)' : ok ? `(覚えられる ${Math.round(rateOf[t.id] * 100)}%)` : full ? '(技がいっぱい)' : ng ? `(${ng.short})` : '(条件あり)'}`}
-          onClick={() => setFocusT(t)}>
+          aria-pressed={sel} onClick={() => tapCell(t, ok && !got, sel)}>
+          {sel ? <span className="q-no" aria-hidden="true">{want.indexOf(t.id) + 1}</span> : null}
           <span className="ti" aria-hidden="true"><MsxSkillArt t={t} uid={`q${r}${d}`}/></span><span className={`tg-rk rk${rk}`} aria-hidden="true">{rk}</span>
           {got && typeof msxMasteryOf === 'function' ? <span className="tg-ms" aria-hidden="true" data-msx-tech-ms={msxMasteryOf(s0.mastery, t.id)}><i style={{ width: `${msxMasteryOf(s0.mastery, t.id)}%` }}/></span> : null}{/* 覚えた技の熟練のゲージ(r1115-082) */}
           {got ? <span className="g qb" aria-hidden="true">済</span> : ok ? <span className="g qb" aria-hidden="true">{Math.round(rateOf[t.id] * 100)}%</span> : <span className="g qb" aria-hidden="true" data-ki={msxKiOf('🔒')}>{msxKit() ? null : '🔒'}</span>}
@@ -303,17 +284,16 @@ function MsxR3Shugyo({ onBag, run, setRun, v, ev, onBack, onPause, questReturn =
         </button>);
       }}/>{(() => { const ft = focusTech; if (!ft) return null; const fGot = (s0.techs || []).includes(ft.id); const fSel = want.includes(ft.id); const fOk = rateOf[ft.id] != null; const fConds = fOk || fGot ? [] : condsOf(ft); return (
         <div className="q-td side msx-kp" data-msx-r3-qtd={ft.id}>
-          <div className="q-td-nm"><b>{ft.name}</b><em>{fGot ? '覚えた' : fSel ? '選んだ' : fOk ? `覚えられる ${Math.round(rateOf[ft.id] * 100)}%` : '条件あり'}</em></div>
+          <div className="q-td-nm"><b>{ft.name}</b><em>{fGot ? '覚えた' : fSel ? <>選んだ・覚える率 <span data-msx-r3-qrate>{Math.round((typeof SUC.techRate === 'function' ? SUC.techRate(s0, ft, { course, super: isSuper, picks: want }) : (rateOf[ft.id] || 0)) * 100)}%</span></> : fOk ? `覚えられる ${Math.round(rateOf[ft.id] * 100)}%` : '条件あり'}</em></div>
           <div className="q-td-rows">{tdRows(ft)}</div>
           {/* U-18: 覚える率が上がる条件(条件1〜4・満たすと「済」)。参考 te-67・68。数え方は選んだ枠と同じ techBoostConds(この技を選んだときの組み合わせ) */}
           {!fGot && fOk && typeof SUC.techBoostConds === 'function' ? (() => { const bc = SUC.techBoostConds(s0, ft, fSel ? want : [...want.slice(0, superWhy ? 0 : 1), ft.id]).slice(0, 4); const BC = { n: (c) => `覚えた技 ${c.need}つ以上`, pop: (c) => `人気 ${c.need}以上`, sum: (c) => `選んだ技の段の合計 ${c.need}以上` }; return bc.length ? (
             <ul className="q-td-conds" data-msx-r3-qtd-conds>{bc.map((c, i) => <li key={`${c.type}${i}`} className={c.ok ? 'ok' : ''}><i>条件{i + 1}</i><span>{(BC[c.type] || (() => ''))(c)}</span><em>{c.ok ? '済 +5%' : 'まだ'}</em></li>)}</ul>) : null; })() : null}
           {fGot ? null : fOk ? (
           <div className="q-td-act">
-            {want[0] === ft.id ? <button type="button" className="off" onClick={() => toggle(ft.id)}>1つ目から外す</button>
-              : <button type="button" onClick={() => pickInto(ft.id, 0)}>{superWhy && want.length ? 'この技に入れ替える' : '1つ目に入れる'}</button>}
-            {!superWhy && want.length ? (want[1] === ft.id ? <button type="button" className="off" onClick={() => toggle(ft.id)}>2つ目から外す</button>
-              : <button type="button" onClick={() => pickInto(ft.id, 1)}>2つ目に入れる</button>) : null}
+            {fSel ? <button type="button" className="off" onClick={() => toggle(ft.id)}>選ぶのをやめる</button>
+              : want.length === 2 ? want.map((id, i) => <button type="button" key={id} onClick={() => setWant((w) => w.map((x, j) => (j === i ? ft.id : x)))}>{i + 1}つ目と入れ替え</button>)
+                : <button type="button" onClick={() => (superWhy ? pickInto(ft.id, 0) : toggle(ft.id))}>この技を選ぶ</button>}
           </div>) : (
           <div className="q-lock q-td-cond">
             {full ? <p>覚えられる技は {tkMax}つまで。いまは いっぱいです</p> : null}
@@ -323,11 +303,11 @@ function MsxR3Shugyo({ onBag, run, setRun, v, ev, onBack, onPause, questReturn =
             {!full && fConds.length ? <p>条件を全て満たすと、緑の「覚えられる」になります</p> : null}
           </div>)}
         </div>); })()}</div> : <div className="q-note msx-kp">このモンスターの技の表がまだありません(能力だけ上がる)</div>}
-      <div className="q-note msx-kp">ランクが高い技ほど覚えにくい。能力・忠誠度・人気がよく仕上がっているほど、行き先の旬の季節ほど覚えやすい。外した技は、その技だけ次から覚えやすくなる。{typeof msxBetaAidOk !== 'function' || msxBetaAidOk('dra') ? '助手がドラだと、さらに覚えやすい' : ''}</div>
+      {!pvOpen ? null : <div className="q-note msx-kp">ランクが高い技ほど覚えにくい。能力・忠誠度・人気がよく仕上がっているほど、行き先の旬の季節ほど覚えやすい。外した技は、その技だけ次から覚えやすくなる。{typeof msxBetaAidOk !== 'function' || msxBetaAidOk('dra') ? '助手がドラだと、さらに覚えやすい' : ''}</div>}
     </div>
   </>);
   const hpShort = shortOf(isSuper);
-  const pickWhy = noTech ? noTechWhy : want.length ? '' : '覚えたい技を枠に入れてください';
+  const pickWhy = noTech ? noTechWhy : want.length ? '' : '覚えたい技を選んでください';
   const foot = (<>
     {/* 「技を選ばなくても修行できます」は上の吹き出し「選ばなくても能力は上がるよ」と二重なのでやめた(2026-11-20 r1119-033 育-62・育-64) */}
     {/* 「覚えたい技を枠に入れてください」は下のボタンの字「技を枠に入れると修行できる」と同じことなので、赤い全幅の帯では出さない。
@@ -335,6 +315,6 @@ function MsxR3Shugyo({ onBag, run, setRun, v, ev, onBack, onPause, questReturn =
     {pickWhy && noTech ? <div className="q-hpng msx-kp" data-msx-r3-qpick>{pickWhy}</div> : null}
     {hpShort ? <div className="q-hpng msx-kp" data-msx-r3-qhp>{isSuper ? '超修行' : '修行'}は体力を {hpOf(isSuper)} 使う。体力があと <b>{hpShort}</b> 足りない(休む・遊ぶで回復)</div> : null}
     <div className="v-ft">{onBag && <button type="button" className="msx-open-bag" data-msx-quest-bag
-      onClick={() => onBag({ course, want, focusT: focusTech, pvOpen, scrollTop: qRef.current ? qRef.current.scrollTop : 0 })}>持ち物</button>}{/* 戻るは左上の1つ(2026-11-20 r1119-013 ⑥ API 点検) */}<button type="button" className={`go${hpShort || pickWhy ? ' off' : ''}`} disabled={tickets <= 0 || hpShort > 0 || !!pickWhy} onClick={go} data-msx-r3-shugyo>{pickWhy ? (noTech ? '修行できない' : '技を選んでね') : hpShort ? `体力があと${hpShort}足りない` : <>{isSuper ? '超修行する' : '修行する'}<img src="images/success/items/training-ticket.png" alt="チケット" style={{ width: 20, height: 20, objectFit: 'contain', margin: '0 2px 0 6px' }}/>{tickets} → {Math.max(0, tickets - (isSuper ? superTk : 1))}</>}</button></div></>);
+      onClick={() => onBag({ course, want, focusT: focusTech, pvOpen, scrollTop: qRef.current ? qRef.current.scrollTop : 0 })}>持ち物</button>}{/* 戻るは左上の1つ(2026-11-20 r1119-013 ⑥ API 点検) */}<button type="button" className={`go${hpShort || pickWhy ? ' off' : ''}`} disabled={tickets <= 0 || hpShort > 0 || !!pickWhy} onClick={go} data-msx-r3-shugyo>{pickWhy ? (noTech ? '修行できない' : '技を選んでね') : hpShort ? `体力があと${hpShort}足りない` : <>{isSuper ? '超修行する' : '修行する'}<img src="images/success/items/training-ticket.png" alt="チケット" style={{ width: 20, height: 20, objectFit: 'contain', margin: '0 2px 0 6px' }}/>{tickets} → {Math.max(0, tickets - (isSuper ? superTk : 1))}<small className="q-gonm">{want.map((id) => (all.find((x) => x.id === id) || {}).name).filter(Boolean).join('・')}</small></>}</button></div></>);
   return <MsxR3Frame run={run} onBack={onBack} body={body} foot={foot}/>;
 }

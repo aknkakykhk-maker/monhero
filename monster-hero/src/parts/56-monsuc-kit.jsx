@@ -316,6 +316,11 @@ H .v-ix{background:var(--kc-panel);border:1.5px solid #c9963f66}H .v-ix.sel{bord
 /* 生まれる演出: 上の帯を画面の幅に収める(外へ 10px 出していた) */
 .msx.kit>.v-band{margin-left:0!important;margin-right:0!important}
 /* 背の低い縦のトレーニング: 仲間の札が 1〜2枚なら、押せる高さ 44px を守る。そのぶん下の板を薄くする */
+/* 横のトレーニング: 「上がる量 ×1.15」が切れず、種目の名前どうしがくっつかないように */
+.msx.kit.kit.land .v-trov>.v-fx.v-fx .t{gap:4px;font-size:10px}.msx.kit.kit.land .v-trov>.v-fx.v-fx .t .big{font-size:13px}.msx.kit.kit.land .v-trov>.v-fx.v-fx .t .mx{font-size:16px}
+.msx.kit.kit.land .v-trs .v-tr .nm{margin-top:7px;line-height:1.1}.msx.kit.kit.land .v-trs .v-tr .tn.one{white-space:normal;letter-spacing:0;margin:0;font-size:10px;line-height:1.15}@media (min-width:760px){.msx.kit.kit.land .v-trs .v-tr .tn.one{max-height:1.2em;overflow:hidden}}
+/* 続きがあるときのホーム: 絵を少し低くして、下の4つの入口を切らずに見せる */
+.msx.v3.kit.kit:not(.land) .v-hm-refresh.v-body[data-msx-has-run="yes"] .v-scene.hm{height:clamp(220px,calc(var(--mh-vh) - 590px),350px)}
 @media (max-height:700px){.msx.kit:not(.land):has([data-msx-kw]) .v-trov .v-cmi:is(.n1,.n2) .msx-cm-tap{min-height:44px}.msx.kit-w:not(.land):not(.s320):has([data-msx-kw]) .v-fx.v-fx{border-width:5px;padding:0 6px;margin-top:2px}.msx.kit-w:not(.land):not(.s320):has([data-msx-kw]) .v-trov{bottom:0}.msx.kit-w.s320:not(.land):has([data-msx-kw]) .v-fx.v-fx{border-width:5px;margin-top:2px}.msx.kit-w.s320:not(.land):has([data-msx-kw]) .v-trov{bottom:-2px}}
 /* 縦320で仲間が2枚: 札は低いままなので、押せる範囲を上下の外側へ広げて 44px にする(2枚の範囲は重ならない) */
 .msx.kit.s320:has([data-msx-kw]) .v-trov .v-cmi.n2 .msx-cm-tap::after{left:0;right:5px;width:auto;top:-8px;bottom:-2px;height:auto;transform:none;display:flex;align-items:center;justify-content:flex-end}.msx.kit.s320:has([data-msx-kw]) .v-trov .v-cmi.n2 .msx-cm-tap+.msx-cm-tap::after{top:-2px;bottom:-8px}

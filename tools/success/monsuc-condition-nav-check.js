@@ -51,7 +51,7 @@ const MIME={'.html':'text/html','.js':'text/javascript','.png':'image/png','.PNG
  const available=await page.evaluate(()=>__fixture.available);
  const avail=await scope.locator('.q-cell.ok').first().getAttribute('data-msx-r3-tech');
  assert(available.includes(avail));await focus(avail);
- await scope.getByRole('button',{name:'1つ目に入れる'}).click();
+ assert.equal(await scope.locator('.q-cell.sel').count(),1); // 覚えられる技は、升を押すだけで選ばれる(r1226-634)
  await focus(target);const before=scope.locator('[data-msx-r3-raise="st-wise"]');await before.scrollIntoViewIfNeeded();
 
  assert.equal(await scope.locator('[data-msx-r3-raise="nd-'+prereq+'"]').count(),1);
