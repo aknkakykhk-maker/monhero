@@ -168,46 +168,46 @@ w = world({ runs: m => m < 3 ? ['a', 'b', 'c'].map(r => run(r)) : [], broken: tr
 wait(me('n'), w.io());
 assert.ok(w.minutes() >= 3 && w.log.some(s => /表が使えません/.test(s)));
 
-// 799本までは普通。800本からは12台を予約。20分を超えてから10台にはしない。
+// 599本までは普通。600本からは12台を予約。5分に達してから10台にはしない。
 w = world({ runs: () => [matrix('a', 4)] });
 wait(me('a'), w.io());
 assert.equal(wait({ ...me('b'), checks: 800 }, w.io()), true, '通常の1本と重い1本が一緒に始まらない');
 assert.equal(w.minutes(), 0);
 assert.deepEqual(w.table['許可'].map(g => g['台']), [6, 12]);
-for (const [checks, wide] of [[0, false], [799, false], [800, true], [1002, true]]) {
+for (const [checks, wide] of [[0, false], [599, false], [600, true], [799, true], [800, true], [1002, true]]) {
   w = world({ runs: () => [run('a')] });
   assert.equal(wait({ ...me('n'), checks }, w.io()), wide);
   assert.deepEqual(w.table['許可'].map(g => g['台']), [wide ? 12 : 6]);
   assert.equal(w.minutes(), 0);
 }
-w = world({ runs: m => m < 7 ? [run('a'), run('b')] : [run('a')] });
-assert.ok(wait({ ...me('n'), checks: 800 }, w.io()));
-assert.ok(w.minutes() >= 7 && w.minutes() < 8);
+w = world({ runs: m => m < 4 ? [run('a'), run('b')] : [run('a')] });
+assert.ok(wait({ ...me('n'), checks: 600 }, w.io()));
+assert.ok(w.minutes() >= 4 && w.minutes() < 5);
 for (const [ref, cost] of [['n', 6], [BATCH, 10]]) {
-  w = world({ runs: m => m < 20 ? [run('a'), run('b')] : [] });
-  assert.equal(wait({ ...me(ref), checks: 800 }, w.io()), false);
-  assert.equal(w.minutes(), 20);
-  assert.deepEqual(w.table['許可'].map(g => [g['台'], g['待ち分']]), [[cost, 20]]);
+  w = world({ runs: m => m < 5 ? [run('a'), run('b')] : [] });
+  assert.equal(wait({ ...me(ref), checks: 600 }, w.io()), false);
+  assert.equal(w.minutes(), 5);
+  assert.deepEqual(w.table['許可'].map(g => [g['台'], g['待ち分']]), [[cost, 5]]);
   assert.equal(w.table['並び'].length, 0);
 }
 w = world({ runs: m => m < 23 ? [run('a'), run('b'), run('c')] : [run('a'), run('b')] });
-assert.equal(wait({ ...me('n'), checks: 800 }, w.io()), false);
-assert.ok(w.minutes() >= 23 && w.table['許可'][0]['待ち分'] >= 23, '20分で順番を失った');
+assert.equal(wait({ ...me('n'), checks: 600 }, w.io()), false);
+assert.ok(w.minutes() >= 23 && w.table['許可'][0]['待ち分'] >= 23, '5分で順番を失った');
 w = world({ runs: () => [run('a'), run('b'), run('c')] });
-assert.throws(() => wait({ ...me('n'), checks: 800 }, w.io()), /30分/);
+assert.throws(() => wait({ ...me('n'), checks: 600 }, w.io()), /30分/);
 assert.equal(w.minutes(), 30);
 assert.equal(w.table['並び'][0]['台'], 6);
 assert.equal(w.table['許可'].length, 0);
 w = world({ runs: () => [], broken: true });
-assert.equal(wait({ ...me('n'), checks: 800 }, w.io()), false, '表が読めないのに10台を許可した');
+assert.equal(wait({ ...me('n'), checks: 600 }, w.io()), false, '表が読めないのに10台を許可した');
 w = world({ runs: m => {
-  if (m === 20) throw Error('HTTP 502');
+  if (m === 5) throw Error('HTTP 502');
   return [run('a'), run('b')];
 } });
-assert.equal(wait({ ...me('n'), checks: 800 }, w.io()), false);
-assert.ok(w.minutes() > 20 && w.minutes() < 21, '20分の境目で取り直しが連続した');
+assert.equal(wait({ ...me('n'), checks: 600 }, w.io()), false);
+assert.ok(w.minutes() > 5 && w.minutes() < 6, '5分の境目で取り直しが連続した');
 w = world({ runs: () => { throw Error('HTTP 502'); } });
-assert.throws(() => wait({ ...me('n'), checks: 800 }, w.io()), /5回続けて/);
+assert.throws(() => wait({ ...me('n'), checks: 600 }, w.io()), /5回続けて/);
 
 // 道具を通さなかった push を数える(回し直しも・道具を入れる前の分は数えない)
 t = empty(T); t['許可'].push({ 枝: 'a', 先端: 's1', 時刻: T }, { 枝: 'b', 先端: 's2', 時刻: T, 取消: true });

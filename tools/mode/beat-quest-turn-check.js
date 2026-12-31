@@ -12,10 +12,10 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 let ng = 0;
 const ok = (name, cond, note = '') => { if (!cond) ng++; console.log(`${cond ? 'OK' : 'NG'} ${name}${note ? ` (${note})` : ''}`); };
 
-const ctx = { Math, Object, Array, JSON, String, Number, Set, RHYTHM_LANE_COUNT: 6,
+const questContext = require('./lib/beat-quest-context');
+const ctx = questContext({ Math, Object, Array, JSON, String, Number, Set, RHYTHM_LANE_COUNT: 6,
   ALL_PLAYER_MONSTERS: { Mocchi: { baseGuts: 140 }, Tiger: { baseGuts: 110 }, Pixie: { baseGuts: 170 }, Kyubi: { baseGuts: 150 } },
-  beatQuestMemberStats: (m) => ({ sp: m.sp, lv: 1, atk: 14, hp: 100 }) };
-vm.createContext(ctx);
+  beatQuestMemberStats: (m) => ({ sp: m.sp, lv: 1, atk: 14, hp: 100 }) });
 const src = ['song-beats', 'song-chart', 'turn', 'song-pick', 'foe-set'].map((x) => read(`monster-hero/src/parts/39-beat-quest-${x}.jsx`)).join('\n');
 const expBase = read('monster-hero/src/parts/39-beat-quest.jsx').match(/^const beatQuestAdventureBaseExp = [^\n]+;/m);
 if (!expBase) throw new Error('敵Lvの経験値の式が見つからない');
@@ -261,8 +261,7 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
     return Object.entries(want).every(([h, kind]) => { const t = all.filter((x) => x.habit === h && rankOf(x) >= 2).sort((a, z) => rankOf(a) - rankOf(z))[0]; return t && Q.beatQuestTechChart(t, 'sheriruth', 1, false).fx.some((f) => f.kind === kind) && Q.beatQuestTechChart({ ...t, rank: 4 }, 'sheriruth', 2, false, { ratio: 1, ch: 99 }).fx.some((f) => f.kind === kind); });
   })());
   // 公開中のボス曲と同じ物差し(rhythm-scroll-fx-check.js ⑧): 一気に来るのは止まり始めから2.5拍以上・山15倍まで・叩く直前0.3秒は15倍まで・続ける速さ0.5〜1.6倍・判定より前に判定線へ触れない
-  const rctx = { Math, Object, Array, JSON, String, Number, Set, Date, Infinity, NaN, console, RHYTHM_LANE_COUNT: 6, ALL_PLAYER_MONSTERS: {} };
-  vm.createContext(rctx);
+  const rctx = questContext({ Math, Object, Array, JSON, String, Number, Set, Date, console, RHYTHM_LANE_COUNT: 6, ALL_PLAYER_MONSTERS: {} });
   vm.runInContext(`${read('monster-hero/data/rhythm-mode.js')}\n${read('monster-hero/data/assistant-masmon-techs.js')}\n${src}\nthis.X={C:beatQuestTechChart,W:beatQuestWithFx,S:beatQuestTechSong,rhythmScrollSet,rhythmScrollPos,rhythmScrollEarlyTouches,PROBE:RHYTHM_SCROLL_FX_PROBE_TRAVEL};`, rctx);
   const X = rctx.X;
   const RULE = { travel: 2150, slow: 0.5, fast: 1.8, rushMinBeats: 2.5, rushMaxPeak: 15, hitLookMs: 300, holdMin: 0.5, holdMax: 1.6 };

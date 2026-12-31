@@ -33,9 +33,20 @@ const WANT = { 1: ['b1-pick', 'b1-dmg', 'b1-go', 'judge', 'b2-idle', 'b2-num', '
   4: W > H ? [] : ['hate'] /* 横は、敵が1体だけを狙う番に出る */, 6: ['cover', 'weaken'] /* 再戦は、読むだけの案内から「やってみる」に替わった(2026-12-30)。beat-quest-trip-guide-check.js が、最後まで通す所と開始を断る所を見る */, 7: args.includes('--brace') ? ['brace', 'brace-tech', 'brace-guard'] : [] }[EP] || [], FX = opt('--fx', ''); if (FX === 'none' && EP === 1) WANT.splice(WANT.indexOf('judge'), 1);
 // --pick を付けない時は、相棒3体を並べて通す(成績は低め・途中で開き直す人も入れる)。検査で回すのはこの形
 if (!args.includes('--pick') && !second) {
-  const { spawn } = require('child_process'), RUNS = [['Mocchi', '390x844', '0.6'], ['Tiger', '844x390', '0'], ['Suezo', '320x568', '0.3', '--resume', '--late', '800']];
-  Promise.all(RUNS.map(([p, z, r, ...more]) => new Promise((done) => { const c = spawn(process.execPath, [__filename, '--pick', p, '--size', z, '--rate', r, ...more]); let t = ''; c.stdout.on('data', (d) => { t += d; }); c.stderr.on('data', (d) => { t += d; }); c.on('close', (n) => { console.log(t.split('\n').filter((x) => /^(OK|NG|SKIP)/.test(x)).join('\n')); done(n); }); })))
-    .then((l) => { const n = l.filter(Boolean).length; console.log(n ? `\n${n}体 NG` : '\nすべてOK'); process.exit(n ? 1 : 0); });
+  const { spawn } = require('child_process');
+  const picks = require('../ci/parts').pick(['Mocchi', 'Tiger', 'Suezo']);
+  const cases = { Mocchi: ['390x844', '0.6'], Tiger: ['844x390', '0'], Suezo: ['320x568', '0.3', '--resume', '--late', '800'] };
+  Promise.all(picks.map((p) => new Promise((done) => {
+    const [z, r, ...more] = cases[p];
+    const c = spawn(process.execPath, [__filename, '--pick', p, '--size', z, '--rate', r, ...more]);
+    let t = '';
+    c.stdout.on('data', (d) => { t += d; }); c.stderr.on('data', (d) => { t += d; });
+    c.on('close', (n, sig) => {
+      if (n !== 0 && !/^NG/m.test(t)) console.log(`NG: ${p} の通しが途中で終わった(${sig || n}) — ${t.slice(-600)}`);
+      console.log(t.split('\n').filter((x) => /^(OK|NG|SKIP)/.test(x)).join('\n'));
+      done(n !== 0);
+    });
+  }))).then((l) => { const n = l.filter(Boolean).length; console.log(n ? `\n${n}体 NG` : '\nすべてOK'); process.exit(n ? 1 : 0); });
 } else (async () => {
   let chromium; try { ({ chromium } = require('playwright')); } catch (_) { try { ({ chromium } = require(path.join(ROOT, 'tools', 'node_modules', 'playwright'))); } catch (_e) { console.log('SKIP: playwright が入っていないので確かめられません'); process.exit(0); } }
   // 公開の印は、この手元のブラウザに配る JS の中だけ真にする(ファイルは書き換えない)。出した時と同じ画面で見る。配る側で書き換える(ブラウザの側で取り寄せ直すと、25MB の本体を何枚も同時に開いた時に、取り寄せが失敗して止まった)

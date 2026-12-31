@@ -56,7 +56,8 @@ const MSX_INTRO_CSS = `
 .msx.land .msx-intro-aid{right:auto;left:48%;width:30%;height:88%;bottom:0}
 .msx.land .msx-intro .mon{height:60%!important;bottom:12%!important;left:24%!important}
 .msx.land .msx-intro .gr{left:24%!important;bottom:calc(12% - 5px)!important}
-.msx .msx-intro-aid{position:absolute;right:-6%;bottom:16%;height:66%;width:62%;object-fit:contain;object-position:right bottom;filter:drop-shadow(0 6px 4px #0008)}
+/* 立ち絵の下の切れ目は、いつも文の窓の後ろに隠す */.msx.kit.s320 .v-scene.msx-intro>img.msx-intro-aid:not(.bg):not(.mon){transform:none}
+.msx .msx-intro-aid{position:absolute;right:-6%;bottom:34px;height:66%;width:62%;object-fit:contain;object-position:right bottom;filter:drop-shadow(0 6px 4px #0008)}
 .msx .msx-intro-talk{position:absolute;left:10px;right:10px;bottom:10px;z-index:3;word-break:auto-phrase}
 .msx .msx-intro-talk .pg{display:block;text-align:right;font-size:10px;color:#64748b;margin-top:2px}
 `;

@@ -166,8 +166,8 @@ function transformGameSystem({ forRelease = false } = {}) {
 // 同じ中身を公開のたびに何度も変換していた。「元の中身 + 変換の設定 + Babel の版」が同じなら結果も同じなので、
 // 手元では tools/out/transform-cache/ に結果を置いて使い回す。元が1文字でも変われば鍵が変わり、変換し直す。
 // 変換に失敗(構文エラー)したときは何も置かないので、毎回ちゃんと落ちる。
-// GitHub の CI(環境変数 CI)では使わない(公開の前の確かめは、毎回いちから変換する)。やめるなら MH_NO_TRANSFORM_CACHE=1
-// 例外は PR の広い検査の台だけ(site-revision.js が置き場所を渡す)。今の版と比べる元の版を続けて作るときに、同じ中身を4回変換しない。
+// CI では手元用の置き場を使わない。公開の前は毎回いちから変換する。全面的に止めるなら MH_NO_TRANSFORM_CACHE=1
+// PR の比較用の組み立て(site-revision.js)、本文(late-text)と染色(dye-v2)は、その1回の子だけに専用の置き場を渡す。
 const TRANSFORM_CACHE_DIR = process.env.MH_TRANSFORM_CACHE_DIR || path.join(__dirname, 'out', 'transform-cache');
 const TRANSFORM_CACHE_KEEP = 6;
 function readTransformCache(src, forRelease) {

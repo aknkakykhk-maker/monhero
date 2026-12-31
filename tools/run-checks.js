@@ -1190,8 +1190,8 @@ const portsOfCheck = (file, src) => {
 // 時間を測る検査は、ほかと同時に回すと遅く出て落ちるので、最後に1本ずつ回す
 const TIMING_SENSITIVE_RE = /(perf|fps|budget|timing|latency|jank|sync|frame-rate|smooth|long-task|stall|freeze|cost|speed|slow|gpu|touch-bridge|flicker|background-run|recolor-worker|arm-hold)/i; // arm-hold: 1コマずつ、何コマ目で持ち替わるかを見る。CI で4組と同時に回すと、4回続けて1回目に落ちた(2026-12-28)
 // recolor-worker: 一覧が開くまでの時間も測る。4組で同時に回すと続けて落ちた(2026-12-23)
-const MANY_PAGES_RE = /^mode\/beat-quest-(bout-room|ep1-flow|teach-later|map-go)-check\.js/;
-// PR 4台の分担にだけ使う。選定・夜だけに回す閾値・手元の上限が参照する readTimes は変更しない。
+const MANY_PAGES_RE = /^(?:mode\/beat-quest-(?:bout-room|ep1-flow|teach-later|map-go)|changelog\/news-board)-check\.js(?: |$)/;
+// PR の台ごとの分担にだけ使う。選定・夜だけに回す閾値・手元の上限が参照する readTimes は変更しない。
 // 2026-12-17〜19 の広い検査8回で3回以上を測れた60秒以上の検査。中央値(偶数時は上側)。
 const PR_COST_SEC = {
   // #10347 の先行3回(50553964954・50557887718・50559490783)の中央値。重い画面検査を別々の台へ分担。
@@ -1206,6 +1206,20 @@ const PR_COST_SEC = {
   'mode/beat-quest-ep1-flow-check.js': 100,
   'mode/beat-quest-map-go-check.js': 65,
   'mode/beat-quest-teach-later-check.js': 200, // CI の実績 195〜279秒(2026-12-28)
+  // 同時に走っていた例なので、元の秒数を単純に等分すると軽すぎる。実績が付くまでは各組の実測を5秒単位に丸めて使う(2026-12-31)。
+  'mode/beat-quest-ep1-flow-check.js --part Mocchi': 75,
+  'mode/beat-quest-ep1-flow-check.js --part Tiger': 80,
+  'mode/beat-quest-ep1-flow-check.js --part Suezo': 110,
+  'mode/beat-quest-teach-later-check.js --part ep2-4': 110,
+  'mode/beat-quest-teach-later-check.js --part ep3': 115,
+  'mode/beat-quest-teach-later-check.js --part ep6': 175,
+  'mode/beat-quest-teach-later-check.js --part ep7-390': 175,
+  'mode/beat-quest-teach-later-check.js --part ep7-320': 175,
+  'changelog/news-board-check.js --part p390': 50,
+  'changelog/news-board-check.js --part p320': 40,
+  'changelog/news-board-check.js --part p360': 40,
+  'changelog/news-board-check.js --part p844': 40,
+  'changelog/news-board-check.js --part p568': 40,
   'mode/beat-quest-turn-check.js': 82,
   'novel/xmas-text-wrap-browser-check.js': 368,
   'ui/rhythm-options-reach-check.js': 100,
@@ -1218,6 +1232,10 @@ const PR_COST_SEC = {
 function executionTimes(files, times) {
   if (files.some(f => f.startsWith('monster-hero/'))) return times;
   return { ...times, ...Object.fromEntries(['browser/visual-compare-check.js', ...Object.keys(times).filter(c => c.startsWith('browser/visual-compare-check.js'))].map(c => [c, 1])) };
+}
+// 過去の完了分だけで分担を試す時も、CI と同じ順で実績を優先する。
+function prExecutionTimes(files, recent = require('./ci/check-times').recentTimes()) {
+  return executionTimes(files, { ...readTimes(), ...PR_COST_SEC, ...recent });
 }
 
 // prShards: PR の台を決める時だけ、単独実行を4組すべてを使う重さで分担する。
@@ -1236,10 +1254,12 @@ function planLanes(commands, n, times = readTimes(), prShards = false, separateM
     if (!separateMachines && (c === 'boot/page-zoom-guard-check.js' || c === 'boot/browser-gesture-guard-check.js')) {
       resources.push('起動時のブラウザ操作');
     }
-    // ブラウザを3〜7枚開く通しの検査どうしが同じ台で重なると、どれも2〜4倍遅くなり、時間切れで落ちる
+    // ブラウザで重い場面を通す検査どうしが同じ台で重なると、どれも2〜4倍遅くなり、時間切れで落ちる
     // (2026-12-28 #11271: 4本が重なり、ふだん74〜158秒の bout-room が350秒かかって、絵を待つ40秒を超えた)。同じ台の中では1本ずつ。別の台どうしは同時に回せる
     if (!separateMachines && MANY_PAGES_RE.test(c)) resources.push('ブラウザを何枚も開く通し');
-    const solo = ownsShared || needsSolo(c, browser);
+    // 技の表示は6秒まで。ほかの3組と重なった時だけ同じ台で時間切れになった(#11340)。
+    // 検査を選んだ後に、最初からこの台の単独実行に入れる。手元で選ぶ本数や期限は変えない。
+    const solo = ownsShared || needsSolo(c, browser) || c === 'mode/beat-quest-fx-off-check.js';
     // PR の台を決める時だけ、単独実行は4組すべてを使う重さで初めから分担する。
     // 各台のCPU数に左右されない共通の見積もり。台内での実行順は従来どおり最後に1本ずつ。
     if (prShards && solo) return { c, sec: sec * 4, resources: [], solo: false };
@@ -1482,7 +1502,7 @@ async function main() {
     const planned = opts.shard ? smallParts(opts.where.local) : opts.where.local;
     // --shard i/n: 選んだ検査を n 台に分けた i 台目だけ回す(選び方そのものは変えない・全台の和 = 選んだ全部)
     // 直近の CI の実績があればそれを優先する(手で書いた表は、検査が増えると古くなる)。選び方には使わない
-    if (opts.shard && opts.full) opts.prTimes = executionTimes(rawFiles, { ...readTimes(), ...PR_COST_SEC, ...require('./ci/check-times').recentTimes() });
+    if (opts.shard && opts.full) opts.prTimes = prExecutionTimes(rawFiles);
     if (opts.prTimes) opts.prTimes = require('./ci/parts').fillTimes(planned, opts.prTimes);
     if (opts.prTimes && sceneNote) for (const c of planned) if (c.startsWith(VISUAL_COMPARE)) opts.prTimes[c] = visualCompareSec(c);
     if (opts.localTimes) opts.localTimes = executionTimes(rawFiles, opts.localTimes);
@@ -1507,11 +1527,13 @@ async function main() {
     // 選んだ検査は、ふつう組に分けて同時に回す(2026-11-11)。名指しで読む検査を必ず選ぶようにして本数が増えたぶんを、
     // 同時に回して取り返す。1本ずつにしたいときは --serial(--parallel N で組の数も選べる)。組の数は上で決めた
     if (opts.plan) {
+      // 小分けの命令にも、選んだ元の検査の理由を表示する。
+      const why = c => reasons.get(c) ?? reasons.get(c.replace(/ --part .*/, ''));
       console.log(`\n手元で通す検査 ${picked.length} 本${core ? '（必須検査を含む）' : ''}:`);
-      for (const c of picked) console.log(`  ${c.padEnd(46)} ← ${reasons.get(c)}`);
+      for (const c of picked) console.log(`  ${c.padEnd(46)} ← ${why(c)}`);
       if (split && split.ci.length) {
         console.log(`\nGitHub の CI に回す検査 ${split.ci.length} 本(PR の「広い検査」ジョブが回す。手元で回すなら --full):`);
-        for (const c of split.ci) console.log(`  ${c.padEnd(46)} ← ${reasons.get(c)}`);
+        for (const c of split.ci) console.log(`  ${c.padEnd(46)} ← ${why(c)}`);
       }
       const times = opts.prTimes || opts.localTimes || readTimes();
       const serialSec = picked.reduce((a, c) => a + (Number.isFinite(times[c]) ? times[c] : 5), 0);
@@ -1641,5 +1663,5 @@ function printGate(opts) {
 }
 
 // 選び方を見張る検査(run-checks-select-check.js)から読み込めるようにする。直接打ったときだけ回す
-module.exports = { prSelection, changedFiles, keepVisualCompare, checkEnv, buildShardTimes, executionTimes, localTimes, nightlyOnly, NIGHT_LIST, NIGHTLY_ONLY_SEC, shardPlan, takeFromQueue, localParts, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, failureText, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, portsOfCheck, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
+module.exports = { prSelection, changedFiles, keepVisualCompare, checkEnv, buildShardTimes, executionTimes, prExecutionTimes, localTimes, nightlyOnly, NIGHT_LIST, NIGHTLY_ONLY_SEC, shardPlan, takeFromQueue, localParts, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, failureText, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, portsOfCheck, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
 if (require.main === module) main().catch(e => { console.error('NG: run-checks 自体が失敗:', e && e.stack || e); process.exit(2); });
