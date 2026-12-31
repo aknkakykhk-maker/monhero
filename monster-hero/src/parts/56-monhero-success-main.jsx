@@ -1051,6 +1051,7 @@ function MsxPlay({ owned, run, setRun, onPause, onQuit, callNameOf, bondLvOf, de
   const [kiAt, setKiAt] = useState(null);
   // トレーニングしている場面(56-monsuc-actfx.jsx)をまだ見せていないターン。押した直後だけ立てる(読み直したときは出さない・保存しない)
   const [careAt, setCareAt] = useState(''); // 休む・遊ぶ・通院で、結果の場面まで見せた行動(56-monsuc-care.jsx)
+  const [careJump, setCareJump] = useState(''); // 途中の場面で「次へ」を押した行動。まず結果の場面へ飛ばす
   const [actAt, setActAt] = useState(null);
   // 押す前の育成(演出のあいだ、上の帯に結果を先に見せない。Fable の点検 ①-11。保存しない)
   const [actFrom, setActFrom] = useState(null);
@@ -1232,14 +1233,14 @@ function MsxPlay({ owned, run, setRun, onPause, onQuit, callNameOf, bondLvOf, de
     const bandS = acting && actFrom ? actFrom : null; // 演出のあいだは押す前の値
     const careOn = !isTrain && !acting && typeof msxCareOn === 'function' && msxCareOn(o); // 休む・遊ぶ・通院の場面(56-monsuc-care.jsx)
     // 途中の場面(眠っている・診てもらっている)の間は、結果の文・助手の一言・数の動きを出さない(題字より先に結果が読めていた。ミハリ75の気づき)
-    const careKey = `${s.id}-${s.turn}-${o.kind}`, careWait = careOn && careAt !== careKey;
+    const careKey = `${s.id}-${s.turn}-${o.kind}`, careWait = careOn && careAt !== careKey && msxCareSteps(o).length > 1 && !(typeof msxFxCalm === 'function' && msxFxCalm()), careGfx = msxGfxItemsOf({ hp0: s.hp - (Number.isFinite(o.hpFrom) ? Math.round(s.hp - o.hpFrom) : 0), st0: s.stress + (Number.isFinite(o.stFrom) ? Math.round(o.stFrom - s.stress) : 0) }, s).filter((x) => Math.round(x.from) !== Math.round(x.to)).length;
     const careS = careWait ? { ...s, hp: Number.isFinite(o.hpFrom) ? o.hpFrom : s.hp, stress: Number.isFinite(o.stFrom) ? o.stFrom : s.stress, yosu: { ...s.yosu, ...Object.fromEntries((o.cured || []).map((k) => [k, { visits: 0 }])) } } : null;
     const hpUp = !isTrain && Number.isFinite(o.hpFrom) && Number.isFinite(s.hp) ? Math.round(s.hp - o.hpFrom) : 0;
     const stDown = !isTrain && Number.isFinite(o.stFrom) ? Math.round(o.stFrom - s.stress) : 0;
     body = (<>
       {bandS ? <MsxBand s={bandS} v={SUC.peek(bandS)} ev={SUC.evaluate(bandS)} {...(isTrain ? {} : { hpFrom: o.hpFrom, stFrom: o.stFrom, gainTag: typeof MsxGaugeFx !== 'function' })}/> : careS ? <MsxBand s={careS} v={v} ev={ev}/> : <MsxBand s={s} v={v} ev={ev} {...(isTrain ? {} : { hpFrom: o.hpFrom, stFrom: o.stFrom, gainTag: typeof MsxGaugeFx !== 'function' })}/>}
       <div className={`v-scene${isTrain && !acting ? ' msx-trres' : ''}`} style={{ flex: '1 1 0' }}>
-        {careOn ? <MsxCareScene key={`care-${s.turn}-${o.kind}`} run={run} o={o} onShown={() => setCareAt(careKey)}/> : <><img className="bg" src={isTrain ? msxResBg(o.result, s.turn) : msxHomeBg('day', s.turn)} alt=""/><div className="sh"/></>}
+        {careOn ? <MsxCareScene key={`care-${s.turn}-${o.kind}`} run={run} o={o} jump={careJump === careKey} onShown={() => setCareAt(careKey)}/> : <><img className="bg" src={isTrain ? msxResBg(o.result, s.turn) : msxHomeBg('day', s.turn)} alt=""/><div className="sh"/></>}
         {axCutOn ? <MsxAxCutin key={`ax-${s.turn}`} run={run} o={o} ctx={ctx} onDone={() => { setAxCut(null); if (actAt !== s.turn) setActFrom(null); }}/> : null}
         {a2CutOn ? <MsxA2Cutin key={`a2-${s.turn}`} s={s} o={o} ctx={ctx} onDone={() => { setAxCut(null); if (actAt !== s.turn) setActFrom(null); }}/> : null}
         {!acting && isTrain && typeof MsxA2ResTag === 'function' ? <MsxA2ResTag s={s} o={o}/> : null}
@@ -1269,12 +1270,12 @@ function MsxPlay({ owned, run, setRun, onPause, onQuit, callNameOf, bondLvOf, de
         {o.cond && isTrain ? <><br/><b style={{ color: '#fca5a5' }}>{MSX_COND[o.cond]}</b>をしてしまった…しばらく休み</> : null}
       </div>}
       {!acting && !isTrain && (o.kind === 'rest' || o.kind === 'play' || o.kind === 'clinic') && typeof MsxGaugeFx === 'function' && (hpUp > 0 || stDown > 0)
-        ? (careWait ? <div className="msx-care-hide" aria-hidden="true"><MsxGaugeFx items={msxGfxItemsOf({ hp0: s.hp - hpUp, st0: s.stress + stDown }, s)}/></div> : <MsxGaugeFx key={`gfx-act-${s.turn}-${o.kind}`} items={msxGfxItemsOf({ hp0: s.hp - hpUp, st0: s.stress + stDown }, s)}/>) : null}
+        ? (careWait ? <div className="v-gfx msx-care-hide" aria-hidden="true">{Array.from({ length: careGfx }, (_, i) => <div key={i} className="r"><span className="n">体力</span><span className="tr"/><b className="v">0</b><em className="dl">0</em></div>)}</div> /* 高さだけの空の箱。本物(MsxGaugeFx)は出ただけで音が鳴るので、待つ間は置かない */ : <MsxGaugeFx key={`gfx-act-${s.turn}-${o.kind}`} items={msxGfxItemsOf({ hp0: s.hp - hpUp, st0: s.stress + stDown }, s)}/>) : null}
       {!acting && say && say.t ? (careWait ? <div className="msx-care-hide" aria-hidden="true"><MsxSay aid={s.aid} ex={say.e || 'normal'} text={say.t}/></div> : <MsxSay aid={s.aid} ex={say.e || 'normal'} text={say.t}/>) : null}
     </>);
     // 編成のモンスターとの出来事があれば、結果のあとに場面を1枚挟む(56-monsuc-tevent.jsx。とばすと飛ぶ)
     const tev = isTrain && o.event && typeof MsxTrainEvent === 'function';
-    foot = <div className="v-ft"><button type="button" onClick={() => (isTrain ? afterAct({ ...run, phase: 'main' }) : afterAct(run))}>{msxSkipT('スキップ ⏭')}</button><button type="button" className="go" onClick={() => (tev ? setRun({ ...run, phase: 'tevent' }) : isTrain ? toReact(run) : afterAct(run))}>次へ ▶</button></div>;
+    foot = <div className="v-ft"><button type="button" onClick={() => (isTrain ? afterAct({ ...run, phase: 'main' }) : afterAct(run))}>{msxSkipT('スキップ ⏭')}</button><button type="button" className="go" onClick={() => (careWait ? setCareJump(careKey) : tev ? setRun({ ...run, phase: 'tevent' }) : isTrain ? toReact(run) : afterAct(run))}>次へ ▶</button></div>;
     // 結果と「どう声をかける?」を1枚にまとめる(56-monsuc-flow.jsx・押すまで待つのは同じ)。編成の子との出来事がある月は、いままでどおり出来事のあとに出す
     const askSc = flowOn && msxFlowRoom() && isTrain && !tev && !acting && !s.reacted && typeof SUC.reactOf === 'function' ? SUC.reactOf(s) : null;
     if (askSc && MSX_REACT[askSc]) foot = <MsxFlowAsk key={`ask-${s.turn}`} rc={MSX_REACT[askSc]} nick={run.nick} s={s} onPick={(how) => {
@@ -1945,7 +1946,7 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
   // 拾い物・おすそわけ(ev.daily.find / ev.team.kin・r1113-037): もらう物の名前を台本の {item} へ。もらったかは芯の印 gift_<種類> がこのターンか
   const giftItem = view && view.item ? msxItemView(view.item) : null;
   const gotGift = giftItem && s.ev && s.ev.flags && s.ev.flags[`gift_${view.id === 'ev.team.kin' ? 'kin' : 'find'}`] === s.turn;
-  const c2 = { ...ctx, bond: bondLv, ...(typeof msxDayCheer === 'function' ? msxDayCheer(view, ctx && ctx.mon) : { cheer: view && view.cheerName, cheer2: view && view.cheer2Name }), train: view && view.train ? MSX_STAT_NAME[view.train] : undefined, item: giftItem ? giftItem.name : undefined };
+  const c2 = { ...ctx, bond: bondLv, ...(typeof msxDayCheer === 'function' ? msxDayCheer(view, ctx && ctx.mon, s.team) : { cheer: view && view.cheerName, cheer2: view && view.cheer2Name }), train: view && view.train ? MSX_STAT_NAME[view.train] : undefined, item: giftItem ? giftItem.name : undefined };
   const evOf = (sc) => { try { return se && typeof se.event === 'function' && sc ? se.event(sc, c2) : null; } catch (e) { return null; } };
   const main0 = evOf(scene) || { lines: [], choices: [], after: [], head: null, label: '' };
   const picked = o.picked || null;

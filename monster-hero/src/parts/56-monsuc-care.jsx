@@ -53,9 +53,10 @@ function MsxCareSleeper({ sp, art, way, w, h, quiet, head }) {
 }
 // 助手(ax・寝床の横は rx)とモンスター(mx・助手が右の時は ux)の立つ所(px)。横に広い画面でも離れすぎない
 const msxCarePos = (box, sp, low) => ({ '--hy': msxCareTall(sp, low ? 62 : 52).toFixed(1), '--u': `${box.h / 100}px`, '--ax': `${Math.max(box.w * 0.23, box.w / 2 - box.h * 0.55)}px`, '--mx': `${Math.min(box.w * 0.69, box.w / 2 + box.h * 0.38)}px`, '--rx': `${Math.min(box.w * 0.81, box.w / 2 + box.h * 0.5)}px`, '--ux': `${Math.max(box.w * 0.36, box.w / 2 - box.h * 0.2)}px` });
-function MsxCareScene({ run, o, onShown }) { // onShown … 結果の場面(題字の出る所)になった時に1回呼ぶ
+function MsxCareScene({ run, o, onShown, jump = false }) { // jump … 結果の場面へ飛ぶ / onShown … 結果の場面(題字の出る所)になった時に1回呼ぶ
   const s = run.s, k = o.kind, calm = typeof msxFxCalm === 'function' && msxFxCalm(), steps = msxCareSteps(o), [at, setAt] = useState(calm ? steps.length - 1 : 0), step = steps[at][0], on = step === 'after';
   useEffect(() => { if (on && onShown) onShown(); }, [on]);
+  useEffect(() => { if (jump) setAt(steps.length - 1); }, [jump]);
   const root = useRef(null), [box, setBox] = useState(null);
   React.useLayoutEffect(() => { const e = root.current; if (!e) return undefined; const fit = () => { const w = e.clientWidth, h = e.clientHeight; if (w && h) setBox((b) => (b && b.w === w && b.h === h ? b : { w, h })); }; fit(); if (typeof ResizeObserver !== 'function') return undefined; const ob = new ResizeObserver(fit); ob.observe(e); return () => ob.disconnect(); }, []);
   useEffect(() => { if (on) return undefined; const t = setTimeout(() => setAt((n) => Math.min(n + 1, steps.length - 1)), steps[at][1]); return () => clearTimeout(t); }, [at]);

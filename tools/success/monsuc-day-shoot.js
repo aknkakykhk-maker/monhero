@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ふだんの出来事・助手の日々の場面(56-monsuc-daily.jsx の表 MSX_DAY)を、選ぶ前と選んだ後で撮る。先に node tools/build.js
-//   node tools/success/monsuc-day-shoot.js --out <フォルダ> [--ids ev.daily.night,ev.daily.dream] [--w 390 --h 844] [--sp Mocchi] [--aid mua] [--dsf 1] [--q 選ぶ前だけ] [--same 編成に同じ名前を2体] [--res ok|ng 運しだいの答えの成功・失敗を選んで撮る] [--root <前の版のフォルダ> --ids …]
+//   node tools/success/monsuc-day-shoot.js --out <フォルダ> [--ids ev.daily.night,ev.daily.dream] [--w 390 --h 844] [--sp Mocchi] [--aid mua] [--dsf 1] [--at 1500] [--q 選ぶ前だけ] [--same 編成に同じ名前を2体] [--res ok|ng 運しだいの答えの成功・失敗を選んで撮る] [--root <前の版のフォルダ> --ids …]
 'use strict';
 const fs = require('fs'); const { open } = require('./monsuc-perf-run'); const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i < 0 ? d : A[i + 1]; };
 const OUT = opt('--out', '/tmp/monsuc-day'), W = Number(opt('--w', 390)), H = Number(opt('--h', 844)); fs.mkdirSync(OUT, { recursive: true });
@@ -16,7 +16,7 @@ const until = async (f, ms = 8000) => { const t = Date.now(); while (Date.now() 
     // モンサクの最初の画面を開き直して、続きから入る
     await press(p, '中断'); await until(() => press(p, 'ホームへ戻る')); await until(() => p.evaluate(() => { const e = document.querySelector('[data-home-monhero-success]'); if (e) e.click(); return !!e; })); await until(() => press(p, '^続きから')); await until(() => p.$('[data-msx-day],.msx-evsc'));
     if (c !== 'q') { await p.waitForTimeout(250); await p.evaluate((c) => { const o = [...document.querySelectorAll('.v-opt')]; const e = o.length ? o['abc'.indexOf(c)] : document.querySelector('.v-ft .go'); if (e) e.click(); }, c); }
-    await p.waitForTimeout(1500); await p.screenshot({ path: `${OUT}/${id}-${c}.jpg`, type: 'jpeg', quality: 86, scale: Number(opt('--dsf', 1)) > 1 ? 'device' : 'css' });
+    await p.waitForTimeout(Number(opt('--at', 1500))); await p.screenshot({ path: `${OUT}/${id}-${c}.jpg`, type: 'jpeg', quality: 86, scale: Number(opt('--dsf', 1)) > 1 ? 'device' : 'css' });
     console.log(id, c, await p.evaluate(() => { const e = document.querySelector('[data-msx-day]'); return e ? e.dataset.msxDayAt : '庭のまま'; }));
   }
   console.log('エラー', t.errors, '出せなかった', ng); await t.close(); process.exit(t.errors.length || ng ? 1 : 0);
