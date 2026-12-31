@@ -194,7 +194,7 @@ function settle(s, b, opt) {
   const uidOf = () => 'a' + (++s.serial).toString(36);
   const patch = run.lap ? Q.beatQuestLapResolve(s, b, uidOf, opt.now)
     : Q.beatQuestFarmLoot(s, Q.beatQuestTurnResolveBase(s, b), uidOf);
-  const { battle, last, ...saved } = patch;
+  const { battle, last, itemRun: _itemRun, itemSkip: _itemSkip, ...saved } = Q.beatQuestItemReward(s, patch);
   Object.assign(s, saved);
   battle.run = take(s, battle.run);
   if (run.story && !run.lap && b.over === 'win') {
@@ -205,6 +205,16 @@ function settle(s, b, opt) {
     }
   }
   return battle;
+}
+// 出発前に、持っている道具で枠を埋める。復活・回復2つまで・次の戦いに効く物。周回では使わないので、お守りだけ持つ
+const charms = ['dino', 'artemis', 'jug_twin', 'hikari', 'hero_badge', 'kaze_taiko', 'kaze_fue', 'heal_badge', 'ice', 'danro'];
+const rests = [['peach_g', 'peach_s'], ['oily', 'gummy', 'fuyumi'], ['nikumodoki', 'niku_big', 'senbei', 'sakana', 'jaga', 'banana', 'natsumi'], ['gummy', 'oily', 'fuyumi']];
+function packItems(s, story) {
+  const left = { ...s.items }, bag = [];
+  const take = ids => { const id = ids.find(x => left[x] > 0); if (id) left[id]--; return id; };
+  const charm = take(charms) || '';
+  if (story) for (const ids of rests) if (bag.length < 3) { const id = take(ids); if (id) bag.push(id); }
+  s.itemSet = { v: 1, charm, bag };
 }
 function practiceAt(s, limit = Infinity) {
   // クリア済みの範囲で、自分のLv以下の最高の修行。新しい場所から選ぶ。
@@ -241,6 +251,7 @@ function journey(pick, plan, sample, finish = 20) {
       else if (plan.lifeFromPort && no >= 11) equipLife(s);
       else equipArmor(s);
       tidy(s);
+      packItems(s, mode === 'story');
       const seed = seedOf(sample, no, kind, retry);
       if (plan.forge) forge(s, seed ^ 0x46e5);
       const lv = Q.beatQuestLevelOf(s.party.members[0].exp).lv;

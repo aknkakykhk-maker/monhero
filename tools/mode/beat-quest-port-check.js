@@ -191,7 +191,7 @@ for (const round of [1, 2]) {
   let b = beforeFoe(start(15)); b.queue = [b.queue[0]];
   b.members.forEach((m) => { m.guts = 30; }); b.members[2].hp = 0;
   b = act(b);
-  assert.equal(b.members[0].guts, 30 + Q.BEAT_QUEST_ARM_RULE.gutsRound - 10);
+  assert.equal(b.members[0].guts, 30 + Q.beatQuestArmGutsBack(b.members[0]) - 10);
   assert.equal(b.members[2].guts, 30);
 }
 {

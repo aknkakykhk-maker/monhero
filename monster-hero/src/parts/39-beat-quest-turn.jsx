@@ -2092,6 +2092,12 @@ const beatQuestPortShieldUp = (f) => {
   const r = f.port && f.kind === 'boss' ? BEAT_QUEST_PORT_TRAIT[f.port.no] : null;
   if (r && r.shield) { f.port.shMax = Math.round(f.hpMax * r.shield); f.port.sh = f.port.shMax; f.port.layers = r.layers; }
 };
+// 戦いの始めにライフの倍率を掛けた後(話の強さ・周回・隊の道具の分)、シールドの厚みも今のライフに合わせる
+const beatQuestPortShieldFit = (f) => {
+  if (!f.port || !f.port.shMax || f.port.broke) return;
+  const shMax = Math.round(f.hpMax * BEAT_QUEST_PORT_TRAIT[f.port.no].shield);
+  f.port = { ...f.port, shMax, sh: shMax };
+};
 // 敵のライフを減らす前に、シールドで受ける。返す値 = ライフへ通る分。割った一撃の余りは通らない
 const beatQuestPortShield = (st, v) => {
   const p = beatQuestPortBoss(st);
@@ -2554,6 +2560,7 @@ const beatQuestFoePower = (st, row, road) => {
   const hp = Math.round(f.hpMax * (boss ? row.bossHp : road ? row.roadHp : 1.01));
   const k = boss ? row.bossAtk : road ? row.roadAtk : 1.05;
   const next = { ...st, foe: { ...f, hp, hpMax: hp, atk: Math.round(f.atk * k), pow: Math.round(f.pow * k), wise: Math.round(f.wise * k) } };
+  beatQuestPortShieldFit(next.foe);
   // 港の手下は元から速い相手の個性を残す。速度は話ごとに固定。味方のLv・装備・成績では変えない。
   const speed = boss ? row.bossSpeed : row.roadSpeed && Math.max(f.speed, row.roadSpeed);
   // 物語の港だけ、主ごとの守りを反映。眠りや潮吹き中の隙はこの後に重なる。

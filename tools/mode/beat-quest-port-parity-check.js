@@ -74,9 +74,9 @@ async function inspect({ no, mode, spotId, lv, size }) {
       run: { ...x.run, settled: i, ...(x.run.lap ? { lapDone: i } : {}) } } })), '次戦の準備が失敗');
     requireOk(await (mode === 'lap' ? beatQuestLapGo() : beatQuestRunAdvance()), '次戦が失敗');
   }
-  const { gear, armWield, arms, farm, loadout, storyEquipRaw } = s;
+  const { gear, armWield, arms, farm, loadout, storyEquipRaw, items, itemSet } = s;
   return { states, seed: b.run.seed, tier,
-    s: { party: s.party, starter: s.starter, story: s.story, armOk: true, gear, arms, armWield, farm, loadout, storyEquipRaw },
+    s: { party: s.party, starter: s.starter, story: s.story, armOk: true, gear, arms, armWield, farm, loadout, storyEquipRaw, items, itemSet },
     powerOn: !!(BEAT_QUEST_STORY_POWER[10] && BEAT_QUEST_LAP_POWER[10] && BEAT_QUEST_STORY_POWER[20] && BEAT_QUEST_LAP_POWER[20]) };
 }
 function same(b, arms, observed, label) {
@@ -138,7 +138,7 @@ async function verify() {
     const check = { members: [{ hp: 1, guts: 30 }], foe: {} };
     Q.beatQuestArmRoundEnd(check);
     assert.equal(gutsRound, check.members[0].guts - 30, '画面と計算のガッツ回復が異なる');
-    assert.equal(gutsRound, Q.BEAT_QUEST_ARM_RULE.gutsRound);
+    assert.equal(gutsRound, Q.beatQuestArmGutsBack(check.members[0]));
     console.error('ラウンド終了時のガッツ自動回復 ' + gutsRound);
     for (const row of cases()) {
       const { no, mode, spotId, lv } = row;

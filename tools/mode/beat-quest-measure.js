@@ -37,6 +37,8 @@ const loadQuest = (port = false, journey = false) => vm.runInNewContext([
     defs(part('33-rhythm-buddy'), ['rhythmBuddyDayKey']),
     defs(part('39-beat-quest-perk-ui'), ['BEAT_QUEST_PERK_ON', 'beatQuestPerkOn']),
     part('39-beat-quest-gear-craft'),
+    part('39-beat-quest-items'),
+    defs(part('39-beat-quest-resume'), ['beatQuestResumeDue', 'beatQuestResumeSame']),
     defs(part('80-screen-rhythm-quest'), [
       'beatQuestPartySwap', 'BEAT_QUEST_STORY_NO_MAX', 'beatQuestStoryNormalize', 'beatQuestStoryWith', 'beatQuestTurnResolveBase',
       'BEAT_QUEST_TRAIN_DAILY_MAX', 'beatQuestTrainDayKey', 'beatQuestTrainDailyOf', 'beatQuestTrainDailyLeft', 'beatQuestTrainDailySpend',
@@ -50,6 +52,7 @@ const loadQuest = (port = false, journey = false) => vm.runInNewContext([
      };
      const journeyApi = {
        beatQuestPartySwap, beatQuestArmTechRole,
+       BEAT_QUEST_ITEMS_ON, BEAT_QUEST_ITEM_FOE_UP, BEAT_QUEST_ITEM_BY_ID, BEAT_QUEST_ITEM_FIRST, beatQuestItemDepart, beatQuestItemReward, beatQuestItemSpend, beatQuestItemCanUse, beatQuestItemSetOf,
        beatQuestArmRoundEnd,
        measureEquip, beatQuestTrainStartLv, beatQuestTechTarget, beatQuestFieldParty, beatQuestStarterJoinFor, beatQuestStarterJoinLv, beatQuestTicketGift, beatQuestArmReach, beatQuestArmAtkUp, beatQuestArmEquip,
        beatQuestElOf, beatQuestElVs, beatQuestPortAttack, beatQuestTrainChapter, beatQuestTrainPay, beatQuestFarmOpen, beatQuestArmEnhance,
@@ -71,7 +74,7 @@ const loadQuest = (port = false, journey = false) => vm.runInNewContext([
     'beatGearNormalize, beatGearNormalizeLoadout, beatGearSlotOf, beatQuestOwnTechs, beatQuestLoadout, beatQuestStoryBossOf, beatQuestRng, ' +
     'beatQuestTypeOf, beatQuestAimWeights, beatQuestGearAtkMul, beatQuestSupportOf, beatQuestTechById, beatQuestTechCost, beatQuestPickTechFor, ' +
     'beatQuestGearPerf, beatQuestPerfOf, beatQuestRunStart, beatQuestTurnNow, BEAT_QUEST_LESSON3, beatQuestLessonBegin, beatQuestLessonFight, beatQuestLessonKeep, beatQuestLessonLast, beatQuestTurnApply, beatQuestHurtOf, beatQuestRunSettle, beatQuestRunNext, ' +
-    'beatQuestStoryFightBegin, beatQuestAdventureDefense, beatQuestStoryForce, BEAT_QUEST_STORY_POWER, BEAT_QUEST_LAP_POWER, beatQuestLapSettle, beatQuestLapNext, beatQuestArmHurt, ' +
+    'beatQuestStoryFightBegin, beatQuestAdventureDefense, beatQuestStoryForce, BEAT_QUEST_STORY_POWER, BEAT_QUEST_LAP_POWER, beatQuestLapSettle, beatQuestLapNext, beatQuestArmHurt, beatQuestArmGutsBack, ' +
     'beatQuestRunPlan, BEAT_QUEST_STORY_MINIONS, beatQuestStoryMinionPool, beatQuestTechChart, beatQuestTechSong, beatQuestTechRank, beatQuestTechDan, beatQuestDanStory, beatQuestDanCap, beatQuestDanShift, BEAT_QUEST_DAN_CAP, BEAT_QUEST_RANK_DAN, BEAT_QUEST_ARM_GIFTS, beatQuestArmGiftsOf, beatQuestArmGiftLeft, beatQuestArmGiftGive, beatQuestArmSlotsAt, beatQuestForceGot, beatQuestForceOf, beatQuestForceSum, beatQuestForceTeam, beatQuestForceNeed, BEAT_QUEST_SONG_POOL, beatQuestFoeTechNow, BEAT_QUEST_ARM_ROLES, beatQuestFoeStats, beatQuestTurnStart, beatQuestBossTimed, beatQuestAdventurePower, beatQuestFightExp, beatQuestGuardActs, beatQuestWeaponDropRoll, ' +
     'BEAT_QUEST_TRAIN_SPOTS, beatQuestTrainPlan, beatQuestTrainLevels, beatQuestTrainLord, beatQuestAdventureRewardLv, beatQuestLevelOf, beatQuestTrainOpen, beatQuestTrainBiasDrop, beatQuestTrainDropGroups, beatQuestRunReward, beatQuestRunDropDone, beatQuestRunDropGuard, beatQuestWeaponDropOf, beatQuestCorridorChapter, beatQuestCorridorTierCap, beatQuestRankDropLo, beatQuestRankDropHi, beatQuestWeaponsAddFromLog, beatQuestRankScore })',
 ].join('\n;\n'), {

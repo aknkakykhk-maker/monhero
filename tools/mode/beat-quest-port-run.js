@@ -31,6 +31,7 @@ function empty(team, lv = 1, cleared = 0) {
     armOk: true, arms: Q.beatQuestNormalizeArms({ items: [] }), armWield: {},
     gear: { items: [] }, loadout: {}, storyEquipRaw: null, mats: Q.beatQuestNormalizeMats(null),
     ...Q.beatQuestFarmState(null), trainDaily: null, serial: 0,
+    items: { ...Q.BEAT_QUEST_ITEM_FIRST.items }, itemSet: Q.BEAT_QUEST_ITEM_FIRST.set, // 道具は、画面と同じ最初の1そろいから
   };
 }
 function begin(s, { no, seed, mode = 'story', spot, lv, tier = 2 }) {
@@ -47,14 +48,39 @@ function begin(s, { no, seed, mode = 'story', spot, lv, tier = 2 }) {
   const boss = Q.beatQuestStoryBossOf(no);
   if (mode === 'lap') {
     assert(s.story.cleared.includes(no), 'クリアしていない話を周回');
-    return Q.beatQuestLapStart({ ...args, boss, no });
+    return Q.beatQuestItemDepart(s, Q.beatQuestLapStart({ ...args, boss, no }));
   }
   assert.equal(mode, 'story');
   assert(!s.story.cleared.includes(no), '初回と山場だけの再戦を区別する');
   const b = Q.beatQuestRunStart({ ...args, boss });
   // ここで話数を確定した後、画面の初戦の処理をちょうど1回通す。次戦以降は RunNext が行う。
   b.run = { ...b.run, story: no, ch, firstClear: true };
-  return Q.beatQuestStoryFightBegin(b);
+  return Q.beatQuestItemDepart(s, Q.beatQuestStoryFightBegin(b));
+}
+// 戦いの合間に、持ってきた道具を使う。消費と効き目は本体の処理。倒れた子の復活 → 減ったライフ → 次の戦いの備え の順
+const effectOf = id => Q.BEAT_QUEST_ITEM_BY_ID[id].effect;
+function useItems(s, b) {
+  for (let left = (b.run.itemBag || []).filter(Boolean).length; left > 0; left--) {
+    const low = b.members.map((m, i) => [m.hp / m.hpMax, i]).sort((x, y) => x[0] - y[0]);
+    const mean = low.reduce((n, [v]) => n + v, 0) / low.length, last = b.run.step === b.run.foes.length - 2;
+    const strong = b.members.map((m, i) => [m.hp > 0 ? Math.max(m.pow, m.wise) : 0, i]).sort((x, y) => y[0] - x[0])[0][1];
+    let pick = null;
+    for (const id of new Set(b.run.itemBag.filter(Boolean))) {
+      const x = Q.BEAT_QUEST_ITEM_BY_ID[id], e = x.effect;
+      const at = e.revive ? low[0][1] : e.life ? low.find(([v]) => v > 0)?.[1] : strong;
+      if (!Q.beatQuestItemCanUse(b, id, at)) continue;
+      const need = e.revive ? 9 : e.life ? (x.one ? (last ? .8 : .5) - low.find(([v]) => v > 0)[0] : (last ? .9 : .6) - mean) : last ? .01 : 0;
+      if (need > 0 && (!pick || need > pick.need)) pick = { id, at, need };
+    }
+    if (!pick) break;
+    // 端末の「続きの記録」の代わりに、今の戦いと同じ印だけを渡す
+    const itemRun = { no: b.run.story, seed: b.run.seed, step: b.run.step, rev: b.run.itemRev || 0 };
+    const spent = Q.beatQuestItemSpend({ ...s, itemRun, battle: b }, b, pick.id, pick.at);
+    assert(spent, '道具を使えない ' + pick.id);
+    s.items = spent.items;
+    b = spent.battle;
+  }
+  return b;
 }
 function advance(s, b) {
   const next = b.run.lap ? Q.beatQuestLapNext : Q.beatQuestRunNext;
@@ -192,6 +218,7 @@ function fight(s, opt, settle) {
       b = Q.beatQuestLapResolve(s, b, i => 'test-' + run.step + '-' + i, opt.now || 0).battle;
     }
     if (b.over !== 'win' || b.run.ended) break;
+    if (!run.lap && !run.train) b = useItems(settle ? s : { ...s }, settle ? b : { ...b, run: { ...b.run, drop: [] } }); // 固定の隊は戦利品を受け取らない
     if (opt.bossTeam && run.step === run.foes.length - 2) s = opt.bossTeam;
     b = advance(s, b);
   }

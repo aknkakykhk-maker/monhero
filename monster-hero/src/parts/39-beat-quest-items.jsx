@@ -142,6 +142,7 @@ const beatQuestItemFoeUp = (b) => {
   const [, hp, atk] = BEAT_QUEST_ITEM_FOE_UP[Math.min(lv, BEAT_QUEST_ITEM_FOE_UP.length) - 1];
   f.hpMax = Math.max(1, Math.round(f.hpMax * hp)); f.hp = f.hpMax;
   for (const k of ['atk', 'pow', 'wise']) if (Number.isFinite(f[k])) f[k] = Math.round(f[k] * atk);
+  if (f.port) beatQuestPortShieldFit(f);
 };
 const beatQuestItemBegin = (b, charm, phase = false, bag = b.run?.itemBag) => {
   if (!BEAT_QUEST_ITEMS_ON || !b.run?.story || b.run.cond || b.run.train) return b;
