@@ -61,6 +61,17 @@ async function setup(no) {
   let bad = 0;
   try {
     const { page, errors } = await openQuest(browser);
+    // 録画は画面の時計を SLOW 倍に遅くして撮り、あとで元の速さへ戻す(描画が遅い機械でもコマが粗くならない)
+    const SLOW = 0.3, cdp = await page.context().newCDPSession(page);
+    if (video) {
+      await cdp.send('Animation.enable'); await cdp.send('Animation.setPlaybackRate', { playbackRate: SLOW });
+      await page.evaluate((k) => {
+        const now = performance.now.bind(performance), t0 = now(), later = window.setTimeout.bind(window), raf = window.requestAnimationFrame.bind(window);
+        performance.now = () => t0 + (now() - t0) * k;
+        window.setTimeout = (f, ms = 0, ...a) => later(f, ms / k, ...a);
+        window.requestAnimationFrame = (f) => raf(() => f(performance.now()));
+      }, SLOW);
+    }
     await page.setViewportSize({ width, height });
     for (const no of eps) try {
       await page.evaluate(setup, no);
@@ -76,10 +87,10 @@ async function setup(no) {
         await page.waitForTimeout(3200); await shot('4後');
         console.log(no, JSON.stringify({ was, ...r, sounds: r.sounds.length }));
       } else {
-        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bq-trait-')), at = [], t0 = performance.now();
-        const take = async (ms) => { const until = performance.now() + ms; do { const t = performance.now() - t0; fs.writeFileSync(path.join(dir, at.length + '.jpg'), await page.screenshot({ type: 'jpeg', quality: 90 })); at.push(t); } while (performance.now() < until); };
-        await take(1400); const offset = performance.now() - t0, r = await page.evaluate(() => traitClip.hit()); await take(5200);
-        const end = performance.now() - t0;
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bq-trait-')), at = [], t0 = performance.now(), clock = () => (performance.now() - t0) * SLOW; // 画面の中の時刻
+        const take = async (ms) => { const until = clock() + ms; do { const t = clock(); fs.writeFileSync(path.join(dir, at.length + '.jpg'), await page.screenshot({ type: 'jpeg', quality: 90 })); at.push(t); } while (clock() < until); };
+        await take(1400); const offset = clock(), r = await page.evaluate(() => traitClip.hit()); await take(3600);
+        const end = clock();
         fs.writeFileSync(path.join(dir, 'frames'), at.map((t, i) => `file ${i}.jpg\nduration ${((at[i + 1] ?? end) - t) / 1000}`).concat(`file ${at.length - 1}.jpg`).join('\n') + '\n');
         const args = ['-y', '-loglevel', 'error', '-f', 'concat', '-i', path.join(dir, 'frames')];
         const tr = r.sounds.map((s, i) => { args.push('-i', path.resolve(__dirname, '../../monster-hero', s.src)); return `[${i + 1}:a]adelay=${Math.round(offset + s.at / r.speed)}:all=1[s${i}]`; });

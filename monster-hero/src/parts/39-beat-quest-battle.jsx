@@ -2631,7 +2631,7 @@ const BEAT_QUEST_PORT_BATTLE_CSS = `
 .mhqs .brace-stamp[data-beat-quest-port-stamp=steal]{color:#ffe1f2;-webkit-text-stroke-color:#5c123f;animation-delay:1.05s}.mhqs .brace-stamp[data-beat-quest-port-stamp=hold]{animation-delay:.95s}
 .mhqs .brace-stamp[data-beat-quest-port-stamp][data-by=foe]{top:18.5%}
 /* 横長では下に数字が出るので、技の名前のすぐ下へ。敵の番は数字と顔の上 */
-@container bqps (min-aspect-ratio:1/1){.mhqs .brace-stamp[data-beat-quest-port-stamp],.mhqs .brace-stamp[data-beat-quest-port-stamp][data-by=foe]{top:20%;left:31%;font-size:min(6.4cqw,12cqh,46px)}}
+@container bqps (min-aspect-ratio:1/1){.mhqs .brace-stamp[data-beat-quest-port-stamp],.mhqs .brace-stamp[data-beat-quest-port-stamp][data-by=foe]{top:18%;left:21%;font-size:min(3.7cqw,9cqh,34px)}}
 .mhqs .brace-stamp[data-beat-quest-port-stamp] small{display:block;margin-top:4px;font-size:.46em;text-align:center;-webkit-text-stroke-width:5px}
 .bqpt-pose{position:absolute;inset:0;transform-origin:50% 94%;transition:scale .32s,rotate .32s;scale:var(--swell,1)}
 .bqpt-signal,.bqpt-vine{position:absolute;inset:0;z-index:2;width:100%;height:100%;overflow:visible;pointer-events:none}
