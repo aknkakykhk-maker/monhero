@@ -4,6 +4,7 @@ require('../shared-serve'); // :8899 が無ければ立てる
 //   node tools/mode/rhythm-dungeon-v2-browser-check.js            縦 390×844
 //   SHOT_DIR=<フォルダ> SHOT_W=320 SHOT_H=568 node …            止め絵も撮る(大きさは SHOT_W・SHOT_H)
 const { passTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -74,6 +75,7 @@ const enter = async (page) => { await click(page, '[data-rhythm-dungeon-enter]')
   const errors = [];
   const ctx = await browser.newContext({ viewport: { width: W, height: H } });
   await ctx.addInitScript(seed(true));
+  await ctx.addInitScript(eventStorySeed()); // 期間中のお話(お正月など)が画面を覆わないように
   await ctx.addInitScript(() => { localStorage.setItem('mh_rhythm_dungeon_v2_preview_proto', '1'); });
   const gearPuts = [];
   await ctx.route(/\/rest\/v1\/rpc\/rhythm_dungeon_weekly_gear_put/, (r) => { try { gearPuts.push(JSON.parse(r.request().postData() || '{}')); } catch (_) {} r.fulfill({ status: 200, contentType: 'application/json', body: '"ok"' }); });

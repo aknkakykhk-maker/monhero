@@ -3325,7 +3325,7 @@ const BeatQuestBakedArt = ({ kind, m, size, className, style, centered, mirrored
     })();
     return () => { alive = false; };
   }, [key, waiting]);
-  const url = mine || (keep ? keep.url : arm ? (got.key === look ? got.url : beatQuestArtDone.get(look)) : mine), armed = keep ? keep.arm : !!(mine && arm), inHand = keep ? keep.inHand : mine && arm ? arm.key : '';
+  const url = mine || (keep ? keep.url : arm ? (got.key === look ? got.url : beatQuestArtDone.get(look)) : mine), armed = keep ? keep.arm : mine && arm ? (arm.wear ? 'wear' : 'arm') : '', inHand = keep ? keep.inHand : mine && arm ? arm.key : '';
   const imgRef = React.useRef(null);
   React.useEffect(() => { // 持ち替えた時だけ、小さくはねる(0.16秒)
     const was9 = last.current; last.current = url ? { look, url, arm: armed, inHand } : null;
@@ -3341,7 +3341,7 @@ const BeatQuestBakedArt = ({ kind, m, size, className, style, centered, mirrored
     beatQuestFormFlash(imgRef.current);
   }, [formFlash, formKey, !!src]);
   const formAttr = kind === 'body' && beatQuestBeforeSrc(sp) && form ? (before ? 'before' : 'after') : undefined;
-  const big = url && armed && BEAT_QUEST_GRIP.has(sp) ? 1 + BEAT_QUEST_GRIP_PAD * 2 : 0;
+  const big = url && armed && (BEAT_QUEST_GRIP.has(sp) || armed === 'wear') ? 1 + BEAT_QUEST_GRIP_PAD * 2 : 0;
   if (kind === 'body' && centered && src) return <BeatQuestBodyImage sp={sp} src={src} className={className} style={big ? { ...style, scale: String(big), '--wk': big } : style} baked={!!url} mirrored={mirrored} imgRef={imgRef} dataForm={formAttr} wield={big ? '' : undefined} />;
   // 焼けるまでの空の枠も <img>(画面ごとの img の大きさの決まりがそのまま効き、焼けたときに位置がずれない)
   return <img ref={imgRef} data-form={formAttr} className={className} src={src || BEAT_QUEST_BLANK_IMG} alt="" draggable={false} style={style} />;
