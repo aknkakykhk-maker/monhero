@@ -57,7 +57,7 @@ function MsxMemoSheet({ title, onClose, children }) {
 }
 // 棚の並び(上から)。まだ作っていない行事の品は、芯の表 MEMENTO に足すまで「これから」と出る
 const MSX_SHELF = Object.freeze([['クリスマス', 'xmas'], ['バレンタイン', 'val'], ['花見', 'hana'], ['七夕', 'tana'], ['夏祭り', 'natsu'], ['ハロウィン', 'hw'], ['お正月', 'sho']].map(([name, k]) => Object.freeze({ name, ids: Object.freeze([1, 2, 3].map((y) => `${k}${y}`)) })));
-const MSX_SHELF_ART = Object.freeze({ tate: 'images/success/season/kinen/kinen-shelf-tate.webp', mini: 'images/success/season/kinen/kinen-shelf-mini.webp', base: 'images/success/season/kinen/kinen-base.webp', title: 'images/success/season/kinen/title-kinen.webp' });
+const MSX_SHELF_ART = Object.freeze({ tate: 'images/success/season/kinen/kinen-shelf-tate.webp', mini: 'images/success/season/kinen/kinen-shelf-mini.webp', base: 'images/success/season/kinen/kinen-base.webp', title: 'images/success/season/kinen/title-kinen.webp', plate: 'images/success/season/kinen/nameplate.webp' });
 // 縦の棚の絵(1170×2532)の中の、3列と7段の真ん中・板の字の高さ。品の絵は 270×270
 const MSX_SHELF_X = [235, 585, 935]; const MSX_SHELF_Y = (i) => 400 + 324 * i; const msxPc = (v, n) => `${Math.round((v / n) * 1e4) / 100}%`;
 function MsxMemPic({ id, small = false }) { const L = MSX_MEMO_LOOK[id]; return <img src={L ? L.art : MSX_SHELF_ART.base} alt="" draggable={false} className={small ? 's' : undefined}/>; }
@@ -83,7 +83,7 @@ function MsxMemShelf({ memo, onClose }) {
       {MSX_SHELF.map((r, y) => { const any = r.ids.some(can); return <React.Fragment key={r.name}>
         {r.ids.map((k, x) => { const ok = can(k); const got = ok && memo.got[k] > 0; const st = { left: msxPc(MSX_SHELF_X[x] - 135, 1170), top: msxPc(MSX_SHELF_Y(y) - 135, 2532) }; if (!ok) return <span key={k} className="it no" style={st} data-msx-shelf-no={k}><MsxMemPic id=""/>{any ? <small>これから</small> : null}</span>; if (got) i += 1;
           return <button type="button" key={k} className={`it${got ? ' got' : ''}`} style={{ ...st, '--i': i }} onClick={() => setOne(k)} aria-label={got ? M[k].name : `${r.name} ${x + 1}年目 まだ持っていない`} data-msx-shelf-it={k}><MsxMemPic id={got ? k : ''}/></button>; })}
-        <span className={`nm${any ? '' : ' no'}`} style={{ top: msxPc(MSX_SHELF_Y(y) + 152, 2532) }}>{r.name}{any ? null : <small>これから</small>}</span></React.Fragment>; })}
+        <span className={`nm${any ? '' : ' no'}`} style={{ top: msxPc(MSX_SHELF_Y(y) + (y === 6 ? 141 : 152), 2532) }}>{r.name}{any ? null : <small>これから</small>}</span></React.Fragment>; })}
     </div></div>{one ? <MsxMemOne id={one} n={memo.got[one] || 0} onClose={() => setOne('')}/> : null}</div>;
   return at && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? ReactDOM.createPortal(node, at) : node;
 }
@@ -99,7 +99,7 @@ const MSX_MEM_CSS = `
 .msx .msx-mem>i{position:absolute;left:0;right:0;bottom:2px;height:11px;border-radius:3px;background:linear-gradient(#ffd98a 0 2px,#d98f2e 2px 6px,#a8621a 6px);box-shadow:0 0 0 1px #5a2c0a,0 3px 4px #0007}
 .msx .msx-memo-mini{position:relative;flex:none;display:block;width:100%;aspect-ratio:1856/335;margin:0;padding:0;border:0;background:none;box-shadow:0 4px 5px #0008;min-height:0;overflow:visible}.msx .msx-memo-mini .fr{position:absolute;inset:0;width:100%;height:100%}
 .msx .msx-memo-mini span{position:absolute;top:1.5%;width:13.47%;aspect-ratio:1}.msx .msx-memo-mini span img{display:block;width:100%;height:100%;object-fit:contain}
-.msx .msx-memo-mini b{position:absolute;left:0;right:0;bottom:3%;height:20%;display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1;font-weight:900;color:#4a2208;text-shadow:0 1px 0 #ffd48a99}.msx .msx-memo-mini:active{transform:translateY(2px)}
+.msx .msx-memo-mini b{position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);height:21px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0 16px;background:url(${MSX_SHELF_ART.plate}) center/100% 100%;font-size:12px;line-height:1;font-weight:900;color:#fff3cf;text-shadow:0 1px 2px #1a0800;white-space:nowrap}.msx .msx-memo-mini:active{transform:translateY(2px)}
 .msx.v3.kit .v-hm-refresh.v-body:has(.msx-memo-mini) .v-scene.hm{height:clamp(158px,calc(var(--mh-vh) - 605px),340px)}
 .msx .msx-shelf{position:absolute;inset:0;z-index:39;display:flex;flex-direction:column;background:#1d0f06}.msx .msx-shelf .v-hd{flex:none}
 .msx .msx-shelf .sc{flex:1;min-height:0;overflow:auto;overflow-x:hidden;overscroll-behavior:contain;container-type:size;display:flex;justify-content:center;align-items:flex-start}
@@ -107,8 +107,8 @@ const MSX_MEM_CSS = `
 .msx .msx-shelf .fr{position:absolute;inset:0;width:100%;height:100%;border-radius:12px}.msx .msx-shelf .tt{position:absolute;left:50%;top:5.6%;height:5.1%;width:auto;transform:translate(-50%,-50%)}
 .msx .msx-shelf .it{position:absolute;width:23.08%;aspect-ratio:1;display:block;margin:0;padding:0;border:0;background:none;box-shadow:none;min-height:0}.msx .msx-shelf .it img{display:block;width:100%;height:100%;object-fit:contain}
 .msx .msx-shelf .it.got img{animation:msxShelf .42s calc(var(--i)*70ms) cubic-bezier(.3,1.4,.5,1) both}@keyframes msxShelf{from{transform:translateY(-34%) scale(.8);opacity:0}}.msx .msx-shelf .it:active img{transform:scale(1.08)}
-.msx .msx-shelf .it.no{pointer-events:none}.msx .msx-shelf .it.no img{opacity:.6}.msx .msx-shelf .it small{position:absolute;left:-10%;right:-10%;top:46%;text-align:center;font-size:11px;font-weight:700;color:#d8c39a}
-.msx .msx-shelf .nm{position:absolute;left:12%;right:12%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;gap:8px;font-size:clamp(11px,3.5cqw,16px);line-height:1;font-weight:900;color:#431d05;text-shadow:0 1px 0 #ffd48a99;pointer-events:none;white-space:nowrap}.msx .msx-shelf .nm.no{color:#6b3a14}.msx .msx-shelf .nm small{font-size:11px;font-weight:700}
+.msx .msx-shelf .it.no{pointer-events:none}.msx .msx-shelf .it.no img{opacity:.6}.msx .msx-shelf .it small{position:absolute;left:-10%;right:-10%;top:46%;text-align:center;font-size:12px;font-weight:900;color:#ffe6a8;text-shadow:0 1px 3px #001010}
+.msx .msx-shelf .nm{position:absolute;left:50%;transform:translate(-50%,-50%);height:clamp(19px,5.6cqw,26px);min-width:31%;box-sizing:border-box;padding:0 16px;background:url(${MSX_SHELF_ART.plate}) center/100% 100%;display:flex;align-items:center;justify-content:center;gap:7px;font-size:clamp(12px,3.6cqw,16px);line-height:1;font-weight:900;color:#fff3cf;text-shadow:0 1px 2px #1a0800;pointer-events:none;white-space:nowrap}.msx .msx-shelf .nm small{font-size:11px;font-weight:900;color:#ffc861}
 .msx-memo-ttl{font-size:16px;font-weight:900;text-align:center}.msx-memo-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;max-height:56vh;overflow:auto}.msx-memo-one{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.msx-memo-one img{height:min(170px,38vh);max-width:100%;object-fit:contain}.msx-memo-one b{font-size:16px;font-weight:900}.msx-memo-one small{font-size:11px;font-weight:700}
 @media (prefers-reduced-motion:reduce){.msx .msx-shelf .it.got img{animation:none}}
 `;

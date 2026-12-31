@@ -39,14 +39,22 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
-  { date:'2027-01-01 01:33', type:'update', group:'success', status:'new', releaseFlag:'monsucSeason', helpId:'success-dex',
+  { date:'2027-01-01 01:39', type:'update', group:'success', status:'new', releaseFlag:'monsucSeason', helpId:'success-dex',
     title:'モンヒロサクセスに「そりすべりの丘」を追加',
-    image:'images/success/season/news-xmas3.webp',
+    image:'images/success/season/news-xmas3.webp?v=5297d5305c26',
     items:[
       'モンヒロサクセスで3年目の12月に「遊ぶ」を選ぶと、雪の丘で「そりすべりの丘」が始まります。',
       'うしろへ引いて放すと、モンスターを乗せたそりがすべります。強く引くほど遠くまで進みます。3回のうち、旗の所で止められた回数が多いほど、選んだ能力が大きく伸びます。',
       '記念の品は「贈り物のそり」です。その育成の間、トレーニングの大成功の確率が2%上がります。',
       '次に始める育成からです。途中の育成は、始めた時の行事のまま続きます。',
+    ] },
+  { date:'2027-01-01 01:35', type:'update', group:'success', status:'new', releaseFlag:'monsucSeason', helpId:'success-dex',
+    title:'モンヒロサクセスに「記念の品の棚」ができました',
+    image:'images/success/season/news-tana.webp?v=37b500d38ae5',
+    items:[
+      'モンヒロサクセスの最初の画面に、行事でもらった記念の品を飾る棚ができました。押すと、行事ごと・年ごとに並んだ大きな棚が開きます。',
+      '品を押すと、効き目と、どの行事でもらったかを見られます。まだ持っていない所には空の台座が並び、押すと、もらえる行事が分かります。',
+      'これまでにもらった品も、そのまま棚に並びます。',
     ] },
   { date:'2027-01-01 01:20', type:'update', group:'success', status:'new', releaseFlag:'monsucSeason', helpId:'success-dex',
     title:'モンヒロサクセスに「プレゼントつかみどり」を追加',
