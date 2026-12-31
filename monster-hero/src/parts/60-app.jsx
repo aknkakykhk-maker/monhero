@@ -438,7 +438,7 @@ function MonsterHeroGame() {
     if(lastDifficulty)setRhythmSelectedDifficultyId(prev=>prev||lastDifficulty);
     // どこから入っても、まずモードえらび(2026-10-03・ユーザー指示「モンビーを始めたときにまずモード選択画面」)。
     // ソロはそこから曲えらび(RHYTHM_DEMO_HOME)へ進む
-    setGameState(opts&&typeof opts.to==='string'?opts.to:'RHYTHM_MODE_SELECT');
+    if (!opts?.questOwner || beatQuestSlotCanAct(opts.questOwner)) setGameState(opts&&typeof opts.to==='string'?opts.to:'RHYTHM_MODE_SELECT');
   };
   React.useLayoutEffect(()=>{
     if(gameState!=='RHYTHM_DEBUG'||!rhythmDebugTarget.current)return;
@@ -3979,7 +3979,7 @@ function MonsterHeroGame() {
   const [beatRush, setBeatRush] = useState(null);
   useEffect(() => {
     if (typeof BEAT_QUEST_RUSH_GO !== 'object') return undefined;
-    BEAT_QUEST_RUSH_GO.open = async (no) => { await openRhythmDemo({ to: 'RHYTHM_DEMO_HOME' }); setBeatRush({ no }); };
+    BEAT_QUEST_RUSH_GO.open = async (no) => { const owner=beatQuestSlotToken(); if (!beatQuestSlotCanAct(owner)) return; await openRhythmDemo({ to: 'RHYTHM_DEMO_HOME', questOwner:owner }); if (beatQuestSlotCanAct(owner)) setBeatRush({ no }); };
     return () => { BEAT_QUEST_RUSH_GO.open = null; };
   });
   useEffect(() => {
@@ -6589,10 +6589,28 @@ function MonsterHeroGame() {
     window.mhBeatQuestPlayStory = (id) => setEventReplay({ id, step: 0, live: true, opened: true });
     return () => { try { delete window.mhBeatQuestPlayStory; } catch (_) { /* 何もしない */ } };
   }, []);
+  const questPageOwner = beatQuestSlotToken();
+  const [questSwitching,setQuestSwitching] = useState(false);
   const [questReplays, setQuestReplays] = useState(() => beatQuestSlotReplayRead());
+  useEffect(() => {
+    const route = (kind) => {
+      // 旧画面のタイマー・購読・演奏を片づけてから保存の世代を替える。
+      ReactDOM.flushSync(() => {
+        if (kind === 'close') {
+          setQuestSwitching(true); setBeatRush(null); setEventReplay(null); setRhythmPlay(null); setGameState('RHYTHM_HUB');
+        } else {
+          setQuestSwitching(false); setQuestReplays(beatQuestSlotReplayRead());
+          debugQuestReturn.current = false;
+          setGameState(kind === 'enter' ? 'RHYTHM_HUB' : 'RHYTHM_MODE_SELECT');
+        }
+      });
+    };
+    beatQuestSlotApp = route;
+    return () => { if (beatQuestSlotApp === route) beatQuestSlotApp = null; };
+  }, []);
   const markRhythmEventStorySeen = async (storyId) => {
     if (/^bq_ch[0-9]+_ep[0-9]+$/.test(storyId)) {
-      try { setQuestReplays(await beatQuestSlotReplayMark(storyId)); } catch (_) { /* 回想を書けなくても話は進める */ }
+      try { const owner = beatQuestSlotToken(), next = await beatQuestSlotReplayMark(storyId,owner); if (beatQuestSlotIs(owner)) setQuestReplays(next); } catch (_) { /* 回想を書けなくても話は進める */ }
       return;
     }
     const seen = normalizeRhythmEventRewardClaims(rhythmEventStorySeenRef.current);
@@ -10577,7 +10595,7 @@ function MonsterHeroGame() {
     rhythmDungeonStory5Seen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes('rhythm_dungeon_story_5'),
     // ビートクエスト第1章のお話(bq_ch1_ep1〜10)。以前の見た印はデータ1を消すまで有効。ほかの遊びの印は変えない
     ...Object.fromEntries((typeof EVENT_REPLAYS !== 'undefined' && Array.isArray(EVENT_REPLAYS) ? EVENT_REPLAYS : []).filter(ev => ev && ev.group === 'beat_quest').map(ev => [ev.unlockedKey,
-      !!questReplays?.seen.includes(ev.id) || (BEAT_QUEST_SLOT === 1 && !questReplays?.reset && Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(ev.id))])),
+      !!questReplays?.seen.includes(ev.id) || (beatQuestSlotCurrent() === 1 && !questReplays?.reset && Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(ev.id))])),
     // クリスマスの序章(イベントページで読んだら、回想にも並ぶ。読んだ印は mh_xmas_story_v1)
     xmasStory00Seen: Array.isArray(xmasStoryClearedIds) && xmasStoryClearedIds.includes('xs00'),
     symphonyEventSeen: Array.isArray(rhythmEventStorySeen) && rhythmEventStorySeen.includes(SYMPHONY_STORY_ID) };
@@ -24390,6 +24408,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           // ビートクエスト(2026-12-11 段1): ダンジョンと同じく、ビートランク・ミッション・クリア回数だけ入れ、戦いの結果を覚える。
           // 自己ベスト・全国ランキング・実績には入れない(CLAUDE.md ⑦)
           if(rhythmPlay.from==='quest'){
+            if (!beatQuestSlotCanAct(questPageOwner)) return;
             // ターン制(T1): 1つの技の短い譜面ごとに戦いを進めるだけ(ビートランク・ミッション・記録には入れない)
             if(rhythmPlay.dungeon&&rhythmPlay.dungeon.quest&&rhythmPlay.dungeon.quest.turn){if(typeof beatQuestTurnDone==='function')await beatQuestTurnDone(result,rhythmPlay.dungeon.quest);return;}
             if(result?.assist!==true){
@@ -24397,7 +24416,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               await saveMissionProgress('beatPlay'); if(result?.cleared!==false)await saveMissionProgress('beatClear');
               if(result?.cleared!==false){ try{ setRhythmClearTotal(await addRhythmClearTotal()); }catch{} }
             }
-            if(typeof beatQuestFinishBattle==='function')await beatQuestFinishBattle(result,rhythmPlay.dungeon&&rhythmPlay.dungeon.quest);
+            if(beatQuestSlotCanAct(questPageOwner) && typeof beatQuestFinishBattle==='function')await beatQuestFinishBattle(result,rhythmPlay.dungeon&&rhythmPlay.dungeon.quest);
             return;
           }
           // レイドバトルのモンヒロビート挑戦: ジャックへのダメージの処理を始めたうえで、ふつうの演奏と同じく
@@ -24525,7 +24544,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             if(RHYTHM_HELL_STORY_TRIGGER==='after-result')rhythmHellStoryAfterResultRef.current=true;
             else if(RHYTHM_HELL_STORY_TRIGGER==='home'||RHYTHM_HELL_STORY_TRIGGER==='release')setRhythmEventStoryPending(prev=>prev||RHYTHM_HELL_STORY_ID);
           }
-          void recordRhythmAchievements(records,{initialRecords:rhythmBestRecords});if(rhythmPlay.from==='demo'||rhythmPlay.from==='multi'||rhythmPlay.from==='raid')submitRhythmRankingScore(rhythmPlay.song,rhythmPlay.difficulty,result);}} onExit={(info)=>{if(rhythmPlay.from==='raid'){void exitRaidJackRhythmPlay(info?.noSong===true);return;}if(rhythmPlay.from==='quest'){/* 記録を読み終えるまで、演奏の最後の絵を残す(読み込み中の画面をはさまない) */const played=rhythmPlay;beatQuestPlayReturn(()=>{if(gameStateNowRef.current!=='RHYTHM_PLAY')return;if(played.dungeon?.quest?.rush&&!played.dungeon.quest.rush.attack)BEAT_QUEST_OPEN_AT.v='map';setRhythmPlay(null);setGameState('RHYTHM_QUEST');});return;}if(rhythmPlay.from==='dungeon'){/* 結果まで行かずにやめたら、その階は数えずに帰還(終えた後なら何もしない)。曲を読めず一度も始まらなかった時は帰還にせず、同じ曲を選んだ画面へ戻す */if(info?.noSong!==true&&typeof rhythmDungeonAbandonFloor==='function')void rhythmDungeonAbandonFloor();setRhythmPlay(null);setGameState(rhythmPlay.dungeonBack==='RHYTHM_ENDLESS'?'RHYTHM_ENDLESS':'RHYTHM_DUNGEON');return;}if(rhythmPlay.from==='multi'&&!RHYTHM_MULTI.hasReported(rhythmPlay.multiStartId))RHYTHM_MULTI.reportResult(rhythmPlay.multiStartId,null,true,{diffId:rhythmPlay.difficulty.id,noPenalty:info?.noSong===true});if(rhythmPlay.from==='lineAdjust'){rhythmLineAdjustRestore(rhythmLineAdjust?.orig);setRhythmLineAdjust(null);}if(rhythmPlay.from==='preview')setRhythmPreview(null);const back=rhythmPlay.from==='multi'?'RHYTHM_MULTI':rhythmPlay.from==='calibration'||rhythmPlay.from==='lineAdjust'||rhythmPlay.from==='preview'?'RHYTHM_OPTIONS':rhythmPlay.backTo==='RHYTHM_DEBUG_SELECT'?'RHYTHM_DEBUG_SELECT':rhythmPlay.backTo==='RHYTHM_NOTE_DEX'?'RHYTHM_NOTE_DEX':rhythmPlay.from==='debug'||rhythmPlay.from==='proto'?'RHYTHM_DEBUG':'RHYTHM_DEMO_HOME';setRhythmPlay(null);setGameState(back);if(rhythmHellStoryAfterResultRef.current){rhythmHellStoryAfterResultRef.current=false;setEventReplay({id:RHYTHM_HELL_STORY_ID,step:0,live:true});}}} debugPlay={rhythmPlay.from==='debug'||rhythmPlay.from==='proto'} tutorial={rhythmPlay.from==='tutorial'||rhythmPlay.from==='notedex'} calibrating={rhythmPlay.from==='calibration'} lineAdjust={rhythmPlay.from==='lineAdjust'?rhythmLineAdjustProps:rhythmPlay.from==='preview'?rhythmPreviewProps:rhythmPlay.from==='listen'?rhythmListenProps:null} onApplyCalibration={async measured=>{
+          void recordRhythmAchievements(records,{initialRecords:rhythmBestRecords});if(rhythmPlay.from==='demo'||rhythmPlay.from==='multi'||rhythmPlay.from==='raid')submitRhythmRankingScore(rhythmPlay.song,rhythmPlay.difficulty,result);}} onExit={(info)=>{if(rhythmPlay.from==='raid'){void exitRaidJackRhythmPlay(info?.noSong===true);return;}if(rhythmPlay.from==='quest'){/* 記録を読み終えるまで、演奏の最後の絵を残す(読み込み中の画面をはさまない) */if(!beatQuestSlotCanAct(questPageOwner))return;const played=rhythmPlay;beatQuestPlayReturn(()=>{if(!beatQuestSlotCanAct(questPageOwner)||gameStateNowRef.current!=='RHYTHM_PLAY')return;if(played.dungeon?.quest?.rush&&!played.dungeon.quest.rush.attack)BEAT_QUEST_OPEN_AT.v='map';setRhythmPlay(null);setGameState('RHYTHM_QUEST');});return;}if(rhythmPlay.from==='dungeon'){/* 結果まで行かずにやめたら、その階は数えずに帰還(終えた後なら何もしない)。曲を読めず一度も始まらなかった時は帰還にせず、同じ曲を選んだ画面へ戻す */if(info?.noSong!==true&&typeof rhythmDungeonAbandonFloor==='function')void rhythmDungeonAbandonFloor();setRhythmPlay(null);setGameState(rhythmPlay.dungeonBack==='RHYTHM_ENDLESS'?'RHYTHM_ENDLESS':'RHYTHM_DUNGEON');return;}if(rhythmPlay.from==='multi'&&!RHYTHM_MULTI.hasReported(rhythmPlay.multiStartId))RHYTHM_MULTI.reportResult(rhythmPlay.multiStartId,null,true,{diffId:rhythmPlay.difficulty.id,noPenalty:info?.noSong===true});if(rhythmPlay.from==='lineAdjust'){rhythmLineAdjustRestore(rhythmLineAdjust?.orig);setRhythmLineAdjust(null);}if(rhythmPlay.from==='preview')setRhythmPreview(null);const back=rhythmPlay.from==='multi'?'RHYTHM_MULTI':rhythmPlay.from==='calibration'||rhythmPlay.from==='lineAdjust'||rhythmPlay.from==='preview'?'RHYTHM_OPTIONS':rhythmPlay.backTo==='RHYTHM_DEBUG_SELECT'?'RHYTHM_DEBUG_SELECT':rhythmPlay.backTo==='RHYTHM_NOTE_DEX'?'RHYTHM_NOTE_DEX':rhythmPlay.from==='debug'||rhythmPlay.from==='proto'?'RHYTHM_DEBUG':'RHYTHM_DEMO_HOME';setRhythmPlay(null);setGameState(back);if(rhythmHellStoryAfterResultRef.current){rhythmHellStoryAfterResultRef.current=false;setEventReplay({id:RHYTHM_HELL_STORY_ID,step:0,live:true});}}} debugPlay={rhythmPlay.from==='debug'||rhythmPlay.from==='proto'} tutorial={rhythmPlay.from==='tutorial'||rhythmPlay.from==='notedex'} calibrating={rhythmPlay.from==='calibration'} lineAdjust={rhythmPlay.from==='lineAdjust'?rhythmLineAdjustProps:rhythmPlay.from==='preview'?rhythmPreviewProps:rhythmPlay.from==='listen'?rhythmListenProps:null} onApplyCalibration={async measured=>{
           // 測った値をその場で設定へ入れて保存し、オプションへ戻す。
           // 判定窓・スコア・ランキングには触れない(入れるのは judgmentTimingOffsetMs だけ)
           const offsetMs=Number(measured&&measured.offsetMs);
@@ -24557,10 +24576,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           onPlayFloor={(song,difficulty,config)=>{if(rhythmSettings.quietDuringPlay)RHYTHM_QUIET_MODE.enter();setRhythmPlay({song,difficulty,from:'dungeon',dungeon:config,dungeonBack:gameState});setGameState('RHYTHM_PLAY');}}/>}
         {/* 入口まとめ・ビートクエスト(2026-12-11 段1・r1211-022)。見る印 mh_beat_quest_preview_proto の端末だけ開ける */}
         {typeof BeatQuestSlotStaleNotice === 'function' && (['RHYTHM_HUB','RHYTHM_QUEST','RHYTHM_MODE_SELECT'].includes(gameState) || rhythmPlay?.dungeon?.quest || bq0MemoryRoute) && <BeatQuestSlotStaleNotice />}
-        {gameState==='RHYTHM_HUB'&&(<RhythmBeatHubScreen onBack={()=>setGameState('RHYTHM_MODE_SELECT')}
+        {gameState==='RHYTHM_HUB'&&!questSwitching&&(<RhythmBeatHubScreen onBack={()=>setGameState('RHYTHM_MODE_SELECT')}
           onQuest={()=>setGameState('RHYTHM_QUEST')} onDungeon={()=>setGameState('RHYTHM_DUNGEON')} onEndless={()=>setGameState('RHYTHM_ENDLESS')} onOptions={()=>{setRhythmOptionsDraft(null);setRhythmOptionsBack('RHYTHM_HUB');setGameState('RHYTHM_OPTIONS');}}/>)}
         {gameState==='RHYTHM_QUEST'&&(<BeatQuestScreen onBack={()=>{setGameState(debugQuestReturn.current?'DEBUG_SETTINGS':'RHYTHM_HUB');debugQuestReturn.current=false;}}
-          onPlay={(song,difficulty,config)=>{if(rhythmSettings.quietDuringPlay)RHYTHM_QUIET_MODE.enter();setRhythmPlay({song,difficulty,from:'quest',dungeon:config});setGameState('RHYTHM_PLAY');}}/>)}
+          onPlay={(song,difficulty,config)=>{if(!beatQuestSlotCanAct(questPageOwner))return;if(rhythmSettings.quietDuringPlay)RHYTHM_QUIET_MODE.enter();setRhythmPlay({song,difficulty,from:'quest',dungeon:config});setGameState('RHYTHM_PLAY');}}/>)}
         {(gameState==='RHYTHM_MULTI'||gameState==='RHYTHM_MODE_SELECT')&&<RhythmMultiScreen key={gameState} profile={{name:breederName,level:breederLevel.level,icon:breederIcon,frame:profileFrameId}} resolveIconUrl={resolveIconUrl} masuMons={masuMons} masuPicker={{entries:unifiedMonsterEntriesSingleType.filter(e=>e.type==='masu'),renderSortFilterBar:renderMonsterSortFilterBar,renderCardBody:renderMonsterCardBody,cardClass:MONSTER_CARD_CLASS,cardStyle:MONSTER_CARD_STYLE}} buddyTickets={ownedItemCount(ownedItems, RHYTHM_BUDDY_TICKET_ITEM_ID)} onUseBuddyTicket={consumeBuddyTicket} onRefundBuddyTicket={refundBuddyTicket} onBuddySaveFailed={showStorageSaveFailed} onOpenMasuBeat={()=>openMasuBeat(gameState)} guideAssistantId={selectedAssistantId} sessionAssistants={rhythmAssistSessionEnabled()&&typeof assistantsUnlockedFrom==='function'?assistantsUnlockedFrom(rhythmEventStorySeen).filter(who=>who.id!=='momosuke'||momosukeIntroSeenFlag):[]} songs={rhythmDemoSongs(RHYTHM_SONGS)} difficultiesOf={song=>rhythmDemoDifficulties(song,RHYTHM_PLAY_DIFFICULTIES)} difficultyList={rhythmDemoDifficultyList(RHYTHM_PLAY_DIFFICULTIES)} bestRecords={rhythmBestRecords} onPreviewSong={setRhythmMultiPreviewSongId}
           onUserGesture={()=>{/* 全画面と画面ロック防止は、指で押した直後しか許されない。準備完了を押したこの場で頼んでおく(ひとりのときの「決定」と同じ) */if(rhythmSettings.quietDuringPlay)RHYTHM_QUIET_MODE.enter();}}
           multiLook={rhythmSettings.multiLook||'LIGHT'}
