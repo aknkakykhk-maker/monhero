@@ -30,7 +30,9 @@ const shades = async (page) => {
 };
 (async () => {
   let on = 0, bad = 0; must = (ok, text) => { if (!ok) bad++; console.log(`  ${ok ? 'OK' : 'NG'} ${text}`); };
+  const heard = new Set(); // 読みに来た効果音
   const server = http.createServer((req, res) => {
+    const se = /se-x-([\w-]+)\.mp3/.exec(req.url); if (se) heard.add(se[1]);
     const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
     const t = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.svg': 'image/svg+xml' }[path.extname(f).toLowerCase()] || 'application/octet-stream';
     res.writeHead(200, { 'Content-Type': t }); if (path.extname(f) !== '.js') { fs.createReadStream(f).pipe(res); return; }
@@ -77,5 +79,5 @@ const shades = async (page) => {
     for (let n = 3; n < 5; n++) await fight(n); await shot('7-guard'); await fight(5); await wait('[data-beat-quest-mugen=camp]'); await shot('8-camp'); const safe = (await val()).run.safe; await click('[data-beat-quest-mugen-next]'); await page.waitForFunction(() => JSON.parse(localStorage.getItem('mh_beat_quest_open_mugen_v1')).run.floor === 6); await wait('[data-beat-quest-mugen=doors]'); await fight(6); await fight(7, 'lose'); await shot('9-lost');
     { const m = await val(), farm = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_beat_quest_open_farm_v1'))); must(m.run === null && m.best === 6 && m.guard === 5 && farm.shard > 214 + safe.shard, '倒れても、番人までの分は全部と、後の分の半分が入る'); }
     await click('[data-beat-quest-mugen-close]'); await wait('[data-beat-quest-mugen=gate]'); await shot('10-gate-again'); must(await page.evaluate(() => !!document.querySelector('[data-beat-quest-mugen-start="6"]')), '次からは地下6階から始められる'); await click('.bqmg .mh-screen-head button'); await wait('[data-rhythm-hub]'); must(true, 'クエストへ戻れる');
-  } catch (e) { bad++; console.log('  NG ' + String((e && e.message) || e).slice(0, 500)); } finally { await browser.close(); server.close(); console.log(bad ? `NG ${bad}件` : 'すべて OK'); process.exit(bad ? 1 : 0); }
+  } catch (e) { bad++; console.log('  NG ' + String((e && e.message) || e).slice(0, 500)); } finally { console.log(`  効果音 ${[...heard].join(' ') || 'なし'}`); await browser.close(); server.close(); console.log(bad ? `NG ${bad}件` : 'すべて OK'); process.exit(bad ? 1 : 0); }
 })();

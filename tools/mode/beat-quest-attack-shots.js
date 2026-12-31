@@ -2,7 +2,7 @@
 // ビートクエストのビートアタックを、本物の画面で入口 → 難易度 → 演奏 → 結果、と押して確かめて撮る(r1226-690)。
 //   node tools/mode/beat-quest-attack-shots.js --out <フォルダ> [--size 390x844] [--boss 1] [--diff NORMAL]   … 大きさ・大ボスごとに分けて並べて回せる
 //   --movie … 入口から演奏・結果まで音つきで録画する(--play 40 秒ぶん演奏したら、残りは同じ成績で終えた事にして結果へ進む)
-//   --fall … わざと叩かず、倒れて終わる所まで
+//   --fall … ライフを残りわずかにして始め、大ボスの攻撃で倒れて終わる所まで
 // 保存データは撮るブラウザの中だけ。通信は止める。公開の印は、配る JS の中だけで入にする(ファイルは書き換えない)。演奏は自動の指が本物のノーツを叩く(tools/mode/lib/beat-quest-video.js)
 'use strict';
 const { passTitle } = require('../boot/pass-boot'), V = require('./lib/beat-quest-video.js'), { audioTapInit } = require('../battle/lib/audio-tap.js'), path = require('path'), http = require('http'), fs = require('fs');
@@ -12,7 +12,9 @@ const farmShots = fs.readFileSync(path.join(__dirname, 'beat-quest-farm-shots.js
 const KEY = 'mh_beat_quest_open_attack_v1', T = `${BOSS}-${W}x${H}`;
 (async () => {
   let on = 0, bad = 0, seen = null; const must = (ok, text) => { if (!ok) bad++; console.log(`  ${ok ? 'OK' : 'NG'} ${text}`); };
+  const heard = new Set(); // 読みに来た効果音
   const server = http.createServer((req, res) => {
+    const se = /se-x-([\w-]+)\.mp3/.exec(req.url); if (se) heard.add(se[1]);
     const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
     const t = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' }[path.extname(f).toLowerCase()] || 'application/octet-stream';
     res.writeHead(200, { 'Content-Type': t }); if (path.extname(f) !== '.js') { fs.createReadStream(f).pipe(res); return; }
@@ -38,9 +40,9 @@ const KEY = 'mh_beat_quest_open_attack_v1', T = `${BOSS}-${W}x${H}`;
     await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 60000 }); await closeAll(); await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click()); await wait('[data-rhythm-mode-hub]', 30000); await closeAll();
     await click('[data-rhythm-mode-hub]'); await wait('[data-rhythm-hub]'); await closeAll(); must(on > 0, '印を入にして配った'); await page.waitForTimeout(500); await snap('0-hub');
     await click('[data-rhythm-hub-dungeon]'); await wait('[data-beat-quest-attack=gate]'); await click(`[data-beat-quest-attack-diff="${DIFF}"]`); await shot('1-gate');
-    let cam = null; if (MOVIE) { await page.waitForTimeout(600); cam = await V.recorder(page, W, H); await cam.start(); await page.waitForTimeout(1800); } if (!FALL) await page.evaluate(V.FINGERS);
+    let cam = null; if (MOVIE) { await page.waitForTimeout(600); cam = await V.recorder(page, W, H); await cam.start(); await page.waitForTimeout(1800); } await page.evaluate(V.FINGERS);
     await click('[data-beat-quest-attack-go]'); await wait('[data-bqa-front]', 40000);
-    if (FALL) { await page.waitForFunction(() => window.__R.n > 0, null, { timeout: 40000 }); await page.evaluate(() => { window.__R.life = 0.05; }); }
+    if (FALL) { await page.waitForFunction(() => window.__R.n > 0, null, { timeout: 40000 }); await page.evaluate(() => { window.__R.life = 0.03; }); }
     // 味方が攻撃する所・大ボスがためる所・攻撃した所
     if (!MOVIE) { await page.waitForFunction(() => window.__R.turn >= 2, null, { timeout: 60000 }); await page.waitForTimeout(220); await snap('2-play'); await page.waitForFunction(() => document.querySelector('.bqa-warn').style.opacity === '1', null, { timeout: 60000 }); await page.waitForTimeout(500); await snap('3-charge'); const blow = await page.evaluate(() => window.__R.turn + 1); await page.waitForFunction((n) => window.__R.turn >= n, blow, { timeout: 60000 }); await page.waitForTimeout(170); await snap('4-blow'); }
     if (FALL) { await page.waitForFunction(() => window.__R.fell, null, { timeout: 60000 }); await page.waitForTimeout(800); await snap('4b-down'); }
@@ -52,5 +54,5 @@ const KEY = 'mh_beat_quest_open_attack_v1', T = `${BOSS}-${W}x${H}`;
     if (MOVIE) { await page.waitForTimeout(3500); const m = await cam.stop(path.join(OUT, `attack-${T}.mp4`)); console.log(`  動画 ${m.sec.toFixed(0)}秒・${m.fps.toFixed(0)}コマ・音の口 ${m.taps}`); return; }
     await click('[data-beat-quest-attack-close]'); await wait('[data-beat-quest-attack=gate]'); await shot('6-gate-again'); await click('[data-beat-quest-attack-rank]'); await wait('[data-beat-quest-rank]'); await page.waitForTimeout(500); await snap('7-rank'); await page.evaluate(() => [...document.querySelectorAll('button')].find((x) => /^(閉じる|とじる)$/.test(x.textContent.trim()))?.click()); await page.waitForTimeout(400);
     await click('.bqat .mh-screen-head button'); await wait('[data-rhythm-hub]'); await page.waitForTimeout(400); await snap('8-hub-after'); must(true, 'クエストへ戻れる');
-  } catch (e) { bad++; console.log('  NG ' + String((e && e.message) || e).slice(0, 500)); if (seen) await seen.screenshot({ path: path.join(OUT, `ng-${T}.jpg`), type: 'jpeg' }).catch(() => {}); } finally { await browser.close(); server.close(); console.log(bad ? `NG ${bad}件` : 'すべて OK'); process.exit(bad ? 1 : 0); }
+  } catch (e) { bad++; console.log('  NG ' + String((e && e.message) || e).slice(0, 500)); if (seen) await seen.screenshot({ path: path.join(OUT, `ng-${T}.jpg`), type: 'jpeg' }).catch(() => {}); } finally { console.log(`  効果音 ${[...heard].join(' ') || 'なし'}`); await browser.close(); server.close(); console.log(bad ? `NG ${bad}件` : 'すべて OK'); process.exit(bad ? 1 : 0); }
 })();
