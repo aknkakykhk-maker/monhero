@@ -39,6 +39,9 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2027-01-01 03:15', type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title:'演奏が始まる直前に一時停止しても、止まったままになるように直しました',
+    items:['ビートクエストの戦いで、再開すると、最初のノーツから叩けます。'] },
   { date:'2027-01-01 02:51', type:'update', group:'success', status:'new', helpId:'success-body', image:'images/success/season/care-news.webp?v=b0ffb7145987',
     title:'休む・遊ぶ・通院に、それぞれの場面ができました',
     items:['休むと、モンスターが布団をかぶって眠り、朝になって起きてきます。がっつり休めた時は、眠る前に湯あがりの縁側で涼みます。',

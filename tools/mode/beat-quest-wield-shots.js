@@ -8,6 +8,7 @@
 //   --brace bare|guard|open … 後半のボスが大技の構えをしている番(--ep 7〜10)。guard は、守りの効果がかかっている形・open は、受け止めた後(体勢が崩れている)
 //   --dyed … 染めた色で撮る(--dye 'Suezo=custom:色相:彩度:明るさ,,…;Mocchi=…' で部位ごとの色を選ぶ。空は染めない)
 //   --wear chest-mask:U+arm-bangle:U … 装備の見た目を着けて撮る(39-beat-quest-wear.jsx。印は撮るブラウザの中だけ)/ --cold … 入口で焼けていない、いちばん遅い1回目から始める
+//   --moves … party の1体ずつが、自分の技を全部と武器の技を1つずつ出す所を撮る(<モンスター>-<番号>-<コマ>.jpg・舞台の所だけ。技の名前は moves.json)
 //   --patch … 組み立てずに、いまの 39-beat-quest-wield.jsx を画面へ流し込む(表と描き方の調整用。39-beat-quest-wield-grip.jsx も)/ --perf … 撮らずに重さを測る(CPU を4倍遅く・武器なし/あり)
 // 時計をこちらで送って撮るので、機械の遅さは写らない。保存は撮るブラウザの中だけ・通信は止める
 'use strict';
@@ -64,15 +65,16 @@ const BATTLE = async ([party, tier, ep, side, tech, on]) => {
       }
       fs.writeFileSync(path.join(OUT, 'segs.json'), JSON.stringify(segs)); console.log(`${n}コマ`, segs.map((x) => `${x.sc} ${x.from}-${x.to} 当たり${x.hit} 音${x.se.length}`).join(' / '), errs.length ? errs : 'エラー0'); return;
     }
-    for (const sc of SCENES) for (const on of [false, true]) {
-      if (ONLY && (ONLY === 'on') !== on) continue; const tag = `${sc}-${W}x${H}-${on ? 'on' : 'off'}`, tech = sc === 'tech' ? 'wa' : opt('--own', ''), id = await page.evaluate(BATTLE, [PARTY, tier, ep, sc === 'foe' ? 'foe' : 'ally', tech, on]);
+    const JOBS = has('--moves') ? await page.evaluate((P) => P.flatMap(([sp, form]) => [...new Set(beatQuestTechsOf(sp).map((t) => t.name)), 'wa'].map((n, i) => [n === 'wa' ? 'tech' : 'own', [[sp, form]], n, `${sp}-${String(i).padStart(2, '0')}`])), PARTY) : SCENES.map((sc) => [sc, PARTY, opt('--own', '')]), CLIP = has('--moves') ? { clip: { x: 0, y: 150, width: W, height: 420 } } : {}; if (has('--moves')) fs.writeFileSync(path.join(OUT, `moves-${PARTY[0][0]}.json`), JSON.stringify(JOBS.map((j) => [j[3], j[2]])));
+    for (const [sc, PARTY9, own9, name9] of JOBS) for (const on of [false, true]) {
+      if (ONLY && (ONLY === 'on') !== on) continue; const tag = name9 || `${sc}-${W}x${H}-${on ? 'on' : 'off'}`, tech = sc === 'tech' ? 'wa' : own9, id = await page.evaluate(BATTLE, [PARTY9, tier, ep, sc === 'foe' ? 'foe' : 'ally', tech, on]);
       await page.waitForTimeout(700); await page.waitForFunction(() => !document.querySelector('.bqx-box'), null, { timeout: 8000 }).catch(() => {});
       if (sc === 'stand') { await page.waitForFunction(() => { const l = [...document.querySelectorAll('.bqp-allies img')]; return l.length && l.every((x) => x.complete && x.naturalWidth > 1 && (!window.__mhBeatQuestWield || (/^blob:/.test(x.src) && x.hasAttribute('data-wield')))); }, null, { timeout: 20000 }); await page.waitForTimeout(500); await page.screenshot({ path: path.join(OUT, `${tag}.jpg`), type: 'jpeg', quality: 90 }); continue; }
       if (has('--wear') && !has('--cold')) await page.evaluate(async () => { for (const m of BEAT_QUEST_STORE.get().battle.members) { const w = beatQuestWearOf(m), a = BEAT_QUEST_WIELD.of(m); if (w && (await beatQuestWearReady(w)).gear) await beatQuestWearDressed(w, a ? a.form : ''); } }); // 遊ぶ時は、入口に並んだ3体の絵で先に焼けている
       if (has('--perf')) { // CPU を4倍遅くして、場面を N 回: 用意の時間・1コマの描く計算(rAF の中)・絵を置く面に増えた広さ・1コマの四角の数
         const cdp = await page.context().newCDPSession(page), all = [], quads = [], ready = []; let put = 0; await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
         for (let k = 0; k < Number(opt('--n', 3)); k++) {
-          if (k) { await page.evaluate(BATTLE, [PARTY, tier, ep, sc === 'foe' ? 'foe' : 'ally', tech, on]); await page.waitForTimeout(900); }
+          if (k) { await page.evaluate(BATTLE, [PARTY9, tier, ep, sc === 'foe' ? 'foe' : 'ally', tech, on]); await page.waitForTimeout(900); }
           await page.evaluate((id) => { const D = window.__pf = { d: [], q: [], px: 0, on: false, end: false, t0: performance.now(), ready: 0 }; window.__tick = (ms, o, q) => { if (o && !D.on) { D.on = true; D.ready = performance.now() - D.t0; } if (o) { D.d.push(ms); D.q.push(q); } else if (D.on) D.end = true; }; void beatQuestTurnDone({ judgments: { MARVELOUS: 28, GREAT: 6, MISS: 6 }, fullCombo: false, cleared: true, precise: 12 }, { turn: true, techId: id }); }, sc === 'foe' ? null : id);
           await page.waitForFunction(() => window.__pf.end, null, { timeout: 40000 }); const r = await page.evaluate(() => { const D = window.__pf; return { d: D.d, q: D.q, ready: D.ready, px: D.px }; }); all.push(...r.d.slice(2)); quads.push(...r.q.slice(2)); ready.push(r.ready); put = r.px; await page.waitForTimeout(300);
         }
@@ -81,9 +83,11 @@ const BATTLE = async ([party, tier, ep, side, tech, on]) => {
       }
       await page.evaluate(() => { const M = new Map(); window.__css = (dt) => { for (const a of document.getAnimations()) { let m = M.get(a); if (m === undefined) { m = Number(a.currentTime) || 0; try { a.pause(); } catch (e) {} } else m += dt * (a.playbackRate || 1); M.set(a, m); try { a.currentTime = m; } catch (e) {} } }; });
       await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 900))); await page.evaluate(([id, J]) => { window.__hit = 0; void beatQuestTurnDone({ judgments: J, fullCombo: false, cleared: true, precise: 12 }, { turn: true, techId: id }); }, [sc === 'foe' ? null : id, judge]);
-      const go = async (ms) => { await page.clock.runFor(ms); await page.evaluate((m) => window.__css(m), ms); }; let still = false, hit = 0; for (let i = 0; i < 120 && !hit; i++) { await go(33); await page.waitForTimeout(25); const s = await page.evaluate(() => [window.__hit, !!document.querySelector('.bqbout-still .fig'), performance.now()]); hit = s[0]; if (s[1] && !still && i > 4 && has('--still')) { still = true; await page.screenshot({ path: path.join(OUT, `${tag}-still.jpg`), type: 'jpeg', quality: 90 }); } }
+      const go = async (ms) => { await page.clock.runFor(ms); await page.evaluate((m) => window.__css(m), ms); }; let still = false, hit = 0; for (let i = 0; i < 120 && !hit; i++) { if (name9 && i === 12 && await page.evaluate(() => { const b = BEAT_QUEST_STORE.get().battle, l = b && b.log[b.log.length - 1]; return !!l && l.k === 'heal'; })) break; await go(33); await page.waitForTimeout(25); const s = await page.evaluate(() => [window.__hit, !!document.querySelector('.bqbout-still .fig'), performance.now()]); hit = s[0]; if (s[1] && !still && i > 4 && has('--still')) { still = true; await page.screenshot({ path: path.join(OUT, `${tag}-still.jpg`), type: 'jpeg', quality: 90 }); } }
+      if (!(hit > 0) && name9 && await page.evaluate(() => { const l = BEAT_QUEST_STORE.get().battle.log; return l.length && l[l.length - 1].k === 'heal'; })) { await page.clock.resume(); continue; } // 回復の技は別の画面
       if (!(hit > 0)) { console.log(tag, '舞台で描けていない', hit, errs, await page.evaluate(() => { const b = BEAT_QUEST_STORE.get ? BEAT_QUEST_STORE.get().battle : null, l = b && b.log && b.log[b.log.length - 1]; let x = null; try { x = b && BEAT_QUEST_BOUT.of(b); } catch (e) { x = String(e); } return JSON.stringify([l && [l.k, l.tech, l.target, l.v], x && (x.name || x), b && BEAT_QUEST_BOUT.state(b)]); }).catch((e) => String(e).slice(0, 200))); bad++; await page.clock.resume(); continue; }
-      let n = await page.evaluate(() => performance.now()); for (const [i, a] of AT.entries()) { while (n < hit + a - 1) { const m = Math.max(1, Math.min(33, Math.round(hit + a - n))); await go(m); n += m; } await page.screenshot({ path: path.join(OUT, `${tag}-${String(i).padStart(2, '0')}.jpg`), type: 'jpeg', quality: 90 }); }
+      let n = await page.evaluate(() => performance.now()); for (const [i, a] of AT.entries()) { while (n < hit + a - 1) { const m = Math.max(1, Math.min(33, Math.round(hit + a - n))); await go(m); n += m; } await page.screenshot({ path: path.join(OUT, `${tag}-${String(i).padStart(2, '0')}.jpg`), type: 'jpeg', quality: 90, ...CLIP }); }
+      if (name9) { const lack = await page.evaluate(() => BEAT_QUEST_BOUT.lack); if (lack && lack.length) { console.log(tag, own9, '絵の面(2048角)に入らなかった絵', lack.join(' ')); bad++; } }
       await go(2500); await page.clock.resume();
     }
     if (errs.length) { bad++; console.log(`${W}x${H} エラー`, errs); } else console.log(`${W}x${H} エラー0`);
