@@ -175,7 +175,8 @@ const BEAT_QUEST_ARM_HELP_GROW = 0.5; // 助ける技には威力が無いので
 const BEAT_QUEST_ARM_BUFFS = Object.freeze(['atkUp', 'defUp', 'regen']);
 const BEAT_QUEST_ARM_WEAKS = Object.freeze(['defDown', 'atkDown', 'elWeak']);
 const BEAT_QUEST_ARM_RULE = Object.freeze({
-  gutsStart: 60, gutsRound: 5,
+  gutsStart: 60, gutsRate: 0.05, // 始めのガッツ / ラウンドの終わりに戻る割合(その子のガッツの上限に対して・社長 r1226-614)
+ 
   ownPower: 0.6, ownLift: 0.1, // 空いた枠を埋める自分の技: 威力に掛ける数と、小さい一撃を補う分の上限(前は 1 と 0.5。武器を持たない方が早かった・r1223-404)
   // 効果の大きさは成績で変わる(0 にはしない)。long … この成績から続く効果が1ラウンド長い
   grades: Object.freeze([Object.freeze([0.95, 1.25]), Object.freeze([0.8, 1]), Object.freeze([0.6, 0.8]), Object.freeze([0, 0.5])]), long: 0.95,
@@ -444,7 +445,7 @@ const beatQuestArmApply = (st, i, t, p, dmg = 0) => {
     x.ab = x.ab || {};
     for (const id of BEAT_QUEST_ARM_BUFFS) if (R[id]) beatQuestArmPut(x.ab, id, fx(id), turns + (st.tl ? beatQuestTalentLong(m) : 0));
     if (R.longBuff) for (const b of Object.values(x.ab)) if (b.t > 0) b.t += R.longBuff;
-    if (R.teamGuts && Number.isFinite(x.guts)) x.guts = Math.min(100, x.guts + Math.round(fx('teamGuts')));
+    if (R.teamGuts && Number.isFinite(x.guts)) x.guts = Math.min(beatQuestGutsMaxOf(x), x.guts + Math.round(fx('teamGuts')));
     if (R.heal) x.hp = Math.min(x.hpMax, x.hp + Math.round(x.hpMax * fx('heal')));
   }
   for (const id of [...BEAT_QUEST_ARM_BUFFS, 'longBuff', 'teamGuts', 'heal']) if (R[id]) out.push(id);
@@ -511,12 +512,20 @@ const beatQuestArmRows = (st, m, t) => {
 const beatQuestArmGuardTech = (t) => !!t && t.from === 'arm' && (!!t.help || (!(t.line > 1) && BEAT_QUEST_ARM_GUARDS.includes(t.form))); // 味方だけを助ける技と、1つめの守りと回復の武器
 // 敵の番が終わったら、次の1回だけの物(ひるみ・守り)を使い切る
 const beatQuestArmFoeDone = (st) => { st.foe.stag = 0; st.aw = 0; beatQuestExFoeDone(st); };
+// 装備の刻印の、ガッツとライフの足し分(防具・アクセ m.fx + 武器 m.tl)。上限は1体に合わせて
+const BEAT_QUEST_ARM_KEEP_CAPS = Object.freeze({ gutsStart: 40, gutsCap: 50, gutsRound: 0.1, lifeRound: 0.06 });
+const beatQuestArmKeep = (m, k) => {
+  const pt = k === 'gutsStart' || k === 'gutsCap' ? 100 : 1, own = m && m.keepOn && m.fx && Number.isFinite(m.fx[k]) ? m.fx[k] * pt : 0, arm = m && m.tl && typeof beatQuestTalentOwn === 'function' ? beatQuestTalentOwn(m, k) : 0;
+  return Math.max(0, Math.min(BEAT_QUEST_ARM_KEEP_CAPS[k], own + arm));
+};
+// ラウンドの終わりに戻るガッツ(上限の5% + 刻印)
+const beatQuestArmGutsBack = (m) => Math.round(beatQuestGutsMaxOf(m) * (BEAT_QUEST_ARM_RULE.gutsRate * (m.keepOn && m.fx && m.fx.gutsUp > 0 ? m.fx.gutsUp : 1) + beatQuestArmKeep(m, 'gutsRound')));
 // ラウンドの終わり: 毎ラウンドの回復・ガッツ・残りラウンドを1つ減らす
 const beatQuestArmRoundEnd = (st) => {
   const tick = (box) => Object.fromEntries(Object.entries(box || {}).map(([k, x]) => [k, { v: x.v, t: x.t - 1 }]).filter(([, x]) => x.t > 0));
   for (const m of st.members) {
-    const rg = beatQuestArmOn(m.ab, 'regen');
-    if (m.hp > 0) { if (rg) m.hp = Math.min(m.hpMax, m.hp + Math.round(m.hpMax * rg)); if (Number.isFinite(m.guts)) m.guts = Math.min(100, m.guts + BEAT_QUEST_ARM_RULE.gutsRound); }
+    const rg = beatQuestArmOn(m.ab, 'regen') + beatQuestArmKeep(m, 'lifeRound');
+    if (m.hp > 0) { if (rg) m.hp = Math.min(m.hpMax, m.hp + Math.round(m.hpMax * rg)); if (Number.isFinite(m.guts)) m.guts = Math.min(beatQuestGutsMaxOf(m), m.guts + beatQuestArmGutsBack(m)); }
     m.ab = m.hp > 0 ? tick(m.ab) : {}; m.ac = m.hp > 0 && m.ac && m.ac.t > 1 ? { v: m.ac.v, t: m.ac.t - 1 } : null;
   }
   st.foe.ad = tick(st.foe.ad); st.armActed = false; beatQuestExRoundEnd(st); if (st.tl) beatQuestTalentRoundEnd(st);
@@ -682,6 +691,8 @@ const beatQuestArmBegin = (st, party, equip, carry) => {
   if (F) { if (F.hp) f.hpMax = f.hp = F.hp; if (F.atk) for (const k of ['atk', 'pow', 'wise']) f[k] = Math.max(1, Math.round(f[k] * F.atk)); }
   if (statOn) { const [h, a] = beatQuestArmFoeUp(no ? Number(no[1]) : f.lv); f.hpMax = Math.max(1, Math.round(f.hpMax * h)); f.hp = f.hpMax; for (const k of ['atk', 'pow', 'wise']) if (Number.isFinite(f[k])) f[k] = Math.max(1, Math.round(f[k] * a)); }
   if (equip.talent) beatQuestTalentBegin(st, party, equip); // 渡すのは公開の印が入の時だけ(beatQuestEquipOf)
+  // ガッツの刻印: 上限を上げてから、始めのガッツを足す(今週のボスには足さない)
+  if (statOn) st.members.forEach((m) => { m.keepOn = 1; const cap = Math.round(beatQuestArmKeep(m, 'gutsCap')); if (cap) m.gutsMax = BEAT_QUEST_GUTS_MAX + cap; if (Number.isFinite(m.guts)) m.guts = Math.min(beatQuestGutsMaxOf(m), m.guts + Math.round(beatQuestArmKeep(m, 'gutsStart'))); });
 };
 
 // ── 保存の形 ──

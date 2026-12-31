@@ -64,7 +64,7 @@ const beatQuestAutoDo = async (techId = '', expected = null) => {
     if ((expected && b !== expected) || !beatQuestAutoOneOn(b)) { skip = true; return null; }
     if (!b.run.lap) {
       const m = b.members[beatQuestTurnNow(b).i], t = m.techs.includes(techId) && beatQuestTechById(m.sp, techId, m);
-      if (!t || beatQuestTechCost(t) > (m.guts ?? BEAT_QUEST_GUTS_MAX)) { skip = true; return null; }
+      if (!t || beatQuestTechCost(t) > (m.guts ?? beatQuestGutsMaxOf(m))) { skip = true; return null; }
     }
     return beatQuestTurnResolve(s, beatQuestRunSettle(beatQuestTripAuto(beatQuestAutoTurn(s.battle, techId))));
   });

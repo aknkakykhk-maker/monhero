@@ -1082,6 +1082,8 @@ const beatQuestLostTechs = (sp, lv, saved, extra = null) => {
 };
 // ── ガッツ(②)。戦いの始めは満タン。技を使うと技表の guts だけ減り、ラウンドが回ると戻る。省エネは半分で済む ──
 const BEAT_QUEST_GUTS_MAX = 100;
+// 1体のガッツの上限(装備の刻印で 100 より上がる。戦いの隊員の gutsMax・無ければ 100)
+const beatQuestGutsMaxOf = (m) => (m && Number.isFinite(m.gutsMax) && m.gutsMax > 0 ? m.gutsMax : BEAT_QUEST_GUTS_MAX);
 const BEAT_QUEST_GUTS_REGEN = 5; // ラウンドごとに戻る量(社長 12/14「20ずつ戻るのはでかすぎない？5ぐらいにしたほうがいい」・r1213-001 追記44)
 const BEAT_QUEST_GUTS_REST = 45; // 「ためる」で余分に戻る量
 const BEAT_QUEST_BOSS_ROUNDS = 4; // 今週のボスの上限。物語には設けない
@@ -1395,7 +1397,7 @@ const beatQuestSelfFxApply = (st, i, t, p, sf, dmg = 0) => {
   const ids = Object.keys(sf); if (!ids.length) return [];
   const m = st.members[i], raw = Math.max(0, Math.min(1, Number(p && p.rate) || 0)), long = beatQuestStoryFxRateAt(st, p, raw, BEAT_QUEST_FX_RULE.longAt) ? 1 : 0;
   if (sf.drain > 0 && dmg > 0 && m.hp > 0) m.hp = Math.min(m.hpMax, m.hp + Math.max(1, Math.round(dmg * sf.drain / 100)));
-  if (sf.guts > 0 && Number.isFinite(m.guts)) m.guts = Math.min(BEAT_QUEST_GUTS_MAX, m.guts + Math.round(sf.guts));
+  if (sf.guts > 0 && Number.isFinite(m.guts)) m.guts = Math.min(beatQuestGutsMaxOf(m), m.guts + Math.round(sf.guts));
   if (sf.taunt > 0) beatQuestHateAdd(st, i, sf.taunt);
   if (sf.stealth > 0) beatQuestHateAdd(st, i, -sf.stealth);
   for (const id of BEAT_QUEST_FX_BY_ROUND) {
@@ -1554,7 +1556,7 @@ const beatQuestGuardEff = (rate, stars, story = false) => {
 // 成績に合わせた技の選び方(自動で選ぶとき・検査): ガッツの足りる技のうち、威力 × その成績での倍率がいちばん大きい物。無ければ「ためる」
 const beatQuestPickTechFor = (m, rate) => {
   if (!m || !Array.isArray(m.techs)) return BEAT_QUEST_REST_ID;
-  const g = Number.isFinite(m.guts) ? m.guts : BEAT_QUEST_GUTS_MAX;
+  const g = Number.isFinite(m.guts) ? m.guts : beatQuestGutsMaxOf(m);
   let best = null, bv = -1;
   for (const id of m.techs) { const t = beatQuestTechById(m.sp, id, m); if (!t || beatQuestTechCost(t) > g) continue; const v = (Number(t.power) || 0) * beatQuestAttackMul(rate, beatQuestStarsOf(t)); if (v > bv) { bv = v; best = id; } }
   return best || BEAT_QUEST_REST_ID;
@@ -2124,10 +2126,10 @@ const beatQuestSupportApply = (st, i, t, p, onAttack = false) => {
   const up = st.members.filter((x) => x.hp > 0);
   let v = 0, heal = 0;
   if (sup === 'heal') { let room = 0; up.forEach((x) => { room += x.hpMax; const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * S.heal * eff)); x.hp += h; v += h; }); heal = room > 0 ? (v / room) * 3 : 0; }
-  else if (sup === 'guts') { v = Math.round(S.guts * eff); up.forEach((x) => { if (Number.isFinite(x.guts)) x.guts = Math.min(BEAT_QUEST_GUTS_MAX, x.guts + v); }); }
+  else if (sup === 'guts') { v = Math.round(S.guts * eff); up.forEach((x) => { if (Number.isFinite(x.guts)) x.guts = Math.min(beatQuestGutsMaxOf(x), x.guts + v); }); }
   else if (sup === 'cheer') { v = Math.round(S.cheer * eff * 100); up.forEach((x) => { x.cheer = Math.max(Number(x.cheer) || 1, 1 + S.cheer * eff); }); }
   else if (sup === 'guard') { v = Math.round(S.guard * eff * 100); st.wall = Math.max(Number(st.wall) || 1, 1 + S.guard * eff); }
-  else if (sup === 'mend') { let room = 0; const g = Math.round(S.mend.guts * eff); up.forEach((x) => { room += x.hpMax; const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * S.mend.heal * eff)); x.hp += h; v += h; if (Number.isFinite(x.guts)) x.guts = Math.min(BEAT_QUEST_GUTS_MAX, x.guts + g); }); heal = room > 0 ? (v / room) * 3 : 0; }
+  else if (sup === 'mend') { let room = 0; const g = Math.round(S.mend.guts * eff); up.forEach((x) => { room += x.hpMax; const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * S.mend.heal * eff)); x.hp += h; v += h; if (Number.isFinite(x.guts)) x.guts = Math.min(beatQuestGutsMaxOf(x), x.guts + g); }); heal = room > 0 ? (v / room) * 3 : 0; }
   else if (sup === 'wind') { v = Math.round(S.wind * eff); if (v > 0) up.forEach((x) => beatQuestBuffPut(x, { id: 'first', name: BEAT_QUEST_TECH_FX.first.s, turns: BEAT_QUEST_TECH_FX.first.turns, bad: false, v })); }
   st.log.push({ k: 'heal', sup, ...(onAttack ? { onAttack: true } : {}), i, tech: t.name, id: t.id, rate: beatQuestRatePct(raw), v, ...(p && p.full === true ? { full: true } : {}) });
   beatQuestHateAdd(st, i, beatQuestHateGain(m.sp, sup === 'heal' || sup === 'mend' ? 'heal' : 'buff', heal));
@@ -2153,8 +2155,8 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
   const r = beatQuestEffOf(p.rate); // 効き目(成績そのものは log.rate に出す)
   const raw = Math.max(0, Math.min(1, Number(p.rate) || 0));
   if (now.who === 'ally' && techId === BEAT_QUEST_REST_ID) {
-    const m = st.members[now.i]; const g0 = Number.isFinite(m.guts) ? m.guts : BEAT_QUEST_GUTS_MAX;
-    m.guts = Math.min(BEAT_QUEST_GUTS_MAX, g0 + BEAT_QUEST_GUTS_REST);
+    const m = st.members[now.i]; const g0 = Number.isFinite(m.guts) ? m.guts : beatQuestGutsMaxOf(m);
+    m.guts = Math.min(beatQuestGutsMaxOf(m), g0 + BEAT_QUEST_GUTS_REST);
     st.log.push({ k: 'rest', i: now.i, v: m.guts - g0 }); if (st.tl) beatQuestTalentRest(st, now.i);
   } else if (now.who === 'ally') {
     const m = st.members[now.i]; const t = beatQuestTechById(m.sp, techId, m); const fx = m.fx || {};
@@ -2262,7 +2264,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     let pre = '';
     if (act && act.idle) {
       const I = BEAT_QUEST_IDLE; let hp = 0;
-      st.members.forEach((x) => { if (!(x.hp > 0)) return; const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * I.hp)); x.hp += h; hp += h; if (Number.isFinite(x.guts)) x.guts = Math.min(BEAT_QUEST_GUTS_MAX, x.guts + Math.round(BEAT_QUEST_GUTS_MAX * I.guts)); });
+      st.members.forEach((x) => { if (!(x.hp > 0)) return; const h = Math.min(x.hpMax - x.hp, Math.round(x.hpMax * I.hp)); x.hp += h; hp += h; if (Number.isFinite(x.guts)) x.guts = Math.min(beatQuestGutsMaxOf(x), x.guts + Math.round(BEAT_QUEST_GUTS_MAX * I.guts)); });
       st.log.push({ k: 'idle', v: hp, g: Math.round(BEAT_QUEST_GUTS_MAX * I.guts) }); pre = 'idle';
     } else if (act && Number.isInteger(act.i) && st.members[act.i] && st.members[act.i].hp > 0) {
       const am = st.members[act.i], at = beatQuestTechById(am.sp, act.techId, am);
@@ -2321,7 +2323,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       if (st.armed) beatQuestArmRoundEnd(st);
       st.round += 1; st.queue = beatQuestTurnOrder(st);
       beatQuestFoeFxRoundEnd(st); beatQuestAllyFxRoundEnd(st);
-      if (!st.armed) st.members.forEach((m) => { if (Number.isFinite(m.guts)) m.guts = Math.min(BEAT_QUEST_GUTS_MAX, m.guts + Math.round(BEAT_QUEST_GUTS_REGEN * ((m.fx && m.fx.gutsUp) || 1))); });
+      if (!st.armed) st.members.forEach((m) => { if (Number.isFinite(m.guts)) m.guts = Math.min(beatQuestGutsMaxOf(m), m.guts + Math.round(BEAT_QUEST_GUTS_REGEN * ((m.fx && m.fx.gutsUp) || 1))); });
     }
   }
   return st;
@@ -2786,6 +2788,11 @@ const BEAT_QUEST_INSCS = Object.freeze([
   Object.freeze({ id: 'marv', name: 'MARVELOUS', max: 40, fx: 'marvUp', live: true }),
   Object.freeze({ id: 'great', name: 'GREAT 救い', max: 30, fx: 'greatUp', live: true }),
   Object.freeze({ id: 'full', name: 'フルコンボ', max: 50, fx: 'fullUp', live: true }),
+  // ガッツとライフの刻印(社長 r1226-613)。効くのは物語と修行だけ(beatQuestArmBegin)。gstart・gcap は点(戦いの数 0.1 = 10点)、ほかは上限に対する割合
+  Object.freeze({ id: 'gstart', name: '初期ガッツ', max: 60, fx: 'gutsStart', live: true }),
+  Object.freeze({ id: 'gcap', name: 'ガッツ上限', max: 60, fx: 'gutsCap', live: true }),
+  Object.freeze({ id: 'ground', name: '毎ラウンドのガッツ', max: 12, fx: 'gutsRound', live: true }),
+  Object.freeze({ id: 'lround', name: '毎ラウンドのライフ', max: 9, fx: 'lifeRound', live: true }),
 ]);
 const BEAT_QUEST_INSC_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_INSCS.map((x) => [x.id, x])));
 // レア度ごとの刻印の数(少〜多)と、強さの幅(上限に対する割合)
@@ -3074,7 +3081,7 @@ const beatQuestSetsOn = (loadout, gear, memberKey) => {
   return BEAT_QUEST_SETS.filter((x) => got[x.id]).map((x) => ({ id: x.id, name: x.name, n: got[x.id].size, max: x.bases.length }));
 };
 // 効き目のうち、重ねると足す物(ほかは付けた物の値)。共通の5枠(39-beat-gear-common.jsx の beatGearCommonFx)も同じ決まりで数える
-const BEAT_QUEST_FX_SUM_KEYS = Object.freeze(['atk', 'hp', 'atkFlat', 'hpFlat', 'defFlat', 'spdFlat', 'hateBias', 'drop', 'foeHurt', 'guardUp', 'holdUp', 'flickUp', 'outerUp', 'marvUp', 'fullUp', 'greatUp', 'tapUp']);
+const BEAT_QUEST_FX_SUM_KEYS = Object.freeze(['atk', 'hp', 'atkFlat', 'hpFlat', 'defFlat', 'spdFlat', 'hateBias', 'drop', 'foeHurt', 'guardUp', 'holdUp', 'flickUp', 'outerUp', 'marvUp', 'fullUp', 'greatUp', 'tapUp', 'gutsStart', 'gutsCap', 'gutsRound', 'lifeRound']);
 // 隊員1体が付けている装備の効き目をまとめる(数は足し、ほかは付けた物の値)。セットの効き目もここで足す
 const beatQuestGearFx = (loadout, gear, memberKey) => {
   const slots = (loadout && loadout[memberKey]) || {};

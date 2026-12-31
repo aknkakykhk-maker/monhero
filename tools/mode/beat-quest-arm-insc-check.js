@@ -28,7 +28,7 @@ const tests = {
   async 'くじ: 付く数・種類・幅'() {
     const z = await start(), rnd = z.beatQuestRng(5), seen = {};
     for (const r of 'NURL') { const [lo, hi] = z.BEAT_QUEST_GC.insc[r], ns = new Set(), vs = {}; for (let k = 0; k < 3000; k++) { const l = z.beatQuestAiRoll(r, rnd); ns.add(l.length); eq(new Set(l.map((x) => x.id)).size, l.length, '同じ刻印は2つ付かない'); eq(z.beatQuestArmInscOf({ rarity: r, insc: l }), l, '戦いでもそのまま使える形'); for (const x of l) (vs[x.id] = vs[x.id] || new Set()).add(x.v); }
-      eq([...ns].sort(), [...new Set([lo, hi])]); eq(Object.keys(vs).length, r === 'L' ? 8 : 7); for (const [id, set] of Object.entries(vs)) eq([Math.min(...set), Math.max(...set)], z.beatQuestAiRange(id, r), id + r); seen[r] = vs; }
+      eq([...ns].sort(), [...new Set([lo, hi])]); eq(Object.keys(vs).length, r === 'L' ? Object.keys(z.BEAT_QUEST_ARM_INSC).length : Object.values(z.BEAT_QUEST_ARM_INSC).filter((d) => !d.only).length); for (const [id, set] of Object.entries(vs)) eq([Math.min(...set), Math.max(...set)], z.beatQuestAiRange(id, r), id + r); seen[r] = vs; }
     assert(!seen.R.linger && seen.L.linger); for (const [id, d] of Object.entries(z.BEAT_QUEST_ARM_INSC)) if (!d.only) eq([z.beatQuestAiRange(id, 'N')[0], z.beatQuestAiRange(id, 'L')[1]], [d.lo, d.hi], id);
   },
   async '付ける: 1本に1度だけ・印が切なら何もしない'() {

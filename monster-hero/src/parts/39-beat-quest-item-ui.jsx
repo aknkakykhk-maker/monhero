@@ -40,6 +40,8 @@ const BeatQuestArmDetail = ({ st, w, onClose, onGrow = null }) => {
           <div key={beatQuestMemberKey(x) + t.id} className="t"><BeatQuestFace m={x} size={40} /><div><p className="nm"><b>{T.name}</b><BeatQuestRoles list={T.roles} />{beatQuestArmBest(x.sp, w) ? <i className="fav">得意</i> : null}</p><p className="say" style={JA_WRAP_STYLE}>{jaWrap(T.say)}</p><p className="nu"><BeatQuestPower T={T} /><span>ガッツ <b>{T.guts}</b></span></p></div></div>); }))
           : <p className="say" style={JA_WRAP_STYLE}>{jaWrap(`今の隊では持てない。${beatQuestArmLineSay(w)}`)}</p>}
       </div>
+      <h4>能力</h4><p className="say" data-beat-quest-arm-stat style={JA_WRAP_STYLE}>{beatQuestArmStatText(w).join('　')}</p>
+      {beatQuestAiOn() && beatQuestArmInscOf(w).length ? <><h4>刻印</h4>{beatQuestArmInscOf(w).map((x) => <p key={x.id} className="say" data-beat-quest-arm-insc-line={x.id} style={JA_WRAP_STYLE}><b>{beatQuestAiName(x.id)}</b>　{jaWrap(beatQuestAiSay(x))}</p>)}</> : null}
       {u ? <><h4>この武器だけの力</h4><p className="say" style={JA_WRAP_STYLE}>{jaWrap(u.say)}</p></> : null}
     </BeatQuestItemSheet>
   );

@@ -11,6 +11,7 @@
 //   teamTough 全員の受けるダメージ / dodge 始めにかわす回数 / pay 技のたびに払うライフ / foeSoft 弱体中の敵の攻撃 / nurse ラウンドの終わりに1番弱い1体を回復 / long 自分のかける強化が長い / linger 自分のかける弱体が長い(1戦に1回)
 //   veil 回復の技の後、次の敵の番だけ全員の受けるダメージ / free 3回目の技がガッツなし・上乗せ / supGuts・supGauge 回復か強化の技で仲間へ / supHeal 強化の技で全員回復 / ear80 防ぐ番60%以上で全員回復
 //   box 攻撃・ガッツ・ライフが順番に / shield 始めの守り / tails [回, 威力] 隊の技が何回目かに狐火 / ferry 次に動く仲間の攻撃
+//   刻印だけ: gutsStart 始めのガッツ / gutsCap ガッツの上限 / gutsRound・lifeRound ラウンドの終わりに戻る割合(39-beat-quest-arm.jsx の beatQuestArmKeep) / thrift 武器の技のガッツ消費 / drink 与えたダメージで回復 / ward 自分だけの始めの守り / swift 素早さ
 //   専用武器: eat 残りガッツを食べる / spill・pudding あふれた回復の守り / root 防御ダウンが深くなる / tailwind 次の仲間 / coverUp かばった後 / replay 直前の武器の効果 / echoNext 次の仲間の追い打ち / store・uguts 使わない番にためる・ガッツ / cheer 続けた数 / third 3回目
 const beatQuestPerkRow = (name, way, say, fx) => Object.freeze({ name, way, say, fx: Object.freeze(fx.map(Object.freeze)) });
 const beatQuestUniqueRow = (ep, form, name, say, fx) => Object.freeze({ ep, form, name, say, fx: Object.freeze(fx.map(Object.freeze)) });
@@ -107,6 +108,28 @@ const BEAT_QUEST_ARM_INSC = Object.freeze({
   chase: Object.freeze({ name: '追いうち', lo: 3, hi: 7, cap: 14, fx: (v) => ['up', 'chase', v / 100], say: (v) => `弱体中の敵へのダメージ +${v}%` }),
   brace: Object.freeze({ name: 'ふんばり', lo: 2, hi: 5, cap: 10, fx: (v) => ['tough', v / 100], say: (v) => `受けるダメージ −${v}%` }),
   light: Object.freeze({ name: '身軽', lo: 3, hi: 6, cap: 12, fx: (v) => ['up', 'swap', v / 100], say: (v) => `前の番と違う武器の技のダメージ +${v}%` }),
+  // ガッツ(社長 r1226-613)
+  ready: Object.freeze({ name: '気合い', lo: 5, hi: 15, cap: 30, fx: (v) => ['gutsStart', v], say: (v) => `戦いの始めのガッツ +${v}` }),
+  vessel: Object.freeze({ name: '大きな器', lo: 5, hi: 15, cap: 30, fx: (v) => ['gutsCap', v], say: (v) => `ガッツの上限 +${v}` }),
+  pulse: Object.freeze({ name: '息づかい', lo: 1, hi: 3, cap: 6, fx: (v) => ['gutsRound', v / 100], say: (v) => `毎ラウンド、ガッツを上限の${v}%多く回復` }),
+  thrift: Object.freeze({ name: '節約', lo: 3, hi: 8, cap: 15, fx: (v) => ['thrift', v / 100], say: (v) => `武器の技のガッツ消費 −${v}%` }),
+  // ライフ
+  spring: Object.freeze({ name: '湧き水', lo: 1, hi: 2, cap: 4, fx: (v) => ['lifeRound', v / 100], say: (v) => `毎ラウンド、ライフ${v}%回復` }),
+  drink: Object.freeze({ name: '吸いとり', lo: 2, hi: 5, cap: 10, fx: (v) => ['drink', v / 100], say: (v) => `与えたダメージの${v}%を回復` }),
+  rest: Object.freeze({ name: 'ひと休み', lo: 4, hi: 10, cap: 20, fx: (v) => ['restHeal', v / 100], say: (v) => `「ガッツをためる」：ライフ${v}%回復` }),
+  ward: Object.freeze({ name: '守りの衣', lo: 5, hi: 12, cap: 24, fx: (v) => ['ward', v / 100], say: (v) => `戦いの始めに、ライフ${v}%分の守り` }),
+  // 攻め
+  keen: Object.freeze({ name: '鋭さ', lo: 3, hi: 8, cap: 16, fx: (v) => ['crit', 'always', v], say: (v) => `クリティカル率 +${v}` }),
+  pride: Object.freeze({ name: '余裕', lo: 3, hi: 7, cap: 14, fx: (v) => ['up', 'high', v / 100], say: (v) => `ライフ80%以上：ダメージ +${v}%` }),
+  grit: Object.freeze({ name: '逆境', lo: 5, hi: 12, cap: 24, fx: (v) => ['up', 'low', v / 100], say: (v) => `ライフ50%以下：ダメージ +${v}%` }),
+  finish: Object.freeze({ name: 'とどめ', lo: 5, hi: 12, cap: 24, fx: (v) => ['up', 'foeLow', v / 100], say: (v) => `敵のライフ30%以下：ダメージ +${v}%` }),
+  dash: Object.freeze({ name: '先がけ', lo: 8, hi: 20, cap: 40, fx: (v) => ['up', 'opener', v / 100], say: (v) => `戦いで最初の技：ダメージ +${v}%` }),
+  heavy: Object.freeze({ name: '大技', lo: 4, hi: 9, cap: 18, fx: (v) => ['up', 'big', v / 100], say: (v) => `消費ガッツ40以上の技：ダメージ +${v}%` }),
+  flow: Object.freeze({ name: '連なり', lo: 1, hi: 3, cap: 5, fx: (v) => ['up', 'streak', v / 100, 3], say: (v) => `技の連続使用ごと：ダメージ +${v}%(3回まで)` }),
+  // 受けて返す
+  parry: Object.freeze({ name: '返し', lo: 5, hi: 12, cap: 24, fx: (v) => ['up', 'parry', v / 100], say: (v) => `防御の成績80%以上：次の技のダメージ +${v}%` }),
+  payback: Object.freeze({ name: '仕返し', lo: 4, hi: 9, cap: 18, fx: (v) => ['up', 'hurt', v / 100], say: (v) => `ダメージを受けた直後の技：ダメージ +${v}%` }),
+  swift: Object.freeze({ name: '早足', lo: 1, hi: 4, cap: 8, fx: (v) => ['swift', v], say: (v) => `素早さ +${v}` }),
   linger: Object.freeze({ name: '長引く', lo: 1, hi: 1, cap: 1, only: 'L', fx: (v) => ['linger', v], say: () => '自分のかけた弱体が1ラウンド長い(1戦に1回)' }),
 });
 const BEAT_QUEST_ARM_INSC_MAX = 2; // 武器1本の枠
@@ -198,11 +221,12 @@ const beatQuestTalentBegin = (st, party, equip) => {
   st.members.forEach((m, i) => {
     const r = rows[i], s = (k) => beatQuestTalentSum(r.fx, k);
     m.tl = { ...r, prev: '', kinds: [], acted: 0, streak: 0, parry: 0, hurt: 0, mate: 0, mates: 0, weak: 0, buff: 0, told: 0, sup: null, rest: 0, free: 0, box: 0, cover: 0, store: 0, third: 0, end: 0, linger: s('linger') };
-    for (const t of Object.values(m.wt || {})) if (t.from === 'arm') { if (beatQuestTalentArmId(t) !== r.main && s('subFx')) t.fxUp *= 1 + s('subFx'); if (beatQuestTalentArmId(t) === r.uq && s('uguts')) t.guts = Math.max(5, t.guts - s('uguts')); }
+    for (const t of Object.values(m.wt || {})) if (t.from === 'arm') { if (beatQuestTalentArmId(t) !== r.main && s('subFx')) t.fxUp *= 1 + s('subFx'); if (beatQuestTalentArmId(t) === r.uq && s('uguts')) t.guts = Math.max(5, t.guts - s('uguts')); if (s('thrift') && t.guts > 0) t.guts = Math.max(1, Math.round(t.guts * (1 - s('thrift')))); }
+    if (s('swift') && Number.isFinite(m.speed)) m.speed += s('swift');
     if (!(m.hp > 0)) return;
     if (Number.isFinite(m.x)) m.x = Math.min(BEAT_QUEST_EX_RULE.max, m.x + Math.min(C.start, s('start')));
     if (s('dodge')) m.dodge = (Number(m.dodge) || 0) + s('dodge');
-    if (shield) m.sh = Math.max(Number(m.sh) || 0, Math.round(m.hpMax * shield));
+    { const own = Math.max(shield, s('ward')); if (own) m.sh = Math.max(Number(m.sh) || 0, Math.round(m.hpMax * own)); }
   });
 };
 // ゲージのたまる量に掛ける数。t … 自分の番の技(防ぐ番は無し)
@@ -219,7 +243,7 @@ const beatQuestTalentHit = (st, i, t) => {
   const m = st.members[i], L = m.tl, G = st.tl, foe = st.foe, C = BEAT_QUEST_TALENT_CAPS; if (!t) return { mul: 1, crit: 0, bolt: 0, eat: 0 };
   const arm = t.from === 'arm', weaks = beatQuestArmCount(foe.ad, BEAT_QUEST_ARM_WEAKS), n = beatQuestTalentNext(st, i), mine = arm && beatQuestTalentArmId(t) === L.uq, K = beatQuestTalentKind(t);
   const cond = {
-    main: arm && beatQuestTalentArmId(t) === L.main, sub: arm && beatQuestTalentArmId(t) !== L.main, swap: arm && !!L.prev && L.prev !== beatQuestTalentArmId(t), kinds: arm ? new Set([...L.kinds, t.form]).size : L.kinds.length, low: m.hp <= m.hpMax * 0.5, opener: !L.acted, rested: L.rest,
+    main: arm && beatQuestTalentArmId(t) === L.main, sub: arm && beatQuestTalentArmId(t) !== L.main, swap: arm && !!L.prev && L.prev !== beatQuestTalentArmId(t), kinds: arm ? new Set([...L.kinds, t.form]).size : L.kinds.length, low: m.hp <= m.hpMax * 0.5, high: m.hp >= m.hpMax * 0.8, opener: !L.acted, rested: L.rest,
     rich: m.guts >= 60, big: beatQuestTechCost(t) >= 40, buffs: beatQuestArmCount(m.ab, BEAT_QUEST_ARM_BUFFS) >= 2, weaks: weaks >= 2, chase: weaks > 0, weakAny: weaks > 0 || beatQuestArmCount(foe.xd, ['taken', 'atkDown']) > 0, foeLow: foe.hp <= foe.hpMax * 0.3, streak: L.streak, parry: L.parry, hurt: L.hurt, mateHurt: L.mate,
     afterWeak: L.weak, afterBuff: L.buff, alt: L.sup !== null && L.sup !== K.sup, mates: L.mates, round: st.round - 1, always: 1, first: !st.armActed, told: L.told,
   };
@@ -247,7 +271,7 @@ const beatQuestTalentLinger = (m) => { if (!(m.tl.linger > 0)) return 0; m.tl.li
 // 技の効果の後に起きる、支える側の部品(防ぐ番に使った時も同じ)。last … 直前の武器の技
 const beatQuestTalentAid = (st, i, t, raw, last) => {
   const m = st.members[i], G = st.tl, K = beatQuestTalentKind(t), mine = beatQuestTalentArmId(t) === m.tl.uq, own = (k) => beatQuestTalentOwn(m, k);
-  if (K.buff || K.heal) st.members.forEach((x, k) => { if (k === i || !(x.hp > 0)) return; if (own('supGuts')) x.guts = Math.min(100, x.guts + Math.round(own('supGuts'))); if (own('supGauge') && Number.isFinite(x.x)) x.x = Math.min(BEAT_QUEST_EX_RULE.max, x.x + Math.round(own('supGauge'))); });
+  if (K.buff || K.heal) st.members.forEach((x, k) => { if (k === i || !(x.hp > 0)) return; if (own('supGuts')) x.guts = Math.min(beatQuestGutsMaxOf(x), x.guts + Math.round(own('supGuts'))); if (own('supGauge') && Number.isFinite(x.x)) x.x = Math.min(BEAT_QUEST_EX_RULE.max, x.x + Math.round(own('supGauge'))); });
   if (K.buff && own('supHeal')) st.members.forEach((x) => beatQuestTalentHeal(x, own('supHeal')));
   if (K.heal) G.veil = Math.max(G.veil, own('veil'));
   // ぷるぷる鈴: 続く間の回復のうち、入り切らない分が守りになる
@@ -261,8 +285,9 @@ const beatQuestTalentAfter = (st0, st, i, t, raw, dmg) => {
   const h = beatQuestTalentHit(st0, i, t), m = st.members[i], L = m.tl, G = st.tl, K = beatQuestTalentKind(t), arm = t.from === 'arm', mine = arm && beatQuestTalentArmId(t) === L.uq, own = (k) => beatQuestTalentOwn(m, k), part = (k) => beatQuestTalentPart(L.fx, k);
   if (h.bolt > 0 && dmg > 0) { const v = beatQuestExDeal(st, i, Math.round(dmg * h.bolt)); if (v) beatQuestExNote(st, { k: 'bolt', i, v, n: 1 }); }
   if (h.eat) m.guts = Math.max(0, m.guts - h.eat);
+  if (own('drink') && dmg > 0 && m.hp > 0) m.hp = Math.min(m.hpMax, m.hp + Math.round(Math.min(m.hpMax * 0.15, dmg * own('drink')))); // 1回に戻るのは最大ライフの15%まで
   if (own('pay') && m.hp > 0) m.hp = Math.max(1, m.hp - Math.round(m.hpMax * own('pay')));
-  if (part('box')) { if (L.box % 3 === 1) m.guts = Math.min(100, m.guts + Math.round(part('box')[2])); if (L.box % 3 === 2) beatQuestTalentHeal(m, part('box')[3]); L.box += 1; }
+  if (part('box')) { if (L.box % 3 === 1) m.guts = Math.min(beatQuestGutsMaxOf(m), m.guts + Math.round(part('box')[2])); if (L.box % 3 === 2) beatQuestTalentHeal(m, part('box')[3]); L.box += 1; }
   if (part('free')) L.free += 1;
   if (arm) beatQuestTalentAid(st, i, t, raw, G.last);
   if (mine && part('third')) { if (L.third % 3 === 2 && st.foe.hp > 0) beatQuestArmPut(st.foe.ad, 'defDown', part('third')[2], 1); L.third += 1; }

@@ -89,7 +89,7 @@ const beatQuestExRun = (st, i, parts, q, team) => {
   const each = (who, fn) => beatQuestExWho(st, i, who, team).forEach((k) => fn(st.members[k])), heal = (x, v) => { x.hp = Math.min(x.hpMax, x.hp + Math.round(x.hpMax * v)); };
   for (const [k, a, b, c, d] of parts) {
     if (k === 'hit') dmg += beatQuestExHit(st, i, a, q, b === 'crit');
-    else if (k === 'guts') each(a, (x) => { x.guts = Math.min(100, x.guts + Math.round(b * g)); });
+    else if (k === 'guts') each(a, (x) => { const top = beatQuestGutsMaxOf(x); x.guts = b * g >= 100 ? top : Math.min(top, x.guts + Math.round(b * g)); });
     else if (k === 'heal') each(a, (x) => heal(x, Math.min(1, b * g)));
     else if (k === 'shield') each(a, (x) => { x.sh = Math.max(Number(x.sh) || 0, Math.round(x.hpMax * b * g)); });
     else if (k === 'atk' || k === 'take' || k === 'crit' || k === 'regen' || k === 'gutsRegen' || k === 'back') each(a, (x) => { x.xb = x.xb || {}; beatQuestExPut(x.xb, k, Math.min(k === 'take' ? R.takeMax : k === 'crit' ? R.critMax : Infinity, b * g), c); });
@@ -184,7 +184,7 @@ const beatQuestExAfterTech = (st, i, dmg) => {
   const b = st.members[i].xb && st.members[i].xb.bolt;
   if (b && b.t > 0 && dmg > 0) { const v = beatQuestExDeal(st, i, Math.round(dmg * b.v)); if (v) beatQuestExNote(st, { k: 'bolt', i, v, n: b.n || 1 }); }
   const L = st.relay; if (L) L.on = L.team.includes(i) ? L.team.filter((k) => k !== i) : L.on;
-  if (st.stage && st.stage.t > 0) { st.members.forEach((x) => { if (x.hp > 0) x.guts = Math.min(100, x.guts + st.stage.v); }); beatQuestExNote(st, { k: 'stage', v: st.stage.v }); }
+  if (st.stage && st.stage.t > 0) { st.members.forEach((x) => { if (x.hp > 0) x.guts = Math.min(beatQuestGutsMaxOf(x), x.guts + st.stage.v); }); beatQuestExNote(st, { k: 'stage', v: st.stage.v }); }
   const B = st.bloom; if (!B) return;
   B.n += 1; B.d += dmg; if (B.heal) st.members.forEach((x) => { if (x.hp > 0) x.hp = Math.min(x.hpMax, x.hp + Math.round(x.hpMax * B.heal)); });
   if (B.n < BEAT_QUEST_EX_RULE.bloomNeed) { beatQuestExNote(st, { k: 'bloom', n: B.n }); return; }
@@ -207,7 +207,7 @@ const beatQuestExFoeDone = (st) => {
 const beatQuestExRoundEnd = (st) => {
   const tick = (box) => Object.fromEntries(Object.entries(box || {}).map(([k, x]) => [k, { ...x, t: x.t - 1 }]).filter(([, x]) => x.t > 0));
   for (const m of st.members) {
-    if (m.hp > 0) { const r = beatQuestArmOn(m.xb, 'regen'), g = beatQuestArmOn(m.xb, 'gutsRegen'); if (r) m.hp = Math.min(m.hpMax, m.hp + Math.round(m.hpMax * r)); if (g) m.guts = Math.min(100, m.guts + Math.round(g)); }
+    if (m.hp > 0) { const r = beatQuestArmOn(m.xb, 'regen'), g = beatQuestArmOn(m.xb, 'gutsRegen'); if (r) m.hp = Math.min(m.hpMax, m.hp + Math.round(m.hpMax * r)); if (g) m.guts = Math.min(beatQuestGutsMaxOf(m), m.guts + Math.round(g)); }
     m.xb = m.hp > 0 ? tick(m.xb) : {}; if (!(m.hp > 0)) { m.sh = 0; m.dodge = 0; m.counter = null; }
   }
   st.foe.xd = tick(st.foe.xd); if (st.stage) st.stage = st.stage.t > 1 ? { ...st.stage, t: st.stage.t - 1 } : null;

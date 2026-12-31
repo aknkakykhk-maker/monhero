@@ -4,7 +4,15 @@ const beatQuestAiMoveGo = async (fromUid, id, toUid, drop = '') => (beatQuestFar
 const beatQuestAiName = (id) => (BEAT_QUEST_ARM_INSC[id] || {}).name || '';
 const beatQuestAiSay = (x) => BEAT_QUEST_ARM_INSC[x.id].say(x.v);
 // 「ダメージ +6%」のような終わりのひとまとまりを、途中で折らない
-const BeatQuestAiText = ({ x }) => { const t = beatQuestAiSay(x), i = t.search(/(ダメージ|の量|たまる量|ゲージ) [+−]\d+%?$/); return i < 0 ? t : <>{t.slice(0, i)}<span className="w">{t.slice(i)}</span></>; };
+const BeatQuestAiText = ({ x }) => { const t = beatQuestAiSay(x), i = t.search(/(ダメージ|の量|たまる量|ゲージ) [+−]\d+%?$/); return i < 0 ? jaWrap(t) : <>{jaWrap(t.slice(0, i))}<span className="w">{t.slice(i)}</span></>; };
+// 能力の並びの横に置く、短い効き目(v は刻印の数)
+const BEAT_QUEST_AI_SHORT = Object.freeze({ ring: 'EXゲージ+v%', start: '始めのEX+v', lead: '1手目+v%', care: '回復量+v%', chase: '弱体中の敵+v%', brace: '受けるダメージ−v%', light: '持ち替え+v%', linger: '弱体が長い',
+  ready: '初期ガッツ+v', vessel: 'ガッツ上限+v', pulse: 'ガッツ回復+v%', thrift: 'ガッツ消費−v%', spring: '毎ラウンド回復v%', drink: '与ダメージv%回復', rest: 'ためるとv%回復', ward: '始めの守りv%',
+  keen: 'クリティカル+v', pride: '余裕の時+v%', grit: 'ピンチの時+v%', finish: 'とどめ+v%', dash: '最初の技+v%', heavy: '大技+v%', flow: '連続技+v%', parry: '好防御の後+v%', payback: '仕返し+v%', swift: '素早さ+v' });
+const beatQuestAiShort = (x) => (BEAT_QUEST_AI_SHORT[x.id] || beatQuestAiName(x.id)).replace('v', x.v);
+// 1本の刻印を見せる(装備の画面・武器の詳細)。short … 短い効き目だけ・無しなら名前と全文
+const BeatQuestAiLines = ({ w, short = false }) => { const l = beatQuestAiOn() ? beatQuestArmInscOf(w) : []; return !l.length ? null : short ? <span className="ai" data-beat-quest-ai-names>{l.map((x) => <i key={x.id}>{beatQuestAiShort(x)}</i>)}</span>
+  : <span className="ail" data-beat-quest-ai-lines>{l.map((x) => <span key={x.id}><i>{beatQuestAiName(x.id)}</i>{beatQuestAiSay(x)}</span>)}</span>; };
 const BQAI_CSS = `
 .bqc .shop.ai p{margin:0}.bqc .own.ai{margin-top:0}
 .bqc.pick.ai .ln>span b{font-size:16px}.bqc.pick.ai .ln small{display:block;font-size:12px;line-height:1.4}`;

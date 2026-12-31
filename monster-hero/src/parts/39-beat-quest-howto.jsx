@@ -16,7 +16,7 @@ const BEAT_QUEST_HOWTO = Object.freeze([
     { id: 'pred', name: '予測ダメージ', pic: 'pred', t: () => '叩いた成績で|変わる、|ダメージの幅です。||白い印は、|いつもの成績の|平均です。||「○%以上で撃破」は、|その成績で|倒せます' },
     { id: 'guard', name: '敵の番', pic: 'def', t: () => `「防御」は、|叩いた分だけ|防ぎます。||よく防げると|「GREAT GUARD!」と|出ます。||「何もしない」は、|そのまま受けて、|ライフとガッツが|${beatQuestHowtoPct(BEAT_QUEST_IDLE.hp)}戻ります` },
     { id: 'crit', name: 'クリティカル', pic: 'crit', t: () => `MARVELOUS が|${BEAT_QUEST_CRIT.from}%以上で|出る事があり、|${BEAT_QUEST_CRIT.sure}%以上なら|必ず出ます。||全部 MARVELOUS なら、|スーパークリティカルです` },
-    { id: 'guts', name: 'ガッツ', pic: 'guts', t: () => `技を出すと|減ります。|1ラウンドごとに|${BEAT_QUEST_GUTS_REGEN}戻ります。||「ガッツをためる」と、|さらに${BEAT_QUEST_GUTS_REST}|戻ります` },
+    { id: 'guts', name: 'ガッツ', pic: 'guts', t: () => `技を出すと|減ります。|1ラウンドごとに|上限の${BEAT_QUEST_GUTS_REGEN}%戻ります。||「ガッツをためる」と、|さらに${BEAT_QUEST_GUTS_REST}|戻ります` },
     { id: 'el', name: '属性', pic: 'el', t: () => `得意な相手には|${BEAT_QUEST_EL_MUL.good}倍、||苦手な相手には|${BEAT_QUEST_EL_MUL.bad}倍の|ダメージに|なります` },
     { id: 'weekly', name: '週替わり', pic: 'party', t: () => '今週の相手は|全員同じです。||与えたダメージで|順位が付きます' },
   ]],
