@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ビートクエスト: 画面の説明の数字と、戦いで本当に起きる事が同じかを確かめる(保存・通信なし)。
 //   node tools/mode/beat-quest-say-number-check.js
-// 見ること: 武器20種 × レア度4つ × 成績4つの「効果」の行 / EX 31種(ふつう・真)× 成績4つの、撃つ前の文 / 短い説明の数字 / 回復と復活の記録
+// 見ること: 武器24種 × レア度4つ × 成績4つの「効果」の行 / EX 31種(ふつう・真)× 成績4つの、撃つ前の文 / 短い説明の数字 / 回復と復活の記録
 //   どれも、説明の文を読む側と、戦いの状態の変わった所を数える側を、別々に作って突き合わせる
 'use strict';
 const assert = require('node:assert/strict');
@@ -16,6 +16,7 @@ const start = (sps, forms, rarity = 'N', line = 1, tier = 1) => {
   assert(st.armed, '新しい武器の戦いにならない'); st.run = { story: 8, step: 2, foes: [], seed: 1 };
   st.members.forEach((m) => { m.guts = 0; m.hpMax = 10000; m.hp = 1000; }); st.foe.hp = st.foe.hpMax = 1e7; return st;
 };
+assert.equal(Object.keys(Q.BEAT_QUEST_ARM_ROLES).length, 24, '武器は24種');
 const armTech = (m) => Q.beatQuestTechById(m.sp, m.techs.find((id) => /^wa:/.test(id)), m);
 
 // ── 武器: 行に出る数 = 使った後の状態の数 ──
@@ -35,7 +36,9 @@ for (const [sp, form, line, tier] of cases) for (const rarity of RARITY) {
   const st = start([sp, ...['Mocchi', 'Tiger', 'Suezo'].filter((s) => s !== sp).slice(0, 2)], [form], rarity, line, tier);
   const t = armTech(st.members[0]), R = Q.beatQuestTechRole(t);
   assert(t && t.form === form && (t.line || 1) === line, sp + ' ' + form + ' の技が無い');
-  if (sp === 'Golem') assert.deepEqual(R, Q.BEAT_QUEST_ARM_ROLES[form]);
+  // 鏡の反射だけは、どの子でも技ランクで伸びる(レアまで1・エピック2・伝説3 → 25・30・35%)
+  const mirror = { N: 25, U: 25, R: 30, L: 35 }[rarity];
+  if (sp === 'Golem') assert.deepEqual(copy(R), { ...copy(Q.BEAT_QUEST_ARM_ROLES[form]), ...(form === 'mirror' ? { reflect: mirror / 100, say: `反射 ${mirror}%` } : {}) });
   else assert(R[Q.BEAT_QUEST_ARM_TRIAL[sp][form + line][0]] > 0);
   if (R.revive) st.members[2].hp = 0;
   const rows = Q.beatQuestArmRows(st, st.members[0], t), text = Object.fromEntries(rows.filter((r) => r.text).map((r) => [r.id, r.text])), at = `${sp} ${form} ${line} ${tier} ${rarity}`, num = (id) => ((/\+?(\d+)(?:%|ラウンド|$)/.exec(text[id] || '') || [])[1] || '') * 1;
@@ -56,6 +59,13 @@ for (const [sp, form, line, tier] of cases) for (const rarity of RARITY) {
   if (R.pierce) ok(pct(mul(() => {}).pierce) === Number(/(\d+)%/.exec(text.pierce)[1]), `${at}: 防御を無視`);
   if (R.drain) for (const [dmg, k] of [[2000, 0], [99999, 1]]) { const a = copy(st); Q.beatQuestArmApply(a, 0, t, { rate: 0.85 }, dmg); const n = [...text.drain.matchAll(/(\d+)%/g)].map((x) => Number(x[1])); ok(a.members[0].hp - 1000 === Math.round((k ? a.members[0].hpMax : dmg) * n[k] / 100), `${at}: 吸収の数`); }
   if (R.longBuff || R.longWeak) { const a = copy(st); a.members[0].ab = { atkUp: { v: 0.1, t: 2 } }; a.foe.ad = { atkDown: { v: 0.1, t: 2 } }; Q.beatQuestArmApply(a, 0, t, { rate: 0.85 }, 0); ok((R.longBuff ? a.members[0].ab.atkUp.t : a.foe.ad.atkDown.t) - 2 === Number(/(\d+)ラウンド/.exec(text.longBuff || text.longWeak)[1]), `${at}: 延長の数`); }
+  if (R.comboUp) { const three = (n) => mul((a) => { a.members[0].fist = { id: t.id, n }; }).mul / none, a = copy(st); for (let n = 0; n < 5; n++) Q.beatQuestArmApply(a, 0, t, { rate: 0.85 }, 0); const max = Number(/（(\d+)回まで/.exec(text.comboUp)[1]); ok(Math.abs(three(1) - (1 + num('comboUp') / 100)) < 1e-6 && a.members[0].fist.n === max && Math.abs(three(max) - (1 + max * num('comboUp') / 100)) < 1e-6, `${at}: 連続使用の数`); }
+  if (R.reflect || R.lastStand || R.reload) { // 反射・致死回避・使用不可: 使った後に、本当に受けて・もう一度選んで見る
+    const a = copy(st), m = a.members[0]; m.hp = m.hpMax; m.guts = 100; Q.beatQuestArmApply(a, 0, t, { rate: 0.85 }, 0);
+    if (R.reflect) { Q.beatQuestArmHurt(a, 0, 4000); ok(m.hp === m.hpMax - 4000 && m.reflected === 40 * num('reflect'), `${at}: 反射の数`); }
+    if (R.lastStand) { Q.beatQuestArmHurt(a, 0, 999999); ok(m.hp === 1 && m.flagSaved === true, `${at}: 致死回避`); a.round++; ok(Q.beatQuestTechLocked(a, m, t), `${at}: 旗の連続使用不可`); a.round++; ok(!Q.beatQuestTechLocked(a, m, t), `${at}: 旗をまた使える`); }
+    if (R.reload) { ok(!Q.beatQuestTechLocked(a, m, t), `${at}: 大砲の今のラウンド`); a.round++; ok(Q.beatQuestTechLocked(a, m, t), `${at}: 大砲の次のラウンド使用不可`); a.round++; ok(!Q.beatQuestTechLocked(a, m, t), `${at}: 大砲をまた使える`); }
+  }
   if (R.cover) { const a = copy(st); a.members[0].ac = { v: 1, t: 2 }; ok(Q.beatQuestArmCover(a, 1, 10000).back === 100 * num('coverBack'), `${at}: 敵へ返す数`); }
   if (rarity === 'N') { // 短い説明の数字は、表にある数だけ
     const have = new Set(Object.values(R).filter(Number.isFinite).flatMap((v) => [pct(v), v])), short = t.armRole ? t.say : typeof Q.beatQuestArmShort === 'function' ? String(Q.beatQuestArmShort(form)) : '';
