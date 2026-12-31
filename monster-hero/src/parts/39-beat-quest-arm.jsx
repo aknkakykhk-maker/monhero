@@ -406,9 +406,11 @@ const beatQuestArmFx = (t, id, rate) => {
   const R = beatQuestTechRole(t), v = R && R[id]; if (!(v > 0)) return 0;
   return Math.min(BEAT_QUEST_ARM_CAPS[id] ?? Infinity, v * beatQuestArmGrade(rate) * (Number(t.fxUp) || 1));
 };
+// 武器の回復量。ヒールバッチは回復・吸収に効く。復活時のライフはそのまま。
+const beatQuestArmHealUp = (st, m, id) => (st.tl ? beatQuestTalentHealUp(m) : 1) * (m?.itemFight && id !== 'revive' ? beatQuestItemsHealMul(m) : 1);
 // その成績での、効果1つの大きさ。戦いの計算(beatQuestArmApply)と、画面の説明(beatQuestArmRows)が、同じここを読む
 const beatQuestArmFxNow = (st, m, t, id, p) => {
-  const v = beatQuestArmFx(t, id, st.tl ? beatQuestTalentRate(m, beatQuestArmRate(p)) : beatQuestArmRate(p)), up = st.tl ? beatQuestTalentHealUp(m) : 1;
+  const v = beatQuestArmFx(t, id, st.tl ? beatQuestTalentRate(m, beatQuestArmRate(p)) : beatQuestArmRate(p)), up = beatQuestArmHealUp(st, m, id);
   return up > 1 && ['heal', 'regen', 'revive'].includes(id) ? Math.min(BEAT_QUEST_ARM_CAPS[id], v * up) : v;
 };
 const beatQuestArmOn = (box, id) => (box && box[id] && box[id].t > 0 ? box[id].v : 0);
@@ -428,7 +430,7 @@ const beatQuestArmPut = (box, id, v, t) => { const x = box[id]; if (v > 0 && t >
 // 技を使った後: 使い切る → 効果をかける(st を書き替える)。dmg … 与えたダメージ。返すのは起きた事の一覧(画面と記録に使う)
 const beatQuestArmApply = (st, i, t, p, dmg = 0) => {
   const R = beatQuestTechRole(t), out = []; st.armActed = true; if (!R) return out;
-  const m = st.members[i], foe = st.foe, rate = st.tl ? beatQuestTalentRate(m, beatQuestArmRate(p)) : beatQuestArmRate(p), healUp = st.tl ? beatQuestTalentHealUp(m) : 1;
+  const m = st.members[i], foe = st.foe, rate = st.tl ? beatQuestTalentRate(m, beatQuestArmRate(p)) : beatQuestArmRate(p), healUp = beatQuestArmHealUp(st, m, 'drain');
   const fx = (id) => beatQuestArmFxNow(st, m, t, id, p);
   const turns = (R.turns || 0) + (rate + 1e-9 >= BEAT_QUEST_ARM_RULE.long ? 1 : 0), up = st.members.filter((x) => x.hp > 0);
   if (R.spendBuff && beatQuestArmCount(m.ab, BEAT_QUEST_ARM_BUFFS)) { m.ab = {}; out.push('spendBuff'); }
@@ -465,7 +467,11 @@ const beatQuestArmCover = (st, j, e) => {
 // 1回分のダメージを、かばいこみで当てる(返すのは、かばった分)。vs … 1体ごとの受けたダメージの並び(ここへ足す)
 const beatQuestArmHurt = (st, j, e, floor = 0, vs = []) => {
   if (beatQuestExDodge(st, j, e)) return 0;
-  const c = beatQuestArmCover(st, j, e), f = st.foe, took = (k, v) => { vs[k] = (vs[k] || 0) + beatQuestExSuffer(st, k, v, floor); }; took(j, e - c.moved);
+  const c = beatQuestArmCover(st, j, e), f = st.foe, took = (k, v) => {
+    const dmg = st.members[k].itemFight ? beatQuestItemsTaken(st.members[k], v) : v;
+    vs[k] = (vs[k] || 0) + beatQuestExSuffer(st, k, dmg, floor);
+  };
+  took(j, e - c.moved);
   if (c.to >= 0) {
     if (st.tl && c.moved > 0) st.members[c.to].tl.cov = 1;
     took(c.to, c.moved);
@@ -495,7 +501,7 @@ const beatQuestArmHelpText = (R, up) => { const v = (id) => Math.min(BEAT_QUEST_
   return [R.cover ? `かばう ${pc('cover')}` : '', R.regen ? `継続回復 ${pc('regen')}` : '', R.heal ? `回復 ${pc('heal')}` : '', R.revive ? '復活' : '', R.defUp ? `被ダメージ −${pc('defUp')}` : '', R.wall ? `次の被弾 −${pc('wall')}` : '', R.teamGuts ? `ガッツ +${Math.round(v('teamGuts'))}` : ''].filter(Boolean).join('・'); };
 // 技の効果の説明の並び。graded … 成績で変わる物 { id, name, who, at: [{ rate, s 数, turns }] }(at は成績の高い順)/ それ以外は { id, text }
 const beatQuestArmRows = (st, m, t) => {
-  const R = beatQuestTechRole(t), out = []; if (!R) return out; const pc = (v) => `${Math.round(v * 100)}%`, healUp = st.tl ? beatQuestTalentHealUp(m) : 1, long = st.tl ? beatQuestTalentLong(m) : 0, linger = st.tl && m.tl.linger > 0 ? 1 : 0;
+  const R = beatQuestTechRole(t), out = []; if (!R) return out; const pc = (v) => `${Math.round(v * 100)}%`, healUp = beatQuestArmHealUp(st, m, 'drain'), long = st.tl ? beatQuestTalentLong(m) : 0, linger = st.tl && m.tl.linger > 0 ? 1 : 0;
   for (const [id, [name, who, sign, point]] of Object.entries(BEAT_QUEST_ARM_FX_SAY)) if (R[id]) {
     const more = BEAT_QUEST_ARM_BUFFS.includes(id) ? long : BEAT_QUEST_ARM_WEAKS.includes(id) ? linger : 0;
     out.push({ id, name, who, at: BEAT_QUEST_ARM_RULE.grades.map(([rate]) => { const v = beatQuestArmFxNow(st, m, t, id, rate); return { rate, s: `${sign}${point ? Math.round(v) : beatQuestArmPercent(id, v) + '%'}`, turns: R.turns ? R.turns + (rate >= BEAT_QUEST_ARM_RULE.long ? 1 : 0) + more : 0 }; }) });
@@ -524,7 +530,7 @@ const beatQuestArmGutsBack = (m) => Math.round(beatQuestGutsMaxOf(m) * (BEAT_QUE
 const beatQuestArmRoundEnd = (st) => {
   const tick = (box) => Object.fromEntries(Object.entries(box || {}).map(([k, x]) => [k, { v: x.v, t: x.t - 1 }]).filter(([, x]) => x.t > 0));
   for (const m of st.members) {
-    const rg = beatQuestArmOn(m.ab, 'regen') + beatQuestArmKeep(m, 'lifeRound');
+    const rg = beatQuestArmOn(m.ab, 'regen') + beatQuestArmKeep(m, 'lifeRound') * (m.itemFight ? beatQuestItemsHealMul(m) : 1);
     if (m.hp > 0) { if (rg) m.hp = Math.min(m.hpMax, m.hp + Math.round(m.hpMax * rg)); if (Number.isFinite(m.guts)) m.guts = Math.min(beatQuestGutsMaxOf(m), m.guts + beatQuestArmGutsBack(m)); }
     m.ab = m.hp > 0 ? tick(m.ab) : {}; m.ac = m.hp > 0 && m.ac && m.ac.t > 1 ? { v: m.ac.v, t: m.ac.t - 1 } : null;
   }

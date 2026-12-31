@@ -287,10 +287,10 @@ const MSA_CSS = `
 .msa-hud.B .msa-g{flex-direction:row-reverse}
 .msa-gbar{position:relative;flex:1;height:10px;border-radius:5px;background:#0f0b22e6;border:1px solid #ffffff66;overflow:hidden}
 .msa-g.gt .msa-gbar{height:6px;border-radius:4px}
-.msa-gbar i{position:absolute;top:0;bottom:0;left:0}
-.msa-hud.B .msa-gbar i{left:auto;right:0}
-.msa-gbar i.lag{background:#fff1f2;transition:width .5s ease-in}
-.msa-gbar i.cur{background:linear-gradient(180deg,#86efac,#16a34a);transition:width .2s ease-out}
+.msa-gbar i{position:absolute;inset:0;transform-origin:0 50%}
+.msa-hud.B .msa-gbar i{transform-origin:100% 50%}
+.msa-gbar i.lag{background:#fff1f2;transition:transform .5s ease-in}
+.msa-gbar i.cur{background:linear-gradient(180deg,#86efac,#16a34a);transition:transform .2s ease-out}
 .msa-g.gt .msa-gbar i.cur{background:linear-gradient(180deg,#fde68a,#f59e0b)}
 .msa-g.gt .msa-gbar i.lag{background:#fca5a5}
 .msa-g.low .msa-gbar i.cur{background:linear-gradient(180deg,#fca5a5,#dc2626);animation:msaLow .7s ease-in-out infinite}
@@ -325,9 +325,9 @@ const MSA_CSS = `
 .msa-stage .msa-gtag.down{color:#e2e8f0}
 .msa-bands{top:70px}
 @keyframes msaLow{50%{opacity:.45}}
-@keyframes msaBarShake{0%,100%{transform:none;box-shadow:0 0 10px #ef4444}20%{transform:translate(-4px,1px)}40%{transform:translate(4px,-1px)}60%{transform:translate(-2px,0)}80%{transform:translate(1px,0)}}
-@keyframes msaBarHit{0%{box-shadow:0 0 8px #f87171}100%{box-shadow:0 0 0 #f8717100}}
-@keyframes msaBarGlow{0%{box-shadow:0 0 0 #fde04700}30%{box-shadow:0 0 10px #fde047,inset 0 0 4px #fff}100%{box-shadow:0 0 0 #fde04700}}
+@keyframes msaBarShake{0%,100%{transform:none;box-shadow:var(--rim,0 0 #0000),0 0 10px #ef4444}20%{transform:translate(-4px,1px)}40%{transform:translate(4px,-1px)}60%{transform:translate(-2px,0)}80%{transform:translate(1px,0)}}
+@keyframes msaBarHit{0%{box-shadow:var(--rim,0 0 #0000),0 0 8px #f87171}100%{box-shadow:var(--rim,0 0 #0000),0 0 0 #f8717100}}
+@keyframes msaBarGlow{0%{box-shadow:var(--rim,0 0 #0000),0 0 0 #fde04700,inset 0 0 0 #fff0}30%{box-shadow:var(--rim,0 0 #0000),0 0 10px #fde047,inset 0 0 4px #fff}100%{box-shadow:var(--rim,0 0 #0000),0 0 0 #fde04700,inset 0 0 0 #fff0}}
 /* ---- 撃つ前の構えの一拍(2026-11-13 社長「攻撃前にもう1アクセントほしいね」) ---- */
 .msa-wind{animation:msaWind var(--msa-pre,380ms) ease-in both}
 .msa-aura.wind{width:130px;height:130px;margin-left:-65px;bottom:-6px;animation:msaAuraWind var(--msa-pre,380ms) ease-out both}
@@ -1635,10 +1635,10 @@ function MsaGauge({ value, max, kind, delay = 0, sf = 1, reduce = false, every =
     return () => { timers.forEach(clearTimeout); if (raf) cancelAnimationFrame(raf); setShown(to); setLag(to); setNum(to); };
   }, [v]);
   const low = kind === 'hp' && shown > 0 && shown / mx <= 0.25;
-  const w = (x) => `${Math.max(0, Math.min(100, x / mx * 100))}%`;
+  const w = (x) => `scaleX(${Math.round(Math.max(0, Math.min(1, x / mx)) * 1e4) / 1e4})`; // 幅でなく横の縮みで動かす(並べ直しが起きない)
   return (
     <div className={`msa-g ${kind} ${low ? 'low' : ''}`} data-msa-gauge={kind} data-msa-gauge-v={v}>
-      <div key={fk} className={`msa-gbar ${fx}`}><i className="lag" style={{ width: w(Math.max(lag, shown)) }}/><i className="cur" style={{ width: w(shown) }}/></div>
+      <div key={fk} className={`msa-gbar ${fx}`}><i className="lag" style={{ transform: w(Math.max(lag, shown)) }}/><i className="cur" style={{ transform: w(shown) }}/></div>
       <b>{kind === 'gt' ? <small className="msa-gl">ガッツ</small> : <small className="msa-gl hp">ライフ</small>}{num}</b>
     </div>
   );

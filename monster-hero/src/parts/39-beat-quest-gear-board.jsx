@@ -116,6 +116,7 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
   const growOpen = beatQuestFarmOpen(story, 'plus'), extra = beatQuestTrialForm() ? [] : [['awake', '覚醒', () => onView('awake')], ['weekly', '今週のボス', weekly]]; // 体験版の形では出さない
   const buttons = <div className="bqgb-acts">{extra.map(([id, label, fn]) => <BeatQuestKitSub key={id} data-beat-quest-board-act={id} {...(id === 'awake' ? { 'data-beat-quest-awake-open': '' } : {})} onClick={fn}>{label}</BeatQuestKitSub>)}
     <BeatQuestKitSub data-beat-quest-board-act="bag" data-beat-quest-gear-inv-open onClick={onBag}>持ち物 {bagN}</BeatQuestKitSub>
+    {typeof BEAT_QUEST_ITEMS_ON !== 'undefined' && BEAT_QUEST_ITEMS_ON ? <BeatQuestKitSub data-beat-quest-board-act="items" aria-label="隊の道具" onClick={() => { void beatQuestItemsAsk('bag'); }}>道具</BeatQuestKitSub> : null}
     <BeatQuestKitGo data-beat-quest-board-act="grow" data-beat-quest-farm-open disabled={!growOpen} onClick={() => onView('grow', row[0] || '')}>{growOpen ? '育てる ▶' : `第${BEAT_QUEST_FARM_OPEN.plus}話の後に育てる`}</BeatQuestKitGo></div>;
   const mon = <div className="bqgb-mon"><img className="bg" src={beatQuestLabMode(story) ? BEAT_QUEST_LAB_BG : 'images/story-bg/forest_night.jpg'} alt="" draggable={false} /><div className="mon"><BeatQuestBody m={BEAT_QUEST_WIELD.dress(m, baseGear)} size={300} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} /></div></div>;
   const bare = bqgStatsOf(m, {}, true), plus = (k) => stats[k] - bare[k]; // 装備で増えた分(武器・防具・アクセ。社長 r1226-611)
@@ -183,6 +184,7 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
 };
 
 const BQGB_CSS = `
+.mhqg.bqgb .bqgb-acts:has([data-beat-quest-board-act=items]) .bqk-btn{font-size:12px!important;padding-inline:0!important;letter-spacing:-.04em}.mhqg.bqgb .bqgb-acts:has([data-beat-quest-board-act=items]) [data-beat-quest-board-act=weekly]{flex-grow:1.35}
 .bqgb>main{flex:1 1 0;min-height:0;min-width:0;display:flex;flex-direction:column;gap:6px;padding:6px 10px calc(8px + var(--mh-sa-bottom,0px))}
 .bqgb em,.bqgb i,.bqgb u,.bqgb s{font-style:normal;text-decoration:none}
 .bqgb .mhqg-tile .ic{position:absolute;inset:0;display:block}.bqgb :is(.mhqg-tile,.bqgb-c) .ic :is(img,svg,canvas){position:absolute;left:6%;top:4%;width:88%;height:88%;object-fit:contain;pointer-events:none}
