@@ -9,6 +9,7 @@
 //      ビートPが足りない円盤石は交換できない。すでに持っている子は交換できない
 //   ③ ダイヤショップ: 近日追加の円盤石も、札を押すとモンスターの詳細が開く(2026-11-24 r1119-155 案B で「詳細」のボタンを札そのものに)
 const { passTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..'), PORT = 8961;
 let failed = 0;
@@ -27,6 +28,7 @@ const serve = () => new Promise(r => { const s = http.createServer((req, res) =>
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required'] });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
     const errors = []; page.on('pageerror', e => errors.push(String(e)));
     await page.addInitScript(() => { const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
       put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', '🐣'); put('mh_intro_done', true); put('mh_onboarded', true);

@@ -206,12 +206,15 @@ async function openPlay(o) {
     // 測りたい時刻の少し前へ飛ぶ
     const from = Number(o.from) || 0, lead = o.lead === undefined ? 2500 : o.lead;
     if (from > 4000) {
-      await page.evaluate(async target => {
+      // コマ送りで見る時(o.step)は、飛んだ瞬間に曲の時計を止める。__mhStep.start を呼ぶまでの間は本物の時間で曲が進むので、混んだ CI では
+      //   始めたい所を通り過ぎて、その間に来た音符や背景の動きが絵に残った(2027-01-01 rhythm-clear-view-check が時々だけ「画面全体が違う」で落ちた)
+      await page.evaluate(async ([target, hold]) => {
         const run = window.__mhTestHooks.__mhPerfRun();
         run.notes.forEach(n => { if ((Number(n.timeMs) || 0) < target + 900) { n.done = true; n._rhythmCanvasSettled = true; } });
         run._stageNoteIndex = run.notes.findIndex(n => !n.done); if (run._stageNoteIndex < 0) run._stageNoteIndex = run.notes.length;
         await run.audio.seek(target);
-      }, from - lead);
+        if (hold) { const a = run.audio; a.songTimeMs = () => target; a.rawSongTimeMs = () => target; a.ended = () => false; }
+      }, [from - lead, !!o.step]);
     }
     // o.bot … ボットの叩き方の上書き(例 { missRate: .4, sigma: 45 } で、取りこぼしと GOOD・BAD も出す)
     // ボット(空中のノーツは空中の高さを押す・演奏エリアの位置は1回だけ測る=測る側の重さを混ぜない)。飛ばしたノーツは叩かない

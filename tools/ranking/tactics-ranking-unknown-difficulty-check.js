@@ -8,6 +8,7 @@ require('../shared-serve'); // :8899 が無ければ立てる
 // 止め絵: SHOT_DIR を渡すとそこへ撮る(docs/progress/ へ置く用)
 //   node tools/ranking/tactics-ranking-unknown-difficulty-check.js
 const { passTitle, waitTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const { chromium } = require('playwright');
 const path = require('path');
 
@@ -58,6 +59,7 @@ const setHookState = (page, current, next, nth) => page.evaluate(({ current, nex
 (async () => {
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
   const fatal = [];
   page.on('pageerror', e => fatal.push(e.message));
   await page.addInitScript(seed);

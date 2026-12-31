@@ -1,4 +1,5 @@
 const { passTitle, waitTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // タクティクスの敵の作戦AI(試作・2026-11-11 社長の材料「タクティクス・NPCの戦術AI強化」)を見張る。
 //
@@ -121,6 +122,7 @@ const seed = () => {
     };
     if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOTS ? 2 : 1 });
+    await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
     check('デバッグ戦の設定を開ける', await openDebugBattle(page));
