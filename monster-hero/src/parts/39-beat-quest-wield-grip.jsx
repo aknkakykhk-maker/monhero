@@ -2,6 +2,9 @@
 // モッチー = 手で握る(腕を上げ、指が柄の手前へ回る)/ ライガー = 口でくわえる(下あごが開き、牙が柄の手前に来る)/ スエゾー = 舌で巻く(舌が柄を2周する)
 // 元の絵は描き直さない・縮めない。足すのは小さい部品だけで、色はその子の絵(染めた時は染めた色)から取る
 // 座標は、元の絵の画素のまま(絵の左が相手の側)。部品は用意の時に1度だけ焼き、毎コマは並べるだけ
+// 装備の見た目(39-beat-quest-wear.jsx)の差し込み口。部品が入っていない間・印が切の間は空で、描き方は何も変わらない
+//   of(隊員) 見せる装備 / still 選ぶ画面の1枚 / stage 技の舞台 / side ライガーの横向き / tail スエゾーのしっぽ
+const BEAT_QUEST_WEAR_IN = {};
 const BEAT_QUEST_GRIP_KIDS = {
   // S 肩・H 手のひらの中心(元の絵の、腕を下げた形での場所)・arm 腕の形・rest 立っている時の腕の向き(度・0 = 相手の方・90 = 真下)
   Mocchi: {
@@ -135,7 +138,7 @@ const beatQuestGripParts = (im, sp, form, W0, k, key = '') => {
     if (K.how === 'tongue') lay('bed', 440, 690, 280, 66, (x) => { x.beginPath(); x.moveTo(466, 694); x.lineTo(692, 694); x.quadraticCurveTo(704, 722, 672, 738); x.quadraticCurveTo(628, 751.5, 580, 751.5); x.quadraticCurveTo(528, 751.5, 486, 738); x.quadraticCurveTo(456, 722, 466, 694); x.closePath(); x.fillStyle = beatQuestGripMix(cl, cl, 0); x.fill(); }); // 口の中に描いてある舌の先を、奥の色で平らにする(のびた舌と2枚に見えないように)
     if (K.how === 'tongue') lay('lip', 280, 490, 510, 206, (x) => { beatQuestGripLine(x, [[318, 490], ...K.lip, [784, 490]], true); x.clip(); pic(x); }); // 上くちびる。舌の付け根の上へ重ね、口の中から出ているように見せる
     if (K.how === 'tail') {
-      L.leg = beatQuestGripTailArt(im, K, k); if (typeof beatQuestWearTail === 'function') beatQuestWearTail(L.leg.cv, sp, K, k, BEAT_QUEST_WEAR.still({ sp, form })); // 足元の装備
+      L.leg = beatQuestGripTailArt(im, K, k); if (BEAT_QUEST_WEAR_IN.tail) BEAT_QUEST_WEAR_IN.tail(L.leg.cv, sp, K, k, { sp, form }); // 足元の装備
     } else {
       // 舌: 広い舌が柄の手前を通り、丸くて太い先が向こうへ回りこんで、のり巻きのように1回くるむ。下の縁に厚み、まん中に浅いみぞ(社長 r1223-681)
       const h = w / 2, y0 = -r - 26, x0 = F0.x0 || 0, y1 = r + h * 0.42; L.x0 = x0; L.yB = y0 + 5; L.sl = 0;
@@ -279,7 +282,7 @@ const BEAT_QUEST_GRIP = {
     const rest = () => new Promise((ok) => setTimeout(ok)), K = beatQuestGripKid(arm.sp, arm.form), [bx, by, bw, bh] = K.box, art = beatQuestWieldCv(iw * z, ih * z, (x) => x.drawImage(cv, -x0, -y0)), L = this.parts(art, wim, arm, z); await rest();
     const o = beatQuestGripBake(art, arm.sp, arm.form, L, z), p = Math.round(cv.width * BEAT_QUEST_GRIP_PAD); await rest();
     const body = beatQuestGripCuts(K) ? beatQuestGripUnder(art, arm.sp, z, arm.form) : null;
-    const base9 = (x) => x.drawImage(body || cv, body ? x0 : 0, body ? y0 : 0), arm9 = (x) => x.drawImage(o.cv, x0 + (bx + o.x * bw) * z, y0 + (by + o.y * bh) * z, o.w * bw * z, o.h * bh * z), out = beatQuestWieldCv(cv.width + p * 2, cv.height + p * 2, (x) => x.translate(p, p * 2)), x9 = out.getContext('2d'); if (!(typeof beatQuestWearStill === 'function' && await beatQuestWearStill(arm, x9, base9, arm9, iw, ih, z, x0, y0))) { base9(x9); arm9(x9); } /* 装備の見た目(39-beat-quest-wear.jsx) */ art.width = o.cv.width = 1; return out;
+    const base9 = (x) => x.drawImage(body || cv, body ? x0 : 0, body ? y0 : 0), arm9 = (x) => x.drawImage(o.cv, x0 + (bx + o.x * bw) * z, y0 + (by + o.y * bh) * z, o.w * bw * z, o.h * bh * z), out = beatQuestWieldCv(cv.width + p * 2, cv.height + p * 2, (x) => x.translate(p, p * 2)), x9 = out.getContext('2d'); if (!(BEAT_QUEST_WEAR_IN.still && await BEAT_QUEST_WEAR_IN.still(arm, x9, base9, arm9, iw, ih, z, x0, y0))) { base9(x9); arm9(x9); } /* 装備の見た目(39-beat-quest-wear.jsx) */ art.width = o.cv.width = 1; return out;
   },
   stage(f, stand, t, A, wim, iw, ih, list) { // list へ面の絵を足す。t.im は、腕を上げる子だけ腕を抜く
     const K = beatQuestGripKid(A.sp, A.form), [bx, by, bw, bh] = K.box, [l, a, r, b] = t.box, W = (r - l) * iw, H = (b - a) * ih, k = t.h / H, L = this.parts(stand, wim, A, k), o = beatQuestGripBake(stand, A.sp, A.form, L, k), n = K.how;
