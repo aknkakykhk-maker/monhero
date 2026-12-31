@@ -71,9 +71,9 @@ const tests = {
       if (!dead) break;
     }
   },
-  async '印が切の間: どれも受け付けず、何も変わらない。名前は金剛石'() {
+  async '印が切の間: どれも受け付けず、何も変わらない。名前も前のまま(入れると、ダイヤモンドは金剛石)'() {
     const z = await start(rows(), { on: false }), was = snap(z); for (const ok of [await z.beatQuestHmArmPlusGo('w1', 'kagayaki'), await z.beatQuestHmArmDupGo('w1'), await z.beatQuestHmArmSlotGo('w1'), await z.beatQuestHmArmInscGo('w1', 'ring', 'emerald'), await z.beatQuestHmGcPlusGo('g1', 'kagayaki'), await z.beatQuestHmGcDupGo('g2'), await z.beatQuestHmGcSlotGo('g1'), await z.beatQuestHmGcInscGo('g1', 'atk', 'emerald')]) assert(!ok); assert.equal(snap(z), was);
-    assert.equal(z.BEAT_QUEST_ITEM_BY_ID.diamond.name, '金剛石'); assert.equal(z.BEAT_QUEST_ITEM_BY_ID.diamond.desc, '装備の強化素材'); assert.notEqual((await start(rows())).BEAT_QUEST_ITEM_BY_ID.diamond.desc, '装備の強化素材');
+    assert.equal(z.BEAT_QUEST_ITEM_BY_ID.diamond.name, 'ダイヤモンド'); assert.equal((await start(rows())).BEAT_QUEST_ITEM_BY_ID.diamond.name, '金剛石'); assert.equal(z.BEAT_QUEST_ITEM_BY_ID.diamond.desc, '装備の強化素材'); assert.notEqual((await start(rows())).BEAT_QUEST_ITEM_BY_ID.diamond.desc, '装備の強化素材');
   },
 };
 (async () => { let bad = 0; for (const [name, fn] of Object.entries(tests)) { try { await fn(); console.log(`OK ${name}`); } catch (e) { bad++; console.log(`NG ${name}\n   ${String((e && e.stack) || e).split('\n').slice(0, 4).join('\n   ')}`); } } console.log(bad ? `\nNG ${bad}件` : `\n全部 OK(${Object.keys(tests).length}件)`); process.exit(bad ? 1 : 0); })();
