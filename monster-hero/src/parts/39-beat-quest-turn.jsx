@@ -2166,9 +2166,9 @@ const beatQuestPortAttack = (t) => {
   // 新しい技は同じ武器でも役割が違う（剣の強化延長・かばうは支援、会心は攻撃）。
   if (t.armRole) {
     const r = t.armRole;
-    return !(r.teamGuts || r.atkUp || r.defUp || r.cover || r.longBuff || r.wall || r.regen || r.heal || r.revive);
+    return !(r.teamGuts || r.atkUp || r.defUp || r.cover || r.longBuff || r.wall || r.regen || r.heal || r.revive || r.lastStand);
   }
-  return !beatQuestArmGuardTech(t) && !['stick', 'baton', 'gauntlet', 'sword'].includes(t.form);
+  return !beatQuestArmGuardTech(t) && !['stick', 'baton', 'gauntlet', 'sword', 'flag'].includes(t.form);
 };
 // 札にも判定と同じ条件を使う。名前や威力が同じでも、味方だけを助ける技と支援の付随ダメージは対象外。
 const beatQuestPortTechMark = (b, m, tech) => {
@@ -2382,7 +2382,7 @@ const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null,
   // ヘイト(戦いの間だけ・保存しない)。rd … そのラウンドに与えたダメージ(ラウンドの終わりの割合に使う)
   const hate = members.map((m) => (m.hp > 0 ? beatQuestHateStart(m.sp) : 0));
   const st = { v: 1, bossId: boss.id, songId: boss.songId, tier, members, foe, round: 1, queue: [], log: [], dealt: 0, over: null, hate, rd: members.map(() => 0) };
-  if (equip && equip.arms && typeof beatQuestArmBegin === 'function') beatQuestArmBegin(st, party, equip, carry); // 新しい武器で戦う時だけ
+  if (equip && equip.arms && typeof beatQuestArmBegin === 'function') beatQuestArmBegin(st, party, equip, carry, ch); // 新しい武器で戦う時だけ
   if (st.armed && progression && ch === 2) {
     const no = kind === 'boss' ? Number(/^bq_story_(\d+)$/.exec(boss.id)?.[1]) : boss.portNo;
     beatQuestPortBegin(st, no, pool, few, lap, seed);
@@ -2606,12 +2606,16 @@ const beatQuestSupportApply = (st, i, t, p, onAttack = false) => {
   st.log.push({ k: 'heal', sup, ...(onAttack ? { onAttack: true } : {}), i, tech: t.name, id: t.id, rate: beatQuestRatePct(raw), v, ...(p && p.full === true ? { full: true } : {}) });
   beatQuestHateAdd(st, i, beatQuestHateGain(m.sp, sup === 'heal' || sup === 'mend' ? 'heal' : 'buff', heal));
 };
+// 大砲は撃った技だけ、旗は隊全体で続けて使えない。手動・防御・オートで同じ判定を使う。
+const beatQuestTechLocked = (st, m, t) => !!(t && typeof BEAT_QUEST_NEW4_ON !== 'undefined' && BEAT_QUEST_NEW4_ON &&
+  ((t.form === 'cannon' && m.reload?.id === t.id && m.reload.round === st.round) ||
+   (t.form === 'flag' && st.flag && st.round <= st.flag.until)));
 // 防ぐ番に使える支援・回復のわざ [{ i, t }](生きている子の付けているわざから・ガッツが足りる物)
 const beatQuestGuardActs = (st) => {
   const out = [];
   (st && Array.isArray(st.members) ? st.members : []).forEach((m, i) => {
     if (!(m.hp > 0) || !Array.isArray(m.techs)) return;
-    for (const id of m.techs) { const t = beatQuestTechById(m.sp, id, m); if (t && (beatQuestSupportOf(t) || (st.armed && beatQuestArmGuardTech(t))) && (!Number.isFinite(m.guts) || m.guts >= beatQuestTechCost(t))) out.push({ i, t }); }
+    for (const id of m.techs) { const t = beatQuestTechById(m.sp, id, m); if (t && !beatQuestTechLocked(st, m, t) && (beatQuestSupportOf(t) || (st.armed && beatQuestArmGuardTech(t))) && (!Number.isFinite(m.guts) || m.guts >= beatQuestTechCost(t))) out.push({ i, t }); }
   });
   return out;
 };
@@ -2665,6 +2669,15 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
   const p = perf && typeof perf === 'object' ? perf : { rate: perf, crit: false };
   const r = beatQuestEffOf(p.rate); // 効き目(成績そのものは log.rate に出す)
   const raw = Math.max(0, Math.min(1, Number(p.rate) || 0));
+  if (st.armed && typeof BEAT_QUEST_NEW4_ON !== 'undefined' && BEAT_QUEST_NEW4_ON) {
+    const ally = now.who === 'ally', i = ally ? now.i : act?.i, m = st.members[i];
+    if (m && beatQuestTechLocked(st, m, m.wt?.[ally ? techId : act.techId])) return st0;
+    if (ally) {
+      delete m.reflect;
+      if (st.flag?.i === i) st.flag.active = false;
+      if (techId === BEAT_QUEST_REST_ID) delete m.fist;
+    }
+  }
   if (now.who === 'ally' && techId === BEAT_QUEST_REST_ID) {
     const m = st.members[now.i]; const g0 = Number.isFinite(m.guts) ? m.guts : beatQuestGutsMaxOf(m);
     m.guts = Math.min(beatQuestGutsMaxOf(m), g0 + BEAT_QUEST_GUTS_REST);
@@ -2748,7 +2761,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       const dmg0 = finishHit(beatQuestAtkValue(a) * power * taken * ((t ? t.power : 10) / 20) * BEAT_QUEST_FORMULA.allyK * (attackMul(attackRate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul * cheer * elMul * armMul);
       // クリティカルは、弱い一撃の補いや敵の受ける割合まで入れた後の数に掛ける(画面の 1.3 倍どおりになる)
       const hit = crit2 && crit2.k > 0 ? Math.round(dmg0 * crit2.mul) : dmg0;
-      const dmg = port ? beatQuestPortDamage(st, hit, critHit) : beatQuestLessonHit(st, hit);
+      const dmg = arm && t?.form === 'flag' && BEAT_QUEST_NEW4_ON ? 0 : port ? beatQuestPortDamage(st, hit, critHit) : beatQuestLessonHit(st, hit);
       st.foe.hp = Math.max(0, st.foe.hp - beatQuestPortShield(st, dmg)); st.dealt += dmg;
       if (!Array.isArray(st.rd)) st.rd = st.members.map(() => 0);
       st.rd[now.i] = (Number(st.rd[now.i]) || 0) + dmg;
@@ -3051,6 +3064,17 @@ const beatQuestRunNext = (st, party, equip = null) => {
   const { armorOffer: _armorOffer, armorOffers: _armorOffers, ...before } = run;
   next.run = { ...before, step, gained: 0, drop: [], dropTaken: '' };
   if (run.nextPhase) {
+    // 形態が変わっても同じ戦い。新しい形態の1ラウンド目は前の続き。
+    if (st.armed && typeof BEAT_QUEST_NEW4_ON !== 'undefined' && BEAT_QUEST_NEW4_ON) {
+      if (st.flag) next.flag = { ...st.flag, until: st.flag.until - st.round };
+      next.members.forEach((m, i) => {
+        const prev = st.members[i];
+        if (prev.flagSaved) m.flagSaved = true;
+        if (prev.reflect) m.reflect = prev.reflect;
+        if (prev.fist) m.fist = { ...prev.fist };
+        if (prev.reload?.round > st.round) m.reload = { ...prev.reload, round: 1 };
+      });
+    }
     delete next.run.nextPhase;
     delete next.run.settled;
   }

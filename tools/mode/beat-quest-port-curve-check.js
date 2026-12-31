@@ -62,6 +62,13 @@ for (const spot of Q.BEAT_QUEST_TRAIN_SPOTS[2]) {
   }
 }
 
+// 敵の伸びの表を第20話まで足しても、第1章の修行(Lv11〜16)は公開した時の強さのまま。
+for (const spot of Q.BEAT_QUEST_TRAIN_SPOTS[1]) for (const lv of Q.beatQuestTrainLevels({ cleared: range(1, 10) }, spot)) {
+  const lord = Q.beatQuestTrainLord(spot, lv), s = fixed(10, 1, 0, 'train', null, lv);
+  const at = ch => Q.beatQuestTurnStart({ party: s.party, equip: Q.measureEquip(s, { gear: { items: [] }, loadout: {} }), boss: lord, tier: 2, seed: 1, ch, progression: true }).foe;
+  const base = at(1), [hp, atk] = Q.beatQuestArmFoeUp(Math.min(10, lv)), [hp2, atk2] = Q.beatQuestArmFoeUp(lv), next = at(3);
+  assert(Math.abs(next.hpMax / base.hpMax - hp2 / hp) < .01 && Math.abs(next.atk / base.atk - atk2 / atk) < .01, '第1章の修行の強さ ' + spot.id + ' Lv' + lv);
+}
 // 小さいライフの子が全体攻撃で2人をかばう。物語では実際の合計、周回・修行では上限を適用。
 for (const mode of ['story', 'lap', 'train']) {
   const no = 12, spot = Q.BEAT_QUEST_TRAIN_SPOTS[2][0];

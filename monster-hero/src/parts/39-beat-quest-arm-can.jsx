@@ -1,5 +1,5 @@
 // ── ビートクエスト: だれがどの武器を使えるか(社長 12/24・台帳 r1223-422・438・449。設計 docs/progress/beat-quest-equip-2026-12-24/EQUIP-CAN.md) ──
-// 1体8〜12種。どのモンスターも攻める・支える・弱らせるを2種以上から選べて、EX の得意な武器は全部入り。検査 tools/mode/beat-quest-arm-can-check.js
+// 1体8〜12種(追加4種が入なら8〜14種)。どのモンスターも攻める・支える・弱らせるを2種以上から選べて、EX の得意な武器は全部入り。検査 tools/mode/beat-quest-arm-can-check.js・beat-quest-new4-check.js
 // ここは表と計算だけ。直すのはこの表の1か所。[使い手の一言, 使える種類(左ほど似合う)]
 const BEAT_QUEST_ARM_USERS = Object.freeze({
   Mocchi: ['どっしり太鼓打ち', 'stick hammer bell gauntlet axe sword chakram flute spear greatsword'],
@@ -34,7 +34,16 @@ const BEAT_QUEST_ARM_USERS = Object.freeze({
   Ghost: ['帽子の奇術師', 'scythe hammer chakram staff baton dagger stick tome gauntlet'],
   Spooky: ['びっくり箱の魔法つかい', 'chakram tome scythe staff axe hammer dagger bell gauntlet'],
 });
-const BEAT_QUEST_ARM_CAN = Object.freeze(Object.fromEntries(Object.entries(BEAT_QUEST_ARM_USERS).map(([sp, [, l]]) => [sp, Object.freeze(l.split(' '))])));
+const BEAT_QUEST_ARM_NEW4_USERS = Object.freeze(BEAT_QUEST_NEW4_ON ? {
+  cannon: ['Mocchi', 'Suezo', 'Golem', 'Mitarashi', 'Monol', 'MelWhip', 'Kuromy', 'Ghost', 'Spooky'],
+  knuckle: ['Mocchi', 'Tiger', 'Ham', 'Golem', 'Mitarashi', 'Zan', 'Dreamy'],
+  mirror: ['Suezo', 'Pixie', 'Pandora', 'Iblis', 'Snegurochka', 'Undine', 'Yaobikuni', 'Illumine', 'Kyubi', 'Orihime', 'Ghost'],
+  flag: ['Tiger', 'KenshiMocchi', 'Mia', 'Oboro', 'Plant', 'Eiki', 'Ark', 'Floriel', 'Yggdrasil', 'Melody'],
+} : {});
+const BEAT_QUEST_ARM_CAN = Object.freeze(Object.fromEntries(Object.entries(BEAT_QUEST_ARM_USERS).map(([sp, [, l]]) => {
+  const extra = Object.keys(BEAT_QUEST_ARM_NEW4_USERS).filter((form) => BEAT_QUEST_ARM_NEW4_USERS[form].includes(sp));
+  return [sp, Object.freeze([...l.split(' '), ...extra])];
+})));
 const BEAT_QUEST_ARM_ANYONE = /^gift-\d+-/; // お話で渡した1本は、だれでも持てる(第1話の「お城の古い槍」など)。種類ではなく uid で見る(39-beat-quest-arm-gift.jsx が付ける「gift-話-種類」)
 const BEAT_QUEST_ARM_USABLE_RATE = 0.7; // 落ちる武器のうち、必ず隊のだれかが使える種類から選ぶ割合(残りは全部の種類から)
 // 種類で聞く(落ちる物・作る物)。表に無い種族は全部使える

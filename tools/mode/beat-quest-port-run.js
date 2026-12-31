@@ -172,7 +172,9 @@ function playOne(b, opt, result, rng) {
       }
       // B は第1章の通し測定と同じ、中心の成績から1手ごとに上下8ポイント。A・C は攻守とも固定。
       const rate = opt.rate + (opt.vary ? (rng() - .5) * .16 : 0);
-      const m = now.who === 'ally' && b.members[now.i];
+      // 今のラウンドに使えない技(撃った後の大砲・続けての旗)は、画面と同じく選べない
+      const who = now.who === 'ally' && b.members[now.i];
+      const m = who && { ...who, techs: who.techs.filter(t => !Q.beatQuestTechLocked(b, who, Q.beatQuestTechById(who.sp, t, who))) };
       // 186の固定隊は支援専用技を攻撃候補に入れない。拾った装備で進むBは第1章の通し測定と同じ選び方。
       const id = !m ? null : Q.beatQuestPickTechFor(opt.regroup ? economical(m) : opt.vary ? m : {
         ...m, techs: m.techs.filter(t => !Q.beatQuestTechById(m.sp, t, m)?.help),

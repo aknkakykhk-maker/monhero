@@ -165,6 +165,7 @@ const beatQuestExFire = (st0, list) => {
   const { hit, team, pick, of } = beatQuestExPartsOf(st, go);
   const cq = team.length ? team.reduce((n, i) => n + st.members[i].xq, 0) / team.length : 0;
   for (const i of go) {
+    if (st.members[i].fist) delete st.members[i].fist;
     const m = st.members[i], X = beatQuestExOf(m.sp), q = m.xq; m.x = Math.min(BEAT_QUEST_EX_RULE.max - 1, (team.includes(i) ? 0 : BEAT_QUEST_EX_RULE.left) + Math.round(m.tl ? beatQuestTalentOwn(m, 'encore') : 0));
     const exUp = m.tl ? 1 + beatQuestTalentOwn(m, 'exHit') : 1; m.xc = (Number(m.xc) || 0) + 1;
     rows.push({ i, name: X.name, ...(m.xt ? { best: true } : {}), v: beatQuestExRun(st, i, of(i).map((p) => (p[0] === 'hit' && exUp > 1 ? [p[0], p[1] * exUp, ...p.slice(2)] : p)), q) });

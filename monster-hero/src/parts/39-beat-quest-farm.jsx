@@ -2,10 +2,12 @@
 // ── ビートクエスト: 新しい武器の落ち方・育て方(社長 12/24・台帳 r1223-341〜370。設計 docs/progress/beat-quest-farm-2026-12-24/FARM.md) ──
 // 数字はこの表だけから読む。物語と修行で勝った時、戦いの結果と同じ1回の更新で、武器とかけらを渡す(beatQuestFarmLoot)。
 //   武器の記録が読めない端末(armOk が偽)では、武器を owed に残し、読めるようになってから渡す。
-// よく出る5種ずつ(4つの修行の場と、第1章の話で同じ分け方)。第10話と第2章からは全部の種類
+// よく出る5種ずつ(追加4種が入なら6種ずつ)。4つの修行の場と第1章の話で同じ分け方。作る時の素材もこの組で決まる。第10話と第2章からは全部の種類
 const BEAT_QUEST_FARM_SETS = Object.freeze({
-  gate: Object.freeze(['spear', 'bell', 'axe', 'sword', 'dagger']), windmill: Object.freeze(['fan', 'greatsword', 'bow', 'flute', 'baton']),
-  wheat: Object.freeze(['gauntlet', 'katana', 'chakram', 'whip', 'stick']), cave: Object.freeze(['hammer', 'scythe', 'claw', 'staff', 'tome']),
+  gate: Object.freeze(['spear', 'bell', 'axe', 'sword', 'dagger', ...(BEAT_QUEST_NEW4_ON ? ['cannon'] : [])]),
+  windmill: Object.freeze(['fan', 'greatsword', 'bow', 'flute', 'baton', ...(BEAT_QUEST_NEW4_ON ? ['flag'] : [])]),
+  wheat: Object.freeze(['gauntlet', 'katana', 'chakram', 'whip', 'stick', ...(BEAT_QUEST_NEW4_ON ? ['knuckle'] : [])]),
+  cave: Object.freeze(['hammer', 'scythe', 'claw', 'staff', 'tome', ...(BEAT_QUEST_NEW4_ON ? ['mirror'] : [])]),
 });
 const BEAT_QUEST_FARM_SPOTS = Object.freeze({ c1_gate: 'gate', c1_windmill: 'windmill', c1_wheat: 'wheat', c1_cave: 'cave' });
 const BEAT_QUEST_FARM_EPS = Object.freeze({ 1: 'gate', 2: 'gate', 3: 'gate', 4: 'windmill', 5: 'wheat', 6: 'wheat', 7: 'cave', 8: 'cave', 9: 'cave' });
@@ -84,7 +86,13 @@ const beatQuestGearGive = (s, farm, kinds, at) => (typeof beatQuestGcGive === 'f
 //   { got: 見せる並び, arms: 書く中身か null, owed, melt }。前に渡せなかった武器があれば、先に入れる
 const beatQuestFarmPut = (s, farm, drops, uidOf = (i) => `a${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}${i}`) => {
   const got = [], items = s.arms.items.slice(), keep = s.arms.keep.slice(), owed = farm.owed.slice(); let melt = 0;
-  if (s.armOk && s.farmOk) while (owed.length && items.length < BEAT_QUEST_WEAPON_BAG_MAX) { const w = beatQuestNormalizeArm(owed.shift()); if (w && !items.some((x) => x.uid === w.uid)) items.push(w); }
+  if (s.armOk && s.farmOk) for (let i = 0; i < owed.length && items.length < BEAT_QUEST_WEAPON_BAG_MAX;) {
+    const w = beatQuestNormalizeArm(owed[i]);
+    // 印を切った間に読めなくなった武器は、また読めるまで控えに残して次の1本へ。
+    if (!w && owed[i] && typeof owed[i].form === 'string' && !Object.hasOwn(BEAT_QUEST_WEAPON_FORM_BY_ID, owed[i].form)) { i++; continue; }
+    owed.splice(i, 1);
+    if (w && !items.some((x) => x.uid === w.uid)) items.push(w);
+  }
   for (const x of drops) {
     const w = beatQuestArmDress({ uid: uidOf(got.length), ...x, plus: 0, dup: 0, ...(x.rarity === 'L' ? { lock: true } : {}), isNew: true });
     if (!s.armOk) { if (s.farmOk && owed.length < BEAT_QUEST_FARM_OWED_MAX) { owed.push(w); got.push({ ...w, later: true }); } } else if (items.length < BEAT_QUEST_WEAPON_BAG_MAX) { items.push(w); got.push(w); } else if (x.rarity === 'L') { keep.push(w); got.push({ ...w, later: true }); } else { melt += BEAT_QUEST_ARM_SHARDS[x.rarity]; got.push({ ...w, melt: BEAT_QUEST_ARM_SHARDS[x.rarity] }); }

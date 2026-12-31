@@ -5,7 +5,7 @@
 const fs = require('fs'), path = require('path'), { Q } = require('./beat-quest-measure.js');
 const read = (f) => fs.readFileSync(path.resolve(__dirname, '../../monster-hero/src/parts', f), 'utf8'), quest = read('80-screen-rhythm-quest.jsx'), battle = read('39-beat-quest-battle.jsx');
 let ng = 0; const ok = (n, v, more = '') => { if (!v) ng++; console.log(`${v ? 'OK' : 'NG'} ${n}${more ? ` (${more})` : ''}`); };
-// 入口の能力値 = 戦いの始まりの数(武器20種・レア度・強化)
+// 入口の能力値 = 戦いの始まりの数(武器24種・レア度・強化)
 const from = quest.indexOf('const beatQuestHubStats = '), src = from < 0 ? '' : quest.slice(from, quest.indexOf('\n};', from) + 3);
 ok('入口の能力値を出す計算がある・入口の札が使っている', !!src && /<BeatQuestStatRow s=\{hubStats\.get\(m\) \|\| ms\}/.test(quest));
 if (src) {
@@ -16,7 +16,7 @@ if (src) {
     const row = hub({ party, starter: null }, equip), st = Q.beatQuestTurnStart({ party, boss: Q.beatQuestStoryBossOf(2), tier: 2, equip, progression: true, ch: 1 });
     party.members.forEach((m, i) => { const a = row.get(m), b = st.members[i]; n++; if (!a || a.atk !== b.atk || a.def !== b.def || a.hp !== b.hpMax || a.spd !== b.speed) bad.push(`${form} ${rarity} ${m.sp}`); });
   }
-  ok('入口の能力値は、戦いの始まりの数と同じ', n === 180 && !bad.length, bad.slice(0, 4).join(' / ') || `${n}通り`);
+  ok('入口の能力値は、戦いの始まりの数と同じ', n === 216 && !bad.length, bad.slice(0, 4).join(' / ') || `${n}通り`);
   ok('計算できない時は空を返して、画面を止めない', hub({ party: null }, null).size === 0);
 }
 // 戦利品を選ぶ画面の紙: 字と紙の明るさの差(4.5倍以上)。紙の絵 battle-foe-note.png の、暗い方の地の色で比べる
