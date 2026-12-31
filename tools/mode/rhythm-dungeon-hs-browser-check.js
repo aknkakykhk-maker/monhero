@@ -4,6 +4,7 @@ require('../shared-serve'); // :8899 が無ければ立てる
 //   node tools/mode/rhythm-dungeon-hs-browser-check.js            縦 390×844
 //   SHOT_DIR=<フォルダ> SHOT_W=320 SHOT_H=568 node …            止め絵も撮る
 const { passTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -60,6 +61,7 @@ const click = (page, sel) => page.evaluate((s) => { const el = document.querySel
   const ctx = await browser.newContext({ viewport: { width: W, height: H } });
   await ctx.addInitScript(seed);
   const page = await ctx.newPage();
+  await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
   page.on('pageerror', (e) => errors.push(String(e && e.message || e)));
   await openModeSelect(page);
   // 前からの持ち物(図鑑の記録は無い)と、図鑑の記録(持ち物に無い物も)

@@ -9,6 +9,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 // 同じ行の「ノーツの出る位置」「レーンカバー」が同じ高さまで引き伸ばされて、中身のない背の高い枠が並んでいた。
 // 判定ラインの欄は横のとき行いっぱいに広げ、左に道の見本・右に数字の欄を並べる形に直した(29-rhythm-screens.jsx の wideFull)。
 const { passTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const { chromium } = require('playwright');
 const PAGE_URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.html';
 let failed = 0;
@@ -81,6 +82,7 @@ const inspectFresh = async (page) => {
   try {
     for (const [name, viewport, rotate] of modes) {
       const page = await browser.newPage({ viewport, hasTouch: true, isMobile: true });
+      await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
       await page.addInitScript(() => {
         const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
         put('mh_breeder_name', 'けんさ'); put('mh_breeder_icon', 'Mocchi'); put('mh_onboarded', true);

@@ -12,6 +12,7 @@
 //   ⑥ 数を直接打ち込める(2026-10-19)。数字のキーボード・16px以上・上限超え/小数/空/0 のそろえ方・合計が追いつく
 // 計算の細かいところ(1個ずつN回と同じ結果か)は market-bulk-purchase-check.js
 const { passTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..'), PORT = 8957;
 let failed = 0;
@@ -30,6 +31,7 @@ const serve = () => new Promise(r => { const s = http.createServer((req, res) =>
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required'] });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
     const errors = []; page.on('pageerror', e => errors.push(String(e)));
     await page.addInitScript(() => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
       const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));

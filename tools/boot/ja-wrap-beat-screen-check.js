@@ -321,6 +321,7 @@ const runTutorial = async (browser, W, H) => {
   const out = [];
   const page = await browser.newPage({ viewport: { width: W, height: H } });
   await page.route(/supabase\.co/, (r) => r.abort());
+  await page.addInitScript(require('./quiet-boot-seed').eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように(練習の案内の印は入れない)
   await page.addInitScript(() => {
     const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
     put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', '🐣'); put('mh_intro_done', true); put('mh_onboarded', true);
