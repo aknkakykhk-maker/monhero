@@ -817,8 +817,7 @@ function AssistantMasmonBattleBeta({ assistantId, foeAssistantId, presetFriend, 
     const lineOf = (x) => {
       if (!x || !x.side) return '';
       const n = who(x.side, x.i);
-      if (x.ev === 'tech' && x.why === 'moveAtk' && x.whiff) return `${n}の ${x.name} … 間合いがずれて 空振り`;   // 移動攻撃(r1207-003 A)
-      if (x.ev === 'tech') return x.hit ? `${n}の ${x.why === 'moveAtk' ? '移動攻撃 ' : ''}${x.name}${x.crit ? ' 会心!' : ''} → ${x.dmg}${x.guarded ? '(ガード)' : ''}` : `${n}の ${x.name} … はずれ`;
+      if (x.ev === 'tech') return x.hit ? `${n}の ${x.why === 'moveAtk' ? '移動攻撃 ' : ''}${x.name}${x.off ? `(間合いのずれ${x.off})` : ''}${x.crit ? ' 会心!' : ''} → ${x.dmg}${x.guarded ? '(ガード)' : ''}` : `${n}の ${x.name} … はずれ`;
       if (x.ev === 'move' && x.why === 'moveAtk') return `${n}の 移動攻撃! ${AMBW_DIST[x.to]}距離へ つめて ${x.name || '技'}(相手の次の手のあと)`;
       if (x.ev === 'move' && x.why === 'blown') return `${n}は 吹き飛ばされて 遠距離へ`;
       if (x.ev === 'blow') return `${n}の 吹き飛ばし(相手の次の手のあと 遠へ)`;

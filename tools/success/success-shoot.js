@@ -113,6 +113,11 @@ const makeRun = async (kind) => {
     ['E1', 'mid', ['cont', 'event']], ['E1S', 'mid', ['cont', 'event', 'pow']], ['CLS', 'yosu', ['cont', 'clinic', 'pow']], ['E3', 'mid', ['cont', 'event', 'three']], ['E4', 'mid', ['cont', 'event', 'three', 'long']],
     // 叱る・褒める(2026-11-14 場面ごとの選択肢と、選んだあとの札)
     ['R1', 'mid', ['react:great']], ['R1b', 'mid', ['react:great', 'how:praise']], ['R2', 'mid', ['react:fail']], ['R2b', 'mid', ['react:fail', 'how:scold']],
+    // トレーニングの途中で持ち物を使う → 同じトレーニングへ戻って見込みが変わる(TB1 前・TB2 持ち物・TB3 使った後)/ 声援・一撃(TB4 選ぶ所・TB5 押した後・TB6 やった後)
+    ['TB1', 'bagall', ['cont', 'train']], ['TB2', 'bagall', ['cont', 'train', 'bag', 'btn:セメール']], ['TB3', 'bagall', ['cont', 'train', 'bag', 'btn:セメール', 'btn:を使う$', 'w2500', 'css:.msx-ifx', 'w900']],
+    // 修行の画面の持ち物: 技を選ぶ → 持ち物 → 汁を使う → 同じ行き先と技のまま戻り、覚える率が変わる
+    ['TB7', 'bagall', ['cont', 'btn:^(⚔ ?)?修行', 'w400', 'css:[data-msx-quest-bag]']], ['TB8', 'bagall', ['cont', 'btn:^(⚔ ?)?修行', 'w400', 'css:[data-msx-quest-bag]', 'btn:赤汁', 'btn:を使う$', 'w2500', 'css:.msx-ifx', 'w900']], ['TB9', 'bagall', ['cont', 'btn:^(⚔ ?)?修行', 'w400']],
+    ['TB4', 'mid', ['patch:{"ax3":{"e":9,"n":0,"c":"___"}}', 'cont', 'train']], ['TB5', 'mid', ['patch:{"ax3":{"e":9,"n":0,"c":"___"}}', 'cont', 'train', 'btn:キラキラ声援']], ['TB6', 'mid', ['patch:{"ax3":{"e":9,"n":0,"c":"___"}}', 'cont', 'train', 'btn:キラキラ声援', 'go', 'w1500']],
     ['R3', 'mid', ['react:sab']], ['R3b', 'mid', ['react:sab', 'how:scold']], ['R4', 'mid', ['react:shugyo']], ['R4b', 'mid', ['react:shugyo', 'how:praise']],
     ['PL1', 'ama14', ['cont', 'train', 'go', 'next', 'praise', ...(beta4.B4 ? [] : ['next']), 'pick', 'next']], // (β4 は月の替わり目の1枚が無く、「次へ」が1回少ない) 方針が変わったあとのメイン画面(助手が知らせる)
     ['KI', 'ki', ['cont']], ['CAL', 'mid', ['cal']], ['CALC', 'mid', ['calcup']], ['CL', 'yosu', ['cont', 'clinic']], // 章の終わり(数字は真ん中)・通院の結果(何が治ったかを名前で)
@@ -271,6 +276,13 @@ const makeRun = async (kind) => {
             if (st.startsWith('carry:')) { const d = document.querySelector(`[data-msx-carry-item="${st.slice(6)}"]`); if (d) d.click(); return !!d; } // 持ちこみの升目を押す(持っていない物も・2026-11-14)
             if (st === 'scrollend') { document.querySelectorAll('.msx *').forEach((e) => { const o = getComputedStyle(e).overflowY; if ((o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight) e.scrollTop = e.scrollHeight; }); return true; } // 下まで送る(最後の行が下の帯に隠れないかを見る)
             if (st === 'cont') return click(/続きから/);
+            if (st.startsWith('btn:')) return click(new RegExp(st.slice(4))); // 字でボタンを押す
+            if (st.startsWith('css:')) { const d = document.querySelector(st.slice(4)); if (!d || d.disabled) return false; d.click(); return true; }
+            if (st.startsWith('patch:')) { // 途中の育成の状態を書き足して、開き直す(例 patch:{"ax3":{"e":9}})
+              const raw = JSON.parse(localStorage.getItem(MSX_KEYS.run)); raw.s = { ...raw.s, ...JSON.parse(st.slice(6)) }; localStorage.setItem(MSX_KEYS.run, JSON.stringify(raw));
+              window.__msxRoot.unmount(); const el = document.getElementById('msx-shot'); window.__msxRoot = ReactDOM.createRoot(el);
+              window.__msxRoot.render(React.createElement(MonheroSuccessScreen, { onClose() {}, callNameOf: () => 'けんささん', bondLvOf: () => 4 })); await new Promise((r) => setTimeout(r, 600)); return true;
+            }
             if (st === 'bag') return click(/持ち物/);
             if (/^w\d+$/.test(st)) return true; // 待つだけ(下の待ち時間で止める。例: w350)
             if (st === 'stats') return click(/^(?:📊\s*)?能力(?!\s*F)/); // 木の画面(印 monsucBeta4)のボタンは絵文字でなく描いた印なので、字だけでも探す

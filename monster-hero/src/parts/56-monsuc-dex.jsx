@@ -198,11 +198,12 @@ function MsxDex({ aid = 'mua', nick = '', onClose }) {
             {chOf(open).length && /\+\d+〜\d+/.test(String(msxChoiceNoteSrc(open, ev0, chOf))) ? <div className="msx-note" style={{ fontSize: 10 }}>{MSX_FX_NOTE}</div> : null}
           </div>
       ) : (
-        <div className="mdx-list">{rows.length ? rows.map((x) => { const known = Boolean(seen.ev[x.id]); const lock = x.aid && !aidOpen(x.aid); const st = known ? 'got' : lock ? 'lock' : 'no'; const sub = subOf(x); return (
+        <div className="mdx-list">{rows.length ? rows.map((x, pos) => { const known = Boolean(seen.ev[x.id]); const lock = x.aid && !aidOpen(x.aid); const st = known ? 'got' : lock ? 'lock' : 'no'; const sub = subOf(x); return (
           <button type="button" key={x.id} className={`mdx-row ${st}${st === 'got' ? ' mhg-tap' : ''}`} disabled={!known} onClick={() => setOpen(x)} data-msx-dex-row={x.id}>
             {x.aid && typeof msxFace === 'function' ? <span className="ic">{st === 'got' ? <img src={msxFace(x.aid, 'happy')} alt=""/> : st === 'lock' ? '🔒' : '？'}</span> : null}
+            {!x.aid && <span className="mdx-num" aria-hidden="true">{String(pos + 1).padStart(2, '0')}</span>}
             <span className="tx"><b>{known ? x.title : x.ep ? x.title : '？？？'}</b>{sub ? <small>{sub}</small> : null}</span>
-            {st === 'got' ? null : <em>{st === 'lock' ? '近日追加' : '未発見'}</em>}</button>); }) : <div className="mdx-none">まだありません</div>}</div>
+            {st === 'got' ? <span className="mdx-read-arrow" aria-hidden="true">›</span> : <em>{st === 'lock' ? '近日追加' : '未発見'}</em>}</button>); }) : <div className="mdx-none">まだありません</div>}</div>
       )}
     </ModalSheet>
   );
@@ -248,6 +249,12 @@ const MSX_DEX_CSS = `
 .mdx-aids button.on b{color:#fde047}
 .mdx-aids button.lock b{color:#64748b}
 .mdx-list,.mdx-read{display:flex;flex-direction:column;gap:6px}
+.mdx .mdx-list .mdx-row{gap:8px;padding:7px 10px}
+.mdx .mdx-num{font-size:13px;font-weight:900;font-variant-numeric:tabular-nums;min-width:30px;text-align:center;color:#a2acbb;padding:5px 3px}
+.mdx .got .mdx-num{border-radius:7px;color:#42240d;background:linear-gradient(#fff3bd,#db9d4a);box-shadow:inset 0 0 0 1px #ffdb8c,0 2px 0 #100903}
+.mdx .mdx-read-arrow{color:#ffdf8c;font-size:24px;font-weight:800;line-height:1}
+.mdx .mdx-list .mdx-row.got .tx b{font-size:14px;color:#fff8d9;line-height:1.4}
+@media(min-width:650px){.mdx .mdx-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 .mdx-row{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px;border-radius:12px;background:#1e1a36;border:1.5px solid #475569;text-align:left;color:#fff}
 .mdx-row .ic{flex:none;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;background:#0f172a;overflow:hidden}
 .mdx-row .ic img{width:100%;height:100%;object-fit:cover}
