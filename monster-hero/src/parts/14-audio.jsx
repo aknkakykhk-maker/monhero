@@ -1067,6 +1067,7 @@ const Audio_ = (() => {
     "audio/se-rw-regist.mp3": "596f0c5e9962",
     "audio/se-rw-small.mp3": "0c090a808e81",
     "audio/se-rw-special.mp3": "7b1071227781",
+    "audio/se-sea-heal.mp3": "692f023c8eac",
     "audio/se-su-appear.mp3": "7dde896ebd7f",
     "audio/se-su-bad.mp3": "566561230028",
     "audio/se-su-drum.mp3": "65c09bd9b3fa",

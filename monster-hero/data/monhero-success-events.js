@@ -91,7 +91,10 @@
       st: Object.freeze({ a: Object.freeze(['pow', 'tough']), b: Object.freeze(['hit', 'eva']), c: Object.freeze(['life', 'wise']) }) }),
   });
   const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
-  const showCh = (x) => Object.fromEntries(Object.entries(x.st).map(([c, ks]) => [c, { fx: ks.map((k) => ['st', k, x.size.good]), by: Object.fromEntries(GRADES.map((g) => [g, ks.map((k) => ['st', k, x.size[g]])])) }]));
+  // できばえごとの回復(2027-01-01 社長「回復の値も大きくして」)。「遊ぶ」のふだんの回復に上乗せ。hp … 体力の上限に対する %(100 = 満タンまで)/ str … ストレス。どの行事も同じ
+  const SHOW_CARE = Object.freeze({ miss: Object.freeze([['hp', 20], ['str', -10]]), good: Object.freeze([['hp', 35], ['str', -20]]), great: Object.freeze([['hp', 100], ['str', -40]]) });
+  const showFx = (x, ks, g) => [...ks.map((k) => ['st', k, x.size[g]]), ...SHOW_CARE[g].map((f) => f.slice())];
+  const showCh = (x) => Object.fromEntries(Object.entries(x.st).map(([c, ks]) => [c, { fx: showFx(x, ks, 'good'), by: Object.fromEntries(GRADES.map((g) => [g, showFx(x, ks, g)])) }]));
   const SEASON_PER_YEAR = 2; // 1年に2つ(EVENTS §0・§5 の「約15回」に収めるため。§5 の表の3つより1つ少ない)。どの2つかは育成ごとに決まった乱数で選ぶ(くり返し遊んでも同じにならない)
 
   // ---- 出来事の表 ----
@@ -566,11 +569,11 @@
     };
     const buffs = (s) => (s && s.ev && Array.isArray(s.ev.buff) ? s.ev.buff.filter(b => BUFFS[b.k]).map(b => ({ k: b.k, icon: BUFFS[b.k].icon, name: BUFFS[b.k].name, text: BUFFS[b.k].text, long: BUFFS[b.k].long, good: BUFFS[b.k].good !== false, left: b.k === 'hirameki' ? null : b.left, with: b.with })) : []);
 
-    return Object.freeze({ VERSION, LIST: EVENTS, BY_ID: BYX, UNIQ, BUFFS, EFFECT, RATE, OMIKUJI, GOAL_LINE, GOAL_REWARD, XMAS_RATE, PARTY_IDS, PLAY_DAY_KEY, SHOW, SEA_V, MEMENTO, showCh, showOf, xmasYear, norm, due: peekDue, open, pick, mod, tick, buffs, STAT_TARGETS, lookOf,
+    return Object.freeze({ VERSION, LIST: EVENTS, BY_ID: BYX, UNIQ, BUFFS, EFFECT, RATE, OMIKUJI, GOAL_LINE, GOAL_REWARD, XMAS_RATE, PARTY_IDS, PLAY_DAY_KEY, SHOW, SHOW_CARE, SEA_V, MEMENTO, showCh, showOf, xmasYear, norm, due: peekDue, open, pick, mod, tick, buffs, STAT_TARGETS, lookOf,
       buff: (s, k, ctx) => { const d = {}; addBuff(s, k, ctx || {}, d); return d; } }); // 芯の血統ごとのお話がしばらく効く状態を足す(r1209-001 ①)
   };
 
-  const api = Object.freeze({ VERSION, LIST: EVENTS, BY_ID, BUFFS, RATE, SLOTS, SHOW, SEA_V, MEMENTO, create });
+  const api = Object.freeze({ VERSION, LIST: EVENTS, BY_ID, BUFFS, RATE, SLOTS, SHOW, SHOW_CARE, SEA_V, MEMENTO, create });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.MONHERO_SUCCESS_EVENTS = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
