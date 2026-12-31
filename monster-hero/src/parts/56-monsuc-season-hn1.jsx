@@ -30,11 +30,13 @@ const msxHn1Grade = (n) => (n >= MSX_HN1_PLAY.great ? 'great' : n >= MSX_HN1_PLA
 // 開き直した時の控え(壊れていれば、はじめから)。{ t:進んだms, n:点, x:[舞い始める所], e:'0未・1集めた・2落ちた' }
 const msxHn1Saved = (q) => { const N = MSX_HN1_PLAY.seq.length; return q && Number.isFinite(q.t) && q.t >= 0 && Number.isFinite(q.n) && typeof q.e === 'string' && q.e.length === N && /^[012]+$/.test(q.e) && Array.isArray(q.x) && q.x.length === N && q.x.every((v) => Number.isFinite(v) && v >= 0 && v <= 1) ? { t: q.t, n: Math.max(0, Math.min(199, Math.floor(q.n))), e: q.e, x: q.x } : null; };
 const msxHn1Layout = (W, H) => {
-  const L = msxSeaLayout(W, H, 0.77); const land = L.land; const title = land ? L.title : { ...L.title, w: Math.min(W * 0.66, H * 0.31), y: Math.min(W * 0.66, H * 0.31) * 0.385 + 12 };
-  return { ...L, title, ...(land ? {} : { dn: Math.max(0, Math.round(title.y + title.w * 0.385 + 10 - H * 0.18)) }), big: land ? { x: L.big.x, y: H * 0.99, s: Math.min(W * 0.3, H * 0.66) } : { x: W / 2, y: H - 14, s: Math.min(W * 0.74, H * 0.38) }, toy: land ? [{ x: L.big.x - W * 0.2, y: H * 0.42 }, { x: L.big.x + W * 0.2, y: H * 0.42 }] : L.toy,
+  const L = msxSeaLayout(W, H, 0.736); const land = L.land; const title = land ? L.title : { ...L.title, w: Math.min(W * 0.66, H * 0.31), y: Math.min(W * 0.66, H * 0.31) * 0.368 + 12 };
+  return { ...L, title, ...(land ? {} : { dn: Math.max(0, Math.round(title.y + title.w * 0.368 + 10 - H * 0.18)) }), big: land ? { x: L.big.x, y: H * 0.99, s: Math.min(W * 0.3, H * 0.66) } : { x: W / 2, y: H - 14, s: Math.min(W * 0.74, H * 0.38) }, toy: land ? [{ x: L.big.x - W * 0.2, y: H * 0.42 }, { x: L.big.x + W * 0.2, y: H * 0.42 }] : [{ x: L.toyS * 0.54 + 4, y: H - L.toyS * 0.6 }, { x: W - L.toyS * 0.54 - 4, y: H - L.toyS * 0.6 }],
     ball: land ? { x: W * 0.74, y: H * 0.97, s: H * 0.34 } : { x: W * 0.62, y: H * 0.975, s: Math.min(W * 0.42, H * 0.215) }, food: land ? { x: W * 0.52, y: H * 0.98, s: H * 0.27 } : { x: W * 0.22, y: H * 0.98, s: Math.min(W * 0.3, H * 0.15) }, area: land ? [W * 0.36, W * 0.98, H * 0.12, H * 0.92] : [W * 0.03, W * 0.97, H * 0.13, H * 0.93], pet: land ? H * 0.135 : Math.min(W * 0.135, H * 0.085) };
 };
-function MsxHn1Stage({ P }) { const lit = P.opened && P.grade !== 'miss'; return <img className="sea-bg" src={msxHnSrc(`hn1-${P.L.land ? 'yoko' : 'tate'}-${lit ? 1 : 0}`)} alt="" draggable={false} data-msx-hn-lit={lit ? 1 : 0}/>; }
+// 縦の画面で、手前に大きな物がある間だけ、助手とモンスターを少し奥(上)に立たせる(足や顔に重ねない)。foot … 足の高さ(画面の高さに対して)/ a・m … 助手・モンスターの大きさ
+function MsxHnBack({ P, on, foot, a, m, x = 0 }) { const { L } = P; if (!on || L.land) return null; const y = (q, k) => Math.round(L.H * (foot + k) - q.y); return <style>{`.msx-xm.hn .xm-aid{translate:${Math.round(L.W * x)}px ${y(L.aid, 0)}px;scale:${a}}.msx-xm.hn .xm-mon{translate:0 ${y(L.mon, 0.012)}px;scale:${m}}`}</style>; }
+function MsxHn1Stage({ P }) { const lit = P.opened && P.grade !== 'miss'; return <><MsxHnBack P={P} on={P.phase === 'shake' || P.phase === 'open'} foot={0.628} a={0.78} m={0.86}/><img className="sea-bg" src={msxHnSrc(`hn1-${P.L.land ? 'yoko' : 'tate'}-${lit ? 1 : 0}`)} alt="" draggable={false} data-msx-hn-lit={lit ? 1 : 0}/></>; }
 // 舞う花びらと指の跡は1枚の canvas に描く。集めた花びらは玉へ飛び、玉の大きさだけを書きかえる
 function MsxHn1Play({ P }) {
   const { L, calm, lite, fx } = P; const cv = useRef(null); const ball = useRef(null); const num = useRef(null); const bar = useRef(null); const A = MSX_HN1_PLAY; const S = L.pet;
@@ -88,7 +90,9 @@ MSX_SEASON_DEFS.hn1 = {
   Stage: MsxHn1Stage, Main: MsxHn1Main,
   css: `
 .msx-xm.hn{background:#8fcdf0}.msx-xm.hn:is(.p-zoom,.p-play) .xm-dim{opacity:0}.msx-xm.hn.p-shake .xm-dim{opacity:.62}.msx-xm.hn:is(.p-zoom,.p-play) .xm-cam{transform:none}
+.msx-xm.hn .xm-who{transform-origin:0 100%;transition:translate .6s cubic-bezier(.3,1.2,.4,1),scale .6s cubic-bezier(.3,1.2,.4,1)}
 .msx-xm.hn .sd{background:radial-gradient(#6b3a1ea0,#6b3a1e00 70%)}
+.msx-xm.hn .xm-ray{-webkit-mask-image:radial-gradient(closest-side,#000 20%,#0000 39%);mask-image:radial-gradient(closest-side,#000 20%,#0000 39%)}.msx-xm.hn.low:not(.land) .xm-ray{-webkit-mask-image:radial-gradient(closest-side,#000 13%,#0000 27%);mask-image:radial-gradient(closest-side,#000 13%,#0000 27%)}
 .msx-xm.hn .hn-pl .in>img{object-fit:contain}.msx-xm.hn .hn-food,.msx-xm.hn .hn-ball,.msx-xm.hn .hn-big{position:absolute;pointer-events:none}.msx-xm.hn :is(.hn-food,.hn-ball,.hn-big)>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .msx-xm.hn .hn-food{z-index:3}.msx-xm.hn .hn-ball{left:0;top:0;z-index:4;transform-origin:50% 100%}.msx-xm.hn .hn-ball .sd{bottom:-3%;height:13%}.msx-xm.hn .hn-cv{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
 .msx-xm.hn .hn-big{transform-origin:50% 60%;animation:hnGrow .45s cubic-bezier(.3,1.4,.5,1) both,hnShake .15s .45s linear infinite}@keyframes hnGrow{from{transform:scale(.5)}}@keyframes hnShake{0%,100%{rotate:-3deg}50%{rotate:3deg;translate:0 -1.5%}}

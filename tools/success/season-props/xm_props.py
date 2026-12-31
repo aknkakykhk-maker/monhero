@@ -1,5 +1,5 @@
 # モンサクのクリスマス(2・3年目)の小物を描く。 python xm_props.py -- <名前> <出力フォルダ> [細かさ]
-#   sack-<a|b|c>-<shut|open> 贈り物の袋 / claw つかみ棒の胴 / arm つかみ棒のうで(左。右は鏡うつし) / pack-<gold|green|blue|violet> つかむ箱 / stall 縦の画面で包みをのせる、雪の屋台の台 / hana 桜の花 / rail つかみ棒が走る、しま模様の棒(左の端に金の玉) / title-xm2・title-xm3 題字 / title-kinen 記念の棚の題(木の台に、金のふちの立体の字)
+#   sack-<a|b|c>-<shut|open> 贈り物の袋 / claw つかみ棒の胴 / arm つかみ棒のうで(左。右は鏡うつし) / pack-<gold|green|blue|violet> つかむ箱 / stall 縦の画面で包みをのせる、雪の屋台の台 / hana 桜の花 / rail つかみ棒が走る、しま模様の棒(左の端に金の玉) / title-xm2・title-xm3 雪の題字 / title-hn1 花見の題字(花びらがのる) / title-kinen 記念の棚の題(木の台に、金のふちの立体の字)
 #   題字の字体は環境変数 SEASON_FONT(Mochiy Pop One・SIL OFL 1.1)
 from hw import *
 import cv2; SRC_ = open(os.path.join(HERE, 'hw_props.py')).read(); FONT = os.environ.get('SEASON_FONT', '')
@@ -63,10 +63,18 @@ if NAME == 'nameplate': # 棚の行事の名前の板(金のふち・こげ茶�
 if NAME == 'title-kinen':
     exec(SRC_[SRC_.index('def closed('):SRC_.index('def bat(')]); rim = plainm('rim', '#ffd766', .2, .55, .8); dk = plainm('dk', '#4a200c', .45); fc = plainm('fc', '#fff4d6', .3, 0, .7)
     text('記念の品', 0, 0, 1.0, [(.088, .09, .0, dk, .04), (.026, .09, .13, rim, .022), (-.016, .06, .24, fc, .018)], seed=0); light(); PIC(1200, 340, 4.5, 0, (0, 0, 0))
-elif q[0] == 'title': # 雪をかぶった字
+elif q[0] == 'title': # 雪をかぶった字(花見 hn* は花びらの字)
     exec(SRC_[SRC_.index('def closed('):SRC_.index('def bat(')]); L1, L2 = {'xm2': ('プレゼント', 'つかみどり'), 'xm3': ('そりすべり', 'の丘'), 'hn1': ('花びら', 'あつめ')}[q[1]]; big = 1.12
     rim = plainm('rim', '#ffe6a8', .22, .25, .8); dk = plainm('dk', '#142a66', .4); lay = lambda sz, y, tag, cols, ice='#f7fbff': [(.105, .10, .0, dk, .05), (.052, .10, .14, rim, .035), (.017, .07, .27, lambda i, c=cols, n=tag: dripmat(f'{n}{i}', c[i % len(c)], ice, y, sz), .03)]
-    if q[1].startswith('hn'): dk = plainm('dk', '#7a1f4a', .4); text(L1, 0, .72, 1.12, lay(1.12, .72, 'u', ['#ff6f9f', '#ff8f3a', '#ff6f9f'], '#fff0f6'), seed=0); text(L2, 0, -.55, 1.12, lay(1.12, -.55, 'l', ['#5cb85a', '#ff6f9f', '#ff8f3a'], '#fff0f6'), seed=1); light(); PIC(1100, 800, 4.6, 0, (0, 0, .08)); sys.exit()
+    if q[1].startswith('hn'): # 花見の字: 雪(糖衣)は無し。つやのある字の上に、桜の花びらと小さな花がのる
+        dk = plainm('dk', '#7a1f4a', .4); PT = closed([(0, -.95), (-.30, -.62), (-.58, -.05), (-.55, .48), (-.26, .86), (0, .62), (.26, .86), (.55, .48), (.58, -.05), (.30, -.62)]); pk = [material(f'pt{i}', .34, coat=.5, sss=.3, flat=c) for i, c in enumerate(('#ffe3ec', '#ffc2d6', '#ffa3c2'))]; ys = material('ys', .3, coat=.5, flat='#ffc02e'); ct = material('ct', .35, coat=.4, flat='#ff5a90')
+        def petal(x, z, s, a, c=0, lean=.30, y=-.47): slab(PT, .30, .13, pk[c], T(x, y, z, s=s)@Matrix.Rotation(a, 4, 'Y')@Matrix.Rotation(math.pi/2-lean, 4, 'X'), .08) # a … かたむき(右回り)・lean … 手前へ起きる角度
+        def sakura(x, z, s, a=0, c=1, y=-.50): [petal(x+.80*s*math.sin(a+i*2*math.pi/5), z+.80*s*math.cos(a+i*2*math.pi/5), s*.86, a+i*2*math.pi/5, c, .22, y-.02*(i % 2)*s) for i in range(5)]; slab(circ(1), .4, .18, ct, T(x, y-.17*s, z, rx=math.pi/2, s=.20*s), .05); [slab(circ(1), .8, .38, ys, T(x+.42*s*math.sin(b), y-.26*s, z+.42*s*math.cos(b), rx=math.pi/2, s=.075*s), .05) for b in np.arange(5)*2*math.pi/5+a+.63]
+        lay = lambda cols, tag: [(.105, .10, .0, dk, .05), (.052, .10, .14, rim, .035), (.017, .07, .27, lambda i: plainm(f'{tag}{i}', cols[i % len(cols)], .2, 0, .8), .03)]
+        if q[1] == 'hn1':
+            text(L1, 0, .72, 1.12, lay(['#ff5f95', '#ff8f3a', '#ff5f95'], 'u'), seed=0); text(L2, 0, -.55, 1.12, lay(['#4fae52', '#ff5f95', '#ff8f3a'], 'l'), seed=1)
+            [sakura(*v) for v in ((-1.55, 1.12, .235, .2, 1), (1.52, -.92, .25, .5, 1), (.60, .30, .15, .1, 0))]; [petal(*v) for v in ((-.92, 1.20, .15, .9, 0), (-.13, 1.18, .16, -.7, 1), (.45, 1.08, .13, .5, 0), (1.12, 1.14, .16, 1.1, 1), (-1.42, -.16, .15, -.8, 0), (-.95, -.08, .13, .7, 1), (.12, -.20, .16, .8, 0), (1.22, -.12, .15, -.5, 1), (-1.62, .28, .14, 2.4, 1), (-.52, -.94, .14, 2.0, 1), (1.62, .38, .13, 2.6, 0))]
+        light(); PIC(1100, 800, 4.6, 0, (0, 0, .08)); sys.exit()
     text(L1, 0, .72, 1.0, lay(1.0, .72, 'u', ['#e0404a', '#2f9d5c']), seed=0); text(L2, 0, -.55, big, lay(big, -.55, 'l', ['#2f74d8', '#e0404a', '#ffab2e']), seed=1)
     if q[1] == 'xm2': g = Mesh(); gift(g, T(3.02, -.55, -.62, rz=.35, ry=-.12), .74, '#35a368', '#ffe08a'); bow(g, T(3.07, -.62, -.20, ry=-.12), .52, '#ffe08a'); gift(g, T(-2.90, -.5, 1.02, rz=-.3, ry=.2), .56, '#ffb83a', '#e0404a'); bow(g, T(-2.85, -.56, 1.34, ry=.2), .40, '#e0404a'); g.build('gi', material('paper', .3, coat=.6), True, split=.6)
     if q[1] == 'xm3': g = Mesh(); gift(g, T(-1.72, -.55, -.62, rz=.35, ry=.12), .80, '#8a5ad8', '#ffe08a'); bow(g, T(-1.67, -.62, -.17, ry=.12), .56, '#ffe08a'); gift(g, T(1.72, -.55, -.66, rz=-.3, ry=-.14), .86, '#ffb83a', '#e0404a'); bow(g, T(1.67, -.62, -.18, ry=-.14), .60, '#e0404a'); g.build('gi', material('paper', .3, coat=.6), True, split=.6)

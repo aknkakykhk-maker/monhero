@@ -41,7 +41,7 @@
 const CHANGELOG = [
   { date:'2027-01-01 02:05', type:'update', group:'success', status:'new', releaseFlag:'monsucSeason', helpId:'success-dex',
     title:'モンヒロサクセスに「花びらあつめ」を追加',
-    image:'images/success/season/news-hana1.webp?v=d9951ad019e9',
+    image:'images/success/season/news-hana1.webp?v=0c94c5563847',
     items:[
       'モンヒロサクセスの1年目の花見が、指で遊べる「花びらあつめ」になりました。4月になると始まり、ターンは使いません。花見が出るかどうかは、育成ごとに変わります。',
       '舞う花びらを、指でさっとなでて集めます。濃い桃色の花びらは3点、ひとなでで3枚集めるとおまけが付きます。集めるほど、選んだ能力が大きく伸びます。',
