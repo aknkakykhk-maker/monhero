@@ -2,7 +2,7 @@
 // 合計経験値・落とし物・回数・強化費用には本体の精算を使う。端末への保存はない。
 'use strict';
 const assert = require('node:assert/strict');
-const { Q, range, seedOf, key, field, common, empty, fight } = require('./beat-quest-port-run');
+const { Q, range, seedOf, key, field, common, empty, begin, fight } = require('./beat-quest-port-run');
 const { baseTeam, receive } = require('./beat-quest-port-teams');
 const picks = [...baseTeam, 'Pixie', 'Golem', 'Ham', 'Pandora', 'Illumine'];
 assert(picks.every(sp => Q.beatQuestStarterChoices().includes(sp)));
@@ -160,6 +160,34 @@ function forge(s, seed) {
   }
 }
 
+// 付けている防具とアクセを、強化の低い物から1つずつ鍛える。武器の残りのかけらだけを使う(plan.armorForge)
+function forgeArmor(s, seed) {
+  if (!Q.beatQuestFarmOpen(s.story, 'plus') || !s.story.cleared.includes(4)) return; // 鍛冶場の防具は第4話から
+  const wearing = worn(s), random = Q.beatQuestRng(seed), done = new Set();
+  for (;;) {
+    const it = s.gear.items.filter(x => wearing.has(x.uid) && !done.has(x.uid)).sort((a, b) => (a.plus || 0) - (b.plus || 0))[0];
+    if (!it) break;
+    const next = Q.beatQuestEnhance(s.gear, Q.beatQuestShardView(s).mats, it.uid, random);
+    if (!next) { done.add(it.uid); continue; }
+    const patch = Q.beatQuestShardSplit(s, { gear: Q.beatQuestNormalizeGear(next.gear), mats: Q.beatQuestNormalizeMats(next.mats) });
+    assert(patch);
+    Object.assign(s, patch);
+  }
+}
+// 届いた節目のアビリティを、1つずつ選ぶ(plan.perks)。守りを厚くする選び方。Lv25 は、成績60〜79%の人だけ「慣れた手つき」
+const perkPlan = rate => ({ 5: 'cloak', 10: 'own', 15: 'last_note', 20: 'quartet', 25: rate >= .6 && rate < .8 ? 'ear' : 'opening', 30: 'own', 35: 'cloak', 40: 'swap_beat', 45: 'encore', 50: 'quartet' });
+function pickPerks(s, rate) {
+  const chapter = Math.max(1, Math.ceil(Math.max(0, ...s.story.cleared) / 10)), want = perkPlan(rate);
+  for (const m of field(s).members) {
+    const k = key(m), lv = Q.beatQuestLevelOf(m.exp).lv;
+    for (const step of Q.beatQuestPerkLeft(Q.beatQuestPerksOf(s.farm), k, m.sp, lv)) {
+      const patch = Q.beatQuestPerkPick({ ...s, battle: null }, { key: k, sp: m.sp, lv, step, id: want[step], chapter });
+      assert(patch, 'アビリティを選べない ' + m.sp + ' Lv' + step);
+      s.farm = patch.farm;
+    }
+  }
+}
+
 // 物語は各戦1つ、修行は表示される組ごとに1つ。画面と同じ段・レア度・刻印で受け取る。
 function take(s, run) {
   let r = run;
@@ -216,6 +244,13 @@ function packItems(s, story) {
   if (story) for (const ids of rests) if (bag.length < 3) { const id = take(ids); if (id) bag.push(id); }
   s.itemSet = { v: 1, charm, bag };
 }
+// 育てて越える人の修行: 自分のLvに縛られず、limit までの、選べるいちばん高いLv
+function practiceUp(s, limit) {
+  const cleared = Math.max(...s.story.cleared);
+  return [...Q.BEAT_QUEST_TRAIN_SPOTS[1], ...Q.BEAT_QUEST_TRAIN_SPOTS[2]].flatMap(spot => Q.beatQuestTrainLevels(s.story, spot)
+    .filter(n => n <= limit).map(n => ({ spot, lv: n, no: Q.beatQuestTrainChapter(spot) === 1 ? Math.min(10, cleared) : cleared })))
+    .sort((x, y) => y.lv - x.lv || y.spot.after - x.spot.after)[0];
+}
 function practiceAt(s, limit = Infinity) {
   // クリア済みの範囲で、自分のLv以下の最高の修行。新しい場所から選ぶ。
   const cleared = Math.max(...s.story.cleared), lv = Q.beatQuestLevelOf(s.party.members[0].exp).lv;
@@ -255,12 +290,19 @@ function journey(pick, plan, sample, finish = 20) {
       packItems(s, mode === 'story');
       const seed = seedOf(sample, no, kind, retry);
       if (plan.forge) forge(s, seed ^ 0x46e5);
+      if (plan.armorForge) forgeArmor(s, seed ^ 0x71c3);
+      if (plan.perks) pickPerks(s, plan.rate);
       const lv = Q.beatQuestLevelOf(s.party.members[0].exp).lv;
       const armor = worn(s).size, weapons = held(s);
       const picked = [...weapons].filter(uid => !uid.startsWith('gift-')).length;
       const plus = s.arms.items.reduce((total, w) => total + (weapons.has(w.uid) ? w.plus : 0), 0);
       const opt = { ...plan, mode, no, seed, now, vary: true, regroup: regroup || !!plan.light, ...train };
       const life = plan.compareLife && mode === 'story' && !retry && no >= 11 ? lifeTrial(s, opt) : null;
+      if (train.probe) { // 持ち物も経験値も動かさず、今の隊で勝つ割合だけを見る
+        const list = range(1, train.probe).map(i => fight(structuredClone(s), { ...opt, probe: undefined, seed: seedOf(sample, no, 91, retry * 100 + i) }, settle));
+        const members = begin(s, opt).members, sum = k => Math.round(members.reduce((x, m) => x + m[k], 0) / members.length);
+        return { p: list.filter(x => x.win).length / list.length, lv, armor, picked, plus, force: list[0].force, hpMax: sum('hpMax'), atk: Math.round(members.reduce((x, m) => x + Math.max(m.pow, m.wise), 0) / members.length), turns: list.reduce((x, y) => x + y.turns, 0) / list.length };
+      }
       const measure = plan.measure && mode === 'story' && !retry && no >= (plan.measureFrom || 11);
       const result = measure ? plan.measure(s, opt, settle) : fight(s, opt, settle);
       return { ...result, lv, armor, picked, plus, ...(life ? { life } : {}) };
@@ -270,6 +312,30 @@ function journey(pick, plan, sample, finish = 20) {
     const row = { no, ...first, attempts: 1, laps: [], training: [] };
     rows.push(row);
     let cleared = first.win;
+    // plan.raise … 負けたら、勝つ割合が goal に届くまで、毎日 修行 train 回と前の話の周回 laps 回を続ける人(育てれば進めるかを測る)
+    if (!cleared && plan.raise && no >= 11) {
+      const r = plan.raise, log = row.raise = [];
+      learned = true;
+      let limit = Q.beatQuestLevelOf(s.party.members[0].exp).lv, turns = 0, won = 0, trained = 0;
+      for (let day = 0; day <= r.days; day++) {
+        if (day) {
+          now = Date.UTC(2026, 11, no + ++extraDays, 3);
+          for (let j = 0; j < r.train; j++) {
+            const next = practiceUp(s, limit), pay = next && Q.beatQuestTrainPay(s.trainDaily, s.farm, now);
+            if (!pay) break;
+            Object.assign(s, pay);
+            const t = play('train', 62, day * 10 + j, next);
+            turns += t.turns; trained++; won += t.win;
+            limit = next.lv + (t.win ? 1 : -1);
+          }
+          for (let j = 0; j < r.laps; j++) turns += play('lap', 61, day * 10 + j, { no: no - 1 }).turns;
+        }
+        if (day % r.every) continue;
+        const at = play('story', 0, day, { probe: r.probe });
+        log.push({ day, turns, trained, won, limit, ...at });
+        if (at.p >= r.goal) break;
+      }
+    }
     while (!cleared && row.attempts < 15) {
       if (plan.learn && no >= 11) learned = true; // plan.learn … 港で1度負けたら、その後は武器を威力で配り直し、防具はライフを優先して付ける人
       // plan.between … 2回負けるごとに、翌日、ふだんと同じ回数の周回と修行をしてから挑み直す(同じ装備のまま挑み続けない人)
