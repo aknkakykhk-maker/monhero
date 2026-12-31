@@ -22,6 +22,7 @@ const beatQuestLapOn = (s = BEAT_QUEST_STORE.get()) => !beatQuestNoGear() && bea
 const beatQuestAutoPreview = (b, m, t) => {
   if (t.help) {
     const role = beatQuestTechRole(t);
+    if (role?.lastStand) return ['致死回避', '1回'];
     for (const [id, name] of [['heal', '回復'], ['regen', '継続回復'], ['cover', 'かばう'], ['defUp', '軽減'], ['wall', '次を軽減'], ['teamGuts', 'ガッツ'], ['atkUp', '攻撃']]) {
       if (!role || !role[id]) continue;
       const v = beatQuestArmFxNow(b, m, t, id, BEAT_QUEST_LAP.autoRate);
@@ -68,7 +69,7 @@ const beatQuestAutoDo = async (techId = '', expected = null) => {
     if ((expected && b !== expected) || !beatQuestAutoOneOn(b)) { skip = true; return null; }
     if (!b.run.lap) {
       const m = b.members[beatQuestTurnNow(b).i], t = m.techs.includes(techId) && beatQuestTechById(m.sp, techId, m);
-      if (!t || beatQuestTechCost(t) > (m.guts ?? beatQuestGutsMaxOf(m))) { skip = true; return null; }
+      if (!t || beatQuestTechLocked(b, m, t) || beatQuestTechCost(t) > (m.guts ?? beatQuestGutsMaxOf(m))) { skip = true; return null; }
     }
     return beatQuestTurnResolve(s, beatQuestRunSettle(beatQuestTripAuto(beatQuestAutoTurn(s.battle, techId))));
   });

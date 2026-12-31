@@ -17,7 +17,7 @@ const beatQuestRushHp = (base, k) => Math.max(1, Math.round(base * BEAT_QUEST_RU
 // 次の札を選ぶ: 弱った子がいれば守りと回復、あとは強い技に寄せたくじ(周回の数字を出した farm-sim.js と同じ)
 const BEAT_QUEST_RUSH_CARE = Object.freeze(['bell', 'flute', 'fan', 'tome']);
 const beatQuestRushPick = (st, m, rnd) => {
-  const can = (m.techs || []).map((id) => ({ id, t: id && beatQuestTechById(m.sp, id, m) })).filter((x) => x.t && beatQuestTechCost(x.t) <= m.guts); if (!can.length) return null;
+  const can = (m.techs || []).map((id) => ({ id, t: id && beatQuestTechById(m.sp, id, m) })).filter((x) => x.t && !beatQuestTechLocked(st, m, x.t) && beatQuestTechCost(x.t) <= m.guts); if (!can.length) return null;
   const care = can.filter((x) => BEAT_QUEST_RUSH_CARE.includes(x.t.form));
   if (care.length && st.members.some((x) => x.hp > 0 && x.hp / x.hpMax < 0.55) && rnd() < 0.75) return care[Math.floor(rnd() * care.length)];
   const hit = can.filter((x) => !x.t.help && (!care.includes(x) || rnd() < 0.3)), l = hit.length ? hit : can.filter((x) => !x.t.help); if (!l.length) return null; /* 助ける技しか撃てない時は、ガッツをためる */ l.sort((x, y) => (y.t.power || 0) - (x.t.power || 0));

@@ -12,7 +12,9 @@ const BEAT_QUEST_WEAPON_BAG_MAX = 120;
 const BEAT_QUEST_WEAPON_STAGE_MAX = 9;   // 流れの段(モンヒロバトルの9段)
 const BEAT_QUEST_WEAPON_ROLE_LV_MAX = 5; // 形の技・添えの技の熟練の段(1段 +5%・5段まで)
 
-// ── 20の形(§1-2)。n … 通常の流れの始まりの段 / u … 固有の流れの始まりの段 / freq … 出やすさ ──
+// 新しい4種は切の間、種類の表・使い手・抽選・製作から外す。v3の保存では読めない武器としてそのまま残る。
+const BEAT_QUEST_NEW4_ON = false;
+// ── 20の形と追加の4種(§1-2)。n … 通常の流れの始まりの段 / u … 固有の流れの始まりの段 / freq … 出やすさ ──
 //   type … 役割の型(台帳 r1216-001・PLAN.md §14)/ lean … メインに持つと能力が傾く割合(攻撃は ±3% まで・防御・体力・素早さは ±10% まで。Q14-6 案A・合計 0 はやめた)
 //   f … 形の技(その形だけの技・レア以上)。habit は技の型(sure 精密・eco 省エネ・heavy 重撃・crit 会心・drain 弱体)。
 //   role は形の技の役目(支える役目 heal・mend・guard・cheer・wind は当てずに効き目だけ)。fx … 追加の効果の1つ目・2つ目(3つ目は子の個性)
@@ -44,6 +46,12 @@ const BEAT_QUEST_WEAPON_FORMS = Object.freeze([
   Object.freeze({ id: 'greatsword', name: '大剣', n: 9, u: 9, freq: 'vrare', type: 'power', flat: Object.freeze({ atkFlat: 26 }), lean: BEAT_QUEST_WEAPON_LEAN(3, 0, 0, -10), f: Object.freeze({ name: '断ち切り', habit: 'heavy', role: 'heavy', fx: Object.freeze(['defDown', 'crit']) }) }),
   Object.freeze({ id: 'tome', name: '魔導書', n: 7, u: 9, freq: 'vrare', type: 'support', flat: Object.freeze({ atkFlat: 12, hpFlat: 16, defFlat: 8 }), lean: BEAT_QUEST_WEAPON_LEAN(-3, 5, 5, 0), f: Object.freeze({ name: '守護の詠唱', habit: 'sure', role: 'guard', fx: Object.freeze(['defUp', 'guts']) }) }),
   Object.freeze({ id: 'scythe', name: '鎌', n: 9, u: 7, freq: 'vrare', type: 'debuff', flat: Object.freeze({ atkFlat: 18 }), lean: BEAT_QUEST_WEAPON_LEAN(2, 0, -10, 5), f: Object.freeze({ name: '刈り取り', habit: 'drain', role: 'drain', fx: Object.freeze(['defDown', 'drain']) }) }),
+  ...(BEAT_QUEST_NEW4_ON ? [
+    Object.freeze({ id: 'cannon', name: '大砲', n: 9, u: 9, freq: 'vrare', type: 'power', flat: Object.freeze({ atkFlat: 10 }), lean: BEAT_QUEST_WEAPON_LEAN(3, -5, 0, -10), f: Object.freeze({ name: '一斉砲撃', habit: 'heavy', role: 'heavy', fx: Object.freeze([]) }) }),
+    Object.freeze({ id: 'knuckle', name: '拳当て', n: 2, u: 2, freq: 'normal', type: 'swift', flat: Object.freeze({ atkFlat: 16 }), lean: BEAT_QUEST_WEAPON_LEAN(-2, -5, 0, 10), f: Object.freeze({ name: '連続突き', habit: 'eco', role: 'eco', fx: Object.freeze([]) }) }),
+    Object.freeze({ id: 'mirror', name: '鏡', n: 5, u: 5, freq: 'rare', type: 'tank', flat: Object.freeze({ atkFlat: 12, defFlat: 8 }), lean: BEAT_QUEST_WEAPON_LEAN(-3, 5, 0, 0), f: Object.freeze({ name: '鏡返し', habit: 'sure', role: 'sure', fx: Object.freeze([]) }) }),
+    Object.freeze({ id: 'flag', name: '旗', n: 4, u: 4, freq: 'normal', type: 'support', flat: Object.freeze({ atkFlat: 10, hpFlat: 26 }), lean: BEAT_QUEST_WEAPON_LEAN(-3, 0, 5, 0), f: Object.freeze({ name: '不屈の旗', habit: 'sure', role: 'guard', fx: Object.freeze([]) }) }),
+  ] : []),
 ]);
 // 型の呼び名(画面に出す)
 const BEAT_QUEST_WEAPON_TYPE_NAME = Object.freeze({ power: '火力', swift: '速攻', crit: 'クリティカル', balance: '平均', aim: '精密', support: 'サポート', heal: '回復', debuff: '弱体', tap: '連打', tank: 'タンク' });
@@ -92,6 +100,12 @@ const BEAT_QUEST_WEAPON_TIERS = Object.freeze({
   greatsword: Object.freeze(['見張り塔の大剣', '岩原の大剣', '王城の銀大剣', '金焔の大剣', '覇王の大剣', '聖騎士の大剣', '巨牙の大剣', '極星の大剣', '夜明けの大剣', '終幕の大剣', '霧断ちの大剣', '黒騎士の大剣', '大楽章の大剣', '天開の大剣']),
   tome: Object.freeze(['記録所の控え帳', '夜なべの記録書', '楽譜綴りの銀書', '王家の魔典', '宝飾の大魔典', '月光の写本', '竜語の古書', '星図の書', '暁歌の書', '天譜の魔導書', '霧の写本', '夜想曲の書', '楽団の総譜', '始まりの魔導書']),
   scythe: Object.freeze(['麦刈りの鎌', '収穫頭の大鎌', '豊年祭の銀鎌', '紅刃の大鎌', '宝刃の大鎌', '氷月の鎌', '竜尾の鎌', '星屑の大鎌', '明星の鎌', '鎮魂歌の大鎌', '霧刈りの鎌', '夜曲の大鎌', '終止符の鎌', '暁天の大鎌']),
+  ...(typeof BEAT_QUEST_NEW4_ON !== 'undefined' && BEAT_QUEST_NEW4_ON ? {
+    cannon: Object.freeze(['城門の大砲', '城下の号砲', '祭りの祝砲', '王城の大砲', '紅玉の大砲', '氷結の大砲', '竜の咆哮砲', '流星の大砲', '暁の大砲', '終幕の大砲', '霧払いの大砲', '夜警の大砲', '楽団の大砲', '天響の大砲', '潮騒の真珠砲', 'はじまりの祝砲']),
+    knuckle: Object.freeze(['麦打ちの拳当て', '村人の拳当て', '祭りの拳当て', '騎士の拳当て', '紅玉の拳当て', '氷晶の拳当て', '竜鱗の拳当て', '星の拳当て', '暁の拳当て', '拍子の拳当て', '霧の拳当て', '夜空の拳当て', '奏者の拳当て', '天舞の拳当て', '真珠の拳当て', '旋律の拳当て']),
+    mirror: Object.freeze(['洞窟の手鏡', '城下の化粧鏡', '祝いの銀鏡', '王妃の手鏡', '紅玉の鏡', '氷の手鏡', '竜眼の鏡', '星映しの鏡', '夜明けの鏡', '残響の手鏡', '霧晴れの鏡', '月夜の鏡', '歌姫の手鏡', '天空の鏡', '潮騒の真珠鏡', 'はじまりの鏡']),
+    flag: Object.freeze(['風車の小旗', '村の応援旗', '祭りの大旗', '王家の軍旗', '紅玉の旗', '氷雪の旗', '竜の軍旗', '星空の旗', '暁の大旗', '行進の旗', '霧払いの旗', '夜城の旗', '楽団の大旗', '天舞の旗', '潮騒の真珠旗', 'はじまりの旗']),
+  } : {}),
 });
 const beatQuestWeaponTierMax = (form) => (Array.isArray(BEAT_QUEST_WEAPON_TIERS[form]) && BEAT_QUEST_WEAPON_TIERS[form].length) || 1;
 const beatQuestWeaponTierClamp = (form, t) => Math.max(1, Math.min(beatQuestWeaponTierMax(form), Math.floor(Number(t)) || 1));
@@ -102,7 +116,7 @@ const beatQuestWeaponTierName = (w) => { const list = w && BEAT_QUEST_WEAPON_TIE
 // 段の数字は画面に出さない(社長 12/16「段表示はいらない。強さとかで位わかる」)。名前は「血統の形」だけ(段は名前・絵・強さの数字で分かる)
 const beatQuestWeaponSubName = (w) => beatQuestWeaponName(w);
 // 装備ランクは右下のローマ数字で示す。武器と防具・アクセの共通表。
-const BEAT_QUEST_WEAPON_ROMAN = Object.freeze(['', 'Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ', 'Ⅸ', 'Ⅹ', 'Ⅺ', 'Ⅻ', 'ⅩⅢ', 'ⅩⅣ']);
+const BEAT_QUEST_WEAPON_ROMAN = Object.freeze(['', 'Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ', 'Ⅸ', 'Ⅹ', 'Ⅺ', 'Ⅻ', 'ⅩⅢ', 'ⅩⅣ', ...(BEAT_QUEST_NEW4_ON ? ['ⅩⅤ', 'ⅩⅥ'] : [])]);
 const beatQuestWeaponTierRoman = (w) => { const t = beatQuestWeaponTierOf(w); return BEAT_QUEST_WEAPON_ROMAN[t] || String(t); };
 // 武器のレア度は札の枠の色と光で分ける(ふつう灰・レア青・エピック紫・伝説金・r1215-010 ⑥)。絵の色ではもう分けない
 const BEAT_QUEST_WEAPON_RARITY_COLOR = Object.freeze({ N: '#9ca3af', U: '#60a5fa', R: '#c084fc', L: '#facc15' });

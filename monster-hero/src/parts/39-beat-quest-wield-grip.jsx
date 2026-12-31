@@ -32,7 +32,7 @@ const BEAT_QUEST_GRIP_KIDS = {
 const beatQuestGripLong = (K) => { const l = K.y1 - K.T[1], add = (K.y1 - K.cut) * (K.long - 1), len = l + add, b = 1 - (1 - K.fold) * l / len; return { ...K, len, cp: 1 - b + 14 / len, fold: b, hold: 1 - (1 - K.hold) * l / len }; };
 // 長くした分だけ、体を持ち上げる(立っている時、先が地面にもぐらない)
 const beatQuestGripLift = (K, wd) => { const low = (o) => Math.max(...beatQuestGripTail(K, -wd, o).map((p) => p[1])), l = K.y1 - K.T[1]; return { ...K, lift: Math.max(0, low({}) - low({ len: l, bow: 0 })) }; };
-const beatQuestGripKid = (sp, form) => { const K = BEAT_QUEST_GRIP_KIDS[sp]; const F = beatQuestGripForm(sp, form); return K.tail && F.tail ? beatQuestGripLift(beatQuestGripLong({ ...K, ...K.tail }), F.wd) : F.tw ? { ...K, tip: F.tw } : K.paw && F.how === 'wear' ? { ...K, ...K.paw } : K.how === 'hand' && beatQuestGripBoth(F) ? { ...K, two: true } : K; }; // その武器を持つ所の表
+const beatQuestGripKid = (sp, form) => { const K = BEAT_QUEST_GRIP_KIDS[sp]; const F = beatQuestGripForm(sp, form); return K.tail && F.tail ? beatQuestGripLift(beatQuestGripLong({ ...K, ...K.tail }), F.wd) : F.tw ? { ...K, tip: F.tw } : K.paw && F.how === 'wear' ? { ...K, ...K.paw, at: F.at || K.paw.at } : K.how === 'hand' && beatQuestGripBoth(F) ? { ...K, two: true } : K; }; // その武器を持つ所の表
 const beatQuestGripBoth = (F) => F.how === 'both' || F.how === 'wear';
 const beatQuestGripCuts = (K) => K.how === 'hand' || K.how === 'tail'; // 体の一部を抜いて、動かした形に替える持ち方
 const beatQuestGripWide = (K, v) => K.thin + (K.wide - K.thin) * (1 - Math.max(0, Math.min(1, v))) ** 1.4 - (K.thin - (K.tip || K.thin)) * beatQuestGripEase((v - 0.5) / 0.5); // 舌の太さ(付け根 → 持つ所)。tip … 細い物を持つ時の舌の先
@@ -41,12 +41,13 @@ const beatQuestGripErase = (x, K, pic) => { if (K.how === 'tail') { x.save(); x.
 const beatQuestGripEase = (v) => { const q = Math.max(0, Math.min(1, v)); return q * q * (3 - 2 * q); };
 // 爪・手甲の「筒の口」。直した絵(横の長さを300とした時)での [中心x, y, 半径(軸の向き), 半径(幅の向き), 傾き]。並びは絵の番号の順(ふつう・レア・エピック・伝説・装備ランク5〜14)
 const BEAT_QUEST_GRIP_MOUTHS = {
+  knuckle: [[55, 180, 68, 84, 0]], // どのランクも同じ、指を通す輪のまん中
   claw: [[31, 77, 19, 41, 10], [28, 80, 20, 41, 8], [37, 79, 24, 44, 6], [35, 77, 24, 43, 6], [33, 110, 20, 40, 18], [25, 115, 12, 46, 22], [32, 143, 16, 46, 25], [29, 137, 18, 40, 18], [34, 133, 18, 40, 20], [30, 134, 20, 40, 22], [34, 123, 22, 40, 24], [32, 120, 21, 39, 22], [34, 125, 22, 40, 20], [32, 132, 20, 41, 22]],
   gauntlet: [[38, 95, 28, 64, 5], [41, 93, 28, 64, 5], [42, 85, 30, 62, 4], [43, 90, 31, 63, 4], [37, 102, 28, 63, 4], [38, 102, 27, 57, 6], [32, 83, 18, 42, 18], [39, 100, 26, 48, 10], [57, 93, 20, 38, 15], [31, 113, 18, 46, 10], [31, 105, 19, 54, 5], [30, 113, 17, 54, 8], [31, 110, 22, 57, 6], [30, 138, 19, 47, 14]],
 };
 // はめる物: 口の幅が腕・足の太さ(lw)に合うように、幅だけを直す。戻り値 { cv, gx, gy … 口の中心, rx, ry, tilt }。口の中心を、腕・足に付ける点にする
 const beatQuestGripMouth = (W, form, key, lw, k) => {
-  const T = BEAT_QUEST_GRIP_MOUTHS[form], no = ['N', 'U', 'R', 'L'].indexOf(String(key).split('-').pop()), tier = Number((/-t(\d+)$/.exec(key) || [])[1]), e = T[no >= 0 ? no : tier >= 5 && tier <= 14 ? tier - 1 : 0], q = W.cv.width / 300, sy = Math.max(0.8, Math.min(1.8, lw * k / (e[3] * 2 * q * 0.92)));
+  const T = BEAT_QUEST_GRIP_MOUTHS[form], no = ['N', 'U', 'R', 'L'].indexOf(String(key).split('-').pop()), tier = Number((/-t(\d+)$/.exec(key) || [])[1]), e = T[no >= 0 ? no : tier >= 5 && tier <= T.length ? tier - 1 : 0] || T[0], q = W.cv.width / 300, sy = Math.max(0.8, Math.min(1.8, lw * k / (e[3] * 2 * q * 0.92)));
   return { cv: beatQuestWieldCv(W.cv.width, W.cv.height * sy, (x) => x.drawImage(W.cv, 0, 0, W.cv.width, W.cv.height * sy)), gx: e[0] * q, gy: e[1] * q * sy, rx: e[2] * q / k, ry: e[3] * q / k, sy, tilt: -e[4] * Math.PI / 180 };
 };
 // 腕・足の、口の中へ入る形で切り抜く。口の手前のふち(武器の先の側)で終わる
@@ -106,7 +107,10 @@ const beatQuestGripParts = (im, sp, form, W0, k, key = '') => {
       if (wear) { x.translate(l - 42, 0); x.scale(1, -1); beatQuestGripInto(x, W); x.scale(1, -1); x.translate(42 - l, 0); } /* 手首から先は、手甲の口の中 */
       x.save(); x.beginPath(); x.ellipse(l - 2, 0, 41, 43, 0, 0, 7); x.fillStyle = C.base; x.fill(); x.strokeStyle = C.rim; x.lineWidth = 6; x.stroke(); x.strokeStyle = C.ln; x.lineWidth = lw; x.stroke(); x.restore();
       x.drawImage(wide, X0, -HH, FW / k, FH / k);
-      x.lineJoin = x.lineCap = 'round'; x.strokeStyle = C.ln; x.lineWidth = lw; const thin = (P) => P.filter((_, i) => i % Math.max(1, Math.round(12 * k)) === 0 || i === P.length - 1); for (const P of [up, lo]) { beatQuestGripLine(x, beatQuestGripCurve(thin(P), 6)); x.stroke(); } x.restore();
+      x.lineJoin = x.lineCap = 'round'; x.strokeStyle = C.ln; x.lineWidth = lw; const thin = (P) => P.filter((_, i) => i % Math.max(1, Math.round(12 * k)) === 0 || i === P.length - 1); for (const P of [up, lo]) { beatQuestGripLine(x, beatQuestGripCurve(thin(P), 6)); x.stroke(); }
+      // 拳当ては筒に通さず、指の輪を手の上に重ねて見せる。
+      if (form === 'knuckle') { x.translate(l - 42, 0); x.scale(1, -1); x.globalCompositeOperation = 'source-atop'; x.drawImage(W.cv, -W.gx / k, -W.gy / k, W.cv.width / k, W.cv.height / k); }
+      x.restore();
     }); flat.width = wide.width = 1;
     // 手: もちっとした丸い1つの形が、相手の側から柄の手前へ回る。指の切れ目は、短くうすい線を2本だけ
     const e = T / 2 + 27; if (F0.how !== 'wear') lay('fist', -72, -72, 150, 150, (x) => {
@@ -116,7 +120,7 @@ const beatQuestGripParts = (im, sp, form, W0, k, key = '') => {
     });
   } else if (K.how === 'paw') {
     // 足が筒の中へ入って見えるように、はめ口から上の足を、元の絵のまま手前へ重ねる
-    K.at.forEach(([x0, y0], i) => lay(`leg${i}`, x0 - 60, K.up, 120, y0 - K.up + 60, (x) => { x.translate(x0, y0); x.scale(-1, 1); x.rotate(F0.wd * Math.PI / 180); beatQuestGripInto(x, W); x.rotate(-F0.wd * Math.PI / 180); x.scale(-1, 1); x.translate(-x0, -y0); beatQuestGripLine(x, K.leg.map(([a, b]) => [i ? 1001 - a : a, b]), true); x.clip(); pic(x); }));
+    if (form !== 'knuckle') K.at.forEach(([x0, y0], i) => lay(`leg${i}`, x0 - 60, K.up, 120, y0 - K.up + 60, (x) => { x.translate(x0, y0); x.scale(-1, 1); x.rotate(F0.wd * Math.PI / 180); beatQuestGripInto(x, W); x.rotate(-F0.wd * Math.PI / 180); x.scale(-1, 1); x.translate(-x0, -y0); beatQuestGripLine(x, K.leg.map(([a, b]) => [i ? 1001 - a : a, b]), true); x.clip(); pic(x); }));
   } else if (K.how === 'mouth') {
     const mx = K.M[0], hw = K.half, need = K.open + Math.max(0, T - 30), v = (x) => Math.max(0, 1 - ((x - mx) / hw) ** 2), op = (x) => need * v(x) ** 0.8, C = { ln: beatQuestGripMix(at(K.c.ln), [84, 52, 22], 0.6), in: '#4a1220', tooth: '#fbfdff' }, top = (x) => K.line - 3 + 8 * Math.min(1, Math.abs(x - mx) / hw) ** 1.6, bot = (x) => top(x) + (need + 7) * v(x) ** 0.62, row = (f, d = 0) => { const R = []; for (let u = mx - hw + d; u <= mx + hw - d; u += 3) R.push([u, f(u)]); return R; };
     // 開いた口: 元の絵のあごを、縦の細い帯ごとに下げる。まん中ほど大きく開き、端は元のまま。元の口の線(茶色)より下だけを使う
@@ -158,6 +162,7 @@ const beatQuestGripParts = (im, sp, form, W0, k, key = '') => {
   // しっぽ: 柄は、段の線の上に横たえて、丸い先が手前から半分かぶる。かぶった所のすぐ外の柄に、かげを落とす
   if (L.leg) { const x = W.cv.getContext('2d'); x.save(); x.globalCompositeOperation = 'source-atop'; x.translate(W.gx, W.gy); x.scale(k, k); x.translate(0, 8); x.scale(1, 0.5); const g = x.createRadialGradient(0, 0, 30, 0, 0, 82); g.addColorStop(0, 'rgba(40,12,8,.6)'); g.addColorStop(0.55, 'rgba(40,12,8,.38)'); g.addColorStop(1, 'rgba(40,12,8,0)'); x.fillStyle = g; x.fillRect(-90, -90, 180, 180); x.restore(); }
   // 握った所・巻いた所のすぐ外に、薄い影を武器へ落とす
+  if (F0.lift) W.gy += F0.lift * k; // 大砲の底を手で支え、後ろを肩に乗せる
   const on = L.fist || L.coilF; if (on) { const x = W.cv.getContext('2d'), m = beatQuestWieldCv(on.cv.width, on.cv.height, (y) => { y.drawImage(on.cv, 0, 0); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#1c0a14'; y.fillRect(0, 0, on.cv.width, on.cv.height); }); x.save(); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = 0.13; for (const d of [2, 5, 8]) for (const e of [-1, 1]) x.drawImage(m, W.gx + (on.x + e * d) * k, W.gy + on.y * k); x.restore(); m.width = 1; }
   // 鞭: 振る時は、輪をほどいた縄を先へのばす(縄の色は鞭の絵から)
   if (form === 'whip') { const D = W.cv.getContext('2d').getImageData(0, 0, W.cv.width, W.cv.height).data, n = [0, 0, 0, 0]; for (let y = 0; y < W.cv.height; y += 2) for (let x = Math.round(W.cv.width * 0.5); x < W.cv.width; x += 2) { const i = (y * W.cv.width + x) * 4; if (D[i + 3] > 200) { n[3]++; for (let j = 0; j < 3; j++) n[j] += D[i + j]; } } const c = n.slice(0, 3).map((q) => q / (n[3] || 1)), hi = beatQuestGripMix(c, wh, 0.3), lo = beatQuestGripMix(c, [30, 14, 8], 0.62), cut = Math.min(W.cv.width, W.gx + Math.round(W.cv.width * 0.17)); L.len = (cut - W.gx) / k - 6;
@@ -169,13 +174,15 @@ const beatQuestGripParts = (im, sp, form, W0, k, key = '') => {
 // 子ごと・武器ごとの、立っている時の持ち方の直し。wd 向き(0 = 相手の方・-90 = 真上)/ g 握る所 / len 長さ / sl 握る所のずらし。無い物は BEAT_QUEST_WIELD_FORMS のまま
 const BEAT_QUEST_GRIP_FORMS = {
   Mocchi: {
+    cannon: { arm: 4, wd: -9, g: 0.56, len: 0.44, lift: 76 }, knuckle: { len: 0.17, arm: 44 },
     spear: { wd: -88, g: 0.27, neck: 0.36, len: 0.9 }, greatsword: { arm: 58, wd: -84, g: 0.12, len: 0.6, swing: 'chop' }, axe: { arm: 60, wd: -86, g: 0.22, len: 0.5, swing: 'chop' }, flute: { wd: -72, g: 0.3, len: 0.42, swing: 'wave' }, stick: { cut: [0.5, 0.52, 0.04, 0.17, 0.2], wd: -72, g: 0.2, len: 0.36, arm: 40, swing: 'drum' },
     chakram: { arm: 60, wd: -86, g: 0.07, len: 0.3 }, bell: { wd: 90, g: 0.09, len: 0.24, arm: 38, swing: 'ring' }, gauntlet: { len: 0.205, g: 0.5, arm: 44, swing: 'punch' }, hammer: { wd: -86, g: 0.2, len: 0.46, swing: 'smash' }, sword: { wd: -78, g: 0.115, len: 0.55 },
   },
-  Tiger: { sword: { wd: 7, g: 0.105, len: 0.64 }, spear: { wd: 9, g: 0.27, neck: 0.36, len: 0.78 },
+  Tiger: { flag: { wd: -94, g: 0.05, len: 0.68 }, knuckle: { wd: 90, len: 0.205, at: [[391, 782], [610, 782]] }, sword: { wd: 7, g: 0.105, len: 0.64 }, spear: { wd: 9, g: 0.27, neck: 0.36, len: 0.78 },
     hammer: { wd: 8, g: 0.12, len: 0.58, sl: 14, swing: 'smash' } /* 頭が大きいので、水平より下げて、目と眉にかけない */, katana: { wd: 7, g: 0.12, len: 0.64 }, dagger: { wd: 6, g: 0.18, len: 0.48 }, greatsword: { wd: 9, g: 0.12, len: 0.70 }, axe: { wd: 8, g: 0.2, len: 0.56 }, scythe: { wd: 6, g: 0.4, len: 0.74 },
     chakram: { wd: 44, g: 0.08, len: 0.34, swing: 'swing' }, bell: { wd: 90, g: 0.1, len: 0.24, swing: 'ring' }, claw: { wd: 72, len: 0.25 }, gauntlet: { wd: 80, len: 0.26 } },
   Suezo: {
+    cannon: { tw: 96, C: [356, 826], len: 0.41 }, mirror: { tw: 92, C: [252, 858], wd: -78, len: 0.42 },
     baton: { tw: 92, wd: -84, g: 0.13, len: 0.46 }, flute: { tw: 92, wd: -82, g: 0.26, len: 0.46 }, dagger: { tw: 92, wd: -84, g: 0.16, len: 0.36, swing: 'swing' }, fan: { tw: 96, wd: -74, g: 0.07, len: 0.29, C: [250, 858] }, bell: { tw: 96, wd: 92, g: 0.08, len: 0.26, C: [262, 800], swing: 'ring' }, tome: { a: 90, wd: -86, g: 0.05, len: 0.3, C: [288, 852] },
     sword: { tail: 1, wd: -42, g: 0.07, len: 0.78, swing: 'swing' }, chakram: { tail: 1, wd: -38, g: 0.05, len: 0.48, swing: 'swing' }, whip: { wd: 92, g: 0.17, len: 0.37, C: [244, 800], swing: 'lash' }, staff: { wd: -88, g: 0.3, len: 0.76, C: [240, 858] }, hammer: { tail: 1, wd: -24, g: 0.13, len: 0.66, swing: 'smash' }, spear: { tail: 1, wd: -38, g: 0.13, len: 1.02, swing: 'thrust' } },
 };
@@ -217,6 +224,8 @@ const beatQuestGripPen = (x, L) => ({ img: (n, a, b, w, h) => x.drawImage(L[n].c
 // 武器の技の時の動き。u … 当たりが 1.06 の時刻(秒)。a 腕の向き・w 武器の向き・x・y 舌の先のずれ・sl くわえた武器の前後のすべり(どれも元の絵の画素か度)
 const BEAT_QUEST_GRIP_MOVES = {
   hand: {
+    // 肩の高さで構え、撃った反動で砲口を跳ね上げる
+    fire: { a: [[0.62, -10], [0.96, 0], [1.06, 0], [1.13, -20, 'o'], [1.46, -4]], w: [[0.62, -14], [0.96, 0], [1.06, 0], [1.13, -26, 'o'], [1.46, -4]] },
     thrust: { a: [[0.62, 62], [0.92, 74], [1.06, 14, 'i'], [1.18, 8, 'o'], [1.5, 20]], w: [[0.62, -10], [0.92, -2], [1.06, 2, 'i'], [1.5, 0]] },
     chop: { a: [[0.62, 0], [0.92, -46], [1.0, -30, 'i'], [1.06, 34, 'l'], [1.16, 52, 'o'], [1.5, 48]], w: [[0.62, -90], [0.92, -98], [1.0, -92, 'i'], [1.06, 6, 'l'], [1.15, 44, 'o'], [1.5, 36]] },
     wave: { a: [[0.62, 24], [0.84, 2], [1.06, 26, 'i'], [1.24, 4], [1.5, 24]], w: [[0.62, -86], [0.84, -98], [1.06, -58, 'i'], [1.24, -84], [1.5, -70]] },
@@ -226,13 +235,16 @@ const BEAT_QUEST_GRIP_MOVES = {
     /* 頭の上へ振りかぶる。s … 体を武器と反対の側へ寄せる(倍にふくらむ技で、大槌が画面の外へ出ないように) */ smash: { a: [[0.62, -4], [0.76, -34], [0.92, -42], [1.0, -26, 'i'], [1.06, 52, 'l'], [1.16, 74, 'o'], [1.5, 70]], w: [[0.62, -96], [0.76, -130], [0.92, -138], [1.0, -116, 'i'], [1.06, 52, 'l'], [1.14, 84, 'o'], [1.5, 80]], s: [[0.5, 0], [0.76, 0.17], [1.56, 0.17], [1.9, 0]] }, swing: { a: [[0.62, 2], [0.92, -38], [1.06, 26, 'i'], [1.16, 46, 'o'], [1.5, 40]], w: [[0.62, -92], [0.92, -106], [1.0, -96, 'i'], [1.06, -30, 'l'], [1.16, 8, 'o'], [1.5, 0]] },
   },
   paw: { swing: {} }, // 足にはめた物は、足と一緒に動く
-  mouth: { ring: { w: [[0.62, 70], [0.84, 112], [1.06, 66, 'i'], [1.22, 108], [1.4, 80], [1.6, 96]] }, swing: { w: [[0.62, -4], [0.92, -11], [1.06, 20, 'i'], [1.16, 29, 'o'], [1.5, 22]], sl: [[0.62, -8], [0.92, -14], [1.06, 0, 'i'], [1.16, -6, 'o'], [1.5, -4]] /* 牙の間から柄が抜けない所まで */ }, /* 大槌: 振りかぶりは水平まで(目にかけない)。柄の尻が口の角からはみ出さないように、前へ寄せてくわえる */ smash: { w: [[0.62, 5], [0.92, 2], [1.06, 17, 'i'], [1.16, 21, 'o'], [1.5, 17]], sl: [[0.62, 12], [0.92, 8], [1.06, 26, 'i'], [1.16, 28, 'o'], [1.5, 24]] }, thrust: { w: [[0.62, 2], [0.92, -2], [1.06, 3, 'i'], [1.5, 5]], sl: [[0.62, -30], [0.92, -52], [1.06, 26, 'i'], [1.18, 34, 'o'], [1.5, 18]] } },
+  mouth: {
+    raise: { w: [[0.65, -82], [0.92, -79], [1.06, -92, 'i'], [1.16, -95, 'o'], [1.5, -88]] },
+    ring: { w: [[0.62, 70], [0.84, 112], [1.06, 66, 'i'], [1.22, 108], [1.4, 80], [1.6, 96]] }, swing: { w: [[0.62, -4], [0.92, -11], [1.06, 20, 'i'], [1.16, 29, 'o'], [1.5, 22]], sl: [[0.62, -8], [0.92, -14], [1.06, 0, 'i'], [1.16, -6, 'o'], [1.5, -4]] /* 牙の間から柄が抜けない所まで */ }, /* 大槌: 振りかぶりは水平まで(目にかけない)。柄の尻が口の角からはみ出さないように、前へ寄せてくわえる */ smash: { w: [[0.62, 5], [0.92, 2], [1.06, 17, 'i'], [1.16, 21, 'o'], [1.5, 17]], sl: [[0.62, 12], [0.92, 8], [1.06, 26, 'i'], [1.16, 28, 'o'], [1.5, 24]] }, thrust: { w: [[0.62, 2], [0.92, -2], [1.06, 3, 'i'], [1.5, 5]], sl: [[0.62, -30], [0.92, -52], [1.06, 26, 'i'], [1.18, 34, 'o'], [1.5, 18]] } },
   tail: { // 向きだけを動かす(しっぽが曲がって、先の武器が振られる)
     smash: { w: [[0.62, -70], [0.92, -118], [1.02, -112], [1.06, -6, 'l'], [1.14, 14, 'o'], [1.5, 4]] },
     swing: { w: [[0.62, -60], [0.92, -112], [1.02, -106], [1.06, -8, 'l'], [1.16, 16, 'o'], [1.5, 0]] },
     thrust: { w: [[0.62, -20], [0.92, -28], [1.06, -4, 'i'], [1.18, 0, 'o'], [1.5, -10]] },
   },
   tongue: {
+    fire: { x: [[0.65, -16], [1.06, -50], [1.13, 28, 'o'], [1.46, -8]], y: [[0.65, -34], [1.06, -58], [1.13, -76, 'o'], [1.46, -42]], w: [[0.65, -12], [1.06, 0], [1.13, -22, 'o'], [1.46, -5]] },
     ring: { x: [[0.62, -16], [0.84, -6], [1.06, -40, 'i'], [1.24, -10], [1.42, -34]], y: [[0.62, -20], [0.84, -34], [1.06, -10, 'i'], [1.24, -30], [1.42, -8]], w: [[0.62, 78], [0.84, 112], [1.06, 66, 'i'], [1.24, 112], [1.42, 80], [1.6, 98]] },
     swing: { x: [[0.62, -10], [0.92, 0], [1.06, -110, 'i'], [1.18, -120, 'o'], [1.5, -70]], y: [[0.62, -70], [0.92, -120], [1.06, -50, 'i'], [1.18, -20, 'o'], [1.5, -14]], w: [[0.62, -88], [0.92, -98], [1.06, -60, 'i'], [1.16, -48, 'o'], [1.5, -58]] },
     lash: { x: [[0.62, -30], [0.92, -16], [1.06, -96, 'i'], [1.18, -110, 'o'], [1.5, -60]], y: [[0.62, -56], [0.92, -76], [1.06, -48, 'i'], [1.18, -40, 'o'], [1.5, -30]], w: [[0.62, -84], [0.92, -96], [1.06, -62, 'i'], [1.18, -54, 'o'], [1.46, -60], [1.7, 88]], e: [[0.84, 0], [0.96, 0.4], [1.06, 1, 'i'], [1.3, 0.96], [1.46, 0, 'i']], t: [[0.84, -130], [0.96, -120], [1.06, -4, 'i'], [1.2, 12, 'o'], [1.46, 30]] },

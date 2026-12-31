@@ -2222,7 +2222,7 @@ const beatQuestPreLogText = (log) => {
 const BEAT_QUEST_SUPPORT_TEXT = Object.freeze({ heal: '全員のライフ 最大+30%', guts: '全員のガッツ 最大+40', cheer: '全員の次の攻撃 最大+30%', guard: '次の被ダメージの防御 最大×2', wind: '味方の素早さを上げる', mend: '味方のライフとガッツを回復' });
 // 種類は種類の表(BEAT_QUEST_TECH_KINDS・社長 12/14「わざごとに管理」)から。ガッツ・守りは強化と同じ紫の板
 const BEAT_QUEST_ACT_TONE = Object.freeze({ atk: 'atk', heal: 'heal', buff: 'buff', guts: 'buff', guard: 'def', debuff: 'debuff' }); // 守る技は「防御」のボタンと同じ盾
-const BEAT_QUEST_HELP_SORT = Object.freeze({ bell: 'heal', flute: 'heal', fan: 'guard', gauntlet: 'guard', tome: 'guard' }); // 味方だけを助ける武器の技の絵
+const BEAT_QUEST_HELP_SORT = Object.freeze({ bell: 'heal', flute: 'heal', fan: 'guard', gauntlet: 'guard', tome: 'guard', flag: 'guard' }); // 味方だけを助ける武器の技の絵
 const beatQuestActSort = (t) => (t && t.help ? (t.armRole && t.armRole.atkUp ? 'buff' : t.armRole && t.armRole.heal ? 'heal' : BEAT_QUEST_HELP_SORT[t.form]) : typeof beatQuestTechSort === 'function' ? beatQuestTechSort(t) : '') || 'atk'; // 札の絵と、決めるボタンの字が同じ物を読む
 const beatQuestActTone = (t) => BEAT_QUEST_ACT_TONE[beatQuestActSort(t)] || 'atk';
 const beatQuestTechCovers = (t) => { const R = t && t.from === 'arm' ? beatQuestTechRole(t) : null; return R && R.cover ? '1' : ''; }; // ほかの味方をかばう技か
@@ -2632,6 +2632,8 @@ const beatQuestArmTechPick = (set, saved, id, free = false) => {
 // 技の説明の数を、その武器の育ちを入れた今の数(成績80%以上の時)に替える。どの画面でも同じ数になるように、ここだけで決める(set … beatQuestArmTechSet)
 const beatQuestArmSayNow = (set, t) => {
   const R = t && (t.from === 'arm' || t.own) && set ? beatQuestTechRole(t) : null; if (!R || !t.say) return t ? t.say : '';
+  if (set.st && set.m && beatQuestTechLocked(set.st, set.m, t)) return 'このラウンド使用不可';
+  if (R.comboUp && set.m?.fist?.id === t.id) return `連続使用 +${Math.round(set.m.fist.n * R.comboUp * 100)}%`;
   const now = new Map(); for (const e of beatQuestArmRows(set.st, set.m, t)) if (e.at) { const n = /\d+/.exec(e.at[1].s), base = String(Math.round(e.at[1].s.includes('%') ? R[e.id] * 100 : R[e.id])); if (n && !now.has(base)) now.set(base, n[0]); }
   return t.say.replace(/\d+/g, (d) => { const v = now.get(d); now.delete(d); return v === undefined ? d : v; });
 };
@@ -3256,7 +3258,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   const [gPick, setGPick] = React.useState('guard'); // 防ぐ番の行動: 'guard'(防御)/ 'idle'(何もしない)/ 'i:わざの id'(支援・回復のわざ)
   const mem0 = now && now.who === 'ally' ? b.members[now.i] : null;
   const gutsOf = (m) => (Number.isFinite(m.guts) ? m.guts : beatQuestGutsMaxOf(m));
-  const canUse = (m, t) => !!t && beatQuestTechCost(t) <= gutsOf(m);
+  const canUse = (m, t) => !!t && !beatQuestTechLocked(b, m, t) && beatQuestTechCost(t) <= gutsOf(m);
   React.useEffect(() => {
     const list = mem0 ? mem0.techs.map((id) => beatQuestTechById(mem0.sp, id, mem0)).filter(Boolean) : [];
     // 初めに選ぶのは、並びの中で最初の使える攻撃のわざ(窓口の判断 12/15・#10025: 先頭が守りの支援だと、大きいボタンを押し続けるだけで攻撃しない)。
