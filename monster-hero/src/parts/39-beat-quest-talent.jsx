@@ -103,7 +103,7 @@ const BEAT_QUEST_UNIQUES = Object.freeze({
 const BEAT_QUEST_ARM_INSC = Object.freeze({
   ring: Object.freeze({ name: 'ひびき', lo: 5, hi: 15, cap: 30, fx: (v) => ['gain', v / 100], say: (v) => `EXゲージ獲得 +${v}%` }),
   start: Object.freeze({ name: 'はじまり', lo: 3, hi: 8, cap: 16, fx: (v) => ['start', v], say: (v) => `初期EXゲージ +${v}` }),
-  lead: Object.freeze({ name: '一番手', lo: 3, hi: 8, cap: 16, fx: (v) => ['up', 'first', v / 100], say: (v) => `ラウンドの1手目：ダメージ +${v}%` }),
+  lead: Object.freeze({ name: '一番手', lo: 3, hi: 8, cap: 16, fx: (v) => ['up', 'first', v / 100], say: (v) => `1手目：ダメージ +${v}%` }),
   care: Object.freeze({ name: 'いたわり', lo: 5, hi: 15, cap: 30, fx: (v) => ['heal', v / 100], say: (v) => `回復量 +${v}%` }),
   chase: Object.freeze({ name: '追いうち', lo: 3, hi: 7, cap: 14, fx: (v) => ['up', 'chase', v / 100], say: (v) => `敵が弱体中：ダメージ +${v}%` }),
   brace: Object.freeze({ name: 'ふんばり', lo: 2, hi: 5, cap: 10, fx: (v) => ['tough', v / 100], say: (v) => `被ダメージ −${v}%` }),

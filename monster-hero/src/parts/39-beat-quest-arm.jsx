@@ -24,7 +24,7 @@ const BEAT_QUEST_ARM_ROLES = Object.freeze({
   staff: Object.freeze({ power: 19, rank: 2, guts: 34, elWeak: 0.3, turns: 3, say: '有利属性：ダメージ +30%' }),
   bow: Object.freeze({ power: 20, rank: 2, guts: 26, pierce: 0.3, calm: 25, say: '防御無視 30%・ヘイト減少' }),
   gauntlet: Object.freeze({ power: 14, rank: 1, guts: 12, cover: 0.6, turns: 2, taunt: 40, say: 'かばう 60%' }),
-  spear: Object.freeze({ power: 20, rank: 2, guts: 26, first: 0.4, say: 'ラウンドの1手目：ダメージ +40%' }),
+  spear: Object.freeze({ power: 20, rank: 2, guts: 26, first: 0.4, say: '1手目：ダメージ +40%' }),
   flute: Object.freeze({ power: 12, rank: 2, guts: 28, heal: 0.3, revive: 0.4, say: 'ライフ30%回復・味方1体復活' }),
   axe: Object.freeze({ power: 24, rank: 3, guts: 46, defDown: 0.2, turns: 2, say: '敵の被ダメージ +20%' }),
   fan: Object.freeze({ power: 12, rank: 1, guts: 18, defUp: 0.35, turns: 3, say: '味方全員の被ダメージ −35%' }),
@@ -42,7 +42,7 @@ const BEAT_QUEST_ARM_ROLES = Object.freeze({
 //   2つ目は、会心・ひるみ・攻撃低下のどれかを持つ。
 const BEAT_QUEST_ARM_SP = Object.freeze({
   Tiger: Object.freeze({
-    spear: Object.freeze({ power: 19, first: 0.5, say: 'ラウンドの1手目：ダメージ +50%' }),
+    spear: Object.freeze({ power: 19, first: 0.5, say: '1手目：ダメージ +50%' }),
     bell: Object.freeze({ regen: 0.15, turns: 2, say: '毎ラウンド ライフ15%回復' }),
     axe: Object.freeze({ power: 26, defDown: 0.15, say: '敵の被ダメージ +15%' }),
     greatsword: Object.freeze({ power: 31, vsDefDown: 0.45, say: '敵が防御ダウン中：ダメージ +45%' }),
@@ -55,7 +55,7 @@ const BEAT_QUEST_ARM_SP = Object.freeze({
     scythe: Object.freeze({ power: 28, spendWeak: 0.45, say: '弱体1つ消費ごと：ダメージ +45%' }),
   }),
   Mocchi: Object.freeze({
-    spear: Object.freeze({ power: 21, first: 0.35, say: 'ラウンドの1手目：ダメージ +35%' }),
+    spear: Object.freeze({ power: 21, first: 0.35, say: '1手目：ダメージ +35%' }),
     bell: Object.freeze({ regen: 0.08, turns: 4, say: '毎ラウンド ライフ8%回復' }),
     axe: Object.freeze({ power: 23, defDown: 0.15, turns: 3, say: '敵の被ダメージ +15%' }),
     greatsword: Object.freeze({ power: 29, vsDefDown: 0.55, say: '敵が防御ダウン中：ダメージ +55%' }),
@@ -68,7 +68,7 @@ const BEAT_QUEST_ARM_SP = Object.freeze({
     scythe: Object.freeze({ power: 26, drain: 0.3 }),
   }),
   Suezo: Object.freeze({
-    spear: Object.freeze({ power: 19, first: 0.45, say: 'ラウンドの1手目：ダメージ +45%' }),
+    spear: Object.freeze({ power: 19, first: 0.45, say: '1手目：ダメージ +45%' }),
     bell: Object.freeze({ regen: 0.09, teamGuts: 5, say: '毎ラウンド ライフ9%・ガッツ +5' }),
     axe: Object.freeze({ power: 22, defDown: 0.22, say: '敵の被ダメージ +22%' }),
     greatsword: Object.freeze({ power: 29, vsDefDown: 0.55, say: '敵が防御ダウン中：ダメージ +55%' }),
@@ -325,7 +325,7 @@ const BEAT_QUEST_ARM_EFFECT_LABEL = Object.freeze({
   elWeak: n => `有利属性：ダメージ +${n}%`,
   pierce: n => `防御無視 ${n}%`,
   cover: n => `かばう ${n}%`,
-  first: n => `ラウンドの1手目：ダメージ +${n}%`,
+  first: n => `1手目：ダメージ +${n}%`,
   defDown: n => `敵の被ダメージ +${n}%`,
   defUp: n => `味方全員の被ダメージ −${n}%`,
   atkDown: n => `敵の攻撃 −${n}%`,
