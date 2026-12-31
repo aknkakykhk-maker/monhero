@@ -119,7 +119,7 @@ function beatQuestWearWarp(im, part, pairs, W, H, M, mirror, K = 1) { // K … �
   const ox = mirror == null ? bx0 : mirror, bw = bx1 - bx0, bh = by1 - by0;
   const S = 8, dw = Math.round(bw * K), dh = Math.round(bh * K), gw = Math.ceil((bx1 - ox) / S) + 2, gh = Math.ceil(bh / S) + 2, G = new Float32Array(gw * gh * 2);
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { const o = f(ox + i * S, by0 + j * S); G[(j * gw + i) * 2] = o[0]; G[(j * gw + i) * 2 + 1] = o[1]; }
-  const g = beatQuestWearCv(dw, dh), out = new ImageData(dw, dh), O = out.data; // 要る所だけの面(ためておいても重くならない)
+  const g = beatQuestWearCv(dw, dh), out = new window.ImageData(dw, dh), O = out.data; // 要る所だけの面(ためておいても重くならない)
   const C = BEAT_QUEST_WEAR_CUB, step = 1 / K / S;
   for (let y = 0; y < dh; y++) {
     const gy = (y + 0.5) * step, j = gy | 0, b = gy - j, b1 = 1 - b;
