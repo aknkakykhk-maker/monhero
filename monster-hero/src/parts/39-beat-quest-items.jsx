@@ -62,6 +62,7 @@ const beatQuestItemSetPut = (slot, id) => BEAT_QUEST_STORE.update((s) => (BEAT_Q
 
 const beatQuestItemRest = (b) => {
   const r = b?.run;
+  if (BEAT_QUEST_ITEMS_ON && r?.mugen) return b.over === 'win' && !!r.ended; // 無限回廊は、階の間
   return !!(BEAT_QUEST_ITEMS_ON && r?.story && !r.train && !r.cond && !r.nextPhase && !r.ended &&
     b.over === 'win' && r.settled === r.step && (!r.drop?.length || r.dropTaken));
 };
@@ -129,7 +130,7 @@ const beatQuestItemSpend = (s, b, id, index) => {
   const itemBag = [...b.run.itemBag]; itemBag.splice(itemBag.indexOf(id), 1);
   const battle = { ...b, members, run: { ...b.run, itemNext, itemBag, itemRev: (b.run.itemRev || 0) + 1 } };
   const items = beatQuestNormalizeItems({ ...s.items, [id]: s.items[id] - 1 });
-  return { items, battle, ...(beatQuestResumeDue(b) ? { itemRun: beatQuestItemRecord(battle) } : {}) };
+  return { items, battle, ...(b.run.mugen ? beatQuestMugenKeep(s, battle) : beatQuestResumeDue(b) ? { itemRun: beatQuestItemRecord(battle) } : {}) };
 };
 const beatQuestItemUse = (b, id, index) => BEAT_QUEST_STORE.update((s) => beatQuestItemSpend(s, b, id, index));
 
@@ -144,7 +145,7 @@ const beatQuestItemFoeUp = (b) => {
   for (const k of ['atk', 'pow', 'wise']) if (Number.isFinite(f[k])) f[k] = Math.round(f[k] * atk);
 };
 const beatQuestItemBegin = (b, charm, phase = false, bag = b.run?.itemBag) => {
-  if (!BEAT_QUEST_ITEMS_ON || !b.run?.story || b.run.cond || b.run.train) return b;
+  if (!BEAT_QUEST_ITEMS_ON || !(b.run?.mugen || (b.run?.story && !b.run.cond && !b.run.train))) return b;
   const itemCharm = BEAT_QUEST_ITEM_BY_ID[charm]?.kind === 'charm' ? charm : '';
   const active = (phase ? b.run.itemActive : b.run.itemNext) || [];
   // 道具が始まる前に出発した冒険(持ち物の記録が無い)は、敵も前の強さのまま終わりまで
