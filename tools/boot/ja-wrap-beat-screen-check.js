@@ -378,6 +378,7 @@ if (require.main === module) (async () => {
         put('mh_tutorial_seen_v1', true); put('mh_battle_tutorial_seen_v1', true); put('mh_battle_tutorial_guide_shown_v1', true);
         put('mh_assistant_unlock_seen_v1', true); put('mh_update_notice_seen_v1', true); put('mh_rhythm_tutorial_seen_v1', true);
       });
+      await page.addInitScript(require('./quiet-boot-seed').eventStorySeed()); // HOME で自動で流れるお話は見た事にする(お正月のおみくじの画面が残ると、下のボタンを押せない・2027-01-01)
       const closeAll = async () => { for (let i = 0; i < 10; i++) { const ok = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^(受け取る|閉じる|OK|確認|スキップ|あとで読む)$/.test((x.innerText || '').trim())); if (b) { b.click(); return true; } return false; }); if (!ok) break; await page.waitForTimeout(300); } };
       const toModeSelect = async (stayHome = false) => {
         await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
