@@ -356,7 +356,7 @@ function MsxR3Box({ onClose, fromMb = false }) {
       st: MSX_STATS.reduce((o, k) => ({ ...o, [k]: Math.round((m.st && m.st[k]) || 0) }), {}),
       apt: typeof msxAptOf === 'function' ? msxAptOf(m.species) : ['C', 'C', 'C', 'C', 'C', 'C'], type: m.gt,
       grades: SUC && typeof SUC.aptGradesOf === 'function' ? (() => { try { return SUC.aptGradesOf(m); } catch (e) { return null; } })() : null,
-      known: Array.isArray(m.techs) ? m.techs : [],
+      known: Array.isArray(m.techs) ? m.techs : [], by: m.techBy, from: m.techFrom,
       mastery: m.raised !== false && Array.isArray(m.techs) ? Object.fromEntries(m.techs.map((t, i) => [t, Array.isArray(m.mast) ? Number(m.mast[i]) || 0 : 0])) : null,
       power: m.raised === false ? null : msxMmPow(m), rank: m.grade ? null : m.rank, grade: m.grade, SUC,
       assists, initialTab: assists.length ? 'assist' : null,
