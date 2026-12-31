@@ -19,15 +19,21 @@ const CODE = {
   'tools/mode/deep-check.js': "spawnSync('node', ['tools/lib/step.js']);",
   'tools/mode/scan-check.js': "for (const f of fs.readdirSync(__dirname)) use(f);",
   'tools/mode/git-check.js': "execFileSync('git', ['log']);",
+  'tools/mode/grep-check.js': "execSync('grep -rl seed tools');",
+  'tools/mode/copy-check.js': "fs.cpSync(ROOT, tmp, { recursive: true });",
   'tools/mode/built-check.js': "for (const n of LIST) run(`tools/lib/${n}.js`);",
+  'tools/mode/until-check.js': "if (Date.now() < Date.parse('2027-03-01T10:00:00+09:00')) skip();",
+  'tools/mode/late-check.js': "if (nowMs >= new Date(2027, 2, 1, 10)) skip();",
+  'tools/mode/dated-check.js': "require('../lib/dated');",
   'tools/mode/save-storage-check.js': "require('../lib/open');",
   'tools/browser/visual-compare-check.js': "require('../lib/open');",
   'tools/lib/step.js': "const seed = require('./seed');",
   'tools/lib/seed.js': 'module.exports = () => 1;',
+  'tools/lib/dated.js': "module.exports = { UNTIL: '2027-01-06 15:00' };",
   'tools/lib/open.js': "const PARTS = path.join(ROOT, 'monster-hero/src/parts'); fs.readdirSync(PARTS);",
 };
 const cmd = n => `mode/${n}-check.js`;
-const planned = ['heavy', 'other', 'fixed', 'quick', 'doc', 'deep', 'scan', 'git', 'built', 'save-storage'].map(cmd).concat(cmd('other') + ' --part a', 'browser/visual-compare-check.js');
+const planned = ['heavy', 'other', 'fixed', 'quick', 'doc', 'deep', 'scan', 'git', 'grep', 'copy', 'built', 'until', 'late', 'dated', 'save-storage'].map(cmd).concat(cmd('other') + ' --part a', 'browser/visual-compare-check.js');
 const base = () => ({
   now: { pr: 7, run: '200', main: 'm1', base: 'b1', head: 'h2', tree: 't2' },
   prev: {
@@ -47,7 +53,7 @@ assert.equal(ok.use, true, ok.why);
 assert.deepEqual(ok.from.commands, [cmd('other'), cmd('doc'), cmd('other') + ' --part a']);
 assert.deepEqual([ok.from.run, ok.from.head], ['100', 'h1']);
 const uses = (c, change) => { const r = run(change); return r.use && r.from.commands.includes(c); };
-for (const [name, why] of [['heavy', '直した道具を読む'], ['deep', '道具の先の道具まで読む'], ['fixed', '必ず回す'], ['quick', '10秒未満'], ['scan', 'フォルダを丸ごと読む'], ['git', 'git の記録を読む'], ['built', '名前を組み立てて読む'], ['save-storage', '保存の錠']]) assert.ok(!uses(cmd(name)), `${why}検査を回さなかった`);
+for (const [name, why] of [['heavy', '直した道具を読む'], ['deep', '道具の先の道具まで読む'], ['fixed', '必ず回す'], ['quick', '10秒未満'], ['scan', 'フォルダを丸ごと読む'], ['git', 'git の記録を読む'], ['grep', 'シェルで丸ごと探す'], ['copy', '丸ごと写す'], ['built', '名前を組み立てて読む'], ['until', '今の時刻と期限を比べる'], ['late', '今の時刻と期限を比べる(反対向き)'], ['dated', '読む道具に、この間の日時が書いてある'], ['save-storage', '保存の錠']]) assert.ok(!uses(cmd(name)), `${why}検査を回さなかった`);
 assert.ok(!uses('browser/visual-compare-check.js'), '撮り比べを回さなかった');
 assert.ok(uses(cmd('doc')) && !uses(cmd('doc'), x => x.changed.push({ status: 'M', file: 'docs/spec/A.md' })), '資料を直したのに、資料を読む検査を回さなかった');
 assert.ok(!uses(cmd('other'), x => { x.changed = [{ status: 'M', file: 'tools/mode/other-check.js' }]; }), '直した検査そのものを回さなかった');
@@ -85,6 +91,28 @@ assert.equal(run(x => { x.sources = ["'2027-01-06T13:59:00+09:00' '2027-01-06T16
 assert.equal(run(x => { x.changed.push({ status: 'A', file: 'docs/progress/a.md' }, { status: 'A', file: 'tools/mode/new-check.js' }); }).use, true, '足しただけの資料と検査で止まった');
 // 夜の検査は、朝6時までは前の日の分でもよい
 for (const [at, now, want] of [['2027-01-05 03:00', '2027-01-06 01:30', true], ['2027-01-05 03:00', '2027-01-06 06:30', false], ['2027-01-04 03:00', '2027-01-06 01:30', false], ['2027-01-06 03:00', '2027-01-06 23:00', true]]) assert.equal(R.nightlyFresh({ at: new Date(jst(at)).toISOString(), onMain: true, complete: true }, jst(now)), want, `${at} → ${now}`);
+
+assert.ok(uses(cmd('dated'), x => { x.prev.made.startedAt = jst('2027-01-06 15:10'); x.at = jst('2027-01-06 15:40'); }), '過ぎた日時で止まった');
+
+// ---- どの検査にも起動の時に入る道具(ミハリの指摘 2027-01-01: first-tap.js を直しても「全部回す」に落ちなかった)。本物の道具で見る
+{
+  const readsOf = R.repoIndex(), closed = R.closedTools(readsOf), root = path.join(__dirname, '../..');
+  // 検査と同じ起こし方で node を起こし、本当に読み込まれた物を別に数える
+  const env = require('../run-checks').checkEnv({ ...process.env, NODE_OPTIONS: '' });
+  const loaded = execFileSync(process.execPath, ['-e', 'for (const f of Object.keys(require.cache)) console.log("読:" + f)'], { env, cwd: root, encoding: 'utf8' }).split('\n').filter(l => l.startsWith('読:')).map(l => path.relative(root, l.slice(2)).split(path.sep).join('/'));
+  assert.ok(loaded.includes('tools/boot/first-tap.js') && loaded.length >= 2, `起動の時に入る物を読めていない: ${loaded}`);
+  for (const file of loaded) {
+    assert.ok(closed.has(file), `${file} が「直したら全部回す道具」に入っていない`);
+    assert.equal(run(x => { x.closed = closed; x.changed = [{ status: 'M', file }]; }).use, false, `${file} を直したのに前の結果を使った`);
+  }
+  // 口に新しい道具が足されても、名前を書き足さずにその先まで入る。口が読めなければ止まる
+  const more = R.startupTools(readsOf, { NODE_OPTIONS: `${env.NODE_OPTIONS} --require=${JSON.stringify(path.join(root, 'tools/ci/parts.js'))} -r ./tools/mode/song-files/tracks.js` });
+  for (const f of ['tools/ci/parts.js', 'tools/mode/song-files/tracks.js', 'tools/mode/song-files/registry.js', 'tools/boot/first-tap.js']) assert.ok(more.has(f), `口に足した ${f} をたどれない`);
+  assert.throws(() => R.startupTools(readsOf, {}), /確かめられない/);
+  assert.throws(() => R.startupTools(readsOf, { NODE_OPTIONS: '--require=./tools/no-such.js' }), /確かめられない/);
+  // ふつうの検査を直しただけなら、これには当たらない
+  assert.ok(!closed.has('tools/audio/long-song-chunk-check.js') && closed.size < 200, `広すぎる(${closed.size})`);
+}
 
 // ---- 読む道具のたどり方
 const index = R.toolIndex(['tools/a-check.js', 'tools/lib/x.js', 'tools/lib/y.py'], f => ({ 'tools/a-check.js': "const load = n => require(path.join(DIR, n)); load('x'); spawnSync('python3', ['tools/lib/y.py']);", 'tools/lib/x.js': '', 'tools/lib/y.py': '' }[f]));

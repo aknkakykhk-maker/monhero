@@ -57,9 +57,15 @@ function nightlyFresh(n, now) {
 // ---- 検査が読む道具 ----
 const CODE = /\.(?:[cm]?js|py)$/;
 const SCAN = /\b(?:readdir|readdirSync|opendir|opendirSync|glob|globSync|scandir|listdir|walk)\s*\(|\bls-files\b/;
-const GIT = /['"`]git['"`]|\bgit (?:diff|log|show|ls-|rev-)/;
+const GIT = /['"`]git['"`]|\bgit (?:-|[a-z])/;
+// シェルで丸ごと探す・写す(grep・find・cp -r など)
+const SHELL = /['"`](?:grep|find|rg|cp|tar|rsync|ls|cat)(?:['"`]| )|\bcpSync\s*\(/;
 // 名前を組み立てて読む道具(`${名前}.js`・名前 + '.js')。何を読むか、文からは言い切れない
 const BUILT_NAME = /(?:\$\{[^}]*\}[\w-]*\.(?:[cm]?js|py)\b|\+\s*['"`][\w-]*\.(?:[cm]?js|py)['"`])/;
+// 今の時刻と、道具の中に書いた日付を比べる検査(「Date.now() < 期限」)。期限を過ぎると結果が変わる。計算した期限までは文から分からないので、日付と比べる文の両方があれば使わない
+const NOW = String.raw`(?:Date\.now\(\)|new Date\(\)|\bnow(?:Ms)?\b)`;
+const COMPARES_NOW = new RegExp(`${NOW}[^;\\n<>=]{0,40}[<>]=?|[<>]=?[^;\\n<>]{0,40}${NOW}`);
+const HAS_DATE = /\b20[23]\d[-/][01]?\d[-/][0-3]?\d|\b(?:Date\.UTC|new Date)\(\s*20\d\d|\b1[6-9]\d{8}(?:\d{3})?\b/;
 const GAME_DIR = /monster-hero|\/proc\b|tools\/out|tmpdir\(\)|mkdtemp/;
 // フォルダを丸ごと読む行が、道具と資料の置き場所を読まないと言い切れるか。言い切れなければ、その検査は毎回回す
 function scansElsewhere(text) {
@@ -97,12 +103,12 @@ function toolIndex(files, read) {
   const oddOf = f => {
     if (!oddity.has(f)) {
       const t = text(f), scan = scansElsewhere(t);
-      oddity.set(f, { git: GIT.test(t), scan, built: t.split('\n').some(l => BUILT_NAME.test(l) && !GAME_DIR.test(l)), docs: /['"`/]docs\b/.test(t) });
+      oddity.set(f, { git: GIT.test(t), scan: scan || t.split('\n').some(l => SHELL.test(l) && !GAME_DIR.test(l)), clock: COMPARES_NOW.test(t) && HAS_DATE.test(t), built: t.split('\n').some(l => BUILT_NAME.test(l) && !GAME_DIR.test(l)), docs: /['"`/]docs\b/.test(t) });
     }
     return oddity.get(f);
   };
   // 検査1本: 読む道具の一覧と、言い切れない理由
-  return command => {
+  const reads = command => {
     const start = `tools/${baseOf(command)}`;
     if (!files.includes(start) || !start.endsWith('.js')) return { files: new Set([start]), unsure: 'js の検査ではない', docs: true };
     const seen = new Set(), todo = [start];
@@ -112,12 +118,13 @@ function toolIndex(files, read) {
       if (seen.has(f)) continue;
       seen.add(f);
       const o = oddOf(f);
-      if (!unsure && (o.git || o.scan || o.built)) unsure = `${f} が${o.git ? ' git の記録を読む' : o.scan ? 'フォルダを丸ごと読む' : '名前を組み立てて読む'}`;
+      if (!unsure && (o.git || o.scan || o.clock || o.built)) unsure = `${f} が${o.git ? ' git の記録を読む' : o.scan ? 'フォルダを丸ごと読む' : o.clock ? '今の時刻と日付を比べる' : '名前を組み立てて読む'}`;
       docs = docs || o.docs;
       todo.push(...next(f));
     }
     return { files: seen, unsure, docs };
   };
+  return Object.assign(reads, { text });
 }
 
 // ---- 決める(計算だけ) ----
@@ -147,12 +154,14 @@ function decide({ now, prev, changed, closed = new Set(), readsOf, fixed = new S
   if (edge) return no(`前の回からこの回の終わりまでに境目がある: ${edge}`);
 
   const before = new Map(prev.results.map(r => [r.command, r])), tools = changed.map(c => c.file).filter(f => f.startsWith('tools/')), docs = changed.some(c => c.file.startsWith('docs/'));
+  // 検査と道具の中に書いた日時が、この間にある検査も使わない
+  const edges = new Map(), dated = f => { if (!edges.has(f)) edges.set(f, !!(readsOf.text && boundaryBetween(from, until, [readsOf.text(f)]))); return edges.get(f); };
   const commands = planned.filter(c => {
     const r = before.get(c);
     if (!r || r.status !== 'OK' || r.reused || r.retriedAlone || r.firstTry || r.knownFail || (r.notices || []).length || !(r.sec >= MIN_SEC)) return false;
     if (fixed.has(c) || fixed.has(baseOf(c)) || NEVER.has(baseOf(c)) || PROTECT_RE.test(c)) return false;
     const reads = readsOf(c);
-    return !reads.unsure && !(docs && reads.docs) && !tools.some(f => reads.files.has(f));
+    return !reads.unsure && !(docs && reads.docs) && !tools.some(f => reads.files.has(f)) && ![...reads.files].some(dated);
   });
   if (!commands.length) return no('前の結果を使える重い検査が無い');
   return { use: true, from: { run: made.run, head: made.head, until, commands }, sec: commands.reduce((a, c) => a + before.get(c).sec, 0) };
@@ -200,6 +209,26 @@ function sourcesOfDates() {
   read('monster-hero/data'); read('monster-hero/src/parts');
   return out;
 }
+// 検査を起こす時に、どの検査にも必ず入る道具(run-checks.js の checkEnv が付ける --require と、その先)。検査の文には名前が出てこない。
+// 書いてある名前をたどった物と、本当に起こして読み込まれた物の両方を数える。確かめられなければ止まり、全部回す
+function startupTools(readsOf, env = require('../run-checks').checkEnv({})) {
+  const rel = f => path.relative(ROOT, path.resolve(ROOT, f)).split(path.sep).join('/'), options = env.NODE_OPTIONS || '';
+  const heads = [...options.matchAll(/(?:--(?:require|import|loader|experimental-loader)|-r)(?:=|\s+)("(?:[^"\\]|\\.)*"|\S+)/g)].map(m => rel(m[1][0] === '"' ? JSON.parse(m[1]) : m[1]));
+  const r = spawnSync(process.execPath, ['-e', 'process.stdout.write("\\n読み込んだ物:" + JSON.stringify(Object.keys(require.cache)))'], { cwd: ROOT, encoding: 'utf8', timeout: 60000, env: { ...process.env, ...env } });
+  const loaded = r.status === 0 && /\n読み込んだ物:(.*)$/.exec(r.stdout);
+  if (!heads.length || !loaded) throw Error('検査を起こす時に入る道具を確かめられない');
+  const all = [...heads, ...JSON.parse(loaded[1]).map(rel)].filter(f => f.startsWith('tools/') && !f.startsWith('tools/node_modules/'));
+  return new Set(all.flatMap(f => [f, ...readsOf(f.slice('tools/'.length)).files]));
+}
+// 直したら全部回す道具: 配る物を作る・検査を選ぶ・まとめる・どの検査にも入る
+function closedTools(readsOf) {
+  const { libChains } = require('../run-checks-deps');
+  const chain = [...libChains(['run-checks.js', 'wide-checks-merge.js', 'wide-checks-history.js']).values()].flatMap(s => [...s]).map(f => path.relative(ROOT, f).split(path.sep).join('/'));
+  // 配る物を作る道具は、site-revision.js の buildTools() だと名前の出る検査まで数えて600本を超えるので、検査と同じたどり方で数える(実際に読む道具と照らした: docs/progress/check-speed-1231/reuse-design.md)
+  return new Set([...BUILDERS.flatMap(c => [...readsOf(c).files]), ...chain, ...startupTools(readsOf)]);
+}
+const toolFiles = () => git('ls-files', '--', 'tools', ':!tools/art-sources').split('\n').filter(f => CODE.test(f));
+const repoIndex = () => toolIndex(toolFiles(), f => fs.readFileSync(path.join(ROOT, f), 'utf8'));
 // planned: 小分けにした後の、この PR で選んだ全部の検査 / 返す物: { made, reused(使える検査の全部), why }
 function forShards(planned, { fixed, newSongs = false, env = process.env, log = s => console.log(s) } = {}) {
   const made = madeNow(env);
@@ -209,16 +238,11 @@ function forShards(planned, { fixed, newSongs = false, env = process.env, log = 
     if (newSongs) return skip('新曲の PR');
     const prev = previousOf(made.pr, [env.MH_CHECK_TIMES_DIR, env.MH_PREVIOUS_DIR]);
     const changed = prev && changedSince(prev.made, made);
-    const files = git('ls-files', '--', 'tools', ':!tools/art-sources').split('\n').filter(f => CODE.test(f));
-    const { libChains } = require('../run-checks-deps');
-    const chain = libChains(['run-checks.js', 'wide-checks-merge.js', 'wide-checks-history.js']);
-    // 配る物を作る道具。site-revision.js の buildTools() は名前の出る検査まで数えて600本を超えるので、ここでは検査と同じたどり方で数える(実際に読む道具と照らした: docs/progress/check-speed-1231/reuse-design.md)
-    const readsOf = toolIndex(files, f => fs.readFileSync(path.join(ROOT, f), 'utf8'));
-    const closed = new Set([...BUILDERS.flatMap(c => [...readsOf(c).files]), ...[...chain.values()].flatMap(s => [...s]).map(f => path.relative(ROOT, f).split(path.sep).join('/'))]);
+    const readsOf = repoIndex(), closed = closedTools(readsOf);
     const r = decide({ now: made, prev, changed, closed, fixed, planned, readsOf, sources: sourcesOfDates() });
     if (!r.use) return skip(r.why);
     log(`前の回 ${r.from.run} の結果を使える検査 ${r.from.commands.length} 本(前は合わせて ${Math.round(r.sec / 60)} 分)。自分の分から抜いて、残りは全部回す`);
     return { made, reused: r.from };
   } catch (e) { return skip(`確かめられない(${String(e.message).split('\n')[0]})`); }
 }
-module.exports = { decide, forShards, boundaryBetween, nightlyFresh, toolIndex, scansElsewhere, madeNow, changedSince, previousOf, MIN_SEC, NEVER, BUILDERS, CODE };
+module.exports = { decide, forShards, boundaryBetween, nightlyFresh, toolIndex, scansElsewhere, madeNow, changedSince, previousOf, MIN_SEC, NEVER, BUILDERS, CODE, startupTools, closedTools, repoIndex };
