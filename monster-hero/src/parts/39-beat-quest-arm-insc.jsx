@@ -24,7 +24,7 @@ const beatQuestAiList = (w) => (w && Array.isArray(w.insc) ? w.insc : []);
 //   今は使えない刻印(新しい版の物など)も枠を1つ使っていると数え、消さない
 const beatQuestAiMoves = (s, toUid, drop = '') => {
   const to = s.arms.items.find((x) => x.uid === toUid); if (!to) return [];
-  const all = beatQuestAiList(to), have = all.filter((x) => x.id !== drop); if (drop ? !beatQuestArmInscOf(to).some((x) => x.id === drop) : have.length >= BEAT_QUEST_ARM_INSC_MAX) return [];
+  const all = beatQuestAiList(to), have = all.filter((x) => x.id !== drop); if (drop ? !beatQuestArmInscOf(to).some((x) => x.id === drop) : have.length >= beatQuestArmInscMax(to)) return [];
   const at = (m) => { const d = BEAT_QUEST_ARM_INSC[m.x.id]; return d.hi > d.lo ? (m.x.v - d.lo) / (d.hi - d.lo) : 2; }; // 種類で単位が違うので、幅の中の位置で比べる
   return s.arms.items.filter((it) => it !== to && !it.lock).flatMap((it) => beatQuestArmInscOf(it).filter((x) => !have.some((y) => y.id === x.id) && beatQuestAiPool(to.rarity).includes(x.id)).map((x) => ({ it, x, cost: beatQuestRerollCost(it) })))
     .sort((a, b) => at(b) - at(a));
