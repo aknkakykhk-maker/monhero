@@ -547,7 +547,8 @@ function beatQuestWearLimbArt(f, t, m, list, limb, z, [bx, by]) {
   const pad = f.limb.kb ? 0 : Math.ceil(old.height * 0.35) /* ふくらむ手がある子は、手の大きさを腕の幅から決めているので広げない */, g = beatQuestWearCv(old.width, old.height + pad * 2), A = beatQuestWearArm(BEAT_QUEST_WEAR_KIDS[f.sp], 0); g.imageSmoothingQuality = 'high'; g.drawImage(old, 0, pad);
   g.translate(0, old.height + pad); g.scale(1, -1); g.translate(-x0 + 1, old.height / 2); g.rotate(-an); g.translate(-a[0], -a[1]); g.scale(z, z); g.translate(-bx, -by);
   for (const v of G) { g.save(); g.translate(...A.S); g.rotate(A.a - Math.PI / 2); g.scale(-A.z, A.z); g.drawImage(v.cv, v.x, v.y, v.w, v.h); g.restore(); }
-  f.limb.wid *= g.canvas.height / old.height; q[1] = g.canvas; old.width = old.height = 1;
+  const raw = BEAT_QUEST_WEAR_KIDS[f.sp].arm.raw; if (raw) { f.limb.raw = { k: `${f.limb.k}r`, wid: f.limb.wid }; list.push([f.limb.raw.k, old]); } // 腕をつなぎ足してのばす子(ゴーレム)は、素の腕も置く
+  f.limb.wid *= g.canvas.height / old.height; q[1] = g.canvas; if (!raw) old.width = old.height = 1;
 }
 // 茎がのびる花(data/bout-moves/plant.js の plantBloom)に重ねる、仮面と頭の飾りの1枚。向きは msxFxCutLimb と同じ(先が右)。花からはみ出す羽や角も切れないように、回りを広げる
 //   limb.top … { k 絵, x・y 花の長さ・幅に対する、回りに広げた割合 }。技で一度に咲かせるほかの花には付かない
