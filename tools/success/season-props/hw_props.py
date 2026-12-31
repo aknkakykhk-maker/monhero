@@ -123,7 +123,8 @@ if q[0] == 'w':
 if NAME == 'charm1': # 記念の品: 小さなランタン(金の輪とひも)
     tiny(T(0, 0, -.12, rz=.12), .98, 'a', lampk=18, seed=12, k=11); hat(T(-.05, -.02, .60, ry=-.13), .86); g = Mesh(); a = np.linspace(0, 6.2832, 41); v, f = tube(np.c_[.13*np.cos(a), a*0, 1.50+.13*np.sin(a)], .035, 12); g.add(v, f, '#ffcf5c'); g.build('ring', material('gold', .22, metal=1), True); studio(); ortho(640, 800, 2.62, 4, (0, 0, .33)); render(f'{DIR}/{NAME}.png', 640, 800, SPP, 'Standard')
 if q[0] == 'gh': ghost(T(0, 0, -.18, rz=.0), .95, {'a': '#fff8ec', 'b': '#eef0ff', 'c': '#f4fff2'}[q[1]], q[2] == 'boo', {'a': 'hat', 'b': 'bow', 'c': 'pk'}[q[1]]); studio(.95, .8); ortho(480, 560, 2.62, 3, (0, 0, .17)); render(f'{DIR}/{NAME}.png', 480, 560, SPP, 'Standard') # かくれる子(peek)と、見つかった子(boo)
-if NAME == 'charm2': ghost(T(0, 0, -.42, rz=.12), .92, '#fff8ec', True, 'hat'); g = Mesh(); a = np.linspace(0, 6.2832, 41); v, f = tube(np.c_[.13*np.cos(a), a*0, 1.36+.13*np.sin(a)], .035, 12); g.add(v, f, '#ffcf5c'); g.build('ring', material('gold', .22, metal=1), True); studio(); ortho(640, 800, 2.75, 4, (0, 0, .22)); render(f'{DIR}/{NAME}.png', 640, 800, SPP, 'Standard')
+# 吊り輪は、帽子の先(飾り)に触れる高さに置き、絵の上の端の近くに写す(最初の画面のひもがつながるように)
+if NAME == 'charm2': ghost(T(0, 0, -.42, rz=.12), .92, '#fff8ec', True, 'hat'); g = Mesh(); a = np.linspace(0, 6.2832, 41); v, f = tube(np.c_[.04+.13*np.cos(a), a*0, 1.085+.13*np.sin(a)], .035, 12); g.add(v, f, '#ffcf5c'); g.build('ring', material('gold', .22, metal=1), True); studio(); ortho(640, 800, 2.75, 4, (0, 0, -.055)); render(f'{DIR}/{NAME}.png', 640, 800, SPP, 'Standard')
 if q[0] == 'lantern': # 選ぶ灯り(色つきのガラス)
     c = {'a': '#ff5a2a', 'b': '#3a9aff', 'c': '#3fd07a'}[q[1]]; g = Mesh(); z4 = math.pi/6
     for P in ([(.52, -.86), (.56, -.80), (.56, -.70), (.44, -.62)], [(.44, .50), (.60, .54), (.60, .62), (.42, .74), (.18, .92), (.14, 1.0), (.17, 1.05), (.02, 1.10)], [(.02, -.98), (.40, -.98), (.42, -.86)]): v, f = lathe(P, 6); g.add(v, f, '#ffcf5c', T(rz=z4))
@@ -165,7 +166,7 @@ if NAME in ('charm3', 'sweet-gold'): # 金の包みのあめ
     for sx in (-1, 1): a = np.linspace(0, 6.2832, 41); v, f = tube(np.c_[a*0+sx*.66, .15*np.cos(a), .15*np.sin(a)], .055, 10); k.add(v, f, '#ff5f8e', MZ)
     k.build('st', material('enamel', .2, coat=1), True, split=.9)
     if NAME == 'charm3': g = Mesh(); a = np.linspace(0, 6.2832, 41); v, f = tube(np.c_[.13*np.cos(a), a*0, 1.10+.13*np.sin(a)], .035, 12); g.add(v, f, '#ffcf5c'); g.add(*tube([(0, 0, .98), (0, 0, .36)], .03, 8), '#ffcf5c'); g.build('ring', material('gold', .22, metal=1), True)
-    studio(); (ortho(640, 800, 3.25, 4, (0, 0, .10)) if NAME == 'charm3' else ortho(320, 320, 2.75, 0, (0, 0, -.18))); render(f'{DIR}/{NAME}.png', *((640, 800) if NAME == 'charm3' else (320, 320)), SPP, 'Standard')
+    studio(); (ortho(640, 800, 3.25, 4, (0, 0, -.25)) if NAME == 'charm3' else ortho(320, 320, 2.75, 0, (0, 0, -.18))); render(f'{DIR}/{NAME}.png', *((640, 800) if NAME == 'charm3' else (320, 320)), SPP, 'Standard')
 if NAME == 'knife': g = Mesh(); v, f = prism(ccw([(-.10, 0), (.10, 0), (.12, .9), (.02, 1.25), (-.09, .85)]), .06, .02, 2); g.add(v, f, '#eef2ff', T(0, 0, 0, rx=math.pi/2)); g.build('bl', material('steel', .18, metal=1)); g = Mesh(); v, f = lathe([(.02, -1.3), (.17, -1.24), (.19, -.95), (.15, -.5), (.18, -.12), (.13, .02), (.02, .04)], 28); g.add(v, f, '#ff8a1e'); g.build('hd', material('hand', .3, coat=.7), True); g = Mesh(); [g.add(*lathe([(.19, z), (.205, z+.03), (.19, z+.06)], 28), '#ffd45a') for z in (-.16, -1.06)]; g.build('gd', material('gold', .2, metal=1), True); studio(); ortho(256, 640, 2.7, 0, (0, 0, -.02)); render(f'{DIR}/{NAME}.png', 256, 640, SPP, 'Standard')
 if q[0] == 'sweet' and q[1] != 'gold':
     g = Mesh(); k = q[1]; m = material('sugar', .15, coat=1, sss=.2)

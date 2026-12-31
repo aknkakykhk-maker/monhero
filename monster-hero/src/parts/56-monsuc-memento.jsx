@@ -3,7 +3,8 @@
 // 保存: 新しいキー mh_monsuc_memento_v1 = { v:1, got:{ 品の id: もらった回数 }, by:{ 品の id: 最後に数えた育成の id } }(足すだけ。ほかのキーは触らない)
 //   ・読めない値・無い値は、空として扱う。知らない id(新しい版で足した品)も消さずに書き戻す
 //   ・同じ育成では1回しか数えない(開き直し・おまかせ育成の結果を何度見ても増えない)。mh_ で始まるので、引き継ぎ(data/mhsave-backup.js)で一緒に移る
-//   msxMemoKeep(育成の id, 品の id の並び) … もらった品を足す(読み終わる前に呼ばれても、読んでから足す。書けなくても遊びは止めない)
+//   ・書く直前に端末の中身を読み直して足す(2つの窓で育てても、前の品は消えない)。読めなかった時は書かない
+//   msxMemoKeep(育成の id, 品の id の並び) … もらった品を足す(書けなくても遊びは止めない)/ useMsxMemoKeep(育成) … 育成の中の品を残す(おまかせ育成のぶんも)
 //   MsxSeaMem … 育成のホームの飾り(この育成で効いている品) / MsxMemHome … モンサクの最初の画面の飾りと「記念の品」の窓
 const MSX_MEMO_KEY = 'mh_monsuc_memento_v1';
 const MSX_MEMO_MAX = 200;
@@ -20,20 +21,30 @@ const msxMemoAdd = (memo, runId, ids) => {
   const add = (Array.isArray(ids) ? ids : []).filter((k) => msxMemoId(k) && memo.by[k] !== runId); if (typeof runId !== 'string' || !runId || !add.length) return memo;
   const got = { ...memo.got }; const by = { ...memo.by }; [...new Set(add)].forEach((k) => { got[k] = Math.min(9999, (got[k] || 0) + 1); by[k] = runId; }); return { ...memo, got, by };
 };
-let msxMemoCache = null; let msxMemoLoading = null; const msxMemoSubs = new Set();
+let msxMemoCache = null; let msxMemoChain = Promise.resolve(); const msxMemoDone = new Set(); const msxMemoSubs = new Set();
 const msxMemoTell = () => msxMemoSubs.forEach((f) => { try { f((n) => n + 1); } catch (e) { /* 消えた画面 */ } });
-const msxMemoLoad = () => {
-  if (msxMemoLoading) return msxMemoLoading;
-  msxMemoLoading = Promise.resolve(typeof storeGet === 'function' ? storeGet(MSX_MEMO_KEY, null) : null).catch(() => null).then((raw) => { msxMemoCache = msxMemoNorm(raw); msxMemoTell(); return msxMemoCache; });
-  return msxMemoLoading;
+// 端末の中身を読む。{ ok, raw }。ok:false は「無い」のではなく「読めなかった」(壊れている・保存の場所が開かない)で、このときは書かない
+const MSX_MEMO_NONE = {};
+const msxMemoRead = async () => {
+  try {
+    const raw = await storeGet(MSX_MEMO_KEY, MSX_MEMO_NONE); if (raw === null) return { ok: true, raw: null };
+    if (raw !== MSX_MEMO_NONE) return typeof raw === 'object' && !Array.isArray(raw) ? { ok: true, raw } : { ok: false };
+    return { ok: typeof saveReadState === 'function' && (await saveReadState(MSX_MEMO_KEY)) === 'none', raw: null };
+  } catch (e) { return { ok: false }; }
 };
+// 読む・書くは、この画面の中では1つずつ。ほかの窓とは Web Locks で順番にする(使えない端末でも、書く直前に読み直すので前の品は残る)
+const msxMemoTurn = (fn) => { const work = () => (typeof navigator !== 'undefined' && navigator.locks && typeof navigator.locks.request === 'function' ? navigator.locks.request(MSX_MEMO_KEY, fn) : fn()); const p = msxMemoChain.then(work).catch(() => false); msxMemoChain = p; return p; };
+const msxMemoLoad = () => msxMemoTurn(async () => { const r = await msxMemoRead(); if (r.ok || !msxMemoCache) { msxMemoCache = msxMemoNorm(r.ok ? r.raw : null); msxMemoTell(); } return msxMemoCache; });
 const msxMemoKeep = (runId, ids) => {
-  if (!Array.isArray(ids) || !ids.length) return Promise.resolve(false);
-  return msxMemoLoad().then(() => {
-    const next = msxMemoAdd(msxMemoCache, runId, ids); if (next === msxMemoCache) return false;
-    msxMemoCache = next; msxMemoTell(); return Promise.resolve(typeof storeSet === 'function' ? storeSet(MSX_MEMO_KEY, next) : false).catch(() => false);
+  const want = (Array.isArray(ids) ? ids : []).filter((k) => !msxMemoDone.has(`${runId}|${k}`)); if (!want.length) return Promise.resolve(false); // もう書けた分は、読み直しもしない
+  return msxMemoTurn(async () => {
+    const r = await msxMemoRead(); if (!r.ok) return false; // 読めなかった: 空で書くと前の品が消えるので、書かずに次の機会を待つ
+    const now = msxMemoNorm(r.raw); const next = msxMemoAdd(now, runId, want); const ok = next === now || (typeof storeSet === 'function' && (await storeSet(MSX_MEMO_KEY, next)) !== false);
+    if (ok) want.forEach((k) => msxMemoDone.add(`${runId}|${k}`)); msxMemoCache = next; msxMemoTell(); return ok && next !== now;
   });
 };
+// 育成の中の品(s.ev.mem)を、どの画面からでも残す。おまかせ育成(育成のホームを通らずに終わる)・行事の途中で閉じた時・書けなかった時の拾い直し。MonheroSuccessScreen が呼ぶ
+const useMsxMemoKeep = (s) => { const id = s && typeof s.id === 'string' ? s.id : ''; const sig = s && s.ev && Array.isArray(s.ev.mem) ? s.ev.mem.join('|') : ''; const turn = s ? s.turn : 0; React.useEffect(() => { if (id && sig) msxMemoKeep(id, sig.split('|')); }, [id, sig, turn]); };
 const useMsxMemo = () => { const [, tick] = React.useState(0); React.useEffect(() => { msxMemoSubs.add(tick); msxMemoLoad(); return () => { msxMemoSubs.delete(tick); }; }, []); return msxMemoCache || msxMemoNorm(null); };
 const msxMemoTable = () => (msxSuc && msxSuc.SUC && msxSuc.SUC.events && msxSuc.SUC.events.MEMENTO) || {};
 
@@ -45,8 +56,7 @@ function MsxMemoSheet({ title, onClose, children }) {
 }
 // 育成のホーム: この育成で効いている品。押すと効き目
 function MsxSeaMem({ s }) {
-  const [open, setOpen] = React.useState(null); const M = msxMemoTable(); const list = s && s.ev && Array.isArray(s.ev.mem) ? s.ev.mem.filter((k) => M[k] && MSX_MEMO_LOOK[k]) : []; const id = s ? s.id : ''; const sig = list.join('|');
-  React.useEffect(() => { if (id && sig) msxMemoKeep(id, sig.split('|')); }, [id, sig]); // 行事の途中で閉じた時・おまかせ育成のぶんも、ここで残す
+  const [open, setOpen] = React.useState(null); const M = msxMemoTable(); const list = s && s.ev && Array.isArray(s.ev.mem) ? s.ev.mem.filter((k) => M[k] && MSX_MEMO_LOOK[k]) : [];
   if (!list.length) return null;
   return <><style>{MSX_MEM_CSS}</style>{list.map((k) => <button type="button" key={k} className="msx-mem" aria-label={M[k].name} onClick={() => setOpen(k)} data-msx-mem={k}><img src={MSX_MEMO_LOOK[k].art} alt="" draggable={false}/></button>)}
     {open ? <MsxMemoSheet title={M[open].name} onClose={() => setOpen(null)}><div className="msx-memo-one"><img src={MSX_MEMO_LOOK[open].art} alt=""/><b>{msxMemoFx(M[open])}</b><small>この育成が終わるまで効く</small></div></MsxMemoSheet> : null}</>;

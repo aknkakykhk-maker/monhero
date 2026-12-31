@@ -6,15 +6,26 @@
 // 行事の部品に書く物:
 //   title 行事の名前 / bgm 場面の音の名前(success-sounds.js)/ se(名前) 効果音のファイル / ses 先に読む効果音 / art 先に開く絵 / src(名前) 絵(題字 title・字 w-*・おもちゃ toy-*)
 //   layout(W,H) 置き場所 / cls 足すクラス / css / Stage 場所の絵 / Main 選ぶ物と、手で遊ぶ所 / amb 漂う物 / onOpen(P) 見せ場の粒 / openMs / shakeMs
-//   Main に渡す P: { L, phase, c, hits, hold, big, grade, opened, playing, calm, lite, fx(粒)・mon(モンスターの置き場所)の ref, stats(k), label(k), choose(k), judge(点), nod(点), ext, setExt, finish(できばえ), src, se }
+//   遊びの途中は1区切りごとに控え、閉じて開き直したら「もう一度始める」の後に続きから(useMsxSeaPlay)。行事の部品は keep(残す物) で書き、saved で読む。over(saved) … もう残りが無いか
+//   Main に渡す P: { L, phase, c, hits, hold, big, grade, opened, playing, calm, lite, fx(粒)・mon(モンスターの置き場所)の ref, stats(k), label(k), choose(k), judge(点), nod(点), ext, setExt, finish(できばえ), src, se, saved(開き直した時の控え)・keep(残す物)・paused(「もう一度始める」を待つ間 true の ref) }
 const MSX_SEASON_DEFS = {};
 const msxSeasonShowOf = (view) => { const k = msxShowKind(view); return k === 'xmas' ? MsxXmasShow : Object.prototype.hasOwnProperty.call(MSX_SEASON_DEFS, k) ? MsxSeasonShow : null; };
 const msxSeaPlayFile = (f) => { if (typeof SuccessSound !== 'undefined' && SuccessSound.seFile) SuccessSound.seFile(f, { now: true }); };
 // 記念の品の効き目の言い方(芯の表 MEMENTO。1つの品に1種類)
 const msxMemoFx = (M) => (!M ? '' : M.tech ? `修行で技を覚える確率 +${Math.round(M.tech * 100)}%` : `大成功の確率 +${Math.round((M.great || 0) * 100)}%`);
+// 遊びの途中の控え。置き場所は途中の育成の記録の中だけ(mh_monsuc_run_v1 の out.sea)。結果が決まると消える
+//   { v:1, id:行事, c:選んだ物, hits:[1回ごとの判定] } / 2年目の10月 { k:向き, g:[[隠れる場所, 見つけたか]], left:残りms } / 3年目の10月 { t:進んだms, n:点, x:[落ちる所], e:'0未・1受けた・2落ちた' }
+const msxSeaPlayOf = (run, view) => { const o = run && run.out; const q = o && !o.picked ? o.sea : null; if (!q || typeof q !== 'object' || q.v !== 1 || !view || q.id !== view.id || !['a', 'b', 'c'].includes(q.c)) return null; return { ...q, hits: Array.isArray(q.hits) ? q.hits.filter((x) => x === 0 || x === 1 || x === 2).slice(0, 3) : [] }; };
+const useMsxSeaPlay = (run, setRun, view, over) => {
+  const at = useRef(run); at.current = run; const [saved] = useState(() => msxSeaPlayOf(run, view)); const [wait, setWait] = useState(() => !!saved && !over(saved)); const paused = useRef(wait); paused.current = wait;
+  const keep = (x) => { const r = at.current; if (!r.out || r.out.picked) return; const next = { ...r, out: { ...r.out, sea: { v: 1, id: view.id, ...x } } }; at.current = next; setRun(next, true); }; // 書けなくても遊びは止めない(true = 「保存できませんでした」の窓を出さない)
+  return { at, saved, wait, paused, keep, go: () => setWait(false) };
+};
+// 開き直した時の合図。押すまで、灯り・残り時間・落ちてくる物は止まったまま
+function MsxSeaAgain({ onGo }) { return <div className="sea-again" onClick={(e) => e.stopPropagation()}><div className="v-ft"><button type="button" className="go" onClick={onGo} data-msx-season-again>もう一度始める ▶</button></div></div>; }
 // 結果を芯へ渡して保存する(MsxEvent の choose と同じ形)。手で遊ぶ所が終わった瞬間に呼ぶので、開けるところを見ずに閉じても結果は同じ
 const msxSeaCommit = ({ run, setRun, view, c, grade, playPre, title, label }) => {
-  const { SUC } = msxSuc; const s = run.s; const o = run.out || {};
+  const { SUC } = msxSuc; const s = run.s; const { sea: _sea, ...o } = run.out || {}; void _sea; // 遊びの途中の控えは、結果が決まったら要らない
   if (typeof msxSeenMark === 'function') msxSeenMark(view.id, c);
   const r = SUC.events.pick(s, c, { grade }); if (!r.out || !r.out.ok) return; const pp = playPre;
   const log = typeof msxFlowOn === 'function' && msxFlowOn() ? { log: [...(run.log || []), { turn: s.turn, t: msxFlowEvText(title, label, s, r.state) }].slice(-20) } : {};
@@ -45,9 +56,10 @@ const MSX_SEA_STATE = Object.freeze({ drop: 'pick', shake: 'open', open: 'grow',
 function MsxSeasonShow({ run, setRun, view, ctx, bondLv, playPre, onDone }) {
   const { SUC } = msxSuc; const D = MSX_SEASON_DEFS[msxShowKind(view)]; const s = run.s; const o = run.out || {}; const picked = o.picked || null; const sc = msxSuc.script;
   const opt = typeof msxTfxOpt === 'function' ? msxTfxOpt() : { lite: false, calm: false }; const calm = opt.calm; const lite = opt.lite;
-  const [phase, setPhase] = useState(picked ? 'keep' : 'in');
-  const [c, setC] = useState(picked ? picked.c || 'a' : null);
-  const [hits, setHits] = useState([]);
+  const rounds = D.rounds || 3; const play = useMsxSeaPlay(run, setRun, view, (q) => (D.over ? D.over(q) : q.hits.length >= rounds)); const saved = picked ? null : play.saved;
+  const [phase, setPhase] = useState(picked ? 'keep' : saved ? 'play' : 'in');
+  const [c, setC] = useState(picked ? picked.c || 'a' : saved ? saved.c : null);
+  const [hits, setHits] = useState(saved ? saved.hits : []);
   const [hold, setHold] = useState(null); // 直前の判定(0・1・2)
   const [row, setRow] = useState(picked ? 9 : 0);
   const root = useRef(null); const fx = useRef(null); const mon = useRef(null); const timers = useRef([]); const ended = useRef(false); const live = useRef({});
@@ -67,12 +79,13 @@ function MsxSeasonShow({ run, setRun, view, ctx, bondLv, playPre, onDone }) {
   const lineOf = (x) => { const e = evOf(x); return (e ? [...(e.lines || []), ...(e.after || [])].find((l) => l.who === s.aid) : null) || null; };
   const label = (k) => ((evOf(view.lines) || { choices: [] }).choices.find((x) => x.c === k) || {}).t || '';
   const grade = (picked && picked.grade) || 'good'; const big = grade === 'great'; const show = SUC.events.SHOW && SUC.events.SHOW[view.id]; const stats = (k) => (show && show.st[k]) || [];
-  const finish = (g) => { if (ended.current || picked) return; ended.current = true; msxSeaCommit({ run, setRun, view, c, grade: g, playPre, title: D.title, label: label(c) }); after(calm ? 300 : D.endMs || 900, () => { setHold(null); setPhase('shake'); }); };
-  const judge = (j) => { if (hold !== null || ended.current) return; const next = [...hits, j]; const n = next.filter((x) => x === 2).length; se(j === 2 ? `hit${n}` : j ? 'good' : 'off'); try { if (j === 2 && navigator.vibrate) navigator.vibrate(18); } catch (_) { /* ふるえない端末 */ } setHits(next); setHold(j); if (next.length >= (D.rounds || 3)) finish((D.gradeOf || msxXmGrade)(next)); else after(calm ? 380 : 760, () => setHold(null)); };
+  const finish = (g) => { if (ended.current || picked) return; ended.current = true; msxSeaCommit({ run: play.at.current, setRun, view, c, grade: g, playPre, title: D.title, label: label(c) }); after(calm ? 300 : D.endMs || 900, () => { setHold(null); setPhase('shake'); }); };
+  const judge = (j) => { if (hold !== null || ended.current) return; const next = [...hits, j]; const n = next.filter((x) => x === 2).length; se(j === 2 ? `hit${n}` : j ? 'good' : 'off'); try { if (j === 2 && navigator.vibrate) navigator.vibrate(18); } catch (_) { /* ふるえない端末 */ } setHits(next); setHold(j); if (next.length >= rounds) finish((D.gradeOf || msxXmGrade)(next)); else { play.keep({ c, hits: next }); after(calm ? 380 : 760, () => setHold(null)); } };
+  useEffect(() => { if (saved && !D.over && saved.hits.length >= rounds) { finish((D.gradeOf || msxXmGrade)(saved.hits)); setPhase('shake'); } }, []);
   const nod = (j, ms = 520) => { setHold(j); after(calm ? 200 : ms, () => setHold(null)); }; // 遊びの途中の、助手とモンスターの反応だけ(判定の字は出さない)
-  const choose = (k) => { if (phase !== 'pick') return; setC(k); setPhase('zoom'); };
+  const choose = (k) => { if (phase !== 'pick') return; setC(k); play.keep({ c: k, hits: [] }); setPhase('zoom'); };
   const opened = ['open', 'grow', 'keep'].includes(phase); const panel = phase === 'grow' || phase === 'keep'; const playing = ['zoom', 'play', 'shake'].includes(phase);
-  const P = { D, L, phase, c, hits, hold, big, grade, opened, panel, playing, calm, lite, fx, mon, run, stats, label, choose, judge, nod, ext, setExt, finish, src: D.src, se, after };
+  const P = { D, L, phase, c, hits, hold, big, grade, opened, panel, playing, calm, lite, fx, mon, run, stats, label, choose, judge, nod, ext, setExt, finish, src: D.src, se, after, saved, keep: (x) => play.keep({ c, ...x }), paused: play.paused, wait: play.wait };
   live.current = P;
 
   useEffect(() => {
@@ -111,6 +124,7 @@ function MsxSeasonShow({ run, setRun, view, ctx, bondLv, playPre, onDone }) {
         {phase === 'open' ? <><div className="xm-flash"/><img className="xm-stamp" style={{ left: px(L.stamp.x), top: px(L.stamp.y), height: px(L.stamp.h) }} src={D.src(big ? 'w-great' : grade === 'good' ? 'w-good' : 'w-close')} alt={big ? '大成功！' : grade === 'good' ? '成功！' : 'おしい！'} draggable={false}/></> : null}
         {say && phase !== 'drop' ? <div key={phase} className="v-talk xm-talk" style={{ left: L.talk.left, right: L.talk.right, top: L.talk.top }}><span className="who">{msxAidName(s.aid)}</span><div>「{say.t.replace(/ w$/, ' w')}」</div></div> : null}
         {panel ? <MsxSeaPanel L={L} s={s} picked={picked} stats={stats(c)} row={row} calm={calm} keep={phase === 'keep'} toy={(x) => D.src(`toy-${x}`)} mem={view.show.mem} onNext={() => { if (phase === 'keep') onDone(run); else setPhase('keep'); }}/> : null}
+        {phase === 'play' && play.wait ? <MsxSeaAgain onGo={() => { se('pick'); play.go(); }}/> : null}
         {['in', 'drop', 'open'].includes(phase) ? <span className="xm-skip" aria-hidden="true">▶▶</span> : null}
         <div className="xm-cur"/>
       </> : null}

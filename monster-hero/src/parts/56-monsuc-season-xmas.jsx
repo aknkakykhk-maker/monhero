@@ -131,9 +131,10 @@ function MsxXmNum({ from, to, on, calm }) {
 function MsxXmasShow({ run, setRun, view, ctx, bondLv, playPre, onDone }) {
   const { SUC } = msxSuc; const s = run.s; const o = run.out || {}; const picked = o.picked || null; const se = msxSuc.script;
   const opt = typeof msxTfxOpt === 'function' ? msxTfxOpt() : { lite: false, shake: true, calm: false }; const calm = opt.calm;
-  const [phase, setPhase] = useState(picked ? 'keep' : 'in');
-  const [c, setC] = useState(picked ? picked.c || 'a' : null);
-  const [hits, setHits] = useState([]);
+  const play = useMsxSeaPlay(run, setRun, view, (q) => q.hits.length >= 3); const saved = picked ? null : play.saved; // 遊びの途中の控え(56-monsuc-season-kit.jsx)
+  const [phase, setPhase] = useState(picked ? 'keep' : saved ? 'play' : 'in');
+  const [c, setC] = useState(picked ? picked.c || 'a' : saved ? saved.c : null);
+  const [hits, setHits] = useState(saved ? saved.hits : []);
   const [hold, setHold] = useState(null); // 止めた直後の判定(0・1・2)
   const [row, setRow] = useState(picked ? 9 : 0); // 能力がいくつ目まで伸びたか
   const root = useRef(null); const fx = useRef(null); const timers = useRef([]); const at = useRef(0); const pos = useRef(0); const glow = useRef(null); const lamps = useRef([]); const busy = useRef(false);
@@ -165,23 +166,24 @@ function MsxXmasShow({ run, setRun, view, ctx, bondLv, playPre, onDone }) {
 
   // 走る灯り(1コマごとに直接動かす)
   useEffect(() => {
-    if (phase !== 'play' || hold !== null || !L) return undefined;
+    if (phase !== 'play' || hold !== null || play.wait || !L) return undefined;
     const i = hits.length; let raf = 0; at.current = performance.now(); let was = -1;
     const f = (n) => { raf = requestAnimationFrame(f); const p = msxXmPos(n - at.current, i); pos.current = p; const a = msxXmArc(L, p); if (glow.current) glow.current.style.transform = `translate3d(${a.x}px,${a.y}px,0)`; const k = Math.round(p); if (k !== was) { was = k; lamps.current.forEach((el, j) => { if (el) el.style.opacity = j === k ? 1 : 0; }); } };
     raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf);
-  }, [phase, hold, hits.length, size && size.W, size && size.H]);
+  }, [phase, hold, hits.length, play.wait, size && size.W, size && size.H]);
   const stop = (e) => {
-    if (e && e.preventDefault && e.cancelable) e.preventDefault(); if (phase !== 'play' || hold !== null || !L) return;
+    if (e && e.preventDefault && e.cancelable) e.preventDefault(); if (phase !== 'play' || hold !== null || play.wait || !L) return;
     const p = msxXmPos(performance.now() - at.current, hits.length); const j = msxXmJudge(p); const a = msxXmArc(L, p); const g = msxXmArc(L, MSX_XM_PLAY.goal); const next = [...hits, j]; const n = next.filter((x) => x === 2).length;
     if (glow.current) glow.current.style.transform = `translate3d(${a.x}px,${a.y}px,0)`;
     msxXmSe(j === 2 ? `hit${n}` : j ? 'good' : 'off'); if (fx.current) { if (j === 2) { fx.current.spark(g.x, g.y, 34, '#ffd84a', 380); fx.current.rise(L.big.x, L.big.y - 10, L.big.s * 0.5, 16, '#ffd84a'); } else if (j) fx.current.spark(a.x, a.y, 16, '#9fd0ff', 240); }
     try { if (j === 2 && navigator.vibrate) navigator.vibrate(18); } catch (_) { /* ふるえない端末 */ }
     setHits(next); setHold(j);
-    if (next.length >= 3) commit(msxXmGrade(next));
+    if (next.length >= 3) commit(msxXmGrade(next)); else play.keep({ c, hits: next });
     after(calm ? 420 : next.length >= 3 ? 900 : 760, () => { setHold(null); if (next.length >= 3) setPhase('shake'); });
   };
-  const commit = (g) => msxSeaCommit({ run, setRun, view, c, grade: g, playPre, title: '雪の夜のプレゼント', label: ((view.choices || []).length && ((evOf(view.lines) || { choices: [] }).choices.find((x) => x.c === c) || {}).t) || '' });
-  const choose = (k) => { if (phase !== 'pick') return; setC(k); setPhase('zoom'); };
+  const commit = (g) => msxSeaCommit({ run: play.at.current, setRun, view, c, grade: g, playPre, title: '雪の夜のプレゼント', label: ((view.choices || []).length && ((evOf(view.lines) || { choices: [] }).choices.find((x) => x.c === c) || {}).t) || '' });
+  useEffect(() => { if (saved && saved.hits.length >= 3) { commit(msxXmGrade(saved.hits)); setPhase('shake'); } }, []);
+  const choose = (k) => { if (phase !== 'pick') return; setC(k); play.keep({ c: k, hits: [] }); setPhase('zoom'); };
   // 場面を押したら先へ(選ぶ・止める所では何もしない)
   const skip = () => { const n = { in: 'drop', drop: 'pick', shake: 'open', open: 'grow', grow: 'keep' }[phase]; if (n) setPhase(n); };
   const opened = ['open', 'grow', 'keep'].includes(phase); const panel = phase === 'grow' || phase === 'keep'; const playing = phase === 'zoom' || phase === 'play' || phase === 'shake';
@@ -226,6 +228,7 @@ function MsxXmasShow({ run, setRun, view, ctx, bondLv, playPre, onDone }) {
           <button type="button" className="xm-hit" aria-label="止める" onPointerDown={stop} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') stop(e); }} onClick={(e) => e.stopPropagation()} data-msx-season-stop/>
           <div className="v-ft xm-ft" style={L.land ? { left: px(L.big.x - 120), width: 240 } : null} aria-hidden="true"><button type="button" className="go" tabIndex={-1}>止める!</button></div></> : null}
         {panel ? <MsxSeaPanel L={L} s={s} picked={picked} stats={stats(c)} row={row} calm={calm} keep={phase === 'keep'} toy={(x) => msxXmSrc(`toy-${x}`)} mem={view.show && view.show.mem} onNext={() => { if (phase === 'keep') onDone(run); else setPhase('keep'); }}/> : null}
+        {phase === 'play' && play.wait ? <MsxSeaAgain onGo={() => { msxXmSe('pick'); play.go(); }}/> : null}
         {['in', 'drop', 'open'].includes(phase) ? <span className="xm-skip" aria-hidden="true">▶▶</span> : null}
         <div className="xm-cur"/>
       </> : null}
@@ -309,6 +312,7 @@ const MSX_XM_CSS = `
 .msx-xm .xm-hit{position:absolute;inset:0;z-index:8;background:none;border:0;box-shadow:none;cursor:pointer;touch-action:none}
 .msx .msx-xm .xm-ft{position:absolute!important;left:22px;right:22px;top:auto!important;bottom:12px;z-index:5;margin:0;padding:0;pointer-events:none;background:none!important;border:0!important;box-shadow:none!important}.msx-xm.low .xm-ft{bottom:8px}
 .msx-xm .xm-hit:active+.xm-ft{transform:translateY(4px)}
+.msx-xm .sea-again{position:absolute;inset:0;z-index:12;display:flex;align-items:center;justify-content:center;background:#0a0a2899}.msx .msx-xm .sea-again .v-ft{position:static!important;width:min(280px,76%);margin:0;padding:0;background:none!important;border:0!important;box-shadow:none!important}
 .msx-xm .xm-panel{position:absolute;z-index:6;display:flex;flex-direction:column;gap:6px;animation:xmUp .42s cubic-bezier(.2,1.15,.4,1);cursor:default}@keyframes xmUp{from{transform:translateY(60%);opacity:0}}
 .msx-xm .xm-row{position:relative;display:grid;grid-template-columns:58px 1fr auto 74px;align-items:center;gap:8px;height:62px;padding:0 12px 6px 6px;border-radius:14px;border:2px solid #7a4a22;background:linear-gradient(#4a2a14f2 0 50%,#38200ff2 50%);box-shadow:0 3px 0 #1c0e05;transition:border-color .2s}
 .msx-xm .xm-row>img{width:58px;height:58px;margin-top:-8px;object-fit:contain;filter:drop-shadow(0 3px 3px #0007)}.msx-xm .xm-row .nm{font-size:16px;font-weight:900}.msx-xm .xm-row .nv{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}

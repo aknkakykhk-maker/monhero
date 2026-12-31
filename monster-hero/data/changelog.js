@@ -39,6 +39,15 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2026-12-31 21:32', type:'update', group:'success', status:'new', releaseFlag:'monsucSeason', helpId:'success-dex',
+    title:'12月と10月の行事を、指で遊べるようにしました',
+    image:'images/success/season/news-season.webp?v=312ec19050fd',
+    items:[
+      'モンヒロサクセスで1年目の12月と、1〜3年目の10月に「遊ぶ」を選ぶと、専用の場面で指を使って遊べます。4つとも遊び方が違います。',
+      'うまくいくほど、選んだ能力が大きく伸びます。トレーニングより伸びることもあります。',
+      '行事でもらえる記念の品は、育成が終わったあとも、モンヒロサクセスの最初の画面に飾られます。',
+      '次に始める育成からです。途中の育成は、今までの行事のまま続きます。',
+    ] },
   { date:'2026-12-31 18:48', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'ビートクエストに「道具」と「お守り」が登場しました',
     items:['「隊の道具」に、お守りを1つと道具を3つまで入れて、冒険に持っていけるようになりました。物語の地図の「隊の道具」と、研究所の「道具」から選べます。',

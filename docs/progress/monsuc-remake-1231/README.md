@@ -50,7 +50,7 @@
 | 絵 | 全部自作の立体(`tools/success/season-props/`)。背景は今ある冬の夜の庭、助手とモンスターは元の絵のまま。題字の字体は Mochiy Pop One(SIL OFL 1.1) |
 | 音 | 効果音14個と曲1つを自作で合成(`tools/success/season-props/sound.py`)。外の音は使っていない |
 
-重さ: 手元の Chromium で処理を4倍遅くしても、どの場面もコマの間隔は中央17ms・95%が17ms(`monsuc-season-shoot.js --perf --throttle 4`)。実機では測っていない。
+重さ: 遊びの途中を残した瞬間のコマも、4倍遅くして最大50ms(`--perf` が出す)。手元の Chromium で処理を4倍遅くしても、どの場面もコマの間隔は中央17ms・95%が17ms(`monsuc-season-shoot.js --perf --throttle 4`)。実機では測っていない。
 
 確かめる道具: `tools/success/monsuc-season-show-check.js`(決まり)・`monsuc-memento-check.js`(記念の品の保存と引き継ぎ)・`tools/success/monsuc-season-shoot.js`(通しと撮影)。
 
@@ -70,6 +70,23 @@
 - 共通の台は `56-monsuc-season-kit.jsx`(進み・台詞・保存・結果の板)。行事ごとの部品は `MSX_SEASON_DEFS` に場所・小物・手で遊ぶ所・見せ場だけを書く。クリスマスも、保存と結果の板は同じ口を使う
 - 絵を描き直す: `tools/success/season-props/hw1_place.py`・`hw2_place.py`・`hw3_place.py`・`hw_props.py`(描く)→ `hw_pack.py`・`hw_props_pack.py`(整える)。用意は `bash tools/programs/install.sh blender`。音は `sound_hw.py`
 - 確かめる: `node tools/success/monsuc-season-shoot.js --event poct1`(poct2・poct3)
+
+### 途中で閉じた時(12月・10月とも・2026-12-31 窓口の決め)
+
+- 遊びの途中は、途中の育成の記録の中(`out.sea`)に残る。12月1年目 = 灯りを1回止めるごと / 10月1年目 = 1つくりぬくごと / 2年目 = 1人見つけるごとと3秒ごと / 3年目 = 3秒ごと。選んだ物も残る
+- 開き直すと、同じ所で「もう一度始める」を待つ。押すまで、灯り・残り時間・落ちてくる物は止まったまま。残りが無ければそのまま結果へ
+- ほかの画面を見ている間は、残り時間が減らない。書けなかった時も遊びは止まらない
+- 確かめる: `node tools/success/monsuc-season-resume-check.js`
+
+### 順位の点への影響(試算・`monsuc-season-score-sim.js --runs 24`・72回の育成)
+
+点の式とランキングへ送る中身は変えていない。能力が伸びる分だけ総合力が上がる。4つの行事の月に全部「遊ぶ」を選んだ場合。
+
+| 進め方 | 平均 | 最大 |
+| --- | --- | --- |
+| 前(今までの行事) | 14,557 | 19,753 |
+| 全部「成功」 | 15,298(+741・5.1%) | 20,821(+1,068・5.4%) |
+| 全部「大成功」 | 16,157(+1,600・11.0%) | 21,578(+1,825・9.2%) |
 
 記念の品の効き目は、行事の月ごとに1種類(12月 = 大成功の確率・10月 = 修行で技を覚える確率)。ストレスを減らす効き目は、1回の増えが4しかなく丸めで消えるので使わない。
 

@@ -494,6 +494,7 @@ function MonheroSuccessScreen({ onClose, onFarm = null, callNameOf, bondLvOf, de
   //   ★先に並べた保存が終わってから読む(r1115-171 c)
   const toHome = () => { setSaveNg(null); (typeof msxSaveWait === 'function' ? msxSaveWait() : Promise.resolve()).then(() => msxReadAll(msxSuc.SUC)).then((d) => { setData(d); setRunLoaded(d.run); }).catch(() => {}); setView('home'); };
 
+  if (typeof useMsxMemoKeep === 'function') useMsxMemoKeep(run && run.s); // 季節の行事の記念の品を、育成の後も残す(56-monsuc-memento.jsx)
   const startingRef = useRef(false); // 保存を待つ間の二度押しで、アイテムを2回減らさない(r1115-200)
   const [omaBusy, setOmaBusy] = useState(false); // おまかせ育成で最後まで育てている間(56-monsuc-omakase.jsx)
   const startRun = async (cfg) => {

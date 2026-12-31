@@ -65,14 +65,14 @@ const msxHwAmb = (cx, W, H, t, dt, lite) => {
 function MsxHw1Stage({ P }) { const lit = P.opened && P.grade !== 'miss'; return <img className="sea-bg" src={msxHwSrc(`hw1-${P.L.land ? 'yoko' : 'tate'}-${lit ? 1 : 0}`)} alt="" draggable={false} data-msx-hw-lit={lit ? 1 : 0}/>; }
 // 線を指でなぞる所。指の動きは、描き直さずに線の形(d)と道具の場所だけを書きかえる
 function MsxHw1Cut({ P, R }) {
-  const { c, hits, hold, judge, calm, fx, L } = P; const i = Math.min(2, hold !== null ? hits.length - 1 : hits.length); const on = P.phase === 'play' && hold === null;
+  const { c, hits, hold, judge, calm, fx, L } = P; const i = Math.min(2, hold !== null ? hits.length - 1 : hits.length); const on = P.phase === 'play' && hold === null && !P.wait;
   const pts = React.useMemo(() => msxHw1Pts(c, i, R), [c, i, R.x, R.y, R.w]); const N = pts.length; const cut = useRef(null); const tool = useRef(null); const st = useRef(null); const spark = useRef(0);
   const d = `${pts.map(([x, y], k) => `${k ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('')}Z`; const reach = Math.max(26, Math.min(40, R.w * MSX_HW1_PLAY.reach));
   const put = (x, y, a) => { if (tool.current) tool.current.style.transform = `translate3d(${x}px,${y}px,0) rotate(${a}deg)`; };
   const end = (kb) => { const q = st.current; if (!q || q.done) return; q.done = true; const cover = q.cov.reduce((a, b) => a + b, 0) / N; const j = kb ? 1 : msxHw1Judge(q.en ? q.err / q.en / R.w : 1, cover); if (cut.current) cut.current.setAttribute('d', d); const m = msxHw1Clip[c][i]; if (fx.current) { const x = R.x + m.x * R.w; const y = R.y + m.y * R.h; fx.current.spark(x, y, j === 2 ? 34 : 16, j === 2 ? '#ffd84a' : '#ffb27a', j === 2 ? 380 : 240); } judge(j); };
   useEffect(() => { // 手本: さわるまで、道具が線の上を1周して見せる。時間が来たら、そこまでの出来で決める
-    if (!on) return undefined; st.current = { cov: new Uint8Array(N), err: 0, en: 0, last: -1, down: false, x: 0, y: 0, done: false }; if (cut.current) cut.current.setAttribute('d', ''); let raf = 0; const t0 = performance.now();
-    const f = (n) => { raf = requestAnimationFrame(f); const q = st.current; if (q.done) return; if (n - t0 > MSX_HW1_PLAY.limit) { end(); return; } if (!q.down && !calm) { const k = ((Math.max(0, n - t0) / 2400) % 1) * N; const [x, y] = pts[Math.floor(k) % N]; put(x, y, 24); } };
+    if (!on) return undefined; st.current = { cov: new Uint8Array(N), err: 0, en: 0, last: -1, down: false, x: 0, y: 0, done: false }; if (cut.current) cut.current.setAttribute('d', ''); let raf = 0; let last = performance.now(); let t = 0;
+    const f = (n) => { raf = requestAnimationFrame(f); t += Math.min(250, Math.max(0, n - last)); last = n; const q = st.current; if (q.done) return; if (t > MSX_HW1_PLAY.limit) { end(); return; } if (!q.down && !calm) { const k = ((t / 2400) % 1) * N; const [x, y] = pts[Math.floor(k) % N]; put(x, y, 24); } };
     if (calm) put(pts[0][0], pts[0][1], 24); raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf);
   }, [on, i, R.x, R.y, R.w]);
   const near = (x, y) => { let b = 0; let bd = 1e9; for (let k = 0; k < N; k++) { const q = (pts[k][0] - x) ** 2 + (pts[k][1] - y) ** 2; if (q < bd) { bd = q; b = k; } } return [b, Math.sqrt(bd)]; };

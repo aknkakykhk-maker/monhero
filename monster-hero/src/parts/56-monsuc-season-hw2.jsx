@@ -30,11 +30,14 @@ const MSX_HW2_SIZE = Object.freeze({ tate: [936, 1872], yoko: [1500, 760] });
 const MSX_HW2_PLAY = Object.freeze({ n: 5, limit: 15000, stay: 260, great: 5, good: 3 });
 const msxHw2Grade = (n) => (n >= MSX_HW2_PLAY.great ? 'great' : n >= MSX_HW2_PLAY.good ? 'good' : 'miss');
 const msxHw2Layout = (W, H) => { const L = msxSeaLayout(W, H, 0.53); return L.land ? { ...L, big: { x: W * 0.71, y: H * 0.98, s: H * 0.5 }, sink: H * 0.47 } : { ...L, big: { x: W / 2, y: H * 0.93, s: Math.min(W * 0.5, H * 0.28) }, sink: H * 0.43 }; };
-// おばけの置き場所を決める: 画面に入る所から5つ、かたよらないように選ぶ
-const msxHw2Place = (L) => {
+// 開き直した時の控えを読む(壊れていれば、はじめから)。{ k, g:[[場所, 見つけたか]], left }
+const msxHw2Saved = (q) => (q && Array.isArray(q.g) && q.g.length === MSX_HW2_PLAY.n && q.g.every((v) => Array.isArray(v) && Number.isInteger(v[0])) && Number.isFinite(q.left) ? { k: q.k, g: q.g.map((v) => [v[0], v[1] === 1]), left: Math.max(0, Math.min(MSX_HW2_PLAY.limit, q.left)) } : null);
+// おばけの置き場所を決める: 画面に入る所から5つ、かたよらないように選ぶ。開き直した時は同じ所(画面の向きが変わっていたら選び直し、見つけた数だけを引き継ぐ)
+const msxHw2Place = (L, was) => {
   const k = L.land ? 'yoko' : 'tate'; const M = msxSeaBgMap(L, ...MSX_HW2_SIZE[k]); const all = MSX_HW2_SPOT[k].map(([x, y, h], i) => { const [X, Y] = M.at(x, y); const s = Math.max(L.land ? 44 : 50, h * M.h * 1.25); return { i, x: X, y: Y, s }; }).filter((p) => p.x > 24 && p.x < L.W - 24 && p.y - p.s * 0.5 > (L.land ? 46 : 100) && p.y < L.H * (L.land ? 0.72 : 0.68));
-  for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
-  return all.slice(0, MSX_HW2_PLAY.n).map((p, i) => ({ ...p, k: 'abc'[i % 3], on: false }));
+  if (was && was.k === k) { const same = was.g.map(([i, on], j) => { const p = all.find((v) => v.i === i); return p && { ...p, k: 'abc'[j % 3], on }; }); if (same.every(Boolean)) return same; }
+  const got = was ? was.g.filter((v) => v[1]).length : 0; for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+  return all.slice(0, MSX_HW2_PLAY.n).map((p, i) => ({ ...p, k: 'abc'[i % 3], on: i < got }));
 };
 function MsxHw2Stage({ P }) {
   const { L, ext, phase, opened, grade } = P; const lit = opened && grade !== 'miss'; const px = (v) => `${Math.round(v * 10) / 10}px`;
@@ -44,13 +47,14 @@ function MsxHw2Stage({ P }) {
 // 暗い広場。指の所だけ明るい(粗い canvas を1枚引きのばすだけなので軽い)
 function MsxHw2Seek({ P }) {
   const { L, c, calm, fx, setExt } = P; const cv = useRef(null); const tool = useRef(null); const bar = useRef(null); const R = L.land ? Math.min(92, L.H * 0.22) : Math.min(96, L.W * 0.235);
-  const st = useRef(null); if (!st.current) st.current = { g: msxHw2Place(L), x: L.W / 2, y: L.H * 0.36, tx: L.W / 2, ty: L.H * 0.36, touch: false, n: 0, done: false, stay: {} };
-  const find = (g) => { const q = st.current; if (g.on || q.done) return; g.on = true; q.n += 1; setExt({ g: q.g.map((v) => ({ ...v })) }); P.se(`hit${Math.min(3, q.n)}`); if (fx.current) fx.current.spark(g.x, g.y - g.s * 0.5, 22, '#ffd84a', 300); try { if (navigator.vibrate) navigator.vibrate(18); } catch (_) { /* ふるえない端末 */ } P.nod(q.n >= q.g.length ? 2 : 1); if (q.n >= q.g.length) stop(); };
+  const st = useRef(null); if (!st.current) { const was = msxHw2Saved(P.saved); const g = msxHw2Place(L, was); const t = was ? MSX_HW2_PLAY.limit - was.left : 0; st.current = { g, t, sec: Math.floor(t / 3000), x: L.W / 2, y: L.H * 0.36, tx: L.W / 2, ty: L.H * 0.36, touch: false, n: g.filter((v) => v.on).length, done: false, stay: {} }; }
+  const keep = () => { const q = st.current; P.keep({ k: L.land ? 'yoko' : 'tate', g: q.g.map((v) => [v.i, v.on ? 1 : 0]), left: Math.round(Math.max(0, MSX_HW2_PLAY.limit - q.t)) }); }; // 1人見つけるごとと、3秒ごと
+  const find = (g) => { const q = st.current; if (g.on || q.done) return; g.on = true; q.n += 1; setExt({ g: q.g.map((v) => ({ ...v })) }); P.se(`hit${Math.min(3, q.n)}`); if (fx.current) fx.current.spark(g.x, g.y - g.s * 0.5, 22, '#ffd84a', 300); try { if (navigator.vibrate) navigator.vibrate(18); } catch (_) { /* ふるえない端末 */ } P.nod(q.n >= q.g.length ? 2 : 1); if (q.n >= q.g.length) stop(); else keep(); };
   const stop = () => { const q = st.current; if (q.done) return; q.done = true; P.finish(msxHw2Grade(q.n)); };
   useEffect(() => {
-    const q = st.current; setExt({ g: q.g.map((v) => ({ ...v })) }); const el = cv.current; const cx = el.getContext('2d'); const k = 0.4; el.width = Math.round(L.W * k); el.height = Math.round(L.H * k); let raf = 0; const t0 = performance.now(); let last = t0;
+    const q = st.current; setExt({ g: q.g.map((v) => ({ ...v })) }); const el = cv.current; const cx = el.getContext('2d'); const k = 0.4; el.width = Math.round(L.W * k); el.height = Math.round(L.H * k); let raf = 0; let last = performance.now();
     const f = (now) => {
-      raf = requestAnimationFrame(f); const dt = Math.min(50, now - last); last = now; const t = Math.max(0, now - t0); if (!q.done && t > MSX_HW2_PLAY.limit) stop(); if (bar.current && !q.done) bar.current.style.transform = `scaleX(${Math.max(0, 1 - t / MSX_HW2_PLAY.limit)})`;
+      raf = requestAnimationFrame(f); const gone = P.paused.current ? 0 : Math.max(0, now - last); const dt = Math.min(50, gone); last = now; if (!q.done) q.t += Math.min(250, gone); const t = q.t; if (!q.done && (t >= MSX_HW2_PLAY.limit || q.n >= q.g.length)) stop(); if (!q.done && t >= (q.sec + 1) * 3000) { q.sec = Math.floor(t / 3000); keep(); } if (bar.current && !q.done) bar.current.style.transform = `scaleX(${Math.max(0, 1 - t / MSX_HW2_PLAY.limit)})`;
       if (!q.touch && !calm) { q.tx = L.W * (0.5 + 0.2 * Math.sin(t / 900)); q.ty = L.H * (0.36 + 0.05 * Math.sin(t / 450)); } // さわるまで、灯りがゆっくりゆれて見せる
       const e = 1 - Math.pow(0.72, dt / 16.7); q.x += (q.tx - q.x) * e; q.y += (q.ty - q.y) * e; if (tool.current) tool.current.style.transform = `translate3d(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px,0) rotate(${Math.max(-16, Math.min(16, (q.x - q.tx) * 0.35)).toFixed(1)}deg)`;
       if (!q.done) q.g.forEach((g) => { if (g.on || !q.touch) return; const d = Math.hypot(g.x - q.x, g.y - g.s * 0.35 - q.y); if (d < R * 0.72) { q.stay[g.i] = (q.stay[g.i] || 0) + dt; if (q.stay[g.i] > MSX_HW2_PLAY.stay) find(g); } else q.stay[g.i] = 0; });
@@ -82,7 +86,7 @@ function MsxHw2Main({ P }) {
   </>;
 }
 MSX_SEASON_DEFS.hw2 = {
-  title: 'おばけとかくれんぼ', bgm: 'playHalloween', season: 'autumn', cls: 'hw hw2', src: msxHw2Src, se: (n) => `audio/se-hw-${n}.mp3`, ses: MSX_HW_SE, layout: msxHw2Layout, amb: msxHwAmb, shakeMs: 1500, noWord: true, dropAt: 260,
+  title: 'おばけとかくれんぼ', bgm: 'playHalloween', season: 'autumn', cls: 'hw hw2', src: msxHw2Src, se: (n) => `audio/se-hw-${n}.mp3`, ses: MSX_HW_SE, layout: msxHw2Layout, amb: msxHwAmb, shakeMs: 1500, noWord: true, dropAt: 260, over: (q) => { const w = msxHw2Saved(q); return !!w && (w.left <= 0 || w.g.every((v) => v[1])); },
   art: (land) => { msxHwPics(); return [...Object.entries(MSX_HW2_ART).filter(([k]) => !k.startsWith(land ? 'hw2-tate' : 'hw2-yoko')).map(([, u]) => u), ...Object.entries(MSX_HW_ART).filter(([k]) => /^(cookie|w-)|^charm2$/.test(k)).map(([, u]) => u)]; },
   onDrop: (f, b) => f.spark(b.x, b.y - b.s * 0.45, 10, '#ffd84a', 160),
   onOpen: ({ L, fx, grade, big, after }) => { const f = fx.current; const y = L.H * (L.land ? 0.6 : 0.72); f.toss(L.big.x, y, big ? 30 : grade === 'good' ? 16 : 6, msxHwPics(), big ? 900 : 720, L.land ? 34 : 42); f.spark(L.big.x, y, big ? 46 : 22, '#ffd84a', big ? 520 : 340); if (big) after(420, () => fx.current && fx.current.toss(L.big.x, y, 18, msxHwPics(), 980, 40)); },
