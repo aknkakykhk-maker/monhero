@@ -513,6 +513,10 @@
       "role": "ビートクエストの28体の技で、体の形(前かがみ・ひねり・沈み・足・腕・袖・耳)と武器を動かす型 BEAT_QUEST_FORM_KIDS・振り方 BEAT_QUEST_FORM_ACTS。舞台が体の絵を描く所から呼ばれる。体験版の3体と敵は通らない。数えるのは node tools/mode/beat-quest-arm-all-form.js"
     },
     {
+      "file": "39-beat-quest-fx-burst.jsx",
+      "role": "ビートクエストの28体の武器の技に重ねる、落雷・火柱・十字の斬撃・大波・岩・音符の爆発(絵は images/fx/burst・切り出しは tools/mode/beat-quest-fx-burst-cut.py)と、武器の種類の音 BEAT_QUEST_ARM_SE。どの技に出すかは当たりの音の表 39-beat-quest-hit-se.jsx の種類で決まる"
+    },
+    {
       "file": "39-beat-quest-power-sheets.jsx",
       "role": "ビートクエストの強い炎・当たり・雷の絵の場所の表。手で直さない(作り直し: node tools/mode/beat-quest-power-bake.js)"
     },

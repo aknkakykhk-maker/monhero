@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ビートクエストの28体の技で、体の形がどれだけ動くかと、薄い絵の重なり(腕や手が二重に見える)を数える。絵は撮らず、描く命令の座標と濃さだけを読む。先に node tools/build.js
-//   node tools/mode/beat-quest-arm-all-form.js --out <結果.json> [--size 844x390] [--sp Eiki,Golem] [--only 桜牙] [--jobs 4] [--weapon] [--list] [--parts]
+//   node tools/mode/beat-quest-arm-all-form.js --out <結果.json> [--size 844x390] [--sp Eiki,Golem] [--only 桜牙] [--jobs 4] [--weapon] [--table 表.md --was 前.json,…] [--list] [--parts]
 //     形 … 体の絵に置いた40の点と腕の先が、ずれ・傾き・全体の伸び縮みを除いて、どれだけ動いたか(背の高さに対する%)。4つの場面 構え・ため・振り抜き・残心 ごとに、いちばん大きい所
 //     重なり … 体・腕・手の絵が、薄いまま(濃さ 5〜90%)濃い体と一緒に出ているコマの数(33ミリ秒ごと)。体ごと消える・現れる間は数えない
 //     --parts … 振り付けが、体を消した上で、立ち絵を部品に切って描いている技(39-beat-quest-form.jsx の BEAT_QUEST_FORM_PARTS に書く)
@@ -49,5 +49,7 @@ const RUN = async ([MK, arg]) => {
   if (has('--parts')) { const T = {}; for (const r of ok) if (r.whole[1] > 2) (T[r.fam] = T[r.fam] || new Set()).add(r.動き); console.log(Object.entries(T).map(([k, v]) => `  ${k}: '${[...v].join('|')}',`).join('\n')); }
   const many = ok.filter((r) => r.quads >= 1580); if (many.length) console.log(`1コマに置ける四角を使い切る技 ${many.length}: ${many.map((r) => `${r.sp} ${r.動き}`).join(' / ')}`);
   const ng = done.filter((r) => r.NG); console.log(`合計 ${ok.length}技: 体の形が変わらない(${LIMIT}%より小さい) ${stiff.length}・薄い重なり(3コマ以上) ${over.length}・描けない ${ng.length} ${ng.slice(0, 3).map((r) => `${r.sp} ${r.動き} ${r.NG}`).join(' / ')}`, errs.length ? [...new Set(errs)].slice(0, 4) : 'エラー0');
+  // --table … 1技1行の表(md)。--was … 直す前の結果(--out の json。いくつでもカンマで)を並べる
+  if (opt('--table', '')) { const O = new Map(opt('--was', '').split(',').filter(Boolean).flatMap((f) => JSON.parse(fs.readFileSync(f, 'utf8'))).map((r) => [`${r.sp}/${r.動き}`, r])), v = (r) => (!r || r.NG ? '-' : r.body <= r.n * 0.3 ? '別の絵' : `${Math.round(top(r))}`); fs.writeFileSync(path.resolve(opt('--table')), ['|種族|武器|技|動き|形 前|形 今|重なり 前|重なり 今|', '|---|---|---|---|---:|---:|---:|---:|', ...ok.map((r) => { const w = O.get(`${r.sp}/${r.動き}`); return `|${r.sp}|${r.武器}|${r.技}|${r.動き}|${v(w)}|${v(r)}|${w ? w.over : '-'}|${r.over}|`; })].join('\n') + '\n'); }
   if (opt('--out', '')) fs.writeFileSync(path.resolve(opt('--out')), JSON.stringify(done, null, 1)); await br.close(); srv.close();
 })();

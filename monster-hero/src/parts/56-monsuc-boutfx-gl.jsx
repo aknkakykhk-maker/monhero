@@ -7,7 +7,7 @@ const MSX_FX_VS = 'attribute vec2 p,u;attribute vec4 k,c;varying vec2 vu;varying
 const MSX_FX_FS = 'precision mediump float;varying vec2 vu;varying vec4 vk,vc;uniform sampler2D t;void main(){vec4 x=texture2D(t,vu);gl_FragColor=x*vk+x.a*vc;}';
 const MSX_FX_FS0 = 'precision mediump float;varying vec2 vu;uniform sampler2D t;uniform lowp vec4 d;void main(){gl_FragColor=texture2D(t,vu)*d.a+vec4(d.rgb,0.);}'; // 会場(透けない)。d = 場を暗くする分(暗い幕を上から重ねずに済む)
 const MSX_FX_ATLAS = 2048;
-const MSX_FX_QUADS = 1600;     // 1コマに置ける四角の数。超えた分は描かない
+const MSX_FX_QUADS = 2400;     // 1コマに置ける四角の数。超えた分は描かない(送るのは使った分だけ。体を細かい升で動かすビートクエストの28体の技で、1700まで使う)
 const MSX_FX_TINTS = new Map(); // '#rrggbb'(掛ける)・'!#rrggbb'(塗りつぶす)→ 4バイトの値
 const msxFxTint = (v) => {
   if (!v) return 0;
