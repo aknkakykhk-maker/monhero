@@ -2492,7 +2492,7 @@ const beatQuestPortPose = foe => {
   if (p.no === 20) return p.rest ? ['rest', 'ひと休み'] : i === 2 ? ['spout', '潮吹き'] : ['air', '息 ' + (p.breath || 0)];
   return null;
 };
-const BeatQuestPortSignal = ({ pose, air }) => {
+const BeatQuestPortSignal = ({ pose, air, back = false }) => {
   const [kind, label] = pose;
   // 小さい端末の周回では弱体の札が2枚並ぶ。実際の札と予測の間の空きに合図を寄せる。
   const alert = React.useRef(null);
@@ -2519,7 +2519,7 @@ const BeatQuestPortSignal = ({ pose, air }) => {
     return () => watcher.disconnect();
   });
   return <>
-    <svg className="bqpt-signal" viewBox="0 0 1000 1000" aria-hidden="true">
+    <svg className={`bqpt-signal${back ? ' back' : ''}`} viewBox="0 0 1000 1000" aria-hidden="true">
       {kind === 'mast' && <g className="mast" stroke="#623430" strokeWidth="55" strokeLinecap="round">
         <path d="M510 890V90M240 234H770" /><path d="M500 890V90M240 222H770" stroke="#ffca78" strokeWidth="21" />
         <path d="M540 100L886 315L540 265Z" strokeWidth="12" fill="#ff7149" />
@@ -2614,8 +2614,8 @@ const BeatQuestPortSign = ({ foe, lit }) => {
   return sign ? <svg className="bqpt-sign" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax meet" aria-hidden="true">{sign()}</svg> : null;
 };
 const BeatQuestPortNotice = ({ cue }) => (
-  <span className={`bqpt-cue${cue.hot ? ' hot' : ''}`} role="status">
-    <b>{cue.name}</b><small>{cue.text}</small>
+  <span className={`bqpt-cue${cue.hot ? ' hot' : ''}${cue.who ? ' one' : ''}`} role="status">
+    <b>{cue.name}</b><small>{cue.who ? <i>{cue.who}・</i> : null}{cue.text}</small>
   </span>
 );
 // ボスの特徴が起きた手に、場面へ重ねる知らせ。1手に1つ(戦況がいちばん変わる物から)
@@ -2727,6 +2727,10 @@ const BEAT_QUEST_PORT_BATTLE_CSS = `
 }
 .bqv-camp .bqv-mast .bqpt-cue{max-width:100%;white-space:normal;text-align:center;text-wrap:balance}
 .bqv-camp .bqv-mast .bqpt-cue small{line-height:1.1}
+/* 第3章の予告は、技の名前と手の2行だけ。狭い画面では、下の欄にも出ている「全体・単体」を省く */
+.bqv-camp .bqv-mast .bqpt-cue.one :is(b,small){white-space:nowrap}.bqpt-cue.one i{font-style:normal}
+@container bqcamp (max-width:379px){.bqpt-cue.one i{display:none}}
+@container bqcamp (max-width:359px){.bqv-camp .bqv-mast .bqpt-cue.one b{font-size:11px;letter-spacing:-.06em}.bqv-camp .bqv-mast .bqpt-cue.one.hot b{padding:1px 4px}}
 @container bqcamp (max-height:745px) and (max-aspect-ratio:1/1){
  .bqp-main[data-port-boss] .bqp-field:not(.foeturn) .bqp-order{--o:22px;--on:27px;gap:1px}
  .bqp-main[data-port-boss] .bqp-field:not(.foeturn) .bqp-foe-art.bqfl{--bh:clamp(48px,calc(100cqh - 146px),51cqh);--fbb:59px;--fr:7px}
@@ -2777,13 +2781,14 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide, onPred, onHurt
   return (
     <div className={`bqp-field${foeTurn ? ' foeturn' : ''}`} data-port-fin={beatQuestPortBoss(b)?.no === 20 && !b.foe.port.untied || undefined}>
       <div className="bqp-bg" aria-hidden="true"><i className="bqp-sky" /><i className="bqp-near" /></div>
-      {foeStage && beatQuestIslandBoss(b) ? <BeatQuestIslandField b={b} stage={foeStage} down={b.killed || hp <= 0} turn={foeTurn} brace={brace} open={open} /> : foeStage ? <BeatQuestFoeStage foe={b.foe} stage={foeStage} turn={foeTurn} lit={beatQuestPortBoss(b)?.no === 17 && beatQuestPortMarks(b)} brace={brace} open={open} down={b.killed || hp <= 0} /> : <><i className="bqfl-sun" aria-hidden="true" /><div className="bqp-foe-art" style={beatQuestFootGap(BEAT_QUEST_FOOT_GAP.FOE, b.foe.look || b.foe.sp, 0.045)}><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art${b.killed || hp <= 0 ? ' down' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} />{b.killed || hp <= 0 || Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, b.foe.look || b.foe.sp) ? null : <BeatQuestFoeLight src={beatQuestMonImg(b.foe.look || b.foe.sp)} />}</div></>}
+      {foeStage && beatQuestIslandBoss(b) ? <BeatQuestIslandField b={b} stage={foeStage} down={b.killed || hp <= 0} turn={foeTurn} brace={brace} open={open} wide={wide} /> : foeStage ? <BeatQuestFoeStage foe={b.foe} stage={foeStage} turn={foeTurn} lit={beatQuestPortBoss(b)?.no === 17 && beatQuestPortMarks(b)} brace={brace} open={open} down={b.killed || hp <= 0} /> : <><i className="bqfl-sun" aria-hidden="true" /><div className="bqp-foe-art" style={beatQuestFootGap(BEAT_QUEST_FOOT_GAP.FOE, b.foe.look || b.foe.sp, 0.045)}><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art${b.killed || hp <= 0 ? ' down' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} />{b.killed || hp <= 0 || Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, b.foe.look || b.foe.sp) ? null : <BeatQuestFoeLight src={beatQuestMonImg(b.foe.look || b.foe.sp)} />}</div></>}
       {vine >= 0 ? <BeatQuestPortVine target={vine === front ? 0 : rest.indexOf(vine)+1} /> : null}
       <div className="bqp-allies" aria-hidden="true">
         {b.members.map((m, i) => <div key={i} className={`f p${i === front ? 0 : rest.indexOf(i) + 1}${n === 1 ? ' solo' : ''}${m.hp <= 0 ? ' gone' : ''}${m.wield && m.sp !== 'Tiger' ? ' side' : ''}${fp && !b.over && m.hp > 0 && (fp.target === 'all' || fp.aim === i) ? ' aim' : ''}`} style={beatQuestFootGap(BEAT_QUEST_FOOT_GAP.MEM, m.wield && m.sp !== 'Tiger' ? '' : m.sp, 0)}><BeatQuestSceneArt m={held[i]} size={BEAT_QUEST_POLISH_ART} className={m.hp <= 0 ? 'down' : ''} /></div>)}
       </div>
       <div data-beat-quest-foe className="bqp-plate">
         <p className="nm"><BeatQuestEl el={(b.foe.el || beatQuestElOf(b.foe.sp))} /><b style={{ '--n': Math.max(1, String(b.foe.name || '').length) }}>{beatQuestFoeNameWrap(b.foe.name)}</b>{kind.label && kind.label !== b.foe.name ? <small>{kind.label}</small> : null}
+          {wide && beatQuestIslandSings(b) ? <BeatQuestIslandSong key={b.foe.acts} b={b} no={beatQuestIslandSings(b)} won={b.killed || hp <= 0} /> : null}
           <span className="hpn"><b data-beat-quest-foe-hp-num>{hp.toLocaleString()}</b>/{max.toLocaleString()}</span></p>
         <div className="bqv-bar" data-beat-quest-foe-hp>
           <i className="cur" style={{ width: pct(hp) }} />
@@ -3793,7 +3798,7 @@ const BeatQuestBattleNotes = ({ info, b, onClose }) => {
       <header><h3>{name}</h3><button ref={close} type="button" data-mh-back className="bqv-notes-btn" onClick={onClose}>閉じる</button></header>
       <div ref={body} className="bqv-notes-body" tabIndex={0} role="region" aria-label={log ? 'この戦いの記録を読む' : info.kind === 'pred' || info.kind === 'hurt' ? '予測を読む' : '効果の説明を読む'}>
         {log ? b.log.length ? <ol>{b.log.map((l, i) => <li key={i}>{beatQuestBattleLogText(l, b)}</li>)}</ol> : <p>記録はありません。</p>
-          : info.kind === 'pred' ? <BeatQuestDamageSheet info={info} b={b} /> : info.kind === 'hurt' ? <BeatQuestHurtSheet fp={info.fp} b={b} /> : <><BeatQuestBattleEffect info={info} b={b} />{beatQuestPolishMode() === 'new' ? <BeatQuestBattleStats b={b} /> : null}</>}
+          : info.kind === 'pred' ? <BeatQuestDamageSheet info={info} b={b} /> : info.kind === 'hurt' ? <BeatQuestHurtSheet fp={info.fp} b={b} /> : <><BeatQuestBattleEffect info={info} b={b} /><BeatQuestIslandRules b={b} />{beatQuestPolishMode() === 'new' ? <BeatQuestBattleStats b={b} /> : null}</>}
       </div>
     </section>
   </div>;

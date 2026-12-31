@@ -210,23 +210,41 @@ const beatQuestIslandTechMark = (b, m, tech) => {
     default: return undefined;
   }
 };
-// 予告の1行。{ name: 次の技, text: いまの仕掛けと手, hot: 目立たせる }
+// 予告。{ name: 次の技, who: 全体か単体, text: いまの仕掛けと手, hot: 目立たせる }。くわしい決まりは「効果」の窓(beatQuestIslandRule)
+//   text は全角9.7字分まで(縦320の1行)。who は幅が380以上の時だけ前に付く
 const beatQuestIslandNotice = (st) => {
   const f = st.foe, p = f.port, r = BEAT_QUEST_ISLAND_TRAIT[p.no], i = beatQuestPortIndex(f), best = i === 2, skill = BEAT_QUEST_ISLAND_FOES[p.no].skills[i];
-  const all = beatQuestIslandTarget(p, i, skill.target) === 'all' ? '全体' : '単体', cue = (text, hot = best) => ({ name: '次は' + skill.name, text: `${all}・${text}`, hot });
-  // 字は「全体・」を入れて15字まで(縦390で1行に収まる長さ)。技の名前が入る第22話だけ2行
+  const who = beatQuestIslandTarget(p, i, skill.target) === 'all' ? '全体' : '単体', cue = (text, hot = best) => ({ name: '次は' + skill.name, who, text, hot });
   switch (p.no) {
-    case 21: return p.sand ? cue('砂の壁を崩そう') : cue('次の1撃が有効', true);
-    case 22: return p.lid ? (p.copy ? cue(`まね「${p.copy.name}」ガッツ+${r.cost}`, true) : cue('ふた開き・好機', true)) : cue(p.copy ? `ふた閉じ・記憶「${p.copy.name}」` : 'ふた閉じ・技を記憶');
-    case 23: return p.land ? cue('着地・攻撃の好機', true) : cue(p.futon ? `布団 ${p.futon}枚・技で下ろす` : '布団 0枚');
-    case 24: return p.land ? cue(p.steps ? `着地・ガッツ −${r.ease * p.steps}` : '着地・攻撃の好機', true) : cue(`助走 ${p.steps}/${r.steps}・支援かためる`);
-    case 25: return p.land ? cue('風やみ・攻撃の好機', true) : cue(`毎ラウンドガッツ −${r.blow}`);
+    case 21: return p.sand ? cue('攻撃で砂の壁崩し') : cue('次の1撃が有効', true);
+    case 22: return p.lid ? cue(p.copy ? `記憶技ガッツ +${r.cost}` : 'ふた開き・好機', true) : cue(p.copy ? 'ふた閉じ・記憶中' : 'ふた閉じ');
+    case 23: return p.land ? cue('着地・攻撃の好機', true) : cue(p.futon ? `行動で布団おろし ${p.futon}` : '布団なし・弱体中');
+    case 24: return p.land ? cue(p.steps ? `着地・ガッツ −${r.ease * p.steps}` : '着地・攻撃の好機', true) : cue(`攻撃以外で助走 ${p.steps}/${r.steps}`);
+    case 25: return p.land ? cue('風やみ・攻撃の好機', true) : cue(`風で全員ガッツ −${r.blow}`);
     case 26: return best ? (p.pow && p.wise ? cue('突進の弱体に成功') : cue('力と賢さの技で弱体')) : cue('はさみの開き待ち');
     case 27: return best ? (Number.isInteger(p.pin) ? cue('荷札固定・軽減') : cue('荷札に攻撃で軽減')) : cue('荷札の着地待ち');
-    case 28: return p.loose ? cue('弓のゆるみ') : cue(`糸${p.thread}本・違う技か${beatQuestIslandCut(f).toLocaleString()}`);
-    case 29: return !p.heavy ? cue('残り半分で荷くずれ') : p.wait ? cue('支援かためるで軽減', true) : cue(p.steady ? '立て直し' : '荷くずれ', true);
-    case 30: return p.land ? cue('波引き・攻撃の好機', true) : cue(`残り${p.left}音・攻撃か回復`);
+    case 28: return p.loose ? cue('弓のゆるみ') : cue(`違う技で糸切り 残${p.thread}`);
+    case 29: return !p.heavy ? cue('残り半分で荷くずれ') : p.wait ? cue('攻撃以外で立て直し', true) : cue(p.steady ? '立て直し' : '荷くずれ', true);
+    case 30: return p.land ? cue('波引き・攻撃の好機', true) : cue(p.left ? `攻撃か回復で残り${p.left}音` : '八音を全部解除');
     default: return null;
+  }
+};
+// 「効果」の窓に出す、このボスの決まり。数字は全部、上の表から
+const beatQuestIslandRule = (st) => {
+  const p = beatQuestIslandBoss(st); if (!p) return [];
+  const r = BEAT_QUEST_ISLAND_TRAIT[p.no], pc = (v) => `${v > 1 ? '+' : '−'}${Math.round(Math.abs(v - 1) * 100)}%`, sh = pc(r.sh), op = pc(r.op);
+  switch (p.no) {
+    case 21: return [`砂の壁がある間は、敵の被ダメージ ${sh}。`, `攻撃を1回当てると壁が崩れ、次の攻撃だけ被ダメージ ${op}。その後、壁は戻ります。`];
+    case 22: return [`ふたは1ラウンドごとに開閉します。閉じている間は敵の被ダメージ ${sh}、開いている間は ${op}。`, `閉じている間に最後に当てた技を覚え、開いている間はその技のガッツが ${r.cost} 増えます。${p.copy ? `記憶中：「${p.copy.name}」` : ''}`];
+    case 23: return [`布団がある間、「ふとん羽ばたき」は全体攻撃です。味方が行動するたびに1枚おりて、0枚なら単体攻撃に変わります。`, `羽ばたきの後は着地して、敵の被ダメージ ${op}。それ以外は ${sh}。`];
+    case 24: return [`支援の技か「ガッツをためる」で、助走が ${r.steps} まで増えます。`, `「八段跳び」の後は着地して、敵の被ダメージ ${op}。最初の攻撃のガッツが、助走1つにつき ${r.ease} 減ります。それ以外は ${sh}。`];
+    case 25: return [`ラウンドの終わりに、味方全員のガッツが ${r.blow} 減り、敵のかごに ${r.cage} までたまります。`, `「坂道つむじ風」の後は風がやみ、敵の被ダメージ ${op}。かごのガッツは、残りがいちばん少ない味方に戻ります。`];
+    case 26: return [`「岩殻突進」の予告の間は、はさみが開いて敵の被ダメージ ${op}。`, `その間に、ちからの技とかしこさの技を両方当てると、突進の攻撃 ${pc(r.weak)}。`];
+    case 27: return [`「鈴しぐれ」の予告の間は、荷札がおりて敵の被ダメージ ${op}。それ以外は ${sh}。`, `予告の間に最初に攻撃を当てた味方が荷札を押さえ、鈴しぐれの攻撃 ${pc(r.pin)}。その後、押さえた味方のガッツが ${r.back} 戻ります。`];
+    case 28: return [`弓の糸は ${r.threads} 本。1つ前と違う技を当てるたびに1本切れます。1回で ${beatQuestIslandCut(st.foe).toLocaleString()} 以上のダメージなら、全部切れます。`, `全部切れると弓がゆるみ、敵の攻撃 ${pc(r.loose)}・被ダメージ ${op}。`];
+    case 29: return [`敵の被ダメージは、ふだんから ${sh}。ライフが半分になると荷がくずれ、被ダメージ ${op}・攻撃 ${pc(r.rush)}。`, `くずれた直後の味方の番に、支援の技か「ガッツをためる」を使うと、次の攻撃の上昇がなくなります。`];
+    case 30: return [`大波は ${r.notes} つの音でできています。攻撃を当てると1つ、ライフを回復すると2つ減り、残り1つにつき「八音の大波」の攻撃 +${Math.round(100 * r.wave / r.notes)}%。`, `大波の後は波が引いて、敵の被ダメージ ${op}。それ以外は ${sh}。`];
+    default: return [];
   }
 };
 

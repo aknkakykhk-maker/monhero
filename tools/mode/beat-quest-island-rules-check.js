@@ -21,6 +21,7 @@ const step = (b, pick) => {
   return Q.beatQuestTurnApply(b, id === Q.BEAT_QUEST_REST_ID ? 0 : { rate: .8, crit: false, marv: 0, just: 0, nJ: 20, mJ: 0, done: true }, id);
 };
 const rest = () => Q.BEAT_QUEST_REST_ID, until = (b, ok, pick, n = 200) => { while (n-- > 0) { if (ok(b)) return b; b = step(b, pick); } throw Error('そこまで進まない 第' + b.run.story + '話'); };
+const wide = (s) => [...s].reduce((x, c) => x + (/[ -~]/.test(c) ? .55 : 1), 0); // 全角で何字分か
 const pc = (v) => `${v > 1 ? '+' : '−'}${Math.round(Math.abs(v - 1) * 100)}%`;
 
 for (const no of NOS) {
@@ -33,7 +34,7 @@ for (const no of NOS) {
       if (take !== 1) assert(texts.includes('被ダメージ ' + pc(take)), `第${no}話 受ける割合 ${take} が札に出ていない`);
       if (mul !== 1) assert(texts.includes('攻撃 ' + pc(mul)), `第${no}話 攻撃の割合 ${mul} が札に出ていない`);
       assert.equal(Q.beatQuestFoeTechNow(b).portMul, mul); assert([T[no].sh, T[no].op].includes(take));
-      const cue = Q.beatQuestPortNotice(b); assert(cue.name && cue.text); if (no !== 22) assert([...cue.text].length <= 16, `第${no}話 予告が長い「${cue.text}」`);
+      const cue = Q.beatQuestPortNotice(b); assert(cue.name && cue.who && cue.text); assert(wide(cue.text) <= 9.7 && wide(cue.name) <= 9, `第${no}話 予告が縦320の1行に入らない「${cue.name}」「${cue.text}」`);
       if (now.who === 'foe') {
         order += next; used.add(next); assert(!(next === 2 && P(b).next === 2), '決め技が続く ' + no);
         // 決め技を予告した時は、次の敵の番までに必ず味方の番がある

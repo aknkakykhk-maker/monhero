@@ -2820,6 +2820,18 @@ const BEAT_QUEST_TRAVEL_CSS = `
 .mhbq-map-toolbar .prog{font-size:11px;line-height:1.4;color:#efe4c8;font-weight:800;font-variant-numeric:tabular-nums}
 .mhbq-map-toolbar .chs{display:flex;align-items:center;gap:2px;overflow:auto}
 .mhbq-map-toolbar .chs button{min-width:44px;min-height:44px;padding:0 5px;background:none;color:#e9dabc;font-size:12px;font-weight:800;white-space:nowrap;border:0;border-bottom:3px solid transparent}
+/* 縦の狭い画面: 章の札が、右の2つのボタンの下へ隠れない幅に詰める */
+@media(max-width:430px) and (orientation:portrait){
+  .mhbq-map .mhbq-map-toolbar:has([data-beat-quest-map-ch="2"]):not(:has([data-beat-quest-map-ch="4"])){margin-inline:8px;padding-inline:2px;gap:2px}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="2"]):not(:has([data-beat-quest-map-ch="4"])) .prog{flex:0 0 42px;font-size:10px}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="2"]):not(:has([data-beat-quest-map-ch="4"])) .chs{flex:none}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="2"]):not(:has([data-beat-quest-map-ch="4"])) .chs button{min-width:40px;padding:0 3px}
+}
+@media(max-width:359px) and (orientation:portrait){
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="2"]):not(:has([data-beat-quest-map-ch="4"])) :is([data-beat-quest-items-open],.mhbq-map-tech){font-size:12px;padding-inline:5px!important;margin-right:2px!important}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="3"]):not(:has([data-beat-quest-map-ch="4"])) .chapter-word{display:none}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="3"]):not(:has([data-beat-quest-map-ch="4"])) .chs button{min-width:34px;font-size:14px}
+}
 /* 4章が並ぶ縦320でも今の章と進み具合が隠れないようにする。 */
 @media(max-width:374px){
   .mhbq-map .mhbq-map-toolbar:has([data-beat-quest-map-ch="4"]){padding:0 2px;gap:2px}

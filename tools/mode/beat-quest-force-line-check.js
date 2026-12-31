@@ -6,10 +6,10 @@ const { execFileSync } = require('node:child_process'), fs = require('node:fs'),
 const { Q } = require('./beat-quest-port-run');
 let ng = 0; const ok = (name, good, d = '') => { console.log((good ? 'OK ' : 'NG ') + name + (d ? ' — ' + d : '')); if (!good) ng++; };
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bq-line-')), file = path.join(dir, 'line.json');
-execFileSync(process.execPath, [path.join(__dirname, 'beat-quest-force-line.js'), '--samples', '1', '--json', file], { stdio: 'ignore' });
+execFileSync(process.execPath, [path.join(__dirname, 'beat-quest-force-line.js'), '--samples', '2', '--last', '30', '--json', file], { stdio: 'ignore' });
 const rows = JSON.parse(fs.readFileSync(file, 'utf8')); fs.rmSync(dir, { recursive: true });
 const port = rows.filter((r) => r.no > 10), show = (L, f) => L.map((r) => r.no + ':' + f(r)).join(' ');
-ok('第2章からの全部の話で、勝てる線が測れた', port.length >= 10 && port.every((r) => r.line));
+ok('第2章からの全部の話で、勝てる線が測れた', port.length === 20 && port.every((r) => r.line));
 ok('推奨は、準備した人が5回に4回勝てる総合力の±15%', port.every((r) => Math.abs(r.need[1] / r.line - 1) <= .15), show(port, (r) => (r.need[1] / r.line).toFixed(2)));
 ok('準備した人は、第2章からの全部の話で推奨の近くにいる', port.every((r) => Q.beatQuestDanShift(r.force / r.need[1]) <= 0), show(port, (r) => (r.force / r.need[1]).toFixed(2)));
 // 譜面の段は、見せる推奨とは別の数で決める(beatQuestDanForce)。表に合わせて譜面をむずかしくしない

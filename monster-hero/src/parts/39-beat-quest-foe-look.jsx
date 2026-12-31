@@ -345,10 +345,11 @@ const BeatQuestFoeStage = ({ foe, stage, down, turn, brace = false, open = 0, li
   if (stage.no === 20 || beatQuestIslandRace(stage.no)) down = false; // 倒さずに終わる相手
   const pose = !down && foe.port && beatQuestPortPose(foe);
   const PoseBox = foe.port && beatQuestPortPlans(stage.no) ? 'div' : React.Fragment;
+  const back = !!pose && beatQuestIslandEpisode(stage.no) && (pose[0] === 'wind' || pose[0] === 'surf'); // 第3章の風と波の幕は、体の後ろ
   const air = pose && stage.no === 20 ? foe.port.breath || 0 : 0;
   const [bad, setBad] = React.useState(false), [live, setLive] = React.useState(false), can = React.useRef(BEAT_QUEST_FOE_GL.usable()).current;
   const r = foe.hp / Math.max(1, foe.hpMax), mood = down ? 'down' : r <= .25 ? 'rage weak' : r <= .5 ? 'rage' : '';
-  const v = { '--hw': stage.hw, '--fx': `${stage.foot[0]}%`, '--fr2': `${stage.foot[1]}%`, '--fy': `${stage.foot[2]}%`, '--up': `${95.5 - stage.foot[2]}%`, '--shade': stage.art.shade ? `url('${stage.art.shade}')` : 'none' };
+  const v = { '--hw': stage.hw, '--tall': stage.tall || 1, '--fx': `${stage.foot[0]}%`, '--fr2': `${stage.foot[1]}%`, '--fy': `${stage.foot[2]}%`, '--up': `${95.5 - stage.foot[2]}%`, '--shade': stage.art.shade ? `url('${stage.art.shade}')` : 'none' };
   return (<>
     <i className="bqfl-sun" aria-hidden="true" />
     <div className={`bqp-foe-art bqfl ${stage.kind} ${mood}${live && !down ? ' live' : ''}${down ? '' : brace ? ' brace' : open ? ' open' : ''}`} data-beat-quest-foe-stage={stage.no} data-pose={pose?.[0]} style={v}>
@@ -356,6 +357,7 @@ const BeatQuestFoeStage = ({ foe, stage, down, turn, brace = false, open = 0, li
       {!down ? <><i className="dust d1" /><i className="dust d2" /><i className="dust d3" /></> : null}
       <i className="shade" /><i className="foot" />
       {stage.prop ? <img className="spin" src={stage.art.prop} alt="" draggable={false} style={{ '--px': `${stage.prop.x}%`, '--py': `${stage.prop.y}%`, '--pw': `${stage.prop.w}%` }} /> : null}
+      {back ? <BeatQuestPortSignal pose={pose} air={air} back /> : null}
       <PoseBox {...(PoseBox === React.Fragment ? {} : { className: 'bqpt-pose', style: air ? { '--swell': (1 + air*.025) + ' ' + (1 + air*.014) } : undefined })}>
       <div className="body">
         <img className={`art${down ? ' down' : ''}`} src={bad ? beatQuestMonImg(foe.look || foe.sp) : stage.art.body} onLoad={foe.port ? e => beatQuestPortDressed(stage, e.currentTarget) : undefined} onError={() => setBad(true)} alt="" draggable={false} />
@@ -364,7 +366,7 @@ const BeatQuestFoeStage = ({ foe, stage, down, turn, brace = false, open = 0, li
       {foe.port ? <BeatQuestPortSign foe={foe} lit={lit} /> : null}
       {can && !down && !bad ? <BeatQuestFoePuppet art={stage.art} kind={stage.kind} hot={stage.hot} mode={{ charge: turn || brace ? 1 : 0, rage: r <= .5 ? 1 : 0, weak: r <= .25 ? 1 : 0 }} onReady={setLive} /> : null}
       </PoseBox>
-      {pose ? <BeatQuestPortSignal pose={pose} air={air} /> : null}
+      {pose && !back ? <BeatQuestPortSignal pose={pose} air={air} /> : null}
       {brace && !down ? <i className="kamae2" aria-hidden="true"><i /><i /></i> : null}
     </div>
     {open && !down ? <span className="bqfl-open" data-beat-quest-foe-open role="img" aria-label={`ボスの体勢が崩れている。被ダメージ +${open}%`}><i /><b>+{open}%</b></span> : null}

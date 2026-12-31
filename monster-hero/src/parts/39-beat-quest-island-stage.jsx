@@ -7,7 +7,8 @@ const beatQuestIslandPrepareWave = (stage) => {
   if (typeof Image !== 'function' || typeof document === 'undefined') return;
   const sheet = new Image();
   let done;
-  stage.ready = new Promise((ok) => { done = ok; }); // 登場の画面が、用意できた時に描き直す
+  stage.wait = true;
+  stage.ready = new Promise((ok) => { done = () => { stage.wait = false; ok(); }; }); // 登場の画面が、用意できた時に描き直す
   sheet.onerror = done;
   sheet.onload = () => {
     try {
@@ -24,9 +25,9 @@ const beatQuestIslandStage = (foe) => {
   if (!BEAT_QUEST_ISLAND_STAGE.has(no)) {
     const body = no === 30 ? BEAT_QUEST_ISLAND_ART.bell : beatQuestMonImg(foe.look || foe.sp);
     if (!body) return null;
-    // hw … 体の半分の幅 / foot … 足もとの影(39-beat-quest-foe-look.jsx と同じ測り方)
-    const hw = [.44, .38, .44, .39, .29, .44, .44, .26, .39, .42][no - 21], foot = [[52, 38, 95], [53, 26, 95], [48, 38, 95], [50, 36, 95], [58, 18, 95], [50, 38, 95], [47, 18, 95], [42, 16, 95], [50, 24, 95], [50, 38, 96]][no - 21];
-    const wave = no === 30, stage = { no, kind: 'island' + no, hot: no === 28 ? [.84, .46, 1] : wave ? [.31, .88, 1] : [1, .69, .34], art: { body }, hw, foot };
+    // hw … 体の半分の幅に、揺れて画面の右端で切れない分の余白を足した物 / foot … 足もとの影(39-beat-quest-foe-look.jsx と同じ測り方)
+    const hw = [.48, .4, .48, .43, .33, .47, .47, .28, .47, .42][no - 21], foot = [[52, 38, 95], [53, 26, 95], [48, 38, 95], [50, 36, 95], [58, 18, 95], [50, 38, 95], [47, 18, 95], [42, 16, 95], [50, 24, 95], [50, 38, 96]][no - 21];
+    const wave = no === 30, stage = { no, kind: 'island' + no, tall: { 21: 1.45, 23: 1.35, 26: 1.15 }[no] /* 背の低い体は、絵の上が空いている分だけ大きく出す */, hot: no === 28 ? [.84, .46, 1] : wave ? [.31, .88, 1] : [1, .69, .34], art: { body }, hw, foot };
     BEAT_QUEST_ISLAND_STAGE.set(no, stage);
     if (wave) beatQuestIslandPrepareWave(stage);
   }
@@ -62,50 +63,60 @@ const BeatQuestIslandVoice = ({ b, hold, ending }) => {
 const BEAT_QUEST_ISLAND_POSE = Object.freeze({ 21: ['shadow', '砂浜返し'], 22: ['shadow', 'がぶり'], 23: ['wind', '羽ばたき'], 24: ['wind', '八段跳び'], 25: ['wind', 'つむじ風'], 26: ['shadow', '岩殻突進'], 27: ['tune', '鈴しぐれ'], 28: ['chord', '重奏'], 29: ['wave', '地割り'], 30: ['surf', '大波'] });
 const BeatQuestIslandSign = ({ foe }) => {
   const p = foe.port, no = p.no; if (foe.hp <= 0) return null;
-  const badge = (name, img) => <i key={name} aria-hidden="true" className={'bqis-badge ' + name}><img alt="" src={img} draggable={false}/></i>, feather = 'images/beat-quest-armor/inst-feather-N.webp';
+  const badge = (name, img) => <i key={name} aria-hidden="true" className={'bqis-badge ' + name}><img alt="" src={img} draggable={false}/></i>;
   switch (no) {
-    case 21: return p.sand ? badge('wall', 'images/card-tactics/l/land.webp') : null;
+    // 足もとに積んだ砂の壁。崩れている間は低い山だけ
+    case 21: return <svg className="bqpt-sign" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax meet" aria-hidden="true">{p.sand ? <>
+      <path d="M96 968Q120 842 214 806Q262 742 352 772Q430 700 540 752Q640 716 706 778Q812 778 842 850Q920 886 930 968Z" fill="#dcb877" stroke="#8a6231" strokeWidth="9" strokeLinejoin="round" />
+      <path d="M96 968Q170 902 300 914T560 902T790 920T930 968Z" fill="#c39a58" />
+      <path d="M214 806Q262 742 352 772Q430 700 540 752Q640 716 706 778" fill="none" stroke="#f7e0ac" strokeWidth="14" strokeLinecap="round" />
+      <g fill="#a87c3e"><circle cx="300" cy="848" r="9" /><circle cx="462" cy="826" r="11" /><circle cx="604" cy="858" r="8" /><circle cx="742" cy="846" r="10" /></g>
+    </> : <path d="M150 968Q230 926 330 944T560 930T760 946T880 968Z" fill="#d2ac69" stroke="#8a6231" strokeWidth="7" strokeLinejoin="round" />}</svg>;
     case 22: return badge(p.lid ? 'note' : 'note shut', BEAT_QUEST_ISLAND_ART.notes);
-    case 23: return p.land ? null : <>{p.futon > 0 ? badge('feather', feather) : null}{p.futon > 1 ? badge('feather two', feather) : null}</>;
     case 25: return !p.land ? badge('leaf', BEAT_QUEST_ISLAND_ART.herb) : null;
-    case 26: return p.next !== 2 ? badge('shell', 'images/beat-quest-materials/bq_mat_rock.webp') : null;
     case 27: return p.next === 2 ? badge(Number.isInteger(p.pin) ? 'tag pinned' : 'tag', 'images/beat-quest-materials/bq_item_ticket.webp') : null;
     case 28: return <i className="bqis-strings" aria-hidden="true" data-loose={p.loose || undefined}>{Array.from({ length: p.loose ? 3 : p.thread }, (_, i) => <i key={i} style={{ '--thread': i + 1 }}/>)}</i>;
     case 29: return p.heavy ? null : badge('parcel', BEAT_QUEST_ISLAND_ART.chest);
     default: return null;
   }
 };
-const BeatQuestIslandField = ({ b, stage, down, turn, brace, open }) => {
+// 横長では、敵の名前とライフの間に置く(39-beat-quest-battle.jsx の敵の札)。戦場に置くと体と行動の順に重なる
+const beatQuestIslandSings = (b) => { const no = beatQuestIslandBoss(b)?.no; return no === 24 || no === 30 ? no : 0; };
+const BeatQuestIslandField = ({ b, stage, down, turn, brace, open, wide }) => {
   const no = stage.no, wave = no === 30, [, redraw] = React.useState(0);
-  // 大波の絵は、切り出しが終わってから届く。届いたら描き直す(それまでは鈴の絵)
+  // 大波の絵は、切り出しが終わってから届く。届いたら描き直す(それまでは出さない)
   React.useEffect(() => { let on = true; if (stage.ready) void stage.ready.then(() => { if (on) redraw((n) => n + 1); }); return () => { on = false; }; }, [stage]);
   return <>
     {wave ? <img className="bqis-far" alt="" src={BEAT_QUEST_ISLAND_ART.chere} draggable={false}/> : null}
-    <BeatQuestFoeStage foe={b.foe} stage={stage} turn={turn} brace={brace} open={open} down={down} />
-    {no === 24 || wave ? <BeatQuestIslandSong key={b.foe.acts} b={b} no={no} won={down}/> : null}
+    {stage.wait ? null /* 切り出しが済むまでは、別の絵を見せない */ : <BeatQuestFoeStage key={stage.art.body /* 動く絵の面は、最初に受け取った絵を持ち続ける */} foe={b.foe} stage={stage} turn={turn} brace={brace} open={open} down={down} />}
+    {!wide && beatQuestIslandSings(b) ? <BeatQuestIslandSong key={b.foe.acts} b={b} no={no} won={down}/> : null}
   </>;
 };
+// 「効果」の窓: ボスの決まり
+const BeatQuestIslandRules = ({ b }) => { const rows = beatQuestIslandRule(b); return rows.length ? <section data-beat-quest-island-rule><p className="nm">{b.foe.name}の特徴</p>{rows.map((x) => <p key={x}>{x}</p>)}</section> : null; };
 const BEAT_QUEST_ISLAND_STAGE_CSS = `
 .bqis-far,.bqis-badge,.bqis-strings,.bqis-score{pointer-events:none;user-select:none}
 .bqis-far{position:absolute;right:0;bottom:32%;width:45%;height:51%;object-fit:contain;object-position:right bottom}
-.bqfl .bqis-badge{position:absolute;left:19%;bottom:2%;width:23%;height:23%;transform:rotate(-10deg)}
+.bqp-wide .bqis-far{right:26%;bottom:27%;width:24%;height:46%}
+.bqfl .bqis-badge{position:absolute;z-index:1;left:19%;bottom:2%;width:23%;height:23%;transform:rotate(-10deg)}
 .bqfl .bqis-badge.note{left:33%;bottom:8%;transition:transform .3s}
 .bqfl .bqis-badge.shut{transform:translateY(-60%) scale(.67) rotate(18deg)}
-.bqfl .bqis-badge.feather{left:72%;bottom:34%}
-.bqfl .bqis-badge.feather.two{left:60%;bottom:52%}
 .bqfl .bqis-badge.leaf{left:60%;bottom:9%;transform-origin:0 0}
-.bqfl .bqis-badge.tag{left:65%;bottom:7%;transform:rotate(20deg)}
+.bqfl .bqis-badge.tag{left:57%;bottom:9%;transform:rotate(20deg)}
 .bqfl .bqis-badge.pinned{transform:rotate(-18deg);border-bottom:4px solid #ffe276}
 .bqfl .bqis-badge.parcel{left:67%;bottom:67%;width:27%;height:27%;transform:none}
-.bqfl .bqis-strings{position:absolute;left:20%;top:22%;width:59%;height:52%;transform:rotate(-10deg);transform-origin:left center;transition:transform .3s}
+.bqfl .bqis-strings{position:absolute;z-index:1;left:25%;top:22%;width:44%;height:52%;transform:rotate(-10deg);transform-origin:left center;transition:transform .3s}
 .bqfl .bqis-strings i{position:absolute;left:0;top:calc(8% + var(--thread)*19%);background:#221422;height:4px;border-block:1px solid #cea0db;width:100%;transform:rotate(calc((var(--thread) - 2)*7deg));transform-origin:right center}
 .bqfl .bqis-strings[data-loose]{transform:translateY(20%) rotate(13deg)}
 .bqis-strings[data-loose] i{background:none;height:13%;border:0;border-bottom:2px solid #332339;border-radius:50%}
 .bqis-score{box-sizing:border-box;display:flex;position:absolute;z-index:2;width:min(56cqw,214px);right:max(7px,4cqw);bottom:6px;gap:1.5%;padding:3px 4px;border:2px solid #e8c481;background:#2e1e19ec;border-radius:100px;box-shadow:0 2px 3px #150b095e}
-.bqv-camp .bqp-wide .bqis-score{top:92px;bottom:auto;right:10px;width:min(26cqw,164px)}
-.bqv-camp .bqp-main:not(.bqp-wide) .bqis-score{top:98px;bottom:auto;right:8px;width:min(44cqw,172px)}
+.bqv-camp .bqp-plate .nm>.bqis-score{position:static;flex:0 1 150px;min-width:84px;margin-left:auto;padding:2px 3px;border-width:1px}
+.bqp-plate .nm>.bqis-score+.hpn{margin-left:4px}
+.bqv-camp .bqp-main:not(.bqp-wide) .bqp-field>.bqis-score{top:98px;bottom:auto;right:8px;width:min(35cqw,150px)}
+/* 決め技の予告の間ずっと出ている幕は、体の後ろへ回して薄くする(顔と体を隠さない) */
+.bqfl .bqpt-signal.back{z-index:auto;opacity:.8}
 /* 低い縦は、行動の順と敵の攻撃だけで欄が埋まる。同じ数と歌は見出しに出ている */
-@container bqcamp (max-height:655px) and (max-aspect-ratio:1/1){.bqv-camp .bqp-main:not(.bqp-wide) .bqis-score{display:none}}
+@container bqcamp (max-height:655px) and (max-aspect-ratio:1/1){.bqv-camp .bqp-main:not(.bqp-wide) .bqp-field>.bqis-score{display:none}}
 .mhqs>.bqis-score{right:50%;translate:50% 0;bottom:7%;width:min(72cqw,270px)}
 .mhqs.bqp .ko-stamp.bqis-goal{font-size:min(17cqw,24cqh,82px);color:#fff3b0;-webkit-text-stroke:7px #17586b;text-shadow:0 4px 0 #0b2c38}
 .bqis-score i{display:block;position:relative;flex:1 1 0;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#655149;box-shadow:inset 0 1px 2px #110900bb}
@@ -116,8 +127,7 @@ const BEAT_QUEST_ISLAND_STAGE_CSS = `
 .bqis-score[data-sea] i[data-lit]{background:#bff4ff;box-shadow:0 0 6px #80f0ff}
 .bqv-camp .bqv-tech[data-port-attack] .bqpt-tech-mark{width:auto;padding:0 3px;font-size:11px}
 @media(prefers-reduced-motion:no-preference){
- .bqfl .bqis-badge.feather,.bqis-badge.leaf,.bqis-badge.tag:not(.pinned){animation:bqisSwing 1.7s ease-in-out infinite}
- .bqis-score [data-pulse]{animation:bqisPulse .35s ease-out calc(.18s * var(--step)) both}
+  .bqis-score [data-pulse]{animation:bqisPulse .35s ease-out calc(.18s * var(--step)) both}
 }
 @keyframes bqisSwing{0%,to{transform:rotate(-12deg)}50%{transform:translate(20%,-15%) rotate(28deg)}}
 @keyframes bqisPulse{0%{opacity:.15;transform:scale(.78)}50%{transform:translateY(-23%) scale(1.19)}to{opacity:1;transform:none}}
