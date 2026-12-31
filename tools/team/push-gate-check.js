@@ -92,7 +92,7 @@ assert.equal(report('o/r', 7, run, [job(S(1), 'success')]), '');
 function see(at, all) {
   let now = 0; const log = [];
   const x = { now: () => now, sleep: ms => { now += ms; }, log: s => log.push(s), read: () => null,
-    gh: url => { const s = at(now / 60000); if (/\/pulls\//.test(url)) return { state: s.state || 'open', head: { sha: 'a' } }; if (/\/runs\?/.test(url)) return { workflow_runs: s.run ? [s.run] : [] }; return { jobs: s.jobs }; } };
+    gh: url => { const s = at(now / 60000); if (/\/pulls\//.test(url)) return { state: s.state || 'open', head: { sha: s.seen || 'a', ref: 'w' } }; if (/\/git\/ref\/heads\/w$/.test(url)) return { object: { sha: 'a' } }; if (/\/runs\?/.test(url)) return { workflow_runs: s.run ? [s.run] : [] }; return { jobs: s.jobs }; } };
   let result; try { result = turn.watch(7, all, x); } catch (e) { result = e; }
   return { result, min: now / 60000, log: log.join('\n') };
 }
@@ -101,6 +101,10 @@ let s = see(flow, false); assert.equal(s.result, false); assert.ok(s.min >= 9 &&
 s = see(flow, true); assert.equal(s.result, false); assert.ok(s.min >= 20 && s.min < 21); assert.match(s.log, /2 つ出ました/);
 s = see(m => ({ run: m < 1 ? null : { ...run, status: m < 5 ? 'queued' : 'completed', conclusion: m < 5 ? null : 'success' }, jobs: [job(S(1), m < 5 ? '' : 'success')] }), false);
 assert.equal(s.result, true); assert.match(s.log, /全部通りました/);
+// 送った直後: PR の先端が前の版のままなら、前の版の緑で終わらない(2027-01-01 #11371 で実際に起きた)
+const green = { run: { ...run, status: 'completed', conclusion: 'success' }, jobs: [job(S(1), 'success')] };
+s = see(m => (m < 2 ? { ...green, seen: '前の版' } : m < 6 ? { run: null } : green), false);
+assert.equal(s.result, true); assert.ok(s.min >= 6 && s.min < 7, `前の版の結果で終わった(${s.min}分)`);
 assert.equal(see(() => ({ state: 'closed' }), false).result, true);
 s = see(() => { throw Error('HTTP 502'); }, false); assert.ok(s.result instanceof turn.TurnStop); assert.ok(s.min < 5);
 s = see(() => ({ run, jobs: [job(S(1))] }), false); assert.match(String(s.result.message), /170分/);

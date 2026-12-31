@@ -287,7 +287,9 @@ function watch(n, all, x = { gh, sleep, now: Date.now, log: s => console.log(s) 
     let got = null;
     try {
       const pr = x.gh(`repos/${SLUG}/pulls/${n}`);
-      const run = x.gh(`${RUNS}?event=pull_request&head_sha=${pr.head.sha}&per_page=1`).workflow_runs[0];
+      // 送った直後は、PR の先端が前の版のままのことがある。前の版の緑を今の緑と取り違えないよう、枝の今の先端と同じになるまで待つ
+      const tip = pr.state === 'open' ? x.gh(`repos/${SLUG}/git/ref/heads/${pr.head.ref}`).object.sha : '';
+      const run = tip && tip === pr.head.sha ? x.gh(`${RUNS}?event=pull_request&head_sha=${tip}&per_page=1`).workflow_runs[0] : null;
       got = { pr, run, jobs: run ? x.gh(`repos/${SLUG}/actions/runs/${run.id}/jobs?filter=latest&per_page=100`).jobs : [] };
       bad = 0;
     } catch (e) { if (++bad >= 5) throw new TurnStop(`#${n} の検査の様子を5回続けて読めません: ${String(e.stderr || e.message).trim().slice(0, 200)}`); }
@@ -295,7 +297,7 @@ function watch(n, all, x = { gh, sleep, now: Date.now, log: s => console.log(s) 
     if (got && got.run) {
       const done = got.run.status === 'completed', reds = early.redJobs(got.run, got.jobs);
       if (reds.length && (done || !all)) { x.log(early.report(SLUG, n, got.run, got.jobs, x.read)); return false; }
-      if (done) { x.log(`#${n} の検査: ${got.run.conclusion === 'success' ? '全部通りました' : got.run.conclusion}(${got.run.html_url})`); return got.run.conclusion === 'success'; }
+      if (done) { x.log(`#${n} の検査(${got.pr.head.sha.slice(0, 8)}): ${got.run.conclusion === 'success' ? '全部通りました' : got.run.conclusion}(${got.run.html_url})`); return got.run.conclusion === 'success'; }
       const s = `#${n}: 残り ${early.leftJobs(got.jobs).length} 台${reds.length ? `・赤 ${reds.length} 台` : ''}`;
       if (s !== said) x.log(said = s);
     }
