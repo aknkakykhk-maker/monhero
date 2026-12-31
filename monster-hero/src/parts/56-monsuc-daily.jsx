@@ -4,8 +4,8 @@
 //   1行 = [場所, 助手の顔, モンスターのしぐさ, 足し, 物]。q … 選ぶ前 / a・b・c … 選んだ後(うまくいった・いかなかったで分ける時は 'a.ok'・'a.ng')/ z … 選択肢の無い話の後
 //   場所: rest 夜の寝床・asa 朝の寝床・bed / bedasa 寝床で眠る姿・yard 育成の家の外の夜空・room / roomday 助手の自分の部屋(夜・昼)・rain 雨の中・cup 大会の会場・sick 助手が寝こむ寝床・ほかは番号23の場所の名前
 //   助手の顔が空なら助手は出ない。しぐさは MSX_DAY_CSS の .en-mon.<名前>
-//   足し: 光 = dim 夜・dawn 明け方・eve 夕方・gloom 雨の日 / 演出 = stars・spark・paper・flash / 仲間 = cast:<しぐさ> 話に出る仲間を助手の所に立てる・pair:<しぐさ> 2体・crew:<しぐさ> 編成の仲間を後ろに・kids:<しぐさ> 小さなモンスターたち・kid:<しぐさ> 1体・foe:<しぐさ> 力自慢・big:<しぐさ> 大きなモンスター / arun 助手が走る
-//   物: 「名前@置く所[:動き]」。置く所 = mon モンスターの手もと・aid 助手の手もと・mid 2人の間の床・air 空中・side 横に立てる・table 机や台の上・lamps 丘の道に並べる
+//   足し: 光 = dim 夜・dawn 明け方・eve 夕方・gloom 雨の日・wet 窓の外の雨 / 演出 = stars・spark・paper・flash / 仲間 = cast:<しぐさ> 話に出る仲間を助手の所に立てる・pair:<しぐさ> 2体・crew:<しぐさ> 編成の仲間を後ろに・kids:<しぐさ> 小さなモンスターたち・kid:<しぐさ> 1体・foe:<しぐさ> 力自慢・big:<しぐさ> 大きなモンスター / arun 助手が走る
+//   物: 「名前@置く所[:動き]」。置く所 = mon モンスターの手もと・aid 助手の手もと・cheek モンスターの口の横・mid 2人の間の床・air 空中・side 横に立てる・table 机や台の上・lamps 丘の道に並べる
 const MSX_DAY = Object.freeze({
   // 毎日の出来事
   'ev.daily.nut': { q: ['hillroad', 'happy', 'look', '', 'red-berry@mid'], a: ['square', 'happy', 'shy', 'spark'], b: ['hillroad', 'surprise', 'eat', '', 'red-berry@mon:bite'] },
@@ -54,7 +54,7 @@ const MSX_DAY = Object.freeze({
   'ev.body.healed': { q: ['play', 'excited', 'joy'], z: ['play', 'happy', 'nuzz'] },
   'ev.body.home': { q: ['doorstep', 'crying', 'sad'], a: ['doorstep', 'happy', 'nuzz'], b: ['doorstep', 'angry', 'sad'] },
   'ev.cup.eve': { q: ['rest', 'normal', 'pace', 'dim'], a: ['bed', 'normal'], b: ['rest', 'excited', 'read', 'dim', 'research-notes@mon'] },
-  'ev.cup.interview': { q: ['cup', 'excited', 'joy', 'flash', 'microphone@mon'], a: ['cup', 'excited', 'pose', 'paper', 'microphone@mon'], b: ['cup', 'happy', 'shy', '', 'microphone@mon'] },
+  'ev.cup.interview': { q: ['cup', 'excited', 'joy', 'flash', 'microphone@cheek'], a: ['cup', 'excited', 'pose', 'paper', 'microphone@cheek'], b: ['cup', 'happy', 'shy', '', 'microphone@cheek'] },
   'ev.cup.after': { q: ['hillroad', 'troubled', 'sad', 'eve'], a: ['hillroad', 'happy', 'step', 'eve'], b: ['hillroad', 'normal', 'read', 'eve', 'research-notes@mon'] },
   // 助手の日々
   'scn.mua.uq.photo': { q: ['training', 'excited', 'look'], a: ['training', 'happy', 'nuzz', 'flash'], b: ['training', 'surprise', 'run', 'flash'] },
@@ -67,17 +67,17 @@ const MSX_DAY = Object.freeze({
   'scn.atsu.uq.towel': { q: ['roomday', 'surprise', 'look', '', 'old-towel@mid'], a: ['roomday', 'happy', 'calm', '', 'old-towel@mid'], b: ['roomday', 'excited', 'nuzz', 'spark', 'old-towel@mid'] },
   'scn.kiki.uq.firewood': { q: ['doorstep', 'normal', 'look', '', 'firewood@mid'], a: ['doorstep', 'excited', 'hit', 'spark', 'firewood@mid'], b: ['doorstep', 'happy', 'step', '', 'firewood@mon'] },
   'scn.kiki.uq.armwrestle': { q: ['square', 'normal', 'look'], a: ['square', 'excited', 'joy', 'paper'], b: ['square', '', 'push', 'foe:back spark'] },
-  'scn.kiki.uq.library': { q: ['library', 'normal', 'look', 'gloom', 'dusty-book@aid'], a: ['library', 'happy', 'read', 'gloom', 'dusty-book@mid'], b: ['hillroad', 'excited', 'run', 'arun'] },
+  'scn.kiki.uq.library': { q: ['library', 'normal', 'look', 'gloom wet', 'dusty-book@aid'], a: ['library', 'happy', 'read', 'gloom wet', 'dusty-book@mid'], b: ['hillroad', 'excited', 'run', 'arun'] },
   'scn.kiki.uq.rock': { q: ['hillroad', 'normal', 'look', 'dim'], a: ['hillroad', 'excited', 'hit', 'dawn spark'], b: ['hillroad', 'happy', 'calm', 'dawn'] },
-  'scn.sorashido.uq.hanko': { q: ['training', 'troubled', 'look', 'kid:run', 'paw-stamp@mid'], a: ['training', 'happy', 'calm', 'eve', 'paw-stamp@mid'], b: ['hillroad', 'excited', 'joy', 'kid:joy', 'paw-stamp@mon'] },
+  'scn.sorashido.uq.hanko': { q: ['training', 'troubled', 'look', 'kid:run', 'paw-stamp@aid'], a: ['training', 'happy', 'calm', 'eve', 'paw-stamp@mid'], b: ['hillroad', 'excited', 'joy', 'kid:joy', 'paw-stamp@mon'] },
   'scn.sorashido.uq.sanshin': { q: ['training', 'surprise', 'dance', 'crew:dance', 'sanshin@aid:wave'], a: ['training', 'excited', 'dance', 'crew:dance', 'sanshin@aid:wave'], b: ['training', 'excited', 'step', 'crew:step', 'sanshin@aid:wave'] },
   'scn.sorashido.uq.keisan': { q: ['room', 'troubled', 'look'], a: ['room', 'happy', 'joy'], b: ['bed', 'happy'] },
   'scn.sorashido.uq.arashi': { q: ['training', 'surprise', 'look', 'gloom crew:joy'], a: ['training', 'crying', 'joy', 'eve crew:joy'], b: ['training', 'excited', 'joy', 'crew:joy'] },
   'scn.kyuko.uq.sante': { q: ['square', 'normal', 'look'], a: ['square', 'excited', 'joy', 'paper'], b: ['square', 'happy', 'read'] },
   'scn.kyuko.uq.janken': { q: ['hillroad', 'angry', 'joy'], a: ['hillroad', 'happy', 'joy', 'spark'], b: ['hillroad', 'normal', 'look'] },
   'scn.kyuko.uq.hazushita': { q: ['square', 'troubled', 'look'], a: ['training', 'crying', 'nuzz', 'big'], b: ['dining', 'crying', 'look'] },
-  'scn.kyuko.uq.hana': { q: ['doorstep', 'surprise', 'nuzz', '', 'umbrella@mid'], a: ['hillroad', 'happy', 'step'], b: ['dining', 'happy', 'joy'] },
-  'scn.erubin.uq.kasa': { q: ['shed', 'happy', 'look', 'drops kid:calm', 'umbrella@kid'], a: ['shed', 'happy', 'nuzz', 'drops'], b: ['kitchen', 'surprise', 'nuzz', 'gloom'] },
+  'scn.kyuko.uq.hana': { q: ['doorstep', 'surprise', 'nuzz', 'gloom', 'umbrella@mid'], a: ['hillroad', 'happy', 'step'], b: ['dining', 'happy', 'joy'] },
+  'scn.erubin.uq.kasa': { q: ['shed', 'happy', 'look', 'drops kid:calm', 'umbrella@kid'], a: ['shed', 'happy', 'nuzz', 'drops'], b: ['kitchen', 'surprise', 'nuzz', 'gloom wet'] },
   'scn.erubin.uq.kenka': { q: ['kitchen', 'normal', 'look', 'crew:sulk'], a: ['kitchen', 'happy', 'joy', 'crew:joy'], b: ['kitchen', 'happy', 'joy', 'crew:step'] },
   'scn.erubin.uq.netsu': { q: ['kitchen', 'troubled', 'look', 'crew:calm fever'], a: ['sick', '', 'nuzz', 'fever'], b: ['kitchen', 'crying', 'joy', 'crew:joy'] },
   'scn.erubin.uq.akari': { q: ['hillroad', 'surprise', 'look', 'dim', 'lantern@lamps'], a: ['hillroad', 'happy', 'joy', 'dim', 'lantern@lamps lantern@mon'], b: ['hillroad', 'happy', 'calm', 'dim', 'lantern@lamps'] },
@@ -117,7 +117,22 @@ const msxDayOf = (id, c) => { const d = typeof MsxCarePic === 'function' && MSX_
 const msxDayPick = (id, scenes) => (scenes || []).map((x) => (typeof x === 'string' && x.startsWith(`${id}.`) ? x.slice(id.length + 1) : '')).find((x) => /^([a-c]|ok|ng)(\.|$)/.test(x)) || 'z';
 const msxDayKin = (list, not) => list.filter((k) => k !== not && typeof ALL_PLAYER_MONSTERS !== 'undefined' && ALL_PLAYER_MONSTERS[k]); // 話にだけ出るモンスター(育てているモンスターと同じ種族は避ける)
 const MSX_DAY_LAMPS = Object.freeze([[[88, 47, 15], [14, 45.5, 13], [64, 41.5, 8.5], [55, 36.5, 6], [43, 33.5, 4.5]], [[66, 56, 7], [22, 55, 6], [52, 50, 4], [40, 45, 3], [35, 42, 2.2]]]);
-const MSX_DAY_TABLE = Object.freeze({ dining: [[49, 42.5, 21], [50, 50.5, 9]], snackshop: [[53, 44.5, 15], [52, 54, 6.5]] }); // 机や台の上に物を置く所(絵の %)[横, 物の下, 幅]
+const MSX_DAY_TABLE = Object.freeze({ dining: [[49, 42.5, 21], [50, 50.5, 9]], snackshop: [[45, 44.5, 15], [52, 54, 6.5]] }); // 机や台の上に物を置く所(絵の %)[横, 物の下, 幅]
+// 雨の日の窓: ガラスの所だけに、くもり空と雨の筋を描く(枠・カーテン・花・蛇口にはかけない)。[左, 上, 幅, 高さ](絵の %), 数える大きさ, ガラスの形
+const MSX_DAY_GLASS = Object.freeze({
+  library: { tate: [60, 0, 40, 40, 420, 900, 'M228 200V335L124 345V320L135 275 160 235 195 208ZM248 200L290 208 325 235 340 275 347 328 248 335ZM124 362L228 358V480L124 485ZM248 357L350 350 358 395V478L248 480ZM124 502L228 498V570L124 575ZM248 498L360 495V572H248ZM216 592H228V700H208L215 660ZM248 590H360V700L248 703Z'], yoko: [78, 0, 22, 50, 420, 440, 'M208 78V152L115 158 118 135 135 105 165 86ZM224 78L265 85 290 100 308 125 318 148 224 152ZM115 172L208 168V238L115 240ZM224 167L320 163 332 200V236L224 238ZM115 255L208 250V345H180V310L150 284H115ZM224 252L332 250V345H224Z'] },
+  kitchen: { tate: [60, 0, 40, 40, 420, 900, 'M194 228V340H80L82 305 100 270 130 243 160 231ZM210 228L245 232 280 248 303 270 318 310 320 338H210ZM83 360H194V462H83ZM210 360H322V460H210ZM83 480H194V545H83ZM210 478H322V545H210ZM83 562H194V638H165L146 652H83ZM210 562H322V653H210Z'], yoko: [60, 0, 40, 50, 760, 440, 'M338 104V172H168L180 150 215 125 270 108ZM358 104L425 108 480 125 515 148 527 170 358 172ZM170 186H338V248H170ZM358 186H527V248H358ZM170 265H338V298L302 312 295 325H170ZM358 265H527V325H358Z'] },
+});
+const MsxDayGlass = ({ at, way }) => {
+  const g = MSX_DAY_GLASS[at] && MSX_DAY_GLASS[at][way]; if (!g) return null; const [x, y, w, h, W, H, d] = g, id = `mdg-${at}-${way}`;
+  return <svg className="gl" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true" style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` }}>
+    <defs><clipPath id={id}><path d={d}/></clipPath><linearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4d5c78" stopOpacity=".96"/><stop offset=".5" stopColor="#66758c" stopOpacity=".84"/><stop offset="1" stopColor="#3f5260" stopOpacity=".7"/></linearGradient>
+      <pattern id={`${id}r`} width="46" height="90" patternUnits="userSpaceOnUse"><path d="M12 4l-6 30M36 26l-6 30M22 56l-6 28" stroke="#e6f0ff" strokeWidth="2.4" strokeLinecap="round" opacity=".8"/></pattern></defs>
+    <g clipPath={`url(#${id})`}><rect width={W} height={H} fill={`url(#${id}s)`}/><rect className="rn" y="-90" width={W} height={H + 90} fill={`url(#${id}r)`}/></g>
+  </svg>;
+};
+// 編成に同じ名前のモンスターが2体いる時・育てているモンスターと同じ名前の時は、文の中で見分けられる呼び方にする
+const msxDayCheer = (view, mon) => { const a = view && view.cheerName, b = view && view.cheer2Name; return { cheer: a && a === mon ? `仲間の${a}` : a, cheer2: b && b === a ? `もう1体の${b}` : b && b === mon ? `仲間の${b}` : b }; };
 function MsxDayStage({ run, id, c, view, ico }) {
   const s = run.s, d = msxDayOf(id, c) || MSX_DAY[id].q, [at, face, pose, more = '', things = ''] = d, calm = typeof msxFxCalm === 'function' && msxFxCalm();
   const lie = at === 'bed' || at === 'bedasa', sick = at === 'sick', bed = lie || sick, tags = more.split(' ').filter(Boolean), has = (k) => tags.includes(k), arg = (k) => { const t = tags.find((x) => x.startsWith(`${k}:`)); return t ? t.slice(k.length + 1) : ''; };
@@ -138,7 +153,7 @@ function MsxDayStage({ run, id, c, view, ico }) {
   const crew = arg('crew') ? team.filter(Boolean).slice(0, 2) : [];
   const props = things.split(' ').filter(Boolean).map((x) => { const m = /^([^@]+)@(\w+)(?::(\w+))?$/.exec(x); return m ? { n: m[1], w: m[2], a: m[3] || '' } : null; }).filter(Boolean);
   const pic = (n) => MSX_DAY_PROP[n];
-  const thing = (p, i) => (p.n === '?' ? (ico ? <div key={i} className={`dp ${p.w} ${p.a}`}>{ico}</div> : null) : p.a === 'juggle' ? <div key={i} className={`dp ${p.w} juggle`}>{['r', 'y', 'b'].map((k) => <img key={k} className={k} src={pic(p.n)} alt="" draggable={false}/>)}</div> : <div key={i} className={`dp ${p.w} ${p.a}`}><img src={pic(p.n)} alt="" draggable={false}/></div>);
+  const thing = (p, i) => (p.n === '?' ? (ico ? <div key={i} className={`dp w-${p.w} ${p.a}`}>{ico}</div> : null) : p.a === 'juggle' ? <div key={i} className="dp w-top juggle">{['r', 'y', 'b'].map((k) => <img key={k} className={k} src={pic(p.n)} alt="" draggable={false}/>)}</div> : <div key={i} className={`dp w-${p.w} ${p.a}`}><img src={pic(p.n)} alt="" draggable={false}/></div>);
   const lamps = (way) => (props.some((p) => p.w === 'lamps') ? MSX_DAY_LAMPS[way === 'yoko' ? 1 : 0].map(([x, y, z], i) => <div key={i} className="lamp" style={{ left: `${x}%`, top: `${y}%`, width: `${z}%`, animationDelay: `${i * -0.7}s` }}><img src={pic('lantern')} alt=""/></div>) : null);
   const desk = (way) => { const t = MSX_DAY_TABLE[at] && MSX_DAY_TABLE[at][way === 'yoko' ? 1 : 0]; return t ? props.filter((p) => p.w === 'table').map((p) => <img key={p.n} className="dt" src={pic(p.n)} alt="" draggable={false} style={{ left: `${t[0]}%`, top: `${t[1]}%`, width: `${t[2]}%` }}/>) : null; };
   const who = face ? <MsxEnAid key={`${at}${face}`} aid={s.aid} face={face} how={has('arun') ? 'run' : face === 'excited' ? 'hop' : 'stand'}/> : null;
@@ -147,9 +162,10 @@ function MsxDayStage({ run, id, c, view, ico }) {
   const solo = !face && !cast && !arg('foe') && !arg('pair') && !sick;
   return (
     <div ref={root} className={`care day at-${lie ? 'bed' : at} on${calm ? ' calm' : ''}${solo ? ' solo' : ''}${box && box.up < 175 ? ' short' : ''} ${light}${has('fever') ? ' fever' : ''}${arg('pair') && cast2 ? ' three' : ''}`} style={box ? msxCarePos({ w: box.w, h: fh }, s.species, false) : undefined} data-msx-day={id} data-msx-day-at={at}><style>{MSX_EN_CSS}{MSX_CARE_CSS}{MSX_DAY_CSS}</style>
-      <MsxCarePic key={at} k={bed ? (at === 'bedasa' || sick ? 'asa' : 'rest') : at} own={own} box={box} mid={box ? Math.max(box.up, bed ? 110 : 150) * 0.56 : 0} near={bed}>{lie ? (way, w, h) => <MsxCareSleeper sp={s.species} art={art} way={way} w={w} h={h}/> : sick ? (way, w, h) => <MsxCareSleeper sp="" head={MSX_DAY_SICK} art={<img src={msxEnBody(s.aid, 'crying')} alt=""/>} way={way} w={w} h={h} quiet/> : (way) => <>{light && !own ? null : light ? <i className="tint"/> : null}{lamps(way)}{desk(way)}</>}</MsxCarePic>
-      {(has('dim') && !own) || at === 'bed' ? <i className="dk"/> : null}{has('drops') && !calm ? <i className="drops"/> : null}
+      <MsxCarePic key={at} k={bed ? (at === 'bedasa' || sick ? 'asa' : 'rest') : at} own={own} box={box} mid={box ? Math.max(box.up, bed ? 110 : 150) * 0.56 : 0} near={bed}>{lie ? (way, w, h) => <MsxCareSleeper sp={s.species} art={art} way={way} w={w} h={h}/> : sick ? (way, w, h) => <MsxCareSleeper sp="" head={MSX_DAY_SICK} art={<img src={msxEnBody(s.aid, 'crying')} alt=""/>} way={way} w={w} h={h} quiet/> : (way) => <>{light && !own ? null : light ? <i className="tint"/> : null}{has('wet') ? <MsxDayGlass at={at} way={way}/> : null}{light === 'dawn' || light === 'eve' ? <i className="sky"/> : null}{lamps(way)}{desk(way)}</>}</MsxCarePic>
+      {(has('dim') && !own) || at === 'bed' ? <i className="dk"/> : null}{has('drops') && !calm && at !== 'shed' ? <i className="drops"/> : null}
       <div className="figs" style={{ height: fh }}>
+        {has('drops') && !calm && at === 'shed' ? <div className="eave"><i className="drops"/></div> : null}
         {crew.map((m, i) => mate(m, `crew c${i}`, arg('crew'), `c${i}`))}
         {arg('pair') ? <>{mate(cast, 'pr p0', arg('pair'), 'p0')}{mate(cast2, 'pr p1', arg('pair'), 'p1')}</> : arg('cast') ? mate(cast, 'cast', arg('cast'), 'cast') : null}
         {arg('foe') && large ? mate(lone(large), 'foe', arg('foe'), 'foe') : null}
@@ -197,21 +213,24 @@ const MSX_DAY_CSS = `
 .care.day .en-mon.slip .b{animation:dySlip 2.4s ease-in-out both}@keyframes dySlip{0%{transform:none}14%{transform:translateY(-10%) rotate(20deg)}26%{transform:translateY(4%) rotate(32deg) scale(1.06,.86)}40%,100%{transform:translateY(3%) rotate(27deg)}}
 /* 物 */
 .care.day .dp{position:absolute;z-index:4;width:calc(var(--u,3.7px)*20);aspect-ratio:1;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 3px 3px #0006)}.care.day .dp :is(img,span){position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:contain}
-.care.day .dp.mon{left:calc(var(--mx) - var(--u,3.7px)*9);bottom:7%}.care.day .nuzz~.dp.mon{left:calc(var(--ax) + var(--u,3.7px)*22)}.care.day .dp.mid{left:calc((var(--ax) + var(--mx))/2 - var(--u,3.7px)*2);bottom:1%;width:calc(var(--u,3.7px)*23)}.care.day .dp.aid{left:calc(var(--ax) + var(--u,3.7px)*10);bottom:30%;width:calc(var(--u,3.7px)*24)}
+.care.day .dp.w-mon{left:calc(var(--mx) - var(--u,3.7px)*10);bottom:8%}.care.day .nuzz~.dp.w-mon{left:calc(var(--ax) + var(--u,3.7px)*22)}.care.day .dp.w-cheek{left:calc(var(--mx) - var(--u,3.7px)*21);bottom:calc(var(--u,3.7px)*var(--hy,50)*.4)}.care.day .dp.w-mid{left:calc((var(--ax) + var(--mx))/2 - var(--u,3.7px)*2);bottom:1%;width:calc(var(--u,3.7px)*23)}.care.day .dp.w-aid{left:calc(var(--ax) + var(--u,3.7px)*10);bottom:30%;width:calc(var(--u,3.7px)*24)}
 .care.day .dt{position:absolute;height:auto;transform:translate(-50%,-100%);filter:drop-shadow(0 3px 2px #0005)}
-.care.day .dp.kid{left:calc(46% + var(--u,3.7px)*2);bottom:19%;width:calc(var(--u,3.7px)*24)}
-.care.day .dp.side{left:auto;right:0;transform:none;bottom:24%;width:calc(var(--u,3.7px)*50);z-index:1}.care.day .dp.side~*{z-index:3}
-.care.day .dp.air{left:calc(var(--mx) - var(--u,3.7px)*18);bottom:calc(var(--u,3.7px)*(var(--hy,50) - 2));width:calc(var(--u,3.7px)*15)}
-.care.day .dp.flit{animation:dyFlit 5s ease-in-out infinite}@keyframes dyFlit{0%,100%{margin:0 0 0 0}25%{margin:0 0 6% 12%}50%{margin:0 0 -2% 22%}75%{margin:0 0 7% 8%}}.care.day .dp.flit img,.care.day .dp.fly img{animation:dyWing .26s ease-in-out infinite alternate}@keyframes dyWing{from{transform:rotate(12deg)}to{transform:rotate(12deg) scaleX(.45)}}
-.care.day .dp.fly{animation:dyFly 2.6s ease-in-out infinite}@keyframes dyFly{0%,100%{margin:0 0 0 14%}25%{margin:0 0 7% 2%}50%{margin:0 0 0 -16%}75%{margin:0 0 8% 0}}
+.care.day .dp.w-kid{left:calc(46% + var(--u,3.7px)*2);bottom:19%;width:calc(var(--u,3.7px)*24)}
+.care.day .dp.w-side{left:auto;right:0;transform:none;bottom:24%;width:calc(var(--u,3.7px)*50);z-index:1}.care.day .dp.w-side~*{z-index:3}
+.care.day .dp.w-air{left:calc(var(--mx) - var(--u,3.7px)*18);bottom:calc(var(--u,3.7px)*(var(--hy,50) + 4));width:calc(var(--u,3.7px)*15)}
+.care.day .dp.flit{animation:dyFlit 5s ease-in-out infinite}@keyframes dyFlit{0%,100%{margin:0 0 0 0}25%{margin:0 0 6% 12%}50%{margin:0 0 1% 22%}75%{margin:0 0 7% 8%}}.care.day .dp.flit img,.care.day .dp.fly img{animation:dyWing .26s ease-in-out infinite alternate}@keyframes dyWing{from{transform:rotate(12deg)}to{transform:rotate(12deg) scaleX(.45)}}
+.care.day .dp.fly{animation:dyFly 2.6s ease-in-out infinite}@keyframes dyFly{0%,100%{margin:0 0 0 14%}25%{margin:0 0 7% 8%}50%{margin:0 0 1% 0}75%{margin:0 0 8% 6%}}
 .care.day .dp.bite img{animation:dyBite 2.6s ease-in both}@keyframes dyBite{0%,20%{transform:none}30%,45%{transform:scale(.82)}55%,70%{transform:scale(.6)}82%,100%{transform:scale(.36)}}
 .care.day .dp.wave img{animation:dyWave 1s ease-in-out infinite;transform-origin:35% 90%}@keyframes dyWave{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(14deg)}}
-.care.day .dp.juggle{bottom:calc(var(--u,3.7px)*30);filter:none;width:calc(var(--u,3.7px)*26)}.care.day .dp.juggle img{animation:dyJug 1.5s linear infinite}.care.day .juggle .r{clip-path:circle(20% at 49.7% 30.6%);--ox:0.3%;--oy:18.8%}.care.day .juggle .y{clip-path:circle(18.8% at 27% 67.2%);--ox:22.3%;--oy:-17.2%;animation-delay:-.5s!important}.care.day .juggle .b{clip-path:circle(19% at 72.6% 67.8%);--ox:-22%;--oy:-17.8%;animation-delay:-1s!important}
-@keyframes dyJug{0%,100%{transform:translate(calc(var(--ox) - 46%),calc(var(--oy) + 34%))}18%{transform:translate(calc(var(--ox) - 24%),calc(var(--oy) - 34%))}30%{transform:translate(var(--ox),calc(var(--oy) - 52%))}42%{transform:translate(calc(var(--ox) + 24%),calc(var(--oy) - 34%))}60%{transform:translate(calc(var(--ox) + 46%),calc(var(--oy) + 34%))}80%{transform:translate(var(--ox),calc(var(--oy) + 50%))}}
+.care.day .dp.juggle{left:var(--mx);bottom:calc(var(--u,3.7px)*(var(--hy,50) - 3));filter:none;width:calc(var(--u,3.7px)*25)}.care.day .dp.juggle img{animation:dyJug 1.5s linear infinite}.care.day .juggle .r{clip-path:circle(20% at 49.7% 30.6%);--ox:0.3%;--oy:18.8%}.care.day .juggle .y{clip-path:circle(18.8% at 27% 67.2%);--ox:22.3%;--oy:-17.2%;animation-delay:-.5s!important}.care.day .juggle .b{clip-path:circle(19% at 72.6% 67.8%);--ox:-22%;--oy:-17.8%;animation-delay:-1s!important}
+@keyframes dyJug{0%,100%{transform:translate(calc(var(--ox) - 72%),calc(var(--oy) + 6%))}14%{transform:translate(calc(var(--ox) - 56%),calc(var(--oy) - 44%))}32%{transform:translate(var(--ox),calc(var(--oy) - 74%))}50%{transform:translate(calc(var(--ox) + 56%),calc(var(--oy) - 44%))}64%{transform:translate(calc(var(--ox) + 72%),calc(var(--oy) + 6%))}82%{transform:translate(var(--ox),calc(var(--oy) + 10%))}}
+.care.day.short .dp.juggle{left:84%;bottom:calc(var(--u,3.7px)*74);width:calc(var(--u,3.7px)*15)}.care.day.short .dp.w-air{left:78%;bottom:calc(var(--u,3.7px)*80);width:calc(var(--u,3.7px)*14)}
 /* 光と天気 */
-.care.day .pic .tint{position:absolute;inset:0;mix-blend-mode:multiply;pointer-events:none}.care.day.eve .tint{background:linear-gradient(#ffb184,#ffcf9a 45%,#ffc6a0)}.care.day.dawn .tint{background:linear-gradient(#c6b4ff,#ffd3c4 34%,#e8d8f4 60%,#d4ccf0)}.care.day.gloom .tint{background:linear-gradient(#8f9dba,#b4bccf)}.care.day.dim .tint{background:linear-gradient(#34459c,#4b60b4 40%,#5668b4)}
+.care.day .pic .tint{position:absolute;inset:0;mix-blend-mode:multiply;pointer-events:none}.care.day.eve .tint{background:linear-gradient(#ffd6bc,#ffd0a4 45%,#ffc6a0)}.care.day.dawn .tint{background:linear-gradient(#f0e6ff,#ffe9e2 34%,#e6dcf4 60%,#d8d2f0)}.care.day.gloom .tint{background:linear-gradient(#8f9dba,#b4bccf)}.care.day.dim .tint{background:linear-gradient(#34459c,#4b60b4 40%,#5668b4)}
+.care.day .pic .sky{position:absolute;inset:0;pointer-events:none}.care.day.eve .sky{background:linear-gradient(#ff7a4ae0,#ff9d62d0 14%,#ffc98698 28%,#ffc07a30 43%,#ffc07a00 56%)}.care.day.dawn .sky{background:linear-gradient(#cdb8f5c8,#ffd3dcb8 15%,#fff0dca0 29%,#fff3e660 42%,#fff3e600 58%)}.care.day.eve::after,.care.day.dawn::after{opacity:.15}
+.care.day .gl{position:absolute;display:block}.care.day .gl .rn{animation:dyRn .5s linear infinite}@keyframes dyRn{to{transform:translateY(90px)}}
 .care.day .lamp{position:absolute;aspect-ratio:1;transform:translate(-50%,-100%);animation:dyLamp 2.8s ease-in-out infinite}.care.day .lamp::before{content:'';position:absolute;inset:-85%;border-radius:50%;background:radial-gradient(closest-side,#ffd36ab8,#ffb84a44 45%,#ffb84a00)}.care.day .lamp img{position:relative;display:block;width:100%}@keyframes dyLamp{0%,100%{filter:brightness(1)}50%{filter:brightness(1.14)}}
-.care.day .drops{position:absolute;inset:-60% -10% 0;z-index:2;pointer-events:none;opacity:.55;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='160'%3E%3Cg stroke='%23dcecff' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M20 10l-5 22M70 40l-5 22M104 92l-5 22M44 104l-5 22M88 134l-4 18M8 74l-4 18'/%3E%3C/g%3E%3C/svg%3E") 0 0/120px 160px;animation:dyDrops .42s linear infinite}@keyframes dyDrops{to{transform:translate(-36px,160px)}}.care.day.at-shed .drops{clip-path:inset(0 0 calc(var(--u,3.7px)*52) 14%)}
+.care.day .drops{position:absolute;inset:-60% -10% 0;z-index:2;pointer-events:none;opacity:.55;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='160'%3E%3Cg stroke='%23dcecff' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M20 10l-5 22M70 40l-5 22M104 92l-5 22M44 104l-5 22M88 134l-4 18M8 74l-4 18'/%3E%3C/g%3E%3C/svg%3E") 0 0/120px 160px;animation:dyDrops .42s linear infinite}@keyframes dyDrops{to{transform:translate(-36px,160px)}}.care.day .eave{position:absolute;left:15%;right:0;top:0;bottom:36%;overflow:hidden}
 .care.day .fl{position:absolute;inset:0;z-index:7;pointer-events:none;background:#fff;opacity:0;animation:dyFl 2.4s ease-out .35s 2}@keyframes dyFl{0%{opacity:0}2%{opacity:.85}14%,100%{opacity:0}}
 .care.day.at-room .pic{background:linear-gradient(#0a1238,#26367c)}.care.day.at-roomday .pic{background:linear-gradient(#5cb8f4,#c8ecff)}
 .care.day.at-sick .en-mon.me{left:72%}.care.day.fever .en-aid img,.care.day.fever .zz img{filter:sepia(.18) saturate(1.45) hue-rotate(-12deg)}

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ふだんの出来事・助手の日々の場面(56-monsuc-daily.jsx の表 MSX_DAY)を、選ぶ前と選んだ後で撮る。先に node tools/build.js
-//   node tools/success/monsuc-day-shoot.js --out <フォルダ> [--ids ev.daily.night,ev.daily.dream] [--w 390 --h 844] [--sp Mocchi] [--aid mua] [--dsf 1] [--q 選ぶ前だけ] [--root <前の版のフォルダ> --ids …]
+//   node tools/success/monsuc-day-shoot.js --out <フォルダ> [--ids ev.daily.night,ev.daily.dream] [--w 390 --h 844] [--sp Mocchi] [--aid mua] [--dsf 1] [--q 選ぶ前だけ] [--same 編成に同じ名前を2体] [--root <前の版のフォルダ> --ids …]
 'use strict';
 const fs = require('fs'); const { open } = require('./monsuc-perf-run'); const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i < 0 ? d : A[i + 1]; };
 const OUT = opt('--out', '/tmp/monsuc-day'), W = Number(opt('--w', 390)), H = Number(opt('--h', 844)); fs.mkdirSync(OUT, { recursive: true });
@@ -11,7 +11,7 @@ const until = async (f, ms = 8000) => { const t = Date.now(); while (Date.now() 
   const all = await p.evaluate(() => (typeof MSX_DAY === 'undefined' ? [] : Object.keys(MSX_DAY))), ids = opt('--ids') ? opt('--ids').split(',') : all, base = await p.evaluate(() => localStorage.getItem(MSX_KEYS.run)); let ng = 0;
   for (const id of ids) for (const c of A.includes('--q') ? ['q'] : ['q', 'a', 'b', 'c']) {
     const has = await p.evaluate(({ id, c }) => c === 'q' || typeof MSX_DAY === 'undefined' || !!(MSX_DAY[id][c] || MSX_DAY[id][`${c}.ok`] || (c === 'a' && (MSX_DAY[id].z || MSX_DAY[id].ok))), { id, c }); if (!has) continue;
-    const ok = await p.evaluate(({ id, base, aid0 }) => { const { SUC } = msxSuc, R = JSON.parse(base), m = /^scn\.(\w+)\.uq/.exec(id); let s = { ...R.s, acted: false, aid: m ? m[1] : aid0 }; s = SUC.events.open(s, 'start').state; s.ev.pend = { id, slot: 'start', turn: s.turn, ...(/^ev\.team/.test(id) ? { cheer: 0, cheer2: 1 } : {}) }; const o = SUC.events.open(s, 'start'); if (!o.out || !o.out.ev || o.out.ev.id !== id) return false; localStorage.setItem(MSX_KEYS.run, JSON.stringify({ ...R, s: o.state, phase: 'event', out: { ev: o.out.ev, slot: 'start' } })); return true; }, { id, base, aid0: opt('--aid', 'mua') });
+    const ok = await p.evaluate(({ id, base, aid0, same }) => { const { SUC } = msxSuc, R = JSON.parse(base), m = /^scn\.(\w+)\.uq/.exec(id); let s = { ...R.s, acted: false, aid: m ? m[1] : aid0 }; if (!s.team.length || same) s.team = ['Golem', 'Golem', 'Pixie'].map((sp) => ({ kind: 'base', species: sp, name: same && sp === 'Golem' ? 'ゴーレム' : ALL_PLAYER_MONSTERS[sp].name, top: ['pow', 'life'], bond: 50 })); s = SUC.events.open(s, 'start').state; s.ev.pend = { id, slot: 'start', turn: s.turn, ...(/^ev\.team/.test(id) ? { cheer: 0, cheer2: 1 } : {}) }; const o = SUC.events.open(s, 'start'); if (!o.out || !o.out.ev || o.out.ev.id !== id) return false; localStorage.setItem(MSX_KEYS.run, JSON.stringify({ ...R, s: o.state, phase: 'event', out: { ev: o.out.ev, slot: 'start' } })); return true; }, { id, base, aid0: opt('--aid', 'mua'), same: A.includes('--same') });
     if (!ok) { console.log('出せない話', id); ng++; break; }
     // モンサクの最初の画面を開き直して、続きから入る
     await press(p, '中断'); await until(() => press(p, 'ホームへ戻る')); await until(() => p.evaluate(() => { const e = document.querySelector('[data-home-monhero-success]'); if (e) e.click(); return !!e; })); await until(() => press(p, '^続きから')); await until(() => p.$('[data-msx-day],.msx-evsc'));
