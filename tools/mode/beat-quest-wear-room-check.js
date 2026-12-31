@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // ビートクエストの装備の見た目(39-beat-quest-wear.jsx)を一式着けても、技の絵が、絵を並べる面(2048角)に全部入るか。
 //   入らない絵は黙って描かれない(スエゾーの「食う」で、土けむりと光が消えていた・2026-12-31)。装備を着けられるモンスターの、自分の技・武器の技・ボスの技を受ける時を、装備なしと一式とで舞台を組み立てて比べ、一式の時だけ足りない絵を数える
-//   node tools/mode/beat-quest-wear-room-check.js [--sp Suezo,Mocchi] [--tech 食う] [--dpr 3] [--sizes 844x390,390x844] [--ranks U,t08,t14(既定は U と t14)] [--list]
+//   node tools/mode/beat-quest-wear-room-check.js [--sp Suezo,Mocchi] [--tech 食う] [--dpr 3] [--sizes 844x390,390x844] [--ranks U,t08,t14(既定は U と t14)] [--list] [--soon]
+//   --soon … まだ公開していないモンスターの体の表(39-beat-quest-wear-kids.jsx)も、検査するページの中だけで入れて見る
 //   仕組みは beat-quest-bout-room-check.js と同じ(置き場所の計算は舞台の本体のまま・WebGL へ写す所だけ空にする)
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright'), ROOT = path.resolve(__dirname, '../..'), A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : d; };
@@ -13,7 +14,7 @@ const wear = require('./beat-quest-wear-inject.js');
   const br = await chromium.launch({ ...(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const open = async () => { const pg = await (await br.newContext({ serviceWorkers: 'block', deviceScaleFactor: DPR })).newPage(); await pg.addInitScript(() => { window.__mhBeatQuestFull = window.__mhBeatQuestAllChapters = window.__mhBeatQuestWield = true; }); await pg.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
     await pg.goto(`http://localhost:${srv.address().port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' }); await pg.waitForFunction(() => typeof BEAT_QUEST_BOUT === 'object' && typeof msxFxEngine === 'function' && typeof beatQuestStoryBossOf === 'function' && typeof BEAT_QUEST_WEAR_IN === 'object' && !!BEAT_QUEST_WEAR_IN.stage && typeof beatQuestTurnStart === 'function', null, { timeout: 60000 });
-    await wear.dress(pg, []); await pg.evaluate(() => { const get = HTMLCanvasElement.prototype.getContext, none = () => ({}); // WebGL は、写す所が空の代わりの物にする
+    if (A.includes('--soon')) await wear.load(pg); await wear.dress(pg, []); await pg.evaluate(() => { const get = HTMLCanvasElement.prototype.getContext, none = () => ({}); // WebGL は、写す所が空の代わりの物にする
       HTMLCanvasElement.prototype.getContext = function (k, ...a) { if (k !== 'webgl') return get.call(this, k, ...a); const o = { canvas: this, isContextLost: () => false, getProgramParameter: () => true, getExtension: () => null }; return new Proxy(o, { get: (t, n) => (n in t ? t[n] : n in WebGLRenderingContext ? WebGLRenderingContext[n] : none) }); };
       const put = BEAT_QUEST_WEAR_IN.stage; window.__put = 0; BEAT_QUEST_WEAR_IN.stage = (...a) => { window.__put++; return put(...a); }; }); return pg; };
   const pages = await Promise.all([1, 2, 3, 4].map(open));
