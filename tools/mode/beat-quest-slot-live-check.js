@@ -18,6 +18,8 @@ function fixture() {
     [P + 'farm_v1']: { v: 1, shard: 851, exp: 704, mats: {grass: 4}, owed: [], perks: perks(1) },
     [P + 'weapons_v3']: { v: 3, items: [1,2,3].map(n => ({uid: 'audit-weapon' + n, form: 'spear', rarity: 'N', tier: 1, plus: n, dup: 0})) },
     mh_beat_quest_items_v1: { dino: 1, hikari: 1, ice: 1, oily: 2 },
+    // 今日の助手どうしの会話は、もう済んだ事にする。検査の途中で始まると、助手の記録が書かれて、切り替えで保存が変わったように見える(日の区切りは朝4時)
+    mh_assistant_peer_talk_day_v1: { day: new Date(Date.now() + 5 * 3600000).toISOString().slice(0, 10), home: 99, other: 99 },
     mh_playtime_v1:{totalMs:0,since:null,days:0,today:{day:null,ms:0},longest:{day:null,ms:0}},mh_breeder_name:'切替検査', mh_onboarded: true, mh_beat_quest_preview_proto: 1,
     mh_battle_tutorial_seen_v1:true,mh_battle_tutorial_guide_shown_v1:true,mh_masu_migrated:true,mh_inherited_unique_level_compensation_v1:true,mh_inherited_unique_level_compensation_pending_v1:false,mh_tutorial_seen_v1:true,mh_first_battle_done_v1:true,mh_breeder_icon:'Mocchi',mh_update_notice_style_v1:'OFF',mh_rhythm_tutorial_seen_v1:true,mh_quick_rhythm_intro_seen_v1:true,mh_quick_rhythm_bg_seen_v1:true };
   for (const n of [1,2,3]) {
