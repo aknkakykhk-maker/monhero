@@ -487,6 +487,7 @@ const BEAT_QUEST_STORE = (() => {
         if ('attack' in patch && !(state.attackOk && BEAT_QUEST_SAVE_KEYS.attack)) { emit(); return false; } // ビートアタックの記録も、読めた時だけ書く
         if (!state.farmOk && 'farm' in patch) { emit(); return false; } // 周回の記録も、読めた時だけ書く
         if ((!state.armOk && ('arms' in patch || 'armWield' in patch)) || ('combo' in patch && (state.combo.locked || !beatQuestComboForSave(patch.combo)))) { emit(); return false; }
+        if (patch.arms && typeof beatQuestArmsMeet === 'function') patch = { ...patch, arms: beatQuestArmsMeet(before.arms, patch.arms) }; // 図鑑の「見つけた品」
         // まとめた形: 装備の4つは袋へ、残りは今のキーへ。どちらも beatQuestSaveKeys が1つの印でまとめて書く
         if (!common && GC_FIELDS.some((f) => f in patch)) { emit(); return false; } // 袋が読めていない: 装備は書かない
         const gcPatch = common ? Object.fromEntries(GC_FIELDS.filter((f) => f in patch).map((f) => [f, patch[f]])) : null;
@@ -517,6 +518,10 @@ const BEAT_QUEST_STORE = (() => {
         if (separatePerks && patch.farm && patch.farm.slotPerks !== before.farm.slotPerks) {
           if (!beatQuestPerkBox(patch.farm.slotPerks)) return false;
           writes.push([BEAT_QUEST_SLOT_PERKS, patch.farm.slotPerks, before.farm.slotPerks]);
+        }
+        // 図鑑の「見つけた品」が増える時は、書く前に空きを見る。保存がほぼ満杯なら増やさずに書く(鍵や名前のような小さい書き込みまで断らない)。writes は新しい中身と前の中身 = 印と本体の分
+        if (patch.arms && patch.arms.met !== before.arms.met && typeof storageHasRoom === 'function' && !storageHasRoom(JSON.stringify(writes).length)) {
+          const at = writes.findIndex(([k]) => k === BEAT_QUEST_ARMS_KEY); patch = { ...patch, arms: { ...patch.arms, met: before.arms.met } }; writes[at] = [writes[at][0], saveVal('arms', patch.arms), writes[at][2]];
         }
         if (!tavern && !(await canWrite(writes.map(([k]) => k)))) { emit(); return false; }
         // 続きの記録も、この更新で増えた物と同じ1回の保存で書く。ほかに書く物が無い時は、書けなくても遊びを止めない
