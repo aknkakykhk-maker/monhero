@@ -1,4 +1,4 @@
-// モンヒロサクセスの試合の終わり・優勝・育成の終わりの絵を作る(題字6つ・表彰台・回る光)と、休む・遊ぶ・通院の小物(ball・bag・med)。自作の立体で、外の絵は使わない
+// モンヒロサクセスの試合の終わり・優勝・育成の終わりの絵を作る(題字6つ・表彰台・回る光)。自作の立体で、外の絵は使わない
 //   three・opentype.js・題字の字体(Mochiy Pop One・SIL OFL 1.1)は、別の場所に npm で入れて、そのフォルダを渡す:
 //     npm i three@0.170 opentype.js @expo-google-fonts/mochiy-pop-one
 //     node tools/success/ending-props/render.js --mods <入れたフォルダ>/node_modules [--only w-win,podium,ray,…] [--out <フォルダ>]
@@ -28,8 +28,6 @@ const WORDS = [['w-win', 'gold', ['勝ち！'], 260], ['w-lose', 'calm', ['負�
   const want = (n) => !only.length || only.includes(n);
   for (const [name, pal, rows, height] of WORDS) if (want(name)) await save(name, await p.evaluate((a) => window.draw(...a), ['title', pal, glyphs(rows)]), { height });
   if (want('podium')) await save('podium', await p.evaluate((a) => window.draw(...a), ['podium', '', null]), { width: 720 });
-  // 休む・遊ぶ・通院の小物は images/success/care へ
-  const care = path.join(path.dirname(out), 'care'); for (const [name, width] of [['ball', 200], ['bag', 320], ['med', 160]]) if (want(name)) { fs.mkdirSync(care, { recursive: true }); await save(path.join('..', 'care', name), await p.evaluate((a) => window.draw(...a), [name, '', null]), { width }); }
   // 回る光の筋(CSS の円すいの塗りより軽いので、1枚の絵にしておく)
   if (want('ray')) { const w = Array.from({ length: 18 }, (_, i) => { const t = i * Math.PI / 9, q = t + 0.15; return `<path d="M320 320L${320 + Math.cos(t) * 330} ${320 + Math.sin(t) * 330}L${320 + Math.cos(q) * 330} ${320 + Math.sin(q) * 330}Z"/>`; }).join(''); await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640"><defs><radialGradient id="g"><stop offset=".08" stop-color="#ffe48a" stop-opacity=".62"/><stop offset=".95" stop-color="#ffe48a" stop-opacity="0"/></radialGradient></defs><mask id="m"><rect width="640" height="640" fill="#000"/><g fill="#fff">${w}</g></mask><circle cx="320" cy="320" r="320" fill="url(#g)" mask="url(#m)"/></svg>`)).webp({ quality: 62, alphaQuality: 60 }).toFile(path.join(out, 'ray.webp')); }
   await b.close(); srv.close();

@@ -55,21 +55,7 @@ const podium = () => {
   g.add(me(ext(star(5, 0.5, 0.24), 0.08, 0.09), gold, 0, 0.82, 1.2), me(ext(star(5, 0.27, 0.13), 0.06, 0.07), met('#dfe6f2', 0.25), -2.25, 0.44, 1.02), me(ext(star(5, 0.22, 0.105), 0.06, 0.07), met('#d08a4c', 0.3), 2.25, 0.32, 1.02));
   return g;
 };
-const sph = (r = 1, a = 48, b = 32) => new T.SphereGeometry(r, a, b), cyl = (a, b, h, n = 56) => new T.CylinderGeometry(a, b, h, n);
-const lathe = (P, m, n = 64) => me(new T.LatheGeometry(P.map(([r, y]) => new T.Vector2(r, y)), n), m);
-const heart = (k) => sh((q) => { q.moveTo(0, -0.95 * k); q.bezierCurveTo(-0.55 * k, -0.5 * k, -1.05 * k, -0.1 * k, -1.05 * k, 0.38 * k); q.bezierCurveTo(-1.05 * k, k, -0.25 * k, 1.08 * k, 0, 0.5 * k); q.bezierCurveTo(0.25 * k, 1.08 * k, 1.05 * k, k, 1.05 * k, 0.38 * k); q.bezierCurveTo(1.05 * k, -0.1 * k, 0.55 * k, -0.5 * k, 0, -0.95 * k); });
-// ---- 休む・遊ぶ・通院の小物(56-monsuc-care.jsx) ----
-// 遊びのボール: 6色の布をぬい合わせた玉。ぬい目は少しへこませる
-const ball = () => { const g = new T.Group(), C = ['#ff4d5e', '#fff6e4', '#ffc62e', '#3f9bff', '#fff6e4', '#42c77a']; C.forEach((c, i) => { const G = new T.SphereGeometry(1, 24, 48, i * Math.PI / 3, Math.PI / 3), P = G.attributes.position; for (let j = 0; j < P.count; j++) { const x = P.getX(j), y = P.getY(j), z = P.getZ(j), u = G.attributes.uv.getX(j), k = 1 + 0.045 * Math.sin(Math.PI * Math.min(1, Math.max(0, u))) ** 0.5; P.setXYZ(j, x * k, y * (0.99 + 0.02 * Math.sin(u * Math.PI)), z * k); } G.computeVertexNormals(); g.add(me(G, mt(c, 0.5, { clearcoat: 0.45 }))); }); for (const y of [-1, 1]) g.add(me(cyl(0.2, 0.2, 0.08), mt('#fff6e4', 0.4), 0, y * 0.985, 0)); return g; };
-// 診察かばん: 革のかばん・金の口金・持ち手・ハートの印
-const bag = () => { const g = new T.Group(), lea = mt('#a8552a', 0.5, { clearcoat: 0.5 }), dk = mt('#6b2f14', 0.6), gold = met('#ffc23a', 0.22), side = sh((q) => { q.moveTo(-1.35, -0.85); q.quadraticCurveTo(-1.5, -0.85, -1.48, -0.6); q.lineTo(-1.2, 0.45); q.quadraticCurveTo(-1.1, 0.75, -0.8, 0.75); q.lineTo(0.8, 0.75); q.quadraticCurveTo(1.1, 0.75, 1.2, 0.45); q.lineTo(1.48, -0.6); q.quadraticCurveTo(1.5, -0.85, 1.35, -0.85); });
-  g.add(me(ext(side, 1.0, 0.16, 8), lea), me(new T.BoxGeometry(2.0, 0.16, 0.5), gold, 0, 0.86, 0), me(cyl(0.12, 0.12, 0.24), gold, 0, 0.94, 0.26, 1, [Math.PI / 2, 0, 0]), me(new T.BoxGeometry(2.95, 0.18, 1.2), dk, 0, -0.93, 0)); const h = new T.CatmullRomCurve3([[-0.62, 0.9, 0], [-0.55, 1.32, 0], [0, 1.48, 0], [0.55, 1.32, 0], [0.62, 0.9, 0]].map((v) => new T.Vector3(...v))); g.add(me(new T.TubeGeometry(h, 40, 0.095, 14), dk)); g.add(me(cyl(0.52, 0.52, 0.1), mt('#fff6e4', 0.4), 0, -0.1, 0.72, 1, [Math.PI / 2, 0, 0]), me(ext(heart(0.32), 0.08, 0.05), mt('#ff4d6a', 0.25, { clearcoat: 1 }), 0, -0.08, 0.82)); for (const x of [-0.95, 0.95]) g.add(me(new T.BoxGeometry(0.2, 1.62, 0.05), dk, x, -0.08, 0.68)); return g; };
-// 飲み薬: 緑の薬の入ったびん・コルクの栓・葉の札
-const med = () => { const g = new T.Group(); g.add(lathe([[0, -1.2], [0.74, -1.2], [0.84, -1.08], [0.84, 0.3], [0.62, 0.66], [0.32, 0.8], [0.32, 1.1], [0.4, 1.14], [0.4, 1.24], [0, 1.24]], mt('#5fd48a', 0.12, { clearcoat: 1, emissive: '#2aa35a', emissiveIntensity: 0.28 })), me(cyl(0.3, 0.27, 0.42), mt('#c08a4e', 0.8), 0, 1.4, 0), me(new T.CylinderGeometry(0.86, 0.86, 0.86, 48, 1, true, -0.95, 1.9), mt('#fff6e4', 0.6, { side: T.DoubleSide }), 0, -0.42, 0)); const leaf = sh((q) => { q.moveTo(0, -0.34); q.bezierCurveTo(-0.34, -0.1, -0.24, 0.24, 0, 0.36); q.bezierCurveTo(0.24, 0.24, 0.34, -0.1, 0, -0.34); }); g.add(me(ext(leaf, 0.05, 0.03), mt('#2fa85a', 0.3), 0, -0.42, 0.9, 0.9, [0, 0, -0.5]), me(sph(0.06), mt('#ffffff', 0.1), -0.42, 0.18, 0.72)); return g; };
 window.draw = (kind, id, arg) => {
-  if (kind === 'ball') return shoot(ball(), 512, 512, { rot: [0.5, 0.35, -0.35], pad: 1.04 });
-  if (kind === 'bag') return shoot(bag(), 640, 640, { rot: [0.14, -0.32, 0], pad: 1.04 });
-  if (kind === 'med') return shoot(med(), 512, 640, { rot: [0.08, -0.2, 0.06], pad: 1.04 });
   if (kind === 'podium') return shoot(podium(), 1400, 700, { rot: [0.13, 0, 0], pad: 1.02, look: 0.12, fov: 18 });
   if (kind === 'title') return shoot(title(arg, id), 1400, 760, { rot: [-0.06, 0, 0], fov: 14 });
   return null;
