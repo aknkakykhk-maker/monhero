@@ -168,6 +168,19 @@ const Audio_ = (() => {
   // 表は node tools/stamp-audio-keys.js が音源の中身から作り直す(build.js が毎回呼ぶ)。
   const AUDIO_CACHE_KEYS = {
 // <audio-cache-keys>
+    "audio/amb-abyss.mp3": "69ece3c44a9d",
+    "audio/amb-brook.mp3": "7b3afa4aa7ae",
+    "audio/amb-canal.mp3": "94174474df83",
+    "audio/amb-cavern.mp3": "2b75e7cb29f6",
+    "audio/amb-clock.mp3": "d110fc720ec6",
+    "audio/amb-forest.mp3": "82f165e7ed1f",
+    "audio/amb-hall.mp3": "37394503b761",
+    "audio/amb-harbor.mp3": "3c7b5220fedd",
+    "audio/amb-insects.mp3": "c4057be64cff",
+    "audio/amb-island.mp3": "3276018ec695",
+    "audio/amb-lighthouse.mp3": "797d8b893bb2",
+    "audio/amb-square.mp3": "c085d5fcd647",
+    "audio/amb-stars.mp3": "df143d470b93",
     "audio/bgm-4u-hitasura.mp3": "f4fb42472438",
     "audio/bgm-a-world-yet-to-sing.mp3": "0753971e73e9",
     "audio/bgm-against-my-own-shadow.mp3": "b43d691d4773",
@@ -3372,6 +3385,9 @@ const Audio_ = (() => {
         hallWarm: ['rec:fire'], hallWarmClock: ['clock', 'rec:fire-'], snowMorning: ['rec:windSoft'],
         // ビートクエスト第1章の場所(39-beat-quest-story-sound.jsx)。bqAir は「音が無い」場面の、ごく小さい空気の音
         bqAir: ['rec:draft-'], bqRoom: ['rec:draft'], bqCellar: ['rec:hollow-', 'rec:drip-'], bqInn: ['rec:fire-'], bqWind: ['rec:windSoft-'], bqGale: ['rec:wind-'], bqCave: ['rec:dungeon-', 'rec:drip'], bqNight: ['rec:windSoft-', 'rec:fire-'], bqLow: ['rec:hollow-'], // 音量の初めの設定(30)では環境音が曲より大きくなりやすいので、曲より下に来るよう半分の層を使う
+        // 第2章から先の場所(番号21・r1226-729・745)。名前の付け方は 39-beat-quest-story-sound.jsx の BEAT_QUEST_FAR_AMB
+        bqHarbor: ['rec:harbor'], bqHarborIn: ['rec:harbor-'], bqLight: ['rec:lighthouse'], bqAbyss: ['rec:abyss'], bqIsland: ['rec:island'], bqForest: ['rec:forest'], bqInsects: ['rec:insects'], bqBrook: ['rec:brook', 'rec:forest-'],
+        bqSquare: ['rec:square'], bqCanal: ['rec:canal'], bqCavern: ['rec:cavern', 'rec:drip-'], bqClock: ['rec:clockHall'], bqStars: ['rec:stars'], bqHall: ['rec:hall'],
         bq0Out: ['rec:windSoft'], bq0Room: ['rec:draft'], // 部屋は館の room と同じすきま風(小さい層 draft- だと環境音の幅 -42dB を下回った・12/19)
       };
       //  録音の環境音(輪にした mp3)
@@ -3379,6 +3395,8 @@ const Audio_ = (() => {
         fire: 'audio/nv-amb-fire.mp3', windSoft: 'audio/nv-amb-wind-soft.mp3', wind: 'audio/nv-amb-wind.mp3', blizzard: 'audio/nv-amb-blizzard.mp3',
         wallWind: 'audio/nv-amb-wall-wind.mp3', draft: 'audio/nv-amb-draft.mp3', hollow: 'audio/nv-amb-hollow.mp3', dungeon: 'audio/nv-amb-dungeon.mp3',
         drip: 'audio/nv-amb-drip.mp3', boil: 'audio/nv-amb-boil.mp3',
+        harbor: 'audio/amb-harbor.mp3', lighthouse: 'audio/amb-lighthouse.mp3', abyss: 'audio/amb-abyss.mp3', island: 'audio/amb-island.mp3', forest: 'audio/amb-forest.mp3', insects: 'audio/amb-insects.mp3', brook: 'audio/amb-brook.mp3',
+        square: 'audio/amb-square.mp3', canal: 'audio/amb-canal.mp3', cavern: 'audio/amb-cavern.mp3', clockHall: 'audio/amb-clock.mp3', stars: 'audio/amb-stars.mp3', hall: 'audio/amb-hall.mp3',
       };
       const layers = NV_AMB_LAYERS[kind] || [];
       // 柱時計のチク・タク(clock の層)だけは「時計の音」の口へ通す(2026-11-29 社長「ここの、ちっちっちっていってる音の音量が変わらない」:

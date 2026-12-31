@@ -383,7 +383,7 @@ const BeatQuestFoeEntrance = ({ b, stage, onDone }) => {
   // 逆光が晴れたときから、戦いと同じ位置に糸を出す。縦長でも原画と糸の下端を合わせる。
   const tied = b.foe.port?.no === 19 || (b.foe.port?.no === 20 && !b.foe.port.untied);
   React.useEffect(() => { BEAT_QUEST_FOE_MET.add(stage.no); const spare = {}, dB = BEAT_QUEST_SE.master, on = typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function', T = [];
-    if (on) for (const [at, key, db] of long ? [[0, 'boss-rise', -9], [490, 'k-quake-2', -7], [1040, 'k-quake-1', -3], [hit, 'boss-slam', 0], [hit + 20, 'low-3', -3]] : [[0, 'foe-wave', -6], [hit, 'boss-slam', -1]]) T.push(setTimeout(() => beatQuestSeNow(beatQuestSeFile(key), { db: dB + db }, spare), at));
+    if (on) for (const [at, key, db] of long ? [[0, 'boss-rise', -9], [490, 'k-quake-2', -7], [1040, 'k-quake-1', -3], [hit, 'boss-slam', 0], [hit + 20, 'low-3', -3], [hit + 260, 'mb-p-clang', -3]] : [[0, 'foe-wave', -6], [hit, 'boss-slam', -1], [hit + 260, 'mb-p-clang', -4]]) T.push(setTimeout(() => beatQuestSeNow(beatQuestSeFile(key), { db: dB + db }, spare), at));
     T.push(setTimeout(onDone, long ? 2900 : 1300)); return () => T.forEach(clearTimeout); }, []);
   return (
     <div className={`bqfi${long ? ' long' : ''}${tied ? ' tied' : ''}`} data-beat-quest-boss-intro={long ? 'long' : 'short'} onClick={onDone}>
@@ -393,7 +393,7 @@ const BeatQuestFoeEntrance = ({ b, stage, onDone }) => {
         </div>
         {long ? ['s1', 's2', 's3'].map((k) => <i key={k} className={`step ${k}`}><i /><i /><i /></i>) : <i className="step s3"><i /><i /><i /></i>}
       </div>
-      <p><small>ボス</small><b>{beatQuestFoeNameWrap(b.foe.name)}</b></p>
+      <BeatQuestCelPlate el={beatQuestCelElOf(b.foe)} name={b.foe.name} at={hit + 260} />
     </div>
   );
 };
@@ -448,19 +448,18 @@ const BEAT_QUEST_FOE_STAGE_CSS = `
 .bqfi .ground{position:absolute;inset:0;animation:bqfiQuake var(--hit) linear both,bqfiLand .5s var(--hit) ease-out}
 .bqfi .sky{position:absolute;inset:-3%;background:linear-gradient(#0b0710d9,#1c0f1a66 45%,#0b0710e6),var(--bq-ch2-battle-bg,url('images/ui/beat-quest-battle/battle-bg.png')) center 62%/cover no-repeat}
 .bqfi .sun{position:absolute;left:50%;top:38%;width:150cqmax;height:150cqmax;margin:-75cqmax 0 0 -75cqmax;background:repeating-conic-gradient(from 5deg,#ffcf6a30 0 6deg,transparent 6deg 18deg);-webkit-mask-image:radial-gradient(closest-side,#000 6%,#0007 36%,transparent 66%);mask-image:radial-gradient(closest-side,#000 6%,#0007 36%,transparent 66%);opacity:0;animation:bqfiSun .6s var(--hit) ease-out both}
-.bqfi .art{position:absolute;left:-9%;right:-9%;top:4%;height:71%;transform-origin:50% 100%;animation:bqfiWalk var(--hit) linear both}
+.bqfi .art{position:absolute;left:-26%;right:-26%;top:5%;height:74%;transform-origin:50% 100%;animation:bqfiWalk var(--hit) linear both}
 .bqfi .art img{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none;object-fit:contain;object-position:center bottom}
 .bqfi .art .pit{position:absolute;left:20%;right:20%;bottom:-3%;height:12%;border-radius:50%;background:radial-gradient(50% 50%,#050304e0,#05030480 55%,transparent)}
 .bqfi .art .dark{filter:brightness(0);animation:bqfiHide .16s var(--hit) linear both}
 .bqfi .art .lit,.bqfi.tied .art>.bqpt-sign{opacity:0;animation:bqfiShow .12s var(--hit) linear both}
-.bqp-wide .bqfi.tied p{top:70%}
+.bqp-wide .bqfi.tied .bqpl{top:65%}
 .bqfi .art .eyes{animation:bqfiEyes var(--d) linear both}
 .bqfi .step{position:absolute;left:50%;bottom:25%;width:0;height:0;--at:.49s;--k:.6}.bqfi .step.s2{--at:1.04s;--k:.85}.bqfi .step.s3{--at:var(--hit);--k:1.25}
 .bqfi .step i{position:absolute;width:calc(58cqmin*var(--k));height:calc(22cqmin*var(--k));margin:calc(-11cqmin*var(--k)) 0 0 calc(-29cqmin*var(--k));border-radius:50%;background:radial-gradient(50% 50%,#d9c39ad0,#a98f6680 45%,transparent);opacity:0;animation:bqfiDust .75s var(--at) cubic-bezier(.12,.7,.3,1) both}
 .bqfi .step i:nth-child(1){--go:-62%}.bqfi .step i:nth-child(2){--go:62%}.bqfi .step i:nth-child(3){--go:0%}
-.bqfi p{position:absolute;left:0;right:0;top:70%;margin:0;padding:12px 10px 15px;text-align:center;color:#fff3d6;border:0 solid transparent;border-image:url('images/ui/beat-quest-battle/battle-threat.png') 24 fill / 14px / 0 stretch;animation:bqfiName .28s calc(var(--hit) + .04s) cubic-bezier(.15,.9,.3,1) both}
-.bqfi small{display:block;font:900 14px/1.3 var(--bq-serif);color:#ffd58a;letter-spacing:.2em}.bqfi b{display:block;font:900 min(12cqw,50px)/1.15 var(--bq-serif);word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
-.bqfi:not(.long){--d:1.3s;--hit:.24s}.bqfi.long{--d:2.9s;--hit:1.5s}.bqp-wide .bqfi .art{height:76%;top:0}.bqp-wide .bqfi p{top:66%;padding:6px 10px 8px}
+.bqfi .bqpl{top:73%;--ph:min(27cqw,22cqh)}
+.bqfi:not(.long){--d:1.3s;--hit:.24s}.bqfi.long{--d:2.9s;--hit:1.5s}.bqp-wide .bqfi .art{height:84%;top:-4%}.bqp-wide .bqfi .bqpl{top:62%;left:6%;right:6%;--ph:34cqh}
 @keyframes bqfiOut{0%,88%{opacity:1}100%{opacity:0;visibility:hidden}}
 @keyframes bqfiSun{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:rotate(5deg)}}
 @keyframes bqfiWalk{0%{transform:scale(.52) translateY(-6%);opacity:0}14%{opacity:1}30%{transform:scale(.56) translateY(-7%)}34%{transform:scale(.67,.62) translateY(-2%)}39%{transform:scale(.66) translateY(-4%)}66%{transform:scale(.7) translateY(-5%)}70%{transform:scale(.86,.79) translateY(0)}75%,92%{transform:scale(.84) translateY(-2%)}100%{transform:none}}
@@ -469,6 +468,5 @@ const BEAT_QUEST_FOE_STAGE_CSS = `
 @keyframes bqfiLand{0%{transform:none}16%{transform:translateY(2.8%)}40%{transform:translateY(-.7%)}100%{transform:none}}
 @keyframes bqfiDust{0%{opacity:0;transform:scale(.3,.3)}18%{opacity:.95}100%{opacity:0;transform:translate(var(--go),-34%) scale(1.5,1.25)}}
 @keyframes bqfiHide{to{opacity:0}}@keyframes bqfiShow{to{opacity:1}}@keyframes bqfiEyes{0%,18%{opacity:0}26%,100%{opacity:1}}
-@keyframes bqfiName{from{transform:translateX(-110%)}}
 @media(prefers-reduced-motion:reduce){.bqfi *{animation-duration:.01s!important;animation-delay:0s!important}.bqfi :is(.sun,.step){display:none}}
 `;

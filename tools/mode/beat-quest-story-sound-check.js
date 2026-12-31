@@ -6,6 +6,7 @@
 //  ① 後ろで流れる曲は、声が無いと測った曲だけ(場面の表・お話の表・第1〜12章の全部の行。相棒を選ぶ前と後の両方)
 //  ② 声ありを使ってよいのは、名指しの1本(旅の絵のお母さんの歌の一節・r1226-277)だけ
 //  ③ 第1章: 勝つまでは曲が鳴らず、環境音が必ず鳴っている(全部を消すと故障に聞こえる)。勝った行からは、その土地の曲
+//     第2章から先: 勝った後も曲なし・場所の環境音だけ(r1226-745)
 //  ④ 1回の音・環境音の名前とファイルがそろっている。戦いの3曲と、つなぎ目の秒が曲の中にある
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.resolve(__dirname, '../..'), read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
@@ -47,23 +48,29 @@ check('② 歌の一節のファイルは、名指しの1本だけ', !trip.lengt
 
 // ③ 第1章の流れ
 const ambNames = new Set([...(audio.match(/const NV_AMB_LAYERS = \{[\s\S]*?\n      \};/) || [''])[0].matchAll(/\b(\w+): \[/g)].map((m) => m[1]));
-for (const [form, X] of forms) for (let no = 1; no <= 20; no++) {
+for (const [form, X] of forms) for (let no = 1; no <= 10; no++) {
   const S = X.table[no], pre = ['start', 'mid', 'boss'].flatMap((w) => X.lines(no, w)).filter((l) => l && !/^monhero_plaza/.test(l.bg || '') && l.bq0Amb), end = X.lines(no, 'end'), errs = [];
   if (!S || !pre.length || !end.length) { check(`③ 第${no}話(${form})`, false, '行か表が無い'); continue; }
   const loud = pre.find((l) => l.bgm !== HUSH); if (loud) errs.push(`勝つ前に曲が鳴る: ${loud.bgm} ${(loud.fxText || loud.t || '').slice(0, 20)}`);
   for (const l of [...pre, ...end]) { if (l.bgm === HUSH && (!l.bq0Amb || l.bq0Amb === 'none')) errs.push(`無音になる行: ${(l.fxText || l.t || '').slice(0, 20)}`); if (l.bq0Amb && l.bq0Amb !== 'none' && !ambNames.has(l.bq0Amb)) errs.push(`無い環境音: ${l.bq0Amb}`); }
   if (!end.some((l) => l.bgm === S.back)) errs.push('勝った後に、土地の曲が一度も鳴らない');
-  if (no >= 11 && [...X.lines(no, 'start'), ...X.lines(no, 'mid'), ...X.lines(no, 'boss')].some((l) => l.bgm !== HUSH || !l.bq0Amb || l.bq0Amb === 'none')) errs.push('港の環境音が途切れる');
-  if ([17, 18, 20].includes(no)) {
-    const at = no === 17 ? end.findIndex((l) => /座っても/.test(l.t)) : 1;
-    if (at < 1 || end.slice(0, at).some((l) => l.bgm !== HUSH) || end[at]?.bgm !== S.back) errs.push('音の合図と曲の戻る行が違う');
-  } else if (no !== 10 && end[0].bgm !== S.back) errs.push(`勝った行の曲が ${end[0].bgm}`);
+  if (no !== 10 && end[0].bgm !== S.back) errs.push(`勝った行の曲が ${end[0].bgm}`);
   const odd = end.find((l) => l.bgm !== HUSH && l.bgm !== S.back); if (odd) errs.push(`土地の曲でない: ${odd.bgm}`);
   for (const [head] of S.rows || []) if (![...pre, ...end].some((l) => `${l.fxText || ''}${l.t || ''}`.includes(head))) errs.push(`文が見つからない: ${head}`);
   const all = X.lines(no, 'all').filter((l) => l && l.bq0Amb), n = all.filter((l) => l.bgm === S.back).length; if (!n) errs.push('通しで読むと、曲が戻らない');
   // 通して読み返す時も、勝った後の行の曲は、ふつうに勝った時と同じ(名前の入る行を見つけられず、2行遅れていた・2026-12-28)
   const key = (l) => `${l.who || ''}|${l.fxText || ''}|${l.t || ''}`, miss = no === 10 ? [] : end.filter((l) => l && l.bq0Amb && !all.some((x) => key(x) === key(l) && x.bgm === l.bgm)); if (miss.length) errs.push(`通しで読むと、曲がふつうの時と違う行: ${miss.length}行 ${(miss[0].fxText || miss[0].t || '').slice(0, 20)}`);
   check(`③ 第${no}話(${form}): 始まりは環境音だけ、勝つと ${S.back}`, !errs.length, [...new Set(errs)].slice(0, 4).join(' / '));
+}
+{ // 第2章から先も、読む場面では曲を鳴らさない(r1226-745)。ゲームの外(広場)だけ今までの曲。場所の名前には、全部音を決めてある
+  const SEA = 'monsuc_training', errs = [], bare = new Set(), sea = []; let n = 0;
+  for (const [form, X] of forms) for (let no = 11; no <= last; no++) for (const w of ['start', 'mid', 'boss', 'end', 'all']) { let at = '', place = ''; for (const l of X.lines(no, w)) { if (!l) continue; if (typeof l.bg === 'string' && l.bg !== 'none') { at = l.bg; place = l.bqPlace || l.bg; } if (at === 'monhero_plaza') continue; n++; if (no === 20 && l.bgm === SEA) { sea.push(l); continue; }
+    if (l.bgm !== HUSH) errs.push(`${form} 第${no}話 ${w}: 曲 ${l.bgm}`); if (!l.bq0Amb || l.bq0Amb === 'none' || !ambNames.has(l.bq0Amb)) errs.push(`${form} 第${no}話 ${w}: 環境音 ${l.bq0Amb}`); if (l.bq0Amb === 'bqAir' && !l.bandBig && place) bare.add(place); } }
+  check('③ 第2章から先: 広場と歌が戻る所のほかは曲なし・場所の環境音だけ', n > 1000 && !errs.length, `${n}行 ${[...new Set(errs)].slice(0, 4).join(' / ')}`);
+  { // 第2章第10話だけは、歌が戻る行から場面の終わりまで曲(r1226-748)。その前の行は曲なし
+    const end = G.lines(20, 'end').filter(Boolean), i = end.findIndex((l) => l.t && l.t.startsWith('おかえりなさーい！')), j = end.findIndex((l) => l.bg === 'monhero_plaza');
+    check('③ 第2章第10話: 歌が戻る行から場面の終わりまで、曲が鳴る。その前は環境音だけ', sea.length > 0 && i > 0 && j > i && end.slice(0, i).every((l) => l.bgm === HUSH && l.bq0Amb !== 'none') && end.slice(i, j).every((l) => l.bgm === SEA && l.bq0Amb === 'none') && ['start', 'mid', 'boss'].every((w) => G.lines(20, w).every((l) => !l || l.bgm !== SEA)), `${i} ${j}`); }
+  check('③ 第2章から先の場所に、音を決めていない所がない', !bare.size, [...bare].join(' '));
 }
 const cueKeep = G.lines(3, 'boss')[0].bq0Se; check('③ 1回の音の並びは、毎回同じ物(作り直すと、描き直しのたびに鳴り直す)', cueKeep && cueKeep === G.lines(3, 'boss')[0].bq0Se);
 check('③ 第10話の祭りは、マーケットの曲(r1226-276)', G.table[10].back === 'original_market' && G.mood.festival === 'original_market');

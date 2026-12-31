@@ -1,17 +1,29 @@
-// ビートクエスト第1・2章の「どこで何が鳴るか」(社長 r1226-215・243・274〜277)。
+// ビートクエスト第1章の「どこで何が鳴るか」(社長 r1226-215・243・274〜277)。
 //   音を奪われた国の話なので、話の始まりは環境音だけ。ボスに勝つと、その土地の曲が戻る。戻った曲は、勝った後のお話と、地図でその場所を選んだ時に鳴る。
 //   読む物語・選ぶ場面では、声ありの曲を使わない(見張り: tools/mode/beat-quest-story-sound-check.js)。
 //   台本(data/assistants.js)の行は触らない。話の番号・背景・文の頭で決めるので、行を足しても順を変えても付いてくる。
-//   第3章から先は今までの決め方(data/assistants.js の BEAT_QUEST_STORY_MOOD)のまま。中の曲だけ声なしに替えてある
+//   第2章から先も、読む場面では曲を鳴らさず、場所の環境音だけ(r1226-745)。勝った後も同じ。data/assistants.js の BEAT_QUEST_STORY_MOOD の曲は、ゲームの外(広場)にだけ残る
 const BEAT_QUEST_HUSH = '__silence_bgm__';
 // 場所の音(背景 → 14-audio.jsx の NV_AMB_LAYERS の名前)。無い背景は空気の音だけ。草原(bq_field_gate)は「風に、音がない」ので空気だけ
 const BEAT_QUEST_PLACE_AMB = Object.freeze({
-  bq2_fog_bridge: 'bqWind', bq2_lighthouse_day: 'bqGale', bq2_harbor_inn: 'bqInn', bq2_library: 'bqRoom',
-  bq2_pier: 'bqWind', bq2_breakwater_dawn: 'bqGale', bq2_inn_room_night: 'bqNight', bq2_lighthouse_night: 'bqWind',
-  bq2_undersea_passage: 'bqCave', bq2_undersea_hall: 'bqLow', bq2_harbor_clear: 'bqWind',
   bq_room: 'bqRoom', bq_castle_hall: 'bqRoom', bq_town_shop: 'bqRoom', bq0_mua_room: 'bqRoom', bq_castle_cellar: 'bqCellar', bq_inn_room: 'bqInn',
   bq_village_day: 'bqWind', bq_wheat_maze: 'bqWind', bq_windmill_hill: 'bqGale', bq_watchtower: 'bqGale', bq_whisper_cave: 'bqCave', bq_village_night: 'bqNight', bq_great_rock: 'bqLow',
 });
+// 第2章から先の場所の音。左は、台本の場所の名前(<…・仮> の中)か、背景の名前。無い所は、上の表 → 空気の音
+const BEAT_QUEST_FAR_AMB = Object.freeze(Object.fromEntries(Object.entries({
+  bqHarbor: 'pier breakwater_dawn bq2_pier bq2_breakwater_dawn bq2_harbor_clear island_quay bq3_island_quay lighthouse bq2_lighthouse_day', bqHarborIn: 'harbor_inn harbor_inn_night bq2_harbor_inn bq2_inn_room_night',
+  bqLight: 'rock_bridge bq2_fog_bridge bq2_lighthouse_night', bqAbyss: 'undersea_passage undersea_hall bq2_undersea_passage bq2_undersea_hall', bqIsland: 'island_beach chest_cape chest_cape_color bq3_beach bq3_chest_cape bq3_chest_cape_color',
+  bqForest: 'island_grove herb_hill bq3_grove bq3_herb_hill forest_edge forest_square forest_shelf forest_counter forest_garden forest_gate forest_morning forest_evening mist_flower', bqInsects: 'forest_stump forest_red forest_deep mist_garden night_gate night_garden thunder_night tower_bench', bqBrook: 'forest_spring forest_brook mist_pond',
+  bqSquare: 'bell_town bq3_bell_town belcanto_square bq4_square sand_market sand_square clock_street clock_workshop clock_bridge tower_square', bqCanal: 'belcanto_yard bq4_yard', bqCavern: 'forest_hollow sand_road sand_deep mist_stone',
+  bqClock: 'clock_hall clock_box clock_spring clock_gate clock_factory', bqStars: 'night_star night_watch sky_stair sky_shelf sky_window sky_bridge sky_wall sky_lights sky_wings sky_stage',
+  bqHall: 'belcanto_tower belcanto_gallery belcanto_bell bq4_tower bq4_gallery bq4_bell thunder_bell night_hall night_knight tower_practice sky_seats sky_bell bq0_bell_tower',
+  bqInn: 'island_inn bq3_island_inn belcanto_inn bq4_inn forest_inn sand_inn thunder_tea thunder_inn clock_inn clock_table mist_rest night_inn tower_inn', bqRoom: 'library bq2_library clock_window mist_door night_load night_frame night_parlor tower_desk sky_door sky_return bq0_mother_song bq0_birthday_door',
+  bqGale: 'belcanto_stairs belcanto_quarry belcanto_ledge belcanto_outlook bq4_stairs bq4_quarry bq4_ledge bq4_outlook forest_ridge sand_watch sand_ridge sand_slope thunder_slope thunder_path thunder_cliff thunder_ridge thunder_summit thunder_gorge thunder_chute thunder_shelter mist_castle mist_edge tower_ladder tower_lift tower_summit',
+  bqCellar: 'chest_storehouse bq3_storehouse belcanto_flue belcanto_hut belcanto_chains bq4_flue bq4_hut bq4_chains thunder_wood thunder_dais clock_wire mist_stand night_stable night_platform night_back tower_store tower_core sand_cart',
+  bqWind: 'belcanto_gate bq4_gate forest_exit sand_entrance sand_gate sand_well thunder_doorstep thunder_cargo thunder_dawn mist_gate mist_bridge mist_stage mist_dawn night_dawn sky_release',
+}).flatMap(([amb, at]) => at.split(' ').map((x) => [x, amb]))));
+// 第2章から先で、読む場面に曲が鳴る唯一の所(社長 r1226-748「ここだけ曲を鳴らす」)。第2章第10話、ミーアの歌が戻る行から、その場面の終わりまで。それまでは環境音だけ
+const BEAT_QUEST_FAR_SONG = Object.freeze({ 20: Object.freeze({ from: 'おかえりなさーい！ ……あっ。歌う前に、言っちゃった', bgm: 'monsuc_training' }) });
 const BEAT_QUEST_AIR = 'bqAir'; // 音を全部消す所にも、ごく小さい空気の音を残す(故障に聞こえないように)
 // 話ごとの、戻る曲(back)と、勝った行で鳴る1回の音(win)。行の決め rows … [文の頭か一部, { bgm・amb・cue }]。
 //   曲は打楽器の少ない物から順に。「村の太鼓は鳴らない」と何度も書いてあるので、打楽器の多い曲は第10話で初めて出す
@@ -34,19 +46,6 @@ const BEAT_QUEST_STORY_SOUND = Object.freeze({
     ['収穫祭じゃ！', { bgm: 'back' }],
     ['低い鼻歌が一瞬だけ聞こえた', { bgm: BEAT_QUEST_HUSH, amb: BEAT_QUEST_AIR }],
   ] },
-  11: { at: 'bq2_fog_bridge', back: 'original_home_2' },
-  12: { at: 'bq2_lighthouse_day', back: 'original_profile' },
-  13: { at: 'bq2_harbor_inn', back: 'monsuc_rest' },
-  14: { at: 'bq2_library', back: 'monsuc_menu' },
-  15: { at: 'bq2_pier', back: 'original_market' },
-  16: { at: 'bq2_breakwater_dawn', back: 'original_home' },
-  // 窓を開ける音、門の音、泡の音はそれぞれ聞かせてから曲を戻す。
-  17: { at: 'bq2_lighthouse_night', back: 'melo_erfolg_piano' },
-  18: { at: 'bq2_undersea_passage', back: 'close_to_your_heart_alt', rows: [
-    ['門の先は、海の底の丸い広間', { bgm: 'back' }],
-  ] },
-  19: { at: 'bq2_undersea_hall', back: 'original_result' },
-  20: { at: 'bq2_undersea_hall', back: 'monsuc_training' },
 });
 const beatQuestPlaceAmb = (bg) => BEAT_QUEST_PLACE_AMB[bg] || BEAT_QUEST_AIR;
 // 1回の音の並びは、毎回同じ物を返す(60-app.jsx が「行の音が替わったか」を物の同じさで見るので、作り直すと鳴り直す)
@@ -65,7 +64,15 @@ const beatQuestStoryLineKey = (l) => `${l.who || ''}|${l.fxText || ''}|${l.t || 
 // 話 no の行(beatQuestStoryLines が並べ終えた物)へ、曲(bgm)・場所の音(bq0Amb)・1回の音(bq0Se)を付ける。
 //   どの行にも付けるので、途中で切り分けて流しても(pre / post など)前の行を見に行かなくてよい
 const beatQuestStorySoundOn = (no, which, lines, ep, ch, cast) => {
-  const S = BEAT_QUEST_STORY_SOUND[no]; if (!S || !Array.isArray(lines)) return lines;
+  const S = BEAT_QUEST_STORY_SOUND[no]; if (!Array.isArray(lines)) return lines;
+  if (!S) { // 第2章から先: ゲームの外(広場)のほかは、曲なし・場所の音だけ
+    const song = BEAT_QUEST_FAR_SONG[no]; let at = '', amb = BEAT_QUEST_AIR, sung = false;
+    return lines.map((l) => {
+      if (!l) return l; if (typeof l.bg === 'string' && l.bg !== 'none') { at = l.bg; amb = BEAT_QUEST_FAR_AMB[l.bqPlace] || BEAT_QUEST_FAR_AMB[at] || beatQuestPlaceAmb(at); }
+      if (song && song.from === l.t) sung = true;
+      return at === 'monhero_plaza' ? { ...l, bq0Amb: 'none' } : sung ? { ...l, bgm: song.bgm, bq0Amb: 'none' } : { ...l, bgm: BEAT_QUEST_HUSH, bq0Amb: l.bandBig ? BEAT_QUEST_AIR : amb };
+    });
+  }
   // 渡される行は、相棒の名前や出し分けが入った後の物。元の台本の文と、名前を入れた後の文の両方で見比べる(元の文だけだと、通して読み返す時に、名前の入る行で曲の戻りが2行遅れた・2026-12-28 ミハリの気づき)
   const keys = (list) => { const L = (Array.isArray(list) ? list : []).filter(Boolean), said = typeof beatQuestStarterApply === 'function' ? beatQuestStarterApply(L, cast) : []; return new Set([...L, ...said].filter(Boolean).map(beatQuestStoryLineKey)); };
   const endKeys = keys(ep && ep.end), bossKeys = keys(ep && ep.boss), outKeys = keys(ch && ch.out0);
@@ -75,7 +82,7 @@ const beatQuestStorySoundOn = (no, which, lines, ep, ch, cast) => {
     if (!l) return l;
     const key = beatQuestStoryLineKey(l);
     if (typeof l.bg === 'string' && l.bg !== 'none') { bg = l.bg; if (memory && !l.memory) { memory = false; back = true; } }
-    if (ch?.chapter !== 2 && !won && !endKeys.has(key) && outKeys.has(key) && !l.bandBig && !/^bq_/.test(bg)) return l; // ゲームの外(広場)は、今までの曲
+    if (!won && !endKeys.has(key) && outKeys.has(key) && !l.bandBig && !/^bq_/.test(bg)) return l; // ゲームの外(広場)は、今までの曲
     if (!won && endKeys.has(key)) { won = first = true; }
     const cue = Array.isArray(l.bq0Se) ? [...l.bq0Se] : [];
     let bgm = BEAT_QUEST_HUSH, amb = l.bandBig ? BEAT_QUEST_AIR : beatQuestPlaceAmb(bg);

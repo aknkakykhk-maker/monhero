@@ -690,6 +690,10 @@
       "role": "ビートクエストの長い名前と小さい画面の決まり: 名前の字の幅を渡す beatQuestNmFit・送れる欄の印 beatQuestMoreRef・戦いの札と見出しの置き方 BQ_FIT_CSS・装備の見比べ BQG_FIT_CSS と BQG_FIT_WIDE_CSS。戦いと装備の画面の style の最後に足す"
     },
     {
+      "file": "39-beat-quest-celebrate.jsx",
+      "role": "ビートクエストのお祝いの見せ場(番号22・r1226-728)。どの画面からも呼べる共通の部品: 装備を手に入れた時 beatQuestCelItem・宝箱 beatQuestCelChest・ボスの名前の枠 beatQuestCelPlate(React は BeatQuestCelPlate)・立体の字 beatQuestCelWord・舞う物 beatQuestCelBits。見せるだけ(手に入れる計算と保存には触れない)"
+    },
+    {
       "file": "39-beat-quest-loot.jsx",
       "role": "ビートクエストの戦いに勝った後の「戦利品を1つ選ぶ」(r1226-223): 札 BeatQuestLoot・今の装備との見比べ beatQuestLootFits・見た目 BEAT_QUEST_LOOT_CSS。落ちる物と受け取りの計算は 80-screen-rhythm-quest.jsx のまま"
     },
