@@ -228,6 +228,10 @@ check('フレームの商品の絵は、枠の外側まで置き場所に収め�
   vm.createContext(c);
   vm.runInContext(`${code}\nthis.out={marketNameForWrap,MARKET_LABEL_WRAP_AFTER};`, c);
   const seg = (name) => c.out.marketNameForWrap(name).split('\u200b').filter(Boolean).join('|');
+  check('ブリーダーP交換所ではモンスター名の途中で折らない',
+    seg('ごきげんモッチーのアイコン') === 'ごきげん|モッチーの|アイコン'
+    && seg('変身前フロリエルのアイコン') === '変身前|フロリエルの|アイコン'
+    && seg('モッチーのアイコン') === 'モッチーの|アイコン');
   check('交換所のスタンプは「表情」「たちの顔」の手前で折れる',
     seg('ももすけの表情') === 'ももすけの|表情' && seg('助手みんなの表情') === '助手みんなの|表情'
     && seg('スプーキーたちの顔') === 'スプーキー|たちの顔');
