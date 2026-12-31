@@ -23,6 +23,16 @@ for (const [id, sw] of Object.entries(E.SHOW)) {
   const EN = require(path.join(ROOT, 'monster-hero/data/monhero-success-script-engine.js')); const parts = ['common', ...SUC.AIDS].map((x) => require(path.join(ROOT, `monster-hero/data/monhero-success-script-${x}.js`))); parts.forEach((x) => EN.load(x));
   const miss = []; SUC.AIDS.forEach((aid) => ['', '.great', '.good', '.miss', '.keep'].forEach((t) => [1, 4, 9, 16].forEach((bond) => { const e = EN.event(`${sw.lines}${t}`, { aid, bond, mon: 'もちまる' }); const l = [...e.lines, ...e.after].find((x) => x.who === aid); if (!l) miss.push(`${aid}${t}`); else if ([...l.t].length > 44) miss.push(`${aid}${t} が長い`); }))); check(`${key}: 選べる助手の全員に台詞があり、吹き出しの2行に収まる長さ`, !miss.length, [...new Set(miss)].slice(0, 5).join(' '));
 }
+{ // 保存の画面と芯の行事が食い違う育成でも、芯が出す行事の画面になり、出た選択肢はどれも選べる
+  const KIT = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/56-monsuc-season-kit.jsx'), 'utf8'); const i = KIT.indexOf('const msxSeasonRunFix ='); const fix = i < 0 || process.argv.includes('--before') ? (r) => r : new Function(`${KIT.slice(i, KIT.indexOf('const msxSeaPlayFile'))}\nreturn msxSeasonRunFix;`)(); // --before … 直しを通さない形(この検査が落ちる事の確かめ)
+  for (const id of Object.keys(E.SHOW)) {
+    const key = id.replace('ev.season.', ''); const x = E.open(start(id, TURN[key], true), 'after'); const s = cl(x.state); const run = (st, o = {}) => ({ s: st, out: cl({ ev: x.out.ev, ...o }) }); const off = cl({ ...s, sea: undefined }); const ok = (r) => r.out.ev.choices.length > 0 && r.out.ev.choices.every(({ c }) => E.pick(r.s, c).out.ok);
+    const a = fix(run(s), E); const b = fix(run(off), E); const n = { ...off, ev: { ...off.ev, pend: null } }; const d = fix(run(n), E); const e = fix(run(off, { picked: { c: 'c' } }), E);
+    check(`${key}: 芯が新しいほうを出す育成は、そのまま`, !!a.out.ev.show && a.out.ev.choices.length === 3 && ok(a));
+    check(`${key}: 芯が前の行事を出す育成は、前の画面になり、出た選択肢はどれも選べる`, !b.out.ev.show && b.out.ev.lines === id && ok(b), b.out.ev.choices.map((q) => q.c).join(''));
+    check(`${key}: 待ちの控えが無くても、新しい画面は出さない / 結果のあとは変えない`, !d.out.ev.show && d.out.ev.choices.every((q) => E.BY_ID[id].ch[q.c]) && !!e.out.ev.show);
+  }
+}
 for (const bad of ['x', -1, 0, 99, null, [1], { a: 1 }]) { const raw = cl(SUC.newRun({ id: 'bad', species: 'Mocchi', season2: true })); raw.sea = bad; raw.ev = { v: 1, mem: bad }; const s = SUC.restore(raw); if (!s || (s.sea !== undefined && !(s.sea >= 1 && s.sea <= E.SEA_V)) || (s.ev && s.ev.mem !== undefined && !Array.isArray(s.ev.mem))) check(`壊れた印でも読める(${JSON.stringify(bad)})`, false); }
 check('壊れた印・記念の品でも途中の育成を読める', true); check('前からの途中の育成には印が付かない', !('sea' in SUC.restore(cl(SUC.newRun({ id: 'old', species: 'Mocchi' })))));
 const PARTS = path.join(ROOT, 'monster-hero/src/parts'); const src = fs.readdirSync(PARTS).filter((f) => /^56-monsuc-season-.+\.jsx$/.test(f)).map((f) => fs.readFileSync(path.join(PARTS, f), 'utf8')).join('\n'); const art = [...src.matchAll(/'(images\/success\/season\/[\w/-]+\.webp)'/g)].map((x) => x[1]); const none = art.filter((f) => !fs.existsSync(path.join(ROOT, 'monster-hero', f))); check('画面が使う絵がそろっている', art.length > 25 && !none.length, none.slice(0, 5).join(' '));

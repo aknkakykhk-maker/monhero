@@ -10,6 +10,12 @@
 //   Main に渡す P: { L, phase, c, hits, hold, big, grade, opened, playing, calm, lite, fx(粒)・mon(モンスターの置き場所)の ref, stats(k), label(k), choose(k), judge(点), nod(点), ext, setExt, finish(できばえ), src, se, saved(開き直した時の控え)・keep(残す物)・paused(「もう一度始める」を待つ間 true の ref) }
 const MSX_SEASON_DEFS = {};
 const msxSeasonShowOf = (view) => { const k = msxShowKind(view); return k === 'xmas' ? MsxXmasShow : Object.prototype.hasOwnProperty.call(MSX_SEASON_DEFS, k) ? MsxSeasonShow : null; };
+// 保存にある行事の画面(out.ev)を、芯が今その育成で出す行事に合わせる。芯が新しいほうを出さない育成(芯の showOf が無い)では、前の行事の画面と選択肢にする。結果が出たあとはそのまま
+const msxSeasonRunFix = (run, E) => {
+  const o = run && run.out; const v = o && o.ev; if (!v || !v.show || o.picked || !E || E.showOf(run.s, v.id)) return run;
+  const p = run.s.ev && run.s.ev.pend; const r = p && p.id === v.id ? E.open(run.s, p.slot) : null; const old = r && r.out && r.out.ev; const { show: _show, ...rest } = v; void _show;
+  const ch = (E.BY_ID[v.id] && E.BY_ID[v.id].ch) || {}; return { ...run, out: { ...o, ev: old && !old.show ? old : { ...rest, lines: v.id, choices: (v.choices || []).filter((x) => ch[x.c]) } } };
+};
 const msxSeaPlayFile = (f) => { if (typeof SuccessSound !== 'undefined' && SuccessSound.seFile) SuccessSound.seFile(f, { now: true }); };
 // 記念の品の効き目の言い方(芯の表 MEMENTO。1つの品に1種類)
 const msxMemoFx = (M) => (!M ? '' : M.tech ? `修行で技を覚える確率 +${Math.round(M.tech * 100)}%` : `大成功の確率 +${Math.round((M.great || 0) * 100)}%`);
