@@ -139,6 +139,7 @@ function MsxSeasonShow({ run, setRun, view, ctx, bondLv, playPre, onDone }) {
 }
 const MSX_SEA_CSS = `
 .msx-xm .sea-bg{position:absolute;left:0;top:0;width:100%;height:104%;object-fit:cover;object-position:50% 62%}.msx-xm.land .sea-bg{height:100%;object-position:50% 60%}
+.msx-xm.sea .xm-mon .msxfx-bub{margin-bottom:15%}/* ひとことは、頭の飾りに乗せず、頭の上に出す */
 .msx-xm.sea.p-grow .xm-cam,.msx-xm.sea.p-keep .xm-cam{transform:translateY(-2%)}
 .msx-xm.sea .xm-flash{background:#fff3c8;animation:xmFlash .7s ease-out both}
 .msx-xm .sea-hit{position:absolute;inset:0;z-index:8;margin:0;padding:0;background:none;border:0;box-shadow:none;touch-action:none;cursor:pointer;min-height:0}
