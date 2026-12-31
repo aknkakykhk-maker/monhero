@@ -14,6 +14,7 @@ const ROOT = path.resolve(__dirname, '../..');
 const HOUR = 3600e3, DAY = 24 * HOUR, JST = 9 * HOUR;
 const MIN_SEC = 10;
 const MARGIN = 1.5 * HOUR; // 送ってから回り終わるまでの見込み。この間に日や催しの境目があれば、初めから使わない
+const BUILDERS = ['build.js', 'site-proof.js', 'site-release.js', 'site-revision.js'];
 const NEVER = new Set(['browser/visual-compare-check.js']); // 撮り比べは PR の差と控えで見る物が変わる
 const baseOf = c => c.split(' ')[0];
 const dayOf = ms => Math.floor((ms + JST) / DAY);
@@ -211,11 +212,13 @@ function forShards(planned, { fixed, newSongs = false, env = process.env, log = 
     const files = git('ls-files', '--', 'tools', ':!tools/art-sources').split('\n').filter(f => CODE.test(f));
     const { libChains } = require('../run-checks-deps');
     const chain = libChains(['run-checks.js', 'wide-checks-merge.js', 'wide-checks-history.js']);
-    const closed = new Set([...require('../site-revision').buildTools(), ...[...chain.values()].flatMap(s => [...s]).map(f => path.relative(ROOT, f).split(path.sep).join('/'))]);
-    const r = decide({ now: made, prev, changed, closed, fixed, planned, readsOf: toolIndex(files, f => fs.readFileSync(path.join(ROOT, f), 'utf8')), sources: sourcesOfDates() });
+    // 配る物を作る道具。site-revision.js の buildTools() は名前の出る検査まで数えて600本を超えるので、ここでは検査と同じたどり方で数える(実際に読む道具と照らした: docs/progress/check-speed-1231/reuse-design.md)
+    const readsOf = toolIndex(files, f => fs.readFileSync(path.join(ROOT, f), 'utf8'));
+    const closed = new Set([...BUILDERS.flatMap(c => [...readsOf(c).files]), ...[...chain.values()].flatMap(s => [...s]).map(f => path.relative(ROOT, f).split(path.sep).join('/'))]);
+    const r = decide({ now: made, prev, changed, closed, fixed, planned, readsOf, sources: sourcesOfDates() });
     if (!r.use) return skip(r.why);
     log(`前の回 ${r.from.run} の結果を ${r.from.commands.length} 本使う(前は合わせて ${Math.round(r.sec / 60)} 分)。残りは全部回す`);
     return { made, reused: r.from };
   } catch (e) { return skip(`確かめられない(${String(e.message).split('\n')[0]})`); }
 }
-module.exports = { decide, forShards, boundaryBetween, nightlyFresh, toolIndex, scansElsewhere, madeNow, changedSince, previousOf, MIN_SEC, NEVER, CODE };
+module.exports = { decide, forShards, boundaryBetween, nightlyFresh, toolIndex, scansElsewhere, madeNow, changedSince, previousOf, MIN_SEC, NEVER, BUILDERS, CODE };
