@@ -1,81 +1,48 @@
-# 引き継ぎメモ: ビート部(モンヒロビート)(2026-12-31)
+# 引き継ぎメモ: ビート部・ビートクエストの装備の見た目(2026-12-31・キセカエくん2)
 
-次の会話は、CLAUDE.md → `docs/depts/beat.md` → このメモ、の順に読んで始める。前の会話の中身は読みに行かない。
-
-## いまの状態(機械)
-
-- ブランチ `claude/bq-wear-1231` / コミット `20ccb7dc` / 未コミットの変更 0 件
-
-## 最近の公開(この部のファイルに触れたコミット・新しい順)
-
-- bc1e2813 12/31 ビークエ: 3体の装備の見た目の写真・動画と、本体の差し込み口(印は切のまま)
-- 143f606a 12/31 ビークエ: ライガーの横向き・スエゾーの口としっぽの動きにも装備を付ける(印は切のまま)
-- 8068ef59 12/31 ビークエ: ライガー・スエゾーにも同じ装備を付ける(印は切のまま)
-- 6cc1cfe4 12/31 ビークエ: 装備を焼く計算を速くし、戦いの間は使い回す(印は切のまま)
-- 1a6a7396 12/31 ビークエ: 装備をモッチーの技・くらい・倒れる動きに付ける(印は切のまま)
-- cc9aba1f 12/31 ビークエ: モッチーの盾・首飾り・アクセ17種を、腕・腰・髪の座標で付ける(印は切のまま)
-- ab359944 12/31 ビークエ: 装備を体に合わせて曲げて重ねる見本(モッチーの仮面・マント・胴着)
-- 1bd1772e 12/31 検査: 教え方の通しの第6話を、敵の強化に合わせて1つ目の技だけでも最後まで通れる条件にそろえる
-- e0c145e4 12/31 新曲の重さの検査が、公開の時刻より前の曲も測れるようにする
-- ce3c82f9 12/31 ビークエの検査4本を、公開済みの敵の強さ・題の画面・武器の技の一覧に合わせる
-- 61d83588 12/31 YOU SHALL RISE の難易度を確定し、控えに新曲の行を足す
-- 026b3574 12/31 YOU SHALL RISE の SINGULARITY の動きとお知らせを足す
-
-(完了でない社長の頼みは `node tools/ctx.js todo beat`、ほかの決めごとは `node tools/ctx.js decisions beat`)
-
-## マージしていない自分の枝(機械・1 件)
-
-- `claude/bq-wear-1231` PR なし(★作るか捨てるか) / 本体の追加行 594 のうち main に 0%
-
-★ PR なしの枝は、いまの main に合わせて入れ直して公開するか、捨てる理由を「手で書く所」に書く(枝のまま引き継がない)。
-
-## 手で書く所(ここだけ人が書く。無ければ「なし」)
-
-6つは次の会話の依頼文にそのまま入る。欠けていると newsession が知らせる。
+次の会話は、CLAUDE.md → `docs/depts/beat.md` → このメモ → [`docs/progress/beat-quest-wear-2-1231/README.md`](../beat-quest-wear-2-1231/README.md)、の順に読んで始める。前の会話の中身は読みに行かない。
 
 ### 目的
 
-ビートクエストで、装備した防具・アクセがモンスターの見た目に出るようにする(仕事の番号 198・名前は「キセカエくん」)。見本の3体(モッチー・ライガー・スエゾー)の見た目のOK → 本当の装備とつなぐ・部位ごとのオンオフ → 残り28体、まで。
+ビートクエストで、付けた防具・アクセがモンスターの見た目に出るようにする(仕事の番号 198)。モッチー・ライガー・スエゾーは、本当の装備・部位ごとの表示・戦いの場面までつないだ。残りは、社長とミハリのOK → 印を入れて公開 → 残り28体。
 
 ### 社長の言葉
 
 - 「防具とかアクセもモンスターの見た目に反映させたいけど流石にそれは難しいよねー」「見た目に反映させるけんね」(12/31・窓口の依頼文から)
-- 「部位ごとのオンオフ機能も忘れずに」(12/31・この会話に直接)
+- 「部位ごとのオンオフ機能も忘れずに」(12/31)
 - 「この方向で広げる」・仮面で葉っぱの帽子が「隠れたままでよい」(12/31 17時20分ごろ・窓口の便から)
+- 3体の見本を見て「2つ直して進める」。モッチーはこのままでOK(12/31 18時半・窓口の便から)。直す2つ = ライガーのひもの端 / スエゾーの胴着・首飾り・下げる物
 
 ### 決まった事
 
-- オンオフは、いまの「武器を見せる」のランプの並びに 腕・胸・お守り・楽器 を足す。保存は新しいキー(武器のキーは変えない)
-- 印 `BEAT_QUEST_WEAR_ON` は切・`parts.json` にも入れないまま。モンスターの元の絵は変えない
-- `39-beat-quest-gear-board.jsx` と `39-beat-quest-gear-ui.jsx` に触るのは、#11339(枝 claude/bq-items-1231)が main に入ってから
-- 返事待ち: 3体の写真と動画(下の「そのほか」)
+- 印 `BEAT_QUEST_WEAR_ON` は切・`parts.json` にも入れない。入れる日にする事は README の「印を入れる日にする事」
+- 部位の分け方は、武器・頭・体・腕・下げ物(窓口の依頼文)。保存は新しいキー `mh_beat_quest_wear_see_v1`。武器の表示のキーは変えない
+- 本体からは差し込み口 `BEAT_QUEST_WEAR_IN` だけを呼ぶ
+- 必殺と合体技の場面は、今は武器も出ないので、防具とアクセも出さない(変えるなら窓口の判断)
 
 ### 試して駄目だった事
 
-- 一覧用の絵をそのまま貼る(番号9・下書きPR #11341): 貼り付けたように見える
-- 武器を持たせる前の立ち絵に装備を焼き込む: 腕を切り出す時に装備も切れる。体・武器ができた後に「後ろ・前・腕」を重ねる
+- 一覧用の絵をそのまま貼る: 貼り付けたように見える
+- 武器を持たせる前の立ち絵へ装備を焼き込む: 腕を切り出す時に装備も切れる
 - 目・口を上から描き直す: くわえた武器や舌が消える。装備の側をくり抜く
-- 胴着の両わきを引き伸ばすだけ: 縁がギザギザになる。濃さだけならして、輪かくの線で切りそろえた
-- 撮影を9本並列・検査と同時: メモリ不足で落ちる。撮影は3本まで、検査は単独で
-- 検査の許可リストに名前を足すのはしない。本体は差し込み口 `BEAT_QUEST_WEAR_IN` だけを呼ぶ
+- スエゾーの玉の側面に胴着を沿わせる: 布がゆがむ。玉を頭に見立てて、下に着せる
+- 場所を、舞台へ渡された立ち絵の大きさで数える: 染めた子は絵の大きさが違い、全部ずれる。元の絵の大きさで数える
+- 着せた形を武器ごとに作る: 4倍遅い状態で1回0.85秒かかる。1度だけ作って使い回す(`beatQuestWearDressed`)
+- 保存の錠を `saved-value-lock-check.js --update` で更新: 道具の印が切の間のキーまで入り、別の検査と食い違う。自分のキーを手で1行足す
+- 撮影を4本以上並べる・検査と同時: 時間切れになる。撮影は3本まで、重さの計測は単独で
 
 ### 触るファイルと関数
 
-枝 `claude/bq-wear-1231`(PR はまだ無い)。
-- `monster-hero/src/parts/39-beat-quest-wear.jsx`: 体の表 `BEAT_QUEST_WEAR_KIDS`・装備の表 `BEAT_QUEST_WEAR_GEAR`・ライガーの横向き `BEAT_QUEST_WEAR_SIDE`・入口 `beatQuestWearLayers`(`hide` で部位を隠す)
-- 差し込み口 `BEAT_QUEST_WEAR_IN`: `39-beat-quest-wield-grip.jsx`(呼ぶ所は grip・`39-beat-quest-bout.jsx`・`39-beat-quest-tiger-side.jsx`・`39-beat-quest-combo-rig-run.jsx`・`56-monsuc-boutfx-gl.jsx`・`56-monsuc-boutfx-stage.jsx`・`data/bout-moves/beat-quest-mocchi.js`・`beat-quest-suezo.js`)
-- 撮る道具: `tools/mode/beat-quest-wear-shots.js`(立ち姿)・`beat-quest-wield-shots.js --wear`(技・動画)・`beat-quest-wear-inject.js`(着せる所)
-- 説明と写真: `docs/progress/beat-quest-wear-2-1231/README.md`
+- `39-beat-quest-wear-gear.jsx`(装備の表)/ `39-beat-quest-wear.jsx`(体の表 `BEAT_QUEST_WEAR_KIDS`・`beatQuestWearLayersGo`・`beatQuestWearDressed`・`beatQuestWearStill`・`beatQuestWearStage`・`beatQuestWearSide`)/ `39-beat-quest-wear-kit.jsx`(`beatQuestWearItems`・`beatQuestWearOf`・`BeatQuestWearPanel`・`beatQuestWearPrep`)
+- 本体の差し込み: `BEAT_QUEST_WIELD.begin / dress / look / warm`(`39-beat-quest-wield.jsx`)・`beatQuestArtKey` と `BeatQuestBakedArt`(`80-screen-rhythm-quest.jsx`)・`BeatQuestBoutStill`(`39-beat-quest-bout.jsx`)・`56-monsuc-boutfx-stage.jsx`・`56-monsuc-boutfx-gl.jsx`・`39-beat-quest-status.jsx`
+- 道具: `beat-quest-wear-inject.js`(着せる所)・`beat-quest-wear-shots.js`・`beat-quest-wield-shots.js --wear`・`beat-quest-wield-place-shots.js --wear`・`beat-quest-ex-shots.js --wear`・`beat-quest-wear-off-check.js`
 
 ### 次の1手
 
-窓口の返事を確かめる。OK なら、`BEAT_QUEST_WEAR.of` / `.still` を本当の装備(隊員の胸・腕・お守り・楽器)へつなぐ。その時に、焼いた絵の控えのキー(`beatQuestArtKey`)へ装備を足し、最初の1回を戦いの前の空き時間に焼く。
+窓口から、下書きPRへの返事(社長のOK・ミハリの指摘)を受け取って直す。OK なら残り28体の体の表を、体の形が近い組から足す(1体につき `BEAT_QUEST_WEAR_KIDS` に1つ。撮るのは `beat-quest-wear-shots.js`)。
 
 ### そのほか
 
-- 窓口の返事待ち: 3体の見た目(写真・動画)のOK
+- まだ見ていない: 実機
+- 位15・16は、絵が main にあるがまだ手に入らないので、表が無い。手に入る日の前に足す
 - 配り直し・SQL で窓口に頼んだまま済んでいないもの: なし
-- PR を出す前に要る事: サクセスの試合の前後の見比べ(共用の `56-monsuc-boutfx-gl.jsx`・`56-monsuc-boutfx-stage.jsx` を触ったため)・撮り比べ(`tools/browser/visual-compare-check.js`)・ミハリの確認
-- まだ見ていない: 実機・横画面・染めた色・U/t08/t14 以外のランク・残りの技・ライガーとスエゾーの倒れる場面・合体技と必殺の場面
-- 気になる所: t08 の胴着の横伸び(後回しでよいと窓口)・腰の物は装備の種類(角笛・鈴など)で腰か頭かを決めてある
-- 枝は、返事を待っているので PR を出していない(捨てない)
