@@ -28,7 +28,7 @@ const beatQuestResumeNormalize = (raw) => {
   if (raw.at !== 'run' || !int(raw.no, 1, 999) || !int(raw.tier, 1, 9) || !int(raw.seed, 0, 0xffffffff) || !int(raw.step, 0, 1) || !int(raw.exp, 0, 1e9)) return null;
   if (!Array.isArray(raw.foes) || raw.foes.length !== 3 || raw.foes.some((x) => typeof x !== 'string' || !x)) return null;
   const team = Array.isArray(raw.team) ? raw.team.filter((m) => m && typeof m === 'object' && typeof m.k === 'string' && Number.isFinite(m.hp)) : [];
-  if (!team.length || team.length !== raw.team.length || !team.some((m) => m.hp > 0)) return null;
+  if (!team.length || team.length !== raw.team.length) return null; // 全員のライフが0でも、勝った記録は残す(次の戦いの前に全員が回復する)
   return { v: 1, at: 'run', no: raw.no, tier: raw.tier, seed: raw.seed, step: raw.step, seen: raw.seen ? 1 : 0, exp: raw.exp, foes: raw.foes.slice(),
     team: team.map((m) => ({ k: m.k, hp: Math.max(0, Math.min(1, m.hp)), ...(Number.isFinite(m.x) && m.x >= 0 ? { x: m.x, xq: Number.isFinite(m.xq) ? m.xq : 0 } : {}) })), ...beatQuestResumeDrops(raw) };
 };

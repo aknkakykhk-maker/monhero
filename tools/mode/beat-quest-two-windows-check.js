@@ -23,11 +23,11 @@ const seed = (cleared) => ({
     const open = async () => { const p = await c.newPage(); await p.goto(url, { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => typeof BEAT_QUEST_STORE === 'object' && typeof beatQuestTurnResolve === 'function', null, { timeout: 40000 }); await p.evaluate(() => BEAT_QUEST_STORE.load());
       await p.evaluate(() => {
         // 話 no の step 戦目に勝った所を作り、本体と同じ更新(beatQuestTurnResolve)で受け取る
-        window.winAt = (no, step, sd, first = true) => BEAT_QUEST_STORE.update((s) => {
+        window.winAt = (no, step, sd, first = true, fallen = false) => BEAT_QUEST_STORE.update((s) => {
           const party = beatQuestFieldParty(s.party, s.starter), equip = beatQuestEquipOf(s, true); let b = s.battle && s.battle.run && s.battle.run.story === no && s.battle.run.seed === sd ? s.battle : null;
           if (!b) { b = beatQuestRunStart({ party, boss: beatQuestStoryBossOf(no), tier: 2, seed: sd, equip, progression: true, ch: 1 }); b.run = { ...b.run, story: no, ch: 1, firstClear: first }; }
           while (b.run.step < step) { b = { ...b, over: 'win', foe: { ...b.foe, hp: 0 }, run: { ...b.run, settled: b.run.step, ended: false, drop: [], dropTaken: '' } }; b = beatQuestRunNext(b, party, equip); }
-          return beatQuestTurnResolve(s, beatQuestRunSettle({ ...b, foe: { ...b.foe, hp: 0 }, over: 'win' }));
+          return beatQuestTurnResolve(s, beatQuestRunSettle({ ...b, foe: { ...b.foe, hp: 0 }, over: 'win', ...(fallen ? { members: b.members.map((m) => ({ ...m, hp: 0 })) } : {}) }));
         });
         window.look = () => { const get = (k) => JSON.parse(localStorage.getItem(k)); return { exp: get('mh_beat_quest_open_party_v2').members[0].exp, cleared: get('mh_beat_quest_open_story_v2').cleared.length, items: Object.values(get('mh_beat_quest_items_v1') || {}).reduce((a, b) => a + b, 0),
           gear: ((get('mh_beat_quest_open_bag_v2') || {}).items || []).length + ((get('mh_beat_quest_open_weapons_v3') || {}).items || []).length, rec: get('mh_beat_quest_open_resume_v1') }; };
@@ -51,6 +51,12 @@ const seed = (cleared) => ({
         assert(await a.evaluate(() => take())); await a.evaluate(() => BEAT_QUEST_STORE.update(() => ({ battle: null, last: null }))); assert(await a.evaluate(() => winAt(5, 0, 33)));
         const one = await a.evaluate(() => look()); assert.equal(one.rec.no, 5, '次の話の続きがある'); await b.evaluate(() => take()); const two = await b.evaluate(() => look());
         assert.deepEqual([two.gear, two.rec], [one.gear, one.rec]); assert(await b.evaluate(() => !!BEAT_QUEST_STORE.get().battle.run.dropTaken), '残った窓は、選び終えた形になって先へ進める'); await w.c.close();
+      }),
+      test('全員が倒れたのと同時に勝った戦い: 閉じても続きから始められ、次の戦いは全員が起き上がっている', async () => {
+        const w = await world(3), a = await w.open(); assert(await a.evaluate(() => winAt(4, 0, 55, true, true))); const rec = await a.evaluate(() => look().rec); assert(rec && rec.at === 'run' && rec.team.every((m) => m.hp === 0), '勝った記録が残る');
+        if (await a.evaluate(() => (BEAT_QUEST_STORE.get().battle.run.drop || []).length > 0)) assert(await a.evaluate(() => take())); await a.close();
+        const b = await w.open(), r = await b.evaluate(async () => { const s = BEAT_QUEST_STORE.get(), x = await beatQuestResumeFor(4, s.story, s.starter); if (!x) return null; const k = beatQuestResumeBattle(s, x), n = beatQuestRunNext(k, beatQuestFieldParty(s.party, s.starter), beatQuestEquipOf(s, true)); return { over: k.over, step: n.run.step, hp: n.members.map((m) => m.hp), now: n.over || '' }; });
+        assert(r, '続きがある'); assert.equal(r.over, 'win'); assert.equal(r.step, 1); assert.equal(r.now, ''); assert(r.hp.every((h) => h > 0), '全員ライフ0のまま始まらない'); await w.c.close();
       }),
       test('知らない刻印: 読んで書き直しても、装備から消えない', async () => {
         const w = await world(3), p = await w.open(); const r = await p.evaluate(() => {
