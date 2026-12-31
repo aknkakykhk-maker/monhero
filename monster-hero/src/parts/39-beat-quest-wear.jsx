@@ -290,7 +290,7 @@ function* beatQuestWearLayersGo(sp, base, gear, ranks, { posed = base, arms = nu
   const W = base.naturalWidth || base.width, H = base.naturalHeight || base.height, M = beatQuestWearRoom(W, K), Z = K.z || 1, V = W * Z; // V … 影・縁取りの太さのもと(体が小さい子は細く)
   const sheet = () => { const g = beatQuestWearCv(Math.round((W + M * 2) * k), Math.round((H + M * 2) * k)); g.scale(k, k); g.translate(M, M); return g; };
   const lay = (g, cv) => g.drawImage(cv, -M, -M, cv.width / k, cv.height / k); // 余白つきの面どうしを重ねる
-  const back = sheet(), front = sheet(), leg = K.arm.one ? sheet() : front;
+  const back = sheet(), front = sheet(), leg = K.arm.one ? sheet() : front, head = K.bloom ? sheet() : front; // head … 花に付ける子の、仮面と頭の飾り
   const spec = (name) => beatQuestWearSpec(gear, ranks, name), Q = beatQuestWearMakes(sp, W, H, gear, ranks, k), warped = (...at) => beatQuestWearKept(Q.id(...at), Q.out[Q.id(...at)]);
   const bake = (...at) => { const v = warped(...at), g = sheet(); g.drawImage(v.cv, v.x, v.y, v.w, v.h); return g; }; // 使う側が上から描き足すので、写しを渡す
   const tint = (g, paint) => { g.save(); g.globalCompositeOperation = 'source-atop'; paint(g); g.restore(); };
@@ -335,6 +335,7 @@ function* beatQuestWearLayersGo(sp, base, gear, ranks, { posed = base, arms = nu
     // 端は体の輪かくまで。その先は後ろへ回って見えない
     s.globalCompositeOperation = 'destination-in';
     if (K.cordRound) { s.beginPath(); K.torso.forEach(t => s.lineTo(t[1], t[0])); [...K.torso].reverse().forEach(t => s.lineTo(t[2], t[0])); s.closePath(); s.fill(); }
+    if (K.cordIn) s.fill(new Path2D(K.cordIn));
     s.drawImage(posed, 0, 0); s.globalCompositeOperation = 'source-over';
     drop(s.canvas, V * 0.008, V * 0.006, 'rgba(96,26,70,0.5)');
     lay(front, s.canvas);
@@ -392,9 +393,9 @@ function* beatQuestWearLayersGo(sp, base, gear, ranks, { posed = base, arms = nu
     let mask = bake('chest-mask', 'face');
     if (K.face.tilt) { const g = sheet(); g.translate(K.face.x, K.face.ey); g.rotate(K.face.tilt * Math.PI / 180); g.translate(-K.face.x, -K.face.ey); lay(g, mask.canvas); mask = g; } // 首をかしげている子
     if (K.hat) { mask.save(); mask.globalCompositeOperation = 'destination-out'; mask.fill(new Path2D(K.hat)); mask.restore(); } // 帽子のつばから上へ、仮面の先を出さない
-    drop(mask.canvas, V * 0.014, V * 0.008, 'rgba(96,26,70,0.55)');
-    lay(front, mask.canvas); yield;
-    again([...(K.eyes || []).map(([x, y, rx, ry]) => `M${x - rx} ${y}A${rx} ${ry} 0 1 0 ${x + rx} ${y}A${rx} ${ry} 0 1 0 ${x - rx} ${y}Z`), ...K.over]); // 目・くちばし・鼻先
+    drop(mask.canvas, V * 0.014, V * 0.008, 'rgba(96,26,70,0.55)', head);
+    lay(head, mask.canvas); yield;
+    again([...(K.eyes || []).map(([x, y, rx, ry]) => `M${x - rx} ${y}A${rx} ${ry} 0 1 0 ${x + rx} ${y}A${rx} ${ry} 0 1 0 ${x - rx} ${y}Z`), ...K.over], head); // 目・くちばし・鼻先
   }
   // 形を変えずに付ける物。pinOn … 胴着・盾に隠れないように、一緒の時だけずらす
   const pinAt = (n) => Object.entries(K.pinOn || {}).reduce((v, [on, P]) => ((spec(on) || (on === 'chest-shield' && spec('chest-towershield'))) && P[n]) || v, K.pin[n]);
@@ -402,12 +403,12 @@ function* beatQuestWearLayersGo(sp, base, gear, ranks, { posed = base, arms = nu
     G = spec(name); if (K.face.one) G = { ...G, ...BEAT_QUEST_WEAR_GEAR[name].one }; // 指揮棒と音叉は、持ち手をひもに結んで、まっすぐ下げる(口にも掛からず、先が外へ突き出ない)
     const s = sheet(), im = gear[name], z = 256 / (im.naturalWidth || im.width), [x, y, size, turn] = pinAt(at9[name]), q = G.s * Math.abs(size);
     s.imageSmoothingQuality = 'high'; // 倍率が負なら左右を返す
-    s.translate(x, y); s.scale(Math.sign(size), 1); s.rotate((turn + (G.a || 0)) * Math.PI / 180); s.scale(q, q); s.translate(-G.c[0], -G.c[1]);
+    s.translate(x, y); s.scale(Math.sign(size), 1); s.rotate((turn + (G.a || 0) + ((K.pinTurn && K.pinTurn[name]) || 0)) * Math.PI / 180); s.scale(q, q); s.translate(-G.c[0], -G.c[1]);
     if (G.keep) { s.beginPath(); G.keep.forEach(q => s.lineTo(...q)); s.clip(); }
     s.scale(z, z); s.drawImage(im, 0, 0);
     if (spec('chest-vest') && !K.vest && !K.cordOut && hung.includes(name)) { const t = sheet(); beatQuestWearLoop(t, im, x, y, Math.abs(size)); lay(t, s.canvas); s.save(); s.resetTransform(); s.clearRect(0, 0, s.canvas.width, s.canvas.height); s.drawImage(t.canvas, 0, 0); s.restore(); }
-    drop(s.canvas, V * 0.014, V * 0.010, 'rgba(70,16,52,0.6)');
-    lay(front, s.canvas); yield;
+    const to = hung.includes(name) ? front : head; drop(s.canvas, V * 0.014, V * 0.010, 'rgba(70,16,52,0.6)', to);
+    lay(to, s.canvas); yield;
   }
   const limb = beatQuestWearLimbs(sp, W, H, gear, ranks, k);
   // arms [左の腕の向き, 右の腕の向き](弧度・元の絵の向きは null)。武器を持って腕を上げた時に渡す
@@ -422,7 +423,8 @@ function* beatQuestWearLayersGo(sp, base, gear, ranks, { posed = base, arms = nu
     if (leg !== front && !split) for (const L of limb) if (L.shield) { const q = beatQuestWearArm(K, 1); front.save(); front.translate(...q.S); front.rotate(q.a - Math.PI / 2); front.drawImage(L.cv, L.x, L.y, L.w, L.h); front.restore(); }
   }
   if (leg !== front && !apart) { front.save(); front.globalCompositeOperation = 'destination-over'; lay(front, leg.canvas); front.restore(); } // 足に付く物は、胴の物の下
-  return { back: back.canvas, front: front.canvas, leg: leg === front || !apart ? null : leg.canvas, limb: leg === front ? limb : limb.filter(q => q.shield), m: M, k };
+  let bare = null; if (head !== front) { if (split) { bare = sheet(); lay(bare, front.canvas); } lay(front, head.canvas); } // bare … 花を抜いた体に重ねる分
+  return { bare: bare && bare.canvas, head: bare && head.canvas, back: back.canvas, front: front.canvas, leg: leg === front || !apart ? null : leg.canvas, limb: leg === front ? limb : limb.filter(q => q.shield), m: M, k };
 }
 const beatQuestWearLayers = (...at) => { const go = beatQuestWearLayersGo(...at); for (;;) { const v = go.next(); if (v.done) return v.value; } };
 // 着せた形。同じ装備なら1度だけ作り、どの武器・どの場面でも使い回す。{ back, front, leg, limb }(どれも { cv, x, y, w, h }・元の絵の画素)
@@ -434,7 +436,7 @@ function beatQuestWearDressed(w, form = '') {
   v = (async () => {
     const go = beatQuestWearLayersGo(w.sp, w.base, w.gear, w.ranks, { posed: how === 'body' ? w.base : beatQuestGripBody(w.base, w.sp, 1, form), split: true, apart: true }), rest = () => new Promise((ok) => setTimeout(ok));
     let L; for (;;) { const q = go.next(); if (q.done) { L = q.value; break; } await rest(); }
-    const crop = (cv, m) => cv && beatQuestWearCrop(cv, L.k, m, L.k), out = { back: crop(L.back, L.m), front: crop(L.front, L.m), leg: crop(L.leg, L.m) }; await rest();
+    const crop = (cv, m) => cv && beatQuestWearCrop(cv, L.k, m, L.k), out = { back: crop(L.back, L.m), front: crop(L.front, L.m), leg: crop(L.leg, L.m), bare: crop(L.bare, L.m), head: crop(L.head, L.m) }; await rest();
     out.limb = L.limb.map(q => { const c = crop(q.cv, 0), f = c && q.w / (q.cv.width / L.k); return c && { cv: c.cv, x: c.x * f + q.x, y: c.y * f + q.y, w: c.w * f, h: c.h * f, both: q.both, shield: q.shield }; }).filter(Boolean);
     if (how === 'body' && id === `${w.key}|${how}`) w.dressed = out; return out; // 絵を読み直して替わっていたら、古い方は覚えない
   })();
@@ -494,7 +496,7 @@ async function beatQuestWearStage(f, stand, t, m, list) {
   if (made) C.delete(id);
   else {
     const L = await beatQuestWearDressed(m.wear, form), small = (v) => { if (!v) return null; const q = Math.min(1, z / k), g = beatQuestWearCv(Math.max(1, Math.round(v.cv.width * q)), Math.max(1, Math.round(v.cv.height * q))); g.imageSmoothingQuality = 'high'; g.drawImage(v.cv, 0, 0, g.canvas.width, g.canvas.height); return { ...v, cv: g.canvas }; };
-    made = { B: small(L.back), F: small(L.front), D: small(L.leg), limb: L.limb.map(small) };
+    made = { B: small(L.back), F: small(L.front), D: small(L.leg), N: small(L.bare), H: small(L.head), limb: L.limb.map(small) };
     if (own && K.lip && made.F) { // 口をあけると頭が上がる子: 上くちびるから上だけの1枚
       const v = small(L.front), g = v.cv.getContext('2d'), far = W * 2, [a, b] = [K.lip[0], K.lip[K.lip.length - 1]]; g.scale(v.cv.width / v.w, v.cv.height / v.h); g.translate(-v.x, -v.y);
       g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.moveTo(-far, far); g.lineTo(-far, a[1]); K.lip.forEach(q => g.lineTo(...q)); g.lineTo(far, b[1]); g.lineTo(far, far); g.closePath(); g.fill(); made.U = v;
@@ -508,7 +510,7 @@ async function beatQuestWearStage(f, stand, t, m, list) {
   }
   const { S, H: palm } = K.arm, A0 = beatQuestWearArm(K, 0), down = beatQuestWearArm(K, 1).a, len = Math.hypot(palm[0] - S[0], palm[1] - S[1]);
   const add = (n, v) => { if (!v) return null; const key = `${f.key}W${n}`, g = beatQuestWearCv(v.cv.width, v.cv.height); g.drawImage(v.cv, 0, 0); list.push([key, g.canvas]); return { k: key, x: v.x, y: v.y, w: v.w, h: v.h }; };
-  const w = f.wear = { back: add('B', made.B), front: add('F', made.F), side: add('S', made.S), up: add('U', made.U), leg: add('D', made.D), W, limb: made.limb.map((q, i) => ({ ...add(`L${i}`, q), both: q.both, shield: q.shield })) };
+  const w = f.wear = { back: add('B', made.B), front: add('F', made.F), side: add('S', made.S), up: add('U', made.U), leg: add('D', made.D), bare: add('N', made.N), W, limb: made.limb.map((q, i) => ({ ...add(`L${i}`, q), both: q.both, shield: q.shield })) };
   // c 面・side 0=武器の腕(絵の左)/1=反対の腕・o 肩の場所と向き(弧度)。手の先で合わせる時は palm: true
   // 立ち絵と振り付けの体が入れ替わる間は、両方が半分ずつ透けて重なる。装備の下の体が透けて見えないように、装備は少し濃く出す
   const firm = (c) => { if (c.a < 1) c.a = 1 - (1 - c.a) ** 2.2; };
@@ -520,18 +522,18 @@ async function beatQuestWearStage(f, stand, t, m, list) {
   const how = beatQuestWearGrip(f.sp, m.arm ? m.arm.form : ''), tail = how.how === 'tail', rise = tail ? how.lift || 0 : 0; // しっぽで持つ子は、体ごと持ち上がる。足元の装備はしっぽの絵に焼いてある
   w.forms = !!K.forms; w.first = !tail && !!how.how && how.how !== 'hand'; // 口・舌でくわえる武器は、装備より手前
   w.under = (c, x, y, w9, h9) => into(c, x, y, w9, h9, () => { c.translate(0, -rise); put(c, w.back); });
-  w.over = (c, x, y, w9, h9, cut) => into(c, x, y, w9, h9, () => { c.translate(0, -rise); if (!tail) put(c, w.leg); put(c, w.front); if (!cut) w.arm(c, 0, ...A0.S, lift()); w.arm(c, 1, S[0], S[1], down); }); // cut … のばす腕を抜いた体(その腕の物は、腕の絵に焼いてある)
+  w.over = (c, x, y, w9, h9, cut) => into(c, x, y, w9, h9, () => { c.translate(0, -rise); if (!tail) put(c, w.leg); put(c, cut && K.bloom ? w.bare : w.front); if (!cut || K.bloom) w.arm(c, 0, ...A0.S, lift()); w.arm(c, 1, S[0], S[1], down); }); // cut … のばす腕を抜いた体(その腕の物は、腕の絵に焼いてある)
   // 体がへこむ時(くらった瞬間): 体と同じ曲げ方を、体に対する割合で当てる
   w.bend = (c, x, y, w9, h9, f9, back, cut) => {
-    for (const v of back ? [w.back] : [tail ? null : w.leg, w.front]) if (v) { const X = (v.x - l * W) / bw, Y = (v.y - rise - a * H) / bh, U = v.w / bw, V = v.h / bh; c.mesh(v.k, x + X * w9, y + Y * h9, U * w9, V * h9, (p, q) => f9(X + p * U, Y + q * V), 7, 9); }
-    if (!back) into(c, x, y, w9, h9, () => { for (const side of cut ? [1] : [0, 1]) { const [sx, sy] = side ? S : A0.S, ang = side ? down : lift(), px = sx + Math.cos(ang) * len * 0.7, py = sy + Math.sin(ang) * len * 0.7, [dx, dy] = f9((px - l * W) / bw, (py - a * H) / bh); w.arm(c, side, sx + dx * bw / w9, sy + dy * bh / h9, ang); } });
+    for (const v of back ? [w.back] : [tail ? null : w.leg, cut && K.bloom ? w.bare : w.front]) if (v) { const X = (v.x - l * W) / bw, Y = (v.y - rise - a * H) / bh, U = v.w / bw, V = v.h / bh; c.mesh(v.k, x + X * w9, y + Y * h9, U * w9, V * h9, (p, q) => f9(X + p * U, Y + q * V), 7, 9); }
+    if (!back) into(c, x, y, w9, h9, () => { for (const side of cut && !K.bloom ? [1] : [0, 1]) { const [sx, sy] = side ? S : A0.S, ang = side ? down : lift(), px = sx + Math.cos(ang) * len * 0.7, py = sy + Math.sin(ang) * len * 0.7, [dx, dy] = f9((px - l * W) / bw, (py - a * H) / bh); w.arm(c, side, sx + dx * bw / w9, sy + dy * bh / h9, ang); } });
   };
   if (K.z == null) return; // ここから下は、残りの28体だけ(先の3体は、振り付けが自分で体を描く)
   w.side ||= w.front; // 横を向かない子(ミタラシ)の、専用の振り付け(beat-quest-mocchi.js)で使う
   // 体を切り分けて描く技がある子だけ: 装備まで焼いた体の1枚(面を節約して少し小さく)
   const flat = (key, side) => { const q = list.find(v => v[0] === key); if (!q || !K.flat || m.plain) return ''; const g = beatQuestWearCv(Math.round(t.w * 0.8), Math.round(t.h * 0.8)), s = z * 0.8; g.imageSmoothingQuality = 'high'; g.drawImage(q[1], 0, 0, g.canvas.width, g.canvas.height); g.scale(s, s); g.translate(-l * W, -a * H); const lay = (v) => { if (v) g.drawImage(v.cv, v.x, v.y, v.w, v.h); };
     lay(made.F); for (const n of side) for (const v of made.limb) if (v && (n || v.both)) { const A9 = beatQuestWearArm(K, n); g.save(); g.translate(...A9.S); g.rotate(A9.a - Math.PI / 2); g.scale(n ? A9.z : -A9.z, A9.z); lay(v); g.restore(); } list.push([`${key}Wf`, g.canvas]); return `${key}Wf`; };
-  if (f.limb) { w.cut = K.arm.limb ? { ...w, over: (...v) => w.over(...v, true), bend: (...v) => w.bend(...v, true) } : { ...w }; if (K.flat === 'both') w.cut.flat = flat(f.cut, [0, 1]); if (K.arm.limb) beatQuestWearLimbArt(f, t, m, list, made.limb, z, [l * W, a * H]); }
+  if (f.limb) { w.cut = K.arm.limb || K.bloom ? { ...w, over: (...v) => w.over(...v, true), bend: (...v) => w.bend(...v, true) } : { ...w }; if (K.flat === 'both') w.cut.flat = flat(f.cut, [0, 1]); if (K.arm.limb) beatQuestWearLimbArt(f, t, m, list, made.limb, z, [l * W, a * H]); else if (K.bloom && made.H) beatQuestWearBloom(f, t, m, list, made.H, z, [l * W, a * H]); }
   w.flat = flat(f.key, [0, 1]);
   // 武器の技で曲げる腕(39-beat-quest-wield.jsx の act)。x, y 手の場所・ang 前腕の向き。反対の腕はそのまま
   w.fore = (c, x, y, ang) => { w.arm(c, 0, x, y, ang, 1, 0.01); w.arm(c, 1, S[0], S[1], down); };
@@ -546,6 +548,15 @@ function beatQuestWearLimbArt(f, t, m, list, limb, z, [bx, by]) {
   g.translate(0, old.height + pad); g.scale(1, -1); g.translate(-x0 + 1, old.height / 2); g.rotate(-an); g.translate(-a[0], -a[1]); g.scale(z, z); g.translate(-bx, -by);
   for (const v of G) { g.save(); g.translate(...A.S); g.rotate(A.a - Math.PI / 2); g.scale(-A.z, A.z); g.drawImage(v.cv, v.x, v.y, v.w, v.h); g.restore(); }
   f.limb.wid *= g.canvas.height / old.height; q[1] = g.canvas; old.width = old.height = 1;
+}
+// 茎がのびる花(data/bout-moves/plant.js の plantBloom)に重ねる、仮面と頭の飾りの1枚。向きは msxFxCutLimb と同じ(先が右)。花からはみ出す羽や角も切れないように、回りを広げる
+//   limb.top … { k 絵, x・y 花の長さ・幅に対する、回りに広げた割合 }。技で一度に咲かせるほかの花には付かない
+function beatQuestWearBloom(f, t, m, list, v, z, [bx, by]) {
+  const L = (m && m.limbs) || MSX_FX_LIMBS[f.sp], q = list.find(p => p[0] === f.limb.k); if (!q || !L) return;
+  const { width: w, height: h } = q[1], pt = ([x, y]) => [(1 - x) * t.w, y * t.h], a = pt(L.o), b = pt(L.t), an = Math.atan2(b[1] - a[1], b[0] - a[0]), x0 = Math.min(...L.p.map(pt).map(([x, y]) => (x - a[0]) * Math.cos(an) + (y - a[1]) * Math.sin(an)));
+  const from = w * (1 - f.limb.e * (1 - f.limb.back)), long = w - from, pad = Math.ceil(long * 0.4), g = beatQuestWearCv(Math.ceil(long + pad * 2), h + pad * 2); g.imageSmoothingQuality = 'high';
+  g.translate(pad - from, h + pad); g.scale(1, -1); g.translate(-x0 + 1, h / 2); g.rotate(-an); g.translate(-a[0], -a[1]); g.scale(z, z); g.translate(-bx, -by); g.drawImage(v.cv, v.x, v.y, v.w, v.h);
+  const k = `${f.limb.k}t`; list.push([k, g.canvas]); f.limb.top = { k, x: pad / long, y: pad / h };
 }
 // 舌・口の部品には、元の顔の切れ端(唇・まぶた)も入っている。体と同じ色の所を落として、下の仮面を隠さないようにする。pic 部品だけの面・body 同じ置き方の体
 function beatQuestWearClean(pic, body) {
