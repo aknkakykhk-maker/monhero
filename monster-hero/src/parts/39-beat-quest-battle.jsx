@@ -2278,7 +2278,7 @@ const BEAT_QUEST_CAMP_CSS = `
 /* 決めるボタン: 技の名前(小)と、する事(大)。幅が足りない時は、名前が上・する事が下の2行になる */
 .bqv-camp .bqv-options>.bqgo:enabled{color:#2f1b02;background:#e2b048;border-color:#6b430f}
 .bqv-camp .bqv-options>.bqgo{min-height:52px;padding:2px 8px}
-.bqv-camp .bqp-main .bqv-tech.rest small.wrap{white-space:normal;overflow:visible;font-size:11px;line-height:1.3;letter-spacing:-.02em}
+.bqv-camp .bqp-main .bqv-tech.rest small.wrap{white-space:normal;overflow:visible;font-size:11px;line-height:1.3;letter-spacing:-.02em}.bqv-camp .bqp-main .bqv-tech.rest small.wrap span{display:inline-block}
 .bqgo>span{container-type:inline-size;flex:1 1 0;width:100%;min-width:0;display:flex;flex-flow:row wrap;align-items:baseline;justify-content:center;gap:0 10px;line-height:1.15}
 .bqgo small{max-width:100%;font-size:min(13px,calc(100cqi/var(--n)));font-weight:800;white-space:nowrap}
 .bqgo b{font-size:21px;font-weight:900;white-space:nowrap}.bqgo i{margin-left:6px;font-size:.72em;font-style:normal}
@@ -2634,6 +2634,7 @@ const BEAT_QUEST_PORT_BATTLE_CSS = `
 .bqpt-pose{position:absolute;inset:0;transform-origin:50% 94%;transition:scale .32s,rotate .32s;scale:var(--swell,1)}
 .bqpt-signal,.bqpt-vine{position:absolute;inset:0;z-index:2;width:100%;height:100%;overflow:visible;pointer-events:none}
 .bqpt-alert{position:absolute;z-index:3;top:14%;right:85%;white-space:nowrap;border:2px solid #ffdf9c;border-radius:12px;padding:2px 7px;background:#56213e;color:#fff4c4;font:bold 13px/1.2 sans-serif;box-shadow:0 2px 4px #28103980;pointer-events:none}
+@container bqcamp (max-height:380px) and (max-width:700px){.bqpt-aim{translate:0 -36px}}
 @container bqcamp (max-height:380px) and (max-width:700px){.bqpt-alert{font-size:11px;padding:1px 4px}}
 [data-pose=air] .bqpt-alert,[data-pose=rest] .bqpt-alert{background:#113155;border-color:#84ebff;color:white}
 [data-pose=spout] .bqpt-pose{rotate:10deg;animation:bqptTremble .12s alternate infinite}
@@ -4108,6 +4109,7 @@ body[data-bq-scene-over] [data-beat-quest-coach]:not([data-hold]) :is(.mhbq-coac
  .bqp-main:not(.bqp-wide) .bqp-mem>.lf{grid-column:1;grid-row:2;height:15px}.bqp-main:not(.bqp-wide) .bqp-mem>.lf small{display:none}
  .bqv-camp .bqp-main:not(.bqp-wide) .bqp-mem>.gt{grid-column:2;grid-row:2;height:15px;gap:2px}.bqv-camp .bqp-main:not(.bqp-wide) .bqp-mem>.gt .bqv-bar{display:none}
  .bqp-main:not(.bqp-wide) .bqp-mem .marks{min-height:12px;line-height:12px;margin-top:-3px} /* ヘイトの字を、隊の札の金のふちにかけない */
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqp-mem .bqx-g.full{margin-bottom:0}.bqv-camp .bqp-main:not(.bqp-wide) .bqp-mem:has(.bqx-g.full) .marks{margin-top:1px} /* EX が満タンの時も隊の札を高くしない。高くなると戦場が150pxを切り、敵と味方が消える(375x553) */
  .bqp-main:not(.bqp-wide) .bqp-mem .bqx-g:not(.full)~.marks{margin-top:1px} /* 満ちていない EX の板の下のふちに、字の上の端を隠されない */
  .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>.bqv-techs){display:grid;grid-template-columns:44px 107px minmax(0,1fr);gap:4px;align-content:start}
  .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel>:is(.bqv-techs,.bqv-options):not(.x){display:contents}
@@ -4480,7 +4482,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
             ))}
             <button type="button" data-beat-quest-idle-pick className="bqv-tech rest" aria-pressed={gPick === 'idle'} onClick={() => chooseG('idle')}>
               <b><em>何もしない</em></b>
-              <small className="wrap"><em>演奏なし</em><br /><span style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>全員のライフと</span><span style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>ガッツを{Math.round(BEAT_QUEST_IDLE.hp * 100)}%回復</span></small>
+              <small className="wrap"><em>演奏なし</em><br /><span>全員のライフと</span><span>ガッツを{Math.round(BEAT_QUEST_IDLE.hp * 100)}%回復</span></small>
             </button>
           </div>
           <div className={`bqv-options${lapUi.lap ? ' bqq-3' : ''}`}>

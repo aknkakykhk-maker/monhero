@@ -45,12 +45,15 @@ async function measure() {
         const at = 1350 / BEAT_QUEST_POLISH_SPD + (t === 1500 ? 70 : 900);
         await new Promise((done) => setTimeout(done, Math.max(0, start + at - performance.now())));
       }
-      // 命中後に作られた帯も同じ時刻に固定する。低速な描画環境でも、最初のコマの遅れで測定値を変えない。
-      if (foe && t === 2350) for (const box of gauges) {
-        for (const a of box.getAnimations({ subtree: true })) {
-          a.pause();
-          a.currentTime = t - 1350 / BEAT_QUEST_POLISH_SPD - 380;
-        }
+      // 白い帯が追いつく動きは、技の演出の当たる時刻に合わせて後から作られる。作られるのを待ってから、最後まで進めて測る
+      if (foe && t === 2350) for (let k = 0; k < 60; k++) {
+        const late = gauges.filter((box) => {
+          for (const a of box.getAnimations({ subtree: true })) a.finish();
+          const g = box.querySelector('i.ghost'), u = owners[Number(box.closest('[data-beat-quest-life]').dataset.beatQuestLife)];
+          return Math.abs(parseFloat(getComputedStyle(g).width) / box.clientWidth - Math.max(0, u.hp) / u.hpMax) > .01;
+        });
+        if (!late.length) break;
+        await new Promise((done) => setTimeout(done, 50));
       }
       for (const a of anims) { a.pause(); a.currentTime = t; }
       await frame();
@@ -83,9 +86,14 @@ async function measure() {
     for (const t of [1490, 1600, 1720, 1960]) {
       for (const a of anims) a.currentTime = t;
       await frame();
+      // 横長では「合計」を出さず、1体ずつの数字で見せる作り。その時は、当たった子の数字を全部見る
+      const seats = getComputedStyle(num).display === 'none' ? [...scene.querySelectorAll('[data-beat-quest-lifes] .on .hd')] : [num];
+      if (!seats.length) failures.push(label + ' 数字がどこにも無い ' + t);
+      for (const num of seats) {
       const r = num.getBoundingClientRect();
       if (!r.width || !r.height || r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight
         || +getComputedStyle(num).opacity === 0) failures.push(label + ' 文字が切れる ' + t);
+      }
     }
     if (dodge) avoided += gauges.length;
   }
@@ -174,11 +182,13 @@ async function measure() {
   return { failures, total, bars, avoided, width: innerWidth, height: innerHeight };
 }
 
+const only = process.argv.includes('--size') ? process.argv[process.argv.indexOf('--size') + 1] : ''; // 1つの大きさだけ見る
 (async () => {
   const browser = await chromium.launch({ ...(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}) });
   try {
     const { page, errors } = await openQuest(browser);
     for (const [width, height] of [[320, 568], [375, 667], [390, 844], [844, 390], [568, 320], [375, 553], [390, 664]]) {
+      if (only && only !== width + 'x' + height) continue;
       await page.setViewportSize({ width, height });
       const r = await page.evaluate(measure);
       assert.deepEqual([r.width, r.height], [width, height]);
