@@ -532,6 +532,11 @@
       "role": "ビートクエストの3つのデータを通して、装備中の品を分解や材料に使わせない。装備しているデータの表示と、保存前の確かめ"
     },
     {
+      "file": "39-beat-quest-item-paint.jsx",
+      "role": "ビートクエストの道具の絵の場所を、道具のIDで引く表 BEAT_QUEST_ITEM_PAINT",
+      "pure": true
+    },
+    {
       "file": "39-beat-quest-item-ui.jsx",
       "role": "ビートクエストの持ち物で押した物の詳細の窓: 武器 BeatQuestArmDetail・防具とアクセ BeatQuestStoryGearDetail(物語・修行)。装備の効き目を短い文にする beatQuestGearSays"
     },
