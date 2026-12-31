@@ -139,7 +139,7 @@ const BeatQuestPortStand = ({ script, step, port = false }) => {
       return <span key={id} data-cast={port ? id : undefined} className={`${side}${now ? ' now' : line.who && id !== line.portArt ? ' off' : ''}`}>
         <img src={a.src(mood(id))} alt="" draggable={false} />
         {id === 'npc_minion' && threads && typeof BeatQuestPortThreads === 'function' ? <svg key={threads} data-bq-port-cue={threads} viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax meet"><BeatQuestPortThreads /></svg> : null}
-        {id === 'port_knot' && typeof BeatQuestPortKnot === 'function' ? <svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax meet"><circle cx="743" cy="724" r="112" fill="#ffb4d544" /><BeatQuestPortKnot /></svg> : null}
+        {id === 'port_knot' && typeof BeatQuestPortKnot === 'function' ? <svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax meet"><circle cx={BEAT_QUEST_PORT_TIE.at[0]} cy={BEAT_QUEST_PORT_TIE.at[1]} r="104" fill="#ffb4d544" /><BeatQuestPortKnot /></svg> : null}
       </span>;
     })}</div> : null}
     {cue && !threads ? <BeatQuestPortCue key={cue === 'night' ? 'night' : step} cue={cue} wide={wide}

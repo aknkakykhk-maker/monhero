@@ -1189,7 +1189,7 @@ const BeatQuestPortEffect = ({ look, last, speed }) => {
         if (guard != null) walls.push([b.left - rect.left + b.width / 2,b.bottom - rect.top - z*.51,z*1.04]);
         const ground = look[0]==='cross' || look[0]==='shadow' || look[0]==='steps';
         return [b.left - rect.left + b.width / 2, b.bottom - rect.top - Math.min(b.width, b.height) * (ground ? .14 : .54)];
-      }) : [point(art,knot ? .743 : .5,knot ? .724 : .50)];
+      }) : [point(art,knot ? BEAT_QUEST_PORT_TIE.at[0] / 1000 : .5,knot ? BEAT_QUEST_PORT_TIE.at[1] / 1000 : .50)];
       const hp = root.parentNode.querySelector('.ui .foe .hp');
       const roof = hp ? hp.getBoundingClientRect().bottom-rect.top+5 : 8;
       box = { w,h,origin,ends,guard,walls,breath:last.breath ?? 2,spout:point(art,.445,.149),roof,knot,unit:Math.min(w,h) };
@@ -2439,28 +2439,29 @@ const beatQuestFxOf = (b, last) => {
 const BEAT_QUEST_POLISH_ART = 384; // 大きく出す絵を焼く大きさ(280のままだと伸びてぼやける。演奏の奥の絵は280のまま)
 const BEAT_QUEST_POLISH_SPD = 1.5, BEAT_QUEST_POLISH_HOLD = 450; // 場面の速さ・数字を読む間(ミリ秒)
 // 立ち絵と同じ原画座標に重ねる。第19話の足・弓と第20話のひれは共有しない。
-const BeatQuestPortKnot = ({ aim, pull = false }) => (
-  <g transform="translate(743 724)">
-    {aim ? <g className="bqpt-aim">
-      <circle r="100" fill="none" stroke="#5f184d" strokeWidth="20" />
-      <circle r="100" fill="none" stroke="#ff88c9" strokeWidth="12" />
-      <path d="M-131 0h55M76 0h55M0-131v55M0 76v55" stroke="#fffacd" strokeWidth="14" />
-    </g> : null}
-    <g className={pull ? 'bqpt-pull' : ''} fill="none" strokeLinecap="round">
-      {[-1, 1].map((side) => <g key={side} transform={`scale(${side} 1)`}>
-        <path d={BEAT_QUEST_PORT_LOOP} stroke="#291339" strokeWidth="23" />
-        <path d={BEAT_QUEST_PORT_LOOP} stroke="#d375b4" strokeWidth="7" />
-      </g>)}
-      <circle r="17" fill="#fc9ebf" stroke="#351638" strokeWidth="8" />
+const BeatQuestPortInk = ({ d, k = 1, ...rest }) => BEAT_QUEST_PORT_INK.map(([color, w]) => <path key={w} d={d} stroke={color} strokeWidth={w * k} {...rest} />);
+const BeatQuestPortKnot = ({ aim, pull = false }) => {
+  const T = BEAT_QUEST_PORT_TIE, id = React.useId().replace(/:/g, '');
+  return <g>
+    <clipPath id={id}><path d={T.clip} /></clipPath>
+    <g className={pull ? 'bqpt-pull' : ''} fill="none" strokeLinejoin="round" clipPath={`url(#${id})`}>
+      <BeatQuestPortInk d={T.band} />
+      <g transform={`translate(${T.at})`}>
+        <BeatQuestPortInk d={T.tail} />
+        <g transform={`rotate(${T.turn})`}><BeatQuestPortInk d={T.loop} /></g>
+        <circle r="10" fill="#e58fc4" stroke="#29142e" strokeWidth="4.5" />
+      </g>
     </g>
-  </g>
-);
+    {aim ? <g transform={`translate(${T.at})`}><g className="bqpt-aim" fill="none">
+      <circle r="92" stroke="#5f184d" strokeWidth="20" />
+      <circle r="92" stroke="#ff88c9" strokeWidth="12" />
+      <path d="M-123 0h55M68 0h55M0-123v55M0 68v55" stroke="#fffacd" strokeWidth="14" />
+    </g></g> : null}
+  </g>;
+};
 const BeatQuestPortThreads = () => (
-  <g fill="none" strokeLinecap="round">
-    {BEAT_QUEST_PORT_STRANDS.map((d,i) => <g key={d} data-port-thread={i ? 'bow' : 'feet'}>
-      <path d={d} pathLength="1" stroke="#29142e" strokeWidth="13" />
-      <path d={d} pathLength="1" stroke="#ce76ae" strokeWidth="4" />
-    </g>)}
+  <g fill="none" strokeLinejoin="round">
+    {BEAT_QUEST_PORT_STRANDS.map((d, i) => <g key={d} data-port-thread={i ? 'bow' : 'feet'}><BeatQuestPortInk d={d} k={BEAT_QUEST_PORT_FINE} pathLength="1" /></g>)}
   </g>
 );
 // 予告と同じ確定済みの技を読む。演出画面では次の手を先に見せない。
