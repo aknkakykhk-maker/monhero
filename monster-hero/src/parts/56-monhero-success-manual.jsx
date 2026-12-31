@@ -472,7 +472,7 @@ function MsxManualBar({ opt, onPick, onAuto, busy, rep = null, onRep = null, tit
           useNote={maStep ? (t) => { const m = maOf(t); return !m ? '' : m.need > 0 ? `(あと${m.need})` : '(相手の手のあと)'; } : (t) => (!t.reach ? '(いまは届かない)' : `(あと${t.need})`)}
           hitAt={maStep ? (t, dd) => { const m = maOf(t); return m ? m.p : hitAt(t, dd); } : hitAt}
           gutsOf={maStep ? (t) => { const m = maOf(t); return m ? `移動${m.moveGuts}＋技${m.techGuts}` : t.guts; } : null}
-          noteText={maStep ? `移動攻撃: ${MSX_MANUAL_DIST[sd]}へ動いてから撃つ(威力${maPct(opt.moveAtkPow)}%・命中−${maPct(opt.moveAtkHit)})` : null}
+          noteText={maStep ? `移動攻撃: ${MSX_MANUAL_DIST[sd]}へ動いてから撃つ(威力${maPct(opt.moveAtkPow)}%・命中−${maPct(opt.moveAtkHit)})。相手が動いて間合いがずれると、1つごとに威力と命中が${maPct(opt.moveAtkOff)}%下がる` : null}
           onRep={onRep && sd != null ? (d, id) => onRep(d, id) : null} onClose={() => setSheet(null)} host="manual"/>
       ) : null}
       {look === 'c' ? (() => {

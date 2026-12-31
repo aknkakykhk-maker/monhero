@@ -84,15 +84,15 @@ const AFTER_URL = 'images/monsters/floriel.png?v=2';
   check('マスクの色は⑥水色・⑦橙まで読める', dye.includes('if (g > 200 && b > 200 && r < 80) return 5;') && dye.includes('if (r > 200 && g >= 96 && g <= 160 && b < 80) return 6;'));
   check('部位の数より大きい番号のマスクの色は染めない(5部位の子のマスクに水色・橙があっても落ちない)', dye.includes('return reg < regionDefs.length ? reg : -1;'));
   check('部位の番号は⑦まで書ける', /const DYE_REGION_LABELS = \[[^\]]*'⑦'/.test(dye));
-  check('染色の画面の部位の数は絵ごと(変身前は5つ)', dye.includes('const regionCount = dyeRegionCountForArt(baseId, src);') && app.includes('const regionCount = dyeRegionCountForArt(masu.baseId, dyeSrc);'));
-  check('タブが7つ以上なら4つずつ2段', dye.includes("regionCount > 6 || tabNames ? `grid ${regionCount > 6 ? 'grid-cols-4' : 'grid-cols-3'} gap-1 shrink-0`"));
+  check('染色の画面の部位の数は絵ごと(変身前は5つ)', dye.includes('const regionCount = parts ? parts.length : dyeRegionCountForArt(baseId, src);') && app.includes('const regionCount = dyeRegionCountForArt(masu.baseId, dyeSrc);'));
+  check('タブが7つ以上なら4つずつ2段', dye.includes("regionCount > 6 || (tabNames && !parts) ? `grid ${regionCount > 6 ? 'grid-cols-4' : 'grid-cols-3'} gap-1 shrink-0`"));
   const lib = read('tools/image/dye-mask-lib.js');
   check('マスクを書く道具も7色(2026-12-22 から⑧も)', lib.includes('[0, 255, 255], [255, 128, 0], [0, 128, 255]]'));
 }
-// モンサクは6色まで(⑦は本編だけ・窓口の決め 案1)
+// モンサクも本編と同じ染色の画面で、変身後7・変身前5を染める(社長 2026-12-31 r1226-575・576)。保存は6つまでの配列に packFormColors で入れる
 {
   const mm = read('monster-hero/src/parts/56-monhero-success-mm.jsx'), st = read('monster-hero/src/parts/56-monhero-success-start.jsx');
-  check('モンサクの染めのタブは6つまで', dye.includes('const MONSUC_DYE_REGION_MAX = 6;') && mm.includes('count={typeof monsucDyeRegionCount') && st.includes('count={typeof monsucDyeRegionCount'));
+  check('モンサクは本編と同じ染色の画面を使い、2つの姿の色を1つの配列に入れる', dye.includes('const packFormColors') && mm.includes('<DyeTabbedSheet') && mm.includes('onSave(packFormColors(') && mm.includes('<MsxDyeSheet species={cur.species}') && st.includes('<MsxDyeSheet species={species}'));
 }
 // アストラ新案のマスク: 境目の配分を α に書いてある(2026-12-19 社長「染色はアストラ新案で決まり」)。フロリエルだけ・印の内側
 {

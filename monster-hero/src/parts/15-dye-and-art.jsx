@@ -1936,10 +1936,6 @@ const isMonsterBeforeArt = (baseId, src) => {
   const arts = baseId && src ? MONSTER_BEFORE_ARTS[baseId] : null;
   return !!(arts && arts.some((a) => _plainArtUrl(a) === _plainArtUrl(src)));
 };
-// モンサクの染めは6色まで(保存 run.colors.slice(0, 6)・順位表の送り・サーバーの jsonb_array_length(dye) > 6)。
-//   7部位の子(フロリエルの変身後)は、モンサクでは⑦のタブを出さない(2026-12-19 窓口の決め 案1。本編だけ7部位)
-const MONSUC_DYE_REGION_MAX = 6;
-const monsucDyeRegionCount = (baseId) => Math.min(MONSUC_DYE_REGION_MAX, dyeRegionCount(baseId));
 // 絵ごとの部位数。変身前の絵は MONSTER_BEFORE_REGION_COUNT、ほかは種族の部位数(dyeRegionCount)
 const dyeRegionCountForArt = (baseId, src) => {
   const all = dyeRegionCount(baseId);
@@ -1954,12 +1950,42 @@ const withMonsterBeforeColors = (colors, before) => {
   try { Object.defineProperty(arr, 'colorsBefore', { value: normalizeMasuColorsBefore(before), enumerable: false }); } catch (_) {}
   return arr;
 };
+// モンサクの染めの持ち方(2026-12-31 社長「フロリエルが変身前の染色が入ってない」)。
+//   モンサクの色は 保存・ランキング・フレンドの貸し出し・編成の写し を「文字列6つまで・1つ40字まで」の配列のまま通るので、別の項目を足すと渡し漏れた画面だけ染まらない。
+//   そこで変身前の姿がある子だけ、1つの文字列に「変身後|変身前」を並べて入れる(濃さの @NN を色の名前に埋めるのと同じ考え)。
+//   変身前は5部位なので、6つめの「|」の後ろには変身後の⑦を入れる。変身前のカスタム色は 40字に収めるため custom: を c に縮める。
+//   「|」の無い今までの配列は、そのまま変身後の色として読む(変身前は染めていない)
+const FORM_COLOR_SEP = '|';
+const hasFormColors = (colors) => Array.isArray(colors) && colors.some((c) => typeof c === 'string' && c.includes(FORM_COLOR_SEP));
+const unpackFormColors = (baseId, colors) => {
+  const list = Array.isArray(colors) ? colors : [];
+  if (!hasFormColors(list)) return { after: list.slice(), before: normalizeMasuColorsBefore(list.colorsBefore) };
+  const nb = MONSTER_BEFORE_REGION_COUNT[baseId] || 0;
+  const after = [], before = [];
+  list.forEach((c, i) => {
+    const [a, b = ''] = typeof c === 'string' ? c.split(FORM_COLOR_SEP) : [c];
+    const sub = b ? b.replace(/^c(?=\d)/, 'custom:') : null;
+    after[i] = a || null;
+    if (i < nb) before[i] = sub; else if (i === nb && sub) after[nb + 1] = sub;
+  });
+  return { after: Array.from(after, (c) => c || null), before };
+};
+const packFormColors = (baseId, after, before) => {
+  const a = Array.isArray(after) ? after : [], nb = MONSTER_BEFORE_REGION_COUNT[baseId] || 0;
+  if (!monsterHasBeforeForm(baseId) || !nb) return a.slice(0, 6).map((c) => c || null);
+  const short = (c) => (typeof c === 'string' ? c.replace(/^custom:/, 'c') : '');
+  return Array.from({ length: nb + 1 }, (_, i) => {
+    const sub = short(i < nb ? (before || [])[i] : a[nb + 1]);
+    return sub ? `${a[i] || ''}${FORM_COLOR_SEP}${sub}` : (a[i] || null);
+  });
+};
 // 絵に合う色を選ぶ。変身前の絵なら付けてある変身前の色、それ以外は渡された色のまま
-const _dyeColorsForArt = (baseId, src, masuColors) => (isMonsterBeforeArt(baseId, src)
-  ? normalizeMasuColorsBefore(masuColors && masuColors.colorsBefore)
-  : masuColors);
+const _dyeColorsForArt = (baseId, src, masuColors) => {
+  if (hasFormColors(masuColors)) { const f = unpackFormColors(baseId, masuColors); return isMonsterBeforeArt(baseId, src) ? f.before : f.after; }
+  return isMonsterBeforeArt(baseId, src) ? normalizeMasuColorsBefore(masuColors && masuColors.colorsBefore) : masuColors;
+};
 const _dyedColorsOf = (baseId, masuColors, src) => {
-  const rawColors = (src !== undefined ? _dyeColorsForArt(baseId, src, masuColors) : masuColors) || [];
+  const rawColors = (src !== undefined ? _dyeColorsForArt(baseId, src, masuColors) : hasFormColors(masuColors) ? unpackFormColors(baseId, masuColors).after : masuColors) || [];
   const hues = MASU_COLOR_REGION_HUES[baseId];
   const fallbackMap = MASU_COLOR_FALLBACK_REGION[baseId];
   return (fallbackMap && hues) ? hues.map((_, idx) => _colorOrNone(rawColors[idx] || (fallbackMap[idx] !== undefined ? rawColors[fallbackMap[idx]] : rawColors[idx]))) : rawColors;
@@ -2415,14 +2441,14 @@ const DYE_REGION_LABELS = ['①','②','③','④','⑤','⑥','⑦','⑧'];
 // rfc: 新しい見た目の時だけ '' を渡す(refreshCWindow())。石と金の見た目は 42-refresh-c-win.jsx の [data-rfc-dye]。渡さなければ今までの色のまま(ビートクエスト)
 //   どちらの姿を染めているかは呼ぶ側が持ち、src(その姿の絵)と colors(その姿の5色)を替えて渡す。渡さなければ今までどおり
 const DYE_FORM_ITEMS = [{ id: 'after', label: '変身後', attrs: { 'data-dye-form': 'after' } }, { id: 'before', label: '変身前', attrs: { 'data-dye-form': 'before' } }];
-const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, plainTitle = false, onClose, footer, note, form = null, onFormChange = null, rfc, 'aria-label': ariaLabel }) => {
+const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, plainTitle = false, onClose, footer, note, form = null, onFormChange = null, rfc, parts = null, stage = null, 'aria-label': ariaLabel }) => { // parts・stage … モンスターでない物(ビートクエストの武器)を染める時の、部位の名前と見せる絵
   const [region, setRegion] = useState(0);
-  const regionCount = dyeRegionCountForArt(baseId, src);
+  const regionCount = parts ? parts.length : dyeRegionCountForArt(baseId, src);
   const current = Math.min(region, Math.max(0, regionCount - 1));
   // 部位の名前(助手のマスモンの表と共用)。タブに書くのは、部位が5つ以上で名前がどれも4字までのとき(2段・1つ70px前後に収まる)
   const partRows = DYE_V2_ON && typeof ASSISTANT_MASMON_DYE_PARTS !== 'undefined' ? ASSISTANT_MASMON_DYE_PARTS[baseId] : null;
-  const partNames = Array.isArray(partRows) && partRows.length === regionCount && !isMonsterBeforeArt(baseId, src) ? partRows.map((x) => x[0]) : null;
-  const tabNames = !!partNames && regionCount > 4 && partNames.every((n) => n.length <= 4);
+  const partNames = parts || Array.isArray(partRows) && partRows.length === regionCount && !isMonsterBeforeArt(baseId, src) ? parts || partRows.map((x) => x[0]) : null;
+  const tabNames = !!partNames && (!!parts || regionCount > 4) && partNames.every((n) => n.length <= 4);
   const showForm = !!(onFormChange && monsterHasBeforeForm(baseId) && typeof SegSwitch === 'function');
   // 変身前の絵を出すときは、その色を変身前の色として付けて渡す(染めの部品は変身前の絵に付けてある色だけを使う)
   const stageColors = isMonsterBeforeArt(baseId, src) ? withMonsterBeforeColors([], colors) : colors;
@@ -2439,7 +2465,7 @@ const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, 
         <div className="shrink-0 h-[42%] flex flex-col gap-1 [@media(orientation:landscape)_and_(max-height:500px)]:h-full [@media(orientation:landscape)_and_(max-height:500px)]:w-[42%]">
         {/* モンスターの全身 */}
         <div data-dye-stage className="relative flex-1 min-h-0 rounded-2xl bg-gradient-to-b from-fuchsia-950/60 to-slate-950 border border-fuchsia-400/30 flex items-center justify-center p-2">
-          <DyedMonsterImage baseId={baseId} src={src} alt={name} masuColors={stageColors} draggable={false} className="w-full h-full object-contain"/>
+          {stage || <DyedMonsterImage baseId={baseId} src={src} alt={name} masuColors={stageColors} draggable={false} className="w-full h-full object-contain"/>}
         </div>
         {note}
         </div>
@@ -2449,7 +2475,7 @@ const DyeTabbedSheet = ({ baseId, src, name, colors, onChange, onCustom, title, 
         {/* 部位のタブ。6つでも縦320で読めるよう、番号と選んだ色の小さな丸だけにする(押せる高さ44px) */}
         {regionCount > 1 && (
           // 7つ以上は4つずつ2段、名前を書く5〜6つは3つずつ2段にする(1つの幅を56px近く残すため。ui-rules の「6つ以上は2段」)
-          <div data-dye-tabs role="tablist" aria-label="染める部位" className={regionCount > 6 || tabNames ? `grid ${regionCount > 6 ? 'grid-cols-4' : 'grid-cols-3'} gap-1 shrink-0` : 'flex gap-1 shrink-0'}>
+          <div data-dye-tabs role="tablist" aria-label="染める部位" className={regionCount > 6 || (tabNames && !parts) ? `grid ${regionCount > 6 ? 'grid-cols-4' : 'grid-cols-3'} gap-1 shrink-0` : 'flex gap-1 shrink-0'}>
             {Array.from({ length: regionCount }, (_, i) => (
               <button key={i} type="button" role="tab" aria-selected={current === i} aria-label={`染色${DYE_REGION_LABELS[i] || i + 1}${partNames ? ` ${partNames[i]}` : ''}`} onClick={() => setRegion(i)}
                 className={`flex-1 min-w-0 min-h-[44px] rounded-xl border font-black text-[15px] flex items-center justify-center gap-1 active:scale-95 ${current === i ? 'bg-fuchsia-600 border-fuchsia-300 text-white' : 'bg-slate-800 border-white/10 text-fuchsia-200'}`}>

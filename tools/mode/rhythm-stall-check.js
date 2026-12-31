@@ -36,6 +36,16 @@ const NO_BASE = argv.includes('--no-base'), JSON_OUT = argv.includes('--json');
 const ALLOW_COUNT = (base) => Math.max(2, Math.ceil(base * 0.3));
 const ALLOW_WORST_MS = 100;
 
+// 公開の時刻が来ていない新曲(RHYTHM_SONG_RELEASE_AT)は、曲えらびに並ばず測れない。測るブラウザの時計だけを、公開の5分後へ進める(2026-12-31)。
+// 比べる版・基準の曲も同じ時計で測る。時刻の無い曲・もう公開した曲では何もしない
+const CLOCK_SHIFT = (() => {
+  const text = fs.readFileSync(path.join(ROOT, 'tools/mode/song-files/common.txt'), 'utf8');
+  const table = (/const RHYTHM_SONG_RELEASE_AT=Object\.freeze\(\{([\s\S]*?)\n\}\);/.exec(text) || [])[1];
+  if (table === undefined) throw new Error('RHYTHM_SONG_RELEASE_AT の表が見つからない');
+  const at = (new RegExp(`^\\s*${SONG}:'([^']+)'`, 'm').exec(table) || [])[1];
+  return at && Date.parse(at) > Date.now() ? Date.parse(at) + 300000 - Date.now() : 0;
+})();
+
 const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'buffer', maxBuffer: 1 << 30, stdio: ['ignore', 'pipe', 'ignore'] });
 
 // ---- Tone.js の置き場 ----
@@ -77,6 +87,7 @@ async function measureOnce(browser, port, songId, tone) {
     await ctx.route(/supabase\.co/, (r) => /rest\/v1/.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }) : r.abort());
     await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
     const p = await ctx.newPage();
+    if (CLOCK_SHIFT) await p.addInitScript((shift) => { const D = Date; window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + shift); } static now() { return D.now() + shift; } }; }, CLOCK_SHIFT);
     await p.addInitScript((ids) => {
       window.__mhSupabaseStubbed = true;
       const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));

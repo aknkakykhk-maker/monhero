@@ -8783,6 +8783,15 @@ songId `the_kiosk_beat`。元の音源(mp3)とジャケットは `tools/art-sour
 MASTER・HELL だけ `chartIntensityByDifficulty` で上げた。3案から社長が MASTER 原曲 Lv.27・786ノーツ / short Lv.28・435ノーツを選んだ(台帳 r1226-385)。HELL は原曲が variant 0・short が variant 1、
 SINGULARITY は「切ない」と「静か」。作業の記録は `docs/progress/beat/kanon-2026-12-28/`。
 
+### YOU SHALL RISE（you_shall_rise・2026-12-31）
+
+お正月の新曲(2分28秒・台帳 r1226-625・626)。2027-01-01 0:00 から出る(`RHYTHM_SONG_RELEASE_AT`)。頭に無音を2.0秒足した。109.97 BPM、最初の拍は2357ms。
+自動の見立ては速さだけで「バラード」と出たので曲調は `rock`、場面は歌詞カードと分けた歌・太鼓の大きさから人が決めた(`scenesByHand`)。
+- **歯ごたえ**: 自動のままでは MASTER が260ノーツ・Lv.22 と薄い。`chartIntensityByDifficulty`(EXPERT だけ `strong`・ほかは `extreme`)と `masterDensity:1.2` のうえで、`challengeFactor` を 1.0／1.15／1.3 で比べた。
+  1.15 は盛り上がりとの合い方が高く(MASTER 0.95)、届きにくい所も少ない。1.3 にしても MASTER は Lv.32 のまま増えない。3案から社長が「ふつう」= 1.15 の MASTER Lv.32・522ノーツを選んだ
+- `sustainScale` の EXPERT 0.7 は、MASTER の帯の割合が EXPERT を下回らないため
+- HELL は variant 1。1回目のサビの終わりと最後のサビの頭だけ片手が空中(`peakSky`)。SINGULARITY は「行進」と「激しい」。作業の記録は `docs/progress/beat/you-shall-rise-2026-12-31/`
+
 ## departure! の作り直し（2026-12-26・台帳 r1226-115）
 
 - 登録の速さが 156.25 BPM で、音(176 BPM)とずれていた。`departure` は 176 BPM・拍の頭 876ms、`departure_short` は 176 BPM・拍の頭 899ms で全難易度を作り直した

@@ -154,7 +154,7 @@ const monsucCupInfo = (suc, s, me) => {
   const { buffs, rows } = monsucBuffsOf(mods);
   const seed = ['monsuc', s.id, s.turn, b.kind, b.id || '', b.round || 0, b.retry || 0, b.again || 0, b.reroll || 0].join('|');
   const meName = (me && me.name) || mscMonName(s.species);
-  return { title: t.name, star: t.star, venue: t.venue, bracket, opp, mods, buffs, buffRows: rows, seed, meName, rival: Boolean(opp && opp.rival), champ: Boolean(opp && opp.champ), kind: b.kind || null, round: Number.isInteger(b.round) ? b.round : null };
+  return { title: t.name, star: t.star, venue: t.venue, bracket, opp, mods, buffs, buffRows: rows, seed, meName, rival: Boolean(opp && opp.rival), champ: Boolean(opp && opp.champ), kind: b.kind || null, sys: b.sys || null, round: Number.isInteger(b.round) ? b.round : null };
 };
 
 // 対戦の芯の入力に直す(育てる子 = 手前 A・相手 = 奥 B)
@@ -555,7 +555,8 @@ function MonsucBracket({ suc, s, info, catalog, result: resultProp, onFight, onR
   const fi = (bk.final && bk.final[1]) || 4; // 決勝の相手の行(4〜7)
   const out = (i) => (st >= 1 && !r1.includes(i)) || (st >= 2 && r1.includes(i) && !r2.includes(i)) || (result === 'win' && i === fi) || (result === 'lose' && i === 0);
   const band = vh >= 700; // 会場の絵の帯は高い画面だけ(低い画面は大会名の帯だけにして、8人を1画面に入れる)
-  const H = Math.max(36, Math.min(68, Math.floor((vh - (band ? 404 : 354)) / 8))); // 2026-11-21 バ-45: 縦の表と下のボタンの間の空き(約70px)を行の高さへ回す(395→340) // 行の高さ(下に大きな空きを残さない。上の余白 52px と、結果だけ見るのボタンの副題の分も引く r1115-172)。解説が3行になる・足元の安全域の分も引く(下のボタンが切れた r1115-202 M12)
+  const land = vh < 430 && typeof window !== 'undefined' && window.innerWidth > window.innerHeight; // 横の低い画面は、8体と下のボタンを1画面に入れる
+  const H = land ? Math.max(24, Math.min(36, Math.floor((vh - 138) / 8))) : Math.max(36, Math.min(68, Math.floor((vh - (band ? 404 : 354)) / 8))); // 2026-11-21 バ-45: 縦の表と下のボタンの間の空き(約70px)を行の高さへ回す(395→340) // 行の高さ(下に大きな空きを残さない。上の余白 52px と、結果だけ見るのボタンの副題の分も引く r1115-172)。解説が3行になる・足元の安全域の分も引く(下のボタンが切れた r1115-202 M12)
   const yOf = (i) => i * H + H / 2;
   const X = [0, 22, 44, 66, 84]; const W = 90;
   const pair = (a, c, lv) => `M${X[lv]} ${a}H${X[lv + 1]}M${X[lv]} ${c}H${X[lv + 1]}M${X[lv + 1]} ${a}V${c}`;
@@ -824,13 +825,14 @@ function MonsucCupWin({ suc, s, info, match, out, onNext }) {
         <div className="msc-rays"/>
         <div className="big" data-msc-win-word>{winWord}</div>
         <div className="who">{(() => { const im = <MscMyMon sp={s.species} colors={info.colors}/>; const k = s.awake && typeof msxKiraOf === 'function' ? msxKiraOf(s.awake) : null; return k && typeof cardKiraWrap === 'function' ? cardKiraWrap(k, im, { src: mscMonImg(s.species), calm: typeof msxAwCalm === 'function' && msxAwCalm() }) : im; })()}</div>
+        <div className="tro"><MsxCupArt b={{ kind: info.kind, sys: info.sys || (s.battle && s.battle.sys) }}/></div>
         {/* 言葉のまとまりごとに折れない塊にして、塊の間でだけ折り返す(2026-11-15 r1115-051「ラ/ウンド」と折れた・語の間の空白) */}
-        <div className="sub" data-msc-win-sub><span className="nw">{info.title}{MSC_STARS(info.star)}</span> <span className="nw">1戦目</span> <span className="nw">{o.name || mscMonName(o.species)}に勝ち{match && match.r ? `(${match.r.rounds}ラウンド)` : ''}</span></div>
-        {pops.length ? <div className="msc-pops" data-msc-win-pops>{pops.map((t, k) => <b key={k} style={{ animationDelay: `${0.6 + k * 0.32}s` }}>{t}</b>)}</div> : null}
+        <div className="sub" data-msc-win-sub><span className="nw">{info.title}{mid ? '' : MSC_STARS(info.star)}</span> {mid ? null : <span className="nw">1位</span>} <span className="nw">{o.name || mscMonName(o.species)}に勝ち{match && match.r ? `(${match.r.rounds}ラウンド)` : ''}</span></div>
+        {pops.length ? <div className="msc-pops" data-msc-win-pops>{pops.map((t, k) => <b key={k} style={{ animationDelay: `${0.18 + k * 0.1}s` }}>{t}</b>)}</div> : null}
         {info.rival && <div className="rival"><span>ライバルの {o.name || mscMonName(o.species)} にも 勝った!</span><em>能力ポイント1.5倍</em></div>}
       </div>
-      {band.map((r, k) => <div key={`b${k}`} className="msc-rw big band" data-msc-win-band style={{ animationDelay: `${0.6 + pops.length * 0.32 + k * 0.2}s` }}><span className="i">{r.i}</span><span className="k">{r.k}{/ランク/.test(r.k) ? <em>UP!</em> : null}</span><span className="v">{r.v}</span></div>)}
-      {small.length ? <div className="msc-rws" data-msc-win-small>{small.map((r, k) => <div key={k} className="msc-rw sm" style={{ animationDelay: `${0.9 + pops.length * 0.32 + k * 0.08}s` }}><span className="i">{r.i}</span><span className="k">{r.k}</span><span className="v">{r.v}</span></div>)}</div> : null}
+      {band.map((r, k) => <div key={`b${k}`} className="msc-rw big band" data-msc-win-band style={{ animationDelay: `${0.25 + pops.length * 0.1 + k * 0.08}s` }}><span className="i">{r.i}</span><span className="k">{r.k}{/ランク/.test(r.k) ? <em>UP!</em> : null}</span><span className="v">{r.v}</span></div>)}
+      {small.length ? <div className="msc-rws" data-msc-win-small>{small.map((r, k) => <div key={k} className="msc-rw sm" style={{ animationDelay: `${0.35 + pops.length * 0.1 + k * 0.04}s` }}><span className="i">{r.i}</span><span className="k">{r.k}</span><span className="v">{r.v}</span></div>)}</div> : null}
       <div className="msc-talk"><img src={mscFace(s.aid, 'happy')} alt=""/><p>{coach ? <b style={{ display: 'block', fontSize: 11, color: '#b45309' }}>{coach.name}</b> : null}{info.rival ? '「ライバルに勝った! 能力ポイントが 1.5倍だよ!」' : mid ? `「${info.meName}、勝ち抜けだよ! つぎは${nextName || '次の戦'}!」` : `「${info.meName}、やったね! 優勝だよ!」`}</p></div>
       <div className="msc-foot"><button className="msc-btn" data-msc-next onClick={onNext}>次へ ▶</button></div>
     </div>
@@ -859,7 +861,7 @@ function MonsucCupLose({ owned = {}, using, suc, s, info, match, note, onRematch
     <div className="msc-wrap" data-msc-lose>
       <div className="msc-hero lose" style={{ backgroundImage: `url(${MSC_VENUE_IMG[info.venue] || MSC_VENUE_IMG.cup})` }}>
         <div className="big">負けた…</div>
-        <div className="sub">{info.title} {MSC_STARS(info.star)}・{o.name || mscMonName(o.species)} に 負け</div>
+        <div className="sub">{info.title} {MSC_STARS(info.star)}・{o.name || mscMonName(o.species)} に 負け{summit ? '' : '・2位'}</div>
         <div className="who">{(() => { const im = <MscMyMon sp={s.species} colors={info.colors}/>; const k = s.awake && typeof msxKiraOf === 'function' ? msxKiraOf(s.awake) : null; return k && typeof cardKiraWrap === 'function' ? cardKiraWrap(k, im, { src: mscMonImg(s.species), calm: typeof msxAwCalm === 'function' && msxAwCalm() }) : im; })()}</div>
       </div>
       {lossWhy ? <div className="msc-why" data-msc-loss-why><b>負けたわけ</b><span style={typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined}>{typeof jaWrap === 'function' ? jaWrap(lossWhy) : lossWhy}</span></div> : null}
@@ -884,7 +886,7 @@ function MonsucCupShow(props) {
   const b = (s && s.battle) || {};
   return <MonsucCupShowInner key={[s && s.id, s && s.turn, b.kind, b.id, b.round, b.retry, b.again, b.reroll].join('|')} {...props}/>;
 }
-function MonsucCupShowInner({ owned, using, suc, s, me, settle, onRematch, onNext, onClose, startAt, previewOut, fight, opp, title, autoOnly, onPhase, lost, onLost }) {
+function MonsucCupShowInner({ skipEntry, owned, using, suc, s, me, settle, onRematch, onNext, onClose, startAt, previewOut, fight, opp, title, autoOnly, onPhase, lost, onLost }) {
   const [engine, setEngine] = useState(typeof window !== 'undefined' ? window.ASSISTANT_MASMON_BATTLE || null : null);
   const [failed, setFailed] = useState(false);
   const [phase, setPhase] = useState(lost ? 'lose' : startAt || 'bracket'); // lost = 前に負けたときの控え(開き直しても「やり直す/あきらめる」から続ける)。bracket → card → cutin → match → win / lose
@@ -949,6 +951,13 @@ function MonsucCupShowInner({ owned, using, suc, s, me, settle, onRematch, onNex
     setPhase('lose');
   };
   const canSkip = typeof suc.canSkip === 'function' && suc.canSkip(s);
+  // 受付でスキップを選んだ時も「結果だけ見る」と同じ決着・再戦・賞品の流れを通す。
+  const skipped = useRef(false);
+  useEffect(() => {
+    if (!skipEntry || !canSkip || !match || phase !== 'bracket' || skipped.current) return;
+    skipped.current = true;
+    finish(match.won);
+  }, [skipEntry, canSkip, match, phase]);
   let body = null;
   if (!info) body = <p className="msc-note">大会が見つかりませんでした</p>;
   else if (phase === 'bracket') body = <MonsucBracket suc={suc} s={s} info={info} catalog={catalog} canSkip={canSkip} onClose={onClose} onFight={() => setPhase('card')} onResultOnly={() => canSkip && match && finish(match.won)}/>;

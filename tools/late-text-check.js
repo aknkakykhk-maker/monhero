@@ -43,9 +43,16 @@ const same = (a, b) => { try { assert.deepEqual(a, b); return true; } catch (e) 
 const stale = run({ check: true }).stale;
 ok('① 分けたファイルが最新', !stale.length, stale.join('・'));
 const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'mh-late-'));
-const dump = (kind) => { const f = path.join(dir, `${kind}.json`); execFileSync(process.execPath, [__filename, '--dump', kind, f], { stdio: ['ignore', 'ignore', 'inherit'] }); return JSON.parse(fs.readFileSync(f, 'utf8')); };
-const full = dump('full'), split = dump('split');
-fs.rmSync(dir, { recursive: true, force: true });
+// CI でもこの2回に限り、同じ本体の変換だけを渡す。データは別プロセスの VM が別々に読む。
+const env = process.env.CI ? { ...process.env, MH_TRANSFORM_CACHE_DIR: dir } : process.env;
+const dump = (kind) => {
+  const f = path.join(dir, `${kind}.json`);
+  execFileSync(process.execPath, [__filename, '--dump', kind, f], { env, stdio: ['ignore', 'ignore', 'inherit'] });
+  return JSON.parse(fs.readFileSync(f, 'utf8'));
+};
+let full, split;
+try { full = dump('full'); split = dump('split'); }
+finally { fs.rmSync(dir, { recursive: true, force: true }); }
 ok('② 出る項目の数がある', full.entries.length > 2000, `${full.entries.length}件`);
 ok('② 項目の印・日付・題・分類・タブ・並びが同じ', same(split.entries, full.entries));
 ok('② 日ごと・話題ごとのまとまりが同じ', same(split.rows, full.rows));

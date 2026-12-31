@@ -18,9 +18,16 @@ if (process.argv[2] === '--dump') {
 }
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
-const env = (on) => ({ ...process.env, MH_OPEN_FLAGS: on ? 'DYE_V2_OPEN' : '' });
+// CI ではこの検査の子だけに同じ本体の変換を渡す。印の切替と VM の初期化は毎回行う。
+const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'dye-v2-'));
+process.once('exit', () => fs.rmSync(dir, { recursive: true, force: true }));
+const env = (on) => ({
+  ...process.env,
+  ...(process.env.CI ? { MH_TRANSFORM_CACHE_DIR: dir } : {}),
+  MH_OPEN_FLAGS: on ? 'DYE_V2_OPEN' : '',
+});
 const dump = (on) => {
-  const f = path.join(require('os').tmpdir(), `dye-v2-${process.pid}-${on}.json`);
+  const f = path.join(dir, `${on}.json`);
   execFileSync('node', [__filename, '--dump', f], { env: env(on), stdio: 'ignore' });
   const v = JSON.parse(fs.readFileSync(f, 'utf8')); fs.unlinkSync(f); return v;
 };

@@ -303,7 +303,7 @@ const BeatQuestOpeningHost = () => {
 //   ★捨てるのは1回だけ。全部捨て終えたら専用の印(BEAT_QUEST_TRIED_DONE_KEY)を付け、その後は見ない。途中で閉じた時は印が無いので、次に開いた時に続きを捨てる。捨てる物が無い人には、印も書かない。
 //   ★名前は途中で切って書く(置き換えの道具に、捨てる側の名前まで替えられないため)。
 //   ★いま読み書きしているキーと1つでも重なる時(名前を置き換えずに印だけを真にした時)は、何も捨てない。
-// 残す物: 演出の設定・武器を見せる設定・専用の音量・ランキングの控え・見る印・12/17 より前の _v1・共通の装備
+// 残す物: 演出の設定・武器を見せる設定・防具とアクセを見せる設定・専用の音量・ランキングの控え・見る印・12/17 より前の _v1・共通の装備
 const BEAT_QUEST_TRIED_NAMES = Object.freeze(['party_v2', 'best_v2', 'story_v2', 'tutorial_v2', 'starter_v2', 'weapons_v2', 'wield_v2', 'wield_sub_v2', 'weapons_v3', 'wield_v3', 'combo_v1', 'farm_v1', 'story_equip_v1',
   'bag_v2', 'bag_loadout_v2', 'bag_book_v2', 'bag_armor_v2', 'ui_v2', 'weekly_v2', 'tx_v2', 'tavern_v2', 'tavern_tx_v2', 'train_daily_v1', 'train_intro_v1', 'tech_rate_v1', 'guide_v1', 'resume_v1']);
 const BEAT_QUEST_TRIED_DONE_KEY = 'mh_beat_quest_tried_drop_v1'; // 捨て終えた印。付いたら二度と捨てない

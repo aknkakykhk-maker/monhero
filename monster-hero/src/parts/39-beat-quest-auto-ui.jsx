@@ -46,7 +46,11 @@ const beatQuestLapBegin = async (no, tier = 2, matTarget = '') => {
   if (matTarget && !(beatQuestPortRock(no, matTarget) && p.cleared.includes(20))) return false;
   beatQuestAutoStop();
   return beatQuestCut({ quick: true }, () => BEAT_QUEST_STORE.update((s) => (s.battle && (!s.battle.over || (s.battle.run && s.battle.run.drop && s.battle.run.drop.length && !s.battle.run.dropTaken)) || !beatQuestLapOn(s) ? null
-    : { battle: beatQuestLapStart({ party: beatQuestFieldParty(s.party, s.starter), equip: beatQuestEquipOf(s, true), boss, no, ch: at ? at.ch.chapter : 1, seed: beatQuestLapSeed(), tier, matTarget }), last: null })));
+    : { battle: start(s), last: null })));
+  function start(s) {
+    const battle = beatQuestLapStart({ party: beatQuestFieldParty(s.party, s.starter), equip: beatQuestEquipOf(s, true), boss, no, ch: at ? at.ch.chapter : 1, seed: beatQuestLapSeed(), tier, matTarget });
+    return typeof BEAT_QUEST_ITEMS_ON !== 'undefined' && BEAT_QUEST_ITEMS_ON ? beatQuestItemDepart(s, battle) : battle;
+  }
 };
 // 勝った後の次の1戦
 const beatQuestLapGo = () => BEAT_QUEST_STORE.update((s) => {
@@ -65,7 +69,7 @@ const beatQuestAutoDo = async (techId = '', expected = null) => {
     if ((expected && b !== expected) || !beatQuestAutoOneOn(b)) { skip = true; return null; }
     if (!b.run.lap) {
       const m = b.members[beatQuestTurnNow(b).i], t = m.techs.includes(techId) && beatQuestTechById(m.sp, techId, m);
-      if (!t || beatQuestTechCost(t) > (m.guts ?? BEAT_QUEST_GUTS_MAX)) { skip = true; return null; }
+      if (!t || beatQuestTechCost(t) > (m.guts ?? beatQuestGutsMaxOf(m))) { skip = true; return null; }
     }
     return beatQuestTurnResolve(s, beatQuestRunSettle(beatQuestTripAuto(beatQuestAutoTurn(s.battle, techId))));
   });
@@ -226,7 +230,7 @@ const BeatQuestLapPanel = ({ b, st, view, knobs, busy, bad, onStop, onPlayBoss, 
   if (view === 'boss') return (<div className="bqv-panel" data-beat-quest-lap-panel="boss">{head('ボスが出た')}<BeatQuestLapBar farm={st.farm} b={b} /><p className="bqq-h">ボスの武器はレア以上</p><div className="bqq-two"><PlateButton data-beat-quest-boss-play onClick={onPlayBoss}>演奏する</PlateButton><PlateButton thin data-beat-quest-boss-auto onClick={onAutoBoss}>オートで挑む</PlateButton></div></div>);
   return (<div className="bqv-panel" data-beat-quest-lap-panel="win">{head('手下に勝利')}<BeatQuestLapBar farm={st.farm} b={b} />
     <BeatQuestLapExpRow names={field} exp={run.gained} shared={run.farmExp || 0} />{run.farmBad ? <p className="warn" role="alert">周回の記録を読み込めず、経験値だけ入りました</p> : null}<BeatQuestLapGot run={run} />{warn}
-    <div className="bqq-two"><PlateButton thin data-beat-quest-lap-map onClick={onMap}>キャンセル</PlateButton><PlateButton data-beat-quest-lap-next disabled={busy} onClick={onNext}>{run.step + 1 >= run.foes.length - 1 ? 'ボスへ ▶' : '次の戦いへ ▶'}</PlateButton></div></div>);
+    <BeatQuestItemRestButton b={b} /><div className="bqq-two"><PlateButton thin data-beat-quest-lap-map onClick={onMap}>キャンセル</PlateButton><PlateButton data-beat-quest-lap-next disabled={busy} onClick={onNext}>{run.step + 1 >= run.foes.length - 1 ? 'ボスへ ▶' : '次の戦いへ ▶'}</PlateButton></div></div>);
 };
 // 戦いの画面が使う。周回の戦いの間、ずっとオートを進める。ready … 場面が終わって、選べる時
 const useBeatQuestLap = ({ b, st, ready, onMap }) => {
@@ -270,6 +274,7 @@ const BeatQuestLapResultBody = ({ st, story = null, wide = false, onStory }) => 
       <div className="team">{field.map((m, i) => <span key={beatQuestMemberKey(m)} className={`p${i}`}><BeatQuestBody m={m} size={240} /></span>)}</div></div>
     <div className="rt"><div className="mem" data-beat-quest-lap-exp>{field.map((m) => <BeatQuestLapExp key={beatQuestMemberKey(m)} m={m} exp={sum.exp} />)}{sum.exp && sum.fade < 1 ? <p>隊の Lv が、この話より高いので 経験値 −{Math.round((1 - sum.fade) * 100)}%</p> : null}</div>
       <div className="bd">{list.length || sum.down ? <BeatQuestLapGot run={sum} shared={sum.shared} trip={Number(run.trip) || 0} /> : <p className="bqq-h">手下に勝つと、武器や素材が手に入ります</p>}
+        {typeof BEAT_QUEST_ITEMS_ON !== 'undefined' && BEAT_QUEST_ITEMS_ON && run.itemAll?.length ? <BeatQuestItemsGot ids={run.itemAll} /> : null}
         <p className="bqq-h">{!won && sum.down ? <span style={{ display: 'inline-block' }}>入手した物は残ります・</span> : null}<span style={{ display: 'inline-block' }}>今日の勝利 {wins}・次は もらえる物 {bqqPct(beatQuestLapMul(wins + 1) - 1)}</span></p>
         <BeatQuestPerkCall st={st} onOpen={() => setPerkOpen(true)} />
         {run.matTarget ? <p className="bqq-h">次の周回のボス素材　{BEAT_QUEST_MATS.skin}</p>

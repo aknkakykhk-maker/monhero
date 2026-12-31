@@ -34,7 +34,7 @@ const BeatQuestStatusScreen = ({ st, story, first = '', onBack, onGear = null })
             <div className="mon"><BeatQuestBody m={BEAT_QUEST_WIELD.dress(m, equip)} size={300} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} /></div>
             <p className="nm" style={{ '--n': Math.max(1, beatQuestNmFit(name).style['--n']) }}><BeatQuestElementIcon el={beatQuestMemberStats(m).el} size={40} /><b>{name}</b></p>
             <div className="ops"><BeatQuestKitSub data-beat-quest-gear-look="name" onClick={() => look('name')}>名前</BeatQuestKitSub><BeatQuestKitSub data-beat-quest-gear-look="dye" onClick={() => look('dye')}>染める</BeatQuestKitSub>
-              {armsOn && BEAT_QUEST_WIELD.on() && BEAT_QUEST_GRIP.has(m.sp) ? <BeatQuestKitSub data-beat-quest-status-see onClick={() => setSee(true)}>武器の表示</BeatQuestKitSub> : null}</div></div>
+              {armsOn && BEAT_QUEST_WIELD.on() && BEAT_QUEST_GRIP.has(m.sp) ? <BeatQuestKitSub data-beat-quest-status-see onClick={() => setSee(true)}>{BEAT_QUEST_WEAR_IN.Panel ? '装備の表示' : '武器の表示'}</BeatQuestKitSub> : null}</div></div>
           <div className="bqs-nums" data-beat-quest-gear-stats><BeatQuestForceCells st={st} id={id} />{BQG_STAT_ROWS.map(([k, label]) => <div key={k}><span>{label}</span><b className="num">{stats[k].toLocaleString()}</b></div>)}</div>
           <div className="bqs-exp" data-beat-quest-status-exp><div className="lv"><span>Lv.</span><b className="num">{lv.lv}</b></div>
             <div className="bar"><p><span>次の Lv まで</span><b className="num">{Math.max(0, lv.need - lv.into).toLocaleString()}</b></p><i><u style={{ width: `${Math.min(100, Math.round(lv.into / lv.need * 100))}%` }} /></i>{shut ? null : <p><span>共有経験値</span><b className="num">{shared.toLocaleString()}</b></p>}</div>
@@ -50,7 +50,7 @@ const BeatQuestStatusScreen = ({ st, story, first = '', onBack, onGear = null })
         </div>
       </main>
       {tech !== null ? <BeatQuestTechSheet party={party} first={at} look={tech} equip={equip} onGear={onGear ? () => { setTech(null); onGear(); } : null} onClose={() => setTech(null)} /> : null}
-      {see ? <ModalSheet title="武器の表示" onClose={() => setSee(false)}><div className="bqs-see"><BeatQuestWieldSeeLamps m={m} name={name} /></div></ModalSheet> : null}
+      {see ? <ModalSheet title={BEAT_QUEST_WEAR_IN.Panel ? '装備の表示' : '武器の表示'} onClose={() => setSee(false)}>{BEAT_QUEST_WEAR_IN.Panel ? <BEAT_QUEST_WEAR_IN.Panel m={m} name={name} equip={equip} /> : <div className="bqs-see"><BeatQuestWieldSeeLamps m={m} name={name} /></div>}</ModalSheet> : null}
       <BeatQuestLookHost />
     </div>
   );

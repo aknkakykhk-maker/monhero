@@ -215,6 +215,14 @@ async function run(tag, port) {
     res.writeHead(200, { 'Content-Type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
   });
   await new Promise(r => server.listen(0, r));
-  await Promise.all(val('--sizes', '390,320,360,844,568,few,edge,minor,many,unpin').split(',').map(t => run(t, server.address().port)));
+  // 10本を一斉に起こすと、期限をまたぐ例でクリックが間に合わなかった。
+  // 各幅とデータの組を別の台に配れるようにする。端末と保存は従来どおり1例ずつ独立。
+  const parts = require('../ci/parts').pick(['p390', 'p320', 'p360', 'p844', 'p568']);
+  const groups = { p390: ['390', 'unpin'], p320: ['320', 'minor'], p360: ['360', 'few'], p844: ['844', 'edge'], p568: ['568', 'many'] };
+  if (args.includes('--part') && args.includes('--sizes')) throw Error('--part と --sizes は同時に指定できません');
+  const tags = args.includes('--sizes') ? val('--sizes').split(',') : parts.flatMap(key => groups[key]);
+  await Promise.all(Array.from({ length: Math.min(4, tags.length) }, async () => {
+    while (tags.length) await run(tags.shift(), server.address().port);
+  }));
   server.close(); console.log(bad ? `NG ${bad}件` : 'OK 全部通りました'); process.exit(bad ? 1 : 0);
 })();

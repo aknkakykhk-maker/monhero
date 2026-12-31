@@ -102,8 +102,10 @@ const beatQuestPortGo = (s, uid, key, slot) => {
 let beatQuestRunGoBusy = false;
 const beatQuestRunGo = () => {
   const start = BEAT_QUEST_STORE.get();
+  // お話や、武器を装備する窓が済むまで、次の戦いへ進めない
   if (beatQuestRunGoBusy || start.battle?.run?.portGift) return;
   const x = beatQuestRunScene(start); if (!x) { void beatQuestRunAdvance(); return; }
+  // お話の写し(切り替えの演出が閉じるまで持つ)は、武器を装備する窓が出る時は、窓が閉じてから。先に置くと、写しが窓の後ろに残る
   beatQuestRunGoBusy = true;
   if (typeof beatQuestEncounterWarm === 'function') beatQuestEncounterWarm(beatQuestCutNextFoe(BEAT_QUEST_STORE.get().battle));
   beatQuestPlayStory(x.id, () => {

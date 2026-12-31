@@ -166,19 +166,25 @@ const msxR3BestOf = (meta, beta4) => {
   const group = beta4 ? meta && meta.beta4v11 : meta;
   return { best: msxR3Obj(group && group.best) ? group.best : {}, best3: msxBest3Norm(group && group.best3) };
 };
+// 引退の振り返りと、確定時の空きの判定をそろえる。未育成から育てたときは元の1枠を使う。
+const msxR3RetireRoom = (run, box) => {
+  const inBox = box.mons.some((m) => m.id === run.id);
+  const fromId = run.from && typeof run.from.box === 'string' ? run.from.box : null; // 保存枠の「未育成の子」から始めた育成なら、その子が育った
+  const parent = !inBox && fromId ? box.mons.find((m) => m.id === fromId && m.raised === false) : null;
+  const rest = parent ? box.mons.filter((m) => m !== parent) : box.mons;
+  const full = !inBox && rest.length >= box.cap;
+  return { inBox, parent, rest, full, count: full || inBox ? box.mons.length : rest.length + 1 };
+};
 // 引退した子を保存枠へ。{ ok, full, box, meta }。同じ id がもうあれば足さない(二度押し・中断のあとでも1回)
 const msxR3Retire = async (run, s, ev, assists, debug) => {
   const box = await msxR3ReadBox(); let meta = await msxR3ReadMeta();
   // ★r1115-171 a: 成績(meta)→ 子(box)→ 記録帳 の順に書き、どれも書けたときだけ ok(ok のときだけ途中の育成を消す)。
   //   成績を反映した育成の id を meta.retiredIds に持ち(足すだけ)、再試行では まだ書けていない分だけを補う(引退回数・ベスト・子が二重にならない)。
   //   retiredIds が無い古い meta: 保存枠に居れば昔の版で反映済みと読む。はじめて書くときは保存枠の育てた子の id で埋める(昔の引退を数え直さない)
-  const inBox = box.mons.some((m) => m.id === run.id);
+  const { inBox, parent, rest, full } = msxR3RetireRoom(run, box);
   const ids0 = Array.isArray(meta.retiredIds) ? meta.retiredIds.filter((x) => typeof x === 'string') : null;
   const metaDone = ids0 ? ids0.includes(run.id) : inBox;
-  const fromId = run.from && typeof run.from.box === 'string' ? run.from.box : null; // 保存枠の「未育成の子」から始めた育成なら、その子が育った
-  const parent = !inBox && fromId ? box.mons.find((m) => m.id === fromId && m.raised === false) : null;
-  const rest = parent ? box.mons.filter((m) => m !== parent) : box.mons;
-  if (!inBox && rest.length >= box.cap) return { ok: false, full: true, box, meta };
+  if (full) return { ok: false, full: true, box, meta };
   let best3 = null;
   if (!metaDone) {
     meta = msxR3AddWon(meta, s);

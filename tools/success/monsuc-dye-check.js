@@ -30,5 +30,21 @@ const old = JSON.parse(JSON.stringify(run)); old.team.forEach((t) => delete t.co
 const reOld = SUC.restore(old);
 ok(!!reOld && Array.isArray(reOld.team), '古いセーブも読める');
 
+// 変身前がある子(フロリエル)は、変身後と変身前を1つの配列(6つまで・1つ40字まで)に入れて、元どおり取り出せる(社長 2026-12-31 r1226-576)
+{
+  const fs = require('fs'); const path = require('path'); const vm = require('vm');
+  const src = fs.readFileSync(path.join(__dirname, '..', '..', 'monster-hero', 'src', 'parts', '15-dye-and-art.jsx'), 'utf8');
+  const cut = src.slice(src.indexOf("const FORM_COLOR_SEP"), src.indexOf('// 絵に合う色を選ぶ。変身前の絵なら'));
+  const F = vm.runInNewContext(`const MONSTER_BEFORE_REGION_COUNT = { Floriel: 5 }; const monsterHasBeforeForm = (x) => x === 'Floriel'; const normalizeMasuColorsBefore = (v) => (Array.isArray(v) ? v : []);\n${cut}\n({ packFormColors, unpackFormColors })`);
+  const long = 'custom:360:100:100@95'; const J = JSON.stringify;
+  const a = [long, null, 'red', 'keep', null, 'blue@50', long]; const b = [long, 'green', null, null, 'pink@10'];
+  const p = JSON.parse(J(F.packFormColors('Floriel', a, b))); const u = F.unpackFormColors('Floriel', p);
+  ok(p.length <= 6 && p.every((c) => c === null || c.length <= 40), `長さが決まりを超える: ${J(p)}`);
+  ok(J(u.after) === J(a) && J(u.before) === J(b), `元どおりにならない: ${J(u)}`);
+  const only = F.packFormColors('Floriel', [], [null, 'red']); ok(only.some(Boolean) && F.unpackFormColors('Floriel', only).before[1] === 'red', '変身前だけの染めが残らない');
+  ok(J(F.unpackFormColors('Floriel', ['red', null]).after) === J(['red', null]), '前からの染めの読みが変わった');
+  ok(J(F.packFormColors('Mocchi', ['red', null, 'blue'], [])) === J(['red', null, 'blue']), 'ほかの種族の形が変わった');
+}
+
 if (ng) { console.log(`monsuc-dye-check: NG ${ng}件`); process.exit(1); }
 console.log('monsuc-dye-check: OK');

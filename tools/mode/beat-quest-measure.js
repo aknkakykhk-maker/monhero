@@ -189,7 +189,7 @@ const fight = ({ party, equip: initial }, { boss, difficulty = 2, seed, mean, st
     st = Q.beatQuestTurnStart({ party, boss: foes[0], tier: difficulty, equip, progression: true, ch });
     st.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed, train: train.id, ch, ...(trainLv === null ? {} : { trainLv, trainFocus: '' }) };
   } else {
-    const ch = story > 0 && story <= 20 ? Math.ceil(story / 10) : 0;
+    const ch = story > 10 && story <= 20 ? 2 : 0; // 第1章は、基準の数を測った時と同じ組み立てのまま(案内の戦いの弱まりを入れない)
     st = Q.beatQuestRunStart({ party, boss, tier: difficulty, seed, equip, progression: !!story, ch });
     if (story) {
       Object.assign(st.run, { story, firstClear: true, ...(ch ? { ch } : {}) });

@@ -10015,6 +10015,74 @@
      "outro"
     ]
    ]
+  },
+  "you_shall_rise": {
+   "flowPlacement": true,
+   "chainSlide": true,
+   "chainShapes": true,
+   "stemsV4": true,
+   "audio": "monster-hero/audio/bgm-you-shall-rise.mp3",
+   "chartRevision": 53,
+   "audioSha256": "43a4c740d60c234ebc31163532963cb04fd86a50711d30231fc3c13622db5697",
+   "durationMs": 147984,
+   "analyzedTiming": {
+    "bpm": 109.97,
+    "beatZeroMs": 2357,
+    "beatsPerBar": 4,
+    "subdivisionsPerBeat": 4,
+    "source": "command"
+   },
+   "scenesByHand": [
+    [
+     0,
+     "intro"
+    ],
+    [
+     21999,
+     "verse"
+    ],
+    [
+     46005,
+     "build"
+    ],
+    [
+     54735,
+     "chorus"
+    ],
+    [
+     72194,
+     "inter"
+    ],
+    [
+     80924,
+     "verse"
+    ],
+    [
+     107113,
+     "bridge"
+    ],
+    [
+     115842,
+     "build"
+    ],
+    [
+     120207,
+     "final"
+    ]
+   ],
+   "chartIntensityByDifficulty": {
+    "EASY": "extreme",
+    "NORMAL": "extreme",
+    "HARD": "extreme",
+    "EXPERT": "strong",
+    "MASTER": "extreme",
+    "HELL": "extreme"
+   },
+   "masterDensity": 1.2,
+   "challengeFactor": 1.15,
+   "sustainScale": {
+    "EXPERT": 0.7
+   }
   }
  }
 }

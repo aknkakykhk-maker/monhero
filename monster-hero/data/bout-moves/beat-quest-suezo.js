@@ -9,8 +9,8 @@
   // 上くちびるの線(舌は、この下から出る)
   const LIP = [[281, 494], [297, 509], [316, 526], [342, 551], [373, 574], [419, 597], [451, 604], [477, 606], [512, 607], [548, 606], [592, 602], [636, 592], [668, 579], [693, 565]];
   let RIG = null;
-  const prep = (me) => { const key = JSON.stringify([me.sp, me.colors || null]); if (!RIG || RIG.key !== key) { const R = RIG = { key }; R.job = bake(me, R).then((ok) => { if (!ok && RIG === R) RIG = null; return ok; }); } return RIG.job; };
-  const bake = async (me, RIG) => {
+  const prep = (me) => { const worn = BEAT_QUEST_WEAR_IN.of ? BEAT_QUEST_WEAR_IN.of(me) : null, key = JSON.stringify([me.sp, me.colors || null, ...(worn ? [worn.key] : [])]); if (!RIG || RIG.key !== key) { const R = RIG = { key }; R.job = (worn ? BEAT_QUEST_WEAR_IN.ready(worn).then(() => bake(me, R, worn)) : bake(me, R)).then((ok) => { if (!ok && RIG === R) RIG = null; return ok; }); } return RIG.job; };
+  const bake = async (me, RIG, worn = null /* 装備の見た目 */) => {
     try {
       const im = await msxFxDyedImg(me.sp, msaStandSrc(me.sp), Array.isArray(me.colors) && me.colors.some(Boolean) ? me.colors : null); if (!im) return false;
       const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, z = 256 / Math.max(w, h), d = msxFxCanvas(Math.round(w * z), Math.round(h * z), (x) => x.drawImage(im, 0, 0, Math.round(w * z), Math.round(h * z))), D = d.getContext('2d').getImageData(0, 0, d.width, d.height).data; let x0 = d.width, y0 = d.height, x1 = 0, y1 = 0;
@@ -19,7 +19,7 @@
       const put = (n, w9, h9, f) => { P[n] = msxFxCanvas(Math.round(w9), Math.round(h9), (x) => { x.imageSmoothingQuality = 'high'; f(x); }); T[`bqs${n}`] = [Math.round(w9), Math.round(h9), (x) => x.drawImage(P[n], 0, 0)]; };
       const face = (x, v) => { x.scale(Z, Z); x.translate(-BOX[0], -BOX[1]); kit(x).suezo(o, 512, FOOT, HEAD, { ...v, noTail: true }); };
       for (const n of Object.keys(FACE)) { const up = 115.5 * (FACE[n].open || 0) /* 口をあけた分、頭が上がる(39-beat-quest-combo-r-suezo.jsx と同じ) */; put(`F_${n}`, BOX[2] * Z, BOX[3] * Z, (x) => face(x, FACE[n])); put(`U_${n}`, BOX[2] * Z, BOX[3] * Z, (x) => { x.save(); x.scale(Z, Z); x.translate(-BOX[0], -BOX[1] - up); x.beginPath(); x.moveTo(200, 150); LIP.forEach((p) => x.lineTo(...p)); x.lineTo(830, 150); x.closePath(); x.restore(); x.clip(); face(x, FACE[n]); }); }
-      RIG.K = beatQuestGripKid('Suezo', 'sword'); { const K9 = RIG.K; T.bqsTailL = [Math.ceil((K9.len * (1 + K9.cp) + 10) * 0.8), Math.ceil(K9.side * 1.6), (x) => x.drawImage(beatQuestGripTailArt(im, K9, 0.8).cv, 0, 0)]; } // 技の間の長いしっぽ(武器を持つ時と同じ絵)。使う技(しっぽアタック)の時だけ塗る
+      RIG.K = beatQuestGripKid('Suezo', 'sword'); { const K9 = RIG.K; T.bqsTailL = [Math.ceil((K9.len * (1 + K9.cp) + 10) * 0.8), Math.ceil(K9.side * 1.6), (x) => { const v = beatQuestGripTailArt(im, K9, 0.8).cv; if (BEAT_QUEST_WEAR_IN.tail) BEAT_QUEST_WEAR_IN.tail(v, 'Suezo', K9, 0.8, { sp: 'Suezo', wear: worn }); x.drawImage(v, 0, 0); }]; } // 技の間の長いしっぽ(武器を持つ時と同じ絵)。使う技(しっぽアタック)の時だけ塗る
       const t = X.rig(o, 'Suezo', 'im').find((p) => p.n === 'tail'); RIG.tail = t.b; put('Tail', t.b[2] * Z, t.b[3] * Z, (x) => x.drawImage(t.cv, 0, 0, t.b[2] * Z, t.b[3] * Z));
       // キッスの顔: 目をとじ、口のあった所を体の色でうめて、すぼめた口は別の1枚(のばして動かす)
       const px = P.F_shut.getContext('2d', { willReadFrequently: true }), at9 = (X9, Y9) => { const v = px.getImageData(Math.round((X9 - BOX[0]) * Z), Math.round((Y9 - BOX[1]) * Z), 1, 1).data; return `rgb(${v[0]},${v[1]},${v[2]})`; };
@@ -58,9 +58,16 @@ const shutMouth = (x, up = 0) => { x.scale(Z, Z); x.translate(-BOX[0], -BOX[1]);
   const enter = (c, S, p) => { const z = p.h / HEAD, m = (p.mid == null ? 0.45 : p.mid) * HEAD; c.save(); c.a *= p.a == null ? 1 : p.a; c.tint = msxFxTint(p.tint); c.translate(p.x, p.y); c.scale(-S.d * z, z); c.translate(0, -m * (p.sy || 1)); c.rotate(-(p.r || 0)); c.translate(0, m * (p.sy || 1)); c.scale(p.sx || 1, p.sy || 1); c.translate(-512, -FOOT); };
   // 技の間の長いしっぽ。線は、武器を持つ時と同じ。p.long = 0(いつもの長さ)〜1
   const tailLine = (S, p) => { const K9 = RIG.K, k = S.ah / 775, l = K9.y1 - K9.T[1]; return beatQuestGripTail(K9, (p.tail || 0) * 80, { T: world(S, p, 512, 684), turn: -(p.r || 0) * 360 / TAU, len: msxLp(l, K9.len, p.long) * k, d: S.d }); };
-  const doll = (c, S, p) => { if (!RIG || !RIG.tail || (p.a != null && p.a <= 0.01)) return; if (p.long) beatQuestGripLeg(tailLine(S, p), RIG.K.side * S.ah / 775, S.d, 0, 1, (Q, U) => c.quad('bqsTailL', Q, U)); enter(c, S, p); const t = p.tail || 0; if (!p.noTail && !p.long) c.mesh('bqsTail', ...RIG.tail, (u, v) => [-t * 200 * v * v, 0], 3, 8); c.img(`bqsF_${p.face || 'n'}`, ...BOX, WHOLE); c.restore(); c.tint = 0; };
+  // 装備の見た目(39-beat-quest-wear.jsx。無い時は何もしない)。装備は立ち絵の画素、ここの体は1024四方なので、大きさを合わせる
+  //   口をあけると頭が上がるので、上くちびるから上の装備も同じだけ上げる。しっぽに付けた物は、しっぽと同じだけ曲げる
+  const wearBox = (wr, v) => { const z = 1024 / wr.W; return { k: v.k, x: v.x * z, y: v.y * z, w: v.w * z, h: v.h * z }; };
+  const wearGape = (p) => { const up = 115.5 * ((FACE[p.face] || FACE[{ fang: 'open', grit: 'half' }[p.face]] || {}).open || 0); return (y) => -up * (1 - msxCl((y - 500) / 160)); }; // 開いた分は、ほおの所を引き伸ばす
+  const wearUp = (c, wr, p, v0 = wr.up) => { if (!v0) return; const v = wearBox(wr, v0), f = wearGape(p); c.save(); if (c.a < 1) c.a = 1 - (1 - c.a) ** 2.2; c.mesh(v.k, v.x, v.y, v.w, v.h, (a, b) => [0, f(v.y + b * v.h)], 1, 16); c.restore(); };
+  const wearLow = (c, wr, p, t) => { const z = 1024 / wr.W, [, by, , bh] = RIG.tail, off = (y) => { const v = Math.max(0, (y - by) / bh); return -t * 200 * v * v; }; if (wr.leg && !p.long && !p.noTail) { const v = wearBox(wr, wr.leg); c.mesh(v.k, v.x, v.y, v.w, v.h, (a, b) => [off(v.y + b * v.h), 0], 3, 10); }
+    wearUp(c, wr, p, wr.front); const [x, y, a] = wr.rest; c.save(); c.scale(z, z); wr.arm(c, 1, x, y, a, 1, 0, 'shield'); c.restore(); };
+  const doll = (c, S, p) => { if (!RIG || !RIG.tail || (p.a != null && p.a <= 0.01)) return; if (p.long) beatQuestGripLeg(tailLine(S, p), RIG.K.side * S.ah / 775, S.d, 0, 1, (Q, U) => c.quad('bqsTailL', Q, U)); enter(c, S, p); const t = p.tail || 0; const wr = S.wear || null; if (wr && wr.back) wr.put(c, wearBox(wr, wr.back)); if (!p.noTail && !p.long) c.mesh('bqsTail', ...RIG.tail, (u, v) => [-t * 200 * v * v, 0], 3, 8); c.img(`bqsF_${p.face || 'n'}`, ...BOX, WHOLE); if (wr) wearLow(c, wr, p, t); c.restore(); c.tint = 0; };
   // 舌を描いた後に、上くちびるから上を重ねる
-  const lipOver = (c, S, p) => { enter(c, S, p); c.img(`bqsU_${p.face || 'n'}`, ...BOX, WHOLE); c.restore(); c.tint = 0; };
+  const lipOver = (c, S, p) => { enter(c, S, p); c.img(`bqsU_${p.face || 'n'}`, ...BOX, WHOLE); if (S.wear) wearUp(c, S.wear, p); c.restore(); c.tint = 0; };
   // 体の中の場所(立ち絵の座標)が、画面のどこにあるか
   const world = (S, p, X, Y) => { const z = p.h / HEAD, sy = p.sy || 1, m = (p.mid == null ? 0.45 : p.mid) * HEAD * sy, a = (X - 512) * (p.sx || 1), b = (Y - FOOT) * sy + m, C = Math.cos(p.r || 0), N = Math.sin(p.r || 0); return [p.x - S.d * z * (a * C + b * N), p.y + z * (b * C - a * N - m)]; };
   // 舞台の体の動き(k)に、顔としっぽを重ねて描く。とどめの後は、その場から元の場所へ戻る。戻り値 = 描いた体(world・lipOver に渡す)

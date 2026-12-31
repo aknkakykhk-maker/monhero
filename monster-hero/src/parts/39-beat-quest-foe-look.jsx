@@ -364,7 +364,7 @@ const BeatQuestFoeStage = ({ foe, stage, down, turn, brace = false, open = 0, li
       {pose ? <BeatQuestPortSignal pose={pose} air={air} /> : null}
       {brace && !down ? <i className="kamae2" aria-hidden="true"><i /><i /></i> : null}
     </div>
-    {open && !down ? <span className="bqfl-open" data-beat-quest-foe-open role="img" aria-label={`ボスの体勢が崩れている。受けるダメージ +${open}%`}><i /><b>+{open}%</b></span> : null}
+    {open && !down ? <span className="bqfl-open" data-beat-quest-foe-open role="img" aria-label={`ボスの体勢が崩れている。被ダメージ +${open}%`}><i /><b>+{open}%</b></span> : null}
   </>);
 };
 // ボスの登場: 影が立つ → 足音が2つ(近づくたびに大きく・地面が沈んで、ちりが上がる) → 光が当たって名前と一緒に大きく出る。

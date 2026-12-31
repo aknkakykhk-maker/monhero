@@ -8,9 +8,9 @@ const beatQuestFxRowOf = (p) => {
   switch (k) {
     case 'guts': return up('ガッツ', b >= 100 ? '満タン' : `+${b}`, 0, 'guts');
     case 'heal': return up('ライフ', b >= 1 ? '満タン' : `+${pc(b)}`, 0, 'life');
-    case 'shield': return up('ダメージを受け止める守り', pc(b), 0, 'guard');
+    case 'shield': return up('守り', pc(b), 0, 'guard');
     case 'atk': return up('攻撃', `+${pc(b)}`, c);
-    case 'take': return up('受けるダメージ', `−${pc(b)}`, c, 'guard');
+    case 'take': return up('被ダメージ', `−${pc(b)}`, c, 'guard');
     case 'crit': return up('クリティカル率', `+${b}`, c);
     case 'regen': return up('毎ラウンド ライフ', `+${pc(b)}`, c, 'life');
     case 'gutsRegen': return up('毎ラウンド ガッツ', `+${b}`, c, 'guts');
@@ -19,19 +19,19 @@ const beatQuestFxRowOf = (p) => {
     case 'dodge': return up('次の攻撃をかわす', `${b}回`, 0, 'guard');
     case 'counter': return { who: 'we', what: '敵の攻撃の後に反撃', v: `${b}回`, t: 0, ic: 'hit' };
     case 'cost': return up('ライフを払う', `−${pc(b)}`, 0, 'down');
-    case 'bare': return { who: 'we', what: '次に受けるダメージ', v: `+${pc(a)}`, t: 0, ic: 'down' };
+    case 'bare': return { who: 'we', what: '次の被ダメージ', v: `+${pc(a)}`, t: 0, ic: 'down' };
     case 'revive': return { who: 'weak', what: '倒れた仲間が', v: '起きる', t: 0, ic: 'life' };
     case 'cover': return { who: 'we', what: '仲間をかばう', v: pc(a), t: b || 0, ic: 'guard' };
     case 'long': return { who: 'all', what: '強化が長く続く', v: `+${a}`, t: 0, ic: 'up', unit: 'ラウンド' };
     case 'stage': return { who: 'all', what: '技のたびガッツ', v: `+${a}`, t: b, ic: 'guts' };
     case 'relay': return { who: 'we', what: '続く相手の技', v: `+${pc(a)}`, t: b, ic: 'up' };
-    case 'wall': return { who: 'all', what: '次に受ける攻撃', v: `−${pc(a)}`, t: 0, ic: 'guard' };
-    case 'unbare': return { who: 'we', what: '次に受けるダメージ', v: '増えない', t: 0, ic: 'guard' };
+    case 'wall': return { who: 'all', what: '次の被ダメージ', v: `−${pc(a)}`, t: 0, ic: 'guard' };
+    case 'unbare': return { who: 'we', what: '次の被ダメージ', v: '増えない', t: 0, ic: 'guard' };
     case 'free': return { who: 'we', what: '払うライフ', v: 'なし', t: 0, ic: 'life' };
     case 'bloomUp': return { who: 'all', what: '花が咲いて始まる', v: `${a}輪`, t: 0, ic: 'life' };
     case 'bloom': return { who: 'all', what: '5輪で返す花', v: '咲く', t: 0, ic: 'life' };
     case 'stop': return foe('次の番', '止まる', 0, 'stop');
-    case 'foeTaken': return foe('受けるダメージ', `+${pc(a)}`, b, 'up');
+    case 'foeTaken': return foe('被ダメージ', `+${pc(a)}`, b, 'up');
     case 'foeAtk': return foe('攻撃', `−${pc(a)}`, b);
     case 'flinch': return foe('次の技', `−${pc(a)}`, 0);
     case 'confuse': return foe(a > 1 ? '1回おきに' : '次の攻撃', '空振り', a > 1 ? a : 0, 'stop');

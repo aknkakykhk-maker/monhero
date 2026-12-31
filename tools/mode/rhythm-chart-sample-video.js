@@ -47,6 +47,8 @@ const patchedList=patchedSong?listText.split(sha(songText)).join(sha(patchedSong
 fs.mkdirSync(OUT,{recursive:true});
 const os=require('os'),TMP=fs.mkdtempSync(path.join(os.tmpdir(),'mh-sample-video-'));
 const PORT=Number(argOf('--port',9411));
+// --now <日時> … 撮るブラウザの時計だけをその時刻から始める(公開の時刻が来る前の曲を撮る。例: 2027-01-01T00:05:00+09:00)
+const NOW=argOf('--now')?Date.parse(argOf('--now')):0;if(Number.isNaN(NOW)){console.error('--now の日時が読めない');process.exit(1);}
 
 (async()=>{
  const server=http.createServer((req,res)=>{const url=decodeURIComponent(req.url.split('?')[0]);
@@ -65,6 +67,7 @@ const audioFile=(()=>{const t=require('./rhythm-runtime-notes.js').RELEASED_TRAC
  for(const [from,to] of CLIPS){
   const page=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:1,hasTouch:true,isMobile:true,serviceWorkers:'block'});page.on('requestfailed',r=>{if(!/supabase/.test(r.url()))console.error('読めなかった',r.url().slice(0,160),r.failure()?.errorText);});page.on('pageerror',e=>console.error('画面のエラー',e.message));page.on('console',m=>{if(m.type()==='error')console.error('画面の記録',m.text().slice(0,300));});
   await page.route(/supabase\.co/,r=>r.abort());
+  if(NOW)await page.addInitScript(shift=>{const D=Date;class Shifted extends D{constructor(...a){if(a.length)super(...a);else super(D.now()+shift);}static now(){return D.now()+shift;}}window.Date=Shifted;},NOW-Date.now());
   await page.addInitScript(({song,lyrics})=>{const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
    put('mh_breeder_name','テスト');put('mh_breeder_icon','🐣');put('mh_intro_done',true);put('mh_onboarded',true);
    put('mh_tutorial_seen_v1',true);put('mh_battle_tutorial_seen_v1',true);put('mh_battle_tutorial_guide_shown_v1',true);

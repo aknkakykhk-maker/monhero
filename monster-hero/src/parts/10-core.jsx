@@ -740,7 +740,8 @@ const eventReplayDateText = (event) => {
 // 会話の台本(EVENT_REPLAYS)ではなく、専用の読む画面で開くお話。一覧・まとまり・数え方はほかのお話と同じに並べ、押すと 60-app.jsx が reader の画面を開く。
 //   しおりと既読は、その画面の今までの保存をそのまま使う(ここでは何も保存しない)
 const EVENT_REPLAY_READERS = Object.freeze([
-  Object.freeze({ id:'xmas_special_2026', reader:'xmas_special', date:'2026-12-19 23:33', title:'クリスマス特別編 ～光の輪に花が咲くまで～', script:Object.freeze([]), unlockedKey:'xmasSpecialSeen', releaseFlag:'xmasEnded', group:'xmas' }),
+  Object.freeze({ id:'xmas_special_2026', reader:'xmas_special', date:'2026-12-19 23:33', title:'クリスマス特別編 ～光の輪に花が咲くまで～', script:Object.freeze([]), unlockedKey:'xmasSpecialSeen', releaseFlag:'xmasEnded', group:'xmas',
+    photo:'images/events/xmas-special-thumb.webp' /* 一覧の写真。台本を持たないので、場面から選べない(まっさらな台紙になっていた) */ }),
 ]);
 const eventReplaySorted = (keep) => [...((typeof EVENT_REPLAYS !== 'undefined' && EVENT_REPLAYS) || []), ...EVENT_REPLAY_READERS]
   .filter(keep)
