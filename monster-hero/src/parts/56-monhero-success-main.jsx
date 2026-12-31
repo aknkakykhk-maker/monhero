@@ -1306,7 +1306,7 @@ function MsxPlay({ owned, run, setRun, onPause, onQuit, callNameOf, bondLvOf, de
   // ---- 出来事(ランダムイベント・助手の連続イベント) ----
   else if ((phase === 'event' && run.out && run.out.ev) || (phase === 'story' && run.out && run.out.ep != null)) {
     // 作り込んだ季節の行事(芯の表 SHOW・育成の印 s.sea がある育成だけ)は、行事ごとの専用の画面
-    const Show = phase === 'event' && typeof MsxXmasShow === 'function' && msxShowKind(run.out.ev) === 'xmas' ? MsxXmasShow : null;
+    const Show = phase === 'event' && typeof msxSeasonShowOf === 'function' ? msxSeasonShowOf(run.out.ev) : null; // 56-monsuc-season-kit.jsx
     const evDone = (r) => { const slot = run.phase === 'event' ? run.out.slot : 'story'; const next = { ...r, out: null }; if (slot === 'after') afterIssa(next); else if (slot === 'story') toMain(next, true); else setRun({ ...next, phase: 'main' }); };
     body = Show ? <Show key={`show-${s.turn}`} run={run} setRun={setRun} view={run.out.ev} ctx={ctx} bondLv={bondLv} playPre={run.out.playPre || null} onDone={evDone}/>
       : <MsxEvent run={run} setRun={setRun} v={v} ev={ev} ctx={ctx} bondLv={bondLv} onDone={evDone}/>;

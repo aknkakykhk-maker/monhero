@@ -73,13 +73,21 @@
   // 作り込んだ季節の行事(2026-12-31 社長「季節イベント弱すぎるからとれするより効果高くしたい」「ひとつひとつの作りが弱い」)。画面は 56-monsuc-season-*.jsx
   //   効くのは、育成の印 s.sea が since 以上の育成(これから始める育成)だけ。印の無い途中の育成は、上の表の ch のまま。
   //   st … その選択肢で伸びる能力 / size … できばえごとの大きさ(「トレーニング1回ぶん」の倍数・能力1つあたり)。
-  //     1年目のトレーニング1回の合計は平均32。miss 1.1 ≒ 33(損をしない)・good 1.4 ≒ 42(1.3倍)・great 2.2 ≒ 65(2倍)
+  //     トレーニング1回の合計の平均は 1年目32・2年目51・3年目56。どの年も miss ≒ 1倍(損をしない)・good ≒ 1.3倍・great ≒ 2倍(monsuc-season-show-check.js が見張る)
   //   mem … 記念の品(育成が終わるまで効く・MEMENTO)。できばえを渡さない呼び方(おまかせ育成・試算)は good
-  const SEA_V = 1;
+  //   版 … 1 = 12月(1年目) / 2 = 10月(1年目) / 3 = 10月(2年目) / 4 = 10月(3年目)
+  const SEA_V = 4;
   const GRADES = Object.freeze(['miss', 'good', 'great']);
-  const MEMENTO = Object.freeze({ xmas1: Object.freeze({ name: '雪のオーナメント', great: 0.03 }) });
+  // 記念の品の効き目は、行事の月ごとに1種類(great … トレーニングの大成功の確率 / tech … 修行で技を覚える確率)。その育成の間だけ
+  const MEMENTO = Object.freeze({ xmas1: Object.freeze({ name: '雪のオーナメント', great: 0.03 }), hw1: Object.freeze({ name: 'かぼちゃの小さなランタン', tech: 0.04 }), hw2: Object.freeze({ name: 'おばけの人形', tech: 0.03 }), hw3: Object.freeze({ name: '金の包みのあめ', tech: 0.03 }) });
   const SHOW = Object.freeze({
     'ev.season.pdec1': Object.freeze({ since: 1, show: 'xmas', year: 1, lines: 'ev.season.pdec1.x', mem: 'xmas1', size: Object.freeze({ miss: 1.1, good: 1.4, great: 2.2 }),
+      st: Object.freeze({ a: Object.freeze(['pow', 'tough']), b: Object.freeze(['hit', 'eva']), c: Object.freeze(['life', 'wise']) }) }),
+    'ev.season.poct1': Object.freeze({ since: 2, show: 'hw1', year: 1, lines: 'ev.season.poct1.x', mem: 'hw1', size: Object.freeze({ miss: 1.1, good: 1.4, great: 2.2 }),
+      st: Object.freeze({ a: Object.freeze(['pow', 'tough']), b: Object.freeze(['hit', 'eva']), c: Object.freeze(['life', 'wise']) }) }),
+    'ev.season.poct2': Object.freeze({ since: 3, show: 'hw2', year: 2, lines: 'ev.season.poct2.x', mem: 'hw2', size: Object.freeze({ miss: 1.85, good: 2.35, great: 3.65 }),
+      st: Object.freeze({ a: Object.freeze(['pow', 'tough']), b: Object.freeze(['hit', 'eva']), c: Object.freeze(['life', 'wise']) }) }),
+    'ev.season.poct3': Object.freeze({ since: 4, show: 'hw3', year: 3, lines: 'ev.season.poct3.x', mem: 'hw3', size: Object.freeze({ miss: 2.8, good: 3.65, great: 5.7 }),
       st: Object.freeze({ a: Object.freeze(['pow', 'tough']), b: Object.freeze(['hit', 'eva']), c: Object.freeze(['life', 'wise']) }) }),
   });
   const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -525,13 +533,14 @@
 
     // ---- 芯が読む効き(ひとときの状態・旗) ----
     const has = (s, k) => Boolean(s && s.ev && Array.isArray(s.ev.buff) && s.ev.buff.some(b => b.k === k));
+    const memSum = (ev, key) => (Array.isArray(ev.mem) ? ev.mem.reduce((x, k) => x + (hasOwn(MEMENTO, k) ? num(MEMENTO[k][key]) : 0), 0) : 0); // 記念の品の効き目の合計
     const mod = (s, k, a) => {
       const ev = s && s.ev; if (!ev || typeof ev !== 'object') return k === 'stress' || k === 'inj' ? 1 : 0;
       switch (k) {
-        case 'great': return (has(s, 'yaruki') ? EFFECT.great : 0) + (Array.isArray(ev.mem) ? ev.mem.reduce((x, k) => x + (hasOwn(MEMENTO, k) ? MEMENTO[k].great : 0), 0) : 0);
+        case 'great': return (has(s, 'yaruki') ? EFFECT.great : 0) + memSum(ev, 'great');
         case 'sab': return has(s, 'neboke') ? EFFECT.sab : 0;
         case 'stress': return has(s, 'gokigen') ? EFFECT.stress : 1;
-        case 'tech': return has(s, 'hirameki') ? EFFECT.tech : 0;
+        case 'tech': return (has(s, 'hirameki') ? EFFECT.tech : 0) + memSum(ev, 'tech');
         case 'scold': return has(s, 'futekusare') ? EFFECT.scold : 0;
         case 'iki': return Array.isArray(ev.buff) && ev.buff.some(b => b.k === 'iki' && b.with === a) ? EFFECT.iki : 0;
         case 'boost': return ev.boost && Number.isFinite(Number(ev.boost[a])) ? Number(ev.boost[a]) : 0;

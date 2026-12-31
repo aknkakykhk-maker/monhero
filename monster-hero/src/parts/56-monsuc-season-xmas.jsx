@@ -81,14 +81,15 @@ const msxXmDot = (() => { const m = {}; return (k, draw, s = 32) => { if (m[k]) 
 const msxXmGlow = (col) => msxXmDot(`g${col}`, (x, s) => { const g = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); g.addColorStop(0, '#ffffff'); g.addColorStop(0.22, col); g.addColorStop(1, `${col}00`); x.fillStyle = g; x.fillRect(0, 0, s, s); }, 64);
 const msxXmFlake = () => msxXmDot('snow', (x, s) => { const g = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); g.addColorStop(0, '#ffffff'); g.addColorStop(0.45, '#f2f7ffdd'); g.addColorStop(1, '#e6f0ff00'); x.fillStyle = g; x.fillRect(0, 0, s, s); });
 const msxXmStar = (col) => msxXmDot(`s${col}`, (x, s) => { const g = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); g.addColorStop(0, `${col}cc`); g.addColorStop(0.3, `${col}44`); g.addColorStop(1, `${col}00`); x.fillStyle = g; x.fillRect(0, 0, s, s); x.fillStyle = '#fff'; x.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? s * 0.055 : s * 0.48, t = (i * Math.PI) / 4; x.lineTo(s / 2 + Math.cos(t) * r, s / 2 + Math.sin(t) * r); } x.fill(); }, 64);
-function MsxXmFx({ api, lite, calm }) {
+// amb … 'snow'(雪)か、1コマごとに描く関数 (cx, W, H, 秒, dt)(ほかの行事の、こうもり・火の粉など)
+function MsxXmFx({ api, lite, calm, amb = 'snow' }) {
   const ref = useRef(null);
   useEffect(() => {
     const cv = ref.current; if (!cv) return undefined;
     const cx = cv.getContext('2d'); let W = 0; let H = 0; let raf = 0; let last = 0; const P = []; const dpr = Math.min(lite ? 1 : 1.5, window.devicePixelRatio || 1);
     const fit = () => { const r = cv.parentElement.getBoundingClientRect(); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); };
     fit(); const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null; if (ro) ro.observe(cv.parentElement);
-    const snow = Array.from({ length: calm ? 0 : lite ? 26 : 64 }, (_, i) => ({ x: Math.random(), y: Math.random(), z: 0.35 + 0.65 * ((i % 8) / 7), w: Math.random() * 6.3 }));
+    const snow = Array.from({ length: calm || amb !== 'snow' ? 0 : lite ? 26 : 64 }, (_, i) => ({ x: Math.random(), y: Math.random(), z: 0.35 + 0.65 * ((i % 8) / 7), w: Math.random() * 6.3 }));
     const add = (o) => { if (P.length < (lite ? 90 : 230)) P.push(o); };
     const R = (a, b) => a + Math.random() * (b - a); const n = (k) => (calm ? 0 : Math.round(k * (lite ? 0.45 : 1)));
     api.current = {
@@ -96,15 +97,17 @@ function MsxXmFx({ api, lite, calm }) {
       spark: (x, y, k, col, v = 260) => { for (let i = 0; i < n(k); i++) { const a = R(0, 6.28), q = R(0.25, 1) * v; add({ t: 0, d: R(0.5, 1.1), x, y, vx: Math.cos(a) * q, vy: Math.sin(a) * q - 60, g: 220, s: R(8, 26), im: i % 3 ? msxXmGlow(col) : msxXmStar(col), gr: 0.2, a: 1, add: 1, rot: R(0, 3), dr: 0.92 }); } },
       paper: (x, y, k) => { const C = ['#ff4d5e', '#ffd23a', '#48c97a', '#5aa9ff', '#ffffff', '#ff8ac0']; for (let i = 0; i < n(k); i++) { const a = R(-2.75, -0.4), q = R(260, 760); add({ t: 0, d: R(1.8, 3.1), x: x + R(-16, 16), y, vx: Math.cos(a) * q * 0.72, vy: Math.sin(a) * q, g: 330, s: R(6, 12), c: C[i % 6], rot: R(0, 6), vr: R(-7, 7), f: R(4, 9), dr: 0.968, a: 1 }); } },
       rise: (x, y, w, k, col) => { for (let i = 0; i < n(k); i++) add({ t: -R(0, 0.5), d: R(0.7, 1.3), x: x + R(-w, w), y: y + R(-8, 20), vx: R(-14, 14), vy: R(-190, -70), g: -20, s: R(6, 17), im: i % 2 ? msxXmGlow(col) : msxXmStar(col), gr: 0, a: 1, add: 1 }); },
+      toss: (x, y, k, ims, v = 720, sz = 40) => { for (let i = 0; i < n(k); i++) { const a = R(-2.5, -0.64), q = R(0.45, 1) * v; add({ t: -R(0, 0.22), d: R(1.5, 2.3), x: x + R(-20, 20), y, vx: Math.cos(a) * q * 0.7, vy: Math.sin(a) * q, g: 900, s: sz * R(0.75, 1.2), pic: ims[i % ims.length], rot: R(0, 6), vr: R(-7, 7), a: 1 }); } }, // 絵を投げ上げる(お菓子など)
     };
     const loop = (now) => {
       raf = requestAnimationFrame(loop); const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now; if (document.hidden) return;
-      cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H); const fl = msxXmFlake();
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H); const fl = msxXmFlake(); if (typeof amb === 'function' && !calm) amb(cx, W, H, now / 1000, dt, lite);
       for (const f of snow) { f.y += dt * (0.035 + 0.075 * f.z); f.w += dt; if (f.y > 1.03) { f.y = -0.03; f.x = Math.random(); } const s = 3 + 9 * f.z * f.z; cx.globalAlpha = 0.35 + 0.55 * f.z; cx.drawImage(fl, (f.x + Math.sin(f.w * 0.8) * 0.02) * W - s / 2, f.y * H - s / 2, s, s); }
       for (let i = P.length - 1; i >= 0; i--) {
         const o = P[i]; o.t += dt; if (o.t < 0) continue; const k = o.t / o.d; if (k >= 1) { P.splice(i, 1); continue; }
         if (o.dr) { const q = Math.pow(o.dr, dt * 60); o.vx *= q; o.vy *= q; } o.vy += o.g * dt; o.x += o.vx * dt; o.y += o.vy * dt; cx.globalAlpha = o.a * (k < 0.7 ? 1 : (1 - k) / 0.3);
         if (o.c) { o.rot += o.vr * dt; const c = Math.cos(o.t * o.f); cx.save(); cx.translate(o.x + Math.sin(o.t * 3 + o.rot) * 5, o.y); cx.rotate(o.rot * 0.4); cx.fillStyle = c < 0 ? '#00000055' : '#0000'; cx.scale(1, Math.max(0.12, Math.abs(c))); const fs = cx.fillStyle; cx.fillStyle = o.c; cx.fillRect(-o.s / 2, -o.s * 0.35, o.s, o.s * 0.7); cx.fillStyle = fs; cx.fillRect(-o.s / 2, -o.s * 0.35, o.s, o.s * 0.7); cx.restore(); }
+        else if (o.pic) { if (o.pic.naturalWidth) { o.rot += o.vr * dt; cx.save(); cx.translate(o.x, o.y); cx.rotate(o.rot); cx.drawImage(o.pic, -o.s / 2, -o.s / 2, o.s, o.s); cx.restore(); } }
         else { const s = o.s * (1 + (o.gr - 1) * k * (o.gr > 1 ? 1 : 0.75)); if (o.add) cx.globalCompositeOperation = 'lighter'; cx.drawImage(o.im, o.x - s / 2, o.y - s / 2, s, s); if (o.add) cx.globalCompositeOperation = 'source-over'; }
       }
       cx.globalAlpha = 1;
@@ -146,7 +149,6 @@ function MsxXmasShow({ run, setRun, view, ctx, bondLv, playPre, onDone }) {
   const lineOf = (sc) => { const e = evOf(sc); return (e ? [...(e.lines || []), ...(e.after || [])].find((x) => x.who === s.aid) : null) || null; };
   const grade = (picked && picked.grade) || 'good'; const big = grade === 'great';
   const box = MSX_XM_BOX[c || 'a']; const show = SUC.events.SHOW && SUC.events.SHOW[view.id]; const stats = (k) => (show && show.st[k]) || [];
-  const mem = (view.show && view.show.mem && SUC.events.MEMENTO && SUC.events.MEMENTO[view.show.mem]) || null;
 
   // 場面ごとの進み
   useEffect(() => {
@@ -178,22 +180,14 @@ function MsxXmasShow({ run, setRun, view, ctx, bondLv, playPre, onDone }) {
     if (next.length >= 3) commit(msxXmGrade(next));
     after(calm ? 420 : next.length >= 3 ? 900 : 760, () => { setHold(null); if (next.length >= 3) setPhase('shake'); });
   };
-  // 結果を芯へ渡して保存する(MsxEvent の choose と同じ形)
-  const commit = (g) => {
-    if (typeof msxSeenMark === 'function') msxSeenMark(view.id, c);
-    const r = SUC.events.pick(s, c, { grade: g }); if (!r.out || !r.out.ok) return; const pp = playPre;
-    const log = typeof msxFlowOn === 'function' && msxFlowOn() ? { log: [...(run.log || []), { turn: s.turn, t: msxFlowEvText('雪の夜のプレゼント', ((view.choices || []).length && ((evOf(view.lines) || { choices: [] }).choices.find((x) => x.c === c) || {}).t) || '', s, r.state) }].slice(-20) } : {};
-    if (r.out.delta && r.out.delta.mem && typeof msxMemoKeep === 'function') msxMemoKeep(s.id, [r.out.delta.mem]); // 品は育成の後も残す(56-monsuc-memento.jsx)
-    setRun({ ...run, ...log, s: r.state, out: { ...o, picked: { c, grade: g, scenes: [], before: s.stats, hp0: pp ? pp.hp0 : s.hp, st0: pp ? pp.st0 : s.stress, ...gfxSnap(s), ...(pp && Number.isFinite(pp.ama0) ? { ama0: pp.ama0, ...(Number.isFinite(pp.loy0) ? { loy0: pp.loy0 } : {}) } : {}), delta: r.out.delta || null } } });
-  };
+  const commit = (g) => msxSeaCommit({ run, setRun, view, c, grade: g, playPre, title: '雪の夜のプレゼント', label: ((view.choices || []).length && ((evOf(view.lines) || { choices: [] }).choices.find((x) => x.c === c) || {}).t) || '' });
   const choose = (k) => { if (phase !== 'pick') return; setC(k); setPhase('zoom'); };
   // 場面を押したら先へ(選ぶ・止める所では何もしない)
   const skip = () => { const n = { in: 'drop', drop: 'pick', shake: 'open', open: 'grow', grow: 'keep' }[phase]; if (n) setPhase(n); };
   const opened = ['open', 'grow', 'keep'].includes(phase); const panel = phase === 'grow' || phase === 'keep'; const playing = phase === 'zoom' || phase === 'play' || phase === 'shake';
   const say = phase === 'drop' || phase === 'pick' ? lineOf(view.lines) : phase === 'keep' ? lineOf(`${view.lines}.keep`) : phase === 'grow' ? lineOf(`${view.lines}.${grade}`) : null;
   const face = hold === 2 ? 'excited' : hold === 1 ? 'happy' : hold === 0 ? 'surprise' : phase === 'shake' ? 'surprise' : phase === 'open' ? (big ? 'excited' : 'happy') : say ? say.e || 'happy' : 'happy';
-  const power = hits.reduce((a, b) => a + b, 0); const gained = picked && picked.delta ? picked.delta.stats || {} : {};
-  const chips = picked && typeof msxGfxItemsOf === 'function' ? msxGfxItemsOf(picked, s).filter((x) => Math.round(x.from) !== Math.round(x.to)) : [];
+  const power = hits.reduce((a, b) => a + b, 0);
   const px = (v) => `${Math.round(v * 10) / 10}px`;
   return (
     <div ref={root} className={`msx-xm p-${phase}${L && L.land ? ' land' : ''}${L && L.low ? ' low' : ''}${calm ? ' calm' : ''}${opt.lite ? ' lite' : ''}${hold !== null ? ` h${hold}` : ''}${opened && big ? ' big' : ''}`} style={L && L.dn ? { '--dn': `${L.dn}px` } : undefined} data-msx-season-show="xmas" data-msx-season-phase={phase} data-msx-season-grade={picked ? grade : ''} onClick={skip}>
@@ -231,12 +225,7 @@ function MsxXmasShow({ run, setRun, view, ctx, bondLv, playPre, onDone }) {
         {phase === 'play' ? <><div className="xm-cnt" style={L.land ? { left: px(L.big.x - 200), width: 400, top: 8 } : { left: 0, right: 0, top: px(L.talk.top) }}><span>灯りを星で止めよう</span><em>{[0, 1, 2].map((i) => <img key={i} className={hits[i] === 2 ? 'g' : hits[i] === 1 ? 'n' : hits[i] === 0 ? 'x' : ''} src={msxXmSrc(hits[i] ? 'goal-on' : 'goal-off')} alt="" draggable={false}/>)}</em></div>
           <button type="button" className="xm-hit" aria-label="止める" onPointerDown={stop} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') stop(e); }} onClick={(e) => e.stopPropagation()} data-msx-season-stop/>
           <div className="v-ft xm-ft" style={L.land ? { left: px(L.big.x - 120), width: 240 } : null} aria-hidden="true"><button type="button" className="go" tabIndex={-1}>止める!</button></div></> : null}
-        {panel ? <div className="xm-panel" style={{ left: L.panel.left, right: L.panel.right, bottom: L.panel.bottom }}>
-          {stats(c).map((x, i) => { const up = gained[x] || 0; const now = s.stats[x]; return <div key={x} className={`xm-row${row > i ? ' on' : ''}`}><img src={msxXmSrc(`toy-${x}`)} alt="" draggable={false}/><span className="nm">{MSX_STAT_NAME[x]}</span><MsxXmNum from={picked ? picked.before[x] : now} to={now} on={row > i} calm={calm}/><em>+{up}</em><i className="tr"><u style={{ transform: `scaleX(${(row > i ? now : picked ? picked.before[x] : now) / Math.max(1, (s.cap && s.cap[x]) || 999)})` }}/></i></div>; })}
-          <div className={`xm-chips${row > 2 ? ' on' : ''}`}>{chips.map((x) => { const d = Math.round(x.to) - Math.round(x.from); return <span key={x.k}><span className="e" data-ki={msxKiOf(x.e)}>{msxKiOf(x.e) ? null : x.e}</span>{x.name}<b className={(x.good === undefined ? d > 0 : x.good) ? 'u' : 'd'}>{d > 0 ? `+${d}` : `−${Math.abs(d)}`}</b></span>; })}</div>
-          {mem ? <div className={`xm-mem${phase === 'keep' ? ' on' : ''}`} data-msx-season-mem={view.show.mem}><img src={msxXmSrc('ornament')} alt="" draggable={false}/><span><small>記念の品</small><b>{mem.name}</b><u>大成功の確率 +{Math.round(mem.great * 100)}%・育成が終わるまで</u></span></div> : null}
-          <div className="v-ft"><button type="button" className="go" onClick={(e) => { e.stopPropagation(); if (phase === 'keep') onDone(run); else setPhase('keep'); }} data-msx-season-next>次へ ▶</button></div>
-        </div> : null}
+        {panel ? <MsxSeaPanel L={L} s={s} picked={picked} stats={stats(c)} row={row} calm={calm} keep={phase === 'keep'} toy={(x) => msxXmSrc(`toy-${x}`)} mem={view.show && view.show.mem} onNext={() => { if (phase === 'keep') onDone(run); else setPhase('keep'); }}/> : null}
         {['in', 'drop', 'open'].includes(phase) ? <span className="xm-skip" aria-hidden="true">▶▶</span> : null}
         <div className="xm-cur"/>
       </> : null}

@@ -7,7 +7,7 @@
 //   MsxSeaMem … 育成のホームの飾り(この育成で効いている品) / MsxMemHome … モンサクの最初の画面の飾りと「記念の品」の窓
 const MSX_MEMO_KEY = 'mh_monsuc_memento_v1';
 const MSX_MEMO_MAX = 200;
-const MSX_MEMO_LOOK = Object.freeze({ xmas1: Object.freeze({ art: 'images/success/season/xmas/ornament.webp', from: '1年目の12月「雪の夜のプレゼント」' }) });
+const MSX_MEMO_LOOK = Object.freeze({ xmas1: Object.freeze({ art: 'images/success/season/xmas/ornament.webp', from: '1年目の12月「雪の夜のプレゼント」' }), hw1: Object.freeze({ art: 'images/success/season/hw/charm1.webp', from: '1年目の10月「かぼちゃのランタン」' }), hw2: Object.freeze({ art: 'images/success/season/hw/charm2.webp', from: '2年目の10月「おばけとかくれんぼ」' }), hw3: Object.freeze({ art: 'images/success/season/hw/charm3.webp', from: '3年目の10月「お菓子の宝さがし」' }) });
 const msxMemoId = (k) => typeof k === 'string' && k.length <= 32 && /^[a-z][a-z0-9_]*$/.test(k);
 const msxMemoNorm = (raw) => {
   const o = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}; const obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}); const got = {}; const by = {};
@@ -49,7 +49,7 @@ function MsxSeaMem({ s }) {
   React.useEffect(() => { if (id && sig) msxMemoKeep(id, sig.split('|')); }, [id, sig]); // 行事の途中で閉じた時・おまかせ育成のぶんも、ここで残す
   if (!list.length) return null;
   return <><style>{MSX_MEM_CSS}</style>{list.map((k) => <button type="button" key={k} className="msx-mem" aria-label={M[k].name} onClick={() => setOpen(k)} data-msx-mem={k}><img src={MSX_MEMO_LOOK[k].art} alt="" draggable={false}/></button>)}
-    {open ? <MsxMemoSheet title={M[open].name} onClose={() => setOpen(null)}><div className="msx-memo-one"><img src={MSX_MEMO_LOOK[open].art} alt=""/><b>大成功の確率 +{Math.round(M[open].great * 100)}%</b><small>この育成が終わるまで効く</small></div></MsxMemoSheet> : null}</>;
+    {open ? <MsxMemoSheet title={M[open].name} onClose={() => setOpen(null)}><div className="msx-memo-one"><img src={MSX_MEMO_LOOK[open].art} alt=""/><b>{msxMemoFx(M[open])}</b><small>この育成が終わるまで効く</small></div></MsxMemoSheet> : null}</>;
 }
 // モンサクの最初の画面: これまでにもらった品を、場面の上の端から下げる。押すと「記念の品」の窓
 function MsxMemHome() {

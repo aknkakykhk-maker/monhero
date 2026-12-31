@@ -7,7 +7,7 @@ const fs = require('fs'); const path = require('path'); const ROOT = path.resolv
 const { SUC } = require('./load.js').load(); const E = SUC.events; const K = SUC.KEYS; const cl = (o) => JSON.parse(JSON.stringify(o));
 let ng = 0; const check = (n, ok, d = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n}${d ? ` — ${d}` : ''}`); if (!ok) ng += 1; };
 const sum = (a, b) => K.reduce((x, k) => x + a[k] - b[k], 0); const AVG = { 1: 32, 2: 51, 3: 56 }; // トレーニング1回の伸びの合計(窓口の実測・2026-12-31)
-const TURN = { pdec1: 17 };
+const TURN = { pdec1: 17, poct1: 15, poct2: 27, poct3: 39 };
 const start = (id, turn, on, sp = 'Mocchi', i = 0) => { const s = SUC.restore(cl(SUC.newRun({ id: `sea-${i}`, species: sp, team: [], ...(on ? { season2: true } : {}) }))); return { ...s, turn, last: { kind: 'play' }, acted: true }; };
 for (const [id, sw] of Object.entries(E.SHOW)) {
   const key = id.replace('ev.season.', ''); const turn = TURN[key]; check(`${key}: 検査のターンが表にある`, Number.isInteger(turn)); if (!turn) continue;
@@ -19,11 +19,11 @@ for (const [id, sw] of Object.entries(E.SHOW)) {
   for (const [k, lo, hi] of [['miss', 0.95, 1.12], ['good', 1.2, 1.4], ['great', 1.9, 2.15]]) check(`${key}: ${k} の伸びがトレーニング1回の ${lo}〜${hi}倍`, m(g[k]) / base >= lo && m(g[k]) / base <= hi, `平均 ${m(g[k]).toFixed(1)}(${(m(g[k]) / base).toFixed(2)}倍)`);
   const r = E.open(start(id, turn, true), 'after'); const a = E.pick(r.state, 'a'); const b = E.pick(r.state, 'a', { grade: 'good' }); check(`${key}: できばえを渡さない・知らない言葉のときは「普通」`, JSON.stringify(a) === JSON.stringify(b) && E.pick(r.state, 'a', { grade: 'x' }).out.grade === 'good');
   check(`${key}: 記念の品が付き、保存して読み直しても残る`, JSON.stringify(SUC.restore(cl(a.state)).ev.mem) === JSON.stringify([sw.mem]) && !!E.MEMENTO[sw.mem]);
-  check(`${key}: 記念の品のぶん、大成功の確率が上がる`, Math.abs(E.mod(a.state, 'great') - E.mod(r.state, 'great') - E.MEMENTO[sw.mem].great) < 1e-9);
+  const M = E.MEMENTO[sw.mem]; const fx = ['great', 'tech'].filter((k) => M[k]); check(`${key}: 記念の品の効き目は1種類で、書いた分だけ上がる`, fx.length === 1 && M[fx[0]] <= 0.04 && Math.abs(E.mod(a.state, fx[0]) - E.mod(r.state, fx[0]) - M[fx[0]]) < 1e-9, `${fx[0]} +${M[fx[0]]}`);
   const EN = require(path.join(ROOT, 'monster-hero/data/monhero-success-script-engine.js')); const parts = ['common', ...SUC.AIDS].map((x) => require(path.join(ROOT, `monster-hero/data/monhero-success-script-${x}.js`))); parts.forEach((x) => EN.load(x));
   const miss = []; SUC.AIDS.forEach((aid) => ['', '.great', '.good', '.miss', '.keep'].forEach((t) => [1, 4, 9, 16].forEach((bond) => { const e = EN.event(`${sw.lines}${t}`, { aid, bond, mon: 'もちまる' }); const l = [...e.lines, ...e.after].find((x) => x.who === aid); if (!l) miss.push(`${aid}${t}`); else if ([...l.t].length > 44) miss.push(`${aid}${t} が長い`); }))); check(`${key}: 選べる助手の全員に台詞があり、吹き出しの2行に収まる長さ`, !miss.length, [...new Set(miss)].slice(0, 5).join(' '));
 }
 for (const bad of ['x', -1, 0, 99, null, [1], { a: 1 }]) { const raw = cl(SUC.newRun({ id: 'bad', species: 'Mocchi', season2: true })); raw.sea = bad; raw.ev = { v: 1, mem: bad }; const s = SUC.restore(raw); if (!s || (s.sea !== undefined && !(s.sea >= 1 && s.sea <= E.SEA_V)) || (s.ev && s.ev.mem !== undefined && !Array.isArray(s.ev.mem))) check(`壊れた印でも読める(${JSON.stringify(bad)})`, false); }
 check('壊れた印・記念の品でも途中の育成を読める', true); check('前からの途中の育成には印が付かない', !('sea' in SUC.restore(cl(SUC.newRun({ id: 'old', species: 'Mocchi' })))));
-const part = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/56-monsuc-season-xmas.jsx'), 'utf8'); const art = [...part.matchAll(/'(images\/success\/season\/[\w/-]+\.webp)'/g)].map((x) => x[1]); check('画面が使う絵がそろっている', art.length > 25 && art.every((f) => fs.existsSync(path.join(ROOT, 'monster-hero', f))));
+const PARTS = path.join(ROOT, 'monster-hero/src/parts'); const src = fs.readdirSync(PARTS).filter((f) => /^56-monsuc-season-.+\.jsx$/.test(f)).map((f) => fs.readFileSync(path.join(PARTS, f), 'utf8')).join('\n'); const art = [...src.matchAll(/'(images\/success\/season\/[\w/-]+\.webp)'/g)].map((x) => x[1]); const none = art.filter((f) => !fs.existsSync(path.join(ROOT, 'monster-hero', f))); check('画面が使う絵がそろっている', art.length > 25 && !none.length, none.slice(0, 5).join(' '));
 console.log(ng ? `NG ${ng}件` : 'OK: すべて'); process.exit(ng ? 1 : 0);
