@@ -16,6 +16,7 @@
 //     神殿・ギフト(長い題名のギフトを並べて)・ミッション・M/B管理・設定・モンヒロバトル(幅320と390。PC の1280は ja-wrap-pc-check.js・2026-12-22)
 // 直し方: 字を言葉の切れ目で折る(41-screen-ui.jsx の jaWrap と JA_WRAP_STYLE、マーケットの札は marketNameForWrap)
 const { passTitle } = require('./pass-boot');
+const { eventStorySeed } = require('./quiet-boot-seed');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..'), WIDTHS = process.env.JA_WRAP_WIDTHS ? process.env.JA_WRAP_WIDTHS.split(',').map(Number) : require('../ci/parts').pick(['w320', 'w390']).map((w) => Number(w.slice(1))); // PC の 1280 は ja-wrap-pc-check.js から
@@ -72,8 +73,11 @@ for(const sh of document.querySelectorAll('[data-mh-theme="halloween"] .mh-scree
 for(const el of document.querySelectorAll('b,small,span,div,button')){const t=(el.innerText||'').replace(/[\u200B\s]/g,'');if(!t||t.length>8||!/[぀-ヿ一-鿿]/.test(t)||el.children.length)continue;
  const st=getComputedStyle(el);if(st.textOverflow!=='ellipsis'||!visible(el))continue;if(el.scrollWidth>el.clientWidth+1)out.push({kind:'「…」で切れた',fs:st.fontSize,w:Math.round(el.clientWidth),word:t,at:t,cls:''});}
 return out;};
+const SALE_DAY=Date.parse((fs.readFileSync(path.join(ROOT,'monster-hero/data/breeder.js'),'utf8').match(/const ASSISTANT_COSTUME_XMAS_END_AT = '([^']+)'/)||[])[1])-3*86400000;
+if(!Number.isFinite(SALE_DAY))throw new Error('クリスマスの衣装の販売の終わり(ASSISTANT_COSTUME_XMAS_END_AT)を読めませんでした');
 (async()=>{let chromium;try{({chromium}=require(path.join(ROOT,'tools/node_modules/playwright')));}catch{console.log('SKIP: playwright が入っていないので確認できません');process.exit(0);}const server=await serve();const browser=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'});
 await eachPage(WIDTHS, async (W) => {const page=await browser.newPage({viewport:{width:W,height:W===320?568:W===1280?800:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+await page.addInitScript(eventStorySeed({except:['login_bonus']})); // 期間中のお話・HOME の案内が、押したい所を覆わないように
 await page.addInitScript(()=>{if(sessionStorage.getItem('s'))return;sessionStorage.setItem('s','1');const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 put('mh_breeder_name','テスト');put('mh_breeder_icon','🐣');put('mh_intro_done',true);put('mh_onboarded',true);put('mh_tutorial_seen_v1',true);put('mh_battle_tutorial_seen_v1',true);put('mh_battle_tutorial_guide_shown_v1',true);
 put('mh_assistant_selected_v1','mua');put('mh_assistant_unlock_seen_v1',true);put('mh_update_notice_seen_v1',true);put('mh_rhythm_tutorial_seen_v1',true);put('mh_inherited_unique_level_compensation_v1',true);put('mh_masu_level_cap_compensation_notice_seen_v1',true);
@@ -89,7 +93,11 @@ await dismiss();
 // 新しい見た目のホームの看板は、字が絵や分けた字で、名前は aria-label にある。字で見つからない時は名前で探す(2026-12-23)
 const clickText=re=>page.evaluate(p=>{const q=new RegExp(p),all=[...document.querySelectorAll('button')],b=all.find(x=>q.test((x.innerText||'').replace(/\s+/g,' ').trim()))||all.find(x=>q.test((x.getAttribute('aria-label')||'').trim()));if(b)b.click();return !!b;},re);
 const screens=[['ヘルプ',[]],['プロフィール',['^テスト']],['ダイヤ・アシスト',['^マーケット','ダイヤ ?ショップ','^アシスト$']],['ダイヤ・アイテム',['^マーケット','ダイヤ ?ショップ','^アイテム$']],['ダイヤ・着替え',['^マーケット','ダイヤ ?ショップ','^着替え$']],['ブリーダーP',['^マーケット','ブリーダーP']],['ブリーダーP・フレーム',['^マーケット','ブリーダーP','^フレーム$']],['交換所',['^マーケット','アイテム ?交換']],['ビートP・円盤石',['^マーケット','ビートP ?交換']],['ビートP・アイテム',['^マーケット','ビートP ?交換','^アイテム$']],['ビートP・強化素材',['^マーケット','ビートP ?交換','^強化素材$']],['ビートP・アイコン',['^マーケット','ビートP ?交換','^アイコン$']],['ビートP・着替え',['^マーケット','ビートP ?交換','^着替え$']],['モンヒロビート',['^モンヒロビート( |$)']],['曲えらび',['モンヒロビート$','ソロライブ']],['HOME',[]],['マーケット',['^マーケット']],['ダイヤショップ',['^マーケット','ダイヤ ?ショップ']],['神殿',['^神殿']],['ギフト',['^ギフト']],['ミッション',['^ミッション']],['M/B管理',['^M/B管理']],['M/B管理・助手が1人来ている',['^M/B管理']],['M/B管理・助手が大勢来ている',['^M/B管理']],['設定',[]],['モンヒロバトル',['^モンヒロバトル( |$)']]];
-for(const [name,steps] of screens){await page.goto(`http://localhost:${PORT}/monster-hero/index.html`).catch(()=>{});
+// ビートP交換所の「アイコン」「着替え」は、行事の衣装を売っている間だけ出るタブ。販売が終わった日(2026-12-31 4:00)から「ボタンが無い」と落ちたので、
+//   この2つだけは、売っている日(クリスマスの販売が終わる3日前。日付は本体から読む)の時計で開く。ほかの画面は今日のまま
+const SALE_TABS=['ビートP・アイコン','ビートP・着替え'];
+await page.addInitScript(()=>{const m=/^mh-check-clock:(\d+)$/.exec(window.name);if(!m)return;const D=Date,gap=Number(m[1])-D.now();window.Date=class extends D{constructor(...a){if(a.length)super(...a);else super(D.now()+gap);}static now(){return D.now()+gap;}};});
+for(const [name,steps] of screens){await page.evaluate(v=>{window.name=v;},SALE_TABS.includes(name)?`mh-check-clock:${SALE_DAY}`:'');await page.goto(`http://localhost:${PORT}/monster-hero/index.html`).catch(()=>{});
 await page.waitForFunction(()=>document.body?.innerText.includes('TAP TO START'),{timeout:40000});await page.getByRole('button',{name:'TAP TO START'}).click({force:true});await passTitle(page, {timeout:30000});await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),{timeout:40000});await dismiss();
 if(name==='設定')await page.evaluate(()=>document.querySelector('button[aria-label="設定"]')?.click());
 // ヘルプは設定の画面の下のほうにある。「^ヘルプ」の字では押せず設定の画面で止まっていた(2026-11-14 クラフト21。目次の札の折れを見逃していた)。見える所へ出してから押す

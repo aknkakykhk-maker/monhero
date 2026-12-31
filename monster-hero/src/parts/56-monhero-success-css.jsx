@@ -1801,6 +1801,10 @@ const MSX_CSS = `
 .msx.msx .v-ft>button.mhg-tag[aria-pressed="true"]{padding:3px 7px}
 .msx.msx .v-ft .mhg-tag>.mhg-ico{display:none!important}
 }
+/* 声援・一撃の札は、名前が切れないだけの幅を必ず取る(2027-01-01)。前は幅の上限が58%で、字を大きくしていると「キラキラ…」になった。
+   幅320は、札の内側の余りを詰めて、名前と右の「◯◯をする」の両方を1段に収める(ふつうの字でも「絵合わせパズル ▶」の▶が欠けていた) */
+.msx.msx .v-ft>button.mhg-tag[data-msx-ax-toggle]{max-width:none}
+@media (max-width:359px){.msx.msx .v-ft>button.mhg-tag[data-msx-ax-toggle]{padding:3px 2px;gap:3px}.msx.msx .v-ft>[data-msx-ax-toggle]>.mhg-stamp-slot{width:34px}}
 /* 2026-12-05 AIっぽさをなくす 広げ D(台帳 r1205-065・ui-rules §3-2): モンサク全体の主ボタン .go を橙の厚い板(PlateButton tone="orange" と同じ形)に。
    桃→橙の横のグラデーション + 丸い帯 → 2色をくっきり分けた面・上の細い照り・ふち 2px・下の濃いべた影 4px。押すと影のぶんだけ沈む。
    押せないとき(:disabled・.off)は灰の板(前の「灰色で字が読める」を守る)。押す範囲は 48px 以上。助手の見た目(.msx.lk)の色は別の頼みなので触らない */

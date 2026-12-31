@@ -16,6 +16,7 @@
 // ついでに「実装チェック」の結果も見る。いまの全種が「足りない項目なし」であることを
 // 約束にしておけば、モンスターを1体足して書き忘れたときにこの検査が落ちる。
 const { passTitle, waitTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -135,6 +136,7 @@ const seed = () => {
   try {
     browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.addInitScript(seed);
     await page.goto(PAGE_URL, { waitUntil: 'load', timeout: 60000 });

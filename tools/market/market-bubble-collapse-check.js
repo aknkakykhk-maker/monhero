@@ -10,6 +10,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //
 // 実行: node tools/market/market-bubble-collapse-check.js(配信は tools/serve.py を :8899 で)
 const { passTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const path = require('path');
 const { chromium } = require('playwright');
 const { createFakeSupabase } = require(path.join(__dirname, '..', 'playbot', 'lib', 'fake-supabase.js'));
@@ -35,6 +36,7 @@ const seed = () => {
   await ctx.addInitScript(() => { window.__mhSupabaseStubbed = true; });
   await ctx.addInitScript(seed);
   const page = await ctx.newPage();
+  await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
   const fatal = [];
   page.on('pageerror', (e) => fatal.push(e.message));
 

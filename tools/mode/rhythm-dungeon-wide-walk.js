@@ -7,6 +7,7 @@
 
 // 撮るブラウザの最初の保存データ(チュートリアル・案内は見たことにする)
 const { passTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const SEED = `(() => {
   const put = (k, v) => { if (localStorage.getItem(k) === null) localStorage.setItem(k, JSON.stringify(v)); };
   put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', 'Mocchi'); put('mh_onboarded', true); put('mh_intro_done', true);
@@ -14,7 +15,8 @@ const SEED = `(() => {
   put('mh_rhythm_tutorial_seen_v1', true); put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true);
   put('mh_rhythm_dungeon_intro_seen_v1', true); put('mh_update_notice_seen_v1', true);
   put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Monol', 'Oboro', 'Mocchi']);
-})()`;
+})();
+${eventStorySeed().content}`; // 期間中のお話・HOME の案内も「見た」にする(画面を覆って押せなくなる)
 
 const closeOverlays = async (page) => {
   for (let i = 0; i < 14; i++) {
