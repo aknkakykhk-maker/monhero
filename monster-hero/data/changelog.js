@@ -41,7 +41,7 @@
 const CHANGELOG = [
   { date:'2027-01-01 03:25', type:'update', group:'success', status:'new', releaseFlag:'monsucSeason', helpId:'success-dex',
     title:'モンヒロサクセスに「ごちそう重箱」を追加',
-    image:'images/success/season/news-hana2.webp?v=3d016be83d41',
+    image:'images/success/season/news-hana2.webp?v=7f786d05678d',
     items:[
       'モンヒロサクセスの2年目の花見が、指で遊べる「ごちそう重箱」になりました。4月になると始まり、ターンは使いません。花見が出るかどうかは、育成ごとに変わります。',
       'エビフライやおにぎりを指で運んで、三段の重箱へすき間なくつめます。早くつめるほど、選んだ能力が大きく伸びます。時間がたつと、置き方の手本が点線で出ます。',
