@@ -409,6 +409,11 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-item-art.jsx",
+      "role": "ビートクエストの道具の絵のパス表 BEAT_QUEST_ITEM_ART。画面からはまだ読み込まない",
+      "pure": true
+    },
+    {
       "file": "39-beat-quest-slots.jsx",
       "role": "ビートクエスト専用の保存先・データ選びと削除。個別と共有の名簿以外は扱わない"
     },
