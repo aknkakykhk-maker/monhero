@@ -5,10 +5,11 @@
 //   ・同じ育成では1回しか数えない(開き直し・おまかせ育成の結果を何度見ても増えない)。mh_ で始まるので、引き継ぎ(data/mhsave-backup.js)で一緒に移る
 //   ・書く直前に端末の中身を読み直して足す(2つの窓で育てても、前の品は消えない)。読めなかった時は書かない
 //   msxMemoKeep(育成の id, 品の id の並び) … もらった品を足す(書けなくても遊びは止めない)/ useMsxMemoKeep(育成) … 育成の中の品を残す(おまかせ育成のぶんも)
-//   MsxSeaMem … 育成のホームの飾り(この育成で効いている品) / MsxMemHome … モンサクの最初の画面の飾りと「記念の品」の窓
+//   MsxSeaMem … 育成のホームの小さな棚(この育成で効いている品) / MsxMemHome … モンサクの最初の画面の小さな棚。押すと MsxMemShelf
+//   MsxMemShelf … 記念の品の棚(7つの行事 × 3年。社長 r1226-720)。まだの所は空の台座。棚と品の絵は images/success/season/kinen(番号19・PR #11362)
 const MSX_MEMO_KEY = 'mh_monsuc_memento_v1';
 const MSX_MEMO_MAX = 200;
-const MSX_MEMO_LOOK = Object.freeze({ xmas1: Object.freeze({ art: 'images/success/season/xmas/ornament.webp', from: '1年目の12月「雪の夜のプレゼント」' }), xmas2: Object.freeze({ art: 'images/success/season/xmas/kinen-xmas2.webp', from: '2年目の12月「プレゼントつかみどり」' }), hw1: Object.freeze({ art: 'images/success/season/hw/charm1.webp', from: '1年目の10月「かぼちゃのランタン」' }), hw2: Object.freeze({ art: 'images/success/season/hw/charm2.webp', from: '2年目の10月「おばけとかくれんぼ」' }), hw3: Object.freeze({ art: 'images/success/season/hw/charm3.webp', from: '3年目の10月「お菓子の宝さがし」' }) });
+const MSX_MEMO_LOOK = Object.freeze({ xmas1: Object.freeze({ art: 'images/success/season/kinen/kinen-xmas1.webp', from: '1年目の12月「雪の夜のプレゼント」' }), xmas2: Object.freeze({ art: 'images/success/season/kinen/kinen-xmas2.webp', from: '2年目の12月「プレゼントつかみどり」' }), hw1: Object.freeze({ art: 'images/success/season/kinen/kinen-halloween1.webp', from: '1年目の10月「かぼちゃのランタン」' }), hw2: Object.freeze({ art: 'images/success/season/kinen/kinen-halloween2.webp', from: '2年目の10月「おばけとかくれんぼ」' }), hw3: Object.freeze({ art: 'images/success/season/kinen/kinen-halloween3.webp', from: '3年目の10月「お菓子の宝さがし」' }) });
 const msxMemoId = (k) => typeof k === 'string' && k.length <= 32 && /^[a-z][a-z0-9_]*$/.test(k);
 const msxMemoNorm = (raw) => {
   const o = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}; const obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}); const got = {}; const by = {};
@@ -54,25 +55,60 @@ function MsxMemoSheet({ title, onClose, children }) {
   const node = <div className="msx-ov msx-fade" onClick={onClose} role="dialog" aria-label={title} data-msx-memo-sheet><div className="msx-sheet" onClick={(e) => e.stopPropagation()}><div className="msx-memo-ttl">{title}</div>{children}<button type="button" className="msx-btn sub" onClick={onClose}>閉じる</button></div></div>;
   return at && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? ReactDOM.createPortal(node, at) : node;
 }
-// 育成のホーム: この育成で効いている品。押すと効き目
-function MsxSeaMem({ s }) {
-  const [open, setOpen] = React.useState(null); const M = msxMemoTable(); const list = s && s.ev && Array.isArray(s.ev.mem) ? s.ev.mem.filter((k) => M[k] && MSX_MEMO_LOOK[k]) : [];
-  if (!list.length) return null;
-  return <><style>{MSX_MEM_CSS}</style>{list.map((k) => <button type="button" key={k} className="msx-mem" aria-label={M[k].name} onClick={() => setOpen(k)} data-msx-mem={k}><img src={MSX_MEMO_LOOK[k].art} alt="" draggable={false}/></button>)}
-    {open ? <MsxMemoSheet title={M[open].name} onClose={() => setOpen(null)}><div className="msx-memo-one"><img src={MSX_MEMO_LOOK[open].art} alt=""/><b>{msxMemoFx(M[open])}</b><small>この育成が終わるまで効く</small></div></MsxMemoSheet> : null}</>;
+// 棚の並び(上から)。まだ作っていない行事の品は、芯の表 MEMENTO に足すまで「これから」と出る
+const MSX_SHELF = Object.freeze([['クリスマス', 'xmas'], ['バレンタイン', 'val'], ['花見', 'hana'], ['七夕', 'tana'], ['夏祭り', 'natsu'], ['ハロウィン', 'hw'], ['お正月', 'sho']].map(([name, k]) => Object.freeze({ name, ids: Object.freeze([1, 2, 3].map((y) => `${k}${y}`)) })));
+const MSX_SHELF_ART = Object.freeze({ tate: 'images/success/season/kinen/kinen-shelf-tate.webp', mini: 'images/success/season/kinen/kinen-shelf-mini.webp', base: 'images/success/season/kinen/kinen-base.webp', title: 'images/success/season/kinen/title-kinen.webp' });
+// 縦の棚の絵(1170×2532)の中の、3列と7段の真ん中・板の字の高さ。品の絵は 270×270
+const MSX_SHELF_X = [235, 585, 935]; const MSX_SHELF_Y = (i) => 400 + 324 * i; const msxPc = (v, n) => `${Math.round((v / n) * 1e4) / 100}%`;
+function MsxMemPic({ id, small = false }) { const L = MSX_MEMO_LOOK[id]; return <img src={L ? L.art : MSX_SHELF_ART.base} alt="" draggable={false} className={small ? 's' : undefined}/>; }
+// 1つの品の窓: 大きな絵・名前・どの行事でもらうか・効き目・もらった回数。まだの品は空の台座と、もらえる行事だけ
+function MsxMemOne({ id, n, note, onClose }) {
+  const M = msxMemoTable()[id]; const L = MSX_MEMO_LOOK[id]; const got = n > 0;
+  return <MsxMemoSheet title={got ? M.name : 'まだ持っていない品'} onClose={onClose}><div className="msx-memo-one" data-msx-memo={id}><MsxMemPic id={got ? id : ''}/>{got ? <b>{msxMemoFx(M)}</b> : null}<small>{got ? L.from : `${L.from}でもらえる`}</small>{got ? <small>{note || `効き目は、もらった育成の間だけ${n > 1 ? `・もらった回数 ${n}回` : ''}`}</small> : null}</div></MsxMemoSheet>;
 }
-// モンサクの最初の画面: これまでにもらった品を、場面の上の端から下げる。押すと「記念の品」の窓
-function MsxMemHome() {
-  const memo = useMsxMemo(); const [open, setOpen] = React.useState(false); const M = msxMemoTable(); const list = Object.keys(MSX_MEMO_LOOK).filter((k) => memo.got[k] && M[k]);
+// 育成のホーム: この育成で効いている品を、小さな棚に4つまで置く。押すと全部の効き目
+function MsxSeaMem({ s }) {
+  const [open, setOpen] = React.useState(false); const M = msxMemoTable(); const list = s && s.ev && Array.isArray(s.ev.mem) ? s.ev.mem.filter((k) => M[k] && MSX_MEMO_LOOK[k]) : [];
   if (!list.length) return null;
-  return <><style>{MSX_MEM_CSS}</style><button type="button" className="msx-memo-hang" onClick={() => setOpen(true)} aria-label="記念の品" data-msx-memo-home={list.length}>{list.slice(-4).map((k, i) => <span key={k} style={{ '--i': i }}><img src={MSX_MEMO_LOOK[k].art} alt="" draggable={false}/></span>)}</button>
-    {open ? <MsxMemoSheet title="記念の品" onClose={() => setOpen(false)}><div className="msx-memo-list">{list.map((k) => <div key={k} className="msx-memo-one" data-msx-memo={k}><img src={MSX_MEMO_LOOK[k].art} alt=""/><b>{M[k].name}</b><small>{MSX_MEMO_LOOK[k].from}</small>{memo.got[k] > 1 ? <small>もらった回数 {memo.got[k]}回</small> : null}</div>)}</div></MsxMemoSheet> : null}</>;
+  return <><style>{MSX_MEM_CSS}</style><button type="button" className="msx-mem" aria-label={`記念の品 ${list.map((k) => M[k].name).join('・')}`} onClick={() => setOpen(true)} data-msx-mem={list.join(' ')}>{list.slice(-4).map((k) => <MsxMemPic key={k} id={k}/>)}<i/></button>
+    {open ? <MsxMemoSheet title="この育成で効いている品" onClose={() => setOpen(false)}><div className="msx-memo-list">{list.map((k) => <div key={k} className="msx-memo-one" data-msx-memo={k}><MsxMemPic id={k}/><b>{M[k].name}</b><small>{msxMemoFx(M[k])}</small></div>)}</div></MsxMemoSheet> : null}</>;
+}
+// 記念の品の棚。場面いっぱいの縦の棚で、背の低い画面では上下に送る
+function MsxMemShelf({ memo, onClose }) {
+  const [one, setOne] = React.useState(''); const M = msxMemoTable(); const at = typeof document !== 'undefined' ? document.querySelector('.msx') : null; const can = (k) => !!(M[k] && MSX_MEMO_LOOK[k]); const all = MSX_SHELF.flatMap((r) => r.ids).filter(can); const n = all.filter((k) => memo.got[k]).length;
+  React.useEffect(() => { if (n && typeof SuccessSound !== 'undefined' && SuccessSound.seFile) { const t = setTimeout(() => SuccessSound.seFile('audio/se-x-festival-shelf.mp3', { now: true }), 260); return () => clearTimeout(t); } return undefined; }, []);
+  let i = 0; const node = <div className="msx-shelf" role="dialog" aria-label="記念の品の棚" data-msx-shelf={n}><style>{MSX_MEM_CSS}</style>
+    <MsxHd back="棚を閉じる" onBack={onClose} title={`あつめた品 ${n}/${all.length}`}/>
+    <div className="sc"><div className="bd"><img className="fr" src={MSX_SHELF_ART.tate} alt="" draggable={false}/><img className="tt" src={MSX_SHELF_ART.title} alt="記念の品" draggable={false}/>
+      {MSX_SHELF.map((r, y) => { const any = r.ids.some(can); return <React.Fragment key={r.name}>
+        {r.ids.map((k, x) => { const ok = can(k); const got = ok && memo.got[k] > 0; const st = { left: msxPc(MSX_SHELF_X[x] - 135, 1170), top: msxPc(MSX_SHELF_Y(y) - 135, 2532) }; if (!ok) return <span key={k} className="it no" style={st} data-msx-shelf-no={k}><MsxMemPic id=""/>{any ? <small>これから</small> : null}</span>; if (got) i += 1;
+          return <button type="button" key={k} className={`it${got ? ' got' : ''}`} style={{ ...st, '--i': i }} onClick={() => setOne(k)} aria-label={got ? M[k].name : `${r.name} ${x + 1}年目 まだ持っていない`} data-msx-shelf-it={k}><MsxMemPic id={got ? k : ''}/></button>; })}
+        <span className={`nm${any ? '' : ' no'}`} style={{ top: msxPc(MSX_SHELF_Y(y) + 152, 2532) }}>{r.name}{any ? null : <small>これから</small>}</span></React.Fragment>; })}
+    </div></div>{one ? <MsxMemOne id={one} n={memo.got[one] || 0} onClose={() => setOne('')}/> : null}</div>;
+  return at && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? ReactDOM.createPortal(node, at) : node;
+}
+// モンサクの最初の画面: 場面の額のすぐ下の、小さな棚。持っている品を5つまで置き、残りは空の台座。押すと棚が開く
+function MsxMemHome() {
+  const memo = useMsxMemo(); const [open, setOpen] = React.useState(false); const M = msxMemoTable(); const list = MSX_SHELF.flatMap((r) => r.ids).filter((k) => memo.got[k] && M[k] && MSX_MEMO_LOOK[k]);
+  if (!list.length && !(typeof msxSeasonOn === 'function' && msxSeasonOn())) return null; const five = list.slice(-5); while (five.length < 5) five.push('');
+  return <><style>{MSX_MEM_CSS}</style><button type="button" className="msx-memo-mini" onClick={() => setOpen(true)} aria-label="記念の品の棚を開く" data-msx-memo-home={list.length}><img className="fr" src={MSX_SHELF_ART.mini} alt="" draggable={false}/>{five.map((k, i) => <span key={i} style={{ left: msxPc(252 + 338 * i - 125, 1856) }}><MsxMemPic id={k}/></span>)}<b>記念の品の棚 ▶</b></button>
+    {open ? <MsxMemShelf memo={memo} onClose={() => setOpen(false)}/> : null}</>;
 }
 const MSX_MEM_CSS = `
-.msx .msx-mem{flex:none;pointer-events:auto;margin:-2px 0 0 4px;padding:0;border:0;background:none;box-shadow:none;width:44px;height:54px;min-height:0;transform-origin:50% 0;animation:msxMem 2.4s ease-in-out infinite alternate}.msx .msx-mem img{width:100%;height:100%;object-fit:contain}
-@keyframes msxMem{from{rotate:-7deg}to{rotate:7deg}}
-.msx .v-scene.hm .msx-memo-hang{position:absolute;right:10px;top:0;z-index:4;display:flex;gap:2px;margin:0;padding:0;border:0;background:none;box-shadow:none;min-width:48px;min-height:48px}
-.msx-memo-hang>span{position:relative;display:block;width:46px;padding-top:calc(16px + var(--i)*9px);transform-origin:50% 0;animation:msxMem 2.6s calc(var(--i)*-.7s) ease-in-out infinite alternate}.msx-memo-hang>span::before{content:'';position:absolute;left:50%;top:0;width:2px;height:calc(20px + var(--i)*9px);margin-left:-1px;background:#e9c46a}.msx-memo-hang img{position:relative;display:block;width:46px;height:56px;object-fit:contain}
-.msx-memo-ttl{font-size:16px;font-weight:900;text-align:center}.msx-memo-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-height:56vh;overflow:auto}.msx-memo-one{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.msx-memo-one img{height:min(170px,38vh);max-width:100%;object-fit:contain}.msx-memo-one b{font-size:16px;font-weight:900}.msx-memo-one small{font-size:11px;font-weight:700}
-@media (prefers-reduced-motion:reduce){.msx .msx-mem,.msx-memo-hang>span{animation:none}}
+.msx .msx-mem{position:relative;flex:none;pointer-events:auto;display:flex;margin:0 0 0 4px;padding:0 5px 9px;border:0;background:none;box-shadow:none;min-width:48px;min-height:52px}.msx .msx-mem img{position:relative;z-index:1;width:44px;height:44px;margin:0 -3px -3px;object-fit:contain}
+.msx .msx-mem>i{position:absolute;left:0;right:0;bottom:2px;height:11px;border-radius:3px;background:linear-gradient(#ffd98a 0 2px,#d98f2e 2px 6px,#a8621a 6px);box-shadow:0 0 0 1px #5a2c0a,0 3px 4px #0007}
+.msx .msx-memo-mini{position:relative;flex:none;display:block;width:100%;aspect-ratio:1856/335;margin:0;padding:0;border:0;background:none;box-shadow:0 4px 5px #0008;min-height:0;overflow:visible}.msx .msx-memo-mini .fr{position:absolute;inset:0;width:100%;height:100%}
+.msx .msx-memo-mini span{position:absolute;top:1.5%;width:13.47%;aspect-ratio:1}.msx .msx-memo-mini span img{display:block;width:100%;height:100%;object-fit:contain}
+.msx .msx-memo-mini b{position:absolute;left:0;right:0;bottom:3%;height:20%;display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1;font-weight:900;color:#4a2208;text-shadow:0 1px 0 #ffd48a99}.msx .msx-memo-mini:active{transform:translateY(2px)}
+.msx.v3.kit .v-hm-refresh.v-body:has(.msx-memo-mini) .v-scene.hm{height:clamp(158px,calc(var(--mh-vh) - 605px),340px)}
+.msx .msx-shelf{position:absolute;inset:0;z-index:39;display:flex;flex-direction:column;background:#1d0f06}.msx .msx-shelf .v-hd{flex:none}
+.msx .msx-shelf .sc{flex:1;min-height:0;overflow:auto;overflow-x:hidden;overscroll-behavior:contain;container-type:size;display:flex;justify-content:center;align-items:flex-start}
+.msx .msx-shelf .bd{--w:min(100cqw,460px);position:relative;flex:none;width:clamp(calc(var(--w)*.86),46.2cqh,var(--w));aspect-ratio:1170/2532;margin:0 auto;container-type:inline-size}
+.msx .msx-shelf .fr{position:absolute;inset:0;width:100%;height:100%;border-radius:12px}.msx .msx-shelf .tt{position:absolute;left:50%;top:5.6%;height:5.1%;width:auto;transform:translate(-50%,-50%)}
+.msx .msx-shelf .it{position:absolute;width:23.08%;aspect-ratio:1;display:block;margin:0;padding:0;border:0;background:none;box-shadow:none;min-height:0}.msx .msx-shelf .it img{display:block;width:100%;height:100%;object-fit:contain}
+.msx .msx-shelf .it.got img{animation:msxShelf .42s calc(var(--i)*70ms) cubic-bezier(.3,1.4,.5,1) both}@keyframes msxShelf{from{transform:translateY(-34%) scale(.8);opacity:0}}.msx .msx-shelf .it:active img{transform:scale(1.08)}
+.msx .msx-shelf .it.no{pointer-events:none}.msx .msx-shelf .it.no img{opacity:.6}.msx .msx-shelf .it small{position:absolute;left:-10%;right:-10%;top:46%;text-align:center;font-size:11px;font-weight:700;color:#d8c39a}
+.msx .msx-shelf .nm{position:absolute;left:12%;right:12%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;gap:8px;font-size:clamp(11px,3.5cqw,16px);line-height:1;font-weight:900;color:#431d05;text-shadow:0 1px 0 #ffd48a99;pointer-events:none;white-space:nowrap}.msx .msx-shelf .nm.no{color:#6b3a14}.msx .msx-shelf .nm small{font-size:11px;font-weight:700}
+.msx-memo-ttl{font-size:16px;font-weight:900;text-align:center}.msx-memo-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;max-height:56vh;overflow:auto}.msx-memo-one{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.msx-memo-one img{height:min(170px,38vh);max-width:100%;object-fit:contain}.msx-memo-one b{font-size:16px;font-weight:900}.msx-memo-one small{font-size:11px;font-weight:700}
+@media (prefers-reduced-motion:reduce){.msx .msx-shelf .it.got img{animation:none}}
 `;

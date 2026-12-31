@@ -26,7 +26,6 @@ const MSX_XM_ART = Object.freeze({
   'lid-blue': 'images/success/season/xmas/lid-blue.webp',
   'lid-green': 'images/success/season/xmas/lid-green.webp',
   'lid-red': 'images/success/season/xmas/lid-red.webp',
-  'ornament': 'images/success/season/xmas/ornament.webp',
   'ray-gold': 'images/success/season/xmas/ray-gold.webp',
   'ray-white': 'images/success/season/xmas/ray-white.webp',
   'title': 'images/success/season/xmas/title.webp',

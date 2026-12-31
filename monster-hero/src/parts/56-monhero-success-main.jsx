@@ -821,8 +821,8 @@ function MsxHomeRefresh({ data, run, debug, onClose, onContinue, onNew, setMeta,
         <div className="v-scene hm">
           <img className="bg" src={s ? msxSceneBg(s.turn).bg : 'images/home-refresh/scenes/success.webp'} alt="" draggable={false}/><div className="sh"/>
           {s ? <><div className="gr"/><MsxMonArt run={run} className="mon"/><span className="v-nm">{pair.nm}{pair.sp ? <small>{pair.sp}</small> : null}</span></> : <MsxHomeDeco data={data} entry/>}
-          {typeof MsxMemHome === 'function' ? <MsxMemHome/> : null}
         </div>
+        {typeof MsxMemHome === 'function' ? <MsxMemHome/> : null}
         {s ? <>
           <button type="button" className="v-hm-cont v-hm-refresh-action" onClick={onContinue} data-msx-home-cont>
             <MsxHomeEntryMark/>

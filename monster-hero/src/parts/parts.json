@@ -1658,7 +1658,7 @@
     },
     {
       "file": "56-monsuc-memento.jsx",
-      "role": "部品: モンヒロサクセスの季節の行事の記念の品。効き目は育成の中だけ(芯の s.ev.mem)・品は新しいキー mh_monsuc_memento_v1 = { v:1, got, by } に残す(足すだけ・同じ育成では1回・知らない id は書き戻す)。育成のホームの飾り MsxSeaMem・最初の画面の飾りと窓 MsxMemHome。もらう行事は公開の印 monsucSeason(偽)の後ろ"
+      "role": "部品: モンヒロサクセスの季節の行事の記念の品。効き目は育成の中だけ(芯の s.ev.mem)・品は新しいキー mh_monsuc_memento_v1 = { v:1, got, by } に残す(足すだけ・同じ育成では1回・知らない id は書き戻す)。育成のホームの小さな棚 MsxSeaMem・最初の画面の小さな棚 MsxMemHome・7つの行事×3年の棚 MsxMemShelf(まだの所は空の台座)。もらう行事は公開の印 monsucSeason(偽)の後ろ"
     },
     {
       "file": "56-monsuc-season-xmas.jsx",

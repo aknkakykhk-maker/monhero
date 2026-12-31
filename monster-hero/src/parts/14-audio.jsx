@@ -1107,6 +1107,7 @@ const Audio_ = (() => {
     "audio/se-ui-open.mp3": "199f4bed3214",
     "audio/se-ui-tab.mp3": "3b5f69790134",
     "audio/se-ui-tap.mp3": "33909f971cc0",
+    "audio/se-x-festival-shelf.mp3": "526af8736780",
     "audio/se-xm-crane.mp3": "8371101342b9",
     "audio/se-xm-drop.mp3": "e5fd51ad53ce",
     "audio/se-xm-good.mp3": "8d605df59f93",

@@ -1,5 +1,5 @@
 # モンサクのクリスマス(2・3年目)の小物を描く。 python xm_props.py -- <名前> <出力フォルダ> [細かさ]
-#   sack-<a|b|c>-<shut|open> 贈り物の袋 / claw つかみ棒の胴 / arm つかみ棒のうで(左。右は鏡うつし) / pack-<gold|green|blue|violet> つかむ箱 / stall 縦の画面で包みをのせる、雪の屋台の台 / rail つかみ棒が走る、しま模様の棒(左の端に金の玉) / title-xm2 題字
+#   sack-<a|b|c>-<shut|open> 贈り物の袋 / claw つかみ棒の胴 / arm つかみ棒のうで(左。右は鏡うつし) / pack-<gold|green|blue|violet> つかむ箱 / stall 縦の画面で包みをのせる、雪の屋台の台 / rail つかみ棒が走る、しま模様の棒(左の端に金の玉) / title-xm2 題字 / title-kinen 記念の棚の題(木の台に、金のふちの立体の字)
 #   題字の字体は環境変数 SEASON_FONT(Mochiy Pop One・SIL OFL 1.1)
 from hw import *
 import cv2; SRC_ = open(os.path.join(HERE, 'hw_props.py')).read(); FONT = os.environ.get('SEASON_FONT', '')
@@ -51,7 +51,10 @@ if NAME == 'rail': # しまの棒。左の端に金の玉。絵は横に長く�
     W = 9.0; n = 900; k = 28; V = np.array([(-W/2+.34+W*i/(n-1), .13*math.cos(a-i*W/(n-1)*2.6*2*math.pi), .13*math.sin(a-i*W/(n-1)*2.6*2*math.pi)) for i in range(n) for a in np.linspace(0, 2*math.pi, k, endpoint=False)]); r = Mesh() # 点をらせんに並べて、しまの境目をなめらかにする
     red, wht = [[(i*k+j, i*k+(j+1) % k, (i+1)*k+(j+1) % k, (i+1)*k+j) for i in range(n-1) for j in range(*o)] for o in ((0, k//2), (k//2, k))]
     [r.add(V, fs, c) for fs, c in ((red, '#e0404a'), (wht, '#fff3e2'))]; r.build('rl', material('enamel', .2, coat=1), True); g = Mesh(); g.add(*ball(.21, 30, 20), '#ffcf5c', T(-W/2+.24, 0, 0)); v, f = tube([(-W/2+.40, 0, 0), (-W/2+.52, 0, 0)], .165, 24); g.add(v, f, '#ffcf5c'); g.build('gd', material('gold', .22, metal=.6, coat=.6), True, split=.7); light(); PIC(1500, 84, 9.0, 0, (0, 0, 0))
-if q[0] == 'title': # 雪をかぶった字
+if NAME == 'title-kinen':
+    exec(SRC_[SRC_.index('def closed('):SRC_.index('def bat(')]); rim = plainm('rim', '#ffd766', .2, .55, .8); dk = plainm('dk', '#4a200c', .45); fc = plainm('fc', '#fff4d6', .3, 0, .7)
+    text('記念の品', 0, 0, 1.0, [(.088, .09, .0, dk, .04), (.026, .09, .13, rim, .022), (-.016, .06, .24, fc, .018)], seed=0); light(); PIC(1200, 340, 4.5, 0, (0, 0, 0))
+elif q[0] == 'title': # 雪をかぶった字
     exec(SRC_[SRC_.index('def closed('):SRC_.index('def bat(')]); L1, L2 = {'xm2': ('プレゼント', 'つかみどり')}[q[1]]; big = 1.12
     rim = plainm('rim', '#ffe6a8', .22, .25, .8); dk = plainm('dk', '#142a66', .4); lay = lambda sz, y, tag, cols: [(.105, .10, .0, dk, .05), (.052, .10, .14, rim, .035), (.017, .07, .27, lambda i, c=cols, n=tag: dripmat(f'{n}{i}', c[i % len(c)], '#f7fbff', y, sz), .03)]
     text(L1, 0, .72, 1.0, lay(1.0, .72, 'u', ['#e0404a', '#2f9d5c']), seed=0); text(L2, 0, -.55, big, lay(big, -.55, 'l', ['#2f74d8', '#e0404a', '#ffab2e']), seed=1)
