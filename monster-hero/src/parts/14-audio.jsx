@@ -3574,13 +3574,12 @@ const Audio_ = (() => {
     if (buffer) {
       try {
         const at = typeof Tone.immediate === 'function' ? Tone.immediate() : Tone.now();
-        // 連打のときは前の音を消し始める時刻と次の音の開始をそろえる。時計を読み直すと、その間に進んだ分だけ長く重なる。
-        if (uiSeLast) uiSeLast.stop(at);
+        if (uiSeLast) uiSeLast.stop();
         const player = new Tone.Player(buffer).connect(uiBus); if (db) { try { player.volume.setValueAtTime(db, 0); } catch (e) {} }
         let done = false;
         const me = { kind, dispose: () => { if (done) return; done = true; if (uiSeLast === me) uiSeLast = null; try { player.dispose(); } catch (e) {} },
           // 小さくするのも止めるのも、音の時計で今すぐ予約する(時刻を渡さないと先読みの 0.1秒あとから小さくなり、その前にぷつっと切れる。タイマーだけだと、重い時に前の音が残る)。続けて押せる間隔(30ms)より短く消し切る
-          stop: (at) => { if (done) return; try { const t = at ?? (typeof Tone.immediate === 'function' ? Tone.immediate() : Tone.now()); player.volume.rampTo(-60, 0.016, t); player.stop(t + 0.02); } catch (e) {} setTimeout(me.dispose, 80); } };
+          stop: () => { if (done) return; try { const t = typeof Tone.immediate === 'function' ? Tone.immediate() : Tone.now(); player.volume.rampTo(-60, 0.016, t); player.stop(t + 0.02); } catch (e) {} setTimeout(me.dispose, 80); } };
         player.onstop = me.dispose;
         uiSeLast = me;
         player.start(at);

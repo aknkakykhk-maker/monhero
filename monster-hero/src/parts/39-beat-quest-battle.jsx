@@ -2459,11 +2459,17 @@ const BeatQuestPortKnot = ({ aim, pull = false }) => {
     </g></g> : null}
   </g>;
 };
-const BeatQuestPortThreads = () => (
-  <g fill="none" strokeLinejoin="round">
-    {BEAT_QUEST_PORT_STRANDS.map((d, i) => <g key={d} data-port-thread={i ? 'bow' : 'feet'}><BeatQuestPortInk d={d} k={BEAT_QUEST_PORT_FINE} pathLength="1" /></g>)}
-  </g>
-);
+const BeatQuestPortThreads = () => {
+  const id = React.useId().replace(/:/g, '');
+  return <g fill="none" strokeLinejoin="round">
+    {BEAT_QUEST_PORT_STRANDS.map((rows, i) => <g key={i} data-port-thread={i ? 'bow' : 'feet'}>
+      {rows.map(([d, body], k) => <g key={k} clipPath={body ? `url(#${id}${i}${k})` : undefined}>
+        {body ? <clipPath id={`${id}${i}${k}`}><path d={body} /></clipPath> : null}
+        <BeatQuestPortInk d={d} k={BEAT_QUEST_PORT_FINE} pathLength="1" />
+      </g>)}
+    </g>)}
+  </g>;
+};
 // 予告と同じ確定済みの技を読む。演出画面では次の手を先に見せない。
 const beatQuestPortPose = foe => {
   const p = foe.port;
