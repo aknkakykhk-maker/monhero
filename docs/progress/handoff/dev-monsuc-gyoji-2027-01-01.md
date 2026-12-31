@@ -3,6 +3,24 @@
 担当の名前は「モンサク行事くん5」(1/1 4時から。その前は行事くん4)。受け持ちは季節の行事だけ。モンサクのほかの画面(重さ・試合の勝ち負け・技の伝授)は「モンサクくん2」なので触らない。
 最初に [`docs/progress/monsuc-remake-1231/README.md`](../monsuc-remake-1231/README.md) の「1つ目」「2つ目」を読む。写真と動画は同じ所の `xmas/`・`hw1/`〜`hw3/`・`xmas2/`・`xmas3/`・`hana1/`〜`hana3/`。
 
+## 目的
+
+モンヒロサクセスの季節の行事を、7つの行事 × 3年ぶん、全部「専用の場面・違う遊び・見せ場・記念の品」のある物に作り直す。終わりは、棚の21点が全部もらえて、社長が公開の印 `monsucSeason` を入れる時。
+
+## 社長の言葉(そのまま)
+
+- 「季節イベント弱すぎるからとれするより効果高くしたい」「ひとつひとつの作りが弱い」「演出も弱い」(2026-12-31)
+- 「これを基準にする」(2026-12-31・クリスマス1年目を見て)
+- 「飾りとして残す」(記念の品)・「字を直して進める」(記念の品の棚・r1226-747)
+
+## 触るファイルと関数
+
+- 芯: `monster-hero/data/monhero-success-events.js` の `SEA_V`・`MEMENTO`・`SHOW`・`mod` / 台本: `docs/progress/player-raise/script/season-show.js` → `node tools/success/build-script.js`
+- 画面: `56-monsuc-season-kit.jsx`(共通の台 `MsxSeasonShow`・`MSX_SEASON_DEFS`)・`56-monsuc-season-nt1.jsx`・`nt2.jsx`(夏祭り。共通の絵 `msxNtSrc`・泳ぐ金魚 `msxNtFrames`・旗 `msxNt2Cloth`)・`56-monsuc-memento.jsx` の `MSX_MEMO_LOOK`・`56-monsuc-dex.jsx` の `MSX_SHOW_TITLE`
+- 絵と音: `tools/success/season-props/`(夏祭りは `nt1_props.py`・`nt2_props.py`・`nt_make.py`・`nt2_make.py`・`sound_nt.py`)。元の絵は枝 `codex-monsuc-season2-1231` の `images/success/season`
+- 確かめる: `tools/success/monsuc-season-shoot.js` の `EV` と遊びを通す所・`monsuc-season-resume-check.js` の `job`・`act`・`monsuc-season-show-check.js` の `TURN`
+- 枝と PR は下の表
+
 ## いまの場所(2027-01-01 6時ごろ・担当「モンサク行事くん5」)
 
 枝は下から順に積んである。**送るのは下から1つずつ、窓口の合図(前の PR が main に入った知らせ)の後に1回で**(`node tools/ctx.js ci-turn push "題"`)。
@@ -16,8 +34,8 @@
 | 5 | 花びらあつめ(花見1年目) | `claude/monsuc-season-hana` | 題字の雪を桜に替えた(1/1 3:20)。返事待ち | 4の後に PR |
 | 6 | ごちそう重箱(花見2年目) | `claude/monsuc-season-hana2` | 動画を窓口へ送った。返事待ち | 5の後に PR |
 | 7 | 夜桜ちょうちん(花見3年目) | `claude/monsuc-season-hana3` | 動画を窓口へ送った。返事待ち | 6の後に PR |
-| 8 | 金魚すくい(夏祭り1年目) | `claude/monsuc-season-natsu1` | 動画を窓口へ送る。返事待ち | 7の後に PR |
-| 9 | たるの力くらべ(夏祭り2年目) | `claude/monsuc-season-natsu2` | 動画を窓口へ送る。返事待ち | 8の後に PR |
+| 8 | 金魚すくい(夏祭り1年目) | `claude/monsuc-season-natsu1` | 窓口から社長へ送った(1/1)。返事待ち。手元の検査は全部OK | 7の後に PR |
+| 9 | たるの力くらべ(夏祭り2年目) | `claude/monsuc-season-natsu2` | 窓口から社長へ送った(1/1)。窓口の指摘2点(ろくろ → 車輪・吹き出しの位置)は直し済み。返事待ち。手元523本OK | 8の後に PR |
 
 PR のまとめ方(窓口と決めた形): 1本目 = 2と3(枝 `claude/monsuc-kinen-shelf` 1つ)、2本目 = 4〜7(社長の返事がそろってから、いちばん上の枝1つ)、金魚すくいと力くらべはその後。**窓口のマージの操作が社長の許可待ちなので、窓口の合図までPRを出さない**
 
