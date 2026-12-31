@@ -39,6 +39,14 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  {
+    date: "2026-12-31 22:50", type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest', minor:true,
+    title:'ビートクエストの戦いで、敵と味方の絵が消えることがありました',
+    items:[
+      '背の低い画面で、EXが満タンのモンスターがいると、技を選ぶ間に敵と味方の絵が消えることがありました。絵が残るように、技のボタンの並びを直しました。',
+      '「何もしない」の説明の「10%回復」が、2行に分かれないようにしました。',
+    ],
+  },
   { date:'2026-12-31 20:55', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'ビートクエストの装備が、モンスターの見た目に出るようになりました',
     items:['付けている防具とアクセが、モンスターの体に付いて見えます。まずはモッチー・ライガー・スエゾーです。',
