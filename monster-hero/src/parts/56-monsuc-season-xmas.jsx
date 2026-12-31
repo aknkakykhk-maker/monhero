@@ -81,14 +81,14 @@ const msxXmDot = (() => { const m = {}; return (k, draw, s = 32) => { if (m[k]) 
 const msxXmGlow = (col) => msxXmDot(`g${col}`, (x, s) => { const g = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); g.addColorStop(0, '#ffffff'); g.addColorStop(0.22, col); g.addColorStop(1, `${col}00`); x.fillStyle = g; x.fillRect(0, 0, s, s); }, 64);
 const msxXmFlake = () => msxXmDot('snow', (x, s) => { const g = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); g.addColorStop(0, '#ffffff'); g.addColorStop(0.45, '#f2f7ffdd'); g.addColorStop(1, '#e6f0ff00'); x.fillStyle = g; x.fillRect(0, 0, s, s); });
 const msxXmStar = (col) => msxXmDot(`s${col}`, (x, s) => { const g = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); g.addColorStop(0, `${col}cc`); g.addColorStop(0.3, `${col}44`); g.addColorStop(1, `${col}00`); x.fillStyle = g; x.fillRect(0, 0, s, s); x.fillStyle = '#fff'; x.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? s * 0.055 : s * 0.48, t = (i * Math.PI) / 4; x.lineTo(s / 2 + Math.cos(t) * r, s / 2 + Math.sin(t) * r); } x.fill(); }, 64);
-function MsxXmFx({ api, lite, calm }) {
+function MsxXmFx({ api, lite, calm, snow: snowOn = true }) {
   const ref = useRef(null);
   useEffect(() => {
     const cv = ref.current; if (!cv) return undefined;
     const cx = cv.getContext('2d'); let W = 0; let H = 0; let raf = 0; let last = 0; const P = []; const dpr = Math.min(lite ? 1 : 1.5, window.devicePixelRatio || 1);
     const fit = () => { const r = cv.parentElement.getBoundingClientRect(); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); };
     fit(); const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null; if (ro) ro.observe(cv.parentElement);
-    const snow = Array.from({ length: calm ? 0 : lite ? 26 : 64 }, (_, i) => ({ x: Math.random(), y: Math.random(), z: 0.35 + 0.65 * ((i % 8) / 7), w: Math.random() * 6.3 }));
+    const snow = Array.from({ length: calm || !snowOn ? 0 : lite ? 26 : 64 }, (_, i) => ({ x: Math.random(), y: Math.random(), z: 0.35 + 0.65 * ((i % 8) / 7), w: Math.random() * 6.3 }));
     const add = (o) => { if (P.length < (lite ? 90 : 230)) P.push(o); };
     const R = (a, b) => a + Math.random() * (b - a); const n = (k) => (calm ? 0 : Math.round(k * (lite ? 0.45 : 1)));
     api.current = {

@@ -138,7 +138,17 @@ const title = (lines, pal) => {
   }));
   return g;
 };
+// 優勝の表彰台(白い石の3段・金の縁・赤いじゅうたん・まん中に金の星)
+const podium = () => {
+  const g = new T.Group(), stone = (c = '#f6ecd8') => mt(c, 0.5, { clearcoat: 0.25 }), gold = met('#ffc23a', 0.22), red = mt('#c81f38', 0.75, { clearcoat: 0, sheen: 1, sheenColor: new T.Color('#ff8a9a'), sheenRoughness: 0.5 });
+  const slab = (w, h, d, x, y, z, m) => { const s = sh((q) => { const r = 0.14, a = w / 2, b = d / 2; q.moveTo(-a + r, -b); q.lineTo(a - r, -b); q.quadraticCurveTo(a, -b, a, -b + r); q.lineTo(a, b - r); q.quadraticCurveTo(a, b, a - r, b); q.lineTo(-a + r, b); q.quadraticCurveTo(-a, b, -a, b - r); q.lineTo(-a, -b + r); q.quadraticCurveTo(-a, -b, -a + r, -b); }), G = new T.ExtrudeGeometry(s, { depth: h, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 5, curveSegments: 16 }); G.rotateX(-Math.PI / 2); return me(G, m, x, y, z); };
+  for (const [w, h, d, x, z] of [[2.5, 1.5, 2.0, 0, 0], [2.1, 0.92, 1.8, -2.25, 0.02], [2.1, 0.66, 1.8, 2.25, 0.02]]) { g.add(slab(w, h, d, x, 0, z, stone()), slab(w + 0.12, 0.14, d + 0.12, x, h - 0.04, z, gold), slab(w + 0.14, 0.16, d + 0.14, x, -0.06, z, gold)); }
+  g.add(slab(1.7, 0.07, 1.96, 0, 1.63, 0.12, red), me(new T.BoxGeometry(1.7, 1.62, 0.06), red, 0, 0.86, 1.1), ...[-0.85, 0.85].map((x) => me(new T.BoxGeometry(0.07, 1.66, 0.075), gold, x, 0.86, 1.1)));
+  g.add(me(ext(star(5, 0.5, 0.24), 0.08, 0.09), gold, 0, 0.82, 1.2), me(ext(star(5, 0.27, 0.13), 0.06, 0.07), met('#dfe6f2', 0.25), -2.25, 0.44, 1.02), me(ext(star(5, 0.22, 0.105), 0.06, 0.07), met('#d08a4c', 0.3), 2.25, 0.32, 1.02));
+  return g;
+};
 window.draw = (kind, id, arg) => {
+  if (kind === 'podium') return { url: shoot(podium(), 1400, 700, { rot: [0.13, 0, 0], pad: 1.02, look: 0.12, fov: 18 }) };
   if (kind === 'box') { const { body, lid, turn } = BOX[id](), g = grp(body, lid); g.rotation.set(0.34, turn, 0); g.updateMatrixWorld(true); const box = new T.Box3().setFromObject(g); (arg === 'body' ? lid : body).visible = false; return { url: shoot(g, 640, 640, { rot: [0.34, turn, 0], box, pad: 1.04 }) }; }
   if (kind === 'toy') return { url: shoot(TOY[id](), 512, 512, { rot: { life: [0.05, -0.3, 0.08], pow: [0.1, -0.35, 0.15], wise: [0.12, 0.55, -0.1], hit: [0.05, -0.42, 0], eva: [0.12, 0.25, 0.06], tough: [0.05, -0.38, 0.05] }[id] }) };
   if (kind === 'tree') { const { g, bulbs } = tree(), w = 900, h = 1300, url = shoot(g, w, h, { rot: [0.1, 0.35, 0], pad: 1.02 }); g.updateMatrixWorld(true); return { url, pts: bulbs.map((p) => { const v = new T.Vector3(...p).applyMatrix4(g.matrixWorld), z = v.z; v.project(shoot.cam); return [(v.x + 1) / 2, (1 - v.y) / 2, z]; }).filter((p) => p[2] > -0.3).map(([x, y]) => [Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000]) }; }
