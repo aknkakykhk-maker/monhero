@@ -13,7 +13,6 @@ const BEAT_QUEST_GC = Object.freeze({
   dropMul: 0.5,                                     // 落ちる割合は武器の半分(武器とは別のくじ)
   slots: 2, capMul: 1.5,                            // 刻印の枠 / 1体に合わせた上限 = その刻印のいちばん良い数 × これ
   insc: Object.freeze({ N: Object.freeze([0, 1]), U: Object.freeze([1, 1]), R: Object.freeze([1, 2]), L: Object.freeze([2, 2]) }), // 付く数(少〜多)
-  healUp: 0.1,                                      // 癒しの花: 回復の技で戻る量
 });
 // 場所ごとの品。武器の5種(BEAT_QUEST_FARM_SETS)と同じ分け方。kiki_ribbon はレア度ごとに別の土台を持つ1つの品。ここに無い品(第2章からの品・ムーの角笛)は、作れない・落ちない
 const BEAT_QUEST_GC_SETS = Object.freeze({
@@ -40,6 +39,7 @@ const beatQuestGcDup = (farm, uid) => { const d = beatQuestGcDups(farm), n = Obj
 const beatQuestGcDupSet = (farm, uid, n, gone = '') => { const d = { ...beatQuestGcDups(farm) }; if (n > 0) d[uid] = n; else delete d[uid]; if (gone) delete d[gone]; return { ...farm, raw: { ...(farm.raw || {}), gearDup: d } }; };
 // まだ渡していない品
 const beatQuestGcOwed = (farm) => { const l = farm && farm.raw && farm.raw.gearOwed; return Array.isArray(l) ? l : []; };
+const beatQuestGcSlots = (it) => BEAT_QUEST_GC.slots + (it && it.lb === true ? 1 : 0); // lb … 枠を1つ増やした品(前の「限界突破」・パパス杉の丸太)
 const beatQuestGcStar = (dup) => 1 + BEAT_QUEST_ARM_GROW.stars.filter((n) => dup >= n).length;
 
 // ── 強さ ──
@@ -64,7 +64,6 @@ const beatQuestGcItemFx = (it, dup = 0) => {
   const fxMul = beatQuestGearBaseFxMul({ star: it.star });
   for (const [k, v] of Object.entries(b.fx)) out[k] = BEAT_QUEST_PLUS_KEYS.includes(k) && v > 0 ? Math.round(v * fxMul * 1000) / 1000 : v;
   const profile = beatQuestArmorProfileFor(it); if (profile && profile.fx && Number.isFinite(profile.fx.hateBias)) out.hateBias = beatQuestGearOrderOf(profile.fx, 'hateBias');
-  if (out.healer) { delete out.healer; out.healUp = BEAT_QUEST_GC.healUp; } // 癒しの花の「攻撃できない」は、武器1本 = 技1つの決まりとぶつかる
   return out;
 };
 // 1品だけを見せる時の効き目(刻印こみ。1体に合わせた上限は掛けない)
@@ -79,8 +78,8 @@ const beatQuestGcEquipFx = (c, record, key, noWeapon, farm) => {
   for (const [id, v] of Object.entries(sum)) { const d = BEAT_QUEST_INSC_BY_ID[id]; if (d && d.fx && v) fx[d.fx] = Math.round(((fx[d.fx] || 0) + Math.min(beatQuestGcInscCap(id), v) / 100) * 1000) / 1000; }
   return fx;
 };
-// 回復の技(鈴・笛)の効き目を伸ばす(癒しの花)
-const beatQuestGcTech = (t, fx) => (t && fx && fx.healUp && ['bell', 'flute'].includes(t.form) ? { ...t, fxUp: t.fxUp * (1 + fx.healUp) } : t);
+// 癒しの花の効き目の文。技を使うたびに、隊の全員のライフが戻る(割合は成績で変わる・39-beat-quest-turn.jsx の BEAT_QUEST_HEALER_RATE)。印を入れる前と同じ効き目を残す
+const beatQuestGcHealSay = () => `技ごとの隊の回復 +${Math.round(BEAT_QUEST_HEALER_RATE * 50)}〜${Math.round(BEAT_QUEST_HEALER_RATE * 150)}%`;
 
 // ── 刻印を付ける(作った時・落ちた時)。防具は能力・アクセは演奏 ──
 const beatQuestGcRollInsc = (kind, rarity, rnd = Math.random) => {
@@ -154,7 +153,7 @@ const beatQuestGcFuseLoot = (s, uid) => {
 // 移せる刻印の並び [{ it, x, cost }]。同じ仲間(防具どうし・アクセどうし)・鍵なし。drop … 入れ替えで消す刻印の id('' なら空き枠へ)
 const beatQuestGcMoves = (s, toUid, drop = '') => {
   const to = s.gear.items.find((x) => x.uid === toUid), kind = beatQuestGcKind(to); if (!to || !kind) return [];
-  const have = (to.insc || []).filter((x) => x.id !== drop); if (drop ? have.length === (to.insc || []).length : have.length >= BEAT_QUEST_GC.slots) return [];
+  const have = (to.insc || []).filter((x) => x.id !== drop); if (drop ? have.length === (to.insc || []).length : have.length >= beatQuestGcSlots(to)) return [];
   return s.gear.items.filter((it) => it !== to && !it.lock && beatQuestGcKind(it) === kind).flatMap((it) => (it.insc || []).filter((x) => !have.some((y) => y.id === x.id)).map((x) => ({ it, x, cost: beatQuestRerollCost({ rarity: beatQuestGcRarity(it) }) })))
     .sort((a, b) => beatQuestGcInscPct(b.x, b.it) - beatQuestGcInscPct(a.x, a.it));
 };
@@ -167,6 +166,17 @@ const beatQuestGcMove = (s, fromUid, id, toUid, drop = '') => {
     if (it.uid === fromUid) return strip(it, id); if (it.uid !== toUid) return it;
     const list = it.insc || [], at = list.findIndex((x) => x.id === drop), put = { id: m.x.id, v: m.x.v }; return { ...it, insc: at < 0 ? [...list, put] : list.map((x, i) => (i === at ? put : x)) };
   }) } };
+};
+
+// ── 刻印を作り直す ── 前の鍛冶場の「作り直し」と同じ費用・同じ数の幅。替わる先は、その仲間(防具・アクセ)に付く刻印のうち、まだ付いていない物
+const beatQuestGcRerollPool = (it) => (BEAT_QUEST_GC_INSC_OF[beatQuestGcKind(it)] || []).filter((id) => !((it && it.insc) || []).some((x) => x.id === id));
+const beatQuestGcRerollCost = (it) => beatQuestRerollCost({ rarity: beatQuestGcRarity(it) });
+// { gear, farm, made: 付いた刻印 } か null(かけらが足りない・替わる先が無い)
+const beatQuestGcReroll = (s, uid, id, rnd = Math.random) => {
+  const it = s.gear.items.find((x) => x.uid === uid), at = ((it && it.insc) || []).findIndex((x) => x.id === id), pool = beatQuestGcRerollPool(it); if (at < 0 || !pool.length || !s.farmOk || !beatQuestGcOn()) return null;
+  const farm = beatQuestShardPay(s, beatQuestGcRerollCost(it)); if (!farm) return null;
+  const to = pool[Math.floor(rnd() * pool.length) % pool.length], rule = BEAT_QUEST_INSC_RULE[beatQuestGcRarity(it)] || BEAT_QUEST_INSC_RULE.N, made = { id: to, v: Math.max(1, Math.round(BEAT_QUEST_INSC_BY_ID[to].max * (rule.lo + rnd() * (rule.hi - rule.lo)))) };
+  return { farm, made, gear: { items: s.gear.items.map((x) => (x === it ? { ...it, insc: it.insc.map((y, i) => (i === at ? made : y)) } : x)) } };
 };
 
 // ── 落ちる品 ── 武器とは別のくじ。割合は武器の半分で、防具とアクセは出る品の数に合わせて出る。レア度の割合は武器と同じ

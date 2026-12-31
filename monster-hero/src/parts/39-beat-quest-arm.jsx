@@ -779,7 +779,7 @@ const beatQuestArmBegin = (st, party, equip, carry) => {
     m.guts = BEAT_QUEST_ARM_RULE.gutsStart; m.ab = (c && c.ab) || {}; m.ac = null;
     // だれでもどの武器も持てるので、武器の技は「ちから」「かしこさ」の高い方で撃つ
     const kind = (Number(m.wise) || 0) > (Number(m.pow) || 0) ? 'wise' : 'pow';
-    const wt = beatQuestArmsOf(equip.armWield, equip.arms, key, equip.armSlots || 1).flatMap((w) => beatQuestArmTechs(w, m.sp)).filter(Boolean).map((t) => ({ ...(typeof beatQuestGcTech === 'function' ? beatQuestGcTech(t, m.fx) : t), kind }));
+    const wt = beatQuestArmsOf(equip.armWield, equip.arms, key, equip.armSlots || 1).flatMap((w) => beatQuestArmTechs(w, m.sp)).filter(Boolean).map((t) => ({ ...t, kind }));
     m.wt = Object.fromEntries(wt.map((t) => [t.id, t]));
     if (typeof BEAT_QUEST_WIELD === 'object') BEAT_QUEST_WIELD.begin(m, beatQuestArmsOf(equip.armWield, equip.arms, key, equip.armSlots || 1), equip, key); // 見た目だけ
     // 空いた枠は、その子の自分の技で埋まる(武器0本でも遊べる)
@@ -809,7 +809,7 @@ const beatQuestNormalizeArm = (raw) => {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   if (typeof raw.uid !== 'string' || !/^[\w-]{1,40}$/.test(raw.uid) || !beatQuestArmRoleOf(raw.form) || !Object.hasOwn(BEAT_QUEST_ARM_GROW.rarity, raw.rarity)) return null;
   const tier = beatQuestWeaponTierClamp(raw.form, beatQuestArmInt(raw.tier, 1, 99, 1));
-  return { uid: raw.uid, form: raw.form, rarity: raw.rarity, tier, plus: beatQuestArmInt(raw.plus, 0, beatQuestWeaponPlusMax(tier), 0), dup: beatQuestArmInt(raw.dup, 0, BEAT_QUEST_ARM_GROW.dupMax, 0), ...(raw.lock === true ? { lock: true } : {}), ...(raw.isNew === true ? { isNew: true } : {}),
+  return { uid: raw.uid, form: raw.form, rarity: raw.rarity, tier, plus: beatQuestArmInt(raw.plus, 0, beatQuestWeaponPlusMax(tier), 0), dup: beatQuestArmInt(raw.dup, 0, BEAT_QUEST_ARM_GROW.dupMax, 0), ...(raw.lock === true ? { lock: true } : {}), ...(raw.lb === true ? { lb: true } : {}), ...(raw.isNew === true ? { isNew: true } : {}),
     ...(Array.isArray(raw.insc) && raw.insc.length ? { insc: raw.insc } : {}), ...(typeof raw.uniq === 'string' && raw.uniq ? { uniq: raw.uniq } : {}), ...(typeof raw.nick === 'string' && raw.nick.trim() ? { nick: raw.nick } : {}), ...(Array.isArray(raw.dye) && raw.dye.length ? { dye: raw.dye } : {}), ...(Number.isInteger(raw.line) && raw.line > 1 && raw.line < 100 ? { line: raw.line } : {}) }; // line … 技の系統(無ければ1つめ。知らない番号も捨てない)。刻印と専用の印は読んだまま持つ(知らない物も捨てない)。使える物だけを選ぶのは beatQuestArmInscOf・beatQuestUniqueOf
 };
 // 読めない1本は使わないが、捨てずに keep へ残して書き戻す(新しい版で足した武器を、古い版で開いて失わないため)。袋の上限を超えた分・同じ uid の2本目も同じ
@@ -828,7 +828,7 @@ const beatQuestArmsForSave = (arms) => {
   const { own = {}, rest = {} } = arms.raw || {};
   const back = (w) => {
     const x = Object.hasOwn(own, w.uid) ? own[w.uid] : null, was = x && beatQuestNormalizeArm(x); if (!was) return w;
-    const out = { ...x }; for (const k of ['form', 'rarity', 'tier', 'plus', 'dup', 'lock', 'isNew', 'insc', 'uniq', 'nick', 'dye', 'line']) if (w[k] !== was[k]) { if (w[k] === undefined) delete out[k]; else out[k] = w[k]; }
+    const out = { ...x }; for (const k of ['form', 'rarity', 'tier', 'plus', 'dup', 'lock', 'lb', 'isNew', 'insc', 'uniq', 'nick', 'dye', 'line']) if (w[k] !== was[k]) { if (w[k] === undefined) delete out[k]; else out[k] = w[k]; }
     return out;
   };
   const old = Array.isArray(rest.gifts) ? rest.gifts : [], add = (Array.isArray(arms.gifts) ? arms.gifts : []).filter((x) => !old.includes(x));

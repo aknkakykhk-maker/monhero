@@ -48,9 +48,9 @@ const BeatQuestGrowMore = () => {
   return <span ref={me} className="bqg-more" aria-hidden="true" hidden={!more} data-beat-quest-grow-more={more ? 'more' : ''}>▶</span>;
 };
 // する事の札。rows … [名前, 今, 次] を2つまで(変わる数字を大きく) / note … 使う物 / off … まだ開いていない・上限の時の1行 / go … ボタン
-const BeatQuestGrowCard = ({ id, attr, name, art, from = '', to = '', rows = [], note = null, off = '', go = null }) => (
+const BeatQuestGrowCard = ({ id, attr, name, art, from = '', to = '', rows = [], note = null, off = '', go = null, more = null }) => (
   <div className="bqg-card"><section className={`bqg-c${off ? ' off' : ''}`} {...{ [attr]: id }}>{art}<h4>{name}</h4><p className="lvl">{from}{to ? ` → ${to}` : ''}</p>
-    {off ? <p className="nt">{off}</p> : <><div className={`vs${rows.length > 1 ? ' two' : ''}`}>{rows.map(([k, a, b]) => <p key={k} className="v"><small>{k}</small>{a ? <><span>{a}</span><span>→</span></> : null}<em>{b}</em></p>)}</div><p className="nt">{note}</p>{go}</>}</section></div>
+    {off ? <p className="nt">{off}</p> : <><div className={`vs${rows.length > 1 ? ' two' : ''}`}>{rows.map(([k, a, b]) => <p key={k} className="v"><small>{k}</small>{a ? <><span>{a}</span><span>→</span></> : null}<em>{b}</em></p>)}</div><p className="nt">{note}</p>{go}{more}</>}</section></div>
 );
 // 成功率と、かけらの使う数・持っている数
 const BeatQuestGrowCost = ({ rate, cost, have }) => <><span className="k">成功 <b>{bqfPct(rate)}</b></span> <span className="k">かけら <b className={have < cost ? 'ng' : ''}>{cost}</b>/{have.toLocaleString()}</span></>;
