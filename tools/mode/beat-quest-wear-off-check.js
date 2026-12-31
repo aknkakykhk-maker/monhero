@@ -15,13 +15,15 @@ const root = path.resolve(__dirname, '../../monster-hero');
 const parts = path.join(root, 'src/parts');
 const read = (f) => fs.readFileSync(path.join(parts, f), 'utf8');
 const manifest = JSON.parse(read('parts.json')).parts.map(p => p.file || p);
-const seat = [...wear.FILES].map(f => manifest.indexOf(f)); assert(seat.every((n, i) => n > (i ? seat[i - 1] : manifest.indexOf('39-beat-quest-wield-grip.jsx'))), `配信対象に、武器の持ち方の後へ順に入っていません: ${seat}`);
+// 残り28体の体の表は、社長のOKと公開の合図までは配信に入れない(入れなければ、28体は今までどおり装備が見た目に出ない)。公開する日は false を true にして、39-beat-quest-wear.jsx と -kit.jsx の間に並べる
+const KIDS_OPEN = false, kidsAt = wear.FILES[2]; assert.equal(manifest.includes(kidsAt), KIDS_OPEN, `28体の体の表の、配信の一覧と公開の印が合いません: ${kidsAt}`);
+const seat = wear.FILES.filter((f) => KIDS_OPEN || f !== kidsAt).map(f => manifest.indexOf(f)); assert(seat.every((n, i) => n > (i ? seat[i - 1] : manifest.indexOf('39-beat-quest-wield-grip.jsx'))), `配信対象に、武器の持ち方の後へ順に入っていません: ${seat}`);
 const bodyOn = read(wear.FILES[1]), bodyOff = bodyOn.replace('BEAT_QUEST_WEAR_ON = true', 'BEAT_QUEST_WEAR_ON = false');
 assert.notEqual(bodyOn, bodyOff, '公開の印は入(12/31)');
 
 // ── 印が切 ──
-const [gearFile, bodyFile, kitFile] = wear.FILES;
-const { on, one, layers, hook } = vm.runInNewContext(`const BEAT_QUEST_WEAR_IN = {};\n${read(gearFile)}\n${bodyOff}\n({ on: BEAT_QUEST_WEAR_ON, one: beatQuestWear, layers: beatQuestWearLayers, hook: BEAT_QUEST_WEAR_IN })`);
+const [gearFile, bodyFile, kidsFile, kitFile] = wear.FILES;
+const { on, one, layers, hook } = vm.runInNewContext(`const BEAT_QUEST_WEAR_IN = {};\n${read(gearFile)}\n${bodyOff}\n${read(kidsFile)}\n({ on: BEAT_QUEST_WEAR_ON, one: beatQuestWear, layers: beatQuestWearLayers, hook: BEAT_QUEST_WEAR_IN })`);
 assert.equal(on, false);
 assert.equal(Object.keys(hook).length, 0);
 assert.match(read(kitFile), /if \(BEAT_QUEST_WEAR_ON && typeof BEAT_QUEST_WEAR_IN === 'object'\) Object\.assign\(BEAT_QUEST_WEAR_IN, \{/, '差し込み口へは、印が入の時だけ入れる');
@@ -46,8 +48,20 @@ vm.runInContext(cut('const BEAT_GEAR_QUEST_SLOT_MOVE', '// レア度(§2'), ctx)
 vm.runInContext('var beatGearBaseOf = (it) => it && { id: it.base, slot: it.slot }, beatGearSlotOf = (it) => BEAT_GEAR_QUEST_SLOT_MOVE[it.base] || it.slot, beatQuestGearArtRankOf = (it) => it.rank;', ctx);
 const { transformSync } = require('@babel/core');
 const kit = transformSync(read(kitFile), { presets: [[require.resolve('@babel/preset-react'), { runtime: 'classic' }]], configFile: false, babelrc: false }).code;
-const Z = vm.runInContext(`const BEAT_QUEST_WEAR_IN = {};\n${read(gearFile)}\n${bodyOn}\n${kit}\n({ gear: BEAT_QUEST_WEAR_GEAR, forms: BEAT_QUEST_ARMOR_FORM_OF, art: beatQuestArmorArtOf, items: beatQuestWearItems, begin: beatQuestWearBegin, of: beatQuestWearOf, see: beatQuestWearSee, all: beatQuestWearSeeAll, one: beatQuestWearSeeOne, reset: () => { BEAT_QUEST_WEAR_SEE.v = null; }, hook: BEAT_QUEST_WEAR_IN, parts: BEAT_QUEST_WEAR_PARTS, pins: beatQuestWearPins })`, ctx);
+const Z = vm.runInContext(`const BEAT_QUEST_WEAR_IN = {};\n${read(gearFile)}\n${bodyOn}\n${read(kidsFile)}\n${kit}\n({ kids: BEAT_QUEST_WEAR_KIDS, gear: BEAT_QUEST_WEAR_GEAR, forms: BEAT_QUEST_ARMOR_FORM_OF, art: beatQuestArmorArtOf, items: beatQuestWearItems, begin: beatQuestWearBegin, of: beatQuestWearOf, see: beatQuestWearSee, all: beatQuestWearSeeAll, one: beatQuestWearSeeOne, reset: () => { BEAT_QUEST_WEAR_SEE.v = null; }, hook: BEAT_QUEST_WEAR_IN, parts: BEAT_QUEST_WEAR_PARTS, pins: beatQuestWearPins })`, ctx);
 const same = (a, b, m) => assert.deepEqual(JSON.parse(JSON.stringify(a)), b, m);
+
+// 仲間にできる子の全部に、体の表がある(抜けると、その子だけ装備が見た目に出ない)。点は数で、左右・上下が逆になっていない
+const kids = [...fs.readFileSync(path.join(root, 'data/ally-monsters.js'), 'utf8').matchAll(/^  ([A-Z]\w+):\s*\{/gm)].map((v) => v[1]);
+const nums = (v, at) => { if (Array.isArray(v) || (v && typeof v === 'object')) for (const [k, q] of Object.entries(v)) nums(q, `${at}.${k}`); else if (typeof v === 'number') assert(Number.isFinite(v), `数でない: ${at}`); };
+for (const sp of kids) {
+  const K = Z.kids[sp]; assert(K, `体の表が無い: ${sp}`); nums(K, sp);
+  for (const k of ['face', 'torso', 'chin', 'cape', 'neck', 'chain', 'arm', 'pin', 'cord', 'over']) assert(K[k], `${sp} の体の表に ${k} が無い`);
+  for (const k of ['flower', 'plume', 'hipR', 'hipL', 'hipM']) assert.equal(K.pin[k]?.length, 4, `${sp} の pin.${k}`);
+  assert(K.face.top < K.face.ey && K.face.ey < K.face.chin, `${sp} の顔の上下`); assert(K.torso.length >= 3 && K.torso.every((t, i) => t[1] < t[2] && (!i || t[0] > K.torso[i - 1][0])), `${sp} の胴の輪かく`);
+  assert(K.arm.mir || K.arm.L, `${sp} の左の腕`); assert(K.cape.l.shoulder[0] < K.cape.x && K.cape.r.shoulder[0] > K.cape.x, `${sp} のマントの左右`);
+}
+console.log('OK', `仲間にできる ${kids.length}体の全部に、体の表がある`);
 
 // 品 × 位の全部に、絵と付け方の表がある
 const arm = ['plain_sword', 'combo_gauntlet', 'drum_stick', 'gamble_ring', 'ribbon', 'wood_bangle'], chest = ['heavy_shield', 'stone_pendant', 'cursed_mask', 'wood_shield', 'reef_shield', 'leather_vest', 'sailor_vest', 'traveler_scarf'], inst = ['twin_bell', 'hold_staff', 'flick_wing', 'metronome'];
@@ -63,7 +77,7 @@ console.log('OK', `いま手に入る品 × 14の位 ${n}通りに、絵と付�
 // 持ち物 → 見た目
 const bag = { items: [{ uid: 'a', base: 'cursed_mask', from: 'quest', slot: 'chest', rank: 4 }, { uid: 'b', base: 'gamble_ring', from: 'quest', slot: 'arm', rank: 12 }, { uid: 'c', base: 'bell_charm', from: 'quest', slot: 'charm', rank: 2 }, { uid: 'd', base: 'metronome', from: 'quest', slot: 'inst', rank: 1 }, { uid: 'e', base: 'mochi_band', from: 'dungeon', slot: 'arm', rank: 1 }] };
 const equip = { gear: { items: [] }, common: { gear: bag, loadout: { quest: {} } }, storyEquip: { members: { Mocchi: { armor: 'a', acc: ['b', 'c', 'd'] }, Tiger: { armor: null, acc: ['e', 'gone', null] } } } };
-const m = { sp: 'Mocchi' }, t = { sp: 'Tiger' }, p = { sp: 'Pixie' }; Z.begin(m, equip, 'Mocchi'); Z.begin(t, equip, 'Tiger'); Z.begin(p, equip, 'Mocchi');
+const m = { sp: 'Mocchi' }, t = { sp: 'Tiger' }, p = { sp: 'Jack' }; Z.begin(m, equip, 'Mocchi'); Z.begin(t, equip, 'Tiger'); Z.begin(p, equip, 'Mocchi');
 same(m.worn, [['chest-mask', 'L'], ['arm-ring', 't12'], ['inst-bell', 'U'], ['inst-gear', 'N']]);
 assert(!('worn' in t), 'ダンジョンの装備・消えた品は、見た目に入らない'); assert(!('worn' in p), '付け方の無い子には入らない');
 same(Z.of(m).ranks, { 'chest-mask': 'L', 'arm-ring': 't12', 'inst-bell': 'U', 'inst-gear': 'N' }); assert.equal(Z.of(m), Z.of(m), '同じ装備は同じ物を返す(焼き直さない)');

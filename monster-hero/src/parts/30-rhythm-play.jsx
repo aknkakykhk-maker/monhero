@@ -3958,7 +3958,9 @@ if(RHYTHM_PERF.enabled)RHYTHM_PERF.tick(performance.now()-perfTickStart,perfTick
   // ビートクエストの番の演奏で、音の出口の時計が止まっていて始められなかった時は、1回だけ自動で用意し直す(用意の中で出口を作り直す)。
   // 2回目もだめなら false を返し、「この番をやり直す」の窓にまかせる(2026-12-27)
   const questAgainRef=useRef(0);
-  const questStartAgain=(startBestValue,generation)=>{if(questAgainRef.current===generation||!mountedRef.current||generation!==generationRef.current)return false;questAgainRef.current=generation+1;void beginRun(startBestValue);return true;};
+  //   held … 始まる直前に一時停止されていた。用意し直すと演奏が新しくなり、「止めている」印が消えて、窓が閉じて曲が鳴り出していた(2027-01-01)。次の演奏へ引き継ぐ
+  const questHeldRef=useRef(0);
+  const questStartAgain=(startBestValue,generation,held=false)=>{if(questAgainRef.current===generation||!mountedRef.current||generation!==generationRef.current)return false;questAgainRef.current=generation+1;questHeldRef.current=held?generation+1:0;void beginRun(startBestValue);return true;};
   // 始まりの途中で思わぬ失敗をしても、0:00 のまま止めずに「もう一度」の窓を出す(2026-12-27)
   const beginRun=startBestValue=>beginRunSteps(startBestValue).catch(e=>{
     console.error('[rhythm] 演奏を始められませんでした:',e);
@@ -4071,12 +4073,13 @@ else{
 if(!mountedRef.current||generation!==generationRef.current){audio.stop();return;}
 rhythmSongPrepSignal(false,song.songId);
 if(questAudioCurrent){
+  if(questHeldRef.current===generation){questHeldRef.current=0;pause();} // 用意し直す前に止められていた: 鳴らす前に、同じ一時停止の窓へ戻す
   const ready=audio.canStartQuest?await audio.canStartQuest():true;
   if(!questAudioCurrent()){audio.stop();return;}
   let started=false;
   try{started=ready&&(!audio.questValid||audio.questValid())&&audio.start()!==false;}catch{}
   startLockRef.current=false;
-  if(!started){disposeRun();if(!questStartAgain(startBestValue,generation))setView(v=>({...v,status:'error'}));return;}
+  if(!started){const held=!!(runRef.current&&runRef.current.audio===audio&&runRef.current.paused);disposeRun();if(!questStartAgain(startBestValue,generation,held))setView(v=>({...v,status:'error'}));return;}
   audio.questDidStart?.();
   // 上の確認を待つ間に一時停止されていたら、鳴り始めた所ですぐ止める(前は窓の裏で曲が進み、再開すると最初のノーツが過ぎていた・2026-12-29)
   if(runRef.current&&runRef.current.audio===audio&&runRef.current.paused)audio.pause();

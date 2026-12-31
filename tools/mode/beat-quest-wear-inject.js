@@ -5,15 +5,15 @@
 const fs = require('node:fs'), path = require('node:path');
 const { transformSync } = require('@babel/core');
 const DIR = path.resolve(__dirname, '../../monster-hero/src/parts');
-const FILES = ['39-beat-quest-wear-gear.jsx', '39-beat-quest-wear.jsx', '39-beat-quest-wear-kit.jsx'];
+const FILES = ['39-beat-quest-wear-gear.jsx', '39-beat-quest-wear.jsx', '39-beat-quest-wear-kids.jsx', '39-beat-quest-wear-kit.jsx'];
 const parse = (s) => (!s || s === 'none' ? [] : s.split('+').map((v) => v.split(':')));
-const source = () => FILES.map((f) => fs.readFileSync(path.join(DIR, f), 'utf8')).join('\n').replace('BEAT_QUEST_WEAR_ON = false', 'BEAT_QUEST_WEAR_ON = true');
+// まだ配信に入っていない部品だけ(入っている物は二重に入れない)
+const rest = () => { const on = JSON.parse(fs.readFileSync(path.join(DIR, 'parts.json'), 'utf8')).parts.map((p) => p.file || p); return FILES.filter((f) => !on.includes(f)); };
+const source = () => rest().map((f) => fs.readFileSync(path.join(DIR, f), 'utf8')).join('\n').replace('BEAT_QUEST_WEAR_ON = false', 'BEAT_QUEST_WEAR_ON = true');
 const code = () => transformSync(source(), { presets: [[require.resolve('@babel/preset-react'), { runtime: 'classic' }]], configFile: false, babelrc: false }).code;
-// もう配信に入っている時は、二重に入れない(組み立てた物をそのまま使う)
-const shipped = () => JSON.parse(fs.readFileSync(path.join(DIR, 'parts.json'), 'utf8')).parts.some((p) => (p.file || p) === FILES[0]);
-const load = async (page) => shipped() || page.addScriptTag({ content: code() });
+const load = async (page) => { if (rest().length) await page.addScriptTag({ content: code() }); };
 // 配る JS のうち、差し込み口のある1本の終わりへ部品を足して返す(公開した時と同じ動きを、撮る間だけ作る)
-const release = (js) => (!shipped() && js.includes('const BEAT_QUEST_WEAR_IN = {}') ? `${js}\n${code()}` : js);
+const release = (js) => (rest().length && js.includes(rest().includes(FILES[1]) ? 'const BEAT_QUEST_WEAR_IN = {}' : 'const BEAT_QUEST_WEAR_KIDS = {') ? `${js}\n${code()}` : js);
 // 本当に付けた形の保存。'Mocchi=cursed_mask:L+gamble_ring:R;Tiger=…'(先頭が防具・後ろ3つまでがアクセ) → { 保存キー: 値 }
 const bag = (text) => {
   const all = [], members = {};
