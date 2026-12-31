@@ -819,22 +819,22 @@ function MonsucCupWin({ suc, s, info, match, out, onNext }) {
   const isBand = (r) => r.big && /ランク|称号/.test(r.k);
   const band = rows.filter((r) => !POP_K.includes(r.k) && isBand(r));
   const small = rows.filter((r) => !POP_K.includes(r.k) && !isBand(r));
+  const kira = s.awake && typeof msxKiraOf === 'function' ? msxKiraOf(s.awake) : null; const art = <MscMyMon sp={s.species} colors={info.colors}/>;
+  const say = info.rival ? 'ライバルに勝った! 能力ポイントが 1.5倍だよ!' : mid ? `${info.meName}、勝ち抜けだよ! つぎは${nextName || '次の戦'}!` : `${info.meName}、やったね! 優勝だよ!`;
   return (
-    <div className="msc-wrap" data-msc-win>
-      <div className="msc-hero win hi" data-msc-win-hero style={{ backgroundImage: `url(${MSC_VENUE_IMG[info.venue] || MSC_VENUE_IMG.cup})` }}>
-        <div className="msc-rays"/>
-        <div className="big" data-msc-win-word>{winWord}</div>
-        <div className="who">{(() => { const im = <MscMyMon sp={s.species} colors={info.colors}/>; const k = s.awake && typeof msxKiraOf === 'function' ? msxKiraOf(s.awake) : null; return k && typeof cardKiraWrap === 'function' ? cardKiraWrap(k, im, { src: mscMonImg(s.species), calm: typeof msxAwCalm === 'function' && msxAwCalm() }) : im; })()}</div>
-        <div className="tro"><MsxCupArt b={{ kind: info.kind, sys: info.sys || (s.battle && s.battle.sys) }}/></div>
-        {/* 言葉のまとまりごとに折れない塊にして、塊の間でだけ折り返す(2026-11-15 r1115-051「ラ/ウンド」と折れた・語の間の空白) */}
-        <div className="sub" data-msc-win-sub><span className="nw">{info.title}{mid ? '' : MSC_STARS(info.star)}</span> {mid ? null : <span className="nw">1位</span>} <span className="nw">{o.name || mscMonName(o.species)}に勝ち{match && match.r ? `(${match.r.rounds}ラウンド)` : ''}</span></div>
-        {pops.length ? <div className="msc-pops" data-msc-win-pops>{pops.map((t, k) => <b key={k} style={{ animationDelay: `${0.18 + k * 0.1}s` }}>{t}</b>)}</div> : null}
-        {info.rival && <div className="rival"><span>ライバルの {o.name || mscMonName(o.species)} にも 勝った!</span><em>能力ポイント1.5倍</em></div>}
+    <div className="msc-wrap en" data-msc-win><style>{MSX_EN_CSS}</style>
+      <MsxEnScene bg={MSC_VENUE_IMG[info.venue] || MSC_VENUE_IMG.cup} tone="win" word={mid ? 'through' : 'champ'} wordAt={{ 'data-msc-win-word': winWord }} aid={s.aid} face="excited" how="hop" pose="joy" podium fx={MSX_EN_WIN_FX} data-msc-win-hero=""
+        mon={kira && typeof cardKiraWrap === 'function' ? cardKiraWrap(kira, art, { src: mscMonImg(s.species), calm: typeof msxAwCalm === 'function' && msxAwCalm() }) : art}
+        trophy={<MsxCupArt b={{ kind: info.kind, sys: info.sys || (s.battle && s.battle.sys) }}/>}
+        note={<span data-msc-win-sub><span className="nw">{info.title}{mid ? '' : MSC_STARS(info.star)}</span> <span className="nw">{info.rival ? 'ライバルの ' : ''}{o.name || mscMonName(o.species)}に勝ち{match && match.r ? `(${match.r.rounds}ラウンド)` : ''}</span></span>}>
+        {pops.length ? <div className="msc-pops" data-msc-win-pops>{pops.map((t, k) => <b key={k} style={{ animationDelay: `${0.9 + k * 0.16}s` }}>{t}</b>)}</div> : null}
+      </MsxEnScene>
+      <div className="en-low">
+        {band.map((r, k) => <div key={`b${k}`} className="en-band" data-msc-win-band><span className="i">{r.i}</span><span>{/ランク/.test(r.k) ? String(r.v).replace(/→/g, '▶') : r.v}</span>{/ランク/.test(r.k) ? <em>UP!</em> : null}</div>)}
+        {small.length ? <MsxEnPrizes rows={small} at={1.1}/> : null}
+        <p className="en-say">{coach ? `「${say}」` : say}</p>
+        <div className="en-foot"><button type="button" className="en-go" data-msc-next onClick={onNext}><span>次へ</span></button></div>
       </div>
-      {band.map((r, k) => <div key={`b${k}`} className="msc-rw big band" data-msc-win-band style={{ animationDelay: `${0.25 + pops.length * 0.1 + k * 0.08}s` }}><span className="i">{r.i}</span><span className="k">{r.k}{/ランク/.test(r.k) ? <em>UP!</em> : null}</span><span className="v">{r.v}</span></div>)}
-      {small.length ? <div className="msc-rws" data-msc-win-small>{small.map((r, k) => <div key={k} className="msc-rw sm" style={{ animationDelay: `${0.35 + pops.length * 0.1 + k * 0.04}s` }}><span className="i">{r.i}</span><span className="k">{r.k}</span><span className="v">{r.v}</span></div>)}</div> : null}
-      <div className="msc-talk"><img src={mscFace(s.aid, 'happy')} alt=""/><p>{coach ? <b style={{ display: 'block', fontSize: 11, color: '#b45309' }}>{coach.name}</b> : null}{info.rival ? '「ライバルに勝った! 能力ポイントが 1.5倍だよ!」' : mid ? `「${info.meName}、勝ち抜けだよ! つぎは${nextName || '次の戦'}!」` : `「${info.meName}、やったね! 優勝だよ!」`}</p></div>
-      <div className="msc-foot"><button className="msc-btn" data-msc-next onClick={onNext}>次へ ▶</button></div>
     </div>
   );
 }
@@ -857,23 +857,24 @@ function MonsucCupLose({ owned = {}, using, suc, s, info, match, note, onRematch
   const nt = note || monsucLoseNote(match && match.r ? match.r.log : null, info.meName); // note: 負けたときに控えた中身(開き直しても同じ文を出す)
   const why = nt.foe ? `${nt.foe}が 効いてたね…` : nt.why != null ? 'あと少しだったね…' : '';
   const lossWhy = nt.why || null; // なぜ負けたか(1行・Fable の点検①-7)
+  const kira = s.awake && typeof msxKiraOf === 'function' ? msxKiraOf(s.awake) : null; const art = <MscMyMon sp={s.species} colors={info.colors}/>;
+  const glass = (k, img, name, ok) => <button type="button" data-msc-rematch={k} disabled={using || !can(k)} onClick={() => onRematch(k)}><img src={img} alt=""/><span>{name}</span><small>{can(k) ? ok : mscRematchNg(left, has(k))}</small><b className="n" aria-label={`持っている数 ${has(k)}`}><small>×</small>{has(k)}</b></button>;
   return (
-    <div className="msc-wrap" data-msc-lose>
-      <div className="msc-hero lose" style={{ backgroundImage: `url(${MSC_VENUE_IMG[info.venue] || MSC_VENUE_IMG.cup})` }}>
-        <div className="big">負けた…</div>
-        <div className="sub">{info.title} {MSC_STARS(info.star)}・{o.name || mscMonName(o.species)} に 負け{summit ? '' : '・2位'}</div>
-        <div className="who">{(() => { const im = <MscMyMon sp={s.species} colors={info.colors}/>; const k = s.awake && typeof msxKiraOf === 'function' ? msxKiraOf(s.awake) : null; return k && typeof cardKiraWrap === 'function' ? cardKiraWrap(k, im, { src: mscMonImg(s.species), calm: typeof msxAwCalm === 'function' && msxAwCalm() }) : im; })()}</div>
+    <div className="msc-wrap en" data-msc-lose><style>{MSX_EN_CSS}</style>
+      <MsxEnScene bg={MSC_VENUE_IMG[info.venue] || MSC_VENUE_IMG.cup} tone="lose" word="lose" aid={s.aid} face="troubled" how="run" pose="tired"
+        mon={kira && typeof cardKiraWrap === 'function' ? cardKiraWrap(kira, art, { src: mscMonImg(s.species), calm: typeof msxAwCalm === 'function' && msxAwCalm() }) : art}
+        note={<><span className="nw">{info.title} {MSC_STARS(info.star)}</span> <span className="nw">{o.name || mscMonName(o.species)}に負け{summit ? '' : '・2位'}</span></>}/>
+      <div className="en-low">
+        {lossWhy ? <div className="en-why" data-msc-loss-why><b>負けたわけ</b><span style={typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined}>{typeof jaWrap === 'function' ? jaWrap(lossWhy) : lossWhy}</span></div> : null}
+        <p className="en-say">「おしかった! {why} {left && (has('sand') || has('rainbow')) ? 'もう1回 いく?' : '次もがんばろうね'}」</p>
+        <div className="en-glass">
+          <h3>時をもどして、やり直す?<small>残り {left}/{mscNum(suc.REMATCH && suc.REMATCH.max, 3)}</small></h3>
+          {!has('sand') && !has('rainbow') ? <p>砂時計は、ビートP交換所かリーグ優勝で手に入ります</p> : null}
+          {glass('sand', 'images/success/items/hourglass.png', '時渡りの砂時計', '同じ相手と もう1度')}
+          {glass('rainbow', 'images/success/items/hourglass-rainbow.png', '虹の時渡りの砂時計', info.rival ? '同じライバルと もう1度' : 'ちがう相手と 戦える')}
+          <button type="button" className="quit" data-msc-giveup disabled={using} onClick={onGiveUp}>{summit ? '使わない（ファイナルはここまで）' : info.star >= 2 ? '使わない（準優勝のごほうびをもらう）' : '使わない'}</button>
+        </div>
       </div>
-      {lossWhy ? <div className="msc-why" data-msc-loss-why><b>負けたわけ</b><span style={typeof JA_LABEL_STYLE !== 'undefined' ? JA_LABEL_STYLE : undefined}>{typeof jaWrap === 'function' ? jaWrap(lossWhy) : lossWhy}</span></div> : null}
-      <div className="msc-again">
-        <h3>時をもどして、やり直す?</h3>
-        <p>やり直せるのは 1回の育成で{mscNum(suc.REMATCH && suc.REMATCH.max, 3)}回まで・<em>残り {left}/{mscNum(suc.REMATCH && suc.REMATCH.max, 3)}</em></p>
-        {!has('sand') && !has('rainbow') ? <p>ビートP交換所かリーグ優勝で手に入ります</p> : null}
-        <button className="msc-pick sand" data-msc-rematch="sand" disabled={using || !can('sand')} onClick={() => onRematch('sand')}><img src="images/success/items/hourglass.png" alt=""/><span>時渡りの砂時計を使う<small>{can('sand') ? '同じ相手と もう1度' : mscRematchNg(left, has('sand'))}</small></span><b className="n" aria-label={`持っている数 ${has('sand')}`}><small>×</small>{has('sand')}</b></button>
-        <button className="msc-pick rain" data-msc-rematch="rainbow" disabled={using || !can('rainbow')} onClick={() => onRematch('rainbow')}><img src="images/success/items/hourglass-rainbow.png" alt=""/><span>虹の時渡りの砂時計を使う<small>{!can('rainbow') ? mscRematchNg(left, has('rainbow')) : info.rival ? '同じライバルと もう1度' : 'ちがう相手と 戦える'}</small></span><b className="n" aria-label={`持っている数 ${has('rainbow')}`}><small>×</small>{has('rainbow')}</b></button>
-        <button className="msc-pick quit" data-msc-giveup disabled={using} onClick={onGiveUp}>{summit ? '使わない（ファイナルはここまで）' : info.star >= 2 ? '使わない（準優勝のごほうびをもらう）' : '使わない'}</button>
-      </div>
-      <div className="msc-talk"><img src={mscFace(s.aid, 'sad')} alt=""/><p>{coach ? <b style={{ display: 'block', fontSize: 11, color: '#b45309' }}>{coach.name}</b> : null}「おしかった! {why} {left && (has('sand') || has('rainbow')) ? 'もう1回 いく?' : '次もがんばろうね'}」</p></div>
     </div>
   );
 }
