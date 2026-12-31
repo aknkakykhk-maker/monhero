@@ -10,6 +10,7 @@ const lines = fs.readFileSync(path.join(__dirname, '../../monster-hero/data/assi
 const screen = part('80-screen-rhythm-quest');
 const gear = part('39-beat-quest-gear-ui');
 const parts = [
+  part('39-beat-quest-gear-art-more'),
   lines.slice(lines.indexOf('const BEAT_QUEST_ARM_GIFT_LINES'), lines.indexOf('// <beat-quest-story-ch1>')),
   screen.match(/^let beatQuestArmReachNow = .+;$/m)[0],
   screen.slice(screen.indexOf('const BEAT_QUEST_CH1_COACH ='), screen.indexOf('const BeatQuestRunResult =')),

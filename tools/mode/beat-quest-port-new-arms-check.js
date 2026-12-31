@@ -26,7 +26,7 @@ for (const sp of baseTeam) {
         if (tech.rank === 4) counts.rank4++;
         assert(tech.armRole[effect] > 0 && !tech.legend);
         assert.equal(Q.beatQuestTechRole(tech), tech.armRole);
-        const attack = !['teamGuts', 'atkUp', 'defUp', 'wall', 'cover', 'longBuff', 'regen', 'revive', 'heal'].includes(effect);
+        const attack = !['teamGuts', 'atkUp', 'defUp', 'wall', 'cover', 'longBuff', 'regen', 'revive', 'heal', 'lastStand'].includes(effect);
         assert.equal(Q.beatQuestPortAttack(tech), attack, sp + ' ' + tech.name);
         counts[attack ? 'attack' : 'support']++;
         for (const no of [17, 20]) {
