@@ -41,6 +41,14 @@ const BEAT_QUEST_ARM_MOVES = Object.freeze({
   Ghost: "すてきステッキ|カード|ピコピコハンマー|びっくり|すてきステッキ>ドクロビーム|カード>連続カード|体当たり>大パンチ|ソウルビーム>RSF|ハトのおとしもの|ピコピコハンマー>大きなおとしもの|ハトのおとしもの|びっくり|すてきステッキ|コンビネーション|ピコピコハンマー>大パンチ|カード>スリーセブン|カード>運命のコイン|大パンチ>大きなおとしもの|びっくり>Woフォーチュン|すてきステッキ>びっくりドクロ",
   Spooky: "すてきステッキ|カード・クラブ|ピコピコハンマー|びっくり|すてきステッキ>ドクロビーム|カード・クラブ>連続カード|体当たり>大パンチ|ソウルビーム>RSF|ハトのおとしもの|ピコピコハンマー>大きなおとしもの|ハトのおとしもの|びっくり|すてきステッキ|グリンネーション|ピコピコハンマー>大パンチ|カード・クラブ>スリーセブン|カード・クラブ>運命のコイン|大パンチ>大きなおとしもの|びっくり>Woフォーチュン|すてきステッキ>びっくりドクロ",
 });
+// 新4種。3体の技名は BEAT_QUEST_ARM_TRIAL と共通で、動きは beatQuestArmMotion が引く。
+// ほかの子は元の技で武器に使っていない名前を優先。使い切った子は、持てる武器の間で重ならない物を選ぶ。
+const BEAT_QUEST_ARM_NEW_MOVES = Object.freeze({
+  cannon: { Golem: '地震', Mitarashi: '宵闇ざくら', Monol: 'トリオビーム∞', MelWhip: '苺大噴', Kuromy: 'ドクロ音符ショット', Ghost: '連続カード', Spooky: 'グランドイリュージョン' },
+  knuckle: { Ham: '超バックナックル', Golem: 'アッパー', Mitarashi: '超ガッチョ', Zan: 'スタナーブリッツ', Dreamy: 'シールドバッシュ' },
+  mirror: { Pixie: 'アストラルレイ', Pandora: 'ダイスキライライ', Iblis: '導け神光の道標', Snegurochka: 'アクアブラスト', Undine: 'アクアウォール', Yaobikuni: 'クリスタルレイン', Illumine: 'ルミナスオーロラ', Kyubi: '神域移動', Orihime: '炸裂気泡陣', Ghost: 'グランドイリュージョン' },
+  flag: { KenshiMocchi: 'ナイトメア・レイド', Mia: 'ヒールレイド', Oboro: '花吹雪', Plant: 'ミツ', Eiki: '千花連刃', Ark: '導け神光の道標', Floriel: '咲け不屈の花よ', Yggdrasil: 'ヘビーレイン', Melody: 'ピンクバースト' },
+});
 // 体験版の3体は、装備ランク Ⅰ・Ⅲ・Ⅶ・Ⅺ で次の技になる(社長 r1215-012・r1226-304)。3つの物は、Ⅶから上がずっと3つ目。技のランク(譜面の難しさ)は武器の種類ごとに同じで、ここでは変わらない(r1226-299)
 //   ここに無い武器(その子が持てるのは、お話でもらったⅠの1本だけ)は、上の表の名前
 const BEAT_QUEST_ARM_STEP_AT = Object.freeze([1, 3, 7, 11]);
@@ -64,6 +72,11 @@ const BEAT_QUEST_ARM_LINE_NAMES = Object.freeze({
 const beatQuestArmMoveFrom = (sp, name) => { const L = Object.hasOwn(BEAT_QUEST_ARM_MOVE_FROM, String(sp)) ? BEAT_QUEST_ARM_MOVE_FROM[sp] : null; return L && Object.hasOwn(L, name) ? L[name] : name; };
 // その子がその武器を持った時の技の名前。表に無い子・武器は、武器の種類の名前
 const beatQuestArmMoveName = (sp, form, tier, line = 1) => {
+  if (typeof BEAT_QUEST_NEW4_ON !== 'undefined' && BEAT_QUEST_NEW4_ON && Object.hasOwn(BEAT_QUEST_ARM_NEW_MOVES, form)) {
+    const group = BEAT_QUEST_ARM_NEW_MOVES[form];
+    if (Object.hasOwn(group, sp)) return group[sp];
+    if (beatQuestArmTrial(sp)) return beatQuestArmRankTech({ form, tier, rarity: 'N' }, sp).name;
+  }
   const S = Object.hasOwn(BEAT_QUEST_ARM_STEPS, String(sp)) ? BEAT_QUEST_ARM_STEPS[sp] : null, N = line > 1 && S && BEAT_QUEST_ARM_LINE_NAMES[sp][form] ? BEAT_QUEST_ARM_LINE_NAMES[sp][form].split('/')[line - 2] : '', up = Number(tier) || 1;
   if (N || (S && Object.hasOwn(S, form))) { const L = (N || S[form]).split('|'); return L[Math.min(L.length, Math.max(1, BEAT_QUEST_ARM_STEP_AT.filter((x) => up >= x).length)) - 1]; }
   const L = Object.hasOwn(BEAT_QUEST_ARM_MOVES, String(sp)) ? BEAT_QUEST_ARM_MOVES[sp].split('|') : null, c = L && L[BEAT_QUEST_ARM_MOVE_FORMS.indexOf(form)]; if (!c) return BEAT_QUEST_ARM_TECH_NAMES[form] || '';

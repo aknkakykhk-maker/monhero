@@ -2,8 +2,11 @@
 // 装備の画面は 39-beat-quest-gear-board.jsx、詳細の窓は 39-beat-quest-item-ui.jsx。計算は 39-beat-quest-arm.jsx、保存は beatQuestArmSet(80-screen-rhythm-quest.jsx)
 // 札に出す役割のひとこと(全角7字まで。くわしい文は役割の表の say)
 // 見比べの一覧で名前の下に出す、効果の短い字(社長 r1223-925: 話し言葉でなく「条件：数字」)。数字は武器の表(BEAT_QUEST_ARM_ROLES)から出す。横844の3列で1行に入る長さ(11px で93px)まで。防↓などは戦いの画面の印と同じ字
-const beatQuestArmShort = (form, sp = '', line = 1) => {
+const beatQuestArmShort = (form, sp = '', line = 1, w = null) => {
   const R = beatQuestArmRoleOf(form, sp, line); if (!R) return '';
+  // 鏡は実物のレア度とランクで反射率が変わる。詳細と同じ技の数字を出す。
+  if (R.reflect && w) return beatQuestArmTech(w, sp).say;
+  if (R.reload || R.comboUp || R.reflect || R.lastStand) return R.say;
   const p = (v) => `${Math.round(v * 100)}%`;
   if (beatQuestArmLineOf({ form, line }, sp) > 1) { // 2つめ・3つめの系統は、持っている効果の1つめ
     const [id, say] = [['stagger', '敵の次技：−'], ['crit', 'クリ率：+'], ['cover', 'かばう：'], ['pierce', '防御無視：'], ['atkDown', '敵の攻↓：'], ['defDown', '敵の防↓：'], ['perWeak', '弱体1つ：+'], ['calm', 'ヘイト：−'], ['regen', '継続回復：'], ['wall', '次の被弾：−'], ['heal', '回復：'], ['atkUp', '全員の攻↑：'], ['defUp', '全員の防↑：'], ['drain', '吸収：']].find(([k]) => R[k]);
@@ -37,7 +40,7 @@ const bqaFaceStyle = (n) => ({ width: n, height: n, maxWidth: n, maxHeight: n, m
 const BeatQuestArmTechRows = ({ st, w }) => {
   const list = beatQuestArmUsersOf(st, w);
   return <div className="bqa-tr" data-beat-quest-arm-tech-rows={list.length} style={{ display: 'grid', gap: 4, fontSize: 12, lineHeight: 1.4, textAlign: 'left' }}>
-    {list.length ? list.map((m) => <span key={beatQuestMemberKey(m)} style={{ display: 'flex', alignItems: 'center', gap: 6 }}><BeatQuestFace m={m} size={24} style={bqaFaceStyle(24)} /><span style={JA_WRAP_STYLE}><b style={BQA_NB}>{beatQuestArmName(w, m.sp)}</b> <span style={BQA_NB}>{beatQuestArmTrial(m.sp) ? beatQuestArmTech(w, m.sp).say : beatQuestArmShort(w.form, m.sp, w.line)}</span></span></span>) : <span>今の隊では持てません（{beatQuestArmLineSay(w)}）</span>}
+    {list.length ? list.map((m) => <span key={beatQuestMemberKey(m)} style={{ display: 'flex', alignItems: 'center', gap: 6 }}><BeatQuestFace m={m} size={24} style={bqaFaceStyle(24)} /><span style={JA_WRAP_STYLE}><b style={BQA_NB}>{beatQuestArmName(w, m.sp)}</b> <span style={BQA_NB}>{beatQuestArmTrial(m.sp) ? beatQuestArmTech(w, m.sp).say : beatQuestArmShort(w.form, m.sp, w.line, w)}</span></span></span>) : <span>今の隊では持てません（{beatQuestArmLineSay(w)}）</span>}
   </div>;
 };
 

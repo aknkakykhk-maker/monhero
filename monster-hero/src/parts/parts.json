@@ -481,6 +481,18 @@
       "role": "体験版の3体の武器の持ち方(r1223-638)。モッチーは手で握る・ライガーは口でくわえる・スエゾーは舌で巻く。子ごとの点 BEAT_QUEST_GRIP_KIDS・子×武器の直し BEAT_QUEST_GRIP_FORMS・足す部品を1度だけ焼く beatQuestGripParts・動き BEAT_QUEST_GRIP_MOVES・39-beat-quest-wield.jsx から呼ぶ口 BEAT_QUEST_GRIP。印は BEAT_QUEST_WIELD_RELEASE と同じで、切の間は何も描かない"
     },
     {
+      "file": "39-beat-quest-wear-gear.jsx",
+      "role": "装備の見た目: 防具・アクセの絵(256角)の、体に合わせる点の表 BEAT_QUEST_WEAR_GEAR(種類×ランク)"
+    },
+    {
+      "file": "39-beat-quest-wear.jsx",
+      "role": "装備の見た目: 付けている防具・アクセを、モンスターの絵の上に重ねて焼く。印は BEAT_QUEST_WEAR_ON。見た目だけ(強さ・保存には触らない)"
+    },
+    {
+      "file": "39-beat-quest-wear-kit.jsx",
+      "role": "装備の見た目: 本当の装備から着る物を決める・部位ごとの表示のオンオフ(mh_beat_quest_wear_see_v1)・「装備の表示」の窓"
+    },
+    {
       "file": "39-beat-quest-wield-hold.jsx",
       "role": "技の動きの中でも、装備した武器を持つ(r1223-676・698)。ビートクエストだけの振り付け(data/bout-moves/beat-quest-*.js)が、動かした体の手・口・前足へ同じ武器を付ける口 BEAT_QUEST_HOLD と、体の技の「足もとへ置く・拾う」。印は BEAT_QUEST_WIELD_RELEASE と同じで、切の間は何も描かない"
     },
@@ -525,6 +537,10 @@
       "role": "ビートクエストの敵の番で、よく防げた時(金色のシールド)に出す「GREAT GUARD!」の字(r1226-366): 出すかを決める beatQuestGreatGuardOn・置き場所を決める beatQuestGreatGuardPut。見た目だけ(防いだ割合・ダメージの計算には触れない)"
     },
     {
+      "file": "39-beat-quest-flag-fx.jsx",
+      "role": "旗の武器の技の場面(大きな旗が突き立ち、味方全員に金の光の柱)。見た目だけ"
+    },
+    {
       "file": "39-beat-quest-battle.jsx",
       "role": "ビートクエストのターン制の戦いの部品 BeatQuestBattle(クエストの画面 BeatQuestScreen の中で使う・敵・番の順・パーティ・技を選ぶ・敵の予告・結果・攻撃の動き)。戦いの状態は BEAT_QUEST_STORE.battle(保存しない)"
     },
@@ -555,6 +571,10 @@
     {
       "file": "39-beat-quest-status.jsx",
       "role": "ビートクエストのステータス画面(r1226-336): 能力・共有経験値・技の付け替え・EXと合体技・アビリティ・名前・染める BeatQuestStatusScreen。入口はホームのモンスターと「ステータス」の札"
+    },
+    {
+      "file": "39-beat-quest-gear-art-more.jsx",
+      "role": "ビートクエストの追加4種の武器の絵の場所をまとめた表 BQG_GEAR_ART_MORE"
     },
     {
       "file": "39-beat-quest-gear-ui.jsx",
