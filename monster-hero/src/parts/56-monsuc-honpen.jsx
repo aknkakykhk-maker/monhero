@@ -39,7 +39,7 @@ const MsxHoPic = ({ at, turn, w, h, z, g, pan, cls }) => { const { room, ...st }
 // lines … [{ id, who, e, t }]。part … 'q'(選ぶ前)か 'a'・'b'(選んだ後)。onEnd … 選ぶ前は最後の行が出た時、選んだ後は最後の行を送った時に1回
 function MsxHonpen({ run, scene, part, ep, lines, nameOf, onEnd }) {
   const s = run.s, T = MSX_HO[scene], calm = typeof msxFxCalm === 'function' && msxFxCalm(), n = lines.length, q = part === 'q';
-  const [i, setI] = useState(q && !calm ? -1 : 0); // -1 題字 / 0〜 行 / n 読み終えた
+  const [i, setI] = useState(q && !calm ? -1 : 0), [hold, setHold] = useState(false); // -1 題字 / 0〜 行 / n 読み終えた。hold … 初めての人への案内の窓(56-monsuc-beta.jsx)が重なっている間は、題字を始めない
   const root = useRef(null), say = useRef(null), [box, setBox] = useState(null), [top, setTop] = useState(0), t0 = useRef(0);
   React.useLayoutEffect(() => { const e = root.current; if (!e) return undefined; const fit = () => { const w = e.clientWidth, h = e.clientHeight; if (w && h) setBox((b) => (b && b.w === w && b.h === h ? b : { w, h })); }; fit(); if (typeof ResizeObserver !== 'function') return undefined; const ob = new ResizeObserver(fit); ob.observe(e); return () => ob.disconnect(); }, []);
   const l = i >= 0 && i < n ? lines[i] : null, end = i >= n;
@@ -49,10 +49,10 @@ function MsxHonpen({ run, scene, part, ep, lines, nameOf, onEnd }) {
   // 場所が替わる時は、前の場所の絵を下に敷いたままにする(切り替わる一瞬に無地が見えない)。コマ割りの後は、最後のコマの場所
   const back = i > 0 ? shotAt(i - 1) : i === 0 ? (q ? T.t : T[T.last]) : null, was = back && back.koma ? { at: back.koma[back.koma.length - 1][0] } : back, under = was && (koma || picKey(was) !== picKey(shot)) ? was : null;
   React.useLayoutEffect(() => { const e = say.current; setTop(e ? e.offsetTop + e.offsetHeight + (l && l.who !== 'narr' ? 14 : 6) : 52); }, [i, box, l && l.t]);
-  useEffect(() => { t0.current = performance.now(); if (q ? i >= n - 1 : i >= n) onEnd(); if (i >= 0) return undefined; const t = setTimeout(() => setI(0), 1900); return () => clearTimeout(t); }, [i]);
+  useEffect(() => { t0.current = performance.now(); if (q ? i >= n - 1 : i >= n) onEnd(); if (i >= 0) return undefined; let ms = 0; const t = setInterval(() => { const up = !!document.querySelector('[data-msx-beta]'); setHold(up); ms = up ? 0 : ms + 100; if (ms >= 1900) setI(0); }, 100); return () => clearInterval(t); }, [i]);
   // これから使う絵を先に読む(カットが替わった瞬間に絵が抜けない)
   useEffect(() => { if (typeof Image !== 'function') return; const at = new Set(); Object.entries(T).forEach(([k, x]) => { if (x && x.at && (q ? /^(narr|mua|atsu|kiki|kyuko|erubin|sorashido|momosuke|dra|t$)/.test(k) : k.startsWith(`${part}.`))) { at.add(x.at); (x.koma || []).forEach((c) => at.add(c[0])); } }); at.forEach((a) => { const im = new Image(); im.src = msxHoSrc(a, s.turn); }); lines.forEach((x) => { if (x.who !== 'narr' && x.e) { const u = msxEnBody(x.who, x.e); if (u) { const im = new Image(); im.src = u; } } }); }, [part]);
-  if (typeof msxUseTimedSe === 'function') msxUseTimedSe(calm ? [] : i < 0 ? [['kiNext', 150]] : end ? [] : shot.se || [], [i]);
+  if (typeof msxUseTimedSe === 'function') msxUseTimedSe(calm ? [] : i < 0 ? (hold ? [] : [['kiNext', 150]]) : end ? [] : shot.se || [], [i, hold]);
   const next = () => { if (end || (q && i >= n - 1) || performance.now() - t0.current < 120) return; setI(i + 1); };
   const skip = (e) => { e.stopPropagation(); setI(q ? n - 1 : n); };
   const w = box ? box.w : 0, h = box ? box.h : 0, ca = Math.max(90, h - top - 10); // 人物の場所の高さ(吹き出しの下から枠の下まで)
@@ -73,7 +73,7 @@ function MsxHonpen({ run, scene, part, ep, lines, nameOf, onEnd }) {
         {!koma && shot.aid ? <React.Fragment key={`a-${shot.at}-${shot.pan || ''}`}>{aid(face, shot.aid[2], lay(shot.aid[0], shot.aid[1], shot.aid[1] > 1 ? w * 2.1 : w * 1.5), shot.pan === 'run' ? 'go' : 'in')}</React.Fragment> : null}
         {!koma && shot.pan && !calm ? <div className={`ho-dust ${shot.pan}`} style={{ left: (shot.mon ? shot.mon[0] : 0.4) * w }}><u/><u/><u/><u/></div> : null}
       </> : null}
-      {i < 0 ? <div className="ho-t" data-msx-ho-title><small>{msxAidName(s.aid)}のお話</small>{MSX_HO_WORD[ep] ? <img src={MSX_HO_WORD[ep][0]} style={{ aspectRatio: String(MSX_HO_WORD[ep][1]) }} alt={`第${ep}話`} draggable={false}/> : null}</div> : null}
+      {i < 0 && !hold ? <div className="ho-t" data-msx-ho-title><small>{msxAidName(s.aid)}のお話</small>{MSX_HO_WORD[ep] ? <img src={MSX_HO_WORD[ep][0]} style={{ aspectRatio: String(MSX_HO_WORD[ep][1]) }} alt={`第${ep}話`} draggable={false}/> : null}</div> : null}
       {l ? <div ref={say} key={`${part}${i}`} className={`ho-say ${l.who === 'narr' ? 'narr' : ''}`} data-msx-ho-say={l.who}>
         {l.who === 'narr' ? null : <span className="who">{nameOf(l)}</span>}<p>{jaWrap(l.who === 'narr' ? l.t : `「${l.t.replace(/ w$/, '\u00a0w')}」`)}</p>
         {q && i >= n - 1 ? null : <button type="button" className="nx" aria-label="次へ" onClick={(e) => { e.stopPropagation(); next(); }} data-msx-ho-next><i/></button>}

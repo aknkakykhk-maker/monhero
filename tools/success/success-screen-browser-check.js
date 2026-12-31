@@ -134,6 +134,10 @@ const advance = (page, react) => page.evaluate((react) => {
   const ch = root.querySelector(`[data-msx-react-how="${react === 'scold' ? 'scold' : 'praise'}"]`) || by(react === 'scold' ? /^📣 叱る/ : /^👏 褒める/, '.v-ch'); if (ch && !ch.disabled) return press(ch, react);
   // その後の結果の札(選んだあとの「つぎへ」)は下の「つぎへ」で進む
   // 出来事(ランダムイベント・助手の連続イベント・2026-11-12 回2): 1つ目の選択肢を選ぶ
+  // 助手のお話は1行ずつ送る(56-monsuc-honpen.jsx・2027-01-01)。題字の間は、出るまで待たずに場面を押して送る
+  //   初めての人への案内の窓が重なっている間は題字が始まらないので、人と同じに、窓を押して閉じてから読む
+  const ho = root.querySelector('[data-msx-ho]'); if (ho && ho.dataset.msxHoI === '-1' && !root.querySelector('[data-msx-ho-title]')) { const g = root.querySelector('[data-msx-beta]'); return g ? press(g, 'line') : 'wait'; }
+  const line = root.querySelector('[data-msx-ho-next]') || (root.querySelector('[data-msx-ho-title]') && root.querySelector('[data-msx-ho]')); if (line) return press(line, 'line');
   const opt = root.querySelector('.v-opts .v-opt:not([disabled])'); if (opt) return press(opt, 'event');
   // 期末の大会の当日: 当日のメインの「大会(本番)」→ 受付の「出場」→ 参加の確認「はい」→ 紋章の入りの SKIP
   if (root.querySelector('[data-msx-r3-loading]')) return 'wait'; // 試合を読み込み中
@@ -268,6 +272,7 @@ const sameState = (a, b) => {
             if (!did) { const tx = await page.evaluate(() => (document.querySelector(".msx") || {}).innerText || ""); check(`${tag}: ${label} T${cur.turn} で押せるボタンが見つからない`, false, `view=${cur.view} ${pressed.slice(-4).join(",")} ${tx.replace(/\s+/g, " ").slice(0, 200)}`); break; }
             pressed.push(did);
             if (did === 'wait') { await page.waitForTimeout(400); continue; }
+            if (did === 'line') { await page.waitForTimeout(140); continue; } // お話の二度押し防止(0.12秒)より間を空ける
             if (['train', 'praise', 'scold', 'go', 'next', 'win', 'rest', 'retry', 'cond'].includes(did)) await see(`T${cur.turn}-${did}`);
           }
           return pressed;
