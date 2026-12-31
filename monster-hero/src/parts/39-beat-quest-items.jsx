@@ -42,7 +42,7 @@ const BEAT_QUEST_ITEMS = Object.freeze([
   ['kaze_taiko', '風ダイコ', 'charm', '大技の与ダメージ+6%', { big: .06 }],
   ['artemis', 'アルテミス像', 'charm', '戦闘後 全員ライフ+5%', { after: .05 }],
   ...[['kedama', '七色毛玉'], ['kagayaki', 'かがやき石'], ['papas', 'パパス杉の丸太'], ['gold', '金のかたまり'],
-    ['silver', '銀のかたまり'], ['diamond', '金剛石'], ['emerald', 'エメラルド']].map(([id, name]) => [id, name, 'material', beatQuestHardSay(id), {}]),
+    ['silver', '銀のかたまり'], ['diamond', beatQuestHmOn() ? '金剛石' : 'ダイヤモンド' /* 印が切の間は前の名前のまま */], ['emerald', 'エメラルド']].map(([id, name]) => [id, name, 'material', beatQuestHardSay(id), {}]),
 ].map(([id, name, kind, desc, effect, one = false]) => Object.freeze({ id, name, kind, desc, effect: Object.freeze(effect), one, source: '冒険の戦利品' })));
 const BEAT_QUEST_ITEM_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_ITEMS.map((x) => [x.id, x])));
 const beatQuestNormalizeItems = (raw) => !raw || typeof raw !== 'object' || Array.isArray(raw) ? {} :
