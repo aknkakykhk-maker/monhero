@@ -1,0 +1,25 @@
+// ビートクエストの追加装備の絵。画像検査用に場所だけを控え、画面の選択には使わない。
+const BQG_GEAR_ART_MORE = Object.freeze({
+  weapon: Object.freeze({
+    sword: Object.freeze({ t15: 'images/beat-quest-weapons/sword-t15.webp', t16: 'images/beat-quest-weapons/sword-t16.webp' }),
+    dagger: Object.freeze({ t15: 'images/beat-quest-weapons/dagger-t15.webp', t16: 'images/beat-quest-weapons/dagger-t16.webp' }),
+    stick: Object.freeze({ t15: 'images/beat-quest-weapons/stick-t15.webp', t16: 'images/beat-quest-weapons/stick-t16.webp' }),
+    bell: Object.freeze({ t15: 'images/beat-quest-weapons/bell-t15.webp', t16: 'images/beat-quest-weapons/bell-t16.webp' }),
+    staff: Object.freeze({ t15: 'images/beat-quest-weapons/staff-t15.webp', t16: 'images/beat-quest-weapons/staff-t16.webp' }),
+    bow: Object.freeze({ t15: 'images/beat-quest-weapons/bow-t15.webp', t16: 'images/beat-quest-weapons/bow-t16.webp' }),
+    gauntlet: Object.freeze({ t15: 'images/beat-quest-weapons/gauntlet-t15.webp', t16: 'images/beat-quest-weapons/gauntlet-t16.webp' }),
+    spear: Object.freeze({ t15: 'images/beat-quest-weapons/spear-t15.webp', t16: 'images/beat-quest-weapons/spear-t16.webp' }),
+    flute: Object.freeze({ t15: 'images/beat-quest-weapons/flute-t15.webp', t16: 'images/beat-quest-weapons/flute-t16.webp' }),
+    axe: Object.freeze({ t15: 'images/beat-quest-weapons/axe-t15.webp', t16: 'images/beat-quest-weapons/axe-t16.webp' }),
+    fan: Object.freeze({ t15: 'images/beat-quest-weapons/fan-t15.webp', t16: 'images/beat-quest-weapons/fan-t16.webp' }),
+    whip: Object.freeze({ t15: 'images/beat-quest-weapons/whip-t15.webp', t16: 'images/beat-quest-weapons/whip-t16.webp' }),
+    baton: Object.freeze({ t15: 'images/beat-quest-weapons/baton-t15.webp', t16: 'images/beat-quest-weapons/baton-t16.webp' }),
+    claw: Object.freeze({ t15: 'images/beat-quest-weapons/claw-t15.webp', t16: 'images/beat-quest-weapons/claw-t16.webp' }),
+    hammer: Object.freeze({ t15: 'images/beat-quest-weapons/hammer-t15.webp', t16: 'images/beat-quest-weapons/hammer-t16.webp' }),
+    katana: Object.freeze({ t15: 'images/beat-quest-weapons/katana-t15.webp', t16: 'images/beat-quest-weapons/katana-t16.webp' }),
+    chakram: Object.freeze({ t15: 'images/beat-quest-weapons/chakram-t15.webp', t16: 'images/beat-quest-weapons/chakram-t16.webp' }),
+    greatsword: Object.freeze({ t15: 'images/beat-quest-weapons/greatsword-t15.webp', t16: 'images/beat-quest-weapons/greatsword-t16.webp' }),
+    tome: Object.freeze({ t15: 'images/beat-quest-weapons/tome-t15.webp', t16: 'images/beat-quest-weapons/tome-t16.webp' }),
+    scythe: Object.freeze({ t15: 'images/beat-quest-weapons/scythe-t15.webp', t16: 'images/beat-quest-weapons/scythe-t16.webp' }),
+  }),
+});
