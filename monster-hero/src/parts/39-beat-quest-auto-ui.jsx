@@ -42,7 +42,7 @@ const beatQuestAutoPreview = (b, m, t) => {
 const beatQuestLapSeed = () => (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
 // クエストバトルを始める。終えた話だけ。前の戦いが残っていれば始めない(結果を閉じてから)
 const beatQuestLapBegin = async (no, tier = 2) => {
-  const p = await beatQuestStoryLoad(), boss = beatQuestStoryBossOf(no), at = beatQuestStoryAt(no); if (!p || !boss || !p.cleared.includes(no)) return false;
+  const store=BEAT_QUEST_STORE, p = await beatQuestStoryLoad(), boss = beatQuestStoryBossOf(no), at = beatQuestStoryAt(no); if (store!==BEAT_QUEST_STORE || !p || !boss || !p.cleared.includes(no)) return false;
   beatQuestAutoStop();
   return beatQuestCut({ quick: true }, () => BEAT_QUEST_STORE.update((s) => (s.battle && (!s.battle.over || (s.battle.run && s.battle.run.drop && s.battle.run.drop.length && !s.battle.run.dropTaken)) || !beatQuestLapOn(s) ? null
     : { battle: start(s), last: null })));
@@ -76,11 +76,11 @@ const beatQuestAutoDo = async (techId = '', expected = null) => {
 };
 const beatQuestUid = () => `a${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
 const beatQuestCraftGo = async (form, rarity) => {
-  if (!beatQuestCraftOpen(await beatQuestStoryLoad(), rarity)) return '';
+  const store=BEAT_QUEST_STORE; if (!beatQuestCraftOpen(await beatQuestStoryLoad(), rarity) || store!==BEAT_QUEST_STORE) return '';
   const uid = beatQuestUid(), ok = await BEAT_QUEST_STORE.update((s) => (s.battle && !s.battle.over ? null : beatQuestCraft(s, form, rarity, uid))); return ok ? uid : '';
 };
 const beatQuestUqGo = async (id) => {
-  if (!beatQuestUqOpen(await beatQuestStoryLoad())) return '';
+  const store=BEAT_QUEST_STORE; if (!beatQuestUqOpen(await beatQuestStoryLoad()) || store!==BEAT_QUEST_STORE) return '';
   const uid = beatQuestUid(), ok = await BEAT_QUEST_STORE.update((s) => (s.battle && !s.battle.over ? null : beatQuestUqCraft(s, id, uid))); return ok ? uid : '';
 };
 const beatQuestLootFuseGo = (uid) => beatQuestArmGrow('dup', (s) => { const r = beatQuestFuseByLoot(s, uid); return r ? { ...r, forge: { uid, result: 'dup', n: ((s.forge && s.forge.n) || 0) + 1 } } : null; });
@@ -94,13 +94,13 @@ const beatQuestTicketCheck = (story) => BEAT_QUEST_STORE.update((s) => { if (!s.
 //   渡し終えた曲(同じ seed)をもう一度呼ぶと、渡さずに、前と同じ中身を返す
 const BEAT_QUEST_RUSH_DONE = { seed: 0, out: null };
 const beatQuestRushSettle = async ({ no, kills, rate, seed, loot }) => {
-  if (BEAT_QUEST_RUSH_DONE.out && BEAT_QUEST_RUSH_DONE.seed === seed) return BEAT_QUEST_RUSH_DONE.out;
+  const store=BEAT_QUEST_STORE; if (BEAT_QUEST_RUSH_DONE.out && BEAT_QUEST_RUSH_DONE.seed === seed) return BEAT_QUEST_RUSH_DONE.out;
   let out = null; const at = beatQuestStoryAt(no);
   const ok = await BEAT_QUEST_STORE.update((s) => {
     const field = beatQuestFieldParty(s.party, s.starter).members, fade = beatQuestExpFade({ armed: true, members: field.map((m) => ({ lv: beatQuestLevelOf(m.exp).lv })) }, no);
     const r = beatQuestRushLoot(s, { no, kills, rate, seed, chapter: Math.min(at ? at.ch.chapter : 1, Math.ceil(no / 10)), fade, loot }); if (!r) return null; out = r.out; return r.patch;
   });
-  if (!ok) return null; BEAT_QUEST_RUSH_DONE.seed = seed; BEAT_QUEST_RUSH_DONE.out = out; return out;
+  if (!ok || store!==BEAT_QUEST_STORE) return null; BEAT_QUEST_RUSH_DONE.seed = seed; BEAT_QUEST_RUSH_DONE.out = out; return out;
 };
 
 // ── 見た目 ──

@@ -33,18 +33,20 @@ const beatQuestResumeNormalize = (raw) => {
     team: team.map((m) => ({ k: m.k, hp: Math.max(0, Math.min(1, m.hp)), ...(Number.isFinite(m.x) && m.x >= 0 ? { x: m.x, xq: Number.isFinite(m.xq) ? m.xq : 0 } : {}) })), ...beatQuestResumeDrops(raw) };
 };
 // 読み書きは1本の列に並べる。fn(今の記録) → 書く記録(null … 消す・undefined … そのまま)
-const BEAT_QUEST_RESUME = (() => {
-  let cur, chain = Promise.resolve();
-  const read = async () => { if (cur === undefined) cur = beatQuestResumeNormalize(await storeGet(BEAT_QUEST_RESUME_KEY, null)); return cur; };
+const beatQuestMakeResume = () => {
+  let cur, retired = false, chain = Promise.resolve();
+  const read = async () => { if (retired) return null; if (cur === undefined) cur = beatQuestResumeNormalize(await storeGet(BEAT_QUEST_RESUME_KEY, null)); return cur; };
   return {
+    idle: () => chain, retire() { retired = true; cur = undefined; },
     read: () => { chain = chain.then(read, read).catch(() => null); return chain; },
-    edit: (fn) => { chain = chain.then(async () => { const next = fn(await read()); if (next === undefined || JSON.stringify(next) === JSON.stringify(cur)) return cur; if ((await storeSet(BEAT_QUEST_RESUME_KEY, next)) !== false) cur = next; return cur; }).catch(() => null); return chain; },
+    edit: (fn) => { chain = chain.then(async () => { if (retired) return null; const old=await read(); if (retired) return null; const next = fn(old); if (next === undefined || JSON.stringify(next) === JSON.stringify(cur)) return cur; if ((await storeSet(BEAT_QUEST_RESUME_KEY, next)) !== false) cur = next; return cur; }).catch(() => null); return chain; },
     // 書くのを、持ち物と同じ1回の保存に任せる(BEAT_QUEST_STORE.update)。終わったら端末の値を読み直す
-    join: (fn) => { const p = chain.then(fn, fn).finally(() => { cur = undefined; }); chain = p.catch(() => null); return p; },
+    join: (fn) => { const run = () => retired ? false : fn(); const p = chain.then(run, run).finally(() => { cur = undefined; }); chain = p.catch(() => null); return p; },
     // 端末の値を読み直す。ゲームを2つ開いた時、よその窓が終えて消した続きを、覚えたままの値から始めない(始めると、途中までの経験値がもう一度入る)
     fresh: () => { chain = chain.then(() => { cur = undefined; return read(); }).catch(() => null); return chain; },
   };
-})();
+};
+let BEAT_QUEST_RESUME = beatQuestMakeResume();
 // 覚える戦いか・戦利品を選ぶ前か・記録と同じ回か
 const beatQuestResumeDue = (b) => { const run = b && b.run; return !!(run && run.story && run.firstClear === true && !run.replayPlan); };
 const beatQuestResumeWait = (run) => !!(Array.isArray(run.drop) && run.drop.length && !run.dropTaken);
@@ -84,17 +86,17 @@ const beatQuestResumeBattle = (s, rec) => {
 };
 // 続きから始める。間の場面をまだ見ていなければ、場面から。始められなければ false
 const beatQuestResumeGo = async (rec) => {
-  if (JSON.stringify(await BEAT_QUEST_RESUME.fresh()) !== JSON.stringify(rec)) return false; // 聞いている間に、よその窓で終わった・進んだ
+  const store=BEAT_QUEST_STORE; if (JSON.stringify(await BEAT_QUEST_RESUME.fresh()) !== JSON.stringify(rec) || store!==BEAT_QUEST_STORE) return false; // 聞いている間に、よその窓で終わった・進んだ
   if (rec.seen) { beatQuestSceneSeen.add(`${rec.no}-${rec.step ? 'boss' : 'mid'}`); }
   const ok = await BEAT_QUEST_STORE.update((s) => { const battle = !s.battle && s.starter && !beatQuestStarterJoinFor(s.starter, rec.no).length ? beatQuestResumeBattle(s, rec) : null; return battle ? { battle, last: null } : null; });
-  if (ok && !rec.drop) beatQuestRunGo(); // 選ぶ戦利品が残っていれば、選ぶ所から
+  if (ok && store===BEAT_QUEST_STORE && !rec.drop) beatQuestRunGo(); // 選ぶ戦利品が残っていれば、選ぶ所から
   return ok;
 };
 // 話の終わりの戦利品を選ばずに閉じていたら、地図を開いた時に、選ぶ所を出す。経験値・話の進みはもう保存してあるので、足さない(経験値の場面も出さない)。
 //   終わりのお話は、結果の画面を閉じた時に流れる物なので、まだ流れていない。ふつうの時と同じに、選んで閉じた後に流れる
 const beatQuestResumeLootGo = async (p) => {
-  const s0 = BEAT_QUEST_STORE.get(); if (!p || s0.battle || !s0.starter) return false;
-  const rec = await BEAT_QUEST_RESUME.fresh(); if (!rec || rec.at !== 'done' || !rec.drop || !p.cleared.includes(rec.no)) return false;
+  const store=BEAT_QUEST_STORE, s0 = store.get(); if (!p || s0.battle || !s0.starter) return false;
+  const rec = await BEAT_QUEST_RESUME.fresh(); if (store!==BEAT_QUEST_STORE || !rec || rec.at !== 'done' || !rec.drop || !p.cleared.includes(rec.no)) return false;
   const boss = beatQuestStoryBossOf(rec.no), at = beatQuestStoryAt(rec.no); if (!boss || !at) return false;
   return BEAT_QUEST_STORE.update((s) => {
     if (s.battle || !s.starter) return null;

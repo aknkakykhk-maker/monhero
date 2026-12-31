@@ -39,6 +39,10 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2026-12-31 21:03', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title:'ビートクエストのデータを、その場で切り替えられます',
+    items:['「つづきから」で選んだデータがすぐに開きます。「はじめから」も、ゲームを開き直さずに始められます。',
+      '別の窓でデータを切り替えた時は、記録を守るため、古いほうの窓を開き直してください。'] },
   { date:'2026-12-31 18:48', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'ビートクエストに「道具」と「お守り」が登場しました',
     items:['「隊の道具」に、お守りを1つと道具を3つまで入れて、冒険に持っていけるようになりました。物語の地図の「隊の道具」と、研究所の「道具」から選べます。',

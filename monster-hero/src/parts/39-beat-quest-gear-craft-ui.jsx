@@ -13,10 +13,10 @@ const beatQuestGcDo = async (fn) => {
   return null;
 };
 const beatQuestGcCraftGo = async (item, rarity) => {
-  const story = await beatQuestStoryLoad(); if (!beatQuestCraftOpen(story, rarity)) return null;
+  const store=BEAT_QUEST_STORE, story = await beatQuestStoryLoad(); if (store!==BEAT_QUEST_STORE || !beatQuestCraftOpen(story, rarity)) return null;
   const uid = beatQuestArmorUidOf(beatQuestUid()); return beatQuestGcDo((s) => beatQuestGcCraft(s, item, rarity, uid));
 };
-const beatQuestGcGrow = async (id, fn) => (beatQuestFarmOpen(await beatQuestStoryLoad(), id) ? beatQuestGcDo(fn) : null);
+const beatQuestGcGrow = async (id, fn, store=BEAT_QUEST_STORE) => (beatQuestFarmOpen(await beatQuestStoryLoad(), id) && store===BEAT_QUEST_STORE ? beatQuestGcDo(fn) : null);
 const beatQuestGcPlusGo = (uid) => beatQuestGcGrow('plus', (s) => beatQuestGcPlus(s, uid));
 const beatQuestGcFuseGo = (uid, matUid) => beatQuestGcGrow('dup', (s) => { const record = beatQuestGcRecord(s); return record && beatQuestGcFuse(s, record, uid, matUid); });
 const beatQuestGcLootGo = (uid) => beatQuestGcGrow('dup', (s) => beatQuestGcFuseLoot(s, uid));
