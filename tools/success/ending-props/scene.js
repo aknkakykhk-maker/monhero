@@ -34,7 +34,7 @@ const shoot = (g, w, h, { rot = [0, 0, 0], fov = 22, pad = 1.06, box = null, loo
 
 // ---- 題字(字の輪かくは render.js が字体から取り出して渡す) ----
 // pal … 色の組(面・ふち・段)
-const PAL = { gold: ['#ffcf2e', '#7a2c06', '#fff1b0'], blue: ['#ffffff', '#12408f', '#7fc4ff'], calm: ['#dfe7f5', '#3a4560', '#93a3c2'], sun: ['#fffaf0', '#b02a4e', '#ffb3c8'] };
+const PAL = { gold: ['#ffcf2e', '#7a2c06', '#fff1b0'], blue: ['#ffffff', '#12408f', '#7fc4ff'], calm: ['#dfe7f5', '#3a4560', '#93a3c2'], sun: ['#fffaf0', '#b02a4e', '#ffb3c8'], leaf: ['#fffdf0', '#1f6a3c', '#a8e07a'], dusk: ['#fff6ea', '#a8431a', '#ffbf7a'], night: ['#fff3c4', '#2c2a7a', '#a99cf0'] };
 const title = (lines, pal) => {
   const g = new T.Group(), Q = PAL[pal];
   lines.forEach((ln, li) => ln.forEach((ch, ci) => {

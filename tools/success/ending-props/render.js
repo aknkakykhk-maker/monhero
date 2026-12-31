@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path'), http = require('http'); const 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
 const mods = path.resolve(arg('--mods', 'node_modules')), out = arg('--out', path.join(ROOT, 'monster-hero/images/success/ending')), only = arg('--only', '').split(',').filter(Boolean);
 // [名前, 色の組, 字の行, 高さ]
-const WORDS = [['w-win', 'gold', ['勝ち！'], 260], ['w-lose', 'calm', ['負け…'], 260], ['w-draw', 'blue', ['引き分け'], 260], ['w-champ', 'gold', ['優勝！'], 260], ['w-through', 'gold', ['勝ち抜け！'], 260], ['w-over', 'calm', ['育成は', 'ここまで…'], 360], ['w-learn', 'gold', ['覚えた！'], 260], ['w-ep1', 'sun', ['第1話'], 260]];
+const WORDS = [['w-win', 'gold', ['勝ち！'], 260], ['w-lose', 'calm', ['負け…'], 260], ['w-draw', 'blue', ['引き分け'], 260], ['w-champ', 'gold', ['優勝！'], 260], ['w-through', 'gold', ['勝ち抜け！'], 260], ['w-over', 'calm', ['育成は', 'ここまで…'], 360], ['w-learn', 'gold', ['覚えた！'], 260], ['w-ep1', 'sun', ['第1話'], 260], ['w-ep2', 'leaf', ['第2話'], 260], ['w-ep3', 'dusk', ['第3話'], 260], ['w-ep4', 'gold', ['第4話'], 260], ['w-epsp', 'night', ['特別な', '1話'], 360]];
 (async () => {
   const { chromium } = require(path.join(ROOT, 'tools/node_modules/playwright')); const sharp = require(path.join(ROOT, 'tools/node_modules/sharp'));
   const ot = require(path.join(mods, 'opentype.js')); const buf = fs.readFileSync(path.join(mods, '@expo-google-fonts/mochiy-pop-one/400Regular/MochiyPopOne_400Regular.ttf'));

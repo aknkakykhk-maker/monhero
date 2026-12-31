@@ -16,7 +16,7 @@ const mount = async ({ aid, species, patch }) => {
   localStorage.setItem(MSX_KEYS.run, JSON.stringify({ v: 1, id: s.id, s, nick: 'もちまる', colors: [], from: { base: species }, items: [], used: 0, phase: 'main', out: null, log: [], startAt: 1 }));
 };
 async function open({ root = ROOT, dsf = 3, w = 390, h = 844, throttle = 4, aid = 'mua', species = 'Mocchi', patch = null, args = [], video = '', hook = null, init = null } = {}) {
-  const port = 9900 + Math.floor(Math.random() * 90); const srv = await serve(root, port);
+  const port = 20000 + Math.floor(Math.random() * 12000); const srv = await serve(root, port);
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...args] });
   const cx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dsf, isMobile: true, hasTouch: true, ...(video ? { recordVideo: { dir: video, size: { width: w, height: h } } } : {}) }); const p = await cx.newPage(); const errors = []; p.on('pageerror', (e) => errors.push(e.message));
   await p.route(/supabase\.co|googleapis|gstatic/, (r) => r.abort()); if (init) await p.addInitScript(init); await p.addInitScript(quietBootSeed()); await p.addInitScript(updateNoticeSeed()); await p.addInitScript(eventStorySeed()); await p.addInitScript(() => { const set = (k, v) => { if (localStorage.getItem(k) === null) localStorage.setItem(k, JSON.stringify(v)); }; set('mh_breeder_name', 'ブリーダー'); set('mh_breeder_icon', '🐣'); set('mh_onboarded', true); set('mh_tutorial_seen_v1', true); set('mh_battle_tutorial_seen_v1', true); set('mh_battle_tutorial_guide_shown_v1', true); window.__mhSupabaseStubbed = true; });

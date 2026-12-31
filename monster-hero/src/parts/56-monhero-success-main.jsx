@@ -1980,18 +1980,19 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
   const who = (l) => (l.who === 'narr' ? null : l.who === 'issa' ? 'イッサ博士' : l.who === 'mon' ? run.nick : msxAidName(l.who));
   // 助手のお話(56-monsuc-honpen.jsx): 1行ずつ送る。選ぶ札は最後の行と一緒に、結果は最後の行を送ってから出す。表に無い話は今までの1枚の画面
   const hon = isStory && typeof msxHoOf === 'function' && msxHoOf(scene) ? (picked ? [...afterLines, ...main0.after] : main.lines) : [];
+  const honOn = isStory && typeof msxHoOf === 'function' && !!msxHoOf(scene) && (!!picked || hon.length > 0); // 特別な1話は、選んだ後の行が無い(最後のカットのまま結果を並べる)
   const honPart = !picked ? 'q' : String((picked.scenes || [])[0] || '').slice(String(scene).length + 1) || 'a';
-  const reading = hon.length > 0 && honRead !== honPart;
+  const reading = honOn && honRead !== honPart;
   return (<>
     {picked && Number.isFinite(picked.hp0) ? <MsxBand s={s} v={v} ev={ev} hpFrom={picked.hp0} stFrom={picked.st0} gainTag={typeof MsxGaugeFx !== 'function'}/> : pp ? <MsxBand s={{ ...s, hp: pp.hp0, stress: pp.st0 }} v={v} ev={ev}/> : <MsxBand s={s} v={v} ev={ev}/>}
     <div className="v-scene msx-evsc">
-      {hon.length ? <MsxHonpen key={honPart} run={run} scene={scene} part={honPart} ep={o.ep} lines={hon} nameOf={who} onEnd={() => setHonRead(honPart)}/> : <><img className="bg" src={msxSceneBg(s.turn).bg} alt=""/><div className="sh"/>
+      {honOn ? <MsxHonpen key={honPart} run={run} scene={scene} part={honPart} ep={o.ep} lines={hon} nameOf={who} cup={c2.cup} onEnd={() => setHonRead(honPart)}/> : <><img className="bg" src={msxSceneBg(s.turn).bg} alt=""/><div className="sh"/>
       <div className="gr" style={{ left: '30%', bottom: 'calc(30% - 5px)' }}/>
       <MsxMonArt run={run} className="mon" style={{ left: '30%', bottom: '30%', height: '17%' }} live/>
       {cheerIdx != null && s.team[cheerIdx] ? (Array.isArray(s.team[cheerIdx].colors) && s.team[cheerIdx].colors.some(Boolean) && typeof DyedMonsterImage === 'function' ? <DyedMonsterImage baseId={s.team[cheerIdx].species} src={msxMonImg(s.team[cheerIdx].species)} masuColors={s.team[cheerIdx].colors} alt="" draggable={false} className="mon" style={{ left: '70%', bottom: '30%', height: '36%' }}/> : <img className="mon" src={msxMonImg(s.team[cheerIdx].species)} alt="" style={monsterArtStyle(msxMonImg(s.team[cheerIdx].species), { left: '70%', bottom: '30%', height: '36%' })}/>)
         : season ? <img src={msxBody(s.aid, 'happy')} alt="" data-msx-ev-season={season} data-msx-ev-wear={msxWearFor(s.aid) || 'normal'} style={msxSeasonBodyStyle(s.aid)}/>
         : isStory || isUniq || (view && view.id === 'ev.self.anniv') ? <img src={msxBody(s.aid, 'happy')} alt="" style={{ position: 'absolute', right: '-3%', bottom: '17%', height: '88%', width: '56%', objectFit: 'contain', objectPosition: 'right bottom' }}/> : null}</>}
-      {isStory && !picked && !hon.length ? <div className="msx-ev-tc" aria-hidden="true" data-msx-ev-title><small>{msxAidName(s.aid)}のお話</small><b>{o.ep === 'special' ? '特別な1話' : `第${o.ep}話`}</b></div> : null}
+      {isStory && !picked && !honOn ? <div className="msx-ev-tc" aria-hidden="true" data-msx-ev-title><small>{msxAidName(s.aid)}のお話</small><b>{o.ep === 'special' ? '特別な1話' : `第${o.ep}話`}</b></div> : null}
       {view && view.id === 'ev.self.peakin' && !picked ? <div className="msx-peak-card msx-pop" data-msx-peak-start>🔥 ピークが始まった!</div> : null}
       {(() => { // 見出しの共通の型(段2): 種類の帯の色と番号・題
         const an = msxAidName(s.aid);
@@ -2001,7 +2002,7 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
         const k = view && view.kind === 'team' ? 'team' : view && view.kind === 'cup' ? 'cup' : 'ikusei';
         return <MsxEvHead kind={k} title={head} {...(pp ? { label: head } : {})}/>; // 遊びの出来事は「育成イベント」の小見出しを出さない(r1209-001 ②)
       })()}
-      {hon.length ? null : <div className="v-talk" {...(guestLines.length ? { 'data-msx-ev-guests': guests.join(' ') } : {})}>{shown.length ? shown.map((l, i) => <div key={i}>{who(l) ? <span className="who">{who(l)}</span> : null}{who(l) ? `「${l.t}」` : l.t}</div>) : <div>{picked ? '…' : 'なにか起きそうだ…'}</div>}</div>}
+      {honOn ? null : <div className="v-talk" {...(guestLines.length ? { 'data-msx-ev-guests': guests.join(' ') } : {})}>{shown.length ? shown.map((l, i) => <div key={i}>{who(l) ? <span className="who">{who(l)}</span> : null}{who(l) ? `「${l.t}」` : l.t}</div>) : <div>{picked ? '…' : 'なにか起きそうだ…'}</div>}</div>}
     </div>
     {reading ? null : picked ? (<>
       {ppLand ? <MsxPlayMergeRow pp={pp} s={s}/> : null}
