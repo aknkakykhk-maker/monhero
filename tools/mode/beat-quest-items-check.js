@@ -80,6 +80,10 @@ run(true, `
   assert.equal(beatQuestItemCanUse(st.battle,'dino',0), false);
   assert.equal(beatQuestItemCanUse(st.battle,'gold',0), false);
   assert.equal(beatQuestItemSpend(st, st.battle,'peach_s',1).battle.members[1].hp, 25);
+  const usedUp = beatQuestItemSpend({ ...st, items: { oily: 1, future: 5 } }, st.battle, 'oily', 0);
+  assert.deepEqual(usedUp.items, { future: 5 });
+  assert.equal(beatQuestItemSpend(usedUp, usedUp.battle, 'oily', 0), null);
+  assert.deepEqual(beatQuestNormalizeItems(copy(usedUp.items)), usedUp.items);
   const spent = beatQuestItemSpend(st, st.battle,'peach_g',1);
   assert.equal(spent.battle.members[1].hp, 50);
   assert.equal(beatQuestItemSpend(spent, st.battle,'peach_g',1), null);

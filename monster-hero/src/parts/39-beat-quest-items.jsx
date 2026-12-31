@@ -103,8 +103,7 @@ const beatQuestItemSpend = (s, b, id, index) => {
   const itemNext = [...(b.run.itemNext || [])];
   if (beatQuestItemQueued(x)) itemNext.push({ id, key });
   const battle = { ...b, members, run: { ...b.run, itemNext, itemRev: (b.run.itemRev || 0) + 1 } };
-  const items = { ...s.items, [id]: s.items[id] - 1 };
-  if (!items[id]) delete items[id];
+  const items = beatQuestNormalizeItems({ ...s.items, [id]: s.items[id] - 1 });
   return { items, battle, ...(beatQuestResumeDue(b) ? { itemRun: beatQuestItemRecord(battle) } : {}) };
 };
 const beatQuestItemUse = (b, id, index) => BEAT_QUEST_STORE.update((s) => beatQuestItemSpend(s, b, id, index));
