@@ -348,6 +348,8 @@ function main() {
     }
     if (Date.now() >= until || state === 'wait') stop(`PR #${n} の CI 待ちが時間切れです`);
     if (localHead(branch) !== sha) stop('待機中に手元の版が変わりました');
+    const used = state === 'ok' && require('./pr-ci').reusedLine(readGitHub, slug, sha);
+    if (used) say(`  ${used}`);
     if (state === 'conflict') {
       if (i === 5) break;
       say('  ぶつかりを検知 → main を取り込み直し、送った版の CI を再確認');

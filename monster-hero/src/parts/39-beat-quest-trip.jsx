@@ -13,6 +13,7 @@ const BEAT_QUEST_TRIP_TABLE = Object.freeze({
 const BEAT_QUEST_TRIP_ART = 'images/home-refresh/home/gift.webp'; // 遠征の画面の荷物と同じ絵
 const beatQuestTripBase = (run) => {
   if (!run) return 0; const T = BEAT_QUEST_TRIP_TABLE;
+  if (run.mugen) return T.replay; // 無限回廊は1階ずつ(1戦)
   if (run.train) return run.train === 'c1_gate' ? T.trainFirst : T.train;
   if (run.replayPlan) return T.replay;
   const row = run.lap ? T.lap : T.story, no = Number(run.story);

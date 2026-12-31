@@ -1316,7 +1316,7 @@ const beatQuestStoryFxRateAt = (st, p, raw, line) => {
 const BEAT_QUEST_FX_BY_FOE_TURN = Object.freeze(['atkDown', 'para']);
 const beatQuestFoeIsBoss = (foe) => !!foe && (foe.kind || 'boss') === 'boss';
 // 物語の印は開始時に付け、遠征の次の戦いにも引き継ぐ。修行の場の主の制限は残す。
-const beatQuestBossTimed = (st) => beatQuestFoeIsBoss(st.foe) && !(st.run && st.run.story);
+const beatQuestBossTimed = (st) => beatQuestFoeIsBoss(st.foe) && !(st.run && (st.run.story || st.run.mugen)); // 無限回廊の番人にも時間切れは無い
 const beatQuestBossOverkill = (st) => beatQuestBossTimed(st) && BEAT_QUEST_TURN_BOSSES.some((x) => x.id === st.bossId);
 const beatQuestFxOn = (who, id) => (who && Array.isArray(who.buffs) ? who.buffs.find((x) => x && x.id === id && x.turns > 0) || null : null);
 const beatQuestFxNum = (who, id) => { const x = beatQuestFxOn(who, id); return x ? Math.max(0, Number(x.v) || 0) : 0; };
@@ -2155,7 +2155,7 @@ const beatQuestHurtOf = (log, i) => (!log || log.k !== 'foe' ? 0 : Array.isArray
 // 冒険の道具。戦いが始まる時にだけ隊員ごとの効果を受け取る。装備や次の戦いへの引継ぎには入れない。
 const beatQuestItemsFightOn = () => typeof BEAT_QUEST_ITEMS_ON !== 'undefined' && BEAT_QUEST_ITEMS_ON;
 const beatQuestItemsFightBegin = (st, effects) => {
-  if (!beatQuestItemsFightOn() || !st.run?.story || st.run.train || !Array.isArray(effects)) return st;
+  if (!beatQuestItemsFightOn() || !(st.run?.mugen || (st.run?.story && !st.run.train)) || !Array.isArray(effects)) return st;
   const el = st.foe.el || beatQuestElOf(st.foe.sp);
   st.members.forEach((m, i) => {
     const fx = effects[i];
@@ -2377,7 +2377,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     else if (!st.queue.length) {
       beatQuestHateRoundEnd(st);
       if (st.armed) beatQuestArmRoundEnd(st);
-      st.round += 1; st.queue = beatQuestTurnOrder(st);
+      st.round += 1; if (st.run && st.run.mugen) beatQuestMugenRage(st); st.queue = beatQuestTurnOrder(st);
       beatQuestFoeFxRoundEnd(st); beatQuestAllyFxRoundEnd(st);
       if (!st.armed) st.members.forEach((m) => { if (Number.isFinite(m.guts)) m.guts = Math.min(beatQuestGutsMaxOf(m), m.guts + Math.round(BEAT_QUEST_GUTS_REGEN * ((m.fx && m.fx.gutsUp) || 1))); });
     }
@@ -2549,6 +2549,7 @@ const beatQuestRunDropDone = (run, taken) => {
 // 戦いが決まったとき: この戦いの経験値とボスへのダメージを遠征に足す。
 const beatQuestRunSettle = (st) => {
   if (!st.over || !st.run || st.run.settled === st.run.step) return st;
+  if (st.run.mugen) { const gained = st.over === 'win' ? Math.max(1, Math.round(beatQuestFightExp(st, ['boss']) * st.run.expK)) : 0; return { ...st, run: { ...st.run, exp: gained, gained, ended: true, settled: st.run.step, drop: [] } }; } // 無限回廊は1階ずつ(落とし物は 39-beat-quest-mugen.jsx)
   if (st.run.lap) return beatQuestLapSettle(st); // 周回の戦いは1戦ずつ受け取る(39-beat-quest-auto.jsx)
   const plan = st.run.replayPlan;
   // 復活を挟んでも山場は一つ。報酬の抽選も経験値の精算も最後の勝利だけ。
