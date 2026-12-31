@@ -2213,7 +2213,7 @@ const beatQuestPortAfterFoe = (st, log) => {
   }
   if (p.no === 14 && used === 1) {
     const id = BEAT_QUEST_ARM_BUFFS.find((k) => st.members.some((m) => m.hp > 0 && beatQuestArmOn(m.ab, k)));
-    if (id) { for (const m of st.members) delete m.ab[id]; beatQuestPortRage(p); }
+    if (id) { for (const m of st.members) delete m.ab[id]; beatQuestPortRage(p); log.stole = id; }
     log.port = 'bookmark';
   }
   if (p.no === 19 && used === 2 && !p.seal && log.vs?.[log.aim] > 0) {
@@ -2270,7 +2270,9 @@ const beatQuestPortRoundEnd = (st) => {
   if (p.no === 15) {
     let took = 0;
     for (const m of st.members) if (m.hp > 0) { const g = Math.min(10, m.guts); m.guts -= g; took += g; }
+    const was = st.foe.hp;
     if (st.foe.hp > 0) st.foe.hp = Math.min(st.foe.hpMax, st.foe.hp + Math.round(st.foe.hpMax * BEAT_QUEST_PORT_TRAIT[15].heal * took));
+    if (took > 0) st.log[st.log.length - 1].drain = { guts: took, hp: st.foe.hp - was }; // 場面に「ガッツを吸われた」を出す
   }
   if (p.no === 16 && p.awake) beatQuestPortRage(p);
   if (p.no === 17) {
@@ -2280,7 +2282,7 @@ const beatQuestPortRoundEnd = (st) => {
     p.marks.fill(false);
     st.foe.adventureTaken = p.open ? 1.35 : BEAT_QUEST_PORT_TRAIT[17].closed;
   }
-  if (p.no === 18) { st.foe.el = st.round % 2 ? 'wind' : 'water'; if (st.foe.el === 'water') beatQuestPortShieldUp(st.foe); }
+  if (p.no === 18) { st.foe.el = st.round % 2 ? 'wind' : 'water'; if (st.foe.el === 'water') { beatQuestPortShieldUp(st.foe); st.log[st.log.length - 1].tide = true; } }
 };
 const beatQuestPortEnd = (st) => {
   const p = st.foe.port;
@@ -2323,6 +2325,7 @@ const beatQuestPortNotice = (st) => {
     }
     case 18: return warn(f.el === 'water' ? '満ち潮・土が有利' : '引き潮・火が有利');
     case 19: {
+      if (p.seal && p.seal2) return warn('2体の強い技を1回封印');
       if (p.seal) return warn((beatQuestTechById(st.members[p.seal.i].sp, p.seal.id, st.members[p.seal.i])?.name || '技') + 'を1回封印');
       const aim = i === 2 ? beatQuestPortSealTarget(st) : -1;
       return warn(aim < 0 ? (i === 1 ? '全員防御' : '単体攻撃') : (aim + 1) + '番目の強い技を狙う');

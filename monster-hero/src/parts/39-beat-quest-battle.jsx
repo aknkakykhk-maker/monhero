@@ -1263,7 +1263,7 @@ const BEAT_QUEST_PORT_HIT_CSS = `
  .mhqs.bqp[data-port-move] .bqp-hurt.all{left:7cqw;right:4cqw}
  .mhqs.bqp[data-port-move] .bqp-hurt:not(.all) .h{width:60cqw}
  /* 潮吹きは頭上の分だけひれも低い。味方の帯の高さと下の余白を戻し、合計を照準と味方の間（上から62％）に置く。 */
- .mhqs.bqp.mhqs-foe[data-port-move="spout"] .party .num{top:calc(100% + 16px + var(--mh-sa-bottom,0px) - 38cqh);font-size:min(26cqw,calc(110cqw / var(--bqp-n)),12cqh)}
+ .mhqs.bqp.mhqs-foe[data-port-move="spout"] .party .num{top:calc(100% + 16px + var(--mh-sa-bottom,0px) - 38cqh);font-size:min(13cqw,calc(76cqw / var(--bqp-n)),9cqh)}
  .mhqs.bqp[data-port-move] .hit-readout{right:6cqw;top:54%!important}
  .mhqs.bqp[data-port-move] .hit-readout .num{font-size:min(26cqw,calc(120cqw / var(--bqp-n)),15cqh)}
 }
@@ -1311,6 +1311,7 @@ const BeatQuestScene = ({ b, onDone, onFinalHit }) => {
   const rootRef = React.useRef(null);
   const last = React.useMemo(() => beatQuestSceneLast(b), [b]);
   const numRef = React.useRef(null), many = polish && beatQuestHurtMany(b, last);
+  const portStamp = beatQuestPortStampOf(last);
   const doneRef = React.useRef(false);
   const timers = React.useRef([]);
   const florielSe = React.useRef(null);
@@ -1483,7 +1484,7 @@ const BeatQuestScene = ({ b, onDone, onFinalHit }) => {
       ) : null}
       {fall ? <p className="bqf-fell" data-beat-quest-fell role="status">{beatQuestFallText(b, fall)}</p> : null}
       {last.k === 'foe' && (last.quirk || []).includes('brace') ? <><i className="brace-burst" aria-hidden="true" /><b className="brace-stamp" data-beat-quest-brace-stamp>受け止めた！</b><span className="brace-mark" data-beat-quest-brace-mark><i /><span><small>被ダメージ</small><b>+{Math.round(BEAT_QUEST_QUIRKS.brace.open * 100)}%</b></span></span></> : null}
-      {last.revive || last.shield ? <b className="brace-stamp" data-beat-quest-port-stamp={last.revive ? 'revive' : last.shield}>{last.revive ? '時を巻きもどした！' : last.shield === 'break' ? 'シールドが割れた！' : 'シールドで防がれた'}</b> : null}
+      {portStamp ? <b className="brace-stamp" data-beat-quest-port-stamp={portStamp.k} data-by={last.k}>{portStamp.t}{portStamp.s ? <small>{portStamp.s}</small> : null}</b> : null}
       {fxKit && beatQuestGreatGuardOn(b, last) ? <span className="great-guard" data-beat-quest-great-guard aria-label="GREAT GUARD!"><b>GREAT</b><b>GUARD!</b></span> : null}
       {ko || vanish ? <b className="ko-stamp" data-beat-quest-ko-stamp>{b.run?.nextPhase ? '復活!' : '撃破!'}</b> : null}
     </div>
@@ -2602,17 +2603,34 @@ const BeatQuestPortNotice = ({ cue }) => (
     <b>{cue.name}</b><small>{cue.text}</small>
   </span>
 );
+// ボスの特徴が起きた手に、場面へ重ねる知らせ。1手に1つ(戦況がいちばん変わる物から)
+const beatQuestPortStampOf = (log) => {
+  if (log.revive) return { k: 'revive', t: '時を巻きもどした！' };
+  if (log.shield) return log.shield === 'break' ? { k: 'break', t: 'シールドが割れた！' } : { k: 'hold', t: 'シールドで防がれた' };
+  if (log.stole) return { k: 'steal', t: '強化を奪われた！', s: '敵の攻撃アップ' };
+  if (log.port === 'seal') return { k: 'steal', t: '技を縫いとめられた！' };
+  if (log.port === 'wake') return { k: 'steal', t: '目を覚ました！' };
+  if (log.port === 'chord') return { k: 'break', t: '弦がそろった！', s: '弦のシールドが開いた' };
+  if (log.drain) return { k: 'steal', t: 'ガッツを吸われた！', s: log.drain.hp > 0 ? `敵のライフ +${log.drain.hp.toLocaleString()}` : '' };
+  if (log.tide) return { k: 'hold', t: '満ち潮になった！', s: 'シールドを張り直した' };
+  return null;
+};
 const beatQuestPortMemberMark = (b, i) => {
   const p = b.foe.port;
   if (!p || b.over || b.foe.kind !== 'boss' || b.members[i].hp <= 0) return undefined;
   if (p.no === 17) return p.marks[i] ? 'lit' : 'wait';
-  if (p.no === 19 && (p.seal ? p.seal.i === i : beatQuestPortIndex(b.foe) === 2 && beatQuestPortSealTarget(b) === i)) return 'thread';
+  if (p.no === 19 && (p.seal ? p.seal.i === i || p.seal2?.i === i : beatQuestPortIndex(b.foe) === 2 && beatQuestPortSealTarget(b) === i)) return 'thread';
   return undefined;
 };
 const BEAT_QUEST_PORT_BATTLE_CSS = `
-.bqv-bar .bqpt-sh{position:absolute;left:0;top:0;bottom:0;z-index:2;background:linear-gradient(#f2feff,#7fdcff 45%,#3aa6e6);box-shadow:inset 0 0 0 1px #ffffffb0;opacity:.92}
+.bqv-bar .bqpt-sh{position:absolute;left:0;top:0;bottom:46%;z-index:2;background:linear-gradient(#f2feff,#7fdcff 45%,#3aa6e6);box-shadow:inset 0 0 0 1px #ffffffb0;opacity:.92}
 .bqp-sub .tag.shield{background:#0f4a78;color:#dff6ff}
-.mhqs .brace-stamp[data-beat-quest-port-stamp]{top:19%;font-size:min(9.6cqw,13cqh,46px);color:#eefbff;-webkit-text-stroke-color:#12497a}.mhqs .brace-stamp[data-beat-quest-port-stamp=revive]{color:#fff3c4;-webkit-text-stroke-color:#5a2478}
+.mhqs .brace-stamp[data-beat-quest-port-stamp]{top:78%;font-size:min(9.6cqw,13cqh,46px);line-height:1.1;color:#eefbff;-webkit-text-stroke-color:#12497a}.mhqs .brace-stamp[data-beat-quest-port-stamp=revive]{color:#fff3c4;-webkit-text-stroke-color:#5a2478}
+.mhqs .brace-stamp[data-beat-quest-port-stamp=steal]{color:#ffe1f2;-webkit-text-stroke-color:#5c123f;animation-delay:1.05s}.mhqs .brace-stamp[data-beat-quest-port-stamp=hold]{animation-delay:.95s}
+.mhqs .brace-stamp[data-beat-quest-port-stamp][data-by=foe]{top:18.5%}
+/* 横長では下に数字が出るので、技の名前のすぐ下へ。敵の番は数字と顔の上 */
+@container bqps (min-aspect-ratio:1/1){.mhqs .brace-stamp[data-beat-quest-port-stamp],.mhqs .brace-stamp[data-beat-quest-port-stamp][data-by=foe]{top:20%;left:31%;font-size:min(6.4cqw,12cqh,46px)}}
+.mhqs .brace-stamp[data-beat-quest-port-stamp] small{display:block;margin-top:4px;font-size:.46em;text-align:center;-webkit-text-stroke-width:5px}
 .bqpt-pose{position:absolute;inset:0;transform-origin:50% 94%;transition:scale .32s,rotate .32s;scale:var(--swell,1)}
 .bqpt-signal,.bqpt-vine{position:absolute;inset:0;z-index:2;width:100%;height:100%;overflow:visible;pointer-events:none}
 .bqpt-alert{position:absolute;z-index:3;top:14%;right:85%;white-space:nowrap;border:2px solid #ffdf9c;border-radius:12px;padding:2px 7px;background:#56213e;color:#fff4c4;font:bold 13px/1.2 sans-serif;box-shadow:0 2px 4px #28103980;pointer-events:none}
@@ -2860,7 +2878,7 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cueP
     <div className={`bqv-main bqp-main${wide ? ' bqp-wide' : ''}`} data-port-boss={beatQuestPortBoss(b)?.no} data-bqlo={loot || undefined} data-bq-turn={active ? active.who : undefined} style={backdrop}>
       <BeatQuestPolishField b={b} pred={pred} fp={fp} active={active} icons={icons} wide={wide} onPred={onPred} onHurt={onHurt} bare={bare} quiet={cuePaused} foeAct={foeAct} held={held} />
       <div className="bqp-party" style={{ '--n': b.members.length }}>
-        {b.members.map((m, i) => <BeatQuestPolishMem key={i} portMark={beatQuestPortMemberMark(b, i)} m={m} now={!!(active && active.who === 'ally' && active.i === i)} foeEl={foeEl} inc={fp ? fp.inc[i] : null} hate={Array.isArray(b.hate) ? b.hate[i] : 0} aimed={!!fp && fp.target !== 'all' && fp.aim === i} ex={b.armed && Number.isFinite(m.x) ? { id: `${beatQuestExSeenKey(b)}|${i}`, trio: exTrio, wait: cuePaused, ready: exReady.includes(i), on: exPick.includes(i), onPick: onEx ? () => onEx(i) : null } : null} gauge={b.run ? { id: `${b.run.seed}|${b.run.step}|${b.bossId || ''}|${i}`, wait: cuePaused, snap: gaugeSnap || !b.log.length, plus: gaugePlus && m.hp > 0 && Number.isFinite(m.guts) && m.guts < beatQuestGutsMaxOf(m) ? beatQuestArmGutsBack(m) : 0 } : null} />)}
+        {b.members.map((m, i) => <BeatQuestPolishMem key={i} portMark={beatQuestPortMemberMark(b, i)} m={m} now={!!(active && active.who === 'ally' && active.i === i)} foeEl={foeEl} inc={fp ? fp.inc[i] : null} hate={Array.isArray(b.hate) ? b.hate[i] : 0} aimed={!!fp && fp.target !== 'all' && fp.aim === i} ex={b.armed && Number.isFinite(m.x) ? { id: `${beatQuestExSeenKey(b)}|${i}`, trio: exTrio, wait: cuePaused, ready: exReady.includes(i), on: exPick.includes(i), onPick: onEx ? () => onEx(i) : null } : null} gauge={b.run ? { id: `${b.run.seed}|${b.run.step}|${b.bossId || ''}|${i}`, wait: cuePaused, snap: gaugeSnap || !b.log.length, plus: gaugePlus && m.hp > 0 && Number.isFinite(m.guts) && m.guts < beatQuestGutsMaxOf(m) && b.foe.port?.no !== 15 ? beatQuestArmGutsBack(m) : 0 } : null} />)}
       </div>
       {!last && b.foe.phase === 0 ? log : null}
       {panel}
@@ -4462,7 +4480,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
             ))}
             <button type="button" data-beat-quest-idle-pick className="bqv-tech rest" aria-pressed={gPick === 'idle'} onClick={() => chooseG('idle')}>
               <b><em>何もしない</em></b>
-              <small className="wrap"><em>演奏なし</em><br /><span>全員のライフと</span><span>ガッツを{Math.round(BEAT_QUEST_IDLE.hp * 100)}%回復</span></small>
+              <small className="wrap"><em>演奏なし</em><br /><span style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>全員のライフと</span><span style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>ガッツを{Math.round(BEAT_QUEST_IDLE.hp * 100)}%回復</span></small>
             </button>
           </div>
           <div className={`bqv-options${lapUi.lap ? ' bqq-3' : ''}`}>

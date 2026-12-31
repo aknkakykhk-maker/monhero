@@ -14897,7 +14897,7 @@ const BEAT_QUEST_STORY_CH2 = Object.freeze({
         { who:"kiki", e:"surprise", floor:"4階", t:"魚の鼻に、ぷるぷるした物がくっついていまつ！" },
       ],
       mid: [
-        { bg:"bq2_fog_bridge", bgm:"calm", portFx:"glove", who:"mua", e:"surprise", fxText:"霧の上に、灯台の窓がひとつ。白い手袋が、ゆっくり揺れている", stand:["mua","atsu"], holdMs:2800, t:"あつ、上見て！ 高い所で、だれか手ぇ振ってる！" },
+        { bg:"bq2_fog_bridge", bgm:"calm", portFx:"glove", who:"mua", e:"surprise", fxText:"霧の上に、灯台の窓がひとつ。白い手袋が、ゆっくり揺れている", stand:["atsu","mua"], holdMs:2800, t:"あつ、上見て！ 高い所で、だれか手ぇ振ってる！" },
         { who:"atsu", e:"happy", t:"あれ灯台だ。歌姫のミーアが、いつも歌って船を呼んでるんだよ笑" },
         { who:"kiki", e:"troubled", t:"お口は動いてまつけど……歌、聞こえませんね" },
         { who:"takt", e:"normal", t:"歌が、取られているんですね。黒い雲が、ここにも来たのでしょう" },
@@ -14917,10 +14917,10 @@ const BEAT_QUEST_STORY_CH2 = Object.freeze({
         { who:"mua", e:"surprise", stand:["mua","npc_net"], t:"3日！？ ……急がなきゃ。道しるべ取り返して、灯台に行こ！" },
       ],
       end: [
-        { bg:"bq2_fog_bridge", bgm:"bright", who:"atsu", e:"excited", fxText:"水の玉がほどけて、道しるべがことんと立った。石の魚の鼻が、港を指す", stand:["mua","atsu"], bq0Se:["knock"], holdMs:3000, t:"思い出した、俺んちあっち！笑" },
+        { bg:"bq2_fog_bridge", bgm:"bright", who:"atsu", e:"excited", fxText:"水の玉がほどけて、道しるべがことんと立った。石の魚の鼻が、港を指す", stand:["atsu","mua"], bq0Se:["knock"], holdMs:3000, t:"思い出した、俺んちあっち！笑" },
         { who:"mua", e:"happy", fxText:"小さなしずくになった波止のつぶが、長ぐつを押して、漁師の前まで運んできた", holdMs:3200, t:"……返しに来たの？ えらいぢゃん♪" },
         { who:"npc_net", e:"happy", fxText:"漁師はそのまま、長ぐつに足を入れた", stand:["mua","npc_net"], holdMs:2200, t:"おう、ありがとよ。……中、びしょびしょだな" },
-        { portFx:"glove", who:"atsu", e:"normal", fxText:"灯台の窓で、また白い手袋が揺れる。大きく、大きく、ひと休み", stand:["mua","atsu"], holdMs:2800, t:"ミーアの、あれさ。歌の途中で息つぐとこだ。……ミーア、歌ってるつもりなんだよ…" },
+        { portFx:"glove", who:"atsu", e:"normal", fxText:"灯台の窓で、また白い手袋が揺れる。大きく、大きく、ひと休み", stand:["atsu","mua"], holdMs:2800, t:"ミーアの、あれさ。歌の途中で息つぐとこだ。……ミーア、歌ってるつもりなんだよ…" },
         { portFx:"glove", who:"mua", e:"surprise", fxText:"みゅあが大きく手を振り返す。手袋がぴたりと止まって、今度は小さく、何度も振り返してきた", holdMs:3500, t:"いまの、あたしにだよね！？ 返事きたぁ〜✨" },
         { who:"mochimaru", e:"wink", fxText:"もちまるも、みゅあのとなりで両手を振った", holdMs:2300, t:"鳴らなくても、ちゃんと届くっちー。ぼくの鈴と、おんなじだっちー" },
         { portFx:"lamp", who:"takt", e:"happy", t:"ええ、届いていますね。灯台へ行きましょう。歌がどこへ行ったのか、ミーアさんなら知っているはずです" },

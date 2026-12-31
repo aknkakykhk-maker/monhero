@@ -40,7 +40,7 @@
 ### 1戦目の後　だれかが手を振っている
 
 ```js
-{ bg:'bq2_fog_bridge', bgm:'calm', who:'mua', e:'surprise', fxText:'霧の上に、灯台の窓がひとつ。白い手袋が、ゆっくり揺れている', holdMs:2800, t:'あつ、上見て！ 高い所で、だれか手ぇ振ってる！', portFx:'glove', stand:['mua','atsu'] },
+{ bg:'bq2_fog_bridge', bgm:'calm', who:'mua', e:'surprise', fxText:'霧の上に、灯台の窓がひとつ。白い手袋が、ゆっくり揺れている', holdMs:2800, t:'あつ、上見て！ 高い所で、だれか手ぇ振ってる！', portFx:'glove', stand:['atsu','mua'] },
 { who:'atsu', e:'happy', t:'あれ灯台だ。歌姫のミーアが、いつも歌って船を呼んでるんだよ笑' },
 { who:'kiki', e:'troubled', t:'お口は動いてまつけど……歌、聞こえませんね' },
 { who:'takt', e:'normal', t:'歌が、取られているんですね。黒い雲が、ここにも来たのでしょう' },
@@ -68,10 +68,10 @@
 ### 終わり　長ぐつと、返事
 
 ```js
-{ bg:'bq2_fog_bridge', bgm:'bright', who:'atsu', e:'excited', fxText:'水の玉がほどけて、道しるべがことんと立った。石の魚の鼻が、港を指す', holdMs:3000, t:'思い出した、俺んちあっち！笑', stand:['mua','atsu'], bq0Se:['knock'] },
+{ bg:'bq2_fog_bridge', bgm:'bright', who:'atsu', e:'excited', fxText:'水の玉がほどけて、道しるべがことんと立った。石の魚の鼻が、港を指す', holdMs:3000, t:'思い出した、俺んちあっち！笑', stand:['atsu','mua'], bq0Se:['knock'] },
 { who:'mua', e:'happy', fxText:'小さなしずくになった波止のつぶが、長ぐつを押して、漁師の前まで運んできた', holdMs:3200, t:'……返しに来たの？ えらいぢゃん♪' },
 { who:'npc_net', e:'happy', fxText:'漁師はそのまま、長ぐつに足を入れた', holdMs:2200, t:'おう、ありがとよ。……中、びしょびしょだな', stand:['mua','npc_net'] },
-{ who:'atsu', e:'normal', fxText:'灯台の窓で、また白い手袋が揺れる。大きく、大きく、ひと休み', holdMs:2800, t:'ミーアの、あれさ。歌の途中で息つぐとこだ。……ミーア、歌ってるつもりなんだよ…', portFx:'glove', stand:['mua','atsu'] },
+{ who:'atsu', e:'normal', fxText:'灯台の窓で、また白い手袋が揺れる。大きく、大きく、ひと休み', holdMs:2800, t:'ミーアの、あれさ。歌の途中で息つぐとこだ。……ミーア、歌ってるつもりなんだよ…', portFx:'glove', stand:['atsu','mua'] },
 { who:'mua', e:'surprise', fxText:'みゅあが大きく手を振り返す。手袋がぴたりと止まって、今度は小さく、何度も振り返してきた', holdMs:3500, t:'いまの、あたしにだよね！？ 返事きたぁ〜✨', portFx:'glove' },
 { who:'mochimaru', e:'wink', fxText:'もちまるも、みゅあのとなりで両手を振った', holdMs:2300, t:'鳴らなくても、ちゃんと届くっちー。ぼくの鈴と、おんなじだっちー' },
 { who:'takt', e:'happy', t:'ええ、届いていますね。灯台へ行きましょう。歌がどこへ行ったのか、ミーアさんなら知っているはずです', portFx:'lamp' },

@@ -74,7 +74,9 @@ async function measure() {
     // 数字は演出の時刻ではなく、実際の時刻で増える。最後の数値も確認してから文字幅を測る。
     const log = next.log.at(-1);
     if (dodge ? log.v !== 0 : !(log.v > 0)) throw Error('ダメージの条件 ' + label);
-    const expected = dodge ? 'ノーダメージ' : (foe ? '−' : '') + log.v.toLocaleString();
+    // 2体以上に当たった時は「合計」が付く
+    const many = foe && (log.vs || []).filter((v) => v > 0).length > 1;
+    const expected = dodge ? 'ノーダメージ' : (many ? '合計 ' : '') + (foe ? '−' : '') + log.v.toLocaleString();
     for (let i = 0; i < 50 && num.textContent !== expected; i++) await new Promise((done) => setTimeout(done, 50));
     watch.disconnect();
     if (num.textContent !== expected || values.some((v) => /^[−-]?0$/.test(v))) failures.push(label + ' 数字 ' + values.join('→'));
