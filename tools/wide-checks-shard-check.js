@@ -111,6 +111,22 @@ for (const n of [1, 2, 3, 4, 5, 8, 10]) {
     && whole.every(c => !e.includes(c) && namesIn(fs.readFileSync(path.join(__dirname, c), 'utf8')).every(n => e.includes(`${c} --part ${n}`))) && all.filter(c => !whole.includes(c)).every(c => e.includes(c)));
   ck('小分けの名前なしなら全部を見る・知らない名前は止める', same(pick(['a', 'b'], []), ['a', 'b']) && same(pick(['a', 'b'], ['--part', 'b']), ['b'])
     && (() => { try { pick(['a'], ['--part', 'x']); return false; } catch { return true; } })());
+  const stories = 'mode/beat-quest-teach-later-check.js', first = 'mode/beat-quest-ep1-flow-check.js', news = 'changelog/news-board-check.js';
+  const expected = [
+    ...['ep7-390', 'ep7-320', 'ep6', 'ep3', 'ep2-4'].map(k => `${stories} --part ${k}`),
+    ...['Mocchi', 'Tiger', 'Suezo'].map(k => `${first} --part ${k}`),
+    ...['p390', 'p320', 'p360', 'p844', 'p568'].map(k => `${news} --part ${k}`),
+  ].sort();
+  const parts = expand([stories, first, news]);
+  ck('第1話・その後の話・お知らせの全組を2・4・8・10台で各1回だけ回す', [2, 4, 8, 10].every(n =>
+    same(rc.shardPlan(parts, n, fillTimes(parts, times), true).flatMap(sh => sh.commands).sort(), expected)));
+  const firstTimes = rc.prExecutionTimes([], {}), recent = rc.prExecutionTimes([], { [parts[0]]: 37 });
+  ck('同時に開いていた組にそれぞれ初期の秒数があり、実測を優先する',
+    parts.every(c => firstTimes[c] > 0) && recent[parts[0]] === 37);
+  const busy = [`${stories} --part ep7-320`, `${first} --part Tiger`, `${news} --part p844`, 'mode/beat-quest-fx-off-check.js'];
+  ck('ブラウザの重い通しは同じ台なら重ねず、別の台なら分ける',
+    rc.planLanes(busy, 4, times).lanes.some(l => busy.every(c => l.commands.includes(c))) &&
+    rc.shardPlan(busy, 4, times, true).every(sh => sh.commands.length === 1));
   const vc = 'browser/visual-compare-check.js', vcParts = expand([vc]);
   ck('手元で同時に回す時も CI と同じ小分け(撮り比べも)・秒数の表を作り直す回は分けない', same(rc.localParts(all), e) && vcParts.length === 7 && same(rc.localParts([vc]), vcParts) && same(rc.localParts(all, { saveTimes: true }), all));
   ck('同じポートの検査を見落とさない(短い名前で受けていても)', same(rc.portsOf("const P = Number(process.env.PORT) || 8951, server = 1;"), [8951]) && same(rc.portsOf("const PORT = Number(process.env.CARD_PORT) || 8951;"), [8951]) && rc.portsOf('const wait = opts.timeout || 8000;').length === 0);
