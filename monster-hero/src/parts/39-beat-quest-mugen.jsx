@@ -26,9 +26,8 @@ const beatQuestMugenPower = (floor, kind = 'minion') => {
 };
 
 // ── 階の中身 ──
-// 扉の中の景色。扉ごとに変え、戦いの背景にもそのまま使う
-const BEAT_QUEST_MUGEN_PICS = Object.freeze(['bq_whisper_cave.webp', 'bq2_bg_undersea_passage.jpg', 'bq2_spot_undersea_cave.jpg', 'bq4_bg_gallery.webp', 'bq4_bg_flue.webp', 'bq4_bg_chains.webp', 'bq2_spot_night_reef.jpg', 'bq4_bg_quarry.webp', 'bq_op_05_night.jpg', 'bq4_bg_stairs.webp']);
-const BEAT_QUEST_MUGEN_HALL = 'bq_castle_cellar.webp', BEAT_QUEST_MUGEN_STAIRS = 'xmas_secret_passage.jpg', BEAT_QUEST_MUGEN_GUARD_PIC = 'bq2_bg_undersea_hall.jpg';
+// 階の景色(images/beat-quest-mugen/ の名前。縦横の絵は 39-beat-quest-mugen-ui.jsx の beatQuestMugenArt が選ぶ)。10階ごとに変わり、扉の奥に見える所でそのまま戦う(r1226-717)
+const beatQuestMugenScene = (floor, guard = false) => (guard ? (floor <= 20 ? 'mugen-guard-a' : 'mugen-guard-b') : `mugen-${Math.min(5, Math.max(1, Math.ceil(floor / 10)))}`);
 const BEAT_QUEST_MUGEN_DOORS = Object.freeze({ arm: '武器', mats: '素材2倍', item: '道具', strong: '強い敵', rest: 'ひと休み' });
 const beatQuestMugenSps = () => Object.keys(BEAT_QUEST_SPECIES);
 const beatQuestMugenShuffle = (list, rnd) => { const l = list.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
@@ -40,11 +39,11 @@ const beatQuestMugenGuardOf = (floor, week) => {
 // 階の中身。run の seed と階だけで決まるので、開き直しても同じ扉が並ぶ
 //   { guard: { sp, pic } } か { doors: [{ id, sp, pic, set }] }。set … 落ちる素材の場所
 const beatQuestMugenFloor = (seed, floor, week) => {
-  if (beatQuestMugenIsGuard(floor)) return { guard: { id: 'guard', sp: beatQuestMugenGuardOf(floor, week), pic: BEAT_QUEST_MUGEN_GUARD_PIC, set: '' } };
+  if (beatQuestMugenIsGuard(floor)) return { guard: { id: 'guard', sp: beatQuestMugenGuardOf(floor, week), pic: beatQuestMugenScene(floor, true), set: '' } };
   const rnd = beatQuestRng((seed ^ Math.imul(floor, 0x9e3779b1)) >>> 0), band = Math.floor((floor - 1) / BEAT_QUEST_MUGEN.band), sets = Object.keys(BEAT_QUEST_MAT_SETS);
   const restAt = band * BEAT_QUEST_MUGEN.band + 2 + beatQuestHash(`rest|${seed}|${band}`) % 3, base = beatQuestMugenShuffle(['arm', 'mats', 'item'], rnd); // ひと休みは、番人から番人の間に1回だけ(2〜4階目のどこか)
-  const third = floor === restAt ? 'rest' : floor > 2 && rnd() < 0.5 ? 'strong' : base[2], sps = beatQuestMugenShuffle(beatQuestMugenSps(), rnd), pics = beatQuestMugenShuffle(BEAT_QUEST_MUGEN_PICS, rnd);
-  return { doors: beatQuestMugenShuffle([base[0], base[1], third], rnd).map((id, i) => ({ id, sp: id === 'rest' ? '' : sps[i], pic: id === 'rest' ? BEAT_QUEST_MUGEN_HALL : pics[i], set: sets[Math.floor(rnd() * sets.length) % sets.length] })) };
+  const third = floor === restAt ? 'rest' : floor > 2 && rnd() < 0.5 ? 'strong' : base[2], sps = beatQuestMugenShuffle(beatQuestMugenSps(), rnd);
+  return { doors: beatQuestMugenShuffle([base[0], base[1], third], rnd).map((id, i) => ({ id, sp: id === 'rest' ? '' : sps[i], pic: beatQuestMugenScene(floor), set: sets[Math.floor(rnd() * sets.length) % sets.length] })) };
 };
 const beatQuestMugenFoe = (floor, door) => {
   const kind = door.id === 'guard' ? 'guard' : door.id === 'strong' ? 'strong' : 'minion', p = beatQuestMugenPower(floor, kind);
@@ -82,8 +81,8 @@ const beatQuestMugenLoot = (s, r, floor, door) => {
   return out;
 };
 
-// ── 保存の形 { v:1, week, best, guard, all, run } ──
-//   week … best(今週クリアした最深の階)と guard(今週たおした、いちばん深い番人の階)の週 / all … これまでの最深 / run … 潜っている途中(無ければ null)
+// ── 保存の形 { v:1, week, best, guard, all, by, sent, run } ──
+//   week … best(今週クリアした最深の階)と guard(今週たおした、いちばん深い番人の階)の週 / by … best を出した隊の種族 / sent … 順位へ送れた階 / all … これまでの最深 / run … 潜っている途中(無ければ null)
 //   run { seed, week, floor, at:'door'|'fight'|'camp', door, tries, exp, team:[{ k, hp:割合, x, xq }], charm, bag, next, safe, loose, last }
 const beatQuestMugenInt = (v, lo, hi, d) => (Number.isSafeInteger(v) && v >= lo && v <= hi ? v : d);
 const beatQuestMugenRunOf = (raw) => {
@@ -94,13 +93,14 @@ const beatQuestMugenRunOf = (raw) => {
   return { seed: raw.seed, week: typeof raw.week === 'string' ? raw.week : '', floor: raw.floor, at: raw.at, door: beatQuestMugenInt(raw.door, 0, 2, 0), tries: beatQuestMugenInt(raw.tries, 0, 99, 0), exp: beatQuestLapNum(raw.exp), team, charm: item(raw.charm, 'charm'), bag: (Array.isArray(raw.bag) ? raw.bag : []).map((id) => item(id, 'rest')).filter(Boolean).slice(0, BEAT_QUEST_ITEM_BAG),
     next: (Array.isArray(raw.next) ? raw.next : []).filter((v) => beatQuestArmBox(v) && item(v.id, 'rest') && typeof v.key === 'string').map((v) => ({ id: v.id, key: v.key })), safe: beatQuestMugenBag(raw.safe), loose: beatQuestMugenBag(raw.loose), last: beatQuestMugenBag(raw.last) };
 };
-const beatQuestNormalizeMugen = (raw, week = beatQuestWeekKey()) => { const r = beatQuestArmBox(raw) ? raw : {}, now = r.week === week; return { week, best: now ? beatQuestLapNum(r.best, 9999) : 0, guard: now ? beatQuestLapNum(r.guard, 9999) : 0, all: beatQuestLapNum(r.all, 9999), run: beatQuestMugenRunOf(r.run), raw: r }; };
+const beatQuestMugenBy = (l) => (Array.isArray(l) ? l : []).filter((x) => typeof x === 'string' && /^[A-Za-z]{2,32}$/.test(x)).slice(0, 3);
+const beatQuestNormalizeMugen = (raw, week = beatQuestWeekKey()) => { const r = beatQuestArmBox(raw) ? raw : {}, now = r.week === week; return { week, best: now ? beatQuestLapNum(r.best, 9999) : 0, guard: now ? beatQuestLapNum(r.guard, 9999) : 0, by: now ? beatQuestMugenBy(r.by) : [], sent: now ? beatQuestLapNum(r.sent, 9999) : 0, all: beatQuestLapNum(r.all, 9999), run: beatQuestMugenRunOf(r.run), raw: r }; };
 // 読む。壊れた JSON・先の版は使わない(mugenOk が偽の間は書かない)
 const beatQuestMugenState = (raw, readOk = true) => { const none = raw === null || raw === undefined, ok = readOk === true && (none || (beatQuestArmBox(raw) && raw.v === 1)); return { mugenOk: ok, mugen: beatQuestNormalizeMugen(ok ? raw : null) }; };
-const beatQuestMugenForSave = (m) => ({ ...m.raw, v: 1, week: m.week, best: m.best, guard: m.guard, all: m.all, run: m.run });
-const beatQuestMugenNow = (s) => { const m = s && s.mugen; return !m ? beatQuestNormalizeMugen(null) : m.week === beatQuestWeekKey() ? m : { ...m, week: beatQuestWeekKey(), best: 0, guard: 0 }; };
+const beatQuestMugenForSave = (m) => ({ ...m.raw, v: 1, week: m.week, best: m.best, guard: m.guard, by: m.by, sent: m.sent, all: m.all, run: m.run });
+const beatQuestMugenNow = (s) => { const m = s && s.mugen; return !m ? beatQuestNormalizeMugen(null) : m.week === beatQuestWeekKey() ? m : { ...m, week: beatQuestWeekKey(), best: 0, guard: 0, by: [], sent: 0 }; };
 // 階をクリアした後の記録。週をまたいだ続きは、今週の最深と始める階には数えない(これまでの最深には数える)
-const beatQuestMugenReach = (m, r, floor) => { const now = r.week === m.week; return { ...m, all: Math.max(m.all, floor), ...(now ? { best: Math.max(m.best, floor), guard: beatQuestMugenIsGuard(floor) ? Math.max(m.guard, floor) : m.guard } : {}) }; };
+const beatQuestMugenReach = (m, r, floor, s) => { const now = r.week === m.week; return { ...m, all: Math.max(m.all, floor), ...(now ? { ...(floor > m.best ? { best: floor, by: beatQuestMugenBy(beatQuestFieldParty(s.party, s.starter).members.map((x) => x.sp)) } : {}), guard: beatQuestMugenIsGuard(floor) ? Math.max(m.guard, floor) : m.guard } : {}) }; };
 // 始められる階: 地下1階と、今週たおした番人の次の階
 const beatQuestMugenStarts = (m) => (m.guard ? [1, m.guard + 1] : [1]);
 
@@ -131,7 +131,7 @@ const beatQuestMugenDoorOf = (r) => { const F = beatQuestMugenFloor(r.seed, r.fl
 const beatQuestMugenEnter = (s, at = 0) => {
   const m = beatQuestMugenNow(s), r = m.run; if (!beatQuestMugenReady(s) || !r || r.at !== 'door' || (s.battle && !s.battle.over)) return null;
   const door = beatQuestMugenDoorOf({ ...r, door: at });
-  if (door.id === 'rest') { const run = { ...r, floor: r.floor + 1, last: beatQuestMugenBag(null), team: r.team.map((x) => ({ ...x, hp: Math.min(1, x.hp + BEAT_QUEST_MUGEN.rest) })) }; return { mugen: { ...beatQuestMugenReach(m, r, r.floor), run }, battle: beatQuestMugenHold(s, run) }; }
+  if (door.id === 'rest') { const run = { ...r, floor: r.floor + 1, last: beatQuestMugenBag(null), team: r.team.map((x) => ({ ...x, hp: Math.min(1, x.hp + BEAT_QUEST_MUGEN.rest) })) }; return { mugen: { ...beatQuestMugenReach(m, r, r.floor, s), run }, battle: beatQuestMugenHold(s, run) }; }
   const run = { ...r, at: 'fight', door: at, tries: 1 }; return { mugen: { ...m, run }, battle: beatQuestItemBegin(beatQuestMugenMake(s, run, door, BEAT_QUEST_MUGEN.heal), r.charm, false, r.bag), last: null, mugenOut: null };
 };
 // 中断した所から。戦いの途中で閉じていた時は、その階の戦いを始めからもう1回。それも閉じていたら、倒れたのと同じ
@@ -161,7 +161,7 @@ const beatQuestMugenResolve = (s, battle) => {
   const next = { ...r, exp, tries: 0, next: [], team: beatQuestMugenTeam(beatQuestFieldParty(s.party, s.starter), members), last: loot, ...(guard ? { at: 'camp', safe: beatQuestMugenBagAdd(r.safe, loose), loose: none } : { at: 'door', floor: r.floor + 1, loose }) };
   // 番人の石(週1つ)。20階より深い番人をたおした時。持っている石と週の数え方は、今までのまま
   const stone = guard && r.floor >= BEAT_QUEST_AWAKE_WEEKLY.keeperDepth && r.week === m.week && beatQuestAwakeMatsOn() ? beatQuestAwakeGrant(s.mats, s.weekly, m.week, 'keeper') : null;
-  return { ...base, farm, ...(stone ? { weekly: stone.weekly, ...(stone.got ? { mats: stone.mats } : {}) } : {}), mugen: { ...beatQuestMugenReach(m, r, r.floor), run: next }, battle: { ...battle, members, run: { ...run, farmExp: shared, itemNext: [], ...(stone && stone.got ? { keeper: true } : {}) } } };
+  return { ...base, farm, ...(stone ? { weekly: stone.weekly, ...(stone.got ? { mats: stone.mats } : {}) } : {}), mugen: { ...beatQuestMugenReach(m, r, r.floor, s), run: next }, battle: { ...battle, members, run: { ...run, farmExp: shared, itemNext: [], ...(stone && stone.got ? { keeper: true } : {}) } } };
 };
 // 合間に道具を使った後の隊を、潜っている記録にも写す(39-beat-quest-items.jsx の beatQuestItemSpend から)
 const beatQuestMugenKeep = (s, b) => { const m = beatQuestMugenNow(s), r = m.run; return r && b.run.mugen ? { mugen: { ...m, run: { ...r, team: beatQuestMugenTeam(beatQuestFieldParty(s.party, s.starter), b.members), bag: b.run.itemBag || [], next: b.run.itemNext || [] } } } : {}; };

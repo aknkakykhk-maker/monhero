@@ -36,7 +36,7 @@ const beatQuestPaleOf = (b, back) => {
 };
 const beatQuestStoryBattleBgStyle = (b, back = false) => {
   const run = b?.run;
-  if (run?.mugen) return { '--bq-ch2-battle-bg': `url("images/story-bg/${run.pic}")` };
+  if (run?.mugen) return { '--bq-ch2-battle-bg': `url("${beatQuestMugenArt(run.pic)}")` };
   if (beatQuestPaleOf(b, back)) return { '--bq-ch2-battle-bg': `url("${BEAT_QUEST_PALE.src}")` };
   if (!Number.isInteger(run?.story) || run.train || run.cond || typeof STORY_SCENE_IMAGES === 'undefined') return undefined;
   // 第4章以降は台本の山場の場所で3戦。仮絵を差し替える時も物語側の対応表だけを直す。
@@ -1798,7 +1798,7 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide, onPred, onHurt
   const stack = !foeTurn; // 味方の番は、左上の札の列の続きに置く
   return (
     <div className={`bqp-field${foeTurn ? ' foeturn' : ''}`}>
-      <div className="bqp-bg" aria-hidden="true"><i className="bqp-sky" /><i className="bqp-near" /></div>
+      <div className={`bqp-bg${b.run && b.run.mugen ? ' mg' : ''}`} aria-hidden="true"><i className="bqp-sky" /><i className="bqp-near" /></div>
       {foeStage ? <BeatQuestFoeStage foe={b.foe} stage={foeStage} turn={foeTurn} brace={brace} open={open} down={b.killed || hp <= 0} /> : <><i className="bqfl-sun" aria-hidden="true" /><div className="bqp-foe-art" style={beatQuestFootGap(BEAT_QUEST_FOOT_GAP.FOE, b.foe.look || b.foe.sp, 0.045)}><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art${b.killed || hp <= 0 ? ' down' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} />{b.killed || hp <= 0 || Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, b.foe.look || b.foe.sp) ? null : <BeatQuestFoeLight src={beatQuestMonImg(b.foe.look || b.foe.sp)} />}</div></>}
       <div className="bqp-allies" aria-hidden="true">
         {b.members.map((m, i) => <div key={i} className={`f p${i === front ? 0 : rest.indexOf(i) + 1}${n === 1 ? ' solo' : ''}${m.hp <= 0 ? ' gone' : ''}${m.wield && m.sp !== 'Tiger' ? ' side' : ''}${fp && !b.over && m.hp > 0 && (fp.target === 'all' || fp.aim === i) ? ' aim' : ''}`} style={beatQuestFootGap(BEAT_QUEST_FOOT_GAP.MEM, m.wield && m.sp !== 'Tiger' ? '' : m.sp, 0)}><BeatQuestSceneArt m={held[i]} size={BEAT_QUEST_POLISH_ART} className={m.hp <= 0 ? 'down' : ''} /></div>)}
@@ -2517,16 +2517,16 @@ const BEAT_QUEST_ADVENTURE_SHEET_CSS = `
 /* 初めての武器で「パーティに入れてみる」は窓の外枠だけ。中の3体の表示・選択は結果の画面が担当。 */
 `;
 
-// ── ランキングの窓(④・設計 r1211-039)。今週のボス(4ラウンドで与えた合計ダメージ)と深層の最深到達階。上位50 ──
-// 体験版(台帳 r1215-001 GAPS 11): 深層は第12章の後の遊びでまだ入れないので、「深層」のタブを出さない。深層を入れるときに偽にする
+// ── ランキングの窓(④・設計 r1211-039)。今週のボス(4ラウンドで与えた合計ダメージ)と無限回廊の深さ(週ごと)。上位50 ──
+// 体験版(台帳 r1215-001 GAPS 11): 無限回廊の順位は無限回廊の入口から開く(kind)。ここの切り替えは出さない
 const BEAT_QUEST_RANK_NO_DEPTH = true;
-const BeatQuestRankSheet = ({ st, onClose }) => {
-  const [tab, setTab] = React.useState('boss');
+const BeatQuestRankSheet = ({ st, onClose, kind = 'boss' }) => { // kind 'depth' … 無限回廊の入口から開いた時(39-beat-quest-mugen-ui.jsx)
+  const [tab, setTab] = React.useState(kind);
   const [rows, setRows] = React.useState(undefined); // undefined … 読み中 / null … 読めない
   const week = beatQuestWeekKey();
   React.useEffect(() => {
     let alive = true; setRows(undefined);
-    beatQuestRankFetch(tab, tab === 'boss' ? week : 'all').then((r) => { if (alive) setRows(r); });
+    beatQuestRankFetch(tab, week).then((r) => { if (alive) setRows(r); });
     return () => { alive = false; };
   }, [tab]);
   const boss = beatQuestTurnWeeklyBoss();
@@ -2538,15 +2538,15 @@ const BeatQuestRankSheet = ({ st, onClose }) => {
         {BEAT_QUEST_RANK_NO_DEPTH ? null : (
           <div className="who two" data-beat-quest-rank-tabs>
             <button type="button" aria-pressed={tab === 'boss'} onClick={() => setTab('boss')}><b>今週のボス</b></button>
-            <button type="button" aria-pressed={tab === 'depth'} onClick={() => setTab('depth')}><b>深層</b></button>
+            <button type="button" aria-pressed={tab === 'depth'} onClick={() => setTab('depth')}><b>無限回廊</b></button>
           </div>
         )}
         <div className="rank-h">
-          <b>{tab === 'boss' ? `${boss.name}へのダメージ` : '深層の最深到達階'}</b>
-          <small>{tab === 'boss' ? `4ターンの合計 × 段の倍率・自己ベスト ${(st.rank && st.rank.week === week ? st.rank.best : 0).toLocaleString()}` : '装備とマスモンを育てて潜る'}</small>
+          <b>{tab === 'boss' ? `${boss.name}へのダメージ` : '無限回廊の深さ'}</b>
+          <small>{tab === 'boss' ? `4ターンの合計 × 段の倍率・自己ベスト ${(st.rank && st.rank.week === week ? st.rank.best : 0).toLocaleString()}` : `今週の最深 ${st.mugen && beatQuestMugenNow(st).best ? `地下${beatQuestMugenNow(st).best}階` : '—'}・同じ階なら先に着いた人が上`}</small>
         </div>
         {rows === undefined ? <p className="cnt"><small>読み込み中</small></p>
-          : !rows || !rows.length ? <p className="cnt"><small>{tab === 'depth' ? '深層はまだ開いていない' : 'まだ記録が無い'}</small></p>
+          : !rows || !rows.length ? <p className="cnt"><small>まだ記録が無い</small></p>
             : (
               <ol className="mhqb-rank">
                 {rows.map((r, k) => (

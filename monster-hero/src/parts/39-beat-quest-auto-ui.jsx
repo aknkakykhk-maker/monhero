@@ -56,10 +56,10 @@ const beatQuestLapBegin = async (no, tier = 2) => {
 const beatQuestLapGo = () => BEAT_QUEST_STORE.update((s) => {
   const b = s.battle; if (!b) return null; const next = beatQuestLapNext(b, beatQuestFieldParty(s.party, s.starter), beatQuestEquipOf(s, true)); return next === b ? null : { battle: next, last: null };
 });
-// 物語と修行は、味方が選んだ技だけ。第1話の初回の案内中は選べない。
+// 物語・修行・無限回廊(r1226-715)は、味方が選んだ技だけ。第1話の初回の案内中は選べない。
 const beatQuestAutoOneOn = (b) => {
   const run = b && b.run, now = beatQuestTurnNow(b);
-  return !!(run && now && !run.mugen && (run.lap || (now.who === 'ally' && (run.story || run.train) && !beatQuestLessonFight(run))));
+  return !!(run && now && (run.lap || (now.who === 'ally' && (run.story || run.train) && !beatQuestLessonFight(run))));
 };
 // 自動で技を選ぶ・敵の番を進めるのは周回だけ。保存待ちに番が変わったら打たない。
 const beatQuestAutoDo = async (techId = '', expected = null) => {

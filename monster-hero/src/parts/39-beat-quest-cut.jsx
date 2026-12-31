@@ -190,6 +190,6 @@ const beatQuestCut = async (opt, swap) => {
   } catch (_) { return once(); } finally { if (was) was.off(); if (el) el.remove(); if (el) BEAT_QUEST_CUT.on = null; }
 };
 // 戦いの場所の絵(次の戦いの記録と同じ引き方)。無ければ今までの戦いの背景
-const beatQuestCutBg = (foe) => { if (foe && foe.cutPic) return `url("images/story-bg/${foe.cutPic}")`; const no = foe && foe.cutStory, v = no ? (beatQuestStoryBattleBgStyle({ foe, run: { story: no } }) || {})['--bq-ch2-battle-bg'] : ''; return v || `url("images/ui/beat-quest-battle/battle-bg.png")`; };
+const beatQuestCutBg = (foe) => { if (foe && foe.cutPic) return `url("${beatQuestMugenArt(foe.cutPic)}")`; const no = foe && foe.cutStory, v = no ? (beatQuestStoryBattleBgStyle({ foe, run: { story: no } }) || {})['--bq-ch2-battle-bg'] : ''; return v || `url("images/ui/beat-quest-battle/battle-bg.png")`; };
 // 次に出る敵(同じ戦いの次の姿なら、その敵のまま)
 const beatQuestCutNextFoe = (b) => { const run = b && b.run; if (!run || b.over !== 'win' || run.ended) return null; const foe = run.nextPhase ? { ...run.foes[run.step], phase: run.nextPhase } : run.foes[run.step + 1]; return foe ? { ...foe, cutStory: run.train ? 0 : run.story, cutStep:run.step+1, cutRetry:!!(run.replayPlan || run.nextPhase || !run.firstClear) } : null; };

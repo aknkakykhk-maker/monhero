@@ -32,6 +32,27 @@ const step = async (z, over = 'win') => { const i = fightDoor(z); assert(await z
 const toCamp = async (z, n = 5) => { for (let i = 0; i < n; i++) await step(z); };
 const total = (z) => { const f = z.val(FARM), it = z.val(ITEMS) || {}; return { shard: f.shard, mats: f.mats || {}, items: it, arms: z.val(ARMS).items.length }; };
 const tests = {
+  async '扉の影の表: 出る相手の全部があり、絵を測った数と合う(絵を差し替えたら測り直す)'() {
+    const ui = part('39-beat-quest-mugen-ui'), sharp = require('sharp'), table = vm.runInNewContext(`${cut(ui, 'const BEAT_QUEST_MUGEN_BODY = ', '// 幅は、')};BEAT_QUEST_MUGEN_BODY`), z = boot(), urls = [...new Set(['images-ally', 'images-enemy', 'images'].flatMap((f) => { try { return [...read(`data/images/${f}.js`).matchAll(/const (\w+)\s*=\s*"([^"]+)"/g)].map((m) => `${m[1]}|${m[2]}`); } catch (_) { return []; } }))].map((x) => x.split('|')), url = new Map(urls);
+    const extra = { Jack: 'JACK_IMG' }, sps = [...new Set([...Object.keys(z.BEAT_QUEST_SPECIES), 'Floriel'])];
+    await Promise.all(sps.map(async (sp) => {
+      const row = table[sp]; assert(row && row.length === 6, `${sp}: 表に無い`); const m = new RegExp(`\\b${sp}:\\s*(?:Object\\.freeze\\()?\\{\\s*id:'${sp}'[^\\n]*?imgUrl:\\s*(\\w+)`).exec(ally), src = url.get(m ? m[1] : extra[sp]); assert(src, `${sp}: 絵が見つからない`);
+      const { data, info: { width: W, height: H } } = await sharp(path.join(root, 'monster-hero', src.split('?')[0])).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); let a = W, b = 0, t = H, u = 0, n = 0, c = 0;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (data[(y * W + x) * 4 + 3] > 100) { if (x < a) a = x; if (x >= b) b = x + 1; if (y < t) t = y; if (y >= u) u = y + 1; n++; c += x; }
+      [a / W, t / H, b / W, u / H, c / n / W, W / H].forEach((v, i) => assert(Math.abs(v - row[i]) < 0.004, `${sp}: 表の${i + 1}番目 ${row[i]} が、絵では ${v.toFixed(3)}`));
+    }));
+  },
+  async '順位: 最深を出した隊が残り、印が入っている時だけ送り、送れた階を覚える。送れない時は次に送り直す'() {
+    const z = await start(base), W = '2026-12-28'; await z.up((s) => z.beatQuestMugenStart(s, 1, 7)); await step(z); let m = z.val(KEY); assert(m.best === 1 && m.sent === 0); eq(m.by, ['Mocchi', 'Tiger', 'Suezo']);
+    const src = cut(part('39-beat-quest-mugen-ui'), 'const BEAT_QUEST_MUGEN_RANK = ', 'const BEAT_QUEST_MUGEN_CSS');
+    const env = async (on, reply, st) => { const sent = [], ctx = { state: st, sent, Date, Object, Number, Promise, beatQuestMugenOn: () => true, beatQuestRankOn: () => on, BEAT_QUEST_RANK_GIVE_UP: ['late', 'bad', 'over_cap', 'locked'], beatQuestMugenNow: (s) => s.mugen, beatQuestRankPut: async (r) => { sent.push(json(r)); return reply(); } };
+      ctx.BEAT_QUEST_STORE = { get: () => ctx.state, update: async (fn) => { const p = fn(ctx.state); if (p) ctx.state = { ...ctx.state, ...p }; return !!p; } }; vm.runInNewContext(`${src};this.go = beatQuestMugenRankSend; this.R = BEAT_QUEST_MUGEN_RANK;`, ctx); await ctx.go(); return ctx; };
+    const st = (sent = 0) => ({ mugenOk: true, mugen: { week: W, best: 6, sent, by: ['Mocchi'] } });
+    let c = await env(false, () => ({ ok: true, place: 1 }), st()); assert(c.sent.length === 0 && c.state.mugen.sent === 0, '印が切の間は送らない');
+    c = await env(true, () => ({ ok: true, place: 3 }), st()); eq(c.sent, [{ kind: 'depth', score: 6, party: ['Mocchi'], period: W }]); assert(c.state.mugen.sent === 6 && c.R.place === 3); await c.go(); assert(c.sent.length === 1, '続けて同じ物を送らない');
+    c = await env(true, () => ({ ok: false, reason: 'network' }), st()); assert(c.state.mugen.sent === 0); await c.go(); assert(c.sent.length === 2, '通信の時は送り直す');
+    c = await env(true, () => ({ ok: false, reason: 'late' }), st()); assert(c.state.mugen.sent === 6 && c.R.place === 0);
+  },
   async '強さの表: 1階ごとに強くなり、始めは弱く、番人と強い敵は上乗せがある'() {
     const z = boot(); let was = { hp: 0, atk: 0 }; for (let d = 1; d <= 120; d++) { const p = z.beatQuestMugenPower(d); assert(p.hp > was.hp && p.atk > was.atk, `${d}階`); was = p; const g = z.beatQuestMugenPower(d, 'guard'); assert(g.hp > p.hp * 1.9 && g.atk > p.atk * 1.1); }
   },
