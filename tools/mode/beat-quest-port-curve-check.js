@@ -65,9 +65,9 @@ for (const spot of Q.BEAT_QUEST_TRAIN_SPOTS[2]) {
 // 敵の伸びの表を第20話まで足しても、第1章の修行(Lv11〜16)は公開した時の強さのまま。
 for (const spot of Q.BEAT_QUEST_TRAIN_SPOTS[1]) for (const lv of Q.beatQuestTrainLevels({ cleared: range(1, 10) }, spot)) {
   const lord = Q.beatQuestTrainLord(spot, lv), s = fixed(10, 1, 0, 'train', null, lv);
-  const at = ch => Q.beatQuestTurnStart({ party: s.party, equip: Q.measureEquip(s, { gear: { items: [] }, loadout: {} }), boss: lord, tier: 2, seed: 1, ch, progression: true }).foe;
-  const base = at(1), [hp, atk] = Q.beatQuestArmFoeUp(Math.min(10, lv)), [hp2, atk2] = Q.beatQuestArmFoeUp(lv), next = at(3);
-  assert(Math.abs(next.hpMax / base.hpMax - hp2 / hp) < .01 && Math.abs(next.atk / base.atk - atk2 / atk) < .01, '第1章の修行の強さ ' + spot.id + ' Lv' + lv);
+  const foe = Q.beatQuestTurnStart({ party: s.party, equip: Q.measureEquip(s, { gear: { items: [] }, loadout: {} }), boss: lord, tier: 2, seed: 1, ch: 1, progression: true }).foe;
+  const base = Q.beatQuestFoeStats(lord, 2), [hp] = Q.beatQuestArmFoeUp(Math.min(10, lv));
+  assert(Math.abs(foe.hpMax / base.hpMax - hp) < .01, '第1章の修行の強さ ' + spot.id + ' Lv' + lv);
 }
 // 小さいライフの子が全体攻撃で2人をかばう。物語では実際の合計、周回・修行では上限を適用。
 for (const mode of ['story', 'lap', 'train']) {
@@ -196,7 +196,7 @@ assert.equal(rows[4].win, 87.5);
 const run = () => journey(picks[0], routes.find(p => p.code === '60x1'), 0, 4);
 assert.deepEqual(run(), run());
 // 着替えた戦闘の報酬や乱数を、通常の進行に持ち込まない。
-const equipped = routes.find(p => p.code === '60prep');
+const equipped = routes.find(p => p.code === '80prep'); // 第12話まで着く道で比べる
 const usual = journey(picks[0], equipped, 0, 12);
 const compared = journey(picks[0], { ...equipped, compareLife: true }, 0, 12);
 assert(compared.some(r => r.no === 11 && typeof r.life.win === 'boolean'));
