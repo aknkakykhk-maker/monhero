@@ -40,6 +40,7 @@ const beatQuestGcDup = (farm, uid) => { const d = beatQuestGcDups(farm), n = Obj
 const beatQuestGcDupSet = (farm, uid, n, gone = '') => { const d = { ...beatQuestGcDups(farm) }; if (n > 0) d[uid] = n; else delete d[uid]; if (gone) delete d[gone]; return { ...farm, raw: { ...(farm.raw || {}), gearDup: d } }; };
 // まだ渡していない品
 const beatQuestGcOwed = (farm) => { const l = farm && farm.raw && farm.raw.gearOwed; return Array.isArray(l) ? l : []; };
+const beatQuestGcSlots = (it) => BEAT_QUEST_GC.slots + (it && it.lb === true ? 1 : 0); // lb … 枠を1つ増やした品(前の「限界突破」・パパス杉の丸太)
 const beatQuestGcStar = (dup) => 1 + BEAT_QUEST_ARM_GROW.stars.filter((n) => dup >= n).length;
 
 // ── 強さ ──
@@ -154,7 +155,7 @@ const beatQuestGcFuseLoot = (s, uid) => {
 // 移せる刻印の並び [{ it, x, cost }]。同じ仲間(防具どうし・アクセどうし)・鍵なし。drop … 入れ替えで消す刻印の id('' なら空き枠へ)
 const beatQuestGcMoves = (s, toUid, drop = '') => {
   const to = s.gear.items.find((x) => x.uid === toUid), kind = beatQuestGcKind(to); if (!to || !kind) return [];
-  const have = (to.insc || []).filter((x) => x.id !== drop); if (drop ? have.length === (to.insc || []).length : have.length >= BEAT_QUEST_GC.slots) return [];
+  const have = (to.insc || []).filter((x) => x.id !== drop); if (drop ? have.length === (to.insc || []).length : have.length >= beatQuestGcSlots(to)) return [];
   return s.gear.items.filter((it) => it !== to && !it.lock && beatQuestGcKind(it) === kind).flatMap((it) => (it.insc || []).filter((x) => !have.some((y) => y.id === x.id)).map((x) => ({ it, x, cost: beatQuestRerollCost({ rarity: beatQuestGcRarity(it) }) })))
     .sort((a, b) => beatQuestGcInscPct(b.x, b.it) - beatQuestGcInscPct(a.x, a.it));
 };
