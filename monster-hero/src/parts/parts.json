@@ -595,6 +595,10 @@
       "role": "ビートクエストの28体(体験版の3体のほか)の、武器の技と自分の技の表。数字の段 BEAT_QUEST_ARM_GRADES・武器の技 BEAT_QUEST_ARM_ALL・自分の技 BEAT_QUEST_ARM_ALL_OWN。使うのは 39-beat-quest-arm.jsx。公開の印 BEAT_QUEST_ALL31_ON(切)"
     },
     {
+      "file": "39-beat-quest-arm-all-motion.jsx",
+      "role": "ビートクエストの28体の武器の技の動き。技の名前(39-beat-quest-arm-all.jsx)ごとに、data/bout-moves/<なかま>.js のどの振り付けを使うかの表。引くのは 39-beat-quest-bout.jsx の beatQuestArmMotion"
+    },
+    {
       "file": "39-beat-quest-arm.jsx",
       "role": "ビートクエストの武器と技の作り直しの土台(r1223-229〜241)の計算と保存の形だけ。武器20種の役割の表・技のつながりの倍率・効果をかける/使い切る・敵の番とラウンドの終わり・新しいキー mh_beat_quest_open_weapons_v3・mh_beat_quest_open_wield_v3 の正規化・1体4枠・重ねる・分解。戦いと画面へはまだつないでいない",
       "pure": true

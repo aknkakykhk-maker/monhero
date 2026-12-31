@@ -11,7 +11,7 @@
 MSX_FX_MOVES.monol = (() => {
   const K = MSX_KIT, H = msxHs, TAU = MSX_FX_TAU, RIM = '#ff6ac0', RED = '#ff2438', ORG = '#ff9a4a', AUR = ['#4affb4', '#4ad0ff', '#a07aff', '#ff7ad8'];
   const ok = (S, q) => S.res !== 'evade' && !(S.fin && S.res === 'hit' && q > 230), live = (S) => S.res === 'hit' && !S.fin, RX = (S, q) => (S.res === 'hit' ? S.rx(q) : { x: 0, y: 0, sx: 1, sy: 1 });
-  const dusk = (c, S, a, col) => { if (a > 0.01) msxPic(c, 'white', (S.ax + S.tx) / 2, S.G - S.H * 0.3, S.H * 2.2, a, 0, 2, 1, col); };
+  const dusk = (c, S, a, col) => { if (a > 0.01) msxPic(c, 'white', (S.ax + S.tx) / 2, S.G - S.H * 0.3, S.H * 2.2 / (S.cz || 1), a, 0, 2, 1, col); };
   // ---- 板 ---- x, y = まん中 / h 高さ / yaw 横へ回る・pitch 前後へ倒れる・roll 画面の中で回る(ラジアン)/ dp 厚み / a 濃さ / sh 面の暗さの色
   // 返す値 = 見えている面(正面か裏)の (u, v) → 画面の場所 [x, y](u, v は 0〜1)。.on = 面が見えている
   const slab = (c, S, x, y, h, o = {}) => {

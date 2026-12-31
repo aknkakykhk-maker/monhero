@@ -33,7 +33,7 @@ MSX_FX_MOVES.ark = (() => {
   const KINS = ['arkStar', ...[0, 1].flatMap((n) => [`arkWing${n}`, `arkFeather${n}`, `arkGlow${n}`])], dyed = (c, k) => !!c.suf && c.has(k + c.suf);
   const kin = (S) => KIN[S.sp] || KIN.Ark, haloAt = (S, q) => S.pt(S.hit + q, 0, S.sp === 'Iblis' ? 0.82 : 0.84);
   const ok = (S, q) => S.res !== 'evade' && !(S.fin && S.res === 'hit' && q > 230), live = (S) => S.res === 'hit' && !S.fin, RX = (S, q) => (S.res === 'hit' ? S.rx(q) : { x: 0, y: 0, sx: 1, sy: 1 });
-  const dusk = (c, S, a, col) => { if (a > 0.01) msxPic(c, 'white', (S.ax + S.tx) / 2, S.G - S.H * 0.3, S.H * 2.2, a, 0, 2, 1, col); };
+  const dusk = (c, S, a, col) => { if (a > 0.01) msxPic(c, 'white', (S.ax + S.tx) / 2, S.G - S.H * 0.3, S.H * 2.2 / (S.cz || 1), a, 0, 2, 1, col); };
   // 光の輪。R 横の半径・ry つぶれ・rot 傾き・u0〜u1 = 描く所(0〜1 で1周)・front = true 手前の半分だけ / false 奥の半分だけ
   const ring = (c, S, x, y, R, o = {}) => { const a = o.a == null ? 1 : o.a; if (a <= 0.01 || R < 2) return; const ry = o.ry == null ? 0.3 : o.ry, rot = o.rot || 0, C = Math.cos(rot), Z = Math.sin(rot), n = o.n || (R > 55 ? 22 : 14), col = o.col || kin(S).r, w = o.w || R * 0.09, P = []; let u0 = o.u0 || 0, u1 = o.u1 == null ? 1 : o.u1; if (o.front === true) { u0 = 0; u1 = 0.5; } else if (o.front === false) { u0 = 0.5; u1 = 1; } const at = (u) => { const X = Math.cos(u * TAU) * R, Y = Math.sin(u * TAU) * R * ry; return [x + X * C - Y * Z, y + X * Z + Y * C]; }; for (let i = 0; i <= n; i++) P.push(at(msxLp(u0, u1, i / n)));
     const gk = o.col ? 'halo' : `arkGlow${kin(S).n}`, gt = o.col || ''; msxStrip(c, P, w * 4.2, w * 4.2, gk, a * 0.7, a * 0.7, gt); msxStrip(c, P, w * 1.7, w * 1.7, gk, a, a, gt); msxStrip(c, P, w * 0.8, w * 0.8, 'halo', a, a);

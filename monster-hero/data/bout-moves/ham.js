@@ -35,7 +35,7 @@ MSX_FX_MOVES.ham = (() => {
     const at = (X, Y) => { let x = w / 2 - X * w, y = -h + Y * h; const v = msxEz((Y - 0.69) / 0.15); for (const [an, wx, px] of [[F, msxEz((X - 0.47) / 0.13), 0.655], [B, msxEz((0.45 - X) / 0.13), 0.29]]) { const g = an * v * wx; if (!g) continue; const cx = w / 2 - px * w, cy = -h + 0.755 * h, dx = x - cx, dy = (y - cy) * (1 + (st - 1) * v * wx), C = Math.cos(g), Z = Math.sin(g); x = cx + dx * C - dy * Z; y = cy + dx * Z + dy * C; } return [x, y]; };
     let up = XS.map((X) => at(X, LEGY[0])); for (let j = 1; j < LEGY.length; j++) { const lo = XS.map((X) => at(X, LEGY[j])); for (let i = 0; i < XS.length - 1; i++) c.quad(k, [up[i + 1], up[i], lo[i], lo[i + 1]], [1 - XS[i + 1], LEGY[j - 1], 1 - XS[i], LEGY[j]]); up = lo; } c.restore(); c.tint = 0; };
   // 小技の時だけ、会場をその技の色で少し沈める(1枚だけ)
-  const dusk = (c, S, a, dark) => { if (a > 0.01) msxPic(c, 'white', (S.ax + S.tx) / 2, S.G - S.H * 0.3, S.H * 2.2, a, 0, 2, 1, dark); };
+  const dusk = (c, S, a, dark) => { if (a > 0.01) msxPic(c, 'white', (S.ax + S.tx) / 2, S.G - S.H * 0.3, S.H * 2.2 / (S.cz || 1), a, 0, 2, 1, dark); };
   // 打撃の打点: 小さい白い芯と、つぶれた衝撃の輪
   const dent = (c, S, q, x, y, z, col, an = 0) => { if (q < 0 || q > 260 || !on2(S)) return; const u = msxO3(q / 240), f = 1 - msxPr(q, 70, 190); msxPic(c, 'orb', x, y, z * 1.5 * msxO3(q / 50), f * 0.9, 0, 1, 1, col); msxPic(c, 'orb', x, y, z * 0.7, f); msxPic(c, 'ring', x, y, z * (0.6 + 1.9 * u), (1 - u) * 1.2, an, 0.45, 1, col); };
   // 振り付け(k)の場所と傾きのまま、脚を上げた姿で描く。使う間は k を a0 にする。n = 残像の数
