@@ -1098,6 +1098,8 @@ const Audio_ = (() => {
     "audio/se-x-beat-silver.mp3": "1c644b6568a5",
     "audio/se-x-beat-stop.mp3": "46e685748448",
     "audio/se-x-beat-wood.mp3": "452e4ee177c9",
+    "audio/se-x-festival-learn.mp3": "50fb3da10352",
+    "audio/se-x-festival-scroll.mp3": "70dd688fe5fc",
     "audio/se-x-forge-done.mp3": "039da0bd8919",
     "audio/se-x-forge-engrave.mp3": "3e229f53e7c1",
     "audio/se-x-forge-heat.mp3": "ab6a1b195a43",

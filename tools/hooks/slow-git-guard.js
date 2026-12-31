@@ -42,4 +42,4 @@ function main() {
   return 2;
 }
 if (require.main === module) { let code = 0; try { code = main(); } catch (e) { code = 0; } process.exit(code); }
-module.exports = { judge };
+module.exports = { judge, bare };
