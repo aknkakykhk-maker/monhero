@@ -34,7 +34,7 @@ const beatQuestGcInscText = (x, it) => `${beatQuestGcInscName(x.id)} +${beatQues
 const beatQuestGcSay = (it, dup) => {
   const fx = beatQuestGcItemFx(it, dup), b = BEAT_QUEST_GEAR_BY_ID[it.base], own = Object.keys(b.fx).filter((k) => k !== 'hateBias');
   const nums = [['攻撃', 'atkFlat'], ['ライフ', 'hpFlat'], ['防御', 'defFlat'], ['素早さ', 'spdFlat']].filter(([, k]) => fx[k]).map(([n, k]) => `${n} ${fx[k] > 0 ? '+' : '−'}${Math.abs(fx[k])}`).join('・');
-  const more = fx.healUp ? `鈴と笛の回復 +${Math.round(fx.healUp * 100)}%` : own.length ? [b.gain, b.cost].filter(Boolean).map(bqgStatCaption).map((x) => (x.startsWith('攻撃 +') ? x.replace('攻撃 +', '攻撃 さらに +') : x)).join('・') : ''; // 数字の行の攻撃と、割合の攻撃を分ける
+  const more = fx.healer ? beatQuestGcHealSay() : own.length ? [b.gain, b.cost].filter(Boolean).map(bqgStatCaption).map((x) => (x.startsWith('攻撃 +') ? x.replace('攻撃 +', '攻撃 さらに +') : x)).join('・') : ''; // 数字の行の攻撃と、割合の攻撃を分ける
   return [nums, [more, fx.hateBias > 0 ? 'ヘイト増加' : fx.hateBias < 0 ? 'ヘイト減少' : ''].filter(Boolean).join('・')];
 };
 // 語の途中で折れないよう、「・」の区切りごとに1つにまとめる。間で区切り、行の終わりに「・」を残さない(地図の札と同じ)

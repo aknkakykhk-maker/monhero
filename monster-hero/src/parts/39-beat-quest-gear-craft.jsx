@@ -13,7 +13,6 @@ const BEAT_QUEST_GC = Object.freeze({
   dropMul: 0.5,                                     // 落ちる割合は武器の半分(武器とは別のくじ)
   slots: 2, capMul: 1.5,                            // 刻印の枠 / 1体に合わせた上限 = その刻印のいちばん良い数 × これ
   insc: Object.freeze({ N: Object.freeze([0, 1]), U: Object.freeze([1, 1]), R: Object.freeze([1, 2]), L: Object.freeze([2, 2]) }), // 付く数(少〜多)
-  healUp: 0.1,                                      // 癒しの花: 回復の技で戻る量
 });
 // 場所ごとの品。武器の5種(BEAT_QUEST_FARM_SETS)と同じ分け方。kiki_ribbon はレア度ごとに別の土台を持つ1つの品。ここに無い品(第2章からの品・ムーの角笛)は、作れない・落ちない
 const BEAT_QUEST_GC_SETS = Object.freeze({
@@ -65,7 +64,6 @@ const beatQuestGcItemFx = (it, dup = 0) => {
   const fxMul = beatQuestGearBaseFxMul({ star: it.star });
   for (const [k, v] of Object.entries(b.fx)) out[k] = BEAT_QUEST_PLUS_KEYS.includes(k) && v > 0 ? Math.round(v * fxMul * 1000) / 1000 : v;
   const profile = beatQuestArmorProfileFor(it); if (profile && profile.fx && Number.isFinite(profile.fx.hateBias)) out.hateBias = beatQuestGearOrderOf(profile.fx, 'hateBias');
-  if (out.healer) { delete out.healer; out.healUp = BEAT_QUEST_GC.healUp; } // 癒しの花の「攻撃できない」は、武器1本 = 技1つの決まりとぶつかる
   return out;
 };
 // 1品だけを見せる時の効き目(刻印こみ。1体に合わせた上限は掛けない)
@@ -80,8 +78,8 @@ const beatQuestGcEquipFx = (c, record, key, noWeapon, farm) => {
   for (const [id, v] of Object.entries(sum)) { const d = BEAT_QUEST_INSC_BY_ID[id]; if (d && d.fx && v) fx[d.fx] = Math.round(((fx[d.fx] || 0) + Math.min(beatQuestGcInscCap(id), v) / 100) * 1000) / 1000; }
   return fx;
 };
-// 回復の技(鈴・笛)の効き目を伸ばす(癒しの花)
-const beatQuestGcTech = (t, fx) => (t && fx && fx.healUp && ['bell', 'flute'].includes(t.form) ? { ...t, fxUp: t.fxUp * (1 + fx.healUp) } : t);
+// 癒しの花の効き目の文。技を使うたびに、隊の全員のライフが戻る(割合は成績で変わる・39-beat-quest-turn.jsx の BEAT_QUEST_HEALER_RATE)。印を入れる前と同じ効き目を残す
+const beatQuestGcHealSay = () => `技ごとの隊の回復 +${Math.round(BEAT_QUEST_HEALER_RATE * 50)}〜${Math.round(BEAT_QUEST_HEALER_RATE * 150)}%`;
 
 // ── 刻印を付ける(作った時・落ちた時)。防具は能力・アクセは演奏 ──
 const beatQuestGcRollInsc = (kind, rarity, rnd = Math.random) => {

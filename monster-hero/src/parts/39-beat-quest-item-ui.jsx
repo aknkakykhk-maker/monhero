@@ -7,7 +7,7 @@ const beatQuestGearSays = (it, farm) => {
   if (!it) return []; const fx = beatQuestGearFxNow(it, farm), pv = beatGearPassiveOf(it), out = [], put = new Set();
   for (const [k, label] of BQG_FLAT_FX) if (bqgFlatVal(fx[k])) { const p = BQG_FLAT_PCT[k], same = p && fx[p]; if (same) put.add(p); out.push(`${label.replace('最大', '')} ${bqgFlatText(bqgFlatVal(fx[k]))}${same ? ` / ${bqgFxVal(p, fx[p])}` : ''}`); }
   const aims = [...BQG_NUM_FX, ['tapUp', 'タップ'], ['hateBias', 'ヘイト']].filter(([k]) => fx[k]); for (const [k, t] of aims) if (!put.has(k)) out.push(bqgFxText(k, fx[k], t));
-  if (fx.healUp) out.push(`鈴と笛の回復 +${bqgPct(fx.healUp)}%`);
+  if (fx.healer && beatQuestGcOn()) out.push(beatQuestGcHealSay());
   else if (pv) { const rest = bqgStatCaption(pv.text).replace(/[-－](?=\d)/g, '−').split('・').filter((x) => { const s = /^(.+?)\s*[+−]\s*\d+(?:\.\d+)?%$/.exec(x); return !s || !aims.some(([, t]) => t === s[1].trim()); }); out.push(...rest); }
   return out.map((x) => x.replace(/([+−])(?=\d)/g, '$1\u2060').replace(' / ', '\u00a0/\u00a0').replace(/^(\S{2,4}) (?=[+−])/, '$1\u00a0')); // 「+」と数の間で折らない
 };
