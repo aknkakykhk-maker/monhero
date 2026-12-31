@@ -2,7 +2,7 @@
 import cv2, sys, os, glob, numpy as np
 from PIL import Image
 SRC, OUT = sys.argv[1:3]; os.makedirs(OUT, exist_ok=True); tot = 0
-SIZE = {'pump': (800, 750), 'cookie': (320, 320), 'gh': (360, 420), 'lantern': (330, 440), 'pail': (384, 416), 'chest': (800, 720), 'sweet': (160, 160), 'charm1': (416, 520), 'charm2': (416, 520), 'charm3': (416, 520), 'charm': (416, 520), 'sack': (480, 570), 'claw': (270, 330), 'arm': (225, 330), 'pack': (264, 264), 'stall': (1100, 483), 'rail': (1500, 84)}; HIGH = {'title': 460, 'w': 190, 'knife': 420}
+SIZE = {'pump': (800, 750), 'cookie': (320, 320), 'gh': (360, 420), 'lantern': (330, 440), 'pail': (384, 416), 'chest': (800, 720), 'sweet': (160, 160), 'charm1': (416, 520), 'charm2': (416, 520), 'charm3': (416, 520), 'charm': (416, 520), 'sack': (480, 570), 'claw': (270, 330), 'arm': (225, 330), 'pack': (264, 264), 'stall': (1100, 483), 'hana': (640, 640), 'rail': (1500, 84)}; HIGH = {'title': 460, 'w': 190, 'knife': 420}
 for f in sorted(glob.glob(SRC+'/*.png')):
     n = os.path.basename(f)[:-4]; k = n if n in SIZE else n.split('-')[0]
     if k not in SIZE and k not in HIGH: continue

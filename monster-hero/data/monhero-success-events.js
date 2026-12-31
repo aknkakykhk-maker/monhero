@@ -75,17 +75,20 @@
   //   st … その選択肢で伸びる能力 / size … できばえごとの大きさ(「トレーニング1回ぶん」の倍数・能力1つあたり)。
   //     トレーニング1回の合計の平均は 1年目32・2年目51・3年目56。どの年も miss ≒ 1倍(損をしない)・good ≒ 1.3倍・great ≒ 2倍(monsuc-season-show-check.js が見張る)
   //   mem … 記念の品(育成が終わるまで効く・MEMENTO)。できばえを渡さない呼び方(おまかせ育成・試算)は good
-  //   版 … 1 = 12月(1年目) / 2 = 10月(1年目) / 3 = 10月(2年目) / 4 = 10月(3年目) / 5 = 12月(2年目) / 6 = 12月(3年目)
-  const SEA_V = 6;
+  //   版 … 1 = 12月(1年目) / 2 = 10月(1年目) / 3 = 10月(2年目) / 4 = 10月(3年目) / 5 = 12月(2年目) / 6 = 12月(3年目) / 7 = 4月(1年目)
+  //   free … 月の初めに起き、ターンを使わない行事(1月・4月・8月)。伸びは miss ≒ 0.5倍・good ≒ 0.7倍・great ≒ 1.1倍
+  const SEA_V = 7;
   const GRADES = Object.freeze(['miss', 'good', 'great']);
-  // 記念の品の効き目は、行事の月ごとに1種類(great … トレーニングの大成功の確率 / tech … 修行で技を覚える確率)。その育成の間だけ
-  const MEMENTO = Object.freeze({ xmas1: Object.freeze({ name: '雪のオーナメント', great: 0.03 }), hw1: Object.freeze({ name: 'かぼちゃの小さなランタン', tech: 0.04 }), hw2: Object.freeze({ name: 'おばけの人形', tech: 0.03 }), hw3: Object.freeze({ name: '金の包みのあめ', tech: 0.03 }), xmas2: Object.freeze({ name: '雪のもみの木', great: 0.02 }), xmas3: Object.freeze({ name: '贈り物のそり', great: 0.02 }) });
+  // 記念の品の効き目は、行事の月ごとに1種類(great … トレーニングの大成功の確率 / tech … 修行で技を覚える確率 / guts … 大会の試合を始める時のガッツ)。その育成の間だけ
+  const MEMENTO = Object.freeze({ xmas1: Object.freeze({ name: '雪のオーナメント', great: 0.03 }), hw1: Object.freeze({ name: 'かぼちゃの小さなランタン', tech: 0.04 }), hw2: Object.freeze({ name: 'おばけの人形', tech: 0.03 }), hw3: Object.freeze({ name: '金の包みのあめ', tech: 0.03 }), xmas2: Object.freeze({ name: '雪のもみの木', great: 0.02 }), xmas3: Object.freeze({ name: '贈り物のそり', great: 0.02 }), hana1: Object.freeze({ name: '一輪の桜', guts: 2 }) });
   const SHOW = Object.freeze({
     'ev.season.pdec1': Object.freeze({ since: 1, show: 'xmas', year: 1, lines: 'ev.season.pdec1.x', mem: 'xmas1', size: Object.freeze({ miss: 1.1, good: 1.4, great: 2.2 }),
       st: Object.freeze({ a: Object.freeze(['pow', 'tough']), b: Object.freeze(['hit', 'eva']), c: Object.freeze(['life', 'wise']) }) }),
     'ev.season.pdec2': Object.freeze({ since: 5, show: 'xm2', year: 2, lines: 'ev.season.pdec2.x', mem: 'xmas2', size: Object.freeze({ miss: 1.95, good: 2.5, great: 3.85 }),
       st: Object.freeze({ a: Object.freeze(['pow', 'tough']), b: Object.freeze(['hit', 'eva']), c: Object.freeze(['life', 'wise']) }) }),
     'ev.season.pdec3': Object.freeze({ since: 6, show: 'xm3', year: 3, lines: 'ev.season.pdec3.x', mem: 'xmas3', size: Object.freeze({ miss: 2.8, good: 3.65, great: 5.7 }),
+      st: Object.freeze({ a: Object.freeze(['pow', 'tough']), b: Object.freeze(['hit', 'eva']), c: Object.freeze(['life', 'wise']) }) }),
+    'ev.season.apr1': Object.freeze({ since: 7, show: 'hn1', year: 1, free: true, lines: 'ev.season.apr1.x', mem: 'hana1', size: Object.freeze({ miss: 0.7, good: 0.95, great: 1.5 }),
       st: Object.freeze({ a: Object.freeze(['pow', 'tough']), b: Object.freeze(['hit', 'eva']), c: Object.freeze(['life', 'wise']) }) }),
     'ev.season.poct1': Object.freeze({ since: 2, show: 'hw1', year: 1, lines: 'ev.season.poct1.x', mem: 'hw1', size: Object.freeze({ miss: 1.1, good: 1.4, great: 2.2 }),
       st: Object.freeze({ a: Object.freeze(['pow', 'tough']), b: Object.freeze(['hit', 'eva']), c: Object.freeze(['life', 'wise']) }) }),
@@ -550,7 +553,7 @@
         case 'boost': return ev.boost && Number.isFinite(Number(ev.boost[a])) ? Number(ev.boost[a]) : 0;
         case 'fail': return ev.fav && ev.fav === a ? EFFECT.fav : 0;
         case 'inj': return ev.flags && ev.flags.injRisk === s.turn ? EFFECT.inj : 1;
-        case 'guts': return ev.flags && ev.flags.guts === s.turn ? EFFECT.guts : 0;
+        case 'guts': return (ev.flags && ev.flags.guts === s.turn ? EFFECT.guts : 0) + memSum(ev, 'guts');
         case 'issa': return (has(s, 'yaruki') ? EFFECT.issaUp : 0) + (has(s, 'futekusare') ? EFFECT.issaDown : 0);
         default: return 0;
       }

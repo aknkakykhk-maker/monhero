@@ -39,6 +39,15 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2027-01-01 02:05', type:'update', group:'success', status:'new', releaseFlag:'monsucSeason', helpId:'success-dex',
+    title:'モンヒロサクセスに「花びらあつめ」を追加',
+    image:'images/success/season/news-hana1.webp?v=d9951ad019e9',
+    items:[
+      'モンヒロサクセスの1年目の花見が、指で遊べる「花びらあつめ」になりました。4月になると始まり、ターンは使いません。花見が出るかどうかは、育成ごとに変わります。',
+      '舞う花びらを、指でさっとなでて集めます。濃い桃色の花びらは3点、ひとなでで3枚集めるとおまけが付きます。集めるほど、選んだ能力が大きく伸びます。',
+      '記念の品は「一輪の桜」です。その育成の間、大会の試合を始める時のガッツが2増えます。',
+      '次に始める育成からです。途中の育成は、始めた時の行事のまま続きます。',
+    ] },
   { date:'2027-01-01 01:39', type:'update', group:'success', status:'new', releaseFlag:'monsucSeason', helpId:'success-dex',
     title:'モンヒロサクセスに「そりすべりの丘」を追加',
     image:'images/success/season/news-xmas3.webp?v=5297d5305c26',

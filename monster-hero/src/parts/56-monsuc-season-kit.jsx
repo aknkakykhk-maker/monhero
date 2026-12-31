@@ -18,7 +18,7 @@ const msxSeasonRunFix = (run, E) => {
 };
 const msxSeaPlayFile = (f) => { if (typeof SuccessSound !== 'undefined' && SuccessSound.seFile) SuccessSound.seFile(f, { now: true }); };
 // 記念の品の効き目の言い方(芯の表 MEMENTO。1つの品に1種類)
-const msxMemoFx = (M) => (!M ? '' : M.tech ? `修行で技を覚える確率 +${Math.round(M.tech * 100)}%` : `大成功の確率 +${Math.round((M.great || 0) * 100)}%`);
+const msxMemoFx = (M) => (!M ? '' : M.guts ? `大会の始めのガッツ +${M.guts}` : M.tech ? `修行で技を覚える確率 +${Math.round(M.tech * 100)}%` : `大成功の確率 +${Math.round((M.great || 0) * 100)}%`);
 // 遊びの途中の控え。置き場所は途中の育成の記録の中だけ(mh_monsuc_run_v1 の out.sea)。結果が決まると消える
 //   { v:1, id:行事, c:選んだ物, hits:[1回ごとの判定] } / 2年目の10月 { k:向き, g:[[隠れる場所, 見つけたか]], left:残りms } / 3年目の10月 { t:進んだms, n:点, x:[落ちる所], e:'0未・1受けた・2落ちた' }
 const msxSeaPlayOf = (run, view) => { const o = run && run.out; const q = o && !o.picked ? o.sea : null; if (!q || typeof q !== 'object' || q.v !== 1 || !view || q.id !== view.id || !['a', 'b', 'c'].includes(q.c)) return null; return { ...q, hits: Array.isArray(q.hits) ? q.hits.filter((x) => x === 0 || x === 1 || x === 2).slice(0, 3) : [] }; };
