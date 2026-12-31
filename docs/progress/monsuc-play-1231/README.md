@@ -18,6 +18,8 @@
 
 1・2・7 は `monsuc-item-preview-browser-check.js`、3 は `monsuc-rank-ticket-check.js`、4 は `monsuc-skip-rematch-check.js`、5 は `monsuc-save-safety-check.js`、6 は `monsuc-retire-box-browser-check.js` が再発を検出します。
 
+画面の漢字表記の検査でも、元の枝からある3か所の指摘に対応しました。アシスト選択の「のこりポイント」を「残りポイント」に、ヘルプの「くわしい説明」を「詳しい説明」に直し、画面設定内のコメントも直しました。アシスト選択で「残りポイント」と読めるかも引退画面の検査に加えています。下の表記2組は該当部分の文だけを切り替えて撮影しました。
+
 ## 遊んだ記録
 
 依頼の3回は、手元の Chromium で1回ごとに新しい検査用データを用意し、Playwright で画面のボタンを押しました。モッチーを選び、フレンドのメロちゃんを含む6体と助手みゅあを編成。モモのキビダンゴとガロエ印の野菜ジュースを持ち込みました。3回とも46ターンを終え、エンディング、引退、アシスト取得まで進めました。次の育成では、引退した個体を3枠目に選び、編成の効果を開きました。
@@ -54,3 +56,5 @@
 |5　満杯で新たに引退|[前](before/preview-full-390x844.png)・[後](after/preview-full-390x844.png)|[前](before/preview-full-320x568.png)・[後](after/preview-full-320x568.png)|[前](before/preview-full-844x390.png)・[後](after/preview-full-844x390.png)|
 |5　未育成からの引退|[前](before/preview-swap-390x844.png)・[後](after/preview-swap-390x844.png)|[前](before/preview-swap-320x568.png)・[後](after/preview-swap-320x568.png)|[前](before/preview-swap-844x390.png)・[後](after/preview-swap-844x390.png)|
 |6　育成完了に戻る|[前](before/retire-back-full-390x844.png)・[後](after/retire-back-full-390x844.png)|[前](before/retire-back-full-320x568.png)・[後](after/retire-back-full-320x568.png)|[前](before/retire-back-full-844x390.png)・[後](after/retire-back-full-844x390.png)|
+|表記　アシスト選択|[前](before/points-390x844.png)・[後](after/points-390x844.png)|[前](before/points-320x568.png)・[後](after/points-320x568.png)|[前](before/points-844x390.png)・[後](after/points-844x390.png)|
+|表記　ヘルプ|[前](before/help-390x844.png)・[後](after/help-390x844.png)|[前](before/help-320x568.png)・[後](after/help-320x568.png)|[前](before/help-844x390.png)・[後](after/help-844x390.png)|
