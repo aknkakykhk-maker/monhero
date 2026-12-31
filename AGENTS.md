@@ -49,7 +49,7 @@ node tools/ctx.js who [役]                                           役ごと�
 
 守ること:
 
-- **PR の枝は `git push` で直に送らず、`node tools/ctx.js ci-turn push ["PR の題"]`、落ちた検査の回し直しは `ci-turn rerun <PR>`**(`ship` は自分で通る)。検査が使う台を18台までにし、2台を本番の公開のために空ける。
+- **PR の枝は `git push` で直に送らず、`node tools/ctx.js ci-turn push ["PR の題"]`、回し直しは `rerun <PR>`、赤を待つのは `watch <PR>`**(`ship` は自分で通る)。検査が使う台を18台までにし、2台を本番の公開のために空ける。
   急ぎは `--urgent "<理由>"`。裏で回す。止まったら窓口へ([`PATROL.md`](docs/rules/PATROL.md)「検査の順番」)
 - main への直接の push・強制 push・保護の迂回はしない。マージするのは自分の担当の PR だけ。マージ係は、受けた PR とまとめた PR も(番号は作成の結果から取る)
 - **窓口がマージ係へ番号を伝えた PR は、社長の許可済み**(r1223-138。CI 全部成功・要る物はミハリの OK・見た目は社長の写真の OK の後)。
