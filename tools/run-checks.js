@@ -1212,7 +1212,7 @@ const PR_COST_SEC = {
   'mode/beat-quest-ep1-flow-check.js --part Suezo': 110,
   'mode/beat-quest-teach-later-check.js --part ep2-4': 110,
   'mode/beat-quest-teach-later-check.js --part ep3': 115,
-  'mode/beat-quest-teach-later-check.js --part ep6': 150,
+  'mode/beat-quest-teach-later-check.js --part ep6': 175,
   'mode/beat-quest-teach-later-check.js --part ep7-390': 175,
   'mode/beat-quest-teach-later-check.js --part ep7-320': 175,
   'changelog/news-board-check.js --part p390': 50,
