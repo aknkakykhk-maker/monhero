@@ -13,7 +13,7 @@ const between = (src, a, b) => {
 const line = (src, name) => between(src, 'const ' + name + ' = ', '\n');
 const base = read('39-beat-quest'), screen = read('80-screen-rhythm-quest');
 const look = read('39-beat-quest-foe-look'), battle = read('39-beat-quest-battle');
-const turn = read('39-beat-quest-turn'), arm = read('39-beat-quest-arm');
+const isle = read('39-beat-quest-island-stage'), turn = read('39-beat-quest-turn'), arm = read('39-beat-quest-arm');
 const trial = [
   ...['BEAT_QUEST_RELEASE', 'BEAT_QUEST_TRIAL', 'BEAT_QUEST_TRIAL_LAST_CHAPTER', 'beatQuestPortTryOn', 'beatQuestTrialForm'].map(x => line(base,x)),
   ...['BEAT_QUEST_PREVIEW_KEY', 'beatQuestPreviewOn', 'beatQuestOpen', 'beatQuestLastChapter'].map(x => line(screen,x)),
@@ -68,7 +68,10 @@ const art = { load(src) {
 const power = vm.runInNewContext(read('39-beat-quest-power-sheets')+'\n;BEAT_QUEST_POWER_SHEETS');
 const boost = vm.runInNewContext(read('24-battle-fx-boost-sheets')+'\n;BATTLE_FX_BOOST_SHEETS');
 const {draw,load,list,match,ko} = vm.runInNewContext([
-  line(turn, 'beatQuestPortBoss'), between(battle,'const beatQuestGentleNo','// 港と島の技の見え方'), line(battle,'beatQuestSceneKo'),
+  line(turn, 'beatQuestPortBoss'), between(battle,'const beatQuestGentleNo','const beatQuestSceneKo'), line(battle,'beatQuestSceneKo'),
+  // 島の技と決着の見分けも、同じ関数が受け持つ
+  ...['beatQuestIslandRace','beatQuestIslandGoal','beatQuestIslandFinishLook'].map(x => line(isle,x)), between(isle,'const BEAT_QUEST_ISLAND_MOVES','const beatQuestIslandFinishLook'),
+  ...['beatQuestIslandEpisode','beatQuestIslandBoss'].map(x => line(read('39-beat-quest-island'),x)),
   between(battle,'const BEAT_QUEST_PORT_MOVES','const BeatQuestPortEffect'),
   '({draw:beatQuestPortDraw,load:beatQuestPortInks,list:BEAT_QUEST_PORT_MOVES,match:beatQuestPortMoveLook,ko:beatQuestSceneKo})',
 ].join('\n;\n'), {BEAT_QUEST_POWER_SHEETS:power,BATTLE_FX_BOOST_SHEETS:boost,beatQuestExArt:art});

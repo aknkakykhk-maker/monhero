@@ -137,7 +137,7 @@ const OVERFLOW = () => {
   say(`モード選びの札: ${String(badge).replace(/\s+/g, ' ').slice(0, 80)}`);
   await clickSel('[data-rhythm-mode-hub]'); await page.waitForTimeout(1500);
 
-  const realLeft = { n: 0 }; let lastBattleKey = ''; let turns = 0, realTurns = 0, realFail = 0;
+  const realLeft = { n: 0 }; let lastBattleKey = ''; let turns = 0, realTurns = 0, realFail = 0, exFired = 0;
   const report = { tag, eps: {}, overflow: {}, unlock: [], coach: [], stuck: [], sound: null };
   const playReal = async () => {
     await ev(() => { window.__mhSong = null; window.__mhFrozen = null; });
@@ -162,14 +162,14 @@ const OVERFLOW = () => {
     await ev(() => { window.__mhFrozen = null; });
     return gone ? 'ok' : 'stuck-play';
   };
-  const playFast = (rate) => ev(async (rt) => {
+  const playFast = (rate) => ev(async ([rt, smart]) => {
     const s = BEAT_QUEST_STORE.get(); const b = s.battle; if (!b || b.over) return 'none';
     const now = beatQuestTurnNow(b); let techId = null;
-    if (now && now.who === 'ally') { const m = b.members[now.i]; const g = Number.isFinite(m.guts) ? m.guts : BEAT_QUEST_GUTS_MAX; const t = (m.techs || []).map((id) => beatQuestTechById(m.sp, id, m)).find((x) => x && beatQuestTechCost(x) <= g); techId = t ? t.id : null; }
+    if (now && now.who === 'ally') { const m = b.members[now.i]; const g = Number.isFinite(m.guts) ? m.guts : BEAT_QUEST_GUTS_MAX; const t = (m.techs || []).map((id) => beatQuestTechById(m.sp, id, m)).find((x) => x && beatQuestTechCost(x) <= g); techId = t ? t.id : null; if (smart) { const id = beatQuestPickTechFor({ ...m, techs: m.techs.filter((x) => !beatQuestTechLocked(b, m, beatQuestTechById(m.sp, x, m))) }, rt); if (id === BEAT_QUEST_REST_ID) { document.querySelector('[data-beat-quest-rest]')?.click(); return 'rest'; } techId = id; } }
     const N = 40, marv = Math.round(N * Math.max(0, rt - 0.15)), great = Math.round(N * 0.15), miss = Math.max(0, N - marv - great);
     await beatQuestTurnDone({ judgments: { MARVELOUS: marv, GREAT: great, MISS: miss }, fullCombo: false, cleared: true, precise: Math.round(marv / 2) }, { turn: true, techId });
     return now ? now.who : '?';
-  }, rate);
+  }, [rate, ISLAND]); // 島まで進んだ隊は、先頭の技ではなく、威力とガッツで技を選ぶ人(勝率を測る道具と同じ選び方)
 
   const endAt = t0 + MINS * 60000; let idle = 0; let prevScreen = ''; let sameCount = 0;
   while (Date.now() < endAt) {
@@ -287,7 +287,9 @@ const OVERFLOW = () => {
       let canAct = await ev(() => !!document.querySelector('[data-beat-quest-attack]:not([disabled]), [data-beat-quest-guard]'));
       if (!canAct && coach) { await ev(() => { const t = document.querySelector('[data-beat-quest-pick] button:not([disabled]), [data-beat-quest-techs] button:not([disabled])'); if (t) t.click(); }); await page.waitForTimeout(500); canAct = await ev(() => !!document.querySelector('[data-beat-quest-attack]:not([disabled]), [data-beat-quest-guard]')); }
       if (!canAct) { if (await clickSel('[data-beat-quest-rest]')) { await page.waitForTimeout(1000); continue; } if (sameCount > 30) { await shot('battle-stuck'); say(`  ★戦いで進めない: ${JSON.stringify(await buttons())}`); report.stuck.push(`戦い ${key}`); await playFast(RATE); sameCount = 0; } continue; }
-      turns += 1;
+      // 島まで進んだ隊は、たまった EX を撃つ(画面のボタンを、人と同じ順に押す)
+      if (ISLAND && await clickSel('[data-beat-quest-ex-pick]')) { await page.waitForTimeout(500); if (await clickSel('[data-beat-quest-ex-fire]')) { exFired += 1; if (!seenSig.has(`ex:${cleared.length}`)) { seenSig.add(`ex:${cleared.length}`); await page.waitForTimeout(900); await shot(`ex-ep${cleared.length + 1}`); } await page.waitForTimeout(1200); continue; } }
+      turns += 1; if (process.env.TRACE) say(`  番${turns} ${await ev(() => { const x = BEAT_QUEST_STORE.get().battle, n = beatQuestTurnNow(x); return `R${x.round} ${n && n.who} ${n && n.i} 敵${x.foe.hp}/${x.foe.hpMax} 味方${x.members.map((m) => `${m.hp}(${m.guts})`).join(' ')}`; })}`);
       if (realLeft.n > 0) { realLeft.n -= 1; const r = await playReal(); realTurns += 1; if (r !== 'ok') { realFail += 1; say(`  本物の番: ${r}`); } await page.waitForTimeout(1500); }
       else { await playFast(RATE); await page.waitForTimeout(700); }
       continue;
@@ -327,7 +329,7 @@ const OVERFLOW = () => {
   report.sound = await ev(() => window.__snd);
   report.outside = [...outside]; report.errors = errors; report.turns = { turns, realTurns, realFail };
   report.final = await ev(() => { try { const s = BEAT_QUEST_STORE.get(); return { story: localStorage.getItem('mh_beat_quest_open_story_v2'), party: s.party.members.map((m) => ({ sp: m.sp, exp: m.exp })), gear: s.gear.items.length, keys: Object.keys(localStorage).filter((k) => /beat_quest/.test(k)) }; } catch (e) { return String(e); } });
-  say(`番 ${turns}(本物 ${realTurns}・失敗 ${realFail})・音 ${JSON.stringify(report.sound && { buf: report.sound.buf, media: report.sound.media })}・エラー ${errors.length}`);
+  say(`番 ${turns}(本物 ${realTurns}・失敗 ${realFail})・EX ${exFired}回・音 ${JSON.stringify(report.sound && { buf: report.sound.buf, media: report.sound.media })}・エラー ${errors.length}`);
   fs.writeFileSync(path.join(OUT, `report-${tag}.json`), JSON.stringify(report, null, 1));
   fs.writeFileSync(path.join(OUT, `log-${tag}.txt`), log.join('\n'));
   await browser.close(); server.close();
