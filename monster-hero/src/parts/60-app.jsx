@@ -6881,13 +6881,18 @@ function MonsterHeroGame() {
   }, []);
   //   ★クリスマスの終わりをまだ見ていない人には、終章のお話と終わりの知らせを先に出す(2027-01-01 社長「クリスマスが先に流れないとおかしい」)。
   //     どちらの終章かは共有の合計で決まるので、ここで取りに行く。取れない時・8秒たっても返らない時は、お正月を止めずに進める
+  // お正月のお話がこのあと流れる間は、新曲などの知らせを待たせる(お話とお話の合間に出て、読んでいる途中で消えていた)。クリスマスの終わりの知らせだけは先に出す
+  const newyearDue = newyearOpenAt() && newyear.loaded && Array.isArray(rhythmEventStorySeen) && !rhythmEventStorySeen.includes(NEWYEAR_STORY_ID) && !rhythmEventStoryStartedRef.current.includes(NEWYEAR_STORY_ID);
+  const updateGuideShown = newyearDue ? updateGuideQueue.slice(0, 1).filter(n => n && n.id === 'update_notice_xmas_2026_end_v1') : updateGuideQueue;
   const newyearXmasAskRef = useRef(''); // '' まだ / 'busy' 取りに行っている / 'skip' 先に流す物は無い
   useEffect(() => {
     if (!newyearOpenAt() || !newyear.loaded || newyearScreen) return;
     if (!Array.isArray(rhythmEventStorySeen) || rhythmEventStorySeen.includes(NEWYEAR_STORY_ID)) return;
     if (!(bootPhase === 'GAME' && gameState === 'HOME') || eventReplay || rhythmEventStoryPending || rhythmHellGuide) return;
     if (rhythmEventStoryStartedRef.current.includes(NEWYEAR_STORY_ID)) return;
-    if (updateGuideQueue.some(n => n && n.id === 'update_notice_xmas_2026_end_v1')) return;
+    const xmasEnd = updateGuideQueue.findIndex(n => n && n.id === 'update_notice_xmas_2026_end_v1');
+    if (xmasEnd > 0) setUpdateGuideQueue(queue => [...queue.filter(n => n && n.id === 'update_notice_xmas_2026_end_v1'), ...queue.filter(n => !n || n.id !== 'update_notice_xmas_2026_end_v1')]);
+    if (xmasEnd >= 0) return;
     const endings = [RAID_XMAS_ENDING_CLEARED_ID, RAID_XMAS_ENDING_NOTCLEARED_ID], known = [...rhythmEventStorySeen, ...rhythmEventStoryStartedRef.current];
     if (newyearXmasAskRef.current !== 'skip' && RELEASE_FLAGS.raidXmas === true && known.includes(RAID_XMAS_STORY_START_ID)
       && !endings.some(id => known.includes(id)) && eventStoryAutoPlayOpen(endings[0], Date.now())) {
@@ -13785,7 +13790,7 @@ function MonsterHeroGame() {
   }, [dataLoaded]);
   // 割り込まない場面。お話・おしゃべり・ほかの案内・小窓・演奏中・れんしゅう中・はじめの設定がすむ前
   const quickGuideBusy = bootPhase !== 'GAME' || !dataLoaded || !onboarded || !assistantChosen || tutorialStep != null || battleTutorialStep != null
-    || !!eventReplay || !!newyearScreen || assistantChatOpen || showAssistantPicker || kikiIntroStep != null || momosukeIntroStep != null || !!rhythmPlay
+    || !!eventReplay || !!newyearScreen || newyearDue || assistantChatOpen || showAssistantPicker || kikiIntroStep != null || momosukeIntroStep != null || !!rhythmPlay
     || updateGuideQueue.length > 0 || updateNoticeVisible || !!loginBonusPopup || !!levelCapCompensation || !!soulRankRescueNotice || !!inheritedUniqueCompensation || !!dailyMasuAdvice
     || !!cardTeaserOpen || !!peerReplay || friendShowNotice === 'wait' || friendShowNotice === 'done';
   const quickGuideQuickUnlocked = typeof QUICK_DIFFICULTY_SETTINGS === 'object'
@@ -14327,7 +14332,7 @@ function MonsterHeroGame() {
     setGameState('BATTLE_DIFFICULTY_SELECT');
   };
   // 「最近のできごとがフレンドに見える」の知らせを出す所。ほかのお話・知らせ・申請が出た起動では出さず、次の起動へ回す。ログインの報酬・お知らせの窓などは、閉じるまで待つ
-  const friendShowNoticeCrowded = updateGuideQueue.length > 0 || !!eventReplay || !!newyearScreen || !!rhythmEventStoryPending || tutorialStep != null || battleTutorialStep != null || kikiIntroStep != null || momosukeIntroStep != null
+  const friendShowNoticeCrowded = updateGuideQueue.length > 0 || !!eventReplay || !!newyearScreen || newyearDue || !!rhythmEventStoryPending || tutorialStep != null || battleTutorialStep != null || kikiIntroStep != null || momosukeIntroStep != null
     || !!dailyMasuAdvice || !!levelCapCompensation || !!soulRankRescueNotice || !!inheritedUniqueCompensation || !!cardTeaserOpen || !!peerReplay || !!rhythmHellGuide || friendRequestInfo.count > 0;
   const friendShowNoticeHold = bootPhase !== 'GAME' || gameState !== 'HOME' || !!loginBonusPopup || updateNoticeVisible || assistantChatOpen || showAssistantPicker || !!successScreenOpen || !!xmasNovelOpen || !!rhythmPlay;
   useEffect(() => {
@@ -27625,13 +27630,13 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       {/* 助手(みゅあ)のデバッグ表示。デバッグ設定からだけ開ける。通常のプレイでは出ない */}
       {/* ★会話ストーリーが先。流している途中・流す予約があるあいだは、助手の告知を出さない
           (2026-09-11・ユーザー指示「みゅあの前にイベント発生で会話、そのあとに助手からの説明」) */}
-      {bootPhase==='GAME'&&gameState==='HOME'&&onboarded&&tutorialStep==null&&kikiIntroStep==null&&momosukeIntroStep==null&&!eventReplay&&!newyearScreen&&!rhythmEventStoryPending&&!successScreenOpen&&updateGuideQueue.length>0&&(
+      {bootPhase==='GAME'&&gameState==='HOME'&&onboarded&&tutorialStep==null&&kikiIntroStep==null&&momosukeIntroStep==null&&!eventReplay&&!newyearScreen&&!rhythmEventStoryPending&&!successScreenOpen&&updateGuideShown.length>0&&(
         <HomeUpdateGuideOverlay
           activeAssistant={activeAssistant} assistantBondLevelNow={assistantBondLevelNow}
           assistantCallStyle={assistantCallStyle} breederName={breederName}
           finishUpdateGuide={finishUpdateGuide} selectedAssistantId={selectedAssistantId}
           setUpdateGuidePage={setUpdateGuidePage} updateGuidePage={updateGuidePage}
-          updateGuideQueue={updateGuideQueue}
+          updateGuideQueue={updateGuideShown}
           updateGuideDetail={updateGuideDetail} openUpdateGuideDetail={openUpdateGuideDetail} dismissUpdateGuideAll={dismissUpdateGuideAll}
         />
       )}
@@ -27644,7 +27649,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
 
       {/* フレンド申請が届いているとき、起動して最初にHOMEへ来たところで助手が知らせる。
           閉じたら、同じ申請の組み合わせではこの起動のあいだ出さない(保存はしない。次の起動でまだ届いたままなら、また知らせる) */}
-      {bootPhase==='GAME'&&gameState==='HOME'&&onboarded&&tutorialStep==null&&kikiIntroStep==null&&momosukeIntroStep==null&&!eventReplay&&!newyearScreen&&!rhythmEventStoryPending&&updateGuideQueue.length===0
+      {bootPhase==='GAME'&&gameState==='HOME'&&onboarded&&tutorialStep==null&&kikiIntroStep==null&&momosukeIntroStep==null&&!eventReplay&&!newyearScreen&&!newyearDue&&!rhythmEventStoryPending&&updateGuideQueue.length===0
         &&RELEASE_FLAGS.friends===true&&friendRequestInfo.count>0&&friendNoticeDismissed!==(friendRequestInfo.ids||[]).join(',')&&(
         <HomeFriendRequestNotice
           activeAssistant={activeAssistant} count={friendRequestInfo.count} names={friendRequestInfo.names}
