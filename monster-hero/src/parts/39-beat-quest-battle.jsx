@@ -996,7 +996,7 @@ const beatQuestTurnLiveStart = (q, logAt) => { Object.assign(BEAT_QUEST_TURN_LIV
 // 演奏を頭から始める時(初めて・リスタート)。30-rhythm-play.jsx の beginRun が呼ぶ。前の回の数え・右上の数字・敵のライフの帯を始まりへ戻す(一時停止からの続きでは呼ばない)
 const beatQuestPlayRestart = (q) => {
   if (!q || !q.turn) return;
-  if (q.rush) beatQuestRushReset(q.rush); else beatQuestTurnLiveStart(q, BEAT_QUEST_TURN_LIVE.logAt);
+  if (q.rush) (q.rush.attack ? beatQuestAttackReset : beatQuestRushReset)(q.rush); else beatQuestTurnLiveStart(q, BEAT_QUEST_TURN_LIVE.logAt);
   const paint = q.rush ? BEAT_QUEST_RUSH_VIEW.reset : BEAT_QUEST_TURN_LIVE.reset;
   if (typeof paint === 'function') { try { paint(); } catch (_) { /* 絵が戻せなくても演奏は止めない */ } }
 };
@@ -2520,7 +2520,7 @@ const BEAT_QUEST_ADVENTURE_SHEET_CSS = `
 // ── ランキングの窓(④・設計 r1211-039)。今週のボス(4ラウンドで与えた合計ダメージ)と無限回廊の深さ(週ごと)。上位50 ──
 // 体験版(台帳 r1215-001 GAPS 11): 無限回廊の順位は無限回廊の入口から開く(kind)。ここの切り替えは出さない
 const BEAT_QUEST_RANK_NO_DEPTH = true;
-const BeatQuestRankSheet = ({ st, onClose, kind = 'boss' }) => { // kind 'depth' … 無限回廊の入口から開いた時(39-beat-quest-mugen-ui.jsx)
+const BeatQuestRankSheet = ({ st, onClose, kind = 'boss' }) => { // kind 'depth' … 無限回廊の入口から開いた時(39-beat-quest-mugen-ui.jsx)/ 'attack' … ビートアタックの入口から(39-beat-quest-attack-ui.jsx)
   const [tab, setTab] = React.useState(kind);
   const [rows, setRows] = React.useState(undefined); // undefined … 読み中 / null … 読めない
   const week = beatQuestWeekKey();
@@ -2542,8 +2542,8 @@ const BeatQuestRankSheet = ({ st, onClose, kind = 'boss' }) => { // kind 'depth'
           </div>
         )}
         <div className="rank-h">
-          <b>{tab === 'boss' ? `${boss.name}へのダメージ` : '無限回廊の深さ'}</b>
-          <small>{tab === 'boss' ? `4ターンの合計 × 段の倍率・自己ベスト ${(st.rank && st.rank.week === week ? st.rank.best : 0).toLocaleString()}` : `今週の最深 ${st.mugen && beatQuestMugenNow(st).best ? `地下${beatQuestMugenNow(st).best}階` : '—'}・同じ階なら先に着いた人が上`}</small>
+          <b>{tab === 'boss' ? `${boss.name}へのダメージ` : tab === 'attack' ? `ビートアタック・${beatQuestAttackOf(week).boss.name}` : '無限回廊の深さ'}</b>
+          <small>{tab === 'boss' ? `4ターンの合計 × 段の倍率・自己ベスト ${(st.rank && st.rank.week === week ? st.rank.best : 0).toLocaleString()}` : tab === 'attack' ? `今週の自分の最高 ${beatQuestAttackNow(st).best ? beatQuestAttackNow(st).best.toLocaleString() : '—'}・同じ点なら先に着いた人が上` : `今週の最深 ${st.mugen && beatQuestMugenNow(st).best ? `地下${beatQuestMugenNow(st).best}階` : '—'}・同じ階なら先に着いた人が上`}</small>
         </div>
         {rows === undefined ? <p className="cnt"><small>読み込み中</small></p>
           : !rows || !rows.length ? <p className="cnt"><small>まだ記録が無い</small></p>
@@ -3459,7 +3459,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
           <BeatQuestItemRestRow b={b}><PlateButton data-beat-quest-next onClick={beatQuestRunGo}>次の戦いへ ▶</PlateButton></BeatQuestItemRestRow>
         </>) : b.over ? (<>
           <h3 data-beat-quest-over>{b.over === 'win' ? `${b.foe.name} 撃破! ${run && run.train ? '修行完了' : 'クエストクリア'}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${beatQuestRoundsOf(b)}ターン)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`}</h3>
-          <p className="mhqb-num">{run && run.dropTaken && beatQuestDropName(run.dropTaken) ? `${beatQuestDropName(run.dropTaken)}を入手・` : ''}{run && run.train ? '' : `ボスへのダメージ ${(st.last ? st.last.dealt : b.dealt).toLocaleString()}${st.last && st.last.newBest ? '(今週の最大を更新)' : ''}・`}経験値 +{st.last ? st.last.exp : 0}{st.last && st.last.soul ? `・覚醒の魂 +1(今週 ${st.last.soul}/${BEAT_QUEST_AWAKE_WEEKLY.soul})` : ''}</p>
+          <p className="mhqb-num">{run && run.dropTaken && beatQuestDropName(run.dropTaken) ? `${beatQuestDropName(run.dropTaken)}を入手・` : ''}{run && run.train ? '' : `ボスへのダメージ ${(st.last ? st.last.dealt : b.dealt).toLocaleString()}${st.last && st.last.newBest ? '(今週の最大を更新)' : ''}・`}経験値 +{st.last ? st.last.exp : 0}{st.last && st.last.soul ? `・覚醒の魂 +1(今週 ${st.last.soul}/${BEAT_QUEST_AWAKE_WEEKLY.soul})` : ''}{st.last && st.last.hard ? `・${(BEAT_QUEST_ITEM_BY_ID[st.last.hard] || {}).name || '強化素材'} +1` : ''}</p>
           <PlateButton data-beat-quest-close onClick={() => { beatQuestCarryStop(); void beatQuestTurnClose(); }}>戻る</PlateButton>
         </>) : mem && exOn.length ? (
           <BeatQuestExPanel b={b} list={exOn} spark={exSpark} book={st.combo} why={exWhy} onFire={() => { void exFire(); }} onCancel={() => { setExPick([]); setExWhy(''); }} />
