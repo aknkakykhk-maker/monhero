@@ -25,7 +25,12 @@ for (const bad of [undefined, null, 1, 'x', [], {}, { key: 5 }, { key: 'x|y' }])
 ok(J(L.msxLostNorm({ key: lost.key, foe: 9, why: {}, use: { a: 'x', b: -1, c: 2 } }, s)) === J({ key: lost.key, foe: '', why: '', use: { c: 2 } }), '② 控えの値を直して読まない');
 ok(/\.\.\.\(msxLostNorm\(raw\.lost, s\) \? \{ lost: msxLostNorm\(raw\.lost, s\) \} : \{\}\)/.test(STORE), '② 読み直しで控えを通していない');
 // ③
-const p = CUP.indexOf('  const finish = (won, extra) =>'); const fin = CUP.slice(p, CUP.indexOf('  const canSkip', p)); ok(p > 0 && /setPhase\('win'\); return; \}/.test(fin) && fin.indexOf('onLost(note)') > fin.indexOf('return; }') && fin.indexOf("setPhase('lose')") > fin.indexOf('onLost(note)'), '③ 負けたときに控えを渡していない・勝ったときに渡している');
+// 決着の保存(decide)は、勝ちなら settle・負けなら控え。結果の画面へ替える finish は、必ず decide を通してから。試合の画面は、見せ終わる前(onDecide)に decide を呼ぶ
+const p = CUP.indexOf('  const decide = (won, extra) =>'), q = CUP.indexOf('  const finish = (won, extra) =>', p), e9 = CUP.indexOf('  const canSkip', q); const dec = CUP.slice(p, q), fin = CUP.slice(q, e9);
+ok(p > 0 && q > p && /if \(decided\.current\) return decided\.current;/.test(dec) && /if \(won\) return [^\n]*settle\(true, useOf\(now\)\)/.test(dec) && dec.indexOf('onLost(note)') > dec.indexOf('settle(true') , '③ 決着の保存(勝ちは賞品・負けは控え)が、1試合に1回になっていない');
+ok(/const d = decide\(won, extra\); decided\.current = null;/.test(fin) && /if \(d\.won\) \{ setOut\(d\.out\); setPhase\('win'\); return; \}/.test(fin) && fin.indexOf("setPhase('lose')") > fin.indexOf('setLostNote(d.note)') && !/settle\(|onLost\(/.test(fin), '③ 結果の画面へ替える前に、決着を保存していない');
+ok((CUP.match(/<MonsucArena [^>]*onDecide=\{decide\} onEnd=\{finish\}\/>/g) || []).length === 2, '③ 試合の画面へ、決着の保存(onDecide)を渡していない');
+{ const AR = part('56-monhero-success-arena.jsx'), i = AR.indexOf('const decideRef = useRef(false);'), j = AR.indexOf('const t = setTimeout(() => { if (endRef.current) return; endRef.current = true; if (onEnd)'); ok(i > 0 && j > i && /if \(!done \|\| pos < last \|\| !result \|\| decideRef\.current\) return; decideRef\.current = true; if \(onDecide\) onDecide\(won,/.test(AR.slice(i, j)), '③ 勝ち負けの場面を見せる前に、決着を1回だけ渡していない'); }
 ok(/useState\(lost \? 'lose' : startAt \|\| 'bracket'\)/.test(CUP) && /settle\(false, \(lostNote && lostNote\.use\) \|\| undefined\)/.test(CUP), '③ 控えから負けた画面を始めていない');
 ok(/delete o\.showPend; delete o\.lost;/.test(R3) && /setRun\(\{ \.\.\.run, lost: undefined, \.\.\.\(b\.kind === 'summit' \? \{ arcPick: `\$\{s\.turn\}:\$\{b\.round\}` \} : \{\}\), s: r\.state/.test(R3) && /onLost=\{\(note\) => setRun\(\{ \.\.\.run, lost: \{ \.\.\.note, key: msxLostKey\(s\) \} \}\)\}/.test(R3), '③ 控えの保存・片づけが無い');
 ok(/!run\.showPend && !msxLostOf\(run\) && !run\.r3skip && preAt !== preKey/.test(MAIN), '③ 期末の大会で、開き直すと当日の画面に戻る');
