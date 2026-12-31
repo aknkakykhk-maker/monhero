@@ -243,7 +243,8 @@ const MSX_ACT_CSS = `
 @keyframes msxActRise{from{transform:translate(0,0)}to{transform:translate(-20px,-640px)}}
 .msx .msx-act{position:absolute;inset:0;z-index:8;overflow:hidden;cursor:pointer;background:radial-gradient(circle at 50% 55%,rgba(255,255,255,.05),rgba(10,8,30,.72))}
 .msx .msx-act .lines{position:absolute;inset:-20%;background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(255,255,255,.5) 0 1.2deg,transparent 1.2deg 9deg);-webkit-mask:radial-gradient(circle at 50% 55%,transparent 26%,#000 48%);mask:radial-gradient(circle at 50% 55%,transparent 26%,#000 48%);animation:msxActLines .35s linear infinite}
-.msx .msx-act .lines.h{inset:0;background:repeating-linear-gradient(180deg,transparent 0 13px,rgba(255,255,255,.45) 13px 15px,transparent 15px 31px);-webkit-mask:linear-gradient(90deg,#000,transparent 30%,transparent 70%,#000);mask:linear-gradient(90deg,#000,transparent 30%,transparent 70%,#000);animation:msxActRunL .25s linear infinite}
+/* 走る線と地面は、模様を流すのでなく、1つ分長い帯をずらして動かす(毎コマの塗り直しが起きない)。左右の薄れは、絵の1段(31px)に焼いてある */
+.msx .msx-act .lines.h{inset:0;overflow:hidden;background:none;-webkit-mask:none;mask:none;animation:none}.msx .msx-act .lines.h::before{content:'';position:absolute;inset:-31px 0 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 31' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop stop-color='%23fff' stop-opacity='.45'/%3E%3Cstop offset='.3' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='.7' stop-color='%23fff' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='.45'/%3E%3C/linearGradient%3E%3Crect y='13' width='100' height='2' fill='url(%23g)'/%3E%3C/svg%3E") 0 0/100% 31px;animation:msxActRunL .25s linear infinite}
 .msx .msx-act .me{position:absolute;inset:0;z-index:2}
 .msx .msx-act .me .mon{left:50%;bottom:12%;height:56%}
 .msx .msx-act .ban{position:absolute;left:0;right:0;bottom:4%;z-index:6;text-align:center;font-size:28px;font-weight:900;font-style:italic;color:#fff;-webkit-text-stroke:2px #7c2d12;paint-order:stroke fill;text-shadow:0 3px 0 #7c2d12;background:linear-gradient(90deg,transparent,#7c2d12cc 18%,#7c2d12cc 82%,transparent);padding:2px 0 4px;animation:msxActBan .4s cubic-bezier(.2,1.4,.4,1) both}
@@ -271,7 +272,7 @@ const MSX_ACT_CSS = `
 .msx .msx-act.t-life .me{animation:msxActBob .22s ease-in-out infinite alternate}
 .msx .msx-act .run i{position:absolute;font-style:normal;font-size:34px;left:56%;bottom:12%;animation:msxActPuff .5s linear infinite;animation-delay:calc(var(--i) * .17s)}
 @keyframes msxActLines{to{transform:rotate(9deg)}}
-@keyframes msxActRunL{to{background-position:0 31px}}
+@keyframes msxActRunL{to{transform:translateY(31px)}}
 @keyframes msxActOn{to{opacity:1}}
 @keyframes msxActHit{0%{opacity:0;transform:scale(.3)}35%{opacity:1;transform:scale(1.35)}100%{opacity:0;transform:scale(1.1)}}
 @keyframes msxActLunge{0%{transform:none}35%{transform:translateX(-22%)}60%{transform:translateX(-18%)}100%{transform:translateX(-6%)}}
@@ -361,10 +362,10 @@ const MSX_ACT_CSS = `
 .msx .v-scene:has(.msx-act) .msx-peakfx,.msx .v-scene:has(.msx-qst) .msx-peakfx{display:none}
 .msx .msx-act.t-life .mv{transform-origin:50% 88%;animation:msxMvRun .26s ease-in-out infinite alternate}
 .msx .msx-act.t-life .mv .sweat{position:absolute;left:58%;bottom:60%;font-style:normal;font-size:26px;animation:msxMvSweat .5s ease-out .9s both}
-.msx .msx-act .road{position:absolute;left:-30%;right:-30%;bottom:-6%;height:26%;z-index:1;transform:rotate(-7deg);background:repeating-linear-gradient(90deg,#65a30d 0 36px,#4d7c0f 36px 42px);box-shadow:0 -4px 0 #a3e635aa;animation:msxMvRoad .3s linear infinite}
-.msx .msx-act.lv3 .road{background:repeating-linear-gradient(90deg,#78716c 0 36px,#57534e 36px 42px);box-shadow:0 -4px 0 #d6d3d1aa}
-.msx .msx-act.lv4 .road{background:repeating-linear-gradient(90deg,#f1f5f9 0 36px,#cbd5e1 36px 42px);box-shadow:0 -4px 0 #fff}
-.msx .msx-act.lv5 .road{background:repeating-linear-gradient(90deg,#b91c1c 0 36px,#7f1d1d 36px 42px);box-shadow:0 -4px 0 #f97316,0 -10px 18px #f9731688}
+.msx .msx-act .road{--rd:#65a30d 0 36px,#4d7c0f 36px 42px;position:absolute;left:-30%;right:-30%;bottom:-6%;height:26%;z-index:1;transform:rotate(-7deg);box-shadow:0 -4px 0 #a3e635aa}.msx .msx-act .road::before{content:'';position:absolute;inset:0 -42px 0 0;background:repeating-linear-gradient(90deg,var(--rd));animation:msxMvRoad .3s linear infinite}
+.msx .msx-act.lv3 .road{--rd:#78716c 0 36px,#57534e 36px 42px;box-shadow:0 -4px 0 #d6d3d1aa}
+.msx .msx-act.lv4 .road{--rd:#f1f5f9 0 36px,#cbd5e1 36px 42px;box-shadow:0 -4px 0 #fff}
+.msx .msx-act.lv5 .road{--rd:#b91c1c 0 36px,#7f1d1d 36px 42px;box-shadow:0 -4px 0 #f97316,0 -10px 18px #f9731688}
 .msx .msx-act.t-life.mv-on .run .land{display:none}
 .msx .msx-act.t-pow .mv{transform-origin:70% 88%;animation:msxMvChop 1.3s cubic-bezier(.35,.1,.3,1) .1s both}
 .msx .msx-act.t-pow.mv-on{animation:msxActShake .3s linear .78s 1}
@@ -385,7 +386,7 @@ const MSX_ACT_CSS = `
 @keyframes msxMvBrace{0%{transform:none}25%{transform:scale(1.06,.92)}41%{transform:translateY(4%) scale(1.16,.78)}48%{transform:translate(-2%,4%) scale(1.14,.8)}55%{transform:translate(2%,4%) scale(1.14,.8)}62%{transform:translateY(3%) scale(1.12,.84)}78%{transform:translateY(calc(-5% * var(--jh,1))) scale(.95,1.07)}100%{transform:none}}
 @keyframes msxMvThink{0%{transform:none}12%{transform:rotate(-6deg)}24%{transform:rotate(5deg)}36%{transform:rotate(-6deg)}48%{transform:rotate(5deg)}60%{transform:translateX(-3%)}68%{transform:translate(-3%,2%) scale(1.05,.92)}76%{transform:translate(-3%,calc(-16% * var(--jh,1))) scale(.96,1.05)}86%{transform:translate(-3%,0) scale(1.04,.95)}100%{transform:translateX(-2%)}}
 @keyframes msxMvRun{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(calc(-7% * var(--jh,1))) rotate(-11deg) scaleX(.97)}}
-@keyframes msxMvRoad{to{background-position:-42px 0}}
+@keyframes msxMvRoad{to{transform:translateX(-42px)}}
 @keyframes msxMvSweat{0%{opacity:0;transform:none}30%{opacity:1}100%{opacity:0;transform:translate(26px,-30px)}}
 @keyframes msxMvChop{0%{transform:none}22%{transform:translateY(3%) scale(1.05,.88)}42%{transform:translate(-14%,calc(-36% * var(--jh,1))) rotate(-18deg)}50%{transform:translate(-22%,calc(-6% * var(--jh,1))) rotate(10deg)}55%{transform:translate(-22%,0) rotate(8deg) scale(1.1,.86)}75%{transform:translate(-20%,0) rotate(0) scale(1)}86%{transform:translate(-20%,calc(-6% * var(--jh,1)))}100%{transform:translate(-18%,0)}}
 @keyframes msxMvDodge{0%{transform:none}12%{transform:translateX(-15%) rotate(-10deg)}24%{transform:translate(-15%,calc(-20% * var(--jh,1))) rotate(-4deg)}36%{transform:translateX(-4%)}50%{transform:translateX(14%) rotate(9deg) scale(1.06,.82)}64%{transform:translate(8%,calc(-16% * var(--jh,1))) rotate(4deg)}78%{transform:translateX(-10%) rotate(-8deg)}90%{transform:translateX(0) scale(1.04,.92)}100%{transform:none}}
