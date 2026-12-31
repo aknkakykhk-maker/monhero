@@ -386,7 +386,7 @@ const BeatQuestFoeEntrance = ({ b, stage, onDone }) => {
     if (on) for (const [at, key, db] of long ? [[0, 'boss-rise', -9], [490, 'k-quake-2', -7], [1040, 'k-quake-1', -3], [hit, 'boss-slam', 0], [hit + 20, 'low-3', -3], [hit + 260, 'mb-p-clang', -3]] : [[0, 'foe-wave', -6], [hit, 'boss-slam', -1], [hit + 260, 'mb-p-clang', -4]]) T.push(setTimeout(() => beatQuestSeNow(beatQuestSeFile(key), { db: dB + db }, spare), at));
     T.push(setTimeout(onDone, long ? 2900 : 1300)); return () => T.forEach(clearTimeout); }, []);
   return (
-    <div className={`bqfi${long ? ' long' : ''}${tied ? ' tied' : ''}`} data-beat-quest-boss-intro={long ? 'long' : 'short'} onClick={onDone}>
+    <div className={`bqfi${long ? ' long' : ''}${tied ? ' tied' : ''}${b.foe.port?.no === 20 ? ' whole' : ''}`} data-beat-quest-boss-intro={long ? 'long' : 'short'} onClick={onDone}>
       <div className="ground"><i className="sky" /><i className="sun" />
         <div className="art"><i className="pit" /><img className="dark" src={stage.art.body} alt="" draggable={false} /><img className="lit" src={stage.art.body} alt="" draggable={false} />{stage.art.glow ? <img className="eyes" src={stage.art.glow} alt="" draggable={false} /> : null}
           {tied ? <BeatQuestPortSign foe={b.foe} /> : null}
@@ -449,6 +449,7 @@ const BEAT_QUEST_FOE_STAGE_CSS = `
 .bqfi .sky{position:absolute;inset:-3%;background:linear-gradient(#0b0710d9,#1c0f1a66 45%,#0b0710e6),var(--bq-ch2-battle-bg,url('images/ui/beat-quest-battle/battle-bg.png')) center 62%/cover no-repeat}
 .bqfi .sun{position:absolute;left:50%;top:38%;width:150cqmax;height:150cqmax;margin:-75cqmax 0 0 -75cqmax;background:repeating-conic-gradient(from 5deg,#ffcf6a30 0 6deg,transparent 6deg 18deg);-webkit-mask-image:radial-gradient(closest-side,#000 6%,#0007 36%,transparent 66%);mask-image:radial-gradient(closest-side,#000 6%,#0007 36%,transparent 66%);opacity:0;animation:bqfiSun .6s var(--hit) ease-out both}
 .bqfi .art{position:absolute;left:-26%;right:-26%;top:5%;height:74%;transform-origin:50% 100%;animation:bqfiWalk var(--hit) linear both}
+.bqfi.whole .art{left:-8%;right:-8%} /* 横に広いボス(第20話のバルカ): ひれも尾の先も、画面の幅に入る大きさで出す */
 .bqfi .art img{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none;object-fit:contain;object-position:center bottom}
 .bqfi .art .pit{position:absolute;left:20%;right:20%;bottom:-3%;height:12%;border-radius:50%;background:radial-gradient(50% 50%,#050304e0,#05030480 55%,transparent)}
 .bqfi .art .dark{filter:brightness(0);animation:bqfiHide .16s var(--hit) linear both}
