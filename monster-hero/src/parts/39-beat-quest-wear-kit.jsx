@@ -69,8 +69,13 @@ const beatQuestWearReady = (w) => (w.job ||= (async () => {
   const [base, ...ims] = await Promise.all([msxFxLoadImg(msaStandSrc(w.sp)), ...Object.entries(w.ranks).map(([n, r]) => msxFxLoadImg(`images/beat-quest-armor/${n}-${r}.webp`))]);
   const gear = Object.fromEntries(Object.keys(w.ranks).map((n, i) => [n, ims[i]]).filter(([, im]) => im));
   if (!base || !Object.keys(gear).length) { w.job = null; return w; }
-  await beatQuestWearBakeAhead(w.sp, base, gear, w.ranks); w.base = base; w.gear = gear; return w;
+  await beatQuestWearBakeAhead(w.sp, base, gear, w.ranks); w.base = base; w.gear = gear; if (BEAT_QUEST_WEAR_KIDS[w.sp].arm.one) await beatQuestWearDressed(w); /* しっぽの絵へ焼く分は、先に要る */ return w;
 })().catch(() => { w.job = null; return w; }));
+// 技の舞台で使えるか。入口や選ぶ画面で焼けているのがふつう。戦いを開いてすぐの1回目で間に合わない時は、場面を待たせずに、その1回だけ装備なしで出す(焼く方は続ける)
+const beatQuestWearSoon = async (m) => {
+  const w = m.wear, all = beatQuestWearReady(w).then(() => (w.gear ? beatQuestWearDressed(w, m.arm ? m.arm.form : '').then(() => true) : false)).catch(() => false);
+  const ok = await Promise.race([all, new Promise((done) => setTimeout(done, 1500, false))]); if (ok && m.arm) m.arm.wear = w; return ok;
+};
 // 焼く1枚の注文。武器の注文 arm(無ければ null)に、装備を足す
 const beatQuestWearLook = (m, arm) => { const w = beatQuestWearOf(m); return w ? { ...(arm || { sp: m.sp, bare: true, key: '' }), wear: w, look: `${arm ? arm.key : ''}!${w.key}` } : arm; };
 
@@ -102,6 +107,6 @@ const beatQuestWearPrep = (m, arm, box, done, src) => {
 };
 // 本体の差し込み口(39-beat-quest-wield-grip.jsx)へ入れる。印が切なら入れない
 if (BEAT_QUEST_WEAR_ON && typeof BEAT_QUEST_WEAR_IN === 'object') Object.assign(BEAT_QUEST_WEAR_IN, {
-  begin: beatQuestWearBegin, of: beatQuestWearOf, ready: beatQuestWearReady, look: beatQuestWearLook, body: beatQuestWearBody, prep: beatQuestWearPrep, Panel: BeatQuestWearPanel,
+  begin: beatQuestWearBegin, of: beatQuestWearOf, ready: beatQuestWearReady, soon: beatQuestWearSoon, look: beatQuestWearLook, body: beatQuestWearBody, prep: beatQuestWearPrep, Panel: BeatQuestWearPanel,
   still: beatQuestWearStill, stage: beatQuestWearStage, side: beatQuestWearSide, tail: beatQuestWearTail,
 });

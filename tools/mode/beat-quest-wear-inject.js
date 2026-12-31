@@ -12,9 +12,15 @@ const code = () => transformSync(source(), { presets: [[require.resolve('@babel/
 const load = (page) => page.addScriptTag({ content: code() });
 // 配る JS のうち、差し込み口のある1本の終わりへ部品を足して返す(公開した時と同じ動きを、撮る間だけ作る)
 const release = (js) => (js.includes('const BEAT_QUEST_WEAR_IN = {}') ? `${js}\n${code()}` : js);
+// 本当に付けた形の保存。'Mocchi=cursed_mask:L+gamble_ring:R;Tiger=…'(先頭が防具・後ろ3つまでがアクセ) → { 保存キー: 値 }
+const bag = (text) => {
+  const all = [], members = {};
+  for (const row of text.split(';')) { const [k, l] = row.split('='), ids = l.split('+').map((v, i) => { const [base, rarity = 'N'] = v.split(':'), uid = `w${k}${i}`; if (base) all.push({ uid, base, from: 'quest', rarity }); return base ? uid : null; }); members[k] = { armor: ids[0] || null, acc: [1, 2, 3].map((i) => ids[i] || null) }; }
+  return { mh_beat_quest_open_bag_v2: { v: 1, items: all, mats: { shard: 10, stone: 1 } }, mh_beat_quest_open_bag_loadout_v2: { dungeon: {}, quest: {} }, mh_beat_quest_open_bag_book_v2: { seen: {} }, mh_beat_quest_open_story_equip_v1: { v: 1, importedFrom: 'bag_loadout_v2', members } };
+};
 const dress = (page, gear) => page.evaluate((gear) => {
   const begin = window.__wearBegin ||= BEAT_QUEST_WEAR_IN.begin; window.__wear = gear;
   BEAT_QUEST_WEAR_IN.begin = (m, equip, key) => { begin(m, equip, key); if (window.__wear.length && Object.hasOwn(BEAT_QUEST_WEAR_KIDS, m.sp)) m.worn = window.__wear; else delete m.worn; };
   beatQuestArtCache.clear(); beatQuestArtDone.clear(); BEAT_QUEST_BOUT_GEO.clear(); BEAT_QUEST_WIELD.stills.clear();
 }, gear);
-module.exports = { parse, load, release, dress, FILES, DIR };
+module.exports = { parse, load, release, bag, dress, FILES, DIR };

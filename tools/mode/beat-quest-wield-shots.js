@@ -7,7 +7,7 @@
 //   --ko … 敵も味方も体力1で撮る(とどめ・倒れる所)/ --miss … 演奏を全部ミスにする(攻撃を防げない)/ --down … 2番目・3番目の子が倒れている
 //   --brace bare|guard|open … 後半のボスが大技の構えをしている番(--ep 7〜10)。guard は、守りの効果がかかっている形・open は、受け止めた後(体勢が崩れている)
 //   --dyed … 染めた色で撮る(--dye 'Suezo=custom:色相:彩度:明るさ,,…;Mocchi=…' で部位ごとの色を選ぶ。空は染めない)
-//   --wear chest-mask:U+arm-bangle:U … 装備の見た目を着けて撮る(39-beat-quest-wear.jsx。印は撮るブラウザの中だけ)
+//   --wear chest-mask:U+arm-bangle:U … 装備の見た目を着けて撮る(39-beat-quest-wear.jsx。印は撮るブラウザの中だけ)/ --cold … 入口で焼けていない、いちばん遅い1回目から始める
 //   --patch … 組み立てずに、いまの 39-beat-quest-wield.jsx を画面へ流し込む(表と描き方の調整用。39-beat-quest-wield-grip.jsx も)/ --perf … 撮らずに重さを測る(CPU を4倍遅く・武器なし/あり)
 // 時計をこちらで送って撮るので、機械の遅さは写らない。保存は撮るブラウザの中だけ・通信は止める
 'use strict';
@@ -67,7 +67,8 @@ const BATTLE = async ([party, tier, ep, side, tech, on]) => {
     for (const sc of SCENES) for (const on of [false, true]) {
       if (ONLY && (ONLY === 'on') !== on) continue; const tag = `${sc}-${W}x${H}-${on ? 'on' : 'off'}`, tech = sc === 'tech' ? 'wa' : opt('--own', ''), id = await page.evaluate(BATTLE, [PARTY, tier, ep, sc === 'foe' ? 'foe' : 'ally', tech, on]);
       await page.waitForTimeout(700); await page.waitForFunction(() => !document.querySelector('.bqx-box'), null, { timeout: 8000 }).catch(() => {});
-      if (sc === 'stand') { await page.waitForFunction(() => { const l = [...document.querySelectorAll('.bqp-allies img')]; return l.length && l.every((x) => x.complete && x.naturalWidth > 1 && (!window.__mhBeatQuestWield || /^blob:/.test(x.src))); }, null, { timeout: 20000 }); await page.waitForTimeout(500); await page.screenshot({ path: path.join(OUT, `${tag}.jpg`), type: 'jpeg', quality: 90 }); continue; }
+      if (sc === 'stand') { await page.waitForFunction(() => { const l = [...document.querySelectorAll('.bqp-allies img')]; return l.length && l.every((x) => x.complete && x.naturalWidth > 1 && (!window.__mhBeatQuestWield || (/^blob:/.test(x.src) && x.hasAttribute('data-wield')))); }, null, { timeout: 20000 }); await page.waitForTimeout(500); await page.screenshot({ path: path.join(OUT, `${tag}.jpg`), type: 'jpeg', quality: 90 }); continue; }
+      if (has('--wear') && !has('--cold')) await page.evaluate(async () => { for (const m of BEAT_QUEST_STORE.get().battle.members) { const w = beatQuestWearOf(m), a = BEAT_QUEST_WIELD.of(m); if (w && (await beatQuestWearReady(w)).gear) await beatQuestWearDressed(w, a ? a.form : ''); } }); // 遊ぶ時は、入口に並んだ3体の絵で先に焼けている
       if (has('--perf')) { // CPU を4倍遅くして、場面を N 回: 用意の時間・1コマの描く計算(rAF の中)・絵を置く面に増えた広さ・1コマの四角の数
         const cdp = await page.context().newCDPSession(page), all = [], quads = [], ready = []; let put = 0; await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
         for (let k = 0; k < Number(opt('--n', 3)); k++) {
@@ -75,8 +76,8 @@ const BATTLE = async ([party, tier, ep, side, tech, on]) => {
           await page.evaluate((id) => { const D = window.__pf = { d: [], q: [], px: 0, on: false, end: false, t0: performance.now(), ready: 0 }; window.__tick = (ms, o, q) => { if (o && !D.on) { D.on = true; D.ready = performance.now() - D.t0; } if (o) { D.d.push(ms); D.q.push(q); } else if (D.on) D.end = true; }; void beatQuestTurnDone({ judgments: { MARVELOUS: 28, GREAT: 6, MISS: 6 }, fullCombo: false, cleared: true, precise: 12 }, { turn: true, techId: id }); }, sc === 'foe' ? null : id);
           await page.waitForFunction(() => window.__pf.end, null, { timeout: 40000 }); const r = await page.evaluate(() => { const D = window.__pf; return { d: D.d, q: D.q, ready: D.ready, px: D.px }; }); all.push(...r.d.slice(2)); quads.push(...r.q.slice(2)); ready.push(r.ready); put = r.px; await page.waitForTimeout(300);
         }
-        await cdp.send('HeapProfiler.collectGarbage'); const heap = (await cdp.send('Runtime.getHeapUsage')).usedSize; await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }); await cdp.detach(); all.sort((x, y) => x - y); quads.sort((x, y) => x - y); ready.sort((x, y) => x - y);
-        console.log(`${tag}: 用意 ${ready[ready.length >> 1].toFixed(0)}ms・1コマの計算 中央 ${all[all.length >> 1].toFixed(2)}ms・遅い5% ${all[Math.floor(all.length * 0.95)].toFixed(2)}ms(${all.length}コマ)・四角 中央 ${quads[quads.length >> 1]} 最多 ${quads[quads.length - 1]}・面へ置いた絵 ${(put / 2048 / 2048 * 100).toFixed(1)}%・JSメモリ ${(heap / 1048576).toFixed(1)}MB`); continue;
+        await cdp.send('HeapProfiler.collectGarbage'); const heap = (await cdp.send('Runtime.getHeapUsage')).usedSize; await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }); await cdp.detach(); const each = [...ready]; all.sort((x, y) => x - y); quads.sort((x, y) => x - y); ready.sort((x, y) => x - y);
+        console.log(`${tag}: 用意 ${ready[ready.length >> 1].toFixed(0)}ms・1コマの計算 中央 ${all[all.length >> 1].toFixed(2)}ms・遅い5% ${all[Math.floor(all.length * 0.95)].toFixed(2)}ms(${all.length}コマ)・四角 中央 ${quads[quads.length >> 1]} 最多 ${quads[quads.length - 1]}・面へ置いた絵 ${(put / 2048 / 2048 * 100).toFixed(1)}%・JSメモリ ${(heap / 1048576).toFixed(1)}MB・用意(1回ずつ) ${each.map((v) => v.toFixed(0)).join(' ')}`); continue;
       }
       await page.evaluate(() => { const M = new Map(); window.__css = (dt) => { for (const a of document.getAnimations()) { let m = M.get(a); if (m === undefined) { m = Number(a.currentTime) || 0; try { a.pause(); } catch (e) {} } else m += dt * (a.playbackRate || 1); M.set(a, m); try { a.currentTime = m; } catch (e) {} } }; });
       await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 900))); await page.evaluate(([id, J]) => { window.__hit = 0; void beatQuestTurnDone({ judgments: J, fullCombo: false, cleared: true, precise: 12 }, { turn: true, techId: id }); }, [sc === 'foe' ? null : id, judge]);
