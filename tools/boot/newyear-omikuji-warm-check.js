@@ -38,7 +38,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     }, [at, KEY, save]);
     await ctx.addInitScript(seeds.eventStorySeed(seen ? {} : { except: ['newyear_2027'] })); await ctx.addInitScript(seeds.oneTimeNoticeSeed()); await ctx.addInitScript(seeds.updateNoticeSeed());
     const page = await ctx.newPage(), errors = []; page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
-    await page.goto(`http://localhost:${server.address().port}/monster-hero/index.html`, { waitUntil: 'commit' }); await passBoot(page, { timeout: 90000 }); await page.locator('.mh-home-scene').waitFor({ timeout: 40000 }); await page.waitForTimeout(1200);
+    await page.goto(`http://localhost:${server.address().port}/monster-hero/index.html`, { waitUntil: 'commit' }); await passBoot(page, { timeout: 90000 }); await page.locator('.mh-home-scene').waitFor({ state: 'attached', timeout: 40000 }); await page.waitForTimeout(1200); // お話が先に始まると、うしろのホームは描かない(隠れている)ので、有る事だけを待つ
     return { ctx, page, errors, to: (t) => page.evaluate((x) => window.__to(x), t), saved: () => page.evaluate((k) => localStorage.getItem(k), KEY), story: page.locator('[data-event-story="newyear_2027"]'), nyo: page.locator('[data-newyear-omikuji]'), band: page.locator('[data-home-newyear]') };
   };
   const START = '2027-01-01T00:00:03+09:00', END = '2027-01-08T04:00:03+09:00', SAVE = { fortune: 'daikichi', no: 8, at: 1798729200000, sent: [] };
