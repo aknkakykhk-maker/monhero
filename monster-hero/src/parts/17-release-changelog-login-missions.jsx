@@ -303,7 +303,7 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   monsucKit: false, // 立体から描き出した素材(メイン画面の見本・56-monsuc-kit.jsx)。'a' | 'b'
   // モンサクの「この育成のライバル」を1人に決める・「助手からのお願い」(56-monsuc-rivalwish.jsx・2026-12-22 社長の決め)。真にすると、そのあと始めた育成から効く。ランキングに関わるので、真にする前にミハリの確認が要る
   // モンサクの作り込んだ季節の行事(56-monsuc-season-*.jsx・2026-12-31 社長「季節イベント弱すぎる」)。真にすると、そのあと始めた育成から効く(途中の育成は始めた時のまま)
-  monsucSeason: false,
+  monsucSeason: true, // 2026-12-31 社長「印を入れて進める」(r1226-697・ミハリの確認のあと公開)
   monsucRivalOne: false,
   monsucWish: false,
   // MFバトルカードの助手のおしゃべり(AI)(2026-10-25 社長が3つとも選んだ)。中継役 card-assistant-talk を窓口が出して、社長が「公開」と言ったら真にする。
