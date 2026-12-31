@@ -57,3 +57,23 @@ if __name__ == '__main__':
         if i % 8 == 7: [put(m, taiko(78 + 6 * j, .25, 14), t0 + (3 + j * .25) * B, .26 + .06 * j) for j in range(4)]; put(m, furin(93), t0 + 2 * B, .10, -.5)
         if i % 4 == 1: put(m, furin(98 if mid else 95, 1.4), t0 + 3 * B, .06, .6)
     m = room(m, .20, 1.4); k = .5 * np.abs(m).max(); m = np.tanh(m / k) * k; save_bgm('bgm-monsuc-natsu', m, L)
+
+    # ---- 2年目「たるの力くらべ」: ろくろのきしみ・向きの入れかわり・ふた割り ----
+    b = new(.9); put(b, taiko(70, .85), 0, 1); put(b, rim(), .0, .3); save('se-nt-don', room(b, .2), -5)                                                                                          # よーい(太鼓1つ)
+    b = new(1.1); put(b, taiko(62, 1, 6), 0, 1); put(b, kane(.6, o=1), 0, .5); put(b, flute(86, .5), .03, .35); save('se-nt-go', room(b, .22), -3)                                                 # 始め
+    for i, f in enumerate((210, 250)): b = new(.22); put(b, wood(f * 3.1, .07), 0, .8); put(b, wood(f * 1.9, .09), .035, .55); put(b, noise(.12, 300, 1500, lambda t: np.exp(-t * 40)), 0, .35); save(f'se-nt-gara{i + 1}', b, -11)  # 歯車の「がらっ」
+    b = new(.3); put(b, noise(.26, 180, 900, lambda t: np.sin(np.pi * np.minimum(1, t / .26)) * (.5 + .5 * np.sin(2 * np.pi * 34 * t))), 0, .8); save('se-nt-gara0', b, -13)                          # 逆に回した時のきしみ
+    b = new(.9); [put(b, kane(.3, 1890 * k_, 1), .12 * i, .5) for i, k_ in enumerate((1, 1.12))]; put(b, flute(88, .16), 0, .3); put(b, flute(83, .22), .15, .3); put(b, taiko(90, .4), .12, .5); save('se-nt-turn', room(b, .18), -5)  # 回す向きが入れかわる
+    for i, ms in enumerate(((74, 78, 81), (76, 81, 85), (81, 86, 90))): b = new(1.4); put(b, kane(1.1, 1500 + 160 * i, 1), 0, .8); put(b, taiko(74, .6), 0, .8); [put(b, koto(m, 1), .03 + .055 * j, .52) for j, m in enumerate(ms)]; put(b, taiko(80, .4), .22, .5); put(b, kane(.9, 1500 + 160 * i, 1), .22, .55); save(f'se-nt-hit{i + 1}', room(b, .22), -3)  # 鐘に着いた
+    b = new(.9); put(b, kane(.7, 1400, 1), 0, .5); put(b, koto(74, .7), 0, .55); put(b, koto(78, .7), .08, .55); save('se-nt-good', room(b, .16), -6)
+    b = new(1.35); at = 0; gap = .16                                                                                                                                                              # ためる: 太鼓の連打が高まる
+    while at < 1.22: put(b, taiko(78 + at * 30, .28, 14), at, .35 + .5 * at); put(b, rim(), at + gap / 2, .15 + .2 * at, .3); at += gap; gap = max(.05, gap * .86)
+    save('se-nt-shake2', b, -4, fade=.02)
+    for name, big in (('se-nt-open2', 1), ('se-nt-open2-s', 0)):                                                                                                                                  # ふたが割れる → 祭りばやし
+        b = new(3.4 if big else 2.1); put(b, wood(320, .2), 0, 1); put(b, wood(520, .14), .012, .8); put(b, taiko(60, 1, 6), 0, 1); put(b, noise(.4, 500, 5000, lambda t: np.exp(-t * 16)), 0, .5); put(b, noise(1.6 if big else .8, 3500, 9500, lambda t: np.exp(-t * 2.4) * (.5 + .5 * np.sin(2 * np.pi * 13 * t) ** 2)), .05, .10)
+        for i, m in enumerate(Y[:11] if big else Y[:6]): put(b, koto(m, 1.3), .10 + i * .05, .34, -.7 + i * .12)
+        for m in (62, 69, 74, 78, 81) if big else (62, 69, 74): put(b, koto(m, 1.8), .70 if big else .42, .34)
+        if big:
+            for at, m, d in ((.72, 81, .18), (.92, 86, .18), (1.12, 90, .30), (1.44, 88, .16), (1.62, 86, .16), (1.80, 93, 1.1)): put(b, flute(m, d), at, .30)
+            for at, g in ((.70, 1), (.90, .45), (1.05, .5), (1.20, .85), (1.42, .5), (1.62, .6), (1.80, 1), (2.10, .5), (2.25, .6), (2.40, 1)): put(b, taiko(72, .5), at, g * .8); put(b, kane(.3), at, .16, .4)
+        save(name, room(b, .26), -2 if big else -4)

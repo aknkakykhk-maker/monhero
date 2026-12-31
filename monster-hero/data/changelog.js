@@ -39,6 +39,15 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2027-01-01 05:24', type:'update', group:'success', status:'new', releaseFlag:'monsucSeason', helpId:'success-dex',
+    title:'モンヒロサクセスに「たるの力くらべ」を追加',
+    image:'images/success/season/news-natsu2.webp?v=532d857312ac',
+    items:[
+      'モンヒロサクセスの2年目の夏祭りが、指で遊べる「たるの力くらべ」になりました。8月になると始まり、ターンは使いません。夏祭りが出るかどうかは、育成ごとに変わります。',
+      'ろくろを指でぐるぐる回して、となり町より先にたるを引き上げます。3本勝負で、2本目からは途中で回す向きが入れかわります。手を止めると、たるは少しずつ下がります。',
+      '記念の品は「赤い祭りちょうちん」です。その育成の間、トレーニングで失敗する確率が3%下がります。',
+      '次に始める育成からです。途中の育成は、始めた時の行事のまま続きます。',
+    ] },
   { date:'2027-01-01 04:39', type:'update', group:'success', status:'new', releaseFlag:'monsucSeason', helpId:'success-dex',
     title:'モンヒロサクセスに「金魚すくい」を追加',
     image:'images/success/season/news-natsu1.webp?v=dbda562cb5fe',
