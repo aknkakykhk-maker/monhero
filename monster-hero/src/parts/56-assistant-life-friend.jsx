@@ -1300,10 +1300,10 @@ function AlfFriendHouseView({ friend, onClose }) {
         </>}
     </div>) : null;
   const header = (
-    <div className="mhl-hdr flex flex-wrap items-start gap-2" style={{ paddingTop: land ? 6 : 'calc(8px + env(safe-area-inset-top))' }}>
+    <div className="mhl-hdr flex flex-wrap items-start gap-2" style={land ? { paddingTop: 6, paddingInline: 0, gap: 4 } : { paddingTop: 'calc(8px + env(safe-area-inset-top))' }}>
       <button type="button" className="min-h-[36px] shrink-0 whitespace-nowrap px-1 text-[13px] font-black text-slate-100" aria-label="戻る" data-alf-visit-close onClick={onClose}>← 戻る</button>
       {/* 右上は「仲良し度 +10」などの知らせ(44-growth-fx の .mh-gfx-chips)が出る所なので、題は左に寄せて右を空ける */}
-      <div className="min-w-0" style={land ? { flex: '1 1 140px' } : { maxWidth: '48%' }}>
+      <div className="min-w-0" style={land ? { flex: '1 1 125px' } : { maxWidth: '48%' }}>
         {land ? null : <p className="mhl-en whitespace-nowrap">VISIT · FRIEND HOUSE</p>}{/* 横の右の列は縦が足りないので、情報の無い英字の飾りを出さない(2026-12-08 横 667×375 で下の札がはみ出していた) */}
         {visitTitle(true)}
         <p className="text-[10px] font-bold text-slate-200" style={JA_WRAP_STYLE}>
@@ -1450,7 +1450,8 @@ function AlfFriendHouseView({ friend, onClose }) {
         {land ? (
           <div className="relative z-[2] flex h-full min-h-0" style={{ paddingLeft: 'env(safe-area-inset-left)', paddingRight: 'env(safe-area-inset-right)' }}>
             <div className="mhl-body" style={{ flex: '0 0 64%' }}>{houseView}</div>
-            <div className="relative flex min-w-0 flex-1 flex-col gap-1.5 overflow-y-auto bg-gradient-to-b from-[#1a0f2e] to-[#0b1020] px-2.5 pb-2" style={{ paddingTop: 88 }} data-alf-visit-side><div className="absolute z-[3] flex" style={{ left: 10, right: 10, top: 6 }}>{vIcons(false)}</div>{header}{board}{tiles}</div>
+            {/* 横のタブは上から6px・高さ30px。その下に8px空けて題を置き、下の札が見える高さを残す */}
+            <div className="relative flex min-w-0 flex-1 flex-col gap-1.5 overflow-y-auto bg-gradient-to-b from-[#1a0f2e] to-[#0b1020] px-2.5 pb-2" style={{ paddingTop: 44 }} data-alf-visit-side><div className="absolute z-[3] flex" style={{ left: 10, right: 10, top: 6 }}>{vIcons(false)}</div>{header}{board}{tiles}</div>
           </div>
         ) : (<>
           {header}

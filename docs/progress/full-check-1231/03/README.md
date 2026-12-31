@@ -14,10 +14,12 @@
 |320×568|![家 前 320×568](visit-before-320.png)|![家 後 320×568](visit-after-320.png)|
 |844×390|![家 前 844×390](visit-before-844.png)|![家 後 844×390](visit-after-844.png)|
 |568×320|![家 前 568×320](visit-before-568.png)|![家 後 568×320](visit-after-568.png)|
+|667×375|![家 前 667×375](visit-before-667.png)|![家 後 667×375](visit-after-667.png)|
 |390×844・文字140%|![家・文字140%・前 390×844](visit-before-big.png)|![家・文字140%・後 390×844](visit-after-big.png)|
 |320×568・文字140%|![家・文字140%・前 320×568](visit-before-small-big.png)|![家・文字140%・後 320×568](visit-after-small-big.png)|
 |844×390・文字140%|![家・文字140%・前 844×390](visit-before-wide-big.png)|![家・文字140%・後 844×390](visit-after-wide-big.png)|
 |568×320・文字140%|![家・文字140%・前 568×320](visit-before-tiny-big.png)|![家・文字140%・後 568×320](visit-after-tiny-big.png)|
+|667×375・文字140%|![家・文字140%・前 667×375](visit-before-mid-wide-big.png)|![家・文字140%・後 667×375](visit-after-mid-wide-big.png)|
 
 ## きずな
 
@@ -27,10 +29,12 @@
 |320×568|![きずな 前 320×568](bond-before-320.png)|![きずな 後 320×568](bond-after-320.png)|
 |844×390|![きずな 前 844×390](bond-before-844.png)|![きずな 後 844×390](bond-after-844.png)|
 |568×320|![きずな 前 568×320](bond-before-568.png)|![きずな 後 568×320](bond-after-568.png)|
+|667×375|![きずな 前 667×375](bond-before-667.png)|![きずな 後 667×375](bond-after-667.png)|
 |390×844・文字140%|![きずな・文字140%・前 390×844](bond-before-big.png)|![きずな・文字140%・後 390×844](bond-after-big.png)|
 |320×568・文字140%|![きずな・文字140%・前 320×568](bond-before-small-big.png)|![きずな・文字140%・後 320×568](bond-after-small-big.png)|
 |844×390・文字140%|![きずな・文字140%・前 844×390](bond-before-wide-big.png)|![きずな・文字140%・後 844×390](bond-after-wide-big.png)|
 |568×320・文字140%|![きずな・文字140%・前 568×320](bond-before-tiny-big.png)|![きずな・文字140%・後 568×320](bond-after-tiny-big.png)|
+|667×375・文字140%|![きずな・文字140%・前 667×375](bond-before-mid-wide-big.png)|![きずな・文字140%・後 667×375](bond-after-mid-wide-big.png)|
 
 ## おなじみ度の窓
 
@@ -40,10 +44,12 @@
 |320×568|![おなじみ度の窓 前 320×568](stamp-before-320.png)|![おなじみ度の窓 後 320×568](stamp-after-320.png)|
 |844×390|![おなじみ度の窓 前 844×390](stamp-before-844.png)|![おなじみ度の窓 後 844×390](stamp-after-844.png)|
 |568×320|![おなじみ度の窓 前 568×320](stamp-before-568.png)|![おなじみ度の窓 後 568×320](stamp-after-568.png)|
+|667×375|![おなじみ度の窓 前 667×375](stamp-before-667.png)|![おなじみ度の窓 後 667×375](stamp-after-667.png)|
 |390×844・文字140%|![おなじみ度の窓・文字140%・前 390×844](stamp-before-big.png)|![おなじみ度の窓・文字140%・後 390×844](stamp-after-big.png)|
 |320×568・文字140%|![おなじみ度の窓・文字140%・前 320×568](stamp-before-small-big.png)|![おなじみ度の窓・文字140%・後 320×568](stamp-after-small-big.png)|
 |844×390・文字140%|![おなじみ度の窓・文字140%・前 844×390](stamp-before-wide-big.png)|![おなじみ度の窓・文字140%・後 844×390](stamp-after-wide-big.png)|
 |568×320・文字140%|![おなじみ度の窓・文字140%・前 568×320](stamp-before-tiny-big.png)|![おなじみ度の窓・文字140%・後 568×320](stamp-after-tiny-big.png)|
+|667×375・文字140%|![おなじみ度の窓・文字140%・前 667×375](stamp-before-mid-wide-big.png)|![おなじみ度の窓・文字140%・後 667×375](stamp-after-mid-wide-big.png)|
 
 ## 紹介
 
@@ -53,10 +59,12 @@
 |320×568|![紹介 前 320×568](profile-before-320.png)|![紹介 後 320×568](profile-after-320.png)|
 |844×390|![紹介 前 844×390](profile-before-844.png)|![紹介 後 844×390](profile-after-844.png)|
 |568×320|![紹介 前 568×320](profile-before-568.png)|![紹介 後 568×320](profile-after-568.png)|
+|667×375|![紹介 前 667×375](profile-before-667.png)|![紹介 後 667×375](profile-after-667.png)|
 |390×844・文字140%|![紹介・文字140%・前 390×844](profile-before-big.png)|![紹介・文字140%・後 390×844](profile-after-big.png)|
 |320×568・文字140%|![紹介・文字140%・前 320×568](profile-before-small-big.png)|![紹介・文字140%・後 320×568](profile-after-small-big.png)|
 |844×390・文字140%|![紹介・文字140%・前 844×390](profile-before-wide-big.png)|![紹介・文字140%・後 844×390](profile-after-wide-big.png)|
 |568×320・文字140%|![紹介・文字140%・前 568×320](profile-before-tiny-big.png)|![紹介・文字140%・後 568×320](profile-after-tiny-big.png)|
+|667×375・文字140%|![紹介・文字140%・前 667×375](profile-before-mid-wide-big.png)|![紹介・文字140%・後 667×375](profile-after-mid-wide-big.png)|
 
 ## 家を下まで送る・部屋に入る
 
@@ -66,6 +74,19 @@
 |---|---|---|
 |いちばん下まで送る|![いちばん下まで送る](friend-lower-small-big-before.png)|![いちばん下まで送る](friend-lower-small-big-after.png)|
 |部屋を開く|![部屋を開く](open-room-140-before.png)|![部屋を開く](open-room-140-after.png)|
+
+幅667・高さ375では、家のタブの下の広い空きを詰め、通常の文字で下の説明も収まるようにした。横幅が568で文字を拡大した場合は右の欄を送れる。
+
+## 右の欄を下まで送った所
+
+|画面|直す前|直した後|
+|---|---|---|
+|844×390|![右の欄を下まで送った所 前 844×390](lower-before-844.png)|![右の欄を下まで送った所 後 844×390](lower-after-844.png)|
+|568×320|![右の欄を下まで送った所 前 568×320](lower-before-568.png)|![右の欄を下まで送った所 後 568×320](lower-after-568.png)|
+|667×375|![右の欄を下まで送った所 前 667×375](lower-before-667.png)|![右の欄を下まで送った所 後 667×375](lower-after-667.png)|
+|844・文字140%|![下端844](lower-before-wide-big.png)|![下端844](lower-after-wide-big.png)|
+|568・文字140%|![下端568](lower-before-tiny-big.png)|![下端568](lower-after-tiny-big.png)|
+|667・文字140%|![下端667](lower-before-mid-wide-big.png)|![下端667](lower-after-mid-wide-big.png)|
 
 ## 題名と開催期間
 
