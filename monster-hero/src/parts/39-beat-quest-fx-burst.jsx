@@ -5,15 +5,20 @@
 // 出す技: 当たりの音の表(39-beat-quest-hit-se.jsx)と同じ種類で決めるので、音と絵がそろう。技ランク3・4の技だけに出す(どの技にも出すと、同じ絵が続いて見える)
 const BEAT_QUEST_BURST_KIND = Object.freeze({ bolt: 'bolt', fire: 'fire', spit: 'wave', rock: 'rock', song: 'note', cut: 'cut' });
 const BEAT_QUEST_BURST_ART = Object.freeze({ bolt: ['bolt'], fire: ['fire'], cut: ['cut-gold', 'cut-blue', 'cut-star'], wave: ['wave', 'wave-bit0', 'wave-bit1'], rock: ['rock', 'rock-bit0', 'rock-bit1'], note: ['note', 'note-s1', 'note-s2'] });
+const BEAT_QUEST_BURST_SRC = Object.freeze({
+  bolt: 'images/fx/burst/bolt.webp', fire: 'images/fx/burst/fire.webp', 'cut-gold': 'images/fx/burst/cut-gold.webp', 'cut-blue': 'images/fx/burst/cut-blue.webp', 'cut-star': 'images/fx/burst/cut-star.webp',
+  wave: 'images/fx/burst/wave.webp', 'wave-bit0': 'images/fx/burst/wave-bit0.webp', 'wave-bit1': 'images/fx/burst/wave-bit1.webp', rock: 'images/fx/burst/rock.webp', 'rock-bit0': 'images/fx/burst/rock-bit0.webp', 'rock-bit1': 'images/fx/burst/rock-bit1.webp',
+  note: 'images/fx/burst/note.webp', 'note-s1': 'images/fx/burst/note-s1.webp', 'note-s2': 'images/fx/burst/note-s2.webp',
+});
 const beatQuestBurstRank = (sp, tech) => { const T = BEAT_QUEST_ARM_TRIAL[sp] || {}; for (const k in T) for (let r = 1; r < 5; r++) if (T[k][r + 1] && T[k][r + 1][0] === tech) return r; return 0; };
 const beatQuestBurstOf = (sp, tech, name) => { const w = beatQuestHitSeOf(sp, tech, name); if (!w || w.w < 2) return ''; const L = [w.a, w.b, w.z].filter(Boolean), k = L.find((v) => v !== 'cut' && BEAT_QUEST_BURST_KIND[v]) || (w.w >= 3 && L.find((v) => BEAT_QUEST_BURST_KIND[v])); return k ? BEAT_QUEST_BURST_KIND[k] : ''; };
 // 武器の種類の音(社長 r1226-729)。[音, 音の中で当たりに合わせる所(ms), 大きさ dB]
-const BEAT_QUEST_ARM_SE = Object.freeze({ whip: ['whip', 340, -4], fan: ['fan', 260, -6], bow: ['bow', 400, -5], cannon: ['cannon', 590, -5], gauntlet: ['combo', 720, -6], knuckle: ['combo', 720, -6], mirror: ['mirror', 220, -5], flag: ['flag', 580, -5], tome: ['tome', 480, -6] });
-const beatQuestArmSe = (form) => { const v = BEAT_QUEST_ARM_SE[form]; return v ? [[-v[1], `audio/se-x-weapon-${v[0]}.mp3`, v[2], true]] : []; }; // 4つ目 = 溜めが短くて頭が入りきらない時は鳴らさない
+const BEAT_QUEST_ARM_SE = Object.freeze({ whip: ['audio/se-x-weapon-whip.mp3', 340, -4], fan: ['audio/se-x-weapon-fan.mp3', 260, -6], bow: ['audio/se-x-weapon-bow.mp3', 400, -5], cannon: ['audio/se-x-weapon-cannon.mp3', 590, -5], gauntlet: ['audio/se-x-weapon-combo.mp3', 720, -6], knuckle: ['audio/se-x-weapon-combo.mp3', 720, -6], mirror: ['audio/se-x-weapon-mirror.mp3', 220, -5], flag: ['audio/se-x-weapon-flag.mp3', 580, -5], tome: ['audio/se-x-weapon-tome.mp3', 480, -6] });
+const beatQuestArmSe = (form) => { const v = BEAT_QUEST_ARM_SE[form]; return v ? [[-v[1], v[0], v[2], true]] : []; }; // 4つ目 = 溜めが短くて頭が入りきらない時は鳴らさない
 const beatQuestBurstLayer = async (x, arm, layer, row) => {
   if (!/^wa:/.test(String(x.techId || ''))) return layer; const kind = beatQuestBurstRank(x.sp, x.tech) >= 3 ? beatQuestBurstOf(x.sp, x.mv || x.tech, x.name) : '', se = arm ? beatQuestArmSe(arm.form) : []; if (!kind && !se.length) return layer;
   const names = kind ? BEAT_QUEST_BURST_ART[kind] : [], tex = [], Z = {};
-  for (const n of names) { const im = await msxFxLoadImg(`images/fx/burst/${n}.webp`); if (!im) return layer; const k = `bu:${n}`, big = !/bit|-s\d|star/.test(n), z = big ? 0.62 : 0.8, w = Math.round(im.naturalWidth * z), h = Math.round(im.naturalHeight * z); MSX_FX_TEX[k] = [w, h, (c) => { c.imageSmoothingQuality = 'high'; c.drawImage(im, 0, 0, w, h); }]; Z[n] = w / h; tex.push(k); } // 舞台の面に入る大きさへ(元の絵は縮めない)
+  for (const n of names) { const im = await msxFxLoadImg(BEAT_QUEST_BURST_SRC[n]); if (!im) return layer; const k = `bu:${n}`, big = !/bit|-s\d|star/.test(n), z = big ? 0.62 : 0.8, w = Math.round(im.naturalWidth * z), h = Math.round(im.naturalHeight * z); MSX_FX_TEX[k] = [w, h, (c) => { c.imageSmoothingQuality = 'high'; c.drawImage(im, 0, 0, w, h); }]; Z[n] = w / h; tex.push(k); } // 舞台の面に入る大きさへ(元の絵は縮めない)
   const pic = (c, n, X, Y, h, a = 1, r = 0, sx = 1, sy = 1, t = '') => msxPic(c, `bu:${n}`, X, Y, h, a, r, sx, sy, t);
   // 絵の一部だけ(0〜1)を、その場所に描く。白く光らせる時は hot
   const part = (c, n, X, Y, w, h, s, a, hot = 0) => { if (a <= 0.01) return; const p = [X + w * s[0], Y + h * s[1], w * (s[2] - s[0]), h * (s[3] - s[1])]; c.save(); c.a *= a; c.img(`bu:${n}`, ...p, s); if (hot > 0.02) { c.a *= Math.min(1, hot); c.tint = msxFxTint('!#ffffff'); c.img(`bu:${n}`, ...p, s); c.tint = 0; } c.restore(); };
