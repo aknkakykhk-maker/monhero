@@ -251,8 +251,15 @@ function MsxStRow({ stats, ups, main, preview = false, who = null }) {
       {/* 見出しの行: 左に四角の意味(F〜S はランク)、右に素質の切り替え。前は丈夫さの札の角に小さな札がのっていて、何か・押せるのかが分からなかった(育-210・214・220・204・163・166) */}
       {tgId ? <p className="v-sthd" aria-hidden="true">{aptOn ? <span className="lg">素質は能力の伸びやすさ(A が1番)</span> : <span className="lg">能力 <i className="msx-srk rF">F</i>〜<i className="msx-srk rS">S</i> はランク</span>}<span className="v-sttg" data-ki="apt">{msxIk('apt', '⇄')} {aptOn ? '数に戻す' : '素質を見る'}</span></p> : null}
       {MSX_STATS.map((k) => {
-        const u = ups ? (ups[k] || 0) : 0;
-        const after = stats[k]; const before = Math.max(0, after - (grow ? u : 0));
+        const after = stats[k];
+        // 能力の上限(育成開始時に決まる s.cap)。算出元は芯の statCapOf(成長のクランプ・詳細モーダルと同源)にそろえ、
+        // 詳細モーダルの capK と同じく、いまの値より小さい上限は出さない(上限だけ 999 に落ちて値が超えて見える矛盾の防止。2026-11-18 実機報告)
+        const capEff = (typeof msxSuc !== 'undefined' && msxSuc && msxSuc.SUC && typeof msxSuc.SUC.statCapOf === 'function') ? msxSuc.SUC.statCapOf(who, k) : (who && who.cap && Number.isFinite(who.cap[k]) ? Math.max(999, who.cap[k]) : 999);
+        const cap = Math.max(capEff, after);
+        // 見込みだけ残りの伸び幅で止める。結果では上限に届いた分もそのまま見せる。
+        const gain = ups ? (ups[k] || 0) : 0;
+        const u = preview ? Math.min(gain, cap - after) : gain;
+        const before = Math.max(0, after - (grow ? u : 0));
         // 案A: 上がる前の値の近くから、拡大した目盛り(1目盛り=10)で伸ばす
         const span = Math.max(60, Math.ceil(Math.abs(u) * 2.6 / 10) * 10);
         const top = Math.max(999, Math.ceil(Math.max(after, before) / 10) * 10 + 10); // 能力の上限アップ(r1115-103): 999 を超えた子は目盛りの上を広げる
@@ -261,10 +268,6 @@ function MsxStRow({ stats, ups, main, preview = false, who = null }) {
         const tick = zoomS && u ? { backgroundSize: `${1000 / span}% 100%` } : undefined;
         // 棒も数字と同じ値(数え上げの途中の値)から描く。数字と長さがいつも合う
         const cur = grow && u ? before + (after - before) * ease(t) : after;
-        // 能力の上限(育成開始時に決まる s.cap)。算出元は芯の statCapOf(成長のクランプ・詳細モーダルと同源)にそろえ、
-        // 詳細モーダルの capK と同じく、いまの値より小さい上限は出さない(上限だけ 999 に落ちて値が超えて見える矛盾の防止。2026-11-18 実機報告)
-        const capEff = (typeof msxSuc !== 'undefined' && msxSuc && msxSuc.SUC && typeof msxSuc.SUC.statCapOf === 'function') ? msxSuc.SUC.statCapOf(who, k) : (who && who.cap && Number.isFinite(who.cap[k]) ? Math.max(999, who.cap[k]) : 999);
-        const cap = Math.max(capEff, after);
         return (<div key={k} className={`${u > 0 ? 'up' : u < 0 ? 'dn' : ''}${k === main ? ' main' : ''}`}>
           <small data-ki={k}>{msxIk(k, MSX_STAT_ICON[k], 'stat')}{MSX_STAT_NAME[k]}</small><span className="vl">{typeof msxStatRankOf === 'function' ? <i className={msxStatRankCls(after)} data-msx-stat-rank={k}>{msxStatRankOf(after)}</i> : null}<b data-long={after > 999 ? '' : undefined}>{grow && u ? Math.round(before + (after - before) * ease(t)) : stats[k]}</b></span>
           <span className="br">{aptOn && aptL ? <span className={`ap a${aptL[MSX_STATS.indexOf(k)]}`}>素質 {aptL[MSX_STATS.indexOf(k)]}</span> : grow && u ? <u className="g" style={tick}><i style={{ width: zp(u > 0 ? cur : after) }}/>{u > 0 ? <s className="gu" style={{ left: zp(before), width: `calc(${zp(cur)} - ${zp(before)})` }}/> : <s className="gd" style={{ left: zp(after), width: `calc(${zp(before)} - ${zp(after)})` }}/>}</u>
