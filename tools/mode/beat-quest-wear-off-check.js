@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // node tools/mode/beat-quest-wear-off-check.js
 // ビートクエストの装備の見た目(39-beat-quest-wear*.jsx)を見張る。
-//   印が切なら本体に入らず、差し込み口も空のまま。仮に読み込んで装備を一式渡しても、画像・部品に触れず元の1枚を返す
+//   印は入(12/31)。切に戻した時は、差し込み口も空のまま。読み込んで装備を一式渡しても、画像・部品に触れず元の1枚を返す
 //   いま手に入る防具とアクセの絵は、全部の位に付け方の表がある(抜けると、その装備だけ見た目に出ない)
 //   部位ごとの表示: 新しいキーだけに書く・武器の表示のキーは変えない・知らない項目を消さない・壊れた値は全部見せる
 //   計算の部品は、装備の見た目を読まない(強さ・効果が変わらない)
@@ -15,11 +15,13 @@ const root = path.resolve(__dirname, '../../monster-hero');
 const parts = path.join(root, 'src/parts');
 const read = (f) => fs.readFileSync(path.join(parts, f), 'utf8');
 const manifest = JSON.parse(read('parts.json')).parts.map(p => p.file || p);
-for (const f of wear.FILES) assert(!manifest.includes(f), `撮影用の部品が配信対象に入っています: ${f}`);
+const seat = [...wear.FILES].map(f => manifest.indexOf(f)); assert(seat.every((n, i) => n > (i ? seat[i - 1] : manifest.indexOf('39-beat-quest-wield-grip.jsx'))), `配信対象に、武器の持ち方の後へ順に入っていません: ${seat}`);
+const bodyOn = read(wear.FILES[1]), bodyOff = bodyOn.replace('BEAT_QUEST_WEAR_ON = true', 'BEAT_QUEST_WEAR_ON = false');
+assert.notEqual(bodyOn, bodyOff, '公開の印は入(12/31)');
 
 // ── 印が切 ──
 const [gearFile, bodyFile, kitFile] = wear.FILES;
-const { on, one, layers, hook } = vm.runInNewContext(`const BEAT_QUEST_WEAR_IN = {};\n${read(gearFile)}\n${read(bodyFile)}\n({ on: BEAT_QUEST_WEAR_ON, one: beatQuestWear, layers: beatQuestWearLayers, hook: BEAT_QUEST_WEAR_IN })`);
+const { on, one, layers, hook } = vm.runInNewContext(`const BEAT_QUEST_WEAR_IN = {};\n${read(gearFile)}\n${bodyOff}\n({ on: BEAT_QUEST_WEAR_ON, one: beatQuestWear, layers: beatQuestWearLayers, hook: BEAT_QUEST_WEAR_IN })`);
 assert.equal(on, false);
 assert.equal(Object.keys(hook).length, 0);
 assert.match(read(kitFile), /if \(BEAT_QUEST_WEAR_ON && typeof BEAT_QUEST_WEAR_IN === 'object'\) Object\.assign\(BEAT_QUEST_WEAR_IN, \{/, '差し込み口へは、印が入の時だけ入れる');
@@ -44,7 +46,7 @@ vm.runInContext(cut('const BEAT_GEAR_QUEST_SLOT_MOVE', '// レア度(§2'), ctx)
 vm.runInContext('var beatGearBaseOf = (it) => it && { id: it.base, slot: it.slot }, beatGearSlotOf = (it) => BEAT_GEAR_QUEST_SLOT_MOVE[it.base] || it.slot, beatQuestGearArtRankOf = (it) => it.rank;', ctx);
 const { transformSync } = require('@babel/core');
 const kit = transformSync(read(kitFile), { presets: [[require.resolve('@babel/preset-react'), { runtime: 'classic' }]], configFile: false, babelrc: false }).code;
-const Z = vm.runInContext(`const BEAT_QUEST_WEAR_IN = {};\n${read(gearFile)}\n${read(bodyFile).replace('BEAT_QUEST_WEAR_ON = false', 'BEAT_QUEST_WEAR_ON = true')}\n${kit}\n({ gear: BEAT_QUEST_WEAR_GEAR, forms: BEAT_QUEST_ARMOR_FORM_OF, art: beatQuestArmorArtOf, items: beatQuestWearItems, begin: beatQuestWearBegin, of: beatQuestWearOf, see: beatQuestWearSee, all: beatQuestWearSeeAll, one: beatQuestWearSeeOne, reset: () => { BEAT_QUEST_WEAR_SEE.v = null; }, hook: BEAT_QUEST_WEAR_IN, parts: BEAT_QUEST_WEAR_PARTS, pins: beatQuestWearPins })`, ctx);
+const Z = vm.runInContext(`const BEAT_QUEST_WEAR_IN = {};\n${read(gearFile)}\n${bodyOn}\n${kit}\n({ gear: BEAT_QUEST_WEAR_GEAR, forms: BEAT_QUEST_ARMOR_FORM_OF, art: beatQuestArmorArtOf, items: beatQuestWearItems, begin: beatQuestWearBegin, of: beatQuestWearOf, see: beatQuestWearSee, all: beatQuestWearSeeAll, one: beatQuestWearSeeOne, reset: () => { BEAT_QUEST_WEAR_SEE.v = null; }, hook: BEAT_QUEST_WEAR_IN, parts: BEAT_QUEST_WEAR_PARTS, pins: beatQuestWearPins })`, ctx);
 const same = (a, b, m) => assert.deepEqual(JSON.parse(JSON.stringify(a)), b, m);
 
 // 品 × 位の全部に、絵と付け方の表がある

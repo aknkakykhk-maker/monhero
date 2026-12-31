@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 戦いの札で、体験版の3体が使う技の名前が「…」で切れずに、読める大きさ(9.5px以上)で全部入るかを、本物の画面で測る。
 //   node tools/mode/beat-quest-tech-name-fit-check.js [--sizes 390x844,320x568,844x390,568x320] [--shots <フォルダ>]
-//   名前は 武器で覚える技(20種 × 弱い・強い)と、その子の技の全部。札は、武器を4本持たせた隊の戦いの札(攻めの番)
+//   名前は 武器で覚える技(前からの20種 × 弱い・強いと、足した4種の4段)と、その子の技の全部。札は、武器を4本持たせた隊の戦いの札(攻めの番)
 //   保存は検査のブラウザの中だけ。通信は全部止める
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs'), { chromium } = require('playwright');
@@ -27,7 +27,7 @@ let bad = 0; const ok = (c, t) => { if (!c) bad++; console.log(`${c ? 'OK' : 'NG
       const b = beatQuestTurnStart({ party: { members }, boss: plan[0], tier: 2, equip: { arms: { v: 3, items }, armWield: { [beatQuestMemberKey(members[0])]: items.map((x) => x.uid) }, armSlots: 4 }, progression: true }); b.queue = [...b.queue].sort((p, q) => (q.who === 'ally') - (p.who === 'ally') || (p.i || 0) - (q.i || 0)); BEAT_QUEST_BOSS_SEEN.key = '11|0|0'; await BEAT_QUEST_STORE.update(() => ({ battle: b })); });
     await page.waitForSelector('[data-beat-quest-techs] .bqv-tech .fit', { timeout: 20000 }); await page.waitForTimeout(600);
     const r = await page.evaluate(() => {
-      const names = new Set(); for (const sp of BEAT_QUEST_TRIAL_TEAM) { beatQuestTechsOf(sp).forEach((t) => names.add(t.name)); BEAT_QUEST_ARM_MOVES[sp].split('|').forEach((x) => x.split('>').forEach((n) => names.add(n))); [...Object.values(BEAT_QUEST_ARM_STEPS[sp] || {}), ...Object.values(BEAT_QUEST_ARM_LINE_NAMES[sp] || {})].forEach((x) => x.split(/[|/]/).forEach((n) => names.add(n))); }
+      const names = new Set(); for (const sp of BEAT_QUEST_TRIAL_TEAM) { beatQuestTechsOf(sp).forEach((t) => names.add(t.name)); BEAT_QUEST_ARM_MOVES[sp].split('|').forEach((x) => x.split('>').forEach((n) => names.add(n))); [...Object.values(BEAT_QUEST_ARM_STEPS[sp] || {}), ...Object.values(BEAT_QUEST_ARM_LINE_NAMES[sp] || {})].forEach((x) => x.split(/[|/]/).forEach((n) => names.add(n))); for (const f of ['cannon', 'knuckle', 'mirror', 'flag']) BEAT_QUEST_ARM_TRIAL[sp][`${f}1`].slice(2).forEach(([n]) => names.add(n)); }
       const cells = [...document.querySelectorAll('[data-beat-quest-techs] .bqv-tech .fit')], out = []; let min = 99;
       for (const n of names) for (const u of cells) { u.textContent = n; u.style.setProperty('--n', Array.from(n).reduce((a, ch) => a + (ch.charCodeAt(0) < 256 ? 0.6 : 1), 0.3)); const g = document.createRange(); g.selectNodeContents(u); const t = g.getBoundingClientRect(), e = u.parentElement.getBoundingClientRect(), c = u.closest('.bqv-tech').getBoundingClientRect(), rk = u.parentElement.nextElementSibling, k = rk && rk.getClientRects().length ? rk.getBoundingClientRect() : null, px = parseFloat(getComputedStyle(u).fontSize), fl = [...u.closest('.bqv-tech').querySelectorAll('.bqv-flames')].map((x) => x.getBoundingClientRect()).filter((x) => x.width > 0); min = Math.min(min, px);
         if (t.right > e.right + 0.6 || t.right > c.right || t.height > px * 1.9 || px < 9.5 || fl.some((x) => t.right > x.left + 0.5 && t.left < x.right && t.bottom > x.top + 2 && t.top < x.bottom - 2) || (k && t.right > k.left + 1 && t.bottom > k.top + 1 && t.top < k.bottom - 1)) out.push(`${n}(${px.toFixed(1)}px 字${Math.round(t.width)} 枠${Math.round(e.width)})`); }

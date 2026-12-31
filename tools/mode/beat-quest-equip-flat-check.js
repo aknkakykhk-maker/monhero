@@ -78,6 +78,7 @@ const verifyFixed = (fx, id) => {
 assert.equal(Q.BEAT_QUEST_RELEASE, true, 'ビートクエストの公開状態を変えない');
 assert.deepEqual([Q.BEAT_QUEST_WEAPONS_KEY, Q.BEAT_QUEST_WIELD_KEY, Q.BEAT_QUEST_WIELD_SUB_KEY], ['mh_beat_quest_open_weapons_v2', 'mh_beat_quest_open_wield_v2', 'mh_beat_quest_open_wield_sub_v2']);
 const matrix = [];
+const users = require('./beat-quest-measure').Q.BEAT_QUEST_ARM_CAN; // だれがどの武器を使えるか
 const existingQuest = {
   plain_sword: { atk: 0.03 }, plain_charm: { hp: 0.05 }, twin_bell: { outer: 1 }, combo_gauntlet: { streak: 1 },
   hold_staff: { hold: 1 }, flick_wing: { flick: 1 }, heavy_shield: { guardUp: 0.08, atk: -0.04, hateBias: 0.08 }, gamble_ring: { gamble: 1 },
@@ -140,7 +141,8 @@ if (B) {
 console.log(`OK 共通装備${itemCount}種: 固定値と小さな割合、装備の鍛冶上限、演奏・保存は不変`);
 
 for (const form of Q.BEAT_QUEST_WEAPON_FORMS) {
-  const sp = Q.beatQuestWeaponSpecies().find((k) => Q.beatQuestWeaponFormsOf(k).includes(form.id));
+  const sp = Q.beatQuestWeaponSpecies().find((k) => Q.beatQuestWeaponFormsOf(k).includes(form.id)) || Object.keys(users).find((k) => users[k].includes(form.id)); // 足した4種は、使える子の表から選ぶ
+  assert(sp, '使える子がいない: ' + form.id);
   let fix = null;
   for (const rarity of ['N', 'U', 'R', 'L']) for (const tier of [1, 5, 10]) for (const plus of [0, Q.beatQuestWeaponPlusMax(tier)]) for (const star of [1, 3]) {
     const uid = 'w_' + form.id;
@@ -159,8 +161,8 @@ for (const form of Q.BEAT_QUEST_WEAPON_FORMS) {
   }
   matrix.push(['weapon', form.id, ...fix]);
 }
-assert.equal(matrix.length - itemCount, 20, '武器は全形');
-console.log('OK 専用20形×48通り: 既存攻撃%は変えず、固定値を重複反映しない');
+assert.equal(matrix.length - itemCount, 24, '武器は全形');
+console.log('OK 専用24形×48通り: 既存攻撃%は変えず、固定値を重複反映しない');
 
 const gearItems = [
   ['dungeon', 'tiger_claw', 'U'], ['quest', 'stone_pendant', 'U'], ['quest', 'plain_charm', 'N'], ['quest', 'metronome', 'U'],
