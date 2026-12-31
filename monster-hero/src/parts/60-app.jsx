@@ -27715,7 +27715,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         //   終わりの札で本当の題名を見せる。回想は見たあとにしか開けないので、いつも本当の題名
         const bq0Route=typeof beatQuestPrologueNo==='function'&&beatQuestPrologueNo(eventReplay.id)>0;
         const bq0Reading=bq0Route;
-        const storyTitleNow=bq0Reading?'ビートクエスト 第0章 ～朝の鐘が鳴ったら～':event?.titleSecret&&eventReplay.live?event.titleSecret:event?.title;
+        // 終わりの「(煉獄まで倒せた)」などは、一覧で見分けるための印。読む画面では出さない
+        const storyTitleNow=String((bq0Reading?'ビートクエスト 第0章 ～朝の鐘が鳴ったら～':event?.titleSecret&&eventReplay.live?event.titleSecret:event?.title)||'').replace(/[(（][^()（）]*[)）](～?)$/,'$1');
         // 場面の背景(台本の行の bg:'名前'。次に bg を書いた行まで続き、bg:'none' で消す。2026-11-05 共通の背景)
         let storyScene=null;
         for(let i=step;i>=0;i--){const l=script[i];if(l&&typeof l.bg==='string'){storyScene=l.bg==='none'?null:l.bg;break;}}
@@ -28179,7 +28180,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           {/* お話の始まり(2026-11-04 社長「はじまりもおわりみたいにこだわって」)。暗い画面に「シリーズ名/第◯話/～副題～」が浮かび、
               場面が近づきながら明るくなって最初のページへ。'recap' は前のお話の題名とイベントの残り時間(本編のときだけ)も添える。'iris' は鍵穴から丸く開く */}
           {storyOpening&&(()=>{
-            const parts=storyEpisodeTitleParts(storyTitleShown(storyTitleNow));
+            const parts=storyEpisodeTitleParts(storyTitleNow);
             const allEv=(typeof EVENT_REPLAYS!=='undefined'?EVENT_REPLAYS:[]).filter(ev=>ev&&ev.id&&ev.title);
             const series=parts.serial?allEv.filter(ev=>ev.group===event.group&&storyEpisodeTitleParts(ev.title).serial&&storyEpisodeTitleParts(ev.title).series===parts.series)
               .sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))):[];
