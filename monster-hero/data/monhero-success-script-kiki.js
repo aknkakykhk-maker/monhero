@@ -410,7 +410,7 @@
     {"id":"ev.season.pdec2.x.great.kiki1","who":"kiki","e":"excited","t":"袋がいっぱいでつ！！ {mon}、とっても上手でつ♪♪"},
     {"id":"ev.season.pdec2.x.good.kiki1","who":"kiki","e":"happy","t":"たくさん取れました♪♪ {mon}、うれしそうでつ"},
     {"id":"ev.season.pdec2.x.miss.kiki1","who":"kiki","e":"wink","t":"むずかしかったでつね♪♪ でも、素敵な物が入ってまつよ"},
-    {"id":"ev.season.pdec2.x.keep.kiki1","who":"kiki","e":"happy","t":"スノードームをいただきました♪♪ 思い出に飾りまつ"},
+    {"id":"ev.season.pdec2.x.keep.kiki1","who":"kiki","e":"happy","t":"小さなもみの木をいただきました♪♪ 思い出に飾りまつ"},
     {"id":"scn.kiki.wear.oct.a.kiki1","who":"kiki","e":"happy","t":"ハロウィンなので、着替えてきました♪♪ うさぎの耳と、かぼちゃでつ"},
     {"id":"scn.kiki.wear.oct.a.narr1","who":"narr","t":"{mon}は、うさぎの耳がゆれるのを、目で追っている。"},
     {"id":"scn.kiki.wear.oct.a.kiki2","who":"kiki","e":"wink","t":"{mon}、お菓子をくれないと、いたずらしちゃいまつよ♪♪"},

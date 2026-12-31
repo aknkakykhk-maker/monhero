@@ -431,7 +431,7 @@
     {"id":"ev.season.pdec2.x.great.erubin1","who":"erubin","e":"excited","t":"袋がいっぱいだね。{mon}、とっても上手だったよ☺️"},
     {"id":"ev.season.pdec2.x.good.erubin1","who":"erubin","e":"happy","t":"たくさん取れたね。{mon}、うれしそうでよかった☺️"},
     {"id":"ev.season.pdec2.x.miss.erubin1","who":"erubin","e":"wink","t":"むずかしかったね。{mon}、いい物が入ってるよ"},
-    {"id":"ev.season.pdec2.x.keep.erubin1","who":"erubin","e":"happy","t":"スノードームをもらったよ。今日の記念に飾ろうか☺️"},
+    {"id":"ev.season.pdec2.x.keep.erubin1","who":"erubin","e":"happy","t":"小さなもみの木をもらったよ。今日の記念に飾ろうか☺️"},
     {"id":"scn.erubin.wear.oct.a.erubin1","who":"erubin","e":"happy","t":"ハロウィンだね。{mon}、今夜は楽しもうね☺️"},
     {"id":"scn.erubin.wear.oct.b.erubin1","who":"erubin","e":"normal","t":"町じゅう、かぼちゃでいっぱいだね。{mon}、はぐれないように歩こうね"},
     {"id":"scn.erubin.wear.xmas.a.erubin1","who":"erubin","e":"happy","t":"クリスマスだから、赤いマントにしてみたよ☺️"},

@@ -421,7 +421,7 @@
     {"id":"ev.season.pdec2.x.great.kyuko1","who":"kyuko","e":"excited","t":"袋いっぱい！ 狙いが完璧だねぇ。{mon}、すごいよぉw"},
     {"id":"ev.season.pdec2.x.good.kyuko1","who":"kyuko","e":"happy","t":"よく取れたねぇ。{mon}、いい腕してるよぉ笑"},
     {"id":"ev.season.pdec2.x.miss.kyuko1","who":"kyuko","e":"wink","t":"放すタイミングがむずいねぇ。中身はちゃんといい物だよぉ笑"},
-    {"id":"ev.season.pdec2.x.keep.kyuko1","who":"kyuko","e":"happy","t":"ほい、おまけのスノードーム。記念に飾ろうねぇ笑"},
+    {"id":"ev.season.pdec2.x.keep.kyuko1","who":"kyuko","e":"happy","t":"ほい、おまけの小さなもみの木。記念に飾ろうねぇ笑"},
     {"id":"scn.kyuko.wear.oct.a.kyuko1","who":"kyuko","e":"happy","t":"ハロウィンだねぇ。{mon}、今夜はちょっと夜ふかしする？w"},
     {"id":"scn.kyuko.wear.oct.b.kyuko1","who":"kyuko","e":"wink","t":"この時期の町、にぎやかでいいよねぇ。{mon}、どこから回る？笑"},
     {"id":"scn.kyuko.wear.xmas.a.kyuko1","who":"kyuko","e":"wink","t":"黄色いサンタ、めずらしいでしょ。帽子に音符もついてるよぉw"},

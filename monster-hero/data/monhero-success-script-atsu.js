@@ -485,7 +485,7 @@
     {"id":"ev.season.pdec2.x.great.atsu1","who":"atsu","e":"excited","t":"全部いいとこつかんだな！ {mon}、うますぎだろ笑"},
     {"id":"ev.season.pdec2.x.good.atsu1","who":"atsu","e":"happy","t":"いいじゃん、けっこう入ったな！ {mon}、ナイス笑"},
     {"id":"ev.season.pdec2.x.miss.atsu1","who":"atsu","e":"wink","t":"これ、意外とむずいな！ でも中身はいいやつだぞ笑"},
-    {"id":"ev.season.pdec2.x.keep.atsu1","who":"atsu","e":"happy","t":"おまけのスノードームだって。これ、飾っとくか笑"},
+    {"id":"ev.season.pdec2.x.keep.atsu1","who":"atsu","e":"happy","t":"おまけの小さなもみの木だって。これ、飾っとくか笑"},
     {"id":"scn.atsu.wear.oct.a.atsu1","who":"atsu","e":"happy","t":"ハロウィンか。{mon}、今夜はとことん楽しもうぜ笑"},
     {"id":"scn.atsu.wear.oct.b.atsu1","who":"atsu","e":"excited","t":"町が騒がしいな。{mon}、こういう夜、嫌いじゃないだろ笑"},
     {"id":"scn.atsu.wear.xmas.a.atsu1","who":"atsu","e":"happy","t":"どうよ、今日の俺。マフラーにひいらぎ、決まってるだろ笑"},

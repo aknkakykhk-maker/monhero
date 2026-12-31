@@ -300,7 +300,7 @@
     {"id":"ev.season.pdec2.x.great.dra1","who":"dra","e":"excited","t":"袋がいっぱいだな！ {mon}、すごいぞ。えへへ"},
     {"id":"ev.season.pdec2.x.good.dra1","who":"dra","e":"happy","t":"たくさん取れたな。{mon}、うれしそうだな。えへへ"},
     {"id":"ev.season.pdec2.x.miss.dra1","who":"dra","e":"wink","t":"むずかしいんだな。でも、中身はいい物だからな"},
-    {"id":"ev.season.pdec2.x.keep.dra1","who":"dra","e":"happy","t":"スノードームをもらったぞ。おでが飾ってやるからな"},
+    {"id":"ev.season.pdec2.x.keep.dra1","who":"dra","e":"happy","t":"小さなもみの木をもらったぞ。おでが飾ってやるからな"},
     {"id":"scn.dra.wear.oct.a.dra1","who":"dra","e":"happy","t":"ハロウィンだな。おで、かぼちゃのにおいで腹がへってきた。えへへ"},
     {"id":"scn.dra.wear.oct.b.dra1","who":"dra","e":"excited","t":"{mon}、今夜はお菓子がいっぱいだぞ。おでと回ろうな"},
     {"id":"scn.dra.wear.xmas.a.dra1","who":"dra","e":"happy","t":"緑の帽子に、星のめがねだ。どうだ、えへへ"},
