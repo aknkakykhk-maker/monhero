@@ -409,6 +409,14 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-items.jsx",
+      "role": "ビートクエストの道具・お守り・素材の表、合間の使用と戦利品、続きの記録"
+    },
+    {
+      "file": "39-beat-quest-items-ui.jsx",
+      "role": "ビートクエストの道具の一覧、お守りを選ぶ窓、戦いの合間に使う窓"
+    },
+    {
       "file": "39-beat-quest-slots.jsx",
       "role": "ビートクエスト専用の保存先・データ選びと削除。個別と共有の名簿以外は扱わない"
     },
