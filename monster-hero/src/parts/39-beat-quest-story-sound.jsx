@@ -22,6 +22,8 @@ const BEAT_QUEST_FAR_AMB = Object.freeze(Object.fromEntries(Object.entries({
   bqCellar: 'chest_storehouse bq3_storehouse belcanto_flue belcanto_hut belcanto_chains bq4_flue bq4_hut bq4_chains thunder_wood thunder_dais clock_wire mist_stand night_stable night_platform night_back tower_store tower_core sand_cart',
   bqWind: 'belcanto_gate bq4_gate forest_exit sand_entrance sand_gate sand_well thunder_doorstep thunder_cargo thunder_dawn mist_gate mist_bridge mist_stage mist_dawn night_dawn sky_release',
 }).flatMap(([amb, at]) => at.split(' ').map((x) => [x, amb]))));
+// 第2章から先で、読む場面に曲が鳴る唯一の所(社長 r1226-748「ここだけ曲を鳴らす」)。第2章第10話、ミーアの歌が戻る行から、その場面の終わりまで。それまでは環境音だけ
+const BEAT_QUEST_FAR_SONG = Object.freeze({ 20: Object.freeze({ from: 'おかえりなさーい！ ……あっ。歌う前に、言っちゃった', bgm: 'monsuc_training' }) });
 const BEAT_QUEST_AIR = 'bqAir'; // 音を全部消す所にも、ごく小さい空気の音を残す(故障に聞こえないように)
 // 話ごとの、戻る曲(back)と、勝った行で鳴る1回の音(win)。行の決め rows … [文の頭か一部, { bgm・amb・cue }]。
 //   曲は打楽器の少ない物から順に。「村の太鼓は鳴らない」と何度も書いてあるので、打楽器の多い曲は第10話で初めて出す
@@ -64,10 +66,11 @@ const beatQuestStoryLineKey = (l) => `${l.who || ''}|${l.fxText || ''}|${l.t || 
 const beatQuestStorySoundOn = (no, which, lines, ep, ch, cast) => {
   const S = BEAT_QUEST_STORY_SOUND[no]; if (!Array.isArray(lines)) return lines;
   if (!S) { // 第2章から先: ゲームの外(広場)のほかは、曲なし・場所の音だけ
-    let at = '', amb = BEAT_QUEST_AIR;
+    const song = BEAT_QUEST_FAR_SONG[no]; let at = '', amb = BEAT_QUEST_AIR, sung = false;
     return lines.map((l) => {
       if (!l) return l; if (typeof l.bg === 'string' && l.bg !== 'none') { at = l.bg; amb = BEAT_QUEST_FAR_AMB[l.bqPlace] || BEAT_QUEST_FAR_AMB[at] || beatQuestPlaceAmb(at); }
-      return at === 'monhero_plaza' ? { ...l, bq0Amb: 'none' } : { ...l, bgm: BEAT_QUEST_HUSH, bq0Amb: l.bandBig ? BEAT_QUEST_AIR : amb };
+      if (song && song.from === l.t) sung = true;
+      return at === 'monhero_plaza' ? { ...l, bq0Amb: 'none' } : sung ? { ...l, bgm: song.bgm, bq0Amb: 'none' } : { ...l, bgm: BEAT_QUEST_HUSH, bq0Amb: l.bandBig ? BEAT_QUEST_AIR : amb };
     });
   }
   // 渡される行は、相棒の名前や出し分けが入った後の物。元の台本の文と、名前を入れた後の文の両方で見比べる(元の文だけだと、通して読み返す時に、名前の入る行で曲の戻りが2行遅れた・2026-12-28 ミハリの気づき)

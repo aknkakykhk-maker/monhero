@@ -9,7 +9,7 @@
 
 - 動画: `daihyo-3-390.mp4`(代表の3つ)・`hirogeta-390.mp4`(レベルアップ → 記録更新 → 物語の環境音4か所)
 - 環境音は15種のうち13種を使った。夏祭りの夜(`amb-matsuri`)・雪の夜(`amb-snow`)は、いまの台本に合う場面が無いので入れていない
-- 第2章から先の物語は、曲なし・場所の環境音だけ(ゲームの外の広場だけ今までの曲)。場所の表は `39-beat-quest-story-sound.jsx` の `BEAT_QUEST_FAR_AMB`。見張りは `beat-quest-story-sound-check.js`
+- 第2章から先の物語は、曲なし・場所の環境音だけ(ゲームの外の広場だけ今までの曲)。例外は1つ: 第2章第10話の、ミーアの歌が戻る行から場面の終わりまでは曲を鳴らす(r1226-748)。曲は仮の割り当て(`monsuc_training`)のまま。場所の表は `39-beat-quest-story-sound.jsx` の `BEAT_QUEST_FAR_AMB`。見張りは `beat-quest-story-sound-check.js`
 - 第1章の音は変えていない(音を奪われた話の流れに合わせて決めてある)
 
 ## どこで出るか
