@@ -145,7 +145,9 @@ ok('大剣はランク3・譜面は HELL 並みまで・防御ダウン中の役
   ok('同じLv12でも第1章の修行の補正が第2章に掛からない', ratio(1) === power / Math.round(base * 1.02)
     && ratio(2) === power / Math.round(base * 1.08) && ratio(3) === power / base);
   const needs = Array.from({ length: 12 }, (_, i) => Q.beatQuestStoryForce(Q.beatQuestForceNeed(i + 10), i + 10));
-  ok('第10話から港の終わりまで推奨が上がり、次の章の推奨より低い', needs.every((v, i) => !i || v > needs[i - 1]));
+const WALL = [12, 14], at = (no) => needs[no - 10], plain = needs.map((v, i) => [i + 10, v]).filter(([no]) => no <= 20 && !WALL.includes(no));
+  ok('第10話から港の終わりまで、壁(第12・14話)のほかは推奨が上がり続ける', plain.every(([, v], i) => !i || v > plain[i - 1][1]), plain.map((x) => x.join(':')).join(' '));
+  ok('壁の話(r1226-567)の推奨は、前後の話より高い', WALL.every((no) => at(no) > at(no - 1) && at(no) > at(no + 1)));
 }
 // 第4話は2体で挑む。話数と同じLvの3体では見えない、低成績での難しさも自然な育ち方で検査する。
 {

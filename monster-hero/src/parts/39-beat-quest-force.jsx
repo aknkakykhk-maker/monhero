@@ -55,11 +55,13 @@ const beatQuestForceNeed = (() => {
 //   戦いで落ちた同じ種類の武器は数えない(お話で渡した印 arms.gifts を見る)
 //   arms … 武器の箱(BEAT_QUEST_STORE の arms)。もらった物は付けていなくても、その種類を持っていれば「持っている」(外して弱くなった分は、そのまま数字に出す)
 const beatQuestForceGot = (arms, no) => { const items = arms && Array.isArray(arms.items) ? arms.items : [], gifts = arms && Array.isArray(arms.gifts) ? arms.gifts : [], n = Math.max(1, Math.round(Number(no)) || 1); return beatQuestArmGiftsOf(n, 'before').every(([form]) => gifts.includes(beatQuestArmGiftId(n, form)) && items.some((w) => w && w.form === form)); };
+// 第2章からの推奨: 準備した人(アビリティ・防具とアクセの強化・道具あり)が、成績80%で5回に4回勝てる総合力(tools/mode/beat-quest-force-line.js で測った線)
+//   第12・14話は壁なので、前後の話より高い。敵の強さを変えたら測り直して、ここを合わせる(beat-quest-force-line-check.js が見張る)
+const BEAT_QUEST_FORCE_LINE = Object.freeze({ 11: 7000, 12: 8300, 13: 7800, 14: 10300, 15: 8100, 16: 8400, 17: 8500, 18: 8900, 19: 9000, 20: 10600 });
 // 物語と同じ場所の周回は推奨を共通にする。修行のLvは章をまたぐので、場所の章で区別する。
 const beatQuestStoryForce = (base, no, train = false, ch = 1) => {
   if (train && ch !== 1) return ch === 2 && no >= 12 && no <= 40 ? Math.round(base * 1.08) : base;
-  // 港では支給相当のⅡと拾った装備での進み方を基準にする。話数と同じLvで見積もった値との差は後半ほど小さい。
-  if (!train && no >= 11 && no <= 20) return Math.round(base * (1 + (21 - no) * .0085));
+  if (!train && BEAT_QUEST_FORCE_LINE[no]) return BEAT_QUEST_FORCE_LINE[no];
   return no >= 3 && no <= (train ? 16 : 10) ? Math.round(base * (1 + (no - 2) * 0.002)) : base;
 };
 // 戦いから、物語・修行の段の決め手 { ratio: 隊の総合力 ÷ 推奨, ch: 章, no: 話 } を出す。物語・修行でなければ null
