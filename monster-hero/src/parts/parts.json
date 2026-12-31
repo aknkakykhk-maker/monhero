@@ -1573,10 +1573,6 @@
       "role": "部品: モンヒロサクセスの訓練のあとの出来事(編成のモンスターとのお話・小さな出来事)を1枚の場面で見せる MsxTrainEvent(背景・2体の立ち絵・見出し・台詞・変わった数字・入り方)。何も保存しない・公開の印 monheroSuccess の後ろ"
     },
     {
-      "file": "56-monsuc-teach.jsx",
-      "role": "部品: モンヒロサクセスの技の伝授。教える側の手本 → 技の名前 → 育てるモンスターが同じ技 → 覚えた! の見せ場 MsxTeachShow、覚えられなかった時の1枚 MsxTeachNo、教えてくれたモンスターの顔の印 MsxTechFace、くわしい画面の「受け継いだ技」の欄 MsxTechTaught。見せるだけで、計算と保存には触らない"
-    },
-    {
       "file": "56-monsuc-actfx.jsx",
       "role": "部品: モンヒロサクセスの訓練・修行の演出。訓練の結果の前に訓練している場面 MsxTrainAct(約1.3秒・押すと飛ばせる)と、修行の結果の前の段 MsxShugyoStages(助手の一言→STAGE 1→STAGE 2)。何も保存しない・動きを減らす設定では出さない。公開の印 monheroSuccess の後ろ"
     },
@@ -1776,6 +1772,10 @@
     {
       "file": "56-monsuc-ending.jsx",
       "role": "部品: モンヒロサクセスの「終わり」の見せ方。試合の勝ち・負け(MsxEnEnd・舞台の上に重ねる)、結果の画面の上半分 MsxEnScene(負けた後・優勝・育成の終わりが使う)、ごほうびのカード MsxEnPrizes、立体の題字。見せるだけで、計算と保存には触らない"
+    },
+    {
+      "file": "56-monsuc-teach.jsx",
+      "role": "部品: モンヒロサクセスの技の伝授。教える側の手本 → 技の名前 → 育てるモンスターが同じ技 → 覚えた! の見せ場 MsxTeachShow、覚えられなかった時の1枚 MsxTeachNo、教えてくれたモンスターの顔の印 MsxTechFace、くわしい画面の「受け継いだ技」の欄 MsxTechTaught。見せるだけで、計算と保存には触らない"
     },
     {
       "file": "56-monsuc-boutfx-gl.jsx",
