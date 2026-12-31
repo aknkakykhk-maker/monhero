@@ -824,8 +824,8 @@ const beatQuestNormalizeArms = (raw) => {
   // gifts … お話で渡した武器の印(39-beat-quest-arm-gift.jsx)。知らない印も rest に残して書き戻す
   return { v: 3, items, keep, gifts: Array.isArray(rest.gifts) ? [...new Set(rest.gifts.filter((x) => typeof x === 'string'))] : [], met: Array.isArray(rest.met) ? [...new Set(rest.met.filter((x) => typeof x === 'string'))] : [], raw: { own, rest } };
 };
-// 見つけた品の覚え(図鑑)。met … 「形-装備ランク」の並び(例 sword-3)。分解・重ねるで手元から無くなっても残す。専用武器は形も段も別物なので数えない
-const beatQuestArmMetId = (w) => (w && !w.uniq ? `${w.form}-${w.tier}` : '');
+// 見つけた品の覚え(図鑑)。met … 「形-装備ランク」の並び(例 sword-3)。専用武器は「形-専用の印」(例 hammer-u_hammer)。分解・重ねるで手元から無くなっても残す
+const beatQuestArmMetId = (w) => (w ? `${w.form}-${w.uniq || w.tier}` : '');
 const beatQuestArmsMet = (arms) => [...new Set([...((arms && arms.met) || []), ...((arms && arms.items) || []).map(beatQuestArmMetId).filter(Boolean)])];
 // 武器を書き換える時に、前から有った品と増えた品の両方を覚える(BEAT_QUEST_STORE.update が通す)
 const beatQuestArmsMeet = (before, after) => { const met = [...new Set([...beatQuestArmsMet(before), ...beatQuestArmsMet(after)])]; return met.length === (after.met || []).length ? after : { ...after, met }; };

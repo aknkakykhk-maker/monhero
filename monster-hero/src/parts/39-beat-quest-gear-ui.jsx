@@ -390,7 +390,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-cx{min-width:0}
 .mhqg-cx p{margin:1px 0 0;font-size:10px;line-height:14px;height:14px;text-align:center;white-space:nowrap;overflow:hidden;color:#9aa6c8}
 .mhqg-tile.unk{border:1px solid #343e66;background:#10162c;box-shadow:none}
-.mhqg-tile.unk > svg{filter:brightness(0);opacity:.5}
+.mhqg-tile.unk > :is(svg,img){filter:brightness(0);opacity:.62}
 .mhqg-tile.unk::after{content:'？';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:#9aa6c8}
 .mhqg-tile .got{position:absolute;right:2px;top:2px;font-style:normal;font-size:11px;font-weight:900;line-height:14px;padding:0 3px;border-radius:6px;background:rgba(5,7,15,.85);color:#fff}
 .mhqg-hint{display:flex;gap:10px;align-items:center;padding:8px var(--g) calc(8px + var(--mh-sa-bottom,0px));border-top:1px solid #343e66;background:#10162c;flex:none;min-height:62px}
@@ -893,15 +893,17 @@ const bqgStatsOf = (m, fx, armed = false, equip = null) => {
 };
 // 図鑑に並べる物: 今の武器は形ごとに1つ(24種)・防具とアクセは中身のある土台だけ。分け方は持ち物と同じ(部位は beatQuestStoryEquipKind)
 //   品の中身が無い土台(前の武器など)は、手に入らず埋まらないので並べない
+//   ききのリボンは、レア度ごとに土台が分かれているだけの1つの品なので、1つにまとめる(どれか1つを拾えば見つけた事になる)
 //   武器の表と部位の分け方は後ろの部品にあるので、開いた時に1回だけ作る
 let bqgCodexList = null;
 const bqgCodexAll = () => (bqgCodexList = bqgCodexList || [
   ...BEAT_QUEST_WEAPON_FORMS.map((f) => ({ id: `w:${f.id}`, form: f.id, tab: 'weapon', name: beatQuestArmKindName({ form: f.id }), rarity: 'N' })),
-  ...Object.keys(BEAT_QUEST_GEAR_LOOKS).map((id) => BEAT_QUEST_GEAR_BY_ID[id]).filter(Boolean).map((b) => ({ id: b.id, tab: beatQuestStoryEquipKind({ base: b.id, from: 'quest' }) === 'armor' ? 'armor' : 'acc', name: b.name, rarity: b.rarity }))
+  ...Object.keys(BEAT_QUEST_GEAR_LOOKS).map((id) => BEAT_QUEST_GEAR_BY_ID[id]).filter((b) => b && !/^kiki_ribbon_[url]$/.test(b.id)).map((b) => ({ id: b.id, tab: beatQuestStoryEquipKind({ base: b.id, from: 'quest' }) === 'armor' ? 'armor' : 'acc', name: b.name, rarity: b.rarity }))
     .sort((a, b) => (a.tab === 'armor' ? 0 : 1) - (b.tab === 'armor' ? 0 : 1)),
 ]);
-// 武器の形 → 見つけた装備ランクの並び(小さい順)
-const bqgCodexTiers = (arms) => { const out = {}; for (const x of beatQuestArmsMet(arms)) { const m = /^([a-z]+)-(\d+)$/.exec(x); if (m) (out[m[1]] = out[m[1]] || []).push(Number(m[2])); } Object.values(out).forEach((l) => l.sort((a, b) => a - b)); return out; };
+// 武器の形 → 見つけた品の並び [{ tier, uniq? }](装備ランクの小さい順・専用武器は後ろ)
+const bqgCodexFound = (arms) => { const out = {}; for (const x of beatQuestArmsMet(arms)) { const m = /^([a-z]+)-(?:(\d+)|([\w]+))$/.exec(x); if (m) (out[m[1]] = out[m[1]] || []).push(m[2] ? { tier: Number(m[2]) } : { tier: 1, uniq: m[3] }); } for (const l of Object.values(out)) l.sort((a, b) => !!a.uniq - !!b.uniq || a.tier - b.tier); return out; };
+const bqgCodexBases = (id) => (id === 'kiki_ribbon_n' ? ['n', 'u', 'r', 'l'].map((r) => `kiki_ribbon_${r}`) : [id]);
 // 持ち物の絞り込み(その場だけ・保存しない)。rar … 選んだレア度の id / free … 付けていない物 / fresh … 新着 / open … 鍵なし
 const BQG_FILTER_NONE = Object.freeze({ rar: [], insc: [], free: false, fresh: false, open: false });
 const bqgFilterCount = (f) => (f.rar.length ? 1 : 0) + (f.insc.length ? 1 : 0) + (f.free ? 1 : 0) + (f.fresh ? 1 : 0) + (f.open ? 1 : 0);
@@ -931,14 +933,14 @@ const BeatQuestGearCodex = ({ st, onBack, lab = '' }) => {
   const [tab, setTab] = React.useState('all');
   const [sel, setSel] = React.useState('');
   const all = bqgCodexAll();
-  const tiers = bqgCodexTiers(st.arms), got = new Set([...beatQuestCodexGot(st.codex, st.gear), ...Object.keys(tiers).map((f) => `w:${f}`)]);
+  const found = bqgCodexFound(st.arms), had = beatQuestCodexGot(st.codex, st.gear), got = new Set(all.filter((c) => (c.form ? found[c.form] : bqgCodexBases(c.id).some((id) => had.has(id)))).map((c) => c.id));
   const inTab = (id) => all.filter((c) => id === 'all' || c.tab === id);
   const list = inTab(tab), total = all.length, have = all.filter((c) => got.has(c.id)).length;
   const cur = all.find((c) => c.id === sel) || null, curGot = cur && got.has(cur.id), curBase = cur && !cur.form ? BEAT_QUEST_GEAR_BY_ID[cur.id] : null;
   const realSlot = curBase ? BEAT_GEAR_SLOTS.find((x) => x.id === beatGearSlotOf({ base: curBase.id, from: 'quest' })) : null;
   const how = !curBase ? '物語や鍛冶場で手に入る' : curBase.chapter ? `第${curBase.chapter}章以降の物語・修行` : '第1章から';
-  const art = (c) => (!c.form ? (got.has(c.id) ? <BeatQuestItemArt baseId={c.id} /> : <BeatQuestGearIcon baseId={c.id} />)
-    : got.has(c.id) ? <BeatQuestWeaponArt w={{ form: c.form, tier: tiers[c.form][tiers[c.form].length - 1], rarity: 'N' }} /> : <BeatQuestGearIcon look={bqgWeaponLook({ form: c.form })} />);
+  // 見つけていない品は、その品の絵を黒くした影(絵は同じ物。黒くするのは CSS の .unk)。武器は、見つけた中でいちばん上の装備ランク(専用だけなら専用の絵)
+  const art = (c) => { if (!c.form) return <BeatQuestItemArt baseId={c.id} />; const l = (found[c.form] || []).filter((x) => !x.uniq), top = l[l.length - 1] || (found[c.form] || [])[0] || { tier: 1 }; return <BeatQuestWeaponArt w={{ form: c.form, rarity: 'N', ...top }} />; };
   return (
     <div data-mh-screen data-beat-quest-gear="codex" className="mhqg"><BeatQuestGearStyle lab={lab} />
       <div className="mhqg-hd"><ScreenHead title="図鑑" onBack={onBack} backLabel="持ち物へ" compact right={beatQuestGearHeadRight(<span className="num" style={{ fontSize: 13, whiteSpace: 'nowrap' }}><b style={{ fontSize: 20, fontWeight: 900 }}>{have}</b>/{total}</span>)} /></div>
@@ -949,7 +951,7 @@ const BeatQuestGearCodex = ({ st, onBack, lab = '' }) => {
       <div className="mhqg-list">
         <div className="mhqg-grid g5">
           {list.map((c) => {
-            const ok = got.has(c.id), n = (st.codex.got[c.id] || 0);
+            const ok = got.has(c.id), n = bqgCodexBases(c.id).reduce((k, id) => k + (st.codex.got[id] || 0), 0);
             return (
               <div key={c.id} className="mhqg-cx">
                 <button type="button" data-beat-quest-gear-codex-item={c.id} className={`mhqg-tile ${ok ? `r${c.rarity}` : 'unk'}`} aria-pressed={sel === c.id} aria-label={ok ? c.name : '未入手の装備'} onClick={() => setSel(c.id)}>
@@ -964,7 +966,7 @@ const BeatQuestGearCodex = ({ st, onBack, lab = '' }) => {
       <div className={`mhqg-hint${cur && curGot ? ` r${cur.rarity}` : ''}`} data-beat-quest-gear-codex-hint>
         {cur ? <>
           <span className={`mhqg-tile ${curGot ? `r${cur.rarity}` : 'unk'}`} style={{ display: 'block' }}>{art(cur)}</span>
-          <div><b>{curGot ? cur.name : '？？？'}</b><span>{realSlot ? realSlot.name : '武器'}・{!curGot ? how : curBase ? bqgStatCaption(curBase.gain) : `見つけた品 ${tiers[cur.form].length}つ`}</span></div>
+          <div><b>{curGot ? cur.name : '？？？'}</b><span>{realSlot ? realSlot.name : '武器'}・{!curGot ? how : curBase ? bqgStatCaption(curBase.gain) : `見つけた品 ${found[cur.form].length}つ`}</span></div>
         </> : <div><b>装備の図鑑</b><span>{have}種類を拾った</span></div>}
       </div>
     </div>

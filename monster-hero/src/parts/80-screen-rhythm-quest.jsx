@@ -513,6 +513,10 @@ const BEAT_QUEST_STORE = (() => {
           if (!beatQuestPerkBox(patch.farm.slotPerks)) return false;
           writes.push([BEAT_QUEST_SLOT_PERKS, patch.farm.slotPerks, before.farm.slotPerks]);
         }
+        // 図鑑の「見つけた品」が増える時は、書く前に空きを見る。保存がほぼ満杯なら増やさずに書く(鍵や名前のような小さい書き込みまで断らない)。writes は新しい中身と前の中身 = 印と本体の分
+        if (patch.arms && patch.arms.met !== before.arms.met && typeof storageHasRoom === 'function' && !storageHasRoom(JSON.stringify(writes).length)) {
+          const at = writes.findIndex(([k]) => k === BEAT_QUEST_ARMS_KEY); patch = { ...patch, arms: { ...patch.arms, met: before.arms.met } }; writes[at] = [writes[at][0], saveVal('arms', patch.arms), writes[at][2]];
+        }
         if (!tavern && !(await canWrite(writes.map(([k]) => k)))) { emit(); return false; }
         // 続きの記録も、この更新で増えた物と同じ1回の保存で書く。ほかに書く物が無い時は、書けなくても遊びを止めない
         let resume = null;
