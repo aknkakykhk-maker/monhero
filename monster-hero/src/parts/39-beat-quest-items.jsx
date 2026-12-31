@@ -181,9 +181,9 @@ const beatQuestItemReward = (s, patch) => {
   const after = BEAT_QUEST_ITEM_BY_ID[r.itemCharm]?.effect.after;
   const members = after ? b.members.map((m) => beatQuestItemHeal(m, after)) : b.members;
   const battle = { ...b, members, run: { ...r, itemActive: [], itemStep: r.step, itemGot, itemAll: [...(r.itemAll || []), ...itemGot] } };
-  // itemSkip … 続きの記録だけが書けない端末で、道具なしで勝ちを受け取って先へ進むための形(保存はしない)
+  // itemSkip … 道具か続きの記録だけが書けない端末で、道具なしで勝ちを受け取って先へ進むための形(保存はしない)
   const itemSkip = { ...b, run: { ...r, itemActive: [], itemStep: r.step, itemGot: [] } };
-  return { ...patch, items, battle, ...(beatQuestResumeDue(b) ? { itemRun: beatQuestItemRecord(battle), itemSkip } : {}) };
+  return { ...patch, items, battle, itemSkip, ...(beatQuestResumeDue(b) ? { itemRun: beatQuestItemRecord(battle) } : {}) };
 };
 // 出発する時に、隊の枠の中身を持っていく
 const beatQuestItemDepart = (s, battle) => { const x = beatQuestItemSetOf(s); return beatQuestItemBegin(battle, x.charm, false, x.bag); };
