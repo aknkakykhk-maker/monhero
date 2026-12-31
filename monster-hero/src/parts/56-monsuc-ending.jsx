@@ -7,7 +7,7 @@ const MSX_EN_W = { win: ['images/success/ending/w-win.webp', '勝ち！', 579 / 
 const MsxEnWord = ({ k, className = '', ...at }) => { const [f, t, r] = MSX_EN_W[k] || MSX_EN_W.lose; return <b className={`en-w ${k} ${className}`} style={{ aspectRatio: String(r) }} {...at}><img src={f} alt={t} draggable={false}/></b>; };
 // 助手の全身。how … 入ってくる動き(run 走ってくる・hop 跳ねてよろこぶ・stand そのまま)
 const MsxEnAid = ({ aid, face, how = 'stand' }) => { const u = aid && typeof msxXmBody === 'function' ? msxXmBody(aid, face) : null; return u ? <div className={`en-aid ${how}`} data-msx-en-aid={face}><i className="sd"/><img src={u} alt="" draggable={false}/></div> : null; };
-// 紙ふぶき・光の粒。bursts … [[ms, 何, 横(0〜1), 高さ(0〜1), 数], …]
+// 紙ふぶき・光の粒(結果の画面だけ。試合の終わりの紙ふぶきは、重ねる画を増やさないよう舞台が描く)。bursts … [[ms, 何, 横(0〜1), 高さ(0〜1), 数], …]
 function MsxEnFx({ bursts }) {
   const api = useRef(null); const box = useRef(null); const o = typeof msxTfxOpt === 'function' ? msxTfxOpt() : { lite: false, calm: false };
   useEffect(() => {
@@ -26,7 +26,6 @@ function MsxEnEnd({ win, sub, aid, onGo, reduce }) {
     <div className={`msa-end en-end ${k === 'win' ? 'w' : 'l'} ${k}`} data-msc-end={k} onClick={go} style={onGo ? { pointerEvents: 'auto' } : undefined}>
       <style>{MSX_EN_CSS}</style>
       {!reduce && <i className="en-flash" aria-hidden="true"/>}
-      {k === 'win' && !reduce ? <MsxEnFx bursts={MSX_EN_WIN_FX}/> : null}
       <MsxEnWord k={k}/>{sub ? <small>{sub}</small> : null}
       <MsxEnAid aid={aid} face={k === 'win' ? 'excited' : k === 'draw' ? 'surprise' : 'troubled'} how={k === 'win' ? 'hop' : 'run'}/>
       {onGo ? <button type="button" className="msa-endgo en-go" data-msa-endgo><span>次へ</span></button> : null}
