@@ -28179,7 +28179,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           {/* お話の始まり(2026-11-04 社長「はじまりもおわりみたいにこだわって」)。暗い画面に「シリーズ名/第◯話/～副題～」が浮かび、
               場面が近づきながら明るくなって最初のページへ。'recap' は前のお話の題名とイベントの残り時間(本編のときだけ)も添える。'iris' は鍵穴から丸く開く */}
           {storyOpening&&(()=>{
-            const parts=storyEpisodeTitleParts(storyTitleNow);
+            const parts=storyEpisodeTitleParts(storyTitleShown(storyTitleNow));
             const allEv=(typeof EVENT_REPLAYS!=='undefined'?EVENT_REPLAYS:[]).filter(ev=>ev&&ev.id&&ev.title);
             const series=parts.serial?allEv.filter(ev=>ev.group===event.group&&storyEpisodeTitleParts(ev.title).serial&&storyEpisodeTitleParts(ev.title).series===parts.series)
               .sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))):[];
