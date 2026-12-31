@@ -3,7 +3,8 @@
 //   後半(上がった時だけ): 満ちたモンスターが前へ出て、光の柱 → LEVEL UP → Lv の数字 → ライフ・攻撃・防御 → 総合力。何体・何 Lv 上がっても1回。合わせて約4秒。押すと飛ばせる
 //   物語・修行・今週のボス・クエストバトル・ビートラッシュ・共有経験値を使った時の全部で、この1つを使う。結果の画面の経験値の行は、動き終わった形で出す
 //   見せるだけ。経験値の計算と保存には触れない。絵は今ある手描きの物。canvas の filter は使わない
-const BEAT_QUEST_LVUP_ART = Object.freeze({ beam: 'images/fx/battle/bq-power-beamY.webp', light: 'images/fx/battle/boost-light.webp' });
+const BEAT_QUEST_LVUP_ART = Object.freeze({ beam: 'images/fx/battle/bq-power-beamY.webp', light: 'images/fx/battle/boost-light.webp', column: 'images/fx/celebrate/level-column.webp', circle: 'images/fx/celebrate/level-circle.webp' });
+const BEAT_QUEST_LVUP_CREST = 'images/fx/celebrate/level-crest.webp'; // 題字の後ろで開く翼(番号22・r1226-745)
 // 絵の切り出し [x, y, 幅, 高さ]
 const BEAT_QUEST_LVUP_CUT = Object.freeze({ beam: [[40, 0, 176, 760], [272, 0, 184, 760], [520, 0, 176, 760], [768, 0, 176, 760]], land: [[1056, 120, 328, 208], [80, 888, 320, 200], [448, 872, 424, 216]], pillar: [4, 4, 180, 240], burst: [188, 4, 244, 240], ring: [4, 456, 240, 184], shard: [[248, 460, 128, 136], [388, 460, 116, 92], [512, 464, 128, 84], [652, 464, 100, 60]] });
 // 時刻(ms)。前半: g0 … ゲージが動き始める・fill … 伸びる長さ(1周の時)・lap … もう1周ごとに足す・rest … 上がらない時の、伸びきってから閉じるまで
@@ -132,6 +133,7 @@ const BeatQuestGrow = ({ grow, bg, onDone, onOut = null }) => {
         if (f) { fade(f, [{ opacity: 0, transform: 'scale(1,1.35)' }, { opacity: 1, offset: 0.2 }, { opacity: 1, transform: 'none' }], { duration: 200, delay: T.force, easing: 'ease-out' }); count(f.querySelector('b'), r.force[0], r.force[1], TB + T.force, T.roll, 8); }
       });
       if (!still) {
+        q('.cr', B).forEach((x, k) => { const s = k ? -1 : 1; go(x, [{ opacity: 0, transform: `translateY(24%) rotate(${s * -58}deg) scale(.35)` }, { opacity: 1, transform: `rotate(${s * 9}deg) scale(1.08)`, offset: 0.5 }, { opacity: 1, transform: `rotate(${s * -4}deg) scale(.98)`, offset: 0.76 }, { opacity: 1, transform: 'none' }], { duration: 420, delay: T.title + 60, easing: 'ease-out' }); }); // 翼が左右へ開く
         q('.ch', B).forEach((x, k) => go(x, [{ opacity: 0, transform: 'translate(0,-50px) scale(2)' }, { opacity: 1, offset: 0.12 }, { opacity: 1, transform: 'translate(0,4px) scale(.94)', offset: 0.62 }, { opacity: 1, transform: 'none' }], { duration: 200, delay: T.title + k * T.letter, easing: 'cubic-bezier(.3,.6,.3,1)' }));
         go(box, [{ transform: 'none' }, { transform: 'translate(0,13px)', offset: 0.12 }, { transform: 'translate(-5px,-8px)', offset: 0.3 }, { transform: 'translate(4px,5px)', offset: 0.5 }, { transform: 'translate(-2px,-2px)', offset: 0.75 }, { transform: 'none' }], { duration: 380, delay: T.hit, fill: 'none' }); go(dk, [{ opacity: 1 }, { opacity: 0 }], { duration: 120, delay: T.hit, fill: 'forwards' }); go(el.querySelector('.wh'), [{ opacity: 0 }, { opacity: 0.42, offset: 0.1 }, { opacity: 0 }], { duration: 150, delay: T.hit });
       }
@@ -153,7 +155,8 @@ const BeatQuestGrow = ({ grow, bg, onDone, onOut = null }) => {
         // 光の柱: 体より太く立ち、上へ流れてから細くなって消える。絵を引き伸ばさず、中ほどを切り出して流す。縦に並ぶ時は1本。足もとの下は、ぼかして消す
         if (q0 >= 0 && q0 < 620) {
           const e = cl(q0 / 60), z9 = 1 - cl((q0 - 350) / 260), one = n > 1 && Math.abs(seats[0].x - seats[1].x) < 9; b.globalCompositeOperation = 'lighter';
-          (one ? [seats[n - 1]] : seats).forEach((p, i) => { const fr = (Math.floor(q0 / 50) + i) % 4, c = C.beam[fr], wide = Math.min(p.h * 1.25, p.w * 1.02) * (0.2 + 0.8 * z9) * (0.6 + 0.4 * e), top = p.y + p.h * 0.1, tall = top + P, sh = Math.min(560, (c[2] * tall) / wide), sy = 90 + (560 - sh) * (1 - ((q0 / 420) % 1)); put(b, I.beam, [c[0], sy, c[2], sh], p.x, top, wide, tall, e * Math.min(1, z9 * 1.6), i % 2); });
+          (one ? [seats[n - 1]] : seats).forEach((p, i) => { const fr = (Math.floor(q0 / 50) + i) % 4, c = C.beam[fr], wide = Math.min(p.h * 1.25, p.w * 1.02) * (0.2 + 0.8 * z9) * (0.6 + 0.4 * e), top = p.y + p.h * 0.1, tall = top + P, sh = Math.min(560, (c[2] * tall) / wide), sy = 90 + (560 - sh) * (1 - ((q0 / 420) % 1)); put(b, I.beam, [c[0], sy, c[2], sh], p.x, top, wide, tall, 0.5 * e * Math.min(1, z9 * 1.6), i % 2);
+            const g = 1 - (1 - cl(q0 / 210)) ** 3, cw = p.h * 0.62 * (0.85 + 0.15 * z9), ch = Math.min(cw * 2.4, top + P), cut = 768 * g; put(b, I.column, [0, 768 - cut, 320, cut], p.x, p.y + p.h * 0.06, cw, ch * g, Math.min(1, z9 * 1.5), i % 2); /* 描いた柱。足もとから伸び上がる */ });
           b.globalCompositeOperation = 'destination-out'; const low = seats[n - 1], g = b.createLinearGradient(0, low.y - low.h * 0.08, 0, low.y + low.h * 0.08); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000'); b.fillStyle = g; b.fillRect(-P, low.y - low.h * 0.08, W + P * 2, H); b.globalCompositeOperation = 'source-over';
         }
         // 足もとの影
@@ -162,6 +165,7 @@ const BeatQuestGrow = ({ grow, bg, onDone, onOut = null }) => {
           burst(b, cx, cy, 0.85 * Math.exp(-q0 / 190), Math.floor(q0 / 60) % 5, 0.26);
           b.globalCompositeOperation = f.globalCompositeOperation = 'lighter';
           seats.forEach((p, i) => {
+            const o = cl(q0 / 170), ow = p.h * 1.02 * (o < 1 ? 0.25 + 0.95 * o : 1.2 - 0.16 * cl((q0 - 170) / 160) + 0.02 * Math.sin(t / 260 + i)); put(b, I.circle, [0, 0, 512, 256], p.x, p.y + ow * 0.25, ow, ow * 0.5, o * (0.78 + 0.22 * Math.sin(t / 200 + i * 2)), i % 2); // 足もとの光の輪。開いて、明滅する
             // 足もとから立ちのぼる光の炎(描いた絵)。上の端で切れない高さまで。2枚をゆっくり入れ替えて、ゆらす
             const u = cl((q0 - 140) / 180), z = Math.min(p.h * 1.12, p.y + p.h * 0.05 - 5), m = 0.5 + 0.5 * Math.sin(t / 170 + i * 1.7); if (u > 0) for (const [v, k] of [[m, 0], [1 - m, 1]]) put(b, I.light, C.pillar, p.x, p.y + p.h * 0.05, Math.min(z * 0.98, p.w * 1.1) * (0.7 + 0.3 * u), z * u * (0.96 + 0.04 * v), 0.9 * u * v, k);
             // 地面の炸裂と、上へ飛ぶ結晶(体の前。顔を隠さないよう、足もとから外へ)
@@ -186,7 +190,7 @@ const BeatQuestGrow = ({ grow, bg, onDone, onOut = null }) => {
       <div className={`lay ga n${all.length}`} style={{ '--xe': (use ? 3.1 : 1.95) + 0.75 + 0.64 * exp.toLocaleString().length }}><div className="xp"><p><span>{use ? '共有経験値' : '経験値'}</span><BeatQuestLvupPlus /><b data-v={exp.toLocaleString()}>{exp.toLocaleString()}</b></p>{shared ? <small>共有経験値 +{shared.toLocaleString()}</small> : null}</div>
         <div className="list">{all.map((r) => <div key={r.key} className="u"><div className="art"><BeatQuestSceneArt m={r.m} size={BEAT_QUEST_POLISH_ART} /></div>
           <div className="tx"><p className="nm">{nameOf(r.m)}<span><BeatQuestLvupLv />{r.lv0}</span></p><div className="bar"><i style={{ transform: `scaleX(${Math.max(0.001, r.p0)})` }} /><s><u /></s></div><p className="left">次の Lv まで <b>{r.left0.toLocaleString()}</b></p></div></div>)}</div></div>
-      {n ? <div className={`lay up n${n}`} style={{ '--em': em }}><div className="ttl"><BeatQuestLvupTitle /></div>
+      {n ? <div className={`lay up n${n}`} style={{ '--em': em }}><div className="ttl"><i className="cr l" aria-hidden="true" /><i className="cr r" aria-hidden="true" /><BeatQuestLvupTitle /></div>
         <div className="list">{rows.map((r) => <div key={r.key} className="u"><div className="art"><BeatQuestSceneArt m={r.m} size={BEAT_QUEST_POLISH_ART} /></div>
           <div className="tx"><div className="lvs"><p className="nm">{nameOf(r.m)}</p>
             <p className="lv"><span className="old"><BeatQuestLvupLv /><b>{r.lv0}</b><i /></span><span className="big"><BeatQuestLvupLv gold /><b className="new" data-v={r.lv0}>{r.lv0}</b></span></p></div>
@@ -212,7 +216,7 @@ ${BEAT_QUEST_NUM_FACE}
 .bqlu .dk{position:absolute;inset:-4%;background:#0a0710c4;opacity:0}
 .bqlu .stage>canvas{position:absolute;inset:-16px;width:calc(100% + 32px);height:calc(100% + 32px);pointer-events:none}
 .bqlu :is(.wh,.edge){position:absolute;inset:0;pointer-events:none;background:#ffe9a8;opacity:0}.bqlu .edge{right:auto;width:9cqw;background:linear-gradient(90deg,#fffbe6,#ffc64a 22%,#ff8a1cb0 48%,#ff8a1c00)}
-.bqlu .ttl{position:absolute;z-index:3}.bqlu .ttl svg{display:block;width:100%;height:auto;overflow:visible}.bqlu .ch{transform-box:fill-box;transform-origin:50% 60%}
+.bqlu .ttl{position:absolute;z-index:3}.bqlu .cr{position:absolute;z-index:-1;top:var(--ct,-66%);left:50%;width:var(--cw,48%);aspect-ratio:.8;background:url('images/fx/celebrate/level-crest.webp') 0 0/200% 100% no-repeat;opacity:0;transform-origin:100% 78%;margin-left:calc(var(--cw,48%)*-1)}.bqlu :is(.n2,.n3) .cr{--ct:-52%;--cw:32%}.bqlu .cr.r{background-position:100% 0;transform-origin:0 78%;margin-left:0}.bqlu .ttl svg{display:block;width:100%;height:auto;overflow:visible}.bqlu .ch{transform-box:fill-box;transform-origin:50% 60%}
 .bqlu .list{position:absolute;display:grid}
 .bqlu .u{position:relative;min-width:0;min-height:0}
 .bqlu .art{position:relative;transform-origin:50% 100%}.bqlu .art :is(img,canvas){position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none;object-fit:contain;object-position:center bottom}

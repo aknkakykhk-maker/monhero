@@ -11,7 +11,8 @@ SRC = sys.argv[1]; OUT = os.path.join(os.path.dirname(os.path.abspath(__file__))
 T = ['common', 'rare', 'epic', 'legend']
 HAZE = {'ring-common': 0, 'ring-rare': .9, 'ring-epic': 1, 'ring-legend': .8, 'rays-common': 0, 'rays-rare': .9, 'rays-epic': 1, 'rays-legend': .78}
 SIZE = {**{f'{k}-{t}': (768, 768) for k in ('ring', 'rays') for t in T}, **{f'frame-{t}': (640, 640) for t in T}, **{f'chest-{t}-{s}': (512, 512) for t in T for s in ('closed', 'ajar', 'open')},
-        **{f'float-{n}': (512, 512) for n in ('gold', 'feather', 'star', 'red', 'blue', 'pink')}, **{f'stand-{n}': (512, 341) for n in ('wood', 'stone', 'gem')}, **{f'boss-{e}': (1200, 270) for e in ('fire', 'water', 'wind', 'earth', 'light', 'dark')}}
+        **{f'float-{n}': (512, 512) for n in ('gold', 'feather', 'star', 'red', 'blue', 'pink')}, **{f'stand-{n}': (512, 341) for n in ('wood', 'stone', 'gem')}, **{f'boss-{e}': (1200, 270) for e in ('fire', 'water', 'wind', 'earth', 'light', 'dark')},
+        'level-circle': (512, 256), 'level-column': (320, 768), 'level-crest': (512, 320), 'record-wreath': (768, 384), 'record-crown': (512, 256)}
 def st(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def one(n):
     a = np.asarray(Image.open(os.path.join(SRC, n + '.webp')).convert('RGBA')).astype(np.float32) / 255; al = a[..., 3]; P = a[..., :3] * al[..., None]; A = al

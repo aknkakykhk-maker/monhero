@@ -86,7 +86,7 @@ const BeatQuestLoot = ({ st, run, adventure, title = '', lead = '戦利品を1�
   const cost = (info) => String(info.original.cost || '').replace(/体力/g, 'ライフ').split('・').filter((x) => x && x !== '—'), flat = (x) => String(x).replace(/[\s\u2060]/g, '').replace(/−/g, '-');
   const full = (info) => { const no = cost(info).map(flat); return [...new Set(says(info).flatMap((x) => String(x).split('・')))].filter((x) => x && !no.includes(flat(x))); };
   const roman = (info) => { const v = info.item ? bqgArmorRoman(info.item) : ''; return v ? <i className="tr num" data-bq-rank={v}>{v}</i> : null; };
-  const pick = (id) => { if (!ready) { jump(); return; } setBad(''); setSel(id); };
+  const pick = (id) => { if (!ready) { jump(); return; } setBad(''); setSel(id); const c = cards.find((x) => x.id === id); if (c) beatQuestCelWarm('item', c.info.base.rarity); /* 選んだ時に、見せ場の絵と音を読んでおく */ };
   const nm = (m) => m.name || beatQuestMonName(m.sp);
   const card = (c, i) => (
     <button key={c.id} type="button" className={`bqlo-card${blocked(c.id) ? ' no' : ''}`} style={{ '--i': i }} data-rarity={c.info.base.rarity} aria-pressed={sel === c.id} aria-label={`${c.info.rarity.name} ${c.info.base.name}`} data-beat-quest-loot={c.id} {...(c.info.w ? { 'data-beat-quest-drop-weapon': c.id } : {})} {...(dropProps ? { [dropProps]: c.id } : {})} onClick={() => pick(c.id)}>
