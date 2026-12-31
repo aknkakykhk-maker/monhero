@@ -61,6 +61,25 @@ const beatQuestWieldStraight = (wim, form, K, px, F = BEAT_QUEST_WIELD_FORMS[for
   const cv = beatQuestWieldCv(W, H, (x) => { if (thin > 0.98) { x.drawImage(t, l - 2, y0, L + 4, RH, 0, 0, W, H); return; } for (let i = 0; i < W; i++) { const u = l - 2 + i / k, q = Math.max(0, Math.min(1, (u - neck) / fade)), s = thin + (1 - thin) * q * q * (3 - 2 * q); x.drawImage(t, u, y0, 1.4 / k, RH, i, gy * k * (1 - s), 1.4, H * s); } });
   t.width = t.height = 1; return { cv, k, gx: (gx - l + 2) * k, gy: gy * k, tip: (r - gx) * z, butt: (gx - l) * z, thick: th * z * thin };
 };
+// そばに浮かせる種族(手の輪郭が無い): 置き忘れに見えないよう、自分の力で浮かせていると分かる形にする。武器のまわりのうすい光・握る所を回る光の輪・体から輪へのびる光の糸
+//   体と武器のすき間は、どの種族・どの武器でも BEAT_QUEST_FLOAT.gap(背の割合)にそろえる。色は、その種族の技の光の色
+const BEAT_QUEST_FLOAT = Object.freeze({ gap: 0.03, max: 0.3, rx: 0.092, ry: 0.03, bob: 0.012, ms: 2600 });
+const beatQuestFloatColor = (sp) => { const o = typeof beatQuestOmenOf === 'function' ? beatQuestOmenOf(sp) : null; return (o && o.glow) || '#fff0b0'; };
+// 武器を横へずらす量(焼く画素)と、握る所の高さでの体のふち。draw(x) … 武器だけを、体の四角の左上を 0 として描く
+const beatQuestFloatSet = (base, K, k, g, draw) => {
+  const [bx, by, bw, bh] = K.box, z = 150 / bh, pad = Math.ceil(bh * z), H = Math.ceil(bh * z * 1.7), up = Math.ceil(bh * z * 0.5), row = (f) => { const c = beatQuestWieldCv(bw * z + pad * 2, H, f), D = c.getContext('2d').getImageData(0, 0, c.width, H).data, L = []; for (let y = 0; y < H; y++) { let a = -1, b = -1; for (let x = 0; x < c.width; x++) if (D[(y * c.width + x) * 4 + 3] > 90) { if (a < 0) a = x; b = x; } L.push([a, b]); } c.width = c.height = 1; return L; };
+  const A = row((x) => x.drawImage(base, bx, by, bw, bh, pad, up, bw * z, bh * z)), W = row((x) => { x.translate(pad, up); x.scale(z / k, z / k); draw(x); }), near = Math.round(bh * z * 0.03); let gap = 1e9;
+  W.forEach(([, b], y) => { if (b < 0) return; for (let i = Math.max(0, y - near); i <= Math.min(H - 1, y + near); i++) if (A[i][0] >= 0) gap = Math.min(gap, A[i][0] - b); });
+  const gy = Math.round(up + g[1] / k * z); let edge = 1e9; for (let i = Math.max(0, gy - near * 2); i <= Math.min(H - 1, gy + near * 2); i++) if (A[i][0] >= 0) edge = Math.min(edge, A[i][0]); if (edge > 1e8) edge = pad + bw * z * 0.3;
+  const d = gap > 1e8 ? 0 : Math.max(-BEAT_QUEST_FLOAT.max, Math.min(BEAT_QUEST_FLOAT.max, gap / z / bh - BEAT_QUEST_FLOAT.gap)) * bh * k; return { d, edge: (edge - pad) / z * k };
+};
+// 光の輪(front = 手前の半分)と、体からの糸
+const beatQuestFloatRing = (x, g, u, col, front) => { x.save(); x.lineCap = 'round'; for (const [w, a, c] of [[0.03, 0.3, col], [0.013, 0.75, col], [0.0055, 0.95, '#fff']]) { x.globalAlpha = a * (front ? 1 : 0.6); x.strokeStyle = c; x.lineWidth = w * u; x.beginPath(); x.ellipse(g[0], g[1], BEAT_QUEST_FLOAT.rx * u, BEAT_QUEST_FLOAT.ry * u, -0.12, front ? -0.25 : Math.PI - 0.25, front ? Math.PI + 0.25 : Math.PI * 2 + 0.25); x.stroke(); } x.restore(); };
+const beatQuestFloatThread = (x, g, edge, u, col) => {
+  const s = Math.sign(edge - g[0]) || 1, p0 = [g[0] + s * BEAT_QUEST_FLOAT.rx * u, g[1]], p2 = [Math.max(p0[0] + 0.03 * u, edge + 0.035 * u), g[1] - 0.03 * u], p1 = [(p0[0] + p2[0]) / 2, g[1] + 0.045 * u], G = x.createLinearGradient(p0[0], 0, p2[0], 0); G.addColorStop(0, col); G.addColorStop(0.7, col); G.addColorStop(1, `${col}00`);
+  x.save(); x.lineCap = 'round'; for (const [w, a] of [[0.022, 0.28], [0.008, 0.9]]) { x.globalAlpha = a; x.strokeStyle = G; x.lineWidth = w * u; x.beginPath(); x.moveTo(...p0); x.quadraticCurveTo(...p1, ...p2); x.stroke(); }
+  x.fillStyle = '#fff'; for (const [t, r] of [[0.2, 0.007], [0.55, 0.009]]) { const q = 1 - t; x.globalAlpha = 0.95; x.beginPath(); x.arc(q * q * p0[0] + 2 * q * t * p1[0] + t * t * p2[0], q * q * p0[1] + 2 * q * t * p1[1] + t * t * p2[1], r * u, 0, 7); x.fill(); } x.restore();
+};
 // 武器の1枚を焼く。base … 染める前の立ち絵(濃さだけを使う)・px … 背の高さを何画素で焼くか
 //   戻り値 { cv, x, y, w, h } … 場所と大きさは、立ち絵の中身の四角に対する割合(はみ出す分は 0 より小さい・1 より大きい)
 const beatQuestWieldBake = (base, sp, form, wim, px, back = false) => {
@@ -72,10 +91,18 @@ const beatQuestWieldBake = (base, sp, form, wim, px, back = false) => {
   // 武器の外わく
   const P = sets.map(([Q, dir, sx]) => { let g = [Q.G[0] * k, Q.G[1] * k], wd = F.wd * rad; if (F.how === 'up') { const low = (1 - Q.G[1] / bh) - 0.012, drop = S.butt * Math.sin(-wd); if (!K.float || drop > low) g = [...g, Math.max(-0.16, Math.min(0.16, (drop - low) / Math.sin(-wd)))]; } return { Q, g, sx, wd: dir == null ? wd : dir, turn: dir != null }; });
   const put = (x, p) => { x.translate(p.g[0], p.g[1]); if (p.turn) { x.rotate(p.wd); if (p.sx < 0) x.scale(1, -1); } else { x.scale(p.sx, 1); x.rotate(p.wd); } x.drawImage(S.cv, -S.gx + (p.g[2] || 0) * px, -S.gy); };
+  const air = K.float && !K.hand ? { u: bh * k, col: beatQuestFloatColor(sp) } : null; if (air) { const q = beatQuestFloatSet(base, K, k, P[0].g, (x) => { for (const p of P) { x.save(); put(x, p); x.restore(); } }); for (const p of P) p.g[0] += q.d; air.edge = q.edge; }
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of P) { const W = S.cv.width, H = S.cv.height, dx = (p.g[2] || 0) * px, c = Math.cos(p.wd), s = Math.sin(p.wd); for (const [u, v] of [[-S.gx + dx, -S.gy], [W - S.gx + dx, -S.gy], [-S.gx + dx, H - S.gy], [W - S.gx + dx, H - S.gy]]) { const f = p.turn && p.sx < 0 ? -v : v, X = (u * c - f * s) * (p.turn ? 1 : p.sx) + p.g[0], Y = u * s + f * c + p.g[1]; x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); } }
+  if (air) { const m = 0.05 * air.u, r = (BEAT_QUEST_FLOAT.rx + 0.03) * air.u; for (const p of P) { x0 = Math.min(x0 - m, p.g[0] - r); x1 = Math.max(x1 + m, p.g[0] + r, air.edge + 0.06 * air.u); y0 = Math.min(y0 - m, p.g[1] - r); y1 = Math.max(y1 + m, p.g[1] + r); } }
   x0 = Math.floor(x0) - 2; y0 = Math.floor(y0) - 2; const w = Math.ceil(x1 - x0) + 4, h = Math.ceil(y1 - y0) + 4;
   const out = beatQuestWieldCv(w, h, (x) => {
-    x.translate(-x0, -y0); for (const p of P) { x.save(); put(x, p); x.restore(); }
+    x.translate(-x0, -y0);
+    if (air) { // うすい光(武器の形をぼかす)→ 糸 → 輪の奥の半分 → 武器 → 輪の手前の半分
+      const u = air.u, one = beatQuestWieldCv(w, h, (y) => { y.translate(-x0, -y0); for (const p of P) { y.save(); put(y, p); y.restore(); } y.setTransform(1, 0, 0, 1, 0, 0); y.globalCompositeOperation = 'source-in'; y.fillStyle = air.col; y.fillRect(0, 0, w, h); });
+      x.save(); x.filter = `blur(${(0.016 * u).toFixed(1)}px)`; x.globalAlpha = 0.85; x.drawImage(one, x0, y0); x.restore(); one.width = one.height = 1;
+      for (const p of P) { beatQuestFloatThread(x, p.g, air.edge, u, air.col); beatQuestFloatRing(x, p.g, u, air.col, false); x.save(); put(x, p); x.restore(); beatQuestFloatRing(x, p.g, u, air.col, true); } return;
+    }
+    for (const p of P) { x.save(); put(x, p); x.restore(); }
     // 手に着ける物: 筒の口の所だけ、元の絵の腕を手前に出す(腕が中へ入って見える)
     if (F.how === 'wear') { for (const p of P) { const t = K.hw * bh * k * 0.5, d = S.gx, e = d * F.sleeve; x.save(); x.translate(p.g[0], p.g[1]); x.rotate(p.wd); x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.moveTo(-d - 4, -t * 0.92); x.lineTo(-d + e, -t); x.quadraticCurveTo(-d + e + t * 0.55, 0, -d + e, t); x.lineTo(-d - 4, t * 0.92); x.closePath(); x.fill(); x.restore(); } return; }
     // 指: 元の絵の手の形で抜く。抜く前に、指のまわりの武器へ薄い影を落とす
@@ -190,7 +217,7 @@ const BEAT_QUEST_WIELD = {
   async stage(f, stand, t, m, list) {
     const A = m.arm, K = BEAT_QUEST_WIELD_KIDS[A.sp], [base, wim] = await Promise.all([msxFxLoadImg(msaStandSrc(A.sp)), this.img(A.art)]); if (!base || !wim) return;
     if (BEAT_QUEST_GRIP.has(A.sp)) { BEAT_QUEST_GRIP.stage(f, stand, t, A, wim, base.naturalWidth, base.naturalHeight, list); return; } const iw = base.naturalWidth, ih = base.naturalHeight, [bx, by, bw, bh] = K.box, [l, a, r, b] = t.box, W = (r - l) * iw, H = (b - a) * ih, px = t.h * bh / H, o = beatQuestWieldBake(base, A.sp, A.form, wim, px, A.back), M = beatQuestWieldHand(K, A.back); if (!o) return;
-    f.arm = { sp: A.sp, form: A.form, q: null, k: `${f.key}w`, x: (bx + o.x * bw - l * iw) / W, y: (by + o.y * bh - a * ih) / H, w: o.w * bw / W, h: o.h * bh / H, gx: (bx + M.G[0] - l * iw) / W, gy: (by + M.G[1] - a * ih) / H }; list.push([f.arm.k, o.cv]); // どの技が体の絵を描いても武器が付いてくるよう、面の絵どうしをひも付ける(56-monsuc-boutfx-gl.jsx の join)
+    f.arm = { sp: A.sp, form: A.form, q: null, k: `${f.key}w`, x: (bx + o.x * bw - l * iw) / W, y: (by + o.y * bh - a * ih) / H, w: o.w * bw / W, h: o.h * bh / H, gx: (bx + M.G[0] - l * iw) / W, gy: (by + M.G[1] - a * ih) / H }; if (K.float && !K.hand) { const y9 = f.arm.y, sway = 6.283 / BEAT_QUEST_FLOAT.ms; Object.defineProperty(f.arm, 'y', { get: () => y9 + Math.sin(performance.now() * sway) * BEAT_QUEST_FLOAT.bob }); } /* ゆっくり上下に浮く */ list.push([f.arm.k, o.cv]); // どの技が体の絵を描いても武器が付いてくるよう、面の絵どうしをひも付ける(56-monsuc-boutfx-gl.jsx の join)
     if (A.act && !A.back && Object.hasOwn(BEAT_QUEST_WIELD_ARMS, A.sp) && BEAT_QUEST_WIELD_FORMS[A.form].how !== 'wear') {
       const P = beatQuestWieldParts(stand, A.sp, px, iw), s = beatQuestWieldStraight(wim, A.form, K, px), F = BEAT_QUEST_WIELD_FORMS[A.form]; if (!P) return; let sl = 0; if (F.how === 'up') { const low = (1 - K.G[1] / bh) - 0.012, dr = s.butt * Math.sin(-F.wd * Math.PI / 180); if (!K.float || dr > low) sl = Math.max(-0.16, Math.min(0.16, (dr - low) / Math.sin(-F.wd * Math.PI / 180))); }
       const act = { ox: (bx - l * iw) / W, oy: (by - a * ih) / H, sw: bw / W, sh: bh / H, p: {}, wp: { k: `${f.key}s`, x: (-s.gx / px + sl) * bh, y: -s.gy / px * bh, w: s.cv.width / px * bh, h: s.cv.height / px * bh } }; list.push([act.wp.k, s.cv]); for (const [n, v] of Object.entries(P)) { const k = `${f.key}p${n}`; act.p[n] = { ...v, k, im: null }; list.push([k, v.im]); } f.arm.act = act;

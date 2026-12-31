@@ -513,6 +513,10 @@
       "role": "ビートクエストの強い炎・当たり・雷の絵の場所の表。手で直さない(作り直し: node tools/mode/beat-quest-power-bake.js)"
     },
     {
+      "file": "39-beat-quest-bout-room.jsx",
+      "role": "ビートクエストの28体の技で、振り付けが自分で体を描いて動かす時の、体の届く所の表 BEAT_QUEST_BOUT_ROOM(横画面で体が切れないように舞台が引く)。作り直しは node tools/mode/beat-quest-arm-all-out.js --room。使うのは 39-beat-quest-bout.jsx"
+    },
+    {
       "file": "39-beat-quest-bout.jsx",
       "role": "ビートクエストの技の場面を、モンヒロサクセスの試合の舞台(56-monsuc-boutfx-*)でそのまま描くつなぎ BEAT_QUEST_BOUT と、用意を待つ間の絵 BeatQuestBoutStill。動き・効果・カメラは data/bout-moves/ のまま。計算・保存には触れない"
     },

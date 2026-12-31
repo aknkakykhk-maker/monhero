@@ -76,6 +76,7 @@ const msxFxRenderer = (canvas, W, H, keep = false) => {
     v(x, y, u, v, al) { fd[n] = x; fd[n + 1] = y; fd[n + 2] = u; fd[n + 3] = v; const A8 = al * 255 | 0, w = this.add ? 0 : A8, t = this.tint, m = t >>> 24; if (!m) { ud[n + 4] = (A8 | A8 << 8 | A8 << 16 | w << 24) >>> 0; ud[n + 5] = 0; } else { const q = ((t & 255) * al | 0) | ((t >> 8 & 255) * al | 0) << 8 | ((t >> 16 & 255) * al | 0) << 16; if (m === 255) { ud[n + 4] = (w << 24) >>> 0; ud[n + 5] = q; } else { ud[n + 4] = (q | w << 24) >>> 0; ud[n + 5] = 0; } } n += F; },
     // 絵 k を (x, y, w, h) へ。s = 絵の中の範囲 [左, 上, 右, 下](0〜1)
     img(k, x, y, w, h, s) {
+      if (this.ext && k === 'rays') { const e = 1 / this.ext.z; x -= w * (e - 1) / 2; y -= h * (e - 1) / 2; w *= e; h *= e; }
       const R = at(k); if (!R || this.a <= 0.004) return; const wr = R.wear && !s && !this.bare ? R.wear : null; if (wr) wr.under(this, x, y, w, h); if (R.on && R.on.live && !s && !this.bare && R.on.live(this, x, y, w, h)) { if (wr && !wr.first) wr.over(this, x, y, w, h); return; } /* 武器を振っている間は、腕と武器を動かした体を代わりに描く */ const m = this.M;
       const one = (f0, g0, f1, g1) => {
         if (n + 6 * F > fd.length) return; const xa = x + w * f0, xb = x + w * f1, ya = y + h * g0, yb = y + h * g1;
@@ -96,6 +97,7 @@ const msxFxRenderer = (canvas, W, H, keep = false) => {
     strip(P, w0, w1, k, a0 = 1, a1 = a0) {
       const R = at(k), N = P.length; if (!R || N < 2 || (a0 <= 0.004 && a1 <= 0.004)) return; const m = this.M, z = Math.hypot(m[0], m[1]), vy = (R.y + R.h / 2) / A, u0 = (R.x + 0.5) / A, u1 = (R.x + R.w - 0.5) / A; let q = null;
       const Q = P.map(([x, y]) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]);
+      if (this.ext && N <= 4) { const top = (a, b, w, al) => { const dx = a[0] - b[0], dy = a[1] - b[1]; if (w <= 3 || al <= 0.03 || dy > -8 || Math.abs(dx) > -dy * 1.6 || (a[1] - this.ext.ty) / this.ext.z > 0 || (N > 2 && Math.abs((Q[0][0] - Q[1][0]) * (Q[N - 1][1] - Q[0][1]) - (Q[0][1] - Q[1][1]) * (Q[N - 1][0] - Q[0][0])) > 40 * Math.hypot(Q[0][0] - Q[N - 1][0], Q[0][1] - Q[N - 1][1]))) return a; const k = Math.max(0, (a[1] + 60) / -dy); return [a[0] + dx * k, a[1] + dy * k]; }, A0 = top(Q[0], Q[1], w0, a0), Z0 = top(Q[N - 1], Q[N - 2], w1, a1); Q[0] = A0; Q[N - 1] = Z0; } // まっすぐ上へ抜ける帯だけ(輪の弧は、のばすと余計な線になる)
       for (let i = 0; i < N; i++) {
         const a = Q[Math.max(0, i - 1)], b = Q[Math.min(N - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, f = i / (N - 1), w = (w0 + (w1 - w0) * f) / 2 * z, nx = -(b[1] - a[1]) / L * w, ny = (b[0] - a[0]) / L * w, l = [Q[i][0] + nx, Q[i][1] + ny, Q[i][0] - nx, Q[i][1] - ny, Math.max(0, Math.min(1, a0 + (a1 - a0) * f))];
         if (q && n + 6 * F <= fd.length) { this.v(q[0], q[1], u0, vy, q[4]); this.v(q[2], q[3], u1, vy, q[4]); this.v(l[2], l[3], u1, vy, l[4]); this.v(q[0], q[1], u0, vy, q[4]); this.v(l[2], l[3], u1, vy, l[4]); this.v(l[0], l[1], u0, vy, l[4]); }
@@ -112,7 +114,8 @@ const msxFxRenderer = (canvas, W, H, keep = false) => {
     solid() { cut = n; }, // ここまでに描いた物(会場)は透けない。重ね合わせの計算を省く
     // 会場の上へ、画面いっぱいの色 [r, g, b](0〜1)を濃さ a で敷く。会場を描く計算に混ぜるので、幕を1枚重ねる分の塗りが要らない(見え方は同じ)。会場のすぐ後でない時は false(呼ぶ側で幕を重ねる)
     wash(q, a) { if (!cut || n !== cut) return false; const w = this.wq || [0, 0, 0, 0], k = 1 - a; this.wq = [w[0] * k + q[0] * a, w[1] * k + q[1] * a, w[2] * k + q[2] * a, 1 - (1 - w[3]) * k]; return true; },
-    begin() { cut = 0; this.suf = ''; this.dim = 0; this.wq = null; n = 0; this.M = [1, 0, 0, 1, 0, 0]; this.st = []; this.a = 1; this.add = 0; this.tint = 0; },
+    // ext = { z, tx, ty }(引いている間だけ・ビートクエストの28体の技): ふだんの画面の上の外で終わるまっすぐな光の帯は、先をのばす。引いた時に、切れた端が見えない
+    ext: null, begin() { cut = 0; this.ext = null; this.suf = ''; this.dim = 0; this.wq = null; n = 0; this.M = [1, 0, 0, 1, 0, 0]; this.st = []; this.a = 1; this.add = 0; this.tint = 0; },
     flush() { if (dead) return; gl.viewport(0, 0, canvas.width, canvas.height); gl.clear(gl.COLOR_BUFFER_BIT); if (!n) return; if (!cut) gl.useProgram(pr.q); gl.bufferSubData(gl.ARRAY_BUFFER, 0, fd.subarray(0, n)); if (cut) { gl.useProgram(p0.q); { const [r, g, b, w] = this.wq || [0, 0, 0, 0], k = (this.dim || 0) * (1 - w); gl.uniform4f(ud0, 0.04 * k + r, 0.024 * k + g, 0.094 * k + b, 1 - k - w); } gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLES, 0, cut / F); gl.enable(gl.BLEND); gl.useProgram(pr.q); } if (n > cut) gl.drawArrays(gl.TRIANGLES, cut / F, (n - cut) / F); },
     quads: () => n / F / 6, used: () => Math.round(area / A / A * 100), missed: () => miss,
     lost: () => dead || gl.isContextLost(),
