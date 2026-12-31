@@ -96,13 +96,40 @@ function equipArmor(s) {
   }
   s.storyEquipRaw = layout.record;
 }
+// 1品の数字。「作る」の印を入れて測る時は、作った品の伸び方で読む
+const flatOf = (s, it) => (Q.beatQuestGcOn() && Q.beatQuestGcKind({ ...it, from: 'quest' }) ? Q.beatQuestGcShowFx(it, s.farm) : Q.beatQuestArmorFlatOf(it));
+// 素材がそろったら、防具とアクセを作る(plan.craft・「作る」の印を入れて測る時だけ)。付けている物のいちばん弱い1つよりライフが1割以上増える時だけ
+function craftGear(s, seed) {
+  if (!Q.beatQuestGcOn() || !s.story.cleared.includes(5)) return;
+  for (let n = 0; n < 4; n++) {
+    const wearing = worn(s), life = it => flatOf(s, it).hpFlat || 0, chapter = 1; // 画面の「作る」は、どの章でも第1章のランクで作る
+    const weakest = kind => { const l = s.gear.items.filter(it => wearing.has(it.uid) && Q.beatQuestGcKind({ ...it, from: 'quest' }) === kind).map(life); return l.length < (kind === 'armor' ? 3 : 9) ? 0 : Math.min(...l); };
+    let best = null;
+    for (const kind of ['armor', 'acc']) {
+      const now = weakest(kind);
+      for (const item of Q.beatQuestGcList(kind)) for (const rarity of ['U', 'R', 'L']) {
+        if (rarity === 'L' && !s.story.cleared.includes(10)) continue;
+        const uid = Q.beatQuestArmorUidOf('c' + (s.serial + 1).toString(36));
+        const out = Q.beatQuestGcCraft({ ...s, farmOk: true }, item, rarity, uid, { chapter, rnd: Q.beatQuestRng(seed + n) });
+        const gain = out ? life(out.made) - now * 1.1 : 0;
+        if (gain > 0 && (!best || gain > best.gain)) best = { gain, out };
+      }
+    }
+    if (!best) return;
+    s.serial++;
+    s.gear = best.out.gear;
+    s.farm = best.out.farm;
+    s.crafted = (s.crafted || 0) + 1;
+    equipLife(s);
+  }
+}
 // 手持ちの防具とアクセを最大ライフ優先で付け直す。成績60％の比較は手持ちの写しを使う。
 // 両方の戦闘は同じ敵・同じ種で開始し、比較用の経験値や戦利品を本線へ持ち込まない。
 function equipLife(s, defense = false, life = true) {
   const c = common(s), taken = new Set();
   // 防御を足す条件でもライフを見続ける。各装備の実数を合計し、同点は装備評価順。
   const scores = new Map(c.gear.items.map(it => {
-    const f = Q.beatQuestArmorFlatOf(it);
+    const f = flatOf(s, it);
     return [it, [(life ? f.hpFlat || 0 : 0) + (defense ? 3 * (f.defFlat || 0) : 0), Q.beatQuestItemScore(it)]];
   }));
   const items = c.gear.items.slice().sort((a, b) => scores.get(b)[0] - scores.get(a)[0] || scores.get(b)[1] - scores.get(a)[1]);
@@ -288,7 +315,10 @@ function journey(pick, plan, sample, finish = 20) {
       else equipArmor(s);
       tidy(s);
       packItems(s, mode === 'story');
+      if (plan.items === false) s.itemSet = { v: 1, charm: '', bag: [] }; // 道具を持たない隊
       const seed = seedOf(sample, no, kind, retry);
+      Q.measureSeed(seed ^ 0x2b7e); // 拾った武器の刻印のくじ
+      if (plan.craft) craftGear(s, seed ^ 0x39a1);
       if (plan.forge) forge(s, seed ^ 0x46e5);
       if (plan.armorForge) forgeArmor(s, seed ^ 0x71c3);
       if (plan.perks) pickPerks(s, plan.rate);
@@ -332,7 +362,7 @@ function journey(pick, plan, sample, finish = 20) {
         }
         if (day % r.every) continue;
         const at = play('story', 0, day, { probe: r.probe });
-        log.push({ day, turns, trained, won, limit, ...at });
+        log.push({ day, spent: turns, trained, won, limit, ...at });
         if (at.p >= r.goal) break;
       }
     }
@@ -416,4 +446,4 @@ function journey(pick, plan, sample, finish = 20) {
   assert(rows.at(-1).blocked || rows.length === finish);
   return rows;
 }
-module.exports = { picks, routes, journey };
+module.exports = { picks, routes, journey, settle, pickPerks, held, worn };

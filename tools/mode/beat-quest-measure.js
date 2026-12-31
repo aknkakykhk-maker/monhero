@@ -37,6 +37,7 @@ const loadQuest = (port = false, journey = false) => vm.runInNewContext([
     defs(part('33-rhythm-buddy'), ['rhythmBuddyDayKey']),
     defs(part('39-beat-quest-perk-ui'), ['BEAT_QUEST_PERK_ON', 'beatQuestPerkOn']),
     part('39-beat-quest-gear-craft'),
+    part('39-beat-quest-arm-insc'), // 拾った武器に付く刻印(公開中)。くじは Math.random なので、測る側が measureSeed で種をそろえる
     part('39-beat-quest-items'),
     defs(part('39-beat-quest-resume'), ['beatQuestResumeDue', 'beatQuestResumeSame']),
     defs(part('80-screen-rhythm-quest'), [
@@ -51,6 +52,8 @@ const loadQuest = (port = false, journey = false) => vm.runInNewContext([
        return beatQuestEquipOf(s, true);
      };
      const journeyApi = {
+       measureSeed: (seed) => { Math.random = beatQuestRng(seed); }, beatQuestFoePower,
+       beatQuestGcOn, beatQuestGcCraft, beatQuestGcList, beatQuestGcKind, beatQuestGcMake, beatQuestGcShowFx, beatQuestGcItemFx,
        beatQuestPartySwap, beatQuestArmTechRole,
        BEAT_QUEST_ITEMS_ON, BEAT_QUEST_ITEM_FOE_UP, BEAT_QUEST_ITEM_BY_ID, BEAT_QUEST_ITEM_FIRST, beatQuestItemDepart, beatQuestItemReward, beatQuestItemSpend, beatQuestItemCanUse, beatQuestItemSetOf,
        beatQuestArmRoundEnd,

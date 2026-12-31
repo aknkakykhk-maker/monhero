@@ -196,7 +196,8 @@ function suggested(b, arms) {
   return Q.beatQuestStoryForce(base, run.train ? lv : run.story, !!run.train, run.ch);
 }
 function fight(s, opt, settle) {
-  let b = begin(s, opt);
+  const mod = b => (opt.mod ? opt.mod(b) : b); // 測る時だけ、敵のライフと攻撃に倍率を掛ける(beat-quest-port-total.js)
+  let b = mod(begin(s, opt));
   const rng = Q.beatQuestRng(opt.seed ^ 0x83ac5);
   const result = { turns: 0, exCount: 0, peak: 0, lethal: 0, effects: new Set(), road: null, boss: false };
   for (;;) {
@@ -222,7 +223,7 @@ function fight(s, opt, settle) {
     if (b.over !== 'win' || b.run.ended) break;
     if (!run.lap && !run.train) b = useItems(settle ? s : { ...s }, settle ? b : { ...b, run: { ...b.run, drop: [] } }); // 固定の隊は戦利品を受け取らない
     if (opt.bossTeam && run.step === run.foes.length - 2) s = opt.bossTeam;
-    b = advance(s, b);
+    b = mod(advance(s, b));
   }
   const win = b.over === 'win';
   return { ...result, effects: [...result.effects], win, step: b.run.step, rounds: b.round,
