@@ -36,6 +36,7 @@ const beatQuestPaleOf = (b, back) => {
 };
 const beatQuestStoryBattleBgStyle = (b, back = false) => {
   const run = b?.run;
+  if (run?.mugen) return { '--bq-ch2-battle-bg': `url("${beatQuestMugenArt(run.pic)}")` };
   if (beatQuestPaleOf(b, back)) return { '--bq-ch2-battle-bg': `url("${BEAT_QUEST_PALE.src}")` };
   if (!Number.isInteger(run?.story) || run.train || run.cond || typeof STORY_SCENE_IMAGES === 'undefined') return undefined;
   // 第4章以降は台本の山場の場所で3戦。仮絵を差し替える時も物語側の対応表だけを直す。
@@ -995,7 +996,7 @@ const beatQuestTurnLiveStart = (q, logAt) => { Object.assign(BEAT_QUEST_TURN_LIV
 // 演奏を頭から始める時(初めて・リスタート)。30-rhythm-play.jsx の beginRun が呼ぶ。前の回の数え・右上の数字・敵のライフの帯を始まりへ戻す(一時停止からの続きでは呼ばない)
 const beatQuestPlayRestart = (q) => {
   if (!q || !q.turn) return;
-  if (q.rush) beatQuestRushReset(q.rush); else beatQuestTurnLiveStart(q, BEAT_QUEST_TURN_LIVE.logAt);
+  if (q.rush) (q.rush.attack ? beatQuestAttackReset : beatQuestRushReset)(q.rush); else beatQuestTurnLiveStart(q, BEAT_QUEST_TURN_LIVE.logAt);
   const paint = q.rush ? BEAT_QUEST_RUSH_VIEW.reset : BEAT_QUEST_TURN_LIVE.reset;
   if (typeof paint === 'function') { try { paint(); } catch (_) { /* 絵が戻せなくても演奏は止めない */ } }
 };
@@ -1797,7 +1798,7 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide, onPred, onHurt
   const stack = !foeTurn; // 味方の番は、左上の札の列の続きに置く
   return (
     <div className={`bqp-field${foeTurn ? ' foeturn' : ''}`}>
-      <div className="bqp-bg" aria-hidden="true"><i className="bqp-sky" /><i className="bqp-near" /></div>
+      <div className={`bqp-bg${b.run && b.run.mugen ? ' mg' : ''}`} aria-hidden="true"><i className="bqp-sky" /><i className="bqp-near" /></div>
       {foeStage ? <BeatQuestFoeStage foe={b.foe} stage={foeStage} turn={foeTurn} brace={brace} open={open} down={b.killed || hp <= 0} /> : <><i className="bqfl-sun" aria-hidden="true" /><div className="bqp-foe-art" style={beatQuestFootGap(BEAT_QUEST_FOOT_GAP.FOE, b.foe.look || b.foe.sp, 0.045)}><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art${b.killed || hp <= 0 ? ' down' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} />{b.killed || hp <= 0 || Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, b.foe.look || b.foe.sp) ? null : <BeatQuestFoeLight src={beatQuestMonImg(b.foe.look || b.foe.sp)} />}</div></>}
       <div className="bqp-allies" aria-hidden="true">
         {b.members.map((m, i) => <div key={i} className={`f p${i === front ? 0 : rest.indexOf(i) + 1}${n === 1 ? ' solo' : ''}${m.hp <= 0 ? ' gone' : ''}${m.wield && m.sp !== 'Tiger' ? ' side' : ''}${fp && !b.over && m.hp > 0 && (fp.target === 'all' || fp.aim === i) ? ' aim' : ''}`} style={beatQuestFootGap(BEAT_QUEST_FOOT_GAP.MEM, m.wield && m.sp !== 'Tiger' ? '' : m.sp, 0)}><BeatQuestSceneArt m={held[i]} size={BEAT_QUEST_POLISH_ART} className={m.hp <= 0 ? 'down' : ''} /></div>)}
@@ -1814,6 +1815,7 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide, onPred, onHurt
         {b.run && b.run.foes.length > 1 ? <span data-beat-quest-run className="steps" role="img" aria-label={`${b.run.foes.length}戦のうち${b.run.step + 1}戦目`}>{b.run.foes.map((_, k) => <i key={k} className={k < b.run.step ? 'done' : k === b.run.step ? 'now' : ''} />)}</span> : null}
         {weak.length ? <span className="tag" data-beat-quest-weak>苦手{weak.map((w) => <BeatQuestEl key={w} el={w} s />)}</span> : null}
         {timed ? <span className={`tag${b.round >= beatQuestRoundsOf(b) ? ' last' : ''}`} data-beat-quest-rounds>{b.round >= beatQuestRoundsOf(b) ? '最後' : 'ターン'} <b>{b.round}/{beatQuestRoundsOf(b)}</b></span> : null}
+        {b.run && b.run.mugen && beatQuestMugenRageNow(b) ? <span className="tag last" data-beat-quest-mugen-rage>敵の攻撃 +{beatQuestMugenRageNow(b)}%</span> : null}
         {marks.map((x, k) => <span key={k} className={`tag ${x.k}`}>{x.t}</span>)}
         {b.killed && beatQuestBossOverkill(b) ? <span data-beat-quest-overkill className="tag up">撃破! 残り{Math.max(0, beatQuestRoundsOf(b) - b.round + 1)}ターンで上乗せ</span> : null}
         {stack ? next : null}
@@ -2515,16 +2517,16 @@ const BEAT_QUEST_ADVENTURE_SHEET_CSS = `
 /* 初めての武器で「パーティに入れてみる」は窓の外枠だけ。中の3体の表示・選択は結果の画面が担当。 */
 `;
 
-// ── ランキングの窓(④・設計 r1211-039)。今週のボス(4ラウンドで与えた合計ダメージ)と深層の最深到達階。上位50 ──
-// 体験版(台帳 r1215-001 GAPS 11): 深層は第12章の後の遊びでまだ入れないので、「深層」のタブを出さない。深層を入れるときに偽にする
+// ── ランキングの窓(④・設計 r1211-039)。今週のボス(4ラウンドで与えた合計ダメージ)と無限回廊の深さ(週ごと)。上位50 ──
+// 体験版(台帳 r1215-001 GAPS 11): 無限回廊の順位は無限回廊の入口から開く(kind)。ここの切り替えは出さない
 const BEAT_QUEST_RANK_NO_DEPTH = true;
-const BeatQuestRankSheet = ({ st, onClose }) => {
-  const [tab, setTab] = React.useState('boss');
+const BeatQuestRankSheet = ({ st, onClose, kind = 'boss' }) => { // kind 'depth' … 無限回廊の入口から開いた時(39-beat-quest-mugen-ui.jsx)/ 'attack' … ビートアタックの入口から(39-beat-quest-attack-ui.jsx)
+  const [tab, setTab] = React.useState(kind);
   const [rows, setRows] = React.useState(undefined); // undefined … 読み中 / null … 読めない
   const week = beatQuestWeekKey();
   React.useEffect(() => {
     let alive = true; setRows(undefined);
-    beatQuestRankFetch(tab, tab === 'boss' ? week : 'all').then((r) => { if (alive) setRows(r); });
+    beatQuestRankFetch(tab, week).then((r) => { if (alive) setRows(r); });
     return () => { alive = false; };
   }, [tab]);
   const boss = beatQuestTurnWeeklyBoss();
@@ -2536,15 +2538,15 @@ const BeatQuestRankSheet = ({ st, onClose }) => {
         {BEAT_QUEST_RANK_NO_DEPTH ? null : (
           <div className="who two" data-beat-quest-rank-tabs>
             <button type="button" aria-pressed={tab === 'boss'} onClick={() => setTab('boss')}><b>今週のボス</b></button>
-            <button type="button" aria-pressed={tab === 'depth'} onClick={() => setTab('depth')}><b>深層</b></button>
+            <button type="button" aria-pressed={tab === 'depth'} onClick={() => setTab('depth')}><b>無限回廊</b></button>
           </div>
         )}
         <div className="rank-h">
-          <b>{tab === 'boss' ? `${boss.name}へのダメージ` : '深層の最深到達階'}</b>
-          <small>{tab === 'boss' ? `4ターンの合計 × 段の倍率・自己ベスト ${(st.rank && st.rank.week === week ? st.rank.best : 0).toLocaleString()}` : '装備とマスモンを育てて潜る'}</small>
+          <b>{tab === 'boss' ? `${boss.name}へのダメージ` : tab === 'attack' ? `ビートアタック・${beatQuestAttackOf(week).boss.name}` : '無限回廊の深さ'}</b>
+          <small>{tab === 'boss' ? `4ターンの合計 × 段の倍率・自己ベスト ${(st.rank && st.rank.week === week ? st.rank.best : 0).toLocaleString()}` : tab === 'attack' ? `今週の自分の最高 ${beatQuestAttackNow(st).best ? beatQuestAttackNow(st).best.toLocaleString() : '—'}・同じ点なら先に着いた人が上` : `今週の最深 ${st.mugen && beatQuestMugenNow(st).best ? `地下${beatQuestMugenNow(st).best}階` : '—'}・同じ階なら先に着いた人が上`}</small>
         </div>
         {rows === undefined ? <p className="cnt"><small>読み込み中</small></p>
-          : !rows || !rows.length ? <p className="cnt"><small>{tab === 'depth' ? '深層はまだ開いていない' : 'まだ記録が無い'}</small></p>
+          : !rows || !rows.length ? <p className="cnt"><small>まだ記録が無い</small></p>
             : (
               <ol className="mhqb-rank">
                 {rows.map((r, k) => (
@@ -3465,7 +3467,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
           <BeatQuestItemRestRow b={b}><PlateButton data-beat-quest-next onClick={beatQuestRunGo}>次の戦いへ ▶</PlateButton></BeatQuestItemRestRow>
         </>) : b.over ? (<>
           <h3 data-beat-quest-over>{b.over === 'win' ? `${b.foe.name} 撃破! ${run && run.train ? '修行完了' : 'クエストクリア'}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${beatQuestRoundsOf(b)}ターン)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`}</h3>
-          <p className="mhqb-num">{run && run.dropTaken && beatQuestDropName(run.dropTaken) ? `${beatQuestDropName(run.dropTaken)}を入手・` : ''}{run && run.train ? '' : `ボスへのダメージ ${(st.last ? st.last.dealt : b.dealt).toLocaleString()}${st.last && st.last.newBest ? '(今週の最大を更新)' : ''}・`}経験値 +{st.last ? st.last.exp : 0}{st.last && st.last.soul ? `・覚醒の魂 +1(今週 ${st.last.soul}/${BEAT_QUEST_AWAKE_WEEKLY.soul})` : ''}</p>
+          <p className="mhqb-num">{run && run.dropTaken && beatQuestDropName(run.dropTaken) ? `${beatQuestDropName(run.dropTaken)}を入手・` : ''}{run && run.train ? '' : `ボスへのダメージ ${(st.last ? st.last.dealt : b.dealt).toLocaleString()}${st.last && st.last.newBest ? '(今週の最大を更新)' : ''}・`}経験値 +{st.last ? st.last.exp : 0}{st.last && st.last.soul ? `・覚醒の魂 +1(今週 ${st.last.soul}/${BEAT_QUEST_AWAKE_WEEKLY.soul})` : ''}{st.last && st.last.hard ? `・${(BEAT_QUEST_ITEM_BY_ID[st.last.hard] || {}).name || '強化素材'} +1` : ''}</p>
           <PlateButton data-beat-quest-close onClick={() => { beatQuestCarryStop(); void beatQuestTurnClose(); }}>戻る</PlateButton>
         </>) : mem && exOn.length ? (
           <BeatQuestExPanel b={b} list={exOn} spark={exSpark} book={st.combo} why={exWhy} onFire={() => { void exFire(); }} onCancel={() => { setExPick([]); setExWhy(''); }} />
