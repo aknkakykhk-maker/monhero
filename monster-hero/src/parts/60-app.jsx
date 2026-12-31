@@ -22860,12 +22860,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         {(gameState==='MONSTER_DEX'||gameState==='MONSTER_DEX_DETAIL')&&<HomeRefreshNav className="is-portrait-only" onNavigate={onHomeRefreshNavigate}/>}
 
         {gameState==='AUTO_SETTINGS'&&(()=>{
-          // 札が狭いときだけ下の説明を2行にする。ランダム、ちから系、丈夫さ系は途中で割らない。
+          // 文字を大きくしたときも、説明を言葉の区切りで折り返す。
           const strategies = [
-            ['random','ランダム', <>候補から<wbr/>ランダムに選ぶ</>],
-            ['offense','火力重視', <>攻撃・<wbr/>ちから系を優先</>],
-            ['defense','耐久重視', <>ライフ・<wbr/>丈夫さ系を優先</>],
-            ['guts','ガッツ重視','ガッツ系を優先'],
+            ['random','ランダム', <>候補から<wbr/>ランダムに<wbr/>選ぶ</>],
+            ['offense','火力重視', <>攻撃・<wbr/>ちから系<wbr/>を優先</>],
+            ['defense','耐久重視', <>ライフ・<wbr/>丈夫さ系<wbr/>を優先</>],
+            ['guts','ガッツ重視', <>ガッツ系<wbr/>を優先</>],
           ];
           const ranges = [[null,'自動'],[0,'零'],[1,'近'],[2,'中'],[3,'遠']];
           const selectedEntries = draftAutoSettings.allies.map(ally=>ally.rosterEntry).filter(Boolean);
