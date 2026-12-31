@@ -145,8 +145,14 @@ GitHub は同時に起動できない台も「待機中」と表示する。初�
 node tools/ctx.js ci-turn                          # 使っている台・並んでいる枝・待ちの分数・道具を通さなかった push の数
 node tools/ctx.js ci-turn push "PR の題"            # 空くのを待って送り、PR が無ければ作る(あれば題は要らない)
 node tools/ctx.js ci-turn rerun 12345              # 空くのを待って、落ちた検査だけ回し直す
+node tools/ctx.js ci-turn watch 12345 [--all]      # 赤い台が1つ終わったら、赤い検査の名前を出して終わる(--all は全部そろうまで待つ)
 ```
 
+- **`ci-turn push` と `ship` は、並ぶ前に速い検査を確かめる**(2026-12-31 社長 r1226-704。`tools/team/push-gate.js`)。CI が選ぶ検査のうち、ブラウザを開かず30秒未満で終わる物だけ。
+  この変更で通っていれば回さない(main を取り込んだだけでも回し直さない)。印が無ければその場で回し、本当の赤だけで止まる。文書と台帳だけなら見ない。
+  道具が無い・時間切れなどで回せない時は、知らせて送る。赤のまま送る理由があれば `--red-ok "<理由>"`。急ぎ(`--urgent`)は確かめを省く
+- PR が開いている枝への素の `git push` と、`gh api` で直に PR を作る事は、クロードの会話ではフック(`tools/hooks/direct-push-stop.js`)が止める。どうしても直に送る時は、頭に `DIRECT_PUSH="<理由>"`
+- **赤は全部の終わりを待たずに届く。** `ship` は、赤い台が1つ終わった時点で検査の名前を出して止まる(回は止めない)。直し始めてよいが、送り直すのは `ci-turn watch <PR> --all` で全部そろってから
 - `ship` と `merge-batch.js --make` は自分で並ぶ。並び順は 急ぎ(`--urgent "<理由>"`)→ まとめの PR → 早い者順。急ぎも空きが出るまでは待つ
 - 空いた分だけ先頭から進む。動いている自分の検査と入れ替わる push は、列に並ばず、18台に収まればすぐ進む
 - main とぶつかる枝は、GitHub が検査を始めないので送らずに止まる。`node tools/merge-main.js` で取り込んでから打ち直す
@@ -209,5 +215,5 @@ git checkout origin/art/inbox -- <写すファイル>
 
 ## 検査
 
-検査の順番は `node tools/team/ci-turn-check.js`。
+検査の順番は `node tools/team/ci-turn-check.js`。送る前の門と赤の早い知らせは `node tools/team/push-gate-check.js`、フックは `node tools/hooks/direct-push-stop-check.js`。
 `node tools/team/team-tools-check.js` ⑨(ship・record・patrol・フックの例)。依頼文のことばは `tools/team/newsession.js`。

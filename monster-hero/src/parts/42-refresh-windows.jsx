@@ -20,7 +20,8 @@ ${RF_H} .mh-mframe.rf .mh-win-hd small{display:block;margin-top:2px;color:#e9dfc
 /* お話を読む窓(60-app.jsx の data-story-stone): 石の板。題の帯は地の絵だけで描き、台詞の欄の幅と高さは変えない(折る所・ページの分け方がずれるため) */
 [data-story-stone]{--st-band:33px;--st-top:10px;--st-gap:14px}
 ${RF_H} [data-story-stone] [data-story-sheet][data-story-sheet]{padding-top:var(--st-top);border:2px solid transparent;border-bottom-width:0;border-radius:16px 16px 0 0;box-shadow:0 0 0 2px #0a0d0c,0 -8px 28px #000a;background:linear-gradient(#e0ad45,#e0ad45) 0 var(--st-band)/100% 2px no-repeat padding-box,linear-gradient(180deg,#ffffff30,#0000 40%,#0005) 0 0/100% var(--st-band) no-repeat padding-box,var(--rf-st,none) 60px 0/240px var(--st-band) repeat-x padding-box,linear-gradient(#2f5247,#2f5247) 0 0/100% var(--st-band) no-repeat padding-box,linear-gradient(#14231eE0,#101c18E0) padding-box,var(--rf-st,none) 0 0/240px padding-box,linear-gradient(#2d4a40,#2d4a40) padding-box,${RF_GOLD}}
-${RF_H} [data-story-stone] [data-story-title-line][data-story-title-line]{margin-bottom:var(--st-gap);color:#fff3cf;letter-spacing:.02em;font-size:11px;line-height:15px;${RF_CARVE}}
+${RF_H} [data-story-stone] [data-story-title-line][data-story-title-line]{margin-bottom:var(--st-gap);color:#fff3cf;letter-spacing:.02em;font-size:max(8px,min(11px,calc((min(var(--mh-vw,100vw),28rem) - 48px)/var(--st-n,1))));line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${RF_CARVE}}
+${RF_H} [data-story-stone] [data-story-title-line] *{white-space:nowrap!important}
 ${RF_H} [data-story-stone] :is([data-story-line-box],[data-story-guest-bubble]){background:#10201b}
 ${RF_H} [data-story-stone] [data-story-buttons][data-story-buttons]{margin-top:2px}
 ${RF_H} [data-story-stone] [data-story-buttons]{grid-template-columns:repeat(2,minmax(0,1fr))}
