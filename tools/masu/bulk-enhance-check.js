@@ -1,5 +1,6 @@
 require('../shared-serve'); // :8899 が無ければ立てる(単独で回したとき。2026-11-11)
 const { passTitle, waitTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // マスモンの「まとめて強化」が正しく動くかを実ブラウザで確認する。
 //
@@ -18,6 +19,7 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`  ${ok
 (async () => {
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
   const fatal = [];
   page.on('pageerror', (e) => fatal.push(e.message));
 

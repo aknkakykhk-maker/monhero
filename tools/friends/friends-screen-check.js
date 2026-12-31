@@ -359,6 +359,7 @@ const serve = (flagOn) => new Promise(resolve => {
         list[index].click();
         return true;
       }, [pattern, nth]);
+      await page.addInitScript(eventStorySeed());
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
       await page.waitForFunction(() => document.body?.innerText.includes('TAP TO START'), { timeout: 40000 });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
@@ -449,6 +450,7 @@ const serve = (flagOn) => new Promise(resolve => {
         list[index].click();
         return true;
       }, [pattern, nth]);
+      await page.addInitScript(eventStorySeed());
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 });
       await page.waitForFunction(() => document.body?.innerText.includes('TAP TO START'), { timeout: 40000 });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
@@ -542,6 +544,7 @@ const serve = (flagOn) => new Promise(resolve => {
         list[index].click();
         return true;
       }, [pattern, nth]);
+      await page.addInitScript(eventStorySeed());
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html?friend=aaaa-2222`, { waitUntil: 'load', timeout: 60000 });
       await page.waitForFunction(() => document.body?.innerText.includes('TAP TO START'), { timeout: 40000 });
       await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true });
