@@ -19,12 +19,13 @@ const ctx = { console };
 vm.createContext(ctx);
 const ally = read('monster-hero/data/ally-monsters.js');
 const imgNames = [...new Set(ally.match(/\b[A-Z][A-Z0-9_]*_(?:IMG|ICON|FACE_ICON|URL)\b/g) || [])];
-vm.runInContext(`${imgNames.map((n) => `var ${n} = '${n}';`).join('\n')}\n${ally}\n${read('monster-hero/data/assistant-masmon-techs.js')}\n${read(P + '39-beat-quest-turn.jsx')}\n${read(P + '39-beat-quest-weapon.jsx')}\n${read(P + '39-beat-quest.jsx')}\n${/^const beatQuestExpAtLv = .*$/m.exec(read(P + '39-beat-quest-auto.jsx'))[0]}\n${pure}
+const TYPES = read(P + '32-tactics-units.jsx'), typeSrc = TYPES.slice(TYPES.indexOf('const MONSTER_TYPES = {'), TYPES.indexOf('\n};', TYPES.indexOf('const monsterTypeOf = (monId) => {')) + 3); // 防御は「型」で変わるので、画面と同じ表を読む
+vm.runInContext(`${imgNames.map((n) => `var ${n} = '${n}';`).join('\n')}\n${ally}\n${typeSrc}\n${read('monster-hero/data/assistant-masmon-techs.js')}\n${read(P + '39-beat-quest-turn.jsx')}\n${read(P + '39-beat-quest-weapon.jsx')}\n${read(P + '39-beat-quest.jsx')}\n${/^const beatQuestExpAtLv = .*$/m.exec(read(P + '39-beat-quest-auto.jsx'))[0]}\n${pure}
 ${/^const beatQuestStarterJoinSave = [\s\S]*?^\}\);$/m.exec(read(P + '80-screen-rhythm-quest.jsx'))[0]}
 var STORE_NOW = null; var BEAT_QUEST_STORE = { update: (f) => { const p = f(STORE_NOW); if (p) STORE_NOW = { ...STORE_NOW, ...p }; return !!p; } }, beatQuestLookAskMark = (p) => p;
 this.J = { save: beatQuestStarterJoinSave, set: (s) => { STORE_NOW = s; }, get: () => STORE_NOW, at: beatQuestExpAtLv, lv: (x) => beatQuestLevelOf(x).lv };
 this.Z = { BEAT_QUEST_STARTER_KEY, BEAT_QUEST_STARTER_MATES, BEAT_QUEST_FEW_MUL, BEAT_QUEST_SPECIES, beatQuestStarterChoices, beatQuestStarterMatesOf, beatQuestNormalizeStarter, beatQuestStarterLocked,
-  beatQuestStarterJoinFor, beatQuestFieldParty, beatQuestStarterParty, beatQuestStarterLineOk, beatQuestStarterFill, beatQuestTurnStart, beatQuestNormalizeParty, beatQuestWeaponSpecies, BEAT_QUEST_STARTER_TRAIT };`, ctx);
+  beatQuestStarterJoinFor, beatQuestFieldParty, beatQuestStarterParty, beatQuestStarterLineOk, beatQuestStarterFill, beatQuestTurnStart, beatQuestNormalizeParty, beatQuestWeaponSpecies, BEAT_QUEST_STARTER_TRAIT, BEAT_QUEST_STARTER_TRAIT_MORE, beatQuestStatsAt };`, ctx);
 const Z = ctx.Z;
 const elOf = (sp) => Z.BEAT_QUEST_SPECIES[sp].el;
 
@@ -36,6 +37,11 @@ ok('新しいキーの名前', Z.BEAT_QUEST_STARTER_KEY === 'mh_beat_quest_open_
 
 { const S = Z.BEAT_QUEST_SPECIES, T = Z.BEAT_QUEST_STARTER_TRAIT, top = (k) => ['Mocchi', 'Tiger', 'Suezo'].sort((x, y) => S[y][k] - S[x][k])[0];
   ok('選ぶ画面の1行の特徴が、強さの並びと合う', same(Object.keys(T).sort(), ['Mocchi', 'Suezo', 'Tiger']) && top('hp') === 'Mocchi' && /ライフ/.test(T.Mocchi) && top('atk') === 'Tiger' && top('spd') === 'Tiger' && /攻撃が強く.*速い/.test(T.Tiger)); }
+// 28体の1行。「高い・速い・遅い・低い」は、31体の中の順位と合う事
+{ const S = Z.BEAT_QUEST_SPECIES, T = Z.BEAT_QUEST_STARTER_TRAIT_MORE, A = Z.beatQuestStarterChoices(), G = Object.fromEntries(A.map((x) => [x, Z.beatQuestStatsAt(x, 1)])), v = (x, k) => G[x][k], at = (x, k) => 1 + A.filter((y) => v(y, k) > v(x, k)).length;
+  const R = [[/最も速/, 'spd', 1, 1], [/^速く/, 'spd', 1, 10], [/速さもある/, 'spd', 1, 10], [/動きは遅い/, 'spd', 25, 31], [/攻撃が最も高/, 'atk', 1, 1], [/^攻撃[がも]/, 'atk', 1, 9], [/攻撃も高/, 'atk', 1, 9], [/ライフと攻撃が高/, 'atk', 1, 9], [/最も打たれ強/, 'hp', 1, 1], [/最も打たれ強/, 'def', 1, 1], [/ライフ[がとも].*高/, 'hp', 1, 8], [/防御[がも](最も)?高/, 'def', 1, 6], [/防御は低い/, 'def', 28, 31], [/倒れやすい/, 'hp', 24, 31]];
+  const bad = Object.entries(T).flatMap(([x, t]) => [...(!S[x] ? [`${x} 知らない`] : []), ...([...t].length > 18 ? [`${x} 長い`] : []), ...R.filter(([re, k, a, b]) => re.test(t) && (at(x, k) < a || at(x, k) > b)).map(([re, k]) => `${x}「${t}」 ${k}は${at(x, k)}位`)]);
+  ok('28体の1行の特徴が全員分あり、強さの順位と合う', A.every((x) => T[x] || Z.BEAT_QUEST_STARTER_TRAIT[x]) && Object.keys(T).length === 28 && !bad.length && A.every((x) => ['atk', 'def', 'hp', 'spd'].every((k) => Number.isFinite(v(x, k)))), bad.join(' / ') || JSON.stringify(G.Golem)); }
 
 // 2. 第2話・第3話の仲間(推しの表 DRAFT.md ②)
 ok('火の相棒 → ライガー・スエゾー', same(Z.beatQuestStarterMatesOf('Eiki'), ['Tiger', 'Suezo']));

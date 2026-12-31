@@ -2,6 +2,7 @@
 // ビートクエストの28体の武器の技の場面を、本物の戦いの画面でまとめて撮る(公開の印は、撮るブラウザの中だけで入れる)。先に node tools/build.js
 //   node tools/mode/beat-quest-arm-all-shots.js --out <dir> --list Golem:hammer1:1,Pixie:staff1:4 [--size 390x844] [--at -500,-200,0,120,350,700] [--jobs 3] [--scale 1]
 //     --list … 種族:武器+系統:技ランク。「種族:*」で、その種族の持てる武器の攻める技を全部(ランク1〜4)/「種族:*:4」でランク4だけ
+//     --pick … 相棒選びの画面を撮り、28体の紹介の1行が収まるかを見る(--size 320x568 など)
 //     --dens 3 … 舞台を3倍の細かさで焼く(付け根の拡大を見る時)
 //     --uniq … 同じ動きは1回だけ撮る / --film … 1コマ(1/30秒)ずつ続けて撮り、segs.json を書く(動画にするのは beat-quest-wield-film.py)/ --ep 話 / --down 味方1体だけ
 //   1技 = 1枚の横に並べた写真。list.json に、技の名前・動き・エラー・面に入らなかった絵
@@ -26,6 +27,11 @@ const TIER = [1, 5, 9, 13]; // 装備ランク4つごとに技ランクが1つ�
     return page;
   };
   const p0 = await boot(), seen = new Set();
+  if (has('--pick')) { // 相棒選びの画面(31体)。1体ずつ選び、紹介の1行が枠に収まるかを数える
+    const big = await p0.evaluate(async () => { BEAT_QUEST_STARTER_ASK.set(() => {}); const wait = (ms) => new Promise((r) => setTimeout(r, ms)); await wait(300); return document.querySelectorAll('[data-beat-quest-starter-card]').length; }); await p0.waitForTimeout(900); await p0.mouse.click(W / 2, H * 0.03); await p0.waitForTimeout(600); await p0.addStyleTag({ content: '[data-event-story]{display:none!important}' }); const out = [];
+    for (const sp of await p0.evaluate(() => [...document.querySelectorAll('[data-beat-quest-starter-card]')].map((e) => e.dataset.beatQuestStarterCard))) { await p0.evaluate((x) => document.querySelector(`[data-beat-quest-starter-card="${x}"]`).click(), sp); await p0.waitForTimeout(60); out.push(await p0.evaluate((x) => { const t = document.querySelector('[data-beat-quest-starter-trait]'), g = document.querySelector('[data-beat-quest-starter-go]'); if (!t) return [x, '紹介の行が無い']; const r = t.getBoundingClientRect(), b = t.closest('.mhbqs-ft').getBoundingClientRect(), q = document.createRange(); q.selectNodeContents(t); const w = q.getBoundingClientRect(), G = g.getBoundingClientRect(); return [x, w.right <= b.right - 4 && w.left >= b.left && G.bottom <= innerHeight && G.top >= r.bottom ? '' : `はみ出し ${Math.round(w.right)}/${Math.round(b.right)} 下${Math.round(G.bottom)}/${innerHeight}`]; }, sp)); if (/^(Mocchi|Monol|MelWhip|Eiki)$/.test(sp)) await p0.screenshot({ path: path.join(OUT, `pick-${W}x${H}-${sp}.jpg`), type: 'jpeg', quality: 88 }); }
+    const NG = out.filter((v) => v[1]); console.log(`相棒選び ${W}x${H}: ${big}体・はみ出し ${NG.length}`, NG.map((v) => v.join(' ')).join(' / '), errs.length ? errs : ''); await br.close(); srv.close(); process.exitCode = NG.length || errs.length || big !== 31 ? 1 : 0; return;
+  }
   // 一覧を、撮る行 [種族, 武器, 系統, 技ランク, 技の名前, 動き] に直す
   let rows = await p0.evaluate((L) => L.flatMap((s) => { const [sp, key, rank] = s.split(':'), T = BEAT_QUEST_ARM_TRIAL[sp]; return Object.keys(T).filter((k) => (key === '*' ? beatQuestArmCan(sp, k.slice(0, -1)) : k === key)).flatMap((k) => [1, 2, 3, 4].filter((r) => (!rank || Number(rank) === r) && T[k][r + 1][1] > 0).map((r) => { const nm = T[k][r + 1][0], v = beatQuestBoutMoveOf(sp, nm, false, ''); return [sp, k.slice(0, -1), Number(k.slice(-1)), r, nm, v ? v[1] : '']; })); }), opt('--list', '').split(','));
   if (has('--uniq')) rows = rows.filter(([sp, , , , , mv]) => !seen.has(`${sp}/${mv}`) && seen.add(`${sp}/${mv}`)); console.log(`${rows.length}技`);
