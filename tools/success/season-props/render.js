@@ -34,5 +34,10 @@ const LIST = [
     const f = path.join(out, `${name}.webp`); await im.resize(w, h, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).webp({ quality: 86, alphaQuality: 90 }).toFile(f); sum += fs.statSync(f).size; console.log(name, Math.round(fs.statSync(f).size / 1024), 'KB');
     if (d.pts) fs.writeFileSync(path.join(__dirname, 'tree-lights.json'), JSON.stringify(d.pts.map(([x, y]) => [(x * cut.W - cut.l) / cut.w, (y * cut.H - cut.t) / cut.h].map((v) => Math.round(v * 1000) / 1000))));
   }
+  // 回る光の筋(CSS のぼかしや円すいの塗りより軽いので、1枚の絵にしておく)
+  for (const [name, c, o] of [['ray-gold', '#ffe48a', 0.62], ['ray-white', '#ffffff', 0.4]]) {
+    if (only.length && !only.includes(name)) continue; const w = Array.from({ length: 18 }, (_, i) => { const t = i * Math.PI / 9, q = t + 0.15; return `<path d="M320 320L${320 + Math.cos(t) * 330} ${320 + Math.sin(t) * 330}L${320 + Math.cos(q) * 330} ${320 + Math.sin(q) * 330}Z"/>`; }).join('');
+    const f = path.join(out, `${name}.webp`); await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640"><defs><radialGradient id="g"><stop offset=".08" stop-color="${c}" stop-opacity="${o}"/><stop offset=".95" stop-color="${c}" stop-opacity="0"/></radialGradient></defs><g fill="url(#g)" ><mask id="m"><rect width="640" height="640" fill="#000"/><g fill="#fff">${w}</g></mask><circle cx="320" cy="320" r="320" mask="url(#m)"/></g></svg>`)).webp({ quality: 80, alphaQuality: 80 }).toFile(f); console.log(name, Math.round(fs.statSync(f).size / 1024), 'KB');
+  }
   console.log('合計', Math.round(sum / 1024), 'KB'); await b.close(); srv.close();
 })();

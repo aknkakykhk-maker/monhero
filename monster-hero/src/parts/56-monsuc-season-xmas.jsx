@@ -27,6 +27,8 @@ const MSX_XM_ART = Object.freeze({
   'lid-green': 'images/success/season/xmas/lid-green.webp',
   'lid-red': 'images/success/season/xmas/lid-red.webp',
   'ornament': 'images/success/season/xmas/ornament.webp',
+  'ray-gold': 'images/success/season/xmas/ray-gold.webp',
+  'ray-white': 'images/success/season/xmas/ray-white.webp',
   'title': 'images/success/season/xmas/title.webp',
   'toy-eva': 'images/success/season/xmas/toy-eva.webp',
   'toy-hit': 'images/success/season/xmas/toy-hit.webp',
@@ -134,7 +136,7 @@ function MsxXmasShow({ run, setRun, view, ctx, bondLv, playPre, onDone }) {
   const after = (ms, f) => { const t = setTimeout(f, ms); timers.current.push(t); return t; };
   const clear = () => { timers.current.forEach(clearTimeout); timers.current = []; };
   React.useLayoutEffect(() => { const el = root.current; if (!el) return undefined; const fit = () => setSize({ W: el.clientWidth, H: el.clientHeight }); fit(); const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null; if (ro) ro.observe(el); return () => { if (ro) ro.disconnect(); }; }, []);
-  useEffect(() => { Object.values(MSX_XM_ART).forEach((u) => { const i = new Image(); i.src = u; }); if (typeof SuccessSound !== 'undefined' && SuccessSound.preloadFiles) SuccessSound.preloadFiles(MSX_XM_SE.map((n) => `audio/se-xm-${n}.mp3`)); return clear; }, []);
+  useEffect(() => { [...Object.values(MSX_XM_ART), ...['happy', 'excited', 'surprise', 'wink'].map((e) => msxXmBody(s.aid, e))].forEach((u) => { const i = new Image(); i.src = u; if (i.decode) i.decode().catch(() => {}); }); if (typeof SuccessSound !== 'undefined' && SuccessSound.preloadFiles) SuccessSound.preloadFiles(MSX_XM_SE.map((n) => `audio/se-xm-${n}.mp3`)); return clear; }, []);
   useEffect(() => { if (view && view.id && typeof msxSeenMark === 'function') msxSeenMark(view.id); }, [view && view.id]);
   msxUseScene('playXmas', { season: 'winter' });
   const L = size ? msxXmLayout(size.W, size.H) : null;
@@ -196,14 +198,14 @@ function MsxXmasShow({ run, setRun, view, ctx, bondLv, playPre, onDone }) {
       {L ? <>
         <div className="xm-cam">
           <img className="xm-bg" src="images/success/scenes-3d/home-winter-night.webp" alt="" draggable={false}/>
-          <div className="xm-tree" style={{ left: px(L.tree.x), top: px(L.tree.y - L.tree.h), height: px(L.tree.h), width: px(L.tree.h * 0.692) }}><img src={msxXmSrc('tree')} alt="" draggable={false}/>
+          <div className="xm-tree" style={{ left: px(L.tree.x), top: px(L.tree.y - L.tree.h), height: px(L.tree.h), width: px(L.tree.h * 0.692) }}><img src={msxXmSrc('tree')} alt="" draggable={false}/>{phase === 'in' ? <img className="dk" src={msxXmSrc('tree')} alt="" draggable={false}/> : null}
             {MSX_XM_LIGHTS.map(([x, y], i) => <i key={i} className={i === MSX_XM_LIGHTS.length - 1 ? 'st' : `l${i % 3}`} style={{ left: `${x * 100}%`, top: `${y * 100}%`, animationDelay: `${Math.round(500 + (0.78 - y) * 1700)}ms,${1500 + (i * 137) % 900}ms` }}/>)}</div>
           <div className="xm-floor"/>
           <div className="xm-who xm-aid" style={{ left: px(L.aid.x), top: px(L.aid.y - L.aid.h), height: px(L.aid.h) }}><i className="sd"/><img key={face} src={msxXmBody(s.aid, face)} alt="" draggable={false} data-msx-ev-wear={typeof msxWearFor === 'function' ? msxWearFor(s.aid) || 'normal' : 'normal'}/></div>
           <div className="xm-who xm-mon" style={{ left: px(L.mon.x), top: px(L.mon.y - L.mon.h), height: px(L.mon.h), width: px(L.mon.h) }}><i className="sd"/><div className="mv"><MsxMonArt run={run} live noPeak style={{ width: '100%', height: '100%', display: 'block', position: 'relative' }}/></div></div>
         </div>
         <div className="xm-dim"/>
-        {opened ? <div className={`xm-ray${big ? ' g' : ''}`} style={{ left: px(L.big.x), top: px(L.big.y - L.big.s * 0.6) }}/> : null}
+        {opened ? <img className="xm-ray" src={msxXmSrc(big ? 'ray-gold' : 'ray-white')} alt="" draggable={false} style={{ left: px(L.big.x), top: px(L.big.y - L.big.s * 0.6) }}/> : null}
         {/* 灯りの列 */}
         {playing ? <div className="xm-arc"><svg width={L.W} height={L.H} aria-hidden="true"><path d={Array.from({ length: 41 }, (_, i) => { const a = msxXmArc(L, i / 4); return `${i ? 'L' : 'M'}${a.x.toFixed(1)} ${a.y.toFixed(1)}`; }).join('')}/></svg>
           {Array.from({ length: MSX_XM_PLAY.n }, (_, i) => { const a = msxXmArc(L, i); const gl = i === MSX_XM_PLAY.goal; const col = ['red', 'gold', 'blue', 'green'][i % 4]; const w = gl ? L.bulb * 2.1 : L.bulb; return <span key={i} className={`bl${gl ? ' gl' : ''}`} style={{ left: px(a.x), top: px(a.y), width: px(w), height: px(w), transform: `translate(-50%,-50%) rotate(${gl ? 0 : a.r.toFixed(1)}deg)` }}><img src={msxXmSrc(gl ? 'goal-off' : `bulb-${col}-off`)} alt="" draggable={false}/><img ref={(el) => { lamps.current[i] = el; }} className="on" src={msxXmSrc(gl ? 'goal-on' : `bulb-${col}-on`)} alt="" draggable={false}/></span>; })}
@@ -257,24 +259,25 @@ const MSX_XM_CSS = `
 @keyframes xmCam{0%{transform:scale(1.75) translateY(16%)}45%{transform:scale(1.5) translateY(8%)}100%{transform:none}}
 .msx-xm .xm-bg{position:absolute;left:0;top:0;width:100%;height:112%;object-fit:cover;object-position:8% 50%}.msx-xm.land .xm-bg{height:100%;object-position:50% 78%}
 .msx-xm .xm-floor{position:absolute;left:0;right:0;bottom:-12%;height:52%;background:linear-gradient(#0000,#0a1644a6 78%)}
-.msx-xm .xm-tree{position:absolute;transform:translateX(-50%)}.msx-xm .xm-tree img{width:100%;height:100%;object-fit:contain;animation:xmTree 1.7s .5s ease-out both}
-@keyframes xmTree{from{filter:brightness(.34) saturate(.8)}to{filter:brightness(1)}}
-.msx-xm .xm-tree i{position:absolute;width:15%;height:10.4%;margin:-5.2% 0 0 -7.5%;transform:translate(0,-25%);border-radius:50%;opacity:0;background:radial-gradient(circle,#fff 0 8%,var(--l,#ffd98a) 18%,#ffd98a00 68%);mix-blend-mode:screen;animation:xmOn .5s ease-out both,xmTw 2.2s ease-in-out infinite}
+.msx-xm .xm-tree{position:absolute;transform:translateX(-50%)}.msx-xm .xm-tree img{width:100%;height:100%;object-fit:contain}.msx-xm .xm-tree .dk{position:absolute;inset:0;filter:brightness(.34) saturate(.8);animation:xmTree 1.7s .5s ease-out both}
+@keyframes xmTree{to{opacity:0}}
+.msx-xm .xm-tree i{position:absolute;width:15%;height:10.4%;margin:-5.2% 0 0 -7.5%;transform:translate(0,-25%);border-radius:50%;opacity:0;background:radial-gradient(circle,#fff 0 8%,var(--l,#ffd98a) 18%,#ffd98a00 68%);animation:xmOn .5s ease-out both,xmTw 2.2s ease-in-out infinite}
 .msx-xm .xm-tree .l1{--l:#ffb3a6}.msx-xm .xm-tree .l2{--l:#a8dcff}.msx-xm .xm-tree i.st{width:78%;height:54%;margin:-27% 0 0 -39%;background:radial-gradient(circle,#fff8d0cc 0 4%,#ffd24a88 16%,#ffb02a2e 40%,#ffb02a00 68%)}
 @keyframes xmOn{from{opacity:0;transform:translate(0,-25%) scale(.2)}to{opacity:.95;transform:translate(0,-25%) scale(1)}}@keyframes xmTw{0%,100%{opacity:.95}50%{opacity:.4}}
 .msx-xm .xm-who{position:absolute;transform:translateX(-50%)}.msx-xm .sd{position:absolute;left:8%;right:8%;bottom:-3%;height:9%;border-radius:50%;background:radial-gradient(#0a174fb8,#0a174f00 70%)}
-.msx-xm .xm-aid{aspect-ratio:.52}.msx-xm .xm-aid img{position:absolute;left:50%;bottom:0;height:100%;width:auto;max-width:none;transform:translateX(-50%);animation:xmFace .28s ease-out;filter:drop-shadow(0 0 1px #0a174f)}
+.msx-xm .xm-aid{aspect-ratio:.52}.msx-xm .xm-aid img{position:absolute;left:50%;bottom:0;height:100%;width:auto;max-width:none;transform:translateX(-50%);animation:xmFace .28s ease-out}
 @keyframes xmFace{0%{transform:translateX(-50%) translateY(0) scale(1.015,.985)}45%{transform:translateX(-50%) translateY(-2.4%) scale(.992,1.012)}100%{transform:translateX(-50%)}}
 .msx-xm .xm-mon .mv{position:absolute;inset:0;transform-origin:50% 100%;animation:xmHop 2.6s ease-in-out infinite}
 @keyframes xmHop{0%,70%,100%{transform:none}76%{transform:scale(1.05,.94)}84%{transform:translateY(-6%) scale(.97,1.04)}92%{transform:scale(1.04,.96)}}
 .msx-xm.h2 .xm-mon .mv,.msx-xm.p-open .xm-mon .mv,.msx-xm.p-grow .xm-mon .mv{animation:xmJump .62s cubic-bezier(.3,.7,.4,1) 3}
 .msx-xm.big.p-open .xm-mon .mv,.msx-xm.big.p-grow .xm-mon .mv{animation-iteration-count:infinite}
 @keyframes xmJump{0%,100%{transform:scale(1.08,.9)}45%{transform:translateY(-24%) scale(.95,1.07) rotate(-4deg)}85%{transform:scale(1.02,.97)}}
+/* 見せ場のあいだは、ふだんのしぐさ(横を向く・ひとこと)を止めて、跳ねるだけにする */.msx-xm:is(.p-play,.p-shake,.p-open) .xm-mon :is(.msxfx-act,.msxfx-hop){animation:none!important}.msx-xm:is(.p-play,.p-shake,.p-open) .xm-mon .msxfx-bub{display:none}
 .msx-xm.h0 .xm-mon .mv{animation:xmNo .5s ease-out}@keyframes xmNo{20%,60%{transform:rotate(-4deg)}40%,80%{transform:rotate(4deg)}}
 .msx-xm .xm-dim{opacity:0;transition:opacity .5s;background:radial-gradient(130% 62% at 50% 82%,#050b2ed9,#050b2e99 55%,#050b2e22 100%)}
 .msx-xm.land .xm-dim{background:radial-gradient(60% 110% at 72% 60%,#050b2ed9,#050b2e88 60%,#050b2e00 100%)}
 .msx-xm.p-zoom .xm-dim,.msx-xm.p-play .xm-dim{opacity:.72}.msx-xm.p-shake .xm-dim{opacity:1}.msx-xm.p-open .xm-dim{opacity:.18}
-.msx-xm .xm-title{position:absolute;pointer-events:none;transform:translate(-50%,-50%)}.msx-xm .xm-title img{display:block;width:100%;animation:xmTi 2.9s .45s cubic-bezier(.2,1.3,.35,1) both;filter:drop-shadow(0 8px 14px #0008)}
+.msx-xm .xm-title{position:absolute;pointer-events:none;transform:translate(-50%,-50%)}.msx-xm .xm-title img{display:block;width:100%;animation:xmTi 2.9s .45s cubic-bezier(.2,1.3,.35,1) both}
 @keyframes xmTi{0%{transform:translateY(-190%) rotate(-9deg);opacity:0}14%{transform:none;opacity:1}18%{transform:scale(1.05,.93)}24%{transform:none}86%{transform:none;opacity:1}100%{transform:translateY(-60%) scale(.9);opacity:0}}
 .msx-xm .xm-box{position:absolute;left:0;top:0;transform-origin:50% 100%;transition:transform .58s cubic-bezier(.3,1.25,.4,1),opacity .3s;pointer-events:none}
 .msx-xm .xm-box .hit{position:absolute;inset:-6% -4% -34%;z-index:4;background:none;border:0;pointer-events:auto;cursor:pointer;padding:0;box-shadow:none;min-height:0}
@@ -300,18 +303,18 @@ const MSX_XM_CSS = `
 @keyframes xmTag{from{opacity:0;scale:.4;translate:0 -14px}}
 .msx-xm .xm-arc{animation:xmFade .4s ease-out}.msx-xm.p-shake .xm-arc{opacity:0;transition:opacity .3s}@keyframes xmFade{from{opacity:0}}
 .msx-xm .xm-arc svg{position:absolute;left:0;top:0;overflow:visible}.msx-xm .xm-arc path{fill:none;stroke:#1d5a3c;stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 2px 1px #0007)}
-.msx-xm .bl{position:absolute}.msx-xm .bl img{position:absolute;inset:0;width:100%;height:100%}.msx-xm .bl .on{opacity:0}.msx-xm .bl.gl{z-index:2;filter:drop-shadow(0 3px 3px #0009)}.msx-xm .bl.gl::before{content:'';position:absolute;inset:-26%;border-radius:50%;border:2px solid #ffe07a;opacity:.8;animation:xmGoal 1.1s ease-out infinite}@keyframes xmGoal{from{transform:scale(.62);opacity:.9}to{transform:scale(1.15);opacity:0}}
+.msx-xm .bl{position:absolute}.msx-xm .bl img{position:absolute;inset:0;width:100%;height:100%}.msx-xm .bl .on{opacity:0}.msx-xm .bl.gl{z-index:2}.msx-xm .bl.gl::before{content:'';position:absolute;inset:-26%;border-radius:50%;border:2px solid #ffe07a;opacity:.8;animation:xmGoal 1.1s ease-out infinite}@keyframes xmGoal{from{transform:scale(.62);opacity:.9}to{transform:scale(1.15);opacity:0}}
 .msx-xm.h2 .bl .on{opacity:1!important}.msx-xm.h2 .bl.gl{animation:xmStarPop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes xmStarPop{40%{scale:1.5}}
-.msx-xm .xm-glow{position:absolute;left:0;top:0;width:0;height:0;z-index:3;will-change:transform}.msx-xm .xm-glow::after{content:'';position:absolute;left:-46px;top:-46px;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle,#fff 0 9%,#fff2b4e6 17%,#ffd24a88 34%,#ffb02a00 68%);mix-blend-mode:screen}
-.msx-xm .xm-word,.msx-xm .xm-stamp{position:absolute;width:auto;max-width:none;pointer-events:none;transform:translate(-50%,-50%);filter:drop-shadow(0 5px 8px #0008)}
+.msx-xm .xm-glow{position:absolute;left:0;top:0;width:0;height:0;z-index:3;will-change:transform}.msx-xm .xm-glow::after{content:'';position:absolute;left:-46px;top:-46px;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle,#fff 0 9%,#fff2b4e6 17%,#ffd24a88 34%,#ffb02a00 68%)}
+.msx-xm .xm-word,.msx-xm .xm-stamp{position:absolute;width:auto;max-width:none;pointer-events:none;transform:translate(-50%,-50%)}
 .msx-xm .xm-word{animation:xmWord .72s cubic-bezier(.2,1.5,.4,1) both}@keyframes xmWord{0%{transform:translate(-50%,-50%) scale(.2) rotate(-14deg);opacity:0}30%{transform:translate(-50%,-50%) scale(1.14) rotate(-3deg);opacity:1}45%,82%{transform:translate(-50%,-50%) scale(1) rotate(-3deg);opacity:1}100%{transform:translate(-50%,-85%) scale(.96) rotate(-3deg);opacity:0}}
 .msx-xm .xm-stamp{animation:xmStamp .6s .28s cubic-bezier(.2,1.4,.4,1) both}@keyframes xmStamp{0%{transform:translate(-50%,-50%) scale(2.7) rotate(7deg);opacity:0}55%{transform:translate(-50%,-50%) scale(.93) rotate(-4deg);opacity:1}100%{transform:translate(-50%,-50%) rotate(-3deg);opacity:1}}
 .msx-xm.big .xm-stamp{animation:xmStamp .6s .28s cubic-bezier(.2,1.4,.4,1) both,xmBeat .7s .95s ease-in-out infinite alternate}@keyframes xmBeat{to{scale:1.06}}
 .msx-xm .xm-flash{background:radial-gradient(circle at 50% 72%,#fff,#fff3b8 40%,#ffe07a00 100%);animation:xmFlash .6s ease-out both}@keyframes xmFlash{from{opacity:1}to{opacity:0}}
-.msx-xm .xm-ray{position:absolute;width:1300px;height:1300px;margin:-650px 0 0 -650px;pointer-events:none;opacity:.5;background:repeating-conic-gradient(#ffffff40 0 7deg,#ffffff00 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 6%,#0000 58%);mask:radial-gradient(circle,#000 6%,#0000 58%);animation:xmSpin 26s linear infinite}.msx-xm .xm-ray.g{opacity:.6;background:repeating-conic-gradient(#ffe48a66 0 8deg,#ffe48a00 8deg 20deg)}@keyframes xmSpin{to{transform:rotate(360deg)}}
-.msx-xm.p-grow .xm-ray,.msx-xm.p-keep .xm-ray{opacity:.22;transition:opacity .5s}
+.msx-xm .xm-ray{position:absolute;width:640px;height:640px;margin:-320px 0 0 -320px;max-width:none;pointer-events:none;animation:xmSpin 26s linear infinite}@keyframes xmSpin{from{transform:scale(2)}to{transform:scale(2) rotate(360deg)}}
+.msx-xm.p-grow .xm-ray,.msx-xm.p-keep .xm-ray{opacity:.35;animation-play-state:paused;transition:opacity .5s}
 .msx-xm .xm-toy{position:absolute;pointer-events:none;translate:-50% -50%;animation:xmToy .95s cubic-bezier(.2,.9,.3,1) both}.msx-xm .xm-toy.t1{animation-delay:.13s}
-.msx-xm .xm-toy i{position:absolute;inset:-40%;border-radius:50%;background:radial-gradient(circle,#fff8d2 0,#ffe07a99 28%,#ffd84a00 66%)}.msx-xm .xm-toy img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:xmFloat 1.5s ease-in-out infinite alternate;filter:drop-shadow(0 6px 6px #0006)}
+.msx-xm .xm-toy i{position:absolute;inset:-40%;border-radius:50%;background:radial-gradient(circle,#fff8d2 0,#ffe07a99 28%,#ffd84a00 66%)}.msx-xm .xm-toy img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:xmFloat 1.5s ease-in-out infinite alternate}
 @keyframes xmToy{0%{transform:translate(var(--fx),var(--fy)) scale(.15) rotate(-120deg)}62%{transform:translate(0,-26%) scale(1.14) rotate(10deg)}100%{transform:none}}@keyframes xmFloat{from{transform:translateY(-4%) rotate(-5deg)}to{transform:translateY(5%) rotate(5deg)}}
 .msx .msx-xm .xm-talk{bottom:auto;text-wrap:balance;z-index:6;font-size:13px;pointer-events:none;animation:xmTalk .3s cubic-bezier(.2,1.4,.4,1)}@keyframes xmTalk{from{opacity:0;transform:scale(.9)}}
 .msx-xm .xm-cnt{position:absolute;z-index:6;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}.msx-xm .xm-cnt span{font-size:16px;font-weight:900;text-shadow:0 1px 2px #06103c,0 0 8px #06103c,0 0 14px #06103c}
@@ -330,7 +333,7 @@ const MSX_XM_CSS = `
 .msx-xm .xm-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s}.msx-xm .xm-chips.on{opacity:1;transform:none}
 .msx-xm .xm-chips>span{display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 8px;border-radius:8px;background:#0a1644cc;font-size:11px;font-weight:800;white-space:nowrap}.msx-xm .xm-chips b{font-size:13px;color:#ffe04a}.msx-xm .xm-chips b.d{color:#ff9a9a}.msx-xm .xm-chips .e{display:inline-flex;width:15px;height:15px;align-items:center;justify-content:center}
 .msx-xm .xm-mem{display:flex;align-items:center;gap:10px;height:76px;padding:0 12px 0 6px;border-radius:14px;border:2px solid #ffd84a;background:#7a1524f2;box-shadow:0 3px 0 #3c0810;visibility:hidden}.msx-xm .xm-mem.on{visibility:visible;animation:xmMem .5s cubic-bezier(.2,1.4,.4,1)}@keyframes xmMem{from{transform:translateY(-30px) scale(.8);opacity:0}}
-.msx-xm .xm-mem img{height:88px;width:70px;object-fit:contain;margin:-14px 0 -4px;transform-origin:50% 0;animation:xmSwing 1.9s ease-in-out infinite alternate;filter:drop-shadow(0 4px 4px #0007)}@keyframes xmSwing{from{rotate:-7deg}to{rotate:7deg}}
+.msx-xm .xm-mem img{height:88px;width:70px;object-fit:contain;margin:-14px 0 -4px;transform-origin:50% 0;animation:xmSwing 1.9s ease-in-out infinite alternate}@keyframes xmSwing{from{rotate:-7deg}to{rotate:7deg}}
 .msx-xm .xm-mem span{display:flex;flex-direction:column;min-width:0}.msx-xm .xm-mem small{font-size:11px;color:#ffd9a0}.msx-xm .xm-mem b{font-size:16px;font-weight:900}.msx-xm .xm-mem u{text-decoration:none;font-size:11px;font-weight:700}
 .msx .msx-xm .xm-panel .v-ft{position:static!important;margin:2px 0 0;padding:0;background:none!important;border:0!important;box-shadow:none!important}
 .msx-xm.low .xm-row{height:48px;grid-template-columns:44px 1fr auto 60px}.msx-xm.low .xm-row>img{width:44px;height:44px}.msx-xm.low .xm-row .tr{left:56px;bottom:4px;height:5px}.msx-xm.low .xm-row .nv,.msx-xm.low .xm-row em{font-size:20px}.msx-xm.low .xm-panel{gap:4px}.msx-xm.low .xm-mem{height:60px;line-height:1.3}.msx-xm.land .xm-mem{line-height:1.3}.msx-xm.low .xm-mem img{height:66px;width:52px;margin:-8px 0 0}
