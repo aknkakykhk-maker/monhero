@@ -444,6 +444,19 @@ const CHANGELOG = [
     ],
   },
   {
+    // お正月の新曲(台帳 r1226-625・626)。曲が並ぶ 1/1 0:00(RHYTHM_SONG_RELEASE_AT)から出す(date・visibleFrom・notifyFrom をそろえる)
+    date: "2027-01-01 00:00", type:'content', group:'rhythm', status:'new', visibleFrom:'2027-01-01T00:00:00+09:00',
+    title: 'モンヒロビートに新曲「YOU SHALL RISE」を追加しました',
+    image: 'images/song-art/you-shall-rise.jpg?v=efea223fda0a',
+    items: [
+      'お正月の新曲「YOU SHALL RISE」（2分28秒）が登場。新しい年に勢いをつける、力強いラップの曲です。ビートP500で買えます。',
+      '曲選びでジャケットを押すと、「歌詞カード」も開けます。',
+      'レベルは EASY Lv.7 ／ NORMAL Lv.10 ／ HARD Lv.14 ／ EXPERT Lv.23 ／ MASTER Lv.32 ／ HELL Lv.51 ／ SINGULARITY Lv.61 です。',
+      'ノーツ数は 213 ／ 276 ／ 362 ／ 475 ／ 522 ／ 559 ／ 559 です。',
+    ],
+    assistantNotice: { id:'update_notice_you_shall_rise_v1', type:'content', notifyFrom:'2027-01-01T00:00:00+09:00' },
+  },
+  {
     // お正月イベント(2026-12-28)。始まる 1/1 0:00 から出す(date・visibleFrom をそろえる)。お話が HOME で自動で流れるので、助手の告知は重ねない
     date: "2027-01-01 00:00", type:'event', group:'other', title:'【開催中】お正月イベント『みんなの初詣』', listTitle:'お正月イベント『みんなの初詣』', status:'new', helpId:'newyear-event', image:'images/story-bg/newyear_approach.webp?v=cbabed50d662',
     visibleFrom:'2027-01-01T00:00:00+09:00', pinUntil:'2027-01-08T04:00:00+09:00', eventEndAt:'2027-01-08T04:00:00+09:00', pinEmoji:'🎍',

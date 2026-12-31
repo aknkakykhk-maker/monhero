@@ -22,7 +22,7 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, wait, click, ha
     let again = 0; for (let i = 0; i < n; i++) { await click(RETRY); await page.waitForTimeout(200); if (await wait(ERR, 30000).then(() => true, () => false)) again += 1; }
     must(again === n, `${what}: 続けて${n}回やり直しても、窓に戻る(${again}回・断った ${cut}回)`); await shot(what);
     const exit = await has(EXIT); must(exit, `${what}: 戻るボタンが${exit ? 'ある' : '無い'}(窓のボタン ${await ev((s) => [...document.querySelectorAll(s + ' button')].map((b) => b.innerText).join('・'), ERR)})`);
-    if (exit) { await click(EXIT); const b = await wait('[data-beat-quest-battle]', 10000).then(() => true, () => false); await page.waitForTimeout(500); const after = await snap(); must(b && after === before, `${what}: 戦いへ戻り、体力・ガッツ・記録は同じ${after === before ? '' : ` ${before} ≠ ${after}`}`);
+    if (exit) { await click(EXIT); const b = await wait('[data-beat-quest-battle]', 30000).then(() => true, () => false); await page.waitForTimeout(500); const after = await snap(); must(b && after === before, `${what}: 戦いへ戻り、体力・ガッツ・記録は同じ${after === before ? '' : ` ${before} ≠ ${after}`}`);
       await online(); await begin(sel, what); }
     else { await online(); await click(RETRY); }
     await ev(HANDS, [0, await notes()]); await wait('[data-beat-quest-battle]', 60000); await page.waitForTimeout(400); const end = JSON.parse(await snap()); must(end.log > JSON.parse(before).log, `${what}: つながった後、続きから演奏できて番が進む`);

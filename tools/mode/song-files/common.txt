@@ -13162,6 +13162,8 @@ const RHYTHM_SONG_RELEASE_AT=Object.freeze({
   dear_santa_short:'2026-11-28T10:00:00+09:00',
   winter_fall:'2026-11-28T10:00:00+09:00',
   winter_fall_short:'2026-11-28T10:00:00+09:00',
+  // お正月の新曲(台帳 r1226-625・626)。お正月イベント(NEWYEAR_2027.startAt)と同じ 1/1 0:00 から
+  you_shall_rise:'2027-01-01T00:00:00+09:00',
 });
 const rhythmSongReleased=(songId,nowMs=Date.now())=>{
   // イベントで日ごとに開く曲(data/rhythm-event.js の FLOWER3_SONG_SLOTS・2026-11-23)。あとから読み込まれるので呼ばれた時に引く

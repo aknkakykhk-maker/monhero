@@ -2430,6 +2430,41 @@
    "notes": "3a0f743d4b46d69d",
    "mirror": "8a9269e9089531d7",
    "assist": "c8e4d1e795d55d05"
+  },
+  "you_shall_rise/easy": {
+   "notes": "4fa4a0bdddbd4e83",
+   "mirror": "513cd8fe9e4dcd3f",
+   "assist": "4fa4a0bdddbd4e83"
+  },
+  "you_shall_rise/normal": {
+   "notes": "20228a2edb23848c",
+   "mirror": "45d30f49f331048c",
+   "assist": "55163650b19f8afd"
+  },
+  "you_shall_rise/hard": {
+   "notes": "b39ad7ee5a039931",
+   "mirror": "1b0b79d59ee1e10d",
+   "assist": "9b6792290b31ed3b"
+  },
+  "you_shall_rise/expert": {
+   "notes": "0a4a31d45dd70f15",
+   "mirror": "cf70a211790d120f",
+   "assist": "930d967acce605e6"
+  },
+  "you_shall_rise/master": {
+   "notes": "aeef4778341f1893",
+   "mirror": "f6eca1e6f4f87047",
+   "assist": "0c2d4fc1e52f6864"
+  },
+  "you_shall_rise/hell": {
+   "notes": "c6495ae6bd07756e",
+   "mirror": "d5d978ef8c51b8cd",
+   "assist": "498cb5bdb15ffeaf"
+  },
+  "you_shall_rise/singularity": {
+   "notes": "c6495ae6bd07756e",
+   "mirror": "d5d978ef8c51b8cd",
+   "assist": "498cb5bdb15ffeaf"
   }
  },
  "history": [
@@ -2512,6 +2547,11 @@
    "at": "2026-12-27 17:32",
    "reason": "3〜5回目の12曲の、音とのずれの直し。社長の OK 台帳「r1226-166 ビート部(曲のずれ直し3〜5回目の公開・社長 12/27 の選択): 12曲を公開する」",
    "changedCount": 60
+  },
+  {
+   "at": "2026-12-31 13:12",
+   "reason": "新曲 YOU SHALL RISE を公開(新曲の行だけ足した・台帳 r1226-625・626)",
+   "changedCount": 7
   }
  ]
 }
