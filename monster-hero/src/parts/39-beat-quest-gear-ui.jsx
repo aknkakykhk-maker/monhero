@@ -1759,7 +1759,7 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null, trim 
     const fields = [...BQG_NUM_FX, ['tapUp', 'タップ'], ['hateBias', 'ヘイト']];
     const pct = fields.filter(([code]) => effects[code]).map(([code, title]) => bqgFxText(code, effects[code], title));
     const special = beatGearPassiveOf(it);
-    const text = effects.healUp ? [`鈴と笛の回復 +${bqgPct(effects.healUp)}%`] : special ? bqgStatCaption(special.text).replace(/[-－](?=\d)/g, '−').split('・').filter((line) => {
+    const text = effects.healer && beatQuestGcOn() ? [beatQuestGcHealSay()] : special ? bqgStatCaption(special.text).replace(/[-－](?=\d)/g, '−').split('・').filter((line) => {
       // 例: 重盾の「防御 +8%」「攻撃 −4%」は上で現在値を表示済み。
       const stat = /^(.+?)\s*[+−]\s*\d+(?:\.\d+)?%$/.exec(line);
       return !stat || !fields.some(([code, title]) => effects[code] != null && stat[1].trim() === title);
@@ -1828,7 +1828,7 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null, trim 
     </section>
   ) : null;
   // 新しい武器を持っている時は、装備の画面の案B(39-beat-quest-gear-board.jsx・社長 r1226-292)
-  if (armsOn) return <BeatQuestGearBoard st={st} m={m} story={story} stats={stats} mine={mine} gc={gc} gcByUid={gcByUid} storyLayout={storyLayout} baseGear={baseGear} party={party} who={who} pick={pick} setPick={(id) => { clearPick(); setPick(id); }}
+  if (armsOn) return <BeatQuestGearBoard st={st} m={m} story={story} stats={stats} mine={mine} gc={gc} gcByUid={gcByUid} storyLayout={storyLayout} baseGear={baseGear} party={party} who={who} pick={pick} want={candidate} setPick={(id) => { clearPick(); setPick(id); }}
     onBack={onBack}
     onBag={() => { clearPick(); setView('inv'); }} bagN={st.gear.items.length + st.arms.items.length + ((st.weapons && st.weapons.items) || []).length}
     onView={(v, uid) => { setDiff(null); if (v === 'grow') { setGrowArm(uid || ''); setGrowTab('plus'); setGrowKind('weapon'); setGrowBack('loadout'); setView('arms'); } else setView(v); }} weekly={() => { clearPick(); setEquipMode('weekly'); }} />;

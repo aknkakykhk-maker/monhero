@@ -289,6 +289,9 @@ const beatQuestSlotResetScene = () => {
   BEAT_QUEST_EX_SEEN.clear(); BEAT_QUEST_BRACE_SE.key=''; BEAT_QUEST_FOE_MET.clear();
   BEAT_QUEST_FORCE_SHOW.key=''; BEAT_QUEST_FORCE_SHOW.hush=0; BEAT_QUEST_LOOT_DONE.key='';
   BEAT_QUEST_LVUP_SEEN.id=''; beatQuestFoeHitView=null;
+  // 無限回廊・ビートアタック(記録はデータごと)。開いている印・前の1回の結果・順位の控えを、次のデータへ持ち越さない
+  BEAT_QUEST_MUGEN_AT.v=false; Object.assign(BEAT_QUEST_MUGEN_DOWN,{key:'',guard:''}); Object.assign(BEAT_QUEST_MUGEN_RANK,{week:'',at:0,place:0,busy:false});
+  BEAT_QUEST_ATTACK_AT.v=false; BEAT_QUEST_ATTACK_LAST.v=null; BEAT_QUEST_ATTACK_DIFF.v=''; Object.assign(BEAT_QUEST_ATTACK_RANK,{week:'',at:0,place:0,busy:false});
 
   beatQuestCarryStop(); beatQuestSongQuit(); BEAT_QUEST_DRAW.last=BEAT_QUEST_DRAW.lastAt='';
   BEAT_QUEST_SE_LINE.list=[]; BEAT_QUEST_SE_LINE.then=[]; // busy は実行中promiseで減算、ゼロにしない。

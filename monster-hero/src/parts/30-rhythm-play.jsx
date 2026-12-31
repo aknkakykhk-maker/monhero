@@ -3372,6 +3372,8 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
     if(luckOn)setView(v=>v.result?{...v,result:{...v.result,luck:{points:run.luckPoints||0,draws:run.luckDraws||0,rush:run.luckRushCount||0,bonus:run.luckBonus||0}}}:v);
     onComplete(result,merged);
   },[chart.totalNotes,chart.durationMs,difficulty.maxScore,difficulty.id,onComplete,settings.effectAmount,settings.lightweightMode,settings.fx,settings.judgmentTimingOffsetMs,stopFrame,tutorial,calibrating,debugPlay,rankTrial,song.songId,song.playDurationMs,assistOn,mirrorOn,luckOn,multi,multiRewardScale]);
+  // ビートアタックで倒れた時は、曲の途中で終える(39-beat-quest-attack-ui.jsx が呼ぶ)
+  useEffect(()=>{if(!dungeonRef.current?.quest?.rush?.attack)return undefined;BEAT_QUEST_RUSH_VIEW.end=finish;return ()=>{if(BEAT_QUEST_RUSH_VIEW.end===finish)BEAT_QUEST_RUSH_VIEW.end=null;};},[finish]);
   // 結果の声(30-rhythm-result-voice.jsx)は、お祝い・結果を出たら止める(もう一度・次へ・画面を離れる)。お祝いをタップで飛ばした時も止める
   const voiceScene=view.status==='celebrate'||view.status==='result';
   useEffect(()=>voiceScene?()=>RHYTHM_RESULT_VOICE.stop():undefined,[voiceScene]);
