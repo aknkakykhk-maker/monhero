@@ -124,7 +124,7 @@ const beatQuestWearPrep = (m, arm, box, done, src) => {
   return v;
 };
 // 本体の差し込み口(39-beat-quest-wield-grip.jsx)へ入れる。印が切なら入れない
-if (BEAT_QUEST_WEAR_ON && typeof BEAT_QUEST_WEAR_IN === 'object') Object.assign(BEAT_QUEST_WEAR_IN, {
+if (BEAT_QUEST_WEAR_ON && typeof BEAT_QUEST_WEAR_IN === 'object') Object.assign(BEAT_QUEST_WEAR_IN, { area: BEAT_QUEST_WEAR_AREA, size: beatQuestWearSize,
   begin: beatQuestWearBegin, of: beatQuestWearOf, ready: beatQuestWearReady, soon: beatQuestWearSoon, look: beatQuestWearLook, body: beatQuestWearBody, prep: beatQuestWearPrep, Panel: BeatQuestWearPanel,
   still: beatQuestWearStillSafe, stage: beatQuestWearStageSafe, side: beatQuestWearSideSafe, tail: beatQuestWearTail,
 });
