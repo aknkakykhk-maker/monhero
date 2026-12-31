@@ -58,13 +58,19 @@ function MsxR3GameOver({ run, setRun, onPause }) {
     {!fxDone && typeof MsxFxMoment === 'function' ? <MsxFxMoment kind="over" title="育成は ここまで…" sub="デビュー戦に 3回 負けた" species={s.species} colors={run.colors} onDone={() => setFxDone(true)}/> : null}
     {log ? <div className="v-card">{(run.log || []).length ? run.log.slice().reverse().map((l, i) => <div key={i} className="msx-note">{l.turn}ターン目: {l.t}</div>) : <div className="msx-note">まだありません</div>}</div> : null}
   </>);
-  const foot = <>{ng ? <div className="v-card" style={{ margin: '0 10px 6px', textAlign: 'center' }} role="alert" data-msx-r3-over-ng>保存できませんでした。もう1度押してください</div> : null}<div className="v-ft"><button type="button" onClick={() => setLog(!log)}>📖 記録を見る</button><button type="button" className="go" disabled={busy} onClick={again} data-msx-r3-again>{msxKit() ? '' : '育成を終えて '}モンサクルームへ ▶</button></div></>;
+  const foot = <>{ng ? <div className="v-card" style={{ margin: '0 10px 6px', textAlign: 'center' }} role="alert" data-msx-r3-over-ng>保存できませんでした。もう1度押してください</div> : null}<div className="v-ft"><button type="button" onClick={() => setLog(!log)}>📖 記録を見る</button><button type="button" className="go" disabled={busy} onClick={again} data-msx-r3-again>{msxKit() ? '' : '育成を終えて '}最初の画面へ ▶</button></div></>;
   // 終わりの画面のボタンは行き先が分かる言葉にする(2026-11-19 r1119-025・U-22。前は「← 閉じる」で、どこへ行くか分からなかった)
-  // 上は「中断」(この画面のまま閉じる)・下は「育成を終えて モンサクルームへ」(終わらせる)で、行き先の違いを言葉で分ける(育-133・呼び名は r1119-049)
+  // 上は「中断」(この画面のまま閉じる)・下は「育成を終えて 最初の画面へ」(終わらせる)で、行き先の違いを言葉で分ける(育-133・呼び名は r1119-049)
   return <MsxR3Frame run={run} back="中断" onBack={onPause} body={body} foot={foot}/>;
 }
 
 // ---- 引退 ----
+const msxR3RetireBoxText = (run, box) => {
+  if (!box) return '…';
+  const { full, count } = msxR3RetireRoom(run, box);
+  return full ? `${count} / ${box.cap}体でいっぱい。1体分の空きが必要` : `${count} / ${box.cap}体。次の育成の編成・対戦・合体に使える`;
+};
+
 function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
   const s = run.s;
   const [step, setStep] = useState(() => (run.s.pts > 0 ? 'e3' : 'e0')); // 能力ポイントが残っていれば先に使う → 最終の評価
@@ -93,7 +99,12 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
   const [showBox, setShowBox] = useState(false);
   const [, setTablesReady] = useState(0);
   useMsxR3Lines(s.aid);
-  useEffect(() => { let alive = true; msxR3ReadBox().then((b) => { if (alive) setBox(b); }); return () => { alive = false; }; }, [res]);
+  useEffect(() => {
+    if (showBox) return undefined;
+    let alive = true;
+    msxR3ReadBox().then((b) => { if (alive) setBox(b); });
+    return () => { alive = false; };
+  }, [res, showBox]);
   useEffect(() => { let alive = true; msxR3LoadTables().then(() => { if (alive) setTablesReady((n) => n + 1); }); return () => { alive = false; }; }, []);
   // 引退の結果の画面: 登録待ちが残っていたら送り直し、送れたら自分の順位を出し直す(待たない・落ちない)
   // ★フックは早期リターンより前に置く(後ろに置くと step が進んだときにフックの数が変わって画面が落ちる)
@@ -122,7 +133,7 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
   const near = RK.slice(Math.max(0, Math.min(ri - 1, RK.length - 4)), Math.max(0, Math.min(ri - 1, RK.length - 4)) + 4); // 1つ下・いま・上2つの4枚
   const nextR = RK[ri + 1] || null;
 
-  if (showBox) return <MsxR3Box onClose={() => { setShowBox(false); setRes(null); }}/>;
+  if (showBox) return <MsxR3Box onClose={() => { setShowBox(false); if (res && res.full) setRes(null); }}/>;
 
   // ---- E0 最終の評価(育成グレード) ----
   // 参考 v4 180〜186秒の形: モンスターを場面いっぱいに → 大きなグレードの印 → 総合力を真ん中に・次のグレードまでの棒(docs/spec/MONSUC_UI.md)
@@ -150,7 +161,7 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
       <MsxStRow who={ws} stats={ws.stats}/>
       <MsxSay aid={s.aid} ex="excited" text={`「${grade.label} だよ! ${run.nick || 'このモンスター'}、よくがんばったね!」`}/>
     </>);
-    return <MsxR3Frame run={run} back={s.pts > 0 ? '戻る' : 'モンサクルームへ'} onBack={s.pts > 0 ? () => setStep('e3') : onPause} right={right} body={body} foot={<div className="v-ft"><button type="button" className="go" onClick={() => setStep('e1')} data-msx-r3-e0>次へ ▶</button></div>}/>;
+    return <MsxR3Frame run={run} back={s.pts > 0 ? '戻る' : '最初の画面へ'} onBack={s.pts > 0 ? () => setStep('e3') : onPause} right={right} body={body} foot={<div className="v-ft"><button type="button" className="go" onClick={() => setStep('e1')} data-msx-r3-e0>次へ ▶</button></div>}/>;
   }
 
   // ---- E3 能力ポイントをまとめて使う ----
@@ -216,7 +227,7 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
       <MsxSay aid={s.aid} ex="excited" text={ws.pts > 0 ? '「能力ポイントが残ってるよ! 使い切ってから、最後の評価を見よう!」' : '「使い切ったね! それじゃあ、最後の評価を見よう!」'}/>
     </>);
     const foot = <div className="v-ft"><button type="button" onClick={() => setPtListNow([])}>振り直す</button><button type="button" className="go" onClick={() => { setRun({ ...run, s: ws }); setPtListNow([]); setStep('e0'); }} data-msx-r3-e3>決定 ▶</button></div>;
-    return <MsxR3Frame run={run} back="モンサクルームへ" onBack={onPause} right={right} body={body} foot={foot}/>;
+    return <MsxR3Frame run={run} back="最初の画面へ" onBack={onPause} right={right} body={body} foot={foot}/>;
   }
 
   // ---- E1 振り返り ----
@@ -241,7 +252,7 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
       <div className="v-card"><div className="sub" style={{ color: '#f9a8d4', fontWeight: 900 }} data-ki={msxKiOf('🏅')}>{msxKiSplit('🏅 この育成で手に入れたもの').t}</div>
         <div className="v-kv"><b>賞金</b><span>合計 {msxFmt(ws.fameTotal || 0)}G</span></div>
         <div className="v-kv"><b>称号</b><span>{(ws.titles || []).length ? ws.titles.slice(0, 6).map((t) => `「${msxR3TitleName(t)}」`).join('') : 'なし'}</span></div>
-        <div className="v-kv"><b style={{ width: 'auto', whiteSpace: 'nowrap' }}>マスモンボックス</b><span>{box ? `${box.mons.length + 1} / ${box.cap}体 に入る。次の育成の編成・対戦・合体に使える` : '…'}</span></div></div>
+        <div className="v-kv"><b style={{ width: 'auto', whiteSpace: 'nowrap' }}>マスモンボックス</b><span>{msxR3RetireBoxText(run, box)}</span></div></div>
     </>);
     return <MsxR3Frame run={run} back="戻る" onBack={() => setStep('e0')} right={right} body={body} foot={<div className="v-ft"><button type="button" className="go" onClick={() => setStep('e2')} data-msx-r3-e1>{msxKit() ? <>アシスト効果を取る({msxR3T().assist ? msxR3T().assist.pointsOf(ev.power) : ev.points}ポイント) ▶</> : <>✨ アシスト効果を取る({msxR3T().assist ? msxR3T().assist.pointsOf(ev.power) : ev.points}ポイント) ▶</>}</button></div>}/>;
   }
@@ -333,7 +344,7 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
       </div>
       <MsxSay aid={ws.aid} ex="happy" text="「おつかれさま! 次の育成で、編成に入れてあげてね」"/>
     </>);
-    return <MsxR3Frame run={run} back="" onBack={() => { setRun(null); onPause(); }} right={right} body={body} foot={<div className="v-ft r3-done-ft"><button type="button" onClick={() => setShowBox(true)} data-msx-r3-done-box>マスモンボックス</button><button type="button" className="go" onClick={() => { setRun(null); onPause(); }} data-msx-r3-home>モンサクルームへ ▶</button></div>}/>;
+    return <MsxR3Frame run={run} back="" onBack={() => { setRun(null); onPause(); }} right={right} body={body} foot={<div className="v-ft r3-done-ft"><button type="button" onClick={() => setShowBox(true)} data-msx-r3-done-box>マスモンボックス</button><button type="button" className="go" onClick={() => { setRun(null); onPause(); }} data-msx-r3-home>最初の画面へ ▶</button></div>}/>;
   }
   // ---- 第3版の見た目(2026-12-06 r1206-014 社長「多すぎて分かりにくい」→ 案A): 色で分けた4つのタブ + 3列の升。押した1つを上の大きな札に出し、そこで −/＋。
   //   上にポイントの帯(使った分を能力ごとの色で区切る)と取った物の枠(8種類)。取れる物・値段・上限・保存の形は今のまま(tap・auto・decide は同じ)
@@ -347,36 +358,22 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
     const gk = groups.some((g) => g.key === atab) ? atab : (groups[0] ? groups[0].key : G[0].key);
     const gIds = ids.filter((id) => gOf(A[id]).key === gk).map((id, i) => [id, i]).sort((x, y) => (scIdx(A[x[0]].scene) - scIdx(A[y[0]].scene)) || (x[1] - y[1])).map((x) => x[0]);
     const gScenes = new Set(gIds.map((id) => A[id].scene)).size;
-    const selId = asel && A[asel] ? asel : (gIds.find((id) => pick[id]) || gIds[0]);
-    const sa = selId ? A[selId] : null; const sg = sa ? gOf(sa) : G[0];
-    const sn = sa ? (pick[selId] || 0) : 0;
-    const sdim = !!sa && !sn && kinds >= maxKinds;
-    const canUp = !!sa && sn < sa.max && left >= sa.pt && !sdim;
     const picked = Object.entries(pick).filter(([id]) => A[id]);
     const gStyle = (g) => ({ '--c': g.c, '--cd': g.cd });
+    // 2026-12-31 r1226-628 社長「めちゃくちゃわかりにくかった」→ 1つ1行の一覧。行の中で −/＋。行を押すと くわしい説明と目盛りが下に開く
+    const go = (id) => { setAtab(gOf(A[id]).key); setAsel(asel === id && gOf(A[id]).key === gk ? null : id); };
+    const num = (id, n) => String(AT.valueText(id, n)).replace(/^(確率|しにくさ)/, '');
     const apBody = (<div className="ap" data-msx-r3-ap>
       <div className="ap-l">
+        <div className="ap-lead" data-msx-r3-assist-when>次の育成で <b>編成に入れると ずっと効く能力</b>を付ける</div>
         <div className="ap-pt">
-          <div className="row"><span className="lb">アシストポイント</span><b className="n">{left}<small> / {points}</small></b><span className="r">総合力 {msxFmt(ev.power)} から<br/>あまりは なくなる</span></div>
+          <div className="row"><span className="lb">残りポイント</span><b className="n">{left}<small> / {points}</small></b><span className="r">{kinds} / {maxKinds}種類</span></div>
           <div className="stack">{picked.map(([id, n]) => <i key={id} style={{ width: `${Math.min(100, (A[id].cost[n - 1] || 0) / Math.max(1, points) * 100)}%`, background: gOf(A[id]).c }}/>)}</div>
           <div className="slots" data-msx-r3-slots>{Array.from({ length: maxKinds }, (_, i) => {
             const e = picked[i]; if (!e) return <span key={i} className="slot"/>;
-            return <span key={i} className={`slot on${e[0] === selId ? ' sel' : ''}`} style={gStyle(gOf(A[e[0]]))} title={A[e[0]].name}>{cardIconNode(A[e[0]].icon, 18)}<i>{e[1]}</i></span>;
+            return <button type="button" key={i} className={`slot on${e[0] === asel ? ' sel' : ''}`} style={gStyle(gOf(A[e[0]]))} aria-label={A[e[0]].name} onClick={() => go(e[0])}><span className="ic" data-ki={msxKitAp(e[0])}>{msxKitAp(e[0]) ? null : cardIconNode(A[e[0]].icon, 18)}</span><i>{num(e[0], e[1])}</i></button>;
           })}</div>
         </div>
-        {sa ? <div className={`ap-big${sn ? ' got' : ''}${sdim ? ' dim' : ''}`} style={gStyle(sg)} data-msx-r3-big={selId}>
-          <span className="ic" data-ki={msxKitAp(selId)}>{msxKitAp(selId) ? null : cardIconNode(sa.icon, 28)}</span>
-          <div className="hd"><b className="nm">{sa.name}</b><small>{scName(sa.scene)}</small></div>
-          <div className="ex">{sa.ex[Math.max(0, (sn || 1) - 1)]}</div>
-          <div className="ctl">
-            <PlateButton thin className={msxKit() ? 'ap-pm sym' : 'ap-pm'} disabled={!sn} onClick={() => tap(selId, sn - 1)} data-msx-r3-minus={selId} aria-label="へらす">−</PlateButton>
-            <div className="now"><small>いま</small><b>{sn ? AT.valueText(selId, sn) : '—'}</b></div>
-            <div className="gauge" onClick={(ev2) => { const r = ev2.currentTarget.getBoundingClientRect(); const n = Math.max(1, Math.round((ev2.clientX - r.left) / Math.max(1, r.width) * sa.max)); tap(selId, n); }}>
-              <i style={{ width: `${sn / sa.max * 100}%` }}/>{sa.max <= 25 ? Array.from({ length: sa.max - 1 }, (_, j) => <s key={j} style={{ left: `${(j + 1) / sa.max * 100}%` }}/>) : null}</div>
-            <PlateButton tone="orange" className={msxKit() ? 'ap-pm sym plus' : 'ap-pm'} disabled={!canUp} onClick={() => tap(selId, sn + 1)} data-msx-r3-plus={selId} aria-label="ふやす">＋</PlateButton>
-          </div>
-          <div className="cost"><span>1目盛り <b>{sa.pt}pt</b>{sa.max > 1 ? `・最大 ${AT.valueText(selId, sa.max)}` : ''}</span><span>{sdim ? `${maxKinds}種類まで` : <>使った <b>{sn ? sa.cost[sn - 1] : 0}pt</b></>}</span></div>
-        </div> : null}
         {res && res.full ? <div className="v-card" style={{ borderColor: '#f87171' }}><div className="sub"><b style={{ color: '#fca5a5' }}>マスモンボックスがいっぱい</b>({res.box ? `${res.box.mons.length} / ${res.box.cap}体` : ''})。お別れで1体あけてから、もう1度「これで決める」を押してください。育成はこのまま残しておきます</div>
           <button type="button" className="msx-btn sub" onClick={() => setShowBox(true)}>マスモンボックスを見る</button></div> : null}
         {res && !res.ok && !res.full ? <div className="msx-note">保存できませんでした。もう1度押してください{res.why === 'beat' || res.why === 'clear' ? '(マスモンボックスへの保存は済んでいます。二重には入りません)' : ''}</div> : null}
@@ -388,19 +385,28 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
           const k = picked.filter(([id]) => gOf(A[id]).key === g.key).length;
           return <button type="button" key={g.key} className={`ap-tab${g.key === gk ? ' on' : ''}`} style={gStyle(g)} onClick={() => { setAtab(g.key); setAsel(null); }} data-msx-r3-scene={g.key}><b>{g.name}</b><small>{k ? `取った ${k}` : `${n}こ`}</small></button>;
         })}</div>
-        <div className="ap-tiles" style={gStyle(G.find((g) => g.key === gk) || G[0])} data-msx-r3-tiles>
+        <div className="ap-rows" key={gk} style={gStyle(G.find((g) => g.key === gk) || G[0])} data-msx-r3-tiles>
           {gIds.map((id, i) => {
-            const a = A[id]; const n = pick[id] || 0; const head = gScenes > 1 && (i === 0 || A[gIds[i - 1]].scene !== a.scene);
+            const a = A[id]; const n = pick[id] || 0; const full = !n && kinds >= maxKinds; const open = id === asel; const top = n >= a.max;
+            const up = !top && !full && left >= a.pt;
+            const head = gScenes > 1 && (i === 0 || A[gIds[i - 1]].scene !== a.scene);
             return (<React.Fragment key={id}>{head ? <div className="ap-sc">{scName(a.scene)}</div> : null}
-              <button type="button" className={`ap-tile${id === selId ? ' on' : ''}${n ? ' got' : ''}${!n && kinds >= maxKinds ? ' dim' : ''}`} onClick={() => setAsel(id)} data-msx-r3-assist={id}>
-                <span className="ic" data-ki={msxKitAp(id)}>{msxKitAp(id) ? null : cardIconNode(a.icon, 22)}</span><span className="nm">{msxR3ApName(a.name)}</span><span className="p">{n ? AT.valueText(id, n) : `${a.pt}pt`}</span>{n ? <i className="pip">{n}</i> : null}</button></React.Fragment>);
+              <div className={`ap-row${n ? ' got' : ''}${open ? ' on' : ''}${!n && !up ? ' dim' : ''}`}>
+                <button type="button" className="tx" onClick={() => setAsel(open ? null : id)} aria-expanded={open} data-msx-r3-assist={id}>
+                  <span className="ic" data-ki={msxKitAp(id)}>{msxKitAp(id) ? null : cardIconNode(a.icon, 22)}</span>
+                  <b className="nm">{msxR3ApName(a.name)}</b><small className="ds">{MSX_R3_AP_SHORT[id] || a.ex[0]}</small></button>
+                <PlateButton thin className="ap-pm" disabled={!n} onClick={() => tap(id, n - 1)} data-msx-r3-minus={id} aria-label="へらす">−</PlateButton>
+                <div className="v"><b>{n ? num(id, n) : 'なし'}</b><small>{top ? '最大' : `次 ${num(id, n + 1)}`}</small></div>
+                <PlateButton tone="orange" className="ap-buy" disabled={!up} onClick={() => tap(id, n + 1)} data-msx-r3-plus={id} aria-label={`${a.name}を ふやす ${a.pt}ポイント`}><b>＋</b><small>{a.pt}pt</small></PlateButton>
+                {open ? <div className="more" data-msx-r3-big={id}><p>{a.ex[Math.max(0, (n || 1) - 1)]}</p>
+                  {a.max > 1 ? <div className="gl"><div className="gauge" onClick={(ev2) => { const r = ev2.currentTarget.getBoundingClientRect(); const m = Math.max(1, Math.round((ev2.clientX - r.left) / Math.max(1, r.width) * a.max)); tap(id, Math.min(m, n + Math.floor(left / a.pt))); }}>
+                    <i style={{ width: `${n / a.max * 100}%` }}/>{a.max <= 25 ? Array.from({ length: a.max - 1 }, (_, j) => <s key={j} style={{ left: `${(j + 1) / a.max * 100}%` }}/>) : null}</div><span>最大 {num(id, a.max)}</span></div> : null}</div> : null}
+              </div></React.Fragment>);
           })}
-          {/* 効く長さ(育-195)。升の下の1行 */}
-          <div className="ap-when" data-msx-r3-assist-when>取ったアシストは、このモンスターを<b>編成に入れた育成のあいだずっと</b>効く</div>
         </div>
       </div>
     </div>);
-    const apFoot = <div className="v-ft ap-ft"><PlateButton thin onClick={auto} data-msx-r3-auto>おまかせ</PlateButton><PlateButton thin onClick={() => { setPick({}); setSure(false); }}>やり直す</PlateButton>
+    const apFoot = <div className="v-ft ap-ft"><PlateButton thin onClick={auto} data-msx-r3-auto>おまかせ</PlateButton><PlateButton thin disabled={!kinds} onClick={() => { setPick({}); setSure(false); }}>やり直す</PlateButton>
       <PlateButton tone="orange" disabled={busy} onClick={decide} data-msx-r3-decide>{sure ? '本当に決める ▶' : 'これで決める ▶'}</PlateButton></div>;
     return <MsxR3Frame run={run} back="戻る" onBack={() => setStep('e1')} right="" body={apBody} foot={apFoot}/>;
   }
@@ -445,17 +451,31 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
 
 // ---- 回2の MsxPlay から呼ぶ入口 ----
 // kind: 'battle'(期末・ヒーローズファイナル・月の大会の1戦。run.phase === 'battle')/'over'(引退・ゲームオーバー)/'cup'(受付)/'shugyo'(修行)
-function MsxR3({ owned, kind, run, setRun, v, ev, ctx, bondLv, debug, onBack, onPause, onActed, questReturn = null, onRaiseCondition = null }) {
+function MsxR3({ owned, onBag, kind, run, setRun, v, ev, ctx, bondLv, debug, onBack, onPause, onActed, questReturn = null, onRaiseCondition = null }) {
   if (!msxSuc || !run || !run.s) return null;
   if (kind === 'battle') return <MsxR3Battle owned={owned} run={run} setRun={setRun} v={v} ev={ev} ctx={ctx} bondLv={bondLv} onPause={onPause} debug={debug}/>;
   if (kind === 'over') return <MsxR3Over run={run} setRun={setRun} ctx={ctx} bondLv={bondLv} onPause={onPause} debug={debug}/>;
   if (kind === 'cup') return <MsxR3Cup run={run} setRun={setRun} v={v} ev={ev} onBack={onBack} onActed={onActed}/>;
-  if (kind === 'shugyo') return <MsxR3Shugyo run={run} setRun={setRun} v={v} ev={ev} onBack={onBack} onPause={onPause} questReturn={questReturn} onRaiseCondition={onRaiseCondition}/>;
+  if (kind === 'shugyo') return <MsxR3Shugyo onBag={onBag} run={run} setRun={setRun} v={v} ev={ev} onBack={onBack} onPause={onPause} questReturn={questReturn} onRaiseCondition={onRaiseCondition}/>;
   return null;
 }
 
 // ---- アシスト能力を取る画面の色の組と、升の名前の折れ所(2026-12-06 r1206-014 案A) ----
 // 効く場面(表の SCENES の10こ)を色つきの4つにまとめる。知らない場面はトレーニングへ
+// アシスト1つの短い説明(一覧の2行目・名前+数字の言い方。くわしい文は行を押すと出る)
+const MSX_R3_AP_SHORT = Object.freeze({
+  sokoji: '一緒のトレーニングの上昇量', kizuna: '一緒の時の上昇量(忠誠度が高いほど)', hirameki: '一緒の時の大成功率', ochitsuki: '一緒の時の失敗しにくさ', itawari: '一緒の時の体力消費',
+  ninzu: '3体以上集まった時の上昇量', trainlv: '一緒の時のトレーニングLv', gyakkyo: 'ピークの外のトレーニングLv', hagemi: '賞金の合計が多いほど上昇量', haru: '3〜5月の上昇量', natsu: '6〜8月の上昇量', aki: '9〜11月の上昇量', fuyu: '12〜2月の上昇量',
+  ninkigreat: '人気が高いほど大成功率', challenge: '称号1つにつき大成功率', tsuika: '能力がもう1つ上がる確率', kaifuku: 'トレーニング後の体力回復', atooshi: '一番高い能力の上昇量', miharu: 'サボりにくさ', kibarashi: 'たまるストレス',
+  kunpow: '「ちから」の上昇量', kunwise: '「かしこさ」の上昇量', kunhit: '「命中」の上昇量', kuneva: '「回避」の上昇量', kuntough: '「丈夫さ」の上昇量', kunlife: '「ライフ」の上昇量',
+  kaketsuke: '得意なトレーニングに来る確率', shutsugen: 'トレーニングに来ない確率', shuugou: 'みんなが集まる確率', shitashi: '初めの親密度', tagpow: '友情タッグの強さ', hitonatsu: 'みんなの親密度の上がり', nakayoshi: '一緒の時の親密度', shitsuke: '褒める・叱るの忠誠度',
+  shoki: '初めの6つの能力', genkai: '能力の上限が上がる確率', ticket0: '初めの修行チケット', tairyoku: '初めの体力の上限', kuishinbo: '大会後のごはんの効き目', trchance: '遊ぶと次の大成功率が上がる確率', shchance: '遊ぶと次の修行が強くなる確率', gussuri: '休んだ時の体力回復', asobi: '遊んだ時の体力回復と甘え度', tsukisoi: '通院で治る確率', genki: 'けが・病気・家出になりにくさ',
+  shugyo: '修行で上がる能力の合計', shugyotoku: '修行で上がる能力それぞれ', waza: '修行で技を覚える確率', chokyo: '超修行できる回数', wazakazu: '覚えた技1つにつき修行の上昇量', shugyohp: '修行の体力消費', aptq: '間合いの適性が上がる確率',
+  shokin: '大会の賞金', ikioi: '賞金の合計が多いほど大成功率', ninki: '人気の上がり', kokoroe: '大会に勝った時の能力ポイント', ticket: '修行チケットがもう1枚の確率', rivaldamashii: 'ライバルに勝った時の能力',
+  event: 'イベントで上がる能力', peak: '成長のピークの長さ', yobimizu: 'モンスターのイベントが起きる確率', mejirushi: 'イッサ博士が来る確率', joshu: 'イッサ博士の実験の成功率',
+  aidcome: '助手がトレーニングに来る確率', aidtrain: '助手が来た時の上昇量', aidluck: '助手が来た時の大成功率', aidtrust: '助手が来た時の忠誠度の効き目', aidkeisho: '助手が来た時は いつでも一緒の扱い',
+  gatsu: '試合の初めのガッツ', miseba: '試合の会心率', mitate: '相手の命中率', kensho: '自分の技の外れにくさ', mimamori: '最初の攻撃の命中率',
+});
 const MSX_R3_AP_GROUPS = Object.freeze([
   { key: 'train', name: 'トレーニング', scenes: ['train', 'stat', 'aid'], c: '#fb923c', cd: '#3d2410' },
   { key: 'team', name: '編成', scenes: ['team', 'start'], c: '#f472b6', cd: '#3d1530' },

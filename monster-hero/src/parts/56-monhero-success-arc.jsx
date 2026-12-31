@@ -11,6 +11,9 @@ const MSX_ARC_CSS = `
 .msx .v-ft .arc-wait>span{flex:none;background:none;border-radius:0;padding:0;font-size:14px;color:#e2e8f0}
 @keyframes arcWaitFill{to{background-size:100% 100%}}
 @media (prefers-reduced-motion: reduce){.msx .v-ft .arc-wait>i{animation:none;background-size:50% 100%}}
+.msx .r3 .arc-wrap{position:absolute;left:8px;right:8px;bottom:8px}.msx .r3 .arc-wrap .v-talk.arc-in{position:relative;left:auto;right:auto;bottom:auto}
+.msx .r3 .arc-aid{position:absolute;right:-16px;bottom:calc(100% - 26px);height:min(340px,43vh);width:70%;object-fit:contain;object-position:right bottom;filter:drop-shadow(0 6px 4px #0008)}
+.msx.land .r3 .arc-wrap{inset:0;pointer-events:none}.msx.land .r3 .arc-aid{bottom:0;right:-4%;height:80%;width:52%}
 .msx .r3 .arc-foe{position:absolute;right:8px;top:40px;width:44%;background:#1e1a36ee;border:2px solid #f472b6;border-radius:14px;padding:6px 8px;text-align:center;box-shadow:0 0 16px #f472b666}
 .msx .r3 .arc-foe img{height:64px;width:64px;object-fit:contain;display:block;margin:0 auto}
 /* 相手の名前は「…」で切らず2行まで出す。組み合わせの理由は見出しと分けて1行に収める(2026-11-20 点検 arc-P2) */
@@ -85,10 +88,11 @@ function MsxArcTalk({ run, v, ev, onPause, aid, lines, fallback, head, bg, ex = 
       <div className={`v-scene ${dark ? 'dk' : ''}`} style={{ flex: '1 1 0', minHeight: 300 }} data-msx-arc-talk>
         <img className="bg" src={bg || msxSceneBg(s.turn).bg} alt=""/><div className="sh"/>
         {mon ? <><div className="gr" style={{ left: '30%', bottom: 'calc(34% - 5px)' }}/><MsxMonArt run={run} className="mon" style={{ left: '30%', bottom: '34%', height: '24%' }} live/></> : null}
-        <img src={msxBody(aid, lastFace)} alt="" style={{ position: 'absolute', right: '-4%', bottom: 0, height: '70%', width: '46%', objectFit: 'contain', objectPosition: 'right bottom' }}/>
         {top}
         {head ? <MsxEvHead kind="story" title={head}/> : null}
-        <div className="v-talk arc-in">{shown.map((l, i) => <div key={`${page}-${i}`}>{who(l) ? <span className="who">{who(l)}</span> : null}{who(l) ? `「${l.t}」` : l.t}</div>)}</div>
+        {/* 助手は文の窓のすぐ後ろに立つ(窓の高さが変わっても、隠れず・下の切れ目も見えない) */}
+        <div className="arc-wrap"><img className="arc-aid" src={msxBody(aid, lastFace)} alt=""/>
+          <div className="v-talk arc-in">{shown.map((l, i) => <div key={`${page}-${i}`}>{who(l) ? <span className="who">{who(l)}</span> : null}{who(l) ? `「${l.t}」` : l.t}</div>)}</div></div>
       </div>
       {/* U-2: 横では絵が左の列に入るので、文の箱を右の列にも出す(縦では出さない) */}
       <div className="v-talk arc-out">{shown.map((l, i) => <div key={`o-${page}-${i}`}>{who(l) ? <span className="who">{who(l)}</span> : null}{who(l) ? `「${l.t}」` : l.t}</div>)}</div>
@@ -107,7 +111,7 @@ function MsxArcPick({ run, v, ev, onPause, ctx, bondLv, opp, round, onDone }) {
       <div className="why"><small>対戦するのは</small>{MSX_ARC_PICK_WHY[opp.pick] || '相手'}</div>
     </div>) : null;
   return <MsxArcTalk run={run} v={v} ev={ev} onPause={onPause} aid={s.aid} lines={lines} head={`${(SUM[round] || {}).name || 'ヒーローズファイナル'}の組み合わせ`}
-    bg="images/success/venues/summit.webp" top={top} fallback={`${foe}と戦うよ。いってらっしゃい！`} doneText="⚔ 試合へ" onDone={onDone}/>;
+    bg="images/success/venues/summit.webp" top={top} fallback={`${foe}と戦うよ。いってらっしゃい！`} doneText="試合へ ▶" onDone={onDone}/>;
 }
 
 // ヒーローズファイナル: 試合のあとの掛け合い
@@ -140,10 +144,11 @@ function MsxArcSpecial({ run, v, ev, onPause, ctx, bondLv, onDone }) {
         {petals.map((p, i) => <span key={i} className="arc-petal" style={{ left: p.left, animationDuration: p.dur, animationDelay: p.delay }}>{p.ch}</span>)}
         <div className="arc-photo">
           <div className="pic">
-            <img src={msxArcFullBody(s.aid, 'excited')} alt="" style={{ right: '2%', height: '100%', width: '52%' }}/>
-            <MsxMonArt run={run} className="mon" style={{ left: '32%', bottom: '4%', height: '58%' }}/>
+            <img src={msxHomeBg('day', s.turn)} alt="" style={{ inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 60%' }}/>
+            <img src={msxArcFullBody(s.aid, 'excited')} alt="" style={{ right: '4%', bottom: '3%', height: '92%', width: '54%' }}/>
+            <MsxMonArt run={run} className="mon" noPeak style={{ left: '33%', bottom: '4%', height: '66%' }}/>
           </div>
-          <div className="cap">💖 {title} 💖</div>
+          <div className="cap">{title}</div>
         </div>
         <div className="arc-flash"/>
         <div className="v-talk arc-in">{shown.map((l, i) => <div key={`${page}-${i}`}>{who(l) ? <span className="who">{who(l)}</span> : null}{who(l) ? `「${l.t}」` : l.t}</div>)}</div>

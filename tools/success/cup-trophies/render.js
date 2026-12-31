@@ -1,0 +1,29 @@
+// モンヒロサクセスの大会ごとのトロフィーの絵を作る(自作の立体・外の絵は使わない)
+//   three を入れた場所を渡す: node tools/success/cup-trophies/render.js --three <three のフォルダ> [--only 名前,…] [--out <フォルダ>]
+//   --items を付けると、ごはん・果実・賞品の絵(images/success/items3d/<id>.webp)
+//   出す先の決まり: monster-hero/images/success/cups/<大会の id>.webp
+const fs = require('fs'), path = require('path'), http = require('http'); const ROOT = path.join(__dirname, '..', '..', '..');
+const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
+const three = arg('--three'), out = arg('--out', path.join(ROOT, 'monster-hero/images/success/cups')), only = (arg('--only', '') || '').split(',').filter(Boolean);
+const C = { red: ['#f0383f', '#ff8a7a', '#8e1220'], blue: ['#2f7df0', '#86c4ff', '#123c8c'], green: ['#20b365', '#8ff0b0', '#0b5a35'], orange: ['#ff8a1f', '#ffd07a', '#9a4205'], purple: ['#9350ef', '#d3a8ff', '#43168c'], pink: ['#ff6fa8', '#ffc4dc', '#a82a5e'], yellow: ['#ffc21c', '#fff0a0', '#a36400'], cyan: ['#27c4e6', '#b4f2ff', '#0d6a86'], teal: ['#19b7a0', '#9df5e2', '#0a5d55'] };
+// [絵, 色, 金属, 台]
+const base = { str: ['dumb', 'red'], int: ['book', 'green'], aim: ['target', 'pink'], dodge: ['wing', 'cyan'], hard: ['shield', 'blue'], life: ['heart', 'orange'], dist0: ['fist', 'red'], dist1: ['sword', 'orange'], dist2: ['bow', 'green'], dist3: ['comet', 'blue'] };
+const LIST = { normal: ['star', 'yellow', 'bronze', 'cup'], ...Object.fromEntries(Object.entries(base).map(([k, v]) => [k, [...v, k.startsWith('dist') ? 'bronze' : 'silver', 'medal']])),
+  attacker: ['sword', 'red', 'gold', 'cup'], tank: ['tower', 'blue', 'gold', 'cup'], supporter: ['note', 'green', 'gold', 'cup'], healer: ['leaf', 'teal', 'gold', 'cup'], shadow: ['moon', 'purple', 'gold', 'cup'],
+  spring: ['flower', 'pink', 'gold', 'tall'], summer: ['sun', 'orange', 'gold', 'tall'], autumn: ['maple', 'red', 'gold', 'tall'], winter: ['snow', 'cyan', 'plat', 'tall'], herosummer: ['crown', 'red', 'gold', 'royal'], herowinter: ['crown', 'blue', 'plat', 'royal'],
+  debut: ['paw', 'pink', 'silver', 'cup'], peak: ['mount', 'purple', 'plat', 'tall'], derby: ['flame', 'red', 'gold', 'royal'], four1: ['sun', 'red', 'gold', 'royal'], four2: ['wave', 'blue', 'plat', 'royal'], four3: ['crown', 'purple', 'gold', 'royal'], four4: ['mount', 'teal', 'plat', 'royal'],
+  ...Object.fromEntries([0, 1, 2, 3].flatMap((d) => [[`distT${d}`, [...base[`dist${d}`], 'silver', 'cup']], [`distC${d}`, [...base[`dist${d}`], 'gold', 'tall']]])),
+  ...Object.fromEntries([['life', 'life'], ['pow', 'str'], ['wise', 'int'], ['hit', 'aim'], ['eva', 'dodge'], ['tough', 'hard']].flatMap(([a, b]) => [[`sel_${a}`, [...base[b], 'silver', 'cup']], [`mem_${a}`, [...base[b], 'gold', 'tall']]])),
+  gem_attacker: ['gem', 'red', 'gold', 'cup'], gem_tank: ['gem', 'blue', 'gold', 'cup'], gem_supporter: ['gem', 'green', 'gold', 'cup'], gem_healer: ['gem', 'orange', 'gold', 'cup'], gem_shadow: ['gem', 'purple', 'gold', 'cup'],
+  junior: ['star', 'green', 'silver', 'cup'], middle: ['star', 'blue', 'gold', 'tall'], pro: ['crown', 'purple', 'gold', 'tall'], summit: ['crown', 'yellow', 'plat', 'royal'], story: ['book', 'yellow', 'gold', 'cup'] };
+module.exports = { LIST };
+if (require.main === module) (async () => {
+  const { chromium } = require('playwright'); const sharp = require(path.join(ROOT, 'tools/node_modules/sharp')); const TY = { '.js': 'text/javascript', '.html': 'text/html' };
+  const page0 = '<!doctype html><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script><body><script type="module" src="/scene.js"></script>';
+  const srv = http.createServer((q, r) => { const u = q.url.split('?')[0]; if (u === '/') { r.setHeader('content-type', 'text/html'); return r.end(page0); } const f = u.startsWith('/three/') ? path.join(three, u.slice(7)) : path.join(__dirname, 'scene.js'); try { const b = fs.readFileSync(f); r.setHeader('content-type', TY[path.extname(f)] || 'text/plain'); r.end(b); } catch (e) { r.statusCode = 404; r.end(); } }).listen(0, '127.0.0.1');
+  await new Promise((ok) => srv.once('listening', ok)); const b = await chromium.launch({ ...(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}), args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage(); p.on('pageerror', (e) => console.log('エラー', e.message)); p.on('console', (m) => m.type() === 'error' && console.log(m.text()));
+  await p.goto(`http://127.0.0.1:${srv.address().port}/`); await p.waitForFunction(() => window.READY, null, { timeout: 60000 }); fs.mkdirSync(out, { recursive: true }); let sum = 0;
+  if (process.argv.includes('--items')) { for (const id of await p.evaluate(() => window.ITEMS)) { if (only.length && !only.includes(id)) continue; const d = await p.evaluate((o) => window.drawItem(o), { id }), f = path.join(out, `${id}.webp`); await sharp(Buffer.from(d.split(',')[1], 'base64')).trim({ threshold: 4 }).resize(192, 192, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).webp({ quality: 88, alphaQuality: 90 }).toFile(f); sum += fs.statSync(f).size; } }
+  else for (const [id, [motif, col, metal, body]] of Object.entries(LIST)) { if (only.length && !only.includes(id)) continue; const [color, light, dark] = C[col]; const d = await p.evaluate((o) => window.draw(o), { motif, color, light, dark, metal, body }); const f = path.join(out, `${id}.webp`); await sharp(Buffer.from(d.split(',')[1], 'base64')).trim({ threshold: 4 }).resize(320, 320, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).webp({ quality: 86, alphaQuality: 90 }).toFile(f); sum += fs.statSync(f).size; }
+  console.log('合計', Math.round(sum / 1024), 'KB'); await b.close(); srv.close();
+})();

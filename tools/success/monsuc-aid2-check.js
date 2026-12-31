@@ -118,4 +118,16 @@ for (const aid of ['atsu', 'kiki', 'mua', 'sorashido', 'kyuko', 'erubin']) for (
   const n = (all.match(/aidSkill2/g) || []).length; ok(n === 1 && all.includes('...(b4 ? { rankBeta4: true, aidSkill2: true } : {})'), `aidSkill2 を渡すのは b4 の後ろの1か所だけ(いま ${n})`);
   ok(/const b4 = typeof msxBeta4Rel === 'function' && msxBeta4Rel\(\);/.test(all) && /const msxBeta4Rel = \(\) => \{ try \{ return msxBeta3Rel\(\) && RELEASE_FLAGS\.monsucBeta4 === true;/.test(all), 'b4 は印 monsucBeta4 だけで決まる');
   ok(/^\s*monsucBeta4:\s*true/m.test(all), '印 monsucBeta4 が入っている(大型アップデートで公開した)'); }
+// 8. 一緒に上がる能力は満遍なく・得意と苦手 ±8%(社長 2026-12-31 r1226-573・574)。印 a2.v の無い、途中の育成は始めたときのまま
+for (const aid of Object.keys(S.AID2)) {
+  const s = start(aid); const c = S.comboOf(s);
+  for (const j of [0, 1]) ok(new Set(KEYS.map(k => c[k][j])).size === 6, `${aid}: ほか${j + 1}で上がる能力が偏っている`);
+  ok(KEYS.every(k => !c[k].includes(k) && c[k][0] !== c[k][1]), `${aid}: 同じ能力が重なっている`);
+  const old = JSON.parse(JSON.stringify(s)); delete old.a2.v;
+  ok(S.restore(JSON.parse(JSON.stringify(s))).a2.v === 2 && !('v' in S.restore(old).a2), `${aid}: 育成の印が保存で変わる`);
+  ok(S.comboOf(old) !== c, `${aid}: 途中の育成の並びが変わった`);
+  const T = S.AID2_TRAIN[aid];
+  ok(Object.values(T).filter(x => x === 0.08).length === 2 && Object.values(T).filter(x => x === -0.08).length === 2, `${aid}: 得意・苦手が2つずつでない`);
+  KEYS.forEach(k => { const f = (x) => S.preview(at(x, 9), { kind: 'train', stat: k }).gain[k]; const r = f(s) / f(old); ok(Math.abs(r - (1 + (T[k] || 0))) < 0.05, `${aid} ${k}: 主の伸びの倍率 ${r}`); });
+}
 console.log(ng ? `NG monsuc-aid2-check: ${ng} 件(${n} 件中)` : `OK monsuc-aid2-check: ${n} 件`); process.exit(ng ? 1 : 0);

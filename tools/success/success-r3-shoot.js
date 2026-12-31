@@ -27,7 +27,7 @@ const { quietBootSeed, updateNoticeSeed } = require(path.resolve(__dirname, '..'
 const { scanTextWrap } = require(path.resolve(__dirname, '..', 'playbot', 'lib', 'text-wrap')); // 言葉・値の途中の折れ(r1114-077)
 const { measureBtnPixels } = require('./msx-btn-pixel'); // 実際に描いた画素で、ボタンの字・記号の真ん中を測る(r1115-066)
 const { msxUiRulesMeasure, msxScrollStripTexts, BLANK_MAX } = require('./msx-ui-rules'); // 画面の決まり(docs/spec/MONSUC_UI.md)の見張り
-const PORT = 8973;
+const PORT = Number(process.env.SHOT_PORT) || 8973;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg' };
 
 // ページの中で: 芯で途中の育成を作り、場面に合わせて形を整える
@@ -67,6 +67,10 @@ const makeRun = async (kind) => {
     let t = 1; while (t < (SUC.TOTAL_TURNS || 46) && !(SUC.periodOf(t).key === want && (kind === 'summit' ? SUC.periodOf(t).at >= 3 : SUC.periodOf(t + 1).key !== want))) t++;
     s = { ...s, turn: t, battle: kind === 'kimatsu' ? { kind: 'junior', round: 0 } : { kind: 'summit', round: 0 } }; phase = 'battle';
   }
+  if (kind === 'fin') { // ヒーローズファイナルの1回戦の当日から、強い能力で(優勝 → ごはん → エンディング → 引退 の通し)
+    let t = 1; while (t < (SUC.TOTAL_TURNS || 46) && !(SUC.periodOf(t).key === 'final' && SUC.periodOf(t).at >= 3)) t++;
+    s = { ...s, turn: t, stats: stats(990), hp: s.hpMax, battle: { kind: 'summit', round: 0 } }; phase = 'battle';
+  }
   if (kind === 'qhit' || kind === 'qmiss' || kind === 'qmix') { // 技のくじの当たり外れを撮る(r1115-063): 乱数の種(id)を替えて、どの技を選んでも決まった結果になる種を探す
     s = { ...s, hp: s.hpMax, superLeft: 2 };
     const ids = SUC.learnable(s, 'fire').map((t) => t.id);
@@ -98,25 +102,26 @@ const makeRun = async (kind) => {
   if (SHOT_DIR && pickSizes.length) sizes.splice(0, sizes.length, ...[[390, 844, ''], [844, 390, 'land'], [320, 568, 's320'], [568, 320, 's568'], [1280, 800, 'pc']].filter(([, , t]) => pickSizes.includes(t || 'base')));
   // [名前, 作る育成, 操作(data 属性 か テキストの正規表現)]。'@x' は [data-msx-r3-x] を押す
   const SHOTS = [
-    ['C1', 'mid', ['cont', /^🏆大会/]],
-    ['C1w', 'mid', ['cont', /^🏆大会/, '@cup']], ['C1p', 'mid', ['cont', /^🏆大会/, '@cup', '@prize=g']], ['C1m', 'mid', ['cont', /^🏆大会/, '@next-month']], // 受付の作り直し(確認の窓・賞品の詳細・次の月)
+    ['C1', 'mid', ['cont', /^(🏆 ?)?大会/]],
+    ['C1w', 'mid', ['cont', /^(🏆 ?)?大会/, '@cup']], ['C1p', 'mid', ['cont', /^(🏆 ?)?大会/, '@cup', '@prize=g']], ['C1m', 'mid', ['cont', /^(🏆 ?)?大会/, '@next-month']], // 受付の作り直し(確認の窓・賞品の詳細・次の月)
     // 大会の1戦はバトル部の見せる部品 MonsucCupShow('%x' は [data-msc-x])。賞品のあとのごはんは回3
     ['B1', 'win', ['cont', '@precup', '@cupintro-go']], ['B1p', 'win', ['cont', '@precup', '@cupintro-go', '*[data-msc-skip]', 'w700', '*[data-msc-entrant="foe"]']], ['B1q', 'win', ['cont', '@precup', '@cupintro-go', '*[data-msc-entrant="1"]']], ['B1s', 'win', ['cont', '@precup', '@cupintro-go', '*[data-msc-skip]', 'w900']], // 組み合わせ表の行を押した窓(バ-45: 決勝の相手/ほかの出場者)
     ['C2', 'win', ['cont', '@precup', '@cupintro-go', '%go']], ['W1', 'win', ['cont', '@precup', '@cupintro-go', '%go', '%ready']], ['MA1', 'win', ['cont', '@precup', '@cupintro-go', '%go', '%ready', 'w4000', '@@h', '*[data-msxm-move="1"]', 'w600', '@@h', 'w5400', '@@h']], ['MA2', 'win', ['cont', '@precup', '@cupintro-go', '%go', '%ready', 'w4000', '*[data-msxm-move="-1"]', 'w6000']], // 手動の試合: 札の案A・場の高さが番で変わらない・零で吹き飛ばし(r1115-050②・074・185・193)
     ['G2', 'win', ['cont', '@precup', '@cupintro-go', '%go', '%ready', 'w4000', '*[data-msxm-move="1"]', 'w6000']], // 手動の試合の2ラウンド目の自分の番: 上の帯と操作欄のガッツが同じ(r1115-187)
     // 続きの止め絵(SHOT_SEQ で名指ししたときだけ撮る。見せ場と流れの点検 r1119-033): 大会の1試合を受付から結果まで
+    ...((process.env.SHOT_SEQ || '').split(',').includes('FIN') ? [['FIN', 'fin', ['cont', ...Array(Number(process.env.SHOT_FIN) || 90).fill('>')]]] : []),
     ...((process.env.SHOT_SEQ || '').split(',').includes('SQC') ? [['SQC', 'win', ['cont', '@precup', '@cupintro-go', '%go', '%ready', 'w1500', '*[data-msa-ctl="manual"]', ...Array(12).fill('w3000'), 'w1500', /^結果へ/, '%next', '@next']]] : []),
     ['B2', 'win', ['cont', '@precup', '@cupintro-go', '%quick']], ['R1', 'win', ['cont', '@precup', '@cupintro-go', '%quick', '%next']], ['C3', 'win', ['cont', '@precup', '@cupintro-go', '%quick', '%next', '@next']], ['C3b', 'win', ['cont', '@precup', '@cupintro-go', '%quick', '%next', '@next']], // R1: 賞金ランク UP!(段が上がったときだけ)。C3b: ごはんは その場では出ない(2026-11-17 社長: ファームで あげる)。権利が育成に残るかを見る
     ['C4', 'lose', ['cont', '@precup', '@cupintro-go', '%quick']], ['C4r', 'lose', ['cont', '@precup', '@cupintro-go', '%quick', '%rematch=sand']], ['C4g', 'lose', ['cont', '@precup', '@cupintro-go', '%quick', '%giveup']],
     ['C4d', 'debutlose', ['cont', '@precup', '@cupintro-go', '%quick']],
     ['Y1', 'win', ['cont', '@precup', '@cupintro-go']], ['N1', 'winnew', ['cont', '@precup', '@cupintro-go']], ['N2', 'winnew', ['cont', '@precup', '@cupintro-go', '%go']], // 初めての大会: 結果だけ見るは押せず、理由が出る(r1115-057)
-    ['Q1', 'mid', ['cont', /^⚔修行/]], ['Q6', 'mid', ['cont', /^⚔修行/]], ['Q7', 'mid', ['cont', /^⚔修行/, '$qok0']], // SHOT_SPECIES=Golem で撮ると、間合い適性(零 A・近 E・中 G・遠 G)で同じランクの技の率が分かれる(r1115-041)
-    ['Q4', 'mid', ['cont', /^⚔修行/, '$qok0']], ['Q5', 'mid', ['cont', /^⚔修行/, '$qok0', '$qok1']], ['Q2', 'mid', ['cont', /^⚔修行/, '$qok0', '@shugyo']], ['Q2b', 'mid', ['cont', /^⚔修行/, '$qok0', '@shugyo', '@qskip']], ['Q3', 'mid', ['cont', /^⚔修行/, '$qok0', '@shugyo', '@qskip', '@qnext']], // 修行の段の演出 → 「結果へ」(Fable ①-12)
-    ['QL1', 'qhit', ['cont', /^⚔修行/, '$qok0', '@shugyo', '@qskip']], ['QL2', 'qmiss', ['cont', /^⚔修行/, '$qok0', '@shugyo', '@qskip']], ['QL3', 'qmix', ['cont', /^⚔修行/, '$qok0', '$qok1', '@shugyo', '@qskip']], // 技を覚えた/覚えられなかった/超修行で1つだけ(r1115-063)
-    ['QH0', 'hplow', ['cont']], ['QH1', 'hpmid', ['cont', /^⚔修行/, '$qok0', '$qok1']], // 体力が足りない: ホームの修行が押せない/超修行だけ行けない(r1115-062)
+    ['Q1', 'mid', ['cont', /^(⚔ ?)?修行/]], ['Q6', 'mid', ['cont', /^(⚔ ?)?修行/]], ['Q7', 'mid', ['cont', /^(⚔ ?)?修行/, '$qok0']], // SHOT_SPECIES=Golem で撮ると、間合い適性(零 A・近 E・中 G・遠 G)で同じランクの技の率が分かれる(r1115-041)
+    ['Q4', 'mid', ['cont', /^(⚔ ?)?修行/, '$qok0']], ['Q5', 'mid', ['cont', /^(⚔ ?)?修行/, '$qok0', '$qok1']], ['Q2', 'mid', ['cont', /^(⚔ ?)?修行/, '$qok0', '@shugyo']], ['Q2b', 'mid', ['cont', /^(⚔ ?)?修行/, '$qok0', '@shugyo', '@qskip']], ['Q3', 'mid', ['cont', /^(⚔ ?)?修行/, '$qok0', '@shugyo', '@qskip', '@qnext']], // 修行の段の演出 → 「結果へ」(Fable ①-12)
+    ['QL1', 'qhit', ['cont', /^(⚔ ?)?修行/, '$qok0', '@shugyo', '@qskip']], ['QL2', 'qmiss', ['cont', /^(⚔ ?)?修行/, '$qok0', '@shugyo', '@qskip']], ['QL3', 'qmix', ['cont', /^(⚔ ?)?修行/, '$qok0', '$qok1', '@shugyo', '@qskip']], // 技を覚えた/覚えられなかった/超修行で1つだけ(r1115-063)
+    ['QH0', 'hplow', ['cont']], ['QH1', 'hpmid', ['cont', /^(⚔ ?)?修行/, '$qok0', '$qok1']], // 体力が足りない: ホームの修行が押せない/超修行だけ行けない(r1115-062)
     // 修行の段の演出(r1115-060): 超修行で2つ選び1つ当たり(qmix)。段ごとに待って撮る(0 一言 1.0秒 → STAGE 1・2 各2.6秒 → 編成のおかげ 2.4秒 → 技のくじ 2.8秒)
-    ['QF0', 'qmix', ['cont', /^⚔修行/, '$qok0', '$qok1', '@shugyo', 'w900']], ['QF1', 'qmix', ['cont', /^⚔修行/, '$qok0', '$qok1', '@shugyo', 'w1700']], ['QF2', 'qmix', ['cont', /^⚔修行/, '$qok0', '$qok1', '@shugyo', 'w4300']],
-    ['QF3', 'qmix', ['cont', /^⚔修行/, '$qok0', '$qok1', '@shugyo', 'w6900']], ['QF4', 'qmix', ['cont', /^⚔修行/, '$qok0', '$qok1', '@shugyo', 'w9800']], ['QF5', 'qmiss', ['cont', /^⚔修行/, '$qok0', '@shugyo', 'w9800']],
+    ['QF0', 'qmix', ['cont', /^(⚔ ?)?修行/, '$qok0', '$qok1', '@shugyo', 'w900']], ['QF1', 'qmix', ['cont', /^(⚔ ?)?修行/, '$qok0', '$qok1', '@shugyo', 'w1700']], ['QF2', 'qmix', ['cont', /^(⚔ ?)?修行/, '$qok0', '$qok1', '@shugyo', 'w4300']],
+    ['QF3', 'qmix', ['cont', /^(⚔ ?)?修行/, '$qok0', '$qok1', '@shugyo', 'w6900']], ['QF4', 'qmix', ['cont', /^(⚔ ?)?修行/, '$qok0', '$qok1', '@shugyo', 'w9800']], ['QF5', 'qmiss', ['cont', /^(⚔ ?)?修行/, '$qok0', '@shugyo', 'w9800']],
     // 期末の大会の当日(参考 te-30〜34): 当日のメイン(能力と大会だけ)→ 受付に1つ → 参加の確認 → 紋章の入り → 表
     ['K0', 'kimatsu', ['cont']], ['K1', 'kimatsu', ['cont', '@precup']], ['K2', 'kimatsu', ['cont', '@precup', '@enter']], ['K2c', 'kimatsu', ['cont', '@precup', '@enter', '@pre-cancel']],
     ['K3', 'kimatsu', ['cont', '@precup', '@enter', '@yes']], ['K4', 'kimatsu', ['cont', '@precup', '@enter', '@yes', '@cupintro-go']],
@@ -201,7 +206,13 @@ const makeRun = async (kind) => {
         await seqShot();
         for (const st of steps) {
           const done = await page.evaluate(async (st) => {
-            if (st.re) { const re = new RegExp(st.re); const b = [...document.querySelectorAll('.msx button')].find((x) => re.test((x.innerText || '').replace(/\s+/g, '')) && !x.disabled); if (b) b.click(); return !!b; }
+            if (st.re) { const re = new RegExp(st.re); const b = [...document.querySelectorAll('.msx button')].find((x) => re.test((x.innerText || '').replace(/\s+/g, '')) && !x.disabled); if (b) b.click(); return true; } // 演出の間は押す物が無い(待つ)
+            if (st === '>') { // その場面で先へ進むボタンを1つ押す(ファイナルの通し FIN 用)。押した字と、育成の様子を残す
+              const vis = (e) => { const r = e.getBoundingClientRect(); return !e.disabled && r.width > 4 && r.height > 4; }; const q = (c) => [...document.querySelectorAll(c)].filter(vis);
+              const by = (re) => q('.msx button, .msc-root button').find((x) => re.test((x.innerText || '').replace(/\s+/g, '')));
+              const b = q('.msx-beta-card')[0] || q('.v-cupwin .bt .go')[0] || q('[data-msc-quick]')[0] || q('[data-msa-endgo]')[0] || by(/^オート切/) || by(/^飛ばす/) || q('[data-msx-meal-go]')[0] || q('.msc-foot .msc-btn:not(.y):not(.g)')[0] || q('[data-msx-r3-precup]')[0] || q('.v-ft .go').pop() || q('.v-opt')[0] || q('.v-ch')[0] || q('.v-p.main')[0] || by(/^(次へ|はい|出場|試合へ|閉じる|結果へ|引退)/);
+              const raw = JSON.parse(localStorage.getItem(MSX_KEYS.run) || 'null'), x = (raw && raw.s) || {}; (window.__auto = window.__auto || []).push(`${b ? (b.innerText || '').replace(/\s+/g, ' ').slice(0, 26) : '—'} | ターン${x.turn} ${raw && raw.phase} 戦${x.battle ? `${x.battle.kind}${x.battle.round}` : '-'} ごはん${x.mealReady ? '待ち' : x.finalMealReady ? '決勝後待ち' : '-'} 終${x.over || '-'} 力${x.stats ? Object.values(x.stats).join('/') : ''}`);
+              if (b) b.click(); return true; } // 演出の間は押す物が無い(待つ)
             if (st === 'cont') { const b = [...document.querySelectorAll('.msx button')].find((x) => /続きから|結果を見る/.test(x.innerText || '')); if (b) b.click(); return !!b; }
             if (/^w\d+$/.test(st)) return true; // 'w1000' は待つだけ
             if (st[0] === '=') { const [k, v] = st.slice(1).split(':'); const e = document.querySelector(`[data-monsuc-${k}]`); if (!e) return false; const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(e, v); e.dispatchEvent(new Event('input', { bubbles: true })); return true; } // '=k:文字' は [data-monsuc-k] の入力に文字を入れる
@@ -219,6 +230,7 @@ const makeRun = async (kind) => {
           if (!done) check(`${label}: 「${st}」が押せる`, false);
           await page.waitForTimeout(st === '%ready' ? 2500 : /^w\d+$/.test(st) ? Number(st.slice(1)) : 700);
           await seqShot();
+if (st === '>' && process.env.SHOT_AUTO) console.log('  ', await page.evaluate(() => (window.__auto || []).slice(-1)[0]));
           keysSeen.push(await page.evaluate(() => (window.Audio_ && Audio_.currentBgmKey ? Audio_.currentBgmKey() : null)));
         }
         // アシスト能力のタブ帯は指で横へ送れて、送った位置が勝手に戻らない(2026-12-03 社長「上のタブを横にスライドできない」)

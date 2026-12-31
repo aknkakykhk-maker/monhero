@@ -2,7 +2,7 @@
 // 移動攻撃(2026-12-07 r1207-003 A)の見張り。
 //   ① moveAttack を渡さない試合は手の候補に出ない・オートの結果も渡したときと別物にならない(フレンド対戦のサーバは渡さない)
 //   ② 移動攻撃を選ぶと、その手番で1歩動き、移動の分＋技の分のガッツが減る。技は相手の次の手のあとに出る(why:'moveAtk')
-//   ③ 相手が動いて届かなくなったら、ずれた先の間合いの技に替わるか空振り(whiff)。空振りでもガッツは戻らない
+//   ③ 相手が動いて間合いがずれても、選んだ技がそのまま出る。ずれた数(off)だけ命中が下がる(1つ ×0.75・2つ ×0.5。社長 2026-12-31 r1226-578)
 //   ④ 手の列から同じ所まで見返せる(replay)
 //   ⑤ CPU も使う(数の多い試合で1回以上)
 'use strict';
@@ -81,18 +81,19 @@ const mkInput = (seed, extra, rng) => {
 
 // ③ 両方を人にして、移動攻撃のあと相手が1歩動く
 {
-  let whiff = 0, whiffOk = 0, switched = 0, switchOk = 0, stay = 0;
-  for (let i = 0; i < 600 && (whiff < 3 || switched < 3); i++) {
+  let off = 0, stay = 0, bad = 0, hitOff = 0; const sums = { 0: [0, 0], 1: [0, 0] };
+  for (let i = 0; i < 900 && off < 60; i++) {
     const rng = engine.makeRng('mac-3-' + i);
     const inp = mkInput('mac-3-' + i, { moveAttack: true }, rng);
     inp.teamA.members[0].techs = inp.teamA.members[0].techs.slice(0, 2 + (i % 4));
     const m = engine.createMatch({ ...inp, control: { A: 'human', B: 'human' } });
-    let o, g = 0, decl = null, gutsAfter = null;
+    let o, g = 0, decl = null;
     while ((o = m.pending()) && g++ < 60) {
       if (o.kind !== 'act') { m.choose(o.enter.find(x => x.ok)); continue; }
       if (o.side === 'A' && !decl && o.moveAtk) {
+        if (o.moveAtk.some(x => Math.abs(x.to - o.dist) !== 1) || o.moveAtkOff !== 0.25) bad++;   // 選べるのは隣の間合いだけ
         const ma = o.moveAtk.filter(x => x.ok)[0];
-        if (ma && m.choose({ type: 'moveAtk', step: ma.step, key: ma.key }).ok) { decl = ma; gutsAfter = m.log[m.log.length - 1].guts; continue; }
+        if (ma && m.choose({ type: 'moveAtk', step: ma.step, key: ma.key }).ok) { decl = ma; continue; }
       }
       if (o.side === 'B' && decl) {
         const n0 = m.log.length;
@@ -100,9 +101,9 @@ const mkInput = (seed, extra, rng) => {
         if (mv) m.choose(mv); else m.choose(o.charge.ok ? o.charge : o.guard);
         const t = m.log.slice(n0).find(e => e.ev === 'tech' && e.side === 'A' && e.why === 'moveAtk');
         if (t) {
-          if (t.whiff) { whiff++; if (t.dmg === 0 && !t.hit) whiffOk++; }
-          else if (t.switched) { switched++; if (t.switched === decl.key && t.move !== decl.key) switchOk++; }
-          else stay++;
+          if (t.move !== decl.key || t.whiff || t.switched) bad++;
+          const k = t.off || 0; if (k) { off++; if (t.hit) hitOff++; } else stay++;
+          if (k <= 1) { sums[k][0] += t.p; sums[k][1] += decl.p; }
         }
         break;
       }
@@ -110,8 +111,10 @@ const mkInput = (seed, extra, rng) => {
       m.choose(ready || (o.charge.ok ? o.charge : o.guard));
     }
   }
-  check(`③ 相手が動いて届かなくなると、ずれた先の技に替わる(${switched} 回)`, switched >= 1 && switchOk === switched, { switched, switchOk });
-  check(`③ ずれた先に技が無ければ空振り(${whiff} 回)・ダメージなし`, whiff >= 1 && whiffOk === whiff, { whiff, whiffOk });
+  const r0 = sums[0][0] / sums[0][1], r1 = sums[1][0] / sums[1][1];
+  check(`③ 相手が動いても、選んだ技がそのまま出る(ずれ ${off} 回・そのまま ${stay} 回)`, off >= 20 && bad === 0, { off, stay, bad });
+  check(`③ ずれても当たることがある(${hitOff} 回)`, hitOff >= 1, { hitOff });
+  check(`③ 1つずれた命中は、選んだときの表示の約0.75倍(${r1.toFixed(2)} 倍)`, r1 > 0.68 && r1 < 0.82, { r0, r1 });
 }
 
 // ⑤

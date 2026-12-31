@@ -126,7 +126,21 @@ const MSX_FX_TEX = (() => {
   S.halo2 = [240, 70, (x) => { x.translate(120, 35); x.scale(1, 0.26); x.strokeStyle = 'rgba(255,255,255,.4)'; x.lineWidth = 26; x.beginPath(); x.arc(0, 0, 100, 0, TAU); x.stroke(); x.strokeStyle = '#fff'; x.lineWidth = 9; x.stroke(); }];
   S.ribbon = [140, 60, (x) => { x.strokeStyle = '#fff'; x.lineWidth = 15; x.lineCap = 'round'; x.stroke(P('M10 34C34 4 52 6 68 30C84 54 104 54 130 24')); }];
   // ---- 場 ----
-  S.ra = [200, 64, (x) => { x.translate(100, 32); x.scale(0.84, 0.22); x.strokeStyle = '#fff'; x.lineWidth = 8; x.globalAlpha = 0.85; x.beginPath(); x.arc(0, 0, 104, 0, TAU); x.stroke(); x.globalAlpha = 0.4; x.lineWidth = 5; x.setLineDash([9, 8]); x.beginPath(); x.arc(0, 0, 70, 0, TAU); x.stroke(); }];
+  S.ra = [256, 96, (x) => {
+    x.translate(128, 48); x.scale(1, .3);
+    const halo = x.createRadialGradient(0, 0, 60, 0, 0, 124);
+    halo.addColorStop(0, '#fff0'); halo.addColorStop(.58, '#ffffff85'); halo.addColorStop(1, '#fff0');
+    x.fillStyle = halo; x.fillRect(-124, -124, 248, 248);
+    x.strokeStyle = '#fff';
+    for (const [r, w, dash] of [[99, 6, []], [112, 3, [38, 6]], [79, 3, [9, 7]]]) {
+      x.lineWidth = w; x.setLineDash(dash); x.beginPath(); x.arc(0, 0, r, 0, TAU); x.stroke();
+    }
+    x.fillStyle = '#fff';
+    for (let i = 0; i < 8; i++) {
+      x.rotate(TAU / 8); x.beginPath(); x.moveTo(84, 0); x.lineTo(99, -7);
+      x.lineTo(122, 0); x.lineTo(99, 7); x.fill();
+    }
+  }];
   S.peb = [48, 26, (x) => { el(x, 24, 14, 20, 8, '#5a3410'); el(x, 24, 10, 20, 8, lin(x, 0, 2, 0, 18, [[0, '#ffe9b4'], [1, '#c98f35']])); }];
   ['零', '近', '中', '遠'].forEach((s, i) => { S[`d${i}`] = [100, 80, (x) => { x.scale(1.19, 1.21); el(x, 42, 36, 38, 27, '#4a2608'); el(x, 42, 30, 38, 28, '#7a4316'); el(x, 42, 30, 34, 24, rad(x, 42, 30, 36, [[0, '#fff6d2'], [1, '#f3c65a']])); x.fillStyle = '#5a2508'; x.font = '900 32px "Hiragino Sans","Noto Sans CJK JP",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, 42, 31); }]; });
   return S;
