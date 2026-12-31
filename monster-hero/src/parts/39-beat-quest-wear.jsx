@@ -375,7 +375,7 @@ function* beatQuestWearLayersGo(sp, base, gear, ranks, { posed = base, arms = nu
   // 形を変えずに付ける物。pinOn … 胴着・盾に隠れないように、一緒の時だけずらす
   const pinAt = (n) => Object.entries(K.pinOn || {}).reduce((v, [on, P]) => ((spec(on) || (on === 'chest-shield' && spec('chest-towershield'))) && P[n]) || v, K.pin[n]);
   for (const name of pins) {
-    G = spec(name); if (K.face.one) G = { ...G, ...BEAT_QUEST_WEAR_GEAR[name].one }; // 指揮棒は、口に掛からないように先を下へ
+    G = spec(name); if (K.face.one) G = { ...G, ...BEAT_QUEST_WEAR_GEAR[name].one }; // 指揮棒と音叉は、持ち手をひもに結んで、まっすぐ下げる(口にも掛からず、先が外へ突き出ない)
     const s = sheet(), im = gear[name], z = 256 / (im.naturalWidth || im.width), [x, y, size, turn] = pinAt(at9[name]), q = G.s * Math.abs(size);
     s.imageSmoothingQuality = 'high'; // 倍率が負なら左右を返す
     s.translate(x, y); s.scale(Math.sign(size), 1); s.rotate((turn + (G.a || 0)) * Math.PI / 180); s.scale(q, q); s.translate(-G.c[0], -G.c[1]);
