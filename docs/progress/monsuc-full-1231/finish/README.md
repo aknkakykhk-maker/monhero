@@ -6,6 +6,7 @@ Codex の PR #11326 の続き。前の写真・動画は `docs/progress/monsuc-f
 | --- | --- |
 | 大会の受付・詳細(前後) | `1-cup.jpg` |
 | 大会の入り・優勝(前後) | `2-win.jpg` |
+| 修行の画面 | `4-shugyo.jpg` |
 | ごはん・アシスト取得(前後) | `3-meal.jpg` |
 | 大会ごとのトロフィー59種 | `trophies.jpg` |
 | ごはん・果実・賞品22種 | `dishes.jpg` |

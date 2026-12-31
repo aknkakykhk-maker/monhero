@@ -23,6 +23,11 @@ const MSX_KIT_ROOMS_CSS = MSX_KIT_VARS.replace('.msx.kit{', ':is(.mh-msheet:has(
 @media (prefers-reduced-motion:reduce){.msc-hero .tro .msx-cupart,.msx .msx-supper .supper-dish{animation:none!important}}
 .msx .v-bagw .v-bgrid .e{height:48px;line-height:48px}.msx .v-bagw .v-bgrid .e img{width:46px!important;height:46px!important}.msx.kit.land .v-bagw .v-bgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.msx.land .v-cm .tx .r1 b{white-space:nowrap;letter-spacing:-.07em;font-size:12px}
 .msx .v-bagw>.v-big{position:sticky;bottom:0;z-index:4;flex:none;order:9}.msx.kit.land .v-bagw>.v-big{bottom:-8px}.msx.kit.land .v-bagw .v-bgrid :is(div,button){min-height:84px;padding:5px 1px 4px}.msx.kit.land .v-bagw .v-bgrid{gap:6px}
+/* 修行の「上がる見込み」: 押せる範囲は下へだけ広げ、上の行き先の板に重ねない */
+.msx .r3 button.q-pv-h.q-tgl::after{top:0!important;transform:none!important;translate:none!important;bottom:-20px!important;height:auto!important}
+/* 修行: 技の表を1画面に(r1226-634)。選んだ技は黄のふちと番号 */
+.msx .r3 .q-cell .q-no{position:absolute;left:1px;bottom:1px;z-index:5;width:24px;height:24px;border-radius:50%;background:linear-gradient(#ffe477,#f59e0b);color:#3a1c02;font-size:15px;font-weight:900;line-height:24px;text-align:center;box-shadow:0 0 0 2px #3a1c02,0 2px 4px #000a}.msx .r3 .q-cell.sel{outline:3px solid #ffe03d;outline-offset:-1px}
+.msx .v-ft button.go:has(.q-gonm){flex-wrap:wrap;align-content:center;row-gap:0}.msx.s320 .v-ft button.go .q-gonm{display:none}.msx.s320:not(.land) .q-say:has([data-msx-r3-qsay]){display:none}.msx .v-ft button.go .q-gonm{display:block;flex:1 1 100%;text-align:center;font-size:11px;font-weight:800;line-height:1.1;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 /* 見出しの帯と道のり */
 H:not([data-msx-view="play"]) .v-hd{background:#1a0f08e6;border-bottom:1.5px solid #c9963f}H .v-steps>span{background:#1a0f08;border-color:#7d5a2c;color:#d9b877}H .v-steps>span.on{background:linear-gradient(#ffb347,#e8701a);border-color:#ffd976;color:#fff;text-shadow:0 1px 2px #5b1a03}H .v-steps>span.ok{background:#e0a336;border-color:#ffd976;color:#3a2010}
 H .v-h{color:#ffe6ac}
@@ -75,7 +80,7 @@ H .v-p.main.worn .mt{padding-left:30px}
 H .r3 .arc-foe{background:linear-gradient(180deg,#5e3417f2,#24140af2);border:2px solid #c9963f;box-shadow:0 4px 5px #0008}H .r3 .arc-foe small{color:#ffe6ac}
 H .msx-r3-upcards>b{background:linear-gradient(180deg,#4a2c16f2,#24140af2);border:1.5px solid #c9963f}.msx.kit .msx-rk{background:linear-gradient(180deg,#4a2c16f2,#1a0f08f2);box-shadow:0 0 0 1.5px #c9963f}
 H .q-quick button[aria-pressed=true] span{letter-spacing:-.1em;font-size:12px}
-/* お祝いの場面・記念写真・はじめての案内・ボックスの詳細 */
+/* お祝いの場面・記念写真・初めての案内・ボックスの詳細 */
 H .r3 .arc-party{top:9%}H .r3 .arc-party b{background:none;border:13px solid;border-image:var(--k-foot) 40 fill/15px stretch;border-radius:0;box-shadow:none;color:#ffe27a;-webkit-text-stroke:4px #4a1a04;paint-order:stroke fill;font-size:24px;padding:0 14px;filter:drop-shadow(0 4px 3px #0008)}H .r3 .arc-party small{display:table;margin:-4px auto 0;padding:3px 16px;border-radius:6px;background:#1a0f08d9;box-shadow:0 0 0 1.5px #c9963f;color:#ffe27a;font-size:15px;text-shadow:none}
 H .r3 .arc-photo{width:86%;top:9%}H .r3 .arc-photo .pic{height:min(300px,36vh)}H .r3 .arc-photo .cap{color:#8a3210;font-size:14px}
 .msx.kit.s320 .r3 .arc-aid{height:26vh;width:52%}.msx.kit .r3 .arc-foe{z-index:3}

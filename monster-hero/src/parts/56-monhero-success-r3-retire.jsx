@@ -356,7 +356,7 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
       <div className="ap-l">
         <div className="ap-lead" data-msx-r3-assist-when>次の育成で <b>編成に入れると ずっと効く能力</b>を付ける</div>
         <div className="ap-pt">
-          <div className="row"><span className="lb">のこりポイント</span><b className="n">{left}<small> / {points}</small></b><span className="r">{kinds} / {maxKinds}種類</span></div>
+          <div className="row"><span className="lb">残りポイント</span><b className="n">{left}<small> / {points}</small></b><span className="r">{kinds} / {maxKinds}種類</span></div>
           <div className="stack">{picked.map(([id, n]) => <i key={id} style={{ width: `${Math.min(100, (A[id].cost[n - 1] || 0) / Math.max(1, points) * 100)}%`, background: gOf(A[id]).c }}/>)}</div>
           <div className="slots" data-msx-r3-slots>{Array.from({ length: maxKinds }, (_, i) => {
             const e = picked[i]; if (!e) return <span key={i} className="slot"/>;
