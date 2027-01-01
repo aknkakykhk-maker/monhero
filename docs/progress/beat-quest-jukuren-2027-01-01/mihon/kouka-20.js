@@ -99,8 +99,8 @@ const HOOKS = () => {
       take(st, j, m, me, p) { return m !== me ? 1 : (1 - (p.dark || 0) * (me.za || 0)) * (this.life(st) > .5 ? 1 - (p.hide || 0) : 1); },
     },
     dagger: {
-      mul(st, i, m, t, c, me, p, mine) { const n = me.za || 0; let v = n >= 4 && p.all ? 1 + p.all : 1; if (m !== me) return v * (st.zw ? (1 + (p.next || 0)) * (1 + (p.pass || 0)) : 1); if (jt(t)) v *= 1 + me.jk.fx * Math.min(3, me.zd || 0); if (!mine) return v; v *= 1 + (p.per || 0) * n; if (n >= 4) v *= 1 + (p.at4 || 0); me.ze = p.ex && (me.zc || 0) % p.every === p.every - 1 ? 1 : 0; if (me.ze) v *= 1 + p.ex + (jt(t) ? p.jexp || 0 : 0); return v; },
-      after(st, i, m, t, d, me, p, mine) { if (m !== me) { st.zw = 0; return; } if (jt(t)) me.zd = (me.zd || 0) + 1; if (!mine) return; me.zc = (me.zc || 0) + 1; if (p.per) me.za = Math.min(p.max, (me.za || 0) + 1 + (jt(t) ? p.cj || 0 : 0)); if (p.soft) me.zs = p.soft; if (me.ze) { if (p.next) st.zw = 1; if (p.weak) st.zf = p.weak; } },
+      mul(st, i, m, t, c, me, p, mine) { const n = me.za || 0; let v = n >= 4 && p.all ? 1 + p.all : 1; if (m !== me) return v * (st.zw ? (1 + (p.next || 0)) * (1 + (p.pass || 0)) : 1); if (jt(t)) v *= 1 + me.jk.fx * Math.min(3, me.zd || 0); if (!mine) return v; v *= 1 + (p.per || 0) * n; if (n >= 4) v *= 1 + (p.at4 || 0); me.ze = p.ex && (me.zc || 0) % p.every === p.every - 1 ? 1 : 0; if (me.ze) v *= 1 + p.ex; if (jt(t) && me.zb) v *= 1 + (p.jaf || 0); return v; },
+      after(st, i, m, t, d, me, p, mine) { if (m !== me) { st.zw = 0; return; } if (jt(t)) me.zd = (me.zd || 0) + 1; if (!mine) return; me.zc = (me.zc || 0) + 1; me.zb = me.ze; if (p.per) me.za = Math.min(p.max, (me.za || 0) + 1 + (jt(t) ? p.cj || 0 : 0)); if (p.soft) me.zs = p.soft; if (me.ze) { if (p.next) st.zw = 1; if (p.weak) st.zf = p.weak; } },
       take(st, j, m, me, p) { return (1 - (st.zf || 0)) * (m === me ? (1 - (me.zs || 0)) * (1 - (p.dodge || 0) * (me.za || 0)) : 1); }, foe(st) { st.zf = 0; },
     },
   };
