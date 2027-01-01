@@ -40,6 +40,14 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2027-01-02 06:04", type:'update', releaseFlag:'fxBundle', group:'rhythm', helpId:'beat-quest', title:'立っているモンスターが、ゆっくり動きます', status:'new',
+    items:[
+      'ビートクエストの入口・ステータス・お話などで、立っているモンスターが、呼吸に合わせてゆっくり動くようになりました。',
+      'ライガーのしっぽやハムの耳、ピクシーの羽なども少し揺れます。体の後ろに下がるマントも一緒に揺れます。',
+      '設定の「バトル設定」で「待機中の動き」を止めている時と、端末の「動きを減らす」を入れている時は動きません。',
+    ],
+  },
+  {
     date:"2027-01-02 05:21", type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'装備と染めた色が、どの場面でも見えます',
     items:[

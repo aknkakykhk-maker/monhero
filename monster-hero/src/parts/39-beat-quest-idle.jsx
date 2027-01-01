@@ -19,7 +19,7 @@ const BEAT_QUEST_IDLE_CALM = Object.freeze({ Ham: 0.65, Spooky: 0.55, Kuromy: 0.
 
 // ── 絵の切り分け(見えている姿の分だけ・1枚につき1度) ──
 // beatQuestBakeArt が、焼いた絵の URL ごとに作り方(make)を置いていく。切り分ける時は、もう1度だけ同じ絵を作り、体の後ろの装備を分けて受け取る
-const beatQuestIdleBox = new Map(); // いつもの1枚の URL → { sp, side 体の絵の1辺, art ふだんの立ち絵か, make, job 切り分けの約束, cut, refs 出ている数, gone 控えから外れた }
+const beatQuestIdleBox = new Map(); // いつもの1枚の URL → { sp, side 体の絵の1辺, art ふだんの立ち絵か, rear 体の後ろの装備があるか, make, job 切り分けの約束, cut, refs 出ている数, gone 控えから外れた }
 const beatQuestIdleKeep = (url, o) => { beatQuestIdleBox.set(url, { ...o, job: null, cut: null, refs: 0, gone: false }); };
 const beatQuestIdleFree = (o) => { const c = o.cut; o.cut = null; o.job = null; if (c) for (const u of [c.body, ...c.parts.map((q) => q.url)]) try { URL.revokeObjectURL(u); } catch (_) { /* もう無い */ } };
 const beatQuestIdleDrop = (url) => { const o = beatQuestIdleBox.get(url); if (!o) return; beatQuestIdleBox.delete(url); o.gone = true; if (!o.refs) beatQuestIdleFree(o); }; // 出ている間は、絵を消さない
@@ -42,11 +42,12 @@ const beatQuestIdleCut = async ({ sp, side, art }, front, back, plain) => {
   // 装備・武器・持ち上げた腕が掛かっている部位は揺らさない(一緒に切れて、装備が割れるため)
   const gear = plain ? (() => { const a = beatQuestIdleRead(beatQuestIdleSmall(front, W, 0)), b = beatQuestIdleRead(plain), g = new Uint8Array(a.length / 4); for (let i = 0; i < g.length; i++) g[i] = beatQuestIdleGap(a, b, i * 4) > 90 ? 1 : 0; return g; })() : null;
   const worn = (m) => { if (!gear) return false; const n = BEAT_QUEST_IDLE_N, [c, g] = cv(n); g.scale(n / W, n / H); put(g, m); const a = beatQuestIdleRead(c); let all = 0, hit = 0; for (let i = 0; i < gear.length; i++) if (a[i * 4 + 3] > 60) { all++; if (gear[i]) hit++; } return hit > Math.max(3, all * 0.012); };
+  const rest = () => new Promise((ok) => setTimeout(ok, 16)); await rest(); // 1つ切るごとに画面へ手を返す
   const parts = [], [hole, hg] = cv(); // hole … 体から抜く所(部位だけの所。付け根の重なりは体にも残す)
   if (back) { const b = box(back); if (b) { const q = await out(back, [W / 2, (b[1] + (b[3] - b[1]) * 0.12) * H], { anim: 'cape', dur: 4200, delay: 600, layer: 'back' }); if (q) parts.push(q); } }
   for (const [i, q] of list.entries()) {
     const m = masks[i + 1]; if (worn(m)) continue; const [c, g] = cv(); put(g, m); { const [e, x] = cv(); x.drawImage(c, 0, 0); x.globalCompositeOperation = 'destination-out'; put(x, masks[0]); hg.drawImage(e, 0, 0); e.width = 0; }
-    g.globalCompositeOperation = 'source-in'; g.drawImage(front, 0, 0); const o = /(-?[\d.]+)%\s+(-?[\d.]+)%/.exec(q.origin), v = await out(c, at(+o[1] / 100, +o[2] / 100), { anim: q.anim, amp: q.amp * (BEAT_QUEST_IDLE_CALM[sp] || 1), dur: q.dur, delay: q.delay, layer: q.layer }); c.width = 0; if (v) parts.push(v);
+    g.globalCompositeOperation = 'source-in'; g.drawImage(front, 0, 0); const o = /(-?[\d.]+)%\s+(-?[\d.]+)%/.exec(q.origin), v = await out(c, at(+o[1] / 100, +o[2] / 100), { anim: q.anim, amp: q.amp * (BEAT_QUEST_IDLE_CALM[sp] || 1), dur: q.dur, delay: q.delay, layer: q.layer }); c.width = 0; if (v) parts.push(v); await rest();
   }
   if (!parts.length) { hole.width = 0; return null; }
   const [c, g] = cv(); g.drawImage(front, 0, 0); g.globalCompositeOperation = 'destination-out'; g.drawImage(hole, 0, 0); hole.width = 0;
@@ -56,14 +57,15 @@ const beatQuestIdleCut = async ({ sp, side, art }, front, back, plain) => {
 // 切り分けを頼む。絵を焼く列が空いてから、その後ろで1枚ずつ(先に出す絵を待たせない)。始める時に、どこにも出ていなければ(refs が0)やめる。頼んだ画面が閉じても、同じ絵がほかの画面に出ていれば続ける
 const beatQuestIdleAsk = (url) => {
   const o = beatQuestIdleBox.get(url); if (!o) return Promise.resolve(null); if (o.job) return o.job;
+  const rig = o.art && typeof monsterIdleRigOf === 'function' ? monsterIdleRigOf(o.sp) : null; if (!o.rear && !(rig && rig.parts.length)) return (o.job = Promise.resolve(null)); // 揺らす物が無い(モッチー・スエゾーなど)。息だけ
   const job = (async () => {
     for (let q = null; q !== beatQuestArtQueue;) { q = beatQuestArtQueue; await q; await new Promise((ok) => setTimeout(ok, 60)); }
     if (o.refs < 1) { o.job = null; return null; }
     const split = { back: null, plain: null }; let front = null;
     const run = async () => {
-      const shown = await msxFxLoadImg(url); front = await o.make(split); if (!front || !shown) return null;
+      const shown = await msxFxLoadImg(url), rest = () => new Promise((ok) => setTimeout(ok, 16)); front = await o.make(split); if (!front || !shown) return null; await rest();
       // 後から読めた装備などで、いま出ている絵と違う物ができた時は使わない(入れ替わる時に、姿が変わって見えるため)
-      if (front.width !== shown.naturalWidth) return null; const s = beatQuestIdleSmall(front, front.width, 0), g = s.getContext('2d'); if (split.back) { g.globalCompositeOperation = 'destination-over'; g.drawImage(split.back, 0, 0, s.width, s.height); } const a = beatQuestIdleRead(s), c = document.createElement('canvas'); c.width = c.height = front.width; c.getContext('2d').drawImage(shown, 0, 0); /* 縮め方をそろえるため、1度同じ大きさの面へ写す */ const b = beatQuestIdleRead(beatQuestIdleSmall(c, c.width, 0)); c.width = 0; let off = 0; for (let i = 0; i < a.length; i += 4) if (beatQuestIdleGap(a, b, i) > 120) off++; if (off > 12) return null;
+      if (front.width !== shown.naturalWidth) return null; const s = beatQuestIdleSmall(front, front.width, 0), g = s.getContext('2d'); if (split.back) { g.globalCompositeOperation = 'destination-over'; g.drawImage(split.back, 0, 0, s.width, s.height); } const a = beatQuestIdleRead(s), c = document.createElement('canvas'); c.width = c.height = front.width; c.getContext('2d').drawImage(shown, 0, 0); /* 縮め方をそろえるため、1度同じ大きさの面へ写す */ const b = beatQuestIdleRead(beatQuestIdleSmall(c, c.width, 0)); c.width = 0; await rest(); let off = 0; for (let i = 0; i < a.length; i += 4) if (beatQuestIdleGap(a, b, i) > 120) off++; if (off > 12) return null;
       return beatQuestIdleCut(o, front, split.back, split.plain);
     }, turn = beatQuestArtQueue.then(run).catch(() => null); beatQuestArtQueue = turn.then(() => {}, () => {});
     const cut = await turn; for (const c of [front, split.back, split.plain]) if (c && c.width) c.width = 0;
