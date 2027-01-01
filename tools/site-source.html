@@ -445,7 +445,7 @@ html, body { margin:0; padding:0; background:#000; overscroll-behavior:none; -we
 body { height:var(--mh-vh); box-sizing:border-box; padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); }
 html[data-mh-fill] { --mh-vh: min(100lvh, calc(100svh + env(safe-area-inset-top))); height:var(--mh-vh); }
 html[data-mh-fill] body { contain:layout; padding-bottom:0; }
-.mhb { --p:0; position:fixed; inset:0; overflow:hidden; isolation:isolate; box-sizing:border-box; color:#fff; text-align:left; font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif; background:#0a0e2a; }
+.mhb { --p:0; position:fixed; inset:0; overflow:hidden; isolation:isolate; box-sizing:border-box; color:#fff; text-align:left; line-height:1.5; font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif; background:#0a0e2a; }
 #loading.mhb { z-index:99999; }
 #loading[data-hold] { visibility:hidden; }
 .mhb-sky { position:absolute; inset:0; background:linear-gradient(180deg,#070a20 0,#0d1338 64%,#1b2356 100%); }
@@ -1886,7 +1886,7 @@ if (window.__mhBootStartWant) window.__mhBootStartGame();
      ・進み具合は1つの値 --p(0〜1)。動かすのは transform と opacity だけ(幅や位置を書き換えない)
      ・端末の「視差効果を減らす」と、バトル設定「画面の軽さ」の軽め・最軽量(.is-calm)では、動きを止める */
   /* 起動の最初に描く分: ここから */
-  .mhb { --p:0; position:fixed; inset:0; overflow:hidden; isolation:isolate; box-sizing:border-box; color:#fff; text-align:left; font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif; background:#0a0e2a; }
+  .mhb { --p:0; position:fixed; inset:0; overflow:hidden; isolation:isolate; box-sizing:border-box; color:#fff; text-align:left; line-height:1.5; font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif; background:#0a0e2a; }
   #loading.mhb { z-index:99999; }
   /* 扉の形へ組み替え終わるまで見せない(HTML の切れ目がちょうどここへ来ると、前の形の星空が一瞬見えていた・2027-01-01)。すぐ後ろの <script> が外す */
   #loading[data-hold] { visibility:hidden; }
