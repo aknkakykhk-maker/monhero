@@ -47,6 +47,10 @@ const watch = () => {
     const press = (re) => page.evaluate((s) => { const x = [...document.querySelectorAll('button,[role=button]')].filter((e) => e.getClientRects().length && !e.disabled).find((e) => new RegExp(s).test((e.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, re), close = async (n = 12) => { for (let i = 0; i < n; i++) { if (!(await press('^(確認|受け取る|閉じる|OK|次へ|スキップ|あとで|はじめる|わかった)'))) return; await wait(250); } };
     await page.goto(BASE + '/monster-hero/index.html', { waitUntil: 'load', timeout: 90000 }); await passBoot(page, { timeout: 60000 });
     await until('[data-home-fac="rhythm"]', 60000); await wait(1200); await close(); await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]').click()); await until('[data-rhythm-mode-solo]'); await wait(800); await close(); late = 300;
+    // 参考: 曲えらびを開く速さ(--cpu で遅い端末をまねる)。押してから最初の行が描けるまでと、その間のいちばん長い止まり
+    const cpu = Number(val('--cpu')) || 1; if (cpu > 1 && !WEBKIT) await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: cpu });
+    const open = await page.evaluate(() => new Promise((ok) => { const t0 = performance.now(); let last = t0, worst = 0, at = 0; const f = (n) => { worst = Math.max(worst, n - last); last = n; if (!at && document.querySelector('[data-rhythm-song-row]')) at = n - t0; if ((at && n - t0 - at > 1500) || n - t0 > 15000) ok({ at: Math.round(at), worst: Math.round(worst) }); else requestAnimationFrame(f); }; document.querySelector('[data-rhythm-mode-solo]').click(); requestAnimationFrame(f); }));
+    console.log(`   参考: 曲えらびが開くまで ${open.at}ms・いちばん長い止まり ${open.worst}ms`); if (args.includes('--open-only')) return;
     for (let i = 0; i < 4 && !(await has('[data-rhythm-song-row]')); i++) { await page.evaluate(() => document.querySelector('[data-rhythm-mode-solo]')?.click()); await wait(1200); } await until('[data-rhythm-song-row]'); await close();
     // 13行目より下(後から読む行)を見える所に出し、出そろうまで待つ
     await page.evaluate(() => { const r = document.querySelectorAll('[data-rhythm-song-row]')[16]; r.scrollIntoView({ block: 'center' }); }); await wait(4000);
