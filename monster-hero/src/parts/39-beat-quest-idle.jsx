@@ -110,12 +110,13 @@ const beatQuestIdlePlace = (img, el) => {
 };
 // 動かし始め・動かし直しで跳ばないように、いまの形(from)から新しい動きへ、ゆっくりつなぐ
 const beatQuestIdleEase = (el, from, ms = 1100) => {
+  if (typeof KeyframeEffect !== 'function' || !('composite' in KeyframeEffect.prototype)) return null; // 動きを足し合わせられない古い端末では、つながない
   try { const t = getComputedStyle(el).transform, m = new DOMMatrix(t === 'none' ? '' : t).invertSelf().multiplySelf(from); if (![m.a - 1, m.b, m.c, m.d - 1].some((v) => Math.abs(v) > 0.0004) && Math.abs(m.e) + Math.abs(m.f) < 0.05) return null; return el.animate([{ transform: m.toString() }, { transform: 'matrix(1,0,0,1,0,0)' }], { duration: ms, easing: 'cubic-bezier(.4,0,.3,1)', composite: 'add' }); } catch (_) { return null; }
 };
 // 1体ぶん。img いつもの1枚・box 切り分けた絵の箱(まだなら null)・seen 見えた時に呼ぶ
 const beatQuestIdleStart = (img, box, cut, sp, seen) => {
   if (typeof img.animate !== 'function' || getComputedStyle(img).animationName !== 'none') return null; // 場面の側で動いている絵には足さない
-  const room = img.closest('[data-bq-room]'), slot = room ? [...room.querySelectorAll('img[data-bq-stand-art]')].indexOf(img) : 0, [dur0, top, sx, sy, tilt] = beatQuestIdleBreath(sp), dur = Math.round(dur0 * (1 + [0, 0.07, -0.05][slot % 3])), now = performance.now(), from = (d, lag = 0) => -((now + lag + slot * 0.37 * d) % d); // 拍は時計で決める(絵を替えて動かし直しても、続きから)
+  const room = img.closest('[data-bq-room]'), slot = room ? [...room.querySelectorAll('img[data-bq-stand-art]')].indexOf(img) : 0, [dur0, top, sx, sy, tilt] = beatQuestIdleBreath(sp), dur = Math.round(dur0 * (1 + [0, 0.07, -0.05][slot % 3])), now = performance.now(), from = beatQuestIdleStill() ? () => 0 /* 動かさない設定の時は、止まった形のまま */ : (d, lag = 0) => -((now + lag + slot * 0.37 * d) % d); // 拍は時計で決める(絵を替えて動かし直しても、続きから)
   const was = img.__bqPose; if (!img.getAnimations().length || img.__bqBase === undefined) img.__bqBase = getComputedStyle(img).transform;
   const base = img.__bqBase, b = base && base !== 'none' ? `${base} ` : '', k = (x, y, r) => `${b}rotate(${r}deg) scale(${x},${y})`, ease = 'cubic-bezier(.42,0,.5,1)';
   const keys = tilt ? [{ transform: k(1, 1, -tilt), easing: ease }, { transform: k(sx, sy, 0), offset: 0.25, easing: ease }, { transform: k(1, 1, tilt), offset: 0.5, easing: ease }, { transform: k(sx, sy, 0), offset: 0.75, easing: ease }, { transform: k(1, 1, -tilt) }] : [{ transform: k(1, 1, 0), easing: ease }, { transform: k(sx, sy, 0), offset: top, easing: ease }, { transform: k(1, 1, 0) }], D = tilt ? dur * 2 : dur, T = { duration: D, iterations: Infinity, delay: from(D) };
