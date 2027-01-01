@@ -30,12 +30,12 @@ const WHO = {
   nonew4: { plan: std, world: { new4: false } },
   noitem: { plan: { ...std, items: false }, world: {} },
 };
-const NA = { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 2, 7: 2, 8: 2, 9: 2, 10: 3, 11: 1, 12: 2, 13: 1, 14: 2, 15: 1, 16: 2, 17: 2, 18: 2, 19: 3, 20: 3 }; // いやらしさ(嫌な技の数)
+const NA = { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 2, 7: 2, 8: 2, 9: 2, 10: 3, 11: 1, 12: 2, 13: 1, 14: 2, 15: 1, 16: 2, 17: 2, 18: 2, 19: 3, 20: 3, 21: 1, 22: 2, 23: 1, 24: 1, 25: 2, 26: 1, 27: 1, 28: 1, 29: 2, 30: 2 }; // いやらしさ(嫌な技の数)
 const K = 0.146569; // 第20話が1000点になる数。固定
-const line = (no) => 29 + 971 * ((no - 1) / 19) ** 1.708;
-const point = ({ hp, def, atk, spd, sum }, na) => {
+const line = (no) => 29 + 67 * (no - 1) ** 1.10; // 社長 r1226-742
+const point = ({ hp, def, atk, spd, sum, twice = 1 }, na) => {
   const ae = Math.min(atk, 50) + Math.max(0, atk - 50) * .08, cut = 300 / (300 + def * .9 + ae * .45);
-  return K * Math.sqrt(hp / cut * sum * spd / 60) * (1 + .06 * na);
+  return K * Math.sqrt(hp / cut * sum * spd * twice / 60) * (1 + .06 * na);
 };
 if (!isMainThread) {
   const { jobs, samples, tries, from, to, foe, game } = workerData, who = WHO[workerData.who];
@@ -62,7 +62,7 @@ if (!isMainThread) {
         const observe = (b) => {
           if (b.foe.kind !== 'boss' || seen++) return;
           const f = b.foe, m = b.members, mean = (g) => m.reduce((n, y) => n + g(y), 0) / m.length;
-          Object.assign(row, { name: f.name, hp: f.hpMax, atk: Math.max(f.pow, f.wise), def: f.tough, spd: f.speed, lv: m[0].lv, hpMax: mean((y) => y.hpMax), pow: mean((y) => Math.max(y.pow, y.wise)), tough: mean((y) => y.tough) });
+          Object.assign(row, { name: f.name, hp: f.hpMax, atk: Math.max(f.pow, f.wise), def: f.tough, spd: f.speed, twice: Q.beatQuestIslandTwice(b) ? 2 : 1, lv: m[0].lv, hpMax: mean((y) => y.hpMax), pow: mean((y) => Math.max(y.pow, y.wise)), tough: mean((y) => y.tough) });
           row.boss++;
         };
         const trace = (a, b, now) => {
@@ -105,7 +105,7 @@ function run({ who, samples = 2, tries = 3, from = 1, to = 20, foe = {}, game = 
     for (let no = from; no <= to; no++) {
       const L = all.filter((r) => r.no === no); if (!L.length) continue;
       const S = (k) => L.reduce((n, r) => n + (r[k] || 0), 0), B = L.filter((r) => r.boss), M = (k) => B.reduce((n, r) => n + r[k], 0) / B.length;
-      const r = { no, name: B[0]?.name, groups: L.length, win: 100 * S('win') / S('n'), road: 100 * S('road') / S('n'), left: S('left') / S('win'), rounds: S('rounds') / S('win'), hp: M('hp'), atk: M('atk'), def: M('def'), spd: M('spd'),
+      const r = { no, name: B[0]?.name, groups: L.length, win: 100 * S('win') / S('n'), road: 100 * S('road') / S('n'), left: S('left') / S('win'), rounds: S('rounds') / S('win'), hp: M('hp'), atk: M('atk'), def: M('def'), spd: M('spd'), twice: M('twice'),
         sum: S('sum') / S('acts'), frac: 100 * S('frac') / S('hits'), dpr: S('dealt') / S('turns'), lv: M('lv'), hpMax: M('hpMax'), pow: M('pow'), tough: M('tough') };
       rows[no] = { ...r, point: point(r, NA[no]), line: line(no) };
     }

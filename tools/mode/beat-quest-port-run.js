@@ -2,11 +2,11 @@
 // 保存と通信は行わない。係数や敵の能力を測定側に置かない。
 'use strict';
 const assert = require('node:assert/strict');
-const Q = require('./beat-quest-measure').measurePort({ journey: true });
+const Q = require('./beat-quest-measure').measurePort({ journey: true, island: true });
 const range = (lo, hi) => Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
 const chapter = no => {
-  assert(Number.isInteger(no) && no >= 1 && no <= 20);
-  return no <= 10 ? 1 : 2;
+  assert(Number.isInteger(no) && no >= 1 && no <= 30);
+  return Math.ceil(no / 10);
 };
 const seedOf = (sample, no, kind = 0, retry = 0) =>
   ((Math.imul(sample + 1, 0x9e3779b1) ^ Math.imul(no, 0x85ebca77) ^ Math.imul(kind, 0xc2b2ae3d) ^ Math.imul(retry, 0x27d4eb2d)) >>> 0) || 1;
@@ -101,7 +101,7 @@ function damage(before, hit, result) {
 // 生き残った場合も試す。第16話は起きた直後から順番に撃たせ、寝起きの補正も本体に任せる。
 function unguarded(b, guardRate = 0) {
   const f = b.foe;
-  assert(f.port || (b.run.train && b.run.ch === 2 && !f.set), '港の敵だけを対象にする');
+  assert(f.port || (b.run.train && b.run.ch >= 2 && !f.set), '港の敵だけを対象にする');
   const report = { shots: 0, peak: 0, lethal: 0 };
   for (let acts = 0; acts < f.techs.length; acts++) {
     const foe = { ...f, acts };
@@ -176,12 +176,15 @@ function playOne(b, opt, result, rng) {
       const who = now.who === 'ally' && b.members[now.i];
       const m = who && { ...who, techs: who.techs.filter(t => !Q.beatQuestTechLocked(b, who, Q.beatQuestTechById(who.sp, t, who))) };
       // 186の固定隊は支援専用技を攻撃候補に入れない。拾った装備で進むBは第1章の通し測定と同じ選び方。
-      const id = !m ? null : Q.beatQuestPickTechFor(opt.regroup ? economical(m) : opt.vary ? m : {
+      // uniqUse … 島の専用武器を進んで使う人。ガッツが足りれば、自分の番の2回に1回は、その技を選ぶ
+      const own = m && opt.uniqUse && !result.uniqLast?.[now.i] ? m.techs.find(t => { const x = Q.beatQuestTechById(m.sp, t, m); return x?.islandUq && x.guts <= m.guts; }) : null;
+      const id = !m ? null : own ? own : Q.beatQuestPickTechFor(opt.regroup ? economical(m) : opt.vary ? m : {
         ...m, techs: m.techs.filter(t => !Q.beatQuestTechById(m.sp, t, m)?.help),
       }, rate);
       const marv = Math.max(0, rate - .2);
       const perf = { rate, crit: false, marv, just: marv * .3, mJ: Math.round(marv * 20), nJ: 20, done: true };
       const played = id !== Q.BEAT_QUEST_REST_ID;
+      if (opt.uniqUse && m) { result.uniqPlays = (result.uniqPlays || 0) + (own ? 1 : 0); result.allyPlays = (result.allyPlays || 0) + 1; result.uniqLast = { ...result.uniqLast, [now.i]: !!own }; }
       b = Q.beatQuestTurnApply(b, played ? perf : 0, id);
       if (b.run.lap && played) b.run.hand = true;
     }

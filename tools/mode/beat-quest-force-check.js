@@ -151,6 +151,8 @@ ok('大剣はランク3・譜面は HELL 並みまで・防御ダウン中の役
   const shown = Array.from({ length: 11 }, (_, i) => i + 1).map((no) => [false, true].map((got) => Q.beatQuestStoryForce(Q.beatQuestForceNeed(no, no >= 5 ? 3 : no >= 3 ? 2 : 1, got), no)));
   ok('第1〜11話の推奨は、話が進むほど上がる(第9話 3,300・第10話 4,700)', shown.every(([a], i) => !i || a >= Math.max(...shown[i - 1])) && shown[8][1] === 3300 && shown[9][1] === 4700, shown.map((x) => [...new Set(x)].join('/')).join(' '));
   ok('第9・10話の譜面の段は、見せる推奨と一緒に動かない', [9, 10].every((no) => { const b = Q.beatQuestForceNeed(no, 3); return Q.beatQuestDanForce(b, no) === Math.round(b * (1 + (no - 2) * .002)); }));
+  const isle = Array.from({ length: 11 }, (_, i) => Q.beatQuestStoryForce(Q.beatQuestForceNeed(i + 20), i + 20));
+  ok('第20〜30話の推奨は、話が進むほど上がる(第28話も第29話より低い)', isle.every((v, i) => !i || v > isle[i - 1]), isle.join(' '));
   ok('壁の話(r1226-567)の推奨は、前後の話より高い', WALL.every((no) => at(no) > at(no - 1) && at(no) > at(no + 1)));
 }
 // 第4話は2体で挑む。話数と同じLvの3体では見えない、低成績での難しさも自然な育ち方で検査する。

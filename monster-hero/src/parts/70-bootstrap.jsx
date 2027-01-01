@@ -3490,8 +3490,8 @@ const createAnimationStyle = () => {
       [data-story-bg][data-story-bg-frame="game"]::before, [data-story-bg][data-story-bg-frame="game"]::after { top: 14px; left: 14px; right: 14px; bottom: 14px; }
       [data-story-bg-frame-label] { top: 6px; }
       /* 第1・2章と迷いの森の題札は、横画面の台詞欄の上に2行とも収める。 */
-      :is([data-event-story^="bq_ch1_ep"],[data-event-story^="bq_ch2_ep"],[data-event-story^="bq_ch5_ep"]) [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
-      :is([data-event-story^="bq_ch1_ep"],[data-event-story^="bq_ch2_ep"],[data-event-story^="bq_ch5_ep"]):has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
+      :is([data-event-story^="bq_ch1_ep"],[data-event-story^="bq_ch2_ep"],[data-event-story^="bq_ch3_ep"],[data-event-story^="bq_ch5_ep"]) [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
+      :is([data-event-story^="bq_ch1_ep"],[data-event-story^="bq_ch2_ep"],[data-event-story^="bq_ch3_ep"],[data-event-story^="bq_ch5_ep"]):has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
       /* 雷の峠・からくりの町の題札。横長でもゲーム枠の上に題字が出ないようにする。 */
       :is([data-event-story^="bq_ch7_ep"],[data-event-story^="bq_ch8_ep"]) [data-story-banner-big] { padding-block: 4px !important; font-size: 21px !important; }
       :is([data-event-story^="bq_ch7_ep"],[data-event-story^="bq_ch8_ep"]):has([data-story-banner-big]) [data-story-bg-frame-label] { visibility: hidden; }
@@ -3746,7 +3746,7 @@ const createAnimationStyle = () => {
       [data-event-story][data-bq-story-fit] [data-bq-stand="3"][data-mons] {--side:var(--bq-fit-side);--s:min(calc(var(--side) * .69),calc(var(--mh-vh) * .36));}
       [data-event-story][data-bq-story-fit] [data-bq-stand="3"][data-mons] > span {width:var(--s) !important;height:calc(var(--s) * 1.2) !important;max-height:none;}
       [data-event-story][data-bq-story-fit] [data-bq-stand="3"][data-mons] > span:nth-child(1) {width:var(--s) !important;left:calc((var(--side) - var(--s)) / 2) !important;}
-      [data-event-story][data-bq-story-fit] [data-bq-stand="3"][data-mons] > span:nth-child(2) {width:calc(var(--s) * .9) !important;right:calc(var(--side) * .6 - var(--s) * .45) !important;bottom:calc(var(--mh-vh) * .37) !important;}
+      [data-event-story][data-bq-story-fit] [data-bq-stand="3"][data-mons] > span:nth-child(2) {width:calc(var(--s) * .87) !important;right:calc(var(--side) * .6 - var(--s) * .435) !important;bottom:calc(var(--mh-vh) * .355) !important;}
       [data-event-story][data-bq-story-fit] [data-bq-stand="3"][data-mons] > span:nth-child(3) {width:var(--s) !important;right:calc(var(--side) * .37 - var(--s) / 2) !important;}
       /* 相棒を選んだ光の見せ場は中央のまま、跳ねる時の余白18pxを実測の説明帯・台詞板の間に確保する。 */
       [data-event-story][data-bq-story-fit] [data-bq-stand="1"][data-joy] > .mon {
@@ -3817,8 +3817,8 @@ const createAnimationStyle = () => {
     @keyframes storyBanner { 0% { opacity: 0; transform: translate(-50%, calc(-50% - 8px)) scale(.9); } 45% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } 70%, 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
     @keyframes storyShakeA { 0%, 100% { transform: translate(0,0); } 12% { transform: translate(-6px,3px); } 24% { transform: translate(6px,-4px); } 36% { transform: translate(-5px,-3px); } 48% { transform: translate(5px,3px); } 62% { transform: translate(-3px,2px); } 78% { transform: translate(3px,-2px); } }
     @keyframes storyShakeB { 0%, 100% { transform: translate(0,0); } 12% { transform: translate(-6px,3px); } 24% { transform: translate(6px,-4px); } 36% { transform: translate(-5px,-3px); } 48% { transform: translate(5px,3px); } 62% { transform: translate(-3px,2px); } 78% { transform: translate(3px,-2px); } }
-    [data-story-shake="0"] { animation: storyShakeA .7s ease-in-out both; }
-    [data-story-shake="1"] { animation: storyShakeB .7s ease-in-out both; }
+    [data-story-shake="0"] { animation: storyShakeA .7s var(--story-shake-at,0s) ease-in-out both; }
+    [data-story-shake="1"] { animation: storyShakeB .7s var(--story-shake-at,0s) ease-in-out both; }
     @media (prefers-reduced-motion: reduce) {
       [data-story-shake], [data-story-guest], [data-story-fx-flash], [data-story-banner], [data-story-pop] { animation: none !important; }
       /* 帯は動きで真ん中へ寄せていたので、動きを止めたときも真ん中に置く(2026-11-23 止めると右へずれて切れていた) */

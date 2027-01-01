@@ -24,6 +24,9 @@ const BEAT_QUEST_STAND_ART = Object.freeze({
   npc_net: { src: () => assistantById('npc_net').image },
   npc_minion: { src: () => 'images/monsters/bq-blackband-member.png' },
   npc_mia: { src: () => 'images/monster-body-s/Mia.webp' },
+  // 第3章: 箱をのぞくチェレ(第27話・箱ごと1枚)・鈴を抱くチェレ(第28話)/ 第28話の回想に立つ、小さいころのみゅあともちまる(第0章と同じ絵)
+  chere_peek: { src: () => 'images/story-guests/bq3_chere_peek.webp' }, chere_bell: { src: () => 'images/story-guests/bq3_chere_bell.webp' },
+  bq0_young_mua: { src: () => 'images/story-guests/bq0_young_mua.webp' }, bq0_mochimaru: { src: () => 'images/monsters/mocchi.png' },
   port_keeper: { src: () => BEAT_QUEST_STORY_ART[12] },
   port_hauler: { src: () => BEAT_QUEST_STORY_ART[13] },
   port_flower: { src: () => BEAT_QUEST_STORY_ART[14] },
@@ -36,6 +39,8 @@ const BEAT_QUEST_STAND_ART = Object.freeze({
 });
 //   台本の行の roll:[[助手の id, 役], …] … ゲーム画面の枠の中に、絵・名前・役が1人ずつ順に映る(押せば待たずに次の行へ)
 const BeatQuestCastRoll = ({ roll, wide }) => <div data-bq-roll data-wide={wide ? '' : undefined}>{roll.map(([id, role], i) => { const w = assistantById(id); return w ? <div key={id} style={{ '--i': i }}><AssistantFace who={w} size={56} accent={w.accent} expression="happy" /><p><b>{w.name}</b><small>{role}</small></p></div> : null; })}</div>;
+// 島の相手(39-beat-quest-island-story.jsx)も同じ立ち方で引く
+const beatQuestStandArt = (id) => (Object.prototype.hasOwnProperty.call(BEAT_QUEST_STAND_ART, id) ? BEAT_QUEST_STAND_ART[id] : typeof BEAT_QUEST_ISLAND_CAST === 'object' && Object.prototype.hasOwnProperty.call(BEAT_QUEST_ISLAND_CAST, id) ? BEAT_QUEST_ISLAND_CAST[id] : null);
 // 台本を組み立てる時に、立ち絵の印を埋める。敵の名前を絵の id に替え、印の無い場面(第1章・ゲームの中)は話している人を立たせる
 const beatQuestStandFoe = (id) => { const [, sp, tint] = String(id).split(':'), m = beatQuestMonOf(sp); return m && (m.imgUrl || m.iconUrl) ? { src: m.imgUrl || m.iconUrl, tint: tint || '' } : null; };
 const beatQuestStandFill = (rows, no) => {
@@ -121,10 +126,10 @@ const BeatQuestPortCue = ({ cue, wide, distant, loan, reply }) => (
     </svg> : null}
   </div>
 );
-const BeatQuestPortStand = ({ script, step, port = false }) => {
+const BeatQuestPortStand = ({ script, step, port = false, island = false }) => {
   const wide = useBeatQuestWideView(); // 横画面(縦横ボタンで回した横も)
-  const line = script[step] || {}, cue = port && line.portFx;
-  const ids = port && (line.weaponArt || line.memory || line.bandBig) ? [] : beatQuestStandAt(script, step);
+  const line = script[step] || {}, cue = port && line.portFx, isle = island && line.islandFx, foe = island && line.islandArt ? 'island' + line.islandArt : line.portArt;
+  const ids = port && (line.weaponArt || (line.memory && !island) || line.bandBig) ? [] : beatQuestStandAt(script, step);
   // 第19話。立ち絵を引き継ぐ間は糸も残す。勝利後は最初の地の文の間に足、弓の順で外す。
   let threads = null;
   if (port && ids.includes('npc_minion')) {
@@ -135,16 +140,18 @@ const BeatQuestPortStand = ({ script, step, port = false }) => {
     }
   }
   // portArt はその行で指をさす相手。戦う時の原画を見せ、台詞と顔は話している人のままにする。
-  if (port && ids.length === 1 && Object.prototype.hasOwnProperty.call(BEAT_QUEST_STAND_ART, line.portArt)) ids.push(line.portArt);
+  if (port && ids.length === 1 && beatQuestStandArt(foe)) ids.push(foe);
   const mood = (id) => beatQuestStandSaid(script, step, id, port).e;
-  const roll = Array.isArray(line.roll) ? line.roll : null; if (!ids.length && !line.cut && !roll && !cue) return null;
+  const roll = Array.isArray(line.roll) ? line.roll : null; const tint = island ? beatQuestIslandTint(script, step) : ''; if (!ids.length && !line.cut && !roll && !cue && !isle && !tint) return null;
   return (<>
     <ViewCss>{BEAT_QUEST_STAND_CSS}</ViewCss>
     {port ? <ViewCss>{BEAT_QUEST_PORT_CSS}</ViewCss> : null}
-    {ids.length ? <div data-bq-stand={ids.length} data-bq-port={port ? '' : undefined} data-wide={wide ? '' : undefined} aria-hidden="true">{ids.map((id, i) => {
-      const a = BEAT_QUEST_STAND_ART[id], now = line.who === id;
+    {island ? <ViewCss>{BEAT_QUEST_ISLAND_STORY_CSS}</ViewCss> : null}
+    {tint ? <i key={tint} data-bq-island-tint={tint} aria-hidden="true" /> : null}
+    {ids.length ? <div data-bq-stand={ids.length} data-bq-tint={tint || undefined} data-bq-port={port ? '' : undefined} data-wide={wide ? '' : undefined} aria-hidden="true">{ids.map((id, i) => {
+      const mob = id.startsWith('foe:') ? beatQuestStandFoe(id) : null, a = mob ? { src: () => mob.src } : beatQuestStandArt(id), now = line.who === id; if (!a) return null; // foe: … 道中の相手
       const side = port ? (i === 1 || (ids.length === 1 && id === 'npc_mia') ? 'r' : 'l') : a.side;
-      return <span key={id} data-cast={port ? id : undefined} className={`${side}${now ? ' now' : line.who && id !== line.portArt ? ' off' : ''}`}>
+      return <span key={id} data-cast={port ? id : undefined} className={`${side}${now ? ' now' : line.who && id !== foe && !mob ? ' off' : ''}`}>
         <img src={a.src(mood(id))} alt="" draggable={false} />
         {id === 'npc_minion' && threads && typeof BeatQuestPortThreads === 'function' ? <svg key={threads} data-bq-port-cue={threads} viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax meet"><BeatQuestPortThreads /></svg> : null}
         {id === 'port_knot' && typeof BeatQuestPortKnot === 'function' ? <svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax meet"><circle cx={BEAT_QUEST_PORT_TIE.at[0]} cy={BEAT_QUEST_PORT_TIE.at[1]} r="104" fill="#ffb4d544" /><BeatQuestPortKnot /></svg> : null}
@@ -153,6 +160,7 @@ const BeatQuestPortStand = ({ script, step, port = false }) => {
     {cue && !threads ? <BeatQuestPortCue key={cue === 'night' ? 'night' : step} cue={cue} wide={wide}
       distant={cue === 'glove' && script.some((row) => row.bg === 'bq2_fog_bridge')}
       loan={cue === 'glove' && line.band} reply={cue === 'glove' && script[step - 1]?.portFx === 'glove'} /> : null}
+    {isle ? <BeatQuestIslandCue key={beatQuestIslandCueFrom(script, step)} cue={isle} big={line.islandBig} wide={wide} band={line.band} solo={ids.length === 1} live /> : null}
     {roll ? <BeatQuestCastRoll roll={roll} wide={wide} /> : null}
     {line.cut === 'slide' ? <i key={`cut${step}`} data-bq-cut aria-hidden="true" /> : null}
   </>);
@@ -207,8 +215,8 @@ const BEAT_QUEST_STAND_CSS = `
 @keyframes bqJoy{0%{opacity:0;transform:scale(.55) translateY(-14%)}45%{opacity:1;transform:scale(.86) translateY(0)}65%{transform:scale(.9) translateY(-9%)}100%{transform:none}}@keyframes bqJoyTurn{to{transform:rotate(1turn)}}
 @keyframes bqStandCut{from{transform:translateX(-20%)}to{transform:translateX(130%)}}
 [data-bq-stand][data-wide]{top:calc(var(--mh-sa-top,0px) + 8px);bottom:0}[data-bq-stand][data-wide] .r,[data-bq-stand="1"][data-wide] .r{left:auto;right:0;margin:0;width:max(100px,calc((var(--mh-vw,100vw) - var(--bq-sw,28rem)) / 2))}[data-bq-stand][data-wide] .l{left:0;width:max(98px,calc((var(--mh-vw,100vw) - var(--bq-sw,28rem)) / 2 - 10px));top:auto;bottom:0}[data-bq-stand][data-wide] .foe img{max-height:calc(var(--mh-vh) * .62)}[data-bq-stand][data-wide] .g,[data-bq-stand="1"][data-wide] .g{left:auto;right:6px;margin:0;bottom:0;width:max(104px,calc((var(--mh-vw,100vw) - var(--bq-sw,28rem)) / 2 - 14px))}[data-bq-stand][data-wide] .g img{max-height:calc(var(--mh-vh) * .9)}[data-bq-stand][data-wide] .mon{right:14px;bottom:2%;width:max(96px,calc((var(--mh-vw,100vw) - var(--bq-sw,28rem)) / 2 - 30px))}[data-bq-stand][data-wide][data-mons]{justify-content:space-between;gap:0;padding:0 14px}[data-bq-stand="1"][data-wide][data-mons]{justify-content:flex-end}[data-bq-stand][data-wide][data-mons] .mon{right:auto;flex:none;width:max(96px,calc((var(--mh-vw,100vw) - var(--bq-sw,28rem)) / 2 - 30px))}[data-bq-stand][data-wide] .l img{max-height:calc(var(--mh-vh) * .93);object-fit:contain;object-position:50% 100%}
-/* 横で3体: 左に1体・右に2体。窓の横の空き --side は狭いけれど縦に長いので、右は手前と奥の2段にして、大きいまま重ねない */
-[data-bq-stand="3"][data-wide][data-mons]{--side:calc((var(--mh-vw,100vw) - var(--bq-sw,28rem)) / 2);--s:min(calc(var(--side) * .69),calc(var(--mh-vh) * .36))}[data-bq-stand="3"][data-wide][data-mons] .mon{position:absolute;left:auto;right:calc(var(--side) * .37 - var(--s) / 2);bottom:2%;width:var(--s)}[data-bq-stand="3"][data-wide][data-mons] .mon:nth-child(1){right:auto;left:calc((var(--side) - var(--s)) / 2)}[data-bq-stand="3"][data-wide][data-mons] .mon:nth-child(2){right:calc(var(--side) * .6 - var(--s) * .45);bottom:calc(var(--mh-vh) * .37);width:calc(var(--s) * .9)}
+/* 横で3体: 左に1体・右に2体。窓の横の空き --side は狭いけれど縦に長いので、右は手前と奥の2段にして、大きいまま重ねない。奥は入口と同じ87%・足もとに影(浮いて見えないように) */
+[data-bq-stand="3"][data-wide][data-mons]{--side:calc((var(--mh-vw,100vw) - var(--bq-sw,28rem)) / 2);--s:min(calc(var(--side) * .69),calc(var(--mh-vh) * .36))}[data-bq-stand="3"][data-wide][data-mons] .mon{position:absolute;left:auto;right:calc(var(--side) * .37 - var(--s) / 2);bottom:2%;width:var(--s)}[data-bq-stand="3"][data-wide][data-mons] .mon:nth-child(1){right:auto;left:calc((var(--side) - var(--s)) / 2)}[data-bq-stand="3"][data-wide][data-mons] .mon:nth-child(2){right:calc(var(--side) * .6 - var(--s) * .45);bottom:calc(var(--mh-vh) * .378);width:calc(var(--s) * .87)}[data-bq-stand="3"][data-wide][data-mons] .mon::before{content:"";position:absolute;left:8%;right:8%;bottom:-6%;height:15%;border-radius:50%;background:radial-gradient(closest-side,#140c06d9,#140c06b0 50%,#140c0600)}
 [data-bq-stand="1"][data-wide][data-mons][data-joy]{bottom:calc(var(--story-sheet-h,100px) - 3px);justify-content:center}[data-bq-stand="1"][data-wide][data-mons][data-joy] .mon{bottom:0;width:calc((var(--mh-vh) - var(--story-sheet-h,100px)) * .64)}
 @media(prefers-reduced-motion:reduce){[data-bq-stand][data-joy] .mon::before{animation:none}[data-bq-stand] span,[data-bq-roll]>div{animation:none;transition:none}[data-bq-cut]{display:none}}
 `;
@@ -217,12 +225,15 @@ const BEAT_QUEST_PORT_CSS = `
 [data-event-story^="bq_ch2_ep"] [data-story-speaker="issa"] [data-assistant-face] img{object-fit:cover!important;object-position:50% 0!important}
 [data-event-story]:has([data-bq-port],[data-bq-port-cue="pearl"],[data-bq-port-cue][data-loan]) [data-story-banner]:not([data-story-banner-big]){top:calc(var(--mh-sa-top,0px) + 31px)!important;translate:0 50%}
 /* ワトソンくんの言葉は上段。実測した吹き出しの下端から地の文と人物を並べる。 */
-[data-event-story^="bq_ch2_ep"][data-story-has-stage]:has([data-bq-port]) [data-story-banner]:not([data-story-banner-big]){top:calc(var(--story-stage-bottom,136px) + 14px)!important;translate:0 50%}
-[data-event-story^="bq_ch2_ep"][data-story-has-stage]:has([data-story-banner]) [data-bq-stand][data-bq-port]:not([data-wide]){top:calc(var(--story-stage-bottom,136px) + 148px)}
+:is([data-event-story^="bq_ch2_ep"],[data-event-story^="bq_ch3_ep"])[data-story-has-stage]:has([data-bq-port]) [data-story-banner]:not([data-story-banner-big]){top:calc(var(--story-stage-bottom,136px) + 14px)!important;translate:0 50%}
+:is([data-event-story^="bq_ch2_ep"],[data-event-story^="bq_ch3_ep"])[data-story-has-stage]:has([data-story-banner]) [data-bq-stand][data-bq-port]:not([data-wide]){top:calc(var(--story-stage-bottom,136px) + 148px)}
 [data-event-story]:has([data-bq-port-cue="bow"]) [data-story-speaker="npc_minion"] [data-assistant-face] img{transform:scale(2.05);transform-origin:59% 39%}
 [data-bq-port-cue="bow"]{display:grid;place-items:center;background:radial-gradient(ellipse at center,#ffeacc98,transparent 51%)}
 [data-bq-stand][data-bq-port] span{width:50%;height:96%;bottom:0}
 [data-bq-stand][data-bq-port] .l{left:0}
+/* 第27話: 屋根より高い金の箱。箱ごとのチェレを、人の後ろに大きく */
+[data-bq-stand][data-bq-port] [data-cast="chere_peek"]{z-index:0}
+[data-bq-stand][data-bq-port] [data-cast="chere_peek"] img{transform:scale(1.85);transform-origin:76% 92%}
 [data-bq-stand][data-bq-port] .r{right:0;left:auto;margin:0}
 [data-bq-stand][data-bq-port] span img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
 /* 門の向こうで最初に見えるのは天井の影。広間の床から離して、ひれの輪郭だけを見せる。 */
@@ -236,6 +247,7 @@ const BEAT_QUEST_PORT_CSS = `
 @media(prefers-reduced-motion:reduce){[data-bq-port-cue="loosen"]{display:none}}
 [data-bq-stand][data-bq-port][data-wide] span{width:max(0px,calc((100% - 28rem) / 2));height:94%;bottom:2%}
 [data-bq-stand][data-bq-port][data-wide] .l img{max-height:100%}
+[data-bq-stand][data-bq-port][data-wide] [data-cast="chere_peek"] img{transform:scale(1.5);transform-origin:50% 92%}
 [data-bq-stand][data-bq-port]:not([data-wide]){top:calc(var(--mh-sa-top,0px) + 16px)}
 [data-event-story]:has([data-story-banner],[data-story-stage]) [data-bq-stand][data-bq-port]:not([data-wide]){top:calc(var(--mh-sa-top,0px) + 158px)}
 [data-bq-port-cue]{pointer-events:none;position:absolute;z-index:1;inset:var(--mh-sa-top,0px) 0 var(--story-sheet-h,50vh);overflow:hidden}

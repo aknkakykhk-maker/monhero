@@ -132,7 +132,8 @@ for (const [i, names] of stages.entries()) {
   assert.equal(Q.beatQuestFoeTechNow(replay).name, names[1 + replay.foe.port.next]);
 }
 assert.equal(start(10, { ch: 1 }).foe.port, undefined);
-assert.equal(start(21, { ch: 3 }).foe.port, undefined);
+assert.equal(start(21, { ch: 3 }).foe.port.no, 21); // 宝箱の島も同じ土台(beat-quest-island-rules-check.js)
+assert.equal(start(31, { ch: 4 }).foe.port, undefined);
 assert.equal(start(20, { ch: 0 }).foe.port, undefined);
 assert.equal(start(20, { gear: false }).foe.port, undefined);
 assert.equal(start(20, { boss: Q.BEAT_QUEST_TURN_BOSSES[0] }).foe.port, undefined);

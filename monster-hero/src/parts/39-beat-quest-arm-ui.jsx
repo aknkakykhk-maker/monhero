@@ -3,6 +3,7 @@
 // 札に出す役割のひとこと(全角7字まで。くわしい文は役割の表の say)
 // 見比べの一覧で名前の下に出す、効果の短い字(社長 r1223-925: 話し言葉でなく「条件：数字」)。数字は武器の表(BEAT_QUEST_ARM_ROLES)から出す。横844の3列で1行に入る長さ(11px で93px)まで。防↓などは戦いの画面の印と同じ字
 const beatQuestArmShort = (form, sp = '', line = 1, w = null) => {
+  if (w && w.uniq === 'island_spear') return '追撃→軽減→強化';
   if (BEAT_QUEST_ARM_ALL_ON && Object.hasOwn(BEAT_QUEST_ARM_ALL, String(sp))) return beatQuestArmTech({ uid: '', tier: 1, rarity: 'N', ...(w || {}), form, line }, sp).say; // 28体は、その種族の技の文
   const R = beatQuestArmRoleOf(form, sp, line); if (!R) return '';
   // 鏡は実物のレア度とランクで反射率が変わる。詳細と同じ技の数字を出す。

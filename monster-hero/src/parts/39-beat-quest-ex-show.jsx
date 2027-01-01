@@ -84,7 +84,7 @@ const beatQuestExArt = (() => {
     const rear = W.rear && BEAT_QUEST_RIGS[m.sp] ? await W.rear(w, o.im.naturalWidth).catch(() => null) : null;
     return { ...o, ...body, plain: o, gear, rear: rear ? { im: rear, plain: true } : null, armed, dark: shade(body, '#0b0712'), white: shade(body, '#ffffff') };
   };
-  return { load, mon, worn, foe: async (f) => { const o = fit(await load(beatQuestMonImg(f.look || f.sp))); return o ? { ...o, white: shade(o, '#ffffff') } : null; }, sheet: (k) => load(k.startsWith('sc:') ? BEAT_QUEST_SCENE_ART[k.slice(3)] : (k.startsWith('pw:') ? BEAT_QUEST_POWER_SHEETS[k.slice(3)] : BATTLE_FX_BOOST_SHEETS[k]).src) };
+  return { load, mon, worn, foe: async (f) => { const o = f.kind === 'boss' && f.port?.no === 30 ? beatQuestFoeImg(f) /* 大波。奥のチェレには当てない */ : fit(await load(beatQuestMonImg(f.look || f.sp))); return o ? { ...o, white: shade(o, '#ffffff') } : null; }, sheet: (k) => load(k.startsWith('sc:') ? BEAT_QUEST_SCENE_ART[k.slice(3)] : (k.startsWith('pw:') ? BEAT_QUEST_POWER_SHEETS[k.slice(3)] : BATTLE_FX_BOOST_SHEETS[k]).src) };
 })();
 
 // 撃つ板を開いている間に、出る子の姿を1体ずつ作っておく(撃った後に待たせない)。使ったら手放す。撃たずに閉じた時も、少し待って手放す

@@ -1,0 +1,4 @@
+// ライガー・モッチー・スエゾーの全部の技(自分の技・武器の技)の、動きの名前・動きの行・音の行を書き出す
+(() => { const out = {}; const put = (sp, n, f) => { const v = beatQuestBoutMoveOf(sp, n, false); const q = v && beatQuestHitSeRow(v, n, f); out[`${sp}/${f}/${n}`] = JSON.stringify([v, q]); };
+  for (const sp of ['Tiger', 'Mocchi', 'Suezo']) { for (const t of beatQuestTechsOf(sp)) put(sp, t.name, ''); for (const [k, L] of Object.entries(BEAT_QUEST_ARM_TRIAL[sp])) L.slice(2).forEach((r) => put(sp, r[0], k.replace(/\d$/, ''))); }
+  return out; })()

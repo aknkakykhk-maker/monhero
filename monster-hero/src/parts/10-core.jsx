@@ -123,6 +123,11 @@ const MH_SMALL_ART=Object.freeze({
   'images/story-bg/bq2_spot_undersea_cave.jpg':'images/small-art/story-bg/bq2_spot_undersea_cave.jpg',
   // 第3章「宝箱の島」の地図(2026-12-19)
   'images/story-bg/bq3_map_island.jpg':'images/small-art/story-bg/bq3_map_island.jpg',
+  // 第3章の修行の場(2027-01-01)
+  'images/story-bg/bq3_spot_beach.jpg':'images/small-art/story-bg/bq3_spot_beach.jpg',
+  'images/story-bg/bq3_spot_grove.jpg':'images/small-art/story-bg/bq3_spot_grove.jpg',
+  'images/story-bg/bq3_spot_hill.jpg':'images/small-art/story-bg/bq3_spot_hill.jpg',
+  'images/story-bg/bq3_spot_quay.jpg':'images/small-art/story-bg/bq3_spot_quay.jpg',
   'images/home/market-scene.webp':'images/small-art/home/market-scene.webp',
   'images/home/temple-scene.webp':'images/small-art/home/temple-scene.webp',
   'images/home/management-scene.webp':'images/small-art/home/management-scene.webp',

@@ -26,10 +26,10 @@ function readPage() {
   const browser = await chromium.launch({ executablePath: chrome, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), notes = [], log = [];
   let pages = 0;
   try {
-    const { page, errors } = await openQuest(browser);
+    const { page, errors } = await openQuest(browser, { island: eps.some((n) => n > 20) });
     await page.setViewportSize({ width, height });
     for (const no of eps) for (const kind of ['start', 'mid', 'boss', 'end']) {
-      const id = `bq_ch2_ep${no - 10}_${kind}`;
+      const ch = Math.ceil(no / 10), id = `bq_ch${ch}_ep${no - (ch - 1) * 10}_${kind}`;
       // 1行の並びも確かめる: 同じ行に両方ある時は、ト書きだけのページが台詞より先
       const order = await page.evaluate((id) => {
         const s = beatQuestLiveStoryOf(id) || beatQuestLiveStoryOf(id.replace(/_(mid|boss)$/, '_gift')); if (!s) return null;
