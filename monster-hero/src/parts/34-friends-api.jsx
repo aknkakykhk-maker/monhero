@@ -961,14 +961,14 @@ const friendsSyncEvents = async (idRaw, best) => {
   await friendsEventsStore(async () => { out = await friendsSettleEvents(id, best); });
   if (out) await friendsEventsSend(() => friendsPutEvents(id, out));
 };
-// 受け取った中身を、画面に出す形へ。{ at(ミリ秒), title, sub, song, mon }。underOpen=見る人が冥界を開いているか(まだなら難易度の名前を伏せる)
+// 受け取った中身を、画面に出す形へ。{ at(ミリ秒), title, brief(一覧の短い言い方。区切ってよい所で分けた並び), sub, song, mon }。underOpen=見る人が冥界を開いているか(まだなら難易度の名前を伏せる)
 const friendsReadEvents = (body, nowMs = Date.now()) => friendsPickEvents(body && typeof body === 'object' ? body.l : null, nowMs);
 const friendsEventView = (event, underOpen = false) => {
   const [t, k, a, b, c] = event, base = { at: t * 1000, song: null, mon: '' };
-  if (k === 's') { const song = friendsNowSong(a); return { ...base, song, title: [`${b}を初クリア`, `${b}をフルコンボ`, `${b}でALL EXCELLENT`, `${b}でALL MARVELOUS`][c - 1], sub: typeof rhythmSongFullName === 'function' ? rhythmSongFullName(song) : song.displayName || '' }; }
-  if (k === 'g') return { ...base, mon: a, title: `育成完了・評価${b}`, sub: friendsMonName(a) };
-  if (k === 'b') { const diff = friendsBattleDifficulty(b); return { ...base, mon: c, title: `${diff.under && !underOpen ? '冥界' : diff.label}を初クリア`, sub: friendsNowMode(a).label || '' }; }
-  return { ...base, mon: a, title: `絆Lv.${b}に到達`, sub: friendsMonName(a) };
+  if (k === 's') { const song = friendsNowSong(a); return { ...base, song, title: [`${b}を初クリア`, `${b}をフルコンボ`, `${b}でALL EXCELLENT`, `${b}でALL MARVELOUS`][c - 1], brief: [b, ['初クリア', 'フルコンボ', 'ALL EXCELLENT', 'ALL MARVELOUS'][c - 1]], sub: typeof rhythmSongFullName === 'function' ? rhythmSongFullName(song) : song.displayName || '' }; }
+  if (k === 'g') return { ...base, mon: a, title: `育成完了・評価${b}`, brief: ['育成完了', `評価${b}`], sub: friendsMonName(a) };
+  if (k === 'b') { const diff = friendsBattleDifficulty(b), name = diff.under && !underOpen ? '冥界' : diff.label; return { ...base, mon: c, title: `${name}を初クリア`, brief: [name, '初クリア'], sub: friendsNowMode(a).label || '' }; }
+  return { ...base, mon: a, title: `絆Lv.${b}に到達`, brief: [`絆Lv.${b}`, '到達'], sub: friendsMonName(a) };
 };
 const friendsEventAgo = (at, nowMs) => {
   const minutes = Math.max(0, Math.floor((nowMs - at) / 60000));

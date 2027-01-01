@@ -26,7 +26,7 @@ html[data-mh-refresh] [data-rfb="friends"] .fn-row{isolation:isolate}
 .fn-t{min-width:0;flex:1;padding-left:2px}.fn-t>*{display:block}
 .fn-t>b{overflow:hidden;color:#fff6dc;font-size:15px;font-weight:900;line-height:1.35;text-overflow:ellipsis;white-space:nowrap}.fn-t>b.long{font-size:13px}
 .fn-t>em{color:#7fe0a0;font-size:11px;font-style:normal;font-weight:800;line-height:1.45}.fn-t>em>*{display:inline-block;margin-right:8px;font-style:normal;white-space:nowrap}.fn-t>em.idle,.fn-now>em.idle{color:#fcd34d}
-.fn-t>strong{color:#fff6dc;font-size:13px;font-weight:800;line-height:1.35;overflow-wrap:anywhere}.fn-t>strong.long{font-size:11px}
+.fn-t>strong{color:#fff6dc;font-size:13px;font-weight:800;line-height:1.35;overflow-wrap:anywhere}.fn-t>strong.long{font-size:11px}.fn-t>strong{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2}.fn-t>strong>i{font-style:normal;white-space:nowrap}
 .fn-t>small{overflow:hidden;color:#fde68a;font-size:10px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
 .fn-art{position:relative;display:flex;flex:none;width:84px;height:64px;align-items:flex-end;justify-content:center}
 .fn-art .mon{width:64px;max-width:none;height:64px;object-fit:contain;object-position:50% 100%;--mh-art-py:100%;filter:drop-shadow(0 3px 2px #000a)}
@@ -41,13 +41,19 @@ html[data-mh-refresh] [data-rfb="friends"] .fn-row{isolation:isolate}
 .fn-now{display:flex;min-height:44px;flex-wrap:wrap;align-items:center;gap:0 8px;padding:8px 12px;border-radius:0 0 9px 9px;background:#0b1512e0}
 .fn-now>em{flex:none;color:#7fe0a0;font-size:13px;font-style:normal;font-weight:900}.fn-now>b{min-width:0;color:#fff6dc;font-size:16px;font-weight:900;line-height:1.35;overflow-wrap:anywhere}.fn-now>small{flex:none;margin-left:auto;color:#cdbf9b;font-size:11px;font-weight:700}
 .fn-go{position:relative;display:flex;min-width:0;flex:1;align-self:stretch;align-items:center;gap:6px;padding:0;border:0;background:none;color:inherit;text-align:left}.fn-go:active .fn-tag{transform:translateY(2px);box-shadow:inset 0 0 0 1px #9fc4b3aa,0 1px 0 #0a0d0c}
-.fn-row.go{margin-bottom:7px}.fn-tag{position:absolute;z-index:2;right:8px;bottom:-16px;display:flex;min-width:64px;height:28px;align-items:center;justify-content:center;padding:0 12px;border:1.5px solid #0a0d0c;border-radius:8px;color:#eaf6ee;background:linear-gradient(#53796a 0 50%,#456a5c 50%);box-shadow:inset 0 0 0 1px #9fc4b3aa,0 3px 0 #0a0d0c;font-size:13px;font-style:normal;font-weight:900;line-height:1;white-space:nowrap}
-.fn-tag.hot{color:#2a1a02;background:linear-gradient(#ffd96a 0 50%,#efb93c 50%);box-shadow:inset 0 0 0 1px #fff3c4,0 3px 0 #5b3a06}.fn-go .fn-jk>i{top:-6px;bottom:auto}
-.fn-latest{display:block;overflow:hidden;color:#fde68a;font-size:13px;font-style:normal;font-weight:800;line-height:1.35;text-overflow:ellipsis;white-space:nowrap}
+/* 札は絵の下・枠の中(2027-01-01。前は枠の下へはみ出していた)。絵は札のぶん小さく */
+.fn-side{display:flex;flex:none;flex-direction:column;align-items:center;gap:4px;padding:2px 0 3px}.fn-go .fn-art{height:50px}.fn-go .fn-jk{width:48px;height:48px}.fn-go .fn-art .mon{width:50px;height:50px}.fn-go .fn-art .stand{height:54px}
+.fn-tag{display:flex;min-width:64px;height:28px;align-items:center;justify-content:center;padding:0 12px;border:1.5px solid #0a0d0c;border-radius:8px;color:#eaf6ee;background:linear-gradient(#53796a 0 50%,#456a5c 50%);box-shadow:inset 0 0 0 1px #9fc4b3aa,0 3px 0 #0a0d0c;font-size:13px;font-style:normal;font-weight:900;line-height:1;white-space:nowrap}
+.fn-tag.hot{color:#2a1a02;background:linear-gradient(#ffd96a 0 50%,#efb93c 50%);box-shadow:inset 0 0 0 1px #fff3c4,0 3px 0 #5b3a06}.fn-go .fn-jk>i{top:-6px;bottom:auto;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* 達成の1行。行の下の端から端まで使う(2027-01-01 社長「文字切れ気になる」)。省略してよいのは曲名だけ。入らない時は言葉の切れ目で次の段へ */
+.rfb-person.fn-ev{flex-wrap:wrap;row-gap:3px}
+.fn-latest{display:flex;min-width:0;flex:1 0 100%;flex-wrap:wrap;align-items:baseline;gap:0 8px;padding:0 8px;border-radius:6px;background:#0b1512c4;color:#cdbf9b;font-size:11px;font-style:normal;font-weight:700;line-height:1.4}
+.fn-latest>b{min-width:0;color:#fde68a;font-size:13px;font-weight:800}.fn-latest>b>i{display:inline-block;font-style:normal;white-space:nowrap}.fn-latest>b>i+i{margin-left:5px}
+.fn-latest>span{display:flex;min-width:0;max-width:100%;flex:1 0 auto;align-items:baseline;gap:8px;white-space:nowrap}.fn-latest>span.song{flex:1 1 8.5em}.fn-latest>span>i{color:#fff6dc;font-style:normal}.fn-latest>span>i[data-song-name]{min-width:0;overflow:hidden;text-overflow:ellipsis}.fn-latest time{flex:none;margin-left:auto}
 .fn-news{margin-top:12px}.fn-news>div:not(:first-of-type){border-top:1px solid #ffffff24}.fn-news>div[data-friend-event]{display:flex;min-height:60px;align-items:center;gap:12px;padding:8px 4px}
 .fn-news .pic{display:flex;flex:none;width:44px;height:44px;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;background:#0b1512}.fn-news .pic>img{width:100%;height:100%;object-fit:cover}.fn-news .pic .mon{width:42px;height:42px;object-fit:contain}
 .fn-news p{min-width:0;flex:1}.fn-news p>*{display:block}.fn-news p>b>i{display:inline-block;font-style:normal;white-space:nowrap}.fn-news p>b{color:#fff6dc;font-size:13px;font-weight:900;line-height:1.4}.fn-news p>span{color:#cdbf9b;font-size:11px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}.fn-news time{flex:none;color:#cdbf9b;font-size:11px;font-weight:700}
-@media(max-width:359px){.fn-tag{right:0;min-width:56px;padding:0 8px;font-size:12px}.fn-t>em:not(.idle)>i{display:none}.fn-t>b{font-size:13px}.fn-t>strong{font-size:11px;letter-spacing:-.02em}.fn-art{width:64px}.fn-art .mon{width:56px;height:58px}.fn-art.many .mon{width:30px;height:36px}.fn-art.many .mon:first-child{width:44px;height:52px}.fn-jk{width:50px;height:50px}.fn-stage .rfb-me-face{width:92px;height:92px}.fn-stage .fn-jk{width:98px;height:98px}.fn-stage .fn-art.many .mon{width:46px;height:60px}.fn-stage .fn-art.many .mon:first-child{width:78px;height:96px}.fn-now>b{font-size:13px}}
+@media(max-width:359px){.fn-tag{min-width:56px;padding:0 8px}.fn-latest{gap:0 6px;padding-inline:6px}.fn-latest>b{font-size:11px}.fn-t>em:not(.idle)>i{display:none}.fn-t>b{font-size:13px}.fn-t>strong{font-size:11px;letter-spacing:-.02em}.fn-art{width:64px}.fn-go .fn-art{width:56px}.fn-t>em{letter-spacing:-.03em}.fn-art .mon{width:56px;height:58px}.fn-art.many .mon{width:30px;height:36px}.fn-art.many .mon:first-child{width:44px;height:52px}.fn-jk{width:50px;height:50px}.fn-stage .rfb-me-face{width:92px;height:92px}.fn-stage .fn-jk{width:98px;height:98px}.fn-stage .fn-art.many .mon{width:46px;height:60px}.fn-stage .fn-art.many .mon:first-child{width:78px;height:96px}.fn-now>b{font-size:13px}}
 @media(orientation:landscape) and (max-height:600px){.fn-stage .rfb-me-stage{height:140px}.fn-stage .rfb-me-face{width:96px;height:96px}.fn-stage .fn-art .mon{width:116px;height:116px}.fn-stage .fn-art .stand{height:128px}.fn-stage .fn-jk{width:104px;height:104px}}
 `;
 // 絵1つ。曲=ジャケットと難易度 / モンスター(遠征は顔ぶれ) / 助手の部屋=その助手。中身が無い時は、その人の好きなモンスター
@@ -768,30 +774,34 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
       const scene = jump && jump.kind === 'beatJoin' ? friendsRoomView(jump) : extra ? friendsNowView(sum ? sum.place : null, sum ? sum.records : null, seen) : null;
       const Body = jump ? 'button' : React.Fragment, go = jump ? { type: 'button', className: 'fn-go', 'data-friend-jump': jump.kind, 'aria-label': `${look.userName}さん: ${scene.what} ${scene.main} ${jump.label}`,
         onClick: (event) => { event.stopPropagation(); jumpTo(view, jump); }, onKeyDown: (event) => event.stopPropagation() } : {};
+      const tail = scene && scene.song && scene.song.subtitle && scene.main.endsWith(` ${scene.song.subtitle}`) ? scene.song.subtitle : ''; // 「short ver.」は途中で折らない
+      const art = scene ? <FriendNowArt view={scene} favorite={mon ? sum.favorite.monsterId : null}/> : null;
+      const main = scene ? scene.main.slice(0, scene.main.length - tail.length) : '', wave = scene && scene.song ? main.match(/^(.*\s)([～〜]\S+)(.*)$/) : null; // 「〜Bouquet」の「〜」だけを行の終わりに残さない
       if (scene) return (
         <div key={view.otherId} {...extra} className={`rfb-person fn-row flex cursor-pointer items-center${jump ? ' go' : ''}`}>
           <span className="fn-bg" aria-hidden="true" style={{ backgroundImage: `url(${scene.bg})`, backgroundPosition: scene.pos }}/>
           <span className="rfb-face on">{avatar(view.otherId, 'h-[58px] w-[58px]')}{dot}</span>
           <Body {...go}><span className="fn-t"><b className={String(look.userName || '').length > 7 ? 'long' : undefined}><NewyearFriendTag records={sum ? sum.records : null} now={now}/>{look.userName}</b>
             <em data-friend-presence="online" data-friend-presence-auto={seen.auto ? '1' : undefined} className={seen.auto ? 'idle' : undefined}><span>● {scene.what}</span>{scene.extra ? <i data-friend-presence-sub={seen.idle ? '' : undefined}>{scene.extra}</i> : null}</em>
-            {scene.main ? <strong className={scene.main.length > 18 ? 'long' : undefined} style={JA_WRAP_STYLE}>{jaWrap(scene.main)}</strong> : null}
+            {scene.main ? <strong className={scene.main.length > 18 ? 'long' : undefined} style={JA_WRAP_STYLE}>{wave ? <>{jaWrap(wave[1])}<i>{wave[2]}</i>{wave[3]}</> : jaWrap(main)}{tail ? <i data-song-tail>{tail}</i> : null}</strong> : null}
             {notes[view.otherId] ? <small data-friend-note-label>{notes[view.otherId]}</small> : null}</span>
-          <FriendNowArt view={scene} favorite={mon ? sum.favorite.monsterId : null}/>{jump && <i className={`fn-tag${jump.hot ? ' hot' : ''}`}>{jump.label}</i>}</Body>
+          {jump ? <span className="fn-side">{art}<i className={`fn-tag${jump.hot ? ' hot' : ''}`}>{jump.label}</i></span> : art}</Body>
           {right}
         </div>
       );
       // 閉じている人の行には、一番新しいできごとを1つだけ
       const latest = extra && !seen.online && sum ? friendsPickEvents(sum.events, now).slice(0, 1).map((e) => friendsEventView(e, underworldOpen))[0] : null;
       return (
-        <div key={view.otherId} {...(extra || {})} className={`rfb-person flex items-center${extra ? ' cursor-pointer' : ''}`}>
+        <div key={view.otherId} {...(extra || {})} className={`rfb-person flex items-center${extra ? ' cursor-pointer' : ''}${latest ? ' fn-ev' : ''}`}>
           <span className={`rfb-face${seen.online ? ' on' : ''}`}>{avatar(view.otherId, 'h-[58px] w-[58px]')}{dot}</span>
           <div className="rfb-who"><b><NewyearFriendTag records={sum ? sum.records : null} now={now}/>{look.userName}</b>
             {notes[view.otherId] ? <small data-friend-note-label className="block truncate font-bold text-amber-200">{notes[view.otherId]}</small> : null}
-            <span data-friend-presence={seen.online ? 'online' : 'offline'} data-friend-presence-auto={seen.auto ? '1' : undefined} className={`block truncate font-bold ${seen.auto ? 'text-amber-300' : seen.online ? 'text-emerald-300' : 'text-slate-400'}`}>{seen.online ? '● ' : ''}{extra && friendsEventsOn() ? seen.text.replace(/に開きました$/, '') : seen.text}</span>
-            {seen.sub ? <small data-friend-presence-sub className="block truncate font-bold text-slate-400">{seen.sub}</small> : null}
-            {latest ? <em data-friend-event-latest className="fn-latest">{latest.title}</em> : null}</div>
+            <span data-friend-presence={seen.online ? 'online' : 'offline'} data-friend-presence-auto={seen.auto ? '1' : undefined} className={`block truncate font-bold ${seen.auto ? 'text-amber-300' : seen.online ? 'text-emerald-300' : 'text-slate-400'}`}>{seen.online ? '● ' : ''}{extra && friendsEventsOn() ? seen.text.replace(/^(.+)に開きました$/, 'ログイン $1') : seen.text}</span>
+            {seen.sub ? <small data-friend-presence-sub className="block truncate font-bold text-slate-400">{seen.sub}</small> : null}</div>
           {mon && <span className="rfb-fav" aria-hidden="true"><RfbArt src={monsterSmallIconUrl(mon)} maxHeight={50}/></span>}
           {right}
+          {latest ? <em data-friend-event-latest className="fn-latest"><b>{latest.brief.map((t) => <i key={t}>{t}</i>)}</b>
+            <span className={latest.song ? 'song' : undefined}><i data-song-name={latest.song ? '' : undefined}>{latest.sub}</i><time>{friendsEventAgo(latest.at, now)}</time></span></em> : null}
         </div>
       );
     }

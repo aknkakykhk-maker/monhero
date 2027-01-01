@@ -5574,7 +5574,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
           </span>
         );
       })()}
-      <span className="mt-0.5 text-[10px] font-black">呼ぶ</span>
+      <span className="mt-0.5 whitespace-nowrap text-[10px] font-black">呼ぶ</span>
       {view.myCpus && view.myCpus.length > 0 && <b className="absolute -right-1.5 -top-1.5 min-w-[18px] rounded-full bg-slate-950 px-1 text-[10px] font-black leading-[18px] text-lime-200">{view.myCpus.length}</b>}
     </button>
   ) : null);
