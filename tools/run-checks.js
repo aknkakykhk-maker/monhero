@@ -1201,7 +1201,8 @@ const portsOfCheck = (file, src) => {
   return [...ports];
 };
 // 時間を測る検査は、ほかと同時に回すと遅く出て落ちるので、最後に1本ずつ回す
-const TIMING_SENSITIVE_RE = /(perf|fps|budget|timing|latency|jank|sync|frame-rate|smooth|long-task|stall|freeze|cost|speed|slow|gpu|touch-bridge|flicker|background-run|recolor-worker|arm-hold)/i; // arm-hold: 1コマずつ、何コマ目で持ち替わるかを見る。CI で4組と同時に回すと、4回続けて1回目に落ちた(2026-12-28)
+const TIMING_SENSITIVE_RE = /(perf|fps|budget|timing|latency|jank|sync|frame-rate|smooth|long-task|stall|freeze|cost|speed|slow|gpu|touch-bridge|flicker|background-run|recolor-worker|arm-hold|home-entry-move)/i; // arm-hold: 1コマずつ、何コマ目で持ち替わるかを見る。CI で4組と同時に回すと、4回続けて1回目に落ちた(2026-12-28)
+// home-entry-move: 押してから次の画面までの0.6秒を測る。4組で同時に回すと落ちた(2027-01-01)
 // recolor-worker: 一覧が開くまでの時間も測る。4組で同時に回すと続けて落ちた(2026-12-23)
 const MANY_PAGES_RE = /^(?:mode\/beat-quest-(?:bout-room|wear-room|ep1-flow|teach-later|map-go)|changelog\/news-board)-check\.js(?: |$)/;
 // PR の台ごとの分担にだけ使う。選定・夜だけに回す閾値・手元の上限が参照する readTimes は変更しない。
