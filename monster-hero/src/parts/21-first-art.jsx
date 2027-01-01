@@ -8,7 +8,7 @@ const firstArtLoad = (src) => {
   const had = FIRST_ART_KEPT.get(src); if (had) return had.job;
   const row = { done: false, job: null, im: null }; FIRST_ART_KEPT.set(src, row);
   row.job = new Promise((resolve) => {
-    const end = () => { row.done = true; resolve(); };
+    const end = () => { row.done = true; if (row.im) row.im.onload = row.im.onerror = null; resolve(); }; // 知らせは外す(持っている絵の数だけ監視が残るため)
     try {
       const im = row.im = new Image();
       im.onload = () => { if (im.decode) im.decode().then(end, end); else end(); };

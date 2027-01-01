@@ -30,7 +30,7 @@ const beatQuestArmUsersOf = (st, w) => {
 };
 // 1行の形(戦利品の札): 1番合う子の顔と、技の名前・働きのひとこと。持てる子がいない時は働きだけ
 const BeatQuestArmTechLine = ({ w, style = null }) => {
-  const m = beatQuestArmUsersOf(BEAT_QUEST_STORE.get(), w)[0], tech = m && beatQuestArmTech(w, m.sp), say = beatQuestArmBySp(tech) ? tech.say : beatQuestArmLineSay(m ? { form: w.form, line: beatQuestArmLineOf(w, m.sp) } : w);
+  const m = beatQuestArmUsersOf(BEAT_QUEST_STORE.get(), w)[0], tech = m && beatQuestArmTech(w, m.sp), say = beatQuestPortLegend(w)?.say || (beatQuestArmBySp(tech) ? tech.say : beatQuestArmLineSay(m ? { form: w.form, line: beatQuestArmLineOf(w, m.sp) } : w));
   return <small className="bqa-tl" data-beat-quest-arm-tech-line={w.uid} style={{ ...BQA_TL_STYLE, ...style }}>{m ? <BeatQuestFace m={m} size={18} style={bqaFaceStyle(18)} /> : null}<span style={JA_WRAP_STYLE}>{m ? <><span style={BQA_NB}>{beatQuestArmName(w, m.sp)}</span> </> : null}<span style={BQA_NB}>{say}</span></span></small>;
 };
 const BQA_NB = Object.freeze({ whiteSpace: 'nowrap' });
