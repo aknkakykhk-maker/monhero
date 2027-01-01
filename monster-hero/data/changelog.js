@@ -39,6 +39,12 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2027-01-01 16:00', type:'fix', group:'rhythm', minor:true, releaseFlag:'beatQuestTrial',
+    title:'ビートクエストの戦いで、敵と味方の絵が消えるのを直しました', status:'new',
+    items:[
+      '縦の低い画面で、EXゲージが満タンの時や、選べる技が多い時に、敵・味方・行動の順番が消えることがあったのを直しました。',
+      '縦の低い画面では、EXゲージが満タンになっても、戦場の広さが変わらなくなりました。',
+    ] },
   { date:'2027-01-01 11:30', type:'fix', group:'masu', minor:true, helpId:'offering', seenAliases:['fix-122e8ge'],
     title:'お布施・強化・魂格特性と、ブリーダーP交換所を読みやすくしました',
     items:['お布施や強化、魂格特性で文字を大きくすると、モンスターの名前や所持数が隠れることがありました。字の大きさに合わせて帯が広がるようにしました。',
