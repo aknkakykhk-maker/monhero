@@ -64,6 +64,6 @@ ok('持てる武器の同じ動きは、1体の中で 1割2分まで(動きの�
 // カメラの引きの名前 pull は (S) だけを受け取る形。(S, q) の別の関数に使うと、横画面で場面が止まる(モノリスの「わらわら」で起きた)
 ok('動きのファイルで、カメラの引きの名前 pull を別の用に使っていない', [...new Set(Object.values(M.FAM))].filter((f) => M.KEYS[f]).filter((f) => /[\s{,]pull(:\s*(\(\w+,|function)|\(\w+,)/.test(movesOf(f))));
 // 体の届く所の表(39-beat-quest-bout-room.jsx)。もう無い動き・読めない書き方・時刻の並びの乱れ
-const ROOM = Function(`${fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/39-beat-quest-bout-room.jsx'), 'utf8')};return BEAT_QUEST_BOUT_ROOM;`)();
+const ROOM = Function(`${fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/39-beat-quest-bout-room.jsx'), 'utf8')};return BEAT_QUEST_BOUT_SPACE;`)();
 ok('体の届く所の表が、本当にある動きを指し、読める', Object.entries(ROOM).flatMap(([k, v]) => { const i = k.indexOf('/'), f = k.slice(0, i), n = k.slice(i + 1), out = []; if (!M.KEYS[f] || !(n.startsWith('bq:') || hasMove(f, n))) out.push(`${k} は無い動き`); for (const r of v.split('|')) { const [h, ...L] = r.split(' '), P = L.map((x) => x.split(':').map(Number)); if (!/^[ubfUBFs]$/.test(h) || !L.length || P.some((p) => p.length !== 2 || !p.every(Number.isFinite)) || P.some((p, j) => j && p[0] < P[j - 1][0])) out.push(`${k} の ${h}`); } return out; }));
 console.log(bad ? `${bad}件 NG` : `全部OK(28体・武器の技 ${REST.reduce((a, s) => a + rowsOf(s).length * 4, 0)}個)`); process.exit(bad ? 1 : 0);
