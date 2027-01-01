@@ -24,14 +24,16 @@ const boot = (disk, { release = true, renamed = true, blocked = false, failAt = 
   const c = { window: { localStorage: ls }, isStorageWriteBlocked: () => blocked, storeSet: (k, v) => { assert.equal(k, DONE, '専用の印のほかは書いてはいけない'); assert(!NAMES.some((n) => Object.hasOwn(disk, old(n))), '捨て終える前に印を付けた'); if (!markFails) disk[k] = JSON.stringify(v); }, JSON, Object, Array };
   vm.createContext(c); vm.runInContext(`const BEAT_QUEST_RELEASE = ${release};${L.defs.map(([a, k]) => `const ${a} = '${k}';`).join('')}const BEAT_QUEST_GEAR_BAG_KEYS = ${JSON.stringify({ ...Object.fromEntries(L.bag) })};${save}${block};this.Z = { drop: beatQuestTriedDrop, tell: beatQuestTriedTell, live: beatQuestLiveKeys };`, c); return c.Z; };
 const J = JSON.stringify;
-// 公開前の旧27件とは別に、新しい道具と同じ回の控えはどちらも残す。
-const OTHER = { mh_beat_quest_items_v1: '{"banana":2}', mh_beat_quest_open_item_run_v1: '{"seed":77}', mh_beat_quest_open_item_set_v1: '{"v":1,"charm":"hikari"}', mh_beat_quest_play_v1: '{"fx":"short"}', mh_beat_quest_wear_see_v1: '{"v":1,"all":["head"]}', mh_beat_quest_wield_see_v1: '{"all":true}', mh_beat_quest_rank_v1: '{"best":1}', mh_beat_quest_volume_v1: '{"v":1,"own":true}', mh_beat_quest_preview_proto: '1', mh_beat_quest_party_v1: '{"old":1}', mh_beat_quest_gear_v1: '{}', mh_gear_common_v1: '{"items":[1]}', mh_masu_mons: '[1]', mh_rhythm_best_v1: '{}', mh_gold: '5', lmf_x: '1', lmf_beat_quest_guide_v1: '1' };
+// 公開前の旧27件とは別に、新しい道具と同じ回の控えはどちらも残す。無限回廊とビートアタックの記録(公開の後に生まれた名前・受け取ったごほうびと送った順位の印)も残す。
+const OTHER = { mh_beat_quest_items_v1: '{"banana":2}', mh_beat_quest_open_item_run_v1: '{"seed":77}', mh_beat_quest_open_item_set_v1: '{"v":1,"charm":"hikari"}', mh_beat_quest_open_mugen_v1: '{"v":1,"best":12,"sent":12}', mh_beat_quest_open_attack_v1: '{"v":1,"best":345,"tier":2}', mh_beat_quest_play_v1: '{"fx":"short"}', mh_beat_quest_wear_see_v1: '{"v":1,"all":["head"]}', mh_beat_quest_wield_see_v1: '{"all":true}', mh_beat_quest_rank_v1: '{"best":1}', mh_beat_quest_volume_v1: '{"v":1,"own":true}', mh_beat_quest_preview_proto: '1', mh_beat_quest_party_v1: '{"old":1}', mh_beat_quest_gear_v1: '{}', mh_gear_common_v1: '{"items":[1]}', mh_masu_mons: '[1]', mh_rhythm_best_v1: '{}', mh_gold: '5', lmf_x: '1', lmf_beat_quest_guide_v1: '1' };
 const tried = () => Object.fromEntries(NAMES.map((n) => [old(n), n === 'story_v2' ? J({ v: 1, started: [1, 2], cleared: [1] }) : J({ before: n })]));
 const opened = () => Object.fromEntries(NAMES.map((n) => [now(n), n === 'starter_v2' ? J({ v: 1, pick: 'Tiger' }) : J({ after: n })]));
 
 ok('捨てる名前は27個で、重なりが無い', () => { assert.equal(NAMES.length, 27); assert.equal(new Set(NAMES).size, 27); });
+// 消す時に組み立てる名前が、本体がいま読み書きする名前と1つも重ならない(公開の後に足した記録は、名前に open_ が付くので当たらない)
+ok('捨てる処理が消す名前は、いま本体にある名前と1つも重ならない', () => { const lit = new Set([...all.matchAll(/'(mh_beat_quest_[a-z0-9_]+)'/g)].map((m) => m[1])); assert(lit.has(now('mugen_v1')) && lit.has(now('attack_v1'))); assert.equal(NAMES.map(old).filter((k) => lit.has(k)).join(' '), ''); });
 ok('捨てる名前は、進みの記録の全部(残すと決めた物のほかに、残る記録が無い)', () => {
-  const keep = ['items_v1', 'item_run_v1', 'item_set_v1', 'play_v1', 'wield_see_v1', 'wear_see_v1', 'rank_v1', 'preview_proto', 'gear_v1', 'loadout_v1', 'gear_book_v1', 'mats_v1', 'volume_v1', 'tried_drop_v1'];
+  const keep = ['items_v1', 'item_run_v1', 'item_set_v1', 'play_v1', 'wield_see_v1', 'wear_see_v1', 'rank_v1', 'preview_proto', 'gear_v1', 'loadout_v1', 'gear_book_v1', 'mats_v1', 'volume_v1', 'tried_drop_v1', 'mugen_v1', 'attack_v1'];
   for (const k of keep) assert(!NAMES.includes(k), k);
   const used = [...new Set([...all.matchAll(/'mh_beat_quest_(?:open_)?([a-z0-9_]+)'/g)].map((m) => m[1]))].filter((n) => !keep.includes(n));
   assert.deepEqual(used.sort(), [...NAMES].sort()); });

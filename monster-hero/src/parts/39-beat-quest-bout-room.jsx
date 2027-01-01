@@ -2,7 +2,7 @@
 // 作り直し: node tools/mode/beat-quest-arm-all-out.js --room <書き出すファイル> の行を、下の表と入れ替える(手で直さない)。今ある行は、もう出ていなくても測り直して残る
 //   'なかま/動き': 'u 時刻:高さ …|b 時刻:後ろ …|f 時刻:前 …'。時刻は当たり = 0 の ms。u b f = 技を出す側(その背を1・立ち位置の足もとから)/ U B F = 受ける敵(敵の背を1)/ s = 空の絵が面いっぱいに出ている時間(その間は引かない)
 //   使うのは 39-beat-quest-bout.jsx の beatQuestBoutRoom → 56-monsuc-boutfx-stage.jsx の autoPull。ここに無い技は、体の動きから舞台が自分で決める
-const BEAT_QUEST_BOUT_ROOM = Object.freeze({
+const BEAT_QUEST_BOUT_SPACE = Object.freeze({
   'golem/のびーるパンチ': 'b -720:0.7 -180:0.9 60:0.7 1140:0.7|F 60:0.8 180:1.1 840:0.6',
   'golem/掌打': 'F 240:0.9 360:1.4 780:1.4 1200:0.6',
   'golem/ビンタ': 'b -660:0.7 1200:0.7',

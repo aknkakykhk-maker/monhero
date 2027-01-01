@@ -50,13 +50,18 @@ const beatQuestMugenShade = (sp) => {
 // ── 今週の順位(深さ) ── 送るのは、ランキングの印(beatQuestRankOn)が入っている時だけ。クリアした最深の階と、その時の隊を送る。同じ階なら先に着いた人が上
 //   今の順位は、送った返事に入っている。同じ階をもう一度送っても記録は変わらないので、開いた時は今の順位を聞くためにも送る
 const BEAT_QUEST_MUGEN_RANK = { week: '', at: 0, place: 0, busy: false };
-const beatQuestMugenRankSend = async () => {
-  const m = beatQuestMugenNow(BEAT_QUEST_STORE.get()), R = BEAT_QUEST_MUGEN_RANK; if (!beatQuestMugenOn() || !beatQuestRankOn() || !m.best || R.busy || (R.week === m.week && R.place && m.best <= m.sent && Date.now() - R.at < 60000)) return null;
+const beatQuestMugenRankSend = () => { // 送った印は、送り始めたデータにだけ付ける。印を書き終えるまで、データの切り替えは待つ(beatQuestRankFlush と同じ)
+  const owner = typeof beatQuestSlotToken === 'function' ? beatQuestSlotToken() : null; if (owner && !beatQuestSlotCanAct(owner)) return Promise.resolve(null);
+  const send = (async () => {
+  const store = BEAT_QUEST_STORE, m = beatQuestMugenNow(store.get()), R = BEAT_QUEST_MUGEN_RANK; if (!beatQuestMugenOn() || !beatQuestRankOn() || !m.best || R.busy || (R.week === m.week && R.place && m.best <= m.sent && Date.now() - R.at < 60000)) return null;
   R.busy = true; const res = await beatQuestRankPut({ kind: 'depth', score: m.best, party: m.by, period: m.week }).catch(() => null); R.busy = false;
   if (!res || (res.ok !== true && !BEAT_QUEST_RANK_GIVE_UP.includes(res.reason))) return res; // 通信・回数の時は、次に開いた時にもう一度
+  if (store !== BEAT_QUEST_STORE) return res;
   if (res.ok === true) Object.assign(R, { week: m.week, place: Number(res.place) || 0, at: Date.now() });
-  if (m.sent < m.best) await BEAT_QUEST_STORE.update((s) => { const n = beatQuestMugenNow(s); return s.mugenOk && n.week === m.week && n.sent < m.best ? { mugen: { ...n, sent: m.best } } : null; });
+  if (m.sent < m.best) await BEAT_QUEST_STORE.update((s) => { const n = beatQuestMugenNow(s); return s.mugenOk && n.week === m.week && n.sent < m.best ? { mugen: { ...n, sent: m.best } } : null; }, { settlingOwner: owner });
   return res;
+  })();
+  return owner ? beatQuestSlotTrack(send) : send;
 };
 
 const BEAT_QUEST_MUGEN_CSS = `
@@ -170,7 +175,7 @@ const BeatQuestMugenScreen = ({ st, onBack }) => {
   // 押したら、選んだ扉へ近づいてから入る
   const enter = (e, d, at) => { if (busy) return; beatQuestMugenSe(BEAT_QUEST_MUGEN_DOOR_SE[d.id]); const lay = e.currentTarget.closest('.lay'), o = e.currentTarget.querySelector('.o'); let x = o.offsetWidth / 2, y = o.offsetHeight * 0.7, n = o; while (n && n !== lay) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
     const still = beatQuestFxLen() === 'none' || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches); if (!still) setNear(`${Math.round(x)}px ${Math.round(y)}px`);
-    void go(async () => { if (!still) await new Promise((ok) => setTimeout(ok, 560)); return beatQuestMugenEnterGo(at, d.sp ? beatQuestMugenFoe(r.floor, d) : null); }); };
+    const store = BEAT_QUEST_STORE; void go(async () => { if (!still) await new Promise((ok) => setTimeout(ok, 560)); return store === BEAT_QUEST_STORE && beatQuestMugenEnterGo(at, d.sp ? beatQuestMugenFoe(r.floor, d) : null); }); };
   const icon = (d) => (d.sp ? <BeatQuestElementIcon el={beatQuestElOf(d.sp)} size={20} /> : null);
   // 奥の扉を押すと、手前の扉と入れ替わる。手前の扉を押すと入る(社長 r1226-736)
   const key = `${r.seed}|${r.floor}`, slots = front.key === key ? front.at : [0, 1, 2], swap = (at) => setFront({ key, at: slots.map((s) => (s === 1 ? slots[at] : s === slots[at] ? 1 : s)) });

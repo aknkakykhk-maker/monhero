@@ -1838,7 +1838,7 @@ const BeatQuestBossIntro = ({ b, paused }) => {
   const [on, setOn] = React.useState(false);
   React.useEffect(() => { if (!due || BEAT_QUEST_BOSS_SEEN.key === key) return undefined; BEAT_QUEST_BOSS_SEEN.key = key; if (BEAT_QUEST_CUT.on && BEAT_QUEST_CUT.on.boss) return undefined; /* 登場は、切り替えの演出(39-beat-quest-cut.jsx)が見せている */ if (beatQuestFoeStageOf(b.foe)) { setOn(beatQuestFoeFxMode() !== 'none'); return undefined; } /* 見せ方のある敵は、音と時間を BeatQuestFoeEntrance が持つ */ setOn(true); let slam = 0; const se = typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function', dB = BEAT_QUEST_SE.master; if (se && beatQuestFxKit()) { Audio_.fgPlaySeFile(beatQuestSeFile('boss-rise'), { db: dB - 7, now: true }); slam = setTimeout(() => Audio_.fgPlaySeFile(beatQuestSeFile('boss-slam'), { db: dB, now: true }), 300); } else if (se) Audio_.fgPlaySeFile('audio/se-raid-gong.mp3'); const t = setTimeout(() => setOn(false), 1350); return () => { clearTimeout(t); clearTimeout(slam); }; }, [due, key]);
   const stage = on ? beatQuestFoeStageOf(b.foe) : null; if (stage) return <BeatQuestFoeEntrance b={b} stage={stage} onDone={() => setOn(false)} />;
-  return on ? <div className="bqp-boss" data-beat-quest-boss-intro onClick={() => setOn(false)}><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} src={beatQuestMonImg(b.foe.look || b.foe.sp)} /><p><small>ボス</small><b>{beatQuestFoeNameWrap(b.foe.name)}</b></p></div> : null;
+  return on ? <div className="bqp-boss" data-beat-quest-boss-intro onClick={() => setOn(false)}><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} src={beatQuestMonImg(b.foe.look || b.foe.sp)} /><BeatQuestCelPlate el={beatQuestCelElOf(b.foe)} name={b.foe.name} at={420} /></div> : null;
 };
 // 仲間のカードの、ライフとガッツの動き。前に見せた数から今の数へ帯を動かし、増えた分・減った分を数字で出す(社長 12/30「EXとかサポスキルとか使ったときのゲージの変動がほしい」)。
 //   見せ方だけ。進み方は待たせない(動いている間も技を選べる)。EXのゲージ(useBeatQuestExRise)と同じで、演奏や場面で画面が替わっても、前に見せた数を覚えておく(1つの戦いの間だけ。保存しない)
@@ -3097,14 +3097,11 @@ body[data-bq-scene-over] [data-beat-quest-coach]:not([data-hold]) :is(.mhbq-coac
 .bqp-stats p{font-size:11px}
 /* ボスの登場(1秒ほど・押せば消える) */
 .bqp-boss{position:absolute;inset:0;z-index:8;overflow:hidden;background:#0c0812e0;animation:bqpBossOut 1.35s linear both}
-.bqp-boss img{position:absolute!important;left:-6%;top:6%;width:112%!important;height:66%!important;max-width:none;object-fit:contain;object-position:center;animation:bqpBossArt 1.35s cubic-bezier(.15,.8,.3,1) both;filter:drop-shadow(-2px -2px 0 #ffe9b0) drop-shadow(0 14px 10px #000)}
-.bqp-boss p{position:absolute;left:0;right:0;top:66%;margin:0;padding:12px 10px 14px;text-align:center;color:#fff3d6;border:0 solid transparent;border-image:url('images/ui/beat-quest-battle/battle-threat.png') 24 fill / 14px / 0 stretch;animation:bqpBossName 1.35s cubic-bezier(.15,.9,.3,1) both}
-.bqp-boss small{display:block;font:900 13px/1.3 var(--bq-serif);color:#ffd58a;letter-spacing:.2em}
-.bqp-boss b{display:block;font:900 min(11cqw,46px)/1.15 var(--bq-serif);word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+.bqp-boss img{position:absolute!important;left:-14%;top:3%;width:128%!important;height:70%!important;max-width:none;object-fit:contain;object-position:center;animation:bqpBossArt 1.35s cubic-bezier(.15,.8,.3,1) both;filter:drop-shadow(-2px -2px 0 #ffe9b0) drop-shadow(0 14px 10px #000)}
+.bqp-boss .bqpl{top:66%;--ph:min(27cqw,22cqh)}
 @keyframes bqpBossOut{0%{opacity:0}8%,82%{opacity:1}100%{opacity:0}}
 @keyframes bqpBossArt{0%{transform:scale(1.7) translateY(8%);filter:brightness(0)}22%{transform:scale(1.06);filter:brightness(0)}30%{filter:brightness(2.2) drop-shadow(0 0 0 #000)}46%{transform:scale(1);filter:none}100%{transform:scale(1.05)}}
-@keyframes bqpBossName{0%,14%{transform:translateX(-105%)}30%{transform:none}84%{transform:none}100%{transform:translateX(16%)}}
-@media(prefers-reduced-motion:reduce){.bqp-sky,.bqp-near,.bqp-boss img,.bqp-boss p{animation:none}}
+@media(prefers-reduced-motion:reduce){.bqp-sky,.bqp-near,.bqp-boss img{animation:none}}
 /* ── 描き込み(どちらの版でも同じ): 足もとの影・日の当たるふち・息づかい・光の差し込み・ゲージの艶 ── */
 .bqp-foe-art,.bqk .bqv-foe .artbox{--bq-rim:drop-shadow(1px 2px 1px #2a1a1059)}
 .bqp-foe-art img,.bqp-allies .f img,.bqv-camp .bqk .bqv-foe .artbox img.art,.bqv-camp .bqk .bqv-cast-figure img{filter:drop-shadow(1px 2px 1px #2a1a1066)}

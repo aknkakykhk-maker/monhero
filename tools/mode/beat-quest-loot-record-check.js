@@ -5,6 +5,7 @@
 'use strict';
 require('./lib/beat-quest-battle-page')(async ({ page, ev, wait, fresh, must, shot }) => {
   const EP = 10; // 土台の記録では、第10話だけがまだ終わっていない
+  const calm = () => page.waitForFunction(() => !document.querySelector('[data-beat-quest-cut]') && !BEAT_QUEST_CUT.on, null, { timeout: 30000 }); // 切り替えの演出が残っている間に次へ進めると、演出の裏の仕事が戦いを書き直し、記録と食い違う
   const settle = () => page.waitForTimeout(250);
   const rec = () => ev(() => JSON.parse(localStorage.getItem('mh_beat_quest_open_resume_v1') || 'null'));
   const bag = () => ev(() => BEAT_QUEST_STORE.get().gear.items.length);
@@ -28,7 +29,7 @@ require('./lib/beat-quest-battle-page')(async ({ page, ev, wait, fresh, must, sh
   r = await rec(); must(r && r.step === 0 && !r.drop, '受け取った時に、続きの記録も選び終えた形になる');
   must(await again() && !(await run()).drop.length && await bag() === n0 + 1, '受け取った後から始めると、選ぶ所は出ない');
   // ③ 受け取らない
-  await next(); await settle(); must((await rec()).seen === 1, '次の戦いが始まると、間の場面は見終えた形になる');
+  await calm(); await next(); await settle(); must((await rec()).seen === 1, '次の戦いが始まると、間の場面は見終えた形になる');
   await win(B); await settle(); await ev(() => { const q = BEAT_QUEST_STORE.get().battle.run; return beatQuestSkipDrop(q.replayDropIndex, q.seed); }); r = await rec();
   must(r.step === 1 && !r.drop && await again() && !(await run()).drop.length && await bag() === n0 + 1, '受け取らない: 持ち物はそのまま、記録は選び終えた形');
   // ④ 前の形の戦いが残っている画面
@@ -48,7 +49,7 @@ require('./lib/beat-quest-battle-page')(async ({ page, ev, wait, fresh, must, sh
   // ⑦ 武器・段のある防具
   await start(); const wid = 'w:Mocchi:stick:U:guard', wn = () => ev(() => BEAT_QUEST_STORE.get().weapons.items.length), w0 = await wn(); await win([wid, 'heavy_shield']); await settle(); await take(wid); await again(); must(await wn() === w0 + 1 && !(await run()).drop.length, '武器も1本だけ増え、選び終えた形になる');
   // ⑧ 話の終わり
-  await next(); await win(A); await settle(); r = await rec(); must(r.at === 'run' && r.step === 1 && r.drop?.length === 3, '2戦目の選ぶ前も覚える');
+  await calm(); await next(); await win(A); await settle(); r = await rec(); must(r.at === 'run' && r.step === 1 && r.drop?.length === 3, '2戦目の選ぶ前も覚える');
   await ev(() => { window.__old = BEAT_QUEST_STORE.get().battle; }); await take(A[0]); await next(); const n4 = await bag(); await win(B); await settle(); r = await rec(); must(r.at === 'done' && r.step === 1 && r.drop?.join() === B.join(), '話の終わり: 続きは無くなり、終わりの戦利品の候補を覚える');
   // 選ばずに閉じた: 地図を開くと、選ぶ所から。経験値・話の進み・ほかの保存は変わらない
   const others = () => ev(() => JSON.stringify(Object.keys(localStorage).filter((x) => x.startsWith('mh_beat_quest_') && x !== 'mh_beat_quest_open_resume_v1').sort().map((x) => [x, localStorage.getItem(x)])));
@@ -57,7 +58,8 @@ require('./lib/beat-quest-battle-page')(async ({ page, ev, wait, fresh, must, sh
   must(await back() && ((q) => q.drop.join() === B.join() && !q.taken && q.seed === last.seed && q.exp === last.exp)(await run()), '選ばずに閉じても、次に開くと同じ候補を選ぶ所から'); await wait('[data-beat-quest-loot-ready]');
   must(!(await ev(() => !!document.querySelector('[data-beat-quest-grow],[data-beat-quest-result-reload-note]'))) && await others() === had && await bag() === n4, '経験値の場面と、消える注意は出ない・ほかの保存は変わらない'); await shot('resume-end');
   // よその窓に残っていた2戦目は、もう決め終えている
-  await ev(() => BEAT_QUEST_STORE.update(() => ({ battle: window.__old }))); await take(A[1]); must(await bag() === n4 && (await run()).taken === 'skip' && (await rec()).drop?.length === 3, '前の戦いの残りは増えず、終わりの候補も消えない');
+  await ev(() => BEAT_QUEST_STORE.update(() => ({ battle: window.__old }))); await take(A[1]); { const n = await bag(), t = (await run()).taken, d = (await rec()).drop;
+    must(n === n4, `前の戦いの残りを受け取ろうとしても、増えない(${n4} → ${n})`); must(t === 'skip', `前の戦いの残りは、決め終えた印になる(${t || '印なし'})`); must(d?.join() === B.join(), `終わりの戦利品の候補は、そのまま残る(${(d || []).join('・')})`); }
   must(await back(), 'もう一度、選ぶ所から'); await take(B[0]); r = await rec();
   must(await bag() === n4 + 1 && r.at === 'done' && r.step === 2 && !r.drop && !(await again()) && !(await back()), '終わりの戦利品を受け取ると、決め終えた形になり、続きは出ない');
   await ev(() => BEAT_QUEST_STORE.update(() => ({ battle: null, last: null })));
