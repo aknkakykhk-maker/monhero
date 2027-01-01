@@ -16,6 +16,7 @@
 //   ・ホームで見回り(1分おき)をまたいで待っても、お知らせ系の会話が1つも流れない
 //   ・開催中のイベントの会話は流れてよい(いまの話なので)。ここでは数えない
 //   ・例外が出ない
+require('./auto-seed').ownStories('はじめて遊ぶ人のお話の流れそのものを確かめる'); // お話の種を自動で入れない
 const { passTitle } = require('./pass-boot');
 const http = require('http');
 const path = require('path');
