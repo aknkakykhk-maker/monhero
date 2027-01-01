@@ -416,7 +416,15 @@ const BeatQuestFoeEntrance = ({ b, stage, onDone }) => {
   );
 };
 // 手下の戦い: 同じ夕日の中に立たせるだけの軽い形(動かない重ねが1枚と、絵の形に抜いた明暗が1枚)
-const BeatQuestFoeLight = ({ src }) => <i className="bqfl-lit" aria-hidden="true" style={{ '--art': `url('${src}')` }} />;
+const BeatQuestFoeLight = ({ src, sp }) => {
+  const ref = React.useRef(null);
+  React.useLayoutEffect(() => { // 下の絵(BeatQuestBodyImage)と同じだけ、体の芯を寄せる
+    const el = ref.current, anchor = beatQuestBodyAnchor(sp, src, false, true, false), b = anchor && ART_CONTENT_BOXES[_artKeyOf(src)]; if (!b) { el.style.translate = ''; return undefined; }
+    const put = () => { const [x, y] = beatQuestBodyArtOffset(anchor, null, el.clientWidth, el.clientHeight, b[4], 1, false); el.style.translate = `${x.toFixed(2)}px ${y.toFixed(2)}px`; };
+    put(); const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(put) : null; if (ro) ro.observe(el); return () => { if (ro) ro.disconnect(); };
+  }, [src, sp]);
+  return <i ref={ref} className="bqfl-lit" aria-hidden="true" style={{ '--art': `url('${src}')` }} />;
+};
 const BEAT_QUEST_FOE_STAGE_CSS = `
 .bqfl-sun{position:absolute;inset:0;pointer-events:none;background:var(--bqfl-sun,radial-gradient(46% 40% at 57% 34%,#fff1b87a,#ffd98a30 55%,transparent 78%),linear-gradient(#2b1a3a70,#2b1a3a24 34%,transparent 52%),radial-gradient(90% 80% at 56% 46%,transparent 52%,#160c1c8c))}
 .bqp-foe-art.bqfl img{filter:none;animation:none}

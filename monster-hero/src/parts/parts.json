@@ -610,6 +610,14 @@
       "role": "ビートクエストの持ち物で押した物の詳細の窓: 武器 BeatQuestArmDetail・防具とアクセ BeatQuestStoryGearDetail(物語・修行)。装備の効き目を短い文にする beatQuestGearSays"
     },
     {
+      "file": "39-beat-quest-body-place.jsx",
+      "role": "ビートクエストの全身の姿の置き方(r1226-849)。体の芯を置き場の真ん中へ寄せる BeatQuestBodyImage・尻尾と武器まで枠(data-bq-room)に入る大きさにする beatQuestBodyRoomFit。見せるだけで、保存・戦いの計算には触らない"
+    },
+    {
+      "file": "39-beat-quest-outfit.jsx",
+      "role": "ビートクエストの「隊の1体 → 装備を着けた姿」の入口。全身を出す BeatQuestBody が必ずここを通る・お話に立つ子の姿の元 beatQuestCastMon・場面を開く前に着せておく beatQuestOutfitWarm。見せるだけで、保存・戦いの計算には触らない"
+    },
+    {
       "file": "39-beat-quest-gear-mirror.jsx",
       "role": "装備の付け替えで、候補を着けた姿をその場で大きく見せる部品 BeatQuestMirror。見せるだけで、保存・強さには触らない"
     },
@@ -1324,6 +1332,10 @@
     {
       "file": "69-home-refresh.jsx",
       "role": "新しいホーム(公開の印 homeRefresh が入のとき)。上の帯・遊びの看板3枚・横長2枚と、その見た目の決まり"
+    },
+    {
+      "file": "69-home-sign-dive.jsx",
+      "role": "新しいホームの入口を押した時、押した入口の絵の中へ入り込む動き(openHomeSign から呼ぶ)"
     },
     {
       "file": "69-home-talk.jsx",

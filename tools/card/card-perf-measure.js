@@ -78,6 +78,36 @@ const profStop = async (cdp, label) => {
 const slope = (ys) => { const n = ys.length; if (n < 2) return 0; const xm = (n - 1) / 2; const ym = ys.reduce((a, b) => a + b, 0) / n; let num = 0, den = 0; ys.forEach((y, i) => { num += (i - xm) * (y - ym); den += (i - xm) ** 2; }); return num / den; };
 const avg = (a) => a.reduce((x, y) => x + y, 0) / (a.length || 1);
 
+// PERF_HEAP=4,9(調べもの): その回のあとにヒープの写しを取り、前の写しから増えた種類と、前の写しに居なかった物を根からの道ごとに大きい順で出す。
+//   メモリの判定(card-perf-check.js の②)が赤い時に、持ちっぱなしの物があるのか、コードの覚え込み(system / code)だけかを分ける
+const HEAP_AT = (process.env.PERF_HEAP || '').split(',').map(Number).filter(Boolean);
+let prevHeap = null;
+async function heapDiff(cdp, label) {
+  const parts = []; const on = (e) => parts.push(e.chunk); cdp.on('HeapProfiler.addHeapSnapshotChunk', on);
+  await cdp.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false }); cdp.off('HeapProfiler.addHeapSnapshotChunk', on);
+  const snap = JSON.parse(parts.join('')), m = snap.snapshot.meta, N = snap.nodes, E = snap.edges, S = snap.strings, nf = m.node_fields.length, ef = m.edge_fields.length;
+  const [nT, nN, nId, nS, nE] = ['type', 'name', 'id', 'self_size', 'edge_count'].map((k) => m.node_fields.indexOf(k)), [eT, eN, eTo] = ['type', 'name_or_index', 'to_node'].map((k) => m.edge_fields.indexOf(k));
+  const count = N.length / nf, first = new Uint32Array(count + 1), type = (i) => m.node_types[0][N[i * nf + nT]];
+  for (let i = 0; i < count; i++) first[i + 1] = first[i] + N[i * nf + nE];
+  const kind = (i) => { const t = type(i); return /string/.test(t) ? '(文字)' : t === 'code' ? `(code) ${S[N[i * nf + nN]].slice(0, 40)}` : `${t}:${S[N[i * nf + nN]].slice(0, 50)}`; };
+  const ids = new Set(), by = new Map(); let total = 0;
+  for (let i = 0; i < count; i++) { ids.add(N[i * nf + nId]); const k = kind(i), v = by.get(k) || [0, 0], z = N[i * nf + nS]; v[0]++; v[1] += z; total += z; by.set(k, v); }
+  if (prevHeap) {
+    console.log(`--- ヒープの写し ${prevHeap.label} → ${label}: ${(prevHeap.total / 1048576).toFixed(2)} → ${(total / 1048576).toFixed(2)}MB`);
+    const rows = [...by].map(([k, v]) => { const p = prevHeap.by.get(k) || [0, 0]; return [k, v[0] - p[0], v[1] - p[1]]; }).sort((x, y) => y[2] - x[2]);
+    for (const [k, n, z] of rows.slice(0, 18)) console.log(`  +${Math.round(z / 1024)}KB  ${n >= 0 ? '+' : ''}${n}個  ${k}`);
+    // 根からいちばん近い道(弱い参照は通らない)をたどり、新しく居る物の大きさを道の頭ごとに足す
+    const from = new Int32Array(count).fill(-1), via = new Int32Array(count).fill(-1), q = [0]; from[0] = 0;
+    for (let h = 0; h < q.length; h++) { const i = q[h]; for (let k = first[i]; k < first[i + 1]; k++) { const t = m.edge_types[0][E[k * ef + eT]]; if (t === 'weak') continue; const to = E[k * ef + eTo] / nf; if (from[to] < 0) { from[to] = i; via[to] = k; q.push(to); } } }
+    const edge = (k) => { const t = m.edge_types[0][E[k * ef + eT]], x = E[k * ef + eN]; return t === 'element' ? '[]' : t === 'hidden' ? '·' : S[x]; };
+    const path = (i) => { const out = []; for (let n = 0; i > 0 && from[i] >= 0 && n < 60; n++) { out.push(edge(via[i])); i = from[i]; } return out.reverse().slice(0, 9).join(' > ').replace(/\d{3,}/g, '#').slice(0, 220); };
+    const news = new Map(); for (let i = 0; i < count; i++) if (!prevHeap.ids.has(N[i * nf + nId])) { const k = path(i), v = news.get(k) || [0, 0]; v[0]++; v[1] += N[i * nf + nS]; news.set(k, v); }
+    console.log('  新しく居る物(根からの道の頭ごと):');
+    for (const [k, v] of [...news].sort((x, y) => y[1][1] - x[1][1]).slice(0, 18)) console.log(`  ${Math.round(v[1] / 1024)}KB  ${v[0]}個  ${k || '(道なし)'}`);
+  }
+  prevHeap = { label, by, ids, total };
+}
+
 let prevM = null;
 async function measure(page, cdp, label) {
   await cdp.send('HeapProfiler.collectGarbage');
@@ -346,6 +376,7 @@ function summary(name, rows) {
       await closePops();
       await snap('4-result', i);
       const r = { ...(await measure(page, cdp, `battle${i}`)), sec };
+      if (HEAP_AT.includes(i)) await heapDiff(cdp, `対戦${i}`);
       battles.push(r);
       console.log(`対戦${i}(${sec}秒): layout ${r.layoutN}回 ${r.layoutMs}ms style ${r.styleMs}ms script ${r.scriptMs}ms task ${r.taskMs}ms heap ${r.heapMB}MB nodes ${r.nodes} dom ${r.domLive} listen ${r.listeners} interval ${r.intervals} raf ${r.raf} img ${r.resImgUrls}/${r.resImgs} ${r.resImgKB}KB long ${r.longN}件 ${r.longMs}ms max${r.longMax} loaf ${r.loafN}件 max${r.loafMax}`);
       await toTop();

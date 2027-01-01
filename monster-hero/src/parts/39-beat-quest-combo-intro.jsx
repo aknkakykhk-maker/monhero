@@ -41,11 +41,11 @@ const beatQuestIntroDraw = (K0, S, ph, t) => {
   if (ph[0] === 'dark') { // 光の点へ粒が集まる → 1体ずつ、後ろに光が落ちて、影がくっきり浮かぶ
     const arms = t < 360 && A.team.some((q) => q.armed); fill('#040207', arms ? cl(t / 240) : 1); const step = 480, k = Math.min(G - 1, Math.floor((t - 560) / step)) /* さいごの影は、次の画まで残す */, ms = (t - 560) - k * step;
     if (t < 560) { const u = t / 560, y = H * 0.5; gather(cx, y, cl(t / 140), 20, 0.75); air(cx, y, M * (0.1 + 0.5 * inn(u)), 0, 0.9); sp('acts', 'x-glint', cx, y, U * (0.12 + 0.32 * inn(u)), T / 300, cl(t / 200)); if (arms) armed(); return; }
-    const x = cx + (k % 2 ? 1 : -1) * W * 0.08, lit = 1 - cl((ms - 60) / 420), q = A.team[k].art, z = 1 + 0.03 * (ms / step), h = standH * z; K.shake(M * 0.05 * (1 - cl(ms / 180)));
+    const x = cx + (k % 2 ? 1 : -1) * W * 0.08, lit = 1 - cl((ms - 60) / 420), q = A.team[k].art, z = 1 + 0.03 * (ms / step), h = standH * z * beatQuestInFrame([[q, x, standH * 1.03, false]], W); K.shake(M * 0.05 * (1 - cl(ms / 180)));
     back0(my, 0.38 + 0.62 * lit); fall(x, standY, ms, 1.15); land(x, standY, ms, 1.1);
     const e = M * (0.006 + 0.012 * lit); for (const [a, b] of [[-1, -0.6], [1, -0.6], [0, -1]]) mon(q, x + e * a, standY + e * b, h, { skin: 'white', a: 0.35 + 0.65 * lit }); mon(q, x, standY, h, { skin: 'dark' }); return; }
 
-  const seats = (dx, squash = 0) => { const h = Math.min(standH * (G > 2 ? 0.6 : 0.74), W * (G > 2 ? 0.42 : 0.6)); A.team.forEach((q, i) => mon(q.art, cx + (i - (G - 1) / 2) * W * (G > 2 ? 0.31 : 0.46) + (i < (G - 1) / 2 ? -1 : i > (G - 1) / 2 ? 1 : 0) * dx, standY, h, { flip: i < (G - 1) / 2, sx: 1 + squash, sy: 1 - squash })); };
+  const seats = (dx, squash = 0) => { const h0 = Math.min(standH * (G > 2 ? 0.6 : 0.74), W * (G > 2 ? 0.42 : 0.6)), h = h0 * beatQuestInFrame(A.team.map((q, i) => [q.art, cx + (i - (G - 1) / 2) * W * (G > 2 ? 0.31 : 0.46), h0, i < (G - 1) / 2]), W); A.team.forEach((q, i) => mon(q.art, cx + (i - (G - 1) / 2) * W * (G > 2 ? 0.31 : 0.46) + (i < (G - 1) / 2 ? -1 : i > (G - 1) / 2 ? 1 : 0) * dx, standY, h, { flip: i < (G - 1) / 2, sx: 1 + squash, sy: 1 - squash })); };
   if (ph[0] === 'meet') { // 左右から飛びこんで、向き合う。ぶつかる所で光が爆ぜる
     const HIT = 170, ms = t - HIT, p = cl(t / HIT), k = ms < 0 ? 0 : 1 - cl(ms / 520); K.shake(ms < 0 ? 0 : M * 0.09 * (1 - cl(ms / 260))); sun(my, 0.62 + 0.36 * k); { const a = 0.85 * (1 - cl((t - 60) / 260)); if (a > 0.05) pic('inLines', cx, my, D * (1.5 - 0.25 * out(t / 500)), 0, { a }); }
     if (ms >= 0) {  if (ms < 300) pic(shock, cx, my, M * (0.5 + 1.7 * out(ms / 300)), 0, { a: (1 - ms / 300) ** 0.7, op: 'lighter' }); fall(cx, standY, ms, 1); pic(star, cx, my, M * (1.15 + 0.3 * out(ms / 200)), 0, { a: 1 - cl((ms - 60) / 170), rot: 0.3 }); }
