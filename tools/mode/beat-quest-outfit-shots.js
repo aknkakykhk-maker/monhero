@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // モンスターの姿が出る場面を全部開いて、装備(防具・アクセ・武器)と染色が付いているかを撮る・数える(39-beat-quest-outfit.jsx)。先に node tools/build.js
 //   node tools/mode/beat-quest-outfit-shots.js --out <dir> [--size 390x844] [--only hub,perk,…] [--dist <前の配信物の置き場>(game-system.compiled.js・game/・index.html の写し。前の姿を撮る)]
-//     [--from(3体とも本編から連れてきた子にする)] [--hide head,weapon(「装備の表示」で消した部位)] [--bare(装備なし)] [--sp Mocchi,Tiger,Suezo] [--dpr 2] [--name 名前(3体の名前)] [--ex d01,t01(合体技の始まるまでの時間とコマの間を測る)] [--mirror(替える画面の、読めない絵・続けて見た時を確かめる)] [--film(開いてから4秒ほどのコマを film-場面/ へ。list.txt は ffmpeg の concat 用)] [--flash(開いてから仕上がるまで、着ける前の姿・空白が何コマ出たか)] [--cpu 4] [--center(体の芯のずれ・端で切れた画素・隣との重なりを測る。--line で線も引く・--all で全部の種族。39-beat-quest-body-place.jsx)]
+//     [--from(3体とも本編から連れてきた子にする)] [--hide head,weapon(「装備の表示」で消した部位)] [--bare(装備なし)] [--sp Mocchi,Tiger,Suezo] [--dpr 2] [--name 名前(3体の名前)] [--ex d01,t01(合体技の始まるまでの時間とコマの間を測る)] [--mirror(替える画面の、読めない絵・続けて見た時を確かめる)] [--film(開いてから4秒ほどのコマを film-場面/ へ。list.txt は ffmpeg の concat 用)] [--flash(開いてから仕上がるまで、着ける前の姿・空白が何コマ出たか)] [--cpu 4] [--arm scythe,sword,axe(3体の武器)] [--center(体の芯のずれ・端で切れた画素・隣との重なりを測る。--line で線も引く・--all で全部の種族。39-beat-quest-body-place.jsx)]
 //   場面は本物の部品をその場で開く。保存は撮るブラウザの中だけ・通信は止める
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs'), { chromium } = require('playwright'), wear = require('./beat-quest-wear-inject.js');
 const ROOT = path.resolve(__dirname, '..', '..'), A = process.argv.slice(2), has = (k) => A.includes(k), opt = (k, d) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : d; };
 const OUT = path.resolve(opt('--out', path.join(ROOT, 'tools/out/beat-quest-outfit'))), [W, H] = opt('--size', '390x844').split('x').map(Number), DIST = opt('--dist', ''), SPS = opt('--sp', 'Mocchi,Tiger,Suezo').split(','), FROM = has('--from'), HIDE = opt('--hide', '').split(',').filter(Boolean), CPU = Number(opt('--cpu', 1));
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
-const GEAR = ['cursed_mask:L+heal_flower:U+kiki_ribbon_r:R', 'traveler_scarf:U+ribbon:N+star_brooch:R', 'wood_shield:N+heal_flower:U+mu_horn:L'], DYE = ['sky,pink,yellow', 'purple,lime,red', 'pink,yellow,sky'], ARM = ['hammer', 'sword', 'whip'];
+const GEAR = ['cursed_mask:L+heal_flower:U+kiki_ribbon_r:R', 'traveler_scarf:U+ribbon:N+star_brooch:R', 'wood_shield:N+heal_flower:U+mu_horn:L'], DYE = ['sky,pink,yellow', 'purple,lime,red', 'pink,yellow,sky'], ARM = opt('--arm', 'hammer,sword,whip').split(',');
 const KEY = (sp) => (FROM ? `m:t-${sp}` : sp), BAG = wear.bag(SPS.map((sp, i) => `${KEY(sp)}=${GEAR[i % 3]}`).join(';'));
 const src = fs.readFileSync(path.join(__dirname, 'beat-quest-wield-place-shots.js'), 'utf8'), i0 = src.indexOf('const INIT = ') + 13, INIT = eval(`(${src.slice(i0, src.indexOf('\n};', i0) + 2)})`); // 持ち物の種は、武器の撮影の道具と同じ
 // 場面: [名前, 開き方(ページの中で走る), 姿の絵の場所, 何体に付くはずか]

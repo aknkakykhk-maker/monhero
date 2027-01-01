@@ -17,7 +17,7 @@ const ROOMS = { '39-beat-quest-attack-ui.jsx': 1, '39-beat-quest-auto-ui.jsx': 2
 const end = () => { console.log(bad ? `NG ${bad}件` : 'すべて OK'); process.exitCode = bad ? 1 : 0; };
 if (process.argv.includes('--static')) end();
 else {
-  const RUNS = [['縦・ライガーが左・装備あり', '--sp Tiger,Mocchi,Suezo'], ['縦・ライガーが右・装備あり', '--sp Mocchi,Suezo,Tiger'], ['横・ライガーが真ん中', '--sp Suezo,Tiger,Mocchi --size 844x390'], ['320幅・ライガーが右', '--sp Mocchi,Suezo,Tiger --size 320x568'], ['縦・装備なし', '--sp Tiger,Mocchi,Suezo --bare'], ['全部の種族', '--all --only hub --bare']];
+  const RUNS = [['縦・ライガーが左・装備あり', '--sp Tiger,Mocchi,Suezo'], ['縦・ライガーが右・装備あり', '--sp Mocchi,Suezo,Tiger'], ['横・ライガーが真ん中', '--sp Suezo,Tiger,Mocchi --size 844x390'], ['320幅・ライガーが右', '--sp Mocchi,Suezo,Tiger --size 320x568'], ['縦・装備なし', '--sp Tiger,Mocchi,Suezo --bare'], ['縦・長い武器(大鎌・大剣)', '--sp Mocchi,Tiger,Suezo --arm scythe,greatsword,scythe'], ['全部の種族', '--all --only hub --bare']];
   const one = ([name, a]) => new Promise((ok) => execFile(process.execPath, [path.join(__dirname, 'beat-quest-outfit-shots.js'), '--center', '--dpr', '2', ...a.split(' ')], { timeout: 170000, maxBuffer: 1 << 24 }, (e, out) => { const l = String(out).split('\n'), ng = l.filter((x) => /^NG/.test(x) && !/^NG \d+件/.test(x)), n = l.filter((x) => /^OK/.test(x)).length; must(!e && !ng.length && n > 0, `${name} … ${n}場面${ng.length ? `\n   ${ng.join('\n   ')}` : e ? ` … ${String(e).slice(0, 160)}` : ''}`); ok(); }));
   (async () => { const q = [...RUNS]; await Promise.all([0, 1, 2].map(async () => { while (q.length) await one(q.shift()); })); end(); })();
 }

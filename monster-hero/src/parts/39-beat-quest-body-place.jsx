@@ -6,7 +6,7 @@
 // 寸法は全部「体の絵の1辺 = 1」。芯から左 L・右 R・足もとから上 U
 const BEAT_QUEST_BODY_RESERVE = Object.freeze({ L: 0.5, R: 0.5, U: 1.13 }); // 装備の分の空き。着けても外しても同じ大きさに見えるよう、着けていない時も取っておく
 const BEAT_QUEST_BODY_LEAN = 0.05; // 切れるよりよい時だけ、芯を寄せてよい幅
-const BEAT_QUEST_BODY_MIN = 0.7;   // 縮めるのはここまで
+const BEAT_QUEST_BODY_MIN = 0.66;  // 縮めるのはここまで
 const beatQuestBodyFile = (sp, after = false) => { const m = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[sp] : null; return m ? String((after && m.formAfterImgUrl) || m.imgUrl || '').split('?')[0].replace(/^images\//, '') : ''; };
 // 焼いた正方形の絵の中の 芯 x と 左右の出。元の絵(焼く前・敵)は baked=false
 const beatQuestBodyGeoBox = new Map();
@@ -29,13 +29,13 @@ const beatQuestBodyReachPut = (url, cv, side) => {
 const beatQuestBodyAt = (el) => { let x = 0, y = 0; for (let e = el; e; e = e.offsetParent) { x += e.offsetLeft + (e === el ? 0 : e.clientLeft); y += e.offsetTop + (e === el ? 0 : e.clientTop); } return [x, y]; }; // 動き(transform)を数えない場所
 const beatQuestBodyRoomFit = (room) => {
   const [rx, ry] = beatQuestBodyAt(room), ox = rx + room.clientLeft, oy = ry + room.clientTop, W = room.clientWidth, row = room.dataset.bqRoom === 'row';
-  const list = [...room.querySelectorAll('img[data-bq-body]')].filter((im) => im.__bqBody && im.clientWidth > 0 && im.clientHeight > 0).map((im) => {
+  const list = [...room.querySelectorAll('img[data-bq-stand-art]')].filter((im) => im.__bqBody && im.clientWidth > 0 && im.clientHeight > 0).map((im) => {
     const g = im.__bqBody, [x, y] = beatQuestBodyAt(im), w = im.clientWidth, h = im.clientHeight, s = Math.min(w, h);
     return { im, g, s, x: x - ox + w / 2, foot: y - oy + h, L: g.flip ? g.R : g.L, R: g.flip ? g.L : g.R }; // L・R … 本当に出ている幅
   });
   if (!list.length || !(W > 0)) return;
   // 空きの分までは芯を寄せずに入れる。それより長い尻尾・武器だけ、少し寄せてよい
-  for (const o of list) { const need = (v, keep) => Math.max(keep, v - BEAT_QUEST_BODY_LEAN); o.k = Math.min(1, o.x / (o.s * need(o.L, o.g.keep.L)), (W - o.x) / (o.s * need(o.R, o.g.keep.R)), o.foot / (o.s * o.g.U)); }
+  for (const o of list) { const need = (v, keep) => Math.max(keep, v - BEAT_QUEST_BODY_LEAN); o.k = Math.min(1, o.x / (o.s * need(o.L, o.g.keep.L)), (W - o.x) / (o.s * need(o.R, o.g.keep.R)), W / (o.s * (o.L + o.R)) /* 両側が長い時、片側へ寄せて反対側を切らない */, o.foot / (o.s * o.g.U)); }
   let k = Math.min(...list.map((o) => o.k));
   if (row) { const l = [...list].sort((a, b) => a.x - b.x); for (let i = 1; i < l.length; i++) k = Math.min(k, (l[i].x - l[i - 1].x) / (Math.max(l[i - 1].R, l[i - 1].g.keep.R) * l[i - 1].s + Math.max(l[i].L, l[i].g.keep.L) * l[i].s)); }
   for (const o of list) { const k1 = Math.max(BEAT_QUEST_BODY_MIN, room.dataset.bqRoom === 'each' ? o.k : k), S = o.s * k1, a = Math.max(0, o.L * S - o.x), b = Math.max(0, o.R * S - (W - o.x)), most = o.s * BEAT_QUEST_BODY_LEAN; beatQuestBodyPut(o.im, k1, Math.max(-most, Math.min(most, a - b))); }
@@ -84,7 +84,7 @@ const BeatQuestAnchoredBodyImage = ({ sp, anchor, className, src, style, scale, 
       if (room && room.isConnected) requestAnimationFrame(() => { if (room.isConnected) beatQuestBodyRoomFit(room); }); // となりが居なくなった
     };
   }, [sp, anchor, src, scale, mirrored, baked, grow, firm, after, bare, stand]);
-  return <img ref={ref} data-bq-body="" data-form={dataForm} data-wield={wield} data-dress={dress} className={className} src={src} alt="" draggable={false} style={style} />;
+  return <img ref={ref} data-bq-stand-art="" data-form={dataForm} data-wield={wield} data-dress={dress} className={className} src={src} alt="" draggable={false} style={style} />;
 };
 // 第120話。透明な余白を除いた魔王ムーの高さを、枠の幅の59%と高さの90%の小さい方にそろえる。
 // 横幅から縦横比を保って縮め、高さの上限に当たったら下ぞろえ。攻撃・被弾の transform はそのまま使う。

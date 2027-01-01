@@ -63,3 +63,6 @@
 - 新しく姿を出す所は `<BeatQuestBody m={隊の1体} />` だけでよい。着けない時は `wear="off"` と、`beat-quest-outfit-check.js` の表にわけを書く
 - お正月のおみくじの画面が撮影に重なる。種に `mh_newyear_2027_v1` を入れて済ませておく(`beat-quest-ex-shots.js` は対応済み)
 - 検査を全部回している間は、撮影を並べない(メモリが足りなくなった)
+
+---
+**2027-01-02 追記(キセカエくん4)**: 「次の仕事」のセンターずれは直した。続きは [beat-quest-center-0102/HANDOFF.md](../beat-quest-center-0102/HANDOFF.md)
