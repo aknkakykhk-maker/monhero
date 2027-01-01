@@ -3,7 +3,7 @@
 //   node tools/friends/friend-row-text-check.js            … 430×932・390×844・320×568・844×390 と、字の大きさ140%(390・320)を同時に
 //   SHOT_DIR=<出す所> SHOT_NAME=<頭の名前>                 … 写真も撮る(SHOT_ONLY=1 なら撮るだけ。直す前の版を撮る時に使う)
 // 見ること: ①達成(全部の種類・いちばん長い言葉)が省略されず、言葉の途中で折れず、いつの事かも出る(省略してよいのは曲名だけ) ②ログインの時刻に「ログイン」と付く
-//   ③絵・☆に重ならず、枠の中 ④「遊ぶ」の札が枠の中・曲名は2行まで・「short ver.」が途中で折れない
+//   ③絵・☆に重ならず、枠の中 ⑤タブと助手の「たたむ」の字が枠の中 ④「遊ぶ」の札が枠の中・曲名は2行まで・「short ver.」が途中で折れない
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http');
 const ROOT = path.resolve(__dirname, '../..');
@@ -99,6 +99,9 @@ const run = async (browser, port, w, h, text) => {
     ok(`${tag}: 何を達成したかと、いつの事かが出る`, miss.length === 0, miss);
     ok(`${tag}: ログインの時刻に「ログイン」と付く`, CLOSED.every((p) => /^ログイン /.test(got[p.id].seen)), CLOSED.map((p) => got[p.id].seen));
     ok(`${tag}: 遊べる人の札が出ている`, LIVE.every((p) => got[p.id].tag));
+    const frames = await page.evaluate(() => [...document.querySelectorAll('[data-rfb="friends"] .mh-tab,[data-rfb="friends"] .mh-bubble-fold')].map((b) => { const r = b.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(b); const t = g.getBoundingClientRect(); return { t: b.innerText.trim(), w: Math.round(r.width), h: Math.round(r.height), in: t.left >= r.left && t.right <= r.right && t.top >= r.top && t.bottom <= r.bottom, lines: b.innerText.trim().length < 4 && t.height > 60 }; }));
+    ok(`${tag}: タブと「たたむ」の字が枠の中`, frames.length === 4 && frames.every((f) => f.in && !f.lines), frames);
+    if (!text) ok(`${tag}: ふつうの字の大きさでは「たたむ」の枠は44×44のまま`, frames.some((f) => f.t === 'たたむ' && f.w === 44 && f.h === 44), frames);
     console.log(`   ${tag} 高さ: ${Object.values(got).map((r) => r.h).join(' ')}`);
   }
   ok(`${tag}: 実行時エラーが出ない`, errors.length === 0, errors.slice(0, 2)); await ctx.close();
