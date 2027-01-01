@@ -41,6 +41,7 @@
 const CHANGELOG = [
   // 公開の印 BEAT_QUEST_RECORD_RANK_RELEASE(10-core)が切の間は出ない。出す時に、日時をその時の時刻に直す
   { date:'2027-01-02 08:25', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestRecordRank', helpId:'beat-quest',
+    assistantNotice:{ id:'update_notice_beat_quest_record_rank_v1', type:'content' },
     title:'ビートクエストの順位を見られるようになりました',
     items:['ビートクエストの入口の「ランキング」を押すと、総合力・物語・モンスターのLv.の3つの順位を見られます。',
       '総合力は3体の合計の1番高い記録、物語はクリアした話、モンスターは1番Lv.の高い1体で比べます。',
