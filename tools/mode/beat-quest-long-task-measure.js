@@ -8,7 +8,7 @@
 // 始まりの準備(演奏の部品の温め・最初の4手)を済ませてから数える。揺れが大きいので(2026-12-25 GPU に近い設定で 15回・34回・43回)、数字を並べて見るだけにし、合否には使わない。ほかの重い処理と同時に回さない
 // 保存データ(mh_*)は測るブラウザの中だけ。通信は全部止める
 'use strict';
-const { passTitle } = require('../boot/pass-boot'), { eventStorySeed } = require('../boot/quiet-boot-seed'), path = require('path'), http = require('http'), fs = require('fs');
+const { passTitle } = require('../boot/pass-boot'), { eventStorySeed, beatQuestTutorialAllSeed } = require('../boot/quiet-boot-seed'), path = require('path'), http = require('http'), fs = require('fs');
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 && args[i + 1] ? args[i + 1] : d; }, has = (k) => args.includes(k);
 const EP = Number(opt('--ep', 8)), TURNS = Number(opt('--turns', 4)), CPU = Number(opt('--cpu', 4)), SEED_NO = Number(opt('--seed', 20261225)), GPU = has('--gpu'), OLD = has('--old'), WARM_TURNS = 4;
 const [W, H] = opt('--size', '390x844').split('x').map(Number), ROOT = path.resolve(opt('--root', path.join(__dirname, '..', '..'))), JSON_OUT = opt('--json', '');
@@ -26,12 +26,12 @@ const TYPE = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css
   try {
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 3, hasTouch: true, isMobile: true }); page.on('pageerror', (e) => pageErrors.push(String((e && e.message) || e).slice(0, 200)));
     await page.route((u) => u.hostname !== 'localhost' && /^https?:$/.test(u.protocol), (r) => r.abort()); await page.addInitScript(SEED, { sps: ['Mocchi', 'Tiger', 'Suezo'], book: null });
-    await page.addInitScript(() => { const all = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; localStorage.setItem('mh_beat_quest_open_story_v2', JSON.stringify({ v: 1, started: all, cleared: all.slice(0, 9) })); }); await page.addInitScript(eventStorySeed());
+    await page.addInitScript(() => { const all = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; localStorage.setItem('mh_beat_quest_open_story_v2', JSON.stringify({ v: 1, started: all, cleared: all.slice(0, 9) })); }); await page.addInitScript(eventStorySeed()); await page.addInitScript(beatQuestTutorialAllSeed()); /* 案内は全部見た事に・入口の題の画面は出さない(残ると入口まとめが開かず、夜に毎回 測れない で終わった・2027-01-02) */
     await page.addInitScript((n) => { let a = n >>> 0; Math.random = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, SEED_NO); // 乱数の種を固定する
     const ev = (f, a) => page.evaluate(f, a), wait = (s, ms = 20000) => page.waitForSelector(s, { timeout: ms }), click = (s) => ev((x) => document.querySelector(x)?.click(), s);
     const closeAll = async () => { for (let i = 0; i < 24; i++) { const c = await ev(() => { const mine = (x) => !!x.closest('[data-rhythm-hub],[data-beat-quest],[data-rhythm-mode-select]'), b = [...document.querySelectorAll('button')].find((x) => !mine(x) && x.offsetParent !== null && /^(確認|受け取る|閉じる|とじる|OK|あとで読む|スキップ)$/.test((x.innerText || '').trim())); if (b) b.click(); return !!b; }); if (!c) return; await page.waitForTimeout(200); } };
     await page.goto(`http://localhost:${server.address().port}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 }); await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 60000 }); await passTitle(page, { timeout: 30000 });
-    await wait('main.mh-home-scene', 60000); await closeAll(); await click('[data-home-fac="rhythm"]'); await wait('[data-rhythm-mode-hub]', 30000); await closeAll(); await click('[data-rhythm-mode-hub]'); await wait('[data-rhythm-hub]'); await closeAll(); await click('[data-rhythm-hub-quest]'); await wait('[data-beat-quest]'); await closeAll();
+    await wait('main.mh-home-scene', 60000); await closeAll(); await click('[data-home-fac="rhythm"]'); await wait('[data-rhythm-mode-hub]', 30000); await closeAll(); await click('[data-rhythm-mode-hub]'); await wait('[data-rhythm-hub]'); await closeAll(); await click('[data-rhythm-hub-story]'); await wait('[data-beat-quest-map],[data-beat-quest]'); await closeAll(); // 物語から地図へ。体験版には「今週のボス」の札(data-rhythm-hub-quest)が無い
     if (OLD && !swapped) throw new Error('舞台を切る所が見つからない(39-beat-quest-bout.jsx の of)');
     const settle = async () => { for (let i = 0; i < 40 && await page.$('[data-bq-scene-wait]'); i++) await page.waitForTimeout(300); };
     // 1手進める。技は順番に替える。演奏はしないで、成績だけを渡す
