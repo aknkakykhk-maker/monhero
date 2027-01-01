@@ -103,11 +103,13 @@ function MasuOfferingScreen({
   const psyche = ownedItemCount(ownedItems, BREAKTHROUGH_ITEM_ID);
   const stepBtn = 'mh-button mh-button-secondary min-h-[44px] rounded-xl bg-slate-800 text-[12px] font-black active:scale-95 disabled:opacity-30';
   const fmt = (n) => Number(n || 0).toLocaleString();
-  const row = (label, value, cls='text-slate-200') => <div className="flex justify-between gap-2 text-[11px] font-bold"><span className="text-slate-400">{label}</span><span className={`font-mono font-black ${cls}`}>{value}</span></div>;
+  const row = (label, value, cls='text-slate-200') => <div className="flex flex-wrap justify-between gap-x-2 gap-y-0.5 text-[11px] font-bold"><span className="text-slate-400">{label}</span><span className={`min-w-0 ml-auto text-right font-mono font-black ${cls}`}>{value}</span></div>;
+  // 長い金額は見出しの下へ。「プシュケー」と個数の組を途中で折らない。
+  const resources = (diamonds, amount, sep) => <><span className="inline-block">{fmt(diamonds)} ダイヤ</span>{amount != null && <><wbr/><span className="inline-block">{sep} プシュケー{fmt(amount)}個</span></>}</>;
 
   return <div data-mh-screen data-mh-offering className={SCREEN_SHELL_CLASS}>
     <ScreenHead title="お布施" accent="text-violet-300" onBack={()=>{setSelectedId(null);resetInputs();}} backLabel="お布施の一覧へ戻る" disabled={busy||!!fx}/>
-    {homeRefreshOn()&&base&&<RefreshTempleHead masu={selected} base={base} sub={<>限界突破 {normalized.rebirthCount}回 ・ 転生 {normalized.reincarnateCount}回</>} bigLabel={`絆Lv(上限 ${normalized.levelCap})`} big={plan?.ok&&plan.toLevel>lvl.level?<>{lvl.level}<i>▶</i>{plan.toLevel}</>:lvl.level} chips={[['ダイヤ',fmt(gold)],['プシュケー',fmt(psyche)]]}/>}
+    {homeRefreshOn()&&base&&<RefreshTempleHead masu={selected} base={base} sub={<><span className="whitespace-nowrap">限界突破 {normalized.rebirthCount}回</span> ・ <span className="whitespace-nowrap">転生 {normalized.reincarnateCount}回</span></>} bigLabel={`絆Lv(上限 ${normalized.levelCap})`} big={plan?.ok&&plan.toLevel>lvl.level?<>{lvl.level}<i>▶</i>{plan.toLevel}</>:lvl.level} chips={[['ダイヤ',fmt(gold)],['プシュケー',fmt(psyche)]]}/>}
     <div className={`${SCREEN_LIST_CLASS} space-y-3 pb-2`}>
       {/* 2026-12-06 r1206-003: 紺の札に 64px の丸い顔だったのを、神殿の絵の帯の左にモンスターを立たせ、名前・Lv・回数は石の札へ */}
       {!homeRefreshOn()&&<TempleBand mon={<DyedMonsterImage baseId={selected.baseId} src={base?.imgUrl||base?.iconUrl} alt={selected.name} masuColors={getMasuColors(selected)}/>}
@@ -126,7 +128,7 @@ function MasuOfferingScreen({
           <div className="text-[11px] font-black text-slate-300">使うダイヤ（自由に入力できます）</div>
           <input type="text" inputMode="numeric" pattern="[0-9]*" enterKeyHint="done" autoComplete="off" data-offering-diamond-input aria-label="お布施に使うダイヤ" value={diamondText===''?'':diamondAmount.toLocaleString()} placeholder="0" onChange={e=>setDiamondText(e.target.value)} className="w-full min-h-[48px] rounded-xl border border-slate-600 bg-black/50 p-3 text-right font-mono text-lg font-black text-white outline-none focus:border-violet-300"/>
           {/* 320 幅で「+100,000」が枠の端まで届いていた(2026-10-27 ダメダシの見回り)。狭い幅だけ、字を少し小さく・横の余白を詰める */}
-          <div className="grid grid-cols-4 gap-1.5">{OFFERING_DIAMOND_STEPS.map(step=><button key={step} className={`${stepBtn} whitespace-nowrap px-1 max-[359px]:text-[11px] max-[359px]:tracking-tight`} disabled={diamondAmount>=limits.maxDiamonds} onClick={()=>setDiamondText(String(Math.min(limits.maxDiamonds, diamondAmount+step)))}>+{fmt(step)}</button>)}</div>
+          <div className="flex flex-wrap gap-1.5">{OFFERING_DIAMOND_STEPS.map(step=><button key={step} className={`${stepBtn} grow whitespace-nowrap px-1 max-[359px]:text-[11px] max-[359px]:tracking-tight`} disabled={diamondAmount>=limits.maxDiamonds} onClick={()=>setDiamondText(String(Math.min(limits.maxDiamonds, diamondAmount+step)))}>+{fmt(step)}</button>)}</div>
           <div className="grid grid-cols-2 gap-1.5"><button className={stepBtn} onClick={()=>setDiamondText('')}>クリア</button><button className={stepBtn} disabled={limits.maxDiamonds<=0} onClick={()=>setDiamondText(String(limits.maxDiamonds))}>MAX（{fmt(limits.maxDiamonds)}）</button></div>
         </>}
         {mode==='levels'&&<>
@@ -143,8 +145,8 @@ function MasuOfferingScreen({
         {mode==='reincarnate'&&<>
           <div className="text-[11px] font-black text-slate-300">転生する回数</div>
           <div className="text-[10px] font-bold leading-relaxed text-slate-400" style={JA_WRAP_STYLE}>
-            {jaWrap(`Lv.${REINCARNATE_MIN_LEVEL}未満なら、先に経験値を与えます。`)}
-            {jaWrap(`Lv.${REINCARNATE_MIN_LEVEL}以上で転生し、指定した回数まで繰り返します。`)}
+            <span className="whitespace-nowrap">Lv.{REINCARNATE_MIN_LEVEL}未満なら、</span><wbr/><span className="whitespace-nowrap">先に経験値を与えます。</span>
+            <wbr/><span className="whitespace-nowrap">Lv.{REINCARNATE_MIN_LEVEL}以上で転生し、</span><wbr/>{jaWrap('指定した回数まで繰り返します。')}
             {jaWrap('固有技は「あとで決める」')}<span className="whitespace-nowrap">（固有技ポイント+1）</span>{jaWrap('になります。')}
           </div>
           <div className="flex items-center justify-center gap-1.5 font-mono text-2xl font-black text-white"><CountInput value={amount} max={limits.maxTimes} onChange={setTimes} min={limits.maxTimes>0?1:0} onShort={countGuard.onShort} unit="回" label="転生する回数" className="w-24"/><span className="ml-1 text-sm text-slate-400">回</span></div>
@@ -162,7 +164,7 @@ function MasuOfferingScreen({
           <span className="min-w-0 flex-1" style={JA_WRAP_STYLE}>
             {jaWrap('上限に届いたら限界突破も続ける')}
             <small className="block text-[10px] font-bold text-slate-300">
-              {jaWrap(`ダイヤ（Lv×${REBIRTH_COST_PER_LEVEL}）と虹のプシュケーを消費`)}
+              <span className="whitespace-nowrap">ダイヤ（Lv×{REBIRTH_COST_PER_LEVEL}）と</span><wbr/><span className="whitespace-nowrap">虹のプシュケーを消費</span>
               <span className="block">{jaWrap('固有技はポイントとして残します')}</span>
             </small>
           </span>
@@ -178,10 +180,10 @@ function MasuOfferingScreen({
         {plan.reincarnations>0&&row('転生', `${plan.reincarnations}回`, 'text-violet-200')}
         <div className="my-1 border-t border-white/10"/>
         {row('お布施（経験値ぶん）', `${fmt(plan.xpDiamonds)} ダイヤ`)}
-        {plan.breakthroughs>0&&row('限界突破', `${fmt(plan.breakDiamonds)} ダイヤ ＋ プシュケー${fmt(plan.psycheUsed)}個`)}
+        {plan.breakthroughs>0&&row('限界突破', resources(plan.breakDiamonds, plan.psycheUsed, ' ＋'))}
         {plan.reincarnations>0&&row('転生', `${fmt(plan.reincDiamonds)} ダイヤ`)}
         {row('合計', `${fmt(plan.spent)} ダイヤ`, 'text-amber-300')}
-        {row('お布施後の所持', `${fmt(plan.nextGold)} ダイヤ${plan.psycheUsed>0?` ／ プシュケー${fmt(psyche-plan.psycheUsed)}個`:''}`)}
+        {row('お布施後の所持', resources(plan.nextGold, plan.psycheUsed>0 ? psyche-plan.psycheUsed : null, ' ／'))}
         {(plan.stopMessage||plan.reason)&&!cannotLevel&&!cannotReincarnate&&<div className="rounded-lg bg-amber-500/10 p-2 text-[10px] font-bold leading-relaxed text-amber-200">{plan.changed?plan.stopMessage:plan.reason}{plan.stopDetail&&plan.stopReason!=='none'?`（${plan.stopDetail}）`:''}</div>}
       </div>}
       {cannotReincarnate&&<div data-offering-no-reincarnate className="rounded-lg bg-red-950/40 p-2 text-center text-[11px] font-black text-red-300">いまのダイヤ・上限では、1回も転生できません</div>}
