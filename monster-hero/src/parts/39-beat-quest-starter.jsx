@@ -10,6 +10,17 @@ const BEAT_QUEST_STARTER_KEY = 'mh_beat_quest_open_starter_v2'; // 体験版の�
 const BEAT_QUEST_STARTER_MATES = Object.freeze(['Tiger', 'Suezo', 'Mocchi']);
 // 選ぶ画面の1行の特徴(体験版の3体・点検 N8)。Lv1 のライフ・攻撃・素早さ・防御の並びと食い違わない事を beat-quest-starter-check.js が見る
 const BEAT_QUEST_STARTER_TRAIT = Object.freeze({ Mocchi: 'ライフと防御が高く、倒れにくい', Tiger: '攻撃が強く、最も速い', Suezo: '攻撃と防御のつり合いがよい' });
+// 31体から選ぶ時の1行の特徴。前半は Lv1 の強さの順位、後半は持てる武器の技の効果と合わせる(「高い・速い・遅い」は beat-quest-starter-check.js が順位で確かめる)
+const BEAT_QUEST_STARTER_TRAIT_MORE = Object.freeze({
+  KenshiMocchi: '攻撃が高く、剣の技が多い', Mitarashi: '重い武器で、敵の防御を下げる', Ham: '続けて当てるほど強くなる', Golem: 'ライフと攻撃が高く、動きは遅い',
+  Pixie: '最も速く、魔法で敵を弱らせる', Mia: '速くて、歌で味方を回復する', Pandora: '攻撃が高く、回復もできる', Monol: '最も打たれ強く、動きは遅い',
+  Oboro: '防御が高く、敵の攻撃を下げる', Plant: '攻撃も防御も高く、動きは遅い', Zan: '攻撃が最も高く、防御は低い', Eiki: '最も速く、攻撃も高いが倒れやすい',
+  Ark: '味方の強化と回復が得意', Iblis: 'ライフが高く、吸収しながら戦う', Floriel: '味方をかばい、花の力で治す', Snegurochka: '速くて、氷で敵をひるませる',
+  Undine: '最も速く、敵の攻撃を下げる', Yaobikuni: '毎ラウンドの回復で、長く戦う', Yggdrasil: 'ライフと防御が高く、回復もできる', MelWhip: '防御が高く、倒れた味方を起こせる',
+  Melody: 'ライフが高く、味方を強くする', Kuromy: '攻撃もライフも高く、敵を弱らせる', Illumine: '攻撃が高いぶん、防御は低い', Dreamy: '攻撃が高く、敵の攻撃を下げる',
+  Kyubi: '速くて、狐火で敵を弱らせる', Orihime: '速くて、1手目の矢が強い', Ghost: '敵に狙われにくい技を持つ', Spooky: '攻撃が高く、速さもある',
+});
+const beatQuestStarterTraitOf = (sp) => BEAT_QUEST_STARTER_TRAIT[sp] || BEAT_QUEST_STARTER_TRAIT_MORE[sp] || '';
 // 仲間になる話 [相棒, 1体目, 2体目]
 const BEAT_QUEST_JOIN_AT = Object.freeze([1, 3, 5]);
 const BEAT_QUEST_FEW_MUL = Object.freeze({ 1: 0.45, 2: 0.7 });
@@ -140,6 +151,7 @@ const BEAT_QUEST_STARTER_CSS = `
 .mhbqs-sel .n small{font:700 11px/1.35 sans-serif;color:#493720}
 .mhbqs-sel [data-beat-quest-stats]{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:unset!important;text-align:left!important;margin-top:4px}
 .mhbqs-sel [data-beat-quest-stats] i{color:#574328!important}.mhbqs-sel [data-beat-quest-stats] em{color:#2b2117!important;font-size:13px!important}
+.mhbqs-sel .tr{display:block;font:700 13px/1.5 sans-serif;color:#2b2117;white-space:nowrap}
 .mhbqs-sel .none{margin:0;font-size:13px;color:#52412b}
 .mhbqs-ft .mhg-plate{width:100%;margin:4px 0 0;min-height:44px;padding:0 4px;color:#fff7dd;text-shadow:0 1px #1e271e;box-shadow:none;border:12px solid transparent;border-radius:0;border-image:url('images/ui/beat-quest-battle/battle-btn-act.png') 32 fill/14px;background:transparent;font:bold 15px/1.25 sans-serif}
 .mhbqs-ft .mhg-plate:disabled{color:#c0bbaa;text-shadow:none;opacity:1;border-image-source:url('images/ui/beat-quest-battle/battle-btn-disabled.png');border-image-slice:24 fill}
@@ -248,6 +260,7 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
           {sp ? (
             <div className="t">
               <div className="n"><BeatQuestElementIcon el={sp.el} size={18} />{beatQuestMonName(sel)}<small>必殺 {sp.skillName}</small></div>
+              <small className="tr" data-beat-quest-starter-trait>{beatQuestStarterTraitOf(sel)}</small>
               <BeatQuestStatRow s={stats} />
             </div>
           ) : <p className="none">未選択</p>}

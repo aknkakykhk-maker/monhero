@@ -10,6 +10,7 @@
 //   ・事件簿を閉じても、事件のページのあいだは案内を出さず、HOME へ戻ると出る(練習の誘いは HOME だけの案内・2026-12-26。既読・完了にしていない)
 //   ・判定より先に事件簿が開いていたときは判定を待ち、案内を「出した」印(mh_battle_tutorial_guide_shown_v1)も付けない。閉じて HOME にいると出る
 //   ・例外が出ない
+require('../boot/auto-seed').ownStories('HOME の案内の窓そのものを確かめる'); // お話の種を自動で入れない
 const http = require('http');
 const path = require('path');
 const fs = require('fs');

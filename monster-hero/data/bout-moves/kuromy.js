@@ -27,7 +27,7 @@
 MSX_FX_MOVES.kuromy = (() => {
   const K = MSX_KIT, H = msxHs, TAU = MSX_FX_TAU, PK = '#ff2f86', VI = '#a24cff', LV = '#d8b0ff', INK = '#12041f';
   const RX = (S, q) => (S.res === 'hit' ? S.rx(q) : { x: 0, y: 0, r: 0, sx: 1, sy: 1, spin: 0 }), ok = (S, q) => S.res !== 'evade' && !(S.fin && S.res === 'hit' && q > 230), live = (S) => S.res === 'hit' && !S.fin;
-  const dusk = (c, S, a, dark) => { if (a > 0.01) msxPic(c, 'white', (S.ax + S.tx) / 2, S.G - S.H * 0.3, S.H * 2.2, a, 0, 2, 1, dark); };
+  const dusk = (c, S, a, dark) => { if (a > 0.01) msxPic(c, 'white', (S.ax + S.tx) / 2, S.G - S.H * 0.3, S.H * 2.2 / (S.cz || 1), a, 0, 2, 1, dark); };
   // 地面の影のたまり。ふちだけ、うっすら桃色に光る
   const pool = (c, S, x, z, a, q = 0, rim = PK) => { if (a <= 0.01 || z < 2) return; msxPic(c, 'orb', x, S.G + 3, z * 0.95, a * 0.75, 0, 2.5, 0.62, rim); for (let i = 0; i < 2; i++) msxPic(c, 'orb', x, S.G + 3, z * 0.80, a, 0, 2.5, 0.58, '!' + INK); for (let i = 0; i < 5; i++) { const v = msxFr(q / 700 + H(i)); msxPic(c, 'puff', x + (H(i * 3) - 0.5) * z * 1.7, S.G - z * 0.55 * v, z * 0.30 * (1 - v * 0.5), a * 0.75 * (1 - v), v * 2, 1, 1, '!' + INK); } };
   // 影へしずむ体。u = しずんだ割合(0 = 立っている / 1 = 全部しずんだ)。地面から下は描かない

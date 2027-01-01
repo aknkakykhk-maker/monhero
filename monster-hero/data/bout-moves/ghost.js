@@ -60,7 +60,7 @@ MSX_FX_MOVES.ghost = (() => {
   const ground = (c, S, x, q, z, col, life = 620, n = 2) => { if (!on2(S)) return; for (let i = 0; i < n; i++) { const u = (q - i * 110) / life; if (u <= 0 || u >= 1) continue; const R = z * (0.1 + 0.9 * msxO3(u)), P = []; for (let j = 0; j <= 18; j++) { const an = j / 18 * TAU; P.push([x + Math.cos(an) * R, S.G + 3 + Math.sin(an) * R * 0.22]); } soft(c, P, S.th * 0.035, 1 - u, col); } };
   // 舞台の照明: 上から1すじの光が x を照らし、足もとに光の円
   const spot = (c, S, x, a, col, w = 1, y0 = 0) => { if (a <= 0.01) return; const T = S.G - S.H * 0.95; for (const [k, al] of [[1, 0.34], [0.6, 0.30]]) msxStrip(c, [[x - S.d * S.ah * 0.5, T], [x, S.G - y0]], S.ah * 0.25 * k * w, S.ah * 1.9 * k * w, 'halo', a * al * 0.4, a * al, col); msxPic(c, 'orb', x, S.G + 3, S.ah * 1.7 * w, a * 0.6, 0, 1, 0.24, col); };
-  const dusk = (c, S, a, dark) => { if (a > 0.01) msxPic(c, 'white', (S.ax + S.tx) / 2, S.G - S.H * 0.3, S.H * 2.2, a, 0, 2, 1, dark); };
+  const dusk = (c, S, a, dark) => { if (a > 0.01) msxPic(c, 'white', (S.ax + S.tx) / 2, S.G - S.H * 0.3, S.H * 2.2 / (S.cz || 1), a, 0, 2, 1, dark); };
   // 回る金貨。t = 回った角度。横を向いた時は、ふちが見える
   const coin = (c, x, y, z, t, a = 1, r = 0) => { const s = Math.cos(t), e = Math.abs(s); if (e < 0.99) msxPic(c, 'ghostRim', x + (s > 0 ? 1 : -1) * -z * 0.05 * (1 - e), y, z, a, r, 1.0 - 0.35 * e, 1); if (e > 0.1) msxPic(c, 'ghostGold', x, y, z, a, r, e, 1); };
   // 光の尾を引いて噴き上がる金貨
@@ -74,7 +74,7 @@ MSX_FX_MOVES.ghost = (() => {
   // 1点へ集まる細い光 / 舞い落ちる羽 / 体ごと暗くする幕(手前)
   const draw2 = (c, x, y, q, z, a, col, n = 9) => { if (a > 0.01) for (let i = 0; i < n; i++) { const v = msxFr(q / 380 + H(i) + 9), an = i * 2.4, R = z * (0.15 + 0.95 * (1 - v)); needle(c, x, y, an, R, R + z * 0.36 * (1 - v), z * 0.02, a * Math.min(1, v * 3), col); } };
   const plumes = (c, S, q, a, n, x, w, h, z, sd = 0) => { if (a > 0.01) for (let i = 0; i < n; i++) { const v = msxFr(q / (1500 + 900 * H(i + sd)) + H(i * 3 + sd) + 4), sw = Math.sin(v * 14 + i); msxPic(c, 'ghostPlume', x + (H(i * 7 + sd) - 0.5) * w + sw * z * 0.8, S.G - h * (1 - v), z * (0.6 + 0.6 * H(i * 5)), a * msxEnv(v, 0, 1, 0.15, 0.12), Math.cos(v * 14 + i) * 0.7, i % 2 ? 1 : -1); } };
-  const veil = (c, S, a, col) => { if (a > 0.01) msxPic(c, 'white', (S.ax + S.tx) / 2, S.G - S.H * 0.3, S.H * 2.2, a, 0, 2, 1, col); };
+  const veil = (c, S, a, col) => { if (a > 0.01) msxPic(c, 'white', (S.ax + S.tx) / 2, S.G - S.H * 0.3, S.H * 2.2 / (S.cz || 1), a, 0, 2, 1, col); };
   // ---- [道具ここまで] ----
   return {
     // ソウルビーム: 杖の水晶に小さな星がともり、髪の毛ほどの光が相手をつらぬいて画面の外まで。体は止まり、たましいだけが背中から引きぬかれて宙にただよう。ひと呼吸……しゅっと体へもどった時に、おくれて効く

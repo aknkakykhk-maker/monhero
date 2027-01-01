@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // 第2章の山場で次の攻撃・効果・行動順と、選んだ技の予測が重ならないことを実際の画面で測る。
 // node tools/mode/beat-quest-port-layout-check.js  先に node tools/build.js
+//   7つの大きさを1本で回すと、CI の台では10分を超える。--part 320x568 のように大きさごとに分けて回せる(CI は自分で7つに分ける。無ければ全部)。話が増えても、1つぶんは短いまま
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { chromium } = require('playwright');
 const { openQuest } = require('./beat-quest-port-browser');
 
-async function measure() {
+async function measure([from, to]) {
   await document.fonts.ready;
   const frame = () => new Promise((done) => requestAnimationFrame(done));
   const slot = document.createElement('div');
@@ -90,6 +91,8 @@ async function measure() {
       const seats = getComputedStyle(num).display === 'none' ? [...scene.querySelectorAll('[data-beat-quest-lifes] .on .hd')] : [num];
       if (!seats.length) failures.push(label + ' 数字がどこにも無い ' + t);
       for (const num of seats) {
+      // 1体ずつの数字が大きくなる動き(0.26秒)は、当たった時に後から作られ、上の anims に入らない。途中をたまたま測らないよう、最後まで進めてから測る
+      for (const a of num.getAnimations()) if (!anims.includes(a)) a.finish();
       const r = num.getBoundingClientRect();
       if (!r.width || !r.height || r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight
         || +getComputedStyle(num).opacity === 0) failures.push(label + ' 文字が切れる ' + t);
@@ -99,7 +102,7 @@ async function measure() {
   }
   let total = 0;
   try {
-    for (let ep = 11; ep <= 20; ep++) {
+    for (let ep = from; ep <= to; ep++) {
       const list = Array.from({ length: ep }, (_, i) => beatQuestArmGiftsOf(i + 1).map((v) => [i + 1, v])).flat();
       const gift = beatQuestArmGiftGive({ ...state, party, arms: beatQuestNormalizeArms({ items: [] }), armWield: {} }, list, ep);
       const equip = { arms: gift.arms, armWield: gift.armWield, armSlots: beatQuestArmSlotsAt(ep), gear: { items: [] }, loadout: {} };
@@ -182,20 +185,30 @@ async function measure() {
   return { failures, total, bars, avoided, width: innerWidth, height: innerHeight };
 }
 
+const PARTS = require('../ci/parts').pick(['320x568', '375x667', '390x844', '844x390', '568x320', '375x553', '390x664']);
 const only = process.argv.includes('--size') ? process.argv[process.argv.indexOf('--size') + 1] : ''; // 1つの大きさだけ見る
 (async () => {
   const browser = await chromium.launch({ ...(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}) });
   try {
-    const { page, errors } = await openQuest(browser);
-    for (const [width, height] of [[320, 568], [375, 667], [390, 844], [844, 390], [568, 320], [375, 553], [390, 664]]) {
+    const errors = [];
+    for (const [width, height] of PARTS.map((x) => x.split('x').map(Number))) {
       if (only && only !== width + 'x' + height) continue;
+      const { page, errors: pageErrors } = await openQuest(browser), cdp = await page.context().newCDPSession(page); // 前の大きさの絵を持ち越さないよう、毎回開き直す
       await page.setViewportSize({ width, height });
-      const r = await page.evaluate(measure);
-      assert.deepEqual([r.width, r.height], [width, height]);
+      // 30場面を続けて描くと、使い終わった絵で3GBを超える(CI の台で遅くなり、落ちる)。2話ごとに片づける
+      const r = { failures: [], total: 0, bars: 0, avoided: 0 };
+      for (let ep = 11; ep <= 20; ep += 2) {
+        const x = await page.evaluate(measure, [ep, ep + 1]);
+        assert.deepEqual([x.width, x.height], [width, height]);
+        r.failures.push(...x.failures); r.total += x.total; r.bars += x.bars; r.avoided += x.avoided;
+        await cdp.send('Memory.simulatePressureNotification', { level: 'critical' }); await cdp.send('HeapProfiler.collectGarbage');
+      }
+      assert.equal(r.total, 30);
       assert.equal(r.bars - r.avoided, 5);
       assert.equal(r.avoided, 3);
       console.log(width + '×' + height, r.total + '場面', 'ライフ' + r.bars + '本', r.failures.length + '件');
-      errors.push(...r.failures);
+      errors.push(...pageErrors, ...r.failures);
+      await page.context().close();
     }
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }

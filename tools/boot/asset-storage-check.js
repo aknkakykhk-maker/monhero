@@ -566,7 +566,7 @@ async function gameSide() {
     await watchFirst(page);
     x = await page.evaluate(async (src) => {
       const first = window.__first, battle = await first('original_battle'), home = await first('original_home'); await first('original_battle');
-      const instead = await first(BGM_TRACKS.find((t) => t.src === src).id), next = await first('original_battle');
+      const instead = await first(Object.values(BGM_TRACK_BY_ID).find((t) => t.src === src).id), next = await first('original_battle');
       return { home, battle, instead, next };
     }, pair[3]);
     check('外した後: 止まっていて曲が無い時、画面の曲は HOME の曲に替わる(無音にしない)', !!x.home && x.home !== x.battle && x.instead === x.home, JSON.stringify(x));

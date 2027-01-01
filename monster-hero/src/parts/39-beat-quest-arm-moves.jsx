@@ -75,7 +75,7 @@ const beatQuestArmMoveName = (sp, form, tier, line = 1) => {
   if (typeof BEAT_QUEST_NEW4_ON !== 'undefined' && BEAT_QUEST_NEW4_ON && Object.hasOwn(BEAT_QUEST_ARM_NEW_MOVES, form)) {
     const group = BEAT_QUEST_ARM_NEW_MOVES[form];
     if (Object.hasOwn(group, sp)) return group[sp];
-    if (beatQuestArmTrial(sp)) return beatQuestArmRankTech({ form, tier, rarity: 'N' }, sp).name;
+    const rank = beatQuestArmTrial(sp) && beatQuestArmRankTech({ form, tier, rarity: 'N' }, sp); if (rank) return rank.name;
   }
   const S = Object.hasOwn(BEAT_QUEST_ARM_STEPS, String(sp)) ? BEAT_QUEST_ARM_STEPS[sp] : null, N = line > 1 && S && BEAT_QUEST_ARM_LINE_NAMES[sp][form] ? BEAT_QUEST_ARM_LINE_NAMES[sp][form].split('/')[line - 2] : '', up = Number(tier) || 1;
   if (N || (S && Object.hasOwn(S, form))) { const L = (N || S[form]).split('|'); return L[Math.min(L.length, Math.max(1, BEAT_QUEST_ARM_STEP_AT.filter((x) => up >= x).length)) - 1]; }

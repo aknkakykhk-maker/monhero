@@ -161,7 +161,7 @@ const helpSrc = fs.readFileSync(path.join(root, 'monster-hero/data/help.js'), 'u
 check('ヘルプにスキップチケットの説明がある', helpSrc.includes("{ t:'data', id:'skipTickets' }") && helpSrc.includes('まとめて使うと受け取る量も枚数ぶんになります'));
 // 所持数がどこでも分かるようにする
 check('確認画面で使う前後の所持数が分かる', has('<span className="nm">所持数</span><b>{ownedItems[skipFlow.itemId]||0}枚 → {Math.max(0,(ownedItems[skipFlow.itemId]||0)-useCount)}枚</b>'));
-check('リザルトで残り枚数が分かる', has('を{skipResult.count||1}枚使いました（残り {ownedItems[skipResult.itemId]||0}枚）') && has('itemId: item.id,'));
+check('リザルトで使った枚数と残り枚数が分かり、それぞれひと続きで読める', has('を<wbr/><span className="whitespace-nowrap">{skipResult.count||1}枚使いました</span><wbr/><span className="whitespace-nowrap">（残り {ownedItems[skipResult.itemId]||0}枚）</span>') && has('itemId: item.id,'));
 
 // --- 複数枚をまとめて使う ---
 check('使う枚数を1〜所持数に必ず丸める',

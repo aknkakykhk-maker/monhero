@@ -74,7 +74,7 @@ MSX_FX_TEX.plantHoney = [40, 12, (x) => { const g = x.createLinearGradient(0, 0,
 MSX_FX_TEX.plantPool = [200, 50, (x) => { x.scale(1, 0.25); const g = x.createRadialGradient(80, 80, 8, 100, 100, 98); g.addColorStop(0, '#fff2b0'); g.addColorStop(0.5, '#ffc93c'); g.addColorStop(0.9, '#c8780c'); g.addColorStop(1, 'rgba(200,120,12,0)'); x.fillStyle = g; x.fillRect(0, 0, 200, 200); }];
 MSX_FX_TEX.plantDrop = [80, 100, (x) => { const g = x.createRadialGradient(32, 56, 4, 40, 60, 44); g.addColorStop(0, '#fff6c0'); g.addColorStop(0.35, '#ffcb3a'); g.addColorStop(1, '#c8760a'); x.fillStyle = g; x.fill(new Path2D('M40 2C46 26 74 44 74 66C74 86 58 98 40 98C22 98 6 86 6 66C6 44 34 26 40 2Z')); x.fillStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.ellipse(27, 58, 6, 11, 0.4, 0, 7); x.fill(); }];
 const PLANT_BLUE = { edge: '#2f6bff', inn: '#e8f4ff', dark: '#0a1c6a' };
-const plantVeil = (c, S, a, col) => { if (a > 0.01) msxPic(c, 'white', (S.vl + S.vr) / 2, S.G - S.H * 0.4, S.H * 2.4, a, 0, 1.6, 1, col); };
+const plantVeil = (c, S, a, col) => { if (a > 0.01) msxPic(c, 'white', (S.vl + S.vr) / 2, S.G - S.H * 0.4, S.H * 2.4 / (S.cz || 1), a, 0, 1.6, 1, col); };
 const plantDead = (S, k) => S.res === 'evade' || (S.fin && S.nowQ - k > 260);
 // 地面から突き出す根・むちのようにしなるつる: 根もと → 曲がり → 先。g のび具合
 const plantShoot = (c, A, B, C, g, w, col, a = 1) => { if (g <= 0.02) return; const P = []; for (let i = 0; i <= 9; i++) P.push(plantQ(A, B, C, i / 9 * Math.min(1, g))); plantStem(c, P, w, w * 0.12, col, a); return P; };

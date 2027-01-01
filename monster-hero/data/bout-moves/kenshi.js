@@ -14,7 +14,7 @@ const kenshiRay = (c, Q, w, a, col, u0 = 0, u1 = 1, core = 1) => {
 const kenshiGleam = (c, x, y, z, a, col, r = 0) => { if (a <= 0.01 || z < 1) return; c.add = 1; msxPic(c, 'orb', x, y, z * 0.55, a * 0.8, 0, 1, 1, col); c.add = 0; for (const [an, L] of [[r, 1], [r + Math.PI / 2, 0.72]]) { const X = Math.cos(an) * z * L, Y = Math.sin(an) * z * L; kenshiRay(c, [[x - X, y - Y], [x, y], [x + X, y + Y]], z * 0.045, a, col); } };
 const kenshiLate = (S, k) => S.fin && S.nowQ - k > 260; // とどめで相手が飛んだ後に始まる物
 const kenshiC = (S) => [S.tx, S.G - S.th * 0.54];
-const kenshiVeil = (c, S, a, col = '#060a1c') => { if (a > 0.01) msxPic(c, 'white', (S.vl + S.vr) / 2, S.G - S.H * 0.4, S.H * 2.4, a, 0, 1.6, 1, col); };
+const kenshiVeil = (c, S, a, col = '#060a1c') => { if (a > 0.01) msxPic(c, 'white', (S.vl + S.vr) / 2, S.G - S.H * 0.4, S.H * 2.4 / (S.cz || 1), a, 0, 1.6, 1, col); };
 const kenshiArc = (S, x, y, a, L, b = 0) => { const X = S.d * Math.cos(a), Y = Math.sin(a); return [[x - X * L, y - Y * L], [x - Y * b, y + X * b], [x + X * L, y + Y * L]]; };
 // 体ごと超高速で通り抜ける(残像つき)
 const kenshiPass = (c, S, q, Q, t, D, o = {}) => { const v = (q - t) / D + 0.55; if (v <= 0 || v >= 1.35) return; const fd = Q[2][0] - Q[0][0] > 0 ? S.d : -S.d; for (let j = 4; j >= 0; j--) { const u = v - j * 0.085; if (u <= 0 || u >= 1) continue; const h = kenshiArcAt(Q, u); kenshiMe(c, S, q, { al: (j ? 0.38 - 0.08 * j : 1) * msxEnv(u, 0, 1, 0.12, 0.12) * (o.a || 1), rim: j ? '' : '#bfe8ff', tint: o.dark ? '#5a4a9a' : j ? (j % 2 ? '#8fc6ff' : '#a890ff') : '', p: { x: h[0] - S.ax, y: Math.min(0, h[1] - S.G + S.ah * 0.5), r: S.d * fd * (o.r == null ? 0.34 : o.r), sx: fd * 1.12, sy: 0.92 } }); } };
