@@ -1,30 +1,17 @@
-# 引き継ぎ: 28体の技の名前・第2章の送り・第3章の続き(ニショウくん9 → 次の担当)
-
-替わるわけ: 文脈が約64万トークン(目安50万)。
-
-## 枝
+# 引き継ぎ: 28体の技の名前・第3章の続き(ニショウくん10)
 
 | 枝 | 中身 | いま |
 | --- | --- | --- |
-| `claude/bq-ch2-finish-1231` | 第2章 PR #11359 | 先端 `1628a700`。CI 待ち・ミハリ79 の差の点検待ち。緑なら窓口がマージ |
-| `claude/bq-names28-0101` | 名前の付け直し(見本8体)・絵の確かめの写真。本体は未変更 | 窓口・社長の返事待ち。PR は無い |
-| `claude/bq-ch3-0101` | 第3章(`c7d61c91`)。手元の検査597本 OK | #11359 が main に入ってから取り込む |
+| `claude/bq-names28-0101` | 28体ぜんぶの名前の案と写真。本体は未変更・PR なし | 社長の返事待ち(窓口) |
+| `claude/bq-ch3-0101` | 第3章 | 第2章 #11359 が main に入ってから取り込む。手順は [`beat-bq-ch3-stack`](beat-bq-ch3-stack-2027-01-01.md) |
 
-## 名前の付け直し
+## 名前
 
-- 決まりは窓口の4通(いちばん新しいのは「28体の雰囲気の一覧」)。まとめ: [`beat-quest-names28-2027-01-01`](../beat-quest-names28-2027-01-01/README.md)
-- 案は `names.txt`。見るのは `node tools/mode/beat-quest-arm-names.js`、写真は `--shoot <dir>`
-- OK が出たら残り20体を足す → 本体の `BEAT_QUEST_ARM_ALL` の名前だけを替える → `beat-quest-arm-all-check.js`。この検査の「9文字まで」は、もともとの技の最長までに直してよい(窓口)。320幅で枠に収まるかを `beat-quest-tech-name-fit-check.js` で見る
-- ミーアの「爪弾き」は港のボスの技と同じ名前。必ず替える
-
-## 次の1手
-
-1. #11359 の CI の赤を見張る(`node tools/ctx.js ci-turn watch 11359`)。入ったら第3章の枝へ main を取り込む
-2. 第3章で合わせる所: `beatQuestPortStampOf` の `log.drain` は `{ guts }` と `{ cage }` の時だけ読む(`true` は味方の弱体)/ 島の伝説を `beatQuestArmRankTech` へ入れない
-3. 名前の返事が来たら広げる
+- 決まり・ランクの決め方・ランク5用の名前・動きの数: [`README`](../beat-quest-names28-2027-01-01/README.md)。案は同じ場所の `names.txt`
+- OK の後: ①本体の `BEAT_QUEST_ARM_ALL` の名前だけを替える ②動きの表の「-」を合わせる(`beat-quest-arm-names.js --motion --only <種族>`。表はゼンモンくん8 の受け持ちなので、先に窓口で順番を決める)③`beat-quest-arm-all-check.js` を直す: もとの技は `rankOf` で見る・ランクの列のずれを赤にする・「9文字まで」はもとの最長まで・「頭3文字が重ならない」は社長の見本と合わないので窓口に聞く ④320幅は `beat-quest-tech-name-fit-check.js`
 
 ## 気をつける事
 
-- 枝を移したら、先に `node tools/build.js`(配信物は Git に無い。古いままだと検査の結果が使えない)
-- `ci-turn push` は送る前に約17分の検査を回す。PR の本文の印 `<!-- 検査の台 10 -->` は消さない(消すと本文の書き換えで止まる)
-- 第2章の枝は main の直しを2か所古い形へ戻していた。取り込みの後は、main にある行が消えていないかを比べる
+- 枝を移したら、先に `node tools/build.js`
+- 第3章: `beatQuestPortStampOf` の `log.drain` は `{ guts }` と `{ cage }` の時だけ読む / 島の伝説を `beatQuestArmRankTech` へ入れない
+- PR の本文の印 `<!-- 検査の台 10 -->` は消さない
