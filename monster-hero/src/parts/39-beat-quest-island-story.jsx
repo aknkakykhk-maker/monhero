@@ -21,12 +21,12 @@ const beatQuestIslandNext = (cue) => cue === 'unseal' ? 'ふたを閉じる' : c
 const beatQuestIslandCueFrom = (script, step) => { let i = step; while (i > 0 && script[i - 1]?.islandFx === script[step].islandFx && !script[i].bg) i--; return i; };
 // 背景にかける時間の色。その行から、次に背景が変わるまで続く
 const beatQuestIslandTint = (script, step) => { for (let i = step; i >= 0; i--) { const r = script[i]; if (r?.tint) return r.tint; if (r?.bg) return ''; } return ''; };
-const BeatQuestIslandCue = ({ cue, wide, band, live, solo }) => {
+const BeatQuestIslandCue = ({ cue, big, wide, band, live, solo }) => {
   const A = BEAT_QUEST_ISLAND_ART;
   const img = (k) => <img src={A[k]} alt="" draggable={false} data-bqi-prop={k}/>;
   const tag = cue === 'address' || cue === 'closed', open = cue === 'open' || cue === 'unseal';
   const bow = cue === 'ribbon' || cue === 'address';
-  return <div data-bq-island-fx={cue} data-wide={wide ? '' : undefined} data-band={band ? '' : undefined} data-solo={solo ? '' : undefined} aria-hidden="true">
+  return <div data-bq-island-fx={cue} data-big={big ? '' : undefined} data-wide={wide ? '' : undefined} data-band={band ? '' : undefined} data-solo={solo ? '' : undefined} aria-hidden="true">
     <i className="bqic-prop">
       {cue === 'wave' ? <i className="bqis-wave" style={{ backgroundImage:'url("' + A.wave + '")' }}/>
         : cue === 'notes' ? <>{live ? <BeatQuestIslandChime/> : null}{Array.from({ length: 8 }, (_, i) =>
@@ -48,6 +48,10 @@ const BEAT_QUEST_ISLAND_STORY_CSS = `
 [data-bq-stand]:is([data-bq-tint="night"],[data-bq-tint="lamp"]) img{filter:brightness(.88) saturate(.92)}
 @keyframes bqicTint{from{opacity:0}}
 [data-bq-island-fx][data-wide] .bqic-prop{--w:clamp(36px,13vh,62px);bottom:4px}
+/* 屋根より高い金の箱(台本の行の islandBig)は、人の後ろに大きく。横では窓の上に、ふたの側だけが見える */
+[data-bq-island-fx][data-big]{z-index:1}
+[data-bq-island-fx][data-big]:not([data-wide]) .bqic-prop{--w:min(86vw,420px,calc(100% - 30px));left:58%;bottom:5%;height:auto;aspect-ratio:1}
+[data-bq-island-fx][data-big][data-wide] .bqic-prop{--w:min(74vh,300px);bottom:calc(var(--w)*-.42)}
 [data-bq-island-fx] [data-bqi-prop]{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 4px #33160880)}
 [data-bq-island-fx="wave"] .bqis-wave{position:absolute;inset:0 7.5%;background:0 0/365.714% 274.494% no-repeat;transform-origin:bottom}
 [data-bq-island-fx="wave"]:not([data-wide]) .bqic-prop{--w:min(170px,39vw);bottom:2%}

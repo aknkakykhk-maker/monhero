@@ -127,8 +127,15 @@ const BeatQuestPortStand = ({ script, step, port = false, island = false }) => {
   }
   // portArt はその行で指をさす相手。戦う時の原画を見せ、台詞と顔は話している人のままにする。
   if (port && ids.length === 1 && beatQuestStandArt(foe)) ids.push(foe);
+  // 島の立ち絵の気持ち。地の文のページは、次に話す人ならその顔を先に出す(前の台詞の顔が残ると、地の文と食い違う)。
+  //   台本の行の mood:{ 人: 顔 } … 地の文のページと、聞いている間の顔 / pose:{ 人: 顔 } … 話す人の立ち絵だけを、顔の札と違う絵にする(みゅあの happy は両手を上げて跳ぶ絵なので、静かな場面では使わない)
   const mood = (id) => {
+    const next = island && line.band && script[step + 1]?.two ? script[step + 1] : null;
+    if (island && line.band && line.mood?.[id]) return line.mood[id];
+    if (next && next.who === id) return next.pose?.[id] || next.e || 'normal';
     for (let i = step; i >= 0; i--) {
+      if (island && script[i]?.who === id && script[i].pose?.[id]) return script[i].pose[id];
+      if (island && script[i]?.who !== id && script[i]?.mood?.[id]) return script[i].mood[id];
       if (script[i]?.who === id) return script[i].e || 'normal';
       if (port && script[i]?.bg) break;
     }
@@ -152,7 +159,7 @@ const BeatQuestPortStand = ({ script, step, port = false, island = false }) => {
     {cue && !threads ? <BeatQuestPortCue key={cue === 'night' ? 'night' : step} cue={cue} wide={wide}
       distant={cue === 'glove' && script.some((row) => row.bg === 'bq2_fog_bridge')}
       loan={cue === 'glove' && line.band} reply={cue === 'glove' && script[step - 1]?.portFx === 'glove'} /> : null}
-    {isle ? <BeatQuestIslandCue key={beatQuestIslandCueFrom(script, step)} cue={isle} wide={wide} band={line.band} solo={ids.length === 1} live /> : null}
+    {isle ? <BeatQuestIslandCue key={beatQuestIslandCueFrom(script, step)} cue={isle} big={line.islandBig} wide={wide} band={line.band} solo={ids.length === 1} live /> : null}
     {roll ? <BeatQuestCastRoll roll={roll} wide={wide} /> : null}
     {line.cut === 'slide' ? <i key={`cut${step}`} data-bq-cut aria-hidden="true" /> : null}
   </>);
@@ -223,6 +230,9 @@ const BEAT_QUEST_PORT_CSS = `
 [data-bq-port-cue="bow"]{display:grid;place-items:center;background:radial-gradient(ellipse at center,#ffeacc98,transparent 51%)}
 [data-bq-stand][data-bq-port] span{width:50%;height:96%;bottom:0}
 [data-bq-stand][data-bq-port] .l{left:0}
+/* 第27話: 屋根より高い金の箱。箱ごとのチェレを、人の後ろに大きく */
+[data-bq-stand][data-bq-port] [data-cast="chere_peek"]{z-index:0}
+[data-bq-stand][data-bq-port] [data-cast="chere_peek"] img{transform:scale(1.85);transform-origin:76% 92%}
 [data-bq-stand][data-bq-port] .r{right:0;left:auto;margin:0}
 [data-bq-stand][data-bq-port] span img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
 /* 門の向こうで最初に見えるのは天井の影。広間の床から離して、ひれの輪郭だけを見せる。 */
@@ -236,6 +246,7 @@ const BEAT_QUEST_PORT_CSS = `
 @media(prefers-reduced-motion:reduce){[data-bq-port-cue="loosen"]{display:none}}
 [data-bq-stand][data-bq-port][data-wide] span{width:max(0px,calc((100% - 28rem) / 2));height:94%;bottom:2%}
 [data-bq-stand][data-bq-port][data-wide] .l img{max-height:100%}
+[data-bq-stand][data-bq-port][data-wide] [data-cast="chere_peek"] img{transform:scale(1.5);transform-origin:50% 92%}
 [data-bq-stand][data-bq-port]:not([data-wide]){top:calc(var(--mh-sa-top,0px) + 16px)}
 [data-event-story]:has([data-story-banner],[data-story-stage]) [data-bq-stand][data-bq-port]:not([data-wide]){top:calc(var(--mh-sa-top,0px) + 158px)}
 [data-bq-port-cue]{pointer-events:none;position:absolute;z-index:1;inset:var(--mh-sa-top,0px) 0 var(--story-sheet-h,50vh);overflow:hidden}

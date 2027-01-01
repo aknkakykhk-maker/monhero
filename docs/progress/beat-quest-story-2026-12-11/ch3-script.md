@@ -38,8 +38,8 @@
 ### 1戦目の後
 
 ```js
-{ bg:'bq3_beach', bgm:'calm', stand:['mua', 'kiki'], bq0Se:['cloth'], islandFx:'chest', who:'kiki', e:'normal', fxText:'荷物を引き上げると、3体が船ほどの金の箱を開けた', t:'はしごがありまつね。私、底まで見てきまつ♪' },
-{ stand:['mua', 'kiki'], islandFx:'herb', who:'kiki', e:'happy', fxText:'はしごがぐらぐら揺れ、ききの手だけが出た', t:'薬草ひとつでつ' },
+{ bg:'bq3_beach', bgm:'calm', stand:['mua', 'kiki'], bq0Se:['cloth'], islandFx:'chest', who:'kiki', e:'normal', fxText:'荷物を引き上げると、3体が船ほどの金の箱を開けた', t:'はしごがありまつね。私、底まで見てきまつ♪', islandBig:true },
+{ stand:['mua', 'kiki'], islandFx:'herb', who:'kiki', e:'happy', fxText:'はしごがぐらぐら揺れ、ききの手だけが出た', t:'薬草ひとつでつ', mood:{ mua:'surprise' } },
 { islandFx:'herb', who:'mua', e:'surprise', t:'その大きさで！？ｗ' },
 { stand:['mua', 'atsu'], islandFx:'bell', who:'takt', e:'normal', fxText:'ふたの鈴はまた鳴らず、あつのかばんが横に走りだした', t:'どの箱も、鈴の音がしませんね' },
 { islandFx:'bell', who:'atsu', e:'surprise', t:'てか、俺のかばん、どこ行くの！？' },
@@ -57,9 +57,9 @@
 ### 終わり
 
 ```js
-{ bg:'bq3_beach', bgm:'calm', stand:['mua', 'atsu'], bq0Se:['cloth'], who:'mua', e:'happy', fxText:'かばんは戻った。切れた肩ひもで、{name}が金の箱のはしごを結ぶ', t:'荷物、あたしのとこ半分空いてるよ' },
+{ bg:'bq3_beach', bgm:'calm', stand:['mua', 'atsu'], bq0Se:['cloth'], who:'mua', e:'happy', fxText:'かばんは戻った。切れた肩ひもで、{name}が金の箱のはしごを結ぶ', t:'荷物、あたしのとこ半分空いてるよ', pose:{ mua:'normal' } },
 { who:'atsu', e:'happy', t:'ひとつ、ふたつ、みっつ。これでぐらぐらしないね笑' },
-{ stand:['mua', 'kiki'], bq0Se:['steps'], islandFx:'chest', who:'kiki', e:'surprise', fxText:'赤いふたがすうっと閉じた。小さな裸足の跡が林まで続いている', t:'三日月の傷。さっきの箱でつね' },
+{ stand:['mua', 'kiki'], bq0Se:['steps'], islandFx:'chest', who:'kiki', e:'surprise', fxText:'赤いふたがすうっと閉じた。小さな裸足の跡が林まで続いている', t:'三日月の傷。さっきの箱でつね', mood:{ mua:'surprise' } },
 { islandFx:'chest', who:'mua', e:'normal', t:'だれが閉めてくれたんだろ。見に行こっか！' },
 ```
 
@@ -86,7 +86,7 @@
 ### 1戦目の後
 
 ```js
-{ bg:'bq3_grove', bgm:'calm', stand:['mua', 'kiki'], bq0Se:['cloth'], who:'kiki', e:'happy', fxText:'手下を追い払うと、枝の上でピクシーが地図の切れはしを振った', t:'落ち葉の下にも2枚♪ {name}、端を合わせてみてください' },
+{ bg:'bq3_grove', bgm:'calm', stand:['mua', 'kiki'], bq0Se:['cloth'], who:'kiki', e:'happy', fxText:'手下を追い払うと、枝の上でピクシーが地図の切れはしを振った', t:'落ち葉の下にも2枚♪ {name}、端を合わせてみてください', mood:{ mua:'excited' } },
 { second:'foe', bg:'bq3_grove', bgm:'calm', stand:['mua', 'foe2'], bq0Se:['steps'], who:'mua', e:'troubled', fxText:'最後の切れはしを手下が踏んでいる', t:'引っぱったら破れちゃう。先にどいてもらお！' },
 { second:'mimic', bg:'bq3_grove', bgm:'calm', stand:['mua', 'foe:BqMimic'], bq0Se:['cloth'], who:'mua', e:'surprise', fxText:'最後の切れはしを挟んだ箱に、歯が並んでいる', t:'楽譜の箱とは別のやつ！ 紙、食べちゃだめー！' },
 ```
@@ -103,10 +103,10 @@
 
 ```js
 { bg:'bq3_beach', bgm:'calm', stand:['mua', 'kiki'], bq0Se:['steps'], islandFx:'herb', who:'sorashido', e:'normal', fxText:'ミミックが逃げた。赤い箱に小さな手が薬草を入れて、ぱたん', t:'足跡がふた筋。行きも帰りも、はだしです・・・！' },
-{ islandFx:'herb', who:'mua', e:'happy', t:'あたしが取ったから、また入れてくれたんだ' },
+{ islandFx:'herb', who:'mua', e:'happy', t:'あたしが取ったから、また入れてくれたんだ', pose:{ mua:'normal' } },
 { islandFx:'herb', who:'kiki', e:'normal', t:'金の箱のはしごも、あの手で……？' },
 { stand:['mua'], bq0Se:['cloth'], islandFx:'chest', who:'mua', e:'happy', fxText:'小さな手が金の箱の底に薬草を置き、はしごの結び目を確かめた', t:'あ、みっつとも触ってる。もう揺れないよー♪' },
-{ bg:'bq3_bell_town', cut:'slide', bgm:'calm', stand:['mua', 'atsu'], bq0Se:['steps'], who:'atsu', e:'surprise', fxText:'泥の足跡の先に、色のあせた町。屋根の上にまで箱が並ぶ', t:'うわ、あそこまで届けに行くの！？' },
+{ bg:'bq3_bell_town', cut:'slide', bgm:'calm', stand:['mua', 'atsu'], bq0Se:['steps'], who:'atsu', e:'surprise', fxText:'泥の足跡の先に、色のあせた町。屋根の上にまで箱が並ぶ', t:'うわ、あそこまで届けに行くの！？', mood:{ mua:'surprise' } },
 ```
 
 ## 第3話「屋根の上まで」
@@ -130,7 +130,7 @@
 ### 1戦目の後
 
 ```js
-{ tint:'lamp', bg:'bq3_island_inn', bgm:'calm', stand:['mua', 'atsu'], bq0Se:['cloth'], who:'atsu', e:'excited', fxText:'夜。戻った布団の端をそろえ、あつが両手を広げた', t:'父ちゃんと約束した2番、いくよ！ チャララ〜ラ〜ラ〜、ララ〜ン！' },
+{ tint:'lamp', bg:'bq3_island_inn', bgm:'calm', stand:['mua', 'atsu'], bq0Se:['cloth'], who:'atsu', e:'excited', fxText:'夜。戻った布団の端をそろえ、あつが両手を広げた', t:'父ちゃんと約束した2番、いくよ！ チャララ〜ラ〜ラ〜、ララ〜ン！', mood:{ mua:'excited' } },
 { who:'mua', e:'happy', t:'おー！ 今日、高いとこ裏返んなかったね♪' },
 { who:'atsu', e:'wink', t:'最後ちょっと短くしたけどね笑' },
 { bg:'bq3_bell_town', cut:'slide', bgm:'calm', stand:['mua'], bq0Se:['cloth'], who:'mua', e:'excited', fxText:'朝。屋根に引かれるシーツをふたりでつかむと、ピクシーが下をくぐった', t:'もっかいやって！ あたしもくぐりたーいｗ' },
@@ -149,7 +149,7 @@
 ```js
 { bg:'bq3_bell_town', bgm:'calm', stand:['mua', 'atsu'], bq0Se:['cloth'], islandFx:'herb', who:'atsu', e:'happy', fxText:'鳥が去った。{name}が箱を空けて煙突の陰で待つと、小さな手が薬草を入れ、茎をはしごに向けた', t:'あっ、こっち向けてくれた！ これなら俺でも取れる笑' },
 { stand:['mua', 'atsu'], islandFx:'herb', who:'mua', e:'wink', fxText:'隣の薬草が風でくるり。あつの指が空をつかんだ', t:'{name}、チェレのまねしてみよ！ あつ、もう1回ね！' },
-{ band:true, stand:['mua', 'atsu'], bq0Se:['pearl'], islandBox:'lesson', fxText:'茎がはしご側を向いた。あつの指が、ひょい' },
+{ band:true, stand:['mua', 'atsu'], bq0Se:['pearl'], islandBox:'lesson', fxText:'茎がはしご側を向いた。あつの指が、ひょい', mood:{ mua:'excited' } },
 { who:'atsu', e:'excited', t:'取れた！ ……あれ、見てるよ！' },
 { stand:['atsu', 'npc_mia'], bq0Se:['steps'], who:'npc_mia', e:'happy', fxText:'煙突の陰で小さな手も、ひょい。ぼふん。布団にへこみがふたつ増えた', t:'チェレ、岬のほうへ走っていくわ！' },
 ```
@@ -165,7 +165,7 @@
 ### 始まり
 
 ```js
-{ bg:'bq3_chest_cape', bgm:'field', stand:['sorashido', 'npc_mia'], islandFx:'bell', who:'sorashido', e:'normal', fxText:'海峡に台が八つ。歌に合わせて箱を開けても、薬草がひとつずつ。鈴は揺れるだけ', t:'攻略本だと、鈴が鳴るたび、飛び石が1枚上がるはずです・・・' },
+{ bg:'bq3_chest_cape', bgm:'field', stand:['sorashido', 'npc_mia'], islandFx:'bell', who:'sorashido', e:'normal', fxText:'海峡に台が八つ。歌に合わせて箱を開けても、薬草がひとつずつ。鈴は揺れるだけ', t:'攻略本だと、鈴が鳴るたび、飛び石が1枚上がるはずです・・・', mood:{ sorashido:'troubled' } },
 { islandFx:'bell', who:'takt', e:'normal', t:'今、上がってきたのは……海藻が1本ですね' },
 { stand:['npc_mia'], bq0Se:['splashFar'], islandArt:'24', who:'ham', e:'excited', fxText:'海藻を頭にのせたハムが、台の下から顔を出した', t:'吾輩と八段、競ってみるか？ 勝ったらこれをやろう！' },
 { stand:['mua'], bq0Se:['steps'], who:'mua', e:'surprise', fxText:'一段目へ駆けた途端、手下が砂を蹴り上げた', t:'うわっ、足元見えない！ 先に道、あけてもらお！' },
@@ -215,9 +215,9 @@
 ### 1戦目の後
 
 ```js
-{ bg:'bq3_herb_hill', bgm:'calm', stand:['mua', 'kiki'], bq0Se:['pearl'], islandFx:'herb', who:'kiki', e:'happy', fxText:'畑の端に座った{name}へ、ひょい。投げ返そうと摘んだ葉はハートの形', t:'あら、今度はこっちと投げっこでつね♪' },
+{ bg:'bq3_herb_hill', bgm:'calm', stand:['mua', 'kiki'], bq0Se:['pearl'], islandFx:'herb', who:'kiki', e:'happy', fxText:'畑の端に座った{name}へ、ひょい。投げ返そうと摘んだ葉はハートの形', t:'あら、今度はこっちと投げっこでつね♪', mood:{ mua:'excited' } },
 { islandFx:'herb', who:'mua', e:'happy', t:'それ、投げるのもったいなーい！ あたしの手帳にはさんどくね♡' },
-{ stand:['mua', 'sorashido'], bq0Se:['steps'], who:'mua', e:'surprise', fxText:'風にあおられ、かごが荷車の道へ。ごろん、ごろごろごろっ', t:'かごってあんな速いの！？ まぢで追いつけない！' },
+{ stand:['mua', 'sorashido'], bq0Se:['steps'], who:'mua', e:'surprise', fxText:'風にあおられ、かごが荷車の道へ。ごろん、ごろごろごろっ', t:'かごってあんな速いの！？ まぢで追いつけない！', mood:{ sorashido:'surprise' } },
 { who:'sorashido', e:'excited', t:'曲がり角はあとひとつ。下は自分に任せてくださいー！' },
 { second:'foe', bg:'bq3_herb_hill', bgm:'calm', stand:['mua', 'foe2'], who:'mua', e:'excited', fxText:'曲がり角に手下が立ち、ソラシドの行く手をふさいだ', t:'{name}、先にあそこ通れるようにしよ！' },
 { second:'mimic', bg:'bq3_herb_hill', bgm:'calm', stand:['mua', 'foe:BqMimic'], who:'mua', e:'surprise', fxText:'坂の下でふたが開いた。かごの行き先に、大きな口', t:'かごごと食べる気！？ 先にあの箱、止めよ！' },
@@ -228,7 +228,7 @@
 ```js
 { bg:'bq3_herb_hill', bgm:'boss', stand:['kiki', 'atsu'], bq0Se:['cloth'], islandFx:'herb', who:'kiki', e:'happy', fxText:'かごは止まった。こぼれた薬草のそばで、小さな両手がこちらを拝む', t:'はい、私たちが拾いまつ。坂の下に置きまつね' },
 { islandFx:'herb', who:'atsu', e:'happy', t:'最後の1枚だけ載せて、そのガッツポーズ笑' },
-{ stand:['mua'], bq0Se:['bqHeart'], islandArt:'25', who:'takt', e:'surprise', fxText:'積み直した薬草を、坂のつむじ風がまた巻き上げる', t:'風にガッツまでさらわれます。使える技は今のうちに！' },
+{ stand:['mua'], bq0Se:['bqHeart'], islandArt:'25', who:'takt', e:'surprise', fxText:'積み直した薬草を、坂のつむじ風がまた巻き上げる', t:'風にガッツまでさらわれます。使える技は今のうちに！', mood:{ mua:'surprise' } },
 ```
 
 ### 終わり
@@ -236,7 +236,7 @@
 ```js
 { bg:'bq3_herb_hill', bgm:'calm', stand:['mua', 'kiki'], bq0Se:['cloth'], who:'watson', e:'normal', fxText:'かごの底から『チェレへ』と書いた紙。折り目を伸ばすと、小さな指が何度も宛名をなぞる', t:'お届け物の引き換え券ですね。受け取りは町の荷揚げ場で' },
 { stand:['mua', 'atsu'], bq0Se:['steps'], who:'kiki', e:'happy', fxText:'紙を胸に抱いた足音が遠ざかり、配達の人に聞いたききが戻ってきた', t:'チェレさん宛てのお届け物、これが初めてだそうでつ' },
-{ who:'mua', e:'happy', t:'ぎゅーってしてたよ、あの紙。何が届くのかなぁ' },
+{ who:'mua', e:'happy', t:'ぎゅーってしてたよ、あの紙。何が届くのかなぁ', pose:{ mua:'normal' } },
 { who:'atsu', e:'normal', t:'俺も、そろそろ家になんか送ろうかな…' },
 { tint:'dusk', bg:'bq3_bell_town', cut:'slide', bgm:'calm', stand:['mua', 'atsu'], bq0Se:['window'], who:'atsu', e:'normal', fxText:'宿の二階の角に、ぽっと明かりがともった', t:'……あの窓、うちと一緒だ！' },
 ```
@@ -263,7 +263,7 @@
 
 ```js
 { tint:'lamp', bg:'bq3_island_inn', bgm:'calm', stand:['mua', 'atsu'], bq0Se:['cloth'], who:'atsu', e:'happy', fxText:'綱を結び直して部屋へ。船の明かりが窓を横切る中、あつが布団に顔をうずめた', t:'チャララ〜ラ〜ラ〜、ララ〜〜ン！' },
-{ who:'mua', e:'happy', t:'ふふ。最後、布団が歌ってたよ' },
+{ who:'mua', e:'happy', t:'ふふ。最後、布団が歌ってたよ', pose:{ mua:'normal' } },
 { stand:['mua', 'atsu'], who:'atsu', e:'troubled', fxText:'あつの指が枕のすみをなぞる。ミナトーンの宿なら、船の名前が縫ってある所だ', t:'俺さ、うちの宿、継ぐかどうか迷ってんだよね…' },
 { who:'mua', e:'normal', t:'……うん' },
 { who:'atsu', e:'happy', t:'客が来るの、めちゃくちゃ好き！ 知らなかった島の話とか聞けるし笑' },
@@ -285,7 +285,7 @@
 ### 終わり
 
 ```js
-{ tint:'night', bg:'bq3_island_quay', bgm:'calm', stand:['mua'], bq0Se:['bqDock'], shakeAt:1200, islandFx:'chest', who:'mua', e:'surprise', fxText:'船が着いた。荷物はたったひとつ。屋根より高い金の箱が下りてきた', t:'白い荷札に『チェレへ』だ！ ……ちょ、どこまで大きいの！？' },
+{ tint:'night', bg:'bq3_island_quay', bgm:'calm', stand:['mua'], bq0Se:['bqDock'], shakeAt:1200, islandFx:'chest', who:'mua', e:'surprise', fxText:'船が着いた。荷物はたったひとつ。屋根より高い金の箱が下りてきた', t:'白い荷札に『チェレへ』だ！ ……ちょ、どこまで大きいの！？', islandBig:true },
 { stand:['mua', 'kiki'], bq0Se:['steps'], who:'kiki', e:'happy', fxText:'倉庫まで荷車の跡が2本。その間に、小さな裸足の跡が続いている', t:'途中から、駆け足になってまつよ♪' },
 ```
 
@@ -325,9 +325,9 @@
 ### 終わり
 
 ```js
-{ bg:'bq3_storehouse', bgm:'calm', stand:['mua', 'kiki'], bq0Se:['strings'], islandFx:'bell', who:'kiki', e:'surprise', fxText:'紙が切れた。転がる鈴を団員が靴で止め、隊長の帽子に隠した', t:'あの帽子……見張り塔の！' },
+{ bg:'bq3_storehouse', bgm:'calm', stand:['mua', 'kiki'], bq0Se:['strings'], islandFx:'bell', who:'kiki', e:'surprise', fxText:'紙が切れた。転がる鈴を団員が靴で止め、隊長の帽子に隠した', t:'あの帽子……見張り塔の！', mood:{ mua:'surprise' } },
 { stand:['mua','chere_peek'], bq0Se:['cloth'], who:'mua', e:'troubled', fxText:'ぎい。金の箱をのぞいたチェレが、はしごを下り、もう一度上ってすみまでのぞいた', t:'……薬草ひとつ。茎、手前にしてある' },
-{ stand:['mua', 'atsu'], bq0Se:['steps'], islandFx:'chest', who:'atsu', e:'surprise', fxText:'{name}がはしごの横のひもをたどる。結び目は、ひとつ、ふたつ、みっつ', t:'……これ、俺のかばんのひもだ！' },
+{ stand:['mua', 'atsu'], bq0Se:['steps'], islandFx:'chest', who:'atsu', e:'surprise', fxText:'{name}がはしごの横のひもをたどる。結び目は、ひとつ、ふたつ、みっつ', t:'……これ、俺のかばんのひもだ！', islandBig:true },
 ```
 
 ## 第8話「受け取りの印」
@@ -341,19 +341,19 @@
 ### 始まり
 
 ```js
-{ bg:'bq3_storehouse', bgm:'field', stand:['mua'], islandArt:'28', islandFx:'chest', who:'atsu', e:'angry', fxText:'はしごの結び目のすぐ横で、隊長が受け取りの紙を広げた', t:'これ浜にあった箱じゃん！ 船でぐるっと回ってきただけかよ！' },
-{ islandArt:'28', islandFx:'chest', who:'npc_minion_boss', e:'normal', t:'島で一番大きな宝箱だぞ。苦労したんだ、船に載せるのも' },
-{ islandArt:'28', islandFx:'chest', who:'mua', e:'troubled', t:'中に薬草入れたの、チェレだよ？' },
-{ islandArt:'28', islandFx:'chest', who:'npc_minion_boss', e:'normal', t:'中身までは約束しておらん。さあ、受け取りの印をここに' },
+{ bg:'bq3_storehouse', bgm:'field', stand:['mua'], islandArt:'28', islandFx:'chest', who:'atsu', e:'angry', fxText:'はしごの結び目のすぐ横で、隊長が受け取りの紙を広げた', t:'これ浜にあった箱じゃん！ 船でぐるっと回ってきただけかよ！', mood:{ mua:'surprise' }, islandBig:true },
+{ islandArt:'28', islandFx:'chest', who:'npc_minion_boss', e:'normal', t:'島で一番大きな宝箱だぞ。苦労したんだ、船に載せるのも', islandBig:true },
+{ islandArt:'28', islandFx:'chest', who:'mua', e:'troubled', t:'中に薬草入れたの、チェレだよ？', islandBig:true },
+{ islandArt:'28', islandFx:'chest', who:'npc_minion_boss', e:'normal', t:'中身までは約束しておらん。さあ、受け取りの印をここに', islandBig:true },
 { stand:['mua'], bq0Se:['cloth'], islandArt:'28', who:'mua', e:'happy', fxText:'赤いインクに小さな手が触れた。ぺたん。隊長の鼻にくっきり手形', t:'あはっ、鼻、真っ赤ぢゃん🤣ｗ' },
-{ bg:'bq3_island_quay', cut:'slide', bgm:'field', stand:['mua'], bq0Se:['strings'], islandArt:'28', who:'npc_minion_boss', e:'angry', fxText:'隊長が船へ走る。帽子の鈴から空へ伸びる黒い線の下で、手下が道をふさいだ', t:'歌が消えんように、ひとつ残らずしまっておけとの仰せだ！' },
+{ bg:'bq3_island_quay', cut:'slide', bgm:'field', stand:['mua'], bq0Se:['strings'], islandArt:'28', who:'npc_minion_boss', e:'angry', fxText:'隊長が船へ走る。帽子の鈴から空へ伸びる黒い線の下で、手下が道をふさいだ', t:'歌が消えんように、ひとつ残らずしまっておけとの仰せだ！', mood:{ mua:'surprise' } },
 { islandArt:'28', who:'takt', e:'surprise', t:'手下を抜けて、線が雲に届く前に鈴を！ 島の歌が持っていかれます！' },
 ```
 
 ### 1戦目の後
 
 ```js
-{ bg:'bq3_island_quay', bgm:'calm', stand:['kiki', 'atsu'], bq0Se:['cloth'], who:'kiki', e:'excited', fxText:'赤い手形のついた樽の先で、配達の荷車が溝にはまっている', t:'チェレさんが近道を教えてくれてまつ！' },
+{ bg:'bq3_island_quay', bgm:'calm', stand:['kiki', 'atsu'], bq0Se:['cloth'], who:'kiki', e:'excited', fxText:'赤い手形のついた樽の先で、配達の荷車が溝にはまっている', t:'チェレさんが近道を教えてくれてまつ！', mood:{ kiki:'troubled' } },
 { who:'watson', e:'normal', t:'記録しました。車輪の下の隙間を見たあつさんが、板の代わりにこちらを見ました' },
 { who:'atsu', e:'troubled', t:'ごめん、今ちょっとだけ考えた笑' },
 { stand:['mua'], bq0Se:['bqCart'], who:'mua', e:'surprise', fxText:'{name}が板切れを差しこむと、荷車は配達の人を乗せたまま走りだした', t:'速っ！ そのまま船までお願いー！' },
@@ -371,13 +371,13 @@
 ### 終わり
 
 ```js
-{ bg:'bq3_island_quay', bgm:'calm', stand:['mua'], bq0Se:['strings'], islandArt:'28', who:'npc_minion_boss', e:'troubled', fxText:'帽子が飛び、線が切れた。赤い手で鈴を受け止めると、チェレの腰の鍵束が鳴った', t:'お、覚えておけ！ ……そこの船、待ってくれえ！' },
+{ bg:'bq3_island_quay', bgm:'calm', stand:['mua'], bq0Se:['strings'], islandArt:'28', who:'npc_minion_boss', e:'troubled', fxText:'帽子が飛び、線が切れた。赤い手で鈴を受け止めると、チェレの腰の鍵束が鳴った', t:'お、覚えておけ！ ……そこの船、待ってくれえ！', mood:{ mua:'surprise' } },
 { islandArt:'28', who:'mua', e:'normal', t:'……もちまる。あの鍵の音……' },
 { bg:'bq_town_shop', cut:'slide', bgm:'calm', stand:['bq0_young_mua','bq0_mochimaru'], memory:true, figOut:true, bq0Se:['knock'], who:'bq0_mochimaru', e:'normal', fxText:'色のあせた道具屋。鍵束を掛け釘へ。パンで両手がふさがった父の合図は、ひじで、とん、とん', t:'外に出た人が帰ってこられるように、鍵はかけないっちー' },
 { stand:['bq0_young_mua','bq0_mochimaru'], memory:true, figOut:true, bq0Se:['knock'], who:'bq0_young_mua', e:'normal', fxText:'いつもはひじで返すみゅあが、その朝は先に、とん、とん。もちまるも戸に耳をつけた', t:'だったら、お父さんも、帰ってきたら入れるね' },
-{ bg:'bq3_island_quay', cut:'slide', bgm:'calm', stand:['mua'], bq0Se:['splashFar'], islandFx:'bell', who:'mua', e:'happy', fxText:'桟橋に波の音が戻る。みゅあの手が鈴へ伸びた', t:'チェレ、ナイス〜！ ね、みんなの箱に音を戻そっか' },
-{ stand:['mua','chere_bell'], bq0Se:['glass'], who:'mua', e:'troubled', fxText:'チェレが鈴を抱いて身をすくめた。がちゃん。島じゅうの箱に鍵が掛かる', t:'あっ……ごめん。いきなり手ぇ出したら、びっくりするよね' },
-{ bg:'bq3_chest_cape', cut:'slide', bgm:'calm', stand:['mua', 'atsu'], islandFx:'chest', who:'atsu', e:'troubled', fxText:'岬でチェレがくるりと回った。八つだった箱が、九つになった', t:'チェレ、はしご上り直してたよな。もう一回見たら違うかもって…' },
+{ bg:'bq3_island_quay', cut:'slide', bgm:'calm', stand:['mua'], bq0Se:['splashFar'], islandFx:'bell', who:'mua', e:'happy', fxText:'桟橋に波の音が戻る。みゅあの手が鈴へ伸びた', t:'チェレ、ナイス〜！ ね、みんなの箱に音を戻そっか', pose:{ mua:'excited' } },
+{ stand:['mua','chere_bell'], bq0Se:['glass'], who:'mua', e:'troubled', fxText:'チェレが鈴を抱いて身をすくめた。がちゃん。島じゅうの箱に鍵が掛かる', t:'あっ……ごめん。いきなり手ぇ出したら、びっくりするよね', mood:{ mua:'surprise' } },
+{ bg:'bq3_chest_cape', cut:'slide', bgm:'calm', stand:['mua', 'atsu'], islandFx:'chest', who:'atsu', e:'troubled', fxText:'岬でチェレがくるりと回った。八つだった箱が、九つになった', t:'チェレ、はしご上り直してたよな。もう一回見たら違うかもって…', mood:{ mua:'surprise' } },
 { islandFx:'chest', who:'mua', e:'normal', t:'……あたし、チェレに開けてもらいたい箱、ある' },
 ```
 
@@ -392,24 +392,24 @@
 ### 始まり
 
 ```js
-{ tint:'dusk', bg:'bq3_island_inn', bgm:'field', stand:['mua', 'atsu'], bq0Se:['cloth'], islandFx:'ribbon', who:'mua', e:'happy', fxText:'夕方、宿の台所。みゅあが手のひらにのるお菓子の空き箱を出す', t:'これならはしごいらないし、何回でも自分で開けられるよね' },
+{ tint:'dusk', bg:'bq3_island_inn', bgm:'field', stand:['mua', 'atsu'], bq0Se:['cloth'], islandFx:'ribbon', who:'mua', e:'happy', fxText:'夕方、宿の台所。みゅあが手のひらにのるお菓子の空き箱を出す', t:'これならはしごいらないし、何回でも自分で開けられるよね', pose:{ mua:'normal' } },
 { islandFx:'ribbon', who:'atsu', e:'normal', t:'中身、赤い箱で取ったやつ？' },
 { islandFx:'ribbon', who:'mua', e:'wink', t:'あれはあたしがもらったやつだもん。あげないよ〜ｗ' },
-{ stand:['mua', 'kiki'], islandFx:'herb', who:'mua', e:'happy', fxText:'手帳を開く。{name}が摘んだハートの葉が、1枚だけ残っていた', t:'あたし、こっちに座るね。チェレは向かいの席！ 茎もリボンも、チェレのほうだよ♪' },
+{ stand:['mua', 'kiki'], islandFx:'herb', who:'mua', e:'happy', fxText:'手帳を開く。{name}が摘んだハートの葉が、1枚だけ残っていた', t:'あたし、こっちに座るね。チェレは向かいの席！ 茎もリボンも、チェレのほうだよ♪', pose:{ mua:'excited' } },
 { islandFx:'herb', who:'kiki', e:'happy', t:'ほどくのも、つまむのも、同じ手でできまつね♪' },
 { band:true, stand:['mua', 'atsu'], bq0Se:['pearl'], islandBox:'pack', fxText:'リボンと茎を向かいにそろえ、ふたを閉じた。『チェレへ』。席を替えて手を伸ばす' },
-{ islandFx:'address', who:'mua', e:'happy', t:'うん、届く！ 指先だけで取れるね！' },
-{ stand:['mua', 'atsu'], islandFx:'address', who:'atsu', e:'normal', fxText:'あつが向かいの空いた席を見ている', t:'なあ、ここの宿って、枕の布、分けてもらえないかな？' },
+{ islandFx:'address', who:'mua', e:'happy', t:'うん、届く！ 指先だけで取れるね！', pose:{ mua:'excited' } },
+{ stand:['mua', 'atsu'], islandFx:'address', who:'atsu', e:'normal', fxText:'あつが向かいの空いた席を見ている', t:'なあ、ここの宿って、枕の布、分けてもらえないかな？', mood:{ mua:'normal' } },
 { islandFx:'address', who:'mua', e:'surprise', t:'枕？ え、チェレ泊めるの？' },
 { islandFx:'address', who:'atsu', e:'happy', t:'違う違う笑 俺もさ、泊まってほしい人がひとりいるんだよね！' },
 { tint:'lamp', stand:['atsu', 'npc_mia'], bq0Se:['cloth'], who:'atsu', e:'happy', fxText:'夜。あつの針が、ひと目ごとに歌と進む', t:'チャララ〜ラ〜ラ〜、ララ〜〜ン♪' },
 { who:'npc_mia', e:'happy', t:'今夜は最後の音まで届いたわ。ちょっとだけ、鼻に抜けたわね' },
-{ stand:['mua', 'atsu'], bq0Se:['window'], who:'atsu', e:'normal', fxText:'明かりに透かした枕の布に、右上がりの『父ちゃん』', t:'父ちゃん、うちの宿で寝転んで朝の船見たことないんだよ。一番いい部屋なのに！' },
+{ stand:['mua', 'atsu'], bq0Se:['window'], who:'atsu', e:'normal', fxText:'明かりに透かした枕の布に、右上がりの『父ちゃん』', t:'父ちゃん、うちの宿で寝転んで朝の船見たことないんだよ。一番いい部屋なのに！', mood:{ mua:'normal' } },
 { who:'atsu', e:'happy', t:'帰ったら一晩だけ俺が宿やる！ 父ちゃん、お客さんね笑' },
-{ who:'mua', e:'happy', t:'ふふっ、朝起きたら、もう下でごはん作ってそう' },
+{ who:'mua', e:'happy', t:'ふふっ、朝起きたら、もう下でごはん作ってそう', pose:{ mua:'normal' } },
 { who:'atsu', e:'excited', t:'うわ、絶対やる笑 俺が先に起きなきゃ！ 継ぐかどうかは、その朝、父ちゃんと話してみるよ！' },
 { bg:'bq3_beach', cut:'slide', bgm:'field', stand:['mua'], bq0Se:['steps'], who:'suezo', e:'normal', fxText:'朝。浜の白線で、島のスエゾーが盆に水を張った', t:'岬まで箱を傾けんと運べるか？ まずはこの水や。ひとしずくも、こぼしたらあかんで！' },
-{ stand:['mua'], who:'suezo', e:'surprise', fxText:'真っ先に渡ったピクシーの盆には水が半分。両ほっぺたは、ぷうっ', t:'確かにこぼしてへんけど！ それ、どうやって盆に戻すんや！' },
+{ stand:['mua'], who:'suezo', e:'surprise', fxText:'真っ先に渡ったピクシーの盆には水が半分。両ほっぺたは、ぷうっ', t:'確かにこぼしてへんけど！ それ、どうやって盆に戻すんや！', mood:{ mua:'excited' } },
 { stand:['atsu'], bq0Se:['steps'], who:'atsu', e:'excited', fxText:'予行の相手が砂に線を引き、両腕を広げて通せんぼした', t:'盆を傾けずにあそこ抜けたら、本番だね！' },
 ```
 
@@ -430,10 +430,10 @@
 ### 終わり
 
 ```js
-{ bg:'bq3_beach', bgm:'calm', stand:['mua', 'atsu'], bq0Se:['cloth'], islandFx:'ribbon', who:'mua', e:'normal', fxText:'白線を越えた。名人が大箱を下ろして拍手する。小箱の結び目の下に、みんなで書いた『チェレへ』', t:'ね、あたしが最初に赤い箱開けたとき、どんな顔してた？' },
+{ bg:'bq3_beach', bgm:'calm', stand:['mua', 'atsu'], bq0Se:['cloth'], islandFx:'ribbon', who:'mua', e:'normal', fxText:'白線を越えた。名人が大箱を下ろして拍手する。小箱の結び目の下に、みんなで書いた『チェレへ』', t:'ね、あたしが最初に赤い箱開けたとき、どんな顔してた？', mood:{ mua:'excited' } },
 { islandFx:'ribbon', who:'atsu', e:'happy', t:'もう笑っちゃうくらい、にっこにこ笑' },
 { islandFx:'ribbon', who:'mua', e:'normal', t:'……チェレ、1回くらい見たかなぁ。あたしたちがそういう顔してるとこ' },
-{ bg:'bq3_chest_cape', cut:'slide', bgm:'calm', stand:['mua'], islandFx:'chest', who:'mua', e:'happy', fxText:'九つの箱の手前に座り、みゅあはあの日と同じように、にっこり笑った', t:'チェレ。今度はあたしが、ここで待ってるね' },
+{ bg:'bq3_chest_cape', cut:'slide', bgm:'calm', stand:['mua'], islandFx:'chest', who:'mua', e:'happy', fxText:'九つの箱の手前に座り、みゅあはあの日と同じように、にっこり笑った', t:'チェレ。今度はあたしが、ここで待ってるね', pose:{ mua:'normal' } },
 ```
 
 ## 第10話「もう一度、ふたを」
@@ -455,11 +455,11 @@
 ### 1戦目の後
 
 ```js
-{ bg:'bq3_chest_cape', bgm:'calm', stand:['mua', 'sorashido'], bq0Se:['steps'], islandFx:'chest', who:'sorashido', e:'troubled', fxText:'台に八つ、砂にひとつ。箱が跳ねては入れ替わる。右、左、右、右、上', t:'台は八つ。箱は九つ。ひとつはチェレさんです・・・！' },
+{ bg:'bq3_chest_cape', bgm:'calm', stand:['mua', 'sorashido'], bq0Se:['steps'], islandFx:'chest', who:'sorashido', e:'troubled', fxText:'台に八つ、砂にひとつ。箱が跳ねては入れ替わる。右、左、右、右、上', t:'台は八つ。箱は九つ。ひとつはチェレさんです・・・！', mood:{ mua:'surprise' } },
 { islandFx:'chest', who:'takt', e:'troubled', t:'……わたくし、今、目で追うのを諦めました' },
 { islandFx:'chest', who:'mua', e:'normal', t:'{name}、お菓子の箱、ちょっと貸して' },
 { stand:['mua', 'atsu'], bq0Se:['cloth'], islandFx:'ribbon', who:'atsu', e:'happy', fxText:'リボンを向こうにして海を見るふり。砂の上の箱から手が出て、端をみゅあの手前に直した', t:'……あ、やっぱり笑' },
-{ islandFx:'ribbon', who:'mua', e:'happy', t:'ありがと。ね、ここに誰の名前、書いてあるか見える？' },
+{ islandFx:'ribbon', who:'mua', e:'happy', t:'ありがと。ね、ここに誰の名前、書いてあるか見える？', pose:{ mua:'normal' } },
 { stand:['kiki'], bq0Se:['glass'], islandArt:'30', islandFx:'address', who:'kiki', e:'troubled', fxText:'指の下から『チェレへ』。九つ目の箱に黒と白の翼が広がり、チェレが鈴を抱いて八つの箱をかばう', t:'白い荷札と同じ宛名でつ。……また鈴を取りに来たと思ったんでしょうか' },
 { second:'foe', bg:'bq3_chest_cape', bgm:'calm', stand:['mua', 'foe2'], bq0Se:['splashFar'], who:'mua', e:'surprise', fxText:'最初の波に手下が流されてきた。後ろには小箱がある', t:'ここで受け止めよ！ 小箱まで流されちゃう！' },
 { second:'mimic', bg:'bq3_chest_cape', bgm:'calm', stand:['mua', 'foe:BqMimic'], bq0Se:['splashFar'], who:'mua', e:'surprise', fxText:'沖から歯のある箱が流れてきた。台の前で口を開ける', t:'あれは別の箱！ リボンに食いつく前に止めよ！' },
@@ -468,7 +468,7 @@
 ### ボスの前
 
 ```js
-{ bg:'bq3_chest_cape', bgm:'boss', stand:['mua', 'npc_mia'], bq0Se:['splashFar'], islandFx:'wave', who:'mua', e:'excited', fxText:'翼が閉じた。鈴の音が大波になってみゅあを押し戻し、3体が次の波の前に並んだ', t:'箱は無事だよ！ あたしも、ほら、このとおり！' },
+{ bg:'bq3_chest_cape', bgm:'boss', stand:['mua', 'npc_mia'], bq0Se:['splashFar'], islandFx:'wave', who:'mua', e:'excited', fxText:'翼が閉じた。鈴の音が大波になってみゅあを押し戻し、3体が次の波の前に並んだ', t:'箱は無事だよ！ あたしも、ほら、このとおり！', mood:{ mua:'surprise' } },
 { islandFx:'wave', who:'npc_mia', e:'surprise', t:'ひとつの鈴から八つの音がいっぺんに！ わたしがひとつずつ歌うわ' },
 { islandFx:'wave', who:'atsu', e:'excited', t:'ハムと跳んだときと一緒！ 六つ目で踏んばって、八つ目でいくよ！' },
 { islandFx:'wave', who:'mua', e:'excited', t:'{name}、波に合わせて！ あたし、ここで箱持って待ってる！' },
@@ -480,15 +480,15 @@
 { bg:'bq3_chest_cape', bgm:'calm', stand:['npc_mia'], islandFx:'notes', who:'npc_mia', e:'normal', fxText:'最後の波が薄くほどけて、ミーアの足元へ引いていく', t:'ラン、リ。ラ、リ。ラン、リ。ラ、ロン！' },
 { stand:['mua'], bq0Se:['cloth'], islandArt:'30', islandFx:'ribbon', who:'mua', e:'normal', fxText:'砂に置いた小箱の手前にリボンの端。向こうから伸びた手には、あと指一本ぶん届かない', t:'この箱ね、何にも持ってこなくていいんだよ' },
 { band:true, stand:['mua'], islandBox:'return', fxText:'ふたは閉じたまま、リボンをチェレのほうへ。みゅあは両手を膝に戻した' },
-{ islandFx:'address', islandArt:'30', who:'mua', e:'happy', t:'……開けてみて？' },
-{ stand:['mua'], bq0Se:['pearl'], islandArt:'30', islandFx:'unseal', who:'mua', e:'happy', fxText:'チェレがリボンをほどき、手前の茎をつまんでハートの葉を光に透かす', t:'ほら、指先だけで届いた♪' },
+{ islandFx:'address', islandArt:'30', who:'mua', e:'happy', t:'……開けてみて？', pose:{ mua:'normal' } },
+{ stand:['mua'], bq0Se:['pearl'], islandArt:'30', islandFx:'unseal', who:'mua', e:'happy', fxText:'チェレがリボンをほどき、手前の茎をつまんでハートの葉を光に透かす', t:'ほら、指先だけで届いた♪', pose:{ mua:'excited' } },
 { stand:['mua'], bq0Se:['cloth'], islandArt:'30', islandFx:'closed', who:'takt', e:'surprise', fxText:'にっこにこで箱に戻し、ぱたん', t:'それ、さっきも……' },
 { stand:['mua'], bq0Se:['pearl'], islandArt:'30', islandFx:'open', who:'takt', e:'happy', fxText:'チェレが、もう一度開けた', t:'いえ。何度でも、どうぞ' },
-{ stand:['mua'], bq0Se:['glass'], islandArt:'30', islandFx:'bell', who:'mochimaru', e:'excited', fxText:'チェレがお辞儀して鈴を振る。八つの音がふたに戻り、遠く、宿の屋根の鈴が鳴った', t:'今度は、ぼくにも聞こえるっちー！' },
+{ stand:['mua'], bq0Se:['glass'], islandArt:'30', islandFx:'bell', who:'mochimaru', e:'excited', fxText:'チェレがお辞儀して鈴を振る。八つの音がふたに戻り、遠く、宿の屋根の鈴が鳴った', t:'今度は、ぼくにも聞こえるっちー！', mood:{ mua:'happy' } },
 { band:true, stand:['npc_mia'], fxText:'{name}の手に歌のかけら『箱の鈴』と島じゅうの鍵。低い台から、箱を開けるたびに飛び石が上がる' },
 { islandBox:'cape', who:'atsu', e:'surprise', t:'七つ開けて、薬草7つ！ あと一つ……あれ、チェレどこ行った？' },
 { stand:['mua'], islandArt:'30', who:'mua', e:'excited', fxText:'八つ目、ちりん。大きな箱の底で、チェレがハートの薬草をぎゅっと抱いている', t:'あははっ、入ってたの、チェレぢゃん🤣ｗ 一緒に行こ〜！' },
-{ bg:'bq3_chest_cape_color', cut:'slide', bgm:'calm', stand:['mua'], bq0Se:['pearl'], islandArt:'30', islandFx:'shine', who:'mua', e:'happy', fxText:'{name}の手に小さな手が重なる。最後の石が上がり、草に緑が、屋根に赤が戻った', t:'チェレ、見える？ あの赤い山の向こうに、お城！' },
+{ bg:'bq3_chest_cape_color', cut:'slide', bgm:'calm', stand:['mua'], bq0Se:['pearl'], islandArt:'30', islandFx:'shine', who:'mua', e:'happy', fxText:'{name}の手に小さな手が重なる。最後の石が上がり、草に緑が、屋根に赤が戻った', t:'チェレ、見える？ あの赤い山の向こうに、お城！', pose:{ mua:'excited' } },
 { band:true, stand:[], fxText:'旅の仲間に加入　チェレ（戦闘への参加なし）' },
 ```
 

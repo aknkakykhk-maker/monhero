@@ -1343,7 +1343,7 @@ const beatQuestLiveStoryOf = (id) => { const s = beatQuestLiveStoryRaw(id); retu
 //   音・場面の替わり・揺れはト書きの方だけ。立っている人と動きは台詞の方にも残す(two … 動きを初めからやり直さない印)
 const beatQuestTwoStep = (rows) => (Array.isArray(rows) ? rows : []).flatMap((l) => {
   if (!l || l.band || l.big || !l.who || typeof l.t !== 'string' || !l.t || typeof l.fxText !== 'string' || !l.fxText) return [l];
-  const { who, e, t, lookHere, pickHere, ...first } = l, { fxText, bg, holdMs, bq0Se, bq0Motion, bq0Sfx, cut, shake, frame, frameLabel, ...say } = l;
+  const { who, e, t, lookHere, pickHere, ...first } = l, { fxText, bg, holdMs, bq0Se, bq0Motion, bq0Sfx, cut, shake, shakeAt, frame, frameLabel, ...say } = l;
   return [{ ...first, band: true }, { ...say, two: true }];
 });
 const beatQuestLiveStoryRaw = (id) => {
