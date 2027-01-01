@@ -8,14 +8,14 @@ const beatQuestBigText = (line) => { const t = String((line && line.fxText) || '
 const BeatQuestStoryBig = ({ script, step, ids, onEnd }) => {
   const line = script[step], big = beatQuestBigOf(line), { kind, sp, who } = big, end = React.useRef(onEnd); end.current = onEnd;
   React.useEffect(() => { let t = 0; const go = () => { if (document.hidden) { t = setTimeout(go, 500); return; } if (end.current) end.current(); }; t = setTimeout(go, BEAT_QUEST_BIG_MS[kind]); return () => clearTimeout(t); }, [step]);
-  const members = BEAT_QUEST_STORE.get().party.members || [], wheat = who === 'j2', cont = !!(script[step - 1] && script[step - 1].big), sps = ids.filter((id) => id.startsWith('mon:')).map((id) => id.slice(4));
+  const wheat = who === 'j2', cont = !!(script[step - 1] && script[step - 1].big), sps = ids.filter((id) => id.startsWith('mon:')).map((id) => id.slice(4));
   // 置き場: 主役(sp)は真ん中の手前・ほかは左の奥と右の奥。描く順は奥から
   const at = (x) => (x === sp ? 'c' : sps.filter((y) => y !== sp).indexOf(x) === 0 ? 'l' : 'r'), text = beatQuestBigText(line);
   return (
-    <div key={`big${step}`} data-bq-big={kind} data-wheat={wheat ? '' : undefined} data-cont={cont ? '' : undefined} data-n={sps.length} aria-hidden="true" style={{ '--land': `${kind === 'three' ? BEAT_QUEST_BIG_HOP + (sps.length - 1) * BEAT_QUEST_BIG_STEP + BEAT_QUEST_BIG_LAND : 900}ms` }}><ViewCss>{BEAT_QUEST_BIG_CSS}</ViewCss>
+    <div key={`big${step}`} data-bq-room="tier" data-bq-big={kind} data-wheat={wheat ? '' : undefined} data-cont={cont ? '' : undefined} data-n={sps.length} aria-hidden="true" style={{ '--land': `${kind === 'three' ? BEAT_QUEST_BIG_HOP + (sps.length - 1) * BEAT_QUEST_BIG_STEP + BEAT_QUEST_BIG_LAND : 900}ms` }}><ViewCss>{BEAT_QUEST_BIG_CSS}</ViewCss>
       <div className="pic">{wheat ? <><i className="pale" /><i className="gold" /><i className="sway" /></> : <i />}</div>
       {kind === 'join' ? <i className="ray" /> : null}
-      {[...sps].sort((a, b) => (a === sp) - (b === sp)).map((x) => <span key={x} className={`${at(x)}${x === sp ? ' star' : ''}`} style={{ '--i': kind === 'three' ? sps.indexOf(x) : at(x) === 'r' ? 1 : 0 }}><i className="sh" /><i className="dust" /><b><BeatQuestBody m={members.find((m) => !m.from && m.sp === x) || { sp: x }} size={480} className="art" /></b>{kind === 'three' ? <em>とん</em> : null}</span>)}
+      {[...sps].sort((a, b) => (a === sp) - (b === sp)).map((x) => <span key={x} className={`${at(x)}${x === sp ? ' star' : ''}`} style={{ '--i': kind === 'three' ? sps.indexOf(x) : at(x) === 'r' ? 1 : 0 }}><i className="sh" /><i className="dust" /><b><BeatQuestBody m={beatQuestCastMon(x)} className="art" /></b>{kind === 'three' ? <em>とん</em> : null}</span>)}
       <div className="bits">{Array.from({ length: 22 }, (_, i) => <i key={i} style={{ '--x': `${(i * 37 + 9) % 100}cqw`, '--y': `${22 + ((i * 53) % 50)}cqh`, '--d': `${(i % 7) * 60}ms`, '--r': `${(i * 67) % 360}deg`, '--c': ['#f4c34a', '#fff3cf', '#c23b34'][i % 3] }} />)}</div>
       <div className="sign" style={{ '--n': Math.max(5, [...(text[0] || '')].length) }}><p>{text.map((t, i) => <span key={i}>{t}</span>)}</p></div>
     </div>
@@ -34,7 +34,7 @@ const BEAT_QUEST_BIG_CSS = `
 [data-bq-big]>span{position:absolute;left:calc(var(--x) - var(--w)/2);top:calc(var(--f) - var(--w));width:var(--w);height:var(--w)}
 [data-bq-big]>.l{--x:20cqw;--f:87cqh;--w:min(27cqw,55cqh)}[data-bq-big]>.r{--x:80cqw;--f:87cqh;--w:min(27cqw,55cqh)}[data-bq-big]>.c{--x:50cqw;--f:94cqh;--w:min(32cqw,60cqh)}
 [data-bq-big][data-n="2"]>.l{--x:24cqw}[data-bq-big][data-n="2"]>.c{--x:60cqw}[data-bq-big="join"]>.c{--w:min(36cqw,64cqh);--f:97cqh} /* 横は、跳ねても頭が板に届かない大きさ */
-[data-bq-big] b{position:absolute;inset:0;display:block;transform-origin:50% 100%}[data-bq-big] b>*{display:block;width:100%!important;height:100%!important;object-fit:contain;object-position:50% 100%;translate:none!important}
+[data-bq-big] b{position:absolute;inset:0;display:block;transform-origin:50% 100%}[data-bq-big] b>*{display:block;width:100%!important;height:100%!important;object-fit:contain;object-position:50% 100%}
 [data-bq-big] .sh{position:absolute;left:11%;right:11%;bottom:-4.5%;height:12%;border-radius:50%;background:radial-gradient(closest-side,#1a0f06b8,#1a0f0670 55%,#1a0f0600)}
 [data-bq-big] .dust{position:absolute;left:0;right:0;bottom:-5%;height:13%;opacity:0;background:radial-gradient(closest-side,#fff1d2,#fff1d200) 0 100%/34% 100% no-repeat,radial-gradient(closest-side,#fff1d2,#fff1d200) 100% 100%/34% 100% no-repeat}
 [data-bq-big="three"]>span{--t:calc(${BEAT_QUEST_BIG_HOP}ms + var(--i)*${BEAT_QUEST_BIG_STEP}ms)}
@@ -52,8 +52,8 @@ const BEAT_QUEST_BIG_CSS = `
 [data-bq-big] .sign span{position:relative;color:#3a210f;font:900 min(25px,3.9cqw)/1.35 sans-serif;white-space:nowrap;letter-spacing:.02em}[data-bq-big] .sign span:first-child{padding-left:16px}[data-bq-big] .sign span:last-child{padding-right:16px}[data-bq-big="join"] .sign span:first-child{color:#a32a1c}
 @container (max-aspect-ratio:1/1){
 [data-bq-big] .pic{--v:.9;--g:90cqh}[data-bq-big][data-wheat] .pic{--v:.9}
-[data-bq-big]>.l{--x:27cqw;--f:67cqh;--w:min(54cqw,32cqh)}[data-bq-big]>.r{--x:73cqw;--f:67cqh;--w:min(54cqw,32cqh)}[data-bq-big]>.c{--x:50cqw;--f:88cqh;--w:min(70cqw,42cqh)}
-[data-bq-big="join"]>.c{--w:min(80cqw,46cqh);--f:90cqh}[data-bq-big][data-n="2"]>.l{--x:24cqw;--f:73cqh}[data-bq-big][data-n="2"]>.c{--x:63cqw;--w:min(74cqw,44cqh)}
+[data-bq-big]>.l{--x:25cqw;--f:64cqh;--w:min(54cqw,32cqh)}[data-bq-big]>.r{--x:75cqw;--f:64cqh;--w:min(54cqw,32cqh)}[data-bq-big]>.c{--x:50cqw;--f:94cqh;--w:min(70cqw,43cqh)}
+[data-bq-big="join"]>.c{--w:min(80cqw,48cqh);--f:95cqh}[data-bq-big][data-n="2"]>.l{--x:24cqw;--f:73cqh}[data-bq-big][data-n="2"]>.c{--x:63cqw;--w:min(74cqw,44cqh)}
 [data-bq-big] .sign{padding-top:calc(5cqh + 14px)}[data-bq-big] .sign::before,[data-bq-big] .sign::after{height:calc(5cqh + 100px)}
 [data-bq-big] .sign p{flex-direction:column;align-items:center;padding:20px 14px 22px}[data-bq-big] .sign p>span{padding:0 20px!important;font-size:min(27px,6.9cqw)}[data-bq-big="three"] .sign p>span{font-size:min(24px,6.1cqw)}[data-bq-big="join"] .sign p>span:first-child{font-size:min(38px,calc(74cqw/var(--n)))}
 }

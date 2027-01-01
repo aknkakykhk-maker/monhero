@@ -130,6 +130,7 @@ const BeatQuestExGauge = ({ m, id, ready, on, trio = false, wait = false, onPick
 //   まだ編み出していない組は「？？？」と合図。3体の時は、選んだ2番目の子がまん中の手前
 const BEAT_QUEST_EX_AT = { 1: ['s'], 2: ['l', 'r'], 3: ['l', 'c', 'r'] };
 const BeatQuestExPanel = ({ b, list, spark, book, why, onFire, onCancel }) => {
+  React.useEffect(() => beatQuestExPrep.warm(list.map((i) => b.members[i])), [list.join()]); // 場面に出る姿を、選んでいる間に着せておく
   const hit = beatQuestComboFind(list.map((i) => b.members[i].sp)), known = hit && book && beatQuestComboFound(book, hit.c.id) ? hit.c : null, n = list.length, aid = !!hit && hit.c.kind === 'aid'; // サポートは、まだ編み出していなくても先に知らせる
   const now = why ? null : beatQuestExNow(b, list); // 今の数字: 大きさは、ゲージをためた時の成績で決まる
   const at = BEAT_QUEST_EX_AT[n] || [], tint = (k) => { const i = at.indexOf(k); return beatQuestExTint(b.members[list[i < 0 ? 0 : i]].sp); }, nameOf = (m) => m.name || beatQuestMonName(m.sp);

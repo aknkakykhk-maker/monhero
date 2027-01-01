@@ -2,7 +2,7 @@
 // 倒した敵の山の後ろに隊が立ち、下に経験値と落ちた物。中身は BEAT_QUEST_RUSH_LAST.v(39-beat-quest-rush-ui.jsx)から読むだけで、ここでは何も書かない。
 const BEAT_QUEST_RUSH_RESULT_CSS = `
 .bqrr{position:absolute;inset:0;display:flex;flex-direction:column;background:#30291e url(images/ui/beat-quest-battle/battle-command-desk.png) center/cover;color:#ffefd7;font-size:13px;font-weight:700;line-height:1.3}
-.bqrr-sc{position:relative;flex:1 1 0;min-height:190px;overflow:hidden;background:#17120c center 70%/cover;container-type:size;--u:min(29cqw,31cqh)}.bqrr-sc>div{position:absolute;left:50%;width:calc(var(--u)*var(--s));height:calc(var(--u)*var(--s));margin-left:calc(var(--u)*(var(--x) - var(--s)/2));bottom:calc(var(--u)*var(--y))}.bqrr-sc>div>*{width:100%;height:100%;object-fit:contain}
+.bqrr-sc{position:relative;flex:1 1 0;min-height:190px;overflow:hidden;background:#17120c center 70%/cover;container-type:size;--u:min(29cqw,31cqh)}.bqrr-sc>div{position:absolute;left:50%;width:calc(var(--u)*var(--s));height:calc(var(--u)*var(--s));margin-left:calc(var(--u)*(var(--x) - var(--s)/2));bottom:calc(var(--u)*var(--y))}.bqrr-sc>div>*{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
 .bqrr-t{position:absolute;left:0;top:calc(10px + var(--mh-sa-top,0px));padding:5px 18px 7px calc(12px + var(--mh-sa-left,0px));background:#1f1a12ee;border-right:4px solid #d9b25c;max-width:70%}.bqrr-t small{display:block;font-size:11px;color:#ebd6b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bqrr-t b{font-size:44px;font-weight:900;line-height:1;color:#fff6dc;font-variant-numeric:tabular-nums}.bqrr-t span{margin-left:4px;font-size:20px;font-weight:900}
 .bqrr-t em{display:block;width:auto!important;height:auto!important;margin-top:4px;color:#fde047;font-size:13px;font-weight:900;font-style:normal;white-space:nowrap}
 .bqrr-sc>.bqrr-turn{right:calc(8px + var(--mh-sa-right,0px));top:calc(8px + var(--mh-sa-top,0px))}.bqrr-sc>.bqrr-turn>*{width:auto;height:auto}.bqrr.wide .bqrr-sc>.bqrr-turn{right:8px}
@@ -54,8 +54,8 @@ const BeatQuestRushResult = ({ last, onAgain, onPick, onBack }) => {
   return (<div ref={box} data-mh-screen data-beat-quest data-bqrr={ready ? 'ready' : 'wait'} className={`mhbq bqrr${wide ? ' wide' : ''}`}><BeatQuestGearStyle /><ViewCss>{BEAT_QUEST_CSS + BQF_CSS + BEAT_QUEST_RUSH_RESULT_CSS}</ViewCss>
     {lv.step === 'on' || lv.step === 'out' ? <BeatQuestGrow grow={lv.grow} bg={{ '--bq-ch2-battle-bg': `url("${last.bg}")` }} onOut={() => setLv((x) => ({ ...x, step: 'out' }))} onDone={() => setLv((x) => ({ ...x, step: 'off' }))} /> : null}
     {ready ? null : <div className="bqrr-wait" role="status"><p>受け取っています…</p></div>}
-    <div className="bqrr-sc" style={{ backgroundImage: `url("${last.bg}")` }}>
-      {last.team.slice(0, 3).map((m, i) => <div key={`t${i}`} style={at(BEAT_QUEST_RUSH_STAND[i])}><BeatQuestSceneArt m={m} /></div>)}
+    <div className="bqrr-sc" data-bq-room="each" style={{ backgroundImage: `url("${last.bg}")` }}>
+      {last.team.slice(0, 3).map((m, i) => <div key={`t${i}`} style={at(BEAT_QUEST_RUSH_STAND[i])}><BeatQuestSceneArt m={m} firm /></div>)}
       {pile.boss ? <div style={at([0, 0.12, 1.7])}><img src={beatQuestMonImg(last.bossLook)} alt="" draggable={false} style={{ transform: 'rotate(82deg)' }} /></div> : null}
       {pile.foes.map(({ sp, at: p }, i) => <div key={`f${i}`} style={at(p.slice(0, 2))}><img src={beatQuestMonImg(sp)} alt="" draggable={false} style={{ transform: `rotate(${p[2]}deg)` }} /></div>)}
       <div className="bqrr-t" style={{ width: 'auto', height: 'auto', bottom: 'auto', left: 0, marginLeft: 0 }}><small>第{last.run.no}話・{last.song.displayName}・{last.difficulty.id}</small><b style={{ width: 'auto' }}>{last.run.kills.length}</b><span>体 撃破</span>{beatQuestRushDiffMul(last.run.diff) !== 1 ? <em data-bqrr-mul>{beatQuestRushMulText(last.run.diff)}</em> : null}</div>

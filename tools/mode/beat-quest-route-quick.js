@@ -23,7 +23,7 @@
 'use strict';
 const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
-const { eventStorySeed } = require(path.join(__dirname, '..', 'boot', 'quiet-boot-seed'));
+const { eventStorySeed, beatQuestTutorialAllSeed } = require(path.join(__dirname, '..', 'boot', 'quiet-boot-seed'));
 const REPO = path.resolve(__dirname, '..', '..');
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
@@ -129,6 +129,9 @@ const INIT = () => {
     localStorage.setItem(`mh_beat_quest_starter_${v}`, JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] }));
     localStorage.setItem(`mh_beat_quest_story_${v}`, JSON.stringify({ v: 1, started: [1, 2, 3], cleared: [1, 2, 3] }));
   }
+  // 公開(12/31)からは別のキー(mh_beat_quest_open_*)を読む。無いと、初めての人として第1話へ入り、遠征に出られない(夜の比べが元も先も「番0」・2027-01-02)。演奏から戻っても上書きしないよう、無い時だけ書く
+  const open = (k, v) => { if (!localStorage.getItem(`mh_beat_quest_open_${k}`)) put(`mh_beat_quest_open_${k}`, v); };
+  open('starter_v2', { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] }); open('story_v2', { v: 1, started: [1, 2, 3], cleared: [1, 2, 3] });
   window.__mhSupabaseStubbed = true;
   // 技の短い譜面の曲の時計: 鳴り始めた区間の頭から、本物の時間で進む時計に置き換える(turn-shots と同じ。loop にはしない)
   const proto = BaseAudioContext.prototype, desc = Object.getOwnPropertyDescriptor(proto, 'currentTime');
@@ -173,13 +176,14 @@ const screenOf = () => {
   await page.addInitScript(INIT);
   // お話の既読の共通の種(手で書いた種のあとに入れる。新しいお話が増えても HOME で先に流れない・tools/boot/quiet-boot-seed-coverage-check.js ④)
   await page.addInitScript(eventStorySeed());
+  await page.addInitScript(beatQuestTutorialAllSeed()); // 遊び方の案内は全部見た事に・入口の題の画面(つづきから)は出さない。残ると入口まとめが開かない(2027-01-02)
   await page.addInitScript(pageCounters);
   // 長い仕事(50ms 超)を時刻・長さ・演奏中かで控える(夜の比べ beat-quest-perf-nightly.js が読む)。__mhPresses … 技を押した時刻
   await page.addInitScript(() => { window.__mhLT = []; window.__mhPresses = []; try { new PerformanceObserver((l) => { const play = document.querySelector('[data-rhythm-play-area]') ? 1 : 0; for (const e of l.getEntries()) window.__mhLT.push([Math.round(e.startTime), Math.round(e.duration), play]); }).observe({ type: 'longtask' }); } catch (e) { /* 数えられない */ } });
   // 作られた <canvas> の描き方の数(webgl / 2d)。演奏の画面が回ごとに新しい描き方を作って放さないかを見る
   await page.addInitScript(() => { const ce = Document.prototype.createElement; window.__mhCanvasMade = 0; Document.prototype.createElement = function (t, ...a) { if (String(t).toLowerCase() === 'canvas') window.__mhCanvasMade += 1; return ce.call(this, t, ...a); }; });
   await page.addInitScript(() => { const c = window.__mhCtxCount = { webgl: 0, '2d': 0, other: 0 }; const g = HTMLCanvasElement.prototype.getContext; const seen = new WeakSet(); HTMLCanvasElement.prototype.getContext = function (t, ...a) { const x = g.call(this, t, ...a); if (x && !seen.has(x)) { seen.add(x); const k = /webgl/.test(t) ? 'webgl' : t === '2d' ? '2d' : 'other'; c[k] += 1; const st = (new Error().stack || '').split('\n').slice(2, 5).map((l) => l.trim().replace(/https?:\/\/[^/]+\/monster-hero\//, '')).join(' < '); const w = window.__mhCtxWhere = window.__mhCtxWhere || {}; w[`${k} ${this.width}x${this.height} ${st}`] = (w[`${k} ${this.width}x${this.height} ${st}`] || 0) + 1; } return x; }; });
-  if (RELEASE) await page.route('**/game-system.compiled.js*', async (route) => { const res = await route.fetch(); let body = await res.text(); const a = 'const BEAT_QUEST_RELEASE = false;'; if (!body.includes(a)) console.log('差し替えが当たらない: BEAT_QUEST_RELEASE'); body = body.replace(a, 'const BEAT_QUEST_RELEASE = true;'); await route.fulfill({ response: res, body }); });
+  if (RELEASE) await page.route('**/game-system.compiled.js*', async (route) => { const res = await route.fetch(); let body = await res.text(); const a = 'const BEAT_QUEST_RELEASE = false;'; if (!body.includes(a) && !body.includes('const BEAT_QUEST_RELEASE = true;')) console.log('差し替えが当たらない: BEAT_QUEST_RELEASE'); body = body.replace(a, 'const BEAT_QUEST_RELEASE = true;'); await route.fulfill({ response: res, body }); });
   await page.route(/supabase\.co/, (r) => r.fulfill({ status: r.request().method() === 'POST' ? 201 : 200, contentType: 'application/json', body: '[]' }));
   await page.route('**/functions/v1/**', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
   await page.route('**/rest/v1/**', (r) => r.fulfill({ status: r.request().method() === 'POST' ? 201 : 200, contentType: 'application/json', body: '[]' }));
@@ -290,7 +294,8 @@ const screenOf = () => {
   await clickSel('[data-rhythm-mode-hub]');
   await waitSel('[data-rhythm-hub]'); await closeOverlays();
   await clickSel('[data-rhythm-hub-quest]');
-  if (!(await waitSel('[data-beat-quest]'))) { console.log('クエストの画面が開かない'); }
+  // 開けないまま進むと「番0」の数字だけが残り、道具が止まったのか版が壊れたのか分からない。どの画面で止まったかを書いて、測れなかった事にする
+  if (!(await waitSel('[data-beat-quest-start]'))) throw new Error(`クエストの画面が開かない(いまの画面 ${await page.evaluate(screenOf).catch(() => '?')}・見出し ${await page.evaluate(() => [...document.querySelectorAll('h1,h2,[role="dialog"]')].map((x) => (x.innerText || '').trim().slice(0, 20)).filter(Boolean).slice(0, 4).join(' / ')).catch(() => '?')})`);
   await closeOverlays();
   await sample('クエスト(最初)', true);
 

@@ -278,7 +278,7 @@ const beatQuestGripBody = (im, sp, k, form) => { const K = beatQuestGripKid(sp, 
 }); };
 // 近くのいちばん濃い点の色(輪郭の線)
 const beatQuestGripDark = (im, [px, py], iw) => { const z = (im.naturalWidth || im.width) / iw, c = beatQuestWieldCv(1, 1), g = c.getContext('2d'); let m = null; for (let i = -8; i <= 8; i++) { g.clearRect(0, 0, 1, 1); g.drawImage(im, Math.round((px + i) * z), Math.round(py * z), 1, 1, 0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; if (d[3] > 200 && (!m || d[0] + d[1] + d[2] < m[0] + m[1] + m[2])) m = [d[0], d[1], d[2]]; } return m || [90, 40, 50]; };
-const BEAT_QUEST_GRIP_PAD = 0.18; // 選ぶ画面の1枚の、左右に足す空き(絵の幅に対する割合。上は2倍)。出す時に同じだけ大きくするので、体の大きさは変わらない
+const BEAT_QUEST_GRIP_PAD = 0.3; // 武器と装備を着けた1枚の、左右に足す空き(絵の幅に対する割合。上は2倍)。1番長い大鎌が体の左へ 0.29 出る。出す時に同じだけ大きくするので、体の大きさは変わらない
 // 横の画面だけ: 武器の技の間、体と武器が画面から出る分だけ、描く場所を戻す(高く跳ぶ技で大槌が上へ・駆け抜けた後に剣の先が右へ出ていた)。当たって0.6秒からは元の動きへ戻す
 //   c 舞台の筆(行列が画面の座標に合っている所で呼ぶ)・draw(筆) 同じ物を描く。はかるだけの筆で1度なぞり、[横, 縦] にずらす量を返す
 const beatQuestGripFit = (c, q, draw, body) => {
