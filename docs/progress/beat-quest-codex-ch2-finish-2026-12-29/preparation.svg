@@ -1,0 +1,365 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 929 1050" role="img" aria-labelledby="header summary"><title id="header">第2章  準備ごとの初勝率と変化</title><desc id="summary">上段は成績60％、下段は80％。緑が勝率上昇、橙が低下。赤枠は25ポイント超の上昇。数値の一覧は準備別の表に掲載。</desc><rect width="929" height="1050" fill="#fafaf6"/><g font-family="Noto Sans CJK JP, sans-serif" text-anchor="middle">
+<text x="26" y="39" font-size="25" font-weight="700" fill="#20354a" text-anchor="start">第2章　準備を足したときの初勝率</text>
+<text x="26" y="67" font-size="15" font-weight="500" fill="#20354a" text-anchor="start">各240組、単位は％。左の列より上がると緑、下がると橙。25ポイントを超えて上がった所は赤枠。</text>
+<text x="26" y="106" font-size="20" font-weight="700" fill="#20354a" text-anchor="start">成績 60％</text>
+<text x="895" y="106" font-size="14" font-weight="500" fill="#8f4824" text-anchor="end">第15話と第20話が山場</text>
+<text x="144" y="134" font-size="15" font-weight="700" fill="#20354a" text-anchor="middle">直行</text>
+<text x="245" y="134" font-size="15" font-weight="700" fill="#20354a" text-anchor="middle">＋2周</text>
+<text x="346" y="134" font-size="15" font-weight="700" fill="#20354a" text-anchor="middle">＋武器</text>
+<text x="447" y="134" font-size="15" font-weight="700" fill="#20354a" text-anchor="middle">＋修行</text>
+<text x="548" y="134" font-size="15" font-weight="700" fill="#20354a" text-anchor="middle">ライフ</text>
+<text x="649" y="134" font-size="15" font-weight="700" fill="#20354a" text-anchor="middle">防御</text>
+<text x="750" y="134" font-size="15" font-weight="700" fill="#20354a" text-anchor="middle">技を配分</text>
+<text x="851" y="134" font-size="15" font-weight="700" fill="#20354a" text-anchor="middle">仲間交代</text>
+<text x="55" y="168" font-size="15" font-weight="500" fill="#21344b" text-anchor="middle">11話</text>
+<rect x="96" y="144" width="96" height="34" rx="5" fill="#dce8f2" stroke="none" stroke-width="3"/>
+<text x="144" y="167" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">52.9</text>
+<rect x="197" y="144" width="96" height="34" rx="5" fill="#8ed0bb" stroke="none" stroke-width="3"/>
+<text x="245" y="167" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">61.2</text>
+<rect x="298" y="144" width="96" height="34" rx="5" fill="#f9debf" stroke="none" stroke-width="3"/>
+<text x="346" y="167" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">59.2</text>
+<rect x="399" y="144" width="96" height="34" rx="5" fill="#20776d" stroke="#9e332b" stroke-width="3"/>
+<text x="447" y="167" font-size="17" font-weight="600" fill="white" text-anchor="middle">85.0</text>
+<rect x="500" y="144" width="96" height="34" rx="5" fill="#8ed0bb" stroke="none" stroke-width="3"/>
+<text x="548" y="167" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">98.8</text>
+<rect x="601" y="144" width="96" height="34" rx="5" fill="#f9debf" stroke="none" stroke-width="3"/>
+<text x="649" y="167" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">94.6</text>
+<rect x="702" y="144" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="750" y="167" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">95.0</text>
+<rect x="803" y="144" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="851" y="167" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">98.8</text>
+<text x="55" y="206" font-size="15" font-weight="500" fill="#21344b" text-anchor="middle">12話</text>
+<rect x="96" y="182" width="96" height="34" rx="5" fill="#dce8f2" stroke="none" stroke-width="3"/>
+<text x="144" y="205" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">49.6</text>
+<rect x="197" y="182" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="245" y="205" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">50.8</text>
+<rect x="298" y="182" width="96" height="34" rx="5" fill="#f9debf" stroke="none" stroke-width="3"/>
+<text x="346" y="205" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">48.8</text>
+<rect x="399" y="182" width="96" height="34" rx="5" fill="#20776d" stroke="none" stroke-width="3"/>
+<text x="447" y="205" font-size="17" font-weight="600" fill="white" text-anchor="middle">68.8</text>
+<rect x="500" y="182" width="96" height="34" rx="5" fill="#20776d" stroke="#9e332b" stroke-width="3"/>
+<text x="548" y="205" font-size="17" font-weight="600" fill="white" text-anchor="middle">94.2</text>
+<rect x="601" y="182" width="96" height="34" rx="5" fill="#f9debf" stroke="none" stroke-width="3"/>
+<text x="649" y="205" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">89.2</text>
+<rect x="702" y="182" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="750" y="205" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">89.2</text>
+<rect x="803" y="182" width="96" height="34" rx="5" fill="#8ed0bb" stroke="none" stroke-width="3"/>
+<text x="851" y="205" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">98.3</text>
+<text x="55" y="244" font-size="15" font-weight="500" fill="#21344b" text-anchor="middle">13話</text>
+<rect x="96" y="220" width="96" height="34" rx="5" fill="#dce8f2" stroke="none" stroke-width="3"/>
+<text x="144" y="243" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">70.4</text>
+<rect x="197" y="220" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="245" y="243" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">75.0</text>
+<rect x="298" y="220" width="96" height="34" rx="5" fill="#8ed0bb" stroke="none" stroke-width="3"/>
+<text x="346" y="243" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">83.3</text>
+<rect x="399" y="220" width="96" height="34" rx="5" fill="#8ed0bb" stroke="none" stroke-width="3"/>
+<text x="447" y="243" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">95.4</text>
+<rect x="500" y="220" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="548" y="243" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">99.6</text>
+<rect x="601" y="220" width="96" height="34" rx="5" fill="#f9debf" stroke="none" stroke-width="3"/>
+<text x="649" y="243" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">99.2</text>
+<rect x="702" y="220" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="750" y="243" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">99.2</text>
+<rect x="803" y="220" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="851" y="243" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">99.6</text>
+<text x="55" y="282" font-size="15" font-weight="500" fill="#21344b" text-anchor="middle">14話</text>
+<rect x="96" y="258" width="96" height="34" rx="5" fill="#dce8f2" stroke="none" stroke-width="3"/>
+<text x="144" y="281" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">63.8</text>
+<rect x="197" y="258" width="96" height="34" rx="5" fill="#8ed0bb" stroke="none" stroke-width="3"/>
+<text x="245" y="281" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">70.4</text>
+<rect x="298" y="258" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="346" y="281" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">73.8</text>
+<rect x="399" y="258" width="96" height="34" rx="5" fill="#8ed0bb" stroke="none" stroke-width="3"/>
+<text x="447" y="281" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">85.4</text>
+<rect x="500" y="258" width="96" height="34" rx="5" fill="#8ed0bb" stroke="none" stroke-width="3"/>
+<text x="548" y="281" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">99.2</text>
+<rect x="601" y="258" width="96" height="34" rx="5" fill="#f9debf" stroke="none" stroke-width="3"/>
+<text x="649" y="281" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">98.3</text>
+<rect x="702" y="258" width="96" height="34" rx="5" fill="#f9debf" stroke="none" stroke-width="3"/>
+<text x="750" y="281" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">97.9</text>
+<rect x="803" y="258" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="851" y="281" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">99.6</text>
+<text x="55" y="320" font-size="15" font-weight="700" fill="#923d14" text-anchor="middle">15話</text>
+<rect x="96" y="296" width="96" height="34" rx="5" fill="#dce8f2" stroke="none" stroke-width="3"/>
+<text x="144" y="319" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">46.2</text>
+<rect x="197" y="296" width="96" height="34" rx="5" fill="#8ed0bb" stroke="none" stroke-width="3"/>
+<text x="245" y="319" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">53.3</text>
+<rect x="298" y="296" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="346" y="319" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">57.1</text>
+<rect x="399" y="296" width="96" height="34" rx="5" fill="#20776d" stroke="none" stroke-width="3"/>
+<text x="447" y="319" font-size="17" font-weight="600" fill="white" text-anchor="middle">72.5</text>
+<rect x="500" y="296" width="96" height="34" rx="5" fill="#20776d" stroke="none" stroke-width="3"/>
+<text x="548" y="319" font-size="17" font-weight="600" fill="white" text-anchor="middle">97.5</text>
+<rect x="601" y="296" width="96" height="34" rx="5" fill="#f9debf" stroke="none" stroke-width="3"/>
+<text x="649" y="319" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">92.9</text>
+<rect x="702" y="296" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="750" y="319" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">93.8</text>
+<rect x="803" y="296" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="851" y="319" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">94.6</text>
+<text x="55" y="358" font-size="15" font-weight="500" fill="#21344b" text-anchor="middle">16話</text>
+<rect x="96" y="334" width="96" height="34" rx="5" fill="#dce8f2" stroke="none" stroke-width="3"/>
+<text x="144" y="357" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">56.7</text>
+<rect x="197" y="334" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="245" y="357" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">60.0</text>
+<rect x="298" y="334" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="346" y="357" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">64.6</text>
+<rect x="399" y="334" width="96" height="34" rx="5" fill="#20776d" stroke="none" stroke-width="3"/>
+<text x="447" y="357" font-size="17" font-weight="600" fill="white" text-anchor="middle">83.8</text>
+<rect x="500" y="334" width="96" height="34" rx="5" fill="#8ed0bb" stroke="none" stroke-width="3"/>
+<text x="548" y="357" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">96.7</text>
+<rect x="601" y="334" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="649" y="357" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">96.7</text>
+<rect x="702" y="334" width="96" height="34" rx="5" fill="#f9debf" stroke="none" stroke-width="3"/>
+<text x="750" y="357" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">95.0</text>
+<rect x="803" y="334" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="851" y="357" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">99.2</text>
+<text x="55" y="396" font-size="15" font-weight="500" fill="#21344b" text-anchor="middle">17話</text>
+<rect x="96" y="372" width="96" height="34" rx="5" fill="#dce8f2" stroke="none" stroke-width="3"/>
+<text x="144" y="395" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">50.0</text>
+<rect x="197" y="372" width="96" height="34" rx="5" fill="#8ed0bb" stroke="none" stroke-width="3"/>
+<text x="245" y="395" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">60.0</text>
+<rect x="298" y="372" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="346" y="395" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">63.8</text>
+<rect x="399" y="372" width="96" height="34" rx="5" fill="#20776d" stroke="none" stroke-width="3"/>
+<text x="447" y="395" font-size="17" font-weight="600" fill="white" text-anchor="middle">84.6</text>
+<rect x="500" y="372" width="96" height="34" rx="5" fill="#8ed0bb" stroke="none" stroke-width="3"/>
+<text x="548" y="395" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">97.5</text>
+<rect x="601" y="372" width="96" height="34" rx="5" fill="#f9debf" stroke="none" stroke-width="3"/>
+<text x="649" y="395" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">95.4</text>
+<rect x="702" y="372" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="750" y="395" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">97.1</text>
+<rect x="803" y="372" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="851" y="395" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">99.6</text>
+<text x="55" y="434" font-size="15" font-weight="500" fill="#21344b" text-anchor="middle">18話</text>
+<rect x="96" y="410" width="96" height="34" rx="5" fill="#dce8f2" stroke="none" stroke-width="3"/>
+<text x="144" y="433" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">51.7</text>
+<rect x="197" y="410" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="245" y="433" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">55.8</text>
+<rect x="298" y="410" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="346" y="433" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">56.2</text>
+<rect x="399" y="410" width="96" height="34" rx="5" fill="#20776d" stroke="none" stroke-width="3"/>
+<text x="447" y="433" font-size="17" font-weight="600" fill="white" text-anchor="middle">74.2</text>
+<rect x="500" y="410" width="96" height="34" rx="5" fill="#20776d" stroke="none" stroke-width="3"/>
+<text x="548" y="433" font-size="17" font-weight="600" fill="white" text-anchor="middle">98.3</text>
+<rect x="601" y="410" width="96" height="34" rx="5" fill="#f9debf" stroke="none" stroke-width="3"/>
+<text x="649" y="433" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">97.5</text>
+<rect x="702" y="410" width="96" height="34" rx="5" fill="#f9debf" stroke="none" stroke-width="3"/>
+<text x="750" y="433" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">94.2</text>
+<rect x="803" y="410" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="851" y="433" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">98.8</text>
+<text x="55" y="472" font-size="15" font-weight="500" fill="#21344b" text-anchor="middle">19話</text>
+<rect x="96" y="448" width="96" height="34" rx="5" fill="#dce8f2" stroke="none" stroke-width="3"/>
+<text x="144" y="471" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">58.3</text>
+<rect x="197" y="448" width="96" height="34" rx="5" fill="#8ed0bb" stroke="none" stroke-width="3"/>
+<text x="245" y="471" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">64.6</text>
+<rect x="298" y="448" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="346" y="471" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">67.5</text>
+<rect x="399" y="448" width="96" height="34" rx="5" fill="#20776d" stroke="none" stroke-width="3"/>
+<text x="447" y="471" font-size="17" font-weight="600" fill="white" text-anchor="middle">87.1</text>
+<rect x="500" y="448" width="96" height="34" rx="5" fill="#8ed0bb" stroke="none" stroke-width="3"/>
+<text x="548" y="471" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">99.6</text>
+<rect x="601" y="448" width="96" height="34" rx="5" fill="#f9debf" stroke="none" stroke-width="3"/>
+<text x="649" y="471" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">98.8</text>
+<rect x="702" y="448" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="750" y="471" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">99.2</text>
+<rect x="803" y="448" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="851" y="471" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">99.6</text>
+<text x="55" y="510" font-size="15" font-weight="700" fill="#923d14" text-anchor="middle">20話</text>
+<rect x="96" y="486" width="96" height="34" rx="5" fill="#dce8f2" stroke="none" stroke-width="3"/>
+<text x="144" y="509" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">30.0</text>
+<rect x="197" y="486" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="245" y="509" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">32.9</text>
+<rect x="298" y="486" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="346" y="509" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">37.5</text>
+<rect x="399" y="486" width="96" height="34" rx="5" fill="#8ed0bb" stroke="none" stroke-width="3"/>
+<text x="447" y="509" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">48.3</text>
+<rect x="500" y="486" width="96" height="34" rx="5" fill="#20776d" stroke="#9e332b" stroke-width="3"/>
+<text x="548" y="509" font-size="17" font-weight="600" fill="white" text-anchor="middle">97.5</text>
+<rect x="601" y="486" width="96" height="34" rx="5" fill="#f9debf" stroke="none" stroke-width="3"/>
+<text x="649" y="509" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">93.8</text>
+<rect x="702" y="486" width="96" height="34" rx="5" fill="#f9debf" stroke="none" stroke-width="3"/>
+<text x="750" y="509" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">91.2</text>
+<rect x="803" y="486" width="96" height="34" rx="5" fill="#8ed0bb" stroke="none" stroke-width="3"/>
+<text x="851" y="509" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">98.8</text>
+<text x="26" y="572" font-size="20" font-weight="700" fill="#20354a" text-anchor="start">成績 80％</text>
+<text x="895" y="572" font-size="14" font-weight="500" fill="#8f4824" text-anchor="end">第15話と第20話が山場</text>
+<text x="144" y="600" font-size="15" font-weight="700" fill="#20354a" text-anchor="middle">直行</text>
+<text x="245" y="600" font-size="15" font-weight="700" fill="#20354a" text-anchor="middle">＋2周</text>
+<text x="346" y="600" font-size="15" font-weight="700" fill="#20354a" text-anchor="middle">＋武器</text>
+<text x="447" y="600" font-size="15" font-weight="700" fill="#20354a" text-anchor="middle">＋修行</text>
+<text x="548" y="600" font-size="15" font-weight="700" fill="#20354a" text-anchor="middle">ライフ</text>
+<text x="649" y="600" font-size="15" font-weight="700" fill="#20354a" text-anchor="middle">防御</text>
+<text x="750" y="600" font-size="15" font-weight="700" fill="#20354a" text-anchor="middle">技を配分</text>
+<text x="851" y="600" font-size="15" font-weight="700" fill="#20354a" text-anchor="middle">仲間交代</text>
+<text x="55" y="634" font-size="15" font-weight="500" fill="#21344b" text-anchor="middle">11話</text>
+<rect x="96" y="610" width="96" height="34" rx="5" fill="#dce8f2" stroke="none" stroke-width="3"/>
+<text x="144" y="633" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">95.8</text>
+<rect x="197" y="610" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="245" y="633" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">99.6</text>
+<rect x="298" y="610" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="346" y="633" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="399" y="610" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="447" y="633" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="500" y="610" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="548" y="633" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="601" y="610" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="649" y="633" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="702" y="610" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="750" y="633" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="803" y="610" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="851" y="633" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<text x="55" y="672" font-size="15" font-weight="500" fill="#21344b" text-anchor="middle">12話</text>
+<rect x="96" y="648" width="96" height="34" rx="5" fill="#dce8f2" stroke="none" stroke-width="3"/>
+<text x="144" y="671" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">97.9</text>
+<rect x="197" y="648" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="245" y="671" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">98.8</text>
+<rect x="298" y="648" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="346" y="671" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">99.2</text>
+<rect x="399" y="648" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="447" y="671" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="500" y="648" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="548" y="671" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="601" y="648" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="649" y="671" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="702" y="648" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="750" y="671" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="803" y="648" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="851" y="671" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<text x="55" y="710" font-size="15" font-weight="500" fill="#21344b" text-anchor="middle">13話</text>
+<rect x="96" y="686" width="96" height="34" rx="5" fill="#dce8f2" stroke="none" stroke-width="3"/>
+<text x="144" y="709" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">99.6</text>
+<rect x="197" y="686" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="245" y="709" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="298" y="686" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="346" y="709" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="399" y="686" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="447" y="709" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="500" y="686" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="548" y="709" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="601" y="686" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="649" y="709" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="702" y="686" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="750" y="709" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="803" y="686" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="851" y="709" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<text x="55" y="748" font-size="15" font-weight="500" fill="#21344b" text-anchor="middle">14話</text>
+<rect x="96" y="724" width="96" height="34" rx="5" fill="#dce8f2" stroke="none" stroke-width="3"/>
+<text x="144" y="747" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="197" y="724" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="245" y="747" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="298" y="724" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="346" y="747" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="399" y="724" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="447" y="747" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="500" y="724" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="548" y="747" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="601" y="724" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="649" y="747" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="702" y="724" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="750" y="747" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="803" y="724" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="851" y="747" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<text x="55" y="786" font-size="15" font-weight="700" fill="#923d14" text-anchor="middle">15話</text>
+<rect x="96" y="762" width="96" height="34" rx="5" fill="#dce8f2" stroke="none" stroke-width="3"/>
+<text x="144" y="785" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">98.3</text>
+<rect x="197" y="762" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="245" y="785" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="298" y="762" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="346" y="785" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="399" y="762" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="447" y="785" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="500" y="762" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="548" y="785" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="601" y="762" width="96" height="34" rx="5" fill="#f9debf" stroke="none" stroke-width="3"/>
+<text x="649" y="785" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">99.6</text>
+<rect x="702" y="762" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="750" y="785" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="803" y="762" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="851" y="785" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<text x="55" y="824" font-size="15" font-weight="500" fill="#21344b" text-anchor="middle">16話</text>
+<rect x="96" y="800" width="96" height="34" rx="5" fill="#dce8f2" stroke="none" stroke-width="3"/>
+<text x="144" y="823" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">98.3</text>
+<rect x="197" y="800" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="245" y="823" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">99.2</text>
+<rect x="298" y="800" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="346" y="823" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">99.2</text>
+<rect x="399" y="800" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="447" y="823" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="500" y="800" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="548" y="823" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="601" y="800" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="649" y="823" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="702" y="800" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="750" y="823" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="803" y="800" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="851" y="823" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<text x="55" y="862" font-size="15" font-weight="500" fill="#21344b" text-anchor="middle">17話</text>
+<rect x="96" y="838" width="96" height="34" rx="5" fill="#dce8f2" stroke="none" stroke-width="3"/>
+<text x="144" y="861" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">98.3</text>
+<rect x="197" y="838" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="245" y="861" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">99.2</text>
+<rect x="298" y="838" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="346" y="861" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">99.6</text>
+<rect x="399" y="838" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="447" y="861" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="500" y="838" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="548" y="861" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="601" y="838" width="96" height="34" rx="5" fill="#f9debf" stroke="none" stroke-width="3"/>
+<text x="649" y="861" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">99.6</text>
+<rect x="702" y="838" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="750" y="861" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">99.6</text>
+<rect x="803" y="838" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="851" y="861" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<text x="55" y="900" font-size="15" font-weight="500" fill="#21344b" text-anchor="middle">18話</text>
+<rect x="96" y="876" width="96" height="34" rx="5" fill="#dce8f2" stroke="none" stroke-width="3"/>
+<text x="144" y="899" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">97.5</text>
+<rect x="197" y="876" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="245" y="899" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">98.3</text>
+<rect x="298" y="876" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="346" y="899" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">98.8</text>
+<rect x="399" y="876" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="447" y="899" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="500" y="876" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="548" y="899" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="601" y="876" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="649" y="899" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="702" y="876" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="750" y="899" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="803" y="876" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="851" y="899" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<text x="55" y="938" font-size="15" font-weight="500" fill="#21344b" text-anchor="middle">19話</text>
+<rect x="96" y="914" width="96" height="34" rx="5" fill="#dce8f2" stroke="none" stroke-width="3"/>
+<text x="144" y="937" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="197" y="914" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="245" y="937" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="298" y="914" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="346" y="937" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="399" y="914" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="447" y="937" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="500" y="914" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="548" y="937" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="601" y="914" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="649" y="937" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="702" y="914" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="750" y="937" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="803" y="914" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="851" y="937" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<text x="55" y="976" font-size="15" font-weight="700" fill="#923d14" text-anchor="middle">20話</text>
+<rect x="96" y="952" width="96" height="34" rx="5" fill="#dce8f2" stroke="none" stroke-width="3"/>
+<text x="144" y="975" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">91.7</text>
+<rect x="197" y="952" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="245" y="975" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">92.9</text>
+<rect x="298" y="952" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="346" y="975" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">96.2</text>
+<rect x="399" y="952" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="447" y="975" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">99.6</text>
+<rect x="500" y="952" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="548" y="975" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="601" y="952" width="96" height="34" rx="5" fill="#eeeae3" stroke="none" stroke-width="3"/>
+<text x="649" y="975" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<rect x="702" y="952" width="96" height="34" rx="5" fill="#f9debf" stroke="none" stroke-width="3"/>
+<text x="750" y="975" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">99.6</text>
+<rect x="803" y="952" width="96" height="34" rx="5" fill="#d8efdf" stroke="none" stroke-width="3"/>
+<text x="851" y="975" font-size="17" font-weight="600" fill="#21344b" text-anchor="middle">100.0</text>
+<text x="26" y="1029" font-size="14" font-weight="500" fill="#20354a" text-anchor="start">第1話から進行。追加育成が必要になった組は、その後の初勝数には含めず、分母には残した。</text>
+</g></svg>

@@ -80,7 +80,7 @@ R .rx-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px
 ${[['@media(orientation:landscape) and (max-width:700px)', 'html[data-mh-refresh] ' + V], ['@media(orientation:portrait) and (max-height:700px)', 'html[data-mh-refresh] [data-mh-view-rotation="true"] ']].map(([q, h]) => `${q}{${h}.rx-list{grid-template-columns:minmax(0,1fr)}${h}.rx-seg{flex-basis:176px}${h}.rx-ptools .rx-seg{flex-basis:236px}${h}.rx-seg button{font-size:10px}}`).join('\n')}`; })();
 const ensureRhythmRankAllCss = () => { try { if (document.getElementById('mh-rhythm-rank-all-css')) return; const el = document.createElement('style'); el.id = 'mh-rhythm-rank-all-css'; el.textContent = RHYTHM_RANK_ALL_CSS; document.head.appendChild(el); } catch (_) { /* 入れられなくても一覧は読める */ } };
 
-const RhythmRankAllArt = ({ song }) => { const src = song ? rhythmSongArtThumbSrc(song) : ''; return <span className="rx-art" aria-hidden="true">{src ? <img src={src} alt="" loading="lazy" decoding="async" draggable={false}/> : '♪'}</span>; };
+const RhythmRankAllArt = ({ song }) => { const src = song ? rhythmSongArtThumbSrc(song) : ''; return <span className="rx-art" aria-hidden="true">{src ? <KeptThumb src={src} draggable={false}/> : '♪'}</span>; };
 const RhythmRankAllDiffs = ({ value, spot, onPick }) => {
   const ref = React.useRef(null);
   React.useEffect(() => { const box = ref.current, on = box && box.querySelector('[aria-pressed="true"]'); if (on && box.scrollWidth > box.clientWidth) box.scrollLeft = on.offsetLeft - box.offsetLeft - (box.clientWidth - on.offsetWidth) / 2; }, [value, spot]); // spot … 帯の幅が変わるとき(画面・人の頭が出た時)に、選んだ札をまた真ん中へ

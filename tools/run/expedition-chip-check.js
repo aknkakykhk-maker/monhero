@@ -10,11 +10,15 @@ const fs = require('fs'), path = require('path'), Module = require('module');
 const ROOT = path.resolve(__dirname, '..', '..'), SHOT = process.env.SHOT_DIR || '', file = path.join(ROOT, 'tools/battle/quick-run-anywhere-browser-check.js');
 let failed = 0; const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
 let src = fs.readFileSync(file, 'utf8').replace(/^#!.*\n/, ''); src = src.slice(0, src.indexOf('(async () => {\n  let playwright')).replace('browser.newPage({ viewport })', `browser.newPage({ viewport, deviceScaleFactor: ${SHOT ? 2 : 1} })`);
-const AFTER = Date.UTC(2027, 0, 5, 3), SIZES = [[390, 844], [320, 568], [844, 390], [568, 320]];
+// 画面の時計は、実行した日によらず決まった日に合わせる。レイドは期間のある行事なので、今日のまま見ると、終わった日(2026-12-31)から「レイドあり」が落ちた。
+//   日付は本体のレイドの期間(RAID_XMAS_EVENT)から読む。あり = 終わる3日前 / なし = 終わって5日後
+const RAID_END = Date.parse((fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/35-raid-xmas.jsx'), 'utf8').match(/const RAID_XMAS_EVENT = Object\.freeze\(\{[\s\S]*?endAt: '([^']+)'/) || [])[1]);
+if (!Number.isFinite(RAID_END)) throw new Error('レイドの期間(RAID_XMAS_EVENT の endAt)を読めませんでした');
+const DAY = 86400000, DURING = RAID_END - 3 * DAY, AFTER = RAID_END + 5 * DAY, SIZES = [[390, 844], [320, 568], [844, 390], [568, 320]];
 const trip = (laps) => ({ v: 1, uncapped: true, started: true, pace: { Normal: 72000 }, pool: laps ? { Normal: { laps, units: laps } } : {}, total: { trips: 11, laps: 2100, ms: 1e8 }, prefs: { policy: 'growth', difficulty: 'Normal' }, since: { ms: 1e7 } });
 const seeded = ({ raid = true, saved = trip(88888), fresh = false } = {}) => {
   let code = src.replace("put('mh_gold', 1000);", () => `put('mh_gold', 1000); put('mh_beat_shop_vip_letter_seen_v1',true); put('mh_home_assistant_comment_v1',true); put('mh_expedition_tutorial_v1',{ v:1, home:true, opened:${!fresh} }); ${saved ? `put('mh_expedition_v1',${JSON.stringify(saved)});` : ''}`)
-    .replace("if (sessionStorage.getItem('__qaSeeded')) return;", () => `window.__mhExpeditionPreview = true; ${raid ? '' : `{ const D = Date, gap = ${AFTER} - D.now(); window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + gap); } static now() { return D.now() + gap; } }; }`} if (sessionStorage.getItem('__qaSeeded')) return;`);
+    .replace("if (sessionStorage.getItem('__qaSeeded')) return;", () => `window.__mhExpeditionPreview = true; { const D = Date, gap = ${raid ? DURING : AFTER} - D.now(); window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + gap); } static now() { return D.now() + gap; } }; } if (sessionStorage.getItem('__qaSeeded')) return;`);
   const m = new Module(file); m.filename = file; m.paths = Module._nodeModulePaths(path.dirname(file)); m._compile(`${code}\nmodule.exports={serve,boot};`, file); return m.exports;
 };
 const look = (p) => p.evaluate(() => {

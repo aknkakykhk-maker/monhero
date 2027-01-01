@@ -14,6 +14,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 // あわせて「デバッグ専用なので更新履歴とヘルプには載せない」という運用ルール
 // (CLAUDE.md)も、ここで機械的に見張る。
 const { passTitle, waitTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -94,6 +95,7 @@ const seed = () => {
   try {
     browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.addInitScript(seed);
     await page.goto(PAGE_URL, { waitUntil: 'load', timeout: 60000 });

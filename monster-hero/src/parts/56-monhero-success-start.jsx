@@ -89,7 +89,7 @@ function MsxSteps({ n }) {
   return (
     <div className="v-steps">
       {MSX_STEP_NAMES.map((s, i) => (
-        <React.Fragment key={s}>{i ? <u/> : null}<span className={i < n ? 'ok' : i === n ? 'on' : ''}>{i < n ? '✓' : i === n ? `${i + 1} ${s}` : i + 1}</span></React.Fragment>
+        <React.Fragment key={s}>{i ? <u/> : null}<span className={i < n ? 'ok' : i === n ? 'on' : ''}>{i < n ? <TickMark/> : i === n ? `${i + 1} ${s}` : i + 1}</span></React.Fragment>
       ))}
     </div>
   );

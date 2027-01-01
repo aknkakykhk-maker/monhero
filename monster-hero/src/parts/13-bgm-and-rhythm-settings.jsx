@@ -248,6 +248,11 @@ const BGM_TRACK_BY_ID = Object.fromEntries(BGM_TRACKS.map(track => [track.id, tr
   {id:'hyouka_story2',src:'audio/hyouka-story2.mp3',loop:false},
   {id:'hyouka_story3',src:'audio/hyouka-story3.mp3',loop:false},
 ].forEach(track => { BGM_TRACK_BY_ID[track.id] = {...track, gain:1, insertSong:true}; });
+// モンサクの季節の行事の中だけで流す曲(2026-12-31・自作の合成 tools/success/season-props/sound.py)。曲を選ぶ一覧には並べない
+[
+  { id:'monsuc_xmas', name:'モンヒロサクセス 雪の夜', creator:'オリジナル', src:'audio/bgm-monsuc-xmas.mp3', gain:1, loop:true },
+  { id:'monsuc_halloween', name:'モンヒロサクセス かぼちゃ畑の夜', creator:'オリジナル', src:'audio/bgm-monsuc-halloween.mp3', gain:1, loop:true },
+].forEach(track => { BGM_TRACK_BY_ID[track.id] = track; });
 // 曲を選ぶ一覧(BGMアレンジ・自動戦闘のBGM・MFバトルカードの対戦BGMとその「おまかせ」)に出すかどうか(2026-11-26 ミハリの指摘・PR #7771)。
 // 公開を止めている曲は、はじめから BGM_TRACKS に入れない(上の BGM_UNRELEASED_TRACKS)。鳴らす口(BGM_TRACK_BY_ID)は絞らない。HOME やレイドの曲として決まった時刻から鳴らす物は、一覧に出る前でも鳴らせる。
 //  ・BGM_TRACK_LISTED_FROM … 一覧に出しはじめる時刻。モンヒロビートの RHYTHM_SONG_RELEASE_AT と同じ時刻にそろえる。見るたびに数え直す(CLAUDE.md ⑥-4)
@@ -1626,7 +1631,7 @@ const BGM_ARRANGEMENT_LEGACY_FALLBACK = Object.freeze({ quickMoo:'boss', proDull
 //   このお話だけ枠の登録が漏れていて専用BGMが流れなかった(2026-11-20 実機報告を受けて追加)
 // 会話イベントの台本で、その行までに書かれた最後の bgm:'<曲id>'。無ければ null(=会話イベントの曲のまま)。
 // 曲の表(BGM_TRACKS)に無い id は使わない(2026-10-17 社長「途中で変わるのいいね」)
-const eventScriptBgmAt = (script, step) => {
+const eventScriptBgmAt = (script, step, allowSilence = false) => {
   if (!Array.isArray(script) || !script.length) return null;
   const last = Math.max(0, Math.min(Number.isInteger(step) ? step : 0, script.length - 1));
   let found = null;
@@ -1634,6 +1639,7 @@ const eventScriptBgmAt = (script, step) => {
     const id = script[i] && script[i].bgm;
     // bgm:'default' … そこから会話イベントの曲(いつものお話の曲)へ戻す(2026-11-05 えるびんのお話。社長「モンヒロの世界に入ったら通常のイベントBGMに」)
     if (id === 'default') found = null;
+    else if (allowSilence && id === '__silence_bgm__') found = id;
     else if (typeof id === 'string' && BGM_TRACKS.some(t => t.id === id)) found = id;
   }
   return found;

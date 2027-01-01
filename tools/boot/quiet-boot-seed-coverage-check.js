@@ -21,6 +21,11 @@
 //   ⑥ 告知の既読(mh_seen_update_notices_v1)を手で書く検査は、そのあとに共通の種も入れている(手で書いた並びが、HOME の案内の既読を消すため)
 //   ⑦ ログインボーナスの保存・窓を読む検査が共通の種を使うなら、except の 'login_bonus' を付けるか、保存を自分で書いている
 //      (種は「受け取り済み」にするので、付け忘れると「届かない」と落ちる。2026-12-22 login-day-and-link-check)
+//   ⑧ ゲームを起動する実ブラウザの検査(名前が -check.js)に、お話の種が必ず入る。入れ忘れた物には、ブラウザを開く所(first-tap.js → auto-seed.js)で
+//      自動で入る。その仕組みがつながっている事も、にせのブラウザで動かして見る。
+//      ④は「お話の既読を手で書く検査」しか見ないので、まるごと入れ忘れた検査は素通りしていた。元日に、お正月のお話とおみくじが
+//      HOME に出て、入れ忘れの検査がまとめて落ちた(2027-01-01)
+//   ⑨ 1つの検査が何枚もページを開くとき、起動まで進むページの全部に種を入れている(2027-01-01 フレンドの検査は、4つの場面のうち1つ目だけだった)
 // プレイヤー側の挙動は変えない(検査の道具だけを見る)
 'use strict';
 const fs = require('fs');
@@ -212,5 +217,35 @@ const bonusLate = walk(TOOLS).map((f) => [path.relative(ROOT, f).split(path.sep)
 }).map(([rel]) => rel);
 check("⑦ ログインボーナスを読む検査は、種の except に 'login_bonus' を付けている(または自分で保存を書く)", !bonusLate.length, bonusLate.join(', '));
 
-console.log(failed ? `\n${failed}件 NG` : '\nすべてOK');
-process.exit(failed ? 1 : 0);
+// ⑧ ゲームを起動する検査に、必ずお話の種が入るか。自分で入れるか、入れ忘れなら auto-seed.js がブラウザを開く所で入れる。入れないのは ownStories('<理由>') と書いた物だけ
+const { autoSeedFor, classify } = require('./auto-seed');
+const SEED_WORD = /\b(?:eventStorySeed|quietBootSeed)\b/;
+const BOOTS = /TAP TO START|passTitle|passBoot/;
+const bootChecks = walk(TOOLS).filter((f) => f.endsWith('-check.js') && !f.includes(`${path.sep}out${path.sep}`))
+  .map((f) => ({ file: f, rel: path.relative(TOOLS, f).split(path.sep).join('/'), ...classify(f) }))
+  .filter((c) => c.rel !== 'boot/quiet-boot-seed-coverage-check.js' && c.boots);
+const autos = bootChecks.filter((c) => !c.seeded && !c.own);
+const noSeed = autos.filter((c) => { const seed = autoSeedFor(c.file); return !seed || !seed.content.includes(eventStoryKey()); }).map((c) => c.rel);
+check('⑧ ゲームを起動する検査に、お話の種が必ず入る', bootChecks.length > 300 && !noSeed.length, noSeed.join(', ') || `${bootChecks.length}本・うち自動で入る ${autos.length}本・お話を自分で見る ${bootChecks.filter((c) => c.own).length}本`);
+const storyTester = (rel) => `tools/${rel}` in STORY_TESTERS;
+const both = bootChecks.filter((c) => c.own && SEED_WORD.test(c.text)).map((c) => c.rel);
+check('⑧ ownStories と書いた検査が、共通の種も使っていない(どちらかにする。一部だけ外すなら except)', !both.length, both.join(', '));
+
+// ⑨ 種を使う検査が、起動まで進むページの一部に入れ忘れていないか。ページを作る所で区切り、同じ区切りの中で起動まで進むのに、種(〇〇Seed・seed・INIT)が1つも無い所を探す
+const partial = bootChecks.filter((c) => SEED_WORD.test(c.text) && !storyTester(c.rel)).map((c) => {
+  const pages = c.text.split(/(?=\bawait\s+\w+\.(?:newPage|newContext)\(\s*[{)])/).slice(1);
+  const miss = pages.map((x, i) => [i + 1, x]).filter(([, x]) => /^await\s+(?:browser|br|b)\./.test(x) && /\.goto\(/.test(x) && BOOTS.test(x) && !SEED_WORD.test(x) && !/[sS]eed\w*\(|addInitScript\(\s*\w*(?:seed|SEED|init|INIT)/.test(x));
+  return miss.length ? `${c.rel}(${miss.map(([i]) => i).join('・')}枚目)` : '';
+}).filter(Boolean);
+check('⑨ 種を使う検査が、起動まで進むページの全部に種を入れている', !partial.length, partial.join(', '));
+
+// ⑧ つながり: ブラウザを開く所(first-tap.js の attach)が、入れ忘れの検査にだけ種を入れるか。いま動いている検査の名前(process.argv[1])を替えて、にせの入れ物で見る
+(async () => {
+  const { attach } = require('./first-tap'), mine = process.argv[1];
+  const given = async (file) => { const got = []; process.argv[1] = file; try { await attach({ exposeBinding: async () => {}, addInitScript: async (x) => { got.push(x); } }); } finally { process.argv[1] = mine; } return got.some((x) => x && typeof x.content === 'string' && x.content.includes(eventStoryKey())); };
+  const own = bootChecks.find((c) => c.own), hand = bootChecks.find((c) => c.seeded && !c.own);
+  const r = autos.length ? [await given(autos[0].file), await given(own.file), await given(hand.file), await given(path.join(TOOLS, 'playbot/playbot.js'))] : [];
+  check('⑧ ブラウザを開く所で、入れ忘れの検査にだけ種が入る(お話を見る検査・自分で入れる検査・検査でない道具には入らない)', r.join() === 'true,false,false,false', r.join());
+  console.log(failed ? `\n${failed}件 NG` : '\nすべてOK');
+  process.exit(failed ? 1 : 0);
+})();

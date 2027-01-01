@@ -24,6 +24,8 @@ const MARKS = [[/おで/, ['dra']], [/あたし/, ['mua']], [/もも/, ['momosuk
       if (typeof t !== 'string' || !t || [...t].length > 40) ng.push(`${id}[${i}] 長さ`);
       if (/[{}]/.test(String(t).replace(/\{name\}/g, ''))) ng.push(`${id}[${i}] 穴`);
       for (const [re, ok] of MARKS) if (re.test(t) && !ok.includes(id)) ng.push(`${id}[${i}] ほかの助手の目印 ${re.source}: ${t}`);
+      // 助手ライフの掛け合いと同じ口調にする（docs/progress/assistant-peer/lines/FEELINGS.md）。
+      if (id === 'erubin' && /ふふ/.test(t)) ng.push(`${id}[${i}] えるびんの紹介で「ふふ」を使っている`);
       if (/笑/.test(t) && /w|ｗ/.test(t)) ng.push(`${id}[${i}] 笑とwの両方`);
     });
     if (new Set(a).size !== a.length) ng.push(`${id}: 同じ台詞が2本`);

@@ -1,5 +1,6 @@
 require('../shared-serve'); // :8899 が無ければ立てる(単独で回したとき。2026-11-11)
 const { passTitle, waitTitle } = require('./pass-boot');
+const { eventStorySeed } = require('./quiet-boot-seed');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // ミッション画面の「すべて受け取る」と、受け取ったあとの「手に入れたもの」の窓を、実ブラウザで確かめる(2026-10-10・社長の選択)。
 //
@@ -44,6 +45,7 @@ const seed = () => {
   try {
     browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.addInitScript(seed);
     const open = async () => {

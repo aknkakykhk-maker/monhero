@@ -22,6 +22,7 @@
 // Tailwind は 2026-09-12 に静的CSS(monster-hero/tailwind.css)へ切り替えたので、
 // ここで配っている index.html がそのまま本物のCSSを読む。差し込む細工は要らなくなった。
 const { passTitle } = require('./boot/pass-boot');
+const { eventStorySeed } = require('./boot/quiet-boot-seed');
 const http=require('http'),path=require('path'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'..'),PORT=8957;
 let failed=0;
@@ -50,6 +51,7 @@ const TEMPLE_LINKS=(()=>{const app=fs.readFileSync(path.join(ROOT,'monster-hero/
   const browser=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:['--autoplay-policy=no-user-gesture-required']});
   const open=async(width,height,{debug=false}={})=>{
     const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+    await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
     // MFバトルカードは公開前なので、デバッグの人の印(合言葉が合ったときに立つもの)を立てて入口を出す
     if(debug)await page.addInitScript(()=>{localStorage.setItem('mh_debug_unlocked_v1','1');});
     await page.addInitScript(()=>{const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));

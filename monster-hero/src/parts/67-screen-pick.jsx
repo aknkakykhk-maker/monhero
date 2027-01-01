@@ -27,49 +27,77 @@ function SkipPickScreen({
     const slotMons=[skipFlow.hero,...(skipFlow.allies||[])];
     const countGuard=useCountGuard(); // 枚数の欄が空・0 のあいだは決めさせない(41-screen-ui.jsx)
     return(
-    <div style={{position:'absolute',inset:0,backgroundColor:'#020617',zIndex:30000}} className="absolute inset-0 p-4 pt-6 flex flex-col overflow-hidden">
-      <div className="mb-2 flex items-center justify-between px-2 shrink-0"><button type="button" aria-label="戻る" onClick={closeBattleSkip} className="mh-button mh-button-secondary -ml-1 flex shrink-0 items-center gap-0.5 p-3 text-slate-400 active:scale-90"><ArrowLeft size={20}/><span className="whitespace-nowrap text-[11px] font-black">戻る</span></button><h2 className="text-lg font-black italic text-teal-400 uppercase tracking-widest">スキップ・{label}</h2><div className="w-[76px]"/></div>
-      <div className="shrink-0 w-full max-w-md mx-auto mb-2"><AssistantBubble scene="skipPick" compact/></div>
-      <div className="w-full max-w-md mx-auto shrink-0">
-        <div className="grid grid-cols-4 gap-1.5">
-          {slotLabels.map((sl,idx)=>{const mon=slotMons[idx];return(
-            <button key={sl} disabled={!mon} onClick={()=>skipClearSlot(idx)} className={`rounded-2xl border-2 p-1.5 flex flex-col items-center gap-1 ${mon?'border-teal-400 bg-teal-950/50 active:scale-95':'border-dashed border-slate-700 bg-slate-900/50'}`}>
-              <span className={`text-[7px] font-black uppercase ${idx===0?'text-amber-300':'text-slate-400'}`}>{sl}</span>
-              <div className="w-10 h-10 rounded-full overflow-hidden border border-white/10 flex items-center justify-center bg-black/30">{mon?(mon.imgUrl?<DyedMonsterImage artRoom={1} baseId={mon.id} src={mon.imgUrl} alt={mon.name} masuColors={mon.colors} className="w-full h-full object-contain"/>:<span className="text-lg">{mon.emoji}</span>):<span className="text-slate-600 text-lg">＋</span>}</div>
-              <span className="text-[8px] font-black text-white truncate w-full text-center">{mon?mon.name:'未選択'}</span>
-            </button>);})}
+    <div style={{position:'absolute',inset:0,backgroundColor:'#020617',zIndex:30000,containerType:'size',
+      paddingLeft:'var(--mh-sa-left,0px)',paddingRight:'var(--mh-sa-right,0px)'}}>
+      <style>{`
+        /* 一覧が高さ0になるのを防ぐ。低い横画面では左に選んだ仲間、右に候補と枚数を置く。 */
+        @container (max-height:640px){
+          [data-skip-pick]{padding:6px 10px}
+          [data-skip-head] h2{font-size:15px;letter-spacing:.025em;line-height:1.25;flex:1}
+          [data-skip-head] > div{display:none}
+          [data-skip-tabs] > button{padding-block:4px;min-height:44px}
+          [data-skip-list]{min-height:100px;margin-top:4px}
+          [data-skip-list] button{padding:4px;gap:2px}
+        }
+        @container (min-width:470px) and (max-height:600px) and (orientation:landscape){
+          [data-skip-pick]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto minmax(108px,1fr) auto;column-gap:12px}
+          [data-skip-side]{grid-row:1/-1}
+          [data-skip-tabs]{margin-top:0}
+        }
+        /* 横568で左右に切り欠きがあるときも、数の入力欄を残す。 */
+        @container (min-width:470px) and (max-width:559px) and (orientation:landscape){
+          [data-skip-side] .grid > button{min-width:0;padding-inline:1px}
+          [data-skip-actions]{position:relative}
+          [data-skip-count-label]{padding-left:44px;text-align:right}
+          [data-skip-count-title]{position:absolute;top:8px;left:0}
+        }
+      `}</style>
+      <div data-skip-pick className="h-full p-4 pt-6 flex flex-col overflow-y-auto mh-scroll">
+        <div data-skip-side className="shrink-0 min-w-0">
+          <div data-skip-head className="mb-2 flex items-center justify-between gap-1 px-2 shrink-0"><button type="button" aria-label="戻る" onClick={closeBattleSkip} className="mh-button mh-button-secondary -ml-1 flex shrink-0 items-center gap-0.5 p-3 text-slate-400 active:scale-90"><ArrowLeft size={20}/><span className="whitespace-nowrap text-[11px] font-black">戻る</span></button><h2 className="min-w-0 text-center text-lg font-black italic text-teal-400 uppercase tracking-widest">スキップ・{label}</h2><div className="w-[76px]"/></div>
+          <div className="shrink-0 w-full max-w-md mx-auto mb-2"><AssistantBubble scene="skipPick" compact/></div>
+          <div className="w-full max-w-md mx-auto shrink-0">
+            <div className="grid grid-cols-4 gap-1.5">
+              {slotLabels.map((sl,idx)=>{const mon=slotMons[idx];return(
+                <button key={sl} disabled={!mon} onClick={()=>skipClearSlot(idx)} className={`rounded-2xl border-2 p-1.5 flex flex-col items-center gap-1 ${mon?'border-teal-400 bg-teal-950/50 active:scale-95':'border-dashed border-slate-700 bg-slate-900/50'}`}>
+                  <span className={`text-[10px] font-black uppercase ${idx===0?'text-amber-300':'text-slate-400'}`}>{sl}</span>
+                  <div className="w-10 h-10 rounded-full overflow-hidden border border-white/10 flex items-center justify-center bg-black/30">{mon?(mon.imgUrl?<DyedMonsterImage artRoom={1} baseId={mon.id} src={mon.imgUrl} alt={mon.name} masuColors={mon.colors} className="w-full h-full object-contain"/>:<span className="text-lg">{mon.emoji}</span>):<span className="text-slate-600 text-lg">＋</span>}</div>
+                  <span className="text-[10px] font-black text-white truncate w-full text-center">{mon?mon.name:'未選択'}</span>
+                </button>);})}
+            </div>
+            <div className="text-[10px] text-slate-300 font-bold mt-1 px-1 text-center" style={JA_LABEL_STYLE}>{jaWrap('上のわくをタップすると外せます。絆経験値が入るのはマスモンだけです')}</div>
+          </div>
         </div>
-        <div className="text-[9px] text-slate-500 font-bold mt-1 px-1 text-center">上のわくをタップすると外せます。絆経験値が入るのはマスモンだけです</div>
-        <div className="flex gap-1.5 mt-2">
+        <div data-skip-tabs className="flex gap-1.5 mt-2 w-full max-w-md mx-auto shrink-0">
           {[['roster','編成'],['base','ベースモン']].map(([key,tabLabel])=>(
             <button key={key} onClick={()=>setSkipPickTab(key)} aria-pressed={skipPickTab===key} className={`flex-1 min-h-[38px] rounded-2xl font-black text-[12px] border-2 active:scale-95 ${skipPickTab===key?'bg-teal-600 border-teal-300 text-white':'bg-slate-900 border-slate-700 text-slate-400'}`}>{tabLabel}</button>
           ))}
         </div>
-      </div>
-      <div className="flex-1 overflow-y-auto mh-scroll w-full max-w-md mx-auto min-h-0 mt-2">
-        <div className="grid grid-cols-3 gap-2 pb-4">
-          {list.map(mon=>{const used=chosenKeys.has(skipMonKey(mon)); const full=chosen.length>=4; return(
-            <button key={skipMonKey(mon)} disabled={used||full} onClick={()=>skipPickMon(mon)} className={`rounded-2xl border-2 p-2 flex flex-col items-center gap-1 ${used?'border-teal-500 bg-teal-950/40 opacity-50':'border-slate-800 bg-slate-900 active:scale-95'} disabled:opacity-40`}>
-              <div className="w-12 h-12 rounded-full overflow-hidden border border-white/10 flex items-center justify-center bg-black/30">{mon.imgUrl?<DyedMonsterImage artRoom={1} baseId={mon.id} src={mon.imgUrl} alt={mon.name} masuColors={mon.colors} className="w-full h-full object-contain"/>:<span className="text-2xl">{mon.emoji}</span>}</div>
-              <div className="text-[9px] font-black text-white truncate w-full text-center">{mon.name}</div>
-              <div className="text-[7px] font-black">{mon.masuId?<span className="text-pink-300">絆Lv.{getMasuBondLevel(mon.masuId).level}</span>:<span className="text-slate-500">マスモン未登録</span>}</div>
-            </button>);})}
-        </div>
-      </div>
-      <div className="w-full max-w-md mx-auto shrink-0 pt-2">
-        <div data-skip-count-label className={`text-[10px] font-bold text-center mb-1 ${countGuard.note?'text-red-300':'text-slate-400'}`} role={countGuard.note?'alert':undefined}>{countGuard.note?'1枚以上を入れてください':`${item?.name} 所持数 ${ownedItems[skipFlow.itemId]||0} 枚`}</div>
-        {/* まとめて使う枚数。1周ぶんの報酬×枚数をまとめて受け取れる */}
-        {(()=>{const max=skipMaxCount(skipFlow.itemId);const n=skipFlowCount();return(
-          <div className="flex items-center gap-2 mb-2">
-            <span className="text-[10px] font-black text-slate-400 shrink-0">使う枚数</span>
-            <button disabled={n<=1} onClick={()=>changeSkipCount(n-1)} aria-label="使う枚数を1枚減らす" className="shrink-0 w-11 h-11 rounded-xl bg-slate-800 text-white font-black text-lg active:scale-95 disabled:opacity-30">−</button>
-            {/* 枚数は直接打ち込める(2026-10-20 社長「クイックでのスキップチケットも直接入力できるようにして」) */}
-            <div className="flex flex-1 min-w-0 items-center justify-center gap-1"><CountInput value={n} max={max} onChange={changeSkipCount} unit="枚" label="使う枚数" onShort={countGuard.onShort} className="w-16" dataAttrs={{'data-skip-count-input':true}}/><span className="shrink-0 text-[10px] font-black text-slate-400">/ {max}枚</span></div>
-            <button disabled={n>=max} onClick={()=>changeSkipCount(n+1)} aria-label="使う枚数を1枚増やす" className="shrink-0 w-11 h-11 rounded-xl bg-slate-800 text-white font-black text-lg active:scale-95 disabled:opacity-30">＋</button>
-            <button disabled={n>=max} onClick={()=>changeSkipCount(max)} className="shrink-0 h-11 px-3 rounded-xl bg-slate-700 text-white font-black text-[11px] active:scale-95 disabled:opacity-30">全部</button>
+        <div data-skip-list className="flex-1 overflow-y-auto mh-scroll w-full max-w-md mx-auto min-h-[114px] mt-2">
+          <div className="grid grid-cols-3 gap-2 pb-4">
+            {list.map(mon=>{const used=chosenKeys.has(skipMonKey(mon)); const full=chosen.length>=4; return(
+              <button key={skipMonKey(mon)} disabled={used||full} onClick={()=>skipPickMon(mon)} className={`rounded-2xl border-2 p-2 flex flex-col items-center gap-1 ${used?'border-teal-500 bg-teal-950/40 opacity-50':'border-slate-800 bg-slate-900 active:scale-95'} disabled:opacity-40`}>
+                <div className="w-12 h-12 rounded-full overflow-hidden border border-white/10 flex items-center justify-center bg-black/30">{mon.imgUrl?<DyedMonsterImage artRoom={1} baseId={mon.id} src={mon.imgUrl} alt={mon.name} masuColors={mon.colors} className="w-full h-full object-contain"/>:<span className="text-2xl">{mon.emoji}</span>}</div>
+                <div className="text-[10px] font-black text-white truncate w-full text-center">{mon.name}</div>
+                <div className="text-[10px] font-black">{mon.masuId?<span className="text-pink-300">絆Lv.{getMasuBondLevel(mon.masuId).level}</span>:<span className="text-slate-400">マスモン未登録</span>}</div>
+              </button>);})}
           </div>
-        );})()}
-        <button disabled={!skipFlow.hero} {...countGuard.press} onClick={countGuard.guard(()=>setSkipConfirmOpen(true))} className="w-full min-h-[52px] rounded-2xl bg-teal-600 text-white font-black text-sm uppercase shadow-lg active:scale-[.98] disabled:bg-slate-800 disabled:text-slate-500">決定</button>
+        </div>
+        <div data-skip-actions className="w-full max-w-md mx-auto shrink-0 pt-2">
+          <div data-skip-count-label className={`text-[10px] font-bold text-center mb-1 ${countGuard.note?'text-red-300':'text-slate-400'}`} role={countGuard.note?'alert':undefined}>{countGuard.note?'1枚以上を入れてください':`${item?.name} 所持数 ${ownedItems[skipFlow.itemId]||0} 枚`}</div>
+          {/* まとめて使う枚数。1周ぶんの報酬×枚数をまとめて受け取れる */}
+          {(()=>{const max=skipMaxCount(skipFlow.itemId);const n=skipFlowCount();return(
+            <div className="flex items-center gap-1 mb-2">
+              <span data-skip-count-title className="text-[10px] font-black text-slate-400 shrink-0">使う枚数</span>
+              <button disabled={n<=1} onClick={()=>changeSkipCount(n-1)} aria-label="使う枚数を1枚減らす" className="shrink-0 w-11 h-11 rounded-xl bg-slate-800 text-white font-black text-lg active:scale-95 disabled:opacity-30">−</button>
+              {/* 枚数は直接打ち込める(2026-10-20 社長「クイックでのスキップチケットも直接入力できるようにして」) */}
+              <div className="flex flex-1 min-w-0 items-center justify-center gap-1"><CountInput value={n} max={max} onChange={changeSkipCount} unit="枚" label="使う枚数" onShort={countGuard.onShort} className="w-16" dataAttrs={{'data-skip-count-input':true}}/><span className="shrink-0 text-[10px] font-black text-slate-400">/ {max}枚</span></div>
+              <button disabled={n>=max} onClick={()=>changeSkipCount(n+1)} aria-label="使う枚数を1枚増やす" className="shrink-0 w-11 h-11 rounded-xl bg-slate-800 text-white font-black text-lg active:scale-95 disabled:opacity-30">＋</button>
+              <button disabled={n>=max} onClick={()=>changeSkipCount(max)} className="shrink-0 h-11 px-3 rounded-xl bg-slate-700 text-white font-black text-[11px] active:scale-95 disabled:opacity-30">全部</button>
+            </div>
+          );})()}
+          <button disabled={!skipFlow.hero} {...countGuard.press} onClick={countGuard.guard(()=>setSkipConfirmOpen(true))} className="w-full min-h-[52px] rounded-2xl bg-teal-600 text-white font-black text-sm uppercase shadow-lg active:scale-[.98] disabled:bg-slate-800 disabled:text-slate-500">決定</button>
+        </div>
       </div>
     </div>);
 }
@@ -96,16 +124,16 @@ function SkipResultScreen({
           <div className="text-[10px] font-black tracking-[.3em] text-teal-400 uppercase">Skip Complete</div>
           <div className="w-full max-w-sm mx-auto mt-3 text-left"><AssistantBubble scene="skipResult" compact/></div>
           <h2 className="text-2xl font-black italic text-white mt-1">{DIFFICULTY_SETTINGS[skipResult.difficulty]?.label} 突破！</h2>
-          <div className="text-[10px] text-slate-400 font-bold mt-1">{skipResult.itemName} を{skipResult.count||1}枚使いました（残り {ownedItems[skipResult.itemId]||0}枚）</div>
+          <div className="text-[10px] text-slate-400 font-bold mt-1">{skipResult.itemName} を<wbr/><span className="whitespace-nowrap">{skipResult.count||1}枚使いました</span><wbr/><span className="whitespace-nowrap">（残り {ownedItems[skipResult.itemId]||0}枚）</span></div>
           <div className="mt-3 flex items-center justify-center gap-2">
             <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-teal-400 flex items-center justify-center bg-black/40">{skipResult.heroImgUrl?<DyedMonsterImage artRoom={1} baseId={skipResult.heroBaseId} src={skipResult.heroImgUrl} alt={skipResult.heroName} masuColors={skipResult.heroColors} className="w-full h-full object-contain"/>:<span className="text-3xl">{skipResult.heroEmoji}</span>}</div>
             <div className="text-left"><div className="text-[9px] text-slate-500 font-black uppercase">勇者モン</div><div className="text-sm font-black text-white">{skipResult.heroName}</div></div>
           </div>
         </div>
         <div className={`space-y-2 transition-all duration-500 ${skipAnimPhase>0?'opacity-100 translate-y-0':'opacity-0 translate-y-3'}`}>
-          <div className="bg-black/40 rounded-2xl border border-amber-500/30 p-3 flex items-center justify-between">
-            <span className="text-[11px] font-black text-amber-300 flex items-center gap-1"><Sparkles size={13}/>ダイヤ</span>
-            <span className="font-mono font-black text-white text-sm">{skipResult.goldBefore.toLocaleString()} → {skipResult.goldAfter.toLocaleString()} <span className="text-amber-300">(+{skipResult.goldGain.toLocaleString()})</span></span>
+          <div className="bg-black/40 rounded-2xl border border-amber-500/30 p-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            <span className="text-[11px] font-black text-amber-300 flex items-center gap-1 shrink-0 whitespace-nowrap"><Sparkles size={13}/>ダイヤ</span>
+            <span className="min-w-0 ml-auto text-right font-mono font-black text-white text-sm [overflow-wrap:anywhere]">{skipResult.goldBefore.toLocaleString()} → {skipResult.goldAfter.toLocaleString()} <span className="text-amber-300">(+{skipResult.goldGain.toLocaleString()})</span></span>
           </div>
           <div className="bg-black/40 rounded-2xl border border-indigo-500/30 p-3">
             <div className="flex items-center justify-between mb-1"><span className="text-[11px] font-black text-indigo-300">ブリーダー経験値</span><span className="font-mono font-black text-white text-sm">+{skipResult.breederXpGain.toLocaleString()}</span></div>
@@ -130,7 +158,7 @@ function SkipResultScreen({
           <div className="text-[9px] text-slate-500 font-bold text-center px-2 leading-relaxed">スコア・ランキング・クリア回数には記録されません</div>
         </div>
       </div>
-      <button onClick={onClose} data-mh-back className="w-full max-w-sm mx-auto shrink-0 mt-2 min-h-[52px] rounded-2xl bg-teal-600 text-white font-black text-sm uppercase shadow-lg active:scale-[.98]">バトルメニューへ戻る</button>
+      <button onClick={onClose} data-mh-back className="w-full max-w-sm mx-auto shrink-0 mt-2 min-h-[52px] rounded-2xl bg-teal-600 text-white font-black text-sm uppercase shadow-lg active:scale-[.98]">クイックモードへ戻る</button>
     </div>
   
   );

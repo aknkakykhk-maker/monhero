@@ -13,7 +13,7 @@
 'use strict';
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');
-const { prCi } = require('./pr-ci');
+const { prCi, reusedLine } = require('./pr-ci');
 const ROOT = path.resolve(__dirname, '../..');
 const SLUG = 'aknkakykhk-maker/monhero';
 const LIST = 'tools/repo/ci-materials.txt';
@@ -59,6 +59,7 @@ function main([number, ...rest]) {
   if (why.length) throw Error(`main の進んだ分が条件に合いません\n  ${why.join('\n  ')}\n最新の main を取り込んで CI を取り直してください`);
   try { git(['merge-tree', '--write-tree', tip, sha]); } catch { throw Error('最新の main とぶつかります'); }
   console.log(`OK: CI の結果をそのまま使えます(main ${tip.slice(0, 10)}・進んだ分 ${moved.length} 件は、どれも検査が読まない受け取りの追加)`);
+  const used = reusedLine(gh, SLUG, sha); if (used) console.log(used);
   if (!rest.includes('--merge')) { console.log(`通すなら: node tools/team/merge-turn.js still ${number} --merge`); return; }
   // 確かめている間に main か PR が動いていたら通さない。先端は GitHub 側でも sha で照合される
   if (gh(`repos/${SLUG}/commits/main`).sha !== tip || gh(`repos/${SLUG}/pulls/${number}`).head.sha !== sha) throw Error('確かめている間に main か PR が動きました。もう一度打ってください');

@@ -10,6 +10,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 // 4つ並びで長い名前は 2×2 に並べる決まり(29-rhythm-screens.jsx の segments)にしたので、
 // オプションの全部のタブ・全部の組を開いて、字が箱からはみ出している選択肢が1つも無いことを確かめる。
 const { passTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const { chromium } = require('playwright');
 const PAGE_URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.html';
 let failed = 0;
@@ -18,6 +19,7 @@ const ok = (name, cond, detail = '') => { console.log(`${cond ? 'OK' : 'NG'}: ${
 (async () => {
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
   await page.addInitScript(() => {
     const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
     put('mh_breeder_name', 'けんさ'); put('mh_breeder_icon', 'Mocchi'); put('mh_onboarded', true);

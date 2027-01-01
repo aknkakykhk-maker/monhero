@@ -102,6 +102,10 @@
       "role": "広場・遊び・施設の入口の共通5タブ。遷移の可否と既存操作はAppの受け口へ渡すだけ"
     },
     {
+      "file": "21-kept-thumb.jsx",
+      "role": "一覧の小さい絵(いちど出た絵を消さない)"
+    },
+    {
       "file": "21-boot-door.jsx",
       "role": "起動の画面(円盤石の扉)"
     },
@@ -522,7 +526,7 @@
     },
     {
       "file": "39-beat-quest-bout-room.jsx",
-      "role": "ビートクエストの28体の技で、振り付けが自分で体を描いて動かす時の、体の届く所の表 BEAT_QUEST_BOUT_ROOM(横画面で体が切れないように舞台が引く)。作り直しは node tools/mode/beat-quest-arm-all-out.js --room。使うのは 39-beat-quest-bout.jsx"
+      "role": "ビートクエストの28体の技で、振り付けが自分で体を描いて動かす時の、体の届く所の表 BEAT_QUEST_BOUT_SPACE(横画面で体が切れないように舞台が引く)。作り直しは node tools/mode/beat-quest-arm-all-out.js --room。使うのは 39-beat-quest-bout.jsx"
     },
     {
       "file": "39-beat-quest-bout.jsx",
@@ -657,6 +661,11 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-mugen.jsx",
+      "role": "ビートクエストの無限回廊(3体で階段を下りる・r1226-692)の計算と保存の形だけ: 階ごとの強さの表 BEAT_QUEST_MUGEN・3つの扉 beatQuestMugenFloor・落とし物 beatQuestMugenLoot・始める/扉に入る/帰るの書き換え・戦いの終わり beatQuestMugenResolve。保存は新しいキー mh_beat_quest_open_mugen_v1。公開の印 BEAT_QUEST_MUGEN_ON(切)",
+      "pure": true
+    },
+    {
       "file": "39-beat-quest-arm-gift.jsx",
       "role": "ビートクエストのお話で新しい武器を受け取る所(r1223-261): 渡す武器の表 BEAT_QUEST_ARM_GIFTS・台詞・渡す計算 beatQuestArmGiftGive・あとで渡す分 beatQuestArmGiftLate・山場の前の入口 beatQuestRunGo。渡した印は武器の箱(mh_beat_quest_open_weapons_v3)の gifts"
     },
@@ -689,6 +698,11 @@
     {
       "file": "39-beat-quest-arm-insc.jsx",
       "role": "ビートクエストの武器の刻印の、付くくじ beatQuestAiDress と移す計算 beatQuestAiMove(r1223-359・401)だけ。8種の表と戦いの効き目は 39-beat-quest-talent.jsx、付く数とかけらの払い方は 39-beat-quest-gear-craft.jsx。公開の印 BEAT_QUEST_AI_ON(切)",
+      "pure": true
+    },
+    {
+      "file": "39-beat-quest-hard.jsx",
+      "role": "ビートクエストの強化素材7種の使い道の計算だけ(r1226-694)。強化の後押し・重ねる代わり・刻印の枠を増やす・刻印の作り直し。画面と保存の窓口へ渡す所は 39-beat-quest-hard-ui.jsx。公開の印 BEAT_QUEST_HM_ON(切)は 39-beat-quest-items.jsx",
       "pure": true
     },
     {
@@ -726,6 +740,10 @@
       "role": "ビートクエストの長い名前と小さい画面の決まり: 名前の字の幅を渡す beatQuestNmFit・送れる欄の印 beatQuestMoreRef・戦いの札と見出しの置き方 BQ_FIT_CSS・装備の見比べ BQG_FIT_CSS と BQG_FIT_WIDE_CSS。戦いと装備の画面の style の最後に足す"
     },
     {
+      "file": "39-beat-quest-celebrate.jsx",
+      "role": "ビートクエストのお祝いの見せ場(番号22・r1226-728)。どの画面からも呼べる共通の部品: 装備を手に入れた時 beatQuestCelItem・宝箱 beatQuestCelChest・ボスの名前の枠 beatQuestCelPlate(React は BeatQuestCelPlate)・立体の字 beatQuestCelWord・舞う物 beatQuestCelBits。見せるだけ(手に入れる計算と保存には触れない)"
+    },
+    {
       "file": "39-beat-quest-loot.jsx",
       "role": "ビートクエストの戦いに勝った後の「戦利品を1つ選ぶ」(r1226-223): 札 BeatQuestLoot・今の装備との見比べ beatQuestLootFits・見た目 BEAT_QUEST_LOOT_CSS。落ちる物と受け取りの計算は 80-screen-rhythm-quest.jsx のまま"
     },
@@ -746,8 +764,24 @@
       "role": "ビートクエストの防具とアクセの、作る・強くする・刻印の画面と、保存の窓口へ渡す所(r1223-433)。計算は 39-beat-quest-gear-craft.jsx"
     },
     {
+      "file": "39-beat-quest-mugen-ui.jsx",
+      "role": "ビートクエストの無限回廊の画面 BeatQuestMugenScreen(入口・3つの扉・番人の後・持ち帰った物)と、保存の窓口へ渡す所(r1226-692)。計算は 39-beat-quest-mugen.jsx"
+    },
+    {
+      "file": "39-beat-quest-attack.jsx",
+      "role": "ビートクエスト: ビートアタックの計算と保存の形"
+    },
+    {
+      "file": "39-beat-quest-attack-ui.jsx",
+      "role": "ビートクエスト: ビートアタックの画面"
+    },
+    {
       "file": "39-beat-quest-arm-insc-ui.jsx",
       "role": "ビートクエストの武器の刻印の画面 BeatQuestAiScreen と、保存の窓口へ渡す所 beatQuestAiMoveGo(r1223-359・401)。計算は 39-beat-quest-arm-insc.jsx・見た目の決めは 39-beat-quest-gear-craft-ui.jsx の BQGC_CSS"
+    },
+    {
+      "file": "39-beat-quest-hard-ui.jsx",
+      "role": "ビートクエストの強化素材を使う所の部品と、保存の窓口へ渡す所(r1226-694)。「育てる」と「刻印」の画面(39-beat-quest-farm-ui.jsx・39-beat-quest-gear-craft-ui.jsx・39-beat-quest-arm-insc-ui.jsx)に置く。計算は 39-beat-quest-hard.jsx"
     },
     {
       "file": "39-beat-quest-arm-dye.jsx",
@@ -1693,6 +1727,30 @@
       "role": "部品: モンヒロサクセスの季節の行事(ハロウィン・クリスマス)の前の短い会話 MsxSeasonTalk。台本 scn.<助手>.wear.*・乱数も保存も使わない"
     },
     {
+      "file": "56-monsuc-memento.jsx",
+      "role": "部品: モンヒロサクセスの季節の行事の記念の品。効き目は育成の中だけ(芯の s.ev.mem)・品は新しいキー mh_monsuc_memento_v1 = { v:1, got, by } に残す(足すだけ・同じ育成では1回・知らない id は書き戻す)。育成のホームの飾り MsxSeaMem・最初の画面の飾りと窓 MsxMemHome。もらう行事は公開の印 monsucSeason(偽)の後ろ"
+    },
+    {
+      "file": "56-monsuc-season-xmas.jsx",
+      "role": "部品: モンヒロサクセスの作り込んだ季節の行事 その1「雪の夜のプレゼント」MsxXmasShow(12月・1年目。箱を選ぶ → 走る灯りを星で3回止める → 開ける → 能力が伸びる → 記念の品)。どの行事か・効き目は芯の表 SHOW。育成の印 s.sea を持つ育成だけ・保存は芯の育成の記録だけ。公開の印 monsucSeason(偽)の後ろ"
+    },
+    {
+      "file": "56-monsuc-season-kit.jsx",
+      "role": "部品: モンヒロサクセスの作り込んだ季節の行事の共通の台 MsxSeasonShow(進み・台詞・保存 msxSeaCommit・結果の板 MsxSeaPanel)。行事ごとの部品は MSX_SEASON_DEFS に場所・小物・手で遊ぶ所・見せ場だけを書く。公開の印 monsucSeason(偽)の後ろ"
+    },
+    {
+      "file": "56-monsuc-season-hw1.jsx",
+      "role": "部品: モンヒロサクセスの作り込んだ季節の行事 その2「かぼちゃのランタン」(10月・1年目。かぼちゃを選ぶ → 指で線をなぞって目・目・口をくりぬく → 灯りがともる)。ハロウィンの絵・音・こうもりは2年目・3年目と共用。公開の印 monsucSeason(偽)の後ろ"
+    },
+    {
+      "file": "56-monsuc-season-hw2.jsx",
+      "role": "部品: モンヒロサクセスの作り込んだ季節の行事 その3「おばけとかくれんぼ」(10月・2年目。暗い広場を指の灯りで照らして、隠れたおばけの子を5人探す → 町の灯りがいっせいにつく)。公開の印 monsucSeason(偽)の後ろ"
+    },
+    {
+      "file": "56-monsuc-season-hw3.jsx",
+      "role": "部品: モンヒロサクセスの作り込んだ季節の行事 その4「お菓子の宝さがし」(10月・3年目。モンスターを左右に動かして、降ってくるお菓子をかごで受け止める → 宝箱が開く)。公開の印 monsucSeason(偽)の後ろ"
+    },
+    {
       "file": "56-monsuc-kifx.jsx",
       "role": "部品: モンヒロサクセスの期の区切りの演出 MsxKiShow(「第◯章 終了/◯◯期」と獲得賞金・総合力の増えた分 →「NEXT あと◯ターン」と期のはしご・最上段は頂への道)。新しい期の1ターン目の区切りで1回。何も保存しない(控え run.ki の書きかえは呼ぶ側)。公開の印 monheroSuccess の後ろ"
     },
@@ -1812,6 +1870,22 @@
     {
       "file": "56-monsuc-teach.jsx",
       "role": "部品: モンヒロサクセスの技の伝授。教える側の手本 → 技の名前 → 育てるモンスターが同じ技 → 覚えた! の見せ場 MsxTeachShow、覚えられなかった時の1枚 MsxTeachNo、教えてくれたモンスターの顔の印 MsxTechFace、くわしい画面の「受け継いだ技」の欄 MsxTechTaught。見せるだけで、計算と保存には触らない"
+    },
+    {
+      "file": "56-monsuc-care.jsx",
+      "role": "部品: モンヒロサクセスの休む・遊ぶ・通院の場面 MsxCareScene。休む = 寝床で眠って朝に起きる・遊ぶ = 遊び場でボール遊び・通院 = 診療所で薬をもらう。絵の敷き方 MsxCarePic と寝姿 MsxCareSleeper は、ふだんの出来事(56-monsuc-daily.jsx)も使う。見せるだけで、回復の計算と保存には触らない"
+    },
+    {
+      "file": "56-monsuc-daily.jsx",
+      "role": "部品: モンヒロサクセスのふだんの出来事・助手の日々の場面 MsxDayStage。話ごとの場所・助手の顔・モンスターのしぐさの表 MSX_DAY(表に無い話は今までの庭)。見せるだけで、台本・効き目・確率・保存には触らない"
+    },
+    {
+      "file": "56-monsuc-honpen-eps.jsx",
+      "role": "部品: モンヒロサクセスの助手のお話の、話ごとの場面の表 MSX_HO(遊べる助手6人の1〜4話と特別な1話)。見せるだけで、台本・計算・保存には触らない"
+    },
+    {
+      "file": "56-monsuc-honpen.jsx",
+      "role": "部品: モンヒロサクセスの助手のお話(メインストーリー)の見せ方 MsxHonpen。1行ずつ送り、行ごとに場所と寄りが替わる(話ごとの表 MSX_HO)。文は台本のまま。見せるだけで、選んだ後の計算と保存には触らない"
     },
     {
       "file": "56-monsuc-boutfx-gl.jsx",

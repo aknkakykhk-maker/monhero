@@ -133,6 +133,7 @@ const BEAT_QUEST_ARM_INSC = Object.freeze({
   linger: Object.freeze({ name: '長引く', lo: 1, hi: 1, cap: 1, only: 'L', fx: (v) => ['linger', v], say: () => '自分の弱体：1ラウンド延長（1戦1回）' }),
 });
 const BEAT_QUEST_ARM_INSC_MAX = 2; // 武器1本の枠
+const beatQuestArmInscMax = (w) => BEAT_QUEST_ARM_INSC_MAX + (w && w.lb === true ? 1 : 0); // lb … パパス杉の丸太で枠を1つ増やした武器(39-beat-quest-hard.jsx)
 
 // ── 能力の保存: mh_beat_quest_open_farm_v1 の perks { 隊員の鍵: { 節目のLv: 能力のid } }。固有アビリティは、どのモンスターも own ──
 //   形が違う物・知らない id・並ばない id・Lv が足りない節目は、使わずに残す。書く時は選んだ1つだけを差し替える
@@ -184,7 +185,7 @@ const beatQuestPerkSay = (sp, id, two = false) => {
 };
 const beatQuestPerkFx = (perks, key, sp, lv) => { const l = beatQuestPerkList(perks, key, sp, lv); return l.filter((x) => !x.two).flatMap(({ id }) => { const fx = beatQuestPerkOf(sp, id).fx; return l.some((x) => x.two && x.id === id) ? beatQuestPerkTwo(fx) : fx; }); };
 // 武器1本の刻印のうち、使える物(知らない物・壊れた数は飛ばす・幅の外は幅の中へ)
-const beatQuestArmInscOf = (w) => (w && Array.isArray(w.insc) ? w.insc : []).filter((x) => x && typeof x.id === 'string' && Object.hasOwn(BEAT_QUEST_ARM_INSC, x.id) && Number.isFinite(x.v) && (!BEAT_QUEST_ARM_INSC[x.id].only || BEAT_QUEST_ARM_INSC[x.id].only === w.rarity)).slice(0, BEAT_QUEST_ARM_INSC_MAX).map(({ id, v }) => ({ id, v: Math.max(BEAT_QUEST_ARM_INSC[id].lo, Math.min(BEAT_QUEST_ARM_INSC[id].hi, Math.round(v))) }));
+const beatQuestArmInscOf = (w) => (w && Array.isArray(w.insc) ? w.insc : []).filter((x) => x && typeof x.id === 'string' && Object.hasOwn(BEAT_QUEST_ARM_INSC, x.id) && Number.isFinite(x.v) && (!BEAT_QUEST_ARM_INSC[x.id].only || BEAT_QUEST_ARM_INSC[x.id].only === w.rarity)).slice(0, beatQuestArmInscMax(w)).map(({ id, v }) => ({ id, v: Math.max(BEAT_QUEST_ARM_INSC[id].lo, Math.min(BEAT_QUEST_ARM_INSC[id].hi, Math.round(v))) }));
 const beatQuestArmInscFx = (ws) => {
   const sum = {}; for (const w of ws) for (const { id, v } of beatQuestArmInscOf(w)) sum[id] = Math.min(BEAT_QUEST_ARM_INSC[id].cap, (sum[id] || 0) + v);
   return Object.entries(sum).map(([id, v]) => BEAT_QUEST_ARM_INSC[id].fx(v));
@@ -299,7 +300,7 @@ const beatQuestTalentAfter = (st0, st, i, t, raw, dmg) => {
   G.roots = beatQuestArmOn(st0.foe.ad, 'defDown') > 0 ? G.roots + 1 : 0; G.run = raw + 1e-9 >= 0.6 ? G.run + 1 : 0; G.all += 1;
   st.members.forEach((x, k) => { const f = x.hp > 0 && beatQuestTalentPart(x.tl.fx, 'tails'); if (f && G.all % f[1] === 0) { const v = beatQuestExHit(st, k, f[2], raw); if (v) beatQuestExNote(st, { k: 'bolt', i: k, v, n: 1 }); } if (k !== i) x.tl.mates += 1; });
   Object.assign(L, { acted: 1, streak: L.streak + 1, sup: K.sup, weak: K.weak ? 1 : 0, buff: K.buff ? 1 : 0, told: mine && part('replay') ? 1 : 0, parry: 0, hurt: 0, mate: 0, mates: 0, rest: 0 });
-  if (arm) { L.prev = beatQuestTalentArmId(t); if (!L.kinds.includes(t.form)) L.kinds.push(t.form); G.last = { i, t: { id: t.id, from: 'arm', form: t.form, by: t.by, line: t.line, armRole: t.armRole, fxUp: t.fxUp, ...(t.reflect ? { reflect: t.reflect } : {}) } }; }
+  if (arm) { L.prev = beatQuestTalentArmId(t); if (!L.kinds.includes(t.form)) L.kinds.push(t.form); G.last = { i, t: { id: t.id, from: 'arm', form: t.form, by: t.by, line: t.line, armRole: t.armRole, fxUp: t.fxUp, ...(t.legend ? { legend: t.legend } : {}), ...(t.reflect ? { reflect: t.reflect } : {}) } }; }
 };
 // 「ガッツをためる」の後
 const beatQuestTalentRest = (st, i) => { const m = st.members[i], L = m.tl, store = beatQuestTalentPart(L.fx, 'store'); beatQuestTalentHeal(m, beatQuestTalentOwn(m, 'restHeal')); if (store) L.store = Math.min(store[2], L.store + 1); Object.assign(L, { streak: 0, rest: 1, hurt: 0, mate: 0, mates: 0 }); };

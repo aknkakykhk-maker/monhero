@@ -6,6 +6,11 @@ const BEAT_QUEST_ITEM_RUN_KEY = 'mh_beat_quest_open_item_run_v1';
 // 隊の枠。{ charm: id, bag: [id, id, id] }。空は ''。データ(1〜3)ごとに持つ
 const BEAT_QUEST_ITEM_SET_KEY = 'mh_beat_quest_open_item_set_v1';
 const BEAT_QUEST_ITEM_BAG = 3;
+// 強化素材の使い道(39-beat-quest-hard.jsx)。切の間は、使う所を出さない・受け付けない・持ち物の1行の文は前のまま
+const BEAT_QUEST_HM_ON = false; // 公開の印
+const beatQuestHmOn = () => BEAT_QUEST_HM_ON === true;
+const BEAT_QUEST_HARD_SAY = Object.freeze({ kedama: '強化の成功+20%(1回)', kagayaki: '強化が1回 必ず成功', silver: '重ねる時の同じ品の代わり(ふつう・レア)', gold: '重ねる時の同じ品の代わり(エピック・伝説)', papas: '3つで刻印の枠+1', emerald: '刻印を別の種類に替える', diamond: '刻印の数を引き直す' });
+const beatQuestHardSay = (id) => (beatQuestHmOn() ? BEAT_QUEST_HARD_SAY[id] : '装備の強化素材');
 const BEAT_QUEST_ITEMS = Object.freeze([
   ['oily', 'オイリーオイル', 'rest', 'ライフ+30%', { life: .30 }, true],
   // 悪い状態は戦いの間に残らない。次の一手を助けるガッツに振り替え、回復も付く冬美草は半量。
@@ -37,7 +42,7 @@ const BEAT_QUEST_ITEMS = Object.freeze([
   ['kaze_taiko', '風ダイコ', 'charm', '大技の与ダメージ+6%', { big: .06 }],
   ['artemis', 'アルテミス像', 'charm', '戦闘後 全員ライフ+5%', { after: .05 }],
   ...[['kedama', '七色毛玉'], ['kagayaki', 'かがやき石'], ['papas', 'パパス杉の丸太'], ['gold', '金のかたまり'],
-    ['silver', '銀のかたまり'], ['diamond', 'ダイヤモンド'], ['emerald', 'エメラルド']].map(([id, name]) => [id, name, 'material', '装備の強化素材', {}]),
+    ['silver', '銀のかたまり'], ['diamond', beatQuestHmOn() ? '金剛石' : 'ダイヤモンド' /* 印が切の間は前の名前のまま */], ['emerald', 'エメラルド']].map(([id, name]) => [id, name, 'material', beatQuestHardSay(id), {}]),
 ].map(([id, name, kind, desc, effect, one = false]) => Object.freeze({ id, name, kind, desc, effect: Object.freeze(effect), one, source: '冒険の戦利品' })));
 const BEAT_QUEST_ITEM_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_ITEMS.map((x) => [x.id, x])));
 const beatQuestNormalizeItems = (raw) => !raw || typeof raw !== 'object' || Array.isArray(raw) ? {} :
@@ -62,6 +67,7 @@ const beatQuestItemSetPut = (slot, id) => BEAT_QUEST_STORE.update((s) => (BEAT_Q
 
 const beatQuestItemRest = (b) => {
   const r = b?.run;
+  if (BEAT_QUEST_ITEMS_ON && r?.mugen) return b.over === 'win' && !!r.ended; // 無限回廊は、階の間
   return !!(BEAT_QUEST_ITEMS_ON && r?.story && !r.train && !r.cond && !r.nextPhase && !r.ended &&
     b.over === 'win' && r.settled === r.step && (!r.drop?.length || r.dropTaken));
 };
@@ -129,7 +135,7 @@ const beatQuestItemSpend = (s, b, id, index) => {
   const itemBag = [...b.run.itemBag]; itemBag.splice(itemBag.indexOf(id), 1);
   const battle = { ...b, members, run: { ...b.run, itemNext, itemBag, itemRev: (b.run.itemRev || 0) + 1 } };
   const items = beatQuestNormalizeItems({ ...s.items, [id]: s.items[id] - 1 });
-  return { items, battle, ...(beatQuestResumeDue(b) ? { itemRun: beatQuestItemRecord(battle) } : {}) };
+  return { items, battle, ...(b.run.mugen ? beatQuestMugenKeep(s, battle) : beatQuestResumeDue(b) ? { itemRun: beatQuestItemRecord(battle) } : {}) };
 };
 const beatQuestItemUse = (b, id, index) => BEAT_QUEST_STORE.update((s) => beatQuestItemSpend(s, b, id, index));
 
@@ -142,9 +148,10 @@ const beatQuestItemFoeUp = (b) => {
   const [, hp, atk] = BEAT_QUEST_ITEM_FOE_UP[Math.min(lv, BEAT_QUEST_ITEM_FOE_UP.length) - 1];
   f.hpMax = Math.max(1, Math.round(f.hpMax * hp)); f.hp = f.hpMax;
   for (const k of ['atk', 'pow', 'wise']) if (Number.isFinite(f[k])) f[k] = Math.round(f[k] * atk);
+  if (f.port) beatQuestPortShieldFit(f);
 };
 const beatQuestItemBegin = (b, charm, phase = false, bag = b.run?.itemBag) => {
-  if (!BEAT_QUEST_ITEMS_ON || !b.run?.story || b.run.cond || b.run.train) return b;
+  if (!BEAT_QUEST_ITEMS_ON || !(b.run?.mugen || (b.run?.story && !b.run.cond && !b.run.train))) return b;
   const itemCharm = BEAT_QUEST_ITEM_BY_ID[charm]?.kind === 'charm' ? charm : '';
   const active = (phase ? b.run.itemActive : b.run.itemNext) || [];
   // 道具が始まる前に出発した冒険(持ち物の記録が無い)は、敵も前の強さのまま終わりまで
