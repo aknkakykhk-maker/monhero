@@ -21,8 +21,10 @@ const BQK_ROLES = Object.freeze({
   guard: Object.freeze({ name: '守り', art: 'images/beat-quest-armor/chest-shield-U.webp' }), heal: Object.freeze({ name: '回復', art: 'images/beat-quest-armor/charm-flower-U.webp' }), cheer: Object.freeze({ name: '応援', art: 'images/beat-quest-armor/charm-horn-L.webp' })
 });
 const BQK_ATK_POWER = 16; // 威力がこれより小さい支える技には「攻撃」の印を付けない(何のための武器かが分かるように)
+// 熟練の技の役(書いていない種類は攻撃だけ)
+const BQK_JUKUREN_ROLES = Object.freeze({ bell: ['heal'], flute: ['heal', 'cheer'], tome: ['heal', 'guard'], flag: ['cheer', 'guard'], axe: ['atk', 'weak'], fan: ['atk', 'weak'], hammer: ['atk', 'weak'], sword: ['atk', 'guard'], spear: ['atk', 'cheer'], baton: ['atk', 'cheer'] });
 const beatQuestKitRoles = (t) => {
-  if (!t) return []; if (t.from !== 'arm' && !t.own) return t.habit === 'drain' ? ['atk', 'weak'] : ['atk'];
+  if (!t) return []; if (t.jkt) return BQK_JUKUREN_ROLES[t.form] || ['atk']; if (t.from !== 'arm' && !t.own) return t.habit === 'drain' ? ['atk', 'weak'] : ['atk'];
   const R = beatQuestTechRole(t) || {}, has = (l) => l.some((k) => R[k]), out = [];
   if (has(['heal', 'regen', 'revive'])) out.push('heal'); if (has(['wall', 'cover', 'defUp'])) out.push('guard');
   if (has(['atkUp', 'longBuff', 'elWeak', 'teamGuts'])) out.push('cheer'); if (has(['defDown', 'atkDown', 'stagger', 'longWeak'])) out.push('weak');

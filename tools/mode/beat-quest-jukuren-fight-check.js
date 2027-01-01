@@ -84,6 +84,19 @@ const tests = {
     assert(!('jk:katana:3' in T(40, ['jk:katana:3', 'wa:j0-0'], 0).wt)); const m = T(40, ['jk:katana:3', 'wa:j0-0']); assert(m.wt['jk:katana:3']); assert(m.techs.includes('jk:katana:3') || !Q.BEAT_QUEST_ARM_TRIAL[sp]); assert(!('jk:katana:4' in T(40, ['jk:katana:4', 'wa:j0-0']).wt));
     const s = squad(12, ['Mocchi', 'Golem', 'Zan'], [['sword'], ['hammer'], ['scythe']], [{ axe: 30 }], { 0: ['jk:axe:3', 'wa:j0-0'] }), b = solid(go(s)); eq(b.members[0].techs, ['jk:axe:3', 'wa:j0-0']); assert(b.jk.find((o) => o.k === 'axe' && o.i === 0).bare); const d = act(b, 0, 'jk:axe:3'); assert(last(d).v > 0); eq([S(d, 'axe').cr || 0, S(d, 'axe').zj], [0, 0.05], '技の効果だけが動く');
   },
+  '技セット: 覚えた熟練の技が枠の外に並び、付ける・外すが戦いの技と同じになる。武器の技を全部外しても残る'() {
+    const s = squad(12, ['Mocchi', 'Golem', 'Zan'], [['stick', 'bell'], ['hammer'], ['scythe']], [{ stick: 50, bell: 16 }]), k = key(s.party.members[0]), set = () => Q.beatQuestArmTechSet(s.party, { ...equipment(s), jukuren: s.jukuren }, 0), put = (id) => { const n = Q.beatQuestArmTechPick(set(), s.party.techs[k], id, true); assert(n && n.length, id); s.party.techs = { ...s.party.techs, [k]: n }; };
+    eq(set().rest.filter((t) => t.jkt).map((t) => t.id), ['jk:stick:4', 'jk:stick:3', 'jk:stick:2', 'jk:bell:2', 'jk:stick:1', 'jk:bell:1']); const was = set().list.map((t) => t.id);
+    put('jk:stick:4'); assert(set().list.some((t) => t.id === 'jk:stick:4')); assert(!set().rest.some((t) => t.id === 'jk:stick:4')); eq(go(s).members[0].techs, set().list.map((t) => t.id));
+    for (const id of was) if (set().list.some((t) => t.id === id) && set().list.length > 1) put(id); eq(set().list.map((t) => t.id), ['jk:stick:4'], '熟練の技だけにできる'); assert(s.party.techs[k].every((id) => id.length <= 24), '保存の形(24字まで)'); put('jk:bell:1'); eq(go(s).members[0].techs, ['jk:stick:4', 'jk:bell:1']);
+  },
+  '熟練の技の動き: 体験版の39組は、同じ武器の技の同じランクの動きを借りる'() {
+    for (const sp of ['Mocchi', 'Tiger', 'Suezo']) for (const f of Q.BEAT_QUEST_ARM_CAN[sp]) for (let r = 1; r <= 5; r++) assert.equal(Q.beatQuestJukurenLike(sp, `jk:${f}:${r}`), Q.BEAT_QUEST_ARM_TRIAL[sp][`${f}1`][1 + Math.min(4, r)][0], `${sp} ${f} ${r}`); assert.equal(Q.beatQuestJukurenLike('Mocchi', 'wa:j0-0'), '');
+  },
+  'たまる物の印: 0から最大までの数だけを出し、戦いを進めても形が崩れない'() {
+    const none = KINDS.filter((k) => !Q.BEAT_QUEST_JUKUREN_METER[k]); eq(none.sort(), ['baton', 'fan', 'greatsword', 'spear']);
+    for (const k of KINDS) for (const lv of [1, 30, 100]) { let b = solid(go(solo(k, lv))); for (let n = 0; n < 24 && !b.over; n++) { const now = Q.beatQuestTurnNow(b); b = Q.beatQuestTurnApply(b, perf(0.9, 24, {}), now.who === 'ally' ? b.members[now.i].techs[0] : null); b.members.forEach((m) => { if (m.hp > 0) { m.hp = m.hpMax; m.guts = 99; } }); for (const x of Q.beatQuestJukurenMeters(b, 0)) assert(x.text || (Number.isInteger(x.n) && Number.isInteger(x.max) && x.n >= 0 && x.n <= x.max), `${k} ${lv} ${JSON.stringify(x)}`); for (const c of Q.beatQuestJukurenChase(b.log.at(-1))) assert(c.v > 0 && c.word !== '追い打ち', `${k} の追い打ちの名前`); } }
+  },
   '試練72: 始まり・勝ち負け・終わりまで進み、経験値も熟練値も動かない。勝った時だけ、その試練を1つ書く'() {
     for (const k of KINDS) for (const lv of [30, 50, 100]) {
       const sp = CAN(k), s = squad(12, [sp, ...['Tiger', 'Suezo', 'Mocchi'].filter((x) => x !== sp).slice(0, 2)], [[k], ['sword'], ['claw']].map((f, i) => (i ? [Q.BEAT_QUEST_ARM_CAN[['Tiger', 'Suezo', 'Mocchi'].filter((x) => x !== sp)[i - 1]].find((x) => x !== k)] : f)), [{ [k]: lv }]); s.jukuren.won = lv > 30 ? { [sp]: { [k]: lv === 100 ? 50 : 30 } } : {};

@@ -389,6 +389,16 @@ const beatQuestJukurenWear = (m, j, key) => { const s = beatQuestJukurenSteady(j
 // 熟練の技の1つ。id … jk:<種類>:<ランク>。技セットに選んだ物だけを持って出る
 const BEAT_QUEST_JUKUREN_TECH_ID = /^jk:([a-z]{2,16}):([1-5])$/;
 const beatQuestJukurenMove = (sp, form, rank, lv) => { const T = beatQuestJukurenTech(sp, form, rank, lv); return { id: `jk:${form}:${rank}`, from: 'arm', form, by: sp, name: T.name, kind: 'best', dist: [], habit: '', power: T.power, rank, guts: T.guts, armRole: { ...(form === 'bell' ? { heal: T.e / 100, turns: 0 } : {}), say: T.say }, say: T.say, jkt: { v: T.v, e: T.e }, ...(T.power ? {} : { help: T.say }) }; };
+// 熟練の技の動きと音: 同じ武器の技の、同じ技ランクの動きを借りる(でかい物はランク4と5だけ)。ランク5は、自分の動きができるまでランク4の動き。返すのは、借りる技の名前
+const beatQuestJukurenLike = (sp, id) => {
+  const g = BEAT_QUEST_JUKUREN_TECH_ID.exec(String(id || '')), T = g && Object.hasOwn(BEAT_QUEST_ARM_TRIAL, sp) ? BEAT_QUEST_ARM_TRIAL[sp][`${g[1]}1`] : null, row = T && T[1 + Math.min(4, Number(g[2]))];
+  return Array.isArray(row) ? row[0] : '';
+};
+// 技に重ねる効果の見え方(39-beat-quest-aura.jsx の名前)。敵を弱らせる3つだけ(仲間を助ける技は、助ける技の場面で出る)
+const BEAT_QUEST_JUKUREN_AURA = Object.freeze({ axe: ['defDown'], fan: ['atkDown'], hammer: ['atkDown'] });
+const beatQuestJukurenAura = (id) => BEAT_QUEST_JUKUREN_AURA[(BEAT_QUEST_JUKUREN_TECH_ID.exec(String(id || '')) || [])[1]] || [];
+// 熟練の技の時に手に持つ武器 [種類, 絵]。その種類を持って出ていればその1本、無ければ(技の極め)技ランクに合う絵
+const beatQuestJukurenHold = (x, id) => { const g = BEAT_QUEST_JUKUREN_TECH_ID.exec(String(id || '')); return g ? Object.values(x.by).find((v) => v[0] === g[1]) || [g[1], beatQuestJukurenArt(g[1], BEAT_QUEST_JUKUREN_TECH_LV[g[2] - 1])] : null; };
 // その子が選べる熟練の技。覚えたランクの全部。持っていない種類は「技の極め」(Lv.30 の試練)の後だけ
 const beatQuestJukurenMoves = (j, key, sp, forms) => Object.keys((j && j.exp && Object.hasOwn(j.exp, key) && j.exp[key]) || {}).filter((f) => Object.hasOwn(BEAT_QUEST_JUKUREN_KINDS, f)).flatMap((f) => {
   const { lv, won } = beatQuestJukurenOf(j, key, f); if (!forms.includes(f) && !beatQuestJukurenRows(f).some((r) => r.all && beatQuestJukurenHas(r, lv, won))) return [];

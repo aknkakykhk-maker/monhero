@@ -201,7 +201,8 @@ const beatQuestTechRole = (t) => {
   return R && R.reflect && t.reflect ? { ...R, reflect: t.reflect, say: t.say } : R;
 };
 // 戦いの記録の技の番号から、武器と同じ仕組みの技か(効果の名前を引く所で使う)
-const beatQuestArmLikeId = (id, foe = false) => /^wa:/.test(String(id || '')) || !foe && Object.values(BEAT_QUEST_ARM_OWN).some((L) => Object.hasOwn(L, String(id)));
+const beatQuestArmHand = (id) => /^(?:wa|jk):/.test(String(id || '')); // 武器を手に持って出す技(武器の技と、熟練の技)
+const beatQuestArmLikeId = (id, foe = false) => beatQuestArmHand(id) || !foe && Object.values(BEAT_QUEST_ARM_OWN).some((L) => Object.hasOwn(L, String(id)));
 // ふつうの技の名前(画面に出す)。今の武器の形の技の名前をそのまま使う
 const BEAT_QUEST_ARM_TECH_NAMES = Object.freeze(Object.fromEntries(BEAT_QUEST_WEAPON_FORMS.map((f) => [f.id, f.f.name])));
 // 防ぐ番に、防御の代わりに使える技(守りと回復だけ)
@@ -839,7 +840,7 @@ const beatQuestArmBegin = (st, party, equip, carry, ch = 0) => {
     const armIds = beatQuestArmChoices(wt).map((t) => t.id);
     m.techs = [...armIds, ...m.techs.filter((id) => !/^w[qa]:/.test(id)).slice(0, 2)].slice(0, BEAT_QUEST_ARM_SLOTS);
     // 旧版の自分の技だけの並びは、これまで通り武器を優先。手動選択後は、外した武器の枠だけを補う。
-    const saved = party.techs && party.techs[key], jk = equip.jukuren && Array.isArray(saved) ? beatQuestJukurenMoves(equip.jukuren, key, m.sp, wt.map((t) => t.form)).filter((t) => saved.includes(t.id)).map((t) => ({ ...t, kind })) : []; // 技セットに選んだ熟練の技
+    const saved = party.techs && party.techs[key], jk = equip.jukuren && Array.isArray(saved) ? beatQuestJukurenMoves(equip.jukuren, key, m.sp, wt.map((t) => t.form)).filter((t) => saved.includes(t.id) || saved.includes(`wa:own:${t.id}`)).map((t) => ({ ...t, kind })) : []; // 技セットに選んだ熟練の技
     for (const t of jk) m.wt[t.id] = t;
     if (beatQuestArmTrial(m.sp) && Array.isArray(saved) && saved.some((id) => typeof id === 'string' && (id.startsWith('wa:') || jk.some((t) => t.id === id)))) {
       const pool = [...armIds, ...beatQuestOwnTechs(m.sp).map((t) => t.id)];

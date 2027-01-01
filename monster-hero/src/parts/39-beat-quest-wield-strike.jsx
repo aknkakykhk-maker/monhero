@@ -6,7 +6,7 @@ const BEAT_QUEST_STRIKE_KIND = Object.freeze({ swing: 'cut', thrust: 'stab', cas
 // 体を細かい四角で描く動き(モノリスの板・火の中の分身)。体が描かれたかを数えられないので、その動きの間はずっと、武器をそばに浮かせておく('*' = 全部の動き)
 const BEAT_QUEST_STRIKE_STAY = Object.freeze({ Monol: '*', Kyubi: '陽炎', Orihime: '陽炎' });
 const beatQuestStrikeOf = async (x, arm, layer) => {
-  if (!arm || !/^wa:/.test(String(x.techId || ''))) return layer; const K0 = BEAT_QUEST_WIELD_KIDS[arm.sp], F = BEAT_QUEST_WIELD_FORMS[arm.form], im = K0 && F && await BEAT_QUEST_WIELD.img(arm.art); if (!im) return layer;
+  if (!arm || !beatQuestArmHand(x.techId)) return layer; const K0 = BEAT_QUEST_WIELD_KIDS[arm.sp], F = BEAT_QUEST_WIELD_FORMS[arm.form], im = K0 && F && await BEAT_QUEST_WIELD.img(arm.art); if (!im) return layer;
   const PX = 300, S = beatQuestWieldStraight(im, arm.form, K0, PX / Math.max(0.4, beatQuestWieldLen(arm.form, K0))), W0 = S.cv.width, H0 = S.cv.height, kind = arm.form === 'gauntlet' ? 'jab' : BEAT_QUEST_STRIKE_KIND[F.swing] || 'cut'; // 長さ PX の1枚。握る所(gx, gy)で回す
   MSX_FX_TEX.aqStrike = [W0, H0, (c) => c.drawImage(S.cv, 0, 0)]; MSX_FX_TEX.aqStrikeG = [W0 + 40, H0 + 40, (c) => { c.filter = 'blur(9px)'; c.drawImage(S.cv, 20, 20); c.filter = 'none'; c.globalCompositeOperation = 'source-in'; c.fillStyle = '#fff'; c.fillRect(0, 0, W0 + 40, H0 + 40); }];
   const held9 = BEAT_QUEST_FORM.has(arm.sp) && !(K0.float && !K0.hand) /* 体と武器が一緒に振られる種族(39-beat-quest-form.jsx): 武器の絵は手の1本だけにして、敵の前には光の刃を走らせる */, om = beatQuestOmenOf(arm.sp), C = om ? om.glow : '#fff0b0', R = Math.PI / 180, tex = ['aqStrike', 'aqStrikeG', 'orb', 'halo', 'flat', 'ring'];

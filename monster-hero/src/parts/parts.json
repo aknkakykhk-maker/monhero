@@ -736,6 +736,10 @@
       "role": "ビートクエストの武器の熟練の、節目の試練の画面: 入口 BeatQuestShirenScreen・戦いの間の数 BeatQuestShirenTag・終わり BeatQuestShirenEnd。計算は 39-beat-quest-jukuren-trial.jsx"
     },
     {
+      "file": "39-beat-quest-jukuren-meter.jsx",
+      "role": "ビートクエストの武器の熟練の、戦いの画面に出す数: たまる物の印(BeatQuestJukurenMini 隊の欄・beatQuestJukurenTags 舞台の左上の札)と、追い打ちの数 BeatQuestJukurenHit。計算は 39-beat-quest-jukuren-fight.jsx"
+    },
+    {
       "file": "39-beat-quest-lvup.jsx",
       "role": "ビートクエストの経験値の場面とレベルアップの場面(r1226-334・345): 渡す物を作る beatQuestGrowOf・場面 BeatQuestGrow(毎回ゲージが伸び、満ちたモンスターだけ LEVEL UP へ)・結果の画面の前に1回だけ出す BeatQuestGrowGate。物語・修行・クエストバトル・ビートラッシュ・共有経験値で共通。見せるだけ(経験値の計算と保存には触れない)"
     },

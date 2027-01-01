@@ -2,7 +2,7 @@
 // 新しい武器で戦う時(b.armed)だけ出る。計算は 39-beat-quest-ex.jsx・39-beat-quest-combo.jsx、場面は 39-beat-quest-ex-show.jsx
 const BEAT_QUEST_EX_MARKS = Object.freeze({ atk: '攻撃↑', take: '守り↑', crit: 'クリ率↑', regen: '回復', gutsRegen: 'ガッツ回復', back: 'おぼろ返し', bolt: '追い打ち', taken: '守り↓', atkDown: '攻撃↓', confuse: 'まどい' });
 // 技や敵の番の後に起きた EX の続き(追い打ち・反撃など)を、戦いの記録の文にする
-const beatQuestExLogText = (l) => (Array.isArray(l.ex) ? l.ex : []).map((e) => ({ bolt: `・追い打ち ${e.v}`, counter: `・反撃 ${e.v}`, reflect: `・反射 ${e.v}`, lastStand: '・致死回避 ライフ1', bloomed: `・花が返す ${e.v}`, miss: '・まどって空振り', dodge: '・ひらりとかわした', stage: `・全員のガッツ +${e.v}` })[e.k] || '').join('');
+const beatQuestExLogText = (l) => (Array.isArray(l.ex) ? l.ex : []).map((e) => ({ bolt: `・追い打ち ${e.v}`, counter: `・反撃 ${e.v}`, reflect: `・反射 ${e.v}`, lastStand: '・致死回避 ライフ1', bloomed: `・花が返す ${e.v}`, miss: '・まどって空振り', dodge: '・ひらりとかわした', stage: `・全員のガッツ +${e.v}` })[e.k] || '').join('') + beatQuestJukurenLogText(l);
 
 const BEAT_QUEST_EX_CSS = `
 .bqx-g{position:relative;display:flex;align-items:center;justify-content:space-between;gap:4px;width:calc(100% + 6px);min-height:40px;margin:5px -3px 1px;padding:0 9px 0 8px;border:0;background:none;color:#fff;font-weight:900;line-height:1;transform:skewX(-7deg);text-align:left}

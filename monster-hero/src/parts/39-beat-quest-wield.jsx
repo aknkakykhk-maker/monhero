@@ -198,7 +198,7 @@ const BEAT_QUEST_WIELD = {
   // 焼く1枚の注文: いま持つ1本に、見せる装備を足した物。装備の見た目が無い間は of と同じ
   look(m, tech = '') { const a = this.of(m, tech); return typeof BEAT_QUEST_WEAR_IN === 'object' && BEAT_QUEST_WEAR_IN.look ? BEAT_QUEST_WEAR_IN.look(m, a) : a; },
   // いま持つ1本。ふだんは1本目、武器の技を出す時はその技の武器。見せない時は null(技は、武器を持っていない時の動きになる)
-  of(m, tech = '') { if (m && !this.shown(m)) return null; const x = m && m.wield, v = x && (x.by[String(tech).replace(/:2$/, '')] || x.by[x.hold]); return v && beatQuestWieldCan(m.sp, v[0]) ? { sp: m.sp, form: v[0], art: v[1], key: v[1].replace(/^.*\/|\.webp(?=$|#)/g, '') } : null; },
+  of(m, tech = '') { if (m && !this.shown(m)) return null; const x = m && m.wield, v = x && (beatQuestJukurenHold(x, tech) || x.by[String(tech).replace(/:2$/, '')] || x.by[x.hold]); return v && beatQuestWieldCan(m.sp, v[0]) ? { sp: m.sp, form: v[0], art: v[1], key: v[1].replace(/^.*\/|\.webp(?=$|#)/g, '') } : null; },
   // 選んでいる技の武器に持ち替えた隊員(社長 r1226-395)。自分の技・「ガッツをためる」はメイン武器。m そのものは変えない(戦いの計算・保存には触らない)
   hand(m, id) { const x = m && m.wield; id = String(id).replace(/:2$/, ''); return x && id !== x.hold && Object.hasOwn(x.by, id) ? { ...m, wield: { ...x, hold: id } } : m; },
   // 隊員みんなの、いま手に持つ物。at = { i, id } は選んでいる子と技。ほかの子は、最後に出した技の武器のまま(番が替わるたびに持ち替わって見えない)

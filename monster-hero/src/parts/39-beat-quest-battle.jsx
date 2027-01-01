@@ -2816,11 +2816,13 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide, onPred, onHurt
         {b.trial ? <BeatQuestShirenTag b={b} /> : null}
         {b.run && b.run.mugen && beatQuestMugenRageNow(b) ? <span className="tag last" data-beat-quest-mugen-rage>敵の攻撃 +{beatQuestMugenRageNow(b)}%</span> : null}
         {marks.map((x, k) => <span key={k} className={`tag ${x.k}`}>{x.t}</span>)}
+        {b.jk && active && !foeTurn && beatQuestJukurenMeterLook() === 'b' ? beatQuestJukurenTags(b, active.i) : null}
         {b.killed && beatQuestBossOverkill(b) ? <span data-beat-quest-overkill className="tag up">撃破! 残り{Math.max(0, beatQuestRoundsOf(b) - b.round + 1)}ターンで上乗せ</span> : null}
         {stack ? next : null}
       </div>
       {icons.length ? <div data-beat-quest-order className="bqp-order" role="group" aria-label="行動の順">{icons}</div> : null}
       {stack ? null : next}
+      {b.jk && !quiet ? <BeatQuestJukurenHit b={b} /> : null}
       {show ? <BeatQuestDamageTag b={b} pred={pred} onClick={onPred} /> : pred ? <div data-beat-quest-pred className={`bqp-pred heal${pred.help ? ' help' : ''}`} style={{ '--n': pred.help ? pred.help.length : `${pred.lo.toLocaleString()}${pred.lo === pred.hi ? '' : `〜${pred.hi.toLocaleString()}`}`.length }} key={`${pred.lo}-${pred.hi}-${pred.help || ''}`}>
         <small>{pred.help ? `${pred.who}へ` : beatQuestPredictionLabel(pred.sup)}</small>
         <b>{pred.help ? beatQuestHelpPieces(pred.help) : `+${pred.lo === pred.hi ? pred.lo.toLocaleString() : `${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}`}`}{pred.heal && (pred.sup === 'cheer' || pred.sup === 'guard') ? '%' : ''}</b>
@@ -2865,7 +2867,7 @@ const useBeatQuestGauge = (id, v, wait, snap, plus = 0) => {
   return s;
 };
 const BeatQuestGaugeGain = ({ g, kind }) => <em key={g.n} className={`gn ${kind} ${g.d > 0 ? 'up' : 'dn'}`} data-beat-quest-gain={kind}>{g.d > 0 ? '+' : '−'}{Math.abs(g.d)}</em>;
-const BeatQuestPolishMem = ({ m, portMark, now, foeEl, inc = null, hate = 0, aimed = false, ex = null, gauge = null }) => {
+const BeatQuestPolishMem = ({ m, portMark, mini = null, now, foeEl, inc = null, hate = 0, aimed = false, ex = null, gauge = null }) => {
   const g = Number.isFinite(m.guts) ? m.guts : beatQuestGutsMaxOf(m), G = gauge || { id: '', wait: false, snap: true, plus: 0 }, life = useBeatQuestGauge(G.id && `${G.id}|hp`, m.hp, G.wait, G.snap), gut = useBeatQuestGauge(G.id && `${G.id}|guts`, g, G.wait, G.snap, G.plus), name = m.name || beatQuestMonName(m.sp);
   const el = beatQuestElOf(m.sp), vs = beatQuestElVs(el, foeEl), hl = m.hp > 0 ? beatQuestHateLevel(hate) : 0;
   const danger = !!(inc && m.hp > 0 && inc.out);
@@ -2873,7 +2875,7 @@ const BeatQuestPolishMem = ({ m, portMark, now, foeEl, inc = null, hate = 0, aim
   const pct = (v, max) => `${Math.max(0, Math.min(100, (v / Math.max(1, max)) * 100))}%`;
   return (
     <div data-beat-quest-mem data-port-mark={portMark} className={`bqp-mem${now ? ' now' : ''}${m.hp <= 0 ? ' down' : ''}${danger ? ' danger' : ''}`} style={ex ? { '--c': beatQuestExTint(m.sp) } : undefined}>
-      <p className="nm" data-beat-quest-el-vs={vs || undefined}><b {...beatQuestNmFit(name)}>{name}</b><BeatQuestEl el={el} s /><small>Lv.{m.lv}</small></p>
+      <p className="nm" data-beat-quest-el-vs={vs || undefined}><b {...beatQuestNmFit(name)}>{name}</b><BeatQuestEl el={el} s /><small>Lv.{m.lv}</small>{mini}</p>
       <p className="lf"><b>{life.at}</b>{life.d ? <BeatQuestGaugeGain g={life} kind="hp" /> : <small>/{m.hpMax}</small>}</p>
       <div className="bqv-bar" data-beat-quest-mem-hp role="img" aria-label={`ライフ ${m.hp}/${m.hpMax}`}><i style={{ width: pct(life.at, m.hpMax) }} />{inc && m.hp > 0 && !life.d ? (() => { const up = inc.up || 0, v = Math.max(0, inc.v - up), lo = Math.max(0, inc.lo - up); return <><i className="pred" style={{ left: pct(Math.max(0, m.hp - v), m.hpMax), width: pct(Math.min(m.hp, v) - Math.min(m.hp, lo), m.hpMax) }} /><i className="pred lo" style={{ left: pct(Math.max(0, m.hp - lo), m.hpMax), width: pct(Math.min(m.hp, lo), m.hpMax) }} /></>; })() : null}</div>
       <div className="gt">{gut.d ? <BeatQuestGaugeGain g={gut} kind="guts" /> : <small>ガッツ</small>}<div className="bqv-bar"><i style={{ width: pct(gut.at, beatQuestGutsMaxOf(m)) }} /></div><b>{gut.at}</b></div>
@@ -2914,9 +2916,10 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cueP
   const gaugeAt = React.useRef(b.round), gaugePlus = !!b.armed && b.round > gaugeAt.current && !cuePaused; React.useEffect(() => { if (!cuePaused) { const t = setTimeout(() => { gaugeAt.current = b.round; }, 0); return () => clearTimeout(t); } return undefined; }, [b.round, cuePaused]);
   if (!live && beatQuestPolishMode() === 'new') return (
     <div className={`bqv-main bqp-main${wide ? ' bqp-wide' : ''}`} data-port-boss={beatQuestPortBoss(b)?.no} data-bqlo={loot || undefined} data-bq-turn={active ? active.who : undefined} style={backdrop}>
+      {b.jk ? <ViewCss>{BEAT_QUEST_JUKUREN_METER_CSS}</ViewCss> : null}
       <BeatQuestPolishField b={b} pred={pred} fp={fp} active={active} icons={icons} wide={wide} onPred={onPred} onHurt={onHurt} bare={bare} quiet={cuePaused} foeAct={foeAct} held={held} />
       <div className="bqp-party" style={{ '--n': b.members.length }}>
-        {b.members.map((m, i) => <BeatQuestPolishMem key={i} portMark={beatQuestPortMemberMark(b, i)} m={m} now={!!(active && active.who === 'ally' && active.i === i)} foeEl={foeEl} inc={fp ? fp.inc[i] : null} hate={Array.isArray(b.hate) ? b.hate[i] : 0} aimed={!!fp && fp.target !== 'all' && fp.aim === i} ex={b.armed && Number.isFinite(m.x) ? { id: `${beatQuestExSeenKey(b)}|${i}`, trio: exTrio, wait: cuePaused, ready: exReady.includes(i), on: exPick.includes(i), onPick: onEx ? () => onEx(i) : null } : null} gauge={b.run ? { id: `${b.run.seed}|${b.run.step}|${b.bossId || ''}|${i}`, wait: cuePaused, snap: gaugeSnap || !b.log.length, plus: gaugePlus && m.hp > 0 && Number.isFinite(m.guts) && m.guts < beatQuestGutsMaxOf(m) && b.foe.port?.no !== 15 ? beatQuestArmGutsBack(m) : 0 } : null} />)}
+        {b.members.map((m, i) => <BeatQuestPolishMem key={i} mini={b.jk && beatQuestJukurenMeterLook() === 'a' ? <BeatQuestJukurenMini b={b} i={i} /> : null} portMark={beatQuestPortMemberMark(b, i)} m={m} now={!!(active && active.who === 'ally' && active.i === i)} foeEl={foeEl} inc={fp ? fp.inc[i] : null} hate={Array.isArray(b.hate) ? b.hate[i] : 0} aimed={!!fp && fp.target !== 'all' && fp.aim === i} ex={b.armed && Number.isFinite(m.x) ? { id: `${beatQuestExSeenKey(b)}|${i}`, trio: exTrio, wait: cuePaused, ready: exReady.includes(i), on: exPick.includes(i), onPick: onEx ? () => onEx(i) : null } : null} gauge={b.run ? { id: `${b.run.seed}|${b.run.step}|${b.bossId || ''}|${i}`, wait: cuePaused, snap: gaugeSnap || !b.log.length, plus: gaugePlus && m.hp > 0 && Number.isFinite(m.guts) && m.guts < beatQuestGutsMaxOf(m) && b.foe.port?.no !== 15 ? beatQuestArmGutsBack(m) : 0 } : null} />)}
       </div>
       {!last && b.foe.phase === 0 ? log : null}
       {panel}
@@ -3226,7 +3229,7 @@ const BEAT_QUEST_SUPPORT_TEXT = Object.freeze({ heal: '全員のライフ 最大
 // 種類は種類の表(BEAT_QUEST_TECH_KINDS・社長 12/14「わざごとに管理」)から。ガッツ・守りは強化と同じ紫の板
 const BEAT_QUEST_ACT_TONE = Object.freeze({ atk: 'atk', heal: 'heal', buff: 'buff', guts: 'buff', guard: 'def', debuff: 'debuff' }); // 守る技は「防御」のボタンと同じ盾
 const BEAT_QUEST_HELP_SORT = Object.freeze({ bell: 'heal', flute: 'heal', fan: 'guard', gauntlet: 'guard', tome: 'guard', flag: 'guard' }); // 味方だけを助ける武器の技の絵
-const beatQuestActSort = (t) => (t && t.help ? (!t.armRole ? BEAT_QUEST_HELP_SORT[t.form] : t.armRole.atkUp ? 'buff' : t.armRole.heal || t.armRole.regen || t.armRole.revive ? 'heal' : 'guard') : typeof beatQuestTechSort === 'function' ? beatQuestTechSort(t) : '') || 'atk'; // 札の絵と、決めるボタンの字が同じ物を読む
+const beatQuestActSort = (t) => (t && t.help ? (t.jkt ? (t.form === 'flag' ? 'buff' : 'heal') : !t.armRole ? BEAT_QUEST_HELP_SORT[t.form] : t.armRole.atkUp ? 'buff' : t.armRole.heal || t.armRole.regen || t.armRole.revive ? 'heal' : 'guard') : typeof beatQuestTechSort === 'function' ? beatQuestTechSort(t) : '') || 'atk'; // 札の絵と、決めるボタンの字が同じ物を読む
 const beatQuestActTone = (t) => BEAT_QUEST_ACT_TONE[beatQuestActSort(t)] || 'atk';
 const beatQuestTechCovers = (t) => { const R = t && t.from === 'arm' ? beatQuestTechRole(t) : null; return R && R.cover ? '1' : ''; }; // ほかの味方をかばう技か
 const BQB_INK = { stroke: '#1b0f05', strokeWidth: 1.6, strokeLinejoin: 'round' };
@@ -3611,8 +3614,9 @@ const BeatQuestTechInfo = ({ t, sp, lv, on, full, onToggle }) => {
 const beatQuestArmTechSet = (party, equip, i) => {
   const st = beatQuestTurnStart({ party, boss: beatQuestStoryBossOf(1), tier: 2, equip, progression: true }), m = st.members[i];
   const list = m.techs.map((id) => beatQuestTechById(m.sp, id, m)).filter(Boolean), arms = list.filter((t) => t.from === 'arm'), own = list.filter((t) => t.from !== 'arm'), all = beatQuestOwnTechs(m.sp).map((t) => beatQuestTechById(m.sp, t.id, m));
-  const candidates = beatQuestArmChoices(Object.values(m.wt || {})).filter((t) => t.armRole);
-  const rest = [...candidates, ...all].filter((t) => !list.some((x) => x.id === t.id));
+  const candidates = beatQuestArmChoices(Object.values(m.wt || {})).filter((t) => t.armRole && !t.jkt);
+  const skill = equip.jukuren && beatQuestArmTrial(m.sp) ? beatQuestJukurenMoves(equip.jukuren, beatQuestMemberKey(party.members[i]), m.sp, Object.values(m.wt || {}).filter((t) => !t.jkt).map((t) => t.form)).sort((a, b) => b.rank - a.rank) : []; // 覚えた熟練の技(武器の熟練。公開の印が入の時だけ)
+  const rest = [...skill, ...candidates, ...all].filter((t) => !list.some((x) => x.id === t.id));
   return { st, m, list, arms, own, rest, room: Math.max(0, Math.min(all.length, BEAT_QUEST_ARM_SLOTS - arms.length)) };
 };
 // 自分の技を付ける・外す・入れ替える時に保存する並び(先頭から枠の分だけ戦いに出る)。今は使えない前の武器の技の id は、付ける・入れ替える時は後ろに残す。変えられない時は null
@@ -3645,7 +3649,7 @@ const BeatQuestArmTechInfo = ({ set, t, lead, on, label, onPress, onGear }) => {
   const arm = t.from === 'arm', pct = (v) => `${Math.round(v * 100)}%`, T = beatQuestKitTechNow(set, t), rows = arm || t.own ? beatQuestArmRows(set.st, set.m, t) : [], many = rows.length > 1, turns = !many && rows[0] && rows[0].at ? rows[0].at[1].turns : 0;
   return (
     <section data-beat-quest-tech-info={t.id} className="bqts-i bqk-paper">
-      <p className="hd"><i>{arm ? '武器の技' : on ? '自分の技' : '枠の外'}</i><span>{arm ? beatQuestNmCut(lead) : ''}</span></p>
+      <p className="hd"><i>{t.jkt ? '熟練の技' : arm ? '武器の技' : on ? '自分の技' : '枠の外'}</i><span>{arm ? beatQuestNmCut(lead) : ''}</span></p>
       <p className="nm"><b>{beatQuestNmCut(t.name)}</b><BeatQuestRoles list={T.roles} /></p>
       <p className="say" style={JA_WRAP_STYLE}>{jaWrap(T.say)}</p>
       <p className="nu"><BeatQuestPower T={T} /><span className="g">ガッツ <b>{T.guts}</b></span>{turns ? <span className="g">{turns}ラウンド</span> : null}</p>
@@ -3662,8 +3666,8 @@ const BeatQuestArmTechSheet = ({ party, equip, first = 0, look = '', onGear = nu
   const set = beatQuestArmTechSet(party, equip, party.members.indexOf(m)), all = [...set.list, ...set.rest], free = beatQuestArmTrial(m.sp);
   const focus = all.find((t) => t.id === focusId) || all[0], on = !!focus && set.list.includes(focus), next = focus && (free || focus.from !== 'arm') ? beatQuestArmTechPick(set, saved, focus.id, free) : null;
   const label = on ? (next ? '外す' : '外せません') : free ? (set.list.length < BEAT_QUEST_TECH_MAX ? '付ける' : '4番と入れ替える') : !set.room ? '枠がいっぱい' : set.own.length < set.room ? '付ける' : '入れ替える';
-  const armOf = (t) => (t.from === 'arm' && equip.arms ? equip.arms.items.find((w) => w.uid === t.uid) || null : null), leadOf = (t) => { const w = armOf(t); return w ? `${beatQuestFxRarityName(w)} ${beatQuestArmItemName(w)}${w.plus ? ` +${w.plus}` : ''}` : '自分の技'; };
-  const strip = (t, n) => { const w = armOf(t); return <BeatQuestTechStrip key={t.id} n={n} stat T={beatQuestKitTechNow(set, t)} lead={leadOf(t)} className={`${w ? `r${w.rarity}` : 'own'}${n ? '' : ' off'}`} art={w ? <BeatQuestWeaponArt w={w} /> : <BeatQuestFace m={m} size={44} />}
+  const armOf = (t) => (t.from === 'arm' && equip.arms ? equip.arms.items.find((w) => w.uid === t.uid) || null : null), leadOf = (t) => { const w = armOf(t); return t.jkt ? beatQuestJukurenLead(equip.jukuren, key, t) : w ? `${beatQuestFxRarityName(w)} ${beatQuestArmItemName(w)}${w.plus ? ` +${w.plus}` : ''}` : '自分の技'; };
+  const strip = (t, n) => { const w = armOf(t); return <BeatQuestTechStrip key={t.id} n={n} stat T={beatQuestKitTechNow(set, t)} lead={leadOf(t)} className={`${t.jkt ? 'jk' : w ? `r${w.rarity}` : 'own'}${n ? '' : ' off'}`} art={t.jkt ? <BeatQuestJukurenTechArt j={equip.jukuren} k={key} t={t} /> : w ? <BeatQuestWeaponArt w={w} /> : <BeatQuestFace m={m} size={44} />}
     data-beat-quest-tech-row={t.id} data-tech-from={t.from === 'arm' ? 'arm' : 'own'} data-used={n ? '1' : '0'} aria-pressed={focus.id === t.id} onClick={() => setFocusId(t.id)} />; };
   return (
     <ModalSheet title="技セット" onClose={onClose} dataProps={{ 'data-bq-adventure-sheet': 'tech' }}>
@@ -3676,7 +3680,8 @@ const BeatQuestArmTechSheet = ({ party, equip, first = 0, look = '', onGear = nu
         <div className="bqts-l" ref={beatQuestMoreRef}>
           <p className="cnt"><b>戦いで使う技</b><span>{set.list.length} / {BEAT_QUEST_ARM_SLOTS}</span></p>
           {set.list.map((t, i) => strip(t, i + 1))}
-          {set.rest.length ? <><p className="cnt"><b>枠の外</b></p>{set.rest.map((t) => strip(t, 0))}</> : null}
+          {set.rest.some((t) => t.jkt) ? <><p className="cnt"><b>覚えた熟練の技</b></p>{set.rest.filter((t) => t.jkt).map((t) => strip(t, 0))}</> : null}
+          {set.rest.some((t) => !t.jkt) ? <><p className="cnt"><b>枠の外</b></p>{set.rest.filter((t) => !t.jkt).map((t) => strip(t, 0))}</> : null}
         </div>
       </div>
     </ModalSheet>

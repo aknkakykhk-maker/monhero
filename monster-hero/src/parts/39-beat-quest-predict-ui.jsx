@@ -19,7 +19,7 @@ const beatQuestNormalizeUsual = (raw) => {
   return { ...raw, all: beatQuestUsualList(raw.all, BEAT_QUEST_USUAL_MAX.all), by, def: beatQuestUsualList(raw.def, BEAT_QUEST_USUAL_MAX.def) };
 };
 // 技の印。武器の技は、同じ種類・同じ系統の武器なら同じ技なので、1本ごとに分けない
-const beatQuestUsualId = (m, t) => `${m.sp}/${t.from === 'arm' ? `${t.form}:${t.line || 1}` : t.id}`;
+const beatQuestUsualId = (m, t) => `${m.sp}/${t.from === 'arm' && !t.jkt ? `${t.form}:${t.line || 1}` : t.id}`;
 const beatQuestUsualAdd = (book, m, t, rate, guard = false) => {
   if (!book || book.locked || (!guard && (!m || !t)) || !Number.isFinite(rate)) return book;
   const v = Math.max(0, Math.min(100, Math.round(rate))); if (guard) return { ...book, def: [...book.def, v].slice(-BEAT_QUEST_USUAL_MAX.def) };
