@@ -55,7 +55,7 @@ function MonsucMonCard({ m, size = 's', tag = null, num = null, on = false, lock
       {slot != null && !lock ? <i className="mcd-slot" aria-label={`編成の${slot}枠目`}>{slot}</i> : null}
       {note && !lock ? <span className="mcd-note">{note}</span> : null}
       {lock ? <span className="mcd-lk">{lock}</span> : null}
-      {on ? <i className="mcd-ck" aria-hidden="true">✓</i> : null}
+      {on ? <i className="mcd-ck" aria-hidden="true"><TickMark/></i> : null}
     </span>
     {m && sz === 's' ? <MonsucFitName name={name}/> : null}
     {tag && tag.text ? <span className={`mcd-tag ${tag.kind || ''}`}>{tag.text}</span> : null}

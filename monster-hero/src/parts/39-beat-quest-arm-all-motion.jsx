@@ -26,8 +26,8 @@ const BEAT_QUEST_ARM_ALL_KEYS = Object.freeze({
   ghost: 's:ソウルビーム p:ピコピコハンマー h:ハトのおとしもの b:びっくり t:体当たり c:カード k:すてきステッキ r:連続カード d:ドクロビーム H:大きなおとしもの B:びっくりドクロ v:スリーセブン m:コンビネーション w:Woフォーチュン n:運命のコイン l:カード・クラブ g:グリンネーション f:大パンチ',
 });
 const BEAT_QUEST_ARM_ALL_MOTION = Object.freeze({
-  Golem: `hammer1 nk-j|hammer2 rgBH|gauntlet1 -uB-|axe1 bj--|axe2 phs-|greatsword1 Pg--|greatsword2 Bsft|stick1 kgrj|stick2 pbfg|spear1 sk-t|spear2 punP|spear3 rsbj
-chakram1 -rP-|chakram2 tpfH|chakram3 hkgf|scythe1 bnft|scythe2 pu-r|cannon1 pnHP|knuckle1 -b-j|katana1 hBKs|sword1 hkBH|whip1 nhrH
+  Golem: `hammer1 nk-j|hammer2 rfBH|gauntlet1 -uB-|axe1 bj--|axe2 phs-|greatsword1 Ph--|greatsword2 Bsft|stick1 khrj|stick2 pbfH|spear1 sk-t|spear2 punP|spear3 rsbj
+chakram1 -rP-|chakram2 tpfH|chakram3 hkbf|scythe1 bnft|scythe2 pu-r|cannon1 pnHP|knuckle1 -b-j|katana1 hBKs|sword1 hkBH|whip1 nhrH
 dagger1 psnP|claw1 sbhg|bow1 npuf|staff1 hujt`,
   Pixie: `staff1 lM-A|staff2 abfA|tome1 s-AB|tome2 lsbC|bow1 l-A-|whip1 -t-T|whip2 asfB|dagger1 -sMB|dagger2 alkn|spear1 k-GS|spear2 khMn|spear3 stTS|scythe1 aM-h|scythe2 kfAB
 baton2 st-S|fan2 afkh|chakram1 bcn-|chakram2 lMAC|chakram3 -hfC|mirror1 lM-n|axe1 kbTG|gauntlet1 afbn|greatsword1 MaG-|hammer1 akBC|katana1 lbGT|sword1 lkAS

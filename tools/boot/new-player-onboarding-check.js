@@ -45,7 +45,7 @@ check('助手選択の画面がある',
   has("{gameState==='ASSISTANT_SELECT'&&(") && has('助手を選ぶ'));
 check('助手選択でも顔・名前・紹介を見て選べる',
   has('<AssistantFace who={who} size={56} accent={who.accent} expression="happy"/>')
-    && has('{who.tagline||\'\'}') && has('{who.intro||\'\'}') && has('data-assistant-pick-intro'));
+    && has('{jaWrap(who.tagline||\'\')}') /* 言葉の切れ目で折る(#11394) */ && has('{who.intro||\'\'}') && has('data-assistant-pick-intro'));
 check('助手選択はヘルプの対象画面になっている', /ASSISTANT_SELECT:\s*'tips\/assistant'/.test(helpSrc));
 
 // --- 既存プレイヤーの互換 ---

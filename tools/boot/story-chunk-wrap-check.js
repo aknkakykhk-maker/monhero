@@ -50,6 +50,20 @@ check('改行(\\n)を書いた台詞はそのまま(null)', storyChunkLines('す
 r = storyChunkLines('あ。い。う。え。お。か。き。く。', 2, 3);
 check('かたまりで折ると3行を超えるなら null(今までどおり)', r === null, r && heads(r).join(' / '));
 
+// 幅320の思い出。句点や「？」で切った後ろにある笑いや絵文字だけを、別のページに送らない。
+const tailLine = 'てか、マスモンと一緒にセッションできるの、まじでエモくない？ 笑';
+const tailPages = storySplitPages(tailLine, 8, 3, true);
+check('「笑」だけで1ページ使わず、前の問いと一緒に読む', tailPages.length === 2 && tailPages[1] === 'まじでエモくない？ 笑' && tailPages.join('') === tailLine, tailPages.join(' / '));
+for (const tail of [' w', 'ｗ', ' 👍✨']) {
+  const text = tailLine.slice(0, -2) + tail;
+  const parts = storySplitPages(text, 8, 3, true);
+  check('文末の印を文と一緒に、字も空きも残す' + tail, parts[parts.length - 1].endsWith('？' + tail) && parts.join('') === text, parts.join(' / '));
+}
+check('石の窓以外のページの区切りはそのまま', storySplitPages(tailLine, 8, 3).join('/') === 'てか、マスモンと一緒にセッションできるの、/まじでエモくない？/笑');
+
+const separate = tailLine.replace('？ 笑', '？\n笑');
+check('台本に改行があれば文末にくっつけない', storySplitPages(separate, 8, 3, true).join('/') === storySplitPages(separate, 8, 3).join('/'));
+
 // 全部のお話の台詞(ページに分けたあと)で、字を落とさない・3行の見込みを超えない
 const dctx = {};
 vm.createContext(dctx);
