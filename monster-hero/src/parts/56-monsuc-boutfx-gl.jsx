@@ -63,7 +63,7 @@ const msxFxRenderer = (canvas, W, H, keep = false) => {
       let ok = true; if (dead) return false; gl.bindTexture(gl.TEXTURE_2D, tx);
       for (const [k, im] of list.filter(([k, im]) => im && !map.has(k)).sort((a, b) => (wide ? Math.max(b[1].width, b[1].height) - Math.max(a[1].width, a[1].height) : b[1].height - a[1].height))) {
         const w = im.width, h = im.height, at = place(w + 2, h + 2); if (!at) { ok = false; miss++; continue; } const [px, py] = at; area += (w + 2) * (h + 2);
-        gl.texSubImage2D(gl.TEXTURE_2D, 0, px, py, gl.RGBA, gl.UNSIGNED_BYTE, im); map.set(k, { x: px, y: py, w, h, t: tilesOf(im, w, h, k === 'rays' ? 20 : 10) /* 集中線は細い筋なので、升を細かくして塗る所を減らす */, snap: !!(this.snapOf && this.snapOf(k)), body: !!this.snapOf && /^mA0[cx]?$/.test(k), form: this.forms && this.forms.get(k.replace(/@.*$/, '')) });
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, px, py, gl.RGBA, gl.UNSIGNED_BYTE, im); map.set(k, { x: px, y: py, w, h, t: tilesOf(im, w, h), t2: k === 'rays' ? tilesOf(im, w, h, 20) : null /* 集中線は細い筋なので、mix の技では升を細かくして塗る所を減らす */, snap: !!(this.snapOf && this.snapOf(k)), body: !!this.snapOf && /^mA0[cx]?$/.test(k), form: this.forms && this.forms.get(k.replace(/@.*$/, '')) });
         if (im.getContext) { im.width = 1; im.height = 1; } // 元の絵は手放す
       }
       gl.flush(); return ok; // 絵の受け渡しを貯めない(貯めると、最初の1コマで全部まとめて待つ)
@@ -81,7 +81,7 @@ const msxFxRenderer = (canvas, W, H, keep = false) => {
     // 絵 k を (x, y, w, h) へ。s = 絵の中の範囲 [左, 上, 右, 下](0〜1)
     img(k, x, y, w, h, s) {
       if (this.ext && k === 'rays') { const e = 1 / this.ext.z; x -= w * (e - 1) / 2; y -= h * (e - 1) / 2; w *= e; h *= e; }
-      let R = at(k); if (!R || this.a <= 0.004) return; if (R.mute) return; if (!s && cut && ((k === 'white' && this.veil(x, y, w, h)) || (k === 'orb' && this.lamp(x, y, w, h)))) return; const on9 = R.on; if (s && (R.form || (R.wear && !this.net)) && !(s[0] > 0 || s[1] > 0 || s[2] < 1 || s[3] < 1)) s = null; /* 絵の全部を指す範囲は、範囲なしと同じ(体の形を動かす型と、後ろと前へ重ねる装備が効くように) */ if (R.body && this.tint >>> 24 !== 255) { if (this.a >= 0.9) this.full = 2; else if (this.solo && this.a < 0.6) return; } if (R.snap && this.a < 0.97) { if (this.a < 0.5) return; const a9 = this.a; this.a = 1; this.img(k, x, y, w, h, s); this.a = a9; return; } if (R.form && !s && !this.bare && R.form(this, k, x, y, w, h)) return; if (s && R.wear && R.wear.flat && !this.bare && !this.net) R = at(R.wear.flat) || R; /* 体を切り分けて描く時は、装備も一緒に焼いた1枚から切る */ const wr = R.wear && !s && !this.bare ? R.wear : null; if (wr) wr.under(this, x, y, w, h); if (R.on && R.on.live && !s && !this.bare && R.on.live(this, x, y, w, h)) { if (wr && !wr.first) wr.over(this, x, y, w, h); return; } /* 武器を振っている間は、腕と武器を動かした体を代わりに描く */ const m = this.M;
+      let R = at(k); if (!R || this.a <= 0.004) return; if (R.mute) return; if (!s && cut && this.mix && ((k === 'white' && this.veil(x, y, w, h)) || (k === 'orb' && this.lamp(x, y, w, h)))) return; const on9 = R.on; if (s && (R.form || (R.wear && !this.net)) && !(s[0] > 0 || s[1] > 0 || s[2] < 1 || s[3] < 1)) s = null; /* 絵の全部を指す範囲は、範囲なしと同じ(体の形を動かす型と、後ろと前へ重ねる装備が効くように) */ if (R.body && this.tint >>> 24 !== 255) { if (this.a >= 0.9) this.full = 2; else if (this.solo && this.a < 0.6) return; } if (R.snap && this.a < 0.97) { if (this.a < 0.5) return; const a9 = this.a; this.a = 1; this.img(k, x, y, w, h, s); this.a = a9; return; } if (R.form && !s && !this.bare && R.form(this, k, x, y, w, h)) return; if (s && R.wear && R.wear.flat && !this.bare && !this.net) R = at(R.wear.flat) || R; /* 体を切り分けて描く時は、装備も一緒に焼いた1枚から切る */ const wr = R.wear && !s && !this.bare ? R.wear : null; if (wr) wr.under(this, x, y, w, h); if (R.on && R.on.live && !s && !this.bare && R.on.live(this, x, y, w, h)) { if (wr && !wr.first) wr.over(this, x, y, w, h); return; } /* 武器を振っている間は、腕と武器を動かした体を代わりに描く */ const m = this.M;
       const one = (f0, g0, f1, g1) => {
         if (n + 6 * F > fd.length) return; const xa = x + w * f0, xb = x + w * f1, ya = y + h * g0, yb = y + h * g1;
         const X0 = m[0] * xa + m[2] * ya + m[4], Y0 = m[1] * xa + m[3] * ya + m[5], X1 = m[0] * xb + m[2] * ya + m[4], Y1 = m[1] * xb + m[3] * ya + m[5], X2 = m[0] * xb + m[2] * yb + m[4], Y2 = m[1] * xb + m[3] * yb + m[5], X3 = m[0] * xa + m[2] * yb + m[4], Y3 = m[1] * xa + m[3] * yb + m[5];
@@ -89,7 +89,7 @@ const msxFxRenderer = (canvas, W, H, keep = false) => {
         const [a0, b0, a1, b1] = s || [0, 0, 1, 1], ux = (q) => (R.x + 0.5 + (R.w - 1) * (a0 + (a1 - a0) * q)) / A, vy = (q) => (R.y + 0.5 + (R.h - 1) * (b0 + (b1 - b0) * q)) / A, u0 = ux(f0), u1 = ux(f1), v0 = vy(g0), v1 = vy(g1), al = Math.min(1, this.a);
         this.v(X0, Y0, u0, v0, al); this.v(X1, Y1, u1, v0, al); this.v(X2, Y2, u1, v1, al); this.v(X0, Y0, u0, v0, al); this.v(X2, Y2, u1, v1, al); this.v(X3, Y3, u0, v1, al);
       };
-      if (R.t && !s) for (const t of R.t) one(t[0], t[1], t[2], t[3]); else one(0, 0, 1, 1);
+      if (R.t && !s) for (const t of (this.mix && R.t2) || R.t) one(t[0], t[1], t[2], t[3]); else one(0, 0, 1, 1);
       if (wr && wr.first) wr.over(this, x, y, w, h); const o = this.bare ? null : on9; if (o && !o.off && !(this.snapOf && this.a < 0.6) /* 薄い残像には、武器を付けない */) { const [a0, b0, a1, b1] = s || [0, 0, 1, 1]; if (o.gx >= a0 && o.gx < a1 && o.gy >= b0 && o.gy < b1) { const zx = w / (a1 - a0), zy = h / (b1 - b0); this.img(o.lit && o.lit[1] === o.k && this.tint >>> 24 === 255 && map.has(o.lit[0]) ? o.lit[0] /* 1色で光らせる時は、体と重なる所を抜いた絵。重なった所だけ2度光って、四角い切れ目に見えるのを防ぐ */ : o.k, x + (o.x - a0) * zx, y + (o.y - b0) * zy, o.w * zx, o.h * zy); } }
       if (wr && !wr.first) wr.over(this, x, y, w, h);
     },
@@ -127,7 +127,7 @@ const msxFxRenderer = (canvas, W, H, keep = false) => {
     //   1画素の式: 幕なしの色を C + (1 - α)B とすると、幕の後は C(1 - a) + αqa + (1 - α)(B(1 - a) + qa)。B が会場、C と α が後から描いた物
     //   足し算で光る物(濃さ0で色だけ足す)が混じっている時は、明るさの頭打ちで色が変わるので false。呼ぶ側で幕を重ねる
     wash(q, a) {
-      if (!cut || this.lit || this.glows()) return false;
+      if (!cut || (!this.mix && n !== cut) || this.lit || this.glows()) return false;
       const w = this.wq || [0, 0, 0, 0], k = 1 - a, [r, g, b] = [q[0] * a, q[1] * a, q[2] * a]; this.wq = [w[0] * k + r, w[1] * k + g, w[2] * k + b, 1 - (1 - w[3]) * k];
       for (let i = cut; i < n; i += F) { const x = ud[i + 4], y = ud[i + 5], A8 = (x >>> 24) + (y >>> 24); if (!A8) continue; ud[i + 4] = ((x & 255) * k + 0.5 | (x >> 8 & 255) * k + 0.5 << 8 | (x >> 16 & 255) * k + 0.5 << 16 | (x >>> 24) << 24) >>> 0; ud[i + 5] = ((y & 255) * k + A8 * r + 0.5 | (y >> 8 & 255) * k + A8 * g + 0.5 << 8 | (y >> 16 & 255) * k + A8 * b + 0.5 << 16 | (y >>> 24) << 24) >>> 0; }
       return true;
@@ -135,7 +135,8 @@ const msxFxRenderer = (canvas, W, H, keep = false) => {
     glows() { for (let i = cut; i < n; i += F) if (!(ud[i + 4] >>> 24) && !(ud[i + 5] >>> 24) && ud[i + 4] | ud[i + 5]) return true; return false; }, // 会場の後に、足し算で光る物を描いたか
     // 背景(会場・大技の空間)のすぐ上に置く大きな光の玉(技の場の灯り)も、重ねずに混ぜる。会場は塗る計算の中で(MSX_FX_FS1)、会場の後に描いた物(観客・影・集中線など)は角の色へ。大きい四角は、光の玉にそって割る
     //   lit = いまの灯り(1コマに1つ。2つ目からは重ねて描く)/ bedN = 背景を描き終えた所(舞台が bed() で印を付ける)。その後に何か描いていたら false(呼ぶ側で玉を重ねる)
-    lit: 0, bedN: -1, bed() { this.bedN = n; },
+    //   mix = この混ぜ方を使うか。場の色と大きい主役を足した5つの系統(MSX_FX_MIXED)の技だけ。ほかの技は、前からの重ね方のまま(1画素も変えない)
+    mix: false, lit: 0, bedN: -1, bed() { this.bedN = n; },
     lamp(x, y, w, h) {
       const m = this.M, t = this.tint; if (!cut || this.lit || n !== this.bedN || n > fd.length * 0.5 || m[1] || m[2] || this.glows()) return false;
       const rx = Math.abs(m[0] * w) / 2, ry = Math.abs(m[3] * h) / 2, cx = m[0] * (x + w / 2) + m[4], cy = m[3] * (y + h / 2) + m[5]; if (rx < 60 || ry < 60) return false; if (cx + rx < 0 || cx - rx > W || cy + ry < 0 || cy - ry > H) return true;
@@ -155,7 +156,7 @@ const msxFxRenderer = (canvas, W, H, keep = false) => {
     // 画面をすっかりおおう無地の白(技の場の色・暗い幕)は、上の wash で敷く。敷けた時だけ true
     veil(x, y, w, h) { const m = this.M, t = this.tint; if (this.add || m[1] || m[2] || this.a > 1) return false; const a = m[0] * x + m[4], b = a + m[0] * w, d = m[3] * y + m[5], e = d + m[3] * h; if (Math.min(a, b) > 0 || Math.max(a, b) < W || Math.min(d, e) > 0 || Math.max(d, e) < H) return false; return this.wash(t ? [(t & 255) / 255, (t >> 8 & 255) / 255, (t >> 16 & 255) / 255] : [1, 1, 1], this.a); },
     // ext = { z, tx, ty }(引いている間だけ・ビートクエストの28体の技): ふだんの画面の上の外で終わるまっすぐな光の帯は、先をのばす。引いた時に、切れた端が見えない
-    ext: null, begin() { this.deep = this.wq ? this.wq[3] : 0; /* 前のコマで、会場に敷いた色の濃さ */ cut = 0; this.lit = 0; this.bedN = -1; this.solo = 0; if (this.full) this.full--; this.ext = null; this.suf = ''; this.dim = 0; this.wq = null; n = 0; this.M = [1, 0, 0, 1, 0, 0]; this.st = []; this.a = 1; this.add = 0; this.tint = 0; },
+    ext: null, begin() { this.deep = this.mix && this.wq ? this.wq[3] : 0; this.mix = false; /* 前のコマで、会場に敷いた色の濃さ */ cut = 0; this.lit = 0; this.bedN = -1; this.solo = 0; if (this.full) this.full--; this.ext = null; this.suf = ''; this.dim = 0; this.wq = null; n = 0; this.M = [1, 0, 0, 1, 0, 0]; this.st = []; this.a = 1; this.add = 0; this.tint = 0; },
     flush() { if (dead) return; gl.viewport(0, 0, canvas.width, canvas.height); gl.clear(gl.COLOR_BUFFER_BIT); if (!n) return; if (!cut) gl.useProgram(pr.q); gl.bufferSubData(gl.ARRAY_BUFFER, 0, fd.subarray(0, n)); if (cut) { const o = this.lit, [r, g, b, w] = this.wq || [0, 0, 0, 0], k = (this.dim || 0) * (1 - w); gl.useProgram(o ? p1.q : p0.q); gl.uniform4f(o ? u1[0] : ud0, 0.04 * k + r, 0.024 * k + g, 0.094 * k + b, 1 - k - w); if (o) { gl.uniform4f(u1[1], ...o.e); gl.uniform4f(u1[2], ...o.l); } gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLES, 0, cut / F); gl.enable(gl.BLEND); gl.useProgram(pr.q); } if (n > cut) gl.drawArrays(gl.TRIANGLES, cut / F, (n - cut) / F); },
     quads: () => n / F / 6, used: () => Math.round(area / A / A * 100), missed: () => miss,
     lost: () => dead || gl.isContextLost(),
