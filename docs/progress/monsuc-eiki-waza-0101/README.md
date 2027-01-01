@@ -2,7 +2,7 @@
 
 2027-01-01。社長の決め r1226-774。**PR は窓口の合図まで出さない。** 枝 `claude/monsuc-oboroge-waza-0101`。
 
-- 動画(前 → 後・縦390・普通の速さ・音つき): [1本目](eiki-18-mae-ato-1.mp4)(桜牙〜華影緋閃の10技)/ [2本目](eiki-18-mae-ato-2.mp4)(氷花一閃〜絶華緋閃・零桜の8技)
+- 動画: ランクで分けた形で撮り直した。[ランク1〜3](../monsuc-rank-sakaime-0101/eiki-rank1-3.mp4) / [ランク4・5](../monsuc-rank-sakaime-0101/eiki-rank4-5.mp4)。**下の写真と表は、分ける前の版**(いまの扱いは [`monsuc-rank-sakaime-0101`](../monsuc-rank-sakaime-0101/README.md))
 - 大きい並べ写真: [`atari-1.webp`](atari-1.webp)・[`atari-2.webp`](atari-2.webp) / ビートクエストの横画面: [`beat-quest-yoko.webp`](beat-quest-yoko.webp)
 
 ## 何が変わったか

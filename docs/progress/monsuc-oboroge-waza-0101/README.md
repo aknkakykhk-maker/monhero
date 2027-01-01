@@ -2,7 +2,7 @@
 
 2027-01-01。ゴーレムの見本の OK(r1226-759)の形を、オボロゲソウへ広げた。同じ技の表を使う**プラントも、いっしょに変わる**(花は赤・根は茶)。**PR は窓口の合図まで出さない。** 枝はゴーレムの枝の上に積んである。
 
-- 動画(前 → 後・縦390・音つき): [1本目](oboroge-15-mae-ato-1.mp4)(つっつき〜連続つっつきの8技)/ [2本目](oboroge-15-mae-ato-2.mp4)(花吹雪〜デスブルームの7技)
+- 動画: ランクで分けた形で撮り直した。[ランク1〜3](../monsuc-rank-sakaime-0101/oboroge-rank1-3.mp4) / [ランク4・5](../monsuc-rank-sakaime-0101/oboroge-rank4-5.mp4)。**下の写真と表は、分ける前の版**(いまの扱いは [`monsuc-rank-sakaime-0101`](../monsuc-rank-sakaime-0101/README.md))
 - 大きい並べ写真: [`atari-1.webp`](atari-1.webp)・[`atari-2.webp`](atari-2.webp)
 - ビートクエストの横画面: [`beat-quest-yoko.webp`](beat-quest-yoko.webp)
 

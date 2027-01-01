@@ -2,7 +2,7 @@
 
 2027-01-01。社長 r1223-805(クオリティーをビークエに合わせる)・r1223-860(引きが弱い技)の見本。**社長の OK をもらってから、残り11技とほかのモンスターへ広げる。** PR はまだ出していない。
 
-- 動画: 残りの11技と合わせて [16技の1本目](golem-16-mae-ato-1.mp4)・[2本目](golem-16-mae-ato-2.mp4)(見本の時の動画は、これに置き換えた)
+- 動画: ランクで分けた形で撮り直した。[ランク1〜3](../monsuc-rank-sakaime-0101/golem-rank1-3.mp4) / [ランク4・5](../monsuc-rank-sakaime-0101/golem-rank4-5.mp4)。**下の写真と表は、分ける前の版**(いまの扱いは [`monsuc-rank-sakaime-0101`](../monsuc-rank-sakaime-0101/README.md))
 - 当たりの前後のコマの並べ写真(左4枚 = 前・右4枚 = 後): [`atari.webp`](atari.webp)
 - 直した3技(キック・ビンタ・大キック)の当たりを大きく(1コマ幅620): [`atari-3-ookii.webp`](atari-3-ookii.webp)
 - 腕と脚の付け根(5倍に広げた後の写真): [`tsukene.webp`](tsukene.webp)

@@ -2,7 +2,7 @@
 
 2027-01-01。見本5技の社長 OK(r1226-759)を受けて、同じ形で残りを描き直した。**PR は窓口の合図まで出さない。**
 
-- 動画(16技の前 → 後・縦390・普通の速さ・音つき・技の名前入り。2027-01-01 夜に、最新の main を重ねた版で撮り直した): [1本目](golem-16-mae-ato-1.mp4)(でこぴん〜ハエたたき)/ [2本目](golem-16-mae-ato-2.mp4)(合掌〜掌打)
+- 動画: ランクで分けた形で撮り直した。[ランク1〜3](../monsuc-rank-sakaime-0101/golem-rank1-3.mp4) / [ランク4・5](../monsuc-rank-sakaime-0101/golem-rank4-5.mp4)。**下の写真と表は、分ける前の版**(いまの扱いは [`monsuc-rank-sakaime-0101`](../monsuc-rank-sakaime-0101/README.md))
 - 当たりのコマの大きい並べ写真: [`atari-11-1.webp`](atari-11-1.webp)・[`atari-11-2.webp`](atari-11-2.webp)
 - ビートクエスト(同じ技の表を使う)の横画面: [`beat-quest-yoko.webp`](beat-quest-yoko.webp)
 - 腕・脚の付け根と継ぎ目(5倍): [`tsukene-11.webp`](tsukene-11.webp)
