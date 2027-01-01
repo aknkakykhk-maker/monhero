@@ -88,7 +88,7 @@ const beatQuestJukurenFight = (st) => {
 const beatQuestJukurenAuto = (before, next) => (!beatQuestJukurenOn() || !next || next.log.length <= before.log.length ? next : { ...next, log: next.log.map((x, n) => (n >= before.log.length && (x.k === 'ally' || x.k === 'heal') && x.id ? { ...x, jkAuto: 1 } : x)) });
 // 戦いの精算(beatQuestRunSettle の後)。jkNow … いまの1戦の分 / jk … 話の始めからの合計(話は終わりにまとめて受け取るため)
 const beatQuestJukurenSettle = (before, after) => {
-  if (!beatQuestJukurenOn() || after === before || !after.armed || !after.run || after.run.nextPhase || (before.run && before.run.settled === after.run.step)) return after;
+  if (!beatQuestJukurenOn() || after === before || !after.armed || !after.run || after.run.trial || after.run.nextPhase || (before.run && before.run.settled === after.run.step)) return after;
   const now = beatQuestJukurenFight({ ...after, run: { ...after.run, replayPlan: before.run.replayPlan } });
   return { ...after, run: { ...after.run, jkNow: now, jk: beatQuestJukurenSum(after.run.jk, now) } };
 };

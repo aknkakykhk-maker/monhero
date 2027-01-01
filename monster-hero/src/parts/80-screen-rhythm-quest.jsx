@@ -955,6 +955,7 @@ const beatQuestTurnDone = async (result, quest) => {
 const beatQuestTurnResolve = (s, battle) => {
   if (typeof beatQuestFoeRemember === 'function') beatQuestFoeRemember(s.battle, battle); // 表示用。保存・勝敗・報酬は下の従来の処理だけ
   const skill = (patch) => (typeof beatQuestJukurenResolve === 'function' ? beatQuestJukurenResolve(s, battle, patch) : patch); // 武器の熟練も、経験値と同じ1回の更新に入れる
+  if (battle.run && battle.run.trial) return beatQuestShirenResolve(s, battle); // 武器の熟練の試練。書くのは勝った試練だけ
   if (battle.run && battle.run.mugen) return skill(beatQuestMugenResolve(s, battle));
   const patch = skill(battle.run && battle.run.lap ? beatQuestLapResolve(s, battle) : beatQuestFarmLoot(s, beatQuestTurnResolveBase(s, battle)));
   return typeof BEAT_QUEST_ITEMS_ON !== 'undefined' && BEAT_QUEST_ITEMS_ON ? beatQuestItemReward(s, patch) : patch;
@@ -4649,6 +4650,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   //   演奏から戻るとこの画面は作り直され、openAt は空になる。まだ第1話をクリアしていなければ、続きも同じ流れとして扱う
   const firstMode = openAt === 'first' || beatQuestFirstFlow(story);
   const firstBegun = React.useRef(false);
+  const shirenAt = useBeatQuestShirenAt();
   const firstHad = React.useRef(false); const [firstAgain, setFirstAgain] = React.useState(false); // 負けて戦いを閉じた(もう一度挑むを出す)
   const back = () => { if (firstMode && !(story && story.cleared.includes(1))) BEAT_QUEST_FIRST_LEFT.v = true; onBack(); };
   React.useEffect(() => {
@@ -4666,6 +4668,12 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   if (st.reset && !st.battle) return <BeatQuestResetScreen onBack={back} reset={st.reset} />;
   if (rush && !st.battle) return <BeatQuestRushResult last={rush} onBack={() => { BEAT_QUEST_RUSH_LAST.v = null; setRush(null); setMapOpen(true); }} onPick={() => { void beatQuestRushBegin(rush.run.no); }}
     onAgain={() => { const c = beatQuestRushConfig(rush.run.no, rush.song, rush.difficulty); if (!c) return; BEAT_QUEST_RUSH_LAST.v = null; onPlay(rush.song, rush.difficulty, c); }} />;
+  // 武器の熟練の試練(39-beat-quest-jukuren-trial-ui.jsx)。終わったら、挑んだ熟練の画面へ戻る
+  if (beatQuestJukurenOn()) {
+    const tb = st.battle && st.battle.run && st.battle.run.trial ? st.battle : null;
+    if (tb && tb.over && tb.run.ended && !beatQuestSceneDue(tb)) return <BeatQuestShirenEnd st={st} onDone={() => { beatQuestCarryStop(); return beatQuestTurnClose(); }} />;
+    if (!st.battle && shirenAt) return <BeatQuestShirenBack st={st} at={shirenAt} onBack={() => beatQuestShirenAt(null)} />;
+  }
   // 無限回廊(39-beat-quest-mugen-ui.jsx)。1階ごとに、結果の画面でなく扉の画面へ戻る
   if (beatQuestMugenOn()) {
     const mb = st.battle && st.battle.run && st.battle.run.mugen ? st.battle : null, mBack = () => { BEAT_QUEST_MUGEN_AT.v = false; onBack(); };

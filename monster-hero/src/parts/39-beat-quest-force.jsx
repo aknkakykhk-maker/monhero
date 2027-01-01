@@ -72,6 +72,7 @@ const beatQuestStoryForce = (base, no, train = false, ch = 1) => (!train && BEAT
 // 戦いから、物語・修行の段の決め手 { ratio: 隊の総合力 ÷ 推奨, ch: 章, no: 話 } を出す。物語・修行でなければ null
 const beatQuestDanStory = (b, arms) => {
   const run = b && b.run; if (!run || !(run.story || run.train)) return null;
+  if (run.trial) return { ratio: 1, ch: 1, no: 0 }; // 武器の熟練の試練。敵の強さを隊に合わせているので、譜面も差なし
   const members = Array.isArray(b.members) ? b.members : [], lv = Number(run.trainLv) || Number(run.story) || 1;
   const need = beatQuestDanForce(beatQuestForceNeed(lv, members.length, beatQuestForceGot(arms, lv)), lv, !!run.train, run.ch);
   return { ratio: need > 0 && members.length ? beatQuestForceSum(members) / need : 1, ch: Number(run.ch) || 1, no: Number(run.story) || Number(run.trainLv) || 0, ...(beatQuestLessonFight(run) === 1 ? { tap: true } : {}) /* はじめての1戦目は、叩くだけの譜面 */ };

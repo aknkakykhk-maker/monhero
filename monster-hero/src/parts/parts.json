@@ -676,6 +676,11 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-jukuren-trial.jsx",
+      "role": "ビートクエストの武器の熟練の、節目の試練の計算だけ。24種類 × Lv.30・50・100 の決まり BEAT_QUEST_SHIREN・数え方・隊の能力に合わせた敵の強さ・勝った時に書く物",
+      "pure": true
+    },
+    {
       "file": "39-beat-quest-island-arm.jsx",
       "role": "ビートクエストの第3章の専用武器10本と、伝説の槍グラビティ・プレッシャーの働きの計算だけ。回数や印は1戦の中だけ(保存しない)。呼ぶのは 39-beat-quest-turn.jsx と 39-beat-quest-arm.jsx",
       "pure": true
@@ -725,6 +730,10 @@
     {
       "file": "39-beat-quest-jukuren-ui.jsx",
       "role": "ビートクエストの武器の熟練の画面: ステータスの段 BeatQuestJukurenPart・1種類の30個 BeatQuestJukurenScreen・一覧 BeatQuestJukurenList・戦いの後 BeatQuestJukurenGate(経験値の場面 BeatQuestGrowGate と結果の間)。計算は 39-beat-quest-jukuren.jsx"
+    },
+    {
+      "file": "39-beat-quest-jukuren-trial-ui.jsx",
+      "role": "ビートクエストの武器の熟練の、節目の試練の画面: 入口 BeatQuestShirenScreen・戦いの間の数 BeatQuestShirenTag・終わり BeatQuestShirenEnd。計算は 39-beat-quest-jukuren-trial.jsx"
     },
     {
       "file": "39-beat-quest-lvup.jsx",

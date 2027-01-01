@@ -1316,7 +1316,7 @@ const beatQuestStoryFxRateAt = (st, p, raw, line) => {
 const BEAT_QUEST_FX_BY_FOE_TURN = Object.freeze(['atkDown', 'para']);
 const beatQuestFoeIsBoss = (foe) => !!foe && (foe.kind || 'boss') === 'boss';
 // 物語の印は開始時に付け、遠征の次の戦いにも引き継ぐ。修行の場の主の制限は残す。
-const beatQuestBossTimed = (st) => beatQuestFoeIsBoss(st.foe) && !(st.run && (st.run.story || st.run.mugen)); // 無限回廊の番人にも時間切れは無い
+const beatQuestBossTimed = (st) => beatQuestFoeIsBoss(st.foe) && !(st.run && (st.run.story || st.run.mugen || st.run.trial)); // 無限回廊の番人にも時間切れは無い
 const beatQuestBossOverkill = (st) => beatQuestBossTimed(st) && BEAT_QUEST_TURN_BOSSES.some((x) => x.id === st.bossId);
 const beatQuestFxOn = (who, id) => (who && Array.isArray(who.buffs) ? who.buffs.find((x) => x && x.id === id && x.turns > 0) || null : null);
 const beatQuestFxNum = (who, id) => { const x = beatQuestFxOn(who, id); return x ? Math.max(0, Number(x.v) || 0) : 0; };
@@ -2465,6 +2465,7 @@ const beatQuestFoeAim = (st) => {
     if (port.no === 19 && move === 2) aim = beatQuestPortSealTarget(st);
     if (aim >= 0) return aim;
   }
+  const fixed = st.trial ? beatQuestShirenAim(st) : -1; if (fixed >= 0) return fixed;
   if (st.armed && beatQuestQuirkHas(st, 'aimWeak')) return beatQuestArmWeakest(st);
   const w = st.jk ? beatQuestJukurenAim(st, beatQuestAimWeights(st)) : beatQuestAimWeights(st), sum = w.reduce((n, v) => n + v, 0);
   if (!(sum > 0)) return Math.max(0, st.members.findIndex((m) => m.hp > 0));
@@ -2892,6 +2893,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
   // 物語の山場は撃破か全滅で決着。修行の主は時間切れあり。撃破後も4ラウンド目の終わりまで数えるのは今週のボスだけ。
   // ラウンドの終わり(全員が動いた): 火傷のダメージ。最後の記録に burn として足す(画面は最後の記録を読む)
   if (!st.queue.length && st.foe.hp > 0) { const bv = beatQuestFoeBurnTick(st); if (bv && st.log.length) st.log[st.log.length - 1].burn = bv; }
+  if (st.trial) beatQuestShirenStep(st, st0); // 武器の熟練の試練(39-beat-quest-jukuren-trial.jsx)
   beatQuestPortRevive(st);
   if (st.foe.hp <= 0 && !st.killed) st.killed = true;
   if (st.foe.hp <= 0 && !beatQuestBossOverkill(st)) st.over = 'win';
@@ -2910,6 +2912,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       if (!st.armed) st.members.forEach((m) => { if (Number.isFinite(m.guts)) m.guts = Math.min(beatQuestGutsMaxOf(m), m.guts + Math.round(BEAT_QUEST_GUTS_REGEN * ((m.fx && m.fx.gutsUp) || 1))); });
     }
   }
+  if (st.trial) beatQuestShirenJudge(st);
   if (port && st.over) beatQuestPortEnd(st);
   return st;
 };
@@ -3092,6 +3095,7 @@ const beatQuestRunSettle = (st) => { const next = beatQuestRunSettleBase(st); re
 const beatQuestRunSettleBase = (st) => {
   if (!st.over || !st.run || st.run.settled === st.run.step) return st;
   if (st.run.mugen) { const gained = st.over === 'win' ? Math.max(1, Math.round(beatQuestFightExp(st, ['boss']) * st.run.expK)) : 0; return { ...st, run: { ...st.run, exp: gained, gained, ended: true, settled: st.run.step, drop: [] } }; } // 無限回廊は1階ずつ(落とし物は 39-beat-quest-mugen.jsx)
+  if (st.run.trial) return beatQuestShirenSettle(st);
   if (st.run.lap) return beatQuestLapSettle(st); // 周回の戦いは1戦ずつ受け取る(39-beat-quest-auto.jsx)
   const plan = st.run.replayPlan;
   // 復活を挟んでも山場は一つ。報酬の抽選も経験値の精算も最後の勝利だけ。

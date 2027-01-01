@@ -144,7 +144,7 @@ const BEAT_QUEST_JUKUREN_HOOKS = {
   },
   axe: { // cr ひび / zj 熟練の技の上乗せ。持ち主が倒れても残る
     stay: 1, begin: ({ S, p }, z) => { S.cr = Math.floor((z.cr || 0) * p.carry); S.n = 0; }, keep: ({ S }) => ({ cr: S.cr || 0 }),
-    add: ({ S, p }, n) => { const was = S.cr || 0; S.cr = Math.min(p.max, was + n); S.n = (S.n || 0) + S.cr - was; },
+    add: ({ S, p }, n) => { const was = S.cr || 0; S.all = (S.all || 0) + n; S.cr = Math.min(p.max, was + n); S.n = (S.n || 0) + S.cr - was; },
     mul({ S, p }, { own, mine, jk, crit }) {
       const n = S.cr || 0, v = (1 + p.per * n) * (1 + (S.zj || 0)) * (n >= 5 ? (own ? 1 : 1 + p.at5) * (crit ? 1 + p.crit : 1) : 1);
       return mine ? v * (n >= 3 ? 1 + p.at3 : 1) * (n >= 10 ? 1 + p.at10 : 1) * (1 + p.mine * n) * (jk ? 1 + p.jper * n : 1) : v;
@@ -195,7 +195,7 @@ const BEAT_QUEST_JUKUREN_HOOKS = {
     after(x, { j, t, own, mine, jk, fx }) {
       const { st, S, M, p, i } = x, k = p.x || 1, grd = (n, v) => bqjSoft(x, n, v, 'g'), was = (Number(t.power) || 0) > 0 ? 'a' : 'g';
       if (!own) { S.zt = was; if (M[j].q > 0) M[j].q -= 1; return; } if (jk) bqjSoft(x, bqjLow(st), fx); if (!mine || !p.a) { S.zc = 0; S.zt = was; return; }
-      if (!S.za && !S.zg) this.form(x, jk); S.zt = was; S.zr = 0; S.zn = 1; S.zc = (S.zc || 0) + 1; if (S.za) S.ga = 1; if (S.zg) { S.gg = 1; grd(i, p.g * k); bqjHeal(st, i, p.heal); if (p.low) grd(bqjLow(st), p.low); }
+      if (!S.za && !S.zg) this.form(x, jk); S.zt = was; S.zr = 0; S.zn = 1; S.zc = (S.zc || 0) + 1; S.la = S.za; S.lg = S.zg; if (S.za) S.ga = 1; if (S.zg) { S.gg = 1; grd(i, p.g * k); bqjHeal(st, i, p.heal); if (p.low) grd(bqjLow(st), p.low); }
       const line = [...new Set([...st.queue.slice(1).filter((q) => q.who === 'ally').map((q) => q.i), ...st.members.map((_, n) => (i + 1 + n) % st.members.length)])].filter((n) => n !== i && st.members[n].hp > 0).slice(0, p.pass); // 次に動く仲間から
       for (const n of line) { const e = jk ? p.jp || 1 : 1; Object.assign(M[n], { q: 1, qa: S.za, qx: e }); if (S.zg) grd(n, p.g * k * e); S.n = (S.n || 0) + 1; S.ev = (S.ev || 0) + 1; }
       S.za = 0; S.zg = 0;
@@ -305,7 +305,7 @@ const BEAT_QUEST_JUKUREN_HOOKS = {
       const n = S.za || 0; if (!own) return n >= 3 ? 1 + p.team : 1; const v = jk ? 1 + fx * bqjLife(st) : 1; S.ze = 0; if (!mine) return v; S.ze = p.ex ? Math.min(p.hits, n) : 0;
       return v * (1 + p.per * n) * (1 + p.ex * S.ze) * (S.zr ? 1 + p.ret : 1) * (jk ? 1 + p.jper * n : 1);
     },
-    after(x, { mine, jk }) { const { S, p } = x; bqjFell(x, mine && S.ze >= 3); if (!mine) return; S.zr = 0; if (S.ze) S.ev = (S.ev || 0) + 1; if (p.next && S.za >= 2) S.zw = p.next; if (jk && p.jn) S.zx = p.jn; if (p.weak && S.ze) S.zf = p.weak; S.za = Math.min(p.max, (S.za || 0) + 1); },
+    after(x, { mine, jk }) { const { S, p } = x; bqjFell(x, mine && S.ze >= 3); if (!mine) return; S.was = S.za || 0; S.zr = 0; if (S.ze) S.ev = (S.ev || 0) + 1; if (p.next && S.za >= 2) S.zw = p.next; if (jk && p.jn) S.zx = p.jn; if (p.weak && S.ze) S.zf = p.weak; S.za = Math.min(p.max, (S.za || 0) + 1); },
     take: (x, j) => (j === x.i ? 1 - x.p.dodge * (x.S.za || 0) : 1) * bqjLowGuard(x, j, x.S.za >= 3),
     foe: ({ S }) => { S.zr = 1; },
     grow: [(S) => S.use >= 3, (S, c) => c.win && !!S.fin],
@@ -433,7 +433,7 @@ const beatQuestJukurenHurt = (st, j, to, e) => { if (!(e > 0)) return; bqjEach(s
 const bqjPain = (st, name, ...a) => { const by = {}; bqjEach(st, name, (H, x) => { const v = H[name](x, ...a); if (v > 0 && !(by[x.k] && by[x.k][1] >= v)) by[x.k] = [x, v]; }); for (const [x, v] of Object.values(by)) { bqjDeal(x, v); if (!(st.foe.hp > 0)) x.S.pain = 1; } };
 const beatQuestJukurenFoe = (st, log) => { bqjPain(st, 'foe', log); for (const o of st.jk) o.S.zf = 0; };
 // ラウンドの終わり。ここで倒した時は true(次のラウンドへ進めない)
-const beatQuestJukurenRoundEnd = (st) => { bqjPain(st, 'round'); if (st.foe.hp > 0) return false; beatQuestPortRevive(st); if (st.foe.hp > 0) return false; st.killed = true; if (beatQuestBossOverkill(st)) return false; st.over = 'win'; return true; };
+const beatQuestJukurenRoundEnd = (st) => { bqjPain(st, 'round'); if (st.trial) beatQuestShirenRound(st); if (st.foe.hp > 0) return false; beatQuestPortRevive(st); if (st.foe.hp > 0) return false; st.killed = true; if (beatQuestBossOverkill(st)) return false; st.over = 'win'; return true; };
 const beatQuestJukurenOrder = (st, q) => { let o = q; bqjEach(st, 'order', (H, x) => { o = H.order(x, o); }); return o; };
 
 // ── 育ち(Lv.12・76)の「熟練値 +◯%」 ── 数は行の文から読む(文と数がずれない)

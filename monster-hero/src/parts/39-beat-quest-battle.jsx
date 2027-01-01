@@ -36,6 +36,7 @@ const beatQuestPaleOf = (b, back) => {
 };
 const beatQuestStoryBattleBgStyle = (b, back = false) => {
   const run = b?.run;
+  if (run?.trial) return { '--bq-ch2-battle-bg': `url("${beatQuestShirenArt(run.trial.pic)}")` }; // 武器の熟練の試練
   if (run?.mugen) return { '--bq-ch2-battle-bg': `url("${beatQuestMugenArt(run.pic)}")` };
   if (beatQuestPaleOf(b, back)) return { '--bq-ch2-battle-bg': `url("${BEAT_QUEST_PALE.src}")` };
   // 第3章の修行の場は、その場所の絵で戦う(第1・2章の修行は共通の草原のまま)
@@ -2812,6 +2813,7 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide, onPred, onHurt
         {b.run && b.run.foes.length > 1 ? <span data-beat-quest-run className="steps" role="img" aria-label={`${b.run.foes.length}戦のうち${b.run.step + 1}戦目`}>{b.run.foes.map((_, k) => <i key={k} className={k < b.run.step ? 'done' : k === b.run.step ? 'now' : ''} />)}</span> : null}
         {weak.length ? <span className="tag" data-beat-quest-weak>苦手{weak.map((w) => <BeatQuestEl key={w} el={w} s />)}</span> : null}
         {timed ? <span className={`tag${b.round >= beatQuestRoundsOf(b) ? ' last' : ''}`} data-beat-quest-rounds>{b.round >= beatQuestRoundsOf(b) ? '最後' : 'ターン'} <b>{b.round}/{beatQuestRoundsOf(b)}</b></span> : null}
+        {b.trial ? <BeatQuestShirenTag b={b} /> : null}
         {b.run && b.run.mugen && beatQuestMugenRageNow(b) ? <span className="tag last" data-beat-quest-mugen-rage>敵の攻撃 +{beatQuestMugenRageNow(b)}%</span> : null}
         {marks.map((x, k) => <span key={k} className={`tag ${x.k}`}>{x.t}</span>)}
         {b.killed && beatQuestBossOverkill(b) ? <span data-beat-quest-overkill className="tag up">撃破! 残り{Math.max(0, beatQuestRoundsOf(b) - b.round + 1)}ターンで上乗せ</span> : null}

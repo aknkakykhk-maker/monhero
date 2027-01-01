@@ -84,5 +84,14 @@ const tests = {
     assert(!('jk:katana:3' in T(40, ['jk:katana:3', 'wa:j0-0'], 0).wt)); const m = T(40, ['jk:katana:3', 'wa:j0-0']); assert(m.wt['jk:katana:3']); assert(m.techs.includes('jk:katana:3') || !Q.BEAT_QUEST_ARM_TRIAL[sp]); assert(!('jk:katana:4' in T(40, ['jk:katana:4', 'wa:j0-0']).wt));
     const s = squad(12, ['Mocchi', 'Golem', 'Zan'], [['sword'], ['hammer'], ['scythe']], [{ axe: 30 }], { 0: ['jk:axe:3', 'wa:j0-0'] }), b = solid(go(s)); eq(b.members[0].techs, ['jk:axe:3', 'wa:j0-0']); assert(b.jk.find((o) => o.k === 'axe' && o.i === 0).bare); const d = act(b, 0, 'jk:axe:3'); assert(last(d).v > 0); eq([S(d, 'axe').cr || 0, S(d, 'axe').zj], [0, 0.05], '技の効果だけが動く');
   },
+  '試練72: 始まり・勝ち負け・終わりまで進み、経験値も熟練値も動かない。勝った時だけ、その試練を1つ書く'() {
+    for (const k of KINDS) for (const lv of [30, 50, 100]) {
+      const sp = CAN(k), s = squad(12, [sp, ...['Tiger', 'Suezo', 'Mocchi'].filter((x) => x !== sp).slice(0, 2)], [[k], ['sword'], ['claw']].map((f, i) => (i ? [Q.BEAT_QUEST_ARM_CAN[['Tiger', 'Suezo', 'Mocchi'].filter((x) => x !== sp)[i - 1]].find((x) => x !== k)] : f)), [{ [k]: lv }]); s.jukuren.won = lv > 30 ? { [sp]: { [k]: lv === 100 ? 50 : 30 } } : {};
+      assert.equal(Q.beatQuestShirenWhy(s, sp, k), '', k); assert(Q.beatQuestShirenGoal(k, lv) > 0 && Q.beatQuestShirenRounds(k, lv) > 0); let b = Q.beatQuestShirenBattle(s, sp, k, 9), n = 0; eq(b, json(b)); assert(b.members[0].techs.length > 0 && b.members[0].techs.every((id) => b.members[0].wt[id].form === k), `${k} 使える武器`);
+      while (!b.over && n++ < 300) { const now = Q.beatQuestTurnNow(b), m = now.who === 'ally' && b.members[now.i], t = m && m.techs.find((id) => Q.beatQuestTechCost(Q.beatQuestTechById(m.sp, id, m)) <= m.guts && !Q.beatQuestTechLocked(b, m, Q.beatQuestTechById(m.sp, id, m))); b = Q.beatQuestTurnApply(b, !m || t ? perf(0.95, 24, { allMarv: true }) : 0, m ? t || Q.BEAT_QUEST_REST_ID : null); } assert(b.over, `${k} ${lv}`);
+      const e = Q.beatQuestRunSettle(b); assert(e.run.ended && !e.run.exp && !e.run.jk && !e.run.drop.length); const p = Q.beatQuestShirenResolve({ ...s, jukurenOk: true }, e); eq(Object.keys(p).sort(), b.over === 'win' ? ['battle', 'jukuren'] : ['battle']); if (b.over === 'win') { assert.equal(p.jukuren.won[sp][k], lv); eq(p.jukuren.exp, s.jukuren.exp); assert(!('jukuren' in Q.beatQuestShirenResolve({ ...s, jukuren: p.jukuren }, e)), '2度は書かない'); }
+    }
+    const s = solo('katana', 29); assert(Q.beatQuestShirenWhy(s, key(s.party.members[0]), 'katana')); assert.equal(Q.beatQuestShirenBattle(s, key(s.party.members[0]), 'katana', 1), null);
+  },
 };
 let bad = 0; for (const [name, fn] of Object.entries(tests)) { try { fn(); console.log('OK  ' + name); } catch (e) { bad++; console.log('NG  ' + name + '\n    ' + (e.stack || String(e)).split('\n').slice(0, 7).join('\n    ').slice(0, 900)); } } console.log(bad ? `NG: ${bad}件` : `全部OK(${Object.keys(tests).length}件)`); process.exitCode = bad ? 1 : 0;
