@@ -119,7 +119,11 @@ const QuickAnywhereFloat = ({ screen, children, style, ...rest }) => {
     // 助手の台詞を出し入れするとレイドの位置も変わる。配置が決まってから遠征を置き直す。
     const offComment = ref.current?.hasAttribute('data-expedition-chip') ? HOME_ASSISTANT_COMMENT_STORE.subscribe(onResize) : null;
     if (typeof window !== 'undefined') window.addEventListener('resize', onResize);
-    return () => { offComment?.(); clearTimeout(t1); clearTimeout(t2); clearTimeout(rt); clearInterval(iv); if (typeof window !== 'undefined') { window.removeEventListener('resize', onResize); window.removeEventListener('scroll', onScroll, { capture: true }); } };
+    // HOME の名前が2行になると、画面の幅が同じでも遠征の置き場所が下がる。
+    const header = screen === 'HOME' && document.querySelector('.mh-home-refresh .mh-hr-header');
+    const headerObserver = header && typeof ResizeObserver === 'function' ? new ResizeObserver(onResize) : null;
+    headerObserver?.observe(header);
+    return () => { headerObserver?.disconnect(); offComment?.(); clearTimeout(t1); clearTimeout(t2); clearTimeout(rt); clearInterval(iv); if (typeof window !== 'undefined') { window.removeEventListener('resize', onResize); window.removeEventListener('scroll', onScroll, { capture: true }); } };
   }, [screen]);
   return <button ref={ref} type="button" data-quick-anywhere-spot={spot.hidden ? 'hidden' : spot.slot ? 'slot' : `${spot.side}-${spot.lift}`} {...rest} style={{ ...(style || {}), ...quickAnywhereFloatStyle(spot) }}>{children}</button>;
 };

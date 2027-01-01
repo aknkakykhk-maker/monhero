@@ -110,6 +110,7 @@ const storyBaseWho=(id)=>id; const setNewyearScreen=()=>{}; const windowOnTop=(n
 const bubbleWrap=(t)=>t; const bubbleWrapStyle=()=>undefined;
 const jaWrap=(t)=>t; const JA_LABEL_STYLE=undefined;
 ${(source.match(/const StoryTitleLine = [\s\S]*?\n\);\n/)||[''])[0]}
+${source.match(/const StoryFitLine = [\s\S]*?\n\};\n/)[0]}
 // お話の真ん中のモンスター(2026-10-27・21-assistant.jsx)。ここでは位置を測らず、絵の対応も空にしておく(定義していないと描画ごと落ちる)
 const storyMeasureRef=()=>undefined; const STORY_MONSTER_ART={}; const withMonsterIdleArt=(id,art)=>art;
 ${['17-newyear-omikuji-core.jsx','82-newyear-omikuji.jsx'].map((f)=>fs.readFileSync(path.join(root,'monster-hero/src/parts',f),'utf8')).join('\n')}
