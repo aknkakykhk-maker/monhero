@@ -48,7 +48,7 @@ vm.runInContext(cut('const BEAT_GEAR_QUEST_SLOT_MOVE', '// レア度(§2'), ctx)
 vm.runInContext('var beatGearBaseOf = (it) => it && { id: it.base, slot: it.slot }, beatGearSlotOf = (it) => BEAT_GEAR_QUEST_SLOT_MOVE[it.base] || it.slot, beatQuestGearArtRankOf = (it) => it.rank;', ctx);
 const { transformSync } = require('@babel/core');
 const kit = transformSync(read(kitFile), { presets: [[require.resolve('@babel/preset-react'), { runtime: 'classic' }]], configFile: false, babelrc: false }).code;
-const Z = vm.runInContext(`const BEAT_QUEST_WEAR_IN = {};\n${read(gearFile)}\n${bodyOn}\n${read(kidsFile)}\n${kit}\n({ kids: BEAT_QUEST_WEAR_KIDS, gear: BEAT_QUEST_WEAR_GEAR, forms: BEAT_QUEST_ARMOR_FORM_OF, art: beatQuestArmorArtOf, items: beatQuestWearItems, begin: beatQuestWearBegin, of: beatQuestWearOf, part: beatQuestWearPart, src: beatQuestWearArtSrc, pinsOf: beatQuestWearPins, bow: beatQuestWearBow, see: beatQuestWearSee, all: beatQuestWearSeeAll, one: beatQuestWearSeeOne, reset: () => { BEAT_QUEST_WEAR_SEE.v = null; }, hook: BEAT_QUEST_WEAR_IN, parts: BEAT_QUEST_WEAR_PARTS, pins: beatQuestWearPins })`, ctx);
+const Z = vm.runInContext(`const BEAT_QUEST_WEAR_IN = {};\n${read(gearFile)}\n${bodyOn}\n${read(kidsFile)}\n${kit}\n({ kids: BEAT_QUEST_WEAR_KIDS, gear: BEAT_QUEST_WEAR_GEAR, forms: BEAT_QUEST_ARMOR_FORM_OF, art: beatQuestArmorArtOf, items: beatQuestWearItems, begin: beatQuestWearBegin, of: beatQuestWearOf, part: beatQuestWearPart, src: beatQuestWearArtSrc, pinsOf: beatQuestWearPins, bow: beatQuestWearBow, place: beatQuestWearPlace, see: beatQuestWearSee, all: beatQuestWearSeeAll, one: beatQuestWearSeeOne, reset: () => { BEAT_QUEST_WEAR_SEE.v = null; }, hook: BEAT_QUEST_WEAR_IN, parts: BEAT_QUEST_WEAR_PARTS, pins: beatQuestWearPins })`, ctx);
 const same = (a, b, m) => assert.deepEqual(JSON.parse(JSON.stringify(a)), b, m);
 
 // 仲間にできる子の全部に、体の表がある(抜けると、その子だけ装備が見た目に出ない)。点は数で、左右・上下が逆になっていない
@@ -89,7 +89,17 @@ const m = { sp: 'Mocchi' }, t = { sp: 'Tiger' }, p = { sp: 'Jack' }; Z.begin(m, 
 same(m.worn, [['chest-mask', 'L'], ['arm-ring', 't12'], ['inst-bell', 'U'], ['inst-gear', 'N']]);
 assert(!('worn' in t), 'ダンジョンの装備・消えた品は、見た目に入らない'); assert(!('worn' in p), '付け方の無い子には入らない');
 same(Z.of(m).ranks, { 'chest-mask': 'L', 'arm-ring': 't12', 'inst-bell': 'U', 'inst-gear': 'N' }); assert.equal(Z.of(m), Z.of(m), '同じ装備は同じ物を返す(焼き直さない)');
-same(Z.pins({ 'inst-bell': 1, 'inst-gear': 1, 'charm-jewel': 1, 'charm-flower': 1, 'charm-feathercharm': 1 }, { 'inst-bell': 'U', 'inst-gear': 'N', 'charm-jewel': 'U', 'charm-flower': 'U', 'charm-feathercharm': 'U' }), { 'inst-bell': 'hipL', 'charm-jewel': 'hipR', 'inst-gear': 'hipM', 'charm-flower': 'flower', 'charm-feathercharm': 'plume' }, '下げる物は、同じ所に重ならない');
+const at = (...L) => Z.pins(Object.fromEntries(L.map((n) => [n, {}])), Object.fromEntries(L.map((n) => [n, 'U'])));
+// 品ごとの部位(社長 2027/1/1): 耳・首もと・胸・背中・腰へ散る。ふさがっている時だけ次の所へ
+same(at('inst-bell', 'charm-jewel', 'inst-drum'), { 'inst-bell': 'neck', 'charm-jewel': 'chest', 'inst-drum': 'backR' }, '鈴は首もと・ブローチは胸・太鼓は背中');
+same(at('charm-earring', 'charm-horn', 'inst-gear'), { 'charm-earring': 'ear', 'charm-horn': 'hipR', 'inst-gear': 'hipL' }, '耳飾りは耳・角笛と拍子計は腰');
+same(at('inst-drum', 'inst-fork', 'charm-pouch'), { 'inst-drum': 'backR', 'inst-fork': 'backL', 'charm-pouch': 'hipR' }, '背中の2つは左右へ');
+same(at('chest-pendant', 'inst-bell', 'inst-twinbell', 'charm-nut'), { 'charm-nut': 'hipR', 'inst-bell': 'hipL', 'inst-twinbell': 'hipM' }, '首飾りの時、鈴は腰へ');
+same(at('charm-flower', 'charm-feathercharm', 'inst-feather'), { 'charm-flower': 'flower', 'charm-feathercharm': 'plume', 'inst-feather': 'bow' }, '頭の飾りは3つとも出る');
+{ const A = Object.keys(Z.gear).filter((n) => Z.gear[n].pin); let c = 0; for (const a of A) for (const b of A) for (const d of A) if (a < b && b < d) for (const top of ['', 'chest-pendant', 'chest-mask']) { const q = at(...[a, b, d, top].filter(Boolean)), v = Object.values(q); assert.equal(v.length, 3, `出ない品がある: ${a} ${b} ${d}`); assert.equal(new Set(v).size, 3, `同じ所に付いた: ${JSON.stringify(q)}`); c++; } console.log('OK', `下げる物・頭の飾りは、どの3つの組(${c}通り)でも、3つとも別の所に付く`); }
+same(Z.items({ gear: { items: [{ uid: 'x', base: 'heal_flower', from: 'quest', slot: 'charm', rank: 2 }, { uid: 'y', base: 'flower_crown', from: 'quest', slot: 'charm', rank: 5 }] }, common: null, storyEquip: { members: { Mocchi: { armor: null, acc: ['x', 'y', null] } } } }, 'Mocchi'), [['charm-flower', 'U'], ['charm-flower~2', 't05']], '同じ形の2つ目も出る');
+for (const n of ['inst-bell', 'charm-jewel', 'inst-drum', 'inst-fork', 'charm-horn']) assert.equal(Z.part(n), 'hang', `${n} は、今までと同じ「下げ物」で消せる`); assert.equal(Z.part('charm-earring'), 'head');
+for (const sp of kids) for (const q of ['neck', 'chest', 'backR', 'backL', 'earR', 'earL']) assert(Z.place(Z.kids[sp], q).every(Number.isFinite), `付く所が数でない: ${sp} ${q}`);
 console.log('OK 付けている物だけが、付けた位の絵で見た目になる');
 
 // 部位ごとの表示

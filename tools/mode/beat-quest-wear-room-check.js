@@ -8,7 +8,7 @@
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright'), ROOT = path.resolve(__dirname, '../..'), A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : d; };
 const SP = opt('--sp', ''), TECH = opt('--tech', ''), DPR = Number(opt('--dpr', 3)), PART = { yoko: '844x390', tate: '390x844' }, PARTS = require('../ci/parts').pick(['yoko1', 'yoko2', 'tate1', 'tate2']), HALF = PARTS.length === 1 ? Number(PARTS[0].slice(-1)) - 1 : -1 /* 技の並びの偶数番目か奇数番目。-1 は全部 */, SIZES = opt('--sizes', [...new Set(PARTS.map((p) => PART[p.slice(0, -1)]))].join(',')).split(',').map((v) => v.split('x').map(Number)), RANKS = opt('--ranks', 'U,t14').split(',');
-const SET = ['chest-mantle', 'arm-gauntlet', 'inst-feather', 'inst-bell']; // いちばん面を使う組: 後ろの布・両手・頭の上へ出る羽・いちばん下へ下がる鈴
+const SET = ['chest-mantle', 'arm-gauntlet', 'inst-feather', 'inst-drum']; // いちばん面を使う組: 後ろの布・両手・頭の上へ出る羽・肩の上へ出る背中の太鼓
 const wear = require('./beat-quest-wear-inject.js');
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' }[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }); await new Promise((o) => srv.listen(0, o));

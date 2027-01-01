@@ -2,8 +2,9 @@
 // 見た目だけ。強さ・効果・持ち物は変えない。印 BEAT_QUEST_WEAR_ON が切の間は、本体の差し込み口(BEAT_QUEST_WEAR_IN)へ何も入れない
 // 部位は「付ける枠」ではなく「見える所」で分ける(胸の枠の仮面は頭・お守りの枠の花は頭)
 const BEAT_QUEST_WEAR_PARTS = Object.freeze([['head', '頭'], ['body', '体'], ['arm', '腕'], ['hang', '下げ物']]);
-const BEAT_QUEST_WEAR_HEAD = new Set(['chest-mask', 'charm-flower', 'charm-feathercharm', 'inst-feather', 'kiki-ribbon']);
-const beatQuestWearPart = (name) => (BEAT_QUEST_WEAR_HEAD.has(name) ? 'head' : name.startsWith('chest-') ? 'body' : name.startsWith('arm-') ? 'arm' : 'hang');
+const BEAT_QUEST_WEAR_HEAD = new Set(['chest-mask', 'charm-flower', 'charm-feathercharm', 'inst-feather', 'kiki-ribbon', 'charm-earring']);
+// 首もと・胸・背中に付く品(鈴・ブローチ・太鼓・音叉)も、今までと同じ「下げ物」で消せる(保存の形と意味を変えない)
+const beatQuestWearPart = (name) => { name = name.replace('~2', ''); return (BEAT_QUEST_WEAR_HEAD.has(name) ? 'head' : name.startsWith('chest-') ? 'body' : name.startsWith('arm-') ? 'arm' : 'hang'); };
 
 // ── 部位ごとの表示(社長「部位ごとのオンオフ機能も忘れずに」)。武器の表示(mh_beat_quest_wield_see_v1)は読まない・書かない ──
 //   保存は新しいキー { v:1, all: [全員に見せない部位], off: { 隊員のキー: [見せない部位] } }。無い・壊れている時は、全部見せる。知らない項目・部位は消さずに書き戻す
@@ -43,19 +44,19 @@ const BEAT_QUEST_WEAR_CSS = `
 @media (orientation:landscape) and (max-height:480px){.bqw-see{gap:8px;grid-template-columns:minmax(0,.8fr) minmax(0,1fr)}.bqw-see .pic{height:auto;min-height:150px}.bqw-see .mon{inset:30px 8px 6px}.bqw-see .sw{gap:2px 6px}}`;
 
 // ── いま付けている物 ──
-// 隊員 key の防具とアクセを、見た目の [名前, 位] で返す。絵の無い物(ダンジョンの装備など)は入らない。同じ絵が2つなら1つだけ
+// 隊員 key の防具とアクセを、見た目の [名前, 位] で返す。絵の無い物(ダンジョンの装備など)は入らない。同じ形が2つなら、2つ目は名前に ~2 を付ける
 // 1品の見た目の [名前, 位]。姿に出ない品は null。ききのリボンだけは、絵の置き場所が別(images/accessory・位は10まで)
 const beatQuestWearNameOf = (it) => {
   if (it && /^kiki_ribbon_[nurl]$/.test(it.base)) { const r = it.from === 'dungeon' ? 'nurl'.indexOf(it.base.slice(-1)) + 1 /* ダンジョンの品は、レア度ごとの絵で決まる */ : Math.min(10, beatQuestGearArtRankOf(it) || 1); return ['kiki-ribbon', r <= 4 ? 'NURL'[r - 1] : `t${String(r).padStart(2, '0')}`]; }
   const a = it && /\/([a-z]+-[a-z]+)-(\w+)\.webp$/.exec(beatQuestArmorArtOf(it)); return a && BEAT_QUEST_WEAR_GEAR[a[1]] && BEAT_QUEST_WEAR_GEAR[a[1]][a[2]] ? [a[1], a[2]] : null;
 };
-const beatQuestWearArtSrc = (name, rank) => `images/${name === 'kiki-ribbon' ? 'accessory' : 'beat-quest-armor'}/${name}-${rank}.webp`;
+const beatQuestWearArtSrc = (name, rank) => `images/${name.startsWith('kiki-ribbon') ? 'accessory' : 'beat-quest-armor'}/${name.replace('~2', '')}-${rank}.webp`;
 const beatQuestWearItems = (equip, key) => {
   const bag = (equip && ((equip.common && equip.common.gear) || equip.gear)) || {}, by = new Map((Array.isArray(bag.items) ? bag.items : []).map((it) => [it.uid, it]));
   const row = equip && equip.storyEquip && equip.storyEquip.members && equip.storyEquip.members[key], old = (equip && ((equip.common && equip.common.loadout && equip.common.loadout.quest && equip.common.loadout.quest[key]) || (equip.loadout && equip.loadout[key]))) || {};
   const out = new Map();
   for (const uid of equip && equip.storyEquip ? [row && row.armor, ...((row && row.acc) || [])] : [old.chest, old.arm, old.charm, old.inst]) {
-    const a = uid && by.has(uid) ? beatQuestWearNameOf(by.get(uid)) : null; if (a && !out.has(a[0])) out.set(...a);
+    const a = uid && by.has(uid) ? beatQuestWearNameOf(by.get(uid)) : null; if (!a) continue; const n = out.has(a[0]) ? `${a[0]}~2` : a[0]; if (!out.has(n) && BEAT_QUEST_WEAR_GEAR[n]) out.set(n, a[1]); // 同じ形の2つ目は、別の所に付ける
   }
   return [...out];
 };

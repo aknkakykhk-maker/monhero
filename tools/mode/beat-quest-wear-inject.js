@@ -4,7 +4,7 @@
 'use strict';
 const fs = require('node:fs'), path = require('node:path');
 const { transformSync } = require('@babel/core');
-const DIR = path.resolve(__dirname, '../../monster-hero/src/parts');
+const DIR = process.env.WEAR_DIR || path.resolve(__dirname, '../../monster-hero/src/parts'); // WEAR_DIR … 前と後を比べる時、前の部品を置いたフォルダ(beat-quest-wear-sheet.js だけ)
 const FILES = ['39-beat-quest-wear-gear.jsx', '39-beat-quest-wear.jsx', '39-beat-quest-wear-kids.jsx', '39-beat-quest-wear-kit.jsx'];
 const parse = (s) => (!s || s === 'none' ? [] : s.split('+').map((v) => v.split(':')));
 // まだ配信に入っていない部品だけ(入っている物は二重に入れない)
