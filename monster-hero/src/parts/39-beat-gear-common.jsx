@@ -397,7 +397,7 @@ const beatGearArmorReadRecord = (raw) => {
   const items = raw.items.map((it) => {
     if (!it || !beatQuestArmorUidOk(it.uid) || it.uid <= previous
       || !beatQuestArmorDropMeta(it.base, it.armorTier, it.rarity)
-      || !Number.isInteger(it.plus) || it.plus < 0 || it.plus > beatQuestGearPlusMaxOf(it)
+      || !Number.isInteger(it.plus) || it.plus < 0 || it.plus > beatQuestGearPlusReadOf(it)
       || !Number.isInteger(it.star) || it.star < 1 || it.star > BEAT_QUEST_FORGE.starMax) throw beatGearArmorError();
     previous = it.uid;
     return { uid: it.uid, base: it.base, armorTier: it.armorTier, rarity: it.rarity, plus: it.plus, star: it.star };

@@ -1,0 +1,229 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="938" viewBox="0 0 1024 938" role="img" aria-labelledby="heading about">
+<title id="heading">第8話から第20話の実測値</title>
+<desc id="about">上から、成績80％の初回勝率、直行時の勝利後のライフ、成績60％の初回勝率。各段を別に測定し、第1章と第2章の境界を縦の点線で示した。</desc>
+<style>text{font:16px "Noto Sans CJK JP","Hiragino Sans","Yu Gothic",sans-serif;fill:#17364b}.h{font-size:26px;font-weight:700}.sub{font-size:20px;font-weight:700}.muted{fill:#486577}.caption{font-size:15px;fill:#486577}.title{fill:#f7fffb;font-size:26px;font-weight:700}.wh{fill:#c5e8f1}</style>
+<rect x="0" y="0" width="1024" height="938" rx="16" fill="#eef3f6"/>
+<rect x="0" y="0" width="1024" height="82" rx="0" fill="#133950"/>
+<text x="28" y="37" class="title" text-anchor="start">港町ミナトーン　｜　第1章の終わりから第2章へ</text>
+<text x="28" y="65" class="wh" text-anchor="start">成績は各手で上下8ポイント。拾った武器と防具、EXを使用。第10・15・20話が山場。</text>
+<rect x="14" y="94" width="996" height="270" rx="12" fill="white"/>
+<text x="34" y="124" class="sub" text-anchor="start">成績80％　｜　初回勝率の変化</text>
+<path d="M42 142 L70 142" stroke="#5c6c7f" fill="none" stroke-width="2.6" stroke-dasharray="6 5"/>
+<text x="78" y="148" class="" text-anchor="start">前回の直行</text>
+<path d="M266 142 L294 142" stroke="#2464bb" fill="none" stroke-width="2.6" />
+<circle cx="280" cy="142" r="4.5" fill="#2464bb" stroke="white" stroke-width="1.4"/>
+<text x="302" y="148" class="" text-anchor="start">今回の直行</text>
+<path d="M513 142 L541 142" stroke="#007969" fill="none" stroke-width="2.6" />
+<path d="M527 136 l6 6 -6 6 -6 -6z" stroke="white" stroke-width="1.2" fill="#007969"/>
+<text x="549" y="148" class="" text-anchor="start">各話2周＋武器強化</text>
+<rect x="76" y="158" width="197" height="139" rx="0" fill="#eff6fb"/>
+<path d="M82 288.0 L984 288.0" stroke="#d6e1e7" fill="none" stroke-width="1" />
+<text x="70" y="293.0" class="caption" text-anchor="end">40％</text>
+<path d="M82 267.0 L984 267.0" stroke="#d6e1e7" fill="none" stroke-width="1" />
+<text x="70" y="272.0" class="caption" text-anchor="end">50％</text>
+<path d="M82 246.0 L984 246.0" stroke="#d6e1e7" fill="none" stroke-width="1" />
+<text x="70" y="251.0" class="caption" text-anchor="end">60％</text>
+<path d="M82 225.0 L984 225.0" stroke="#d6e1e7" fill="none" stroke-width="1" />
+<text x="70" y="230.0" class="caption" text-anchor="end">70％</text>
+<path d="M82 204.0 L984 204.0" stroke="#d6e1e7" fill="none" stroke-width="1" />
+<text x="70" y="209.0" class="caption" text-anchor="end">80％</text>
+<path d="M82 183.0 L984 183.0" stroke="#d6e1e7" fill="none" stroke-width="1" />
+<text x="70" y="188.0" class="caption" text-anchor="end">90％</text>
+<path d="M82 162.0 L984 162.0" stroke="#d6e1e7" fill="none" stroke-width="1" />
+<text x="70" y="167.0" class="caption" text-anchor="end">100％</text>
+<path d="M273 155 L273 302" stroke="#8198aa" fill="none" stroke-width="1.4" stroke-dasharray="3 4"/>
+<text x="88" y="316" class="muted" text-anchor="middle">8</text>
+<text x="162" y="316" class="muted" text-anchor="middle">9</text>
+<text x="236" y="316" class="muted" text-anchor="middle">10</text>
+<text x="310" y="316" class="muted" text-anchor="middle">11</text>
+<text x="384" y="316" class="muted" text-anchor="middle">12</text>
+<text x="458" y="316" class="muted" text-anchor="middle">13</text>
+<text x="532" y="316" class="muted" text-anchor="middle">14</text>
+<text x="606" y="316" class="muted" text-anchor="middle">15</text>
+<text x="680" y="316" class="muted" text-anchor="middle">16</text>
+<text x="754" y="316" class="muted" text-anchor="middle">17</text>
+<text x="828" y="316" class="muted" text-anchor="middle">18</text>
+<text x="902" y="316" class="muted" text-anchor="middle">19</text>
+<text x="976" y="316" class="muted" text-anchor="middle">20</text>
+<text x="43" y="316" class="muted" text-anchor="start">話</text>
+<polyline points="88,162.0 162,162.0 236,162.0 310,162.0 384,162.0 458,162.0 532,162.0 606,162.0 680,162.0 754,162.0 828,162.0 902,162.0 976,162.0" fill="none" stroke="#5c6c7f" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<polyline points="88,162.0 162,162.0 236,162.0 310,167.2 384,175.1 458,180.4 532,169.0 606,185.6 680,177.8 754,170.8 828,182.1 902,168.1 976,207.5" fill="none" stroke="#007969" stroke-width="3.3" stroke-linejoin="round" />
+<path d="M88 156.0 l6 6 -6 6 -6 -6z" stroke="white" stroke-width="1.2" fill="#007969"/>
+<path d="M162 156.0 l6 6 -6 6 -6 -6z" stroke="white" stroke-width="1.2" fill="#007969"/>
+<path d="M236 156.0 l6 6 -6 6 -6 -6z" stroke="white" stroke-width="1.2" fill="#007969"/>
+<path d="M310 161.2 l6 6 -6 6 -6 -6z" stroke="white" stroke-width="1.2" fill="#007969"/>
+<path d="M384 169.1 l6 6 -6 6 -6 -6z" stroke="white" stroke-width="1.2" fill="#007969"/>
+<path d="M458 174.4 l6 6 -6 6 -6 -6z" stroke="white" stroke-width="1.2" fill="#007969"/>
+<path d="M532 163.0 l6 6 -6 6 -6 -6z" stroke="white" stroke-width="1.2" fill="#007969"/>
+<path d="M606 179.6 l6 6 -6 6 -6 -6z" stroke="white" stroke-width="1.2" fill="#007969"/>
+<path d="M680 171.8 l6 6 -6 6 -6 -6z" stroke="white" stroke-width="1.2" fill="#007969"/>
+<path d="M754 164.8 l6 6 -6 6 -6 -6z" stroke="white" stroke-width="1.2" fill="#007969"/>
+<path d="M828 176.1 l6 6 -6 6 -6 -6z" stroke="white" stroke-width="1.2" fill="#007969"/>
+<path d="M902 162.1 l6 6 -6 6 -6 -6z" stroke="white" stroke-width="1.2" fill="#007969"/>
+<path d="M976 201.5 l6 6 -6 6 -6 -6z" stroke="white" stroke-width="1.2" fill="#007969"/>
+<polyline points="88,162.0 162,162.0 236,162.0 310,183.0 384,183.9 458,183.0 532,183.0 606,192.6 680,190.0 754,183.9 828,188.2 902,182.1 976,207.5" fill="none" stroke="#2464bb" stroke-width="3.3" stroke-linejoin="round" />
+<circle cx="88" cy="162.0" r="4.5" fill="#2464bb" stroke="white" stroke-width="1.4"/>
+<circle cx="162" cy="162.0" r="4.5" fill="#2464bb" stroke="white" stroke-width="1.4"/>
+<circle cx="236" cy="162.0" r="4.5" fill="#2464bb" stroke="white" stroke-width="1.4"/>
+<circle cx="310" cy="183.0" r="4.5" fill="#2464bb" stroke="white" stroke-width="1.4"/>
+<circle cx="384" cy="183.9" r="4.5" fill="#2464bb" stroke="white" stroke-width="1.4"/>
+<circle cx="458" cy="183.0" r="4.5" fill="#2464bb" stroke="white" stroke-width="1.4"/>
+<circle cx="532" cy="183.0" r="4.5" fill="#2464bb" stroke="white" stroke-width="1.4"/>
+<circle cx="606" cy="192.6" r="4.5" fill="#2464bb" stroke="white" stroke-width="1.4"/>
+<circle cx="680" cy="190.0" r="4.5" fill="#2464bb" stroke="white" stroke-width="1.4"/>
+<circle cx="754" cy="183.9" r="4.5" fill="#2464bb" stroke="white" stroke-width="1.4"/>
+<circle cx="828" cy="188.2" r="4.5" fill="#2464bb" stroke="white" stroke-width="1.4"/>
+<circle cx="902" cy="182.1" r="4.5" fill="#2464bb" stroke="white" stroke-width="1.4"/>
+<circle cx="976" cy="207.5" r="4.5" fill="#2464bb" stroke="white" stroke-width="1.4"/>
+<text x="34" y="347" class="caption" text-anchor="start">240組に占める初回勝利の割合。破線は前回の直行。第8〜10話の敵の強さは変えていません。</text>
+<rect x="14" y="375" width="996" height="270" rx="12" fill="white"/>
+<text x="34" y="405" class="sub" text-anchor="start">成績80％　｜　寄り道せずに勝った時の残りライフ</text>
+<path d="M42 423 L70 423" stroke="#5c6c7f" fill="none" stroke-width="2.6" stroke-dasharray="6 5"/>
+<text x="78" y="429" class="" text-anchor="start">前回のボス後</text>
+<path d="M267 423 L295 423" stroke="#2464bb" fill="none" stroke-width="2.6" />
+<circle cx="281" cy="423" r="4.5" fill="#2464bb" stroke="white" stroke-width="1.4"/>
+<text x="303" y="429" class="" text-anchor="start">今回のボス後</text>
+<path d="M514 423 L542 423" stroke="#a15a04" fill="none" stroke-width="2.6" />
+<rect x="524" y="419" width="8" height="8" fill="#fff" stroke="#a15a04" stroke-width="2.4"/>
+<text x="550" y="429" class="" text-anchor="start">今回の道中2戦後（到達組）</text>
+<rect x="76" y="439" width="197" height="139" rx="0" fill="#eff6fb"/>
+<path d="M82 569.0 L984 569.0" stroke="#d6e1e7" fill="none" stroke-width="1" />
+<text x="70" y="574.0" class="caption" text-anchor="end">0％</text>
+<path d="M82 543.8 L984 543.8" stroke="#d6e1e7" fill="none" stroke-width="1" />
+<text x="70" y="548.8" class="caption" text-anchor="end">20％</text>
+<path d="M82 518.6 L984 518.6" stroke="#d6e1e7" fill="none" stroke-width="1" />
+<text x="70" y="523.6" class="caption" text-anchor="end">40％</text>
+<path d="M82 493.4 L984 493.4" stroke="#d6e1e7" fill="none" stroke-width="1" />
+<text x="70" y="498.4" class="caption" text-anchor="end">60％</text>
+<path d="M82 468.2 L984 468.2" stroke="#d6e1e7" fill="none" stroke-width="1" />
+<text x="70" y="473.2" class="caption" text-anchor="end">80％</text>
+<path d="M82 443.0 L984 443.0" stroke="#d6e1e7" fill="none" stroke-width="1" />
+<text x="70" y="448.0" class="caption" text-anchor="end">100％</text>
+<path d="M273 436 L273 583" stroke="#8198aa" fill="none" stroke-width="1.4" stroke-dasharray="3 4"/>
+<text x="88" y="597" class="muted" text-anchor="middle">8</text>
+<text x="162" y="597" class="muted" text-anchor="middle">9</text>
+<text x="236" y="597" class="muted" text-anchor="middle">10</text>
+<text x="310" y="597" class="muted" text-anchor="middle">11</text>
+<text x="384" y="597" class="muted" text-anchor="middle">12</text>
+<text x="458" y="597" class="muted" text-anchor="middle">13</text>
+<text x="532" y="597" class="muted" text-anchor="middle">14</text>
+<text x="606" y="597" class="muted" text-anchor="middle">15</text>
+<text x="680" y="597" class="muted" text-anchor="middle">16</text>
+<text x="754" y="597" class="muted" text-anchor="middle">17</text>
+<text x="828" y="597" class="muted" text-anchor="middle">18</text>
+<text x="902" y="597" class="muted" text-anchor="middle">19</text>
+<text x="976" y="597" class="muted" text-anchor="middle">20</text>
+<text x="43" y="597" class="muted" text-anchor="start">話</text>
+<polyline points="88,475.7 162,469.1 236,468.7 310,471.7 384,475.4 458,469.1 532,468.3 606,474.7 680,482.2 754,477.3 828,473.1 902,482.0 976,477.2" fill="none" stroke="#5c6c7f" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<polyline points="88,475.7 162,469.1 236,468.7 310,525.8 384,529.1 458,512.0 532,525.0 606,531.4 680,521.6 754,521.1 828,531.6 902,515.5 976,532.3" fill="none" stroke="#2464bb" stroke-width="3.3" stroke-linejoin="round" />
+<circle cx="88" cy="475.7" r="4.5" fill="#2464bb" stroke="white" stroke-width="1.4"/>
+<circle cx="162" cy="469.1" r="4.5" fill="#2464bb" stroke="white" stroke-width="1.4"/>
+<circle cx="236" cy="468.7" r="4.5" fill="#2464bb" stroke="white" stroke-width="1.4"/>
+<circle cx="310" cy="525.8" r="4.5" fill="#2464bb" stroke="white" stroke-width="1.4"/>
+<circle cx="384" cy="529.1" r="4.5" fill="#2464bb" stroke="white" stroke-width="1.4"/>
+<circle cx="458" cy="512.0" r="4.5" fill="#2464bb" stroke="white" stroke-width="1.4"/>
+<circle cx="532" cy="525.0" r="4.5" fill="#2464bb" stroke="white" stroke-width="1.4"/>
+<circle cx="606" cy="531.4" r="4.5" fill="#2464bb" stroke="white" stroke-width="1.4"/>
+<circle cx="680" cy="521.6" r="4.5" fill="#2464bb" stroke="white" stroke-width="1.4"/>
+<circle cx="754" cy="521.1" r="4.5" fill="#2464bb" stroke="white" stroke-width="1.4"/>
+<circle cx="828" cy="531.6" r="4.5" fill="#2464bb" stroke="white" stroke-width="1.4"/>
+<circle cx="902" cy="515.5" r="4.5" fill="#2464bb" stroke="white" stroke-width="1.4"/>
+<circle cx="976" cy="532.3" r="4.5" fill="#2464bb" stroke="white" stroke-width="1.4"/>
+<polyline points="88,476.0 162,469.0 236,459.5 310,491.1 384,489.1 458,507.4 532,496.1 606,495.4 680,495.5 754,498.7 828,485.7 902,501.3 976,492.4" fill="none" stroke="#a15a04" stroke-width="3.3" stroke-linejoin="round" />
+<rect x="84" y="472.0" width="8" height="8" fill="#fff" stroke="#a15a04" stroke-width="2.4"/>
+<rect x="158" y="465.0" width="8" height="8" fill="#fff" stroke="#a15a04" stroke-width="2.4"/>
+<rect x="232" y="455.5" width="8" height="8" fill="#fff" stroke="#a15a04" stroke-width="2.4"/>
+<rect x="306" y="487.1" width="8" height="8" fill="#fff" stroke="#a15a04" stroke-width="2.4"/>
+<rect x="380" y="485.1" width="8" height="8" fill="#fff" stroke="#a15a04" stroke-width="2.4"/>
+<rect x="454" y="503.4" width="8" height="8" fill="#fff" stroke="#a15a04" stroke-width="2.4"/>
+<rect x="528" y="492.1" width="8" height="8" fill="#fff" stroke="#a15a04" stroke-width="2.4"/>
+<rect x="602" y="491.4" width="8" height="8" fill="#fff" stroke="#a15a04" stroke-width="2.4"/>
+<rect x="676" y="491.5" width="8" height="8" fill="#fff" stroke="#a15a04" stroke-width="2.4"/>
+<rect x="750" y="494.7" width="8" height="8" fill="#fff" stroke="#a15a04" stroke-width="2.4"/>
+<rect x="824" y="481.7" width="8" height="8" fill="#fff" stroke="#a15a04" stroke-width="2.4"/>
+<rect x="898" y="497.3" width="8" height="8" fill="#fff" stroke="#a15a04" stroke-width="2.4"/>
+<rect x="972" y="488.4" width="8" height="8" fill="#fff" stroke="#a15a04" stroke-width="2.4"/>
+<text x="34" y="628" class="caption" text-anchor="start">ボス後は勝った隊だけの平均。道中後はボス戦前の回復が入る前で、道中敗北を含みます。</text>
+<rect x="14" y="656" width="996" height="270" rx="12" fill="white"/>
+<text x="34" y="686" class="sub" text-anchor="start">成績60％　｜　準備による初回勝率の違い</text>
+<path d="M42 704 L70 704" stroke="#bd442d" fill="none" stroke-width="2.6" />
+<circle cx="56" cy="704" r="4.5" fill="#bd442d" stroke="white" stroke-width="1.4"/>
+<text x="78" y="710" class="" text-anchor="start">直行</text>
+<path d="M265 704 L293 704" stroke="#2464bb" fill="none" stroke-width="2.6" />
+<rect x="275" y="700" width="8" height="8" fill="#fff" stroke="#2464bb" stroke-width="2.4"/>
+<text x="301" y="710" class="" text-anchor="start">各話2周</text>
+<path d="M513 704 L541 704" stroke="#007969" fill="none" stroke-width="2.6" />
+<path d="M527 698 l6 6 -6 6 -6 -6z" stroke="white" stroke-width="1.2" fill="#007969"/>
+<text x="549" y="710" class="" text-anchor="start">各話2周＋ライフ重視の防具</text>
+<rect x="76" y="720" width="197" height="139" rx="0" fill="#eff6fb"/>
+<path d="M82 850.0 L984 850.0" stroke="#d6e1e7" fill="none" stroke-width="1" />
+<text x="70" y="855.0" class="caption" text-anchor="end">0％</text>
+<path d="M82 824.8 L984 824.8" stroke="#d6e1e7" fill="none" stroke-width="1" />
+<text x="70" y="829.8" class="caption" text-anchor="end">20％</text>
+<path d="M82 799.6 L984 799.6" stroke="#d6e1e7" fill="none" stroke-width="1" />
+<text x="70" y="804.6" class="caption" text-anchor="end">40％</text>
+<path d="M82 774.4 L984 774.4" stroke="#d6e1e7" fill="none" stroke-width="1" />
+<text x="70" y="779.4" class="caption" text-anchor="end">60％</text>
+<path d="M82 749.2 L984 749.2" stroke="#d6e1e7" fill="none" stroke-width="1" />
+<text x="70" y="754.2" class="caption" text-anchor="end">80％</text>
+<path d="M82 724.0 L984 724.0" stroke="#d6e1e7" fill="none" stroke-width="1" />
+<text x="70" y="729.0" class="caption" text-anchor="end">100％</text>
+<path d="M273 717 L273 864" stroke="#8198aa" fill="none" stroke-width="1.4" stroke-dasharray="3 4"/>
+<text x="88" y="878" class="muted" text-anchor="middle">8</text>
+<text x="162" y="878" class="muted" text-anchor="middle">9</text>
+<text x="236" y="878" class="muted" text-anchor="middle">10</text>
+<text x="310" y="878" class="muted" text-anchor="middle">11</text>
+<text x="384" y="878" class="muted" text-anchor="middle">12</text>
+<text x="458" y="878" class="muted" text-anchor="middle">13</text>
+<text x="532" y="878" class="muted" text-anchor="middle">14</text>
+<text x="606" y="878" class="muted" text-anchor="middle">15</text>
+<text x="680" y="878" class="muted" text-anchor="middle">16</text>
+<text x="754" y="878" class="muted" text-anchor="middle">17</text>
+<text x="828" y="878" class="muted" text-anchor="middle">18</text>
+<text x="902" y="878" class="muted" text-anchor="middle">19</text>
+<text x="976" y="878" class="muted" text-anchor="middle">20</text>
+<text x="43" y="878" class="muted" text-anchor="start">話</text>
+<polyline points="88,745.0 162,756.0 236,791.2 310,770.7 384,766.5 458,762.9 532,767.0 606,775.5 680,757.1 754,762.9 828,766.0 902,769.7 976,791.7" fill="none" stroke="#2464bb" stroke-width="3.3" stroke-linejoin="round" />
+<rect x="84" y="741.0" width="8" height="8" fill="#fff" stroke="#2464bb" stroke-width="2.4"/>
+<rect x="158" y="752.0" width="8" height="8" fill="#fff" stroke="#2464bb" stroke-width="2.4"/>
+<rect x="232" y="787.2" width="8" height="8" fill="#fff" stroke="#2464bb" stroke-width="2.4"/>
+<rect x="306" y="766.7" width="8" height="8" fill="#fff" stroke="#2464bb" stroke-width="2.4"/>
+<rect x="380" y="762.5" width="8" height="8" fill="#fff" stroke="#2464bb" stroke-width="2.4"/>
+<rect x="454" y="758.9" width="8" height="8" fill="#fff" stroke="#2464bb" stroke-width="2.4"/>
+<rect x="528" y="763.0" width="8" height="8" fill="#fff" stroke="#2464bb" stroke-width="2.4"/>
+<rect x="602" y="771.5" width="8" height="8" fill="#fff" stroke="#2464bb" stroke-width="2.4"/>
+<rect x="676" y="753.1" width="8" height="8" fill="#fff" stroke="#2464bb" stroke-width="2.4"/>
+<rect x="750" y="758.9" width="8" height="8" fill="#fff" stroke="#2464bb" stroke-width="2.4"/>
+<rect x="824" y="762.0" width="8" height="8" fill="#fff" stroke="#2464bb" stroke-width="2.4"/>
+<rect x="898" y="765.7" width="8" height="8" fill="#fff" stroke="#2464bb" stroke-width="2.4"/>
+<rect x="972" y="787.7" width="8" height="8" fill="#fff" stroke="#2464bb" stroke-width="2.4"/>
+<polyline points="88,745.0 162,756.0 236,791.2 310,740.8 384,738.7 458,739.8 532,740.8 606,744.0 680,736.1 754,735.5 828,735.0 902,737.6 976,740.8" fill="none" stroke="#007969" stroke-width="3.3" stroke-linejoin="round" />
+<path d="M88 739.0 l6 6 -6 6 -6 -6z" stroke="white" stroke-width="1.2" fill="#007969"/>
+<path d="M162 750.0 l6 6 -6 6 -6 -6z" stroke="white" stroke-width="1.2" fill="#007969"/>
+<path d="M236 785.2 l6 6 -6 6 -6 -6z" stroke="white" stroke-width="1.2" fill="#007969"/>
+<path d="M310 734.8 l6 6 -6 6 -6 -6z" stroke="white" stroke-width="1.2" fill="#007969"/>
+<path d="M384 732.7 l6 6 -6 6 -6 -6z" stroke="white" stroke-width="1.2" fill="#007969"/>
+<path d="M458 733.8 l6 6 -6 6 -6 -6z" stroke="white" stroke-width="1.2" fill="#007969"/>
+<path d="M532 734.8 l6 6 -6 6 -6 -6z" stroke="white" stroke-width="1.2" fill="#007969"/>
+<path d="M606 738.0 l6 6 -6 6 -6 -6z" stroke="white" stroke-width="1.2" fill="#007969"/>
+<path d="M680 730.1 l6 6 -6 6 -6 -6z" stroke="white" stroke-width="1.2" fill="#007969"/>
+<path d="M754 729.5 l6 6 -6 6 -6 -6z" stroke="white" stroke-width="1.2" fill="#007969"/>
+<path d="M828 729.0 l6 6 -6 6 -6 -6z" stroke="white" stroke-width="1.2" fill="#007969"/>
+<path d="M902 731.6 l6 6 -6 6 -6 -6z" stroke="white" stroke-width="1.2" fill="#007969"/>
+<path d="M976 734.8 l6 6 -6 6 -6 -6z" stroke="white" stroke-width="1.2" fill="#007969"/>
+<polyline points="88,751.3 162,762.3 236,797.0 310,780.2 384,768.6 458,767.6 532,769.1 606,781.2 680,766.5 754,769.1 828,772.8 902,783.9 976,801.2" fill="none" stroke="#bd442d" stroke-width="3.3" stroke-linejoin="round" />
+<circle cx="88" cy="751.3" r="4.5" fill="#bd442d" stroke="white" stroke-width="1.4"/>
+<circle cx="162" cy="762.3" r="4.5" fill="#bd442d" stroke="white" stroke-width="1.4"/>
+<circle cx="236" cy="797.0" r="4.5" fill="#bd442d" stroke="white" stroke-width="1.4"/>
+<circle cx="310" cy="780.2" r="4.5" fill="#bd442d" stroke="white" stroke-width="1.4"/>
+<circle cx="384" cy="768.6" r="4.5" fill="#bd442d" stroke="white" stroke-width="1.4"/>
+<circle cx="458" cy="767.6" r="4.5" fill="#bd442d" stroke="white" stroke-width="1.4"/>
+<circle cx="532" cy="769.1" r="4.5" fill="#bd442d" stroke="white" stroke-width="1.4"/>
+<circle cx="606" cy="781.2" r="4.5" fill="#bd442d" stroke="white" stroke-width="1.4"/>
+<circle cx="680" cy="766.5" r="4.5" fill="#bd442d" stroke="white" stroke-width="1.4"/>
+<circle cx="754" cy="769.1" r="4.5" fill="#bd442d" stroke="white" stroke-width="1.4"/>
+<circle cx="828" cy="772.8" r="4.5" fill="#bd442d" stroke="white" stroke-width="1.4"/>
+<circle cx="902" cy="783.9" r="4.5" fill="#bd442d" stroke="white" stroke-width="1.4"/>
+<circle cx="976" cy="801.2" r="4.5" fill="#bd442d" stroke="white" stroke-width="1.4"/>
+<text x="34" y="909" class="caption" text-anchor="start">ライフ重視は第11話から。全条件で武器強化・修行なし。未到達を含む各240組で比較しました。</text>
+</svg>
