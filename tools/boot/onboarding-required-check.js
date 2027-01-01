@@ -1,3 +1,4 @@
+require('./auto-seed').ownStories('はじめて遊ぶ人の登録の流れを確かめる'); // お話の種を自動で入れない
 const { passTitle } = require('./pass-boot');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // はじめて遊ぶ人が「名前とアイコンを決める画面」を必ず通ることを、実際のブラウザで確かめる。
