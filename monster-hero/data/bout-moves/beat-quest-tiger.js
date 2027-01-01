@@ -382,7 +382,7 @@
     se: [['jump', 'mb-p-leap-l', -7], ['spin', 'mb-p-spin', -6], ['dive', 'mb-p-swing-l', -6], ['saw', 'mb-p-hit-m', -5, 1.1], ['saw', 'mb-p-grind', -10], ['drop', 'mb-p-hit-l', -2, 0.85], ['drop', 'mb-p-crater', -4], ['land', 'mb-p-thud', -10]],
   };
 
-  // ---- 氷狼一刀(刀の熟練の技・ランク5): 雪の夜。氷の大狼の影が後ろに立ち、体に重なって消える。1歩で駆けぬけて、もう元の場所で背を向けている。降る雪は空で止まったまま、音も無い。遅れて1本の線が走り、敵は氷の柱ごと、ななめにずれる。上半分がすべり落ちて、顔だけ出た敵がふるえる。刀の「ちん」で残りも砕けて、雪も動き出す。終わりは、犬のように体をふるって雪を飛ばす ----
+  // ---- 終狼氷刃(刀の熟練の技・ランク5): 雪の夜。氷の大狼の影が後ろに立ち、体に重なって消える。1歩で駆けぬけて、もう元の場所で背を向けている。降る雪は空で止まったまま、音も無い。遅れて1本の線が走り、敵は氷の柱ごと、ななめにずれる。上半分がすべり落ちて、顔だけ出た敵がふるえる。刀の「ちん」で残りも砕けて、雪も動き出す。終わりは、犬のように体をふるって雪を飛ばす ----
   // 氷のかたまり(敵を丸ごと包む大きさ)を、刃の線で上と下に切り分けた2枚。左が切られて下がる側
   const ICE9 = [420, 440], iceCut = (top) => [...ICE9, (x) => { const P = [[0, 306], [420, 196]]; x.beginPath(); x.moveTo(...P[0]); x.lineTo(...P[1]); x.lineTo(420, top ? 0 : 440); x.lineTo(0, top ? 0 : 440); x.closePath(); x.save(); x.clip(); for (const [k, a, b, w, h, r] of [[1, 14, 96, 176, 350, -0.10], [2, 232, 118, 176, 326, 0.12], [0, 96, 4, 232, 440, 0]]) { const t = T[`bkIce${k}`], v = msxFxCanvas(t[0], t[1], (y) => t[2](y)); x.save(); x.translate(a + w / 2, b + h); x.rotate(r); x.drawImage(v, -w / 2, -h, w, h); x.restore(); }
     x.restore(); if (!top) { /* 切り口: 上を向いた、明るい面 */ x.save(); x.globalCompositeOperation = 'source-atop'; x.lineWidth = 26; x.strokeStyle = 'rgba(214,246,255,.85)'; x.beginPath(); x.moveTo(0, 316); x.lineTo(420, 206); x.stroke(); x.restore(); } x.globalCompositeOperation = 'source-atop'; x.lineWidth = 7; x.strokeStyle = '#ffffff'; x.beginPath(); x.moveTo(...P[0]); x.lineTo(...P[1]); x.stroke(); }];
@@ -395,7 +395,7 @@
     const gone = (q) => q > GO + 84 && q < BACK - 62, snow = (q) => (q < GO ? q : q < CHIN ? GO + 40 * (1 - Math.exp(-(q - GO) / 30)) : GO + 40 + (q - CHIN) * 1.4);
     return { GO, BACK, SLIDE, FALL, CHIN, SHAKE, ICE, K, AN, gone, snow };
   })();
-  M['bq:Tiger・氷狼一刀'] = {
+  M['bq:Tiger・終狼氷刃'] = {
     pull: (S) => { const h = S.ah, Z = S.th; return [[-1560, 0], [-1260, h * 2.0], [-760, h * 2.0], [-420, Z * 1.5], [700, Z * 1.5], [1150, 0]]; },
     len: 1640, far: 1, stop: 60, bqLead: 1480, hy: 0.55, pw: 4, ht: 'cut', jolt: [[0, 10], [640, 8], [920, 26]], m: [0], numV: [0.5, 0.86], brief: true, lag: 960, run: 'Tiger', poses: ['crouch', 'brace', 'dash7'], sheets: ['starB', 'hit', 'glassB'], marks: { hush: -1540, rise: -1380, merge: -860, go: -640, back: -470, line: 0, freeze: 40, slide: 300, fall: 640, chin: 920, shake: 1120, seat: 1290 },
     k: '-1600 | -1561 w1.06 h.94 | -1560 a0 l | 1479 a0 | 1480 a1 w1.05 h.94 l | 1560 w1 h1 | 1640',
@@ -436,7 +436,7 @@
     se: [['hush', 'mb-p-frost-wind', -9], ['rise', 'mb-p-ice-in', -7], ['merge', 'mb-p-draw', -6], ['go', 'mb-p-through', -2], ['back', 'mb-p-skid', -12], ['line', 'mb-p-cut-thin', -1], ['line', 'mb-p-cut-l', -6, 1.1], ['freeze', 'mb-p-ice-spike', -4], ['slide', 'mb-p-grind', -12, 1.2], ['fall', 'mb-p-ice-break', -6, 1.1], ['chin', 'mb-p-sheath', -1], ['chin', 'mb-p-ice-break', -1, 0.85], ['chin', 'mb-p-glass-break', -6], ['shake', 'mb-p-cloth', -6], ['shake', 'mb-p-snow', -8], ['seat', 'mb-p-thud-l', -8]],
   };
 
-  // ---- 一匹狼の大剣(大剣の熟練の技・ランク5): 月夜に、くわえた大剣を空へ放り、月へほえる。落ちて来た大剣は、山ほどの大きさ。すぐ前に「ざくっ」と刺さり、思わず跳びのく。柄へ跳びついてくわえ、引き抜いて振りかぶり、敵ごと、うしろの月まで一刀両断。割れた月は、終わりにそっとくっつく ----
+  // ---- 月割り一文字(大剣の熟練の技・ランク5): 月夜に、くわえた大剣を空へ放り、月へほえる。落ちて来た大剣は、山ほどの大きさ。すぐ前に「ざくっ」と刺さり、思わず跳びのく。柄へ跳びついてくわえ、引き抜いて振りかぶり、敵ごと、うしろの月まで一刀両断。割れた月は、終わりにそっとくっつく ----
   T.bqtSword = [300, 64, (x) => { const g = x.createLinearGradient(0, 0, 300, 0); g.addColorStop(0, 'rgba(138,116,255,.2)'); g.addColorStop(0.2, '#b9a8ff'); g.addColorStop(1, '#ffffff'); x.fillStyle = g; x.beginPath(); x.moveTo(0, 32); x.lineTo(40, 14); x.lineTo(262, 8); x.lineTo(298, 32); x.lineTo(262, 56); x.lineTo(40, 50); x.closePath(); x.fill(); x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 3; x.stroke(); }]; // 武器の表示が切の時の、光の大剣
   const LONE = (() => {
     const BIG = 1.95, TOSS = -1310, STICK = -640, GRAB = -350; // BIG … 大きくなった剣の、握る所から先まで(背に対して)
@@ -451,7 +451,7 @@
     const K = (S) => { const h = S.ah, d = S.d, X = S.ax, [px, py] = spot(S), F = foot(S), gx = px - d * h * 0.62, gy = S.G - py - h * 0.54, up = Math.min(S.th * 0.55 + h * 0.55, S.H * 0.52 / (S.cz || 1)); return [[-1560, 'crouch', X, 0, 0, 1.04, 0.94], [-1400, 'crouch', X - d * h * 0.06, 0, 0.04, 1.14, 0.80], [TOSS, 'upper', X, h * 0.05, -0.08, 0.95, 1.08, 'l'], [-1190, 'upper', X, 0, 0, 1, 1, 'o'], [-1120, 'howl', X - d * h * 0.05, 0, -0.03, 1.05, 0.94], [-1050, 'howl', X + d * h * 0.02, h * 0.02, 0.02, 0.96, 1.08, 'i'], [STICK, 'howl', X, 0, 0, 1, 1, 'l'], [STICK + 30, 'brace', X, h * 0.02, 0, 1, 1, 'l'], [STICK + 100, 'brace', X - d * h * 0.16, h * 0.36, -0.10, 0.94, 1.08, 'o'], [STICK + 190, 'crouch', X - d * h * 0.20, 0, 0, 1.16, 0.80, 'i'], [GRAB, 'leap', gx, gy, 0, 1, 1, 'o'], [GRAB + 60, 'leap', gx + d * h * 0.03, gy + h * 0.04, 0.05, 1.02, 0.98], [-150, 'leap', msxLp(gx, F, 0.6), up, -0.30, 1, 1.03, 'o'], [-70, 'leap', msxLp(gx, F, 0.8), up + h * 0.05, -0.40, 1, 1.04], [0, 'leap', F, h * 0.30, 0.34, 1.05, 0.95, 'i'], [70, 'crouch', F, 0, 0.02, 1.16, 0.78, 'o'], [470, 'crouch', F, 0, 0, 1.05, 0.93], ...home(S, 520, F, X, 900), [1000, 'brace', X, 0, 0, 1, 1], [1400, 'crouch', X, 0, 0, 1, 1]]; };
     return { BIG, TOSS, STICK, GRAB, unit, zOf, sword, spot, foot, LEN, AN, K };
   })();
-  M['bq:Tiger・一匹狼の大剣'] = {
+  M['bq:Tiger・月割り一文字'] = {
     pull: (S) => { const h = S.ah, U = Math.max(h * 2.5, S.th * 1.5); return [[-1560, 0], [-1250, h * 2.3], [-700, h * 2.3], [-500, U], [60, U], [420, S.th * 1.5], [700, h * 1.9], [1150, 0]]; },
     len: 1640, far: 1, stop: 110, bqLead: 1480, hy: 0.55, pw: 4, ht: 'cut', jolt: [[-640, 12], [0, 34]], m: [0], numV: [0.5, 0.86], brief: true, lag: 620, run: 'Tiger', poses: ['crouch', 'upper', 'howl', 'brace', 'leap', 'dash7', 'dash'], sheets: ['starV', 'starB', 'hit'], marks: { toss: -1310, howl: -1080, whistle: -860, stick: -640, hop: -560, grab: -350, lift: -210, hit: 0, split: 110, back: 560, join: 1060, land: 890 },
     k: '-1600 | -1561 w1.06 h.94 | -1560 a0 l | 1399 a0 | 1400 a1 w1.06 h.92 l | 1500 w1 h1 | 1640',
@@ -483,7 +483,7 @@
     se: [['toss', 'mb-p-throw', -6], ['howl', 'mb-p-howl', -5], ['whistle', 'mb-p-drop-in', -10], ['stick', 'mb-p-cut-l', -7, 0.8], ['stick', 'mb-p-thud-l', -4], ['hop', 'mb-p-leap', -10], ['grab', 'mb-p-bite', -7], ['lift', 'mb-p-swing-xl', -4], ['hit', 'mb-p-cut-l', -1, 0.8], ['hit', 'mb-p-crash', -3], ['hit', 'mb-p-crater', -5], ['split', 'mb-p-glint', -7], ['back', 'mb-p-leap', -11], ['land', 'mb-p-thud', -10], ['join', 'mb-p-pop', -7, 0.8]],
   };
 
-  // ---- 月噛み大鎌(大鎌の熟練の技・ランク5): 低い満月が昇る。くわえた鎌を空へ放り、自分も跳んで、月に「がぶっ」。三日月になった月に、落ちて来た鎌の柄がはまって、月の刃の大鎌になる。受け止めて、敵を下からすくい上げると、敵は三日月にすわったまま空へ。ゆらゆら……つるん。終わりは、飲みこんだ月が「けぷっ」と小さな星になって出て、月がまた丸くなる ----
+  // ---- 餓狼月食(大鎌の熟練の技・ランク5): 低い満月が昇る。くわえた鎌を空へ放り、自分も跳んで、月に「がぶっ」。三日月になった月に、落ちて来た鎌の柄がはまって、月の刃の大鎌になる。受け止めて、敵を下からすくい上げると、敵は三日月にすわったまま空へ。ゆらゆら……つるん。終わりは、飲みこんだ月が「けぷっ」と小さな星になって出て、月がまた丸くなる ----
   T.bqtMoonC = [260, 260, (x) => { const v = msxFxCanvas(260, 260, (y) => T.bqtMoon[2](y)); x.drawImage(v, 0, 0); const P = Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (0.60 + 0.80 * i / 8); return [190 + Math.cos(a) * 98, 130 + Math.sin(a) * 98, 23]; }); x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.arc(190, 130, 98, 0, 7); x.fill(); for (const [a, b, r] of P) { x.beginPath(); x.arc(a, b, r * 0.62, 0, 7); x.fill(); } x.globalCompositeOperation = 'source-atop'; /* かじった口のふち */ x.lineWidth = 9; x.strokeStyle = 'rgba(214,160,84,.55)'; for (const [a, b, r] of P) { x.beginPath(); x.arc(a, b, r * 0.62 + 3, 0, 7); x.stroke(); } x.lineWidth = 4; x.strokeStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.arc(130, 130, 116, 0, 7); x.stroke(); }];
   T.bqtSlashG = [360, 106, (x) => { x.scale(360 / 440, 360 / 440); beatQuestRip(x, [[8, 100], [220, 6], [434, 98]], 19, 71, ['255,176,60', 'rgba(150,84,10,.55)', '#e89a1c', '#ffc23e', '#f6ac26', '#ffd766', '#ffeaa6', '#ffe08a', '#fffbe6']); }];
   const TSUKI = (() => {
@@ -507,7 +507,7 @@
     const moonOn = (c, k, S, [x, y, w, r], a = 1) => { if (a <= 0.01) return; c.save(); c.a *= a; c.translate(x, y); c.scale(S.d, 1); c.rotate(w * Math.PI / 180); c.img(k, -r * 1.1, -r * 1.1, r * 2.2, r * 2.2, [0, 0, 1, 1]); c.restore(); };
     return { TOSS, BITE, JOIN, CATCH, REL, TIP, BURP, FULL, R9, moon, rFoe, BIG, foot, AN, LEN, K, mouth, tip, fly, cres, moonOn, unit, zOf, sword };
   })();
-  M['bq:Tiger・月噛み大鎌'] = {
+  M['bq:Tiger・餓狼月食'] = {
     pull: (S) => { const h = S.ah, Z = S.th; return [[-1560, 0], [-1300, h * 3.15], [-650, h * 3.0], [-420, h * 2.4], [-60, Z * 1.8], [180, Z * 2.2], [860, Z * 2.3], [1080, h * 3.1], [1470, h * 3.1], [1640, 0]]; },
     len: 1660, far: 1, stop: 70, bqLead: 1480, hy: 0.45, pw: 4, ht: 'cut', jolt: [[-880, 12], [-500, 12], [0, 30], [1100, 14]], m: [0], numV: [0.5, 0.86], brief: true, lag: 1120, run: 'Tiger', poses: ['crouch', 'upper', 'leap', 'bite', 'biteIn', 'howl', 'brace', 'dash7', 'dash'], sheets: ['starV', 'hit'], marks: { rise: -1540, toss: -1330, jump: -1120, bite: -880, join: -720, catch: -500, swing: -130, hit: 0, lift: 120, sway: 480, slip: 860, drop: 1100, burp: 1180, full: 1400 },
     k: '-1600 | -1561 w1.06 h.94 | -1560 a0 l | 1499 a0 | 1500 a1 w1.05 h.94 l | 1580 w1 h1 | 1660',

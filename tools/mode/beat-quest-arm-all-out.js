@@ -13,7 +13,7 @@ const HIGH = '背の3倍より高く跳び、画面の外から落ちてくる�
 const WANT = { 'yggdrasil/苺大噴': HIGH, 'ark/終焉に救いを与えよ': HIGH, 'zan/メテオドライブ': HIGH, 'melody/ぞうさんスタンプ': HIGH, 'melody/パウンドメテオ': HIGH, 'kuromy/バク空中落下プレス': HIGH, 'ham/ドラゴンキック': HIGH, 'illumine/アサルトアロー': HIGH, 'pixie/ギガライトニング': '敵を空の雷雲まで吸い上げるのが見せ場',
   'pixie/はり手': RUN, 'kuromy/バク突進ずつき': RUN, "kuromy/KUROMI'S5アタック": RUN, 'ark/導け神光の道標': RUN,
   // 熟練の技のランク5(--jk でも、ここに書いた物だけは赤にしない)
-  'tiger/bq:Tiger・氷狼一刀': '目に見えない速さで画面の外まで駆けぬけて、すぐ戻るのが見せ場', 'mocchi/bq:Mocchi・天下もち祭り太鼓': '外へ出るのは本人でなく、終わりに走って横切る、小さいモッチー' };
+  'tiger/bq:Tiger・終狼氷刃': '目に見えない速さで画面の外まで駆けぬけて、すぐ戻るのが見せ場', 'mocchi/bq:Mocchi・もんた祭り大花火': '外へ出るのは本人でなく、終わりに走って横切る、小さいモッチー' };
 const SRC = fs.readFileSync(path.join(__dirname, 'beat-quest-wield-shots.js'), 'utf8'), cut = (a, b) => SRC.slice(SRC.indexOf(a), SRC.indexOf(b)), { INIT, BATTLE, MIME } = Function(`${cut('const MIME', 'const INIT')}${cut('const INIT', '// 1戦を作る')}${cut('const BATTLE', '(async () => {')};return { INIT, BATTLE, MIME };`)();
 // 戦いを作る所までは撮る道具と同じ物を使い、画面へは渡さない
 const MAKE = `(${BATTLE.toString().replace(/if \(!window\.__st\)[\s\S]*?\n(?=\s*await BEAT_QUEST_STORE)/, '').replace(/await BEAT_QUEST_STORE\.update\(\(\) => \(\{ battle: null \}\)\);[\s\S]*?battle: b \}\)\);/, 'window.__b = b;')})`;

@@ -184,8 +184,8 @@
     se: [['step', 'mb-p-swing-m', -7], ['palm', 'mb-p-slap', -4], ['duck', 'mb-p-windup', -9], ['push', 'mb-p-hit-xl', -4], ['push', 'mb-p-swing-l', -8], ['seat', 'mb-p-thud-l', -5]],
   };
 
-  // もち千発こぶし(拳当ての熟練の技・ランク5): 腕をぐるぐる回してもちをこね、背中のうしろから画面の上まで、もちの拳が「ぽぽぽぽん」と千手のように広がる。全部いっぺんに飛んで、雨のような連打。締めは、ふくらませた特大のこぶし。相手の顔に「べたっ」とくっついて、引っぱるとのびて、「ぱちん」と戻って……自分の顔に「ぽこっ」
-  OWN['もち千発こぶし'] = (() => {
+  // 超ガッチョ千発(拳当ての熟練の技・ランク5): 腕をぐるぐる回してもちをこね、背中のうしろから画面の上まで、もちの拳が「ぽぽぽぽん」と千手のように広がる。全部いっぺんに飛んで、雨のような連打。締めは、ふくらませた特大のこぶし。相手の顔に「べたっ」とくっついて、引っぱるとのびて、「ぱちん」と戻って……自分の顔に「ぽこっ」
+  OWN['超ガッチョ千発'] = (() => {
     const ROW = [7, 9, 11, 13], N = ROW.reduce((a, b) => a + b), POP = (i) => -980 + i * 15, GO = (i) => -95 + i * 13, FLY = 105, M9 = [0, 96, 192, 288, 384, 480], BIG = 720, SNAP = 1040, BONK = 1150;
     // こぶし1つ。(x, y) = まん中・w = 向き(度。0 = 相手)・z = 大きさ。武器を持っている時は、手と同じ拳当てをはめた手
     const fist = (c, S, x, y, w, z, a = 1, tint = '', bare = false /* 後ろのもちを描かない */) => { if (a <= 0.01 || z <= 0.02) return; const H9 = BEAT_QUEST_HOLD.of(S); c.save(); c.a *= Math.min(1, a); c.tint = msxFxTint(tint); const on = H9 && H9.tech; if (!on && z < 1.3) z *= 1.5; /* 拳当てが無い時は、手だけなので大きめに */ if (RIG && RIG.parts.alB && !(on && !H9.wear) && !bare) { const B = RIG.parts.alB, k = S.ah / RIG.box[3] * z, L = 112, im = (s, x0) => { c.save(); c.scale(s, 1); c.img('bqmal', x0 * k, -B.w * k / 2, L * k, B.w * k, [1 - L / B.len, 0, 1, 1]); c.restore(); }; c.save(); c.translate(x, y); c.scale(S.d, 1); c.rotate(w * Math.PI / 180); if (on) im(-1, -30); /* 拳当てのうしろは、まるいもちで終わる(腕の切り口を見せない) */ else { im(-0.45, 60 / 0.45 - L); im(1, -60); } c.restore(); } if (on) H9.draw(c, S, x, y, w, { z, hz: z }); c.restore(); c.tint = 0; };
@@ -221,7 +221,7 @@
     };
   })();
 
-  // 天下もち祭り太鼓(ばちの熟練の技・ランク5): ちょうちんが下りて、お祭りの夜。ばちで自分のおなかを「ぽん」と打つたびに、うしろから大きな太鼓がせり上がる。小さいモッチーたちのおみこしが「わっしょい」とやって来て、敵をのせて胴上げ。締めは両手で「どーん」、敵は花火になって、夜空にさくらもちの花がひらく。終わりに、おくれた1人が、あわてておみこしを追いかける
+  // もんた祭り大花火(ばちの熟練の技・ランク5): ちょうちんが下りて、お祭りの夜。ばちで自分のおなかを「ぽん」と打つたびに、うしろから大きな太鼓がせり上がる。小さいモッチーたちのおみこしが「わっしょい」とやって来て、敵をのせて胴上げ。締めは両手で「どーん」、敵は花火になって、夜空にさくらもちの花がひらく。終わりに、おくれた1人が、あわてておみこしを追いかける
   // 絵に、左上からの光と右下の陰をかぶせる(描いた所だけ)。平らな塗りに見せない
   const lit = (x, w, h, hi = 0.34, lo = 0.44) => { x.save(); x.globalCompositeOperation = 'source-atop'; let g = x.createRadialGradient(w * 0.32, h * 0.22, 0, w * 0.32, h * 0.22, Math.max(w, h) * 0.55); g.addColorStop(0, `rgba(255,250,226,${hi})`); g.addColorStop(1, 'rgba(255,250,226,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); g = x.createLinearGradient(w * 0.25, h * 0.2, w * 0.95, h); g.addColorStop(0.35, 'rgba(38,6,40,0)'); g.addColorStop(1, `rgba(38,6,40,${lo})`); x.fillStyle = g; x.fillRect(0, 0, w, h); x.restore(); };
   // 木の目・布の目のような、細い筋
@@ -239,7 +239,7 @@
     // 飾りひもと鈴
     for (const a of [66, 234]) { x.lineWidth = 7; x.strokeStyle = '#e03a5a'; x.beginPath(); x.moveTo(a, 128); x.lineTo(a, 168); x.stroke(); x.beginPath(); x.arc(a, 176, 10, 0, 7); x.fillStyle = gold(166, 186); x.fill(); x.lineWidth = 3; x.strokeStyle = '#8a4a08'; x.stroke(); } lit(x, 300, 250, 0.26, 0.40); }];
   T.bqmChochin = [84, 112, (x) => { const g = x.createRadialGradient(36, 48, 6, 42, 56, 46); g.addColorStop(0, '#fff2b8'); g.addColorStop(0.45, '#ff8a4a'); g.addColorStop(1, '#d8261e'); x.beginPath(); x.ellipse(42, 56, 36, 42, 0, 0, 7); x.fillStyle = g; x.fill(); x.lineWidth = 3; x.strokeStyle = '#7a120e'; x.stroke(); x.lineWidth = 1.6; x.strokeStyle = 'rgba(122,18,14,.55)'; for (const y of [30, 43, 56, 69, 82]) { const w = 36 * Math.sqrt(1 - ((y - 56) / 42) ** 2); x.beginPath(); x.moveTo(42 - w, y); x.quadraticCurveTo(42, y + 6, 42 + w, y); x.stroke(); } x.fillStyle = '#2a1014'; x.fillRect(24, 8, 36, 10); x.fillRect(24, 95, 36, 10); x.beginPath(); x.ellipse(42, 56, 14, 12, 0, 0, 7); x.fillStyle = '#ffb6d2'; x.fill(); x.lineWidth = 2.5; x.strokeStyle = '#a82a50'; x.stroke(); }];
-  OWN['天下もち祭り太鼓'] = (() => {
+  OWN['もんた祭り大花火'] = (() => {
     const B9 = [-1290, -1090, -890, -680, -460, -230, 0, 200, 400], BIG = 640, BLOOM = 940, LATE = 1060, M9 = [0, 200, 400, BIG];
     const beat = (q) => { let v = 1e9; for (const t of [...B9, BIG]) if (q >= t) v = q - t; return v; };
     const mid = (S) => (S.vl + S.vr) / 2, drumR = (S, q) => Math.min(S.ah * 1.25, (S.vr - S.vl) * 0.44) * at(`-1290 0|-1150 .42 b|-1090 .42|-950 .70 b|-890 .70|-720 1 b|${BIG} 1|${BIG + 50} 1.14 o|${BIG + 260} 1|1180 1|1420 0 i`, q), drumY = (S, r, q) => S.G - Math.max(S.ah * 1.35, r * 0.98) + S.H * 0.9 / (S.cz || 1) * msxI3(msxPr(q, BIG + 110, 230)); // 締めのあとは、地面の下へ引っこむ(花火の後ろを、夜空にする)
@@ -279,10 +279,10 @@
     };
   })();
 
-  // 千石もち大剣落とし(大剣の熟練の技・ランク5): 大剣を足もとへ突き入れるたびに、つきたてのもちが「むぎゅ」と1つふえて、モッチーは山のてっぺんへ。ぐらぐらする上で大剣が大きくなり、まっさかさま。大剣は敵のそばに刺さって立ち、もちの山があとから1つずつ敵の上へ。締めは体ごと「べちゃっ」。のしもちになった敵は、焼けて「ぷくーっ」とふくらみ、「ぱんっ」と元にもどる
+  // もっさま山くずし(大剣の熟練の技・ランク5): 大剣を足もとへ突き入れるたびに、つきたてのもちが「むぎゅ」と1つふえて、モッチーは山のてっぺんへ。ぐらぐらする上で大剣が大きくなり、まっさかさま。大剣は敵のそばに刺さって立ち、もちの山があとから1つずつ敵の上へ。締めは体ごと「べちゃっ」。のしもちになった敵は、焼けて「ぷくーっ」とふくらみ、「ぱんっ」と元にもどる
   T.bqmMochi = [260, 180, (x) => { const g = x.createRadialGradient(104, 52, 10, 130, 92, 134); g.addColorStop(0, '#ffffff'); g.addColorStop(0.55, '#fff3f2'); g.addColorStop(0.85, '#ffd3de'); g.addColorStop(1, '#f2a4bc'); x.beginPath(); x.moveTo(8, 112); x.bezierCurveTo(6, 40, 66, 8, 130, 8); x.bezierCurveTo(194, 8, 254, 40, 252, 112); x.bezierCurveTo(250, 160, 196, 172, 130, 172); x.bezierCurveTo(64, 172, 10, 160, 8, 112); x.closePath(); x.fillStyle = g; x.fill(); x.save(); x.clip(); { const d9 = x.createLinearGradient(0, 84, 0, 176); d9.addColorStop(0, 'rgba(214,110,146,0)'); d9.addColorStop(0.72, 'rgba(206,98,138,.50)'); d9.addColorStop(0.90, 'rgba(255,190,206,.55)'); d9.addColorStop(1, 'rgba(255,214,222,.75)'); x.fillStyle = d9; x.fillRect(0, 0, 260, 180); for (let i = 0; i < 110; i++) { x.beginPath(); x.arc(260 * H(i * 3), 20 + 130 * H(i * 7 + 2), 0.8 + 2 * H(i * 5), 0, 7); x.fillStyle = `rgba(255,255,255,${0.25 + 0.55 * H(i * 11)})`; x.fill(); } } x.restore(); x.beginPath(); x.moveTo(8, 112); x.bezierCurveTo(6, 40, 66, 8, 130, 8); x.bezierCurveTo(194, 8, 254, 40, 252, 112); x.bezierCurveTo(250, 160, 196, 172, 130, 172); x.bezierCurveTo(64, 172, 10, 160, 8, 112); x.closePath(); x.lineWidth = 4.5; x.strokeStyle = '#b8587a'; x.stroke(); x.beginPath(); x.ellipse(84, 48, 34, 14, -0.42, 0, 7); x.fillStyle = 'rgba(255,255,255,.95)'; x.fill(); x.beginPath(); x.ellipse(132, 34, 9, 6, -0.1, 0, 7); x.fill(); }];
   T.bqmYaki = [200, 90, (x) => { for (const [a, b, r, al] of [[56, 46, 42, 0.95], [142, 42, 42, 0.95], [100, 46, 44, 0.85], [78, 38, 30, 0.6], [122, 52, 30, 0.6]]) { const g = x.createRadialGradient(a, b, 1, a, b, r); g.addColorStop(0, `rgba(150,78,20,${al})`); g.addColorStop(0.45, `rgba(200,120,40,${al * 0.75})`); g.addColorStop(1, 'rgba(240,180,90,0)'); x.fillStyle = g; x.fillRect(0, 0, 200, 90); } }];
-  OWN['千石もち大剣落とし'] = (() => {
+  OWN['もっさま山くずし'] = (() => {
     const ADD = [-1330, -1150, -990, -850, -730, -630], N = ADD.length, LEAP = -250, LAND = [150, 220, 285, 345, 400, 450], FLOP = 640, GRIP9 = 860, HEAT = 850, POP = 1140, M9 = [0, 220, 345, 450, FLOP];
     const wide = (S, i) => S.ah * msxLp(1.26, 0.74, i / (N - 1)), thick = (S) => S.ah * (S.W < S.H ? Math.min(0.36, S.H * 0.27 / S.ah / N) : 0.36), heap = (S) => S.ax + S.d * S.ah * 0.04;
     // 山の高さ(段の数)。下から1つずつ増える
