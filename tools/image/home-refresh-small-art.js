@@ -11,10 +11,11 @@ const OUT = 'home-refresh/home';
 const LIST = [
   ['kyuko', '@home-refresh/kyuko-beat.webp', 260], ['illumine', 'monsters/illumine.png', 250],
   ['kiki', '@home-refresh/kiki-battle.webp', 250], ['foe', '@home-refresh/battle-foe.webp', 210],
-  ['mua', 'assistant/fullbody-view/mua.webp', 340], ['iblis', 'monsters/iblis.png', 220],
+  ['mua', 'assistant/fullbody-view/mua.webp', 340], ['mua-wave', 'assistant/fullbody-view/mua__happy.webp', 340], // mua-wave = 入口を押した時に手を振る
+  ['iblis', 'monsters/iblis.png', 220],
   ['sorashido-case', '@home-refresh/sorashido-case.webp', 150], ['card-back', 'card-battle/l/back.jpg', 150],
   ['beat-scene', '@home-refresh/beat-scene.webp', 290], ['battle-scene', '@home-refresh/battle-scene.webp', 290], ['success-scene', '@home-refresh/success-scene.webp', 290],
-  ['case-scene', '@home-refresh/case-scene.webp', 104], ['card-scene', '@home-refresh/card-scene.webp', 104],
+  ['case-scene', '@home-refresh/case-scene.webp', 104], ['card-scene', '@home-refresh/card-scene.webp', 104], ['case-dive', 'story-bg/xmas_study.jpg', 640], // case-dive = 事件簿の入口へ入り込む時の奥の絵(ほかの4つは次の画面の絵をそのまま使う)
   ['sorashido', 'assistant/fullbody-view/sorashido.webp', 170],
   ['nav-mb', '@home-refresh/nav/mb.webp', 96], ['nav-market', '@home-refresh/nav/market.webp', 96], ['nav-home', '@home-refresh/nav/home.webp', 96], ['nav-temple', '@home-refresh/nav/temple.webp', 96], ['nav-assistant', '@home-refresh/nav/assistant.webp', 96],
   ['arena', '@home-refresh/battle-arena.webp', 427], ['arena-card', '@home-refresh/battle-arena.webp', 280], // 闘技場: 入口の舞台 / 難易度・モードの札
