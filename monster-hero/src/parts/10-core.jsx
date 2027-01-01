@@ -606,6 +606,9 @@ const CLOUD_BACKUP_NOTICE_RELEASE = true; // 2026-12-11 社長の決め r1211-02
 //   ヘルプの一覧は読み込みの時に1回だけ作るので、あとの部品の BEAT_QUEST_RELEASE(39-beat-quest.jsx)はその時まだ読めない(偽になる)。そのため印をここ(前の部品)に置く。
 //   ★15時に BEAT_QUEST_RELEASE を真にするとき、これも一緒に真にする(両方が真のときだけ出る・17-release の RELEASE_FLAGS.beatQuestTrial)
 const BEAT_QUEST_TRIAL_NOTICE_RELEASE = true; // 2026-12-16 体験版のお休み中は偽(お知らせの一覧を作る時は BEAT_QUEST_RELEASE が読めず、こちらだけで決まって「戻ってきました」が出てしまった)
+// ビートクエストの順位(総合力・物語・モンスターのLv.・r1226-822・39-beat-quest-record-rank.jsx)の公開の印。社長の合図まで偽。画面・通信・更新履歴・ヘルプが、これ1つで一緒に出る(一覧は読み込みの時に1回だけ作るので、ここに置く)
+//   ★真にする前に、サーバーの表と関数を流し、受付を開ける(窓口)。更新履歴の日時は、出す時の時刻に直す
+const BEAT_QUEST_RECORD_RANK_RELEASE = false;
 // ビートダンジョン・無限回廊(本体・違う遊び・お話)のヘルプと更新履歴を出す印。ヘルプと更新履歴の一覧は読み込みの時に1回だけ作るので、
 //   あとの部品の印(39・80 の rhythmDungeonOpen ほか)はその時まだ読めず、公開しているのに頁が出なかった(2026-12-22 総点検22番)。そのため印をここ(前の部品)に置く。
 //   ★39-rhythm-dungeon.jsx の公開の印を下ろすときは、これも一緒に下ろす(食い違いは tools/help-live-flags-check.js が見張る)

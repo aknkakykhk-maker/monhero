@@ -1,12 +1,11 @@
 // ==================== ビートクエストの順位: 総合力・物語・モンスターのLv.(社長 r1226-822・823) ====================
-// 今週のボス・無限回廊・ビートアタックの順位(beatQuestRankOn)とは別の物。あちらは本公開まで切のまま、こちらは体験版から出す。公開の印は下の1つだけ
+// 今週のボス・無限回廊・ビートアタックの順位(beatQuestRankOn)とは別の物。あちらは本公開まで切のまま、こちらは体験版から出す。公開の印は 10-core の BEAT_QUEST_RECORD_RANK_RELEASE の1つだけ(更新履歴・ヘルプも同じ印)
 //   総合力 … チーム総合力(戦いに出る3体の合計)の、いちばん高い記録。同じ数字なら先に着いた人が上
 //   物語   … 続けてクリアした、いちばん先の話。同じ話ならチーム総合力の高い人が上(社長 r1226-861)、それも同じなら先に出した人が上(時刻はサーバーが付ける。端末の時計は使わない)
 //   Lv.    … いちばん高い1体。同じ Lv. なら経験値が多い人、それも同じなら先に着いた人が上
 // 送る: 入口(ハブ)を開いた時と、順位を開いた時だけ。3つをまとめて1回で送り、前に送った数より上がっていなければ送らない
 // 読む: 順位を開いて、その種類を見た時だけ。同じ種類は1分のあいだ読み直さない
 // 体験版と本公開で記録を分ける(本公開は Lv. と物語が最初からになるため)。今ある mh_* と、今ある3つの順位の通信・保存には触れない
-const BEAT_QUEST_RECORD_RANK_RELEASE = false;
 const beatQuestRecordRankOn = () => BEAT_QUEST_RECORD_RANK_RELEASE === true && typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true;
 // 全部の章を開ける抜け道(検査・撮影)で遊んだ記録は送らない
 const beatQuestRecordRankSendOn = () => beatQuestRecordRankOn() && globalThis.__mhBeatQuestFull !== true && !beatQuestPortTryOn();

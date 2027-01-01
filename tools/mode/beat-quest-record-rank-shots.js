@@ -28,12 +28,12 @@ const board = (body, self, scene) => {
   const { chromium } = require('playwright'), browser = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const run = async (size) => {
     const [W, H] = size.split('x').map(Number), page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); page.setDefaultTimeout(30000);
-    let scene = 'usual', self = ''; const puts = [], reads = [];
+    let scene = 'usual', self = ''; const puts = [], reads = [], gone = (r) => (scene === 'none' ? r.fulfill({ status: 404, json: { code: 'PGRST202', message: 'not found' } }) : scene === 'hang' ? new Promise(() => {}) : null); // none … サーバーに関数が無い / hang … 返事が来ない
     try {
       page.on('pageerror', (e) => must(false, `${size} 画面のエラー ${String((e && e.message) || e).slice(0, 300)}`));
       await page.route(/supabase\.co/, (r) => { const u = r.request().url(), body = () => JSON.parse(r.request().postData() || '{}');
-        if (/beat_quest_record_put/.test(u)) { puts.push(body()); self = body().p_owner; return scene === 'down' ? r.abort() : r.fulfill({ json: { ok: true } }); }
-        if (/beat_quest_record_board/.test(u)) { reads.push(body()); return scene === 'down' ? r.abort() : r.fulfill({ json: board(body(), self, scene) }); }
+        if (/beat_quest_record_put/.test(u)) { puts.push(body()); self = body().p_owner; return scene === 'down' ? r.abort() : gone(r) || r.fulfill({ json: scene === 'closed' ? { ok: false, reason: 'closed' } : { ok: true } }); }
+        if (/beat_quest_record_board/.test(u)) { reads.push(body()); return scene === 'down' ? r.abort() : gone(r) || r.fulfill({ json: board(body(), self, scene === 'closed' ? 'zero' : scene) }); }
         if (/friend_links/.test(u)) return r.fulfill({ json: scene === 'alone' ? [] : [0, 3, 6].map((i) => ({ requester_id: self, target_id: `t${i}`, status: 'accepted', updated_at: '2027-01-01T00:00:00Z' })) });
         return r.abort(); });
       await page.addInitScript(SEED, { sps: ['Mocchi', 'Tiger', 'Suezo'], book: null });
@@ -53,7 +53,11 @@ const board = (body, self, scene) => {
       await click('[data-beat-quest-record-tab=story]'); await page.waitForTimeout(200); await ready('ready'); await shot('2-story'); await click('[data-beat-quest-record-tab=lv]'); await page.waitForTimeout(200); await ready('ready'); await shot('3-lv');
       await click('[data-beat-quest-record-near="1"]'); await page.waitForTimeout(200); await ready('ready'); await shot('4-friend'); await close();
       await open('top'); await shot('5-me-in-list'); await close(); await open('long'); await shot('6-long-name'); await close(); await open('zero'); await shot('7-zero'); await close();
-      await open('alone'); await click('[data-beat-quest-record-near="1"]'); await page.waitForTimeout(200); await ready('ready'); await shot('8-no-friend'); await close(); await open('down', 'error'); await shot('9-offline');
+      await open('alone'); await click('[data-beat-quest-record-near="1"]'); await page.waitForTimeout(200); await ready('ready'); await shot('8-no-friend'); await close(); await open('down', 'error'); await shot('9-offline'); await close();
+      await page.evaluate(() => localStorage.removeItem('mh_beat_quest_record_rank_v1')); const n0 = puts.length; await open('closed'); must(puts.length === n0 + 1 && !(await page.evaluate(() => localStorage.getItem('mh_beat_quest_record_rank_v1'))), `${size} 受付が閉じている: 控えを書かず、0人の画面が出る`); await shot('10-closed'); await close();
+      await open('none', 'error'); await shot('11-no-function'); must(await page.evaluate(() => !!document.querySelector('[data-beat-quest-record-none] button')), `${size} 関数が無い: もう1度読み込むを押せる`); await close();
+      await open('hang', 'wait'); await click('[data-beat-quest-record-tab=story]'); await ready('wait'); const t0 = Date.now(); await ready('error'); must(Date.now() - t0 < 14000, `${size} 返事が来ない: 待っても止まらず、読み込めない画面になる(${Math.round((Date.now() - t0) / 1000)}秒)`); await close();
+      await page.waitForSelector('[data-bq-record-rank]', { state: 'detached' }); await click('[data-rhythm-hub-story]'); await page.waitForSelector('.mhbq-map'); must(true, `${size} 返事が来ない間も、物語へ進める`);
       console.log(`  ${size} 送った中身 ${JSON.stringify(puts[0].p_row)}`);
     } catch (e) { must(false, `${size} ${String((e && e.message) || e).slice(0, 400)}`); await page.screenshot({ path: path.join(OUT, `ng-${size}.jpg`), type: 'jpeg' }).catch(() => {}); } finally { await page.close(); }
   };
