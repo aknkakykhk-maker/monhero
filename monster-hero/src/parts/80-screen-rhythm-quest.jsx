@@ -3194,11 +3194,11 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx, before = false, arm = null) =
   if (hit) { beatQuestArtCache.delete(key); beatQuestArtCache.set(key, hit); return hit; }
   const side = Number(key.split('|')[2]);
   const cs = Array.isArray(colors) ? colors : [];
-  // 全身の1枚。split を渡すと、体の後ろの装備(マント)を split.back へ分ける(待機の動きだけが使う)
-  const make = async (split) => {
+  // 全身の1枚。split を渡すと、体の後ろの装備(マント)を split.back へ分ける(待機の動きだけが使う)。info.plain … 装備の無い体の小さな写し
+  const make = async (split, info = split) => {
     const plain = typeof bakeDyedMonsterCanvas === 'function' ? await bakeDyedMonsterCanvas({ baseId: sp, src: artSrc, masuColors: dyeOf(cs), plainPlace: true }, side) : null; if (!plain || !arm) return plain;
     const use = split ? { ...arm, split } : arm, full = await (arm.bare ? BEAT_QUEST_WEAR_IN.body(plain, use, artSrc) /* 武器なしで装備だけ */ : BEAT_QUEST_WIELD.onBody(plain, use, artSrc));
-    if (full !== plain) { if (split) split.plain = beatQuestIdleSmall(plain, full.width, side); plain.width = 0; plain.height = 0; }
+    if (full !== plain) { if (info) info.plain = beatQuestIdleSmall(plain, full.width, side); plain.width = 0; plain.height = 0; }
     return full;
   };
   const job = async () => {
@@ -3220,11 +3220,11 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx, before = false, arm = null) =
       try { full.width = 0; full.height = 0; } catch (e) {}
       return ctx ? beatQuestCanvasUrl(out) : null;
     }
-    const full = await make(null); if (!full) return null;
+    const info = arm && typeof beatQuestIdleHas === 'function' && !before && beatQuestIdleHas(sp) ? { plain: null } : null, full = await make(null, info); if (!full) return null;
     const reach = arm ? document.createElement('canvas') : null, w = full.width; if (reach) { reach.width = reach.height = 120; try { reach.getContext('2d').drawImage(full, 0, 0, 120, 120); } catch (_) { /* 測れない時は表だけ */ } }
     const url = await beatQuestCanvasUrl(full);
     if (url && reach && typeof beatQuestBodyReachPut === 'function') beatQuestBodyReachPut(url, reach, 120 * side / w); if (reach) reach.width = 0;
-    if (url && typeof beatQuestIdleKeep === 'function') beatQuestIdleKeep(url, { sp, side, art: !before, rear: !!(arm && arm.rear), make }); // 待機で揺らす時に、部位を切り分けるための作り方(39-beat-quest-idle.jsx)。ここでは何も描かない
+    if (url && typeof beatQuestIdleKeep === 'function') beatQuestIdleKeep(url, { sp, side, art: !before, rear: !!(arm && arm.rear), plain: info && info.plain, make }); // 待機で揺らす時に、部位を切り分けるための作り方(39-beat-quest-idle.jsx)。ここでは何も描かない
     return url;
   };
   const p = beatQuestArtQueue.then(job).catch(() => null);
