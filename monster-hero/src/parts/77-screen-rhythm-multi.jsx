@@ -5558,7 +5558,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
   );
   const buddyHeaderButton = (extra = '') => (view && RHYTHM_MULTI.canSummon() && (masuMons.length > 0 || sessionAssistantsOn) ? (
     <button data-rhythm-buddy-open data-rhythm-buddy-header type="button" aria-label={sessionAssistantsOn ? 'マスモン・助手を呼ぶ' : 'マスモンを呼ぶ'} onClick={() => setBuddySheet('pick')}
-      className={`relative flex min-h-[44px] min-w-[52px] max-[480px]:min-w-[46px] max-[380px]:min-w-[42px] shrink-0 flex-col items-center justify-center rounded-xl border border-lime-200 bg-lime-500 px-1.5 max-[480px]:px-1 leading-none text-slate-950 ${extra}`}>
+      className={`relative flex min-h-[44px] min-w-[52px] max-[480px]:min-w-[46px] max-[380px]:min-w-[42px] shrink-0 flex-col items-center justify-center whitespace-nowrap rounded-xl border border-lime-200 bg-lime-500 px-1.5 max-[480px]:px-1 leading-none text-slate-950 ${extra}`}>
       {/* 2026-11-07 社長「表示を変えたい」: 文字は「呼ぶ」、絵はマスモンと助手の小さな顔を重ねる(どちらも呼べると分かるように) */}
       {(() => {
         const masu = (masuMons || [])[0] || null;
@@ -5574,7 +5574,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
           </span>
         );
       })()}
-      <span className="mt-0.5 whitespace-nowrap text-[10px] font-black">呼ぶ</span>
+      <span className="mt-0.5 text-[10px] font-black">呼ぶ</span>
       {view.myCpus && view.myCpus.length > 0 && <b className="absolute -right-1.5 -top-1.5 min-w-[18px] rounded-full bg-slate-950 px-1 text-[10px] font-black leading-[18px] text-lime-200">{view.myCpus.length}</b>}
     </button>
   ) : null);
