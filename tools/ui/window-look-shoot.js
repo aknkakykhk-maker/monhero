@@ -19,6 +19,15 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const pageKit = () => {
   window.__S = {}; window.__roots = [];
   window.__ust = (name, init) => { const r = React.useState(init); window.__S[name] = r; return r; };
+  // 窓を出してから、その窓の状態を変える時に使う。状態は名前だけで覚えるので、窓がまだ描かれていないと、同じ名前を持つほかの部品の物を変えてしまう
+  //   (混んだ CI で、ホームの RhythmMultiAwayBar の view に文字が入り、画面ごと落ちて、そこから先の15場面も続けて落ちた・2027-01-01)。
+  //   前の物を忘れてから窓を出し(open)、最初の値が first の物が現れたら go を呼ぶ。返す約束は go の後に済むので、測るのはその後になる。
+  //   15秒で現れなければ、その場面だけを「開けなかった」と落とす
+  window.__openThen = (name, first, open, go) => new Promise((done, fail) => {
+    delete window.__S[name]; open(); const end = Date.now() + 15000;
+    const look = () => { const r = window.__S[name]; if (r && r[0] === first) { go(); done(); } else if (Date.now() < end) setTimeout(look, 50); else fail(new Error(`窓が描かれない: ${name}`)); };
+    setTimeout(look, 400);
+  });
   // 手で組み立てて出す(props を渡すだけで開く窓)
   window.__mount = (make) => {
     const host = document.createElement('div'); host.setAttribute('data-look-host', '');

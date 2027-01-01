@@ -1,3 +1,4 @@
+require('./auto-seed').ownStories('イベント回想のお話を流して確かめる'); // お話の種を自動で入れない
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // イベント会話(回想・本編)の「スキップ」が、実際のブラウザで押せるかを確かめる。
 //
