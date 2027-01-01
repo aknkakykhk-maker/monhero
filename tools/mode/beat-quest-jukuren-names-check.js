@@ -22,7 +22,7 @@ for (const sp of Object.keys(SP)) { const want = Q.BEAT_QUEST_ARM_CAN[sp], have 
 const same = (a, b) => a.sp === b.sp && a.f === b.f;
 all.forEach((x, i) => { const at = `${SP[x.sp]}の${K[x.f].name} ランク${x.rank}「${x.n}」`;
   if ([...x.n].length > MAX) bad.push(`${at}: ${[...x.n].length}字`); if (!new RegExp(SIGN[x.f]).test(x.n)) bad.push(`${at}: 武器が見えない`);
-  files.forEach((f, k) => { if (text[k].includes(x.n)) bad.push(`${at}: ${f} にもう有る`); });
+  files.forEach((f, k) => { if (x.rank === 5 && f.endsWith('39-beat-quest-bout.jsx') && Q.BEAT_QUEST_BOUT_OWN[x.sp][1].includes(x.n) && text[k].split(x.n).length === 2) return; /* ランク5の自分の動きの名簿に、1回だけ出るのは正しい */ if (text[k].includes(x.n)) bad.push(`${at}: ${f} にもう有る`); });
   for (const [n, from] of old) if (near(x.n, n) >= 0.5) bad.push(`${at}: ${from}「${n}」と似ている`);
   for (const y of all.slice(i + 1)) if (x.n === y.n || near(x.n, y.n) >= (same(x, y) ? 0.6 : 0.5)) bad.push(`${at}: ${SP[y.sp]}の${K[y.f].name}「${y.n}」と似ている`); });
 const md = process.argv.indexOf('--md'); if (md > 0) fs.writeFileSync(path.resolve(process.argv[md + 1]), `# 武器の熟練の技の名前(案)
