@@ -3340,7 +3340,7 @@ const BeatQuestBakedArt = ({ kind, m, size, className, style, centered, mirrored
   const formAttr = kind === 'body' && beatQuestBeforeSrc(sp) && form ? (before ? 'before' : 'after') : undefined;
   const big = url && armed ? (beatQuestBodyReach.get(url) || { z: 1 + BEAT_QUEST_GRIP_PAD * 2 }).z : 1, wide = big > 1.001;
   const dress = arm && got.url !== null ? (armed ? 'on' : 'wait') : undefined;
-  if (kind === 'body' && centered && src) return <BeatQuestBodyImage sp={sp} src={src} className={className} style={foot || firm || wide ? { ...(foot || firm ? { transformOrigin: '50% 100%' } : null), ...style, ...(wide ? { '--wk': big } : null) } : style} grow={wide ? big : 1} stand={!act} firm={firm && !act} bare={bare} after={!before} baked={!!url} mirrored={mirrored} imgRef={imgRef} dataForm={formAttr} wield={wide ? '' : undefined} dress={dress} />;
+  if (kind === 'body' && centered && src) return <BeatQuestBodyImage sp={sp} src={src} className={className} style={foot || firm || wide ? { ...(foot || firm ? { transformOrigin: '50% 100%' } : null), ...style, ...(wide ? { '--wk': big } : null) } : style} grow={wide ? big : 1} stand={!act} firm={firm && !act} mid={wide && !foot && !firm} bare={bare} after={!before} baked={!!url} mirrored={mirrored} imgRef={imgRef} dataForm={formAttr} wield={wide ? '' : undefined} dress={dress} />;
   // 焼けるまでの空の枠も <img>(画面ごとの img の大きさの決まりがそのまま効き、焼けたときに位置がずれない)
   return <img ref={imgRef} data-form={formAttr} data-dress={dress} className={className} src={src || BEAT_QUEST_BLANK_IMG} alt="" draggable={false} style={style} />;
 };

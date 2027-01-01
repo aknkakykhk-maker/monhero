@@ -16,7 +16,7 @@ const BEAT_QUEST_RUN_PATH = Object.freeze({
 });
 const beatQuestRunAt = (path, q) => { const L = BEAT_QUEST_RUN_PATH[path], n = L.length; q -= Math.floor(q); let i = n - 1; while (L[i][0] > q) i--; const at = (j) => { const m = Math.floor(j / n), p = L[j - m * n]; return [p[0] + m, p[1], p[2], p[3]]; }, a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2), h = c[0] - b[0], u = (q - b[0]) / h, u2 = u * u, u3 = u2 * u, r = [0]; for (let k = 1; k < 4; k++) { const m0 = (c[k] - a[k]) / (c[0] - a[0]) * h, m1 = (d[k] - b[k]) / (d[0] - b[0]) * h; r[k] = (2 * u3 - 3 * u2 + 1) * b[k] + (u3 - 2 * u2 + u) * m0 + (3 * u2 - 2 * u3) * c[k] + (u3 - u2) * m1; } return [r[1], Math.max(0, r[2]), r[3]]; };
 // 場面が始まる前に焼く: 色の組と、口の開きごとの頭
-const beatQuestRunBake = (X, o, sp, skin) => { if (!o || !BEAT_QUEST_RUN[sp]) return null; const K = beatQuestTigerSide.kitOf(X, o, sp, skin); if (!K.pics.size) beatQuestTigerSide.warm(K); return K; };
+const beatQuestRunBake = (X, o, sp, skin) => { if (!o || !BEAT_QUEST_RUN[sp]) return null; o = o.plain || o; /* 体の色は、着ける前の絵から読む(着けた絵から読むと、仮面の色の体になって、控えに残る) */ const K = beatQuestTigerSide.kitOf(X, o, sp, skin); if (!K.pics.size) beatQuestTigerSide.warm(K); return K; };
 // 走りの1周の形。のびる時(e = 1)は肩と腰が離れて背中が平ら・縮む時(e = -1)は背中を丸めて、後ろ足が前足の前まで出る
 const beatQuestRunShape = (ph) => { const w = (c) => Math.cos((ph - c) * Math.PI * 2), e = w(0.39), up = w(0.17), fl = Math.cos((ph - 0.395) * Math.PI * 4), y = -22 - 26 * fl; return { e, up, fl, S: [104 + 30 * e, -334 + y - 24 * up + 8 * e], H: [-146 - 28 * e, -338 + y + 26 * up + 6 * e], arch: 38 - 30 * e, sr: 0.1 * up - 0.12 * (1 - e) / 2, hr: 0.06 + 0.42 * (1 - e) / 2 - 0.06 * up }; };
 // 付け根・ひじ(ひざ)・手首(かかと)・足先の4点。足先の向き th を決め、残りの2本は長さから曲がりを出す(前足のひじは後ろ・後ろ足のひざは前)

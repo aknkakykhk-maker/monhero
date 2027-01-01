@@ -7,6 +7,7 @@
 // 寸法は全部「体の絵の1辺 = 1」。芯から左 L・右 R・足もとから上 U
 const BEAT_QUEST_BODY_RESERVE = Object.freeze({ L: 0.5, R: 0.5, U: 1.13 }); // 装備の分の空き。着けても外しても同じ大きさに見えるよう、着けていない時も取っておく
 const BEAT_QUEST_BODY_LEAN = 0.05; // 切れるよりよい時だけ、芯を寄せてよい幅
+const BEAT_QUEST_BODY_MID_FOOT = 0.68; // 絵の真ん中を軸に広げる場面(戦いの技の動きの中)で、装備を着けた体の足もとが来る所(真ん中から下へ、体の大きさの何倍か)。まわりの空きを広げても、立つ場所を変えない
 const BEAT_QUEST_BODY_MIN = 0.66;  // 縮めるのはここまで
 const beatQuestBodyFile = (sp, after = false) => { const m = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[sp] : null; return m ? String((after && m.formAfterImgUrl) || m.imgUrl || '').split('?')[0].replace(/^images\//, '') : ''; };
 // 焼いた正方形の絵の中の 芯 x と 左右の出。元の絵(焼く前・敵)は baked=false
@@ -57,7 +58,7 @@ const beatQuestBodyPut = (im, k, dx) => {
 };
 // 全身の絵。芯を、絵の箱の真ん中へ寄せる。transform には手を入れない(攻撃・跳ねる動き・左右の反転とぶつからない)
 const beatQuestBodyArtOffset = (anchor, scale, w, h, iw, ih, mirrored) => {
-  if (!(w > 0 && h > 0 && iw > 0 && ih > 0)) return [0, 0];
+  if (!anchor || !(w > 0 && h > 0 && iw > 0 && ih > 0)) return [0, 0];
   const ratio = Math.min(w / iw, h / ih);
   const artW = iw * ratio, artH = ih * ratio;
   const x = (0.5 - anchor[0]) * (scale ? scale.scale : 1) - (scale ? scale.tx : 0);
@@ -73,13 +74,14 @@ const beatQuestBodyAnchor = (sp, src, baked, stand, after) => {
   const f = baked ? beatQuestBodyFile(sp, after) : '', v = baked ? (typeof ART_BODY_AXIS === 'object' && Object.hasOwn(ART_BODY_AXIS, f) ? ART_BODY_AXIS[f] : 0.5) : typeof monsterArtAxisOf === 'function' ? monsterArtAxisOf(src) : null;
   if (v === null) return null; if (!beatQuestBodyAnchorBox.has(v)) beatQuestBodyAnchorBox.set(v, Object.freeze([v, 0.5])); return beatQuestBodyAnchorBox.get(v);
 };
-const BeatQuestAnchoredBodyImage = ({ sp, anchor, className, src, style, scale, mirrored, imgRef, dataForm, wield, dress, baked, grow = 1, firm = false, after = false, bare = false, stand = false }) => {
+const BeatQuestAnchoredBodyImage = ({ sp, anchor, className, src, style, scale, mirrored, imgRef, dataForm, wield, dress, baked, grow = 1, firm = false, after = false, bare = false, stand = false, mid = false }) => {
   const ref = React.useRef(null);
   React.useLayoutEffect(() => { if (imgRef) imgRef.current = ref.current; });
   React.useLayoutEffect(() => {
     const img = ref.current, room = firm ? img.closest('[data-bq-room]') : null, G = beatQuestBodyGeo(sp, after, baked), A = beatQuestBodyReach.get(src), keep = bare ? { L: 0, R: 0, U: 1 } : BEAT_QUEST_BODY_RESERVE;
     const adjust = () => {
       const [x0, y] = beatQuestBodyArtOffset(anchor, scale, img.clientWidth, img.clientHeight, img.naturalWidth || (baked ? 1 : 0), img.naturalHeight || (baked ? 1 : 0), mirrored), x = baked && stand ? (0.5 - G.core) * Math.min(img.clientWidth, img.clientHeight) * (mirrored ? -1 : 1) : x0; // 焼いた絵は正方形なので、読み終える前から正しい所へ置く。横に細い絵は、正方形の中の芯で数える
+      if (mid && grow > 1) { img.style.objectPosition = ''; const [ox, oy] = getComputedStyle(img).objectPosition.split(' '), up = (0.5 - BEAT_QUEST_BODY_MID_FOOT / grow) * Math.min(img.clientWidth, img.clientHeight); img.style.objectPosition = `${ox} calc(${oy} - ${up.toFixed(2)}px)`; } // 箱の中で上げておくと、動きで伸び縮みしても、足もとは空きを広げる前と同じ所に来る(上げた分は、絵の上の空き)
       img.__bqBody = { x, y, z: grow, firm, keep, flip: mirrored, L: Math.max(G.core - G.x0, A ? G.core - A.x0 : 0), R: Math.max(G.x1 - G.core, A ? A.x1 - G.core : 0), U: Math.max(keep.U, A ? A.up : 1) };
       if (room) beatQuestBodyRoomFit(room); else beatQuestBodyPut(img, 1, 0);
     };
@@ -92,7 +94,7 @@ const BeatQuestAnchoredBodyImage = ({ sp, anchor, className, src, style, scale, 
       if (ro) ro.disconnect(); else window.removeEventListener('resize', adjust);
       if (room && room.isConnected) requestAnimationFrame(() => { if (room.isConnected) beatQuestBodyRoomFit(room); }); // となりが居なくなった
     };
-  }, [sp, anchor, src, scale, mirrored, baked, grow, firm, after, bare, stand]);
+  }, [sp, anchor, src, scale, mirrored, baked, grow, firm, after, bare, stand, mid]);
   return <img ref={ref} data-bq-stand-art="" data-form={dataForm} data-wield={wield} data-dress={dress} className={className} src={src} alt="" draggable={false} style={style} />;
 };
 // 第120話。透明な余白を除いた魔王ムーの高さを、枠の幅の59%と高さの90%の小さい方にそろえる。
@@ -111,12 +113,12 @@ const BEAT_QUEST_MOO_ART = Object.freeze({
   BqFadingMoo: beatQuestMooArtStyle(0.82, 1254, 1254, 8), // 第120話の最後の姿(♪ぽっけ♪の A 案・社長 12/19 決定)。上の透明 8px を除いた高さで魔王ムー100・覚醒110 に対し 82
 });
 // baked … ビークエで焼いた正方形の絵 / stand … じっと立つ姿(全種族の芯を合わせる)/ grow … 装備の分だけ広い絵を、同じ体の大きさで出す倍率 / bare … 装備を着けない画面(空きを取らない)
-const BeatQuestBodyImage = ({ sp, className, src, style, baked = false, mirrored = false, imgRef = null, dataForm, wield, dress, stand = false, grow = 1, firm = false, after = false, bare = false }) => {
+const BeatQuestBodyImage = ({ sp, className, src, style, baked = false, mirrored = false, imgRef = null, dataForm, wield, dress, stand = false, grow = 1, firm = false, after = false, bare = false, mid = false }) => {
   const anchor = beatQuestBodyAnchor(sp, src, baked, stand, after);
-  if (!anchor) {
+  if (!anchor && !(mid && grow !== 1)) {
     const moo = Object.prototype.hasOwnProperty.call(BEAT_QUEST_MOO_ART, sp) ? BEAT_QUEST_MOO_ART[sp] : null, own = grow !== 1 ? { ...style, scale: String(grow) } : style;
     return <img ref={imgRef} data-form={dataForm} data-wield={wield} data-dress={dress} className={className} src={src} alt="" draggable={false} style={moo ? { ...own, ...moo } : own} />;
   }
   const scale = baked && typeof monsterArtScaleOf === 'function' ? monsterArtScaleOf(sp, `images/${beatQuestBodyFile(sp, after)}`, 'object-contain', null) : null;
-  return <BeatQuestAnchoredBodyImage sp={sp} anchor={anchor} className={className} src={src} style={style} scale={scale} mirrored={mirrored} imgRef={imgRef} dataForm={dataForm} wield={wield} dress={dress} baked={baked} grow={grow} firm={firm} after={after} bare={bare} stand={stand} />;
+  return <BeatQuestAnchoredBodyImage sp={sp} anchor={anchor} className={className} src={src} style={style} scale={scale} mirrored={mirrored} imgRef={imgRef} dataForm={dataForm} wield={wield} dress={dress} baked={baked} grow={grow} firm={firm} after={after} bare={bare} stand={stand} mid={mid} />;
 };
