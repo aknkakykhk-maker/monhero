@@ -41,13 +41,19 @@ const BeatQuestFarmGot = ({ run }) => {
 };
 // 落ちる物の確率。押すと、出る武器の種類・落ちる割合・レア度の割合が出る。抽選と同じ表から作る
 // lap … クエストバトル(周回)の割合を出す
-const BeatQuestFarmOdds = ({ spot = '', no = 1, lap = false }) => {
+const BeatQuestFarmOdds = ({ spot = '', no = 1, lap = false, matTarget = '' }) => {
   const [open, setOpen] = React.useState(false), forms = beatQuestFarmForms(spot, no, beatQuestFarmAxeOk(BEAT_QUEST_STORE.get())), kinds = spot ? [['train', '修行']] : [['minion', '手下'], ['boss', 'ボス']];
-  const cols = kinds.map(([id, name]) => [name, lap ? { ...BEAT_QUEST_LAP_DROP[id], n: 1 } : beatQuestFarmRow(id), beatQuestFarmRarity(id, no)]), matOf = beatQuestMatsOf(spot, no);
-  const extra = !matOf ? [] : spot ? [[BEAT_QUEST_MATS[matOf[0]], [`${BEAT_QUEST_TRAIN_MATS.mat}つ`]], [BEAT_QUEST_MATS[matOf[1]], [`${BEAT_QUEST_TRAIN_MATS.loot}つ`]]] : [[BEAT_QUEST_MATS[matOf[0]], [bqfPct(BEAT_QUEST_LAP_DROP.minion.mat), '—']], [BEAT_QUEST_MATS[matOf[1]], ['—', '1つ']], ...(lap ? [['修行チケット', ['—', bqfPct(BEAT_QUEST_LAP_DROP.boss.ticket)]]] : [])];
+  const cols = kinds.map(([id, name]) => [name, lap ? { ...BEAT_QUEST_LAP_DROP[id], n: 1 } : beatQuestFarmRow(id), beatQuestFarmRarity(id, no)]), matOf = beatQuestMatsOf(spot, no, matTarget);
+  const port = !spot && beatQuestPortEpisode(no), legend = port && lap && BEAT_QUEST_PORT_LEGENDS[no];
+  const extra = !matOf ? [] : spot ? [[BEAT_QUEST_MATS[matOf[0]], [`${BEAT_QUEST_TRAIN_MATS.mat}つ`]], [BEAT_QUEST_MATS[matOf[1]], [`${BEAT_QUEST_TRAIN_MATS.loot}つ`]]] : port && !lap
+    ? [[BEAT_QUEST_MATS[matOf[0]], ['—', '初勝利 2つ']], [BEAT_QUEST_MATS[matOf[1]], ['—', '初勝利 1つ']]]
+    : [[BEAT_QUEST_MATS[matOf[0]], [bqfPct(BEAT_QUEST_LAP_DROP.minion.mat), '—']], [BEAT_QUEST_MATS[matOf[1]], ['—', '1つ']], ...(lap ? [['修行チケット', ['—', bqfPct(BEAT_QUEST_LAP_DROP.boss.ticket)]]] : [])];
   return (<><ChipButton data-beat-quest-farm-odds onClick={() => setOpen(true)}>{lap ? '確率' : '落ちる物'}</ChipButton>
     {open ? <ModalSheet title="落ちる物" onClose={() => setOpen(false)} dataProps={{ 'data-beat-quest-farm-odds-sheet': '' }} footer={<ModalSheetButton back onClick={() => setOpen(false)}>閉じる</ModalSheetButton>}>
       <ViewCss>{BQF_CSS}</ViewCss>
+      {legend ? <p className="mb-2 text-left text-[13px] font-bold" data-beat-quest-port-odds={no}>
+        第{no}話　{legend.name}<br />クエストバトルのボス　<span className="whitespace-nowrap">別枠 {BEAT_QUEST_PORT_COST.rate * 100}%〜{BEAT_QUEST_PORT_COST.rate * 100 * (1 + BEAT_QUEST_LAP.dayMax)}%</span>
+      </p> : null}
       <div className="bqf-forms">{forms.map((form) => <div key={form} className="bqf-it"><img src={bqgWeaponArt({ form, rarity: 'N', tier: 1 })} alt="" draggable={false} /><span>{beatQuestArmKindName({ form })}</span></div>)}</div>
       <table className="bqf-odds"><thead><tr><th scope="col">1勝ごとに</th>{cols.map(([name]) => <th key={name} scope="col">{name}</th>)}</tr></thead>
         <tbody><tr><th scope="row">武器</th>{cols.map(([name, d]) => <td key={name}>{d.rate < 1 ? bqfPct(d.rate) : `${d.n}本`}</td>)}</tr>
