@@ -11,10 +11,10 @@ const { Worker, isMainThread, workerData, parentPort } = require('node:worker_th
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const SKILL = [40, 75, 97], TEAMS = [['Eiki', 'Tiger', 'Snegurochka'], ['KenshiMocchi', 'Mocchi', 'Yaobikuni'], ['Zan', 'Tiger', 'Undine']], NOS = [12, 16, 20], ROUNDS = [3, 3, 7];
 // 新しい刀の数(kinds.js の文と同じ)
-const VAL = { need: 4, need2: 3, b1: .1, b8: .1, t18: .08, j26: .05, c34: .05, m40: .08, g43: 8, t46: .15, e55: 8, n64: .1, j68: .08, h81: .05, t87: .04, c94: .04, two: .2, over: .005 };
+const VAL = { need: 5, need30: 4, need50: 3, b1: .05, b8: .05, b30: .1, b50: .05, two: .2, t18: .05, j26: .05, c34: .06, m40: .1, g43: 8, t46: .18, e55: 8, n64: .12, j68: .08, h81: .06, t87: .05, c94: .05, over: .005 };
 const SETS = {
   old: { traits: [1, 8, 18, 23, 26, 34, 40, 43, 55, 68, 81, 94], stat: { 3: ['atk', 2], 10: ['atk', 3], 20: ['atk', 3], 28: ['atk', 4], 37: ['atk', 4], 46: ['atk', 4], 60: ['atk', 5], 87: ['spd', 1] } },
-  new: { traits: [1, 8, 18, 23, 26, 34, 40, 43, 46, 50, 55, 64, 68, 72, 81, 87, 94, 100], stat: { 3: ['atk', 8], 20: ['atk', 8], 37: ['atk', 9] } },
+  new: { traits: [1, 8, 18, 23, 26, 30, 34, 40, 43, 46, 50, 55, 64, 68, 72, 81, 87, 94, 100], stat: { 3: ['atk', 8], 20: ['atk', 8], 37: ['atk', 9] } },
 };
 if (!isMainThread) {
   const JKS = () => { // この中身は、ビートクエストの計算と同じ所で動く。m.jk … { set, on: {Lv: 1}, rank }
@@ -22,7 +22,7 @@ if (!isMainThread) {
     const back = (m, v) => { if (v > 0 && Number.isFinite(m.guts)) m.guts = Math.min(beatQuestGutsMaxOf(m), m.guts + v); };
     return { cfg: null,
       // 「剣気」が満ちている時の一撃か(new)
-      full(m) { return on(m, 1) && (m.ki || 0) >= (on(m, 50) ? V.need2 : V.need); },
+      full(m) { return on(m, 1) && (m.ki || 0) >= (on(m, 50) ? V.need50 : on(m, 30) ? V.need30 : V.need); },
       rate(st, i, t, p) { const m = st.members[i]; let v = 0; if (kat(t) && m.jk && !nw(m)) { if (on(m, 1) && !m.first) v += 20; if (on(m, 8) && m.miss) v += 10; if (on(m, 23)) v += 5 * Math.min(4, m.seen || 0); } if (st.jkRate && st.jkRate.i !== i) v += st.jkRate.v; return v; },
       // 必ず出す。k … 抽選の結果(0・1・2)
       sure(st, i, m, t, p, k) { if (!m.jk || !kat(t)) return k; if (!nw(m)) return on(m, 94) && !k && p.mJ / p.nJ >= .9 ? 1 : k; return this.full(m) ? Math.max(1, k) : k; },
@@ -30,7 +30,7 @@ if (!isMainThread) {
       dmg(st, i, t, crit) { const m = st.members[i] ; let v = st.jkMate && st.jkMate.i !== i ? 1 + st.jkMate.v : 1; if (!m.jk || !t) return v;
         if (jt(t) && crit) v *= 1 + m.jk.fx; if (!kat(t)) return v;
         if (!nw(m)) { if (on(m, 68) && m.afterJ && !jt(t)) v *= 1.1; return v; }
-        if (this.full(m)) v *= 1 + V.b1 + (on(m, 8) ? V.b8 : 0); if (this.full(m) && on(m, 100)) v *= 1 + V.two;
+        if (this.full(m)) v *= 1 + V.b1 + (on(m, 8) ? V.b8 : 0) + (on(m, 30) ? V.b30 : 0) + (on(m, 50) ? V.b50 : 0); if (this.full(m) && on(m, 100)) v *= 1 + V.two;
         if (on(m, 64) && m.nb) v *= 1 + V.n64; if (on(m, 26) && jt(t)) v *= 1 + V.j26; if (on(m, 34) && m.wasCrit) v *= 1 + V.c34; if (on(m, 68) && m.afterJ && !jt(t)) v *= 1 + V.j68; if (on(m, 81) && st.jkLife >= .5) v *= 1 + V.h81; if (on(m, 94) && crit) v *= 1 + V.c94;
         v *= 1 + V.over * (m.jk.over || 0);
         return v; },
@@ -39,11 +39,11 @@ if (!isMainThread) {
         if (kat(t)) { const blow = nw(m) && this.full(m);
           if (!nw(m)) { if (on(m, 18) && m.wasCrit) back(m, Math.round(g * .2)); if (on(m, 26) && jt(t)) back(m, 2);
             if (crit) { m.cs = (m.cs || 0) + 1; m.seen = 0; m.miss = 0; if (on(m, 40)) st.jkRate = { i, v: 10 }; if (on(m, 43)) m.soft = .1; if (on(m, 55) && Number.isFinite(m.x)) m.x = Math.min(100, m.x + 3); } else { m.cs = 0; m.miss = 1; } }
-          else { if (on(m, 1)) m.ki = blow ? 0 : Math.min(4, (m.ki || 0) + 1 + (on(m, 72) && jt(t) ? 1 : 0)); m.cut = 1; if (blow && on(m, 46)) { const w = st.members.filter((x) => x.hp > 0).sort((a, b) => a.hp / a.hpMax - b.hp / b.hpMax)[0]; if (w) w.soft = Math.max(w.soft || 0, V.t46); } if (blow && on(m, 43)) back(m, V.g43); m.nb = blow ? 1 : 0;
+          else { if (on(m, 1)) m.ki = blow ? 0 : Math.min(5, (m.ki || 0) + 1 + (on(m, 72) && jt(t) ? 1 : 0)); m.cut = 1; if (blow && on(m, 46)) { const w = st.members.filter((x) => x.hp > 0).sort((a, b) => a.hp / a.hpMax - b.hp / b.hpMax)[0]; if (w) w.soft = Math.max(w.soft || 0, V.t46); } if (blow && on(m, 43)) back(m, V.g43); m.nb = blow ? 1 : 0;
             if (crit) { if (on(m, 40)) st.jkMate = { i, v: V.m40 }; if (on(m, 18)) m.soft = Math.max(m.soft || 0, V.t18);} if (blow && on(m, 55) && Number.isFinite(m.x)) m.x = Math.min(100, m.x + V.e55); }
           m.first = 1; m.wasCrit = crit ? 1 : 0; }
         m.afterJ = jt(t) ? 1 : 0; },
-      hurt(st, j, to) { for (const k of new Set([j, to])) { if (k < 0) continue; const m = st.members[k]; m.soft = 0; m.seen = (m.seen || 0) + 1; if (nw(m) && on(m, 23) && m.kr !== st.round) { m.kr = st.round; m.ki = Math.min(4, (m.ki || 0) + 1); } } },
+      hurt(st, j, to) { for (const k of new Set([j, to])) { if (k < 0) continue; const m = st.members[k]; m.soft = 0; m.seen = (m.seen || 0) + 1; if (nw(m) && on(m, 23) && m.kr !== st.round) { m.kr = st.round; m.ki = Math.min(5, (m.ki || 0) + 1); } } },
     };
   };
   const A = '39-beat-quest-arm.jsx', T = '39-beat-quest-turn.jsx'; let hits = 0; const put = (file, re, to) => [file, re, (...x) => { hits++; return typeof to === 'function' ? to(...x) : to; }];
@@ -73,7 +73,7 @@ if (!isMainThread) {
     h.jk = { set: c.set, on: Object.fromEntries((c.on || []).map((x) => [x, 1])), fx: fx / 100, over: c.over || 0 };
   };
   const fight = (no, ti, n, rounds, mv, c, keep) => {
-    let b = start(no, ti, n, c.tl); const h = b.members[0]; b.members.forEach((m, i) => { m.x = keep ? keep.x[i] : Q.beatQuestRng(seedOf(n, no, 31 + i))() * 99; }); h.ki = keep ? keep.ki : n % 4; b.foe.hpMax = b.foe.hp = 1e9;
+    let b = start(no, ti, n, c.tl); const h = b.members[0]; b.members.forEach((m, i) => { m.x = keep ? keep.x[i] : Q.beatQuestRng(seedOf(n, no, 31 + i))() * 99; }); h.ki = keep ? keep.ki : n % 5; b.foe.hpMax = b.foe.hp = 1e9;
     wear(h, 0, c);
     const o = { own: 0, all: 0, take: 0, crit: 0, use: 0, rest: 0, ex: 0 }; let turns = 0;
     while (!b.over && b.round <= rounds && turns++ < 200) {
@@ -103,10 +103,10 @@ if (!isMainThread) {
   for (const ov of [10, 20, 40, 90]) { C['over' + (100 + ov * 10)] = { ...C.all100, over: ov }; B['over' + (100 + ov * 10)] = 'all100'; } // Lv.100 の後
   const show = only ? only.split(',') : Object.keys(B), codes = [...new Set(show.flatMap((c) => [B[c], c]))], jobs = codes.flatMap((c) => SKILL.map((m) => [c, C[c], m]));
   const PW = process.argv.includes('--tuyosa'), U = [.34, .4, .47, .55, .65, .76, .9, 1.06, 1.25, 1.47, 1.73, 2.04, 2.4].map((u) => u * Number(arg('up', 1)));
-  if (PW) { jobs.length = 0; for (const c of (only || 'all15,all25,all35,all50,all100').split(',')) for (const x of [B[c], c]) for (const m of SKILL) for (const u of U) jobs.push([x, { ...C[x], tl: 0, rank: 2 }, m, u]); }
+  if (PW) { jobs.length = 0; for (const c of (only || 'all15,all25,all30,all35,all50,all100').split(',')) for (const x of [B[c], c]) for (const m of SKILL) for (const u of U) jobs.push([x, { ...C[x], tl: 0, rank: 2 }, m, u]); }
   Promise.all(Array.from({ length: jobsN }, (_, k) => new Promise((ok, ng) => { const w = new Worker(__filename, { workerData: { jobs, power: PW, V: VAL, from: Math.floor(seeds * k / jobsN), to: Math.floor(seeds * (k + 1) / jobsN) } }); w.on('message', ok); w.on('error', ng); }))).then((P) => {
     if (PW) { const half = (c, m) => { const p = U.map((u) => { let w = 0, a = 0; for (const o of P) { const x = o[`${c}/${m}/${u}`]; w += x[0]; a += x[1]; } return w / a; }); const i = p.findIndex((v) => v < .5); return i < 1 ? NaN : Math.exp(Math.log(U[i - 1]) + Math.log(U[i] / U[i - 1]) * (p[i - 1] - .5) / (p[i - 1] - p[i])); }, out = {};
-      for (const c of (only || 'all15,all25,all35,all50,all100').split(',')) { out[c] = SKILL.map((m) => [half(B[c], m), half(c, m)]); console.log(c.padEnd(8), '隊の強さ', out[c].map(([a, b]) => `${(b / a).toFixed(2)}倍(${a.toFixed(2)}→${b.toFixed(2)})`).join(' ')); }
+      for (const c of (only || 'all15,all25,all30,all35,all50,all100').split(',')) { out[c] = SKILL.map((m) => [half(B[c], m), half(c, m)]); console.log(c.padEnd(8), '隊の強さ', out[c].map(([a, b]) => `${(b / a).toFixed(2)}倍(${a.toFixed(2)}→${b.toFixed(2)})`).join(' ')); }
       console.log(`${set}・${seeds}種 × 3話・${Math.round((Date.now() - t0) / 1000)}秒`); if (arg('json')) fs.writeFileSync(arg('json'), JSON.stringify({ set, seeds, skill: SKILL, out }, null, 1) + '\n'); return; }
     const g = (c, m) => { const o = {}; for (const p of P) for (const [k, v] of Object.entries(p[c + '/' + m])) o[k] = (o[k] || 0) + v; return o; }, rows = {}, f = (v) => (v > 0 ? '+' : '') + v.toFixed(1);
     for (const c of show) { const b = B[c]; rows[c] = SKILL.map((m) => { const x = g(c, m), y = g(b, m); return { d: 100 * (x.all - y.all) / y.own, t: 100 * (x.take - y.take) / (y.take / 3), n: 100 * (y.all / x.all - 1), crit: x.crit / x.use, use: x.use, rest: x.rest, ex: x.ex }; });
