@@ -33,7 +33,7 @@ const setStory = async (p) => { if (A.includes('--live')) await p.addScriptTag({
     if ((await now()).i < 0) { await p.waitForTimeout(FILM ? 100 : 1100); await shot('title'); await until(async () => (await now()).i >= 0); }
     for (let k = 0; k < 24; k++) {
       const x = await now(); if (x.end) break; await read(x); await shot(`${x.part}${x.i}`); notes.push(`${x.part}${x.i} ${x.t.replace(/\s+/g, '')}`);
-      if (x.opts) { await p.evaluate((c) => document.querySelectorAll('.v-opt')['ab'.indexOf(c)].click(), PICK); await until(async () => { const y = await now(); return y && y.part !== 'q'; }); } else { await p.click('[data-msx-ho-next]'); await until(async () => (await now()).i !== x.i); }
+      if (x.opts) { await p.waitForTimeout(700) /* 札は、出てから0.6秒は受けない */; await p.evaluate((c) => document.querySelectorAll('.v-opt')['ab'.indexOf(c)].click(), PICK); await until(async () => { const y = await now(); return y && y.part !== 'q'; }); } else { await p.click('[data-msx-ho-next]'); await until(async () => { const y = await now(); return y.i !== x.i || y.opts !== x.opts || y.end; }); }
     }
     await p.waitForTimeout(FILM ? 3600 : AT + 1500); await shot('result');
   }

@@ -1947,6 +1947,10 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
   const seenId = isStory ? `story.${s.aid}.${o.ep === 'special' ? 'special' : `ep${o.ep}`}` : view ? view.id : null;
   const [info, setInfo] = useState(null); // 「ℹ」で開いている選択肢
   const [honRead, setHonRead] = useState(''); // 助手のお話で、読み終えた所(q 選ぶ前 / a・b 選んだ後)。保存しない
+  // 助手ごとの台本は後から読む。来るまでは行が0なので、「読み終えた」と数えず、選ぶ札も結果も出さずに待つ(ミハリ #11391)。読めない時・8秒たっても来ない時は、台本なしで進める
+  const [honGive, setHonGive] = useState(false), honLate = isStory && !honGive && !!se && typeof se.ready === 'function' && !se.ready(s.aid);
+  useEffect(() => { if (!honLate) return undefined; let on = true; const go = () => { if (on) setHonGive(true); }, t = setTimeout(go, 8000); msxScriptLoad(s.aid).then(go); return () => { on = false; clearTimeout(t); }; }, [honLate]);
+  const honAsk = useRef(0);
   const [talked, setTalked] = useState(''); // 季節の行事の前の会話(56-monsuc-seasontalk.jsx)を読み終わったか
   useEffect(() => { if (seenId && typeof msxSeenMark === 'function') msxSeenMark(seenId); }, [seenId]);
   const isUniq = !isStory && !!view && view.kind === 'uniq'; // 助手の固有イベント(56-monhero-success-arc.jsx・data/monhero-success-arc.js)
@@ -1983,6 +1987,14 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
   const afterLines = picked ? afterScenes.flatMap((sc) => (evOf(sc) || { lines: [] }).lines.concat((evOf(sc) || { after: [] }).after)) : [];
   const shown = (picked && (afterLines.length || !(view && view.watch)) ? afterLines : main.lines).slice(0, 4); // 見るだけの出来事(拾い物など)は、結果のあとも台詞を残す
   const head = isStory ? `${msxAidName(s.aid)}のお話 ${o.ep === 'special' ? '特別な1話' : `第${o.ep}話`}` : isUniq ? `${msxAidName(s.aid)}の${view.title ? `「${view.title}」` : 'お話'}` : view && view.id === 'ev.self.anniv' ? '初めての育成記念日' : pp ? '🎈 遊びのイベント' : (view && view.head) || main.label || '育成イベント';
+  // 助手のお話(56-monsuc-honpen.jsx): 1行ずつ送る。選ぶ札も結果も、最後の行を送ってから出す。表に無い話は今までの1枚の画面
+  const hon = isStory && typeof msxHoOf === 'function' && msxHoOf(scene) ? (picked ? [...afterLines, ...main0.after] : main.lines) : [];
+  const honOn = isStory && typeof msxHoOf === 'function' && !!msxHoOf(scene) && (hon.length > 0 || (!!picked && o.ep === 'special')); // 特別な1話だけは、選んだ後の行が0で正しい(最後のカットのまま結果を並べる)。ほかの話の0行は、台本がまだ来ていない
+  const honPart = !picked ? 'q' : String((picked.scenes || [])[0] || '').slice(String(scene).length + 1) || 'a';
+  const reading = honOn && honRead !== honPart, waiting = honLate && !honOn && typeof msxHoOf === 'function' && !!msxHoOf(scene), asking = honOn && !picked;
+  // 選ぶ札の守り: 選ぶとすぐ保存されて戻せないので、出てから0.6秒は受けない。読み進めていた指と同じ所を続けて押している間(1.2秒あけずに・48px 以内)も受けない。見た目は変えない
+  React.useLayoutEffect(() => { if (asking && !reading) honAsk.current = performance.now(); }, [asking, reading]);
+  useEffect(() => { if (!asking) return undefined; let g = { x: -999, y: -999, t: -9999 }; const f = (e) => { const now = performance.now(), opt = !!(e.target && e.target.closest && e.target.closest('.v-opts')), stop = opt && (now - honAsk.current < 600 || (e.detail && now - g.t < 1200 && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 48)); if (stop) { e.stopPropagation(); e.preventDefault(); } if (stop || !opt) g = { x: e.clientX, y: e.clientY, t: now }; }; document.addEventListener('click', f, true); return () => document.removeEventListener('click', f, true); }, [asking]);
   const cheerIdx = view && Number.isInteger(view.cheer) ? view.cheer : null;
   const seasonTalk = season && !picked && talked !== `${s.turn}|${view.id}` && typeof msxSeasonTalkLines === 'function' ? msxSeasonTalkLines(s, view.id, c2) : [];
   if (seasonTalk.length) return (<>
@@ -1990,11 +2002,7 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
     <MsxSeasonTalk run={run} lines={seasonTalk} head={head} onDone={() => setTalked(`${s.turn}|${view.id}`)}/>
   </>);
   const who = (l) => (l.who === 'narr' ? null : l.who === 'issa' ? 'イッサ博士' : l.who === 'mon' ? run.nick : msxAidName(l.who));
-  // 助手のお話(56-monsuc-honpen.jsx): 1行ずつ送る。選ぶ札は最後の行と一緒に、結果は最後の行を送ってから出す。表に無い話は今までの1枚の画面
-  const hon = isStory && typeof msxHoOf === 'function' && msxHoOf(scene) ? (picked ? [...afterLines, ...main0.after] : main.lines) : [];
-  const honOn = isStory && typeof msxHoOf === 'function' && !!msxHoOf(scene) && (!!picked || hon.length > 0); // 特別な1話は、選んだ後の行が無い(最後のカットのまま結果を並べる)
-  const honPart = !picked ? 'q' : String((picked.scenes || [])[0] || '').slice(String(scene).length + 1) || 'a';
-  const reading = honOn && honRead !== honPart;
+  if (waiting) return (<><MsxBand s={s} v={v} ev={ev}/><div className="v-scene msx-evsc" data-msx-ho-wait/></>);
   return (<>
     {picked && Number.isFinite(picked.hp0) ? <MsxBand s={s} v={v} ev={ev} hpFrom={picked.hp0} stFrom={picked.st0} gainTag={typeof MsxGaugeFx !== 'function'}/> : pp ? <MsxBand s={{ ...s, hp: pp.hp0, stress: pp.st0 }} v={v} ev={ev}/> : <MsxBand s={s} v={v} ev={ev}/>}
     <div className="v-scene msx-evsc">
