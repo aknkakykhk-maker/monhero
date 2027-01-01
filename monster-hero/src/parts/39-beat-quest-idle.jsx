@@ -1,6 +1,6 @@
 // ── ビートクエストの、じっと立つ姿の待機の動き(社長 r1226-850「立ち絵が止まってるから少し待機モーションほしいね」) ──
 // 出す所は BeatQuestAnchoredBodyImage(39-beat-quest-body-place.jsx)の1か所だけ。見せるだけで、保存・戦いの計算には触らない
-//   息 … 足もとを止めて、体・武器・装備を1枚のまま、ごく少し伸び縮みさせる。出た時から動く
+//   息 … 足もとを止めて、体・武器・装備を1枚のまま、ごく少し伸び縮みさせる。装備を着けた姿が出たら、止まった形からゆっくり始まる
 //   揺れ … 尻尾・耳・羽・花と、体の後ろのマントを、付け根を軸に少しだけ揺らす。先にいつもの1枚を出し、見えている間に裏で切り分けて、できたら重ねた絵(<bq-idle>)と入れ替える。揺れは止まった姿から、ゆっくり始まる
 // いつもの1枚の <img> は、場所と大きさの元としてそのまま残す(入れ替えた後は visibility だけ隠す)。影などの filter は重ねた絵の全体に1度だけ掛けるので、継ぎ目に影は出ない
 // 動かすのは transform だけ(Web Animations)。芯の置き場と大きさは translate・scale の個別の指定なので、ぶつからない
@@ -85,8 +85,11 @@ const beatQuestIdleCovered = (img, r) => {
 };
 // 場面の側の動き(跳ねる・のぞく・武器を替えた時のはね)の途中か。終わった動きは数えない
 const beatQuestIdleBusy = (img) => { for (let e = img, n = 0; e && e !== document.body && n < 6; e = e.parentElement, n++) { if (typeof e.getAnimations === 'function' && e.getAnimations().some((a) => !a.__bqIdle && a.playState === 'running')) return true; if (e !== img && e.hasAttribute('data-bq-room')) break; } return false; };
+// 絵を焼く列が空いているか。ほかの姿がまだ着替えている間は、新しく動き始めない(そろうのを遅らせないため。動いている物は止めない)
+let beatQuestIdleLine = null, beatQuestIdleCalm = false;
+const beatQuestIdleFreeLine = () => { const q = beatQuestArtQueue; if (q !== beatQuestIdleLine) { beatQuestIdleLine = q; beatQuestIdleCalm = false; q.then(() => { if (q === beatQuestIdleLine) beatQuestIdleCalm = true; }); } return beatQuestIdleCalm; };
 const beatQuestIdleAll = new Set(); let beatQuestIdleTimer = 0;
-const beatQuestIdleLook = () => { const still = beatQuestIdleStill() || document.hidden; for (const o of [...beatQuestIdleAll]) { let on = false; if (!still) { const r = o.img.getBoundingClientRect(); on = r.width > 0 && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight && !beatQuestIdleCovered(o.img, r) && !beatQuestIdleBusy(o.img); } if (o.img.__bqIdle) beatQuestIdleTint(o.img, o.img.__bqIdle); if (on !== o.on) { o.on = on; for (const a of o.list) if (on) a.play(); else a.pause(); if (on) o.seen(); } } };
+const beatQuestIdleLook = () => { const still = beatQuestIdleStill() || document.hidden, calm = beatQuestIdleFreeLine(); for (const o of [...beatQuestIdleAll]) { let on = false; if (!still && (calm || o.on || o.img.__bqMoved)) { const r = o.img.getBoundingClientRect(); on = r.width > 0 && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight && !beatQuestIdleCovered(o.img, r) && !beatQuestIdleBusy(o.img); } if (o.img.__bqIdle) beatQuestIdleTint(o.img, o.img.__bqIdle); if (on !== o.on) { o.on = on; for (const a of o.list) if (on) a.play(); else a.pause(); if (on) { o.img.__bqMoved = true; o.seen(); } } } };
 const beatQuestIdleAdd = (o) => { beatQuestIdleAll.add(o); if (!beatQuestIdleTimer) beatQuestIdleTimer = setInterval(beatQuestIdleLook, 400); return () => { beatQuestIdleAll.delete(o); for (const a of o.list) a.cancel(); if (!beatQuestIdleAll.size) { clearInterval(beatQuestIdleTimer); beatQuestIdleTimer = 0; } }; };
 const beatQuestIdlePartKeys = (q) => {
   const A = (q.amp || 0) * BEAT_QUEST_IDLE_SOFT, r = (v, more = '') => ({ transform: `rotate(${v.toFixed(2)}deg)${more}` }), flip = q.anim === 'flapR' ? -1 : 1;
@@ -121,15 +124,16 @@ const beatQuestIdleStart = (img, box, cut, sp, seen) => {
   const base = img.__bqBase, b = base && base !== 'none' ? `${base} ` : '', k = (x, y, r) => `${b}rotate(${r}deg) scale(${x},${y})`, ease = 'cubic-bezier(.42,0,.5,1)';
   const keys = tilt ? [{ transform: k(1, 1, -tilt), easing: ease }, { transform: k(sx, sy, 0), offset: 0.25, easing: ease }, { transform: k(1, 1, tilt), offset: 0.5, easing: ease }, { transform: k(sx, sy, 0), offset: 0.75, easing: ease }, { transform: k(1, 1, -tilt) }] : [{ transform: k(1, 1, 0), easing: ease }, { transform: k(sx, sy, 0), offset: top, easing: ease }, { transform: k(1, 1, 0) }], D = tilt ? dur * 2 : dur, T = { duration: D, iterations: Infinity, delay: from(D) };
   const both = [img, box].filter(Boolean), list = both.map((el) => el.animate(keys, T)), soft = [];
-  if (was) { const m = new DOMMatrix(was); for (const el of both) soft.push(beatQuestIdleEase(el, m, 700)); }
+  { const m = new DOMMatrix(was === undefined ? base === 'none' ? '' : base : was); for (const el of both) soft.push(beatQuestIdleEase(el, m, 700)); }
   if (cut && box) for (const e of box.firstChild.children) { const q = cut.parts[Number(e.dataset.i)]; if (!q) continue; const d = Math.round(q.dur * (q.anim === 'cape' || q.anim === 'twitch' ? 1 : BEAT_QUEST_IDLE_SLOW)); list.push(e.animate(beatQuestIdlePartKeys(q), { duration: d, iterations: Infinity, delay: from(d, q.delay), easing: q.anim === 'twitch' ? 'linear' : 'ease-in-out' })); soft.push(beatQuestIdleEase(e, new DOMMatrix(), 1400)); }
   list.push(...soft.filter(Boolean)); for (const a of list) { a.__bqIdle = true; a.pause(); } // 見える所に居ると分かってから動かす
   const o = { img, list, on: false, seen }, end = beatQuestIdleAdd(o); for (const a of soft) if (a) a.onfinish = () => { o.list = o.list.filter((v) => v !== a); a.cancel(); };
   return () => { const t = getComputedStyle(img).transform; img.__bqPose = t === 'none' ? '' : t; end(); };
 };
 // いつもの1枚の後ろに置く部品。切り分けができるまでは、息だけ
-const BeatQuestIdleArt = ({ imgRef, sp, src, cuttable, mirrored }) => {
-  const mode = beatQuestIdleMode(), boxRef = React.useRef(null), [cut, setCut] = React.useState(null), [on, setOn] = React.useState(null), now = cut && cut.src === src ? cut : null, ready = now && on === now, ask = React.useRef(null), seen = React.useRef(false);
+// wait … 装備を着せている途中。その間は動かさず、切り分けも頼まない(着いた姿が出るのを遅らせないため)
+const BeatQuestIdleArt = ({ imgRef, sp, src, cuttable, wait, mirrored }) => {
+  const mode = wait ? '' : beatQuestIdleMode(), boxRef = React.useRef(null), [cut, setCut] = React.useState(null), [on, setOn] = React.useState(null), now = cut && cut.src === src ? cut : null, ready = now && on === now, ask = React.useRef(null), seen = React.useRef(false);
   React.useEffect(() => { // 見えたら、切り分けを頼む
     if (mode !== 'B' || !cuttable) return undefined; const rec = beatQuestIdleBox.get(src); if (!rec) return undefined; let alive = true, asked = false; rec.refs++;
     ask.current = () => { if (asked) return; asked = true; void beatQuestIdleAsk(src).then(async (c) => { if (!c || !alive) return; await beatQuestIdleOpen(c); if (alive) setCut({ src, ...c }); }); };

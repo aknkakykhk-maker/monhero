@@ -97,7 +97,7 @@ const BeatQuestAnchoredBodyImage = ({ sp, anchor, className, src, style, scale, 
     };
   }, [sp, anchor, src, scale, mirrored, baked, grow, firm, after, bare, stand, mid]);
   const body = <img ref={ref} data-bq-stand-art="" data-form={dataForm} data-wield={wield} data-dress={dress} className={className} src={src} alt="" draggable={false} style={style} />;
-  return stand && firm && typeof BeatQuestIdleArt === 'function' ? <>{body}<BeatQuestIdleArt imgRef={ref} sp={sp} src={src} cuttable={baked} mirrored={mirrored} /></> : body; // 待機の動き(39-beat-quest-idle.jsx)。じっと立つ姿だけ
+  return stand && firm && typeof BeatQuestIdleArt === 'function' ? <>{body}<BeatQuestIdleArt imgRef={ref} sp={sp} src={src} cuttable={baked} wait={dress === 'wait'} mirrored={mirrored} /></> : body; // 待機の動き(39-beat-quest-idle.jsx)。じっと立つ姿だけ
 };
 // 第120話。透明な余白を除いた魔王ムーの高さを、枠の幅の59%と高さの90%の小さい方にそろえる。
 // 横幅から縦横比を保って縮め、高さの上限に当たったら下ぞろえ。攻撃・被弾の transform はそのまま使う。
