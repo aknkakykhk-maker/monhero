@@ -392,6 +392,7 @@ const beatQuestJukurenMove = (sp, form, rank, lv) => { const T = beatQuestJukure
 // 熟練の技の動きと音: 同じ武器の技の、同じ技ランクの動きを借りる(でかい物はランク4と5だけ)。ランク5は、自分の動きができるまでランク4の動き。返すのは、借りる技の名前
 const beatQuestJukurenLike = (sp, id) => {
   const g = BEAT_QUEST_JUKUREN_TECH_ID.exec(String(id || '')), T = g && Object.hasOwn(BEAT_QUEST_ARM_TRIAL, sp) ? BEAT_QUEST_ARM_TRIAL[sp][`${g[1]}1`] : null, row = T && T[1 + Math.min(4, Number(g[2]))];
+  const own = g && g[2] === '5' ? beatQuestJukurenTech(sp, g[1], 5).name : ''; if (own && Object.hasOwn(BEAT_QUEST_BOUT_OWN, sp) && BEAT_QUEST_BOUT_OWN[sp][1].includes(own)) return own; // 自分の動きを作ったランク5
   return Array.isArray(row) ? row[0] : '';
 };
 // 技に重ねる効果の見え方(39-beat-quest-aura.jsx の名前)。敵を弱らせる3つだけ(仲間を助ける技は、助ける技の場面で出る)

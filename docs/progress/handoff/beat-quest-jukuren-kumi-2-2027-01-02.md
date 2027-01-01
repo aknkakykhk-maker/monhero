@@ -44,11 +44,15 @@
 - 刀の Lv.30 の試練は3本・14ラウンド。本数とラウンドを替えて測るのは `beat-quest-jukuren-shiren.js --kinds katana --goal 4 --rounds 12`
 - 写真は `beat-quest-jukuren-shots.js --only waza,wazaOff,upwaza,meterA,meterB,meterC`。技の場面は `scene:Tiger:katana:3`、動きと武器の総当たりは `bout`
 
+- ランク5の自分の動きの見本3つ(ライガー「一匹狼の大剣」・モッチー「もち千発こぶし」・スエゾー「目玉流星砲」)。中身は `monster-hero/data/bout-moves/beat-quest-<種族>.js`、名前を `BEAT_QUEST_BOUT_OWN`(`39-beat-quest-bout.jsx`)に足すと、ランク5だけがその動きになる。無いランク5はランク4の動き
+- 撮るのは `beat-quest-arm-all-shots.js --list Tiger:jk-greatsword:5 --at=-900,0,400`(`--film` で音つきのコマ → `beat-quest-wield-film.py` で動画・`--ko` とどめ・`--bare` 武器の表示を切)
+- 溜めを1秒より長くする時は、動きの行に `bqLead`(ms)。書かないと、溜めが1秒に縮む。大きくした武器を口に持つ時は `BQ_FX_KIT.body` の `wz`
+
 ## 次の1手
 
-1. 印の案が決まったら片方を消す
-2. #11413 が main に入ったら取り込み、`BeatQuestJukurenResult` の `.field .bd` を共通の仕組みへ
-3. ランク5の新しい動き(39組・Lv.100)の進め方は、窓口の返事待ち
+1. 印はB案で進める(窓口。朝に社長へ2案を見せる)。決まったら片方と `window.__mhBeatQuestJukurenMeter` を消す
+2. ランク5の見本3つは、社長の返事待ち。OK なら残り36組
+3. #11413 が main に入ったら取り込み、`BeatQuestJukurenResult` の `.field .bd` を共通の仕組みへ(窓口の合図のあと)
 
 ## 罠
 

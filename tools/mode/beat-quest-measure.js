@@ -40,7 +40,7 @@ const loadQuest = (port = false, journey = false, island = false) => vm.runInNew
     part('39-beat-quest-arm-insc'), // 拾った武器に付く刻印(公開中)。くじは Math.random なので、測る側が measureSeed で種をそろえる
     part('39-beat-quest-items'),
     defs(part('39-beat-quest-resume'), ['beatQuestResumeDue', 'beatQuestResumeSame']),
-    defs(part('39-beat-quest-battle'), ['beatQuestArmTechSet', 'beatQuestArmTechPick']), defs(part('39-beat-quest-jukuren-meter'), ['BEAT_QUEST_JUKUREN_METER', 'beatQuestJukurenMeters', 'BEAT_QUEST_JUKUREN_CHASE', 'beatQuestJukurenChase']),
+    defs(part('39-beat-quest-battle'), ['beatQuestArmTechSet', 'beatQuestArmTechPick']), defs(part('39-beat-quest-bout'), ['BEAT_QUEST_BOUT_OWN']), defs(part('39-beat-quest-jukuren-meter'), ['BEAT_QUEST_JUKUREN_METER', 'beatQuestJukurenMeters', 'BEAT_QUEST_JUKUREN_CHASE', 'beatQuestJukurenChase']),
     defs(part('80-screen-rhythm-quest'), [
       'beatQuestLastChapter', 'beatQuestPartySwap', 'BEAT_QUEST_STORY_NO_MAX', 'beatQuestStoryNormalize', 'beatQuestStoryWith', 'beatQuestTurnResolveBase',
       'BEAT_QUEST_TRAIN_DAILY_MAX', 'beatQuestTrainDayKey', 'beatQuestTrainDailyOf', 'beatQuestTrainDailyLeft', 'beatQuestTrainDailySpend',
@@ -59,7 +59,7 @@ const loadQuest = (port = false, journey = false, island = false) => vm.runInNew
        beatQuestPartySwap, beatQuestArmTechRole,
        BEAT_QUEST_ITEMS_ON, BEAT_QUEST_ITEM_FOE_UP, BEAT_QUEST_ITEM_BY_ID, BEAT_QUEST_ITEM_FIRST, beatQuestItemDepart, beatQuestItemReward, beatQuestItemSpend, beatQuestItemCanUse, beatQuestItemSetOf,
        beatQuestArmRoundEnd,
-       BEAT_QUEST_JUKUREN_KINDS, BEAT_QUEST_JUKUREN_NAMES, beatQuestArmTechSet, beatQuestArmTechPick, BEAT_QUEST_JUKUREN_METER, beatQuestJukurenMeters, beatQuestJukurenChase, beatQuestJukurenLike, BEAT_QUEST_JUKUREN_HOOKS, BEAT_QUEST_SHIREN, beatQuestShirenBattle, beatQuestShirenGoal, beatQuestShirenRounds, beatQuestShirenWhy, beatQuestShirenResolve, beatQuestRunSettle, beatQuestNormalizeJukuren, beatQuestJukurenRows, beatQuestJukurenTotal, beatQuestJukurenP, beatQuestJukurenSteady, beatQuestJukurenSettle, beatQuestForceOf,
+       BEAT_QUEST_JUKUREN_KINDS, BEAT_QUEST_JUKUREN_NAMES, beatQuestArmTechSet, beatQuestArmTechPick, BEAT_QUEST_JUKUREN_METER, beatQuestJukurenMeters, beatQuestJukurenChase, beatQuestJukurenLike, BEAT_QUEST_BOUT_OWN, BEAT_QUEST_JUKUREN_HOOKS, BEAT_QUEST_SHIREN, beatQuestShirenBattle, beatQuestShirenGoal, beatQuestShirenRounds, beatQuestShirenWhy, beatQuestShirenResolve, beatQuestRunSettle, beatQuestNormalizeJukuren, beatQuestJukurenRows, beatQuestJukurenTotal, beatQuestJukurenP, beatQuestJukurenSteady, beatQuestJukurenSettle, beatQuestForceOf,
        measureEquip, beatQuestTrainStartLv, beatQuestTechTarget, beatQuestFieldParty, beatQuestStarterJoinFor, beatQuestStarterJoinLv, beatQuestTicketGift, beatQuestArmReach, beatQuestArmAtkUp, beatQuestArmEquip,
        beatQuestElOf, beatQuestElVs, beatQuestPortAttack, beatQuestTrainChapter, beatQuestTrainPay, beatQuestFarmOpen, beatQuestArmEnhance,
        beatQuestArmPlusMax, beatQuestShardView, beatQuestShardSplit, beatQuestNormalizeMats, beatQuestTurnResolveBase,

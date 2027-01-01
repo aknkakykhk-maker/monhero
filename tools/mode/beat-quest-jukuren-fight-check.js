@@ -90,8 +90,9 @@ const tests = {
     put('jk:stick:4'); assert(set().list.some((t) => t.id === 'jk:stick:4')); assert(!set().rest.some((t) => t.id === 'jk:stick:4')); eq(go(s).members[0].techs, set().list.map((t) => t.id));
     for (const id of was) if (set().list.some((t) => t.id === id) && set().list.length > 1) put(id); eq(set().list.map((t) => t.id), ['jk:stick:4'], '熟練の技だけにできる'); assert(s.party.techs[k].every((id) => id.length <= 24), '保存の形(24字まで)'); put('jk:bell:1'); eq(go(s).members[0].techs, ['jk:stick:4', 'jk:bell:1']);
   },
-  '熟練の技の動き: 体験版の39組は、同じ武器の技の同じランクの動きを借りる'() {
-    for (const sp of ['Mocchi', 'Tiger', 'Suezo']) for (const f of Q.BEAT_QUEST_ARM_CAN[sp]) for (let r = 1; r <= 5; r++) assert.equal(Q.beatQuestJukurenLike(sp, `jk:${f}:${r}`), Q.BEAT_QUEST_ARM_TRIAL[sp][`${f}1`][1 + Math.min(4, r)][0], `${sp} ${f} ${r}`); assert.equal(Q.beatQuestJukurenLike('Mocchi', 'wa:j0-0'), '');
+  '熟練の技の動き: 体験版の39組は、同じ武器の技の同じランクの動きを借りる。自分の動きを作ったランク5は、その動き'() {
+    const made = ['一匹狼の大剣', 'もち千発こぶし', '目玉流星砲'], own = (sp, f, r) => (r === 5 && made.includes(Q.BEAT_QUEST_JUKUREN_NAMES[sp][f][4]) ? Q.BEAT_QUEST_JUKUREN_NAMES[sp][f][4] : ''); for (const n of made) assert(Object.values(Q.BEAT_QUEST_BOUT_OWN).some((v) => v[1].includes(n)), n);
+    for (const sp of ['Mocchi', 'Tiger', 'Suezo']) for (const f of Q.BEAT_QUEST_ARM_CAN[sp]) for (let r = 1; r <= 5; r++) assert.equal(Q.beatQuestJukurenLike(sp, `jk:${f}:${r}`), own(sp, f, r) || Q.BEAT_QUEST_ARM_TRIAL[sp][`${f}1`][1 + Math.min(4, r)][0], `${sp} ${f} ${r}`); assert.equal(Q.beatQuestJukurenLike('Mocchi', 'wa:j0-0'), '');
   },
   'たまる物の印: 0から最大までの数だけを出し、戦いを進めても形が崩れない'() {
     const none = KINDS.filter((k) => !Q.BEAT_QUEST_JUKUREN_METER[k]); eq(none.sort(), ['baton', 'fan', 'greatsword', 'spear']);
