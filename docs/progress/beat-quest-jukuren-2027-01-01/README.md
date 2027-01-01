@@ -105,7 +105,7 @@
 | ⑤ 試練の入口 | [縦](5-shiren-tate.jpg) | [320](5-shiren-tate320.jpg) | [横](5-shiren-yoko.jpg) |
 | ⑥ モンスター × 武器の一覧 | [縦](6-ichiran-tate.jpg) | [320](6-ichiran-tate320.jpg) | [横](6-ichiran-yoko.jpg) |
 
-30個を全部: [刀](2-katana-30ko.jpg)・[手甲](2-tekkou-30ko.jpg)・[鈴](2-suzu-30ko.jpg)・[弓](2-yumi-30ko.jpg)
+30個を全部: [刀](2-katana-30ko.jpg)・[刀・試練の前](2-katana-shiren-mae-30ko.jpg)(Lv.5と15の技の印が「刀」)・[手甲](2-tekkou-30ko.jpg)・[鈴](2-suzu-30ko.jpg)・[弓](2-yumi-30ko.jpg)
 
 - 試練の竹・灯・的の絵はまだ無い。入口の見本は今ある背景だけで組んだ
 - 320幅のステータスは、熟練の段が少し送った所に来る
