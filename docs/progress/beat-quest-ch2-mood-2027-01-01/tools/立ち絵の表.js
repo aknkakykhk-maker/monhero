@@ -6,7 +6,7 @@ const { chromium } = require(require.resolve('playwright', { paths: [T, '/opt/no
 const { openQuest, chrome } = require(path.join(T, 'mode/beat-quest-port-browser'));
 const [from, to] = [Number(process.argv[2]) || 1, Number(process.argv[3]) || 20];
 (async () => {
-  const browser = await chromium.launch({ executablePath: chrome }), { page, errors } = await openQuest(browser);
+  const browser = await chromium.launch({ executablePath: chrome }), { page, errors } = await openQuest(browser, { island: to > 20 });
   const rows = await page.evaluate(([from, to]) => {
     const out = [];
     for (let no = from; no <= to; no++) {

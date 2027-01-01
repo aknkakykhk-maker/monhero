@@ -57,9 +57,10 @@ const beatQuestForceNeed = (() => {
 const beatQuestForceGot = (arms, no) => { const items = arms && Array.isArray(arms.items) ? arms.items : [], gifts = arms && Array.isArray(arms.gifts) ? arms.gifts : [], n = Math.max(1, Math.round(Number(no)) || 1); return beatQuestArmGiftsOf(n, 'before').every(([form]) => gifts.includes(beatQuestArmGiftId(n, form)) && items.some((w) => w && w.form === form)); };
 // 見せる推奨(地図の札と、その話の周回)のうち、測った線で決めた話。書いていない話(第1〜8話)と修行は、beatQuestDanForce と同じ数
 //   第9・10話 … 社長の決め(r1226-762)。前の 3,146〜3,546 は、育てていない隊で5回に4回勝てる線(約3,300・約4,700)より低かった
-//   第11話から … 準備した人(アビリティ・防具とアクセの強化・道具あり)が、成績80%で5回に4回勝てる総合力(tools/mode/beat-quest-force-line.js で測った線)。第12・14話は壁なので、前後の話より高い
+//   第11話から … 準備した人(アビリティ・防具とアクセの強化・道具あり)が、成績80%で5回に4回勝てる総合力(tools/mode/beat-quest-force-line.js で測った線)。第12・14話は壁なので、前後の話より高い(社長の決め)
 //   敵の強さを変えたら測り直して、ここを合わせる(beat-quest-force-line-check.js が見張る)
-const BEAT_QUEST_FORCE_LINE = Object.freeze({ 9: 3300, 10: 4700, 11: 7000, 12: 8300, 13: 7800, 14: 10300, 15: 8100, 16: 8400, 17: 8500, 18: 8900, 19: 9000, 20: 10600 });
+const BEAT_QUEST_FORCE_LINE = Object.freeze({ 9: 3300, 10: 4700, 11: 7000, 12: 8300, 13: 7800, 14: 10300, 15: 8100, 16: 8400, 17: 8500, 18: 8900, 19: 9000, 20: 10600,
+  21: 10800, 22: 11600, 23: 12400, 24: 12900, 25: 13400, 26: 14000, 27: 14100, 28: 15800, 29: 16000, 30: 16500 });
 // 譜面の段を決める数。見せる推奨(上の表)とは分ける: 表に合わせて、譜面がむずかしくならないようにする(窓口 2027-01-01)
 //   修行のLvは章をまたぐので、場所の章で区別する。第2章は、もらった武器と拾った装備での進み方(話数と同じLvで見積もった値との差は、後半ほど小さい)
 const beatQuestDanForce = (base, no, train = false, ch = 1) => {

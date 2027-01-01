@@ -39,6 +39,12 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2027-01-02 02:46', type:'update', group:'rhythm', status:'new', helpId:'rhythm-mode',
+    title:'モンヒロビートの「YOU SHALL RISE」などで、歌詞が出るようになりました',
+    items:['「YOU SHALL RISE」、「Beyond the Same Sky」（short ver. も）、「The City Beneath the Comets」の short ver. で、演奏中・鑑賞中に歌詞が出ます。',
+      '鑑賞中の操作に「歌詞」の入・切を付けました。歌詞のある曲で、「コンボ」の近くに出ます。',
+      '前から歌詞が出ていた曲も、歌より早く色が変わっていた行や、歌っている途中で消えていた行を直しました。',
+      '「🔄 横」で画面を回している時に、歌詞が画面の下で切れていたのを直しました。'] },
   {
     date: "2027-01-01 23:37", type:'update', group:'rhythm', title:'装備を替える時に、着けた姿が見えます', status:'new',
     items:['ビートクエストの「装備工房」と「研究所」の「替える」で、選んだ武器・防具・アクセを着けた姿が、その場で大きく出ます。付ける前に見た目が分かります。',

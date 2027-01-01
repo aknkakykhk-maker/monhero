@@ -68,6 +68,35 @@ function redistribute(s) {
     }
   }
 }
+// plan.uniq … 宝箱の島の専用武器を持つ人。'craft' … 周回でたまった素材とかけらで、まだ専用武器の無い子の分から作る(本体の「作る」と同じ費用) /
+//   作れる物があって、まだかけらが足りない間は、強化を止めてためる /
+//   'give' … 開いた話の分を、費用なしで、いま持っている同じ種類の武器と同じ育ちで受け取る(働きの分だけを見る比べ用)
+function islandArms(s, how) {
+  const slots = Q.beatQuestArmSlotsAt(Q.beatQuestArmReach(s.story)); let saving = false; // かけらをためている途中か
+  const by = uid => s.arms.items.find(w => w.uid === uid), row = m => s.armWield[key(m)] || [];
+  for (const id of Q.beatQuestIslandRecipes(s.story).reverse()) { // 新しい話の分から
+    const { form } = Q.BEAT_QUEST_ISLAND_UNIQUES[id];
+    if (s.arms.items.some(w => w.uniq === id)) continue;
+    const who = field(s).members.filter(m => Q.beatQuestArmCanUse(m.sp, { form, rarity: 'R', uniq: id }) && !Object.values(s.uniqOwner || {}).includes(key(m)));
+    if (!who.length) continue;
+    const uid = 'uq-' + id, made = Q.beatQuestUqCraft(how === 'give' ? { ...s, farm: { ...s.farm, mats: Object.fromEntries(Q.beatQuestUqNeeds({ ...s, farmOk: true }, id).map(n => [n.id, 999])), shard: 9999 }, farmOk: true } : { ...s, farmOk: true }, id, uid);
+    if (!made) { saving = true; continue; }
+    s.arms = made.arms;
+    if (how !== 'give') s.farm = made.farm;
+    s.uniqOwner = { ...s.uniqOwner, [uid]: key(who[0]) };
+  }
+  // ふだんの付け替えの後で、持ち主の同じ種類の枠へ。無ければ、いちばん弱い枠へ
+  for (const [uid, k] of Object.entries(s.uniqOwner || {})) {
+    const m = field(s).members.find(x => key(x) === k), w = by(uid);
+    if (!m || !w || row(m).includes(uid)) continue;
+    const twin = Q.beatQuestArmTwinAt(s.armWield, s.arms, k, m.sp, -1, uid), score = j => (by(row(m)[j]) ? Q.beatQuestArmAtkUp(by(row(m)[j])) : -1);
+    const at = twin >= 0 ? twin : range(0, slots - 1).sort((a, b) => score(a) - score(b))[0], old = by(row(m)[at]);
+    if (how === 'give' && old) s.arms = { ...s.arms, items: s.arms.items.map(x => (x === w ? { ...w, plus: Math.max(w.plus, old.plus), dup: Math.max(w.dup, old.dup) } : x)) };
+    if (Q.beatQuestUqClash(s.armWield, s.arms, k, at, uid)) continue;
+    s.armWield = Q.beatQuestArmEquip(s.armWield, s.arms, k, at, uid);
+  }
+  return saving;
+}
 function equipArmor(s) {
   // 専用の防具1枠とアクセ3枠。重複と着用可否は装備画面と同じ処理で確認。
   const c = common(s), by = new Map(c.gear.items.map(it => [it.uid, it]));
@@ -274,17 +303,17 @@ function packItems(s, story) {
 // 育てて越える人の修行: 自分のLvに縛られず、limit までの、選べるいちばん高いLv
 function practiceUp(s, limit) {
   const cleared = Math.max(...s.story.cleared);
-  return [...Q.BEAT_QUEST_TRAIN_SPOTS[1], ...Q.BEAT_QUEST_TRAIN_SPOTS[2]].flatMap(spot => Q.beatQuestTrainLevels(s.story, spot)
-    .filter(n => n <= limit).map(n => ({ spot, lv: n, no: Q.beatQuestTrainChapter(spot) === 1 ? Math.min(10, cleared) : cleared })))
+  return [1, 2, 3].flatMap(ch => Q.BEAT_QUEST_TRAIN_SPOTS[ch]).flatMap(spot => Q.beatQuestTrainLevels(s.story, spot)
+    .filter(n => n <= limit).map(n => ({ spot, lv: n, no: Math.min(10 * Q.beatQuestTrainChapter(spot), cleared) })))
     .sort((x, y) => y.lv - x.lv || y.spot.after - x.spot.after)[0];
 }
 function practiceAt(s, limit = Infinity) {
   // クリア済みの範囲で、自分のLv以下の最高の修行。新しい場所から選ぶ。
   const cleared = Math.max(...s.story.cleared), lv = Q.beatQuestLevelOf(s.party.members[0].exp).lv;
-  const spots = [...Q.BEAT_QUEST_TRAIN_SPOTS[1], ...Q.BEAT_QUEST_TRAIN_SPOTS[2]];
+  const spots = [1, 2, 3].flatMap(ch => Q.BEAT_QUEST_TRAIN_SPOTS[ch]);
   return spots.flatMap(spot => Q.beatQuestTrainLevels(s.story, spot)
     .filter(n => n <= limit && n <= lv && n <= cleared + 2)
-    .map(n => ({ spot, lv: n, no: Q.beatQuestTrainChapter(spot) === 1 ? Math.min(10, cleared) : cleared })))
+    .map(n => ({ spot, lv: n, no: Math.min(10 * Q.beatQuestTrainChapter(spot), cleared) })))
     .sort((a, b) => b.lv - a.lv || b.spot.after - a.spot.after)[0];
 }
 function journey(pick, plan, sample, finish = 20) {
@@ -308,6 +337,7 @@ function journey(pick, plan, sample, finish = 20) {
     function play(mode, kind, retry = 0, train = {}) {
       if (regroup || (plan.wise && no >= 9) || (learned && no >= 11)) redistribute(s); // plan.wise … 武器を、使う技の威力で配り直す人
       else equipArms(s);
+      const saving = !!plan.uniq && no >= 21 && islandArms(s, plan.uniq);
       const port = no >= 11 || (no === 10 && mode !== 'story');
       if (port && plan.outfit) plan.outfit(s, mode === 'story' ? no : no + 1);
       if ((no >= 11 && plan.defense) || (plan.days && regroup)) equipLife(s, true, !plan.defenseOnly || regroup);
@@ -319,8 +349,8 @@ function journey(pick, plan, sample, finish = 20) {
       const seed = seedOf(sample, no, kind, retry);
       Q.measureSeed(seed ^ 0x2b7e); // 拾った武器の刻印のくじ
       if (plan.craft) craftGear(s, seed ^ 0x39a1);
-      if (plan.forge) forge(s, seed ^ 0x46e5);
-      if (plan.armorForge) forgeArmor(s, seed ^ 0x71c3);
+      if (plan.forge && !saving) forge(s, seed ^ 0x46e5);
+      if (plan.armorForge && !saving) forgeArmor(s, seed ^ 0x71c3);
       if (plan.perks) pickPerks(s, plan.rate);
       const lv = Q.beatQuestLevelOf(s.party.members[0].exp).lv;
       const armor = worn(s).size, weapons = held(s);
@@ -335,7 +365,7 @@ function journey(pick, plan, sample, finish = 20) {
       }
       const measure = plan.measure && mode === 'story' && !retry && no >= (plan.measureFrom || 11);
       const result = measure ? plan.measure(s, opt, settle) : fight(s, opt, settle);
-      return { ...result, lv, armor, picked, plus, ...(life ? { life } : {}) };
+      return { ...result, lv, armor, picked, plus, ...(plan.uniq ? { uniq: s.arms.items.filter(w => weapons.has(w.uid) && Q.beatQuestIslandUniqueOf(w)).length } : {}), ...(life ? { life } : {}) };
     }
     // 初戦の結果を先に確定する。やり直しでは実際に入った分だけ持ち越す。勝てない話を飛ばさない。
     const first = play('story', 0);

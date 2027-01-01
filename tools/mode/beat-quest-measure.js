@@ -17,7 +17,7 @@ const defs = (source, names) => names.map((name) => {
   return body.slice(0, end.index + end[0].length);
 }).join('\n');
 // 進行を測る時だけ、画面の精算・装備・手番開始の処理も同じ環境で読む。
-const loadQuest = (port = false, journey = false) => vm.runInNewContext([
+const loadQuest = (port = false, journey = false, island = false) => vm.runInNewContext([
   read('data/ally-monsters.js').split('\n')[0], // フロリエルの公開の印(本体と同じく31体にする)
   defs(read('data/ally-monsters.js'), ['HERO_ATK_NAMES']),
   read('data/assistant-masmon-techs.js'),
@@ -26,7 +26,7 @@ const loadQuest = (port = false, journey = false) => vm.runInNewContext([
     'tacticsHateNum', 'tacticsHateProfile', 'tacticsHateGainLevel', 'tacticsHateStartOf', 'tacticsHateWeightMult',
   ]),
   part('39-beat-quest-starter').split('// ── 相棒を選ぶ画面')[0], part('39-beat-quest'),
-  part('39-beat-quest-song-beats'), part('39-beat-quest-song-chart'), part('39-beat-quest-turn'), part('39-beat-quest-song-pick'), part('39-beat-quest-weapon'), process.env.BQ_ALL31 === '1' ? part('39-beat-quest-arm-all').replace(/^const BEAT_QUEST_ALL31_ON = .*$/m, 'const BEAT_QUEST_ALL31_ON = true;') : part('39-beat-quest-arm-all'), part('39-beat-quest-arm'), defs(part('39-beat-quest-arm-gift'), ['BEAT_QUEST_ARM_GIFTS', 'beatQuestArmGiftId', 'beatQuestArmGiftsOf', 'beatQuestArmGiftLeft', 'beatQuestArmGiftSpOf', 'beatQuestArmGiftGive']), part('39-beat-quest-force'), part('39-beat-quest-foe-set'), part('39-beat-quest-farm'), part('39-beat-quest-arm-can'), part('39-beat-quest-auto'), part('39-beat-quest-rush'), part('39-beat-quest-attack'), part('39-beat-quest-ex'), part('39-beat-quest-talent'), part('39-beat-quest-combo'), defs(part('39-beat-quest-fx-board'), ['beatQuestFxRowOf', 'beatQuestFxRows']), part('39-beat-gear-common'),
+  part('39-beat-quest-song-beats'), part('39-beat-quest-song-chart'), part('39-beat-quest-turn'), part('39-beat-quest-island'), part('39-beat-quest-song-pick'), part('39-beat-quest-weapon'), process.env.BQ_ALL31 === '1' ? part('39-beat-quest-arm-all').replace(/^const BEAT_QUEST_ALL31_ON = .*$/m, 'const BEAT_QUEST_ALL31_ON = true;') : part('39-beat-quest-arm-all'), part('39-beat-quest-arm'), part('39-beat-quest-island-arm'), ...(journey ? [part('39-beat-quest-unique')] : []), defs(part('39-beat-quest-arm-gift'), ['BEAT_QUEST_ARM_GIFTS', 'beatQuestArmGiftId', 'beatQuestArmGiftsOf', 'beatQuestArmGiftLeft', 'beatQuestArmGiftSpOf', 'beatQuestArmGiftGive']), part('39-beat-quest-force'), part('39-beat-quest-foe-set'), part('39-beat-quest-farm'), part('39-beat-quest-arm-can'), part('39-beat-quest-auto'), part('39-beat-quest-rush'), part('39-beat-quest-attack'), part('39-beat-quest-ex'), part('39-beat-quest-talent'), part('39-beat-quest-combo'), defs(part('39-beat-quest-fx-board'), ['beatQuestFxRowOf', 'beatQuestFxRows']), part('39-beat-gear-common'),
   defs(part('80-screen-rhythm-quest'), [
     'BEAT_QUEST_STORY_FOES', 'BEAT_QUEST_STORY_BALANCE', 'beatQuestStoryBossBaseOf', 'beatQuestStoryBossOf', 'BEAT_QUEST_TIER_DIFF', 'BEAT_QUEST_RANK_MUL', 'beatQuestRankScore',
     'beatQuestNoGear', 'beatQuestEquipOf', 'BEAT_QUEST_TRAIN_SPOTS', 'beatQuestTrainPlan',
@@ -65,7 +65,7 @@ const loadQuest = (port = false, journey = false) => vm.runInNewContext([
        beatQuestStoryEquipRead, beatQuestStoryEquipKind, beatQuestStoryEquipChange, beatQuestStoryEquipFamily,
        beatQuestRunArmorOffer, beatQuestArmorDropMeta, beatQuestArmorUidOf, beatQuestRollInsc, beatQuestItemScore,
        beatQuestGearPlusMaxOf, beatQuestArmorFlatOf, BEAT_QUEST_GEAR_BY_ID, BEAT_QUEST_ARMOR_BASE_IDS, BEAT_QUEST_GEAR_MAX, BEAT_QUEST_ARM_GROW,
-       beatQuestNormalizeGear, beatQuestArmorNewDropsOn, beatQuestSalvage, beatQuestEnhance, beatQuestArmBreak, BEAT_QUEST_WEAPON_BAG_MAX,
+       beatQuestUqCraft, beatQuestUqClash, beatQuestUqNeeds, beatQuestIslandRecipes, beatQuestIslandUniqueOf, beatQuestNormalizeGear, beatQuestArmorNewDropsOn, beatQuestSalvage, beatQuestEnhance, beatQuestArmBreak, BEAT_QUEST_WEAPON_BAG_MAX,
        powerOn: !!(BEAT_QUEST_STORY_POWER[10] && BEAT_QUEST_LAP_POWER[10] && BEAT_QUEST_STORY_POWER[20] && BEAT_QUEST_LAP_POWER[20]),
      };`,
   ] : []),
@@ -73,7 +73,7 @@ const loadQuest = (port = false, journey = false) => vm.runInNewContext([
     'beatQuestArmRows, beatQuestArmApply, beatQuestArmFxNow, beatQuestArmHit, beatQuestArmCover, beatQuestExRun, beatQuestExKept, beatQuestExSay, beatQuestExNow, beatQuestExAt, beatQuestBraceNow, beatQuestBraceReady, beatQuestBraceBy, beatQuestQuirkEvery, beatQuestFoeRound, beatQuestTurnOrder, beatQuestComboSee, beatQuestComboNews, beatQuestComboLeft, beatQuestFxRowOf, beatQuestFxRows, BEAT_QUEST_COMBOS, BEAT_QUEST_EX_RULE, ' +
     'BEAT_QUEST_ATTACK, BEAT_QUEST_ATTACK_BOSSES, BEAT_QUEST_ATTACK_TIERS, beatQuestAttackOf, beatQuestAttackPower, beatQuestAttackAt, beatQuestAttackStart, beatQuestAttackReset, beatQuestAttackTap, beatQuestAttackEnd, beatQuestAttackCharging, beatQuestAttackCells, beatQuestAttackScore, beatQuestAttackDiffMul, beatQuestAttackTierOf, beatQuestArmHurt, ' +
     'beatQuestHelpWho, BEAT_QUEST_ARM_LINES, BEAT_QUEST_ARM_LINE_KIND, BEAT_QUEST_ALL31_ON, BEAT_QUEST_ARM_ALL, beatQuestArmBySp, beatQuestArmLineOf, beatQuestPortLegend, beatQuestArmLineSay, BEAT_QUEST_ARM_ALL_OWN, BEAT_QUEST_ARM_GRADES, BEAT_QUEST_ARM_OWN, beatQuestArmAllRows, beatQuestArmGuardTech, beatQuestArmTwinAt, beatQuestArmTech, beatQuestArmTechs, beatQuestArmChoices, beatQuestTechRole, BEAT_QUEST_ARM_TRIAL, beatQuestMemberKey, beatQuestStarterChoices, beatQuestStarterMatesOf, beatQuestExpToNext, beatQuestLevelOf, beatQuestAdventureBaseExp, beatQuestWeaponFormsOf, beatQuestWeaponMake, ' +
-    'beatQuestPortEx, beatQuestPortTraitMarks, BEAT_QUEST_PORT_TRAIT, beatQuestPortPlan, beatQuestPortAfterFoe, beatQuestFoeAim, beatQuestPortNotice, beatQuestPortTechMark, beatQuestPortMarks, beatQuestPortDamage, beatQuestLapStart, ' +
+    'beatQuestIslandTryOn, beatQuestIslandNotice, beatQuestIslandTechMark, beatQuestIslandTwice, beatQuestPortRow, BEAT_QUEST_ISLAND_FOES, BEAT_QUEST_ISLAND_UNIQUES, BEAT_QUEST_ISLAND_TRAIT, beatQuestIslandMul, beatQuestIslandOpen, beatQuestIslandMarks, beatQuestIslandCut, beatQuestPortEx, beatQuestPortTraitMarks, BEAT_QUEST_PORT_TRAIT, beatQuestPortPlan, beatQuestPortAfterFoe, beatQuestFoeAim, beatQuestPortNotice, beatQuestPortTechMark, beatQuestPortMarks, beatQuestPortDamage, beatQuestLapStart, ' +
     'beatQuestTrialForm, beatQuestAutoPick, beatQuestAutoTurn, beatQuestSharedOf, beatQuestArmMerge, beatQuestLapExp, beatQuestLapMul, beatQuestExpFade, beatQuestLapRoll, beatQuestFarmRoll, beatQuestWeaponForgeCost, beatQuestWeaponForgeRate, ' +
     'beatQuestWeaponPlusMax, beatQuestSubSlots, beatQuestWeaponState, beatQuestEquipOf, beatQuestMemberWeaponTechs, beatQuestWeaponFx, ' +
     'beatGearNormalize, beatGearNormalizeLoadout, beatGearSlotOf, beatQuestOwnTechs, beatQuestLoadout, beatQuestStoryBossOf, beatQuestRng, ' +
@@ -85,9 +85,12 @@ const loadQuest = (port = false, journey = false) => vm.runInNewContext([
 ].join('\n;\n'), {
   console, ALL_PLAYER_MONSTERS: require('../masmon-battle/load.js').load().data.ALL_PLAYER_MONSTERS,
   ...(port ? { __mhBeatQuestPortTry: true, beatQuestPreviewOn: () => true } : {}),
+  ...(island ? { __mhBeatQuestIslandTry: true } : {}),
 });
 const Q = loadQuest();
-const measurePort = ({ journey = false } = {}) => loadQuest(true, journey);
+// 第1章から島まで。印を入れた形で読む
+const measurePort = ({ journey = false, island = false } = {}) => loadQuest(true, journey, island);
+const measureIsland = () => loadQuest(true, false, true);
 
 const fieldOf = (no, pick = 'Mocchi') => no >= 3 ? Q.BEAT_QUEST_DEFAULT_PARTY : [pick, ...Q.beatQuestStarterMatesOf(pick)].slice(0, no);
 const recommended = (no) => {
@@ -316,5 +319,5 @@ const diagnostic = () => {
   measure();
   return true;
 };
-module.exports = { Q, measurePort, arg, diagnostic, fight, prepare, recommended, fieldOf };
+module.exports = { Q, measurePort, measureIsland, arg, diagnostic, fight, prepare, recommended, fieldOf };
 
