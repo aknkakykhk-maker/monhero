@@ -2014,6 +2014,7 @@ function AssistantLifeHomeFacesV2({ metIds }) {
   React.useEffect(() => {
     if (!assistantLifeEnabled()) return undefined;
     const measure = () => {
+      if (typeof homeSignBusy !== 'undefined' && homeSignBusy) return; // HOME の入口へ寄っている途中の場所は測らない(印が別の所へ飛ぶ)
       const o = {};
       // 🔄横(端末は縦のまま、器を90度回して描く)では、画面の座標ではなく器の中の座標で測る。バッジも器の中に置かれるため
       //   (2026-11-07 本番で、🔄横の顔が札と関係ない所に出ていた)
