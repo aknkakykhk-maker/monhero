@@ -159,7 +159,8 @@ const BeatQuestItemArt = ({ baseId, deferArt = false, rank = 0, className = '' }
   const [bad, setBad] = React.useState(false);
   React.useEffect(() => { setBad(false); }, [src]);
   if (!src || bad) return <BeatQuestGearIcon baseId={baseId} className={className} />;
-  return <img className={`wart${className ? ` ${className}` : ''}`} key={src} data-bq-bag-art={deferArt ? src : undefined} src={deferArt ? undefined : src} alt="" draggable={false} decoding="async" onError={() => setBad(true)} />;
+  // 並べ替えで順番が変わっても、出ていた絵を外さない(21-kept-thumb.jsx)
+  return <KeptThumb className={`wart${className ? ` ${className}` : ''}`} key={src} src={src} defer={deferArt} mark="data-bq-bag-art" lazy={false} draggable={false} onError={() => setBad(true)} />;
 };
 // 武器の仮の絵(SVG): 下の BQG_WEAPON_ART の絵が無い・読めないときの戻り先。形 → 今の装備の形の近い物 / レア度 → 素材と差し色
 const BQG_WEAPON_FORM_LOOK = Object.freeze({ sword: 'sword', dagger: 'dagger', stick: 'sticks', bell: 'bell', staff: 'rod', bow: 'bow', gauntlet: 'gauntlet', spear: 'fork', flute: 'leafflute', axe: 'axe',

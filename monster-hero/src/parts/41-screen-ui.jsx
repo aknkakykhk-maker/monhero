@@ -1533,7 +1533,7 @@ const PhaseSteps = ({ plan, current, nextWave = null, className = '' }) => {
             {state === 'done'
               ? <span title={PHASE_STEP_LABELS[id] || id} aria-label={`${PHASE_STEP_LABELS[id] || id}（済み）`}
                   className="mh-ph-step-done mx-0.5 flex h-3.5 w-3.5 shrink-0 items-center justify-center text-[8px] font-black">
-                  <span>✓</span>
+                  <span><TickMark size={8}/></span>
                 </span>
               : <span aria-current={state === 'now' ? 'step' : undefined}
                   className={`shrink-0 whitespace-nowrap rounded-full px-1.5 py-0.5 text-[9px] font-black leading-tight ${state === 'now' ? 'mh-ph-step-now' : 'mh-ph-step-todo'}`}>
