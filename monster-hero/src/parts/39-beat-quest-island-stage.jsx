@@ -102,8 +102,10 @@ const BEAT_QUEST_ISLAND_STAGE_CSS = `
 .bqfl .bqis-badge.note{left:33%;bottom:8%;transition:transform .3s}
 .bqfl .bqis-badge.shut{transform:translateY(-60%) scale(.67) rotate(18deg)}
 .bqfl .bqis-badge.leaf{left:60%;bottom:9%;transform-origin:0 0}
-.bqfl .bqis-badge.tag{left:57%;bottom:9%;transform:rotate(20deg)}
-.bqfl .bqis-badge.pinned{transform:rotate(-18deg);border-bottom:4px solid #ffe276}
+/* 大蛇: 狙う所は、絵のしっぽに付いた赤い荷札。輪で囲み、押さえたら輪を太くする */
+.bqfl .bqis-badge.tag{box-sizing:border-box;left:78%;bottom:30%;width:20%;height:22%;transform:none;border:3px dashed #ffe276;border-radius:50%;box-shadow:0 0 8px #ffb52e}
+.bqfl .bqis-badge.tag img{display:none}
+.bqfl .bqis-badge.pinned{border:6px solid #ffe276}
 .bqfl .bqis-badge.parcel{left:67%;bottom:67%;width:27%;height:27%;transform:none}
 .bqfl .bqis-strings{position:absolute;z-index:1;left:25%;top:22%;width:44%;height:52%;transform:rotate(-10deg);transform-origin:left center;transition:transform .3s}
 .bqfl .bqis-strings i{position:absolute;left:0;top:calc(8% + var(--thread)*19%);background:#221422;height:4px;border-block:1px solid #cea0db;width:100%;transform:rotate(calc((var(--thread) - 2)*7deg));transform-origin:right center}

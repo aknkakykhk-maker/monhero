@@ -345,7 +345,7 @@ const BeatQuestFoeStage = ({ foe, stage, down, turn, brace = false, open = 0, li
   if (stage.no === 20 || beatQuestIslandRace(stage.no)) down = false; // 倒さずに終わる相手
   const pose = !down && foe.port && beatQuestPortPose(foe);
   const PoseBox = foe.port && beatQuestPortPlans(stage.no) ? 'div' : React.Fragment;
-  const back = !!pose && beatQuestIslandEpisode(stage.no) && (pose[0] === 'wind' || pose[0] === 'surf'); // 第3章の風と波の幕は、体の後ろ
+  const back = !!pose && beatQuestIslandEpisode(stage.no) && ['wind', 'surf', 'tune', 'chord'].includes(pose[0]); // 第3章の風と波の幕・音符は、体の後ろ
   const air = pose && stage.no === 20 ? foe.port.breath || 0 : 0;
   const [bad, setBad] = React.useState(false), [live, setLive] = React.useState(false), can = React.useRef(BEAT_QUEST_FOE_GL.usable()).current;
   const r = foe.hp / Math.max(1, foe.hpMax), mood = down ? 'down' : r <= .25 ? 'rage weak' : r <= .5 ? 'rage' : '';

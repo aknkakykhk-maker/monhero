@@ -38,7 +38,7 @@ const beatQuestStoryBattleBgStyle = (b, back = false) => {
   const run = b?.run;
   if (beatQuestPaleOf(b, back)) return { '--bq-ch2-battle-bg': `url("${BEAT_QUEST_PALE.src}")` };
   // 第3章の修行の場は、その場所の絵で戦う(第1・2章の修行は共通の草原のまま)
-  const spot = run && /^c3_/.test(run.train || '') && typeof beatQuestTrainSpot === 'function' ? beatQuestTrainSpot(run.train) : null; if (spot) return { '--bq-ch2-battle-bg': `url("${spot.pic}")` };
+  const spot = run && /^c3_/.test(run.train || '') && typeof beatQuestTrainSpot === 'function' ? beatQuestTrainSpot(run.train) : null; if (spot) return { '--bq-ch2-battle-bg': `url("${spot.pic}")`, '--bq-bg-y': '25%' /* 手前の地面が広い絵なので、横画面でも景色が入る高さに */ };
   if (!Number.isInteger(run?.story) || run.train || run.cond || typeof STORY_SCENE_IMAGES === 'undefined') return undefined;
   // 第4章以降は台本の山場の場所で3戦。仮絵を差し替える時も物語側の対応表だけを直す。
   const place = run.story >= 31 ? beatQuestStoryEpisode(run.story)?.boss?.[0]?.bg : null;
