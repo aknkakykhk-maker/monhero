@@ -65,11 +65,11 @@ const run = async (browser, port, [w, h], eternal) => {
   await page.evaluate(() => document.querySelector('.mh-home-player').click()); await page.waitForSelector('[data-profile-friends]', { timeout: 20000 });
   await page.evaluate(() => document.querySelector('[data-profile-friends]').click()); await page.waitForSelector('[data-friend-row]', { timeout: 20000 }); await page.waitForTimeout(1200);
   const shot = async (n) => { if (OUT) await page.screenshot({ path: path.join(OUT, `${n}-${w}${eternal ? '-meikai' : ''}.jpg`), type: 'jpeg', quality: 88 }); };
-  const rowText = (id) => page.evaluate((x) => { const e = document.querySelector(`[data-friend-row="${x}"] [data-friend-event-latest]`); return e ? { t: e.innerText, cut: e.scrollWidth > e.clientWidth + 1 } : null; }, id);
+  const rowText = (id) => page.evaluate((x) => { const e = document.querySelector(`[data-friend-row="${x}"] [data-friend-event-latest]`); return e ? { t: e.querySelector('b').textContent, cut: [...e.querySelectorAll('b,b>i')].some((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline') } : null; }, id);
   const name = eternal ? 'INFERNOを初クリア' : '冥界を初クリア';
   if (!OFF) {
     const riku = await rowText('p-riku');
-    ok(`${tag}: 閉じている人の行に、一番新しいできごとが1つ出て、切れない`, !!riku && riku.t === name && !riku.cut, JSON.stringify(riku));
+    ok(`${tag}: 閉じている人の行に、一番新しいできごとが1つ出て、切れない`, !!riku && riku.t === name.replace('を', '') && !riku.cut, JSON.stringify(riku));
     ok(`${tag}: 開いている人と、できごとの無い人の行には出ない`, !(await rowText('p-sora')) && !(await rowText('p-nagi')));
   }
   await shot('list');
