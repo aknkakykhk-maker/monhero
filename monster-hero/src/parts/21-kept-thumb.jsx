@@ -51,7 +51,7 @@ const KeptLargeArt = ({ src, under = '', className = '' }) => {
 const keepThumbsIdle = (list, delayMs = 1500) => {
   const c = typeof navigator !== 'undefined' && (navigator.connection || navigator.webkitConnection); if (c && (c.saveData || /2g$/.test(c.effectiveType || ''))) return () => {};
   const rest = [...new Set(list)].filter((s) => s && !keptThumbHas(s)); let off = false;
-  const idle = (f) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 60));
+  const idle = (f) => (window.requestIdleCallback ? window.requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 60));
   const next = () => { if (off) return; const src = rest.shift(); if (!src) return; if (keptThumbHas(src)) { next(); return; } fetchThumb(src).then((im) => { if (im) keepThumb(src, im); idle(next); }); };
   const timer = setTimeout(() => { idle(next); idle(next); }, delayMs);
   return () => { off = true; clearTimeout(timer); };
