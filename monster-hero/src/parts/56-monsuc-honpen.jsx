@@ -92,6 +92,23 @@ const MSX_HO_FOCUS = Array.from({ length: 34 }, (_, i) => { const a = (i / 34) *
 // これから使う絵の一覧(場所・物)。カットが替わった瞬間に絵が抜けないように、先に読む
 const msxHoUses = (T, part) => { const at = new Set(), pr = new Set(), add = (x) => { if (!x || typeof x.at !== 'string') return; at.add(x.at); [...(x.pr || []), ...(x.tb || [])].forEach((p) => MSX_HO_PROP[p[0]] && pr.add(MSX_HO_PROP[p[0]])); (x.koma || []).forEach(add); }; Object.entries(T).forEach(([k, x]) => { if (part === 'q' ? !k.includes('.') : k.startsWith(`${part}.`) || !/^(t$|last$|a\.|b\.|good\.|bitter\.)/.test(k)) add(x); }); return { at: [...at], pr: [...pr] }; };
 
+// 選ぶ札の守り。選ぶとすぐ保存されて戻せないので、読み進める指の勢いで選ばないようにする(ミハリ・窓口 #11391)
+//   ・札が出てから0.6秒は受けない
+//   ・読んでいた指と同じ所(48px 以内)を1.2秒あけずに押し続けている間も受けない。ただし札が出てから2.5秒まで(それより後は、押し続けていても受ける)。違う所を押したら、0.6秒の後はすぐ受ける
+//   ・受けない間に押しても、ボタンは沈まず、音も鳴らない(選べたと思わせない)。見た目は変えない
+const MSX_HO_GUARD = Object.freeze({ min: 600, max: 2500, gap: 1200, near: 48 });
+const msxHoGuard = (asking, reading) => {
+  const at = useRef(0); React.useLayoutEffect(() => { if (asking && !reading) at.current = performance.now(); }, [asking, reading]);
+  useEffect(() => {
+    if (!asking) return undefined; const G = MSX_HO_GUARD; let g = { x: -999, y: -999, t: -9999 }, held = null;
+    const box = (e) => (e.target && e.target.closest ? e.target.closest('.v-opts') : null), judge = (e, hand) => { const now = performance.now(), age = now - at.current; return age < G.min || (hand && age < G.max && now - g.t < G.gap && Math.hypot(e.clientX - g.x, e.clientY - g.y) < G.near); };
+    const down = (e) => { const b = box(e); held = b ? judge(e, true) : null; if (b) b.toggleAttribute('data-msx-ho-hold', held); if (held) e.stopPropagation(); };
+    const click = (e) => { const b = box(e), stop = !!b && (held === null ? judge(e, e.detail > 0) : held); held = null; if (stop) { e.stopPropagation(); e.preventDefault(); } if (stop || !b) g = { x: e.clientX, y: e.clientY, t: performance.now() }; };
+    // 共通のボタンの音(60-app.jsx)は document で聞いている。受けない押しでは鳴らないよう、その手前の window で止める
+    window.addEventListener('pointerdown', down, true); window.addEventListener('click', click, true); return () => { window.removeEventListener('pointerdown', down, true); window.removeEventListener('click', click, true); };
+  }, [asking]);
+};
+
 // lines … [{ id, who, e, t }]。part … 'q'(選ぶ前)か 'a'・'b'・'good'・'bitter'(選んだ後)。onEnd … 最後の行を送った時に1回(選ぶ前も。最後の行と同時に選ぶ札を出すと、読み進める押し方のまま選んでしまう)
 function MsxHonpen({ run, scene, part, ep, lines, nameOf, onEnd, cup = '大会' }) {
   const s = run.s, T = MSX_HO[scene], calm = typeof msxFxCalm === 'function' && msxFxCalm(), n = lines.length, q = part === 'q';
@@ -160,6 +177,7 @@ function MsxHonpen({ run, scene, part, ep, lines, nameOf, onEnd, cup = '大会' 
   );
 }
 const MSX_HO_CSS = `
+.msx .v-opts[data-msx-ho-hold] button.v-opt:not(:disabled):active{transform:none;border-bottom-width:5px;margin-bottom:0;background:linear-gradient(180deg,#43307a,#2a2052)}.msx .v-opts[data-msx-ho-hold] button.msx-info:not(:disabled):active{transform:none;border-bottom-width:5px;margin-bottom:0}
 .v-scene>.ho{position:absolute;inset:0;overflow:hidden;overflow:clip;isolation:isolate;background:#bfe6ff;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}.v-scene>.ho.end{cursor:default}
 .ho-pic{position:absolute;inset:0;overflow:hidden;animation:hoCut .5s cubic-bezier(.3,.8,.4,1) both}.ho-pic>div{position:absolute;transition:width .8s ease-out,height .8s ease-out,left .8s ease-out,top .8s ease-out}.ho-pic>div>img{position:absolute;inset:0;width:100%;height:100%;max-width:none}.ho-pic>div>img.tb{inset:auto;height:auto;filter:drop-shadow(0 3px 2px #5a2c1066)}
 .ho-w{position:absolute;inset:0}.ho-w.sh0{animation:hoSh0 .5s linear .12s}.ho-w.sh1{animation:hoSh1 .5s linear .12s}@keyframes hoSh0{0%,100%{transform:none}15%{transform:scale(1.05) translate(-7px,4px)}35%{transform:scale(1.05) translate(6px,-4px)}55%{transform:scale(1.05) translate(-4px,-3px)}78%{transform:scale(1.05) translate(3px,2px)}}@keyframes hoSh1{0%,100%{transform:none}15%{transform:scale(1.05) translate(7px,4px)}35%{transform:scale(1.05) translate(-6px,-4px)}55%{transform:scale(1.05) translate(4px,-3px)}78%{transform:scale(1.05) translate(-3px,2px)}}

@@ -1950,7 +1950,6 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
   // 助手ごとの台本は後から読む。来るまでは行が0なので、「読み終えた」と数えず、選ぶ札も結果も出さずに待つ(ミハリ #11391)。読めない時・8秒たっても来ない時は、台本なしで進める
   const [honGive, setHonGive] = useState(false), honLate = isStory && !honGive && !!se && typeof se.ready === 'function' && !se.ready(s.aid);
   useEffect(() => { if (!honLate) return undefined; let on = true; const go = () => { if (on) setHonGive(true); }, t = setTimeout(go, 8000); msxScriptLoad(s.aid).then(go); return () => { on = false; clearTimeout(t); }; }, [honLate]);
-  const honAsk = useRef(0);
   const [talked, setTalked] = useState(''); // 季節の行事の前の会話(56-monsuc-seasontalk.jsx)を読み終わったか
   useEffect(() => { if (seenId && typeof msxSeenMark === 'function') msxSeenMark(seenId); }, [seenId]);
   const isUniq = !isStory && !!view && view.kind === 'uniq'; // 助手の固有イベント(56-monhero-success-arc.jsx・data/monhero-success-arc.js)
@@ -1992,9 +1991,7 @@ function MsxEvent({ run, setRun, v, ev, ctx, bondLv, onDone }) {
   const honOn = isStory && typeof msxHoOf === 'function' && !!msxHoOf(scene) && (hon.length > 0 || (!!picked && o.ep === 'special')); // 特別な1話だけは、選んだ後の行が0で正しい(最後のカットのまま結果を並べる)。ほかの話の0行は、台本がまだ来ていない
   const honPart = !picked ? 'q' : String((picked.scenes || [])[0] || '').slice(String(scene).length + 1) || 'a';
   const reading = honOn && honRead !== honPart, waiting = honLate && !honOn && typeof msxHoOf === 'function' && !!msxHoOf(scene), asking = honOn && !picked;
-  // 選ぶ札の守り: 選ぶとすぐ保存されて戻せないので、出てから0.6秒は受けない。読み進めていた指と同じ所を続けて押している間(1.2秒あけずに・48px 以内)も受けない。見た目は変えない
-  React.useLayoutEffect(() => { if (asking && !reading) honAsk.current = performance.now(); }, [asking, reading]);
-  useEffect(() => { if (!asking) return undefined; let g = { x: -999, y: -999, t: -9999 }; const f = (e) => { const now = performance.now(), opt = !!(e.target && e.target.closest && e.target.closest('.v-opts')), stop = opt && (now - honAsk.current < 600 || (e.detail && now - g.t < 1200 && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 48)); if (stop) { e.stopPropagation(); e.preventDefault(); } if (stop || !opt) g = { x: e.clientX, y: e.clientY, t: now }; }; document.addEventListener('click', f, true); return () => document.removeEventListener('click', f, true); }, [asking]);
+  if (typeof msxHoGuard === 'function') msxHoGuard(asking, reading); // 選ぶ札の守り(56-monsuc-honpen.jsx)
   const cheerIdx = view && Number.isInteger(view.cheer) ? view.cheer : null;
   const seasonTalk = season && !picked && talked !== `${s.turn}|${view.id}` && typeof msxSeasonTalkLines === 'function' ? msxSeasonTalkLines(s, view.id, c2) : [];
   if (seasonTalk.length) return (<>

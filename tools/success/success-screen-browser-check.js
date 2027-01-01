@@ -273,6 +273,7 @@ const sameState = (a, b) => {
             pressed.push(did);
             if (did === 'wait') { await page.waitForTimeout(400); continue; }
             if (did === 'line') { await page.waitForTimeout(140); continue; } // お話の二度押し防止(0.12秒)より間を空ける
+            if (did === 'event') { await page.waitForTimeout(200); continue; } // 選ぶ札は、出てから0.6秒は受けない。間を空けずに押すと、速い機械では受ける前に押す回数を使い切る
             if (['train', 'praise', 'scold', 'go', 'next', 'win', 'rest', 'retry', 'cond'].includes(did)) await see(`T${cur.turn}-${did}`);
           }
           return pressed;
