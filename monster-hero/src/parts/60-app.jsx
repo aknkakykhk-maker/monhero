@@ -27743,6 +27743,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         //   顔の列は出さず、話している人の顔と台詞の字を大きくする。ほかのお話は今までどおり
         const storyBq=/^bq_/.test(String(eventReplay.id||''));
         const storyStone=!storyBq&&!/^xmas_story_/.test(String(eventReplay.id||'')); // 石の板の窓(事件簿の本文は革の本、ビートクエストは木の板のまま。形は 42-refresh-windows.jsx の [data-story-stone])
+        const StoryLineSpan=storyZones&&storyStone&&!/^monsuc_/.test(String(eventReplay.id||''))?StoryFitLine:'span';
         const storyKeepRow=!storyBq&&(typeof STORY_BOTTOM_KEEP_ROW==='undefined'?true:!!STORY_BOTTOM_KEEP_ROW);
         let last=step===script.length-1;
         // お話の締め(終わりの札)を出すお話か。続きもの(…_ep1 〜)だけ。スキップしたときは出さない(skip は札を通らない)
@@ -28102,7 +28103,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                     {!stageGuest.noFace&&<span aria-hidden="true" style={{position:'absolute',left:-9,top:22,width:0,height:0,borderTop:'8px solid transparent',borderBottom:'8px solid transparent',borderRight:`9px solid ${stageGuest.accent}`}}/>}
                     {/* 話していないあいだは前の台詞を出さない(箱の大きさは保つ)。地は不透明(後ろの HOME の字が透けていた・2026-11-28 ミハリの総点検8) */}
                     <span className="inline-block rounded-full px-2 py-0.5 text-[10px] font-black" style={{color:'#0f172a',background:stageGuest.accent,visibility:speakingGuest?undefined:'hidden'}}>{bubbleLine.name||stageGuest.name}</span>
-                    <span className="mt-1 block text-[14px] font-bold leading-relaxed text-white" style={{...storyLineStyle(storyZones?storyTextAt(bubbleIdx,stageGuest):'',storyCapBubble),...(speakingGuest?{}:{visibility:'hidden'})}}>{storyZones?storyLineNodes(storyTextAt(bubbleIdx,stageGuest),storyCapBubble):bubbleLines(speakText(bubbleLine,stageGuest))}</span>
+                    <StoryLineSpan className="mt-1 block text-[14px] font-bold leading-relaxed text-white" style={{...storyLineStyle(storyZones?storyTextAt(bubbleIdx,stageGuest):'',storyCapBubble),...(speakingGuest?{}:{visibility:'hidden'})}}>{storyZones?storyLineNodes(storyTextAt(bubbleIdx,stageGuest),storyCapBubble):bubbleLines(speakText(bubbleLine,stageGuest))}</StoryLineSpan>
                   </div>
                 )}
               </div>
@@ -28195,7 +28196,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                   ここを素の {line.t} で出していたため、画面に {name} がそのまま出ていた
                   (2026-09-11・ユーザー指摘「名前呼びのとこが変換されてない」)。
                   呼び方も絆Lvも助手ごとに違うので、選んでいる助手ではなく「話している助手」から引く */}
-              <span className="block text-[13px] font-bold leading-relaxed text-white mt-1" style={{...(storyFs===13?{}:{fontSize:storyFs}),...storyLineStyle(storyZones?storyTextAt(bottomLine===line?step:assistIdx,bottomSpeaker):'',storyCapBottomOf(bottomSpeaker)),...(dimBottom?{visibility:'hidden'}:{})}}>{storyZones?storyLineNodes(storyTextAt(bottomLine===line?step:assistIdx,bottomSpeaker),storyCapBottomOf(bottomSpeaker)):bubbleLines(speakText(bottomLine,bottomSpeaker))}</span>
+              <StoryLineSpan className="block text-[13px] font-bold leading-relaxed text-white mt-1" style={{...(storyFs===13?{}:{fontSize:storyFs}),...storyLineStyle(storyZones?storyTextAt(bottomLine===line?step:assistIdx,bottomSpeaker):'',storyCapBottomOf(bottomSpeaker)),...(dimBottom?{visibility:'hidden'}:{})}}>{storyZones?storyLineNodes(storyTextAt(bottomLine===line?step:assistIdx,bottomSpeaker),storyCapBottomOf(bottomSpeaker)):bubbleLines(speakText(bottomLine,bottomSpeaker))}</StoryLineSpan>
             </div>:<div data-story-line-box className={`flex items-center justify-center rounded-2xl border-2 border-slate-700 bg-slate-900 px-3 py-3 text-center text-[11px] font-bold text-slate-400${storyZones?' min-w-0 flex-1':''}`}>{bq0Route?'':'▲ 上のことばを読んでね'}</div>}
             </div>}
             <p className="mt-2 text-center text-[11px] font-bold tabular-nums text-slate-300">

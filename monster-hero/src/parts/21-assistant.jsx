@@ -205,6 +205,56 @@ const storyMeasureRef = (name, kind) => (el) => {
   put();
   if (!el.__mhStoryRo && typeof ResizeObserver === 'function') { el.__mhStoryRo = new ResizeObserver(put); el.__mhStoryRo.observe(el); }
 };
+// 思い出の石の窓。3行の見込みでも、文字を拡大したり、文の切れ目で折ったりすると、最後の行が隠れる。
+// 窓と立ち絵の位置は動かさず、今のページが入らないときだけ上下の空き、次に本文の字を調整する。
+const StoryFitLine = ({ className, style, children }) => {
+  const ref = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const line = ref.current, box = line && line.parentElement;
+    if (!box || style.visibility === 'hidden') return;
+    const reset = () => {
+      box.style.paddingBlock = '';
+      line.style.lineHeight = line.style.marginTop = line.style.fontSize = '';
+      line.style.webkitTextSizeAdjust = line.style.textSizeAdjust = '';
+    };
+    const fits = () => {
+      // ゲーム内で回した後も、回す前の欄の座標で測る。出現時の動きの間は欄自身が基準になる。
+      const top = line.offsetParent === box ? line.offsetTop : line.offsetTop - box.offsetTop - box.clientTop;
+      return top + line.offsetHeight <= box.clientHeight - 2 && line.scrollWidth <= line.clientWidth + 1;
+    };
+    const fit = () => {
+      reset();
+      if (!box.clientWidth || fits()) return;
+      box.style.paddingBlock = '4px';
+      line.style.lineHeight = '1.28';
+      line.style.marginTop = '2px';
+      if (fits()) return;
+      // 拡大済みの実寸から、収まる大きさを0.5px刻みで探す。端末の倍率は二重に掛けない。
+      const size = parseFloat(getComputedStyle(line).fontSize);
+      if (!(size > 12)) return;
+      line.style.webkitTextSizeAdjust = line.style.textSizeAdjust = '100%';
+      let lo = 24, hi = Math.ceil(size * 2);
+      while (hi - lo > 1) {
+        const mid = Math.floor((lo + hi) / 2);
+        line.style.fontSize = mid / 2 + 'px';
+        if (fits()) lo = mid; else hi = mid;
+      }
+      line.style.fontSize = lo / 2 + 'px';
+    };
+    fit();
+    let frame = 0, ro;
+    if (typeof ResizeObserver === 'function') {
+      ro = new ResizeObserver(() => {
+        if (!frame) frame = requestAnimationFrame(() => { frame = 0; fit(); });
+      });
+      ro.observe(box, { box: 'border-box' });
+      ro.observe(line);
+      if (line.previousElementSibling) ro.observe(line.previousElementSibling);
+    }
+    return () => { if (ro) ro.disconnect(); if (frame) cancelAnimationFrame(frame); reset(); };
+  }, [style.visibility]);
+  return <span ref={ref} className={className} style={style}>{children}</span>;
+};
 const assistantSceneById = (key) => (key && ASSISTANT_SCENE_MAP[key]) || null;
 // ---- 親密度(みゅあとの仲良し度)を各画面へ配る ----
 // 吹き出しはどの画面にも置くので、画面ごとに props を渡さずに済むよう Context で配る。
