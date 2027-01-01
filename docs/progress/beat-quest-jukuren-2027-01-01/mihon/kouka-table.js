@@ -29,3 +29,7 @@ for (const k of Object.keys(X)) { if (!fs.existsSync(`${__dirname}/soku/${k}-tuy
   for (const lv of [15, 25, 35, 50, 100]) s += `| Lv.${lv} | ${two(N.rows['all' + lv])} | ${pw(P, 'all' + lv)}倍 | ${lv < 30 ? '—' : P.pillar['all' + lv].map((x) => (x.ev ?? NaN).toFixed(1)).join(' / ') + '回'} | ${lv < 30 ? '—' : P.pillar['all' + lv].map((x) => Math.round(x.evf * 100) + '%').join(' / ')} |\n`;
   s += `| (物差し)ただダメージ +50% | — | — | ${pw(P, 'mono50')}倍 | — | — |\n\nLv.100 の後は、10ごとに ${K.over}。Lv.200 で与ダメージ ${c(N.rows.over200, 'd')}%。\n`;
   if (fs.existsSync(note)) s += '\n' + fs.readFileSync(note, 'utf8'); fs.writeFileSync(`${DIR}/${k}.md`, s); }
+// SETSUMEI-20.md の「測った数」の表
+{ const F = __dirname + '/../SETSUMEI-20.md', q = (v) => v.map((x) => x.toFixed(2)).join(' / '); let t = '| 武器 | 与ダメージ % | 守り % | 隊の強さ | 1戦に何回 | 出た戦い |\n| --- | --- | --- | --- | --- | --- |\n';
+  for (const k of Object.keys(X)) { if (!fs.existsSync(`${__dirname}/soku/${k}-tuyosa.json`)) continue; const N = rd(`soku/${k}.json`).rows.all100, P = rd(`soku/${k}-tuyosa.json`), g = P.pillar.all35; t += `| ${X[k].name} | ${c(N, 'd')} | ${c(N, 't')} | ${q(P.out.all100.map(([a, b]) => b / a))}倍 | ${g.map((x) => (x.ev ?? NaN).toFixed(1)).join(' / ')}回 | ${g.map((x) => Math.round(x.evf * 100) + '%').join(' / ')} |\n`; }
+  fs.writeFileSync(F, fs.readFileSync(F, 'utf8').replace(/<!-- 数 -->[\s\S]*<!-- \/数 -->/, `<!-- 数 -->\n${t}<!-- /数 -->`)); }

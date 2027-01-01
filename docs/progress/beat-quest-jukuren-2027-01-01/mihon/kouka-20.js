@@ -54,7 +54,7 @@ const HOOKS = () => {
     axe: { dead: 1,
       mul(st, i, m, t, c, me, p, mine) { const n = st.foe.cr || 0; let v = (1 + (p.per || 0) * n) * (1 + (st.foe.zj || 0)); if (n >= 5) { if (m !== me) v *= 1 + (p.at5 || 0); if (c) v *= 1 + (p.crit || 0); } if (m === me && mine) { if (n >= 3) v *= 1 + (p.at3 || 0); if (n >= 10) v *= 1 + (p.at10 || 0); v *= 1 + (p.mine || 0) * n; if (jt(t)) v *= 1 + (p.jper || 0) * n; } return v; },
       add(st, me, p, n) { st.foe.cr = Math.min(p.max || 0, (st.foe.cr || 0) + n); me.zcarry = st.foe.cr; },
-      after(st, i, m, t, d, me, p, mine) { if (m === me) { if (jt(t)) st.foe.zj = Math.max(st.foe.zj || 0, me.jk.fx); if (mine && p.c) { this.add(st, me, p, p.c + (me.zn ? 0 : p.c0 || 0) + (jt(t) ? p.cj || 0 : 0)); me.zn = 1; } } else if (d > 0 && p.team) this.add(st, me, p, p.team); },
+      after(st, i, m, t, d, me, p, mine) { if (m === me) { if (jt(t)) st.foe.zj = Math.max(st.foe.zj || 0, me.jk.fx); if (mine && p.c) { this.add(st, me, p, p.c + (me.zn ? 0 : p.c0 || 0) + (jt(t) ? p.cj || 0 : 0)); me.zn = 1; } } else if (d > 0 && p.team) { st.zev = (st.zev || 0) + 1; this.add(st, me, p, p.team); } },
       take(st, j, m, me, p) { const n = st.foe.cr || 0; return (1 - (p.dull || 0) * n) * (m === me && n >= 5 ? 1 - (p.foot || 0) : 1) * (p.lowg && n >= 10 && low(st) === m ? 1 - p.lowg : 1); },
       foe(st, me, p) { if (p.foe) this.add(st, me, p, p.foe); },
     },
@@ -186,5 +186,5 @@ const HOOKS = () => {
 };
 // 満ちた技の割合: その節目の働きが出ている技か(強さの測りが数える)
 const top = (m, st) => { const p = m.jk.p || {}, k = m.jk.kind; return { spear: p.last && (st.round === 1 || st.queue.slice(1).some((x) => x.who === 'foe')), axe: p.team && (st.foe.cr || 0) >= 5, greatsword: p.all, fan: p.pull >= 999, sword: p.pass, flute: p.fin && m === st.members[0] && st.gs > 0, hammer: p.rest && (st.foe.st || 0) + 2 >= p.rest, whip: p.bite && (st.foe.rp || 0) >= 2, scythe: p.reap && (Number.isFinite(st.jkLife) ? st.jkLife : st.foe.hp / st.foe.hpMax) <= p.at, dagger: p.ex && ((m.zc || 0) % p.every === p.every - 1), cannon: p.big && m.za >= p.need, baton: p.ex, flag: p.per >= .014 && m.za >= 1, chakram: p.ex && m.za >= 1, stick: p.need && m.za >= p.need - 1, knuckle: p.ex && m.za >= 1, claw: p.c && !p.fade && (st.foe.wd || 0) >= 2, staff: p.two && (st.zel || []).length >= 1, tome: p.at4 && m.za >= 4, mirror: p.x && (m.zm || []).length }[k]; }, pool = (m, st) => ({ spear: m.zc, axe: st.foe.cr, greatsword: m.guts, fan: 0, sword: m.zc, flute: st.gs, hammer: st.foe.st, whip: st.foe.rp, scythe: m.za, dagger: m.za, cannon: m.za, baton: 0, flag: m.za, chakram: m.za, stick: m.za, knuckle: m.za, claw: st.foe.wd, staff: (st.zel || []).length, tome: m.za, mirror: (m.zm || []).length }[m.jk.kind] || 0);
-const EV = ['hammer', 'stick', 'flute', 'whip', 'claw']; // 節目の働きを、技ではなく戦いの中の数(st.zev)で数える種類
+const EV = ['hammer', 'stick', 'flute', 'whip', 'claw', 'axe']; // 節目の働きを、技ではなく戦いの中の数(st.zev)で数える種類
 module.exports = { EV, KINDS, TEAMS, SETS, SAME, wear, begin, keep, HOOKS, top, pool };
