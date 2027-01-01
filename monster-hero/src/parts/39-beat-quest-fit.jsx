@@ -41,9 +41,31 @@ const beatQuestMoreRef = (el) => {
   requestAnimationFrame(see);
 };
 const BQ_FIT_CSS = `
+/* 技名は残り幅から字の大きさを決めている。決めた後で端末がさらに拡大すると右のランクに重なる。
+   小さい戦場の決定欄と予測の数字も、枠が狭いときだけ元の寸法を使う。説明や仲間の名前の拡大は残す。 */
+.bqv-camp .bqp-main .bqv-tech b em .fit,.bqv-camp .bqp-main .bqgo small{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@container bqcamp (max-width:440px) and (max-height:745px){
+ /* ライフとガッツが同じ15pxの行に並ぶ。数字の下をゲージで隠さない。 */
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqp-mem>.lf b{font-size:16px;line-height:15px}
+ .bqv-camp .bqp-main:not(.bqp-wide) :is(.bqq-auto,.bqv-tech.rest,.bqgo b,.bqp-mem>.lf,.bqp-mem>.gt){-webkit-text-size-adjust:100%;text-size-adjust:100%}
+}
+.bqv-camp .bqp-wide :is(.bqv-tech.rest,.bqgo[data-beat-quest-rest] b){-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@container bqpf (max-width:370px){
+ .bqp-plate .hpn,.bqp-wide .bqp-next{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+}
+/* 通常とクリティカルを横に並べる札の幅は、戦場の幅の縦62%・横46%まで。 */
+@container bqpf (max-width:385px){
+ .bqp-pred.bqd-tag{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+}
+@container bqpf (max-width:480px){
+ .bqp-wide .bqp-pred{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+}
 /* 味方の札の名前: 属性の印と Lv の残りの幅に、字の大きさを合わせる。長い名前は2行 */
 .bqp-mem .nm{container-type:inline-size;--r:50px}
 .bqp-mem .nm b.nmf{font-size:clamp(10px,calc((100cqw - var(--r))/var(--n)),13px);letter-spacing:-.02em}
+/* 端末で字を大きくした時、3体の短い名前まで「モッ…」になる。入りきらない時だけ Lv を次の行へ。長い名前は下の2行のまま */
+.bqp-mem .nm:has(>b.nmf:not(.ln)){flex-wrap:wrap;row-gap:0}
+.bqp-mem .nm b.nmf:not(.ln){white-space:normal;overflow-wrap:anywhere;text-wrap:balance}
 .bqp-mem .nm b.nmf.ln{flex:1 1 0;white-space:normal;word-break:break-all;text-overflow:clip;overflow:visible;font-size:clamp(10px,calc((100cqw - var(--r))/var(--h)),10.5px);line-height:1.1;letter-spacing:-.08em;text-wrap:balance}
 .bqp-party:has(.nmf.ln) .bqp-mem{padding-top:4px}.bqp-party:has(.nmf.ln) .bqp-mem .nm{min-height:23px;margin-bottom:1px} /* 2行の名前が1体でもいたら、3体とも名前の段を高くして、数字の段をそろえる */
 @container bqcamp (max-width:700px) and (min-aspect-ratio:1/1){.bqp-mem .nm{--r:41px;gap:2px}.bqp-mem .nm small{font-size:9px;letter-spacing:-.05em}.bqv-camp .bqp-mem .nm svg{width:15px;height:15px}}
