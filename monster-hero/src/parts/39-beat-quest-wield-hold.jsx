@@ -103,9 +103,10 @@ const BEAT_QUEST_HOLD_KID = Object.assign(Object.create(BEAT_QUEST_HOLD), {
   span(row) { if (this.row !== row) { this.row = row; let a = null, b = null; if (row.k) { const L = msxFxKeys(row.k), e = L[L.length - 1].t; for (let t = L[0].t; t <= e; t += 2) { const v = msxFxPose(row.k, t).a, on = v != null && v < 0.6; if (on && a === null) a = t - 2; if (on) b = t + 2; } } this.T = a === null ? null : [a, b]; } return this.T; },
   // 腕の折れ線 → [握る所x, y, 腕の向き(度)]。V[1] = 肩。絵の右の腕は、左右を返して同じ所
   grip(V, hz = 1) { const n = V.length, [x, y] = V[n - 1], [a, b] = V[n - 2], L = Math.hypot(x - a, y - b) || 1, u = (x - a) / L, v = (y - b) / L, s = (V[1][0] > this.mid ? -1 : 1) * this.side * hz, d = this.back * hz; return [x - u * d - v * s, y - v * d + u * s, Math.atan2(v, -u) * 180 / Math.PI]; },
-  arm(c, V, { w = null, z = 1, hz = 1 } = {}) {
+  // even = [横, 縦] … のび縮みしている体に描く時、その分を打ち消して、武器の縦横の比を保つ(大きさは体と同じだけ変わる)
+  arm(c, V, { w = null, z = 1, hz = 1, even = null } = {}) {
     const [x, y, a] = this.grip(V, hz), R = this.rest, far = V[1][0] > this.mid, b = far ? 180 - a : a, D = Math.PI / 180; let an = w == null ? Math.max(Math.min(R.w, -104), Math.min(Math.max(R.w, 100), R.w + (a - R.a) * 0.8)) /* 腕を上げても、武器が頭の後ろへ回って見えなくならない */ : w;
     if (far && !this.wear) { const off = Math.abs(((b - R.a + 540) % 360) - 180), e = msxCl(1 - off / 24) * msxCl(1 - Math.abs(an - R.w) / 16); an = msxLp(an, -180 - R.w, e * e * (3 - 2 * e)); } // 2本目の武器は、立っている時は外を向く
-    c.save(); c.translate(x, y); if (!far) this.seat = [c.M[4], c.M[5]]; /* 握る所(撮る道具 beat-quest-arm-all-peek.js の --crop hand が見る) */ c.save(); if (this.wear) { c.scale(far ? z : -z, z); c.rotate((b + this.tilt) * D); } else { c.scale(-z, z); c.rotate(an * D); } if (!far || !this.last) { const m = c.M, L = this.len * (this.form === 'cannon' ? 0.94 : 0.62); this.last = [m[4] + m[0] * L, m[5] + m[1] * L]; } this.one(c, 'wp'); c.restore(); c.restore(); return [x, y];
+    c.save(); c.translate(x, y); if (even && !this.wear) { const s = Math.sqrt(even[0] * even[1]); c.scale(s / even[0], s / even[1]); } if (!far) this.seat = [c.M[4], c.M[5]]; /* 握る所(撮る道具 beat-quest-arm-all-peek.js の --crop hand が見る) */ c.save(); if (this.wear) { c.scale(far ? z : -z, z); c.rotate((b + this.tilt) * D); } else { c.scale(-z, z); c.rotate(an * D); } if (!far || !this.last) { const m = c.M, L = this.len * (this.form === 'cannon' ? 0.94 : 0.62); this.last = [m[4] + m[0] * L, m[5] + m[1] * L]; } this.one(c, 'wp'); c.restore(); c.restore(); return [x, y];
   },
 });
