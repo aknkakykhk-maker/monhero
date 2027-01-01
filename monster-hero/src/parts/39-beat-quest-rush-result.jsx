@@ -53,7 +53,6 @@ const BeatQuestRushResult = ({ last, onAgain, onPick, onBack }) => {
   const at = ([x, y, s = 1.02]) => ({ '--x': x, '--y': y, '--s': s }), mats = g ? Object.entries(g.mats || {}).filter(([k, n]) => n > 0 && BEAT_QUEST_MAT_ART[k]) : [];
   return (<div ref={box} data-mh-screen data-beat-quest data-bqrr={ready ? 'ready' : 'wait'} className={`mhbq bqrr${wide ? ' wide' : ''}`}><BeatQuestGearStyle /><ViewCss>{BEAT_QUEST_CSS + BQF_CSS + BEAT_QUEST_RUSH_RESULT_CSS}</ViewCss>
     {lv.step === 'on' || lv.step === 'out' ? <BeatQuestGrow grow={lv.grow} bg={{ '--bq-ch2-battle-bg': `url("${last.bg}")` }} onOut={() => setLv((x) => ({ ...x, step: 'out' }))} onDone={() => setLv((x) => ({ ...x, step: 'off' }))} /> : null}
-    {lv.step === 'off' && g && g.jk && typeof BeatQuestJukurenGate === 'function' ? <BeatQuestJukurenGate over id={`rush|${last.run && last.run.seed}`} rows={g.jk} bg={{ '--bq-ch2-battle-bg': `url("${last.bg}")` }}>{() => null}</BeatQuestJukurenGate> : null}
     {ready ? null : <div className="bqrr-wait" role="status"><p>受け取っています…</p></div>}
     <div className="bqrr-sc" style={{ backgroundImage: `url("${last.bg}")` }}>
       {last.team.slice(0, 3).map((m, i) => <div key={`t${i}`} style={at(BEAT_QUEST_RUSH_STAND[i])}><BeatQuestSceneArt m={m} /></div>)}
@@ -63,6 +62,7 @@ const BeatQuestRushResult = ({ last, onAgain, onPick, onBack }) => {
       <div className="bqrr-turn" style={{ width: 'auto', height: 'auto', bottom: 'auto', left: 'auto' }}>{beatQuestTurnButton()}</div>
       {g && g.best ? <div className="bqrr-new" style={{ width: 'auto', height: 'auto', bottom: 'auto', left: 'auto' }}>最高記録</div> : null}
     </div>
+    {lv.step === 'off' && g && g.jk && typeof BeatQuestJukurenGate === 'function' ? <BeatQuestJukurenGate over id={`rush|${last.run && last.run.seed}`} rows={g.jk} bg={{ '--bq-ch2-battle-bg': `url("${last.bg}")` }}>{() => null}</BeatQuestJukurenGate> : null}
     <div className="bqrr-low">
       {g && g.exp > 0 ? <div className="bqrr-ex">{last.team.slice(0, 3).map((m, i) => <BeatQuestRushExp key={i} m={m} exp={g.exp} />)}{fade < 1 ? <p>隊のLvが、この話より高いので 経験値 −{Math.round((1 - fade) * 100)}%</p> : null}</div> : null}
       <div className="bqrr-dr">
