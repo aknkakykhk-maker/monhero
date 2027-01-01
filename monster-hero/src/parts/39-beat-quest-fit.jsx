@@ -43,13 +43,22 @@ const beatQuestMoreRef = (el) => {
 const BQ_FIT_CSS = `
 /* 技名は残り幅から字の大きさを決めている。決めた後で端末がさらに拡大すると右のランクに重なる。
    小さい戦場の決定欄と予測の数字も、枠が狭いときだけ元の寸法を使う。説明や仲間の名前の拡大は残す。 */
-.bqv-camp .bqp-main .bqv-tech b em .fit{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.bqv-camp .bqp-main .bqv-tech b em .fit,.bqv-camp .bqp-main .bqgo small{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @container bqcamp (max-width:440px) and (max-height:745px){
- .bqv-camp .bqp-main:not(.bqp-wide) :is(.bqq-auto,.bqv-tech.rest,.bqgo b){-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ /* ライフとガッツが同じ15pxの行に並ぶ。数字の下をゲージで隠さない。 */
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqp-mem>.lf b{font-size:16px;line-height:15px}
+ .bqv-camp .bqp-main:not(.bqp-wide) :is(.bqq-auto,.bqv-tech.rest,.bqgo b,.bqp-mem>.lf,.bqp-mem>.gt){-webkit-text-size-adjust:100%;text-size-adjust:100%}
 }
 .bqv-camp .bqp-wide :is(.bqv-tech.rest,.bqgo[data-beat-quest-rest] b){-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @container bqpf (max-width:370px){
- .bqp-plate .hpn,.bqp-wide :is(.bqp-pred,.bqp-next){-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ .bqp-plate .hpn,.bqp-wide .bqp-next{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+}
+/* 通常とクリティカルを横に並べる札の幅は、戦場の幅の縦62%・横46%まで。 */
+@container bqpf (max-width:385px){
+ .bqp-pred.bqd-tag{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+}
+@container bqpf (max-width:480px){
+ .bqp-wide .bqp-pred{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 }
 /* 味方の札の名前: 属性の印と Lv の残りの幅に、字の大きさを合わせる。長い名前は2行 */
 .bqp-mem .nm{container-type:inline-size;--r:50px}
