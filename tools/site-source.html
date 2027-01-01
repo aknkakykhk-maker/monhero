@@ -394,6 +394,8 @@ var TITLE_THUMBS = {"newyear":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFR
   // ぼかし絵のままになるので、<img> へじかに渡して、描ける所からその場で出す(2027-01-01 社長「最初はなにもうつってない」)
   var have = false, artGot = function () { if (window.__mhBootArt.ready) return; window.__mhBootArt.ready = true; window.__mhBootShowArt(); window.__mhBootArtGot(); };
   try { have = !!(navigator.serviceWorker && navigator.serviceWorker.controller); } catch (e) {}
+  // 起動の画面(#loading)が届いて形が整うまでは、ページの地が見える。真っ黒にせず、同じぼかし絵を敷いておく(2027-01-01)。整ったら外す
+  try { if (window.__mhBootDoor && window.__mhBootArt.thumb) { document.documentElement.style.setProperty('--mh-wait-art', 'url("' + window.__mhBootArt.thumb + '")'); document.documentElement.classList.add('mh-boot-wait'); } } catch (e) {}
   window.__mhBootShowArt = function () {
     try {
       var im = document.getElementById('mhb-art');
@@ -448,6 +450,7 @@ html[data-mh-fill] body { contain:layout; padding-bottom:0; }
 .mhb { --p:0; position:fixed; inset:0; overflow:hidden; isolation:isolate; box-sizing:border-box; color:#fff; text-align:left; line-height:1.5; font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif; background:#0a0e2a; }
 #loading.mhb { z-index:99999; }
 #loading[data-hold] { visibility:hidden; }
+html.mh-boot-wait, html.mh-boot-wait body { background:linear-gradient(#0a151280,#0a151280),var(--mh-wait-art) 50% 30%/cover no-repeat #0a1512; }
 .mhb-sky { position:absolute; inset:0; background:linear-gradient(180deg,#070a20 0,#0d1338 64%,#1b2356 100%); }
 .mhb-sky::before, .mhb-sky::after { content:""; position:absolute; left:0; top:0; width:2px; height:2px; border-radius:50%; }
 .mhb-sky::before { box-shadow:9vw 7vh 0 0 #fff,31vw 13vh 0 1px #ffe9a8,58vw 5vh 0 0 #b9c8ff,83vw 16vh 0 0 #fff,17vw 27vh 0 0 #b9c8ff,46vw 31vh 0 1px #fff,72vw 26vh 0 0 #ffe9a8,91vw 38vh 0 0 #fff,24vw 44vh 0 0 #fff,63vw 47vh 0 0 #b9c8ff; animation:mhbTwinkle 3.2s ease-in-out infinite alternate; }
@@ -680,7 +683,7 @@ if (window.__mhBootDoor) try {
   })();
 } catch (e) { window.__mhBootDoor = false; }
 </script>
-<script>try{document.getElementById('loading').removeAttribute('data-hold');if(window.__mhBootCalm)document.getElementById('loading').classList.add('is-calm');document.getElementById('mhb-ver').textContent='VERSION '+window.__mhBuildDate;window.__mhBootShowArt();if(window.__mhBootArt.thumb)document.getElementById('mhb-thumb').src=window.__mhBootArt.thumb;if(!window.__mhBootDoor)(function(w){w.style.backgroundImage='url('+BOOT_MOCCHI_WALK+')';w.classList.remove('is-bare')})(document.getElementById('mhb-mon-image'))}catch(e){}</script>
+<script>try{document.getElementById('loading').removeAttribute('data-hold');document.documentElement.classList.remove('mh-boot-wait');if(window.__mhBootCalm)document.getElementById('loading').classList.add('is-calm');document.getElementById('mhb-ver').textContent='VERSION '+window.__mhBuildDate;window.__mhBootShowArt();if(window.__mhBootArt.thumb)document.getElementById('mhb-thumb').src=window.__mhBootArt.thumb;if(!window.__mhBootDoor)(function(w){w.style.backgroundImage='url('+BOOT_MOCCHI_WALK+')';w.classList.remove('is-bare')})(document.getElementById('mhb-mon-image'))}catch(e){}</script>
 <script>
 // ここから下は、起動の画面を最初に描くのに要らない物(前は全部 #loading の前にあり、そのぶん何も映らなかった・2027-01-01)
 // 円盤石の枠の、光っている方の小さい版。進み具合が0の間は見えないので、後から渡す(本物がもう届いていれば使わない)
@@ -1890,6 +1893,8 @@ if (window.__mhBootStartWant) window.__mhBootStartGame();
   #loading.mhb { z-index:99999; }
   /* 扉の形へ組み替え終わるまで見せない(HTML の切れ目がちょうどここへ来ると、前の形の星空が一瞬見えていた・2027-01-01)。すぐ後ろの <script> が外す */
   #loading[data-hold] { visibility:hidden; }
+  /* その間に見えるページの地。起動の画面と同じぼかし絵と、同じ暗さ(.bd-veil) */
+  html.mh-boot-wait, html.mh-boot-wait body { background:linear-gradient(#0a151280,#0a151280),var(--mh-wait-art) 50% 30%/cover no-repeat #0a1512; }
   .mhb-sky { position:absolute; inset:0; background:linear-gradient(180deg,#070a20 0,#0d1338 64%,#1b2356 100%); }
   .mhb-sky::before, .mhb-sky::after { content:""; position:absolute; left:0; top:0; width:2px; height:2px; border-radius:50%; }
   .mhb-sky::before { box-shadow:9vw 7vh 0 0 #fff,31vw 13vh 0 1px #ffe9a8,58vw 5vh 0 0 #b9c8ff,83vw 16vh 0 0 #fff,17vw 27vh 0 0 #b9c8ff,46vw 31vh 0 1px #fff,72vw 26vh 0 0 #ffe9a8,91vw 38vh 0 0 #fff,24vw 44vh 0 0 #fff,63vw 47vh 0 0 #b9c8ff; animation:mhbTwinkle 3.2s ease-in-out infinite alternate; }

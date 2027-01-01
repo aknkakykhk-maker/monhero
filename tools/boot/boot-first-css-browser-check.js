@@ -26,6 +26,11 @@ const read = () => { const l = document.querySelector('#loading [data-boot-label
     }
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); await page.goto(`${base}/torn.html`, { waitUntil: 'load' });
     check('起動の要素の途中で HTML が途切れても、前の形(星空)は見えない', await page.evaluate(() => getComputedStyle(document.getElementById('loading')).visibility === 'hidden'));
+    // 途切れている間に見えるのは、真っ黒ではなくぼかし絵。整ったら、その地は外れて元の黒に戻る
+    const ground = (p) => p.evaluate(() => [document.documentElement, document.body].map((e) => getComputedStyle(e).backgroundImage).join(' '));
+    check('途切れている間は、ページの地にぼかし絵が敷いてある', /data:image\/jpeg/.test(await ground(page)));
+    await page.goto(`${base}/all.html`, { waitUntil: 'load' }); const after = await ground(page), color = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    check('起動の画面が整ったら、地のぼかし絵は外れている(ゲームの後ろに残らない)', !/data:image/.test(after) && color === 'rgb(0, 0, 0)', `${after.slice(0, 60)} / ${color}`);
   } finally { await browser.close(); server.close(); }
   console.log(bad ? `NG ${bad} 件` : 'すべてOK'); process.exit(bad ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
