@@ -59,13 +59,13 @@ const BeatQuestJukurenRow = ({ x, form, sp, at, free, got, next, trial, art, tot
 };
 // ② 1種類を開いた画面
 const BeatQuestJukurenScreen = ({ st, m, form, backLabel = '戻る', onBack, onTrial = null }) => {
-  const wide = useBqgWide(), key = beatQuestMemberKey(m), at = beatQuestJukurenOf(st.jukuren, key, form), rows = beatQuestJukurenRows(form), K = BEAT_QUEST_JUKUREN_KINDS[form], road = React.useRef(null), name = m.name || beatQuestMonName(m.sp), equip = beatQuestEquipOf(st, true);
+  const wide = useBqgWide(), key = beatQuestMemberKey(m), at = beatQuestJukurenOf(st.jukuren, key, form), rows = beatQuestJukurenRows(form), K = BEAT_QUEST_JUKUREN_KINDS[form], road = React.useRef(null), name = m.name || beatQuestMonName(m.sp);
   const got = (x) => beatQuestJukurenHas(x, at.lv, at.won), trialAt = rows.findIndex((x) => x.rank && x.trial && x.lv <= at.lv && !got(x)), nextAt = rows.findIndex((x) => x.lv > at.lv), arts = React.useMemo(() => beatQuestJukurenArts(form), [form]), sum = beatQuestJukurenStats(form, at.lv), run = {};
   const hold = rows.filter((x) => got(x) && !x.stat && !x.rank && !x.all).length, stats = Object.entries(sum).filter(([, v]) => v);
   React.useLayoutEffect(() => { const r = road.current, el = r && (r.querySelector('.row.trial') || r.querySelector('.row.next')); if (r) r.scrollTop = el ? r.scrollTop + el.getBoundingClientRect().top - r.getBoundingClientRect().top - r.clientHeight * (wide ? 0.42 : 0.5) : 0; }, [form, key, at.lv, at.won, wide]);
   return <BeatQuestJukurenShell title={`${K.name}の熟練`} back={backLabel} onBack={onBack} wide={wide} data-beat-quest-jukuren={form}>
     <div className="hero"><img className="bg" src={BEAT_QUEST_JUKUREN_BG} alt="" draggable={false} />
-      <div className="mon" data-bq-room="one"><BeatQuestBody m={m} wear={equip} size={300} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} /></div>
+      <div className="mon" data-bq-room="one"><BeatQuestBody m={m} size={300} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} /></div>
       <div className="lvp"><span {...beatQuestNmFit(`${name}の${K.name}`)}>{name}の{K.name}</span><span className="lv">Lv.<b>{at.lv}</b></span></div>
       <div className="sum">{stats.length ? <p><BeatQuestJukurenMark on />{stats.map(([k, v]) => `${BEAT_QUEST_JUKUREN_STAT[k]} +${v}`).join('・')}</p> : null}<p><BeatQuestJukurenMark form={form} />効果 {hold}つ</p></div>
       <div className="exp"><p><span>熟練値</span><span><i>Lv.{at.lv + 1} まで</i>あと <b>{(at.need - at.into).toLocaleString()}</b></span></p><BeatQuestJukurenExp at={at} /></div>
@@ -107,11 +107,11 @@ const beatQuestJukurenNews = (rows) => rows.flatMap((r) => { const a = beatQuest
 // 次に覚える物のうち、いちばん近い1つ
 const beatQuestJukurenNear = (rows) => rows.map((r) => { const lv = beatQuestJukurenAt(r.to).lv, x = beatQuestJukurenRows(r.form).find((v) => v.lv > lv); return x ? { r, x, more: x.lv - lv } : null; }).filter(Boolean).sort((a, b) => a.more - b.more)[0] || null;
 const beatQuestJukurenRowName = (sp, form, x) => (x.rank ? beatQuestJukurenTech(sp, form, x.rank, x.lv).name : x.name);
-const BeatQuestJukurenResult = ({ rows, team, equip, bg, onNext }) => {
+const BeatQuestJukurenResult = ({ rows, team, bg, onNext }) => {
   const wide = useBqgWide(), [t, setT] = React.useState(0), skip = React.useRef(false), ms = team.filter((m) => rows.some((r) => r.key === beatQuestMemberKey(m))), near = beatQuestJukurenNear(rows), nearM = near && team.find((m) => beatQuestMemberKey(m) === near.r.key);
   React.useEffect(() => { let id, a; const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; if (calm) { setT(1); return undefined; } const f = (now) => { a = a || now; const x = skip.current ? 1 : Math.min(1, (now - a) / 1500); setT(x); if (x < 1) id = requestAnimationFrame(f); }; id = requestAnimationFrame(f); return () => cancelAnimationFrame(id); }, []);
   return <BeatQuestJukurenShell title="熟練値" wide={wide} className="res" data-beat-quest-jukuren="result" onClick={() => { skip.current = true; }}>
-    <div className="field" data-bq-room="row" style={bg}>{team.slice(0, 3).map((m) => <span key={beatQuestMemberKey(m)} className="bd"><BeatQuestBody m={m} wear={equip} size={220} /></span>)}</div>
+    <div className="field" data-bq-room="row" style={bg}>{team.slice(0, 3).map((m) => <span key={beatQuestMemberKey(m)} className="bd"><BeatQuestBody m={m} size={220} /></span>)}</div>
     <div className="gains">{ms.map((m) => { const k = beatQuestMemberKey(m), l = rows.filter((r) => r.key === k); return <div key={k} className="gr"><span className="fc"><BeatQuestFace m={m} size={48} /></span><div className={`ws${l.length > 2 ? ' many' : ''}`}>{l.map((r) => <BeatQuestJukurenGain key={r.form} r={r} t={t} mini={l.length > 2} />)}</div></div>; })}</div>
     <div className="ft">{near && nearM ? <p className="near" data-beat-quest-jukuren-near><span>次に覚える物</span><b>{beatQuestJukurenRowName(nearM.sp, near.r.form, near.x)}</b><small>{beatQuestJukurenName(near.r.form)}</small><em>あと <b>{near.more}</b>Lv.</em></p> : null}<BeatQuestKitGo data-beat-quest-jukuren-next onClick={onNext}>次へ ▶</BeatQuestKitGo></div></BeatQuestJukurenShell>;
 };
@@ -126,9 +126,9 @@ const BeatQuestJukurenPut = ({ id, mkey }) => { const [done, setDone] = React.us
   const put = async () => { setBusy(true); let ok = false; try { ok = (await beatQuestSetTechs(mkey, plan.next)) !== false; } finally { setBusy(false); setDone(ok ? 'ok' : 'ng'); } };
   return <div className="put" onClick={(e) => e.stopPropagation()}><BeatQuestKitSub data-beat-quest-jukuren-put={id} disabled={busy || done === 'ok'} gain={plan.out && !done ? `${plan.out.name}と入れ替え` : ''} onClick={() => { void put(); }}>{done === 'ok' ? '技セットに入れました' : '技セットに入れる'}</BeatQuestKitSub>{done === 'ng' ? <small>保存できませんでした</small> : null}</div>; };
 // 上がって、新しく覚えた時の見せ場。1つずつ
-const BeatQuestJukurenUp = ({ n, team, equip, bg, last, onNext }) => { const { r, x, art, was, lv } = n, m = team.find((v) => beatQuestMemberKey(v) === r.key), T = x.rank ? beatQuestJukurenTech(m.sp, r.form, x.rank, lv) : null;
+const BeatQuestJukurenUp = ({ n, team, bg, last, onNext }) => { const { r, x, art, was, lv } = n, m = team.find((v) => beatQuestMemberKey(v) === r.key), T = x.rank ? beatQuestJukurenTech(m.sp, r.form, x.rank, lv) : null;
   return <div data-mh-screen data-beat-quest-gear="jukuren" data-beat-quest-jukuren="up" className="mhqg bqj bqj-up" onClick={onNext}><BeatQuestGearStyle /><BeatQuestKitStyle /><ViewCss>{BEAT_QUEST_JUKUREN_CSS}</ViewCss><span className="bg" style={bg} /><span className="dim" /><span className="turn" onClick={(e) => e.stopPropagation()}>{beatQuestTurnButton()}</span>
-    <img className="col" src="images/fx/celebrate/level-column.webp" alt="" draggable={false} /><img className="cir" src="images/fx/celebrate/level-circle.webp" alt="" draggable={false} /><div className="who" data-bq-room="one"><BeatQuestBody m={m} wear={equip} size={340} /></div>
+    <img className="col" src="images/fx/celebrate/level-column.webp" alt="" draggable={false} /><img className="cir" src="images/fx/celebrate/level-circle.webp" alt="" draggable={false} /><div className="who" data-bq-room="one"><BeatQuestBody m={m} size={340} /></div>
     <div className="tt"><img src="images/fx/celebrate/level-crest.webp" alt="" draggable={false} /><p>{beatQuestJukurenName(r.form)}の熟練</p><p className="n"><s>{was}</s><i>▶</i><b>{lv}</b></p></div>
     <div className="nw"><p className="k">{x.rank ? '新しい技' : x.stat ? '能力アップ' : '新しい特性'}</p><div className="pap"><span className="ic"><img src={x.stat ? BEAT_QUEST_JUKUREN_STAT_ART[x.stat[0]] : x.rank ? beatQuestJukurenArt(r.form, lv) : art} alt="" draggable={false} /></span><div><p className="nm">{T ? T.name : x.name}</p><p className="say" style={JA_WRAP_STYLE}>{x.stat ? 'どの武器を持っていても効きます' : beatQuestJukurenSay(T ? T.say : x.say)}</p></div><BeatQuestJukurenMark on={!!x.stat} form={r.form} /></div>{x.rank ? <BeatQuestJukurenPut id={`jk:${r.form}:${x.rank}`} mkey={r.key} /> : null}<BeatQuestKitGo>{last ? '結果へ ▶' : '次へ ▶'}</BeatQuestKitGo></div></div>; };
 // 結果の画面の前に1回だけ。id … その戦いの印(経験値の場面と同じ id)
@@ -137,8 +137,8 @@ const BeatQuestJukurenGate = ({ id, rows, bg, over = false, children }) => { // 
   const [show] = React.useState(() => beatQuestJukurenOn() && Array.isArray(rows) && rows.length > 0 && BEAT_QUEST_JUKUREN_SEEN.id !== id), [step, setStep] = React.useState(show ? 0 : -1), st = BEAT_QUEST_STORE.get(), news = React.useMemo(() => (show ? beatQuestJukurenNews(rows) : []), [show]);
   React.useEffect(() => { BEAT_QUEST_JUKUREN_SEEN.id = id; }, [id]);
   if (step < 0 || step > news.length) return children();
-  const team = beatQuestFieldParty(st.party, st.starter).members, equip = beatQuestEquipOf(st, true), next = () => setStep((n) => n + 1);
-  const page = step === 0 ? <BeatQuestJukurenResult rows={rows} team={team} equip={equip} bg={bg} onNext={next} /> : <BeatQuestJukurenUp key={step} n={news[step - 1]} team={team} equip={equip} bg={bg} last={step === news.length} onNext={next} />;
+  const team = beatQuestFieldParty(st.party, st.starter).members, next = () => setStep((n) => n + 1);
+  const page = step === 0 ? <BeatQuestJukurenResult rows={rows} team={team} bg={bg} onNext={next} /> : <BeatQuestJukurenUp key={step} n={news[step - 1]} team={team} bg={bg} last={step === news.length} onNext={next} />;
   return over ? <div style={{ position: 'absolute', inset: 0, zIndex: 60 }}>{page}</div> : page;
 };
 const BEAT_QUEST_JUKUREN_CSS = `
