@@ -6586,7 +6586,8 @@ function MonsterHeroGame() {
   // ビートクエストの画面から物語を流す橋渡し(80-screen-rhythm-quest.jsx の beatQuestPlayStory が呼ぶ・r1212-002)。幕開けの題字は飛ばす(台本の題の札があるため)
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
-    window.mhBeatQuestPlayStory = (id) => setEventReplay({ id, step: 0, live: true, opened: true });
+    // 港の最後は、初めの行で1拍置いてから泡が弾ける。連打でもその間を保つ。
+    window.mhBeatQuestPlayStory = (id) => setEventReplay({ id, step: 0, live: true, opened: true, ...(id === 'bq_ch2_ep10_end' ? { shownAt: Date.now() } : {}) });
     return () => { try { delete window.mhBeatQuestPlayStory; } catch (_) { /* 何もしない */ } };
   }, []);
   const questPageOwner = beatQuestSlotToken();
@@ -7535,6 +7536,12 @@ function MonsterHeroGame() {
     for (const mark of bq0Cues) {
       const [cue, wait, up] = String(mark).split('@'), more = Number(wait) || 0, louder = Number(up) || 0; // 「名前@ミリ秒@dB」 … その時間だけ後に・その分だけ大きく鳴らす(39-beat-quest-story-sound.jsx の beatQuestCueTimed)
       if (cue === 'window') file('se-xmas-door-creak', -16);
+      if (cue === 'splashFar') later(680, () => file('se-mb-p-water-s', -19));
+      if (cue === 'splash') later(380, () => file('se-mb-p-wave', -13));
+      if (cue === 'bubble') file('se-mb-p-bubble', -18);
+      if (cue === 'breath') file('se-mb-p-breath-in', -22);
+      if (cue === 'strings') [160, 820, 1480].forEach((ms) => later(ms, () => file('se-bq-bit-note', -19)));
+      if (cue === 'pearl') later(920, () => file('se-mb-p-bubble-pop', -15)); // 勝ったあとも、ひと息ぶん待つ
       if (cue === 'munch') { file('se-bq-k-teeth-1', -17); later(430, () => file('se-bq-k-teeth-2', -18)); } // もぐもぐ食べる音(戦いの音から)
       if (cue === 'steps') later(350, () => file('se-xmas-steps-wood', -15));
       if (cue === 'bell') file('se-xmas-bell-toll-omen', -9);
@@ -28123,7 +28130,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             </div>
           )}
           {storyBq?<BeatQuestStoryTurn/>:null}
-          {typeof eventReplay.id==='string'&&eventReplay.id.startsWith('bq_')&&!storyStillImg?<BeatQuestStoryStand script={script} step={step} onEnd={next}/>:null}
+          {typeof eventReplay.id==='string'&&eventReplay.id.startsWith('bq_')&&!storyStillImg?<BeatQuestStoryStand script={script} step={step} port={eventReplay.id.startsWith('bq_ch2_ep')} onEnd={next}/>:null}
           {/* 全身の絵の話し手(storyFigures・r1126-090 追記1)。置き場は真ん中のモンスターと同じ層(70-bootstrap.jsx の [data-story-monsters])。赤↔黒に替わると出し直す */}
           {storyFigures.length>0&&(
             <div data-story-monsters={storyFigures.length} data-story-figures="" data-story-figure-side={storyFigSide||undefined} aria-hidden="true" className="pointer-events-none" style={{top:'calc(env(safe-area-inset-top) + 6vh)'}}>

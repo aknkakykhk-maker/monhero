@@ -26,7 +26,9 @@ const BEAT_QUEST_TRIAL = true;
 const BEAT_QUEST_TRY = { at: 0, on: false };
 const beatQuestTryOn = () => { const now = Date.now(); if (Math.abs(now - BEAT_QUEST_TRY.at) > 1000) { BEAT_QUEST_TRY.at = now; BEAT_QUEST_TRY.on = typeof beatQuestPreviewOn === 'function' && beatQuestPreviewOn(); } return BEAT_QUEST_TRY.on; };
 const BEAT_QUEST_TRIAL_TEAM = Object.freeze(['Mocchi', 'Tiger', 'Suezo']);
-const beatQuestTrialForm = () => BEAT_QUEST_TRIAL === true && globalThis.__mhBeatQuestFull !== true;
+// 手元の検査でだけ、従来の試遊設定と一時的な印の両方がそろうと第2章まで開く。体験版の入口には足さない。
+const beatQuestPortTryOn = () => globalThis.__mhBeatQuestPortTry === true && typeof beatQuestPreviewOn === 'function' && beatQuestPreviewOn();
+const beatQuestTrialForm = () => BEAT_QUEST_TRIAL === true && globalThis.__mhBeatQuestFull !== true && !beatQuestPortTryOn();
 // 体験版で出す武器の種類か(3体のだれかが使える種類だけ。全部入りでは全部)
 const beatQuestTrialFormOk = (form) => !beatQuestTrialForm() || typeof beatQuestArmCan !== 'function' || BEAT_QUEST_TRIAL_TEAM.some((sp) => beatQuestArmCan(sp, form));
 // 体験版の終わりの文(地図・入口・ヘルプ・更新履歴で同じ文にそろえる)

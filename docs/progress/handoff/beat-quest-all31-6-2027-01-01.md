@@ -27,7 +27,10 @@
 
 ### 次の1手
 
-#11356 が main に入ったかを見る。入っていれば、この仕事は済み。
+ミタラシの、自分の振り付けで動く16の動き(名前が `bq:Mitarashi・`)のうち14で、技の間に武器が消えるのを直す(公開の印を入れる前に)。写真 [7-mitarashi-buki.jpg](../beat-quest-all31-2026-12-31/7-mitarashi-buki.jpg)。出たままなのはローリンモッチの2つだけ。
+原因: 振り付けが自分で体を描く間、武器を持たせる `BEAT_QUEST_HOLD`(39-beat-quest-wield-hold.jsx)は、`beatQuestBoutArm`(39-beat-quest-bout.jsx)の `BEAT_QUEST_GRIP.has` で体験版の3体だけに絞られている。ほかの27体には、この形の動きは無い。
+数え方: `beat-quest-arm-all-form.js --out 結果.json --sp Mitarashi --lost`(当たりの -450〜+350ミリ秒に、持つ武器が2コマも出ない技)。直す前は17の動きのうち12。28体ぜんぶ(`--sp` を付けない)は、まだ数え終えていない。
+先に、#11356 が main に入ったかを見る。
 
 ### そのほか
 
