@@ -1,0 +1,62 @@
+#!/usr/bin/env node
+// ビートクエストの順位(総合力・物語・モンスターのLv.)を、体験版の入口から開いて撮る(r1226-822)。
+//   node tools/mode/beat-quest-record-rank-shots.js --out <フォルダ> [--sizes 390x844,320x568,844x390]   … 大きさごとに同時に開く。約1分
+// 保存データは撮るブラウザの中だけ。通信は全部止め、順位の返事だけこの道具が作る(本番のサーバーへは出ない)。公開の印は、配る JS の中だけで入にする
+'use strict';
+const path = require('path'), http = require('http'), fs = require('fs'), { passTitle } = require('../boot/pass-boot'), seeds = require('../boot/quiet-boot-seed');
+const ROOT = path.resolve(__dirname, '..', '..'), args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
+const OUT = path.resolve(argOf('--out', path.join(ROOT, 'tools', 'out', 'beat-quest-record-rank'))), SIZES = argOf('--sizes', '390x844,320x568,844x390').split(','); fs.mkdirSync(OUT, { recursive: true });
+const SRC = fs.readFileSync(path.join(__dirname, 'beat-quest-farm-shots.js'), 'utf8'), at = SRC.indexOf('const SEED ='), SEED = eval(`(${SRC.slice(at + 12, SRC.indexOf('\n};', at) + 2)})`); // 保存データの元は武器の撮り道具と同じ
+const NAMES = ['そら', 'ミントチョコ', 'たけのこ大将', 'rin', 'モッチー親方', 'ゆずしお', 'Kaito', 'はなまる', 'さばの味噌煮', 'ぴの', 'ドラゴンライダー', 'まさ', 'こむぎ', 'とうふ', 'SUEZO', 'あおい'], ICONS = ['Mocchi', 'Tiger', 'Suezo', 'Golem', 'Pixie', 'Ham'];
+const LONG = '超絶最強無敵ブリーダー伝説の勇者モッチー使い一号さん';
+const board = (body, self, scene) => {
+  const kind = body.p_kind, row = (i, name, o = {}) => ({ place: i + 1, breeder_id: `t${i}`, user_name: name, icon: ICONS[i % 6], profile_frame: null, force: 9840 - i * 173, party: ['Mocchi', 'Tiger', 'Suezo'], story: i < 24 ? 10 : 9, lv: 41 - Math.floor(i / 2), sp: ['Tiger', 'Mocchi', 'Suezo'][i % 3], at: new Date(Date.UTC(2027, 0, 3, 1) + i * 5400000).toISOString(), ...o });
+  const all = Array.from({ length: 50 }, (_, i) => row(i, scene === 'long' && i % 3 === 1 ? LONG : NAMES[i % 16])), me = (place) => ({ ...row(place - 1, scene === 'long' ? LONG : 'テスト'), place, breeder_id: self, force: 5213, story: kind === 'story' ? 10 : 7, lv: 18, sp: 'Mocchi', icon: 'Mocchi', ...(scene === 'top' ? { force: 9512 } : {}) });
+  if (scene === 'zero') return { ok: true, total: 0, rows: [], me: null };
+  if (body.p_ids) { const rows = [0, 3, 6].map((i, k) => ({ ...all[i], place: k + 1 })); rows.push({ ...me(4) }); return { ok: true, total: 4, rows, me: rows[3] }; }
+  if (scene === 'top') { const rows = all.slice(); rows[2] = me(3); return { ok: true, total: 348, rows, me: rows[2] }; }
+  return { ok: true, total: scene === 'long' ? 1862 : 348, rows: all, me: me(scene === 'long' ? 1284 : 127) };
+};
+(async () => {
+  let on = 0, bad = 0; const must = (ok, text) => { if (!ok) bad++; console.log(`  ${ok ? 'OK' : 'NG'} ${text}`); };
+  const server = http.createServer((req, res) => {
+    const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+    const t = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' }[path.extname(f).toLowerCase()] || 'application/octet-stream';
+    res.writeHead(200, { 'Content-Type': t }); if (path.extname(f) !== '.js') { fs.createReadStream(f).pipe(res); return; }
+    res.end(fs.readFileSync(f, 'utf8').replace(/BEAT_QUEST_RECORD_RANK_RELEASE ?= ?(false|!1)/, () => { on++; return 'BEAT_QUEST_RECORD_RANK_RELEASE = true'; }).replace(/BEAT_QUEST_RECORD_RANK_CACHE_MS ?= ?60 ?\* ?1000/, 'BEAT_QUEST_RECORD_RANK_CACHE_MS = 0'));
+  }).listen(0); await new Promise((ok) => server.once('listening', ok));
+  const { chromium } = require('playwright'), browser = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const run = async (size) => {
+    const [W, H] = size.split('x').map(Number), page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); page.setDefaultTimeout(30000);
+    let scene = 'usual', self = ''; const puts = [], reads = [];
+    try {
+      page.on('pageerror', (e) => must(false, `${size} 画面のエラー ${String((e && e.message) || e).slice(0, 300)}`));
+      await page.route(/supabase\.co/, (r) => { const u = r.request().url(), body = () => JSON.parse(r.request().postData() || '{}');
+        if (/beat_quest_record_put/.test(u)) { puts.push(body()); self = body().p_owner; return scene === 'down' ? r.abort() : r.fulfill({ json: { ok: true } }); }
+        if (/beat_quest_record_board/.test(u)) { reads.push(body()); return scene === 'down' ? r.abort() : r.fulfill({ json: board(body(), self, scene) }); }
+        if (/friend_links/.test(u)) return r.fulfill({ json: scene === 'alone' ? [] : [0, 3, 6].map((i) => ({ requester_id: self, target_id: `t${i}`, status: 'accepted', updated_at: '2027-01-01T00:00:00Z' })) });
+        return r.abort(); });
+      await page.addInitScript(SEED, { sps: ['Mocchi', 'Tiger', 'Suezo'], book: null });
+      for (const s of ['eventStorySeed', 'updateNoticeSeed', 'loginBonusDoneSeed', 'oneTimeNoticeSeed', 'beatQuestTutorialAllSeed']) await page.addInitScript(seeds[s]());
+      await page.addInitScript(() => setInterval(() => document.querySelector('[data-newyear-close]')?.click(), 200));
+      const click = (sel) => page.evaluate((s) => { const x = document.querySelector(s); if (!x) throw new Error('無い: ' + s); x.click(); }, sel);
+      const closeAll = async () => { for (let i = 0; i < 24; i++) { if (!(await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => !x.closest('[data-rhythm-hub],[data-rhythm-mode-select],[data-bq-record-rank]') && x.offsetParent !== null && /^(確認|受け取る|閉じる|とじる|OK|あとで読む|スキップ)$/.test((x.innerText || x.getAttribute('aria-label') || '').trim())); if (b) b.click(); return !!b; }))) break; await page.waitForTimeout(250); } };
+      const shot = async (name) => { await page.waitForTimeout(500);
+        const ng = await page.evaluate(() => { const r = document.querySelector('[data-bq-record-rank] .mh-msheet-box') || document.querySelector('[data-rhythm-hub]'), out = []; for (const x of r.querySelectorAll('button,b,p,small,span')) { const q = x.getBoundingClientRect(); if (!q.width) continue; const t = x.textContent.trim().slice(0, 12); if (q.right > innerWidth + 1 || q.left < -1) out.push('はみ出し ' + t); if (!x.matches('.nm') && r.matches('.mh-msheet-box') && x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline') out.push('切れ ' + t); if (x.tagName === 'BUTTON' && r.matches('.mh-msheet-box') && q.height < 43.5) out.push('低い ' + t); } for (const li of r.querySelectorAll('.mhqb-rank li')) { const q = [...li.children].map((x) => x.getBoundingClientRect()).filter((x) => x.width && x.height); if (q.some((a, i) => q.some((b, k) => k > i && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1))) out.push('重なり ' + li.textContent.slice(0, 10)); } return [...new Set(out)].slice(0, 6); });
+        must(!ng.length, `${size} ${name}${ng.length ? ' → ' + ng.join(' | ') : ''}`); await page.screenshot({ path: path.join(OUT, `${name}-${size}.jpg`), type: 'jpeg', quality: 88 }); };
+      await page.goto(`http://localhost:${server.address().port}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 }); await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 60000 }); await passTitle(page, { timeout: 30000 });
+      await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 60000 }); await closeAll(); await click('[data-home-fac="rhythm"]'); await page.waitForSelector('[data-rhythm-mode-hub]'); await closeAll(); await click('[data-rhythm-mode-hub]'); await page.waitForSelector('[data-rhythm-hub]'); await closeAll(); await page.waitForTimeout(1200);
+      if (!(await page.$('[data-rhythm-hub]'))) throw new Error('入口が無い'); await shot('0-hub');
+      if (!on) throw new Error('印を入れられない'); must(puts.length === 1, `${size} 入口を開いた時に送るのは1回(${puts.length})`);
+      const ready = (v) => page.waitForSelector(`[data-beat-quest-record-board=${v}]`), close = () => page.evaluate(() => [...document.querySelectorAll('[data-bq-record-rank] .mh-msheet-ft button')].pop().click()), open = async (s, v = 'ready') => { scene = s; await click('[data-beat-quest-record-open]'); await ready(v); };
+      await open('usual'); await shot('1-force'); must(puts.length === 1, `${size} 上がっていなければ、順位を開いても送らない(${puts.length})`); must(reads.length === 1, `${size} 読むのは1回(${reads.length})`);
+      await click('[data-beat-quest-record-tab=story]'); await page.waitForTimeout(200); await ready('ready'); await shot('2-story'); await click('[data-beat-quest-record-tab=lv]'); await page.waitForTimeout(200); await ready('ready'); await shot('3-lv');
+      await click('[data-beat-quest-record-near="1"]'); await page.waitForTimeout(200); await ready('ready'); await shot('4-friend'); await close();
+      await open('top'); await shot('5-me-in-list'); await close(); await open('long'); await shot('6-long-name'); await close(); await open('zero'); await shot('7-zero'); await close();
+      await open('alone'); await click('[data-beat-quest-record-near="1"]'); await page.waitForTimeout(200); await ready('ready'); await shot('8-no-friend'); await close(); await open('down', 'error'); await shot('9-offline');
+      console.log(`  ${size} 送った中身 ${JSON.stringify(puts[0].p_row)}`);
+    } catch (e) { must(false, `${size} ${String((e && e.message) || e).slice(0, 400)}`); await page.screenshot({ path: path.join(OUT, `ng-${size}.jpg`), type: 'jpeg' }).catch(() => {}); } finally { await page.close(); }
+  };
+  try { await Promise.all(SIZES.map(run)); } finally { await browser.close(); server.close(); }
+  console.log(bad ? `NG ${bad}件` : 'すべて OK'); process.exit(bad ? 1 : 0);
+})();
