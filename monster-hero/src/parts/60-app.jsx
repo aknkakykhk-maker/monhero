@@ -25536,8 +25536,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                     {list.map(who=>{const on=who.id===pickId;const open=assistantPickOpen===who.id;return(
                       <div key={who.id} className="rounded-2xl"
                         style={{border:`2px solid ${on?who.accent:'rgba(255,255,255,.14)'}`,backgroundColor:on?`${who.accent}1f`:'rgba(15,23,42,.75)'}}>
-                        <div className="flex items-center gap-3 px-3 py-2">
-                          <button type="button" aria-label={`${who.name}を選ぶ`} aria-pressed={on} onClick={()=>setAssistantPickSel(who.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left active:scale-[.98]">
+                        <div className="flex items-center gap-3 px-3 py-2 max-[359px]:gap-1 max-[359px]:px-1">
+                          <button type="button" aria-label={`${who.name}を選ぶ`} aria-pressed={on} onClick={()=>setAssistantPickSel(who.id)} className="flex min-w-0 flex-1 items-center gap-3 max-[359px]:gap-1 text-left active:scale-[.98]">
                             <AssistantFace who={who} size={56} accent={who.accent} expression="happy"/>
                             <span className="min-w-0 flex-1">
                               <span className="block text-[14px] font-black text-white">{who.name}</span>
