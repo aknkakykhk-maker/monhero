@@ -70,13 +70,14 @@ for (let ep = 21; ep <= 30; ep++) {
   if (ep === 29) SCENES.push({ ep, round: 2, hp: 0.4 });
   if (ep === 30) SCENES.push({ ep, round: 2, legend: true }, { ep, round: 4, hp: 0.01 });
 }
+const PARTS = require('../ci/parts').pick(['320x568', '360x740', '375x667', '390x844', '667x375', '844x390']); // --part 320x568 のように大きさごとに分けて回せる(CI は自分で6つに分ける。無ければ全部)
 (async () => {
   const dir = process.env.SHOT_DIR, only = process.env.SIZE, browser = await chromium.launch({ ...(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}) });
   if (dir) fs.mkdirSync(dir, { recursive: true });
   try {
     // 大きさごとに別の空の端末で、並べて測る
-    const errors = []; await Promise.all([[320, 568], [360, 740], [375, 667], [390, 844], [667, 375], [844, 390]].map(async ([width, height]) => {
-      if (only && only !== width + 'x' + height) return;
+    const errors = [], left = PARTS.map((x) => x.split('x').map(Number)).filter(([w, h]) => !only || only === w + 'x' + h);
+    const one = async ([width, height]) => {
       const { page, errors: broken } = await openQuest(browser, { island: true });
       await page.evaluate(() => { BEAT_QUEST_FOE_GL.usable = () => false; return beatQuestIslandStage({ port: { no: 30 }, look: 'BqStory30', sp: 'Pandora' }).ready; }); // 動く絵の面は置き場所を変えないので、測る間は止める(速さのため)
       await page.setViewportSize({ width, height });
@@ -86,8 +87,9 @@ for (let ep = 21; ep <= 30; ep++) {
         for (const f of await page.evaluate(measure, s)) { errors.push(`${width}×${height} 第${s.ep}話 ${JSON.stringify(s)} ${f}`); n++; }
         if (dir) { await page.waitForTimeout(420); await page.screenshot({ path: path.join(dir, `${width}-${s.ep}-r${s.round || 1}${s.foe ? '-foe' : ''}${s.lap ? '-lap' : ''}${s.hp ? '-hp' : ''}${s.legend ? '-legend' : ''}${s.best ? '-best' : ''}.png`) }); }
       }
-      console.log(`${width}×${height}　${SCENES.length}場面　${n}件`); errors.push(...broken);
-    }));
+      console.log(`${width}×${height}　${SCENES.length}場面　${n}件`); errors.push(...broken); await page.context().close();
+    };
+    await Promise.all([0, 1].map(async () => { while (left.length) await one(left.shift()); })); // ゲームの画面を同時に6枚開くと、台が混んでいる時にタブが落ちた(Target crashed)。2枚までにする
     if (errors.length) console.log([...new Set(errors)].slice(0, 60).join('\n'));
     assert.equal(errors.length, 0);
   } finally { await browser.close(); }
