@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 地図の「おすすめの総合力」の写真。準備した人を第1話から進ませ、その話の前の持ち物のまま地図を開く。直す前は、配る物の表だけを差し替えて同じ隊で撮る。
-//   先に node tools/build.js。node tools/mode/beat-quest-force-line-shots.js --out <フォルダ> [--eps 11,14,20] [--before '{"11":3853,"14":4126,"20":4522}']
+//   先に node tools/build.js。node tools/mode/beat-quest-force-line-shots.js --out <フォルダ> [--eps 11,14,20] [--plain … 周回も修行も強化もしない隊] [--before '{"11":3853,"14":4126,"20":4522}']
 'use strict';
 const fs = require('node:fs'), path = require('node:path'), { chromium } = require('playwright');
 const { openQuest, chrome } = require('./beat-quest-port-browser'), { journey } = require('./beat-quest-port-journey'), { fight } = require('./beat-quest-port-run');
@@ -9,12 +9,14 @@ const out = path.resolve(arg('out', '.')), eps = arg('eps', '11,14,20').split(',
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   const at = {};
-  journey('Mocchi', { rate: .8, ex: true, laps: 3, practice: 3, forge: true, perks: true, armorForge: true, between: true, learn: true, lifeFromPort: true, measureFrom: 1,
+  const ready = !process.argv.includes('--plain'), n = ready ? 3 : 0;
+  journey('Mocchi', { rate: .8, ex: true, laps: n, practice: n, forge: ready, perks: ready, armorForge: ready, between: true, learn: true, lifeFromPort: true, measureFrom: 1,
     measure: (s, opt, settle) => { if (eps.includes(opt.no)) at[opt.no] = structuredClone(s); return fight(s, opt, settle); } }, 0, Math.max(...eps));
   const browser = await chromium.launch({ executablePath: chrome });
   for (const [name, table] of [['前', before], ['後', null]].filter(([n]) => n === '後' || before)) {
     await Promise.all(eps.map(async (no) => { // 1話ごとに別の空の端末で開く
       const { page, errors } = await openQuest(browser, { table, slot: 1 });
+      await page.waitForSelector('[data-rhythm-hub-quest]');
       await page.evaluate(() => document.querySelector('[data-rhythm-hub-quest]').click());
       await page.waitForSelector('[data-beat-quest-story-open]');
       const s = at[no];
