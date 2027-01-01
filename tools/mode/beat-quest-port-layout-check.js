@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 第2章の山場で次の攻撃・効果・行動順と、選んだ技の予測が重ならないことを実際の画面で測る。
 // node tools/mode/beat-quest-port-layout-check.js  先に node tools/build.js
-//   7つの大きさを1本で回すと、CI の台では10分を超える。--part a〜d で分けて回せる(CI は自分で分ける。無ければ全部)
+//   7つの大きさを1本で回すと、CI の台では10分を超える。--part 320x568 のように大きさごとに分けて回せる(CI は自分で7つに分ける。無ければ全部)。話が増えても、1つぶんは短いまま
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -185,14 +185,13 @@ async function measure([from, to]) {
   return { failures, total, bars, avoided, width: innerWidth, height: innerHeight };
 }
 
-const SIZES = { a: [[320, 568], [375, 667]], b: [[390, 844], [844, 390]], c: [[568, 320], [375, 553]], d: [[390, 664]] };
-const PARTS = require('../ci/parts').pick(['a', 'b', 'c', 'd']);
+const PARTS = require('../ci/parts').pick(['320x568', '375x667', '390x844', '844x390', '568x320', '375x553', '390x664']);
 const only = process.argv.includes('--size') ? process.argv[process.argv.indexOf('--size') + 1] : ''; // 1つの大きさだけ見る
 (async () => {
   const browser = await chromium.launch({ ...(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}) });
   try {
     const errors = [];
-    for (const [width, height] of PARTS.flatMap((x) => SIZES[x])) {
+    for (const [width, height] of PARTS.map((x) => x.split('x').map(Number))) {
       if (only && only !== width + 'x' + height) continue;
       const { page, errors: pageErrors } = await openQuest(browser), cdp = await page.context().newCDPSession(page); // 前の大きさの絵を持ち越さないよう、毎回開き直す
       await page.setViewportSize({ width, height });

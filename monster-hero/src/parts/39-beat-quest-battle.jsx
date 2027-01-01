@@ -2743,6 +2743,9 @@ const BEAT_QUEST_PORT_BATTLE_CSS = `
 }
 @media(max-width:359px){.bqv-mast .bqpt-cue small{font-size:10px;letter-spacing:-.04em}}
 @media(prefers-reduced-motion:reduce){.bqpt-aim{animation:none}}
+@container bqcamp (max-width:440px) and (max-height:745px){ /* 港の戦いだけ(第1章の札の高さは変えない) */
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqp-mem .bqx-g.full{margin-bottom:0}.bqv-camp .bqp-main:not(.bqp-wide) .bqp-mem:has(.bqx-g.full) .marks{margin-top:4px} /* 4px … EX の板のふち(4px)に、苦手・得意の字の上の端を隠されない */ /* EX が満タンの時も隊の札を高くしない。高くなると戦場が150pxを切り、敵と味方が消える(375x553) */
+}
 `;
 
 const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide, onPred, onHurt = null, bare = false, quiet = false, foeAct = null, held = b.members }) => {
@@ -4123,7 +4126,6 @@ body[data-bq-scene-over] [data-beat-quest-coach]:not([data-hold]) :is(.mhbq-coac
  .bqp-main:not(.bqp-wide) .bqp-mem>.lf{grid-column:1;grid-row:2;height:15px}.bqp-main:not(.bqp-wide) .bqp-mem>.lf small{display:none}
  .bqv-camp .bqp-main:not(.bqp-wide) .bqp-mem>.gt{grid-column:2;grid-row:2;height:15px;gap:2px}.bqv-camp .bqp-main:not(.bqp-wide) .bqp-mem>.gt .bqv-bar{display:none}
  .bqp-main:not(.bqp-wide) .bqp-mem .marks{min-height:12px;line-height:12px;margin-top:-3px} /* ヘイトの字を、隊の札の金のふちにかけない */
- .bqv-camp .bqp-main:not(.bqp-wide) .bqp-mem .bqx-g.full{margin-bottom:0}.bqv-camp .bqp-main:not(.bqp-wide) .bqp-mem:has(.bqx-g.full) .marks{margin-top:1px} /* EX が満タンの時も隊の札を高くしない。高くなると戦場が150pxを切り、敵と味方が消える(375x553) */
  .bqp-main:not(.bqp-wide) .bqp-mem .bqx-g:not(.full)~.marks{margin-top:1px} /* 満ちていない EX の板の下のふちに、字の上の端を隠されない */
  .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>.bqv-techs){display:grid;grid-template-columns:44px 107px minmax(0,1fr);gap:4px;align-content:start}
  .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel>:is(.bqv-techs,.bqv-options):not(.x){display:contents}
