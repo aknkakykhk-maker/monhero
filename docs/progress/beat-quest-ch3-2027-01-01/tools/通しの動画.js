@@ -2,13 +2,14 @@
 //   node docs/progress/beat-quest-ch3-2027-01-01/tools/通しの動画.js --state <準備した隊を作る.js の出力> --out <mp4> [--ep 21] [--size 390x844] [--line 1900]
 // 進み方も速さも本物の画面のまま。2分に収めるため、(1)道中とボスの残りライフを、1〜3手で次の場面へ移る数にする (2)お話の途中のページと2戦目は飛ばし、そこは黒を挟んでつなぐ。
 //   --from 8 … 始まりのお話の、何ページ目の後から見せるか(第21話は、広場でディスクが届く場面が8ページある) / --head 9 … 始まりのお話を見せるページ数 / --tail 5 … 終わりのお話を見せるページ数(最後から)
+//   --mid 5-6 … 1戦目の後のお話で、相手が立つページのほかに見せるページ
 //   --end 1-1,6-14 … 終わりのお話で見せるページを、番号で選ぶ / --ex 2 … ボスの何手目から EX を使うか。演奏は、ノーツの時刻に指を送る。
 // 撮る時は、画面の動きをそのまま(コマの時刻つきで)受け取り、音はゲームの出口から録る。通信なし・保存は撮るブラウザの中だけ
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs'), os = require('os'), { execFileSync } = require('child_process'), { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '../../../..'), seeds = require(ROOT + '/tools/boot/quiet-boot-seed'), { audioTapInit, syncTaps } = require(ROOT + '/tools/battle/lib/audio-tap.js');
 const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : d; };
-const EP = Number(opt('--ep', 21)), [W, H] = opt('--size', '390x844').split('x').map(Number), OUT = path.resolve(opt('--out', 'ch3.mp4')), LINE = Number(opt('--line', 1750)), FROM = Number(opt('--from', 0)), HEAD = Number(opt('--head', 9)), TAIL = Number(opt('--tail', 5)), ENDS = opt('--end', '').split(',').filter(Boolean).map((x) => x.split('-').map(Number)), EXAT = Number(opt('--ex', 3)), STATE = JSON.parse(fs.readFileSync(opt('--state'), 'utf8'));
+const EP = Number(opt('--ep', 21)), [W, H] = opt('--size', '390x844').split('x').map(Number), OUT = path.resolve(opt('--out', 'ch3.mp4')), LINE = Number(opt('--line', 1750)), FROM = Number(opt('--from', 0)), HEAD = Number(opt('--head', 9)), TAIL = Number(opt('--tail', 5)), MIDS = opt('--mid', '').split(',').filter(Boolean).map((x) => x.split('-').map(Number)), ENDS = opt('--end', '').split(',').filter(Boolean).map((x) => x.split('-').map(Number)), EXAT = Number(opt('--ex', 3)), STATE = JSON.parse(fs.readFileSync(opt('--state'), 'utf8'));
 const SRC = fs.readFileSync(ROOT + '/tools/mode/beat-quest-story-sound-video.js', 'utf8'), FINGERS = SRC.slice(SRC.indexOf('const FINGERS = () => {') + 16, SRC.indexOf('\n};\n(async () => {') + 2); // 曲の時計を見て指を送る所は、第1章の動画の道具と同じ物
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'bq3-film-')), t0 = Date.now(), say = (s) => console.log(((Date.now() - t0) / 1000).toFixed(1), s);
@@ -61,7 +62,7 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'bq3-film-')), t0 = Date.now()
       // part … 0 始まり / 1 1戦目の後 / 2 ボスの前 / 3 終わり。残りのページ数を窓の「3 / 10」から読む
       const part = g.over ? (g.step >= 2 ? 3 : g.step + 1) : played[2] ? 3 : 0, [at, all] = await ev(() => (/(\d+)\s*\/\s*(\d+)/.exec(document.querySelector('[data-event-story]')?.innerText || '') || [0, 0, 0]).slice(1).map(Number));
       const foe = await ev(() => !!document.querySelector('[data-bq-stand] [data-cast^="foe:"]'));
-      const show = part === 0 ? at > FROM && at <= FROM + HEAD || all - at < 1 : part === 1 ? foe : part === 2 ? all - at < 3 : ENDS.length ? ENDS.some(([x, y]) => at >= x && at <= (y || x)) : at <= 2 || all - at < TAIL;
+      const show = part === 0 ? at > FROM && at <= FROM + HEAD || all - at < 1 : part === 1 ? foe || MIDS.some(([x, y]) => at >= x && at <= (y || x)) : part === 2 ? all - at < 3 : ENDS.length ? ENDS.some(([x, y]) => at >= x && at <= (y || x)) : at <= 2 || all - at < TAIL;
       cut(!show); if (!pages++) mark('物語の始まり'); if (show && !played['p' + part]) { played['p' + part] = 1; mark(['始まり', '1戦目の後(2戦目の相手)', 'ボスの前', '終わりのお話'][part]); }
       await wait(show ? LINE : 60); await press(); if (part === 1 && foe) { await wait(500); cut(true); } await wait(120); continue;
     }
