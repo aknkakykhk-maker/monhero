@@ -15,7 +15,7 @@ const INDEX = path.join(ROOT, 'monster-hero', 'index.html'), SOURCE = path.join(
 // index.html の TITLE_ARTS と同じ id(縦の絵。横・正方形の画面でも、ぼかしなのでこれを広げて使う)
 const ARTS = { newyear: 'data/images/title-screen-newyear.jpg', xmas: 'data/images/title-screen-xmas.jpg', halloween: 'data/images/title-screen-halloween.jpg', classic: 'data/images/title-screen-clean.jpg' };
 const LINE = /^var TITLE_THUMBS = \{.*\};$/m;
-const DOOR = { frame: ['door-frame-unlit', 192], lit: ['door-frame-lit', 192], disc: ['disc', 144] }, DOOR_LINE = /^var BOOT_DOOR_SMALL = \{.*\};$/m;
+const DOOR = { frame: ['door-frame-unlit', 192], lit: ['door-frame-lit', 192], disc: ['disc', 144] }, DOOR_LINE = /^var BOOT_DOOR_SMALL = \{.*\};$/m, LIT_LINE = /^var BOOT_DOOR_SMALL_LIT = ".*";$/m; // 光っている枠は最初の描画に要らないので、#loading の後ろに別に置く(2027-01-01)
 
 const make = async () => {
   const out = {};
@@ -32,11 +32,12 @@ const makeDoor = async () => {
     const buf = await sharp(path.join(ROOT, 'monster-hero/images/home-refresh/ui', `${name}.webp`)).resize({ width }).webp({ quality: 60, alphaQuality: 60, effort: 6 }).toBuffer();
     out[id] = 'data:image/webp;base64,' + buf.toString('base64');
   }
-  return `var BOOT_DOOR_SMALL = ${JSON.stringify(out)};`;
+  const { lit, ...first } = out;
+  return [`var BOOT_DOOR_SMALL = ${JSON.stringify(first)};`, `var BOOT_DOOR_SMALL_LIT = ${JSON.stringify(lit)};`];
 };
 
 (async () => {
-  const parts = [['TITLE_THUMBS', LINE, await make()], ['BOOT_DOOR_SMALL', DOOR_LINE, await makeDoor()]];
+  const [door, lit] = await makeDoor(), parts = [['TITLE_THUMBS', LINE, await make()], ['BOOT_DOOR_SMALL', DOOR_LINE, door], ['BOOT_DOOR_SMALL_LIT', LIT_LINE, lit]];
   const check = process.argv.includes('--check'); let bad = 0;
   for (const file of check ? [INDEX] : [SOURCE, INDEX]) {
     let html = fs.readFileSync(file, 'utf8');
