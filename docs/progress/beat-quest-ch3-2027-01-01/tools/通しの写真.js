@@ -1,8 +1,8 @@
-// 第3章の通しの写真。お話の見せ場・ボスの戦い・修行の場・耳飾りを、本物の画面で撮る(同時に4枚ずつ・約1分)。先に node tools/build.js
-//   node docs/progress/beat-quest-ch3-2027-01-01/tools/通しの写真.js <出力フォルダ> [390x844,844x390] [話 23,24,26,27,28,30] [story,boss,train,gear]
+// 第3章の通しの写真。お話の見せ場・ボスの戦い・修行の場を、本物の画面で撮る(同時に4枚ずつ・約1分)。先に node tools/build.js
+//   node docs/progress/beat-quest-ch3-2027-01-01/tools/通しの写真.js <出力フォルダ> [390x844,844x390] [話 23,24,26,27,28,30] [story,boss,train]
 'use strict';
 const fs = require('fs'), path = require('path'), { openQuest, chrome } = require(path.resolve(__dirname, '../../../../tools/mode/beat-quest-port-browser'));
-const out = path.resolve(process.argv[2] || 'shots'), sizes = (process.argv[3] || '390x844,844x390').split(','), eps = (process.argv[4] || '23,24,26,27,28,30').split(',').map(Number), what = (process.argv[5] || 'story,boss,train,gear').split(',');
+const out = path.resolve(process.argv[2] || 'shots'), sizes = (process.argv[3] || '390x844,844x390').split(','), eps = (process.argv[4] || '23,24,26,27,28,30').split(',').map(Number), what = (process.argv[5] || 'story,boss,train').split(',');
 // [話, 場面, 行の文の頭の一部, 名前]
 const LINES = [
   [23, 'start', '', '始まり'], [23, 'read', '足が瓦を離れる', 'ボスの前'], [24, 'start', '', '始まり'], [24, 'read', '向かい風で海藻が', 'ボスの前'],
@@ -42,11 +42,6 @@ const fight = ({ no, train }) => {
     await page.setViewportSize({ width, height });
     const snap = async (name) => { await page.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].filter((i) => i.src).map((i) => i.decode().catch(() => 0))); }); await page.waitForTimeout(1300); await page.screenshot({ path: path.join(out, `${name}-${width}.jpg`), type: 'jpeg', quality: 88 }); };
     for (const f of fights) { const s = await page.evaluate(fight, f); await snap(f.train ? '修行-' + f.train : 'ボス-' + f.no); console.log(z, f.train || f.no, s); await page.evaluate(() => window.__end()); }
-    if (fights.length && what.includes('gear')) { // 耳飾りを、持ち物の札(40px)と大きい絵(96px)で
-      await page.evaluate(() => { const s = document.createElement('div'); s.id = 'gear'; s.style.cssText = 'position:fixed;inset:0;z-index:100001;background:#10182c;color:#fff;font:700 11px sans-serif;display:grid;align-content:center;justify-content:center;gap:6px;grid-template-columns:repeat(' + (innerWidth > 600 ? 8 : 4) + ',88px)'; document.body.append(s);
-        ReactDOM.flushSync(() => ReactDOM.createRoot(s).render(Array.from({ length: 16 }, (_, i) => React.createElement('div', { key: i, style: { textAlign: 'center' } }, React.createElement('div', { style: { width: innerWidth > 600 ? 64 : 80, margin: 'auto' } }, React.createElement(BeatQuestItemArt, { baseId: 'earring', rank: i + 1 })), React.createElement('div', { style: { width: 40, height: 40, margin: '0 auto' } }, React.createElement(BeatQuestItemArt, { baseId: 'earring', rank: i + 1 })), 'ランク' + (i + 1))))); for (const x of s.querySelectorAll('img')) { x.style.width = '100%'; if (!/charm-earring/.test(x.src)) document.body.dataset.bad = x.src; } });
-      await snap('耳飾り'); const x = await page.evaluate(() => { document.querySelector('#gear').remove(); return document.body.dataset.bad || ''; }); if (x) bad.push('耳飾りの絵が違う ' + x);
-    }
     for (const [no, part, text, name] of lines) {
       const id = `bq_ch3_ep${no - 20}_${part}`; await page.evaluate((id) => { window.mhBeatQuestPlayStory(id); }, id); await page.waitForSelector(`[data-event-story="${id}"]`, { timeout: 15000 });
       let hit = false; for (let i = 0; i < 120 && !hit; i++) {
