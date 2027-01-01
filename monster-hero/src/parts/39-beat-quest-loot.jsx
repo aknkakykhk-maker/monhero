@@ -176,6 +176,16 @@ const BEAT_QUEST_LOOT_CSS = `
 .bqlo-paper .note{margin-top:4px;font-size:11px;font-weight:700;line-height:1.4;text-align:center;color:#5e4831;word-break:auto-phrase}.bqlo-paper .had b{display:inline-flex;align-items:center;gap:2px}.bqlo-paper .had b>i{display:block;width:24px;height:24px}.bqlo-paper .had b>i>*{width:100%!important;height:100%!important;object-fit:contain}
 .bqlo-paper .had{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 8px;font-size:12px;font-weight:800}
 .bqlo-ft{flex:none;display:flex;gap:8px}.bqlo-ft>*{flex:1 1 0;min-width:0;min-height:50px}.bqlo-ft>.go{flex:2 1 0}
+/* 戦利品の下の操作ボタン。縦で幅が足りないのは左の6字と、3つ並ぶ場合。横は右の列に収める。 */
+@container bqlo (max-width:388px){
+ .bqlo-ft>[data-beat-quest-result-skip],.bqlo-ft:has(>:nth-child(3))>.bqk-btn{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+}
+@container bqlo (min-aspect-ratio:1/1) and (max-width:800px){
+ .bqlo-ft>.bqk-btn{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+}
+@container bqlo (min-aspect-ratio:1/1) and (max-width:530px){
+ .bqlo-ft>[data-beat-quest-loot-take]>span{font-size:13px}
+}
 /* 持ち物が上限の時は3つ並ぶ。字がはみ出さない幅に分ける。紙は、理由の1行の分だけ今の装備を外す */
 .bqlo .bqlo-ft:has(>:nth-child(3))>.bqk-btn.bqk-btn{padding:0 2px;font-size:12px}.bqlo-ft>[data-beat-quest-drop-gear]{flex-grow:1.2}.bqlo-ft:has(>:nth-child(3))>.go{flex-grow:1.3}.bqlo-paper:has(.msg) .was{display:none!important}
 @container bqlo (max-height:500px){.bqlo-in{gap:5px;padding-block:6px}.bqlo .bqlo-h.bqlo-h{padding-bottom:9px;font-size:18px;background-size:150px 13px}.bqlo-card{padding:11px 8px 12px}.bqlo-card .nm{font-size:13px}.bqlo-paper{height:142px;padding:5px 10px}.bqlo-paper .fx{font-size:12px;margin-top:1px}.bqlo-paper ul{margin-top:3px;padding-top:3px}.bqlo-ft>*{min-height:44px}}
