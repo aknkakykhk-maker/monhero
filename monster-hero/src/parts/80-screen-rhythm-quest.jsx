@@ -3405,7 +3405,8 @@ button.mhbh-boss{color:inherit;text-align:left;cursor:pointer}button.mhbh-boss:a
 .mhbh-pic b{font-size:13px;font-weight:900;line-height:1.3;white-space:nowrap}
 .mhbh-pic small{font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap;color:#cbd5e1;font-variant-numeric:tabular-nums}
 @media (max-width:359px){.mhbh-main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.mhbh-bosstile{gap:4px;padding-right:6px}.mhbh-bosstile img{width:34px;height:34px}.mhbh-bosstile small{white-space:nowrap}.mhbh-title .logo{width:116px}.mhbh-title small{display:none}.mhbh-stage:has(.mhbh-title small) .bqhow-open.hub,.mhbh-stage:has(.mhbh-title small) [data-beat-quest-slot-open=hub]{left:auto;right:8px;top:8px}.mhbh-stage:has(.mhbh-title small) [data-beat-quest-slot-open=hub]{right:72px}.mhbh-stage .mhbh-boss{display:none}.mhbh-pic .lb{padding:4px 6px}.mhbh-pic b{font-size:11px}.mhbh-pic small{font-size:10px}.mhbh-title b{font-size:16px}.mhbh-boss{max-width:53%;gap:4px;padding-right:6px}}
-@media (orientation:portrait) and (max-height:600px){.mhbh-guest{top:82px;width:15%;height:44px;min-height:0}.mhbh-guest.l{left:25%}.mhbh-guest.r{right:21%}.mhbh-stage{flex-basis:212px;min-height:212px}.mhbh-party{top:70px}.mhbh-pic{height:60px}.mhbh-boss img{width:44px;height:44px}.mhbh-go.mhg-plate{min-height:48px}}
+/* 背の低い縦(320×568)は、立ち絵の頭の飾りが「体験版」の字に届くので、題と札を上へ詰める */
+@media (orientation:portrait) and (max-height:600px){[data-rhythm-hub]:not(.mhbh-wide) .mhbh-stage.mhbh-stage .mhbh-title:has(.logo){top:3px}[data-rhythm-hub]:not(.mhbh-wide) .mhbh-stage.mhbh-stage .mhbh-title>.logo.logo{max-height:28px}[data-rhythm-hub]:not(.mhbh-wide) .mhbh-stage .mhbh-title .trial.trial{margin-top:0;line-height:16px}.mhbh-guest{top:82px;width:15%;height:44px;min-height:0}.mhbh-guest.l{left:25%}.mhbh-guest.r{right:21%}.mhbh-stage{flex-basis:212px;min-height:212px}.mhbh-party{top:70px}.mhbh-pic{height:60px}.mhbh-boss img{width:44px;height:44px}.mhbh-go.mhg-plate{min-height:48px}}
 /* 横の低い画面(端末を横にした・横向きボタンで器を回した の両方。.mhbh-wide は useBeatQuestWide が付ける): 左に舞台・右に操作 */
 .mhbh-wide .mhbh-guest{top:82px;width:12%;height:44px;min-height:0}.mhbh-wide .mhbh-guest.l{left:27%}.mhbh-wide .mhbh-guest.r{right:24%}.mhbh-wide .mhbh{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);align-content:stretch;column-gap:12px}.mhbh-wide .mhbh-stage{grid-row:1 / span 3;min-height:0;height:100%}.mhbh-wide .mhbh-pics{min-height:0;height:100%}.mhbh-wide .mhbh-pic{height:100%;min-height:64px}
 `;
@@ -3836,7 +3837,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions 
       <ViewCss>{BEAT_QUEST_CSS}{BEAT_HUB_CSS}{BEAT_QUEST_TRAVEL_CSS}</ViewCss>
       <div className="mhbh overflow-y-auto">
         {/* いま旅している章の風景と連れていく3体。押すと入れ替え、右上の曲の札は今週のボスへ。 */}
-        <div data-rhythm-hub-stage className="mhbh-stage" data-bq-room={hubField.size < 3 ? 'row' : 'each'}>
+        <div data-rhythm-hub-stage className="mhbh-stage" data-bq-room={hubField.size < 3 ? 'line' : 'each'}>
           <BeatQuestHowtoButton at="hub" />
           {BEAT_QUEST_SLOTS_ON ? <BeatQuestSlotButton at="hub" /> : null}
           <img className="camp-land" src={typeof mhSmallArt === 'function' ? mhSmallArt(land) : land} alt="" draggable={false} />
