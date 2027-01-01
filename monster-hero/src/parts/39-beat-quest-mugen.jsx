@@ -87,7 +87,7 @@ const beatQuestMugenLoot = (s, r, floor, door) => {
 const beatQuestMugenInt = (v, lo, hi, d) => (Number.isSafeInteger(v) && v >= lo && v <= hi ? v : d);
 const beatQuestMugenRunOf = (raw) => {
   if (!beatQuestArmBox(raw) || !Number.isSafeInteger(raw.seed) || raw.seed < 0 || !beatQuestMugenInt(raw.floor, 1, 9999, 0) || !['door', 'fight', 'camp'].includes(raw.at)) return null;
-  const team = (Array.isArray(raw.team) ? raw.team : []).filter((m) => beatQuestArmBox(m) && typeof m.k === 'string' && Number.isFinite(m.hp)).map((m) => ({ k: m.k, hp: Math.max(0, Math.min(1, m.hp)), ...(Number.isFinite(m.x) && m.x >= 0 ? { x: m.x, xq: Number.isFinite(m.xq) ? m.xq : 0 } : {}) }));
+  const team = (Array.isArray(raw.team) ? raw.team : []).filter((m) => beatQuestArmBox(m) && typeof m.k === 'string' && Number.isFinite(m.hp)).map((m) => ({ k: m.k, hp: Math.max(0, Math.min(1, m.hp)), ...(Number.isFinite(m.x) && m.x >= 0 ? { x: m.x, xq: Number.isFinite(m.xq) ? m.xq : 0 } : {}), ...(typeof beatQuestJukurenLeft === 'function' ? beatQuestJukurenLeft(m.jc) : {}) }));
   if (!team.length) return null;
   const item = (id, kind) => (typeof id === 'string' && BEAT_QUEST_ITEM_BY_ID[id] && BEAT_QUEST_ITEM_BY_ID[id].kind === kind ? id : '');
   return { seed: raw.seed, week: typeof raw.week === 'string' ? raw.week : '', floor: raw.floor, at: raw.at, door: beatQuestMugenInt(raw.door, 0, 2, 0), tries: beatQuestMugenInt(raw.tries, 0, 99, 0), exp: beatQuestLapNum(raw.exp), team, charm: item(raw.charm, 'charm'), bag: (Array.isArray(raw.bag) ? raw.bag : []).map((id) => item(id, 'rest')).filter(Boolean).slice(0, BEAT_QUEST_ITEM_BAG),
@@ -106,7 +106,7 @@ const beatQuestMugenStarts = (m) => (m.guard ? [1, m.guard + 1] : [1]);
 
 // ── 潜る ── どれも (状態) → 書き換える物(できない時は null)
 const beatQuestMugenReady = (s) => beatQuestMugenOn() && !!s.mugenOk && !!s.armOk && !!s.farmOk && !!s.party;
-const beatQuestMugenTeam = (party, members) => members.map((m, i) => ({ k: beatQuestMemberKey(party.members[i] || m), hp: m.hpMax > 0 ? Math.max(m.hp > 0 ? 0.001 : 0, Math.round(m.hp / m.hpMax * 1000) / 1000) : 0, ...beatQuestExCarry(m) }));
+const beatQuestMugenTeam = (party, members, st) => members.map((m, i) => ({ k: beatQuestMemberKey(party.members[i] || m), hp: m.hpMax > 0 ? Math.max(m.hp > 0 ? 0.001 : 0, Math.round(m.hp / m.hpMax * 1000) / 1000) : 0, ...beatQuestExCarry(m), ...(st.jk ? beatQuestJukurenLeft(beatQuestJukurenCarry(st, i)) : {}) })); // jc … 武器の熟練の、次の戦いへ残る物
 const beatQuestMugenStart = (s, from, seed) => {
   const m = beatQuestMugenNow(s); if (!beatQuestMugenReady(s) || s.battle || m.run || !beatQuestMugenStarts(m).includes(from)) return null;
   const party = beatQuestFieldParty(s.party, s.starter), set = beatQuestItemSetOf(s), none = beatQuestMugenBag(null);
@@ -117,7 +117,7 @@ const beatQuestMugenStart = (s, from, seed) => {
 const beatQuestMugenMake = (s, r, door, heal) => {
   const party = beatQuestFieldParty(s.party, s.starter), foe = beatQuestMugenFoe(r.floor, door), equip = beatQuestEquipOf(s, true), by = new Map(r.team.map((x) => [x.k, x])), low = Math.min(...r.team.map((x) => x.hp));
   const team = party.members.map((x) => by.get(beatQuestMemberKey(x)) || { hp: low }), of = { party, boss: foe, tier: 2, equip, progression: true, ch: 1 }, full = beatQuestTurnStart(of).members;
-  const b = beatQuestTurnStart({ ...of, carry: team.map((x, i) => ({ hp: Math.min(full[i].hpMax, Math.round(full[i].hpMax * Math.min(1, x.hp + heal))), ...(Number.isFinite(x.x) ? { x: x.x, xq: x.xq } : {}) })) });
+  const b = beatQuestTurnStart({ ...of, carry: team.map((x, i) => ({ hp: Math.min(full[i].hpMax, Math.round(full[i].hpMax * Math.min(1, x.hp + heal))), ...(Number.isFinite(x.x) ? { x: x.x, xq: x.xq } : {}), ...(x.jc ? { jk: x.jc } : {}) })) });
   b.run = { step: 0, foes: [foe], exp: 0, bossDealt: 0, ended: false, gained: 0, seed: (r.seed ^ Math.imul(r.floor, 0x9e3779b1)) >>> 0, train: 'mugen', trainLv: r.floor, ch: 1, mugen: r.floor, mugenSeed: r.seed, pic: door.pic, expK: BEAT_QUEST_MUGEN.exp[door.id] || BEAT_QUEST_MUGEN.exp.minion, itemNext: r.next, itemCharm: r.charm, itemBag: r.bag };
   return b;
 };
@@ -158,10 +158,10 @@ const beatQuestMugenResolve = (s, battle) => {
   const shared = beatQuestSharedOf(run.exp), farm = { ...s.farm, exp: beatQuestLapNum(s.farm.exp + shared) }, exp = r.exp + run.exp;
   if (battle.over !== 'win') { const out = beatQuestMugenLeave({ ...s, mugen: { ...m, run: { ...r, exp } } }, false, farm); return { ...base, ...out, battle: { ...battle, run: { ...run, farmExp: shared } } }; }
   const door = beatQuestMugenDoorOf(r), loot = beatQuestMugenLoot(s, r, r.floor, door), guard = door.id === 'guard', after = (BEAT_QUEST_ITEM_BY_ID[r.charm] || { effect: {} }).effect.after, members = after ? battle.members.map((x) => beatQuestItemHeal(x, after)) : battle.members, loose = beatQuestMugenBagAdd(r.loose, loot), none = beatQuestMugenBag(null);
-  const next = { ...r, exp, tries: 0, next: [], team: beatQuestMugenTeam(beatQuestFieldParty(s.party, s.starter), members), last: loot, ...(guard ? { at: 'camp', safe: beatQuestMugenBagAdd(r.safe, loose), loose: none } : { at: 'door', floor: r.floor + 1, loose }) };
+  const next = { ...r, exp, tries: 0, next: [], team: beatQuestMugenTeam(beatQuestFieldParty(s.party, s.starter), members, battle), last: loot, ...(guard ? { at: 'camp', safe: beatQuestMugenBagAdd(r.safe, loose), loose: none } : { at: 'door', floor: r.floor + 1, loose }) };
   // 番人の石(週1つ)。20階より深い番人をたおした時。持っている石と週の数え方は、今までのまま
   const stone = guard && r.floor >= BEAT_QUEST_AWAKE_WEEKLY.keeperDepth && r.week === m.week && beatQuestAwakeMatsOn() ? beatQuestAwakeGrant(s.mats, s.weekly, m.week, 'keeper') : null;
   return { ...base, farm, ...(stone ? { weekly: stone.weekly, ...(stone.got ? { mats: stone.mats } : {}) } : {}), mugen: { ...beatQuestMugenReach(m, r, r.floor, s), run: next }, battle: { ...battle, members, run: { ...run, farmExp: shared, itemNext: [], ...(stone && stone.got ? { keeper: true } : {}) } } };
 };
 // 合間に道具を使った後の隊を、潜っている記録にも写す(39-beat-quest-items.jsx の beatQuestItemSpend から)
-const beatQuestMugenKeep = (s, b) => { const m = beatQuestMugenNow(s), r = m.run; return r && b.run.mugen ? { mugen: { ...m, run: { ...r, team: beatQuestMugenTeam(beatQuestFieldParty(s.party, s.starter), b.members), bag: b.run.itemBag || [], next: b.run.itemNext || [] } } } : {}; };
+const beatQuestMugenKeep = (s, b) => { const m = beatQuestMugenNow(s), r = m.run; return r && b.run.mugen ? { mugen: { ...m, run: { ...r, team: beatQuestMugenTeam(beatQuestFieldParty(s.party, s.starter), b.members, b), bag: b.run.itemBag || [], next: b.run.itemNext || [] } } } : {}; };

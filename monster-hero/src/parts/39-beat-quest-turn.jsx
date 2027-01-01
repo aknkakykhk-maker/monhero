@@ -1629,6 +1629,7 @@ const beatQuestCritOf = (st, i, m, t, p, fxV = 0) => {
     }
   }
   if (!(p && Number.isInteger(p.critForce))) k = beatQuestLessonCrit(st, k, chance > 0);
+  if (st.jk) k = beatQuestJukurenSure(st, i, t, k); // 刀の熟練「一撃」は必ずクリティカル
   if (k === 2) chance = 100; else if (k === 1 && !chance) chance = 100;
   return { k, chance, mul: k === 2 ? C.superMul : k === 1 ? Math.round((C.mul + bonus.dmg) * 1000) / 1000 : 1 };
 };
@@ -2428,7 +2429,7 @@ const beatQuestTechCosted = (t, m) => {
   return g === t.guts ? t : { ...t, guts: g, guts0: t.guts };
 };
 const beatQuestTechById = (sp, id, m = null) => beatQuestTechCosted(beatQuestTechPlain(sp, id, m), m);
-const beatQuestTechPlain = (sp, id, m = null) => (typeof id === 'string' && /^w[qa]:/.test(id) ? (m && m.wt && m.wt[id]) || null : beatQuestOwnTechNow(sp, beatQuestTechsOf(sp).find((t) => t.id === id), m) || beatQuestFoeLookTechById(id) || null);
+const beatQuestTechPlain = (sp, id, m = null) => (typeof id === 'string' && /^(?:w[qa]|jk):/.test(id) ? (m && m.wt && m.wt[id]) || null : beatQuestOwnTechNow(sp, beatQuestTechsOf(sp).find((t) => t.id === id), m) || beatQuestFoeLookTechById(id) || null);
 // いまの番(だれ)
 const beatQuestTurnNow = (st) => (st && !st.over && st.queue.length ? st.queue[0] : null);
 // この番が、同じラウンドの2回目か(1ラウンドに2回動く敵だけ)。最後に動いたラウンド(foe.actAt)で見る。
@@ -2465,7 +2466,7 @@ const beatQuestFoeAim = (st) => {
     if (aim >= 0) return aim;
   }
   if (st.armed && beatQuestQuirkHas(st, 'aimWeak')) return beatQuestArmWeakest(st);
-  const w = beatQuestAimWeights(st), sum = w.reduce((n, v) => n + v, 0);
+  const w = st.jk ? beatQuestJukurenAim(st, beatQuestAimWeights(st)) : beatQuestAimWeights(st), sum = w.reduce((n, v) => n + v, 0);
   if (!(sum > 0)) return Math.max(0, st.members.findIndex((m) => m.hp > 0));
   let r = ((beatQuestHash(`${st.bossId}|${st.round}|aim`) % 10000) / 10000) * sum;
   for (let i = 0; i < w.length; i++) { if (w[i] <= 0) continue; r -= w[i]; if (r < 0) return i; }
@@ -2650,7 +2651,7 @@ const beatQuestSupportApply = (st, i, t, p, onAttack = false) => {
 // 大砲は撃った技だけ、旗は隊全体で続けて使えない。手動・防御・オートで同じ判定を使う。
 const beatQuestTechLocked = (st, m, t) => !!(t && typeof BEAT_QUEST_NEW4_ON !== 'undefined' && BEAT_QUEST_NEW4_ON &&
   ((t.form === 'cannon' && m.reload?.id === t.id && m.reload.round === st.round) ||
-   (t.form === 'flag' && st.flag && st.round <= st.flag.until)));
+   (t.form === 'flag' && !t.jkt && st.flag && st.round <= st.flag.until)));
 // 防ぐ番に使える支援・回復のわざ [{ i, t }](生きている子の付けているわざから・ガッツが足りる物)
 const beatQuestGuardActs = (st) => {
   const out = [];
@@ -2722,7 +2723,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
   if (now.who === 'ally' && techId === BEAT_QUEST_REST_ID) {
     const m = st.members[now.i]; const g0 = Number.isFinite(m.guts) ? m.guts : beatQuestGutsMaxOf(m);
     m.guts = Math.min(beatQuestGutsMaxOf(m), g0 + BEAT_QUEST_GUTS_REST);
-    st.log.push({ k: 'rest', i: now.i, v: m.guts - g0 }); if (st.tl) beatQuestTalentRest(st, now.i);
+    st.log.push({ k: 'rest', i: now.i, v: m.guts - g0 }); if (st.tl) beatQuestTalentRest(st, now.i); if (st.jk) beatQuestJukurenRest(st, now.i);
     if (port) beatQuestPortAfterAlly(st, now.i, null);
   } else if (now.who === 'ally') {
     const m = st.members[now.i]; const t = beatQuestTechById(m.sp, techId, m); const fx = m.fx || {};
@@ -2776,7 +2777,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const gearMul = (beatQuestGearAtkMul(fx, streak * GC.streakStep + (gambleHit ? GC.gambleUp : 0) + inscAdd) / beatQuestGearAtkMul(fx)) * (fx.gamble && !gambleHit ? GC.gambleDown : 1);
     // クリティカル(倍率はダメージが決まった後に掛ける)。物語・修行・今週のボスで同じ。前の会心(型の技だけ・MARVELOUS 55% で ×1.5)はやめた
     const crit2 = t && !t.help && !beatQuestSupportOf(t) ? beatQuestCritOf(st, now.i, m, t, p, num(sf.crit) + (arm ? arm.crit + beatQuestExCrit(st, now.i) : 0)) : null;
-    const critHit = !!(crit2 && crit2.k > 0);
+    const critHit = !!(crit2 && crit2.k > 0), jkMul = st.jk ? beatQuestJukurenHit(st, now.i, t, critHit, raw) : 1; // 武器の熟練で増える分
     const habitMul = t && t.habit === 'heavy' && !t.own ? 1.2 : 1;
     // 指揮(cheer)の上乗せは、その子の次の攻撃で使い切る
     const cheer = t && !beatQuestSupportOf(t) && Number(m.cheer) > 1 ? Number(m.cheer) : 1;
@@ -2785,8 +2786,8 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       beatQuestSupportApply(st, now.i, t, p, true);
       const a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
       const elMul = beatQuestElAtkMul(beatQuestTechElOf(t, m.el || beatQuestElOf(m.sp)), st.foe.el || beatQuestElOf(st.foe.sp), !!beatQuestFxOn(st.foe, 'elWeak'));
-      const hit = st.foe.hp > 0 ? finishHit(beatQuestAtkValue(a) * power * taken * (t.power / 20) * BEAT_QUEST_FORMULA.allyK * (attackMul(attackRate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * BEAT_QUEST_SUPPORT_HIT * gearMul * elMul * armMul) : 0;
-      const dmg = port ? beatQuestPortDamage(st, hit, false) : hit;
+      const hit = st.foe.hp > 0 ? finishHit(beatQuestAtkValue(a) * power * taken * (t.power / 20) * BEAT_QUEST_FORMULA.allyK * (attackMul(attackRate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * BEAT_QUEST_SUPPORT_HIT * gearMul * elMul * armMul) * jkMul : 0;
+      const dmg = port ? beatQuestPortDamage(st, jkMul === 1 ? hit : Math.round(hit), false) : jkMul === 1 ? hit : Math.round(hit);
       if (dmg > 0) {
         st.foe.hp = Math.max(0, st.foe.hp - beatQuestPortShield(st, dmg)); st.dealt += dmg;
         if (!Array.isArray(st.rd)) st.rd = st.members.map(() => 0);
@@ -2801,7 +2802,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       const elMul = beatQuestElAtkMul(beatQuestTechElOf(t, m.el || beatQuestElOf(m.sp)), st.foe.el || beatQuestElOf(st.foe.sp), !!beatQuestFxOn(st.foe, 'elWeak'));
       const dmg0 = finishHit(beatQuestAtkValue(a) * power * taken * ((st.islandGear ? beatQuestIslandPower(st, m, t, p) : t ? t.power : 10) / 20) * BEAT_QUEST_FORMULA.allyK * (attackMul(attackRate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul * cheer * elMul * armMul);
       // クリティカルは、弱い一撃の補いや敵の受ける割合まで入れた後の数に掛ける(画面の 1.3 倍どおりになる)
-      const hit = crit2 && crit2.k > 0 ? Math.round(dmg0 * crit2.mul) : dmg0;
+      const hit0 = crit2 && crit2.k > 0 ? Math.round(dmg0 * crit2.mul) : dmg0, hit = jkMul === 1 ? hit0 : Math.round(hit0 * jkMul);
       const dmg = arm && t?.form === 'flag' && BEAT_QUEST_NEW4_ON ? 0 : (port ? beatQuestPortDamage(st, hit, critHit) : beatQuestLessonHit(st, hit)) + (st.islandGear ? beatQuestIslandEcho(st, now.i, t) : 0); // まねっこ短剣の追加分
       st.foe.hp = Math.max(0, st.foe.hp - beatQuestPortShield(st, dmg)); st.dealt += dmg;
       if (!Array.isArray(st.rd)) st.rd = st.members.map(() => 0);
@@ -2817,7 +2818,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       st.log.push({ k: 'ally', i: now.i, tech: t ? t.name : '', id: t ? t.id : '', habit: t ? t.habit : '', rate: beatQuestRatePct(raw), v: dmg, ...(t && t.help ? { help: true } : {}), ...(p.jc ? { jc: p.jc } : {}), ...(critHit ? { crit: true } : {}), ...(crit2 && crit2.k === 2 ? { superCrit: true } : {}), ...(crit2 ? { critP: Math.round(crit2.chance) } : {}), ...(drain ? { drain: true } : {}), ...(fxs.length ? { fx: fxs } : {}), ...(healed > 0 ? { hl: healed } : {}), ...(armFx && armFx.rise >= 0 ? { rise: armFx.rise } : {}), ...(sf.multi > 0 ? { hits: 2 } : {}), ...(streak ? { streak } : {}), ...(p.full === true ? { full: true } : {}) });
       beatQuestHateAdd(st, now.i, beatQuestHateGain(m.sp, beatQuestHateKind(t, st.log[st.log.length - 1])));
     }
-    if (st.armed && t) { const hit = st.dealt - dealt0; beatQuestExGain(m, 'own', raw, t); beatQuestLessonEx(st); beatQuestExAfterTech(st, now.i, hit); if (st.tl) beatQuestTalentAfter(st0, st, now.i, t, raw, hit); }
+    if (st.armed && t) { const hit = st.dealt - dealt0; beatQuestExGain(m, 'own', raw, t); beatQuestLessonEx(st); beatQuestExAfterTech(st, now.i, hit); if (st.tl) beatQuestTalentAfter(st0, st, now.i, t, raw, hit); if (st.jk) beatQuestJukurenAfter(st, now.i, t, hit, critHit, raw); }
     if (st.islandGear && t) beatQuestIslandPlayed(st, now.i, t, st.log[st.log.length - 1], p);
     if (port) beatQuestPortAfterAlly(st, now.i, t);
   } else {
@@ -2857,7 +2858,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const hurtOn = (m) => Math.round(beatQuestAtkValue(fa) * beatQuestDefFrac(m, kind, guard) * ((t ? t.power : 15) / 20) * BEAT_QUEST_FORMULA.foeK * weakMul * (1 - Math.min(90, beatQuestFxNum(m, 'defUp')) / 100) * (1 + foeHurt) * lesson.foeAtk * beatQuestElTakeMul(t?.portEl || st.foe.el || beatQuestElOf(st.foe.sp), m.el || beatQuestElOf(m.sp)));
     let aim = -1; const vs = st.members.map(() => 0); // vs … 1体ごとの被ダメージ(かわした子は0・かばった子は代わりに受けた分も)
     const quirk = st.armed ? beatQuestQuirkFoe(st, target !== 'all') : null, exFoe = st.armed ? beatQuestExFoe(st) : 1;
-    const hurtAt = (j) => (st.armed ? Math.round(hurtOn(st.members[j]) * beatQuestArmTake(st, j) * quirk.mul * exFoe * (t?.portMul || 1)) : hurtOn(st.members[j]));
+    const hurtAt = (j) => (st.armed ? Math.round(hurtOn(st.members[j]) * beatQuestArmTake(st, j) * quirk.mul * exFoe * (t?.portMul || 1) * (st.jk ? beatQuestJukurenWall(st, j) : 1)) : hurtOn(st.members[j]));
     // 全体の技: 1体に当たる分は、1体を狙う技の 1/3
     // かばう(r1216-001 タンク型): ほかの子への分の v% を、かばう子(生きている・いちばん数字の大きい子)が代わりに受ける。記録の v は、受けたダメージ(vs)の合計
     let covered = 0;
@@ -2873,6 +2874,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       st.members[j].hp = Math.max(lesson.hpFloor, st.members[j].hp - direct); vs[j] += direct;
       if (moved > 0) { st.members[c].hp = Math.max(lesson.hpFloor, st.members[c].hp - cover); vs[c] += cover; covered += cover; }
     };
+    if (st.jk) beatQuestJukurenFoeStart(st);
     const h0 = st.members.map((m) => m.hp); // 当たる前のライフ。この技で倒れる子も場面に出し、前から倒れている子の帯は動かさない
     if (target === 'all') st.members.forEach((m, j) => { if (m.hp > 0) hit(j, Math.round(hurtAt(j) / 3)); });
     else { aim = beatQuestFoeAim(st); hit(aim, hurtAt(aim)); }
@@ -2880,7 +2882,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     beatQuestFoeFxAfterTurn(st);
     const foeLog = st.log[st.log.length - 1], ev = st.armed ? beatQuestQuirkAfter(st, lesson.hpFloor, vs, quirk.say) : [];
     Object.assign(foeLog, { v: vs.reduce((n, v) => n + v, 0), vs, h1: st.members.map((m) => m.hp), ...(pre && h0.some((v, j) => v !== st0.members[j].hp) ? { p0: st0.members.map((m) => m.hp) } : {}) }); // p0 … 先に回復した時の、回復する前のライフ(場面の札が読む)/ h1 … 当たった直後のライフ(ラウンドの終わりの回復が入る前)
-    if (st.armed) { if (st.tl) beatQuestTalentFoeDone(st0, st, raw, !pre); beatQuestArmFoeDone(st); st.members.forEach((x) => beatQuestExGain(x, 'guard', raw)); beatQuestLessonEx(st); if (quirk.say || ev.length) foeLog.quirk = [...(quirk.say ? [quirk.say] : []), ...ev]; }
+    if (st.armed) { if (st.tl) beatQuestTalentFoeDone(st0, st, raw, !pre); beatQuestArmFoeDone(st); st.members.forEach((x) => beatQuestExGain(x, 'guard', raw)); beatQuestLessonEx(st); if (quirk.say || ev.length) foeLog.quirk = [...(quirk.say ? [quirk.say] : []), ...ev]; if (st.jk) beatQuestJukurenFoe(st, foeLog); }
     if (st.foe.port) beatQuestPortAfterFoe(st, foeLog);
     if (st.islandGear) beatQuestIslandGearAfterFoe(st, foeLog);
   }
@@ -2902,8 +2904,9 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       if (port) beatQuestPortRoundEnd(st);
       if (st.armed) beatQuestArmRoundEnd(st);
       if (st.islandGear) beatQuestIslandGearRoundEnd(st);
+      if (!(st.jk && beatQuestJukurenRoundEnd(st))) { // 武器の熟練の、ラウンドの終わり。ここで倒した時は次のラウンドへ進めない
       st.round += 1; if (st.run && st.run.mugen) beatQuestMugenRage(st); st.queue = beatQuestTurnOrder(st);
-      beatQuestFoeFxRoundEnd(st); beatQuestAllyFxRoundEnd(st);
+      beatQuestFoeFxRoundEnd(st); beatQuestAllyFxRoundEnd(st); }
       if (!st.armed) st.members.forEach((m) => { if (Number.isFinite(m.guts)) m.guts = Math.min(beatQuestGutsMaxOf(m), m.guts + Math.round(BEAT_QUEST_GUTS_REGEN * ((m.fx && m.fx.gutsUp) || 1))); });
     }
   }
@@ -3114,7 +3117,7 @@ const beatQuestRunNext = (st, party, equip = null) => {
   const run = st && st.run;
   if (!run || st.over !== 'win' || run.ended) return st;
   const heal = beatQuestItemsFightOn() && run.story ? BEAT_QUEST_RUN_HEAL * beatQuestItemRestHealMul(run) : BEAT_QUEST_RUN_HEAL;
-  const carry = st.members.map((m) => ({ hp: Math.min(m.hpMax, m.hp + Math.round(m.hpMax * heal)), ...(st.armed ? { ab: beatQuestArmCarry(m), ...beatQuestExCarry(m) } : {}) }));
+  const carry = st.members.map((m, i) => ({ hp: Math.min(m.hpMax, m.hp + Math.round(m.hpMax * heal)), ...(st.armed ? { ab: beatQuestArmCarry(m), ...beatQuestExCarry(m) } : {}), ...(st.jk ? { jk: beatQuestJukurenCarry(st, i) } : {}) }));
   // 復活時も通常の戦いの合間と同じだけ回復し、道中の数と報酬の順番は変えない。
   const step = run.nextPhase ? run.step : run.step + 1;
   const boss = run.nextPhase ? { ...run.foes[step], phase: run.nextPhase } : run.foes[step];
@@ -3133,6 +3136,7 @@ const beatQuestRunNext = (st, party, equip = null) => {
         if (prev.reload?.round > st.round) m.reload = { ...prev.reload, round: 1 };
       });
     }
+    if (st.jk && next.jk) beatQuestJukurenPhase(next, st);
     delete next.run.nextPhase;
     delete next.run.settled;
   }

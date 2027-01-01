@@ -671,6 +671,11 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-jukuren-fight.jsx",
+      "role": "ビートクエストの武器の熟練の、戦いの中の働きの計算だけ。24種類の働き BEAT_QUEST_JUKUREN_HOOKS・隊員ごとの状態 st.jk・いつも効く分・熟練の技・育ちの条件。呼ぶのは 39-beat-quest-turn.jsx と 39-beat-quest-arm.jsx(st.jk がある時だけ)",
+      "pure": true
+    },
+    {
       "file": "39-beat-quest-island-arm.jsx",
       "role": "ビートクエストの第3章の専用武器10本と、伝説の槍グラビティ・プレッシャーの働きの計算だけ。回数や印は1戦の中だけ(保存しない)。呼ぶのは 39-beat-quest-turn.jsx と 39-beat-quest-arm.jsx",
       "pure": true

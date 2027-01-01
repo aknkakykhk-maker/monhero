@@ -57,7 +57,7 @@ const beatQuestExGain = (m, kind, rate, t = null) => {
 const beatQuestExBegin = (m, c, boss) => {
   const has = c && Number.isFinite(c.x); m.x = has ? Math.max(0, Math.min(BEAT_QUEST_EX_RULE.max, c.x)) : boss ? BEAT_QUEST_EX_RULE.bossStart : 0;
   m.xq = has ? beatQuestArmRate(c.xq) : BEAT_QUEST_EX_RULE.bossRate; m.xc = 0; m.xb = {}; m.sh = 0; m.dodge = 0; m.counter = null; m.bare = 0;
-  const best = beatQuestWeaponFormsOf(m.sp); m.xt = Object.values(m.wt || {}).some((t) => t.from === 'arm' && best.includes(t.form));
+  const best = beatQuestWeaponFormsOf(m.sp); m.xt = Object.values(m.wt || {}).some((t) => t.from === 'arm' && !t.jkt && best.includes(t.form));
 };
 const beatQuestExCarry = (m) => (Number.isFinite(m.x) ? { x: m.x, xq: m.xq } : {});
 const beatQuestExReady = (st) => (st && st.armed ? st.members.map((m, i) => (m.hp > 0 && m.x >= BEAT_QUEST_EX_RULE.max && beatQuestExOf(m.sp) ? i : -1)).filter((i) => i >= 0) : []);

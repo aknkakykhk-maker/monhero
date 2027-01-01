@@ -552,10 +552,11 @@ const beatQuestArmApply = (st, i, t, p, dmg = 0) => {
   return out;
 };
 // 敵の攻撃に掛ける数(隊全体)と、受ける子ごとの数。守りを全部重ねても foeMin は残す
-const beatQuestArmTake = (st, j) => Math.max(BEAT_QUEST_ARM_RULE.foeMin, (1 - beatQuestArmOn(st.foe.ad, 'atkDown')) * (1 - (Number(st.foe.stag) || 0)) * (1 - (Number(st.aw) || 0)) * (1 - beatQuestArmOn(st.members[j].ab, 'defUp')) * beatQuestExTake(st, j) * (st.tl ? beatQuestTalentTake(st, j) : 1)) * (1 + (Number(st.members[j].bare) || 0));
+const beatQuestArmTake = (st, j) => Math.max(BEAT_QUEST_ARM_RULE.foeMin, (1 - beatQuestArmOn(st.foe.ad, 'atkDown')) * (1 - (Number(st.foe.stag) || 0)) * (1 - (Number(st.aw) || 0)) * (1 - beatQuestArmOn(st.members[j].ab, 'defUp')) * beatQuestExTake(st, j) * (st.tl ? beatQuestTalentTake(st, j) : 1) * (st.jk ? beatQuestJukurenTake(st, j) : 1)) * (1 + (Number(st.members[j].bare) || 0));
 // かばう: j が受ける e のうち、だれが(to)いくつ(moved)代わりに受け、いくつ(back)返すか
 const beatQuestArmCover = (st, j, e) => {
   let to = -1, v = 0; st.members.forEach((x, k) => { if (k !== j && x.hp > 0 && x.ac && x.ac.t > 0 && x.ac.v > v) { v = x.ac.v; to = k; } });
+  if (to < 0 && st.jk) { const g = beatQuestJukurenGuard(st, j); if (g) return { to: g.to, moved: Math.round(Math.max(0, e) * g.v), back: 0, half: true }; } // 手甲の熟練「肩代わり」。半分にして受ける
   const moved = to < 0 ? 0 : Math.round(Math.max(0, e) * v); return { to, moved, back: Math.round(moved * BEAT_QUEST_ARM_RULE.coverBack) };
 };
 // かばった分・ボスのこだまも、実際に受ける子ごとに判定。守りで吸収した分と過剰な分は返さない。
@@ -593,10 +594,11 @@ const beatQuestArmHurt = (st, j, e, floor = 0, vs = []) => {
   if (c.to >= 0) {
     if (st.tl && c.moved > 0) st.members[c.to].tl.cov = 1;
     if (c.moved > 0 && st.members[c.to].shellCover) st.members[c.to].nextShell = true; // 波止場の手甲
-    took(c.to, c.moved);
+    took(c.to, c.half ? Math.round(c.moved / 2) : c.moved);
     // 返した分で敵は倒れない(1は残す)。数えるのは本当に減った分だけ・もう倒れている敵には返さない
     if (f.hp > 0) { const was = f.hp; f.hp = Math.max(1, was - c.back); st.dealt += was - f.hp; }
   }
+  if (st.jk) beatQuestJukurenHurt(st, j, c.to, e);
   return c.moved;
 };
 // 使った時に戻ったライフと、復活した味方も数える(記録に出す)。heal … 戻ったライフの合計(復活した味方の分は入れない)/ rise … 復活した味方の番号(いなければ -1)
@@ -714,7 +716,7 @@ const beatQuestArmOrder = (st, order) => {
   if (beatQuestQuirkHas(st, 'munch') && st.round % 2 === 1) return order.filter((x) => x.who !== 'foe');
   const out = beatQuestQuirkHas(st, 'twice') && st.foe.hp > 0 && st.foe.hp < st.foe.hpMax * BEAT_QUEST_QUIRKS.twice.at ? [...order, { who: 'foe', i: 0 }] : order.slice();
   const at = st.foeSkip ? out.findIndex((x) => x.who === 'foe') : -1; if (at >= 0) { out.splice(at, 1); st.foeSkip = 0; }
-  return out;
+  return st.jk ? beatQuestJukurenOrder(st, out) : out;
 };
 // 敵が受けるダメージに掛ける数(固い守り)
 const beatQuestQuirkTaken = (st) => (beatQuestQuirkHas(st, 'shell') && !beatQuestArmOn(st.foe.ad, 'defDown') ? BEAT_QUEST_QUIRKS.shell.taken : 1);
@@ -825,6 +827,7 @@ const beatQuestArmBegin = (st, party, equip, carry, ch = 0) => {
       for (const k of ['atk', 'pow', 'wise']) if (Number.isFinite(m[k])) m[k] += W.atk;
       m.hpMax += W.hp; if (Number.isFinite(m.tough)) m.tough += W.def; if (Number.isFinite(m.def)) m.def += W.def; if (Number.isFinite(m.speed)) m.speed = Math.max(1, m.speed + W.spd);
     }
+    if (equip.jukuren) beatQuestJukurenWear(m, equip.jukuren, key); // 武器の熟練の、いつも効く分。今週のボスでも外さない
     const c = Array.isArray(carry) && carry[i]; m.hp = c && Number.isFinite(c.hp) ? Math.max(0, Math.min(m.hpMax, Math.round(c.hp))) : full ? m.hpMax : Math.round(m.hp * m.hpMax / was);
     m.guts = BEAT_QUEST_ARM_RULE.gutsStart; m.ab = (c && c.ab) || {}; m.ac = null;
     // だれでもどの武器も持てるので、武器の技は「ちから」「かしこさ」の高い方で撃つ
@@ -836,10 +839,11 @@ const beatQuestArmBegin = (st, party, equip, carry, ch = 0) => {
     const armIds = beatQuestArmChoices(wt).map((t) => t.id);
     m.techs = [...armIds, ...m.techs.filter((id) => !/^w[qa]:/.test(id)).slice(0, 2)].slice(0, BEAT_QUEST_ARM_SLOTS);
     // 旧版の自分の技だけの並びは、これまで通り武器を優先。手動選択後は、外した武器の枠だけを補う。
-    const saved = party.techs && party.techs[key];
-    if (beatQuestArmTrial(m.sp) && Array.isArray(saved) && saved.some((id) => typeof id === 'string' && id.startsWith('wa:'))) {
+    const saved = party.techs && party.techs[key], jk = equip.jukuren && Array.isArray(saved) ? beatQuestJukurenMoves(equip.jukuren, key, m.sp, wt.map((t) => t.form)).filter((t) => saved.includes(t.id)).map((t) => ({ ...t, kind })) : []; // 技セットに選んだ熟練の技
+    for (const t of jk) m.wt[t.id] = t;
+    if (beatQuestArmTrial(m.sp) && Array.isArray(saved) && saved.some((id) => typeof id === 'string' && (id.startsWith('wa:') || jk.some((t) => t.id === id)))) {
       const pool = [...armIds, ...beatQuestOwnTechs(m.sp).map((t) => t.id)];
-      const ids = saved.map((id) => String(id).replace(/^wa:own:/, '')).filter((id) => pool.includes(id));
+      const ids = saved.map((id) => String(id).replace(/^wa:own:/, '')).filter((id) => pool.includes(id) || jk.some((t) => t.id === id));
       m.techs = [...new Set([...ids, ...pool])].slice(0, Math.min(saved.length, BEAT_QUEST_ARM_SLOTS));
     }
     beatQuestExBegin(m, c, st.foe.kind === 'boss');
@@ -848,6 +852,7 @@ const beatQuestArmBegin = (st, party, equip, carry, ch = 0) => {
   const no = /^bq_story_(\d+)$/.exec(String(st.bossId || '')), F = no && f.kind === 'boss' && BEAT_QUEST_ARM_FOE[no[1]];
   if (F) { if (F.hp) f.hpMax = f.hp = F.hp; if (F.atk) for (const k of ['atk', 'pow', 'wise']) f[k] = Math.max(1, Math.round(f[k] * F.atk)); }
   if (statOn) { const [h, a] = beatQuestArmFoeUp(Math.min(ch >= 2 ? Infinity : 10, no ? Number(no[1]) : f.lv)); /* 第1章の場所(修行の Lv11〜16 も)は、公開している強さのまま10で止める */ f.hpMax = Math.max(1, Math.round(f.hpMax * h)); f.hp = f.hpMax; for (const k of ['atk', 'pow', 'wise']) if (Number.isFinite(f[k])) f[k] = Math.max(1, Math.round(f[k] * a)); }
+  if (equip.jukuren) beatQuestJukurenBegin(st, party, equip, carry); // 武器の熟練。渡すのは公開の印が入の時だけ(beatQuestEquipOf)
   if (equip.talent) beatQuestTalentBegin(st, party, equip); // 渡すのは公開の印が入の時だけ(beatQuestEquipOf)
   if (st.members.some((m) => Object.values(m.wt).some((t) => t.islandUq || t.legend === 30))) st.islandGear = {}; // 島の武器の数えは、持って出た戦いだけ
   // ガッツの刻印: 上限を上げてから、始めのガッツを足す(今週のボスには足さない)
