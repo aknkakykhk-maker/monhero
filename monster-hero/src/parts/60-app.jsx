@@ -8052,6 +8052,15 @@ function MonsterHeroGame() {
     try { Promise.resolve(Audio_.playBGM(titleBgmKey)).catch(() => false); } catch {}
     setTimeout(() => { doorTapRef.current = 'start'; setDoorTap('start'); }, BOOT_DOOR_TAP_GAP_MS);
   };
+  // タイトルを見ている間に、次に必ず開く HOME の最初の絵(背景・下の帯・入口の札)を先に読んでおく
+  useEffect(() => {
+    if (bootPhase !== 'ENTRY_READY' || !bootDoorOn() || !onboarded || typeof HOME_REFRESH_SIGNS === 'undefined') return undefined;
+    const r = window.innerWidth / window.innerHeight, list = [homeArtSrc(homeArt, r > 1.2 ? 'wide' : r >= 0.75 ? 'square' : 'portrait'), ...HOME_REFRESH_NAV_ITEMS.map(x => x.icon), ...Object.values(HOME_REFRESH_SIGNS).flatMap(x => [x.scene, ...x.cast]),
+      'images/home-refresh/home/mission.webp', 'images/home-refresh/home/gift.webp', 'images/home-expedition/compass.webp', typeof newyearHomeOn === 'function' && newyearHomeOn() ? 'images/story-bg/newyear_approach.webp' : ''].filter(Boolean);
+    let off = false; const next = () => { const src = list.shift(); if (off || !src) return; firstArtLoad(src).then(next); };
+    for (let i = 0; i < 4; i++) next();
+    return () => { off = true; };
+  }, [bootPhase, onboarded]);
   // 円盤石の扉の2回目: 「TAP TO START」を押したら、HOME の支度を始める(タイトル・入場の段は通らない)。写しの扉が上で回るあいだに HOME を組み立てる
   const bootDoorRef = useRef(null);
   const startFromDoor = () => {
@@ -8063,13 +8072,13 @@ function MonsterHeroGame() {
     const next = doorNextState, needsAssistantChoice = next === 'ASSISTANT_SELECT';
     const door = bootDoorPlay(bootCalm); bootDoorRef.current = door;
     const slow = setTimeout(() => door.wait('世界を構築しています…'), 1200);
-    const ready = Promise.race([Promise.resolve().then(prepareGameEntry).catch(() => {}), new Promise(r => setTimeout(r, 1900))]);
     // 押した手ごたえと、扉が動き出すのを1コマ見せてから、重い HOME の組み立てに入る
     setTimeout(() => {
       setGameState(next);
       if (!onboarded && !needsAssistantChoice) { setTutorialKind('intro'); setTutorialStep(0); }
       setBootPhase('GAME');
-      ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => { clearTimeout(slow); door.open(); })));
+      // 扉は、下の HOME の見えている絵がそろってから開く(前は決まった1枚しか待たず、遅い回線では背景や札の絵が欠けたまま開いていた・2027-01-01)。届かない絵があっても4秒で開く
+      requestAnimationFrame(() => requestAnimationFrame(() => firstArtReady(document.getElementById('root'), 4000).then(() => { clearTimeout(slow); door.open(); })));
     }, 90);
   };
 

@@ -162,6 +162,7 @@
   const glow = (c, x, y, h, a, sx = 1, sy = 1) => { if (a <= 0.01) return; c.add = 1; msxPic(c, 'bqpHeat', x, y, h, a, 0, sx, sy); c.add = 0; };
   // 火の粉: 下から上へゆれて昇る
   const embers = (c, n, x, y, w, h, a, q, z, sd = 0) => { if (a <= 0.01) return; for (let i = 0; i < n; i++) { const v = msxFr(q / (520 + 420 * H(i + sd)) + H(i * 3 + sd)), sx = Math.sin(v * 8 + i); msxPic(c, 'bqpSpark', x + (H(i * 5 + sd) - 0.5) * w + sx * w * 0.07, y - v * h, z * (1.1 - 0.6 * v), a * msxEnv(v, 0, 1, 0.12, 0.5), -Math.PI / 2 + 0.5 * Math.cos(v * 8 + i)); } };
+  Object.defineProperty(M, 'fireKit', { value: { blaze, glow, embers } }); // ライガーの炎の技(beat-quest-tiger.js)でも同じ物を使う
   const DASH = -290, TURN = -520, HOME = 400, STAND = 790; // 駆け出す・横を向く・向き直って走って帰る・正面へ戻る
   // 炎の強さ(ためる間)・駆けている強さ
   const wrap = (q) => (0.5 * msxEz(msxPr(q, -860, 260)) + 0.5 * msxEz(msxPr(q, TURN - 60, 200))) * (1 - msxPr(q, 200, 260)), rush = (q) => msxEnv(q, DASH - 40, 330, 80, 230);
