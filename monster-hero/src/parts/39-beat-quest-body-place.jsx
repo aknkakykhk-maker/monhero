@@ -8,6 +8,7 @@
 const BEAT_QUEST_BODY_RESERVE = Object.freeze({ L: 0.5, R: 0.5, U: 1.13 }); // 装備の分の空き。着けても外しても同じ大きさに見えるよう、着けていない時も取っておく
 const BEAT_QUEST_BODY_LEAN = 0.05; // 切れるよりよい時だけ、芯を寄せてよい幅
 const BEAT_QUEST_BODY_MID_FOOT = 0.68; // 絵の真ん中を軸に広げる場面(戦いの技の動きの中)で、装備を着けた体の足もとが来る所(真ん中から下へ、体の大きさの何倍か)。まわりの空きを広げても、立つ場所を変えない
+const BEAT_QUEST_BODY_EDGE = 3; // 本当に出ている尻尾・武器の先と、枠の端との空き(px)。待機の息で少し広がっても、先が切れない
 const BEAT_QUEST_BODY_MIN = 0.66;  // 縮めるのはここまで
 const beatQuestBodyFile = (sp, after = false) => { const m = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[sp] : null; return m ? String((after && m.formAfterImgUrl) || m.imgUrl || '').split('?')[0].replace(/^images\//, '') : ''; };
 // 焼いた正方形の絵の中の 芯 x と 左右の出。元の絵(焼く前・敵)は baked=false
@@ -37,7 +38,7 @@ const beatQuestBodyRoomFit = (room) => {
   });
   if (!list.length || !(W > 0)) return;
   // 空きの分までは芯を寄せずに入れる。それより長い尻尾・武器だけ、少し寄せてよい
-  for (const o of list) { const need = (v, keep) => Math.max(keep, v - BEAT_QUEST_BODY_LEAN); o.k = Math.min(1, o.x / (o.s * need(o.L, o.g.keep.L)), (W - o.x) / (o.s * need(o.R, o.g.keep.R)), W / (o.s * (o.L + o.R)) /* 両側が長い時、片側へ寄せて反対側を切らない */, o.foot / (o.s * o.g.U)); }
+  for (const o of list) { const fit = (room, v, keep) => Math.min(keep > 0 ? room / (o.s * keep) : 1, v > BEAT_QUEST_BODY_LEAN ? (room - BEAT_QUEST_BODY_EDGE) / (o.s * (v - BEAT_QUEST_BODY_LEAN)) : 1); o.k = Math.min(1, fit(o.x, o.L, o.g.keep.L), fit(W - o.x, o.R, o.g.keep.R), (W - BEAT_QUEST_BODY_EDGE * 2) / (o.s * (o.L + o.R)) /* 両側が長い時、片側へ寄せて反対側を切らない */, o.foot / (o.s * o.g.U)); }
   const cellOf = (im) => { let e = im; while (e.parentElement && e.parentElement !== room) e = e.parentElement; return e; }, cells = new Map(list.map((o) => [o, cellOf(o.im)])), mine = new Set(cells.values());
   const loose = (kind === 'row' || kind === 'tier') && mine.size === list.length && ![...room.children].some((c) => !mine.has(c) && c.querySelector('img')); // 人や敵も一緒に立つ所では、枠を動かさない
   const rows = []; if (kind === 'tier') for (const o of [...list].sort((a, b) => a.foot - b.foot)) { const l = rows[rows.length - 1]; if (l && o.foot - l[0].foot < o.s * 0.2) l.push(o); else rows.push([o]); } else rows.push(list);
@@ -48,7 +49,7 @@ const beatQuestBodyRoomFit = (room) => {
     const a = l.map((o) => o.x), b = [...a]; const right = (v) => { v[0] = Math.max(v[0], lo); for (let i = 1; i <= last; i++) v[i] = Math.max(v[i], v[i - 1] + gap(i) * k); }, left = (v) => { v[last] = Math.min(v[last], hi); for (let i = last - 1; i >= 0; i--) v[i] = Math.min(v[i], v[i + 1] - gap(i + 1) * k); };
     right(a); left(a); left(b); right(b); l.forEach((o, i) => { o.k = k; o.to = (a[i] + b[i]) / 2; }); }
   for (const o of list) { const c = cells.get(o), t = loose && Math.abs(o.to - o.x) > 0.5 ? `${(o.to - o.x).toFixed(1)}px 0px` : ''; if (loose && c.style.translate !== t) c.style.translate = t; o.x = o.to; }
-  for (const o of list) { const k1 = Math.max(BEAT_QUEST_BODY_MIN, o.k), S = o.s * k1, a = Math.max(0, o.L * S - o.x), b = Math.max(0, o.R * S - (W - o.x)), most = o.s * BEAT_QUEST_BODY_LEAN; beatQuestBodyPut(o.im, k1, Math.max(-most, Math.min(most, a - b))); }
+  for (const o of list) { const k1 = Math.max(BEAT_QUEST_BODY_MIN, o.k), S = o.s * k1, a = Math.max(0, o.L * S - (o.x - BEAT_QUEST_BODY_EDGE)), b = Math.max(0, o.R * S - (W - o.x - BEAT_QUEST_BODY_EDGE)), most = o.s * BEAT_QUEST_BODY_LEAN; beatQuestBodyPut(o.im, k1, Math.max(-most, Math.min(most, a - b))); }
 };
 // 芯を合わせた場所と大きさを絵へ書く。場面の CSS に消されないよう !important で書く(戦いの動きの中だけは、場面が決める)
 const beatQuestBodyPut = (im, k, dx) => {
