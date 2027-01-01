@@ -718,6 +718,10 @@
       "role": "ビートクエストの総合力の見せ方(r1223-922・923): 装備の画面の「総合力」「チーム総合力」 BeatQuestForceCells・見比べ表の行 beatQuestForceDiffRows・変わった時の知らせ BeatQuestForceBand。計算は 39-beat-quest-force.jsx。保存しない"
     },
     {
+      "file": "39-beat-quest-jukuren-ui.jsx",
+      "role": "ビートクエストの武器の熟練の画面: ステータスの段 BeatQuestJukurenPart・1種類の30個 BeatQuestJukurenScreen・一覧 BeatQuestJukurenList・戦いの後 BeatQuestJukurenGate(経験値の場面 BeatQuestGrowGate と結果の間)。計算は 39-beat-quest-jukuren.jsx"
+    },
+    {
       "file": "39-beat-quest-lvup.jsx",
       "role": "ビートクエストの経験値の場面とレベルアップの場面(r1226-334・345): 渡す物を作る beatQuestGrowOf・場面 BeatQuestGrow(毎回ゲージが伸び、満ちたモンスターだけ LEVEL UP へ)・結果の画面の前に1回だけ出す BeatQuestGrowGate。物語・修行・クエストバトル・ビートラッシュ・共有経験値で共通。見せるだけ(経験値の計算と保存には触れない)"
     },

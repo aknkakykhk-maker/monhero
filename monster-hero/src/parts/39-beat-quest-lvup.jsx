@@ -201,10 +201,10 @@ const BeatQuestGrow = ({ grow, bg, onDone, onOut = null }) => {
 };
 // 結果の画面の前に1回だけ出す。id … その戦いの印(同じ結果を開き直しても、もう出さない)
 const BEAT_QUEST_LVUP_SEEN = { id: '' };
-const BeatQuestGrowGate = ({ id, growOf, bg, children }) => {
+const BeatQuestGrowGate = ({ id, growOf, bg, jk = null, children }) => { // jk … 武器の熟練の行(39-beat-quest-jukuren-ui.jsx)。経験値の場面の後、結果の前に1回出す
   const [grow] = React.useState(() => (BEAT_QUEST_LVUP_SEEN.id === id ? null : growOf())), [step, setStep] = React.useState(grow ? 'on' : 'off');
   React.useEffect(() => { BEAT_QUEST_LVUP_SEEN.id = id; }, [id]);
-  return <>{step === 'on' ? /* 場面の下に敷く黒い板。数秒の場面の下敷きで、画面ではない(画面の根の印は付けない) */ <div data-beat-quest className="mhbq" style={{ background: '#0a0710' }} /> : children()}{step === 'off' ? null : <BeatQuestGrow grow={grow} bg={bg} onOut={() => setStep('out')} onDone={() => setStep('off')} />}</>;
+  return <>{step === 'on' ? /* 場面の下に敷く黒い板。数秒の場面の下敷きで、画面ではない(画面の根の印は付けない) */ <div data-beat-quest className="mhbq" style={{ background: '#0a0710' }} /> : jk && jk.length && typeof BeatQuestJukurenGate === 'function' ? <BeatQuestJukurenGate id={id} rows={jk} bg={bg}>{children}</BeatQuestJukurenGate> : children()}{step === 'off' ? null : <BeatQuestGrow grow={grow} bg={bg} onOut={() => setStep('out')} onDone={() => setStep('off')} />}</>;
 };
 const BEAT_QUEST_LVUP_CSS = `
 ${BEAT_QUEST_NUM_FACE}

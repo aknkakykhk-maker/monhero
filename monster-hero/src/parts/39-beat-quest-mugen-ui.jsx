@@ -192,4 +192,4 @@ const BeatQuestMugenScreen = ({ st, onBack }) => {
       <div className="bagrow"><span>拾った物</span>{beatQuestMugenBagN(all) ? <BeatQuestMugenLoot bag={all} hot={r.last} /> : <span>なし</span>}<BeatQuestItemRestButton b={b} /></div></>, true);
 };
 // 戦いが終わった後: 経験値と Lv の場面を1回出してから、次の画面へ
-const BeatQuestMugenAfter = ({ st, onBack }) => { const b = st.battle, run = b.run; return <BeatQuestGrowGate id={`mugen|${run.seed}`} bg={beatQuestStoryBattleBgStyle(b)} growOf={() => (run.exp > 0 && !run.hold ? beatQuestGrowGained(st, beatQuestFieldParty(st.party, st.starter).members, Math.round(run.exp), run.farmExp || 0) : null)}>{() => <BeatQuestMugenScreen st={st} onBack={onBack} />}</BeatQuestGrowGate>; };
+const BeatQuestMugenAfter = ({ st, onBack }) => { const b = st.battle, run = b.run; return <BeatQuestGrowGate id={`mugen|${run.seed}`} bg={beatQuestStoryBattleBgStyle(b)} jk={run.hold ? null : run.jkGot} growOf={() => (run.exp > 0 && !run.hold ? beatQuestGrowGained(st, beatQuestFieldParty(st.party, st.starter).members, Math.round(run.exp), run.farmExp || 0) : null)}>{() => <BeatQuestMugenScreen st={st} onBack={onBack} />}</BeatQuestGrowGate>; };

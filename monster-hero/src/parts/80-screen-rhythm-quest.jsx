@@ -4136,7 +4136,7 @@ const beatQuestChapterResultCoach = (battle, noGear, grow = null) => {
   return BEAT_QUEST_CH1_COACH[run.story] || null;
 };
 // 結果の画面。先に、経験値の場面(39-beat-quest-lvup.jsx)を1回だけ出す
-const BeatQuestRunResult = (p) => { const b = p.st.battle, last = p.st.last || {}; return <BeatQuestGrowGate id={`run|${b.run.seed}|${b.run.step}`} bg={beatQuestStoryBattleBgStyle(b)} growOf={() => beatQuestGrowGained(p.st, beatQuestFieldParty(p.st.party, p.st.starter).members, Math.max(0, Math.round(last.exp || 0)), b.run.farmExp || 0)}>{() => <BeatQuestRunResultBody {...p} />}</BeatQuestGrowGate>; };
+const BeatQuestRunResult = (p) => { const b = p.st.battle, last = p.st.last || {}; return <BeatQuestGrowGate id={`run|${b.run.seed}|${b.run.step}`} bg={beatQuestStoryBattleBgStyle(b)} jk={b.run.jkGot} growOf={() => beatQuestGrowGained(p.st, beatQuestFieldParty(p.st.party, p.st.starter).members, Math.max(0, Math.round(last.exp || 0)), b.run.farmExp || 0)}>{() => <BeatQuestRunResultBody {...p} />}</BeatQuestGrowGate>; };
 const BeatQuestRunResultBody = ({ st, story, firstMode, onMap, onGear }) => {
   React.useEffect(() => beatQuestSeLeave(), []); // 結果では、戦いの音はもう鳴らない
   React.useEffect(() => { const x = st.last, id = `${st.battle.run.seed}`; if (!x || !x.newBest || BEAT_QUEST_CEL_RECORD_SEEN.id === id) return undefined; const t = setTimeout(() => { BEAT_QUEST_CEL_RECORD_SEEN.id = id; void beatQuestCelRecord({ title: '今週の最大を更新', value: Math.max(0, Math.round(x.dealt || 0)) }); }, 350); return () => clearTimeout(t); }, []); // 記録を更新した時の見せ場(1つの結果で1回)

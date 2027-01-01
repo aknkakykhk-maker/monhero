@@ -16,11 +16,13 @@ const BeatQuestStatusScreen = ({ st, story, first = '', onBack, onGear = null })
   if (view === 'share') return <BeatQuestShareScreen backLabel="ステータスへ" st={st} first={id} wide={wide} onBack={back} />;
   if (view === 'perk') return <BeatQuestPerkScreen backLabel="ステータスへ" st={st} story={story} first={id} wide={wide} onBack={back} />;
   if (view === 'combo') return <BeatQuestComboList backLabel="ステータスへ" st={st} onBack={back} />;
+  if (/^jk:/.test(view)) return <BeatQuestJukurenView st={st} m={m} first={view.slice(3)} onBack={back} />; // 武器の熟練(39-beat-quest-jukuren-ui.jsx)
   const row = (Object.hasOwn(st.armWield, id) && st.armWield[id]) || [], arms = row.map((u) => st.arms.items.find((w) => w.uid === u)).filter(Boolean);
   const X = beatQuestExOf(m.sp), best = arms.some((w) => beatQuestArmBest(m.sp, w)), shared = st.farmOk ? st.farm.exp : 0;
   const plan = shut ? null : beatQuestSharedPlan(st.party, st.farm, id, field), canUp = !!plan && plan.max > plan.lv;
   const perkOn = beatQuestPerkOn(), perks = perkOn && st.farmOk ? beatQuestPerkList(beatQuestPerksOf(st.farm), id, m.sp, lv.lv) : [], wait = shut ? 0 : beatQuestPerkWaiting(st, m);
   const found = beatQuestComboShown().filter((c) => beatQuestComboFound(st.combo, c.id)).length;
+  const skill = typeof beatQuestJukurenReady === 'function' && beatQuestJukurenReady(st) && armsOn ? <BeatQuestJukurenPart st={st} m={m} arms={arms} onOpen={(x) => setView(`jk:${x}`)} /> : null;
   const look = (step) => beatQuestLookAsk({ key: id, steps: [step] });
   const change = <BeatQuestKitSub data-beat-quest-status-tech onClick={() => setTech('')}>{wide ? '技の付け替え' : '付け替える'}</BeatQuestKitSub>;
   return (
@@ -40,12 +42,12 @@ const BeatQuestStatusScreen = ({ st, story, first = '', onBack, onGear = null })
             <div className="bar"><p><span>次の Lv まで</span><b className="num">{Math.max(0, lv.need - lv.into).toLocaleString()}</b></p><i><u style={{ width: `${Math.min(100, Math.round(lv.into / lv.need * 100))}%` }} /></i>{shut ? null : <p><span>共有経験値</span><b className="num">{shared.toLocaleString()}</b></p>}</div>
             {shut ? <BeatQuestLock text="共有経験値" sub={`第${beatQuestStatusTeamEp()}話で開く`} /> : <BeatQuestKitGo data-beat-quest-share-open disabled={!canUp} onClick={() => setView('share')}>{canUp ? <>振る<span className="ar"> ▶</span></> : <><span className="lg">{plan && plan.lv >= plan.top ? '1番高い Lv' : '経験値不足'}</span><span className="sm">{plan && plan.lv >= plan.top ? '上限' : '不足'}</span></>}</BeatQuestKitGo>}</div>
         </div>
-        <div className="bqs-r">
+        <div className="bqs-r">{wide ? null : skill}
           <div className="bqs-h"><b>戦いで使う技</b>{wide ? null : change}</div>
           <div className="bqs-ts" data-beat-quest-status-techs>{set.list.map((t, i) => { const w = t.from === 'arm' ? st.arms.items.find((x) => x.uid === t.uid) : null; return (
             <BeatQuestTechStrip key={t.id} n={i + 1} stat className={w ? `r${w.rarity}` : 'own'} T={beatQuestKitTechNow(set, t)} lead={w ? `${beatQuestArmItemName(w)}${w.plus ? ` +${w.plus}` : ''}` : '自分の技'} art={w ? <BeatQuestWeaponArt w={w} /> : <BeatQuestFace m={m} size={44} />} onClick={() => setTech(t.id)} />); })}</div>
           {X ? <div className={`bqs-ex${best ? ' best' : ''}`} data-beat-quest-ex-band={best ? 'best' : 'base'}><i>{best ? '真EX' : 'EX'}</i><b>{X.name}</b><small style={JA_WRAP_STYLE}>{jaWrap(best ? `${X.say}・${X.up}` : X.say)}</small></div> : null}
-          <div className="bqs-more">{wide ? change : null}<BeatQuestStatusTile data-beat-quest-combo-open shut={field.length < 2 ? beatQuestStatusComboEp() : 0} name="合体技" say={`見つけた数 ${found}`} art={<span className="mix">{field.map((x) => <BeatQuestFace key={beatQuestMemberKey(x)} m={x} size={28} />)}</span>} onClick={() => setView('combo')} />
+          {wide ? skill : null}<div className="bqs-more">{wide ? change : null}<BeatQuestStatusTile data-beat-quest-combo-open shut={field.length < 2 ? beatQuestStatusComboEp() : 0} name="合体技" say={`見つけた数 ${found}`} art={<span className="mix">{field.map((x) => <BeatQuestFace key={beatQuestMemberKey(x)} m={x} size={28} />)}</span>} onClick={() => setView('combo')} />
             {perkOn ? <BeatQuestStatusTile data-beat-quest-perk-entry shut={shut ? beatQuestStatusTeamEp() : 0} name="アビリティ" n={wait} say={perks.length ? perks.map((x) => beatQuestPerkOf(m.sp, x.id).name).join('・') : wait ? '選べます' : `Lv.${BEAT_QUEST_STATUS_PERK_LV()} で選べる`} art={<img src={beatQuestPerkArt(perks.length ? perks[perks.length - 1].id : 'dawn')} alt="" draggable={false} />} onClick={() => setView('perk')} /> : null}</div>
         </div>
       </main>

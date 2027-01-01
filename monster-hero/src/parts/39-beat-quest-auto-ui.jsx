@@ -263,7 +263,7 @@ const beatQuestLapPlace = (no) => {
 // ── 1回の結果の画面(ビートラッシュの結果と同じ調子)。手に入れた物は、もう全部入っている ──
 // 経験値の行は、動き終わった形で出す(伸びる所は、この前の経験値の場面 39-beat-quest-lvup.jsx が見せている)
 const BeatQuestLapExp = ({ m, exp }) => { const l = beatQuestLevelOf(m.exp), up = l.lv > beatQuestLevelOf(Math.max(0, m.exp - exp)).lv; return <div><BeatQuestFace m={m} size={36} /><span><b>Lv.{l.lv}{up ? <em>UP</em> : null}</b><u><i style={{ width: `${Math.round((l.into / l.need) * 100)}%` }} /></u><small>経験値 <b>+{exp}</b></small></span></div>; };
-const BeatQuestLapResult = (p) => { const b = p.st.battle; return <BeatQuestGrowGate id={`lap|${b.run.seed}`} bg={beatQuestStoryBattleBgStyle(b)} growOf={() => beatQuestGrowGained(p.st, beatQuestFieldParty(p.st.party, p.st.starter).members, b.run.sum.exp, b.run.sum.shared)}>{() => <BeatQuestLapResultBody {...p} />}</BeatQuestGrowGate>; };
+const BeatQuestLapResult = (p) => { const b = p.st.battle; return <BeatQuestGrowGate id={`lap|${b.run.seed}`} bg={beatQuestStoryBattleBgStyle(b)} jk={b.run.sum.jk} growOf={() => beatQuestGrowGained(p.st, beatQuestFieldParty(p.st.party, p.st.starter).members, b.run.sum.exp, b.run.sum.shared)}>{() => <BeatQuestLapResultBody {...p} />}</BeatQuestGrowGate>; };
 const BeatQuestLapResultBody = ({ st, story = null, wide = false, onStory }) => {
   const b = st.battle, run = b.run, no = run.story, sum = run.sum, won = b.over === 'win', foe = won ? BEAT_QUEST_STORY_FOES[no] : b.foe, mon = foe ? beatQuestMonOf(foe.look || foe.sp) : null, ep = beatQuestStoryEpisode(no), [bad, setBad] = React.useState(false), [perkOpen, setPerkOpen] = React.useState(false), busy = React.useRef(false);
   const field = beatQuestFieldParty(st.party, st.starter).members, wins = beatQuestLapDay(st.farm), list = sum.farmGot;

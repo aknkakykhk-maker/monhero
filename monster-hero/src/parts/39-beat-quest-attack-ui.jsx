@@ -249,5 +249,5 @@ const BeatQuestAttackScreen = ({ st, onBack, onPlay }) => {
   last.shown = true; const g = last.got;
   const again = () => { const c = last.run.week === beatQuestWeekKey() ? beatQuestAttackConfig(last.run.diff) : null; if (!c) { close(); return; } BEAT_QUEST_ATTACK_LAST.v = null; onPlay(c.song, c.difficulty, c.dungeon); };
   // 経験値と Lv の場面を1回出してから、結果へ(ビートラッシュと同じ部品)。last.team は、もらう前の経験値
-  return <BeatQuestGrowGate id={`attack|${last.run.seed}`} bg={{ '--bq-ch2-battle-bg': `url("${beatQuestAttackBg(last.boss, beatQuestWideNow())}")` }} growOf={() => (g && g.exp > 0 ? beatQuestGrowOf(BEAT_QUEST_STORE.get(), last.team.slice(0, 3).map((m) => [m, { ...m, exp: m.exp + g.exp }]), { exp: g.exp, shared: g.common }) : null)}>{() => <BeatQuestAttackResult last={last} onBack={close} onAgain={again} />}</BeatQuestGrowGate>;
+  return <BeatQuestGrowGate id={`attack|${last.run.seed}`} jk={g && g.jk} bg={{ '--bq-ch2-battle-bg': `url("${beatQuestAttackBg(last.boss, beatQuestWideNow())}")` }} growOf={() => (g && g.exp > 0 ? beatQuestGrowOf(BEAT_QUEST_STORE.get(), last.team.slice(0, 3).map((m) => [m, { ...m, exp: m.exp + g.exp }]), { exp: g.exp, shared: g.common }) : null)}>{() => <BeatQuestAttackResult last={last} onBack={close} onAgain={again} />}</BeatQuestGrowGate>;
 };

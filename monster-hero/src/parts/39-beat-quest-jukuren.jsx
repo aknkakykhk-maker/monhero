@@ -23,6 +23,10 @@ const BEAT_QUEST_JUKUREN_GAIN = Object.freeze({
   rate: Object.freeze([[0.95, 1.5], [0.8, 1.2], [0.6, 1], [0, 0.7]]), auto: 1, // 演奏の成績の上乗せ。オートは上乗せなし
   sim: Object.freeze({ minion: 2, boss: 4 }), // 戦いを1回ずつ回さない遊び(ビートラッシュ・ビートアタック・山場だけの再戦の道中)で使ったとみなす技の数
 });
+// 育ち(Lv.12・76)の「熟練値 +◯%」。条件は戦いの中の数えを使うので、戦いの働き(区切り3)と一緒に作る。それまでは0
+const beatQuestJukurenBonus = () => 0;
+// 熟練の技の名前 { 種族: { 武器の種類: [ランク1〜5] } }。案を社長が見てから入れる(区切り5)。無い間は「刀の技 ランク1」の形で出す
+const BEAT_QUEST_JUKUREN_NAMES = Object.freeze({});
 const BEAT_QUEST_JUKUREN_MAX = 1e9, BEAT_QUEST_JUKUREN_TRIALS = Object.freeze([30, 50, 100]);
 const beatQuestJukurenRate = (q) => BEAT_QUEST_JUKUREN_GAIN.rate.find(([at]) => q + 1e-9 >= at)?.[1] ?? 0.7;
 const beatQuestJukurenAmount = ({ lv, boss = false, uses = [], win = true, up = 0 }) => {
@@ -52,6 +56,14 @@ const beatQuestJukurenRows = (form) => {
     { lv: 30, sys: 'sodachi', name: '技の極め', say: '熟練の技：どの武器でも使える', trial: true, all: true }].sort((a, b) => a.lv - b.lv || order(a) - order(b));
   return (BEAT_QUEST_JUKUREN_ROWS[form] = Object.freeze(rows.map((x) => Object.freeze(x))));
 };
+// いつも効く分の合計 { atk, def, hp, spd }
+const beatQuestJukurenStats = (form, lv) => { const o = { atk: 0, def: 0, hp: 0, spd: 0 }; for (const x of beatQuestJukurenRows(form)) if (x.stat && x.lv <= lv) o[x.stat[0]] += x.stat[1]; return o; };
+// 熟練の技。威力は熟練Lv. だけで伸びる(Lv.100 で止まる。武器の強化・重ね・ランクは見ない)
+const beatQuestJukurenGrow = (lv) => 1 + 0.11 * Math.sqrt(Math.max(0, Math.min(100, lv)));
+const beatQuestJukurenTech = (sp, form, rank, lv = BEAT_QUEST_JUKUREN_TECH_LV[rank - 1]) => {
+  const K = BEAT_QUEST_JUKUREN_KINDS[form], [base, guts, v, e = 0] = K.ranks[rank - 1], names = (BEAT_QUEST_JUKUREN_NAMES[sp] || {})[form];
+  return { name: (names && names[rank - 1]) || `${K.name}の技 ランク${rank}`, rank, power: Math.round(base * beatQuestJukurenGrow(lv)), guts, v, e, say: K.fx(v, e) };
+};
 // その行を覚えているか。節目の行は、Lv. が届いて、その Lv. の試練に勝ってから
 const beatQuestJukurenHas = (row, lv, won) => lv >= row.lv && (!row.trial || won >= row.lv);
 
@@ -77,7 +89,7 @@ const beatQuestJukurenFight = (st) => {
   const road = run.replayPlan && win ? run.replayPlan.filter((f) => f.kind !== 'boss') : []; // 山場だけの再戦は、道中の分も入る(経験値と同じ)
   return st.members.map((m, i) => Object.fromEntries(beatQuestJukurenForms(m).map((form) => {
     const uses = log.filter((x) => (x.k === 'ally' || x.k === 'heal') && x.i === i && x.id && m.wt[x.id] && m.wt[x.id].form === form).map((x) => (x.jkAuto ? G.auto : beatQuestJukurenRate((Number(x.rate) || 0) / 100)));
-    const up = typeof beatQuestJukurenBonus === 'function' ? beatQuestJukurenBonus(st, i, form, win) : 0;
+    const up = beatQuestJukurenBonus(st, i, form, win);
     return [form, road.reduce((n) => n + beatQuestJukurenAmount({ lv, uses: uses.slice(0, G.sim.minion), up }), beatQuestJukurenAmount({ lv, boss, uses, win, up }))];
   })));
 };

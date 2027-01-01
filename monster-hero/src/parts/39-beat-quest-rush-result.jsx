@@ -53,6 +53,7 @@ const BeatQuestRushResult = ({ last, onAgain, onPick, onBack }) => {
   const at = ([x, y, s = 1.02]) => ({ '--x': x, '--y': y, '--s': s }), mats = g ? Object.entries(g.mats || {}).filter(([k, n]) => n > 0 && BEAT_QUEST_MAT_ART[k]) : [];
   return (<div ref={box} data-mh-screen data-beat-quest data-bqrr={ready ? 'ready' : 'wait'} className={`mhbq bqrr${wide ? ' wide' : ''}`}><BeatQuestGearStyle /><ViewCss>{BEAT_QUEST_CSS + BQF_CSS + BEAT_QUEST_RUSH_RESULT_CSS}</ViewCss>
     {lv.step === 'on' || lv.step === 'out' ? <BeatQuestGrow grow={lv.grow} bg={{ '--bq-ch2-battle-bg': `url("${last.bg}")` }} onOut={() => setLv((x) => ({ ...x, step: 'out' }))} onDone={() => setLv((x) => ({ ...x, step: 'off' }))} /> : null}
+    {lv.step === 'off' && g && g.jk && typeof BeatQuestJukurenGate === 'function' ? <BeatQuestJukurenGate over id={`rush|${last.run && last.run.seed}`} rows={g.jk} bg={{ '--bq-ch2-battle-bg': `url("${last.bg}")` }}>{() => null}</BeatQuestJukurenGate> : null}
     {ready ? null : <div className="bqrr-wait" role="status"><p>受け取っています…</p></div>}
     <div className="bqrr-sc" style={{ backgroundImage: `url("${last.bg}")` }}>
       {last.team.slice(0, 3).map((m, i) => <div key={`t${i}`} style={at(BEAT_QUEST_RUSH_STAND[i])}><BeatQuestSceneArt m={m} /></div>)}
