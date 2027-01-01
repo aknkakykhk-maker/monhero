@@ -661,6 +661,16 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-jukuren-kinds.jsx",
+      "role": "ビートクエストの武器の熟練の表 BEAT_QUEST_JUKUREN_KINDS(24種類 × 30個の名前・文・数・熟練の技の威力・試練の目標)だけ",
+      "pure": true
+    },
+    {
+      "file": "39-beat-quest-jukuren.jsx",
+      "role": "ビートクエストの武器の熟練の計算と保存の形だけ。公開の印 BEAT_QUEST_JUKUREN_ON(切)・熟練値の式・敵に足す分の表 BEAT_QUEST_JUKUREN_FOE(全部0)・新しいキー mh_beat_quest_open_jukuren_v1 の正規化・戦いの後に足す分。保存の読み書きは 80-screen-rhythm-quest.jsx の BEAT_QUEST_STORE",
+      "pure": true
+    },
+    {
       "file": "39-beat-quest-island-arm.jsx",
       "role": "ビートクエストの第3章の専用武器10本と、伝説の槍グラビティ・プレッシャーの働きの計算だけ。回数や印は1戦の中だけ(保存しない)。呼ぶのは 39-beat-quest-turn.jsx と 39-beat-quest-arm.jsx",
       "pure": true

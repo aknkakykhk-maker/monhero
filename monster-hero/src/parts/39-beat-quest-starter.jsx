@@ -369,10 +369,12 @@ const BEAT_QUEST_RESET_KEYS = Object.freeze([
   'mh_beat_quest_open_ui_v2', 'mh_beat_quest_open_weekly_v2', 'mh_beat_quest_open_tx_v2',
   'mh_beat_quest_open_tavern_v2', 'mh_beat_quest_open_tavern_tx_v2', // 酒場の名簿と入れ替えの途中の印(本編で育てた子の保存は消さない)
 ]);
+// 公開の印が入ってから消す物。武器の熟練(39-beat-quest-jukuren.jsx)は、印が切の間は触らない
+const beatQuestResetKeys = () => [...BEAT_QUEST_RESET_KEYS, ...(typeof BEAT_QUEST_JUKUREN_ON !== 'undefined' && BEAT_QUEST_JUKUREN_ON ? [BEAT_QUEST_JUKUREN_KEY] : [])];
 const beatQuestResetSave = async () => {
   const owner = typeof beatQuestSlotToken === 'function' ? beatQuestSlotToken() : null;
   let ok = true;
-  for (const k of BEAT_QUEST_RESET_KEYS) {
+  for (const k of beatQuestResetKeys()) {
     if (owner && !beatQuestGuideHere(owner)) return false;
     if (typeof beatQuestSlotStale === 'function' && beatQuestSlotStale()) return false;
     try { if ((await storeSet(k, null)) === false) ok = false; } catch (_) { ok = false; }

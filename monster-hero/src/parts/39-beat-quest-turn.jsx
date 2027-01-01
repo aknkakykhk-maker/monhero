@@ -3085,7 +3085,8 @@ const beatQuestRunDropDone = (run, taken) => {
   return { ...run, replayDropIndex: i, drop: next.drop, armorOffers: next.armorOffers, dropTaken: '' };
 };
 // 戦いが決まったとき: この戦いの経験値とボスへのダメージを遠征に足す。
-const beatQuestRunSettle = (st) => {
+const beatQuestRunSettle = (st) => { const next = beatQuestRunSettleBase(st); return typeof beatQuestJukurenSettle === 'function' ? beatQuestJukurenSettle(st, next) : next; }; // 武器の熟練の分(39-beat-quest-jukuren.jsx)も、ここで1戦ずつ数える
+const beatQuestRunSettleBase = (st) => {
   if (!st.over || !st.run || st.run.settled === st.run.step) return st;
   if (st.run.mugen) { const gained = st.over === 'win' ? Math.max(1, Math.round(beatQuestFightExp(st, ['boss']) * st.run.expK)) : 0; return { ...st, run: { ...st.run, exp: gained, gained, ended: true, settled: st.run.step, drop: [] } }; } // 無限回廊は1階ずつ(落とし物は 39-beat-quest-mugen.jsx)
   if (st.run.lap) return beatQuestLapSettle(st); // 周回の戦いは1戦ずつ受け取る(39-beat-quest-auto.jsx)

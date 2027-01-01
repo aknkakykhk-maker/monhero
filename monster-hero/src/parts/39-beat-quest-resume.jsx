@@ -2,7 +2,7 @@
 // 覚えるのは「どこまで済んだか」だけ。戦いの中身(ターン・敵のライフ)は覚えず、戦いの区切りから始める。
 //   保存は新しいキー1つ mh_beat_quest_open_resume_v1。ほかの保存には触らない。無い・壊れている・今の隊と合わない時は、今までどおり話の始めから
 //     { v:1, at:'pick' } … 第1話の前半を見終えた(相棒を選ぶ所から)
-//     { v:1, at:'run', no:話, tier, seed, step:勝った戦い(0から), seen:次の戦いの前の場面を見たか, exp:ここまでの経験値, foes:[敵の種族], team:[{ k:隊員の鍵, hp:残りの割合, x, xq }] }
+//     { v:1, at:'run', no:話, tier, seed, step:勝った戦い(0から), seen:次の戦いの前の場面を見たか, exp:ここまでの経験値, foes:[敵の種族], team:[{ k:隊員の鍵, hp:残りの割合, x, xq, jk:{ 武器の種類:ここまでの熟練値 } }] }
 //       勝った戦いの戦利品をまだ選んでいない時は、drop:[候補] と armorOffers:[防具とアクセの段] も持つ。開き直すと、選ぶ所から始まる
 //     { v:1, at:'done', no:話, seed, step:戦利品を決め終えた戦い } … その回は終わった(続きは無い)。前の版は、知らない形として「続き無し」と読む
 //       話の終わりの戦利品をまだ選んでいない間は、tier・exp・dealt・drop・armorOffers も持つ。地図を開くと、選ぶ所から始まる(beatQuestResumeLootGo)
@@ -30,7 +30,7 @@ const beatQuestResumeNormalize = (raw) => {
   const team = Array.isArray(raw.team) ? raw.team.filter((m) => m && typeof m === 'object' && typeof m.k === 'string' && Number.isFinite(m.hp)) : [];
   if (!team.length || team.length !== raw.team.length) return null; // 全員のライフが0でも、勝った記録は残す(次の戦いの前に全員が回復する)
   return { v: 1, at: 'run', no: raw.no, tier: raw.tier, seed: raw.seed, step: raw.step, seen: raw.seen ? 1 : 0, exp: raw.exp, foes: raw.foes.slice(),
-    team: team.map((m) => ({ k: m.k, hp: Math.max(0, Math.min(1, m.hp)), ...(Number.isFinite(m.x) && m.x >= 0 ? { x: m.x, xq: Number.isFinite(m.xq) ? m.xq : 0 } : {}) })), ...beatQuestResumeDrops(raw) };
+    team: team.map((m) => ({ k: m.k, hp: Math.max(0, Math.min(1, m.hp)), ...(Number.isFinite(m.x) && m.x >= 0 ? { x: m.x, xq: Number.isFinite(m.xq) ? m.xq : 0 } : {}), ...(typeof beatQuestJukurenHeld === 'function' ? beatQuestJukurenHeld(m.jk) : {}) })), ...beatQuestResumeDrops(raw) };
 };
 // 読み書きは1本の列に並べる。fn(今の記録) → 書く記録(null … 消す・undefined … そのまま)
 const beatQuestMakeResume = () => {
@@ -59,7 +59,7 @@ const beatQuestResumeChosen = (rec, b, story) => beatQuestResumeDue(b) && (beatQ
 const beatQuestResumeMake = (b, party) => {
   const run = b && b.run; if (!run || !run.story || run.firstClear !== true || run.replayPlan || run.nextPhase || run.ended || b.over !== 'win' || run.settled !== run.step) return null;
   return beatQuestResumeNormalize({ v: 1, at: 'run', no: run.story, tier: b.tier, seed: run.seed, step: run.step, seen: 0, exp: Math.round(run.exp), foes: run.foes.map((f) => f.sp),
-    team: b.members.map((m, i) => ({ k: beatQuestMemberKey(party.members[i] || m), hp: m.hpMax > 0 ? Math.max(m.hp > 0 ? 0.001 : 0, Math.round(m.hp / m.hpMax * 1000) / 1000) : 0, ...beatQuestExCarry(m) })), ...(beatQuestResumeWait(run) ? { drop: run.drop, armorOffers: run.armorOffers } : {}) });
+    team: b.members.map((m, i) => ({ k: beatQuestMemberKey(party.members[i] || m), hp: m.hpMax > 0 ? Math.max(m.hp > 0 ? 0.001 : 0, Math.round(m.hp / m.hpMax * 1000) / 1000) : 0, ...beatQuestExCarry(m), ...(run.jk && run.jk[i] ? { jk: run.jk[i] } : {}) })), ...(beatQuestResumeWait(run) ? { drop: run.drop, armorOffers: run.armorOffers } : {}) });
 };
 // 戦いの新しい状態から、次に書く記録(undefined … そのまま・null … 消す)。rec は端末の今の記録。先へ進んだ記録は、前へ戻さない
 const beatQuestResumeNext = (b, party, rec, story) => {
@@ -84,7 +84,7 @@ const beatQuestResumeBattle = (s, rec) => {
   const foes = beatQuestRunPlan({ party, boss, seed: rec.seed }); if (foes.length !== rec.foes.length || foes.some((f, i) => f.sp !== rec.foes[i])) return null;
   const b = beatQuestTurnStart({ party, boss: foes[rec.step], tier: rec.tier, equip: beatQuestEquipOf(s, true), progression: true, ch: at.ch.chapter, carry: team.map((m) => ({ hp: 1, ...(Number.isFinite(m.x) ? { x: m.x, xq: m.xq } : {}) })) });
   b.members = b.members.map((m, i) => ({ ...m, hp: Math.round(m.hpMax * team[i].hp) }));
-  const battle = { ...b, foe: { ...b.foe, hp: 0 }, over: 'win', queue: [], run: { step: rec.step, foes, exp: rec.exp, bossDealt: 0, ended: false, gained: 0, seed: rec.seed, story: rec.no, ch: at.ch.chapter, firstClear: true, settled: rec.step, farmStep: rec.step /* かけら・素材は受け取り済み */, drop: rec.drop || [], ...(rec.armorOffers ? { armorOffers: rec.armorOffers } : {}), dropTaken: '' } };
+  const battle = { ...b, foe: { ...b.foe, hp: 0 }, over: 'win', queue: [], run: { step: rec.step, foes, exp: rec.exp, bossDealt: 0, ended: false, gained: 0, seed: rec.seed, story: rec.no, ch: at.ch.chapter, firstClear: true, settled: rec.step, ...(team.some((m) => m.jk) ? { jk: team.map((m) => m.jk || {}) } : {}) /* まだ渡していない熟練値 */, farmStep: rec.step /* かけら・素材は受け取り済み */, drop: rec.drop || [], ...(rec.armorOffers ? { armorOffers: rec.armorOffers } : {}), dropTaken: '' } };
   return typeof BEAT_QUEST_ITEMS_ON !== 'undefined' && BEAT_QUEST_ITEMS_ON ? beatQuestItemRestore(s, battle) : battle;
 };
 // 続きから始める。間の場面をまだ見ていなければ、場面から。始められなければ false

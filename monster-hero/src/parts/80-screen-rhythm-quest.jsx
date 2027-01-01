@@ -70,7 +70,7 @@ const beatQuestTrainDailySpend = (raw, now = Date.now()) => {
 };
 const BEAT_QUEST_TAVERN_KEY = 'mh_beat_quest_open_tavern_v2';
 const BEAT_QUEST_STORY_KEY = 'mh_beat_quest_open_story_v2'; // 物語の進み具合。体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
-const BEAT_QUEST_SAVE_KEYS = Object.freeze({ storyEquipRaw: BEAT_QUEST_STORY_EQUIP_KEY, trainDaily: BEAT_QUEST_TRAIN_DAILY_KEY, tavern: BEAT_QUEST_TAVERN_KEY, starter: BEAT_QUEST_STARTER_KEY, party: BEAT_QUEST_PARTY_KEY, best: BEAT_QUEST_BEST_KEY, rank: BEAT_QUEST_RANK_KEY, ui: BEAT_QUEST_UI_KEY, weekly: BEAT_QUEST_WEEKLY_KEY, weapons: BEAT_QUEST_WEAPONS_KEY, wield: BEAT_QUEST_WIELD_KEY, wsub: BEAT_QUEST_WIELD_SUB_KEY, arms: BEAT_QUEST_ARMS_KEY, armWield: BEAT_QUEST_ARM_WIELD_KEY, combo: BEAT_QUEST_COMBO_KEY, farm: BEAT_QUEST_FARM_KEY, story: BEAT_QUEST_STORY_KEY, ...(typeof BEAT_QUEST_ITEMS_ON !== 'undefined' && BEAT_QUEST_ITEMS_ON ? { items: BEAT_QUEST_ITEMS_KEY, itemSet: BEAT_QUEST_ITEM_SET_KEY, itemRun: BEAT_QUEST_ITEM_RUN_KEY } : {}), ...(typeof BEAT_QUEST_MUGEN_ON !== 'undefined' && BEAT_QUEST_MUGEN_ON ? { mugen: BEAT_QUEST_MUGEN_KEY } : {}), ...(typeof BEAT_QUEST_ATTACK_ON !== 'undefined' && BEAT_QUEST_ATTACK_ON ? { attack: BEAT_QUEST_ATTACK_KEY } : {}) });
+const BEAT_QUEST_SAVE_KEYS = Object.freeze({ storyEquipRaw: BEAT_QUEST_STORY_EQUIP_KEY, trainDaily: BEAT_QUEST_TRAIN_DAILY_KEY, tavern: BEAT_QUEST_TAVERN_KEY, starter: BEAT_QUEST_STARTER_KEY, party: BEAT_QUEST_PARTY_KEY, best: BEAT_QUEST_BEST_KEY, rank: BEAT_QUEST_RANK_KEY, ui: BEAT_QUEST_UI_KEY, weekly: BEAT_QUEST_WEEKLY_KEY, weapons: BEAT_QUEST_WEAPONS_KEY, wield: BEAT_QUEST_WIELD_KEY, wsub: BEAT_QUEST_WIELD_SUB_KEY, arms: BEAT_QUEST_ARMS_KEY, armWield: BEAT_QUEST_ARM_WIELD_KEY, combo: BEAT_QUEST_COMBO_KEY, farm: BEAT_QUEST_FARM_KEY, story: BEAT_QUEST_STORY_KEY, ...(typeof BEAT_QUEST_ITEMS_ON !== 'undefined' && BEAT_QUEST_ITEMS_ON ? { items: BEAT_QUEST_ITEMS_KEY, itemSet: BEAT_QUEST_ITEM_SET_KEY, itemRun: BEAT_QUEST_ITEM_RUN_KEY } : {}), ...(typeof BEAT_QUEST_MUGEN_ON !== 'undefined' && BEAT_QUEST_MUGEN_ON ? { mugen: BEAT_QUEST_MUGEN_KEY } : {}), ...(typeof BEAT_QUEST_ATTACK_ON !== 'undefined' && BEAT_QUEST_ATTACK_ON ? { attack: BEAT_QUEST_ATTACK_KEY } : {}), ...(typeof BEAT_QUEST_JUKUREN_ON !== 'undefined' && BEAT_QUEST_JUKUREN_ON ? { jukuren: BEAT_QUEST_JUKUREN_KEY } : {}) });
 // io … { get(key, 既定), set(key, 値) → 書けなければ false }。投げても「書けなかった」と読む
 const beatQuestSaveOne = async (io, k, v) => { try { return (await io.set(k, v)) !== false; } catch (_) { return false; } };
 const beatQuestSaveStill = async (io, k, old) => { try { return io.unchanged ? !!(await io.unchanged(k, old)) : JSON.stringify(await io.get(k, null)) === JSON.stringify(old); } catch (_) { return false; } };
@@ -416,11 +416,13 @@ const beatQuestMakeStore = () => {
     let mugenRead = true; const mugenState = BEAT_QUEST_SAVE_KEYS.mugen ? beatQuestMugenState(await beatGearArmorStrictGet(BEAT_QUEST_MUGEN_KEY).catch(() => { mugenRead = false; return null; }), mugenRead) : {};
     // ビートアタック。無限回廊と同じく、読めない時は attackOk を下ろし、書かない
     let attackRead = true; const attackState = BEAT_QUEST_SAVE_KEYS.attack ? beatQuestAttackState(await beatGearArmorStrictGet(BEAT_QUEST_ATTACK_KEY).catch(() => { attackRead = false; return null; }), attackRead) : {};
+    // 武器の熟練。無限回廊と同じく、読めない時は jukurenOk を下ろし、書かない
+    let jukurenRead = true; const jukurenState = BEAT_QUEST_SAVE_KEYS.jukuren ? beatQuestJukurenState(await beatGearArmorStrictGet(BEAT_QUEST_JUKUREN_KEY).catch(() => { jukurenRead = false; return null; }), jukurenRead) : {};
     const wst = beatQuestWeaponState(wRaw, wield, sub, beatQuestNormalizeParty(party), wReadOk);
     // 装備・付け方・図鑑・素材はビートクエスト専用の袋から読む(共通の袋 mh_gear_common_* と前のキーは読まない・12/17 社長「ビークエでは使わせない」)
     const gc = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? await BEAT_QUEST_GEAR_BAG.ready() : null;
     const slotWorn = typeof beatQuestSlotWornRead === 'function' ? await beatQuestSlotWornRead() : null;
-    if (gc) { const v = beatGearQuestView(gc); common = v; tavernReload = false; return { slotWorn, storyEquipRaw, entryRead: 'ready', trainDaily: train.rec, trainBroken: train.broken, reset, tavern, tavernBroken, tavernPending: false, starter, story, storyOk, party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), rank: beatQuestNormalizeRank(rankRaw), ...v, ui: beatQuestNormalizeUi(uiRaw), weekly: weeklyRaw, forge: state.forge, last: state.last, battle: state.battle, ...wst, ...ast, ...fst, ...itemState, ...mugenState, ...attackState, ...(state.mugenOut ? { mugenOut: state.mugenOut } : {}) }; }
+    if (gc) { const v = beatGearQuestView(gc); common = v; tavernReload = false; return { slotWorn, storyEquipRaw, entryRead: 'ready', trainDaily: train.rec, trainBroken: train.broken, reset, tavern, tavernBroken, tavernPending: false, starter, story, storyOk, party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), rank: beatQuestNormalizeRank(rankRaw), ...v, ui: beatQuestNormalizeUi(uiRaw), weekly: weeklyRaw, forge: state.forge, last: state.last, battle: state.battle, ...wst, ...ast, ...fst, ...itemState, ...mugenState, ...attackState, ...jukurenState, ...(state.mugenOut ? { mugenOut: state.mugenOut } : {}) }; }
     // 専用の袋が読めない時は「読めた」ことにしない(前のキーの装備へ戻らない・既定値で上書きしない)
     throw new Error('beat quest bag unreadable');
   };
@@ -493,6 +495,7 @@ const beatQuestMakeStore = () => {
         if (!state.storyOk && 'story' in patch) { emit(); return false; } // 物語の進み具合も、読めた時だけ書く
         if ('mugen' in patch && !(state.mugenOk && BEAT_QUEST_SAVE_KEYS.mugen)) { emit(); return false; } // 無限回廊の記録も、読めた時だけ書く
         if ('attack' in patch && !(state.attackOk && BEAT_QUEST_SAVE_KEYS.attack)) { emit(); return false; } // ビートアタックの記録も、読めた時だけ書く
+        if ('jukuren' in patch && !(state.jukurenOk && BEAT_QUEST_SAVE_KEYS.jukuren)) { emit(); return false; } // 武器の熟練も、読めた時だけ書く
         if (!state.farmOk && 'farm' in patch) { emit(); return false; } // 周回の記録も、読めた時だけ書く
         if ((!state.armOk && ('arms' in patch || 'armWield' in patch)) || ('combo' in patch && (state.combo.locked || !beatQuestComboForSave(patch.combo)))) { emit(); return false; }
         if (patch.arms && typeof beatQuestArmsMeet === 'function') patch = { ...patch, arms: beatQuestArmsMeet(before.arms, patch.arms) }; // 図鑑の「見つけた品」
@@ -521,7 +524,7 @@ const beatQuestMakeStore = () => {
           bagMove = { prev, next: { ...next, bare: prev.bare } };
         }
         // 武器は今は読めない物(wkeep)を後ろへ戻して書く
-        const saveVal = (f, v, arms = before.arms) => (f === 'weapons' ? beatQuestWeaponsForSave(v, state.wkeep) : f === 'arms' ? beatQuestArmsForSave(v) : f === 'farm' ? beatQuestFarmForSave(v) : f === 'mugen' ? beatQuestMugenForSave(v) : f === 'attack' ? beatQuestAttackForSave(v) : f === 'armWield' ? beatQuestArmWieldForSave(v, state.armWieldRaw, arms) : v);
+        const saveVal = (f, v, arms = before.arms) => (f === 'weapons' ? beatQuestWeaponsForSave(v, state.wkeep) : f === 'arms' ? beatQuestArmsForSave(v) : f === 'farm' ? beatQuestFarmForSave(v) : f === 'mugen' ? beatQuestMugenForSave(v) : f === 'attack' ? beatQuestAttackForSave(v) : f === 'jukuren' ? beatQuestJukurenForSave(v) : f === 'armWield' ? beatQuestArmWieldForSave(v, state.armWieldRaw, arms) : v);
         const writes = Object.entries(BEAT_QUEST_SAVE_KEYS).filter(([f]) => f in patch && !(gcPatch && f in gcPatch)).map(([f, k]) => [k, saveVal(f, patch[f], patch.arms || before.arms), saveVal(f, before[f])]);
         if (separatePerks && patch.farm && patch.farm.slotPerks !== before.farm.slotPerks) {
           if (!beatQuestPerkBox(patch.farm.slotPerks)) return false;
@@ -642,6 +645,7 @@ const beatQuestEquipOf = (s, adventure = false) => {
   const arms = adventure && (beatQuestArmsOn(s) || (!!s.armOk && !!s.arms && !Object.values(s.wield || {}).some(Boolean)));
   return { gear: s.gear, loadout: s.loadout, ...(arms ? { arms: s.arms, farm: s.farm, armWield: s.armWield, armSlots: beatQuestArmSlotsAt(beatQuestArmReachNow) } : { weapons: s.weapons, wield: s.wield, sub: s.wsub }), ...(c && c.gear && c.loadout ? { common: c } : {}),
     ...(arms && ((typeof beatQuestAiOn === 'function' && beatQuestAiOn()) || (typeof beatQuestUqOn === 'function' && beatQuestUqOn()) || (typeof beatQuestPerkOn === 'function' && beatQuestPerkOn())) ? { talent: { perks: typeof beatQuestPerkOn === 'function' && beatQuestPerkOn() ? beatQuestPerksOf(s.farm) : {} } } : {}), // 武器の刻印・専用武器・節目の能力は、これを渡した時だけ戦いに効く(39-beat-quest-talent.jsx)
+    ...(arms && typeof beatQuestJukurenReady === 'function' && beatQuestJukurenReady(s) ? { jukuren: s.jukuren } : {}), // 武器の熟練(公開の印が入の時だけ)
     ...(layout?.active ? { storyEquip: layout.record } : {}) };
 };
 // 遠征(3戦)を始める。敵の顔ぶれは毎回変わる(seed)
@@ -950,8 +954,9 @@ const beatQuestTurnDone = async (result, quest) => {
 // 戦いの後の更新。勝った物語・修行では、新しい武器とかけらも同じ更新に足す(39-beat-quest-farm.jsx)
 const beatQuestTurnResolve = (s, battle) => {
   if (typeof beatQuestFoeRemember === 'function') beatQuestFoeRemember(s.battle, battle); // 表示用。保存・勝敗・報酬は下の従来の処理だけ
-  if (battle.run && battle.run.mugen) return beatQuestMugenResolve(s, battle);
-  const patch = battle.run && battle.run.lap ? beatQuestLapResolve(s, battle) : beatQuestFarmLoot(s, beatQuestTurnResolveBase(s, battle));
+  const skill = (patch) => (typeof beatQuestJukurenResolve === 'function' ? beatQuestJukurenResolve(s, battle, patch) : patch); // 武器の熟練も、経験値と同じ1回の更新に入れる
+  if (battle.run && battle.run.mugen) return skill(beatQuestMugenResolve(s, battle));
+  const patch = skill(battle.run && battle.run.lap ? beatQuestLapResolve(s, battle) : beatQuestFarmLoot(s, beatQuestTurnResolveBase(s, battle)));
   return typeof BEAT_QUEST_ITEMS_ON !== 'undefined' && BEAT_QUEST_ITEMS_ON ? beatQuestItemReward(s, patch) : patch;
 };
 const beatQuestTurnResolveBase = (s, battle) => {

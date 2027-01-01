@@ -131,9 +131,10 @@ const beatQuestAttackLoot = (s, run, uidOf) => {
   if (first) { const w = beatQuestFarmArm({ kind: 'boss', no, chapter: 1, owned: s.arms.items.map((x) => x.form), usable: beatQuestArmUsable(field), axe: beatQuestFarmAxeOk(s) }, rnd); arms.push({ ...w, rarity: w.rarity === 'L' ? 'L' : 'R' }); } // 週の初めの1回は、エピック以上の武器1本
   const put = beatQuestFarmPut(s, s.farm, arms, uidOf), shared = beatQuestSharedOf(exp), best = now && run.score > a.best, members = s.party.members.map((m) => (keys.has(beatQuestMemberKey(m)) ? { ...m, exp: m.exp + exp } : m)), bank = { ...s.party.bank }; members.forEach((m) => { bank[beatQuestMemberKey(m)] = m.exp; });
   const attack = { ...a, last: id, all: Math.max(a.all, run.score), ...(now ? { plays: Math.min(9999, a.plays + 1), first: a.first || first, tier: Math.max(a.tier, reach), ...(best ? { best: run.score, diff: run.diff, by: beatQuestAttackBy(field.map((m) => m.sp)) } : {}) } : {}) };
-  return { patch: { attack, party: { ...s.party, members, bank }, ...(put.arms ? { arms: put.arms } : {}), ...(Object.keys(items).length ? { items: beatQuestNormalizeItems(beatQuestMatsAdd(s.items || {}, items)) } : {}),
+  const skill = run.dealt > 0 && typeof beatQuestJukurenSim === 'function' ? beatQuestJukurenSim(s, A.plays.map((k) => ({ lv: no, boss: k === 'boss' })), run.rate, mul) : null; // 武器の熟練
+  return { patch: { ...(skill ? { jukuren: skill.jukuren } : {}), attack, party: { ...s.party, members, bank }, ...(put.arms ? { arms: put.arms } : {}), ...(Object.keys(items).length ? { items: beatQuestNormalizeItems(beatQuestMatsAdd(s.items || {}, items)) } : {}),
     farm: { ...s.farm, shard: beatQuestMatNum(s.farm.shard + shard + put.melt), owed: put.owed, mats: beatQuestMatsAdd(s.farm.mats, mats), exp: beatQuestLapNum(s.farm.exp + shared) } },
-  out: { got: put.got, shard: shard + put.melt, mats, items, exp, common: shared, fade, tiers, reach, best, was: a.best, late: !now } };
+  out: { got: put.got, shard: shard + put.melt, mats, items, exp, common: shared, fade, tiers, reach, best, was: a.best, late: !now, ...(skill ? { jk: skill.rows } : {}) } };
 };
 // 今週のボスを、その週に初めて倒した時の強化素材(80-screen-rhythm-quest.jsx の beatQuestTurnResolveBase から)。覚えは同じ記録の hard
 const beatQuestAttackBossHard = (s, week, seed) => {

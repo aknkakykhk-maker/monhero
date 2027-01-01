@@ -127,7 +127,8 @@ ok('消すのはビートクエストだけのキー(mh_beat_quest_ で始まる
 ok('共通の装備(mh_gear_common_*)・ランキングの控え・見る印は消さない', !RESET.some((k) => k.startsWith('mh_gear_common') || KEEP.includes(k)));
 ok('本編のマスモン(mh_masu_mons)・本編の保存は消さない(酒場を消しても本編の子はそのまま)', !RESET.some((k) => !k.startsWith('mh_beat_quest_')) && !/mh_masu_mons/.test(resetSrc.slice(0, resetSrc.indexOf('const beatQuestResetSave'))));
 ok('ダンジョン・無限回廊・ほかの遊びのキーは一覧に無い', !RESET.some((k) => /dungeon|endless|rhythm|_hs_|ranking/.test(k)));
-{ const left = [...allKeys].filter((k) => k.startsWith('mh_beat_quest_') && !RESET.includes(k) && !KEEP.includes(k));
+{ const LATER = /const beatQuestResetKeys = [^\n]*BEAT_QUEST_JUKUREN_ON[^\n]*\[BEAT_QUEST_JUKUREN_KEY\]/.test(starterSrc) ? ['mh_beat_quest_open_jukuren_v1'] : []; // 公開の印が入ってから消す物(武器の熟練。印が切の間は触らない)
+  const left = [...allKeys].filter((k) => k.startsWith('mh_beat_quest_') && !RESET.includes(k) && !KEEP.includes(k) && !LATER.includes(k));
   ok('本体のビートクエストのキーは「消す」か「残す」のどちらかに分けてある(新しいキーを足したらここで止まる)', !left.length, left.join(' ')); }
 ok('消す一覧の全部が本体で使われているキー', RESET.every((k) => allKeys.has(k)), RESET.filter((k) => !allKeys.has(k)).join(' '));
 ok('前方一致で全部消すことはしない', !/startsWith|storeList|Object\.keys\(\s*(window\.)?localStorage/.test(resetSrc));

@@ -189,7 +189,8 @@ const beatQuestAutoTurn = (st, techId = '', rnd = Math.random) => {
   const now = beatQuestTurnNow(st); if (!now) return st;
   if (now.who === 'foe') return beatQuestTurnApply(st, 0, null);
   const id = techId || beatQuestAutoPick(st, now.i, rnd);
-  return beatQuestTurnApply(st, id === BEAT_QUEST_REST_ID ? 0 : { rate: BEAT_QUEST_LAP.autoRate, crit: false, auto: true }, id);
+  const next = beatQuestTurnApply(st, id === BEAT_QUEST_REST_ID ? 0 : { rate: BEAT_QUEST_LAP.autoRate, crit: false, auto: true }, id);
+  return typeof beatQuestJukurenAuto === 'function' ? beatQuestJukurenAuto(st, next) : next;
 };
 
 // ── クエストバトルの1回(手下3戦とボス) ── run.lap … 周回の印。1戦ずつ受け取る。物語の番号(run.story)は強さと経験値の物差しに使うだけで、物語の進みは変えない
@@ -264,7 +265,7 @@ const beatQuestLapResolve = (s, battle, uidOf, now = Date.now()) => {
 // 勝った後の次の1戦。ライフ・ゲージは物語の戦いの合間と同じだけ戻して持ち越す(beatQuestRunNext)
 const beatQuestLapNext = (st, party, equip) => {
   if (!st || !st.run || !st.run.lap || st.over !== 'win' || st.run.ended || st.run.lapDone !== st.run.step) return st;
-  const next = beatQuestRunNext(st, party, equip); for (const k of ['hand', 'farmGot', 'farmShard', 'farmMats', 'farmTicket', 'farmExp']) delete next.run[k]; return next;
+  const next = beatQuestRunNext(st, party, equip); for (const k of ['hand', 'farmGot', 'farmShard', 'farmMats', 'farmTicket', 'farmExp', 'jkGot', 'jkNow']) delete next.run[k]; return next;
 };
 
 // ── ビートラッシュの受け取り ── kills … 倒した順の種類('minion' / 'boss')。同じ seed は2回受け取らない。経験値は隊の全員へ
@@ -275,6 +276,7 @@ const beatQuestRushLoot = (s, { no, kills, rate, seed, chapter = 1, fade = 1, lo
   const gc = beatQuestGearGive(s, s.farm, kills.slice(0, 200).map((k) => (k === 'boss' ? 'boss' : 'minion')), { no, chapter, seed: id, mul: loot, rateOf: (k) => BEAT_QUEST_LAP_DROP[k] });
   const put = beatQuestFarmPut(s, s.farm, arms, uidOf), shared = beatQuestSharedOf(exp), was = s.farm.rushBest[no] || 0, best = kills.length > was, field = new Set(beatQuestFieldParty(s.party, s.starter).members.map(beatQuestMemberKey));
   const members = s.party.members.map((m) => (field.has(beatQuestMemberKey(m)) ? { ...m, exp: m.exp + exp } : m)), bank = { ...s.party.bank }; members.forEach((m) => { bank[beatQuestMemberKey(m)] = m.exp; });
-  return { patch: { party: { ...s.party, members, bank }, ...(put.arms ? { arms: put.arms } : {}), ...(gc.gear ? { gear: gc.gear } : {}), farm: { ...gc.farm, shard: beatQuestMatNum(gc.farm.shard + shard + put.melt), owed: put.owed, mats: beatQuestMatsAdd(s.farm.mats, mats), ticket: Math.min(BEAT_QUEST_TICKET_MAX, s.farm.ticket + ticket), exp: beatQuestLapNum(s.farm.exp + shared), rushLast: id, rushBest: best ? { ...s.farm.rushBest, [no]: kills.length } : s.farm.rushBest } },
-    out: { got: [...put.got, ...gc.got], shard: shard + put.melt + gc.melt, mats, exp, common: shared, fade, ticket, best } };
+  const skill = typeof beatQuestJukurenSim === 'function' ? beatQuestJukurenSim(s, kills.slice(0, 200).map((k) => ({ lv: no, boss: k === 'boss' })), null, loot) : null; // 武器の熟練
+  return { patch: { ...(skill ? { jukuren: skill.jukuren } : {}), party: { ...s.party, members, bank }, ...(put.arms ? { arms: put.arms } : {}), ...(gc.gear ? { gear: gc.gear } : {}), farm: { ...gc.farm, shard: beatQuestMatNum(gc.farm.shard + shard + put.melt), owed: put.owed, mats: beatQuestMatsAdd(s.farm.mats, mats), ticket: Math.min(BEAT_QUEST_TICKET_MAX, s.farm.ticket + ticket), exp: beatQuestLapNum(s.farm.exp + shared), rushLast: id, rushBest: best ? { ...s.farm.rushBest, [no]: kills.length } : s.farm.rushBest } },
+    out: { got: [...put.got, ...gc.got], shard: shard + put.melt + gc.melt, mats, exp, common: shared, fade, ticket, best, ...(skill ? { jk: skill.rows } : {}) } };
 };
