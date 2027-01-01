@@ -1,0 +1,8 @@
+// 敵に足す分の元になる数: 24種類の「隊の強さ」を平均して、3体とも育てた時を見積もる
+//   node docs/progress/beat-quest-jukuren-2027-01-01/mihon/teki-24.js   (読む物: tuyosa-<4種類>-new.json と soku/<20種類>-tuyosa.json・soku/sannin-*.json)
+'use strict';
+const J = require('./kinds.js'), fs = require('fs'), rd = (f) => JSON.parse(fs.readFileSync(__dirname + '/' + f, 'utf8')), OLD = ['katana', 'gauntlet', 'bell', 'bow'], avg = (v) => v.reduce((a, b) => a + b, 0) / v.length;
+const P = Object.fromEntries(Object.keys(J.KINDS).map((k) => [k, rd(OLD.includes(k) ? `tuyosa-${k}-new.json` : `soku/${k}-tuyosa.json`).out])), g = (k, lv) => P[k]['all' + lv].map(([a, b]) => Math.log(b / a)), pc = (x) => `${((Math.exp(x) - 1) * 100).toFixed(1)}%`;
+console.log(`種類 ${Object.keys(P).length}`); for (const lv of [15, 25, 35, 50, 100]) { const by = [0, 1, 2].map((i) => avg(Object.keys(P).map((k) => g(k, lv)[i]))), all = avg(by), one = Object.keys(P).map((k) => [avg(g(k, lv)), J.KINDS[k].name]).sort((a, b) => a[0] - b[0]);
+  console.log(`Lv.${lv}`, '1体だけ', pc(all), '(苦手/中/上手い', by.map(pc).join(' / ') + ')', '3体とも(3回掛け)', pc(all * 3), '| 腕前ごと', by.map((x) => pc(x * 3)).join(' / '), '| 低い', one.slice(0, 3).map(([v, n]) => n + pc(v)).join(' '), '高い', one.slice(-3).map(([v, n]) => n + pc(v)).join(' ')); }
+for (const f of fs.readdirSync(__dirname + '/soku').filter((x) => x.startsWith('sannin-'))) { const o = rd('soku/' + f).out; for (const x of ['A', 'B']) { const a = o['hitori' + x].map(([p, q]) => Math.log(q / p)), b = o['sannin' + x].map(([p, q]) => Math.log(q / p)); console.log(f, x, '1体', a.map(pc).join(' / '), '3体', b.map(pc).join(' / '), '何回掛けか', (avg(b) / avg(a)).toFixed(2)); } }
