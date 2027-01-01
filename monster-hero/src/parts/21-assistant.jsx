@@ -218,35 +218,55 @@ const StoryFitLine = ({ className, style, children }) => {
   React.useLayoutEffect(() => {
     const line = ref.current, box = line && line.parentElement;
     if (!box || style.visibility === 'hidden') return;
+    // 空白の後の「笑」やハートは、折り目の印がなくてもブラウザがそこで折る。
+    // 末尾の印と直前の字が別々の行に出たかだけを調べる。文章には字を足さない。
+    let end = line, tail;
+    while (end.lastChild) end = end.lastChild;
+    const mark = end.nodeType === 3 && end.data.match(/\S(?:[ 　]+[笑wｗ]|[♪♡]|\p{Extended_Pictographic}\uFE0F?)$/u);
+    if (mark) {
+      tail = document.createRange();
+      tail.setStart(end, mark.index);
+      tail.setEnd(end, end.length);
+    }
     const reset = () => {
       box.style.paddingBlock = '';
       line.style.lineHeight = line.style.marginTop = line.style.fontSize = '';
       line.style.webkitTextSizeAdjust = line.style.textSizeAdjust = '';
+      line.style.overflowWrap = style.overflowWrap || '';
     };
-    const fits = () => {
-      // ゲーム内で回した後も、回す前の欄の座標で測る。出現時の動きの間は欄自身が基準になる。
-      const top = line.offsetParent === box ? line.offsetTop : line.offsetTop - box.offsetTop - box.clientTop;
-      return top + line.offsetHeight <= box.clientHeight - 2 && line.scrollWidth <= line.clientWidth + 1;
-    };
-    const fit = () => {
+    const adjust = (whole) => {
       reset();
-      if (!box.clientWidth || fits()) return;
+      // 「これからもよろし／く」のように、欄より少し長い語が途中で折れても高さだけでは分からない。
+      if (whole) line.style.overflowWrap = 'normal';
+      const fits = () => {
+        const top = line.offsetParent === box ? line.offsetTop : line.offsetTop - box.offsetTop - box.clientTop;
+        if (top + line.offsetHeight > box.clientHeight - 2 || line.scrollWidth > line.clientWidth + 1) return false;
+        if (!whole || !tail) return true;
+        const rects = tail.getClientRects();
+        // 行間を詰めると上下の字の外枠が重なるため、先頭の字の中央までで比べる。
+        return rects.length < 2 || rects[0].top + rects[0].height / 2 > rects[rects.length - 1].top;
+      };
+      if (fits()) return true;
       box.style.paddingBlock = '4px';
       line.style.lineHeight = '1.28';
       line.style.marginTop = '2px';
-      if (fits()) return;
+      if (fits()) return true;
       // 拡大済みの実寸から、収まる大きさを0.5px刻みで探す。端末の倍率は二重に掛けない。
       const size = parseFloat(getComputedStyle(line).fontSize);
-      if (!(size > 12)) return;
+      const min = whole ? 13 : 12;
+      if (!(size > min)) return false;
       line.style.webkitTextSizeAdjust = line.style.textSizeAdjust = '100%';
-      let lo = 24, hi = Math.ceil(size * 2);
+      let lo = min * 2, hi = Math.ceil(size * 2);
       while (hi - lo > 1) {
         const mid = Math.floor((lo + hi) / 2);
         line.style.fontSize = mid / 2 + 'px';
         if (fits()) lo = mid; else hi = mid;
       }
       line.style.fontSize = lo / 2 + 'px';
+      return fits();
     };
+    // 長い名前など、通常の字でも収まらない時は途中で折る。読み切れることを優先する。
+    const fit = () => { if (box.clientWidth && !adjust(true)) adjust(false); };
     fit();
     let frame = 0, ro;
     if (typeof ResizeObserver === 'function') {
