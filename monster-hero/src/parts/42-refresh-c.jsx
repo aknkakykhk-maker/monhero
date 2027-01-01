@@ -147,7 +147,8 @@ ${RF_H} [data-auto-settings-section="policy"] .grid>button{display:grid;grid-tem
 ${RF_H} [data-auto-settings-section="policy"] .grid>button>.mhrc-seal{grid-row:1/3;align-self:center}
 ${RF_H} [data-auto-settings-section="policy"] .grid>button>span:nth-child(2){align-self:end}
 ${RF_H} [data-auto-settings-section="policy"] .grid>button>span:nth-child(3){margin-top:1px;font-size:10px;line-height:1.25;color:inherit;opacity:.85}
-${RF_H} [data-auto-settings-section="policy"] .grid>button[aria-pressed="true"]{border:3px solid transparent;color:#fff6dc;background:var(--rc1);box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #5a3d12;text-shadow:0 1px 2px #000}
+/* 選択枠の幅だけ余白を減らし、選ぶ前後で改行と札の高さを保つ */
+${RF_H} [data-auto-settings-section="policy"] .grid>button[aria-pressed="true"]{border:3px solid transparent;padding:1px 3px;color:#fff6dc;background:var(--rc1);box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #5a3d12;text-shadow:0 1px 2px #000}
 ${RF_H} [data-auto-settings-section="policy"] .grid>button[aria-pressed="true"]>span:nth-child(2){color:#ffe9a0;text-shadow:0 0 7px #ffb52e,0 -1px 1px #000}
 .mhrc-stand{position:relative;isolation:isolate;display:flex;width:76px;height:76px;align-items:center;justify-content:center}
 .mhrc-stand::before{content:"";position:absolute;z-index:-1;inset:3px;border-radius:50%;background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat;box-shadow:0 0 0 2px #e0ad45,0 3px 4px #000a}

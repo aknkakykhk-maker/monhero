@@ -32,7 +32,13 @@ const xmasEventDateLabel = (iso, withYear = false) => {
 // 終わりは 4:00 ちょうどなので、画面には1分前の 3:59 と出す(ポスター・告知と同じ)
 // 終わりの「3:59」が夜か朝か紛らわしかった(総点検 AT-2611E-418)。午前0〜9時台は「午前」を付ける
 //  withYear=false は 320 幅の帯の1行に収める版(束8 r1206-011。年を付けると「午/前3:59」と折れていた)
-const xmasEventPeriodText = (withYear = true) => `${xmasEventDateLabel(RAID_XMAS_EVENT.startAt, withYear)} 〜 ${String(xmasEventDateLabel(new Date(Date.parse(RAID_XMAS_EVENT.endAt) - 60000).toISOString())).replace(/ (\d:\d\d)$/, ' 午前$1')}`;
+// 最後の「午前3:59」まで必ず読めるよう、文字を大きくしたときは開始と終了の間でだけ折り返す。
+const xmasEventPeriodText = (withYear = true) => (
+  <>
+    <span className="whitespace-nowrap">{withYear && '開催期間 '}{xmasEventDateLabel(RAID_XMAS_EVENT.startAt, withYear)} 〜</span>{' '}
+    <span className="whitespace-nowrap">{String(xmasEventDateLabel(new Date(Date.parse(RAID_XMAS_EVENT.endAt) - 60000).toISOString())).replace(/ (\d:\d\d)$/, ' 午前$1')}</span>
+  </>
+);
 
 // ボーナスのアイコン(10-core.jsx の _icon に無い形だけ、ここで描く)
 const XMAS_EVENT_ICON_PATHS = {
@@ -197,8 +203,9 @@ const XMAS_EVENT_CSS = `
 }
 @media (orientation: portrait) and (max-height: 720px) {
   [data-xmas-event-head][data-nav] [data-xmas-event-poster] { width: 100%; }
-  [data-xmas-event-head][data-nav] [data-xmas-event-title-band] { width: 100% !important; height: 42px; aspect-ratio: auto !important; }
-  [data-xmas-event-head][data-nav] [data-xmas-event-title-band] > span { flex-direction: row; gap: 8px; }
+  /* 文字を拡大して題と副題が一段に収まらないときは、看板も二段分の高さを取る */
+  [data-xmas-event-head][data-nav] [data-xmas-event-title-band] { width: 100% !important; min-height: 42px; aspect-ratio: auto !important; }
+  [data-xmas-event-head][data-nav] [data-xmas-event-title-band] > span { position: relative; min-height: 42px; flex-flow: row wrap; align-content: center; column-gap: 8px; padding: 2px 4px; }
   [data-xmas-event-head][data-nav] [data-xmas-event-title-band] > span > span:first-child { display: none; }
   [data-xmas-event-head][data-nav] [data-xmas-event-title-band] b { font-size: 16px; }
 }
@@ -356,7 +363,8 @@ const XmasStoryRecord = ({ save }) => {
 
 
 const XMAS_SPECIAL_ENTRY_ART = 'images/events/xmas-special-2026-notice-wide.jpg';
-const XMAS_SPECIAL_ENTRY_TITLE = '光の輪に花が咲くまで';
+const XMAS_SPECIAL_ENTRY_PARTS = ['光の輪に', '花が', '咲くまで'];
+const XMAS_SPECIAL_ENTRY_TITLE = XMAS_SPECIAL_ENTRY_PARTS.join('');
 const xmasSpecialPartName = n => n < 12 ? `第${n + 1}話` : n === 12 ? 'エピローグ' : 'エピソードゼロ';
 // last は読了数ではなく「開いたいちばん先の話」。過去の読み返し、最終話読了と先頭ページを取り違えない。
 function xmasSpecialEntryProgress(b) {
@@ -371,7 +379,7 @@ function XmasSpecialEntryCard({ bookmark, newPart, onOpen }) {
       {newPart != null && <b className="mh-fl-new" aria-label={`${xmasSpecialPartName(newPart)}が新しく開きました`}>NEW</b>}
     </span>
     <span className="mh-fl-entry-foot">
-      <span className="mh-fl-entry-detail"><strong style={JA_LABEL_STYLE}>{jaWrap(XMAS_SPECIAL_ENTRY_TITLE)}</strong><small>{xmasSpecialEntryProgress(bookmark)}</small></span>
+      <span className="mh-fl-entry-detail"><strong style={JA_LABEL_STYLE}>{XMAS_SPECIAL_ENTRY_PARTS.map((text, i) => <React.Fragment key={text}>{i > 0 && <wbr/>}{text}</React.Fragment>)}</strong><small>{xmasSpecialEntryProgress(bookmark)}</small></span>
       <span className="mh-fl-entry-go">物語を進める<ChevronRight size={16}/></span>
     </span>
   </button>;
@@ -650,8 +658,8 @@ const XmasEventScreen = ({ onSpecialBgm, tab = 'story', onTab, onBack, forced = 
           </div>
         ) : <img src={XMAS_EVENT_POSTER_IMG} alt="クリスマスイベント 聖夜の名探偵" className="block h-auto w-auto max-w-full max-h-[13vh]" />}
       </div>
-      <div data-xmas-event-period className="mh-xmas-ribbon mx-auto mb-1.5 max-w-md whitespace-nowrap px-5 py-0.5 text-center text-[11px] font-black text-amber-50">
-        <span className="max-[359px]:hidden">開催期間 {xmasEventPeriodText()}</span>
+      <div data-xmas-event-period className="mh-xmas-ribbon mx-auto mb-1.5 max-w-md whitespace-normal px-5 py-0.5 text-center text-[11px] font-black text-amber-50">
+        <span className="max-[359px]:hidden">{xmasEventPeriodText()}</span>
         <span className="hidden max-[359px]:inline">{xmasEventPeriodText(false)}</span>
       </div>
       <ScreenTabs items={XMAS_EVENT_TABS} value={tab} onChange={(id) => onTab && onTab(id)} />

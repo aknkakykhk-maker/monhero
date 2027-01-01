@@ -167,7 +167,7 @@ const beatQuestSharedGive = (party, farm, key, to, field = party.members) => {
 const BEAT_QUEST_AUTO_HELP = Object.freeze(['bell', 'flute', 'fan', 'tome']);
 const beatQuestAutoPick = (st, i, rnd = Math.random) => {
   const m = st.members[i], list = m.techs.map((id) => ({ id, t: id && beatQuestTechById(m.sp, id, m) })).filter((x) => x.t && !beatQuestTechLocked(st, m, x.t) && beatQuestTechCost(x.t) <= m.guts); if (!list.length) return BEAT_QUEST_REST_ID;
-  const help = list.filter((x) => !!x.t.help || (!(x.t.line > 1) && BEAT_QUEST_AUTO_HELP.includes(x.t.form)));
+  const help = list.filter((x) => beatQuestArmCares(x.t, BEAT_QUEST_AUTO_HELP));
   if (help.length && st.members.some((x) => x.hp > 0 && x.hp / x.hpMax < 0.55) && rnd() < 0.75) return help[Math.floor(rnd() * help.length)].id;
   const hit = list.filter((x) => !help.includes(x) || rnd() < 0.3), l = (hit.length ? hit : list).sort((a, b) => (b.t.pow || 0) - (a.t.pow || 0));
   return l[Math.floor(rnd() * rnd() * l.length)].id;

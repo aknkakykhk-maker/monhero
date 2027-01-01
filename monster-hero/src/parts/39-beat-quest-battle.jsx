@@ -1543,7 +1543,7 @@ const BeatQuestEl = ({ el, s }) => <BeatQuestElementIcon el={el} size={s ? 16 : 
 // 戦いの記録に、かけた追加の効果の名前を足す(「・攻撃ダウン・火傷」)
 //   武器の技は、戻ったライフ(hl)と復活(rise)を数で出し、残りは効果の名前。名前の無い効果だけなら何も足さない
 const beatQuestFxWords = (l) => {
-  if (!l || !(Array.isArray(l.fx) || l.hl > 0)) return []; const list = l.fx || [], arm = beatQuestArmLikeId(l.id);
+  if (!l || !(Array.isArray(l.fx) || l.hl > 0)) return []; const list = l.fx || [], arm = beatQuestArmLikeId(l.id, l.k === 'foe');
   return [...(l.hl > 0 ? [`ライフ回復 +${l.hl.toLocaleString()}`] : []), ...(Number.isInteger(l.rise) ? ['味方1体が復活'] : []), ...list.filter((id) => !arm || !['heal', 'drain', 'revive'].includes(id)).map((id) => (arm ? BEAT_QUEST_ARM_FX_NAMES[id] : (BEAT_QUEST_TECH_FX[id] || {}).name))].filter(Boolean);
 };
 const beatQuestFxLogText = (last) => { const w = beatQuestFxWords(last); return w.length ? `・${w.join('・')}` : ''; };
@@ -1786,8 +1786,10 @@ const BEAT_QUEST_VIEW_CSS = `
 .bqv-tech b{display:flex;gap:4px;font-size:13px;font-weight:900;white-space:nowrap;min-width:0;line-height:1.3}
 .bqv-tech b em{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-style:normal}
 .bqv-tech b i{font-style:normal;font-size:11px;color:#fbbf24}
-/* 技の名前は「…」で切らない。札に入り切らない時だけ、1行に収まる大きさまで字を小さくする */
-.bqv-camp .bqv-tech b em:has(>.fit){container-type:inline-size;overflow:visible;white-space:nowrap;align-self:center}.bqv-tech b em .fit{display:block;text-decoration:none;white-space:nowrap;letter-spacing:0;font-size:min(1em,calc(100cqi / var(--n)))}
+/* 技の名前は「…」で切らない。札に入り切らない時だけ、1行に収まる大きさまで字を小さくする(--k は1行の幅) */
+.bqv-camp .bqv-tech b em:has(>.fit){container-type:inline-size;overflow:visible;white-space:nowrap;align-self:center}.bqv-tech b em .fit{display:block;text-decoration:none;white-space:nowrap;letter-spacing:0;--k:100cqi;font-size:min(1em,calc(var(--k) / var(--n)))}
+/* 1行だと 9.5px より小さくなる長い名前(.two)だけ、言葉の切れ目(wbr)で2行にして、10.5px までの字で出す。1行で足りる幅なら1行のまま */
+.bqv-tech b em .fit.two{--cap:10.5px;white-space:normal;word-break:keep-all;line-height:1.08;font-size:min(1em,max(calc(var(--k) / var(--n)),min(calc(var(--k) / var(--m)),var(--cap),calc((9.51px - var(--k) / var(--n)) * 9999))))}
 .bqv-tech small{font-size:11px;font-weight:700;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
 .bqv-tech small em{font-style:normal;color:#fde68a}
 .bqv-tech small.ds{color:#94a3b8;white-space:normal;word-break:auto-phrase;height:2.8em}
@@ -2076,7 +2078,7 @@ const BEAT_QUEST_CAMP_CSS = `
 .bqv-camp .bqv-wide .bqv-mem .r1 b.long{font-size:12px}
 .bqv-camp .bqv-tech .mhqb-fxs{overflow:visible}
 .bqv-camp .bqv-tech .mhqb-fxs[data-beat-quest-tech-say]{min-width:0;margin-left:0!important}.bqv-camp .bqv-tech [data-beat-quest-tech-say] .mhqb-fxc{flex:0 1 auto;min-width:0;white-space:normal;word-break:auto-phrase;line-height:1.2;text-align:left}
-@media (max-width:345px){.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech:has(>[data-beat-quest-tech-say]):has(>[data-beat-quest-tech-say]){min-height:48px;gap:0 4px;padding-block:3px}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech:has(>[data-beat-quest-tech-say]) :is(b,.bqp-nums){line-height:1.05}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech .mhqb-fxs[data-beat-quest-tech-say]{flex:1 0 100%;margin-top:-1px}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech [data-beat-quest-tech-say] .mhqb-fxc{line-height:1.05}}
+@media (max-width:345px){.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech:has(>[data-beat-quest-tech-say]):has(>[data-beat-quest-tech-say]){min-height:48px;gap:0 4px;padding-block:3px}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech:has(.two):has(>[data-beat-quest-tech-say]):has(>[data-beat-quest-tech-say]){padding-block:4px}.bqv-tech b em .fit.two{line-height:1}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech:has(>[data-beat-quest-tech-say]) :is(b,.bqp-nums){line-height:1.05}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech .mhqb-fxs[data-beat-quest-tech-say]{flex:1 0 100%;margin-top:-1px}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech [data-beat-quest-tech-say] .mhqb-fxc{line-height:1.05}}
 @container bqcamp (max-width:425px) and (max-height:675px){
  .bqv-camp .bqv-scroll>.bqv-R{flex:1 1 0;min-height:0}
  .bqv-camp .bqv-foe{min-height:168px;grid-template-columns:minmax(0,49fr) minmax(0,51fr)}
@@ -3200,7 +3202,7 @@ const BEAT_QUEST_SUPPORT_TEXT = Object.freeze({ heal: '全員のライフ 最大
 // 種類は種類の表(BEAT_QUEST_TECH_KINDS・社長 12/14「わざごとに管理」)から。ガッツ・守りは強化と同じ紫の板
 const BEAT_QUEST_ACT_TONE = Object.freeze({ atk: 'atk', heal: 'heal', buff: 'buff', guts: 'buff', guard: 'def', debuff: 'debuff' }); // 守る技は「防御」のボタンと同じ盾
 const BEAT_QUEST_HELP_SORT = Object.freeze({ bell: 'heal', flute: 'heal', fan: 'guard', gauntlet: 'guard', tome: 'guard', flag: 'guard' }); // 味方だけを助ける武器の技の絵
-const beatQuestActSort = (t) => (t && t.help ? (t.armRole && t.armRole.atkUp ? 'buff' : t.armRole && t.armRole.heal ? 'heal' : BEAT_QUEST_HELP_SORT[t.form]) : typeof beatQuestTechSort === 'function' ? beatQuestTechSort(t) : '') || 'atk'; // 札の絵と、決めるボタンの字が同じ物を読む
+const beatQuestActSort = (t) => (t && t.help ? (!t.armRole ? BEAT_QUEST_HELP_SORT[t.form] : t.armRole.atkUp ? 'buff' : t.armRole.heal || t.armRole.regen || t.armRole.revive ? 'heal' : 'guard') : typeof beatQuestTechSort === 'function' ? beatQuestTechSort(t) : '') || 'atk'; // 札の絵と、決めるボタンの字が同じ物を読む
 const beatQuestActTone = (t) => BEAT_QUEST_ACT_TONE[beatQuestActSort(t)] || 'atk';
 const beatQuestTechCovers = (t) => { const R = t && t.from === 'arm' ? beatQuestTechRole(t) : null; return R && R.cover ? '1' : ''; }; // ほかの味方をかばう技か
 const BQB_INK = { stroke: '#1b0f05', strokeWidth: 1.6, strokeLinejoin: 'round' };
@@ -3964,7 +3966,7 @@ const BEAT_QUEST_POLISH_CSS = `
  .bqv-camp .bqp-wide .bqv-tech small.arm{order:0;font-size:10px;line-height:1.1}.bqv-camp .bqp-wide .bqv-tech:has(>.arm){padding-block:4px}.bqv-camp .bqp-wide [data-beat-quest-guard-tech] small{font-size:10px;letter-spacing:-.06em}
  .bqv-camp .bqp-wide .bqv-tech b svg{display:none}.bqv-camp .bqp-wide .bqv-tech b em{white-space:nowrap;letter-spacing:-.02em}
  .bqv-camp .bqp-main.bqp-wide .bqp-nums{gap:4px;font-size:9px;letter-spacing:-.4px}.bqv-camp .bqp-main.bqp-wide .bqp-nums strong{margin-left:1px;font-size:13px}
- .bqp-wide .bqp-nums .bqv-flames{position:absolute;right:4px;top:7px;display:flex;flex-direction:column}.bqv-camp .bqp-wide .bqv-tech:has(.fit){padding-inline:5px}.bqv-camp .bqp-wide .bqv-tech b:has(>em>.fit){padding-right:9px}.bqv-camp .bqp-wide .bqv-tech b em .fit{letter-spacing:-.06em;font-size:min(1em,calc(107.7cqi / var(--n)))} /* ヘイトの火は右の端に縦に並べ、名前に重ねない */.bqv-camp .bqp-wide .bqv-tech{position:relative}
+ .bqp-wide .bqp-nums .bqv-flames{position:absolute;right:4px;top:7px;display:flex;flex-direction:column}.bqv-camp .bqp-wide .bqv-tech:has(.fit){padding-inline:5px}.bqv-camp .bqp-wide .bqv-tech b:has(>em>.fit){padding-right:9px}.bqv-camp .bqp-wide .bqv-tech b em .fit{letter-spacing:-.06em;--k:107.7cqi}.bqv-camp .bqp-wide .bqv-tech b em .fit.two{--cap:9.6px;line-height:1} /* 名前が2行でも、下の効果まで札に収める */ /* ヘイトの火は右の端に縦に並べ、名前に重ねない */.bqv-camp .bqp-wide .bqv-tech{position:relative}
  .bqv-camp .bqp-wide .bqv-tech.rest small:not(.ds){font-size:9px;letter-spacing:-.05em;text-align:left;overflow:visible;text-overflow:clip}.bqv-camp .bqp-wide .bqv-tech.rest:nth-child(odd) small:not(.ds){text-align:right}
 }
 @container bqcamp (max-width:700px) and (min-aspect-ratio:1/1){
@@ -3975,6 +3977,7 @@ const BEAT_QUEST_POLISH_CSS = `
 @container bqcamp (max-width:700px) and (max-height:380px) and (min-aspect-ratio:1/1){
  .bqv-camp .bqp-main.bqp-wide .bqv-tech:has(>[data-beat-quest-tech-say]){padding:2px 5px;min-height:58px;gap:0}
  .bqv-camp .bqp-main.bqp-wide .bqv-tech:has(>[data-beat-quest-tech-say]) :is(b,.bqp-nums){line-height:14px}
+ .bqv-camp .bqp-main.bqp-wide .bqv-tech:has(.two):has(>[data-beat-quest-tech-say]){padding-block:1px}.bqv-camp .bqp-main.bqp-wide .bqv-tech:has(.two)>.bqp-nums{margin-block:-1px}.bqv-camp .bqp-main.bqp-wide .bqv-tech:has(.two)>[data-beat-quest-tech-say] .mhqb-fxc{line-height:11px} /* 名前も効果も2行の札 */
 }
 /* 低い横: 技のダメージの予想を低くまとめ、順番の顔に重ねない */
 /* 低い横: Lv が2けたになっても、名前を切らない */
@@ -4228,7 +4231,13 @@ body[data-bq-scene-over] [data-beat-quest-coach]:not([data-hold]) :is(.mhbq-coac
 @media(prefers-reduced-motion:reduce){.mhqs.bqp .field-bg,.mhqs.bqp .bqp-hurt .ouch,.bqp-pred{animation:none!important}.mhqs.bqp .hit-readout .num,.mhqs.bqp .party .num{animation:bqShowNumber .01s 1.35s both!important}}
 `;
 // 戦いの札の技の名前。--n … 全角で数えた字数(半角は半分)。札の幅を字数で割った大きさが、字の上限になる
-const BeatQuestTechNm = ({ name }) => <u className="fit" style={{ '--n': Array.from(String(name)).reduce((n, ch) => n + (ch.charCodeAt(0) < 256 ? 0.6 : 1), 0.3) }}>{name}</u>;
+// 技の名前を2行にする時の、言葉の切れ目。下の表 → 「・」の後ろ → バトルカードの折り方(battleCardNameLines)のうち、長い行がいちばん短くなる所。10字ぶんより短い名前は1行のまま
+const BEAT_QUEST_TECH_NM_BREAKS = Object.fromEntries(['ドリル|コンビネーション', 'バコ・ベリー|スプラッシュ', 'ノヴァ|コズミックバン', 'ピアノパラソル|脳天撃', '聖夜の花鐘よ|雪天に鳴れ', '終わらぬ冬よ|万花に還れ', '花束よ|誓いの剣と成れ'].map((x) => [x.replace('|', ''), x]));
+const beatQuestTechNmOf = (name) => { const text = String(name), units = (s) => Array.from(s).reduce((n, ch) => n + (/[A-Z]/.test(ch) ? 0.85 : ch.charCodeAt(0) < 256 ? 0.6 : 1), 0.3), n = units(text); if (n < 10) return { n, m: n, lines: [text] };
+  const dot = text.indexOf('・') + 1, own = Object.hasOwn(BEAT_QUEST_TECH_NM_BREAKS, text) ? BEAT_QUEST_TECH_NM_BREAKS[text] : '', parts = own ? own.split('|') : dot > 0 && dot < text.length ? [text.slice(0, dot), text.slice(dot)] : battleCardNameLines(text);
+  const cuts = parts.slice(1).map((_, i) => [parts.slice(0, i + 1).join(''), parts.slice(i + 1).join('')]).map((l) => [Math.max(...l.map(units)), l]).sort((a, b) => a[0] - b[0])[0];
+  return cuts ? { n, m: cuts[0], lines: cuts[1] } : { n, m: n, lines: [text] }; };
+const BeatQuestTechNm = ({ name }) => { const f = beatQuestTechNmOf(name); return <u className={`fit${f.lines.length > 1 ? ' two' : ''}`} style={{ '--n': f.n, '--m': f.m }}>{f.lines[0]}{f.lines[1] ? <><wbr />{f.lines[1]}</> : null}</u>; };
 const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   const b = st.battle;
   const boss0 = BEAT_QUEST_TURN_BOSSES.find((x) => x.id === b.bossId) || beatQuestTurnWeeklyBoss();

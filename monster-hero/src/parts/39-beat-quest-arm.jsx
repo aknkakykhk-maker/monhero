@@ -134,7 +134,8 @@ const BEAT_QUEST_ARM_LINES = Object.freeze({
     fan: Object.freeze([Object.freeze({ power: 12, guts: 14, stagger: 0.45, say: '敵の次の攻撃 −45%' })]),
   }),
 });
-const beatQuestArmLineOf = (w, sp) => { const n = Number(w && w.line) || 1, L = n > 1 && Object.hasOwn(BEAT_QUEST_ARM_LINES, String(sp)) ? BEAT_QUEST_ARM_LINES[sp] : null; return L && Object.hasOwn(L, w.form) && L[w.form][n - 2] ? n : 1; };
+const BEAT_QUEST_ARM_ALL_ON = typeof BEAT_QUEST_ALL31_ON !== 'undefined' && BEAT_QUEST_ALL31_ON; // 28体も、種族ごとの技の表(39-beat-quest-arm-all.jsx)で戦うか
+const beatQuestArmLineOf = (w, sp) => { const n = Number(w && w.line) || 1; if (n > 1 && BEAT_QUEST_ARM_ALL_ON && Object.hasOwn(BEAT_QUEST_ARM_ALL, String(sp))) return Object.hasOwn(BEAT_QUEST_ARM_TRIAL[sp], w.form + n) ? n : 1; const L = n > 1 && Object.hasOwn(BEAT_QUEST_ARM_LINES, String(sp)) ? BEAT_QUEST_ARM_LINES[sp] : null; return L && Object.hasOwn(L, w.form) && L[w.form][n - 2] ? n : 1; };
 // 落ちる・作る時に付ける系統。どれも同じ割合。1つめは項目を付けない(今までの品と同じ形)
 const beatQuestArmLineRoll = (form, rnd = Math.random) => { const n = Object.hasOwn(BEAT_QUEST_ARM_LINE_KIND, form) ? BEAT_QUEST_ARM_LINE_KIND[form].split('|').length : 1, line = n > 1 ? 1 + Math.min(n - 1, Math.floor(rnd() * n)) : 1; return line > 1 ? { line } : {}; };
 // 系統の働きのひとこと(「かばう」など)。持つ子を決めていない一覧に出す
@@ -145,6 +146,35 @@ const beatQuestArmLineSay = (w) => { const L = w && Object.hasOwn(BEAT_QUEST_ARM
 //   効果の書き方・効き方・説明の文は、武器の技(BEAT_QUEST_ARM_ROLES)と同じ。名前の規則(beatQuestTechFxIds)と型の上乗せ(重撃・クリティカル・省エネ)は使わない
 //   ここに無い子は、下の ownPower・ownLift で弱めた前の形のまま。敵が使う同じ名前の技にも効かない(39-beat-quest-foe-set.jsx)
 const BEAT_QUEST_ARM_PLAIN_SAY = '効果なし';
+const BEAT_QUEST_ARM_EFFECT_LABEL = Object.freeze({
+  reload: () => '次のラウンド使用不可',
+  comboUp: n => `連続使用ごと +${n}%`,
+  reflect: n => `反射 ${n}%`,
+  lastStand: n => `致死回避 ${n}回`,
+  longBuff: n => `味方の強化を${n}ラウンド延長`,
+  longWeak: n => `敵の弱体を${n}ラウンド延長`,
+  perWeak: n => `敵の弱体1つごとに +${n}%`,
+  teamGuts: n => `味方全員のガッツ +${n}`,
+  regen: n => `毎ラウンド ライフ${n}%回復`,
+  heal: n => `味方全員のライフ${n}%回復`,
+  revive: n => `味方1体復活・ライフ${n}%で復活`,
+  elWeak: n => `有利属性：ダメージ +${n}%`,
+  pierce: n => `防御無視 ${n}%`,
+  cover: n => `かばう ${n}%`,
+  first: n => `1手目：ダメージ +${n}%`,
+  defDown: n => `敵の被ダメージ +${n}%`,
+  defUp: n => `味方全員の被ダメージ −${n}%`,
+  atkDown: n => `敵の攻撃 −${n}%`,
+  atkUp: n => `味方全員のダメージ +${n}%`,
+  crit: n => `クリティカル率 +${n}`,
+  stagger: n => `敵の次の攻撃 −${n}%`,
+  spendBuff: n => `強化1つ消費ごと：ダメージ +${n}%`,
+  spendWeak: n => `弱体1つ消費ごと：ダメージ +${n}%`,
+  drain: n => `ライフ吸収 ${n}%`,
+  vsDefDown: n => `敵が防御ダウン中：ダメージ +${n}%`,
+  wall: n => `味方全員の次の被ダメージ −${n}%`,
+  calm: n => `ヘイト −${n}`,
+});
 const BEAT_QUEST_ARM_OWN = Object.freeze({
   Mocchi: Object.freeze({
     'sk-0402': Object.freeze({ power: 10, guts: 13, say: BEAT_QUEST_ARM_PLAIN_SAY }), // もんた
@@ -158,6 +188,7 @@ const BEAT_QUEST_ARM_OWN = Object.freeze({
     'sk-0462': Object.freeze({ power: 7, guts: 11, say: BEAT_QUEST_ARM_PLAIN_SAY }), // しっぽアタック
     'sk-0461': Object.freeze({ power: 7, guts: 13, atkDown: 0.15, turns: 2, say: '敵の攻撃 −15%' }), // ツバはき
   }),
+  ...(BEAT_QUEST_ARM_ALL_ON ? beatQuestArmAllOwn((fx, v) => (fx ? BEAT_QUEST_ARM_EFFECT_LABEL[fx](v) : BEAT_QUEST_ARM_PLAIN_SAY)) : {}),
 });
 // own … その技の役割(武器の役割の1行と同じ形)。これが付いた技は、武器の技と同じ計算・同じ説明で動く
 const beatQuestArmOwnTech = (sp, t) => {
@@ -170,7 +201,7 @@ const beatQuestTechRole = (t) => {
   return R && R.reflect && t.reflect ? { ...R, reflect: t.reflect, say: t.say } : R;
 };
 // 戦いの記録の技の番号から、武器と同じ仕組みの技か(効果の名前を引く所で使う)
-const beatQuestArmLikeId = (id) => /^wa:/.test(String(id || '')) || Object.values(BEAT_QUEST_ARM_OWN).some((L) => Object.hasOwn(L, String(id)));
+const beatQuestArmLikeId = (id, foe = false) => /^wa:/.test(String(id || '')) || !foe && Object.values(BEAT_QUEST_ARM_OWN).some((L) => Object.hasOwn(L, String(id)));
 // ふつうの技の名前(画面に出す)。今の武器の形の技の名前をそのまま使う
 const BEAT_QUEST_ARM_TECH_NAMES = Object.freeze(Object.fromEntries(BEAT_QUEST_WEAPON_FORMS.map((f) => [f.id, f.f.name])));
 // 防ぐ番に、防御の代わりに使える技(守りと回復だけ)
@@ -363,39 +394,27 @@ const BEAT_QUEST_ARM_TRIAL = Object.freeze({
     greatsword1: ['vsDefDown', 0, ['ふらふら斬り', 15, 20, 15], ['狙い澄まして', 20, 25, 20], ['重たいひと振り', 27, 31, 25], ['境目のない空', 36, 39, 30]],
     scythe1: ['drain', 0, ['味見', 11, 17, 15], ['ちょっとちょうだい', 16, 22, 20], ['いただきます', 22, 28, 25], ['残さず丸のみ', 30, 36, 30]],
   },
-});
-const BEAT_QUEST_ARM_EFFECT_LABEL = Object.freeze({
-  reload: () => '次のラウンド使用不可',
-  comboUp: n => `連続使用ごと +${n}%`,
-  reflect: n => `反射 ${n}%`,
-  lastStand: n => `致死回避 ${n}回`,
-  longBuff: n => `味方の強化を${n}ラウンド延長`,
-  longWeak: n => `敵の弱体を${n}ラウンド延長`,
-  perWeak: n => `敵の弱体1つごとに +${n}%`,
-  teamGuts: n => `味方全員のガッツ +${n}`,
-  regen: n => `毎ラウンド ライフ${n}%回復`,
-  heal: n => `味方全員のライフ${n}%回復`,
-  revive: n => `味方1体復活・ライフ${n}%で復活`,
-  elWeak: n => `有利属性：ダメージ +${n}%`,
-  pierce: n => `防御無視 ${n}%`,
-  cover: n => `かばう ${n}%`,
-  first: n => `1手目：ダメージ +${n}%`,
-  defDown: n => `敵の被ダメージ +${n}%`,
-  defUp: n => `味方全員の被ダメージ −${n}%`,
-  atkDown: n => `敵の攻撃 −${n}%`,
-  atkUp: n => `味方全員のダメージ +${n}%`,
-  crit: n => `クリティカル率 +${n}`,
-  stagger: n => `敵の次の攻撃 −${n}%`,
-  spendBuff: n => `強化1つ消費ごと：ダメージ +${n}%`,
-  spendWeak: n => `弱体1つ消費ごと：ダメージ +${n}%`,
-  drain: n => `ライフ吸収 ${n}%`,
-  vsDefDown: n => `敵が防御ダウン中：ダメージ +${n}%`,
-  wall: n => `味方全員の次の被ダメージ −${n}%`,
-  calm: n => `ヘイト −${n}`,
+  ...(BEAT_QUEST_ARM_ALL_ON ? beatQuestArmAllRows() : {}), // 28体(公開の印が切の間は入れない)
 });
 const beatQuestArmTrial = (sp) => Object.hasOwn(BEAT_QUEST_ARM_TRIAL, sp);
+// 28体の武器の技か。同じ種類の武器でも能力が違うので、オート・総合力・印・刻印は、武器の種類でなく技の能力(armRole)を見る(3体は今までどおり種類で見る)
+const beatQuestArmBySp = (t) => BEAT_QUEST_ARM_ALL_ON && !!t && !!t.armRole && Object.hasOwn(BEAT_QUEST_ARM_ALL, String(t.by));
+const beatQuestArmHasFx = (t, ids) => !!t && !!t.armRole && ids.some((k) => t.armRole[k]);
+// 味方が弱った時に選ぶ技(回復と守り)か。forms … 3体を見る時の武器の種類
+const beatQuestArmCares = (t, forms) => (beatQuestArmBySp(t) ? !!t.help && beatQuestArmHasFx(t, ['heal', 'regen', 'revive', 'defUp', 'wall', 'cover', 'lastStand']) : !!t.help || (!(t.line > 1) && forms.includes(t.form)));
+// ボス専用武器のうち、決まった能力が要る3本(あふれた回復・深まる防御ダウン・かばった後)。使い手の技にその能力が無い時は、専用武器の技に替える(空振りさせない)
+const BEAT_QUEST_ARM_UNIQ_TECH = Object.freeze({
+  u_bell: Object.freeze(['regen', 'regen.b', 'ゆれる鈴の音/ぷるんと鳴らす/満ちる響き/あふれる鈴の歌']),
+  u_axe: Object.freeze(['defDown', 'defDown.d', '根を張る刃/足もと縛り/絡みつく大根/大地の根しばり']),
+  u_gauntlet: Object.freeze(['cover', 'cover.c', '曲がり角の番/通せんぼ/迷路の守り手/出口なしの構え']),
+});
+const beatQuestArmUniqSeries = (w, sp) => {
+  const U = BEAT_QUEST_ARM_ALL_ON && Object.hasOwn(BEAT_QUEST_ARM_ALL, sp) && Object.hasOwn(BEAT_QUEST_ARM_UNIQ_TECH, String(w.uniq)) ? BEAT_QUEST_ARM_UNIQ_TECH[w.uniq] : null; if (!U) return null;
+  const own = [1, 2, 3].map((n) => BEAT_QUEST_ARM_TRIAL[sp][w.form + n]).find((s) => s && s[0] === U[0]), G = BEAT_QUEST_ARM_GRADES[U[1]];
+  return own || [G.fx, G.turns, ...U[2].split('/').map((name, i) => [name, ...G.rows[i]])];
+};
 const beatQuestArmRankTech = (w, sp, second = false) => {
-  const line = beatQuestArmLineOf(w, sp), series = BEAT_QUEST_ARM_TRIAL[sp][w.form + line];
+  const line = beatQuestArmLineOf(w, sp), series = beatQuestArmUniqSeries(w, sp) || BEAT_QUEST_ARM_TRIAL[sp][w.form + line];
   if (!series) return null;
   const tier = Math.min(16, Math.max(1, Math.floor(Number(w.tier) || 1))) - 1;
   const band = Math.floor(tier / 4), step = tier % 4;
@@ -614,7 +633,7 @@ const beatQuestArmRows = (st, m, t) => {
   add('taunt', `ヘイト：+${R.taunt}`); add('calm', `ヘイト：−${R.calm}`);
   return out;
 };
-const beatQuestArmGuardTech = (t) => !!t && t.from === 'arm' && (!!t.help || (!(t.line > 1) && BEAT_QUEST_ARM_GUARDS.includes(t.form))); // 味方だけを助ける技と、1つめの守りと回復の武器
+const beatQuestArmGuardTech = (t) => !!t && t.from === 'arm' && (!!t.help || (!t.armRole && !(t.line > 1) && BEAT_QUEST_ARM_GUARDS.includes(t.form))); // 味方だけを助ける技と、(段の表に無い)1つめの守りと回復の武器
 // 敵の番が終わったら、次の1回だけの物(ひるみ・守り)を使い切る
 const beatQuestArmFoeDone = (st) => {
   st.foe.stag = 0; st.aw = 0; beatQuestExFoeDone(st);
