@@ -35,15 +35,20 @@
 
 試練で自分が決めた事(窓口へ知らせた): 数に入るのは成績60・70・75%以上の番だけ / 試練の間だけ、その節目の特性を使える(大槌の「一回休み」などが無いと数えられないため) / 鈴の「灯」は、仲間の1体が持つ / 1人で挑める種類と、仲間が要る種類がある
 
-## 次の1手: 区切り5(技と名前)
+## 区切り5・6でできた物(ジュクレンくん7・2027-01-02)
 
-1. 名前の案117。`BEAT_QUEST_JUKUREN_NAMES`(`39-beat-quest-jukuren.jsx`)に `{ 種族: { 種類: [ランク1〜5] } }`。39組は `BEAT_QUEST_ARM_CAN` の Mocchi・Tiger・Suezo。いまある技(`BEAT_QUEST_ARM_TRIAL`・`BEAT_QUEST_ARM_OWN`・EX・合体技)とかぶらない事を機械で見る。一覧は窓口へ
-2. 技セットの画面 `BeatQuestArmTechSheet`(`39-beat-quest-battle.jsx` の `beatQuestArmTechSet` の近く)に、熟練の技を足す。今は戦いの計算だけが読む(`party.techs` に id があれば使える)。見本は `docs/progress/beat-quest-jukuren-2027-01-01/3-waza-set-*.jpg`。選べる技は `beatQuestJukurenMoves(j, key, sp, forms)`
-3. 覚えた時に、その場で技セットへ入れるボタン(`BeatQuestJukurenUp`)
-4. `/^wa:/` で武器の技を見分けている絵と音の所に `jk:` を足す: `-wield-strike.jsx:9`・`-fx-burst.jsx:19`・`-bout.jsx` の `aura`・`-battle.jsx` の技セット・`BEAT_QUEST_WIELD.of`(その種類の武器を持たせる)
-5. 追い打ちの数は `log[].jk = [{ k, v }]` に入っているが、**まだ画面に出していない**
+- 名前195個(ランク1〜5)。表は `BEAT_QUEST_JUKUREN_NAMES`、検査は `beat-quest-jukuren-names-check.js`(`--md` で一覧を書く)。社長が見るまで仮
+- 技セット・ステータスに熟練の技。覚えた時のボタンは `BeatQuestJukurenPut`
+- 動きと音は `beatQuestJukurenLike`(同じ武器の技の同じランクを借りる。ランク5はランク4の動き)。持つ武器は `beatQuestJukurenHold`
+- 戦いの画面の数は `39-beat-quest-jukuren-meter.jsx`。印は2案(`BEAT_QUEST_JUKUREN_METER_LOOK`)。**社長の選び待ち**。選んだら、もう一方と `window.__mhBeatQuestJukurenMeter` を消す
+- 刀の Lv.30 の試練は3本・14ラウンド。本数とラウンドを替えて測るのは `beat-quest-jukuren-shiren.js --kinds katana --goal 4 --rounds 12`
+- 写真は `beat-quest-jukuren-shots.js --only waza,wazaOff,upwaza,meterA,meterB,meterC`。技の場面は `scene:Tiger:katana:3`、動きと武器の総当たりは `bout`
 
-区切り6: たまる物の印を2案、写真で。数は `st.jk[].S`(刀 `ki`・大砲 `za` など。名前は各働きの頭の注)。
+## 次の1手
+
+1. 印の案が決まったら片方を消す
+2. #11413 が main に入ったら取り込み、`BeatQuestJukurenResult` の `.field .bd` を共通の仕組みへ
+3. ランク5の新しい動き(39組・Lv.100)の進め方は、窓口の返事待ち
 
 ## 罠
 
