@@ -79,7 +79,7 @@
   };
   // 名前は見本の1組だけ(ほかの組は、社長の返事の後)。ランク5は、もともとランク5の技
   const NAMES = { 'Eiki:katana': ['一分咲き', '三分咲き', '七分咲き', '満開一閃', '緋桜六華閃'] };
-  const tech = (sp, kind, rank) => { const [power, guts, v] = RANKS[kind][rank - 1], N = NAMES[`${sp}:${kind}`]; return { name: N ? N[rank - 1] : `熟練の技 ランク${rank}`, rank, power, guts, v, say: KINDS[kind].fx(v) }; };
+  const tech = (sp, kind, rank) => { const [power, guts, v] = RANKS[kind][rank - 1], N = NAMES[`${sp}:${kind}`]; return { name: N ? N[rank - 1] : '熟練の技', rank, power, guts, v, say: KINDS[kind].fx(v) }; };
   const sumAt = (kind, lv, plan = 'small') => { const o = { atk: 0, def: 0, hp: 0, spd: 0 }; for (const x of KINDS[kind].list) if (x.stat && x.lv <= lv) o[x.stat[0]] += x.stat[PLAN[plan]]; return o; };
   // 熟練値: 1体ずつ、持っていた武器の種類ごとに入る。[a] 敵の分 = 20 + 4 × 敵のLv(ボスは2倍)を、持っているだけで50%、その種類の技を1回使うごとに +25% × 成績
   const GAIN = { foe: (lv, boss) => (20 + 4 * lv) * (boss ? 2 : 1), hold: 0.5, use: 0.25, useMax: 8, rate: [[0.95, 1.5], [0.8, 1.2], [0.6, 1], [0, 0.7]], auto: 1, lose: 0.4 };

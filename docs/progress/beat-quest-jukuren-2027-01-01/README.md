@@ -107,7 +107,10 @@
 - 進む量の目安(敵Lv.20・刀Lv.34): ボス1回 +340 でゲージの約7%、手下1回 +140 で約3%
 - ⑥の「16 / 333」も分母をやめ、「育てた武器 16」にした
 
-前と後: ② [縦](mae-ato-2-tate.jpg)・[320](mae-ato-2-tate320.jpg)・[横](mae-ato-2-yoko.jpg) / ④ [縦](mae-ato-4-tate.jpg)・[320](mae-ato-4-tate320.jpg)・[横](mae-ato-4-yoko.jpg)
+- まだ覚えていない物は**全部に「あと ◯Lv.」**を出す(r1226-811)
+- 印の言葉(r1226-811): **常時** = 何を持っていても効く(緑・木の板) / **刀装備中** = 刀を装備している時だけ(赤・紙の左に赤い帯) / **どの武器でも** = 試練に勝った熟練の技。上の「攻撃 +12」「効果 7つ」も同じ印。前と後: [縦](mae-ato-2-shirushi-tate.jpg)・[320](mae-ato-2-shirushi-tate320.jpg)・[横](mae-ato-2-shirushi-yoko.jpg)
+
+数え方の前と後: ② [縦](mae-ato-2-tate.jpg)・[320](mae-ato-2-tate320.jpg)・[横](mae-ato-2-yoko.jpg) / ④ [縦](mae-ato-4-tate.jpg)・[320](mae-ato-4-tate320.jpg)・[横](mae-ato-4-yoko.jpg)
 
 ## 画面
 
