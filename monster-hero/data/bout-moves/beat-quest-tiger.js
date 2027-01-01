@@ -409,6 +409,7 @@
   }
 
   // ==== 炎の組(斧の技) ==== 火の粉蹴り 足先の火の粉だけ / 炎撃(beat-quest-foes.js) 炎をまとう体 / 焔の大狼 体の2倍あまりの炎の狼。炎の絵は、炎撃と同じ物
+  if (M.fireKit) { /* 公開の直後に、古い beat-quest-foes.js と混ざった時は、炎の2技だけ作らない(前の演出で出る)。ほかの技と、とどめの重ねは止めない */
   const { blaze, glow, embers } = M.fireKit, FIRE_T = [0, 1, 2, 3, 4, 5].map((i) => `bqpFire${i}`).concat('bqpHeat', 'bqpSpark');
 
   // ---- 火の粉蹴り: ひと跳びで敵の前へ、背を向けて着地。後ろ足で地面を2度かいて火の粉を起こし、両足でけり上げる。炎は足先にだけ。軽い技なので、画面は炎で埋めない ----
@@ -494,6 +495,9 @@ for (const [k9, mode, al, dx, dy, zw, zh] of [['pwFire4', 'hard-light', 0.62, -0
     se: [['kindle', 'mb-p-fire-s', -7], ['kindle', 'mb-p-gather-l', -9], ['rise', 'mb-p-fire-in', -5, 0.9], ['rise', 'mb-p-howl', -4, 0.85], ['leap', 'mb-p-fire', -6, 0.85], ['leap', 'mb-p-gust-l', -8], ['hit', 'mb-p-claw-l', -4, 0.85], ['hit', 'mb-p-crater', -6], ['hit2', 'mb-p-bite-l', -3, 0.8], ['hit2', 'mb-p-fire-l', -3, 0.9], ['hit2', 'mb-p-boom', -5], ['land', 'mb-p-thud-l', -6], ['land', 'mb-p-fire', -10]],
   };
 
+  finale(M['bq:Tiger・焔の大狼'], -1100, BITE);
+  }
+
   // とどめの時、最後の一撃を当たりに重ねる技
-  for (const [n, t0, at] of [['ワンツー', -470, JAB], ['コンビネーション', -470, C4], ['雷撃コンボ', -580, END], ['落雷共鳴', -880, BIG], ['ブリザード', -900, SMASH], ['突き刺し', -880, BURST], ['氷雷突殺', -880, BURST], ['終狼咆哮', -900, GULP], ['空中回転アタック', -720, DROP], ['焔の大狼', -1100, BITE]]) finale(M[`bq:Tiger・${n}`], t0, at);
+  for (const [n, t0, at] of [['ワンツー', -470, JAB], ['コンビネーション', -470, C4], ['雷撃コンボ', -580, END], ['落雷共鳴', -880, BIG], ['ブリザード', -900, SMASH], ['突き刺し', -880, BURST], ['氷雷突殺', -880, BURST], ['終狼咆哮', -900, GULP], ['空中回転アタック', -720, DROP]]) finale(M[`bq:Tiger・${n}`], t0, at);
 })();
