@@ -155,16 +155,19 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     const keysAfter = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('mh_beat_quest_') && !/_(story|tx|ui|best|rank|weekly|party)_v\d$/.test(k)).sort().join(','));
     check('④ 題の画面と旅の絵は保存のキーを増やさない(見た印は遊び方の案内と同じ箱)', !/opening|title|trip/.test(keysAfter), keysAfter);
     void keysBefore;
-    // ⑤ データを替えた時の開き直し。起動の間はビートクエストの題の絵だけが見え、モンヒロのタイトルに戻ったようには見えない(社長 2026-12-30)
-    await seedRows(2); await page.reload({ waitUntil: 'domcontentloaded' });
-    for (let i = 0; i < 80; i++) { if (await page.locator('.mh-home-player').count()) break; await page.getByRole('button', { name: /TAP TO START|トップ画面へ進む|画面をタップ/ }).first().click({ timeout: 800 }).catch(() => {}); await page.waitForTimeout(500); }
-    for (let i = 0; i < 10; i++) { if (!(await clickText('^(確認|受け取る|閉じる|OK|あとで読む|この助手にする|(?:分|わ)かった！?)$'))) break; await page.waitForTimeout(400); }
+    // ⑤ データを替えた時は、開き直さずにその場で入口へ着く。モンヒロの起動画面は1回も見えない(社長 2026-12-30)
+    const boot = async () => { for (let i = 0; i < 80; i++) { if (await page.locator('.mh-home-player').count()) break; await page.getByRole('button', { name: /TAP TO START|トップ画面へ進む|画面をタップ/ }).first().click({ timeout: 800 }).catch(() => {}); await page.waitForTimeout(500); } for (let i = 0; i < 10; i++) { if (!(await clickText('^(確認|受け取る|閉じる|OK|あとで読む|この助手にする|(?:分|わ)かった！?)$'))) break; await page.waitForTimeout(400); } };
+    await seedRows(2); await page.reload({ waitUntil: 'domcontentloaded' }); await boot();
     check('⑤ ふつうに開いた時は、重ねる絵を出さない', await page.locator('#mh-bq-curtain').count() === 0);
-    await toQuest(); await page.locator('[data-beat-quest-title-continue]').click(); await page.locator('[data-beat-quest-slots] [data-beat-quest-slot="2"]').click();
+    await toQuest(); await page.locator('[data-beat-quest-title-continue]').click(); await page.evaluate(() => { window.__sameDoc = 1; }); await page.locator('[data-beat-quest-slots] [data-beat-quest-slot="2"]').click();
+    await page.waitForFunction(() => BEAT_QUEST_SLOT === 2 && !!document.querySelector('[data-rhythm-hub]') && !document.querySelector('[data-beat-quest-slot-transition]'), null, { timeout: 15000 });
+    check('⑤ データを替えても開き直さず、選んだデータの入口に着く', await page.evaluate(() => window.__sameDoc === 1 && !document.getElementById('mh-bq-curtain')));
+    // 保存できない・終わらない時の逃げ道(開き直し)。その間はビートクエストの題の絵だけが見える
+    await page.evaluate(() => { const p = JSON.parse(beatQuestSlotPickRaw()); beatQuestSlotReturnSet(p, 'enter'); location.reload(); });
     await page.locator('#mh-bq-curtain').waitFor({ timeout: 20000 });
     let bare = 0, seen = 0, hub = false;
     for (let i = 0; i < 400 && !hub; i++) { const q = await page.evaluate(() => { const c = document.getElementById('mh-bq-curtain'), top = document.elementFromPoint(innerWidth / 2, innerHeight / 2), h = !!document.querySelector('[data-rhythm-hub]'); return { cover: !!c && (c === top || c.contains(top)), hub: h && !c, fade: h && !!c }; }).catch(() => null); if (q) { if (q.hub) hub = true; else if (q.cover) seen++; else if (!q.fade) bare++; } await page.waitForTimeout(100); }
-    check('⑤ データを替えると、ビートクエストの絵のまま入口へ着く(モンヒロの起動画面が見えない)', hub && seen > 0 && bare === 0, JSON.stringify({ hub, seen, bare }));
+    check('⑤ 逃げ道の開き直しでも、ビートクエストの絵のまま入口へ着く', hub && seen > 0 && bare === 0, JSON.stringify({ hub, seen, bare }));
     check('⑤ 着いた後は絵が残らず、選んだデータで開いている', await page.locator('#mh-bq-curtain').count() === 0 && await page.evaluate(() => BEAT_QUEST_SLOT) === 2);
     check('画面のエラーが無い', errors.length === 0, errors.slice(0, 3).join(' / '));
   } finally { await browser.close(); server.close(); }

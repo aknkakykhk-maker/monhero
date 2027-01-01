@@ -77,7 +77,13 @@ const masu = (id, baseId, more) => ({ id, baseId, name: id, bondXp: 0, colors: [
 
     const skipId = await app("(BREEDER_MARKET_ITEMS.find(i=>/スキップチケット/.test(i.name))||{}).id");
     await app(`(setOwnedItems({...ownedItems,'${skipId}':5}),setSkipFlow({difficulty:'Normal',itemId:'${skipId}',hero:getActiveMonsterList()[0],allies:[],count:1}),setGameState('SKIP_PICK'))`);
-    await page.evaluate(() => { document.querySelector('[data-skip-count-input]').closest('.absolute').id = 'skip-box'; });
+    // 位置を決めるクラスに頼らず、枚数の欄と同じ画面の候補・決定ボタンを調べる。
+    const listHeight = await page.evaluate(() => {
+      const box = document.querySelector('[data-skip-count-input]').closest('[data-skip-pick]');
+      box.id = 'skip-box';
+      return box.querySelector('[data-skip-list]').clientHeight;
+    });
+    check('スキップチケットの仲間を選ぶ欄に指1つ分の高さがある', listHeight >= 44, listHeight + 'px');
     await run({ name: 'スキップチケット', box: '#skip-box', go: '#skip-box button:text-is("決定")', zero: [], word: '1枚以上を入れてください', plus: '使う枚数を1枚増やす', done: async (n) => { const open = await app('skipConfirmOpen'); return n ? open && (await app('skipFlowCount()')) === n : open; } });
     await app("(setSkipConfirmOpen(false),setSkipFlow(null),setGameState('ITEM_INVENTORY'))");
 

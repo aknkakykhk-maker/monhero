@@ -728,10 +728,12 @@ const msxScriptLoad = (aid) => { const se = msxSuc && msxSuc.script; return se &
 // ---- イベントの見出しの共通の型(r1119-009 段2・docs/progress/monsuc-event-story-design/README.md 4-1) ----
 //   1行目 = 種類の帯(色が種類で決まる)+ 連続物の番号 / 2行目 = 題。どの画面のイベントも、この部品で見出しを出す
 const MSX_EV_KIND = Object.freeze({ story: 'メインストーリー', days: '日々', team: '編成のモンスターのイベント', ikusei: '育成イベント', cup: '大会イベント', issa: '大きな賭け' });
+// 台本のデータと「記録」に残っている見出しの名前を、画面に出す字に替える(データの名前と保存の値は変えない)
+const msxEvHeadWord = (t) => (typeof t === 'string' ? t.replace(/編成の.のイベント/g, MSX_EV_KIND.team) : t);
 function MsxEvHead({ kind = 'ikusei', label, title, className = '', style }) {
   const k = MSX_EV_KIND[kind] ? kind : 'ikusei';
   const lb = label || MSX_EV_KIND[k];
-  return <div className={`v-ev-h k-${k}${className ? ` ${className}` : ''}`} style={style} data-msx-ev-kind={k}>{lb && lb !== title ? <small>{lb}</small> : null}{title}</div>;
+  return <div className={`v-ev-h k-${k}${className ? ` ${className}` : ''}`} style={style} data-msx-ev-kind={k}>{lb && lb !== msxEvHeadWord(title) ? <small>{lb}</small> : null}{msxEvHeadWord(title)}</div>;
 }
 // 連続物の「つづく」の1行(話の終わりに出す)
 function MsxEvNext({ text }) {

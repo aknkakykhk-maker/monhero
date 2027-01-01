@@ -13,6 +13,7 @@
 // Supabase への通信は偽サーバー(fake-friends-server.js)へ差し替える。本物にはつながない。
 'use strict';
 const { passTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const fs=require('fs'),path=require('path'),http=require('http');
 const {createFakeFriendsServer}=require('./fake-friends-server');
 const ROOT=path.resolve(__dirname,'../..'),PORT=9191;
@@ -38,6 +39,7 @@ const runAt=async(playwright,width)=>{
   try{
     browser=await playwright.chromium.launch({executablePath:'/opt/pw-browsers/chromium'});
     const page=await browser.newPage({viewport:{width,height:844}});
+    await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
     const errors=[];page.on('pageerror',e=>errors.push(String(e&&e.message?e.message:e)));
     await page.addInitScript(()=>{window.__mhSupabaseStubbed=true;});
     await page.route('https://zrzevudkbgtxlbvmuziy.supabase.co/**',async(route)=>{

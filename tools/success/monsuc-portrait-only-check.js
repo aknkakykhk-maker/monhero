@@ -10,6 +10,7 @@
 //   ⑤ モンサクの外(HOME)には出さない
 //   保存には触らない(案内は CSS だけで出し入れする)
 const { passTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../..'), PORT = 8977;
 let failed = 0;
@@ -45,6 +46,7 @@ const look = (page) => page.evaluate(() => {
     const open = async ({ touch, vp }) => {
       const ctx = await browser.newContext({ viewport: vp, isMobile: touch, hasTouch: touch, deviceScaleFactor: 1 });
       const page = await ctx.newPage();
+      await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
       await page.addInitScript(() => { window.__mhSupabaseStubbed = true; });
       await page.route(/supabase|functions\/v1/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));   // 本番へ書かない
       await page.addInitScript(seed);

@@ -12,6 +12,7 @@
 //   ④ フレンドの戦績は、ランキングの表をその人のブリーダーの番号で読んで出す(表に無い人は出さない)。図鑑の分母は自分と同じ数
 //   ⑤ 保存(mh_*)を書き換えない・実行時エラーが無い
 const { passTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -43,6 +44,7 @@ const FRIEND = { id: 'friend-x', rank: { user_name: 'フレンドX', breeder_id:
 
 const boot = async (browser, w, h, fresh, errors) => {
   const page = await browser.newPage({ viewport: { width: w, height: h } });
+  await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
   page.on('pageerror', (e) => errors.push(String(e && e.message ? e.message : e)));
   await page.addInitScript(() => { window.__mhSupabaseStubbed = true; });
   // 表の偽物: 自分(self-user)の強さの点数・フレンドの行。ほかは空

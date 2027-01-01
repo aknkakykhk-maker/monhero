@@ -285,7 +285,8 @@ const noScroll = screens.filter(name => {
   // 画面によっては gameState のあとに条件が足してある({gameState==='SKIP_PICK'&&skipFlow&&( など)。
   // その条件を挟んでもコンポーネント名を取り出せるようにする(2026-09-11)
   // 条件は `RELEASE_FLAGS.friends===true&&` のように `===true` を含む形もある(フレンド画面。2026-10)
-  const called = (source.match(new RegExp(`gameState==='${name}'&&(?:[A-Za-z0-9_$.?]+(?:===(?:true|false))?&&)*\\(\\s*<([A-Z][A-Za-z0-9]*)`)) || [])[1];
+  // 「データを替えている間は出さない」(!questSwitching&&)のような打ち消しの条件も挟める(2026-12-30)
+  const called = (source.match(new RegExp(`gameState==='${name}'&&(?:!?[A-Za-z0-9_$.?]+(?:===(?:true|false))?&&)*\\(\\s*<([A-Z][A-Za-z0-9]*)`)) || [])[1];
   if (called) {
     // screenSource は部品が見つからないとき gameState の窓へ落ちる。落ちた結果は
     // 呼び出しの数行でしかないので、「部品そのものが返ってきたとき」だけ信用する

@@ -206,7 +206,7 @@ const beatGearArmorShellsOf = (items) => JSON.stringify((Array.isArray(items) ? 
 //     その間は「防具の段の品を変える書き換え」(強化・進化・分解・合成・段の品の受け取り)だけを断る(armorState() が 'broken')。
 //   ダンジョンの共通の袋(BEAT_GEAR_COMMON)は armor を持たないので、防具の控えで投げることは無い(ミハリ NG 1・12/17)
 const beatGearMakeBag = (keys, own) => {
-  let c = null; let chain = Promise.resolve(); const listeners = new Set();
+  let c = null, retired = false; let chain = Promise.resolve(); const listeners = new Set();
   const armorKey = keys.armor || '';
   let armorBroken = false; // いまの読みで控えが合わなかった(この間は段の品を変えない)
   let armorStuck = false; // 書き込みの途中で戻せたと確かめられなかった(このページでは段の品を変えない・読み直しで直る)
@@ -238,9 +238,12 @@ const beatGearMakeBag = (keys, own) => {
     return { state, record: saved && !armorBroken ? saved.record : null, raw: { gear: g, loadout, codex, meta } };
   };
   const api = {
+    idle: () => chain,
+    retire() { retired = true; listeners.clear(); },
     // 写して読む。戻り値: 共通の持ち物(使える)か null(まだ使わない・今のキーのまま)。投げない
     ready() {
       const p = chain.then(async () => {
+        if (retired) return null;
         if (own) { c = (await readCommon()).state; return c; } // 専用の袋: 写さない・印も見ない(読めなければ null)
         // 写し終えた端末は、見る印・公開の印が無くても共通のキーを読み書きする(窓口の判断 12/13: 古いキーへ戻ると、
         //   その間に拾った物が見えなくなり、次に印を付けても写しが二度走らないため)。まだ写していない端末は印のあるときだけ写す
@@ -261,7 +264,7 @@ const beatGearMakeBag = (keys, own) => {
     // fn(共通の持ち物) → 新しい { gear:{items,mats}, loadout, codex } か null。書けたら新しい共通の持ち物を返す(書けなければ null・元へ戻す)
     apply(fn) {
       const p = chain.then(async () => {
-        if (!c) return null;
+        if (retired || !c) return null;
         const read = await readCommon(); // 書く直前に読み直す
         const cur = read.state, n = fn(cur); if (!n) return null;
         let writes;
@@ -315,7 +318,7 @@ const BEAT_GEAR_COMMON = beatGearMakeBag({ gear: BEAT_GEAR_COMMON_KEY, loadout: 
 //   形は共通の袋と同じ(5枠・素材・図鑑)だが別のキー。ダンジョンの共通の袋(mh_gear_common_*)は読まない・書かない(ダンジョンではそのまま使える)。
 //   前のビートクエストの装備のキー(mh_beat_quest_gear_v1 など)も読まない(消さない・BEAT_QUEST_FRESH_NOTE)
 const BEAT_QUEST_GEAR_BAG_KEYS = Object.freeze({ gear: 'mh_beat_quest_open_bag_v2', loadout: 'mh_beat_quest_open_bag_loadout_v2', codex: 'mh_beat_quest_open_bag_book_v2', armor: BEAT_QUEST_ARMOR_META_KEY });
-const BEAT_QUEST_GEAR_BAG = beatGearMakeBag(BEAT_QUEST_GEAR_BAG_KEYS, true);
+let BEAT_QUEST_GEAR_BAG = beatGearMakeBag(BEAT_QUEST_GEAR_BAG_KEYS, true);
 
 // 保存の窓口。読み書きは1本の列に並べる(同時に書いて片方が消えないように)。読むときは必ず整える
 if (typeof watchOtherTabKey === 'function') watchOtherTabKey(RHYTHM_DUNGEON_RUN_KEY); // 同じ端末のほかの画面で潜りが進んだら、この画面の保存を止めて知らせる(25-storage.jsx)
