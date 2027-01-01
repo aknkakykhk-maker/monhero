@@ -2800,9 +2800,7 @@ const BEAT_QUEST_TRAVEL_CSS = `
 [data-rhythm-hub] .mhbh-party::before{content:"";position:absolute;left:0;right:0;bottom:0;height:73px;background:#23362e var(--旅布) center/100% 100%;pointer-events:none}
 [data-rhythm-hub] .mhbh-mem .plate{background:none;border:0;border-radius:0;box-shadow:none}
 [data-rhythm-hub] .mhbh-mem+.mhbh-mem .plate{border-left:1px solid #c7b38c66}
-[data-rhythm-hub] .mhbh-mem .art{width:125%;height:calc(100% - 77px);filter:drop-shadow(0 2px 1px #42392277)}
-[data-rhythm-hub] .mhbh-mem.mid .art{width:135%}
-[data-rhythm-hub] .mhbh-mem .sh{display:none}
+[data-rhythm-hub] .mhbh-mem .art{filter:drop-shadow(0 2px 1px #42392277)}
 [data-rhythm-hub] .mhbh .mhg-plate,[data-rhythm-hub] .mhbh .mhp-tile,.mhbq-home :is(.mhbq-two,.mhbq-ft) .mhg-plate,.mhbq-map-card .mhg-plate,.mhbq-coach-bubble .mhg-plate{
   min-height:44px;border:0;border-radius:0;background:none;border-image:var(--旅木) 24 fill / 12px;box-shadow:none;color:#fff3d5
 }
@@ -2993,23 +2991,21 @@ const BEAT_QUEST_TRAVEL_CSS = `
 .mhbq-home .mhbq-ft{background:#272b22}
 .mhbq-home .mhbq-ft .mhg-plate{min-height:44px}
 /* 名札は同じ布を3人で分ける。元絵の布は生成り色なので文字を墨色に。 */
-[data-rhythm-hub] .mhbh-party{top:89px}
-[data-rhythm-hub] .mhbh-party::before{height:88px}
-[data-rhythm-hub] .mhbh-mem .plate{height:88px;color:#362b1d}
+[data-rhythm-hub] .mhbh-party{top:89px;--pl:88px} /* --pl … 名札の帯の高さ。3体の足もとは、いつもこの上 */
+[data-rhythm-hub] .mhbh-party::before{height:var(--pl)}
+[data-rhythm-hub] .mhbh-mem .plate{height:var(--pl);color:#362b1d}
 [data-rhythm-hub] .mhbh-mem .plate>b,[data-rhythm-hub] .mhbh-mem .plate>small{flex:none;color:#382b20}
-[data-rhythm-hub] .mhbh-mem .art{bottom:88px;height:calc(100% - 89px)}
 /* 縦: 2行の名前がいる時は、名札の帯を高くして、名前を足もとに重ねない */
-[data-rhythm-hub]:not(.mhbh-wide) .mhbh-party:has(.nmf.ln)::before,[data-rhythm-hub]:not(.mhbh-wide) .mhbh-party:has(.nmf.ln) .mhbh-mem .plate{height:96px}[data-rhythm-hub]:not(.mhbh-wide) .mhbh-party:has(.nmf.ln) .mhbh-mem .art{margin-bottom:8px}
+[data-rhythm-hub]:not(.mhbh-wide) .mhbh-party:has(.nmf.ln){--pl:96px}
 :is([data-rhythm-hub] .mhbh-mem,.mhbq-home .mhbq-mem) [data-beat-quest-stats] :is(i,em){color:#443326!important}
 .mhbq-home .mhbq-mem,.mhbq-home .mhbq-mem :is(b,small,.pos){color:#392e21}
 [data-rhythm-hub] .mhbh-go-t small{color:#f7e7c0;opacity:1}
 /* 横(基本の向き・社長 r1223-710): 名札を低くして(名前と Lv を1行・能力は字と数を横並び)、その分3体を大きく立たせる */
-[data-rhythm-hub].mhbh-wide .mhbh-party::before,[data-rhythm-hub].mhbh-wide .mhbh-mem .plate{height:56px}
+[data-rhythm-hub].mhbh-wide .mhbh-party{--pl:56px}
 [data-rhythm-hub].mhbh-wide .mhbh-mem .plate{display:grid;grid-template-columns:minmax(0,auto) auto;grid-template-rows:auto auto;place-content:center;align-items:center;gap:1px 3px;padding:0 3px}
 [data-rhythm-hub].mhbh-wide .mhbh-mem .plate>b{padding:0}
 [data-rhythm-hub].mhbh-wide .mhbh-mem .plate>[data-beat-quest-stats]{grid-column:1 / -1;justify-self:center}
 [data-rhythm-hub].mhbh-wide .mhbh-mem [data-beat-quest-stats]>span{display:flex;justify-content:space-between;align-items:baseline;gap:2px}
-[data-rhythm-hub].mhbh-wide .mhbh-mem .art{bottom:56px;height:calc((100% - 57px) * .88)}
 /* 体験版は右上の「今週のボスの曲」が無いので、題を1段にして、3体の頭の上を空ける */
 [data-rhythm-hub].mhbh-wide:has(.mhbh-main.solo) .mhbh-title{display:flex;align-items:center;gap:8px;width:auto;max-width:calc(100% - 24px)}
 [data-rhythm-hub].mhbh-wide:has(.mhbh-main.solo) .mhbh-title .logo{width:clamp(112px,20vw,150px);flex:none}
@@ -3017,19 +3013,7 @@ const BEAT_QUEST_TRAVEL_CSS = `
 /* 準備中の字は絵の右上に置く(名前と並べると、横568で下が切れる) */
 [data-rhythm-hub].mhbh-wide .mhbh-pic .lb small{position:absolute;right:4px;bottom:calc(100% + 3px);padding:0 6px;background:#1b1713cc;line-height:16px}
 /* 横568: 幅が足りないので、能力の数字は出さず(酒場と装備工房で見られる)、名前と Lv だけにする。右の列は札を低くして、下の2枚の字まで入れる */
-@media (orientation:landscape) and (max-width:600px),(orientation:portrait) and (max-height:600px){[data-rhythm-hub].mhbh-wide .mhbh-party::before,[data-rhythm-hub].mhbh-wide .mhbh-mem .plate{height:38px}[data-rhythm-hub].mhbh-wide .mhbh-mem .plate{grid-template-columns:minmax(0,1fr);justify-items:center;gap:0}[data-rhythm-hub].mhbh-wide .mhbh-mem .plate>[data-beat-quest-stats]{display:none!important}[data-rhythm-hub].mhbh-wide .mhbh-mem .art{bottom:38px;height:calc((100% - 39px) * .92)}[data-rhythm-hub].mhbh-wide .mhbh .mhbh-utility.mhp-tile{min-height:56px}[data-rhythm-hub].mhbh-wide .mhbh-utility .mhp-tile-pic{height:50px}[data-rhythm-hub].mhbh-wide .mhbh-main .mhbh-go{padding-block:4px}}
-/* 武器を持つ時: まん中の1体を少し奥・少し小さく(縦の三角の並びと同じ・社長 r1223-699)。だれがまん中でも、武器・しっぽ・舌が重ならない。しっぽが右へ長いモンスター(data-tail)は、その分だけ左に立つ */
-[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem{z-index:1}
-[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem.mid{z-index:0}
-[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem.mid .art{left:47%;bottom:88px;height:calc((100% - 57px) * .69)}
-[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem.mid .sh{display:block;left:14%;right:16%;bottom:80px;height:16px;opacity:1;background:radial-gradient(closest-side,rgba(18,22,34,.62),rgba(18,22,34,.42) 55%,transparent)!important;box-shadow:none}
-[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem:first-child .art{left:58%}
-[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem:last-child .art{left:54%}
-[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem[data-tail]:first-child .art{left:48%}
-[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem[data-tail]:last-child .art{left:34%}
-[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem[data-tail]:first-child+.mid .art{left:58%}
-[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem[data-tail]:first-child+.mid .sh{left:25%;right:5%}
-@media (orientation:landscape) and (max-width:600px),(orientation:portrait) and (max-height:600px){[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem:not(.mid) .art{height:calc((100% - 39px) * .84)}[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem.mid .art{bottom:62px;height:calc((100% - 39px) * .68)}[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem.mid .sh{bottom:55px;height:13px}}
+@media (orientation:landscape) and (max-width:600px),(orientation:portrait) and (max-height:600px){[data-rhythm-hub].mhbh-wide .mhbh-party{--pl:38px}[data-rhythm-hub].mhbh-wide .mhbh-mem .plate{grid-template-columns:minmax(0,1fr);justify-items:center;gap:0}[data-rhythm-hub].mhbh-wide .mhbh-mem .plate>[data-beat-quest-stats]{display:none!important}[data-rhythm-hub].mhbh-wide .mhbh .mhbh-utility.mhp-tile{min-height:56px}[data-rhythm-hub].mhbh-wide .mhbh-utility .mhp-tile-pic{height:50px}[data-rhythm-hub].mhbh-wide .mhbh-main .mhbh-go{padding-block:4px}}
 :is([data-rhythm-hub],.mhbq-home,.mhbq-map) .mh-screen-head :is(.mh-button,[data-rhythm-orientation-toggle],[data-rhythm-hub-options]){border:0;border-radius:0;background:none;border-image:var(--旅木) 24 fill / 10px;box-shadow:none;color:#fff3d5}
 
 `;
@@ -3217,6 +3201,7 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx, before = false, arm = null) =
     }
     let full = typeof bakeDyedMonsterCanvas === 'function' ? await bakeDyedMonsterCanvas({ baseId: sp, src: artSrc, masuColors: dyeOf(cs), plainPlace: true }, side) : null;
     if (full && arm) { const plain = full; full = await (arm.bare ? BEAT_QUEST_WEAR_IN.body(plain, arm, artSrc) /* 武器なしで装備だけ */ : BEAT_QUEST_WIELD.onBody(plain, arm, artSrc)); if (full !== plain) { plain.width = 0; plain.height = 0; } }
+    if (full && arm && typeof beatQuestBodyReachPut === 'function') { const side9 = side, cv = full, w = cv.width, reach = document.createElement('canvas'); reach.width = reach.height = 120; try { reach.getContext('2d').drawImage(cv, 0, 0, 120, 120); } catch (_) { /* 測れない時は表だけ */ } const url = await beatQuestCanvasUrl(cv); if (url) beatQuestBodyReachPut(url, reach, 120 * side9 / w); reach.width = 0; return url; }
     return full ? beatQuestCanvasUrl(full) : null;
   };
   const p = beatQuestArtQueue.then(job).catch(() => null);
@@ -3231,71 +3216,11 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx, before = false, arm = null) =
   const drop = (old) => {
     const op = beatQuestArtCache.get(old);
     beatQuestArtCache.delete(old); beatQuestArtDone.delete(old);
-    op.then((u) => { if (u && typeof URL !== 'undefined') try { URL.revokeObjectURL(u); } catch (e) {} });
+    op.then((u) => { if (u) beatQuestBodyReach.delete(u); if (u && typeof URL !== 'undefined') try { URL.revokeObjectURL(u); } catch (e) {} });
   };
   while (beatQuestArtCache.size > BEAT_QUEST_ART_KEEP) drop(beatQuestArtCache.keys().next().value);
   if (arm) for (const old of [...beatQuestArtCache.keys()].filter((k) => k.split('|').length > 4).slice(0, -BEAT_QUEST_ARM_ART_KEEP)) drop(old);
   return p;
-};
-// 全身絵だけの胴体の中心(元絵の幅・高さに対する割合)。足元をそろえる絵は縦を動かさない。
-// 値は共通の表 ART_BODY_AXIS(data/images/images-ally.js)から引く。ここに並べた子だけ寄せる(2026-12-18 の見え方のまま)
-const BEAT_QUEST_BODY_ANCHORS = Object.freeze(Object.fromEntries([['Tiger', 'monsters/tiger.PNG'], ['Ghost', 'monsters/ghost.png'], ['Kyubi', 'monsters/kyubi.png']]
-  .map(([sp, file]) => [sp, Object.freeze([typeof ART_BODY_AXIS === 'object' && ART_BODY_AXIS ? ART_BODY_AXIS[file] : 0.5, 0.50])])));
-const beatQuestBodyArtOffset = (anchor, scale, w, h, iw, ih, mirrored) => {
-  if (!(w > 0 && h > 0 && iw > 0 && ih > 0)) return [0, 0];
-  const ratio = Math.min(w / iw, h / ih);
-  const artW = iw * ratio, artH = ih * ratio;
-  const x = (0.5 - anchor[0]) * (scale ? scale.scale : 1) - (scale ? scale.tx : 0);
-  const y = anchor[1] === 0.5 ? 0 : (0.5 - anchor[1]) * (scale ? scale.scale : 1) - (scale ? scale.ty : 0);
-  return [x * artW * (mirrored ? -1 : 1), y * artH];
-};
-const BeatQuestAnchoredBodyImage = ({ anchor, className, src, style, scale, mirrored, imgRef, dataForm, wield, dress }) => {
-  const ref = React.useRef(null);
-  React.useLayoutEffect(() => { if (imgRef) imgRef.current = ref.current; });
-  React.useLayoutEffect(() => {
-    const img = ref.current;
-    const adjust = () => {
-      const [x, y] = beatQuestBodyArtOffset(anchor, scale, img.clientWidth, img.clientHeight, img.naturalWidth || (scale ? 1 : 0), img.naturalHeight || (scale ? 1 : 0), mirrored); // 焼いた絵(scale がある)は正方形なので、読み終える前から正しい所へ置く
-      const next = `${x.toFixed(2)}px ${y.toFixed(2)}px`;
-      // transform や当たり判定の演出には手を入れない。大きさ・絵が変わった時だけ更新する。
-      if (img.style.translate !== next) img.style.translate = next;
-    };
-    adjust();
-    img.addEventListener('load', adjust);
-    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(adjust) : null;
-    if (ro) ro.observe(img);
-    else window.addEventListener('resize', adjust);
-    return () => {
-      img.removeEventListener('load', adjust);
-      if (ro) ro.disconnect();
-      else window.removeEventListener('resize', adjust);
-    };
-  }, [anchor, src, scale, mirrored]);
-  return <img ref={ref} data-form={dataForm} data-wield={wield} data-dress={dress} className={className} src={src} alt="" draggable={false} style={style} />;
-};
-// 第120話。透明な余白を除いた魔王ムーの高さを、枠の幅の59%と高さの90%の小さい方にそろえる。
-// 横幅から縦横比を保って縮め、高さの上限に当たったら下ぞろえ。攻撃・被弾の transform はそのまま使う。
-const beatQuestMooArtStyle = (ratio, w, h, top = 0, bottom = 0) => {
-  const k = ratio / (h - top - bottom);
-  return Object.freeze({
-    width: `${59 * w * k}%`, maxWidth: '100%', height: 'auto', maxHeight: `${90 * h * k}%`,
-    top: 'auto', marginInline: 'auto', objectPosition: 'center bottom',
-    translate: bottom ? `0 ${100 * bottom / h}%` : undefined,
-  });
-};
-const BEAT_QUEST_MOO_ART = Object.freeze({
-  BqMoo: beatQuestMooArtStyle(1, 1536, 971, 27, 26),
-  BqAwakeMoo: beatQuestMooArtStyle(1.10, 1024, 718),
-  BqFadingMoo: beatQuestMooArtStyle(0.82, 1254, 1254, 8), // 第120話の最後の姿(♪ぽっけ♪の A 案・社長 12/19 決定)。上の透明 8px を除いた高さで魔王ムー100・覚醒110 に対し 82
-});
-const BeatQuestBodyImage = ({ sp, className, src, style, baked = false, mirrored = false, imgRef = null, dataForm, wield, dress }) => {
-  const anchor = Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, sp) ? BEAT_QUEST_BODY_ANCHORS[sp] : null;
-  if (!anchor) {
-    const moo = Object.prototype.hasOwnProperty.call(BEAT_QUEST_MOO_ART, sp) ? BEAT_QUEST_MOO_ART[sp] : null;
-    return <img ref={imgRef} data-form={dataForm} data-wield={wield} data-dress={dress} className={className} src={src} alt="" draggable={false} style={moo ? { ...style, ...moo } : style} />;
-  }
-  const scale = baked && typeof monsterArtScaleOf === 'function' ? monsterArtScaleOf(sp, beatQuestStandSrc(sp), 'object-contain', null) : null;
-  return <BeatQuestAnchoredBodyImage anchor={anchor} className={className} src={src} style={style} scale={scale} mirrored={mirrored} imgRef={imgRef} dataForm={dataForm} wield={wield} dress={dress} />;
 };
 // ── 戦いの場面の変身前の姿(2026-12-20 社長「バトル中は変身前の姿で、攻撃するときだけ変身して攻撃する」・本編は #10355) ──
 // 変身前の姿がある子(フロリエル)は、戦いの場面で待機中は変身前・攻撃の間だけ変身後(立ち絵)。ほかの子は今までどおり。
@@ -3351,7 +3276,7 @@ const beatQuestArtOpen = (url) => { if (!url || typeof Image === 'undefined') re
 // form … 'after' なら変身後の姿(変身前の姿がある子だけ・全身だけ・攻撃の間)。それ以外(一覧・待機・顔)は変身前(2026-12-21 社長「全部ちゃんと変身前に直して」)。
 // formFlash … 姿が出たときに一瞬光る / foot … 武器と装備の分だけ広い絵を、足もとを動かさずに広げる(戦いの場面は、場面の CSS が決める)
 // data-dress … 'wait' は着せている途中・'on' は着けた姿が出ている(待ってから始める場面 39-beat-quest-lvup.jsx が読む)
-const BeatQuestBakedArt = ({ kind, m, size, className, style, centered, mirrored, form = null, formFlash = false, foot = false }) => {
+const BeatQuestBakedArt = ({ kind, m, size, className, style, centered, mirrored, form = null, formFlash = false, foot = false, act = false, bare = false, firm = foot }) => {
   const sp = m ? m.sp : '';
   const before = !!beatQuestBeforeSrc(sp) && !(kind === 'body' && form === 'after');
   const beforeColors = useBeatQuestBeforeColors(m, before);
@@ -3399,15 +3324,15 @@ const BeatQuestBakedArt = ({ kind, m, size, className, style, centered, mirrored
     beatQuestFormFlash(imgRef.current);
   }, [formFlash, formKey, !!src]);
   const formAttr = kind === 'body' && beatQuestBeforeSrc(sp) && form ? (before ? 'before' : 'after') : undefined;
-  const big = url && armed && (BEAT_QUEST_GRIP.has(sp) || armed === 'wear') ? 1 + BEAT_QUEST_GRIP_PAD * 2 : 0;
+  const big = url && armed ? (beatQuestBodyReach.get(url) || { z: 1 + BEAT_QUEST_GRIP_PAD * 2 }).z : 1, wide = big > 1.001;
   const dress = arm && got.url !== null ? (armed ? 'on' : 'wait') : undefined;
-  if (kind === 'body' && centered && src) return <BeatQuestBodyImage sp={sp} src={src} className={className} style={big ? { ...(foot ? { transformOrigin: '50% 100%' } : null), ...style, scale: String(big), '--wk': big } : style} baked={!!url} mirrored={mirrored} imgRef={imgRef} dataForm={formAttr} wield={big ? '' : undefined} dress={dress} />;
+  if (kind === 'body' && centered && src) return <BeatQuestBodyImage sp={sp} src={src} className={className} style={foot || firm || wide ? { ...(foot || firm ? { transformOrigin: '50% 100%' } : null), ...style, ...(wide ? { '--wk': big } : null) } : style} grow={wide ? big : 1} stand={!act} firm={firm && !act} bare={bare} after={!before} baked={!!url} mirrored={mirrored} imgRef={imgRef} dataForm={formAttr} wield={wide ? '' : undefined} dress={dress} />;
   // 焼けるまでの空の枠も <img>(画面ごとの img の大きさの決まりがそのまま効き、焼けたときに位置がずれない)
   return <img ref={imgRef} data-form={formAttr} data-dress={dress} className={className} src={src || BEAT_QUEST_BLANK_IMG} alt="" draggable={false} style={style} />;
 };
 const BeatQuestFace = ({ m, size = 44, className, style }) => <BeatQuestBakedArt kind="face" m={m} size={size} className={className} style={style} />;
 // 全身の絵。wear を書かなければ、今の装備を着けた姿で出る(決まりは 39-beat-quest-outfit.jsx)
-const BeatQuestBody = ({ m, wear, size = BEAT_QUEST_OUTFIT_PX, className, style, centered = true, mirrored = false, form = null, formFlash = false }) => <BeatQuestBakedArt kind="body" m={useBeatQuestOutfit(m, wear)} foot={wear !== 'keep'} size={size} className={className} style={style} centered={centered} mirrored={mirrored} form={form} formFlash={formFlash} />;
+const BeatQuestBody = ({ m, wear, size = BEAT_QUEST_OUTFIT_PX, className, style, centered = true, mirrored = false, form = null, formFlash = false, act = false, firm = wear !== 'keep' }) => <BeatQuestBakedArt kind="body" m={useBeatQuestOutfit(m, wear)} foot={wear !== 'keep'} act={act} firm={firm} bare={wear === 'off'} size={size} className={className} style={style} centered={centered} mirrored={mirrored} form={form} formFlash={formFlash} />;
 const BEAT_HUB_CSS = `
 .mhbh-intro{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(24px + var(--mh-sa-bottom,0px));background:rgba(5,3,16,.5)}
 .mhbh-intro .box{width:min(360px,100%);display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:16px;border:2px solid #fde047;background:#1e1a36;color:#fff;box-shadow:0 4px 0 #0e0a20}
@@ -3439,27 +3364,15 @@ button.mhbh-boss{color:inherit;text-align:left;cursor:pointer}button.mhbh-boss:a
 .mhbh-party{position:absolute;left:4px;right:4px;top:78px;bottom:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .mhbh-mem{position:relative;min-width:0;padding:0;border:0;background:none;color:#fff;-webkit-tap-highlight-color:transparent}
 .mhbh-mem:active{transform:translateY(3px)}
-.mhbh-mem .art{max-width:none;position:absolute;left:50%;bottom:74px;width:160%;height:calc(80% - 74px);transform:translateX(-50%);object-fit:contain;object-position:50% 100%;pointer-events:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
-.mhbh-mem .art[data-wield]{transform:translateX(calc(-50% / var(--wk)));transform-origin:50% 100%} /* 武器の分だけ大きい絵を、同じ体の大きさ・同じ足もとで出す */
-/* 武器を持つ時、縦の背の高い画面: まん中の1体を奥へ上げ、左の1体は武器の分だけ右へ。武器が、となりの顔と名前に重ならず、画面の端でも切れない */
-@media (orientation:portrait) and (min-height:601px) and (max-height:719px){
- [data-rhythm-hub]:not(.mhbh-wide) .mhbh-party.armed .mhbh-mem .art{width:100%}
- [data-rhythm-hub]:not(.mhbh-wide) .mhbh-party.armed .mhbh-mem:first-child .art{left:62%}
-}
-@media (orientation:portrait) and (min-height:720px){
- [data-rhythm-hub]:not(.mhbh-wide) .mhbh-party.armed .mhbh-mem{z-index:1}
- [data-rhythm-hub]:not(.mhbh-wide) .mhbh-party.armed .mhbh-mem.mid{z-index:0}
- [data-rhythm-hub]:not(.mhbh-wide) .mhbh-party.armed .mhbh-mem:not(.mid) .art{height:calc(100% - 89px - 22vw)}
- [data-rhythm-hub]:not(.mhbh-wide) .mhbh-party.armed .mhbh-mem:first-child .art{left:74%}
- [data-rhythm-hub]:not(.mhbh-wide) .mhbh-party.armed .mhbh-mem:last-child .art{left:40%}
- /* 奥の1体は手前の87%。足もとに影を置いて、道の上に立って見せる(社長 r1223-699)。少し右へ寄せ、左に持つ武器を手前の1体に隠さない */
- [data-rhythm-hub]:not(.mhbh-wide) .mhbh-party.armed .mhbh-mem.mid .art{left:68%;width:108.75%;bottom:calc(74px + 24vw);height:calc((100% - 89px - 22vw) * .87)}
- [data-rhythm-hub]:not(.mhbh-wide) .mhbh-party.armed .mhbh-mem.mid .sh{display:block;left:22%;right:-14%;bottom:calc(74px + 24vw - 9px);height:20px;opacity:1;background:radial-gradient(closest-side,rgba(18,22,34,.62),rgba(18,22,34,.42) 55%,transparent)!important;box-shadow:none}
-}
-.mhbh-mem.mid{z-index:1}
+.mhbh-party{--pl:74px;container-type:size;box-sizing:border-box;padding:0 3.4%}
+/* 3体の立ち方(社長 r1223-699 の三角の並び): 両はしは手前、まん中は奥(手前の87%)。どの姿も、体の芯が自分の名前の真ん中。装備を着けても外しても同じ。尻尾や武器が枠から出る時だけ、その1体が縮む(39-beat-quest-body-place.jsx) */
+.mhbh-mem{--rm:calc(100cqh - var(--pl));--z:min(43cqw,var(--rm)*.8);--up:0px;z-index:1}
+.mhbh-mem .art{max-width:none;position:absolute;left:calc(50% - var(--z)/2);bottom:calc(var(--pl) + var(--up));width:var(--z);height:var(--z);object-fit:contain;object-position:50% 100%;pointer-events:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
+.mhbh-mem.mid{z-index:0;--z:calc(min(43cqw,var(--rm)*.8)*.87);--up:min(35cqw,var(--rm) - var(--z)*1.02)}
+.mhbh-party:not(:has(>.mhbh-mem:nth-child(3))) .mhbh-mem{--z:min(33cqw,var(--rm)*.7);--up:0px} /* まだ3体そろわない時は、横に並ぶ */
+@container (max-height:180px){.mhbh-party .mhbh-mem.mhbh-mem{--z:min(27cqw,var(--rm)*1.45);--up:0px}.mhbh-party .mhbh-mem.mid .sh{display:none!important}} /* 背の低い縦(320×568): 奥へ下げる高さが無いので、横に並べて大きく */
 .mhbh-party:has(>.mhbh-mem:only-child),.mhbh-party:has(>.mhbh-mem:first-child:nth-last-child(2)){justify-content:center;grid-template-columns:repeat(auto-fit,33%)}
-.mhbh-mem.mid .art{width:185%;height:calc(92% - 74px)}
-.mhbh-mem .sh{position:absolute;left:10%;right:10%;bottom:70px;height:16px;border-radius:50%;opacity:.7;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
+.mhbh-mem .sh{display:none;position:absolute;left:calc(50% - var(--z)*.42);width:calc(var(--z)*.84);bottom:calc(var(--pl) + var(--up) - 9px);height:20px;border-radius:50%;background:radial-gradient(closest-side,rgba(18,22,34,.62),rgba(18,22,34,.42) 55%,transparent)!important}.mhbh-party:has(>.mhbh-mem:nth-child(3)) .mhbh-mem.mid .sh{display:block}
 .mhbh-mem .plate{position:absolute;left:0;right:0;bottom:0;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;border:1px solid #4b5a8c;background:#141a36;box-shadow:0 3px 0 #070a1a}
 .mhbh-mem .plate b{max-width:100%;padding:0 4px;font-size:13px;font-weight:900;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhbh-mem .plate b.nmf.ln{white-space:normal;word-break:break-all;text-wrap:balance;overflow:visible;padding:0 1px;font-size:10px;line-height:1.05;letter-spacing:-.05em;text-align:center}
@@ -3880,7 +3793,6 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions 
   const [pickSlot, setPickSlot] = React.useState(null), [statusAt, setStatusAt] = React.useState(null); // statusAt … ステータスの画面で最初に見るモンスター
   const hubGear = beatQuestEquipOf(q, true); // 3体に持たせる武器
   const hubStats = beatQuestHubStats(q, hubGear); // 戦いが始まる時の能力(装備の画面・総合力と同じ数)
-  const hubArmed = typeof BEAT_QUEST_WIELD === 'object' && q.party.members.some((m) => beatQuestOutfit(m, hubGear) !== m);
   const hubLocked = beatQuestStarterLocked(q.starter), hubField = new Set(beatQuestFieldParty(q.party, q.starter).members);
   // 物語の進み具合(主役のボタンに「いまの話」を出す)。読めないときは話を出さない
   //   undefined … 読んでいる途中(初めての人の流れを決めるまで入口を描かない) / null … 読めなかった(入口をそのまま出す)
@@ -3924,7 +3836,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions 
       <ViewCss>{BEAT_QUEST_CSS}{BEAT_HUB_CSS}{BEAT_QUEST_TRAVEL_CSS}</ViewCss>
       <div className="mhbh overflow-y-auto">
         {/* いま旅している章の風景と連れていく3体。押すと入れ替え、右上の曲の札は今週のボスへ。 */}
-        <div data-rhythm-hub-stage className="mhbh-stage">
+        <div data-rhythm-hub-stage className="mhbh-stage" data-bq-room={hubField.size < 3 ? 'row' : 'each'}>
           <BeatQuestHowtoButton at="hub" />
           {BEAT_QUEST_SLOTS_ON ? <BeatQuestSlotButton at="hub" /> : null}
           <img className="camp-land" src={typeof mhSmallArt === 'function' ? mhSmallArt(land) : land} alt="" draggable={false} />
@@ -3934,13 +3846,13 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions 
             <img src={(song && song.artwork) || boss.img} alt="" draggable={false} />
             <span><small>今週のボスの曲</small><b>{boss.name}</b><em>{song ? song.displayName : ''}</em>{weak ? <i style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#1e1a36', color: '#e2e8f0' }}>弱点<BeatQuestElementIcon el={boss.weak} size={14} /></i> : null}</span>
           </button>}
-          <div data-rhythm-hub-party className={`mhbh-party${hubArmed ? ' armed' : ''}`}>
+          <div data-rhythm-hub-party className="mhbh-party">
             {q.party.members.map((m, i) => {
               // 3体そろうまで(最初の相棒・12/14)は、まだ入っていない仲間を出さず、入れ替えも開かない
               if (!hubField.has(m)) return null;
               const lv = beatQuestLevelOf(m.exp, m.aw), ms = beatQuestMemberStats(m), el = BEAT_QUEST_ELEMENTS[ms.el];
               return (
-                <button key={i} type="button" data-rhythm-hub-slot={i} data-tail={m.sp === 'Tiger' ? '' : undefined} className={`mhbh-mem${i === 1 ? ' mid' : ''}`} onClick={() => setStatusAt(beatQuestMemberKey(m))}>
+                <button key={i} type="button" data-rhythm-hub-slot={i} className={`mhbh-mem${i === 1 ? ' mid' : ''}`} onClick={() => setStatusAt(beatQuestMemberKey(m))}>
                   <span className="sh" aria-hidden="true" style={{ background: el.color }} />
                   <BeatQuestBody m={m} className="art" />
                   <span className="plate"><b {...beatQuestNmFit(m.name || beatQuestMonName(m.sp))}>{m.name || beatQuestMonName(m.sp)}</b><small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv.lv}<BeatQuestElementIcon el={ms.el} size={20} /></small><BeatQuestStatRow s={hubStats.get(m) || ms} /></span>
@@ -4222,7 +4134,7 @@ const BeatQuestRunResultBody = ({ st, story, firstMode, onMap, onGear }) => {
       </header>
       <BeatQuestStorySaveWarning last={last} />
       {pending.length ? (<>
-        <div className="bqlo-scene" aria-hidden="true" style={beatQuestStoryBattleBgStyle(b)}>{fought.map((m, i) => <span key={i} className="m">{typeof BeatQuestSceneArt === 'function' ? <BeatQuestSceneArt m={m} className="art" /> : <img src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />}</span>)}</div>
+        <div className="bqlo-scene" data-bq-room="row" aria-hidden="true" style={beatQuestStoryBattleBgStyle(b)}>{fought.map((m, i) => <span key={i} className="m">{typeof BeatQuestSceneArt === 'function' ? <BeatQuestSceneArt m={m} firm className="art" /> : <img src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />}</span>)}</div>
         <BeatQuestLoot key={`${run.seed}|${run.replayDropIndex ?? 0}`} st={st} run={run} adventure={kind !== 'boss'} coach={capacityGuide?.[1]} lead={capacityGuide ? capacityGuide[0] : run.replayDrops ? `戦利品を1つ選ぶ(${run.replayDropIndex + 1}/${run.replayDrops.length})` : run.back ? '前に出た戦利品を1つ選ぶ' : '戦利品を1つ選ぶ'} blocked={(id) => beatQuestLootNo(st, run, id)}
           had={<>{got.length ? <div className="had" data-beat-quest-result-had><span>もう手に入れた物</span>{got.map((id, i) => { const info = beatQuestResultDropInfo(id, (run.gotArmor || []).find((x) => x.at === i && x.base === id)); return info ? <b key={i}><i aria-hidden="true"><BeatQuestResultDropArt info={info} /></i>{info.base.name}</b> : null; })}</div> : null}{kind !== 'boss' && !beatQuestResumeDue(b) ? <p className="note" data-beat-quest-result-reload-note>選ぶ前に閉じると、戦利品は消えます。</p> : null}</>}
           onTake={(id) => beatQuestLootTake(run, id)} onSkip={() => beatQuestSkipDrop(run.replayDropIndex, run.seed)} onDiscard={full && hasGearDrop ? () => setTrim(true) : null} dropProps="data-beat-quest-result-drop" />
@@ -4230,10 +4142,10 @@ const BeatQuestRunResultBody = ({ st, story, firstMode, onMap, onGear }) => {
       </>) : <>
       <div className="mhbq-body overflow-y-auto">
         <div className="col l">
-        <div className={`stage${won && beatQuestPaleRun(b) ? ' paleback' /* 第2話: 草原に色が戻る */ : ''}`} aria-hidden="true" style={beatQuestStoryBattleBgStyle(b, true)}>
+        <div data-bq-room="row" className={`stage${won && beatQuestPaleRun(b) ? ' paleback' /* 第2話: 草原に色が戻る */ : ''}`} aria-hidden="true" style={beatQuestStoryBattleBgStyle(b, true)}>
           {fought.map((m, i) => (
             <span key={i} className="mon" style={{ '--d': `${i * 120}ms` }}>
-              {typeof BeatQuestSceneArt === 'function' ? <BeatQuestSceneArt m={m} className="art" /> : <img className="art" src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />}
+              {typeof BeatQuestSceneArt === 'function' ? <BeatQuestSceneArt m={m} firm className="art" /> : <img className="art" src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />}
             </span>
           ))}
         </div>

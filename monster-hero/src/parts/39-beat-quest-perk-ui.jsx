@@ -53,7 +53,7 @@ const BeatQuestPerkScreen = ({ st, story, first = '', wide = false, onBack, back
   const note = !st.farmOk ? <BeatQuestFarmBad st={st} /> : !ok ? <p className="mhqg-warn" role="alert">アビリティの記録を読み込めません</p> : bad ? <p className="mhqg-warn" role="alert">保存できませんでした。もう一度お試しください。</p> : null;
   return (<div data-mh-screen data-beat-quest-gear="perk" className="mhqg bqq bqk-s"><BeatQuestGearStyle /><ViewCss>{BQQ_CSS + (wide ? BQQ_WIDE_CSS : '') + BQK_CSS + (wide ? BQK_WIDE_CSS : '') + (beatQuestLabMode(story) ? BQL_ROOM_CSS : '')}</ViewCss>
     <div className="mhqg-hd"><ScreenHead title="アビリティ" onBack={toList ? () => open(0) : onBack} backLabel={toList ? '一覧へ' : backLabel} compact right={beatQuestGearHeadRight(null)} /></div>
-    <div className="sc"><div className="m"><BeatQuestBody m={m} /></div><div className="nm">{name}<b>Lv.{lv}</b></div>
+    <div className="sc"><div className="m" data-bq-room="one"><BeatQuestBody m={m} /></div><div className="nm">{name}<b>Lv.{lv}</b></div>
       {field.length > 1 ? <div className="who" role="group" aria-label="モンスター">{field.map((x) => { const k = beatQuestMemberKey(x), n = beatQuestPerkWaiting(st, x); return <button key={k} type="button" data-beat-quest-perk-who={k} aria-pressed={k === key} aria-label={x.name || beatQuestMonName(x.sp)} onClick={() => turn(x)}><BeatQuestFace m={x} size={36} /><BeatQuestPerkBadge n={n} /></button>; })}</div> : null}</div>
     <div className="rt">{cur ? <>
       <div className="bqk-rail" role="group" aria-label="節目">{rail.map((n) => <button key={n} type="button" data-beat-quest-perk-step={n} className={has(n) ? 'ok' : ''} aria-pressed={n === cur} disabled={n > lv} onClick={() => open(n)}>{n <= lv ? `Lv${n}` : n}</button>)}</div>

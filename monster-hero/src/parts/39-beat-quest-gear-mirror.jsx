@@ -50,7 +50,7 @@ const BeatQuestMirrorBody = ({ home, target, id, ahead = [] }) => {
     const look = () => { const im = el.querySelector('img'), to = beatQuestArtDone.get(T.key); if (done || !im || !to || im.src !== to || !im.complete) return; done = true; void beatQuestMirrorGlow(el, beatQuestArtDone.get(H.key), to); };
     el.addEventListener('load', look, true); look(); return () => { done = true; el.removeEventListener('load', look, true); };
   }, [T.key, ok]);
-  return <><div className="fg" ref={box} data-beat-quest-mirror-body={ok ? id : bad ? 'bad' : 'wait'}><BeatQuestBody m={ok ? target : home} wear="keep" size={BEAT_QUEST_MIRROR_PX} /></div>{bad ? <p className="nt" role="alert" data-beat-quest-mirror-bad>絵を読み込めませんでした</p> : null}</>;
+  return <><div className="fg" data-bq-room="one" ref={box} data-beat-quest-mirror-body={ok ? id : bad ? 'bad' : 'wait'}><BeatQuestBody m={ok ? target : home} wear="keep" firm size={BEAT_QUEST_MIRROR_PX} /></div>{bad ? <p className="nt" role="alert" data-beat-quest-mirror-bad>絵を読み込めませんでした</p> : null}</>;
 };
 // 姿と比べ。now・next は { m, uid, cap }。why 変わらないわけ・score 総合力の差・msg 先に読む言葉(失う技・だれから外すか)・tail 終わりの一言・ahead 先に焼く姿
 const BeatQuestMirror = ({ bg, now, next, why, hid, score, msg, tail = null, ahead, label = '替えた後', ...rest }) => {
@@ -67,8 +67,8 @@ const BEAT_QUEST_MIRROR_CSS = `
 .bqmr{flex:1 1 0;min-height:0;display:grid;grid-template:"st as" minmax(0,1fr) "inf inf" 104px / minmax(0,1fr) 116px;gap:3px 6px;color:#302214;border:1px solid transparent;border-image:var(--gw-paper) 24 fill / 11px stretch;padding:5px 6px}.bqmr[data-arm="1"]{grid-template-rows:minmax(0,1fr) 122px}
 .bqmr .st{grid-area:st;position:relative;min-width:0;min-height:0;overflow:hidden;border:1px solid #826441;background:#2c241b}
 .bqmr .st>.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:64% 30%;filter:brightness(.74)}
-.bqmr .fg{position:absolute;inset:14% 0 3%;container-type:size;display:flex;align-items:flex-end;justify-content:center}
-.bqmr .fg img{--s:min(100cqh,100cqw);flex:none;width:var(--s);height:var(--s);max-width:none;max-height:none;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 4px 4px #04060c99)}.bqmr .fg img[data-wield]{transform-origin:50% 100%}
+.bqmr .fg{position:absolute;inset:0 0 3%;container-type:size;display:flex;align-items:flex-end;justify-content:center}
+.bqmr .fg img{--s:min(100cqh,100cqw);flex:none;width:var(--s);height:var(--s);max-width:none;max-height:none;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 4px 4px #04060c99)}
 .bqmr .fg[data-beat-quest-mirror-body=wait]::after{content:'着替え中…';position:absolute;right:6px;bottom:2px;padding:0 6px;font-size:11px;line-height:17px;font-weight:900;color:#fff4de;background:#1d1712cc;animation:bqmrWait .15s .25s both}@keyframes bqmrWait{from{opacity:0}}
 .bqmr .st>em{position:absolute;left:0;top:0;padding:0 8px;font-size:12px;line-height:19px;font-weight:900;font-style:normal;color:#fff4de;background:#4b3521}
 .bqmr .nt{position:absolute;left:0;right:0;bottom:0;margin:0;padding:2px 4px;text-align:center;font-size:11px;line-height:15px;font-weight:900;color:#fff4de;background:#1d1712e0}

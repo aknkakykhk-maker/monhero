@@ -119,7 +119,7 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
     <BeatQuestKitSub data-beat-quest-board-act="bag" data-beat-quest-gear-inv-open onClick={onBag}>持ち物 {bagN}</BeatQuestKitSub>
     {typeof BEAT_QUEST_ITEMS_ON !== 'undefined' && BEAT_QUEST_ITEMS_ON ? <BeatQuestKitSub data-beat-quest-board-act="items" aria-label="隊の道具" onClick={() => { void beatQuestItemsAsk('bag'); }}>道具</BeatQuestKitSub> : null}
     <BeatQuestKitGo data-beat-quest-board-act="grow" data-beat-quest-farm-open disabled={!growOpen} onClick={() => onView('grow', row[0] || '')}>{growOpen ? '育てる ▶' : `第${BEAT_QUEST_FARM_OPEN.plus}話の後に育てる`}</BeatQuestKitGo></div>;
-  const mon = <div className="bqgb-mon"><img className="bg" src={beatQuestLabMode(story) ? BEAT_QUEST_LAB_BG : 'images/story-bg/forest_night.jpg'} alt="" draggable={false} /><div className="mon"><BeatQuestBody m={m} wear={baseGear} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} /></div></div>;
+  const mon = <div className="bqgb-mon"><img className="bg" src={beatQuestLabMode(story) ? BEAT_QUEST_LAB_BG : 'images/story-bg/forest_night.jpg'} alt="" draggable={false} /><div className="mon" data-bq-room="one"><BeatQuestBody m={m} wear={baseGear} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} /></div></div>;
   const bare = bqgStatsOf(m, {}, true), plus = (k) => stats[k] - bare[k]; // 装備で増えた分(武器・防具・アクセ。社長 r1226-611)
   const nums = <div className="bqgb-nums"><BeatQuestForceCells st={st} id={key} />{BQG_STAT_ROWS.map(([k, label]) => <div key={k}><span>{label}</span><b className="num">{stats[k].toLocaleString()}</b><small className={plus(k) < 0 ? 'dn' : plus(k) ? 'up' : ''} data-beat-quest-gear-plus={k}><i>装備</i>{plus(k) ? `${plus(k) > 0 ? '+' : '−'}${Math.abs(plus(k)).toLocaleString()}` : '—'}</small></div>)}</div>;
   const small = <div className="bqgb-strip">{slots.map(slotFig)}</div>;
@@ -200,9 +200,8 @@ const BQGB_CSS = `
 .bqgb .bqgb-fav{position:absolute;left:0;top:0;z-index:2;padding:0 4px;font-size:10px;line-height:15px;font-weight:900;color:#fff;background:#b3261e}
 .bqgb-mon{position:relative;min-width:0;min-height:0;overflow:hidden;border:1px solid #826441}
 .bqgb-mon>.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:64% 30%;filter:brightness(.74)}
-.bqgb-mon .mon{position:absolute;inset:6% 0 0;display:flex;align-items:flex-end;justify-content:center}
-.bqgb-mon .mon img{max-width:100%;max-height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 4px 4px #04060c99)}
-.bqgb-mon .mon img[data-wield]{transform-origin:50% 100%}.bqgb-mon .mon:has(img[data-wield]){inset:12% 5% 0}
+.bqgb-mon .mon{position:absolute;inset:0}
+.bqgb-mon .mon img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 4px 4px #04060c99)}
 .bqgb-nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));color:#302215;background:#d7b582 var(--gw-cloth) center/cover}
 .bqgb-nums>div{min-width:0;display:flex;flex-direction:column;justify-content:center;text-align:center;border:0 solid #8a6c4299}
 .bqgb-nums small{font-size:11px;line-height:13px;font-weight:800;color:#6b5434;white-space:nowrap}.bqgb-nums small.up{color:#1c6b34}.bqgb-nums small.dn{color:#a32a1a}.bqgb-nums small i{font-style:normal}

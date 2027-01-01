@@ -593,6 +593,10 @@
       "role": "ビートクエストの持ち物で押した物の詳細の窓: 武器 BeatQuestArmDetail・防具とアクセ BeatQuestStoryGearDetail(物語・修行)。装備の効き目を短い文にする beatQuestGearSays"
     },
     {
+      "file": "39-beat-quest-body-place.jsx",
+      "role": "ビートクエストの全身の姿の置き方(r1226-849)。体の芯を置き場の真ん中へ寄せる BeatQuestBodyImage・尻尾と武器まで枠(data-bq-room)に入る大きさにする beatQuestBodyRoomFit。見せるだけで、保存・戦いの計算には触らない"
+    },
+    {
       "file": "39-beat-quest-outfit.jsx",
       "role": "ビートクエストの「隊の1体 → 装備を着けた姿」の入口。全身を出す BeatQuestBody が必ずここを通る・お話に立つ子の姿の元 beatQuestCastMon・場面を開く前に着せておく beatQuestOutfitWarm。見せるだけで、保存・戦いの計算には触らない"
     },

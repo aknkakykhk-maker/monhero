@@ -189,10 +189,10 @@ const BeatQuestGrow = ({ grow, bg, onDone, onOut = null }) => {
     <svg className="defs" aria-hidden="true"><defs><linearGradient id="bqluGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fffbe0" /><stop offset=".47" stopColor="#ffe04d" /><stop offset=".47" stopColor="#ff9d12" /><stop offset="1" stopColor="#ffcb3a" /></linearGradient></defs></svg>
     <div className="stage" style={bg || undefined}><i className="bg" /><i className="dk" /><canvas ref={backRef} aria-hidden="true" />
       <div className={`lay ga n${all.length}`} style={{ '--xe': (use ? 3.1 : 1.95) + 0.75 + 0.64 * exp.toLocaleString().length }}><div className="xp"><p><span>{use ? '共有経験値' : '経験値'}</span><BeatQuestLvupPlus /><b data-v={exp.toLocaleString()}>{exp.toLocaleString()}</b></p>{shared ? <small>共有経験値 +{shared.toLocaleString()}</small> : null}</div>
-        <div className="list">{all.map((r) => <div key={r.key} className="u"><div className="art"><BeatQuestSceneArt m={r.m} wear={null} size={px} /></div>
+        <div className="list">{all.map((r) => <div key={r.key} className="u"><div className="art" data-bq-room="one"><BeatQuestSceneArt m={r.m} wear={null} size={px} /></div>
           <div className="tx"><p className="nm">{nameOf(r.m)}<span><BeatQuestLvupLv />{r.lv0}</span></p><div className="bar"><i style={{ transform: `scaleX(${Math.max(0.001, r.p0)})` }} /><s><u /></s></div><p className="left">次の Lv まで <b>{r.left0.toLocaleString()}</b></p></div></div>)}</div></div>
       {n ? <div className={`lay up n${n}`} style={{ '--em': em }}><div className="ttl"><i className="cr l" aria-hidden="true" /><i className="cr r" aria-hidden="true" /><BeatQuestLvupTitle /></div>
-        <div className="list">{rows.map((r) => <div key={r.key} className="u"><div className="art"><BeatQuestSceneArt m={r.m} wear={null} size={px} /></div>
+        <div className="list">{rows.map((r) => <div key={r.key} className="u"><div className="art" data-bq-room="one"><BeatQuestSceneArt m={r.m} wear={null} size={px} /></div>
           <div className="tx"><div className="lvs"><p className="nm">{nameOf(r.m)}</p>
             <p className="lv"><span className="old"><BeatQuestLvupLv /><b>{r.lv0}</b><i /></span><span className="big"><BeatQuestLvupLv gold /><b className="new" data-v={r.lv0}>{r.lv0}</b></span></p></div>
             <ul>{r.st.map(([k, a, b]) => <li key={k}><span>{k}{b > a ? <em>+{(b - a).toLocaleString()}</em> : null}</span><b>{a.toLocaleString()}</b></li>)}</ul>
@@ -220,7 +220,7 @@ ${BEAT_QUEST_NUM_FACE}
 .bqlu .ttl{position:absolute;z-index:3}.bqlu .cr{position:absolute;z-index:-1;top:var(--ct,-66%);left:50%;width:var(--cw,48%);aspect-ratio:.8;background:url('images/fx/celebrate/level-crest.webp') 0 0/200% 100% no-repeat;opacity:0;transform-origin:100% 78%;margin-left:calc(var(--cw,48%)*-1)}.bqlu :is(.n2,.n3) .cr{--ct:-52%;--cw:32%}.bqlu .cr.r{background-position:100% 0;transform-origin:0 78%;margin-left:0}.bqlu .ttl svg{display:block;width:100%;height:auto;overflow:visible}.bqlu .ch{transform-box:fill-box;transform-origin:50% 60%}
 .bqlu .list{position:absolute;display:grid}
 .bqlu .u{position:relative;min-width:0;min-height:0}
-.bqlu .art{position:relative;transform-origin:50% 100%}.bqlu .art :is(img,canvas){position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none;object-fit:contain;object-position:center bottom}
+.bqlu .art{position:relative;transform-origin:50% 100%}.bqlu .art :is(img,canvas){position:absolute!important;inset:0 6%;width:88%!important;height:100%!important;max-width:none;object-fit:contain;object-position:center bottom}
 .bqlu .tx{position:relative;z-index:2;min-width:0}
 .bqlu .nm{font:900 var(--nm)/1.25 var(--bq-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-text-stroke:3px #1a0a08;paint-order:stroke;padding:0 3px}
 /* Lv: 新しい数字がこの場面で1番大きい。前の数字は左に小さく残り、くらべられる */
@@ -256,9 +256,9 @@ ${BEAT_QUEST_NUM_FACE}
 .bqlu .ttl{left:7cqw;right:7cqw;top:calc(4cqh + var(--mh-sa-top,0px))}
 .bqlu .list{left:0;right:0;top:calc(4cqh + 21cqw + var(--mh-sa-top,0px));bottom:calc(3cqh + var(--mh-sa-bottom,0px));gap:1.5cqh}
 .bqlu .n1{--nm:20px;--lv:min(90cqw / var(--em),17cqh);--st:clamp(13px,2cqh,17px)}
-.bqlu .n1 .u{display:grid;grid-template-rows:minmax(0,1fr) auto}.bqlu .n1 .art{margin:0 6cqw}.bqlu .n1 .tx{padding:1cqh 5cqw 0}.bqlu .n1 .nm{text-align:center}.bqlu .n1 .lv{justify-content:center}.bqlu .n1 ul{margin-top:1.6cqh}
+.bqlu .n1 .u{display:grid;grid-template-rows:minmax(0,1fr) auto}.bqlu .n1 .tx{padding:1cqh 5cqw 0}.bqlu .n1 .nm{text-align:center}.bqlu .n1 .lv{justify-content:center}.bqlu .n1 ul{margin-top:1.6cqh}
 .bqlu :is(.n2,.n3){--nm:14px;--lv:min(51cqw / var(--em),10cqh);--st:clamp(10px,2.9cqw,13px)}.bqlu :is(.n2,.n3) li{padding-inline:.35em}.bqlu :is(.n2,.n3) li em{letter-spacing:-.04em;font-size:1.05em}
-.bqlu :is(.n2,.n3) .u{display:grid;grid-template-columns:45cqw minmax(0,1fr);align-items:center;padding-right:3cqw}.bqlu :is(.n2,.n3) .art{height:100%;margin-right:5cqw}.bqlu :is(.n2,.n3) .art:has(img[data-wield]){margin:0 0 0 5cqw} /* 左に持つ武器を、画面の端で切らない */.bqlu :is(.n2,.n3) ul{margin-top:6px}
+.bqlu :is(.n2,.n3) .u{display:grid;grid-template-columns:45cqw minmax(0,1fr);align-items:center;padding-right:3cqw}.bqlu :is(.n2,.n3) .art{height:100%}.bqlu :is(.n2,.n3) .art :is(img,canvas){inset:0 10%;width:80%!important} /* 跳ねて大きくなる時も、武器が画面の端で切れない幅 */.bqlu :is(.n2,.n3) ul{margin-top:6px}
 .bqlu .n2 .list{grid-template-rows:repeat(2,minmax(0,1fr))}.bqlu .n3 .list{grid-template-rows:repeat(3,minmax(0,1fr))}
 /* 横: 1体は左に大きく・右に字。2〜3体は横に並べる */
 @container bqlu (min-aspect-ratio:1/1){
@@ -270,6 +270,6 @@ ${BEAT_QUEST_NUM_FACE}
 .bqlu :is(.n2,.n3){--nm:min(4.2cqh,16px);--lv:min(30cqw / var(--em),20cqh);--st:min(3.4cqh,13px)}
 .bqlu :is(.n2,.n3) .ttl{left:35.5cqw;right:35.5cqw;top:2cqh}.bqlu :is(.n2,.n3) .list{top:16cqh;bottom:2.5cqh;gap:1.4cqw}.bqlu .n2 .list{left:14cqw;right:14cqw}
 .bqlu .n2 .list{grid-template:minmax(0,1fr) / repeat(2,minmax(0,1fr))}.bqlu .n3 .list{grid-template:minmax(0,1fr) / repeat(3,minmax(0,1fr))}
-.bqlu :is(.n2,.n3) .u{grid-template:minmax(0,1fr) auto / minmax(0,1fr);align-items:stretch;padding:0}.bqlu :is(.n2,.n3) .tx{padding:0;justify-self:center;width:100%}.bqlu :is(.n2,.n3) .lvs{position:relative;width:max-content;margin:0 auto}.bqlu :is(.n2,.n3) .nm{position:absolute;left:0;top:-.1em;font-size:var(--nm)}.bqlu :is(.n2,.n3) .art,.bqlu :is(.n2,.n3) .art:has(img[data-wield]){margin:0}.bqlu :is(.n2,.n3) ul{margin-top:1.6cqh}
+.bqlu :is(.n2,.n3) .u{grid-template:minmax(0,1fr) auto / minmax(0,1fr);align-items:stretch;padding:0}.bqlu :is(.n2,.n3) .tx{padding:0;justify-self:center;width:100%}.bqlu :is(.n2,.n3) .lvs{position:relative;width:max-content;margin:0 auto}.bqlu :is(.n2,.n3) .nm{position:absolute;left:0;top:-.1em;font-size:var(--nm)}.bqlu :is(.n2,.n3) ul{margin-top:1.6cqh}
 }
 `;

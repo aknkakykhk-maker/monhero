@@ -218,8 +218,7 @@ const BEAT_QUEST_WIELD = {
     const K = BEAT_QUEST_WIELD_KIDS[arm.sp], [base, wim] = await Promise.all([msxFxLoadImg(src), this.img(arm.art)]); if (!cv || !base || !wim) return null; // 武器の絵が読めない時は、武器なしの絵を出す
     const W = cv.width, iw = base.naturalWidth, ih = base.naturalHeight, d = (typeof monsterArtScaleOf === 'function' && monsterArtScaleOf(arm.sp, src, 'object-contain', null)) || { scale: 1, tx: 0, ty: 0 }, z = W / Math.max(iw, ih) * d.scale, x0 = W / 2 + d.tx * W - iw * z / 2, y0 = W / 2 + d.ty * W - ih * z / 2;
     if (BEAT_QUEST_GRIP.has(arm.sp)) return BEAT_QUEST_GRIP.onBody(cv, arm, wim, iw, ih, z, x0, y0); const [bx, by, bw, bh] = K.box, o = beatQuestWieldBake(base, arm.sp, arm.form, wim, bh * z); if (!o) return cv; const pic = (x) => x.drawImage(o.cv, x0 + (bx + o.x * bw) * z, y0 + (by + o.y * bh) * z, o.w * bw * z, o.h * bh * z);
-    if (arm.wear && BEAT_QUEST_WEAR_IN.still) { const p = Math.round(W * BEAT_QUEST_GRIP_PAD), out = beatQuestWieldCv(W + p * 2, W + p * 2, (x) => x.translate(p, p * 2)), x = out.getContext('2d'), body = (g) => g.drawImage(cv, 0, 0); if (!(await BEAT_QUEST_WEAR_IN.still(arm, x, body, pic, iw, ih, z, x0, y0))) { body(x); pic(x); } o.cv.width = o.cv.height = 1; return out; } // 装備の見た目(39-beat-quest-wear.jsx)
-    const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; pic(c); o.cv.width = o.cv.height = 1; return cv;
+    { const p = Math.round(W * BEAT_QUEST_GRIP_PAD), out = beatQuestWieldCv(W + p * 2, W + p * 2, (x) => x.translate(p, p * 2)), x = out.getContext('2d'), body = (g) => g.drawImage(cv, 0, 0); if (!(arm.wear && BEAT_QUEST_WEAR_IN.still && await BEAT_QUEST_WEAR_IN.still(arm, x, body, pic, iw, ih, z, x0, y0))) { body(x); pic(x); } o.cv.width = o.cv.height = 1; return out; } // 回りの空き(武器の先を、絵の端で切らない)は、ほかの種族の絵と同じ。装備の見た目は 39-beat-quest-wear.jsx
   },
   // 技の舞台: 面へ置く絵を list へ足し、f.arm に場所を覚える。t … msxFxTrim の戻り値。場所は、置いた立ち絵の四角に対する割合
   async stage(f, stand, t, m, list) {

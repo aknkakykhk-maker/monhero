@@ -39,8 +39,8 @@ const BEAT_QUEST_ACT_CSS = `
 [data-bq-act] .pic{--s:max(100cqw,100cqh);position:absolute;width:var(--s);height:var(--s);left:calc((100cqw - var(--s))*.5);top:calc((100cqh - var(--s))*.42)}
 [data-bq-act^="drum"][data-wide] .pic{transform-origin:41% 72.6%;transform:translate(calc(50cqw - 40px),calc((100cqh - 6px) - ((100cqh - var(--s))*.42 + var(--s)*.726))) scale(.62)}
 [data-bq-act] .cut{position:absolute;inset:0;background-size:100% 100%}
-[data-bq-act] span{position:absolute;overflow:hidden}[data-bq-act^="drum"] span{overflow:visible}
-[data-bq-act] b{display:block;width:100%;height:100%}[data-bq-act] b>*{display:block;width:100%!important;height:100%!important;object-fit:contain;object-position:50% 100%;translate:none!important}
+[data-bq-act] span{position:absolute;clip-path:inset(-60% -60% 0)}[data-bq-act^="drum"] span{clip-path:none}
+[data-bq-act] b{display:block;width:100%;height:100%}[data-bq-act] b>*{display:block;width:100%!important;height:100%!important;object-fit:contain;object-position:50% 100%}
 [data-bq-act^="drum"] b{transform-origin:50% 100%;animation:bqHop .5s .35s 3 cubic-bezier(.3,.7,.4,1) both}[data-bq-act="drumHide"] b{animation:bqHop .5s .35s 2 cubic-bezier(.3,.7,.4,1),bqHide .35s 1.6s ease-in both}
 [data-bq-act] .road{position:absolute;width:160cqw;height:160cqw;left:-57.6cqw;top:calc(100cqh - 156cqw);background:url(images/story-bg/bq_field_gate.webp) 0 0/100% 100%}
 [data-bq-act^="peek"] b{animation:bqPeekTwo 1.8s var(--wait) both}[data-bq-act="peekFar"] b{filter:brightness(.16);animation:bqPeek 1.7s .8s infinite both}

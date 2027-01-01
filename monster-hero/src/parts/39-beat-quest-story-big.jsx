@@ -12,7 +12,7 @@ const BeatQuestStoryBig = ({ script, step, ids, onEnd }) => {
   // 置き場: 主役(sp)は真ん中の手前・ほかは左の奥と右の奥。描く順は奥から
   const at = (x) => (x === sp ? 'c' : sps.filter((y) => y !== sp).indexOf(x) === 0 ? 'l' : 'r'), text = beatQuestBigText(line);
   return (
-    <div key={`big${step}`} data-bq-big={kind} data-wheat={wheat ? '' : undefined} data-cont={cont ? '' : undefined} data-n={sps.length} aria-hidden="true" style={{ '--land': `${kind === 'three' ? BEAT_QUEST_BIG_HOP + (sps.length - 1) * BEAT_QUEST_BIG_STEP + BEAT_QUEST_BIG_LAND : 900}ms` }}><ViewCss>{BEAT_QUEST_BIG_CSS}</ViewCss>
+    <div key={`big${step}`} data-bq-room="each" data-bq-big={kind} data-wheat={wheat ? '' : undefined} data-cont={cont ? '' : undefined} data-n={sps.length} aria-hidden="true" style={{ '--land': `${kind === 'three' ? BEAT_QUEST_BIG_HOP + (sps.length - 1) * BEAT_QUEST_BIG_STEP + BEAT_QUEST_BIG_LAND : 900}ms` }}><ViewCss>{BEAT_QUEST_BIG_CSS}</ViewCss>
       <div className="pic">{wheat ? <><i className="pale" /><i className="gold" /><i className="sway" /></> : <i />}</div>
       {kind === 'join' ? <i className="ray" /> : null}
       {[...sps].sort((a, b) => (a === sp) - (b === sp)).map((x) => <span key={x} className={`${at(x)}${x === sp ? ' star' : ''}`} style={{ '--i': kind === 'three' ? sps.indexOf(x) : at(x) === 'r' ? 1 : 0 }}><i className="sh" /><i className="dust" /><b><BeatQuestBody m={beatQuestCastMon(x)} className="art" /></b>{kind === 'three' ? <em>とん</em> : null}</span>)}
@@ -34,8 +34,7 @@ const BEAT_QUEST_BIG_CSS = `
 [data-bq-big]>span{position:absolute;left:calc(var(--x) - var(--w)/2);top:calc(var(--f) - var(--w));width:var(--w);height:var(--w)}
 [data-bq-big]>.l{--x:20cqw;--f:87cqh;--w:min(27cqw,55cqh)}[data-bq-big]>.r{--x:80cqw;--f:87cqh;--w:min(27cqw,55cqh)}[data-bq-big]>.c{--x:50cqw;--f:94cqh;--w:min(32cqw,60cqh)}
 [data-bq-big][data-n="2"]>.l{--x:24cqw}[data-bq-big][data-n="2"]>.c{--x:60cqw}[data-bq-big="join"]>.c{--w:min(36cqw,64cqh);--f:97cqh} /* 横は、跳ねても頭が板に届かない大きさ */
-[data-bq-big]>.l:has(img[data-wield]){margin-left:min(7cqw,30px)} /* 左に持つ武器を、画面の端で切らない */
-[data-bq-big] b{position:absolute;inset:0;display:block;transform-origin:50% 100%}[data-bq-big] b>*{display:block;width:100%!important;height:100%!important;object-fit:contain;object-position:50% 100%;translate:none!important}
+[data-bq-big] b{position:absolute;inset:0;display:block;transform-origin:50% 100%}[data-bq-big] b>*{display:block;width:100%!important;height:100%!important;object-fit:contain;object-position:50% 100%}
 [data-bq-big] .sh{position:absolute;left:11%;right:11%;bottom:-4.5%;height:12%;border-radius:50%;background:radial-gradient(closest-side,#1a0f06b8,#1a0f0670 55%,#1a0f0600)}
 [data-bq-big] .dust{position:absolute;left:0;right:0;bottom:-5%;height:13%;opacity:0;background:radial-gradient(closest-side,#fff1d2,#fff1d200) 0 100%/34% 100% no-repeat,radial-gradient(closest-side,#fff1d2,#fff1d200) 100% 100%/34% 100% no-repeat}
 [data-bq-big="three"]>span{--t:calc(${BEAT_QUEST_BIG_HOP}ms + var(--i)*${BEAT_QUEST_BIG_STEP}ms)}
@@ -53,8 +52,8 @@ const BEAT_QUEST_BIG_CSS = `
 [data-bq-big] .sign span{position:relative;color:#3a210f;font:900 min(25px,3.9cqw)/1.35 sans-serif;white-space:nowrap;letter-spacing:.02em}[data-bq-big] .sign span:first-child{padding-left:16px}[data-bq-big] .sign span:last-child{padding-right:16px}[data-bq-big="join"] .sign span:first-child{color:#a32a1c}
 @container (max-aspect-ratio:1/1){
 [data-bq-big] .pic{--v:.9;--g:90cqh}[data-bq-big][data-wheat] .pic{--v:.9}
-[data-bq-big]>.l{--x:27cqw;--f:67cqh;--w:min(54cqw,32cqh)}[data-bq-big]>.r{--x:73cqw;--f:67cqh;--w:min(54cqw,32cqh)}[data-bq-big]>.c{--x:50cqw;--f:88cqh;--w:min(70cqw,42cqh)}
-[data-bq-big="join"]>.c{--w:min(80cqw,46cqh);--f:90cqh}[data-bq-big][data-n="2"]>.l{--x:24cqw;--f:73cqh}[data-bq-big][data-n="2"]>.c{--x:63cqw;--w:min(74cqw,44cqh)}
+[data-bq-big]>.l{--x:25cqw;--f:64cqh;--w:min(50cqw,32cqh)}[data-bq-big]>.r{--x:75cqw;--f:64cqh;--w:min(50cqw,32cqh)}[data-bq-big]>.c{--x:50cqw;--f:88cqh;--w:min(62cqw,38cqh)}
+[data-bq-big="join"]>.c{--w:min(70cqw,42cqh);--f:90cqh}[data-bq-big][data-n="2"]>.l{--x:24cqw;--f:73cqh}[data-bq-big][data-n="2"]>.c{--x:63cqw;--w:min(74cqw,44cqh)}
 [data-bq-big] .sign{padding-top:calc(5cqh + 14px)}[data-bq-big] .sign::before,[data-bq-big] .sign::after{height:calc(5cqh + 100px)}
 [data-bq-big] .sign p{flex-direction:column;align-items:center;padding:20px 14px 22px}[data-bq-big] .sign p>span{padding:0 20px!important;font-size:min(27px,6.9cqw)}[data-bq-big="three"] .sign p>span{font-size:min(24px,6.1cqw)}[data-bq-big="join"] .sign p>span:first-child{font-size:min(38px,calc(74cqw/var(--n)))}
 }
