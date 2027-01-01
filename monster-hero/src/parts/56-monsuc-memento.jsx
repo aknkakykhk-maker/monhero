@@ -8,7 +8,7 @@
 //   MsxSeaMem … 育成のホームの飾り(この育成で効いている品) / MsxMemHome … モンサクの最初の画面の飾りと「記念の品」の窓
 const MSX_MEMO_KEY = 'mh_monsuc_memento_v1';
 const MSX_MEMO_MAX = 200;
-const MSX_MEMO_LOOK = Object.freeze({ xmas1: Object.freeze({ art: 'images/success/season/xmas/ornament.webp', from: '1年目の12月「雪の夜のプレゼント」' }), hw1: Object.freeze({ art: 'images/success/season/hw/charm1.webp', from: '1年目の10月「かぼちゃのランタン」' }), hw2: Object.freeze({ art: 'images/success/season/hw/charm2.webp', from: '2年目の10月「おばけとかくれんぼ」' }), hw3: Object.freeze({ art: 'images/success/season/hw/charm3.webp', from: '3年目の10月「お菓子の宝さがし」' }) });
+const MSX_MEMO_LOOK = Object.freeze({ xmas1: Object.freeze({ art: 'images/success/season/xmas/ornament.webp', from: '2年目の12月「雪の夜のプレゼント」' }), hw1: Object.freeze({ art: 'images/success/season/hw/charm1.webp', from: '2年目の10月「かぼちゃのランタン」' }), hw2: Object.freeze({ art: 'images/success/season/hw/charm2.webp', from: '3年目の10月「おばけとかくれんぼ」' }), hw3: Object.freeze({ art: 'images/success/season/hw/charm3.webp', from: '4年目の10月「お菓子の宝さがし」' }) });
 const msxMemoId = (k) => typeof k === 'string' && k.length <= 32 && /^[a-z][a-z0-9_]*$/.test(k);
 const msxMemoNorm = (raw) => {
   const o = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}; const obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}); const got = {}; const by = {};
