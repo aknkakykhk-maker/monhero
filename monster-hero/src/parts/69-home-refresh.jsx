@@ -14,11 +14,11 @@ const HOME_REFRESH_CSS = `
 .mh-home-refresh .mh-hr-header .mh-home-player-copy strong{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:1.25;font-weight:800;color:var(--hr-ink)}
 .mh-home-refresh .mh-hr-header .mh-home-player-copy strong[data-long],.mh-home-refresh .mh-hr-header .mh-home-player-copy strong[data-fit="2"]{font-size:11px;letter-spacing:-.04em}
 .mh-home-refresh .mh-hr-header .mh-home-player-copy strong[data-fit]{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-.mh-home-refresh .mh-hr-level{display:flex;width:max-content;transform-origin:left center;align-items:baseline;gap:3px;line-height:1;margin-top:3px;color:#ffd96a;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mh-home-refresh .mh-hr-level{display:flex;width:max-content;transform-origin:left center;align-items:baseline;gap:3px;line-height:1;margin-top:2px;color:#ffd96a;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mh-home-refresh .mh-hr-level span{font-size:11px;font-weight:900}
 .mh-home-refresh .mh-hr-level strong,.mh-home-refresh .mh-hr-header .mh-home-player-copy .mh-hr-level strong{display:inline;font-size:24px;font-weight:950;line-height:1;letter-spacing:-.02em;color:inherit;white-space:nowrap;text-shadow:0 2px 0 #4a2f05}
 .mh-home-refresh .mh-hr-level[data-long] strong{font-size:18px!important}
-.mh-home-refresh .mh-hr-money{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:5px;box-sizing:border-box;width:clamp(86px,27cqw,124px);min-height:52px;padding:0 clamp(5px,10cqw - 30px,7px) 0 clamp(4px,10cqw - 30px,9px);background:none;border:0;border-left:1px solid #e3c27a55;border-right:1px solid #e3c27a55;color:var(--hr-ink);font-variant-numeric:tabular-nums;white-space:nowrap;container-type:inline-size}
+.mh-home-refresh .mh-hr-money{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:3px;box-sizing:border-box;width:clamp(86px,27cqw,124px);min-height:52px;padding:0 clamp(5px,10cqw - 30px,7px) 0 clamp(4px,10cqw - 30px,9px);background:none;border:0;border-left:1px solid #e3c27a55;border-right:1px solid #e3c27a55;color:var(--hr-ink);font-variant-numeric:tabular-nums;white-space:nowrap;container-type:inline-size}
 .mh-home-refresh .mh-hr-money-row{display:flex;align-items:center;justify-content:flex-end;gap:3px;width:max-content;transform-origin:right center;line-height:1.1}
 .mh-home-refresh .mh-hr-money-row svg{flex:none}
 .mh-home-refresh .mh-hr-money-row [data-hr-value]{font-size:min(17px,calc((100cqi - 18px)/(var(--hr-number-len) * .62)));font-weight:950}
@@ -119,12 +119,15 @@ button[data-quick-anywhere][data-home-refresh][data-screen="HOME"] > span{line-h
 .mh-home-refresh [data-home-face-spot]{position:absolute;pointer-events:none;width:28px;height:24px;right:6px;top:4px}
 .mh-home-refresh .mh-hr-board [data-home-face-spot]{top:-13px;right:-3px}
 .mh-home-refresh .mh-hr-nav{position:relative;z-index:4;flex:none;min-width:0}
+/* ここから4つは、端末で字を大きくしている時(data-hr-bigtext)だけ。ふつうの大きさの見た目は変えない */
+.mh-home-refresh[data-hr-bigtext] .mh-hr-level{margin-top:3px}
+.mh-home-refresh[data-hr-bigtext] .mh-hr-money{gap:5px}
 /* 下の5つは長い名前の分だけ幅を譲り合う。他の画面にある共通のナビは変えない。 */
-.mh-home-refresh .mh-hr-nav .mh-home-refresh-nav{grid-template-columns:repeat(5,minmax(max-content,1fr))}
-.mh-home-refresh .mh-hr-nav .mh-home-refresh-nav button{grid-template-columns:auto;justify-content:center;grid-template-rows:33px auto}
-.mh-home-refresh .mh-hr-nav .mh-home-refresh-nav button span{line-height:1.1}
+.mh-home-refresh[data-hr-bigtext] .mh-hr-nav .mh-home-refresh-nav{grid-template-columns:repeat(5,minmax(max-content,1fr))}
+.mh-home-refresh[data-hr-bigtext] .mh-hr-nav .mh-home-refresh-nav button{grid-template-columns:auto;justify-content:center;grid-template-rows:33px auto}
+.mh-home-refresh[data-hr-bigtext] .mh-hr-nav .mh-home-refresh-nav button span{line-height:1.1}
 @media(max-width:355px),(orientation:landscape) and (max-height:450px){
- .mh-home-refresh .mh-hr-nav .mh-home-refresh-nav button{grid-template-rows:27px auto}
+ .mh-home-refresh[data-hr-bigtext] .mh-hr-nav .mh-home-refresh-nav button{grid-template-rows:27px auto}
 }
 /* 案内(チュートリアル)が指す所は、入っている段ごと暗幕より前に出して光らせる */
 .mh-home-refresh :is(.mh-hr-header,.mh-hr-news,.mh-hr-board,.mh-hr-nav):has(.is-tutorial-spot){z-index:90001;overflow:visible}
@@ -257,7 +260,16 @@ const watchHomeRefreshText = (root) => {
   if (!root) return;
   const labels = root.querySelectorAll('.mh-hr-type,.mh-hr-signs .mh-home-event-badge,.mh-hr-reward>span,.mh-hr-level,.mh-hr-money-row');
   const name = root.querySelector('.mh-hr-header .mh-home-player-copy>strong');
+  // 端末の設定で字が大きく出ているか。10px の字を置いて高さで見る
+  const bigText = () => {
+    const probe = document.createElement('span');
+    probe.textContent = 'あ'; probe.setAttribute('aria-hidden', 'true');
+    probe.style.cssText = 'position:absolute;visibility:hidden;font-size:10px;line-height:1;display:block';
+    root.appendChild(probe); const h = probe.offsetHeight; probe.remove();
+    return h > 11;
+  };
   const fit = () => {
+    root.toggleAttribute('data-hr-bigtext', bigText());
     if (name) {
       name.removeAttribute('data-fit');
       for (let step = 1; step <= 2 && name.scrollWidth > name.clientWidth; step++) name.setAttribute('data-fit', String(step));
