@@ -114,7 +114,7 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
       </section>);
   };
   // 技の付け替え・EX・合体技・アビリティ・経験値・名前・染めるは、ステータス(39-beat-quest-status.jsx)へ移した(社長 r1226-336「役割で分ける」)。ここは付け替えと育てるだけ
-  const growOpen = beatQuestFarmOpen(story, 'plus'), extra = beatQuestTrialForm() ? [] : [['awake', '覚醒', () => onView('awake')], ['weekly', '今週のボス', weekly]]; // 体験版の形では出さない
+  const growOpen = beatQuestFarmOpen(story, 'plus'), extra = !beatQuestWeeklyShown(story) ? [] : [['awake', '覚醒', () => onView('awake')], ['weekly', '今週のボス', weekly]]; // 体験版の形と、まだ開けない間は出さない
   const buttons = <div className="bqgb-acts">{extra.map(([id, label, fn]) => <BeatQuestKitSub key={id} data-beat-quest-board-act={id} {...(id === 'awake' ? { 'data-beat-quest-awake-open': '' } : {})} onClick={fn}>{label}</BeatQuestKitSub>)}
     <BeatQuestKitSub data-beat-quest-board-act="bag" data-beat-quest-gear-inv-open onClick={onBag}>持ち物 {bagN}</BeatQuestKitSub>
     {typeof BEAT_QUEST_ITEMS_ON !== 'undefined' && BEAT_QUEST_ITEMS_ON ? <BeatQuestKitSub data-beat-quest-board-act="items" aria-label="隊の道具" onClick={() => { void beatQuestItemsAsk('bag'); }}>道具</BeatQuestKitSub> : null}

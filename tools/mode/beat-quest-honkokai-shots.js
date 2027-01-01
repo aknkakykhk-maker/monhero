@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ビートクエストの本公開の形(全部入り・31体・第3章まで)で、入口を1つずつ開き、止め絵と「案内が出たか」を控える。
 //   node tools/mode/beat-quest-honkokai-shots.js --state <beat-quest-playthrough.js の state-*.json> --out <フォルダ> [--size 390x844] [--scale 1] [--scene hub,tavern,weekly,gear,awake,forge,lap,rank,status] [--trial] [--old] [--mas N]
-//   --trial … 体験版の形のまま開く(前後を比べる時) / --old … 新しい案内を見た事にして、足す前の画面を撮る / --mas N … 本編のマスモンを N 体持っている端末にする / --next … 出た案内を「次へ」と本物のボタンで進め、1枚ずつ撮る
+//   --trial … 体験版の形のまま開く(前後を比べる時) / --like-real … まだ開けない物(今週のボス・覚醒・進化)を閉じた、本公開と同じ見え方 / --old … 新しい案内を見た事にして、足す前の画面を撮る / --mas N … 本編のマスモンを N 体持っている端末にする / --next … 出た案内を「次へ」と本物のボタンで進め、1枚ずつ撮る
 //   保存は撮るブラウザの中だけ。外の網は全部切る(本番の Supabase へは1件も送らない)。公開の印は触らない
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs');
@@ -22,15 +22,15 @@ const run = async (browser, scene) => {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, deviceScaleFactor: SCALE, serviceWorkers: 'block' }), page = await ctx.newPage(); let n = 0;
   page.on('pageerror', (e) => say(`[${scene}] ★画面のエラー ${String(e).slice(0, 200)}`));
   await page.route((u) => !/^(localhost|127\.0\.0\.1)$/.test(u.hostname) && /^https?:$/.test(u.protocol), (r) => (/supabase\.co$/.test(new URL(r.request().url()).hostname) ? r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }) : r.abort()));
-  await page.addInitScript(([st, trial, seen, mas]) => {
-    if (!trial) { window.__mhBeatQuestFull = true; window.__mhBeatQuestPortTry = true; window.__mhBeatQuestIslandTry = true; window.__mhBeatQuestAll31 = true; }
+  await page.addInitScript(([st, trial, seen, mas, like]) => {
+    if (!trial) { window.__mhBeatQuestFull = true; window.__mhBeatQuestPortTry = true; window.__mhBeatQuestIslandTry = true; window.__mhBeatQuestAll31 = true; if (like) window.__mhBeatQuestLikeReal = true; }
     window.__mhSupabaseStubbed = true; if (sessionStorage.getItem('mh_hk')) return;
     for (const [k, v] of Object.entries(st)) localStorage.setItem(k, v);
     if (trial) localStorage.removeItem('mh_beat_quest_preview_proto'); else localStorage.setItem('mh_beat_quest_preview_proto', '1');
     if (seen) { const t = JSON.parse(localStorage.getItem('mh_beat_quest_open_tutorial_v2') || '{"v":1,"seen":[]}'); t.seen = [...new Set([...(t.seen || []), ...seen])]; localStorage.setItem('mh_beat_quest_open_tutorial_v2', JSON.stringify(t)); }
     if (mas) localStorage.setItem('mh_masu_mons', JSON.stringify(['Pixie', 'Plant', 'Zan', 'Mia', 'Kyubi', 'Ham'].slice(0, mas).map((id, i) => ({ id: `mas-${i}`, baseId: id, name: '', level: 10 }))));
     sessionStorage.setItem('mh_hk', '1');
-  }, [STATE, TRIAL, args.includes('--old') ? [...FULL_IDS, ...BASE_IDS] : BASE_IDS, MAS]);
+  }, [STATE, TRIAL, args.includes('--old') ? [...FULL_IDS, ...BASE_IDS] : BASE_IDS, MAS, args.includes('--like-real')]);
   for (const s of [seeds.eventStorySeed(), seeds.updateNoticeSeed(), seeds.loginBonusDoneSeed(), seeds.oneTimeNoticeSeed()]) await page.addInitScript(s);
   const ev = (f, a) => page.evaluate(f, a).catch(() => null), wait = (ms) => page.waitForTimeout(ms);
   const click = (s) => ev((x) => { const b = [...document.querySelectorAll(x)].find((e) => e.getClientRects().length && !e.disabled); if (!b) return false; for (const t of ['pointerdown', 'pointerup']) b.dispatchEvent(new PointerEvent(t, { bubbles: true })); b.click(); return true; }, s);

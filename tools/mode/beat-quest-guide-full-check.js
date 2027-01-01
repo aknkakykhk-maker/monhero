@@ -18,5 +18,5 @@ const miss = steps.flatMap((s) => [...s.sel.matchAll(/\[(data-[a-z-]+)|\.(mhbq-[
 ok('文は45字まで・1つの切れ目は12字まで', steps.every((s) => text(s).replace(/\|/g, '').length <= 45 && text(s).split('|').every((w) => w.length <= 12)), steps.filter((s) => text(s).replace(/\|/g, '').length > 45 || text(s).split('|').some((w) => w.length > 12)).map((s) => s.id).join());
 ok('使わない言葉(札・子)が無い', steps.every((s) => !/札|子/.test(text(s))));
 ok('案内の見回りは、どちらも今の形の表を使う', (guide.match(/beatQuestGuideSteps\(\)/g) || []).length === 2);
-ok('遊び方の足した項目は、体験版では出さない', (howto.match(/full: true/g) || []).length === 3 && howto.includes("(v.id !== 'weekly' && !v.full) || !beatQuestTrialForm()"));
+ok('遊び方の足した項目は、体験版では出さない', (howto.match(/full: true/g) || []).length === 3 && howto.includes("v.id === 'weekly' || v.id === 'awake' ? weeklyOn : !v.full || !beatQuestTrialForm()"));
 process.exit(ng ? 1 : 0);

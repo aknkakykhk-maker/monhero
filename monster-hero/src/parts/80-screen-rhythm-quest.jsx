@@ -836,7 +836,7 @@ const beatQuestWield = (key, uid) => BEAT_QUEST_STORE.update((s) => beatQuestWie
 const beatQuestWieldSub = (key, i, uid, flow) => BEAT_QUEST_STORE.update((s) => beatQuestWieldPatch(s, beatQuestSubApply(s.wield, s.wsub, key, i, uid || null, flow)));
 // 第1章の鍛冶場。画面と素材を使う入口で同じ条件を見る。既存の物語のクリア記録だけを使う。
 const BEAT_QUEST_CH1_FORGE_EP = Object.freeze({ plus: 4, star: 5, limit: 6, inherit: 7, reroll: 8 });
-const beatQuestChapterForgeOpen = (story, mode) => !(beatQuestTrialForm() && (mode === 'star' || mode === 'limit')) && !!( // 進化・限界突破は体験版では開かない
+const beatQuestChapterForgeOpen = (story, mode) => !(mode === 'star' && !beatQuestEvolveShown()) && !(beatQuestTrialForm() && mode === 'limit') && !!( // 進化・限界突破は体験版では開かない
   Array.isArray(story?.cleared) && Number.isInteger(BEAT_QUEST_CH1_FORGE_EP[mode]) && story.cleared.includes(BEAT_QUEST_CH1_FORGE_EP[mode]));
 //   かけらは、装備の袋の分と周回で拾った分(farm)の合計で数え、使う時は周回の分から減らす
 const beatQuestForgeApply = async (mode, apply, store=BEAT_QUEST_STORE) => beatQuestChapterForgeOpen(await beatQuestStoryLoad(), mode) && store===BEAT_QUEST_STORE ? BEAT_QUEST_STORE.update((s) => beatQuestShardSplit(s, apply(beatQuestShardView(s)))) : false;
@@ -3917,6 +3917,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions 
     if (BEAT_QUEST_FIRST_LEFT.v) { BEAT_QUEST_FIRST_LEFT.v = false; onBack(); } else go('first');
   }, [first,q.entryRead,q.tavernPending,!!q.reset]);
   // 題の画面はモード選びから入る時だけ。演奏や戦いからここに戻る時は出さない。
+  const noWeekly = !beatQuestWeeklyShown(story); // 今週のボスの2つの入口と今週の最大を出さない
   const hubIntro = !!(story && tut && story.cleared.includes(1) && !story.cleared.includes(3) && !tut.seen.includes('hub-open'));
   const land = beatQuestMapOf(chAt ? chAt.ch.chapter : 1).pic;
   const partyCrest = <img src="images/ui/beat-quest-hub/hub-party-real.webp" alt="" draggable={false} />;
@@ -3940,8 +3941,8 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions 
           {BEAT_QUEST_SLOTS_ON ? <BeatQuestSlotButton at="hub" /> : null}
           <img className="camp-land" src={typeof mhSmallArt === 'function' ? mhSmallArt(land) : land} alt="" draggable={false} />
           <BeatQuestTravelLanes colors={beatQuestPartyColors(q.party)} />
-          <div className="mhbh-title"><img className="logo" src={BEAT_QUEST_LOGO_ART} alt="ビートクエスト" draggable={false} />{beatQuestTrialOn() ? <em className="trial" data-beat-quest-trial-badge>体験版</em> : null}{trial ? null : <small>今週の最大 {q.best.best.toLocaleString()}</small>}</div>
-          {trial ? null : <button type="button" data-rhythm-hub-boss className="mhbh-boss" onClick={() => go('boss')}>
+          <div className="mhbh-title"><img className="logo" src={BEAT_QUEST_LOGO_ART} alt="ビートクエスト" draggable={false} />{beatQuestTrialOn() ? <em className="trial" data-beat-quest-trial-badge>体験版</em> : null}{noWeekly ? null : <small>今週の最大 {q.best.best.toLocaleString()}</small>}</div>
+          {noWeekly ? null : <button type="button" data-rhythm-hub-boss className="mhbh-boss" onClick={() => go('boss')}>
             <img src={(song && song.artwork) || boss.img} alt="" draggable={false} />
             <span><small>今週のボスの曲</small><b>{boss.name}</b><em>{song ? song.displayName : ''}</em>{weak ? <i style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#1e1a36', color: '#e2e8f0' }}>弱点<BeatQuestElementIcon el={boss.weak} size={14} /></i> : null}</span>
           </button>}
@@ -3962,9 +3963,9 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions 
         </div>
         {/* 物語(いちばん大きい札・金のふち・いまの話)と今週のボス(名前・週替わりまでの日数)を同じ並びに */}
         {trial && hubNext ? <BeatQuestTrialEnd /> : null}
-        <div className={`mhbh-main${trial ? ' solo' : ''}`}>
+        <div className={`mhbh-main${noWeekly ? ' solo' : ''}`}>
           <PlateButton data-rhythm-hub-story className="mhbh-go" onClick={() => go('map')}><span className="mhbh-go-t"><b>物語 ▶︎</b>{nowEp ? <small><span className="mhbh-go-no">第{beatQuestLateNo(nowNo) ? nowNo : nowEp.no}話 </span><span className="mhbh-go-name">{nowEp.title}</span></small> : hubNext ? <small data-rhythm-hub-story-continue>{trial ? 'クリアした話をもう一度' : `第${hubNext}章につづく`}</small> : null}</span></PlateButton>
-          {trial ? null : <button type="button" data-rhythm-hub-quest data-rhythm-hub-boss-tile className="mhbh-bosstile" onClick={() => go('boss')}>
+          {noWeekly ? null : <button type="button" data-rhythm-hub-quest data-rhythm-hub-boss-tile className="mhbh-bosstile" onClick={() => go('boss')}>
             <img src={boss.img} alt="" draggable={false} />
             <span><small>今週のボス</small><b style={{ '--n': Array.from(boss.name).length }}>{boss.name}</b><em>あと{beatQuestWeekDaysLeft()}日</em></span>
           </button>}
@@ -4129,6 +4130,7 @@ const beatQuestChapterResultCoach = (battle, noGear, grow = null) => {
   if (grow && run.story === 21 && beatQuestUqIslandList({ cleared: [21] }).length) return ['ボスの専用武器', 'lab', '各話のクリアで|作り方を1本ずつ解放\n研究所 → 武器を育てる\n作る → 専用'];
   if (grow && run.story !== 1) return run.story === 9 && !grow.insc ? null : BEAT_QUEST_CH1_GROW_COACH[run.story] || null;
   if (beatQuestTrialForm() && (run.story === 5 || run.story === 6)) return null; // 進化・限界突破は体験版では開かない
+  if (run.story === 5 && !beatQuestEvolveShown()) return null;
   return BEAT_QUEST_CH1_COACH[run.story] || null;
 };
 // 結果の画面。先に、経験値の場面(39-beat-quest-lvup.jsx)を1回だけ出す

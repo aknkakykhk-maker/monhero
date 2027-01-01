@@ -31,6 +31,15 @@ const beatQuestPortTryOn = () => globalThis.__mhBeatQuestPortTry === true && typ
 // 第3章も同じく再読込まで。第2章を試している間だけ開く。
 const beatQuestIslandTryOn = () => globalThis.__mhBeatQuestIslandTry === true && beatQuestPortTryOn();
 const beatQuestTrialForm = () => BEAT_QUEST_TRIAL === true && globalThis.__mhBeatQuestFull !== true && !beatQuestPortTryOn();
+// 本公開でも、まだ開けない物(窓口のおすすめの形・社長に聞いている。どちらも真にすると開く)
+//   今週のボスと覚醒 … 今の武器とアビリティが今週のボスに効くようになるまで閉じる。開いた後も、出すのは第10話の後(覚醒の魂は今週のボスでもらうので、一緒に開ける)
+//   進化 … 素材の「進化の石」を渡す所が無いので閉じる
+//   検査・撮る道具の全部入り(__mhBeatQuestFull)では、今までどおり全部見える。本公開と同じ見え方で見る時だけ __mhBeatQuestLikeReal = true を足す
+const BEAT_QUEST_WEEKLY_ON = false;
+const BEAT_QUEST_EVOLVE_ON = false;
+const beatQuestFullLook = () => globalThis.__mhBeatQuestFull === true && globalThis.__mhBeatQuestLikeReal !== true;
+const beatQuestWeeklyShown = (story) => !beatQuestTrialForm() && (beatQuestFullLook() || (BEAT_QUEST_WEEKLY_ON && !!(story && Array.isArray(story.cleared) && story.cleared.includes(10))));
+const beatQuestEvolveShown = () => !beatQuestTrialForm() && (beatQuestFullLook() || BEAT_QUEST_EVOLVE_ON);
 // 体験版で出す武器の種類か(3体のだれかが使える種類だけ。全部入りでは全部)
 const beatQuestTrialFormOk = (form) => !beatQuestTrialForm() || typeof beatQuestArmCan !== 'function' || BEAT_QUEST_TRIAL_TEAM.some((sp) => beatQuestArmCan(sp, form));
 // 体験版の終わりの文(地図・入口・ヘルプ・更新履歴で同じ文にそろえる)
