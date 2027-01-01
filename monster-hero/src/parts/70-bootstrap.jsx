@@ -3746,7 +3746,7 @@ const createAnimationStyle = () => {
       [data-event-story][data-bq-story-fit] [data-bq-stand="3"][data-mons] {--side:var(--bq-fit-side);--s:min(calc(var(--side) * .69),calc(var(--mh-vh) * .36));}
       [data-event-story][data-bq-story-fit] [data-bq-stand="3"][data-mons] > span {width:var(--s) !important;height:calc(var(--s) * 1.2) !important;max-height:none;}
       [data-event-story][data-bq-story-fit] [data-bq-stand="3"][data-mons] > span:nth-child(1) {width:var(--s) !important;left:calc((var(--side) - var(--s)) / 2) !important;}
-      [data-event-story][data-bq-story-fit] [data-bq-stand="3"][data-mons] > span:nth-child(2) {width:calc(var(--s) * .9) !important;right:calc(var(--side) * .6 - var(--s) * .45) !important;bottom:calc(var(--mh-vh) * .37) !important;}
+      [data-event-story][data-bq-story-fit] [data-bq-stand="3"][data-mons] > span:nth-child(2) {width:calc(var(--s) * .87) !important;right:calc(var(--side) * .6 - var(--s) * .435) !important;bottom:calc(var(--mh-vh) * .355) !important;}
       [data-event-story][data-bq-story-fit] [data-bq-stand="3"][data-mons] > span:nth-child(3) {width:var(--s) !important;right:calc(var(--side) * .37 - var(--s) / 2) !important;}
       /* 相棒を選んだ光の見せ場は中央のまま、跳ねる時の余白18pxを実測の説明帯・台詞板の間に確保する。 */
       [data-event-story][data-bq-story-fit] [data-bq-stand="1"][data-joy] > .mon {
