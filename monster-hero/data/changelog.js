@@ -39,6 +39,13 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2027-01-02 03:50', type:'update', group:'success', status:'new', helpId:'success-cup',
+    title:'ランクの低い技の演出を、ひかえめにしました',
+    items:['モンヒロサクセスの大会で、ランク1〜3なのに大きな絵が出ていた7つの技を、小さくしました。',
+      'フロリエル: 「霜華よ我が刃となれ」「白華よ天を衝け」「六花よ星を連れて降れ」「目醒めよ氷棺の花」「花弁よ蒼穹を舞え」「銀百合よ夜天を貫け」',
+      'ゴーストとスプーキー: 「すてきステッキ」',
+      'ビートクエストでフロリエルが使う「霜華よ我が刃となれ」「白華よ天を衝け」「銀百合よ夜天を貫け」も、同じように小さくなります。',
+      '技の強さと、勝ち負けの決まり方は変わりません。'] },
   { date:'2027-01-02 02:46', type:'update', group:'rhythm', status:'new', helpId:'rhythm-mode',
     title:'モンヒロビートの「YOU SHALL RISE」などで、歌詞が出るようになりました',
     items:['「YOU SHALL RISE」、「Beyond the Same Sky」（short ver. も）、「The City Beneath the Comets」の short ver. で、演奏中・鑑賞中に歌詞が出ます。',
