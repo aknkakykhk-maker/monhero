@@ -263,10 +263,9 @@ const BEAT_QUEST_GEAR_CSS = `
 @media(max-width:340px){[data-beat-quest-gear="loadout"]>[data-beat-quest-gear-hero]:not(.short){flex-basis:100px}[data-beat-quest-gear="loadout"]>[data-beat-quest-gear-hero]:not(.short) .mon{height:62%}}
 .mhqg-hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.72) saturate(.95)}
 .mhqg-hero .mon::before{content:'';position:absolute;left:50%;bottom:-2%;width:min(46%,190px);height:14%;transform:translateX(-50%);background:radial-gradient(50% 50%,#04060ccc,#04060c55 60%,transparent)}
-.mhqg-hero .mon img[data-wield]{transform-origin:50% 100%}.mhqg-hero .mon:has(img[data-wield]){padding-left:min(9%,36px)} /* 体の左に持つ武器が、左のボタンに隠れないように */
 .mhqg-hero .mon img{position:relative;filter:drop-shadow(0 4px 4px #04060c99)} /* 左上へずらした白い影は置かない(体の左だけに線が付いて見えた・社長 r1226-255) */
 .mhqg-hero .mon{position:absolute;left:0;bottom:0;width:100%;height:92%;display:flex;align-items:flex-end;justify-content:center}
-.mhqg-hero .mon img,.mhqg-hero .mon canvas{max-width:100%;max-height:100%;object-fit:contain;object-position:center bottom}
+.mhqg-hero .mon img,.mhqg-hero .mon canvas{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center bottom}
 .mhqg-hero .type{position:absolute;right:8px;top:8px;height:32px;padding:0 10px;line-height:32px;border-radius:8px;background:rgba(5,7,15,.8);border:1px solid #343e66;font-size:11px;white-space:nowrap}
 .mhqg-hero .type b{font-size:13px;font-weight:900;margin-left:6px}
 .mhqg-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px var(--g) 0;flex:none}
@@ -493,7 +492,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-hero .see{position:absolute;z-index:2;left:8px;top:6px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:58%}.mhqg-hero .awk~.see{top:46px}
 .mhqg-hero .see small{flex:0 0 100%}.mhqg-hero .see small span{padding:0 6px;border-radius:8px;background:rgba(5,7,15,.8);color:#ebd6b8;font-size:11px;font-weight:700;line-height:18px}
 .mhqg-hero .see .lamp{max-width:104px;white-space:nowrap}.mhqg-hero .see .lamp>*{overflow:hidden;text-overflow:ellipsis}.mhqg-hero .see .lamp i{display:inline-block;box-sizing:border-box;width:12px;height:12px;margin-right:4px;vertical-align:-1.5px;border-radius:50%;background:#17120c;border:2px solid #826441}.mhqg-hero .see .lamp[aria-pressed=true]:not(:disabled) i{background:#fde047;border-color:#fff6c8}.mhqg-hero .see .lamp:disabled{opacity:.55}
-@media(orientation:portrait) and (max-width:340px){.mhqg-hero .see{flex-flow:row wrap}.mhqg-hero:has(>.see) .mon,.mhqg-hero:has(>.see) .mon:has(img[data-wield]){justify-content:flex-end;padding:0 26px 0 0}.mhqg-hero:has(>.see) .type{right:auto;left:92px;top:6px;height:18px;padding:0 6px;line-height:18px;font-size:10px}.mhqg-hero:has(>.see) .type b{margin-left:3px;font-size:11px}}
+@media(orientation:portrait) and (max-width:340px){.mhqg-hero .see{flex-flow:row wrap}.mhqg-hero:has(>.see) .mon{left:92px;width:calc(100% - 92px)}.mhqg-hero:has(>.see) .type{right:auto;left:92px;top:6px;height:18px;padding:0 6px;line-height:18px;font-size:10px}.mhqg-hero:has(>.see) .type b{margin-left:3px;font-size:11px}}
 .mhqg-hero.a1 .mon > *,.mhqg-hero.a2 .mon > *{filter:drop-shadow(0 0 2px #fde047) drop-shadow(0 0 7px rgba(253,224,71,.75))}
 .mhqg-hero.a2 .bg{filter:brightness(.6) saturate(1)}
 .mhqg-hero.a2::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-conic-gradient(from 0deg at 50% 60%,rgba(253,224,71,.16) 0 10deg,transparent 10deg 30deg)}
@@ -1430,7 +1429,7 @@ const BeatQuestGearFuse = ({ st, onBack, lab = '' }) => {
 const BeatQuestAwakePips = ({ aw }) => <p className="awk" data-beat-quest-awake-pips={aw}>覚醒{Array.from({ length: BEAT_QUEST_AWAKE_MAX }, (_, i) => <i key={i} className={i < aw ? 'on' : ''} />)}</p>;
 const BeatQuestMonArt = ({ m }) => {
   // 染めた子も1枚の絵に焼いて出す(80-screen-rhythm-quest.jsx の BeatQuestBody・出す大きさで焼く)
-  return <BeatQuestBody m={m} size={300} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />;
+  return <BeatQuestBody m={m} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />;
 };
 const BeatQuestAwakeScreen = ({ st, m, who, onBack, backLabel = '装備へ', lab = '' }) => {
   const key = beatQuestMemberKey(m), c = beatQuestAwakenCheck(st.party, st.mats, key);
@@ -1453,7 +1452,7 @@ const BeatQuestAwakeScreen = ({ st, m, who, onBack, backLabel = '装備へ', lab
       {who}
       <div className={`mhqg-hero a${c.aw}${lab ? ' in-lab' : ''}`} data-beat-quest-awake-hero={c.aw}>
         <img className="bg" src={lab ? BEAT_QUEST_LAB_BG : 'images/story-bg/forest_night.jpg'} alt="" draggable={false} />
-        <div className={`mon${done ? ' pop' : ''}`} key={done ? st.awake.n : 0}><BeatQuestMonArt m={m} /></div>
+        <div className={`mon${done ? ' pop' : ''}`} key={done ? st.awake.n : 0} data-bq-room="one"><BeatQuestMonArt m={m} /></div>
         <BeatQuestAwakePips aw={c.aw} />
         <p className="type">{el.label || ''}<b className="num">Lv.{c.lv}</b></p>
         {done ? <i className="res" data-beat-quest-awake-result>覚醒</i> : null}
@@ -1856,8 +1855,8 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null, trim 
       </nav> : null}
       <div className={`mhqg-hero${pick ? ' short' : ''} a${m.aw || 0}${beatQuestLabMode(story) ? ' in-lab' : ''}`} data-beat-quest-gear-hero>
         <img className="bg" src={beatQuestLabMode(story) ? BEAT_QUEST_LAB_BG : 'images/story-bg/forest_night.jpg'} alt="" draggable={false} />
-        <div className="mon">
-          <BeatQuestBody m={typeof BEAT_QUEST_WIELD === 'object' ? BEAT_QUEST_WIELD.dress(m, baseGear) : m} size={300} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
+        <div className="mon" data-bq-room="one">
+          <BeatQuestBody m={m} wear={baseGear} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
         </div>
         <p className="type">{(BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el] || {}).label || ''}<b className="num">Lv.{stats.lv}</b></p>
         {pick || beatQuestTrialForm() ? null : <BeatQuestAwakePips aw={m.aw || 0} />}

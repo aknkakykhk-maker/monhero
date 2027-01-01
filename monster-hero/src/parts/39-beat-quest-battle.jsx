@@ -643,9 +643,12 @@ const beatQuestSceneSe = (last, floriel = null) => {
 };
 // attacking … 攻撃の間(変身前の姿がある子=フロリエルは、このときだけ変身後。それ以外は変身前・2026-12-20 社長)。
 // formFlash … 姿が出たときに一瞬光る(本編の盤面の切り替わりと同じ)
-const BeatQuestSceneArt = ({ m, className, centered = true, mirrored = false, attacking = false, formFlash = false, size = 280 }) => {
+// firm … 枠(data-bq-room)に入る大きさにする、じっと立つ場面
+// act … 戦いの技の動きの中(当たる位置を変えないよう、体の芯の合わせ方を前のままにする。39-beat-quest-body-place.jsx)
+// wear … ふつうは 'keep'(戦いの始まりに着けた姿のまま)。戦いの隊員でない m を出す所は、null で今の装備を着けた姿
+const BeatQuestSceneArt = ({ m, className, centered = true, mirrored = false, attacking = false, formFlash = false, size = 280, wear = 'keep', act = attacking, firm = wear !== 'keep' }) => {
   // 染めた子も1枚の絵に焼いて出す(80-screen-rhythm-quest.jsx の BeatQuestBody。出す大きさで焼く)
-  if (typeof BeatQuestBody === 'function') return <BeatQuestBody m={m} size={size} className={className} centered={centered} mirrored={mirrored} form={attacking ? 'after' : 'before'} formFlash={formFlash} />;
+  if (typeof BeatQuestBody === 'function') return <BeatQuestBody m={m} wear={wear} size={size} className={className} centered={centered} mirrored={mirrored} form={attacking ? 'after' : 'before'} formFlash={formFlash} act={act} firm={firm} />;
   const mon = beatQuestMonOf(m.sp); const src = mon ? mon.imgUrl || '' : '';
   return <img className={className} src={src} alt="" draggable={false} />;
 };
@@ -1449,12 +1452,12 @@ const BeatQuestScene = ({ b, onDone, onFinalHit }) => {
         {last.k === 'heal' ? bloom : null}
         {flagArt ? <><ViewCss>{BEAT_QUEST_FLAG_CSS}</ViewCss><BeatQuestFlagRaise src={flagArt} /></> : null}
         {polish && last.k === 'heal' ? <div className="bqp-hurt all heal">
-          {b.members.map((m, i) => (m.hp > 0 ? <div key={i} className="hw" style={{ '--k': i }}><BeatQuestSceneArt m={m} size={BEAT_QUEST_POLISH_ART} className="h" /><i className="painted-hit" /></div> : null))}
+          {b.members.map((m, i) => (m.hp > 0 ? <div key={i} className="hw" style={{ '--k': i }}><BeatQuestSceneArt m={m} size={BEAT_QUEST_POLISH_ART} className="h" act /><i className="painted-hit" /></div> : null))}
         </div> : null}
         {polish && last.k === 'foe' ? <div className={`bqp-hurt${last.target === 'all' ? ' all' : ''}`}>
-          {b.members.map((m, i) => ((last.target === 'all' || last.aim === i) && (!portLook || last.h0?.[i] !== 0) ? <BeatQuestSceneArt key={i} m={m} size={BEAT_QUEST_POLISH_ART} className={`h${beatQuestHurtOf(last, i) > 0 ? ' ouch' : ''}`} /> : null))}
+          {b.members.map((m, i) => ((last.target === 'all' || last.aim === i) && (!portLook || last.h0?.[i] !== 0) ? <BeatQuestSceneArt key={i} m={m} size={BEAT_QUEST_POLISH_ART} className={`h${beatQuestHurtOf(last, i) > 0 ? ' ouch' : ''}`} act /> : null))}
         </div> : null}
-        {ally && who ? <BeatQuestSceneArt m={who} size={polish ? BEAT_QUEST_POLISH_ART : 280} attacking={!(fxKit && floriel)} formFlash={!(fxKit && floriel)} className={`hero m-${floriel ? 'floriel-' + florielMove : motion}${swordArt ? ' bq-floriel-bouquet' : ''}`} /> : null}
+        {ally && who ? <BeatQuestSceneArt m={who} size={polish ? BEAT_QUEST_POLISH_ART : 280} act attacking={!(fxKit && floriel)} formFlash={!(fxKit && floriel)} className={`hero m-${floriel ? 'floriel-' + florielMove : motion}${swordArt ? ' bq-floriel-bouquet' : ''}`} /> : null}
         {swordArt ? <img className="hero m-floriel-swing bq-floriel-armed" src="images/xmas-special-2026/armed.webp" alt="" aria-hidden="true" draggable={false} onLoad={() => setArmedReady(true)} /> : null}
         {!portLook && !floriel && !finishMark && (shown > 0 || last.k === 'heal') ? <i className="painted-hit" aria-hidden="true" /> : null}
         {last.k === 'ally' && last.crit && shown > 0 ? <i className="impact-flare" aria-hidden="true" /> : null}
@@ -2332,7 +2335,7 @@ const BeatQuestFoeCard = ({ b, pred, fp, hit, live, active }) => {
   return (
     <div data-beat-quest-foe className="bqv-foe">
       <div className="artbox">
-        <BeatQuestBodyImage sp={b.foe.look || b.foe.sp} key={`art${b.log.length}`} className={`art${hit ? ' hit' : ''}${b.killed ? ' down' : ''}`} src={beatQuestFoeImg(b.foe)} />
+        <BeatQuestBodyImage stand sp={b.foe.look || b.foe.sp} key={`art${b.log.length}`} className={`art${hit ? ' hit' : ''}${b.killed ? ' down' : ''}`} src={beatQuestFoeImg(b.foe)} />
         {live ? null : <BeatQuestAllyAct key={`act${b.log.length}`} log={hit ? b.log[b.log.length - 1] : null} sp={hit ? b.members[b.log[b.log.length - 1].i].sp : ''} />}
       </div>
       <div className="info">
@@ -2793,7 +2796,7 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide, onPred, onHurt
   return (
     <div className={`bqp-field${foeTurn ? ' foeturn' : ''}`} data-port-fin={beatQuestPortBoss(b)?.no === 20 && !b.foe.port.untied || undefined}>
       <div className={`bqp-bg${b.run && b.run.mugen ? ' mg' : ''}`} aria-hidden="true"><i className="bqp-sky" /><i className="bqp-near" /></div>
-      {foeStage && beatQuestIslandBoss(b) ? <BeatQuestIslandField b={b} stage={foeStage} down={b.killed || hp <= 0} turn={foeTurn} brace={brace} open={open} wide={wide} /> : foeStage ? <BeatQuestFoeStage foe={b.foe} stage={foeStage} turn={foeTurn} lit={beatQuestPortBoss(b)?.no === 17 && beatQuestPortMarks(b)} brace={brace} open={open} down={b.killed || hp <= 0} /> : <><i className="bqfl-sun" aria-hidden="true" /><div className="bqp-foe-art" style={beatQuestFootGap(BEAT_QUEST_FOOT_GAP.FOE, b.foe.look || b.foe.sp, 0.045)}><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art${b.killed || hp <= 0 ? ' down' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} />{b.killed || hp <= 0 || Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, b.foe.look || b.foe.sp) ? null : <BeatQuestFoeLight src={beatQuestMonImg(b.foe.look || b.foe.sp)} />}</div></>}
+      {foeStage && beatQuestIslandBoss(b) ? <BeatQuestIslandField b={b} stage={foeStage} down={b.killed || hp <= 0} turn={foeTurn} brace={brace} open={open} wide={wide} /> : foeStage ? <BeatQuestFoeStage foe={b.foe} stage={foeStage} turn={foeTurn} lit={beatQuestPortBoss(b)?.no === 17 && beatQuestPortMarks(b)} brace={brace} open={open} down={b.killed || hp <= 0} /> : <><i className="bqfl-sun" aria-hidden="true" /><div className="bqp-foe-art" style={beatQuestFootGap(BEAT_QUEST_FOOT_GAP.FOE, b.foe.look || b.foe.sp, 0.045)}><BeatQuestBodyImage stand sp={b.foe.look || b.foe.sp} className={`art${b.killed || hp <= 0 ? ' down' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} />{b.killed || hp <= 0 || Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, b.foe.look || b.foe.sp) ? null : <BeatQuestFoeLight sp={b.foe.look || b.foe.sp} src={beatQuestMonImg(b.foe.look || b.foe.sp)} />}</div></>}
       {vine >= 0 ? <BeatQuestPortVine target={vine === front ? 0 : rest.indexOf(vine)+1} /> : null}
       <div className="bqp-allies" aria-hidden="true">
         {b.members.map((m, i) => <div key={i} className={`f p${i === front ? 0 : rest.indexOf(i) + 1}${n === 1 ? ' solo' : ''}${m.hp <= 0 ? ' gone' : ''}${m.wield && m.sp !== 'Tiger' ? ' side' : ''}${fp && !b.over && m.hp > 0 && (fp.target === 'all' || fp.aim === i) ? ' aim' : ''}`} style={beatQuestFootGap(BEAT_QUEST_FOOT_GAP.MEM, m.wield && m.sp !== 'Tiger' ? '' : m.sp, 0)}><BeatQuestSceneArt m={held[i]} size={BEAT_QUEST_POLISH_ART} className={m.hp <= 0 ? 'down' : ''} /></div>)}
@@ -2833,7 +2836,7 @@ const BeatQuestBossIntro = ({ b, paused }) => {
   const [on, setOn] = React.useState(false);
   React.useEffect(() => { if (!due || BEAT_QUEST_BOSS_SEEN.key === key) return undefined; BEAT_QUEST_BOSS_SEEN.key = key; if (BEAT_QUEST_CUT.on && BEAT_QUEST_CUT.on.boss) return undefined; /* 登場は、切り替えの演出(39-beat-quest-cut.jsx)が見せている */ if (beatQuestFoeStageOf(b.foe)) { setOn(beatQuestFoeFxMode() !== 'none'); return undefined; } /* 見せ方のある敵は、音と時間を BeatQuestFoeEntrance が持つ */ setOn(true); let slam = 0; const se = typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function', dB = BEAT_QUEST_SE.master; if (se && beatQuestFxKit()) { Audio_.fgPlaySeFile(beatQuestSeFile('boss-rise'), { db: dB - 7, now: true }); slam = setTimeout(() => Audio_.fgPlaySeFile(beatQuestSeFile('boss-slam'), { db: dB, now: true }), 300); } else if (se) Audio_.fgPlaySeFile('audio/se-raid-gong.mp3'); const t = setTimeout(() => setOn(false), 1350); return () => { clearTimeout(t); clearTimeout(slam); }; }, [due, key]);
   const stage = on ? beatQuestFoeStageOf(b.foe) : null; if (stage) return <BeatQuestFoeEntrance b={b} stage={stage} onDone={() => setOn(false)} />;
-  return on ? <div className="bqp-boss" data-beat-quest-boss-intro onClick={() => setOn(false)}><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} src={beatQuestMonImg(b.foe.look || b.foe.sp)} /><BeatQuestCelPlate el={beatQuestCelElOf(b.foe)} name={b.foe.name} at={420} /></div> : null;
+  return on ? <div className="bqp-boss" data-beat-quest-boss-intro onClick={() => setOn(false)}><BeatQuestBodyImage stand sp={b.foe.look || b.foe.sp} src={beatQuestMonImg(b.foe.look || b.foe.sp)} /><BeatQuestCelPlate el={beatQuestCelElOf(b.foe)} name={b.foe.name} at={420} /></div> : null;
 };
 // 仲間のカードの、ライフとガッツの動き。前に見せた数から今の数へ帯を動かし、増えた分・減った分を数字で出す(社長 12/30「EXとかサポスキルとか使ったときのゲージの変動がほしい」)。
 //   見せ方だけ。進み方は待たせない(動いている間も技を選べる)。EXのゲージ(useBeatQuestExRise)と同じで、演奏や場面で画面が替わっても、前に見せた数を覚えておく(1つの戦いの間だけ。保存しない)
@@ -2980,8 +2983,8 @@ const BeatQuestPlayBack = ({ quest }) => {
           レーンより奥に置き、叩くたびの動きは手前の部品(BeatQuestPlayFront)が Web Animations で動かす(canvas を増やさない) */}
       <div data-beat-quest-stage className={`bqv-stage${wide ? ' wide' : ''}`}>
         <div className="foe"><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} src={beatQuestFoeImg(b.foe)} /></div>
-        {heroes.length === 1 ? <div className="hero" data-i={heroes[0]}><BeatQuestSceneArt m={held[heroes[0]]} className="art" mirrored attacking={!quest.foe} formFlash /></div>
-          : <div className="hero many">{heroes.map((i) => <div key={i} className="one" data-i={i}><BeatQuestSceneArt m={held[i]} className="art" mirrored attacking={!quest.foe} formFlash /></div>)}</div>}
+        {heroes.length === 1 ? <div className="hero" data-i={heroes[0]}><BeatQuestSceneArt m={held[heroes[0]]} className="art" mirrored act attacking={!quest.foe} formFlash /></div>
+          : <div className="hero many">{heroes.map((i) => <div key={i} className="one" data-i={i}><BeatQuestSceneArt m={held[i]} className="art" mirrored act attacking={!quest.foe} formFlash /></div>)}</div>}
       </div>
     </div>
   );

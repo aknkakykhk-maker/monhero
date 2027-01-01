@@ -1,8 +1,8 @@
 // 助手がマーケットにいるときの「今日のおすすめ品1割引き」(2026-11-11 社長決定 11-08・ナカヨシ10と分担)を、実ブラウザで確かめる。
 //
-//   node tools/market/assistant-market-perk-browser-check.js
+//   node tools/market/assistant-market-perk-browser-check.js [--now 2027-01-02T06:15+09:00(ページの時計をこの時刻に止める。助手の居場所は時刻で変わる)]
 //
-//   ① 助手がマーケットにいないとき: 割引きの札(「1割引き」)も値段の変化も出ない
+//   ① 助手がマーケットにいないとき(これもページの中でだけ「いない」に決める): 割引きの札(「1割引き」)も値段の変化も出ない
 //   ② 助手がいるとき(assistantLifeMarketWho をページの中でだけ差す): 今日のおすすめ品に札が出て、値段が9割(切り捨て)になる。
 //      割引き中の品は1個だけ(まとめ買いの数を選ぶ欄が出ない)
 //   ③ 買うと、割引きの値段だけダイヤが減り、品が1つ増える。保存キー mh_assistant_market_perk_v1 に { day, used:true } が足される(ほかのキーは壊れない)
@@ -29,6 +29,7 @@ const serve = () => new Promise(r => { const s = http.createServer((req, res) =>
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
+    { const i = process.argv.indexOf('--now'); if (i > 0) await page.clock.setFixedTime(new Date(process.argv[i + 1])); }
     const errors = []; page.on('pageerror', e => errors.push(String(e)));
     await page.addInitScript(() => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
       const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -49,6 +50,8 @@ const serve = () => new Promise(r => { const s = http.createServer((req, res) =>
         if (!l.length) return false; l[0].click(); return true; });
       if (!did) return; await page.waitForTimeout(300); } };
     await dismiss();
+    // ①は「助手がマーケットにいないとき」。居場所は本物の時計で決まるので、入る前に「いない」を決めておく(朝6〜7時台は みゅあ がマーケットにいて、正しく1割引きが出て赤になった・2027-01-02)
+    await page.evaluate(() => { window.assistantLifeMarketWho = () => ''; });
     const intoMarket = await page.evaluate(() => { const b = [...document.querySelectorAll('[data-home-fac]')].find(b => (b.innerText || '').replace(/\s+/g, ' ').trim().startsWith('マーケット')); if (!b) return false; b.click(); return true; });
     ok('HOMEからマーケットへ入れる', intoMarket);
     await page.waitForTimeout(600); await dismiss();
