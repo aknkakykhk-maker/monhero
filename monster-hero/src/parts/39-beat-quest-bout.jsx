@@ -50,7 +50,7 @@ const beatQuestPowerLoad = (g, names, z = 0.7) => { if (!BEAT_QUEST_POWER_JOBS.h
 //   dash0〜7 … 走りの1周を8つに分けた絵。縮む・のびるを、足で地面をけりながら繰り返す。振り付けでは 'dash' と書けば、時刻に合わせて順に出る(beat-quest-kit.js の track)
 const BEAT_QUEST_RUN_POSES = Object.freeze({
   run0: [0, { pose: 'crouch', look: 'side' }], run1: [0.27, {}], run2: [0.4, {}], run3: [0, { pose: 'brace', look: 'side' }], ...Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`dash${i}`, [i / 8, { look: 'growl' }]])),
-  ...Object.fromEntries(Object.entries({ stand: 'stand', turn: 'turn', crouch: 'crouch', brace: 'brace', leap: 'leap', ram: 'ram', clawUp: 'claw', clawMid: 'clawMid', clawDn: 'clawDn', punchF: 'punchF', punchN: 'punch', bite: 'bite', biteIn: 'biteIn', upper: 'upper', howl: 'howl', roar: 'roar', ball: 'ball' }).map(([k, pose]) => [k, [0, { pose }]])),
+  ...Object.fromEntries(Object.entries({ stand: 'stand', turn: 'turn', crouch: 'crouch', brace: 'brace', leap: 'leap', ram: 'ram', clawUp: 'claw', clawMid: 'clawMid', clawDn: 'clawDn', punchF: 'punchF', punchN: 'punch', bite: 'bite', biteIn: 'biteIn', upper: 'upper', howl: 'howl', roar: 'roar', ball: 'ball', kick: 'kick', kickUp: 'kickUp' }).map(([k, pose]) => [k, [0, { pose }]])),
 });
 // まわりの空きを切り落とす。box = 480×440 の中の [左, 上, 幅, 高さ](絵を置く面は広さが決まっているので、空きを持ち込まない)
 const BEAT_QUEST_POSE_ROOM = Object.freeze([90, 40, 80, 40]); // のけぞる・立ち上がる姿勢は、しっぽの先・耳・前足の爪が 480×440 からはみ出す。左・上・右・下にこれだけ広げて焼き、箱と口の場所は元の数のまま覚える(はみ出した分は負の数)
@@ -81,7 +81,7 @@ const beatQuestRip = (x, P, w, sd, [glow, d0, d1, d2, m0, m1, m2, h0, h1] = BEAT
 // 味方の技を、ビートクエストだけの振り付けへ替える表 { 種族: [data/bout-moves/ のファイル, 技の名前…] }。サクセスの振り付け(公開中)は変えない。敵として出る時は、今までの振り付けのまま
 //   ファイルの中の名前は 'bq:種族・技の名前'(同じ名前の技が、ほかの子とぶつからないように)
 const BEAT_QUEST_BOUT_OWN = Object.freeze({
-  Tiger: ['beat-quest-tiger', '体当たり ひっかき ワンツー かみつき コンビネーション 雷撃 超雷撃 雷撃コンボ 落雷共鳴 冷気弾 ブリザード 突き刺し 終狼咆哮 影撃 空中回転アタック ライジングブースト 氷雷突殺'.split(' ')],
+  Tiger: ['beat-quest-tiger', '体当たり ひっかき ワンツー かみつき コンビネーション 雷撃 超雷撃 雷撃コンボ 落雷共鳴 冷気弾 ブリザード 突き刺し 終狼咆哮 影撃 空中回転アタック ライジングブースト 氷雷突殺 火の粉蹴り 焔の大狼'.split(' ')],
   Mocchi: ['beat-quest-mocchi', 'もんた もちき ガッチョ ガッチャー 超ガッチョ さくら吹雪 枝垂ざくら 宵闇ざくら ぺろりん ローリンモッチ 超ローリンモッチ もっちゃん もっさま もっさまん モッチ砲 大モッチ砲 超モッチ砲'.split(' ')],
   Mitarashi: ['beat-quest-mocchi', 'もんた もちき ガッチョ ガッチャー 超ガッチョ さくら吹雪 枝垂ざくら 宵闇ざくら ローリンモッチ 超ローリンモッチ もっちゃん もっさま もっさまん モッチ砲 大モッチ砲 超モッチ砲'.split(' ')], // ぺろりんは、口をあける絵が無いので今までのまま
   Suezo: ['beat-quest-suezo', 'ツバはき しっぽアタック テレパシー かみつき キッス なめる 熱視線 ベロビンタ 歌う 食う 超熱視線 サイコキネシス クロノキネシス ラブインパクト'.split(' ')], // テレポートは守りの技なので、この場面では出ない
@@ -108,7 +108,7 @@ const BEAT_QUEST_ARM_MOTION = Object.freeze({
     spear1: '冷気弾 体当たり 雷撃コンボ 氷雷突殺'.split(' '),
     spear2: 'ひっかき 空中回転アタック 氷雷突殺 突き刺し'.split(' '),
     spear3: 'ひっかき 冷気弾 雷撃 ブリザード'.split(' '),
-    axe1: '体当たり ワンツー bq:炎撃 ライジングブースト'.split(' '), // 3つめは「炎撃」。炎をまとって体当たりする、この技のための動き
+    axe1: '体当たり 火の粉蹴り bq:炎撃 焔の大狼'.split(' '), // 2つめから先は、名前どおりの炎の動き(火の粉蹴り・炎撃・焔の大狼)
     axe: '体当たり ワンツー 超雷撃 ライジングブースト'.split(' '),
     claw: 'ひっかき ワンツー コンビネーション 落雷共鳴'.split(' '),
     katana: 'ひっかき 影撃 超雷撃 氷雷突殺'.split(' '),
