@@ -107,12 +107,12 @@ function same(b, arms, observed, label) {
 }
 function cases() {
   const rows = [];
-  for (const no of range(1, 20)) {
+  for (const no of range(1, 30)) {
     const size = no < 3 ? 1 : no < 5 ? 2 : 3;
     rows.push({ no, mode: 'story', size });
     rows.push({ no, mode: 'lap', size });
   }
-  for (const ch of [1, 2]) for (const spot of Q.BEAT_QUEST_TRAIN_SPOTS[ch]) {
+  for (const ch of [1, 2, 3]) for (const spot of Q.BEAT_QUEST_TRAIN_SPOTS[ch]) {
     const no = ch * 10;
     for (const lv of Q.beatQuestTrainLevels({ cleared: range(1, no) }, spot))
       rows.push({ no, mode: 'train', spotId: spot.id, lv, size: 3 });
@@ -120,7 +120,7 @@ function cases() {
   return rows;
 }
 async function look(browser, rows, counts) {
-  const { page, errors } = await openQuest(browser);
+  const { page, errors } = await openQuest(browser, { island: true });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.evaluate(async () => {
     await BEAT_QUEST_STORE.load();
@@ -162,7 +162,7 @@ async function verify() {
   try {
     // 1つずつ別の空の端末。残りの列を分け合うだけで、調べる数は減らさない
     await Promise.all(Array.from({ length: 3 }, () => look(browser, rows, counts)));
-    assert(Q.powerOn, '第1・2章の強さの表がありません');
+    assert(Q.powerOn, '第1〜3章の強さの表がありません');
     assert.equal(counts.story / 3 + counts.lap / 4 + counts.train, all, '調べていない戦いがある');
     console.error('データ2で画面と一致。物語' + counts.story + '戦、周回' + counts.lap + '戦、修行' + counts.train + '戦。');
     return counts;
