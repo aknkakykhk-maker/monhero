@@ -11,7 +11,8 @@ const OUT = 'home-refresh/home';
 const LIST = [
   ['kyuko', '@home-refresh/kyuko-beat.webp', 260], ['illumine', 'monsters/illumine.png', 250],
   ['kiki', '@home-refresh/kiki-battle.webp', 250], ['foe', '@home-refresh/battle-foe.webp', 210],
-  ['mua', 'assistant/fullbody-view/mua.webp', 340], ['iblis', 'monsters/iblis.png', 220],
+  ['mua', 'assistant/fullbody-view/mua.webp', 340], ['mua-wave', 'assistant/fullbody-view/mua__happy.webp', 340], // mua-wave = 入口を押した時に手を振る
+  ['iblis', 'monsters/iblis.png', 220],
   ['sorashido-case', '@home-refresh/sorashido-case.webp', 150], ['card-back', 'card-battle/l/back.jpg', 150],
   ['beat-scene', '@home-refresh/beat-scene.webp', 290], ['battle-scene', '@home-refresh/battle-scene.webp', 290], ['success-scene', '@home-refresh/success-scene.webp', 290],
   ['case-scene', '@home-refresh/case-scene.webp', 104], ['card-scene', '@home-refresh/card-scene.webp', 104],

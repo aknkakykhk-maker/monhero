@@ -781,7 +781,7 @@ function MonheroSuccessHomeEntry({ callNameOf, bondLvOf, onOpenChange, onHomeRef
   return (
     <>
       <style>{MSX_HOME_CSS}</style>
-      <button type="button" className="mh-home-success" data-home-monhero-success onClick={() => setOpen(true)} aria-label="モンヒロサクセス β">
+      <button type="button" className="mh-home-success" data-home-monhero-success onClick={(event) => (face && typeof openHomeSign === 'function' ? openHomeSign(event.currentTarget, 'success', () => setOpen(true)) : setOpen(true))} aria-label="モンヒロサクセス β">
         {/* リボン「β版 開幕！」は公開の日の文(2026-11-14 ココロ・窓口経由 #6116 を r1115-206 で取り込み直し)。
             βの表示はリボン1つだけ(2026-11-16 UI改修: 中の β と二重になっていた)。名前はフルネーム「モンヒロサクセス」+下の言葉「育成」
             (ホーム略称「サクセス」は 2026-11-17 の一新で一時使ったが、同日のあっくん追加指示でフルネームへ戻した) */}

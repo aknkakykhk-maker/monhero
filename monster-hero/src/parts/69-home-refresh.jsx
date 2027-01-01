@@ -301,6 +301,88 @@ const watchHomeRefreshText = (root) => {
   if (name) watcher.observe(name);
   return () => watcher.disconnect();
 };
+// ---- 入口を押した時の動き(2027-01-01 r1226-826・828)。札の中のキャラが動いてから画面が替わる。見本と測った数: docs/progress/home-entry-move-0101/ ----
+//   ・動くのは押した時だけ(常に回る処理は足さない)。transform と opacity だけなので、次の画面を組み立てていても止まらない
+//   ・次の画面は動きの途中で開き始める。組み立てにかかる時間(cost)の分だけ先に始めて、待ちをのばさない
+//   ・動いている間は、どの入口も2回目を受けない。「動きを減らす」の人・動かせない端末は、今までどおりすぐ開く
+const HOME_SIGN_MOVE_MS = 280, HOME_SIGN_WAVE = 'images/home-refresh/home/mua-wave.webp';
+let homeSignWave = null, homeSignBusy = false, homeSignHomeMs = 0;
+const homeSignCost = {}; // 前に開いた時、組み立てにかかったミリ秒(入口ごと。覚えるのはこの起動の間だけ)
+// 初めて開く時の目安 = HOME の組み立て時間 × 測った比の約8割(長く見積もって動きが途中で切れないように、控えめに・上限あり)
+const HOME_SIGN_COST_RATE = Object.freeze({ rhythm: 3.5, battle: 1.8, success: 1.2, case: 1, card: 1.3 });
+const homeSignCostOf = (kind) => homeSignCost[kind] || Math.min(180, homeSignHomeMs * HOME_SIGN_COST_RATE[kind]);
+const warmHomeSignWave = () => { if (homeSignWave) return; homeSignWave = new Image(); homeSignWave.src = HOME_SIGN_WAVE; if (homeSignWave.decode) homeSignWave.decode().catch(() => {}); };
+const homeSignPose = (x = 0, y = 0, r = 0, sx = 1, sy = 1) => `translate(${x}%,${y}%) rotate(${r}deg) scale(${sx},${sy})`;
+const HOME_SIGN_MOVES = (() => {
+  const T = homeSignPose, FOOT = '50% 100%';
+  return {
+    // ビート: 2人が逆向きに体を揺らし、舞台の光が2本、横へ走る
+    rhythm({ land, cast: [a, b], go, add }) {
+      go(a, [[0, T()], [.24, T(-5, 0, -12, 1.03, .96)], [.62, T(7, -10, 12, 1, 1.05)], [1, T(0, 0, -5)]], FOOT);
+      go(b, [[0, T()], [.24, T(5, -9, 11, 1, 1.05)], [.62, T(-6, 0, -12, 1.06, .94)], [1, T(2, -6, 5, 1.04, 1.04)]], FOOT);
+      ['#ff7be9', '#6ff0ff'].forEach((c, i) => go(add(land, `left:${i ? 52 : 6}%;top:-12%;width:42%;height:130%;clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);background:linear-gradient(${c}d0,${c}00 92%)`), [[0, `rotate(${i ? -30 : 30}deg)`, 0], [.25, `rotate(${i ? -14 : 14}deg)`, 1], [.75, `rotate(${i ? 20 : -20}deg)`, 1], [1, `rotate(${i ? 30 : -30}deg)`, .5]], '50% 0'));
+    },
+    // バトル: 引いて構える → 踏みこんで1発 → 相手がのけぞる
+    battle({ pair, cast: [a, b], go, add }) {
+      go(a, [[0, T()], [.3, T(-13, 0, -7, .97, .97)], [.5, T(24, -2, 7, 1.08, 1.04)], [1, T(18, 0, 4, 1.04, 1.02)]], FOOT);
+      go(b, [[0, T()], [.46, T()], [.62, T(8, -2, 11, .98, 1)], [1, T(5, 0, 6)]], FOOT);
+      const hit = add(pair, 'z-index:3;left:42%;top:20%;height:60%;aspect-ratio:1');
+      hit.innerHTML = '<svg viewBox="0 0 100 100" width="100%" height="100%"><path fill="#ff7a1a" d="M50 0 59 31 88 12 69 41 100 50 69 59 88 88 59 69 50 100 41 69 12 88 31 59 0 50 31 41 12 12 41 31Z"/><path fill="#fff6c8" d="M50 20 56 41 74 28 61 46 80 50 61 54 74 72 56 59 50 80 44 59 26 72 39 54 20 50 39 46 26 28 44 41Z"/></svg>';
+      go(hit, [[0, 'scale(.2) rotate(-20deg)', 0], [.45, 'scale(.2) rotate(-20deg)', 0], [.5, 'scale(1.05)', 1], [.78, 'scale(1.25) rotate(8deg)', 1], [1, 'scale(1.4) rotate(12deg)', 0]], '50% 50%');
+    },
+    // サクセス: みゅあが手を振り(絵がまだ読めていない時は、今の絵のまま跳ねる)、モンスターは沈んでから跳ねる
+    success({ pair, cast: [a, b], go }) {
+      const wave = homeSignWave && homeSignWave.complete && homeSignWave.naturalWidth > 0 ? a.cloneNode() : null, hop = [[.42, T(0, -6, 6, 1.05, 1.05)], [.72, T(0, -2, -5, 1.05, 1.04)], [1, T(0, 0, 4, 1.04, 1.04)]];
+      if (wave) {
+        wave.src = HOME_SIGN_WAVE; wave.dataset.homeSignFx = ''; wave.style.cssText = `position:absolute;left:${a.offsetLeft}px;top:${a.offsetTop}px;width:${a.offsetWidth}px;height:${a.offsetHeight}px;opacity:0`;
+        pair.appendChild(wave); // 絵の幅は並び順で決まるので、必ず最後に足す
+        go(a, [[0, T(), 1], [.12, T(0, 2, 0, 1.03, .96), 1], [.121, T(0, 2, 0, 1.03, .96), 0], [1, T(), 0]], FOOT);
+        go(wave, [[0, T(0, 2, 0, 1.03, .96), 0], [.12, T(0, 2, 0, 1.03, .96), 0], [.121, T(0, 0, -5, 1.03, 1), 1], ...hop.map((k) => [...k, 1])], FOOT);
+      } else go(a, [[0, T()], [.12, T(0, 2, 0, 1.03, .96)], ...hop], FOOT);
+      go(b, [[0, T()], [.2, T(0, 0, 0, 1.14, .82)], [.56, T(0, -30, -6, .95, 1.1)], [.88, T(0, 0, 0, 1.12, .86)], [1, T()]], FOOT);
+    },
+    // 事件簿: 机の明かりが灯り、ひらめいて身を乗り出す
+    case({ land, cast: [a], go, add }) {
+      go(a, [[0, T()], [.3, T(-3, 3, -3, .99, .97)], [.65, T(4, -7, 4, 1.07, 1.07)], [1, T(3, -4, 2, 1.05, 1.05)]], FOOT);
+      go(add(land, 'inset:-20%;background:radial-gradient(circle at 70% 35%,#fff3b0 0,#ffc24aa0 18%,#ffb02000 58%)'), [[0, 'scale(.8)', 0], [.3, 'scale(.9)', .25], [.5, 'scale(1)', 1], [1, 'scale(1.06)', .8]], '70% 35%');
+    },
+    // カード: カードがくるっと1回まわって前へ出る・ソラシドが体を引く
+    card({ cast: [a, b], go }) {
+      go(a, [[0, 'perspective(300px) rotateY(0deg) scale(1)'], [.5, 'perspective(300px) translateY(-9%) rotateY(180deg) scale(1.1)'], [1, 'perspective(300px) translateY(-3%) rotateY(360deg) scale(1.12)']], '50% 60%');
+      go(b, [[0, T()], [.35, T(6, 0, 5)], [1, T(2, -3, -3, 1.03, 1.03)]], FOOT);
+    },
+  };
+})();
+// 札を動かす。返り値 … 元に戻す関数(動かせない時は null)
+const playHomeSign = (sign, kind) => {
+  const land = sign && sign.querySelector('.mh-hr-sign-land'), pair = sign && sign.querySelector('.mh-hr-sign-pair'), moves = [];
+  if (!land || !pair || typeof pair.animate !== 'function') return null;
+  const undo = () => { moves.forEach((m) => m.cancel()); sign.querySelectorAll('[data-home-sign-fx]').forEach((e) => e.remove()); };
+  const go = (el, keys, origin) => { moves.push(el.animate(keys.map(([offset, transform, opacity]) => ({ offset, transform, transformOrigin: origin, easing: 'ease-in-out', ...(opacity === undefined ? {} : { opacity }) })), { duration: HOME_SIGN_MOVE_MS, fill: 'forwards' })); };
+  const add = (box, css) => { const e = document.createElement('span'); e.dataset.homeSignFx = ''; e.style.cssText = `position:absolute;pointer-events:none;opacity:0;${css}`; box.appendChild(e); return e; };
+  try { HOME_SIGN_MOVES[kind]({ land, pair, cast: [...pair.querySelectorAll('img')], go, add }); return undo; } catch (error) { undo(); return null; }
+};
+// 入口を押した時に呼ぶ。open … 画面を開く処理
+const openHomeSign = (sign, kind, open) => {
+  if (typeof open !== 'function' || homeSignBusy) return;
+  const undo = prefersReducedMotion() ? null : playHomeSign(sign, kind);
+  if (!undo) { open(); return; }
+  homeSignBusy = true;
+  const wait = Math.max(34, HOME_SIGN_MOVE_MS - homeSignCostOf(kind)); // 動き出すまでの2コマは必ず空ける
+  setTimeout(() => {
+    const from = performance.now();
+    try { open(); } finally {
+      // 画面が替わった(札が消えた・隠れた)所までを、次に開く時の目安にする。替わらなければ札を元へ戻す
+      const end = (left) => requestAnimationFrame(() => {
+        const gone = !sign.isConnected || !!document.querySelector('.msx');
+        if (!gone && left > 0 && performance.now() - from < 2000) { end(left - 1); return; }
+        if (gone) homeSignCost[kind] = Math.min(HOME_SIGN_MOVE_MS, performance.now() - from);
+        undo(); homeSignBusy = false;
+      });
+      end(120);
+    }
+  }, wait);
+};
 const HomeRefreshSignFace = ({ kind }) => {
   const art = HOME_REFRESH_SIGNS[kind], small = kind === 'case' || kind === 'card';
   return <>
@@ -310,8 +392,8 @@ const HomeRefreshSignFace = ({ kind }) => {
     <span data-home-face-spot aria-hidden="true"/>
   </>;
 };
-const HomeRefreshSign = ({ kind, name, spot = '', children, ...button }) => (
-  <button type="button" className={`mh-hr-sign mh-hr-sign--${kind === 'case' || kind === 'card' ? 'small' : 'large'} mh-hr-sign--${kind}${spot}`} aria-label={name} {...button}>
+const HomeRefreshSign = ({ kind, name, spot = '', children, onClick, ...button }) => (
+  <button type="button" className={`mh-hr-sign mh-hr-sign--${kind === 'case' || kind === 'card' ? 'small' : 'large'} mh-hr-sign--${kind}${spot}`} aria-label={name} {...button} onClick={(event) => openHomeSign(event.currentTarget, kind, onClick)}>
     <HomeRefreshSignFace kind={kind}/>{children}
   </button>
 );
@@ -456,6 +538,10 @@ function HomeScreenRefresh({
   // HOMEの助手コメントを出すか(2026-11-17 あっくん「助手のコメントのオンオフ」)。設定は 21-assistant.jsx の
   // HOME_ASSISTANT_COMMENT_STORE(既定は入)。「切」のときは吹き出しの枠ごと描かず、そのぶん広場が広くなる
   const homeComment=useHomeAssistantComment();
+  // 入口の動き(openHomeSign): この HOME の組み立てにかかった時間を端末の速さの目安にし、手を振る絵を先に読む
+  const homeBuiltFrom = React.useRef(0); if (!homeBuiltFrom.current) homeBuiltFrom.current = performance.now();
+  React.useLayoutEffect(() => { homeSignHomeMs = performance.now() - homeBuiltFrom.current; }, []);
+  React.useEffect(() => { const id = setTimeout(warmHomeSignWave, 800); return () => clearTimeout(id); }, []);
   React.useLayoutEffect(() => watchHomeRefreshText(homeSceneRef.current),
     [!!caseOpen, !!successEntry, !!cardBattleVisible, !!cardBattleTeaser, !!homeRhythmEventOpen, gold, breederPoints, breederName]);
   return (
