@@ -16,8 +16,8 @@ const BEAT_QUEST_FIELD_CSS = `
 .bqp-field{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;container:bqpf / size;background:#3a3226;--pb:1.5cqh;--pf:32px;--fr:0px;--fb:20cqh;--fw:53cqw;--fh:55cqh;--bh:60cqh;--bw:62cqw}
 .bqp-field::after{content:'';position:absolute;inset:auto 0 0;height:26%;background:linear-gradient(transparent,#1b120ab0);pointer-events:none}
 .bqp-wide .bqp-field{grid-area:1/1}
-.bqp-bg{position:absolute;inset:-30% 0 0;pointer-events:none;background:var(--bq-ch2-battle-bg,url('images/ui/beat-quest-battle/battle-bg.png')) center var(--bq-bg-y,100%)/cover no-repeat}
-.bqp-wide .bqp-bg{inset:0;background-position:center 80%}
+.bqp-bg{position:absolute;inset:-30% 0 0;pointer-events:none;background:var(--bq-ch2-battle-bg,url('images/ui/beat-quest-battle/battle-bg.png')) center 100%/cover no-repeat}
+.bqp-wide .bqp-bg{inset:0;background-position:center var(--bq-bg-y,80%)}
 /* 動く背景: 空の雲をゆっくり流し、手前を少しずらす。止まった一枚絵に見せない */
 .bqp-bg i{position:absolute;background:inherit;will-change:transform}
 .bqp-sky{inset:-4% -9%;-webkit-mask-image:linear-gradient(#000 18%,transparent 46%);mask-image:linear-gradient(#000 18%,transparent 46%);animation:bqpSky 26s ease-in-out infinite alternate}
