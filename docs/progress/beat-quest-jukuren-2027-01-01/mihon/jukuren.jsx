@@ -53,7 +53,7 @@ const JK_STAT_ART = { atk: 'images/beat-quest-weapons/sword-U.webp', def: 'image
 const jkKind = (k) => JUKUREN.KINDS[k].name, jkWide = () => innerWidth > innerHeight;
 const jkArt = (form, tier = 4, rarity = 'R') => bqgWeaponArt({ form, rarity, tier });
 const JkMark = ({ on, all, name = '刀' }) => <em className={`mk ${on || all ? 'on' : 'hold'}`}>{on ? '常時' : all ? 'どの武器でも' : `${name}装備中`}</em>;
-const jkSay = (t) => t.split(/([+−]?\d+(?:\.\d+)?%?)/).map((x, i) => (i % 2 ? <span key={i} style={{ whiteSpace: 'nowrap' }}>{x}</span> : jaWrap(x)));
+const jkSay = (t) => t.split(/((?:被?ダメージ )?[+−]?\d+(?:\.\d+)?%?(?: → [+−]?\d+(?:\.\d+)?%?)?)/).map((x, i) => (i % 2 ? <span key={i} style={{ whiteSpace: 'nowrap' }}>{x}</span> : jaWrap(x)));
 const jkSum = (kind, lv) => Object.entries(JUKUREN.sumAt(kind, lv)).filter(([, v]) => v);
 const JkShell = ({ title, back, className = '', children, right = null }) => <div data-mh-screen data-beat-quest-gear="jukuren" className={`mhqg jk${jkWide() ? ' wide' : ''} ${className}`} style={{ position: 'fixed', inset: 0, display: 'flex', flexDirection: 'column', background: '#241c16 url("images/ui/beat-quest-battle/battle-command-desk.png") center/cover' }}><BeatQuestGearStyle /><BeatQuestKitStyle /><ViewCss>{JK_CSS + JK_MORE_CSS}</ViewCss>
   <div className="mhqg-hd"><ScreenHead title={title} onBack={() => {}} backLabel={back} compact right={beatQuestGearHeadRight(right)} /></div>{children}</div>;
