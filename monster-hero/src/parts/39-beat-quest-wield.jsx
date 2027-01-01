@@ -48,23 +48,48 @@ const BEAT_QUEST_WIELD_KIDS = {
 const beatQuestWieldCan = (sp, form) => beatQuestWieldOn() && (Object.hasOwn(BEAT_QUEST_WIELD_KIDS, sp) || BEAT_QUEST_GRIP.can(sp, form)) && Object.hasOwn(BEAT_QUEST_WIELD_FORMS, form) && (!BEAT_QUEST_WIELD_FORMS[form].new4 || BEAT_QUEST_NEW4_ON); // 体験版の3体は 39-beat-quest-wield-grip.jsx
 const beatQuestWieldCv = (w, h, f) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; if (f) f(x); return c; };
 // 手の点。back … 絵の右の手(腕をのばす技の間だけ)
-const beatQuestWieldHand = (K, back) => { if (!back) return { G: K.G, E: K.E, hand: K.hand }; if (K.R) return { ...K.R, E: K.R.E || [K.R.G[0] - (K.E[0] - K.G[0]), K.E[1]] }; if (!K.mir) return null; const m = ([x, y]) => [K.mir - x, y]; return { G: m(K.G), E: m(K.E), hand: K.hand.map(m) }; };
+const beatQuestWieldHand = (K, back) => { if (!back) return { G: K.G, E: K.E, hand: K.hand }; if (K.R) return { ...K.R, E: K.R.E || [K.R.G[0] - (K.E[0] - K.G[0]), K.E[1]] }; if (!K.mir) return null; const m = ([x, y]) => [K.mir - x, y]; return { G: m(K.G), E: m(K.E), hand: K.hand && K.hand.map(m) }; };
 // 武器の絵を、軸が右向きの1本に直して、柄だけを手に合う太さまで細くする。戻り値 { cv, z 1画素の大きさ(背の高さを1とした長さ), gx, gy 握る所 }
 const beatQuestWieldStraight = (wim, form, K, px, F = BEAT_QUEST_WIELD_FORMS[form]) => {
   const N = 256, an = F.a * Math.PI / 180, R = 384, C = R / 2;
   const t = beatQuestWieldCv(R, R, (x) => { x.translate(C, C); if (F.turn) x.scale(1, -1); x.rotate(an); if (F.cut) { const [u, v, a, b, e] = F.cut, X = (u - 0.5) * N, Y = (v - 0.5) * N; x.save(); x.translate(X, Y); x.rotate(-an); x.beginPath(); x.moveTo(-N, -a * N); x.lineTo(e * N * 0.6, -a * N); x.lineTo(e * N, -b * N); x.lineTo(N, -b * N); x.lineTo(N, b * N); x.lineTo(e * N, b * N); x.lineTo(e * N * 0.6, a * N); x.lineTo(-N, a * N); x.closePath(); x.restore(); x.clip(); } x.drawImage(wim, -N / 2, -N / 2, N, N); const I = x.getImageData(0, 0, R, R), d = I.data; for (let i = 3; i < d.length; i += 4) if (d[i] < 22) d[i] = 0; /* 絵のまわりに残ったごく薄い四角を消す */ x.putImageData(I, 0, 0); }), D = t.getContext('2d').getImageData(0, 0, R, R).data, on = (x, y) => D[(y * R + x) * 4 + 3] > 60;
   let l = R, r = 0; const T = [], B = []; for (let x = 0; x < R; x++) { let a = -1, b = -1; for (let y = 0; y < R; y++) if (on(x, y)) { if (a < 0) a = y; b = y; } T[x] = a; B[x] = b; if (b - a > 3) { l = Math.min(l, x); r = Math.max(r, x); } }
-  const L = r - l + 1, gx = Math.round(l + L * F.g), z = F.len * K.size / L; // 1画素 = 背の何倍か
+  const L = r - l + 1, gx = Math.round(l + L * F.g), z = (K.float && !K.hand && F === BEAT_QUEST_WIELD_FORMS[form] ? beatQuestWieldLen(form, K) : F.len * K.size) / L; // 1画素 = 背の何倍か
   let gy = 0, th = 0, n = 0; for (let x = Math.max(l, gx - 7); x <= Math.min(r, gx + 7); x++) if (B[x] > T[x]) { gy += (T[x] + B[x]) / 2; th += B[x] - T[x]; n++; } if (n) { gy /= n; th /= n; } else gy = C;
   let y0 = R, y1 = 0; for (let x = l; x <= r; x++) if (B[x] >= 0) { y0 = Math.min(y0, T[x]); y1 = Math.max(y1, B[x]); } y0 = Math.max(0, y0 - 2); const RH = Math.min(R, y1 + 3) - y0; gy -= y0;
   const thin = F.neck ? Math.min(1, Math.max(F.lim || 0, F.fat * K.hw / (th * z))) : 1, W = Math.ceil((L + 4) * z * px), H = Math.ceil(RH * z * px), k = z * px, neck = l + L * F.neck, fade = L * 0.07;
   const cv = beatQuestWieldCv(W, H, (x) => { if (thin > 0.98) { x.drawImage(t, l - 2, y0, L + 4, RH, 0, 0, W, H); return; } for (let i = 0; i < W; i++) { const u = l - 2 + i / k, q = Math.max(0, Math.min(1, (u - neck) / fade)), s = thin + (1 - thin) * q * q * (3 - 2 * q); x.drawImage(t, u, y0, 1.4 / k, RH, i, gy * k * (1 - s), 1.4, H * s); } });
   t.width = t.height = 1; return { cv, k, gx: (gx - l + 2) * k, gy: gy * k, tip: (r - gx) * z, butt: (gx - l) * z, thick: th * z * thin };
 };
+// そばに浮かせる種族(手の輪郭が無い): 置き忘れに見えないよう、自分の力で浮かせていると分かる形にする。武器のまわりのうすい光・握る所を回る光の輪・体から輪へのびる光の糸
+//   体と武器のすき間は、どの種族・どの武器でも BEAT_QUEST_FLOAT.gap(背の割合)にそろえる。色は、その種族の技の光の色
+//   len … 浮かせる武器の長さ(背の割合)。手で持つ時の長さ(BEAT_QUEST_WIELD_FORMS)のままだと、鈴・扇・短剣・巻いた鞭などが体に比べて小さく、何の武器か分からなかった(社長 r1226-739)
+const BEAT_QUEST_FLOAT = Object.freeze({ gap: 0.03, max: 0.45, rx: 0.092, ry: 0.03, bob: 0.012, ms: 2600, size: 0.86, len: Object.freeze({ bell: 0.36, fan: 0.48, dagger: 0.50, whip: 0.50, chakram: 0.46, tome: 0.44, gauntlet: 0.34, knuckle: 0.34, claw: 0.42, baton: 0.54, flute: 0.56, stick: 0.46, mirror: 0.50, sword: 0.64, katana: 0.66, hammer: 0.58, axe: 0.62, bow: 0.66, cannon: 0.62, flag: 0.64 }) });
+const beatQuestWieldLen = (form, K) => (K.float && !K.hand ? Math.max(K.size, BEAT_QUEST_FLOAT.size) * (BEAT_QUEST_FLOAT.len[form] || BEAT_QUEST_WIELD_FORMS[form].len) : K.size * BEAT_QUEST_WIELD_FORMS[form].len);
+// 腕をのばす技の間も、浮かせた武器は同じ場所(持ち替える手が無い)
+const beatQuestFloatBack = (K, back) => !!back && !(K.float && !K.hand);
+const beatQuestFloatColor = (sp) => { const o = typeof beatQuestOmenOf === 'function' ? beatQuestOmenOf(sp) : null; return (o && o.glow) || '#fff0b0'; };
+// 武器を横へずらす量(焼く画素)と、握る所の高さでの体のふち。draw(x) … 武器だけを、体の四角の左上を 0 として描く
+const beatQuestFloatSet = (base, K, k, g, draw) => {
+  const [bx, by, bw, bh] = K.box, z = 150 / bh, pad = Math.ceil(bh * z), H = Math.ceil(bh * z * 1.7), up = Math.ceil(bh * z * 0.5), row = (f) => { const c = beatQuestWieldCv(bw * z + pad * 2, H, f), D = c.getContext('2d').getImageData(0, 0, c.width, H).data, L = []; for (let y = 0; y < H; y++) { let a = -1, b = -1; for (let x = 0; x < c.width; x++) if (D[(y * c.width + x) * 4 + 3] > 90) { if (a < 0) a = x; b = x; } L.push([a, b]); } c.width = c.height = 1; return L; };
+  const A = row((x) => x.drawImage(base, bx, by, bw, bh, pad, up, bw * z, bh * z)), W = row((x) => { x.translate(pad, up); x.scale(z / k, z / k); draw(x); }), near = Math.round(bh * z * 0.03); let gap = 1e9;
+  W.forEach(([, b], y) => { if (b < 0) return; for (let i = Math.max(0, y - near); i <= Math.min(H - 1, y + near); i++) if (A[i][0] >= 0) gap = Math.min(gap, A[i][0] - b); });
+  const gy = Math.round(up + g[1] / k * z); let edge = 1e9; for (let i = Math.max(0, gy - near * 2); i <= Math.min(H - 1, gy + near * 2); i++) if (A[i][0] >= 0) edge = Math.min(edge, A[i][0]); if (edge > 1e8) edge = pad + bw * z * 0.3;
+  const d = gap > 1e8 ? 0 : Math.max(-BEAT_QUEST_FLOAT.max, Math.min(BEAT_QUEST_FLOAT.max, gap / z / bh - BEAT_QUEST_FLOAT.gap)) * bh * k; return { d, edge: (edge - pad) / z * k };
+};
+// ゆっくり上下に浮く。握る所が体の絵の外にあると重ねる絵が描かれないので、内へ入れる
+const beatQuestFloatSway = (a) => { const y = a.y, v = 6.283 / BEAT_QUEST_FLOAT.ms; a.gx = Math.max(0.02, Math.min(0.98, a.gx)); a.gy = Math.max(0.02, Math.min(0.98, a.gy)); Object.defineProperty(a, 'y', { get: () => y + Math.sin(performance.now() * v) * BEAT_QUEST_FLOAT.bob }); };
+// 光の輪(front = 手前の半分)と、体からの糸
+const beatQuestFloatRing = (x, g, u, col, front) => { x.save(); x.lineCap = 'round'; for (const [w, a, c] of [[0.03, 0.3, col], [0.013, 0.75, col], [0.0055, 0.95, '#fff']]) { x.globalAlpha = a * (front ? 1 : 0.6); x.strokeStyle = c; x.lineWidth = w * u; x.beginPath(); x.ellipse(g[0], g[1], BEAT_QUEST_FLOAT.rx * u, BEAT_QUEST_FLOAT.ry * u, -0.12, front ? -0.25 : Math.PI - 0.25, front ? Math.PI + 0.25 : Math.PI * 2 + 0.25); x.stroke(); } x.restore(); };
+const beatQuestFloatThread = (x, g, edge, u, col, rz = 1) => {
+  const s = Math.sign(edge - g[0]) || 1, p0 = [g[0] + s * BEAT_QUEST_FLOAT.rx * u * rz, g[1]], p2 = [Math.max(p0[0] + 0.03 * u, edge + 0.035 * u), g[1] - 0.03 * u], p1 = [(p0[0] + p2[0]) / 2, g[1] + 0.045 * u], G = x.createLinearGradient(p0[0], 0, p2[0], 0); G.addColorStop(0, col); G.addColorStop(0.7, col); G.addColorStop(1, `${col}00`);
+  x.save(); x.lineCap = 'round'; for (const [w, a] of [[0.022, 0.28], [0.008, 0.9]]) { x.globalAlpha = a; x.strokeStyle = G; x.lineWidth = w * u; x.beginPath(); x.moveTo(...p0); x.quadraticCurveTo(...p1, ...p2); x.stroke(); }
+  x.fillStyle = '#fff'; for (const [t, r] of [[0.2, 0.007], [0.55, 0.009]]) { const q = 1 - t; x.globalAlpha = 0.95; x.beginPath(); x.arc(q * q * p0[0] + 2 * q * t * p1[0] + t * t * p2[0], q * q * p0[1] + 2 * q * t * p1[1] + t * t * p2[1], r * u, 0, 7); x.fill(); } x.restore();
+};
 // 武器の1枚を焼く。base … 染める前の立ち絵(濃さだけを使う)・px … 背の高さを何画素で焼くか
 //   戻り値 { cv, x, y, w, h } … 場所と大きさは、立ち絵の中身の四角に対する割合(はみ出す分は 0 より小さい・1 より大きい)
-const beatQuestWieldBake = (base, sp, form, wim, px, back = false) => {
-  const K = BEAT_QUEST_WIELD_KIDS[sp], F = BEAT_QUEST_WIELD_FORMS[form], M = K && beatQuestWieldHand(K, back); if (!M || !F || !wim || !base) return null;
+const beatQuestWieldBake = (base, sp, form, wim, px, back = false, K = BEAT_QUEST_WIELD_KIDS[sp]) => {
+  const F = BEAT_QUEST_WIELD_FORMS[form], M = K && beatQuestWieldHand(K, back); if (!M || !F || !wim || !base) return null;
   const [bx, by, bw, bh] = K.box, k = px / bh, S = beatQuestWieldStraight(wim, form, K, px), rad = Math.PI / 180, sets = [];
   const arm = (Q) => Math.atan2(Q.G[1] - Q.E[1], Q.G[0] - Q.E[0]);
   if (F.how === 'wear') { sets.push([M, arm(M), M.G[0] > bw / 2 ? 1 : -1]); const O = beatQuestWieldHand(K, !back); if (O) sets.push([O, arm(O), O.G[0] > bw / 2 ? 1 : -1]); }
@@ -72,22 +97,30 @@ const beatQuestWieldBake = (base, sp, form, wim, px, back = false) => {
   // 武器の外わく
   const P = sets.map(([Q, dir, sx]) => { let g = [Q.G[0] * k, Q.G[1] * k], wd = F.wd * rad; if (F.how === 'up') { const low = (1 - Q.G[1] / bh) - 0.012, drop = S.butt * Math.sin(-wd); if (!K.float || drop > low) g = [...g, Math.max(-0.16, Math.min(0.16, (drop - low) / Math.sin(-wd)))]; } return { Q, g, sx, wd: dir == null ? wd : dir, turn: dir != null }; });
   const put = (x, p) => { x.translate(p.g[0], p.g[1]); if (p.turn) { x.rotate(p.wd); if (p.sx < 0) x.scale(1, -1); } else { x.scale(p.sx, 1); x.rotate(p.wd); } x.drawImage(S.cv, -S.gx + (p.g[2] || 0) * px, -S.gy); };
+  const air = K.float && !K.hand ? { u: bh * k, col: beatQuestFloatColor(sp) } : null; if (air) { air.z = Math.max(1, Math.min(1.5, beatQuestWieldLen(form, K) / 0.42)); const q = beatQuestFloatSet(base, K, k, P[0].g, (x) => { for (const p of P) { x.save(); put(x, p); x.restore(); } }); for (const p of P) p.g[0] += q.d; air.edge = q.edge; }
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of P) { const W = S.cv.width, H = S.cv.height, dx = (p.g[2] || 0) * px, c = Math.cos(p.wd), s = Math.sin(p.wd); for (const [u, v] of [[-S.gx + dx, -S.gy], [W - S.gx + dx, -S.gy], [-S.gx + dx, H - S.gy], [W - S.gx + dx, H - S.gy]]) { const f = p.turn && p.sx < 0 ? -v : v, X = (u * c - f * s) * (p.turn ? 1 : p.sx) + p.g[0], Y = u * s + f * c + p.g[1]; x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); } }
+  if (air) { const m = 0.05 * air.u, r = (BEAT_QUEST_FLOAT.rx + 0.03) * air.z * air.u; for (const p of P) { x0 = Math.min(x0 - m, p.g[0] - r); x1 = Math.max(x1 + m, p.g[0] + r, air.edge + 0.06 * air.u); y0 = Math.min(y0 - m, p.g[1] - r); y1 = Math.max(y1 + m, p.g[1] + r); } }
   x0 = Math.floor(x0) - 2; y0 = Math.floor(y0) - 2; const w = Math.ceil(x1 - x0) + 4, h = Math.ceil(y1 - y0) + 4;
   const out = beatQuestWieldCv(w, h, (x) => {
-    x.translate(-x0, -y0); for (const p of P) { x.save(); put(x, p); x.restore(); }
+    x.translate(-x0, -y0);
+    if (air) { // うすい光(武器の形をぼかす)→ 糸 → 輪の奥の半分 → 武器 → 輪の手前の半分
+      const u = air.u, one = beatQuestWieldCv(w, h, (y) => { y.translate(-x0, -y0); for (const p of P) { y.save(); put(y, p); y.restore(); } y.setTransform(1, 0, 0, 1, 0, 0); y.globalCompositeOperation = 'source-in'; y.fillStyle = air.col; y.fillRect(0, 0, w, h); });
+      x.save(); x.filter = `blur(${(0.016 * u).toFixed(1)}px)`; x.globalAlpha = 0.85; x.drawImage(one, x0, y0); x.restore(); one.width = one.height = 1;
+      for (const p of P) { beatQuestFloatThread(x, p.g, air.edge, u, air.col, air.z); beatQuestFloatRing(x, p.g, u * air.z, air.col, false); x.save(); put(x, p); x.restore(); beatQuestFloatRing(x, p.g, u * air.z, air.col, true); } return;
+    }
+    for (const p of P) { x.save(); put(x, p); x.restore(); }
     // 手に着ける物: 筒の口の所だけ、元の絵の腕を手前に出す(腕が中へ入って見える)
     if (F.how === 'wear') { for (const p of P) { const t = K.hw * bh * k * 0.5, d = S.gx, e = d * F.sleeve; x.save(); x.translate(p.g[0], p.g[1]); x.rotate(p.wd); x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.moveTo(-d - 4, -t * 0.92); x.lineTo(-d + e, -t); x.quadraticCurveTo(-d + e + t * 0.55, 0, -d + e, t); x.lineTo(-d - 4, t * 0.92); x.closePath(); x.fill(); x.restore(); } return; }
     // 指: 元の絵の手の形で抜く。抜く前に、指のまわりの武器へ薄い影を落とす
     for (const p of P) {
-      const pts = p.Q.hand, bx0 = Math.min(...pts.map((q) => q[0])) - 14, by0 = Math.min(...pts.map((q) => q[1])) - 14, hw = Math.max(...pts.map((q) => q[0])) + 14 - bx0, hh = Math.max(...pts.map((q) => q[1])) + 14 - by0;
+      if (!p.Q.hand) continue; /* そばに浮かせる種族 */ const pts = p.Q.hand, bx0 = Math.min(...pts.map((q) => q[0])) - 14, by0 = Math.min(...pts.map((q) => q[1])) - 14, hw = Math.max(...pts.map((q) => q[0])) + 14 - bx0, hh = Math.max(...pts.map((q) => q[1])) + 14 - by0;
       const m = beatQuestWieldCv(hw * k, hh * k, (y) => { y.scale(k, k); y.translate(-bx0, -by0); y.beginPath(); pts.forEach((q, i) => y[i ? 'lineTo' : 'moveTo'](q[0], q[1])); y.closePath(); y.fill(); y.globalCompositeOperation = 'source-in'; y.drawImage(base, bx + bx0, by + by0, hw, hh, bx0, by0, hw, hh); });
       const sh = beatQuestWieldCv(m.width, m.height, (y) => { y.drawImage(m, 0, 0); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#1c0f16'; y.fillRect(0, 0, m.width, m.height); });
       x.save(); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = 0.16; for (const [a, b] of [[-1.6, 1], [1.6, 1], [0, 2.4], [0, 1.2]]) x.drawImage(sh, (bx0 + a * bh / 256) * k, (by0 + b * bh / 256) * k); x.restore();
       x.save(); x.globalCompositeOperation = 'destination-out'; x.drawImage(m, bx0 * k, by0 * k); x.restore(); m.width = sh.width = 1;
     }
   });
-  S.cv.width = S.cv.height = 1; return { cv: out, x: x0 / (bw * k), y: y0 / (bh * k), w: w / (bw * k), h: h / (bh * k) };
+  S.cv.width = S.cv.height = 1; return { cv: out, x: x0 / (bw * k), y: y0 / (bh * k), w: w / (bw * k), h: h / (bh * k), air: air ? { gx: (P[0].g[0] - x0) / w, gy: (P[0].g[1] - y0) / h, edge: (air.edge - x0) / w, z: air.z } : null };
 };
 // 武器の技の時に腕を曲げるための点(社長 OK の見本 r1223-503 の表)。r・rp … ひじ・肩の丸 / cp・pc … その色を取る点 / up 上腕・fo 前腕 / torso・sh … 腕を抜いた後に元の絵へ戻す所 / back … 腕に隠れていた所の [形, 色を取る点] / over … 腕の手前に来る髪
 const BEAT_QUEST_WIELD_ARMS = {
@@ -191,8 +224,10 @@ const BEAT_QUEST_WIELD = {
   // 技の舞台: 面へ置く絵を list へ足し、f.arm に場所を覚える。t … msxFxTrim の戻り値。場所は、置いた立ち絵の四角に対する割合
   async stage(f, stand, t, m, list) {
     const A = m.arm, K = BEAT_QUEST_WIELD_KIDS[A.sp], [base, wim] = await Promise.all([msxFxLoadImg(msaStandSrc(A.sp)), this.img(A.art)]); if (!base || !wim) return;
-    if (BEAT_QUEST_GRIP.has(A.sp)) { BEAT_QUEST_GRIP.stage(f, stand, t, A, wim, base.naturalWidth, base.naturalHeight, list); return; } const iw = base.naturalWidth, ih = base.naturalHeight, [bx, by, bw, bh] = K.box, [l, a, r, b] = t.box, W = (r - l) * iw, H = (b - a) * ih, px = t.h * bh / H, o = beatQuestWieldBake(base, A.sp, A.form, wim, px, A.back), M = beatQuestWieldHand(K, A.back); if (!o) return;
-    f.arm = { sp: A.sp, form: A.form, q: null, k: `${f.key}w`, x: (bx + o.x * bw - l * iw) / W, y: (by + o.y * bh - a * ih) / H, w: o.w * bw / W, h: o.h * bh / H, gx: (bx + M.G[0] - l * iw) / W, gy: (by + M.G[1] - a * ih) / H }; list.push([f.arm.k, o.cv]); // どの技が体の絵を描いても武器が付いてくるよう、面の絵どうしをひも付ける(56-monsuc-boutfx-gl.jsx の join)
+    if (BEAT_QUEST_GRIP.has(A.sp)) { BEAT_QUEST_GRIP.stage(f, stand, t, A, wim, base.naturalWidth, base.naturalHeight, list); return; } const iw = base.naturalWidth, ih = base.naturalHeight, [bx, by, bw, bh] = K.box, [l, a, r, b] = t.box, W = (r - l) * iw, H = (b - a) * ih, px = t.h * bh / H, bk = beatQuestFloatBack(K, A.back), o = beatQuestWieldBake(base, A.sp, A.form, wim, px, bk), M = beatQuestWieldHand(K, bk);
+    if (f.after) { const im = (list.find((v) => v[0] === f.after) || [])[1]; /* 技の間だけ姿が変わる種族(フロリエル)は、変わった姿の両手がふさがっているので、そばに浮かせる */ if (im) { const w = im.width, h = im.height, K9 = { ...K, box: [0, 0, w, h], size: K.size / 1.28, float: true, mir: 0, R: null, P: [w * 0.4, h * 0.42], E: [w * 0.2, h * 0.5], G: [0, h * 0.58], hand: null }, o9 = beatQuestWieldBake(im, A.sp, A.form, wim, h, false, K9); if (o9) { f.arm9 = { sp: A.sp, form: A.form, q: null, k: `${f.key}wx`, x: o9.x, y: o9.y, w: o9.w, h: o9.h, gx: 0.02, gy: 0.58, air: o9.air }; list.push([f.arm9.k, o9.cv]); beatQuestFloatSway(f.arm9); } } }
+    if (!o) return;
+    f.arm = { sp: A.sp, form: A.form, q: null, k: `${f.key}w`, x: (bx + o.x * bw - l * iw) / W, y: (by + o.y * bh - a * ih) / H, w: o.w * bw / W, h: o.h * bh / H, gx: (bx + M.G[0] - l * iw) / W, gy: (by + M.G[1] - a * ih) / H, air: o.air }; if (K.float && !K.hand) beatQuestFloatSway(f.arm); list.push([f.arm.k, o.cv]); // どの技が体の絵を描いても武器が付いてくるよう、面の絵どうしをひも付ける(56-monsuc-boutfx-gl.jsx の join)
     if (A.act && !A.back && Object.hasOwn(BEAT_QUEST_WIELD_ARMS, A.sp) && BEAT_QUEST_WIELD_FORMS[A.form].how !== 'wear') {
       const P = beatQuestWieldParts(stand, A.sp, px, iw), s = beatQuestWieldStraight(wim, A.form, K, px), F = BEAT_QUEST_WIELD_FORMS[A.form]; if (!P) return; let sl = 0; if (F.how === 'up') { const low = (1 - K.G[1] / bh) - 0.012, dr = s.butt * Math.sin(-F.wd * Math.PI / 180); if (!K.float || dr > low) sl = Math.max(-0.16, Math.min(0.16, (dr - low) / Math.sin(-F.wd * Math.PI / 180))); }
       const act = { ox: (bx - l * iw) / W, oy: (by - a * ih) / H, sw: bw / W, sh: bh / H, p: {}, wp: { k: `${f.key}s`, x: (-s.gx / px + sl) * bh, y: -s.gy / px * bh, w: s.cv.width / px * bh, h: s.cv.height / px * bh } }; list.push([act.wp.k, s.cv]); for (const [n, v] of Object.entries(P)) { const k = `${f.key}p${n}`; act.p[n] = { ...v, k, im: null }; list.push([k, v.im]); } f.arm.act = act;
@@ -213,6 +248,6 @@ const BEAT_QUEST_WIELD = {
   stills: new Map(),
   still(arm, box, done, src = '') {
     const grip = BEAT_QUEST_GRIP.has(arm.sp), key = `${arm.sp}|${arm.key}|${arm.back ? 1 : 0}${grip ? `|${src}` : ''}`; let v = this.stills.get(key); if (v) return v; v = { url: '' }; this.stills.set(key, v); while (this.stills.size > 8) { const [k0, v0] = this.stills.entries().next().value; this.stills.delete(k0); for (const u of [v0.url, v0.body]) if (u) URL.revokeObjectURL(u); }
-    Promise.all([msxFxLoadImg(msaStandSrc(arm.sp)), this.img(arm.art), grip && src ? msxFxLoadImg(src) : null]).then(async ([base, wim, own]) => { if (!base || !wim) return; const K = grip ? beatQuestGripKid(arm.sp, arm.form) : BEAT_QUEST_WIELD_KIDS[arm.sp], k9 = 420 / K.box[3], o = grip ? beatQuestGripBake(own || base, arm.sp, arm.form, BEAT_QUEST_GRIP.parts(own || base, wim, arm, k9), k9) : beatQuestWieldBake(base, arm.sp, arm.form, wim, 420, arm.back); if (!o) return; if (grip && beatQuestGripCuts(K)) { const q = beatQuestGripUnder(own || base, arm.sp, k9, arm.form), bl = await new Promise((ok) => q.toBlob(ok)); q.width = 1; if (bl) v.body = URL.createObjectURL(bl); } const [bx, by, bw, bh] = K.box, iw = base.naturalWidth, ih = base.naturalHeight, [l, a, r, b] = box, W = (r - l) * iw, H = (b - a) * ih; Object.assign(v, { x: (bx + o.x * bw - l * iw) / W, y: (by + o.y * bh - a * ih) / H, w: o.w * bw / W, h: o.h * bh / H }); o.cv.toBlob((bl) => { o.cv.width = o.cv.height = 1; if (bl) { v.url = URL.createObjectURL(bl); if (done) done(); } }); }); return v;
+    Promise.all([msxFxLoadImg(msaStandSrc(arm.sp)), this.img(arm.art), grip && src ? msxFxLoadImg(src) : null]).then(async ([base, wim, own]) => { if (!base || !wim) return; const K = grip ? beatQuestGripKid(arm.sp, arm.form) : BEAT_QUEST_WIELD_KIDS[arm.sp], k9 = 420 / K.box[3], o = grip ? beatQuestGripBake(own || base, arm.sp, arm.form, BEAT_QUEST_GRIP.parts(own || base, wim, arm, k9), k9) : beatQuestWieldBake(base, arm.sp, arm.form, wim, 420, beatQuestFloatBack(K, arm.back)); if (!o) return; if (grip && beatQuestGripCuts(K)) { const q = beatQuestGripUnder(own || base, arm.sp, k9, arm.form), bl = await new Promise((ok) => q.toBlob(ok)); q.width = 1; if (bl) v.body = URL.createObjectURL(bl); } const [bx, by, bw, bh] = K.box, iw = base.naturalWidth, ih = base.naturalHeight, [l, a, r, b] = box, W = (r - l) * iw, H = (b - a) * ih; Object.assign(v, { x: (bx + o.x * bw - l * iw) / W, y: (by + o.y * bh - a * ih) / H, w: o.w * bw / W, h: o.h * bh / H }); o.cv.toBlob((bl) => { o.cv.width = o.cv.height = 1; if (bl) { v.url = URL.createObjectURL(bl); if (done) done(); } }); }); return v;
   },
 };

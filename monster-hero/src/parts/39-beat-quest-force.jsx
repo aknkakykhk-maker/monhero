@@ -15,7 +15,7 @@ const beatQuestForceOf = (m) => {
   if (!m) return 0;
   const F = BEAT_QUEST_FORMULA, W = BEAT_QUEST_FORCE, n = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d), atk = Math.max(n(m.pow), n(m.wise));
   const hit = F.atkBase + atk * F.atkStat, life = n(m.hpMax) * (F.defRef + n(m.tough) * F.defTough + atk * F.defSame) / F.defRef;
-  const arms = Object.values(m.wt || {}).filter((t) => t && !String(t.id).endsWith(':2') && beatQuestArmRoleOf(t.form)), kinds = new Set(arms.map((t) => t.form));
+  const arms = Object.values(m.wt || {}).filter((t) => t && !String(t.id).endsWith(':2') && beatQuestArmRoleOf(t.form)), kinds = new Set(arms.map((t) => (!beatQuestArmBySp(t) ? t.form : beatQuestArmHasFx(t, ['regen']) ? 'bell' : beatQuestArmHasFx(t, ['heal', 'revive']) ? (t.form === 'flute' ? 'flute' : 'bell') : ''))); // 28体は、回復する技だけを数える
   // 武器1本の分: 基準威力で each。威力が大きいほど必ず大きい(基準より下は二乗でなだらかに・上は grow の傾きで。つなぎ目の傾きは同じ)。だから、技の威力が上がる持ち替えで総合力は下がらない
   //   味方だけを助ける技は威力が無いので、技ランクの基準威力に育ちの倍率(up)を掛ける
   const one = (t) => { const x = t.help ? (t.armRole ? n(t.up, 1) * [12, 17, 23, 31][Math.max(1, Math.min(4, n(t.rank, 1))) - 1] / W.power : n(t.up, 1)) : n(t.power) / W.power; return x < 1 ? W.each * x * x : W.each + W.grow * (x - 1); };

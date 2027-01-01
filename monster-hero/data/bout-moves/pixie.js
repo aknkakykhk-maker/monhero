@@ -10,7 +10,7 @@ MSX_FX_MOVES.pixie = (() => {
   // [道具 12/23e] 共通の道具箱を短い名前で使う・桃色と赤の光・暗い幕
   const { blade, needle, spike, soft, bolt, flash, reach, ground, trk, beast, dash, vista, mini, pillar } = MSX_KIT;
   const PK = '#ff4f8e', RO = '#ff9cc4', GO = '#ffcf4a', VI = '#a05cff', TR = ['!#ff6fa6', '!#ffc2dc'];
-  const dusk = (c, S, a, col, z = 3.0, dark = '#22081c', k = 0.72) => { if (a <= 0.01) return; msxPic(c, 'white', (S.ax + S.tx) / 2, S.G - S.H * 0.3, S.H * 2.2, a * k, 0, 2, 1, dark); if (col) msxPic(c, 'orb', S.tx, S.G - S.th * 0.5, S.th * z, a * 0.5, 0, 1, 1, col); if (S.now > 0 && on(S)) msxPic(c, 'shad', S.tx + S.rx(S.now).x, S.G + 3, S.th * 0.4, 0.5); };
+  const dusk = (c, S, a, col, z = 3.0, dark = '#22081c', k = 0.72) => { if (a <= 0.01) return; msxPic(c, 'white', (S.ax + S.tx) / 2, S.G - S.H * 0.3, S.H * 2.2 / (S.cz || 1), a * k, 0, 2, 1, dark); if (col) msxPic(c, 'orb', S.tx, S.G - S.th * 0.5, S.th * z, a * 0.5, 0, 1, 1, col); if (S.now > 0 && on(S)) msxPic(c, 'shad', S.tx + S.rx(S.now).x, S.G + 3, S.th * 0.4, 0.5); };
   const glow = (c, x, y, z, a, col) => { if (a <= 0.01) return; msxPic(c, 'orb', x, y, z * 2.1, a * 0.7, 0, 1, 1, col); msxPic(c, 'orb', x, y, z * 1.0, a, 0, 1, 1); };
   // 1点へ吸いこまれる細い光
   const draw = (c, x, y, z, q, t0, t1, col, n = 9) => { const a = msxEnv(q, t0, t1, 120, 40); if (a <= 0) return; for (let i = 0; i < n; i++) { const v = msxFr((q - t0) / 300 + H(i * 3)), an = i * 2.4 + H(i), r1 = z * (0.25 + 1.5 * Math.pow(1 - v, 1.6)), r0 = r1 * 0.55; needle(c, x, y, an, r1, r0, z * 0.030, a * msxEnv(v, 0, 1, 0.25, 0.15), i % 3 ? col : GO); } };
@@ -30,7 +30,7 @@ MSX_FX_MOVES.pixie = (() => {
   // 遅れてはじける: 白い芯から、桃と紫の筋が一気に。まん中には一瞬だけ黒い影が残る
   const erupt = (c, S, g, x, y, z, n = 14, life = 460) => { if (g < 0 || g > life || !on(S)) return; const f = 1 - msxPr(g, life * 0.18, life * 0.82), o = msxO3(g / 75); if (!n) msxPic(c, 'orb', x, y, z * 4.6 * o, f * 0.9, 0, 1, 1, VI); /* 紫の広がりは、奥の1枚だけ(重ねても見えない) */ msxPic(c, 'orb', x, y, z * 3.1 * o, f * 0.95, 0, 1, 1, PK); msxPic(c, 'orb', x, y, z * 1.7 * o, f); for (let i = 0; i < n; i++) { const an = i / n * TAU + H(i) * 0.4, L = z * (1.2 + 1.7 * H(i * 3)), u1 = msxO3(g / 115), u0 = msxEz(msxPr(g, 100, life * 0.6)); if (u1 - u0 > 0.03) needle(c, x, y, an, L * u0, L * u1, z * 0.058, 1, i % 3 ? PK : VI); } if (g < 110) msxPic(c, 'orb', x, y, z * 1.1 * (1 - g / 110), 1, 0, 1, 1, BK); };
   // 暗くなる舞台: 相手の側に色の光
-  const dim = (c, S, a, k = 0.7, dark = '#0a0212') => { if (a > 0.01) msxPic(c, 'white', (S.ax + S.tx) / 2, S.G - S.H * 0.3, S.H * 2.4, a * k, 0, 2, 1, dark); };
+  const dim = (c, S, a, k = 0.7, dark = '#0a0212') => { if (a > 0.01) msxPic(c, 'white', (S.ax + S.tx) / 2, S.G - S.H * 0.3, S.H * 2.4 / (S.cz || 1), a * k, 0, 2, 1, dark); };
   // 残像つきで動く体(k で体を消している間)
   const run = (c, S, q, f, n = 5, a = 1) => dash(c, S, q, f, n, 17, a, TR);
   // にじむ細い輪
@@ -222,7 +222,7 @@ MSX_FX_MOVES.pixie = (() => {
             // 地面が風圧でめくれる
             if (q > 0 && q < 900) for (let i = 0; i < 5; i++) { const v = msxFr(q / 240 + i / 5), x = S.ax + S.d * S.ah * 0.3 + S.d * S.H * 1.1 * v; msxPuff(c, x, S.G + 4, 60 + 200 * v, S.ah * 0.24, S.d, 1); msxPic(c, i % 2 ? 'stone0' : 'stone1', x, S.G - S.ah * 0.25 * Math.sin(Math.PI * v) * (0.5 + H(i)), S.ah * 0.08, msxEnv(v, 0, 1, 0.1, 0.2), q / 90 + i); } }
           // 放つ瞬間だけ、画面が白く飛ぶ
-          { const g = q + 62; if (g > 0 && g < 170) msxPic(c, 'white', (S.ax + S.tx) / 2, S.G - S.H * 0.3, S.H * 2.4, 0.9 * (1 - msxPr(g, 45, 125)), 0, 2, 1, '#fffbe8'); }
+          { const g = q + 62; if (g > 0 && g < 170) msxPic(c, 'white', (S.ax + S.tx) / 2, S.G - S.H * 0.3, S.H * 2.4 / (S.cz || 1), 0.9 * (1 - msxPr(g, 45, 125)), 0, 2, 1, '#fffbe8'); }
           // はるか向こうで、遅れてはじける
           if (on(S)) { const P = N.far(S), v = msxPr(q, 940, 200); if (q > 940 && q < 1200) { msxPic(c, 'orb', P[0], P[1], S.H * 0.05 * (0.5 + v), 1, 0, 1, 1, '#ffd23c'); msxPic(c, 'glint', P[0], P[1], S.H * 0.12 * msxHop(q, 1080, 130), 1, 0.3); } const g = q - 1200; if (g > 0 && g < 760) { const e = 1 - msxPr(g, 260, 460), o = msxO3(g / 120); msxPic(c, 'orb', P[0], P[1], S.H * 0.80 * o, e, 0, 1.25, 0.8, '#ffe27a'); msxPic(c, 'orb', P[0], P[1], S.H * 0.45 * o, e, 0, 1.2, 0.85); reach(c, S, g, P[0], P[1], [[-1.57, 1.6], [-0.9, 0.7], [-2.24, 0.7], [-0.35, 0.8], [-2.8, 0.8], [0.02, 1.1], [3.12, 1.1]], 0.10, '#ffc93a', 640); for (let i = 0; i < 3; i++) { const u = (g - i * 110) / 560; if (u > 0 && u < 1) { const R = S.H * (0.05 + 0.75 * msxO3(u)), Q = []; for (let n = 0; n <= 24; n++) { const an = n / 24 * TAU; Q.push([P[0] + Math.cos(an) * R, P[1] + S.H * 0.03 + Math.sin(an) * R * 0.20]); } soft(c, Q, S.H * 0.008, 1 - u, i % 2 ? '#fff2a8' : '#ffb52e'); } } dust(c, P[0], P[1], g, S.H * 0.42, 22, ['#ffe27a', '', '#ffb52e'], 900, -Math.PI / 2, 3.4, 0.6); } const l = q - 1900; msxPuff(c, S.tx + S.rx(1900).x, S.G + 4, l, S.th * 0.42, 0, 6); feet(c, S, l, { x: S.rx(1900).x, pw: 3 }); msxQuake(c, S.tx + S.rx(1900).x, S.G + 4, l, S.th * 1.5, 500); }
           msxPuff(c, S.ax, S.G + 3, q - 1900, S.ah * 0.16, 0, 4); } }],

@@ -537,6 +537,7 @@ async function beatQuestWearStage(f, stand, t, m, list) {
     lay(made.F); for (const n of side) for (const v of made.limb) if (v && (n || v.both)) { const A9 = beatQuestWearArm(K, n); g.save(); g.translate(...A9.S); g.rotate(A9.a - Math.PI / 2); g.scale(n ? A9.z : -A9.z, A9.z); lay(v); g.restore(); } list.push([`${key}Wf`, g.canvas]); return `${key}Wf`; };
   if (f.limb) { w.cut = K.arm.limb || K.bloom ? { ...w, over: (...v) => w.over(...v, true), bend: (...v) => w.bend(...v, true) } : { ...w }; if (K.flat === 'both') w.cut.flat = flat(f.cut, [0, 1]); if (K.arm.limb) beatQuestWearLimbArt(f, t, m, list, made.limb, z, [l * W, a * H]); else if (K.bloom && made.H) beatQuestWearBloom(f, t, m, list, made.H, z, [l * W, a * H]); }
   w.flat = flat(f.key, [0, 1]);
+  w.at = { x: l * W, y: a * H, z, arms: [K.arm.one ? null : beatQuestWearArm(K, 0), beatQuestWearArm(K, 1)] }; // 体の形を動かす技(39-beat-quest-form.jsx)が、体と腕に合わせて装備を動かすための場所
   // 武器の技で曲げる腕(39-beat-quest-wield.jsx の act)。x, y 手の場所・ang 前腕の向き。反対の腕はそのまま
   w.fore = (c, x, y, ang) => { w.arm(c, 0, x, y, ang, 1, 0.01); w.arm(c, 1, S[0], S[1], down); };
   // 体を四角で切り分けて動かす技(56-monsuc-boutfx-moves.jsx の msxRig)。1枚のままなら、いつもと同じに後ろと前へ重ねる。切り分ける時は、装備を焼いた1枚(flat)から切るので、マントだけ後ろへ
