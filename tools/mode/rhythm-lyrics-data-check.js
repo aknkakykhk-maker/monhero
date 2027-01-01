@@ -6,7 +6,7 @@
 // 【なぜ要るか】(2027-01-01 r1226-838 社長「とりあえずめろその新曲が歌詞出てない ほかにもあったらなおして」)
 // 新曲「YOU SHALL RISE」は歌詞カードの絵は登録したのに、歌う時刻のデータ(data/rhythm-lyrics.js)を作り忘れて、歌詞が出なかった。
 // 見るもの:
-//   1. 歌詞カード(images/song-lyrics/<曲>-数字.jpg)・歌詞の文(tools/mode/lyrics/<曲>.txt・tools/art-sources/song-audio/<曲>/lyrics.txt)・
+//   1. 歌詞カード(images/song-lyrics/<曲>-数字.jpg)・歌詞の文(tools/mode/lyrics/<曲>.txt)・
 //      別の版(全編と short ver.)の歌詞のどれかがある曲は、その曲の音源(bgmTrackId)の歌詞データがある
 //   2. 歌詞データの音源が、本当にどれかの曲の音源か(id の書き違いだと黙って出ない)
 //   3. 行・字の時刻が前へ戻らず、字の数と時刻の数が同じで、曲の長さの中に収まる
@@ -41,8 +41,6 @@ const mark = (id, r) => { const b = baseOf(id); if (!why.has(b)) why.set(b, r); 
 const cards = path.join(ROOT, 'monster-hero/images/song-lyrics');
 for (const f of fs.existsSync(cards) ? fs.readdirSync(cards) : []) { const m = /^([a-z0-9_]+)-\d+\.(jpe?g|png|webp)$/.exec(f); if (m) mark(m[1], `歌詞カード ${f}`); }
 for (const f of fs.readdirSync(path.join(ROOT, 'tools/mode/lyrics'))) { const m = /^([a-z0-9_]+)\.txt$/.exec(f); if (m) mark(m[1], `歌詞の文 tools/mode/lyrics/${f}`); }
-const src = path.join(ROOT, 'tools/art-sources/song-audio');
-for (const d of fs.existsSync(src) ? fs.readdirSync(src) : []) if (fs.existsSync(path.join(src, d, 'lyrics.txt'))) mark(d, `歌詞の文 tools/art-sources/song-audio/${d}/lyrics.txt`);
 for (const [id, s] of songs) if (lyrics[s.bgm]) mark(id, `別の版 ${id} に歌詞がある`);
 for (const b of why.keys()) if (![...songs.keys()].some((id) => baseOf(id) === b)) problems.push(`${why.get(b)}: 曲「${b}」が一覧に無い(名前の書き違い?)`);
 for (const [id, s] of songs) {

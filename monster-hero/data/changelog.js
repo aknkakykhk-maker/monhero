@@ -42,7 +42,7 @@ const CHANGELOG = [
   { date:'2027-01-01 23:03', type:'update', group:'rhythm', status:'new', helpId:'rhythm-mode',
     title:'モンヒロビートの「YOU SHALL RISE」などで、歌詞が出るようになりました',
     items:['「YOU SHALL RISE」、「Beyond the Same Sky」（short ver. も）、「The City Beneath the Comets」の short ver. で、演奏中・鑑賞中に歌詞が出ます。',
-      '鑑賞中の操作に「歌詞」の入・切を付けました。歌詞のある曲で、「判定」「コンボ」の隣に出ます。',
+      '鑑賞中の操作に「歌詞」の入・切を付けました。歌詞のある曲で、「コンボ」の近くに出ます。',
       '前から歌詞が出ていた曲も、歌より早く色が変わっていた行や、歌っている途中で消えていた行を直しました。',
       '「🔄 横」で画面を回している時に、歌詞が画面の下で切れていたのを直しました。'] },
   { date:'2027-01-01 21:26', type:'update', group:'success', status:'new', helpId:'success-cup',

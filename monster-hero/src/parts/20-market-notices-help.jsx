@@ -1375,6 +1375,7 @@ const HELP_DATA_TITLES = {
   rhythmDemoSongList: '先行公開している曲',
   rhythmDifficultySpread: '同じ難易度でも曲でどれだけ違うか',
   rhythmSongArtwork: '曲選びに絵が出る曲',
+  rhythmLyricSongs: '歌詞と歌詞カードのある曲',
   rhythmMonsterAbilities: 'モンスターノーツで出る能力',
 };
 
