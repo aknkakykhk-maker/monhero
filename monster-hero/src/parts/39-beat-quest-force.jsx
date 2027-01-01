@@ -56,9 +56,9 @@ const beatQuestForceNeed = (() => {
 //   arms … 武器の箱(BEAT_QUEST_STORE の arms)。もらった物は付けていなくても、その種類を持っていれば「持っている」(外して弱くなった分は、そのまま数字に出す)
 const beatQuestForceGot = (arms, no) => { const items = arms && Array.isArray(arms.items) ? arms.items : [], gifts = arms && Array.isArray(arms.gifts) ? arms.gifts : [], n = Math.max(1, Math.round(Number(no)) || 1); return beatQuestArmGiftsOf(n, 'before').every(([form]) => gifts.includes(beatQuestArmGiftId(n, form)) && items.some((w) => w && w.form === form)); };
 // 第2章からの推奨: 準備した人(アビリティ・防具とアクセの強化・道具あり)が、成績80%で5回に4回勝てる総合力(tools/mode/beat-quest-force-line.js で測った線)
-//   第12・14話は壁なので、前後の話より高い。敵の強さを変えたら測り直して、ここを合わせる(beat-quest-force-line-check.js が見張る)
+//   第12・14・28話は壁なので、前後の話より高い。敵の強さを変えたら測り直して、ここを合わせる(beat-quest-force-line-check.js が見張る)
 const BEAT_QUEST_FORCE_LINE = Object.freeze({ 11: 7000, 12: 8300, 13: 7800, 14: 10300, 15: 8100, 16: 8400, 17: 8500, 18: 8900, 19: 9000, 20: 10600,
-  21: 10800, 22: 11600, 23: 12400, 24: 12900, 25: 13400, 26: 14000, 27: 14100, 28: 14900, 29: 15000, 30: 16500 });
+  21: 10800, 22: 11600, 23: 12400, 24: 12900, 25: 13400, 26: 14000, 27: 14100, 28: 15800, 29: 15000, 30: 16500 });
 // 物語と同じ場所の周回は推奨を共通にする。修行のLvは章をまたぐので、場所の章で区別する。
 const beatQuestStoryForce = (base, no, train = false, ch = 1) => {
   if (train && ch !== 1) return ch === 2 && no >= 12 && no <= 40 ? Math.round(base * 1.08) : base;

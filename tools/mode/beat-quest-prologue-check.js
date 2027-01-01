@@ -26,6 +26,7 @@ vm.runInContext([
  'const beatQuestStoryChapterAt = n => n===1?{base:0,ch:BEAT_QUEST_STORY_CH1}:n===2?{base:10,ch:BEAT_QUEST_STORY_CH2}:null;',
  'const beatQuestStoryEpisode = n => n>0&&n<=10?BEAT_QUEST_STORY_CH1.episodes[n-1]:BEAT_QUEST_STORY_CH2.episodes[n-11];',
  'const beatQuestStoryIdOf = (n,part)=>"dummy";',
+ ui.match(/^const beatQuestThroughNo = .*$/m)[0],
 ].join('\n'),scope);
 const check = (js) => vm.runInContext(js,scope);
 const plain = (x) => JSON.parse(JSON.stringify(x));
