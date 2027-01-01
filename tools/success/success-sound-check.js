@@ -34,7 +34,8 @@ const REQUIRED = ['main', 'training', 'rest', 'play', 'hospital', 'menu', 'cupPr
   'trainTag', 'actTagSpark', 'actGreatFlash', 'actGreatSpark', // 2026-11-18 社長「友情タッグや大成功はSEも激しく」。決めの重ねと、タッグ成功の結果のファンファーレ
   'qStage', 'qCharge', 'qStrike', 'qLeap', 'qSlam', 'qShine', 'qLearn', 'qMiss', 'awakeShow', 'awQi', 'awFlash', 'awKira', 'kiShow', 'kiNext',
   // 2026-11-14 博士の大きな賭けの演出(窓口経由の社長の依頼「大成功の専用の効果音と演出」)
-  'issaIn', 'issaDrum', 'issaZap', 'issaPuff', 'issaWin', 'issaWin2', 'issaLose'];
+  'issaIn', 'issaDrum', 'issaZap', 'issaPuff', 'issaWin', 'issaWin2', 'issaLose',
+  'playXmas', 'playHalloween']; // 2026-12-31 作り込んだ季節の行事の曲(12月・10月)。窓口 OK。曲だけで、効果音の意味(mean)は持たない
 const trackIds = new Set([...bgmSrc.matchAll(/\{\s*id:'([a-z0-9_]+)'/g)].map((m) => m[1]));
 const fgStart = audioSrc.indexOf('const fgSe = {');
 const fgEnd = audioSrc.indexOf('const se = Object.fromEntries', fgStart);
@@ -57,6 +58,7 @@ for (const s of data.SUCCESS_SOUND_SCENES) {
     if (!trackIds.has(k)) ng(`${s.id}: 曲 ${k} が BGM_TRACKS にない`);
     if (FORBIDDEN_BGM.test(k)) ng(`${s.id}: 曲 ${k} は使わない曲(アレンジ専用・ボス・モンヒロビート)`);
   }
+  if (/^play(Xmas|Halloween)$/.test(s.id) && (s.mean || !s.bgm)) ng(`${s.id}: 行事の曲は、曲だけを持つ(場面の効果音は行事の部品が鳴らす)`);
   if ('se' in s) ng(`${s.id}: 場面に効果音の名前(se)を直接書いている。意味(mean)で書く`);
   if (s.mean && !data.successSfx(s.mean)) ng(`${s.id}: 意味 ${s.mean} が意味の表 SUCCESS_SFX にない`);
 }

@@ -36,14 +36,27 @@ const msxCareWide = (b) => b.w / b.h > 1.3; // 横の絵を使う形(幅320の�
 const MSX_CARE_WARM = new Map();
 const msxCareWarm = (kind) => { const ks = { rest: ['bath', 'rest', 'asa'], play: ['play'], clinic: ['clinic'] }[kind]; if (!ks || typeof Image !== 'function') return; const ways = window.innerHeight < 700 ? ['tate', 'yoko'] : ['tate']; [...ks.flatMap((k) => ways.map((w) => MSX_CARE_PIC[k][w][0])), ...(kind === 'rest' ? ways.map((w) => MSX_CARE_BED[w].q) : kind === 'play' ? [MSX_CARE_PROP.beach, MSX_CARE_PROP.star] : [MSX_CARE_PROP.scope, MSX_CARE_PROP.med])].forEach((u) => { if (MSX_CARE_WARM.has(u)) return; const i = new Image(); i.src = u; MSX_CARE_WARM.set(u, i); }); };
 // 絵を枠いっぱいに敷く(縦長・ましかくは縦の絵、横に広い時は横の絵)。中の物は絵に対する % で置くので、画面の大きさが変わっても寝床からずれない
-function MsxCarePic({ k, box, cls = '', near = false, children }) {
+function MsxCarePic({ k, box, cls = '', near = false, mid = 0, own = null, children }) { // mid … 見せたい所を置く高さ(px)。書かなければ枠の真ん中 / own … 表に無い絵 [絵, fx, fy, 寄り, 縦横の比]
   if (!box) return null;
-  const yoko = msxCareWide(box), [src, x0, y0] = MSX_CARE_PIC[k][yoko ? 'yoko' : 'tate'], [zoom, fx, fy] = near ? MSX_CARE_BED[yoko ? 'yoko' : 'tate'].cam : [1, x0, y0], r = yoko ? 2532 / 1170 : 1170 / 2532;
-  const w = Math.max(box.w, box.h * r) * zoom, h = w / r, at = (v, f, b) => Math.max(b - v, Math.min(0, b / 2 - v * f));
-  return <div className={`pic ${cls}`} data-msx-care-pic={k} style={{ left: at(w, fx, box.w), top: at(h, fy, box.h), width: w, height: h }}><img className="pi" src={src} alt="" draggable={false}/>{children ? children(yoko ? 'yoko' : 'tate', w, h) : null}</div>;
+  const yoko = msxCareWide(box), [src, x0, y0, z0 = 1, r0] = own || MSX_CARE_PIC[k][yoko ? 'yoko' : 'tate'], [zoom, fx, fy] = near ? MSX_CARE_BED[yoko ? 'yoko' : 'tate'].cam : [z0, x0, y0], r = r0 || (yoko ? 2532 / 1170 : 1170 / 2532);
+  const w = Math.max(box.w, box.h * r) * zoom, h = w / r, at = (v, f, b, m) => Math.max(b - v, Math.min(0, (m || b / 2) - v * f));
+  return <div className={`pic ${cls}`} data-msx-care-pic={k} style={{ left: at(w, fx, box.w), top: at(h, fy, box.h, mid), width: w, height: h }}><img className="pi" src={src} alt="" draggable={false}/>{children ? children(yoko ? 'yoko' : 'tate', w, h) : null}</div>;
 }
-function MsxCareScene({ run, o }) {
+// 眠る姿: 目の所を布団の中に置き、頭の先だけを枕に出す(寝床の絵の中に置く)。quiet … 寝息の Z を出さない
+function MsxCareSleeper({ sp, art, way, w, h, quiet, head }) {
+  const b = MSX_CARE_BED[way], f = head || msxCareHead(sp), px = (w * b.face) / 100, z = Math.max(px * 0.9, Math.min(px * 4.4, px / f[2])), x = (w * b.eye[0]) / 100, y = (h * b.eye[1]) / 100;
+  return <>
+    <div className="zz" style={{ clipPath: b.cut, transformOrigin: `${b.eye[0]}% ${b.eye[1]}%` }}><div style={{ left: x - z * f[0], top: y - z * f[1], width: z, height: z, transformOrigin: `${f[0] * 100}% ${f[1] * 100}%`, transform: `rotate(${b.rot}deg)` }}>{art}</div></div>
+    <img className="qu" src={b.q} alt="" style={{ left: `${b.qu[0]}%`, top: `${b.qu[1]}%`, width: `${b.qu[2]}%` }}/>
+    {quiet ? null : <div className="zs" style={{ left: `${b.zz[0]}%`, top: `${b.zz[1]}%` }}><b className="z a">Z</b><b className="z b">Z</b><b className="z c">Z</b></div>}
+  </>;
+}
+// 助手(ax・寝床の横は rx)とモンスター(mx・助手が右の時は ux)の立つ所(px)。横に広い画面でも離れすぎない
+const msxCarePos = (box, sp, low) => ({ '--hy': msxCareTall(sp, low ? 62 : 52).toFixed(1), '--u': `${box.h / 100}px`, '--ax': `${Math.max(box.w * 0.23, box.w / 2 - box.h * 0.55)}px`, '--mx': `${Math.min(box.w * 0.69, box.w / 2 + box.h * 0.38)}px`, '--rx': `${Math.min(box.w * 0.81, box.w / 2 + box.h * 0.5)}px`, '--ux': `${Math.max(box.w * 0.36, box.w / 2 - box.h * 0.2)}px` });
+function MsxCareScene({ run, o, onShown, jump = false }) { // jump … 結果の場面へ飛ぶ / onShown … 結果の場面(題字の出る所)になった時に1回呼ぶ
   const s = run.s, k = o.kind, calm = typeof msxFxCalm === 'function' && msxFxCalm(), steps = msxCareSteps(o), [at, setAt] = useState(calm ? steps.length - 1 : 0), step = steps[at][0], on = step === 'after';
+  useEffect(() => { if (on && onShown) onShown(); }, [on]);
+  useEffect(() => { if (jump) setAt(steps.length - 1); }, [jump]);
   const root = useRef(null), [box, setBox] = useState(null);
   React.useLayoutEffect(() => { const e = root.current; if (!e) return undefined; const fit = () => { const w = e.clientWidth, h = e.clientHeight; if (w && h) setBox((b) => (b && b.w === w && b.h === h ? b : { w, h })); }; fit(); if (typeof ResizeObserver !== 'function') return undefined; const ob = new ResizeObserver(fit); ob.observe(e); return () => ob.disconnect(); }, []);
   useEffect(() => { if (on) return undefined; const t = setTimeout(() => setAt((n) => Math.min(n + 1, steps.length - 1)), steps[at][1]); return () => clearTimeout(t); }, [at]);
@@ -51,15 +64,8 @@ function MsxCareScene({ run, o }) {
   const poor = k === 'rest' && o.rest === 'poor', great = k === 'rest' && o.rest === 'great', cured = k === 'clinic' && (o.cured || []).length > 0, star = k === 'play' && Number(s.turn) % 2 === 1;
   const art = <MscMyMon sp={s.species} colors={run.colors}/>;
   const mon = (pose, cls = '') => <div className={`en-mon ${pose} ${cls}`}><i className="sd"/><div className="b" style={msxCareStand(s.species)}>{art}</div>{pose === 'tired' ? <><u className="swt a"/><u className="swt b"/></> : null}</div>;
-  // 眠る姿: 目の所を布団の中に置き、頭の先だけを枕に出す
-  const sleep = (way, w, h) => { const b = MSX_CARE_BED[way], f = msxCareHead(s.species), px = (w * b.face) / 100, z = Math.max(px * 0.9, Math.min(px * 4.4, px / f[2])), x = (w * b.eye[0]) / 100, y = (h * b.eye[1]) / 100;
-    return <>
-      <div className="zz" style={{ clipPath: b.cut, transformOrigin: `${b.eye[0]}% ${b.eye[1]}%` }}><div style={{ left: x - z * f[0], top: y - z * f[1], width: z, height: z, transformOrigin: `${f[0] * 100}% ${f[1] * 100}%`, transform: `rotate(${b.rot}deg)` }}>{art}</div></div>
-      <img className="qu" src={b.q} alt="" style={{ left: `${b.qu[0]}%`, top: `${b.qu[1]}%`, width: `${b.qu[2]}%` }}/>
-      {poor ? null : <div className="zs" style={{ left: `${b.zz[0]}%`, top: `${b.zz[1]}%` }}><b className="z a">Z</b><b className="z b">Z</b><b className="z c">Z</b></div>}
-    </>; };
-  // 助手とモンスターの立つ所(px)。横に広い画面でも離れすぎない
-  const low = !!box && msxCareWide(box), pos = box ? { '--hy': msxCareTall(s.species, low ? 62 : 52).toFixed(1), '--u': `${box.h / 100}px`, '--ax': `${Math.max(box.w * 0.23, box.w / 2 - box.h * 0.55)}px`, '--mx': `${Math.min(box.w * 0.69, box.w / 2 + box.h * 0.38)}px`, '--rx': `${Math.min(box.w * 0.81, box.w / 2 + box.h * 0.5)}px`, '--ux': `${Math.max(box.w * 0.36, box.w / 2 - box.h * 0.2)}px` } : undefined;
+  const sleep = (way, w, h) => <MsxCareSleeper sp={s.species} art={art} way={way} w={w} h={h} quiet={poor}/>;
+  const low = !!box && msxCareWide(box), pos = box ? msxCarePos(box, s.species, low) : undefined;
   return (
     <div ref={root} className={`care ${k} s-${step} ${on ? 'on' : 'pre'}${calm ? ' calm' : ''}${poor ? ' poor' : ''}${star ? ' star' : ''}${low ? ' low' : ''}`} style={pos} data-msx-care={k} data-msx-care-step={step} onClick={on ? undefined : () => setAt(steps.length - 1)}><style>{MSX_EN_CSS}{MSX_CARE_CSS}</style>
       {k === 'rest' ? <>
@@ -81,6 +87,8 @@ function MsxCareScene({ run, o }) {
 }
 const MSX_CARE_CSS = `
 .v-scene>.care{background:#2a1c14;position:absolute;inset:0;overflow:hidden;isolation:isolate}.v-scene>.care.pre~.v-stamp{display:none}
+/* 途中の場面の間: 場所だけ取っておき、結果の文と数は見せない */
+.msx-care-hide{opacity:0;pointer-events:none}.v-log[data-msx-care-wait]{position:relative;color:transparent!important}.v-log[data-msx-care-wait]>*{opacity:0}.v-log[data-msx-care-wait]::after{content:attr(data-msx-care-wait);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#4a2f1c;font-weight:900;font-size:14px}
 .care .pic{position:absolute}.care .pic .pi{position:absolute;inset:0;width:100%;height:100%;display:block}
 .care::after{content:'';position:absolute;left:0;right:0;top:0;height:34%;background:linear-gradient(#0b071690,#0b071600);z-index:1;pointer-events:none}
 .care .en-aid{left:var(--ax);bottom:5%;height:72%;width:0;display:flex;justify-content:center}.care .en-aid img{flex:none}.care .en-aid .sd{left:calc(var(--u,3.7px)*-14);right:calc(var(--u,3.7px)*-14)}.care .en-aid.hop img{animation:enHop 1.5s ease-in-out .2s infinite}

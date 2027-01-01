@@ -1274,6 +1274,14 @@ function AlfFriendHouseView({ friend, onClose }) {
     </div>) : null);
   const fWhereOf = (id) => { const r = h.r[id]; if (!r) return null; const place = r.at === 'home' ? 'home' : (r.p || null); return place ? { id, place, doing: r.d, with: [], group: null, reason: null } : null; };
   const metIds = h.ids.filter(id => ALF_IDS.includes(id));
+  // 固定の区分と名前を一緒に省略すると、狭い画面では「［プレイヤー…」しか残らない。
+  // 名前と行き先を優先し、幅が足りなければ区分のあとで行を送る。右上のお知らせ用の幅は残す。
+  const visitTitle = (house) => (
+    <p className="flex flex-wrap items-baseline gap-x-1 text-[17px] font-black leading-tight text-amber-100"
+        data-alf-visit-title={house ? '' : undefined} data-alf-vview-title={house ? undefined : ''}>
+      <span className="max-w-full text-[11px]" style={JA_LABEL_STYLE}>🏘 ［プレイヤー］</span>
+      <span className="min-w-0 max-w-full" style={{ overflowWrap: 'anywhere' }}>{friend.name}<span className="inline-block">{house ? 'さんの家' : 'さんの助手ライフ'}</span></span>
+    </p>);
   const vView = vtab !== 'house' && vtabs.some(t => t[0] === vtab) ? (
     <div className="absolute inset-0 flex flex-col" style={{ zIndex: 20, background: '#0b1020' }} data-alf-vview={vtab}>
       {vtab === 'where'
@@ -1282,7 +1290,7 @@ function AlfFriendHouseView({ friend, onClose }) {
         : <>
           <div className="mhl-hdr flex flex-wrap items-start gap-2" style={{ paddingTop: land ? 6 : 'calc(8px + env(safe-area-inset-top))' }}>
             <button type="button" aria-label="戻る" data-alf-vview-back className="min-h-[36px] shrink-0 whitespace-nowrap px-1 text-[13px] font-black text-slate-100" onClick={() => goTab('house')}>← 戻る</button>
-            <div className="min-w-0 flex-1"><p className="truncate text-[17px] font-black text-amber-100">🏘 ［プレイヤー］{friend.name}さんの助手ライフ</p><p className="text-[10px] font-bold text-slate-200">👀 見る専用です</p></div>
+            <div className="min-w-0 flex-1">{visitTitle(false)}<p className="text-[10px] font-bold text-slate-200">👀 見る専用です</p></div>
             {vIcons(false)}
           </div>
           <div className="relative min-h-0 flex-1 overflow-y-auto" data-alf-vview-body>
@@ -1292,13 +1300,16 @@ function AlfFriendHouseView({ friend, onClose }) {
         </>}
     </div>) : null;
   const header = (
-    <div className={`mhl-hdr flex items-start gap-2${land ? '' : ' flex-wrap'}`} style={{ paddingTop: land ? 6 : 'calc(8px + env(safe-area-inset-top))' }}>
+    <div className="mhl-hdr flex flex-wrap items-start gap-2" style={land ? { paddingTop: 6, paddingInline: 0, gap: 4 } : { paddingTop: 'calc(8px + env(safe-area-inset-top))' }}>
       <button type="button" className="min-h-[36px] shrink-0 whitespace-nowrap px-1 text-[13px] font-black text-slate-100" aria-label="戻る" data-alf-visit-close onClick={onClose}>← 戻る</button>
       {/* 右上は「仲良し度 +10」などの知らせ(44-growth-fx の .mh-gfx-chips)が出る所なので、題は左に寄せて右を空ける */}
-      <div className="min-w-0" style={{ maxWidth: land ? '100%' : '48%' }}>
+      <div className="min-w-0" style={land ? { flex: '1 1 125px' } : { maxWidth: '48%' }}>
         {land ? null : <p className="mhl-en whitespace-nowrap">VISIT · FRIEND HOUSE</p>}{/* 横の右の列は縦が足りないので、情報の無い英字の飾りを出さない(2026-12-08 横 667×375 で下の札がはみ出していた) */}
-        <p className="truncate text-[17px] font-black text-amber-100" data-alf-visit-title>🏘 ［プレイヤー］{friend.name}さんの家</p>
-        <p className="text-[10px] font-bold text-slate-200"><span className="whitespace-nowrap">📷 {alfAgoText(friend.at)} の様子</span>・<span className="whitespace-nowrap">{friend.name}さんが最後に開いたとき</span></p>
+        {visitTitle(true)}
+        <p className="text-[10px] font-bold text-slate-200" style={JA_WRAP_STYLE}>
+          <span className="inline-block max-w-full">📷 {alfAgoText(friend.at)} の様子・</span><wbr/>
+          <span className="inline-block max-w-full">{friend.name}さんが<wbr/>最後に開いたとき</span>
+        </p>
         {now && now.online && <p className={`mt-0.5 inline-block max-w-full truncate rounded-full px-2 py-0.5 text-[10.5px] font-black ${now.auto ? 'bg-amber-950/80 text-amber-200' : 'bg-emerald-950/70 text-emerald-200'}`} data-alf-visit-now>いま {land ? (now.long || now.text) : now.text}</p>}
       </div>
       {land ? null : vIcons(false)}
@@ -1439,12 +1450,14 @@ function AlfFriendHouseView({ friend, onClose }) {
         {land ? (
           <div className="relative z-[2] flex h-full min-h-0" style={{ paddingLeft: 'env(safe-area-inset-left)', paddingRight: 'env(safe-area-inset-right)' }}>
             <div className="mhl-body" style={{ flex: '0 0 64%' }}>{houseView}</div>
-            <div className="relative flex min-w-0 flex-1 flex-col gap-1.5 overflow-y-auto bg-gradient-to-b from-[#1a0f2e] to-[#0b1020] px-2.5 pb-2" style={{ paddingTop: 88 }} data-alf-visit-side><div className="absolute z-[3] flex" style={{ left: 10, right: 10, top: 6 }}>{vIcons(false)}</div>{header}{board}{tiles}</div>
+            {/* 横のタブは上から6px・高さ30px。その下に8px空けて題を置き、下の札が見える高さを残す */}
+            <div className="relative flex min-w-0 flex-1 flex-col gap-1.5 overflow-y-auto bg-gradient-to-b from-[#1a0f2e] to-[#0b1020] px-2.5 pb-2" style={{ paddingTop: 44 }} data-alf-visit-side><div className="absolute z-[3] flex" style={{ left: 10, right: 10, top: 6 }}>{vIcons(false)}</div>{header}{board}{tiles}</div>
           </div>
         ) : (<>
           {header}
-          <div className="mhl-body">{houseView}</div>
-          <div className="relative z-[3] bg-gradient-to-t from-[#0b1020] via-[#0b1020ee] to-transparent px-3 pt-1.5" style={{ paddingBottom: 'calc(10px + env(safe-area-inset-bottom))' }}>{tiles}</div>
+          {/* 背の低い縦画面で文字を大きくしても、家を指で送る高さを残す。下の欄も収まらないときだけ送れる */}
+          <div className="mhl-body" style={{ minHeight: 'min(144px, 28%)' }}>{houseView}</div>
+          <div className="relative z-[3] overflow-y-auto bg-gradient-to-t from-[#0b1020] via-[#0b1020ee] to-transparent px-3 pt-1.5" style={{ paddingBottom: 'calc(10px + env(safe-area-inset-bottom))' }}>{tiles}</div>
         </>)}
         {sheet}
         {words}
