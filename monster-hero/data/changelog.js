@@ -39,7 +39,7 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
-  { date:'2027-01-01 10:44', type:'update', group:'success', status:'new', helpId:'success-dex', image:'images/success/story/story-news.webp?v=11e63799bd48',
+  { date:'2027-01-01 12:01', type:'update', group:'success', status:'new', helpId:'success-dex', image:'images/success/story/story-news.webp?v=11e63799bd48',
     title:'助手のお話が、1行ずつ動く場面になりました',
     items:['モンヒロサクセスの助手のお話(みゅあ・あつ・きき・ソラシド・きゅうこ・えるびん)で、話の中身に合わせて、場所・表情・しぐさが1行ごとに変わります。第1話〜第4話と特別な1話の、全部のお話です。',
       '画面を押すと、次の行へ進みます。「スキップ」を押すと、選択肢の所まで飛びます。',
