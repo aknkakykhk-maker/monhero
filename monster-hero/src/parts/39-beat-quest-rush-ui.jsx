@@ -10,7 +10,7 @@ const BEAT_QUEST_RUSH_FACES = 6; // 出てくる手下の種族の数(絵を先�
 const beatQuestRushBegin = async (no) => {
   if (beatQuestTrialForm()) return false; // 体験版では開かない
   if (!beatQuestOpen() || typeof BEAT_QUEST_RUSH_GO.open !== 'function' || !BEAT_QUEST_STORE.get().farmOk) return false; // 周回の記録が読めない間は始めない(遊んでも受け取れない)
-  const p = await beatQuestStoryLoad().catch(() => null); if (!p || !p.cleared.includes(no) || !beatQuestStoryBossOf(no)) return false;
+  const store = BEAT_QUEST_STORE, p = await beatQuestStoryLoad().catch(() => null); if (store !== BEAT_QUEST_STORE || !p || !p.cleared.includes(no) || !beatQuestStoryBossOf(no)) return false;
   BEAT_QUEST_RUSH_LAST.v = null; BEAT_QUEST_RUSH_GO.open(no); return true;
 };
 // 景色: 戦いの場所の表(第2章から)→ 山場の台本 → 始まりの台本の、いちばん後ろに出てくる場所

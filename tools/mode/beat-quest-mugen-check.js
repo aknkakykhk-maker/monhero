@@ -53,6 +53,17 @@ const tests = {
     c = await env(true, () => ({ ok: false, reason: 'network' }), st()); assert(c.state.mugen.sent === 0); await c.go(); assert(c.sent.length === 2, '通信の時は送り直す');
     c = await env(true, () => ({ ok: false, reason: 'late' }), st()); assert(c.state.mugen.sent === 6 && c.R.place === 0);
   },
+  async '順位: 送っている間にデータを替えたら、替えた先のデータに「送った」の印も順位も付けない(無限回廊・ビートアタック)'() {
+    for (const [file, name, field] of [['mugen', 'Mugen', 'mugen'], ['attack', 'Attack', 'attack']]) {
+      const up = name.toUpperCase(), src = cut(part(`39-beat-quest-${file}-ui`), `const BEAT_QUEST_${up}_RANK = `, `const BEAT_QUEST_${up}_CSS`);
+      const make = (best) => { const box = { s: { [`${field}Ok`]: true, [field]: { week: 'w', best, sent: 0, by: ['Mocchi'] } }, wrote: 0 }; return Object.assign(box, { get: () => box.s, update: async (fn) => { const p = fn(box.s); if (p) { box.s = { ...box.s, ...p }; box.wrote++; } return !!p; } }); };
+      const was = make(9), next = make(2), owner = {}, jobs = [], ctx = { Date, Object, Number, Promise, BEAT_QUEST_STORE: was, can: true, beatQuestSlotToken: () => owner, beatQuestSlotCanAct: () => ctx.can, beatQuestSlotTrack: (q) => { jobs.push(q); return q; }, beatQuestRankOn: () => true, BEAT_QUEST_RANK_GIVE_UP: ['late'] };
+      Object.assign(ctx, { [`beatQuest${name}On`]: () => true, [`beatQuest${name}Now`]: (s) => s[field], beatQuestRankPut: async () => { ctx.BEAT_QUEST_STORE = next; return { ok: true, place: 3 }; } });
+      vm.runInNewContext(`${src};this.go = beatQuest${name}RankSend; this.R = BEAT_QUEST_${up}_RANK;`, ctx); await ctx.go();
+      assert(jobs.length === 1, '切り替えが、送り終えるのを待てる'); assert(next.wrote === 0 && next.s[field].sent === 0, '替えた先に印を付けない'); assert(ctx.R.place === 0 && ctx.R.busy === false);
+      ctx.can = false; ctx.beatQuestRankPut = () => { throw Error('切り替えの間は送らない'); }; assert(await ctx.go() === null);
+    }
+  },
   async '強さの表: 1階ごとに強くなり、始めは弱く、番人と強い敵は上乗せがある'() {
     const z = boot(); let was = { hp: 0, atk: 0 }; for (let d = 1; d <= 120; d++) { const p = z.beatQuestMugenPower(d); assert(p.hp > was.hp && p.atk > was.atk, `${d}階`); was = p; const g = z.beatQuestMugenPower(d, 'guard'); assert(g.hp > p.hp * 1.9 && g.atk > p.atk * 1.1); }
   },

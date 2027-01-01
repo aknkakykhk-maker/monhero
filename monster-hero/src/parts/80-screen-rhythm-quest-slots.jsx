@@ -30,7 +30,7 @@ const BeatQuestTitleMenu = ({ onEnter, onBack }) => {
     try {
       const snap = await beatQuestSlotSnapshot(row.n);
       if (beatQuestSlotStale() || [...row.snapshot].some(([key, raw]) => snap.get(key) !== raw)) throw Error('記録が替わった');
-      if (row.n === BEAT_QUEST_SLOT) { onEnter(); return; }
+      if (row.n === beatQuestSlotCurrent()) { onEnter(); return; }
       if (await beatQuestSlotChoose(row.n, false, snap)) return;
     } catch (_) {}
     busy.current = false; setWorking(false); setError('保存できませんでした。開き直してください。');
@@ -80,7 +80,7 @@ const beatQuestSlotProfile = ({ starter, party, story, date }) => {
 };
 
 const BeatQuestSlotCard = ({ row, busy, onChoose, onErase, last, eraseOnly = false, continueOnly = false }) => {
-  const { n, used } = row, active = n === BEAT_QUEST_SLOT;
+  const { n, used } = row, active = n === beatQuestSlotCurrent();
   const info = used ? beatQuestSlotProfile(row) : null;
   return <div className="bqslot">
     <TapCard data-beat-quest-slot={n} className="bqslot-pick" disabled={busy || eraseOnly} aria-current={active ? 'true' : undefined} onClick={() => onChoose(n)}>
@@ -115,7 +115,7 @@ const BeatQuestSlotScreen = ({ onClose, onCurrent, purpose = 'manage', onSelect 
   const choose = async (n, remove = false) => {
     if (busy) return;
     if (!remove && onSelect) { onSelect(rows.find((row) => row.n === n)); return; }
-    if (!remove && n === BEAT_QUEST_SLOT) { onClose(); if (onCurrent) onCurrent(); return; }
+    if (!remove && n === beatQuestSlotCurrent()) { onClose(); if (onCurrent) onCurrent(); return; }
     setBusy(true);
     try {
       const saved = remove ? rows.find((row) => row.n === n).snapshot : null;

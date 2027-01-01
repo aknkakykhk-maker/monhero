@@ -8,7 +8,7 @@ const beatQuestPerkOn = () => BEAT_QUEST_PERK_ON === true || (typeof beatQuestTr
 const beatQuestPerkChapter = (story) => Math.max(1, Math.ceil(Math.max(0, ...((story && Array.isArray(story.cleared) && story.cleared) || []).filter(Number.isInteger).map((n) => (beatQuestStoryAt(n + 1) ? n + 1 : n))) / 10));
 // 選ぶ・選び直す。レベル・種族・値段は画面から受け取らず、保存の直前の状態から決める
 const beatQuestPerkGo = async (key, step, id) => {
-  if (!beatQuestPerkOn()) return false; const chapter = beatQuestPerkChapter(await beatQuestStoryLoad());
+  if (!beatQuestPerkOn()) return false; const store=BEAT_QUEST_STORE, chapter = beatQuestPerkChapter(await beatQuestStoryLoad()); if (store!==BEAT_QUEST_STORE) return false;
   return BEAT_QUEST_STORE.update((s) => { const m = beatQuestFieldParty(s.party, s.starter).members.find((x) => beatQuestMemberKey(x) === key); return m ? beatQuestPerkPick(s, { key, sp: m.sp, lv: beatQuestLevelOf(m.exp, m.aw).lv, step, id, chapter }) : null; });
 };
 // 今選べる能力が残っている数(入口の札に出す)

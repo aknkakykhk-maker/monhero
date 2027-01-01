@@ -44,26 +44,31 @@ const beatQuestAttackConfig = (diff) => {
 // 曲を最後まで終えた時か、倒れて終わった時だけ呼ばれる(途中でやめた時は来ない)。渡すのは1回だけ
 const beatQuestAttackDone = async (result, quest) => {
   const run = beatQuestAttackEnd(quest.rush); if (!run) return;
-  BEAT_QUEST_ATTACK_AT.v = true; const last = BEAT_QUEST_ATTACK_LAST.v = { run, got: null, state: 'saving', on: null, team: quest.team, boss: quest.attackBoss, song: quest.song, difficulty: quest.difficulty };
+  BEAT_QUEST_ATTACK_AT.v = true; const last = BEAT_QUEST_ATTACK_LAST.v = { store: BEAT_QUEST_STORE, run, got: null, state: 'saving', on: null, team: quest.team, boss: quest.attackBoss, song: quest.song, difficulty: quest.difficulty };
   void beatQuestTripSong(quest.song, quest.difficulty, !run.fell).then((n) => { last.trip = n; if (n && typeof last.on === 'function') last.on(); });
   await beatQuestAttackSave(last);
 };
 // 受け取りを保存する。失敗したら結果の画面の「受け取り直す」でもう一度呼ぶ(同じ1回は2度受け取らない)
-const beatQuestAttackSettle = async (run) => { let out = null; const ok = await BEAT_QUEST_STORE.update((s) => { const r = beatQuestAttackLoot(s, run); if (!r) return null; out = r.out; return r.patch; }); return ok ? out : null; };
+const beatQuestAttackSettle = async (run, store) => { if (store !== BEAT_QUEST_STORE) return null; /* 遊んだデータにだけ渡す */ let out = null; const ok = await BEAT_QUEST_STORE.update((s) => { const r = beatQuestAttackLoot(s, run); if (!r) return null; out = r.out; return r.patch; }); return ok ? out : null; };
 const beatQuestAttackSave = async (last) => {
   const set = (state, got = last.got) => { last.state = state; last.got = got; if (typeof last.on === 'function') last.on(); };
-  set('saving'); const got = await beatQuestAttackSettle(last.run).catch(() => null); set(got ? 'done' : 'failed', got); if (got) void beatQuestAttackRankSend().then((v) => { if (v && typeof last.on === 'function') last.on(); });
+  set('saving'); const got = await beatQuestAttackSettle(last.run, last.store).catch(() => null); set(got ? 'done' : 'failed', got); if (got) void beatQuestAttackRankSend().then((v) => { if (v && typeof last.on === 'function') last.on(); });
 };
 
 // ── 今週の順位 ── 送るのは、ランキングの印(beatQuestRankOn)が入っている時だけ。無限回廊と同じ送り方。同じ点なら先に着いた人が上
 const BEAT_QUEST_ATTACK_RANK = { week: '', at: 0, place: 0, busy: false };
-const beatQuestAttackRankSend = async () => {
-  const a = beatQuestAttackNow(BEAT_QUEST_STORE.get()), R = BEAT_QUEST_ATTACK_RANK; if (!beatQuestAttackOn() || !beatQuestRankOn() || !a.best || R.busy || (R.week === a.week && R.place && a.best <= a.sent && Date.now() - R.at < 60000)) return null;
+const beatQuestAttackRankSend = () => { // 送った印は、送り始めたデータにだけ付ける。印を書き終えるまで、データの切り替えは待つ(beatQuestRankFlush と同じ)
+  const owner = typeof beatQuestSlotToken === 'function' ? beatQuestSlotToken() : null; if (owner && !beatQuestSlotCanAct(owner)) return Promise.resolve(null);
+  const send = (async () => {
+  const store = BEAT_QUEST_STORE, a = beatQuestAttackNow(store.get()), R = BEAT_QUEST_ATTACK_RANK; if (!beatQuestAttackOn() || !beatQuestRankOn() || !a.best || R.busy || (R.week === a.week && R.place && a.best <= a.sent && Date.now() - R.at < 60000)) return null;
   R.busy = true; const res = await beatQuestRankPut({ kind: 'attack', score: a.best, party: a.by, period: a.week }).catch(() => null); R.busy = false;
   if (!res || (res.ok !== true && !BEAT_QUEST_RANK_GIVE_UP.includes(res.reason))) return res; // 通信・回数の時は、次に開いた時にもう一度
+  if (store !== BEAT_QUEST_STORE) return res;
   if (res.ok === true) Object.assign(R, { week: a.week, place: Number(res.place) || 0, at: Date.now() });
-  if (a.sent < a.best) await BEAT_QUEST_STORE.update((s) => { const n = beatQuestAttackNow(s); return s.attackOk && n.week === a.week && n.sent < a.best ? { attack: { ...n, sent: a.best } } : null; });
+  if (a.sent < a.best) await BEAT_QUEST_STORE.update((s) => { const n = beatQuestAttackNow(s); return s.attackOk && n.week === a.week && n.sent < a.best ? { attack: { ...n, sent: a.best } } : null; }, { settlingOwner: owner });
   return res;
+  })();
+  return owner ? beatQuestSlotTrack(send) : send;
 };
 
 const BEAT_QUEST_ATTACK_CSS = `
