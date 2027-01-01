@@ -94,16 +94,16 @@ const msxHoUses = (T, part) => { const at = new Set(), pr = new Set(), add = (x)
 
 // 選ぶ札の守り。選ぶとすぐ保存されて戻せないので、読み進める指の勢いで選ばないようにする(ミハリ・窓口 #11391)
 //   ・札が出てから0.6秒は受けない
-//   ・読んでいた指と同じ所(48px 以内)を1.2秒あけずに押し続けている間も受けない。ただし札が出てから2.5秒まで(それより後は、押し続けていても受ける)。違う所を押したら、0.6秒の後はすぐ受ける
+//   ・読んでいた指と同じ所(48px 以内)を1.2秒あけずに押し続けている間も受けない。ただし札が出てから2.5秒まで(それより後は、押し続けていても受ける)。違う所を押したら、0.6秒の後はすぐ受ける(0.6秒の間に押した所は、読んでいた指と違えば覚えない)
 //   ・受けない間に押しても、ボタンは沈まず、音も鳴らない(選べたと思わせない)。見た目は変えない
 const MSX_HO_GUARD = Object.freeze({ min: 600, max: 2500, gap: 1200, near: 48 });
 const msxHoGuard = (asking, reading) => {
   const at = useRef(0); React.useLayoutEffect(() => { if (asking && !reading) at.current = performance.now(); }, [asking, reading]);
   useEffect(() => {
     if (!asking) return undefined; const G = MSX_HO_GUARD; let g = { x: -999, y: -999, t: -9999 }, held = null;
-    const box = (e) => (e.target && e.target.closest ? e.target.closest('.v-opts') : null), judge = (e, hand) => { const now = performance.now(), age = now - at.current; return age < G.min || (hand && age < G.max && now - g.t < G.gap && Math.hypot(e.clientX - g.x, e.clientY - g.y) < G.near); };
+    const box = (e) => (e.target && e.target.closest ? e.target.closest('.v-opts') : null), same = (e) => Math.hypot(e.clientX - g.x, e.clientY - g.y) < G.near, judge = (e, hand) => { const now = performance.now(), age = now - at.current; return age < G.min || (hand && age < G.max && now - g.t < G.gap && same(e)); };
     const down = (e) => { const b = box(e); held = b ? judge(e, true) : null; if (b) b.toggleAttribute('data-msx-ho-hold', held); if (held) e.stopPropagation(); };
-    const click = (e) => { const b = box(e), stop = !!b && (held === null ? judge(e, e.detail > 0) : held); held = null; if (stop) { e.stopPropagation(); e.preventDefault(); } if (stop || !b) g = { x: e.clientX, y: e.clientY, t: performance.now() }; };
+    const click = (e) => { const b = box(e), stop = !!b && (held === null ? judge(e, e.detail > 0) : held); held = null; if (stop) { e.stopPropagation(); e.preventDefault(); } if (!b || (stop && same(e))) g = { x: e.clientX, y: e.clientY, t: performance.now() }; };
     // 共通のボタンの音(60-app.jsx)は document で聞いている。受けない押しでは鳴らないよう、その手前の window で止める
     window.addEventListener('pointerdown', down, true); window.addEventListener('click', click, true); return () => { window.removeEventListener('pointerdown', down, true); window.removeEventListener('click', click, true); };
   }, [asking]);
