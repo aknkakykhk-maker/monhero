@@ -39,6 +39,10 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2027-01-02 04:55', type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title:'第1話の最初の攻撃のダメージが、同じ数で止まることがありました',
+    items:['ビートクエストの第1話で、最初の攻撃だけ、上手に叩いてもダメージが同じ数のままになることがありました。',
+      '最初の攻撃も、上手に叩くほどダメージが大きくなります。'] },
   { date:'2027-01-02 03:50', type:'update', group:'success', status:'new', helpId:'success-cup',
     title:'ランクの低い技の演出を、ひかえめにしました',
     items:['モンヒロサクセスの大会で、ランク1〜3なのに大きな絵が出ていた7つの技を、小さくしました。',
