@@ -21,8 +21,8 @@
 
 ### 次の1手
 
-窓口の合図の後に PR(ci-turn push で1回)。社長の見る物は README の動画と写真。
+引き継ぎ済み。続きは [beat-quest-all31-8-2027-01-01.md](beat-quest-all31-8-2027-01-01.md)
 
 ### まだの物
 
-iPhone の実機での重さ・28体の装備の見た目(`39-beat-quest-wear-kids.jsx`)は配信に入れていない
+なし(8番へ移した)
