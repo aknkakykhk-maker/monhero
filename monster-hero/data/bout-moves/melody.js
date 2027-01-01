@@ -27,7 +27,7 @@ MSX_FX_MOVES.melody = (() => {
   const K = MSX_KIT, H = msxHs, TAU = MSX_FX_TAU, PK = '#ff5fa2', SK = '#58b4ff', GD = '#ffc85a', MT = '#7af0d0', COL = [PK, GD, SK, MT];
   // 相手の体のずれ(ガードとよけの時は 0)/ 当たりの光を出してよいか
   const RX = (S, q) => (S.res === 'hit' ? S.rx(q) : { x: 0, y: 0, r: 0, sx: 1, sy: 1, spin: 0 }), ok = (S, q) => S.res !== 'evade' && !(S.fin && S.res === 'hit' && q > 230);
-  const dusk = (c, S, a, dark) => { if (a > 0.01) msxPic(c, 'white', (S.ax + S.tx) / 2, S.G - S.H * 0.3, S.H * 2.2, a, 0, 2, 1, dark); };
+  const dusk = (c, S, a, dark) => { if (a > 0.01) msxPic(c, 'white', (S.ax + S.tx) / 2, S.G - S.H * 0.3, S.H * 2.2 / (S.cz || 1), a, 0, 2, 1, dark); };
   // 傘の先・ぞうさんのおでこ・体のまん中
   const tip = (S, q) => S.pt(S.hit + q, 0.47, 0.985), brow = (S, q) => S.pt(S.hit + q, 0.30, 0.40), mid = (S, q) => S.pt(S.hit + q, 0, 0.42);
   // 体の写し(残像)

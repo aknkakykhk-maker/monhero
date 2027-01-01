@@ -34,13 +34,14 @@ MSX_FX_MOVES.golem = (() => {
   const on = (S, q) => S.res !== 'evade' && !(S.fin && S.res === 'hit' && q > 230);
   // 腕の道すじ: [時刻, 場所(null = 立ち絵のまま), 速さ i・o・なし]
   const way = (S, q, K) => { const n = msxTip(S, q), g = (p) => p || n; let i = 0; while (i < K.length - 1 && q >= K[i + 1][0]) i++; const a = K[i], b = K[i + 1]; if (!b || q <= a[0]) return g(a[1]); const u = (q - a[0]) / (b[0] - a[0]); return msxMix2(g(a[1]), g(b[1]), b[2] === 'i' ? Math.pow(u, 2.4) : b[2] === 'o' ? msxO3(u) : msxEz(u)); };
-  const shoulder = (S, q) => S.pt(S.hit + q, (S.limb.o[0] - 0.5) * 2, 1 - S.limb.o[1]);
+  const shoulder = (S, q) => S.pt(S.limbT = S.hit + q, (S.limb.o[0] - 0.5) * 2, 1 - S.limb.o[1]);
   // 腕を from から to までつなぐ。近ければ腕1本、遠ければ前腕の岩が何個もつながる。手は hand の絵(無ければ立ち絵の拳)
   const arm = (c, S, from, to, o = {}) => {
     const L = S.limb; if (!L) return; const a = o.a == null ? 1 : o.a, hz = o.z || 1, h = S.ah, an = Math.atan2(to[1] - from[1], to[0] - from[0]), X = Math.cos(an), Y = Math.sin(an), D = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1, hl = (o.hand ? 0.13 : 0.075) * h * hz, D1 = Math.max(4, D - hl), W = L.wid * h * 0.92, at = (s) => [from[0] + X * s, from[1] + Y * s], w1 = W * msxLp(1, hz, 0.45), r = Math.min(D1, h * 0.26), raw = L.raw, kr = raw ? raw.k : L.k, wr = raw ? raw.wid / L.wid : 1; // raw = 素の腕(ビートクエストの手甲を着けた腕の時だけ)。つなぎ足す所は素の腕にして、手甲は手のすぐ手前に1つだけ
     { const s = D1 > r ? wr : 1; c.bend(D1 > r ? kr : L.k, [at(-h * 0.1), at(r)], [W * s, W * 0.92 * s], [0, D1 <= r ? 0.72 : 0.46], a); }
     if (D1 > r) { const n = Math.max(1, Math.round((D1 - r) / (h * 0.25))), l = (D1 - r) / n; for (let i = 0; i < n; i++) { const v = Math.sin(i * 1.9 + 0.6) * h * 0.012 * Math.min(1, n - 1), p = at(r + l * i - h * 0.025), e = at(r + l * (i + 1) + h * 0.015), w = msxLp(W * 0.86, w1, (i + 1) / n) * (i % 2 ? 0.93 : 1) * (i < n - 1 ? wr : 1); c.bend(i < n - 1 ? kr : L.k, [[p[0] - Y * v, p[1] + X * v], [e[0] - Y * v, e[1] + X * v]], [w, w], [0.46, 0.73], a); } }
     if (o.hand) msxPic(c, o.hand, to[0], to[1], h * (o.hh || 0.34) * hz, a, o.r == null ? an + Math.PI / 2 : o.r, o.fx || 1, o.fy || 1); else c.bend(L.k, [at(D - h * 0.12 * hz), at(D + h * 0.09 * hz)], [w1, w1], [0.72, 1], a);
+    if (L.over && a === 1) msxLimbOver(c, S, S.limbT, 1); // 肩の板を手前に重ねる(ビートクエストの味方の技だけ)
   };
   const reach = (c, S, q, K, o = {}) => { if (o.tr && q > o.tr[0] && q < o.tr[1]) for (let i = 4; i > 0; i--) arm(c, S, shoulder(S, q), way(S, q - i * 13, K), { ...o, a: 0.24, r: o.rr ? o.rr(q - i * 13) : o.r }); const to = way(S, q, K); arm(c, S, shoulder(S, q), to, { ...o, r: o.rr ? o.rr(q) : o.r }); return to; };
   // 立ち絵を分けて描く。leg = 前の脚の角度 / back = 後ろの脚 / noL・noR = その腕のひじから先を出さない
@@ -64,7 +65,7 @@ MSX_FX_MOVES.golem = (() => {
   const swish = (c, x, y, rx, ry, a0, a1, q, life = 260, n = 3) => { if (q < 0 || q > life) return; const u1 = msxO3(q / 90), u0 = msxEz(msxPr(q, 60, life - 60)); if (u1 - u0 < 0.03) return; for (let i = 0; i < n; i++) { const k = 1 - i * 0.13, P = []; for (let j = 0; j <= 6; j++) { const f = msxLp(a0, a1, msxLp(u0, u1, j / 6)); P.push([x + Math.cos(f) * rx * k, y + Math.sin(f) * ry * k]); } MSX_KIT.blade(c, P, 5 - i * 1.3, 0.9, i % 2 ? '#ffffff' : SAND); } };
   // 相手の残像(時刻 t の姿)/ 場を暗くして砂ぼこりの色に沈める(大きく動く間だけ)
   const shade = (c, S, t, a, tint = '') => { if (S.res !== 'hit') return; const k = S.foe && S.foe.k, m = k && c.size(k); if (!m || a <= 0.01) return; const o = S.rx(t), h = S.th, w = h * m.w / m.h; c.save(); c.a = a; c.tint = msxFxTint(tint); c.translate(S.tx + (o.x || 0), S.G + (o.y || 0)); if (o.spin) { c.translate(0, -h / 2); c.rotate(o.spin); c.translate(0, h / 2); } if (o.r) c.rotate(o.r); c.scale((S.d > 0 ? 1 : -1) * (o.sx || 1), o.sy || 1); c.img(k, -w / 2, -h, w, h); c.restore(); c.tint = 0; };
-  const dusk = (c, S, a) => { if (a > 0.01) msxPic(c, 'white', (S.ax + S.tx) / 2, S.G - S.H * 0.3, S.H * 2.2, a, 0, 2, 1, '#1c0f08'); };
+  const dusk = (c, S, a) => { if (a > 0.01) msxPic(c, 'white', (S.ax + S.tx) / 2, S.G - S.H * 0.3, S.H * 2.2 / (S.cz || 1), a, 0, 2, 1, '#1c0f08'); };
   // 重い物が落ちた所: 大きな地割れ・左右へ走る砂の壁・地面の輪・はね上がる岩。z = 相手の背に対する大きさ
   const crash = (c, S, x, q, z, n = 18, sd = 3) => { if (q < 0) return; const h = S.th * z; msxQuake(c, x, S.G + 4, q, h * 2.3, 1000); for (const s of [-1, 1]) { msxPuff(c, x + s * h * 0.35, S.G + 5, q, h * 0.52, s, 6); msxPuff(c, x + s * h * 0.8, S.G + 5, q - 70, h * 0.36, s, 4); lines(c, x + s * h * 0.3, S.G - h * 0.07, s > 0 ? 0 : Math.PI, q, h * 1.6, h * 0.14, 6, s + sd, 230, SAND); } wave(c, x, S.G, q, h * 2, 2, 520); msxFly(c, S, n, q, { k: ROCK, x, y: S.G - 4, an: -Math.PI / 2, sp: 2.3, v: h * 1.35, g: 340, s: h * 0.13, life: 900, sd, spin: 6 }); };
   const tx = (S, q) => S.tx + S.rx(q).x, ty = (S, q) => S.G + S.rx(q).y;

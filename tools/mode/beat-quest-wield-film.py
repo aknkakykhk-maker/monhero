@@ -32,7 +32,7 @@ open(T+'/a.f32','wb').write(A.tobytes())
 parts=[]
 for i,(d,a,c,b) in enumerate(lst):
     q=f'{T}/p{i}.mp4';parts.append(q)
-    subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate','30','-start_number',str(a),'-i',d+'/%05d.jpg','-i',b,'-filter_complex',f'[0:v]pad=iw:ih+{BAR}:0:{BAR}[v];[v][1:v]overlay=0:0,format=yuv420p','-frames:v',str(c),'-c:v','libx264','-crf','21','-preset','medium',q],check=True)
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate','30','-start_number',str(a),'-i',d+'/%05d.jpg','-i',b,'-filter_complex',f'[0:v]crop=trunc(iw/2)*2:trunc(ih/2)*2,pad=iw:ih+{BAR}:0:{BAR}[v];[v][1:v]overlay=0:0,format=yuv420p','-frames:v',str(c),'-c:v','libx264','-crf','21','-preset','medium',q],check=True)
 open(T+'/l.txt','w').write('\n'.join(f"file '{q}'" for q in parts))
 subprocess.run(['ffmpeg','-y','-loglevel','error','-f','concat','-safe','0','-i',T+'/l.txt','-f','f32le','-ar',str(SR),'-ac','1','-i',T+'/a.f32','-c:v','copy','-c:a','aac','-b:a','160k','-movflags','+faststart',out],check=True)
 print(out,f'{n/30:.1f}秒',f'{os.path.getsize(out)/1e6:.1f}MB',f'音{len(ses)}個 山{p:.2f}')
