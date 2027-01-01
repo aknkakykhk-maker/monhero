@@ -29,3 +29,5 @@ const beatQuestOutfitWarm = (wait = 0, px = BEAT_QUEST_OUTFIT_PX) => {
   t = setTimeout(() => { try { for (const m of BEAT_QUEST_STORE.get().party.members || []) { const x = beatQuestOutfit(m); if (x !== m && !beatQuestBeforeSrc(m.sp) && BEAT_QUEST_WIELD.look(x)) jobs.push(x); } } catch (_) { /* 先に作れなくても、出す時に作る */ } go(); }, wait);
   return () => { stop = true; clearTimeout(t); };
 };
+// 隊の姿を大きく出す時の大きさ: もう焼いてある物があれば、その大きさを使う(待たせない)。無ければ、いちばん前
+const beatQuestOutfitPx = (list, sizes) => sizes.find((px) => list.every((m0) => { const m = beatQuestOutfit(m0), a = m && (m.wield || m.worn) ? BEAT_QUEST_WIELD.look(m) : null; return beatQuestArtDone.has(beatQuestArtKey('body', m.sp, Array.isArray(m.colors) ? m.colors : [], px, !!beatQuestBeforeSrc(m.sp), a)); })) || sizes[0];

@@ -61,6 +61,7 @@ const BeatQuestLvupLv = ({ gold = false }) => <svg className="lvg" viewBox="-14 
 const BeatQuestLvupPlus = () => <svg className="lvg" viewBox="-12 -12 96 124" aria-hidden="true"><path d="M32 18H54L49 42H73L69 63H45L40 88H18L23 63H-1L3 42H27Z" fill="url(#bqluGold)" stroke="#2a0c06" strokeWidth="18" strokeLinejoin="round" paintOrder="stroke" /></svg>;
 const BeatQuestGrow = ({ grow, bg, onDone, onOut = null }) => {
   const { all, ups: rows, exp, shared, use } = grow, ref = React.useRef(null), backRef = React.useRef(null), frontRef = React.useRef(null), live = React.useRef({ done: false, out: false, t0: 0 }), [on, setOn] = React.useState(false);
+  const [px] = React.useState(() => beatQuestOutfitPx(all.map((r) => r.m), [BEAT_QUEST_POLISH_ART, BEAT_QUEST_OUTFIT_PX, 280])); // 戦いの舞台・入口・演奏の奥の、どれかで焼いた絵を使い回す
   const mode = beatQuestLvupMode(), T = BEAT_QUEST_LVUP_T[mode], n = rows.length, still = mode === 'still';
   const laps = Math.min(4, Math.max(1, ...all.map((x) => x.lv1 - x.lv0))), fill = T.fill + T.lap * (laps - 1), TB = still ? 900 : T.g0 + fill + (mode === 'short' ? 50 : 100); // TB … 後半の始まり
   // 閉じる時は、斜めの光で端から拭う(うすくして重ねると、下の画面と二重に見える)
@@ -188,10 +189,10 @@ const BeatQuestGrow = ({ grow, bg, onDone, onOut = null }) => {
     <svg className="defs" aria-hidden="true"><defs><linearGradient id="bqluGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fffbe0" /><stop offset=".47" stopColor="#ffe04d" /><stop offset=".47" stopColor="#ff9d12" /><stop offset="1" stopColor="#ffcb3a" /></linearGradient></defs></svg>
     <div className="stage" style={bg || undefined}><i className="bg" /><i className="dk" /><canvas ref={backRef} aria-hidden="true" />
       <div className={`lay ga n${all.length}`} style={{ '--xe': (use ? 3.1 : 1.95) + 0.75 + 0.64 * exp.toLocaleString().length }}><div className="xp"><p><span>{use ? '共有経験値' : '経験値'}</span><BeatQuestLvupPlus /><b data-v={exp.toLocaleString()}>{exp.toLocaleString()}</b></p>{shared ? <small>共有経験値 +{shared.toLocaleString()}</small> : null}</div>
-        <div className="list">{all.map((r) => <div key={r.key} className="u"><div className="art"><BeatQuestSceneArt m={r.m} wear={null} size={BEAT_QUEST_POLISH_ART} /></div>
+        <div className="list">{all.map((r) => <div key={r.key} className="u"><div className="art"><BeatQuestSceneArt m={r.m} wear={null} size={px} /></div>
           <div className="tx"><p className="nm">{nameOf(r.m)}<span><BeatQuestLvupLv />{r.lv0}</span></p><div className="bar"><i style={{ transform: `scaleX(${Math.max(0.001, r.p0)})` }} /><s><u /></s></div><p className="left">次の Lv まで <b>{r.left0.toLocaleString()}</b></p></div></div>)}</div></div>
       {n ? <div className={`lay up n${n}`} style={{ '--em': em }}><div className="ttl"><i className="cr l" aria-hidden="true" /><i className="cr r" aria-hidden="true" /><BeatQuestLvupTitle /></div>
-        <div className="list">{rows.map((r) => <div key={r.key} className="u"><div className="art"><BeatQuestSceneArt m={r.m} wear={null} size={BEAT_QUEST_POLISH_ART} /></div>
+        <div className="list">{rows.map((r) => <div key={r.key} className="u"><div className="art"><BeatQuestSceneArt m={r.m} wear={null} size={px} /></div>
           <div className="tx"><div className="lvs"><p className="nm">{nameOf(r.m)}</p>
             <p className="lv"><span className="old"><BeatQuestLvupLv /><b>{r.lv0}</b><i /></span><span className="big"><BeatQuestLvupLv gold /><b className="new" data-v={r.lv0}>{r.lv0}</b></span></p></div>
             <ul>{r.st.map(([k, a, b]) => <li key={k}><span>{k}{b > a ? <em>+{(b - a).toLocaleString()}</em> : null}</span><b>{a.toLocaleString()}</b></li>)}</ul>
