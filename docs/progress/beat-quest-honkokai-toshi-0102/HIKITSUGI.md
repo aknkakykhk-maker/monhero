@@ -20,7 +20,13 @@
 ### できた物
 
 - 枝 `claude/bq-honkokai-toshi-0102`(PR なし・窓口の合図まで作らない)。一覧・見本・切り替えの表・計算の資料は、このフォルダ
-- 枝 `claude/bq-ep1-first-hit-0102`(先端 87b57073・PR なし)。公開中の体験版にもある、第1話の最初の攻撃の直し。窓口へ渡し済み
+- 枝 `claude/bq-ep1-first-hit-0102`(先端 89e75488・PR なし)。公開中の体験版にもある、第1話の最初の攻撃の直し。ミハリ83・窓口とも OK。更新履歴1件も入り済み
+
+### 次の1手
+
+1. 窓口から「着せ替えが main に入った」と来たら、`claude/bq-ep1-first-hit-0102` に最新の main を重ね、`node tools/build.js`、更新履歴の時刻を今にして、検査を回し、**PR を1回だけ送る**
+   - 手元でまだ回せていない検査: `beat-quest-teach-later-check`・`changelog-order-check`・`dev-entry-check`・`changelog-group-check`・`monster-ko-check`(切り出した作業場所に、配信物と検査用の部品が無かった)
+2. 社長の返事が来たら、本公開の見本を直す
 
 ### 残り
 
