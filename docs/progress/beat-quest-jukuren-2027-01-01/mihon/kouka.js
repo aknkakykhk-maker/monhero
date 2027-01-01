@@ -1,22 +1,24 @@
 // 1つずつの効き目を測る: その効果を「付けた時」と「付けない時」で、同じ種の戦いを比べる。本体のファイルは変えず、読む時だけ差し込む
-//   node docs/progress/beat-quest-jukuren-2027-01-01/mihon/kouka.js [--set old|new] [--seeds 16] [--only 1,8,all100] [--json 出す所]
+//   node docs/progress/beat-quest-jukuren-2027-01-01/mihon/kouka.js [--kind katana|gauntlet|bell|bow] [--set old|new] [--seeds 16] [--only 1,8,all100] [--json 出す所]
 // 1つずつ: 「その Lv. で覚えた時」−「覚える直前」。だから、先に覚えた物との組み合わせも入っている(覚えた時に遊ぶ人が感じる差)
 // 戦い: 3話ぶんの敵(第12・16・20話)を相手に、1話 = 3・3・7ラウンドの3戦。EXゲージと「剣気」は次の戦いへ残る。敵は倒れない(倒れる頃で長さを決めた)。刀を使う子1体 + 熟練なしの仲間2体
-//   --tuyosa … 隊の強さ。3体とも刀を使う隊が、敵のライフと攻撃を同じ割合で上げていって半分勝てる所(物語を通しで本当に戦う)
-//   刀を使う子は、武器の刀の技と熟練の技を交互に使い、ガッツが足りない時はほかの技かためる。技のランクと隊の Lv. は熟練Lv. に合わせて上げる
+//   --tuyosa … 隊の強さ。1体だけがその武器を育てた隊が、敵のライフと攻撃を同じ割合で上げていって半分勝てる所(物語を通しで本当に戦う)
+//   刀を使う子は、武器の刀の技と熟練の技を交互に使い、ガッツが足りない時はほかの技かためる。技のランクは熟練Lv. に合わせて上げる。隊の Lv. は11〜15(常時の行だけ、熟練Lv. に合わせて30・60)
 // 腕前: 1曲24音の MARVELOUS を割合 40%・75%・97% で引く(全部 MARVELOUS なら ×1.8)。成績 = 割合 + 残り × 0.55
-// 数: どれも「その子1体の働き」を 100% とした増え方。与ダメージは隊ぜんぶの差 ÷ その子のダメージ(仲間へ渡す働きも入る)。被ダメージは隊ぜんぶの差 ÷ 1体ぶん。手数は隊ぜんぶの与ダメージから
+// 数: どれも「その子1体の働き」を 100% とした増え方。与ダメージは隊ぜんぶの差 ÷ その子のダメージ(仲間へ渡す働きも入る)。被ダメージは、隊ぜんぶの(受けた分 − 戻った分)の差 ÷ 1体ぶん。鈴の子は攻撃しないので、与ダメージは仲間1体ぶんを 100% とする。手数は隊ぜんぶの与ダメージから
 'use strict';
 const { Worker, isMainThread, workerData, parentPort } = require('node:worker_threads'), fs = require('fs'), R = require('path').resolve(__dirname, '../../../..');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
-const SKILL = [40, 75, 97], TEAMS = [['Eiki', 'Tiger', 'Snegurochka'], ['KenshiMocchi', 'Mocchi', 'Yaobikuni'], ['Zan', 'Tiger', 'Undine']], NOS = [12, 16, 20], ROUNDS = [3, 3, 7];
+const KIND = isMainThread ? arg('kind', 'katana') : workerData.kind, HOKA = require('./kouka-hoka.js');
+const SKILL = [40, 75, 97], TEAMS = { katana: [['Eiki', 'Tiger', 'Snegurochka'], ['KenshiMocchi', 'Mocchi', 'Yaobikuni'], ['Zan', 'Tiger', 'Undine']], ...HOKA.TEAMS }[KIND], NOS = [12, 16, 20], ROUNDS = [3, 3, 7];
 // 新しい刀の数(kinds.js の文と同じ)
-const VAL = { need: 5, need30: 4, need50: 3, b1: .05, b8: .05, b30: .1, b50: .05, two: .2, t18: .05, j26: .05, c34: .06, m40: .1, g43: 8, t46: .18, e55: 8, n64: .12, j68: .08, h81: .06, t87: .05, c94: .05, over: .005 };
-const SETS = {
+const VAL = { need: 5, need30: 4, need50: 3, b1: .05, b8: .05, b30: .1, b50: .05, two: .15, t18: .05, j26: .05, c34: .05, m40: .08, g43: 8, t46: .18, e55: 8, n64: .1, j68: .08, h81: .04, t87: .05, c94: .03, over: .005 };
+const SETS = KIND !== 'katana' ? HOKA.SETS[KIND] : {
   old: { traits: [1, 8, 18, 23, 26, 34, 40, 43, 55, 68, 81, 94], stat: { 3: ['atk', 2], 10: ['atk', 3], 20: ['atk', 3], 28: ['atk', 4], 37: ['atk', 4], 46: ['atk', 4], 60: ['atk', 5], 87: ['spd', 1] } },
   new: { traits: [1, 8, 18, 23, 26, 30, 34, 40, 43, 46, 50, 55, 64, 68, 72, 81, 87, 94, 100], stat: { 3: ['atk', 8], 20: ['atk', 8], 37: ['atk', 9] } },
 };
 if (!isMainThread) {
+  const JXS = require('./kouka-hoka.js').JXS; // 手甲・鈴・弓
   const JKS = () => { // この中身は、ビートクエストの計算と同じ所で動く。m.jk … { set, on: {Lv: 1}, rank }
     const V = JKV, on = (m, lv) => !!(m.jk && m.jk.on[lv]), kat = (t) => !!(t && t.from === 'arm' && t.form === 'katana'), jt = (t) => !!(t && t.jkt), nw = (m) => m.jk && m.jk.set === 'new';
     const back = (m, v) => { if (v > 0 && Number.isFinite(m.guts)) m.guts = Math.min(beatQuestGutsMaxOf(m), m.guts + v); };
@@ -49,67 +51,71 @@ if (!isMainThread) {
   const A = '39-beat-quest-arm.jsx', T = '39-beat-quest-turn.jsx'; let hits = 0; const put = (file, re, to) => [file, re, (...x) => { hits++; return typeof to === 'function' ? to(...x) : to; }];
   const L = [
     put(T, /\|\$\{i\}\|\$\{st\.log\.length\}`\) % 10000/, () => '|${i}`) % 10000'), // 前後で抽選がずれないように、記録の長さを種から外す
-    put(A, /const beatQuestArmRoundEnd = \(st\) => \{/, (x) => `const JKV = ${JSON.stringify(workerData.V)}; const JK = (${JKS.toString()})();\n${x}`), put(A, /(const beatQuestArmCarry = )/, (x) => `beatQuestArmRoundEnd.JK = JK;\n${x}`),
-    put(A, /\* beatQuestExTake\(st, j\) \*/, () => '* beatQuestExTake(st, j) * JK.take(st, j) *'), put(A, /  return c\.moved;\n\};/, () => '  JK.hurt(st, j, c.to); return c.moved;\n};'),
+    put(A, /const beatQuestArmRoundEnd = \(st\) => \{/, (x) => `const JKV = ${JSON.stringify(workerData.V)}; const JK = (${JKS.toString()})(); const JXV = ${JSON.stringify(HOKA.VAL)}; const JX = (${JXS.toString()})();\n${x} JX.round(st);`), put(A, /(const beatQuestArmCarry = )/, (x) => `beatQuestArmRoundEnd.JK = JK;\n${x}`),
+    put(A, /\* beatQuestExTake\(st, j\) \*/, () => '* beatQuestExTake(st, j) * JK.take(st, j) * JX.take(st, j) *'), put(A, /  return c\.moved;\n\};/, () => '  JK.hurt(st, j, c.to); JX.hurt(st, j, c.to, e); return c.moved;\n};'),
     put(T, /\+ beatQuestExCrit\(st, now\.i\)/, (x) => `${x} + JK.rate(st, now.i, t, p)`), put(T, /  if \(k === 2\) chance = 100; else if/, (x) => `  k = JK.sure(st, i, m, t, p || {}, k);\n${x}`),
-    put(T, /const hit = crit2 && crit2\.k > 0 \? Math\.round\(dmg0 \* crit2\.mul\) : dmg0;/, () => 'const hit = Math.round((critHit ? dmg0 * (crit2.mul + JK.cdmg(st, now.i, t)) : dmg0) * JK.dmg(st, now.i, t, critHit));'),
-    put(T, /    if \(st\.armed && t\) \{ const hit = st\.dealt - dealt0;/, (x) => `    if (st.armed && t) JK.after(st, now.i, t, critHit);\n${x}`),
+    put(T, /const hit = crit2 && crit2\.k > 0 \? Math\.round\(dmg0 \* crit2\.mul\) : dmg0;/, () => 'const hit = Math.round((critHit ? dmg0 * (crit2.mul + JK.cdmg(st, now.i, t)) : dmg0) * JK.dmg(st, now.i, t, critHit) * JX.dmg(st, now.i, t, critHit));'),
+    put(T, /    if \(st\.armed && t\) \{ const hit = st\.dealt - dealt0;/, (x) => `    if (st.armed && t) JK.after(st, now.i, t, critHit);\n    if (st.armed && t) JX.after(st, now.i, t, st.dealt - dealt0);\n${x}`),
+    put(A, /  const moved = to < 0 \? 0/, (x) => `  if (to < 0) { const q = JX.guard(st, j); if (q) { to = q.k; v = q.v; } }\n${x}`),
   ];
   require(R + '/tools/mode/beat-quest-port-world').use({ text: L }); process.env.BQ_ALL31 = '1';
   const { Q, seedOf, key, begin } = require(R + '/tools/mode/beat-quest-port-run'), { fixed, levelOf } = require(R + '/tools/mode/beat-quest-port-teams'), J = require('./kinds.js');
   if (hits < L.length) throw Error(`差し込めたのは ${hits} / ${L.length} か所`);
   const mix = (t) => { let h = 1779033703; for (let i = 0; i < t.length; i++) { h = Math.imul(h ^ t.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); } return () => { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; };
   const S0 = {}, base = (no, ti, tl) => S0[no + '/' + ti + '/' + tl] || (S0[no + '/' + ti + '/' + tl] = (() => { const team = TEAMS[ti], s = fixed(no, 3, 0, 'story', team, tl || levelOf(no)), items = [];
-    team.forEach((sp, i) => { const can = Q.BEAT_QUEST_ARM_CAN[sp], four = i ? can.slice(0, 4) : ['katana', 'katana', ...can.filter((f) => f !== 'katana')].slice(0, 4); four.forEach((form, j) => items.push({ uid: `j${i}-${j}`, form, tier: 4, rarity: 'U', plus: 8, dup: 1 })); s.armWield[key(s.party.members[i])] = four.map((_, j) => `j${i}-${j}`); });
+    team.forEach((sp, i) => { const can = Q.BEAT_QUEST_ARM_CAN[sp], four = i ? can.slice(0, 4) : [KIND, KIND, ...can.filter((f) => f !== KIND)].slice(0, 4); four.forEach((form, j) => items.push({ uid: `j${i}-${j}`, form, tier: 4, rarity: 'U', plus: 8, dup: 1 })); s.armWield[key(s.party.members[i])] = four.map((_, j) => `j${i}-${j}`); });
     s.arms = Q.beatQuestNormalizeArms({ items, gifts: [] }); return s; })());
-  const trio = (no, team, tl) => S0[no + 'trio' + tl] || (S0[no + 'trio' + tl] = (() => { const s = fixed(no, 3, 0, 'story', team, tl || levelOf(no)), items = []; team.forEach((sp, i) => { const four = ['katana', 'katana', ...Q.BEAT_QUEST_ARM_CAN[sp].filter((f) => f !== 'katana')].slice(0, 4); four.forEach((form, j) => items.push({ uid: `j${i}-${j}`, form, tier: 4, rarity: 'U', plus: 8, dup: 1 })); s.armWield[key(s.party.members[i])] = four.map((_, j) => `j${i}-${j}`); }); s.arms = Q.beatQuestNormalizeArms({ items, gifts: [] }); return s; })());
   const begun = {}, start = (no, ti, n, tl) => structuredClone(begun[no + '/' + ti + '/' + n + '/' + tl] || (begun[no + '/' + ti + '/' + n + '/' + tl] = begin(base(no, ti, tl), { mode: 'story', no, seed: seedOf(n, no, 5) })));
   const wear = (h, i, c) => { // 熟練の中身を、その子へ付ける
-    const a = h.wt[`wa:j${i}-0`], k = h.wt[`wa:j${i}-1`], [pw, gu, fx] = J.RANKS.katana[c.rank - 1], grow = a.power / 14; // 熟練の技: 2本目の刀の技の場所へ入れる。今の刀の技と同じだけ育っているとみなす
+    const a = h.wt[`wa:j${i}-0`], k = h.wt[`wa:j${i}-1`], [pw, gu, fx] = J.RANKS[KIND][c.rank - 1], grow = 1.5; // 熟練の技: 2本目の刀の技の場所へ入れる。今の刀の技と同じだけ育っているとみなす
     Object.assign(a, { power: Math.round([14, 19, 26, 35, 45][c.rank - 1] * grow), guts: [18, 23, 29, 37, 46][c.rank - 1], rank: c.rank, armRole: {} }); // 武器の刀の技: 同じランクの、効果の付かない技
     Object.assign(k, { power: Math.round(pw * grow), guts: gu, rank: c.rank, armRole: {}, jkt: 1 }); if (c.jt === 0) Object.assign(k, { power: Math.round([13, 18, 24, 32, 42][c.rank - 1] * grow), armRole: { crit: [25, 30, 35, 40, 45][c.rank - 1] }, jkt: 0 }); // 比べる相手: 同じランクの、今の「クリティカル率」の刀の技
+    if (KIND !== 'katana') { const role = { gauntlet: { cover: fx / 100, turns: 2 }, bell: { regen: fx / 100, turns: 3 }, bow: { pierce: fx / 100, turns: 0 } }[KIND]; Object.assign(a, { power: Math.round(pw * grow), guts: gu, armRole: role }); if (c.jt === 0) Object.assign(k, { power: Math.round(pw * grow), armRole: role }); } // ほかの種類: 武器の技は、同じランクの今の技(手甲 かばう・鈴 毎ラウンド回復・弓 防御無視)
     h.techs = [`wa:j${i}-0`, `wa:j${i}-1`, ...h.techs.filter((x) => x !== `wa:j${i}-0`)].slice(0, 4);
-    for (const [s, v] of Object.entries(c.stat || {})) if (s === 'atk') for (const q of ['atk', 'pow', 'wise']) h[q] += v; else if (s === 'spd') h.speed += v;
-    h.jk = { set: c.set, on: Object.fromEntries((c.on || []).map((x) => [x, 1])), fx: fx / 100, over: c.over || 0 };
+    for (const [s, v] of Object.entries(c.stat || {})) if (s === 'atk') for (const q of ['atk', 'pow', 'wise']) h[q] += v; else if (s === 'spd') h.speed += v; else if (s === 'def') { h.tough += v; h.def += v; } else if (s === 'hp') { h.hpMax += v; h.hp += v; }
+    h.jk = { kind: KIND, set: c.set, on: Object.fromEntries((c.on || []).map((x) => [x, 1])), fx: fx / 100, over: c.over || 0 };
   };
   const fight = (no, ti, n, rounds, mv, c, keep) => {
     let b = start(no, ti, n, c.tl); const h = b.members[0]; b.members.forEach((m, i) => { m.x = keep ? keep.x[i] : Q.beatQuestRng(seedOf(n, no, 31 + i))() * 99; }); h.ki = keep ? keep.ki : n % 5; b.foe.hpMax = b.foe.hp = 1e9;
-    wear(h, 0, c);
-    const o = { own: 0, all: 0, take: 0, crit: 0, use: 0, rest: 0, ex: 0 }; let turns = 0;
+    wear(h, 0, c); HOKA.begin(h, keep && keep.h, c, n);
+    const FL = KIND === 'katana' ? .6 : .35, o = { heal: 0, own: 0, all: 0, take: 0, crit: 0, use: 0, rest: 0, ex: 0 }; let turns = 0;
     while (!b.over && b.round <= rounds && turns++ < 200) {
       const now = Q.beatQuestTurnNow(b); b.jkLife = Math.max(0, 1 - (b.round - 1) / rounds); const ready = now.who === 'ally' && Q.beatQuestExReady(b), d0 = b.dealt, L0 = b.log.length; let after;
-      const rng = mix(`${n}|${no}|${mv}|${b.round}|${now.who === 'ally' ? now.i : 'f'}`); let u = 0; for (let x = 0; x < 24; x++) if (rng() < mv / 100) u++; const q = u / 24, rate = q + (1 - q) * .55;
+      const rng = mix(`${n}|${no}|${mv}|${b.round}|${now.who === 'ally' ? now.i : 'f'}`); let u = 0; for (let x = 0; x < 24; x++) if (rng() < mv / 100) u++; const q = u / 24, rate = Math.min(1, q + (1 - q) * .55 + (b.jr && now.who === 'ally' && now.i !== b.jr.i ? HOKA.VAL.b34 : 0)), hp0 = b.members.reduce((x, m) => x + m.hp, 0), tk0 = o.take;
+      if (b.jr) b.jr.cap = q + (1 - q) * .55 + HOKA.VAL.b34 > 1;
       if (ready?.length) { after = Q.beatQuestExFire(b, ready); if (ready.includes(0)) o.ex++; } else { let id = null; if (now.who === 'ally') { const m = b.members[now.i]; const M = { ...m, techs: m.techs.filter((t) => !Q.beatQuestTechLocked(b, m, Q.beatQuestTechById(m.sp, t, m))) }; if (now.i === 0) { const two = ['wa:j0-0', 'wa:j0-1'].filter((t) => m.wt[t].guts <= m.guts); id = two.length === 2 ? two[(m.turn2 = ((m.turn2 || 0) + 1)) % 2] : two[0] || Q.beatQuestPickTechFor(M, rate); o.rest += id === Q.BEAT_QUEST_REST_ID ? 1 : 0; } else id = Q.beatQuestPickTechFor(M, rate); }
         after = Q.beatQuestTurnApply(b, id === Q.BEAT_QUEST_REST_ID ? 0 : { rate, crit: false, marv: q, just: q * .3, mJ: u, nJ: 24, done: true, allMarv: u === 24 }, id); }
       const d = after.dealt - d0; o.all += d; if (now.who === 'ally' && now.i === 0) o.own += d; for (const x of after.log.slice(L0)) { if (x.k === 'foe') o.take += x.v; if (x.k === 'ally' && x.i === 0 && x.id) { o.use++; if (x.crit) o.crit++; } }
-      b = after; for (const m of b.members) { if (!Number.isFinite(m.hp) || !Number.isFinite(m.guts)) throw Error('数が壊れた'); m.hp = Math.max(m.hp, Math.round(m.hpMax * .6)); } b.foe.hp = 1e9; if (b.over === 'lose') b.over = null;
-    } return [o, { x: b.members.map((m) => m.x), ki: b.members[0].ki || 0 }]; };
+      o.heal += after.members.reduce((x, m) => x + m.hp, 0) - hp0 + o.take - tk0;
+      b = after; for (const m of b.members) { if (!Number.isFinite(m.hp) || !Number.isFinite(m.guts)) throw Error('数が壊れた'); m.hp = Math.max(m.hp, Math.round(m.hpMax * FL)); } b.foe.hp = 1e9; if (b.over === 'lose') b.over = null;
+    } return [o, { x: b.members.map((m) => m.x), ki: b.members[0].ki || 0, h: { uke: b.members[0].uke, yo: b.members[0].yo, bc: b.members[0].bc } }]; };
   const out = {};
-  if (workerData.power) { const { fight: run } = require(R + '/tools/mode/beat-quest-port-run'), turn = Q.beatQuestTurnApply, team = ['Eiki', 'KenshiMocchi', 'Zan'];
-    for (const [code, c, mv, u] of workerData.jobs) { let win = 0, all = 0; for (const no of NOS) for (let n = workerData.from; n < workerData.to; n++) { let last = null; const mod = (b) => { b.foe = { ...b.foe }; for (const k of ['hpMax', 'hp', 'atk', 'pow', 'wise']) if (Number.isFinite(b.foe[k])) b.foe[k] = Math.round(b.foe[k] * u); b.members.forEach((m, i) => { wear(m, i, c); m.ki = last ? last[i] : 0; }); return b; };
-        Q.beatQuestTurnApply = (b, p, id, act) => { if (!p) return turn(b, p, id, act); const now = Q.beatQuestTurnNow(b), g = mix(`${n}|${no}|${mv}|${b.run.step}|${b.round}|${now.who === 'ally' ? now.i : 'f'}`); let k = 0; for (let x = 0; x < 24; x++) if (g() < mv / 100) k++; const q = k / 24; return turn({ ...b, jkLife: b.foe.hp / b.foe.hpMax }, { rate: q + (1 - q) * .55, crit: false, marv: q, just: q * .3, mJ: k, nJ: 24, done: true, allMarv: k === 24 }, id, act); };
-        const s = structuredClone(trio(no, team, c.tl)), z = run(s, { mode: 'story', no, seed: seedOf(n, no, 5), rate: .8, ex: true, vary: true, mod, trace: (_, b) => { last = b.members.map((m) => m.ki || 0); } }); win += z.win; all++; }
+  if (workerData.power) { const { fight: run } = require(R + '/tools/mode/beat-quest-port-run'), turn = Q.beatQuestTurnApply, pick = Q.beatQuestPickTechFor;
+    let flip = 0; Q.beatQuestPickTechFor = (m, rate) => { if (!m.jk) return pick(m, rate); const two = ['wa:j0-0', 'wa:j0-1'].filter((t) => m.wt[t].guts <= m.guts); return two.length === 2 ? two[flip++ % 2] : two[0] || pick(m, rate); }; // その武器の技と熟練の技を交互に
+    for (const [code, c, mv, u] of workerData.jobs) { let win = 0, all = 0; for (const no of NOS) for (let ti = 0; ti < 3; ti++) for (let n = workerData.from; n < workerData.to; n++) { let last = null; flip = 0; const mod = (b) => { b.foe = { ...b.foe }; for (const k of ['hpMax', 'hp', 'atk', 'pow', 'wise']) if (Number.isFinite(b.foe[k])) b.foe[k] = Math.round(b.foe[k] * u); { const h = b.members[0]; wear(h, 0, c); h.ki = last ? last.ki : 0; HOKA.begin(h, last, c, 0); } return b; };
+        Q.beatQuestTurnApply = (b, p, id, act) => { if (!p) return turn(b, p, id, act); const now = Q.beatQuestTurnNow(b), g = mix(`${n}|${no}|${mv}|${b.run.step}|${b.round}|${now.who === 'ally' ? now.i : 'f'}`); let k = 0; for (let x = 0; x < 24; x++) if (g() < mv / 100) k++; const q = k / 24; return turn({ ...b, jkLife: b.foe.hp / b.foe.hpMax }, { rate: Math.min(1, q + (1 - q) * .55 + (b.jr && now.who === 'ally' && now.i !== b.jr.i ? HOKA.VAL.b34 : 0)), crit: false, marv: q, just: q * .3, mJ: k, nJ: 24, done: true, allMarv: k === 24 }, id, act); };
+        const s = structuredClone(base(no, ti, c.tl)), z = (() => { try { return run(s, { mode: 'story', no, seed: seedOf(n, no, 5), rate: .8, ex: true, vary: true, mod, trace: (_, b) => { const h = b.members[0]; last = { ki: h.ki || 0, uke: h.uke, yo: h.yo, bc: h.bc }; } }); } catch (e) { if (/手番が終わらない/.test(e.message)) return { win: false }; throw e; } })(); /* 600手で決まらない時は負け */ win += z.win; all++; }
       out[`${code}/${mv}/${u}`] = [win, all]; }
-    Q.beatQuestTurnApply = turn; parentPort.postMessage(out); return; }
-  for (const [code, c, mv] of workerData.jobs) { const s = { own: 0, all: 0, take: 0, crit: 0, use: 0, rest: 0, ex: 0 }; for (const no of NOS) for (let ti = 0; ti < 3; ti++) for (let n = workerData.from; n < workerData.to; n++) { let keep = null; ROUNDS.forEach((r, x) => { const [f, z] = fight(no, ti, n * 3 + x, r, mv, c, keep); keep = z; for (const k in s) s[k] += f[k]; }); } out[code + '/' + mv] = s; }
+    Q.beatQuestTurnApply = turn; Q.beatQuestPickTechFor = pick; parentPort.postMessage(out); return; }
+  for (const [code, c, mv] of workerData.jobs) { const s = { heal: 0, own: 0, all: 0, take: 0, crit: 0, use: 0, rest: 0, ex: 0 }; for (const no of NOS) for (let ti = 0; ti < 3; ti++) for (let n = workerData.from; n < workerData.to; n++) { let keep = null; ROUNDS.forEach((r, x) => { const [f, z] = fight(no, ti, n * 3 + x, r, mv, c, keep); keep = z; for (const k in s) s[k] += f[k]; }); } out[code + '/' + mv] = s; }
   parentPort.postMessage(out);
 } else {
   const set = arg('set', 'old'), S = SETS[set], seeds = Number(arg('seeds', 24)), only = arg('only', ''), jobsN = 4, t0 = Date.now(), C = {};
   const rk = (lv) => (lv < 15 ? 1 : lv < 30 ? 2 : lv < 50 ? 3 : lv < 100 ? 4 : 5), tl = (lv) => (lv < 30 ? 0 : lv < 60 ? 30 : 60), B = {};
-  for (const x of S.traits) { C[x] = { set, rank: rk(x), tl: tl(x), on: S.traits.filter((y) => y <= x) }; C['<' + x] = { ...C[x], on: S.traits.filter((y) => y < x) }; B[x] = '<' + x; }
+  for (const x of S.traits) { C[x] = { set, rank: rk(x), tl: 0, on: S.traits.filter((y) => y <= x) }; C['<' + x] = { ...C[x], on: S.traits.filter((y) => y < x) }; B[x] = '<' + x; }
   for (const [x, [k, v]] of Object.entries(S.stat)) { C['s' + x] = { set, rank: rk(x), tl: tl(x), stat: { [k]: v } }; C['<s' + x] = { set, rank: rk(x), tl: tl(x) }; B['s' + x] = '<s' + x; }
-  for (const lv of [5, 15, 30, 50, 100]) { const on = S.traits.filter((x) => x < lv); C['w' + lv] = { set, rank: rk(lv), tl: tl(lv), on }; C['<w' + lv] = { ...C['w' + lv], jt: 0 }; B['w' + lv] = '<w' + lv; } // 熟練の技そのもの
-  for (const lv of [15, 25, 30, 35, 50, 100]) { const st = {}; for (const [x, [k, v]] of Object.entries(S.stat)) if (x <= lv) st[k] = (st[k] || 0) + v; C['all' + lv] = { set, rank: rk(lv), tl: tl(lv), on: S.traits.filter((x) => x <= lv), stat: st }; C['<all' + lv] = { set, rank: rk(lv), tl: tl(lv) }; B['all' + lv] = '<all' + lv; }
+  for (const lv of [5, 15, 30, 50, 100]) { const on = S.traits.filter((x) => x < lv); C['w' + lv] = { set, rank: rk(lv), tl: 0, on }; C['<w' + lv] = { ...C['w' + lv], jt: 0 }; B['w' + lv] = '<w' + lv; } // 熟練の技そのもの
+  for (const lv of [15, 25, 30, 35, 50, 100]) { const st = {}; for (const [x, [k, v]] of Object.entries(S.stat)) if (x <= lv) st[k] = (st[k] || 0) + v; C['all' + lv] = { set, rank: rk(lv), tl: 0, on: S.traits.filter((x) => x <= lv), stat: st }; C['<all' + lv] = { set, rank: rk(lv), tl: 0 }; B['all' + lv] = '<all' + lv; }
   for (const ov of [10, 20, 40, 90]) { C['over' + (100 + ov * 10)] = { ...C.all100, over: ov }; B['over' + (100 + ov * 10)] = 'all100'; } // Lv.100 の後
   const show = only ? only.split(',') : Object.keys(B), codes = [...new Set(show.flatMap((c) => [B[c], c]))], jobs = codes.flatMap((c) => SKILL.map((m) => [c, C[c], m]));
   const PW = process.argv.includes('--tuyosa'), U = [.34, .4, .47, .55, .65, .76, .9, 1.06, 1.25, 1.47, 1.73, 2.04, 2.4].map((u) => u * Number(arg('up', 1)));
   if (PW) { jobs.length = 0; for (const c of (only || 'all15,all25,all30,all35,all50,all100').split(',')) for (const x of [B[c], c]) for (const m of SKILL) for (const u of U) jobs.push([x, { ...C[x], tl: 0, rank: 2 }, m, u]); }
-  Promise.all(Array.from({ length: jobsN }, (_, k) => new Promise((ok, ng) => { const w = new Worker(__filename, { workerData: { jobs, power: PW, V: VAL, from: Math.floor(seeds * k / jobsN), to: Math.floor(seeds * (k + 1) / jobsN) } }); w.on('message', ok); w.on('error', ng); }))).then((P) => {
+  Promise.all(Array.from({ length: jobsN }, (_, k) => new Promise((ok, ng) => { const w = new Worker(__filename, { workerData: { kind: KIND, jobs, power: PW, V: VAL, from: Math.floor(seeds * k / jobsN), to: Math.floor(seeds * (k + 1) / jobsN) } }); w.on('message', ok); w.on('error', ng); }))).then((P) => {
     if (PW) { const half = (c, m) => { const p = U.map((u) => { let w = 0, a = 0; for (const o of P) { const x = o[`${c}/${m}/${u}`]; w += x[0]; a += x[1]; } return w / a; }); const i = p.findIndex((v) => v < .5); return i < 1 ? NaN : Math.exp(Math.log(U[i - 1]) + Math.log(U[i] / U[i - 1]) * (p[i - 1] - .5) / (p[i - 1] - p[i])); }, out = {};
       for (const c of (only || 'all15,all25,all30,all35,all50,all100').split(',')) { out[c] = SKILL.map((m) => [half(B[c], m), half(c, m)]); console.log(c.padEnd(8), '隊の強さ', out[c].map(([a, b]) => `${(b / a).toFixed(2)}倍(${a.toFixed(2)}→${b.toFixed(2)})`).join(' ')); }
       console.log(`${set}・${seeds}種 × 3話・${Math.round((Date.now() - t0) / 1000)}秒`); if (arg('json')) fs.writeFileSync(arg('json'), JSON.stringify({ set, seeds, skill: SKILL, out }, null, 1) + '\n'); return; }
     const g = (c, m) => { const o = {}; for (const p of P) for (const [k, v] of Object.entries(p[c + '/' + m])) o[k] = (o[k] || 0) + v; return o; }, rows = {}, f = (v) => (v > 0 ? '+' : '') + v.toFixed(1);
-    for (const c of show) { const b = B[c]; rows[c] = SKILL.map((m) => { const x = g(c, m), y = g(b, m); return { d: 100 * (x.all - y.all) / y.own, t: 100 * (x.take - y.take) / (y.take / 3), n: 100 * (y.all / x.all - 1), crit: x.crit / x.use, use: x.use, rest: x.rest, ex: x.ex }; });
+    for (const c of show) { const b = B[c]; rows[c] = SKILL.map((m) => { const x = g(c, m), y = g(b, m); return { d: 100 * (x.all - y.all) / (KIND === 'bell' ? y.all / 2 : y.own), t: 100 * (x.take - y.take - (x.heal - y.heal)) / (y.take / 3), n: 100 * (y.all / x.all - 1), crit: x.crit / x.use, use: x.use, rest: x.rest, ex: x.ex }; });
       console.log(c.padEnd(7), '与', rows[c].map((r) => f(r.d).padStart(6)).join(' '), '| 被', rows[c].map((r) => f(r.t).padStart(6)).join(' '), '| 手数', rows[c].map((r) => f(r.n).padStart(5)).join(' '), '| クリ', rows[c].map((r) => Math.round(r.crit * 100) + '%').join(' ')); }
     console.log(`${set}・${seeds}種 × 3話 × 3隊 × 3戦・${Math.round((Date.now() - t0) / 1000)}秒`); if (arg('json')) fs.writeFileSync(arg('json'), JSON.stringify({ set, seeds, skill: SKILL, rows }, null, 1) + '\n');
   }).catch((e) => { console.error(e); process.exitCode = 1; });
