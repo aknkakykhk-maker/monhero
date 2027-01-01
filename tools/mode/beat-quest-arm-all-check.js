@@ -4,7 +4,7 @@
 //   node tools/mode/beat-quest-arm-all-check.js --table    31体 × 持てる武器の表(似た技・空振り・強弱の一覧つき)を md で出す
 'use strict';
 process.env.BQ_ALL31 = '1';
-const fs = require('fs'), path = require('path'), { Q } = require('./beat-quest-measure');
+const fs = require('fs'), path = require('path'), { Q } = require('./beat-quest-measure'), { rankOf } = require('./beat-quest-tech-rank');
 const ROOT = path.resolve(__dirname, '..', '..'), names31 = require('../masmon-battle/load').load().data.ALL_PLAYER_MONSTERS;
 const TRIO = ['Mocchi', 'Tiger', 'Suezo'], SPS = Object.keys(Q.BEAT_QUEST_ARM_CAN), REST = SPS.filter((s) => !TRIO.includes(s));
 const T = Q.BEAT_QUEST_ARM_TRIAL, lines = (f) => (Q.BEAT_QUEST_ARM_LINE_KIND[f] || '').split('|').length;
@@ -41,10 +41,15 @@ ok('持てる武器は全部の系統・持てない武器はお話でもらう�
 ok('どの技も4段・数字がそろう', REST.flatMap((sp) => rowsOf(sp).filter((x) => x.r.length !== 4 || x.r.some((r) => r.length !== 4 || !r[0] || r.slice(1).some((v) => !Number.isInteger(v)))).map((x) => `${sp} ${x.key}`)));
 ok('段が上がって損をしない(威力は1.25倍から・威力÷ガッツは下がらない)', Object.entries(Q.BEAT_QUEST_ARM_GRADES).flatMap(([k, G]) => G.rows.slice(1).flatMap(([p, g, v], i) => { const [p0, g0, v0] = G.rows[i]; return (p0 ? p * 4 >= p0 * 5 && p * g0 >= p0 * g : v / g >= v0 / g0 * 0.99) || k.startsWith('lastStand') ? [] : [`${k} ${i + 2}段`]; })));
 ok('1体の中で名前を2回使わない(自分の技とも)', SPS.flatMap((sp) => { const L = [...rowsOf(sp).flatMap((x) => x.r.map((r) => r[0])), ...Q.beatQuestOwnTechs(sp).map((t) => t.name)]; return [...new Set(L.filter((n, i) => L.indexOf(n) !== i))].map((n) => `${sp} ${n}`); }));
-ok('作った名前は9文字まで', REST.flatMap((sp) => { const R = real(sp); return rowsOf(sp).flatMap((x) => x.r.map((r) => r[0])).filter((n) => !R.has(n) && [...n].length > 9).map((n) => `${sp} ${n}`); }));
-ok('作った名前の頭3文字が、1体の中で重ならない', REST.flatMap((sp) => { const R = real(sp), m = new Map(); rowsOf(sp).forEach((x) => x.r.forEach(([n]) => { if (!R.has(n)) { const k = [...n].slice(0, 3).join(''); m.set(k, [...(m.get(k) || []), n]); } })); return [...m.values()].filter((l) => l.length > 1 && [...l[0]].length > 3).map((l) => `${sp} ${l.join('・')}`); }));
-ok('作った名前が、ほかの種族と重ならない', (() => { const m = new Map(); SPS.forEach((sp) => { const R = real(sp); rowsOf(sp).forEach((x) => x.r.forEach(([n]) => { if (!R.has(n)) m.set(n, [...(m.get(n) || []), sp]); })); }); return [...m].filter(([, l]) => l.length > 1).map(([n, l]) => `${n}(${l.join('・')})`); })());
-ok('前から持っている技が、持てる武器か、もらう武器のどこかで出る', REST.flatMap((sp) => { const L = new Set([...rowsOf(sp).flatMap((x) => x.r.map((r) => r[0])), ...Q.beatQuestOwnTechs(sp).map((t) => t.name)]); return [...real(sp)].filter((n) => !L.has(n)).map((n) => `${sp} ${n}`); }));
+// 名前の決まり(社長 r1226-784・785・787、窓口 2027-01-01): もともとの技は、もともとのランクの列にだけ置く。ランク5の名前は技ランク5のために取っておく
+const orig = Object.fromEntries(SPS.map((sp) => [sp, new Set([...real(sp), ...rankOf(sp).keys(), ...Q.beatQuestOwnTechs(sp).map((t) => t.name)])])), made = (sp) => rowsOf(sp).flatMap((x) => x.r.map(([n], i) => ({ n, i, key: x.key }))).filter((x) => !orig[sp].has(x.n));
+ok('もともとの技は、もともとのランクの列に有る(ランク5の名前は表に無い)', REST.flatMap((sp) => { const rk = rankOf(sp); return rowsOf(sp).flatMap((x) => x.r.map(([n], i) => (rk.has(n) && rk.get(n) !== i + 1 ? `${sp} ${x.key} ${n}(もともと${rk.get(n)}・表は${i + 1})` : ''))).filter(Boolean); }));
+ok('作った名前の長さは、もともとの技の最長か9文字まで', REST.flatMap((sp) => { const mx = Math.max(9, ...[...orig[sp]].map((n) => [...n].length)); return made(sp).filter((x) => [...x.n].length > mx).map((x) => `${sp} ${x.n}`); }));
+// 似た言葉 … カタカナ3文字から・漢字2文字のかたまり。同じランクの列で、となりの武器(表の並び)に同じ言葉が3つ続いたら赤
+const words = (n) => n.match(/[ァ-ヶー]{3,}|[一-龯]{2}/g) || [], runs = (sp) => [0, 1, 2, 3].flatMap((i) => { const L = rowsOf(sp).map((x) => x.r[i][0]); return L.slice(2).flatMap((n, j) => words(n).filter((w) => words(L[j]).includes(w) && words(L[j + 1]).includes(w)).map((w) => `${sp} ランク${i + 1}「${w}」 ${L[j]}・${L[j + 1]}・${n}`)); });
+ok('同じランクに、似た言葉が続かない', REST.flatMap(runs));
+ok('作った名前が、ほかの種族・港のボスの技と重ならない', (() => { const m = new Map(), s = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/39-beat-quest-battle.jsx'), 'utf8'), at9 = s.indexOf('const BEAT_QUEST_PORT_MOVES = '), port = Object.keys(Function(`${s.slice(at9, s.indexOf('\n});', at9) + 4)} return BEAT_QUEST_PORT_MOVES;`)()); port.forEach((n) => m.set(n, ['港のボス'])); SPS.forEach((sp) => made(sp).forEach(({ n }) => m.set(n, [...(m.get(n) || []), sp]))); return [...m].filter(([, l]) => l.length > 1).map(([n, l]) => `${n}(${l.join('・')})`); })());
+ok('前から持っている技(ランク1〜4)が、持てる武器か、もらう武器のどこかで出る', REST.flatMap((sp) => { const rk = rankOf(sp), L = new Set([...rowsOf(sp).flatMap((x) => x.r.map((r) => r[0])), ...Q.beatQuestOwnTechs(sp).map((t) => t.name)]); return [...real(sp)].filter((n) => rk.get(n) < 5 && !L.has(n)).map((n) => `${sp} ${n}`); }));
 ok('同じ効果の武器どうしで、完全に負ける物が無い', SPS.flatMap(beaten));
 ok('相方の要る効果が空振りしない', SPS.flatMap((sp) => whiff(sp).map((x) => `${sp} ${x.key} ${x.fx}`)));
 ok('回復か吸収の技を、持てる武器に1つは持つ(刻印「いたわり」が空振りしない)', SPS.filter((sp) => !rowsOf(sp).some((x) => x.can && ['heal', 'regen', 'revive', 'drain'].includes(x.fx))));
