@@ -425,8 +425,9 @@ var TITLE_THUMBS = {"newyear":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFR
      作るのは tools/build-tailwind.js(node tools/build.js が中身の変化を見て必要なときだけ呼ぶ)。
      landscape: の差し替え(自前で画面を回したときにも効かせる)もそちらの設定へ移してある。
      ?v= は中身のハッシュ。tools/stamp-version.js が data/*.js と同じ仕組みで打つ。 -->
+<link rel="stylesheet" href="tailwind.css?v=000000000000" media="print" fetchpriority="high" onload="this.media='all';__mhBoot.done('tailwind.css','見た目を読み込み中')" onerror="__mhBoot.fail('tailwind.css')">
 <!-- 最初に描く分の見た目だけを先に置く(2027-01-01)。HTML は約44万字あり、前は全部届いて CSS を読み終えるまで、起動の画面(#loading)を描けなかった。
-     正本は #loading の後ろの大きい <style>。ここは tools/boot/boot-first-css.js が作る写しなので、じかに直さない -->
+     正本は #loading の後ろの大きい style。ここは tools/boot/boot-first-css.js が作る写しなので、じかに直さない -->
 <style id="mh-boot-first-css">
 html, body { margin:0; padding:0; background:#000; overscroll-behavior:none; -webkit-tap-highlight-color:transparent; height:100%; }
 :root {
@@ -694,8 +695,9 @@ if (window.__mhBootDoor && !window.__mhDoorFrameBig) document.documentElement.st
 var GAME_CHUNKS = [];
 if (window.__mhBootStartWant) window.__mhBootStartGame();
 </script>
-<!-- 見た目の全部(正本)。起動の画面を先に描くため、#loading の後ろに置く。順番(tailwind.css → この <style>)は変えない -->
-<link rel="stylesheet" href="tailwind.css?v=000000000000" media="print" fetchpriority="high" onload="this.media='all';__mhBoot.done('tailwind.css','見た目を読み込み中')" onerror="__mhBoot.fail('tailwind.css')">
+<!-- 見た目の全部(正本)。起動の画面を先に描くため、#loading の後ろで受け取り、届いたらすぐ head の最後へ移す。
+     ゲームは見た目を後から head に足していく(約50か所)。ここ(body)に置いたままだと、後から足した物より後ろになり、上書きの順番が逆になる。
+     head の中の順番: tailwind.css → 最初に描く分 → この style → ゲームが後から足す物 -->
 <style>
   /* 助手の顔アイコンの地(2026-12-24 r1223-432)。顔の絵は背景が透明なので、その助手の色の地をここで1か所だけ付ける。
      絵の道(…/assistant/…/face/<名前>_)で選ぶので、どの画面で出しても同じ地になる。縮めた写しで出す所は data-face-bg で付ける。頭の大きさと位置は 15-face-fit.jsx がそろえる(同じ --fg- の色を使う)。あつは、先に読んだマーケットのアイコン(同じ絵)を使い回すので、その道も足す。
@@ -3914,6 +3916,7 @@ if (window.__mhBootStartWant) window.__mhBootStartGame();
     backdrop-filter:blur(12px);
   }
 </style>
+<script>document.head.appendChild(document.currentScript.previousElementSibling)</script>
 <script src="vendor/react.production.min.js?v=18" onload="__mhBoot.done('vendor/react.production.min.js','画面の土台を読み込み中')" onerror="__mhBoot.fail('vendor/react.production.min.js')"></script>
 <script src="vendor/react-dom.production.min.js?v=18" onload="__mhBoot.done('vendor/react-dom.production.min.js','画面の土台を読み込み中')" onerror="__mhBoot.fail('vendor/react-dom.production.min.js')"></script>
 <div id="root"></div>

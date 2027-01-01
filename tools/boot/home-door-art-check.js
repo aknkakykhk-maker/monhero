@@ -27,6 +27,11 @@ const seed = () => { if (localStorage.getItem('mh_breeder_name')) return; const 
       await btn(/TAP TO START/).dispatchEvent('pointerdown'); await page.waitForFunction(() => window.__d, null, { timeout: 15000 }).catch(() => {}); const d = await page.evaluate(() => window.__d);
       if (m === 'slow') check(`${name}: 見えている絵がそろってから扉が開く`, !!d && d.home && !d.miss.length, d ? `押して ${d.at}ms・足りない絵 ${d.miss.length}枚 ${d.miss.slice(0, 4)}` : '開かない');
       else check(`${name}: 7秒以内に扉が開き、HOME を使える`, !!d && d.home && d.at < 7000, d ? `押して ${d.at}ms` : '開かない');
+      if (m === 'slow') {
+        // 見た目の上書きの順番: tailwind.css → 最初に描く分 → 大きい style → ゲームが後から足した物。body に大きい style が残っていると逆になる(2027-01-01)
+        const order = await page.evaluate(() => { const all = [...document.querySelectorAll('link[rel=stylesheet],style')], at = (e) => all.indexOf(e), big = all.filter((e) => e.tagName === 'STYLE').sort((a, b) => b.textContent.length - a.textContent.length).find((e) => /共通の視覚言語/.test(e.textContent)), first = document.getElementById('mh-boot-first-css'), added = [...document.head.querySelectorAll('style')].filter((e) => e !== big && e !== first); return { parent: big && big.parentNode.tagName, tail: at(document.querySelector('link[href^="tailwind.css"]')), first: at(first), big: at(big), added: added.length, early: added.filter((e) => at(e) < at(big)).length }; });
+        check('見た目の上書きの順番が、tailwind → 最初に描く分 → 正本 → ゲームが後から足す物', order.parent === 'HEAD' && order.tail < order.first && order.first < order.big && order.added > 0 && !order.early, JSON.stringify(order));
+      }
       check(`${name}: エラーが出ない`, !errs.length, errs.slice(0, 2).join(' / ')); await ctx.close();
     }
   } finally { await browser.close(); server.close(); }

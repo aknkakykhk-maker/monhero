@@ -25,7 +25,8 @@ check('本体は URL の決まった <script src="game-system.compiled.js?v=…"
 // HTML が全部届く前に起動の画面を描く仕掛け(2027-01-01 社長「最初はなにもうつってない」)。見た目の正本(大きい <style>)は #loading の後ろ、最初に描く分の写しだけを前に置く
 const first = require('./boot-first-css'), firstAt = html.indexOf('<style id="mh-boot-first-css">'), bigAt = html.indexOf('\n<style>\n'), cssAt = html.indexOf('<link rel="stylesheet" href="tailwind.css');
 check('最初に描く分の見た目が #loading の前にあり、正本と同じ(tools/boot/boot-first-css.js --write)', firstAt > 0 && firstAt < loadingAt && first.check(html));
-check('見た目の全部(tailwind.css → 大きい <style>)は、#loading の後ろ・React の前に、この順で置く', cssAt > loadingAt && bigAt > cssAt && reactAt > bigAt);
+check('tailwind.css は、最初に描く分より前(head)に置く', cssAt > 0 && cssAt < firstAt);
+check('大きい <style> は #loading の後ろ・React の前で受け取り、すぐ head の最後へ移す(ゲームが後から head に足す見た目より前に保つ)', bigAt > loadingAt && reactAt > bigAt && /<\/style>\n<script>document\.head\.appendChild\(document\.currentScript\.previousElementSibling\)<\/script>\n/.test(html));
 const shownAt = html.indexOf("removeAttribute('data-hold')"), head = require('zlib').gzipSync(html.slice(0, shownAt), { level: 6 }).length;
 check('起動の画面を描けるまでの HTML が、圧縮して 42KB まで(つながりはじめの往復2回で届く大きさ)', shownAt > loadingAt && head <= 42 * 1024, `${(head / 1024).toFixed(1)}KB`);
 check('本体の切れ端の一覧は #loading の後ろにあり、届いた所で本体を取り始める', html.indexOf('\nvar GAME_CHUNKS = [') > loadingAt && /if \(window\.__mhBootStartWant\) window\.__mhBootStartGame\(\);/.test(html));

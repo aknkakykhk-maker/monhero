@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path'), http = require('http');
 const ROOT = path.resolve(__dirname, '..', '..'), GAME = path.join(ROOT, 'monster-hero');
 let playwright; try { playwright = require('playwright'); } catch (_) { console.log('SKIP: playwright が無い'); process.exit(0); }
 const html = fs.readFileSync(path.join(GAME, 'index.html'), 'utf8');
-const css = html.indexOf('<link rel="stylesheet" href="tailwind.css'), react = html.indexOf('<script src="vendor/react.production'), load = html.indexOf('<div id="loading"'), loadEnd = html.indexOf('</div></div></div></div>', load);
+const css = html.indexOf('\n<style>\n'), react = html.indexOf('<script src="vendor/react.production'), load = html.indexOf('<div id="loading"'), loadEnd = html.indexOf('</div></div></div></div>', load);
 const PAGES = { '/first.html': html.slice(0, css), '/all.html': html.slice(0, react), '/torn.html': html.slice(0, loadEnd > 0 ? loadEnd : load + 200) };
 const server = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(GAME, u); if (PAGES[u]) { r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); r.end(PAGES[u]); return; } if (!f.startsWith(GAME) || !fs.existsSync(f) || !fs.statSync(f).isFile() || /\.js$/.test(f)) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': f.endsWith('.css') ? 'text/css' : 'image/' + path.extname(f).slice(1).replace('jpg', 'jpeg') }); fs.createReadStream(f).pipe(r); });
 const SIZES = [[390, 844], [320, 568], [375, 667], [844, 390], [820, 1180], [1180, 820], [1280, 800]];
