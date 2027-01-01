@@ -82,14 +82,14 @@ const beatQuestRip = (x, P, w, sd, [glow, d0, d1, d2, m0, m1, m2, h0, h1] = BEAT
 //   ファイルの中の名前は 'bq:種族・技の名前'(同じ名前の技が、ほかの子とぶつからないように)
 const BEAT_QUEST_BOUT_OWN = Object.freeze({
   Tiger: ['beat-quest-tiger', '体当たり ひっかき ワンツー かみつき コンビネーション 雷撃 超雷撃 雷撃コンボ 落雷共鳴 冷気弾 ブリザード 突き刺し 終狼咆哮 影撃 空中回転アタック ライジングブースト 氷雷突殺 火の粉蹴り 焔の大狼'.split(' ')],
-  Mocchi: ['beat-quest-mocchi', 'もんた もちき ガッチョ ガッチャー 超ガッチョ さくら吹雪 枝垂ざくら 宵闇ざくら ぺろりん ローリンモッチ 超ローリンモッチ もっちゃん もっさま もっさまん モッチ砲 大モッチ砲 超モッチ砲'.split(' ')],
-  Mitarashi: ['beat-quest-mocchi', 'もんた もちき ガッチョ ガッチャー 超ガッチョ さくら吹雪 枝垂ざくら 宵闇ざくら ローリンモッチ 超ローリンモッチ もっちゃん もっさま もっさまん モッチ砲 大モッチ砲 超モッチ砲'.split(' ')], // ぺろりんは、口をあける絵が無いので今までのまま
-  Suezo: ['beat-quest-suezo', 'ツバはき しっぽアタック テレパシー かみつき キッス なめる 熱視線 ベロビンタ 歌う 食う 超熱視線 サイコキネシス クロノキネシス ラブインパクト'.split(' ')], // テレポートは守りの技なので、この場面では出ない
+  Mocchi: ['beat-quest-mocchi', 'もんた もちき ガッチョ ガッチャー 超ガッチョ さくら吹雪 枝垂ざくら 宵闇ざくら ぺろりん ローリンモッチ 超ローリンモッチ もっちゃん もっさま もっさまん モッチ砲 大モッチ砲 超モッチ砲 素・縦振り 素・ぺったん 素・横なぎ 素・まわし打ち 素・とび打ち 素・突き 素・こぶし 素・連打 素・げんこつ 素・どんどこ 素・はね打ち 素・輪投げ 素・もち玉 素・花びら玉'.split(' ')],
+  Mitarashi: ['beat-quest-mocchi', 'もんた もちき ガッチョ ガッチャー 超ガッチョ さくら吹雪 枝垂ざくら 宵闇ざくら ローリンモッチ 超ローリンモッチ もっちゃん もっさま もっさまん モッチ砲 大モッチ砲 超モッチ砲 素・縦振り 素・ぺったん 素・横なぎ 素・まわし打ち 素・とび打ち 素・突き 素・こぶし 素・連打 素・げんこつ 素・どんどこ 素・はね打ち 素・輪投げ 素・もち玉 素・花びら玉'.split(' ')], // ぺろりんは、口をあける絵が無いので今までのまま
+  Suezo: ['beat-quest-suezo', 'ツバはき しっぽアタック テレパシー かみつき キッス なめる 熱視線 ベロビンタ 歌う 食う 超熱視線 サイコキネシス クロノキネシス ラブインパクト 素・つつき 素・ぽん玉 素・ひとふし'.split(' ')], // テレポートは守りの技なので、この場面では出ない
 });
 const beatQuestBoutOwnFile = (v) => { const O = v && Object.hasOwn(BEAT_QUEST_BOUT_OWN, v[0]) ? BEAT_QUEST_BOUT_OWN[v[0]] : null; return O && v[1].startsWith(`bq:${v[0]}・`) ? O[0] : ''; };
 // 敵の技と、ボスの体の部品(beat-quest-foe-body.js。敵の技の行にかぶせるので、後に読む)と、仕上げの技(beat-quest-foe-shiage.js)
 const beatQuestFoesLoad = () => msxFxLoadFile('beat-quest-foes').then((ok) => (ok ? msxFxLoadFile('beat-quest-foe-body').then(() => msxFxLoadFile('beat-quest-foe-shiage')).then(() => ok) : ok));
-const beatQuestBoutBqLoad = (v) => beatQuestFoesLoad().then((ok) => { const f = beatQuestBoutOwnFile(v); return f ? Promise.all([msxFxLoadMoves(v[0]), msxFxLoadFile('beat-quest-kit')]).then(() => msxFxLoadFile(f)) : msxFxLoadFile('beat-quest-kit').then(() => (v[1] === 'bq:クロノキネシス' ? msxFxLoadMoves(v[0]).then(() => msxFxLoadFile('beat-quest-suezo')) /* 時計の絵は、スエゾーの技と同じ物 */ : ok)); /* もとの振り付けの部品と、共通の道具(beat-quest-kit.js)を使うので、そちらを先に読む */ });
+const beatQuestBoutBqLoad = (v) => (v[1].startsWith('bq:素・') ? msxFxLoadFile('beat-quest-basic') /* 28体の素朴な武器の技。ほかの部品は使わない */ : beatQuestFoesLoad().then((ok) => { const f = beatQuestBoutOwnFile(v); return f ? Promise.all([msxFxLoadMoves(v[0]), msxFxLoadFile('beat-quest-kit')]).then(() => msxFxLoadFile(f)) : msxFxLoadFile('beat-quest-kit').then(() => (v[1] === 'bq:クロノキネシス' ? msxFxLoadMoves(v[0]).then(() => msxFxLoadFile('beat-quest-suezo')) /* 時計の絵は、スエゾーの技と同じ物 */ : ok)); /* もとの振り付けの部品と、共通の道具(beat-quest-kit.js)を使うので、そちらを先に読む */ }));
 // 味方の技は sheets: ['fire'] のように、読む組だけを書く。敵の技は上の共通の当たりと、power の組・切り出す絵(art)
 const beatQuestBoutLoad = (v) => Promise.all([msxFxLoadMoves(v[0]), v[1].startsWith('bq:') ? beatQuestBoutBqLoad(v) : null]).then((r) => { const row = msxFxMoveOf(v[0], v[1]), own = row && v[1].startsWith('bq:') && !row.sheets; return Promise.all([...((row && row.sheets) || []).map((g) => beatQuestPowerLoad(g, BEAT_QUEST_POWER_USE[g])), ...(own ? [beatQuestFoeArtLoad(row), beatQuestFoeHitLoad(row.power)] : [])]).then(() => r); });
 // 敵の元の立ち絵(大きい方)から切り出す持ち物。振り付けの art = { 絵の名前: { src 絵の場所を返す関数, b 四角, p 輪郭 } }。何枚かを組み合わせて1枚に作る時は { src 絵の場所の並びを返す関数, size [幅, 高さ], draw(面, 絵の並び) }。絵は描き足さない。読めない時は、その絵だけ出ない
@@ -104,9 +104,9 @@ const beatQuestFoeGuardLv = (last) => (last.pre ? null : last.rate >= 90 ? 2 : l
 // 初めの一撃と上位の大技を区別する。専用の動きがある名前はそのまま使う。
 const BEAT_QUEST_ARM_MOTION = Object.freeze({
   Tiger: {
-    knuckle: 'ワンツー 雷撃コンボ 氷雷突殺 ライジングブースト'.split(' '),
+    knuckle: 'ワンツー 体当たり 冷気弾 ライジングブースト'.split(' '),
     spear1: '冷気弾 体当たり 雷撃コンボ 氷雷突殺'.split(' '),
-    spear2: 'ひっかき 空中回転アタック 氷雷突殺 突き刺し'.split(' '),
+    spear2: 'ひっかき 空中回転アタック 冷気弾 突き刺し'.split(' '),
     spear3: 'ひっかき 冷気弾 雷撃 ブリザード'.split(' '),
     axe1: '体当たり 火の粉蹴り bq:炎撃 焔の大狼'.split(' '), // 2つめから先は、名前どおりの炎の動き(火の粉蹴り・炎撃・焔の大狼)
     axe: '体当たり ワンツー 超雷撃 ライジングブースト'.split(' '),
@@ -119,28 +119,30 @@ const BEAT_QUEST_ARM_MOTION = Object.freeze({
     default: '体当たり ワンツー コンビネーション ライジングブースト'.split(' '),
   },
   Mocchi: {
-    cannon: 'モッチ砲 大モッチ砲 宵闇ざくら 超モッチ砲'.split(' '),
-    knuckle: 'ガッチョ もっちゃん もっさま もっさまん'.split(' '),
+    cannon: 'モッチ砲 素・もち玉 素・花びら玉 超モッチ砲'.split(' '),
+    knuckle: '素・こぶし 素・連打 素・げんこつ もっさまん'.split(' '),
     spear1: 'もんた ローリンモッチ 超ローリンモッチ 超モッチ砲'.split(' '),
-    spear2: 'もんた もちき モッチ砲 大モッチ砲'.split(' '),
-    spear3: 'もちき ぺろりん ローリンモッチ 超ローリンモッチ'.split(' '),
+    spear2: 'もんた 素・突き モッチ砲 大モッチ砲'.split(' '),
+    spear3: '素・突き ぺろりん ローリンモッチ 超ローリンモッチ'.split(' '),
     sword: 'もんた ガッチョ ガッチャー 超ガッチョ'.split(' '),
-    stick: 'もんた さくら吹雪 枝垂ざくら 宵闇ざくら'.split(' '),
-    chakram: 'ローリンモッチ ガッチャー 超ローリンモッチ 超モッチ砲'.split(' '),
-    hammer: 'もちき もっちゃん もっさま もっさまん'.split(' '),
-    default: 'もんた もちき もっさま もっさまん'.split(' '),
+    stick: 'もんた 素・どんどこ 素・はね打ち 宵闇ざくら'.split(' '),
+    chakram: 'ローリンモッチ 素・輪投げ 超ローリンモッチ 超モッチ砲'.split(' '),
+    hammer: '素・縦振り 素・ぺったん 素・とび打ち もっさまん'.split(' '),
+    axe: 'もんた 素・縦振り 素・とび打ち もっさまん'.split(' '),
+    greatsword: 'もんた 素・横なぎ 素・まわし打ち もっさまん'.split(' '),
+    default: 'もんた もちき 素・まわし打ち もっさまん'.split(' '),
   },
   Suezo: {
-    cannon: 'ツバはき 熱視線 超熱視線 超熱視線'.split(' '),
-    mirror: 'テレパシー キッス 歌う 食う'.split(' '),
+    cannon: 'ツバはき 素・ぽん玉 熱視線 超熱視線'.split(' '),
+    mirror: 'テレパシー キッス 素・ひとふし 食う'.split(' '),
     spear1: 'ツバはき なめる ベロビンタ 超熱視線'.split(' '),
-    spear2: 'ツバはき 熱視線 超熱視線 ベロビンタ'.split(' '),
+    spear2: 'ツバはき 素・つつき 熱視線 ベロビンタ'.split(' '),
     spear3: 'しっぽアタック ツバはき なめる 食う'.split(' '),
     staff: '熱視線 テレパシー サイコキネシス ラブインパクト'.split(' '),
     sword: 'なめる しっぽアタック 熱視線 超熱視線'.split(' '),
     whip: 'ツバはき なめる ベロビンタ 超熱視線'.split(' '),
     dagger: 'ツバはき かみつき ベロビンタ 熱視線'.split(' '),
-    baton: 'テレパシー 歌う サイコキネシス ラブインパクト'.split(' '),
+    baton: 'テレパシー 素・ひとふし サイコキネシス ラブインパクト'.split(' '),
     hammer: 'しっぽアタック かみつき サイコキネシス 食う'.split(' '),
     chakram: 'テレパシー キッス サイコキネシス クロノキネシス'.split(' '),
     default: 'しっぽアタック テレパシー 熱視線 クロノキネシス'.split(' '),

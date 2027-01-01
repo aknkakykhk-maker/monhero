@@ -39,7 +39,7 @@ const TIER = [1, 5, 9, 13]; // 装備ランク4つごとに技ランクが1つ�
     for (let x = q.shift(); x; x = q.shift()) {
       const [sp, form, line, rank, nm, mv] = x, tag = `${sp}-${form}${line}-${rank}`, dir = path.join(OUT, FILM ? tag : `_${tag}`); fs.mkdirSync(dir, { recursive: true }); let n = 0; const shot = () => page.screenshot({ path: path.join(dir, `${String(n++).padStart(5, '0')}.jpg`), type: 'jpeg', quality: FILM ? 90 : 82 });
       const seg = { sc: 'tech', from: 0, hit: -1 }, row = { tag, sp, 技: nm, 動き: mv };
-      const id = await page.evaluate(BATTLE, [[[sp, `${form}${line > 1 ? `@${line}` : ''}`], ['Tiger', 'sword'], ['Suezo', 'staff']], TIER[rank - 1], EP, 'ally', 'wa', true]);
+      const id = await page.evaluate(BATTLE, [[[sp, `${form}${line > 1 ? `@${line}` : ''}`], ...[['Tiger', 'sword'], ['Suezo', 'staff'], ['Mocchi', 'hammer']].filter(([x]) => x !== sp).slice(0, 2)], TIER[rank - 1], EP, 'ally', 'wa', true]);
       await page.waitForTimeout(700); await page.waitForFunction(() => { const l = [...document.querySelectorAll('.bqp-allies img')]; return l.length && l.every((e) => e.complete && e.naturalWidth > 1); }, null, { timeout: 20000 }).catch(() => {}); await page.waitForTimeout(300);
       await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 700))); const step = async (ms) => { await page.clock.runFor(ms); await page.evaluate((m) => window.__css(m), ms); };
       if (FILM) { await page.evaluate(() => { window.__se = []; Audio_.fgPlaySeFile = (f, o) => { if (!o || !o.wanted || o.wanted()) window.__se.push([performance.now(), f, (o && o.db) || 0, (o && o.rate) || 1]); return Promise.resolve({ stop() {} }); }; }); }
