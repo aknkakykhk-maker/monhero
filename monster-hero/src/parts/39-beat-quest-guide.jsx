@@ -243,7 +243,7 @@ const beatQuestTutorialTarget = (sel, stepId, tapSel, full = false) => {
 //   at 指す物 / box 吹き出しの大きさ / vw・vh 見えている画面 / head 画面の頭の下の端 / keep 避ける物
 //   返す値: 押す { bubble:[左,上], arrow:[左,上], up … 矢印が下向き } / 読む { bubble:[左,上], line … 指す物とつなぐ線 }
 //   side … 左右の切り欠きの幅 [左, 右]。吹き出しは、その内側に置く
-const beatQuestGuidePlace = ({ tap, at, label = null, pad = 4, box, vw, vh, head = 0, keep = [], side: [SL, SR] = [0, 0], near: NEAR = 1 }) => { // near … 読む紙を、指す物の近くへ寄せる強さ(遠くの小さな物を指す時に、線が画面を縦に横切らないように)
+const beatQuestGuidePlace = ({ tap, at, label = null, beforeQuit = 0, pad = 4, box, vw, vh, head = 0, keep = [], side: [SL, SR] = [0, 0], near: NEAR = 1 }) => { // near … 読む紙を、指す物の近くへ寄せる強さ(遠くの小さな物を指す時に、線が画面を縦に横切らないように)
   const a = { l: at.left - pad, t: at.top - pad, r: at.left + at.width + pad, b: at.top + at.height + pad }, M = 8, AW = 44, AH = 40;
   const over = (x, y, w, h) => { let sum = 0; for (const k of [...keep, { ...a, w: NEAR > 1 ? 60 : 8 }]) { const ow = Math.min(x + w, k.r) - Math.max(x, k.l), oh = Math.min(y + h, k.b) - Math.max(y, k.t); if (ow > 0 && oh > 0) sum += k.w * ((ow * oh) / (w * h) + 0.15); } return sum; };
   const X0 = M + SL, X1 = vw - M - SR, fits = (x, y, w, h) => x >= X0 && y >= 4 && x + w <= X1 && y + h <= vh - 4, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -253,6 +253,13 @@ const beatQuestGuidePlace = ({ tap, at, label = null, pad = 4, box, vw, vh, head
     if (label && vw > vh) {
       const x = label.left + (label.width - box.w) / 2, y = label.top + (label.height - box.h) / 2;
       if (fits(x, y, box.w, box.h) && !over(x, y, box.w, box.h)) return { bubble: [x, y] };
+    }
+    // 満杯のときは紙に残す文が違う。横の題と「案内をやめる」の間が空いていれば、そこへ置く。
+    if (beforeQuit && vw > vh && a.t >= box.h + 8) {
+      const y = (a.t - box.h) / 2;
+      for (let x = Math.min(X1, beforeQuit - 8) - box.w; x >= X0; x -= 6) {
+        if (!over(x, y, box.w, box.h)) return { bubble: [x, y] };
+      }
     }
     for (const up of [true, false]) for (const f of [a.r - a.l < 170 ? 0.5 : 1, 0.5, 0, 0.9, 0.8, 0.7, 0.6, 0.4, 0.3, 0.2, 0.1, ...Array.from({ length: 49 }, (_, n) => (n + 1) / 50 /* 字と字の狭いすき間へも入れる */)]) { // ふつうは初めの所。字に乗る時だけ、すき間へずらす
       const ax = clamp(a.l + 30 + (a.r - a.l - 60) * f, 26, vw - 26) - AW / 2, ay = up ? a.t - AH - 3 : a.b + 3, side = (up ? 0 : 0.2) + (f % 0.5 ? 0.05 : 0); // 上を先に見る
@@ -397,7 +404,8 @@ const BeatQuestGuideSign = ({ low = false, demo = '', at = null, tap = false, in
   if (!at) return <div className="mhbq-gate"><div className={`mhbq-coach-bubble mhbq-gate-box${demo ? ` demo${wide ? ' wide' : ''}` : ''}`} role="dialog" aria-label="遊び方">{demo ? <BeatQuestNoteDemo kind={demo} /> : null}{body}</div><BeatQuestGuideQuit onAsk={onAsk} onStop={onStop} /></div>;
   const vh = at.turned ? window.innerWidth : window.innerHeight, vw = at.turned ? window.innerHeight : window.innerWidth, pad = tap ? 4 : 3, seat = at.hd || (at.head && at.head.width >= 84 ? at.head : null), head = at.head ? at.head.top + at.head.height : 0, qx = seat ? seat.left + seat.width / 2 : vw / 2, qy = seat ? seat.top + seat.height / 2 : 26, quit = { l: qx - 60, r: qx + 60, t: qy - 20, b: qy + 20, w: 40 }; // quit … 「案内をやめる」の札。紙を決して重ねない
   const rl = Math.max(1, at.left - pad), rt = Math.max(1, at.top - pad); // 枠は画面の中に収める
-  const p = box ? beatQuestGuidePlace({ tap, at: at.at || at, label: at.label, pad, box, vw, vh, head, keep: low ? [...(at.keep || []), { l: vw > vh ? side[0] : vw / 2 - 62, t: vh - 58, r: vw > vh ? side[0] + 132 : vw / 2 + 62, b: vh, w: 40 }] /* 下に出す「案内をやめる」には、決して重ねない */ : [...(at.keep || []), quit], side, near }) : null;
+  const beforeQuit = seat && at.el?.hasAttribute?.('data-bq-drop-capacity-coach') ? quit.l : 0;
+  const p = box ? beatQuestGuidePlace({ tap, at: at.at || at, label: at.label, beforeQuit, pad, box, vw, vh, head, keep: low ? [...(at.keep || []), { l: vw > vh ? side[0] : vw / 2 - 62, t: vh - 58, r: vw > vh ? side[0] + 132 : vw / 2 + 62, b: vh, w: 40 }] /* 下に出す「案内をやめる」には、決して重ねない */ : [...(at.keep || []), quit], side, near }) : null;
   return (<>
     <div key={`r${flash}`} className={`mhbq-coach-ring${tap ? flash ? ' again' : '' : ' read'}`} style={{ left: rl, top: rt, width: Math.min(vw - 1, at.left + at.width + pad) - rl, height: Math.min(vh - 1, at.top + at.height + pad) - rt }} />
     {p && p.arrow ? <i className="mhbq-coach-arrow" style={{ left: p.arrow[0], top: p.arrow[1], '--r': p.up ? '0deg' : '180deg' }}>{beatQuestCoachArrow}</i> : null}
