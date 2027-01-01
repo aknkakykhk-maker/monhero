@@ -39,7 +39,7 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
-  { date:'2027-01-02 01:48', type:'update', group:'rhythm', status:'new', helpId:'rhythm-mode',
+  { date:'2027-01-02 02:46', type:'update', group:'rhythm', status:'new', helpId:'rhythm-mode',
     title:'モンヒロビートの「YOU SHALL RISE」などで、歌詞が出るようになりました',
     items:['「YOU SHALL RISE」、「Beyond the Same Sky」（short ver. も）、「The City Beneath the Comets」の short ver. で、演奏中・鑑賞中に歌詞が出ます。',
       '鑑賞中の操作に「歌詞」の入・切を付けました。歌詞のある曲で、「コンボ」の近くに出ます。',
