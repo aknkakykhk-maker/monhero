@@ -1,4 +1,4 @@
-// node tools/mode/beat-quest-ch1-walk.js <控え> <出力> [--w --h] … 印が切のビートクエストの画面を、決めた種の順で押して歩き、毎回の字とボタンを控える(main と枝で同じ道を通る)
+// node tools/mode/beat-quest-ch1-walk.js <控え> <出力> [--w --h] [--ch 2] … 印が切のビートクエストの画面を、決めた種の順で押して歩き、毎回の字とボタンを控える(main と枝で同じ道を通る)
 const fs = require('fs'); let src = fs.readFileSync(__dirname + '/beat-quest-ch1-same.js', 'utf8'); src = src.slice(0, src.indexOf('// ページの中: 種を決めて戦う')).replace('await p.evaluate(ENGINE); ', ''); const openPage = new Function('require', 'process', '__dirname', src + '\nreturn [openPage, chromium];')(require, process, __dirname);
 const [open, chromium] = openPage, out = process.argv[3];
 (async () => { const br = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), res = {}, errs = []; const seedsQ = Array.from({ length: 14 }, (_, i) => i + 1);
