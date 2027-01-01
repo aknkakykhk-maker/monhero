@@ -81,7 +81,7 @@ for (const [sp, count] of Object.entries({ Tiger: 27, Mocchi: 25, Suezo: 29 })) 
     }
   }
   assert.equal(names.size, 4 * count);
-  if (sp === 'Suezo') for (const n of ['べたぼめ', 'まばたきの一突き', '気力をひとなめ']) assert.ok(names.has(n));
+  if (sp === 'Suezo') for (const n of ['ほめほめキッス', 'まばたきの一突き', 'ごっそりなめる']) assert.ok(names.has(n));
   console.log('OK', sp, names.size, '技・装備Ⅰ〜ⅩⅥ・全レア度・ランク5なし');
 }
 
