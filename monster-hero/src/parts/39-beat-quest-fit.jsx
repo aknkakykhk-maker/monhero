@@ -44,6 +44,9 @@ const BQ_FIT_CSS = `
 /* 味方の札の名前: 属性の印と Lv の残りの幅に、字の大きさを合わせる。長い名前は2行 */
 .bqp-mem .nm{container-type:inline-size;--r:50px}
 .bqp-mem .nm b.nmf{font-size:clamp(10px,calc((100cqw - var(--r))/var(--n)),13px);letter-spacing:-.02em}
+/* 端末で字を大きくした時、3体の短い名前まで「モッ…」になる。入りきらない時だけ Lv を次の行へ。長い名前は下の2行のまま */
+.bqp-mem .nm:has(>b.nmf:not(.ln)){flex-wrap:wrap;row-gap:0}
+.bqp-mem .nm b.nmf:not(.ln){white-space:normal;overflow-wrap:anywhere;text-wrap:balance}
 .bqp-mem .nm b.nmf.ln{flex:1 1 0;white-space:normal;word-break:break-all;text-overflow:clip;overflow:visible;font-size:clamp(10px,calc((100cqw - var(--r))/var(--h)),10.5px);line-height:1.1;letter-spacing:-.08em;text-wrap:balance}
 .bqp-party:has(.nmf.ln) .bqp-mem{padding-top:4px}.bqp-party:has(.nmf.ln) .bqp-mem .nm{min-height:23px;margin-bottom:1px} /* 2行の名前が1体でもいたら、3体とも名前の段を高くして、数字の段をそろえる */
 @container bqcamp (max-width:700px) and (min-aspect-ratio:1/1){.bqp-mem .nm{--r:41px;gap:2px}.bqp-mem .nm small{font-size:9px;letter-spacing:-.05em}.bqv-camp .bqp-mem .nm svg{width:15px;height:15px}}
