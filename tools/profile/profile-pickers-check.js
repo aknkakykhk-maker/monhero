@@ -14,6 +14,7 @@
 //  ④ 好きなモンスター: 名前で探せて、並べ替えができて、選ぶと保存される
 //  ⑤ 実行時エラーが出ない
 const { passTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const fs = require('fs'), path = require('path'), http = require('http');
 const ROOT = path.resolve(__dirname, '../..');
 let failed = 0;
@@ -46,6 +47,7 @@ const serve = () => new Promise(resolve => {
   try {
     browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
     const errors = [];
     page.on('pageerror', e => errors.push(String(e && e.message ? e.message : e)));
     // 通信を差し替えたので、ゲーム側の「自動操作では書き込まない」止めを外す(26-supabase.jsx)

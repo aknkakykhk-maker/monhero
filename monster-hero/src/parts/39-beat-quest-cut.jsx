@@ -128,39 +128,47 @@ const beatQuestEncounter = async (el, me, was, foe, short, put) => {
   const nm=put('enemy-name','b',layer); nm.textContent=foe.name || beatQuestMonName(foe.look || foe.sp);
   const snd=(n,db)=>{ if(typeof Audio_==='object' && Audio_?.fgPlaySeFile) Audio_.fgPlaySeFile(beatQuestSeFile(n),{db:db+BEAT_QUEST_SE.master,now:true,wanted:beatQuestSeSoon()}); };
   const wa=(n,v,t)=> n.animate(v,{duration:t,fill:'forwards',easing:'cubic-bezier(.18,.7,.25,1)'}), wait=(ms)=>new Promise(resolve=>{ let timer;const pass=()=>{clearTimeout(timer);me.step=null;resolve();};me.step=pass;timer=setTimeout(pass,ms); });
-  was.pic.classList.add('bqenc-on');was.keep();await wait(step[0]);layer.dataset.bqEncounter='arrival';
+  was.pic.classList.add('bqenc-on');was.keep();await wait(step[0]);if(me.active && !me.active())return layer;layer.dataset.bqEncounter='arrival';
   // 仲間は台詞の枠が下がり切ってから、敵の方を向いて左から入る(台詞のボタンに重ねない)。
   [...group.children].forEach((i,k,a)=>wa(i,[{transform:'translateX(-130%) scaleX(-1)',opacity:0},{opacity:1,offset:.35},{transform:'scaleX(-1)',opacity:1}],step[1]*(.62+.12*(a.length-1-k))));
  
-  const inMove=wa(img, fly ? [{transform:'translate(10%,-155%) rotate(-9deg)',opacity:1},{transform:'translate(0,2%)',offset:.78},{transform:'none',opacity:1}] : [{transform:'translateX(155%)',opacity:1},{transform:'translateX(-3%) scale(1.04,.96)',offset:.8},{transform:'none',opacity:1}],step[1]);snd(fly?'k-gust-1':'k-foot-1',-10);await wait(step[1]);inMove.finish();
+  const inMove=wa(img, fly ? [{transform:'translate(10%,-155%) rotate(-9deg)',opacity:1},{transform:'translate(0,2%)',offset:.78},{transform:'none',opacity:1}] : [{transform:'translateX(155%)',opacity:1},{transform:'translateX(-3%) scale(1.04,.96)',offset:.8},{transform:'none',opacity:1}],step[1]);snd(fly?'k-gust-1':'k-foot-1',-10);await wait(step[1]);if(me.active && !me.active())return layer;inMove.finish();
   layer.dataset.bqEncounter='brace';snd('low-1',-5);wa(nm,[{transform:'translateY(5px)',opacity:0},{transform:'none',opacity:1}],Math.min(120,step[2]));for (const i of group.children) wa(i,[{transform:'scaleX(-1) translateY(0)',opacity:1},{transform:'scaleX(-1) translateY(-7%)',opacity:1,offset:.38},{transform:'scaleX(-1) translateY(0)',opacity:1}],step[2]);await wait(step[2]);
   // 音の波が閉じるまで同じ背景・敵を保持する(前後で一瞬地図に戻らない)。
   me.step=null;return layer;
 };
 // opt … { foe(次の敵。無ければ影と名前なし)・first(初めての戦い)・quick(周回・修行・オート)・back(戦い → 結果・物語・地図) } / swap … 画面を替える仕事(1回だけ呼ぶ)
 const beatQuestCut = async (opt, swap) => {
-  let swapped = null; const once = () => (swapped = swapped || Promise.resolve().then(swap)), was = BEAT_QUEST_CUT.hold; let el = null;
+  const owner = typeof beatQuestSlotToken === 'function' ? beatQuestSlotToken() : null;
+  const active = () => opt.slotSwitch || !owner || beatQuestSlotCanAct(owner);
+  let me, swapped = null; const once = () => (swapped = swapped || Promise.resolve().then(() => active() && swap())), was = BEAT_QUEST_CUT.hold; let el = null;
   try {
-    const host = beatQuestCutHost(); if (!host || BEAT_QUEST_CUT.on) { if (was) was.off(); return once(); }
+    const host = beatQuestCutHost();
+    // 同じタブの切り替えだけは旧戦闘の波より手前に出し、古い swap を実行せず終える。
+    if (opt.slotSwitch && BEAT_QUEST_CUT.on && !BEAT_QUEST_CUT.on.slotSwitch) {
+      const old=BEAT_QUEST_CUT.on; old.fast=true; if (old.step) old.step(); old.el?.remove(); BEAT_QUEST_CUT.on=null;
+    }
+    if (!host || BEAT_QUEST_CUT.on) { if (was) was.off(); return once(); }
     const plain = beatQuestFxLen() !== 'full' || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches), foe = opt.foe || null, boss = !!foe && foe.kind === 'boss';
     const kind = plain ? 'fade' : opt.quick ? 'quick' : opt.back ? 'back' : !foe ? 'quick' : boss ? 'boss' : opt.first || (was && foe?.cutStory && !foe.cutRetry && foe.cutStep === 0) ? 'first' : 'foe', met = kind === 'boss' && (!!foe.cutRetry || BEAT_QUEST_CUT.met.has(foe.look || foe.sp)), T = BEAT_QUEST_CUT_T[met ? 'again' : kind], show = kind === 'boss' || kind === 'foe' || kind === 'first';
     const W = host.clientWidth, H = host.clientHeight, box = was ? was.box : plain ? { pic: null } : beatQuestCutPic(host, host);
-    el = document.createElement('div'); el.className = `bqcut ${kind}`; el.setAttribute('data-beat-quest-cut', kind); el.setAttribute('aria-hidden', 'true');
+    el = document.createElement('div'); el.className = `bqcut ${kind}`; el.setAttribute('data-beat-quest-cut', kind); if (opt.slotSwitch) el.setAttribute('data-beat-quest-slot-transition',''); el.setAttribute('aria-hidden', 'true');
     const css = document.createElement('style'); css.textContent = kind === 'boss' ? BEAT_QUEST_CEL_PLATE_CSS + BEAT_QUEST_CUT_CSS : BEAT_QUEST_CUT_CSS; const cv = document.createElement('canvas'); cv.width = W; cv.height = H; el.append(css, cv);
     const put = (cls, tag = 'i', at = el) => { const n = document.createElement(tag); n.className = cls; at.appendChild(n); return n; }, dk = put('dk');
-    const me = { fast: false, boss: boss && show }; /* boss … ここで影と名前を見せた印。暗転だけの時(「演出」が短く・動きを減らす)は、戦いの側が登場を見せる */ el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (me.step) me.step(); else me.fast = true; }); // 出会いは一押し一段、元の波は飛ばす
+    me = { fast: false, el, active, slotSwitch:!!opt.slotSwitch, boss: boss && show }; /* boss … ここで影と名前を見せた印。暗転だけの時(「演出」が短く・動きを減らす)は、戦いの側が登場を見せる */ el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (me.step) me.step(); else me.fast = true; }); // 出会いは一押し一段、元の波は飛ばす
     host.appendChild(el); BEAT_QUEST_CUT.on = me; beatQuestCutSeLoad([kind]); if (opt.back) beatQuestLvupWarm(); /* 結果の前に出る場面の絵と音 */
     let encounter=null;const freshStory=was && foe?.cutStory && !opt.quick && !opt.back && !foe.cutRetry && !plain;
     if(freshStory) encounter=await beatQuestEncounter(el,me,was,foe,foe.kind!=='boss' && foe.cutStep>0,put);
-    const t0 = performance.now(), now = () => performance.now() - t0, frame = () => new Promise((ok) => requestAnimationFrame(ok)), until = async (t) => { while (!me.fast && now() < t) await frame(); };
-    const se = BEAT_QUEST_CUT_SE[kind].map((x) => ({ at: (x[0] ? T[x[0]] : 0) + x[1], name: x[2], db: x[3] })), ring = (upto) => { for (const x of se) if (!x.done && x.at <= upto) { x.done = true; if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') Audio_.fgPlaySeFile(beatQuestSeFile(x.name), { db: x.db + BEAT_QUEST_SE.master, now: true, wanted: beatQuestSeSoon() }); } };
+    if (!active()) return false;
+    const t0 = performance.now(), now = () => performance.now() - t0, frame = () => new Promise((ok) => requestAnimationFrame(ok)), until = async (t) => { while (active() && !me.fast && now() < t) await frame(); };
+    const se = BEAT_QUEST_CUT_SE[kind].map((x) => ({ at: (x[0] ? T[x[0]] : 0) + x[1], name: x[2], db: x[3] })), ring = (upto) => { if (!active()) return; for (const x of se) if (!x.done && x.at <= upto) { x.done = true; if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') Audio_.fgPlaySeFile(beatQuestSeFile(x.name), { db: x.db + BEAT_QUEST_SE.master, now: true, wanted: beatQuestSeSoon() }); } };
     // 敵の絵は、閉じる間に読んでおく
     const bgSrc = show ? beatQuestCutBg(foe) : '', stage = show ? beatQuestFoeStageOf(foe) : null, src = show ? beatQuestFoeImg(foe) : '', im = new Image(); let art = !src; if (src) { im.src = src; (im.decode ? im.decode() : Promise.resolve()).then(() => { art = true; }, () => { art = true; }); }
     // 1. 閉じる(ここだけ1コマずつ描く)
     const g = cv.getContext('2d'), draw = plain ? beatQuestCutDraw.fade : beatQuestCutDraw.wave; for (;;) { const p = me.fast ? 1 : Math.min(1, now() / T.shut); draw(g, W, H, p, box.pic, kind === 'quick' || kind === 'back'); ring(now()); if (p >= 1) break; await frame(); }
     dk.style.opacity = 1; cv.remove(); if (encounter) encounter.remove(); if (was) was.off();
     // 2. 裏で画面を替える。敵の影と名前は、替え終わるのを待たずに出す
-    let ok; const job = once().then((v) => { ok = v; return v; }, () => { ok = false; }); await frame();
+    let ok; const job = once().then((v) => { ok = v; return v; }, (err) => { if (opt.slotSwitch) throw err; ok = false; }); await frame();
     const play = (n, k, ms, o = {}) => n.animate(k, { duration: me.fast ? 1 : ms, fill: 'both', easing: 'linear', ...o });
     let fg = null, nm = null, lt = null, bits = null;
     if (show) {
@@ -182,7 +190,7 @@ const beatQuestCut = async (opt, swap) => {
     // 3. 替え終わって、新しい画面が1回描かれてから開く(重い端末では、その分だけ影と名前が長く残る)
     //   用意が遅い時は、暗いまま止まって見えないよう、音の波の輪を出し続ける(動きは端末まかせなので、重い仕事の間も動く)
     const busy = setTimeout(() => { for (let i = 0; i < 3; i++) put(`rg wt${i % 2 ? ' r2' : ''}`).animate([{ opacity: 0, transform: 'scale(.1)' }, { opacity: 0.8, transform: 'scale(.35)', offset: 0.25 }, { opacity: 0, transform: 'scale(1.1)' }], { duration: 1500, delay: i * 500, iterations: Infinity, easing: 'ease-out' }); }, show ? 500 : 260);
-    await Promise.race([job, new Promise((r) => setTimeout(r, 4000))]); const wait = performance.now() + 1500, there = () => opt.back || !opt.foe || !ok || !!document.querySelector('[data-beat-quest-battle]'); while (!there() && performance.now() < wait) await frame(); await frame(); await frame(); clearTimeout(busy); el.querySelectorAll('.wt').forEach((n) => n.remove());
+    if (opt.slotSwitch) await job; else await Promise.race([job, new Promise((r) => setTimeout(r, 4000))]); const wait = performance.now() + 1500, there = () => opt.back || !opt.foe || !ok || !!document.querySelector('[data-beat-quest-battle]'); while (!there() && performance.now() < wait) await frame(); await frame(); await frame(); clearTimeout(busy); el.querySelectorAll('.wt').forEach((n) => n.remove());
     ring(Math.max(now(), T.open + 1)); const ms = Math.max(120, T.end - T.open);
     if (fg && ok) { // 影だった敵が、そのまま戦いの場所へ立つ
       const q = document.querySelector('[data-beat-quest-battle] .bqp-foe-art img'), box = (n) => { const w = n.offsetWidth, h = n.offsetHeight, k = Math.min(w / (n.naturalWidth || 1), h / (n.naturalHeight || 1)); return { w, h, k }; };
@@ -192,9 +200,9 @@ const beatQuestCut = async (opt, swap) => {
     if (nm) play(nm, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(12%)' }], ms * 0.6); el.querySelectorAll('.hl,.bg').forEach((n) => play(n, [{ opacity: n.className === 'bg' ? 0.6 : 1 }, { opacity: 0 }], ms * 0.7));
     await play(dk, [{ opacity: 1 }, { opacity: 0 }], ms, { easing: 'ease-in' }).finished;
     return ok === undefined ? job.then(() => ok) : ok; // 仕事が4秒より長くかかった時は、終わるのを待って本当の答えを返す
-  } catch (_) { return once(); } finally { if (was) was.off(); if (el) el.remove(); if (el) BEAT_QUEST_CUT.on = null; }
+  } catch (_) { return once(); } finally { if (was) was.off(); if (el) el.remove(); if (el && BEAT_QUEST_CUT.on === me) BEAT_QUEST_CUT.on = null; }
 };
 // 戦いの場所の絵(次の戦いの記録と同じ引き方)。無ければ今までの戦いの背景
-const beatQuestCutBg = (foe) => { const no = foe && foe.cutStory, v = no ? (beatQuestStoryBattleBgStyle({ foe, run: { story: no } }) || {})['--bq-ch2-battle-bg'] : ''; return v || `url("images/ui/beat-quest-battle/battle-bg.png")`; };
+const beatQuestCutBg = (foe) => { if (foe && foe.cutPic) return `url("${beatQuestMugenArt(foe.cutPic)}")`; const no = foe && foe.cutStory, v = no ? (beatQuestStoryBattleBgStyle({ foe, run: { story: no } }) || {})['--bq-ch2-battle-bg'] : ''; return v || `url("images/ui/beat-quest-battle/battle-bg.png")`; };
 // 次に出る敵(同じ戦いの次の姿なら、その敵のまま)
 const beatQuestCutNextFoe = (b) => { const run = b && b.run; if (!run || b.over !== 'win' || run.ended) return null; const foe = run.nextPhase ? { ...run.foes[run.step], phase: run.nextPhase } : run.foes[run.step + 1]; return foe ? { ...foe, cutStory: run.train ? 0 : run.story, cutStep:run.step+1, cutRetry:!!(run.replayPlan || run.nextPhase || !run.firstClear) } : null; };

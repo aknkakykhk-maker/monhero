@@ -30,9 +30,9 @@
 { bg:'bq3_beach', bgm:'field', stand:['atsu', 'npc_mia'], bq0Se:['splashFar'], who:'atsu', e:'troubled', fxText:'バルカが背中を傾けた。あつだけ後ろ向きのまま、砂浜にどすん', t:'いって！ 着くなら着くって言ってよ笑' },
 { who:'npc_mia', e:'happy', t:'着くわよって、あんなに大きな声で歌ったのに' },
 { who:'npc_mia', e:'happy', t:'バルカ、港のみんなによろしくねー！' },
-{ stand:['mua', 'atsu'], bq0Se:['cloth'], islandFx:'chest', who:'mua', e:'excited', fxText:'港で黒い糸をほどいた左ひれが大きく振られる。浜には三日月の傷の赤い箱と銀の箱', t:'{name}、赤いの開けていい？ ……薬草、ひとつ！' },
+{ stand:['mua', 'atsu'], bq0Se:['cloth'], islandFx:'chest', who:'mua', e:'excited', fxText:'港で黒い糸をほどいた左ひれが大きく振られる。浜には三日月の傷の赤い箱と銀の箱', t:'{name}、赤いの開けていい？ ……薬草、ひとつ！', mood:{ atsu:'excited' } },
 { islandFx:'chest', who:'atsu', e:'happy', t:'じゃあ俺、銀の！ ……こっちもひとつ笑' },
-{ stand:['mua', 'atsu'], bq0Se:['splashFar'], who:'mua', e:'surprise', fxText:'鳴らない鈴が揺れた。波に乗った手下が、みんなの荷物をさらっていく', t:'待って、あたしの薬草も入ってる！ 追いかけよ！' },
+{ stand:['mua', 'atsu'], bq0Se:['splashFar'], who:'mua', e:'surprise', fxText:'鳴らない鈴が揺れた。波に乗った手下が、みんなの荷物をさらっていく', t:'待って、あたしの薬草も入ってる！ 追いかけよ！', mood:{ atsu:'surprise' } },
 ```
 
 ### 1戦目の後
@@ -41,7 +41,7 @@
 { bg:'bq3_beach', bgm:'calm', stand:['mua', 'kiki'], bq0Se:['cloth'], islandFx:'chest', who:'kiki', e:'normal', fxText:'荷物を引き上げると、3体が船ほどの金の箱を開けた', t:'はしごがありまつね。私、底まで見てきまつ♪', islandBig:true },
 { stand:['mua', 'kiki'], islandFx:'herb', who:'kiki', e:'happy', fxText:'はしごがぐらぐら揺れ、ききの手だけが出た', t:'薬草ひとつでつ', mood:{ mua:'surprise' } },
 { islandFx:'herb', who:'mua', e:'surprise', t:'その大きさで！？ｗ' },
-{ stand:['mua', 'atsu'], islandFx:'bell', who:'takt', e:'normal', fxText:'ふたの鈴はまた鳴らず、あつのかばんが横に走りだした', t:'どの箱も、鈴の音がしませんね' },
+{ stand:['mua', 'atsu'], islandFx:'bell', who:'takt', e:'normal', fxText:'ふたの鈴はまた鳴らず、あつのかばんが横に走りだした', t:'どの箱も、鈴の音がしませんね', mood:{ atsu:'surprise' } },
 { islandFx:'bell', who:'atsu', e:'surprise', t:'てか、俺のかばん、どこ行くの！？' },
 { second:'foe', bg:'bq3_beach', bgm:'calm', stand:['atsu', 'foe2'], bq0Se:['steps'], who:'atsu', e:'troubled', fxText:'かばんを追う足元に、手下が砂をかけてきた', t:'足跡、消えちゃうって！ そこ、どいて！' },
 { second:'mimic', bg:'bq3_beach', bgm:'calm', stand:['atsu', 'foe:BqMimic'], bq0Se:['steps'], who:'atsu', e:'surprise', fxText:'かばんを追う足元で、砂に埋もれた箱が歯をむいた', t:'こっちは俺の足が昼飯かよ！？' },
@@ -148,8 +148,8 @@
 
 ```js
 { bg:'bq3_bell_town', bgm:'calm', stand:['mua', 'atsu'], bq0Se:['cloth'], islandFx:'herb', who:'atsu', e:'happy', fxText:'鳥が去った。{name}が箱を空けて煙突の陰で待つと、小さな手が薬草を入れ、茎をはしごに向けた', t:'あっ、こっち向けてくれた！ これなら俺でも取れる笑' },
-{ stand:['mua', 'atsu'], islandFx:'herb', who:'mua', e:'wink', fxText:'隣の薬草が風でくるり。あつの指が空をつかんだ', t:'{name}、チェレのまねしてみよ！ あつ、もう1回ね！' },
-{ band:true, stand:['mua', 'atsu'], bq0Se:['pearl'], islandBox:'lesson', fxText:'茎がはしご側を向いた。あつの指が、ひょい', mood:{ mua:'excited' } },
+{ stand:['mua', 'atsu'], islandFx:'herb', who:'mua', e:'wink', fxText:'隣の薬草が風でくるり。あつの指が空をつかんだ', t:'{name}、チェレのまねしてみよ！ あつ、もう1回ね！', mood:{ atsu:'surprise' } },
+{ band:true, stand:['mua', 'atsu'], bq0Se:['pearl'], islandBox:'lesson', fxText:'茎がはしご側を向いた。あつの指が、ひょい', mood:{ atsu:'excited', mua:'excited' } },
 { who:'atsu', e:'excited', t:'取れた！ ……あれ、見てるよ！' },
 { stand:['atsu', 'npc_mia'], bq0Se:['steps'], who:'npc_mia', e:'happy', fxText:'煙突の陰で小さな手も、ひょい。ぼふん。布団にへこみがふたつ増えた', t:'チェレ、岬のほうへ走っていくわ！' },
 ```
@@ -353,7 +353,7 @@
 ### 1戦目の後
 
 ```js
-{ bg:'bq3_island_quay', bgm:'calm', stand:['kiki', 'atsu'], bq0Se:['cloth'], who:'kiki', e:'excited', fxText:'赤い手形のついた樽の先で、配達の荷車が溝にはまっている', t:'チェレさんが近道を教えてくれてまつ！', mood:{ kiki:'troubled' } },
+{ bg:'bq3_island_quay', bgm:'calm', stand:['kiki', 'atsu'], bq0Se:['cloth'], who:'kiki', e:'excited', fxText:'赤い手形のついた樽の先で、配達の荷車が溝にはまっている', t:'チェレさんが近道を教えてくれてまつ！', mood:{ atsu:'troubled', kiki:'troubled' } },
 { who:'watson', e:'normal', t:'記録しました。車輪の下の隙間を見たあつさんが、板の代わりにこちらを見ました' },
 { who:'atsu', e:'troubled', t:'ごめん、今ちょっとだけ考えた笑' },
 { stand:['mua'], bq0Se:['bqCart'], who:'mua', e:'surprise', fxText:'{name}が板切れを差しこむと、荷車は配達の人を乗せたまま走りだした', t:'速っ！ そのまま船までお願いー！' },
@@ -430,7 +430,7 @@
 ### 終わり
 
 ```js
-{ bg:'bq3_beach', bgm:'calm', stand:['mua', 'atsu'], bq0Se:['cloth'], islandFx:'ribbon', who:'mua', e:'normal', fxText:'白線を越えた。名人が大箱を下ろして拍手する。小箱の結び目の下に、みんなで書いた『チェレへ』', t:'ね、あたしが最初に赤い箱開けたとき、どんな顔してた？', mood:{ mua:'excited' } },
+{ bg:'bq3_beach', bgm:'calm', stand:['mua', 'atsu'], bq0Se:['cloth'], islandFx:'ribbon', who:'mua', e:'normal', fxText:'白線を越えた。名人が大箱を下ろして拍手する。小箱の結び目の下に、みんなで書いた『チェレへ』', t:'ね、あたしが最初に赤い箱開けたとき、どんな顔してた？', mood:{ atsu:'excited', mua:'excited' } },
 { islandFx:'ribbon', who:'atsu', e:'happy', t:'もう笑っちゃうくらい、にっこにこ笑' },
 { islandFx:'ribbon', who:'mua', e:'normal', t:'……チェレ、1回くらい見たかなぁ。あたしたちがそういう顔してるとこ' },
 { bg:'bq3_chest_cape', cut:'slide', bgm:'calm', stand:['mua'], islandFx:'chest', who:'mua', e:'happy', fxText:'九つの箱の手前に座り、みゅあはあの日と同じように、にっこり笑った', t:'チェレ。今度はあたしが、ここで待ってるね', pose:{ mua:'normal' } },

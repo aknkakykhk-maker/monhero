@@ -13,6 +13,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 // ★静的な検査(tools/auto-settings-check.js)だけでは「設定を読めているか」までしか分からない。
 //   自動で始まる仕組みは**押す場所が無い**ので、実際に開いて確かめないと壊れても気づけない。
 const { chromium } = require('playwright');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 
 const PAGE_URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.html';
 const results = [];
@@ -85,6 +86,7 @@ const startButtonExists = (page) => page.evaluate(() => !!document.querySelector
     // ---- ON: 開いただけで周回が始まる ----
     {
       const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+      await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
       page.on('pageerror', (e) => fatal.push(e.message));
       await page.addInitScript(seedFor(true));
       await openRhythmFromHome(page);
@@ -104,6 +106,7 @@ const startButtonExists = (page) => page.evaluate(() => !!document.querySelector
     // ---- OFF: 同じ事前設定でも勝手には始まらない ----
     {
       const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+      await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
       page.on('pageerror', (e) => fatal.push(e.message));
       await page.addInitScript(seedFor(false));
       await openRhythmFromHome(page);

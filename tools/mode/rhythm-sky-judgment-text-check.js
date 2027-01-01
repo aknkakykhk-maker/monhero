@@ -9,6 +9,7 @@
 // デバッグの試作の枠から HELL の2曲を流し、何も押さずに(全部 MISS)、最後の空中の判定から 450ms+250ms を過ぎても
 // 空中の文字が出ていたら NG。
 const { passTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const http=require('http'),path=require('path'),fs=require('fs');
 const ROOT=path.resolve(__dirname,'..','..'),PORT=9061;
 const {loadSongCharts}=require('./load-song-charts');
@@ -23,6 +24,7 @@ const SECONDS=Number(process.argv[2]||30);
   let bad=0;
   for(const id of ['sheriruth_hell_debug','grievous_lady_hell','kaze_ga_soyogu_hell_debug','against_my_own_shadow_hell_debug']){
     const page=await browser.newPage({viewport:{width:844,height:390}});
+    await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
     await page.addInitScript(()=>{const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
       put('mh_breeder_name','あつ');put('mh_breeder_icon','🐣');put('mh_intro_done',true);put('mh_onboarded',true);
       put('mh_tutorial_seen_v1',true);put('mh_battle_tutorial_seen_v1',true);put('mh_battle_tutorial_guide_shown_v1',true);

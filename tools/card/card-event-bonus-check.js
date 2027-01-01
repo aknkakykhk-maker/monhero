@@ -15,7 +15,10 @@ const vm = require('vm');
 
 const GAME = path.resolve(__dirname, '..', '..', 'monster-hero');
 const src = (f) => fs.readFileSync(path.join(GAME, f), 'utf8');
-const ctx = vm.createContext({ console, Math, JSON, Object, Array, Number, String, Set, Map, Date });
+// 内わけに出るイベントの名前は時刻で決まる。実行した日によらず同じ結果になるよう、本体に渡す時計をここで決める(元日に「お正月イベント」へ替わって落ちた・2027-01-01)
+let clock = Date.parse('2026-12-24T20:00:00+09:00');
+class FixedDate extends Date { constructor(...a) { if (a.length) super(...a); else super(clock); } static now() { return clock; } }
+const ctx = vm.createContext({ console, Math, JSON, Object, Array, Number, String, Set, Map, Date: FixedDate });
 vm.runInContext(`${src('src/parts/17-newyear-omikuji-core.jsx')}\n;\n${src('src/parts/18-player-rank.jsx')}\n;\n${src('data/card-battle-cards.js')}\n;\n${src('src/parts/82-card-battle-core.jsx')}\n;\n${src('src/parts/82-card-tactics-core.jsx')}\n;\n${src('src/parts/82-card-event-bonus.jsx')}\n;\n${src('src/parts/96-card-tactics.jsx')}\n;\n`
   + 'this.E = { cardCpuReward, cardCpuLoops, CARD_LIFE_UP_MULT, cardLevelAfter, cardNormalizeDaily, CARD_PVP_REWARD, CARD_EVENT_BONUS, cardEventBonusMult, cardEventBonusApply, cardEventBonusOn };', ctx);
 const E = ctx.E;
@@ -60,6 +63,10 @@ check('C 部屋と重ねて 22 → 45', E.cardCpuLoops('master', 'win', f10, roo
   check('D 経験値は掛け算', g.add === Math.round(base0 * room * ev), `${base0} → ${g.add}`);
   check('D 内わけに部屋とイベントが別に出る', g.parts.some((p) => /カード部屋/.test(p.label)) && g.parts.some((p) => /クリスマスイベント/.test(p.label)) && g.parts.reduce((a, p) => a + p.xp, 0) === g.add, J(g.parts));
   const ge = E.cardLevelAfter({ xp: 0, day: '2026-12-01', dayWin: true }, { kind: 'cpu', level: 'master', outcome: 'win', today: '2026-12-01', event: ev });
+  clock = T('2027-01-02T12:00:00+09:00');
+  const gn = E.cardLevelAfter({ xp: 0, day: '2027-01-02', dayWin: true }, { kind: 'cpu', level: 'master', outcome: 'win', today: '2027-01-02', mult: room, event: ev });
+  check('D お正月の期間は、内わけの名前がお正月イベントになる', gn.add === g.add && gn.parts.some((p) => /お正月イベント/.test(p.label)) && !gn.parts.some((p) => /クリスマス/.test(p.label)), J(gn.parts));
+  clock = T('2026-12-24T20:00:00+09:00');
   check('D イベントだけ', ge.add === Math.round(base0 * ev) && !ge.parts.some((p) => /カード部屋/.test(p.label)), J(ge.parts));
   const ga0 = E.cardLevelAfter({ xp: 0 }, { kind: 'cpu', level: 'master', outcome: 'win', today: '2026-12-01', auto: true });
   const ga = E.cardLevelAfter({ xp: 0 }, { kind: 'cpu', level: 'master', outcome: 'win', today: '2026-12-01', auto: true, event: ev });

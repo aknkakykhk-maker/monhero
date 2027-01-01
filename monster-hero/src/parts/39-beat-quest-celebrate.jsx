@@ -174,6 +174,7 @@ const BEAT_QUEST_CEL_CSS = `${BEAT_QUEST_CEL_WORD_CSS}
 .bqcl .crown{--w:.4;top:calc(var(--s)*-.5);transform-origin:50% 76%}.bqcl .nu{position:absolute;left:-50cqw;width:100cqw;top:calc(var(--s)*-.13);text-align:center;opacity:0}.bqcl.record .nu b.bqw{font-size:min(calc(var(--s)*.17),calc(var(--s)*.62/var(--n)))}.bqcl.record .nmb b.bqw{font-size:min(9.6cqw,42px,calc(84cqw/var(--n)))}
 @container bqcl (min-aspect-ratio:1/1){.bqcl.record .st{top:40%;--s:min(60cqw,78cqh)}.bqcl.record .nmb{top:78%}.bqcl.record .nmb b.bqw{font-size:min(5.6cqw,10.5cqh)}.bqcl .st{--s:min(40cqw,54cqh);top:34%}.bqcl .nmb{--s:min(40cqw,54cqh);top:calc(34% + var(--s)*.79)}.bqcl .nmb b.bqw{font-size:min(6.4cqw,11cqh,calc(80cqw/var(--n)))}.bqcl .nmb .rr{font-size:min(3cqw,6cqh)}.bqcl .bx{--s:min(46cqw,62cqh);top:62%}}
 `;
+const BEAT_QUEST_CEL_LIVE = new Set(); // 出ている途中の場面。データを切り替える時に、まとめて止める(39-beat-quest-slots.jsx)
 const beatQuestCelStage = (cls, tier, from = 0) => {
   const host = beatQuestCutHost(); if (!host) return null; const el = document.createElement('div'); el.className = `bqcl ${cls} t${tier}`; el.setAttribute('aria-hidden', 'true'); const css = document.createElement('style'); css.textContent = BEAT_QUEST_CEL_CSS; el.appendChild(css); host.appendChild(el);
   let base = performance.now() - from, raf = 0, bits = null, off = false; const A = [], Q = []; const now = () => performance.now() - base;
@@ -187,9 +188,9 @@ const beatQuestCelStage = (cls, tier, from = 0) => {
     se(list, T) { for (const [key, d, n, db] of list) for (const t of [].concat(key ? T[key] : 0)) if (Number.isFinite(t)) S.cue(t + d, () => beatQuestCelSe(n, db)); },
     seek(t) { if (now() >= t) return; base = performance.now() - t; A.forEach((a) => { try { a.currentTime = t - from; } catch (_) { /* 終わった動き */ } }); },
     go() { base = performance.now() - from; A.forEach((a) => { try { a.currentTime = 0; } catch (_) { /* 続ける */ } }); const tick = () => { if (off) return; raf = requestAnimationFrame(tick); const t = now(); for (const q of [...Q]) if (q.at <= t) { Q.splice(Q.indexOf(q), 1); if (t - q.at <= q.late) q.f(); if (off) return; } if (bits) bits.draw(); }; tick(); },
-    stop() { if (off) return; off = true; cancelAnimationFrame(raf); A.forEach((a) => a.cancel()); el.remove(); if (S.after) S.after(); },
+    stop() { if (off) return; off = true; BEAT_QUEST_CEL_LIVE.delete(S); cancelAnimationFrame(raf); A.forEach((a) => a.cancel()); el.remove(); if (S.after) S.after(); },
   };
-  return S;
+  BEAT_QUEST_CEL_LIVE.add(S); return S;
 };
 const beatQuestCelReady = (what, tier, ms) => Promise.race([Promise.all(beatQuestCelArts(what, tier).map((s) => beatQuestCelPic(s).ready)), new Promise((r) => setTimeout(r, ms))]);
 const beatQuestCelDrop = (what, tier) => beatQuestCelArts(what, tier).forEach((s) => BEAT_QUEST_CEL_PIC.delete(s));

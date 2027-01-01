@@ -10,8 +10,8 @@ const kit = transformSync(read(kitName), { presets: [[require.resolve('@babel/pr
 let now = 1e6, reads = 0, signals = 0, boom = false; const bad = new Set(), dressed = [];
 const ctx = vm.createContext({ console, setTimeout, Promise, Date: { now: () => now }, window: { localStorage: { getItem: () => null } }, storeSet: () => {}, React: {}, BEAT_QUEST_WEAR_ON: true, BEAT_QUEST_WEAR_IN: {}, BEAT_QUEST_WEAR_KIDS: { Mocchi: { arm: {} } }, BEAT_QUEST_WEAR_GEAR: {}, BEAT_QUEST_GRIP: { has: () => true },
   beatQuestMemberKey: (m) => m.sp, beatQuestWieldSee: () => ({ all: true, off: [] }), BEAT_QUEST_WIELD_SEE: { subs: new Set([() => { signals++; }]) }, msaStandSrc: () => 'stand', msxFxLoadImg: async (s) => { reads++; return [...bad].some((b) => s.includes(b)) ? null : { src: s }; }, beatQuestWearBakeAhead: async () => {},
-  beatQuestWearDressed: async (w) => { dressed.push(Object.keys(w.gear)); return {}; }, beatQuestWearStage: async () => { throw Error('面'); }, beatQuestWearSide: () => { throw Error('横'); }, beatQuestWearTail: () => {},
-  beatQuestWearStill: async (arm) => { await ctx.ready(arm.wear); if (boom) throw Error('描けない'); return !!arm.wear.gear; } });
+  beatQuestWearDressed: async (w) => { dressed.push(Object.keys(w.gear)); return {}; }, beatQuestWearStage: async () => { throw Error('面'); }, beatQuestWearSide: () => { throw Error('横'); }, beatQuestWearTail: () => {}, beatQuestWearAfter: async () => null, beatQuestWearAfterSrc: () => '',
+  BEAT_QUEST_WEAR_AREA: { n: 0 }, beatQuestWearSize: () => 0, beatQuestWearStill: async (arm) => { await ctx.ready(arm.wear); if (boom) throw Error('描けない'); return !!arm.wear.gear; } });
 vm.runInContext(`${kit}\nvar ready = beatQuestWearReady;`, ctx);
 const I = ctx.BEAT_QUEST_WEAR_IN, tick = () => new Promise((ok) => setTimeout(ok, 5)), names = (w) => Object.keys(w.gear || {}).join();
 (async () => {

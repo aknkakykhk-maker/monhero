@@ -62,13 +62,19 @@ md.forEach((raw, i) => {
     for (const k of ['bandArt', 'bg', 'bgm', 'frame', 'cut', 'portFx', 'portArt', 'islandFx', 'islandArt', 'islandBox', 'tint', 'second']) { const v = field(line, k); if (v) row[k] = v; } // bandArt … 題字の帯に出す絵(本体の定数の名前・BEAT_QUEST_LOGO_ART)
     if (/band:true/.test(line)) row.band = true; if (/bandBig:true/.test(line)) row.bandBig = true;
     const hm = line.match(/holdMs:(\d+)/); if (hm) row.holdMs = Number(hm[1]);
+    const at = line.match(/shakeAt:(\d+)/); if (at) row.shakeAt = Number(at[1]); if (/islandBig:true/.test(line)) row.islandBig = true;
     // 父の回想(社長 12/18 選択「第1・2章の2つを先に」): memory … 回想の色・figOut … 立ち絵を出さない・bq0Se … 第0章の音の合図(新しい音は足さない)
     if (/memory:true/.test(line)) row.memory = true; if (/figOut:true/.test(line)) row.figOut = true;
     if (/shake:true/.test(line)) row.shake = true;
     for (const [, key, values] of line.matchAll(/\b(bq0Se|stand):\[([^\]]*)\]/g)) {
       row[key] = values.split(',').map((x) => x.trim().replace(/^['"]|['"]$/g, '')).filter(Boolean);
     }
-    if (row.stand && (row.stand.length > 2 || row.stand.some((id) => !known.has(id) && !/^foe2$|^foe:\w+$/.test(id)))) problems.push(`${where} ${i + 1}行目: 立ち絵は登録済みの話し手を2人まで`);
+    // 立ち絵の顔: mood … 地の文と、聞いている間の顔 / pose … 話す人の立ち絵だけを、顔の札と違う絵に(39-beat-quest-story-stand.jsx の beatQuestStandSaid)
+    for (const [, key, values] of line.matchAll(/\b(mood|pose):\{([^}]*)\}/g)) {
+      row[key] = Object.fromEntries([...values.matchAll(/(\w+):'(\w+)'/g)].map(([, id, face]) => [id, face]));
+      for (const [id, face] of Object.entries(row[key])) if (!known.has(id) || !EXPR.includes(face)) problems.push(`${where} ${i + 1}行目: ${key} の ${id}:${face} が登録されていない`);
+    }
+    if (row.stand && (row.stand.length > 2 || row.stand.some((id) => !known.has(id) && !/^foe2$|^foe:\w+$|^chere_(peek|bell)$/.test(id)))) problems.push(`${where} ${i + 1}行目: 立ち絵は登録済みの話し手を2人まで`);
     if (row.portArt && (row.stand?.length !== 1 || !/^port_[a-z]+$/.test(row.portArt))) problems.push(`${where} ${i + 1}行目: 港の山場の絵は話し手1人と組にする`);
     if (row.islandArt && ((row.stand && row.stand.length > 1) || !(Number(row.islandArt) >= 21 && Number(row.islandArt) <= 30))) problems.push(`${where} ${i + 1}行目: 島の相手の絵は話し手1人と組にする`);
     if (row.tint && !['dusk', 'night', 'lamp'].includes(row.tint)) problems.push(`${where} ${i + 1}行目: 知らない時間の色 ${row.tint}`);
@@ -135,6 +141,8 @@ const rowJs = (r) => {
   if (r.memory) parts.push('memory:true'); if (r.figOut) parts.push('figOut:true');
   if (r.shake) parts.push('shake:true');
   for (const k of ['stand', 'bq0Se']) if (r[k]) parts.push(`${k}:${JSON.stringify(r[k])}`);
+  for (const k of ['mood', 'pose']) if (r[k]) parts.push(`${k}:${JSON.stringify(r[k])}`);
+  if (r.shakeAt) parts.push(`shakeAt:${r.shakeAt}`); if (r.islandBig) parts.push('islandBig:true');
   if (r.holdMs) parts.push(`holdMs:${r.holdMs}`);
   if (r.t) parts.push(`t:${jsStr(r.t)}`);
   return `{ ${parts.join(', ')} }`;

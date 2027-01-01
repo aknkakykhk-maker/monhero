@@ -86,8 +86,8 @@ button[data-quick-anywhere][data-home-refresh][data-screen="HOME"] > span{line-h
 .mh-home-refresh .mh-hr-board .mh-hr-sign-name{gap:0}
 .mh-home-refresh .mh-hr-board .mh-hr-sign-name small{font-size:10.5px;letter-spacing:.06em}
 .mh-home-refresh .mh-hr-logo{display:flex;justify-content:center;font-weight:950;line-height:1.06;letter-spacing:-.02em;color:var(--p-fill);text-shadow:1.5px 0 0 var(--p-line),-1.5px 0 0 var(--p-line),0 1.5px 0 var(--p-line),0 -1.5px 0 var(--p-line),1px 1px 0 var(--p-line),-1px 1px 0 var(--p-line),1px -1px 0 var(--p-line),-1px -1px 0 var(--p-line),0 3.5px 0 var(--p-drop)}
-.mh-home-refresh .mh-hr-sign-name .mh-hr-logo{font-size:clamp(20px,6.1cqw,26px)}
-.mh-home-refresh .mh-home-success .mh-hr-sign-name .mh-hr-logo{font-size:clamp(23px,7cqw,30px)}
+.mh-home-refresh .mh-hr-sign-name .mh-hr-logo{font-size:clamp(20px,6.1cqw,30px)}
+.mh-home-refresh .mh-home-success .mh-hr-sign-name .mh-hr-logo{font-size:clamp(23px,7cqw,36px)}
 .mh-home-refresh .mh-hr-logo i{display:block;font-style:normal}
 .mh-home-refresh .mh-hr-sign--rhythm{--p-fill:#fff;--p-line:#7a1fd0;--p-drop:#19d3e6}.mh-home-refresh .mh-hr-sign--rhythm .mh-hr-logo{transform:skewX(-12deg)}
 .mh-home-refresh .mh-hr-sign--battle{--p-fill:#ffe27a;--p-line:#a3200f;--p-drop:#2b0605}.mh-home-refresh .mh-hr-sign--battle .mh-hr-logo{transform:rotate(-4deg)}

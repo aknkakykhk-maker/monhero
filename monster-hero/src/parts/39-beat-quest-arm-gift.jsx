@@ -48,10 +48,10 @@ const beatQuestArmGiftTake = (no, when) => BEAT_QUEST_STORE.update((s) => beatQu
 //   now … 今勝った話。勝った後に渡す武器が入ったら、終わりのお話の頭に場面を足す(beatQuestLiveStoryOf)
 const beatQuestArmGiftFresh = new Set();
 const beatQuestArmGiftLate = async (story, now = 0) => {
-  const cleared = ((story && story.cleared) || []).filter((no) => no <= 10 || !beatQuestTrialForm()); if (!cleared.length) return false;
+  const store = BEAT_QUEST_STORE, cleared = ((story && story.cleared) || []).filter((no) => no <= 10 || !beatQuestTrialForm()); if (!cleared.length) return false;
   const due = now ? beatQuestArmGiftLeft(BEAT_QUEST_STORE.get().arms, now, 'after') : []; beatQuestArmGiftFresh.clear();
   const ok = await BEAT_QUEST_STORE.update((s) => (s.battle && !s.battle.over ? null : beatQuestArmGiftGive(s, cleared.flatMap((no) => beatQuestArmGiftLeft(s.arms, no).map((g) => [no, g])), beatQuestArmReach(story))));
-  if (ok && due.length && !beatQuestArmGiftLeft(BEAT_QUEST_STORE.get().arms, now, 'after').length) beatQuestArmGiftFresh.add(now);
+  if (ok && store===BEAT_QUEST_STORE && due.length && !beatQuestArmGiftLeft(BEAT_QUEST_STORE.get().arms, now, 'after').length) beatQuestArmGiftFresh.add(now);
   return ok;
 };
 // 次の敵が山場で、まだ受け取っていない武器がある時だけ、その話の番号
@@ -100,8 +100,9 @@ const beatQuestPortGo = (s, uid, key, slot) => {
 };
 // 「次の戦いへ」: 流す場面があれば、場面 → 武器を渡す → 次の戦い。武器を書けなくても戦いへ進む
 let beatQuestRunGoBusy = false;
-const beatQuestRunGo = () => {
-  const start = BEAT_QUEST_STORE.get();
+const beatQuestRunGo = async () => {
+  const store = BEAT_QUEST_STORE, start = store.get();
+  const here = () => store === BEAT_QUEST_STORE && (typeof beatQuestSlotJob === 'undefined' || !beatQuestSlotJob || beatQuestSlotJob.ready); // データを切り替えた後に、前のデータの続きを書かない
   // お話や、武器を装備する窓が済むまで、次の戦いへ進めない
   if (beatQuestRunGoBusy || start.battle?.run?.portGift) return;
   const x = beatQuestRunScene(start); if (!x) { void beatQuestRunAdvance(); return; }
@@ -112,12 +113,13 @@ const beatQuestRunGo = () => {
     const port = beatQuestPortEpisode(x.no), wear = !!x.no && beatQuestGiftWearOn(x.no);
     const restore = !port && beatQuestCutHold(wear, true);
     beatQuestSceneSeen.add(x.key);
-    const gift = port ? BEAT_QUEST_STORE.update((s) => beatQuestPortGift(s, x.no)) : x.no ? beatQuestGiftWear(x.no).then((done) => done || beatQuestArmGiftTake(x.no, 'before')) : Promise.resolve();
+    const gift = port ? BEAT_QUEST_STORE.update((s) => beatQuestPortGift(s, x.no)) : x.no ? beatQuestGiftWear(x.no).then((done) => done || here() && beatQuestArmGiftTake(x.no, 'before')) : Promise.resolve();
     void gift.catch(() => false).then(() => {
+      if (!here()) return undefined;
       if (wear && restore) restore();
       const b = BEAT_QUEST_STORE.get().battle;
       if (b && !b.run?.portGift && b.run?.story === start.battle?.run?.story && b.run?.step === start.battle?.run?.step) return beatQuestRunAdvance();
-    }).finally(() => { beatQuestRunGoBusy = false; });
+    }).finally(() => { if (here()) beatQuestRunGoBusy = false; });
   });
 };
 
@@ -136,7 +138,7 @@ const beatQuestArmGiftScript = (no, when = 'before', read = false) => {
   const shown = !read && when === 'before' && (beatQuestPortEpisode(no) || beatQuestGiftWindowOn(no));
   const key = when === 'after' ? `${no}after` : no, rows = (Object.hasOwn(BEAT_QUEST_ARM_GIFT_LINES, key) ? BEAT_QUEST_ARM_GIFT_LINES[key] : []).filter(([who]) => who || !shown), forms = beatQuestArmGiftsOf(no, when).map(([form]) => form);
   const own = !beatQuestPortEpisode(no) && (beatQuestStoryAt(no) || {}).ep, first = own && own.giftFirst ? { stand: 'auto' } : {}; // ボスより先に流す話は、話している人を立たせる
-  return beatQuestStarterApply(rows.map(([who, e, t, fx], i) => (who ? { ...(i ? {} : first), who, e, t, ...(fx ? { fxText: fx, holdMs: 2000 } : {}) } : { band: true, fxText: read ? fx : beatQuestArmGiftNote(fx, no, when), weaponArt: forms, holdMs: 2000 })));
+  return beatQuestStarterApply(rows.map(([who, e, t, fx, mood], i) => (who ? { ...(i ? {} : first), who, e, t, ...(mood ? { mood } : {}), ...(fx ? { fxText: fx, holdMs: 2000 } : {}) } : { band: true, fxText: read ? fx : beatQuestArmGiftNote(fx, no, when), weaponArt: forms, holdMs: 2000 })));
 };
 // 「槍を手に入れた」の札の上に、受け取った武器を光らせて大きく出す(社長 r1223-340)。低い横画面では札の左横に出す
 const BQGIFT_CSS = `

@@ -17,6 +17,6 @@ const dan = (r) => Q.beatQuestDanShift(r.force / Q.beatQuestDanForce(Q.beatQuest
 ok('準備した人の譜面は、第2章からの全部の話で「やさしい」か「ふつう」', port.every((r) => dan(r) <= 0), show(port, dan));
 const near = Array.from({ length: 21 }, (_, i) => Q.beatQuestDanForce(Q.beatQuestForceNeed(i + 10), i + 10));
 ok('譜面の段を決める数は、第10話から第30話まで飛ばずに上がる', near.every((v, i) => !i || (v > near[i - 1] && v < near[i - 1] * 1.1)), near.join(' '));
-// 第1章は公開中の数字のまま。準備しない人が基準(beat-quest-force-check.js)なので、準備した人はどの話も推奨より上で、必ず勝てる
+// 第1章は、準備しない人が基準(beat-quest-force-check.js)。準備した人はどの話も推奨より上で、必ず勝てる
 ok('第1章は、準備した人なら推奨を上回り、必ず勝てる', rows.filter((r) => r.no > 1 && r.no <= 10).every((r) => r.force > r.need[1] && r.p === 1));
 console.log(ng ? `\nNG ${ng}件` : '\nすべてOK'); process.exit(ng ? 1 : 0);

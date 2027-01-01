@@ -13,6 +13,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 // ここは1周ぶん(数分)待つので、ほかの検査より時間がかかる。
 // それでも「周回が続くか」は連携の土台なので、実際に通しで見る。
 const { passTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const { chromium } = require('playwright');
 
 const PAGE_URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.html';
@@ -39,6 +40,7 @@ const seed = () => {
 (async () => {
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
   const fatal = [];
   page.on('pageerror', (e) => fatal.push(e.message));
   await page.addInitScript(seed);

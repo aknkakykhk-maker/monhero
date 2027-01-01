@@ -1105,8 +1105,34 @@ const Audio_ = (() => {
     "audio/se-ui-open.mp3": "199f4bed3214",
     "audio/se-ui-tab.mp3": "3b5f69790134",
     "audio/se-ui-tap.mp3": "33909f971cc0",
+    "audio/se-x-beat-boss.mp3": "d3882bba73b9",
+    "audio/se-x-beat-chest.mp3": "4551adb01f5a",
+    "audio/se-x-beat-copper.mp3": "2a749d32dcd9",
+    "audio/se-x-beat-count.mp3": "61320ffc0ff9",
+    "audio/se-x-beat-gold.mp3": "7c89233cfb56",
+    "audio/se-x-beat-rainbow.mp3": "870e80f0a478",
+    "audio/se-x-beat-silver.mp3": "1c644b6568a5",
+    "audio/se-x-beat-stop.mp3": "46e685748448",
+    "audio/se-x-beat-wood.mp3": "452e4ee177c9",
     "audio/se-x-festival-learn.mp3": "50fb3da10352",
     "audio/se-x-festival-scroll.mp3": "70dd688fe5fc",
+    "audio/se-x-forge-done.mp3": "039da0bd8919",
+    "audio/se-x-forge-engrave.mp3": "3e229f53e7c1",
+    "audio/se-x-forge-heat.mp3": "ab6a1b195a43",
+    "audio/se-x-forge-heavy.mp3": "b4073d261d35",
+    "audio/se-x-forge-light.mp3": "5bd8d509f674",
+    "audio/se-x-forge-medium.mp3": "316b2769a88e",
+    "audio/se-x-forge-quench.mp3": "62971bf81930",
+    "audio/se-x-forge-special.mp3": "d6c56281622f",
+    "audio/se-x-maze-bag.mp3": "95eebddf4aa4",
+    "audio/se-x-maze-black.mp3": "3320ae817ecd",
+    "audio/se-x-maze-crystal.mp3": "f79fd77cfbe3",
+    "audio/se-x-maze-gate.mp3": "2af036e342ae",
+    "audio/se-x-maze-iron.mp3": "19b5b63e4d72",
+    "audio/se-x-maze-keeper.mp3": "1acca71cb99f",
+    "audio/se-x-maze-leaves.mp3": "4d683959ec5f",
+    "audio/se-x-maze-shop.mp3": "bb6df7ccb7f2",
+    "audio/se-x-maze-stairs.mp3": "9769fa6f7795",
     "audio/se-xmas-bell-toll-omen-x3.mp3": "999880760e7e",
     "audio/se-xmas-bell-toll-omen.mp3": "439abbb3dcc2",
     "audio/se-xmas-clock-strike.mp3": "b855d1fe53e0",
@@ -3577,13 +3603,12 @@ const Audio_ = (() => {
     if (buffer) {
       try {
         const at = typeof Tone.immediate === 'function' ? Tone.immediate() : Tone.now();
-        // 連打のときは前の音を消し始める時刻と次の音の開始をそろえる。時計を読み直すと、その間に進んだ分だけ長く重なる。
-        if (uiSeLast) uiSeLast.stop(at);
+        if (uiSeLast) uiSeLast.stop();
         const player = new Tone.Player(buffer).connect(uiBus); if (db) { try { player.volume.setValueAtTime(db, 0); } catch (e) {} }
         let done = false;
         const me = { kind, dispose: () => { if (done) return; done = true; if (uiSeLast === me) uiSeLast = null; try { player.dispose(); } catch (e) {} },
           // 小さくするのも止めるのも、音の時計で今すぐ予約する(時刻を渡さないと先読みの 0.1秒あとから小さくなり、その前にぷつっと切れる。タイマーだけだと、重い時に前の音が残る)。続けて押せる間隔(30ms)より短く消し切る
-          stop: (at) => { if (done) return; try { const t = at ?? (typeof Tone.immediate === 'function' ? Tone.immediate() : Tone.now()); player.volume.rampTo(-60, 0.016, t); player.stop(t + 0.02); } catch (e) {} setTimeout(me.dispose, 80); } };
+          stop: () => { if (done) return; try { const t = typeof Tone.immediate === 'function' ? Tone.immediate() : Tone.now(); player.volume.rampTo(-60, 0.016, t); player.stop(t + 0.02); } catch (e) {} setTimeout(me.dispose, 80); } };
         player.onstop = me.dispose;
         uiSeLast = me;
         player.start(at);

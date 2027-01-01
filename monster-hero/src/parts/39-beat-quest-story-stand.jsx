@@ -71,6 +71,20 @@ const beatQuestStandAt = (script, step) => {
   for (let i = 0; i <= step; i++) { const l = script[i]; if (!l) continue; if (typeof l.bg === 'string') ids = []; if (Array.isArray(l.stand)) ids = l.stand; }
   return ids.flatMap((id) => (Object.prototype.hasOwnProperty.call(BEAT_QUEST_STAND_ART, id) || /^foe:/.test(id) ? [id] : beatQuestStandMons(id).map((sp) => `mon:${sp}`)));
 };
+// 立ち絵の顔(第1章から同じ)。地の文のページは、次に話す人ならその顔を先に出す(前の台詞の顔が残ると、地の文と食い違う)。返すのは { e 顔, who 話し手(服を読む) }
+//   台本の行の mood:{ 人: 顔 } … 地の文のページと、聞いている間の顔。その人が次に話すか、場面(bg)が替わるまで続く
+//   台本の行の pose:{ 人: 顔 } … 話す人の立ち絵だけを、顔の札と違う絵にする(みゅあの happy は両手を上げて跳ぶ絵なので、静かな場面では使わない)
+//   stop … 場面が替わったら、前の場面の顔を引き継がない(第2章から)
+const beatQuestStandSaid = (script, step, id, stop = false) => {
+  const me = (l) => !!l && storyBaseWho(l.who) === id, line = script[step] || {}, next = line.band && script[step + 1]?.two ? script[step + 1] : null;
+  let row = me(next) ? next : null, e = (line.band && line.mood?.[id]) || '', moved = false;
+  for (let i = step; i >= 0 && !row; i--) {
+    const l = script[i]; if (me(l)) { row = l; break; }
+    if (!e && !moved && l?.mood?.[id]) e = l.mood[id];
+    if (l?.bg) { if (stop) break; moved = true; }
+  }
+  return { e: e || row?.pose?.[id] || row?.e || 'normal', who: row?.who || '' };
+};
 // お話の見た目は、起動の時に入れる1枚の CSS(70-bootstrap.jsx)にある。「横画面」ボタンで回している間のビートクエストのお話だけ、本当の横と同じ形に読み替える(r1226-245)。
 //   回した時のための手当て([data-mh-view-rotation] の決まり)は、読み替えると二重になるので外す。お話を閉じる・向きを戻すと元の字へ戻す
 const BeatQuestStoryTurn = () => {
@@ -127,20 +141,7 @@ const BeatQuestPortStand = ({ script, step, port = false, island = false }) => {
   }
   // portArt はその行で指をさす相手。戦う時の原画を見せ、台詞と顔は話している人のままにする。
   if (port && ids.length === 1 && beatQuestStandArt(foe)) ids.push(foe);
-  // 島の立ち絵の気持ち。地の文のページは、次に話す人ならその顔を先に出す(前の台詞の顔が残ると、地の文と食い違う)。
-  //   台本の行の mood:{ 人: 顔 } … 地の文のページと、聞いている間の顔 / pose:{ 人: 顔 } … 話す人の立ち絵だけを、顔の札と違う絵にする(みゅあの happy は両手を上げて跳ぶ絵なので、静かな場面では使わない)
-  const mood = (id) => {
-    const next = island && line.band && script[step + 1]?.two ? script[step + 1] : null;
-    if (island && line.band && line.mood?.[id]) return line.mood[id];
-    if (next && next.who === id) return next.pose?.[id] || next.e || 'normal';
-    for (let i = step; i >= 0; i--) {
-      if (island && script[i]?.who === id && script[i].pose?.[id]) return script[i].pose[id];
-      if (island && script[i]?.who !== id && script[i]?.mood?.[id]) return script[i].mood[id];
-      if (script[i]?.who === id) return script[i].e || 'normal';
-      if (port && script[i]?.bg) break;
-    }
-    return 'normal';
-  };
+  const mood = (id) => beatQuestStandSaid(script, step, id, port).e;
   const roll = Array.isArray(line.roll) ? line.roll : null; const tint = island ? beatQuestIslandTint(script, step) : ''; if (!ids.length && !line.cut && !roll && !cue && !isle && !tint) return null;
   return (<>
     <ViewCss>{BEAT_QUEST_STAND_CSS}</ViewCss>
@@ -153,7 +154,7 @@ const BeatQuestPortStand = ({ script, step, port = false, island = false }) => {
       return <span key={id} data-cast={port ? id : undefined} className={`${side}${now ? ' now' : line.who && id !== foe && !mob ? ' off' : ''}`}>
         <img src={a.src(mood(id))} alt="" draggable={false} />
         {id === 'npc_minion' && threads && typeof BeatQuestPortThreads === 'function' ? <svg key={threads} data-bq-port-cue={threads} viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax meet"><BeatQuestPortThreads /></svg> : null}
-        {id === 'port_knot' && typeof BeatQuestPortKnot === 'function' ? <svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax meet"><circle cx="743" cy="724" r="112" fill="#ffb4d544" /><BeatQuestPortKnot /></svg> : null}
+        {id === 'port_knot' && typeof BeatQuestPortKnot === 'function' ? <svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax meet"><circle cx={BEAT_QUEST_PORT_TIE.at[0]} cy={BEAT_QUEST_PORT_TIE.at[1]} r="104" fill="#ffb4d544" /><BeatQuestPortKnot /></svg> : null}
       </span>;
     })}</div> : null}
     {cue && !threads ? <BeatQuestPortCue key={cue === 'night' ? 'night' : step} cue={cue} wide={wide}
@@ -169,7 +170,7 @@ const BEAT_QUEST_STORY_SW_CSS = '[data-event-story]{--bq-sw:min(28rem,max(20rem,
 const BeatQuestStoryStand = (p) => { const wide = useBeatQuestWideView(); return <>{wide ? <ViewCss>{BEAT_QUEST_STORY_SW_CSS}</ViewCss> : null}{p.port ? <BeatQuestPortStand {...p} /> : <BeatQuestStoryStandBody {...p} />}</>; };
 const BeatQuestStoryStandBody = ({ script, step, onEnd }) => {
   const wide = useBeatQuestWideView(); // 横画面(縦横ボタンで回した横も)
-  const line = script[step] || {}, ids = beatQuestStandAt(script, step), said = (id) => { for (let i = step; i >= 0; i--) if (script[i] && storyBaseWho(script[i].who) === id) return script[i]; return {}; };
+  const line = script[step] || {}, ids = beatQuestStandAt(script, step), said = (id) => beatQuestStandSaid(script, step, id);
   if (beatQuestBigOf(line) && ids.length) return <><ViewCss>{BEAT_QUEST_STAND_CSS}</ViewCss><BeatQuestStoryBig key={`big${step}`} script={script} step={step} ids={ids} onEnd={onEnd} /></>; // 画面いっぱいの見せ場(39-beat-quest-story-big.jsx)
   const roll = Array.isArray(line.roll) ? line.roll : null; const sheet = script[step - 1] && script[step - 1].big ? <ViewCss>{BEAT_QUEST_SHEET_BACK_CSS}</ViewCss> : null; if (!ids.length && !line.cut && !roll && !line.act) return sheet; // だれも立たない行でも、窓は戻す
   const hops = beatQuestHopsOf(line), act = beatQuestActOf(line) || {}; // 跳ねる順と動き(39-beat-quest-story-act.jsx)

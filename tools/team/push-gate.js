@@ -17,7 +17,9 @@ const { ROOT } = require('./lib');
 
 const MARK_FILE = path.join(ROOT, 'tools/out/push-gate.json');
 const LIMIT_MS = 15 * 60000;
-// 検査の中身ではなく、道具が入っていないための赤。GitHub の台には全部入っている
+// 検査の中身ではなく、道具が入っていないための赤。GitHub の台には全部入っている。
+// 見つからないのが「./」「../」「/」で始まる所なら、このリポジトリのファイルの作り忘れ・書き間違い(本当の赤)
+const OWN_FILE = /Cannot find module ['"](?:\.{0,2}\/|\.{1,2}['"])/;
 const NO_TOOL = /Cannot find module|MODULE_NOT_FOUND|ModuleNotFoundError|No module named|spawn \S+ ENOENT|command not found|tailwindcss が入っていません/;
 
 const git = (...a) => {
@@ -65,7 +67,7 @@ function runQuick() {
 // 赤を「本当の赤」と「道具が無い」に分ける。元から落ちる印が付いた物は数えない
 function sortReds(results) {
   const red = results.filter(r => !['OK', 'SKIP'].includes(r.status) && !r.knownFail);
-  const noTool = red.filter(r => r.status === 'MISSING' || NO_TOOL.test(String(r.output || '')));
+  const noTool = red.filter(r => r.status === 'MISSING' || (NO_TOOL.test(String(r.output || '')) && !OWN_FILE.test(String(r.output || ''))));
   return { real: red.filter(r => !noTool.includes(r)), noTool };
 }
 const lineOf = r => String((r.failLines || [])[0] || String(r.output || '').trim().split('\n').at(-1) || '').trim().slice(0, 160);

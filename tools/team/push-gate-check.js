@@ -40,6 +40,13 @@ for (const bad of [{ why: '15分で終わらなかった' }, { results: [] }, {}
 a = world({ results: [ok('a.js'), ng('b.js', { output: "Error: Cannot find module 'canvas'" }), { command: 'c.js', status: 'MISSING' }] });
 assert.equal(a.go().how, '一部回せなかった'); assert.equal(a.w.marks.length, 0);
 assert.ok(world({ results: [ng('a.js', { output: "Cannot find module 'canvas'" }), ng('b.js')] }).go().stop, '道具の無い赤に、本当の赤が隠れた');
+// 見つからないのが自分たちのファイルなら、道具の不足ではなく本当の赤。両方あっても止める
+for (const at of ["'./lib/no-such'", "'../ci/parts'", "'/home/user/monhero/tools/x.js'", '"./a"', "'..'"]) {
+  const out = `Error: Cannot find module ${at}\nRequire stack:\n- /home/user/monhero/tools/b.js\n  code: 'MODULE_NOT_FOUND'`;
+  assert.ok(world({ results: [ok('a.js'), ng('b.js', { output: out })] }).go().stop, `${at} が無いのに、道具の不足とみなした`);
+  assert.ok(world({ results: [ng('b.js', { output: `Cannot find module 'canvas'\n${out}` })] }).go().stop, `道具の不足に ${at} の不足が隠れた`);
+}
+for (const at of ["'canvas'", "'@babel/core'", "'playwright/package.json'"]) assert.equal(world({ results: [ng('b.js', { output: `Error: Cannot find module ${at}\n- /home/user/monhero/tools/b.js\n  code: 'MODULE_NOT_FOUND'` })] }).go().how, '一部回せなかった', `${at} は道具の不足`);
 assert.deepEqual(sortReds([ok('a'), { command: 's', status: 'SKIP' }]), { real: [], noTool: [] });
 a = world({ results: [ok('a.js')] }, { key: () => '' }); a.go(); a.go();
 assert.equal(a.w.ran, 2, '変更の指紋が分からないのに、前の印を使った');

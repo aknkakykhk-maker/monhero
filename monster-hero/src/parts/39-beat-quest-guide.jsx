@@ -17,14 +17,17 @@ const beatQuestTutorialNormalize = (raw) => {
 };
 let beatQuestTutorialCache = null; // 読めたら { v, seen }。読む前・読めないときは null(読めない間は案内を出さない)
 let beatQuestTutorialSaved = new Set(); // 端末へ書いた(書こうとした)物。画面が先に見た印を付けても、ここに無ければ書く
+const beatQuestGuideOwner = () => typeof beatQuestSlotToken === 'function' ? beatQuestSlotToken() : null;
+const beatQuestGuideHere = (owner) => !owner || beatQuestSlotCanAct(owner);
 const beatQuestTutorialLoad = async () => {
+  const owner = beatQuestGuideOwner();
   if (beatQuestTutorialCache) return beatQuestTutorialCache;
-  try { const v = beatQuestTutorialNormalize(await storeGet(BEAT_QUEST_TUTORIAL_KEY, null)); if (!beatQuestTutorialCache) { beatQuestTutorialCache = v; beatQuestTutorialSaved = new Set(v.seen); } } catch (_) { return null; }
+  try { const v = beatQuestTutorialNormalize(await storeGet(BEAT_QUEST_TUTORIAL_KEY, null)); if (!beatQuestGuideHere(owner)) return null; if (!beatQuestTutorialCache) { beatQuestTutorialCache = v; beatQuestTutorialSaved = new Set(v.seen); } } catch (_) { return null; }
   return beatQuestTutorialCache;
 };
 // 覚えは入れ替えずに足す(2つを続けて付けても、片方が消えない)
 const beatQuestTutorialMark = async (id) => {
-  if (!(await beatQuestTutorialLoad())) return; const cur = beatQuestTutorialCache; if (!cur || (cur.seen.includes(id) && beatQuestTutorialSaved.has(id))) return;
+  const owner = beatQuestGuideOwner(); if (!beatQuestGuideHere(owner) || !(await beatQuestTutorialLoad()) || !beatQuestGuideHere(owner)) return; const cur = beatQuestTutorialCache; if (!cur || (cur.seen.includes(id) && beatQuestTutorialSaved.has(id))) return;
   if (!cur.seen.includes(id)) cur.seen.push(id); beatQuestTutorialSaved.add(id);
   try { await storeSet(BEAT_QUEST_TUTORIAL_KEY, beatQuestTutorialNormalize(cur), false); } catch (_) { /* 書けなくても遊びは止めない(この起動の間は出さない) */ }
 };
@@ -32,17 +35,17 @@ const beatQuestTutorialMark = async (id) => {
 const BEAT_QUEST_GUIDE_KEY = 'mh_beat_quest_open_guide_v1';
 let beatQuestGuideCache = null; // 読めない間は null(案内を出さない・縛らない)
 const beatQuestGuideLoad = async () => {
-  if (beatQuestGuideCache) return beatQuestGuideCache;
-  try { const v = await storeGet(BEAT_QUEST_GUIDE_KEY, null); if (!beatQuestGuideCache) beatQuestGuideCache = { v: 1, stop: !!(v && typeof v === 'object' && v.stop === true) }; /* 2か所から同時に読んでも、控えは1つ(入れ替わると、出ている吹き出しが残る) */ } catch (_) { return null; }
+  const owner = beatQuestGuideOwner(); if (beatQuestGuideCache) return beatQuestGuideCache;
+  try { const v = await storeGet(BEAT_QUEST_GUIDE_KEY, null); if (!beatQuestGuideHere(owner)) return null; if (!beatQuestGuideCache) beatQuestGuideCache = { v: 1, stop: !!(v && typeof v === 'object' && v.stop === true) }; /* 2か所から同時に読んでも、控えは1つ(入れ替わると、出ている吹き出しが残る) */ } catch (_) { return null; }
   return beatQuestGuideCache;
 };
 const beatQuestGuideStop = async (stop = true) => { beatQuestGuideCache = { v: 1, stop }; try { await storeSet(BEAT_QUEST_GUIDE_KEY, beatQuestGuideCache, false); } catch (_) { /* 書けなくても、この起動の間はやめたまま */ } };
 // また見る: やめた印を戻し、見た印も空にする。縛る段は、第3話まで初めて進めている人にだけ出る
 const beatQuestGuideRestart = async () => {
   // 物語の区間を読んだ印は遊び方の案内ではない。ガイドを初めてから見る時も残す。
-  const tutorial = await beatQuestTutorialLoad(); if (!tutorial) return;
+  const owner = beatQuestGuideOwner(), tutorial = await beatQuestTutorialLoad(); if (!tutorial || !beatQuestGuideHere(owner)) return;
   const storySeen = tutorial.seen.filter(id => ['opening-parcel','opening-young','opening-trip-done'].includes(id));
-  await beatQuestGuideStop(false); beatQuestTutorialCache = beatQuestTutorialNormalize({ seen: storySeen }); beatQuestTutorialSaved = new Set(storySeen);
+  await beatQuestGuideStop(false); if (!beatQuestGuideHere(owner)) return; beatQuestTutorialCache = beatQuestTutorialNormalize({ seen: storySeen }); beatQuestTutorialSaved = new Set(storySeen);
   try { await storeSet(BEAT_QUEST_TUTORIAL_KEY, beatQuestTutorialCache, false); } catch (_) { /* この起動の間は出る */ }
   window.dispatchEvent(new Event('mh-beat-quest-guide'));
 };
@@ -311,7 +314,7 @@ const BEAT_QUEST_PLAY_GATE = { cur: null, subs: new Set() }; // cur … { step, 
 const beatQuestPlayGateEmit = () => { BEAT_QUEST_PLAY_GATE.subs.forEach((f) => { try { f(BEAT_QUEST_PLAY_GATE.cur); } catch (_) { /* 外れた部品 */ } }); };
 // 「次へ」。続きがあれば次の説明に替え、無ければ演奏を始める。all … 続きも見せずに終わる(やめた時・演奏を離れた時)。返す値 … 演奏が始まるか
 const beatQuestPlayGateEnd = (all = false) => {
-  const cur = BEAT_QUEST_PLAY_GATE.cur; if (!cur) return false; void beatQuestTutorialMark(cur.step.id);
+  const cur = BEAT_QUEST_PLAY_GATE.cur; if (!cur) return false; if (!beatQuestGuideHere(cur.owner)) { BEAT_QUEST_PLAY_GATE.cur=null; beatQuestPlayGateEmit(); cur.resolve(false); return false; } void beatQuestTutorialMark(cur.step.id);
   const [step, ...rest] = all ? [] : cur.rest || []; BEAT_QUEST_PLAY_GATE.cur = step ? { ...cur, step, rest } : null;
   beatQuestPlayGateEmit(); if (!step) cur.resolve(true); return !step;
 };
@@ -323,7 +326,7 @@ const beatQuestPlayGate = (quest) => {
   const kinds = beatQuestRhythmPlayed === false && Array.isArray(quest.kinds) ? quest.kinds : [], notes = BEAT_QUEST_NOTE_STEPS.filter((x) => kinds.includes(x.kind) && !tut.seen.includes(x.id));
   const [first, ...rest] = [step, ...notes].filter(Boolean); if (!first) return null;
   if (BEAT_QUEST_PLAY_GATE.cur) beatQuestPlayGateEnd(true);
-  return new Promise((resolve) => { BEAT_QUEST_PLAY_GATE.cur = { step: first, rest, quest, resolve }; beatQuestPlayGateEmit(); });
+  return new Promise((resolve) => { BEAT_QUEST_PLAY_GATE.cur = { step: first, rest, quest, resolve, owner: beatQuestGuideOwner() }; beatQuestPlayGateEmit(); });
 };
 const BeatQuestPlayGateView = () => {
   const [cur, setCur] = React.useState(BEAT_QUEST_PLAY_GATE.cur);

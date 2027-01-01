@@ -127,7 +127,7 @@ const BEAT_QUEST_FOE_RIG = (() => {
       o[0] += (16 * p.wave - 22 * p.k) * w; o[1] -= (14 * p.wave - 17 * p.k) * w;
       joint(o, 616, 299, p.sway * .63, E(527, 718, x));
     }, [486, 333]),
-    // バルカ。息を吸う胸と、重みのある尾。ひれの結び目(743,724)は動かさない。
+    // バルカ。息を吸う胸と、重みのある尾。尾の付け根の結び目は、尾と一緒に動く。
     port20: portRig(4.8, [1, 1.55, 3.7], (o, x, y, p) => {
       const w = 1 - E(510, 698, y);
       o[1] += (1.38 * p.lift - 5 * p.beat) * w;
@@ -290,11 +290,28 @@ const BeatQuestFoePuppet = ({ art, kind, hot, mode, onReady }) => {
 };
 // 通常技の戦場は、動かす相手を1枚の画像で受け取る。第19・20話のみ同じ線を
 // 読み込み時にその上に焼く。保持するのはこの画面内に限り各1枚、解いた後は原画へ戻す。
+// どの線も、体の手前を通る所だけを描く。両端は体の線で止めるので、裏へ回って巻いて見える。色と太さは [色, 太さ] を下から順に重ねる
+//   k … 太さの倍率。団員の糸は細く、バルカの結び目は遠くからも見えるように太く
+const BEAT_QUEST_PORT_INK = [['#29142e', 10], ['#b55a98', 5.6], ['#f4b9de', 1.7]], BEAT_QUEST_PORT_FINE = .76;
+// 封じ糸の団員: 足 … 両すねに3周ずつと、その間のたるみ / 弓 … 手首に3周 → 手の甲 → 弓に4周。手首から足へ垂れる1本
+//   [線, 体の形]。体の形がある線は、その中だけに描く(すね・手袋・弓の線で切れるので、切り口が外に出ない)
 const BEAT_QUEST_PORT_STRANDS = [
-  'M347 872Q399 916 433 872Q549 822 648 889L674 868M373 895L336 918M414 872L460 842',
-  'M482 287l-38 46 57 8-21-56 126 53 98-83',
+  [['M353 821Q405 870 460 822'],
+    ['M308 802Q338 822 371 796M306 814Q337 834 367 808M306 826Q336 846 362 820', 'M314.6 785L313.9 800 312.9 815 311.9 830 309.4 848 352.1 848 354.4 830 359.4 815 364.9 800 371.4 785Z'],
+    ['M446 802Q476 822 505 798M449 814Q477 834 505 810M452 826Q478 846 505 822', 'M445.6 785L449.9 800 454.1 815 457.6 830 459.1 848 502.9 848 500.1 830 500.4 815 500.9 800 501.9 785Z']],
+  [['M370 375Q398 356 431 371M356 401C331 470 372 560 344 640S324 758 318 803'],
+    ['M358 362Q349 385 356 408M366 359Q358 383 364 407M374 356Q367 381 372 406', 'M346 376L351 371.5 356 370.3 363 367.9 377 362.9 388 358.3 388 397 373 400.4 366.7 400.7 357.5 402 348 399.5 343 397Z'],
+    ['M440 341Q455 345 461 360M449 331Q464 335 470 350M458 321Q473 325 479 340M467 310Q482 314 488 329', 'M437 364.5L450 349 472.5 320 485.5 303 501 305 486 323.5 463 350.5 449 368.5Z']],
 ];
-const BEAT_QUEST_PORT_LOOP = 'M0 0C-3-44 82-48 66-8Q56 15 0 0Q6 30 51 80';
+// バルカ: 尾の付け根に3周。前ひれが手前にあるので、ひれの線(clip)で隠す。結び目の中心が at、輪は巻いた向き(turn)
+const BEAT_QUEST_PORT_TIE = {
+  at: [810, 665], turn: 33,
+  clip: 'M734 568L752 606 765 643 773 674 778 699 776 718 766 730 770 860 1000 860 1000 500 734 500Z',
+  band: 'M746 612Q790 656 835 667M744 614Q784 663 830 677M738 622Q778 672 825 687',
+  loop: 'M0 0C-2-30 60-34 50-6Q42 11 0 0M0 0C2-30-60-34-50-6Q-42 11 0 0',
+  tail: 'M0 0Q-12 22-20 56M0 0Q14 26 11 64',
+};
+const beatQuestPortInk = (g, d, k = 1) => { const path = new Path2D(d); for (const [color, w] of BEAT_QUEST_PORT_INK) { g.strokeStyle = color; g.lineWidth = w * k; g.stroke(path); } };
 const beatQuestPortDressed = (stage, src) => {
   if (stage.dressed || stage.pending || ![19,20].includes(stage.no) || typeof Path2D !== 'function') return;
   const cv = document.createElement('canvas');
@@ -304,23 +321,17 @@ const beatQuestPortDressed = (stage, src) => {
   g.imageSmoothingQuality = 'high';
   g.scale(.64,.64);
   g.drawImage(src,0,0,1000,1000);
-  g.lineCap = 'round';
-  if (stage.no === 19) {
-    for (const d of BEAT_QUEST_PORT_STRANDS) {
-      const path = new Path2D(d);
-      g.strokeStyle = '#29142e'; g.lineWidth = 13; g.stroke(path);
-      g.strokeStyle = '#ce76ae'; g.lineWidth = 4; g.stroke(path);
-    }
-  } else {
-    g.translate(743,724);
-    const loop = new Path2D(BEAT_QUEST_PORT_LOOP);
-    for (let i=0;i<2;i++) {
-      g.scale(-1,1);
-      g.lineWidth=23; g.strokeStyle='#291339'; g.stroke(loop);
-      g.lineWidth=7; g.strokeStyle='#d375b4'; g.stroke(loop);
-    }
-    g.beginPath();g.arc(0,0,17,0,Math.PI*2);g.fillStyle='#fc9ebf';g.fill();
-    g.lineWidth=8;g.strokeStyle='#351638';g.stroke();
+  g.lineCap = 'butt'; // 端は体の線で切れて、裏へ回って見える
+  g.lineJoin = 'round';
+  if (stage.no === 19) for (const [d, body] of BEAT_QUEST_PORT_STRANDS.flat()) { g.save(); if (body) g.clip(new Path2D(body)); beatQuestPortInk(g, d, BEAT_QUEST_PORT_FINE); g.restore(); }
+  else {
+    const T = BEAT_QUEST_PORT_TIE;
+    g.clip(new Path2D(T.clip));
+    beatQuestPortInk(g, T.band);
+    g.translate(...T.at);
+    beatQuestPortInk(g, T.tail);
+    g.rotate(T.turn * Math.PI / 180); beatQuestPortInk(g, T.loop);
+    g.beginPath(); g.arc(0, 0, 10, 0, Math.PI * 2); g.fillStyle = '#e58fc4'; g.fill(); g.lineWidth = 4.5; g.strokeStyle = '#29142e'; g.stroke();
   }
   stage.pending = true;
   try {
