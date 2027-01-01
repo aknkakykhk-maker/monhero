@@ -24,7 +24,7 @@ const FRIEND_NOW_CSS = `
 html[data-mh-refresh] [data-rfb="friends"] .fn-row{isolation:isolate}
 .fn-bg{position:absolute;z-index:-1;inset:0;border-radius:10px;background-size:cover}.fn-bg::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#0b1512f2 0 46%,#0b151299 62%,#0b151226 80%)}
 /* タブは、字が大きい時だけ「フレンド」と「12/50」の2段になる(言葉の途中では折らない) */
-html[data-mh-refresh] [data-rfb="friends"] .mh-tab.mh-tab{white-space:normal;word-break:keep-all}
+html[data-mh-refresh] [data-rfb="friends"] .mh-tab.mh-tab{padding-block:7px;white-space:normal;word-break:keep-all}
 .fn-t{min-width:0;flex:1;padding-left:2px}.fn-t>*{display:block}
 .fn-t>b{overflow:hidden;color:#fff6dc;font-size:15px;font-weight:900;line-height:1.35;text-overflow:ellipsis;white-space:nowrap}.fn-t>b.long{font-size:13px}
 .fn-t>em{color:#7fe0a0;font-size:11px;font-style:normal;font-weight:800;line-height:1.45}.fn-t>em>*{display:inline-block;margin-right:8px;font-style:normal;white-space:nowrap}.fn-t>em.idle,.fn-now>em.idle{color:#fcd34d}
