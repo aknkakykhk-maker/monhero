@@ -1756,7 +1756,9 @@ const RhythmSongArt=({song,deferThumb=false,large=false,marked=true,onZoom=null,
   const inner=<>
     {src
       // 小さい札は画面に近づいてから読む・解く(2026-12-12 r1210-002 曲えらびの一覧で、画面の外のジャケットまで読んでいた)。箱の大きさは決まっているので並びは動かない
-      ?<img key={deferThumb?shownSrc:undefined} data-rhythm-thumb-src={deferThumb?shownSrc:undefined} src={deferThumb?undefined:shownSrc} alt="" {...(large?{}:{loading:'lazy',decoding:'async'})} className="absolute inset-0 h-full w-full object-cover" onError={shownSrc!==src?e=>{const el=e.currentTarget;if(el&&el.getAttribute('src')!==src)el.setAttribute('src',src);}:undefined}/>
+      // 選ぶ・外すで作り直さない。いちど出た絵は、次からその場で出す(21-kept-thumb.jsx・2027-01-01)
+      ?(large?<KeptLargeArt src={src} under={typeof rhythmSongArtThumbSrc!=='undefined'?rhythmSongArtThumbSrc(song):''} className="absolute inset-0 h-full w-full object-cover"/>
+        :<KeptThumb src={shownSrc} defer={deferThumb} mark="data-rhythm-thumb-src" className="absolute inset-0 h-full w-full object-cover" onError={shownSrc!==src?e=>{const el=e.currentTarget;if(el&&el.getAttribute('src')!==src)el.setAttribute('src',src);}:undefined}/>)
       :<b aria-hidden="true" className={`absolute inset-0 flex items-center justify-center font-black text-white/90 ${large?'text-5xl':'text-xl'}`}
         style={{textShadow:'0 2px 8px rgba(2,6,23,.55)'}}>{initial}</b>}
     {/* まだ一度も遊んでいない曲は、ジャケットの左上の角に「NEW」の小さな帯を出す(行の字・曲の時間・BPM には重ならない) */}
@@ -2488,6 +2490,19 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
         {copy===1?mainRows:shadowRows}
       </ul>)}
   </div>,[mainRows,shadowRows,blocks.length,measuring,mainBlockH,shadowLive]);
+  // 選んだ曲のほかの版の絵を先に取っておく(版を替えた時にすぐ替わる)。曲を次々に替えている間は取らない
+  const versionArtKey=song?versionsOf(song).filter(item=>item.songId!==song.songId).map(item=>item.songId).join(','):'';
+  React.useEffect(()=>{
+    if(!versionArtKey||typeof rhythmSongArtThumbSrc==='undefined')return undefined;
+    let held=[];
+    const timer=setTimeout(()=>{for(const item of versionsOf(song)){if(item.songId===song.songId)continue;const low=rhythmSongArtThumbSrc(item),full=rhythmSongArtSrc(item);if(low&&!keptThumbHas(low))fetchThumb(low).then(im=>{if(im)keepThumb(low,im);});if(full&&full!==low)fetchThumb(full).then(im=>{if(held)held.push(im);});}},250);
+    return ()=>{clearTimeout(timer);held=null;};
+  },[song?song.songId:'',versionArtKey]);
+  // 落ち着いたら、残りの曲の小さい絵も少しずつ取っておく(全部で1.5MB)。ジャンルや並びを替えた時に、色だけの四角を見せない
+  React.useEffect(()=>{
+    const stop=typeof rhythmSongArtThumbSrc==='undefined'?()=>{}:keepThumbsIdle(playable.map(item=>rhythmSongArtThumbSrc(item)));
+    return ()=>{stop();trimKeptThumbs();};
+  },[]);
   // 先頭12行と選択中は従来通り。残りの小さい絵だけ、枠の上下約12行まで来たら読む。
   // いちど読んだ札と、縮小版が無い時の元絵への切り替えはそのまま。
   React.useLayoutEffect(()=>{

@@ -106,7 +106,7 @@ check('アシストカードの並びはWAVEのあとだけ渡す(ラン開始�
 // ---- ⑤ 描いてみる ----
 const uiSrc = slice('const PHASE_STEP_LABELS', '// ==== 強化フェーズの共通部品ここまで');
 check('PhaseSteps を本体から取り出せる', uiSrc.includes('const PhaseSteps'));
-const transformed = babel.transformSync(`${uiSrc}\nmodule.exports={PhaseSteps,PHASE_STEP_LABELS};`,
+const transformed = babel.transformSync(`${uiSrc}\nconst TickMark = () => <svg data-tick/>;\nmodule.exports={PhaseSteps,PHASE_STEP_LABELS};`,
   { presets: [[PRESET_REACT, { runtime: 'classic' }]], filename: 'post-wave-phase-check.jsx' });
 const ui = { exports: {} };
 new Function('module', 'exports', 'React', transformed.code)(ui, ui.exports, React);
@@ -115,8 +115,8 @@ const five = ['training','ally','slot','skill','teaching'];
 const atSkill = render({ plan: five, current: 'skill', nextWave: 3 });
 check('いまの段と何段目かを印に出す', atSkill.includes('data-phase-steps="skill:4/5"'));
 check('いまの段は aria-current で分かる', /aria-current="step"[^>]*>固有技</.test(atSkill));
-check('済んだ段は ✓ で出し、名前は読み上げに残す',
-  (atSkill.match(/>✓</g) || []).length === 3 && atSkill.includes('aria-label="トレーニング（済み）"'));
+check('済んだ段はチェックの形で出し、名前は読み上げに残す',
+  (atSkill.match(/data-tick/g) || []).length === 3 && atSkill.includes('aria-label="トレーニング（済み）"'));
 check('まだの段は名前で出す', atSkill.includes('>アシストカード<'));
 check('段が4つ以上のときは「WAVE n」を省く(SEの幅で1行に収める)', !atSkill.includes('WAVE 3'));
 const short = render({ plan: ['training','teaching'], current: 'training', nextWave: 2 });
