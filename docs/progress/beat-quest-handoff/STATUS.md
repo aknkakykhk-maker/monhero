@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-03:55 JST 確認 · 1月2日
+04:50 JST 確認 · 1月2日
 
 ## 最新状況（以下の過去の記録より優先）
+- **1/2 04:50 JST モンビー歌詞とサクセス低ランク技を配信**：窓口が [#11408](https://github.com/aknkakykhk-maker/monhero/pull/11408)・[#11410](https://github.com/aknkakykhk-maker/monhero/pull/11410) をマージ、main `735bbcc8` [Pages53188258417](https://github.com/aknkakykhk-maker/monhero/actions/runs/53188258417) success。YOU SHALL RISE・The City Beneath the Comets short・Beyond the Same Skyの歌詞追加、鑑賞の歌詞入/切復活、既存17音源の時刻・横画面切れ修正。[写真・動画・測定](https://github.com/aknkakykhk-maker/monhero/tree/735bbcc81ab6aa30bce9f89a01a18d8209b75049/docs/progress/rhythm-lyrics-0101)。重なった声・掛け声の精度は低め、耳での確認・iPhone実機確認なし。サクセスはフロリエル6技とゴースト・スプーキー共通1技の低ランク演出縮小、寝息Zの最小表示改善。[前後資料](https://github.com/aknkakykhk-maker/monhero/tree/735bbcc81ab6aa30bce9f89a01a18d8209b75049/docs/progress/monsuc-small7-0102)。担当の比較では武器技208件・第1章敵67技等の演出差0、威力・音・時刻不変。連絡枝は検査順のみ、新規ぽっけ依頼なし。本体コード・マージ・配信をぽっけは行っていない。
 - **1/2 03:55 JST 第3章の内部反映・Pages成功**：[Pages53178134172](https://github.com/aknkakykhk-maker/monhero/actions/runs/53178134172) completed / success を再確認。main `72ec2ad5` は不変、第3章の公開OFF・本番入口なしは維持。連絡枝の追加差分は送信順番表のみ、新規ぽっけ依頼なし。実機未確認、ぽっけ自身によるマージ・配信なし。
 - **1/2 03:10 JST ビークエ第3章を内部反映（公開OFF）**：窓口が [#11407](https://github.com/aknkakykhk-maker/monhero/pull/11407) を main `72ec2ad5` へマージ。[Pages53178134172](https://github.com/aknkakykhk-maker/monhero/actions/runs/53178134172) は進行中。第21〜30話の物語・戦闘・修行・周回・装備・環境音、[検査・写真・動画・バランス表](https://github.com/aknkakykhk-maker/monhero/blob/72ec2ad577db81122e0c1d04c6356b237ab3d92d/docs/progress/beat-quest-ch3-2027-01-01/README.md) を追加。窓口報告：変更検査578本OK、第1章1409手・第2章1570手の計算差0、第3章10話の検査プレイ完了、3サイズ1078ページの文字・絵・画面エラー0。計算上60%成績・周回倍の8組中5組が第2章で停止、島到達3組の第28〜30話初回勝率0%、再挑戦で2組が第30話まで到達（人の実プレイではない）。本番入口なし、第1・2章と保存キー・順位計算不変との報告。実機未確認。連絡枝は検査順のみ、新規ぽっけ実装依頼なし、ぽっけのマージ・配信なし。
 - **1/2 02:50 JST 夜間の窓口運用を台帳で確認**：[#11409](https://github.com/aknkakykhk-maker/monhero/pull/11409) main `2ec580c4` の差分は `PRESIDENT_DECISIONS.md` の r1226-852 追記のみ。軽微な見た目の変更は夜間に窓口が前後確認し判断する運用。ぽっけの独自マージ・配信は行わず、重要な変更の社長判断は従来どおり。ゲーム本体変更なし、連絡枝の差分は検査順番のみ。新規ぽっけ実装依頼なし。
