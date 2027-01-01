@@ -215,7 +215,9 @@ const storyMeasureRef = (name, kind) => (el) => {
 // 窓と立ち絵の位置は動かさず、今のページが入らないときだけ上下の空き、次に本文の字を調整する。
 const StoryFitLine = ({ className, style, children }) => {
   const ref = React.useRef(null);
-  React.useLayoutEffect(() => {
+  // 静的な台本の検査には画面がない。ブラウザでは描画前に文字を測る。
+  const useFitEffect = typeof document === 'undefined' ? React.useEffect : React.useLayoutEffect;
+  useFitEffect(() => {
     const line = ref.current, box = line && line.parentElement;
     if (!box || style.visibility === 'hidden') return;
     // 空白の後の「笑」やハートは、折り目の印がなくてもブラウザがそこで折る。
