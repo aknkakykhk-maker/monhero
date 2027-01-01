@@ -2,9 +2,8 @@
 //   置く時は、その画面に <BeatQuestKitStyle /> を1つ置く(2つ置いても見た目は同じ)。どの親の中でも同じに見えるように、CSS は bqk- だけに掛ける
 //   ・BeatQuestDelta      差の印(▲緑 / ▼赤 + 数)
 //   ・BeatQuestPower      技ランク(1〜5)と威力の数字
-//   ・BeatQuestTechCard   説明の札(技1つ: 名前・威力・何をする技か・だれに効くか)
 //   ・BeatQuestEffectLine 説明の帯(だれの効果か・短い文・続くラウンド)
-//   ・BeatQuestCompare    見比べ(今と候補)/ BeatQuestScore 数の移り変わり(1,145 → 1,225 ▲80)
+//   ・BeatQuestScore      数の移り変わり(1,145 → 1,225 ▲80)
 //   ・BeatQuestLock       錠前と鎖(まだ開いていない物)
 //   ・BeatQuestKitGo   決める金のボタン / BeatQuestKitSub ふつうのボタン
 //   紙の上に置く時は、親か部品に className="bqk-paper"(濃い字に替わる)
@@ -40,21 +39,11 @@ const BeatQuestTechStrip = ({ n = 0, slot = '', art = null, lead = '', T, stat =
     <span className="tx">{lead ? <small className="ld">{lead}</small> : null}{T ? <><span className="nm"><b style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{beatQuestNmCut(T.name)}</b><BeatQuestRoles list={T.roles} /></span><span className="say" style={JA_WRAP_STYLE}>{jaWrap(T.say)}</span>{stat ? <span className="st"><BeatQuestPower T={T} /><span className="gt">ガッツ <b>{T.guts}</b></span></span> : null}</> : null}{children}</span>
   </button>
 );
-// 説明の札。T … beatQuestKitTech の形(名前と説明だけでもよい)/ art … 絵 / label … 上の小さい見出し(「今」「候補」など)/ from … どの武器の技か / guts … 使うガッツ(書く時だけ)/ tone … now 今・next 候補(赤い枠)
-const BeatQuestTechCard = ({ T, art = null, label = '', from = '', tone = '', guts = null, children, ...rest }) => (
-  <div {...rest} className={`bqk-card bqk-paper${tone ? ` ${tone}` : ''}`}>
-    {label || from ? <p className="lb">{label ? <i>{label}</i> : null}<span>{beatQuestNmCut(from)}</span></p> : null}
-    <div className={`bd${art ? '' : ' no'}`}>{art ? <span className="ic">{art}</span> : null}<div className="nm">{T && T.name ? <b>{beatQuestNmCut(T.name)}</b> : null}{T && T.power !== undefined ? <span className="pg"><BeatQuestPower T={T} />{guts === null ? null : <span className="gt">ガッツ <b>{guts}</b></span>}</span> : null}</div></div>
-    <p className="say" style={JA_WRAP_STYLE}>{T && T.say ? jaWrap(T.say) : '—'}</p>
-    {T ? <BeatQuestRoles list={T.roles} /> : null}{children}
-  </div>
-);
 // 説明の帯。faces … だれの効果か(隊員の列)/ text … 短い文 / turns … 続くラウンド(0 は書かない)/ tone … atk・heal・buff・weak(左の色)
 const BeatQuestEffectLine = ({ faces = [], text, turns = 0, tone = 'buff', ...rest }) => (
   <p {...rest} className={`bqk-line ${tone}`}>{faces.length ? <span className="fc">{faces.map((m, i) => <BeatQuestFace key={i} m={m} size={28} />)}</span> : null}<b style={JA_WRAP_STYLE}>{jaWrap(text)}</b>{turns > 0 ? <small>{turns}ラウンド</small> : null}</p>
 );
-// 見比べ。now・next … BeatQuestTechCard に渡す物。next が無ければ1枚だけ
-const BeatQuestCompare = ({ now, next = null }) => <div className={`bqk-cmp${next ? '' : ' one'}`}><BeatQuestTechCard label="今" {...now} tone="now" />{next ? <BeatQuestTechCard label="候補" {...next} tone="next" /> : null}</div>;
+// 今 → 替えた後の数と、差
 const BeatQuestScore = ({ label, now, next = null, good = 1 }) => <span className="bqk-score"><span>{label}</span>{next === null ? <b>{now.toLocaleString()}</b> : <><s>{now.toLocaleString()}</s><i>→</i><b>{next.toLocaleString()}</b><BeatQuestDelta d={next - now} good={good} zero /></>}</span>;
 // 錠前。絵だけの枠(text なし)と、いつ開くかを書いた帯(text あり)
 const BeatQuestLock = ({ text = '', sub = '', label = '', ...rest }) => (
@@ -79,11 +68,6 @@ const BQKIT_CSS = `
 .bqk-strip .tx{min-width:0;display:grid}.bqk-strip .ld{font-size:11px;line-height:14px;font-weight:700;color:#6a5336;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bqk-strip .nm{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}.bqk-strip .nm>b{font-size:15px;line-height:20px;font-weight:900}.bqk-strip .say{font-size:12px;line-height:16px;font-weight:700}
 .bqk-strip .st{display:flex;gap:12px;align-items:center}.bqk-strip .gt{font:700 11px/14px sans-serif}.bqk-strip .gt b{font-size:13px}
 
-.bqk-card{min-width:0;padding:4px 6px;text-align:left;color:#2c1a0c;border:1px solid #aa906c;background:#f6e7c4}.bqk-card.next{border:2px solid #b3261e;background:#fffaf0}
-.bqk-card p{margin:0}.bqk-card .lb{display:flex;gap:5px;align-items:flex-start;font-size:11px;line-height:16px;color:#5a452c}.bqk-card .lb i{flex:none;padding:0 5px;font-style:normal;font-weight:900;color:#fff3d6;background:#6b5137}.bqk-card.next .lb i{background:#b3261e}.bqk-card .lb span{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
-.bqk-card .bd{display:grid;grid-template-columns:40px minmax(0,1fr);gap:6px;align-items:center;margin:3px 0}.bqk-card .bd.no{display:block}.bqk-card .ic{position:relative;width:40px;height:40px;overflow:hidden;background:#2a2019}.bqk-card .ic :is(img,svg,canvas){position:absolute;left:6%;top:6%;width:88%;height:88%;object-fit:contain}
-.bqk-card .nm{min-width:0;display:grid;justify-items:start;gap:2px}.bqk-card .pg{display:flex;flex-wrap:wrap;gap:0 12px;align-items:center}.bqk-card .gt{font-size:11px;line-height:14px;font-weight:700;white-space:nowrap}.bqk-card .nm .gt b{font:900 14px/14px sans-serif}.bqk-card .nm>b{font:900 15px/18px var(--bq-serif,serif);word-break:keep-all;overflow-wrap:anywhere}.bqk-card .say{font-size:13px;line-height:17px;font-weight:900;overflow-wrap:anywhere}.bqk-card .bqk-roles{margin-top:3px}
-.bqk-cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.bqk-cmp.one{grid-template-columns:minmax(0,1fr)}
 .bqk-score{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;font-size:12px;line-height:26px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.bqk-score s{font-size:15px;text-decoration:none;opacity:.75}.bqk-score i{font-style:normal}.bqk-score b{font-size:22px;font-weight:900}.bqk-score .bqk-d{font-size:18px}
 .bqk-line{display:flex;align-items:center;gap:8px;min-height:36px;margin:0;padding:3px 10px 3px 6px;color:#fff4de;background:#201812;border-left:5px solid #3f86b8;font-size:13px;line-height:18px}.bqk-line.atk{border-color:#c2452e}.bqk-line.heal{border-color:#3a9a58}.bqk-line.weak{border-color:#8f62bd}
 .bqk-line .fc{flex:none;display:flex}.bqk-line .fc img{width:28px;height:28px;border-radius:50%;object-fit:cover;background:#4a3b2b;border:1px solid #d8c79c}.bqk-line .fc img+img{margin-left:-9px}.bqk-line b{flex:1 1 0;min-width:0;font-weight:900;overflow-wrap:anywhere}.bqk-line small{flex:none;padding:0 6px;font-size:11px;line-height:17px;font-weight:900;color:#2c1a0c;background:#e5cf9c;white-space:nowrap}

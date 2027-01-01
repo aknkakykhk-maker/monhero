@@ -31,7 +31,7 @@ const code = transformSync(wear.FILES.filter((f) => !/-kit/.test(f)).map((f) => 
       const z = PX / (box[3] - box[1]), cw = Math.round((box[2] - box[0]) * z), g = beatQuestWearCv(cw * COLS, PX * Math.ceil(SETS.length / COLS)), hash = [];
       g.fillStyle = '#7d6a58'; g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.imageSmoothingQuality = 'high';
       for (const [i, set] of SETS.entries()) {
-        const gear = {}, ranks = {}; for (const [n, r] of set) { gear[n] = await load(`images/beat-quest-armor/${n}-${r}.webp`); ranks[n] = r; }
+        const gear = {}, ranks = {}; for (const [n, r] of set) { gear[n] = await load(`images/${n === 'kiki-ribbon' ? 'accessory' : 'beat-quest-armor'}/${n}-${r}.webp`); ranks[n] = r; }
         const L = beatQuestWearLayers(sp, base, gear, ranks), c = beatQuestWearCv(W + 400, H + 400, true);
         if (L) c.drawImage(L.back, 200 - L.m, 200 - L.m, L.back.width / L.k, L.back.height / L.k); c.drawImage(base, 200, 200); if (L) c.drawImage(L.front, 200 - L.m, 200 - L.m, L.front.width / L.k, L.front.height / L.k);
         const D = c.getImageData(0, 0, c.canvas.width, c.canvas.height).data; let h = 0; for (let j = 0; j < D.length; j++) h = (Math.imul(h, 31) + D[j]) | 0; hash.push(`${set.map((v) => v.join(':')).join('+')} ${h}`);
