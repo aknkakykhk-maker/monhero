@@ -391,12 +391,15 @@ const openHomeSign = (sign, kind, open) => {
   if (lead) Promise.all([lead.ready, homeDiveWait.kind === kind ? homeDiveWait.done : null]).then(() => setTimeout(ready, 0), () => {});
   const diving = homeDiveWait.kind === kind, guess = homeSignCostOf(kind) * (!diving ? 1 : homeSignCost[kind] ? .85 : .75); // 入り込む時は控えめに見積もる(早く開きすぎると、寄っている途中が飛ぶ)
   const wait = Math.max(34, (diving ? HOME_DIVE_COVER_MS : HOME_SIGN_MOVE_MS) - guess); // 動き出すまでの2コマは必ず空ける
-  setTimeout(() => {
+  const isGone = () => !sign.isConnected || !!document.querySelector('.msx');
+  // 待っている間に、下のメニューなどで HOME を離れたら、入口は開かない(あとから押した方に居る)。重ねた写しもすぐ片づける
+  const quit = () => { if (opened) return; opened = true; clearTimeout(timer); if (watch) watch.disconnect(); if (dive) dive.drop(); undo(); homeSignBusy = false; };
+  // 開いた後に画面が替わったら、描かれる前に、絵で画面を覆い終えた形へそろえる(覆い切る前の絵のまわりに、次の画面が見えないように)
+  const watch = typeof MutationObserver === 'function' ? new MutationObserver(() => { if (!isGone()) return; if (!opened) { quit(); return; } watch.disconnect(); if (dive) dive.land(); }) : null;
+  const timer = setTimeout(() => {
+    if (isGone()) { quit(); return; }
     ready(); opened = true;
-    const from = performance.now(), isGone = () => !sign.isConnected || !!document.querySelector('.msx');
-    // 画面が替わったら、描かれる前に、絵で画面を覆い終えた形へそろえる(覆い切る前の絵のまわりに、次の画面が見えないように)
-    const watch = dive && typeof MutationObserver === 'function' ? new MutationObserver(() => { if (isGone()) { watch.disconnect(); dive.land(); } }) : null;
-    if (watch) watch.observe(document.body, { childList: true, subtree: true });
+    const from = performance.now();
     try { open(); } finally {
       // 画面が替わった(札が消えた・隠れた)所までを、次に開く時の目安にする。替わらなければ札を元へ戻す
       const end = (left) => requestAnimationFrame(() => {
@@ -410,6 +413,7 @@ const openHomeSign = (sign, kind, open) => {
       end(dive ? 45 : 120);
     }
   }, wait);
+  if (watch) watch.observe(document.body, { childList: true, subtree: true });
 };
 const HomeRefreshSignFace = ({ kind }) => {
   const art = HOME_REFRESH_SIGNS[kind], small = kind === 'case' || kind === 'card';

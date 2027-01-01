@@ -9,6 +9,7 @@ const ROOT = require('path').resolve(__dirname, '../..');
 let ng = 0; const ok = (name, pass, detail) => { console.log(`${pass ? 'OK' : 'NG'}: ${name}${pass || detail === undefined ? '' : ` — ${JSON.stringify(detail)}`}`); if (!pass) ng++; };
 const { serve, boot, DOORS } = require('./home-entry-move-lib');
 //   ⑧動きの後半から、絵の中へ入り込む(69-home-sign-dive.jsx)。動かすのは transform と opacity だけ・押してから0.6秒以内に次の画面・終わると写しも HOME の倍率も残らない
+//   ⑩入口を押した直後に下のメニューを押したら、あとから押した方に居る(入口は開かない・写しも残らない)
 //   ⑨奥の絵が読めていない時は、入り込まずに開く
 // 札の中で、いま動いている物の数
 const MOVING = (sel) => document.getAnimations().filter((a) => a.playState === 'running' && a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest(sel) && a.effect.target.closest('.mh-hr-sign-pair,.mh-hr-sign-land')).length;
@@ -45,7 +46,17 @@ const opened = (page, word) => page.waitForFunction((w) => (!document.querySelec
     ok('手を振る絵が読めていない時は、今の絵のまま動いて開く', !r.wave && r.moving >= 2 && await opened(page, 'サクセス'), r); await page.context().close(); };
   const noArt = async () => { const page = await boot(browser, port, { block: /home\/arena\.webp/ }); await page.evaluate(() => { const e = document.querySelector('.mh-hr-sign--battle'); window.__seen = false; new MutationObserver(() => { if (document.querySelector('[data-home-dive]')) window.__seen = true; }).observe(document.body, { childList: true }); e.click(); });
     ok('奥の絵が読めていない時は、入り込まずに開く', await opened(page, 'モンヒロバトル') && !(await page.evaluate(() => window.__seen))); await page.context().close(); };
-  try { const list = Object.entries(DOORS); await Promise.all([one(list[0]), one(list[1]), one(list[2]), calm(), noArt()]); await Promise.all([one(list[3]), one(list[4]), noWave()]); }
+  // 下のメニューを、入口と同時・60ミリ秒後・150ミリ秒後に押す(写しが出る前と後)
+  const leave = async () => { const page = await boot(browser, port);
+    for (const [kind, after] of [['battle', 0], ['success', 0], ['rhythm', 60], ['battle', 150]]) {
+      const nav = (word) => page.evaluate((w) => [...document.querySelectorAll('.mh-home-refresh-nav button')].find((b) => b.innerText.includes(w)).click(), word);
+      const r = await page.evaluate(async ([s, ms]) => { const e = document.querySelector(s); readyHomeSign(e); await new Promise((x) => setTimeout(x, 300)); e.click(); if (ms) await new Promise((x) => setTimeout(x, ms)); [...document.querySelectorAll('.mh-home-refresh-nav button')].find((b) => b.innerText.includes('マーケット')).click();
+        await new Promise((x) => setTimeout(x, 120)); const soon = !!document.querySelector('[data-home-dive]'); await new Promise((x) => setTimeout(x, 1000));
+        const now = document.querySelector('.mh-home-refresh-nav button[aria-current=page]'); return { soon, tab: now ? now.innerText.trim() : '', msx: !!document.querySelector('.msx'), box: !!document.querySelector('[data-home-dive]'), busy: homeSignBusy }; }, [DOORS[kind][0], after]);
+      ok(`${kind}: 押した${after}ミリ秒後に下のメニューを押すと、マーケットに居る(写しもすぐ消える)`, !r.soon && r.tab.includes('マーケット') && !r.msx && !r.box && !r.busy, r);
+      if (!(await page.$('.mh-hr-signs'))) await nav('ホーム'); await page.waitForSelector('.mh-hr-signs', { timeout: 10000 }); await page.waitForTimeout(500); }
+    await page.context().close(); };
+  try { const list = Object.entries(DOORS); await Promise.all([one(list[0]), one(list[1]), one(list[2]), calm(), noArt()]); await Promise.all([one(list[3]), one(list[4]), noWave(), leave()]); }
   catch (e) { ok('通しで動く', false, e.message); } finally { await browser.close(); server.close(); }
   const film = require('child_process').spawnSync(process.execPath, [require('path').join(__dirname, 'home-entry-move-frames.js'), '--live', '--times', '1'], { encoding: 'utf8', timeout: 240000 });
   ok('押した時の録画で、キャラが消えるコマが無い(5つの入口・縦と横)', film.status === 0, (film.stdout || film.stderr || '').split('\n').filter((l) => /^NG|Error/.test(l)).slice(0, 4));

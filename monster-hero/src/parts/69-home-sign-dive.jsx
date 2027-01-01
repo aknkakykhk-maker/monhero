@@ -31,7 +31,7 @@ const readyHomeDive = (sign) => {
   homeDiveWait = { kind, done: img.decode ? img.decode().then(() => { homeDiveArt[kind] = img; }, () => { delete homeDiveArt[kind]; }) : Promise.resolve() };
 };
 const homeDiveReady = (kind) => !!homeDiveArt[kind];
-// 返り値 … { land: 覆い終えた形へそろえる, leave: 薄くして消す }。動かせない時は null
+// 返り値 … { land: 覆い終えた形へそろえる, leave: 薄くして消す, drop: すぐ片づける }。動かせない時は null
 // from … キャラが動き始めた時刻(写しも HOME も、その時刻から動いていた事にしてそろえる)
 const homeSignDive = (sign, kind, from = null) => {
   const art = HOME_DIVE_ART[kind], home = sign.closest('.mh-home-refresh'), app = sign.closest('.mh-app'), land = sign.querySelector('.mh-hr-sign-land'), pair = sign.querySelector('.mh-hr-sign-pair');
@@ -97,6 +97,7 @@ const homeSignDive = (sign, kind, from = null) => {
   const clear = () => { moves.forEach((m) => m.cancel()); undos.forEach((u) => u && u()); box.remove(); };
   let landed = false;
   return {
+    drop: () => { still(); clear(); },
     land: () => {
       if (landed) return; landed = true; box.style.pointerEvents = 'none'; still();
       moves.forEach((m) => { if (m.effect.target === pair || followers.includes(m.effect.target)) m.cancel(); else if (Number(m.currentTime) < HOME_DIVE_COVER_MS) m.currentTime = HOME_DIVE_COVER_MS; });
