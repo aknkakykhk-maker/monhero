@@ -142,7 +142,11 @@ function MasuOfferingScreen({
         </>}
         {mode==='reincarnate'&&<>
           <div className="text-[11px] font-black text-slate-300">転生する回数</div>
-          <div className="text-[10px] font-bold leading-relaxed text-slate-400">Lv.{REINCARNATE_MIN_LEVEL}未満なら先に経験値を与え、Lv.{REINCARNATE_MIN_LEVEL}以上になったところで転生します。これを回数ぶん続けます。固有技は「あとで決める」（固有技ポイント+1）になります。</div>
+          <div className="text-[10px] font-bold leading-relaxed text-slate-400" style={JA_WRAP_STYLE}>
+            {jaWrap(`Lv.${REINCARNATE_MIN_LEVEL}未満なら、先に経験値を与えます。`)}
+            {jaWrap(`Lv.${REINCARNATE_MIN_LEVEL}以上で転生し、指定した回数まで繰り返します。`)}
+            {jaWrap('固有技は「あとで決める」')}<span className="whitespace-nowrap">（固有技ポイント+1）</span>{jaWrap('になります。')}
+          </div>
           <div className="flex items-center justify-center gap-1.5 font-mono text-2xl font-black text-white"><CountInput value={amount} max={limits.maxTimes} onChange={setTimes} min={limits.maxTimes>0?1:0} onShort={countGuard.onShort} unit="回" label="転生する回数" className="w-24"/><span className="ml-1 text-sm text-slate-400">回</span></div>
           <div className="grid grid-cols-4 gap-1.5">
             <button className={stepBtn} disabled={amount<=1} onClick={()=>setTimes(Math.max(1,amount-10))}>-10</button>
@@ -155,7 +159,13 @@ function MasuOfferingScreen({
         {countGuard.note&&mode!=='diamonds'&&<div role="alert" className="rounded-lg bg-red-950/40 p-2 text-center text-[11px] font-black text-red-300">1以上を入れてください</div>}
         <label className="flex min-h-[44px] items-center gap-2 rounded-xl border border-white/10 bg-black/30 px-3 text-[11px] font-black text-slate-200">
           <input type="checkbox" checked={autoBreak} onChange={e=>setAutoBreak(e.target.checked)} className="h-5 w-5"/>
-          <span className="min-w-0 flex-1">上限に届いたら限界突破も続ける<small className="block text-[9px] font-bold text-slate-400">ダイヤ（Lv×{REBIRTH_COST_PER_LEVEL}）と虹のプシュケーを使います。固有技はポイントとして残します</small></span>
+          <span className="min-w-0 flex-1" style={JA_WRAP_STYLE}>
+            {jaWrap('上限に届いたら限界突破も続ける')}
+            <small className="block text-[10px] font-bold text-slate-300">
+              {jaWrap(`ダイヤ（Lv×${REBIRTH_COST_PER_LEVEL}）と虹のプシュケーを消費`)}
+              <span className="block">{jaWrap('固有技はポイントとして残します')}</span>
+            </small>
+          </span>
         </label>
       </div>
 

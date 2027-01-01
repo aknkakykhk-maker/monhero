@@ -27,6 +27,13 @@ check('強化から戻ると一覧ではなく詳細へ戻る',
     && !source.includes('backToList'));
 check('トレーニングは詳細の個体IDを引き継ぐ', detail.includes('setDetailTrainingMasuId(masu.id)') && source.includes('masuId:masu.id,count:1'));
 check('染色は詳細の個体IDと現在色を引き継ぐ', detail.includes('setDyeTargetMasuId(masu.id)') && detail.includes('getMasuColors(masu)'));
+// プレビューは道具がなくても開ける。色を選んだあと、持っていない時に黙って閉じる決定ボタンを出さない。
+const dye = source.slice(source.indexOf('{dyeTargetMasuId&&(()=>{'), source.indexOf('{dyeDone&&<RefreshDyeRite'));
+check('染色もどきがないときは色を試せて、決定欄に必要な品物を出す',
+  dye.includes("const needsDye = ownedItemCount(ownedItems, 'dye_mock') <= 0;")
+    && dye.includes('const dyeDisabled = needsDye || noChange;')
+    && dye.includes('disabled={dyeDisabled}')
+    && dye.includes("needsDye ? '染色もどきが必要' : 'この色に染める'"));
 // ★3つの操作は共通クラス(MASU_DETAIL_ACTION_CLASS)へまとめられた。
 //   高さは「指で押せる大きさか」で見る(何pxかを決め打ちしない)
 const actionClass = (source.match(/const MASU_DETAIL_ACTION_CLASS = '([^']*)'/) || [])[1] || '';

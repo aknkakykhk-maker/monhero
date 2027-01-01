@@ -35,6 +35,8 @@ const EXEMPT = new Map([
   ['bgm-nv-forgotten-tombs.mp3', 'クリスマスの事件簿の中だけで流す(2026-12-08 社長「BGMアレンジには入れない」)'],
   ['bgm-nv-insistent.mp3', 'クリスマスの事件簿の中だけで流す(2026-12-08 社長「BGMアレンジには入れない」)'],
   ['bgm-nv-iswear.mp3', 'クリスマスの事件簿の中だけで流す(2026-12-08 社長「BGMアレンジには入れない」)'],
+  ['bgm-monsuc-xmas.mp3', 'モンサクの季節の行事(雪の夜のプレゼント)の中だけで流す自作の曲(56-monsuc-season-xmas.jsx)'],
+  ['bgm-monsuc-halloween.mp3', 'モンサクの季節の行事(ハロウィン)の中だけで流す自作の曲(56-monsuc-season-hw1.jsx)'],
   ['bgm-first-clash.mp3', '公開前のビートクエストの戦いの曲(BGM_UNRELEASED_TRACKS。公開する時に BGM_TRACKS へ移す)'],
   ['bgm-titans-march.mp3', '公開前のビートクエストの戦いの曲(BGM_UNRELEASED_TRACKS)'],
   ['bgm-fatebreaker.mp3', '公開前のビートクエストの戦いの曲(BGM_UNRELEASED_TRACKS)'],

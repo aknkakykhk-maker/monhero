@@ -179,6 +179,16 @@ const badgeProblems = (page) => page.evaluate(() => {
       // 訪ねる
       await page.locator('[data-alf-house="aoi-0001"] [data-alf-act="look"]').click();
       await page.locator('[data-alf-visit]').waitFor({ timeout: 5000 });
+      // innerText に名前があっても、区分に場所を取られ「…」で見えないことがある。
+      const checkTitle = async (sel, tab, suffix) => {
+        const ok = await page.locator(sel).evaluate((title, end) => {
+          const nodes = [title, ...title.querySelectorAll('*')];
+          return title.textContent.includes('あおいさんの' + end) && title.offsetHeight > 0 &&
+            nodes.every(e => e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1);
+        }, suffix).catch(() => false);
+        check(`⑥ ${tab}の見出しで「あおいさんの${suffix}」が隠れない(${v.id})`, ok);
+      };
+      await checkTitle('[data-alf-visit-title]', '家', '家');
       { const ng = await textProblems(page, '[data-alf-visit]'); check(`⑥ 訪ねた家の部屋の並びがはみ出さない・字が切れない(${v.id})`, ng.length === 0, [...new Set(ng)].join(' / ')); }
       // r1115-019 第1弾: フレンドの家の見る専用のタブ(家・町・紹介)。町はその人の助手を札で置く・紹介は人となりだけ(仲良し度・好み・NEW は出さない)
       { await page.locator('[data-alf-vtabs]').waitFor({ timeout: 3000 }).catch(() => {});
@@ -201,11 +211,13 @@ const badgeProblems = (page) => page.evaluate(() => {
         await page.locator('[data-assistant-life-map-sheet-close]').click();
         await page.locator('[data-alf-vview="where"] [data-alf-vtab="bond"]').click();
         await page.locator('[data-alf-vview="bond"] [data-alf-bond-view]').waitFor({ timeout: 5000 }).catch(() => {});
+        await checkTitle('[data-alf-vview="bond"] [data-alf-vview-title]', 'きずな', '助手ライフ');
         const bondV = await page.evaluate(() => { const w = document.querySelector('[data-alf-vview="bond"]'); const t = w ? w.innerText : ''; return { lv: /おなじみ度 Lv\d/.test(t), tiers: w ? w.querySelectorAll('[data-alf-bond-view-tier]').length : -1, mua: /ずっと仲良し/.test(t), kiki: /なかよし/.test(t), none: /Lv\d+ ?(はじめ|なか|ずっと)/.test(t), shelf: !!(w && w.querySelector('[data-alb-shelf]')) }; });
         check(`㉑ きずなに、友情Lv・助手ごとの段(数は出ない)・お気に入りの棚が出る(${v.id})`, bondV.lv && bondV.tiers > 0 && bondV.mua && bondV.kiki && !bondV.none && bondV.shelf, JSON.stringify(bondV));
         await shot(page, `${v.id}-21-vtab-bond`);
         await page.locator('[data-alf-vview="bond"] [data-alf-vtab="profile"]').click();
         await page.locator('[data-alf-vview="profile"] [data-assistant-life-profile-list]').waitFor({ timeout: 5000 }).catch(() => {});
+        await checkTitle('[data-alf-vview="profile"] [data-alf-vview-title]', '紹介', '助手ライフ');
         const prof = await page.evaluate(() => { const w = document.querySelector('[data-alf-vview="profile"]'); const t = w ? w.innerText : ''; return { cards: w ? w.querySelectorAll('[data-assistant-life-profile-card]:not([data-assistant-life-profile-card="unmet"])').length : -1, bond: /💗 Lv/.test(t), isNew: !!(w && w.querySelector('[data-assistant-life-profile-new]')), tiers: w ? w.querySelectorAll('[data-assistant-life-profile-tier]').length : -1 }; });
         check(`㉑ 紹介に、会っている助手の札が出る(仲良し度の数・NEW は出ない・段は出る)(${v.id})`, prof.cards > 0 && !prof.bond && !prof.isNew && prof.tiers > 0, JSON.stringify(prof));
         await shot(page, `${v.id}-21-vtab-profile`);

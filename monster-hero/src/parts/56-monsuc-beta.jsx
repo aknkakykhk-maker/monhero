@@ -73,7 +73,7 @@ const msxSeasonOfEvent = (evId) => { const t = String(evId || ''); return /^ev\.
 let msxWearNow = null;
 const msxWearSet = (w) => { msxWearNow = w && typeof w === 'object' ? w : null; };
 // その育成の、いまの場面の季節(出来事の場面が終わるまで同じ。選んだあとの結果も同じ場面)
-const msxWearSeason = (run) => (run && run.phase === 'event' && run.out && run.out.ev ? msxSeasonOfEvent(run.out.ev.id) : '');
+const msxWearSeason = (run) => (run && run.phase === 'event' && run.out && run.out.ev ? (run.out.ev.show && run.out.ev.show.kind === 'xmas' ? 'santa' : msxSeasonOfEvent(run.out.ev.id)) : ''); // 作り込んだクリスマスの行事(芯の SHOW)はサンタの服
 // その助手に出す服の id('' いつもの服)。undefined … 何もしない
 const msxWearFor = (aid) => {
   const w = msxWearNow;
