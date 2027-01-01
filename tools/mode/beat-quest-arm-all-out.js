@@ -11,7 +11,9 @@ const ROOT = path.resolve(__dirname, '..', '..'), A = process.argv.slice(2), opt
 const [W, H] = opt('--size', '844x390').split('x').map(Number), JOBS = Number(opt('--jobs', 4)), EP = Number(opt('--ep', 1)), LIMIT = Number(opt('--limit', 0.12)), ONLY = opt('--only', '').split(',').filter(Boolean), SP = opt('--sp', '').split(',').filter(Boolean);
 const HIGH = '背の3倍より高く跳び、画面の外から落ちてくるのが見せ場(これより引くと、2体が豆つぶになる)', RUN = '画面の外へ駆け抜けて、戻ってくるのが見せ場';
 const WANT = { 'yggdrasil/苺大噴': HIGH, 'ark/終焉に救いを与えよ': HIGH, 'zan/メテオドライブ': HIGH, 'melody/ぞうさんスタンプ': HIGH, 'melody/パウンドメテオ': HIGH, 'kuromy/バク空中落下プレス': HIGH, 'ham/ドラゴンキック': HIGH, 'illumine/アサルトアロー': HIGH, 'pixie/ギガライトニング': '敵を空の雷雲まで吸い上げるのが見せ場',
-  'pixie/はり手': RUN, 'kuromy/バク突進ずつき': RUN, "kuromy/KUROMI'S5アタック": RUN, 'ark/導け神光の道標': RUN };
+  'pixie/はり手': RUN, 'kuromy/バク突進ずつき': RUN, "kuromy/KUROMI'S5アタック": RUN, 'ark/導け神光の道標': RUN,
+  // 熟練の技のランク5(--jk でも、ここに書いた物だけは赤にしない)
+  'tiger/bq:Tiger・氷狼一刀': '目に見えない速さで画面の外まで駆けぬけて、すぐ戻るのが見せ場', 'mocchi/bq:Mocchi・天下もち祭り太鼓': '外へ出るのは本人でなく、終わりに走って横切る、小さいモッチー' };
 const SRC = fs.readFileSync(path.join(__dirname, 'beat-quest-wield-shots.js'), 'utf8'), cut = (a, b) => SRC.slice(SRC.indexOf(a), SRC.indexOf(b)), { INIT, BATTLE, MIME } = Function(`${cut('const MIME', 'const INIT')}${cut('const INIT', '// 1戦を作る')}${cut('const BATTLE', '(async () => {')};return { INIT, BATTLE, MIME };`)();
 // 戦いを作る所までは撮る道具と同じ物を使い、画面へは渡さない
 const MAKE = `(${BATTLE.toString().replace(/if \(!window\.__st\)[\s\S]*?\n(?=\s*await BEAT_QUEST_STORE)/, '').replace(/await BEAT_QUEST_STORE\.update\(\(\) => \(\{ battle: null \}\)\);[\s\S]*?battle: b \}\)\);/, 'window.__b = b;')})`;
@@ -70,5 +72,5 @@ const MAKE = `(${BATTLE.toString().replace(/if \(!window\.__st\)[\s\S]*?\n(?=\s*
   if (has('--keys')) for (const r of done) if (r.big && Object.keys(r.big).length) console.log(`  絵 ${r.sp} ${r.動き}: ${Object.entries(r.big).map(([k, v]) => `${k} ${v.join('/')}`).join(' ')}`);
   const lack = done.filter((r) => r.lack && r.lack.length); console.log(`はみ出し ${bad.length} / ${done.length}・描けない ${ng.length} ${ng.slice(0, 5).map((r) => `${r.sp} ${r.動き} ${r.NG}`).join(' / ')}・入らない絵 ${lack.length} ${lack.slice(0, 5).map((r) => `${r.sp} ${r.動き} ${r.lack.join(' ')}`).join(' / ')}`, errs.length ? [...new Set(errs)].slice(0, 4) : 'エラー0');
   if (opt('--out', '')) fs.writeFileSync(path.resolve(opt('--out')), JSON.stringify(done.map(({ box, ...r }) => r), null, 1)); await br.close(); srv.close();
-  if (has('--jk') && (!done.length || (W > H && bad.length) /* 縦は、前からある技も少し出る作りなので、数を出すだけ */ || ng.length || errs.length || done.some((r) => r.見えない))) { if (done.some((r) => r.見えない)) console.log('体を1度も数えていない', done.filter((r) => r.見えない).map((r) => r.技).join(' ')); process.exitCode = 1; }
+  if (has('--jk') && (!done.length || (W > H && bad.some((r) => !WANT[`${r.fam}/${r.動き}`])) /* 縦は、前からある技も少し出る作りなので、数を出すだけ */ || ng.length || errs.length || done.some((r) => r.見えない))) { if (done.some((r) => r.見えない)) console.log('体を1度も数えていない', done.filter((r) => r.見えない).map((r) => r.技).join(' ')); process.exitCode = 1; }
 })();
