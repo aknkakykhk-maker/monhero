@@ -130,6 +130,16 @@ const BEAT_QUEST_FIELD_CSS = `
  .bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-foe-art{--fb:29cqh;--fbb:29cqh;--fh:34cqh;--bh:36cqh}
  .bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-pred{--pb:2px;--pf:20px;gap:0 4px}.bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-pred small{font-size:10px;line-height:1.1}.bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-pred b{flex:0 0 auto;-webkit-text-stroke-width:4px}.bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-pred em{padding:0 6px;font-size:11px;line-height:1.3}
 }
+/* 技や防御の札が多くて、戦場が150pxより低い縦: 絵は小さくしても消さない。敵は順番の顔の左・ダメージの札(--th = 札の上の端)の上に立たせる。EX の板を開いている時と戦利品を選ぶ時は、それぞれの決まり(39-beat-quest-ex-ui.jsx・39-beat-quest-loot.jsx) */
+@container bqpf (max-height:149.9px){
+ .bqv-camp .bqp-main:not(.bqp-wide,[data-bqlo],:has(.bqx-p)) .bqp-field .bqp-foe-art.bqp-foe-art{--th:52px;--fr:calc(136px - 26.5cqw);--fb:var(--th);--fh:calc(100cqh - var(--th) - 44px)}.bqv-camp .bqp-main:not(.bqp-wide,[data-bqlo],:has(.bqx-p)) .bqp-field .bqp-foe-art.bqfl{--fr:108px;--fbb:var(--th);--bh:calc(100cqh - var(--th) - 44px)}
+}
+/* もっと低い時(札の上に立つ所が無い): 味方3体を左へ寄せ、敵はダメージの札の左に並べる。敵の番の順番の顔は、札の裏に半分隠れるので出さない */
+@container bqpf (max-height:127.9px){
+ .bqv-camp .bqp-main:not(.bqp-wide,[data-bqlo],:has(.bqx-p)) .bqp-field .bqp-foe-art.bqp-foe-art{--fr:calc(50cqw + 2px);--fw:17cqw;--fb:5px;--fh:min(46px,100cqh - 70px)}.bqv-camp .bqp-main:not(.bqp-wide,[data-bqlo],:has(.bqx-p)) .bqp-field .bqp-foe-art.bqfl{--fr:calc(50cqw + 4px);--fbb:5px;--bh:min(50px,100cqh - 66px);--bw:20cqw}
+ .bqv-camp .bqp-main:not(.bqp-wide,[data-bqlo],:has(.bqx-p)) .bqp-field .bqp-allies .f{--w:19cqw;--h:min(34px,100cqh - 72px)}.bqv-camp .bqp-main:not(.bqp-wide,[data-bqlo],:has(.bqx-p)) .bqp-field .bqp-allies .p0{--l:6cqw;--b:4px}.bqv-camp .bqp-main:not(.bqp-wide,[data-bqlo],:has(.bqx-p)) .bqp-field .bqp-allies .p1{--l:-3cqw!important;--b:12px}.bqv-camp .bqp-main:not(.bqp-wide,[data-bqlo],:has(.bqx-p)) .bqp-field .bqp-allies .p2{--l:15cqw;--b:12px}
+ .bqv-camp .bqp-main:not(.bqp-wide,[data-bqlo],:has(.bqx-p)) .bqp-field.foeturn .bqp-order{display:none}
+}
 /* ── 横 ── 左に戦場、右に行動。順番の顔は右の端に縦、敵はその左 */
 @container bqcamp (min-aspect-ratio:1/1){
  .bqp-field{--pb:3px;--pf:24px;--fr:34px;--fb:23cqh;--fbb:28cqh;--fw:38cqw;--fh:54cqh;--bh:57cqh;--bw:42cqw}
