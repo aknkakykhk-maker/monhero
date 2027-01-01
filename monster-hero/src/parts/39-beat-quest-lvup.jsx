@@ -256,7 +256,7 @@ ${BEAT_QUEST_NUM_FACE}
 .bqlu .ttl{left:7cqw;right:7cqw;top:calc(4cqh + var(--mh-sa-top,0px))}
 .bqlu .list{left:0;right:0;top:calc(4cqh + 21cqw + var(--mh-sa-top,0px));bottom:calc(3cqh + var(--mh-sa-bottom,0px));gap:1.5cqh}
 .bqlu .n1{--nm:20px;--lv:min(90cqw / var(--em),17cqh);--st:clamp(13px,2cqh,17px)}
-.bqlu .n1 .u{display:grid;grid-template-rows:minmax(0,1fr) auto}.bqlu .n1 .tx{padding:1cqh 5cqw 0}.bqlu .n1 .nm{text-align:center}.bqlu .n1 .lv{justify-content:center}.bqlu .n1 ul{margin-top:1.6cqh}
+.bqlu .n1 .u{display:grid;grid-template-rows:minmax(0,1fr) auto}.bqlu .n1 .art{margin:0 4cqw} /* 喜んで傾く時も、尻尾と武器の先が画面の端で切れない余裕 */.bqlu .n1 .tx{padding:1cqh 5cqw 0}.bqlu .n1 .nm{text-align:center}.bqlu .n1 .lv{justify-content:center}.bqlu .n1 ul{margin-top:1.6cqh}
 .bqlu :is(.n2,.n3){--nm:14px;--lv:min(51cqw / var(--em),10cqh);--st:clamp(10px,2.9cqw,13px)}.bqlu :is(.n2,.n3) li{padding-inline:.35em}.bqlu :is(.n2,.n3) li em{letter-spacing:-.04em;font-size:1.05em}
 .bqlu :is(.n2,.n3) .u{display:grid;grid-template-columns:45cqw minmax(0,1fr);align-items:center;padding-right:3cqw}.bqlu :is(.n2,.n3) .art{height:100%}.bqlu :is(.n2,.n3) .art :is(img,canvas){inset:0 10%;width:80%!important} /* 跳ねて大きくなる時も、武器が画面の端で切れない幅 */.bqlu :is(.n2,.n3) ul{margin-top:6px}
 .bqlu .n2 .list{grid-template-rows:repeat(2,minmax(0,1fr))}.bqlu .n3 .list{grid-template-rows:repeat(3,minmax(0,1fr))}

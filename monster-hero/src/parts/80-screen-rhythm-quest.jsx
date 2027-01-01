@@ -3369,9 +3369,9 @@ button.mhbh-boss{color:inherit;text-align:left;cursor:pointer}button.mhbh-boss:a
 .mhbh-mem{--rm:calc(100cqh - var(--pl));--z:min(43cqw,var(--rm)*.8);--up:0px;z-index:1}
 .mhbh-mem .art{max-width:none;position:absolute;left:calc(50% - var(--z)/2);bottom:calc(var(--pl) + var(--up));width:var(--z);height:var(--z);object-fit:contain;object-position:50% 100%;pointer-events:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
 .mhbh-mem.mid{z-index:0;--z:calc(min(43cqw,var(--rm)*.8)*.87);--up:min(35cqw,var(--rm) - var(--z)*1.02)}
-.mhbh-party:not(:has(>.mhbh-mem:nth-child(3))) .mhbh-mem{--z:min(33cqw,var(--rm)*.7);--up:0px} /* まだ3体そろわない時は、横に並ぶ */
-@container (max-height:180px){.mhbh-party .mhbh-mem.mhbh-mem{--z:min(27cqw,var(--rm)*1.45);--up:0px}.mhbh-party .mhbh-mem.mid .sh{display:none!important}} /* 背の低い縦(320×568): 奥へ下げる高さが無いので、横に並べて大きく */
-.mhbh-party:has(>.mhbh-mem:only-child),.mhbh-party:has(>.mhbh-mem:first-child:nth-last-child(2)){justify-content:center;grid-template-columns:repeat(auto-fit,33%)}
+.mhbh-party:not(:has(>.mhbh-mem:nth-child(3))) .mhbh-mem{--z:min(43cqw,var(--rm)*.86);--up:0px} /* まだ3体そろわない時は、横に並ぶ(大きさは3体の時と同じ) */
+@container (max-height:180px){.mhbh-party.mhbh-party.mhbh-party .mhbh-mem.mhbh-mem{--z:min(27cqw,var(--rm)*1.45);--up:0px}.mhbh-party .mhbh-mem.mid .sh{display:none!important}} /* 背の低い縦(320×568): 奥へ下げる高さが無いので、横に並べて大きく */
+.mhbh-party:has(>.mhbh-mem:only-child){justify-content:center;grid-template-columns:33%}.mhbh-party:has(>.mhbh-mem:first-child:nth-last-child(2)){grid-template-columns:repeat(2,minmax(0,1fr))} /* 2体は、左右のレーンに1体ずつ */
 .mhbh-mem .sh{display:none;position:absolute;left:calc(50% - var(--z)*.42);width:calc(var(--z)*.84);bottom:calc(var(--pl) + var(--up) - 9px);height:20px;border-radius:50%;background:radial-gradient(closest-side,rgba(18,22,34,.62),rgba(18,22,34,.42) 55%,transparent)!important}.mhbh-party:has(>.mhbh-mem:nth-child(3)) .mhbh-mem.mid .sh{display:block}
 .mhbh-mem .plate{position:absolute;left:0;right:0;bottom:0;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;border:1px solid #4b5a8c;background:#141a36;box-shadow:0 3px 0 #070a1a}
 .mhbh-mem .plate b{max-width:100%;padding:0 4px;font-size:13px;font-weight:900;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
