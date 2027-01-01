@@ -411,6 +411,15 @@ const serve = (flagOn) => new Promise(resolve => {
   ok('マルチの画面が落ちていない', inv.crashed === false);
   ok('マルチの招待で実行時エラーが出ていない', inv.errors.length === 0, inv.errors.slice(0, 2).join(' / ') || 'なし');
 
+  // 正月の「あとで引く」は、申請のお知らせの「あとで」とは別。くじの後ろにあるボタンを押さない。
+  const closeOtherNotice = async (page, clickText) => {
+    const later = page.locator('[data-newyear-omikuji] [data-newyear-close]').filter({ hasText: /^あとで引く$/ });
+    const guide = page.locator('[role="dialog"][aria-label*="ワンポイントアドバイス"], [data-monsuc-story-skip-notice]').getByRole('button', { name: '閉じる', exact: true }).first();
+    if (await later.isVisible()) await later.click();
+    else if (await guide.isVisible()) await guide.click();
+    else await clickText('^(受け取る|閉じる|OK|確認|次へ|はじめる|決定|スキップ|あとで|あとで読む)$');
+  };
+
   // ⑧ 届いた申請の目立たせ方(HOME・プロフィールのバッジ / 起動時の助手の知らせ / 「申請」タブを先に開く)
   const runBadgeScenario = async () => {
     const fake = createFakeFriendsServer();
@@ -459,14 +468,21 @@ const serve = (flagOn) => new Promise(resolve => {
       // 割り込む別の案内だけを閉じる(フレンドの知らせの「あとで」は押さない)
       for (let round = 0; round < 40; round++) {
         if (await page.evaluate(() => !!document.querySelector('[data-friend-request-notice]'))) break;
-        await clickText('^(受け取る|閉じる|OK|確認|次へ|はじめる|決定|スキップ|あとで|あとで読む)$'); // マーケットの告知などの「あとで」も閉じる。フレンドの知らせが出たら上で抜けるので、そちらの「あとで」は押さない
+        await closeOtherNotice(page, clickText); // マーケットの告知などの「あとで」も閉じる。フレンドの知らせが出たら上で抜けるので、そちらの「あとで」は押さない
         await page.waitForTimeout(400);
       }
+      out.omikujiClosed = !(await page.locator('[data-newyear-omikuji]').isVisible());
+      out.noticeInFront = await page.evaluate(() => {
+        const later = document.querySelector('[data-friend-notice-later]');
+        if (!later) return false;
+        const r = later.getBoundingClientRect();
+        return later.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+      });
       out.noticeShown = await page.evaluate(() => !!document.querySelector('[data-friend-request-notice]'));
       out.noticeText = await page.evaluate(() => (document.querySelector('[data-friend-request-notice]') || {}).innerText || '');
       if (process.env.FRIENDS_SHOT_DIR) await page.screenshot({ path: path.join(process.env.FRIENDS_SHOT_DIR, '7-request-notice.png') });
       // 「あとで」で閉じても申請は残り、HOMEの赤いバッジに件数が出る
-      await page.evaluate(() => document.querySelector('[data-friend-notice-later]')?.click());
+      await page.locator('[data-friend-notice-later]').click({ timeout: 5000 });
       await page.waitForTimeout(400);
       out.noticeClosed = await page.evaluate(() => !document.querySelector('[data-friend-request-notice]'));
       out.homeBadge = await page.evaluate(() => (document.querySelector('[data-home-friend-badge]') || {}).innerText || '');
@@ -496,7 +512,9 @@ const serve = (flagOn) => new Promise(resolve => {
     return out;
   };
   const badge = await runBadgeScenario();
+  ok('申請のお知らせの上におみくじが残っていない', badge.omikujiClosed === true);
   ok('申請が届いていると、起動後のHOMEで助手が知らせる', badge.noticeShown === true && /とどいた子さんからフレンド申請/.test(badge.noticeText), `${badge.noticeText}`);
+  ok('申請の「あとで」がほかの案内に隠れず、画面から押せる', badge.noticeInFront === true);
   ok('「あとで」で知らせを閉じられる', badge.noticeClosed === true);
   ok('HOME左上のプロフィールに、申請の件数の赤いバッジが出る', badge.homeBadge === '1', `${badge.homeBadge}`);
   ok('プロフィールのフレンドのボタンにも赤いバッジと文言が出る', badge.profileBadge === '1' && /申請\s*1/.test(badge.profileText), `${badge.profileBadge} / ${badge.profileText}`);
@@ -553,9 +571,10 @@ const serve = (flagOn) => new Promise(resolve => {
       // 起動時のお知らせのまとめ(新しいお知らせが◯件)は「あとで読む」で閉じる(2026-10-09 から。新曲の告知が重なると出る)
       for (let round = 0; round < 60; round++) {
         if (await page.evaluate(() => !!document.querySelector('[data-confirm-sheet]'))) break;
-        await clickText('^(受け取る|閉じる|OK|確認|次へ|はじめる|決定|スキップ|あとで|あとで読む)$');
+        await closeOtherNotice(page, clickText);
         await page.waitForTimeout(400);
       }
+      out.omikujiClosed = !(await page.locator('[data-newyear-omikuji]').isVisible());
       out.sheet = await page.evaluate(() => (document.querySelector('[data-confirm-sheet]') || {}).innerText || '');
       out.urlAfter = await page.evaluate(() => window.location.search);
       if (process.env.FRIENDS_SHOT_DIR) await page.screenshot({ path: path.join(process.env.FRIENDS_SHOT_DIR, '10-link-ask.png') });
@@ -571,6 +590,7 @@ const serve = (flagOn) => new Promise(resolve => {
     return out;
   };
   const link = await runLinkScenario();
+  ok('招待リンクの確認の上におみくじが残っていない', link.omikujiClosed === true);
   ok('招待リンクで開くと、相手の名前つきで申請の確認が出る', /リンクの子さんにフレンド申請/.test(link.sheet || ''), `${link.sheet}`);
   ok('リンクのコードはURLから消える(再読み込みで二度出ない)', !/friend=/.test(link.urlAfter || ''), `${link.urlAfter}`);
   ok('「申請する」で、リンクのコードの持ち主へ申請が作られる', !!link.row && link.row.status === 'pending');

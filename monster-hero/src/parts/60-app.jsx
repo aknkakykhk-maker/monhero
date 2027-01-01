@@ -27681,6 +27681,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       {/* フレンド申請が届いているとき、起動して最初にHOMEへ来たところで助手が知らせる。
           閉じたら、同じ申請の組み合わせではこの起動のあいだ出さない(保存はしない。次の起動でまだ届いたままなら、また知らせる) */}
       {bootPhase==='GAME'&&gameState==='HOME'&&onboarded&&tutorialStep==null&&kikiIntroStep==null&&momosukeIntroStep==null&&!eventReplay&&!newyearScreen&&!newyearDue&&!rhythmEventStoryPending&&updateGuideQueue.length===0
+        &&!dailyMasuAdvice&&!loginBonusPopup&&!updateNotice&&!rhythmHellGuide&&!successScreenOpen&&!xmasNovelOpen
+        &&!(EVENT_REPLAY_RELEASE_FLAGS.monsucStoryEp2&&monsucStorySkip&&monsucStorySkip.skippedAt>0&&!monsucStorySkip.shownAt)
         &&RELEASE_FLAGS.friends===true&&friendRequestInfo.count>0&&friendNoticeDismissed!==(friendRequestInfo.ids||[]).join(',')&&(
         <HomeFriendRequestNotice
           activeAssistant={activeAssistant} count={friendRequestInfo.count} names={friendRequestInfo.names}
