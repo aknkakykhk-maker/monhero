@@ -2638,7 +2638,7 @@ const beatQuestPortMemberMark = (b, i) => {
 const BEAT_QUEST_PORT_BATTLE_CSS = `
 .bqv-bar .bqpt-sh{position:absolute;left:0;top:0;bottom:46%;z-index:2;background:linear-gradient(#f2feff,#7fdcff 45%,#3aa6e6);box-shadow:inset 0 0 0 1px #ffffffb0;opacity:.92}
 .bqp-sub .tag.shield{background:#0f4a78;color:#dff6ff}
-.mhqs .brace-stamp[data-beat-quest-port-stamp]{top:78%;font-size:min(9.6cqw,13cqh,46px);line-height:1.1;color:#eefbff;-webkit-text-stroke-color:#12497a}.mhqs .brace-stamp[data-beat-quest-port-stamp=revive]{color:#fff3c4;-webkit-text-stroke-color:#5a2478}
+.mhqs .brace-stamp[data-beat-quest-port-stamp]{top:78%;font-size:min(9cqw,13cqh,46px);line-height:1.1;color:#eefbff;-webkit-text-stroke-color:#12497a}.mhqs .brace-stamp[data-beat-quest-port-stamp=revive]{color:#fff3c4;-webkit-text-stroke-color:#5a2478}
 .mhqs .brace-stamp[data-beat-quest-port-stamp=steal]{color:#ffe1f2;-webkit-text-stroke-color:#5c123f;animation-delay:1.05s}.mhqs .brace-stamp[data-beat-quest-port-stamp=hold]{animation-delay:.95s}
 .mhqs .brace-stamp[data-beat-quest-port-stamp][data-by=foe]{top:18.5%}
 /* 横長では、数字が上の中ほどか右下に出るので、味方の番は左下。敵の番は下にライフの札が並ぶので、技の名前のすぐ下 */
