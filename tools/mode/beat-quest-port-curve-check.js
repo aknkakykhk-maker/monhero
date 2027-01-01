@@ -15,7 +15,7 @@ const scaledHp = (hp, no) => Math.round(Math.round(hp * Q.beatQuestArmFoeUp(no)[
 const all = cases();
 assert(all.some(r => r.no === 4 && r.size === 2 && r.mode === 'story'));
 for (const mode of ['story', 'lap']) {
-  assert.deepEqual(all.filter(r => r.mode === mode).map(r => r.no), range(1, 20));
+  assert.deepEqual(all.filter(r => r.mode === mode).map(r => r.no), range(1, 30)); // 島まで照合する
   const s = fixed(11, 1, 0, mode);
   const b = begin(s, { no: 11, mode, seed: seedOf(0, 11) });
   assert.equal(b.run.step, 0);
@@ -23,7 +23,7 @@ for (const mode of ['story', 'lap']) {
   assert(unguarded(b).shots >= b.foe.techs.length);
 }
 assert(Q.powerOn);
-for (const no of range(3, 20)) {
+for (const no of range(3, 30)) {
   assert(Q.BEAT_QUEST_STORY_POWER[no] && Q.BEAT_QUEST_LAP_POWER[no], '物語か周回の強さの表が無い 第' + no + '話');
 }
 for (const no of [8, 9, 10]) {

@@ -12,7 +12,7 @@ const BEAT_QUEST_PLACE_AMB = Object.freeze({
 // 第2章から先の場所の音。左は、台本の場所の名前(<…・仮> の中)か、背景の名前。無い所は、上の表 → 空気の音
 const BEAT_QUEST_FAR_AMB = Object.freeze(Object.fromEntries(Object.entries({
   bqHarbor: 'pier breakwater_dawn bq2_pier bq2_breakwater_dawn bq2_harbor_clear island_quay bq3_island_quay lighthouse bq2_lighthouse_day', bqHarborIn: 'harbor_inn harbor_inn_night bq2_harbor_inn bq2_inn_room_night',
-  bqLight: 'rock_bridge bq2_fog_bridge bq2_lighthouse_night', bqAbyss: 'undersea_passage undersea_hall bq2_undersea_passage bq2_undersea_hall', bqIsland: 'island_beach chest_cape chest_cape_color bq3_beach bq3_chest_cape bq3_chest_cape_color',
+  bqLight: 'rock_bridge bq2_fog_bridge bq2_lighthouse_night', bqAbyss: 'undersea_passage undersea_hall bq2_undersea_passage bq2_undersea_hall', bqIsland: 'island_beach bq3_beach', bqCape: 'chest_cape chest_cape_color bq3_chest_cape bq3_chest_cape_color',
   bqForest: 'island_grove herb_hill bq3_grove bq3_herb_hill forest_edge forest_square forest_shelf forest_counter forest_garden forest_gate forest_morning forest_evening mist_flower', bqInsects: 'forest_stump forest_red forest_deep mist_garden night_gate night_garden thunder_night tower_bench', bqBrook: 'forest_spring forest_brook mist_pond',
   bqSquare: 'bell_town bq3_bell_town belcanto_square bq4_square sand_market sand_square clock_street clock_workshop clock_bridge tower_square', bqCanal: 'belcanto_yard bq4_yard', bqCavern: 'forest_hollow sand_road sand_deep mist_stone',
   bqClock: 'clock_hall clock_box clock_spring clock_gate clock_factory', bqStars: 'night_star night_watch sky_stair sky_shelf sky_window sky_bridge sky_wall sky_lights sky_wings sky_stage',
@@ -22,8 +22,9 @@ const BEAT_QUEST_FAR_AMB = Object.freeze(Object.fromEntries(Object.entries({
   bqCellar: 'chest_storehouse bq3_storehouse belcanto_flue belcanto_hut belcanto_chains bq4_flue bq4_hut bq4_chains thunder_wood thunder_dais clock_wire mist_stand night_stable night_platform night_back tower_store tower_core sand_cart',
   bqWind: 'belcanto_gate bq4_gate forest_exit sand_entrance sand_gate sand_well thunder_doorstep thunder_cargo thunder_dawn mist_gate mist_bridge mist_stage mist_dawn night_dawn sky_release',
 }).flatMap(([amb, at]) => at.split(' ').map((x) => [x, amb]))));
-// 第2章から先で、読む場面に曲が鳴る唯一の所(社長 r1226-748「ここだけ曲を鳴らす」)。第2章第10話、ミーアの歌が戻る行から、その場面の終わりまで。それまでは環境音だけ
-const BEAT_QUEST_FAR_SONG = Object.freeze({ 20: Object.freeze({ from: 'おかえりなさーい！ ……あっ。歌う前に、言っちゃった', bgm: 'monsuc_training' }) });
+// 第2章から先で、読む場面に曲が鳴るのは、この2か所だけ(社長 r1226-748「ここだけ曲を鳴らす」)。第2章第10話、ミーアの歌が戻る行から、その場面の終わりまで。それまでは環境音だけ
+const BEAT_QUEST_FAR_SONG = Object.freeze({ 20: Object.freeze({ from: 'おかえりなさーい！ ……あっ。歌う前に、言っちゃった', bgm: 'monsuc_training' }),
+  30: Object.freeze({ from: '今度は、ぼくにも聞こえるっちー！', bgm: 'monsuc_menu' }) }); // 第3章第10話、八つの音が箱に戻る行から場面の終わりまで(r1226-765)
 const BEAT_QUEST_AIR = 'bqAir'; // 音を全部消す所にも、ごく小さい空気の音を残す(故障に聞こえないように)
 // 話ごとの、戻る曲(back)と、勝った行で鳴る1回の音(win)。行の決め rows … [文の頭か一部, { bgm・amb・cue }]。
 //   曲は打楽器の少ない物から順に。「村の太鼓は鳴らない」と何度も書いてあるので、打楽器の多い曲は第10話で初めて出す
@@ -139,6 +140,7 @@ const BEAT_QUEST_CUE_SE = Object.freeze({
   joinBell: [['se-xmas-bell-toll-omen', -18, 200]], joinSteps: [['se-xmas-steps-wood', -15, 200]],
   bqHeart: [['se-xmas-heartbeat-slow', -16, 300]], bqMill: [['se-bq-s-mill', -8, 300]], bqStick: [['se-bq-s-stick', -9, 200], ['se-bq-s-stick', -12, 420]], bqPots: [['se-bq-s-pots', -9, 250]],
   bqTaiko: [['se-bq-s-taiko', -8, 100], ['se-bq-s-taiko', -7, 650]], bqTaikoFar: [['se-bq-s-taiko', -22, 300], ['se-bq-s-taiko', -22, 1500]], bqApplause: [['se-flower-story-applause', -12, 100]],
+  bqDock: [['se-bq-ship-dock', -10, 0]], bqCart: [['se-bq-cart-run', -14, 0]], // 第3章: 夜の船が桟橋に着く(「ごつん」は 1.2 秒。画面のゆれ shakeAt と合わせる)/ 荷車が走る
 });
 // 戦いの前に読んでおく曲。地図・お話のあいだに、手下の曲だけ。ボスの曲は先に読まない(戦いのあいだに取り寄せると、遅い回線で、番の演奏の曲と取り合う。届くまでは前の曲が続く)
 const beatQuestBgmNext = () => (beatQuestBgmSceneNow === 'map' ? BEAT_QUEST_BGM.minion : null);

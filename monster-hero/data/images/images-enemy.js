@@ -79,7 +79,7 @@ const BQ_SCORE_AVATAR_IMG = "images/monsters/bq-score-avatar.png?v=19aa34a38685"
 const BQ3_SAND_CRAB_IMG = "images/monsters/bq3-sand-crab.png?v=53f65dc0b4a4";
 const BQ3_NEST_BIRD_IMG = "images/monsters/bq3-nest-bird.png?v=44c8dfa7b3b0";
 const BQ3_HERMIT_CRAB_IMG = "images/monsters/bq3-hermit-crab.png?v=ff170a024636";
-const BQ3_TAG_SERPENT_IMG = "images/monsters/bq3-tag-serpent.png?v=906a2ffe4102";
+const BQ3_TAG_SERPENT_IMG = "images/monsters/bq3-tag-serpent.png?v=ea19300d1b89";
 // 第51話「砂棚の小ガニ」の絵(2026-12-20 ぽっけ作)。種族は仮のまま、絵だけ(BEAT_QUEST_STORY_FOES の look)
 const BQ6_SAND_SHELF_CRAB_IMG = "images/monsters/bq6-sand-shelf-crab.png?v=b85490d4a0d0";
 const BQ_SCORE_AVATAR_DYE_MASK = "images/monsters/bq-score-avatar-dye-mask.PNG?v=dd3ece325963";

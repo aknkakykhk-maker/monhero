@@ -31,6 +31,7 @@ const beatQuestPortStage = (foe) => {
   return BEAT_QUEST_PORT_STAGE.get(no);
 };
 const beatQuestFoeStageOf = (foe) => {
+  if (foe && beatQuestIslandEpisode(foe.port?.no)) { const z = foe.kind === 'boss' || foe.port.no === 30 ? beatQuestIslandStage(foe) : null; return foe.kind === 'boss' ? z : null; } // 第30話の大波は、道中の間に絵を用意しておく
   if (foe && foe.port && foe.kind === 'boss') return beatQuestPortStage(foe);
   const key = foe && (foe.kind || 'boss') === 'boss' && (foe.look || foe.sp), z = key && Object.prototype.hasOwnProperty.call(BEAT_QUEST_FOE_STAGE, key) ? BEAT_QUEST_FOE_STAGE[key] : null;
   const art = z && typeof BEAT_QUEST_STORY_BOSS_ART === 'object' && BEAT_QUEST_STORY_BOSS_ART ? BEAT_QUEST_STORY_BOSS_ART[z.no] : null;
@@ -71,6 +72,8 @@ const BEAT_QUEST_FOE_RIG = (() => {
       joint(o, 500 + side * 140, 478, side * (.05 * p.lag + .12 * p.k), E(104, 239, Math.abs(x - 500)) * E(410, 530, y) * (1 - E(755, 866, y)));
       puff(o, x, y, 494, 532, 135, .04 * p.beat);
     }, [238, 506]),
+    // 島の9体(39-beat-quest-island-stage.jsx)
+    ...(typeof beatQuestIslandRigs === 'function' ? beatQuestIslandRigs(portRig, E, joint, tide, puff) : {}),
     // 冠と両翼。水盤を軸に翼を開き、冠だけ一拍遅れる。
     port12: portRig(4, [1, 3], (o, x, y, p) => {
       const side = x < 500 ? -1 : 1;
@@ -350,13 +353,14 @@ const beatQuestBraceReel = (p, q, h, d) => {
   return { ...p, x: k(p.x || 0, d * h * 0.07), y: k(p.y || 0, 0) - hop, r: k(p.r || 0, d * lean), spin: k(p.spin || 0, 0), sx: k(p.sx == null ? 1 : p.sx, 1) * (1 + 0.10 * hit), sy: k(p.sy == null ? 1 : p.sy, 1) * (1 - 0.11 * hit), a: 1 };
 };
 const BeatQuestFoeStage = ({ foe, stage, down, turn, brace = false, open = 0, lit }) => {
-  if (stage.no === 20) down = false;
+  if (stage.no === 20 || beatQuestIslandRace(stage.no)) down = false; // 倒さずに終わる相手
   const pose = !down && foe.port && beatQuestPortPose(foe);
   const PoseBox = foe.port && beatQuestPortPlans(stage.no) ? 'div' : React.Fragment;
+  const back = !!pose && beatQuestIslandEpisode(stage.no) && ['wind', 'surf', 'tune', 'chord'].includes(pose[0]); // 第3章の風と波の幕・音符は、体の後ろ
   const air = pose && stage.no === 20 ? foe.port.breath || 0 : 0;
   const [bad, setBad] = React.useState(false), [live, setLive] = React.useState(false), can = React.useRef(BEAT_QUEST_FOE_GL.usable()).current;
   const r = foe.hp / Math.max(1, foe.hpMax), mood = down ? 'down' : r <= .25 ? 'rage weak' : r <= .5 ? 'rage' : '';
-  const v = { '--hw': stage.hw, '--fx': `${stage.foot[0]}%`, '--fr2': `${stage.foot[1]}%`, '--fy': `${stage.foot[2]}%`, '--up': `${95.5 - stage.foot[2]}%`, '--shade': stage.art.shade ? `url('${stage.art.shade}')` : 'none' };
+  const v = { '--hw': stage.hw, '--tall': stage.tall || 1, '--fx': `${stage.foot[0]}%`, '--fr2': `${stage.foot[1]}%`, '--fy': `${stage.foot[2]}%`, '--up': `${95.5 - stage.foot[2]}%`, '--shade': stage.art.shade ? `url('${stage.art.shade}')` : 'none' };
   return (<>
     <i className="bqfl-sun" aria-hidden="true" />
     <div className={`bqp-foe-art bqfl ${stage.kind} ${mood}${live && !down ? ' live' : ''}${down ? '' : brace ? ' brace' : open ? ' open' : ''}`} data-beat-quest-foe-stage={stage.no} data-pose={pose?.[0]} style={v}>
@@ -364,6 +368,7 @@ const BeatQuestFoeStage = ({ foe, stage, down, turn, brace = false, open = 0, li
       {!down ? <><i className="dust d1" /><i className="dust d2" /><i className="dust d3" /></> : null}
       <i className="shade" /><i className="foot" />
       {stage.prop ? <img className="spin" src={stage.art.prop} alt="" draggable={false} style={{ '--px': `${stage.prop.x}%`, '--py': `${stage.prop.y}%`, '--pw': `${stage.prop.w}%` }} /> : null}
+      {back ? <BeatQuestPortSignal pose={pose} air={air} back /> : null}
       <PoseBox {...(PoseBox === React.Fragment ? {} : { className: 'bqpt-pose', style: air ? { '--swell': (1 + air*.025) + ' ' + (1 + air*.014) } : undefined })}>
       <div className="body">
         <img className={`art${down ? ' down' : ''}`} src={bad ? beatQuestMonImg(foe.look || foe.sp) : stage.art.body} onLoad={foe.port ? e => beatQuestPortDressed(stage, e.currentTarget) : undefined} onError={() => setBad(true)} alt="" draggable={false} />
@@ -372,7 +377,7 @@ const BeatQuestFoeStage = ({ foe, stage, down, turn, brace = false, open = 0, li
       {foe.port ? <BeatQuestPortSign foe={foe} lit={lit} /> : null}
       {can && !down && !bad ? <BeatQuestFoePuppet art={stage.art} kind={stage.kind} hot={stage.hot} mode={{ charge: turn || brace ? 1 : 0, rage: r <= .5 ? 1 : 0, weak: r <= .25 ? 1 : 0 }} onReady={setLive} /> : null}
       </PoseBox>
-      {pose ? <BeatQuestPortSignal pose={pose} air={air} /> : null}
+      {pose && !back ? <BeatQuestPortSignal pose={pose} air={air} /> : null}
       {brace && !down ? <i className="kamae2" aria-hidden="true"><i /><i /></i> : null}
     </div>
     {open && !down ? <span className="bqfl-open" data-beat-quest-foe-open role="img" aria-label={`ボスの体勢が崩れている。被ダメージ +${open}%`}><i /><b>+{open}%</b></span> : null}
@@ -390,6 +395,8 @@ const beatQuestFoeImg = (foe) => {
 const BEAT_QUEST_FOE_FX = { mode: () => beatQuestFxLen() }; // 技の演出の段('full' ふつう / 'short' 短く / 'none' なし)。味方の技と同じ段を読む(39-beat-quest-aura.jsx)
 const beatQuestFoeFxMode = () => BEAT_QUEST_FOE_FX.mode();
 const BeatQuestFoeEntrance = ({ b, stage, onDone }) => {
+  const [, redraw] = React.useState(0);
+  React.useEffect(() => { let on = true; if (stage.ready) void stage.ready.then(() => { if (on) redraw(1); }); return () => { on = false; }; }, []);
   const long = React.useRef(!BEAT_QUEST_FOE_MET.has(stage.no) && beatQuestFoeFxMode() === 'full').current, hit = long ? 1500 : 240;
   // 逆光が晴れたときから、戦いと同じ位置に糸を出す。縦長でも原画と糸の下端を合わせる。
   const tied = b.foe.port?.no === 19 || (b.foe.port?.no === 20 && !b.foe.port.untied);
