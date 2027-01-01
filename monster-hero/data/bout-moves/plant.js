@@ -160,6 +160,7 @@ Object.assign(MSX_FX_MOVES.plant, {
 MSX_KIT.stretch(MSX_FX_MOVES.plant.デスブルーム, { lead: 340, after: 560, night: 2220, f0: 0.90, f1: 0.68, holds: [[-680, 60, 100], [-50, 20, 220], [192, 10, 50], [342, 10, 50], [482, 10, 50], [780, 330, 200], [1150, 8, 90], [1180, 12, 50], [1500, 50, 90]] });
 // ---- ランク4・5の技だけの、大きい主役(2027-01-01。低いランクは前の動きのまま) ----
 (() => {
+  if (!MSX_KIT.hero) return; // 公開の直後、端末に古い common.js が残っている時は、前の演出のまま動かす
   const renew = (name, o) => MSX_KIT.hero.renew('plant', name, o);
   // ---- 技ごとの場の色と、大きい主役(2027-01-01。ゴーレムの見本と同じ形)。上の振り付けはそのままに、場と主役を重ねる ----
   // 太い根(ねじれた皮の明暗。白で描いて、その子の色を掛ける)/ 体をつつむミツのかたまり
@@ -232,6 +233,7 @@ MSX_KIT.stretch(MSX_FX_MOVES.plant.デスブルーム, { lead: 340, after: 560, 
 })();
 // ---- 大会の試合だけの、小さな手直し(社長 2027-01-01「ランクの低いやつは前までのような感じで」)。ランク1〜3は前の動きのまま。ランク3にだけ、灯り・輪・粒を少し足す(書き方は common.js の plus) ----
 (() => {
+  if (!MSX_KIT.hero) return; // 公開の直後、端末に古い common.js が残っている時は、前の演出のまま動かす
   MSX_KIT.hero.numAt('plant', { '0,0': ['つっつき', '根っこ', '種ガン', '連続根っこ', '種マシンガン', 'ミツ', '葉っぱブレード', '連続つっつき', '花吹雪', 'フラワービーム'] });
   const plus = (name, o) => MSX_KIT.hero.plus('plant', name, o);
   plus('連続つっつき', { c: '#520a24', l: '#ff7a98', e: [-420, 980], at: [760], r: '#ffd0dc', k: ['plantPetal', 'dot'], n: 20, s: 0.13, tint: (S) => [plantTone(S).edge, plantTone(S).pollen, plantTone(S).glow] });

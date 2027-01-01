@@ -183,6 +183,7 @@ MSX_KIT.stretch(MSX_FX_MOVES.eiki.絶影桜華乱舞, { lead: 380, after: 580, n
 })();
 // ---- ランク4・5の技の、場の色と大きい主役(書き方は common.js の MSX_KIT.hero)。体と腕の振り付けは上の行のまま ----
 (() => {
+  if (!MSX_KIT.hero) return; // 公開の直後、端末に古い common.js が残っている時は、前の演出のまま動かす
   const K = MSX_KIT.hero, { on, live, fx, fy, Z, crumble, ring } = K, H = msxHs, TAU = MSX_FX_TAU, T = MSX_FX_MOVES.eiki, st = (n, o) => K.stage('eiki', n, { ...o, hide: ['white', ...(o.hide || [])] });
   const PET = (c, S, x, y, q, n, z, v, sd = 0, life = 900) => { if (q < 0) return; for (let i = 0; i < n; i++) { const u = q / (life * (0.6 + 0.6 * H(i + sd))); if (u >= 1) continue; const an = i * 2.4 + H(i * 3 + sd), D = v * (0.25 + 0.9 * H(i * 5 + sd)) * msxO3(u); msxPic(c, 'eikPetal', x + Math.cos(an) * D + Math.sin(u * 7 + i) * z * 0.4, y + Math.sin(an) * D * 0.8 + v * 0.7 * u * u, z * (0.55 + 0.7 * H(i * 7 + sd)), 1 - u * u, an + u * 4 * (H(i * 9) - 0.5) * 3, 0.55 + 0.45 * Math.abs(Math.cos(u * 6 + i)), 1); } };
   const flower = (c, x, y, z, a, r, g = 1, tint = '') => msxPic(c, 'eikSakura', x, y, z * msxBk(g), a, r - 0.9 * (1 - msxO3(g)), 1, 1, tint);
@@ -206,6 +207,7 @@ MSX_KIT.stretch(MSX_FX_MOVES.eiki.絶影桜華乱舞, { lead: 380, after: 580, n
 })();
 // ---- 大会の試合だけの、小さな手直し(社長 2027-01-01「ランクの低いやつは前までのような感じで」)。ランク1〜3は前の動きのまま。ランク3にだけ、灯り・輪・粒を少し足す(書き方は common.js の plus) ----
 (() => {
+  if (!MSX_KIT.hero) return; // 公開の直後、端末に古い common.js が残っている時は、前の演出のまま動かす
   MSX_KIT.hero.numAt('eiki', { '0,0': ['桜牙', '花裂き', '花霞斬', '桜月輪', '桜風刃', '桜嵐刃', '千花連刃', '華影緋閃', '桜閃爪', '氷花一閃', '桜月斬華', '緋雪乱刃'] });
   const plus = (name, o) => MSX_KIT.hero.plus('eiki', name, o);
   plus('桜閃爪', { c: '#4a0a18', l: '#ff7a8c', e: [-420, 940], at: [0, 230, 500], r: '#ffc4d4', k: ['pet0', 'pet1'], n: 24, s: 0.12 });

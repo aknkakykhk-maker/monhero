@@ -180,6 +180,7 @@ MSX_FX_MOVES.undine = (() => {
 })();
 // ---- ランク4・5の技の、場の色と大きい主役(書き方は common.js の MSX_KIT.hero)。体と腕の振り付けは上の行のまま ----
 (() => {
+  if (!MSX_KIT.hero) return; // 公開の直後、端末に古い common.js が残っている時は、前の演出のまま動かす
   const { on, live, fx, fy, Z, crumble, ring } = MSX_KIT.hero, T = MSX_FX_MOVES.undine, H = msxHs, TAU = MSX_FX_TAU, undStage = (name, o) => MSX_KIT.hero.stage('undine', name, o);
   const TN = (S) => (S.sp === 'Yaobikuni' ? '#b4ffdc' : ''), WC = (S) => (S.sp === 'Yaobikuni' ? ['#1c8a70', '#f2fff6'] : ['#1690b0', '#f2feff']);
   // ビートクエストの横画面では、体と腕は武器を持つ形で動く。その時の握り手の所(無ければ null = サクセス)
@@ -243,6 +244,7 @@ MSX_FX_MOVES.undine = (() => {
 })();
 // ---- 大会の試合だけの、小さな手直し(社長 2027-01-01「ランクの低いやつは前までのような感じで」)。ランク1〜3は前の動きのまま。ランク3にだけ、灯り・輪・粒を少し足す(書き方は common.js の plus) ----
 (() => {
+  if (!MSX_KIT.hero) return; // 公開の直後、端末に古い common.js が残っている時は、前の演出のまま動かす
   MSX_KIT.hero.numAt('undine', { '0,0': ['アイスブレード', 'アクアウェイブ', 'アクアウィップ', 'スプラッシュ', 'ダブルバレッド', 'プレゼントキッス', 'アイスアロー', 'アクアキッス', 'ドルフィンブロー', 'アイスコフィン', 'ブラッドミスト', 'ジングルベル', 'クリスタルレイン'] });
   const plus = (name, o) => MSX_KIT.hero.plus('undine', name, o);
   plus('ドルフィンブロー', { c: '#123fa6', l: '#8fdcff', e: [-520, 900], at: [0], r: '#c8ecff', sq: 0.34, k: ['drop', 'dot'], n: 20, s: 0.10, y: 0.35, tint: ['', '#d8f4ff'] });

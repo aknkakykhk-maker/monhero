@@ -275,6 +275,7 @@ const msxDizzyLow = (c, S, x, y, q, a, b) => { const e = msxEnv(q, a, b, 100, 16
 })();
 // ---- ランク4・5の技の、場の色と大きい主役(書き方は common.js の MSX_KIT.hero)。体と腕の振り付けは上の行のまま ----
 (() => {
+  if (!MSX_KIT.hero) return; // 公開の直後、端末に古い common.js が残っている時は、前の演出のまま動かす
   const K = MSX_KIT.hero, { on, live, fx, fy, Z, ring } = K, H = msxHs, TAU = MSX_FX_TAU, T = MSX_FX_MOVES.ham, st = (n, o) => K.stage('ham', n, { ...o, hide: ['white', ...(o.hide || [])] });
   const AN = (S, a) => (S.d > 0 ? a : Math.PI - a);
   // 右向きの絵を、画面の向き an で置く(左へ向かう時は、上下が返らないように鏡に映す)
@@ -298,6 +299,7 @@ const msxDizzyLow = (c, S, x, y, q, a, b) => { const e = msxEnv(q, a, b, 100, 16
 })();
 // ---- 大会の試合だけの、小さな手直し(社長 2027-01-01「ランクの低いやつは前までのような感じで」)。ランク1〜3は前の動きのまま。ランク3にだけ、灯り・輪・粒を少し足す(書き方は common.js の plus) ----
 (() => {
+  if (!MSX_KIT.hero) return; // 公開の直後、端末に古い common.js が残っている時は、前の演出のまま動かす
   const plus = (name, o) => MSX_KIT.hero.plus('ham', name, o);
   plus('ドラゴンパンチ', { c: '#0c2266', l: '#8fd4ff', e: [-420, 900], at: [0, 1180], r: '#c8ecff', k: ['dot', 'spark'], n: 20, s: 0.09, tint: ['#9ae4ff', '#ffffff'] });
   plus('大砲屁', { c: '#4a4410', l: '#ffe89a', e: [-700, 800], at: [0, 80, 160], r: '#fff0b8', how: 'stream', t0: -60, life: 420, k: ['puff'], n: 9, s: 0.20, tint: ['#f2e48a', '#fff6cc'] });

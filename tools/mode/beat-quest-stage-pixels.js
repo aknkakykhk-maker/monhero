@@ -4,10 +4,10 @@
 //   node tools/mode/beat-quest-stage-pixels.js --out <今.json> --sp Floriel,Golem --what monsuc                     モンサクの舞台(なかまの全部の技)
 //     [--size 844x390] [--dens 1] [--at " -700,-250,0,160,600"]
 //   node tools/mode/beat-quest-stage-pixels.js --diff <前.json> <今.json>
-//     前の版は、前の版のフォルダにこの道具を写して、そこで動かす
+//     前の版は、前の版のフォルダ(組み立て済み)を RT=<フォルダ> で渡す
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs'), { chromium } = require('playwright');
-const ROOT = path.resolve(__dirname, '..', '..'), A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : d; };
+const ROOT = process.env.RT || path.resolve(__dirname, '..', '..'), A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : d; };
 const [W, H] = opt('--size', '844x390').split('x').map(Number), DENS = Number(opt('--dens', 1)), AT = opt('--at', ' -700,-420,-250,-100,0,60,160,350,600,900').split(',').map(Number), SP = opt('--sp', ''), WHAT = opt('--what', 'own');
 const OUT9 = fs.readFileSync(path.join(__dirname, 'beat-quest-arm-all-out.js'), 'utf8'), SRC = fs.readFileSync(path.join(__dirname, 'beat-quest-wield-shots.js'), 'utf8'), cut = (T, a, b) => T.slice(T.indexOf(a), T.indexOf(b));
 const { INIT, BATTLE, MIME } = Function(`${cut(SRC, 'const MIME', 'const INIT')}${cut(SRC, 'const INIT', '// 1戦を作る')}${cut(SRC, 'const BATTLE', '(async () => {')};return { INIT, BATTLE, MIME };`)(), MAKE = eval(/const MAKE = (.*);/.exec(OUT9)[1]);

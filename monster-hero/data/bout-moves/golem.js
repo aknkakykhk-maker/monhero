@@ -236,6 +236,7 @@ const msxDizzyAt = (c, S, x, y, q, a, b) => { const e = msxEnv(q, a, b, 100, 160
 })();
 // ---- ランク4・5の技。前の行に、変える項目だけを重ねる(前の行は、ビートクエストの敵の専用の技が借りるので残す) ----
 (() => {
+  if (!MSX_KIT.hero) return; // 公開の直後、端末に古い common.js が残っている時は、前の演出のまま動かす
   Object.assign(MSX_FX_DYE, { golemLink: 1, golemLinkv: 1, golemMesh: 1, golemHeel: 1, golemWheel: 1 }); // 手と岩は、体と同じ色にそろえる
   const { H, TAU, ROCK, on, way, shoulder, armed, arm, thud, stepAt, lines, rocks, gHit, dusk, crash } = MSX_KIT.golem, renew = (name, o) => MSX_KIT.hero.renew('golem', name, o);
   // 立ち絵を分けて描く。leg = 前の脚の角度 / back = 後ろの脚 / noL・noR = その腕のひじから先を出さない
@@ -364,6 +365,7 @@ const msxDizzyAt = (c, S, x, y, q, a, b) => { const e = msxEnv(q, a, b, 100, 160
 })();
 // ---- 大会の試合だけの、小さな手直し(社長 2027-01-01「ランクの低いやつは前までのような感じで」)。ランク1〜3は前の動きのまま。ランク3にだけ、灯り・輪・粒を少し足す(書き方は common.js の plus) ----
 (() => {
+  if (!MSX_KIT.hero) return; // 公開の直後、端末に古い common.js が残っている時は、前の演出のまま動かす
   MSX_KIT.hero.numAt('golem', { '0,0': ['でこぴん', 'キック', 'のびーるパンチ', 'ビンタ', '地震', '大ビンタ', 'ハエたたき', '大でこぴん'] });
   const plus = (name, o) => MSX_KIT.hero.plus('golem', name, o);
   plus('ハエたたき', { c: '#6a5206', l: '#ffe060', e: [-420, 860], r: '#fff0a8', sq: 0.30, k: ['grit', 'stone0', 'dot'], n: 14, s: 0.07, y: 0.12, tint: ['', '', '#ffe98a'] });
