@@ -2482,11 +2482,11 @@ const beatQuestLessonOf = (st) => {
 };
 // 第1話を初めて遊ぶ時の3戦で、クリティカル → スーパークリティカル → EX の後の技でトドメ、を必ず見る(r1226-344・346)
 //   印は戦いの状態に持たず、遠征の run と戦いの記録から決める(保存しない)。相棒・成績・「続きから」・やり直しのどれでも同じ順になる
-//   1戦目 … 1回目の攻撃では倒れない(敵のライフは1まで)。まだクリティカルが出ていなければ、次の攻撃で必ず出る。スーパーは2戦目で教えるので、ここではクリティカルまで
+//   1戦目 … 1回目の攻撃では倒れない(敵のライフは1まで)。止まる手前(ライフの9割から上)はなだらかに詰め、上手に叩くほど数字が大きくなる形を守る(beatQuestLessonSoft)。まだクリティカルが出ていなければ、次の攻撃で必ず出る。スーパーは2戦目で教えるので、ここではクリティカルまで
 //   2戦目 … 1回目の攻撃が必ずスーパークリティカル
 //   3戦目 … EX は exFrom から始まり、1回目の攻撃で必ず満タンになる。1回目の攻撃では bossKeep(割合)より下がらない。EX を撃った後の1つ目の技は、足りない時だけ残りのライフまで上げる(必ず倒す)
 //   変えたダメージは、そのまま敵のライフから引き、画面にも出す(出た数字と減ったライフは、いつも同じ)
-const BEAT_QUEST_LESSON3 = Object.freeze({ exFrom: 88, bossKeep: 0.1, hp: Object.freeze([320, 140, 800]) }); // hp … 3戦の敵のライフ(0 … いつもの式のまま)。1戦目とボスは、1回目の攻撃の予測が「止まる所」に当たって1つの数字にならない大きさにする(「上手に叩くほど大きくなる」を見せる所なので)
+const BEAT_QUEST_LESSON3 = Object.freeze({ exFrom: 88, bossKeep: 0.1, hp: Object.freeze([320, 140, 800]), softFrom: 0.9, softBy: 120 }); // hp … 3戦の敵のライフ(0 … いつもの式のまま)。1戦目とボスは、1回目の攻撃の予測が「止まる所」に当たって1つの数字にならない大きさにする(「上手に叩くほど大きくなる」を見せる所なので)
 const beatQuestLessonFight = (run) => (run && Number(run.story) === 1 && run.firstClear === true && !run.lap && !run.replayPlan && Array.isArray(run.foes) && run.foes.length === 3 ? run.step + 1 : 0);
 // 抽選の結果 k(0・1・2)を、教える戦いの分に置き換える。luck … 必ずではなく、くじで当たった分(1回目の攻撃では外して、2回目に回す。95% 以上などの必ず出る分は外さない)
 const beatQuestLessonCrit = (st, k, luck = false) => {
@@ -2502,9 +2502,16 @@ const beatQuestLessonKeep = (st) => {
 const beatQuestLessonLast = (st) => {
   if (beatQuestLessonFight(st.run) !== 3 || !(st.foe.hp > 0)) return false; const ks = st.log.map((l) => l.k); return ks.includes('ex') && ks.lastIndexOf('ally') < ks.indexOf('ex');
 };
+// 1戦目の最初の攻撃: 敵のライフの softFrom(9割)を越えた分だけ、残りの幅に入るように詰める。越えない攻撃は1も変えない。いくら強くても top(= ライフ−1)には届かない
+//   前は top でただ止めていたので、強い相棒は成績80%でも99%でも同じ数字だった
+const beatQuestLessonSoft = (v, hp, top) => {
+  const from = Math.round(hp * BEAT_QUEST_LESSON3.softFrom);
+  return v <= from ? v : Math.min(top, from + Math.floor((top - from) * (1 - Math.exp(-(v - from) / BEAT_QUEST_LESSON3.softBy))));
+};
 // 与えるダメージ v を、教える戦いの分に合わせる(st … 技を当てる前)
 const beatQuestLessonHit = (st, v) => {
-  const keep = beatQuestLessonKeep(st); if (keep) return Math.min(v, Math.max(0, st.foe.hp - keep));
+  const keep = beatQuestLessonKeep(st); if (keep && beatQuestLessonFight(st.run) === 1) return beatQuestLessonSoft(v, st.foe.hp, Math.max(0, st.foe.hp - keep));
+  if (keep) return Math.min(v, Math.max(0, st.foe.hp - keep));
   return beatQuestLessonLast(st) ? Math.max(v, st.foe.hp) : v;
 };
 // EX のたまり方。ボスの前で満タンにせず、ボスは全員そろえて始める(start … 戦いの始め)
@@ -2777,13 +2784,16 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const inscAdd = num(fx.marvUp) * Math.max(0, Math.min(1, num(p.marv))) + (p.full === true ? num(fx.fullUp) : 0) + (chainHit ? SC.up : 0) + fxAdd;
     const gearMul = (beatQuestGearAtkMul(fx, streak * GC.streakStep + (gambleHit ? GC.gambleUp : 0) + inscAdd) / beatQuestGearAtkMul(fx)) * (fx.gamble && !gambleHit ? GC.gambleDown : 1);
     // クリティカル(倍率はダメージが決まった後に掛ける)。物語・修行・今週のボスで同じ。前の会心(型の技だけ・MARVELOUS 55% で ×1.5)はやめた
-    const crit2 = t && !t.help && !beatQuestSupportOf(t) ? beatQuestCritOf(st, now.i, m, t, p, num(sf.crit) + (arm ? arm.crit + beatQuestExCrit(st, now.i) : 0)) : null;
+    // 第1話の教える3戦では、守りながら攻める技(ザンの「ミラージュシフト」など)も、守りの効果を付けたまま、ふつうの攻撃として数える(クリティカル・スーパー・トドメの順を守る)
+    const lessonSup = !!t && !t.help && !!beatQuestSupportOf(t) && beatQuestLessonFight(st.run) > 0;
+    const crit2 = t && !t.help && (!beatQuestSupportOf(t) || lessonSup) ? beatQuestCritOf(st, now.i, m, t, p, num(sf.crit) + (arm ? arm.crit + beatQuestExCrit(st, now.i) : 0)) : null;
     const critHit = !!(crit2 && crit2.k > 0), jkMul = st.jk ? beatQuestJukurenHit(st, now.i, t, critHit, raw) : 1; // 武器の熟練で増える分
     const habitMul = t && t.habit === 'heavy' && !t.own ? 1.2 : 1;
     // 指揮(cheer)の上乗せは、その子の次の攻撃で使い切る
     const cheer = t && !beatQuestSupportOf(t) && Number(m.cheer) > 1 ? Number(m.cheer) : 1;
     if (cheer > 1) m.cheer = 0;
-    if (t && beatQuestSupportOf(t)) { // 支援・回復のわざ: 効き目と、威力の半分のダメージ(r1216-001 Q14-7・時間切れの山場で支える番が丸ごと損にならない)
+    if (lessonSup) { const n = st.log.length; beatQuestSupportApply(st, now.i, t, p, true); st.log.length = n; }
+    if (t && beatQuestSupportOf(t) && !lessonSup) { // 支援・回復のわざ: 効き目と、威力の半分のダメージ(r1216-001 Q14-7・時間切れの山場で支える番が丸ごと損にならない)
       beatQuestSupportApply(st, now.i, t, p, true);
       const a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
       const elMul = beatQuestElAtkMul(beatQuestTechElOf(t, m.el || beatQuestElOf(m.sp)), st.foe.el || beatQuestElOf(st.foe.sp), !!beatQuestFxOn(st.foe, 'elWeak'));
@@ -2801,7 +2811,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       const a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
       // 属性の相性(§13・会心や重撃と同じく装備の上限の外)。わざの属性 × 敵の属性。戦いの始めより前の状態(el が無い)は種族から
       const elMul = beatQuestElAtkMul(beatQuestTechElOf(t, m.el || beatQuestElOf(m.sp)), st.foe.el || beatQuestElOf(st.foe.sp), !!beatQuestFxOn(st.foe, 'elWeak'));
-      const dmg0 = finishHit(beatQuestAtkValue(a) * power * taken * ((st.islandGear ? beatQuestIslandPower(st, m, t, p) : t ? t.power : 10) / 20) * BEAT_QUEST_FORMULA.allyK * (attackMul(attackRate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul * cheer * elMul * armMul);
+      const dmg0 = finishHit(beatQuestAtkValue(a) * power * taken * ((st.islandGear ? beatQuestIslandPower(st, m, t, p) : t ? t.power : 10) / 20) * BEAT_QUEST_FORMULA.allyK * (attackMul(attackRate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul * cheer * elMul * armMul * (lessonSup ? BEAT_QUEST_SUPPORT_HIT : 1));
       // クリティカルは、弱い一撃の補いや敵の受ける割合まで入れた後の数に掛ける(画面の 1.3 倍どおりになる)
       const hit0 = crit2 && crit2.k > 0 ? Math.round(dmg0 * crit2.mul) : dmg0, hit = jkMul === 1 ? hit0 : Math.round(hit0 * jkMul);
       const dmg = arm && t?.form === 'flag' && BEAT_QUEST_NEW4_ON ? 0 : (port ? beatQuestPortDamage(st, hit, critHit) : beatQuestLessonHit(st, hit)) + (st.islandGear ? beatQuestIslandEcho(st, now.i, t) : 0); // まねっこ短剣の追加分

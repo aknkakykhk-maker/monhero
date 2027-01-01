@@ -5,7 +5,9 @@
 //   1戦目 1回目の攻撃では倒れない → 2回目の攻撃までにクリティカル(スーパーは出ない) / 2戦目 1回目がスーパー / ボスの前に EX は満タンにならない →
 //   ボスの1回目の攻撃で満タン → EX の後の1つ目の技(ライガーは EX その物でも)で必ず倒れる / 出た数字は、減ったライフと同じ /
 //   クリア済みの話・ほかの話では、何も変えない / 1戦目の譜面は叩く音符だけ
+//   1戦目の最初の攻撃は、31体 × 出せる技の全部で、成績60〜100%のどこでも下がらず、10%ごとに必ず増え、敵を倒さない(MARVELOUS も成績なりに出る形で見る)
 'use strict';
+process.env.BQ_ALL31 = '1'; // 本公開の31体の技の表でも見る(体験版の3体の表は変わらない)
 const { Q } = require('./beat-quest-measure'), TABLE = process.argv.includes('--table');
 let ng = 0; const ok = (name, cond, note = '') => { if (!cond) ng++; console.log(`${cond ? 'OK' : 'NG'} ${name}${note && !cond ? ` (${note})` : ''}`); };
 // 成績 r の演奏。all … 全部 MARVELOUS
@@ -30,8 +32,8 @@ const fight = (sp, st0, r, choice, ex) => {
   }
   return { st, acts, mine: acts.filter((a) => a.k === 'ally'), lie };
 };
-const PICKS = ['Mocchi', 'Tiger', 'Suezo'], RATES = [0, 0.3, 0.5, 0.6, 0.8, 0.95, 1], bad = { a: [], b: [], c: [], d: [], e: [], f: [], g: [], h: [] };
-for (const sp of PICKS) for (const r of RATES) for (const choice of ['strong', 'weak']) for (const how of ['through', 'resume', 'again']) for (const seed of [5, 77, 4242]) {
+const TRIO = ['Mocchi', 'Tiger', 'Suezo'], PICKS = [...TRIO, ...Q.beatQuestStarterChoices().filter((sp) => !TRIO.includes(sp))], RATES = [0, 0.3, 0.5, 0.6, 0.8, 0.95, 1], bad = { a: [], b: [], c: [], d: [], e: [], f: [], g: [], h: [] };
+for (const sp of PICKS) for (const r of TRIO.includes(sp) ? RATES : [0, 0.6, 0.95, 1]) for (const choice of ['strong', 'weak']) for (const how of TRIO.includes(sp) ? ['through', 'resume', 'again'] : ['through', 'resume']) for (const seed of TRIO.includes(sp) ? [5, 77, 4242] : [5]) {
   const at = `${sp} ${r * 100}% ${choice} ${how} ${seed}`; let st = begin(sp, seed); if (how === 'again') { fight(sp, st, r, choice, true); st = begin(sp, seed + 1); }
   const f1 = fight(sp, st, r, choice, true); if (f1.acts[0].k !== 'ally' || f1.mine[0].over) bad.a.push(at);
   if (!f1.mine.slice(0, 2).some((x) => x.crit === 1) || f1.mine.some((x) => x.crit === 2)) bad.b.push(at);
@@ -55,7 +57,7 @@ ok('EX を撃つと、その EX か、続く1つ目の技で必ず倒れる', !b
 ok('出た数字は、減ったライフと同じ', !bad.g.length, say(bad.g));
 ok('3戦とも勝つ', !bad.h.length, say(bad.h));
 { // 1戦目とボスの最初の技: 成績85%と、クリティカルの無い満点の一歩手前で、違うダメージになる(止まる所に当たると、どう叩いても同じ数字に見える)
-  const flat = []; for (const sp of PICKS) { let st = begin(sp, 5); const hit = (x, r, id) => { const y = Q.beatQuestTurnApply(x, { ...perf(r), mJ: 0, marv: 0, allMarv: false }, id); return y.log[y.log.length - 1].v; };
+  const flat = []; for (const sp of TRIO) { let st = begin(sp, 5); const hit = (x, r, id) => { const y = Q.beatQuestTurnApply(x, { ...perf(r), mJ: 0, marv: 0, allMarv: false }, id); return y.log[y.log.length - 1].v; };
     for (const id of st.members[0].techs) if (hit(st, 0.85, id) >= hit(st, 0.99, id) || hit(st, 0.6, id) >= hit(st, 0.85, id)) flat.push(`${sp} 1戦目 ${hit(st, 0.6, id)}/${hit(st, 0.85, id)}/${hit(st, 0.99, id)}`);
     for (const spear of [false, true]) st = Q.beatQuestRunNext(fight(sp, st, 0.6, 'strong', true).st, party(sp), equip(sp, spear)); const arm = st.members[0].techs.find((id) => (Q.beatQuestTechById(sp, id, st.members[0]) || {}).from === 'arm');
     if (Q.beatQuestTurnNow(st).who !== 'ally') st = { ...st, queue: st.queue.filter((q) => q.who === 'ally') }; if (hit(st, 0.85, arm) >= hit(st, 0.99, arm) || hit(st, 0.6, arm) >= hit(st, 0.85, arm)) flat.push(`${sp} ボス ${hit(st, 0.6, arm)}/${hit(st, 0.85, arm)}/${hit(st, 0.99, arm)}`); }
@@ -67,8 +69,17 @@ ok('3戦とも勝つ', !bad.h.length, say(bad.h));
   const boss = (r) => { let x = fight('Mocchi', begin('Mocchi', 5), r, 'strong', false).st; x = fight('Mocchi', Q.beatQuestRunNext(x, party('Mocchi'), equip('Mocchi', false)), r, 'strong', false).st; return fight('Mocchi', Q.beatQuestRunNext(x, party('Mocchi'), equip('Mocchi', true)), r, 'strong', false).st; };
   ok('案内をやめて EX を撃たなくても、ボスは倒せる', [0.3, 0.6, 1].every((r) => boss(r).over === 'win'));
 }
+{ // 1戦目の最初の攻撃: 成績が上がるほど数字が大きい。MARVELOUS 0 で比べると、本当の成績で止まる所に当たるのを見逃す(2027-01-02)
+  const real = (r) => { const n = 40, m = r >= 1 ? n : Math.round(Math.max(0, r - 0.2) * n); return { rate: r, base: r, crit: false, marv: r >= 1 ? 1 : Math.max(0, r - 0.2), just: 0, done: true, mJ: m, nJ: n, allMarv: r >= 1, full: r >= 1 }; };
+  const down = [], flat = [], dead = []; let n = 0;
+  for (const sp of PICKS) { const st = begin(sp, 5); for (const id of st.members[0].techs) { n++; const v = Array.from({ length: 41 }, (_, k) => { const y = Q.beatQuestTurnApply(st, real((60 + k) / 100), id); if (y.over || !(y.foe.hp > 0)) dead.push(`${sp} ${id} ${60 + k}%`); return st.foe.hp - y.foe.hp; });
+    if (v.some((x, k) => k && x < v[k - 1])) down.push(`${sp} ${id}`); if ([10, 20, 30, 40].some((k) => v[k] <= v[k - 10])) flat.push(`${sp} ${id} ${[0, 10, 20, 30, 40].map((k) => v[k]).join('/')}`); } }
+  ok(`1戦目の最初の攻撃は、31体・${n}個の技の全部で、成績が上がって数字が下がる所が無い`, PICKS.length === 31 && !down.length, down.join(' / '));
+  ok('1戦目の最初の攻撃は、成績が10%上がるごとに必ず大きくなる', !flat.length, `${flat.length}個: ${flat.slice(0, 6).join(' / ')}`);
+  ok('1戦目の最初の攻撃では、成績100%でも倒れない', !dead.length, dead.slice(0, 4).join(' / '));
+}
 { // 1戦目だけ、叩くだけの譜面(数と時刻はそのまま)
-  const kinds = (st, plainOff = false) => { const out = new Set(); let same = true; for (const sp of PICKS) { const m = Q.beatQuestTurnStart({ party: party(sp), boss: st.run.foes[0], tier: 2, equip: equip(sp, false), progression: true, ch: 1 }).members[0]; for (const id of m.techs) for (const songId of Q.BEAT_QUEST_SONG_POOL) { const t = Q.beatQuestTechById(sp, id, m), dan = Q.beatQuestDanStory({ ...st, members: [m] }, null), make = (d) => Q.beatQuestTechSong(t, { songId }, 2, false, 'HARD', false, d, { songId, k: 1, seed: 7 }), a = make(dan), b = make({ ...dan, tap: false }); if (!a) continue; a.chart.notes.forEach((n) => out.add(n.skyHeight ? 'SKY' : n.type)); if (a.chart.notes.length !== b.chart.notes.length || a.chart.notes.some((n, i) => n.timeMs !== b.chart.notes[i].timeMs || n.subLane < 0 || n.subLane + n.subLaneWidth > 12)) same = false; } } return { out: [...out], same }; };
+  const kinds = (st, plainOff = false) => { const out = new Set(); let same = true; for (const sp of TRIO) { const m = Q.beatQuestTurnStart({ party: party(sp), boss: st.run.foes[0], tier: 2, equip: equip(sp, false), progression: true, ch: 1 }).members[0]; for (const id of m.techs) for (const songId of Q.BEAT_QUEST_SONG_POOL) { const t = Q.beatQuestTechById(sp, id, m), dan = Q.beatQuestDanStory({ ...st, members: [m] }, null), make = (d) => Q.beatQuestTechSong(t, { songId }, 2, false, 'HARD', false, d, { songId, k: 1, seed: 7 }), a = make(dan), b = make({ ...dan, tap: false }); if (!a) continue; a.chart.notes.forEach((n) => out.add(n.skyHeight ? 'SKY' : n.type)); if (a.chart.notes.length !== b.chart.notes.length || a.chart.notes.some((n, i) => n.timeMs !== b.chart.notes[i].timeMs || n.subLane < 0 || n.subLane + n.subLaneWidth > 12)) same = false; } } return { out: [...out], same }; };
   const one = kinds(begin('Mocchi', 5)), old = kinds(begin('Mocchi', 5, false));
   ok('1戦目の譜面は、叩く音符だけ。数と時刻は変わらず、レーンからはみ出さない', one.out.join() === 'TAP' && one.same, one.out.join()); ok('ほかの戦いでは、音符の種類を変えない', old.out.length > 1, old.out.join());
 }

@@ -40,6 +40,16 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2027-01-02 07:41", type:'fix', minor:true, group:'ui', title:'ホームなどを開いている間の、端末の負担を減らしました', status:'new',
+    items:[
+      '起動の画面で回る円盤石が、画面から消えた後も裏で動き続けていたのを直しました。ホームなどを開いたままの時の、端末の仕事が減ります。',
+    ],
+  },
+  { date:'2027-01-02 06:54', type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title:'第1話の最初の攻撃のダメージが、同じ数で止まることがありました',
+    items:['ビートクエストの第1話で、最初の攻撃だけ、上手に叩いてもダメージが同じ数のままになることがありました。',
+      '最初の攻撃も、上手に叩くほどダメージが大きくなります。'] },
+  {
     date:"2027-01-02 05:21", type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'装備と染めた色が、どの場面でも見えます',
     items:[
