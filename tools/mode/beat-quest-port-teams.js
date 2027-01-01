@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { Q, range, seedOf, chapter, key, common, empty } = require('./beat-quest-port-run');
 const baseTeam = ['Mocchi', 'Tiger', 'Suezo'];
 // 第1章の測定資料 curve-current-186.csv の想定Lv。旧案Lvは使わない。
-const levels = [11, 11, 12, 12, 13, 13, 14, 14, 14, 15];
+const levels = [11, 11, 12, 12, 13, 13, 14, 14, 14, 15, 16, 16, 17, 17, 18, 18, 19, 19, 20, 20];
 const levelOf = no => chapter(no) === 1 ? no : levels[no - 11];
 function receive(s, no, when) {
   const list = Q.beatQuestArmGiftLeft(s.arms, no, when).map(g => [no, g]);

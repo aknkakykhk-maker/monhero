@@ -7,7 +7,8 @@
 //   見る事 … 満タンの札が3枚ある(前の場面の控え BEAT_QUEST_GAUGE_SEEN・BEAT_QUEST_EX_SEEN を消さないと、満ちる途中を測ってうその結果になる)・敵と味方と順番の顔が出ている・
 //   縦655以下では、満タンでも戦場の高さが変わらない・満タンの板のふちに、上のライフの数字と下の「ヘイト・苦手・得意」の字が隠れない・押せる広さが44px以上
 'use strict';
-const at = process.argv.indexOf('--only'), SIZES = at > 0 ? [process.argv[at + 1]] : ['375x553', '360x560', '320x568', '320x540', '320x480', '390x664', '390x844'];
+const PARTS = require('../ci/parts').pick(['375x553', '360x560', '320x568', '320x540', '320x480', '390x664', '390x844']); // --part 375x553 のように大きさごとに分けて回せる(1本で回すと CI の台で10分を超えた。CI は自分で7つに分ける)
+const at = process.argv.indexOf('--only'), SIZES = at > 0 ? [process.argv[at + 1]] : PARTS;
 require('./lib/beat-quest-battle-page')(async ({ page, ev, must }) => {
   await ev(() => beatQuestGuideStop(true));
   const many = async (size, height) => {

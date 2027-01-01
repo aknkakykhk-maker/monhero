@@ -5,9 +5,10 @@
 //   組ごとに戦利品の引きを別にする(同じ引きを使い回すと、組の数だけ増えて中身は同じになる)。勝敗は装備の出来でほぼ決まる
 //   初めての勝率は、同じ持ち物の隊で種だけ変えた --tries 回の平均。負けたら2回ごとに前の話を2周し、持ち物を引き継いで15回まで挑む
 //   基準は、第11話から防具とアクセをライフ優先で選ぶ人。--player '{"lifeFromPort":false}' で、総合力の高い順に付けて、負けてから付け直す人
+//   --player '{"uniq":"craft"}' … 宝箱の島の専用武器を、たまった素材で作って持つ人 / "give" … 費用なしで受け取る人(働きの分だけを見る)。付けなければ、専用武器は作らない。"uniqUse":true … その技を、番の2回に1回は使う人
 //   --foe '{"11":[1.2,1.1]}' … ボスの数を案に替える(割り戻した敵への [ライフ, 攻撃] の倍率。beat-quest-port-total.js と同じ書き方)
 //   ★基準の人は、--player '{"perks":true,"armorForge":true}' を付けた人(アビリティを選び、防具とアクセも強化する。窓口の決め 2026-12-31)
-//   --world '{"gc":true}' … 印を入れた形で測る / --text … 育ちの数を案に替える(beat-quest-port-raise.js と同じ) / --from 1 … 第1章も出す
+//   --world '{"gc":true}' … 印を入れた形で測る / --text … 育ちの数を案に替える(beat-quest-port-raise.js と同じ) / --from 1 … 第1章も出す / --to 30 … 宝箱の島まで
 //   --tune / --trait は測る時だけ数を差し替える。本体のファイルは変えない
 'use strict';
 const { Worker, isMainThread, workerData, parentPort } = require('node:worker_threads');
@@ -49,7 +50,7 @@ if (!isMainThread) {
       const won = all.filter((x) => x.win);
       return { ...first, p: won.length / all.length, long: won.map((x) => x.rounds), left: won.map((x) => x.hp) };
     };
-    return [code, journey(pick, { code, between: true, learn: true, lifeFromPort: true, ...PLANS[code], ...workerData.extra, mod, measure, measureFrom: 1 }, k).map(({ no, p, long, left, attempts, blocked, force, lv, road, laps }) => ({ laps, no, p, long, left, attempts, blocked: !!blocked, force, lv, road }))];
+    return [code, journey(pick, { code, between: true, learn: true, lifeFromPort: true, ...PLANS[code], ...workerData.extra, mod, measure, measureFrom: 1 }, k, workerData.to).map(({ no, p, long, left, attempts, blocked, force, lv, road, laps, uniq, uniqPlays, allyPlays }) => ({ laps, uniq, share: 100 * (uniqPlays || 0) / (allyPlays || 1), no, p, long, left, attempts, blocked: !!blocked, force, lv, road }))];
   }));
 } else {
   const { picks } = require('./beat-quest-port-journey');
@@ -58,14 +59,14 @@ if (!isMainThread) {
   const jobs = codes.flatMap((c) => Array.from({ length: n }, (_, k) => picks.map((p, i) => [c, p, k * picks.length + i])).flat());
   const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN), f = (x, d = 0) => (Number.isFinite(x) ? x.toFixed(d) : '—');
   Promise.all(Array.from({ length: J }, (_, j) => new Promise((ok, no) => {
-    const w = new Worker(__filename, { workerData: { world: { ...JSON.parse(arg('world', '{}')), text: JSON.parse(arg('text', '[]')).map(([f, a, b]) => [f, new RegExp(a), b]) }, foe: arg('foe') && JSON.parse(arg('foe')), extra: EXTRA, tune, trait, tries, jobs: jobs.filter((_, i) => i % J === j) } }); w.on('message', ok); w.on('error', no);
+    const w = new Worker(__filename, { workerData: { to: Number(arg('to', 20)), world: { ...JSON.parse(arg('world', '{}')), text: JSON.parse(arg('text', '[]')).map(([f, a, b]) => [f, new RegExp(a), b]) }, foe: arg('foe') && JSON.parse(arg('foe')), extra: EXTRA, tune, trait, tries, jobs: jobs.filter((_, i) => i % J === j) } }); w.on('message', ok); w.on('error', no);
   }))).then((parts) => {
     const all = parts.flat();
     for (const c of codes) {
-      console.log(`\n[${c}] ${picks.length * n}組\n話 | 着いた組 | 初めての勝率% | 目安% | 平均の挑戦 | 10回で勝てない組 | 15回で止まった組 | 勝った時のライフ% | ボスのラウンド | Lv | 総合力 | 周回の勝ち%`);
-      for (let no = Number(arg('from', 9)); no <= 20; no++) {
+      console.log(`\n[${c}] ${picks.length * n}組\n話 | 着いた組 | 初めての勝率% | 目安% | 平均の挑戦 | 10回で勝てない組 | 15回で止まった組 | 勝った時のライフ% | ボスのラウンド | Lv | 総合力 | 周回の勝ち%${EXTRA.uniq ? ' | 持っている島の専用武器 | 専用の技を使った番%' : ''}`);
+      for (let no = Number(arg('from', 9)); no <= Number(arg('to', 20)); no++) {
         const L = all.filter((x) => x[0] === c).map((x) => x[1][no - 1]).filter(Boolean); if (!L.length) continue;
-        console.log([no, L.length, f(100 * mean(L.map((r) => r.p))), c === '80' && GOAL[no] || '', f(mean(L.filter((r) => !r.blocked).map((r) => r.attempts)), 1), L.filter((r) => r.blocked || r.attempts > 10).length, L.filter((r) => r.blocked).length, f(mean(L.flatMap((r) => r.left))), f(mean(L.flatMap((r) => r.long)), 1), f(mean(L.map((r) => r.lv)), 1), f(mean(L.map((r) => r.force))), f(100 * mean(L.flatMap((r) => r.laps).map(Number)))].join(' | '));
+        console.log([no, L.length, f(100 * mean(L.map((r) => r.p))), c === '80' && GOAL[no] || '', f(mean(L.filter((r) => !r.blocked).map((r) => r.attempts)), 1), L.filter((r) => r.blocked || r.attempts > 10).length, L.filter((r) => r.blocked).length, f(mean(L.flatMap((r) => r.left))), f(mean(L.flatMap((r) => r.long)), 1), f(mean(L.map((r) => r.lv)), 1), f(mean(L.map((r) => r.force))), f(100 * mean(L.flatMap((r) => r.laps).map(Number))), ...(EXTRA.uniq ? [f(mean(L.map((r) => r.uniq)), 1), f(mean(L.map((r) => r.share)))] : [])].join(' | '));
       }
     }
   }).catch((e) => { console.error(e); process.exitCode = 1; });
