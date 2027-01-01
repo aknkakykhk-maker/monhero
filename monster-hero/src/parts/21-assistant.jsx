@@ -99,7 +99,7 @@ const storyJstMs = (text) => Date.parse(`${String(text || '').trim().replace(' '
 const storyTextUnits = (s) => [...String(s)].reduce((a, ch) => a + (/[\x20-\x7e｡-ﾟ]/.test(ch) ? 0.55 : 1), 0);
 // ちょうど行の終わりで割り切れる字数は、言葉の切れ目で折ると1行増えやすい(第1話「遊んだ回数も…報われるわけだ」42字が14字×3行で4行になった)。1.5字ぶん余分に見込む
 const storyTextLines = (s, cpl) => String(s).split('\n').reduce((a, seg) => a + Math.max(1, Math.ceil((storyTextUnits(seg) + 1.5) / Math.max(1, cpl))), 0);
-const storySplitPages = (text, cpl, maxLines) => {
+const storySplitPages = (text, cpl, maxLines, keepTail = false) => {
   const s = String(text ?? '');
   if (!s || storyTextLines(s, cpl) <= maxLines) return [s];
   const tidy = (t) => t.replace(/^[\s\n]+|[\s\n]+$/g, '');
@@ -114,6 +114,12 @@ const storySplitPages = (text, cpl, maxLines) => {
     return out;
   };
   const sentences = (s.match(/[^。！？!?\n]*(?:[。！？!?]+[」』）)♪♡〜～ｗw…]*|\n|$)/g) || [s]).filter(Boolean);
+  // 石の窓では「エモくない？ 笑」の「笑」や絵文字だけが次のページに残らないよう、文末に含めてから「、」で分ける。
+  // 台本で改行している場合はその区切りを守る。
+  const end = sentences.length - 1;
+  if (keepTail && end > 0 && !sentences[end - 1].endsWith('\n') && /^[ 　\t]*(?:[笑ｗw]|\p{Extended_Pictographic}\uFE0F?){1,3}[ 　\t]*$/u.test(sentences[end])) {
+    sentences[end - 1] += sentences.pop();
+  }
   const pages = pack(sentences).flatMap((page) => (storyTextLines(tidy(page), cpl) > maxLines
     // 半角の「,」では分けない(曲名「Altar of the World Tree, Beneath …」の途中で切れた)
     ? pack((page.match(/[^、，\n]*(?:[、，]+|\n|$)/g) || [page]).filter(Boolean)) : [page]));

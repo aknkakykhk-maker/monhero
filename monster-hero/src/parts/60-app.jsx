@@ -27743,7 +27743,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         //   顔の列は出さず、話している人の顔と台詞の字を大きくする。ほかのお話は今までどおり
         const storyBq=/^bq_/.test(String(eventReplay.id||''));
         const storyStone=!storyBq&&!/^xmas_story_/.test(String(eventReplay.id||'')); // 石の板の窓(事件簿の本文は革の本、ビートクエストは木の板のまま。形は 42-refresh-windows.jsx の [data-story-stone])
-        const StoryLineSpan=storyZones&&storyStone&&!/^monsuc_/.test(String(eventReplay.id||''))?StoryFitLine:'span';
+        const fitStoneLines=storyZones&&storyStone&&!/^monsuc_/.test(String(eventReplay.id||''));
+        const StoryLineSpan=fitStoneLines?StoryFitLine:'span';
         const storyKeepRow=!storyBq&&(typeof STORY_BOTTOM_KEEP_ROW==='undefined'?true:!!STORY_BOTTOM_KEEP_ROW);
         let last=step===script.length-1;
         // お話の締め(終わりの札)を出すお話か。続きもの(…_ep1 〜)だけ。スキップしたときは出さない(skip は札を通らない)
@@ -27932,7 +27933,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const l=script[i];
           const w=l?assistantById(l.who):null;
           const text=l&&w&&!l.band?speakText(l,w):'';
-          const pages=storyZones&&typeof storySplitPages==='function'?storySplitPages(text,isGuestWho(l&&l.who)?storyCplBubble:storyCplBottom,storyFs===15&&storyBoxW>=360&&!storyLand&&!isGuestWho(l&&l.who)?4:3):[text];
+          const pages=storyZones&&typeof storySplitPages==='function'?storySplitPages(text,isGuestWho(l&&l.who)?storyCplBubble:storyCplBottom,storyFs===15&&storyBoxW>=360&&!storyLand&&!isGuestWho(l&&l.who)?4:3,fitStoneLines):[text];
           storyPageCache[i]=pages;
           return pages;
         };
