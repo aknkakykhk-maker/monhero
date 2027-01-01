@@ -2717,7 +2717,6 @@ const BEAT_QUEST_PORT_BATTLE_CSS = `
  .bqv-camp .bqp-main[data-port-boss] .bqv-panel:has(.bqq-3) .bqv-techs>.bqv-tech:not(.rest):nth-child(even){grid-column:3/5}
  .bqv-camp .bqp-main[data-port-boss] .bqv-panel>.bqq-3>.bqq-auto{grid-column:4;order:4;font-size:12px;padding:0}
  .bqv-camp .bqp-main[data-port-boss] .bqv-panel>.bqq-3>.bqgo b{font-size:15px;letter-spacing:-.03em}
- .bqp-main[data-port-boss] .bqp-mem .bqx-g.full{margin-bottom:4px}
  .bqp-main[data-port-boss] .bqp-field.foeturn .bqp-order{top:47px;gap:1px;--o:20px;--on:24px}
  .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqd-tag.def{padding-block:3px;gap:1px 5px;--pd:18px}
 }
@@ -2743,9 +2742,6 @@ const BEAT_QUEST_PORT_BATTLE_CSS = `
 }
 @media(max-width:359px){.bqv-mast .bqpt-cue small{font-size:10px;letter-spacing:-.04em}}
 @media(prefers-reduced-motion:reduce){.bqpt-aim{animation:none}}
-@container bqcamp (max-width:440px) and (max-height:745px){ /* 港の戦いだけ(第1章の札の高さは変えない) */
- .bqv-camp .bqp-main:not(.bqp-wide) .bqp-mem .bqx-g.full{margin-bottom:0}.bqv-camp .bqp-main:not(.bqp-wide) .bqp-mem:has(.bqx-g.full) .marks{margin-top:4px} /* 4px … EX の板のふち(4px)に、苦手・得意の字の上の端を隠されない */ /* EX が満タンの時も隊の札を高くしない。高くなると戦場が150pxを切り、敵と味方が消える(375x553) */
-}
 `;
 
 const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide, onPred, onHurt = null, bare = false, quiet = false, foeAct = null, held = b.members }) => {
@@ -4138,12 +4134,16 @@ body[data-bq-scene-over] [data-beat-quest-coach]:not([data-hold]) :is(.mhbq-coac
  .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(.bqv-tech.rest[aria-pressed=true])>.bqv-options>.bqgo b{font-size:15px;letter-spacing:-.03em}
 }
 @container bqcamp (max-width:440px) and (min-height:621px) and (max-height:745px){.bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>.bqv-techs){grid-template-columns:44px max(107px,calc(50% - 50px)) minmax(0,1fr)}} /* 幅のある画面では、左右の技の札を同じ幅に */
-/* いちばん低い画面(375x553・320x568)の敵の番: 防御と支援の技が5枚以上の時は3列にして1段減らす。2列のままだと、EX が満タンの時に戦場が150pxを切って敵と味方の絵が消える */
+/* いちばん低い画面(375x553・320x568)の敵の番: 防御と支援の技が5枚以上の時は3列にして1段減らす。2列のままだと戦場が低くなり、敵と味方の絵が小さくなる */
 @container bqcamp (max-width:440px) and (max-height:600px){
  .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>[data-beat-quest-guard-acts]>:nth-child(6)){grid-template-columns:repeat(12,minmax(0,1fr))}
  .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>[data-beat-quest-guard-acts]>:nth-child(6))>.bqv-techs>.bqv-tech.bqv-tech{order:0;grid-column:span 4}
  .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>[data-beat-quest-guard-acts]>:nth-child(6))>.bqv-techs>.bqv-tech:not(.rest)>b{font-size:13px;letter-spacing:-.04em}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>[data-beat-quest-guard-acts]>:nth-child(6))>.bqv-techs>.bqv-tech:not(.rest)>b>i{display:none}
  .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>[data-beat-quest-guard-acts]>:nth-child(6))>.bqv-options>.bqv-notes-btn.bqv-notes-btn{grid-column:1/3}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>[data-beat-quest-guard-acts]>:nth-child(6))>.bqv-options>.bqgo.bqgo{grid-column:3/-1}
+}
+/* もっと低い画面で札がちょうど7枚: 「何もしない」だけの段を作らず、決めるボタンの段に置く(戦場が48px高くなる) */
+@container bqcamp (max-width:440px) and (max-height:540px){
+ .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>[data-beat-quest-guard-acts]>:nth-child(7):last-child)>.bqv-techs>.bqv-tech.bqv-tech.rest.rest{order:2;grid-column:3/7}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>[data-beat-quest-guard-acts]>:nth-child(7):last-child)>.bqv-options>.bqgo.bqgo{grid-column:7/-1}
 }
 @container bqcamp (max-width:350px) and (max-height:600px){ /* 320幅の3列: 名前とガッツを2行に分けて、名前を「モッ…」と切らない。印は枠の幅に収める */
  .bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>[data-beat-quest-guard-acts]>:nth-child(6))>.bqv-techs>.bqv-tech small.by.by{flex-direction:column;line-height:12px}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-panel:has(>[data-beat-quest-guard-acts]>:nth-child(6))>.bqv-techs>.bqv-tech small.by u{display:none}
