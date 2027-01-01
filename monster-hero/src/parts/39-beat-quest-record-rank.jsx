@@ -1,7 +1,7 @@
 // ==================== ビートクエストの順位: 総合力・物語・モンスターのLv.(社長 r1226-822・823) ====================
 // 今週のボス・無限回廊・ビートアタックの順位(beatQuestRankOn)とは別の物。あちらは本公開まで切のまま、こちらは体験版から出す。公開の印は下の1つだけ
 //   総合力 … チーム総合力(戦いに出る3体の合計)の、いちばん高い記録。同じ数字なら先に着いた人が上
-//   物語   … 続けてクリアした、いちばん先の話。同じ話なら先に着いた人が上(時刻はサーバーが付ける。端末の時計は使わない)
+//   物語   … 続けてクリアした、いちばん先の話。同じ話ならチーム総合力の高い人が上(社長 r1226-861)、それも同じなら先に出した人が上(時刻はサーバーが付ける。端末の時計は使わない)
 //   Lv.    … いちばん高い1体。同じ Lv. なら経験値が多い人、それも同じなら先に着いた人が上
 // 送る: 入口(ハブ)を開いた時と、順位を開いた時だけ。3つをまとめて1回で送り、前に送った数より上がっていなければ送らない
 // 読む: 順位を開いて、その種類を見た時だけ。同じ種類は1分のあいだ読み直さない
@@ -15,7 +15,7 @@ const BEAT_QUEST_RECORD_RANK_KEY = 'mh_beat_quest_record_rank_v1'; // 送った�
 const BEAT_QUEST_RECORD_RANK_GAP_MS = 10 * 60 * 1000, BEAT_QUEST_RECORD_RANK_CACHE_MS = 60 * 1000, BEAT_QUEST_RECORD_RANK_FRIENDS = 200;
 const BEAT_QUEST_RECORD_KINDS = Object.freeze([
   Object.freeze({ id: 'force', tab: '総合力', name: 'チーム総合力', same: '同じ数字なら、先に出した人が上' }),
-  Object.freeze({ id: 'story', tab: '物語', name: '物語の進み', same: '同じ話なら、先に着いた人が上' }),
+  Object.freeze({ id: 'story', tab: '物語', name: '物語の進み', same: '同じ話なら、総合力の高い人が上' }),
   Object.freeze({ id: 'lv', tab: 'モンスター', name: 'モンスターのLv.', same: '同じLv.なら、経験値が多い人が上' }),
 ]);
 const beatQuestRecordInt = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Math.floor(Number(v)) : 0);
@@ -67,7 +67,7 @@ const beatQuestRecordSend = (story, profile, open = false) => {
   beatQuestRecordJob = job; return job;
 };
 const beatQuestRecordRow = (r) => (r && typeof r === 'object' ? { place: beatQuestRecordInt(r.place), breederId: typeof r.breeder_id === 'string' ? r.breeder_id : '', userName: String(r.user_name || '名無しのブリーダー'), icon: r.icon || null, profileFrame: r.profile_frame || null,
-  force: beatQuestRecordInt(r.force), story: beatQuestRecordInt(r.story), lv: beatQuestRecordInt(r.lv), sps: (Array.isArray(r.party) ? r.party : []).filter((x) => typeof x === 'string').slice(0, 3), sp: typeof r.sp === 'string' ? r.sp : '', at: Date.parse(r.at) || 0 } : null);
+  force: beatQuestRecordInt(r.force), story: beatQuestRecordInt(r.story), lv: beatQuestRecordInt(r.lv), sps: (Array.isArray(r.party) ? r.party : []).filter((x) => typeof x === 'string').slice(0, 3), sp: typeof r.sp === 'string' ? r.sp : '' } : null);
 // 順位を読む。{ total, rows(上から50), me(自分の行か null) }。読めなければ null。ids … フレンドだけの時の相手(自分も入れる)
 const beatQuestRecordFetch = async (kind, self, ids = null) => {
   const key = `${kind}:${ids ? 'friend' : 'all'}`, hit = BEAT_QUEST_RECORD_CACHE.get(key); if (hit && Date.now() - hit.at < BEAT_QUEST_RECORD_RANK_CACHE_MS) return hit.board;
@@ -98,12 +98,11 @@ const BEAT_QUEST_RECORD_RANK_CSS = `
   .bqrr .me{grid-template-columns:auto minmax(0,1fr)}.bqrr .me .v{grid-column:1/3;text-align:left}.bqrr .me .v small{display:inline;margin-right:6px}.bqrr .rg{align-self:start;flex-direction:column-reverse;align-items:stretch}.bqrr .rg button{flex:1 1 0}}
 .mhbh-main .bqrr-go.mhg-plate{min-height:56px;min-width:0;padding-inline:6px}.bqrr-go span{display:grid;justify-items:center}.bqrr-go b{font-size:16px;line-height:20px;font-weight:900;white-space:nowrap}.bqrr-go small{font-size:11px;line-height:15px;font-weight:700;white-space:nowrap}
 `;
-const beatQuestRecordDay = (at) => { const d = new Date(at + 9 * 3600000); return at ? `${d.getUTCMonth() + 1}/${d.getUTCDate()} に到着` : ''; }; // 日本時間の日付
-// 1人ぶんの記録の見せ方 [大きい字, 小さい字]
+// 1人ぶんの記録の見せ方 [大きい字, 小さい字]。物語は、並べ方に使う総合力も出す
 const beatQuestRecordText = (kind, r) => {
   if (kind === 'force') return [r.force ? r.force.toLocaleString() : '—', ''];
   if (kind === 'lv') return [r.lv ? `Lv.${r.lv}` : '—', ''];
-  const a = r.story ? beatQuestStoryAt(r.story) : null; return [r.story ? `第${a && a.ep ? a.ep.no : r.story}話` : '—', a && a.ch && a.ch.chapter > 1 ? `第${a.ch.chapter}章` : beatQuestRecordDay(r.at)];
+  const a = r.story ? beatQuestStoryAt(r.story) : null; return [r.story ? `${a && a.ch && a.ch.chapter > 1 ? `${a.ch.chapter}章 ` : ''}第${a && a.ep ? a.ep.no : r.story}話` : '—', r.force ? `総合力 ${r.force.toLocaleString()}` : ''];
 };
 // フレンドのID。「フレンドだけ」を押した時に1回だけ読む(開いているあいだ覚えておく)。読めなければ null
 const beatQuestRecordFriends = async (self) => { try { return friendsGroup(self, await sbFetchFriendLinks(self)).friends.map((v) => v.otherId).filter(Boolean); } catch (_) { return null; } };
@@ -114,7 +113,7 @@ const BeatQuestRecordRankSheet = ({ st, story, profile, renderBreederIcon = null
     let alive = true; setBoard(undefined); // undefined … 読み中 / null … 読めない
     (async () => {
       const id = (await ensureBreederId().catch(() => '')) || ''; if (!alive) return; setSelf(id);
-      await beatQuestRecordSend(story, profile, true); if (!alive) return; // 先に送ると、今の自分の順位が出る
+      await Promise.race([beatQuestRecordSend(story, profile, true), new Promise((ok) => setTimeout(ok, 3000))]); if (!alive) return; // 先に送ると、今の自分の順位が出る。返事が遅い時は、3秒で待つのをやめて先に読む
       if (near && !friends.current) friends.current = await beatQuestRecordFriends(id); if (!alive) return;
       const b = near && !friends.current ? null : near && !friends.current.length ? { total: 0, rows: [], me: null, alone: true } : await beatQuestRecordFetch(kind, id, near ? friends.current : null);
       if (alive) setBoard(b);
@@ -130,7 +129,7 @@ const BeatQuestRecordRankSheet = ({ st, story, profile, renderBreederIcon = null
         <div className="me" data-beat-quest-record-me={me ? me.place : 0}>
           <span className="big">{me ? <>{me.place.toLocaleString()}<i>位</i></> : '—'}</span>
           <p><b>あなたの順位</b>{me && board.total ? `${near ? 'フレンドと自分 ' : ''}${board.total.toLocaleString()}人中` : board === undefined ? '読み込み中' : board ? 'まだ載っていません' : '今は分かりません'}</p>
-          <span className="v"><small>{K.name}</small>{mine[0]}</span>
+          <span className="v"><small>{mine[1] || K.name}</small>{mine[0]}</span>
         </div>
         <div className="rg"><small>{K.same}</small><div role="group" aria-label="見る範囲">{[[false, '全体'], [true, 'フレンドだけ']].map(([v, t]) => <button key={t} type="button" data-beat-quest-record-near={v ? 1 : 0} aria-pressed={near === v} onClick={() => setNear(v)}>{t}</button>)}</div></div>
         <div className="list">
