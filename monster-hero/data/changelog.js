@@ -41,7 +41,7 @@
 const CHANGELOG = [
   { date:'2027-01-01 10:40', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'第9話と第10話の、推奨の総合力を見直しました',
-    items:['ビートクエストの地図に出る推奨が、第9話は3,300、第10話は4,700になりました(前は、武器をもらう前で3,146と3,383)。この数まで育てると、勝ちやすくなります。',
+    items:['ビートクエストの地図に出る推奨が、第9話は3,300、第10話は4,700になりました。この数まで育てると、勝ちやすくなります。',
       '戦いのむずかしさと譜面は変わりません。'] },
   { date:'2027-01-01 10:40', type:'update', group:'rhythm', status:'new', releaseFlag:'fxBundle', helpId:'beat-quest',
     title:'ビートクエストのお話で、立ち絵の表情が場面に合うようになりました',
