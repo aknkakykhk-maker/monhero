@@ -481,7 +481,7 @@ const BeatQuestCoach = () => {
         first: !!run && run.firstClear === true && !run.lap && !run.replayPlan,
         boss: !!(run && Array.isArray(run.foes) && run.step === run.foes.length - 1), story, live, hold: BEAT_QUEST_GUIDE_HOLD.id, noGear: beatQuestNoGear(), seen: tut.seen, wup: !!(s.wup && s.wup.n > 0) };
       // 全部見終わったら見回りをやめる(ミハリ 12/13: 演奏中の重さ)
-      if (!cur && BEAT_QUEST_TUTORIAL_STEPS.every((x) => tut.seen.includes(x.id))) { clearInterval(id); return; }
+      if (!cur && beatQuestGuideSteps().every((x) => tut.seen.includes(x.id))) { clearInterval(id); return; }
       { const k = beatQuestCoachTurnKey(c); if (k !== turnKey || (c.b && !c.hold && document.querySelector('[data-beat-quest-scene],[data-beat-quest-ex-show],[data-bq-plain]'))) { turnKey = k; keyAt = Date.now(); } }
       if (live && live.playing) { if (cur) drop(); return; } // 演奏中は、案内も縛りも出さない(画面を探す処理を演奏に重ねない)
       if (cur) {
@@ -491,7 +491,7 @@ const BeatQuestCoach = () => {
         if (cur.tap && !cur.lock) see(cur); // 縛らない「押す」案内は、ほかの事をして目印が消えたら終わり
         drop();
       }
-      for (const step of BEAT_QUEST_TUTORIAL_STEPS) {
+      for (const step of beatQuestGuideSteps()) {
         if (tut.seen.includes(step.id) || (step.one && turnKey && oneRef.current === turnKey)) continue;
         let ok = false; try { ok = step.when(c); } catch (_) { ok = false; }
         if (!ok) continue;

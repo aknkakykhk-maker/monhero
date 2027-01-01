@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ビートクエスト 第1話の3戦の教え方(r1226-344・346)を、本体の計算そのもので確かめる。
-//   node tools/mode/beat-quest-ep1-lesson-check.js [--table]   --table … 1発ごとの数字と番の数も出す(数字を決める時に見る)
+//   node tools/mode/beat-quest-ep1-lesson-check.js [--table]   --table … 1発ごとの数字と番の数も出す(数字を決める時に見る) / --all … 本公開の形の31体全部で回す(--only=Zan,Golem で絞る・BQ_ALL31=1 を付ける)
 // 見張る事: 相棒3体 × 成績 × 選ぶ技 × 始め方(通し・続きから・1戦目からやり直し)の全部で
 //   1戦目 1回目の攻撃では倒れない → 2回目の攻撃までにクリティカル(スーパーは出ない) / 2戦目 1回目がスーパー / ボスの前に EX は満タンにならない →
 //   ボスの1回目の攻撃で満タン → EX の後の1つ目の技(ライガーは EX その物でも)で必ず倒れる / 出た数字は、減ったライフと同じ /
@@ -30,7 +30,8 @@ const fight = (sp, st0, r, choice, ex) => {
   }
   return { st, acts, mine: acts.filter((a) => a.k === 'ally'), lie };
 };
-const PICKS = ['Mocchi', 'Tiger', 'Suezo'], RATES = [0, 0.3, 0.5, 0.6, 0.8, 0.95, 1], bad = { a: [], b: [], c: [], d: [], e: [], f: [], g: [], h: [] };
+const ONLY = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
+const PICKS = ONLY.length ? ONLY : process.argv.includes('--all') ? Q.beatQuestStarterChoices() : ['Mocchi', 'Tiger', 'Suezo'], RATES = [0, 0.3, 0.5, 0.6, 0.8, 0.95, 1], bad = { a: [], b: [], c: [], d: [], e: [], f: [], g: [], h: [] };
 for (const sp of PICKS) for (const r of RATES) for (const choice of ['strong', 'weak']) for (const how of ['through', 'resume', 'again']) for (const seed of [5, 77, 4242]) {
   const at = `${sp} ${r * 100}% ${choice} ${how} ${seed}`; let st = begin(sp, seed); if (how === 'again') { fight(sp, st, r, choice, true); st = begin(sp, seed + 1); }
   const f1 = fight(sp, st, r, choice, true); if (f1.acts[0].k !== 'ally' || f1.mine[0].over) bad.a.push(at);
@@ -45,7 +46,7 @@ for (const sp of PICKS) for (const r of RATES) for (const choice of ['strong', '
   if ([f1, f2, f3].some((f) => f.st.over !== 'win')) bad.h.push(at);
   if (TABLE && how === 'through' && seed === 5 && choice === 'strong') { const s = (f) => f.acts.map((x) => (x.k === 'foe' ? '守' : x.k === 'rest' ? '溜' : x.k === 'ex' ? `EX${x.v || ''}` : `${x.v}${['', 'C', 'S'][x.crit]}`)).join(' '); console.log(`${sp} ${Math.round(r * 100)}% | 1戦目 ${f1.st.foe.hpMax}: ${s(f1)} | 2戦目 ${f2.st.foe.hpMax}: ${s(f2)} | ボス ${s3.foe.hpMax}: ${s(f3)}`); }
 }
-const say = (l) => `${l.length}通り: ${l.slice(0, 4).join(' / ')}`;
+const say = (l) => `${l.length}通り: ${l.slice(0, 4).join(' / ')}${PICKS.length > 3 ? ` … だれ: ${[...new Set(l.map((x) => x.split(' ')[0]))].map((sp) => `${sp}(${[...new Set(l.filter((x) => x.startsWith(`${sp} `)).map((x) => x.split(' ')[1]))].join('・')})`).join(' ')}` : ''}`;
 ok('1戦目は味方から始まり、1回目の攻撃では倒れない', !bad.a.length, say(bad.a));
 ok('1戦目は、2回目の攻撃までに必ずクリティカルが出る(スーパーは出ない)', !bad.b.length, say(bad.b));
 ok('2戦目は、1回目の攻撃が必ずスーパークリティカル', !bad.c.length, say(bad.c));

@@ -264,6 +264,7 @@ const beatQuestTavernSave = async (io, writes, raw) => {
 const BEAT_QUEST_ARMOR_BROKEN_NOTE = '防具の記録が読めませんでした。ほかの記録は守られています。';
 // 入口(RhythmBeatHubScreen)から開くときの行き先: 'map' … 物語の地図を開いた状態 / 'boss' … 今週のボス(クエストの画面のまま)。開いたら消す
 const BEAT_QUEST_OPEN_AT = { v: '' };
+const BEAT_QUEST_BOSS_AT = { v: false }; // 今週のボスの画面を自分で開いている間の印(演奏から戻ると画面が作り直されるため)。保存しない。本公開の形で、話の後に開く所を地図にするために見る
 const beatQuestStoryNormalize = (raw) => {
   const nums = (a) => [...new Set((Array.isArray(a) ? a : []).map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= BEAT_QUEST_STORY_NO_MAX))].sort((x, y) => x - y);
   const o = raw && typeof raw === 'object' ? raw : {};
@@ -1175,7 +1176,7 @@ const beatQuestThroughNo = (chapter) => chapter === 2 || chapter === 3;
 // 遊べる章だけ(体験版は BEAT_QUEST_TRIAL_LAST_CHAPTER まで・39-beat-quest.jsx)。閉じた章の話・修行の場・地図のタブはここに無いので出ない
 const beatQuestStoryChapterList = () => { const last = beatQuestLastChapter(); return beatQuestStoryChapterAll().filter((c) => c && c.chapter <= last); };
 // 体験版のあいだか(社長 12/15「入口と帯に付ける」): 閉じた章があるあいだだけ真。第2章を開けたら(BEAT_QUEST_TRIAL_LAST_CHAPTER を上げたら)消える
-const beatQuestTrialOn = () => { const last = beatQuestLastChapter(); return Number.isFinite(last) && beatQuestStoryChapterAll().some((c) => c && c.chapter > last); };
+const beatQuestTrialOn = () => { const last = beatQuestLastChapter(); return beatQuestTrialForm() /* 本公開で第4章が閉じている間は「体験版」と出さない */ && Number.isFinite(last) && beatQuestStoryChapterAll().some((c) => c && c.chapter > last); };
 // 体験版で閉じた次の章(「第○章につづく」の札に出す番号)。閉じていなければ null
 const beatQuestStoryNextClosed = (chNo) => { const n = beatQuestStoryChapterAll().find((c) => c && c.chapter === chNo + 1); return n && !beatQuestStoryChapterList().includes(n) ? n.chapter : null; };
 const beatQuestStoryAt = (no) => {
@@ -3769,12 +3770,12 @@ const BeatQuestTavernList = ({st,ctx,slot,onSlot,weapon=null,onDone}) => {
       <button type="button" data-beat-quest-tavern-confirm disabled={busy||deny} onClick={submit}>{titleOf(now)}と入れ替える</button>
       <button type="button" disabled={busy} onClick={()=>setDetail('')}>名簿へ</button>
     </> : <>
-      <div className="mhbq-tv-tabs">{[['bench','控え '+pool.knownCount+'/100'],['main','本編のマスモン'],...(!weapon?[['party','編成中']]:[])].map(([k,v])=><button key={k} type="button" aria-pressed={tab===k} onClick={()=>{reset();setTab(k);}}>{v}</button>)}</div>
+      <div className="mhbq-tv-tabs">{[['bench','控え '+pool.knownCount+'/100'],['main','本編のマスモン'],...(!weapon?[['party','編成中']]:[])].map(([k,v])=><button key={k} type="button" data-beat-quest-tavern-tab={k} aria-pressed={tab===k} onClick={()=>{reset();setTab(k);}}>{v}</button>)}</div>
       <div className="mhbq-tv-tools"><input aria-label="名前で探す" placeholder="名前で探す" value={needle} onChange={e=>{setPage(0);setNeedle(e.target.value);}}/>
         <select aria-label="属性" value={el} onChange={e=>{setPage(0);setEl(e.target.value);}}><option value="all">全属性</option>{BEAT_QUEST_ELEMENT_ORDER.map(k=><option key={k} value={k}>{BEAT_QUEST_ELEMENTS[k]?.label||k}</option>)}</select>
         <select aria-label="並び順" value={order} onChange={e=>{setPage(0);setOrder(e.target.value);}}><option value="name">名前順</option><option value="lv">Lv順</option></select></div>
       <div className="mhbq-tv-results" data-beat-quest-tavern-list>{roster.slice(at*12,(at+1)*12).map(m=><button type="button" key={beatQuestMemberKey(m)} onClick={()=>{setError('');setDetail(beatQuestMemberKey(m));}}><BeatQuestFace m={m} size={34}/><span><b>{titleOf(m)}</b><small>Lv.{level(m)}</small></span></button>)}</div>
-      {!roster.length?<p>{tab==='main'?'条件に合うマスモンがいません。本編で育てたマスモンをここから仲間にできます。':'条件に合う仲間はいません。'}</p>:null}
+      {!roster.length?<p data-beat-quest-tavern-none={tab}>{tab==='main'?'条件に合うマスモンがいません。本編で育てたマスモンをここから仲間にできます。':'条件に合う仲間はいません。'}</p>:null}
       {tab==='bench' && pool.unknownCount>0?<p>元の種族を確認できない控え：{pool.unknownCount}体。記録は残っています。</p>:null}
       {pages>1?<div className="mhbq-tv-page"><button type="button" disabled={!at} onClick={()=>setPage(at-1)}>前へ</button><span>{at+1}/{pages}</span><button type="button" disabled={at+1>=pages} onClick={()=>setPage(at+1)}>次へ</button></div>:null}
     </>}
@@ -3907,7 +3908,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions 
   const hubNext = story && chAt && !nowNo && chAt.ch.episodes.every((x) => story.cleared.includes(chAt.base + x.no)) ? beatQuestStoryNextClosed(chAt.ch.chapter) : null;
   // 物語(地図)か今週のボス(クエストの画面)へ。どちらもクエストの画面の中にある
   // 装備へ行くときは、画面が替わる前に曲の場面を「入口の曲のまま」にしておく(一瞬クエストの曲が鳴らないように)
-  const go = (at) => { BEAT_QUEST_OPEN_AT.v = at; BEAT_QUEST_MUGEN_AT.v = at === 'mugen'; BEAT_QUEST_ATTACK_AT.v = at === 'attack'; if (at === 'gear' && !beatQuestNoGear()) beatQuestSetBgmScene('gear'); onQuest(); };
+  const go = (at) => { BEAT_QUEST_OPEN_AT.v = at; BEAT_QUEST_BOSS_AT.v = at === 'boss'; BEAT_QUEST_MUGEN_AT.v = at === 'mugen'; BEAT_QUEST_ATTACK_AT.v = at === 'attack'; if (at === 'gear' && !beatQuestNoGear()) beatQuestSetBgmScene('gear'); onQuest(); };
   // 初めての人の流れ(社長 12/15「ビートクエストを押したらそこでストーリーが始まってチュートリアルが普通じゃない？」「ある程度落ち着いたらホームで自由に」)。
   //   第1話をクリアするまでは入口を出さず、押すたびに第1話へ(相棒選び・案内つきの最初の戦い)。途中で戻ったらモード選びへ戻す
   const first = beatQuestFirstFlow(story);
@@ -3995,7 +3996,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions 
           </button>}
         </div>
       </div>
-      <BeatQuestPracticeCoach />
+      <BeatQuestPracticeCoach />{trial ? null : <><ViewCss>{BEAT_QUEST_COACH_CSS}</ViewCss><BeatQuestCoach /></>}
       {pickSlot !== null ? <BeatQuestPickSheet slot={pickSlot} party={q.party} st={q} lookOnly={hubLocked} onClose={() => setPickSlot(null)} /> : null}
       <BeatQuestLookHost />
       {hubIntro ? (
@@ -4618,7 +4619,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   // 装備の画面は入口と同じ曲のまま(gear)
   //   最後の場面(とどめ・敵が消える)を見終えるまでは、勝ち負けの曲へ替えない(社長 r1226-241「ファンファーレのタイミングが早い」)。見終えた合図は上の sceneTick
   const endWait = !!(st.battle && st.battle.over && st.battle.run && st.battle.run.ended && beatQuestSceneDue(st.battle));
-  const bgmScene = beatQuestBattleBgmScene(endWait ? { ...st.battle, over: '' } : st.battle) || (gearOpen && !beatQuestNoGear() ? 'gear' : mapOpen || beatQuestTrialForm() ? 'map' : 'home');
+  const bgmScene = beatQuestBattleBgmScene(endWait ? { ...st.battle, over: '' } : st.battle) || (gearOpen && !beatQuestNoGear() ? 'gear' : mapOpen || beatQuestTrialForm() || !BEAT_QUEST_BOSS_AT.v ? 'map' : 'home');
   const foeDown = !!(st.battle && st.battle.over && st.battle.run && !st.battle.run.ended);
   React.useEffect(() => { beatQuestSetBgmScene(bgmScene, foeDown); }, [bgmScene, foeDown]);
   React.useEffect(() => () => { beatQuestSetBgmScene('home'); beatQuestSetMapSpot(0); beatQuestLookSongKeep(null); }, []);
@@ -4693,7 +4694,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   //   入口まとめの「物語」から開いた地図・「装備」から開いた装備は、入口まとめへ戻る(onBack)。地図から結果の「装備」へ進んだときは地図へ戻る。
   //   今週のボス(クエストの画面)から開いたときは、今までどおりクエストの画面へ戻る
   const gearBack = () => { setGearOpen(false); if (openAt === 'gear') onBack(); else if (openAt === 'map') setMapOpen(true); };
-  const trial = beatQuestTrialForm(); // 体験版は、今週のボスの画面(この下の画面)を出さない。戻る所が無い時は地図を出し、地図からは入口へ戻る
+  const trial = beatQuestTrialForm() || !BEAT_QUEST_BOSS_AT.v; // 体験版と、今週のボスを自分で開いていない時は、今週のボスの画面(この下の画面)を出さない。戻る所が無い時は地図を出し、地図からは入口へ戻る
   const mapBack = () => { if (trial) { onBack(); return; } setMapOpen(false); if (openAt === 'map') onBack(); };
   if (gearOpen && story?.cleared.includes(1) && typeof BeatQuestGearScreen === 'function') return <BeatQuestGearScreen st={st} story={story} onBack={gearBack} onLap={(no, mat) => { if (!no) return; setGearOpen(false); setLapNo(beatQuestRockLap(no, mat) ? { no, mat } : no); setMapOpen(true); }} />;
   if ((mapOpen || trial) && lapNo && beatQuestLapOn(st)) return <BeatQuestLapScreen no={lapNo.no || lapNo} matTarget={lapNo.mat} tier={tier} wide={wide} onBack={() => setLapNo(0)} />;

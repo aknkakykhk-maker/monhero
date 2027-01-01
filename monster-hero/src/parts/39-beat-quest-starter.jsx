@@ -101,6 +101,7 @@ const beatQuestStarterCast = (no = 0) => {
 };
 const beatQuestStarterLineOk = (l, c) => {
   if (l && l.second && l.second !== (c.second || 'foe')) return false;
+  if (l && l.form && l.form !== (beatQuestTrialForm() ? 'trial' : 'full')) return false; // form:"full" … 本公開の形だけの行 / form:"trial" … 体験版だけの行
   if (l && l.mon) { const [who, sp] = String(l.mon).split(':'), at = c.has ? c[`${who}Sp`] : ''; if (!at || (sp === 'other' ? BEAT_QUEST_STARTER_MATES.includes(at) : at !== sp)) return false; }
   const n = l && l.need; if (!n) return true;
   return n === 'pick' ? c.has : n === 'noPick' ? !c.has : n === 'pickPixie' ? c.pickSp === 'Pixie' : n === 'notPickPixie' ? c.pickSp !== 'Pixie' : true;
@@ -238,7 +239,7 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
       <div className="mhbqs-layout">
       <h2>だれの力を借りる？</h2>
       <div className="mhbqs-turn">{typeof beatQuestTurnButton === 'function' ? beatQuestTurnButton() : null}</div>
-      <div className="mhbqs-hd"><img src="images/story-guests/takt_face.webp" alt="" draggable={false} /><p data-beat-quest-starter-err={err ? '' : undefined}><i>タクト</i>{err || (few ? '残りの2体も、あとで力を貸してくれます' : '地下へいっしょに来てもらうのは、どなたにしますか？')}{tried ? <small data-beat-quest-starter-tried>公開前に試した記録は、初めからになりました</small> : null}</p></div>
+      <div className="mhbqs-hd"><img src="images/story-guests/takt_face.webp" alt="" draggable={false} /><p data-beat-quest-starter-err={err ? '' : undefined}><i>タクト</i>{err || (few ? '残りの2体も、あとで力を貸してくれます' : (beatQuestTrialForm() ? '地下へいっしょに来てもらうのは、どなたにしますか？' : '最初の相棒を1体選んでください。仲間は、あとで2体増えます'))}{tried ? <small data-beat-quest-starter-tried>公開前に試した記録は、初めからになりました</small> : null}</p></div>
       <div className="mhbqs-roster">
       {few ? null : <SegSwitch data-beat-quest-starter-el items={beatQuestPickElItems()} value={el} onChange={chooseEl} style={{ display: 'flex', width: '100%' }} />}
       <div ref={listRef} className="mhbqs-list">

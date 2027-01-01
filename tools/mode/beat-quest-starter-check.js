@@ -95,7 +95,7 @@ ok('戦いに出る隊: 相棒だけ → 2体 → 3体(そろったら隊その�
   ok('武器を受け取る場面は、相棒を選ぶ前でも {pick}・{j1} が残らない', gift.length > 1000 && /\{pick\}/.test(gift) && !/\{(pick|j1|j2|rest)\}/.test(Z.beatQuestStarterFill(gift, none)) && /pick: '相棒', j1: '仲間'/.test(read('monster-hero/src/parts/39-beat-quest-starter.jsx')));
   const lines = src.replace(gift, '').split('\n').filter((l) => /\{(pick|j1|j2|rest)\}/.test(l) && !/^\s*\/\//.test(l));
   ok('{pick} などは相棒を選んだ後だけの行(need:"pick" か "pickPixie")にしか無い', lines.length >= 8 && lines.every((l) => /need:"(pick|pickPixie)"/.test(l)), lines.length);
-  ok('第1話に選ぶ行(pickHere)が1つ', (src.match(/pickHere:true/g) || []).length === 1);
+  ok('第1話に選ぶ行(pickHere)が、体験版の形と本公開の形に1つずつ', (src.match(/pickHere:true/g) || []).length === 2 && (src.match(/form:"trial"[^\n]*pickHere:true/g) || []).length === 1 && (src.match(/form:"full"[^\n]*pickHere:true/g) || []).length === 1);
   ok('台本の組み立てが出し分けを通す', /beatQuestStarterApply\(rows, cast\)/.test(src) && /\.filter\(shown\)/.test(src));
   // モンスターごとの行(mon)と、2戦目が宝箱の時の行(second)。どの相棒でも、場面ごとにちょうど1行だけ出る
   const c = (pick, second = 'foe') => { const m = Z.beatQuestStarterMatesOf(pick); return { has: true, second, pickSp: pick, j1Sp: m[0], j2Sp: m[1] }; };

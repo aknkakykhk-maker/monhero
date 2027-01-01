@@ -1,8 +1,9 @@
 // ビートクエストのお話の、動きの場面(社長 r1226-353: とん・とんの跳ねる合図・足あと・太鼓の上・迷路でぴょこん)。39-beat-quest-story-stand.jsx から呼ぶ。見た目だけ
 //   台本の行の hop:"pick,j1" … 立っている者が、その順に1回ずつ跳ねる
 //   台本の行の act:"動き:だれ" … drum 大太鼓の上で跳ねる(drumHide は太鼓のかげへ隠れて、目だけ出す) / peek・peekNear 麦の間から頭がぴょこん(peekFar は遠くの影) / foot 足あと / dash 前へ飛びこむ / back 行きかけて戻る
+//   crowd・crowdUp・crowdStep … 中庭に、選べるモンスターが大勢集まる / いっせいに鐘を見上げる / 1歩前へ出る(本公開の形の第1話だけ・r1226-856)
 // 新しい絵は使わない。背景と同じ絵を同じ位置に重ね、切り抜いた手前の麦・太鼓の向こうに立たせる
-const beatQuestActOf = (line) => { const [kind, who] = String((line && line.act) || '').split(':'); return kind ? { kind, sp: beatQuestStandMons(`mon:${who}`)[0] || '' } : null; };
+const beatQuestActOf = (line) => { const [kind, who] = String((line && line.act) || '').split(':'); return /^crowd/.test(kind) ? { kind, sp: 'all' } : kind ? { kind, sp: beatQuestStandMons(`mon:${who}`)[0] || '' } : null; };
 const beatQuestHopsOf = (line) => (line && typeof line.hop === 'string' ? line.hop.split(',').map((w) => beatQuestStandMons(`mon:${w}`)[0] || '') : []);
 const BEAT_QUEST_ACT_DRUM = '28.8% 51%,29.4% 47%,31% 44.2%,33.5% 42.2%,36.5% 41.3%,40% 41.1%,45% 41.3%,48% 42.2%,50.6% 44.4%,52.4% 47.5%,53.2% 51.5%,52.7% 55.5%,51.5% 60.2%,54.2% 68.8%,55.3% 69%,55.3% 70.8%,54% 71.3%,52% 71.2%,51.9% 72.3%,50.8% 72.7%,46.9% 72.6%,46.7% 70%,46.6% 69.2%,31.6% 69.2%,32% 70%,31.9% 71.7%,30.5% 72.5%,26.3% 72.4%,26.6% 70%,27.7% 69.8%,31% 60%,29.7% 58.4%,30.3% 57.2%,29% 54%';
 // 麦を切り抜く形: 上の端は穂に見えるようにぎざぎざ(u … 横の真ん中・v … 上の端・w … 幅。どれも背景の絵の中の割合)
@@ -16,10 +17,41 @@ const BeatQuestActFoot = ({ sp, wide }) => {
     {sp === 'Suezo' ? <ellipse cx={x} cy={y} rx={11 * z} ry={6.4 * z} fill="#2c1e10" opacity=".72" /> : <g fill="#2c1e10" opacity=".72" transform={`translate(${x} ${y}) scale(${z} ${z * 0.72}) rotate(38)`}><path d="M0 8C-8 8-10 1-5-2-2-5 2-5 5-2 10 1 8 8 0 8Z" /><circle cx="-10" cy="-5" r="3.4" /><circle cx="-4" cy="-11" r="3.6" /><circle cx="4" cy="-11" r="3.6" /><circle cx="10" cy="-5" r="3.4" /></g>}
   </g>)}</svg>;
 };
+// 中庭に集まるモンスター [種族, 横の真ん中 %, 足もとの高さ %, 大きさ(場面の幅に対する %), 段]。段 0 … 奥(大きい体)・1 … 中ほど・2 … 手前(いつもの3体は、前の行に立っていた所のまま)・3 … 空
+//   全員は並べない(名簿に見える)。横画面は、下の窓の左右だけに置く。選べない種族は出さない
+const BEAT_QUEST_CROWD = Object.freeze({
+  tall: [['Yggdrasil', 12, 26, 28, 0], ['Golem', 38, 28, 30, 0], ['Undine', 62, 29, 20, 0], ['Oboro', 86, 27, 24, 0], ['Kyubi', 5, 15, 22, 1], ['Mitarashi', 25, 16, 23, 1], ['Pandora', 47, 18, 20, 1], ['Dreamy', 66, 16, 22, 1], ['Plant', 81, 16, 19, 1], ['Ghost', 96, 17, 20, 1],
+    ['Ham', 36, 7, 21, 1], ['KenshiMocchi', 65, 7, 20, 1], ['Mocchi', 22, 1, 27, 2], ['Tiger', 51, 1, 28, 2], ['Suezo', 80, 1, 27, 2], ['Ark', 17, 50, 18, 3], ['Pixie', 49, 52, 13, 3], ['Eiki', 72, 49, 17, 3]],
+  wide: [['Golem', 5, 34, 12, 0], ['Yggdrasil', 17, 36, 12, 0], ['Oboro', 81.5, 36, 10, 0], ['Undine', 91, 36, 8, 0], ['Pandora', 2.5, 17, 8, 1], ['Kyubi', 14.5, 18, 8.5, 1], ['Plant', 79.5, 19, 7.5, 1], ['Dreamy', 88, 18, 8, 1], ['Mitarashi', 97, 19, 9, 1],
+    ['Ham', 18.5, 2, 9.5, 2], ['Mocchi', 8, 1, 13, 2], ['Tiger', 82, 1, 12, 2], ['Suezo', 93.5, 1, 11, 2], ['Ark', 9, 66, 8, 3], ['Eiki', 86, 64, 8, 3], ['Pixie', 95.5, 62, 6, 3]],
+});
+const beatQuestCrowdPlaces = (wide) => {
+  const ok = beatQuestStarterChoices(), trio = BEAT_QUEST_STARTER_MATES;
+  return BEAT_QUEST_CROWD[wide ? 'wide' : 'tall'].filter(([sp]) => ok.includes(sp)).map(([sp, x, y, w, r], i) => ({ sp, x, y, w, r, trio: trio.includes(sp), from: x < 50 ? -1 : 1, d: ((i * 7) % 11) * 130 }));
+};
+const BeatQuestActCrowd = ({ kind, frame, wide }) => {
+  const list = React.useMemo(() => beatQuestCrowdPlaces(wide), [wide]);
+  return <div data-bq-act={kind} data-bq-crowd data-frame={frame ? '' : undefined} data-wide={wide ? '' : undefined} aria-hidden="true"><ViewCss>{BEAT_QUEST_ACT_CSS + BEAT_QUEST_CROWD_CSS}</ViewCss>
+    {list.map((p) => <u key={p.sp} data-row={p.r} data-trio={p.trio ? '' : undefined} style={{ left: `${p.x - p.w / 2}%`, bottom: `${p.y}%`, width: `${p.w}%`, zIndex: p.r === 3 ? 0 : p.r, '--from': p.from, '--d': `${p.d}ms` }}><b><BeatQuestBody m={{ sp: p.sp }} size={200} className="art" /></b></u>)}
+  </div>;
+};
+const BEAT_QUEST_CROWD_CSS = `
+[data-bq-crowd] u{position:absolute;display:block;aspect-ratio:1;text-decoration:none;animation:bqCrowdIn .7s calc(.25s + var(--d)) cubic-bezier(.2,.8,.3,1) both}
+[data-bq-crowd] u[data-trio]{animation:none}[data-bq-crowd] u[data-row="0"]{filter:brightness(.8) saturate(.85)}[data-bq-crowd] u[data-row="1"]{filter:brightness(.92)}
+[data-bq-act="crowd"] u[data-row="3"] b,[data-bq-act="crowdUp"] u[data-row="3"] b{animation:bqCrowdFly 1.9s calc(var(--d)*-3) ease-in-out infinite alternate}
+[data-bq-crowd] b>*{filter:drop-shadow(0 4px 3px #0005)}[data-bq-crowd] b{transform-origin:50% 100%}
+[data-bq-act="crowdUp"] b{transition:transform .5s;transform:rotate(calc(var(--from)*-2.5deg)) scaleY(1.03)}
+[data-bq-act="crowdStep"] b{animation:bqCrowdStep .5s .35s cubic-bezier(.3,.7,.4,1) both}
+@keyframes bqCrowdFly{from{transform:translateY(-4%)}to{transform:translateY(5%)}}
+@keyframes bqCrowdIn{from{opacity:0;transform:translateX(calc(var(--from)*70%)) translateY(-8%)}45%{opacity:1;transform:translateX(calc(var(--from)*24%)) translateY(-14%)}to{transform:none}}
+@keyframes bqCrowdStep{0%{transform:none}45%{transform:translateY(-9%) scale(1.03)}100%{transform:translateY(3%) scale(1.05)}}
+@media(prefers-reduced-motion:reduce){[data-bq-crowd] u,[data-bq-crowd] b{animation:none!important;transition:none}}
+`;
 const BeatQuestStoryAct = ({ script, step, wide }) => {
   const act = beatQuestActOf(script[step]); if (!act || !act.sp || act.kind === 'dash' || act.kind === 'back') return null;
   let frame = false; for (let i = 0; i <= step; i++) if (script[i] && typeof script[i].frame === 'string') frame = script[i].frame === 'game';
   // 足あと: 横は下の窓で道が隠れるので、道の所を大きく写した背景に替える
+  if (/^crowd/.test(act.kind)) return <BeatQuestActCrowd key="crowd" kind={act.kind} frame={frame} wide={wide} />; // 同じ key = 3つの行の間、立ち位置を変えない
   if (act.kind === 'foot') return <div key={`act${script[step].two ? step - 1 : step}`} data-bq-act="foot" data-frame={frame ? '' : undefined} data-wide={wide ? '' : undefined} aria-hidden="true"><ViewCss>{BEAT_QUEST_ACT_CSS}</ViewCss>{wide ? <i className="road" /> : null}<BeatQuestActFoot sp={act.sp} wide={wide} /></div>;
   const hide = act.kind === 'drumHide', drum = hide || act.kind === 'drum', at = drum ? null : BEAT_QUEST_ACT_PEEK[act.kind]; if (!drum && !at) return null;
   const [u, v, w] = drum ? [0.415, 0.42, 0.2] : at[wide ? 1 : 0], hops = beatQuestHopsOf(script[step]).length;

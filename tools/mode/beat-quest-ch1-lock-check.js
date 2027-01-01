@@ -23,6 +23,9 @@ assert(from > 0 && to > from, '台本のデータの置き場所');
 const B = vm.runInNewContext(book.slice(from, to) + '\n;({ BEAT_QUEST_STORY_PROLOGUE, BEAT_QUEST_STORY_PROLOGUE_AT, BEAT_QUEST_STORY_PLAZA, BEAT_QUEST_ARM_GIFT_LINES, BEAT_QUEST_STORY_CH1, beatQuestStoryLines })', { console });
 
 const now = {};
+// 台本の行の form … 体験版で出る行("trial"・印なし)と、本公開の形だけで出る行("full")を分ける。体験版の側は、印を外して前からの控えと照らす
+const trialRows = (o) => (Array.isArray(o) ? o.filter((l) => !(l && l.form === 'full')).map(trialRows) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'form').map(([k, v]) => [k, trialRows(v)])) : o);
+const fullRows = (ep) => Object.entries(ep).flatMap(([k, v]) => (Array.isArray(v) ? v.filter((l) => l && l.form === 'full').map((l) => [k, l]) : []));
 now['台本 序章'] = mark([B.BEAT_QUEST_STORY_PROLOGUE, B.BEAT_QUEST_STORY_PROLOGUE_AT]);
 now['台本 広場'] = mark(B.BEAT_QUEST_STORY_PLAZA);
 now['台本 章の始まりと終わり'] = mark([B.BEAT_QUEST_STORY_CH1.title, B.BEAT_QUEST_STORY_CH1.out0, B.BEAT_QUEST_STORY_CH1.outEnd]);
@@ -30,7 +33,9 @@ let lines = 0;
 for (const no of EPS) {
   const shown = ['start', 'mid', 'boss', 'end', 'all'].map((k) => plain(B.beatQuestStoryLines(no, k)));
   assert(shown[4].length > 10, `第${no}話の台本が読めない`); lines += shown[4].length;
-  now[`台本 第${no}話`] = mark([B.BEAT_QUEST_STORY_CH1.episodes.find((e) => e.no === no), shown, B.BEAT_QUEST_ARM_GIFT_LINES[no]]);
+  now[`台本 第${no}話`] = mark([trialRows(B.BEAT_QUEST_STORY_CH1.episodes.find((e) => e.no === no)), shown.map((x) => trialRows(x)), B.BEAT_QUEST_ARM_GIFT_LINES[no]]);
+  // 本公開の形だけの行(form:"full"・r1226-856)は、体験版の控えに混ぜず、別の控えで見る
+  const full = fullRows(B.BEAT_QUEST_STORY_CH1.episodes.find((e) => e.no === no)); if (full.length) now[`本公開だけの行 第${no}話`] = mark(full);
 }
 
 let fights = 0;

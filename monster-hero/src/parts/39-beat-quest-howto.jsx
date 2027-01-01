@@ -33,6 +33,9 @@ const BEAT_QUEST_HOWTO = Object.freeze([
     { id: 'techs', name: '技セット', pic: 'atk', t: () => '「ステータス」で、|戦いで使う技を|選べます。||強い技ほど、|譜面が難しく、|ガッツを多く|使います' },
     { id: 'train', name: '修行の場', pic: 'exp', t: () => `場所と敵の Lv を|選んで、|ボスと戦います。||1日${BEAT_QUEST_TRAIN_DAILY_MAX}回まで。|その後は、|修行チケットで|挑めます` },
     { id: 'lap', name: 'クエストバトル', pic: 'party', t: () => 'クリアした話は、|何度でも戦えます。||たまった|共有経験値は、|「ステータス」で|好きなモンスターに|振れます' },
+    { id: 'rush', full: true, name: 'ビートラッシュ', pic: 'atk', t: () => 'クリアした話で|遊べます。||好きな曲を|1曲演奏して、|手下を|倒し続けます。||難しい譜面ほど、|手に入る物が|増えます' },
+    { id: 'tavern', full: true, name: '酒場', pic: 'party', t: () => '3体そろうと|開きます。||本編で育てた|マスモンを、|Lv.1から|仲間に|できます。||外した仲間は、|「控え」に|残ります' },
+    { id: 'awake', full: true, name: '覚醒', pic: 'exp', t: () => `Lv.${BEAT_QUEST_AWAKE.need.join('と')}で、|素材を使って|覚醒できます。||1段ごとに、|全部の能力が|${beatQuestHowtoPct(BEAT_QUEST_AWAKE.up)}上がります` },
   ]],
   ['装備', [
     { id: 'loot', name: '戦利品', pic: 'equipment', t: () => '勝つと、|戦利品を1つ|選べます。||「装備」で付けると|強くなります' },
@@ -76,7 +79,7 @@ const BeatQuestHowtoWindow = ({ onClose }) => {
   const [practice, setPractice] = React.useState(null), [practiceHint,setPracticeHint] = React.useState('');
   React.useEffect(() => { let live=true; void beatQuestStoryLoad().then(async story=>{ const [clear,weekClear]=await Promise.all([beatQuestPracticeTripResume(story),beatQuestPracticeTripWeeklyClear(beatQuestWeekKey())]); if(!live)return; const s=BEAT_QUEST_STORE.get(), here=beatQuestPracticePage()&&!s.battle;setPractice({lap:!!here&&!!beatQuestPracticeTripPlan(s,story,'lap',clear),weekly:!!here&&!!beatQuestPracticeTripPlan(s,story,'weekly',clear&&weekClear),weapon:!!here&&!!beatQuestPracticeWorkshopPlans(s,story,'weapon').length,upgrade:!!here&&!!beatQuestPracticeWorkshopPlans(s,story,'upgrade').length,gear:!!here&&!!beatQuestPracticeGear(s,story),train:!!here&&beatQuestPracticeTrain(s,story),share:!!here&&!!beatQuestPracticeStatusPlans(s,story,'share').length,tech:!!here&&!!beatQuestPracticeStatusPlans(s,story,'tech').length});});return()=>{live=false;}; },[]);
   const kind = id==='arm' ? 'weapon' : id==='forge' ? 'upgrade' : id==='loot' ? 'gear' : id==='train' ? 'train' : id==='exp' ? 'share' : id==='techs' ? 'tech' : id==='lap'||id==='weekly' ? id : '';
-  const list = BEAT_QUEST_HOWTO[tab][1].filter((v) => v.id !== 'weekly' || !beatQuestTrialForm()) /* 体験版には今週のボスの入口が無い */, x = list.find((v) => v.id === id) || list[0];
+  const list = BEAT_QUEST_HOWTO[tab][1].filter((v) => (v.id !== 'weekly' && !v.full) || !beatQuestTrialForm()) /* 体験版には今週のボスの入口が無い。full … 本公開で開く物 */, x = list.find((v) => v.id === id) || list[0];
   return (
     <ModalSheet title="遊び方" onClose={onClose} footer={off ? <>
       {again ? <p className="bqhow-again" data-beat-quest-guide-again-note role="status">{beatQuestGuideWords('次に教わる所で|案内が出ます')}</p> : <ModalSheetButton data-beat-quest-guide-again onClick={() => { setAgain(true); void beatQuestGuideRestart(); }}>案内を始める</ModalSheetButton>}

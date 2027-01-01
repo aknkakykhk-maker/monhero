@@ -23,6 +23,7 @@ const STOP_EP = Number(opt('--until', '10'));
 // --read-eps 9,18 … その話のお話を飛ばさず読み進めて回想(data-story-memory)を見る
 const STATE = opt('--state', '') ? JSON.parse(fs.readFileSync(opt('--state', ''), 'utf8')) : null;
 const READ_EPS = opt('--read-eps', '9').split(',').map(Number).filter(Boolean);
+// --all31 … 31体の技の印も入れる(本公開の形で通す時は --full --island --all31 の3つ)。--easy … 負けるたびに成績を上げ、40回まで負けてよい(強さでなく画面を見る時)
 // --island … デバッグの「第2章を試す」「第3章を試す」を入れた形で始める(第20話クリアの --state と組む)。箱の遊びは1つずつ開け、おまかせも使う
 const ISLAND = args.includes('--island');
 const RELOAD_AT = Number(opt('--reload-at', '0')); // その話をクリアして地図に戻ったら1回だけ再読込する(途中で閉じても続きから遊べるか)
@@ -110,6 +111,7 @@ const OVERFLOW = () => {
   // 手元で書き換えた JS を再読込のあとも使うよう、キャッシュを切る(--release・--all-chapters の書き換えが消えないように)
   try { const cdp0 = await ctx.newCDPSession(page); await cdp0.send('Network.enable'); await cdp0.send('Network.setCacheDisabled', { cacheDisabled: true }); } catch (_) { /* 切れなくても続ける */ }
   if (args.includes('--full')) await page.addInitScript(() => { window.__mhBeatQuestFull = true; });
+  if (args.includes('--all31')) await page.addInitScript(() => { window.__mhBeatQuestAll31 = true; });
   if (ISLAND) await page.addInitScript(() => { window.__mhBeatQuestPortTry = window.__mhBeatQuestIslandTry = true; });
   if (args.includes('--release')) await page.addInitScript(() => { window.__mhPtRelease = true; });
   await page.addInitScript(INIT);
@@ -182,6 +184,7 @@ const OVERFLOW = () => {
     } else sameCount += 1;
     if (cleared.includes(STOP_EP) && (scr === '地図')) { say(`第${STOP_EP}話までクリア`); await shot(`end-${scr}`); break; }
     if (await clickSel('[data-beat-quest-gift-go]')) { say('  もらった武器の窓を閉じた'); await page.waitForTimeout(900); continue; }
+    if (!/戦い|演奏|お話|結果|戦利品|装備/.test(scr) && cleared.length && !seenSig.has(`dump:${cleared.length}`)) { seenSig.add(`dump:${cleared.length}`); const d = await ev(() => { const o = {}; for (const k of Object.keys(localStorage)) if (/^mh_/.test(k)) o[k] = localStorage.getItem(k); return o; }); if (d) fs.writeFileSync(path.join(OUT, `state-after${cleared.length}.json`), JSON.stringify(d)); }
     // 案内(コーチ)
     const coach = await ev(() => { const c = [...document.querySelectorAll('[data-beat-quest-coach]')].find((e) => e.offsetParent || e.getClientRects().length); return c ? `${c.getAttribute('data-beat-quest-coach')}|${(c.innerText || '').replace(/\s+/g, ' ').slice(0, 160)}` : ''; });
     if (coach) {
@@ -247,6 +250,10 @@ const OVERFLOW = () => {
       await page.waitForTimeout(800); continue;
     }
     if (scr === '演奏') { await page.waitForTimeout(3000); continue; }
+    if (scr === '装備' && args.includes('--full')) { // 本公開の形は、第1話の後に「今週のボス」の画面へ戻り、そこから装備へ案内される。1枚撮って戻る
+      const sig = `gear:${cleared.length}`; if (!seenSig.has(sig)) { seenSig.add(sig); await page.waitForTimeout(900); await shot(`gear-after${cleared.length}`); }
+      if (!(await clickSel('[data-bq-practice-later]'))) await clickText('^(クエストへ|入口へ|地図へ|戻る|持ち物へ|装備へ|研究所へ)$'); await page.waitForTimeout(900); continue;
+    }
     if (scr === '戦利品') {
       const sig = `drops:${cleared.length}`; if (!seenSig.has(sig)) { seenSig.add(sig); await page.waitForTimeout(800); await shot(`drops-ep${cleared.length + 1}`); }
       await ev(() => { const w = !document.querySelector('[data-beat-quest-loot][aria-pressed="true"]') && document.querySelector('[data-beat-quest-loot-ready] [data-beat-quest-drop-weapon]'); const wb = w && (w.tagName === 'BUTTON' ? w : w.querySelector('button') || w.closest('button')); const b = wb || document.querySelector('[data-beat-quest-loot-ready]:not(:has([aria-pressed="true"])) button,[data-beat-quest-loot-take]:enabled'); if (b) b.click(); else document.querySelector('[data-beat-quest-loot-skip-yes],body:not(:has([data-beat-quest-loot-skip-yes])) [data-beat-quest-result-skip]')?.click(); });
@@ -258,7 +265,7 @@ const OVERFLOW = () => {
       const sig = `epres:${cleared.join(',')}`;
       if (!seenSig.has(sig)) { seenSig.add(sig); await page.waitForTimeout(3500); await shot(`ep-result-${cleared.length}`); say(`  話の結果: ${String(await textOf('[data-beat-quest-run-result]')).replace(/\s+/g, ' ').slice(0, 200)}`); }
       if (await ev(() => document.querySelector('[data-beat-quest-run-result]')?.getAttribute('data-beat-quest-run-result') === 'lose')) {
-        report.loses = (report.loses || 0) + 1; say(`  ★負け(${report.loses}回目)→ もう一度戦う`); if (report.loses > 6) { say('★6回負けた'); await shot('lose-stuck'); break; }
+        report.loses = (report.loses || 0) + 1; say(`  ★負け(${report.loses}回目)→ もう一度戦う`); if (report.loses > (args.includes('--easy') ? 40 : 6)) { say('★6回負けた'); await shot('lose-stuck'); break; }
         if (!(await clickText('^もう一度戦う', '[data-beat-quest-run-result]'))) { await clickText('^受け取らない', '[data-beat-quest-run-result]'); await page.waitForTimeout(800); await clickText('^もう一度戦う', '[data-beat-quest-run-result]'); }
         await page.waitForTimeout(1500); continue;
       }
@@ -291,7 +298,7 @@ const OVERFLOW = () => {
       if (ISLAND && await clickSel('[data-beat-quest-ex-pick]')) { await page.waitForTimeout(500); if (await clickSel('[data-beat-quest-ex-fire]')) { exFired += 1; if (!seenSig.has(`ex:${cleared.length}`)) { seenSig.add(`ex:${cleared.length}`); await page.waitForTimeout(900); await shot(`ex-ep${cleared.length + 1}`); } await page.waitForTimeout(1200); continue; } }
       turns += 1; if (process.env.TRACE) say(`  番${turns} ${await ev(() => { const x = BEAT_QUEST_STORE.get().battle, n = beatQuestTurnNow(x); return `R${x.round} ${n && n.who} ${n && n.i} 敵${x.foe.hp}/${x.foe.hpMax} 味方${x.members.map((m) => `${m.hp}(${m.guts})`).join(' ')}`; })}`);
       if (realLeft.n > 0) { realLeft.n -= 1; const r = await playReal(); realTurns += 1; if (r !== 'ok') { realFail += 1; say(`  本物の番: ${r}`); } await page.waitForTimeout(1500); }
-      else { await playFast(RATE); await page.waitForTimeout(700); }
+      else { await playFast(args.includes('--easy') ? Math.min(1, RATE + 0.05 * (report.loses || 0)) : RATE); await page.waitForTimeout(700); }
       continue;
     }
     if (scr === '地図') {

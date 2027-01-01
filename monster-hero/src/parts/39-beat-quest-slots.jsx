@@ -257,7 +257,7 @@ const beatQuestSlotResetScene = () => {
   BEAT_QUEST_STARTER_ASK.set(null); BEAT_QUEST_OPENING_ASK.set(null); BEAT_QUEST_LOOK_ASK.set(null);
   BEAT_QUEST_RESUME_ASK.set(null); BEAT_QUEST_TRIAL_BYE.set(false);
   BEAT_QUEST_START_FAIL.v = null; BEAT_QUEST_ROAD_SEEN.cleared = null;
-  BEAT_QUEST_MAP_AT.v = ''; BEAT_QUEST_OPEN_AT.v = ''; BEAT_QUEST_GEAR_VIEW.v = ''; BEAT_QUEST_FIRST_LEFT.v = false;
+  BEAT_QUEST_MAP_AT.v = ''; BEAT_QUEST_OPEN_AT.v = ''; BEAT_QUEST_BOSS_AT.v = false; BEAT_QUEST_GEAR_VIEW.v = ''; BEAT_QUEST_FIRST_LEFT.v = false;
   Object.assign(BEAT_QUEST_RETURN, { ready: 0, busy: false });
   Object.assign(BEAT_QUEST_TURN_LOST, { key: '', on: null, again: null });
   beatQuestTrainIntroSeen = false; beatQuestArmReachNow = 1;
