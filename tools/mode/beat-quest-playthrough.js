@@ -284,6 +284,8 @@ const OVERFLOW = () => {
       if (await clickSel('[data-beat-quest-close]')) { await page.waitForTimeout(1500); continue; }
       if (await clickSel('[data-beat-quest-story-retry]')) { say('  ★負けて「もう一度」'); await page.waitForTimeout(1500); continue; }
     }
+    // 初めての合体技の「編み出した!」は、押すまで待つ作り
+    if (await ev(() => { const e = document.querySelector('[data-beat-quest-ex-show="found"]'); if (e) e.click(); return !!e; })) { const k = `found:${turns}`; if (!seenSig.has(k)) { seenSig.add(k); say('  新しい合体技を編み出した'); await shot('found'); } await page.waitForTimeout(600); continue; }
     // 技の場面の間は待つ(下にある次の番のボタンを、場面が終わる前に押さない)
     if (!coach && await ev(() => !!document.querySelector('[data-beat-quest-scene],[data-beat-quest-ex-show]'))) { await page.waitForTimeout(200); continue; }
     if (scr === '戦い') {
