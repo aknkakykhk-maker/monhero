@@ -22757,7 +22757,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         {gameState==='GIFT_BOX'&&!showLoginBonusList&&<HomeRefreshNav onNavigate={onHomeRefreshNavigate}/>}
         {gameState==='MISSIONS'&&<HomeRefreshNav onNavigate={onHomeRefreshNavigate}/>}
         {/* ギフトボックスから開く、7日ぶんのログインボーナス一覧 */}
-        {showLoginBonusList&&<div className="fixed inset-0 flex items-center justify-center p-5" style={{zIndex:60000,backgroundColor:'rgba(2,6,23,.9)'}} role="dialog" aria-modal="true" aria-label="ログインボーナス一覧" onClick={()=>setShowLoginBonusList(false)}><div data-login-bonus-list className="w-full max-w-sm rounded-[22px] border-2 border-amber-300/70 bg-slate-950 p-4 shadow-2xl" onClick={e=>e.stopPropagation()}><div className="-mx-4 -mt-4 mb-3 rounded-t-[20px] border-b border-amber-300/30 bg-[#2a1d08] px-4 py-3 text-center"><h2 className="text-[16px] font-black text-amber-100">ログインボーナス</h2><div className="mt-0.5 text-[11px] font-bold text-amber-300/80">毎日1回・ギフトボックスへ届きます</div></div>{renderLoginBonusList(loginBonusTodayDay)}<div className="mt-3"><ModalCloseButton onClick={()=>setShowLoginBonusList(false)}/></div></div></div>}
+        {showLoginBonusList&&<div className="fixed inset-0 flex items-center justify-center p-5" style={{zIndex:60000,backgroundColor:'rgba(2,6,23,.9)'}} role="dialog" aria-modal="true" aria-label="ログインボーナス一覧" onClick={()=>setShowLoginBonusList(false)}><div data-login-bonus-list className="w-full max-w-sm rounded-[22px] border-2 border-amber-300/70 bg-slate-950 p-4 shadow-2xl" onClick={e=>e.stopPropagation()}><div className="-mx-4 -mt-4 mb-3 rounded-t-[20px] border-b border-amber-300/30 bg-[#2a1d08] px-4 py-3 text-center"><h2 className="text-[16px] font-black text-amber-100">ログインボーナス</h2><div className="mt-0.5 text-[11px] font-bold text-amber-300/80" style={JA_LABEL_STYLE}>{jaWrap('毎日1回・ギフトボックスへ届きます')}</div></div>{renderLoginBonusList(loginBonusTodayDay)}<div className="mt-3"><ModalCloseButton onClick={()=>setShowLoginBonusList(false)}/></div></div></div>}
         {/* はじめての設定(名前とアイコン)が終わるまでは出さない。「ギフトを確認」が
             ギフトボックスへ移動するボタンなので、設定の途中で押せるとそこから抜けられてしまう。
             報酬はすでにギフトボックスへ配ってあるので、出すのを遅らせても何も失われない
@@ -25536,12 +25536,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                     {list.map(who=>{const on=who.id===pickId;const open=assistantPickOpen===who.id;return(
                       <div key={who.id} className="rounded-2xl"
                         style={{border:`2px solid ${on?who.accent:'rgba(255,255,255,.14)'}`,backgroundColor:on?`${who.accent}1f`:'rgba(15,23,42,.75)'}}>
-                        <div className="flex items-center gap-3 px-3 py-2">
-                          <button type="button" aria-label={`${who.name}を選ぶ`} aria-pressed={on} onClick={()=>setAssistantPickSel(who.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left active:scale-[.98]">
+                        <div className="flex items-center gap-3 px-3 py-2 max-[359px]:gap-1 max-[359px]:px-1">
+                          <button type="button" aria-label={`${who.name}を選ぶ`} aria-pressed={on} onClick={()=>setAssistantPickSel(who.id)} className="flex min-w-0 flex-1 items-center gap-3 max-[359px]:gap-1 text-left active:scale-[.98]">
                             <AssistantFace who={who} size={56} accent={who.accent} expression="happy"/>
                             <span className="min-w-0 flex-1">
                               <span className="block text-[14px] font-black text-white">{who.name}</span>
-                              <span className="mt-0.5 block text-[11px] font-black leading-tight" style={{...JA_WRAP_STYLE,color:who.accent}}>{jaWrap(who.tagline||'')}</span>
+                              <span className="mt-0.5 block text-[11px] font-black leading-tight" style={{...JA_LABEL_STYLE,color:who.accent}}>{jaWrap(who.tagline||'')}</span>
                             </span>
                           </button>
                           <button type="button" aria-label={`${who.name}の詳しい紹介`} aria-expanded={open} onClick={()=>setAssistantPickOpen(open?null:who.id)} className="shrink-0 min-h-[44px] px-1 text-[11px] font-black text-slate-300 active:scale-95">詳しく{open?'▲':'›'}</button>
@@ -25549,8 +25549,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                         {open&&<div data-assistant-pick-intro className="px-3 pb-3 text-[11px] leading-snug text-slate-200">{who.intro||''}</div>}
                       </div>);})}
                   </div>
-                  <p className="w-full max-w-md mx-auto text-[9px] text-slate-500 text-center leading-tight pb-2">
-                    仲良し度は助手ごとに別々に貯まるので、あとで変えても消えません。
+                  <p className="w-full max-w-md mx-auto text-[11px] text-slate-300 text-center leading-snug pb-2" style={JA_LABEL_STYLE}>
+                    {jaWrap('仲良し度は助手ごとに別々に貯まるので、あとで変えても消えません。')}
                   </p>
                 </div>
                 {pick&&<div className="shrink-0 w-full max-w-md mx-auto pt-1" style={{paddingBottom:'env(safe-area-inset-bottom)'}}>
@@ -26678,7 +26678,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                       <AssistantFace who={who} size={52} accent={who.accent} expression={active?'happy':'normal'}/>
                       <span className="min-w-0 flex-1">
                         <b className="block text-[13px] font-black text-white">{who.name}{active&&<span className="ml-1 text-[11px]" style={{color:who.accent}}>選択中</span>}</b>
-                        <small className="block text-[11px] text-[var(--mh-muted)] leading-snug">{who.tagline||''}</small>
+                        <small className="block text-[11px] text-[var(--mh-muted)] leading-snug" style={JA_LABEL_STYLE}>{jaWrap(who.tagline||'')}</small>
                         <small className="block text-[11px] font-black mt-0.5" style={{color:who.accent}}>Lv.{lv} {t?t.title:''}</small>
                       </span>
                     </button>
@@ -27743,6 +27743,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         //   顔の列は出さず、話している人の顔と台詞の字を大きくする。ほかのお話は今までどおり
         const storyBq=/^bq_/.test(String(eventReplay.id||''));
         const storyStone=!storyBq&&!/^xmas_story_/.test(String(eventReplay.id||'')); // 石の板の窓(事件簿の本文は革の本、ビートクエストは木の板のまま。形は 42-refresh-windows.jsx の [data-story-stone])
+        const fitStoneLines=storyZones&&storyStone&&!/^monsuc_/.test(String(eventReplay.id||''));
+        const StoryLineSpan=fitStoneLines?StoryFitLine:'span';
         const storyKeepRow=!storyBq&&(typeof STORY_BOTTOM_KEEP_ROW==='undefined'?true:!!STORY_BOTTOM_KEEP_ROW);
         let last=step===script.length-1;
         // お話の締め(終わりの札)を出すお話か。続きもの(…_ep1 〜)だけ。スキップしたときは出さない(skip は札を通らない)
@@ -27931,7 +27933,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const l=script[i];
           const w=l?assistantById(l.who):null;
           const text=l&&w&&!l.band?speakText(l,w):'';
-          const pages=storyZones&&typeof storySplitPages==='function'?storySplitPages(text,isGuestWho(l&&l.who)?storyCplBubble:storyCplBottom,storyFs===15&&storyBoxW>=360&&!storyLand&&!isGuestWho(l&&l.who)?4:3):[text];
+          const pages=storyZones&&typeof storySplitPages==='function'?storySplitPages(text,isGuestWho(l&&l.who)?storyCplBubble:storyCplBottom,storyFs===15&&storyBoxW>=360&&!storyLand&&!isGuestWho(l&&l.who)?4:3,fitStoneLines):[text];
           storyPageCache[i]=pages;
           return pages;
         };
@@ -28102,7 +28104,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                     {!stageGuest.noFace&&<span aria-hidden="true" style={{position:'absolute',left:-9,top:22,width:0,height:0,borderTop:'8px solid transparent',borderBottom:'8px solid transparent',borderRight:`9px solid ${stageGuest.accent}`}}/>}
                     {/* 話していないあいだは前の台詞を出さない(箱の大きさは保つ)。地は不透明(後ろの HOME の字が透けていた・2026-11-28 ミハリの総点検8) */}
                     <span className="inline-block rounded-full px-2 py-0.5 text-[10px] font-black" style={{color:'#0f172a',background:stageGuest.accent,visibility:speakingGuest?undefined:'hidden'}}>{bubbleLine.name||stageGuest.name}</span>
-                    <span className="mt-1 block text-[14px] font-bold leading-relaxed text-white" style={{...storyLineStyle(storyZones?storyTextAt(bubbleIdx,stageGuest):'',storyCapBubble),...(speakingGuest?{}:{visibility:'hidden'})}}>{storyZones?storyLineNodes(storyTextAt(bubbleIdx,stageGuest),storyCapBubble):bubbleLines(speakText(bubbleLine,stageGuest))}</span>
+                    <StoryLineSpan className="mt-1 block text-[14px] font-bold leading-relaxed text-white" style={{...storyLineStyle(storyZones?storyTextAt(bubbleIdx,stageGuest):'',storyCapBubble),...(speakingGuest?{}:{visibility:'hidden'})}}>{storyZones?storyLineNodes(storyTextAt(bubbleIdx,stageGuest),storyCapBubble):bubbleLines(speakText(bubbleLine,stageGuest))}</StoryLineSpan>
                   </div>
                 )}
               </div>
@@ -28195,7 +28197,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                   ここを素の {line.t} で出していたため、画面に {name} がそのまま出ていた
                   (2026-09-11・ユーザー指摘「名前呼びのとこが変換されてない」)。
                   呼び方も絆Lvも助手ごとに違うので、選んでいる助手ではなく「話している助手」から引く */}
-              <span className="block text-[13px] font-bold leading-relaxed text-white mt-1" style={{...(storyFs===13?{}:{fontSize:storyFs}),...storyLineStyle(storyZones?storyTextAt(bottomLine===line?step:assistIdx,bottomSpeaker):'',storyCapBottomOf(bottomSpeaker)),...(dimBottom?{visibility:'hidden'}:{})}}>{storyZones?storyLineNodes(storyTextAt(bottomLine===line?step:assistIdx,bottomSpeaker),storyCapBottomOf(bottomSpeaker)):bubbleLines(speakText(bottomLine,bottomSpeaker))}</span>
+              <StoryLineSpan className="block text-[13px] font-bold leading-relaxed text-white mt-1" style={{...(storyFs===13?{}:{fontSize:storyFs}),...storyLineStyle(storyZones?storyTextAt(bottomLine===line?step:assistIdx,bottomSpeaker):'',storyCapBottomOf(bottomSpeaker)),...(dimBottom?{visibility:'hidden'}:{})}}>{storyZones?storyLineNodes(storyTextAt(bottomLine===line?step:assistIdx,bottomSpeaker),storyCapBottomOf(bottomSpeaker)):bubbleLines(speakText(bottomLine,bottomSpeaker))}</StoryLineSpan>
             </div>:<div data-story-line-box className={`flex items-center justify-center rounded-2xl border-2 border-slate-700 bg-slate-900 px-3 py-3 text-center text-[11px] font-bold text-slate-400${storyZones?' min-w-0 flex-1':''}`}>{bq0Route?'':'▲ 上のことばを読んでね'}</div>}
             </div>}
             <p className="mt-2 text-center text-[11px] font-bold tabular-nums text-slate-300">
