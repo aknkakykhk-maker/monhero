@@ -50,6 +50,12 @@ const GAME_MARKS = Object.freeze({
   medal: ['勇者の証', '#ffd96a', '<path d="M7 2.5h3.5l1.5 4 1.5-4H17l-2.5 7h-5Z"/><circle cx="12" cy="15" r="6.5"/><path class="k" d="m12 10.8 1.3 2.7 2.9.4-2.1 2 .5 3-2.6-1.4-2.6 1.4.5-3-2.1-2 2.9-.4Z"/>'],
   shard: ['勇者の証片', '#ffd96a', '<path d="m9 2.5 6.5 3-1 6 5 3-6 7-6.5-2.5-3-8Z"/><path class="d" d="m9 2.5 1.5 8.5 4-1M10.5 11h-6M10.5 11l3 10.5"/>'],
 });
+// 丸い印の中のチェック(2027-01-01 社長「チェックの位置がずれてる」)。字の「✓」は端末の字体ごとに上下左右へずれ、
+// 枠線を回した L 字は丸の左上に寄っていた。形で描き、形の真ん中(12,12)= 箱の真ん中にする。丸の中へ置く時は必ずこれ(見張り: tools/ui/tick-center-check.js)
+const TICK_PATH = 'M5 12.5 9.8 17.300 19 6.700';
+const TickMark = ({ size = '.9em', width = 4 }) => <svg data-tick className="block shrink-0" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={TICK_PATH}/></svg>;
+// CSS の ::after で描く丸の中のチェック。丸いっぱいの箱(inset:0)の真ん中に置く
+const tickBackground = (color, size, width = 4) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"><path d="${TICK_PATH}"/></svg>`)}") 50% 50%/${size} ${size} no-repeat`;
 const GameMark = ({ id, size = 20, className = '' }) => {
   const mark = GAME_MARKS[id];
   if (!mark) return null;

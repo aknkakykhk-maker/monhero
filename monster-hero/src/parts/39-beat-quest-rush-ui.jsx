@@ -148,7 +148,7 @@ const BeatQuestRushFrontView = ({ quest }) => {
   }, [quest, wide]);
   return (<div ref={ref} data-beat-quest-front data-bqr-front aria-hidden="true" className={`bqr-front${wide ? ' wide' : ''}`}>
     <div className="bqr-nm" data-lane-fit="left"><b /><div className="bqr-hp"><i /><i /></div></div>
-    <div className="bqr-st">{Array.from({ length: BEAT_QUEST_RUSH.bossEvery }, (_, i) => (i === BEAT_QUEST_RUSH.bossEvery - 1 ? <i key={i} className="z"><img src={beatQuestFaceSrc(quest.bossLook)} alt="" draggable={false} /></i> : <i key={i}>✓</i>))}</div>
+    <div className="bqr-st">{Array.from({ length: BEAT_QUEST_RUSH.bossEvery }, (_, i) => (i === BEAT_QUEST_RUSH.bossEvery - 1 ? <i key={i} className="z"><img src={beatQuestFaceSrc(quest.bossLook)} alt="" draggable={false} /></i> : <i key={i}><TickMark/></i>))}</div>
     <div className="bqr-k">撃破 <b>0</b>体</div>
     <div className="bqr-low"><div className="bqr-cells">{Array.from({ length: BEAT_QUEST_RUSH.cells }, (_, i) => <i key={i} />)}</div>
       <div className="bqr-wait">{quest.team.map((m, i) => <span key={i} className={i ? '' : 'now'}><BeatQuestFace m={m} size={44} /></span>)}</div></div>
