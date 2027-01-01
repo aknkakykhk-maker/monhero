@@ -89,7 +89,7 @@ const homeSignDive = (sign, kind, from = null) => {
     });
     // HOME ごと寄る(HOME の外に置いてある助手の顔の印・遠征の札も一緒に)。元のキャラは、写しが出て2コマおいてから消す(どちらも居ないコマを作らない)
     followers.forEach((el) => {
-      const b = at(el), own = getComputedStyle(el).transform, was = own && own !== 'none' ? ` ${own}` : '', m = new DOMMatrixReadOnly(own), x = eye.x - b.x + m.e, y = eye.y - b.y + m.f;
+      const b = at(el), own = getComputedStyle(el).transform, was = own && own !== 'none' ? ` ${own}` : '', m = was && own.startsWith('matrix(') ? own.slice(7, -1).split(',').map(Number) : [], x = eye.x - b.x + (m[4] || 0), y = eye.y - b.y + (m[5] || 0);
       el.style.transformOrigin = '0 0'; el.style.willChange = 'transform';
       run(el, [[0, 0], ...times].map(([t, e]) => { const s = Math.pow(S, e), to = `${x * (1 - s)}px`, down = `${y * (1 - s)}px`; return { offset: t / total, easing: 'linear', transform: `${HOME_DIVE_KEEP}translate(${to},${down}) scale(${s})${was}` }; }));
     });
