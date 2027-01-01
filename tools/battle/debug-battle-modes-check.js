@@ -1,4 +1,5 @@
 const { passTitle, waitTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // デバッグ戦で、各モード・各難易度・どの敵とでも戦えることを確かめる。
@@ -103,6 +104,7 @@ const SCENARIOS = [
     // ── 一覧の切り替わり ──
     {
       const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+      await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
       check('デバッグ戦の画面を開ける', await openDebugBattle(page));
       check('モードが6つ並ぶ', (await listOf(page, 'data-debug-battle-mode-option')).length === 6);
       const counts = {};
@@ -124,6 +126,7 @@ const SCENARIOS = [
     // ── パーティーを選んで戦い始める(選んだ順・4体まで・選びなおし) ──
     {
       const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+      await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
       const errors = [];
       page.on('pageerror', (e) => errors.push(String(e)));
       await openDebugBattle(page);
@@ -155,6 +158,7 @@ const SCENARIOS = [
     // ── 実際に戦い始める ──
     await eachPage(SCENARIOS, async ([mode, diff, enemyKey, enemyName]) => {
       const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+      await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
       const errors = [];
       page.on('pageerror', (e) => errors.push(String(e)));
       await openDebugBattle(page);

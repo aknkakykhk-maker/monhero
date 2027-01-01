@@ -621,6 +621,11 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-mugen.jsx",
+      "role": "ビートクエストの無限回廊(3体で階段を下りる・r1226-692)の計算と保存の形だけ: 階ごとの強さの表 BEAT_QUEST_MUGEN・3つの扉 beatQuestMugenFloor・落とし物 beatQuestMugenLoot・始める/扉に入る/帰るの書き換え・戦いの終わり beatQuestMugenResolve。保存は新しいキー mh_beat_quest_open_mugen_v1。公開の印 BEAT_QUEST_MUGEN_ON(切)",
+      "pure": true
+    },
+    {
       "file": "39-beat-quest-arm-gift.jsx",
       "role": "ビートクエストのお話で新しい武器を受け取る所(r1223-261): 渡す武器の表 BEAT_QUEST_ARM_GIFTS・台詞・渡す計算 beatQuestArmGiftGive・あとで渡す分 beatQuestArmGiftLate・山場の前の入口 beatQuestRunGo。渡した印は武器の箱(mh_beat_quest_open_weapons_v3)の gifts"
     },
@@ -653,6 +658,11 @@
     {
       "file": "39-beat-quest-arm-insc.jsx",
       "role": "ビートクエストの武器の刻印の、付くくじ beatQuestAiDress と移す計算 beatQuestAiMove(r1223-359・401)だけ。8種の表と戦いの効き目は 39-beat-quest-talent.jsx、付く数とかけらの払い方は 39-beat-quest-gear-craft.jsx。公開の印 BEAT_QUEST_AI_ON(切)",
+      "pure": true
+    },
+    {
+      "file": "39-beat-quest-hard.jsx",
+      "role": "ビートクエストの強化素材7種の使い道の計算だけ(r1226-694)。強化の後押し・重ねる代わり・刻印の枠を増やす・刻印の作り直し。画面と保存の窓口へ渡す所は 39-beat-quest-hard-ui.jsx。公開の印 BEAT_QUEST_HM_ON(切)は 39-beat-quest-items.jsx",
       "pure": true
     },
     {
@@ -714,8 +724,24 @@
       "role": "ビートクエストの防具とアクセの、作る・強くする・刻印の画面と、保存の窓口へ渡す所(r1223-433)。計算は 39-beat-quest-gear-craft.jsx"
     },
     {
+      "file": "39-beat-quest-mugen-ui.jsx",
+      "role": "ビートクエストの無限回廊の画面 BeatQuestMugenScreen(入口・3つの扉・番人の後・持ち帰った物)と、保存の窓口へ渡す所(r1226-692)。計算は 39-beat-quest-mugen.jsx"
+    },
+    {
+      "file": "39-beat-quest-attack.jsx",
+      "role": "ビートクエスト: ビートアタックの計算と保存の形"
+    },
+    {
+      "file": "39-beat-quest-attack-ui.jsx",
+      "role": "ビートクエスト: ビートアタックの画面"
+    },
+    {
       "file": "39-beat-quest-arm-insc-ui.jsx",
       "role": "ビートクエストの武器の刻印の画面 BeatQuestAiScreen と、保存の窓口へ渡す所 beatQuestAiMoveGo(r1223-359・401)。計算は 39-beat-quest-arm-insc.jsx・見た目の決めは 39-beat-quest-gear-craft-ui.jsx の BQGC_CSS"
+    },
+    {
+      "file": "39-beat-quest-hard-ui.jsx",
+      "role": "ビートクエストの強化素材を使う所の部品と、保存の窓口へ渡す所(r1226-694)。「育てる」と「刻印」の画面(39-beat-quest-farm-ui.jsx・39-beat-quest-gear-craft-ui.jsx・39-beat-quest-arm-insc-ui.jsx)に置く。計算は 39-beat-quest-hard.jsx"
     },
     {
       "file": "39-beat-quest-arm-dye.jsx",
@@ -1780,6 +1806,10 @@
     {
       "file": "56-monsuc-teach.jsx",
       "role": "部品: モンヒロサクセスの技の伝授。教える側の手本 → 技の名前 → 育てるモンスターが同じ技 → 覚えた! の見せ場 MsxTeachShow、覚えられなかった時の1枚 MsxTeachNo、教えてくれたモンスターの顔の印 MsxTechFace、くわしい画面の「受け継いだ技」の欄 MsxTechTaught。見せるだけで、計算と保存には触らない"
+    },
+    {
+      "file": "56-monsuc-care.jsx",
+      "role": "部品: モンヒロサクセスの休む・遊ぶ・通院の場面 MsxCareScene。休む = 助手の部屋のベッドで眠って朝に起きる・遊ぶ = 牧場でボール遊び・通院 = 診察の部屋で薬をもらう。見せるだけで、回復の計算と保存には触らない"
     },
     {
       "file": "56-monsuc-boutfx-gl.jsx",

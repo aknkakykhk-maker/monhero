@@ -15,6 +15,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //   (実際に測ったら 216〜1262px とばらけた。実装ではなく環境の都合)。
 //   そのかわり「同じ部品を通っているか」は確実に分かるので、そちらで見る。
 const { passTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -50,6 +51,7 @@ const seed = () => {
 (async () => {
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
   const fatal = [];
   page.on('pageerror', (e) => fatal.push(e.message));
   await page.addInitScript(seed);

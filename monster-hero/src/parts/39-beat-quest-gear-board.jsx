@@ -4,7 +4,7 @@
 //   差の印・説明の札・見比べ・錠前・ボタンは共通の部品(39-beat-quest-kit.jsx)
 // 今との差の1つ分 { label, now, next, d, good }。good … 1 は増えると良い・-1 は減ると良い
 const bqgbRow = (label, now, next, good = 1) => ({ label, now, next, d: Math.round((next - now) * 10) / 10, good });
-const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayout, baseGear, party, who, onBack, pick, setPick, onView, onBag, bagN, weekly = null }) => {
+const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayout, baseGear, party, who, onBack, pick, setPick, onView, onBag, bagN, weekly = null, want }) => { // want … 開いた時に選んでおく物の uid(作った物の「身につける」から)
   const wide = useBqgWide(), key = beatQuestMemberKey(m), lv = beatQuestMemberStats(m).lv, reach = beatQuestArmReach(story), open = beatQuestArmSlotsAt(reach);
   const row = (Object.hasOwn(st.armWield, key) && st.armWield[key]) || [], arm = (u) => (u ? st.arms.items.find((w) => w.uid === u) || null : null);
   const slots = [...BQA_NAMES.map((name, i) => ({ id: `arm${i}`, name, at: i, shut: i >= open, w: i < open ? arm(row[i]) : null })),
@@ -49,7 +49,8 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
   const list = React.useMemo(() => items.map(judge).sort((a, b) => b.one - a.one || b.all - a.all), [st, key, pick]);
   // おすすめ: 隊の総合力がいちばん上がる1つ(仲間から外す分も数える)
   const rec = [...list].filter((c) => !c.no && !c.on && c.team.d > 0).sort((a, b) => b.all - a.all || b.one - a.one)[0] || null;
-  React.useEffect(() => { setCand(undefined); setBad(''); }, [pick, key]);
+  React.useEffect(() => { setCand(want); setBad(''); }, [pick, key]);
+  React.useEffect(() => { const x = want && document.querySelector(`[data-beat-quest-board-list] [data-bq-practice-uid="${want}"]`), l = x && x.closest('[data-beat-quest-board-list]'); if (l) { const a = x.getBoundingClientRect(), b = l.getBoundingClientRect(); l.scrollTop += a.top + a.height / 2 - b.top - b.height / 2; } }, [pick, key]);
   const selId = cand !== undefined ? cand : rec ? rec.uid : now ? now.uid : list[0] ? list[0].uid : null;
   const sel = !cur || (!list.length && !now) ? null : selId === null ? judge(null) : list.find((c) => c.uid === selId) || null;
   const go = async () => {

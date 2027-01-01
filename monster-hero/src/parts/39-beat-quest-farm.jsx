@@ -103,7 +103,7 @@ const beatQuestFarmPut = (s, farm, drops, uidOf = (i) => `a${Date.now().toString
 const beatQuestFarmLoot = (s, patch, uidOf) => {
   const b = patch && patch.battle, run = b && b.run;
   if (!run || !(b.armed || !s.armOk) || b.over !== 'win' || run.nextPhase || run.settled !== run.step || run.farmStep === run.step || !(run.story || run.train)) return patch;
-  if (typeof beatQuestNoGear === 'function' && beatQuestNoGear()) return patch;
+  if (run.mugen || (typeof beatQuestNoGear === 'function' && beatQuestNoGear())) return patch;
   const no = beatQuestAdventureRewardLv(run) || 1, chapter = Math.min(run.ch || 1, Math.ceil(no / 10)), rnd = beatQuestRng(((run.seed || 1) ^ (run.step + 23) * 2654435761) >>> 0);
   const kinds = run.train ? ['train'] : run.replayPlan ? run.replayPlan.map((f) => f.kind) : [b.foe.kind], owned = s.arms.items.map((w) => w.form), usable = beatQuestArmUsable(beatQuestFieldParty(s.party, s.starter).members);
   const first = s.armOk && !s.arms.items.length && !s.arms.gifts.length; // 初めの武器は、お話の場面で受け取る(第1話の1・2戦目で先に落とさない)

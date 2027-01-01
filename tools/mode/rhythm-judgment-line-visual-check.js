@@ -22,6 +22,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 // 判定の窓・スコア・譜面には何も触らない(撮って測るだけ)。
 'use strict';
 const { passTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const path=require('path'),fs=require('fs');
 const {chromium}=require(path.join(__dirname,'..','node_modules','playwright'));
 const {loadSongCharts}=require('./load-song-charts');
@@ -134,6 +135,7 @@ const analyse=async(page,a,b,dpr,clip)=>page.evaluate(async({a,b,dpr,clip})=>{
 const measureOne=async(browser,v,songIds,chart)=>{
   const DPR=2;
   const page=await browser.newPage({viewport:v.viewport,deviceScaleFactor:DPR,hasTouch:true,isMobile:true});
+  await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
   const errors=[];page.on('pageerror',e=>errors.push(String(e).slice(0,200)));
   try{
     await startPlay(page,v,songIds,chart);

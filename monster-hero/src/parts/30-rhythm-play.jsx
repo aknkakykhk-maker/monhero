@@ -3372,6 +3372,8 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
     if(luckOn)setView(v=>v.result?{...v,result:{...v.result,luck:{points:run.luckPoints||0,draws:run.luckDraws||0,rush:run.luckRushCount||0,bonus:run.luckBonus||0}}}:v);
     onComplete(result,merged);
   },[chart.totalNotes,chart.durationMs,difficulty.maxScore,difficulty.id,onComplete,settings.effectAmount,settings.lightweightMode,settings.fx,settings.judgmentTimingOffsetMs,stopFrame,tutorial,calibrating,debugPlay,rankTrial,song.songId,song.playDurationMs,assistOn,mirrorOn,luckOn,multi,multiRewardScale]);
+  // ビートアタックで倒れた時は、曲の途中で終える(39-beat-quest-attack-ui.jsx が呼ぶ)
+  useEffect(()=>{if(!dungeonRef.current?.quest?.rush?.attack)return undefined;BEAT_QUEST_RUSH_VIEW.end=finish;return ()=>{if(BEAT_QUEST_RUSH_VIEW.end===finish)BEAT_QUEST_RUSH_VIEW.end=null;};},[finish]);
   // 結果の声(30-rhythm-result-voice.jsx)は、お祝い・結果を出たら止める(もう一度・次へ・画面を離れる)。お祝いをタップで飛ばした時も止める
   const voiceScene=view.status==='celebrate'||view.status==='result';
   useEffect(()=>voiceScene?()=>RHYTHM_RESULT_VOICE.stop():undefined,[voiceScene]);
@@ -4049,7 +4051,7 @@ if(!mountedRef.current||generation!==generationRef.current){audio.stop();return;
   if(!mountedRef.current||generation!==generationRef.current){audio.stop();return;}}}
 /* ビートクエストの遊び方の案内(社長 12/15「説明中にノーツが流れてくる。まず説明して、そのあとに『叩いてみて』」)。説明が出ている間は曲もノーツも始めず、「次へ」で動き出す。
    案内が要らない番は null が返り、待たない(80-screen-rhythm-quest.jsx の beatQuestPlayGate) */
-{const gq=dungeonRef.current&&dungeonRef.current.quest;const gate=gq&&gq.turn&&typeof beatQuestPlayGate==='function'?beatQuestPlayGate(gq):null;if(gate&&typeof gate.then==='function'){await gate.catch(()=>true);if(!mountedRef.current||generation!==generationRef.current){audio.stop();return;}}}
+{const gq=dungeonRef.current&&dungeonRef.current.quest;const gate=gq&&gq.turn&&typeof beatQuestPlayGate==='function'?beatQuestPlayGate(gq):null;if(gate&&typeof gate.then==='function'){const permitted=await gate.catch(()=>true);if(permitted===false||!mountedRef.current||generation!==generationRef.current){audio.stop();return;}}}
 /* ビートクエストのターン制は 3・2・1 を出さない(r1213-001 追記6「毎回321ってなるのテンポ悪い」)。譜面の頭に2拍の助走がある */
 /* オプションの中の見本(lineAdjust.quick)も、くり返すたびに数えない */
 if(questAudioCurrent){if(dungeonRef.current.quest.rush&&!(lineAdjustRef.current&&lineAdjustRef.current.quick)&&!await runCountdown(generation)){audio.stop();return;}}

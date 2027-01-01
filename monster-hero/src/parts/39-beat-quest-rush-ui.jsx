@@ -10,7 +10,7 @@ const BEAT_QUEST_RUSH_FACES = 6; // 出てくる手下の種族の数(絵を先�
 const beatQuestRushBegin = async (no) => {
   if (beatQuestTrialForm()) return false; // 体験版では開かない
   if (!beatQuestOpen() || typeof BEAT_QUEST_RUSH_GO.open !== 'function' || !BEAT_QUEST_STORE.get().farmOk) return false; // 周回の記録が読めない間は始めない(遊んでも受け取れない)
-  const p = await beatQuestStoryLoad().catch(() => null); if (!p || !p.cleared.includes(no) || !beatQuestStoryBossOf(no)) return false;
+  const store = BEAT_QUEST_STORE, p = await beatQuestStoryLoad().catch(() => null); if (store !== BEAT_QUEST_STORE || !p || !p.cleared.includes(no) || !beatQuestStoryBossOf(no)) return false;
   BEAT_QUEST_RUSH_LAST.v = null; BEAT_QUEST_RUSH_GO.open(no); return true;
 };
 // 景色: 戦いの場所の表(第2章から)→ 山場の台本 → 始まりの台本の、いちばん後ろに出てくる場所
@@ -32,13 +32,14 @@ const beatQuestRushConfig = (no, song, difficulty) => {
   return { damageScale: 1, quest: { turn: true, rush, ep: 0, label: '', team: allies, bossLook: boss.look || boss.sp, bossName: boss.name, bg: beatQuestRushBg(no), song, difficulty } };
 };
 // 演奏の1打(beatQuestTurnOnJudge から)。画面は BEAT_QUEST_RUSH_VIEW.on へ知らせるだけ
-const BEAT_QUEST_RUSH_VIEW = { on: null, reset: null };
+const BEAT_QUEST_RUSH_VIEW = { on: null, reset: null, end: null }; // end … 演奏をここで終える(ビートアタックで倒れた時。30-rhythm-play.jsx が入れる)
 const beatQuestRushOnJudge = (q, judgment, precise) => {
-  const w = Number(BEAT_QUEST_RATE_W[judgment]) || 0, hit = beatQuestRushTap(q.rush, w);
+  const w = Number(BEAT_QUEST_RATE_W[judgment]) || 0, hit = q.rush.attack ? beatQuestAttackTap(q.rush, w) : beatQuestRushTap(q.rush, w);
   if (typeof BEAT_QUEST_RUSH_VIEW.on === 'function') { try { BEAT_QUEST_RUSH_VIEW.on(judgment, w, hit, !!precise && judgment === 'MARVELOUS'); } catch (_) { /* 絵が出せなくても演奏は止めない */ } }
 };
 // 曲を最後まで終えた時だけ呼ばれる(途中でやめた時は来ない = 何も渡さない)。渡すのは settle が1回だけ
 const beatQuestRushDone = async (result, quest) => {
+  if (quest.rush.attack) { await beatQuestAttackDone(result, quest); return; } // ビートアタック(39-beat-quest-attack-ui.jsx)
   const run = beatQuestRushEnd(quest.rush); if (!run) return;
   BEAT_QUEST_RUSH_LAST.v = { run, got: null, state: 'saving', on: null, looks: quest.rush.looks, team: quest.team, bossLook: quest.bossLook, bg: quest.bg, song: quest.song, difficulty: quest.difficulty };
   const last = BEAT_QUEST_RUSH_LAST.v; void beatQuestTripSong(quest.song, quest.difficulty, !result || result.cleared !== false).then((n) => { last.trip = n; if (n && typeof last.on === 'function') last.on(); });
@@ -76,7 +77,8 @@ main[data-bq-rush] [data-rhythm-lane-svg]>polygon:first-of-type,main[data-bq-rus
 main[data-bq-rush] [data-rhythm-combo-box][data-combo-pos="AUTO"],main[data-bq-rush] [data-rhythm-combo-box][data-combo-pos="HUD"]{left:2%!important;right:auto!important;top:51%!important}
 main[data-bq-rush] [data-rhythm-combo-box][data-combo-wide="1"][data-combo-pos="AUTO"],main[data-bq-rush] [data-rhythm-combo-box][data-combo-wide="1"][data-combo-pos="HUD"]{left:1%!important;right:auto!important;top:78%!important}`;
 // 奥: 景色・今の敵・攻撃する子。絵は始めに全部置き、出す物だけ見せる(演奏中に読み込み・組み替えをしない)
-const BeatQuestRushBack = ({ quest }) => {
+const BeatQuestRushBack = ({ quest }) => (quest.rush.attack ? <BeatQuestAttackBack quest={quest} /> : <BeatQuestRushBackView quest={quest} />);
+const BeatQuestRushBackView = ({ quest }) => {
   const wide = useBeatQuestWideView(), ref = React.useRef(null);
   React.useLayoutEffect(() => { const main = ref.current && ref.current.closest('main'); if (!main) return undefined; main.setAttribute('data-bq-rush', '1'); return () => main.removeAttribute('data-bq-rush'); }, []);
   React.useEffect(() => { BEAT_QUEST_TURN_LIVE.playing = true; return () => { BEAT_QUEST_TURN_LIVE.playing = false; }; }, []);
@@ -87,7 +89,8 @@ const BeatQuestRushBack = ({ quest }) => {
   </div>);
 };
 // 手前: 名前とライフ・ボスまでの判子・倒した数・攻撃までの目盛り・玉と数字。レーンの台形には重ねない
-const BeatQuestRushFront = ({ quest }) => {
+const BeatQuestRushFront = ({ quest }) => (quest.rush.attack ? <BeatQuestAttackFront quest={quest} /> : <BeatQuestRushFrontView quest={quest} />);
+const BeatQuestRushFrontView = ({ quest }) => {
   const wide = useBeatQuestWideView(), ref = React.useRef(null);
   React.useLayoutEffect(() => {
     const root = ref.current; if (!root) return undefined;

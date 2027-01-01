@@ -1,4 +1,5 @@
 const { passTitle, waitTitle } = require('./pass-boot');
+const { eventStorySeed } = require('./quiet-boot-seed');
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
 // 画面の描画で例外が出ても真っ白にならず「ホームへ戻る」が出ること(MhErrorBoundary)を確かめる。
 //
@@ -59,6 +60,7 @@ const seed = () => {
   try {
     browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.addInitScript(seed);
     await page.goto(PAGE_URL, { waitUntil: 'load', timeout: 60000 });

@@ -133,6 +133,7 @@ const BEAT_QUEST_ARM_INSC = Object.freeze({
   linger: Object.freeze({ name: '長引く', lo: 1, hi: 1, cap: 1, only: 'L', fx: (v) => ['linger', v], say: () => '自分の弱体：1ラウンド延長（1戦1回）' }),
 });
 const BEAT_QUEST_ARM_INSC_MAX = 2; // 武器1本の枠
+const beatQuestArmInscMax = (w) => BEAT_QUEST_ARM_INSC_MAX + (w && w.lb === true ? 1 : 0); // lb … パパス杉の丸太で枠を1つ増やした武器(39-beat-quest-hard.jsx)
 
 // ── 能力の保存: mh_beat_quest_open_farm_v1 の perks { 隊員の鍵: { 節目のLv: 能力のid } }。固有アビリティは、どのモンスターも own ──
 //   形が違う物・知らない id・並ばない id・Lv が足りない節目は、使わずに残す。書く時は選んだ1つだけを差し替える
@@ -184,7 +185,7 @@ const beatQuestPerkSay = (sp, id, two = false) => {
 };
 const beatQuestPerkFx = (perks, key, sp, lv) => { const l = beatQuestPerkList(perks, key, sp, lv); return l.filter((x) => !x.two).flatMap(({ id }) => { const fx = beatQuestPerkOf(sp, id).fx; return l.some((x) => x.two && x.id === id) ? beatQuestPerkTwo(fx) : fx; }); };
 // 武器1本の刻印のうち、使える物(知らない物・壊れた数は飛ばす・幅の外は幅の中へ)
-const beatQuestArmInscOf = (w) => (w && Array.isArray(w.insc) ? w.insc : []).filter((x) => x && typeof x.id === 'string' && Object.hasOwn(BEAT_QUEST_ARM_INSC, x.id) && Number.isFinite(x.v) && (!BEAT_QUEST_ARM_INSC[x.id].only || BEAT_QUEST_ARM_INSC[x.id].only === w.rarity)).slice(0, BEAT_QUEST_ARM_INSC_MAX).map(({ id, v }) => ({ id, v: Math.max(BEAT_QUEST_ARM_INSC[id].lo, Math.min(BEAT_QUEST_ARM_INSC[id].hi, Math.round(v))) }));
+const beatQuestArmInscOf = (w) => (w && Array.isArray(w.insc) ? w.insc : []).filter((x) => x && typeof x.id === 'string' && Object.hasOwn(BEAT_QUEST_ARM_INSC, x.id) && Number.isFinite(x.v) && (!BEAT_QUEST_ARM_INSC[x.id].only || BEAT_QUEST_ARM_INSC[x.id].only === w.rarity)).slice(0, beatQuestArmInscMax(w)).map(({ id, v }) => ({ id, v: Math.max(BEAT_QUEST_ARM_INSC[id].lo, Math.min(BEAT_QUEST_ARM_INSC[id].hi, Math.round(v))) }));
 const beatQuestArmInscFx = (ws) => {
   const sum = {}; for (const w of ws) for (const { id, v } of beatQuestArmInscOf(w)) sum[id] = Math.min(BEAT_QUEST_ARM_INSC[id].cap, (sum[id] || 0) + v);
   return Object.entries(sum).map(([id, v]) => BEAT_QUEST_ARM_INSC[id].fx(v));

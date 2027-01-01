@@ -323,6 +323,11 @@ const shrinkItemLog = () => {
 };
 // 記録が最後の空きを埋めていないか。このあとの保存のぶんが残っていなければ、記録のほうを引っ込める
 const ITEM_LOG_LEAVE = 2048;
+// 端末の保存に、あと chars 文字の空きがあるか(ためし書きをして、すぐ消す)
+const storageHasRoom = (chars) => {
+  try { window.localStorage.setItem(STORAGE_PROBE_KEY, 'x'.repeat(Math.max(1, chars))); return true; } catch { return false; }
+  finally { try { window.localStorage.removeItem(STORAGE_PROBE_KEY); } catch { /* ためし書きが残っても、次で上書きする */ } }
+};
 const itemLogLeavesRoom = () => {
   try { window.localStorage.setItem(STORAGE_PROBE_KEY, 'x'.repeat(ITEM_LOG_LEAVE)); return true; } catch { return false; }
   finally { try { window.localStorage.removeItem(STORAGE_PROBE_KEY); } catch { /* ためし書きが残っても、次で上書きする */ } }

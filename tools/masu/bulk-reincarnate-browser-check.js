@@ -10,6 +10,7 @@
 //   ⑤ 1体あたりの回数(−/＋)と「最大」(2026-10-18)。確認の窓に子ごとの回数と、合計の回数での得られる物・失う物が出る
 //   計算が1体ずつと同じかは bulk-reincarnate-check.js
 const { passTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..'), PORT = 8958;
 let failed = 0;
@@ -29,6 +30,7 @@ const GOLD = 100000000;
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
     const errors = []; page.on('pageerror', e => errors.push(String(e)));
     await page.addInitScript((gold) => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1');
       const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
