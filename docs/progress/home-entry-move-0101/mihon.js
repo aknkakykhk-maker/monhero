@@ -34,15 +34,17 @@ const shoot = async (browser, port) => {
     const page = await open(browser, port, w, h, { dsf: 2, move: false }); if (!(await page.$(SEL[kind]))) { console.log(`入口が無い: ${kind}`); await page.context().close(); continue; }
     const shot = async (n) => { const p = path.join(dir, `${i}-${n}.jpg`); await page.screenshot({ path: p, type: 'jpeg', quality: 90 }); return p; };
     const rows = [[await shot('00'), .6]];
-    await page.evaluate(([s, k]) => { document.getAnimations().forEach((a) => a.pause()); const was = new Set(document.getAnimations()); window.__undo = playHomeSign(document.querySelector(s), k); window.__a = document.getAnimations().filter((a) => !was.has(a)); window.__a.forEach((a) => a.pause()); }, [SEL[kind], kind]);
+    await page.evaluate(([s, k]) => { document.getAnimations().forEach((a) => a.pause()); readyHomeSign(document.querySelector(s)); const was = new Set(document.getAnimations()); window.__undo = playHomeSign(document.querySelector(s), k); window.__a = document.getAnimations().filter((a) => !was.has(a)); window.__a.forEach((a) => a.pause()); }, [SEL[kind], kind]);
     for (let t = 1000 / 60, n = 1; t <= 281; t += 1000 / 60, n++) { await page.evaluate((x) => window.__a.forEach((a) => { a.currentTime = Math.min(x, 279.9); }), t); rows.push([await shot(String(n).padStart(2, '0')), 1 / 60]); }
     if (SIDE !== 'yoko' || kind === 'battle') fs.copyFileSync(path.join(dir, `${i}-10.jpg`), path.join(HERE, `koma-${SIDE}-${kind}.jpg`));
     await page.evaluate(() => { window.__undo(); document.getAnimations().forEach((a) => a.play()); });
     await page.evaluate((s) => document.querySelector(s).click(), SEL[kind]); await page.waitForTimeout(2600); rows[rows.length - 1][1] += AFTER[kind] / 1000; rows.push([await shot('99'), 1]); // 動き終わってから次の画面が出るまでの実測(普通の速さ・5回の中央)も入れる
     list.futsuu[i] = rows; list.yukkuri[i] = rows.map(([p, d], k) => [p, k && k < rows.length - 1 ? d * 7 : d]); if (page.errors.length) console.log(kind, page.errors[0]); await page.context().close(); } }));
   for (const [name, all] of Object.entries(list)) {
-    const flat = all.filter(Boolean).flat(), txt = path.join(dir, `${name}.txt`); fs.writeFileSync(txt, flat.map(([p, d]) => `file '${p}'\nduration ${d}`).join('\n') + `\nfile '${flat[flat.length - 1][0]}'\n`);
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', txt, '-vf', 'fps=60,format=yuv420p', '-c:v', 'libx264', '-crf', '23', '-movflags', '+faststart', path.join(HERE, `${SIDE}-${name}.mp4`)]);
+    // 1コマずつ番号を付けて並べ、60コマ/秒でつなぐ(長さの指定でつなぐと、1/60秒のコマが半分落ちる)
+    const seq = path.join(dir, name); fs.mkdirSync(seq); let n = 0;
+    for (const [p, d] of all.filter(Boolean).flat()) for (let k = Math.max(1, Math.round(d * 60)); k > 0; k--) fs.symlinkSync(p, path.join(seq, `${String(n++).padStart(5, '0')}.jpg`));
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '60', '-i', path.join(seq, '%05d.jpg'), '-vf', 'format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '22', '-movflags', '+faststart', path.join(HERE, `${SIDE}-${name}.mp4`)]);
   }
 };
 // 押してから次の画面が出るまでを5回ずつ(SLOW=6 で6倍遅く)。前の版も同じ命令で測れる
