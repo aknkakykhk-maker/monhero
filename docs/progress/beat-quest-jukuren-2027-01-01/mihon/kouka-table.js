@@ -20,3 +20,12 @@ const out = (k) => { const N = rd(`kouka-${k}-new.json`), O = rd(`kouka-${k}-old
   const note = __dirname + `/kouka-note-${k}.md`; if (fs.existsSync(note)) s += fs.readFileSync(note, 'utf8');
   s += `\n## 前の${K.name}(精査の前)\n\n${head}`; for (const q of Object.keys(names).sort((a, b) => a.replace('s', '') - b.replace('s', ''))) { const r = O.rows[q]; s += `| ${q.replace('s', '')} | ${names[q].join(' | ')} | ${SAY0[q] || '—'} | ${r ? line(r) + ' | ' + mark(r) : '— | — | — | ' + (/熟練値/.test(names[q][1]) ? '戦いの外' : '測れていない')} |\n`; } return s; };
 const FILE = { katana: 'KOUKA.md', gauntlet: 'KOUKA-TEKKOU.md', bell: 'KOUKA-SUZU.md', bow: 'KOUKA-YUMI.md' }; for (const k in FILE) fs.writeFileSync(__dirname + '/../' + FILE[k], out(k));
+// 残り20種類: 測った種類だけ KOUKA-20/<種類>.md を作る
+const X = require('./kinds-20.js'), DIR = __dirname + '/../KOUKA-20'; fs.mkdirSync(DIR, { recursive: true });
+for (const k of Object.keys(X)) { if (!fs.existsSync(`${__dirname}/soku/${k}-tuyosa.json`)) continue; const K = J.KINDS[k], N = rd(`soku/${k}.json`), P = rd(`soku/${k}-tuyosa.json`), note = `${__dirname}/soku/${k}.md`;
+  let s = `# 効き目の表: ${K.name}\n\n**柱: ${K.idea}。** ${K.event}。\n\n数の読み方は [KOUKA.md](../KOUKA.md) と同じ(苦手 / 中 / 上手い)。測ったのは体験版の3体が入る隊。${K.help ? '攻撃しない技が多いので、与ダメージは仲間1体ぶんを 100% とする。' : ''}作り直し: \`mihon/kouka.js --kind ${k} --set new --json …\` → \`mihon/kouka-table.js\`。\n\n| Lv. | 名前 | 効果 | 与ダメージ % | 守り % |\n| --- | --- | --- | --- | --- |\n`;
+  const two = (r) => `${c(r, 'd')} | ${c(r, 't')}`; for (const x of K.list) { const r = x.sys === 'sodachi' ? null : N.rows[x.rank ? 'w' + x.lv : x.stat ? 's' + x.lv : String(x.lv)]; s += `| ${x.lv} | ${x.rank ? 'ランク' + x.rank : x.name} | ${x.rank ? J.tech('', k, x.rank).say : x.stat ? '常時' : x.say}${x.trial ? '(試練)' : ''} | ${r ? two(r) : '— | —'} |\n`; }
+  s += `\nランク1〜5の行は、本体の今の技と入れ替えた時の差。\n\n## 合計\n\n| ここまで覚えた時 | 与ダメージ % | 守り % | 隊の強さ |${' 節目の働きが出た技 |'}\n| --- | --- | --- | --- | --- |\n`;
+  for (const lv of [15, 25, 35, 50, 100]) s += `| Lv.${lv} | ${two(N.rows['all' + lv])} | ${pw(P, 'all' + lv)}倍 | ${lv < 30 ? '—' : P.pillar['all' + lv].map((x) => Math.round(x.full * 100) + '%').join(' / ')} |\n`;
+  s += `| (物差し)ただダメージ +50% | — | — | ${pw(P, 'mono50')}倍 | — |\n\nLv.100 の後は、10ごとに ${K.over}。Lv.200 で与ダメージ ${c(N.rows.over200, 'd')}%。\n`;
+  if (fs.existsSync(note)) s += '\n' + fs.readFileSync(note, 'utf8'); fs.writeFileSync(`${DIR}/${k}.md`, s); }

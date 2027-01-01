@@ -79,6 +79,10 @@
       ],
     },
   };
+  // 残り20種類(kinds-20.js)。30個の並びは、上の4種類と同じ Lv.
+  const MORE = root.JUKUREN20 || (typeof require !== 'undefined' ? require('./kinds-20.js') : {});
+  for (const [id, k] of Object.entries(MORE)) { const L = k.list.map(([lv, name, say, v, sys]) => (v === 'g' ? g(lv, name, say) : sys === 's' ? s(lv, name, say) : sys === 'w' ? z(lv, name, say) : t(lv, name, say))), at = [3, 20, 37];
+    L.push(...at.map((lv, i) => n(lv, k.stat[i][0], k.stat[i][1], k.stat[i][1])), ...[5, 15, 30, 50, 100].map((lv, i) => w(lv, i + 1)), KIWAME); const o = (x) => (x.rank ? 0 : x.all ? 1 : 2); KINDS[id] = { ...k, list: L.sort((a, b) => a.lv - b.lv || o(a) - o(b)) }; }
   const STAT = { atk: '攻撃', def: '防御', hp: 'ライフ', spd: '素早さ' }, PLAN = { big: 1, small: 2 };
   for (const k of Object.values(KINDS)) for (const x of k.list) if (x.stat) { x.always = true; x.name = `${STAT[x.stat[0]]} +${x.stat[2]}`; }
   // 熟練の技。[威力, ガッツ, 効果%]。威力とガッツのランク1〜4は、同じランクの今の技の数(刀 crit.d / 弓 pierce.a / 手甲 cover.c / 鈴 regen.a)。ランク5は伸びを1つ先へ延ばした数
@@ -86,6 +90,7 @@
     katana: [[13, 17, 10], [18, 22, 12], [24, 28, 15], [32, 36, 18], [42, 45, 22]], bow: [[14, 18, 8], [19, 23, 10], [26, 29, 12], [35, 37, 14], [45, 46, 16]],
     gauntlet: [[10, 14, 15], [15, 19, 20], [20, 25, 25], [27, 33, 30], [36, 42, 40]], bell: [[0, 16, 3, 10], [0, 21, 4, 13], [0, 26, 5, 17], [0, 34, 6, 21], [0, 42, 7, 26]],
   };
+  for (const [id, k] of Object.entries(MORE)) RANKS[id] = k.ranks;
   // 名前は見本の1組だけ(ほかの組は、社長の返事の後)。ランク5は、もともとランク5の技
   const NAMES = { 'Eiki:katana': ['一分咲き', '三分咲き', '七分咲き', '満開一閃', '緋桜六華閃'] };
   // 熟練の技の威力は、熟練Lv. だけで伸びる(窓口の決め 1/1。武器の強化・重ね・ランクは見ない)。Lv.15で1.43倍・Lv.30で1.60倍・Lv.100で2.10倍。よく育てた武器の技と同じくらい

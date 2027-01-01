@@ -1,0 +1,3 @@
+// 測った json を短く見る: 弱い行と、合計だけ。 node kouka-miru.js <出す所> spear axe …
+const fs = require('fs'), [dir, ...ks] = process.argv.slice(2), f = (v) => ((v > 0 ? '+' : '') + v.toFixed(1)).padStart(6);
+for (const k of ks) { const R = JSON.parse(fs.readFileSync(`${dir}/${k}.json`)).rows; console.log('== ' + k); for (const [c, r] of Object.entries(R)) { const b = r.map((x) => Math.max(x.d, -x.t)), weak = Math.min(...b) < 1, big = Math.max(...b) > 12; if (/^over/.test(c) && c !== 'over200') continue; if (weak || big || /^(all|w|30|50|100)/.test(c)) console.log(c.padEnd(7), '与', r.map((x) => f(x.d)).join(''), ' 被', r.map((x) => f(x.t)).join(''), weak ? '← 弱い' : ''); } const s = [100].map((t) => R['all' + t].map((x) => f(x.d + 0)).join('')); }
