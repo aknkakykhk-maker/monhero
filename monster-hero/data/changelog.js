@@ -40,7 +40,7 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
-    date:"2027-01-02 01:12", type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    date:"2027-01-02 03:20", type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'装備と染めた色が、どの場面でも見えます',
     items:[
       'ビートクエストで、装備と染めた色が、レベルアップ・結果・お話・合体技など、モンスターが出るどの場面でも見えるようになりました。装備が姿に出るのは、いまはモッチー・ライガー・スエゾーです。',
@@ -51,9 +51,12 @@ const CHANGELOG = [
     ],
   },
   {
-    date:"2027-01-02 01:12", type:'fix', group:'rhythm', minor:true, status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
-    title:'レベルアップで、名前が隠れるのを直しました',
+    date:"2027-01-02 03:20", type:'fix', group:'rhythm', minor:true, status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title:'モンスターの立つ場所のずれと、しっぽの見切れを直しました',
     items:[
+      'ビートクエストの入口・ステータス・お話・結果などで、モンスターの体が、自分の名前や枠の真ん中に立つようになりました。',
+      'ライガーなどの長いしっぽや、大きな武器が、画面の端で切れたり、となりのモンスターに重なったりしないようにしました。',
+      '合体技の掛け合いで、スエゾーやモッチーの顔がライガーに隠れていたのを直しました。',
       'ビートクエストの横画面で1体だけレベルが上がった時に、モンスターの名前の終わりが、題の飾りに隠れていました。名前を足もとに出すようにしました。',
       '装備を替える画面で、絵を読み込めない時に「着替え中…」が終わらないのを直しました。',
     ],

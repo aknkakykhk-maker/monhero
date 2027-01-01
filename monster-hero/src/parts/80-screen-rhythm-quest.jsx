@@ -1169,7 +1169,9 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
 // 章の一覧(data/assistants.js の beatQuestStoryChapters)と、通し番号 → { ch, ep, base }(base … その章の前までの話の数)
 const beatQuestStoryChapterAll = () => (typeof beatQuestStoryChapters === 'function' ? beatQuestStoryChapters() : (typeof BEAT_QUEST_STORY_CH1 === 'object' && BEAT_QUEST_STORY_CH1 ? [BEAT_QUEST_STORY_CH1] : []));
 // 遊べる最後の章(体験版の印 BEAT_QUEST_TRIAL_LAST_CHAPTER・39-beat-quest.jsx)。撮る道具・検査だけ window.__mhBeatQuestAllChapters = true で全部の章(tools/mode/beat-quest-ch2-flow-shots.js)
-const beatQuestLastChapter = () => ((typeof window !== 'undefined' && window.__mhBeatQuestAllChapters) || typeof BEAT_QUEST_TRIAL_LAST_CHAPTER === 'undefined' || !Number.isFinite(BEAT_QUEST_TRIAL_LAST_CHAPTER) ? Infinity : beatQuestPortTryOn() ? 2 : BEAT_QUEST_TRIAL_LAST_CHAPTER);
+const beatQuestLastChapter = () => ((typeof window !== 'undefined' && window.__mhBeatQuestAllChapters) || typeof BEAT_QUEST_TRIAL_LAST_CHAPTER === 'undefined' || !Number.isFinite(BEAT_QUEST_TRIAL_LAST_CHAPTER) ? Infinity : typeof beatQuestIslandTryOn === 'function' && beatQuestIslandTryOn() ? 3 : beatQuestPortTryOn() ? 2 : BEAT_QUEST_TRIAL_LAST_CHAPTER);
+// 港町と宝箱の島は、章の中の番号でなく通算の話数で出す(地図・周回・結果で同じ数にそろえる)
+const beatQuestThroughNo = (chapter) => chapter === 2 || chapter === 3;
 // 遊べる章だけ(体験版は BEAT_QUEST_TRIAL_LAST_CHAPTER まで・39-beat-quest.jsx)。閉じた章の話・修行の場・地図のタブはここに無いので出ない
 const beatQuestStoryChapterList = () => { const last = beatQuestLastChapter(); return beatQuestStoryChapterAll().filter((c) => c && c.chapter <= last); };
 // 体験版のあいだか(社長 12/15「入口と帯に付ける」): 閉じた章があるあいだだけ真。第2章を開けたら(BEAT_QUEST_TRIAL_LAST_CHAPTER を上げたら)消える
@@ -1366,7 +1368,7 @@ const beatQuestLiveStoryOf = (id) => { const s = beatQuestLiveStoryRaw(id); retu
 //   音・場面の替わり・揺れはト書きの方だけ。立っている人と動きは台詞の方にも残す(two … 動きを初めからやり直さない印)
 const beatQuestTwoStep = (rows) => (Array.isArray(rows) ? rows : []).flatMap((l) => {
   if (!l || l.band || l.big || !l.who || typeof l.t !== 'string' || !l.t || typeof l.fxText !== 'string' || !l.fxText) return [l];
-  const { who, e, t, lookHere, pickHere, ...first } = l, { fxText, bg, holdMs, bq0Se, bq0Motion, bq0Sfx, cut, shake, frame, frameLabel, ...say } = l;
+  const { who, e, t, lookHere, pickHere, ...first } = l, { fxText, bg, holdMs, bq0Se, bq0Motion, bq0Sfx, cut, shake, shakeAt, frame, frameLabel, ...say } = l;
   return [{ ...first, band: true }, { ...say, two: true }];
 });
 const beatQuestLiveStoryRaw = (id) => {
@@ -1417,17 +1419,17 @@ const beatQuestLiveStoryRaw = (id) => {
     }
   }
   // 物語の題札は章内の番号。見出しには地図・周回と同じ通算の話数も添える。
-  const title = at.ch.chapter === 2 ? `第2章 第${ep.no}話（通算${no}話）～${ep.title}～` : `ビートクエスト 第${at.ch.chapter}章 第${ep.no}話 ～${ep.title}～`;
+  const title = beatQuestThroughNo(at.ch.chapter) ? `第${at.ch.chapter}章 第${ep.no}話（通算${no}話）～${ep.title}～` : `ビートクエスト 第${at.ch.chapter}章 第${ep.no}話 ～${ep.title}～`;
   return { id, title, script, noEnding: true, ...(m[2] === 'end' || m[2] === 'end2' ? { replayId: beatQuestStoryIdOf(no) } : {}) };
 };
-// お話を流して、閉じたら after を呼ぶ(60-app.jsx が window.mhBeatQuestPlayStory を置く。無いときはすぐ after)
+// お話を流して、閉じたら after を呼ぶ。first … その話を初めて進めている時(宝箱の島の箱を開けられる)(60-app.jsx が window.mhBeatQuestPlayStory を置く。無いときはすぐ after)
 let beatQuestStoryAfter = null;
-const beatQuestPlayStory = (id, after) => {
+const beatQuestPlayStory = (id, after, first = false) => {
   if (typeof window === 'undefined' || typeof window.mhBeatQuestPlayStory !== 'function' || !beatQuestLiveStoryOf(id)) { if (after) after(); return; }
   const sceneStore=typeof BEAT_QUEST_STORE==='undefined'?null:BEAT_QUEST_STORE;
   beatQuestStoryAfter = { id, after: () => { if ((!sceneStore || sceneStore===BEAT_QUEST_STORE) && (typeof beatQuestSlotJob==='undefined' || !beatQuestSlotJob || beatQuestSlotJob.ready) && after) after(); } };
   beatQuestOutfitWarm(); // お話に立つ隊の姿を、出番の前に着せておく
-  window.mhBeatQuestPlayStory(id);
+  window.mhBeatQuestPlayStory(id, first);
 };
 // お話の画面が閉じたとき(最後まで見た・スキップした)に 60-app.jsx が呼ぶ
 const beatQuestStoryClosed = (id) => {
@@ -1557,7 +1559,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
     const save = () => here() ? beatQuestStarterJoinSave(join).catch(() => false) : Promise.resolve(false);
     const step = () => { void save().then((ok) => ok || save()).then((ok) => { if (!here()) return; if (ok || !beatQuestStarterJoinFor(BEAT_QUEST_STORE.get().starter, no).length) started(); else beatQuestStartFail('仲間の加入を保存できませんでした。', step); }); };
     step();
-  });
+  }, !p.cleared.includes(no));
   return true;
 };
 // 仲間の加入を保存できなかった時に、地図へ知らせる(仲間のいないまま戦いを始めない)
@@ -1653,12 +1655,12 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
     Object.freeze({ id: 'c2_reef', lo: 16, hi: 38, name: '夜の岩場', lord: '岩場のボス', after: 15, lv: 17, lordAtk: 0.88, pic: 'images/story-bg/bq2_spot_night_reef.jpg', foes: Object.freeze(['Snegurochka', 'Undine', 'Tiger']) }),
     Object.freeze({ id: 'c2_undersea', lo: 18, hi: 40, name: '海底のほら穴', lord: 'ほら穴のボス', after: 17, lv: 19, pic: 'images/story-bg/bq2_spot_undersea_cave.jpg', foes: Object.freeze(['Ark', 'Snegurochka', 'Yaobikuni']) }),
   ]),
-  // 宝箱の島。最後の1体が現在の1戦の主。地図の小窓は島の場面絵を使う。
+  // 宝箱の島。最後の1体が現在の1戦の主。地図の小窓は島の場面絵を使う。hi は第2章と同じ広げ方(Lvを上げて越えられるように)
   3: Object.freeze([
-    Object.freeze({ id: 'c3_beach', lo: 22, hi: 30, name: '貝殻の砂浜', lord: '砂浜のボス', after: 21, lv: 23, pic: 'images/story-bg/bq3_bg_beach.jpg', foes: Object.freeze(['Oboro', 'Ark', 'Undine']) }),
-    Object.freeze({ id: 'c3_grove', lo: 24, hi: 32, name: '浜の林の奥', lord: '林のボス', after: 22, lv: 25, pic: 'images/story-bg/bq3_bg_grove.jpg', foes: Object.freeze(['Ham', 'Pixie', 'BqMimic']) }),
-    Object.freeze({ id: 'c3_hill', lo: 26, hi: 34, name: '薬草畑の坂', lord: '坂のボス', after: 25, lv: 27, pic: 'images/story-bg/bq3_bg_herb_hill.jpg', foes: Object.freeze(['Ghost', 'Ham', 'Plant']) }),
-    Object.freeze({ id: 'c3_quay', lo: 28, hi: 36, name: '荷揚げ場の桟橋', lord: '桟橋のボス', after: 26, lv: 29, pic: 'images/story-bg/bq3_bg_island_quay.jpg', foes: Object.freeze(['Yaobikuni', 'Illumine', 'Monol']) }),
+    Object.freeze({ id: 'c3_beach', lo: 22, hi: 44, name: '貝殻の砂浜', lord: '砂浜のボス', after: 21, lv: 23, pic: 'images/story-bg/bq3_spot_beach.jpg', foes: Object.freeze(['Oboro', 'Ark', 'Undine']) }),
+    Object.freeze({ id: 'c3_grove', lo: 24, hi: 46, name: '浜の林の奥', lord: '林のボス', after: 22, lv: 25, pic: 'images/story-bg/bq3_spot_grove.jpg', foes: Object.freeze(['Ham', 'Pixie', 'BqMimic']) }),
+    Object.freeze({ id: 'c3_hill', lo: 26, hi: 48, name: '薬草畑の坂', lord: '坂のボス', after: 25, lv: 27, pic: 'images/story-bg/bq3_spot_hill.jpg', foes: Object.freeze(['Ghost', 'Ham', 'Plant']) }),
+    Object.freeze({ id: 'c3_quay', lo: 28, hi: 50, name: '荷揚げ場の桟橋', lord: '桟橋のボス', after: 26, lv: 29, pic: 'images/story-bg/bq3_spot_quay.jpg', foes: Object.freeze(['Yaobikuni', 'Illumine', 'Monol']) }),
   ]),
   // 炎の山 ベルカント城。絵は場面の仮置きと同じ既存素材。
   4: Object.freeze([
@@ -2319,14 +2321,14 @@ const BeatQuestRoadMap = ({ road, base, ch, p, cur, setSel, starter, party, onNe
   const skip = () => { if (play) setPlay({ ...play, phase: 'go' }); else stop(); };
   const m = beatQuestFieldParty(party, starter).members[0], allDone = road.every((r) => cleared.includes(base + r.ep));
   return <div className="mhbq-map-area road-map" data-beat-quest-map-area data-beat-quest-road>
-    <div className="road-dots" role="group" aria-label="話を選ぶ">{road.map((r) => { const e = base + r.ep, open = p ? beatQuestStoryOpenNo(p, e) : false, clear = cleared.includes(e); return <button key={e} type="button" aria-label={`第${ch.chapter === 2 ? e : r.ep}話`} aria-pressed={no === e} className={clear ? 'done' : open ? 'open' : 'lock'} onClick={() => setSel({ ep: e })}><b>{ch.chapter === 2 ? e : r.ep}</b></button>; })}</div>
+    <div className="road-dots" role="group" aria-label="話を選ぶ">{road.map((r) => { const e = base + r.ep, open = p ? beatQuestStoryOpenNo(p, e) : false, clear = cleared.includes(e); return <button key={e} type="button" aria-label={`第${beatQuestThroughNo(ch.chapter) ? e : r.ep}話`} aria-pressed={no === e} className={clear ? 'done' : open ? 'open' : 'lock'} onClick={() => setSel({ ep: e })}><b>{beatQuestThroughNo(ch.chapter) ? e : r.ep}</b></button>; })}</div>
     <div className="road-view" ref={box} onScroll={onScroll} onPointerDown={skip}>
       <div className="road-world" ref={world} style={{ opacity: p ? undefined : 0, width: road.length * size.step + size.step * 0.8 }}>
         {road.map((r, i) => <BeatQuestRoadTile road={ch.chapter} key={r.ep} n={r} i={i} size={size} near={Math.abs(i - view) <= 1 || Math.abs(i - idx) <= 1} clear={cleared.includes(base + r.ep) && !(play && play.no === base + r.ep)} reveal={!!(play && play.phase === 'back' && play.no === base + r.ep)} />)}
         {size.step && BEAT_QUEST_ROAD_NEXT[ch.chapter] ? <BeatQuestRoadTile road={ch.chapter} n={BEAT_QUEST_ROAD_NEXT[ch.chapter]} i={road.length} size={size} near={view >= road.length - 2} clear={allDone} reveal={false} /> : null}
         {size.step ? road.map((r, i) => { const e = base + r.ep, open = p ? beatQuestStoryOpenNo(p, e) : false, clear = cleared.includes(e), on = !!(cur && cur.ep === e), info = ch.episodes.find((x) => x.no === r.ep), sp = r.train ? beatQuestTrainSpot(r.train) : null, spOpen = sp ? beatQuestTrainOpen(p, sp) : false;
           return <React.Fragment key={r.ep}>
-            <button type="button" data-beat-quest-story-ep={e} data-open={open ? '1' : undefined} data-done={clear ? '1' : undefined} aria-pressed={on} className={`road-sign${clear ? ' done' : open ? ' open' : ' lock'}`} style={{ left: spotX(i) + size.step * 0.02 }} onClick={() => setSel({ ep: e })}><small>第{ch.chapter === 2 ? e : r.ep}話{clear ? ' クリア' : open ? '' : ' 未解放'}</small><b>{open || clear ? info.title : '？？？'}</b></button>
+            <button type="button" data-beat-quest-story-ep={e} data-open={open ? '1' : undefined} data-done={clear ? '1' : undefined} aria-pressed={on} className={`road-sign${clear ? ' done' : open ? ' open' : ' lock'}`} style={{ left: spotX(i) + size.step * 0.02 }} onClick={() => setSel({ ep: e })}><small>第{beatQuestThroughNo(ch.chapter) ? e : r.ep}話{clear ? ' クリア' : open ? '' : ' 未解放'}</small><b>{open || clear ? info.title : '？？？'}</b></button>
             {sp ? <button type="button" data-beat-quest-train={r.train} data-open={spOpen ? '1' : undefined} aria-pressed={!!(cur && cur.train === r.train)} className={`road-train${spOpen ? ' open' : ' lock'}`} style={{ left: i * size.step + Math.min(size.step * 0.76, size.step / 2 + size.vw / 2 - 86) }} onClick={() => setSel({ train: r.train })}><small>{spOpen ? '修行の場' : '修行(未解放)'}</small><b>{sp.name}</b></button> : null}
           </React.Fragment>; }) : null}
         {size.step ? <button type="button" className={`road-end${allDone ? ' open' : ''}`} style={{ left: road.length * size.step + size.step * 0.4 }} disabled={!allDone || !onNextChapter} onClick={onNextChapter || undefined}><small>{allDone ? '道はつづく' : 'この先'}</small><b>第{ch.chapter + 1}章へ{allDone && onNextChapter ? ' ▶' : ''}</b></button> : null}
@@ -2520,9 +2522,9 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
           <div className="row">
             {epOpen && foe ? <img className="face" src={beatQuestFaceSrc(foe.look || foe.sp)} alt="" draggable={false} /> : <span className="face none" aria-hidden="true">?</span>}
             <div className="txt">
-              <small>第{ch.chapter === 2 ? epNo : ep.no}話{p && p.cleared.includes(epNo) ? '・クリア' : ''}</small>
+              <small>第{beatQuestThroughNo(ch.chapter) ? epNo : ep.no}話{p && p.cleared.includes(epNo) ? '・クリア' : ''}</small>
               <b style={JA_WRAP_STYLE}>{epOpen ? beatQuestFoeNameWrap(ep.title) : '？？？'}</b>
-              <span>{epOpen && foe ? <i className="boss"><span>山場 {foe.name}</span></i> : epOpen ? '山場は準備中' : ep.no > 1 ? `第${(ch.chapter === 2 ? epNo : ep.no) - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`}</span>
+              <span>{epOpen && foe ? <i className="boss"><span>山場 {foe.name}</span></i> : epOpen ? '山場は準備中' : ep.no > 1 ? `第${(beatQuestThroughNo(ch.chapter) ? epNo : ep.no) - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`}</span>
               {epOpen && ch.chapter >= 4 && ep.map?.[0]?.t ? <span>{ep.map[0].t}</span> : null}
             </div>
             {epOpen && !beatQuestNoGear() && beatQuestArmsOn(BEAT_QUEST_STORE.get()) ? <BeatQuestFarmOdds no={epNo} /> : null}
@@ -2544,7 +2546,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
             <div className="txt">
               <small>{lapOn ? '修行の場' : '修行の場・1日5回まで'}</small>
               <b>{spot.name}</b>
-              <span>{spotOpen ? <>{spot.lord}と1戦{lapOn ? '' : `・残り${trainLeft}/5回`}</> : `第${ch.chapter === 2 ? spot.after : (beatQuestStoryEpisode(spot.after) || { no: spot.after }).no}話をクリアすると開く`}</span>
+              <span>{spotOpen ? <>{spot.lord}と1戦{lapOn ? '' : `・残り${trainLeft}/5回`}</> : `第${beatQuestThroughNo(ch.chapter) ? spot.after : (beatQuestStoryEpisode(spot.after) || { no: spot.after }).no}話をクリアすると開く`}</span>
             </div>
             {spotOpen && !beatQuestNoGear() && beatQuestArmsOn(BEAT_QUEST_STORE.get()) ? <BeatQuestFarmOdds spot={spot.id} no={trainLv} /> : null}
           </div>
@@ -2863,6 +2865,18 @@ const BEAT_QUEST_TRAVEL_CSS = `
 .mhbq-map-toolbar .prog{font-size:11px;line-height:1.4;color:#efe4c8;font-weight:800;font-variant-numeric:tabular-nums}
 .mhbq-map-toolbar .chs{display:flex;align-items:center;gap:2px;overflow:auto}
 .mhbq-map-toolbar .chs button{min-width:44px;min-height:44px;padding:0 5px;background:none;color:#e9dabc;font-size:12px;font-weight:800;white-space:nowrap;border:0;border-bottom:3px solid transparent}
+/* 縦の狭い画面: 章の札が、右の2つのボタンの下へ隠れない幅に詰める */
+@media(max-width:430px) and (orientation:portrait){
+  .mhbq-map .mhbq-map-toolbar:has([data-beat-quest-map-ch="2"]):not(:has([data-beat-quest-map-ch="4"])){margin-inline:8px;padding-inline:2px;gap:2px}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="2"]):not(:has([data-beat-quest-map-ch="4"])) .prog{flex:0 0 42px;font-size:10px}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="2"]):not(:has([data-beat-quest-map-ch="4"])) .chs{flex:none}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="2"]):not(:has([data-beat-quest-map-ch="4"])) .chs button{min-width:40px;padding:0 3px}
+}
+@media(max-width:359px) and (orientation:portrait){
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="2"]):not(:has([data-beat-quest-map-ch="4"])) :is([data-beat-quest-items-open],.mhbq-map-tech){font-size:12px;padding-inline:5px!important;margin-right:2px!important}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="3"]):not(:has([data-beat-quest-map-ch="4"])) .chapter-word{display:none}
+  .mhbq-map-toolbar:has([data-beat-quest-map-ch="3"]):not(:has([data-beat-quest-map-ch="4"])) .chs button{min-width:34px;font-size:14px}
+}
 /* 4章が並ぶ縦320でも今の章と進み具合が隠れないようにする。 */
 @media(max-width:374px){
   .mhbq-map .mhbq-map-toolbar:has([data-beat-quest-map-ch="4"]){padding:0 2px;gap:2px}
@@ -3865,7 +3879,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions 
         {/* 物語(いちばん大きい札・金のふち・いまの話)と今週のボス(名前・週替わりまでの日数)を同じ並びに */}
         {trial && hubNext ? <BeatQuestTrialEnd /> : null}
         <div className={`mhbh-main${trial ? ' solo' : ''}`}>
-          <PlateButton data-rhythm-hub-story className="mhbh-go" onClick={() => go('map')}><span className="mhbh-go-t"><b>物語 ▶︎</b>{nowEp ? <small><span className="mhbh-go-no">第{beatQuestPortEpisode(nowNo) ? nowNo : nowEp.no}話 </span><span className="mhbh-go-name">{nowEp.title}</span></small> : hubNext ? <small data-rhythm-hub-story-continue>{trial ? 'クリアした話をもう一度' : `第${hubNext}章につづく`}</small> : null}</span></PlateButton>
+          <PlateButton data-rhythm-hub-story className="mhbh-go" onClick={() => go('map')}><span className="mhbh-go-t"><b>物語 ▶︎</b>{nowEp ? <small><span className="mhbh-go-no">第{beatQuestLateNo(nowNo) ? nowNo : nowEp.no}話 </span><span className="mhbh-go-name">{nowEp.title}</span></small> : hubNext ? <small data-rhythm-hub-story-continue>{trial ? 'クリアした話をもう一度' : `第${hubNext}章につづく`}</small> : null}</span></PlateButton>
           {trial ? null : <button type="button" data-rhythm-hub-quest data-rhythm-hub-boss-tile className="mhbh-bosstile" onClick={() => go('boss')}>
             <img src={boss.img} alt="" draggable={false} />
             <span><small>今週のボス</small><b style={{ '--n': Array.from(boss.name).length }}>{boss.name}</b><em>あと{beatQuestWeekDaysLeft()}日</em></span>
@@ -4023,10 +4037,12 @@ const beatQuestChapterResultCoach = (battle, noGear, grow = null) => {
   const run = battle?.run;
   if (noGear || battle?.over !== 'win' || !run?.ended || run.firstClear !== true || run.replayPlan || (run.drop?.length && !run.dropTaken)) return null;
   if (run.story === 1 && !run.got?.length) return null;
-  if (grow && !beatQuestTrialForm() && (run.story === 15 || run.story === 20)) {
+  if (grow && !beatQuestTrialForm() && (run.story === 15 || run.story === 20 || run.story === 30)) {
     const weapon = BEAT_QUEST_PORT_LEGENDS[run.story];
     return [weapon.name, 'lab', `技ランク${weapon.rank}　|${weapon.move}\n研究所 → 武器を育てる\n作る → 伝説 → 第${run.story}話`];
   }
+  // 島の専用武器は、第21話から1話に1本ずつ作れるようになる。知らせるのは初めの1回だけ
+  if (grow && run.story === 21 && beatQuestUqIslandList({ cleared: [21] }).length) return ['ボスの専用武器', 'lab', '各話のクリアで|作り方を1本ずつ解放\n研究所 → 武器を育てる\n作る → 専用'];
   if (grow && run.story !== 1) return run.story === 9 && !grow.insc ? null : BEAT_QUEST_CH1_GROW_COACH[run.story] || null;
   if (beatQuestTrialForm() && (run.story === 5 || run.story === 6)) return null; // 進化・限界突破は体験版では開かない
   return BEAT_QUEST_CH1_COACH[run.story] || null;
@@ -4046,7 +4062,7 @@ const BeatQuestRunResultBody = ({ st, story, firstMode, onMap, onGear }) => {
   const ep = kind === 'story' ? beatQuestStoryEpisode(run.story) : null;
   const spot = kind === 'train' ? beatQuestTrainSpot(run.train) : null;
   // 地図から出てボスを倒して戻るまでの1回は、画面では「クエスト」と呼ぶ(2026-12-14 社長・docs/rules/TERMS.md。コードの名前の run・遠征は変えない)
-  const port = beatQuestPortEpisode(run.story), epNum = port || !ep ? run.story : ep.no;
+  const port = beatQuestLateNo(run.story), epNum = port || !ep ? run.story : ep.no;
   const title = won ? (kind === 'story' ? `第${epNum}話 クリア!` : kind === 'train' ? '修行完了!' : b.over === 'time' ? '4ターン終了!' : 'ボス撃破!') : b.over === 'time' ? (kind === 'boss' ? 'クエスト終了' : '時間切れ') : 'クエスト失敗';
   const sub = kind === 'story' && ep ? ep.title : kind === 'train' && spot ? spot.name : `今週のボス ${b.foe.name}`;
   const got = Array.isArray(run.got) ? run.got : [];
@@ -4199,8 +4215,8 @@ const BeatQuestRunResultBody = ({ st, story, firstMode, onMap, onGear }) => {
           : <PlateButton data-beat-quest-close onClick={() => { BEAT_QUEST_MAP_AT.v = noTrainingYet ? '' : 'train'; close(onMap); }}>{noTrainingYet ? (firstMode ? '戻る ▶' : '地図へ ▶') : '修行の場へ ▶'}</PlateButton>) : null}
       </div>
       </>}
-      {coach ? <BeatQuestUnlockScene title={coach[0]} label={port ? '伝説の武器を作れるようになりました' : run.story === 1 ? '装備が解放されました' : `「${coach[0]}」が解放されました`} badge={run.story === 1 ? '装備 解放' : coach[1] === 'lab' ? 'イッサ博士' : coachPlace}
-    picture={BEAT_QUEST_CH1_COACH_ART[coach[1]]} armArt={port ? bqgWeaponArt(beatQuestPortArm(run.story)) : ''} lines={[beatQuestUnlockText(coach[2])]}
+      {coach ? <BeatQuestUnlockScene title={coach[0]} label={port ? `${run.story === 21 ? '専用' : '伝説の'}武器を作れるようになりました` : run.story === 1 ? '装備が解放されました' : `「${coach[0]}」が解放されました`} badge={run.story === 1 ? '装備 解放' : coach[1] === 'lab' ? 'イッサ博士' : coachPlace}
+    picture={BEAT_QUEST_CH1_COACH_ART[coach[1]]} armArt={port ? bqgWeaponArt(run.story === 21 ? beatQuestUqMake('island_claw') : beatQuestPortArm(run.story)) : ''} lines={[beatQuestUnlockText(coach[2])]}
     dataProps={port ? { 'data-bq-port-unlock': run.story } : { 'data-bq-ch1-unlock': run.story }} onNext={() => setClosedCoach(coachKey)} /> : null}
     </div>
   </>);
@@ -4596,7 +4612,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   const gearBack = () => { setGearOpen(false); if (openAt === 'gear') onBack(); else if (openAt === 'map') setMapOpen(true); };
   const trial = beatQuestTrialForm(); // 体験版は、今週のボスの画面(この下の画面)を出さない。戻る所が無い時は地図を出し、地図からは入口へ戻る
   const mapBack = () => { if (trial) { onBack(); return; } setMapOpen(false); if (openAt === 'map') onBack(); };
-  if (gearOpen && story?.cleared.includes(1) && typeof BeatQuestGearScreen === 'function') return <BeatQuestGearScreen st={st} story={story} onBack={gearBack} onLap={(no, mat) => { if (!no) return; setGearOpen(false); setLapNo(beatQuestPortRock(no, mat) ? { no, mat } : no); setMapOpen(true); }} />;
+  if (gearOpen && story?.cleared.includes(1) && typeof BeatQuestGearScreen === 'function') return <BeatQuestGearScreen st={st} story={story} onBack={gearBack} onLap={(no, mat) => { if (!no) return; setGearOpen(false); setLapNo(beatQuestRockLap(no, mat) ? { no, mat } : no); setMapOpen(true); }} />;
   if ((mapOpen || trial) && lapNo && beatQuestLapOn(st)) return <BeatQuestLapScreen no={lapNo.no || lapNo} matTarget={lapNo.mat} tier={tier} wide={wide} onBack={() => setLapNo(0)} />;
   if (mapOpen || trial) return <BeatQuestMapScreen last={st.last} tier={tier} party={party} trainDaily={st.trainDaily} adventureEquip={beatQuestEquipOf(st, true)} starter={st.starter} onBack={mapBack} onLap={setLapNo} onGear={() => { setMapOpen(false); setGearOpen(true); }} />;
   // 物語の札は、いま進めている章(第1章をクリアしたら第2章)を出す

@@ -28,6 +28,8 @@ const beatQuestTryOn = () => { const now = Date.now(); if (Math.abs(now - BEAT_Q
 const BEAT_QUEST_TRIAL_TEAM = Object.freeze(['Mocchi', 'Tiger', 'Suezo']);
 // 手元の検査でだけ、従来の試遊設定と一時的な印の両方がそろうと第2章まで開く。体験版の入口には足さない。
 const beatQuestPortTryOn = () => globalThis.__mhBeatQuestPortTry === true && typeof beatQuestPreviewOn === 'function' && beatQuestPreviewOn();
+// 第3章も同じく再読込まで。第2章を試している間だけ開く。
+const beatQuestIslandTryOn = () => globalThis.__mhBeatQuestIslandTry === true && beatQuestPortTryOn();
 const beatQuestTrialForm = () => BEAT_QUEST_TRIAL === true && globalThis.__mhBeatQuestFull !== true && !beatQuestPortTryOn();
 // 体験版で出す武器の種類か(3体のだれかが使える種類だけ。全部入りでは全部)
 const beatQuestTrialFormOk = (form) => !beatQuestTrialForm() || typeof beatQuestArmCan !== 'function' || BEAT_QUEST_TRIAL_TEAM.some((sp) => beatQuestArmCan(sp, form));

@@ -18,7 +18,7 @@ const BEAT_QUEST_FIELD_CSS = `
 .bqp-wide .bqp-field{grid-area:1/1}
 .bqp-bg{position:absolute;inset:-30% 0 0;pointer-events:none;background:var(--bq-ch2-battle-bg,url('images/ui/beat-quest-battle/battle-bg.png')) center 100%/cover no-repeat}
 .bqp-bg.mg{background-position:center 60%} /* 無限回廊の縦の絵は、床の始まりが上から6割。奥の壁と床の境を、立っているモンスターの後ろへ出す */
-.bqp-wide .bqp-bg{inset:0;background-position:center 80%}
+.bqp-wide .bqp-bg{inset:0;background-position:center var(--bq-bg-y,80%)}
 /* 動く背景: 空の雲をゆっくり流し、手前を少しずらす。止まった一枚絵に見せない */
 .bqp-bg i{position:absolute;background:inherit;will-change:transform}
 .bqp-sky{inset:-4% -9%;-webkit-mask-image:linear-gradient(#000 18%,transparent 46%);mask-image:linear-gradient(#000 18%,transparent 46%);animation:bqpSky 26s ease-in-out infinite alternate}
@@ -40,7 +40,7 @@ const BEAT_QUEST_FIELD_CSS = `
 /* ── 敵 ── */
 .bqp-foe-art{position:absolute;right:var(--fr);bottom:var(--fb);width:var(--fw);height:var(--fh)}
 /* 山場の敵: 右の端にそろえ、横に広い敵は幅で縮める。--hw = 絵の体の半分の幅(BEAT_QUEST_FOE_STAGE の hw)・足は絵の上から95.7% */
-.bqp-foe-art.bqfl{--z:min(var(--bh),calc(var(--bw)/var(--hw)/2));width:var(--z);height:var(--z);right:auto;bottom:auto;left:calc(99.5cqw - var(--fr) - var(--z)*(var(--hw) + .5));top:calc(100cqh - var(--fbb,var(--fb)) - var(--z)*.957);transform-origin:50% 96%;pointer-events:none}
+.bqp-foe-art.bqfl{--z:min(calc(var(--bh)*var(--tall,1)),calc(var(--bw)/var(--hw)/2));width:var(--z);height:var(--z);right:auto;bottom:auto;left:calc(99.5cqw - var(--fr) - var(--z)*(var(--hw) + .5));top:calc(100cqh - var(--fbb,var(--fb)) - var(--z)*.957);transform-origin:50% 96%;pointer-events:none}
 /* 縦の、横に広い敵(3 村はずれの手下・7 太鼓): 花や、ばちを持つ手が両側へ広く出るので、少し小さくし、奥の右の1体を左へ寄せて重ねない */
 @container bqcamp (max-aspect-ratio:1/1){.bqp-field:has(:is([data-beat-quest-foe-stage="3"],[data-beat-quest-foe-stage="7"])){--bw:54cqw}.bqp-field:has(:is([data-beat-quest-foe-stage="3"],[data-beat-quest-foe-stage="7"])) .bqp-allies .p2{--l:23.5cqw}}
 /* ── 左上の札(何戦目・苦手・印)と、次の敵の攻撃 ── 上の段 = 札・下の段 = 次の攻撃 */

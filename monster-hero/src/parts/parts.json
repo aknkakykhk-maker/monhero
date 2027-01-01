@@ -457,6 +457,11 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-island.jsx",
+      "role": "ビートクエストの第3章「宝箱の島」の計算だけ。第21〜30話の敵の数値と技・ラウンドごとの仕掛けと予告・専用技の印・素材と伝説の槍グラビティ・プレッシャーの定義。手番は 39-beat-quest-turn.jsx から呼ぶ",
+      "pure": true
+    },
+    {
       "file": "39-beat-quest-song-pick.jsx",
       "role": "ビートクエストの演奏の曲のくじと先読み(r1223-853・856)。ボス戦の最初だけボスの曲・ほかは毎回ちがう曲。使う所だけを 14-audio.jsx の prepareQuestClip で読む。演奏へ渡す曲の形 beatQuestTechSong もここ"
     },
@@ -535,6 +540,18 @@
     {
       "file": "39-beat-quest-bout.jsx",
       "role": "ビートクエストの技の場面を、モンヒロサクセスの試合の舞台(56-monsuc-boutfx-*)でそのまま描くつなぎ BEAT_QUEST_BOUT と、用意を待つ間の絵 BeatQuestBoutStill。動き・効果・カメラは data/bout-moves/ のまま。計算・保存には触れない"
+    },
+    {
+      "file": "39-beat-quest-island-box.jsx",
+      "role": "ビートクエストの第3章の「次に開ける人へ」(箱と薬草の向きをそろえて贈る・岬の八つの箱)の画面 BeatQuestIslandBox。物語の初回だけ 60-app.jsx が出す。保存しない"
+    },
+    {
+      "file": "39-beat-quest-island-stage.jsx",
+      "role": "ビートクエストの第3章の山場の見せ方。手前の大波・仕掛けの目印・足跡と音符・技の面の割り当て・9体の関節 beatQuestIslandRigs。呼ぶのは 39-beat-quest-foe-look.jsx と 39-beat-quest-battle.jsx"
+    },
+    {
+      "file": "39-beat-quest-island-story.jsx",
+      "role": "ビートクエストの第3章の物語の立ち絵と小道具 BeatQuestIslandCue・八つの音 BeatQuestIslandChime・台詞送りの字 beatQuestIslandNext。呼ぶのは 39-beat-quest-story-stand.jsx と 60-app.jsx"
     },
     {
       "file": "39-beat-quest-foe-look.jsx",
@@ -649,6 +666,11 @@
     {
       "file": "39-beat-quest-arm.jsx",
       "role": "ビートクエストの武器と技の作り直しの土台(r1223-229〜241)の計算と保存の形だけ。武器20種の役割の表・技のつながりの倍率・効果をかける/使い切る・敵の番とラウンドの終わり・新しいキー mh_beat_quest_open_weapons_v3・mh_beat_quest_open_wield_v3 の正規化・1体4枠・重ねる・分解。戦いと画面へはまだつないでいない",
+      "pure": true
+    },
+    {
+      "file": "39-beat-quest-island-arm.jsx",
+      "role": "ビートクエストの第3章の専用武器10本と、伝説の槍グラビティ・プレッシャーの働きの計算だけ。回数や印は1戦の中だけ(保存しない)。呼ぶのは 39-beat-quest-turn.jsx と 39-beat-quest-arm.jsx",
       "pure": true
     },
     {

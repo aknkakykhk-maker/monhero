@@ -6587,7 +6587,8 @@ function MonsterHeroGame() {
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     // 港の最後は、初めの行で1拍置いてから泡が弾ける。連打でもその間を保つ。
-    window.mhBeatQuestPlayStory = (id) => setEventReplay({ id, step: 0, live: true, opened: true, ...(id === 'bq_ch2_ep10_end' ? { shownAt: Date.now() } : {}) });
+    //   first … その話を初めて進めている時だけ真。宝箱の島の箱の遊びは、この時だけ出す(読み返しでは普通の行)
+    window.mhBeatQuestPlayStory = (id, first = false) => setEventReplay({ id, step: 0, live: true, opened: true, ...(first ? { islandPlay: true } : {}), ...(id === 'bq_ch2_ep10_end' ? { shownAt: Date.now() } : {}) });
     return () => { try { delete window.mhBeatQuestPlayStory; } catch (_) { /* 何もしない */ } };
   }, []);
   const questPageOwner = beatQuestSlotToken();
@@ -27757,7 +27758,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 下の窓に小さい顔の列を残すか(21-assistant.jsx の STORY_BOTTOM_KEEP_ROW。読めないときは残す=いまの形)
         // ビートクエストのお話は、下の窓を木の板・紙・金の板の見た目にする(社長 r1223-482・483。色と形は 70-bootstrap.jsx の [data-event-story^="bq_"])。
         //   顔の列は出さず、話している人の顔と台詞の字を大きくする。ほかのお話は今までどおり
-        const storyBq=/^bq_/.test(String(eventReplay.id||''));
+        const storyBq=/^bq_/.test(String(eventReplay.id||'')),storyIsland=/^bq_ch3_ep/.test(String(eventReplay.id||'')); // 宝箱の島は人物も相手も BeatQuestStoryStand が立たせる
         const storyStone=!storyBq&&!/^xmas_story_/.test(String(eventReplay.id||'')); // 石の板の窓(事件簿の本文は革の本、ビートクエストは木の板のまま。形は 42-refresh-windows.jsx の [data-story-stone])
         const fitStoneLines=storyZones&&storyStone&&!/^monsuc_/.test(String(eventReplay.id||''));
         const StoryLineSpan=fitStoneLines?StoryFitLine:'span';
@@ -27867,7 +27868,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 全身の絵を持つ話し手(storyFigure・クリスマスのレイドのハムとサンタ・r1126-090 追記1 社長「真ん中に全身絵とかにして」)は、顔の枠ではなく画面のまん中に全身で出す。
         //   初めて話した行から、場面の絵が替わるか、去る行(figOut)まで残す。話していないときは暗くする。同じ枠(storyFigureSlot・赤と黒のサンタ)は1人ぶん
         const storyFigures=[];
-        if(monstersIdx<0&&!storyStillImg){
+        if(monstersIdx<0&&!storyStillImg&&!storyIsland){
           let figBase=null;
           for(let i=0;i<=step;i++){
             const l=script[i];if(!l)continue;
@@ -28077,6 +28078,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           if(eventReplay.fromList) setShowEventReplayList(true);
           setEventReplay(null);
         };
+        // 宝箱の島「次に開ける人へ」。箱を開け終えたら、同じ話の同じ行から1回だけ次の行へ(39-beat-quest-island-box.jsx)
+        if(storyIsland&&line.islandBox&&eventReplay.islandPlay) return <BeatQuestIslandBox key={`${eventReplay.id}:${step}`} id={eventReplay.id} step={step} line={line} bg={storySceneImg||''}
+          onDone={()=>setEventReplay(r=>!r||r.id!==eventReplay.id||r.step!==step?r:{...r,step:step+1,sub:0,shownAt:Date.now()})}/>;
         // 第0章の冒頭の1行だけ。町の背景・枠・顔・ボタンの飾りはまだ出さず、画面全体で次へ。
         if (bq0Route && line.bq0Prelude) return <div data-event-story={eventReplay.id} data-story-step={step} data-bq-dark-intro="" style={{position:'fixed',inset:0,zIndex:9999,background:'#000',color:'#f4f2ed',display:'grid',placeItems:'center'}}>
           <button type="button" onClick={next} aria-label={line.fxText+'。次へ'} style={{width:'100%',height:'100%',background:'#000',color:'inherit',border:0,padding:'max(24px,5vw)',fontFamily:'serif',fontWeight:500,fontSize:'clamp(17px,4.6vmin,32px)',letterSpacing:'.04em',lineHeight:1.7}}>{line.fxText}</button>
@@ -28104,7 +28108,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               ボタンは stopPropagation で二重に動かないようにする。
               ついでに紙が指でスクロールできるようになる(pointerEvents:'none' では出来なかった) */}
           {stageGuest&&(
-            <div ref={storyMeasureRef('--story-stage-bottom','bottom')} data-story-stage className="pointer-events-none" data-story-shake={(fx==='transform'||fx==='rankup'||line.shake===true)?step%2:undefined} style={{position:'absolute',top:'calc(env(safe-area-inset-top) + 13vh)',left:0,right:0,zIndex:3}}>
+            <div ref={storyMeasureRef('--story-stage-bottom','bottom')} data-story-stage className="pointer-events-none" data-story-shake={(fx==='transform'||fx==='rankup'||line.shake===true||line.shakeAt>0)?step%2:undefined} style={{'--story-shake-at':line.shakeAt>0?`${line.shakeAt}ms`:undefined,position:'absolute',top:'calc(env(safe-area-inset-top) + 13vh)',left:0,right:0,zIndex:3}}>
               <div className="mx-auto flex w-full max-w-md items-start gap-2 px-3">
                 {/* 顔を出さない話し手(noFace・クリスマスのワトソンくん)は、顔の欄を出さず、名前の札と吹き出しだけ */}
                 {!stageGuest.noFace&&<div key={`${stageGuest.id}:${stageName}`} data-story-guest={stageGuest.id} data-story-fx={fx||undefined} className="shrink-0 text-center" style={{animation:fx==='shrink'?'storyShrink .9s ease-out both':fx==='transform'||fx==='rankup'?'storyGrow .9s ease-out both':'storyStageIn .45s ease-out both'}}>
@@ -28139,7 +28143,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             </div>
           )}
           {storyBq?<BeatQuestStoryTurn/>:null}
-          {typeof eventReplay.id==='string'&&eventReplay.id.startsWith('bq_')&&!storyStillImg?<BeatQuestStoryStand script={script} step={step} port={eventReplay.id.startsWith('bq_ch2_ep')} onEnd={next}/>:null}
+          {typeof eventReplay.id==='string'&&eventReplay.id.startsWith('bq_')&&!storyStillImg?<BeatQuestStoryStand script={script} step={step} port={/^bq_ch[23]_ep/.test(eventReplay.id)} island={storyIsland} onEnd={next}/>:null}
           {/* 全身の絵の話し手(storyFigures・r1126-090 追記1)。置き場は真ん中のモンスターと同じ層(70-bootstrap.jsx の [data-story-monsters])。赤↔黒に替わると出し直す */}
           {storyFigures.length>0&&(
             <div data-story-monsters={storyFigures.length} data-story-figures="" data-story-figure-side={storyFigSide||undefined} aria-hidden="true" className="pointer-events-none" style={{top:'calc(env(safe-area-inset-top) + 6vh)'}}>
@@ -28166,7 +28170,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           )}
           {/* ★ボタンの列はいつも窓の中に出す(2026-10-27 844×390 の横向きで、台詞が5行になると「次へ」「スキップ」が画面の外へ出て押せなかった)。
               窓を縦に積み、題・顔・台詞の部分(data-story-body)だけを中で流す。ボタンの列は縮めない */}
-          <div ref={storyMeasureRef('--story-sheet-h','height')} onClick={next} data-story-sheet data-story-shake={(fx==='transform'||fx==='rankup'||line.shake===true)?step%2:undefined} className="relative flex w-full max-w-md max-h-[calc(var(--mh-vh)-env(safe-area-inset-top))] flex-col overflow-hidden rounded-t-3xl border-t-2 border-x-2 border-fuchsia-400 bg-slate-950 p-4" style={{paddingBottom:'calc(1rem + env(safe-area-inset-bottom))',pointerEvents:'auto',zIndex:1,...(eventReplay.ending?{opacity:0,visibility:'hidden',transition:'opacity .5s ease-out, visibility 0s linear .5s'}:{})}}>
+          <div ref={storyMeasureRef('--story-sheet-h','height')} onClick={next} data-story-sheet data-story-shake={(fx==='transform'||fx==='rankup'||line.shake===true||line.shakeAt>0)?step%2:undefined} className="relative flex w-full max-w-md max-h-[calc(var(--mh-vh)-env(safe-area-inset-top))] flex-col overflow-hidden rounded-t-3xl border-t-2 border-x-2 border-fuchsia-400 bg-slate-950 p-4" style={{'--story-shake-at':line.shakeAt>0?`${line.shakeAt}ms`:undefined,paddingBottom:'calc(1rem + env(safe-area-inset-bottom))',pointerEvents:'auto',zIndex:1,...(eventReplay.ending?{opacity:0,visibility:'hidden',transition:'opacity .5s ease-out, visibility 0s linear .5s'}:{})}}>
             {/* 締め(終わりの札)のあいだは台詞の窓を消す(2026-11-22 点検 #7059: 半透明の幕ごしに窓の「閉じる」と題が透けて二重に見えた・r1119-080) */}
             <div data-story-body className="min-h-0 flex-1 overflow-y-auto mh-scroll">
             <StoryTitleLine prefix={eventReplay.live||eventReplay.xmasChapter?'':'回想・'} title={storyTitleNow}/>
@@ -28228,7 +28232,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             <div data-story-buttons className={storyStone?'mhg-row relative shrink-0':`relative mt-3 grid shrink-0 ${last?'grid-cols-1':'grid-cols-[1fr_2fr]'} gap-2`} style={{pointerEvents:'auto',zIndex:2,...(storyBq&&!last?{gridTemplateColumns:'minmax(92px,.8fr) minmax(72px,.6fr) minmax(0,2fr)'}:{})}}>
               {!last&&<button type="button" onClick={(e)=>{e.stopPropagation();skip();}} className={storyBq?'bqst-stone':storyStone?'mhg-plate thin':'min-h-[50px] rounded-2xl bg-slate-700 text-sm font-black text-white active:scale-[.98]'}>スキップ</button>}
               {storyBq&&!last&&typeof BeatQuestVolumeButton==='function'&&<BeatQuestVolumeButton className="bqst-stone" style={{paddingInline:0}}/>}
-              <button type="button" onClick={(e)=>{e.stopPropagation();next();}} className={storyBq||storyStone?'mhg-plate':'min-h-[50px] rounded-2xl bg-fuchsia-500 text-sm font-black text-slate-950 active:scale-[.98]'}>{last&&!(storyEnding&&!eventReplay.ending)?(storyBq&&typeof beatQuestStoryLastLabel==='function'?beatQuestStoryLastLabel(eventReplay.id):'閉じる'):'次へ'}</button>
+              <button type="button" onClick={(e)=>{e.stopPropagation();next();}} className={storyBq||storyStone?'mhg-plate':'min-h-[50px] rounded-2xl bg-fuchsia-500 text-sm font-black text-slate-950 active:scale-[.98]'}>{last&&!(storyEnding&&!eventReplay.ending)?(storyBq&&typeof beatQuestStoryLastLabel==='function'?beatQuestStoryLastLabel(eventReplay.id):'閉じる'):storyIsland&&eventReplay.islandPlay&&!storyMore?beatQuestIslandNext(line.band?'':line.islandFx):'次へ'}</button>
             </div>}
           </div>
           {/* ビートクエストのお話は、右上に横向きボタン(社長 12/27・r1226-221)。押しても次の行へは進まない。回しても行(step)はそのまま */}

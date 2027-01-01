@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// 第2章のボスの特徴(シールド・復活・強化を奪う・ガッツを吸う…)が、戦いの画面で分かるかを見るための止め絵と動画。
-//   node tools/mode/beat-quest-port-trait-shots.js --size 390x844 --out <出力先> [--eps 11,12] [--video]  先に node tools/build.js
+// 第2・3章のボスの特徴(シールド・復活・強化を奪う・ガッツを吸う…)が、戦いの画面で分かるかを見るための止め絵と動画。
+//   node tools/mode/beat-quest-port-trait-shots.js --size 390x844 --out <出力先> [--eps 11,12] [--video] / --eps 21,22 … 宝箱の島  先に node tools/build.js
 // 山場を本体の手番で進め、特徴が出る1手の前 → 当たった時 → 札 → 終わった後を撮る。--video はその1手をそのままの速さで録る(音も付ける)
 'use strict';
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
@@ -18,14 +18,14 @@ async function setup(no) {
   slot.style.cssText = 'position:fixed;inset:0;z-index:100000;isolation:isolate;overflow:hidden';
   document.body.append(slot);
   const app = ReactDOM.createRoot(slot), st = BEAT_QUEST_STORE.get(), noop = () => {};
-  const members = ['Mocchi', 'Tiger', 'Suezo'].map((sp) => ({ sp, exp: 5200 }));
+  const members = ['Mocchi', 'Tiger', 'Suezo'].map((sp) => ({ sp, exp: no > 20 ? 9000 : 5200 }));
   const party = { members, bank: {}, techs: {} }, seed = 7667;
   const list = Array.from({ length: no }, (_, i) => beatQuestArmGiftsOf(i + 1).map((v) => [i + 1, v])).flat();
   const gift = beatQuestArmGiftGive({ ...st, party, arms: beatQuestNormalizeArms({ items: [] }), armWield: {} }, list, no);
   const equip = { arms: gift.arms, armWield: gift.armWield, armSlots: beatQuestArmSlotsAt(no), gear: { items: [] }, loadout: {} };
   const foes = beatQuestRunPlan({ party, boss: beatQuestStoryBossOf(no), seed });
-  let b = beatQuestTurnStart({ party, boss: foes[2], tier: 2, equip, progression: true, ch: 2, seed });
-  b.run = { step: 2, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed, story: no, ch: 2 };
+  let b = beatQuestTurnStart({ party, boss: foes[2], tier: 2, equip, progression: true, ch: Math.ceil(no / 10), seed });
+  b.run = { step: 2, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed, story: no, ch: Math.ceil(no / 10) };
   b = beatQuestItemBegin(beatQuestStoryFightBegin(b), 'dino', false, []);
   // 特徴が出る1手。before の手番を打つと after になる
   const hit = {
@@ -33,7 +33,9 @@ async function setup(no) {
     14: (a, z, log) => log.port === 'bookmark' && z.foe.port.rage > 0, 15: (a, z) => z.round > a.round && z.foe.hp > a.foe.hp,
     16: (a, z) => z.round > a.round && z.foe.port.rage > 0, 17: (a, z, log) => log.port === 'chord', 18: (a, z) => z.round > a.round && z.foe.port.sh > a.foe.port.sh,
     19: (a, z, log) => log.port === 'seal', 20: (a, z, log) => log.port === 'spout',
+    ...Object.fromEntries(Object.entries({ 21: 'sand', 22: 'lid', 23: 'futon', 24: 'land', 25: 'cage', 26: 'shell', 27: 'pin', 28: 'loose', 29: 'heavy', 30: 'ebb' }).map(([k, v]) => [k, v === 'lid' ? (a, z) => !a.foe.port.lid && z.foe.port.lid : (a, z, log) => log.port === v])),
   }[no];
+  if (no > 20) b.members.forEach((m) => { m.hpMax *= 3; m.hp = m.hpMax; }); // 防具なしの隊なので、撮る間だけ厚くする
   let z = null;
   for (let n = 0; n < 400 && !z; n++) {
     const now = beatQuestTurnNow(b); if (!now) break;
@@ -41,7 +43,7 @@ async function setup(no) {
     const p = b.foe.port;
     if (now.who === 'foe' && { 14: 1, 19: 1, 20: 1 }[no]) p.next = no === 14 ? 1 : 2;
     if (no === 14 && now.who === 'foe') b.members.forEach((m) => { m.ab = { ...m.ab, atkUp: { t: 3, v: 0.2 } }; });
-    const m = b.members[now.i], techs = now.who === 'ally' ? m.techs.map((id) => beatQuestTechById(m.sp, id, m)).filter((t) => t && beatQuestPortAttack(t) && t.guts <= m.guts).sort((x, y) => y.power - x.power) : [];
+    const m = b.members[now.i], techs = now.who === 'ally' ? m.techs.map((id) => beatQuestTechById(m.sp, id, m)).filter((t) => t && beatQuestPortAttack(t) && t.guts <= m.guts).sort((x, y) => (no === 26 && p.next === 2 ? !!p[beatQuestKindOf(x)] - !!p[beatQuestKindOf(y)] : 0) || (no === 29 ? 1 : -1) * (x.power - y.power)) : [];
     const a = b, next = beatQuestTurnApply(b, { rate: 0.86, marv: 0.7, just: 0.22, done: true, nJ: 20, mJ: 14 }, techs[0] ? techs[0].id : null);
     if (next.over) break;
     if (hit(a, next, next.log[next.log.length - 1])) { z = next; break; }
@@ -60,7 +62,7 @@ async function setup(no) {
   const browser = await chromium.launch({ executablePath: chrome, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   let bad = 0;
   try {
-    const { page, errors } = await openQuest(browser);
+    const { page, errors } = await openQuest(browser, { island: eps.some((n) => n > 20) });
     // 録画は画面の時計を SLOW 倍に遅くして撮り、あとで元の速さへ戻す(描画が遅い機械でもコマが粗くならない)
     const SLOW = 0.3, cdp = await page.context().newCDPSession(page);
     if (video) {
