@@ -2616,6 +2616,7 @@ const BeatQuestPortNotice = ({ cue }) => (
   </span>
 );
 // ボスの特徴が起きた手に、場面へ重ねる知らせ。1手に1つ(戦況がいちばん変わる物から)
+//   log.drain は2つある: { guts, hp } … ボスがガッツを吸った / true … 味方の技が敵の攻撃を下げた(第1章から)。知らせは前の物だけ
 const beatQuestPortStampOf = (log) => {
   if (log.revive) return { k: 'revive', t: '時を巻きもどした！' };
   if (log.shield) return log.shield === 'break' ? { k: 'break', t: 'シールドが割れた！' } : { k: 'hold', t: 'シールドで防がれた' };
@@ -2623,7 +2624,7 @@ const beatQuestPortStampOf = (log) => {
   if (log.port === 'seal') return { k: 'steal', t: '技を縫いとめられた！' };
   if (log.port === 'wake') return { k: 'steal', t: '目を覚ました！' };
   if (log.port === 'chord') return { k: 'break', t: '弦がそろった！', s: '弦のシールドが開いた' };
-  if (log.drain) return { k: 'steal', t: 'ガッツを吸われた！', s: log.drain.hp > 0 ? `敵のライフ +${log.drain.hp.toLocaleString()}` : '' };
+  if (log.drain && log.drain.guts > 0) return { k: 'steal', t: 'ガッツを吸われた！', s: log.drain.hp > 0 ? `敵のライフ +${log.drain.hp.toLocaleString()}` : '' };
   if (log.tide) return { k: 'hold', t: '満ち潮になった！', s: 'シールドを張り直した' };
   return null;
 };
