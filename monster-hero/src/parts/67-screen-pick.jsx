@@ -124,16 +124,16 @@ function SkipResultScreen({
           <div className="text-[10px] font-black tracking-[.3em] text-teal-400 uppercase">Skip Complete</div>
           <div className="w-full max-w-sm mx-auto mt-3 text-left"><AssistantBubble scene="skipResult" compact/></div>
           <h2 className="text-2xl font-black italic text-white mt-1">{DIFFICULTY_SETTINGS[skipResult.difficulty]?.label} 突破！</h2>
-          <div className="text-[10px] text-slate-400 font-bold mt-1">{skipResult.itemName} を{skipResult.count||1}枚使いました（残り {ownedItems[skipResult.itemId]||0}枚）</div>
+          <div className="text-[10px] text-slate-400 font-bold mt-1">{skipResult.itemName} を<wbr/><span className="whitespace-nowrap">{skipResult.count||1}枚使いました</span><wbr/><span className="whitespace-nowrap">（残り {ownedItems[skipResult.itemId]||0}枚）</span></div>
           <div className="mt-3 flex items-center justify-center gap-2">
             <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-teal-400 flex items-center justify-center bg-black/40">{skipResult.heroImgUrl?<DyedMonsterImage artRoom={1} baseId={skipResult.heroBaseId} src={skipResult.heroImgUrl} alt={skipResult.heroName} masuColors={skipResult.heroColors} className="w-full h-full object-contain"/>:<span className="text-3xl">{skipResult.heroEmoji}</span>}</div>
             <div className="text-left"><div className="text-[9px] text-slate-500 font-black uppercase">勇者モン</div><div className="text-sm font-black text-white">{skipResult.heroName}</div></div>
           </div>
         </div>
         <div className={`space-y-2 transition-all duration-500 ${skipAnimPhase>0?'opacity-100 translate-y-0':'opacity-0 translate-y-3'}`}>
-          <div className="bg-black/40 rounded-2xl border border-amber-500/30 p-3 flex items-center justify-between">
-            <span className="text-[11px] font-black text-amber-300 flex items-center gap-1"><Sparkles size={13}/>ダイヤ</span>
-            <span className="font-mono font-black text-white text-sm">{skipResult.goldBefore.toLocaleString()} → {skipResult.goldAfter.toLocaleString()} <span className="text-amber-300">(+{skipResult.goldGain.toLocaleString()})</span></span>
+          <div className="bg-black/40 rounded-2xl border border-amber-500/30 p-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            <span className="text-[11px] font-black text-amber-300 flex items-center gap-1 shrink-0 whitespace-nowrap"><Sparkles size={13}/>ダイヤ</span>
+            <span className="min-w-0 ml-auto text-right font-mono font-black text-white text-sm [overflow-wrap:anywhere]">{skipResult.goldBefore.toLocaleString()} → {skipResult.goldAfter.toLocaleString()} <span className="text-amber-300">(+{skipResult.goldGain.toLocaleString()})</span></span>
           </div>
           <div className="bg-black/40 rounded-2xl border border-indigo-500/30 p-3">
             <div className="flex items-center justify-between mb-1"><span className="text-[11px] font-black text-indigo-300">ブリーダー経験値</span><span className="font-mono font-black text-white text-sm">+{skipResult.breederXpGain.toLocaleString()}</span></div>
