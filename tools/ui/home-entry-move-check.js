@@ -8,6 +8,8 @@
 const ROOT = require('path').resolve(__dirname, '../..');
 let ng = 0; const ok = (name, pass, detail) => { console.log(`${pass ? 'OK' : 'NG'}: ${name}${pass || detail === undefined ? '' : ` — ${JSON.stringify(detail)}`}`); if (!pass) ng++; };
 const { serve, boot, DOORS } = require('./home-entry-move-lib');
+//   ⑧動きの後半から、絵の中へ入り込む(69-home-sign-dive.jsx)。動かすのは transform と opacity だけ・押してから0.6秒以内に次の画面・終わると写しも HOME の倍率も残らない
+//   ⑨奥の絵が読めていない時は、入り込まずに開く
 // 札の中で、いま動いている物の数
 const MOVING = (sel) => document.getAnimations().filter((a) => a.playState === 'running' && a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest(sel) && a.effect.target.closest('.mh-hr-sign-pair,.mh-hr-sign-land')).length;
 const press = (page, sel, also = null) => page.evaluate(([s, other, fn]) => {
@@ -15,22 +17,32 @@ const press = (page, sel, also = null) => page.evaluate(([s, other, fn]) => {
   const mine = document.getAnimations().filter((a) => a.effect && a.effect.target && sign.contains(a.effect.target) && a.effect.target.closest('.mh-hr-sign-pair,.mh-hr-sign-land'));
   return { light: mine.length > 0 && mine.every((a) => a.effect.getKeyframes().every((k) => !('transformOrigin' in k))), ready: [...sign.querySelectorAll('.mh-hr-sign-pair img')].every((i) => i.decoding === 'sync'), idle, moving: moving(s), here: sign.isConnected && !document.querySelector('.msx'), wave: !!sign.querySelector('img[data-home-sign-fx]') };
 }, [sel, also, MOVING.toString()]);
+// 押してから次の画面が出るまで、入り込む写しと HOME の倍率を見続ける
+const watchDive = (page, sel) => page.evaluate((s) => new Promise((done) => { const sign = document.querySelector(s), home = document.querySelector('.mh-home-refresh'), out = { box: false, light: true, grew: 1, ms: 0 }, at = performance.now(); let end = 0;
+  const look = () => { const box = document.querySelector('[data-home-dive]'), gone = !sign.isConnected || document.querySelector('.msx');
+    if (box) { out.box = true; if (!out.seen) { out.seen = true; out.light = box.getAnimations({ subtree: true }).concat(home.getAnimations()).every((a) => a.effect.getKeyframes().every((k) => Object.keys(k).every((x) => ['transform', 'opacity', 'offset', 'easing', 'composite', 'computedOffset'].includes(x)))); } }
+    if (!gone) out.grew = Math.max(out.grew, home.getBoundingClientRect().width / home.offsetWidth); else if (!end) { end = performance.now(); out.ms = Math.round(end - at); }
+    if (end || performance.now() - at > 8000) done(out); else requestAnimationFrame(look); }; look(); }), sel);
 const opened = (page, word) => page.waitForFunction((w) => (!document.querySelector('.mh-hr-signs') || document.querySelector('.msx')) && document.body.innerText.includes(w), word, { timeout: 15000 }).then(() => true, () => false);
 (async () => {
   let pw; try { pw = require('playwright'); } catch { console.log('SKIP: playwright が入っていません'); process.exit(0); }
   const { server, port } = await serve(ROOT), browser = await pw.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const one = async ([kind, [sel, word]]) => { const page = await boot(browser, port);
-    const r = await press(page, sel, kind === 'rhythm' ? DOORS.battle[0] : DOORS.rhythm[0]);
+    await page.evaluate((s) => readyHomeSign(document.querySelector(s)), sel); await page.waitForFunction((k) => homeDiveReady(k), kind, { timeout: 5000 }).catch(() => {});
+    const diving = watchDive(page, sel), r = await press(page, sel, kind === 'rhythm' ? DOORS.battle[0] : DOORS.rhythm[0]);
     ok(`${kind}: 何もしない時は動かず、押すと動く(${r.moving}つ)・画面はまだ替わらない`, r.idle === 0 && r.moving >= 2 && r.here, r);
     ok(`${kind}: その入口の画面が開く(続けて・ほかの入口を押しても1つだけ)`, await opened(page, word), await page.evaluate(() => document.body.innerText.slice(0, 80)));
     ok(`${kind}: 絵が欠けない作り(読みほぐしを待って描く・描画係に任せられる動き)`, r.ready && r.light, r);
-    await page.waitForTimeout(700); ok(`${kind}: 終わると、次を押せる状態に戻る`, await page.evaluate(() => homeSignBusy === false && document.querySelectorAll('[data-home-sign-fx]').length === 0));
+    const dive = await diving; ok(`${kind}: 絵の中へ入り込む(transform と opacity だけ・${dive.ms}ミリ秒で次の画面)`, dive.box && dive.light && dive.grew > 2 && dive.ms < 600, dive);
+    await page.waitForTimeout(900); ok(`${kind}: 終わると、次を押せる状態に戻る`, await page.evaluate(() => homeSignBusy === false && document.querySelectorAll('[data-home-sign-fx],[data-home-dive]').length === 0 && [...document.querySelectorAll('.mh-home-refresh')].every((e) => getComputedStyle(e).transform === 'none' && !e.style.willChange)));
     ok(`${kind}: 実行時エラーが出ない`, page.errors.length === 0, page.errors.slice(0, 2)); await page.context().close(); };
   const calm = async () => { const page = await boot(browser, port, { calm: true }); const r = await page.evaluate((fn) => { const s = '.mh-hr-sign--battle'; document.querySelector(s).click(); return { moving: eval(`(${fn})`)(s), busy: homeSignBusy }; }, MOVING.toString());
     ok('「動きを減らす」の人は、動かさずにすぐ開く', r.moving === 0 && !r.busy && await opened(page, 'モンヒロバトル'), r); await page.context().close(); };
   const noWave = async () => { const page = await boot(browser, port, { noWave: true }); const r = await press(page, DOORS.success[0]);
     ok('手を振る絵が読めていない時は、今の絵のまま動いて開く', !r.wave && r.moving >= 2 && await opened(page, 'サクセス'), r); await page.context().close(); };
-  try { const list = Object.entries(DOORS); await Promise.all([one(list[0]), one(list[1]), one(list[2]), calm()]); await Promise.all([one(list[3]), one(list[4]), noWave()]); }
+  const noArt = async () => { const page = await boot(browser, port, { block: /home\/arena\.webp/ }); await page.evaluate(() => { const e = document.querySelector('.mh-hr-sign--battle'); window.__seen = false; new MutationObserver(() => { if (document.querySelector('[data-home-dive]')) window.__seen = true; }).observe(document.body, { childList: true }); e.click(); });
+    ok('奥の絵が読めていない時は、入り込まずに開く', await opened(page, 'モンヒロバトル') && !(await page.evaluate(() => window.__seen))); await page.context().close(); };
+  try { const list = Object.entries(DOORS); await Promise.all([one(list[0]), one(list[1]), one(list[2]), calm(), noArt()]); await Promise.all([one(list[3]), one(list[4]), noWave()]); }
   catch (e) { ok('通しで動く', false, e.message); } finally { await browser.close(); server.close(); }
   const film = require('child_process').spawnSync(process.execPath, [require('path').join(__dirname, 'home-entry-move-frames.js'), '--live', '--times', '1'], { encoding: 'utf8', timeout: 240000 });
   ok('押した時の録画で、キャラが消えるコマが無い(5つの入口・縦と横)', film.status === 0, (film.stdout || film.stderr || '').split('\n').filter((l) => /^NG|Error/.test(l)).slice(0, 4));

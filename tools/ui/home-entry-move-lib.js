@@ -13,11 +13,11 @@ const seed = () => {
   put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Mocchi']); put('mh_masu_mons', ['Mocchi', 'Suezo'].map((b, i) => ({ id: `m${i}`, baseId: b, name: `テスト${i}`, bondXp: 9999, createdAt: i + 1 })));
 };
 const DOORS = { rhythm: ['.mh-hr-sign--rhythm', 'モンヒロビート'], battle: ['.mh-hr-sign--battle', 'モンヒロバトル'], success: ['.mh-home-success', 'サクセス'], case: ['.mh-hr-sign--case', '事件'], card: ['.mh-hr-sign--card', 'デッキ'] };
-const boot = async (browser, port, { calm = false, noWave = false, w = 390, h = 844, dsf = 1, slow = 1, webkit = false } = {}) => {
+const boot = async (browser, port, { calm = false, noWave = false, block = null, w = 390, h = 844, dsf = 1, slow = 1, webkit = false } = {}) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dsf, serviceWorkers: 'block', reducedMotion: calm ? 'reduce' : 'no-preference' }), page = await ctx.newPage();
   page.errors = []; page.on('pageerror', (e) => page.errors.push(e.message));
   await page.addInitScript(seed); await page.addInitScript(quiet.quietBootSeed()); await page.addInitScript(quiet.updateNoticeSeed()); await page.addInitScript(quiet.eventStorySeed());
-  await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort()); if (noWave) await page.route(/mua-wave\.webp/, (r) => r.abort());
+  await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort()); if (block) await page.route(block, (r) => r.abort()); if (noWave) await page.route(/mua-wave\.webp/, (r) => r.abort());
   await page.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' }); await passBoot(page, { timeout: 60000 }); await page.waitForSelector('.mh-hr-signs', { timeout: 40000 }); await page.waitForTimeout(1500);
   for (let i = 0; i < 8 && await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && /^(確認|受け取る|閉じる|OK|スキップ|あとで読む|あとで)$/.test((x.innerText || '').trim())); if (b) b.click(); return !!b; }); i++) await page.waitForTimeout(250);
   if (slow > 1 && !webkit) await (await ctx.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: slow });

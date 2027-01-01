@@ -315,11 +315,13 @@ const homeSignCostOf = (kind) => homeSignCost[kind] || Math.min(180, homeSignHom
 const warmHomeSigns = (root) => {
   if (root) root.querySelectorAll('.mh-hr-sign-pair img').forEach((img) => { if (img.decode) img.decode().catch(() => {}); });
   if (homeSignWave || typeof Image === 'undefined') return;
+  readyHomeDive();
   const wave = new Image(); wave.src = HOME_SIGN_WAVE; if (wave.decode) wave.decode().then(() => { homeSignWave = wave; }, () => {});
 };
 // 指が触れた時(押し終わる前)に、動かす絵だけ描く層を用意する。押さずに離れた時は、少し後に戻す(指の時は「離れた」が「押した」より先に届くので、そこでは戻さない)
 const readyHomeSign = (sign) => {
   if (!sign || prefersReducedMotion()) return;
+  readyHomeDive(sign);
   const art = [...sign.querySelectorAll('.mh-hr-sign-pair img')]; art.forEach((img) => { img.style.willChange = 'transform'; });
   setTimeout(() => { if (!homeSignBusy) art.forEach((img) => { img.style.willChange = ''; }); }, 1500);
 };
@@ -345,7 +347,7 @@ const HOME_SIGN_MOVES = (() => {
     success({ pair, cast: [a, b], go }) {
       const wave = homeSignWave ? a.cloneNode() : null, hop = [[.42, T(0, -6, 6, 1.05, 1.05)], [.72, T(0, -2, -5, 1.05, 1.04)], [1, T(0, 0, 4, 1.04, 1.04)]];
       if (wave) {
-        wave.src = HOME_SIGN_WAVE; wave.dataset.homeSignFx = ''; wave.style.cssText = `position:absolute;left:${a.offsetLeft}px;top:${a.offsetTop}px;width:${a.offsetWidth}px;height:${a.offsetHeight}px;opacity:.01`;
+        wave.src = HOME_SIGN_WAVE; wave.dataset.homeSignFx = ''; wave.style.cssText = `position:absolute;left:${a.offsetLeft}px;top:${a.offsetTop}px;width:${a.offsetWidth}px;height:${a.offsetHeight}px;object-fit:contain;object-position:50% 100%;opacity:.01`;
         pair.appendChild(wave); // 絵の幅は並び順で決まるので、必ず最後に足す
         // 手を振る絵が出てから1コマおいて、元の絵を消す(どちらも居ないコマを作らない)
         go(a, [[0, T(), 1], [.12, T(0, 2, 0, 1.03, .96), 1], [.19, T(0, 0, -5, 1.03, 1), 1], [.191, T(0, 0, -5, 1.03, 1), 0], [1, T(), 0]], FOOT);
@@ -359,40 +361,53 @@ const HOME_SIGN_MOVES = (() => {
       go(add(land, 'inset:-20%;background:radial-gradient(circle at 70% 35%,#fff3b0 0,#ffc24aa0 18%,#ffb02000 58%)'), [[0, 'scale(.8)', 0], [.3, 'scale(.9)', .25], [.5, 'scale(1)', 1], [1, 'scale(1.06)', .8]], '70% 35%');
     },
     // カード: カードがくるっと1回まわって前へ出る・ソラシドが体を引く
-    card({ cast: [a, b], go }) {
-      go(a, [[0, 'perspective(300px) rotateY(0deg) scale(1)'], [.5, 'perspective(300px) translateY(-9%) rotateY(180deg) scale(1.1)'], [1, 'perspective(300px) translateY(-3%) rotateY(360deg) scale(1.12)']], '50% 60%');
+    card({ cast: [a, b], go, k }) {
+      const P = `perspective(${300 * k}px)`;
+      go(a, [[0, `${P} rotateY(0deg) scale(1)`], [.5, `${P} translateY(-9%) rotateY(180deg) scale(1.1)`], [1, `${P} translateY(-3%) rotateY(360deg) scale(1.12)`]], '50% 60%');
       go(b, [[0, T()], [.35, T(6, 0, 5)], [1, T(2, -3, -3, 1.03, 1.03)]], FOOT);
     },
   };
 })();
 // 札を動かす。返り値 … 元に戻す関数(動かせない時は null)
-const playHomeSign = (sign, kind) => {
+const playHomeSign = (sign, kind, k = 1) => {
   const land = sign && sign.querySelector('.mh-hr-sign-land'), pair = sign && sign.querySelector('.mh-hr-sign-pair'), moves = [];
   if (!land || !pair || typeof pair.animate !== 'function') return null;
   const undo = () => { moves.forEach((m) => m.cancel()); pair.querySelectorAll('img').forEach((img) => { img.style.transformOrigin = ''; img.style.willChange = ''; }); sign.querySelectorAll('[data-home-sign-fx]').forEach((e) => e.remove()); };
   // 軸(transform-origin)はコマに入れない。入れると描画係に任せられず、次の画面を組み立てている間、動きが止まる
   const go = (el, keys, origin) => { el.style.transformOrigin = origin; moves.push(el.animate(keys.map(([offset, transform, opacity]) => ({ offset, transform, easing: 'ease-in-out', ...(opacity === undefined ? {} : { opacity }) })), { duration: HOME_SIGN_MOVE_MS, fill: 'forwards' })); };
   const add = (box, css) => { const e = document.createElement('span'); e.dataset.homeSignFx = ''; e.style.cssText = `position:absolute;pointer-events:none;opacity:0;${css}`; box.appendChild(e); return e; };
-  try { HOME_SIGN_MOVES[kind]({ land, pair, cast: [...pair.querySelectorAll('img')], go, add }); return undo; } catch (error) { undo(); return null; }
+  try { HOME_SIGN_MOVES[kind]({ land, pair, cast: [...pair.querySelectorAll('img')], go, add, k }); return undo; } catch (error) { undo(); return null; }
 };
-// 入口を押した時に呼ぶ。open … 画面を開く処理
+// 入口を押した時に呼ぶ。open … 画面を開く処理。キャラの動きの後半から、絵の中へ入り込む(homeSignDive・69-home-sign-dive.jsx)
 const openHomeSign = (sign, kind, open) => {
   if (typeof open !== 'function' || homeSignBusy) return;
   const undo = prefersReducedMotion() ? null : playHomeSign(sign, kind);
   if (!undo) { open(); return; }
-  homeSignBusy = true;
-  const wait = Math.max(34, HOME_SIGN_MOVE_MS - homeSignCostOf(kind)); // 動き出すまでの2コマは必ず空ける
+  homeSignBusy = true; if (homeDiveWait.kind !== kind) readyHomeDive(sign); // キーボードで押した時は、ここで読み始める
+  // 入り込む動きの用意は、キャラが動き出してから(一緒に用意すると、動き出しが遅れる)。作れない時は dive = null(入り込まずに、今までの長さで開く)
+  const lead = sign.getAnimations({ subtree: true }).find((m) => m.effect.target.closest('.mh-hr-sign-pair'));
+  let dive, opened = false;
+  const ready = () => { if (dive === undefined) dive = opened || !lead || document.timeline.currentTime - lead.startTime > HOME_DIVE_START_MS + 60 ? null : homeSignDive(sign, kind, lead.startTime); };
+  if (lead) Promise.all([lead.ready, homeDiveWait.kind === kind ? homeDiveWait.done : null]).then(() => setTimeout(ready, 0), () => {});
+  const diving = homeDiveWait.kind === kind, guess = homeSignCostOf(kind) * (!diving ? 1 : homeSignCost[kind] ? .85 : .75); // 入り込む時は控えめに見積もる(早く開きすぎると、寄っている途中が飛ぶ)
+  const wait = Math.max(34, (diving ? HOME_DIVE_COVER_MS : HOME_SIGN_MOVE_MS) - guess); // 動き出すまでの2コマは必ず空ける
   setTimeout(() => {
-    const from = performance.now();
+    ready(); opened = true;
+    const from = performance.now(), isGone = () => !sign.isConnected || !!document.querySelector('.msx');
+    // 画面が替わったら、描かれる前に、絵で画面を覆い終えた形へそろえる(覆い切る前の絵のまわりに、次の画面が見えないように)
+    const watch = dive && typeof MutationObserver === 'function' ? new MutationObserver(() => { if (isGone()) { watch.disconnect(); dive.land(); } }) : null;
+    if (watch) watch.observe(document.body, { childList: true, subtree: true });
     try { open(); } finally {
       // 画面が替わった(札が消えた・隠れた)所までを、次に開く時の目安にする。替わらなければ札を元へ戻す
       const end = (left) => requestAnimationFrame(() => {
-        const gone = !sign.isConnected || !!document.querySelector('.msx');
+        const gone = isGone();
         if (!gone && left > 0 && performance.now() - from < 2000) { end(left - 1); return; }
         if (gone) homeSignCost[kind] = Math.min(HOME_SIGN_MOVE_MS, performance.now() - from);
+        if (watch) watch.disconnect();
+        if (dive) { dive.land(); dive.leave(); }
         undo(); homeSignBusy = false;
       });
-      end(120);
+      end(dive ? 45 : 120);
     }
   }, wait);
 };
