@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-03:10 JST 確認 · 1月2日
+03:55 JST 確認 · 1月2日
 
 ## 最新状況（以下の過去の記録より優先）
+- **1/2 03:55 JST 第3章の内部反映・Pages成功**：[Pages53178134172](https://github.com/aknkakykhk-maker/monhero/actions/runs/53178134172) completed / success を再確認。main `72ec2ad5` は不変、第3章の公開OFF・本番入口なしは維持。連絡枝の追加差分は送信順番表のみ、新規ぽっけ依頼なし。実機未確認、ぽっけ自身によるマージ・配信なし。
 - **1/2 03:10 JST ビークエ第3章を内部反映（公開OFF）**：窓口が [#11407](https://github.com/aknkakykhk-maker/monhero/pull/11407) を main `72ec2ad5` へマージ。[Pages53178134172](https://github.com/aknkakykhk-maker/monhero/actions/runs/53178134172) は進行中。第21〜30話の物語・戦闘・修行・周回・装備・環境音、[検査・写真・動画・バランス表](https://github.com/aknkakykhk-maker/monhero/blob/72ec2ad577db81122e0c1d04c6356b237ab3d92d/docs/progress/beat-quest-ch3-2027-01-01/README.md) を追加。窓口報告：変更検査578本OK、第1章1409手・第2章1570手の計算差0、第3章10話の検査プレイ完了、3サイズ1078ページの文字・絵・画面エラー0。計算上60%成績・周回倍の8組中5組が第2章で停止、島到達3組の第28〜30話初回勝率0%、再挑戦で2組が第30話まで到達（人の実プレイではない）。本番入口なし、第1・2章と保存キー・順位計算不変との報告。実機未確認。連絡枝は検査順のみ、新規ぽっけ実装依頼なし、ぽっけのマージ・配信なし。
 - **1/2 02:50 JST 夜間の窓口運用を台帳で確認**：[#11409](https://github.com/aknkakykhk-maker/monhero/pull/11409) main `2ec580c4` の差分は `PRESIDENT_DECISIONS.md` の r1226-852 追記のみ。軽微な見た目の変更は夜間に窓口が前後確認し判断する運用。ぽっけの独自マージ・配信は行わず、重要な変更の社長判断は従来どおり。ゲーム本体変更なし、連絡枝の差分は検査順番のみ。新規ぽっけ実装依頼なし。
 - **1/2 00:10 JST ビークエ着替えプレビュー・ききのリボンを配信**：窓口が [#11406](https://github.com/aknkakykhk-maker/monhero/pull/11406) を main `75c767e6` にマージ、[Pages53155058739](https://github.com/aknkakykhk-maker/monhero/actions/runs/53155058739) success。社長決定の案B（大きな姿1つ＋今の姿切替）、選択品の数字は姿の下、先頭3候補を先読み。[前後写真・測定](https://github.com/aknkakykhk-maker/monhero/blob/75c767e6cbf7220b6d9768cb29377b6816339885/docs/progress/beat-quest-kisekae-0101/README.md)。クエスト防具・アクセ32品はすべて対応、ダンジョン20品中16品は未対応、残り28体の位置は仮、背面/転がり中のリボン非表示、実機未確認。連絡枝は検査順のみ変更、ぽっけ新規実装担当なし（体験版の通常プレイは別作業）。ぽっけによる本体コード・マージ・公開なし。
