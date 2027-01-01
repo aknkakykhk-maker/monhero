@@ -11,6 +11,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 // 一覧は「同じ並びを3つ重ねて輪にする」作りで、開くたびに"まん中の先頭"へ立たせる。
 // そのため画面を離れて戻ると必ず先頭に見えていた。
 const { passTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const { chromium } = require('playwright');
 
 const PAGE_URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.html';
@@ -30,6 +31,7 @@ const seed = () => {
 (async () => {
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
   const fatal = [];
   page.on('pageerror', (e) => fatal.push(e.message));
   await page.addInitScript(seed);

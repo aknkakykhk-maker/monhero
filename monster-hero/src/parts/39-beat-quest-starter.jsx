@@ -10,6 +10,17 @@ const BEAT_QUEST_STARTER_KEY = 'mh_beat_quest_open_starter_v2'; // 体験版の�
 const BEAT_QUEST_STARTER_MATES = Object.freeze(['Tiger', 'Suezo', 'Mocchi']);
 // 選ぶ画面の1行の特徴(体験版の3体・点検 N8)。Lv1 のライフ・攻撃・素早さ・防御の並びと食い違わない事を beat-quest-starter-check.js が見る
 const BEAT_QUEST_STARTER_TRAIT = Object.freeze({ Mocchi: 'ライフと防御が高く、倒れにくい', Tiger: '攻撃が強く、最も速い', Suezo: '攻撃と防御のつり合いがよい' });
+// 31体から選ぶ時の1行の特徴。前半は Lv1 の強さの順位、後半は持てる武器の技の効果と合わせる(「高い・速い・遅い」は beat-quest-starter-check.js が順位で確かめる)
+const BEAT_QUEST_STARTER_TRAIT_MORE = Object.freeze({
+  KenshiMocchi: '攻撃が高く、剣の技が多い', Mitarashi: '重い武器で、敵の防御を下げる', Ham: '続けて当てるほど強くなる', Golem: 'ライフと攻撃が高く、動きは遅い',
+  Pixie: '最も速く、魔法で敵を弱らせる', Mia: '速くて、歌で味方を回復する', Pandora: '攻撃が高く、回復もできる', Monol: '最も打たれ強く、動きは遅い',
+  Oboro: '防御が高く、敵の攻撃を下げる', Plant: '攻撃も防御も高く、動きは遅い', Zan: '攻撃が最も高く、防御は低い', Eiki: '最も速く、攻撃も高いが倒れやすい',
+  Ark: '味方の強化と回復が得意', Iblis: 'ライフが高く、吸収しながら戦う', Floriel: '味方をかばい、花の力で治す', Snegurochka: '速くて、氷で敵をひるませる',
+  Undine: '最も速く、敵の攻撃を下げる', Yaobikuni: '毎ラウンドの回復で、長く戦う', Yggdrasil: 'ライフと防御が高く、回復もできる', MelWhip: '防御が高く、倒れた味方を起こせる',
+  Melody: 'ライフが高く、味方を強くする', Kuromy: '攻撃もライフも高く、敵を弱らせる', Illumine: '攻撃が高いぶん、防御は低い', Dreamy: '攻撃が高く、敵の攻撃を下げる',
+  Kyubi: '速くて、狐火で敵を弱らせる', Orihime: '速くて、1手目の矢が強い', Ghost: '敵に狙われにくい技を持つ', Spooky: '攻撃が高く、速さもある',
+});
+const beatQuestStarterTraitOf = (sp) => BEAT_QUEST_STARTER_TRAIT[sp] || BEAT_QUEST_STARTER_TRAIT_MORE[sp] || '';
 // 仲間になる話 [相棒, 1体目, 2体目]
 const BEAT_QUEST_JOIN_AT = Object.freeze([1, 3, 5]);
 const BEAT_QUEST_FEW_MUL = Object.freeze({ 1: 0.45, 2: 0.7 });
@@ -127,7 +138,7 @@ const BEAT_QUEST_STARTER_CSS = `
 .mhbqs-list{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-color:#ad9571 transparent}
 .mhbqs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 2px}
 .mhbqs-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;min-height:44px;padding:2px 2px 5px;background:transparent;border:0;border-bottom:1px solid #bda378;border-radius:0;color:#34291b}
-.mhbqs-card .art{width:100%;height:clamp(54px,18cqw,84px);display:block;object-fit:contain}
+.mhbqs-card .pc{display:block;width:100%;height:clamp(54px,18cqw,84px)}.mhbqs-card .art{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
 .mhbqs-card b{width:100%;font-size:12px;line-height:1.35;overflow-wrap:anywhere}
 .mhbqs-card .el{position:absolute;top:3px;left:2px}.mhbqs-card .el img{display:block}
 .mhbqs-card[aria-pressed=true]{background-color:rgba(132,91,29,.13);outline:2px solid #805d32;outline-offset:-2px}
@@ -140,6 +151,7 @@ const BEAT_QUEST_STARTER_CSS = `
 .mhbqs-sel .n small{font:700 11px/1.35 sans-serif;color:#493720}
 .mhbqs-sel [data-beat-quest-stats]{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:unset!important;text-align:left!important;margin-top:4px}
 .mhbqs-sel [data-beat-quest-stats] i{color:#574328!important}.mhbqs-sel [data-beat-quest-stats] em{color:#2b2117!important;font-size:13px!important}
+.mhbqs-sel .tr{display:block;font:700 13px/1.5 sans-serif;color:#2b2117;white-space:nowrap}
 .mhbqs-sel .none{margin:0;font-size:13px;color:#52412b}
 .mhbqs-ft .mhg-plate{width:100%;margin:4px 0 0;min-height:44px;padding:0 4px;color:#fff7dd;text-shadow:0 1px #1e271e;box-shadow:none;border:12px solid transparent;border-radius:0;border-image:url('images/ui/beat-quest-battle/battle-btn-act.png') 32 fill/14px;background:transparent;font:bold 15px/1.25 sans-serif}
 .mhbqs-ft .mhg-plate:disabled{color:#c0bbaa;text-shadow:none;opacity:1;border-image-source:url('images/ui/beat-quest-battle/battle-btn-disabled.png');border-image-slice:24 fill}
@@ -147,7 +159,7 @@ const BEAT_QUEST_STARTER_CSS = `
 .mhbqs-ft .mhg-plate::before{display:none}
 @container starter (max-width:345px){.mhbqs .mhg-seg{width:calc(100% + 28px)!important;margin-inline:-14px}.mhbqs .mhg-seg button{margin:0!important;transform:none}}
 @container starter (max-aspect-ratio: 1/1){
-.mhbqs-card .art{height:auto;aspect-ratio:1}
+.mhbqs-card .pc{height:auto;aspect-ratio:1}
 .mhbqs-sel .art{width:clamp(64px,19cqw,76px);height:clamp(64px,19cqw,76px)}
 }
 /* 体験版: 大きい札3枚。縦は絵が左・字が右の3段、横は3枚を横に並べる */
@@ -156,7 +168,7 @@ const BEAT_QUEST_STARTER_CSS = `
 .mhbqs.few .mhbqs-grid{flex:1;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr));gap:0;max-height:660px;margin:auto 0;height:100%}
 .mhbqs.few .mhbqs-card{display:grid;grid-template:"art name" 1fr "art sk" auto "art st" 1fr/minmax(0,46%) minmax(0,1fr);align-items:center;column-gap:clamp(20px,7cqw,34px);padding:4px 8px;text-align:left;overflow:hidden}
 .mhbqs.few .mhbqs-card:last-child{border-bottom:0}
-.mhbqs.few .mhbqs-card .art{grid-area:art;width:100%;height:100%;min-height:0;aspect-ratio:auto;object-fit:contain}
+.mhbqs.few .mhbqs-card .pc{grid-area:art;width:100%;height:100%;min-height:0;aspect-ratio:auto}
 .mhbqs.few .mhbqs-card b{grid-area:name;align-self:end;font:900 20px/1.3 serif}.mhbqs.few .mhbqs-card .sk{grid-area:sk;font-size:13px;font-weight:700;color:#493720}
 .mhbqs.few .mhbqs-card .tr{display:block;word-break:auto-phrase;color:#7a3d1c}
 /* 低い画面: 「公開前に試した記録は…」の1行が増えても、下の数字まで全部見えるように、行の間と余白だけを詰める */
@@ -166,11 +178,11 @@ const BEAT_QUEST_STARTER_CSS = `
 @media(max-height:345px) and (orientation:landscape){.mhbqs.few h2{font-size:17px}.mhbqs.few .mhbqs-hd i{display:none}.mhbqs.few .mhbqs-hd p{font-size:11px;line-height:1.25}.mhbqs.few .mhbqs-hd small{font-size:11px;line-height:1.2}.mhbqs.few .mhbqs-layout{row-gap:3px}.mhbqs.few .mhbqs-layout:has(.mhbqs-hd small) .ex{display:none}.mhbqs.few .mhbqs-card .sk{line-height:1.2}.mhbqs.few .mhbqs-card b{line-height:1.1}}
 .mhbqs.few .mhbqs-card [data-beat-quest-stats]{grid-area:st;align-self:start;margin-top:4px;max-width:150px!important}
 .mhbqs.few .mhbqs-card i{color:#574328!important}.mhbqs.few .mhbqs-card em{color:#2b2117!important;font-size:13px!important}
-.mhbqs.few .mhbqs-card .el{top:8px;left:8px;z-index:1}.mhbqs.few .mhbqs-card .art{translate:none!important}
+.mhbqs.few .mhbqs-card .el{top:8px;left:8px;z-index:1}
 @container starter (min-aspect-ratio: 6/5){
 .mhbqs.few .mhbqs-layout{grid-template:"title guide" auto "roster roster" minmax(0,1fr) "choice choice" auto/auto minmax(0,1fr)}
 .mhbqs.few .mhbqs-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
-.mhbqs.few .mhbqs-card{grid-template-columns:minmax(0,52%) minmax(0,1fr);column-gap:16px;padding:4px 6px;border-bottom:0;border-right:1px solid #bda378}.mhbqs.few .mhbqs-card .art{transform:scale(1.04);transform-origin:40% 60%}.mhbqs.few .mhbqs-card:last-child{border-right:0}
+.mhbqs.few .mhbqs-card{grid-template-columns:minmax(0,52%) minmax(0,1fr);column-gap:16px;padding:4px 6px;border-bottom:0;border-right:1px solid #bda378}.mhbqs.few .mhbqs-card:last-child{border-right:0}
 .mhbqs.few .mhbqs-ft{align-self:end;padding:4px 10px}.mhbqs.few .mhbqs-ft .mhg-plate{margin:0}
 }
 @container starter (min-aspect-ratio: 6/5) and (max-width: 700px){
@@ -179,7 +191,7 @@ const BEAT_QUEST_STARTER_CSS = `
 @container starter (min-aspect-ratio: 6/5){
 .mhbqs-turn{grid-area:guide;align-self:center;margin:0}.mhbqs-hd{padding-right:52px;box-sizing:border-box;max-width:none}
 .mhbqs-layout{grid-template:"title guide" auto "roster choice" minmax(0,1fr)/minmax(0,1.45fr) minmax(0,1fr);padding:calc(var(--mh-sa-top,0px) + 6px) max(10px,var(--mh-sa-right,0px)) calc(var(--mh-sa-bottom,0px) + 6px) max(10px,var(--mh-sa-left,0px));align-items:center;gap:5px 10px}
-.mhbqs-roster{height:100%}.mhbqs-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.mhbqs-card .art{height:clamp(41px,15cqh,67px)}
+.mhbqs-roster{height:100%}.mhbqs-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.mhbqs-card .pc{height:clamp(41px,15cqh,67px)}
 .mhbqs-hd{width:100%}.mhbqs-hd img{width:34px;height:36px}.mhbqs-hd p{font-size:12px}
 .mhbqs-ft{align-self:center;min-width:0;padding:8px 12px}.mhbqs-sel{flex-direction:column;gap:2px}.mhbqs-sel .art{width:100%;height:clamp(54px,28cqh,124px)}.mhbqs-sel .t{width:100%}.mhbqs-sel .none{padding:14px 0}.mhbqs-sel .n small{display:block}
 }
@@ -234,7 +246,7 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
           {shown.map((x) => (
             <button key={x} type="button" data-beat-quest-starter-card={x} className="mhbqs-card" aria-pressed={sel === x} onClick={() => setSel(x)}>
               <span className="el"><BeatQuestElementIcon el={beatQuestStarterElOf(x)} size={few ? 34 : 16} /></span>
-              <BeatQuestBody m={{ sp: x }} size={200} className="art" />
+              <span className="pc" data-bq-room="one"><BeatQuestBody m={{ sp: x }} wear="off" size={200} className="art" /></span>
               <b>{beatQuestMonName(x)}</b>
               {few ? <><small className="sk">{BEAT_QUEST_STARTER_TRAIT[x] ? <span className="tr">{BEAT_QUEST_STARTER_TRAIT[x]}</span> : null}<span className="ex">必殺 {beatQuestSpeciesOf(x).skillName}</span></small><BeatQuestStatRow s={beatQuestStatsAtLv(x, 1)} /></> : null}
             </button>
@@ -244,10 +256,11 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
       </div>
       <div className="mhbqs-ft">
         {few ? null : <div data-beat-quest-starter-sel className="mhbqs-sel">
-          {sp ? <BeatQuestBody m={{ sp: sel }} size={120} className="art" /> : null}
+          {sp ? <BeatQuestBody m={{ sp: sel }} wear="off" size={120} className="art" /> : null}
           {sp ? (
             <div className="t">
               <div className="n"><BeatQuestElementIcon el={sp.el} size={18} />{beatQuestMonName(sel)}<small>必殺 {sp.skillName}</small></div>
+              <small className="tr" data-beat-quest-starter-trait>{beatQuestStarterTraitOf(sel)}</small>
               <BeatQuestStatRow s={stats} />
             </div>
           ) : <p className="none">未選択</p>}
@@ -275,6 +288,7 @@ const beatQuestTripAgain = (after) => { const go = typeof after === 'function' ?
 // 最初の相棒を選んでいないデータだけが通る。完了した区間だけを同じスロットの案内の箱に足す。
 // 途中で閉じた区間を飛ばさず、選び済みの相棒・既存の再開データには一切書かない。
 const beatQuestOpeningRoute = async (onFirstEpisode) => {
+  const owner = typeof beatQuestSlotToken === 'function' ? beatQuestSlotToken() : null, here = () => !owner || beatQuestGuideHere(owner);
   if (beatQuestOpeningSkip()) { onFirstEpisode(); return; }
   const seen = (await beatQuestTutorialLoad().catch(() => null))?.seen || [];
   const parts = [
@@ -283,12 +297,13 @@ const beatQuestOpeningRoute = async (onFirstEpisode) => {
     ['opening-trip-done', done => { if (bqtReduced()) done(); else BEAT_QUEST_OPENING_ASK.set({ go: done, again: true, firstTrip: true }); }],
   ];
   for (const [id, play] of parts) {
+    if (!here()) return;
     if (seen.includes(id)) continue;
     await new Promise(done => play(done)); // 読了・その区間のスキップでだけ次へ進む
-    if (typeof beatQuestSlotStale === 'function' && beatQuestSlotStale()) return;
+    if (!here() || (typeof beatQuestSlotStale === 'function' && beatQuestSlotStale())) return;
     await beatQuestTutorialMark(id).catch(() => {});
   }
-  onFirstEpisode();
+  if (here()) onFirstEpisode();
 };
 const BeatQuestOpeningHost = () => {
   const [ask, setAsk] = React.useState(() => BEAT_QUEST_OPENING_ASK.get());
@@ -355,11 +370,14 @@ const BEAT_QUEST_RESET_KEYS = Object.freeze([
   'mh_beat_quest_open_tavern_v2', 'mh_beat_quest_open_tavern_tx_v2', // 酒場の名簿と入れ替えの途中の印(本編で育てた子の保存は消さない)
 ]);
 const beatQuestResetSave = async () => {
+  const owner = typeof beatQuestSlotToken === 'function' ? beatQuestSlotToken() : null;
   let ok = true;
   for (const k of BEAT_QUEST_RESET_KEYS) {
+    if (owner && !beatQuestGuideHere(owner)) return false;
     if (typeof beatQuestSlotStale === 'function' && beatQuestSlotStale()) return false;
     try { if ((await storeSet(k, null)) === false) ok = false; } catch (_) { ok = false; }
-    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(typeof beatQuestSlotKey === 'function' ? beatQuestSlotKey(k) : k); } catch (_) { /* storeSet で null にしてある */ }
+    if (owner && !beatQuestGuideHere(owner)) return false;
+    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(typeof beatQuestSlotKey === 'function' ? beatQuestSlotKey(k,owner?.n) : k); } catch (_) { /* storeSet で null にしてある */ }
   }
   return ok;
 };
@@ -441,7 +459,7 @@ const BEAT_QUEST_LOOK_CSS = `
 .mhbql{position:fixed;inset:0;z-index:31500;container:look/size;display:flex;align-items:center;justify-content:center;padding:calc(var(--mh-sa-top,0px) + 10px) max(10px,var(--mh-sa-right,0px)) calc(var(--mh-sa-bottom,0px) + 10px) max(10px,var(--mh-sa-left,0px));background:var(--bql-way);color:#342b1d}
 .mhbql .box{width:min(372px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 15px;border:1px solid #674b2a;border-left:4px solid #86633b;background:var(--bql-paper);box-shadow:0 2px 0 #553c2d55,0 9px 22px #2a302830}
 .mhbql .hd{align-self:stretch;display:flex;align-items:center;gap:6px}.mhbql .hd img{width:44px;height:44px;object-fit:contain;flex:none}.mhbql .hd p{margin:0;font-size:13px;font-weight:700;line-height:1.4}.mhbql .hd i{display:block;font:700 10px/1.4 sans-serif;color:#6a4b23}
-.mhbql h2{align-self:stretch;margin:0;font:900 22px/1.4 serif;letter-spacing:.05em;text-align:center;border-top:1px solid #c6b08a;padding-top:5px}.mhbql .art{width:100%;height:clamp(76px,24cqh,184px);object-fit:contain}
+.mhbql h2{align-self:stretch;margin:0;font:900 22px/1.4 serif;letter-spacing:.05em;text-align:center;border-top:1px solid #c6b08a;padding-top:5px}.mhbql .pc{flex:none;width:100%;height:clamp(86px,27cqh,208px)}.mhbql .art{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
 .mhbql input{width:100%;min-height:48px;border:1px solid #92764e;border-bottom:2px solid #654c2f;border-radius:1px;background:#fff8e5;padding:7px;text-align:center;font:800 17px/1.4 sans-serif;color:#302619}
 .mhbql input:focus-visible{outline:2px solid #594125;outline-offset:-3px}
 .mhbql .cnt{align-self:flex-end;margin-top:-5px;font-size:11px;color:#5b4529;font-variant-numeric:tabular-nums}.mhbql .note{margin:0;font-size:12px;line-height:1.4;color:#52432d;text-align:center}
@@ -473,7 +491,7 @@ const BEAT_QUEST_LOOK_CSS = `
 [data-beat-quest-look-custom] [data-custom-color-numbers]{border-color:#9e835b;background:#eee1c5;border-radius:0}[data-beat-quest-look-custom] [data-custom-color-numbers] small{font-size:10px}
 @container look (min-aspect-ratio:6/5){
 .mhbql .box{width:min(690px,100%);display:grid;grid-template-columns:minmax(90px,.7fr) minmax(0,1.25fr);gap:4px 12px;align-items:center}
-.mhbql .box>*{grid-column:2}.mhbql .box>.art{grid-column:1;grid-row:1 / span 7;height:clamp(80px,42cqh,176px);align-self:center}
+.mhbql .box>*{grid-column:2}.mhbql .box>.pc{grid-column:1;grid-row:1 / span 7;height:clamp(90px,47cqh,198px);align-self:center}
 }
 @container dye (max-height:650px) and (max-aspect-ratio:119/100){
 .mhbql-dye [data-dye-sheet]>div>div:nth-child(2)>div:first-child{height:39%}
@@ -532,7 +550,7 @@ const BeatQuestLookFlow = ({ opts, onEnd }) => {
         <div className="box">
           {lead}
           <h2>名前を付ける</h2>
-          <BeatQuestBody m={m} size={300} className="art" />
+          <div className="pc" data-bq-room="one"><BeatQuestBody m={m} className="art" /></div>
           <input data-beat-quest-look-name type="text" value={name} maxLength={BEAT_QUEST_NAME_MAX} aria-label="名前" placeholder={base}
             onChange={(e) => setName(e.target.value.slice(0, BEAT_QUEST_NAME_MAX))} onKeyDown={(e) => { if (e.key === 'Enter') saveName(); }} />
           <span className="cnt">{String(name || '').length} / {BEAT_QUEST_NAME_MAX}文字</span>

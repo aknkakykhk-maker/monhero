@@ -2020,6 +2020,7 @@ function MsaStage({ log, frames, pos, teams, venueImg, ended = false, win = null
 //   input … 芯 createMatch に渡す入力(simulate と同じ形)。あれば自分で操作する
 //   watch … { r, teamA, teamB }(記録だけ。オートの結果を見せる)
 //   onEnd(won, { choices, auto, result }) … 決着を見せ終わったら1回だけ
+//   onDecide(同じ中身) … 決着が付いた時に1回だけ(見せ終わるより先)。呼ぶ側は、ここで勝ち負けを保存する
 // 相手の技の枠の共通の決まり(2026-11-19 段2・段3。モンサクの試合と助手マスモン対戦の両方で使う)
 //   msaLastTechOf … その側が最後に使った技 id(次にその側が技を出すまで札に印を残す。交代したら消す)
 //   msaFoeDangerOf … いまの間合いの代表の技の危なさ(0=届く技なし / 1〜3)。命中×威力を、その子のいちばん強い技との割合で3段に分ける
@@ -2094,7 +2095,7 @@ function MsxBoutSay({ wait, before, children }) {
   useEffect(() => { if (!(wait > 0)) return undefined; const t = setTimeout(() => setOn(true), wait); return () => clearTimeout(t); }, []);
   return on ? children : before;
 }
-function MonsucArena({ s, info, engine, input, watch, onEnd }) {
+function MonsucArena({ s, info, engine, input, watch, onEnd, onDecide }) {
   const reduce = useMemo(() => msaReduce(), []);
   const manual = Boolean(input && engine && typeof engine.createMatch === 'function');
   const mm = useMsxManualMatch(manual ? engine : null, manual ? input : null, null, info.seed);
@@ -2159,6 +2160,9 @@ function MonsucArena({ s, info, engine, input, watch, onEnd }) {
     const t = setTimeout(() => { const c = msaAutoChoice(mm.pending); if (c && mm.pick(c)) setPos(p => p + 1); else { mm.toAuto(); } }, reduce ? 60 : 220);
     return () => clearTimeout(t);
   }, [autoWait, pos, mm.tick]);
+  // 決着の保存は、勝ち負けの場面を見せる前に(見せている数秒の間に閉じると、試合の前へ戻り、負けを無かった事にもできた・2026-12-31)
+  const decideRef = useRef(false);
+  useEffect(() => { if (!done || pos < last || !result || decideRef.current) return; decideRef.current = true; if (onDecide) onDecide(won, { choices: manual ? mm.choices : null, auto, result }); }, [done, result, pos, last]);
   useEffect(() => {
     if (!ended || endRef.current) return undefined;
     const t = setTimeout(() => { if (endRef.current) return; endRef.current = true; if (onEnd) onEnd(won, { choices: manual ? mm.choices : null, auto, result }); }, endTap ? 0 : !bout ? 1700 : won ? 3400 : 4600); // 新しい画面は、題字・助手・起き上がるまでを見せてから。画面を押せばすぐ進む

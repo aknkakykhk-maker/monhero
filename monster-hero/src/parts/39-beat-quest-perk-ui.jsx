@@ -8,7 +8,7 @@ const beatQuestPerkOn = () => BEAT_QUEST_PERK_ON === true || (typeof beatQuestTr
 const beatQuestPerkChapter = (story) => Math.max(1, Math.ceil(Math.max(0, ...((story && Array.isArray(story.cleared) && story.cleared) || []).filter(Number.isInteger).map((n) => (beatQuestStoryAt(n + 1) ? n + 1 : n))) / 10));
 // 選ぶ・選び直す。レベル・種族・値段は画面から受け取らず、保存の直前の状態から決める
 const beatQuestPerkGo = async (key, step, id) => {
-  if (!beatQuestPerkOn()) return false; const chapter = beatQuestPerkChapter(await beatQuestStoryLoad());
+  if (!beatQuestPerkOn()) return false; const store=BEAT_QUEST_STORE, chapter = beatQuestPerkChapter(await beatQuestStoryLoad()); if (store!==BEAT_QUEST_STORE) return false;
   return BEAT_QUEST_STORE.update((s) => { const m = beatQuestFieldParty(s.party, s.starter).members.find((x) => beatQuestMemberKey(x) === key); return m ? beatQuestPerkPick(s, { key, sp: m.sp, lv: beatQuestLevelOf(m.exp, m.aw).lv, step, id, chapter }) : null; });
 };
 // 今選べる能力が残っている数(入口の札に出す)
@@ -53,7 +53,7 @@ const BeatQuestPerkScreen = ({ st, story, first = '', wide = false, onBack, back
   const note = !st.farmOk ? <BeatQuestFarmBad st={st} /> : !ok ? <p className="mhqg-warn" role="alert">アビリティの記録を読み込めません</p> : bad ? <p className="mhqg-warn" role="alert">保存できませんでした。もう一度お試しください。</p> : null;
   return (<div data-mh-screen data-beat-quest-gear="perk" className="mhqg bqq bqk-s"><BeatQuestGearStyle /><ViewCss>{BQQ_CSS + (wide ? BQQ_WIDE_CSS : '') + BQK_CSS + (wide ? BQK_WIDE_CSS : '') + (beatQuestLabMode(story) ? BQL_ROOM_CSS : '')}</ViewCss>
     <div className="mhqg-hd"><ScreenHead title="アビリティ" onBack={toList ? () => open(0) : onBack} backLabel={toList ? '一覧へ' : backLabel} compact right={beatQuestGearHeadRight(null)} /></div>
-    <div className="sc"><div className="m"><BeatQuestBody m={m} size={320} /></div><div className="nm">{name}<b>Lv.{lv}</b></div>
+    <div className="sc"><div className="m" data-bq-room="one"><BeatQuestBody m={m} /></div><div className="nm">{name}<b>Lv.{lv}</b></div>
       {field.length > 1 ? <div className="who" role="group" aria-label="モンスター">{field.map((x) => { const k = beatQuestMemberKey(x), n = beatQuestPerkWaiting(st, x); return <button key={k} type="button" data-beat-quest-perk-who={k} aria-pressed={k === key} aria-label={x.name || beatQuestMonName(x.sp)} onClick={() => turn(x)}><BeatQuestFace m={x} size={36} /><BeatQuestPerkBadge n={n} /></button>; })}</div> : null}</div>
     <div className="rt">{cur ? <>
       <div className="bqk-rail" role="group" aria-label="節目">{rail.map((n) => <button key={n} type="button" data-beat-quest-perk-step={n} className={has(n) ? 'ok' : ''} aria-pressed={n === cur} disabled={n > lv} onClick={() => open(n)}>{n <= lv ? `Lv${n}` : n}</button>)}</div>

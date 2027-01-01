@@ -508,6 +508,8 @@ const jaKeepKanaRuns = (s, chunks, segs, { visible, letters, inKeepWord, keepWor
         if (p === a && /^[てでくいしきっ]/.test(s[p]) && /[一-龯]$/.test(s[p - 1] || '')) continue;
         // くっついた言葉(「振り|直す」「受け取り|忘れ」「押し|切る」)の、送り仮名と次の漢字のあいだでは分けない
         if (p === b && b - a <= 2 && /[一-龯々]/.test(s[a - 1] || '') && /^[一-龯]/.test(s[p] || '')) continue;
+        // 「ふくらませてたもんね／笑」のように、語尾につないだ笑いを次の行に戻さない。笑顔や笑うは語の頭。
+        if (/^(?:笑+|[ｗwW]+)(?:$|[\s！？!?。、♪✨ｗwW〜～…)）])/.test(s.slice(p))) continue;
         // 開きかっこのあと・空白の前後では分けない(印は禁則より強い)
         if (/[「『（(【〔〈《\s]/.test(s[p - 1] || '') || /\s/.test(s[p] || '')) continue;
         cand.push(p);
@@ -593,6 +595,10 @@ const jaKeepKanaRuns = (s, chunks, segs, { visible, letters, inKeepWord, keepWor
 //   道具(Intl.Segmenter)は「12/31」を「12|/|31」、「3:59」を「3:|59」と読み、お知らせで「12/31(木) 3:」「59」と割れていた。
 //   名前は「エンド|ヒストリー」「名探|偵」(長い名前は入れない。後ろの字とひとかたまりになり、句読点の手前で折れる)。外すだけ(折り目を足さない)なので、ほかの文の折れ方は変わらない
 const JA_WRAP_NO_BREAK = [
+  // 最初の助手選び。字を大きくしても「ノリの／いい」「攻略／班」と割らない
+  /ノリのいい|攻略班/g,
+  // 「もん／ね笑」まで割らず、「もんね笑」の前で折る
+  /もんね(?:笑+|[ｗwW]+)(?=\s|$)/g,
   /\d{1,4}\/\d{1,2}(?:\/\d{1,2})?(?:[(（][月火水木金土日](?:・祝)?[)）])?/g,
   /\d{1,2}:\d{2}/g,
   /聖夜の名探偵|名探偵|エンドヒストリー|綴じた結末|ほかの探偵たち|しおりから|手がかり帳|鐘が鳴る夜/g,
@@ -1533,7 +1539,7 @@ const PhaseSteps = ({ plan, current, nextWave = null, className = '' }) => {
             {state === 'done'
               ? <span title={PHASE_STEP_LABELS[id] || id} aria-label={`${PHASE_STEP_LABELS[id] || id}（済み）`}
                   className="mh-ph-step-done mx-0.5 flex h-3.5 w-3.5 shrink-0 items-center justify-center text-[8px] font-black">
-                  <span>✓</span>
+                  <span><TickMark size={8}/></span>
                 </span>
               : <span aria-current={state === 'now' ? 'step' : undefined}
                   className={`shrink-0 whitespace-nowrap rounded-full px-1.5 py-0.5 text-[9px] font-black leading-tight ${state === 'now' ? 'mh-ph-step-now' : 'mh-ph-step-todo'}`}>

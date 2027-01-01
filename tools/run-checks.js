@@ -13,6 +13,7 @@
 //   オプション: --limit N(選ぶ上限。既定60・2026-11-11 に40から。名指しで読む検査はこの外) --wide(当たった領域を丸ごと) --base <ref>(そのrefとの差も見る)
 //   オプション: --skip-file <ファイル>(1行1検査。# で始まる行は無視。その検査を回さない)
 //   オプション: --no-server(実ブラウザ検査用の配信を起動しない) --timeout <秒> --json <出力先> --shard <何台目/台数>(選んだ検査を台数に分けて、その1台分だけ回す。CI の広い検査が使う)
+//   オプション: --quick(--changed と一緒に。CI が選ぶ検査のうち、ブラウザを開かず30秒未満で終わる物だけを手元で回す。送る前の門 team/push-gate.js が呼ぶ)
 //   オプション: --judge-later(CI の台だけ。--shard・--json と一緒に使う。落ちた検査があっても結果を書き出せたら 0 で終わり、合否は次の段の wide-checks-merge.js --judge が決める)
 //   オプション: --whole-file(変えた行ではなく、変えたファイル全体で選ぶ) --fresh(前回この中身で通った検査も回し直す) --resume(--area でも続きから)
 //   2026-12-05 r1205-033: --changed は手元で約15分の分(必須・いつも回す短い検査・直した検査・FORCE・保存/ランキング/譜面の錠・変えた所に近い検査)だけ回し、
@@ -159,12 +160,16 @@ const FORCE_CHECKS = [
   // 新曲が入ったら、ビートクエストの技の演奏の曲のくじにも足す(2026-12-26 r1226-114)。足すか、外す理由を書くまで赤
   { re: /^monster-hero\/(rhythm-charts\/|data\/rhythm-list\.js$|src\/parts\/39-beat-quest-(song-(beats|chart|pick)|turn)\.jsx$)|^tools\/mode\/(beat-quest-(song-|attack-onsets|beats\/)|song-files\/)/, checks: ['mode/beat-quest-song-beats-check.js', 'mode/beat-quest-song-chart-check.js'], why: '公開中の曲がビートクエストの曲のくじに有るか(外す理由が書いてあるか)・技の譜面が曲に合うか' },
   { re: /^monster-hero\/src\/parts\/39-beat-quest-(great-guard|bout)\.jsx$/, checks: ['mode/beat-quest-great-guard-check.js'], why: 'ビートクエストの「GREAT GUARD!」の字が、金色のシールドの時だけ、何にも重ならずに出るか' },
-  { re: /(?:beat-quest|screen-rhythm-quest|25-storage|screen-rhythm-dungeon|beat-gear-common)/, checks: ['mode/beat-quest-slots-worn-check.js', 'mode/beat-quest-slots-check.js'], why: 'ビートクエストの3つの記録と共有の装備を守る' },
+  { re: /(?:beat-quest|screen-rhythm-quest|25-storage|screen-rhythm-dungeon|beat-gear-common)/, checks: ['mode/beat-quest-two-windows-check.js', 'mode/beat-quest-slots-worn-check.js', 'mode/beat-quest-slots-check.js'], why: 'ビートクエストの3つの記録と共有の装備を守る' },
   { re: /^monster-hero\/src\/parts\/39-beat-quest-guide\.jsx$/, checks: ['mode/beat-quest-guide-place-check.js'], why: 'ビートクエストの案内の吹き出しと矢印が、顔・ライフ・窓の文にかからず、画面の外へ出ないか' },
   { re: /^monster-hero\/src\/parts\/39-beat-quest-guide\.jsx$|^tools\/mode\/(beat-quest-(ep1-flow|teach-later)-check\.js|lib\/beat-quest-teach-states\.json)$/, checks: ['mode/beat-quest-teach-later-check.js'], why: 'ビートクエストの第2話から先で、新しい仕組みを1つずつ教えるか・1つの番に説明が2つ続かないか' },
   { re: /^monster-hero\/src\/parts\/39-beat-quest-(howto|guide)\.jsx$/, checks: ['mode/beat-quest-howto-check.js'], why: '「遊び方」の全部の項目が見られて、遊んでいる間に教える所もあるか' },
   { re: /^monster-hero\/src\/parts\/39-beat-quest-(guide|turn|bout|battle|ex-show|arm-gift)\.jsx$|^tools\/mode\/beat-quest-ep1-flow-check\.js$/, checks: ['mode/beat-quest-ep1-flow-check.js'], why: 'ビートクエストの第1話の3戦が、相棒3体のどれでも・成績が低くても・開き直しても、同じ順に教えて最後まで進むか' },
   { re: /^monster-hero\/(src\/parts\/[^/]+\.jsx|data\/.+\.js|sw\.js)$|^tools\/new-writing-check\.js$/, checks: ['new-writing-check.js'], why: '古い Android の Chrome に無い書き方を、守り無しで使っていないか(使った端末でだけ画面が止まる)' },
+  { re: /^tools\/site-source\.html$|^tools\/boot\/(boot-first-css|boot-first-css-browser-check|boot-first-paint-check|startup-images|boot-art-thumbs)\.js$|^monster-hero\/icons\/startup\//, checks: ['boot/boot-first-paint-check.js', 'boot/boot-first-css-browser-check.js', 'boot/boot-art-thumbs-check.js'], why: '起動の画面を HTML の途中で描く仕掛けが消えていないか・全部そろった後と 1px も違わないか' },
+  { re: /^monster-hero\/src\/parts\/21-(first-art|boot-door)\.jsx$|^tools\/boot\/home-door-art-check\.js$/, checks: ['boot/home-door-art-check.js'], why: '扉が、HOME の見えている絵がそろってから開くか・届かない絵があっても止まらないか' },
+  { re: /^monster-hero\/src\/parts\/(41-game-marks|42-refresh-run|56-monsuc-moncard|56-monhero-success-(css|start))\.jsx$|^tools\/ui\/tick-center-check\.js$/, checks: ['ui/tick-center-check.js'], why: '丸い印の中のチェックが、丸の真ん中にあるか(0.5px まで)' },
+  { re: /^monster-hero\/src\/parts\/(21-kept-thumb|29-rhythm-screens)\.jsx$|^tools\/mode\/rhythm-select-jacket-keep-check\.js$/, checks: ['mode/rhythm-select-jacket-keep-check.js'], why: '曲えらびで曲・難易度・ジャンル・並びを切り替えても、出ていたジャケットが1コマも消えないか' },
   { re: /^tools\/site-source\.html$|^tools\/boot\/round-rect-fallback-check\.js$/, checks: ['boot/round-rect-fallback-check.js'], why: '古い Android に無い roundRect の代わりが、本物と同じ絵になるか・ある端末では何もしないか' },
   { re: /^monster-hero\/src\/parts\/39-beat-quest-(wield|battle)\.jsx$|^tools\/mode\/beat-quest-arm-hold-check\.js$/, checks: ['mode/beat-quest-arm-hold-check.js'], why: 'ビートクエストで技を選ぶと、その技が付いている武器に持ち替えるか' },
   { re: /^monster-hero\/src\/parts\/80-screen-rhythm-quest\.jsx$|^tools\/mode\/beat-quest-orient-check\.js$/, checks: ['mode/beat-quest-orient-check.js'], why: 'ビートクエストの地図・装備・戦いのボタンが、縦・横・回した横の全部で押せるか' },
@@ -174,6 +179,9 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/images\/(assistant\/face|breeder-icons|small-art\/assistant\/face)\/|^monster-hero\/src\/parts\/(15-face-fit|20-market-notices-help|41-home-refresh-battle|42-refresh-b|42-refresh-h)\.jsx$|^monster-hero\/data\/breeder\.js$|^tools\/(site-source\.html|assistant\/face-fit-(lib|check)\.js)$/, checks: ['assistant/face-fit-check.js'], why: '助手の顔の頭の大きさと位置がそろっているか・耳や王冠が切れていないか' },
   { re: /^tools\/ci\/no-production\.js$|^tools\/hooks\/no-production-env|^\.claude\/settings\.json$/, checks: ['hooks/no-production-env-check.js'], why: '直接打った検査も本番へ出ず、道具が無くても node が動くか' },
   { re: /^tools\/ci\/(no-production|block-production)|^monster-hero\/src\/parts\/26-supabase\.jsx$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['repo/no-production-check.js'], why: '検査が本番の Supabase へ通信を出さないか' },
+  { re: /^tools\/team\/(ci-turn|ship|push-gate|early-red)\.js$|^tools\/run-checks\.js$/, checks: ['team/push-gate-check.js'], why: '送る前の速い検査の門と、赤い台の早い知らせ' },
+  { re: /^tools\/ci\/(reuse|check-times|parts)\.js$|^tools\/(run-checks|run-checks-deps|run-checks-protect|wide-checks-merge|wide-checks-history|site-revision)\.js$|^tools\/team\/pr-ci\.js$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['repo/ci-reuse-check.js'], why: '前の回の結果を使うのは、条件を全部満たす時だけか' },
+  { re: /^tools\/hooks\/(direct-push-stop|slow-git-guard)\.js$|^\.claude\/settings\.json$/, checks: ['hooks/direct-push-stop-check.js', 'hooks/slow-git-guard-check.js'], why: '素の push と重い git を止めるフック' },
   { re: /^\.github\/workflows\/compiled-check\.yml$|^tools\/repo\/live-age\.js$/, checks: ['repo/deploy-gate-check.js', 'repo/night-news-check.js'], why: '公開を飛ばす条件と、本番が古いままの知らせ' },
   { re: /^tools\/(?!art-sources\/|out\/).+\.(js|py|cjs|mjs)$|^tools\/repo\/(ci-materials\.txt|complete-checkout\.sh)$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['repo/ci-materials-check.js'], why: 'PR の検査の台が取り寄せない制作資料を、検査が読んでいないか' },
   { re: /^monster-hero\/data\/rhythm-mode\.js$/, checks: ['mode/rhythm-song-files-check.js','mode/rhythm-song-addition-check.js','mode/rhythm-play-smoke-check.js'], why: '一覧と曲別の譜面を全曲版と照合し、1曲追加も検証' },
@@ -816,6 +824,10 @@ function printWhere(opts) {
   console.log(`  CI の分は PR の「広い検査」ジョブ(compiled-check.yml)が --changed --full で回す。手元で全部回すなら --full(見込み ${Math.round(w.fullSec / 60)}分)・CI の分の名前は --plan`);
 }
 
+// 送る前に手元で確かめる速い検査(2026-12-31 r1226-704)。必須の検査は、ブラウザを開かなければ秒数に関係なく入れる
+const QUICK_SEC = 30;
+const quickOnly = (picked, times) => picked.filter(c => !opensBrowser(c) && !c.startsWith(VISUAL_COMPARE) && (REQUIRED.includes(c) || !(times[c] >= QUICK_SEC)));
+
 function parseArgs(argv) {
   const opts = { areas: [], list: false, server: true, timeoutSec: 600, json: null, changed: false, plan: false, wide: false, base: null, limit: 60 };
   for (let i = 0; i < argv.length; i++) {
@@ -826,6 +838,7 @@ function parseArgs(argv) {
     else if (a === '--measure-always') opts.measureAlways = true;
     else if (a === '--wide') opts.wide = true;
     else if (a === '--full') opts.full = true;
+    else if (a === '--quick') opts.quick = opts.full = true;
     else if (a === '--judge-later') opts.judgeLater = true;
     else if (a === '--with-heavy') opts.withHeavy = true;
     else if (a === '--shard') { const m = /^(\d+)\/(\d+)$/.exec(String(argv[++i] || '')); if (!m || +m[1] < 1 || +m[1] > +m[2]) { console.error('NG: --shard は「何台目/台数」(例 --shard 2/4)'); process.exit(2); } opts.shard = { index: +m[1], total: +m[2] }; }
@@ -1188,9 +1201,10 @@ const portsOfCheck = (file, src) => {
   return [...ports];
 };
 // 時間を測る検査は、ほかと同時に回すと遅く出て落ちるので、最後に1本ずつ回す
-const TIMING_SENSITIVE_RE = /(perf|fps|budget|timing|latency|jank|sync|frame-rate|smooth|long-task|stall|freeze|cost|speed|slow|gpu|touch-bridge|flicker|background-run|recolor-worker|arm-hold)/i; // arm-hold: 1コマずつ、何コマ目で持ち替わるかを見る。CI で4組と同時に回すと、4回続けて1回目に落ちた(2026-12-28)
+const TIMING_SENSITIVE_RE = /(perf|fps|budget|timing|latency|jank|sync|frame-rate|smooth|long-task|stall|freeze|cost|speed|slow|gpu|touch-bridge|flicker|background-run|recolor-worker|arm-hold|home-entry-move)/i; // arm-hold: 1コマずつ、何コマ目で持ち替わるかを見る。CI で4組と同時に回すと、4回続けて1回目に落ちた(2026-12-28)
+// home-entry-move: 押してから次の画面までの0.6秒を測る。4組で同時に回すと落ちた(2027-01-01)
 // recolor-worker: 一覧が開くまでの時間も測る。4組で同時に回すと続けて落ちた(2026-12-23)
-const MANY_PAGES_RE = /^(?:mode\/beat-quest-(?:bout-room|ep1-flow|teach-later|map-go)|changelog\/news-board)-check\.js(?: |$)/;
+const MANY_PAGES_RE = /^(?:mode\/beat-quest-(?:bout-room|wear-room|ep1-flow|teach-later|map-go)|changelog\/news-board)-check\.js(?: |$)/;
 // PR の台ごとの分担にだけ使う。選定・夜だけに回す閾値・手元の上限が参照する readTimes は変更しない。
 // 2026-12-17〜19 の広い検査8回で3回以上を測れた60秒以上の検査。中央値(偶数時は上側)。
 const PR_COST_SEC = {
@@ -1425,7 +1439,7 @@ async function runParallel(commands, opts, wanted) {
     console.log(`\nかかった時間を書き直した: ${path.relative(REPO_ROOT, TIMES_FILE)}`);
   }
   if (opts.json) {
-    fs.writeFileSync(opts.json, JSON.stringify({ at: new Date().toISOString(), areas: wanted, totalSec, parallel: lanes.length, onMain: opts.onMain, ...(opts.shardInfo ? { shard: opts.shardInfo } : {}), results }, null, 1));
+    fs.writeFileSync(opts.json, JSON.stringify({ at: new Date().toISOString(), areas: wanted, totalSec, parallel: lanes.length, onMain: opts.onMain, ...(opts.wideCount ? { wide: opts.wideCount } : {}), ...(opts.shardInfo ? { shard: opts.shardInfo } : {}), results }, null, 1));
     console.log(`\n結果を書き出した: ${opts.json}`);
   }
   try { fs.rmSync(tmp, { recursive: true, force: true }); } catch {}
@@ -1499,6 +1513,12 @@ async function main() {
     const split = opts.full ? null : splitLocal(plan, opts);
     opts.where = split ? split : { local: plan.picked, ci: [], fixed: plan.picked.length };
     // 台に分けるときだけ、長い検査を幅・話ごとの小分けにする(tools/ci/parts.js)。見る中身は同じ
+    if (opts.quick) {
+      opts.wideCount = smallParts(plan.picked).length; // 台の数を決める本数(ci-turn が、もう一度数えずに使う)
+      opts.localTimes = readLocalTimes();
+      plan.picked = quickOnly(plan.picked, opts.localTimes);
+      opts.where.local = plan.picked;
+    }
     const planned = opts.shard ? smallParts(opts.where.local) : opts.where.local;
     // --shard i/n: 選んだ検査を n 台に分けた i 台目だけ回す(選び方そのものは変えない・全台の和 = 選んだ全部)
     // 直近の CI の実績があればそれを優先する(手で書いた表は、検査が増えると古くなる)。選び方には使わない
@@ -1506,8 +1526,12 @@ async function main() {
     if (opts.prTimes) opts.prTimes = require('./ci/parts').fillTimes(planned, opts.prTimes);
     if (opts.prTimes && sceneNote) for (const c of planned) if (c.startsWith(VISUAL_COMPARE)) opts.prTimes[c] = visualCompareSec(c);
     if (opts.localTimes) opts.localTimes = executionTimes(rawFiles, opts.localTimes);
-    const picked = opts.shard ? shardPlan(planned, opts.shard.total, opts.prTimes, opts.full)[opts.shard.index - 1].commands : planned;
-    if (opts.shard) { opts.shardInfo = { index: opts.shard.index, total: opts.shard.total, planned, assigned: picked, dropped: dropped || 0, limit: opts.limit }; console.log(`分担: ${opts.shard.index}/${opts.shard.total} 台目 → 選んだ ${planned.length} 本のうち ${picked.length} 本`); }
+    // 検査の道具か資料だけを直した送り直しなら、同じ PR の前の回で通った重い検査の結果を使う(CI だけ・条件は tools/ci/reuse.js)。一覧(planned)には残し、まとめが確かめる
+    const again = opts.shard && opts.full ? require('./ci/reuse').forShards(planned, { fixed: new Set([...REQUIRED, ...alwaysChecks()]), newSongs: opts.newSongs.length > 0 }) : {};
+    // 全部を分けてから、自分の分だけを抜く。前の結果を使えない台があっても、その台は自分の分を全部回すだけで、漏れも食い違いも出ない
+    const mine = opts.shard ? shardPlan(planned, opts.shard.total, opts.prTimes, opts.full)[opts.shard.index - 1].commands : planned;
+    const used = new Set(again.reused ? again.reused.commands.filter(c => mine.includes(c)) : []), picked = mine.filter(c => !used.has(c));
+    if (opts.shard) { opts.shardInfo = { index: opts.shard.index, total: opts.shard.total, planned, assigned: picked, dropped: dropped || 0, limit: opts.limit, ...(again.made ? { made: again.made } : {}), ...(used.size ? { reused: { ...again.reused, commands: [...used] } } : {}) }; console.log(`分担: ${opts.shard.index}/${opts.shard.total} 台目 → 選んだ ${planned.length} 本のうち ${picked.length} 本`); }
     console.log(`変更 ${src.length} 件（ほかに生成物 ${files.length - src.length + stamps.size} 件）→ 検査 ${plan.picked.length} 本${split && split.ci.length ? `(手元 ${picked.length} 本・GitHub の CI ${split.ci.length} 本)` : ''}`);
     if (sceneNote) console.log(`  ※ ${sceneNote}`);
     if (heavy.length) console.log(`  ※ 重い検査(実測 ${NIGHTLY_ONLY_SEC} 秒超・夜の一覧 run-checks-night.json)${heavy.length} 本は公開のときは回さず、夜の全検査で回す(公開のときも回すなら --with-heavy): ${heavy.slice(0, 8).join(' / ')}${heavy.length > 8 ? ` ほか ${heavy.length - 8} 本` : ''}`);
@@ -1663,5 +1687,5 @@ function printGate(opts) {
 }
 
 // 選び方を見張る検査(run-checks-select-check.js)から読み込めるようにする。直接打ったときだけ回す
-module.exports = { prSelection, changedFiles, keepVisualCompare, checkEnv, buildShardTimes, executionTimes, prExecutionTimes, localTimes, nightlyOnly, NIGHT_LIST, NIGHTLY_ONLY_SEC, shardPlan, takeFromQueue, localParts, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, failureText, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, portsOfCheck, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
+module.exports = { quickOnly, prSelection, changedFiles, keepVisualCompare, checkEnv, buildShardTimes, executionTimes, prExecutionTimes, localTimes, nightlyOnly, NIGHT_LIST, NIGHTLY_ONLY_SEC, shardPlan, takeFromQueue, localParts, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, failureText, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, portsOfCheck, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
 if (require.main === module) main().catch(e => { console.error('NG: run-checks 自体が失敗:', e && e.stack || e); process.exit(2); });

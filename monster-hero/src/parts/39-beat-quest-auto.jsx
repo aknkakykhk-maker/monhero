@@ -17,7 +17,7 @@ const BEAT_QUEST_TRAIN_MATS = Object.freeze({ mat: 3, loot: 2 }); // 修行の�
 const BEAT_QUEST_RUSH_RATE = 0.5;                   // ビートラッシュは、1体から落ちる量が半分
 const BEAT_QUEST_TICKET_EPS = Object.freeze([3, 6, 9]); // 初めて終えた時に、修行チケットを1枚もらえる話
 const BEAT_QUEST_TICKET_MAX = 999;
-// 素材。場所ごとに手下とボスの1つずつ。大岩の鼓石は第10話のボスだけ
+// 素材。場所ごとに手下とボスの1つずつ
 const BEAT_QUEST_MATS = Object.freeze({ grass: '鈴なり草', note: '食べかけの音符', straw: '麦わらの弦', vane: '風車の羽根', stone: 'ひびき石', skin: '割れた太鼓の皮', rock: '大岩の鼓石' });
 const BEAT_QUEST_MAT_SETS = Object.freeze({ gate: Object.freeze(['grass', 'note']), windmill: Object.freeze(['straw', 'vane']), wheat: Object.freeze(['straw', 'vane']), cave: Object.freeze(['stone', 'skin']) });
 const BEAT_QUEST_CRAFT_OPEN = Object.freeze({ craft: 5, legend: 10 }); // 作るのは第5話の後・伝説は第10話の後
@@ -49,18 +49,36 @@ const beatQuestLapMul = (n) => 1 + Math.min(BEAT_QUEST_LAP.dayMax, Math.max(0, n
 const beatQuestLapStep = (farm, { won, played }, now = Date.now()) => { const today = beatQuestTrainDayKey(now), n = beatQuestLapDay(farm, now); return won && played ? { ...farm, dayWins: { day: n && farm.dayWins.day > today ? farm.dayWins.day : today, n: Math.min(9999, n + 1) } } : farm; };
 // 端数は、その割合で1つ増える(平均が合う)
 const beatQuestLapRound = (v, rnd) => { const n = Math.floor(v + 1e-9), rest = v - n; return n + (rest > 1e-9 && rnd() < rest ? 1 : 0); };
-// その話・その場所の素材 [手下, ボス]。第10話は手下がひびき石・ボスが大岩の鼓石。第2章からは、まだ素材を決めていないので無し
-const beatQuestMatsOf = (spot, no) => { if (!spot && no === 10) return ['stone', 'rock']; const k = spot ? BEAT_QUEST_FARM_SPOTS[spot] : BEAT_QUEST_FARM_EPS[no]; return k ? BEAT_QUEST_MAT_SETS[k] : null; };
+// 港の手下とボスの素材。通常の武器は全種から選ぶので、素材だけを第1章と共有する。
+const beatQuestPortEpisode = (no) => Number.isInteger(no) && no >= 11 && no <= 20;
+const beatQuestPortRock = (no, target) => (no === 18 || no === 19) && target === 'rock';
+const BEAT_QUEST_PORT_TRAIN_MATS = Object.freeze({ c2_breakwater: 'gate', c2_pier: 'windmill', c2_reef: 'wheat', c2_undersea: 'cave' });
+// 宝箱の島。修行の場は、近い話と同じ組の素材
+const beatQuestIslandNo = (no) => typeof beatQuestIslandEpisode === 'function' && beatQuestIslandEpisode(no);
+const BEAT_QUEST_ISLAND_TRAIN_MATS = Object.freeze({ c3_beach: 'gate', c3_grove: 'gate', c3_hill: 'windmill', c3_quay: 'cave' });
+// 大岩の鼓石を指名して回れる話か(港は第20話、島は第30話のクリア後)
+const beatQuestLateNo = (no) => beatQuestPortEpisode(no) || beatQuestIslandNo(no); // 港と島。初回の素材・通算の話数・周回の案内を同じ形にそろえる
+const beatQuestRockLap = (no, target) => beatQuestPortRock(no, target) || (beatQuestIslandNo(no) && beatQuestIslandRock(no, target));
+const beatQuestRockLapOpen = (no, target, story) => beatQuestRockLap(no, target) && !!story?.cleared?.includes(beatQuestIslandNo(no) ? 30 : 20);
+const beatQuestMatsOf = (spot, no, target = '') => {
+  if (spot && Object.hasOwn(BEAT_QUEST_PORT_TRAIN_MATS, spot)) return BEAT_QUEST_MAT_SETS[BEAT_QUEST_PORT_TRAIN_MATS[spot]];
+  if (!spot && (no === 10 || no === 20 || beatQuestPortRock(no, target))) return ['stone', 'rock'];
+  if (spot && Object.hasOwn(BEAT_QUEST_ISLAND_TRAIN_MATS, spot)) return BEAT_QUEST_MAT_SETS[BEAT_QUEST_ISLAND_TRAIN_MATS[spot]];
+  if (!spot && beatQuestIslandNo(no)) return beatQuestIslandMats(no, target);
+  if (!spot && beatQuestPortEpisode(no)) return BEAT_QUEST_MAT_SETS[no < 14 ? 'gate' : no < 17 ? 'windmill' : 'cave'];
+  const k = spot ? BEAT_QUEST_FARM_SPOTS[spot] : BEAT_QUEST_FARM_EPS[no];
+  return k ? BEAT_QUEST_MAT_SETS[k] : null;
+};
 const beatQuestMatsAdd = (mats, more, sign = 1) => { const out = { ...mats }; for (const [k, v] of Object.entries(more || {})) { const n = beatQuestLapNum((out[k] || 0) + sign * v); if (n) out[k] = n; else delete out[k]; } return out; };
-const beatQuestMatsRoll = (spot, no, mat, loot, rnd) => {
-  const ids = beatQuestMatsOf(spot, no), out = {}; if (!ids) return out;
+const beatQuestMatsRoll = (spot, no, mat, loot, rnd, target = '') => {
+  const ids = beatQuestMatsOf(spot, no, target), out = {}; if (!ids) return out;
   const a = beatQuestLapRound(mat, rnd), b = beatQuestLapRound(loot, rnd); if (a) out[ids[0]] = a; if (b) out[ids[1]] = (out[ids[1]] || 0) + b; return out;
 };
 // 周回の1体ぶん。mul … 今日の勝利の倍率(ビートラッシュは半分)
-const beatQuestLapRoll = ({ kind, no, chapter = 1, owned = [], usable = null, axe = true, mul = 1 }, rnd = Math.random) => {
+const beatQuestLapRoll = ({ kind, no, chapter = 1, owned = [], usable = null, axe = true, mul = 1, target = '' }, rnd = Math.random) => {
   const K = kind === 'boss' ? 'boss' : 'minion', D = BEAT_QUEST_LAP_DROP[K], arms = [];
   if (rnd() < Math.min(1, D.rate * mul)) arms.push(beatQuestFarmArm({ kind: K, no, chapter, owned, usable, axe }, rnd));
-  return { arms, shard: beatQuestLapRound(D.shard * mul, rnd), mats: beatQuestMatsRoll('', no, D.mat * mul, D.loot * mul, rnd), ticket: D.ticket && rnd() < D.ticket * mul ? 1 : 0 };
+  return { arms, shard: beatQuestLapRound(D.shard * mul, rnd), mats: beatQuestMatsRoll('', no, D.mat * mul, D.loot * mul, rnd, target), ticket: D.ticket && rnd() < D.ticket * mul ? 1 : 0 };
 };
 // 周回の経験値。fade … 話より強すぎる時の減り(beatQuestExpFade)
 const beatQuestLapExp = ({ kind, no, rate, fade = 1, mul = 1 }) => Math.max(1, Math.round(beatQuestAdventureBaseExp(no) * BEAT_QUEST_LAP.exp * (BEAT_QUEST_LAP.weight[kind] || 1) / BEAT_QUEST_LAP.unit
@@ -81,7 +99,24 @@ const beatQuestTrainPay = (daily, farm, now = Date.now()) => {
 
 // ── 作る ──
 // 素材が落ちる話のうち、終えたいちばん後ろの話(「行く」の行き先)。無ければ 0
-const beatQuestMatEpisode = (mat, story) => { const cleared = (story && story.cleared) || []; for (let no = 10; no >= 1; no--) if (cleared.includes(no) && (beatQuestMatsOf('', no) || []).includes(mat)) return no; return 0; };
+const beatQuestMatEpisodes = (mat, story) => {
+  const cleared = (story && story.cleared) || [], dest = [];
+  const last = beatQuestTrialForm() ? 10 : typeof beatQuestIslandTryOn === 'function' && beatQuestIslandTryOn() ? 30 : 20;
+  for (let no = last; no >= 1; no--) {
+    const target = cleared.includes(no > 20 ? 30 : 20) ? mat : '';
+    if (cleared.includes(no) && (beatQuestMatsOf('', no, target) || []).includes(mat)) dest.push(no);
+  }
+  return dest;
+};
+const beatQuestMatEpisode = (mat, story) => beatQuestMatEpisodes(mat, story)[0] || 0;
+// 伝説を直接もらえる話から案内する。かけらはどこでも入るため、この話だけでよい。
+const beatQuestPortRoutes = (mat, story, weapon) => {
+  // 伝説ごとに、同じ章の話だけを案内する
+  const routes = beatQuestMatEpisodes(mat, story).filter((no) => (!weapon || weapon.ep <= 20) && beatQuestPortEpisode(no) || (!weapon || weapon.ep > 20) && beatQuestIslandNo(no));
+  if (!weapon || !beatQuestPortOpen(story, weapon.ep)) return routes;
+  if (mat === 'shard') return [weapon.ep];
+  return routes.includes(weapon.ep) ? [weapon.ep, ...routes.filter((no) => no !== weapon.ep)] : routes;
+};
 const beatQuestFormSet = (form) => Object.keys(BEAT_QUEST_FARM_SETS).find((k) => BEAT_QUEST_FARM_SETS[k].includes(form)) || '';
 const beatQuestCraftOpen = (story, rarity = 'N') => !!(story && Array.isArray(story.cleared) && story.cleared.includes(BEAT_QUEST_CRAFT_OPEN.craft) && (rarity !== 'L' || story.cleared.includes(BEAT_QUEST_CRAFT_OPEN.legend)));
 // 要る物の並び [{ id, need, have }]。id … 素材の名前か 'shard'
@@ -97,6 +132,28 @@ const beatQuestCraftPay = (s, needs, make) => {
   return farm ? { arms: { ...s.arms, items: [...s.arms.items, make()] }, farm } : null;
 };
 const beatQuestCraft = (s, form, rarity, uid) => !beatQuestTrialFormOk(form) ? null : beatQuestCraftPay(s, beatQuestCraftNeeds(s, form, rarity), () => beatQuestArmDress({ uid, form, rarity, tier: beatQuestArmRank(form, rarity), plus: 0, dup: 0, ...beatQuestArmLineRoll(form), ...(rarity === 'L' ? { lock: true } : {}), isNew: true }));
+// 港の伝説は、そのボスに勝ってから研究所かクエストバトルで入手。通常の伝説の費用表は共通のまま。
+const BEAT_QUEST_PORT_COST = Object.freeze({ mat: 60, loot: 80, shard: 300, rate: 0.005 });
+const beatQuestPortCost = (no) => (no === 30 ? BEAT_QUEST_ISLAND_COST : BEAT_QUEST_PORT_COST);
+const beatQuestPortOpen = (story, no) => !beatQuestTrialForm() && (no <= 20 || beatQuestIslandTryOn()) && Object.hasOwn(BEAT_QUEST_PORT_LEGENDS, no) && beatQuestCraftOpen(story, 'L') && story.cleared.includes(no);
+const beatQuestPortArm = (no) => {
+  const { form, uniq } = BEAT_QUEST_PORT_LEGENDS[no];
+  return { form, uniq, rarity: 'L', tier: beatQuestArmRank(form, 'L') };
+};
+const beatQuestPortNeeds = (s, no) => {
+  const [mat, loot] = beatQuestMatsOf('', no), c = beatQuestPortCost(no);
+  return beatQuestNeedRows(s, [[mat, c.mat], [loot, c.loot], ['shard', c.shard]]);
+};
+const beatQuestPortCraft = (s, no, uid) => s.storyOk && beatQuestPortOpen(s.story, no)
+  ? beatQuestCraftPay(s, beatQuestPortNeeds(s, no), () => beatQuestArmDress({ uid, ...beatQuestPortArm(no), plus: 0, dup: 0, lock: true, isNew: true })) : null;
+// 1日5周をすべて演奏して勝った時の目安。各戦の端数は期待値。ほかでの消費・武器の直接入手は含めない。
+const beatQuestPortEstimate = (s, no) => {
+  const [mat, loot, shard] = beatQuestPortNeeds(s, no), d = BEAT_QUEST_LAP_DROP, laps = 5, count = BEAT_QUEST_LAP.minions + 1;
+  let small = 0, boss = 0;
+  for (let i = 1; i <= count * laps; i++) { if (i % count) small += beatQuestLapMul(i); else boss += beatQuestLapMul(i); }
+  const days = Math.max(0, (mat.need - mat.have) / (small * d.minion.mat), (loot.need - loot.have) / (boss * d.boss.loot), (shard.need - shard.have) / (small * d.minion.shard + boss * d.boss.shard));
+  return { days: Math.ceil(days), laps: Math.ceil(days * laps) };
+};
 // 素材で重ねる(同じ種類の武器が無い時)。{ arms, farm } か null
 const beatQuestFuseByLoot = (s, uid) => {
   const w = s.armOk && s.farmOk ? s.arms.items.find((x) => x.uid === uid) : null, ids = w && BEAT_QUEST_MAT_SETS[beatQuestFormSet(w.form)];
@@ -122,7 +179,7 @@ const beatQuestSharedGive = (party, farm, key, to, field = party.members) => {
 const BEAT_QUEST_AUTO_HELP = Object.freeze(['bell', 'flute', 'fan', 'tome']);
 const beatQuestAutoPick = (st, i, rnd = Math.random) => {
   const m = st.members[i], list = m.techs.map((id) => ({ id, t: id && beatQuestTechById(m.sp, id, m) })).filter((x) => x.t && !beatQuestTechLocked(st, m, x.t) && beatQuestTechCost(x.t) <= m.guts); if (!list.length) return BEAT_QUEST_REST_ID;
-  const help = list.filter((x) => !!x.t.help || (!(x.t.line > 1) && BEAT_QUEST_AUTO_HELP.includes(x.t.form)));
+  const help = list.filter((x) => beatQuestArmCares(x.t, BEAT_QUEST_AUTO_HELP));
   if (help.length && st.members.some((x) => x.hp > 0 && x.hp / x.hpMax < 0.55) && rnd() < 0.75) return help[Math.floor(rnd() * help.length)].id;
   const hit = list.filter((x) => !help.includes(x) || rnd() < 0.3), l = (hit.length ? hit : list).sort((a, b) => (b.t.pow || 0) - (a.t.pow || 0));
   return l[Math.floor(rnd() * rnd() * l.length)].id;
@@ -132,11 +189,11 @@ const beatQuestAutoTurn = (st, techId = '', rnd = Math.random) => {
   const now = beatQuestTurnNow(st); if (!now) return st;
   if (now.who === 'foe') return beatQuestTurnApply(st, 0, null);
   const id = techId || beatQuestAutoPick(st, now.i, rnd);
-  return beatQuestTurnApply(st, id === BEAT_QUEST_REST_ID ? 0 : { rate: BEAT_QUEST_LAP.autoRate, crit: false }, id);
+  return beatQuestTurnApply(st, id === BEAT_QUEST_REST_ID ? 0 : { rate: BEAT_QUEST_LAP.autoRate, crit: false, auto: true }, id);
 };
 
 // ── クエストバトルの1回(手下3戦とボス) ── run.lap … 周回の印。1戦ずつ受け取る。物語の番号(run.story)は強さと経験値の物差しに使うだけで、物語の進みは変えない
-// 第1章の周回専用。物語より手下が1戦多いので、4戦通した手動の成績で調整する。
+// 周回専用。物語より手下が1戦多いので、4戦通した手動の成績で調整する。
 // 各戦の開始時に、武器による敵の補正を済ませた後で1回だけ掛ける。敵の並び・Lv・保存は共通のまま。
 const BEAT_QUEST_LAP_POWER = Object.freeze({
   3: Object.freeze({ roadHp: 1.03, roadAtk: 1.05, bossHp: 1.07, bossAtk: 1.21 }),
@@ -147,18 +204,38 @@ const BEAT_QUEST_LAP_POWER = Object.freeze({
   8: Object.freeze({ roadHp: 1.06, roadAtk: 1.15, bossHp: 1.13, bossAtk: 2.14 }),
   9: Object.freeze({ roadHp: 1.07, roadAtk: 1.18, bossHp: 1.14, bossAtk: 2.32 }),
   10: Object.freeze({ roadHp: 1.08, roadAtk: 1.2, bossHp: 1.1, bossAtk: 1.73 }),
+  11: Object.freeze({ roadHp: 1.31, roadAtk: 5.75, bossHp: 0.64, bossAtk: 1.5 }),
+  12: Object.freeze({ roadHp: 1.26, roadAtk: 4.95, bossHp: 0.59, bossAtk: 1.44 }),
+  13: Object.freeze({ roadHp: 1.24, roadAtk: 5, bossHp: 0.56, bossAtk: 1.6 }),
+  14: Object.freeze({ roadHp: 1.24, roadAtk: 4.14, bossHp: 0.52, bossAtk: 1.31 }),
+  15: Object.freeze({ roadHp: 1.14, roadAtk: 4.15, bossHp: 0.46, bossAtk: 1.4 }),
+  16: Object.freeze({ roadHp: 1.13, roadAtk: 4.34, bossHp: 0.5, bossAtk: 1.5 }),
+  17: Object.freeze({ roadHp: 1.11, roadAtk: 3.52, bossHp: 0.47, bossAtk: 1.1 }),
+  18: Object.freeze({ roadHp: 1.09, roadAtk: 3.92, bossHp: 0.43, bossAtk: 1.21 }),
+  19: Object.freeze({ roadHp: 1.08, roadAtk: 3.4, bossHp: 0.41, bossAtk: 1.44 }),
+  20: Object.freeze({ roadHp: 1.05, roadAtk: 3.5, bossHp: 0.35, bossAtk: 1.41, roadSpeed: 69, bossSpeed: 68 }),
+  21: Object.freeze({ roadHp: 1.05, roadAtk: 3.5, bossHp: 0.5, bossAtk: 1.5, roadSpeed: 69, bossSpeed: 68 }),
+  22: Object.freeze({ roadHp: 1.05, roadAtk: 3.5, bossHp: 0.42, bossAtk: 1.2, roadSpeed: 69, bossSpeed: 68 }),
+  23: Object.freeze({ roadHp: 1.05, roadAtk: 3.5, bossHp: 0.4, bossAtk: 1.35, roadSpeed: 69, bossSpeed: 68 }),
+  24: Object.freeze({ roadHp: 1.05, roadAtk: 3.5, bossHp: 0.42, bossAtk: 1.5, roadSpeed: 69, bossSpeed: 68 }),
+  25: Object.freeze({ roadHp: 1.05, roadAtk: 3.5, bossHp: 0.35, bossAtk: 1.35, roadSpeed: 69, bossSpeed: 68 }),
+  26: Object.freeze({ roadHp: 1.05, roadAtk: 3.5, bossHp: 0.34, bossAtk: 1.1, roadSpeed: 69, bossSpeed: 68 }),
+  27: Object.freeze({ roadHp: 1.05, roadAtk: 3.5, bossHp: 0.36, bossAtk: 1.5, roadSpeed: 69, bossSpeed: 68 }),
+  28: Object.freeze({ roadHp: 1.05, roadAtk: 3.5, bossHp: 0.44, bossAtk: 1.5, roadSpeed: 69, bossSpeed: 68 }),
+  29: Object.freeze({ roadHp: 1.05, roadAtk: 3.5, bossHp: 0.46, bossAtk: 1.5, roadSpeed: 69, bossSpeed: 68 }),
+  30: Object.freeze({ roadHp: 1.05, roadAtk: 3.5, bossHp: 0.44, bossAtk: 1.5, roadSpeed: 69, bossSpeed: 68 }),
 });
 const beatQuestLapFightBegin = (st) => {
-  const row = st.run.ch === 1 && BEAT_QUEST_LAP_POWER[st.run.story];
+  const row = (st.run.ch === 1 && st.run.story <= 10 || st.run.ch >= 2 && st.foe.port) && BEAT_QUEST_LAP_POWER[st.run.story];
   return row ? beatQuestFoePower(st, row, true) : st;
 };
-const beatQuestLapStart = ({ party, equip, boss, no, ch = 1, seed, tier = 2 }) => {
-  const foes = [], plans = Array.from({ length: BEAT_QUEST_LAP.minions * 3 }, (_, i) => beatQuestRunPlan({ party, boss, seed: (seed + i * 977) >>> 0 })[0]);
+const beatQuestLapStart = ({ party, equip, boss, no, ch = 1, seed, tier = 2, matTarget = '' }) => {
+  const foes = [], plans = Array.from({ length: BEAT_QUEST_LAP.minions * 3 }, (_, i) => beatQuestRunPlan({ party, boss, seed: (seed + i * 977) >>> 0, mix: true })[0]);
   for (const f of plans) if (foes.length < BEAT_QUEST_LAP.minions && !foes.some((x) => x.sp === f.sp)) foes.push(f); // 同じ手下は続けて出さない
   while (foes.length < BEAT_QUEST_LAP.minions) foes.push(plans[foes.length]);
   const all = beatQuestRunPlan({ party, boss, seed }); foes.push(all[all.length - 1]);
   const battle = beatQuestTurnStart({ party, boss: foes[0], tier, equip, progression: true, ch });
-  battle.run = { lap: true, story: no, ch, step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed: seed >>> 0, drop: [], dropTaken: '', firstClear: false, sum: { down: 0, exp: 0, shared: 0, farmGot: [], farmMats: {}, farmShard: 0, farmTicket: 0 } };
+  battle.run = { lap: true, story: no, ch, ...(beatQuestRockLap(no, matTarget) ? { matTarget } : {}), step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed: seed >>> 0, drop: [], dropTaken: '', firstClear: false, sum: { down: 0, exp: 0, shared: 0, farmGot: [], farmMats: {}, farmShard: 0, farmTicket: 0 } };
   return beatQuestLapFightBegin(battle);
 };
 const beatQuestLapSettle = (st) => ({ ...st, run: { ...st.run, settled: st.run.step, gained: 0, drop: [], dropTaken: '', ended: st.over !== 'win' || st.run.step >= st.run.foes.length - 1 } });
@@ -172,7 +249,10 @@ const beatQuestLapResolve = (s, battle, uidOf, now = Date.now()) => {
   const fade = beatQuestExpFade(battle, no), exp = beatQuestLapExp({ kind, no, rate, fade, mul }), shared = s.farmOk ? beatQuestSharedOf(exp) : 0;
   const field = new Set(beatQuestFieldParty(s.party, s.starter).members.map(beatQuestMemberKey));
   const members = s.party.members.map((m) => (field.has(beatQuestMemberKey(m)) ? { ...m, exp: m.exp + exp } : m)), bank = { ...s.party.bank }; members.forEach((m) => { bank[beatQuestMemberKey(m)] = m.exp; });
-  const roll = beatQuestLapRoll({ kind, no, chapter: Math.min(run.ch || 1, Math.ceil(no / 10)), owned: s.arms.items.map((w) => w.form), usable: beatQuestArmUsable(beatQuestFieldParty(s.party, s.starter).members), axe: beatQuestFarmAxeOk(s), mul }, rnd), put = beatQuestFarmPut(s, farm, roll.arms, uidOf);
+  const roll = beatQuestLapRoll({ kind, no, chapter: Math.min(run.ch || 1, Math.ceil(no / 10)), owned: s.arms.items.map((w) => w.form), usable: beatQuestArmUsable(beatQuestFieldParty(s.party, s.starter).members), axe: beatQuestFarmAxeOk(s), mul, target: run.matTarget }, rnd);
+  // 通常の抽選の後に1回だけ。ビートラッシュ・修行・物語はここを通らない。
+  if (run.lap && kind === 'boss' && s.storyOk && beatQuestPortOpen(s.story, no) && rnd() < beatQuestPortCost(no).rate * mul) roll.arms.push(beatQuestPortArm(no));
+  const put = beatQuestFarmPut(s, farm, roll.arms, uidOf);
   const gc = beatQuestGearGive(s, farm, [kind], { no, chapter: Math.min(run.ch || 1, Math.ceil(no / 10)), seed: run.seed, step: run.step, mul, rateOf: (k) => BEAT_QUEST_LAP_DROP[k] });
   const got = { farmGot: [...put.got, ...gc.got], farmShard: s.farmOk ? roll.shard + put.melt + gc.melt : 0, farmMats: s.farmOk ? roll.mats : {}, farmTicket: s.farmOk ? roll.ticket : 0 }, a = run.sum;
   const sum = { down: a.down + 1, exp: a.exp + exp, shared: a.shared + shared, fade, farmGot: [...a.farmGot, ...got.farmGot], farmMats: beatQuestMatsAdd(a.farmMats, got.farmMats), farmShard: a.farmShard + got.farmShard, farmTicket: a.farmTicket + got.farmTicket };

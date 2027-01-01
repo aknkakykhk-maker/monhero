@@ -134,7 +134,8 @@ const BEAT_QUEST_ARM_LINES = Object.freeze({
     fan: Object.freeze([Object.freeze({ power: 12, guts: 14, stagger: 0.45, say: '敵の次の攻撃 −45%' })]),
   }),
 });
-const beatQuestArmLineOf = (w, sp) => { const n = Number(w && w.line) || 1, L = n > 1 && Object.hasOwn(BEAT_QUEST_ARM_LINES, String(sp)) ? BEAT_QUEST_ARM_LINES[sp] : null; return L && Object.hasOwn(L, w.form) && L[w.form][n - 2] ? n : 1; };
+const BEAT_QUEST_ARM_ALL_ON = typeof BEAT_QUEST_ALL31_ON !== 'undefined' && BEAT_QUEST_ALL31_ON; // 28体も、種族ごとの技の表(39-beat-quest-arm-all.jsx)で戦うか
+const beatQuestArmLineOf = (w, sp) => { const n = Number(w && w.line) || 1; if (n > 1 && BEAT_QUEST_ARM_ALL_ON && Object.hasOwn(BEAT_QUEST_ARM_ALL, String(sp))) return Object.hasOwn(BEAT_QUEST_ARM_TRIAL[sp], w.form + n) ? n : 1; const L = n > 1 && Object.hasOwn(BEAT_QUEST_ARM_LINES, String(sp)) ? BEAT_QUEST_ARM_LINES[sp] : null; return L && Object.hasOwn(L, w.form) && L[w.form][n - 2] ? n : 1; };
 // 落ちる・作る時に付ける系統。どれも同じ割合。1つめは項目を付けない(今までの品と同じ形)
 const beatQuestArmLineRoll = (form, rnd = Math.random) => { const n = Object.hasOwn(BEAT_QUEST_ARM_LINE_KIND, form) ? BEAT_QUEST_ARM_LINE_KIND[form].split('|').length : 1, line = n > 1 ? 1 + Math.min(n - 1, Math.floor(rnd() * n)) : 1; return line > 1 ? { line } : {}; };
 // 系統の働きのひとこと(「かばう」など)。持つ子を決めていない一覧に出す
@@ -145,6 +146,35 @@ const beatQuestArmLineSay = (w) => { const L = w && Object.hasOwn(BEAT_QUEST_ARM
 //   効果の書き方・効き方・説明の文は、武器の技(BEAT_QUEST_ARM_ROLES)と同じ。名前の規則(beatQuestTechFxIds)と型の上乗せ(重撃・クリティカル・省エネ)は使わない
 //   ここに無い子は、下の ownPower・ownLift で弱めた前の形のまま。敵が使う同じ名前の技にも効かない(39-beat-quest-foe-set.jsx)
 const BEAT_QUEST_ARM_PLAIN_SAY = '効果なし';
+const BEAT_QUEST_ARM_EFFECT_LABEL = Object.freeze({
+  reload: () => '次のラウンド使用不可',
+  comboUp: n => `連続使用ごと +${n}%`,
+  reflect: n => `反射 ${n}%`,
+  lastStand: n => `致死回避 ${n}回`,
+  longBuff: n => `味方の強化を${n}ラウンド延長`,
+  longWeak: n => `敵の弱体を${n}ラウンド延長`,
+  perWeak: n => `敵の弱体1つごとに +${n}%`,
+  teamGuts: n => `味方全員のガッツ +${n}`,
+  regen: n => `毎ラウンド ライフ${n}%回復`,
+  heal: n => `味方全員のライフ${n}%回復`,
+  revive: n => `味方1体復活・ライフ${n}%で復活`,
+  elWeak: n => `有利属性：ダメージ +${n}%`,
+  pierce: n => `防御無視 ${n}%`,
+  cover: n => `かばう ${n}%`,
+  first: n => `1手目：ダメージ +${n}%`,
+  defDown: n => `敵の被ダメージ +${n}%`,
+  defUp: n => `味方全員の被ダメージ −${n}%`,
+  atkDown: n => `敵の攻撃 −${n}%`,
+  atkUp: n => `味方全員のダメージ +${n}%`,
+  crit: n => `クリティカル率 +${n}`,
+  stagger: n => `敵の次の攻撃 −${n}%`,
+  spendBuff: n => `強化1つ消費ごと：ダメージ +${n}%`,
+  spendWeak: n => `弱体1つ消費ごと：ダメージ +${n}%`,
+  drain: n => `ライフ吸収 ${n}%`,
+  vsDefDown: n => `敵が防御ダウン中：ダメージ +${n}%`,
+  wall: n => `味方全員の次の被ダメージ −${n}%`,
+  calm: n => `ヘイト −${n}`,
+});
 const BEAT_QUEST_ARM_OWN = Object.freeze({
   Mocchi: Object.freeze({
     'sk-0402': Object.freeze({ power: 10, guts: 13, say: BEAT_QUEST_ARM_PLAIN_SAY }), // もんた
@@ -158,6 +188,7 @@ const BEAT_QUEST_ARM_OWN = Object.freeze({
     'sk-0462': Object.freeze({ power: 7, guts: 11, say: BEAT_QUEST_ARM_PLAIN_SAY }), // しっぽアタック
     'sk-0461': Object.freeze({ power: 7, guts: 13, atkDown: 0.15, turns: 2, say: '敵の攻撃 −15%' }), // ツバはき
   }),
+  ...(BEAT_QUEST_ARM_ALL_ON ? beatQuestArmAllOwn((fx, v) => (fx ? BEAT_QUEST_ARM_EFFECT_LABEL[fx](v) : BEAT_QUEST_ARM_PLAIN_SAY)) : {}),
 });
 // own … その技の役割(武器の役割の1行と同じ形)。これが付いた技は、武器の技と同じ計算・同じ説明で動く
 const beatQuestArmOwnTech = (sp, t) => {
@@ -166,11 +197,11 @@ const beatQuestArmOwnTech = (sp, t) => {
 };
 // 技から役割を引く(武器の技も、能力を決めた自分の技も)。技の効果を知りたい所は、全部これを通す
 const beatQuestTechRole = (t) => {
-  const R = t && (t.armRole || t.own) || beatQuestArmRoleOf(t && t.form, t && t.by, t && t.line);
+  const R = t && (t.armRole || t.own) || beatQuestArmTechRole(t);
   return R && R.reflect && t.reflect ? { ...R, reflect: t.reflect, say: t.say } : R;
 };
 // 戦いの記録の技の番号から、武器と同じ仕組みの技か(効果の名前を引く所で使う)
-const beatQuestArmLikeId = (id) => /^wa:/.test(String(id || '')) || Object.values(BEAT_QUEST_ARM_OWN).some((L) => Object.hasOwn(L, String(id)));
+const beatQuestArmLikeId = (id, foe = false) => /^wa:/.test(String(id || '')) || !foe && Object.values(BEAT_QUEST_ARM_OWN).some((L) => Object.hasOwn(L, String(id)));
 // ふつうの技の名前(画面に出す)。今の武器の形の技の名前をそのまま使う
 const BEAT_QUEST_ARM_TECH_NAMES = Object.freeze(Object.fromEntries(BEAT_QUEST_WEAPON_FORMS.map((f) => [f.id, f.f.name])));
 // 防ぐ番に、防御の代わりに使える技(守りと回復だけ)
@@ -209,6 +240,21 @@ const beatQuestArmRoleOf = (form, sp = '', line = 1) => {
   const R = Object.hasOwn(BEAT_QUEST_ARM_ROLES, form) ? BEAT_QUEST_ARM_ROLES[form] : null, L = R && Object.hasOwn(BEAT_QUEST_ARM_SP, String(sp)) ? BEAT_QUEST_ARM_SP[sp] : null;
   return L && Object.hasOwn(L, form) ? { ...R, ...L[form] } : R;
 };
+// 港の2本。持ち物では既存の uniq で区別する。通常の伝説の槍・斧の名前や技は変わらない。
+// 戦いでは legend が話の番号。技のランクと装備ランクは別。効果は通常の成績・レア度・重ね・上限で計算する。
+const BEAT_QUEST_PORT_LEGENDS = Object.freeze({
+  15: Object.freeze({ ep: 15, uniq: 'port_spear', form: 'spear', name: 'ラブキュート・スピア', move: 'ピーチトルネード',
+    power: 20, rank: 4, guts: 24, teamGuts: 28, say: '攻撃・味方全員のガッツ回復' }),
+  20: Object.freeze({ ep: 20, uniq: 'port_axe', form: 'axe', name: 'ミステリアス・アクス', move: 'デュー・オルタンシア',
+    power: 20, rank: 3, guts: 24, heal: 0.4, weakest: true, say: '攻撃・ライフ割合が最低の味方1体を回復' }),
+  // 島の1本(39-beat-quest-island.jsx)。働きは使うたびに替わる(39-beat-quest-island-arm.jsx)
+  ...(typeof BEAT_QUEST_ISLAND_LEGEND === 'object' ? { 30: BEAT_QUEST_ISLAND_LEGEND } : {}),
+});
+const beatQuestPortLegend = (w) => {
+  if (!w || w.rarity !== 'L' || !w.uniq) return null;
+  return Object.values(BEAT_QUEST_PORT_LEGENDS).find((x) => x.form === w.form && x.uniq === w.uniq) || null;
+};
+const beatQuestArmTechRole = (t) => (t && t.armRole) || (t && t.legend && BEAT_QUEST_PORT_LEGENDS[t.legend]) || beatQuestArmRoleOf(t && t.form, t && t.by, t && t.line);
 const beatQuestArmDupLv = (w) => Math.min(BEAT_QUEST_ARM_GROW.dupLv, Math.max(0, Number(w && w.dup) || 0));
 // ★(1〜4)は重ねた本数の目印。強さは重ねの段(5まで)で決まる
 const beatQuestArmStar = (w) => 1 + BEAT_QUEST_ARM_GROW.stars.filter((n) => (Number(w && w.dup) || 0) >= n).length;
@@ -227,33 +273,33 @@ const BEAT_QUEST_ARM_TRIAL = Object.freeze({
   Tiger: {
     ...(BEAT_QUEST_ARM_NEW4 ? beatQuestArmNewRanks(
       ['火花弾', '牙の砲弾', '吹雪の一発', '天雷砲'],
-      ['踏みこみ拳', '雷撃コンボ', '氷雷突殺', 'ライジングブースト'],
+      ['踏みこみ拳', '連続放電', '凍てつく拳', '稲妻乱れ打ち'],
       ['氷の鏡', '雪明かり', '真冬の幻', '月下の分身'],
-      ['群れの目印', '奮い立つ咆哮', '狼煙を上げろ', '終狼咆哮'],
+      ['群れの目印', '奮い立つ咆哮', '狼煙の誓い', '不屈の遠吠え'],
     ) : {}),
     sword1: ['longBuff', 0, ['かけぬけ斬り', 11, 14, 1], ['並走の合図', 16, 19, 1], ['長駆け連斬', 22, 25, 2], ['群狼の凱旋', 30, 33, 2]],
     sword2: ['cover', 2, ['背中あずかり', 7, 14, 30], ['しっぽ受け', 12, 19, 40], ['飛びこみ返し', 16, 25, 50], ['仲間を守る刃', 22, 33, 60]],
     sword3: ['crit', 0, ['足払い斬り', 10, 14, 25], ['影撃', 15, 19, 30], ['空中回転アタック', 20, 25, 35], ['牙をむく稲妻', 27, 33, 40]],
     dagger1: ['perWeak', 0, ['鼻先ちくり', 12, 16, 10], ['傷あと探し', 17, 21, 15], ['二の足狩り', 23, 27, 20], ['逃がさぬ追跡', 31, 35, 25]],
-    dagger2: ['crit', 0, ['爪先返し', 9, 13, 25], ['つむじ抜き', 14, 18, 30], ['連続放電', 19, 24, 35], ['瞬きの間に', 26, 32, 40]],
+    dagger2: ['crit', 0, ['爪先返し', 9, 13, 25], ['つむじ抜き', 14, 18, 30], ['雷撃コンボ', 19, 24, 35], ['瞬きの間に', 26, 32, 40]],
     bell1: ['regen', 3, ['癒しの遠吠え', 0, 16, 5], ['まどろみの鈴', 0, 21, 7], ['こだまする歌', 0, 26, 9], ['月に届ける声', 0, 34, 12]],
-    bell2: ['heal', 0, ['毛づくろい', 0, 16, 12], ['ひと息つこう', 0, 21, 16], ['温もりの輪', 0, 26, 20], ['命を呼ぶ山彦', 0, 33, 26]],
+    bell2: ['heal', 0, ['毛づくろい', 0, 16, 12], ['いやしの毛並み', 0, 21, 16], ['温もりの輪', 0, 26, 20], ['命を呼ぶ山彦', 0, 33, 26]],
     gauntlet1: ['cover', 2, ['群れの盾', 8, 16, 30], ['肩で押し返す', 13, 21, 40], ['身代わり突進', 18, 27, 50], ['真っ向受け', 24, 35, 60]],
-    gauntlet2: ['defUp', 3, ['腰を落とす', 0, 19, 20], ['氷の足場', 0, 23, 25], ['密集の陣', 0, 30, 35], ['吹雪の防壁', 0, 38, 45]],
+    gauntlet2: ['defUp', 3, ['低い構え', 0, 19, 20], ['氷の足場', 0, 23, 25], ['密集の陣', 0, 30, 35], ['吹雪の防壁', 0, 38, 45]],
     spear1: ['first', 0, ['こごえ突き', 12, 16, 20], ['一番駆け', 17, 21, 25], ['先陣突破', 23, 27, 30], ['白銀の開戦', 31, 35, 35]],
     spear2: ['pierce', 0, ['角合わせ', 12, 16, 15], ['走り高跳び', 17, 21, 20], ['つらら貫き', 23, 27, 25], ['突き刺し', 31, 35, 30]],
     spear3: ['atkDown', 2, ['すね狙い', 11, 16, 15], ['冷気弾', 16, 21, 20], ['前脚しびれ', 22, 27, 25], ['ブリザード', 30, 35, 30]],
-    axe1: ['defDown', 2, ['たいあたり', 15, 18, 10], ['炎撃', 19, 22, 15], ['烈火撃', 24, 27, 15], ['焔の大狼', 33, 36, 20]],
+    axe1: ['defDown', 2, ['たいあたり', 15, 18, 10], ['火の粉蹴り', 19, 22, 15], ['炎撃', 24, 27, 15], ['焔の大狼', 33, 36, 20]],
     axe2: ['crit', 0, ['跳ね上げ割り', 14, 19, 25], ['ワンツー', 19, 24, 30], ['逆さかかと落とし', 26, 30, 35], ['地平を割る一撃', 35, 38, 40]],
     claw1: ['crit', 0, ['じゃれ爪', 12, 16, 25], ['かぎ裂き', 17, 21, 30], ['交差する爪痕', 23, 27, 35], ['落雷共鳴', 31, 35, 40]],
     claw2: ['perWeak', 0, ['におい追い', 13, 18, 10], ['追いつきざま', 18, 23, 15], ['コンビネーション', 24, 29, 20], ['狩りの終わり', 32, 37, 25]],
     katana1: ['spendBuff', 0, ['すれちがい斬り', 14, 19, 20], ['溜め居合', 19, 24, 25], ['ひらり抜刀', 26, 30, 30], ['走馬灯一閃', 35, 38, 35]],
-    katana2: ['crit', 0, ['耳をすます', 13, 17, 25], ['雷撃', 18, 22, 30], ['超雷撃', 24, 28, 35], ['見えない太刀筋', 32, 36, 40]],
+    katana2: ['crit', 0, ['聞き耳斬り', 13, 17, 25], ['雷撃', 18, 22, 30], ['超雷撃', 24, 28, 35], ['見えない太刀筋', 32, 36, 40]],
     chakram1: ['longWeak', 0, ['まとわり輪', 12, 16, 1], ['からみつく尾', 17, 21, 1], ['戻り道の罠', 23, 27, 2], ['終わらない狩場', 31, 35, 2]],
     chakram2: ['perWeak', 0, ['はずみ撃ち', 11, 15, 10], ['死角へ一跳び', 16, 20, 15], ['牙形の追い風', 22, 26, 20], ['八方囲い', 30, 34, 25]],
     chakram3: ['calm', 0, ['草むら隠れ', 13, 16, 20], ['足音消し', 18, 21, 25], ['霧まぎれ', 24, 27, 30], ['残像だけの森', 32, 35, 35]],
     greatsword1: ['vsDefDown', 0, ['ふみこみ', 15, 20, 15], ['押し倒し', 20, 25, 20], ['ほころび断ち', 27, 31, 25], ['城門くだき', 36, 39, 30]],
-    greatsword2: ['stagger', 0, ['あご打ち', 14, 19, 25], ['吠えてひるませる', 19, 24, 30], ['横なぎ一周', 26, 30, 35], ['大地を揺らす咆哮', 35, 38, 40]],
+    greatsword2: ['stagger', 0, ['あご打ち', 14, 19, 25], ['おどし吠え', 19, 24, 30], ['横なぎ一周', 26, 30, 35], ['大地を揺らす咆哮', 35, 38, 40]],
     scythe1: ['drain', 0, ['いのち刈り', 11, 17, 15], ['喉を潤す牙', 16, 22, 20], ['狼の晩餐', 22, 28, 25], ['満月の息吹', 30, 36, 30]],
     scythe2: ['spendWeak', 0, ['引っかけ倒し', 13, 17, 20], ['踏ん張り崩し', 18, 22, 25], ['逃げ道断ち', 24, 28, 30], ['獲物をさらう嵐', 32, 36, 35]],
     stick1: ['teamGuts', 0, ['肉球の拍子', 11, 15, 10], ['早足行進', 16, 20, 15], ['駆け足の号令', 22, 26, 20], ['百里も一息', 30, 34, 25]],
@@ -262,33 +308,33 @@ const BEAT_QUEST_ARM_TRIAL = Object.freeze({
     flute1: ['heal', 0, ['寝息の歌', 0, 20, 15], ['遠くの仲間', 0, 26, 20], ['朝露のしずく', 0, 32, 25], ['谷を渡る調べ', 0, 41, 33]],
     fan1: ['defUp', 3, ['尾であおぐ', 0, 16, 15], ['砂ぼこりの幕', 0, 21, 20], ['舞い上がる雪', 0, 26, 25], ['野山の守り', 0, 34, 35]],
     whip1: ['atkDown', 2, ['後ろ足ばらい', 9, 15, 15], ['もつれる足元', 14, 20, 20], ['鳴り響く威嚇', 19, 26, 25], ['鎖を噛み切る牙', 26, 34, 30]],
-    baton1: ['atkUp', 2, ['合図の一声', 0, 14, 15], ['隊列を組め', 0, 18, 20], ['狩人の足取り', 0, 22, 25], ['一斉に飛べ', 0, 29, 35]],
+    baton1: ['atkUp', 2, ['合図の一声', 0, 14, 15], ['疾風の陣', 0, 18, 20], ['狩人の足取り', 0, 22, 25], ['雷狼の号砲', 0, 29, 35]],
     hammer1: ['stagger', 0, ['ころがし打ち', 13, 18, 25], ['土煙の着地', 18, 23, 30], ['四つ足プレス', 24, 29, 35], ['雪崩落とし', 32, 37, 40]],
     tome1: ['wall', 0, ['まるくなる', 0, 16, 25], ['冬眠の術', 0, 21, 35], ['氷晶の繭', 0, 27, 45], ['北極星の加護', 0, 35, 60]],
   },
   Mocchi: {
     ...(BEAT_QUEST_ARM_NEW4 ? beatQuestArmNewRanks(
-      ['もちだま砲', '桜もち花火', '宵闇ざくら', '超モッチ砲'],
-      ['ガッチョ', 'もっちゃん', 'もっさん', 'もっさまん'],
+      ['もちだま砲', '桜もち花火', '夜ざくら砲', 'おもち山盛り砲'],
+      ['もちパンチ', 'もちもち連打', 'もっさん', '特大もち張り手'],
       ['もち鏡', '花びら返し', '月見だいふく', '逆さざくら'],
       ['もち屋ののぼり', '春風の旗', '満開のしるし', '舞い散る桜旗'],
     ) : {}),
     sword1: ['longBuff', 0, ['きりもち一閃', 11, 14, 1], ['のびのび剣舞', 16, 19, 1], ['力もちのおすそ分け', 22, 25, 2], ['花道パレード', 30, 33, 2]],
-    sword2: ['cover', 2, ['まるい背中', 10, 14, 30], ['ぷにっと返し', 15, 19, 40], ['抱えこみ受け', 20, 25, 50], ['大切な約束', 27, 33, 60]],
-    sword3: ['crit', 0, ['くるり斬り', 10, 14, 25], ['かかと斬り', 15, 19, 30], ['ガッチャー', 20, 25, 35], ['超ガッチョ', 27, 33, 40]],
+    sword2: ['cover', 2, ['まるい背中', 10, 14, 30], ['ぷにっと返し', 15, 19, 40], ['抱えこみ受け', 20, 25, 50], ['もっさまの誓い', 27, 33, 60]],
+    sword3: ['crit', 0, ['くるり斬り', 10, 14, 25], ['ガッチョ', 15, 19, 30], ['ガッチャー', 20, 25, 35], ['超ガッチョ', 27, 33, 40]],
     stick1: ['teamGuts', 0, ['ぺたぺた拍子', 11, 15, 10], ['お祭り太鼓', 16, 20, 15], ['跳んで手拍子', 22, 26, 20], ['満員御礼', 30, 34, 25]],
-    stick2: ['atkUp', 2, ['気合いこねこね', 12, 17, 10], ['つきたて応援', 17, 22, 15], ['みんなでどすこい', 23, 28, 20], ['千人もちつき', 31, 36, 25]],
+    stick2: ['atkUp', 2, ['気合いこねこね', 12, 17, 10], ['つきたて応援', 17, 22, 15], ['もっちりどすこい', 23, 28, 20], ['千人もちつき', 31, 36, 25]],
     bell1: ['regen', 4, ['桜もちの宴', 0, 16, 4], ['茶店でひと休み', 0, 21, 6], ['うとうと子守唄', 0, 27, 8], ['春眠の鐘', 0, 35, 11]],
     bell2: ['heal', 0, ['ひと口だいふく', 0, 16, 12], ['ほっぺのおすそ分け', 0, 21, 16], ['あんこ大盛り', 0, 26, 20], ['幸せのおかわり', 0, 33, 26]],
-    gauntlet1: ['cover', 3, ['もちもちガード', 0, 14, 35], ['体で受ける', 0, 18, 45], ['ふくらむおなか', 0, 23, 60], ['横綱の仁王立ち', 0, 28, 75]],
-    gauntlet2: ['defUp', 3, ['ぴたり密着', 0, 19, 20], ['輪になって守ろう', 0, 23, 25], ['重ねがさね', 0, 30, 35], ['鏡もちの城', 0, 38, 45]],
-    spear1: ['first', 0, ['くしだんご突き', 12, 16, 20], ['よーいどん', 17, 21, 25], ['弾丸もちダッシュ', 23, 27, 30], ['開幕の大花火', 31, 35, 35]],
+    gauntlet1: ['cover', 3, ['もちもちガード', 0, 14, 35], ['もっちり受け', 0, 18, 45], ['ふくらむおなか', 0, 23, 60], ['横綱の仁王立ち', 0, 28, 75]],
+    gauntlet2: ['defUp', 3, ['ぴたり密着', 0, 19, 20], ['おもちスクラム', 0, 23, 25], ['重ねがさね', 0, 30, 35], ['鏡もちの城', 0, 38, 45]],
+    spear1: ['first', 0, ['くしだんご突き', 12, 16, 20], ['ローリンだんご', 17, 21, 25], ['弾丸もちダッシュ', 23, 27, 30], ['開幕の大花火', 31, 35, 35]],
     spear2: ['pierce', 0, ['つま先立ち', 12, 16, 15], ['伸びるくちばし', 17, 21, 20], ['穴あきせんべい', 23, 27, 25], ['天井突きぬけ', 31, 35, 30]],
     spear3: ['atkDown', 2, ['くっつき針', 11, 16, 15], ['足どめあめ', 16, 21, 20], ['水あめの糸', 22, 27, 25], ['ぐるぐる包み', 30, 35, 30]],
     flute1: ['heal', 0, ['春風のしらべ', 0, 20, 15], ['口笛さんぽ', 0, 26, 20], ['野花の便り', 0, 32, 25], ['野原の大合唱', 0, 41, 33]],
-    flute2: ['revive', 0, ['おめざの笛', 0, 16, 20], ['起きてよ相棒', 0, 21, 30], ['もう一度あそぼう', 0, 27, 40], ['奇跡のアンコール', 0, 35, 55]],
+    flute2: ['revive', 0, ['おめざの笛', 0, 16, 20], ['おはようモッチ', 0, 21, 30], ['めざめのぺろりん', 0, 27, 40], ['奇跡のアンコール', 0, 35, 55]],
     axe1: ['defDown', 2, ['のしもち割り', 14, 18, 10], ['ずっしり一発', 19, 23, 15], ['ひび割れおかき', 26, 29, 15], ['大地のもちひらき', 35, 37, 20]],
-    axe2: ['crit', 0, ['ひざ跳ね打ち', 14, 19, 25], ['全身で回す', 19, 24, 30], ['宙返りどっすん', 26, 30, 35], ['山を割るおしり', 35, 38, 40]],
+    axe2: ['crit', 0, ['ひざ跳ね打ち', 14, 19, 25], ['ぐるりんもっち', 19, 24, 30], ['宙返りどっすん', 26, 30, 35], ['山を割るおしり', 35, 38, 40]],
     hammer1: ['stagger', 0, ['もちこね打ち', 13, 18, 25], ['しりもち落とし', 18, 23, 30], ['ぺしゃんこプレス', 24, 29, 35], ['どたばた大震動', 32, 37, 40]],
     hammer2: ['defDown', 2, ['すりつぶし', 12, 16, 10], ['両手でぺったん', 17, 21, 15], ['岩せんべい', 23, 26, 15], ['大臼くだき', 31, 34, 20]],
     chakram1: ['longWeak', 0, ['ねばりの輪', 12, 16, 1], ['ぐにゃり巻き', 17, 21, 1], ['戻ってくる帯', 23, 27, 2], ['切れないもちの糸', 31, 35, 2]],
@@ -299,90 +345,78 @@ const BEAT_QUEST_ARM_TRIAL = Object.freeze({
     dagger1: ['perWeak', 0, ['ちょい刺し', 12, 16, 10], ['すき間をちくり', 17, 21, 15], ['あとひと押し', 23, 27, 20], ['仕上げの千本串', 31, 35, 25]],
     staff1: ['elWeak', 2, ['つぼみ弾', 13, 17, 15], ['モッチ砲', 18, 22, 20], ['満開のつぼみ', 24, 28, 25], ['大モッチ砲', 32, 36, 30]],
     bow1: ['pierce', 0, ['つぶて飛ばし', 14, 18, 15], ['丸めてびゅん', 19, 23, 20], ['つらぬくだんご', 26, 29, 25], ['空まで一直線', 35, 37, 30]],
-    fan1: ['defUp', 3, ['ひらひらよけ', 0, 16, 15], ['さくら吹雪', 0, 21, 20], ['花びらの布団', 0, 26, 25], ['枝垂ざくら', 0, 34, 35]],
+    fan1: ['defUp', 3, ['ひらひらもっち', 0, 16, 15], ['さくら吹雪', 0, 21, 20], ['花びらの布団', 0, 26, 25], ['枝垂ざくら', 0, 34, 35]],
     whip1: ['atkDown', 2, ['すらりと伸びる', 9, 15, 15], ['舌で巻き取る', 14, 20, 20], ['抜けない水あめ', 19, 26, 25], ['手足ぐるみ', 26, 34, 30]],
-    baton1: ['atkUp', 2, ['ほほえみ', 0, 14, 15], ['おやつの時間', 0, 18, 20], ['元気のおまじない', 0, 22, 25], ['とびきりの笑顔', 0, 29, 35]],
+    baton1: ['atkUp', 2, ['ほほえみ', 0, 14, 15], ['おやつの時間', 0, 18, 20], ['もりもりもっちゃん', 0, 22, 25], ['とびきりの笑顔', 0, 29, 35]],
     claw1: ['crit', 0, ['ひっかけ爪', 12, 16, 25], ['ぱちんと弾く', 17, 21, 30], ['かりかり連打', 23, 27, 35], ['一瞬の早業', 31, 35, 40]],
-    katana1: ['spendBuff', 0, ['ぐっとためる', 14, 19, 20], ['息止め居合', 19, 24, 25], ['たまりにたまった力', 26, 30, 30], ['全部出し切り', 35, 38, 35]],
+    katana1: ['spendBuff', 0, ['ぐっとためる', 14, 19, 20], ['息止め居合', 19, 24, 25], ['もちふくらまし', 26, 30, 30], ['爆裂もっちり', 35, 38, 35]],
     tome1: ['wall', 0, ['ふわふわ包み', 0, 16, 25], ['白玉の守り', 0, 21, 35], ['おなかの結界', 0, 27, 45], ['雲の上の避難所', 0, 35, 60]],
-    scythe1: ['drain', 0, ['ちゅうちゅう吸い', 11, 17, 15], ['食べて元気', 16, 22, 20], ['あまい収穫', 22, 28, 25], ['命のごちそう', 30, 36, 30]],
+    scythe1: ['drain', 0, ['ちゅうちゅう吸い', 11, 17, 15], ['もぐもぐ刈り', 16, 22, 20], ['あまい収穫', 22, 28, 25], ['命のごちそう', 30, 36, 30]],
   },
   Suezo: {
     ...(BEAT_QUEST_ARM_NEW4 ? beatQuestArmNewRanks(
-      ['タンはき', 'ぎょろり砲', '超熱視線', '瞬間移動熱視線'],
+      ['ツバ玉砲', 'ぎょろり砲', 'ぎらつく眼光', '目玉全開砲'],
       ['舌先こぶし', '舌の二段打ち', '目玉の鉄拳', 'しっぽ百裂拳'],
-      ['テレパシー', 'なめキッス', '超歌う', '超食う'],
+      ['心を読む目', 'ウインク返し', 'こだまの歌声', '丸のみ返し'],
       ['目立ちたがり', '大声援', '負けるなコール', '注目の的'],
     ) : {}),
     sword1: ['longBuff', 0, ['ぺろり斬り', 11, 14, 1], ['目くばせ合図', 16, 19, 1], ['尾を振って指揮', 22, 25, 2], ['まばたき禁止令', 30, 33, 2]],
-    sword2: ['cover', 2, ['横入り受け', 10, 14, 30], ['大げさな身ぶり', 15, 19, 40], ['わざと見つかる', 20, 25, 50], ['見捨てられない', 27, 33, 60]],
+    sword2: ['cover', 2, ['横入り受け', 10, 14, 30], ['しっぽ通せんぼ', 15, 19, 40], ['おとりの目玉', 20, 25, 50], ['大目玉ガード', 27, 33, 60]],
     sword3: ['crit', 0, ['ちら見斬り', 10, 14, 25], ['片目の見切り', 15, 19, 30], ['視線で両断', 20, 25, 35], ['一刀両断', 27, 33, 40]],
-    dagger1: ['perWeak', 0, ['ちくりと一言', 12, 16, 10], ['かみつき', 17, 21, 15], ['泣きっ面に針', 23, 27, 20], ['とどめの悪知恵', 31, 35, 25]],
+    dagger1: ['perWeak', 0, ['ちくりツバ', 12, 16, 10], ['かみつき', 17, 21, 15], ['泣きっ面に針', 23, 27, 20], ['とどめの悪知恵', 31, 35, 25]],
     dagger2: ['crit', 0, ['だまし突き', 9, 13, 25], ['舌先の早業', 14, 18, 30], ['目にも留まらぬ刃', 19, 24, 35], ['まばたきの一突き', 26, 32, 40]],
     bell1: ['regen', 3, ['やすらぐまなざし', 0, 16, 5], ['とろんとひと眠り', 0, 21, 7], ['寝顔の見守り', 0, 26, 9], ['夜通しの子守歌', 0, 34, 12]],
-    bell2: ['heal', 0, ['元気出して', 0, 16, 12], ['べたぼめ', 0, 21, 16], ['ご機嫌ウインク', 0, 26, 20], ['視界いっぱいの愛', 0, 33, 26]],
-    staff1: ['elWeak', 2, ['目玉光線', 13, 17, 15], ['心を読む目', 18, 22, 20], ['熱視線', 24, 28, 25], ['ラブインパクト', 32, 36, 30]],
+    bell2: ['heal', 0, ['なでなでベロ', 0, 16, 12], ['ほめほめキッス', 0, 21, 16], ['ご機嫌ウインク', 0, 26, 20], ['視界いっぱいの愛', 0, 33, 26]],
+    staff1: ['elWeak', 2, ['目玉光線', 13, 17, 15], ['テレパシー', 18, 22, 20], ['熱視線', 24, 28, 25], ['ラブインパクト', 32, 36, 30]],
     staff2: ['defDown', 2, ['弱点さがし', 10, 14, 10], ['あら探し', 15, 19, 15], ['サイコキネシス', 20, 25, 15], ['裸の王様', 27, 33, 20]],
-    spear1: ['first', 0, ['とんがり舌突き', 12, 16, 20], ['先回りの舌', 16, 20, 25], ['出会い頭の一突き', 22, 26, 30], ['だれよりも早く', 30, 34, 35]],
+    spear1: ['first', 0, ['とんがり舌突き', 12, 16, 20], ['先回りの舌', 16, 20, 25], ['出会い頭の一突き', 22, 26, 30], ['音速ベロ突き', 30, 34, 35]],
     spear2: ['pierce', 0, ['細目の狙い', 12, 16, 15], ['隙間狙い', 17, 21, 20], ['鼻先すり抜け', 23, 27, 25], ['針穴を通す舌', 31, 35, 30]],
-    spear3: ['atkDown', 2, ['くすぐり攻め', 11, 16, 15], ['滑る水たまり', 16, 21, 20], ['なめる', 22, 27, 25], ['気力をひとなめ', 30, 35, 30]],
+    spear3: ['atkDown', 2, ['くすぐり攻め', 11, 16, 15], ['滑る水たまり', 16, 21, 20], ['なめる', 22, 27, 25], ['ごっそりなめる', 30, 35, 30]],
     flute1: ['heal', 0, ['いやしの鼻歌', 0, 20, 15], ['上機嫌な口笛', 0, 26, 20], ['音はずれの愛情', 0, 32, 25], ['歌う', 0, 41, 33]],
     flute2: ['revive', 0, ['耳もとでひそひそ', 0, 16, 20], ['キッス', 0, 21, 30], ['とび起きる絶叫', 0, 27, 40], ['夢からの呼び声', 0, 35, 55]],
     fan1: ['defUp', 3, ['見切りの目', 0, 16, 15], ['うちわで目隠し', 0, 21, 20], ['あっち向いてほい', 0, 26, 25], ['何でもお見通し', 0, 34, 35]],
     fan2: ['stagger', 0, ['肩すかし', 11, 16, 25], ['じらし作戦', 16, 21, 30], ['投げキッス返し', 22, 27, 35], ['クロノキネシス', 30, 35, 40]],
     whip1: ['atkDown', 2, ['にらみつける', 9, 15, 15], ['じっとり視線', 14, 20, 20], ['ベロビンタ', 19, 26, 25], ['威圧の大目玉', 26, 34, 30]],
-    whip2: ['stagger', 0, ['足もとぴしゃり', 10, 15, 25], ['くるぶし絡め', 15, 20, 30], ['うねる舌の壁', 20, 26, 35], ['戦意をくじく平手', 27, 34, 40]],
-    baton1: ['atkUp', 2, ['ほら吹き自慢', 0, 14, 15], ['やればできる', 0, 18, 20], ['その気にさせる', 0, 22, 25], ['まかせておけ', 0, 29, 35]],
-    baton2: ['teamGuts', 0, ['おだて上手', 14, 18, 10], ['大声で応援', 19, 23, 15], ['調子に乗ろう', 26, 29, 20], ['拍手喝采', 35, 37, 25]],
+    whip2: ['stagger', 0, ['足もとぴしゃり', 10, 15, 25], ['くるぶし絡め', 15, 20, 30], ['なめキッス', 20, 26, 35], ['戦意をくじく平手', 27, 34, 40]],
+    baton1: ['atkUp', 2, ['ほら吹き自慢', 0, 14, 15], ['はげましテレパシー', 0, 18, 20], ['やる気キネシス', 0, 22, 25], ['熱血インパクト', 0, 29, 35]],
+    baton2: ['teamGuts', 0, ['おだて上手', 14, 18, 10], ['大声で応援', 19, 23, 15], ['ノリノリソング', 26, 29, 20], ['拍手喝采', 35, 37, 25]],
     hammer1: ['stagger', 0, ['どすんとしっぽ', 12, 17, 25], ['後ろ向き落とし', 17, 22, 30], ['よろけて大回転', 23, 28, 35], ['おしおき落雷', 31, 36, 40]],
     hammer2: ['defDown', 2, ['硬いもの試し', 12, 16, 10], ['こじ開け打ち', 17, 21, 15], ['頭上の不意打ち', 23, 26, 15], ['食う', 31, 34, 20]],
     chakram1: ['longWeak', 0, ['輪投げあそび', 12, 16, 1], ['しつこいお誘い', 17, 21, 1], ['回る目玉の暗示', 23, 27, 2], ['抜けられない夢', 31, 35, 2]],
-    chakram2: ['perWeak', 0, ['戻り打ち', 11, 15, 10], ['帰ってこい', 16, 20, 15], ['追いかけるひとみ', 22, 26, 20], ['千里先まで', 30, 34, 25]],
-    chakram3: ['calm', 0, ['テレポート', 13, 16, 20], ['知らんぷり', 18, 21, 25], ['よそ見のすきに', 24, 27, 30], ['ここにはいない', 32, 35, 35]],
-    tome1: ['wall', 0, ['まぶたの盾', 0, 16, 25], ['危険予知', 0, 21, 35], ['水晶のまなこ', 0, 27, 45], ['全員避難', 0, 35, 60]],
-    tome2: ['heal', 0, ['つまみ食い', 0, 14, 10], ['こっそりおやつ', 0, 18, 13], ['不思議なレシピ', 0, 23, 17], ['秘伝の目薬', 0, 29, 22]],
+    chakram2: ['perWeak', 0, ['戻り打ち', 11, 15, 10], ['おかえりキッス', 16, 20, 15], ['追いかけるひとみ', 22, 26, 20], ['千里先まで', 30, 34, 25]],
+    chakram3: ['calm', 0, ['テレポート', 13, 16, 20], ['気配けし', 18, 21, 25], ['よそ見のすきに', 24, 27, 30], ['残像テレポート', 32, 35, 35]],
+    tome1: ['wall', 0, ['まぶたの盾', 0, 16, 25], ['危険予知', 0, 21, 35], ['水晶のまなこ', 0, 27, 45], ['集団テレポート', 0, 35, 60]],
+    tome2: ['heal', 0, ['つまみ食い', 0, 14, 10], ['なめなめドロップ', 0, 18, 13], ['不思議なレシピ', 0, 23, 17], ['秘伝の目薬', 0, 29, 22]],
     stick1: ['teamGuts', 0, ['リズム取り', 11, 15, 10], ['はずむおしり', 16, 20, 15], ['ぶかぶか行進', 22, 26, 20], ['お騒がせ楽団', 30, 34, 25]],
-    bow1: ['pierce', 0, ['遠目の一射', 14, 18, 15], ['直線ツバ弾', 19, 23, 20], ['裏まで見える', 26, 29, 25], ['夕日を射抜く瞳', 35, 37, 30]],
-    gauntlet1: ['cover', 3, ['かばってあげる', 0, 14, 35], ['大きくかばう', 0, 18, 45], ['大口の受け皿', 0, 23, 60], ['仲間には触らせない', 0, 28, 75]],
+    bow1: ['pierce', 0, ['遠目の一射', 14, 18, 15], ['直線ツバ弾', 19, 23, 20], ['透視線', 26, 29, 25], ['夕日を射抜く瞳', 35, 37, 30]],
+    gauntlet1: ['cover', 3, ['べろガード', 0, 14, 35], ['大べろガード', 0, 18, 45], ['大口の受け皿', 0, 23, 60], ['鉄壁べろバリア', 0, 28, 75]],
     axe1: ['defDown', 2, ['歯ぎしり', 15, 18, 10], ['歯形を重ねる', 19, 22, 15], ['奥歯でばりばり', 24, 27, 15], ['鎧ごとひとかじり', 33, 36, 20]],
-    claw1: ['crit', 0, ['つっつき', 12, 16, 25], ['かすめ取り', 17, 21, 30], ['鋭いまつげ', 23, 27, 35], ['急所はそこだ', 31, 35, 40]],
-    katana1: ['spendBuff', 0, ['息を止める', 14, 19, 20], ['満腹一閃', 19, 24, 25], ['とっておきの一太刀', 26, 30, 30], ['ため息も残さない', 35, 38, 35]],
-    greatsword1: ['vsDefDown', 0, ['ふらふら斬り', 15, 20, 15], ['狙い澄まして', 20, 25, 20], ['重たいひと振り', 27, 31, 25], ['境目のない空', 36, 39, 30]],
-    scythe1: ['drain', 0, ['味見', 11, 17, 15], ['ちょっとちょうだい', 16, 22, 20], ['いただきます', 22, 28, 25], ['残さず丸のみ', 30, 36, 30]],
+    claw1: ['crit', 0, ['つっつき', 12, 16, 25], ['かすめ取り', 17, 21, 30], ['鋭いまつげ', 23, 27, 35], ['急所キネシス', 31, 35, 40]],
+    katana1: ['spendBuff', 0, ['息を止める', 14, 19, 20], ['念力一閃', 19, 24, 25], ['とっておきの一太刀', 26, 30, 30], ['クロノ居合', 35, 38, 35]],
+    greatsword1: ['vsDefDown', 0, ['ふらふら斬り', 15, 20, 15], ['狙い斬り', 20, 25, 20], ['重たいひと振り', 27, 31, 25], ['境目のない空', 36, 39, 30]],
+    scythe1: ['drain', 0, ['味見', 11, 17, 15], ['横取りベロ', 16, 22, 20], ['ベロ刈り', 22, 28, 25], ['残さず丸のみ', 30, 36, 30]],
   },
-});
-const BEAT_QUEST_ARM_EFFECT_LABEL = Object.freeze({
-  reload: () => '次のラウンド使用不可',
-  comboUp: n => `連続使用ごと +${n}%`,
-  reflect: n => `反射 ${n}%`,
-  lastStand: n => `致死回避 ${n}回`,
-  longBuff: n => `味方の強化を${n}ラウンド延長`,
-  longWeak: n => `敵の弱体を${n}ラウンド延長`,
-  perWeak: n => `敵の弱体1つごとに +${n}%`,
-  teamGuts: n => `味方全員のガッツ +${n}`,
-  regen: n => `毎ラウンド ライフ${n}%回復`,
-  heal: n => `味方全員のライフ${n}%回復`,
-  revive: n => `味方1体復活・ライフ${n}%で復活`,
-  elWeak: n => `有利属性：ダメージ +${n}%`,
-  pierce: n => `防御無視 ${n}%`,
-  cover: n => `かばう ${n}%`,
-  first: n => `1手目：ダメージ +${n}%`,
-  defDown: n => `敵の被ダメージ +${n}%`,
-  defUp: n => `味方全員の被ダメージ −${n}%`,
-  atkDown: n => `敵の攻撃 −${n}%`,
-  atkUp: n => `味方全員のダメージ +${n}%`,
-  crit: n => `クリティカル率 +${n}`,
-  stagger: n => `敵の次の攻撃 −${n}%`,
-  spendBuff: n => `強化1つ消費ごと：ダメージ +${n}%`,
-  spendWeak: n => `弱体1つ消費ごと：ダメージ +${n}%`,
-  drain: n => `ライフ吸収 ${n}%`,
-  vsDefDown: n => `敵が防御ダウン中：ダメージ +${n}%`,
-  wall: n => `味方全員の次の被ダメージ −${n}%`,
-  calm: n => `ヘイト −${n}`,
+  ...(BEAT_QUEST_ARM_ALL_ON ? beatQuestArmAllRows() : {}), // 28体(公開の印が切の間は入れない)
 });
 const beatQuestArmTrial = (sp) => Object.hasOwn(BEAT_QUEST_ARM_TRIAL, sp);
+// 28体の武器の技か。同じ種類の武器でも能力が違うので、オート・総合力・印・刻印は、武器の種類でなく技の能力(armRole)を見る(3体は今までどおり種類で見る)
+const beatQuestArmBySp = (t) => BEAT_QUEST_ARM_ALL_ON && !!t && !!t.armRole && Object.hasOwn(BEAT_QUEST_ARM_ALL, String(t.by));
+const beatQuestArmHasFx = (t, ids) => !!t && !!t.armRole && ids.some((k) => t.armRole[k]);
+// 味方が弱った時に選ぶ技(回復と守り)か。forms … 3体を見る時の武器の種類
+const beatQuestArmCares = (t, forms) => (beatQuestArmBySp(t) ? !!t.help && beatQuestArmHasFx(t, ['heal', 'regen', 'revive', 'defUp', 'wall', 'cover', 'lastStand']) : !!t.help || (!(t.line > 1) && forms.includes(t.form)));
+// ボス専用武器のうち、決まった能力が要る3本(あふれた回復・深まる防御ダウン・かばった後)。使い手の技にその能力が無い時は、専用武器の技に替える(空振りさせない)
+const BEAT_QUEST_ARM_UNIQ_TECH = Object.freeze({
+  u_bell: Object.freeze(['regen', 'regen.b', 'ゆれる鈴の音/ぷるんと鳴らす/満ちる響き/あふれる鈴の歌']),
+  u_axe: Object.freeze(['defDown', 'defDown.d', '根を張る刃/足もと縛り/絡みつく大根/大地の根しばり']),
+  u_gauntlet: Object.freeze(['cover', 'cover.c', '曲がり角の番/通せんぼ/迷路の守り手/出口なしの構え']),
+});
+const beatQuestArmUniqSeries = (w, sp) => {
+  const U = BEAT_QUEST_ARM_ALL_ON && Object.hasOwn(BEAT_QUEST_ARM_ALL, sp) && Object.hasOwn(BEAT_QUEST_ARM_UNIQ_TECH, String(w.uniq)) ? BEAT_QUEST_ARM_UNIQ_TECH[w.uniq] : null; if (!U) return null;
+  const own = [1, 2, 3].map((n) => BEAT_QUEST_ARM_TRIAL[sp][w.form + n]).find((s) => s && s[0] === U[0]), G = BEAT_QUEST_ARM_GRADES[U[1]];
+  return own || [G.fx, G.turns, ...U[2].split('/').map((name, i) => [name, ...G.rows[i]])];
+};
 const beatQuestArmRankTech = (w, sp, second = false) => {
-  const line = beatQuestArmLineOf(w, sp), series = BEAT_QUEST_ARM_TRIAL[sp][w.form + line];
+  const line = beatQuestArmLineOf(w, sp), series = beatQuestArmUniqSeries(w, sp) || BEAT_QUEST_ARM_TRIAL[sp][w.form + line];
   if (!series) return null;
   const tier = Math.min(16, Math.max(1, Math.floor(Number(w.tier) || 1))) - 1;
   const band = Math.floor(tier / 4), step = tier % 4;
@@ -413,15 +447,16 @@ const beatQuestArmRankTech = (w, sp, second = false) => {
   const guts = base ? cost : Math.max(5, cost - Math.round((grow + 8 * step) / 8));
   const say = BEAT_QUEST_ARM_EFFECT_LABEL[effect](amount);
   const armRole = { [effect]: flat ? amount : amount / 100, turns, say };
-  return { id: `wa:${w.uid}${second ? ':2' : ''}`, from: 'arm', uid: w.uid, form: w.form, by: sp, ...(line > 1 ? { line } : {}), name, kind: 'best', dist: [], habit: '',
+  const island = !second && typeof beatQuestIslandUniqueOf === 'function' && beatQuestIslandUniqueOf(w); // 島の専用武器の働きは、1つ目の技に付く
+  return { id: `wa:${w.uid}${second ? ':2' : ''}`, from: 'arm', uid: w.uid, form: w.form, by: sp, ...(line > 1 ? { line } : {}), ...(island ? { islandUq: island.ep } : {}), name, kind: 'best', dist: [], habit: '',
     power, rank, guts, armRole, say, fxUp: 1, ...(!base ? { help: say, up: beatQuestArmAtkUp(w) } : {}) };
 };
 const beatQuestArmTech = (w, sp = '') => {
-  if (w && beatQuestArmTrial(sp)) return beatQuestArmRankTech(w, sp);
-  const line = beatQuestArmLineOf(w, sp), R = beatQuestArmRoleOf(w && w.form, sp, line), help = !!R && beatQuestArmHelpOf(w.form, sp, line), up = beatQuestArmAtkUp(w), fx = beatQuestArmFxUp(w), fxUp = help ? fx + (up - fx) * BEAT_QUEST_ARM_HELP_GROW : fx; if (!R) return null; // up … 武器の育ちの倍率(総合力が読む)
+  const rank = w && beatQuestArmTrial(sp) && !beatQuestPortLegend(w) && beatQuestArmRankTech(w, sp); if (rank) return rank; // 種族の表に行が無い武器は、下の、武器の種類ごとの技へ戻る(技が出ない・札が落ちるのを防ぐ)
+  const line = beatQuestArmLineOf(w, sp), R = beatQuestPortLegend(w) || beatQuestArmRoleOf(w && w.form, sp, line), help = !!R && !R.ep && beatQuestArmHelpOf(w.form, sp, line), up = beatQuestArmAtkUp(w), fx = beatQuestArmFxUp(w), fxUp = help ? fx + (up - fx) * BEAT_QUEST_ARM_HELP_GROW : fx, island = typeof beatQuestIslandUniqueOf === 'function' && beatQuestIslandUniqueOf(w); if (!R) return null; // up … 武器の育ちの倍率(総合力が読む)
   // 体験版以外でも、鏡の反射率は同じ装備ランク・レア度の主技にそろえる。
   const mirror = R.reflect && beatQuestArmRankTech(w, 'Suezo');
-  return { id: `wa:${w.uid}`, from: 'arm', uid: w.uid, form: w.form, by: sp, ...(line > 1 ? { line } : {}), name: (typeof beatQuestArmMoveName === 'function' && beatQuestArmMoveName(sp, w.form, w.tier, line)) || BEAT_QUEST_ARM_TECH_NAMES[w.form], kind: 'best', dist: [], habit: '', power: help ? 0 : Math.round(R.power * up * 10) / 10, ...(help ? { help: beatQuestArmHelpText(R, fxUp), up } : {}), rank: R.rank, guts: R.guts, fxUp, say: R.say, ...(mirror ? { reflect: mirror.armRole.reflect, say: mirror.say } : {}) };
+  return { id: `wa:${w.uid}`, from: 'arm', uid: w.uid, form: w.form, by: sp, ...(line > 1 ? { line } : {}), ...(R.ep ? { legend: R.ep } : {}), ...(island ? { islandUq: island.ep } : {}), name: R.move || (typeof beatQuestArmMoveName === 'function' && beatQuestArmMoveName(sp, w.form, w.tier, line)) || BEAT_QUEST_ARM_TECH_NAMES[w.form], kind: 'best', dist: [], habit: '', power: help ? 0 : Math.round(R.power * up * 10) / 10, ...(help ? { help: beatQuestArmHelpText(R, fxUp), up } : {}), rank: R.rank, guts: R.guts, fxUp, say: R.say, ...(mirror ? { reflect: mirror.armRole.reflect, say: mirror.say } : {}) };
 };
 
 const beatQuestArmTechs = (w, sp) => {
@@ -469,7 +504,7 @@ const beatQuestArmHit = (st, i, t, { good = false } = {}) => {
   const own = combo + n * (R.spendBuff || R.spendWeak || R.perWeak || 0) + (R.first && !st.armActed ? R.first : 0) + (R.vsDefDown && beatQuestArmOn(foe.ad, 'defDown') > 0 ? R.vsDefDown : 0);
   const mul = (1 + beatQuestArmOn(m.ab, 'atkUp')) * (1 + beatQuestArmOn(foe.ad, 'defDown')) * (good ? 1 + beatQuestArmOn(foe.ad, 'elWeak') : 1) * (1 + own);
   const T = st.tl ? beatQuestTalentHit(st, i, t) : null; // 能力・刻印・専用武器(39-beat-quest-talent.jsx)。武器のつながりの上限の外で掛ける
-  return { mul: Math.min(BEAT_QUEST_ARM_RULE.mulMax, mul) * (T ? T.mul : 1), own, n, crit: (R.crit || 0) + (T ? T.crit : 0), pierce: R.pierce || 0 };
+  return { mul: Math.min(BEAT_QUEST_ARM_RULE.mulMax, mul) * (T ? T.mul : 1), own, n, crit: (R.crit || 0) + (T ? T.crit : 0), pierce: (R.pierce || 0) + (st.islandGear ? beatQuestIslandPierce(st, i, t) : 0) };
 };
 // 同じ効果は重ねない。「大きさ × 残り」が同じか上の時だけ入れ替える
 const beatQuestArmPut = (box, id, v, t) => { const x = box[id]; if (v > 0 && t > 0 && (!x || !(x.t > 0) || x.v * x.t <= v * t)) box[id] = { v, t }; };
@@ -486,6 +521,7 @@ const beatQuestArmApply = (st, i, t, p, dmg = 0) => {
     if (R?.lastStand) { st.flag = { i, active: true, until: st.round + 1 }; out.push('lastStand'); } // 記録に残す(無いと、結果の札に「変化なし」と出る)
   }
   if (!R) return out;
+  const weakCount = st.islandGear ? beatQuestArmCount(st.foe.ad, BEAT_QUEST_ARM_WEAKS) : 0; // 島の鎌だけが読む。使い切る前に数える
   const m = st.members[i], foe = st.foe, rate = st.tl ? beatQuestTalentRate(m, beatQuestArmRate(p)) : beatQuestArmRate(p), healUp = beatQuestArmHealUp(st, m, 'drain');
   const fx = (id) => beatQuestArmFxNow(st, m, t, id, p);
   const turns = (R.turns || 0) + (rate + 1e-9 >= BEAT_QUEST_ARM_RULE.long ? 1 : 0), up = st.members.filter((x) => x.hp > 0);
@@ -499,18 +535,20 @@ const beatQuestArmApply = (st, i, t, p, dmg = 0) => {
     if (R.longWeak && beatQuestArmCount(foe.ad, BEAT_QUEST_ARM_WEAKS)) { for (const x of Object.values(foe.ad)) if (x.t > 0) x.t += R.longWeak; out.push('longWeak'); }
     if (R.stagger) { foe.stag = Math.max(Number(foe.stag) || 0, fx('stagger')); out.push('stagger'); }
   }
+  const patient = R.weakest ? st.members[beatQuestArmWeakest(st)] : null;
   for (const x of up) {
     x.ab = x.ab || {};
     for (const id of BEAT_QUEST_ARM_BUFFS) if (R[id]) beatQuestArmPut(x.ab, id, fx(id), turns + (st.tl ? beatQuestTalentLong(m) : 0));
     if (R.longBuff) for (const b of Object.values(x.ab)) if (b.t > 0) b.t += R.longBuff;
     if (R.teamGuts && Number.isFinite(x.guts)) x.guts = Math.min(beatQuestGutsMaxOf(x), x.guts + Math.round(fx('teamGuts')));
-    if (R.heal) x.hp = Math.min(x.hpMax, x.hp + Math.round(x.hpMax * fx('heal')));
+    if (R.heal && (!R.weakest || patient === x)) x.hp = Math.min(x.hpMax, x.hp + Math.round(x.hpMax * fx('heal')));
   }
   for (const id of [...BEAT_QUEST_ARM_BUFFS, 'longBuff', 'teamGuts', 'heal']) if (R[id]) out.push(id);
   if (R.revive) { const down = st.members.find((x) => !(x.hp > 0)); if (down) { down.hp = Math.max(1, Math.round(down.hpMax * fx('revive'))); down.ab = {}; down.ac = null; st.rv = st.members.indexOf(down); out.push('revive'); } }
   if (R.cover && m.hp > 0) { m.ac = { v: fx('cover'), t: turns }; out.push('cover'); }
   if (R.taunt) beatQuestHateAdd(st, i, R.taunt); if (R.calm) beatQuestHateAdd(st, i, -R.calm);
   if (R.wall) { st.aw = Math.max(Number(st.aw) || 0, fx('wall')); out.push('wall'); }
+  if (st.islandGear && (t.islandUq || t.legend === 30)) beatQuestIslandArmApply(st, i, t, p, weakCount, out);
   return out;
 };
 // 敵の攻撃に掛ける数(隊全体)と、受ける子ごとの数。守りを全部重ねても foeMin は残す
@@ -537,15 +575,24 @@ const beatQuestArmSurvive = (st, i, before, damage) => {
 // 1回分のダメージを、かばいこみで当てる(返すのは、かばった分)。vs … 1体ごとの受けたダメージの並び(ここへ足す)
 const beatQuestArmHurt = (st, j, e, floor = 0, vs = []) => {
   if (beatQuestExDodge(st, j, e)) return 0;
-  const c = beatQuestArmCover(st, j, e), f = st.foe, took = (k, v) => {
-    const dmg = st.members[k].itemFight ? beatQuestItemsTaken(st.members[k], v) : v;
-    const before = st.members[k].hp, hurt = beatQuestExSuffer(st, k, dmg, floor);
+  const c = beatQuestArmCover(st, j, e), f = st.foe;
+  const took = (k, v) => {
+    const prior = vs[k] || 0;
+    if (st.members[k].itemFight) v = beatQuestItemsTaken(st.members[k], v);
+    // 港の周回・修行は、かばった分を含む1手の合計も保護する。物語は計算した被害をそのまま使う。
+    if (st.run?.ch >= 2 && ((st.run.lap && f.port) || st.run.train)) {
+      const m = st.members[k];
+      v = Math.min(v, Math.max(0, m.hpMax - 1 - prior) + (Number(m.sh) || 0));
+    }
+    if (st.members[k].shell) v = Math.round(v * 0.8); // 波止場の手甲
+    const before = st.members[k].hp, hurt = beatQuestExSuffer(st, k, v, floor);
     if (BEAT_QUEST_ARM_NEW4) beatQuestArmSurvive(st, k, before, hurt);
-    vs[k] = (vs[k] || 0) + hurt;
+    vs[k] = prior + hurt;
   };
   took(j, e - c.moved);
   if (c.to >= 0) {
     if (st.tl && c.moved > 0) st.members[c.to].tl.cov = 1;
+    if (c.moved > 0 && st.members[c.to].shellCover) st.members[c.to].nextShell = true; // 波止場の手甲
     took(c.to, c.moved);
     // 返した分で敵は倒れない(1は残す)。数えるのは本当に減った分だけ・もう倒れている敵には返さない
     if (f.hp > 0) { const was = f.hp; f.hp = Math.max(1, was - c.back); st.dealt += was - f.hp; }
@@ -558,7 +605,7 @@ const beatQuestArmApplyLog = (st, i, t, p, dmg = 0) => {
   return { fx, heal: up.reduce((n, v) => n + v, 0), rise: st.members.findIndex((m, k) => !(h0[k] > 0) && m.hp > 0) };
 };
 // ── 画面の説明 ── 名前は1か所(記録・効果の窓が読む)。数字は下の beatQuestArmRows が、戦いと同じ計算から出す
-const BEAT_QUEST_ARM_FX_NAMES = Object.freeze({ teamGuts: 'ガッツ回復', heal: 'ライフ回復', regen: '毎ラウンド回復', revive: '復活', atkUp: '与ダメージ増加', defUp: '被ダメージ減少', defDown: '防御ダウン', atkDown: '攻撃ダウン', elWeak: '属性の弱み', stagger: 'ひるみ', wall: '守り', cover: 'かばう', longBuff: '強化を延長', longWeak: '弱体を延長', spendBuff: '強化を消費', spendWeak: '弱体を消費', drain: '吸収', lastStand: '致死回避' });
+const BEAT_QUEST_ARM_FX_NAMES = Object.freeze({ teamGuts: 'ガッツ回復', heal: 'ライフ回復', regen: '毎ラウンド回復', revive: '復活', atkUp: '与ダメージ増加', defUp: '被ダメージ減少', defDown: '防御ダウン', atkDown: '攻撃ダウン', elWeak: '属性の弱み', stagger: 'ひるみ', wall: '守り', cover: 'かばう', longBuff: '強化を延長', longWeak: '弱体を延長', spendBuff: '強化を消費', spendWeak: '弱体を消費', drain: '吸収', lastStand: '致死回避', gravity: '追い打ち', islandBell: '八音の回復' });
 const BEAT_QUEST_ARM_FX_SAY = Object.freeze({ // [何が, だれに(空なら書かない), 数の前の印, 点で書くか]
   teamGuts: ['ガッツ', '味方全員', '+', true], heal: ['ライフ回復', '味方全員', ''], regen: ['毎ラウンドのライフ回復', '味方全員', ''], revive: ['復活（復活時のライフ）', '戦闘不能の味方1体', ''],
   atkUp: ['与ダメージ', '味方全員', '+'], defUp: ['被ダメージ', '味方全員', '−'], defDown: ['敵の被ダメージ', '', '+'], atkDown: ['敵の攻撃', '', '−'], elWeak: ['有利属性ダメージ', '味方全員', '+'],
@@ -574,10 +621,12 @@ const beatQuestArmHelpText = (R, up) => { const v = (id) => Math.min(BEAT_QUEST_
   return [R.cover ? `かばう ${pc('cover')}` : '', R.regen ? `継続回復 ${pc('regen')}` : '', R.heal ? `回復 ${pc('heal')}` : '', R.revive ? '復活' : '', R.defUp ? `被ダメージ −${pc('defUp')}` : '', R.wall ? `次の被弾 −${pc('wall')}` : '', R.teamGuts ? `ガッツ +${Math.round(v('teamGuts'))}` : ''].filter(Boolean).join('・'); };
 // 技の効果の説明の並び。graded … 成績で変わる物 { id, name, who, at: [{ rate, s 数, turns }] }(at は成績の高い順)/ それ以外は { id, text }
 const beatQuestArmRows = (st, m, t) => {
+  if (t && t.legend === 30) return beatQuestGravityRows(m, t);
   const R = beatQuestTechRole(t), out = []; if (!R) return out; const pc = (v) => `${Math.round(v * 100)}%`, healUp = beatQuestArmHealUp(st, m, 'drain'), long = st.tl ? beatQuestTalentLong(m) : 0, linger = st.tl && m.tl.linger > 0 ? 1 : 0;
   for (const [id, [name, who, sign, point]] of Object.entries(BEAT_QUEST_ARM_FX_SAY)) if (R[id]) {
     const more = BEAT_QUEST_ARM_BUFFS.includes(id) ? long : BEAT_QUEST_ARM_WEAKS.includes(id) ? linger : 0;
-    out.push({ id, name, who, at: BEAT_QUEST_ARM_RULE.grades.map(([rate]) => { const v = beatQuestArmFxNow(st, m, t, id, rate); return { rate, s: `${sign}${point ? Math.round(v) : beatQuestArmPercent(id, v) + '%'}`, turns: R.turns ? R.turns + (rate >= BEAT_QUEST_ARM_RULE.long ? 1 : 0) + more : 0 }; }) });
+    const target = R.weakest && id === 'heal' ? '残りライフの割合が最低の味方1体' : who;
+    out.push({ id, name, who: target, at: BEAT_QUEST_ARM_RULE.grades.map(([rate]) => { const v = beatQuestArmFxNow(st, m, t, id, rate); return { rate, s: `${sign}${point ? Math.round(v) : beatQuestArmPercent(id, v) + '%'}`, turns: R.turns ? R.turns + (rate >= BEAT_QUEST_ARM_RULE.long ? 1 : 0) + more : 0 }; }) });
   }
   const add = (id, text) => { if (R[id]) out.push({ id, text }); };
   add('reload', '次のラウンドはこの技だけ使用不可');
@@ -589,10 +638,11 @@ const beatQuestArmRows = (st, m, t) => {
   add('first', `この技のダメージ：ラウンドの1手目は +${pc(R.first)}`); add('vsDefDown', `この技のダメージ：敵が防御ダウン中は +${pc(R.vsDefDown)}`);
   add('crit', `クリティカル率：+${R.crit}`); add('pierce', `敵の防御を無視：${pc(R.pierce)}`); add('drain', `ライフ吸収：与ダメージの${pc(R.drain * healUp)}（最大ライフの${pc(BEAT_QUEST_ARM_RULE.drainMax)}まで）`);
   if (R.cover) out.push({ id: 'coverBack', text: `かばったダメージの${pc(BEAT_QUEST_ARM_RULE.coverBack)}を敵へ返す` });
+  if (t.islandUq) out.push({ id: 'islandUq', text: beatQuestIslandUniqueText(t.islandUq) });
   add('taunt', `ヘイト：+${R.taunt}`); add('calm', `ヘイト：−${R.calm}`);
   return out;
 };
-const beatQuestArmGuardTech = (t) => !!t && t.from === 'arm' && (!!t.help || (!(t.line > 1) && BEAT_QUEST_ARM_GUARDS.includes(t.form))); // 味方だけを助ける技と、1つめの守りと回復の武器
+const beatQuestArmGuardTech = (t) => !!t && t.from === 'arm' && (!!t.help || (!t.armRole && !(t.line > 1) && BEAT_QUEST_ARM_GUARDS.includes(t.form))); // 味方だけを助ける技と、(段の表に無い)1つめの守りと回復の武器
 // 敵の番が終わったら、次の1回だけの物(ひるみ・守り)を使い切る
 const beatQuestArmFoeDone = (st) => {
   st.foe.stag = 0; st.aw = 0; beatQuestExFoeDone(st);
@@ -756,14 +806,14 @@ const BEAT_QUEST_ARM_STAT_ROWS = Object.freeze([['atk', '攻撃'], ['hp', 'ラ�
 const beatQuestArmStatText = (w) => { const s = beatQuestArmStatOf(w); return BEAT_QUEST_ARM_STAT_ROWS.filter(([k]) => s[k]).map(([k, name]) => `${name}${s[k] > 0 ? '+' : '−'}${Math.abs(s[k])}`); };
 const beatQuestArmStatMain = (w) => { const s = beatQuestArmStatOf(w); return BEAT_QUEST_ARM_STAT_ROWS.slice(0, 3).map(([k, name]) => [name, s[k]]).sort((a, b) => b[1] - a[1])[0]; };
 // 味方が武器の能力で強くなった割合だけ、敵も強くする(社長 r1226-591「敵の難易度曲線は同じラインになるように」)。[敵の強さの番号, ライフの倍率, 攻撃の倍率]。間は線でつなぐ
-//   数は、落ちた武器を順に持ち替えて進む隊で測った、攻め・耐える力の伸び(第1話の案内の3戦はそのまま)
-const BEAT_QUEST_ARM_FOE_UP = Object.freeze([[1, 1, 1], [2, 1.078, 1.058], [3, 1.125, 1.08], [4, 1.137, 1.095], [5, 1.166, 1.107], [6, 1.2, 1.128], [7, 1.22, 1.147], [8, 1.226, 1.152], [9, 1.233, 1.158], [10, 1.24, 1.168]]);
+//   11から先は第2章だけ。数は、落ちた武器を順に持ち替えて進む隊で測った、攻め・耐える力の伸び(第1話の案内の3戦はそのまま)
+const BEAT_QUEST_ARM_FOE_UP = Object.freeze([[1, 1, 1], [2, 1.078, 1.058], [3, 1.125, 1.08], [4, 1.137, 1.095], [5, 1.166, 1.107], [6, 1.2, 1.128], [7, 1.22, 1.147], [8, 1.226, 1.152], [9, 1.233, 1.158], [10, 1.24, 1.168], [11, 1.26, 1.2], [13, 1.28, 1.24], [16, 1.32, 1.28], [20, 1.36, 1.32]]);
 const beatQuestArmFoeUp = (lv) => {
   const L = BEAT_QUEST_ARM_FOE_UP, x = Math.max(1, Number(lv) || 1), k = L.findIndex((r) => r[0] >= x);
   if (k < 0) return L[L.length - 1].slice(1); if (k === 0 || L[k][0] === x) return L[k].slice(1);
   const a = L[k - 1], b = L[k], u = (x - a[0]) / (b[0] - a[0]); return [1, 2].map((i) => a[i] + (b[i] - a[i]) * u);
 };
-const beatQuestArmBegin = (st, party, equip, carry) => {
+const beatQuestArmBegin = (st, party, equip, carry, ch = 0) => {
   const statOn = !BEAT_QUEST_TURN_BOSSES.some((x) => x.id === st.bossId);
   st.armed = true; st.armActed = false; st.aw = 0;
   st.members.forEach((m, i) => {
@@ -779,7 +829,7 @@ const beatQuestArmBegin = (st, party, equip, carry) => {
     m.guts = BEAT_QUEST_ARM_RULE.gutsStart; m.ab = (c && c.ab) || {}; m.ac = null;
     // だれでもどの武器も持てるので、武器の技は「ちから」「かしこさ」の高い方で撃つ
     const kind = (Number(m.wise) || 0) > (Number(m.pow) || 0) ? 'wise' : 'pow';
-    const wt = beatQuestArmsOf(equip.armWield, equip.arms, key, equip.armSlots || 1).flatMap((w) => beatQuestArmTechs(w, m.sp)).filter(Boolean).map((t) => ({ ...(typeof beatQuestGcTech === 'function' ? beatQuestGcTech(t, m.fx) : t), kind }));
+    const wt = beatQuestArmsOf(equip.armWield, equip.arms, key, equip.armSlots || 1).flatMap((w) => beatQuestArmTechs(w, m.sp)).filter(Boolean).map((t) => ({ ...t, kind }));
     m.wt = Object.fromEntries(wt.map((t) => [t.id, t]));
     if (typeof BEAT_QUEST_WIELD === 'object') BEAT_QUEST_WIELD.begin(m, beatQuestArmsOf(equip.armWield, equip.arms, key, equip.armSlots || 1), equip, key); // 見た目だけ
     // 空いた枠は、その子の自分の技で埋まる(武器0本でも遊べる)
@@ -797,8 +847,9 @@ const beatQuestArmBegin = (st, party, equip, carry) => {
   const f = st.foe; f.quirks = beatQuestQuirksOf(st.bossId, f.kind); f.acts = 0; f.actAt = 0; f.cheer = 0; f.ad = {}; f.stag = 0;
   const no = /^bq_story_(\d+)$/.exec(String(st.bossId || '')), F = no && f.kind === 'boss' && BEAT_QUEST_ARM_FOE[no[1]];
   if (F) { if (F.hp) f.hpMax = f.hp = F.hp; if (F.atk) for (const k of ['atk', 'pow', 'wise']) f[k] = Math.max(1, Math.round(f[k] * F.atk)); }
-  if (statOn) { const [h, a] = beatQuestArmFoeUp(no ? Number(no[1]) : f.lv); f.hpMax = Math.max(1, Math.round(f.hpMax * h)); f.hp = f.hpMax; for (const k of ['atk', 'pow', 'wise']) if (Number.isFinite(f[k])) f[k] = Math.max(1, Math.round(f[k] * a)); }
+  if (statOn) { const [h, a] = beatQuestArmFoeUp(Math.min(ch >= 2 ? Infinity : 10, no ? Number(no[1]) : f.lv)); /* 第1章の場所(修行の Lv11〜16 も)は、公開している強さのまま10で止める */ f.hpMax = Math.max(1, Math.round(f.hpMax * h)); f.hp = f.hpMax; for (const k of ['atk', 'pow', 'wise']) if (Number.isFinite(f[k])) f[k] = Math.max(1, Math.round(f[k] * a)); }
   if (equip.talent) beatQuestTalentBegin(st, party, equip); // 渡すのは公開の印が入の時だけ(beatQuestEquipOf)
+  if (st.members.some((m) => Object.values(m.wt).some((t) => t.islandUq || t.legend === 30))) st.islandGear = {}; // 島の武器の数えは、持って出た戦いだけ
   // ガッツの刻印: 上限を上げてから、始めのガッツを足す(今週のボスには足さない)
   if (statOn) st.members.forEach((m) => { m.keepOn = 1; const cap = Math.round(beatQuestArmKeep(m, 'gutsCap')); if (cap) m.gutsMax = BEAT_QUEST_GUTS_MAX + cap; if (Number.isFinite(m.guts)) m.guts = Math.min(beatQuestGutsMaxOf(m), m.guts + Math.round(beatQuestArmKeep(m, 'gutsStart'))); });
 };
@@ -809,7 +860,7 @@ const beatQuestNormalizeArm = (raw) => {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   if (typeof raw.uid !== 'string' || !/^[\w-]{1,40}$/.test(raw.uid) || !beatQuestArmRoleOf(raw.form) || !Object.hasOwn(BEAT_QUEST_ARM_GROW.rarity, raw.rarity)) return null;
   const tier = beatQuestWeaponTierClamp(raw.form, beatQuestArmInt(raw.tier, 1, 99, 1));
-  return { uid: raw.uid, form: raw.form, rarity: raw.rarity, tier, plus: beatQuestArmInt(raw.plus, 0, beatQuestWeaponPlusMax(tier), 0), dup: beatQuestArmInt(raw.dup, 0, BEAT_QUEST_ARM_GROW.dupMax, 0), ...(raw.lock === true ? { lock: true } : {}), ...(raw.isNew === true ? { isNew: true } : {}),
+  return { uid: raw.uid, form: raw.form, rarity: raw.rarity, tier, plus: beatQuestArmInt(raw.plus, 0, beatQuestWeaponPlusRead(tier), 0), dup: beatQuestArmInt(raw.dup, 0, BEAT_QUEST_ARM_GROW.dupMax, 0), ...(raw.lock === true ? { lock: true } : {}), ...(raw.lb === true ? { lb: true } : {}), ...(raw.isNew === true ? { isNew: true } : {}),
     ...(Array.isArray(raw.insc) && raw.insc.length ? { insc: raw.insc } : {}), ...(typeof raw.uniq === 'string' && raw.uniq ? { uniq: raw.uniq } : {}), ...(typeof raw.nick === 'string' && raw.nick.trim() ? { nick: raw.nick } : {}), ...(Array.isArray(raw.dye) && raw.dye.length ? { dye: raw.dye } : {}), ...(Number.isInteger(raw.line) && raw.line > 1 && raw.line < 100 ? { line: raw.line } : {}) }; // line … 技の系統(無ければ1つめ。知らない番号も捨てない)。刻印と専用の印は読んだまま持つ(知らない物も捨てない)。使える物だけを選ぶのは beatQuestArmInscOf・beatQuestUniqueOf
 };
 // 読めない1本は使わないが、捨てずに keep へ残して書き戻す(新しい版で足した武器を、古い版で開いて失わないため)。袋の上限を超えた分・同じ uid の2本目も同じ
@@ -822,17 +873,23 @@ const beatQuestNormalizeArms = (raw) => {
   }
   const { items: _items, v: _v, ...rest } = beatQuestArmBox(raw) ? raw : {};
   // gifts … お話で渡した武器の印(39-beat-quest-arm-gift.jsx)。知らない印も rest に残して書き戻す
-  return { v: 3, items, keep, gifts: Array.isArray(rest.gifts) ? [...new Set(rest.gifts.filter((x) => typeof x === 'string'))] : [], raw: { own, rest } };
+  return { v: 3, items, keep, gifts: Array.isArray(rest.gifts) ? [...new Set(rest.gifts.filter((x) => typeof x === 'string'))] : [], met: Array.isArray(rest.met) ? [...new Set(rest.met.filter((x) => typeof x === 'string'))] : [], raw: { own, rest } };
 };
+// 見つけた品の覚え(図鑑)。met … 「形-装備ランク」の並び(例 sword-3)。専用武器は「形-専用の印」(例 hammer-u_hammer)。分解・重ねるで手元から無くなっても残す
+const beatQuestArmMetId = (w) => (w ? `${w.form}-${w.uniq || w.tier}` : '');
+const beatQuestArmsMet = (arms) => [...new Set([...((arms && arms.met) || []), ...((arms && arms.items) || []).map(beatQuestArmMetId).filter(Boolean)])];
+// 武器を書き換える時に、前から有った品と増えた品の両方を覚える(BEAT_QUEST_STORE.update が通す)
+const beatQuestArmsMeet = (before, after) => { const met = [...new Set([...beatQuestArmsMet(before), ...beatQuestArmsMet(after)])]; return met.length === (after.met || []).length ? after : { ...after, met }; };
 const beatQuestArmsForSave = (arms) => {
   const { own = {}, rest = {} } = arms.raw || {};
   const back = (w) => {
     const x = Object.hasOwn(own, w.uid) ? own[w.uid] : null, was = x && beatQuestNormalizeArm(x); if (!was) return w;
-    const out = { ...x }; for (const k of ['form', 'rarity', 'tier', 'plus', 'dup', 'lock', 'isNew', 'insc', 'uniq', 'nick', 'dye', 'line']) if (w[k] !== was[k]) { if (w[k] === undefined) delete out[k]; else out[k] = w[k]; }
+    const out = { ...x }; for (const k of ['form', 'rarity', 'tier', 'plus', 'dup', 'lock', 'lb', 'isNew', 'insc', 'uniq', 'nick', 'dye', 'line']) if (w[k] !== was[k]) { if (w[k] === undefined) delete out[k]; else out[k] = w[k]; }
     return out;
   };
   const old = Array.isArray(rest.gifts) ? rest.gifts : [], add = (Array.isArray(arms.gifts) ? arms.gifts : []).filter((x) => !old.includes(x));
-  return { ...rest, v: 3, items: [...arms.items.map(back), ...(Array.isArray(arms.keep) ? arms.keep : [])], ...(add.length ? { gifts: [...old, ...add] } : {}) };
+  const metOld = Array.isArray(rest.met) ? rest.met : [], metAdd = (Array.isArray(arms.met) ? arms.met : []).filter((x) => !metOld.includes(x));
+  return { ...rest, v: 3, items: [...arms.items.map(back), ...(Array.isArray(arms.keep) ? arms.keep : [])], ...(add.length ? { gifts: [...old, ...add] } : {}), ...(metAdd.length ? { met: [...metOld, ...metAdd] } : {}) };
 };
 // 持ち方: 1体4枠。持ち物に無い uid は空き・同じ1本は先の枠だけ
 const beatQuestNormalizeArmWield = (raw, arms) => {

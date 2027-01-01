@@ -9,6 +9,7 @@
 //   ・事件簿を閉じると、従来どおり知らせが出る。勝手に読み込み直さない
 //   ・「あとで更新する」で閉じられる(これまでどおり)
 //   ・例外が出ない
+require('../boot/auto-seed').ownStories('HOME の案内と更新の知らせそのものを確かめる'); // お話の種を自動で入れない
 const http = require('http');
 const path = require('path');
 const fs = require('fs');

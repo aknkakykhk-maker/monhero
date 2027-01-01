@@ -7,9 +7,12 @@
 - `bout-next-same.js` 次の技の絵を先に作っても、試合の絵が同じかを点ごとに比べる検査
 - `bout-stall.js` 本物の画面で流して、50msより長い止まりが、いつ・どの処理で起きたか(`new --match pandora --gpu --dev --sec 28`)。ほかの重い物と同時に回さない
 - `bout-shoot.js` 本物の試合の画面で撮る(見本の試合 約31秒・1技ずつ・全技)。使い方はファイルの頭
+- `bout-draw-hash.js` 技を決まった時刻で描かせて、画素のしるしを出す。2つの版の見た目が1画素も変わっていないかを比べる(1回に1技)
 - `bout-see.sh` 1技のコマを大きく並べる(作りながら見る用)/ `bout-check5.sh` 小さい相手・よけ・ガード・とどめ・攻め手が右の5通りを1枚に
 - `bout-techs-check.js` 全349技に絵が付いているかの検査
 - `bout-floriel.js` フロリエルの、試合に本当に出る18個の名前(共通の表とは名前がちがう)/ `floriel-se.js`・`floriel-se-fit.py` その音の組み立てと、大きさ合わせ
 - `bout-se-mix.py` 動画のコマに、ゲームと同じ決まりで音を重ねる / `bout-se-pair.sh` 2つの技を左右に並べる
 - `bout-techs.js` 技ごとの「何が起きる技か」(もとの表は `docs/progress/monsuc-bout-20261222/TECHS.md`)
 - `bout-log.js` 見本の試合の記録(数字は作り物。ゲームの計算は使わない)
+- 描き直しの前後を見せる道具: `bout-shoot.js --old <前の技のファイル> --old-se <前の音の表>`(前の姿で撮る)→ `bout-pair-film.py`(前 → 後の動画・音つき)/ `bout-gap.js`(前後のコマの間隔。処理4倍遅く)/ `bout-zoom.py`(付け根と継ぎ目を5倍で見る)
+- 1体をまとめて作る時の道具: `bout-row.sh`(1技1行の並べ写真)/ `bout-tex-sheet.js`(小さな絵の一覧)/ `bout-film-pair.sh` → `bout-pair-film.py`・`bout-pair-atari.py`・`bout-real-sheet.py`(前後の動画・写真)/ `bout-gap.js --fill --dsf 2 --now <フォルダ>`(1コマを塗る時間を 前・今・後 で比べる)

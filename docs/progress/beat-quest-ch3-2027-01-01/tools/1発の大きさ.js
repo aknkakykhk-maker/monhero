@@ -1,0 +1,6 @@
+// ボスの1発が、最大ライフの何割か(成績80%で防いだ時)。第11〜30話を並べる(約80秒)。 node docs/progress/beat-quest-ch3-2027-01-01/tools/1発の大きさ.js
+const T=require('path').resolve(__dirname,'../../../../tools/mode')+'/';const {journey}=require(T+'beat-quest-port-journey'),{Q,fight}=require(T+'beat-quest-port-run');
+const std={ex:true,laps:3,practice:3,forge:true,perks:true,armorForge:true,between:true,learn:true,lifeFromPort:true,rate:.8,measureFrom:11};
+const st={};const by={};
+for(const [p,k] of [['Mocchi',0],['Tiger',1],['Suezo',2],['Pixie',3],['Golem',4],['Ham',5]])journey(p,{...std,measure:(s,o,settle)=>{for(let i=0;i<3;i++){fight(structuredClone(s),{...o,seed:o.seed+i*7,trace:(b,a,now)=>{if(now.who!=='foe'||b.foe.kind!=='boss')return;const l=a.log[b.log.length];if(l?.k!=='foe')return;const r=(st[o.no]=st[o.no]||{one:[],all:[]});l.vs.forEach((v,i)=>{if(v>0){const u=(by[o.no]=by[o.no]||[0,0]);if(b.members[i].hp===b.members[i].hpMax){u[0]++;if(v>=b.members[i].hpMax)u[1]++}}if(v>0)r[l.target==='all'?'all':'one'].push(v/b.members[i].hpMax)})}},settle)}return fight(s,o,settle)}},k,30);
+for(const no in st){const f=a=>{if(!a.length)return'—';a.sort((x,y)=>x-y);return a.length+'発 真ん中'+Math.round(100*a[a.length>>1])+'% 最大'+Math.round(100*a.at(-1))+'%'};console.log(no,'単体',f(st[no].one),'全体',f(st[no].all),' 満タンから1発で倒れた',by[no]?Math.round(100*by[no][1]/by[no][0])+'%('+by[no]+')':'')}

@@ -17,7 +17,8 @@ const BEAT_QUEST_FIELD_CSS = `
 .bqp-field::after{content:'';position:absolute;inset:auto 0 0;height:26%;background:linear-gradient(transparent,#1b120ab0);pointer-events:none}
 .bqp-wide .bqp-field{grid-area:1/1}
 .bqp-bg{position:absolute;inset:-30% 0 0;pointer-events:none;background:var(--bq-ch2-battle-bg,url('images/ui/beat-quest-battle/battle-bg.png')) center 100%/cover no-repeat}
-.bqp-wide .bqp-bg{inset:0;background-position:center 80%}
+.bqp-bg.mg{background-position:center 60%} /* 無限回廊の縦の絵は、床の始まりが上から6割。奥の壁と床の境を、立っているモンスターの後ろへ出す */
+.bqp-wide .bqp-bg{inset:0;background-position:center var(--bq-bg-y,80%)}
 /* 動く背景: 空の雲をゆっくり流し、手前を少しずらす。止まった一枚絵に見せない */
 .bqp-bg i{position:absolute;background:inherit;will-change:transform}
 .bqp-sky{inset:-4% -9%;-webkit-mask-image:linear-gradient(#000 18%,transparent 46%);mask-image:linear-gradient(#000 18%,transparent 46%);animation:bqpSky 26s ease-in-out infinite alternate}
@@ -39,7 +40,7 @@ const BEAT_QUEST_FIELD_CSS = `
 /* ── 敵 ── */
 .bqp-foe-art{position:absolute;right:var(--fr);bottom:var(--fb);width:var(--fw);height:var(--fh)}
 /* 山場の敵: 右の端にそろえ、横に広い敵は幅で縮める。--hw = 絵の体の半分の幅(BEAT_QUEST_FOE_STAGE の hw)・足は絵の上から95.7% */
-.bqp-foe-art.bqfl{--z:min(var(--bh),calc(var(--bw)/var(--hw)/2));width:var(--z);height:var(--z);right:auto;bottom:auto;left:calc(99.5cqw - var(--fr) - var(--z)*(var(--hw) + .5));top:calc(100cqh - var(--fbb,var(--fb)) - var(--z)*.957);transform-origin:50% 96%;pointer-events:none}
+.bqp-foe-art.bqfl{--z:min(calc(var(--bh)*var(--tall,1)),calc(var(--bw)/var(--hw)/2));width:var(--z);height:var(--z);right:auto;bottom:auto;left:calc(99.5cqw - var(--fr) - var(--z)*(var(--hw) + .5));top:calc(100cqh - var(--fbb,var(--fb)) - var(--z)*.957);transform-origin:50% 96%;pointer-events:none}
 /* 縦の、横に広い敵(3 村はずれの手下・7 太鼓): 花や、ばちを持つ手が両側へ広く出るので、少し小さくし、奥の右の1体を左へ寄せて重ねない */
 @container bqcamp (max-aspect-ratio:1/1){.bqp-field:has(:is([data-beat-quest-foe-stage="3"],[data-beat-quest-foe-stage="7"])){--bw:54cqw}.bqp-field:has(:is([data-beat-quest-foe-stage="3"],[data-beat-quest-foe-stage="7"])) .bqp-allies .p2{--l:23.5cqw}}
 /* ── 左上の札(何戦目・苦手・印)と、次の敵の攻撃 ── 上の段 = 札・下の段 = 次の攻撃 */
@@ -128,6 +129,16 @@ const BEAT_QUEST_FIELD_CSS = `
  .bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-allies .p0{--l:3cqw;--b:4cqh;--w:42cqw;--h:33cqh}.bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-allies .p1{--l:-3cqw!important;--b:23cqh;--h:19cqh}.bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-allies .p2{--l:29cqw;--b:23cqh;--h:19cqh}
  .bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-foe-art{--fb:29cqh;--fbb:29cqh;--fh:34cqh;--bh:36cqh}
  .bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-pred{--pb:2px;--pf:20px;gap:0 4px}.bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-pred small{font-size:10px;line-height:1.1}.bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-pred b{flex:0 0 auto;-webkit-text-stroke-width:4px}.bqp-main:not(.bqp-wide) .bqp-field:not(.foeturn) .bqp-pred em{padding:0 6px;font-size:11px;line-height:1.3}
+}
+/* 技や防御の札が多くて、戦場が150pxより低い縦: 絵は小さくしても消さない。敵は順番の顔の左・ダメージの札(--th = 札の上の端)の上に立たせる。EX の板を開いている時と戦利品を選ぶ時は、それぞれの決まり(39-beat-quest-ex-ui.jsx・39-beat-quest-loot.jsx) */
+@container bqpf (max-height:149.9px){
+ .bqv-camp .bqp-main:not(.bqp-wide,[data-bqlo],:has(.bqx-p)) .bqp-field .bqp-foe-art.bqp-foe-art{--th:52px;--fr:calc(136px - 26.5cqw);--fb:var(--th);--fh:calc(100cqh - var(--th) - 44px)}.bqv-camp .bqp-main:not(.bqp-wide,[data-bqlo],:has(.bqx-p)) .bqp-field .bqp-foe-art.bqfl{--fr:108px;--fbb:var(--th);--bh:calc(100cqh - var(--th) - 44px)}
+}
+/* もっと低い時(札の上に立つ所が無い): 味方3体を左へ寄せ、敵はダメージの札の左に並べる。敵の番の順番の顔は、札の裏に半分隠れるので出さない */
+@container bqpf (max-height:127.9px){
+ .bqv-camp .bqp-main:not(.bqp-wide,[data-bqlo],:has(.bqx-p)) .bqp-field .bqp-foe-art.bqp-foe-art{--fr:calc(50cqw + 2px);--fw:17cqw;--fb:5px;--fh:min(46px,100cqh - 70px)}.bqv-camp .bqp-main:not(.bqp-wide,[data-bqlo],:has(.bqx-p)) .bqp-field .bqp-foe-art.bqfl{--fr:calc(50cqw + 4px);--fbb:5px;--bh:min(50px,100cqh - 66px);--bw:20cqw}
+ .bqv-camp .bqp-main:not(.bqp-wide,[data-bqlo],:has(.bqx-p)) .bqp-field .bqp-allies .f{--w:19cqw;--h:min(34px,100cqh - 72px)}.bqv-camp .bqp-main:not(.bqp-wide,[data-bqlo],:has(.bqx-p)) .bqp-field .bqp-allies .p0{--l:6cqw;--b:4px}.bqv-camp .bqp-main:not(.bqp-wide,[data-bqlo],:has(.bqx-p)) .bqp-field .bqp-allies .p1{--l:-3cqw!important;--b:12px}.bqv-camp .bqp-main:not(.bqp-wide,[data-bqlo],:has(.bqx-p)) .bqp-field .bqp-allies .p2{--l:15cqw;--b:12px}
+ .bqv-camp .bqp-main:not(.bqp-wide,[data-bqlo],:has(.bqx-p)) .bqp-field.foeturn .bqp-order{display:none}
 }
 /* ── 横 ── 左に戦場、右に行動。順番の顔は右の端に縦、敵はその左 */
 @container bqcamp (min-aspect-ratio:1/1){

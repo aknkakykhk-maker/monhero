@@ -22,7 +22,9 @@ node tools/ctx.js brief               いまの状態
 - `monster-hero/src/parts/18-*`
 - `monster-hero/src/parts/20-market-notices-help.jsx`
 - `monster-hero/src/parts/21-home-*`
-- `monster-hero/src/parts/21-boot-door.jsx`
+- `monster-hero/src/parts/21-boot-*`
+- `monster-hero/src/parts/21-first-*`
+- `monster-hero/src/parts/21-kept-*`
 - `monster-hero/src/parts/21-ring-*`
 - `monster-hero/src/parts/23-rpg-debug.jsx`
 - `monster-hero/src/parts/25-*`
@@ -90,7 +92,7 @@ node tools/ctx.js brief               いまの状態
 - P/25-storage.jsx・P/26-supabase.jsx は保存データとランキングの土台。変えたら ミハリ確認が要る
 - はじめての人だけに書く印(!wasOnboarded の分岐・finishOnboarding)を足したら、復元で片づける一覧 MH_FIRST_TIMER_MARK_KEYS(data/mhsave-backup.js)にも足す。見張り: node tools/boot/restore-first-timer-marks-check.js
 - モンサクの画面を作る・直す前に docs/reference/line-mf/REF-MAP.md でその画面の行を引き、実物(画像・動画のコマ)を自分の目で見る(要約だけで作らない)
-- モンサクの画面は docs/spec/MONSUC_UI.md の決まり(使い方・数字のそろえ方・結果の出し方・札の形)にそろえる
+- モンサクの画面は docs/spec/MONSUC_UI.md の決まりにそろえる
 
 ## 資料(要る節だけ `node tools/ctx.js doc <ファイル> <見出し>`)
 

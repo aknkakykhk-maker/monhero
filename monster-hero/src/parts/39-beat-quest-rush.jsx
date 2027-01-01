@@ -18,7 +18,7 @@ const beatQuestRushHp = (base, k) => Math.max(1, Math.round(base * BEAT_QUEST_RU
 const BEAT_QUEST_RUSH_CARE = Object.freeze(['bell', 'flute', 'fan', 'tome']);
 const beatQuestRushPick = (st, m, rnd) => {
   const can = (m.techs || []).map((id) => ({ id, t: id && beatQuestTechById(m.sp, id, m) })).filter((x) => x.t && !beatQuestTechLocked(st, m, x.t) && beatQuestTechCost(x.t) <= m.guts); if (!can.length) return null;
-  const care = can.filter((x) => BEAT_QUEST_RUSH_CARE.includes(x.t.form));
+  const care = can.filter((x) => (beatQuestArmBySp(x.t) ? beatQuestArmCares(x.t, []) : BEAT_QUEST_RUSH_CARE.includes(x.t.form)));
   if (care.length && st.members.some((x) => x.hp > 0 && x.hp / x.hpMax < 0.55) && rnd() < 0.75) return care[Math.floor(rnd() * care.length)];
   const hit = can.filter((x) => !x.t.help && (!care.includes(x) || rnd() < 0.3)), l = hit.length ? hit : can.filter((x) => !x.t.help); if (!l.length) return null; /* 助ける技しか撃てない時は、ガッツをためる */ l.sort((x, y) => (y.t.power || 0) - (x.t.power || 0));
   return l[Math.floor(rnd() * rnd() * l.length)];
@@ -28,7 +28,7 @@ const beatQuestRushPerf = (r) => { const marv = Math.max(0, r - 0.2); return { r
 // 成績ごとの1手の平均ダメージと、手下1体の体力。倒れない的に24手ずつ打ってみる。曲の前に1回だけ呼ぶ
 const beatQuestRushPower = ({ no, party, equip, boss, tier = 2, tries = 6 }) => {
   // 手下の種族で効きが2割ほど変わるので、決まった6通りの手下でならす(同じ隊なら毎回同じ数になる)
-  const plans = Array.from({ length: tries }, (_, k) => beatQuestRunPlan({ party, boss, seed: (k + 1) * 977 })[0]); let hp = 0;
+  const plans = Array.from({ length: tries }, (_, k) => beatQuestRunPlan({ party, boss, seed: (k + 1) * 977, mix: true })[0]); let hp = 0;
   const hits = BEAT_QUEST_RUSH_RATES.map((rate, ri) => {
     if (!rate) return 0;
     let sum = 0;

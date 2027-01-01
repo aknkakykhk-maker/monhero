@@ -15,7 +15,7 @@ const beatQuestForceOf = (m) => {
   if (!m) return 0;
   const F = BEAT_QUEST_FORMULA, W = BEAT_QUEST_FORCE, n = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d), atk = Math.max(n(m.pow), n(m.wise));
   const hit = F.atkBase + atk * F.atkStat, life = n(m.hpMax) * (F.defRef + n(m.tough) * F.defTough + atk * F.defSame) / F.defRef;
-  const arms = Object.values(m.wt || {}).filter((t) => t && !String(t.id).endsWith(':2') && beatQuestArmRoleOf(t.form)), kinds = new Set(arms.map((t) => t.form));
+  const arms = Object.values(m.wt || {}).filter((t) => t && !String(t.id).endsWith(':2') && beatQuestArmRoleOf(t.form)), kinds = new Set(arms.map((t) => (!beatQuestArmBySp(t) ? t.form : beatQuestArmHasFx(t, ['regen']) ? 'bell' : beatQuestArmHasFx(t, ['heal', 'revive']) ? (t.form === 'flute' ? 'flute' : 'bell') : ''))); // 28体は、回復する技だけを数える
   // 武器1本の分: 基準威力で each。威力が大きいほど必ず大きい(基準より下は二乗でなだらかに・上は grow の傾きで。つなぎ目の傾きは同じ)。だから、技の威力が上がる持ち替えで総合力は下がらない
   //   味方だけを助ける技は威力が無いので、技ランクの基準威力に育ちの倍率(up)を掛ける
   const one = (t) => { const x = t.help ? (t.armRole ? n(t.up, 1) * [12, 17, 23, 31][Math.max(1, Math.min(4, n(t.rank, 1))) - 1] / W.power : n(t.up, 1)) : n(t.power) / W.power; return x < 1 ? W.each * x * x : W.each + W.grow * (x - 1); };
@@ -55,11 +55,24 @@ const beatQuestForceNeed = (() => {
 //   戦いで落ちた同じ種類の武器は数えない(お話で渡した印 arms.gifts を見る)
 //   arms … 武器の箱(BEAT_QUEST_STORE の arms)。もらった物は付けていなくても、その種類を持っていれば「持っている」(外して弱くなった分は、そのまま数字に出す)
 const beatQuestForceGot = (arms, no) => { const items = arms && Array.isArray(arms.items) ? arms.items : [], gifts = arms && Array.isArray(arms.gifts) ? arms.gifts : [], n = Math.max(1, Math.round(Number(no)) || 1); return beatQuestArmGiftsOf(n, 'before').every(([form]) => gifts.includes(beatQuestArmGiftId(n, form)) && items.some((w) => w && w.form === form)); };
-// 物語と同じ場所の周回は推奨を共通にする。修行も第1章の場所だけ、選んだLvで補正。
-const beatQuestStoryForce = (base, no, train = false) => no >= 3 && no <= (train ? 16 : 10) ? Math.round(base * (1 + (no - 2) * 0.002)) : base;
+// 見せる推奨(地図の札と、その話の周回)のうち、測った線で決めた話。書いていない話(第1〜8話)と修行は、beatQuestDanForce と同じ数
+//   第9・10話 … 社長の決め(r1226-762)。前の 3,146〜3,546 は、育てていない隊で5回に4回勝てる線(約3,300・約4,700)より低かった
+//   第11話から … 準備した人(アビリティ・防具とアクセの強化・道具あり)が、成績80%で5回に4回勝てる総合力(tools/mode/beat-quest-force-line.js で測った線)。第12・14話は壁なので、前後の話より高い(社長の決め)
+//   敵の強さを変えたら測り直して、ここを合わせる(beat-quest-force-line-check.js が見張る)
+const BEAT_QUEST_FORCE_LINE = Object.freeze({ 9: 3300, 10: 4700, 11: 7000, 12: 8300, 13: 7800, 14: 10300, 15: 8100, 16: 8400, 17: 8500, 18: 8900, 19: 9000, 20: 10600,
+  21: 10800, 22: 11600, 23: 12400, 24: 12900, 25: 13400, 26: 14000, 27: 14100, 28: 15800, 29: 16000, 30: 16500 });
+// 譜面の段を決める数。見せる推奨(上の表)とは分ける: 表に合わせて、譜面がむずかしくならないようにする(窓口 2027-01-01)
+//   修行のLvは章をまたぐので、場所の章で区別する。第2章は、もらった武器と拾った装備での進み方(話数と同じLvで見積もった値との差は、後半ほど小さい)
+const beatQuestDanForce = (base, no, train = false, ch = 1) => {
+  if (train && ch !== 1) return ch === 2 && no >= 12 && no <= 40 ? Math.round(base * 1.08) : base;
+  if (!train && no >= 11 && no <= 20) return Math.round(base * (1 + (21 - no) * .0085));
+  return no >= 3 && no <= (train ? 16 : 10) ? Math.round(base * (1 + (no - 2) * 0.002)) : base;
+};
+const beatQuestStoryForce = (base, no, train = false, ch = 1) => (!train && BEAT_QUEST_FORCE_LINE[no]) || beatQuestDanForce(base, no, train, ch);
 // 戦いから、物語・修行の段の決め手 { ratio: 隊の総合力 ÷ 推奨, ch: 章, no: 話 } を出す。物語・修行でなければ null
 const beatQuestDanStory = (b, arms) => {
   const run = b && b.run; if (!run || !(run.story || run.train)) return null;
-  const members = Array.isArray(b.members) ? b.members : [], lv = Number(run.trainLv) || Number(run.story) || 1, need = beatQuestStoryForce(beatQuestForceNeed(lv, members.length, beatQuestForceGot(arms, lv)), run.train ? (run.ch === 1 ? lv : 0) : run.story, !!run.train);
+  const members = Array.isArray(b.members) ? b.members : [], lv = Number(run.trainLv) || Number(run.story) || 1;
+  const need = beatQuestDanForce(beatQuestForceNeed(lv, members.length, beatQuestForceGot(arms, lv)), lv, !!run.train, run.ch);
   return { ratio: need > 0 && members.length ? beatQuestForceSum(members) / need : 1, ch: Number(run.ch) || 1, no: Number(run.story) || Number(run.trainLv) || 0, ...(beatQuestLessonFight(run) === 1 ? { tap: true } : {}) /* はじめての1戦目は、叩くだけの譜面 */ };
 };

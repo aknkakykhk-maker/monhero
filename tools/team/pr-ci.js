@@ -11,4 +11,12 @@ function prCi(gh, slug, sha) {
   if (bad.length) return `CI が全部成功していない: ${bad.join('・')}`;
   return run.conclusion === 'success' ? '' : `CI の実行全体が成功していない(${run.conclusion || run.status})`;
 }
-module.exports = { prCi, CHECKS };
+// 前の回の結果を使った緑か(tools/ci/reuse.js)。マージする人に見せる1行。使っていない・読めない時は空(合否には使わない)
+function reusedLine(gh, slug, sha) {
+  try {
+    const run = (gh(`repos/${slug}/commits/${sha}/check-runs?check_name=wide-checks&per_page=100`).check_runs || []).filter(r => r.conclusion === 'success').sort((a, b) => String(b.started_at).localeCompare(String(a.started_at)))[0];
+    const note = run && gh(`repos/${slug}/check-runs/${run.id}/annotations?per_page=100`).find(a => a.title === '前の回の結果');
+    return note ? `※${note.message}(一覧: ${run.html_url})` : '';
+  } catch { return ''; }
+}
+module.exports = { prCi, reusedLine, CHECKS };

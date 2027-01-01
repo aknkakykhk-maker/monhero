@@ -44,14 +44,26 @@ const beatQuestLootSe = (n, db = -4, rate = 1) => { try { if (typeof Audio_ === 
 // title … 上の見出し(無ければ出さない)/ lead … 選ぶ前に紙に書く文 / blocked(id) … 受け取れない理由('' なら受け取れる)/ had … もう手に入れた物の札
 // hold … 前の場面がまだ画面を覆っている間は真。並びだけ先に出しておき、カードは覆いが取れてから落ちて来る
 // onTake(id) … 受け取る(真偽を返す約束)/ onSkip … 受け取らない(渡した時だけボタンが出る)/ onDiscard … 持ち物を捨てに行く
-const BeatQuestLoot = ({ st, run, adventure, title = '', lead = '戦利品を1つ選ぶ', blocked, had = null, onTake, onSkip = null, onDiscard = null, dropProps = null, coach = '', hold = false }) => {
+const BeatQuestLoot = ({ st, run, adventure, title = '', lead = '戦利品を1つ選ぶ', blocked, had = null, onTake, onSkip = null, onDiscard = null, dropProps = null, coach = '', hold: covered = false }) => {
   const doneKey = `${run.seed}|${run.step}|${run.replayDropIndex ?? 0}`;
   const quick = beatQuestFxLen() !== 'full' || (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [ready, setReady] = React.useState(() => quick || BEAT_QUEST_LOOT_DONE.key === doneKey), [sel, setSel] = React.useState(''), [busy, setBusy] = React.useState(false), [bad, setBad] = React.useState(''), [ask, setAsk] = React.useState(false);
+  const [boxed, setBoxed] = React.useState(ready), box = React.useRef(null), rowRef = React.useRef(null), hold = covered || !boxed; // 宝箱が開くまでは、並びを出さずに待つ(39-beat-quest-celebrate.jsx)
   const ids = run.drop, wide = useBeatQuestWideView(), flight = React.useRef(false);
   const cards = React.useMemo(() => ids.map((id) => { const info = beatQuestResultDropInfo(id, beatQuestRunArmorOffer(run, id), beatQuestIsWeaponDrop(id) && beatQuestWeaponFresh(st, id)); return info ? { id, info, fits: beatQuestLootFits(st, info, adventure) } : null; }).filter(Boolean), [ids, st.gear, st.storyEquipRaw]);
   const best = beatQuestLootBest(cards.filter((c) => !blocked(c.id))), rec = best && best.id;
   React.useEffect(() => { setSel(''); setBad(''); }, [doneKey]);
+  // いちばん良い物の段階の宝箱が出て、開いた所からカードが飛び出す
+  const tier = ['L', 'R', 'U'].find((r) => cards.some((c) => c.info.base.rarity === r)) || 'N';
+  React.useEffect(() => { if (!boxed) beatQuestCelWarm('chest', tier); }, []);
+  React.useEffect(() => {
+    if (covered || boxed) return undefined;
+    const run = box.current = beatQuestCelChest({ tier, onOpen: () => {
+      const row = rowRef.current; if (row) { const R = row.getBoundingClientRect(), W = row.offsetWidth, H = row.offsetHeight; if (R.width) row.querySelectorAll('.bqlo-card').forEach((e) => { e.style.setProperty('--dx', `${Math.round(W / 2 - e.offsetLeft + row.offsetLeft - e.offsetWidth / 2)}px`); e.style.setProperty('--dy', `${Math.round(H * 0.72 - e.offsetTop + row.offsetTop - e.offsetHeight / 2)}px`); }); }
+      setBoxed(true);
+    } });
+    return () => { box.current = null; run.stop(); };
+  }, [covered, doneKey]);
   React.useEffect(() => {
     if (hold) return undefined;
     if (ready) { BEAT_QUEST_LOOT_DONE.key = doneKey; return undefined; }
@@ -59,10 +71,12 @@ const BeatQuestLoot = ({ st, run, adventure, title = '', lead = '戦利品を1�
     if (cards.some((c) => c.info.base.rarity === 'L')) T.push(setTimeout(() => beatQuestLootSe('xmas-love-shimmer', -6), 330 + cards.length * 110));
     return () => T.forEach(clearTimeout);
   }, [ready, doneKey, hold]);
+  const jump = () => { if (box.current) box.current.skip(); setBoxed(true); setReady(true); }; // 待たずに選べる所まで飛ばす
   const cur = cards.find((c) => c.id === sel) || null, why = cur ? blocked(cur.id) : '';
   const take = async () => {
     if (flight.current || !cur || why) return; flight.current = true; setBusy(true); setBad('');
-    try { if (await onTake(cur.id)) beatQuestLootSe('crit-ring', -10); else setBad('受け取れませんでした。もう一度お試しください。'); } catch (_) { setBad('受け取れませんでした。もう一度お試しください。'); } finally { flight.current = false; setBusy(false); }
+    beatQuestCelWarm('item', cur.info.base.rarity);
+    try { if (await onTake(cur.id)) { if (beatQuestLvupMode() === 'still') beatQuestLootSe('crit-ring', -10); else void beatQuestCelItem({ tier: cur.info.base.rarity, art: <BeatQuestResultDropArt info={cur.info} />, name: cur.info.base.name }); /* 記録に書けた後で見せる。見せ場の間に閉じても、品は残る */ } else setBad('受け取れませんでした。もう一度お試しください。'); } catch (_) { setBad('受け取れませんでした。もう一度お試しください。'); } finally { flight.current = false; setBusy(false); }
   };
   const says = (info) => (info.w ? [String(info.base.gain || '')] : beatQuestGearSays(info.item, st.farm)).filter(Boolean);
   // カードに出すのは、短い数字の効果を2行まで(長い効果と条件は紙だけ)。長さは、全角を1・半角を0.55で数える
@@ -72,29 +86,29 @@ const BeatQuestLoot = ({ st, run, adventure, title = '', lead = '戦利品を1�
   const cost = (info) => String(info.original.cost || '').replace(/体力/g, 'ライフ').split('・').filter((x) => x && x !== '—'), flat = (x) => String(x).replace(/[\s\u2060]/g, '').replace(/−/g, '-');
   const full = (info) => { const no = cost(info).map(flat); return [...new Set(says(info).flatMap((x) => String(x).split('・')))].filter((x) => x && !no.includes(flat(x))); };
   const roman = (info) => { const v = info.item ? bqgArmorRoman(info.item) : ''; return v ? <i className="tr num" data-bq-rank={v}>{v}</i> : null; };
-  const pick = (id) => { if (!ready) { setReady(true); return; } setBad(''); setSel(id); };
+  const pick = (id) => { if (!ready) { jump(); return; } setBad(''); setSel(id); const c = cards.find((x) => x.id === id); if (c) beatQuestCelWarm('item', c.info.base.rarity); /* 選んだ時に、見せ場の絵と音を読んでおく */ };
   const nm = (m) => m.name || beatQuestMonName(m.sp);
   const card = (c, i) => (
     <button key={c.id} type="button" className={`bqlo-card${blocked(c.id) ? ' no' : ''}`} style={{ '--i': i }} data-rarity={c.info.base.rarity} aria-pressed={sel === c.id} aria-label={`${c.info.rarity.name} ${c.info.base.name}`} data-beat-quest-loot={c.id} {...(c.info.w ? { 'data-beat-quest-drop-weapon': c.id } : {})} {...(dropProps ? { [dropProps]: c.id } : {})} onClick={() => pick(c.id)}>
       <span className="frame" aria-hidden="true" />{rec === c.id ? <span className="rec">おすすめ</span> : null}
       <span className="art" aria-hidden="true"><i className="star" /><i className="halo" /><i className="spark" /><span className="it"><BeatQuestResultDropArt info={c.info} /></span>{roman(c.info)}</span>
       <span className="tx"><i className="rar">{c.info.rarity.name}</i><b className="nm" data-long={String(c.info.base.name).length > 6 ? '' : undefined} style={JA_LABEL_STYLE}>{beatQuestNmCut(c.info.base.name)}</b><span className="say">{short(c.info).map((x) => <span key={x}>{x}</span>)}</span></span>
-      <span className="fits">{c.fits.length ? c.fits.map((f) => <span key={f.key} className="f"><img src={beatQuestFaceSrc(f.m.sp)} alt="" draggable={false} />{f.no ? <em className="bqk-d dn">×</em> : f.d ? <em className={`bqk-d ${f.d > 0 ? 'up' : 'dn'}`}>{f.d > 0 ? '▲' : '▼'}</em> : null}</span>) : null}</span>
+      <span className="fits">{c.fits.length ? c.fits.map((f) => <span key={f.key} className="f"><BeatQuestFace m={f.m} size={32} />{f.no ? <em className="bqk-d dn">×</em> : f.d ? <em className={`bqk-d ${f.d > 0 ? 'up' : 'dn'}`}>{f.d > 0 ? '▲' : '▼'}</em> : null}</span>) : null}</span>
     </button>);
   const paper = cur ? (<>
     <p className="hd"><b data-long={String(cur.info.base.name).length > 5 ? '' : undefined}>{beatQuestNmCut(cur.info.base.name)}</b>{roman(cur.info)}<i data-rarity={cur.info.base.rarity}>{cur.info.rarity.name}</i><u>{beatQuestLootKindNm(cur.info)}</u></p>
     <p className="fx">{full(cur.info).map((x) => <span key={x}>{x}</span>)}{cur.info.w ? beatQuestWeaponActiveTechs(cur.info.w).map((t) => <span key={t.id} className="tec" data-beat-quest-loot-tech={t.id}>{t.name}<BeatQuestRoles list={beatQuestKitRoles(t)} />{`技ランク ${beatQuestTechRank(t)}・${t.help ? '攻撃しない' : `威力 ${beatQuestPowText(t)}`}`}</span>) : null}{cost(cur.info).map((x) => <span key={x} className="cost">{x}</span>)}</p>
     {why || bad ? <p className="msg" role={bad ? 'alert' : undefined} data-beat-quest-loot-no style={JA_WRAP_STYLE}>{jaWrap(bad || why)}</p> : null}
     <ul>{cur.fits.map((f) => (
-      <li key={f.key} data-beat-quest-loot-fit={f.key} data-d={f.no || f.d === undefined ? undefined : f.d}><span className="who"><img src={beatQuestFaceSrc(f.m.sp)} alt="" draggable={false} /><span>{nm(f.m)}</span></span>
+      <li key={f.key} data-beat-quest-loot-fit={f.key} data-d={f.no || f.d === undefined ? undefined : f.d}><span className="who"><BeatQuestFace m={f.m} size={32} /><span>{nm(f.m)}</span></span>
         {f.no ? <span className="ng">{f.no}</span> : f.d === undefined ? <span className="was">装備できる</span> : <><span className="sc">総合力 <BeatQuestDelta d={f.d} zero /></span><span className="was"><i className="lg">今の装備</i><i className="sm">今:</i> {f.worn ? beatQuestItemName(f.worn) : 'なし'}</span></>}</li>))}</ul>
   </>) : (<><p className="lead">{lead}</p>{had}</>);
   return (<>
     <BeatQuestKitStyle />
-    <section className="bqlo" data-wide={wide ? '1' : '0'} data-n={cards.length} data-ready={ready ? '1' : hold ? 'hold' : '0'} data-sel={cur ? '1' : '0'} data-full={onDiscard ? '1' : undefined} onClick={() => { if (!ready) setReady(true); }}>
+    <section className="bqlo" data-wide={wide ? '1' : '0'} data-n={cards.length} data-ready={ready ? '1' : hold ? 'hold' : '0'} data-sel={cur ? '1' : '0'} data-full={onDiscard ? '1' : undefined} onClick={() => { if (!ready && !covered) jump(); }}>
       <div className="bqlo-in">
         {title ? <h3 className="bqlo-h" data-beat-quest-over>{title}</h3> : null}
-        <div className="bqlo-cards" data-beat-quest-drops data-bq-drop-capacity-coach={coach || undefined} {...(ready && !hold ? { 'data-beat-quest-loot-ready': '' } : {})}>{cards.map(card)}</div>
+        <div className="bqlo-cards" ref={rowRef} data-beat-quest-drops data-bq-drop-capacity-coach={coach || undefined} {...(ready && !hold ? { 'data-beat-quest-loot-ready': '' } : {})}>{cards.map(card)}</div>
         <div className="bqlo-paper bqk-paper" data-beat-quest-loot-detail={sel} aria-live="polite" ref={beatQuestMoreRef}>{paper}</div>
         <div className="bqlo-ft">
           {onSkip ? <BeatQuestKitSub data-beat-quest-result-skip disabled={busy || hold || !ready} onClick={() => setAsk(true)}>受け取らない</BeatQuestKitSub> : null}
@@ -162,6 +176,16 @@ const BEAT_QUEST_LOOT_CSS = `
 .bqlo-paper .note{margin-top:4px;font-size:11px;font-weight:700;line-height:1.4;text-align:center;color:#5e4831;word-break:auto-phrase}.bqlo-paper .had b{display:inline-flex;align-items:center;gap:2px}.bqlo-paper .had b>i{display:block;width:24px;height:24px}.bqlo-paper .had b>i>*{width:100%!important;height:100%!important;object-fit:contain}
 .bqlo-paper .had{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 8px;font-size:12px;font-weight:800}
 .bqlo-ft{flex:none;display:flex;gap:8px}.bqlo-ft>*{flex:1 1 0;min-width:0;min-height:50px}.bqlo-ft>.go{flex:2 1 0}
+/* 戦利品の下の操作ボタン。縦で幅が足りないのは左の6字と、3つ並ぶ場合。横は右の列に収める。 */
+@container bqlo (max-width:388px){
+ .bqlo-ft>[data-beat-quest-result-skip],.bqlo-ft:has(>:nth-child(3))>.bqk-btn{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+}
+@container bqlo (min-aspect-ratio:1/1) and (max-width:800px){
+ .bqlo-ft>.bqk-btn{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+}
+@container bqlo (min-aspect-ratio:1/1) and (max-width:530px){
+ .bqlo-ft>[data-beat-quest-loot-take]>span{font-size:13px}
+}
 /* 持ち物が上限の時は3つ並ぶ。字がはみ出さない幅に分ける。紙は、理由の1行の分だけ今の装備を外す */
 .bqlo .bqlo-ft:has(>:nth-child(3))>.bqk-btn.bqk-btn{padding:0 2px;font-size:12px}.bqlo-ft>[data-beat-quest-drop-gear]{flex-grow:1.2}.bqlo-ft:has(>:nth-child(3))>.go{flex-grow:1.3}.bqlo-paper:has(.msg) .was{display:none!important}
 @container bqlo (max-height:500px){.bqlo-in{gap:5px;padding-block:6px}.bqlo .bqlo-h.bqlo-h{padding-bottom:9px;font-size:18px;background-size:150px 13px}.bqlo-card{padding:11px 8px 12px}.bqlo-card .nm{font-size:13px}.bqlo-paper{height:142px;padding:5px 10px}.bqlo-paper .fx{font-size:12px;margin-top:1px}.bqlo-paper ul{margin-top:3px;padding-top:3px}.bqlo-ft>*{min-height:44px}}
@@ -190,10 +214,10 @@ const BEAT_QUEST_LOOT_CSS = `
 @container bqlo (min-aspect-ratio:1/1) and (max-height:350px){.bqlo-paper:has(.msg) ul{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(0,1fr)}.bqlo-paper:has(.msg) li{grid-template-columns:auto auto;justify-content:start;align-items:center}.bqlo-paper:has(.msg) .who>span{display:none}.bqlo-paper:has(.msg) .who{min-width:24px}.bqlo-paper:has(.msg) .sc .bqk-d{font-size:14px}.bqlo-paper:has(.msg) .sc{font-size:0}}
 @container bqlo (min-aspect-ratio:1/1) and (max-width:600px){.bqlo-paper:has(.msg) ul{gap:4px}.bqlo-paper:has(.msg) li{gap:0 3px}.bqlo-paper:has(.msg) .who{min-width:20px}.bqlo-paper:has(.msg) .who img{width:20px;height:20px}.bqlo-paper:has(.msg) .sc .bqk-d{font-size:12px}}
 @container bqlo (min-aspect-ratio:1/1) and (max-height:300px){.bqlo[data-full] .bqlo-paper .lead{min-height:0;font-size:14px;line-height:1.2}.bqlo[data-full] .bqlo-paper .had{gap:0 8px;line-height:1.3}.bqlo[data-full] .bqlo-paper .had b>i{width:20px;height:20px}.bqlo[data-full] .bqlo-in>.bqlo-h.bqlo-h{display:none}.bqlo[data-full] .bqlo-in>.bqlo-paper.bqlo-paper{grid-row:1/3}}
-/* 出方: 上から落ちて、開いて止まる。押せば飛ばす */
+/* 出方: 宝箱から飛び出して、開いて止まる。押せば飛ばす */
 .bqlo[data-ready="hold"] .bqlo-card{opacity:0}[data-bqlo] .bqp-allies :is(.f,.f *){transition:none!important}
 .bqlo[data-ready="0"] .bqlo-card{animation:bqloDrop .52s cubic-bezier(.2,.9,.3,1.18) calc(var(--i)*.11s) both}.bqlo[data-ready="0"] .bqlo-card :is(.tx,.fits,.rec){animation:bqloIn .22s ease-out calc(var(--i)*.11s + .32s) both}
-@keyframes bqloDrop{0%{opacity:0;transform:translateY(-70%) rotateY(88deg) scale(.7)}35%{opacity:1}62%{transform:translateY(4%) rotateY(0)}100%{opacity:1;transform:none}}
+@keyframes bqloDrop{0%{opacity:0;transform:translate(var(--dx,0),var(--dy,-70%)) rotateY(88deg) scale(.24)}14%{opacity:1}58%{opacity:1;transform:translateY(-9%) rotateY(0) scale(1.05)}80%{transform:translateY(2%)}100%{opacity:1;transform:none}}
 @keyframes bqloIn{from{opacity:0}to{opacity:1}}
 @keyframes bqloFloat{from{transform:translateY(3px)}to{transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){.bqlo-card .it{animation:none}}

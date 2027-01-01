@@ -16,6 +16,7 @@ require('../shared-serve'); // :8899 が無ければ立てる(単独で回した
 //   ⑤ ランキングに他プレイヤーのフレームが出る。小さいアイコン(32px)でも潰れない
 //   ⑥ 枠が親要素に切られていない / タップを食べない
 const { passTitle, waitTitle } = require('../boot/pass-boot');
+const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const { chromium } = require('playwright');
 
 const fs = require('fs');
@@ -96,6 +97,7 @@ async function run() {
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   // iPhoneの縦画面。小さいアイコンでも判別できるかをこの幅で見る
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.addInitScript(eventStorySeed()); // 期間中のお話・HOME の案内が、押したい所を覆わないように
   const fatal = [];
   page.on('pageerror', e => fatal.push(e.message));
   await page.addInitScript(seed);

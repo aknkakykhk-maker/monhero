@@ -1327,6 +1327,13 @@
     };
     const superLeft = (s) => clamp(Math.round(num(s && s.superLeft, superMaxOf(s))), 0, superMaxOf(s)); // 🌋超修行アップで回数が増える
     const learnable = (s, course) => techsOf(s.species).filter(t => canLearn(s, t)).map(t => ({ id: t.id, name: t.name, role: t.role, power: t.power, rank: techRank(t), miss: techMissOf(s, t.id), rate: r2(techRate(s, t, { course })), superRate: r2(techRate(s, t, { course, super: true })) }));
+    // だれから教わった技か(2026-12-31 社長「技伝授とかもされたあととかわかるようになってる？」)。s.techBy = { 技id: { sp 種, nm 名前, cl 染色, t 教える側が見せた技 } }。
+    //   足すだけの項目で、画面の印にしか使わない(計算・総合力・ランキングへ送る中身には入れない)。教わった事が無い育成と、前の版の育成は持たない
+    const techByOf = (v) => { if (!v || typeof v !== 'object' || typeof v.sp !== 'string' || !techsOf(v.sp).length || v.sp.length > 24) return null; const cl = Array.isArray(v.cl) ? v.cl.slice(0, 6).map(c => (typeof c === 'string' && c.length <= 40 ? c : null)) : []; const t = typeof v.t === 'string' ? canonTechList([v.t])[0] : null; return { sp: v.sp, nm: typeof v.nm === 'string' ? v.nm.slice(0, 24) : '', ...(cl.some(Boolean) ? { cl } : {}), ...(t && techById(v.sp, t) ? { t } : {}) }; };
+    const normTechBy = (raw, techs) => { if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !Array.isArray(techs)) return null; const o = {}; Object.entries(raw).slice(0, 64).forEach(([id, v]) => { const cid = canonTechList([id])[0], b = techByOf(v); if (cid && b && techs.includes(cid)) o[cid] = b; }); return Object.keys(o).length ? o : null; };
+    // 教える側が見せる技: 同じ技を持っていればそれ、無ければ teachFrom が手本にした同じ役割の技
+    const teachShown = (s, m, id) => { const role = (techById(s.species, id) || {}).role; return m.techs.slice().reverse().find(x => x === id || (techById(m.species, x) && techById(m.species, x).role === role)) || null; };
+    const noteTeacher = (s, m, id) => { const b = techByOf({ sp: m.species, nm: m.name, cl: m.colors, t: teachShown(s, m, id) }); if (b) s.techBy = { ...(s.techBy && typeof s.techBy === 'object' ? s.techBy : {}), [id]: b }; };
     const learnTech = (s, id, from) => { s.techs.push(id); s.mastery[id] = 0; if (from && !techById(s.species, id) && techById(from, id)) s.techFrom = { ...(s.techFrom && typeof s.techFrom === 'object' ? s.techFrom : {}), [id]: from }; };
     // 修行で上がる決まった数値(①行き先の基礎 + ②編成の得意。③の倍率はかける前)。画面の見通しにも使う
     const shugyoFitOf = (s) => (s && s.afit === 1 ? { apt: aptTop3(s.species), rankBeta: s.rankBeta } : null);
@@ -1531,10 +1538,10 @@
           if (uk) { // β3 の試し: 教える子の技そのもの。覚えられないときは熟練+10(ベースモンも r1119-003 のとおり熟練+10)。覚えられなかったわけを画面へ
             const tk = teachSelf(s, m);
             out.teach = { from: m.species, id: tk && tk.id ? tk.id : null, want: tk ? (tk.id || tk.want) : null, why: m.kind === 'base' ? 'base' : s.techs.length >= TECH_MAX ? 'full' : tk && tk.why ? tk.why : tk ? null : 'none' };
-            if (tk && tk.id) { learnTech(s, tk.id, tk.from); s.log.taught += 1; out.taught = tk.id; } else s.techs.forEach(t => { s.mastery[t] = clamp(num(s.mastery[t]) + 10, 0, 100); });
+            if (tk && tk.id) { learnTech(s, tk.id, tk.from); noteTeacher(s, m, tk.id); s.log.taught += 1; out.taught = tk.id; } else s.techs.forEach(t => { s.mastery[t] = clamp(num(s.mastery[t]) + 10, 0, 100); });
           } else {
           const tid = m.kind === 'base' ? null : teachFrom(s, m);
-          if (tid) { learnTech(s, tid); s.log.taught += 1; out.taught = tid; } else s.techs.forEach(t => { s.mastery[t] = clamp(num(s.mastery[t]) + 10, 0, 100); });
+          if (tid) { learnTech(s, tid); noteTeacher(s, m, tid); s.log.taught += 1; out.taught = tid; } else s.techs.forEach(t => { s.mastery[t] = clamp(num(s.mastery[t]) + 10, 0, 100); });
           }
           if (ln) linApply(s, ln, 2, i, s.good && s.good.uketsugu ? GOOD.uketsugu.teach : 1); else addStat(s, fk, unitOf(s, fk) * (s.good && s.good.uketsugu ? GOOD.uketsugu.teach : 1));
         }
@@ -2042,6 +2049,7 @@
       if (raw.techFrom && typeof raw.techFrom === 'object' && !Array.isArray(raw.techFrom)) { const tf = {}; Object.entries(raw.techFrom).slice(0, 64).forEach(([id, sp]) => { const cid = canonTechList([id])[0]; if (typeof cid === 'string' && typeof sp === 'string' && techById(sp, cid) && !okTech.includes(cid)) tf[cid] = sp; }); if (Object.keys(tf).length) out.techFrom = tf; }
       if (out.techFrom) okTech.push(...Object.keys(out.techFrom));
       if (Array.isArray(raw.techs)) { const rm = canonMastery(raw.mastery); out.techs = canonTechList(raw.techs).filter(t => okTech.includes(t)).slice(0, TECH_MAX); out.mastery = Object.fromEntries(out.techs.map(t => [t, Math.round(n(rm[t], 0, 0, 100))])); }
+      { const by = normTechBy(raw.techBy, out.techs); if (by) out.techBy = by; } // だれから教わったか(足すだけ・無ければ持たない)
       { const sp0 = canonMastery(raw.masterySpent); out.masterySpent = {}; (out.techs || []).forEach(t => { const v = Math.round(n(sp0[t], 0, 0, MASTERY.max)); if (v > 0) out.masterySpent[t] = v; }); } // 熟練の使った量(あとでポイントに変える分・いまは 0)
       out.trainXp = {}; if (raw.trainXp && typeof raw.trainXp === 'object') Object.keys(raw.trainXp).forEach(key => { if (KEYS.some(k => key === `train:${k}`)) out.trainXp[key] = Math.round(n(raw.trainXp[key], 0, 0, 999)); });
       out.items = { sand: Math.round(n(raw.items && raw.items.sand, 0, 0, 99)), rainbow: Math.round(n(raw.items && raw.items.rainbow, 0, 0, 99)) };

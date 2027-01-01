@@ -203,6 +203,8 @@ const msxNormRun = (raw, SUC) => {
 };
 // 技表の第2版(2026-11-13): 古い技 id を新しい id へ読み替える(表に canon が無ければそのまま)。techs と mast は同じ並びなので、
 //   2つの古い技が1つの新しい技に当たるときは1つにまとめ、熟練は大きい方を残す。保存そのものは書き換えない
+// だれから教わった技か { 技id: { sp 種, nm 名前, cl 染色, t 見せた技 } } を整えて { techBy } で返す(無ければ null)。画面の印だけに使い、ランキングへは送らない
+const msxTechByNorm = (raw, techs) => { if (!msxIsObj(raw) || !Array.isArray(techs)) return null; const o = {}; Object.entries(raw).slice(0, 64).forEach(([id, v]) => { const cid = msxTechCanon(id); if (typeof cid !== 'string' || !techs.includes(cid) || !msxIsObj(v) || typeof v.sp !== 'string' || !/^[A-Za-z]{2,24}$/.test(v.sp)) return; const cl = Array.isArray(v.cl) ? v.cl.slice(0, 6).map((c) => (typeof c === 'string' && c.length <= 40 ? c : null)) : []; o[cid] = { sp: v.sp, nm: typeof v.nm === 'string' ? v.nm.slice(0, 24) : '', ...(cl.some(Boolean) ? { cl } : {}) }; }); return Object.keys(o).length ? { techBy: o } : null; };
 const msxTechCanon = (id) => { try { return typeof ASSISTANT_MASMON_TECHS !== 'undefined' && ASSISTANT_MASMON_TECHS && typeof ASSISTANT_MASMON_TECHS.canon === 'function' ? ASSISTANT_MASMON_TECHS.canon(id) : id; } catch (e) { return id; } };
 const msxCanonTechs = (techs, mast) => {
   const ids = []; const ms = [];
@@ -228,6 +230,8 @@ const msxNormBoxMon = (m) => {
     gen: Math.max(1, Math.min(999, Math.floor(msxNum(m.gen, 1)))), techs: tm.techs,
     // 受け継いだ技の元の種(「受け継ぐもの」β3 の試し・足すだけ)。文字の組だけ残し、持っている技のものに絞る。無ければ持たない
     ...(msxIsObj(m.techFrom) ? (() => { const o = {}; Object.entries(m.techFrom).slice(0, 64).forEach(([id, sp]) => { const cid = msxTechCanon(id); if (typeof cid === 'string' && typeof sp === 'string' && sp.length <= 24 && tm.techs.includes(cid)) o[cid] = sp; }); return Object.keys(o).length ? { techFrom: o } : { techFrom: undefined }; })() : {}),
+    // だれから教わった技か(2026-12-31・足すだけ)。持っている技の分だけ、決まった形に直して残す。無ければ持たない
+    ...(msxIsObj(m.techBy) ? msxTechByNorm(m.techBy, tm.techs) || { techBy: undefined } : {}),
     // 持ち主が選んだ「受け継がせる技」(r1119-005 (3)・足すだけ)。持っている技のときだけ残す
     ...(typeof m.teachTech === 'string' ? { teachTech: tm.techs.includes(msxTechCanon(m.teachTech)) ? msxTechCanon(m.teachTech) : undefined } : {}),
     mast: tm.mast, fav: Array.isArray(m.fav) ? m.fav.filter((k) => MSX_STATS.includes(k)).slice(0, 3) : [],
@@ -724,10 +728,12 @@ const msxScriptLoad = (aid) => { const se = msxSuc && msxSuc.script; return se &
 // ---- イベントの見出しの共通の型(r1119-009 段2・docs/progress/monsuc-event-story-design/README.md 4-1) ----
 //   1行目 = 種類の帯(色が種類で決まる)+ 連続物の番号 / 2行目 = 題。どの画面のイベントも、この部品で見出しを出す
 const MSX_EV_KIND = Object.freeze({ story: 'メインストーリー', days: '日々', team: '編成のモンスターのイベント', ikusei: '育成イベント', cup: '大会イベント', issa: '大きな賭け' });
+// 台本のデータと「記録」に残っている見出しの名前を、画面に出す字に替える(データの名前と保存の値は変えない)
+const msxEvHeadWord = (t) => (typeof t === 'string' ? t.replace(/編成の.のイベント/g, MSX_EV_KIND.team) : t);
 function MsxEvHead({ kind = 'ikusei', label, title, className = '', style }) {
   const k = MSX_EV_KIND[kind] ? kind : 'ikusei';
   const lb = label || MSX_EV_KIND[k];
-  return <div className={`v-ev-h k-${k}${className ? ` ${className}` : ''}`} style={style} data-msx-ev-kind={k}>{lb && lb !== title ? <small>{lb}</small> : null}{title}</div>;
+  return <div className={`v-ev-h k-${k}${className ? ` ${className}` : ''}`} style={style} data-msx-ev-kind={k}>{lb && lb !== msxEvHeadWord(title) ? <small>{lb}</small> : null}{msxEvHeadWord(title)}</div>;
 }
 // 連続物の「つづく」の1行(話の終わりに出す)
 function MsxEvNext({ text }) {
@@ -775,7 +781,7 @@ function MonheroSuccessHomeEntry({ callNameOf, bondLvOf, onOpenChange, onHomeRef
   return (
     <>
       <style>{MSX_HOME_CSS}</style>
-      <button type="button" className="mh-home-success" data-home-monhero-success onClick={() => setOpen(true)} aria-label="モンヒロサクセス β">
+      <button type="button" className="mh-home-success" data-home-monhero-success onPointerDown={(event) => { if (face && typeof readyHomeSign === 'function') readyHomeSign(event.currentTarget); }} onClick={(event) => (face && typeof openHomeSign === 'function' ? openHomeSign(event.currentTarget, 'success', () => setOpen(true)) : setOpen(true))} aria-label="モンヒロサクセス β">
         {/* リボン「β版 開幕！」は公開の日の文(2026-11-14 ココロ・窓口経由 #6116 を r1115-206 で取り込み直し)。
             βの表示はリボン1つだけ(2026-11-16 UI改修: 中の β と二重になっていた)。名前はフルネーム「モンヒロサクセス」+下の言葉「育成」
             (ホーム略称「サクセス」は 2026-11-17 の一新で一時使ったが、同日のあっくん追加指示でフルネームへ戻した) */}

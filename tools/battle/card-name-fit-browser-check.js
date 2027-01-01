@@ -33,7 +33,9 @@ const WANT = (CARD_W * 0.66 - 1.5) / 6; // 赤青緑紫の置き場(カード幅
 const cards = names.map((n) => ({ name: n, lines: nameCtx.battleCardNameLines(n), style: nameCtx.battleCardNameFit(n) }));
 
 const html = read('monster-hero/index.html');
-const style = html.slice(html.indexOf('<style>') + 7, html.indexOf('</style>'));
+// 見た目の正本は、行ひとつの <style>。その前に、起動の最初に描く分の写し(<style id="mh-boot-first-css">)がある
+const styleAt = html.indexOf('\n<style>\n'), style = styleAt < 0 ? '' : html.slice(styleAt + 9, html.indexOf('</style>', styleAt));
+if (style.length < 100000) { console.error(`NG: index.html から見た目の正本を取り出せない(${style.length} 字)`); process.exit(1); }
 const mockPage = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="tailwind.css"><style>${style}</style></head><body style="margin:0;background:#111"><div id="root" style="display:flex;flex-wrap:wrap;gap:4px;padding:4px"></div></body></html>`;
 

@@ -6,7 +6,7 @@
 //   ・主のボタンと「キャンセル」の四すみと真ん中に、別の物が乗っていない。端末の下の帯(切り欠き)にも入らない
 //   ・中身が長いときは窓の中だけが送れて、ボタンは動かない。裏の画面は動かない
 //   ・窓の外(暗い所)を押すと閉じる。使ったあとの「閉じる」も押せる
-//   SCENE=meal … 優勝後のごはんの3通りと結果を縦4・横2でタップする
+//   SCENE=meal … 優勝後のごはん(モンサクの「続きから」)の選ぶ・あげる・あとで を縦4・横2でタップする
 // run-checks-timeout: 420
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs');
@@ -76,7 +76,7 @@ async function guide(page, { safe, label, shot }) {
   check(`${label}: 案内から開いた「データ引き継ぎ」が、案内の上に出る`, await page.evaluate(() => { const t = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return !!t && !!t.closest('[data-backup-stone]'); }));
 }
 
-// 優勝後、ファームでごはんを選ぶ前に閉じた記録。読み直しのときには書き戻さない。
+// 優勝後、ごはんを選ぶ前に閉じた記録。読み直しのときには書き戻さない。
 function mealRun() {
   const { CORE, loadDeps, depsFor } = require('../success/load');
   const suc = require(CORE).create(depsFor(loadDeps()));
@@ -86,58 +86,71 @@ function mealRun() {
   return { v: 1, id: s.id, s, scn: 'hero', from: { base: 'Mocchi' }, items: [], phase: 'turn', log: [], startAt: Date.now() };
 }
 
+// 2026-12-31(#11326)から、ごはんはホームの窓ではなく、モンサクの「続きから」で選ぶ(勝ったその場でも同じ画面)。ごほうびをあげる前に閉じた人の記録から始める
 async function meal(page, { safe, label, shot }) {
-  const key = 'mh_monsuc_run_v1';
+  const key = 'mh_monsuc_run_v1', GO = '[data-msx-meal-go]', DONE = '[data-meal-done]', PAUSE = '[data-msx-hd-pause]';
+  const size = page.viewportSize(), wide = size.width > size.height ? size : null;
   const saved = () => page.evaluate(k => JSON.parse(localStorage.getItem(k)).s.mealReady, key);
-  const button = name => `[data-mh-home-meal-${name}]`;
   const tap = q => page.locator(q).first().tap({ timeout: 15000 });
-  const leave = async () => {
-    await page.locator('[data-mh-home-meal]').waitFor({ state: 'detached', timeout: 4000 });
+  const verify = async (name, q) => { const m = await pressable(page, q, safe); check(`${label}: ${name} が押せる`, m.ok, JSON.stringify(m)); };
+  const enter = async () => { // ホーム → モンサク → 続きから
+    const { width, height } = wide || page.viewportSize();
+    if (wide) await page.setViewportSize(wide);
+    await page.getByRole('button', { name: 'モンヒロサクセス β' }).first().tap({ timeout: 20000 });
+    if (wide) { // モンサクは縦で遊ぶ。横のままなら「縦向きにしてね」が覆い、縦に戻すとそのまま続けられる
+      await page.locator('[data-msx-home-cont]').first().waitFor({ timeout: 20000 });
+      check(`${label}: 横のままなら、縦向きの案内が覆う`, await page.evaluate(() => !!document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('[data-msx-portrait-only]')));
+      await page.setViewportSize({ width: height, height: width });
+    }
+    await page.getByRole('button', { name: /続きから/ }).first().tap({ timeout: 20000 });
+  };
+  const leave = async () => { // 中断 → モンサクのホーム → ゲームのホーム → 下のタブ
+    await tap(PAUSE);
+    await page.getByRole('button', { name: /ホームへ戻る/ }).first().tap({ timeout: 15000 });
+    await page.locator('.msx').first().waitFor({ state: 'detached', timeout: 8000 });
     await tap('[data-home-refresh-destination="market"]');
     await page.getByRole('button', { name: /ビートP交換所/ }).first().waitFor({ timeout: 10000 });
   };
-  const verify = async name => {
-    const m = await pressable(page, button(name), safe);
-    check(`${label}: ${name} が押せる`, m.ok, JSON.stringify(m));
+  const again = async () => {
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 30000 });
+    await passTitle(page, { timeout: 30000 });
+    await enter();
   };
-  for (const action of ['later', 'give', 'skip']) {
-    if (action !== 'later') {
-      // 「あとで」の後は同じ保存から。あげずに終わる検査だけ別の優勝を用意する。
-      if (action === 'skip') await page.evaluate(([k, r]) => localStorage.setItem(k, JSON.stringify(r)), [key, mealRun()]);
-      await page.reload({ waitUntil: 'domcontentloaded' });
-      await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 30000 });
-      await passTitle(page, { timeout: 30000 });
-    }
-    await page.locator(button('pick')).first().waitFor({ timeout: 15000 });
-    // ビルド中に版が変わった場合は、ゲームより手前の更新通知を閉じてから測る。
-    const notice = page.getByRole('button', { name: 'あとで更新する（この通知を閉じる）' });
-    if (await notice.isVisible()) await notice.tap();
-    await tap(button('pick'));
-    if (action === 'later') {
-      await shot('meal');
-      const covered = await page.evaluate(() => [8, innerHeight - 8].every(y =>
-        document.elementFromPoint(innerWidth / 2, y)?.closest('[data-mh-home-meal]')));
-      check(`${label}: 上の帯と下のメニューが幕の後ろにある`, covered);
-      if (page.viewportSize().height === 320) {
-        const scrolled = await page.locator('.mh-home-meal .v-meal').evaluate(body => {
-          const foot = body.nextElementSibling, top = foot.getBoundingClientRect().top;
-          body.scrollTop = body.scrollHeight;
-          return body.scrollTop > 0 && foot.getBoundingClientRect().top === top;
-        });
-        check(`${label}: 中身だけを送れる`, scrolled);
-      }
-      for (const name of ['later', 'skip', 'give']) await verify(name);
-    }
-    await tap(button(action));
-    if (action !== 'later') {
-      await page.locator(button('close')).waitFor({ timeout: 5000 });
-      await shot('meal-' + action);
-      await verify('close');
-      await tap(button('close'));
-    }
-    check(`${label}: ${action} 後のごはんの権利`, await saved() === (action === 'later'));
-    await leave();
+  // あとで: あげずに中断しても、権利は残る
+  await enter();
+  await page.locator('[data-msx-meal-notice]').waitFor({ timeout: 15000 });
+  await shot('meal');
+  check(`${label}: 上の帯と下のメニューが、ごはんの画面の後ろにある`, await page.evaluate(b => [8, innerHeight - b - 8].every(y => document.elementFromPoint(innerWidth / 2, y)?.closest('.msx')) && !document.elementFromPoint(innerWidth / 2, innerHeight - 8)?.closest('[data-home-refresh-nav], main.mh-home-scene'), safe));
+  const choices = page.locator('[data-meal-choice]');
+  check(`${label}: ごはんが3品並ぶ`, await choices.count() === 3, `${await choices.count()}品`);
+  check(`${label}: はじめから1品だけ選ばれている`, await page.locator('[data-meal-choice][aria-pressed="true"]').count() === 1 && await page.locator(GO).isEnabled());
+  if (page.viewportSize().height <= 568) check(`${label}: 中身だけを送れる`, await page.evaluate(q => {
+    const go = document.querySelector(q), top = go.getBoundingClientRect().top;
+    const box = [...document.querySelectorAll('.msx-supper, .msx-supper *')].find(e => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 1);
+    if (!box) return [...document.querySelectorAll('[data-meal-choice]')].every(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= top + 1; }); // 送らなくても全部見えていれば、それでよい
+    box.scrollTop = box.scrollHeight; const ok = box.scrollTop > 0 && go.getBoundingClientRect().top === top; box.scrollTop = 0; return ok;
+  }, GO));
+  for (const name of await choices.evaluateAll(list => list.map(e => e.dataset.mealChoice))) {
+    const q = `[data-meal-choice="${name}"]`;
+    await page.locator(q).scrollIntoViewIfNeeded(); await verify(name, q);
+    await tap(q); check(`${label}: ${name} を選べる`, await page.locator(q).getAttribute('aria-pressed') === 'true');
   }
+  await verify('あげる', GO); // 左上の「中断」は、この後の leave で本当に押す(押せる範囲の大きさは success-layout-check.js が見る)
+  await leave();
+  check(`${label}: あとで の後も、ごはんの権利が残る`, await saved() === true);
+  // あげる: 閉じてからもう一度入っても選べる。効き目を見て育成へ戻る。権利は1回だけ
+  await again();
+  await page.locator('[data-msx-meal-notice]').waitFor({ timeout: 15000 });
+  await choices.first().scrollIntoViewIfNeeded(); await choices.first().tap({ timeout: 15000 }); await tap(GO);
+  await page.locator('[data-meal-result]').waitFor({ timeout: 5000 }); await shot('meal-give'); await verify('育成に戻る', DONE);
+  await tap(DONE);
+  await page.locator('[data-meal-result]').waitFor({ state: 'detached', timeout: 8000 });
+  check(`${label}: あげた後は、ごはんの権利が消える`, await saved() === false);
+  await again();
+  await page.locator(PAUSE).first().waitFor({ timeout: 15000 }); await page.waitForTimeout(800);
+  check(`${label}: あげた後に入り直しても、もう一度は出ない`, await page.locator('[data-msx-meal-notice]').count() === 0 && await saved() === false);
+  await leave();
 }
 
 async function run(browser, port, [w, h, safe, label, scene = 'ticket']) {
@@ -155,10 +168,13 @@ async function run(browser, port, [w, h, safe, label, scene = 'ticket']) {
     set(); document.addEventListener('DOMContentLoaded', set);
   }, safe);
   for (const s of ['eventStorySeed', 'updateNoticeSeed', 'loginBonusDoneSeed', 'oneTimeNoticeSeed']) await page.addInitScript(seeds[s]());
+  // モンサクは端末の下の帯を env(safe-area-inset-bottom) で読むので、本物と同じ値を入れる
+  if (scene === 'meal' && safe) await (await ctx.newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: safe } });
   if (scene === 'meal') await page.addInitScript(r => {
     if (sessionStorage.getItem('meal-seeded')) return;
     sessionStorage.setItem('meal-seeded', '1');
     localStorage.setItem('mh_monsuc_run_v1', JSON.stringify(r));
+    localStorage.setItem('mh_monsuc_beta_v1', JSON.stringify({ v: 1, seen: Object.fromEntries(['scn', 'prep', 'team', 'bring', 'turn', 'train', 'result', 'rest', 'shugyo', 'cup', 'rank', 'meal', 'match', 'rematch', 'event', 'awake', 'retire', 'open', 'firstend', 'start'].map(k => [k, 1])) })); // モンサクの説明の窓は見た事にする
   }, mealRun());
   const shot = async (n) => {
     if (!SHOT_DIR) return;

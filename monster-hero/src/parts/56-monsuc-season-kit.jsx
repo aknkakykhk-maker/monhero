@@ -38,17 +38,34 @@ const msxSeaCommit = ({ run, setRun, view, c, grade, playPre, title, label }) =>
   if (r.out.delta && r.out.delta.mem && typeof msxMemoKeep === 'function') msxMemoKeep(s.id, [r.out.delta.mem]); // 品は育成の後も残す(56-monsuc-memento.jsx)
   setRun({ ...run, ...log, s: r.state, out: { ...o, picked: { c, grade, scenes: [], before: s.stats, hp0: pp ? pp.hp0 : s.hp, st0: pp ? pp.st0 : s.stress, ...gfxSnap(s), ...(pp && Number.isFinite(pp.ama0) ? { ama0: pp.ama0, ...(Number.isFinite(pp.loy0) ? { loy0: pp.loy0 } : {}) } : {}), delta: r.out.delta || null } } });
 };
-// 結果の板: 伸びた能力(1つずつ)・体力など・記念の品・次へ
+// 結果の板: 伸びた能力2つ → 体力 → ストレス(どれも同じ大きさの行で、1つずつ。2027-01-01 社長「回復のシーンがなかった」)・忠誠度など・記念の品・次へ
+//   row … いくつ目の行まで動いたか(1〜4 = 能力・能力・体力・ストレス / 5 = 小さい札も)
+const MSX_SEA_CARE = Object.freeze({ hp: 'images/success/season/care-hp.webp', stress: 'images/success/season/care-stress.webp', se: 'audio/se-sea-heal.mp3' });
+const MSX_SEA_ROWS = 5;
+function MsxSeaRow({ on, cls = '', art, name, from, to, max, calm, plus, word = false }) {
+  return <div className={`xm-row${cls}${on ? ' on' : ''}`} data-msx-season-row={cls.trim() || 'stat'} data-to={to}><img src={art} alt="" draggable={false}/><span className="nm">{name}</span><MsxXmNum from={from} to={to} on={on} calm={calm}/><em className={word ? 'w' : ''}>{plus}</em><i className="tr"><u style={{ transform: `scaleX(${Math.max(0, Math.min(1, (on ? to : from) / Math.max(1, max)))})` }}/></i></div>;
+}
 function MsxSeaPanel({ L, s, picked, stats, row, calm, keep, toy, mem, onNext }) {
   const E = msxSuc.SUC.events; const M = (mem && E.MEMENTO && E.MEMENTO[mem]) || null; const look = mem && MSX_MEMO_LOOK[mem]; const gained = picked && picked.delta ? picked.delta.stats || {} : {};
-  const chips = picked && typeof msxGfxItemsOf === 'function' ? msxGfxItemsOf(picked, s).filter((x) => Math.round(x.from) !== Math.round(x.to)) : [];
+  const chips = picked && typeof msxGfxItemsOf === 'function' ? msxGfxItemsOf(picked, s).filter((x) => !['hp', 'stress'].includes(x.k) && Math.round(x.from) !== Math.round(x.to)) : [];
+  const n = (x, d) => (Number.isFinite(x) ? Math.round(x) : d); const hp1 = n(s.hp, 0); const hp0 = picked ? n(picked.hp0, hp1) : hp1; const st1 = n(s.stress, 0); const st0 = picked ? n(picked.st0, st1) : st1; const max = Math.max(1, n(s.hpMax, 100)); const sign = (d) => (d > 0 ? `+${d}` : `−${Math.abs(d)}`);
   return <div className="xm-panel" style={{ left: L.panel.left, right: L.panel.right, bottom: L.panel.bottom }}>
-    {stats.map((x, i) => { const up = gained[x] || 0; const now = s.stats[x]; const was = picked ? picked.before[x] : now; return <div key={x} className={`xm-row${row > i ? ' on' : ''}`}><img src={toy(x)} alt="" draggable={false}/><span className="nm">{MSX_STAT_NAME[x]}</span><MsxXmNum from={was} to={now} on={row > i} calm={calm}/><em>+{up}</em><i className="tr"><u style={{ transform: `scaleX(${(row > i ? now : was) / Math.max(1, (s.cap && s.cap[x]) || 999)})` }}/></i></div>; })}
-    <div className={`xm-chips${row > 2 ? ' on' : ''}`}>{chips.map((x) => { const d = Math.round(x.to) - Math.round(x.from); return <span key={x.k}><span className="e" data-ki={msxKiOf(x.e)}>{msxKiOf(x.e) ? null : x.e}</span>{x.name}<b className={(x.good === undefined ? d > 0 : x.good) ? 'u' : 'd'}>{d > 0 ? `+${d}` : `−${Math.abs(d)}`}</b></span>; })}</div>
+    <div className="xm-rows">{stats.map((x, i) => <MsxSeaRow key={x} on={row > i} art={toy(x)} name={MSX_STAT_NAME[x]} from={picked ? picked.before[x] : s.stats[x]} to={s.stats[x]} max={(s.cap && s.cap[x]) || 999} calm={calm} plus={`+${gained[x] || 0}`}/>)}
+      <MsxSeaRow cls=" hp" on={row > 2} art={MSX_SEA_CARE.hp} name="体力" from={hp0} to={hp1} max={max} calm={calm} plus={hp1 !== hp0 ? sign(hp1 - hp0) : '満タン'} word={hp1 === hp0}/>
+      <MsxSeaRow cls=" st" on={row > 3} art={MSX_SEA_CARE.stress} name="ストレス" from={st0} to={st1} max={100} calm={calm} plus={st1 !== st0 ? sign(st1 - st0) : 'なし'} word={st1 === st0}/></div>
+    <div className={`xm-chips${row > 4 ? ' on' : ''}`}>{chips.map((x) => { const d = Math.round(x.to) - Math.round(x.from); return <span key={x.k}><span className="e" data-ki={msxKiOf(x.e)}>{msxKiOf(x.e) ? null : x.e}</span>{x.name}<b className={(x.good === undefined ? d > 0 : x.good) ? 'u' : 'd'}>{sign(d)}</b></span>; })}</div>
     {M && look ? <div className={`xm-mem${keep ? ' on' : ''}`} data-msx-season-mem={mem}><img src={look.art} alt="" draggable={false}/><span><small>記念の品</small><b>{M.name}</b><u>{msxMemoFx(M)}・{M.tech ? '育成中だけ' : '育成が終わるまで'}</u></span></div> : null}
     <div className="v-ft"><button type="button" className="go" onClick={(e) => { e.stopPropagation(); onNext(); }} data-msx-season-next>次へ ▶</button></div>
   </div>;
 }
+// 結果の行を1つずつ動かす。体力の行では、モンスターが光に包まれてはねる(CSS の .heal)。どの行事も同じ進み
+const msxSeaGrow = ({ after, calm, root, fx, L, setRow, se, gold, done }) => {
+  const at = calm ? [100, 200, 300, 400, 500, 1000] : [450, 1150, 1850, 2750, 3450, 4150];
+  [0, 1, 2, 3].forEach((i) => after(at[i], () => { setRow(i + 1); if (i === 2) msxSeaPlayFile(MSX_SEA_CARE.se); else se(i === 3 ? 'stat1' : `stat${i + 1}`);
+    const el = root.current && root.current.querySelectorAll('.xm-row')[i]; if (!el || !fx.current) return; const r = el.getBoundingClientRect(); const q = root.current.getBoundingClientRect(); fx.current.rise(r.left - q.left + r.width / 2, r.top - q.top + r.height * 0.7, r.width * 0.42, i === 2 ? 26 : 18, i === 2 ? '#7dffa0' : i === 3 ? '#ff9ed0' : gold);
+    if (i === 2) { const m = root.current.querySelector('.xm-mon'); const b = m && m.getBoundingClientRect(); if (b) { fx.current.rise(b.left - q.left + b.width / 2, b.top - q.top + b.height * 0.8, b.width * 0.42, 34, '#8affb0'); fx.current.spark(b.left - q.left + b.width / 2, b.top - q.top + b.height * 0.45, 22, '#eaffd0', 260); } } }));
+  after(at[4], () => setRow(MSX_SEA_ROWS)); after(at[5], done);
+};
 // 選ぶ物の下の、伸びる能力の札(3つ)
 function MsxSeaTags({ L, stats }) {
   return ['a', 'b', 'c'].map((k, i) => <div key={k} className="xm-tag" style={{ left: `${L.box[i].x}px`, top: `${L.tag.y + (L.land ? 0 : L.box[i].y - L.box[0].y)}px`, width: `${L.tag.w}px`, animationDelay: `${700 + i * 90}ms` }} aria-hidden="true">{stats(k).map((x) => <span key={x} data-ki={x}>{msxIk(x, MSX_STAT_ICON[x], 'stat')}{MSX_STAT_NAME[x]}</span>)}</div>);
@@ -76,8 +93,8 @@ function MsxSeasonShow({ run, setRun, view, ctx, bondLv, playPre, onDone }) {
   React.useLayoutEffect(() => { const el = root.current; if (!el) return undefined; const fit = () => setSize({ W: el.clientWidth, H: el.clientHeight }); fit(); const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null; if (ro) ro.observe(el); return () => { if (ro) ro.disconnect(); }; }, []);
   const L = size ? D.layout(size.W, size.H) : null;
   // 絵と音を先に開いておく(場面が替わる瞬間に止まらないように)。向きが変わったら、その向きの絵だけを足す
-  useEffect(() => { if (!L) return; [...D.art(L.land), ...['happy', 'excited', 'surprise', 'wink'].map((e) => msxXmBody(s.aid, e))].forEach((u) => { const i = new Image(); i.src = u; if (i.decode) i.decode().catch(() => {}); }); }, [!!L, L && L.land]);
-  useEffect(() => { if (typeof SuccessSound !== 'undefined' && SuccessSound.preloadFiles) SuccessSound.preloadFiles(D.ses.map(D.se)); return clear; }, []);
+  useEffect(() => { if (!L) return; [...D.art(L.land), MSX_SEA_CARE.hp, MSX_SEA_CARE.stress, ...['happy', 'excited', 'surprise', 'wink'].map((e) => msxXmBody(s.aid, e))].forEach((u) => { const i = new Image(); i.src = u; if (i.decode) i.decode().catch(() => {}); }); }, [!!L, L && L.land]);
+  useEffect(() => { if (typeof SuccessSound !== 'undefined' && SuccessSound.preloadFiles) SuccessSound.preloadFiles([...D.ses.map(D.se), MSX_SEA_CARE.se]); return clear; }, []);
   useEffect(() => { if (view && view.id && typeof msxSeenMark === 'function') msxSeenMark(view.id); }, [view && view.id]);
   msxUseScene(D.bgm, { season: D.season || '' });
   const se = (n) => msxSeaPlayFile(D.se(n));
@@ -101,7 +118,7 @@ function MsxSeasonShow({ run, setRun, view, ctx, bondLv, playPre, onDone }) {
     if (phase === 'zoom') { se('pick'); after(calm ? 100 : 620, () => setPhase('play')); }
     if (phase === 'shake') { se('shake'); after(calm ? 200 : D.shakeMs || 1000, () => setPhase('open')); }
     if (phase === 'open') { se(big ? 'open' : 'open-s'); if (fx.current && D.onOpen) D.onOpen(live.current); after(calm ? 900 : big ? D.openMs || 2700 : 2100, () => setPhase('grow')); }
-    if (phase === 'grow') { [0, 1].forEach((i) => after((calm ? 100 : 620) + i * (calm ? 100 : 900), () => { setRow(i + 1); se(`stat${i + 1}`); const el = root.current && root.current.querySelectorAll('.xm-row')[i]; if (el && fx.current) { const r = el.getBoundingClientRect(), q = root.current.getBoundingClientRect(); fx.current.rise(r.left - q.left + r.width / 2, r.top - q.top + r.height * 0.7, r.width * 0.42, 20, D.gold || '#ffd84a'); } })); after(calm ? 600 : 2500, () => setRow(3)); after(calm ? 1200 : 3500, () => setPhase('keep')); }
+    if (phase === 'grow') msxSeaGrow({ after, calm, root, fx, L, setRow, se, gold: D.gold || '#ffd84a', done: () => setPhase('keep') });
     if (phase === 'keep') { setRow(9); se('keep'); }
     return clear;
   }, [phase, !!L]);
@@ -111,13 +128,13 @@ function MsxSeasonShow({ run, setRun, view, ctx, bondLv, playPre, onDone }) {
   const face = hold === 2 ? 'excited' : hold === 1 ? 'happy' : hold === 0 ? 'surprise' : phase === 'shake' ? 'surprise' : phase === 'open' ? (big ? 'excited' : 'happy') : say ? say.e || 'happy' : 'happy';
   const px = (v) => `${Math.round(v * 10) / 10}px`; const word = ['w-close', 'w-nice', 'w-perfect'];
   return (
-    <div ref={root} className={`msx-xm sea ${D.cls}${D.noWord ? ' stay' : ''} p-${phase}${L && L.land ? ' land' : ''}${L && L.low ? ' low' : ''}${calm ? ' calm' : ''}${lite ? ' lite' : ''}${hold !== null ? ` h${hold}` : ''}${opened && big ? ' big' : ''}`} style={L ? { ...(L.dn ? { '--dn': `${L.dn}px` } : {}), ...(L.sink ? { '--sink': `${L.sink}px` } : {}) } : undefined} data-msx-season-show={view.show.kind} data-msx-season-phase={phase} data-msx-season-grade={picked ? grade : ''} onClick={skip}>
+    <div ref={root} className={`msx-xm sea ${D.cls}${D.noWord ? ' stay' : ''} p-${phase}${L && L.land ? ' land' : ''}${L && L.low ? ' low' : ''}${calm ? ' calm' : ''}${lite ? ' lite' : ''}${hold !== null ? ` h${hold}` : ''}${opened && big ? ' big' : ''}${phase === 'grow' && row > 2 ? ' heal' : ''}`} style={L ? { '--h': L.H, ...(L.dn ? { '--dn': `${L.dn}px` } : {}), ...(L.sink ? { '--sink': `${L.sink}px` } : {}) } : undefined} data-msx-season-show={view.show.kind} data-msx-season-phase={phase} data-msx-season-grade={picked ? grade : ''} onClick={skip}>
       <style>{MSX_XM_CSS + MSX_SEA_CSS + D.css}</style>
       {L ? <>
         <div className="xm-cam">
           <D.Stage P={P}/>
           <div className="xm-who xm-aid" style={{ left: px(L.aid.x), top: px(L.aid.y - L.aid.h), height: px(L.aid.h) }}><i className="sd"/><img key={face} src={msxXmBody(s.aid, face)} alt="" draggable={false} data-msx-ev-wear={typeof msxWearFor === 'function' ? msxWearFor(s.aid) || 'normal' : 'normal'}/></div>
-          <div ref={mon} className="xm-who xm-mon" style={{ left: px(L.mon.x), top: px(L.mon.y - L.mon.h), height: px(L.mon.h), width: px(L.mon.h) }}><i className="sd"/><div className="mv"><MsxMonArt run={run} live noPeak style={{ width: '100%', height: '100%', display: 'block', position: 'relative' }}/></div></div>
+          <div ref={mon} className="xm-who xm-mon" style={{ left: px(L.mon.x), top: px(L.mon.y - L.mon.h), height: px(L.mon.h), width: px(L.mon.h) }}><i className="sd"/><i className="hl"/><div className="mv"><MsxMonArt run={run} live noPeak style={{ width: '100%', height: '100%', display: 'block', position: 'relative' }}/></div></div>
         </div>
         <div className="xm-dim"/>
         {opened ? <img className="xm-ray" src={msxXmSrc(big ? 'ray-gold' : 'ray-white')} alt="" draggable={false} style={{ left: px(L.big.x), top: px(L.big.y - L.big.s * 0.5) }}/> : null}

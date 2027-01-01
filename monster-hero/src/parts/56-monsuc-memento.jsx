@@ -9,7 +9,7 @@
 //   MsxMemShelf … 記念の品の棚(7つの行事 × 3年。社長 r1226-720)。まだの所は空の台座。棚と品の絵は images/success/season/kinen(番号19・PR #11362)
 const MSX_MEMO_KEY = 'mh_monsuc_memento_v1';
 const MSX_MEMO_MAX = 200;
-const MSX_MEMO_LOOK = Object.freeze({ xmas1: Object.freeze({ art: 'images/success/season/kinen/kinen-xmas1.webp', from: '1年目の12月「雪の夜のプレゼント」' }), xmas2: Object.freeze({ art: 'images/success/season/kinen/kinen-xmas2.webp', from: '2年目の12月「プレゼントつかみどり」' }), hw1: Object.freeze({ art: 'images/success/season/kinen/kinen-halloween1.webp', from: '1年目の10月「かぼちゃのランタン」' }), hw2: Object.freeze({ art: 'images/success/season/kinen/kinen-halloween2.webp', from: '2年目の10月「おばけとかくれんぼ」' }), hw3: Object.freeze({ art: 'images/success/season/kinen/kinen-halloween3.webp', from: '3年目の10月「お菓子の宝さがし」' }) });
+const MSX_MEMO_LOOK = Object.freeze({ xmas1: Object.freeze({ art: 'images/success/season/kinen/kinen-xmas1.webp', from: '2年目の12月「雪の夜のプレゼント」' }), xmas2: Object.freeze({ art: 'images/success/season/kinen/kinen-xmas2.webp', from: '3年目の12月「プレゼントつかみどり」' }), hw1: Object.freeze({ art: 'images/success/season/kinen/kinen-halloween1.webp', from: '2年目の10月「かぼちゃのランタン」' }), hw2: Object.freeze({ art: 'images/success/season/kinen/kinen-halloween2.webp', from: '3年目の10月「おばけとかくれんぼ」' }), hw3: Object.freeze({ art: 'images/success/season/kinen/kinen-halloween3.webp', from: '4年目の10月「お菓子の宝さがし」' }) });
 const msxMemoId = (k) => typeof k === 'string' && k.length <= 32 && /^[a-z][a-z0-9_]*$/.test(k);
 const msxMemoNorm = (raw) => {
   const o = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}; const obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}); const got = {}; const by = {};
@@ -82,7 +82,7 @@ function MsxMemShelf({ memo, onClose }) {
     <div className="sc"><div className="bd"><img className="fr" src={MSX_SHELF_ART.tate} alt="" draggable={false}/><img className="tt" src={MSX_SHELF_ART.title} alt="記念の品" draggable={false}/>
       {MSX_SHELF.map((r, y) => { const any = r.ids.some(can); return <React.Fragment key={r.name}>
         {r.ids.map((k, x) => { const ok = can(k); const got = ok && memo.got[k] > 0; const st = { left: msxPc(MSX_SHELF_X[x] - 135, 1170), top: msxPc(MSX_SHELF_Y(y) - 135, 2532) }; if (!ok) return <span key={k} className="it no" style={st} data-msx-shelf-no={k}><MsxMemPic id=""/>{any ? <small>これから</small> : null}</span>; if (got) i += 1;
-          return <button type="button" key={k} className={`it${got ? ' got' : ''}`} style={{ ...st, '--i': i }} onClick={() => setOne(k)} aria-label={got ? M[k].name : `${r.name} ${x + 1}年目 まだ持っていない`} data-msx-shelf-it={k}><MsxMemPic id={got ? k : ''}/></button>; })}
+          return <button type="button" key={k} className={`it${got ? ' got' : ''}`} style={{ ...st, '--i': i }} onClick={() => setOne(k)} aria-label={got ? M[k].name : `まだ持っていない品 ${MSX_MEMO_LOOK[k].from}`} data-msx-shelf-it={k}><MsxMemPic id={got ? k : ''}/></button>; })}
         <span className={`nm${any ? '' : ' no'}`} style={{ top: msxPc(MSX_SHELF_Y(y) + (y === 6 ? 141 : 152), 2532) }}>{r.name}{any ? null : <small>これから</small>}</span></React.Fragment>; })}
     </div></div>{one ? <MsxMemOne id={one} n={memo.got[one] || 0} onClose={() => setOne('')}/> : null}</div>;
   return at && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? ReactDOM.createPortal(node, at) : node;

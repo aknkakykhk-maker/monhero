@@ -13,6 +13,7 @@ const BEAT_QUEST_TRIP_TABLE = Object.freeze({
 const BEAT_QUEST_TRIP_ART = 'images/home-refresh/home/gift.webp'; // 遠征の画面の荷物と同じ絵
 const beatQuestTripBase = (run) => {
   if (!run) return 0; const T = BEAT_QUEST_TRIP_TABLE;
+  if (run.mugen) return T.replay; // 無限回廊は1階ずつ(1戦)
   if (run.train) return run.train === 'c1_gate' ? T.trainFirst : T.train;
   if (run.replayPlan) return T.replay;
   const row = run.lap ? T.lap : T.story, no = Number(run.story);
@@ -33,11 +34,11 @@ const beatQuestTripWon = (b) => b.over === 'win' || (b.over === 'time' && !!b.ru
 const beatQuestTripDue = (b) => (b && b.run && b.run.ended && !b.run.tripDone && beatQuestTripWon(b) ? beatQuestTripLoops(b.run) : 0);
 // 1手の終わりに毎回呼ぶ。勝って終えた時だけ、先に「渡した」印を付けてから渡す(2回は入らない)
 const beatQuestTripSettle = async () => {
-  let n = 0, seed = null;
+  const store=BEAT_QUEST_STORE; let n = 0, seed = null;
   await BEAT_QUEST_STORE.update((s) => { n = beatQuestTripDue(s.battle); if (!n) return null; seed = s.battle.run.seed; return { battle: { ...s.battle, run: { ...s.battle.run, tripDone: true } } }; });
-  if (!n || typeof BEAT_QUEST_TRIP.give !== 'function') return 0;
+  if (!n || store!==BEAT_QUEST_STORE || typeof BEAT_QUEST_TRIP.give !== 'function') return 0;
   let got = 0; try { got = Number(await BEAT_QUEST_TRIP.give(n)) || 0; } catch (_) { got = 0; } // 入らなくても、戦いの結果は止めない
-  if (got > 0) await BEAT_QUEST_STORE.update((s) => (s.battle && s.battle.run && s.battle.run.tripDone && s.battle.run.seed === seed ? { battle: { ...s.battle, run: { ...s.battle.run, trip: got } } } : null));
+  if (got > 0 && store===BEAT_QUEST_STORE) await BEAT_QUEST_STORE.update((s) => (s.battle && s.battle.run && s.battle.run.tripDone && s.battle.run.seed === seed ? { battle: { ...s.battle, run: { ...s.battle.run, trip: got } } } : null));
   return got;
 };
 // ビートラッシュの1曲。失敗(ライフ0)は 0

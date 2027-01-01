@@ -7,6 +7,7 @@
 //   ・1回目そのものを見る検査は、ブラウザを開く前に require('./first-tap').byHand() を呼び、自分で押す
 // ページの側で「画面をタップ」が出たのを見つけ、扉の何も無い所(絵の上)を押すよう node の側へ頼む。上に別の物が重なっている間は押さない
 const Module = require('module');
+const { autoSeedFor } = require('./auto-seed');
 let manual = false;
 const byHand = () => { manual = true; };
 
@@ -25,8 +26,12 @@ const watch = () => {
 
 const seen = new WeakSet();
 async function attach(context) {
-  if (manual || !context || seen.has(context)) return context;
+  if (!context || seen.has(context)) return context;
   seen.add(context);
+  // お話の種を入れ忘れた検査には、ここで入れる(扉を自分で押す検査にも入れる)。決まりは auto-seed.js
+  const seed = autoSeedFor(process.argv[1]);
+  if (seed) await context.addInitScript(seed);
+  if (manual) return context;
   await context.exposeBinding('__mhFirstTap', ({ page }, x, y) => page.mouse.click(x, y).catch(() => {}));
   await context.addInitScript(watch);
   return context;

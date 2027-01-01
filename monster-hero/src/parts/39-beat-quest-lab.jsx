@@ -38,14 +38,24 @@ const BQL_ROOM_CSS = `
 @media(orientation:landscape) and (max-width:600px){.mhqg[data-beat-quest-gear=inv]>.mhqg-hd .mh-screen-head :is(h1,h2){font-size:13px;letter-spacing:-.5px}}`;
 // 鍛えている間は、押す前の記録(st)のまま見せて、成功・失敗の印と一緒に、名前・数字・かけらの残りを変える(社長 12/26)。保存は押した時に済んでいて、変えるのは見せ方だけ
 //   run(保存する関数) … 保存を始めると同時に「鍛えている」にする。保存できなかった時は、すぐ戻す / skip … 待たずに結果を見せる / on … 研究所の時だけ
+// 作る・鍛える所の音(社長 r1226-729「この音で組み込む」)。防具とアクセを作る所の印(BEAT_QUEST_GC_ON)と一緒に鳴り始める。大きさは効果音の設定に従う
+//   se … { k: 'plus' 強化(plus が今の数) | 'dup' 重ねる | 'craft' 作る(rarity) | 'insc' 刻印 }。始まり: つち(+5・+10 で重くなる)か火に入れる音 / 終わり: できた・特別(エピックから・+10 から)・刻印を彫る・失敗は冷ます音
+const beatQuestForgeSound = (name, db = 0) => { if (typeof Audio_ === 'undefined' || !Audio_ || typeof Audio_.fgPlaySeFile !== 'function') return; const t = Date.now(); void Promise.resolve(Audio_.fgPlaySeFile(`audio/se-x-forge-${name}.mp3`, { db, wanted: () => Date.now() - t < 500 })).catch(() => {}); };
+const beatQuestForgeSe = (se, out) => { // out … undefined なら始まり。できなかった時(null・false)は鳴らさない
+  if (!se || !beatQuestGcOn()) return; const n = se.plus || 0;
+  if (out === undefined) { beatQuestForgeSound(se.k === 'craft' ? 'heat' : se.k === 'plus' ? (n < 5 ? 'light' : n < 10 ? 'medium' : 'heavy') : 'medium'); return; }
+  if (!out) return; const now = BEAT_QUEST_STORE.get().forge, fail = se.k === 'plus' && (out.result || (now && now.result)) === 'fail';
+  beatQuestForgeSound(fail ? 'quench' : se.k === 'insc' ? 'engrave' : se.k === 'craft' ? (se.rarity === 'R' || se.rarity === 'L' ? 'special' : 'done') : se.k === 'plus' && n >= 9 ? 'special' : 'done');
+};
 const useBeatQuestLabWork = (st, on) => {
   const [keep, setKeep] = React.useState(null), box = React.useRef({ t: 0, n: 0 }), now = React.useRef(st); now.current = st;
   React.useEffect(() => () => clearTimeout(box.current.t), []);
   const skip = () => { clearTimeout(box.current.t); box.current.n += 1; setKeep(null); };
-  const run = async (save, ms = BEAT_QUEST_LAB_WORK_MS) => {
-    if (!on || matchMedia('(prefers-reduced-motion:reduce)').matches) return save();
+  const run = async (save, ms = BEAT_QUEST_LAB_WORK_MS, se = null) => {
+    beatQuestForgeSe(se);
+    if (!on || matchMedia('(prefers-reduced-motion:reduce)').matches) { const out = await save(); beatQuestForgeSe(se, out || null); return out; }
     const b = box.current, n = (b.n += 1), at = Date.now(); clearTimeout(b.t); setKeep(now.current);
-    let out = null; try { out = await save(); } finally { if (b.n === n) { if (out) b.t = setTimeout(skip, Math.max(0, ms - (Date.now() - at))); else skip(); } }
+    let out = null; try { out = await save(); } finally { if (b.n === n) { if (out) b.t = setTimeout(() => { skip(); beatQuestForgeSe(se, out); }, Math.max(0, ms - (Date.now() - at))); else skip(); } }
     return out;
   };
   return { st: keep || st, work: !!keep, skip, run };

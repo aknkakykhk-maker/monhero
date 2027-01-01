@@ -88,9 +88,10 @@ const storyEpisodeTitleParts = (title) => {
 };
 // お話の台詞の窓の上に出る題(10px)。空白で分かれるかたまり(「第1話」「～落ちたひとつ～」)ごとに折る。
 // 1行に入らないと「～落ちたひと／つ～」と最後の字だけ次の行へ落ちていた(2026-12-22)。検査: tools/boot/ja-wrap-check.js(全部の題を同じ部品で描いて見る)
-const StoryTitleLine = ({ prefix = '', title = '' }) => (
-  <p data-story-title-line className="mb-2 text-center text-[10px] font-black tracking-widest text-fuchsia-300">
-    {`${prefix}${title || ''}`.trim().split(/\s+/).map((part, i) => <React.Fragment key={i}>{i > 0 ? ' ' : ''}<span className="inline-block max-w-full" style={JA_LABEL_STYLE}>{jaWrap(part)}</span></React.Fragment>)}
+// 石の板の窓では、題の帯が1行ぶんの高さなので、長い題は字を縮めて1行に収める(--st-n = 字数・2027-01-01 社長「文字位置もずれてる」)
+const StoryTitleLine = ({ prefix = '', title = '', text = `${prefix}${title || ''}`.trim(), units = [...text].reduce((a, c) => a + (c < '\x7f' ? 0.55 : 1), 1) }) => (
+  <p data-story-title-line style={{ '--st-n': Math.ceil(units) }} className="mb-2 text-center text-[10px] font-black tracking-widest text-fuchsia-300">
+    {text.split(/\s+/).map((part, i) => <React.Fragment key={i}>{i > 0 ? ' ' : ''}<span className="inline-block max-w-full" style={JA_LABEL_STYLE}>{jaWrap(part)}</span></React.Fragment>)}
   </p>
 );
 // 'YYYY-MM-DD HH:MM'(日本時間)を時刻へ。読めなければ NaN
@@ -98,7 +99,7 @@ const storyJstMs = (text) => Date.parse(`${String(text || '').trim().replace(' '
 const storyTextUnits = (s) => [...String(s)].reduce((a, ch) => a + (/[\x20-\x7e｡-ﾟ]/.test(ch) ? 0.55 : 1), 0);
 // ちょうど行の終わりで割り切れる字数は、言葉の切れ目で折ると1行増えやすい(第1話「遊んだ回数も…報われるわけだ」42字が14字×3行で4行になった)。1.5字ぶん余分に見込む
 const storyTextLines = (s, cpl) => String(s).split('\n').reduce((a, seg) => a + Math.max(1, Math.ceil((storyTextUnits(seg) + 1.5) / Math.max(1, cpl))), 0);
-const storySplitPages = (text, cpl, maxLines) => {
+const storySplitPages = (text, cpl, maxLines, keepTail = false) => {
   const s = String(text ?? '');
   if (!s || storyTextLines(s, cpl) <= maxLines) return [s];
   const tidy = (t) => t.replace(/^[\s\n]+|[\s\n]+$/g, '');
@@ -113,6 +114,12 @@ const storySplitPages = (text, cpl, maxLines) => {
     return out;
   };
   const sentences = (s.match(/[^。！？!?\n]*(?:[。！？!?]+[」』）)♪♡〜～ｗw…]*|\n|$)/g) || [s]).filter(Boolean);
+  // 石の窓では「エモくない？ 笑」の「笑」や絵文字だけが次のページに残らないよう、文末に含めてから「、」で分ける。
+  // 台本で改行している場合はその区切りを守る。
+  const end = sentences.length - 1;
+  if (keepTail && end > 0 && !sentences[end - 1].endsWith('\n') && /^[ 　\t]*(?:[笑ｗw]|\p{Extended_Pictographic}\uFE0F?){1,3}[ 　\t]*$/u.test(sentences[end])) {
+    sentences[end - 1] += sentences.pop();
+  }
   const pages = pack(sentences).flatMap((page) => (storyTextLines(tidy(page), cpl) > maxLines
     // 半角の「,」では分けない(曲名「Altar of the World Tree, Beneath …」の途中で切れた)
     ? pack((page.match(/[^、，\n]*(?:[、，]+|\n|$)/g) || [page]).filter(Boolean)) : [page]));
@@ -203,6 +210,78 @@ const storyMeasureRef = (name, kind) => (el) => {
   const put = () => root.style.setProperty(name, `${Math.round(kind === 'bottom' ? el.offsetTop + el.offsetHeight : el.offsetHeight)}px`);
   put();
   if (!el.__mhStoryRo && typeof ResizeObserver === 'function') { el.__mhStoryRo = new ResizeObserver(put); el.__mhStoryRo.observe(el); }
+};
+// 思い出の石の窓。3行の見込みでも、文字を拡大したり、文の切れ目で折ったりすると、最後の行が隠れる。
+// 窓と立ち絵の位置は動かさず、今のページが入らないときだけ上下の空き、次に本文の字を調整する。
+const StoryFitLine = ({ className, style, children }) => {
+  const ref = React.useRef(null);
+  // 静的な台本の検査には画面がない。ブラウザでは描画前に文字を測る。
+  const useFitEffect = typeof document === 'undefined' ? React.useEffect : React.useLayoutEffect;
+  useFitEffect(() => {
+    const line = ref.current, box = line && line.parentElement;
+    if (!box || style.visibility === 'hidden') return;
+    // 空白の後の「笑」やハートは、折り目の印がなくてもブラウザがそこで折る。
+    // 末尾の印と直前の字が別々の行に出たかだけを調べる。文章には字を足さない。
+    let end = line, tail;
+    while (end.lastChild) end = end.lastChild;
+    const mark = end.nodeType === 3 && end.data.match(/\S(?:[ 　]+[笑wｗ]|[♪♡]|\p{Extended_Pictographic}\uFE0F?)$/u);
+    if (mark) {
+      tail = document.createRange();
+      tail.setStart(end, mark.index);
+      tail.setEnd(end, end.length);
+    }
+    const reset = () => {
+      box.style.paddingBlock = '';
+      line.style.lineHeight = line.style.marginTop = line.style.fontSize = '';
+      line.style.webkitTextSizeAdjust = line.style.textSizeAdjust = '';
+      line.style.overflowWrap = style.overflowWrap || '';
+    };
+    const adjust = (whole) => {
+      reset();
+      // 「これからもよろし／く」のように、欄より少し長い語が途中で折れても高さだけでは分からない。
+      if (whole) line.style.overflowWrap = 'normal';
+      const fits = () => {
+        const top = line.offsetParent === box ? line.offsetTop : line.offsetTop - box.offsetTop - box.clientTop;
+        if (top + line.offsetHeight > box.clientHeight - 2 || line.scrollWidth > line.clientWidth + 1) return false;
+        if (!whole || !tail) return true;
+        const rects = tail.getClientRects();
+        // 行間を詰めると上下の字の外枠が重なるため、先頭の字の中央までで比べる。
+        return rects.length < 2 || rects[0].top + rects[0].height / 2 > rects[rects.length - 1].top;
+      };
+      if (fits()) return true;
+      box.style.paddingBlock = '4px';
+      line.style.lineHeight = '1.28';
+      line.style.marginTop = '2px';
+      if (fits()) return true;
+      // 拡大済みの実寸から、収まる大きさを0.5px刻みで探す。端末の倍率は二重に掛けない。
+      const size = parseFloat(getComputedStyle(line).fontSize);
+      const min = whole ? 13 : 12;
+      if (!(size > min)) return false;
+      line.style.webkitTextSizeAdjust = line.style.textSizeAdjust = '100%';
+      let lo = min * 2, hi = Math.ceil(size * 2);
+      while (hi - lo > 1) {
+        const mid = Math.floor((lo + hi) / 2);
+        line.style.fontSize = mid / 2 + 'px';
+        if (fits()) lo = mid; else hi = mid;
+      }
+      line.style.fontSize = lo / 2 + 'px';
+      return fits();
+    };
+    // 長い名前など、通常の字でも収まらない時は途中で折る。読み切れることを優先する。
+    const fit = () => { if (box.clientWidth && !adjust(true)) adjust(false); };
+    fit();
+    let frame = 0, ro;
+    if (typeof ResizeObserver === 'function') {
+      ro = new ResizeObserver(() => {
+        if (!frame) frame = requestAnimationFrame(() => { frame = 0; fit(); });
+      });
+      ro.observe(box, { box: 'border-box' });
+      ro.observe(line);
+      if (line.previousElementSibling) ro.observe(line.previousElementSibling);
+    }
+    return () => { if (ro) ro.disconnect(); if (frame) cancelAnimationFrame(frame); reset(); };
+  }, [style.visibility]);
+  return <span ref={ref} className={className} style={style}>{children}</span>;
 };
 const assistantSceneById = (key) => (key && ASSISTANT_SCENE_MAP[key]) || null;
 // ---- 親密度(みゅあとの仲良し度)を各画面へ配る ----
@@ -499,7 +578,7 @@ const assistantBubbleFoldKey = (scene) => {
 };
 // ひとことを畳む・開く小ボタン。2026-12-05 r1205-045(見た目だけ): 記号だけの「💬▲/▼」をやめ、
 //   小ボタン(.mhg-chip・ui-rules §3-5「絵 + 最小の字」)に助手の顔の絵と「たたむ」「ひらく」を縦に積む。
-//   幅と高さは前と同じ枠(sm 44×44・md 52×44)に収め、吹き出しの横幅を削らない。押した先(畳む・開く・覚える名前)は前のまま
+//   幅と高さは前と同じ枠(sm 44×44・md 52×44)に収め、吹き出しの横幅を削らない。端末で字を大きくしている時だけ、字に合わせて枠も広がる(2027-01-01)。押した先(畳む・開く・覚える名前)は前のまま
 //   who … 顔を出す助手。渡さなければ、いま選んでいる助手
 const BubbleFoldButton = ({ open, onToggle, size = 'md', className = '', who = null, ...attrs }) => {
   const bond = useAssistantBond();
@@ -509,9 +588,9 @@ const BubbleFoldButton = ({ open, onToggle, size = 'md', className = '', who = n
     <button type="button" onClick={(ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); onToggle(); }} aria-pressed={!!open}
       aria-label={open ? 'ひとことをたたむ' : 'ひとことを開く'} title={open ? '助手のひとことを畳む' : '助手のひとことを出す'} {...attrs}
       className={`mh-bubble-fold mhg-chip shrink-0 ${className}`}
-      style={{ flexDirection:'column', justifyContent:'center', gap:'2px', width: size === 'sm' ? '44px' : '52px', height:'44px', padding:'3px 0 2px', borderRadius:'12px', margin:'0 0 2px' }}>
+      style={{ flexDirection:'column', justifyContent:'center', gap:'2px', width:'auto', minWidth: size === 'sm' ? '44px' : '52px', height:'auto', minHeight:'44px', padding:'3px 2px 2px', borderRadius:'12px', margin:'0 0 2px' }}>
       {faceSrc && <img src={faceSrc} data-face-small="1" alt="" aria-hidden="true" draggable={false} className="block shrink-0 rounded-full object-cover" style={{ width:'20px', height:'20px', border:`1px solid ${(face && face.accent) || '#55618a'}` }}/>}
-      <span style={{ fontSize:'11px', lineHeight:1 }}>{open ? 'たたむ' : '開く'}</span>
+      <span style={{ fontSize:'11px', lineHeight:1, whiteSpace:'nowrap' }}>{open ? 'たたむ' : '開く'}</span>
     </button>
   );
 };

@@ -49,8 +49,9 @@ function BootDoorScreen({ ready, label, art, artId, shape, artOn, artInstant, on
 const BOOT_DOOR_GROW_MS = 560, BOOT_DOOR_OPEN_MS = 520;
 const bootDoorPlay = (calm) => {
   const none = { open() {}, wait() {} };
-  let layer = null; let rim = null; let done = false;
-  const remove = () => { if (done) return; done = true; try { if (layer) layer.remove(); if (rim) rim.remove(); } catch (_) {} };
+  let layer = null; let rim = null; let done = false; let spin = null;
+  // 待っている間に回す円盤石は、写しを外しただけでは止まらない(外れた要素の動きが、ゲームを閉じるまで毎コマ画面の計算を走らせる)。外す前に必ず取り消す(tools/boot/boot-leftover-check.js)
+  const remove = () => { if (done) return; done = true; try { if (spin) spin.cancel(); } catch (_) {} try { if (layer) layer.remove(); if (rim) rim.remove(); } catch (_) {} };
   try {
     const src = document.querySelector('.mh-boot-screen.is-door'); const disc0 = src && src.querySelector('.bd-disc'); if (!src || !disc0) return none;
     layer = src.cloneNode(true); layer.classList.remove('mh-boot-screen'); layer.setAttribute('aria-hidden', 'true'); layer.setAttribute('data-boot-door-opening', '');
@@ -61,7 +62,7 @@ const bootDoorPlay = (calm) => {
     requestAnimationFrame(() => { if (!done) layer.classList.add('bd-opening'); });
     const started = performance.now(); let opening = false;
     // 円盤石は石の板の子。画面の真ん中へ寄りながら、画面の対角の 0.68 倍まで大きくなる
-    const big = Math.hypot(W, H) * 0.68 / r.width, dy = H / 2 - cy; let spin = null;
+    const big = Math.hypot(W, H) * 0.68 / r.width, dy = H / 2 - cy;
     if (!still && disc.animate) {
       disc.animate([{ transform: 'none' }, { transform: 'scale(.94)', offset: 0.14 }, { transform: `translateY(${dy}px) scale(${big}) rotate(300deg)` }], { duration: BOOT_DOOR_GROW_MS, easing: 'cubic-bezier(.5,0,.35,1)', fill: 'forwards' });
       // 支度が遅いときは、そのままゆっくり回り続ける

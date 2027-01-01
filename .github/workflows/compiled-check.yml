@@ -308,6 +308,12 @@ jobs:
           xargs -P 5 -I{} bash -c 'again one {}' < "$dir.ids"
           echo "読んだ回: $(ls "$dir" | wc -l) / 選んだ回: $(wc -l < "$dir.ids") / $(sha256sum "$dir.ids" | cut -c1-12)"
           test "$(ls "$dir" | wc -l)" = "$(wc -l < "$dir.ids")"
+          # この枝の、送る前のいちばん新しい結果を1つ(道具か資料だけの送り直しで使う・tools/ci/reuse.js)。取れなければ読めない印が残り、使わずに全部回る
+          prev="$RUNNER_TEMP/previous-checks"; mkdir -p "$prev"; echo '{' > "$prev/unread.json"
+          if id="$(jq -r --arg at "$UPDATED" --arg ref "$GITHUB_HEAD_REF" '[.artifacts[] | select(.workflow_run.head_branch == $ref and (.created_at | fromdate) < ($at | fromdate) and (.expired | not)
+            and .workflow_run.head_repository_id == .workflow_run.repository_id)] | sort_by(.created_at, .id) | last | .id // empty' "$dir.list")" &&
+            { [ -z "$id" ] || (dir="$prev"; again one "$id"); }; then rm "$prev/unread.json"; echo "この枝の前の結果: ${id:-なし}"
+          else echo "この枝の前の結果を取り寄せられない。使わずに全部回す"; fi
           # 台が増えると問い合わせも増える。上限(1時間ごと)に近づいていないかを記録に残す(この問い合わせは数に入らない・読めなくても止めない)
           gh api rate_limit --jq '"GitHub への問い合わせの残り: \(.rate.remaining)/\(.rate.limit)"' || true
       - uses: actions/setup-node@v4
@@ -372,6 +378,7 @@ jobs:
         env:
           MH_MAIN_REPAIRS_FILE: ${{ runner.temp }}/main-repairs.json
           MH_CHECK_TIMES_DIR: ${{ runner.temp }}/check-times
+          MH_PREVIOUS_DIR: ${{ runner.temp }}/previous-checks
           MH_PRODUCTION_LOG: ${{ runner.temp }}/stopped-production.log
         run: node tools/run-checks.js --changed --full --fresh --base "${{ github.event.pull_request.base.sha }}" --shard ${{ matrix.shard }}/${{ steps.size.outputs.total }} --json wide-checks-shard-${{ matrix.shard }}.json --judge-later
       - name: 本番へ出る前に止めた通信の数

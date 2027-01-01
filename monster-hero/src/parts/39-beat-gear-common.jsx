@@ -397,7 +397,7 @@ const beatGearArmorReadRecord = (raw) => {
   const items = raw.items.map((it) => {
     if (!it || !beatQuestArmorUidOk(it.uid) || it.uid <= previous
       || !beatQuestArmorDropMeta(it.base, it.armorTier, it.rarity)
-      || !Number.isInteger(it.plus) || it.plus < 0 || it.plus > beatQuestGearPlusMaxOf(it)
+      || !Number.isInteger(it.plus) || it.plus < 0 || it.plus > beatQuestGearPlusReadOf(it)
       || !Number.isInteger(it.star) || it.star < 1 || it.star > BEAT_QUEST_FORGE.starMax) throw beatGearArmorError();
     previous = it.uid;
     return { uid: it.uid, base: it.base, armorTier: it.armorTier, rarity: it.rarity, plus: it.plus, star: it.star };
@@ -405,7 +405,7 @@ const beatGearArmorReadRecord = (raw) => {
   return { seal: raw.seal, items };
 };
 // 動作中に落ちても、主保存の印で書き込みの前後を決める。既存装備を無いものとして補い直さない。
-const beatGearArmorRead = (gear, raw, slot = typeof BEAT_QUEST_SLOT === 'number' ? BEAT_QUEST_SLOT : 1) => {
+const beatGearArmorRead = (gear, raw, slot = typeof beatQuestSlotCurrent === 'function' ? beatQuestSlotCurrent() : 1) => {
   const hasSeal = !!gear && Object.hasOwn(gear, 'armorSeal');
   const seal = hasSeal ? gear.armorSeal : '';
   if (hasSeal && !beatGearArmorSealOk(seal)) throw beatGearArmorError();
@@ -459,8 +459,8 @@ const beatGearArmorPlan = (n, before, nonce, beforeSeal = before.seal) => {
   const gear = { v: 1, items: n.gear.items.map(beatGearArmorShell), mats: n.gear.mats, ...(seal ? { armorSeal: seal } : {}) };
   const current = changed ? { seal, items } : before;
   const pending = changed ? { v: 1, current: before, pending: { beforeSeal, next: current, loadout: n.loadout, codex: n.codex } } : null;
-  if (pending && typeof BEAT_QUEST_SLOT === 'number' && BEAT_QUEST_SLOT > 1) {
-    pending.pending.slot = BEAT_QUEST_SLOT;
+  if (pending && typeof beatQuestSlotCurrent === 'function' && beatQuestSlotCurrent() > 1) {
+    pending.pending.slot = beatQuestSlotCurrent();
     pending.pending.slotLoadout = pending.pending.loadout;
     delete pending.pending.loadout;
   }

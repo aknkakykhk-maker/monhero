@@ -54,6 +54,7 @@ const PROTECTED_FILES = Object.freeze([
   'mode/beat-quest-loot-record-check.js',
   'mode/beat-quest-resume-check.js',
   'mode/beat-quest-slots-check.js',
+  'mode/beat-quest-two-windows-check.js',
   'mode/beat-quest-slots-worn-check.js',
   'mode/beat-quest-tavern-recovery-check.js',
   'mode/beat-quest-tried-drop-check.js',
@@ -97,6 +98,7 @@ const PROTECTED_FILES = Object.freeze([
   'repo/pages-songs-check.js',
   'site-revision-check.js',
   'success/monsuc-bout-flag-check.js',
+  'success/monsuc-teach-by-check.js',
   'update-notice-check.js',
 ]);
 const extra = new Set(PROTECTED_FILES);

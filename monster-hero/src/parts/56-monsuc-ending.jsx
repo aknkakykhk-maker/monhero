@@ -3,7 +3,7 @@
 //   題字と表彰台は自作の立体(tools/success/ending-props/render.js)。助手の全身と紙ふぶきもここに持つ(季節の行事には頼らない)
 //   決まり: 主役のモンスターは大きく・助手は足元まで・題字は顔に重ねない・動く物に影のぼかし(filter)と重ね方の指定を付けない(重さ)
 //   勝ち負けの計算・ごほうび・保存には触らない(見せるだけ)
-const MSX_EN_W = { win: ['images/success/ending/w-win.webp', '勝ち！', 513 / 260], lose: ['images/success/ending/w-lose.webp', '負け…', 664 / 260], draw: ['images/success/ending/w-draw.webp', '引き分け', 799 / 260], champ: ['images/success/ending/w-champ.webp', '優勝！', 517 / 260], through: ['images/success/ending/w-through.webp', '勝ち抜け！', 872 / 260], over: ['images/success/ending/w-over.webp', '育成は ここまで…', 734 / 360] };
+const MSX_EN_W = { win: ['images/success/ending/w-win.webp', '勝ち！', 513 / 260], lose: ['images/success/ending/w-lose.webp', '負け…', 664 / 260], draw: ['images/success/ending/w-draw.webp', '引き分け', 799 / 260], champ: ['images/success/ending/w-champ.webp', '優勝！', 517 / 260], learn: ['images/success/ending/w-learn.webp', '覚えた！', 687 / 260], through: ['images/success/ending/w-through.webp', '勝ち抜け！', 872 / 260], over: ['images/success/ending/w-over.webp', '育成は ここまで…', 734 / 360] };
 const MSX_EN_RAY = 'images/success/ending/ray.webp'; // 回る光の筋
 const MsxEnWord = ({ k, className = '', ...at }) => { const [f, t, r] = MSX_EN_W[k] || MSX_EN_W.lose; return <b className={`en-w ${k} ${className}`} style={{ aspectRatio: String(r) }} {...at}><img src={f} alt={t} draggable={false}/></b>; };
 // 足元まである助手の絵。服の決まり(56 の msxWearPick)を通し、全身の絵が無い時はいつもの体の絵
@@ -121,7 +121,7 @@ const MSX_EN_CSS = `
 .en-note{position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:8px;max-width:94%;text-align:center;font-size:12.5px;font-weight:900;line-height:1.35;color:#fff;-webkit-text-stroke:3px #1c0f08;paint-order:stroke fill;word-break:keep-all}.en-note .nw{display:inline-block}
 .en-mon{position:absolute;z-index:3;left:62%;bottom:0;height:82%;aspect-ratio:1;transform:translateX(-50%)}.en-mon .b{position:absolute;inset:0;transform-origin:50% 100%}.en-mon .b :is(img,canvas){position:absolute;left:0;bottom:0;width:100%!important;height:100%!important;object-fit:contain;object-position:50% 100%}
 .en-mon.tired .b{animation:enTired 2.1s ease-in-out infinite}.en-mon.joy .b{animation:enJoy 1.35s ease-in-out .5s infinite}
-.en-mon .swt{position:absolute;top:12%;width:9px;height:13px;border-radius:60% 60% 60% 60%/80% 80% 45% 45%;background:linear-gradient(#e8fbff,#6cc4f2);border:1.5px solid #fff;animation:enSwt 1.7s ease-in infinite}.en-mon .swt.a{left:20%;top:22%;--x:-14px}.en-mon .swt.b{right:20%;--x:14px;animation-delay:.8s}
+.en-mon .swt{position:absolute;top:12%;width:9px;height:13px;border-radius:60% 60% 60% 60%/80% 80% 45% 45%;background:linear-gradient(#e8fbff,#6cc4f2);border:1.5px solid #fff;animation:enSwt 1.7s ease-in infinite}.en-mon .swt.a{left:20%;top:22%;--x:-14px}.en-mon .swt.b{inset:22% 20% auto auto;--x:14px;animation-delay:.8s}
 .en-sc .en-aid{left:3%;height:96%}.en-sc .en-aid.hop{animation:enIn .45s ease-out .35s both}.en-sc .en-aid.hop img{animation:enHop 1.5s ease-in-out .9s infinite}.en-sc .en-aid.run{animation:enIn .55s ease-out .3s both}
 /* 表彰台: モンスター・台・トロフィーを1つの箱に積む。モンスターの足は台のまん中の段の上、トロフィーは右の段の上(どちらも台の幅で決まるので、画面の形が変わってもずれない) */
 .en-sc .podw{--pw:min(74%,330px);position:absolute;bottom:0;height:100%;width:var(--pw);left:calc(59% - var(--pw)/2);display:flex;flex-direction:column;align-items:center;justify-content:flex-end}

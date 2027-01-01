@@ -13,7 +13,7 @@ const ROOT = path.resolve(__dirname, '../..');
 const [sp, dir, list = 'none', dpr = '3'] = process.argv.slice(2);
 const weapons = { Mocchi: 'sword', Tiger: 'spear', Suezo: 'staff' };
 const shots = list.split(',').map(wear.parse);
-if (!Object.hasOwn(weapons, sp) || !dir || shots.flat().some(v => !/^[a-z-]+$/.test(v[0]) || !/^([NURL]|t\d\d)$/.test(v[1] || ''))) throw Error('引数を確認してください');
+if (!/^[A-Z][A-Za-z]+$/.test(sp) || !dir || shots.flat().some(v => !/^[a-z-]+$/.test(v[0]) || !/^([NURL]|t\d\d)$/.test(v[1] || ''))) throw Error('引数を確認してください');
 const out = path.resolve(dir);
 fs.mkdirSync(out, { recursive: true });
 const source = fs.readFileSync(path.join(ROOT, 'tools/mode/beat-quest-wield-shots.js'), 'utf8');
@@ -70,7 +70,7 @@ async function game(page) {
 
 async function shot(page, gear) {
   await wear.dress(page, gear, sp);
-  await page.evaluate(BATTLE, [[[sp, weapons[sp]]], 1, 1, 'ally', 'wa', true]);
+  await page.evaluate(BATTLE, [[[sp, weapons[sp] || 'staff']], 1, 1, 'ally', 'wa', true]);
   await page.waitForFunction(() => {
     const images = [...document.querySelectorAll('.bqp-allies img')];
     return images.length && images.every(i => i.complete && i.naturalWidth > 1 && i.hasAttribute('data-wield') && /^blob:/.test(i.src));

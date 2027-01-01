@@ -126,6 +126,13 @@ check('消費ダイヤを本文へ手で書いていない',
   !/[×x]\s*\d+\s*ダイヤ/.test(textOf('masu', 'fusion') + textOf('masu', 'rebirth')));
 check('1WAVEあたりのダイヤの説明が実際の合計と合う',
   textOf('home', 'currency').includes('Normal基準100ダイヤ/WAVE') && c.goldForWavesCleared(10, 1.0) === 1000);
+check('ダイヤの基準額は毎回の固定額ではなく、全10WAVEの平均と案内する',
+  textOf('home', 'currency').includes('全10WAVEの平均はNormal基準100ダイヤ/WAVE')
+  && c.goldForWavesCleared(1, 1.0) < c.goldForWavesCleared(10, 1.0) / 10);
+const extremeText = textOf('basics', 'extreme-challenge');
+check('INFINITYとRAGNAROKの先にも難易度があることと矛盾しない',
+  /INFINITY/.test(extremeText) && /RAGNAROK/.test(extremeText)
+  && !/(?:INFINITY|RAGNAROK)は[^。]*最終難易度/.test(extremeText));
 check('絆レベルの上限の説明が実際の初期上限と一致',
   textOf('masu', 'masumon').includes(`Lv.${source.match(/const INITIAL_MASU_LEVEL_CAP = (\d+);/)[1]}`));
 check('転生の上限アップ量が実際の値と一致',

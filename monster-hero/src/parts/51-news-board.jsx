@@ -188,6 +188,11 @@ const NEWS_CSS = `
 .mhn-playhead .mhn-pic{width:64px;height:64px}.mhn-playhead .mhn-pic.is-face{width:52px;height:52px;margin:6px}
 .mhn-playhead .mhn-words{padding-right:22px}.mhn-play.is-unfold .mhn-playhead .mhn-words>i{transform:translateY(-2px) rotate(225deg)}
 .mhn-news .mhn-name>:is(.mhn-new,.mhn-done){width:36px}.mhn-name{display:flex;align-items:center;gap:5px;line-height:1.4}.mhn-name>strong{flex:1;min-width:0;font-size:16px;letter-spacing:-.02em;font-weight:900;color:#ffe9a0;white-space:nowrap;text-shadow:0 1px 1px #000}.mhn-name>small{flex:none;font-size:11px;font-weight:700;color:#cdd8cb;font-variant-numeric:tabular-nums}
+/* 古いお知らせの札は年も付き、「2026/12/31」の長さになる。名前か日付のどちらかを切らず、
+   2つが並ばないときだけ日付を次の行の右に置く。NEW の件数や「見た」の印はこれまで通り。 */
+.mhn-name.has-date{flex-wrap:wrap;row-gap:0}
+.mhn-name.has-date>strong{flex:1 0 auto;max-width:100%;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+.mhn-name.has-date>small{margin-left:auto}
 .mhn-lead{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:37px;margin-top:2px;font-size:13px;line-height:1.4;font-weight:700;color:#f3ecd8;word-break:auto-phrase;overflow-wrap:anywhere}
 .mhn-play:is(.is-past,.is-read) .mhn-playhead{background:#16251f}.mhn-play.is-read:not(.is-unfold) .mhn-playhead .mhn-pic{opacity:.5}
 .mhn-play.is-unfold{background:linear-gradient(#16251f,#101b17) padding-box,linear-gradient(#e0ad45,#8a6424) border-box}.mhn-play.is-unfold .mhn-playhead{border-bottom:1px solid #e0ad4566}.mhn-play.is-unfold .mhn-playhead .mhn-pic{width:44px;height:44px;margin:0}
@@ -289,7 +294,8 @@ const NewsRow = ({ entry, open, mark = null, onToggle, detail }) => (
     {open && detail}
   </div>
 );
-const newsShortDay = (date) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(date || '')); return m ? `${+m[1] === new Date().getFullYear() ? '' : `${m[1]}/`}${+m[2]}/${+m[3]}` : ''; };
+// 年は、300日より前の物にだけ付ける。年が変わっただけの12月の日付に付けると、横の画面で題に重なる(2027-01-01)
+const newsShortDay = (date) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(date || '')); return m ? `${Math.abs(Date.now() - Date.parse(`${m[0]}T00:00:00+09:00`)) < 300 * 864e5 ? '' : `${m[1]}/`}${+m[2]}/${+m[3]}` : ''; };
 
 // 遊びの1枚。fresh=まだ見ていなかった物(newsCards の1つ・無ければ null) / past=前の更新(新しい順)
 //   件数は、中のまだ押していない題の数。0になったら NEW も件数も消える(札を開いただけでは消えない)
@@ -315,7 +321,7 @@ const NewsPlayCard = ({ playId, fresh, past, unread, open, onToggle, openId, fix
       <button type="button" className="mhn-playhead" data-news-fold={playId} aria-expanded={open} onClick={onToggle}>
         <span className={`mhn-pic is-${art ? art.kind : 'place'}`} style={art && art.accent ? { '--fc': art.accent, '--fd': assistantFaceShade(art.accent) } : undefined}><img src={src} alt="" aria-hidden="true" onError={newsHideBroken} loading="lazy" decoding="async" style={pos ? { objectPosition: pos } : undefined}/></span>
         <span className="mhn-words">
-          <span className="mhn-name">{isNew ? <em className="mhn-new">NEW</em> : fresh && <em className="mhn-done">見た</em>}<strong>{newsPlayInfo(playId).label}</strong>{(isNew || !fresh) && <small>{isNew ? `${left.length}件` : newsShortDay(lead && lead.date)}</small>}</span>
+          <span className={`mhn-name${!fresh && !isNew ? ' has-date' : ''}`}>{isNew ? <em className="mhn-new">NEW</em> : fresh && <em className="mhn-done">見た</em>}<strong>{newsPlayInfo(playId).label}</strong>{(isNew || !fresh) && <small>{isNew ? `${left.length}件` : newsShortDay(lead && lead.date)}</small>}</span>
           {!open && <span className="mhn-lead">{lead ? newsText(lead.title) : ''}</span>}
           <i aria-hidden="true"/>
         </span>

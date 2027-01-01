@@ -264,7 +264,8 @@ const MarketDetailChip = ({ label, onClick }) => (
 // カタカナのあとに数字が続く所(ウンディーネ|3姉妹)でも折ってよいことにした
 // 2026-10-24: 'フード'(うさ耳|フード)。着替え「ハロウィンのうさ耳フ／ード」(390)と落ちていた
 // マスター: 2026-12-09 r1209-007(点検)「デュエルマスタ／ー」と「ー」だけが落ちていた(幅360)
-const MARKET_NAME_WRAP_WORDS = Object.freeze(['チケット', 'カード', 'リセット', 'ショップ', 'ボーナス', 'プシュケー', '円盤石', 'アイコン', 'フレーム', 'ビート', 'フード', 'マスター']);
+// スタンプの名前も「ももすけの|表情」「スプーキー|たちの顔」と区切り、最後の1字だけ残さない。
+const MARKET_NAME_WRAP_WORDS = Object.freeze(['チケット', 'カード', 'リセット', 'ショップ', 'ボーナス', 'プシュケー', '円盤石', 'アイコン', 'フレーム', 'ビート', 'フード', 'マスター', '表情', 'たちの顔']);
 // 全角のかっこ「（…）」は、かっこの中を途中で割らない(2026-10-04・ユーザー指摘「文字列が悪い」。
 // 「みゅあ（ハロウィン／）のアイコン」と、閉じかっこだけが次の行へ落ちていた)。
 // 「（」の前と「）」の後ろにも印を入れ、「みゅあ／（ハロウィン）」のようにかっこのかたまりで折る。
@@ -272,6 +273,8 @@ const marketNameForWrap = (name) => MARKET_NAME_WRAP_WORDS.reduce(
   (text, word) => text.split(word).join(`​${word}`), String(name || ''))
   .split('（').join('​（').split('）').join('）​')
   .split('・').join('・​').replace(/([ァ-ヶー])([0-9０-９])/g, '$1​$2')
+  // 長い呼び名とモンスター名の境で折る（ごきげん｜モッチーの｜アイコン、変身前｜フロリエルの｜アイコン）。
+  .replace(/([ぁ-ゖ一-龯]{3,})([ァ-ヶー]{3,}の)(?=​アイコン)/g, '$1​$2')
   // 2026-10-20 改善部 M3「スネグーラチ／カの円盤石」(320): 7字以上続く長いカタカナの名前だけ、あとの「の」の前でも折ってよい
   // (短い名前「モッチーの|フレーム」の折り方は今のまま)
   .replace(/([ァ-ヶー]{7,})の/g, '$1​の')
@@ -1280,6 +1283,16 @@ const helpDataRows = (id) => {
     }
     // 曲えらびの四角い枠に絵が出るかどうか。ヘルプへ「いまはこの4曲」と手で書くと、
     // 絵を1つ足すたびにヘルプだけ古くなる(実際にそうなった)。実データの artwork から表にする
+    // 歌詞が出る曲・歌詞カードのある曲(2027-01-01 r1226-838)。手で書いた一覧は新曲のたびに古くなったので、実データから出す
+    case 'rhythmLyricSongs': {
+      const songs = typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS : [];
+      const list = typeof rhythmDemoSongs !== 'undefined' ? rhythmDemoSongs(songs) : [];
+      return list.map(song => {
+        const marks = [typeof rhythmSongLyricsOf === 'function' && rhythmSongLyricsOf(song) ? '歌詞' : '',
+          typeof rhythmSongLyricCards === 'function' && rhythmSongLyricCards(song).length ? '歌詞カード' : ''].filter(Boolean);
+        return marks.length ? [rhythmSongFullName(song), marks.join('・')] : null;
+      }).filter(Boolean);
+    }
     case 'rhythmSongArtwork': {
       const songs = typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS : [];
       const list = typeof rhythmDemoSongs !== 'undefined' ? rhythmDemoSongs(songs) : [];
@@ -1362,6 +1375,7 @@ const HELP_DATA_TITLES = {
   rhythmDemoSongList: '先行公開している曲',
   rhythmDifficultySpread: '同じ難易度でも曲でどれだけ違うか',
   rhythmSongArtwork: '曲選びに絵が出る曲',
+  rhythmLyricSongs: '歌詞と歌詞カードのある曲',
   rhythmMonsterAbilities: 'モンスターノーツで出る能力',
 };
 

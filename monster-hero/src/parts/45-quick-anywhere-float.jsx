@@ -106,12 +106,12 @@ const QuickAnywhereFloat = ({ screen, children, style, ...rest }) => {
     const decide = () => { if (!ref.current) return; const next = quickAnywhereFloatPick(ref.current, screen); const base = { side: next.side, lift: next.lift, ...(next.slot ? { slot: true, top: next.top, left: next.left } : {}) }; placedRef.current = { ...base, fromHidden: !!next.hidden }; remember(base); setSpot(next.hidden ? { ...base, hidden: true } : base); };
     // シート・確認の窓がかぶったかだけを見る。置いたときに無かったボタンにかかったら隠し、外れたら同じ場所に戻す(場所は変えない)
     // どこも空いていなくて隠れたとき(覆うシートが出ている最中に決めたとき)だけは、隠れたまま決め直す(見えている帯は動かさない)
-    const watch = () => { const el = ref.current, placed = placedRef.current; if (!el || !placed) return; if (placed.fromHidden) { decide(); return; } const base = { side: placed.side, lift: placed.lift, ...(placed.slot ? { slot: true, top: placed.top, left: placed.left } : {}) }; const covered = quickAnywhereFloatHits(el, base, knownRef.current) > 0;
+    const watch = () => { if (typeof homeSignBusy !== 'undefined' && homeSignBusy) return; const el = ref.current, placed = placedRef.current; if (!el || !placed) return; if (placed.fromHidden) { decide(); return; } const base = { side: placed.side, lift: placed.lift, ...(placed.slot ? { slot: true, top: placed.top, left: placed.left } : {}) }; const covered = quickAnywhereFloatHits(el, base, knownRef.current) > 0;
       setSpot(prev => (!!prev.hidden === covered && prev.side === base.side && prev.lift === base.lift && prev.top === base.top && prev.left === base.left ? prev : covered ? { ...base, hidden: true } : base)); };
     // 開いてすぐ(1.2秒より前)に画面を送った人には、あとからの決め直しで帯が反対の隅へ飛んで見える(2026-12-25)。
     // 送ったあとは、見えている帯を動かさない。ただし、遅れて出たボタンにかかったときだけは、重ならないように決め直す。置き枠のある画面(HOME)は、枠へ入れるために今までどおり決め直す
     let scrolled = false; const onScroll = () => { scrolled = true; };
-    const redecide = () => { const el = ref.current, p = placedRef.current; if (scrolled && el && p && !p.fromHidden && !p.slot && !quickAnywhereFloatSlot(el) && quickAnywhereFloatHits(el, p, knownRef.current) === 0) return; decide(); };
+    const redecide = () => { if (typeof homeSignBusy !== 'undefined' && homeSignBusy) return; const el = ref.current, p = placedRef.current; if (scrolled && el && p && !p.fromHidden && !p.slot && !quickAnywhereFloatSlot(el) && quickAnywhereFloatHits(el, p, knownRef.current) === 0) return; decide(); };
     decide();
     if (typeof window !== 'undefined') window.addEventListener('scroll', onScroll, { capture: true, passive: true });
     const t1 = setTimeout(redecide, 300), t2 = setTimeout(redecide, 1200), iv = setInterval(watch, 800);
@@ -119,7 +119,11 @@ const QuickAnywhereFloat = ({ screen, children, style, ...rest }) => {
     // 助手の台詞を出し入れするとレイドの位置も変わる。配置が決まってから遠征を置き直す。
     const offComment = ref.current?.hasAttribute('data-expedition-chip') ? HOME_ASSISTANT_COMMENT_STORE.subscribe(onResize) : null;
     if (typeof window !== 'undefined') window.addEventListener('resize', onResize);
-    return () => { offComment?.(); clearTimeout(t1); clearTimeout(t2); clearTimeout(rt); clearInterval(iv); if (typeof window !== 'undefined') { window.removeEventListener('resize', onResize); window.removeEventListener('scroll', onScroll, { capture: true }); } };
+    // HOME の名前が2行になると、画面の幅が同じでも遠征の置き場所が下がる。
+    const header = screen === 'HOME' && document.querySelector('.mh-home-refresh .mh-hr-header');
+    const headerObserver = header && typeof ResizeObserver === 'function' ? new ResizeObserver(onResize) : null;
+    headerObserver?.observe(header);
+    return () => { headerObserver?.disconnect(); offComment?.(); clearTimeout(t1); clearTimeout(t2); clearTimeout(rt); clearInterval(iv); if (typeof window !== 'undefined') { window.removeEventListener('resize', onResize); window.removeEventListener('scroll', onScroll, { capture: true }); } };
   }, [screen]);
   return <button ref={ref} type="button" data-quick-anywhere-spot={spot.hidden ? 'hidden' : spot.slot ? 'slot' : `${spot.side}-${spot.lift}`} {...rest} style={{ ...(style || {}), ...quickAnywhereFloatStyle(spot) }}>{children}</button>;
 };

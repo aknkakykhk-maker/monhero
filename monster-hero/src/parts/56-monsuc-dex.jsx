@@ -92,17 +92,18 @@ const msxChoiceLines = (ch) => {
 };
 // 表の出来事の選択肢(無ければ null)
 // 作り込んだ季節の行事(芯の表 SHOW・公開の印 monsucSeason)は、図鑑の題・文・選択肢も新しいほうを出す
-const msxDexShow = (id) => { const E = msxSuc && msxSuc.SUC && msxSuc.SUC.events; return E && E.SHOW && Object.prototype.hasOwnProperty.call(E.SHOW, id) && typeof msxSeasonOn === 'function' && msxSeasonOn() ? E.SHOW[id] : null; };
+// s(育成の状態)を渡すと、その育成で出るほうを芯の showOf で見る(途中の育成は始めた時の行事のまま)。渡さない図鑑は公開の印で見る
+const msxDexShow = (id, s) => { const E = msxSuc && msxSuc.SUC && msxSuc.SUC.events; if (s) return E && typeof E.showOf === 'function' ? E.showOf(s, id) : null; return E && E.SHOW && Object.prototype.hasOwnProperty.call(E.SHOW, id) && typeof msxSeasonOn === 'function' && msxSeasonOn() ? E.SHOW[id] : null; };
 const MSX_SHOW_TITLE = Object.freeze({ 'ev.season.pdec1': '雪の夜のプレゼント', 'ev.season.pdec2': 'プレゼントつかみどり', 'ev.season.poct1': 'かぼちゃのランタン', 'ev.season.poct2': 'おばけとかくれんぼ', 'ev.season.poct3': 'お菓子の宝さがし' });
-const msxEvChoice = (evId, c) => { const E = msxSuc && msxSuc.SUC && msxSuc.SUC.events; const sw = msxDexShow(evId); if (sw) return E.showCh(sw)[c] || null; const e = E && E.BY_ID ? E.BY_ID[evId] : null; return e && e.ch ? (e.ch[c] || (c === 'a' && e.ch.fx ? e.ch : null)) : null; };
+const msxEvChoice = (evId, c, s) => { const E = msxSuc && msxSuc.SUC && msxSuc.SUC.events; const sw = msxDexShow(evId, s); if (sw) return E.showCh(sw)[c] || null; const e = E && E.BY_ID ? E.BY_ID[evId] : null; return e && e.ch ? (e.ch[c] || (c === 'a' && e.ch.fx ? e.ch : null)) : null; };
 
 const msxChoiceNoteSrc = (open, ev0, chOf) => chOf(open).map((c) => (open.ep != null || String(open.id).startsWith('story.') || open.id === 'issa' ? '' : msxChoiceLines(msxEvChoice(open.id, c)).join(' '))).join(' ');
-function MsxChoiceInfo({ evId, c, open }) {
+function MsxChoiceInfo({ evId, c, open, s }) {
   msxDexEnsureCss();
   const seen = useMsxSeen();
   if (!open) return null;
   const known = Boolean(seen.ch[`${evId}.${c}`]);
-  const lines = known ? (String(evId).startsWith('story.') ? ['お話の続きが変わる'] : msxChoiceLines(msxEvChoice(evId, c))) : ['？？？'];
+  const lines = known ? (String(evId).startsWith('story.') ? ['お話の続きが変わる'] : msxChoiceLines(msxEvChoice(evId, c, s))) : ['？？？'];
   return <div className="msx-chinfo" data-msx-chinfo={known ? 'known' : 'unknown'}>{lines.map((l, i) => <div key={i}>{l}</div>)}{known ? null : <small>1度選ぶと、効果が分かるようになる</small>}{known && lines.some((l) => /\+\d+〜?\d*/.test(l) && /(ライフ|ちから|かしこさ|命中|回避|丈夫さ|能力)/.test(l)) ? <small>{MSX_FX_NOTE}</small> : null}</div>;
 }
 
