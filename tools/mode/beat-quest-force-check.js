@@ -40,7 +40,9 @@ ok('壊れた隊員でも止まらない', [null, {}, { hpMax: NaN, pow: 'x' }].
   ok('はじめから遊ぶ人は、相棒がどれでも、第1〜10話の手下・ボス・やり直しの全部で「ふつう」(落ちた武器を持っているだけでは変わらない)', seen.length === 360 && !bad.length, bad.slice(0, 5).join(' / ') || `総合力 ÷ 推奨 ${shown(Math.min(...seen))}〜${shown(Math.max(...seen))}`); }
 { const n = (no, got) => Q.beatQuestForceNeed(no, (no >= 5 ? 3 : no >= 3 ? 2 : 1), got), nos = Array.from({ length: 10 }, (_, i) => i + 1), has = (no, ...forms) => ({ items: forms.map((form) => ({ form })), gifts: forms.map((form) => `${no}:${form}`) });
   ok('推奨は、その話の武器をもらう前の方が低い。前の話の推奨より下がらない', nos.every((no) => n(no, false) < n(no, true) && (no === 1 || n(no, false) > n(no - 1, false))), nos.map((no) => `${n(no, false)}/${n(no, true)}`).join(' '));
-  ok('「もう持っている」は、その話の山場の前の武器を、お話で全部もらって持っている時だけ(落ちた同じ種類だけなら「まだ」)。武器の記録が読めない時は「まだ」・もらう武器の無い話は「持っている」', Q.beatQuestForceGot(has(1, 'spear'), 1) && !Q.beatQuestForceGot({ ...has(1, 'spear'), gifts: [] }, 1) && !Q.beatQuestForceGot({ ...has(1, 'spear'), items: [] }, 1) && !Q.beatQuestForceGot(has(1, 'axe'), 1) && !Q.beatQuestForceGot(has(6, 'sword'), 6) && Q.beatQuestForceGot(has(6, 'sword', 'katana'), 6) && [null, undefined, {}, { items: null }].every((x) => !Q.beatQuestForceGot(x, 1)) && Q.beatQuestForceGot(has(11), 11));
+  ok('「もう持っている」は、その話の山場の前の武器を、お話で全部もらって持っている時だけ(落ちた同じ種類だけなら「まだ」)。武器の記録が読めない時は「まだ」・もらう武器の無い話は「持っている」', Q.beatQuestForceGot(has(1, 'spear'), 1) && !Q.beatQuestForceGot({ ...has(1, 'spear'), gifts: [] }, 1) && !Q.beatQuestForceGot({ ...has(1, 'spear'), items: [] }, 1) && !Q.beatQuestForceGot(has(1, 'axe'), 1) && !Q.beatQuestForceGot(has(6, 'sword'), 6) && Q.beatQuestForceGot(has(6, 'sword', 'katana'), 6) && [null, undefined, {}, { items: null }].every((x) => !Q.beatQuestForceGot(x, 1)) && !Q.beatQuestForceGot(has(11), 11)
+    && Q.beatQuestForceGot(has(11, 'dagger'), 11) && !Q.beatQuestForceGot({ ...has(11, 'dagger'), gifts: [] }, 11)
+    && [17, 19, 20, 21].every((no) => Q.beatQuestForceGot(has(no), no)));
   const src = (f) => require('fs').readFileSync(require('path').join(__dirname, '../../monster-hero/src/parts', f), 'utf8');
   ok('地図の推奨と戦いの段が、どちらも持っている武器を見ている', /beatQuestForceNeed\(lv, team\.length, beatQuestForceGot\(equip && equip\.arms, lv\)\)/.test(src('80-screen-rhythm-quest.jsx')) && /beatQuestDanStory\(b, BEAT_QUEST_STORE\.get\(\)\.arms\)/.test(src('39-beat-quest-battle.jsx'))); }
 // 敵の技の幅
@@ -57,23 +59,27 @@ for (const spot of Q.BEAT_QUEST_TRAIN_SPOTS[1]) for (let lv = spot.lo; lv <= spo
 ok('第1章の修行の主: ランク2まで・Lv7 からは決め技だけランク3', !bad.length, bad.slice(0, 5).join(' / '));
 ok('今週のボス・ラッシュ(章を渡さない)は、前の選び方のまま', !start(Q.beatQuestStoryBossOf(1), 0).foe.set && start(Q.beatQuestStoryBossOf(1), 0).foe.techs.length === 5);
 ok('大剣はランク3・譜面は HELL 並みまで・防御ダウン中の役割は残る(r1223-903)', Q.BEAT_QUEST_ARM_ROLES.greatsword.rank === 3 && Q.BEAT_QUEST_ARM_ROLES.greatsword.vsDefDown === 0.5 && Math.max(...FORMS.map((k) => Q.BEAT_QUEST_ARM_ROLES[k].rank)) === 3);
-// 同じ敵を使っても、強さを変えるのは第1章の対象の戦いだけ。周回は次の戦いで二重に掛けない。
+// 第1章の初戦・2戦目の違いと、港の道中2戦・山場の違いを調べる。周回は次の戦いで二重に掛けない。
 {
   const equip = { arms: Q.beatQuestNormalizeArms({ items: [] }), armWield: {}, armSlots: 1 };
   const same = (a, b) => ['hpMax', 'atk', 'pow', 'wise', 'lv', 'def', 'speed'].every((k) => a[k] === b[k]);
-  for (const no of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) {
+  const speed = (base, row, boss) => boss ? row.bossSpeed || base.speed : Math.max(row.roadSpeed || 0, base.speed);
+  const inOrder = (st) => JSON.stringify(st.queue) === JSON.stringify(Q.beatQuestTurnOrder(JSON.parse(JSON.stringify(st))));
+  for (let no = 1; no <= 20; no++) {
     const ch = Math.ceil(no / 10), boss = Q.beatQuestStoryBossOf(no), args = { party, boss, equip, ch, tier: 2, seed: 123 };
-    const plain = Q.beatQuestRunPlan(args), changed = no >= 3 && no <= 10;
-    const start = (f) => Q.beatQuestTurnStart({ ...args, boss: f, progression: true });
+    const plain = Q.beatQuestRunPlan(args), changed = no >= 3;
+    const start = (f, lap = false) => Q.beatQuestTurnStart({ ...args, boss: f, progression: true, lap });
     let lap = Q.beatQuestLapStart({ ...args, no }), good = true;
     for (let step = 0; step < 4; step++) {
-      const planned = lap.run.foes[step], base = start(planned).foe;
+      const planned = lap.run.foes[step], base = start(planned, true).foe;
       const row = Q.BEAT_QUEST_LAP_POWER[no], expected = { ...base };
       if (changed) {
         expected.hpMax = Math.round(base.hpMax * (step === 3 ? row.bossHp : row.roadHp));
+        expected.speed = speed(base, row, step === 3);
         for (const k of ['atk', 'pow', 'wise']) expected[k] = Math.round(base[k] * (step === 3 ? row.bossAtk : row.roadAtk));
       }
       good &&= lap.run.step === step && same(lap.foe, expected) && lap.foe.hp === expected.hpMax;
+      if (ch === 2) good &&= inOrder(lap);
       if (!step) good &&= same(base, start(plain[0]).foe);
       if (step === 3) break;
       lap = Q.beatQuestLapSettle({ ...lap, over: 'win' });
@@ -82,12 +88,41 @@ ok('大剣はランク3・譜面は HELL 並みまで・防御ダウン中の役
     }
     const st = start(plain[2]), run = { story: no, ch, step: 2, firstClear: false };
     const story = Q.beatQuestStoryFightBegin({ ...st, run });
-    const stronger = (f) => f.hpMax > st.foe.hpMax && f.atk > st.foe.atk;
+    const stronger = (f, base) => f.hpMax > base.hpMax && f.atk > base.atk;
     // 第2話のボスは、物語の時だけ攻撃1.42倍(社長 2026-12-31 r1226-569 の曲線)。周回と、ほかの数字は前のまま
     const second = { ...st.foe }; if (no === 2) for (const k of ['atk', 'pow', 'wise']) second[k] = Math.round(st.foe[k] * 1.42);
-    good &&= changed ? stronger(story.foe) && stronger(lap.foe) && !same(story.foe, lap.foe) : same(story.foe, second) && same(lap.foe, st.foe);
-    // 第10話のボスだけ、物語で防御478。ほかの話の防御は変えない
-    good &&= story.foe.def === (no === 10 ? 478 : st.foe.def) && story.foe.tough === (no === 10 ? 478 : st.foe.tough);
+    if (ch === 2) {
+      // 港の物語は表のライフをそのまま使い、道中が長い周回では短縮する。倍率の表とは独立に両方の実数を固定。
+      const UP2 = [1.26, 1.27, 1.28, 1.2933, 1.3067, 1.32, 1.33, 1.34, 1.35, 1.36]; // 味方の武器の能力の分(r1226-591)
+      const storyHp = [7500, 8300, 9300, 10300, 12000, 11300, 12800, 14500, 16400, 20000].map((v, i) => Math.round(v * UP2[i]))[no - 11];
+      const lapHp = [3840, 3918, 4166, 4285, 4416, 4520, 4813, 4988, 5379, 5600].map((v, i) => Math.round(v * UP2[i]))[no - 11];
+      const storyUp = [1.166, 1.094, 0.998, 1.12, 0.763, 1.028, 1.155, 1.018, 1.182, 1.194][no - 11]; // 話ごとのライフの調整(社長 2027-01-01 r1226-742。敵の強さの線 29 + 67×(話−1)^1.10 に合わせた数)
+      const baseLap = start(plain[2], true).foe;
+      good &&= Math.abs(story.foe.hpMax - storyHp * storyUp) <= 1 && st.foe.hpMax === storyHp && story.foe.atk > st.foe.atk
+        && Math.abs(lap.foe.hpMax - lapHp) <= 1 /* 端数 */ && lapHp < baseLap.hpMax && lap.foe.atk > baseLap.atk && !same(story.foe, lap.foe);
+    } else {
+      good &&= changed ? stronger(story.foe, st.foe) && stronger(lap.foe, start(plain[2], true).foe) && !same(story.foe, lap.foe) : same(story.foe, second) && same(lap.foe, st.foe);
+      // 第10話のボスだけ、物語で防御478。ほかの話の防御は変えない
+      good &&= story.foe.def === (no === 10 ? 478 : st.foe.def) && story.foe.tough === (no === 10 ? 478 : st.foe.tough);
+    }
+    if (changed) {
+      const row = Q.BEAT_QUEST_STORY_POWER[no];
+      for (const [step, planned] of plain.entries()) {
+        const before = start(planned), base = before.foe, expected = { ...base };
+        const first = ch === 1 && step === 0;
+        expected.speed = speed(base, row, step === 2);
+        if (ch === 2 && step === 2) {
+          // 港の主の守りは物語の開戦時にだけ変わる。測定元とは独立の値で両方の欄を照合。
+          expected.def = [295, 440, 630, 560, 780, 630, 272, 417, 270, 120][no - 11];
+        }
+        if (no === 10 && step === 2) expected.def = expected.tough = 478;
+        expected.hpMax = Math.round(base.hpMax * (step === 2 ? row.bossHp : first ? 1.01 : row.roadHp));
+        for (const k of ['atk', 'pow', 'wise']) expected[k] = Math.round(base[k] * (step === 2 ? row.bossAtk : first ? 1.05 : row.roadAtk));
+        const after = Q.beatQuestStoryFightBegin({ ...before, run: { ...run, step, firstClear: true } });
+        good &&= same(after.foe, expected) && after.foe.hp === expected.hpMax;
+        if (ch === 2) good &&= inOrder(after) && (step !== 2 || after.foe.tough === expected.def);
+      }
+    }
     good &&= same(st.foe, start(Q.beatQuestRunPlan(args)[2]).foe);
     ok('第' + no + '話: 物語・周回の強さと4戦の引き継ぎ', good);
   }
@@ -106,7 +141,17 @@ ok('大剣はランク3・譜面は HELL 並みまで・防御ダウン中の役
     ok('第' + no + '話の山場に着いた時のライフ', b.foe.kind === 'boss' && b.foe.hpMax === expected && b.foe.hp === expected, `${b.foe.hpMax}/${expected}`);
   }
   const members = team(12, [{}]), ratio = (ch) => Q.beatQuestDanStory({ members, run: { train: 'spot', trainLv: 12, ch } }).ratio;
-  ok('同じLv12でも第1章の修行の補正が第2章に掛からない', ratio(1) < ratio(2) && ratio(2) === Q.beatQuestForceSum(members) / Q.beatQuestForceNeed(12, members.length, Q.beatQuestForceGot(null, 12)));
+  const base = Q.beatQuestForceNeed(12, members.length, Q.beatQuestForceGot(null, 12)), power = Q.beatQuestForceSum(members);
+  ok('同じLv12でも第1章の修行の補正が第2章に掛からない', ratio(1) === power / Math.round(base * 1.02)
+    && ratio(2) === power / Math.round(base * 1.08) && ratio(3) === power / base);
+  const needs = Array.from({ length: 12 }, (_, i) => Q.beatQuestStoryForce(Q.beatQuestForceNeed(i + 10), i + 10));
+  const WALL = [12, 14], at = (no) => needs[no - 10], plain = needs.map((v, i) => [i + 10, v]).filter(([no]) => no <= 20 && !WALL.includes(no));
+  ok('第10話から港の終わりまで、壁(第12・14話)のほかは推奨が上がり続ける', plain.every(([, v], i) => !i || v > plain[i - 1][1]), plain.map((x) => x.join(':')).join(' '));
+  // 第9・10話は社長の決め(r1226-762)。武器をもらう前・後のどちらの数でも、前の話より下がらない。譜面の段を決める数は、前のまま
+  const shown = Array.from({ length: 11 }, (_, i) => i + 1).map((no) => [false, true].map((got) => Q.beatQuestStoryForce(Q.beatQuestForceNeed(no, no >= 5 ? 3 : no >= 3 ? 2 : 1, got), no)));
+  ok('第1〜11話の推奨は、話が進むほど上がる(第9話 3,300・第10話 4,700)', shown.every(([a], i) => !i || a >= Math.max(...shown[i - 1])) && shown[8][1] === 3300 && shown[9][1] === 4700, shown.map((x) => [...new Set(x)].join('/')).join(' '));
+  ok('第9・10話の譜面の段は、見せる推奨と一緒に動かない', [9, 10].every((no) => { const b = Q.beatQuestForceNeed(no, 3); return Q.beatQuestDanForce(b, no) === Math.round(b * (1 + (no - 2) * .002)); }));
+  ok('壁の話(r1226-567)の推奨は、前後の話より高い', WALL.every((no) => at(no) > at(no - 1) && at(no) > at(no + 1)));
 }
 // 第4話は2体で挑む。話数と同じLvの3体では見えない、低成績での難しさも自然な育ち方で検査する。
 {

@@ -133,6 +133,8 @@ const step = (page, cfg, mem) => page.evaluate(({ cfg, mem }) => {
   const ask = root.querySelector('.msx-btn.go'); if (ask && /はい|する|使う|やめる/.test(ask.innerText) && ask.closest('[class*="ask"], [class*="modal"], [class*="sheet"]')) return press(ask, 'ask');
   const ch = root.querySelector(`[data-msx-react-how="${mem.react === 'scold' ? 'scold' : 'praise'}"]`); if (ch && !ch.disabled && mem.react !== 'none') return press(ch, 'react');
   const rn = root.querySelector('[data-msx-react-next]:not([disabled])'); if (rn) return press(rn, 'react-next');
+  const ho = root.querySelector('[data-msx-ho]'); if (ho && ho.dataset.msxHoI === '-1' && !root.querySelector('[data-msx-ho-title]')) { const g = root.querySelector('[data-msx-beta]'); if (g) { g.click(); return 'line'; } return 'wait'; }
+  const line = root.querySelector('[data-msx-ho-next]') || (root.querySelector('[data-msx-ho-title]') && root.querySelector('[data-msx-ho]')); if (line) { line.click(); return 'line'; } // 助手のお話は1行ずつ送る
   const opts = [...root.querySelectorAll('.v-opts .v-opt:not([disabled])')]; if (opts.length) { const o = cfg.pick === 'first' ? opts[0] : cfg.pick === 'last' ? opts[opts.length - 1] : opts[Math.floor(rnd() * opts.length)]; mem.evPick = (mem.evPick || 0) + 1; return press(o, 'event'); }
   if (root.querySelector('[data-msx-r3-loading]')) return 'wait';
   const yes = root.querySelector('[data-msx-r3-yes]'); if (yes) return press(yes, 'pre-yes');

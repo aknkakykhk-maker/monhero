@@ -53,12 +53,36 @@ const beatQuestArmCanUse = (sp, w) => !!w && (BEAT_QUEST_ARM_ANYONE.test(w.uid) 
 const beatQuestArmUserSay = (sp) => (Object.hasOwn(BEAT_QUEST_ARM_USERS, sp) ? BEAT_QUEST_ARM_USERS[sp][0] : '');
 // 隊のだれかが使える種類
 const beatQuestArmUsable = (members) => BEAT_QUEST_WEAPON_FORMS.map((f) => f.id).filter((form) => (members || []).some((m) => beatQuestArmCan(m.sp, form)));
+// 港の伝説は1体に1本、同じ物は隊に1本。元の枠からの移動と、選んだ枠の交換はできる。
+const beatQuestPortClash = (s, key, slot, uid) => {
+  const item = (u) => s.arms.items.find((w) => w.uid === u);
+  const want = uid && beatQuestPortLegend(item(uid)); if (!want) return '';
+  for (const m of s.party.members) {
+    const k = beatQuestMemberKey(m), row = s.armWield[k] || [];
+    for (const [i, u] of row.entries()) {
+      if (!u || u === uid || (k === key && slot === i)) continue;
+      const have = beatQuestPortLegend(item(u)); if (!have) continue;
+      if (k === key) return '伝説の技は1体1本';
+      if (have.ep === want.ep) return '同じ伝説は隊に1本';
+    }
+  }
+  return '';
+};
 // 使えない組の武器を、枠から外す(武器は持ち物に残る)。変わらなければ同じ物を返す。隊にいない鍵の行は触らない
 const beatQuestArmWieldFit = (wield, arms, members) => {
-  let out = wield;
+  let out = wield; const used = new Set();
   for (const m of members || []) {
     const key = beatQuestMemberKey(m), row = Object.hasOwn(wield || {}, key) ? wield[key] : null; if (!row) continue;
-    const next = row.map((u) => (u && !beatQuestArmCanUse(m.sp, arms.items.find((w) => w.uid === u)) ? null : u)); if (next.every((u, i) => u === row[i])) continue;
+    let has = false;
+    const next = row.map((u) => {
+      if (!u) return u;
+      const w = arms.items.find((x) => x.uid === u); if (!beatQuestArmCanUse(m.sp, w)) return null;
+      const port = beatQuestPortLegend(w); if (!port) return u;
+      if (has || used.has(port.ep)) return null;
+      has = true; used.add(port.ep);
+      return u;
+    });
+    if (next.every((u, i) => u === row[i])) continue;
     out = { ...out }; if (next.some(Boolean)) out[key] = next; else delete out[key];
   }
   return out;

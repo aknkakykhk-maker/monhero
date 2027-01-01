@@ -14,6 +14,7 @@ let bad = 0; const ok = (name, list) => { if (list.length) bad++; console.log(`$
 
 // ── 前半: 見張り ──
 const CALLS = {
+  beatQuestRunGo: '港の贈り物', BeatQuestPortGiftSheet: '港の持ち替え',
   beatQuestItemUse: '合間の道具', beatQuestItemSetPut: '隊の道具の枠',
   beatQuestArmGiftTake: '贈り物の武器', beatQuestArmGiftLate: '贈り物の武器(あとで)', beatQuestCraftGo: '武器を作る', beatQuestUqGo: '専用武器を作る', beatQuestLootFuseGo: '武器を素材で重ねる', beatQuestSharedGo: '共有経験値を分ける', beatQuestTicketCheck: '修行チケットのごほうび', beatQuestRushSettle: 'ラッシュの受け取り',
   beatQuestArmPlus: '武器の強化', beatQuestArmFuse: '武器を重ねる', beatQuestArmMelt: '武器の分解', beatQuestTakeDrop: '落とし物を受け取る', beatQuestDiscardGear: '装備を捨てる', beatQuestEnhanceGear: '装備の強化', beatQuestEvolveGear: '装備の進化', beatQuestEnhanceWeapon: '前の武器の強化', beatQuestEvolveWeapon: '前の武器の進化',
@@ -54,7 +55,7 @@ const CALLS = {
 
 // ── 後半: 本物の窓口で、止まる位置を全部試す ──
 const quest = part('80-screen-rhythm-quest'), dungeon = part('80-screen-rhythm-dungeon'), ally = read('data/ally-monsters.js'), imgs = [...new Set(ally.match(/\b[A-Z][A-Z0-9_]*_(?:IMG|ICON|FACE_ICON|URL)\b/g) || [])];
-const NAMES = ['beatQuestStoryMark', 'beatQuestStarterJoinSave', 'beatQuestSetTechs', 'beatQuestTurnDone', 'beatQuestTurnRest', 'beatQuestAutoDo', 'BEAT_QUEST_TURN_LOST', 'beatQuestSceneKey', 'beatQuestTurnNow', 'beatQuestStarterJoinFor', 'beatQuestStarterMatesOf', 'beatQuestTrainDailyLeft', ...Object.keys(CALLS).filter((k) => !CALLS[k].startsWith('-')), 'BEAT_QUEST_STORE', 'BEAT_QUEST_GEAR_BAG', 'BEAT_QUEST_SAVE_KEYS', 'BEAT_QUEST_TX_KEY', 'BEAT_QUEST_RESUME_KEY', 'beatQuestTurnResolve', 'beatQuestTurnWeeklyBoss', 'beatQuestWeekKey', 'beatQuestMemberKey', 'beatQuestLapStart', 'beatQuestFieldParty', 'beatQuestEquipOf', 'beatQuestArmGiftLeft', 'beatQuestWeaponPlusMax', 'BEAT_QUEST_FORGE', 'beatQuestShardTotal', 'beatQuestPerkPick', 'BEAT_QUEST_PERK_STEPS', 'beatQuestPerkOf', 'BEAT_QUEST_TRAIN_SPOTS', 'beatQuestFuseSlots'];
+const NAMES = ['beatQuestStoryBossOf', 'beatQuestPortGift', 'beatQuestPortGo', 'beatQuestStoryMark', 'beatQuestStarterJoinSave', 'beatQuestSetTechs', 'beatQuestTurnDone', 'beatQuestTurnRest', 'beatQuestAutoDo', 'BEAT_QUEST_TURN_LOST', 'beatQuestSceneKey', 'beatQuestTurnNow', 'beatQuestStarterJoinFor', 'beatQuestStarterMatesOf', 'beatQuestTrainDailyLeft', ...Object.keys(CALLS).filter((k) => !CALLS[k].startsWith('-')), 'BEAT_QUEST_STORE', 'BEAT_QUEST_GEAR_BAG', 'BEAT_QUEST_SAVE_KEYS', 'BEAT_QUEST_TX_KEY', 'BEAT_QUEST_RESUME_KEY', 'beatQuestTurnResolve', 'beatQuestTurnWeeklyBoss', 'beatQuestWeekKey', 'beatQuestMemberKey', 'beatQuestLapStart', 'beatQuestFieldParty', 'beatQuestEquipOf', 'beatQuestArmGiftLeft', 'beatQuestWeaponPlusMax', 'BEAT_QUEST_FORGE', 'beatQuestShardTotal', 'beatQuestPerkPick', 'BEAT_QUEST_PERK_STEPS', 'beatQuestPerkOf', 'BEAT_QUEST_TRAIN_SPOTS', 'beatQuestFuseSlots'];
 const on = (f, k) => { const s = part(f), a = new RegExp(`const ${k} = \\w+;`); assert(a.test(s), k); return s.replace(a, `const ${k} = true;`); }; // 公開の印を入れた形で試す
 const questContext = require('./lib/beat-quest-context');
 const prog = new vm.Script([
@@ -118,6 +119,18 @@ Object.assign(jobs, {
 });
 // 話の途中の戦利品。持ち物と、続きの記録(39-beat-quest-resume.jsx)が、いつもそろう
 const LOOT = (step, drop, more = {}) => (z) => z.BEAT_QUEST_STORE.update((s) => ({ battle: { over: 'win', tier: 2, foe: { kind: 'minion', sp: 'Ham' }, members: s.party.members.map((m) => ({ ...m, hp: 10, hpMax: 20 })), run: { story: 3, ch: 1, firstClear: true, seed: 77, step, settled: step, exp: 40, foes: [{ sp: 'Ham' }, { sp: 'Plant' }, { sp: 'Golem' }], ended: step === 2, drop, dropTaken: '', ...more } } }));
+// 港の道中2戦の後。場面の終了と持ち替えの2回の書き込みは独立に中断して確かめる。
+// それぞれ操作直前の戦いを渡し、画面と同じ更新を、同じ保存の窓口で実行する。
+const portUid = 'gift-11-dagger';
+const portWon = (z, s, received) => ({
+  ...s, battle: { ...STORY_WIN(s, 11), tier: 2, foe: { kind: 'minion', sp: 'Ham' },
+    run: { story: 11, ch: 2, seed: 77, firstClear: true, step: 1, settled: 1, ended: false, exp: 40,
+      foes: [{ sp: 'Plant' }, { sp: 'Ham' }, z.beatQuestStoryBossOf(11)], ...(received ? { portGift: portUid } : {}) } },
+});
+jobs['港の贈り物'] = [(z) => z.BEAT_QUEST_STORE.update((s) => z.beatQuestPortGift(portWon(z, s, false), 11))];
+jobs['港の持ち替え'] = [(z) => z.BEAT_QUEST_STORE.update((s) => z.beatQuestPortGo(portWon(z, s, true), portUid, 'Tiger', 1)), 0,
+  () => ({ mh_beat_quest_open_weapons_v3: { v: 3, items: [arm(portUid, 'dagger')], gifts: ['11:dagger'] },
+    mh_beat_quest_open_wield_v3: { Mocchi: [portUid] } })];
 // 新キーのある試験用データだけ印を入れ、消費と効き目をまとめて保存する全位置で止める。
 jobs['合間の道具'] = [async (z) => {
   await LOOT(0, [], { itemBag: ['banana'] })(z);
@@ -213,37 +226,42 @@ const guard = async () => {
   }
   ok('道具: 新しい続きの記録だけが断られても、道具なしで勝ちを受け取れる', ng);
 })().catch((e) => ok('道具: 続きの記録だけが書けない端末', [String(e.stack || e).slice(0, 300)]));
+// 続きの記録だけが書けない時も、ほかの物を受け取って先へ進む仕事
+const GOES_ON = new Set(['港の贈り物']);
 const HOW = { 落ちる: 0, '1回だけ書けない': 0, ずっと書けない: 0 }, only = process.argv[2];
 (async () => {
   if (!only || only === 'データ選び') await require('./lib/beat-quest-slots')({ boot, base, part, cut });
   const need = new Set(Object.values(CALLS).filter((v) => !v.startsWith('-'))); ok('表の「する事」には、どれも止まる位置の試しがある', [...need].filter((k) => !jobs[k])); let runs = 0, twice = 0, later = 0, row = 0;
   for (const [name, [go, pay, more, prep, noSeen]] of Object.entries(jobs)) {
     if (SEEN === !!noSeen) { SEEN = !noSeen; LOOKED.clear(); }
-    if (only === 'そろえ') continue; if (only === '防具とアクセ' ? !Object.hasOwn(CRAFT, name) : only ? only !== name : Object.hasOwn(CRAFT, name)) continue; const ng = [], seen = { before: 0, after: 0 }; let places = 0;
+    if (only === 'そろえ') continue; if (only === '防具とアクセ' ? !Object.hasOwn(CRAFT, name) : only ? only !== name : Object.hasOwn(CRAFT, name)) continue; const ng = [], seen = { before: 0, after: 0 }; let places = 0, soft = 0;
     if (pay === 'lap') await one(0, 500); else if (!pay) await one(prep === UP ? 99999 : 500, 500); else { // 値段を測ってから、合わせてちょうど足りる分け方でも回す
       const z = boot(base(99999, 0, more ? more() : {})); await z.BEAT_QUEST_STORE.load(); if (prep) await prep(z); const had = z.beatQuestShardTotal(z.S()); await go(z); const cost = had - z.beatQuestShardTotal(z.S()); if (!(cost > 1)) ng.push(`値段が測れない(${cost})`); else for (const [b, l] of [[99999, 0], [0, 99999], [cost - 1, 1], [1, cost - 1]]) await one(b, l); }
     async function one(bagN, lapN) {
       const start = async (disk, fail) => { const z = boot(disk, fail); await z.BEAT_QUEST_STORE.load(); return z; }, disk0 = base(bagN, lapN, more ? more() : {}); if (prep) await prep(await start(disk0)); const clean = await start({ ...disk0 }), stops = [], off = clean.BEAT_QUEST_STORE.subscribe(() => stops.push({ ...clean.disk })), n0 = clean.sets.length;
       const did = await go(clean); off(); if (!did) { ng.push(`する事ができない(袋 ${bagN}・周回 ${lapN})`); return; }
-      const before = await look(disk0), after = await look(clean.disk), fine = new Set([before, after]); for (const d of stops) fine.add(await look(d)); if (before === after) { ng.push('した後も中身が同じ'); return; } const total = clean.sets.length - n0; places = Math.max(places, total);
+      const before = await look(disk0), after = await look(clean.disk), fine = new Set([before, after]); for (const d of stops) fine.add(await look(d));
+      // 進みの保存は、続きの記録だけが書けない時も止めない(本体の決まり・ミハリ 12/31)。その時の形は1つだけ: した後の中身で、続きの記録だけが前のまま。途中で閉じた時には、この形になってはいけない
+      const kept = GOES_ON.has(name) ? JSON.stringify({ ...JSON.parse(after), resume: JSON.parse(before).resume }) : '', good = (x, how = '') => fine.has(x) || (!!kept && how !== '落ちる' && x === kept); if (kept && fine.has(kept)) ng.push('続きの記録を書いていない(この試しの形が古い)');
+      if (before === after) { ng.push('した後も中身が同じ'); return; } const total = clean.sets.length - n0; places = Math.max(places, total);
       for (const how of Object.keys(HOW)) for (let at = 0; at < total; at++) {
         let n = 0, on = false, snap = null; const disk = { ...disk0 }, z = await start(disk, () => { if (!on) return false; const k = n++; if (how === '落ちる') { if (k === at) snap = { ...disk }; return false; } return how === 'ずっと書けない' ? k >= at : k === at; });
         on = true; const answer = !!(await go(z).catch(() => false)); on = false; runs++; HOW[how]++; const where = `${how}・${at + 1}/${total}回目の書き込み(袋 ${bagN}・周回 ${lapN})`;
-        const got = await look(how === '落ちる' ? snap : disk); if (!fine.has(got)) { ng.push(`${where}: 片方だけ書けている`); continue; } seen[got === before ? 'before' : 'after']++;
+        const got = await look(how === '落ちる' ? snap : disk); if (!good(got, how)) { ng.push(`${where}: 片方だけ書けている`); continue; } if (got === kept) soft++; seen[got === before ? 'before' : 'after']++;
         if (how === '落ちる') continue; if (answer && got === before) ng.push(`${where}: できたと答えたのに入っていない`); if (how === '1回だけ書けない' && !answer && got === after) ng.push(`${where}: できないと答えたのに入っている`);
         // そのまま続けて使っても、二重に受け取らない・失わない: もう一度書けるようになった後の1回で、必ず「する前」か「した後」から始まる
-        if (how === '1回だけ書けない') { assert.equal(await z.BEAT_QUEST_STORE.update((s) => ({ ui: s.ui })), true); if (!fine.has(await look(disk))) ng.push(`${where}: 続けて書くと崩れる`); }
+        if (how === '1回だけ書けない') { assert.equal(await z.BEAT_QUEST_STORE.update((s) => ({ ui: s.ui })), true); if (!good(await look(disk))) ng.push(`${where}: 続けて書くと崩れる`); }
       }
       // 戻している途中でもう一度落ちる: at 回目が書けず、その後の1〜4回目の書き込みの所で落ちる
-      for (let at = 0; at < total; at++) for (let more2 = 1; more2 <= 4; more2++) { let n = 0, on = false, snap = null; const disk = { ...disk0 }, z = await start(disk, () => { if (!on) return false; const k = n++; if (k === at + more2) snap = { ...disk }; return k === at; }); on = true; await go(z).catch(() => false); on = false; if (!snap) break; twice++; if (!fine.has(await look(snap))) ng.push(`戻す途中・${at + 1}回目が書けず${more2}つ後で落ちる(袋 ${bagN}・周回 ${lapN}): 片方だけ書けている`); }
+      for (let at = 0; at < total; at++) for (let more2 = 1; more2 <= 4; more2++) { let n = 0, on = false, snap = null; const disk = { ...disk0 }, z = await start(disk, () => { if (!on) return false; const k = n++; if (k === at + more2) snap = { ...disk }; return k === at; }); on = true; await go(z).catch(() => false); on = false; if (!snap) break; twice++; if (!good(await look(snap))) ng.push(`戻す途中・${at + 1}回目が書けず${more2}つ後で落ちる(袋 ${bagN}・周回 ${lapN}): 片方だけ書けている`); }
       // 2〜4回続けて書けず、そのまま使い続ける: 答えたとおりの中身になる(できないと答えたら、前のまま。段のある防具だけは、控えが止まると戻せないので「した後」にそろう事もある)
-      if (bagN === lapN || lapN === 1 || pay === 'lap') for (let at = 0; at < total; at++) for (let len = 2; len <= 4; len++) { let n = 0, on = false; const disk = { ...disk0 }, z = await start(disk, () => { if (!on) return false; const k = n++; return k >= at && k < at + len; }); on = true; const answer = !!(await go(z).catch(() => false)); on = false; row++; if (!(await z.BEAT_QUEST_STORE.update((s) => ({ ui: s.ui })))) ng.push(`続けて書けない・${at + 1}回目から${len}回(袋 ${bagN}・周回 ${lapN}): その後も保存できない`); const got = await look(disk); if (!fine.has(got) || (stops.length < 2 && !(prep && !answer) && got !== (answer ? after : before))) ng.push(`続けて書けない・${at + 1}回目から${len}回(袋 ${bagN}・周回 ${lapN}): 答え ${answer} と中身が合わない`); }
+      if (bagN === lapN || lapN === 1 || pay === 'lap') for (let at = 0; at < total; at++) for (let len = 2; len <= 4; len++) { let n = 0, on = false; const disk = { ...disk0 }, z = await start(disk, () => { if (!on) return false; const k = n++; return k >= at && k < at + len; }); on = true; const answer = !!(await go(z).catch(() => false)); on = false; row++; if (!(await z.BEAT_QUEST_STORE.update((s) => ({ ui: s.ui })))) ng.push(`続けて書けない・${at + 1}回目から${len}回(袋 ${bagN}・周回 ${lapN}): その後も保存できない`); const got = await look(disk); if (!good(got) || (!(answer && got === kept) && stops.length < 2 && !(prep && !answer) && got !== (answer ? after : before))) ng.push(`続けて書けない・${at + 1}回目から${len}回(袋 ${bagN}・周回 ${lapN}): 答え ${answer} と中身が合わない`); }
       // 落ちた後: 前から開いていた別の窓が先に書く / 開き直した時に、袋か印が一時的に読めない → 読めるようになったらそろう
       if (bagN === lapN || lapN === 1 || pay === 'lap') for (let at = 1; at < total; at++) { let n = 0, on = false, snap = null; const disk = { ...disk0 }, z = await start(disk, () => { if (on && n++ === at) snap = { ...disk }; return false; }); on = true; await go(z); if (!snap) break;
         const shared = { ...disk0 }, peer = await start(shared); Object.assign(shared, snap); later++; assert.equal(await peer.BEAT_QUEST_STORE.update((s) => ({ ui: s.ui })), true); if (!fine.has(await look(shared))) ng.push(`別の窓が先に書く(${at + 1}回目で落ちた後): 片方だけ`);
         for (const key of ['mh_beat_quest_open_bag_v2', 'mh_beat_quest_open_tx_v2', ...(prep || name.startsWith('段') ? ['mh_beat_quest_open_bag_armor_v2'] : [])]) { /* 段の控えだけ読めない時は、ほかの記録は書いてよい */ let dark = true; const d = { ...snap }, y = boot(d, undefined, (k) => dark && k === key); await y.BEAT_QUEST_STORE.load(); const no = await y.BEAT_QUEST_STORE.update((s) => ({ ui: s.ui })); later++; if (no && key !== 'mh_beat_quest_open_bag_armor_v2') ng.push(`${key} が読めないのに書いた(${at + 1}回目で落ちた後)`); dark = false; assert.equal(await y.BEAT_QUEST_STORE.update((s) => ({ ui: s.ui })), true, '読めるようになったら書ける'); if (!fine.has(await look(d))) ng.push(`${key} が後で読めた時(${at + 1}回目で落ちた後): 片方だけ`); } }
     }
-    if (!seen.before) ng.push('書けなかった回を1つも見ていない'); ok(`${name}(書き込み ${places}か所・前 ${seen.before}・後 ${seen.after})`, ng);
+    if (!seen.before) ng.push('書けなかった回を1つも見ていない'); if (GOES_ON.has(name) && !soft) ng.push('続きの記録だけが書けない回を見ていない'); ok(`${name}(書き込み ${places}か所・前 ${seen.before}・後 ${seen.after})`, ng);
   }
   // 2つの操作を続け、どちらでも書けない所を作る(段のある防具を持つ)。終わりに見えるのは「どちらも前・1つ目だけ・2つ目だけ・両方」のどれかで、できたと答えた物は必ず入っている。段も控えも残る
   SEEN = true; LOOKED.clear();
