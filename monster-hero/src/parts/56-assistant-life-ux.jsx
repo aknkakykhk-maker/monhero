@@ -451,7 +451,7 @@ function AssistantLifeDailyCard({ ids, nameOf, land = false, life = null, onScen
           <AluRow pic="🧺" text={<>7日で おやつバスケット1個 <b>{Math.min(n, need)}</b>/{need}</>}
             note={<span style={JA_WRAP_STYLE}>{jaWrap(`できごとを聞いた日が7日たまるともらえます。あと${Math.max(0, need - n)}日(とびとびでもOK・消えません)`)}</span>} />
           <div style={{ display: 'flex', gap: 6, paddingLeft: 54 }} aria-hidden="true">
-            {Array.from({ length: need }, (_, i) => <i key={i} className="alu-n" style={{ display: 'grid', placeItems: 'center', width: 22, height: 22, borderRadius: 999, fontStyle: 'normal', color: i < n ? '#1e1b4b' : '#e2e8f0', background: i < n ? '#fcd34d' : i === need - 1 ? '#f472b6' : '#334155' }}>{i < n ? '✓' : i === need - 1 ? '🧺' : i + 1}</i>)}
+            {Array.from({ length: need }, (_, i) => <i key={i} className="alu-n" style={{ display: 'grid', placeItems: 'center', width: 22, height: 22, borderRadius: 999, fontStyle: 'normal', color: i < n ? '#1e1b4b' : '#e2e8f0', background: i < n ? '#fcd34d' : i === need - 1 ? '#f472b6' : '#334155' }}>{i < n ? <TickMark/> : i === need - 1 ? '🧺' : i + 1}</i>)}
           </div>
         </div>
       </div>);
@@ -478,7 +478,7 @@ function AssistantLifeDailyCard({ ids, nameOf, land = false, life = null, onScen
         <span className="min-w-0 flex-1">
           <span className={`block ${T} font-bold leading-snug`} style={JA_WRAP_STYLE}>{jaWrap('できごとを聞いた日が7日たまると、🧺 おやつバスケット1個')}</span>
           <span className="mt-0.5 flex gap-1" aria-hidden="true">
-            {Array.from({ length: ASSISTANT_LIFE_DAILY_NEED }, (_, i) => <i key={i} className={`grid h-5 w-5 place-items-center rounded-full text-[11px] not-italic ${i < n ? 'bg-amber-300 text-slate-900' : i === ASSISTANT_LIFE_DAILY_NEED - 1 ? 'bg-pink-400' : 'bg-slate-700'}`}>{i < n ? '✓' : i === ASSISTANT_LIFE_DAILY_NEED - 1 ? '🧺' : i + 1}</i>)}
+            {Array.from({ length: ASSISTANT_LIFE_DAILY_NEED }, (_, i) => <i key={i} className={`grid h-5 w-5 place-items-center rounded-full text-[11px] not-italic ${i < n ? 'bg-amber-300 text-slate-900' : i === ASSISTANT_LIFE_DAILY_NEED - 1 ? 'bg-pink-400' : 'bg-slate-700'}`}>{i < n ? <TickMark/> : i === ASSISTANT_LIFE_DAILY_NEED - 1 ? '🧺' : i + 1}</i>)}
           </span>
           <span className="block text-[11px] font-bold text-emerald-300">あと{Math.max(0, ASSISTANT_LIFE_DAILY_NEED - n)}日(とびとびでもOK・消えません)</span>
         </span>
