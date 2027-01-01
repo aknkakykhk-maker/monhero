@@ -14,6 +14,12 @@
 2. 合図のあと、`node tools/merge-main.js` → `node tools/ctx.js ci-turn push` で #11359 へ1回だけ。**公開の印は切のまま**
 3. 印は、#11359 が本番に出て、みんなの端末が新しくなった後の、別の版で入れる
 
+## 28体の技(#11356)と重ねて足した物(ニショウくん9)
+
+- 港でもらう武器の行 93・技372個: [`beat-quest-arm-port93-2027-01-01`](../beat-quest-arm-port93-2027-01-01/README.md)
+- 表に行が無い武器は、武器の種類ごとの技へ戻る(`beatQuestArmTech`)。見張りは `beat-quest-arm-missing-row-check.js`
+- 第3章で配る武器・島の専用武器・伝説の槍は、持てる組578の全部に行がある(抜け0)。第3章の枝では、島の伝説も `beatQuestArmRankTech` へ入らないように合わせる
+
 ## 第3章の枝に第2章を取り込む時
 
 - ぶつかるのは `39-beat-quest-story-stand.jsx` と `39-beat-quest-force.jsx`。第2章の形に、第3章の分を足す

@@ -449,7 +449,7 @@ const beatQuestArmRankTech = (w, sp, second = false) => {
     power, rank, guts, armRole, say, fxUp: 1, ...(!base ? { help: say, up: beatQuestArmAtkUp(w) } : {}) };
 };
 const beatQuestArmTech = (w, sp = '') => {
-  if (w && beatQuestArmTrial(sp) && !beatQuestPortLegend(w)) return beatQuestArmRankTech(w, sp);
+  const rank = w && beatQuestArmTrial(sp) && !beatQuestPortLegend(w) && beatQuestArmRankTech(w, sp); if (rank) return rank; // 種族の表に行が無い武器は、下の、武器の種類ごとの技へ戻る(技が出ない・札が落ちるのを防ぐ)
   const line = beatQuestArmLineOf(w, sp), R = beatQuestPortLegend(w) || beatQuestArmRoleOf(w && w.form, sp, line), help = !!R && !R.ep && beatQuestArmHelpOf(w.form, sp, line), up = beatQuestArmAtkUp(w), fx = beatQuestArmFxUp(w), fxUp = help ? fx + (up - fx) * BEAT_QUEST_ARM_HELP_GROW : fx; if (!R) return null; // up … 武器の育ちの倍率(総合力が読む)
   // 体験版以外でも、鏡の反射率は同じ装備ランク・レア度の主技にそろえる。
   const mirror = R.reflect && beatQuestArmRankTech(w, 'Suezo');
