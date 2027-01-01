@@ -1,10 +1,10 @@
-// 見本を撮る: node docs/progress/beat-quest-jukuren-2027-01-01/mihon/shoot.js <出す所> [390x844,320x568,844x390] [--only 1,2,2t,3,4,42,5,6] [--all ②の30個を全部見せる長い絵]
+// 見本を撮る: node docs/progress/beat-quest-jukuren-2027-01-01/mihon/shoot.js <出す所> [390x844,320x568,844x390] [--only 1,2,2t,3,4a,4b,4,42,5,6(4a・4b は伸びる途中)] [--all ②の30個を全部見せる長い絵]
 // 本体のビートクエストの題の画面まで開き、その上に見本(jukuren.jsx)を重ねる。保存と通信は撮るブラウザの中だけ
 'use strict';
 const path = require('path'), http = require('http'), fs = require('fs'), R = path.resolve(__dirname, '../../../..');
 const { passTitle } = require(R + '/tools/boot/pass-boot'), { chromium } = require('playwright'), babel = require(R + '/tools/node_modules/@babel/core');
 const args = process.argv.slice(2), OUT = path.resolve(args[0]), SIZES = (args[1] && !args[1].startsWith('--') ? args[1] : '390x844').split(',').map((s) => s.split('x').map(Number)), ALL = args.includes('--all'), ONLY = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : ['2'];
-const NAME = { 1: '1-status', 2: '2-katana', '2t': '2-katana-shiren-mae', '2g': '2-tekkou', '2b': '2-suzu', '2y': '2-yumi', 3: '3-waza-set', 4: '4-kekka', 42: '4-agatta', 5: '5-shiren', 6: '6-ichiran' }, OPT = { '2t': { lv: 33, done: 0, pct: .4 }, '2g': { kind: 'gauntlet', sp: 'Mocchi' }, '2b': { kind: 'bell', sp: 'Mocchi' }, '2y': { kind: 'bow', sp: 'Snegurochka' } };
+const NAME = { 1: '1-status', 2: '2-katana', '2t': '2-katana-shiren-mae', '2g': '2-tekkou', '2b': '2-suzu', '2y': '2-yumi', 3: '3-waza-set', 4: '4-kekka', '4a': '4-kekka-a', '4b': '4-kekka-b', 42: '4-agatta', 5: '5-shiren', 6: '6-ichiran' }, OPT = { '2t': { lv: 33, done: 0, into: 1858 }, '4a': { t: 0 }, '4b': { t: 'full' }, 4: { t: 1 }, '2g': { kind: 'gauntlet', sp: 'Mocchi' }, '2b': { kind: 'bell', sp: 'Mocchi' }, '2y': { kind: 'bow', sp: 'Snegurochka' } };
 const g5 = fs.readFileSync(R + '/tools/mode/beat-quest-gear5-shots.js', 'utf8'), fn = (n) => { const a = g5.indexOf(`const ${n} = `) + `const ${n} = `.length; return eval('(' + g5.slice(a, g5.indexOf('\n};', a) + 2) + ')'); };
 const INIT = fn('INIT'), SEED = fn('SEED'), ARMS = fn('SEED_ARMS');
 const JSX = babel.transformSync(fs.readFileSync(__dirname + '/jukuren.jsx', 'utf8'), { presets: [[require(R + '/tools/node_modules/@babel/preset-react'), { runtime: 'classic' }]], babelrc: false, configFile: false, sourceType: 'script' }).code;

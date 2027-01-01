@@ -85,6 +85,9 @@
   const GAIN = { foe: (lv, boss) => (20 + 4 * lv) * (boss ? 2 : 1), hold: 0.5, use: 0.25, useMax: 8, rate: [[0.95, 1.5], [0.8, 1.2], [0.6, 1], [0, 0.7]], auto: 1, lose: 0.4 };
   const gain = ({ lv, boss, uses = [], auto = false, win = true }) => { const r = (q) => GAIN.rate.find(([a]) => q >= a)[1]; return Math.round(GAIN.foe(lv, boss) * (GAIN.hold + GAIN.use * uses.slice(0, GAIN.useMax).reduce((n, q) => n + (auto ? GAIN.auto : r(q)), 0)) * (win ? 1 : GAIN.lose)); };
   const need = (lv) => Math.round(40 + 6 * Math.pow(lv, 1.9));
-  root.JUKUREN = { KINDS, RANKS, NAMES, STAT, tech, sumAt, GAIN, gain, need };
+  // 画面に出す熟練値は「次のLv. まで」の1つだけ。add … 熟練値を足した後の Lv. と、そのLv. に入ってからの分。left … 次のLv. まで あと いくつ
+  const add = (at, v) => { let { lv, into } = at; into += v; while (into >= need(lv)) { into -= need(lv); lv++; } return { lv, into }; };
+  const left = (at) => need(at.lv) - at.into;
+  root.JUKUREN = { KINDS, RANKS, NAMES, STAT, tech, sumAt, GAIN, gain, need, add, left };
   if (typeof module !== 'undefined') module.exports = root.JUKUREN;
 })(typeof window !== 'undefined' ? window : globalThis);
