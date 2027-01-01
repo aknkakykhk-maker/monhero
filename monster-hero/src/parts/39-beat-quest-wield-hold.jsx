@@ -84,16 +84,16 @@ const BEAT_QUEST_HOLD = {
 // ── 体験版の3体のほかで、技の振り付けが自分で体を描く子(ミタラシ)。振り付けは「切り分けた体」(39-beat-quest-combo-stage.jsx の BEAT_QUEST_ARM)の腕で動くので、その手に、立ち絵と同じ武器を同じ所・同じ大きさで付ける ──
 //   座標は、切り分けた体と同じ 1024四方の絵。手で持つ物は腕の奥に描く(振り付けの側が、武器 → 腕の順に描く。指が柄の手前に来て、柄のお尻が腕の上に残らない)。手にはめる物は腕の手前で、腕にぴったり付いて動く
 const BEAT_QUEST_HOLD_KID = Object.assign(Object.create(BEAT_QUEST_HOLD), {
-  kid: true,
+  kid: true, area: { n: 0 } /* この武器に使った面の広さ。置き場が足りない時だけ、粗くして組み直す(39-beat-quest-bout.jsx の BEAT_QUEST_BOUT_FIT) */,
   has: (sp) => Object.hasOwn(BEAT_QUEST_ARM, sp) && !BEAT_QUEST_GRIP.has(sp) && Object.hasOwn(BEAT_QUEST_WIELD_KIDS, sp) && !!BEAT_QUEST_WIELD_KIDS[sp].hand,
   // 39-beat-quest-wield.jsx の stage から。k 元の絵の1画素を何画素で焼くか・o0 立っている時の1枚・at [左, 上, 幅, 高さ](立ち絵の中身の四角。元の絵の画素)
-  stage(f, A, K0, wim, k, o0, at, list) {
+  stage(f, A, K0, wim, k0, o0, at, list, fit = 1) { const k = k0 * Math.max(0.5, fit);
     const F = BEAT_QUEST_WIELD_FORMS[A.form], B = BEAT_QUEST_ARM[A.sp], q = BEAT_QUEST_RIG_BOX[A.sp][3] / K0.box[3], wear = F.how === 'wear', S = beatQuestWieldStraight(wim, A.form, K0, K0.box[3] * k), D = 180 / Math.PI, H = Object.assign(Object.create(BEAT_QUEST_HOLD_KID), { sp: A.sp, form: A.form, how: 'hand', tech: !!A.tech, two: wear || F.how === 'both', wear, F, L: {}, pre: f.key, k0: '', kw: f.arm.k, bw: o0, K: { ...K0, box: K0.box.map((v) => v * q) }, box: at.map((v) => v * q) });
     const G = [(K0.box[0] + K0.G[0]) * q, (K0.box[1] + K0.G[1]) * q], u = k / q; let sl = 0; if (F.how === 'up') { const s9 = Math.sin(-F.wd / D), low = 1 - K0.G[1] / K0.box[3] - 0.012; if (S.butt * s9 > low) sl = Math.max(-0.16, Math.min(0.16, (S.butt * s9 - low) / s9)) * H.K.box[3]; } /* 長い柄の石突きは、地面にもぐらせない(立ち絵と同じ) */
     const th = Math.atan2(B.to[1] - B.at[1], B.to[0] - B.at[0]), d = [Math.cos(th), Math.sin(th)], len = B.len - B.top, v = [G[0] - B.at[0] - d[0] * len, G[1] - B.at[1] - d[1] * len]; // 立ち絵の手のまん中が、腕の先から見てどこか
     Object.assign(H, { G, back: -(v[0] * d[0] + v[1] * d[1]), side: v[1] * d[0] - v[0] * d[1], mid: B.flip / 2, len: S.tip * H.K.box[3] + sl, butt: S.butt * H.K.box[3] - sl });
     const hand = (x, y) => Math.atan2(y, -x) * D; H.rest = { a: hand(...d), w: wear ? hand(...d) : F.wd }; H.tilt = wear ? hand(K0.G[0] - K0.E[0], K0.G[1] - K0.E[1]) - H.rest.a : 0;
-    const put = (n, cv, x, y) => { H.L[n] = [x, y, cv.width / u, cv.height / u]; list.push([H.key(n), cv]); };
+    const put = (n, cv, x, y) => { H.L[n] = [x, y, cv.width / u, cv.height / u]; this.area.n += cv.width * cv.height; list.push([H.key(n), cv]); };
     if (wear) { const t = K0.hw * K0.box[3] * k * 0.5, g = S.gx, e = g * F.sleeve, x = S.cv.getContext('2d'); x.save(); x.setTransform(1, 0, 0, 1, S.gx, S.gy); x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.moveTo(-g - 4, -t * 0.92); x.lineTo(-g + e, -t); x.quadraticCurveTo(-g + e + t * 0.55, 0, -g + e, t); x.lineTo(-g - 4, t * 0.92); x.closePath(); x.fill(); x.restore(); } // 筒の口(beatQuestWieldBake と同じ形)
     put('wp', S.cv, -S.gx / u + sl, -S.gy / u);
     f.arm.hold = H;

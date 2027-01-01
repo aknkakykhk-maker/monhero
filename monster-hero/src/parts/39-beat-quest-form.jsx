@@ -191,7 +191,7 @@ const BEAT_QUEST_FORM = (() => {
       // 体を1枚のまま描く振り付けでは、装備もこの型が一緒に動かす。描かない薄い残像(舞台の solo)に、装備だけが残るのも防ぐ
       if (G9) { const rig0 = G9.rig; G9.rig = (c, w9, h9, P, go) => (P.length === 1 || (c.solo && c.a < 0.6 && c.tint >>> 24 !== 255) ? go() : rig0(c, w9, h9, P, go)); }
       // 装備の絵を下限まで粗くしても置き場が足りない技だけ、型の部品も粗くする(39-beat-quest-bout.jsx の BEAT_QUEST_BOUT_FIT。描く大きさは変わらない)
-      if (!alt && m.wearZ && m.wearZ <= 0.45) for (const v of list) if (v[0].startsWith(k0) && v[1].width > 24) { const old = v[1]; v[1] = cv(old.width * 0.6, old.height * 0.6, (x) => { x.imageSmoothingQuality = 'high'; x.drawImage(old, 0, 0, old.width * 0.6, old.height * 0.6); }); old.width = old.height = 1; }
+      const thin9 = alt || !m.wearZ ? 1 : m.wearZ <= 0.45 ? 0.6 : m.wearZ < 1 && f.arm && f.arm.hold && f.arm.hold.kid ? 0.75 : 1; if (thin9 < 1) for (const v of list) if (v[0].startsWith(k0) && v[1].width > 24) { const old = v[1]; v[1] = cv(old.width * thin9, old.height * thin9, (x) => { x.imageSmoothingQuality = 'high'; x.drawImage(old, 0, 0, old.width * thin9, old.height * thin9); }); old.width = old.height = 1; }
       if (alt) { const d9 = M.draw; M.draw = (c, k, ...z) => d9(c, f.key, ...z); }
       M.restB = arms.length > 1 ? polar(...(() => { const A = K.arms[1 - (arm ? arm.main : 0)]; return [A.o.map((v, i) => (v - box[i]) / box[i + 2]), A.g.map((v, i) => (v - box[i]) / box[i + 2])]; })(), w, h) : 0;
       // 振った武器の先が残す、弧の光
