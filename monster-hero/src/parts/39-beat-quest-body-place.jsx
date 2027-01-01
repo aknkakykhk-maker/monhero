@@ -54,6 +54,7 @@ const beatQuestBodyPut = (im, k, dx) => {
   const g = im.__bqBody, next = `${(g.x * k + dx).toFixed(2)}px ${g.y.toFixed(2)}px`, z = g.z * k, scale = Math.abs(z - 1) < 0.0005 ? '' : z.toFixed(4);
   if (im.__bqAt !== next || im.style.translate !== next) { im.style.setProperty('translate', next, g.firm ? 'important' : ''); im.__bqAt = next; }
   if (im.style.scale !== scale) im.style.scale = scale;
+  if (im.__bqIdle) beatQuestIdlePlace(im, im.__bqIdle); // 待機で揺らす部位も、同じ場所へ(39-beat-quest-idle.jsx)
 };
 // 全身の絵。芯を、絵の箱の真ん中へ寄せる。transform には手を入れない(攻撃・跳ねる動き・左右の反転とぶつからない)
 const beatQuestBodyArtOffset = (anchor, scale, w, h, iw, ih, mirrored) => {
@@ -93,7 +94,15 @@ const BeatQuestAnchoredBodyImage = ({ sp, anchor, className, src, style, scale, 
       if (room && room.isConnected) requestAnimationFrame(() => { if (room.isConnected) beatQuestBodyRoomFit(room); }); // となりが居なくなった
     };
   }, [sp, anchor, src, scale, mirrored, baked, grow, firm, after, bare, stand]);
-  return <img ref={ref} data-bq-stand-art="" data-form={dataForm} data-wield={wield} data-dress={dress} className={className} src={src} alt="" draggable={false} style={style} />;
+  // 待機の動き(39-beat-quest-idle.jsx)。じっと立つ姿だけ。切り分けた絵は、ひらき終えてから体の絵と一緒に替える
+  const idle = stand && firm && typeof beatQuestIdleMode === 'function' ? beatQuestIdleMode() : '', want = idle === 'B' ? beatQuestIdleCuts.get(src) || null : null, [cut, setCut] = React.useState(null), now = cut && want === cut ? cut : null, backRef = React.useRef(null), frontRef = React.useRef(null);
+  React.useEffect(() => { if (!want || getComputedStyle(ref.current).animationName !== 'none') { setCut(null); return undefined; } let alive = true; void Promise.all([want.body, ...want.parts.map((q) => q.url)].map((u) => { const im = new Image(); im.src = u; return im.decode().catch(() => {}); })).then(() => { if (alive) setCut(want); }); return () => { alive = false; }; }, [want]);
+  React.useLayoutEffect(() => {
+    if (!idle) return undefined; const img = ref.current, boxes = now ? [backRef.current, frontRef.current].filter(Boolean) : []; img.__bqIdle = boxes.length ? boxes : null; if (boxes.length) beatQuestIdlePlace(img, boxes);
+    const stop = beatQuestIdleStart(img, boxes, now, sp); return () => { img.__bqIdle = null; if (stop) stop(); };
+  }, [idle, now, sp, src, mirrored]);
+  const box = (layer, r) => { const l = now ? now.parts.map((q, i) => [q, i]).filter(([q]) => q.layer === layer) : []; return l.length ? <span ref={r} data-bq-idle={layer} aria-hidden="true" style={{ position: 'absolute', display: 'block', left: 0, top: 0, margin: 0, padding: 0, pointerEvents: 'none' }}>{l.map(([q, i]) => <i key={i} data-i={i} style={{ position: 'absolute', display: 'block', left: `${q.x * 100}%`, top: `${q.y * 100}%`, width: `${q.w * 100}%`, height: `${q.h * 100}%`, transformOrigin: `${q.o[0] * 100}% ${q.o[1] * 100}%`, background: `url(${q.url}) 0 0/100% 100% no-repeat` }} />)}</span> : null; };
+  return <>{box('back', backRef)}<img ref={ref} data-bq-stand-art="" data-form={dataForm} data-wield={wield} data-dress={dress} className={className} src={now ? now.body : src} alt="" draggable={false} style={style} />{box('front', frontRef)}</>;
 };
 // 第120話。透明な余白を除いた魔王ムーの高さを、枠の幅の59%と高さの90%の小さい方にそろえる。
 // 横幅から縦横比を保って縮め、高さの上限に当たったら下ぞろえ。攻撃・被弾の transform はそのまま使う。

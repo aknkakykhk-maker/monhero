@@ -592,7 +592,9 @@ async function beatQuestWearStill(arm, x, body, pic, iw, ih, z, x0, y0) {
     for (const side of [0, 1]) for (const q of L.limb) if (side || q.both) { x.save(); x.translate(x0, y0 - lift * z); x.scale(z, z); const A9 = beatQuestWearArm(BEAT_QUEST_WEAR_KIDS[arm.sp], side); x.translate(...A9.S); x.rotate((up == null || (side && !K9.two) ? A9.a : side ? up : Math.PI - up) - Math.PI / 2); x.scale(side ? A9.z : -A9.z, A9.z); x.drawImage(q.cv, q.x, q.y, q.w, q.h); x.restore(); }
   };
   x.imageSmoothingQuality = 'high';
-  put(L.back, lift); body(x); if (!hand && !tail) front();
+  put(L.back, lift);
+  if (arm.split && L.back) { const c = beatQuestWearCv(x.canvas.width, x.canvas.height); c.drawImage(x.canvas, 0, 0); arm.split.back = c.canvas; x.save(); x.resetTransform(); x.clearRect(0, 0, x.canvas.width, x.canvas.height); x.restore(); } // 待機で揺らすために、体の後ろの分だけを別にする(39-beat-quest-idle.jsx)
+  body(x); if (!hand && !tail) front();
   if (w.gear['chest-mask'] && K9.how === 'tongue') { const n = x.canvas, a = beatQuestWearCv(n.width, n.height, true), b = beatQuestWearCv(n.width, n.height, true), m = x.getTransform(); a.setTransform(m); b.setTransform(m); pic(a); body(b); beatQuestWearClean(a.canvas, b.canvas); x.save(); x.resetTransform(); x.drawImage(a.canvas, 0, 0); x.restore(); } else pic(x);
   if (hand || tail) front();
   return true;

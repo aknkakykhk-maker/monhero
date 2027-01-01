@@ -3200,9 +3200,11 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx, before = false, arm = null) =
       return ctx ? beatQuestCanvasUrl(out) : null;
     }
     let full = typeof bakeDyedMonsterCanvas === 'function' ? await bakeDyedMonsterCanvas({ baseId: sp, src: artSrc, masuColors: dyeOf(cs), plainPlace: true }, side) : null;
-    if (full && arm) { const plain = full; full = await (arm.bare ? BEAT_QUEST_WEAR_IN.body(plain, arm, artSrc) /* 武器なしで装備だけ */ : BEAT_QUEST_WIELD.onBody(plain, arm, artSrc)); if (full !== plain) { plain.width = 0; plain.height = 0; } }
-    if (full && arm && typeof beatQuestBodyReachPut === 'function') { const side9 = side, cv = full, w = cv.width, reach = document.createElement('canvas'); reach.width = reach.height = 120; try { reach.getContext('2d').drawImage(cv, 0, 0, 120, 120); } catch (_) { /* 測れない時は表だけ */ } const url = await beatQuestCanvasUrl(cv); if (url) beatQuestBodyReachPut(url, reach, 120 * side9 / w); reach.width = 0; return url; }
-    return full ? beatQuestCanvasUrl(full) : null;
+    const idle = typeof beatQuestIdleMode === 'function' && cssPx === BEAT_QUEST_OUTFIT_PX && beatQuestIdleMode() === 'B' ? { back: null } : null; let cut = null; // 待機で揺らす部位の切り分け(39-beat-quest-idle.jsx)
+    if (full && arm) { const plain = full; full = await (arm.bare ? BEAT_QUEST_WEAR_IN.body(plain, idle ? { ...arm, split: idle } : arm, artSrc) /* 武器なしで装備だけ */ : BEAT_QUEST_WIELD.onBody(plain, idle ? { ...arm, split: idle } : arm, artSrc)); if (full !== plain) { plain.width = 0; plain.height = 0; } }
+    if (full && idle) { cut = await beatQuestIdleCut(sp, full, idle.back, side, !before).catch(() => null); if (idle.back) { const c = document.createElement('canvas'); c.width = full.width; c.height = full.height; const g = c.getContext('2d'); g.drawImage(idle.back, 0, 0); g.drawImage(full, 0, 0); full.width = 0; idle.back.width = 0; full = c; } }
+    if (full && arm && typeof beatQuestBodyReachPut === 'function') { const side9 = side, cv = full, w = cv.width, reach = document.createElement('canvas'); reach.width = reach.height = 120; try { reach.getContext('2d').drawImage(cv, 0, 0, 120, 120); } catch (_) { /* 測れない時は表だけ */ } const url = await beatQuestCanvasUrl(cv); if (url) { beatQuestBodyReachPut(url, reach, 120 * side9 / w); if (cut) beatQuestIdleCutPut(url, cut); } reach.width = 0; return url; }
+    const url9 = full ? await beatQuestCanvasUrl(full) : null; if (url9 && cut) beatQuestIdleCutPut(url9, cut); return url9;
   };
   const p = beatQuestArtQueue.then(job).catch(() => null);
   beatQuestArtQueue = p.then(() => {}, () => {});
@@ -3216,7 +3218,7 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx, before = false, arm = null) =
   const drop = (old) => {
     const op = beatQuestArtCache.get(old);
     beatQuestArtCache.delete(old); beatQuestArtDone.delete(old);
-    op.then((u) => { if (u) beatQuestBodyReach.delete(u); if (u && typeof URL !== 'undefined') try { URL.revokeObjectURL(u); } catch (e) {} });
+    op.then((u) => { if (u) { beatQuestBodyReach.delete(u); if (typeof beatQuestIdleCutDrop === 'function') beatQuestIdleCutDrop(u); } if (u && typeof URL !== 'undefined') try { URL.revokeObjectURL(u); } catch (e) {} });
   };
   while (beatQuestArtCache.size > BEAT_QUEST_ART_KEEP) drop(beatQuestArtCache.keys().next().value);
   if (arm) for (const old of [...beatQuestArtCache.keys()].filter((k) => k.split('|').length > 4).slice(0, -BEAT_QUEST_ARM_ART_KEEP)) drop(old);

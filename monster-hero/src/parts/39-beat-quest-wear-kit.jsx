@@ -118,7 +118,7 @@ const beatQuestWearRear = async (w, W) => {
 const BEAT_QUEST_WEAR_PREPS = new Map();
 // 重ねるのに失敗しても、武器を持った体は残す: 描きかけを消して「装備なし」で返す(呼ぶ側が、体と武器だけを描く)
 const beatQuestWearFail = (w) => { const q = w && BEAT_QUEST_WEAR_LACK.get(w.id); if (w && !(q && q.n >= 3)) BEAT_QUEST_WEAR_LACK.set(w.id, { n: q ? q.n : 0, got: -1, at: Date.now() }); }; // 次に開いた時にやり直す(3回まで)
-const beatQuestWearStillSafe = async (arm, x, ...rest) => { const m = x.getTransform(); try { return await beatQuestWearStill(arm, x, ...rest); } catch (_) { beatQuestWearFail(arm.wear); x.canvas.width = x.canvas.width; /* 描きかけと筆の設定を全部消す */ x.setTransform(m); return false; } };
+const beatQuestWearStillSafe = async (arm, x, ...rest) => { const m = x.getTransform(); try { return await beatQuestWearStill(arm, x, ...rest); } catch (_) { beatQuestWearFail(arm.wear); if (arm.split) arm.split.back = null; x.canvas.width = x.canvas.width; /* 描きかけと筆の設定を全部消す */ x.setTransform(m); return false; } };
 const beatQuestWearStageSafe = async (f, stand, t, m, list) => { const n = list.length; try { await beatQuestWearStage(f, stand, t, m, list); } catch (_) { beatQuestWearFail(m.wear); f.wear = null; list.length = n; } };
 const beatQuestWearSideSafe = (...at) => { try { return beatQuestWearSide(...at); } catch (_) { return null; } };
 const beatQuestWearPrep = (m, arm, box, done, src) => {

@@ -593,6 +593,10 @@
       "role": "ビートクエストの持ち物で押した物の詳細の窓: 武器 BeatQuestArmDetail・防具とアクセ BeatQuestStoryGearDetail(物語・修行)。装備の効き目を短い文にする beatQuestGearSays"
     },
     {
+      "file": "39-beat-quest-idle.jsx",
+      "role": "ビートクエストの、じっと立つ姿の待機の動き(r1226-850)。足もとを止めた息と、尻尾・耳・羽・マントの揺れ。絵の切り分けは焼く時に1度だけ。見せるだけで、保存・戦いの計算には触らない"
+    },
+    {
       "file": "39-beat-quest-body-place.jsx",
       "role": "ビートクエストの全身の姿の置き方(r1226-849)。体の芯を置き場の真ん中へ寄せる BeatQuestBodyImage・尻尾と武器まで枠(data-bq-room)に入る大きさにする beatQuestBodyRoomFit。見せるだけで、保存・戦いの計算には触らない"
     },
