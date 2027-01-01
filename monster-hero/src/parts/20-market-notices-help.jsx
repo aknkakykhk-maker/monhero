@@ -1283,6 +1283,16 @@ const helpDataRows = (id) => {
     }
     // 曲えらびの四角い枠に絵が出るかどうか。ヘルプへ「いまはこの4曲」と手で書くと、
     // 絵を1つ足すたびにヘルプだけ古くなる(実際にそうなった)。実データの artwork から表にする
+    // 歌詞が出る曲・歌詞カードのある曲(2027-01-01 r1226-838)。手で書いた一覧は新曲のたびに古くなったので、実データから出す
+    case 'rhythmLyricSongs': {
+      const songs = typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS : [];
+      const list = typeof rhythmDemoSongs !== 'undefined' ? rhythmDemoSongs(songs) : [];
+      return list.map(song => {
+        const marks = [typeof rhythmSongLyricsOf === 'function' && rhythmSongLyricsOf(song) ? '歌詞' : '',
+          typeof rhythmSongLyricCards === 'function' && rhythmSongLyricCards(song).length ? '歌詞カード' : ''].filter(Boolean);
+        return marks.length ? [rhythmSongFullName(song), marks.join('・')] : null;
+      }).filter(Boolean);
+    }
     case 'rhythmSongArtwork': {
       const songs = typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS : [];
       const list = typeof rhythmDemoSongs !== 'undefined' ? rhythmDemoSongs(songs) : [];
@@ -1365,6 +1375,7 @@ const HELP_DATA_TITLES = {
   rhythmDemoSongList: '先行公開している曲',
   rhythmDifficultySpread: '同じ難易度でも曲でどれだけ違うか',
   rhythmSongArtwork: '曲選びに絵が出る曲',
+  rhythmLyricSongs: '歌詞と歌詞カードのある曲',
   rhythmMonsterAbilities: 'モンスターノーツで出る能力',
 };
 
