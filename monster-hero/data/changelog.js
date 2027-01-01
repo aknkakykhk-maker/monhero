@@ -39,6 +39,12 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2027-01-01 23:03', type:'update', group:'rhythm', status:'new', helpId:'rhythm-mode',
+    title:'モンヒロビートの「YOU SHALL RISE」などで、歌詞が出るようになりました',
+    items:['「YOU SHALL RISE」、「Beyond the Same Sky」（short ver. も）、「The City Beneath the Comets」の short ver. で、演奏中・鑑賞中に歌詞が出ます。',
+      '鑑賞中の操作に「歌詞」の入・切を付けました。歌詞のある曲で、「判定」「コンボ」の隣に出ます。',
+      '前から歌詞が出ていた曲も、歌より早く色が変わっていた行や、歌っている途中で消えていた行を直しました。',
+      '「🔄 横」で画面を回している時に、歌詞が画面の下で切れていたのを直しました。'] },
   { date:'2027-01-01 21:26', type:'update', group:'success', status:'new', helpId:'success-cup',
     title:'5体の大技の演出を作り直しました',
     items:['モンヒロサクセスの大会で、次の5体のランク4・5の技が新しくなりました。会場が技ごとの色に染まり、大きな絵が動きます。',
