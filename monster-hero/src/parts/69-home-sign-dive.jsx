@@ -18,7 +18,6 @@ const HOME_DIVE_ART = Object.freeze({
 const HOME_DIVE_KEEP = 'perspective(99999px) ';
 const homeDiveArt = {}; // 読みほぐした奥の絵(指が触れた入口の1枚だけ持つ)
 let homeDiveWait = { kind: '', done: Promise.resolve() }; // 読みほぐしの途中の1枚
-let homeDivePlan = 'A'; // 見本の2案。A = 奥の景色へ抜ける / B = 中のキャラへ寄る
 // sign なし … 5枚とも取り寄せだけしておく / あり … その入口の1枚を読みほぐす
 const readyHomeDive = (sign) => {
   if (typeof Image === 'undefined') return;
@@ -62,7 +61,7 @@ const homeSignDive = (sign, kind, from = null) => {
   box.dataset.homeDive = kind; box.setAttribute('aria-hidden', 'true');
   box.style.cssText = `position:fixed;left:${view.left}px;top:${view.top}px;width:${W}px;height:${H}px;overflow:hidden;z-index:2147483000;contain:strict;touch-action:none`;
   // 入口の中の写し。show = 出す人物の番号(無ければ人物なし)。写しの中でも、同じ動きを同じ時に始める
-  const copy = (rect, zooming, { show = -1, back = false, stay = back } = {}) => {
+  const copy = (rect, zooming, { show = -1, back = false } = {}) => {
     const rig = layer(rect, K), stage = document.createElement('span'), cast = document.createElement('span');
     stage.className = 'mh-hr-sign-land'; cast.className = 'mh-hr-sign-pair';
     stage.style.cssText = `position:absolute;left:${(L.x - rect.x) * K}px;top:${(L.y - rect.y) * K}px;width:${L.w * K}px;height:${L.h * K}px${back ? '' : ';display:none'}`;
@@ -71,7 +70,7 @@ const homeSignDive = (sign, kind, from = null) => {
     rig.append(stage, cast); undos.push(playHomeSign(rig, kind, K));
     if (show > 0) cast.querySelectorAll('[data-home-sign-fx]').forEach((e) => { e.style.display = 'none'; }); // 手を振る絵・火花は1人目の側だけ
     run(rig, zooming); const on = HOME_DIVE_START_MS / total, off = HOME_DIVE_COVER_MS / total; // 人物は、覆い終える時には画面の外。広い画面で端が残っても消えるように、終わりで薄くする
-    run(rig, [{ opacity: .01, offset: 0 }, { opacity: .01, offset: on - .0001 }, { opacity: 1, offset: on }, { opacity: 1, offset: off * .86 }, { opacity: stay ? 1 : 0, offset: off }, { opacity: stay ? 1 : 0, offset: 1 }]);
+    run(rig, [{ opacity: .01, offset: 0 }, { opacity: .01, offset: on - .0001 }, { opacity: 1, offset: on }, { opacity: 1, offset: off * .86 }, { opacity: back ? 1 : 0, offset: off }, { opacity: back ? 1 : 0, offset: 1 }]);
   };
   try {
     document.body.appendChild(box);
@@ -83,9 +82,8 @@ const homeSignDive = (sign, kind, from = null) => {
     people.forEach((el, n) => {
       // 人物の置き場所は、動き始める前の枠から出す(いま傾いているかは見ない)
       const i = people.length - 1 - n, img = people[i], w = img.offsetWidth, h = img.offsetHeight, c = { x: P.x + img.offsetLeft + w / 2, y: P.y + img.offsetTop + h / 2 };
-      const stay = homeDivePlan === 'B' && i === 0, max = stay ? Math.max(S * 1.1, H * 1.25 / h) : S * (homeDivePlan === 'B' ? 1.5 : 1.9), wide = Math.min(w, h) * max;
-      const to = stay ? { x: W * .5 - (kind === 'battle' ? w * max * .18 : 0), y: H * .14 + h * max / 2 } : { x: i ? W + wide * .8 : -wide * .8, y: H * .6 };
-      copy(P, zoom(P, { x: (to.x - max * c.x) / (1 - max), y: (to.y - max * c.y) / (1 - max) }, max, K), { show: i, stay });
+      const max = S * 1.9, wide = Math.min(w, h) * max, to = { x: i ? W + wide * .8 : -wide * .8, y: H * .6 };
+      copy(P, zoom(P, { x: (to.x - max * c.x) / (1 - max), y: (to.y - max * c.y) / (1 - max) }, max, K), { show: i });
     });
     // HOME ごと寄る(HOME の外に置いてある助手の顔の印・遠征の札も一緒に)。元のキャラは、写しが出て2コマおいてから消す(どちらも居ないコマを作らない)
     followers.forEach((el) => {
