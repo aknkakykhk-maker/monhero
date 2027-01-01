@@ -42,7 +42,7 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
     const list = [];
     if (isArm) { const a = now ? beatQuestArmTech(now, m.sp) : null, b = x ? beatQuestArmTech(x, m.sp) : null; if (a || b) list.push(bqgbRow('威力', a ? a.power : 0, b ? b.power : 0), bqgbRow('ガッツ', a ? a.guts : 0, b ? b.guts : 0, -1)); }
     else { const s = bqgStatsOf(m, beatQuestMemberEquipFx(W.gear, key, m.sp, lv).fx, true, W.gear); for (const [k, label] of BQG_STAT_ROWS) list.push(bqgbRow(label, stats[k], s[k])); }
-    return { x, uid, own, on, rows: list, one, all, force: bqgbRow('総合力', base.one, one), team: bqgbRow('チーム総合力', base.all, all) };
+    return { x, uid, own, on, gear: W.gear, rows: list, one, all, force: bqgbRow('総合力', base.one, one), team: bqgbRow('チーム総合力', base.all, all) };
   };
   const items = !cur ? [] : isArm ? st.arms.items : (gc.gear.items || []).filter((it) => beatQuestStoryEquipKind(it) === (cur.k === 'armor' ? 'armor' : 'acc'));
   // 強い順(付けた時の総合力の高い順)。装備できない物は後ろ
@@ -174,11 +174,23 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
     </section>) : <section className="bqgb-d bqk-paper"><p className="msg">{list.length ? 'その装備は、もうありません。一覧から選び直せます。' : `${cur ? kindOf(cur) : '装備'}は、クエストの戦利品で手に入ります。`}</p></section>;
   const foot = <div className="bqgb-ft"><BeatQuestKitSub data-beat-quest-board-back onClick={() => setPick('')}>戻る</BeatQuestKitSub>{now ? <BeatQuestKitSub data-beat-quest-arm-off aria-pressed={!!sel && sel.uid === null} onClick={() => { setBad(''); setCand(null); }}>外す</BeatQuestKitSub> : null}
     <BeatQuestKitGo data-beat-quest-arm-go disabled={busy || !sel || !!sel.no || sel.on || (sel.uid === null && !now)} onClick={() => void go()}>{sel && sel.uid === null ? '外す ▶' : sel && sel.on ? '装備中' : '装備する ▶'}</BeatQuestKitGo></div>;
+  // 着けた姿を見せる見本(39-beat-quest-gear-mirror.jsx。印が切の間は、上の detail のまま)
+  const mir = cur ? beatQuestMirrorOn() : '';
+  const mirror = () => {
+    const ok = !!sel && !sel.no && !sel.on, x = sel ? sel.x : null, parts = [...new Set([now, x].map(beatQuestMirrorPart).filter(Boolean))], home = beatQuestMirrorDress(m, baseGear, parts), after = ok ? beatQuestMirrorDress(m, sel.gear, parts) : home;
+    const lookOf = (q) => { const a = q.wield || q.worn ? BEAT_QUEST_WIELD.look(q) : null; return a ? a.look || a.key : ''; }, hid = ok && parts.some((p) => (p === 'weapon' ? !BEAT_QUEST_WIELD.shown({ ...home, tryOn: null }) : !beatQuestWearShown(key, p)));
+    const cap = (y) => { const T = isArm ? techOf(y) : null; return T ? <><b className="nm">{T.name}</b><span>威力{beatQuestPowText(T)} ガッツ{T.guts}</span><span className="lo">{beatQuestFxCut(T.say)}</span>{y ? <span className="lo" data-beat-quest-arm-stat>{beatQuestArmStatText(y).join(' ')}</span> : null}</> : <><b className="nm">{y ? nameOf(y) : 'なし'}</b>{y ? beatQuestGearSays(y, st.farm).slice(0, 2).map((v, i) => <span key={v} className={i ? 'lo' : ''}>{beatQuestFxCut(v)}</span>) : null}</>; };
+    const msgs = !sel ? [] : sel.no ? sel.tell.split('|') : [bad, sel.own && sel.own.key !== key ? `${kid(sel.own.key)}から外して付け替える` : '', loses(sel), bad ? '' : sel.on ? '今の装備' : why(sel)].filter(Boolean);
+    return <BeatQuestMirror mode={mir} data-arm={isArm ? '1' : '0'} bg={beatQuestLabMode(story) ? BEAT_QUEST_LAB_BG : 'images/story-bg/forest_night.jpg'} data-beat-quest-board-detail={sel ? sel.uid || '' : ''} label={sel && sel.uid === null ? '外した後' : '替えた後'}
+      now={{ m: home, cap: cap(now) }} next={{ m: after, uid: sel ? sel.uid || 'none' : 'none', cap: cap(x) }} hid={hid} why={!sel ? '' : sel.no ? sel.no : sel.on ? '今の装備' : beatQuestMirrorWhy({ m, now, next: x, sub: isArm && cur.at > 0, same: lookOf(home) === lookOf(after) })}
+      score={sel && !sel.no ? <div className="vd"><BeatQuestScore label="総合力" now={sel.force.now} next={sel.on ? null : sel.force.next} />{sel.on ? null : <><i hidden data-beat-quest-force-diff={sel.force.d} /><span className="tm" data-beat-quest-force-diff={sel.team.d}>チーム<BeatQuestDelta d={sel.team.d} zero /></span></>}{isArm || sel.on ? null : <span className="mo">{[...sel.rows].filter((r) => r.d).slice(0, 2).map((r) => <span key={r.label}>{r.label}<BeatQuestDelta d={r.d} good={r.good} zero /></span>)}</span>}</div> : null}
+      msg={msgs.slice(0, 2).map((t) => <p key={t} className={t === why(sel) || t === '今の装備' ? '' : 'msg'} {...(sel.no ? { 'data-beat-quest-board-no': '' } : t === loses(sel) ? { 'data-beat-quest-board-lose': '' } : {})}>{jaWrap(t)}</p>)} />;
+  };
   const cands = <div className="bqgb-list" data-beat-quest-board-list ref={beatQuestMoreRef}>{list.map(candBtn)}</div>;
   return (
-    <div data-mh-screen data-beat-quest-gear="board" data-wide={wide ? '1' : '0'} data-pick={cur ? '1' : '0'} className="mhqg bqgb"><BeatQuestGearStyle /><BeatQuestKitStyle /><ViewCss>{BQG_FIT_CSS + BQGB_CSS + (wide ? BQGB_WIDE_CSS : BQGB_TALL_CSS) + BQGB_GRID_CSS + (wide ? BQGB_GRID_WIDE_CSS : BQGB_SHORT_CSS)}</ViewCss>
+    <div data-mh-screen data-beat-quest-gear="board" data-wide={wide ? '1' : '0'} data-pick={cur ? '1' : '0'} {...(mir ? { 'data-mirror': mir } : {})} className="mhqg bqgb"><BeatQuestGearStyle /><BeatQuestKitStyle /><ViewCss>{BQG_FIT_CSS + BQGB_CSS + (wide ? BQGB_WIDE_CSS : BQGB_TALL_CSS) + BQGB_GRID_CSS + (wide ? BQGB_GRID_WIDE_CSS : BQGB_SHORT_CSS)}</ViewCss>
       <div className="mhqg-hd"><ScreenHead title={beatQuestLabTitle(story, '研究所', '装備工房')} onBack={onBack} backLabel="クエストへ" compact right={beatQuestGearHeadRight(null)} /></div>{who}
-      {cur ? <main>{small}{detail}{cands}{foot}</main>
+      {cur ? <main>{small}{mir ? mirror() : detail}{cands}{foot}</main>
         : <main>{mon}{nums}<div className="bqgb-gs" data-beat-quest-gear-slots>{slots.map(cell)}</div>{look()}{buttons}</main>}
     </div>
   );
