@@ -432,7 +432,7 @@ katana1 spendBuff.a 竹の一太刀/光を溜める葉/満ちる樹液/一夜限
 scythe1 drain.a 草刈り/養分いただき/根こそぎ/豊穣の大鎌
 sword1 longBuff.a 葉っぱブレード/接ぎ木/伸びゆく枝/世界樹の若枝
 claw1 defDown.b 熊手がけ/畑おこし/さやを割る/畑まるごと収穫
-tome1 atkDown.c 押し花の頁/花ことば/眠気の図鑑/読み切れぬ植物誌
+tome1 atkDown.c 押し花の頁/花言葉/眠気の図鑑/読み切れぬ植物誌
 bow1 comboUp.a 豆でっぽう/さやはじけ/続けて種まき/実りの矢雨`,
   Zan: `
 katana1 spendBuff.a 抜き足の構え/刃に影を溜める/影の居合/ブラッディクロス
@@ -1007,7 +1007,7 @@ sword1 longBuff.a ハトのおとしもの/祭りは続く/燃える提灯/朝�
 whip1 atkDown.a 縄しばり/藁の縄/怖くて動けない/百鬼夜行
 claw1 first.c 暗がりの手/そで引き/飛びつく影/墓場からこんばんは
 stick1 crit.f 空き缶ドラム/骨のばち/夜祭りの乱打/百鬼の大太鼓
-bow1 atkDown.b 案山子の矢/藁の矢/化かす一射/力の抜ける月`,
+bow1 atkDown.b 鳥よけの矢/藁の矢/化かす一射/力の抜ける月`,
 });
 // 上の表を、3体の表と同じ形にする: { 種族: { 'sword1': [効果, 続くラウンド, [名前, 威力, ガッツ, 効果量] × 4] } }
 const beatQuestArmAllRows = () => Object.fromEntries(Object.entries(BEAT_QUEST_ARM_ALL).map(([sp, s]) => [sp, Object.freeze(Object.fromEntries(s.trim().split('\n').map((l) => {
