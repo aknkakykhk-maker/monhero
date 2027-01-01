@@ -610,6 +610,10 @@
       "role": "ビートクエストの持ち物で押した物の詳細の窓: 武器 BeatQuestArmDetail・防具とアクセ BeatQuestStoryGearDetail(物語・修行)。装備の効き目を短い文にする beatQuestGearSays"
     },
     {
+      "file": "39-beat-quest-gear-mirror.jsx",
+      "role": "装備の付け替えで、候補を着けた姿をその場で大きく見せる部品 BeatQuestMirror。見せるだけで、保存・強さには触らない"
+    },
+    {
       "file": "39-beat-quest-gear-board.jsx",
       "role": "ビートクエストの装備の画面(r1226-292 案B): 武器・防具・アクセの付け替え BeatQuestGearBoard。計算と保存は 39-beat-quest-arm.jsx・39-beat-quest-force.jsx・80-screen-rhythm-quest.jsx の BEAT_QUEST_STORE"
     },

@@ -2,7 +2,7 @@
 // 見た目だけ。強さ・効果・持ち物は変えない。印 BEAT_QUEST_WEAR_ON が切の間は、本体の差し込み口(BEAT_QUEST_WEAR_IN)へ何も入れない
 // 部位は「付ける枠」ではなく「見える所」で分ける(胸の枠の仮面は頭・お守りの枠の花は頭)
 const BEAT_QUEST_WEAR_PARTS = Object.freeze([['head', '頭'], ['body', '体'], ['arm', '腕'], ['hang', '下げ物']]);
-const BEAT_QUEST_WEAR_HEAD = new Set(['chest-mask', 'charm-flower', 'charm-feathercharm', 'inst-feather']);
+const BEAT_QUEST_WEAR_HEAD = new Set(['chest-mask', 'charm-flower', 'charm-feathercharm', 'inst-feather', 'kiki-ribbon']);
 const beatQuestWearPart = (name) => (BEAT_QUEST_WEAR_HEAD.has(name) ? 'head' : name.startsWith('chest-') ? 'body' : name.startsWith('arm-') ? 'arm' : 'hang');
 
 // ── 部位ごとの表示(社長「部位ごとのオンオフ機能も忘れずに」)。武器の表示(mh_beat_quest_wield_see_v1)は読まない・書かない ──
@@ -44,13 +44,18 @@ const BEAT_QUEST_WEAR_CSS = `
 
 // ── いま付けている物 ──
 // 隊員 key の防具とアクセを、見た目の [名前, 位] で返す。絵の無い物(ダンジョンの装備など)は入らない。同じ絵が2つなら1つだけ
+// 1品の見た目の [名前, 位]。姿に出ない品は null。ききのリボンだけは、絵の置き場所が別(images/accessory・位は10まで)
+const beatQuestWearNameOf = (it) => {
+  if (it && /^kiki_ribbon_[nurl]$/.test(it.base)) { const r = it.from === 'dungeon' ? 'nurl'.indexOf(it.base.slice(-1)) + 1 /* ダンジョンの品は、レア度ごとの絵で決まる */ : Math.min(10, beatQuestGearArtRankOf(it) || 1); return ['kiki-ribbon', r <= 4 ? 'NURL'[r - 1] : `t${String(r).padStart(2, '0')}`]; }
+  const a = it && /\/([a-z]+-[a-z]+)-(\w+)\.webp$/.exec(beatQuestArmorArtOf(it)); return a && BEAT_QUEST_WEAR_GEAR[a[1]] && BEAT_QUEST_WEAR_GEAR[a[1]][a[2]] ? [a[1], a[2]] : null;
+};
+const beatQuestWearArtSrc = (name, rank) => `images/${name === 'kiki-ribbon' ? 'accessory' : 'beat-quest-armor'}/${name}-${rank}.webp`;
 const beatQuestWearItems = (equip, key) => {
   const bag = (equip && ((equip.common && equip.common.gear) || equip.gear)) || {}, by = new Map((Array.isArray(bag.items) ? bag.items : []).map((it) => [it.uid, it]));
   const row = equip && equip.storyEquip && equip.storyEquip.members && equip.storyEquip.members[key], old = (equip && ((equip.common && equip.common.loadout && equip.common.loadout.quest && equip.common.loadout.quest[key]) || (equip.loadout && equip.loadout[key]))) || {};
   const out = new Map();
   for (const uid of equip && equip.storyEquip ? [row && row.armor, ...((row && row.acc) || [])] : [old.chest, old.arm, old.charm, old.inst]) {
-    const it = uid && by.get(uid), a = it && /\/([a-z]+-[a-z]+)-(\w+)\.webp$/.exec(beatQuestArmorArtOf(it));
-    if (a && !out.has(a[1]) && BEAT_QUEST_WEAR_GEAR[a[1]] && BEAT_QUEST_WEAR_GEAR[a[1]][a[2]]) out.set(a[1], a[2]);
+    const a = uid && by.has(uid) ? beatQuestWearNameOf(by.get(uid)) : null; if (a && !out.has(a[0])) out.set(...a);
   }
   return [...out];
 };
@@ -59,7 +64,7 @@ const beatQuestWearBegin = (m, equip, key) => { const L = Object.hasOwn(BEAT_QUE
 const BEAT_QUEST_WEAR_SETS = new Map();
 const beatQuestWearOf = (m) => {
   if (!m || !Array.isArray(m.worn) || !Object.hasOwn(BEAT_QUEST_WEAR_KIDS, m.sp)) return null;
-  const at = beatQuestMemberKey(m), L = m.worn.filter(([n]) => beatQuestWearShown(at, beatQuestWearPart(n))); if (!L.length) return null;
+  const at = beatQuestMemberKey(m), L = m.worn.filter(([n]) => { const p = beatQuestWearPart(n); return (m.tryOn && m.tryOn.includes(p)) || beatQuestWearShown(at, p); }) /* tryOn … 替える画面で試している部位(39-beat-quest-gear-mirror.jsx) */; if (!L.length) return null;
   const id = `${m.sp}=${L.map((q) => q.join(':')).join('+')}`, C = BEAT_QUEST_WEAR_SETS; let w = C.get(id);
   if (w) C.delete(id); else w = { id, key: beatQuestWearKeyOf(id), sp: m.sp, ranks: Object.fromEntries(L), gear: null, base: null, job: null };
   beatQuestWearAgain(w); C.set(id, w); while (C.size > 12) C.delete(C.keys().next().value); return w;
@@ -69,7 +74,7 @@ const beatQuestWearOf = (m) => {
 const BEAT_QUEST_WEAR_LACK = new Map(); // 装備の組 id → { n 読み直して替わった回数, got 読めた数(全部読めたら null・重ねるのに失敗したら -1), at 最後に読んだ時刻 }
 const beatQuestWearKeyOf = (id) => { const q = BEAT_QUEST_WEAR_LACK.get(id); return q && q.n ? `${id}#${q.n}` : id; };
 const beatQuestWearLoad = async (w) => {
-  const names = Object.keys(w.ranks), [base, ...ims] = await Promise.all([msxFxLoadImg(msaStandSrc(w.sp)), ...names.map((n) => msxFxLoadImg(`images/beat-quest-armor/${n}-${w.ranks[n]}.webp`))]);
+  const names = Object.keys(w.ranks), [base, ...ims] = await Promise.all([msxFxLoadImg(msaStandSrc(w.sp)), ...names.map((n) => msxFxLoadImg(beatQuestWearArtSrc(n, w.ranks[n])))]);
   const gear = Object.fromEntries(names.map((n, i) => [n, ims[i]]).filter(([, im]) => im)), have = base ? Object.keys(gear) : [], got = have.length === names.length ? null : have.length, was = BEAT_QUEST_WEAR_LACK.get(w.id);
   if (have.length) await beatQuestWearBakeAhead(w.sp, base, gear, w.ranks);
   const fresh = !!was && was.got !== null && have.length > was.got; // 前は足りなかった
