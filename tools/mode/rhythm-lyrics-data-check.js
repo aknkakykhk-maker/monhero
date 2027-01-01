@@ -17,6 +17,10 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 // 歌詞を出さなくてよい版。{ 曲id: '理由' }(理由の無い物は書かない)
 const NO_LYRICS = {};
+// 歌があるのに歌詞の文が手元に無く、「歌詞なしのまま」と社長が決めた曲(2027-01-01 r1226-847)。聞かない・作らない。
+//   見逃しの一覧ではない: あとで歌詞カードや歌詞の文が届いたら、ほかの曲と同じようにデータの抜けを止める
+const KEEP_WITHOUT_LYRICS = ['monster_hero', 'monster_hero_another', 'six_eternel_beat', 'six_eternel_remix', 'kiki_issen', 'kiki_issen_short', 'desert_crown', 'brand_new_sky',
+  'zenbu_hissatsuwaza', 'beyond_the_falling_sky_full', 'beyond_the_falling_sky', 'glass_crown', 'glass_crown_short', 'against_my_own_shadow'];
 const problems = [];
 
 // 曲の一覧(確かめ用の _debug は元の曲と同じ音源なので見ない)
@@ -48,6 +52,8 @@ for (const [id, s] of songs) {
   if (r && !lyrics[s.bgm] && !NO_LYRICS[id]) problems.push(`${id}: ${r} のに、歌詞のデータ(${s.bgm})が無い → 演奏・鑑賞で歌詞が出ない。作り方は rhythm-song-add スキル §3 の「歌詞の時刻」`);
 }
 
+for (const id of KEEP_WITHOUT_LYRICS) if (!songs.has(id)) problems.push(`「歌詞なしのまま」の曲 ${id} が一覧に無い(名前の書き違い?)`);
+
 // 2・3
 for (const [bgm, lines] of Object.entries(lyrics)) {
   const s = [...songs.values()].find((x) => x.bgm === bgm);
@@ -73,4 +79,4 @@ if (problems.length) {
   process.exit(1);
 }
 const covered = [...songs].filter(([, s]) => lyrics[s.bgm]).length;
-console.log(`OK: 歌詞のある曲 ${covered} 曲(音源 ${Object.keys(lyrics).length} 本)・${songs.size} 曲を見て漏れなし`);
+console.log(`OK: 歌詞のある曲 ${covered} 曲(音源 ${Object.keys(lyrics).length} 本)・${songs.size} 曲を見て漏れなし(歌詞なしのままと決めた版 ${KEEP_WITHOUT_LYRICS.length})`);

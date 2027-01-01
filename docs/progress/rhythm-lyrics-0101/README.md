@@ -56,12 +56,12 @@
 ## 全曲の突き合わせ
 歌詞カード・歌詞の文が手元にある曲(short ver.・フル版も)は、全部に歌詞のデータがある。`node tools/mode/rhythm-lyrics-data-check.js` が見張る。
 
-### 歌があるのに、歌詞の文が手元に無い曲(社長に聞く)
+### 歌があるのに、歌詞の文が手元に無い曲
 歌の有無は、曲の2か所(25秒ずつ)を小さい音声認識で聞いた見込み。聞き取った字は間違いが多いので、歌詞には使っていない。
 
-- **このゲームのために作られたとみられる曲**(歌詞をもらえれば作れる): Monster Hero・Monster Hero -Another- / SIX ÉTERNEL(2つの版) / 綺季一閃(short も) /
+- **このゲームのために作られたとみられる9曲**は、**歌詞なしのまま(社長の決め・2027-01-01 r1226-847)**。聞かない・作らない: Monster Hero・Monster Hero -Another- / SIX ÉTERNEL(2つの版) / 綺季一閃(short も) /
   Desert Crown(お話の資料に一部の行だけある) / BRAND NEW SKY / 全部必殺技でつ / Beyond the Falling Sky(short も) / Glass Crown(short も) / Against My Own Shadow
-- **ほかの作り手の曲とみられる曲**(歌詞を載せてよいかは、社長が決める): 風がそよぐ場所 / Close To Your Heart / トリコ / 4U ～ひたすら～ / 禁断のレジスタンス / crossing field /
+- **ほかの作り手の曲とみられる曲**は、今のまま出さない: 風がそよぐ場所 / Close To Your Heart / トリコ / 4U ～ひたすら～ / 禁断のレジスタンス / crossing field /
   Nothing Without You / もう一つの世界へ / only my railgun / Rising Hope / ハルカ / Crazy Party Night(フルも) / Monster(short も) / Journey / ROSE(short も) / SAD SONG(short も) /
   Toward the Stars, Paradise or Truth short ver. / BLACK SHOUT / light player(short も) / 月が満ちる前に(short も) / Altar of the World Tree(short も) / ヒューマノイド / サウダージ(short も) /
   departure!(short も) / RPG(short も) / Midnight Studio(short も) / 英雄の証 ミラクル☆ミルクティ版 / Dr.WILY STAGE 1 おっくせんまん版 / 天翔る翼 / ワルキューレ(short も) /
