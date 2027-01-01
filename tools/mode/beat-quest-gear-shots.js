@@ -123,7 +123,7 @@ const MEASURE = () => {
     const shown = await page.evaluate(() => document.querySelectorAll('[data-beat-quest-gear="inv"] [data-beat-quest-gear-item]').length);
     console.log(`  絞り込み: ボタン「${want}」・出た札 ${shown}`); if (want !== `${shown}個を見る`) { bad += 1; console.log('  NG ボタンの数と出た札の数が合わない'); }
     await click('[data-beat-quest-gear-codex-open]'); await page.waitForSelector('[data-beat-quest-gear="codex"]'); await shot('09-codex');
-    await click('[data-beat-quest-gear-codex-item="iron_sword"]'); await shot('10-codex-unknown');
+    await click('[data-beat-quest-gear-codex-item="w:cannon"]'); await shot('10-codex-unknown');
     await click('[data-beat-quest-gear-codex-item="mu_horn"]'); await shot('11-codex-known');
     // 鍛冶場(強化): 必ず成功の段 → 鍛えた後 → 賭けの段 → 伸びる数字の無い物 → 上限
     const back = () => click('[data-beat-quest-gear] header.mh-screen-head > button');
