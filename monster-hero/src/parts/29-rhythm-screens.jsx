@@ -2499,7 +2499,10 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
     return ()=>{clearTimeout(timer);held=null;};
   },[song?song.songId:'',versionArtKey]);
   // 落ち着いたら、残りの曲の小さい絵も少しずつ取っておく(全部で1.5MB)。ジャンルや並びを替えた時に、色だけの四角を見せない
-  React.useEffect(()=>typeof rhythmSongArtThumbSrc==='undefined'?undefined:keepThumbsIdle(playable.map(item=>rhythmSongArtThumbSrc(item))),[]);
+  React.useEffect(()=>{
+    const stop=typeof rhythmSongArtThumbSrc==='undefined'?()=>{}:keepThumbsIdle(playable.map(item=>rhythmSongArtThumbSrc(item)));
+    return ()=>{stop();trimKeptThumbs();};
+  },[]);
   // 先頭12行と選択中は従来通り。残りの小さい絵だけ、枠の上下約12行まで来たら読む。
   // いちど読んだ札と、縮小版が無い時の元絵への切り替えはそのまま。
   React.useLayoutEffect(()=>{

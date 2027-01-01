@@ -8,10 +8,14 @@
 const KEPT_THUMBS = new Map();
 const keptThumbHas = (src) => !!src && KEPT_THUMBS.has(src);
 const keepThumb = (src, im = null) => { if (!src || KEPT_THUMBS.has(src) || typeof Image === 'undefined') return; let hold = im; if (!hold) { hold = new Image(); hold.decoding = 'async'; hold.src = src; } KEPT_THUMBS.set(src, hold); };
+// 画面を離れる時に、控えを新しい方から max 枚まで減らす(曲が増えても、ほかの画面へ持ち出す物が増えないように)
+const KEPT_THUMBS_AWAY = 60;
+const trimKeptThumbs = (max = KEPT_THUMBS_AWAY) => { for (const src of [...KEPT_THUMBS.keys()].slice(0, Math.max(0, KEPT_THUMBS.size - max))) KEPT_THUMBS.delete(src); };
 // 絵を1枚、描ける所まで取る。取れたら <img> を、取れなければ null を返す
 const fetchThumb = (src) => new Promise((resolve) => {
   if (!src || typeof Image === 'undefined') { resolve(null); return; }
-  const im = new Image(), end = () => resolve(im); im.decoding = 'async'; im.onload = () => { if (im.decode) im.decode().then(end, end); else end(); }; im.onerror = () => resolve(null); im.src = src;
+  // 受け取ったら知らせ(onload・onerror)を外す。控えに持つ絵の数だけ、監視が残り続けるため
+  const im = new Image(), off = () => { im.onload = im.onerror = null; }, end = () => resolve(im); im.decoding = 'async'; im.onload = () => { off(); if (im.decode) im.decode().then(end, end); else end(); }; im.onerror = () => { off(); resolve(null); }; im.src = src;
 });
 const thumbShown = (el) => !!el && el.complete && el.naturalWidth > 0;
 const KeptThumbImg = React.forwardRef(({ src, defer, mark, lazy, onLoad, ...rest }, ref) => {
