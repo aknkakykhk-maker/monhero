@@ -72,7 +72,7 @@ const bgmJacketOf = (trackId) => {
 };
 function BgmArt({ trackId }) {
   const jacket = bgmJacketOf(trackId);
-  if (jacket) return <span className="mhs-art" aria-hidden="true"><img src={jacket} alt="" loading="lazy" decoding="async" draggable={false}/>{bgmTakeLabel(trackId) ? <u>{bgmTakeLabel(trackId)}</u> : null}</span>;
+  if (jacket) return <span className="mhs-art" aria-hidden="true"><KeptThumb src={jacket} draggable={false}/>{bgmTakeLabel(trackId) ? <u>{bgmTakeLabel(trackId)}</u> : null}</span>;
   const { art: place, tint } = bgmDiscOf(trackId), art = BGM_DISC_ART[place] || BGM_DISC_ART.stage;
   return <span className="mhs-art is-disc" aria-hidden="true"><BgmPlacePic src={art}/>{tint ? <s style={{ background: tint }}/> : null}</span>;
 }

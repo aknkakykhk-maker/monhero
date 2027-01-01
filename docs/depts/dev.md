@@ -23,6 +23,7 @@ node tools/ctx.js brief               いまの状態
 - `monster-hero/src/parts/20-market-notices-help.jsx`
 - `monster-hero/src/parts/21-home-*`
 - `monster-hero/src/parts/21-boot-door.jsx`
+- `monster-hero/src/parts/21-kept-thumb.jsx`
 - `monster-hero/src/parts/21-ring-*`
 - `monster-hero/src/parts/23-rpg-debug.jsx`
 - `monster-hero/src/parts/25-*`

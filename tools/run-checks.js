@@ -166,6 +166,8 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/src\/parts\/39-beat-quest-(howto|guide)\.jsx$/, checks: ['mode/beat-quest-howto-check.js'], why: '「遊び方」の全部の項目が見られて、遊んでいる間に教える所もあるか' },
   { re: /^monster-hero\/src\/parts\/39-beat-quest-(guide|turn|bout|battle|ex-show|arm-gift)\.jsx$|^tools\/mode\/beat-quest-ep1-flow-check\.js$/, checks: ['mode/beat-quest-ep1-flow-check.js'], why: 'ビートクエストの第1話の3戦が、相棒3体のどれでも・成績が低くても・開き直しても、同じ順に教えて最後まで進むか' },
   { re: /^monster-hero\/(src\/parts\/[^/]+\.jsx|data\/.+\.js|sw\.js)$|^tools\/new-writing-check\.js$/, checks: ['new-writing-check.js'], why: '古い Android の Chrome に無い書き方を、守り無しで使っていないか(使った端末でだけ画面が止まる)' },
+  { re: /^monster-hero\/src\/parts\/(41-game-marks|42-refresh-run|56-monsuc-moncard|56-monhero-success-(css|start))\.jsx$|^tools\/ui\/tick-center-check\.js$/, checks: ['ui/tick-center-check.js'], why: '丸い印の中のチェックが、丸の真ん中にあるか(0.5px まで)' },
+  { re: /^monster-hero\/src\/parts\/(21-kept-thumb|29-rhythm-screens)\.jsx$|^tools\/mode\/rhythm-select-jacket-keep-check\.js$/, checks: ['mode/rhythm-select-jacket-keep-check.js'], why: '曲えらびで曲・難易度・ジャンル・並びを切り替えても、出ていたジャケットが1コマも消えないか' },
   { re: /^tools\/site-source\.html$|^tools\/boot\/round-rect-fallback-check\.js$/, checks: ['boot/round-rect-fallback-check.js'], why: '古い Android に無い roundRect の代わりが、本物と同じ絵になるか・ある端末では何もしないか' },
   { re: /^monster-hero\/src\/parts\/39-beat-quest-(wield|battle)\.jsx$|^tools\/mode\/beat-quest-arm-hold-check\.js$/, checks: ['mode/beat-quest-arm-hold-check.js'], why: 'ビートクエストで技を選ぶと、その技が付いている武器に持ち替えるか' },
   { re: /^monster-hero\/src\/parts\/80-screen-rhythm-quest\.jsx$|^tools\/mode\/beat-quest-orient-check\.js$/, checks: ['mode/beat-quest-orient-check.js'], why: 'ビートクエストの地図・装備・戦いのボタンが、縦・横・回した横の全部で押せるか' },
