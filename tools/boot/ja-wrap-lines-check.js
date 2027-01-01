@@ -163,10 +163,12 @@ check('カードバトルの台詞を集められた', cardTexts.length >= 200, 
       d.remove();
     }
     const intro = jaWrapPoints('すぐ計算したがる、丁寧でノリのいい攻略班のエンジニア');
-    return { tails, mids, soft, overflow, kanaMids, shortLines, intro };
+    const smile = jaWrapPoints('ドラちゃん、朝からずっと、風船ふくらませてたもんね笑 さすがだよー');
+    return { tails, mids, soft, overflow, kanaMids, shortLines, intro, smile };
   }, { fnSrc, texts, storyTexts, cardTexts });
   const res = await run(fnSrc);
   check('助手の紹介で「ノリのいい」と「攻略班」の中に折り目を入れない', res.intro.includes('ノリのいい') && res.intro.includes('攻略班'), res.intro.replace(/\u200b/g, '／'));
+  check('折り目を直した後も「もんね笑」をひと続きで出す', res.smile.includes('もんね笑'), res.smile.replace(/\u200b/g, '／'));
   if (compareRef) {
     const before = await run(cut(execSync(`git show ${compareRef}:monster-hero/src/parts/41-screen-ui.jsx`, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 })));
     for (const k of ['kanaMids', 'shortLines', 'tails', 'mids', 'overflow', 'soft']) console.log(`前→後 ${k}: ${before[k].length} → ${res[k].length}`);
