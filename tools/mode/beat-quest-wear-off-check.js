@@ -48,7 +48,7 @@ vm.runInContext(cut('const BEAT_GEAR_QUEST_SLOT_MOVE', '// レア度(§2'), ctx)
 vm.runInContext('var beatGearBaseOf = (it) => it && { id: it.base, slot: it.slot }, beatGearSlotOf = (it) => BEAT_GEAR_QUEST_SLOT_MOVE[it.base] || it.slot, beatQuestGearArtRankOf = (it) => it.rank;', ctx);
 const { transformSync } = require('@babel/core');
 const kit = transformSync(read(kitFile), { presets: [[require.resolve('@babel/preset-react'), { runtime: 'classic' }]], configFile: false, babelrc: false }).code;
-const Z = vm.runInContext(`const BEAT_QUEST_WEAR_IN = {};\n${read(gearFile)}\n${bodyOn}\n${read(kidsFile)}\n${kit}\n({ kids: BEAT_QUEST_WEAR_KIDS, gear: BEAT_QUEST_WEAR_GEAR, forms: BEAT_QUEST_ARMOR_FORM_OF, art: beatQuestArmorArtOf, items: beatQuestWearItems, begin: beatQuestWearBegin, of: beatQuestWearOf, see: beatQuestWearSee, all: beatQuestWearSeeAll, one: beatQuestWearSeeOne, reset: () => { BEAT_QUEST_WEAR_SEE.v = null; }, hook: BEAT_QUEST_WEAR_IN, parts: BEAT_QUEST_WEAR_PARTS, pins: beatQuestWearPins })`, ctx);
+const Z = vm.runInContext(`const BEAT_QUEST_WEAR_IN = {};\n${read(gearFile)}\n${bodyOn}\n${read(kidsFile)}\n${kit}\n({ kids: BEAT_QUEST_WEAR_KIDS, gear: BEAT_QUEST_WEAR_GEAR, forms: BEAT_QUEST_ARMOR_FORM_OF, art: beatQuestArmorArtOf, items: beatQuestWearItems, begin: beatQuestWearBegin, of: beatQuestWearOf, part: beatQuestWearPart, src: beatQuestWearArtSrc, pinsOf: beatQuestWearPins, bow: beatQuestWearBow, see: beatQuestWearSee, all: beatQuestWearSeeAll, one: beatQuestWearSeeOne, reset: () => { BEAT_QUEST_WEAR_SEE.v = null; }, hook: BEAT_QUEST_WEAR_IN, parts: BEAT_QUEST_WEAR_PARTS, pins: beatQuestWearPins })`, ctx);
 const same = (a, b, m) => assert.deepEqual(JSON.parse(JSON.stringify(a)), b, m);
 
 // 仲間にできる子の全部に、体の表がある(抜けると、その子だけ装備が見た目に出ない)。点は数で、左右・上下が逆になっていない
@@ -72,6 +72,14 @@ for (const base of Object.keys(Z.forms)) for (let rank = 1; rank <= 14; rank++) 
   assert(Z.gear[name] && Z.gear[name][r], `付け方の表が無い: ${name} ${r}(${base})`);
   same(Z.items({ gear: { items: [it] }, loadout: { Mocchi: { [slot]: 'x' } } }, 'Mocchi'), [[name, r]]); n++;
 }
+// ききのリボン: 形の表に入らない品。4品 × 位の全部が、頭の部位で姿に出る(11から上の位は、いちばん上の10の絵)。高い仮面・花・羽と一緒でも付く
+const ribbon = (rank, base = 'kiki_ribbon_n') => Z.items({ gear: { items: [{ uid: 'x', base, from: 'quest', slot: 'charm', rank }] }, loadout: { Mocchi: { charm: 'x' } } }, 'Mocchi');
+for (const base of ['n', 'u', 'r', 'l']) for (let rank = 1; rank <= 16; rank++) { const r = Math.min(10, rank), suf = r <= 4 ? 'NURL'[r - 1] : `t${String(r).padStart(2, '0')}`; same(ribbon(rank, `kiki_ribbon_${base}`), [['kiki-ribbon', suf]]); assert(Z.gear['kiki-ribbon'][suf] && fs.existsSync(path.join(root, Z.src('kiki-ribbon', suf))), `リボンの絵か表が無い: ${suf}`); }
+for (const [i, k] of ['n', 'u', 'r', 'l'].entries()) same(Z.items({ gear: { items: [{ uid: 'x', base: `kiki_ribbon_${k}`, from: 'dungeon', slot: 'charm' }] }, loadout: { Mocchi: { charm: 'x' } } }, 'Mocchi'), [['kiki-ribbon', 'NURL'[i]]]); // ダンジョンの同じ名前の品も
+assert.equal(Z.part('kiki-ribbon'), 'head');
+for (const [mask, more, at] of [['U', [], 'bow'], ['t08', ['charm-flower', 'inst-feather'], 'bow'], ['t14', [], 'bowR'], ['t14', ['charm-flower'], 'bowL'], ['t14', ['charm-flower', 'inst-feather'], 'bowS']]) { const g = Object.fromEntries(['chest-mask', 'kiki-ribbon', ...more].map((k) => [k, {}])), q = Z.pinsOf(g, { ...Object.fromEntries(more.map((k) => [k, 'U'])), 'chest-mask': mask, 'kiki-ribbon': 'N' }); assert.equal(q['kiki-ribbon'], at, `リボンの付け所 ${mask} ${more}`); assert.equal(Object.keys(q).length, 1 + more.length); }
+for (const sp of kids) for (const at of ['bow', 'bowR', 'bowL', 'bowS']) assert(Z.bow(Z.kids[sp], at).every(Number.isFinite), `リボンの付け所が数でない: ${sp} ${at}`);
+console.log('OK', 'ききのリボンは、4品 × 16の位の全部が姿に出る。高い仮面・花・羽と一緒でも付け所が空く');
 console.log('OK', `いま手に入る品 × 14の位 ${n}通りに、絵と付け方の表がある`);
 
 // 持ち物 → 見た目
