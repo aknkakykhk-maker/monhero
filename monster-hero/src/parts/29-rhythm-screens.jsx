@@ -1757,8 +1757,8 @@ const RhythmSongArt=({song,deferThumb=false,large=false,marked=true,onZoom=null,
     {src
       // 小さい札は画面に近づいてから読む・解く(2026-12-12 r1210-002 曲えらびの一覧で、画面の外のジャケットまで読んでいた)。箱の大きさは決まっているので並びは動かない
       // 選ぶ・外すで作り直さない。いちど出た絵は、次からその場で出す(21-kept-thumb.jsx・2027-01-01)
-      ?(large?<img key={src} src={src} alt="" className="absolute inset-0 h-full w-full object-cover"/>
-        :<KeptThumb key={shownSrc} src={shownSrc} defer={deferThumb} mark="data-rhythm-thumb-src" className="absolute inset-0 h-full w-full object-cover" onError={shownSrc!==src?e=>{const el=e.currentTarget;if(el&&el.getAttribute('src')!==src)el.setAttribute('src',src);}:undefined}/>)
+      ?(large?<KeptLargeArt src={src} under={typeof rhythmSongArtThumbSrc!=='undefined'?rhythmSongArtThumbSrc(song):''} className="absolute inset-0 h-full w-full object-cover"/>
+        :<KeptThumb src={shownSrc} defer={deferThumb} mark="data-rhythm-thumb-src" className="absolute inset-0 h-full w-full object-cover" onError={shownSrc!==src?e=>{const el=e.currentTarget;if(el&&el.getAttribute('src')!==src)el.setAttribute('src',src);}:undefined}/>)
       :<b aria-hidden="true" className={`absolute inset-0 flex items-center justify-center font-black text-white/90 ${large?'text-5xl':'text-xl'}`}
         style={{textShadow:'0 2px 8px rgba(2,6,23,.55)'}}>{initial}</b>}
     {/* まだ一度も遊んでいない曲は、ジャケットの左上の角に「NEW」の小さな帯を出す(行の字・曲の時間・BPM には重ならない) */}
@@ -1774,9 +1774,7 @@ const RhythmSongArt=({song,deferThumb=false,large=false,marked=true,onZoom=null,
   // 横の低い画面では大きい札のジャケットに上限を付ける。横の2列の右が広がり(2026-11-21 r1119-066③)、札のジャケットが
   // 押して開く拡大(画面の高さで頭打ち)と同じくらいの大きさになって、押しても大きくならなかった
   const shape=`relative block shrink-0 overflow-hidden rounded-lg border border-white/20 ${large?'w-full [@media(orientation:landscape)_and_(max-height:520px)]:max-w-[132px] [@media(orientation:landscape)_and_(max-height:520px)]:mx-auto':'w-12'}`;
-  // 大きいジャケットが届くまでは、一覧でもう出ている小さい絵を下に敷く(曲を替えた時に、前の曲の絵や色だけの四角を見せない)
-  const under=large&&src&&typeof rhythmSongArtThumbSrc!=='undefined'?rhythmSongArtThumbSrc(song):'';
-  const box={aspectRatio:'1 / 1',background:`${under&&keptThumbHas(under)?`url("${under}") center/cover,`:''}linear-gradient(135deg,hsl(${hue},66%,28%),hsl(${(hue+50)%360},72%,48%))`};
+  const box={aspectRatio:'1 / 1',background:`linear-gradient(135deg,hsl(${hue},66%,28%),hsl(${(hue+50)%360},72%,48%))`};
   if(zoomable)return <button type="button" {...(marked?{'data-rhythm-song-art':''}:{})} data-rhythm-song-art-zoom
     onClick={onZoom} aria-label={`${rhythmSongFullName(song)}のジャケットを大きく見る${listenMark?'(曲の鑑賞もここから)':''}`}
     className={shape} style={box}>{inner}</button>;
@@ -2492,6 +2490,16 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
         {copy===1?mainRows:shadowRows}
       </ul>)}
   </div>,[mainRows,shadowRows,blocks.length,measuring,mainBlockH,shadowLive]);
+  // 選んだ曲のほかの版の絵を先に取っておく(版を替えた時にすぐ替わる)。曲を次々に替えている間は取らない
+  const versionArtKey=song?versionsOf(song).filter(item=>item.songId!==song.songId).map(item=>item.songId).join(','):'';
+  React.useEffect(()=>{
+    if(!versionArtKey||typeof rhythmSongArtThumbSrc==='undefined')return undefined;
+    let held=[];
+    const timer=setTimeout(()=>{for(const item of versionsOf(song)){if(item.songId===song.songId)continue;const low=rhythmSongArtThumbSrc(item),full=rhythmSongArtSrc(item);if(low&&!keptThumbHas(low))fetchThumb(low).then(im=>{if(im)keepThumb(low,im);});if(full&&full!==low)fetchThumb(full).then(im=>{if(held)held.push(im);});}},250);
+    return ()=>{clearTimeout(timer);held=null;};
+  },[song?song.songId:'',versionArtKey]);
+  // 落ち着いたら、残りの曲の小さい絵も少しずつ取っておく(全部で1.5MB)。ジャンルや並びを替えた時に、色だけの四角を見せない
+  React.useEffect(()=>typeof rhythmSongArtThumbSrc==='undefined'?undefined:keepThumbsIdle(playable.map(item=>rhythmSongArtThumbSrc(item))),[]);
   // 先頭12行と選択中は従来通り。残りの小さい絵だけ、枠の上下約12行まで来たら読む。
   // いちど読んだ札と、縮小版が無い時の元絵への切り替えはそのまま。
   React.useLayoutEffect(()=>{

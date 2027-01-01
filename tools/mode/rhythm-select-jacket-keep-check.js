@@ -19,16 +19,18 @@ const server = http.createServer((q, a) => {
   const go = () => { if (q.headers['if-none-match'] === tag) { a.writeHead(304, head); a.end(); return; } a.writeHead(200, head); fs.createReadStream(f).pipe(a); };
   if (art) setTimeout(go, late); else go();
 });
-// 見えている行のジャケットを毎コマ見る。同じ曲の同じ行で、出ていた物が出ていない物に変わったら控える
+// 毎コマ見る。① 同じ曲の同じ行で、出ていたジャケットが消えた ② いちど絵が出た枠(一覧の行・下の大きい札)が、絵の無い四角に戻った(別の版・別の曲の絵に替わる時も)
 const watch = () => {
-  const W = window.__jk = { frames: 0, gone: [], seen: new Map(), on: true, gaps: [] }; let last = performance.now();
+  const W = window.__jk = { frames: 0, gone: [], empty: [], slots: new WeakSet(), big: false, seen: new Map(), on: true, gaps: [] }; let last = performance.now();
   const tick = (now) => {
     W.gaps.push(now - last); last = now; W.frames++; const box = document.querySelector('[data-rhythm-song-list],[data-rhythm-song-select]'), view = (box || document.body).getBoundingClientRect(), cur = new Map();
     for (const b of document.querySelectorAll('[data-rhythm-song-row],[data-rhythm-song-row-loop]')) {
       const art = b.querySelector('span > img[class*=object-cover], img[class*=object-cover]'), r = b.getBoundingClientRect(); if (r.bottom < Math.max(0, view.top) || r.top > Math.min(innerHeight, view.bottom) || !r.width) continue;
+      const has = !!(art && art.complete && art.naturalWidth); if (has) W.slots.add(b); else if (W.slots.has(b)) W.empty.push(`${W.step || ''} 一覧 ${b.getAttribute('data-rhythm-song-row') || b.getAttribute('data-rhythm-song-row-loop')}`);
       const id = `${b.hasAttribute('data-rhythm-song-row') ? 'main' : 'loop'}:${b.getAttribute('data-rhythm-song-row') || b.getAttribute('data-rhythm-song-row-loop')}`, src = art ? art.currentSrc || art.getAttribute('src') : '';
       cur.set(id, !!(art && art.complete && art.naturalWidth && src));
     }
+    const big = document.querySelector('[data-rhythm-song-art-zoom] img'), bigOk = !!(big && big.complete && big.naturalWidth); if (bigOk) W.big = true; else if (W.big && document.querySelector('[data-rhythm-song-art-zoom]')) W.empty.push(`${W.step || ''} 大きい札`);
     for (const [id, ok] of cur) { if (ok) W.seen.set(id, 1); else if (W.seen.get(id)) { W.gone.push(`${W.step || ''} ${id}`); } }
     if (W.on) requestAnimationFrame(tick);
   }; requestAnimationFrame(tick);
@@ -63,15 +65,20 @@ const watch = () => {
     const pickIn = (open, opt, n) => page.evaluate(async ([o, p, k]) => { const b = document.querySelector(o); if (!b) return ''; b.click(); await new Promise((r) => setTimeout(r, 250)); const x = [...document.querySelectorAll(`[${p}]`)].filter((e) => !e.disabled); const e = x[k % x.length]; if (!e) return ''; e.click(); return e.getAttribute(p); }, [open, opt, n]);
     const turned = []; for (const [o, p] of [['[data-rhythm-genre-open]', 'data-rhythm-genre-option'], ['[data-rhythm-song-sort]', 'data-rhythm-sort-option']]) for (const n of [1, 0]) { await step(`${p.includes('genre') ? 'ジャンル' : '並び'}${n}`); turned.push(await pickIn(o, p, n)); await wait(900); }
     check('ジャンルと並びを替えて戻した', turned.filter(Boolean).length === 4, turned.join(' → '));
-    // 版(原曲・short ver. など)を替える。版のある曲を選んでから、版のボタンを行き来する
-    await step('版'); await page.evaluate(() => { const r = [...document.querySelectorAll('[data-rhythm-song-row]')].filter((e) => Number(e.getAttribute('data-rhythm-song-row-versions')) > 1)[3] || document.querySelector('[data-rhythm-song-row-versions="2"]'); if (r) { r.scrollIntoView({ block: 'center' }); } }); await wait(1300);
-    await page.evaluate(() => { const r = [...document.querySelectorAll('[data-rhythm-song-row]')].filter((e) => { const q = e.getBoundingClientRect(); return Number(e.getAttribute('data-rhythm-song-row-versions')) > 1 && q.top > 120 && q.bottom < innerHeight * .6; })[0]; if (r && r.getAttribute('aria-pressed') !== 'true') r.click(); }); await wait(900);
-    let vers = 0; for (let i = 0; i < 6; i++) { await step(`版${i + 1}`); if (await page.evaluate(() => { const b = [...document.querySelectorAll('[data-rhythm-song-version]')].find((e) => e.getAttribute('aria-pressed') !== 'true'); if (!b) return false; b.click(); return true; })) vers++; await wait(450); }
-    check('版を切り替えた', vers >= 5, `${vers}回`);
-    await wait(600); const res = await page.evaluate(() => { const w = window.__jk; w.on = false; const g = w.gaps.slice(5).sort((a, b) => a - b); return { frames: w.frames, seen: w.seen.size, gone: w.gone, worst: Math.round(g[g.length - 1] || 0), mid: Math.round(g[Math.floor(g.length / 2)] || 0) }; });
+    // 版(原曲・short ver. など)を、初めて替える。絵はさらに遅く(0.9秒)する。1組目は選んですぐ(先読みが間に合わない)、2組目からは少し置いてから
+    late = 900; let vers = 0; const done = [];
+    for (let g = 0; g < 4; g++) {
+      await step(`版${g + 1}組目`);
+      const head = await page.evaluate((used) => { const r = [...document.querySelectorAll('[data-rhythm-song-row]')].find((e) => Number(e.getAttribute('data-rhythm-song-row-versions')) > 1 && e.getAttribute('aria-pressed') !== 'true' && !used.includes(e.getAttribute('data-rhythm-song-row')) && !/🔒/.test(e.innerText)); if (!r) return ''; r.scrollIntoView({ block: 'center' }); return r.getAttribute('data-rhythm-song-row'); }, done); if (!head) break; done.push(head); await wait(1700);
+      await page.evaluate((id) => document.querySelector(`[data-rhythm-song-row="${id}"]`).click(), head); await wait(g % 2 ? 1500 : 60);
+      for (let i = 0; i < 4; i++) { await step(`版${g + 1}組目の${i + 1}回`); if (await page.evaluate(() => { const b = [...document.querySelectorAll('[data-rhythm-song-version]')], n = b.findIndex((e) => e.getAttribute('aria-pressed') === 'true'), e = b[(n + 1) % b.length]; if (!e || b.length < 2) return false; e.click(); return true; })) vers++; await wait(i ? 350 : 1100); }
+    }
+    check('版を切り替えた(別の曲3組以上・初めての切り替えを含む)', done.length >= 3 && vers >= 10, `${done.length}組・${vers}回`);
+    await wait(600); const res = await page.evaluate(() => { const w = window.__jk; w.on = false; const g = w.gaps.slice(5).sort((a, b) => a - b); return { frames: w.frames, seen: w.seen.size, gone: w.gone, empty: w.empty, worst: Math.round(g[g.length - 1] || 0), mid: Math.round(g[Math.floor(g.length / 2)] || 0) }; });
     if (cdp) { await cdp.send('Page.stopScreencast'); fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(path.join(OUT, 'film.json'), JSON.stringify(film)); }
     check('曲を切り替えて見た(別の曲が5つ以上・見えたジャケットが8つ以上)', songs.size >= 5 && res.seen >= 8, `曲 ${songs.size}種類・ジャケット ${res.seen}・${res.frames}コマ`); check('難易度を10回切り替えた', diffs === 10, `${diffs}回`);
     const rows = [...new Set(res.gone)]; check('出ていたジャケットが、切り替えで1コマも消えない', !res.gone.length, `消えたコマ ${res.gone.length}・${rows.length}回 ${rows.slice(0, 5).join(' / ')}`);
+    const holes = [...new Set(res.empty)]; check('いちど絵が出た枠(一覧・下の大きい札)が、1コマも絵の無い四角に戻らない', !res.empty.length, `${res.empty.length}コマ・${holes.length}か所 ${holes.slice(0, 6).join(' / ')}`);
     console.log(`   参考: コマの間 真ん中 ${res.mid}ms・いちばん長い ${res.worst}ms`); check('画面のエラーが無い', !errors.length, errors.slice(0, 2).join(' / '));
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `${failed} 件 NG` : 'すべて OK'); process.exit(failed ? 1 : 0);
