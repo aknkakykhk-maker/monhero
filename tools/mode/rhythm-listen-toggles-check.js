@@ -6,12 +6,13 @@
 //   ・判定とコンボのボタンが別々にあり、押すと片方だけが切れる(覚え先は新しいキー mh_rhythm_listen_judge_v1・mh_rhythm_listen_combo_v1。前のキー mh_rhythm_listen_hud_v1 は書かない)
 //   ・下の操作のボタン(-10秒・止める・+10秒・判定・コンボ・隠す)が画面に収まり、重ならない
 //   ・操作を隠したとき、残り時間(経過時間の箱)が両わきのマスモン・スコア・ライフ・コンボ数に重ならない(2026-12-22)。
+//   ・歌詞のある曲だけ、帯に「歌詞 入/切」が出て、押すと歌詞が消える・戻る。覚え先は鑑賞のオプションの lyricsDisplay(新しいキーは作らない)(2027-01-01 r1226-838)
 //   ・「操作を隠す」で操作・✕・鑑賞の札が消え、上の表示がふつうに遊ぶ時と同じ形(スコア・ライフ・ポーズ)になる。画面を叩くと操作が戻る
 const { passTitle, waitTitle } = require('../boot/pass-boot');
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 // 月蝕の傾きは、空中ノーツのある譜面だけで動く(#10564)。画面の並びは空中のある曲で見て、空中の無い曲では傾かないことも確かめる
-const SONG = 'almagest', GROUND_SONG = 'zenbu_hissatsuwaza', DIFF = 'HELL', GPU = false, SHOT = null;
+const SONG = 'almagest', GROUND_SONG = 'zenbu_hissatsuwaza', LYRIC_SONG = 'you_shall_rise', GPU = false, SHOT = null;
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail && !ok ? ` — ${detail}` : ''}`); if (!ok) failed++; };
 const { chromium } = (() => { try { return require(path.join(ROOT, 'tools/node_modules/playwright')); } catch { return require('playwright'); } })();
@@ -32,7 +33,7 @@ const seed = (songId) => `(() => {
 (async () => {
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required', ...(GPU ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [])] });
   // 曲を選んで鑑賞を始めるところまで(演出を自動で軽くした状態を引き継いで始める)
-  const openListen = async (SONG) => {
+  const openListen = async (SONG, DIFF = 'HELL') => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true });
   const sb = createFakeSupabase();
   await context.route('**/*', async (route) => {
@@ -92,7 +93,7 @@ const seed = (songId) => `(() => {
   const tilt = await tiltState(page);
   check('演出の自動調整を引き継いでも月蝕の傾きは有効', tilt.level > 0 && tilt.move && tilt.sky, JSON.stringify(tilt));
   const SIZES = [[390, 844, 0, '縦390'], [320, 568, 0, '縦320'], [844, 390, 0, '横844'], [568, 320, 0, '小さい横568'], [390, 844, 90, '🔄横390'], [667, 375, 0, '横667'], [320, 568, 90, '🔄横320']];
-  const vis = () => page.evaluate(() => {
+  const vis = (pg = page) => pg.evaluate(() => {
     const box = s => { const e = [...document.querySelectorAll(s)].find(x => { const r = x.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(x).visibility !== 'hidden' && getComputedStyle(x).display !== 'none'; }); if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
     const btns = [...document.querySelectorAll('[data-rhythm-listen-bar] button')].filter(b => b.getBoundingClientRect().width > 0).map(b => { const r = b.getBoundingClientRect(); return { n: (b.getAttribute('aria-label') || b.textContent).slice(0, 14), l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height, clip: b.scrollWidth > b.clientWidth + 1 }; });
     const hit = (a, b) => a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
@@ -101,7 +102,7 @@ const seed = (songId) => `(() => {
     const small = btns.filter(b => Math.min(b.w, b.h) < 36).map(b => `${b.n}(${Math.round(b.w)}×${Math.round(b.h)})`);
     const clip = btns.filter(b => b.clip).map(b => b.n);
     return { bar: !!box('[data-rhythm-listen-bar]'), close: !!box('[data-rhythm-listen-close]'), badge: !!box('[data-rhythm-listen-badge]'), reveal: !!box('[data-rhythm-listen-reveal]'),
-      judge: !!box('[data-rhythm-listen-toggle="judge"]'), combo: !!box('[data-rhythm-listen-toggle="combo"]'), hide: !!box('[data-rhythm-listen-hide]'),
+      judge: !!box('[data-rhythm-listen-toggle="judge"]'), combo: !!box('[data-rhythm-listen-toggle="combo"]'), lyrics: !!box('[data-rhythm-listen-toggle="lyrics"]'), hide: !!box('[data-rhythm-listen-hide]'),
       hudRight: !!box('[data-rhythm-hud-right]'), pauseHud: !!box('[data-rhythm-pause]'), comboShown: !!box('[data-rhythm-combo-box]'),
       hideCss: [...document.querySelectorAll('style')].some(s => s.textContent.includes('[data-rhythm-pace],[data-rhythm-timing-meter]')),
       n: btns.length, over, out, small, clip,
@@ -125,6 +126,7 @@ const seed = (songId) => `(() => {
     // 既定(どれも入)
     let g = await vis();
     check(`${lab}: 判定・コンボ・操作を隠すのボタンが別々にある`, g.judge && g.combo && g.hide, JSON.stringify(g));
+    check(`${lab}: 歌詞の無い曲では「歌詞」のボタンを出さない`, !g.lyrics, JSON.stringify(g));
     check(`${lab}: 操作のボタン(${g.n}個)が画面に収まり、重ならず、押せる大きさで、字が切れない`, g.n >= 6 && !g.over.length && !g.out.length && !g.small.length && !g.clip.length, JSON.stringify({ over: g.over, out: g.out, small: g.small, clip: g.clip }));
     check(`${lab}: 鑑賞の見た目(スコア・ライフは隠す)`, g.hideCss && g.close, JSON.stringify(g));
     await shot(`${lab}-1-既定`);
@@ -151,6 +153,39 @@ const seed = (songId) => `(() => {
     check(`${lab}: 画面を叩くと操作が戻る`, g.bar && g.close && g.hideCss && !g.reveal, JSON.stringify(g));
   }
   check('ページのエラーが出ない', errors.length === 0, errors.slice(0, 3).join(' / '));
-  await context.close(); await browser.close();
+  await context.close();
+  // 歌詞のある曲(r1226-838)
+  {
+    const l = await openListen(LYRIC_SONG, 'MASTER'), p = l.page;
+    const press = (q) => p.evaluate((s) => { const e = [...document.querySelectorAll(s)].find(x => x.getBoundingClientRect().width > 0); if (e) e.click(); return !!e; }, q);
+    const line = () => p.evaluate(() => { const e = document.querySelector('[data-rhythm-lyrics]'), b = document.querySelector('[data-rhythm-listen-bar]'); if (!e) return null;
+      const r = (e.firstElementChild || e).getBoundingClientRect(), k = b && b.getBoundingClientRect();
+      return { text: (e.querySelector('[data-rhythm-lyric-now]') || e).textContent, out: r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1, hit: !!k && r.left < k.right - 1 && k.left < r.right - 1 && r.top < k.bottom - 1 && k.top < r.bottom - 1 }; });
+    const opt = () => p.evaluate(() => (JSON.parse(localStorage.getItem('mh_rhythm_view_options_v1') || '{}') || {}).lyricsDisplay);
+    const keys = () => p.evaluate(() => Object.keys(localStorage).filter(k => /lyric/i.test(k)));
+    const snap = async (n) => { if (process.env.MH_SHOT_DIR) await p.screenshot({ path: path.join(process.env.MH_SHOT_DIR, `lyrics-${n}.png`) }); };
+    for (const [w, h, rot, lab] of SIZES) {
+      await p.setViewportSize({ width: w, height: h }); await p.evaluate(d => { try { RHYTHM_VIEW_ROTATION.set(d); } catch (_) {} }, rot);
+      await p.waitForTimeout(1300); await p.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => /^再開/.test(x.textContent.trim())); if (b) b.click(); }); await p.waitForTimeout(1200);
+      // 歌が続く所(0:26〜0:50)へ合わせる
+      for (let i = 0; i < 12; i++) { const ms = await p.evaluate(() => window.__mhTestHooks?.rhythmSongMs?.() ?? 0); if (ms > 25000 && ms < 44000) break; await press(`[data-rhythm-listen-seek="${ms < 26000 ? '10000' : '-10000'}"]`); await p.waitForTimeout(700); }
+      await p.waitForFunction(() => !!document.querySelector('[data-rhythm-lyric-now]'), null, { timeout: 8000 }).catch(() => {});
+      await p.waitForTimeout(700);
+      const g = await vis(p), on = await line();
+      check(`${lab}: 歌詞のある曲では「歌詞」のボタンが判定・コンボといっしょに出る`, g.lyrics && g.judge && g.combo && g.hide, JSON.stringify(g));
+      check(`${lab}: 「歌詞」を足しても操作のボタン(${g.n}個)が画面に収まり、重ならず、押せる大きさで、字が切れない`, g.n >= 7 && !g.over.length && !g.out.length && !g.small.length && !g.clip.length, JSON.stringify({ over: g.over, out: g.out, small: g.small, clip: g.clip }));
+      check(`${lab}: 歌詞が出て、画面からはみ出さず、操作の帯に重ならない`, !!on && !!on.text && !on.out && (rot || !on.hit), JSON.stringify(on));
+      await snap(`${lab}-入`);
+      await press('[data-rhythm-listen-toggle="lyrics"]'); await p.waitForTimeout(900);
+      const off = await line(), saved = await opt(), st = await p.evaluate(() => document.querySelector('[data-rhythm-listen-toggle="lyrics"]')?.dataset.state);
+      check(`${lab}: 「歌詞」を切ると歌詞が消え、鑑賞のオプションの「歌詞」に覚える(新しいキーは作らない)`, !off && saved === false && st === 'off' && !(await keys()).length, JSON.stringify({ off, saved, st, keys: await keys() }));
+      await snap(`${lab}-切`);
+      await press('[data-rhythm-listen-toggle="lyrics"]'); await p.waitForTimeout(900);
+      check(`${lab}: もう1度押すと戻る`, (await opt()) === true && (await p.evaluate(() => document.querySelector('[data-rhythm-listen-toggle="lyrics"]')?.dataset.state)) === 'on', JSON.stringify(await opt()));
+    }
+    check('歌詞のある曲でもページのエラーが出ない', l.errors.length === 0, l.errors.slice(0, 3).join(' / '));
+    await l.context.close();
+  }
+   await browser.close();
   console.log(failed ? `\n${failed}件のNGがあります` : '\nすべてOK'); process.exit(failed ? 1 : 0);
 })().catch(e => { console.log('NG: 検査が途中で止まった — ' + String(e && e.message || e).slice(0, 300)); process.exit(1); });

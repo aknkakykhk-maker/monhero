@@ -140,7 +140,7 @@ const BEAT_QUEST_CUE_SE = Object.freeze({
   joinBell: [['se-xmas-bell-toll-omen', -18, 200]], joinSteps: [['se-xmas-steps-wood', -15, 200]],
   bqHeart: [['se-xmas-heartbeat-slow', -16, 300]], bqMill: [['se-bq-s-mill', -8, 300]], bqStick: [['se-bq-s-stick', -9, 200], ['se-bq-s-stick', -12, 420]], bqPots: [['se-bq-s-pots', -9, 250]],
   bqTaiko: [['se-bq-s-taiko', -8, 100], ['se-bq-s-taiko', -7, 650]], bqTaikoFar: [['se-bq-s-taiko', -22, 300], ['se-bq-s-taiko', -22, 1500]], bqApplause: [['se-flower-story-applause', -12, 100]],
-  bqDock: [['se-bq-ship-dock', -10, 0]], bqCart: [['se-bq-cart-run', -14, 0]], // 第3章: 夜の船が桟橋に着く(「ごつん」は 1.2 秒。画面のゆれ shakeAt と合わせる)/ 荷車が走る
+  bqDock: [['se-bq-s-ship-dock', -10, 0]], bqCart: [['se-bq-s-cart-run', -14, 0]], // 第3章: 夜の船が桟橋に着く(「ごつん」は 1.2 秒。画面のゆれ shakeAt と合わせる)/ 荷車が走る
 });
 // 戦いの前に読んでおく曲。地図・お話のあいだに、手下の曲だけ。ボスの曲は先に読まない(戦いのあいだに取り寄せると、遅い回線で、番の演奏の曲と取り合う。届くまでは前の曲が続く)
 const beatQuestBgmNext = () => (beatQuestBgmSceneNow === 'map' ? BEAT_QUEST_BGM.minion : null);

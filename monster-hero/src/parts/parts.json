@@ -1354,6 +1354,10 @@
       "role": "新しいホーム(公開の印 homeRefresh が入のとき)。上の帯・遊びの看板3枚・横長2枚と、その見た目の決まり"
     },
     {
+      "file": "69-home-sign-dive.jsx",
+      "role": "新しいホームの入口を押した時、押した入口の絵の中へ入り込む動き(openHomeSign から呼ぶ)"
+    },
+    {
       "file": "69-home-talk.jsx",
       "role": "新しいホームの、助手の吹き出し・助手どうしの会話の窓・会話の印(金ふちと石の板)。中身は 21-assistant.jsx の AssistantBubble と 56-assistant-peer.jsx の AssistantPeerTalk"
     },

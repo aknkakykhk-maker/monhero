@@ -119,7 +119,7 @@ const makeRun = async (kind) => {
     ['TB7', 'bagall', ['cont', 'btn:^(⚔ ?)?修行', 'w400', 'css:[data-msx-quest-bag]']], ['TB8', 'bagall', ['cont', 'btn:^(⚔ ?)?修行', 'w400', 'css:[data-msx-quest-bag]', 'btn:赤汁', 'btn:を使う$', 'w2500', 'css:.msx-ifx', 'w900']], ['TB9', 'bagall', ['cont', 'btn:^(⚔ ?)?修行', 'w400']],
     ['TB4', 'mid', ['patch:{"ax3":{"e":9,"n":0,"c":"___"}}', 'cont', 'train']], ['TB5', 'mid', ['patch:{"ax3":{"e":9,"n":0,"c":"___"}}', 'cont', 'train', 'btn:キラキラ声援']], ['TB6', 'mid', ['patch:{"ax3":{"e":9,"n":0,"c":"___"}}', 'cont', 'train', 'btn:キラキラ声援', 'go', 'w1500']],
     ['R3', 'mid', ['react:sab']], ['R3b', 'mid', ['react:sab', 'how:scold']], ['R4', 'mid', ['react:shugyo']], ['R4b', 'mid', ['react:shugyo', 'how:praise']],
-    ['PL1', 'ama14', ['cont', 'train', 'go', 'next', 'praise', ...(beta4.B4 ? [] : ['next']), 'pick', 'next']], // (β4 は月の替わり目の1枚が無く、「次へ」が1回少ない) 方針が変わったあとのメイン画面(助手が知らせる)
+    ['PL1', 'ama14', ['cont', 'train', 'go', 'next', 'praise', ...(beta4.B4 ? [] : ['next']), 'ho:read', 'pick', 'ho:read', 'next']], // (β4 は月の替わり目の1枚が無く、「次へ」が1回少ない) 方針が変わったあとのメイン画面(助手が知らせる)。ほめたあとに助手の第1話が始まるので、読む → 選ぶ → 続きを読む → 次へ
     ['KI', 'ki', ['cont']], ['CAL', 'mid', ['cal']], ['CALC', 'mid', ['calcup']], ['CL', 'yosu', ['cont', 'clinic']], // 章の終わり(数字は真ん中)・通院の結果(何が治ったかを名前で)
     // 続きの止め絵(SHOT_SEQ で名指ししたときだけ。見せ場と流れの点検 r1119-033): イベント1つ・トレーニングの1ターン
     ['PD1', 'mid', ['pmoff', 'pday', 'play']], ['PD2', 'mid', ['pmoff', 'pday', 'play', 'next']], ['PD3', 'mid', ['pmoff', 'pday', 'play', 'next', 'pick']], ['PD4', 'mid', ['pmoff', 'pday', 'play', 'next', 'pick', 'next']],
@@ -190,6 +190,12 @@ const makeRun = async (kind) => {
         await seqShot();
         for (const st of steps) {
           if (st === 'mark') { recMarks.push((Date.now() - recT0) / 1000); continue; }
+          if (st === 'ho:read') { // 助手のお話(1行ずつ送る形・56-monsuc-honpen.jsx)を、遊ぶ人と同じに ▼ を本当に押して読み切る。選ぶ札か、読み終えたあとの「次へ」が出たら終わり。読み切れなければ NG
+            const look = () => page.evaluate(() => { const h = document.querySelector('[data-msx-ho]'); return h ? { i: h.dataset.msxHoI, nx: !!h.querySelector('[data-msx-ho-next]'), done: !!document.querySelector('.msx .v-opt:not([disabled])') || (h.classList.contains('end') && !!document.querySelector('.msx .v-ft .go')) } : null; });
+            let at = null, n = 0; for (const t0 = Date.now(); Date.now() - t0 < 30000;) { at = await look(); if (at && at.done) break; if (at && at.nx && await page.click('[data-msx-ho-next]', { timeout: 1500 }).then(() => true, () => false)) n++; await page.waitForTimeout(120); }
+            check(`${name}${tag ? `(${tag})` : ''}: お話を1行ずつ送って、読み切れる`, !!(at && at.done && n), JSON.stringify({ at, n }));
+            await page.waitForTimeout(700); await seqShot(); continue; // 選ぶ札は、出てから0.6秒は受けない
+          }
           const done = await page.evaluate(async (st) => {
             const btn = (re) => [...document.querySelectorAll('.msx button')].find((b) => re.test(b.innerText || '') && !b.disabled);
             const click = (re) => { const b = btn(re); if (b) b.click(); return !!b; };

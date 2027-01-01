@@ -32,6 +32,7 @@
     "mode/beat-quest-song-chart-check.js",
     "changelog/song-art-notice-check.js",
     "mode/rhythm-lyric-cards-check.js",
+    "mode/rhythm-lyrics-data-check.js",
     "mode/rhythm-scroll-fx-check.js"
   ],
   "separate": ["mode/beat-quest-clip-align-check.js", "mode/rhythm-stall-check.js", "mode/rhythm-singularity-check.js", "audio/rhythm-loudness-check.js"]
