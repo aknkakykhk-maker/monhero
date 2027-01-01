@@ -2577,7 +2577,7 @@ const BEAT_QUEST_STORY_POWER = Object.freeze({
   28: Object.freeze({ roadHp: 1.2, roadAtk: 8, roadSpeed: 72,
     bossHp: 1.05, bossDef: 420, bossAtk: 4.32, bossSpeed: 92 }),
   29: Object.freeze({ roadHp: 1.2, roadAtk: 8, roadSpeed: 72,
-    bossHp: 1.35, bossDef: 420, bossAtk: 2.50, bossSpeed: 84 }),
+    bossHp: 1.42, bossDef: 420, bossAtk: 2.62, bossSpeed: 84 }),
   30: Object.freeze({ roadHp: 1.2, roadAtk: 8, roadSpeed: 72,
     bossHp: 1.2, bossDef: 360, bossAtk: 6.42, bossSpeed: 88 }),
 });

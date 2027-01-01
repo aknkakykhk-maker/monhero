@@ -39,6 +39,8 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2027-01-01 11:25', type:'update', group:'rhythm', status:'new', releaseFlag:'fxBundle', helpId:'beat-quest',
+    title:'耳飾りが、しずく形の新しい絵になりました', items:['ビートクエストのアクセ「耳飾り」の絵が、ランクごとのしずく形になりました。'] },
   { date:'2027-01-01 10:40', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'第9話と第10話の、推奨の総合力を見直しました',
     items:['ビートクエストの地図に出る推奨が、第9話は3,300、第10話は4,700になりました。この数まで育てると、勝ちやすくなります。',
