@@ -2362,13 +2362,14 @@ const BeatQuestForceNote = ({ lv, no = 0, trainCh = 0, party, starter, equip }) 
     try {
       const come = starter && no ? beatQuestStarterJoinFor(starter, no) : [], st = come.length ? { ...starter, joined: [...starter.joined, ...come] } : starter;
       const team = beatQuestForceTeam(beatQuestFieldParty(come.length ? beatQuestStarterJoinLv(party, starter.pick, come) : party, st), equip), now = beatQuestForceSum(team);
-      const need = beatQuestStoryForce(beatQuestForceNeed(lv, team.length, beatQuestForceGot(equip && equip.arms, lv)), trainCh ? lv : no, !!trainCh, trainCh);
-      return now > 0 && need > 0 ? { now, need, shift: beatQuestDanShift(now / need), come: come.map(beatQuestMonName) } : null;
+      const base = beatQuestForceNeed(lv, team.length, beatQuestForceGot(equip && equip.arms, lv)), at = [trainCh ? lv : no, !!trainCh, trainCh];
+      const need = beatQuestStoryForce(base, ...at), dan = beatQuestDanForce(base, ...at); // 見せる推奨と、譜面の段を決める数は別
+      return now > 0 && need > 0 ? { now, need, low: beatQuestDanShift(now / need) > 0, shift: beatQuestDanShift(now / dan), come: come.map(beatQuestMonName) } : null;
     } catch (e) { return null; }
   }, [lv, no, trainCh, party, starter, equip && equip.arms, equip && equip.armWield, equip && equip.loadout, equip && equip.gear]);
   if (!v) return null;
   const [say, tone] = BEAT_QUEST_DAN_SAY[v.shift] || BEAT_QUEST_DAN_SAY[0];
-  return <dl className="mhbq-force" data-beat-quest-force={v.shift}><div className={tone === 'hard' ? 'low' : ''}><dt>チーム総合力</dt><dd>{v.now.toLocaleString()}</dd></div><div><dt>推奨</dt><dd>{v.need.toLocaleString()}</dd></div><div className={tone}><dt>譜面</dt><dd className="say">{say}</dd></div>{v.come.length ? <div className="come"><dt>{v.come.join('・')}が加わった時の数字です</dt></div> : null}</dl>;
+  return <dl className="mhbq-force" data-beat-quest-force={v.shift}><div className={v.low ? 'low' : ''}><dt>チーム総合力</dt><dd>{v.now.toLocaleString()}</dd></div><div><dt>推奨</dt><dd>{v.need.toLocaleString()}</dd></div><div className={tone}><dt>譜面</dt><dd className="say">{say}</dd></div>{v.come.length ? <div className="come"><dt>{v.come.join('・')}が加わった時の数字です</dt></div> : null}</dl>;
 };
 // 修行の場を開いた時の Lv: 推奨の総合力が、いまのチーム総合力を超えない、いちばん高い Lv。無ければ、その場所のいちばん低い Lv(窓口 12/26)。数え方は出発の前の札(BeatQuestForceNote)と同じ
 const beatQuestTrainStartLv = (levels, power, ch) => { if (!power) return levels[0]; let at = levels[0]; for (const lv of levels) { const need = beatQuestForceNeed(lv, power.size, beatQuestForceGot(power.arms, lv)); if ((ch === 1 || ch === 2 ? beatQuestStoryForce(need, lv, true, ch) : need) <= power.now) at = lv; } return at; };

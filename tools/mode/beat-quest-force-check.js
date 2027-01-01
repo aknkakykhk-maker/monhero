@@ -145,7 +145,13 @@ ok('大剣はランク3・譜面は HELL 並みまで・防御ダウン中の役
   ok('同じLv12でも第1章の修行の補正が第2章に掛からない', ratio(1) === power / Math.round(base * 1.02)
     && ratio(2) === power / Math.round(base * 1.08) && ratio(3) === power / base);
   const needs = Array.from({ length: 12 }, (_, i) => Q.beatQuestStoryForce(Q.beatQuestForceNeed(i + 10), i + 10));
-  ok('第10話から港の終わりまで推奨が上がり、次の章の推奨より低い', needs.every((v, i) => !i || v > needs[i - 1]));
+  const WALL = [12, 14], at = (no) => needs[no - 10], plain = needs.map((v, i) => [i + 10, v]).filter(([no]) => no <= 20 && !WALL.includes(no));
+  ok('第10話から港の終わりまで、壁(第12・14話)のほかは推奨が上がり続ける', plain.every(([, v], i) => !i || v > plain[i - 1][1]), plain.map((x) => x.join(':')).join(' '));
+  // 第9・10話は社長の決め(r1226-762)。武器をもらう前・後のどちらの数でも、前の話より下がらない。譜面の段を決める数は、前のまま
+  const shown = Array.from({ length: 11 }, (_, i) => i + 1).map((no) => [false, true].map((got) => Q.beatQuestStoryForce(Q.beatQuestForceNeed(no, no >= 5 ? 3 : no >= 3 ? 2 : 1, got), no)));
+  ok('第1〜11話の推奨は、話が進むほど上がる(第9話 3,300・第10話 4,700)', shown.every(([a], i) => !i || a >= Math.max(...shown[i - 1])) && shown[8][1] === 3300 && shown[9][1] === 4700, shown.map((x) => [...new Set(x)].join('/')).join(' '));
+  ok('第9・10話の譜面の段は、見せる推奨と一緒に動かない', [9, 10].every((no) => { const b = Q.beatQuestForceNeed(no, 3); return Q.beatQuestDanForce(b, no) === Math.round(b * (1 + (no - 2) * .002)); }));
+  ok('壁の話(r1226-567)の推奨は、前後の話より高い', WALL.every((no) => at(no) > at(no - 1) && at(no) > at(no + 1)));
 }
 // 第4話は2体で挑む。話数と同じLvの3体では見えない、低成績での難しさも自然な育ち方で検査する。
 {

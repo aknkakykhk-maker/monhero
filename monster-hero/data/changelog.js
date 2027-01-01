@@ -39,6 +39,13 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2027-01-01 10:40', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title:'第9話と第10話の、推奨の総合力を見直しました',
+    items:['ビートクエストの地図に出る推奨が、第9話は3,300、第10話は4,700になりました(前は、武器をもらう前で3,146と3,383)。この数まで育てると、勝ちやすくなります。',
+      '戦いのむずかしさと譜面は変わりません。'] },
+  { date:'2027-01-01 10:40', type:'update', group:'rhythm', status:'new', releaseFlag:'fxBundle', helpId:'beat-quest',
+    title:'ビートクエストのお話で、立ち絵の表情が場面に合うようになりました',
+    items:['場面の説明が出ている間も、これから話すキャラクターや、聞いているキャラクターの表情が変わります。'] },
   { date:'2027-01-01 05:08', type:'fix', group:'success', status:'new', minor:true,
     title:'トレーニングを選ぶ画面で、ボタンの字が切れるのを直しました',
     items:['画面の幅が狭い時や、字を大きくしている時も、「キラキラ声援」と右のボタンの名前が最後まで出ます。'] },

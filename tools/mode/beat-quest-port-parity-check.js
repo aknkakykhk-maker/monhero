@@ -28,7 +28,7 @@ async function inspect({ no, mode, spotId, lv, size }) {
       ...(mode === 'train' ? { farm: { ...s.farm, ticket: 2 } } : {}) };
   });
   requireOk(ok, '出発準備ができない');
-  const spot = spotId && BEAT_QUEST_TRAIN_SPOTS[no > 10 ? 2 : 1].find(z => z.id === spotId);
+  const spot = spotId && BEAT_QUEST_TRAIN_SPOTS[Math.ceil(no / 10)].find(z => z.id === spotId);
   const tier = 2;
   const start = mode === 'story' ? await beatQuestStoryBegin(no, tier, false, store.get().battle)
     : mode === 'lap' ? await beatQuestLapBegin(no, tier) : await beatQuestTrainBegin(spot, tier, lv, '');
@@ -45,7 +45,7 @@ async function inspect({ no, mode, spotId, lv, size }) {
   const sign = target.querySelector('[data-beat-quest-force]');
   requireOk(sign, '推奨の札を表示できない');
   const [force, need] = Array.from(sign.querySelectorAll('dd')).slice(0, 2).map(d => Number(d.textContent.replace(/\D/g, '')));
-  const note = { force, need, shift: Number(sign.dataset.beatQuestForce) };
+  const note = { force, need, low: sign.firstElementChild.className === 'low', shift: Number(sign.dataset.beatQuestForce) };
   root.unmount();
   const states = [];
   // 1戦ずつ、次戦を呼ぶ前の敵を記録。勝利と精算の印だけを与え、敵の初期値と次の敵の生成は画面に任せる。
@@ -89,7 +89,7 @@ function same(b, arms, observed, label) {
   const dan = Q.beatQuestDanStory(b, arms);
   assert.deepEqual(plain(dan), plain(observed.dan), label + ' 譜面の条件が画面と違う');
   if (!b.run.step) assert.deepEqual({
-    force: Q.beatQuestForceSum(b.members), need: suggested(b, arms), shift: Q.beatQuestDanShift(dan.ratio),
+    force: Q.beatQuestForceSum(b.members), need: suggested(b, arms), low: Q.beatQuestDanShift(Q.beatQuestForceSum(b.members) / suggested(b, arms)) > 0, shift: Q.beatQuestDanShift(dan.ratio),
   }, observed.note, label + ' 出発前の総合力・推奨・譜面と戦闘が違う');
   const attack = b.members.map(m => m.techs.map(id => Q.beatQuestTechDan(Q.beatQuestTechById(m.sp, id, m), b.tier, dan)));
   const guard = (b.foe.port ? b.foe.techs.concat(b.foe.techs) : b.foe.techs).map((_, acts) => {
@@ -107,57 +107,63 @@ function same(b, arms, observed, label) {
 }
 function cases() {
   const rows = [];
-  for (const no of range(1, 20)) {
+  for (const no of range(1, 30)) {
     const size = no < 3 ? 1 : no < 5 ? 2 : 3;
     rows.push({ no, mode: 'story', size });
     rows.push({ no, mode: 'lap', size });
   }
-  for (const ch of [1, 2]) for (const spot of Q.BEAT_QUEST_TRAIN_SPOTS[ch]) {
+  for (const ch of [1, 2, 3]) for (const spot of Q.BEAT_QUEST_TRAIN_SPOTS[ch]) {
     const no = ch * 10;
     for (const lv of Q.beatQuestTrainLevels({ cleared: range(1, no) }, spot))
       rows.push({ no, mode: 'train', spotId: spot.id, lv, size: 3 });
   }
   return rows;
 }
+async function look(browser, rows, counts) {
+  const { page, errors } = await openQuest(browser, { island: true });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(async () => {
+    await BEAT_QUEST_STORE.load();
+    if (BEAT_QUEST_STORE.get().entryRead !== 'ready') throw Error('データ2が読み込めない');
+  });
+  // 強化・技による回復を混ぜず、ラウンド終了処理そのものを画面と計算で照合する。
+  const gutsRound = await page.evaluate(() => {
+    const st = { members: [{ hp: 1, guts: 30 }], foe: {} };
+    beatQuestArmRoundEnd(st);
+    return st.members[0].guts - 30;
+  });
+  const check = { members: [{ hp: 1, guts: 30 }], foe: {} };
+  Q.beatQuestArmRoundEnd(check);
+  assert.equal(gutsRound, check.members[0].guts - 30, '画面と計算のガッツ回復が異なる');
+  assert.equal(gutsRound, Q.beatQuestArmGutsBack(check.members[0]));
+  for (;;) {
+    const row = rows.shift();
+    if (!row) break;
+    const { no, mode, spotId, lv } = row;
+    const live = await page.evaluate(inspect, row);
+    assert.equal(live.powerOn, Q.powerOn, '手元の配信物を作り直すこと');
+    const spot = spotId && Q.BEAT_QUEST_TRAIN_SPOTS[chapter(no)].find(z => z.id === spotId);
+    let b = begin(live.s, { no, mode, spot, lv, seed: live.seed, tier: live.tier });
+    const n = mode === 'story' ? 3 : mode === 'lap' ? 4 : 1;
+    assert.equal(live.states.length, n);
+    for (let i = 0; i < n; i++) {
+      const label = (spotId ? spotId + ' Lv' + lv : '第' + no + '話 ' + (mode === 'story' ? '物語' : '周回')) + ' ' + (i + 1) + '戦目';
+      same(b, live.s.arms, live.states[i], label);
+      counts[mode]++;
+      if (i + 1 < n) b = advance(live.s, { ...b, over: 'win', run: { ...b.run, settled: i, ...(b.run.lap ? { lapDone: i } : {}) } });
+    }
+  }
+  assert.deepEqual(errors, []);
+  assert.deepEqual(await page.evaluate(() => [1, 3].map(n => localStorage.getItem(beatQuestSlotKey(BEAT_QUEST_STORY_KEY, n)))), [null, null]);
+}
 async function verify() {
   const browser = await chromium.launch({ headless: true, executablePath: chrome, args: ['--no-sandbox', '--disable-gpu', '--disable-webgl'] });
-  const counts = { story: 0, lap: 0, train: 0 };
+  const counts = { story: 0, lap: 0, train: 0 }, rows = cases(), all = rows.length;
   try {
-    const { page, errors } = await openQuest(browser);
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.evaluate(async () => {
-      await BEAT_QUEST_STORE.load();
-      if (BEAT_QUEST_STORE.get().entryRead !== 'ready') throw Error('データ2が読み込めない');
-    });
-    // 強化・技による回復を混ぜず、ラウンド終了処理そのものを画面と計算で照合する。
-    const gutsRound = await page.evaluate(() => {
-      const st = { members: [{ hp: 1, guts: 30 }], foe: {} };
-      beatQuestArmRoundEnd(st);
-      return st.members[0].guts - 30;
-    });
-    const check = { members: [{ hp: 1, guts: 30 }], foe: {} };
-    Q.beatQuestArmRoundEnd(check);
-    assert.equal(gutsRound, check.members[0].guts - 30, '画面と計算のガッツ回復が異なる');
-    assert.equal(gutsRound, Q.beatQuestArmGutsBack(check.members[0]));
-    console.error('ラウンド終了時のガッツ自動回復 ' + gutsRound);
-    for (const row of cases()) {
-      const { no, mode, spotId, lv } = row;
-      const live = await page.evaluate(inspect, row);
-      assert.equal(live.powerOn, Q.powerOn, '手元の配信物を作り直すこと');
-      const spot = spotId && Q.BEAT_QUEST_TRAIN_SPOTS[chapter(no)].find(z => z.id === spotId);
-      let b = begin(live.s, { no, mode, spot, lv, seed: live.seed, tier: live.tier });
-      const n = mode === 'story' ? 3 : mode === 'lap' ? 4 : 1;
-      assert.equal(live.states.length, n);
-      for (let i = 0; i < n; i++) {
-        const label = (spotId ? spotId + ' Lv' + lv : '第' + no + '話 ' + (mode === 'story' ? '物語' : '周回')) + ' ' + (i + 1) + '戦目';
-        same(b, live.s.arms, live.states[i], label);
-        counts[mode]++;
-        if (i + 1 < n) b = advance(live.s, { ...b, over: 'win', run: { ...b.run, settled: i, ...(b.run.lap ? { lapDone: i } : {}) } });
-      }
-    }
-    assert.deepEqual(errors, []);
-    assert.deepEqual(await page.evaluate(() => [1, 3].map(n => localStorage.getItem(beatQuestSlotKey(BEAT_QUEST_STORY_KEY, n)))), [null, null]);
-    assert(Q.powerOn, '第1・2章の強さの表がありません');
+    // 1つずつ別の空の端末。残りの列を分け合うだけで、調べる数は減らさない
+    await Promise.all(Array.from({ length: 3 }, () => look(browser, rows, counts)));
+    assert(Q.powerOn, '第1〜3章の強さの表がありません');
+    assert.equal(counts.story / 3 + counts.lap / 4 + counts.train, all, '調べていない戦いがある');
     console.error('データ2で画面と一致。物語' + counts.story + '戦、周回' + counts.lap + '戦、修行' + counts.train + '戦。');
     return counts;
   } finally {

@@ -5,7 +5,7 @@ const path = require('node:path');
 const { passBoot } = require('../boot/pass-boot');
 const seeds = require('../boot/quiet-boot-seed');
 
-async function openQuest(browser, { slot = 2 } = {}) {
+async function openQuest(browser, { slot = 2, table = null } = {}) {
   if (![1, 2, 3].includes(slot)) throw Error('検査用データの番号が不正');
   // ブラウザは毎回空から始める。手元の本体だけを返し、外にはつながない。
   const app = path.resolve(__dirname, '../../monster-hero');
@@ -19,6 +19,8 @@ async function openQuest(browser, { slot = 2 } = {}) {
     if (url.origin !== origin || !url.pathname.startsWith('/monster-hero/')) return route.abort();
     const file = path.resolve(app, decodeURIComponent(url.pathname.slice('/monster-hero/'.length)));
     if (!file.startsWith(app + path.sep) || !fs.statSync(file, { throwIfNoEntry: false })?.isFile()) return route.fulfill({ status: 404, body: '' });
+    // table … 直す前の写真を撮る時だけ、推奨の総合力の表を差し替えて返す(beat-quest-force-line-shots.js)
+    if (table && file.endsWith('.js') && fs.readFileSync(file, 'utf8').includes('BEAT_QUEST_FORCE_LINE = ')) return route.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(file, 'utf8').replace(/BEAT_QUEST_FORCE_LINE = Object\.freeze\(\{[^}]*\}\)/, 'BEAT_QUEST_FORCE_LINE = Object.freeze(' + JSON.stringify(table) + ')') });
     return route.fulfill({ path: file });
   });
   const page = await context.newPage(), errors = [];

@@ -92,8 +92,10 @@ for (const no of range(11, 20)) {
   const targets = no === 18 ? ['water', 'wind'] : [Q.beatQuestElOf(Q.beatQuestStoryBossOf(no).sp)].filter(Boolean);
   const plain = fixed(no);
   assert.equal(plain.gear.items.length, 0);
-  const need = Q.beatQuestStoryForce(Q.beatQuestForceNeed(no, 3, Q.beatQuestForceGot(plain.arms, no)), no);
+  const base = Q.beatQuestForceNeed(no, 3, Q.beatQuestForceGot(plain.arms, no)), need = Q.beatQuestDanForce(base, no);
   const current = Q.beatQuestDanStory(begin(plain, { no, seed }), plain.arms);
+  // 推奨は、準備した人が5回に4回勝てる総合力(beat-quest-force-line-check.js)。もらった武器だけの隊には、足りないと知らせる
+  assert(current.ratio * need / Q.beatQuestStoryForce(base, no) < .85, '準備していない隊に、推奨が届いているように見える');
   assert.equal(Q.beatQuestDanShift(current.ratio), 0, '支給相当の隊で譜面の段がずれる');
   const lap = fixed(no, 1, 0, 'lap');
   const battle = begin(lap, { no, seed, mode: 'lap' });
