@@ -8,7 +8,7 @@
 const ROOT = require('path').resolve(__dirname, '../..');
 let ng = 0; const ok = (name, pass, detail) => { console.log(`${pass ? 'OK' : 'NG'}: ${name}${pass || detail === undefined ? '' : ` — ${JSON.stringify(detail)}`}`); if (!pass) ng++; };
 const { serve, boot, DOORS } = require('./home-entry-move-lib');
-//   ⑧動きの後半から、絵の中へ入り込む(69-home-sign-dive.jsx)。動かすのは transform と opacity だけ・終わると写しも HOME の倍率も残らない
+//   ⑧動きの後半から、絵の中へ入り込む(69-home-sign-dive.jsx)。動かすのは transform と opacity だけ・押してから0.6秒以内に次の画面・終わると写しも HOME の倍率も残らない
 //   ⑨奥の絵が読めていない時は、入り込まずに開く
 // 札の中で、いま動いている物の数
 const MOVING = (sel) => document.getAnimations().filter((a) => a.playState === 'running' && a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest(sel) && a.effect.target.closest('.mh-hr-sign-pair,.mh-hr-sign-land')).length;
@@ -34,9 +34,9 @@ const opened = (page, word) => page.waitForFunction((w) => (!document.querySelec
     ok(`${kind}: その入口の画面が開く(続けて・ほかの入口を押しても1つだけ)`, await opened(page, word), await page.evaluate(() => document.body.innerText.slice(0, 80)));
     ok(`${kind}: 絵が欠けない作り(読みほぐしを待って描く・描画係に任せられる動き)`, r.ready && r.light, r);
     let dive = await diving;
-    // ほかの検査と同時に回って機械が混んでいると、用意が間に合わず、入り込まずに開く事がある(わざとそうしてある)。その時だけ、もう一度押す
-    for (let n = 0; n < 2 && !dive.box; n++) { const again = await boot(browser, port); await again.evaluate((s) => readyHomeSign(document.querySelector(s)), sel); await again.waitForFunction((k) => homeDiveReady(k), kind, { timeout: 5000 }).catch(() => {}); const look = watchDive(again, sel); await again.evaluate((s) => document.querySelector(s).click(), sel); dive = await look; await again.context().close(); }
-    ok(`${kind}: 絵の中へ入り込む(transform と opacity だけ・${dive.ms}ミリ秒で次の画面)`, dive.box && dive.light && dive.grew > 2 && dive.ms < 3000, dive);
+    // 機械が一瞬混むと、遅く出る・用意が間に合わず入り込まずに開く(わざとそうしてある)事がある。混み具合は遅くするだけなので、3回のうち1回でも0.6秒以内ならよい。本当に遅くなった時は3回とも超える
+    for (let n = 0; n < 2 && !(dive.box && dive.ms < 600); n++) { const again = await boot(browser, port); await again.evaluate((s) => readyHomeSign(document.querySelector(s)), sel); await again.waitForFunction((k) => homeDiveReady(k), kind, { timeout: 5000 }).catch(() => {}); const look = watchDive(again, sel); await again.evaluate((s) => document.querySelector(s).click(), sel); dive = await look; await again.context().close(); }
+    ok(`${kind}: 絵の中へ入り込む(transform と opacity だけ・${dive.ms}ミリ秒で次の画面)`, dive.box && dive.light && dive.grew > 2 && dive.ms < 600, dive);
     await page.waitForTimeout(900); ok(`${kind}: 終わると、次を押せる状態に戻る`, await page.evaluate(() => homeSignBusy === false && document.querySelectorAll('[data-home-sign-fx],[data-home-dive]').length === 0 && [...document.querySelectorAll('.mh-home-refresh')].every((e) => getComputedStyle(e).transform === 'none' && !e.style.willChange)));
     ok(`${kind}: 実行時エラーが出ない`, page.errors.length === 0, page.errors.slice(0, 2)); await page.context().close(); };
   const calm = async () => { const page = await boot(browser, port, { calm: true }); const r = await page.evaluate((fn) => { const s = '.mh-hr-sign--battle'; document.querySelector(s).click(); return { moving: eval(`(${fn})`)(s), busy: homeSignBusy }; }, MOVING.toString());

@@ -189,7 +189,7 @@ const BeatQuestWieldSeeKnob = () => { const v = useBeatQuestWieldSee(); return <
 const BEAT_QUEST_WIELD = {
   on: beatQuestWieldOn,
   // この隊員の武器を見せるか。武器の絵を出す所は、必ず of(下)か、これを通す
-  shown(m) { const v = beatQuestWieldSee(); return v.all && !v.off.includes(beatQuestMemberKey(m)); },
+  shown(m) { if (m.tryOn && m.tryOn.includes('weapon')) return true; /* 替える画面で試している間 */ const v = beatQuestWieldSee(); return v.all && !v.off.includes(beatQuestMemberKey(m)); },
   // 戦いの始まりに、隊員へ持ち物を覚えさせる: m.wield = { hold: 1本目の技の id, by: { 技の id: [種類, 絵] } }。印が切の間は付けない
   //   equip・key … 装備の見た目(39-beat-quest-wear-kit.jsx。印が切の間は何もしない)へ、防具とアクセを渡す時
   begin(m, arms, equip = null, key = '') { if (equip && beatQuestWieldOn() && typeof BEAT_QUEST_WEAR_IN === 'object' && BEAT_QUEST_WEAR_IN.begin) BEAT_QUEST_WEAR_IN.begin(m, equip, key); if (!beatQuestWieldOn() || !(Object.hasOwn(BEAT_QUEST_WIELD_KIDS, m.sp) || BEAT_QUEST_GRIP.has(m.sp)) || !arms.length) return; m.wield = { hold: `wa:${arms[0].uid}`, by: Object.fromEntries(arms.map((w) => [`wa:${w.uid}`, [w.form, w.dye ? BEAT_QUEST_ARM_DYE.art(beatQuestArmPlainArt(w), w) : bqgWeaponArt(w)]])) }; },
