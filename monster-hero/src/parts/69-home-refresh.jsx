@@ -6,18 +6,20 @@ const HOME_REFRESH_CSS = `
 .mh-home-refresh .mh-hr-page{display:flex;flex-direction:column;position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
 .mh-home-refresh .mh-hr-page::-webkit-scrollbar{display:none}
 /* ---- 上の帯(1枚)。名前と Lv・ダイヤが主役。ブリーダーPは小さく1行、設定とお知らせは枠なしの絵 ---- */
-.mh-home-refresh .mh-hr-header{position:relative;z-index:5;flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto 44px 48px;align-items:center;column-gap:4px;min-height:62px;padding:3px 6px 3px 8px;background:var(--hr-bar);border-bottom:2px solid var(--hr-gold);color:var(--hr-ink);box-shadow:0 3px 0 #0007}
-.mh-home-refresh .mh-hr-header .mh-home-player{display:flex;align-items:center;gap:8px;min-width:0;width:100%;height:56px;padding:0;background:none;border:0;border-radius:10px;box-shadow:none;backdrop-filter:none;text-align:left}
+.mh-home-refresh .mh-hr-header{position:relative;z-index:5;flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto 44px minmax(48px,max-content);align-items:center;column-gap:4px;min-height:62px;padding:3px 6px 3px 8px;background:var(--hr-bar);border-bottom:2px solid var(--hr-gold);color:var(--hr-ink);box-shadow:0 3px 0 #0007}
+.mh-home-refresh .mh-hr-header .mh-home-player{display:flex;align-items:center;gap:8px;min-width:0;width:100%;height:auto;min-height:56px;padding:2px 0;background:none;border:0;border-radius:10px;box-shadow:none;backdrop-filter:none;text-align:left}
 .mh-home-refresh .mh-hr-header .mh-home-avatar{flex:0 0 42px;width:42px;height:42px;margin:0}
 .mh-home-refresh .mh-hr-header .mh-home-player-copy{flex:1 1 0;min-width:0;overflow:visible}
-.mh-home-refresh .mh-hr-header .mh-home-player-copy strong{display:block;max-width:none;overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;word-break:break-all;font-size:13px;line-height:1.25;font-weight:800;color:var(--hr-ink)}
-.mh-home-refresh .mh-hr-header .mh-home-player-copy strong[data-long]{font-size:11px;letter-spacing:-.04em}
-.mh-home-refresh .mh-hr-level{display:flex;align-items:baseline;gap:3px;line-height:1;margin-top:2px;color:#ffd96a;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* 名前は1行。入らない時は端末の拡大を外し、次に1段小さくする(watchHomeRefreshText)。それでも長い名前は「…」 */
+.mh-home-refresh .mh-hr-header .mh-home-player-copy strong{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:1.25;font-weight:800;color:var(--hr-ink)}
+.mh-home-refresh .mh-hr-header .mh-home-player-copy strong[data-long],.mh-home-refresh .mh-hr-header .mh-home-player-copy strong[data-fit="2"]{font-size:11px;letter-spacing:-.04em}
+.mh-home-refresh .mh-hr-header .mh-home-player-copy strong[data-fit]{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.mh-home-refresh .mh-hr-level{display:flex;width:max-content;transform-origin:left center;align-items:baseline;gap:3px;line-height:1;margin-top:2px;color:#ffd96a;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mh-home-refresh .mh-hr-level span{font-size:11px;font-weight:900}
 .mh-home-refresh .mh-hr-level strong,.mh-home-refresh .mh-hr-header .mh-home-player-copy .mh-hr-level strong{display:inline;font-size:24px;font-weight:950;line-height:1;letter-spacing:-.02em;color:inherit;white-space:nowrap;text-shadow:0 2px 0 #4a2f05}
 .mh-home-refresh .mh-hr-level[data-long] strong{font-size:18px!important}
-.mh-home-refresh .mh-hr-money{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:3px;box-sizing:border-box;width:clamp(86px,27cqw,124px);min-height:52px;padding:0 7px 0 9px;background:none;border:0;border-left:1px solid #e3c27a55;border-right:1px solid #e3c27a55;color:var(--hr-ink);font-variant-numeric:tabular-nums;white-space:nowrap;container-type:inline-size}
-.mh-home-refresh .mh-hr-money-row{display:flex;align-items:center;justify-content:flex-end;gap:3px;width:100%;line-height:1.1}
+.mh-home-refresh .mh-hr-money{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:3px;box-sizing:border-box;width:clamp(86px,27cqw,124px);min-height:52px;padding:0 clamp(5px,10cqw - 30px,7px) 0 clamp(4px,10cqw - 30px,9px);background:none;border:0;border-left:1px solid #e3c27a55;border-right:1px solid #e3c27a55;color:var(--hr-ink);font-variant-numeric:tabular-nums;white-space:nowrap;container-type:inline-size}
+.mh-home-refresh .mh-hr-money-row{display:flex;align-items:center;justify-content:flex-end;gap:3px;width:max-content;transform-origin:right center;line-height:1.1}
 .mh-home-refresh .mh-hr-money-row svg{flex:none}
 .mh-home-refresh .mh-hr-money-row [data-hr-value]{font-size:min(17px,calc((100cqi - 18px)/(var(--hr-number-len) * .62)));font-weight:950}
 .mh-home-refresh .mh-hr-money-row--bp{color:var(--hr-sub);font-size:11px;font-weight:800}
@@ -76,6 +78,7 @@ button[data-quick-anywhere][data-home-refresh][data-screen="HOME"] > span{line-h
 .mh-home-refresh .mh-hr-sign-pair--success img:nth-child(1){width:46%}
 .mh-home-refresh .mh-hr-sign-pair--success img:nth-child(2){width:54%;height:78%}
 .mh-home-refresh .mh-hr-sign-name{position:absolute;z-index:3;inset:auto 3px 3px;height:var(--sg-name);box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;border-radius:2px 2px 5px 5px;border-top:1px solid #0a0d0c;background:linear-gradient(#ffffff1f,#0000 35%,#00000040),var(--st-skin) 50% 50%/240px 120px,var(--sg-plate,#353831);box-shadow:inset 0 0 0 1px #0000008c,inset 0 0 0 2px #ffffff2e;color:#fff3cd;line-height:1.05;white-space:nowrap}
+.mh-home-refresh .mh-hr-type{display:flex;flex:none;flex-direction:inherit;align-items:center;width:max-content}
 .mh-home-refresh .mh-hr-sign-name b{font-weight:950;letter-spacing:-.04em;font-size:clamp(10.5px,3.35cqw,16px)}
 .mh-home-refresh .mh-hr-sign-name small{font-size:10px;font-weight:800;color:#f0dcae}
 .mh-home-refresh .mh-home-success .mh-hr-sign-name b{font-size:clamp(13px,4.2cqw,20px)}
@@ -85,6 +88,8 @@ button[data-quick-anywhere][data-home-refresh][data-screen="HOME"] > span{line-h
 .mh-home-refresh .mh-hr-board .mh-hr-sign--large{--sg-name:45px}.mh-home-refresh .mh-hr-board .mh-home-success{--sg-name:51px}
 .mh-home-refresh .mh-hr-board .mh-hr-sign-name{gap:0}
 .mh-home-refresh .mh-hr-board .mh-hr-sign-name small{font-size:10.5px;letter-spacing:.06em}
+/* 幅の広い端末では、傾けた題字の下端も札の内側に置く。絵・文字・押せる範囲はそのまま。 */
+@container(min-width:480px) and (min-height:620px){.mh-home-refresh .mh-hr-board .mh-hr-sign-name:has(.mh-hr-logo){padding-bottom:5px}}
 .mh-home-refresh .mh-hr-logo{display:flex;justify-content:center;font-weight:950;line-height:1.06;letter-spacing:-.02em;color:var(--p-fill);text-shadow:1.5px 0 0 var(--p-line),-1.5px 0 0 var(--p-line),0 1.5px 0 var(--p-line),0 -1.5px 0 var(--p-line),1px 1px 0 var(--p-line),-1px 1px 0 var(--p-line),1px -1px 0 var(--p-line),-1px -1px 0 var(--p-line),0 3.5px 0 var(--p-drop)}
 .mh-home-refresh .mh-hr-sign-name .mh-hr-logo{font-size:clamp(20px,6.1cqw,30px)}
 .mh-home-refresh .mh-home-success .mh-hr-sign-name .mh-hr-logo{font-size:clamp(23px,7cqw,36px)}
@@ -97,11 +102,12 @@ button[data-quick-anywhere][data-home-refresh][data-screen="HOME"] > span{line-h
 .mh-home-refresh .mh-hr-board .mh-hr-sign--small .mh-hr-sign-name b{font-size:clamp(13px,3.9cqw,16px);letter-spacing:-.05em}
 .mh-home-refresh .mh-hr-board .mh-hr-sign--card .mh-hr-sign-name b{font-size:clamp(12px,3.3cqw,14px)}
 /* 印の札(β版・開催中)。モンスターの顔にかけないよう、絵の右下(名前の板のすぐ上)へ */
-.mh-home-refresh .mh-hr-signs .mh-home-event-badge{position:absolute!important;z-index:4;display:flex!important;align-items:center;inset:auto 4px calc(var(--sg-name) + 4px) auto!important;left:auto!important;width:max-content;transform:none!important;padding:1px 6px!important;font-size:10px!important;line-height:14px!important;animation:none!important;white-space:nowrap}
+.mh-home-refresh .mh-hr-signs .mh-home-event-badge{position:absolute!important;transform-origin:bottom right;z-index:4;display:flex!important;align-items:center;inset:auto 4px calc(var(--sg-name) + 4px) auto!important;left:auto!important;width:max-content;transform:none!important;padding:1px 6px!important;font-size:10px!important;line-height:14px!important;animation:none!important;white-space:nowrap}
 .mh-home-refresh .mh-hr-signs .mh-home-event-badge::before,.mh-home-refresh .mh-hr-signs .mh-home-event-badge::after,.mh-home-refresh .mh-hr-signs .mh-home-event-badge-shine{display:none!important}
 .mh-home-refresh .mh-hr-sign em[data-home-soon-badge]{position:absolute!important;z-index:4;inset:-8px auto auto 4px!important;font-size:10px!important}
 /* ミッションとギフト: 雪に埋もれないよう板に載せ、受け取れる物がある時だけ赤茶と金にする */
-.mh-home-refresh .mh-hr-reward{position:relative;display:grid;justify-items:center;align-content:center;gap:1px;width:max-content;min-width:64px;height:56px;padding:0 1px;background:var(--st-skin) 0 0/240px 120px padding-box,linear-gradient(#46544e,#34413c) padding-box,linear-gradient(#a5895a,#5e4a28) border-box;border:1px solid transparent;border-radius:12px;box-shadow:0 0 0 1px var(--st-edge),0 3px 0 1px #1c1710;text-shadow:0 1px 2px #000;color:var(--hr-ink);font-size:11px;font-weight:850;line-height:1.1;white-space:nowrap;letter-spacing:-.04em}
+.mh-home-refresh .mh-hr-reward{position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;gap:1px;width:max-content;min-width:64px;height:56px;padding:0 1px;background:var(--st-skin) 0 0/240px 120px padding-box,linear-gradient(#46544e,#34413c) padding-box,linear-gradient(#a5895a,#5e4a28) border-box;border:1px solid transparent;border-radius:12px;box-shadow:0 0 0 1px var(--st-edge),0 3px 0 1px #1c1710;text-shadow:0 1px 2px #000;color:var(--hr-ink);font-size:11px;font-weight:850;line-height:1.1;white-space:nowrap;letter-spacing:-.04em}
+.mh-home-refresh .mh-hr-reward>span{width:max-content}
 .mh-home-refresh .mh-hr-reward img{width:34px;height:34px;object-fit:contain}
 .mh-home-refresh .mh-hr-reward:active{transform:translateY(2px)}
 .mh-home-refresh .mh-hr-reward[data-ready]{background:var(--st-skin) 0 0/240px 120px padding-box,linear-gradient(#a14a2a,#7a2f16) padding-box,var(--st-gold) border-box;border:2px solid transparent;box-shadow:0 0 0 1px var(--st-edge),0 3px 0 1px #3b1408}
@@ -113,6 +119,16 @@ button[data-quick-anywhere][data-home-refresh][data-screen="HOME"] > span{line-h
 .mh-home-refresh [data-home-face-spot]{position:absolute;pointer-events:none;width:28px;height:24px;right:6px;top:4px}
 .mh-home-refresh .mh-hr-board [data-home-face-spot]{top:-13px;right:-3px}
 .mh-home-refresh .mh-hr-nav{position:relative;z-index:4;flex:none;min-width:0}
+/* ここから4つは、端末で字を大きくしている時(data-hr-bigtext)だけ。ふつうの大きさの見た目は変えない */
+.mh-home-refresh[data-hr-bigtext] .mh-hr-level{margin-top:3px}
+.mh-home-refresh[data-hr-bigtext] .mh-hr-money{gap:5px}
+/* 下の5つは長い名前の分だけ幅を譲り合う。他の画面にある共通のナビは変えない。 */
+.mh-home-refresh[data-hr-bigtext] .mh-hr-nav .mh-home-refresh-nav{grid-template-columns:repeat(5,minmax(max-content,1fr))}
+.mh-home-refresh[data-hr-bigtext] .mh-hr-nav .mh-home-refresh-nav button{grid-template-columns:auto;justify-content:center;grid-template-rows:33px auto}
+.mh-home-refresh[data-hr-bigtext] .mh-hr-nav .mh-home-refresh-nav button span{line-height:1.1}
+@media(max-width:355px),(orientation:landscape) and (max-height:450px){
+ .mh-home-refresh[data-hr-bigtext] .mh-hr-nav .mh-home-refresh-nav button{grid-template-rows:27px auto}
+}
 /* 案内(チュートリアル)が指す所は、入っている段ごと暗幕より前に出して光らせる */
 .mh-home-refresh :is(.mh-hr-header,.mh-hr-news,.mh-hr-board,.mh-hr-nav):has(.is-tutorial-spot){z-index:90001;overflow:visible}
 .mh-home-refresh :is(.mh-hr-sign,.mh-hr-reward,.mh-home-refresh-nav button).is-tutorial-spot{position:relative;border-color:#fce7f3;border-radius:10px;filter:brightness(1.35) saturate(1.1);box-shadow:0 0 0 4px #f472b6,0 0 0 10px #f472b655,0 0 46px 12px #f472b6cc;animation:mhTutorialSpot 1.35s ease-in-out infinite}
@@ -122,21 +138,21 @@ button[data-quick-anywhere][data-home-refresh][data-screen="HOME"] > span{line-h
 .mh-home-refresh [data-home-raid-jack-wrap]{z-index:2!important}
 /* 入れ物(container)自身には @container の決まりが効かないので、大きさごとの値は1つ中の要素に書く */
 /* 入れ物(container)自身には @container の決まりが効かないので、大きさごとの値は1つ中の要素に書く */
-@container(max-width:350px){.mh-home-refresh .mh-hr-tool em{left:17px}.mh-home-refresh>*{--hr-side:7px;--hr-gap:5px}.mh-home-refresh .mh-hr-header{grid-template-columns:minmax(0,1fr) auto 44px 44px;column-gap:0;padding-inline:5px 3px}.mh-home-refresh .mh-hr-header .mh-home-avatar{flex-basis:38px;width:38px;height:38px}.mh-home-refresh .mh-hr-header .mh-home-player{gap:6px}.mh-home-refresh .mh-hr-upper{grid-template-columns:minmax(0,1fr) 90px;column-gap:4px}.mh-home-refresh .mh-hr-reward{width:58px;height:49px;font-size:10.5px;letter-spacing:-.07em}.mh-home-refresh .mh-hr-reward img{width:28px;height:28px}.mh-home-refresh .mh-hr-reward[data-ready] img{width:32px;height:32px}}
+@container(max-width:350px){.mh-home-refresh .mh-hr-tool em{left:17px}.mh-home-refresh>*{--hr-side:7px;--hr-gap:5px}.mh-home-refresh .mh-hr-header{grid-template-columns:minmax(0,1fr) auto 44px minmax(44px,max-content);column-gap:0;padding-inline:5px 3px}.mh-home-refresh .mh-hr-header .mh-home-avatar{flex-basis:38px;width:38px;height:38px}.mh-home-refresh .mh-hr-header .mh-home-player{gap:6px}.mh-home-refresh .mh-hr-upper{grid-template-columns:minmax(0,1fr) 90px;column-gap:4px}.mh-home-refresh .mh-hr-reward{width:58px;height:49px;font-size:10.5px;letter-spacing:-.07em}.mh-home-refresh .mh-hr-reward img{width:28px;height:28px}.mh-home-refresh .mh-hr-reward[data-ready] img{width:32px;height:32px}}
 @container(max-aspect-ratio:1) and (max-height:720px){.mh-home-refresh>*{--sg-large:102px;--sg-success:114px;--sg-small:56px}.mh-home-refresh .mh-hr-news .mh-home-band-view{height:58px}.mh-home-refresh .mh-home-masumon-layer{bottom:47%}.mh-home-refresh [data-home-raid-jack-wrap]{top:43%!important;transform:translate(-50%,-50%) scale(.82)!important}}
-@container(max-aspect-ratio:1) and (max-height:620px){.mh-home-refresh>*{--sg-large:92px;--sg-success:104px;--sg-small:50px}.mh-home-refresh .mh-hr-board.mh-home-dock{gap:9px var(--hr-gap)}.mh-home-refresh .mh-hr-stories,.mh-home-refresh .mh-hr-rewards{gap:9px}.mh-home-refresh .mh-hr-header{min-height:54px}.mh-home-refresh .mh-hr-header .mh-home-player,.mh-home-refresh .mh-hr-tool,.mh-home-refresh .mh-hr-money{height:48px;min-height:48px}.mh-home-refresh .mh-home-masumon-layer{bottom:50%}.mh-home-refresh [data-home-raid-jack-wrap]{top:41%!important;transform:translate(-50%,-50%) scale(.68)!important}}
+@container(max-aspect-ratio:1) and (max-height:620px){.mh-home-refresh>*{--sg-large:92px;--sg-success:104px;--sg-small:50px}.mh-home-refresh .mh-hr-board.mh-home-dock{gap:9px var(--hr-gap)}.mh-home-refresh .mh-hr-stories,.mh-home-refresh .mh-hr-rewards{gap:9px}.mh-home-refresh .mh-hr-header{min-height:54px}.mh-home-refresh .mh-hr-header .mh-home-player,.mh-home-refresh .mh-hr-tool,.mh-home-refresh .mh-hr-money{min-height:48px}.mh-home-refresh .mh-home-masumon-layer{bottom:50%}.mh-home-refresh [data-home-raid-jack-wrap]{top:41%!important;transform:translate(-50%,-50%) scale(.68)!important}}
 /* 助手の吹き出しを出している時は、レイドの絵を吹き出しの下(左右の入口のあいだ)へ下げる */
 .mh-home-refresh:has(.mh-hr-news>.mh-home-assistant) [data-home-raid-jack-wrap]{top:51%!important;transform:translate(-50%,-50%) scale(.92)!important}
 @container(max-aspect-ratio:1) and (max-height:720px){.mh-home-refresh:has(.mh-hr-news>.mh-home-assistant) [data-home-raid-jack-wrap]{top:55%!important;transform:translate(-50%,-50%) scale(.72)!important}}
 @container(max-aspect-ratio:1) and (max-height:620px){.mh-home-refresh:has(.mh-hr-news>.mh-home-assistant) [data-home-raid-jack-wrap]{top:60%!important;transform:translate(-50%,-50%) scale(.68)!important}}
 /* 低い縦(320×568)で台詞が長いと、吹き出しの下の「隠す」と会話のボタンが事件簿の札に乗る。顔を上に寄せ、ボタンは顔の下へ縦に並べる(低い横と同じ) */
 @container(max-aspect-ratio:1) and (max-height:620px){.mh-home-refresh .mh-hr-news>.mh-home-assistant [data-assistant-bubble]{align-items:flex-start}.mh-home-refresh .mh-hr-news>.mh-home-assistant [data-bubble-text]~span.absolute,.mh-home-refresh .mh-hr-news>.mh-home-assistant [data-assistant-bubble]>:nth-child(2)>span.absolute{bottom:auto!important;top:14px!important}.mh-home-refresh .mh-hr-news>.mh-home-assistant .mh-home-assistant-hide{top:48px!important;bottom:auto!important;left:0!important}.mh-home-refresh .mh-hr-news>.mh-home-assistant .mh-home-peer-mark{top:94px;left:7px;width:34px;height:34px;font-size:15px}}
-@container(min-width:600px) and (max-aspect-ratio:1.2){.mh-home-refresh>*{--sg-large:138px;--sg-success:154px;--sg-small:70px}.mh-home-refresh .mh-hr-header{grid-template-columns:minmax(0,1fr) auto 64px 72px}.mh-home-refresh .mh-hr-news{max-width:440px}.mh-home-refresh .mh-hr-sign--small{width:140px}}
+@container(min-width:600px) and (max-aspect-ratio:1.2){.mh-home-refresh>*{--sg-large:138px;--sg-success:154px;--sg-small:70px}.mh-home-refresh .mh-hr-header{grid-template-columns:minmax(0,1fr) auto 64px 72px}.mh-home-refresh .mh-hr-news{max-width:440px}.mh-home-refresh .mh-hr-sign--small{--hr-story-width:140px;width:140px}}
 /* 横の低い画面: 下の1列に「事件簿とカード | 入口3枚 | ミッションとギフト」を並べ、上の広場をまるごと空ける。台詞はイベントの帯の右隣 */
 @container(min-aspect-ratio:1.2) and (max-height:600px){
  .mh-home-refresh>*{--sg-large:104px;--sg-success:114px;--sg-small:54px;--hr-row:114px;--hr-band:min(284px,35cqw)}
  .mh-home-refresh .mh-hr-page{padding-left:var(--mh-sa-left,0px);padding-right:var(--mh-sa-right,0px)}
- .mh-home-refresh .mh-hr-header{min-height:52px}.mh-home-refresh .mh-hr-header .mh-home-player,.mh-home-refresh .mh-hr-tool,.mh-home-refresh .mh-hr-money{height:48px;min-height:48px}.mh-home-refresh .mh-hr-header .mh-home-avatar{width:40px;height:40px;flex-basis:40px}
+ .mh-home-refresh .mh-hr-header{min-height:52px}.mh-home-refresh .mh-hr-header .mh-home-player,.mh-home-refresh .mh-hr-tool,.mh-home-refresh .mh-hr-money{min-height:48px}.mh-home-refresh .mh-hr-header .mh-home-avatar{width:40px;height:40px;flex-basis:40px}
  .mh-home-refresh .mh-hr-upper{grid-template-columns:minmax(0,1fr) 98px}
  .mh-home-refresh .mh-hr-news{grid-template-columns:var(--hr-band) minmax(0,360px);gap:4px 10px;align-items:start}
  .mh-home-refresh .mh-hr-news>.mh-home-band{grid-column:1;grid-row:1}
@@ -195,6 +211,13 @@ button[data-quick-anywhere][data-home-refresh][data-screen="HOME"] > span{line-h
  .mh-home-refresh .mh-home-assistant [data-bubble-help-q]{width:26px;height:26px;font-size:12px}
 }
 @container(min-aspect-ratio:1.2) and (min-height:601px){.mh-home-refresh>*{--sg-large:138px;--sg-success:154px;--sg-small:66px}.mh-home-refresh .mh-hr-board.mh-home-dock{margin-inline:14px}.mh-home-refresh .mh-hr-upper{grid-template-columns:minmax(0,440px) 1fr}.mh-home-refresh .mh-hr-ribbon{justify-self:end}.mh-home-refresh .mh-hr-header{grid-template-columns:minmax(0,1fr) auto 72px 80px}.mh-home-refresh .mh-hr-sign--small{width:140px}}
+/* 縦では、空きのある中央側へ札を広げる。横一列になる時は各列の幅を守る。 */
+.mh-home-refresh .mh-hr-board .mh-hr-sign--small .mh-hr-sign-name{position:relative;min-width:0;inset:auto;bottom:3px;margin-inline:3px;padding-inline:2px}
+.mh-home-refresh .mh-hr-board .mh-hr-sign--small{display:grid;align-content:end}
+@container(aspect-ratio < 1.2){
+ .mh-home-refresh .mh-hr-board .mh-hr-sign--small{width:max-content;min-width:min(var(--hr-story-width,108px),100%);max-width:100%}
+ .mh-home-refresh .mh-hr-board .mh-hr-reward{width:max-content}
+}
 `;
 
 /* HOMEだけ、正確な数は同じ欄へ。短縮式・端数処理は既存の compactCount。押すとダイヤとブリーダーポイントの両方が正確な数になる */
@@ -231,12 +254,59 @@ const HOME_REFRESH_SIGNS = Object.freeze({
   case: { scene: 'images/home-refresh/home/case-scene.webp', cast: ['images/home-refresh/home/sorashido-case.webp'], head: 'モンヒロ', logo: '事件簿' },
   card: { scene: 'images/home-refresh/home/card-scene.webp', cast: ['images/home-refresh/home/card-back.webp', 'images/home-refresh/home/sorashido.webp'], head: 'MF', logo: 'バトルカード' },
 });
+// 文字を大きくしたとき、札を広げても入らない行だけを枠に収める。
+// 大きさを測るのは変形前の文字と枠。画像・押せる範囲・隣の列は動かさない。
+const watchHomeRefreshText = (root) => {
+  if (!root) return;
+  const labels = root.querySelectorAll('.mh-hr-type,.mh-hr-signs .mh-home-event-badge,.mh-hr-reward>span,.mh-hr-level,.mh-hr-money-row');
+  const name = root.querySelector('.mh-hr-header .mh-home-player-copy>strong');
+  // 端末の設定で字が大きく出ているか。10px の字を置いて高さで見る
+  const bigText = () => {
+    const probe = document.createElement('span');
+    probe.textContent = 'あ'; probe.setAttribute('aria-hidden', 'true');
+    probe.style.cssText = 'position:absolute;visibility:hidden;font-size:10px;line-height:1;display:block';
+    root.appendChild(probe); const h = probe.offsetHeight; probe.remove();
+    return h > 11;
+  };
+  const fit = () => {
+    root.toggleAttribute('data-hr-bigtext', bigText());
+    if (name) {
+      name.removeAttribute('data-fit');
+      for (let step = 1; step <= 2 && name.scrollWidth > name.clientWidth; step++) name.setAttribute('data-fit', String(step));
+    }
+    for (const text of labels) {
+      const box = text.parentElement;
+      if (!box || !box.clientWidth || !text.offsetWidth) continue;
+      let width = box.clientWidth, height = Infinity;
+      if (text.classList.contains('mh-hr-type')) {
+        width -= 4;
+        height = box.clientHeight - (text.querySelector('.mh-hr-logo') ? 4 : 0);
+      } else if (text.classList.contains('mh-hr-money-row')) {
+        const css = getComputedStyle(box);
+        width -= parseFloat(css.paddingLeft) + parseFloat(css.paddingRight);
+      } else if (text.classList.contains('mh-home-event-badge')) width -= 8;
+      else if (box.classList.contains('mh-hr-reward')) width -= 5;
+      if (width <= 0 || height <= 0) continue;
+      const ratio = Math.min(1, width / text.offsetWidth, height / text.offsetHeight);
+      text.style.scale = ratio < 1 ? String(ratio) : '';
+    }
+  };
+  fit();
+  if (typeof ResizeObserver === 'undefined') {
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }
+  const watcher = new ResizeObserver(fit);
+  for (const text of labels) { watcher.observe(text); watcher.observe(text.parentElement); }
+  if (name) watcher.observe(name);
+  return () => watcher.disconnect();
+};
 const HomeRefreshSignFace = ({ kind }) => {
   const art = HOME_REFRESH_SIGNS[kind], small = kind === 'case' || kind === 'card';
   return <>
     <span className="mh-hr-sign-land" aria-hidden="true"><img src={art.scene} alt="" draggable={false}/></span>
     <span className={`mh-hr-sign-pair mh-hr-sign-pair--${kind}`} aria-hidden="true">{art.cast.map(src => <img key={src} src={src} alt="" draggable={false}/>)}</span>
-    <span className="mh-hr-sign-name" aria-hidden="true"><small>{art.head}</small>{small ? <b>{art.logo}</b> : <b className="mh-hr-logo">{[...art.logo].map((c, i) => <i key={i}>{c}</i>)}</b>}</span>
+    <span className="mh-hr-sign-name" aria-hidden="true"><span className="mh-hr-type"><small>{art.head}</small>{small ? <b>{art.logo}</b> : <b className="mh-hr-logo">{[...art.logo].map((c, i) => <i key={i}>{c}</i>)}</b>}</span></span>
     <span data-home-face-spot aria-hidden="true"/>
   </>;
 };
@@ -386,6 +456,8 @@ function HomeScreenRefresh({
   // HOMEの助手コメントを出すか(2026-11-17 あっくん「助手のコメントのオンオフ」)。設定は 21-assistant.jsx の
   // HOME_ASSISTANT_COMMENT_STORE(既定は入)。「切」のときは吹き出しの枠ごと描かず、そのぶん広場が広くなる
   const homeComment=useHomeAssistantComment();
+  React.useLayoutEffect(() => watchHomeRefreshText(homeSceneRef.current),
+    [!!caseOpen, !!successEntry, !!cardBattleVisible, !!cardBattleTeaser, !!homeRhythmEventOpen, gold, breederPoints, breederName]);
   return (
 
       <main ref={homeSceneRef} className="mh-home-scene mh-home-v2 mh-home-refresh" aria-label="村の広場">
