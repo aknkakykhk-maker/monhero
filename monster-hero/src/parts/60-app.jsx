@@ -25541,7 +25541,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                             <AssistantFace who={who} size={56} accent={who.accent} expression="happy"/>
                             <span className="min-w-0 flex-1">
                               <span className="block text-[14px] font-black text-white">{who.name}</span>
-                              <span className="mt-0.5 block text-[11px] font-black leading-tight" style={{...JA_WRAP_STYLE,color:who.accent}}>{jaWrap(who.tagline||'')}</span>
+                              <span className="mt-0.5 block text-[11px] font-black leading-tight" style={{...JA_LABEL_STYLE,color:who.accent}}>{jaWrap(who.tagline||'')}</span>
                             </span>
                           </button>
                           <button type="button" aria-label={`${who.name}の詳しい紹介`} aria-expanded={open} onClick={()=>setAssistantPickOpen(open?null:who.id)} className="shrink-0 min-h-[44px] px-1 text-[11px] font-black text-slate-300 active:scale-95">詳しく{open?'▲':'›'}</button>
@@ -25549,8 +25549,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                         {open&&<div data-assistant-pick-intro className="px-3 pb-3 text-[11px] leading-snug text-slate-200">{who.intro||''}</div>}
                       </div>);})}
                   </div>
-                  <p className="w-full max-w-md mx-auto text-[9px] text-slate-500 text-center leading-tight pb-2">
-                    仲良し度は助手ごとに別々に貯まるので、あとで変えても消えません。
+                  <p className="w-full max-w-md mx-auto text-[11px] text-slate-300 text-center leading-snug pb-2" style={JA_LABEL_STYLE}>
+                    {jaWrap('仲良し度は助手ごとに別々に貯まるので、あとで変えても消えません。')}
                   </p>
                 </div>
                 {pick&&<div className="shrink-0 w-full max-w-md mx-auto pt-1" style={{paddingBottom:'env(safe-area-inset-bottom)'}}>
@@ -26678,7 +26678,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                       <AssistantFace who={who} size={52} accent={who.accent} expression={active?'happy':'normal'}/>
                       <span className="min-w-0 flex-1">
                         <b className="block text-[13px] font-black text-white">{who.name}{active&&<span className="ml-1 text-[11px]" style={{color:who.accent}}>選択中</span>}</b>
-                        <small className="block text-[11px] text-[var(--mh-muted)] leading-snug">{who.tagline||''}</small>
+                        <small className="block text-[11px] text-[var(--mh-muted)] leading-snug" style={JA_LABEL_STYLE}>{jaWrap(who.tagline||'')}</small>
                         <small className="block text-[11px] font-black mt-0.5" style={{color:who.accent}}>Lv.{lv} {t?t.title:''}</small>
                       </span>
                     </button>
