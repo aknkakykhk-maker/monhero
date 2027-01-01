@@ -1,6 +1,7 @@
 // 熟練の強さを測る(計算の遊び手)。本体のファイルは変えず、読む時だけ差し込む。
 //   node docs/progress/beat-quest-jukuren-2027-01-01/mihon/measure.js [--seeds 24] [--jobs 4] [--nos 12,16,20] [--only none,one30,…] [--lv 60 --up 2](隊の Lv と、敵の倍率の幅) [--json 出す所]
 // 出す数: 敵のライフと攻撃を同じ割合で上げていき、半分勝てる所(敵の倍率)。熟練なしの隊と比べた伸びが「敵に足す分」。手数は、敵が今のままの時
+// ※ 刀は 1/1 に作り直した(KOUKA.md)。ここの刀は前の30個のまま。新しい刀は kouka.js --tuyosa で測る
 // 測っていない働き: 動く順を替える物(無拍子・押し返し)・狙われ方(物陰)・シールドと属性(射抜き・向かい風)・次の敵への持ち越し(貫き通し・渡り鈴)・澄み切り・二重奏・成績 +3%
 'use strict';
 const { Worker, isMainThread, workerData, parentPort } = require('node:worker_threads'), fs = require('fs'), R = require('path').resolve(__dirname, '../../../..');
