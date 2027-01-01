@@ -8,14 +8,7 @@ const beatQuestJukurenOn = () => BEAT_QUEST_JUKUREN_ON === true;
 const BEAT_QUEST_JUKUREN_KEY = 'mh_beat_quest_open_jukuren_v1';
 if (BEAT_QUEST_JUKUREN_ON && typeof BEAT_QUEST_SLOT_PRIVATE !== 'undefined') BEAT_QUEST_SLOT_PRIVATE.add(BEAT_QUEST_JUKUREN_KEY); // 印を入れる時は、tools/mode/lib/beat-quest-slots.js の名簿と tools/boot/saved-value-lock.json にも足す
 
-// 敵に足す分(ライフと攻撃に同じ割合)。[話, 割合] … その話までの間は、前の行から真っすぐ増える。社長が決めるまで全部0。第1章には足さない
-//   候補: 第20話 +8%・第30話 +15% / 半分なら +5%・+9%(docs/progress/beat-quest-jukuren-2027-01-01/TEKI.md)
-const BEAT_QUEST_JUKUREN_FOE = Object.freeze([Object.freeze([10, 0]), Object.freeze([20, 0]), Object.freeze([30, 0])]);
-const beatQuestJukurenFoeUp = (no) => {
-  const T = BEAT_QUEST_JUKUREN_FOE, n = Number(no) || 0; if (!beatQuestJukurenOn() || n <= T[0][0]) return 0;
-  const i = T.findIndex(([x]) => n <= x); if (i < 0) return T[T.length - 1][1];
-  const [a, av] = T[i - 1], [b, bv] = T[i]; return av + (bv - av) * (n - a) / (b - a);
-};
+// 熟練で強くなった分を、敵には足さない(社長 r1226-853「敵は強くしなくていいよ」)
 
 // ── 熟練値 ── 1戦に入る量 = 敵の分 ×(持っているだけで0.5 + その種類の技1回ごとに0.25 × 成績)。負けは4割
 const BEAT_QUEST_JUKUREN_GAIN = Object.freeze({

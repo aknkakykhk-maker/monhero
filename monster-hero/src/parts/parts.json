@@ -667,7 +667,7 @@
     },
     {
       "file": "39-beat-quest-jukuren.jsx",
-      "role": "ビートクエストの武器の熟練の計算と保存の形だけ。公開の印 BEAT_QUEST_JUKUREN_ON(切)・熟練値の式・敵に足す分の表 BEAT_QUEST_JUKUREN_FOE(全部0)・新しいキー mh_beat_quest_open_jukuren_v1 の正規化・戦いの後に足す分。保存の読み書きは 80-screen-rhythm-quest.jsx の BEAT_QUEST_STORE",
+      "role": "ビートクエストの武器の熟練の計算と保存の形だけ。公開の印 BEAT_QUEST_JUKUREN_ON(切)・熟練値の式・新しいキー mh_beat_quest_open_jukuren_v1 の正規化・戦いの後に足す分。保存の読み書きは 80-screen-rhythm-quest.jsx の BEAT_QUEST_STORE",
       "pure": true
     },
     {
