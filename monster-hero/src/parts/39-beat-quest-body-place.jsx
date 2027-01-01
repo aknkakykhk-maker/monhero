@@ -55,6 +55,7 @@ const beatQuestBodyPut = (im, k, dx) => {
   const g = im.__bqBody, next = `${(g.x * k + dx).toFixed(2)}px ${g.y.toFixed(2)}px`, z = g.z * k, scale = Math.abs(z - 1) < 0.0005 ? '' : z.toFixed(4);
   if (im.__bqAt !== next || im.style.translate !== next) { im.style.setProperty('translate', next, g.firm ? 'important' : ''); im.__bqAt = next; }
   if (im.style.scale !== scale) im.style.scale = scale;
+  if (im.__bqIdle) beatQuestIdlePlace(im, im.__bqIdle); // 待機で揺らす絵も、同じ場所へ(39-beat-quest-idle.jsx)
 };
 // 全身の絵。芯を、絵の箱の真ん中へ寄せる。transform には手を入れない(攻撃・跳ねる動き・左右の反転とぶつからない)
 const beatQuestBodyArtOffset = (anchor, scale, w, h, iw, ih, mirrored) => {
@@ -95,7 +96,8 @@ const BeatQuestAnchoredBodyImage = ({ sp, anchor, className, src, style, scale, 
       if (room && room.isConnected) requestAnimationFrame(() => { if (room.isConnected) beatQuestBodyRoomFit(room); }); // となりが居なくなった
     };
   }, [sp, anchor, src, scale, mirrored, baked, grow, firm, after, bare, stand, mid]);
-  return <img ref={ref} data-bq-stand-art="" data-form={dataForm} data-wield={wield} data-dress={dress} className={className} src={src} alt="" draggable={false} style={style} />;
+  const body = <img ref={ref} data-bq-stand-art="" data-form={dataForm} data-wield={wield} data-dress={dress} className={className} src={src} alt="" draggable={false} style={style} />;
+  return stand && firm && typeof BeatQuestIdleArt === 'function' ? <>{body}<BeatQuestIdleArt imgRef={ref} sp={sp} src={src} cuttable={baked} mirrored={mirrored} /></> : body; // 待機の動き(39-beat-quest-idle.jsx)。じっと立つ姿だけ
 };
 // 第120話。透明な余白を除いた魔王ムーの高さを、枠の幅の59%と高さの90%の小さい方にそろえる。
 // 横幅から縦横比を保って縮め、高さの上限に当たったら下ぞろえ。攻撃・被弾の transform はそのまま使う。
