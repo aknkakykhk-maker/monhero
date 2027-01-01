@@ -24,6 +24,9 @@ const BEAT_QUEST_STAND_ART = Object.freeze({
   npc_net: { src: () => assistantById('npc_net').image },
   npc_minion: { src: () => 'images/monsters/bq-blackband-member.png' },
   npc_mia: { src: () => 'images/monster-body-s/Mia.webp' },
+  // 第3章: 箱をのぞくチェレ(第27話・箱ごと1枚)・鈴を抱くチェレ(第28話)/ 第28話の回想に立つ、小さいころのみゅあともちまる(第0章と同じ絵)
+  chere_peek: { src: () => 'images/story-guests/bq3_chere_peek.webp' }, chere_bell: { src: () => 'images/story-guests/bq3_chere_bell.webp' },
+  bq0_young_mua: { src: () => 'images/story-guests/bq0_young_mua.webp' }, bq0_mochimaru: { src: () => 'images/monsters/mocchi.png' },
   port_keeper: { src: () => BEAT_QUEST_STORY_ART[12] },
   port_hauler: { src: () => BEAT_QUEST_STORY_ART[13] },
   port_flower: { src: () => BEAT_QUEST_STORY_ART[14] },
@@ -112,7 +115,7 @@ const BeatQuestPortCue = ({ cue, wide, distant, loan, reply }) => (
 const BeatQuestPortStand = ({ script, step, port = false, island = false }) => {
   const wide = useBeatQuestWideView(); // 横画面(縦横ボタンで回した横も)
   const line = script[step] || {}, cue = port && line.portFx, isle = island && line.islandFx, foe = island && line.islandArt ? 'island' + line.islandArt : line.portArt;
-  const ids = port && (line.weaponArt || line.memory || line.bandBig) ? [] : beatQuestStandAt(script, step);
+  const ids = port && (line.weaponArt || (line.memory && !island) || line.bandBig) ? [] : beatQuestStandAt(script, step);
   // 第19話。立ち絵を引き継ぐ間は糸も残す。勝利後は最初の地の文の間に足、弓の順で外す。
   let threads = null;
   if (port && ids.includes('npc_minion')) {

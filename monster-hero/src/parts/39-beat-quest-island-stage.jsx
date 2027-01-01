@@ -26,7 +26,7 @@ const beatQuestIslandStage = (foe) => {
     const body = no === 30 ? BEAT_QUEST_ISLAND_ART.bell : beatQuestMonImg(foe.look || foe.sp);
     if (!body) return null;
     // hw … 体の半分の幅に、揺れて画面の右端で切れない分の余白を足した物 / foot … 足もとの影(39-beat-quest-foe-look.jsx と同じ測り方)
-    const hw = [.48, .4, .48, .43, .33, .47, .47, .28, .47, .42][no - 21], foot = [[52, 38, 95], [53, 26, 95], [48, 38, 95], [50, 36, 95], [58, 18, 95], [50, 38, 95], [47, 18, 95], [42, 16, 95], [50, 24, 95], [50, 38, 96]][no - 21];
+    const hw = [.48, .4, .48, .43, .33, .47, .47, .28, .47, .42][no - 21], foot = [[52, 38, 95], [53, 26, 95], [48, 38, 95], [50, 36, 95], [58, 18, 95], [50, 38, 95], [48, 38, 95], [42, 16, 95], [50, 24, 95], [50, 38, 96]][no - 21];
     const wave = no === 30, stage = { no, kind: 'island' + no, tall: { 21: 1.45, 23: 1.35, 26: 1.15 }[no] /* 背の低い体は、絵の上が空いている分だけ大きく出す */, hot: no === 28 ? [.84, .46, 1] : wave ? [.31, .88, 1] : [1, .69, .34], art: { body }, hw, foot };
     BEAT_QUEST_ISLAND_STAGE.set(no, stage);
     if (wave) beatQuestIslandPrepareWave(stage);
@@ -199,11 +199,12 @@ const beatQuestIslandRigs = (portRig, E, joint, tide, puff) => ({
     o[1]+=(7*p.lag+10*p.beat+11*p.k)*(1-E(392,708,y));
   }, [228,709]),
   island27: portRig(3.2, [.55,1.46,2.51], (o,x,y,p) => {
-    // 大蛇。札の折り目から首が伸び、穴の開いた部分を残して鈴が振れる。
-    joint(o,614,404,.046*p.wave-.066*p.k,1-E(262,506,y));
-    o[0] += p.lift*E(365,515,y)*(1-E(573,723,y));
-    joint(o,783,563,p.tip*1.4+.065*p.k,E(642,828,x)*E(395,567,y));
-  }, [780,538]),
+    // 大蛇(2027-01-01 の絵)。とぐろは地面に残し、首の付け根から頭を揺らす。右のしっぽは、鈴と荷札ごと別に振れる。
+    const neck=1-E(700,760,x);
+    joint(o,450,600,.05*p.wave-.07*p.k,(1-E(330,610,y))*neck);
+    o[0] += p.lift*E(380,500,y)*(1-E(540,640,y))*neck;
+    joint(o,760,690,p.tip*1.4+.065*p.k,E(690,780,x)*(1-E(540,700,y)));
+  }, [820,500]),
   island28: portRig(2.7, [.53,1.97], (o,x,y,p) => {
     // 弦を押さえる手と弓を引く手を分ける。
     tide(o,y,p);

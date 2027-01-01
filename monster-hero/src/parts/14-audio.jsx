@@ -171,6 +171,7 @@ const Audio_ = (() => {
     "audio/amb-abyss.mp3": "69ece3c44a9d",
     "audio/amb-brook.mp3": "7b3afa4aa7ae",
     "audio/amb-canal.mp3": "94174474df83",
+    "audio/amb-cape.mp3": "f91f68f1a66a",
     "audio/amb-cavern.mp3": "2b75e7cb29f6",
     "audio/amb-clock.mp3": "d110fc720ec6",
     "audio/amb-forest.mp3": "82f165e7ed1f",
@@ -371,6 +372,7 @@ const Audio_ = (() => {
     "audio/se-bq-bit-rock.mp3": "6d6316496cf6",
     "audio/se-bq-boss-rise.mp3": "6774bbc22131",
     "audio/se-bq-boss-slam.mp3": "e40b70c9ec29",
+    "audio/se-bq-cart-run.mp3": "dcc8d4ac223e",
     "audio/se-bq-crit-ring.mp3": "4a9f5a1be11c",
     "audio/se-bq-foe-hit-1.mp3": "317c82a8fa8f",
     "audio/se-bq-foe-hit-2.mp3": "ea992a851923",
@@ -522,6 +524,7 @@ const Audio_ = (() => {
     "audio/se-bq-s-pots.mp3": "8ed72f218eaf",
     "audio/se-bq-s-stick.mp3": "e1eb290c2fd3",
     "audio/se-bq-s-taiko.mp3": "e2d01a583d20",
+    "audio/se-bq-ship-dock.mp3": "56e00368d405",
     "audio/se-bq-title.mp3": "eabeec58229b",
     "audio/se-bq-trip.mp3": "9ccadbdfc993",
     "audio/se-bq-w-2.mp3": "adaee91ee162",
@@ -3388,7 +3391,7 @@ const Audio_ = (() => {
         // ビートクエスト第1章の場所(39-beat-quest-story-sound.jsx)。bqAir は「音が無い」場面の、ごく小さい空気の音
         bqAir: ['rec:draft-'], bqRoom: ['rec:draft'], bqCellar: ['rec:hollow-', 'rec:drip-'], bqInn: ['rec:fire-'], bqWind: ['rec:windSoft-'], bqGale: ['rec:wind-'], bqCave: ['rec:dungeon-', 'rec:drip'], bqNight: ['rec:windSoft-', 'rec:fire-'], bqLow: ['rec:hollow-'], // 音量の初めの設定(30)では環境音が曲より大きくなりやすいので、曲より下に来るよう半分の層を使う
         // 第2章から先の場所(番号21・r1226-729・745)。名前の付け方は 39-beat-quest-story-sound.jsx の BEAT_QUEST_FAR_AMB
-        bqHarbor: ['rec:harbor'], bqHarborIn: ['rec:harbor-'], bqLight: ['rec:lighthouse'], bqAbyss: ['rec:abyss'], bqIsland: ['rec:island'], bqForest: ['rec:forest'], bqInsects: ['rec:insects'], bqBrook: ['rec:brook', 'rec:forest-'],
+        bqHarbor: ['rec:harbor'], bqHarborIn: ['rec:harbor-'], bqLight: ['rec:lighthouse'], bqAbyss: ['rec:abyss'], bqIsland: ['rec:island'], bqCape: ['rec:cape'], bqForest: ['rec:forest'], bqInsects: ['rec:insects'], bqBrook: ['rec:brook', 'rec:forest-'],
         bqSquare: ['rec:square'], bqCanal: ['rec:canal'], bqCavern: ['rec:cavern', 'rec:drip-'], bqClock: ['rec:clockHall'], bqStars: ['rec:stars'], bqHall: ['rec:hall'],
         bq0Out: ['rec:windSoft'], bq0Room: ['rec:draft'], // 部屋は館の room と同じすきま風(小さい層 draft- だと環境音の幅 -42dB を下回った・12/19)
       };
@@ -3397,7 +3400,7 @@ const Audio_ = (() => {
         fire: 'audio/nv-amb-fire.mp3', windSoft: 'audio/nv-amb-wind-soft.mp3', wind: 'audio/nv-amb-wind.mp3', blizzard: 'audio/nv-amb-blizzard.mp3',
         wallWind: 'audio/nv-amb-wall-wind.mp3', draft: 'audio/nv-amb-draft.mp3', hollow: 'audio/nv-amb-hollow.mp3', dungeon: 'audio/nv-amb-dungeon.mp3',
         drip: 'audio/nv-amb-drip.mp3', boil: 'audio/nv-amb-boil.mp3',
-        harbor: 'audio/amb-harbor.mp3', lighthouse: 'audio/amb-lighthouse.mp3', abyss: 'audio/amb-abyss.mp3', island: 'audio/amb-island.mp3', forest: 'audio/amb-forest.mp3', insects: 'audio/amb-insects.mp3', brook: 'audio/amb-brook.mp3',
+        harbor: 'audio/amb-harbor.mp3', lighthouse: 'audio/amb-lighthouse.mp3', abyss: 'audio/amb-abyss.mp3', island: 'audio/amb-island.mp3', cape: 'audio/amb-cape.mp3', forest: 'audio/amb-forest.mp3', insects: 'audio/amb-insects.mp3', brook: 'audio/amb-brook.mp3',
         square: 'audio/amb-square.mp3', canal: 'audio/amb-canal.mp3', cavern: 'audio/amb-cavern.mp3', clockHall: 'audio/amb-clock.mp3', stars: 'audio/amb-stars.mp3', hall: 'audio/amb-hall.mp3',
       };
       const layers = NV_AMB_LAYERS[kind] || [];

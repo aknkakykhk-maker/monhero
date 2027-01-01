@@ -1188,5 +1188,33 @@
   "w": 240,
   "h": 240,
   "where": "ビートクエストの地図の修行の場(40〜56px で出す)"
+ },
+ "images/story-bg/bq3_spot_beach.jpg": {
+  "src": "a8d3c0c40b7ba140",
+  "out": "images/small-art/story-bg/bq3_spot_beach.jpg",
+  "w": 240,
+  "h": 240,
+  "where": "ビートクエスト第3章の地図の修行の場(40〜56px で出す)"
+ },
+ "images/story-bg/bq3_spot_grove.jpg": {
+  "src": "c8dd793bfd5056de",
+  "out": "images/small-art/story-bg/bq3_spot_grove.jpg",
+  "w": 240,
+  "h": 240,
+  "where": "ビートクエスト第3章の地図の修行の場(40〜56px で出す)"
+ },
+ "images/story-bg/bq3_spot_hill.jpg": {
+  "src": "e077a4d3d0128668",
+  "out": "images/small-art/story-bg/bq3_spot_hill.jpg",
+  "w": 240,
+  "h": 240,
+  "where": "ビートクエスト第3章の地図の修行の場(40〜56px で出す)"
+ },
+ "images/story-bg/bq3_spot_quay.jpg": {
+  "src": "063b7766573d87a1",
+  "out": "images/small-art/story-bg/bq3_spot_quay.jpg",
+  "w": 240,
+  "h": 240,
+  "where": "ビートクエスト第3章の地図の修行の場(40〜56px で出す)"
  }
 }

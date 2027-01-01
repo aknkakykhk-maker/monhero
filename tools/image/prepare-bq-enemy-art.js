@@ -32,7 +32,7 @@ const LIST = [
   ['bq3_sand_crab', 'bq3-sand-crab'],
   ['bq3_nest_bird', 'bq3-nest-bird'],
   ['bq3_hermit_crab', 'bq3-hermit-crab'],
-  ['bq3_tag_serpent', 'bq3-tag-serpent'],
+  // 荷札の大蛇は 2027-01-01 に描き直した絵へ入れ替えた(tools/art-sources/art-add-0101/1-serpent/・形はそろえ済み)。ここでは作らない
   // 第51話「砂棚の小ガニ」(2026-12-20 ぽっけ作・第51話だけ。第56話のカニは bq3-sand-crab のまま)。原本は 1000 四方の透過 webp を PNG にした物
   ['bq6_sand_shelf_crab', 'bq6-sand-shelf-crab'],
 ];

@@ -285,7 +285,7 @@
 ### 終わり
 
 ```js
-{ tint:'night', bg:'bq3_island_quay', bgm:'calm', stand:['mua'], bq0Se:['window'], islandFx:'chest', who:'mua', e:'surprise', fxText:'船が着いた。荷物はたったひとつ。屋根より高い金の箱が下りてきた', t:'白い荷札に『チェレへ』だ！ ……ちょ、どこまで大きいの！？' },
+{ tint:'night', bg:'bq3_island_quay', bgm:'calm', stand:['mua'], bq0Se:['bqDock'], shakeAt:1200, islandFx:'chest', who:'mua', e:'surprise', fxText:'船が着いた。荷物はたったひとつ。屋根より高い金の箱が下りてきた', t:'白い荷札に『チェレへ』だ！ ……ちょ、どこまで大きいの！？' },
 { stand:['mua', 'kiki'], bq0Se:['steps'], who:'kiki', e:'happy', fxText:'倉庫まで荷車の跡が2本。その間に、小さな裸足の跡が続いている', t:'途中から、駆け足になってまつよ♪' },
 ```
 
@@ -326,7 +326,7 @@
 
 ```js
 { bg:'bq3_storehouse', bgm:'calm', stand:['mua', 'kiki'], bq0Se:['strings'], islandFx:'bell', who:'kiki', e:'surprise', fxText:'紙が切れた。転がる鈴を団員が靴で止め、隊長の帽子に隠した', t:'あの帽子……見張り塔の！' },
-{ stand:['mua'], bq0Se:['cloth'], islandFx:'chest', who:'mua', e:'troubled', fxText:'ぎい。金の箱をのぞいたチェレが、はしごを下り、もう一度上ってすみまでのぞいた', t:'……薬草ひとつ。茎、手前にしてある' },
+{ stand:['mua','chere_peek'], bq0Se:['cloth'], who:'mua', e:'troubled', fxText:'ぎい。金の箱をのぞいたチェレが、はしごを下り、もう一度上ってすみまでのぞいた', t:'……薬草ひとつ。茎、手前にしてある' },
 { stand:['mua', 'atsu'], bq0Se:['steps'], islandFx:'chest', who:'atsu', e:'surprise', fxText:'{name}がはしごの横のひもをたどる。結び目は、ひとつ、ふたつ、みっつ', t:'……これ、俺のかばんのひもだ！' },
 ```
 
@@ -356,7 +356,7 @@
 { bg:'bq3_island_quay', bgm:'calm', stand:['kiki', 'atsu'], bq0Se:['cloth'], who:'kiki', e:'excited', fxText:'赤い手形のついた樽の先で、配達の荷車が溝にはまっている', t:'チェレさんが近道を教えてくれてまつ！' },
 { who:'watson', e:'normal', t:'記録しました。車輪の下の隙間を見たあつさんが、板の代わりにこちらを見ました' },
 { who:'atsu', e:'troubled', t:'ごめん、今ちょっとだけ考えた笑' },
-{ stand:['mua'], bq0Se:['steps'], who:'mua', e:'surprise', fxText:'{name}が板切れを差しこむと、荷車は配達の人を乗せたまま走りだした', t:'速っ！ そのまま船までお願いー！' },
+{ stand:['mua'], bq0Se:['bqCart'], who:'mua', e:'surprise', fxText:'{name}が板切れを差しこむと、荷車は配達の人を乗せたまま走りだした', t:'速っ！ そのまま船までお願いー！' },
 { second:'foe', bg:'bq3_island_quay', bgm:'calm', stand:['mua', 'foe2'], who:'mua', e:'excited', fxText:'走る荷車の前に、手下が樽を転がしてくる', t:'今止まったら追いつけない！ あたしたちで道あけよ！' },
 { second:'mimic', bg:'bq3_island_quay', bgm:'calm', stand:['mua', 'foe:BqMimic'], who:'mua', e:'surprise', fxText:'走る荷車に、箱が歯をむいて飛び乗った', t:'乗せるのはそこまで！ 車輪かじられる前に降ろそ！' },
 ```
@@ -373,10 +373,10 @@
 ```js
 { bg:'bq3_island_quay', bgm:'calm', stand:['mua'], bq0Se:['strings'], islandArt:'28', who:'npc_minion_boss', e:'troubled', fxText:'帽子が飛び、線が切れた。赤い手で鈴を受け止めると、チェレの腰の鍵束が鳴った', t:'お、覚えておけ！ ……そこの船、待ってくれえ！' },
 { islandArt:'28', who:'mua', e:'normal', t:'……もちまる。あの鍵の音……' },
-{ bg:'bq_town_shop', cut:'slide', bgm:'calm', stand:[], memory:true, figOut:true, bq0Se:['knock'], who:'bq0_mochimaru', e:'normal', fxText:'色のあせた道具屋。鍵束を掛け釘へ。パンで両手がふさがった父の合図は、ひじで、とん、とん', t:'外に出た人が帰ってこられるように、鍵はかけないっちー' },
-{ stand:[], memory:true, figOut:true, bq0Se:['knock'], who:'bq0_young_mua', e:'normal', fxText:'いつもはひじで返すみゅあが、その朝は先に、とん、とん。もちまるも戸に耳をつけた', t:'だったら、お父さんも、帰ってきたら入れるね' },
+{ bg:'bq_town_shop', cut:'slide', bgm:'calm', stand:['bq0_young_mua','bq0_mochimaru'], memory:true, figOut:true, bq0Se:['knock'], who:'bq0_mochimaru', e:'normal', fxText:'色のあせた道具屋。鍵束を掛け釘へ。パンで両手がふさがった父の合図は、ひじで、とん、とん', t:'外に出た人が帰ってこられるように、鍵はかけないっちー' },
+{ stand:['bq0_young_mua','bq0_mochimaru'], memory:true, figOut:true, bq0Se:['knock'], who:'bq0_young_mua', e:'normal', fxText:'いつもはひじで返すみゅあが、その朝は先に、とん、とん。もちまるも戸に耳をつけた', t:'だったら、お父さんも、帰ってきたら入れるね' },
 { bg:'bq3_island_quay', cut:'slide', bgm:'calm', stand:['mua'], bq0Se:['splashFar'], islandFx:'bell', who:'mua', e:'happy', fxText:'桟橋に波の音が戻る。みゅあの手が鈴へ伸びた', t:'チェレ、ナイス〜！ ね、みんなの箱に音を戻そっか' },
-{ stand:['mua'], bq0Se:['glass'], who:'mua', e:'troubled', fxText:'チェレが鈴を抱いて身をすくめた。がちゃん。島じゅうの箱に鍵が掛かる', t:'あっ……ごめん。いきなり手ぇ出したら、びっくりするよね' },
+{ stand:['mua','chere_bell'], bq0Se:['glass'], who:'mua', e:'troubled', fxText:'チェレが鈴を抱いて身をすくめた。がちゃん。島じゅうの箱に鍵が掛かる', t:'あっ……ごめん。いきなり手ぇ出したら、びっくりするよね' },
 { bg:'bq3_chest_cape', cut:'slide', bgm:'calm', stand:['mua', 'atsu'], islandFx:'chest', who:'atsu', e:'troubled', fxText:'岬でチェレがくるりと回った。八つだった箱が、九つになった', t:'チェレ、はしご上り直してたよな。もう一回見たら違うかもって…' },
 { islandFx:'chest', who:'mua', e:'normal', t:'……あたし、チェレに開けてもらいたい箱、ある' },
 ```

@@ -1,21 +1,22 @@
 // 宝箱の島(第3章)。港と同じ土台(foe.port)で戦う。譜面と曲は元の種族から取る。
 // 次の技は戦況のくじで決め、必ず予告する。決まった順番では動かさない。
 // 掛かっている割合は、全部、敵の札(beatQuestIslandMarks)と予告(beatQuestIslandNotice)に数字で出す。見えない補正は作らない。
+// 第23・24・27話は、単体の1発が重すぎたので技の威力を下げ、その分ライフを上げた(勝てる割合は前と同じ・社長 r1226-761)。数は docs/progress/beat-quest-ch3-2027-01-01/tools/ボスの1発を軽くする.js で測る
 const BEAT_QUEST_ISLAND_FOES = Object.freeze({
   21: beatQuestPortFoe(720, beatQuestPortMove('砂つぶて', 14),
     beatQuestPortMove('横ばさみ', 22), beatQuestPortMove('泡しぶき', 30, 'all'), beatQuestPortMove('砂浜返し', 27)),
   22: beatQuestPortFoe(720, beatQuestPortMove('枝打ち', 14),
     beatQuestPortMove('歯鳴らし', 22), beatQuestPortMove('舌巻き', 22), beatQuestPortMove('巻き舌がぶり', 27)),
   23: beatQuestPortFoe(720, beatQuestPortMove('羽根吹雪', 19, 'all'),
-    beatQuestPortMove('巣づくろい', 30, 'all'), beatQuestPortMove('くちばし突き', 22), beatQuestPortMove('ふとん羽ばたき', 34, 'all')),
+    beatQuestPortMove('巣づくろい', 30, 'all'), beatQuestPortMove('くちばし突き', 19), beatQuestPortMove('ふとん羽ばたき', 17, 'all')),
   24: beatQuestPortFoe(720, beatQuestPortMove('跳ね石', 15),
-    beatQuestPortMove('砂蹴り', 22), beatQuestPortMove('波渡り', 30, 'all'), beatQuestPortMove('八段跳び', 28)),
+    beatQuestPortMove('砂蹴り', 16), beatQuestPortMove('波渡り', 30, 'all'), beatQuestPortMove('八段跳び', 17)),
   25: beatQuestPortFoe(720, beatQuestPortMove('草笛の風', 21, 'all'),
     beatQuestPortMove('木の葉舞い', 30, 'all'), beatQuestPortMove('かご回し', 22), beatQuestPortMove('坂道つむじ風', 34, 'all')),
   26: beatQuestPortFoe(720, beatQuestPortMove('綱はじき', 16),
     beatQuestPortMove('はさみ突き', 22), beatQuestPortMove('桟橋揺らし', 30, 'all'), beatQuestPortMove('岩殻突進', 34)),
   27: beatQuestPortFoe(720, beatQuestPortMove('紙吹き矢', 16),
-    beatQuestPortMove('紙吹雪', 30, 'all'), beatQuestPortMove('とぐろ巻き', 22), beatQuestPortMove('鈴しぐれ', 36, 'all')),
+    beatQuestPortMove('紙吹雪', 30, 'all'), beatQuestPortMove('とぐろ巻き', 12.5), beatQuestPortMove('鈴しぐれ', 36, 'all')),
   28: beatQuestPortFoe(720, beatQuestPortMove('荷車突進', 22, 'all'),
     beatQuestPortMove('弓払い', 22), beatQuestPortMove('糸巻き', 30, 'all'), beatQuestPortMove('黒糸の重奏', 36, 'all')),
   29: beatQuestPortFoe(720, beatQuestPortMove('箱押し', 16),

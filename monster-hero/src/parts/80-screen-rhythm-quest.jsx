@@ -1618,10 +1618,10 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
   ]),
   // 宝箱の島。最後の1体が現在の1戦の主。地図の小窓は島の場面絵を使う。hi は第2章と同じ広げ方(Lvを上げて越えられるように)
   3: Object.freeze([
-    Object.freeze({ id: 'c3_beach', lo: 22, hi: 44, name: '貝殻の砂浜', lord: '砂浜のボス', after: 21, lv: 23, pic: 'images/story-bg/bq3_bg_beach.jpg', foes: Object.freeze(['Oboro', 'Ark', 'Undine']) }),
-    Object.freeze({ id: 'c3_grove', lo: 24, hi: 46, name: '浜の林の奥', lord: '林のボス', after: 22, lv: 25, pic: 'images/story-bg/bq3_bg_grove.jpg', foes: Object.freeze(['Ham', 'Pixie', 'BqMimic']) }),
-    Object.freeze({ id: 'c3_hill', lo: 26, hi: 48, name: '薬草畑の坂', lord: '坂のボス', after: 25, lv: 27, pic: 'images/story-bg/bq3_bg_herb_hill.jpg', foes: Object.freeze(['Ghost', 'Ham', 'Plant']) }),
-    Object.freeze({ id: 'c3_quay', lo: 28, hi: 50, name: '荷揚げ場の桟橋', lord: '桟橋のボス', after: 26, lv: 29, pic: 'images/story-bg/bq3_bg_island_quay.jpg', foes: Object.freeze(['Yaobikuni', 'Illumine', 'Monol']) }),
+    Object.freeze({ id: 'c3_beach', lo: 22, hi: 44, name: '貝殻の砂浜', lord: '砂浜のボス', after: 21, lv: 23, pic: 'images/story-bg/bq3_spot_beach.jpg', foes: Object.freeze(['Oboro', 'Ark', 'Undine']) }),
+    Object.freeze({ id: 'c3_grove', lo: 24, hi: 46, name: '浜の林の奥', lord: '林のボス', after: 22, lv: 25, pic: 'images/story-bg/bq3_spot_grove.jpg', foes: Object.freeze(['Ham', 'Pixie', 'BqMimic']) }),
+    Object.freeze({ id: 'c3_hill', lo: 26, hi: 48, name: '薬草畑の坂', lord: '坂のボス', after: 25, lv: 27, pic: 'images/story-bg/bq3_spot_hill.jpg', foes: Object.freeze(['Ghost', 'Ham', 'Plant']) }),
+    Object.freeze({ id: 'c3_quay', lo: 28, hi: 50, name: '荷揚げ場の桟橋', lord: '桟橋のボス', after: 26, lv: 29, pic: 'images/story-bg/bq3_spot_quay.jpg', foes: Object.freeze(['Yaobikuni', 'Illumine', 'Monol']) }),
   ]),
   // 炎の山 ベルカント城。絵は場面の仮置きと同じ既存素材。
   4: Object.freeze([
