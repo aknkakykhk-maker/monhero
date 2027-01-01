@@ -392,6 +392,11 @@ const beatQuestGuideSides = () => {
   const probe = document.createElement('i'); probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;width:0;height:0;padding-left:var(--mh-sa-left,0px);padding-right:var(--mh-sa-right,0px)'; document.body.appendChild(probe);
   const c = getComputedStyle(probe), out = [n(c.paddingLeft), n(c.paddingRight)]; probe.remove(); return out;
 };
+// 満杯の案内を出している間だけ body に印を付ける(結果の題の折り方を合わせる)。body:has(…) は画面全体の計算し直しを招くので使わない。
+const BeatQuestDropNoteMark = ({ value }) => {
+  React.useLayoutEffect(() => { document.body.setAttribute('data-bq-drop-note', value); return () => document.body.removeAttribute('data-bq-drop-note'); }, [value]);
+  return null;
+};
 const BeatQuestGuideSign = ({ low = false, demo = '', at = null, tap = false, inline = false, who = '', text = '', hint = '', flash = 0, onNext = null, nextProps = null, onAsk = null, onStop = null, onLater = null, quit: canQuit = true, near }) => {
   const ref = React.useRef(null), [box, setBox] = React.useState(null);
   // 吹き出しの本当の大きさを測ってから置く(字を大きくした端末・長い名前でも、はみ出さない)
@@ -409,15 +414,18 @@ const BeatQuestGuideSign = ({ low = false, demo = '', at = null, tap = false, in
   if (!at) return <div className="mhbq-gate"><div className={`mhbq-coach-bubble mhbq-gate-box${demo ? ` demo${wide ? ' wide' : ''}` : ''}`} role="dialog" aria-label="遊び方">{demo ? <BeatQuestNoteDemo kind={demo} /> : null}{body}</div><BeatQuestGuideQuit onAsk={onAsk} onStop={onStop} /></div>;
   const vh = at.turned ? window.innerWidth : window.innerHeight, vw = at.turned ? window.innerHeight : window.innerWidth, pad = tap ? 4 : 3, seat = at.hd || (at.head && at.head.width >= 84 ? at.head : null), head = at.head ? at.head.top + at.head.height : 0, qx = seat ? seat.left + seat.width / 2 : vw / 2, qy = seat ? seat.top + seat.height / 2 : 26, quit = { l: qx - 60, r: qx + 60, t: qy - 20, b: qy + 20, w: 40 }; // quit … 「案内をやめる」の札。紙を決して重ねない
   const rl = Math.max(1, at.left - pad), rt = Math.max(1, at.top - pad); // 枠は画面の中に収める
-  const beforeQuit = seat && at.el?.hasAttribute?.('data-bq-drop-capacity-coach') ? quit.l : 0;
+  const beforeQuit = !at.capBtn && seat && at.el?.hasAttribute?.('data-bq-drop-capacity-coach') ? quit.l : 0;
   // 満杯の説明を残すときの案内。横画面ボタンで回した後の幅でも、題と終了ボタンの間に置ける寸法を使う。
-  const capacity = beforeQuit ? (vw <= vh ? 'tall' : vw < 540 ? 'short' : vw < 680 ? 'compact' : 'wide') : undefined;
-  const p = box ? beatQuestGuidePlace({ tap, at: at.at || at, label: at.label, beforeQuit, pad, box, vw, vh, head, keep: low ? [...(at.keep || []), { l: vw > vh ? side[0] : vw / 2 - 62, t: vh - 58, r: vw > vh ? side[0] + 132 : vw / 2 + 62, b: vh, w: 40 }] /* 下に出す「案内をやめる」には、決して重ねない */ : [...(at.keep || []), quit], side, near }) : null;
+  const capacity = at.capBtn ? 'below' : beforeQuit ? (vw <= vh ? 'tall' : vw < 540 ? 'short' : vw < 680 ? 'compact' : 'wide') : undefined;
+  // 下の段のボタンを指す時は、すぐ上に下向きの矢印、その上に1行の案内(上にあるのは押せない「受け取る」と紙の余白)。
+  const cx = at.left + at.width / 2;
+  const p = box && at.capBtn ? { bubble: [Math.max(side[0] + 8, Math.min(vw - side[1] - 8 - box.w, cx - box.w / 2)), at.top - 52 - box.h], arrow: [cx - 22, at.top - 43], up: true } : box ? beatQuestGuidePlace({ tap, at: at.at || at, label: at.label, beforeQuit, pad, box, vw, vh, head, keep: low ? [...(at.keep || []), { l: vw > vh ? side[0] : vw / 2 - 62, t: vh - 58, r: vw > vh ? side[0] + 132 : vw / 2 + 62, b: vh, w: 40 }] /* 下に出す「案内をやめる」には、決して重ねない */ : [...(at.keep || []), quit], side, near }) : null;
   return (<>
     <div key={`r${flash}`} className={`mhbq-coach-ring${tap ? flash ? ' again' : '' : ' read'}`} style={{ left: rl, top: rt, width: Math.min(vw - 1, at.left + at.width + pad) - rl, height: Math.min(vh - 1, at.top + at.height + pad) - rt }} />
     {p && p.arrow ? <i className="mhbq-coach-arrow" style={{ left: p.arrow[0], top: p.arrow[1], '--r': p.up ? '0deg' : '180deg' }}>{beatQuestCoachArrow}</i> : null}
     {p && p.line && !low /* 止めた場面では、線が数字や顔を横切るので枠だけ */ ? <i className="mhbq-coach-line" style={{ left: p.line[0] - (p.line[2] ? 0 : 1), top: p.line[1] - (p.line[3] ? 0 : 1), width: p.line[2] || 2, height: p.line[3] || 2 }} /> : null}
-    <div ref={ref} data-beat-quest-guide="" data-bq-capacity-note={capacity} className={`mhbq-coach-bubble${tap ? '' : ' read'}`} style={{ maxWidth: capacity && vw > vh ? 148 : tap ? Math.min(300, vw - 16) : vw > vh ? (low ? 330 : 276) : Math.min(350, vw - 24), ...(p ? { left: p.bubble[0], top: p.bubble[1] } : { left: 8, top: 8, visibility: 'hidden' }) }}>{body}</div>
+    {capacity && capacity !== 'below' ? <BeatQuestDropNoteMark value={capacity} /> : null}
+    <div ref={ref} data-beat-quest-guide="" data-bq-drops-wide={at.el?.closest?.('.bqlo')?.getAttribute('data-wide') === '1' ? '' : undefined} data-bq-capacity-note={capacity} className={`mhbq-coach-bubble${tap ? '' : ' read'}`} style={{ maxWidth: at.capBtn ? vw - 16 : capacity && vw > vh ? 148 : tap ? Math.min(300, vw - 16) : vw > vh ? (low ? 330 : 276) : Math.min(350, vw - 24), ...(p ? { left: p.bubble[0], top: p.bubble[1] } : { left: 8, top: 8, visibility: 'hidden' }) }}>{body}</div>
     {canQuit ? <BeatQuestGuideQuit head={at.hd || at.head} low={low} left={low && vw > vh ? side[0] + 8 : -1} onAsk={onAsk} onStop={onStop} /> : null}
   </>);
 };
@@ -449,6 +457,12 @@ const BeatQuestCoach = () => {
     const drop = () => { cur = null; wrong = 0; setShow(null); };
     const put = (step, r, c) => {
       const x = { ownTech: r.el.getAttribute('data-tech-from') !== 'arm', name: r.name, go: r.go, foe: c.b ? c.b.foe.hp : 0 }, own = step.id === 'drops' ? r.el.getAttribute('data-bq-drop-capacity-coach') : '', text = own || (typeof step.t === 'function' ? step.t(x) : step.t);
+      // 満杯で「持ち物を減らす」(または「受け取らない」)を押してもらう案内は、横向きではそのボタンを指す。
+      // 上の帯に押し込むと字が2行目で切れ、矢印も置けなかった(844×390)。
+      const press = !own ? '' : own.includes('「持ち物を減らす」') ? '[data-beat-quest-drop-gear]' : own.startsWith('「受け取らない」') ? '[data-beat-quest-result-skip]' : '';
+      const wide = r.turned ? window.innerHeight > window.innerWidth : window.innerWidth > window.innerHeight;
+      const btn = press && wide ? r.el.closest('.bqlo')?.querySelector(press) : null;
+      if (btn) { const q = beatQuestCoachRectOf(btn); r = { ...r, left: q.left, top: q.top, width: q.width, height: q.height, bottom: q.bottom, right: q.right, at: null, capBtn: true }; }
       // 左右の向きや文字の大きさを変えた時は、紙の中の文の位置も読み直す。
       const lead = step.id === 'drops' && r.el.closest('.bqlo')?.querySelector('.bqlo-paper .lead');
       const label = lead && lead.textContent === text.split('|').join('') ? beatQuestCoachRectOf(lead) : null;
@@ -1177,10 +1191,10 @@ body[data-bq-quit-on-head] .bqr-head [data-beat-quest-result-title]{margin-right
 [data-beat-quest-coach="drops"] .mhbq-coach-bubble[data-bq-capacity-note]:not(.read){padding:1px 4px;min-height:23px}
 [data-beat-quest-coach="drops"] [data-bq-capacity-note] b{font-size:13px;line-height:1.15;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 [data-beat-quest-coach="drops"] [data-bq-capacity-note="tall"] b{font-size:12px}
-body:has([data-bq-capacity-note="short"],[data-bq-capacity-note="compact"]) .bqr-head [data-beat-quest-result-title]{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body:has([data-bq-capacity-note="short"]) .bqr-head [data-beat-quest-result-title]{flex-direction:column;align-items:flex-start;gap:0}
-body:has([data-bq-capacity-note="short"]) .bqr-head [data-beat-quest-result-title]>b{font-size:18px}
-body:has(.bqlo[data-wide="1"]) [data-beat-quest-coach="drops"] .mhbq-coach-bubble:not([data-bq-capacity-note]) b{font-size:13px;line-height:1.15;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body:is([data-bq-drop-note="short"],[data-bq-drop-note="compact"]) .bqr-head [data-beat-quest-result-title]{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body[data-bq-drop-note="short"] .bqr-head [data-beat-quest-result-title]{flex-direction:column;align-items:flex-start;gap:0}
+body[data-bq-drop-note="short"] .bqr-head [data-beat-quest-result-title]>b{font-size:18px}
+[data-beat-quest-coach="drops"] .mhbq-coach-bubble[data-bq-drops-wide]:not([data-bq-capacity-note]) b{font-size:13px;line-height:1.15;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body[data-bq-quit-on-head] .bqr-head [data-beat-quest-result-title]>b{word-break:keep-all;overflow-wrap:break-word}
 body[data-bq-quit-on-head] :is(.mhbq,.mhbq-map,.mhqg) .mh-screen-head h2{visibility:hidden} /* 札のうしろに画面の名前がのぞかない */
 .mhbq-coach-bubble{position:fixed;box-sizing:border-box;width:max-content;display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:14px;border:2px solid #fde047;background:#1e1a36;color:#fff;box-shadow:0 4px 0 #0e0a20;animation:mhbqCoachIn .25s ease-out both}

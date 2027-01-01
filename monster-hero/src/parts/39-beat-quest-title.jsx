@@ -208,8 +208,7 @@ const BQ_TITLE_CSS = `
 .bqtt-top{position:absolute;z-index:4;top:calc(var(--mh-sa-top,0px) + 8px);right:calc(var(--mh-sa-right,0px) + 8px);display:flex;gap:8px;align-items:flex-start}
 .bqtt-skip{min-height:44px;min-width:44px;padding:0 12px;border:1px solid rgba(255,255,255,.4);border-radius:12px;background:rgba(20,14,36,.72);color:#fff6dc;font-size:13px;font-weight:900;white-space:nowrap}
 .bqtt-skip:active{transform:translateY(2px)}
-.bqtt-line{position:absolute;display:flex;justify-content:center;white-space:nowrap;z-index:2;left:0;right:0;text-align:center;margin:0;padding:0 16px;font-family:serif;font-weight:900;letter-spacing:.08em;color:#fffdf2;text-shadow:0 0 4px #1b1026,0 2px 0 #1b1026,0 0 14px #1b1026;animation:bqttLine 1.1s ease-out both;pointer-events:none}
-.bqtt-line>span{flex:none}
+.bqtt-line{position:absolute;white-space:nowrap;z-index:2;left:0;right:0;text-align:center;margin:0;padding:0 16px;font-family:serif;font-weight:900;letter-spacing:.08em;color:#fffdf2;text-shadow:0 0 4px #1b1026,0 2px 0 #1b1026,0 0 14px #1b1026;animation:bqttLine 1.1s ease-out both;pointer-events:none}
 .bqtt button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @keyframes bqttUp{from{opacity:0;margin-top:14px}to{opacity:1;margin-top:0}}
 @keyframes bqttLine{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}} /* 字の間は動かさない(出はじめに2行へ折れた・r1226-266) */
@@ -294,11 +293,12 @@ const BeatQuestTitle = ({ cont = '', trip = true, trial = false, again = false, 
     const next = bqTripStops().find((x) => x > r.t + 0.15); if (next == null || next >= BQ_TRIP_T.end) { finish(); return; } r.t = next; r.at = performance.now(); sound(BQ_TRIP_SE, 0);
   };
   // タイトルを開いた後で字の大きさが変わることもある。字の幅が変わった時だけ測り直す。
-  // 旅の最後の言葉は外側の登場アニメーションを保ち、内側の1行を左右の余白に収める。
+  // 旅の最後の言葉は登場アニメーション(transform)を保つため、入りきらない時は字の大きさで1行に収める。
+  const lineSize = box ? Math.max(20, Math.min(34, box.W * (box.wide ? 0.04 : 0.066))) : 20;
   React.useLayoutEffect(() => {
     if (!box || !root.current) return;
     const title = root.current.querySelector('.bqtt-words');
-    const caption = root.current.querySelector('.bqtt-line>span');
+    const caption = root.current.querySelector('.bqtt-line');
     if (!title && !caption) return;
     const fit = () => {
       if (title) {
@@ -306,8 +306,9 @@ const BeatQuestTitle = ({ cont = '', trip = true, trial = false, again = false, 
         title.style.transform = w > max + 1 ? `translateX(-50%) scale(${max / w})` : '';
       }
       if (caption) {
-        const w = caption.offsetWidth, max = Math.max(1, box.W - 32);
-        caption.style.transform = w > max ? `scale(${max / w})` : '';
+        caption.style.fontSize = `${lineSize}px`;
+        const over = caption.scrollWidth - caption.clientWidth; // はみ出した分。transform の影響を受けない
+        if (over > 0) caption.style.fontSize = `${lineSize * Math.max(0.5, (caption.clientWidth - 32) / (caption.scrollWidth - 32))}px`;
       }
     };
     fit();
@@ -327,7 +328,7 @@ const BeatQuestTitle = ({ cont = '', trip = true, trial = false, again = false, 
         <div className="bqtt-words" style={{ left: box.words.x, top: box.words.y, minWidth: box.logo.w - 24 }}><p style={{ fontSize: big }}>演奏で戦う RPG</p>{trial ? <span className="bqtt-tag" data-beat-quest-trial-badge>体験版<i />第1章</span> : null}</div>
         {menu ? <div className="bqtt-act bqtt-menu" style={{ left: box.btn.x, top: box.btn.y, width: box.btn.w }} onClick={(e) => e.stopPropagation()}>{menu}</div> : <div className="bqtt-act" style={{ left: box.btn.x, top: box.btn.y, width: box.btn.w }}><PlateButton data-beat-quest-opening-go data-ui-se="decide" disabled={phase === 'wait'} onClick={(e) => { if (e && e.stopPropagation) e.stopPropagation(); void go(); }}>{cont ? <span>つづきから<small>{cont}</small></span> : 'はじめから'}</PlateButton></div>}
       </> : null}
-      {line && box ? <p className="bqtt-line" data-beat-quest-trip-line style={{ top: box.H * (box.wide ? 0.1 : 0.17), fontSize: Math.max(20, Math.min(34, box.W * (box.wide ? 0.04 : 0.066))) }}><span>{BQ_TRIP_LINE}</span></p> : null}
+      {line && box ? <p className="bqtt-line" data-beat-quest-trip-line style={{ top: box.H * (box.wide ? 0.1 : 0.17), fontSize: lineSize }}>{BQ_TRIP_LINE}</p> : null}
       {onBack ? <button type="button" className="bqtt-skip bqtt-back" data-beat-quest-title-back onClick={(e) => { e.stopPropagation(); r.over = true; hush(); try { if (r.back) Audio_.playBGM(r.back); } catch (_) {} onBack(); }}>← 戻る</button> : null}
       <div className="bqtt-top" onClick={(e) => e.stopPropagation()}>
         {again || phase === 'trip' ? <button type="button" data-beat-quest-opening-skip className="bqtt-skip" onClick={finish}>スキップ</button> : null}

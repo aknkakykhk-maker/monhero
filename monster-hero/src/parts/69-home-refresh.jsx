@@ -10,8 +10,10 @@ const HOME_REFRESH_CSS = `
 .mh-home-refresh .mh-hr-header .mh-home-player{display:flex;align-items:center;gap:8px;min-width:0;width:100%;height:auto;min-height:56px;padding:2px 0;background:none;border:0;border-radius:10px;box-shadow:none;backdrop-filter:none;text-align:left}
 .mh-home-refresh .mh-hr-header .mh-home-avatar{flex:0 0 42px;width:42px;height:42px;margin:0}
 .mh-home-refresh .mh-hr-header .mh-home-player-copy{flex:1 1 0;min-width:0;overflow:visible}
-.mh-home-refresh .mh-hr-header .mh-home-player-copy strong{display:block;max-width:none;overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;word-break:break-all;font-size:13px;line-height:1.25;font-weight:800;color:var(--hr-ink)}
-.mh-home-refresh .mh-hr-header .mh-home-player-copy strong[data-long]{font-size:11px;letter-spacing:-.04em}
+/* 名前は1行。入らない時は端末の拡大を外し、次に1段小さくする(watchHomeRefreshText)。それでも長い名前は「…」 */
+.mh-home-refresh .mh-hr-header .mh-home-player-copy strong{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:1.25;font-weight:800;color:var(--hr-ink)}
+.mh-home-refresh .mh-hr-header .mh-home-player-copy strong[data-long],.mh-home-refresh .mh-hr-header .mh-home-player-copy strong[data-fit="2"]{font-size:11px;letter-spacing:-.04em}
+.mh-home-refresh .mh-hr-header .mh-home-player-copy strong[data-fit]{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .mh-home-refresh .mh-hr-level{display:flex;width:max-content;transform-origin:left center;align-items:baseline;gap:3px;line-height:1;margin-top:3px;color:#ffd96a;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mh-home-refresh .mh-hr-level span{font-size:11px;font-weight:900}
 .mh-home-refresh .mh-hr-level strong,.mh-home-refresh .mh-hr-header .mh-home-player-copy .mh-hr-level strong{display:inline;font-size:24px;font-weight:950;line-height:1;letter-spacing:-.02em;color:inherit;white-space:nowrap;text-shadow:0 2px 0 #4a2f05}
@@ -254,7 +256,12 @@ const HOME_REFRESH_SIGNS = Object.freeze({
 const watchHomeRefreshText = (root) => {
   if (!root) return;
   const labels = root.querySelectorAll('.mh-hr-type,.mh-hr-signs .mh-home-event-badge,.mh-hr-reward>span,.mh-hr-level,.mh-hr-money-row');
+  const name = root.querySelector('.mh-hr-header .mh-home-player-copy>strong');
   const fit = () => {
+    if (name) {
+      name.removeAttribute('data-fit');
+      for (let step = 1; step <= 2 && name.scrollWidth > name.clientWidth; step++) name.setAttribute('data-fit', String(step));
+    }
     for (const text of labels) {
       const box = text.parentElement;
       if (!box || !box.clientWidth || !text.offsetWidth) continue;
@@ -279,6 +286,7 @@ const watchHomeRefreshText = (root) => {
   }
   const watcher = new ResizeObserver(fit);
   for (const text of labels) { watcher.observe(text); watcher.observe(text.parentElement); }
+  if (name) watcher.observe(name);
   return () => watcher.disconnect();
 };
 const HomeRefreshSignFace = ({ kind }) => {
@@ -437,7 +445,7 @@ function HomeScreenRefresh({
   // HOME_ASSISTANT_COMMENT_STORE(既定は入)。「切」のときは吹き出しの枠ごと描かず、そのぶん広場が広くなる
   const homeComment=useHomeAssistantComment();
   React.useLayoutEffect(() => watchHomeRefreshText(homeSceneRef.current),
-    [!!caseOpen, !!successEntry, !!cardBattleVisible, !!cardBattleTeaser, !!homeRhythmEventOpen, gold, breederPoints]);
+    [!!caseOpen, !!successEntry, !!cardBattleVisible, !!cardBattleTeaser, !!homeRhythmEventOpen, gold, breederPoints, breederName]);
   return (
 
       <main ref={homeSceneRef} className="mh-home-scene mh-home-v2 mh-home-refresh" aria-label="村の広場">
