@@ -12799,7 +12799,7 @@ const ASSISTANT_RHYTHM_GRAND_OPEN_STORY = [
   { who:'mua',       e:'excited',  bg:'monhero_plaza', fxText:'広場いっぱいに、風船と旗が飾られている', t:'みんな、準備できた〜！？ 今日はまぢで特別な日ぢゃん！' },
   { who:'kiki',      e:'happy',    t:'はいでつ！ 今日は、モンヒロビートの本オープンの日でつ♪♪' },
   { who:'dra',       e:'happy',    t:'えへへ、おで、ちょっと早起きしたからな。飾りつけ、がんばったぞ' },
-  { who:'erubin',    e:'happy',    t:'ドラちゃん、朝からずっと風船ふくらませてたもんね笑 さすがだよー' },
+  { who:'erubin',    e:'happy',    t:'ドラちゃん、朝からずっと、風船ふくらませてたもんね笑 さすがだよー' },
   { who:'sorashido', e:'excited',  t:'風船、ぜんぶで88個です！ 自分、ちゃんと数えました笑' },
   { who:'kyuko',     e:'troubled', t:'ばこちゃん、数えるとこそこぉ？ 笑 ほい、はやく始めよ〜' },
   // ---- ② ふりかえり ----
