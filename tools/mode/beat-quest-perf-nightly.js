@@ -9,6 +9,7 @@
 //   node tools/mode/beat-quest-perf-nightly.js --base <ref>              … <ref> の版と手元を比べる(各2回・iPhone の形・遠征1回・番30まで)
 //   node tools/mode/beat-quest-perf-nightly.js --base <ref> --changed    … ビートクエスト・演奏の部品・音のプログラムが変わっていなければ「対象外」で終わる
 //   --runs N(既定2・交互に元→先→先→元…・2回の平均で比べる)/ --turns N(既定30)/ --json <file> 結果を書く / --device iphone|android
+//   --long-runs N(既定3)… 演奏の外の長い仕事を測る回数。手元で道具が通るかだけを見る時に 1 にする
 // 測るのは tools/mode/beat-quest-route-measure.js(落ちる件の担当が作った道順・物差しは tools/run/repeat-memory-measure.js と同じ)。
 // 【NG の決まり】(番の数は戦いの乱数で変わるので、長い仕事は1番あたりで比べる)
 //   ・描画−buf のいちばん高い所が 元 + REND_MB を超えた(#9910 の決まり「main を超えない・+10MB 以内」)
@@ -30,7 +31,7 @@ const flag = (name) => process.argv.includes(`--${name}`);
 const SEED = Number(arg('seed', 20261213)) || 20261213;
 const REND_MB = 10;                         // 描画−buf のいちばん高い所: 元 +10MB まで
 const PRESS_RATIO = 0.25, PRESS_MIN = 40;   // 技を押した直後の長い仕事(中央値)
-const LONG_RUNS = 3, LONG_LIMIT_MIN = 5;    // 演奏の外の長い仕事: 各3回・1回5分で打ち切る(ふつうは約1分)
+const LONG_RUNS = Math.max(1, Number(arg('long-runs', 3)) || 3), LONG_LIMIT_MIN = 5; // 演奏の外の長い仕事: 各3回・1回5分で打ち切る(ふつうは約1分)
 const PLAY_RATIO = 0.25, PLAY_MIN = 30;     // 演奏中の長い仕事の合計(1番あたり ms)
 // これらのファイルが変わった時だけ比べる(--changed)。ビートクエストの部品・演奏の部品・音・描き方
 const WATCH = ['monster-hero/src/parts/39-beat-quest', 'monster-hero/src/parts/80-screen-rhythm-quest', 'monster-hero/src/parts/30-rhythm-',
