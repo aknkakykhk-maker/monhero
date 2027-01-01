@@ -9,26 +9,35 @@ ${RF_H} [data-mh-slot-name]:has(~* .mh-soul-aura){position:relative;z-index:40;b
 ${RF_H} .mh-spin-disc{position:relative;margin:0 auto}${RF_H} .mh-spin-disc>canvas{position:absolute}${RF_H} .mh-spin-disc:not([data-ready])>canvas{visibility:hidden}
 ${RF_H} .mh-spin-disc-on{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 /* ---- 強化の画面 ---- */
-${RF_H} .mh-enh-stage{position:relative;flex:none;height:clamp(132px,22vh,200px);margin-bottom:8px;border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px #e0ad45,0 0 0 3.5px #0a0d0c}
+${RF_H} .mh-enh-stage{--enh-stage-h:clamp(132px,22vh,200px);position:relative;flex:none;min-height:var(--enh-stage-h);margin-bottom:8px;border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px #e0ad45,0 0 0 3.5px #0a0d0c}
 ${RF_H} .mh-enh-stage>.mh-enh-bg{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 46%;filter:none}
 ${RF_H} .mh-enh-stage::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#07100d00 34%,#07100dd9 62%)}
 ${RF_H} .mh-enh-stage>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}${RF_H} .mh-enh-front{z-index:3}
-${RF_H} .mh-enh-mon{position:absolute;z-index:2;left:7%;bottom:11%;height:58%;aspect-ratio:1}
+${RF_H} .mh-enh-mon{position:absolute;z-index:2;left:7%;bottom:11%;height:calc(var(--enh-stage-h) * .58);aspect-ratio:1}
 ${RF_H} .mh-enh-mon :is(img,canvas){object-position:50% 100%}${RF_H} .mh-enh-lit{position:absolute;inset:0;opacity:0;filter:brightness(0) invert(1);pointer-events:none}
-${RF_H} .mh-enh-info{position:absolute;z-index:4;right:12px;top:0;bottom:0;width:52%;display:flex;flex-direction:column;justify-content:center;gap:2px;text-align:right;font-weight:900}
-${RF_H} .mh-enh-info h3{margin:0;font-size:16px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff3cf}
-${RF_H} .mh-enh-info p{margin:0;font-size:11px;color:#d6e2da}
+/* 名前や所持数の行が増えたら、その高さまで帯を伸ばす。左の絵は元の高さを基準にする。 */
+${RF_H} .mh-enh-info{position:relative;z-index:4;right:12px;margin-left:auto;min-height:inherit;box-sizing:border-box;padding-block:4px;width:52%;display:flex;flex-direction:column;justify-content:center;gap:2px;text-align:right;font-weight:900}
+${RF_H} .mh-enh-info h3{flex:none;margin:0;font-size:16px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff3cf}
+${RF_H} .mh-enh-info p{margin:0;line-height:1.18;font-size:11px;color:#d6e2da}
 ${RF_H} .mh-enh-power{display:grid;justify-items:end;margin-top:4px;line-height:1.1;font-variant-numeric:tabular-nums}${RF_H} .mh-enh-info small{font-size:11px;color:#e9dfc4}
 ${RF_H} .mh-enh-power>b{font-size:30px;color:#ffe08a;text-shadow:0 2px 3px #000}${RF_H} .mh-enh-power>span{font-size:20px;color:#fde047;text-shadow:0 1px 3px #000}${RF_H} .mh-enh-power i{margin-right:4px;font-size:11px;font-style:normal}${RF_H} .mh-enh-power u{margin-left:6px;font-size:13px;text-decoration:none;color:#a7f3d0}
 ${RF_H} .mh-enh-points{align-self:flex-end;display:flex;align-items:baseline;gap:5px;margin-top:5px;padding:3px 10px;border-radius:9px;background:${RF_POLISH};box-shadow:inset 0 1px 3px #000,0 0 0 1px #e0ad45;font-variant-numeric:tabular-nums}${RF_H} .mh-enh-points b{font-size:20px;line-height:1.2;color:#fff}
 ${RF_H} .mh-enh-power>b>i{margin:0 4px;font-size:13px}
 ${RF_H} .mh-enh-chips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}${RF_H} .mh-enh-chips b{font-size:16px}
+${RF_H} .mh-enh-chips .mh-enh-points{align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:0 4px;max-width:100%}
+${RF_H} .mh-enh-chips small{white-space:nowrap;line-height:1.15}
 /* 高さ601〜760(iPhone SE など): 舞台が低く、数の札が2段になると名前が押しつぶされて消えていた。名前は縮めず、数字の方を小さくする */
 @media(min-width:360px) and (min-height:601px) and (max-height:760px){${RF_H} [data-mh-offering] .mh-enh-info :is(h3,p){flex:none}${RF_H} [data-mh-offering] .mh-enh-info{gap:1px}${RF_H} [data-mh-offering] .mh-enh-power{margin-top:1px}${RF_H} [data-mh-offering] .mh-enh-power>b{font-size:22px}${RF_H} [data-mh-offering] .mh-enh-chips{gap:3px}${RF_H} [data-mh-offering] .mh-enh-chips .mh-enh-points{margin-top:1px;padding:0 8px}${RF_H} [data-mh-offering] .mh-enh-chips b{font-size:14px}}
 /* 背の低い画面・幅320: 舞台を低くし、数字を小さくまとめる(名前は見出しか一覧で分かるので省く) */
-@media(max-height:600px),(max-width:359px){${RF_H} .mh-enh-stage{height:112px}${RF_H} .mh-enh-info h3{display:none}${RF_H} .mh-enh-info{gap:1px;width:56%}${RF_H} .mh-enh-power{margin-top:1px}${RF_H} .mh-enh-power>b{font-size:20px}${RF_H} .mh-enh-power>span{font-size:16px}${RF_H} .mh-enh-points{margin-top:2px;padding:1px 7px}${RF_H} .mh-enh-points b{font-size:16px}${RF_H} .mh-enh-chips{gap:2px}${RF_H} .mh-enh-chips .mh-enh-points{margin-top:1px;padding:0 6px}${RF_H} .mh-enh-chips b,${RF_H} .mh-enh-chips small{font-size:11px;white-space:nowrap}${RF_H} [data-soul-trait-party-preview]>:last-child:not(.grid){display:none}}
-@media(max-height:600px),(max-width:359px){${RF_H} [data-mh-offering] .mh-enh-stage{height:130px}${RF_H} [data-mh-offering] .mh-enh-info h3{display:block;font-size:14px;line-height:1.3}}
-@media(max-width:359px) and (orientation:portrait){${RF_H} [data-mh-offering] .mh-enh-stage{height:120px;margin-bottom:6px}${RF_H} [data-mh-offering] .mh-enh-info{gap:0}${RF_H} [data-mh-offering] .mh-enh-info h3{line-height:1.2}${RF_H} [data-mh-offering]>.mh-scroll>*+*{margin-top:8px!important}${RF_H} [data-mh-offering]>.mh-scroll>.mh-panel{padding:6px 8px}${RF_H} [data-mh-offering] .mh-panel>*+*{margin-top:6px!important}${RF_H} [data-mh-offering] [data-offering-diamond-input]{min-height:44px;padding-block:6px}${RF_H} [data-mh-offering] .mh-panel button{font-size:11px;white-space:nowrap}}
+@media(max-height:600px),(max-width:359px){${RF_H} .mh-enh-stage{--enh-stage-h:112px}${RF_H} .mh-enh-info h3{display:none}${RF_H} .mh-enh-info{gap:1px;width:56%}${RF_H} .mh-enh-power{margin-top:1px}${RF_H} .mh-enh-power>b{font-size:20px}${RF_H} .mh-enh-power>span{font-size:16px}${RF_H} .mh-enh-points{margin-top:2px;padding:1px 7px}${RF_H} .mh-enh-points b{font-size:16px}${RF_H} .mh-enh-chips{gap:2px}${RF_H} .mh-enh-chips .mh-enh-points{margin-top:1px;padding:0 6px}${RF_H} .mh-enh-chips b,${RF_H} .mh-enh-chips small{font-size:11px;white-space:nowrap}${RF_H} [data-soul-trait-party-preview]>:last-child:not(.grid){display:none}}
+@media(max-height:600px),(max-width:359px){${RF_H} [data-mh-offering] .mh-enh-stage{--enh-stage-h:130px}${RF_H} [data-mh-offering] .mh-enh-info h3{display:block;font-size:14px;line-height:1.3}}
+@media(max-width:359px) and (orientation:portrait){${RF_H} [data-mh-offering] .mh-enh-stage{--enh-stage-h:120px;margin-bottom:6px}${RF_H} [data-mh-offering] .mh-enh-info{gap:0}${RF_H} [data-mh-offering] .mh-enh-info h3{line-height:1.2}${RF_H} [data-mh-offering]>.mh-scroll>*+*{margin-top:8px!important}${RF_H} [data-mh-offering]>.mh-scroll>.mh-panel{padding:6px 8px}${RF_H} [data-mh-offering] .mh-panel>*+*{margin-top:6px!important}${RF_H} [data-mh-offering] [data-offering-diamond-input]{min-height:44px;padding-block:6px}${RF_H} [data-mh-offering] .mh-panel button{font-size:11px;white-space:nowrap}}
+/* 568×320などでは左の帯に所持数を1行ずつ置ける幅を渡し、戻ると題を同じ行に置く。 */
+${rfLand(`R [data-mh-offering]:has(>.mh-scroll){grid-template-columns:minmax(0,max(36%,min(48%,264px))) minmax(0,1fr)}
+R [data-mh-offering]>.mh-screen-head:not(:has(>:nth-child(3)))>.flex-1{flex-basis:64px}
+R [data-mh-offering] .mh-enh-info{right:8px;width:58%;gap:0}
+R [data-mh-offering] .mh-enh-info :is(h3,p){line-height:1.15}
+R [data-mh-offering] .mh-enh-chips .mh-enh-points{padding-inline:3px}`,420)}
 ${RF_H} [data-mh-reincarnate-skill] .mhp-hero.stage{height:clamp(180px,29vh,244px)}${RF_H} :is([data-mh-reincarnate-skill],[data-mh-offering])>.mh-scroll{padding-bottom:24px;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),#0000);mask-image:linear-gradient(#000 calc(100% - 22px),#0000)}
 /* 魂格特性・お布施: 区切りのタブと、足のボタン */
 ${RF_H} :is([data-soul-trait-screen],[data-mh-offering]) [role="tab"]{border:0;border-radius:9px;font-size:13px;color:#9fb0a6;background:linear-gradient(#0006,#0000 45%),#1a2723;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #47574f!important}
@@ -111,7 +120,7 @@ ${RF_H} [data-soul-trait-screen]>.mh-screen-footer>div>div{padding:2px 0;border:
 ${RF_H} [data-soul-trait-screen] [role="dialog"]>div{border-radius:16px}${RF_H} [data-soul-trait-screen] [role="dialog"] button.rounded-full{border-radius:9px;color:#fff6dc;background:#0b1512;box-shadow:0 0 0 1px #8ea59a}${RF_H} [data-soul-trait-screen] [role="dialog"] .rounded-xl.border{border-color:#6f857a;background:#0b1512}
 ${RF_H} [data-soul-trait-screen]>.mh-screen-footer button{min-height:44px;padding:0 9px}
 @media(max-width:359px){${RF_H} [data-soul-trait-screen]>.mh-screen-footer>div>div>div:first-child{letter-spacing:-.08em}${RF_H} [data-soul-trait-screen]>.mh-screen-footer button{padding:0 5px;letter-spacing:-.06em}${RF_H} [data-soul-trait-card].mh-panel{min-height:128px}${RF_H} [data-soul-trait-list]>[data-soul-trait-card].mh-panel.mh-panel{background-size:auto,58px 58px,58px 58px,240px,auto,auto;background-position:0 0,calc(100% + 16px) 46px,calc(100% + 16px) 46px,40px 90px,0 0,0 0}}
-${rfLand(`R [data-soul-trait-party-preview]{margin-bottom:4px;padding-block:3px}R [data-soul-trait-screen] [role="tablist"]{margin-bottom:4px}R [data-soul-trait-screen] .mh-enh-stage{height:100px;margin-bottom:5px}R [data-soul-trait-party-preview-empty],R [data-soul-trait-locked]{margin-bottom:5px;padding-block:3px}R [data-soul-trait-screen]>.mh-screen-footer>div{flex-direction:column;align-items:stretch;gap:2px}R [data-soul-trait-screen]>.mh-screen-footer>div>div{display:flex;justify-content:space-between;padding:0 2px}`)}
+${rfLand(`R [data-soul-trait-party-preview]{margin-bottom:4px;padding-block:3px}R [data-soul-trait-screen] [role="tablist"]{margin-bottom:4px}R [data-soul-trait-screen] .mh-enh-stage{--enh-stage-h:100px;margin-bottom:5px}R [data-soul-trait-party-preview-empty],R [data-soul-trait-locked]{margin-bottom:5px;padding-block:3px}R [data-soul-trait-screen]>.mh-screen-footer>div{flex-direction:column;align-items:stretch;gap:2px}R [data-soul-trait-screen]>.mh-screen-footer>div>div{display:flex;justify-content:space-between;padding:0 2px}`)}
 ${RF_H} [data-soul-trait-card]{position:relative;overflow:hidden}
 ${RF_H} .mh-gain-light{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,#fff6,#9adcffcc 55%,#54bcff2e);box-shadow:inset 0 0 0 2px #d5f0ff;animation:mhEnhPulse 1.1s ease-out both}
 @media(prefers-reduced-motion:reduce){${RF_H} .mh-gain-light{display:none}}
@@ -139,7 +148,35 @@ ${RF_H} .mh-enh-foot{display:grid;grid-template-columns:96px minmax(0,1fr);gap:4
 @keyframes mhEnhNum{0%{transform:scale(1.8);color:#fde047}60%{transform:none;color:#fde047}100%{color:#fff}}
 ${RF_H} .mh-enh-row.is-pulse{position:relative;overflow:hidden}${RF_H} .mh-enh-row.is-pulse::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,#fff6,#ffe08acc 55%,#ffd2572e);box-shadow:inset 0 0 0 2px #ffe9a0;animation:mhEnhPulse 1s ease-out both}${RF_H} .mh-enh-row.is-pulse .mh-enh-value b{transform-origin:0 60%;animation:mhEnhNum 1.1s cubic-bezier(.2,1.2,.4,1) both}
 @media(prefers-reduced-motion:reduce){${RF_H} .mh-enh-row.is-pulse::after{display:none}${RF_H} .mh-enh-row.is-pulse .mh-enh-value b{animation:none}}
-@media(max-width:359px){${RF_H} .mh-enh-row{grid-template-columns:44px minmax(0,1fr) 44px 38px 44px;gap:2px;padding-left:6px}${RF_H} .mh-enh-value b{font-size:13px}${RF_H} .mh-enh-value strong{font-size:16px}${RF_H} .mh-enh-label{font-size:11px}${RF_H} .mh-enh-power>b{font-size:24px}${RF_H} .mh-enh-foot{grid-template-columns:84px minmax(0,1fr)}}
+@media(max-width:359px){${RF_H} .mh-enh-row{grid-template-columns:44px minmax(0,1fr) 44px 38px 44px;gap:2px;padding-left:6px}${RF_H} .mh-enh-value b{font-size:13px}${RF_H} .mh-enh-value strong{font-size:16px}${RF_H} .mh-enh-label{font-size:11px}${RF_H} .mh-enh-power>b{font-size:24px}}
+/* 強化と魂格特性: 文字を大きくしても題と戻るボタン、切り替えの字どうしが重ならないようにする。 */
+${RF_H} :is([data-mh-screen]:has(>[data-transcend-enhance-tabs]),[data-soul-trait-screen])>.mh-screen-head{flex-wrap:wrap;row-gap:1px}
+${RF_H} :is([data-mh-screen]:has(>[data-transcend-enhance-tabs]),[data-soul-trait-screen])>.mh-screen-head>.flex-1{flex-basis:max-content;max-width:100%}
+${RF_H} [data-soul-trait-screen]>.mh-screen-head>.flex-1{flex-basis:6em}
+${RF_H} [data-soul-trait-screen]>.mh-screen-head>div:last-child{margin-left:auto}
+/* 縦の短い画面は説明で高さが埋まるので、一覧と下の操作まで画面ごと送る。 */
+@media(orientation:portrait){
+${RF_H} [data-soul-trait-screen]{overflow-y:auto}
+${RF_H} [data-soul-trait-screen]>[data-soul-trait-list]{min-height:156px}
+}
+@media(orientation:portrait) and (max-height:719px){
+${RF_H} [data-soul-trait-screen]>[data-soul-trait-list]{flex:none;overflow-y:visible;height:max-content}
+}
+${RF_H} [data-transcend-enhance-tabs]{grid-template-columns:minmax(0,4fr) minmax(0,4fr) minmax(0,5fr);gap:4px}
+${RF_H} [data-transcend-enhance-tabs] .mh-tab{white-space:normal;min-width:0;padding-inline:0;text-wrap:balance;word-break:auto-phrase}
+${RF_H} :is(.mh-enh-foot,.mh-enh-tools,.mh-enh-intro) button{line-height:1.3;min-width:0;padding-inline:4px;white-space:normal;text-wrap:balance;word-break:auto-phrase}
+${RF_H} .mh-enh-foot button>span{min-width:0;max-width:100%;white-space:normal;word-break:normal;overflow-wrap:anywhere;text-wrap:balance}
+/* 特性の長い説明と必要Pの行を札の中に収める。 */
+${RF_H} [data-soul-trait-list]{grid-auto-rows:max-content}
+${RF_H} [data-soul-trait-list]>[data-soul-trait-card].mh-panel>div{flex-shrink:0}
+${RF_H} [data-soul-trait-card]>div:last-of-type{flex-wrap:wrap}
+${rfLand(`R :is([data-mh-screen]:has(>[data-transcend-enhance-tabs]),[data-soul-trait-screen]):has(>.mh-scroll){grid-template-columns:minmax(0,max(36%,min(48%,264px))) minmax(0,1fr)}
+R :is([data-mh-screen]:has(>[data-transcend-enhance-tabs]),[data-soul-trait-screen])>.mh-screen-head [data-screen-title]{flex-wrap:wrap}
+R :is([data-mh-screen]:has(>[data-transcend-enhance-tabs]),[data-soul-trait-screen]) .mh-enh-info{right:8px;width:54%}`,420)}
+@media(max-width:400px){
+${RF_H} [data-soul-trait-screen]>.mh-screen-footer>div{flex-direction:column;gap:1px;align-items:stretch}
+${RF_H} [data-soul-trait-screen]>.mh-screen-footer>div>div{padding:0 1px}
+}
 /* マスモンの詳細の窓: 炎と冠が窓の端で切れず、名前にもかからない大きさ・余白にする(窓そのものの形は 42-refresh-c) */
 ${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child{grid-template-columns:135px minmax(0,1fr);column-gap:27px;padding:44px 12px 12px}
 ${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child>div:first-child,${RF_H} [data-rfc-window]>div[data-mh-detail-head="soul"]:first-child>div:first-child>.rounded-full:first-child{width:116px;height:116px}

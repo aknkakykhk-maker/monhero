@@ -14,6 +14,7 @@
 //   ・はじめての印(mh_story_one_at_a_time_v1)は、はじめての人にだけ付く(前から遊んでいる人には付かない)
 //   ・昔のお知らせのお話は「見た」の印が付いている(回想に並ぶ・二重に流れない)
 //   ・例外が出ない
+require('./auto-seed').ownStories('はじめて遊ぶ人のお話の流れそのものを確かめる'); // お話の種を自動で入れない
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
