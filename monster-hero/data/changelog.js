@@ -39,7 +39,7 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
-  { date:'2027-01-01 17:12', type:'fix', group:'ui', minor:true, helpId:'friends', seenAliases:['fix-g5ndyk'],
+  { date:'2027-01-01 17:12', type:'fix', group:'ui', minor:true, helpId:'friends', seenAliases:['fix-g5ndyk','fix-1ork0e8'],
     title:'ホームの字の重なりや、チェックのずれなどを直しました',
     items:['■ホームなどの字','小さい画面や、端末で文字を大きくしている時も、ホーム・お知らせ・ログインボーナス・助手選びの字が重なったり不自然に折れたりしにくくなりました。','思い出で、せりふの最後の行が隠れることがあったのを直しました。',
       '■チェックの位置','設定の入・切などで、丸の中のチェックが左上に寄っていました。丸の真ん中に出ます。',
