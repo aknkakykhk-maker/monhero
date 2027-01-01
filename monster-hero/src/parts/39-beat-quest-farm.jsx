@@ -67,7 +67,7 @@ const beatQuestFarmForms = (spot, no, axe = true) => { const k = spot ? BEAT_QUE
 // 落ちる武器1本ぶんのくじ(種類・レア度・装備ランク)。装備ランクとレア度は別々に引く(レア度で装備ランクの下限は付けない・r1226-305)。usable … 隊のだれかが使える種類。10回に7回は、その中から選ぶ(r1223-449)
 const beatQuestFarmArm = ({ kind, spot = '', no = 1, chapter = 1, owned = [], usable = null, axe = true }, rnd = Math.random) => {
   const all = beatQuestFarmForms(spot, no, axe), fit = usable ? all.filter((f) => usable.includes(f)) : all, forms = fit.length && fit.length < all.length && rnd() < BEAT_QUEST_ARM_USABLE_RATE ? fit : all, have = new Set(owned), fresh = forms.filter((f) => !have.has(f)), pool = fresh.length && rnd() < 0.5 ? fresh : forms, form = pool[Math.floor(rnd() * pool.length) % pool.length], rarity = beatQuestFarmPick(beatQuestFarmRarity(kind, no), rnd);
-  return { form, rarity, tier: beatQuestWeaponTierClamp(form, beatQuestWeaponRollTier({ chapter, boss: kind !== 'minion', no, spot }, rnd)), ...beatQuestArmLineRoll(form, rnd) };
+  return { form, rarity, tier: beatQuestWeaponTierClamp(form, Math.min(beatQuestWeaponRollTier({ chapter, boss: kind !== 'minion', no, spot }, rnd), rarity === 'L' && chapter === 2 ? 4 : Infinity)) /* 第2章は、伝説でも技ランク3まで(社長 r1226-533) */, ...beatQuestArmLineRoll(form, rnd) };
 };
 // 1戦ぶんの抽選。owned … 今持っている種類(候補の半分は、まだ持っていない種類から選ぶ)
 const beatQuestFarmRoll = ({ kind, spot = '', no = 1, chapter = 1, owned = [], usable = null, axe = true }, rnd = Math.random) => {
@@ -111,7 +111,13 @@ const beatQuestFarmLoot = (s, patch, uidOf) => {
   for (const kind of kinds) { const r = beatQuestFarmRoll({ kind, spot: run.train || '', no, chapter, owned: [...owned, ...drops.map((x) => x.form)], usable, axe: beatQuestFarmAxeOk(s) }, rnd); shard += r.shard; if (!first) drops.push(...r.arms); }
   const put = beatQuestFarmPut(s, s.farm, drops, uidOf); shard += put.melt;
   // 素材。武器のくじの後に引く(武器の出方は変えない)
-  let mats = {}; for (const kind of kinds) mats = beatQuestMatsAdd(mats, run.train ? beatQuestMatsRoll(run.train, no, BEAT_QUEST_TRAIN_MATS.mat, BEAT_QUEST_TRAIN_MATS.loot, rnd) : beatQuestMatsRoll('', no, kind === 'boss' ? 0 : BEAT_QUEST_LAP_DROP.minion.mat, kind === 'boss' ? 1 : 0, rnd));
+  let mats = {};
+  if (beatQuestPortEpisode(run.story) && !run.train) {
+    // 初勝利の時だけ手下2つ・ボス1つをまとめて受け取る。道中の抽選と重ねない。
+    if (run.firstClear && run.ended && b.foe.kind === 'boss') mats = beatQuestMatsRoll('', no, 2, 1, rnd);
+  } else {
+    for (const kind of kinds) mats = beatQuestMatsAdd(mats, run.train ? beatQuestMatsRoll(run.train, no, BEAT_QUEST_TRAIN_MATS.mat, BEAT_QUEST_TRAIN_MATS.loot, rnd) : beatQuestMatsRoll('', no, kind === 'boss' ? 0 : BEAT_QUEST_LAP_DROP.minion.mat, kind === 'boss' ? 1 : 0, rnd));
+  }
   const shared = run.train && s.farmOk && patch.last ? beatQuestSharedOf(patch.last.exp) : 0; // 修行の場でも、1体分と同じ量が共有経験値にたまる(r1223-406)
   const gc = beatQuestGearGive(patch.gear ? { ...s, gear: patch.gear } : s, s.farm, kinds, { spot: run.train || '', no, chapter, seed: run.seed, step: run.step, rateOf: beatQuestFarmRow });
   return { ...patch, ...(gc.gear ? { gear: gc.gear } : {}), battle: { ...b, run: { ...run, ...(shared ? { farmExp: shared } : {}), farmStep: run.step, farmGot: [...(run.farmGot || []), ...put.got, ...gc.got], farmShard: (run.farmShard || 0) + (s.farmOk ? shard + gc.melt : 0), ...(s.farmOk ? { farmMats: beatQuestMatsAdd(run.farmMats, mats) } : { farmBad: true }) } },
@@ -122,7 +128,7 @@ const beatQuestFarmLoot = (s, patch, uidOf) => {
 // 開く話(終えたら使える)。強化は第3話、重ねるは第7話、刻印を移すのは第9話
 const BEAT_QUEST_FARM_OPEN = Object.freeze({ plus: 3, dup: 7, insc: 9 });
 const beatQuestFarmOpen = (story, id) => !!(story && Array.isArray(story.cleared) && story.cleared.includes(BEAT_QUEST_FARM_OPEN[id]));
-const beatQuestArmPlusMax = (w) => beatQuestWeaponPlusMax(beatQuestWeaponTierOf(w));
+const beatQuestArmPlusMax = (w) => Math.min(BEAT_QUEST_WEAPON_POWER.plusCap, beatQuestWeaponPlusMax(beatQuestWeaponTierOf(w)) + beatQuestDeepPlus());
 // 強化を1回。{ arms, mats, result } か、できない時 null(上限・かけら不足・無い武器)。失敗はかけらだけ失う
 const beatQuestArmEnhance = (arms, mats, uid, rnd = Math.random) => {
   const w = arms.items.find((x) => x.uid === uid); if (!w || w.plus >= beatQuestArmPlusMax(w)) return null;

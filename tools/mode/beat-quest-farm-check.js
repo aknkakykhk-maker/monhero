@@ -136,7 +136,10 @@ const won = (z, run = {}, over = 'win') => z.store.update((s) => { const b = z.l
   { // 周回のくじ: 表の割合と合う。今日の勝利の倍率も合う
     const z = boot(), L = z.L; for (const [kind, mul] of [['minion', 1], ['boss', 1], ['minion', 1.5], ['boss', 0.5]]) { const rnd = z.rng(77), D = L.rate[kind], N = 20000, c = { a: 0, s: 0, m: 0, t: 0 }; for (let i = 0; i < N; i++) { const r = L.roll({ kind, no: 8, mul }, rnd); c.a += r.arms.length; c.s += r.shard; c.m += Object.values(r.mats).reduce((x, y) => x + y, 0); c.t += r.ticket; }
       assert(Math.abs(c.a / N - D.rate * mul) < 0.012 && Math.abs(c.s / N - D.shard * mul) < 0.03 && Math.abs(c.m / N - (D.mat + D.loot) * mul) < 0.015 && Math.abs(c.t / N - D.ticket * mul) < 0.006, `${kind} ${mul} ${JSON.stringify(c)}`); }
-    eq(Object.keys(L.roll({ kind: 'boss', no: 10 }, z.rng(1)).mats), ['rock']); eq(L.roll({ kind: 'boss', no: 15 }, z.rng(1)).mats, {});
+    eq(Object.keys(L.roll({ kind: 'boss', no: 10 }, z.rng(1)).mats), ['rock']);
+    eq(L.roll({ kind: 'boss', no: 15 }, z.rng(1)).mats, { vane: 1 }, '港のボスの素材');
+    eq(L.roll({ kind: 'boss', no: 20, chapter: 2 }, z.rng(1)).mats, { rock: 1 }, '港の最後のボスの素材');
+    eq(L.roll({ kind: 'boss', no: 21 }, z.rng(1)).mats, {}, '素材を決めていない話では渡さない');
   }
   { // チケット・作る・素材で重ねる・共有経験値・ビートラッシュ
     const z = boot({ ...base, [A]: arms(arm('a1', 'hammer', { dup: 1 })), [F]: { v: 1, shard: 100, mats: { stone: 24, skin: 15, moon: 2 }, ticket: 1, exp: 700 } }), L = z.L; await z.store.load(); let s = S(z);
