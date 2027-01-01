@@ -134,8 +134,15 @@ ${RF_H} .rfb-stage.slim .mhg-plate.mhg-plate{width:auto;flex:1.25;min-height:44p
 .rfb-days>div{position:relative;display:grid;grid-template-columns:46px minmax(0,1fr);gap:9px;align-items:center;min-height:52px;padding:2px 8px 2px 4px;border-radius:12px}
 .rfb-days>div:not(:last-child)::before{content:"";position:absolute;left:25px;top:44px;bottom:-14px;width:4px;background:repeating-linear-gradient(#7c9187 0 4px,#0000 4px 8px)}
 .rfb-day{position:relative;display:flex;width:44px;height:44px;align-items:center;justify-content:center;border:2px solid transparent;border-radius:50%;background:${rfStone('#48645a', 30, 10, RF_IRON)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #1a2621;color:#fff6dc;font-size:20px;font-weight:900;${RF_CARVE}}
-.rfb-days .gets{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px}.rfb-days .gets.four{display:flex;flex-wrap:wrap}.rfb-days .four>span{display:grid;flex:1 1 40%;grid-template-columns:1fr 1fr;gap:2px}.rfb-days .four .rfb-reward{min-width:auto}.rfb-days .four .rfb-reward::before{content:"セッション券";height:0;overflow:hidden;visibility:hidden;font-size:10px;font-weight:700;letter-spacing:-.06em;white-space:nowrap}.rfb-days .rfb-disc{width:auto;height:auto;border:0;background:none;box-shadow:none}.rfb-days .rfb-count{margin-top:-7px;font-size:11px;line-height:14px;box-shadow:0 0 0 1px #5d7168}.rfb-days .rfb-rname{margin-top:2px;line-height:11px}
+/* 実際の字と同じ大きさで「チケット・序」の6字、区切りを決めた品は「重トレーニング」の7字を確保する。
+   文字を拡大して1段に並ばないときだけ次の段へ。4つの日は2つずつの組を保つ。 */
+.rfb-days .gets{display:flex;flex-wrap:wrap;gap:2px}.rfb-days .gets>.rfb-reward{flex:1 1 0}
+.rfb-days .four>span{display:grid;flex:1 1 40%;grid-template-columns:1fr 1fr;gap:2px}
+.rfb-days .rfb-reward{min-width:auto}.rfb-days .rfb-reward::before{content:"チケット・序";height:0;overflow:hidden;visibility:hidden;font-size:10px;font-weight:700;letter-spacing:-.06em;white-space:nowrap}
+.rfb-days .rfb-reward:has(>.rfb-rname.wide)::before{content:"重トレーニング"}
+.rfb-days .rfb-disc{width:auto;height:auto;border:0;background:none;box-shadow:none}.rfb-days .rfb-count{margin-top:-7px;font-size:11px;line-height:14px;box-shadow:0 0 0 1px #5d7168}.rfb-days .rfb-rname{margin-top:2px;line-height:11px}
 .rfb-days>[data-login-bonus-phase="today"]{border:3px solid transparent;padding:3px 6px 3px 1px;background:linear-gradient(90deg,#5a4212,#2a2210) padding-box,${RF_GOLD};box-shadow:0 0 0 1.5px #0a0d0c}
+@media(max-width:359px){.rfb-days>div{column-gap:4px;padding-right:4px}.rfb-days>[data-login-bonus-phase="today"]{padding-right:2px}}
 .rfb-days>[data-login-bonus-phase="today"] .rfb-day{color:#2f1b02;background:${rfStone('#eab94c', 20, 70)};text-shadow:0 1px 0 #fff7}
 .rfb-days>[data-login-bonus-phase="done"] .gets{filter:grayscale(.8) brightness(.7)}.rfb-days>[data-login-bonus-phase="done"] .rfb-day{background:#1a2723;color:#6d7f75;text-shadow:none;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #47574f}
 .rfb-day>em{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);padding:0 5px;border-radius:5px;background:#b23a2a;color:#fff;font-size:10px;font-style:normal;line-height:14px;text-shadow:none;white-space:nowrap;box-shadow:0 0 0 1px #0a0d0c}
