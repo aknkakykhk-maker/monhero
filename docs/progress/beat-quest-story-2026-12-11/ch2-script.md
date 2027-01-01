@@ -21,11 +21,11 @@
 ### 始まり　道しるべが歩く
 
 ```js
-{ bg:'bq2_fog_bridge', bgm:'calm', who:'atsu', e:'happy', fxText:'ペザンテの背中の橋。渡りきらないうちに、前もうしろも真っ白になった', holdMs:3000, t:'ただいまー！ ……って、俺んちどこ笑 なんも見えないんだけど！', portFx:'fog', stand:['mua','atsu'] },
+{ bg:'bq2_fog_bridge', bgm:'calm', who:'atsu', e:'happy', fxText:'ペザンテの背中の橋。渡りきらないうちに、前もうしろも真っ白になった', holdMs:3000, t:'ただいまー！ ……って、俺んちどこ笑 なんも見えないんだけど！', portFx:'fog', stand:['mua','atsu'], mood:{ mua:'surprise' } },
 { who:'mua', e:'troubled', fxText:'みゅあだけが、来たほうの空をふり返っていた', holdMs:2400, t:'……ねえ。前にさ、黒い雲から、なんか聞こえなかった？' },
 { who:'takt', e:'normal', t:'雲から、ですか。どのような音でしょう' },
-{ who:'mua', e:'happy', t:'……んーん、なし！ 霧で耳までもわもわしてるだけかも' },
-{ bgm:'field', who:'kiki', e:'surprise', fxText:'足もとの石の道しるべが、ずる、ずる、と霧の奥へ動きだした', holdMs:2800, t:'道しるべが……歩いていまつ！', shake:true },
+{ who:'mua', e:'happy', t:'……んーん、なし！ 霧で耳までもわもわしてるだけかも', pose:{ mua:'normal' } },
+{ bgm:'field', who:'kiki', e:'surprise', fxText:'足もとの石の道しるべが、ずる、ずる、と霧の奥へ動きだした', holdMs:2800, t:'道しるべが……歩いていまつ！', shake:true, mood:{ mua:'surprise', atsu:'surprise' } },
 { who:'atsu', e:'surprise', t:'待って待って！ それ持ってかれたら、誰も町に着けないやつ！笑' },
 { who:'mua', e:'excited', t:'{name}、追っかけよ！ ……たぶん、あっち！' },
 ```
@@ -42,10 +42,10 @@
 ```js
 { bg:'bq2_fog_bridge', bgm:'calm', who:'mua', e:'surprise', fxText:'霧の上に、灯台の窓がひとつ。白い手袋が、ゆっくり揺れている', holdMs:2800, t:'あつ、上見て！ 高い所で、だれか手ぇ振ってる！', portFx:'glove', stand:['atsu','mua'] },
 { who:'atsu', e:'happy', t:'あれ灯台だ。歌姫のミーアが、いつも歌って船を呼んでるんだよ笑' },
-{ who:'kiki', e:'troubled', t:'お口は動いてまつけど……歌、聞こえませんね' },
+{ who:'kiki', e:'troubled', t:'お口は動いてまつけど……歌、聞こえませんね', mood:{ mua:'troubled', atsu:'troubled' } },
 { who:'takt', e:'normal', t:'歌が、取られているんですね。黒い雲が、ここにも来たのでしょう' },
-{ who:'mua', e:'happy', fxText:'沖には小さな帆がいくつも。どの船も、霧の手前で止まったまま動かない', holdMs:3000, t:'大きく、大きく、ひと休み。……また、大きく、大きく、ひと休み。なんの合図だろ', portFx:'glove' },
-{ who:'dra', e:'excited', fxText:'防波堤の先に、マントの影が仁王立ちしている', holdMs:2400, t:'遅かったな！ 海は、おでが見つけておいたからな！', stand:['mua'] },
+{ who:'mua', e:'happy', fxText:'沖には小さな帆がいくつも。どの船も、霧の手前で止まったまま動かない', holdMs:3000, t:'大きく、大きく、ひと休み。……また、大きく、大きく、ひと休み。なんの合図だろ', portFx:'glove', pose:{ mua:'normal' } },
+{ who:'dra', e:'excited', fxText:'防波堤の先に、マントの影が仁王立ちしている', holdMs:2400, t:'遅かったな！ 海は、おでが見つけておいたからな！', stand:['mua'], mood:{ mua:'surprise' } },
 { who:'takt', e:'normal', t:'草原からずっと走って……とうとう着いたんですね、海に' },
 { who:'dra', e:'excited', fxText:'ドラは霧の中へ走っていった。少しして、そちらで大きな水しぶきが上がった', holdMs:3100, t:'つぎは船だ！ おでが先に見つける！ さらば！', portFx:'splash', bq0Se:['splashFar'] },
 { who:'atsu', e:'happy', t:'……そっち、もう海なんだけど笑', stand:['atsu'] },
@@ -58,7 +58,7 @@
 { who:'mua', e:'surprise', t:'おじさん、長ぐつ片っぽしか履いてなくない？' },
 { who:'npc_net', e:'normal', t:'……あれだ' },
 { who:'mua', e:'wink', t:'おじさんのだったｗ 待ってて、取り返してくる！' },
-{ who:'npc_net', e:'troubled', t:'黒い雲が通った夜から、ずっとこの霧だ。歌が聞こえねえから、船は港の入り口が分からねえ', stand:['mua','npc_net'] },
+{ who:'npc_net', e:'troubled', t:'黒い雲が通った夜から、ずっとこの霧だ。歌が聞こえねえから、船は港の入り口が分からねえ', stand:['mua','npc_net'], mood:{ mua:'troubled' } },
 { who:'npc_net', e:'troubled', t:'沖の船の水は、あと3日ぶんしかねえんだ' },
 { who:'mua', e:'surprise', t:'3日！？ ……急がなきゃ。道しるべ取り返して、灯台に行こ！', stand:['mua','npc_net'] },
 ```
@@ -68,13 +68,13 @@
 ### 終わり　長ぐつと、返事
 
 ```js
-{ bg:'bq2_fog_bridge', bgm:'bright', who:'atsu', e:'excited', fxText:'水の玉がほどけて、道しるべがことんと立った。石の魚の鼻が、港を指す', holdMs:3000, t:'思い出した、俺んちあっち！笑', stand:['atsu','mua'], bq0Se:['knock'] },
-{ who:'mua', e:'happy', fxText:'小さなしずくになった波止のつぶが、長ぐつを押して、漁師の前まで運んできた', holdMs:3200, t:'……返しに来たの？ えらいぢゃん♪' },
+{ bg:'bq2_fog_bridge', bgm:'bright', who:'atsu', e:'excited', fxText:'水の玉がほどけて、道しるべがことんと立った。石の魚の鼻が、港を指す', holdMs:3000, t:'思い出した、俺んちあっち！笑', stand:['atsu','mua'], bq0Se:['knock'], mood:{ mua:'excited' } },
+{ who:'mua', e:'happy', fxText:'小さなしずくになった波止のつぶが、長ぐつを押して、漁師の前まで運んできた', holdMs:3200, t:'……返しに来たの？ えらいぢゃん♪', pose:{ mua:'excited' } },
 { who:'npc_net', e:'happy', fxText:'漁師はそのまま、長ぐつに足を入れた', holdMs:2200, t:'おう、ありがとよ。……中、びしょびしょだな', stand:['mua','npc_net'] },
-{ who:'atsu', e:'normal', fxText:'灯台の窓で、また白い手袋が揺れる。大きく、大きく、ひと休み', holdMs:2800, t:'ミーアの、あれさ。歌の途中で息つぐとこだ。……ミーア、歌ってるつもりなんだよ…', portFx:'glove', stand:['atsu','mua'] },
-{ who:'mua', e:'surprise', fxText:'みゅあが大きく手を振り返す。手袋がぴたりと止まって、今度は小さく、何度も振り返してきた', holdMs:3500, t:'いまの、あたしにだよね！？ 返事きたぁ〜✨', portFx:'glove' },
-{ who:'mochimaru', e:'wink', fxText:'もちまるも、みゅあのとなりで両手を振った', holdMs:2300, t:'鳴らなくても、ちゃんと届くっちー。ぼくの鈴と、おんなじだっちー' },
-{ who:'takt', e:'happy', t:'ええ、届いていますね。灯台へ行きましょう。歌がどこへ行ったのか、ミーアさんなら知っているはずです', portFx:'lamp' },
+{ who:'atsu', e:'normal', fxText:'灯台の窓で、また白い手袋が揺れる。大きく、大きく、ひと休み', holdMs:2800, t:'ミーアの、あれさ。歌の途中で息つぐとこだ。……ミーア、歌ってるつもりなんだよ…', portFx:'glove', stand:['atsu','mua'], mood:{ mua:'troubled' } },
+{ who:'mua', e:'surprise', fxText:'みゅあが大きく手を振り返す。手袋がぴたりと止まって、今度は小さく、何度も振り返してきた', holdMs:3500, t:'いまの、あたしにだよね！？ 返事きたぁ〜✨', portFx:'glove', mood:{ mua:'happy' } },
+{ who:'mochimaru', e:'wink', fxText:'もちまるも、みゅあのとなりで両手を振った', holdMs:2300, t:'鳴らなくても、ちゃんと届くっちー。ぼくの鈴と、おんなじだっちー', mood:{ mua:'happy' } },
+{ who:'takt', e:'happy', t:'ええ、届いていますね。灯台へ行きましょう。歌がどこへ行ったのか、ミーアさんなら知っているはずです', portFx:'lamp', mood:{ mua:'excited' } },
 ```
 
 ## 第2話「歌の行き先」
@@ -104,11 +104,11 @@
 ### 1戦目の後　声のない歌姫
 
 ```js
-{ bg:'bq2_lighthouse_day', bgm:'calm', who:'mua', e:'happy', fxText:'踊り場のかげで、白い手袋が手招きしている。歌姫のミーアだ', holdMs:2800, t:'あっ、さっきの！ 手ぇ振ったの、あたし！', portFx:'glove', stand:['mua','npc_mia'] },
+{ bg:'bq2_lighthouse_day', bgm:'calm', who:'mua', e:'happy', fxText:'踊り場のかげで、白い手袋が手招きしている。歌姫のミーアだ', holdMs:2800, t:'あっ、さっきの！ 手ぇ振ったの、あたし！', portFx:'glove', stand:['mua','npc_mia'], mood:{ mua:'surprise' } },
 { who:'atsu', e:'troubled', fxText:'ミーアは口を開いて、それから、あ、という顔で笑った。声のかわりに、胸に手を当ててお辞儀をする', holdMs:3700, t:'ミーア、ただいま。……そっか。声、出ないんだな…', stand:['atsu','npc_mia'] },
 { who:'kiki', e:'surprise', fxText:'ミーアは手袋の指で、窓のくもりに絵を描きはじめた', holdMs:2500, t:'灯台と、音符と……下から、大きなお口でつ', portFx:'note', bq0Se:['glass'] },
 { who:'atsu', e:'excited', t:'そのしっぽ、沖に住んでるバルカだ！ 子どものころ、背中に乗りたかったやつ笑' },
-{ who:'kiki', e:'troubled', fxText:'黒い雲から引いた線が、バルカの口へ、まっすぐ下りている', holdMs:2700, t:'歌は、天へ集められるはずでつ。見張り塔で、そう書きました。……でも、この線は、海の底で止まっていまつ。運ぶ途中で、バルカさんが飲んでしまったんでつ' },
+{ who:'kiki', e:'troubled', fxText:'黒い雲から引いた線が、バルカの口へ、まっすぐ下りている', holdMs:2700, t:'歌は、天へ集められるはずでつ。見張り塔で、そう書きました。……でも、この線は、海の底で止まっていまつ。運ぶ途中で、バルカさんが飲んでしまったんでつ', mood:{ atsu:'surprise' } },
 { who:'mua', e:'excited', t:'ってことは、まだ天まで行ってない！ 海の底なら、取りに行けるぢゃん！', stand:['mua','npc_mia'] },
 ```
 
@@ -125,9 +125,9 @@
 ### 終わり　守るのを、代わる
 
 ```js
-{ bg:'bq2_lighthouse_day', bgm:'calm', who:'mua', e:'happy', fxText:'渦がほどけた。小さな水たまりの上で、番人は、ずれた王冠をかぶり直した', holdMs:3100, t:'守ってくれて、ありがと。今日からは、あたしたちもいるからね', portFx:'keeper', portArt:'port_keeper', stand:['mua'] },
+{ bg:'bq2_lighthouse_day', bgm:'calm', who:'mua', e:'happy', fxText:'渦がほどけた。小さな水たまりの上で、番人は、ずれた王冠をかぶり直した', holdMs:3100, t:'守ってくれて、ありがと。今日からは、あたしたちもいるからね', portFx:'keeper', portArt:'port_keeper', stand:['mua'], pose:{ mua:'normal' } },
 { who:'takt', e:'normal', fxText:'番人は胸を張って、もう一度だけ、長々と唱えた', holdMs:2400, t:'「夜明けよ海を照らせ」……いまのは、技ではなく、ごあいさつのようです', portFx:'keeper', portArt:'port_keeper', stand:['mua'] },
-{ who:'mua', e:'happy', t:'あいさつまで必殺技ｗ', portFx:'keeper', portArt:'port_keeper', stand:['mua'] },
+{ who:'mua', e:'happy', t:'あいさつまで必殺技ｗ', portFx:'keeper', portArt:'port_keeper', stand:['mua'], pose:{ mua:'excited' } },
 { who:'kiki', e:'troubled', fxText:'渦の消えた床に、黒い紙の切れはし。ふちが、細い糸でていねいに縫ってある', holdMs:3100, t:'見張り塔の、あの煙と同じ黒でつ。……でも、どうして、縫ってあるんでつかね', stand:['kiki','npc_mia'] },
 { who:'mua', e:'troubled', fxText:'ミーアが沖を指さした。霧の中で、船の明かりがひとつ、またたいている', holdMs:3000, t:'船のみんなに「ここだよ」って伝えたいんだね', stand:['mua','npc_mia'] },
 { who:'mua', e:'troubled', fxText:'窓の下に、冷めきったお茶。ミーアは笑って、また手を振りはじめた', holdMs:2900, t:'……ねえ、ミーア。最後に座ったの、いつ？' },
@@ -167,7 +167,7 @@
 { who:'atsu', e:'happy', t:'全部うちのお客さん。船が戻ったらすぐ寝られるように、父ちゃん、毎日干してんの。……霧で、乾かないのにさ笑' },
 { who:'npc_inn', e:'happy', fxText:'遠ざかる布団の上から、声だけが返ってきた', holdMs:2300, t:'乾くさ！ ……半分くらいはな！', stand:['atsu','npc_inn'] },
 { who:'mochimaru', e:'happy', fxText:'もちまるが、自分の顔より大きい枕を、ぎゅっと抱えた', holdMs:2600, t:'帰ってくる人の布団は、ふかふかがいいっちー' },
-{ who:'mua', e:'normal', fxText:'みゅあは、その枕の端を、ぽんぽんとたたいた', holdMs:2400, t:'……うん。そうだね。帰ってきたら、すぐ寝られるもんね', stand:['mua','atsu'] },
+{ who:'mua', e:'normal', fxText:'みゅあは、その枕の端を、ぽんぽんとたたいた', holdMs:2400, t:'……うん。そうだね。帰ってきたら、すぐ寝られるもんね', stand:['mua','atsu'], mood:{ atsu:'normal' } },
 { who:'takt', e:'happy', t:'布団の下に、足が4本見えました。追いかけましょう' },
 ```
 
@@ -184,9 +184,9 @@
 ### 終わり　順番が逆の「おかえり」・宿の夜: 歌の続き
 
 ```js
-{ bg:'bq2_harbor_inn', bgm:'bright', who:'npc_inn', e:'happy', fxText:'布団の山が、ぼふん、と崩れた。おじさんが、あつの足もとまで転がってきた', holdMs:3100, t:'ふう。……おかえり、あつ', stand:['atsu','npc_inn'], bq0Se:['cloth'] },
+{ bg:'bq2_harbor_inn', bgm:'bright', who:'npc_inn', e:'happy', fxText:'布団の山が、ぼふん、と崩れた。おじさんが、あつの足もとまで転がってきた', holdMs:3100, t:'ふう。……おかえり、あつ', stand:['atsu','npc_inn'], bq0Se:['cloth'], mood:{ atsu:'surprise' } },
 { who:'atsu', e:'happy', t:'……ただいま。ふつう、これ最初にやるやつ笑' },
-{ who:'mua', e:'excited', fxText:'力持ちが、しょんぼりと綱を引きずって、帰ろうとしている', holdMs:2700, t:'待って待って！ 船、ぜったい連れて帰るから。そしたら、いちばんに引いてよ！', stand:['mua','kiki'] },
+{ who:'mua', e:'excited', fxText:'力持ちが、しょんぼりと綱を引きずって、帰ろうとしている', holdMs:2700, t:'待って待って！ 船、ぜったい連れて帰るから。そしたら、いちばんに引いてよ！', stand:['mua','kiki'], mood:{ mua:'troubled', kiki:'troubled' } },
 { who:'kiki', e:'happy', fxText:'力持ちの耳が、ぴんと立った。綱を巻き直して、桟橋へ、まっすぐ駆けていく', holdMs:3100, t:'約束、書いておきまつね。「いちばんに引く」♪' },
 { bg:'bq2_inn_room_night', bgm:'calm', who:'atsu', e:'excited', fxText:'夜。あつがベッドの横で、大きく息を吸った', holdMs:2300, t:'見てて、父ちゃん。俺、最後まで歌えるようになったから笑', cut:'slide', stand:['atsu','npc_inn'] },
 { who:'atsu', e:'happy', t:'チャララ〜ラ〜ラ〜、ララ〜ン！' },
@@ -194,8 +194,8 @@
 { who:'npc_inn', e:'wink', fxText:'父が、エプロンのひもを、きゅっと締め直した', holdMs:2400, t:'やるじゃねえか。……で、ここからが2番だ。チャララ〜ラ〜ラ〜、ララ〜〜ン♪', stand:['atsu','npc_inn'] },
 { who:'mua', e:'surprise', t:'2番あったの！？ しかも、高いとこ、まぢできれい……！', stand:['mua','npc_inn'] },
 { who:'atsu', e:'surprise', t:'……俺、ずっと半分だけ歌ってたの！？笑 ……あ、そうだ。父ちゃん、船って、どこで借りられる？', stand:['atsu','npc_inn'] },
-{ who:'npc_inn', e:'normal', fxText:'父は宿帳を閉じて、窓の外の霧を見た', holdMs:2200, t:'船か。明日、桟橋の漁師に聞いてみな' },
-{ who:'npc_inn', e:'troubled', t:'沖の連中の水は、あと2日ぶんだ。……頼んだぞ' },
+{ who:'npc_inn', e:'normal', fxText:'父は宿帳を閉じて、窓の外の霧を見た', holdMs:2200, t:'船か。明日、桟橋の漁師に聞いてみな', mood:{ atsu:'normal' } },
+{ who:'npc_inn', e:'troubled', t:'沖の連中の水は、あと2日ぶんだ。……頼んだぞ', mood:{ atsu:'troubled' } },
 { who:'mua', e:'troubled', fxText:'父は、窓辺に小さな明かりをひとつ置いた', holdMs:2300, t:'……それ、消さないで寝るの？', stand:['mua','npc_inn'] },
 { who:'npc_inn', e:'troubled', t:'ああ。帰ってくるやつが、迷わねえようにな', portFx:'lamp' },
 { who:'mua', e:'happy', fxText:'みゅあは布団の中から、その明かりを、少しだけ長く見ていた', holdMs:2800, t:'……うん。いいね、それ', stand:[] },
@@ -215,8 +215,8 @@
 { bg:'bq2_pier', bgm:'bright', who:'npc_net', e:'normal', fxText:'朝の桟橋。漁師の横で、片方だけの長ぐつが干してある', holdMs:2600, t:'船なら貸すよ。霧が晴れたらな。灯台で歌ってもらっといで', cut:'slide', stand:['mua','npc_net'] },
 { bg:'bq2_lighthouse_day', who:'mua', e:'surprise', fxText:'灯台。ミーアが窓の絵の、大きなお口を指さす', holdMs:2400, t:'霧を晴らすのは歌で、歌を取りに行くのは、船で……あれ？', cut:'slide', stand:['mua'] },
 { bg:'bq2_pier', who:'npc_net', e:'normal', fxText:'桟橋。漁師が、さっきと同じ角度で灯台を指さす', holdMs:2400, t:'船なら貸すよ。霧が晴れたらな', cut:'slide', stand:['mua','npc_net'] },
-{ who:'mua', e:'happy', t:'ねえこれ、ぐるぐる回ってない？ この先の会話、あたし全部言えるんだけどｗ' },
-{ who:'dra', e:'excited', fxText:'また海に飛びこんだドラが、びしょぬれで桟橋によじのぼった', holdMs:2800, t:'待てい！ おでに任せろ。逆から回れば、きっと違うからな！', stand:['mua'] },
+{ who:'mua', e:'happy', t:'ねえこれ、ぐるぐる回ってない？ この先の会話、あたし全部言えるんだけどｗ', pose:{ mua:'wink' } },
+{ who:'dra', e:'excited', fxText:'また海に飛びこんだドラが、びしょぬれで桟橋によじのぼった', holdMs:2800, t:'待てい！ おでに任せろ。逆から回れば、きっと違うからな！', stand:['mua'], mood:{ mua:'surprise' } },
 { bg:'bq2_lighthouse_day', who:'takt', e:'troubled', fxText:'ドラは灯台へ走り、桟橋へ走り、また灯台へ走っていった', holdMs:2700, t:'……逆から回っても、同じ2か所ですよね。船のほかに、海の底へ行く道はないのでしょうか。あちらの図書館で調べませんか', cut:'slide', stand:['mua'] },
 ```
 
@@ -231,7 +231,7 @@
 
 ```js
 { bg:'bq2_library', bgm:'calm', who:'sorashido', e:'troubled', fxText:'図書館。本の山の向こうで、だれかが頭を抱えている', holdMs:2500, t:'困りました……。本のしおりが、全部抜かれてるんです。どこまで読んだか、もう誰にもわかりません・・・！', stand:['mua','sorashido'] },
-{ who:'mua', e:'happy', t:'事件が地味ｗ' },
+{ who:'mua', e:'happy', t:'事件が地味ｗ', pose:{ mua:'excited' } },
 { who:'sorashido', e:'excited', t:'地味じゃないです！ 今朝だけで412枚ですよ・・・！' },
 { who:'watson', e:'normal', t:'記録しました。413枚です' },
 { who:'sorashido', e:'surprise', t:'いま1枚抜かれましたね！？', bq0Se:['cloth'] },
@@ -258,8 +258,8 @@
 { who:'mua', e:'surprise', t:'待って待って！ まだ海の底への行き方もわかってないんだけどｗ' },
 { who:'sorashido', e:'troubled', t:'あ……行き方のページ、空欄でした笑 じゃあ、自分も書きに行きます・・・！' },
 { who:'mua', e:'excited', t:'船じゃない行き方、一緒に探そ！', stand:['mua','sorashido'] },
-{ band:true, fxText:'仲間加入　ソラシド', holdMs:1950 },
-{ who:'mua', e:'normal', fxText:'花が、しおりを1枚、そっとソラシドの前に置いた', holdMs:2500, t:'ね、読んであげて。最初から', portArt:'port_flower', stand:['sorashido'] },
+{ band:true, fxText:'仲間加入　ソラシド', holdMs:1950, mood:{ mua:'happy', sorashido:'happy' } },
+{ who:'mua', e:'normal', fxText:'花が、しおりを1枚、そっとソラシドの前に置いた', holdMs:2500, t:'ね、読んであげて。最初から', portArt:'port_flower', stand:['sorashido'], mood:{ sorashido:'normal' } },
 { who:'sorashido', e:'normal', t:'「むかし、港の図書館に、歌の好きな花がいました」', portArt:'port_flower', stand:['sorashido'] },
 { who:'kiki', e:'troubled', t:'その本、そんなお話でしたっけ', stand:['kiki','sorashido'] },
 { who:'sorashido', e:'happy', fxText:'花は目を閉じて、いちばん前の席で、最後まで聞いていた', holdMs:2700, t:'……いま作りました笑', portArt:'port_flower', stand:['sorashido'] },
@@ -296,8 +296,8 @@
 ```js
 { bg:'bq2_pier', bgm:'calm', who:'npc_net', e:'normal', t:'干してみたら楽譜でさ。ぬれて、端っこが網の目みたいになっちまった。だれのだろうな', stand:['kiki','npc_net'] },
 { who:'kiki', e:'happy', fxText:'網の目に見えたのは、たくさんの小さな船の絵だった', holdMs:2500, t:'これ、ミーアさんの楽譜でつ。船が帰るたびに、1そうずつ描き足してありまつ。……私の記録帳と、おんなじでつ♪' },
-{ who:'atsu', e:'troubled', t:'最後の1そう、まだ帆が描いてない。……沖で待ってる船のぶんだ…', stand:['kiki','atsu'] },
-{ who:'kiki', e:'surprise', t:'網の結び目が、勝手に踊りだしました！' },
+{ who:'atsu', e:'troubled', t:'最後の1そう、まだ帆が描いてない。……沖で待ってる船のぶんだ…', stand:['kiki','atsu'], mood:{ kiki:'troubled' } },
+{ who:'kiki', e:'surprise', t:'網の結び目が、勝手に踊りだしました！', mood:{ atsu:'surprise' } },
 ```
 
 ### ボスの前　ひとりの拍子
@@ -363,7 +363,7 @@
 ```js
 { bg:'bq2_breakwater_dawn', bgm:'calm', who:'takt', e:'normal', fxText:'張った綱を抱きしめて、番人がすやすや眠っている', holdMs:2500, t:'綱鳴りの番人さんです。綱の鳴る音を、子守歌にしていました。歌が消えてから、ずっと眠れなかったのでしょう', portFx:'breath', portArt:'port_sleeper', stand:['mua'], bq0Se:['breath'] },
 { who:'mua', e:'troubled', t:'やっと寝たとこなの！？ ……起こすの、めっちゃ悪いんだけど', portArt:'port_sleeper', stand:['mua'] },
-{ who:'mua', e:'excited', fxText:'番人が、ころんと寝返りを打った。沖の明かりが、いっせいに傾く', holdMs:2900, t:'寝返りで、沖の船まで揺れちゃう！ 起こすよ、{name}！', portArt:'port_sleeper', stand:['mua'] },
+{ who:'mua', e:'excited', fxText:'番人が、ころんと寝返りを打った。沖の明かりが、いっせいに傾く', holdMs:2900, t:'寝返りで、沖の船まで揺れちゃう！ 起こすよ、{name}！', portArt:'port_sleeper', stand:['mua'], pose:{ mua:'surprise' } },
 ```
 
 続いて、弓を受け取る場面。
@@ -372,7 +372,7 @@
 
 ```js
 { bg:'bq2_breakwater_dawn', bgm:'calm', who:'mua', e:'troubled', fxText:'番人は綱から手をはなすと、大あくびをして岩の上で丸くなった', holdMs:2800, t:'起こしてごめんね。歌がもどったら、子守歌、いちばんに頼んどくから', stand:['mua','kiki'] },
-{ who:'kiki', e:'happy', fxText:'綱がまっすぐにのびた。ミーアが短く引くと、しばらくして、沖からも綱が短く一度、引かれた', holdMs:3500, t:'船のみなさんが、お返事してくれました♪' },
+{ who:'kiki', e:'happy', fxText:'綱がまっすぐにのびた。ミーアが短く引くと、しばらくして、沖からも綱が短く一度、引かれた', holdMs:3500, t:'船のみなさんが、お返事してくれました♪', mood:{ mua:'excited' } },
 { bg:'bq2_harbor_inn', who:'watson', e:'normal', fxText:'宿の食堂。ワトソンくんが、みんなに順番に質問をしている', holdMs:2700, t:'質問です。みゅあさんは、起こす人ですか。起こされる人ですか', stand:['mua'] },
 { who:'mua', e:'troubled', t:'……どっちも、かな' },
 { who:'mua', e:'normal', t:'あたしね、鐘が鳴るちょっと前に目がさめても、布団の中で待ってたんだ。鳴ってから起きるのが、好きだったの' },
@@ -410,7 +410,7 @@
 
 ```js
 { bg:'bq2_lighthouse_night', bgm:'calm', who:'mua', e:'normal', fxText:'沖の明かりが消えるたび、ミーアは背のびをする', holdMs:2400, t:'ミーア、代わるよ。ちょっとだけ座ろ？', stand:['mua','npc_mia'] },
-{ who:'atsu', e:'troubled', fxText:'ミーアは首を横に振って、また手を振りはじめた', holdMs:2400, t:'……座れないんじゃなくて、座らないんだ。なんでだろ…' },
+{ who:'atsu', e:'troubled', fxText:'ミーアは首を横に振って、また手を振りはじめた', holdMs:2400, t:'……座れないんじゃなくて、座らないんだ。なんでだろ…', mood:{ mua:'troubled' } },
 { who:'kiki', e:'troubled', t:'この椅子、ほこりがたまっていまつ。……何日も、だれも座っていないんでつね' },
 { who:'kiki', e:'troubled', t:'風が吹くたびに、弦が泣いているみたいでつ' },
 ```
@@ -449,9 +449,9 @@
 ### 始まり　口の鐘
 
 ```js
-{ bg:'bq2_inn_room_night', bgm:'__silence_bgm__', who:'npc_inn', e:'excited', fxText:'明け方。鐘は鳴らない。かわりに、宿の廊下に声がひびいた', holdMs:2700, t:'カーン、カーン……起きろー！', portFx:'night', stand:['mua','npc_inn'] },
-{ bgm:'bright', who:'mua', e:'happy', t:'……ふふ、鐘の代わりだ。起きた起きた〜♪', bq0Se:['window'] },
-{ who:'takt', e:'normal', t:'今日が、3日目です。潮が満ちる前に通路を抜けて、歌を取り戻しましょう', stand:['mua'] },
+{ bg:'bq2_inn_room_night', bgm:'__silence_bgm__', who:'npc_inn', e:'excited', fxText:'明け方。鐘は鳴らない。かわりに、宿の廊下に声がひびいた', holdMs:2700, t:'カーン、カーン……起きろー！', portFx:'night', stand:['mua','npc_inn'], mood:{ mua:'surprise' } },
+{ bgm:'bright', who:'mua', e:'happy', t:'……ふふ、鐘の代わりだ。起きた起きた〜♪', bq0Se:['window'], pose:{ mua:'excited' } },
+{ who:'takt', e:'normal', t:'今日が、3日目です。潮が満ちる前に通路を抜けて、歌を取り戻しましょう', stand:['mua'], mood:{ mua:'normal' } },
 { bg:'bq2_breakwater_dawn', who:'atsu', e:'happy', fxText:'潮が引いた岩場の下に、ガラス張りの通路が現れた', holdMs:2500, t:'父ちゃんが「海の下まで窓ふきに行く」って言ってたの、ほんとだった笑', cut:'slide', stand:['atsu','sorashido'] },
 { who:'sorashido', e:'happy', t:'入り口の幅、測りました。ドラさんの肩幅と、ちょうど同じです・・・！' },
 { who:'dra', e:'excited', t:'おでが先に確かめてきたからな！ この先は……宿だった！', stand:['atsu'] },
@@ -469,10 +469,10 @@
 
 ```js
 { bg:'bq2_undersea_passage', bgm:'calm', who:'takt', e:'normal', t:'ご安心ください。今度こそ、一本道です。……右です', stand:['mua','kiki'] },
-{ who:'mua', e:'happy', fxText:'ガラスの向こうで、魚が1匹、首をかしげた', holdMs:2300, t:'右、壁！ｗ' },
+{ who:'mua', e:'happy', fxText:'ガラスの向こうで、魚が1匹、首をかしげた', holdMs:2300, t:'右、壁！ｗ', pose:{ mua:'excited' } },
 { who:'kiki', e:'happy', t:'天井のお魚さん、私たちと並んで泳いでいまつね♪' },
-{ who:'mua', e:'happy', fxText:'{name}が白い手袋をはめて、綱を引く。灯台から、短い返事', holdMs:2900, t:'ミーア、起きてる？ ……あ、返事きた！' },
-{ who:'mua', e:'surprise', t:'あの門、波が引いたら閉まっちゃうぢゃん！' },
+{ who:'mua', e:'happy', fxText:'{name}が白い手袋をはめて、綱を引く。灯台から、短い返事', holdMs:2900, t:'ミーア、起きてる？ ……あ、返事きた！', pose:{ mua:'excited' } },
+{ who:'mua', e:'surprise', t:'あの門、波が引いたら閉まっちゃうぢゃん！', mood:{ kiki:'surprise' } },
 ```
 
 ### ボスの前　ずっと数えていた
@@ -493,7 +493,7 @@
 { band:true, fxText:'木のタクトが、みゅあの鼻歌の終わりに合わせて、小さな輪を描いた。だれも気づかなかった', holdMs:3650, stand:[] },
 { bg:'bq0_mua_room', band:true, fxText:'お父さんが布団をかけ直す。みゅあは、その袖をつまんでいた', holdMs:2800, memory:true, figOut:true, bq0Se:['cloth'] },
 { bg:'bq2_undersea_hall', who:'mua', e:'troubled', fxText:'みゅあは、いつのまにか、自分の袖をつまんでいた', holdMs:2500, t:'……なんでもない。行こ', stand:['mua'] },
-{ who:'atsu', e:'surprise', t:'……向こうのガラスに黒い線貼ってるの、だれ？', stand:['mua','atsu'] },
+{ who:'atsu', e:'surprise', t:'……向こうのガラスに黒い線貼ってるの、だれ？', stand:['mua','atsu'], mood:{ mua:'surprise' } },
 { bgm:'tense', who:'npc_minion', e:'troubled', fxText:'白い仮面が振り返る。足もとから、灯台のほうへ黒い線が走った', holdMs:2800, t:'……見た？ 見なかったことに、してくれない？', stand:['mua','npc_minion'] },
 ```
 
@@ -509,7 +509,7 @@
 
 ```js
 { bg:'bq2_undersea_hall', bgm:'tense', who:'npc_minion', e:'troubled', t:'そこ、踏まないでよ。せっかく、歌をしまう袋を縫ったんだから', stand:['kiki','npc_minion'] },
-{ who:'kiki', e:'happy', fxText:'ききが、黒い紙の切れはしを取り出して、糸のそばに並べた', holdMs:2700, t:'灯台で拾った紙と、同じ縫い目でつ。……とっても、ていねいでつ' },
+{ who:'kiki', e:'happy', fxText:'ききが、黒い紙の切れはしを取り出して、糸のそばに並べた', holdMs:2700, t:'灯台で拾った紙と、同じ縫い目でつ。……とっても、ていねいでつ', mood:{ kiki:'normal' } },
 { who:'npc_minion', e:'troubled', t:'……ほめても、返さないからね' },
 { who:'takt', e:'normal', t:'楽団の方ですよね。楽器は、もう配られましたか' },
 { who:'npc_minion', e:'troubled', t:'弓だけ。弦は、歌がそろってからだって', portFx:'bow', stand:[] },
@@ -527,7 +527,7 @@
 
 ```js
 { bg:'bq2_undersea_hall', bgm:'__silence_bgm__', who:'kiki', e:'surprise', fxText:'ガラスの向こうで、バルカが、口をぎゅっと閉じている', holdMs:2600, t:'バルカさんのお口の泡に、同じ縫い目がありまつ！', portArt:'port_whale', stand:['kiki'] },
-{ who:'npc_minion', e:'troubled', t:'せっかく集めたのに、ひと息ごとにこぼれちゃうんだもん。だから縫ったの', portFx:'binding', stand:['kiki','npc_minion'] },
+{ who:'npc_minion', e:'troubled', t:'せっかく集めたのに、ひと息ごとにこぼれちゃうんだもん。だから縫ったの', portFx:'binding', stand:['kiki','npc_minion'], mood:{ kiki:'troubled' } },
 { who:'mua', e:'troubled', t:'それで、バルカはずっと息こらえてるの……？', portArt:'port_whale', stand:['mua'] },
 { who:'sorashido', e:'surprise', fxText:'バルカの左のひれが、ガラスをこする。ひれの陰に、黒い糸の結び目がのぞいた', holdMs:3200, t:'攻略本の絵と違います……。本の絵のひれの下には、何も描いてないのに', portArt:'port_knot', stand:['sorashido'], bq0Se:['glass'] },
 { who:'takt', e:'normal', t:'糸をたどりましょう。向こうの端は、あの人の弓ですね', portArt:'port_knot', stand:['sorashido'] },
@@ -551,9 +551,9 @@
 { who:'npc_minion', e:'normal', fxText:'団員は床の糸を巻き、暗がりへ帰りかけて、一度だけ振り返った', holdMs:2800, t:'……ひれのとこ、右の糸から引いてね。左からだと、痛いから', portArt:'port_knot', stand:['npc_minion'] },
 { who:'sorashido', e:'troubled', t:'「左のひれの下」……弱点じゃなくて、ここが痛かったんですね', portArt:'port_knot', stand:['sorashido'] },
 { who:'sorashido', e:'happy', fxText:'{name}が攻略本の「左のひれ」に丸をつけ、となりに、結び目をほどく順を絵で描き足した', holdMs:3600, t:'なるほど・・・！ 弱点の欄は「手伝ってほしい所」に書き直します笑', portArt:'port_knot', stand:['sorashido'] },
-{ who:'atsu', e:'excited', fxText:'引き綱をつたって、宿からかごが届いた。人数ぶんのパンと、いっぱいの水筒', holdMs:3100, t:'父ちゃん……。よし、今度は船のお客さん、全員連れて帰る！笑', stand:['mua','atsu'] },
-{ who:'npc_inn', e:'excited', t:'(引き綱の向こうから、声だけ)おーい！ 船の水は、今日の日暮れまでだぞ！', stand:['atsu'] },
-{ who:'mua', e:'excited', t:'間に合わせるよ！ 結び目をほどいて、バルカも、船のみんなも、助けよ！', stand:['mua','atsu'] },
+{ who:'atsu', e:'excited', fxText:'引き綱をつたって、宿からかごが届いた。人数ぶんのパンと、いっぱいの水筒', holdMs:3100, t:'父ちゃん……。よし、今度は船のお客さん、全員連れて帰る！笑', stand:['mua','atsu'], mood:{ mua:'excited' } },
+{ who:'npc_inn', e:'excited', t:'(引き綱の向こうから、声だけ)おーい！ 船の水は、今日の日暮れまでだぞ！', stand:['atsu'], mood:{ atsu:'surprise' } },
+{ who:'mua', e:'excited', t:'間に合わせるよ！ 結び目をほどいて、バルカも、船のみんなも、助けよ！', stand:['mua','atsu'], mood:{ atsu:'excited' } },
 ```
 
 ## 第10話「ただいまの続き」
@@ -567,10 +567,10 @@
 ### 始まり　低い音、高い音
 
 ```js
-{ bg:'bq2_undersea_hall', bgm:'field', who:'sorashido', e:'excited', fxText:'丸い広間の天井に、バルカが鼻を寄せる。小さな泡の中で、音符がもがいている', holdMs:3200, t:'潮を吹いたすぐあと、左のひれの下。……あとは、あの結び目ひとつです・・・！', stand:['atsu','sorashido'] },
+{ bg:'bq2_undersea_hall', bgm:'field', who:'sorashido', e:'excited', fxText:'丸い広間の天井に、バルカが鼻を寄せる。小さな泡の中で、音符がもがいている', holdMs:3200, t:'潮を吹いたすぐあと、左のひれの下。……あとは、あの結び目ひとつです・・・！', stand:['atsu','sorashido'], mood:{ atsu:'troubled', sorashido:'troubled' } },
 { who:'atsu', e:'excited', t:'低い音を長く、なら俺の出番だ。父ちゃんに鍛えられた笑 ぼぉー……！' },
 { who:'npc_inn', e:'excited', fxText:'引き綱をつたって、宿から、ずっと高い声が重なった', holdMs:2500, t:'2番は、おれだ！ ララ〜〜〜ン♪' },
-{ who:'mua', e:'surprise', t:'海の底まで届いてるんだけど！？ おじさん、すごっｗ', stand:['mua','kiki'] },
+{ who:'mua', e:'surprise', t:'海の底まで届いてるんだけど！？ おじさん、すごっｗ', stand:['mua','kiki'], mood:{ kiki:'surprise' } },
 { who:'kiki', e:'happy', t:'綱の向こうで、船のみなさんも拍をとっていまつ♪' },
 ```
 
@@ -586,7 +586,7 @@
 ```js
 { bg:'bq2_undersea_hall', bgm:'calm', who:'mua', e:'excited', fxText:'白い手袋に、引き綱のふるえが届く。大きく、大きく、ひと休み。灯台からだ', holdMs:3100, t:'ミーアの歌の息つぎだ！ {name}、そのひと休み、空けといて！', portFx:'glove', stand:['mua'] },
 { bgm:'__silence_bgm__', who:'takt', e:'normal', t:'ええ。バルカが息をつける場所です。わたくしも、そこで止まります' },
-{ bgm:'calm', who:'dra', e:'troubled', fxText:'通路の門の向こうから、戸をたたく音', holdMs:2200, t:'開けてくれー！ おでの見せ場だからな！', bq0Se:['knock'] },
+{ bgm:'calm', who:'dra', e:'troubled', fxText:'通路の門の向こうから、戸をたたく音', holdMs:2200, t:'開けてくれー！ おでの見せ場だからな！', bq0Se:['knock'], mood:{ mua:'surprise' } },
 { who:'watson', e:'normal', t:'次に開くまで、あと4拍です。……いま、過ぎました。あと4拍です' },
 ```
 
@@ -603,15 +603,15 @@
 ```js
 { bg:'bq2_undersea_hall', bgm:'__silence_bgm__', who:'takt', e:'happy', fxText:'{name}のタクトが止まる。ひと息ぶんの静けさのあと、ぷくん。泡がはじけて、光るかけらが飛び出した', holdMs:3400, t:'歌のかけら、ふたつ目。「海の旋律」です', portFx:'pearl', stand:[], bq0Se:['pearl'] },
 { bg:'bq2_lighthouse_day', bgm:'sea', who:'npc_mia', e:'happy', fxText:'灯台の窓。ミーアが大きく息を吸う。今度は、港じゅうに声が届いた', holdMs:2900, t:'おかえりなさーい！ ……あっ。歌う前に、言っちゃった', stand:['npc_mia'] },
-{ bg:'bq2_harbor_clear', who:'npc_net', e:'excited', fxText:'霧が晴れて、海に色が戻る。力持ちが綱をくわえて、いちばんに船を引いた', holdMs:3100, t:'どの船も「ただいま」だとよ。ははっ、うるせえくらいだ！', portFx:'clear', stand:['atsu','npc_net'] },
+{ bg:'bq2_harbor_clear', who:'npc_net', e:'excited', fxText:'霧が晴れて、海に色が戻る。力持ちが綱をくわえて、いちばんに船を引いた', holdMs:3100, t:'どの船も「ただいま」だとよ。ははっ、うるせえくらいだ！', portFx:'clear', stand:['atsu','npc_net'], mood:{ atsu:'excited' } },
 { who:'atsu', e:'happy', fxText:'いちばん最後の小さな船が、桟橋に着いた', holdMs:2300, t:'ほら、最後のちっちゃいお客さん、いす持ってきた笑' },
 { bg:'bq2_harbor_clear', band:true, fxText:'白い手袋がミーアの手に戻った。ききが、空けておいた欄に日付を入れた。ミーアは灯台の下で、その子の隣に座って、最後まで歌った', holdMs:4650, portFx:'glove', stand:[] },
-{ who:'mua', e:'excited', fxText:'歌が終わる。いちばんに立ち上がったのは、みゅあだった', holdMs:2700, t:'もう1回！！', stand:['mua','npc_mia'] },
+{ who:'mua', e:'excited', fxText:'歌が終わる。いちばんに立ち上がったのは、みゅあだった', holdMs:2700, t:'もう1回！！', stand:['mua','npc_mia'], pose:{ mua:'happy' } },
 { bg:'bq2_harbor_inn', bgm:'calm', who:'npc_inn', e:'happy', fxText:'夕方。父が宿帳を閉じて、窓辺の小さな明かりを、ふっと消した', holdMs:2800, t:'……よし。全員、帰ったな', portFx:'night', stand:['mua','npc_inn'] },
 { who:'mua', e:'troubled', fxText:'みゅあは、明かりの消えた窓を、少しだけ長く見ていた', holdMs:3300, t:'……いいなぁ。……あ、なんでもない！ お布団はこぶの手伝う〜！', portFx:'night' },
-{ bg:'bq2_harbor_clear', bgm:'title', who:'npc_mia', e:'happy', t:'ねえ。わたしの歌が聞こえなくなるのって、どのあたりかしら。そこまで行って、その先でも歌ってみたいの。連れていってくれる？', cut:'slide', stand:['mua','npc_mia'] },
-{ band:true, fxText:'旅の仲間に加入　ミーア（戦闘への参加なし）', holdMs:2550 },
-{ who:'sorashido', e:'happy', fxText:'バルカが桟橋に背中を寄せ、みんなのぶんだけ、ひれを下げる', holdMs:2800, t:'次は宝箱の島ですね。移動の欄に「背中」って書くの、初めてです笑', stand:['atsu','sorashido'] },
+{ bg:'bq2_harbor_clear', bgm:'title', who:'npc_mia', e:'happy', t:'ねえ。わたしの歌が聞こえなくなるのって、どのあたりかしら。そこまで行って、その先でも歌ってみたいの。連れていってくれる？', cut:'slide', stand:['mua','npc_mia'], mood:{ mua:'excited' } },
+{ band:true, fxText:'旅の仲間に加入　ミーア（戦闘への参加なし）', holdMs:2550, mood:{ mua:'happy' } },
+{ who:'sorashido', e:'happy', fxText:'バルカが桟橋に背中を寄せ、みんなのぶんだけ、ひれを下げる', holdMs:2800, t:'次は宝箱の島ですね。移動の欄に「背中」って書くの、初めてです笑', stand:['atsu','sorashido'], mood:{ atsu:'happy' } },
 { who:'atsu', e:'excited', fxText:'宿の窓で、父が大きく手を振っている。あつは、灯台が豆つぶになるまで振り返していた', holdMs:3400, t:'父ちゃーん！ 2番、練習しとくからー！笑' },
 ```
 
