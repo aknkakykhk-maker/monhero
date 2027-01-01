@@ -209,6 +209,10 @@ node -e "require('./tools/node_modules/sharp')('<元絵>')
 曲ファイルに `"lyricCards":["images/song-lyrics/<songId>-1.jpg"]` を足す
 (`?v=` は `tools/build.js` が書き直す)。`node tools/mode/rhythm-lyric-cards-check.js` を通す。
 
+**歌詞の時刻(演奏・鑑賞で出る歌詞)も同じ時に作る**(2027-01-01「YOU SHALL RISE」で抜けた・r1226-838)。カードの字のとおり `tools/mode/lyrics/<songId>.txt` へ1行ずつ写し、
+声だけに分けた音(demucs)へ `tools/mode/lyrics/rhythm-lyrics-fa.py` で合わせて `aligned/<bgmTrackId>.json` に置き、`node tools/mode/lyrics/rhythm-lyrics-export.js` で書き出す。
+short ver. も別に作る。`node tools/mode/rhythm-lyrics-data-check.js` が抜けを止める(ヘルプの曲の並びは自動で増える)。
+
 ---
 
 ## 4. 名前は5か所で綴りが違う
