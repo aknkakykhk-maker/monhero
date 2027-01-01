@@ -1,0 +1,31 @@
+# 前 → 後 の比べる動画(音つき)。左=前 右=後(横の画面は上下)。1回目 左の音・2回目 右の音・3回目 後だけを3分の1の速さ
+import json,subprocess,os,shutil,sys,array,re
+S='/tmp/claude-0/s/761104281563/scratchpad/';FPS=30;SR=44100;t,z=sys.argv[1:3];W,H=map(int,z.split('x'));tate=H>W
+ROOT='/home/user/monhero/monster-hero/'
+def ff(a):
+  r=subprocess.run(['ffmpeg','-y','-loglevel','error',*a],capture_output=True,text=True)
+  if r.returncode: print(r.stderr[:400]); sys.exit(1)
+I={w:json.load(open(f'{S}{w}/{z}/Tiger-{t}/info.json')) for w in('mae','ato')}
+hf={w:round(I[w]['hit']/1000*FPS) for w in I};pre=max(hf.values());N=max(I[w]['frames']-hf[w] for w in I)+pre;D=f'{S}cmp/{t}-{z}';shutil.rmtree(D,ignore_errors=True);os.makedirs(D)
+for w in I:
+  for k in range(N):
+    j=min(I[w]['frames']-1,max(0,k-pre+hf[w]));os.link(f'{S}{w}/{z}/Tiger-{t}/{j:05d}.jpg',f'{D}/{w}{k:03d}.jpg')
+  se=[x for x in I[w]['se'] if os.path.exists(ROOT+x[1])];off=(pre-hf[w])/FPS*1000
+  fl=';'.join(f'[{i}:a]asetrate=44100*{x[3]},aresample=44100,volume={x[2]}dB,adelay={max(0,round(x[0]+off))}:all=1[a{i}]' for i,x in enumerate(se))
+  src=[]
+  for x in se: src+=['-i',ROOT+x[1]]
+  fl=re.sub(r'\[(\d+):a\]asetrate',lambda m:f'[{m[1]}:a]aresample=44100,asetrate',fl)
+  ff([*src,'-filter_complex',fl+';'+''.join(f'[a{i}]' for i in range(len(se)))+f'amix=inputs={len(se)}:normalize=0:duration=longest,apad,atrim=0:{N/FPS},aformat=sample_rates=44100:channel_layouts=stereo[o]','-map','[o]',f'{D}/{w}.wav'])
+  r=subprocess.run(['ffmpeg','-i',f'{D}/{w}.wav','-af','volumedetect','-f','null','-'],capture_output=True,text=True).stderr;print(t,z,w,re.search(r'max_volume: (.*)',r)[1])
+from PIL import Image,ImageDraw,ImageFont
+f=ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',22);cw=W*2+10 if tate else W
+def lab(tx,on,p,w=W):
+  m=Image.new('RGB',(w,40),'#5a3a00' if on else '#000');ImageDraw.Draw(m).text((12,8),tx,font=f,fill='#ffe25c' if on else '#aaa');m.save(p)
+lab(f'前「{t}」',0,D+'/l0.png');lab(f'前「{t}」(この音)',1,D+'/l1.png');lab(f'後「{t}」',0,D+'/r0.png');lab(f'後「{t}」(この音)',1,D+'/r1.png');lab(f'後「{t}」ゆっくり(3分の1)',1,D+'/s.png',cw)
+st='hstack' if tate else 'vstack';pad=f'pad={W+10}:{H+40}' if tate else f'pad={W}:{H+50}';dur=N/FPS
+for n,(a,b,w) in enumerate((('l1','r0','mae'),('l0','r1','ato'))):
+  ff(['-framerate','30','-i',f'{D}/mae%03d.jpg','-framerate','30','-i',f'{D}/ato%03d.jpg','-i',f'{D}/{a}.png','-i',f'{D}/{b}.png','-i',f'{D}/{w}.wav','-filter_complex',f'[2][0]vstack,{pad}[x];[3][1]vstack[y];[x][y]{st},setsar=1,pad=ceil(iw/2)*2:ceil(ih/2)*2,tpad=stop_mode=clone:stop_duration=0.4,format=yuv420p[v];[4]apad[a]','-map','[v]','-map','[a]','-t',str(dur+.4),'-r','30','-c:v','libx264','-crf','23','-preset','fast','-c:a','aac','-b:a','160k',f'{D}/p{n}.mp4'])
+VW,VH=(cw,H+40) if tate else (W,H*2+90)
+ff(['-framerate','10','-i',f'{D}/ato%03d.jpg','-i',D+'/s.png','-f','lavfi','-i','anullsrc=r=44100:cl=stereo','-filter_complex',f'[0]pad={cw}:{H}:(ow-iw)/2:0[i];[1][i]vstack,pad={VW}:{VH}:0:(oh-ih)/2,pad=ceil(iw/2)*2:ceil(ih/2)*2,setsar=1,format=yuv420p[v]','-map','[v]','-map','2:a','-t',str(N/10),'-r','30','-c:v','libx264','-crf','23','-preset','fast','-c:a','aac','-b:a','160k',f'{D}/p2.mp4'])
+open(D+'/l.txt','w').write(''.join(f"file '{D}/p{n}.mp4'\n" for n in range(3)));os.makedirs(S+'out',exist_ok=True)
+ff(['-f','concat','-safe','0','-i',D+'/l.txt','-c','copy',f'{S}out/{t}-{"tate390" if tate else "yoko844"}.mp4'])

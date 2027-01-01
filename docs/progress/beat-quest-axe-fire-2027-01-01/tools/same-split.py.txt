@@ -1,0 +1,7 @@
+import json
+D='/tmp/claude-0/s/761104281563/scratchpad/cmp1/'
+L=lambda n:json.load(open(D+n+'.json'))['scr']
+M=[L(n) for n in('m1','m2','ms1','ms2','ms3')];C=[L(n) for n in('c1','cs1','cs2','cs3')]
+for k in M[2]:
+  m=[json.dumps(x[k],sort_keys=True) for x in M if k in x];c=[json.dumps(x[k],sort_keys=True) for x in C if k in x]
+  print(k,'main の形',len(set(m)),'枝の形',len(set(c)),'同じ形あり' if set(m)&set(c) else '★同じ形なし')
