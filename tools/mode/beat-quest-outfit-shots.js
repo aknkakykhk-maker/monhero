@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // モンスターの姿が出る場面を全部開いて、装備(防具・アクセ・武器)と染色が付いているかを撮る・数える(39-beat-quest-outfit.jsx)。先に node tools/build.js
 //   node tools/mode/beat-quest-outfit-shots.js --out <dir> [--size 390x844] [--only hub,perk,…] [--dist <前の配信物の置き場>(game-system.compiled.js・game/・index.html の写し。前の姿を撮る)]
-//     [--from(3体とも本編から連れてきた子にする)] [--hide head,weapon(「装備の表示」で消した部位)] [--bare(装備なし)] [--sp Mocchi,Tiger,Suezo] [--dpr 2] [--ex d01,t01(合体技の始まるまでの時間とコマの間を測る)] [--mirror(替える画面の、読めない絵・続けて見た時を確かめる)] [--film(開いてから4秒ほどのコマを film-場面/ へ。list.txt は ffmpeg の concat 用)] [--flash(開いてから仕上がるまで、着ける前の姿・空白が何コマ出たか)] [--cpu 4]
+//     [--from(3体とも本編から連れてきた子にする)] [--hide head,weapon(「装備の表示」で消した部位)] [--bare(装備なし)] [--sp Mocchi,Tiger,Suezo] [--dpr 2] [--name 名前(3体の名前)] [--ex d01,t01(合体技の始まるまでの時間とコマの間を測る)] [--mirror(替える画面の、読めない絵・続けて見た時を確かめる)] [--film(開いてから4秒ほどのコマを film-場面/ へ。list.txt は ffmpeg の concat 用)] [--flash(開いてから仕上がるまで、着ける前の姿・空白が何コマ出たか)] [--cpu 4]
 //   場面は本物の部品をその場で開く。保存は撮るブラウザの中だけ・通信は止める
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs'), { chromium } = require('playwright'), wear = require('./beat-quest-wear-inject.js');
@@ -41,6 +41,7 @@ const USE = opt('--only', '').split(',').filter(Boolean), LIST = SCENES.filter((
     await page.goto(`http://localhost:${srv.address().port}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 }); await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 }); await page.waitForSelector('main.mh-home-scene', { timeout: 60000 }); await close();
     await click('[data-home-fac="rhythm"]'); await page.waitForSelector('[data-rhythm-mode-hub]', { timeout: 30000 }); await close(); await click('[data-rhythm-mode-hub]'); await page.waitForSelector('[data-beat-quest-title-continue]:not([disabled]), [data-rhythm-hub]', { timeout: 30000 }); await click('[data-beat-quest-title-continue]'); await page.waitForSelector('[data-rhythm-hub]', { timeout: 15000 }); await page.waitForTimeout(700); await close(); await click('[data-rhythm-hub-intro-ok]');
     await page.evaluate((h) => { if (!h.length) return; const v = beatQuestWearSee(); beatQuestWearSeePut({ ...v, all: h.filter((x) => x !== 'weapon') }); if (h.includes('weapon')) beatQuestWieldSeeAll(false); }, HIDE);
+    if (opt('--name', '')) await page.evaluate((n) => BEAT_QUEST_STORE.update((s) => ({ party: { ...s.party, members: s.party.members.map((m) => ({ ...m, name: n })) } })), opt('--name', ''));
     if (CPU > 1) await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: CPU });
     console.log('隊:', await page.evaluate(() => JSON.stringify(BEAT_QUEST_STORE.get().party.members.map((m) => [m.sp, m.from || '', (m.colors || []).join('/')]))));
     if (has('--mirror')) { // 替える画面(39-beat-quest-gear-mirror.jsx): 絵を読めない候補で待ち続けない・たくさん見た後も、着替え中は「今の姿」

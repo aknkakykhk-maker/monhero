@@ -51,6 +51,7 @@
 1. `1-gamen-tate.jpg` 画面(390×844・左が前、右が後) / 2. `2-ohanashi-tate.jpg` お話 / 3. `3-haba320.jpg` 320×568 / 4. `4-yoko.jpg` 844×390
 5. `5-gattai.jpg` 合体技と EX(8組。上2段は仮面・マント・盾、下は別の組み合わせ) / `6-kaeru.jpg` 替える画面の技ランク
 7. `7-chizu.jpg` 地図の道を歩く相棒(右下の小さい姿)
+8. `8-namae-yoko.jpg` 横画面の「1体が上がる」の名前(12文字まで隠れない)
 - 動画: `lvup-mae-ato.mp4`(3体が上がる)・`lvup-one-mae-ato.mp4`(1体)・`gattai-d01.mp4`(もちのり雷特急)
 
 撮り直し: `node tools/mode/beat-quest-outfit-shots.js --out <フォルダ> [--size 320x568] [--from] [--hide head,weapon] [--mirror] [--ex d01]` / 合体技 `beat-quest-ex-shots.js --scene d01 --again --wear '…'`
