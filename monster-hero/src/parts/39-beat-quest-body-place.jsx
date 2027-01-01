@@ -49,7 +49,7 @@ const beatQuestBodyRoomFit = (room) => {
     const a = l.map((o) => o.x), b = [...a]; const right = (v) => { v[0] = Math.max(v[0], lo); for (let i = 1; i <= last; i++) v[i] = Math.max(v[i], v[i - 1] + gap(i) * k); }, left = (v) => { v[last] = Math.min(v[last], hi); for (let i = last - 1; i >= 0; i--) v[i] = Math.min(v[i], v[i + 1] - gap(i + 1) * k); };
     right(a); left(a); left(b); right(b); l.forEach((o, i) => { o.k = k; o.to = (a[i] + b[i]) / 2; }); }
   for (const o of list) { const c = cells.get(o), t = loose && Math.abs(o.to - o.x) > 0.5 ? `${(o.to - o.x).toFixed(1)}px 0px` : ''; if (loose && c.style.translate !== t) c.style.translate = t; o.x = o.to; }
-  for (const o of list) { const k1 = Math.max(BEAT_QUEST_BODY_MIN, o.k), S = o.s * k1, a = Math.max(0, o.L * S - (o.x - BEAT_QUEST_BODY_EDGE)), b = Math.max(0, o.R * S - (W - o.x - BEAT_QUEST_BODY_EDGE)), most = o.s * BEAT_QUEST_BODY_LEAN; beatQuestBodyPut(o.im, k1, Math.max(-most, Math.min(most, a - b))); }
+  for (const o of list) { const k1 = Math.max(BEAT_QUEST_BODY_MIN, o.k), S = o.s * k1, a = Math.max(0, o.L * S - (o.x - BEAT_QUEST_BODY_EDGE)), b = Math.max(0, o.R * S - (W - o.x - BEAT_QUEST_BODY_EDGE)), most = o.s * BEAT_QUEST_BODY_LEAN; const dx = Math.max(-most, Math.min(most, a - b)); o.im.__bqGap = { S, L: o.L, R: o.R, U: o.g.up, l: o.x + dx - o.L * S, r: W - o.x - dx - o.R * S, t: o.foot - o.g.up * S }; /* 枠までの空き。待機の動きが、ここから出ないようにする */ beatQuestBodyPut(o.im, k1, dx); }
 };
 // 芯を合わせた場所と大きさを絵へ書く。場面の CSS に消されないよう !important で書く(戦いの動きの中だけは、場面が決める)
 const beatQuestBodyPut = (im, k, dx) => {
@@ -84,7 +84,7 @@ const BeatQuestAnchoredBodyImage = ({ sp, anchor, className, src, style, scale, 
     const adjust = () => {
       const [x0, y] = beatQuestBodyArtOffset(anchor, scale, img.clientWidth, img.clientHeight, img.naturalWidth || (baked ? 1 : 0), img.naturalHeight || (baked ? 1 : 0), mirrored), x = baked && stand ? (0.5 - G.core) * Math.min(img.clientWidth, img.clientHeight) * (mirrored ? -1 : 1) : x0; // 焼いた絵は正方形なので、読み終える前から正しい所へ置く。横に細い絵は、正方形の中の芯で数える
       if (mid && grow > 1) { img.style.objectPosition = ''; const [ox, oy] = getComputedStyle(img).objectPosition.split(' '), up = (0.5 - BEAT_QUEST_BODY_MID_FOOT / grow) * Math.min(img.clientWidth, img.clientHeight); img.style.objectPosition = `${ox} calc(${oy} - ${up.toFixed(2)}px)`; } // 箱の中で上げておくと、動きで伸び縮みしても、足もとは空きを広げる前と同じ所に来る(上げた分は、絵の上の空き)
-      img.__bqBody = { x, y, z: grow, firm, keep, flip: mirrored, L: Math.max(G.core - G.x0, A ? G.core - A.x0 : 0), R: Math.max(G.x1 - G.core, A ? A.x1 - G.core : 0), U: Math.max(keep.U, A ? A.up : 1) };
+      img.__bqBody = { x, y, z: grow, firm, keep, flip: mirrored, L: Math.max(G.core - G.x0, A ? G.core - A.x0 : 0), R: Math.max(G.x1 - G.core, A ? A.x1 - G.core : 0), U: Math.max(keep.U, A ? A.up : 1), up: A ? A.up : 1 /* 本当に出ている高さ */ };
       if (room) beatQuestBodyRoomFit(room); else beatQuestBodyPut(img, 1, 0);
     };
     adjust();
