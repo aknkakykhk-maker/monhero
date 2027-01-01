@@ -40,7 +40,7 @@ if (!isMainThread) {
           if (has(m, 'bell', 18) && h && full.length && low) low.hp = Math.min(low.hpMax, low.hp + Math.round(low.hpMax * h * .5 * full.length)); // あふれた分はおおよそ
           if (has(m, 'bell', 40)) full.forEach((x) => { if (Number.isFinite(x.x)) x.x = Math.min(100, x.x + 3); });
         }
-        if (f === 'bow' && has(m, 'bow', 1)) { if (has(m, 'bow', 34)) st.jkMark = { i, r: st.round + 1 }; if (has(m, 'bow', 40) && st.foe.charge) this.back(m, Math.round(g * .3)); }
+        if (f === 'bow' && has(m, 'bow', 1)) { if (has(m, 'bow', 34)) st.jkMark = { i, r: st.round + 1 }; }
         m.first = 1;
       },
       take(st, j) { const m = st.members[j]; let v = 1 - (m.soft || 0); if (m.jk) { if (has(m, 'gauntlet', 8) && m.uke >= 3) v *= .94; if (has(m, 'gauntlet', 40)) v *= .925; if (has(m, 'gauntlet', 43)) v *= 1 - .03 * Math.min(3, m.same || 0); if (has(m, 'gauntlet', 72) && m.rh > 0) v *= .8; if (m.jk.gauntlet > 100) v *= 1 - .001 * over(m, 'gauntlet') * m.uke; } return v; },
