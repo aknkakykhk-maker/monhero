@@ -58,7 +58,7 @@ const loadQuest = (port = false, journey = false, island = false) => vm.runInNew
        beatQuestPartySwap, beatQuestArmTechRole,
        BEAT_QUEST_ITEMS_ON, BEAT_QUEST_ITEM_FOE_UP, BEAT_QUEST_ITEM_BY_ID, BEAT_QUEST_ITEM_FIRST, beatQuestItemDepart, beatQuestItemReward, beatQuestItemSpend, beatQuestItemCanUse, beatQuestItemSetOf,
        beatQuestArmRoundEnd,
-       BEAT_QUEST_JUKUREN_KINDS, BEAT_QUEST_JUKUREN_HOOKS, BEAT_QUEST_SHIREN, beatQuestShirenBattle, beatQuestShirenGoal, beatQuestShirenRounds, beatQuestShirenWhy, beatQuestShirenResolve, beatQuestRunSettle, beatQuestNormalizeJukuren, beatQuestJukurenRows, beatQuestJukurenTotal, beatQuestJukurenP, beatQuestJukurenSteady, beatQuestJukurenSettle, beatQuestForceOf,
+       BEAT_QUEST_JUKUREN_KINDS, BEAT_QUEST_JUKUREN_NAMES, BEAT_QUEST_JUKUREN_HOOKS, BEAT_QUEST_SHIREN, beatQuestShirenBattle, beatQuestShirenGoal, beatQuestShirenRounds, beatQuestShirenWhy, beatQuestShirenResolve, beatQuestRunSettle, beatQuestNormalizeJukuren, beatQuestJukurenRows, beatQuestJukurenTotal, beatQuestJukurenP, beatQuestJukurenSteady, beatQuestJukurenSettle, beatQuestForceOf,
        measureEquip, beatQuestTrainStartLv, beatQuestTechTarget, beatQuestFieldParty, beatQuestStarterJoinFor, beatQuestStarterJoinLv, beatQuestTicketGift, beatQuestArmReach, beatQuestArmAtkUp, beatQuestArmEquip,
        beatQuestElOf, beatQuestElVs, beatQuestPortAttack, beatQuestTrainChapter, beatQuestTrainPay, beatQuestFarmOpen, beatQuestArmEnhance,
        beatQuestArmPlusMax, beatQuestShardView, beatQuestShardSplit, beatQuestNormalizeMats, beatQuestTurnResolveBase,
