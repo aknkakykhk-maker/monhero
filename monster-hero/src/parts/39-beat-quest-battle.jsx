@@ -2501,7 +2501,7 @@ const BeatQuestPortSignal = ({ pose, air, back = false }) => {
   React.useLayoutEffect(() => {
     const tag = alert.current, field = tag.closest('.bqp-field');
     if (!field) return;
-    const others = [...field.querySelectorAll('.bqp-sub>.tag,.bqp-sub>.steps,.bqp-next,.bqp-order,.bqis-score,.bqp-pred')];
+    const others = [...field.querySelectorAll('.bqp-sub>.tag,.bqp-sub>.steps,.bqp-next,.bqp-order,.bqis-score,.bqp-pred'), ...(field.parentElement ? field.parentElement.querySelectorAll('.bqp-plate') : [])]; // 敵の名前の帯の下にも隠れない(背の高い体の横画面)
     const fit = () => {
       tag.style.translate = '';
       const a = tag.getBoundingClientRect(), b = field.getBoundingClientRect();
