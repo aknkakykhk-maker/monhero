@@ -69,7 +69,7 @@ const yggTree = (c, S, q, x, y, Z, o) => { const g = o.g, a = o.a == null ? 1 : 
 // 体を自分の道すじで動かす。fn(q) = [体の場所 p, 体の形 o]。n こま前までの残像つき
 const yggRun = (c, S, q, fn, n = 0, dt = 18, cols = ['!#ff6a5a', '!#ffc8a0']) => { const [p, o] = fn(q); for (let i = n; i > 0; i--) { const [a, b] = fn(q - i * dt); if (Math.hypot(a.x - p.x, a.y - p.y) > 5) yggBody(c, S, a, { ...b, open: 0, a: 0.5 - 0.36 * i / (n + 1), tint: cols[i % 2] }); } yggBody(c, S, p, o); return [p, o]; };
 // 会場を暗くする(幕1枚)
-const yggDim = (c, S, a, col = '#0a0618') => { if (a > 0.01) msxPic(c, 'white', (S.vl + S.vr) / 2, S.G - S.H * 0.35, S.H * 2.4, a, 0, 1.6, 1, col); };
+const yggDim = (c, S, a, col = '#0a0618') => { if (a > 0.01) msxPic(c, 'white', (S.vl + S.vr) / 2, S.G - S.H * 0.35, S.H * 2.4 / (S.cz || 1), a, 0, 1.6, 1, col); };
 const yggBall = (c, S, x, y, R, an, a = 1, sq = 1) => { if (R < 1 || a <= 0.01) return; c.save(); c.a *= a; c.translate(x, y + R * (1 - sq)); c.scale(1 / Math.sqrt(sq), sq); msxPic(c, S.sp === 'MelWhip' ? 'yggBallG' : 'yggBall', 0, 0, R * 2, 1, an); msxPic(c, 'yggGloss', 0, 0, R * 2, 1); c.restore(); };
 
 // 技の行を組む: 体(fn = (S, q) => [場所, 形])を t0〜t1 の間、自分で描く。b・f には体の今の値 M = { p, o, t 杖の先 } を渡す

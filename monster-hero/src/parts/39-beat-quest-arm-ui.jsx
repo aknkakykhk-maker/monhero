@@ -3,6 +3,7 @@
 // 札に出す役割のひとこと(全角7字まで。くわしい文は役割の表の say)
 // 見比べの一覧で名前の下に出す、効果の短い字(社長 r1223-925: 話し言葉でなく「条件：数字」)。数字は武器の表(BEAT_QUEST_ARM_ROLES)から出す。横844の3列で1行に入る長さ(11px で93px)まで。防↓などは戦いの画面の印と同じ字
 const beatQuestArmShort = (form, sp = '', line = 1, w = null) => {
+  if (BEAT_QUEST_ARM_ALL_ON && Object.hasOwn(BEAT_QUEST_ARM_ALL, String(sp))) return beatQuestArmTech({ uid: '', tier: 1, rarity: 'N', ...(w || {}), form, line }, sp).say; // 28体は、その種族の技の文
   const R = beatQuestArmRoleOf(form, sp, line); if (!R) return '';
   // 鏡は実物のレア度とランクで反射率が変わる。詳細と同じ技の数字を出す。
   if (R.reflect && w) return beatQuestArmTech(w, sp).say;
@@ -29,7 +30,7 @@ const beatQuestArmUsersOf = (st, w) => {
 };
 // 1行の形(戦利品の札): 1番合う子の顔と、技の名前・働きのひとこと。持てる子がいない時は働きだけ
 const BeatQuestArmTechLine = ({ w, style = null }) => {
-  const m = beatQuestArmUsersOf(BEAT_QUEST_STORE.get(), w)[0], say = beatQuestArmLineSay(m ? { form: w.form, line: beatQuestArmLineOf(w, m.sp) } : w);
+  const m = beatQuestArmUsersOf(BEAT_QUEST_STORE.get(), w)[0], tech = m && beatQuestArmTech(w, m.sp), say = beatQuestArmBySp(tech) ? tech.say : beatQuestArmLineSay(m ? { form: w.form, line: beatQuestArmLineOf(w, m.sp) } : w);
   return <small className="bqa-tl" data-beat-quest-arm-tech-line={w.uid} style={{ ...BQA_TL_STYLE, ...style }}>{m ? <BeatQuestFace m={m} size={18} style={bqaFaceStyle(18)} /> : null}<span style={JA_WRAP_STYLE}>{m ? <><span style={BQA_NB}>{beatQuestArmName(w, m.sp)}</span> </> : null}<span style={BQA_NB}>{say}</span></span></small>;
 };
 const BQA_NB = Object.freeze({ whiteSpace: 'nowrap' });
