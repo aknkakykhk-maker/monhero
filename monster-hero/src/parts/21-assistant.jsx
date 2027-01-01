@@ -578,7 +578,7 @@ const assistantBubbleFoldKey = (scene) => {
 };
 // ひとことを畳む・開く小ボタン。2026-12-05 r1205-045(見た目だけ): 記号だけの「💬▲/▼」をやめ、
 //   小ボタン(.mhg-chip・ui-rules §3-5「絵 + 最小の字」)に助手の顔の絵と「たたむ」「ひらく」を縦に積む。
-//   幅と高さは前と同じ枠(sm 44×44・md 52×44)に収め、吹き出しの横幅を削らない。押した先(畳む・開く・覚える名前)は前のまま
+//   幅と高さは前と同じ枠(sm 44×44・md 52×44)に収め、吹き出しの横幅を削らない。端末で字を大きくしている時だけ、字に合わせて枠も広がる(2027-01-01)。押した先(畳む・開く・覚える名前)は前のまま
 //   who … 顔を出す助手。渡さなければ、いま選んでいる助手
 const BubbleFoldButton = ({ open, onToggle, size = 'md', className = '', who = null, ...attrs }) => {
   const bond = useAssistantBond();
@@ -588,9 +588,9 @@ const BubbleFoldButton = ({ open, onToggle, size = 'md', className = '', who = n
     <button type="button" onClick={(ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); onToggle(); }} aria-pressed={!!open}
       aria-label={open ? 'ひとことをたたむ' : 'ひとことを開く'} title={open ? '助手のひとことを畳む' : '助手のひとことを出す'} {...attrs}
       className={`mh-bubble-fold mhg-chip shrink-0 ${className}`}
-      style={{ flexDirection:'column', justifyContent:'center', gap:'2px', width: size === 'sm' ? '44px' : '52px', height:'44px', padding:'3px 0 2px', borderRadius:'12px', margin:'0 0 2px' }}>
+      style={{ flexDirection:'column', justifyContent:'center', gap:'2px', width:'auto', minWidth: size === 'sm' ? '44px' : '52px', height:'auto', minHeight:'44px', padding:'3px 2px 2px', borderRadius:'12px', margin:'0 0 2px' }}>
       {faceSrc && <img src={faceSrc} data-face-small="1" alt="" aria-hidden="true" draggable={false} className="block shrink-0 rounded-full object-cover" style={{ width:'20px', height:'20px', border:`1px solid ${(face && face.accent) || '#55618a'}` }}/>}
-      <span style={{ fontSize:'11px', lineHeight:1 }}>{open ? 'たたむ' : '開く'}</span>
+      <span style={{ fontSize:'11px', lineHeight:1, whiteSpace:'nowrap' }}>{open ? 'たたむ' : '開く'}</span>
     </button>
   );
 };
