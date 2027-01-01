@@ -4,7 +4,7 @@
 // 役: スエゾー = つかむ・張る・ねらう・受けとめる(尾は岩に巻かず、先を曲げて角を握る。のびるのは舌だけで、尾はいつもの長さのまま・社長 r1223-770・774・777・778) / モッチー = 引く・まるまる・飛ぶ・はねかえす
 // 区切り(ms): 0 しっぱい・1700 もう1回・2000 特訓場・2900 夕日の前・3900 目・4350 発射・4650 雲海・5080 きょろきょろ・5450 めりこむ・6200 静まる・6300 決まり・7000 受けとめる・8000 結び
 // 1024四方の立ち絵に合わせて、光を当てた絵を置く / その場所の色を読む(染めた子は、染めた色が返る)
-const beatQuestD02Lay = (X, o, k, x) => { const B = BEAT_QUEST_RIG_BOX.Mocchi, iw = o.im.naturalWidth || o.im.width, ih = o.im.naturalHeight || o.im.height, q = B[2] / o.r[2], v = B[3] / o.r[3]; x.drawImage(X.skin(o, k), B[0] - o.r[0] * q, B[1] - o.r[1] * v, iw * q, ih * v); };
+const beatQuestD02Lay = (X, o, k, x) => { o = o.plain || o; /* まんまるの体(顔も足も無い)と色は、装備を着ける前の絵から作る */ const B = BEAT_QUEST_RIG_BOX.Mocchi, iw = o.im.naturalWidth || o.im.width, ih = o.im.naturalHeight || o.im.height, q = B[2] / o.r[2], v = B[3] / o.r[3]; x.drawImage(X.skin(o, k), B[0] - o.r[0] * q, B[1] - o.r[1] * v, iw * q, ih * v); };
 const beatQuestD02Make = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d')); return c; };
 const beatQuestD02Tone = (X, o, k, x, y, c) => { try { const d = beatQuestD02Make(1, 1, (m) => { m.translate(-x, -y); beatQuestD02Lay(X, o, k, m); }).getContext('2d').getImageData(0, 0, 1, 1).data; return d[3] > 200 ? [d[0], d[1], d[2]] : c; } catch (_) { return c; } };
 // まんまるのモッチー: 桜もちの形(39-beat-quest-maru.jsx。顔も足も無い・社長 r1223-744・750・760)。k … 光の当て方 / n … 何枚目(12枚で1回り)。始まる前に1枚ずつ焼いておく

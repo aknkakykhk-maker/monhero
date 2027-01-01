@@ -30,7 +30,7 @@ const BeatQuestWearPanel = ({ m, name, equip }) => {
   const rows = [['weapon', '武器', !w.off.includes(key), w.all, (on) => beatQuestWieldSeeOne(key, on), beatQuestWieldSeeAll],
     ...BEAT_QUEST_WEAR_PARTS.map(([p, label]) => [p, label, !off.includes(p), !v.all.includes(p), (on) => beatQuestWearSeeOne(key, p, on), (on) => beatQuestWearSeeAll(p, on)])];
   return (<div className="bqw-see" data-beat-quest-wear-panel><ViewCss>{BEAT_QUEST_WEAR_CSS}</ViewCss>
-    <div className="pic"><img className="bg" src={BEAT_QUEST_STATUS_BG} alt="" draggable={false} /><div className="mon"><BeatQuestBody m={BEAT_QUEST_WIELD.dress(m, equip)} size={300} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} /></div></div>
+    <div className="pic"><img className="bg" src={BEAT_QUEST_STATUS_BG} alt="" draggable={false} /><div className="mon"><BeatQuestBody m={m} wear={equip} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} /></div></div>
     <div className="sw"><b {...beatQuestNmFit(name)}>{name}</b><b>まとめて</b>
       {rows.map(([id, label, one, all, setOne, setAll]) => <div key={id} className="row" role="group" aria-label={`${label}を見せる`} data-beat-quest-wear-see={id}>
         <LampToggle data-beat-quest-wear-see-one on={one} disabled={!all} onChange={setOne} label={label} /><LampToggle data-beat-quest-wear-see-all on={all} onChange={setAll} label="全員" /></div>)}</div></div>);
@@ -107,6 +107,13 @@ const beatQuestWearBody = async (cv, arm, src) => {
   if (!(await beatQuestWearStillSafe(arm, g, body, () => {}, iw, ih, z, W / 2 + d.tx * W - iw * z / 2, W / 2 + d.ty * W - ih * z / 2))) body(g);
   return g.canvas;
 };
+// 体の後ろへ回る分(マントの背中側・背負う物)だけの1枚。W … 体の絵の大きさ。置き場所は beatQuestWearBody と同じ。無ければ null。体を切り分けて動かす場面(39-beat-quest-combo-stage.jsx)が、体の下へ敷く
+const beatQuestWearRear = async (w, W) => {
+  const src = ALL_PLAYER_MONSTERS[w.sp].imgUrl, base = await msxFxLoadImg(src); if (!base) return null; let out = null;
+  const iw = base.naturalWidth, ih = base.naturalHeight, d = (typeof monsterArtScaleOf === 'function' && monsterArtScaleOf(w.sp, src, 'object-contain', null)) || { scale: 1, tx: 0, ty: 0 }, z = W / Math.max(iw, ih) * d.scale, p = Math.round(W * BEAT_QUEST_GRIP_PAD), g = beatQuestWearCv(W + p * 2, W + p * 2); g.translate(p, p * 2);
+  await beatQuestWearStillSafe({ sp: w.sp, bare: true, wear: w }, g, (x) => { const s = beatQuestWearCv(96, 96, true); s.drawImage(x.canvas, 0, 0, 96, 96); if (s.getImageData(0, 0, 96, 96).data.some((v, i) => i % 4 === 3 && v > 24)) { const c = beatQuestWearCv(x.canvas.width, x.canvas.height); c.drawImage(x.canvas, 0, 0); out = c.canvas; } }, () => {}, iw, ih, z, W / 2 + d.tx * W - iw * z / 2, W / 2 + d.ty * W - ih * z / 2);
+  g.canvas.width = 1; return out;
+};
 // 技の舞台を用意している間の1枚(体・武器・装備をまとめて)。box … 体の四角(絵に対する割合)。戻り値の url は、できるまで空
 const BEAT_QUEST_WEAR_PREPS = new Map();
 // 重ねるのに失敗しても、武器を持った体は残す: 描きかけを消して「装備なし」で返す(呼ぶ側が、体と武器だけを描く)
@@ -132,6 +139,6 @@ const beatQuestWearPrep = (m, arm, box, done, src) => {
 };
 // 本体の差し込み口(39-beat-quest-wield-grip.jsx)へ入れる。印が切なら入れない
 if (BEAT_QUEST_WEAR_ON && typeof BEAT_QUEST_WEAR_IN === 'object') Object.assign(BEAT_QUEST_WEAR_IN, { area: BEAT_QUEST_WEAR_AREA, size: beatQuestWearSize,
-  has: (sp) => Object.hasOwn(BEAT_QUEST_WEAR_KIDS, sp), begin: beatQuestWearBegin, of: beatQuestWearOf, ready: beatQuestWearReady, soon: beatQuestWearSoon, look: beatQuestWearLook, body: beatQuestWearBody, prep: beatQuestWearPrep, Panel: BeatQuestWearPanel,
+  has: (sp) => Object.hasOwn(BEAT_QUEST_WEAR_KIDS, sp), begin: beatQuestWearBegin, of: beatQuestWearOf, ready: beatQuestWearReady, soon: beatQuestWearSoon, look: beatQuestWearLook, body: beatQuestWearBody, rear: beatQuestWearRear, prep: beatQuestWearPrep, Panel: BeatQuestWearPanel,
   still: beatQuestWearStillSafe, stage: beatQuestWearStageSafe, side: beatQuestWearSideSafe, tail: beatQuestWearTail,
 });

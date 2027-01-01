@@ -246,7 +246,7 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
           {shown.map((x) => (
             <button key={x} type="button" data-beat-quest-starter-card={x} className="mhbqs-card" aria-pressed={sel === x} onClick={() => setSel(x)}>
               <span className="el"><BeatQuestElementIcon el={beatQuestStarterElOf(x)} size={few ? 34 : 16} /></span>
-              <BeatQuestBody m={{ sp: x }} size={200} className="art" />
+              <BeatQuestBody m={{ sp: x }} wear="off" size={200} className="art" />
               <b>{beatQuestMonName(x)}</b>
               {few ? <><small className="sk">{BEAT_QUEST_STARTER_TRAIT[x] ? <span className="tr">{BEAT_QUEST_STARTER_TRAIT[x]}</span> : null}<span className="ex">必殺 {beatQuestSpeciesOf(x).skillName}</span></small><BeatQuestStatRow s={beatQuestStatsAtLv(x, 1)} /></> : null}
             </button>
@@ -256,7 +256,7 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
       </div>
       <div className="mhbqs-ft">
         {few ? null : <div data-beat-quest-starter-sel className="mhbqs-sel">
-          {sp ? <BeatQuestBody m={{ sp: sel }} size={120} className="art" /> : null}
+          {sp ? <BeatQuestBody m={{ sp: sel }} wear="off" size={120} className="art" /> : null}
           {sp ? (
             <div className="t">
               <div className="n"><BeatQuestElementIcon el={sp.el} size={18} />{beatQuestMonName(sel)}<small>必殺 {sp.skillName}</small></div>
@@ -459,7 +459,7 @@ const BEAT_QUEST_LOOK_CSS = `
 .mhbql{position:fixed;inset:0;z-index:31500;container:look/size;display:flex;align-items:center;justify-content:center;padding:calc(var(--mh-sa-top,0px) + 10px) max(10px,var(--mh-sa-right,0px)) calc(var(--mh-sa-bottom,0px) + 10px) max(10px,var(--mh-sa-left,0px));background:var(--bql-way);color:#342b1d}
 .mhbql .box{width:min(372px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 15px;border:1px solid #674b2a;border-left:4px solid #86633b;background:var(--bql-paper);box-shadow:0 2px 0 #553c2d55,0 9px 22px #2a302830}
 .mhbql .hd{align-self:stretch;display:flex;align-items:center;gap:6px}.mhbql .hd img{width:44px;height:44px;object-fit:contain;flex:none}.mhbql .hd p{margin:0;font-size:13px;font-weight:700;line-height:1.4}.mhbql .hd i{display:block;font:700 10px/1.4 sans-serif;color:#6a4b23}
-.mhbql h2{align-self:stretch;margin:0;font:900 22px/1.4 serif;letter-spacing:.05em;text-align:center;border-top:1px solid #c6b08a;padding-top:5px}.mhbql .art{width:100%;height:clamp(76px,24cqh,184px);object-fit:contain}
+.mhbql h2{align-self:stretch;margin:0;font:900 22px/1.4 serif;letter-spacing:.05em;text-align:center;border-top:1px solid #c6b08a;padding-top:5px}.mhbql .art{width:100%;height:clamp(76px,24cqh,184px);object-fit:contain}.mhbql .art[data-wield]{box-sizing:border-box;padding-top:16px} /* 頭の飾りを、題の字に重ねない */
 .mhbql input{width:100%;min-height:48px;border:1px solid #92764e;border-bottom:2px solid #654c2f;border-radius:1px;background:#fff8e5;padding:7px;text-align:center;font:800 17px/1.4 sans-serif;color:#302619}
 .mhbql input:focus-visible{outline:2px solid #594125;outline-offset:-3px}
 .mhbql .cnt{align-self:flex-end;margin-top:-5px;font-size:11px;color:#5b4529;font-variant-numeric:tabular-nums}.mhbql .note{margin:0;font-size:12px;line-height:1.4;color:#52432d;text-align:center}
@@ -550,7 +550,7 @@ const BeatQuestLookFlow = ({ opts, onEnd }) => {
         <div className="box">
           {lead}
           <h2>名前を付ける</h2>
-          <BeatQuestBody m={m} size={300} className="art" />
+          <BeatQuestBody m={m} className="art" />
           <input data-beat-quest-look-name type="text" value={name} maxLength={BEAT_QUEST_NAME_MAX} aria-label="名前" placeholder={base}
             onChange={(e) => setName(e.target.value.slice(0, BEAT_QUEST_NAME_MAX))} onKeyDown={(e) => { if (e.key === 'Enter') saveName(); }} />
           <span className="cnt">{String(name || '').length} / {BEAT_QUEST_NAME_MAX}文字</span>

@@ -1,11 +1,11 @@
 // ── ビートクエストの装備の付け替え: 候補を着けた姿を、その場で大きく見せる(社長 2027/1/1「装備変えるときに見た目がわかるようにしたい」・決め r1226-839「大きな姿1つ」) ──
 // 候補を押すと着替え、「今の姿」で戻して見比べる。39-beat-quest-gear-board.jsx の「替える」の画面が使う
 // 見せるだけ。強さ・持ち物・保存・「装備の表示」は読むだけで書かない。姿は、ほかの画面と同じ焼いた絵(BeatQuestBody)を使い回す
-const BEAT_QUEST_MIRROR_PX = 300; // 焼く大きさ。工房・ステータスと同じにして、同じ絵を使い回す
+const BEAT_QUEST_MIRROR_PX = 300; // 焼く大きさ。ほかの画面(BEAT_QUEST_OUTFIT_PX)と同じにして、同じ絵を使い回す
 // 見える所: 武器は 'weapon'・防具とアクセは 39-beat-quest-wear-kit.jsx の部位。姿に出ない品は ''
 const beatQuestMirrorPart = (x) => { if (!x) return ''; if (x.form) return 'weapon'; const a = typeof beatQuestWearNameOf === 'function' ? beatQuestWearNameOf(x) : null; return a ? beatQuestWearPart(a[0]) : ''; };
 // 装備一式 gear を着けた隊員。show の部位は、「装備の表示」で消していても見せる
-const beatQuestMirrorDress = (m, gear, show) => ({ ...BEAT_QUEST_WIELD.dress(m, gear), tryOn: show });
+const beatQuestMirrorDress = (m, gear, show) => ({ ...beatQuestOutfit(m, gear), tryOn: show });
 const beatQuestMirrorKey = (m, colors, before) => { const a = m.wield || m.worn ? BEAT_QUEST_WIELD.look(m) : null; return { arm: a, key: beatQuestArtKey('body', m.sp, colors, BEAT_QUEST_MIRROR_PX, before, a) }; };
 // 候補に替えても姿が変わらないわけ(変わる時は '')
 const beatQuestMirrorWhy = ({ m, now, next, sub, same }) => {
@@ -29,11 +29,17 @@ const beatQuestMirrorGlow = async (box, from, to) => {
   box.appendChild(cv); const go = cv.animate ? cv.animate([{ opacity: 0 }, { opacity: 0.5, offset: 0.25 }, { opacity: 0 }], { duration: 620, easing: 'ease-out' }) : null, end = () => cv.remove(); if (go) go.finished.then(end, end); else end();
 };
 // 1つの姿。target の絵が焼けるまでは home(今の姿)を出す。続けて押しても、前の候補の絵は残さない
+//   絵を読めない時は、今の姿のまま、その事を書く(もう1度選び直すと、読み直す)
 //   ahead … 一覧の先頭の候補。いま見せる姿ができて手が空いたら、1つずつ先に焼いておく(初めて押した時に待たせない)
 const BeatQuestMirrorBody = ({ home, target, id, ahead = [] }) => {
   const sp = home.sp, before = !!beatQuestBeforeSrc(sp), own = useBeatQuestBeforeColors(home, before), colors = before ? own || [] : Array.isArray(home.colors) ? home.colors : [], wait = before && own === undefined;
-  const box = React.useRef(null), [, tick] = React.useState(0), H = beatQuestMirrorKey(home, colors, before), T = beatQuestMirrorKey(target, colors, before), same = H.key === T.key, ok = same || beatQuestArtDone.has(T.key);
-  React.useEffect(() => { if (wait || ok) return undefined; let alive = true; void beatQuestBakeArt('body', sp, colors, BEAT_QUEST_MIRROR_PX, before, T.arm).then((u) => { if (alive && u) tick((n) => n + 1); }); return () => { alive = false; }; }, [T.key, wait, ok]);
+  const box = React.useRef(null), [round, tick] = React.useState(0), [lost, setLost] = React.useState('') /* 絵を読めなかった姿 */, H = beatQuestMirrorKey(home, colors, before), T = beatQuestMirrorKey(target, colors, before), same = H.key === T.key, ok = same || beatQuestArtDone.has(T.key);
+  const bad = !ok && lost === T.key;
+  React.useEffect(() => { // 続けて押して、できた絵がもう控えに無い時は、もう1度作る。読めない時は、そこで待つのをやめる
+    if (wait || ok || bad) return undefined; let alive = true;
+    void beatQuestBakeArt('body', sp, colors, BEAT_QUEST_MIRROR_PX, before, T.arm).catch(() => null).then((u) => { if (!alive) return; if (u) tick((n) => n + 1); else setLost(T.key); }); return () => { alive = false; };
+  }, [T.key, wait, ok, bad, round]);
+  React.useEffect(() => { setLost(''); if (!wait && beatQuestArtDone.has(H.key)) void beatQuestBakeArt('body', sp, colors, BEAT_QUEST_MIRROR_PX, before, H.arm); /* 「今の姿」の絵を、いちばん新しく使った物にしておく(候補をたくさん見ても、控えから外れない) */ }, [H.key, T.key, wait]);
   React.useEffect(() => {
     if (wait || !ok || !beatQuestArtDone.has(H.key)) return undefined; let alive = true;
     const t = setTimeout(async () => { for (const q of ahead) { const A = beatQuestMirrorKey(q, colors, before); if (!alive) return; if (!beatQuestArtDone.has(A.key)) { await beatQuestBakeArt('body', sp, colors, BEAT_QUEST_MIRROR_PX, before, A.arm); await new Promise((done) => setTimeout(done, 60)); } } }, 350);
@@ -44,7 +50,7 @@ const BeatQuestMirrorBody = ({ home, target, id, ahead = [] }) => {
     const look = () => { const im = el.querySelector('img'), to = beatQuestArtDone.get(T.key); if (done || !im || !to || im.src !== to || !im.complete) return; done = true; void beatQuestMirrorGlow(el, beatQuestArtDone.get(H.key), to); };
     el.addEventListener('load', look, true); look(); return () => { done = true; el.removeEventListener('load', look, true); };
   }, [T.key, ok]);
-  return <div className="fg" ref={box} data-beat-quest-mirror-body={ok ? id : 'wait'}><BeatQuestBody m={ok ? target : home} size={BEAT_QUEST_MIRROR_PX} /></div>;
+  return <><div className="fg" ref={box} data-beat-quest-mirror-body={ok ? id : bad ? 'bad' : 'wait'}><BeatQuestBody m={ok ? target : home} wear="keep" size={BEAT_QUEST_MIRROR_PX} /></div>{bad ? <p className="nt" role="alert" data-beat-quest-mirror-bad>絵を読み込めませんでした</p> : null}</>;
 };
 // 姿と比べ。now・next は { m, uid, cap }。why 変わらないわけ・score 総合力の差・msg 先に読む言葉(失う技・だれから外すか)・tail 終わりの一言・ahead 先に焼く姿
 const BeatQuestMirror = ({ bg, now, next, why, hid, score, msg, tail = null, ahead, label = '替えた後', ...rest }) => {

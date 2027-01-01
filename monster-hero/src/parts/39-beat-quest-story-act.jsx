@@ -8,7 +8,7 @@ const BEAT_QUEST_ACT_DRUM = '28.8% 51%,29.4% 47%,31% 44.2%,33.5% 42.2%,36.5% 41.
 // 麦を切り抜く形: 上の端は穂に見えるようにぎざぎざ(u … 横の真ん中・v … 上の端・w … 幅。どれも背景の絵の中の割合)
 const beatQuestActWheat = (u, v, w) => { const p = (x, y) => `${(x * 100).toFixed(2)}% ${(y * 100).toFixed(2)}%`, n = 14, top = Array.from({ length: n + 1 }, (_, i) => p(u - w * 0.62 + (w * 1.24 * i) / n, v - 0.004 - (i % 2 ? 0.02 : 0) - (i % 3 ? 0 : 0.008))); return [...top, p(u + w * 0.62, v + 0.05), p(u - w * 0.62, v + 0.05)].join(','); };
 const BEAT_QUEST_ACT_PEEK = Object.freeze({ peekFar: [[0.6, 0.29, 0.085], [0.945, 0.33, 0.07]], peek: [[0.62, 0.36, 0.14], [0.94, 0.38, 0.1]], peekNear: [[0.6, 0.45, 0.2], [0.94, 0.43, 0.125]] }); // [縦, 横]
-const BeatQuestActMon = ({ sp }) => <BeatQuestBody m={(BEAT_QUEST_STORE.get().party.members || []).find((x) => !x.from && x.sp === sp) || { sp }} size={360} className="art" />;
+const BeatQuestActMon = ({ sp }) => <BeatQuestBody m={beatQuestCastMon(sp)} className="art" />;
 const BeatQuestActFoot = ({ sp, wide }) => {
   const at = [[24, 108, 1], [62, 92, 0.9], [96, 77, 0.8], [126, 64, 0.71], [152, 53, 0.63], [175, 43, 0.56]];
   return <svg className="foot" data-wide={wide ? '' : undefined} viewBox="0 0 200 126">{at.map(([x, y, z], i) => <g key={i} style={{ '--i': i }}>

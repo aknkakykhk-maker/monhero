@@ -120,7 +120,7 @@ const BeatQuestMugenLoot = ({ bag, hot = null }) => {
     {Object.entries(bag.mats).filter(([id]) => BEAT_QUEST_MAT_ART[id]).map(([id, n]) => cell(`m${id}`, bqqMatImg(id), n, '', hot && !!hot.mats[id]))}
     {bag.shard ? cell('s', BQG_SHARD, bag.shard, '', hot && !!hot.shard) : null}</div>;
 };
-const BeatQuestMugenTeam = ({ members }) => <div className="team" aria-hidden="true">{[members[0], members[1], members[2]].map((m, i) => <span key={i}>{m ? <BeatQuestBody m={m} size={300} className="art" /> : null}</span>)}</div>;
+const BeatQuestMugenTeam = ({ members }) => <div className="team" aria-hidden="true">{[members[0], members[1], members[2]].map((m, i) => <span key={i}>{m ? <BeatQuestBody m={m} className="art" /> : null}</span>)}</div>;
 // 今の区切り(5階)の進み。番人の顔は、その区切りに入った時から見える
 const BeatQuestMugenSteps = ({ floor, week }) => {
   const from = Math.floor((floor - 1) / BEAT_QUEST_MUGEN.band) * BEAT_QUEST_MUGEN.band, sp = beatQuestMugenGuardOf(floor, week);

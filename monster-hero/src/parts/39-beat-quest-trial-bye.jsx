@@ -23,7 +23,7 @@ const BEAT_QUEST_TRIAL_BYE_CSS = `
 .mhbqe .go img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mhbqe .go span{position:absolute;left:0;right:0;bottom:0;padding:3px 2px 4px;background:#24150bdb;color:#fff6dc;font-size:13px;font-weight:900;line-height:1.3;white-space:nowrap}.mhbqe .go small{display:block;font-size:11px;font-weight:700;color:#ffd98a}
 .mhbqe .pp>.mhg-plate{width:100%;margin:0 0 4px}
-@container bye (max-aspect-ratio:1/1){.mhbqe .team .art{transform:scale(1.24);transform-origin:50% 100%}}
+@container bye (max-aspect-ratio:1/1){.mhbqe .team .art{transform:scale(1.24);transform-origin:50% 100%}.mhbqe .team:has(img[data-wield]){padding-left:6cqw}}
 @container bye (max-height:350px){.mhbqe .pp{padding:8px}.mhbqe .go{gap:4px}.mhbqe .go span{font-size:11px;letter-spacing:-.05em}.mhbqe .go small{font-size:10px}}
 @container bye (max-width:350px){.mhbqe .go span{font-size:11px}.mhbqe .go small{font-size:10px}.mhbqe h2{font-size:20px}.mhbqe .go button{height:68px}}
 @container bye (min-aspect-ratio:6/5){
@@ -50,7 +50,7 @@ const BeatQuestTrialBye = ({ onGo }) => {
       <img className="bg" src="images/story-bg/bq_village_festival.webp" alt="" draggable={false} />
       <div className="in">
         <h2>{BEAT_QUEST_TRIAL_END.title}<small>太鼓の音を、取りもどした</small></h2>
-        <div className="team">{st.party.members.map((m, i) => <span key={m.sp + i} style={{ '--i': i, '--n': [...String(m.name || beatQuestMonName(m.sp))].length }}><BeatQuestBody m={m} size={300} className="art" /><b>{m.name || beatQuestMonName(m.sp)}<small>Lv.{beatQuestLevelOf(m.exp, m.aw).lv}</small></b></span>)}</div>
+        <div className="team">{st.party.members.map((m, i) => <span key={m.sp + i} style={{ '--i': i, '--n': [...String(m.name || beatQuestMonName(m.sp))].length }}><BeatQuestBody m={m} className="art" /><b>{m.name || beatQuestMonName(m.sp)}<small>Lv.{beatQuestLevelOf(m.exp, m.aw).lv}</small></b></span>)}</div>
         <div className="pp">
           <p>{(BEAT_QUEST_TRIAL_END.text.match(/[^。]+。?/g) || []).map((t) => <span key={t} style={{ display: 'inline-block' }}>{t}</span>)}</p>
           <div className="go">{tiles.map(([at, name, sub, pic]) => <button key={at} type="button" data-beat-quest-bye-go={at} onClick={() => onGo(at)}><img src={small(pic)} alt="" draggable={false} /><span>{name}<small>{sub}</small></span></button>)}</div>

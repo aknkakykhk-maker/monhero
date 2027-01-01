@@ -1430,7 +1430,7 @@ const BeatQuestGearFuse = ({ st, onBack, lab = '' }) => {
 const BeatQuestAwakePips = ({ aw }) => <p className="awk" data-beat-quest-awake-pips={aw}>覚醒{Array.from({ length: BEAT_QUEST_AWAKE_MAX }, (_, i) => <i key={i} className={i < aw ? 'on' : ''} />)}</p>;
 const BeatQuestMonArt = ({ m }) => {
   // 染めた子も1枚の絵に焼いて出す(80-screen-rhythm-quest.jsx の BeatQuestBody・出す大きさで焼く)
-  return <BeatQuestBody m={m} size={300} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />;
+  return <BeatQuestBody m={m} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />;
 };
 const BeatQuestAwakeScreen = ({ st, m, who, onBack, backLabel = '装備へ', lab = '' }) => {
   const key = beatQuestMemberKey(m), c = beatQuestAwakenCheck(st.party, st.mats, key);
@@ -1857,7 +1857,7 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null, trim 
       <div className={`mhqg-hero${pick ? ' short' : ''} a${m.aw || 0}${beatQuestLabMode(story) ? ' in-lab' : ''}`} data-beat-quest-gear-hero>
         <img className="bg" src={beatQuestLabMode(story) ? BEAT_QUEST_LAB_BG : 'images/story-bg/forest_night.jpg'} alt="" draggable={false} />
         <div className="mon">
-          <BeatQuestBody m={typeof BEAT_QUEST_WIELD === 'object' ? BEAT_QUEST_WIELD.dress(m, baseGear) : m} size={300} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
+          <BeatQuestBody m={m} wear={baseGear} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
         </div>
         <p className="type">{(BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el] || {}).label || ''}<b className="num">Lv.{stats.lv}</b></p>
         {pick || beatQuestTrialForm() ? null : <BeatQuestAwakePips aw={m.aw || 0} />}

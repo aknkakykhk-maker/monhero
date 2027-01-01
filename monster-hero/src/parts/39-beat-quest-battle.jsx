@@ -634,9 +634,10 @@ const beatQuestSceneSe = (last, floriel = null) => {
 };
 // attacking … 攻撃の間(変身前の姿がある子=フロリエルは、このときだけ変身後。それ以外は変身前・2026-12-20 社長)。
 // formFlash … 姿が出たときに一瞬光る(本編の盤面の切り替わりと同じ)
-const BeatQuestSceneArt = ({ m, className, centered = true, mirrored = false, attacking = false, formFlash = false, size = 280 }) => {
+// wear … ふつうは 'keep'(戦いの始まりに着けた姿のまま)。戦いの隊員でない m を出す所は、null で今の装備を着けた姿
+const BeatQuestSceneArt = ({ m, className, centered = true, mirrored = false, attacking = false, formFlash = false, size = 280, wear = 'keep' }) => {
   // 染めた子も1枚の絵に焼いて出す(80-screen-rhythm-quest.jsx の BeatQuestBody。出す大きさで焼く)
-  if (typeof BeatQuestBody === 'function') return <BeatQuestBody m={m} size={size} className={className} centered={centered} mirrored={mirrored} form={attacking ? 'after' : 'before'} formFlash={formFlash} />;
+  if (typeof BeatQuestBody === 'function') return <BeatQuestBody m={m} wear={wear} size={size} className={className} centered={centered} mirrored={mirrored} form={attacking ? 'after' : 'before'} formFlash={formFlash} />;
   const mon = beatQuestMonOf(m.sp); const src = mon ? mon.imgUrl || '' : '';
   return <img className={className} src={src} alt="" draggable={false} />;
 };

@@ -31,7 +31,7 @@ const BeatQuestStatusScreen = ({ st, story, first = '', onBack, onGear = null })
       <main ref={beatQuestMoreRef}>
         <div className="bqs-l">
           <div className="bqs-mon"><img className="bg" src={BEAT_QUEST_STATUS_BG} alt="" draggable={false} />
-            <div className="mon"><BeatQuestBody m={BEAT_QUEST_WIELD.dress(m, equip)} size={300} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} /></div>
+            <div className="mon"><BeatQuestBody m={m} wear={equip} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} /></div>
             <p className="nm" style={{ '--n': Math.max(1, beatQuestNmFit(name).style['--n']) }}><BeatQuestElementIcon el={beatQuestMemberStats(m).el} size={40} /><b>{name}</b></p>
             <div className="ops"><BeatQuestKitSub data-beat-quest-gear-look="name" onClick={() => look('name')}>名前</BeatQuestKitSub><BeatQuestKitSub data-beat-quest-gear-look="dye" onClick={() => look('dye')}>染める</BeatQuestKitSub>
               {armsOn && BEAT_QUEST_WIELD.on() && (BEAT_QUEST_GRIP.has(m.sp) || (BEAT_QUEST_WEAR_IN.has && BEAT_QUEST_WEAR_IN.has(m.sp))) ? <BeatQuestKitSub data-beat-quest-status-see onClick={() => setSee(true)}>{BEAT_QUEST_WEAR_IN.Panel ? '装備の表示' : '武器の表示'}</BeatQuestKitSub> : null}</div></div>

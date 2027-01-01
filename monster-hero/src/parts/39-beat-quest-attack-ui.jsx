@@ -198,7 +198,7 @@ const BeatQuestAttackFront = ({ quest }) => {
 };
 
 // ── 入口と結果 ──
-const BeatQuestAttackMates = ({ members }) => <div className="mates" aria-hidden="true">{[members[0], members[1], members[2]].map((m, i) => <span key={i}>{m ? <BeatQuestBody m={m} size={300} className="art" /> : null}</span>)}</div>;
+const BeatQuestAttackMates = ({ members }) => <div className="mates" aria-hidden="true">{[members[0], members[1], members[2]].map((m, i) => <span key={i}>{m ? <BeatQuestBody m={m} className="art" /> : null}</span>)}</div>;
 const beatQuestAttackMan = (n) => `${n / 10000}万`;
 // 点の段。今週もう受け取った段は色が付き、まだの段は、もらえる物を右下に小さく出す
 const BeatQuestAttackTiers = ({ n }) => <div className="tiers" data-beat-quest-attack-tiers={n}>{BEAT_QUEST_ATTACK_TIERS.map((t, i) => <span key={t.id} className={i < n ? 'on' : ''} role="img" aria-label={`${t.name}の段 ${beatQuestAttackMan(t.at)}点${i < n ? '(受け取った)' : ''}`}><img src={beatQuestAttackArt(`tier-${t.id}`)} alt="" draggable={false} />{beatQuestAttackMan(t.at)}<i>{t.hard ? <img src={BEAT_QUEST_ITEM_PAINT[t.hard[t.hard.length - 1]]} alt="" draggable={false} /> : BQG_SHARD}</i></span>)}</div>;
