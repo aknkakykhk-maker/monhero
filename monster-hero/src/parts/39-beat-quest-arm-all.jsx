@@ -131,7 +131,11 @@ fan1 defUp.a 剣風よけ/桜色の幕/渦巻く切っ先/剣の結界
 flute1 heal.b 草笛ひと息/宿屋の子守歌/桜の下で一休み/剣士たちの凱歌
 hammer1 stagger.c みねうち/もっさんスピン/剣の腹で強打/岩をも砕く柄
 whip1 atkDown.a 帯さばき/峰で払う/足元すくい/蛇腹の黒剣
-scythe1 drain.a もち分けの刃/喰らう切っ先/黒桜吹雪/命を刈る満月`,
+scythe1 drain.a もち分けの刃/喰らう切っ先/黒桜吹雪/命を刈る満月
+claw1 comboUp.b 爪も剣のうち/黒手袋の連撃/研いだ指先/夜を刻む十本
+tome1 perWeak.b 剣術の入門書/弱点の書きこみ/黒表紙の奥義/読み終えた剣筋
+stick1 crit.d 菜箸さばき/両手の木刀/刃のない剣/音より早い二打
+staff1 first.c 仕込み杖/杖の間合い/抜く手も見せず/旅の剣士の一振り`,
   Mitarashi: `
 axe1 vsDefDown.a 薪割りもち/竜の爪とぎ/もっさま/釜の蓋割り
 axe2 defDown.d たれ落とし/焦げ目割り/熱々のし掛かり/鎧も溶ける一撃
@@ -160,7 +164,12 @@ knuckle1 comboUp.b もち拳/ずんぐり連打/もっちゃん/止まらぬ暴�
 bell1 regen.a ほっと番茶/湯のみの温もり/炭火のうたた寝/囲炉裏の夜
 fan1 defUp.a 煙幕うちわ/翼であおぐ/熱風の壁/炎の輪の中
 flute1 heal.b 甘だれの香り/団子屋の口笛/夕焼け帰り道/満腹の大あくび
-scythe1 spendWeak.a 焼き残し狩り/超モッチ砲3/とどめの大口/草原を焼く尾`,
+scythe1 spendWeak.a 焼き残し狩り/超モッチ砲3/とどめの大口/草原を焼く尾
+dagger1 defDown.c 竹串二刀/焦げ皮はがし/もち生地切り/竜鱗も裂く串
+chakram1 stagger.b くるくる団子/焼き網投げ/竜巻みたらし/火の輪もち
+tome1 heal.a 団子の作り方/秘伝のたれ帳/おばあの献立/焼き上がりの頁
+bow1 elWeak.b 火矢もち/赤熱の一射/油したたる矢/竜の息吹矢
+staff1 crit.b 火かき棒/かまどの一突き/煙突ぬけ/噴火の杖`,
   Ham: `
 gauntlet1 crit.c 正拳/肘打ち/みぞおち狙い/会心の右拳
 gauntlet2 stagger.b 掌底/鼻っ柱はじき/顎先ゆらし/紙一重の気迫
@@ -190,7 +199,10 @@ fan1 stagger.c 風圧拳/砂かけ/空気の壁打ち/竜巻正拳
 flute1 atkDown.c フラフラダンス/酔いどれ足/千鳥の拳/読めない足運び
 greatsword1 vsDefDown.a 大振り右拳/がら空き胴/渾身の飛び回し/道場破り
 scythe1 drain.a 巻き取り投げ/気を吸う掌/超放屁/生気抜き
-sword1 perWeak.b 手刀の追撃/斜め打ち下ろし/打ちこみ稽古/見切った太刀筋`,
+sword1 perWeak.b 手刀の追撃/斜め打ち下ろし/打ちこみ稽古/見切った太刀筋
+tome1 defDown.e 秘伝の巻物/型のおさらい/守り崩しの章/奥義書ごと打つ
+bow1 crit.b 遠当て/気を射る拳/弓引きの構え/百歩先の的
+staff1 perWeak.c 棒術いろは/足元を払う棒/脇腹へ石突き/乱れ六尺棒`,
   Golem: `
 hammer1 stagger.d 拳骨/のしのし踏みつけ/フライングプレス/地割れ踏み
 hammer2 crit.e 岩頭突き/石つぶし/丸太の一振り/山頂からの一撃
@@ -217,7 +229,12 @@ fan1 defUp.a 手のひらの傘/石垣/両手の囲い/難攻不落の砦
 flute1 heal.b 洞窟の風音/せせらぎ/木漏れ日の岩場/谷間のこだま
 katana1 crit.d 手刀落とし/大岩一刀/石火の一振り/静かな居合拳
 sword1 longBuff.a 石柱斬り/鉱石の刃/磨いた一枚岩/千年かけた剣
-whip1 atkDown.b 腕ぶらん/地面を叩く/鎖の岩球/押さえこむ巨腕`,
+whip1 atkDown.b 腕ぶらん/地面を叩く/鎖の岩球/押さえこむ巨腕
+dagger1 vsDefDown.b つまんだ小刀/岩目を読む/すき間へ差しこむ/一点くずし
+claw1 atkDown.c そっと握る/五本の溝/わしづかみ/離さない両手
+tome1 defUp.b 石板を立てる/刻まれた掟/古い碑文/千年の石の書
+bow1 crit.f 弦が切れそう/石の矢/力いっぱい引く/流れ星の大岩
+staff1 stagger.e 杖でごつん/折れた石柱/地面にどすん/山を起こす杖`,
   Pixie: `
 staff1 pierce.b 小さな灯/光の針/ギガレイ/城も貫く光
 staff2 defDown.a いたずら呪文/ほころぶ魔法陣/かくれんぼ破り/丸見えの守り
@@ -248,7 +265,9 @@ gauntlet1 cover.c 羽で受ける/身代わりの幻/魔弾の相殺/手出し�
 greatsword1 vsDefDown.a 光の大剣/すきありですよ/焼き切る閃光/ビッグバン
 hammer1 stagger.e おもちゃの金づち/おでこに一発/重力の呪文/星を落とす指
 katana1 spendBuff.a 魔力の抜刀/光を溜めて/解き放つ一閃/全魔力の刃
-sword1 longBuff.a 光刃一つ/重ねがけ/舞う光剣/終わらない魔法`,
+sword1 longBuff.a 光刃一つ/重ねがけ/舞う光剣/終わらない魔法
+claw1 crit.e ちび悪魔の爪/ひっかき傷/爪に魔力/夜を引き裂く爪
+stick1 elWeak.b 星のばち/ぽんぽん魔法/虹色の太鼓/満天のドラム`,
   Mia: `
 bow1 crit.c 高音の矢/メロディレイ/音符の速射/テラメロディ
 flute1 heal.b ヒールソング/そよ風の旋律/客席への贈り物/涙のバラード
@@ -279,7 +298,10 @@ gauntlet1 defUp.b 肩を組もう/円陣の掛け声/手をつなごう/一体�
 greatsword1 vsDefDown.a 巨大マイク/盛り上がり所/コズミックライブ/最高潮の一振り
 hammer1 stagger.d 太鼓の一打/足踏みリズム/ドラムソロ/ギガライトニング
 katana1 spendBuff.a 息を吸いこむ/溜めて歌う/渾身のロングトーン/魂の絶唱
-scythe1 drain.b 追加公演の刃/拍手を刈る/声援の収穫/伝説の一夜`,
+scythe1 drain.b 追加公演の刃/拍手を刈る/声援の収穫/伝説の一夜
+tome1 elWeak.b 歌詞カード/楽譜めくり/音色の辞典/幻の名曲集
+stick1 first.a カウント出し/速い前奏/走り出す拍/幕が上がる音
+staff1 comboUp.b スタンドマイク/こぶし回し/高まる声援/総立ちの杖`,
   Pandora: `
 staff1 elWeak.a 光と闇の天秤/片翼の祈り/セイクリッドレイ/表と裏の審判
 staff2 pierce.a 白い光条/黒い稲光/デュアルバン/天界を抜く光
@@ -307,7 +329,11 @@ axe1 vsDefDown.b 箱こじ開け/泣き顔割り/隠し事は無し/楽園追放
 flute1 heal.b 天使のアリア/木漏れ日の羽/祝福の調べ/許しの歌
 gauntlet1 cover.z 両手で包む/片方が盾に/手を離さない/大切な人の盾
 hammer1 stagger.d 鉄槌の天使/叱る悪魔/目覚めの鐘/審判の槌音
-katana1 spendBuff.a 光を収める/闇を抜く/双極の居合/白黒つける一刀`,
+katana1 spendBuff.a 光を収める/闇を抜く/双極の居合/白黒つける一刀
+dagger1 drain.b 小さな隠し事/赤いしずく/甘い毒/命を分けて
+chakram1 comboUp.b 白い輪投げ/黒い輪投げ/追いかけ合う輪/終わらない輪舞曲
+claw1 crit.b 爪を塗る夜/すねた指先/手加減なし/本気の悪魔爪
+stick1 perWeak.c 封印を叩く/震える錠前/重なる一打/箱が鳴く夜`,
   Monol: `
 tome1 wall.a 黒い面/刻まれた文字/ファームアルファ/絶対不動の碑
 tome2 atkDown.b 解読不能/頭痛の碑文/目が回る模様/忘却の石板
@@ -338,7 +364,11 @@ flute1 heal.b 石の鼓動/低周波/地の底の歌/目覚めの和音
 gauntlet1 cover.z 盾になる石/正面で受ける/全方位防御/傷一つ無し
 katana1 pierce.a 面と面の間/切断面/ずれる空間/次元の断層
 scythe1 drain.a 熱を奪う/吸いこむ黒/光も逃がさない/終着点
-whip1 atkDown.d 重圧/足が進まない/押しつぶす空気/動けぬ理由`,
+whip1 atkDown.d 重圧/足が進まない/押しつぶす空気/動けぬ理由
+dagger1 first.a 影から角/一枚の刃/音のない接近/いつの間にか傷
+claw1 vsDefDown.b 尖った破片/三本の直線/表面をえぐる/遺跡の爪痕
+stick1 atkDown.c 石を打つ音/一定の間隔/頭に響く拍/止まらない低音
+bow1 spendWeak.a 狙点の固定/黒い矢印/必中の計算/宇宙からの一射`,
   Oboro: `
 fan1 defUp.a 葉の陰/花びらの幕/夜霧の庭/眠れる森の壁
 fan2 stagger.f キンプン/くしゃみ誘い/舞う花の粉/目が覚めぬ粉
@@ -366,7 +396,10 @@ greatsword1 vsDefDown.a 太い枝/柔らかい所/巨木の一振り/千年樹�
 hammer1 stagger.e ビンタ/どんぐり落とし/根っこ起こし/大地を破る芽
 katana1 spendBuff.a 笹の一刀/茎に溜める/乱れ咲き/散り際の一閃
 spear1 first.c 種ガン/伸びる新芽/たけのこ突き/一夜で伸びる槍
-sword1 longBuff.a 葉っぱブレード/光合成/伸び続ける蔓/常緑の剣`,
+sword1 longBuff.a 葉っぱブレード/光合成/伸び続ける蔓/常緑の剣
+chakram1 regen.b 花の輪飾り/夜露の輪/めぐる花冠/月夜の花輪
+claw1 longWeak.a ひっつき草/からみ爪/とれない種/根の爪あと
+stick1 heal.c 木の実の太鼓/虫の音拍子/落ち葉ドラム/森の夜祭り`,
   Plant: `
 whip1 atkDown.a しなる茎/花粉/絡まる蔓/身動き取れぬ庭
 whip2 drain.b 吸い根/捕食/超捕食/一滴残らず
@@ -397,7 +430,10 @@ greatsword1 vsDefDown.a 大ひまわり/水をためて/乱れ咲き/真上か�
 hammer1 stagger.e 熟した実/重いかぼちゃ/コンビネーション/落ちてくる西瓜
 katana1 spendBuff.a 竹の一太刀/光を溜める葉/満ちる樹液/一夜限りの花
 scythe1 drain.a 草刈り/養分いただき/根こそぎ/豊穣の大鎌
-sword1 longBuff.a 葉っぱブレード/接ぎ木/伸びゆく枝/世界樹の若枝`,
+sword1 longBuff.a 葉っぱブレード/接ぎ木/伸びゆく枝/世界樹の若枝
+claw1 defDown.b 熊手がけ/畑おこし/さやを割る/畑まるごと収穫
+tome1 atkDown.c 押し花の頁/花言葉/眠気の図鑑/読み切れぬ植物誌
+bow1 comboUp.a 豆でっぽう/さやはじけ/続けて種まき/実りの矢雨`,
   Zan: `
 katana1 spendBuff.a 抜き足の構え/刃に影を溜める/影の居合/ブラッディクロス
 katana2 pierce.b すれ違いざま/鎧の継ぎ目/無音の一刀/闇を断つ
@@ -425,7 +461,11 @@ fan1 defUp.a 黒い霧/影のとばり/夜の帳/誰にも見えない
 flute1 heal.b 口笛一つ/夜警の合図/焚き火の歌/夜明けの約束
 hammer1 stagger.c 峰で落とす/影の踏み抜き/重力落とし/墜ちる黒星
 spear1 pierce.a 一直線の影/アクシズバレット/暗がりの槍/夜を貫く
-whip1 atkDown.a 影を縛る/足を払う尾/ライジングレイヴ/動けぬ闇`,
+whip1 atkDown.a 影を縛る/足を払う尾/ライジングレイヴ/動けぬ闇
+tome1 defDown.a 影の手記/破れた頁/急所の写し/禁じられた一節
+stick1 defDown.c 骨打ち/忍ぶ拍子/守りに響く音/夜襲の太鼓
+bow1 perWeak.b 暗闇の矢/傷口を射る/星も隠れる夜/獲物は逃がさぬ
+staff1 drain.b 影を吸う杖/冷えた杖先/命の灯を消す/闇に溶かす`,
   Eiki: `
 katana1 spendBuff.a 花明かりの構え/息を整える/華影緋閃/緋桜六華閃
 katana2 crit.d 桜一刀/刃先に花/散華の一太刀/絶景
@@ -454,7 +494,11 @@ bell1 regen.a 花の鈴/木陰の休み/春の陽だまり/桜湯のひととき
 gauntlet1 cover.z 袖で隠す/花びらの盾/緋の羽織/桜の古木
 hammer1 stagger.d 花見太鼓/幹を打つ/落ちる八重桜/春雷
 scythe1 drain.a 枝を払う/花の蜜/緋を喰らう/花喰い鬼
-whip1 atkDown.d 垂れ桜の鞭/絡む花房/花の手綱/春の足止め`,
+whip1 atkDown.d 垂れ桜の鞭/絡む花房/花の手綱/春の足止め
+claw1 crit.f 桜の爪先/花を裂く指/朧月の爪/命散らす一爪
+tome1 perWeak.c 花の絵巻/散る頁/一首の刃/千年桜の物語
+stick1 atkUp.z 花見ばやし/手拍子に桜/踊れや春/桜まつり
+staff1 defDown.c 一枝の杖/霞を払う/根元をほどく/春告げの大杖`,
   Ark: `
 sword1 pierce.a 闇を裂く刃となれ/光よ道を拓け/星の剣よ在れ/天穹の剣よ貫け
 sword2 cover.c 我が背に集え/光の盾と成れ/罪は我が負う/全てを守る者
@@ -484,7 +528,10 @@ gauntlet1 cover.z 光の手/差し伸べる掌/守護の誓い/我が身を盾�
 hammer1 stagger.d 星の落とし物/隕星/裁定の槌/天蓋落とし
 katana1 spendBuff.a 光を束ねて/静寂の抜刀/願いを刃に/全天の輝き
 scythe1 drain.a 月の刃/光を集める/命の巡り/終焉に救いを与えよ
-whip1 atkDown.a 光の鎖/天の縄/罪を縛る/星雲の戒め`,
+whip1 atkDown.a 光の鎖/天の縄/罪を縛る/星雲の戒め
+dagger1 crit.d 小さき聖剣/星影の刃/秘めし切り札/暁よ胸を貫け
+claw1 first.a 封じし右手/疼く指先/光の爪よ走れ/天を掻く神の手
+stick1 perWeak.b 天の太鼓よ/罪を告げる拍/鼓動よ重なれ/天界の大行進`,
   Iblis: `
 scythe1 spendWeak.a 契約の刃/魂の値踏み/闇の取り立て/終焉に救いを与えよ
 scythe2 drain.a 影を刈る/魂のつまみ食い/黒き晩餐/死神の収穫祭
@@ -511,7 +558,11 @@ flute1 heal.b 魔界の笛/仮初めの癒し/天の慈悲を示されよ/悪魔
 gauntlet1 cover.z 下がっていろ/我が影に入れ/王の外套/誰も触れるな
 katana1 spendBuff.a 聖光よ奇跡を灯せ/闇を鞘に/祈れ輪廻の環よ/全てを終わらす刃
 spear1 first.b 宣戦布告/闇の先駆け/星屑の記憶よ甦れ/絶望の一番槍
-sword1 longBuff.a 魔剣の目覚め/尽きぬ野望/熾天の剣よ降り立て/闇は終わらない`,
+sword1 longBuff.a 魔剣の目覚め/尽きぬ野望/熾天の剣よ降り立て/闇は終わらない
+chakram1 atkDown.d 黒き円環/回れ呪いの輪/王冠を投げる/黒き太陽
+claw1 perWeak.c 王たる者の爪/傷を広げる/悪意の五指/魂に残る爪痕
+stick1 stagger.e 宴の大太鼓/玉座を叩く/鬼も黙る音/世界を揺らす鼓
+bow1 crit.d 魔弓の試し射ち/狙われた運命/笑う射手/夜空を落とす矢`,
   Floriel: `
 staff1 elWeak.b 花占いの光よ/雪明かりよ照らせ/戴け凍て星の花冠/極光よ花開け
 staff2 atkDown.b 吹雪よ抱きしめよ/凍える吐息よ/冬の足枷となれ/白銀よ眠りを誘え
@@ -540,7 +591,11 @@ greatsword1 stagger.e 氷塊よ/雪山よ揺れよ/氷河よ押し寄せよ/極�
 hammer1 stagger.d つららよ落ちよ/霰よ打て/雪玉よ転がれ/氷山よ来たれ
 katana1 spendBuff.a 花の鞘よ/蕾に力を/一輪の刃よ/狂い咲きの刃よ
 scythe1 drain.a 冬枯れの刃よ/花の糧となれ/眠る命よ/輪廻の花よ
-whip1 atkDown.d 花蔓よ/絡め雪の糸/茨の鎖よ/冬の檻よ`,
+whip1 atkDown.d 花蔓よ/絡め雪の糸/茨の鎖よ/冬の檻よ
+dagger1 elWeak.a 霜の針よ刺され/凍み入れ小さき刃/銀の針よ沈め/氷華よ芯に咲け
+claw1 spendWeak.a 爪先よ霜を裂け/雪の爪よ/樹氷よ掻き散れ/凍てし野を裂け
+tome1 regen.b 花の頁よ開け/押し花よ目覚めよ/春の章よ巡れ/芽吹きの物語よ
+stick1 comboUp.b 小枝よ弾め/霰の音よ/水音よ刻め/花火よ舞い上がれ`,
   Snegurochka: `
 bow1 crit.c 氷の矢/雪の狙い撃ち/クリスタルアロー/凍る流星
 staff1 elWeak.a 霜の見極め/凍気の波/アクアブラスト/北極光
@@ -569,7 +624,10 @@ hammer1 stagger.d ドルフィンブロー/雪玉の大槌/屋根の雪落とし
 katana1 spendBuff.a 氷刀/息を凍らせて/音のない冬/純白の一閃
 scythe1 drain.a ブラッドミスト/ぬくもり集め/氷の晩餐/冬将軍の鎌
 sword1 longBuff.a 氷の剣/超アクアウィップ/積もる雪/溶けぬ誓い
-whip1 atkDown.a 氷の鞭/凍りつく足元/雪女の袖/白魔の吹雪`,
+whip1 atkDown.a 氷の鞭/凍りつく足元/雪女の袖/白魔の吹雪
+dagger1 pierce.a 氷の針/薄氷の小刀/心まで凍る刃/芯を刺す寒さ
+claw1 atkDown.d かき氷の爪/霜焼けの手/震える獲物/白熊の腕
+stick1 vsDefDown.b 雪玉ドラム/こおり琴/割れ目に響く音/冬祭りの太鼓`,
   Undine: `
 staff1 elWeak.b 水鏡の占い/湖の光/アクアブラスト/水脈をたどる
 staff2 defDown.d 染み入る水/雨だれ/石を削る流れ/深みに沈む鎧
@@ -594,7 +652,11 @@ greatsword1 vsDefDown.a 水の大剣/増水/アイスコフィン/湖ごと振�
 hammer1 stagger.d ドルフィンブロー/水柱/鉄砲水/津波
 katana1 spendBuff.a 超アイスブレード/水を湛えて/堰を切る/明鏡止水
 scythe1 drain.a ブラッドミスト/湖の渇き/命の水/底なしの湖
-sword1 longBuff.a スプラッシュ/流れる剣/注ぎ足す水/尽きない泉`,
+sword1 longBuff.a スプラッシュ/流れる剣/注ぎ足す水/尽きない泉
+dagger1 atkDown.d 水の小刀/冷えた手首/せき止める水/力を奪う深み
+chakram1 vsDefDown.b 水紋投げ/渦の円盤/ひび入る水面/大渦の輪
+claw1 stagger.a 水かきの手/飛沫の爪/波間から掴む/湖の主の爪
+stick1 elWeak.a 雨音の拍子/しずく太鼓/桶を鳴らす/滝つぼの轟き`,
   Yaobikuni: `
 bell1 regen.b 潮騒の鈴/アクアキッス/波間のまどろみ/八百年の眠り
 bell2 atkDown.b 海鳴り/耳に残る波/人魚の呼び声/深海の静寂
@@ -620,7 +682,11 @@ gauntlet1 cover.z 羽衣の下へ/アクアドーム/岩戸/千年の守り
 greatsword1 vsDefDown.a 大波/潮の重さ/アイスコフィン/大渦の剣
 hammer1 stagger.d ドルフィンブロー/碇落とし/高潮/海底火山
 scythe1 drain.a ブラッドミスト/命を延ばす/不死の代償/八百比丘尼の業
-sword1 perWeak.b スプラッシュ/波しぶき/追い潮/海流に乗せて`,
+sword1 perWeak.b スプラッシュ/波しぶき/追い潮/海流に乗せて
+chakram1 pierce.b 貝の円盤/水を切る輪/泡の首飾り/海割りの円月
+claw1 drain.b 鱗のある指/サンゴ引っかき/血潮を吸う/老いぬ渇き
+tome1 revive.a 古い航海日誌/長寿の秘伝/命をつなぐ頁/終わらぬ物語
+stick1 stagger.c 磯の太鼓/船べり叩き/大漁ばやし/荒海の大太鼓`,
   Yggdrasil: `
 staff1 elWeak.b 木漏れ日/葉の声を聞く/ワンダーブレイズ/世界樹の知恵
 staff2 drain.a 吸い上げる根/枝先の光/大地の対話/千年の呼吸
@@ -649,7 +715,10 @@ greatsword1 stagger.e 倒れる大木/一本橋落とし/エターナルアー�
 katana1 spendBuff.a 柳の一刀/朝日を溜めて/若葉の閃き/神木の太刀
 scythe1 drain.b キャンディボム/落ち葉集め/森に還れ/命の循環
 sword1 perWeak.b 葉の刃/舞う木の葉/パピヨンバースト/蝶の通り道
-whip1 atkDown.b 長い蔓/つる草の罠/森の迷路/千本の枝`,
+whip1 atkDown.b 長い蔓/つる草の罠/森の迷路/千本の枝
+chakram1 crit.d どんぐり独楽/木の実飛ばし/森を回る風/星巡りの大輪
+claw1 defDown.c 枝の熊手/樹皮はがし/根を掘る/大地を耕す爪
+bow1 pierce.a 若枝の矢/しなる大枝/幹をも通す矢/森の主の一射`,
   MelWhip: `
 whip1 atkDown.a ぴろぴろ舌/飴細工の鞭/絡まる水飴/ケーキの誘惑
 whip2 stagger.b クリームびんた/伸びるガム/チョコの鎖/特大ロールケーキ
@@ -680,7 +749,10 @@ greatsword1 vsDefDown.a 特大ナイフ/柔らかい所から/エターナルア
 hammer1 stagger.e めん棒/生地たたき/どっさり砂糖/菓子箱の雪崩
 katana1 spendBuff.a 仕込みの一刀/煮詰めた蜜/会心の焼き上がり/一世一代の菓子
 scythe1 drain.a 一口だけの鎌/ごっそり頂く/全部食べちゃう/底なしの別腹
-sword1 longBuff.a 泡が立つまで/重ねる層/冷めない甘さ/終わらないお茶会`,
+sword1 longBuff.a 泡が立つまで/重ねる層/冷めない甘さ/終わらないお茶会
+claw1 elWeak.b いちご味の爪/ソーダの泡爪/好きな味はどれ/七色の味見
+tome1 spendWeak.a 手書きのレシピ/残さず使う/仕上げの一さじ/禁断の甘味帳
+bow1 stagger.a マシュマロ矢/飴玉はじき/シロップの雨/特大チョコの矢`,
   Melody: `
 baton1 atkUp.z メロディタクト/さあご一緒に/弾む指揮/大団円の指揮
 baton2 longBuff.a 繰り返し記号/転調/メロディタクトライト/鳴りやまぬ拍手
@@ -710,7 +782,10 @@ hammer1 stagger.d おもちゃの木槌/ころんで尻もち/メロディキャ
 katana1 spendBuff.a 深呼吸/力をためる歌/心をこめて/とっておきの一曲
 scythe1 drain.a お花摘み/もぐもぐ/おやつ独り占め/夢を食べる
 sword1 perWeak.b 指揮棒の剣/弾む一振り/音に合わせて/祭りの剣舞
-whip1 atkDown.b くるりんリボン/縄とび/どこまでもリボン/五線譜のリボン`,
+whip1 atkDown.b くるりんリボン/縄とび/どこまでもリボン/五線譜のリボン
+claw1 stagger.e がおーのまね/くすぐりっこ/ぎゅうっと握手/大ぞうの行進
+tome1 stagger.b とびだす絵本/めくると花火/歌のアルバム/音のびっくり箱
+bow1 vsDefDown.b 風船割り/吸盤の矢/的当て遊び/虹まで届く矢`,
   Kuromy: `
 scythe1 spendWeak.a 意地悪の仕上げ/弱み帳/夢くいウィング/悪夢フィナーレ
 scythe2 drain.a 夢をかじる/いい所取り/悪夢の夜食/夢のフルコース
@@ -739,7 +814,9 @@ gauntlet1 cover.z バク、頼んだ/しょうがないな/子分は守る/親�
 greatsword1 stagger.d バクごと振る/両手で大振り/ナイトメアアーク/うなされる一刀
 katana1 spendBuff.a 恨みを溜める/深夜の一太刀/堪忍袋の緒/爆発する不満
 spear1 first.b 不意打ち/出し抜く/先回りの罠/一番乗りの悪さ
-sword1 longBuff.a 調子に乗る/夜はこれから/続く悪だくみ/終わらない夜更かし`,
+sword1 longBuff.a 調子に乗る/夜はこれから/続く悪だくみ/終わらない夜更かし
+chakram1 atkDown.c 黒い指輪/落とし穴の輪/がっかり円盤/ぐるぐる悪夢
+bow1 first.a 抜き打ちの矢/寝込みを射る/イタズラ開始/宣戦布告の矢`,
   Illumine: `
 sword1 crit.b 護衛の剣/礼儀正しい一太刀/バスターソード/主のための一閃
 sword2 cover.c 主の前に立つ/袖のひるがえり/影の護衛/命に代えても
@@ -768,7 +845,10 @@ gauntlet1 cover.z お下がりください/完璧な護衛/鉄壁の袖/忠義�
 greatsword1 vsDefDown.a 露払い/守りを失った者/断罪の大剣/容赦なき一振り
 hammer1 stagger.d ストレート/静粛に/床に沈める/鉄の作法
 katana1 pierce.b 袖の下の刀/一礼一閃/鎧の隙間/月を断つ
-spear1 pierce.a 影の槍/アサルトアロー/暗がりの一突き/闇夜の標的`,
+spear1 pierce.a 影の槍/アサルトアロー/暗がりの一突き/闇夜の標的
+claw1 first.b 手袋の下の爪/影より先に/扉の陰から/無礼者への一爪
+stick1 crit.c 銀のばち/執事の拍子/正確な一打/晩餐の合図
+bow1 calm.b 屋根の上から/消音の矢/狙撃後の一礼/夜に消える射手`,
   Dreamy: `
 claw1 perWeak.a キャットクロウ/肉球の跡/夢に出る爪/眠れぬ夜の爪
 claw2 crit.a 寝ぼけ爪/じゃれつく/ミラージュクロウ/夢猫の早業
@@ -798,7 +878,9 @@ hammer1 stagger.d 積み木の槌/転がり落ちる/鳴り響く時計/夢か�
 katana1 spendBuff.a あくびを溜めて/半目の居合/クリムゾンノヴァ/一夜の夢
 scythe1 drain.a 夢を摘む/眠りを吸う/夢喰い/甘い悪夢
 spear1 first.b 早起き/起き抜けの一突き/夢の一番乗り/朝日より早く
-sword1 longBuff.a 夢の続き/むにゃむにゃ斬り/何度でも見る夢/永い夢`,
+sword1 longBuff.a 夢の続き/むにゃむにゃ斬り/何度でも見る夢/永い夢
+chakram1 elWeak.b 夢色の輪/しゃぼん玉/羊のお手玉/雲間の虹
+bow1 drain.b うたた寝の矢/夢を吸う矢/元気をもらう/朝が来ない夜`,
   Kyubi: `
 fan1 atkUp.z 狐の舞/尾を広げる/千の鳥居/九尾の宴
 fan2 atkDown.a なめろう/化かし風/ゆうわく/狐に抓まれる
@@ -826,7 +908,10 @@ greatsword1 vsDefDown.b 尾の太刀/尾をまとめて/鬼火の大剣/天を�
 hammer1 stagger.d 俵落とし/大鳥居落とし/大狐の足/妖気の圧
 spear1 first.b 神光石火/先走る狐火/一の尾/稲妻狐
 sword1 longBuff.a 尾を継ぐ/燃え続ける剣/変化の妙/千年の妖力
-whip1 atkDown.d 長い尾/尾で縛る/狐の手綱/九尾がらみ`,
+whip1 atkDown.d 長い尾/尾で縛る/狐の手綱/九尾がらみ
+tome1 crit.b 狐の巻物/化け学入門/秘術の頁/千年書の封切り
+stick1 stagger.f 祭り太鼓/やぐら太鼓/尾で打つ大太鼓/火祭りの乱れ打ち
+bow1 crit.a 破魔の矢/狐火をつがえる/当たり矢/九天を射る`,
   Orihime: `
 bow1 first.b 流れ星の矢/宵の一番星/提灯投げ/天の川を渡る矢
 flute1 heal.b 星の笛/糸車の歌/織姫のくちづけ/七夕の調べ
@@ -855,7 +940,10 @@ greatsword1 vsDefDown.a 星の大剣/布を裁つ/裁ち鋏の刃/夜空を裂�
 hammer1 stagger.d 下駄蹴り/星の砧/重い織機/星が落ちる夜
 scythe1 drain.a 三日月の鎌/星を摘む/夜を刈る/神光石火
 spear1 pierce.b 針通し/一筋の光/銀の縫い針/天を縫う槍
-sword1 perWeak.b 星の刃/糸のほつれ/綻びを追う/星降る剣`,
+sword1 perWeak.b 星の刃/糸のほつれ/綻びを追う/星降る剣
+dagger1 crit.b 裁ちばさみ/布端そろえ/星を切り抜く/赤糸断ち
+claw1 atkDown.b 糸を引く指/袖つかみ/離れたくない/すがる星の手
+stick1 defDown.b 機の音/とんからり/ほつれ目叩き/夜なべの拍子`,
   Ghost: `
 scythe1 perWeak.c 影のいたずら/一つずつ消す/種は見えない/グランドイリュージョン
 scythe2 drain.a 魂を拝借/お代は元気で/消えた生気/亡霊の晩餐会
@@ -886,7 +974,9 @@ greatsword1 vsDefDown.a 大きな鋸/無防備なお客/仕掛け大剣/舞台�
 katana1 spendBuff.a 手品の溜め/一瞬の芸/息をのむ間/一世一代の奇術
 spear1 first.b 幕が開いた/挨拶代わり/最初の驚き/幕開けの大技
 sword1 longBuff.a 剣のみ/続きは次の幕/鳴りやまぬ喝采/千秋楽なし
-whip1 atkDown.a 万国旗/鎖抜け/操り糸/客席の金縛り`,
+whip1 atkDown.a 万国旗/鎖抜け/操り糸/客席の金縛り
+claw1 calm.b 透ける手/白い手袋/爪だけ残して/指先で消す
+bow1 stagger.c おもちゃの弓矢/矢が花束に/頭の上の林檎/時間差の一矢`,
   Spooky: `
 chakram1 longWeak.a かぼちゃ飛ばし/回るお面/眠れない夜/終わらない祭り
 chakram2 defDown.b カード・クラブ/いたずら書き/くり抜き/中身は空っぽ
@@ -914,7 +1004,10 @@ greatsword1 vsDefDown.b 丸太の剣/隙だらけの畑/畑荒らし/満月の�
 katana1 spendBuff.a 魂を込める/静かなかかし/月下の一刀/宿った魂の力
 spear1 first.b すてきステッキ/藪から棒/跳ねるかかし/片足の大跳躍
 sword1 longBuff.a ハトのおとしもの/祭りは続く/燃える提灯/朝まで踊れ
-whip1 atkDown.a 縄しばり/藁の縄/怖くて動けない/百鬼夜行`,
+whip1 atkDown.a 縄しばり/藁の縄/怖くて動けない/百鬼夜行
+claw1 first.c 暗がりの手/そで引き/飛びつく影/墓場からこんばんは
+stick1 crit.f 空き缶ドラム/骨のばち/夜祭りの乱打/百鬼の大太鼓
+bow1 atkDown.b 鳥よけの矢/藁の矢/化かす一射/力の抜ける月`,
 });
 // 上の表を、3体の表と同じ形にする: { 種族: { 'sword1': [効果, 続くラウンド, [名前, 威力, ガッツ, 効果量] × 4] } }
 const beatQuestArmAllRows = () => Object.fromEntries(Object.entries(BEAT_QUEST_ARM_ALL).map(([sp, s]) => [sp, Object.freeze(Object.fromEntries(s.trim().split('\n').map((l) => {
