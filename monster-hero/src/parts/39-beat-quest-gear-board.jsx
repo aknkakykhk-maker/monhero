@@ -160,37 +160,28 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
       <span className="ds">{c.no ? <span className="ng">{c.no}</span> : c.on ? <span className="ng">今の装備</span> : <><span>総合力</span><BeatQuestDelta d={c.force.d} good={c.force.good} zero /></>}</span>
       {rec === c ? <span className="rec">おすすめ</span> : null}
     </button>); };
-  const face = <img src={beatQuestFaceSrc(m.sp)} alt="" draggable={false} />;
-  const side = (x, label) => {
-    const T = isArm ? techOf(x) : null, extra = isArm && x && beatQuestArmTechs(x, m.sp)[1];
-    return { label, guts: T ? T.guts : null, children: <>{isArm && x ? <p className="say" data-beat-quest-arm-stat style={{ fontSize: 11, lineHeight: '15px' }}>{beatQuestArmStatText(x).map((v) => <span key={v} style={{ display: 'inline-block', whiteSpace: 'nowrap', marginRight: 4 }}>{v}</span>)}<BeatQuestAiLines w={x} short /></p> : null}{extra ? <p className="say" data-beat-quest-other-tech style={{ fontSize: 11, lineHeight: '15px' }}>{[extra.name, extra.help ? '支援' : `威力${beatQuestPowText(extra)}`, `ガッツ${extra.guts}`].map((v) => <span key={v} style={{ display: 'inline-block', whiteSpace: 'nowrap', marginRight: 5 }}>{v}</span>)}</p> : null}</>, from: x ? nameOf(x) : isArm ? '自分の技' : 'なし', art: x ? art(x) : face, T: T || (x ? { say: beatQuestGearSays(x, st.farm).slice(0, 4).map((v) => <span key={v} className="ln">{fxBits(v)}</span>) } : null) }; };
-  const detail = sel ? (
-    <section className="bqgb-d bqk-paper" data-beat-quest-board-detail={sel.uid || ''}>
-      <BeatQuestCompare now={side(now, '今')} next={sel.on ? null : side(sel.x, sel.uid === null ? '外す' : sel === rec ? 'おすすめ' : '候補')} />
-      {sel.no ? <p className="msg" data-beat-quest-board-no style={JA_WRAP_STYLE}>{sel.tell.split('|').map((t, i) => <React.Fragment key={t}>{i ? <br /> : null}{jaWrap(t)}</React.Fragment>)}</p> : <div className="vd"><BeatQuestScore label="総合力" now={sel.force.now} next={sel.on ? null : sel.force.next} />
-        {sel.on ? null : <><i hidden data-beat-quest-force-diff={sel.force.d} /><span className="tm" data-beat-quest-force-diff={sel.team.d}>チーム<BeatQuestDelta d={sel.team.d} zero /></span></>}{isArm || sel.on ? null : <span className="mo">{[...sel.rows].filter((r) => r.d).slice(0, 4).map((r) => <span key={r.label}>{r.label}<BeatQuestDelta d={r.d} good={r.good} zero /></span>)}</span>}</div>}
-      {sel.no || bad ? null : <p className="why">{sel.on ? '今の装備' : why(sel)}</p>}{loses(sel) ? <p className="msg" data-beat-quest-board-lose style={JA_WRAP_STYLE}>{jaWrap(loses(sel))}</p> : null}
-      {!sel.no && sel.own && sel.own.key !== key ? <p className="msg">{kid(sel.own.key)}から外して付け替える</p> : null}{bad ? <p className="msg" role="alert">{bad}</p> : null}
-    </section>) : <section className="bqgb-d bqk-paper"><p className="msg">{list.length ? 'その装備は、もうありません。一覧から選び直せます。' : `${cur ? kindOf(cur) : '装備'}は、クエストの戦利品で手に入ります。`}</p></section>;
   const foot = <div className="bqgb-ft"><BeatQuestKitSub data-beat-quest-board-back onClick={() => setPick('')}>戻る</BeatQuestKitSub>{now ? <BeatQuestKitSub data-beat-quest-arm-off aria-pressed={!!sel && sel.uid === null} onClick={() => { setBad(''); setCand(null); }}>外す</BeatQuestKitSub> : null}
     <BeatQuestKitGo data-beat-quest-arm-go disabled={busy || !sel || !!sel.no || sel.on || (sel.uid === null && !now)} onClick={() => void go()}>{sel && sel.uid === null ? '外す ▶' : sel && sel.on ? '装備中' : '装備する ▶'}</BeatQuestKitGo></div>;
-  // 着けた姿を見せる見本(39-beat-quest-gear-mirror.jsx。印が切の間は、上の detail のまま)
-  const mir = cur ? beatQuestMirrorOn() : '';
+  // 着けた姿と比べ(39-beat-quest-gear-mirror.jsx)。選んだ物の中身は、ここで全部読める(一覧の行は短い)。一覧の先頭の3つは、先に着せておく
   const mirror = () => {
-    const ok = !!sel && !sel.no && !sel.on, x = sel ? sel.x : null, parts = [...new Set([now, x].map(beatQuestMirrorPart).filter(Boolean))], home = beatQuestMirrorDress(m, baseGear, parts), after = ok ? beatQuestMirrorDress(m, sel.gear, parts) : home;
-    const lookOf = (q) => { const a = q.wield || q.worn ? BEAT_QUEST_WIELD.look(q) : null; return a ? a.look || a.key : ''; }, hid = ok && parts.some((p) => (p === 'weapon' ? !BEAT_QUEST_WIELD.shown({ ...home, tryOn: null }) : !beatQuestWearShown(key, p)));
-    const cap = (y) => { const T = isArm ? techOf(y) : null; return T ? <><b className="nm">{T.name}</b><span>威力{beatQuestPowText(T)} ガッツ{T.guts}</span><span className="lo">{beatQuestFxCut(T.say)}</span>{y ? <span className="lo" data-beat-quest-arm-stat>{beatQuestArmStatText(y).join(' ')}</span> : null}</> : <><b className="nm">{y ? nameOf(y) : 'なし'}</b>{y ? beatQuestGearSays(y, st.farm).slice(0, 2).map((v, i) => <span key={v} className={i ? 'lo' : ''}>{beatQuestFxCut(v)}</span>) : null}</>; };
-    const msgs = !sel ? [] : sel.no ? sel.tell.split('|') : [bad, sel.own && sel.own.key !== key ? `${kid(sel.own.key)}から外して付け替える` : '', loses(sel), bad ? '' : sel.on ? '今の装備' : why(sel)].filter(Boolean);
-    return <BeatQuestMirror mode={mir} data-arm={isArm ? '1' : '0'} bg={beatQuestLabMode(story) ? BEAT_QUEST_LAB_BG : 'images/story-bg/forest_night.jpg'} data-beat-quest-board-detail={sel ? sel.uid || '' : ''} label={sel && sel.uid === null ? '外した後' : '替えた後'}
-      now={{ m: home, cap: cap(now) }} next={{ m: after, uid: sel ? sel.uid || 'none' : 'none', cap: cap(x) }} hid={hid} why={!sel ? '' : sel.no ? sel.no : sel.on ? '今の装備' : beatQuestMirrorWhy({ m, now, next: x, sub: isArm && cur.at > 0, same: lookOf(home) === lookOf(after) })}
-      score={sel && !sel.no ? <div className="vd"><BeatQuestScore label="総合力" now={sel.force.now} next={sel.on ? null : sel.force.next} />{sel.on ? null : <><i hidden data-beat-quest-force-diff={sel.force.d} /><span className="tm" data-beat-quest-force-diff={sel.team.d}>チーム<BeatQuestDelta d={sel.team.d} zero /></span></>}{isArm || sel.on ? null : <span className="mo">{[...sel.rows].filter((r) => r.d).slice(0, 2).map((r) => <span key={r.label}>{r.label}<BeatQuestDelta d={r.d} good={r.good} zero /></span>)}</span>}</div> : null}
-      msg={msgs.slice(0, 2).map((t) => <p key={t} className={t === why(sel) || t === '今の装備' ? '' : 'msg'} {...(sel.no ? { 'data-beat-quest-board-no': '' } : t === loses(sel) ? { 'data-beat-quest-board-lose': '' } : {})}>{jaWrap(t)}</p>)} />;
+    if (!sel) return <section className="bqgb-d bqk-paper"><p className="msg">{list.length ? 'その装備は、もうありません。一覧から選び直せます。' : `${cur ? kindOf(cur) : '装備'}は、クエストの戦利品で手に入ります。`}</p></section>;
+    const ok = !sel.no && !sel.on, x = sel.x, parts = (y) => [...new Set([now, y].map(beatQuestMirrorPart).filter(Boolean))], show = parts(x), home = beatQuestMirrorDress(m, baseGear, show), after = ok ? beatQuestMirrorDress(m, sel.gear, show) : home;
+    const lookOf = (q) => { const a = q.wield || q.worn ? BEAT_QUEST_WIELD.look(q) : null; return a ? a.look || a.key : ''; }, hid = ok && show.some((p) => (p === 'weapon' ? !BEAT_QUEST_WIELD.shown({ ...home, tryOn: null }) : !beatQuestWearShown(key, p)));
+    const cap = (y) => { const T = isArm ? techOf(y) : null, two = isArm && y && beatQuestArmTechs(y, m.sp)[1]; return T ? <><b className="nm">{T.name}</b><span className="fl"><span>威力 {beatQuestPowText(T)}</span><span>ガッツ {T.guts}</span></span><span>{beatQuestFxCut(T.say)}</span>{y ? <span className="fl" data-beat-quest-arm-stat>{beatQuestArmStatText(y).map((v) => <span key={v}>{v}</span>)}<BeatQuestAiLines w={y} short /></span> : null}{two ? <span className="fl" data-beat-quest-other-tech>{[two.name, two.help ? '支援' : `威力 ${beatQuestPowText(two)}`, `ガッツ ${two.guts}`].map((v) => <span key={v}>{v}</span>)}</span> : null}{y ? <span className="fl"><span>{nameOf(y)}</span></span> : null}</>
+      : <><b className="nm">{y ? nameOf(y) : 'なし'}</b>{y ? <span className="fl">{(beatQuestGearSays(y, st.farm).length ? beatQuestGearSays(y, st.farm) : ['能力だけが上がる']).map((v) => <span key={v}>{beatQuestFxCut(v)}</span>)}</span> : null}</>; };
+    const P = (t, c, a) => (t ? <p key={t} className={c} {...a} style={JA_WRAP_STYLE}>{jaWrap(t)}</p> : null);
+    const msg = sel.no ? sel.tell.split('|').map((t) => P(t, 'msg', { 'data-beat-quest-board-no': '' })) : <>{bad ? <p className="msg" role="alert">{bad}</p> : null}{sel.own && sel.own.key !== key ? P(`${kid(sel.own.key)}から外して付け替える`, 'msg') : null}{P(loses(sel), 'msg', { 'data-beat-quest-board-lose': '' })}</>;
+    const ahead = list.filter((c) => c.gear && !c.on).slice(0, 3).map((c) => beatQuestMirrorDress(m, c.gear, parts(c.x)));
+    return <BeatQuestMirror data-arm={isArm ? '1' : '0'} bg={beatQuestLabMode(story) ? BEAT_QUEST_LAB_BG : 'images/story-bg/forest_night.jpg'} data-beat-quest-board-detail={sel.uid || ''} label={sel.uid === null ? '外した後' : '替えた後'} ahead={ahead}
+      now={{ m: home, cap: cap(now) }} next={{ m: after, uid: sel.uid || 'none', cap: cap(x) }} hid={hid} why={sel.no ? sel.no : sel.on ? '今の装備' : beatQuestMirrorWhy({ m, now, next: x, sub: isArm && cur.at > 0, same: lookOf(home) === lookOf(after) })}
+      score={sel.no ? <span /> : <div className="vd"><BeatQuestScore label="総合力" now={sel.force.now} next={sel.on ? null : sel.force.next} />{sel.on ? null : <><i hidden data-beat-quest-force-diff={sel.force.d} /><span className="tm" data-beat-quest-force-diff={sel.team.d}>チーム<BeatQuestDelta d={sel.team.d} zero /></span></>}{isArm || sel.on ? null : <span className="mo">{[...sel.rows].filter((r) => r.d).slice(0, 4).map((r) => <span key={r.label}>{r.label}<BeatQuestDelta d={r.d} good={r.good} zero /></span>)}</span>}</div>}
+      msg={msg} tail={sel.no || bad ? null : P(sel.on ? '今の装備' : why(sel), 'why')} />;
   };
   const cands = <div className="bqgb-list" data-beat-quest-board-list ref={beatQuestMoreRef}>{list.map(candBtn)}</div>;
   return (
-    <div data-mh-screen data-beat-quest-gear="board" data-wide={wide ? '1' : '0'} data-pick={cur ? '1' : '0'} {...(mir ? { 'data-mirror': mir } : {})} className="mhqg bqgb"><BeatQuestGearStyle /><BeatQuestKitStyle /><ViewCss>{BQG_FIT_CSS + BQGB_CSS + (wide ? BQGB_WIDE_CSS : BQGB_TALL_CSS) + BQGB_GRID_CSS + (wide ? BQGB_GRID_WIDE_CSS : BQGB_SHORT_CSS)}</ViewCss>
+    <div data-mh-screen data-beat-quest-gear="board" data-wide={wide ? '1' : '0'} data-pick={cur ? '1' : '0'} className="mhqg bqgb"><BeatQuestGearStyle /><BeatQuestKitStyle /><ViewCss>{BQG_FIT_CSS + BQGB_CSS + (wide ? BQGB_WIDE_CSS : BQGB_TALL_CSS) + BQGB_GRID_CSS + (wide ? BQGB_GRID_WIDE_CSS : BQGB_SHORT_CSS)}</ViewCss>
       <div className="mhqg-hd"><ScreenHead title={beatQuestLabTitle(story, '研究所', '装備工房')} onBack={onBack} backLabel="クエストへ" compact right={beatQuestGearHeadRight(null)} /></div>{who}
-      {cur ? <main>{small}{mir ? mirror() : detail}{cands}{foot}</main>
+      {cur ? <main>{small}{mirror()}{cands}{foot}</main>
         : <main>{mon}{nums}<div className="bqgb-gs" data-beat-quest-gear-slots>{slots.map(cell)}</div>{look()}{buttons}</main>}
     </div>
   );
@@ -222,7 +213,7 @@ const BQGB_CSS = `
 .bqgb-strip figcaption{font-size:10px;letter-spacing:-.04em}.bqgb-strip .bqgb-fav,.bqgb-strip .pl{display:none}
 .mhqg.bqgb .bqgb-strip .mhqg-tile[aria-pressed="true"]{outline:3px solid #fde047;outline-offset:-1px}
 .bqgb-d{flex:none;color:#302214;padding:7px 9px;border:1px solid transparent;border-image:var(--gw-paper) 24 fill / 11px stretch}
-.bqgb-d p{margin:0}.bqgb .bqk-card .say .ln{display:block;word-break:keep-all}
+.bqgb-d p{margin:0}
 .bqgb-d .vd{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;margin-top:4px;font-size:12px;white-space:nowrap}.bqgb-d .vd .mo{flex-basis:100%;display:flex;flex-wrap:wrap;gap:0 10px;line-height:17px}
 .bqgb-d .why{font-size:12px;line-height:16px;font-weight:900;color:#5a2a12}
 .bqgb-d .msg{font-size:12px;line-height:17px;font-weight:900;color:#8c3020}
@@ -240,7 +231,7 @@ const BQGB_CSS = `
 .bqgb-ft{flex:none;display:flex;gap:6px}.mhqg.bqgb .bqgb-ft .bqk-btn{flex:1 1 0;height:48px}.mhqg.bqgb .bqgb-ft .bqk-btn.go{flex:2 1 0}`;
 const BQGB_TALL_CSS = `.bqgb[data-pick="0"]>main{--t:clamp(34px,8dvh,76px)}.bqgb .bqgb-nums{flex:none;grid-template-columns:1.1fr 1.5fr repeat(4,1fr);padding:3px 0}.bqgb .bqgb-nums>div+div{border-left-width:1px}.bqgb .bqgb-nums b{font-size:15px;line-height:18px}.bqgb .bqgb-nums .force b{font-size:18px}.bqgb .bqgb-nums .force.team b{font-size:16px}
 @media(max-width:345px){.bqgb>main{gap:4px;padding-inline:6px}.bqgb[data-pick="0"]>main{--t:35px}.bqgb-nums span{font-size:10px;line-height:11px}
- .bqgb-strip{--t:34px;gap:3px}.bqgb .bqk-cmp .bqk-roles{display:none}.bqgb .bqk-cmp .bd{grid-template-columns:32px minmax(0,1fr)}.bqgb .bqk-cmp .ic{width:32px;height:32px}.bqgb .bqk-cmp .nm>b{font-size:13px;line-height:16px}.bqgb .bqk-cmp .say{font-size:11px;line-height:15px}.bqgb-d{padding:4px 6px}.bqgb-d .vd{margin-top:1px}.bqgb .bqgb-c{min-height:56px;grid-template-columns:44px minmax(0,1fr) auto}.bqgb .bqgb-c>.ic{width:44px;height:44px}.bqgb .bqgb-c .say{font-size:12px;line-height:15px}.bqgb .bqgb-c .bqk-pw{display:none}.bqgb .bqgb-nums b{font-size:13px}.bqgb .bqgb-nums .force b{font-size:15px}.bqgb .bqgb-nums .force.team b{font-size:14px}}`;
+ .bqgb-strip{--t:34px;gap:3px}.bqgb-d{padding:4px 6px}.bqgb-d .vd{margin-top:1px}.bqgb .bqgb-c{min-height:56px;grid-template-columns:44px minmax(0,1fr) auto}.bqgb .bqgb-c>.ic{width:44px;height:44px}.bqgb .bqgb-c .say{font-size:12px;line-height:15px}.bqgb .bqgb-c .bqk-pw{display:none}.bqgb .bqgb-nums b{font-size:13px}.bqgb .bqgb-nums .force b{font-size:15px}.bqgb .bqgb-nums .force.team b{font-size:14px}}`;
 const BQGB_WIDE_CSS = `
 .mhqg.bqgb.bqgb{display:grid;grid-template-columns:304px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.mhqg.bqgb.bqgb>main{grid-column:1 / -1;grid-row:2}
 .bqgb>main{gap:5px;padding-block:5px calc(5px + var(--mh-sa-bottom,0px))}
@@ -250,11 +241,11 @@ const BQGB_WIDE_CSS = `
 [data-pick="1"] .bqgb-strip{grid-column:1;grid-row:1}[data-pick="1"] .bqgb-d{grid-column:1;grid-row:2;min-height:0;overflow-y:auto}[data-pick="1"] .bqgb-ft{grid-column:1;grid-row:3}[data-pick="1"] .bqgb-list{grid-column:2;grid-row:1 / -1}
 .bqgb-strip{--t:32px}.bqgb-strip figcaption{height:12px;line-height:12px}.bqgb-d{padding:3px 8px}.mhqg.bqgb .bqgb-ft .bqk-btn.bqk-btn.bqk-btn{height:44px;min-height:44px}
 @media (orientation:landscape) and (max-height:345px),(orientation:portrait) and (max-width:345px){.mhqg.bqgb.bqgb{grid-template-columns:246px minmax(0,1fr)}.bqgb .bqgb-nums .team{display:none}.bqgb .bqgb-nums{grid-template-columns:1.2fr repeat(4,1fr)!important}
- .bqgb-nums .force b{font-size:16px;line-height:17px}.bqgb-nums b{font-size:13px;line-height:14px}.bqgb-nums span{font-size:10px;line-height:11px}.bqgb[data-pick="0"]>main{--t:38px}.bqgb .bqgb-nums b,.bqgb .bqgb-nums .force b{font-size:13px}.bqgb-strip{--t:26px;gap:2px}.bqgb-strip figcaption{letter-spacing:-.13em;transform:scaleX(.88)}.bqgb .bqk-card .say .ln{letter-spacing:-.06em}.bqgb-d .bqk-score s{font-size:13px}.bqgb-d .bqk-score b{font-size:18px}.bqgb-d .bqk-score .bqk-d{font-size:15px}.bqgb-d .bqk-score{gap:0 4px}.bqgb[data-pick="1"] .bqk-card .bd:not(:has(b)){display:none}.bqgb .bqk-cmp .bd{grid-template-columns:30px minmax(0,1fr);margin:1px 0}.bqgb .bqk-cmp .ic{width:30px;height:30px}.bqgb .bqk-cmp .nm>b{font-size:13px;line-height:15px}.bqgb .bqk-cmp .say{font-size:12px;line-height:15px}.bqgb .bqk-cmp .bqk-roles{display:none}.bqgb-d .vd{margin-top:1px}.bqgb-d .bqk-score{line-height:22px}.bqgb-d :is(.why,.msg){font-size:11px;line-height:14px}
- .bqgb-d .vd{margin-top:1px}.bqgb-d .bqk-card .bd{margin:1px 0}
- .bqgb-d .bqk-cmp .bqk-card .say,.bqgb-d .bqk-cmp .bqk-card .say .ln{font-size:11px;line-height:14px;word-break:normal;letter-spacing:-.05em}
- .bqgb-d{padding-inline:7px}.bqgb-d .bqk-cmp{gap:4px}.bqgb-d .bqk-score :is(s,i){display:none}.bqgb-d .vd{gap:0 5px}.bqgb-d .bqk-cmp .bqk-card{padding:2px 5px}.bqgb-d .bqk-cmp .bqk-card.next{padding:1px 4px}
- .bqgb-d .bqk-cmp .bqk-card:has(.pg){position:relative}.bqgb-d .bqk-cmp .bqk-card:has(.pg) .lb span{display:none}.bqgb-d .bqk-cmp .bqk-card:has(.pg) .lb i{padding:0 3px;letter-spacing:-.04em}.bqgb-d .bqk-cmp .pg .rk{position:absolute;right:5px;top:3px;font-size:10px;line-height:14px}.bqgb-d .bqk-cmp .pg .rk b{font-size:12px}}`; // 横のいちばん小さい画面は、武器の名前(右の一覧にある)と「今の総合力」を外し、技ランクを見出しの横へ。チームの差と理由が、送らずに見える
+ .bqgb-nums .force b{font-size:16px;line-height:17px}.bqgb-nums b{font-size:13px;line-height:14px}.bqgb-nums span{font-size:10px;line-height:11px}.bqgb[data-pick="0"]>main{--t:38px}.bqgb .bqgb-nums b,.bqgb .bqgb-nums .force b{font-size:13px}.bqgb-strip{--t:26px;gap:2px}.bqgb-strip figcaption{letter-spacing:-.13em;transform:scaleX(.88)}.bqgb-d .bqk-score s{font-size:13px}.bqgb-d .bqk-score b{font-size:18px}.bqgb-d .bqk-score .bqk-d{font-size:15px}.bqgb-d .bqk-score{gap:0 4px}.bqgb-d .vd{margin-top:1px}.bqgb-d .bqk-score{line-height:22px}.bqgb-d :is(.why,.msg){font-size:11px;line-height:14px}
+ .bqgb-d .vd{margin-top:1px}
+
+ .bqgb-d{padding-inline:7px}.bqgb-d .bqk-score :is(s,i){display:none}.bqgb-d .vd{gap:0 5px}
+}`; // 横のいちばん小さい画面は、武器の名前(右の一覧にある)と「今の総合力」を外し、技ランクを見出しの横へ。チームの差と理由が、送らずに見える
 // 8つの枠と、押した枠の中身
 const BQGB_GRID_CSS = `
 .bqgb[data-pick="0"]>main>.bqgb-mon{flex:1 1 0;min-height:84px}.bqgb[data-pick="0"] .bqgb-nums{flex:none}

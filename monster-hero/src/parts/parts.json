@@ -594,7 +594,7 @@
     },
     {
       "file": "39-beat-quest-gear-mirror.jsx",
-      "role": "装備の付け替えで、候補を着けた姿をその場で見せる部品 BeatQuestMirror(A 左右に並べる・B 大きな1つを着替える)。印は BEAT_QUEST_MIRROR(切)。見せるだけで、保存・強さには触らない"
+      "role": "装備の付け替えで、候補を着けた姿をその場で大きく見せる部品 BeatQuestMirror。見せるだけで、保存・強さには触らない"
     },
     {
       "file": "39-beat-quest-gear-board.jsx",
