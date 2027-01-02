@@ -22,7 +22,8 @@ const beatQuestVisitRead = (raw) => {
   return { list, farm, equip, party, force: list.reduce((a, x) => a + x.force, 0), at: bqvInt(raw.at, 1e14) };
 };
 const bqvName = (m) => m.name || beatQuestMonName(m.sp);
-const BeatQuestVisitBody = ({ m }) => <BeatQuestBody m={m} wear={m.wield || m.worn ? 'keep' : 'off'} firm style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />;
+// tight … 長い武器のための決まった空きを取らず、本当に出ている大きさで枠いっぱいに合わせる(武器の先は切れない)
+const BeatQuestVisitBody = ({ m, tight = false }) => <BeatQuestBody m={m} wear={!tight && (m.wield || m.worn) ? 'keep' : 'off'} firm style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />;
 const bqvArt = (x) => (x.form ? <BeatQuestWeaponArt w={x} /> : <BeatQuestItemArt baseId={x.base} rank={bqgRank(x)} />), bqvRar = (x) => (x.form ? x.rarity : bqgRealRarity(x));
 const BeatQuestVisitRarity = ({ x }) => { const id = bqvRar(x), R = BEAT_QUEST_RARITY_BY_ID[id]; return R ? <i className={`bqgb-rt r${id}`} data-bq-rarity={id}>{R.name}</i> : null; };
 const BEAT_QUEST_VISIT_BG = 'images/story-bg/bq_village_night.webp';
@@ -75,7 +76,7 @@ const BeatQuestVisitOne = ({ D, at, setAt, slot = 'arm0', wide, onBack }) => {
     <div data-mh-screen data-beat-quest-gear="visit-one" data-wide={wide ? '1' : '0'} data-pick="0" className="mhqg bqgb bqvo"><BeatQuestGearStyle /><BeatQuestKitStyle /><ViewCss>{BQG_FIT_CSS + BQGB_CSS + (wide ? BQGB_WIDE_CSS : BQGB_TALL_CSS) + BQGB_GRID_CSS + (wide ? BQGB_GRID_WIDE_CSS : BQGB_SHORT_CSS) + BQAD_MARK_CSS + BQVO_CSS + (wide ? BQVO_WIDE_CSS : '')}</ViewCss>
       <div className="mhqg-hd"><ScreenHead title="装備と技" onBack={onBack} backLabel="隊へ" compact right={beatQuestGearHeadRight(null)} /></div>
       <div className="mhqg-who">{D.list.map((q, i) => <button key={i} type="button" data-bqv-tab={i} aria-pressed={i === at} onClick={() => setAt(i)}><BeatQuestFace m={q.m} /><span><b {...beatQuestNmFit(bqvName(q.m))}>{bqvName(q.m)}</b><small className="num">Lv.{q.lv}</small></span></button>)}</div>
-      <main><div className="bqgb-mon"><img className="bg" src={BEAT_QUEST_VISIT_BG} alt="" draggable={false} /><div className="mon" data-bq-room="one"><BeatQuestVisitBody m={x.body} /></div></div>
+      <main><div className="bqgb-mon"><img className="bg" src={BEAT_QUEST_VISIT_BG} alt="" draggable={false} /><div className="mon" data-bq-room="one"><BeatQuestVisitBody m={x.body} tight /></div></div>
         <div className="bqgb-nums"><div className="force"><span>総合力</span><b className="num">{x.force.toLocaleString()}</b></div>{BQG_STAT_ROWS.map(([k, label], i) => <div key={k}><span>{label}</span><b className="num">{(x.stats[i] || 0).toLocaleString()}</b></div>)}</div>
         <div className="bqgb-gs">{slots.map(cell)}</div>{look()}</main>
     </div>
@@ -109,7 +110,7 @@ const BQV_WIDE_CSS = `
 .bqv-ft{grid-area:2/2}
 @media (max-height:345px){.bqv-pl .mini{grid-template-columns:repeat(8,15px);gap:1px}.bqv-pl .nn{font-size:clamp(11px,calc(96px / var(--n)),14px)}.bqv-pl .fo i{font-size:17px}.bqv-st .tf b{font-size:24px;line-height:26px}}`;
 const BQVO_CSS = `
-.bqvo.bqgb .bqgb-nums{grid-template-columns:1.35fr repeat(4,1fr)}.bqvo .bqgb-mon>.bg{object-position:50% 86%;filter:none}.bqvo .bqgb-mon .mon{inset:8px 0 4px}.mhqg.bqvo .bqgb-f{grid-template-columns:minmax(0,1fr)}
+.bqvo.bqgb .bqgb-nums{grid-template-columns:1.35fr repeat(4,1fr)}.bqvo .bqgb-mon>.bg{object-position:50% 68%;filter:none}.bqvo .bqgb-mon .mon{inset:3px 0}.mhqg.bqvo .bqgb-f{grid-template-columns:minmax(0,1fr)}
 .bqvo .bqgb-g .bqgb-rt{position:absolute;left:0;top:0;z-index:2;margin:0;padding:0 4px;border-radius:0;font-size:10px;line-height:15px}.bqvo .bqgb-g .tr{padding:0 5px;font-size:11px;line-height:15px}.bqvo .bqgb-g .st{right:auto;padding-left:3px;letter-spacing:-2px}.bqvo .bqgb-f .hd{align-items:center}.bqvo .bqgb-f .hd .bqgb-rt{color:#fff;background:#6f6557;font-size:11px;margin:0}.bqvo .bqgb-f .hd .rU{background:#1f63b8}.bqvo .bqgb-f .hd .rR{background:#8236bd}.bqvo .bqgb-f .hd .rL{background:#c4650a}
 .bqvo .bqgb-g.nil .tl{display:grid;place-items:center;background:#1b130c66;border-bottom-color:#59422a}.bqvo .bqgb-g.nil .tl em{font-style:normal;font-size:12px;font-weight:700;color:#bfa984}.bqvo .bqgb-g.nil .nm{color:#d9c6a2}`;
 const BQVO_WIDE_CSS = `
