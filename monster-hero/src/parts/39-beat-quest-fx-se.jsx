@@ -69,7 +69,7 @@ const beatQuestFxSeOf = (b, m, id, late = false) => {
 };
 const beatQuestFxSeLoad = (b) => {
   if (typeof Audio_ === 'undefined' || !Audio_ || typeof Audio_.preloadSE !== 'function' || !b || !b.foe) return;
-  const need = new Set(['rise', 'low-1', 'low-2', 'low-3', 'crit-ring', 'ko-shatter', 'bit-note', 'k-sound-1', 'k-sound-2', 'k-body-1', 'k-gust-1' /* 倒した時・ガッツをためる・切り替え */, 'k-bolt-1' /* EX のゲージが満タンになった時(39-beat-quest-ex-ui.jsx) */]);
+  const need = new Set(['rise', 'low-1', 'low-2', 'low-3', 'crit-ring', 'ko-shatter', 'bit-note', 'k-sound-1', 'k-sound-2', 'k-body-1', 'k-gust-1' /* 倒した時・ガッツをためる・切り替え */, 'k-bolt-1' /* EX のゲージが満タンになった時(39-beat-quest-ex-ui.jsx) */, ...(b.armed ? BEAT_QUEST_EX_SURGE_SE : []) /* EX のゲージを押した時 */]);
   if (b.foe.kind === 'boss' || (b.run && !b.run.ended && (b.run.foes || []).some((f) => f && f.kind === 'boss'))) ['boss-rise', 'boss-slam', 'foe-wave', 'k-quake-1', 'k-quake-2'].forEach((n) => need.add(n)); // 登場の音(39-beat-quest-foe-look.jsx)。戦いを開いた瞬間に鳴るので、その遠征の1戦目から読んでおく。foe-wave は2回目から
   [...b.members, b.foe].forEach((m) => (m.techs || []).forEach((id) => beatQuestFxSeOf(b, m, id).forEach((n) => need.add(n))));
   const line = [...Object.values(BEAT_QUEST_SE_SPARE), beatQuestSeFile('low-1'), beatQuestSeFile('rise')]; let open = true; beatQuestHitSeLoad(b, (f) => { if (open) line.push(f); else beatQuestSeLine([f]); }); open = false; // 種類ごとの当たりの音(39-beat-quest-hit-se.jsx)。後から分かる武器の振り付けの音は、分かった時に足す
