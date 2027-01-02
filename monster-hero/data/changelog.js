@@ -39,9 +39,6 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
-  { date:'2027-01-02 16:55', type:'fix', minor:true, group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
-    title:'第3話の村長のひげが、ずれて見えることがありました',
-    items:['ビートクエスト第3話の村長のひげが、横に広い画面だと、くちばしの上にずれて見えていました。ひげとまゆげを描き直して、どの画面でも同じ場所に付くようにしました。会話の窓の顔にも付きます。'] },
   { date:'2027-01-02 15:00', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'武器は6本目を重ねても、技が強くなります',
     items:['ビートクエストの武器を重ねた時、技の威力と効果が伸びるのは5本目まででした。6本目でも、ほかの1本と同じ+4%伸びます。もう6本重ねてある武器も、そのまま強くなります。',
