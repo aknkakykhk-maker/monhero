@@ -64,7 +64,7 @@ const loadQuest = (port = false, journey = false, island = false) => vm.runInNew
        beatQuestFarmLoot, beatQuestLapResolve, beatQuestLapNext, beatQuestStoryNormalize, beatQuestStoryWith,
        beatQuestStoryEquipRead, beatQuestStoryEquipKind, beatQuestStoryEquipChange, beatQuestStoryEquipFamily,
        beatQuestRunArmorOffer, beatQuestArmorDropMeta, beatQuestArmorUidOf, beatQuestRollInsc, beatQuestItemScore,
-       beatQuestGearPlusMaxOf, beatQuestArmorFlatOf, BEAT_QUEST_GEAR_BY_ID, BEAT_QUEST_ARMOR_BASE_IDS, BEAT_QUEST_GEAR_MAX, BEAT_QUEST_ARM_GROW,
+       beatQuestGearPlusMaxOf, beatQuestArmorFlatOf, beatQuestItemFx, BEAT_QUEST_GEAR_BY_ID, BEAT_QUEST_ARMOR_BASE_IDS, BEAT_QUEST_GEAR_MAX, BEAT_QUEST_ARM_GROW,
        beatQuestUqCraft, beatQuestUqClash, beatQuestUqNeeds, beatQuestIslandRecipes, beatQuestIslandUniqueOf, beatQuestNormalizeGear, beatQuestArmorNewDropsOn, beatQuestSalvage, beatQuestEnhance, beatQuestArmBreak, BEAT_QUEST_WEAPON_BAG_MAX,
        powerOn: !!(BEAT_QUEST_STORY_POWER[10] && BEAT_QUEST_LAP_POWER[10] && BEAT_QUEST_STORY_POWER[20] && BEAT_QUEST_LAP_POWER[20]),
      };`,

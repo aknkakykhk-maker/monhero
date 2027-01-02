@@ -6,7 +6,7 @@
 // 表の数は、同じ隊で1つずつ変えて「どれだけ強い敵に勝てるか」を測って決めた(docs/progress/beat-quest-dan-894-2026-12-26/README.md)
 const BEAT_QUEST_FORCE = Object.freeze({
   bare: 0.83, each: 0.17, grow: 0.335, // 武器の倍率 = bare + 武器1本ごとに(each + grow × 威力が基準からいくつ伸びたか)。基準威力の1本で 1。種類ごとの元の威力の差も入る(窓口 12/27)
-  form: Object.freeze({ bell: 0.1, flute: 0.7 }), // 最大ライフの割合で回復する武器の上乗せ。1体が2本持っても1回だけ。鈴の回復は本数を増やしても重ならず、笛は撃った数だけ回復するので、分けて測って決めた(12/26 測り直し)
+  form: Object.freeze({ bell: 0.07, flute: 0.66 }), // 最大ライフの割合で回復する武器の上乗せ。1体が2本持っても1回だけ。鈴の回復は本数を増やしても重ならず、笛は撃った数だけ回復するので、分けて測って決めた(12/26 測り直し)
   power: 12, // ランク1の攻撃技の基準威力
   spd: 0.1, spdRef: 50,
 });
@@ -63,12 +63,18 @@ const BEAT_QUEST_FORCE_LINE = Object.freeze({ 9: 3300, 10: 4700, 11: 7000, 12: 8
   21: 10800, 22: 11600, 23: 12400, 24: 12900, 25: 13400, 26: 14000, 27: 14100, 28: 15800, 29: 16000, 30: 16500 });
 // 譜面の段を決める数。見せる推奨(上の表)とは分ける: 表に合わせて、譜面がむずかしくならないようにする(窓口 2027-01-01)
 //   修行のLvは章をまたぐので、場所の章で区別する。第2章は、もらった武器と拾った装備での進み方(話数と同じLvで見積もった値との差は、後半ほど小さい)
-const beatQuestDanForce = (base, no, train = false, ch = 1) => {
+const beatQuestDanRaw = (base, no, train, ch) => {
   if (train && ch !== 1) return ch === 2 && no >= 12 && no <= 40 ? Math.round(base * 1.08) : base;
   if (!train && no >= 11 && no <= 20) return Math.round(base * (1 + (21 - no) * .0085));
   return no >= 3 && no <= (train ? 16 : 10) ? Math.round(base * (1 + (no - 2) * 0.002)) : base;
 };
-const beatQuestStoryForce = (base, no, train = false, ch = 1) => (!train && BEAT_QUEST_FORCE_LINE[no]) || beatQuestDanForce(base, no, train, ch);
+// 強さの見直し(社長 r1226-930・931: 味方だけ強く・敵はそのまま)で、基準の隊(話ごとの強化つき)の総合力が増えた分を割り戻す。[話か Lv, 譜面の段の分, 見せる推奨の分]。間は線でつなぐ
+//   譜面の段 … 強化していない人の「隊 ÷ 基準」が前と同じになる数。強化した人は、前より譜面がやさしくなる
+//   見せる推奨 … 「勝てる強さ」なので、敵が同じなら味方の数が増えても変わらない。増えた分を全部戻す
+const BEAT_QUEST_FORCE_SWELL = Object.freeze([[1, 1, 1.02], [2, 1.016, 1.025], [3, 1.016, 1.036], [4, 1.015, 1.048], [5, 1, 1.046], [6, 1, 1.057], [7, 1.008, 1.066], [8, 1.028, 1.095], [9, 1.028, 1.098], [10, 1.06, 1.142], [20, 1.06, 1.17], [40, 1.06, 1.131]]);
+const beatQuestForceSwell = (no, col) => { const L = BEAT_QUEST_FORCE_SWELL, x = Math.max(1, Number(no) || 1), k = L.findIndex((r) => r[0] >= x); return k < 0 ? L[L.length - 1][col] : k === 0 ? L[0][col] : L[k - 1][col] + (L[k][col] - L[k - 1][col]) * (x - L[k - 1][0]) / (L[k][0] - L[k - 1][0]); };
+const beatQuestDanForce = (base, no, train = false, ch = 1) => Math.round(beatQuestDanRaw(base, no, train, ch) / beatQuestForceSwell(no, 1));
+const beatQuestStoryForce = (base, no, train = false, ch = 1) => (!train && BEAT_QUEST_FORCE_LINE[no]) || Math.round(beatQuestDanRaw(base, no, train, ch) / beatQuestForceSwell(no, 2));
 // 戦いから、物語・修行の段の決め手 { ratio: 隊の総合力 ÷ 推奨, ch: 章, no: 話 } を出す。物語・修行でなければ null
 const beatQuestDanStory = (b, arms) => {
   const run = b && b.run; if (!run || !(run.story || run.train)) return null;

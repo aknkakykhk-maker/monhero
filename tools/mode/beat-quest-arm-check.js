@@ -20,7 +20,7 @@ ok('武器24種の全部に役割が1つずつある', forms.length === 24 && sa
   const map = { p: 'power', k: 'rank', g: 'guts', t: 'turns', extendBuff: 'longBuff', extendDebuff: 'longWeak', perDebuff: 'perWeak', spendDebuff: 'spendWeak' };
   for (const id of forms) for (const [k, v] of Object.entries({ ...W[id], ...N.W[id] })) { if (k === 'n') continue; const got = roles[id][map[k] || k]; const want = k === 'elWeak' ? 0.3 : k === 'crit' ? v * 100 : v; if (!near(got, want)) bad.push(`${id}.${k} ${want}→${got}`); }
   ok('威力・難しさ・ガッツ・効果が、設計の計算と同じ(杖は「半分の攻撃で有利」と見た 0.15 の元の 0.3)', !bad.length, bad.join());
-  const G = Z.BEAT_QUEST_ARM_GROW; ok('武器の育ちの数字が、バランスの表と同じ', same(G.rarity, N.rarity) && G.plus === T.plus && G.tier === N.tier && G.dup === T.dup);
+  const G = Z.BEAT_QUEST_ARM_GROW; ok('武器の育ちの数字が、バランスの表と同じ', same(G.rarity, N.rarity) && G.plus === 0.01 && G.deep === T.plus /* 2027-01-02 r1226-927・930: +10 までの技の威力は半分にし、その分を能力で伸ばす。+11 からは表のまま */ && G.tier === N.tier && G.dup === T.dup);
   // 自分の技が強いままだと、武器を持たない隊の方が早くなる(60%で同じ速さだった・r1223-404)
   ok('空いた枠を埋める自分の技は、武器の技より弱い', Object.entries(N.own).every(([k, v]) => Z.BEAT_QUEST_ARM_RULE[k] === v) && /st\.armed \? BEAT_QUEST_ARM_RULE\.ownLift : 0\.5/.test(read(P + '39-beat-quest-turn.jsx')) && /t\.from !== 'arm' && !t\.own \? BEAT_QUEST_ARM_RULE\.ownPower : 1/.test(read(P + '39-beat-quest-turn.jsx')));
   // 承認表 e4bd52b。自分の技は一律の威力換算をやめ、個別の威力・消費・効果を検査する。

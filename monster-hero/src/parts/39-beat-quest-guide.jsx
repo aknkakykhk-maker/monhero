@@ -770,7 +770,7 @@ const beatQuestPracticeWorkshopStep = (s,f,step) => {
       if(!q(btn))return null;
       const cost=beatQuestWeaponForgeCost(w.plus);
       if(f.stage==='cost')return d('cost',note,'かけらを'+cost+'個使います。||使った分は戻せません。','pay',true);
-      f.before={plus:w.plus,atk:Math.round((beatQuestArmAtkUp(w)-1)*100),shard:beatQuestShardTotal(s),n:s.forge?.n||0};
+      f.before={plus:w.plus,main:beatQuestArmStatMain(w)[1],shard:beatQuestShardTotal(s),n:s.forge?.n||0};
       return d('pay',btn,'かけら'+cost+'個で強化します。||よければ1回押そう。','wait');
     }
     if(f.stage==='wait'){
@@ -783,7 +783,7 @@ const beatQuestPracticeWorkshopStep = (s,f,step) => {
         if(!f.showCost)return d('result','[data-beat-quest-farm-result="fail"]','失敗しました。||かけらだけ減りました。',nowShards!==b.shard?'show-cost':next,true);
         return d('shards-result',grow+' [data-beat-quest-gear-shard]','かけら '+b.shard+' → '+nowShards,next,true);
       }
-      const atk=Math.round((beatQuestArmAtkUp(w)-1)*100), diff=(b.atk!==atk?'攻撃 ＋'+b.atk+'% → ＋'+atk+'%':'強化 ＋'+b.plus+' → ＋'+w.plus);
+      const [stat,main]=beatQuestArmStatMain(w), diff=(b.main!==main?stat+' ＋'+b.main+' → ＋'+main:'強化 ＋'+b.plus+' → ＋'+w.plus);
       const shards=nowShards!==b.shard?'||かけら '+b.shard+' → '+nowShards:'';
       return d('result',stage+' .bql-tx .at',diff+shards,f.local?'done':'grow-return',true);
     }
