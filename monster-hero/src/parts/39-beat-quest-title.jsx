@@ -206,6 +206,7 @@ const BQ_TITLE_CSS = `
 .bqtt-menu .mhg-plate:disabled{opacity:.65}
 
 .bqtt-top{position:absolute;z-index:4;top:calc(var(--mh-sa-top,0px) + 8px);right:calc(var(--mh-sa-right,0px) + 8px);display:flex;gap:8px;align-items:flex-start}
+.bqtt .bqtt-top>.bqtt-rank.mhg-plate{box-sizing:border-box;width:98px;height:44px;min-height:44px!important;margin:0!important;padding:0 2px!important;font-size:13px!important;line-height:1.1;white-space:nowrap}
 .bqtt-skip{min-height:44px;min-width:44px;padding:0 12px;border:1px solid rgba(255,255,255,.4);border-radius:12px;background:rgba(20,14,36,.72);color:#fff6dc;font-size:13px;font-weight:900;white-space:nowrap}
 .bqtt-skip:active{transform:translateY(2px)}
 .bqtt-line{position:absolute;white-space:nowrap;z-index:2;left:0;right:0;text-align:center;margin:0;padding:0 16px;font-family:serif;font-weight:900;letter-spacing:.08em;color:#fffdf2;text-shadow:0 0 4px #1b1026,0 2px 0 #1b1026,0 0 14px #1b1026;animation:bqttLine 1.1s ease-out both;pointer-events:none}
@@ -220,7 +221,7 @@ const bqtLoad = (map, into, loaded = null) => Promise.all(Object.entries(map).ma
 const bqtReduced = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
 // cont … 続きがある人に出す言葉('第3話から' など)。空なら「はじめる」。trip … 旅の絵を流す時だけ真。onDone … 閉じる時に1回だけ呼ぶ
 // again … 地図の「始まりを見る」。題を出さず、旅の絵だけを流す。cont・again は、閉じたら前に流れていた曲へ戻す(はじめての人は、次のお話が曲を決める)
-const BeatQuestTitle = ({ cont = '', trip = true, trial = false, again = false, firstTrip = false, onDone, onTrip = null, menu = null, instant = false, onBack = null }) => {
+const BeatQuestTitle = ({ cont = '', trip = true, trial = false, again = false, firstTrip = false, onDone, onTrip = null, menu = null, top = null, instant = false, onBack = null }) => {
   const root = React.useRef(null), cv = React.useRef(null), sa = React.useRef(null), R = React.useRef(null);
   const [phase, setPhase] = React.useState(again ? 'wait' : 'title'); // title → wait(旅の絵の用意待ち) → trip
   const [words, setWords] = React.useState(false), [line, setLine] = React.useState(false), [box, setBox] = React.useState(null);
@@ -331,6 +332,7 @@ const BeatQuestTitle = ({ cont = '', trip = true, trial = false, again = false, 
       {onBack ? <button type="button" className="bqtt-skip bqtt-back" data-beat-quest-title-back onClick={(e) => { e.stopPropagation(); r.over = true; hush(); try { if (r.back) Audio_.playBGM(r.back); } catch (_) {} onBack(); }}>← 戻る</button> : null}
       <div className="bqtt-top" onClick={(e) => e.stopPropagation()}>
         {again || phase === 'trip' ? <button type="button" data-beat-quest-opening-skip className="bqtt-skip" onClick={finish}>スキップ</button> : null}
+        {phase !== 'trip' ? top : null}
         {typeof beatQuestTurnButton === 'function' ? beatQuestTurnButton() : null}
       </div>
     </div>
