@@ -25,6 +25,15 @@ const { open } = require('./monsuc-perf-run.js'), { blurred } = require('../mode
     const g = await p.evaluate(async () => { const live = [...document.querySelectorAll('.msx .msxfx-live')].find((e) => e.getClientRects().length), q = () => [...live.querySelectorAll('.msxfx-act img')], first = q(), seen = { on: 0, off: 0, moved: 0, lost: 0 }, t0 = performance.now(); let was = '';
       while (performance.now() - t0 < 9000 && seen.on + seen.off < 6) { await new Promise((ok) => requestAnimationFrame(ok)); const e = live.querySelector('.msxfx-act'), c = (/msxfx-a-\S+/.exec(e.className) || [''])[0]; if (c !== was) { was = c; seen[c ? 'on' : 'off']++; if (c && e.getAnimations().length) seen.moved++; } if (first.some((x) => !x.isConnected)) seen.lost++; } return { n: first.length, ...seen }; });
     must(g.n > 0 && g.on > 1 && g.off > 1 && g.moved === g.on && !g.lost, `${species} しぐさの始まりと終わりで、体の絵を作り直さない ${JSON.stringify(g)}`);
+    // トレーニングの結果では、はねる(しぐさ)と とぶ(反応)が同じ名前の動き。途中で替わっても、動きが始めから始まる
+    if (species === 'Mocchi') {
+      const r = await p.evaluate(async () => {
+        const box = document.createElement('div'); box.className = 'v-scene msx-trres'; box.style.cssText = 'position:fixed;left:0;top:0;width:200px;height:200px'; document.querySelector('.msx').append(box); const css = document.createElement('style'); css.textContent = MSX_TFX_CSS; box.append(css); const host = document.createElement('div'); box.append(host); const root = ReactDOM.createRoot(host), draw = (react) => root.render(React.createElement(MsxLiveMon, { species: 'Mocchi', mood: 'hype', season: '春', time: '昼', voice: false, react }));
+        const until = async (f) => { for (const end = performance.now() + 15000; performance.now() < end;) { const v = f(); if (v) return v; await new Promise((ok) => requestAnimationFrame(ok)); } return null; }, on = (c) => until(() => { const e = box.querySelector(`.msxfx-a-${c}`), a = e && e.getAnimations()[0]; return a ? { a, n: a.animationName, t: a.startTime } : null; });
+        draw(null); const hop = await on('hop2'); await until(() => hop && (hop.a.currentTime > 100 || hop.a.playState === 'finished')); draw({ kind: 'peak', id: 1 }); const jump = await on('jump'); const out = { 前: hop && hop.n, 後: jump && jump.n, 始め直した: !!hop && !!jump && jump.a !== hop.a }; root.unmount(); box.remove(); return out;
+      });
+      must(!!r.前 && r.前 === r.後 && r.始め直した, `しぐさの途中で、同じ名前の動きを使う別のしぐさへ替わると、始めから動く ${JSON.stringify(r)}`);
+    }
     must(!t.errors.length, `画面のエラーが無い ${t.errors.join(' / ').slice(0, 200)}`);
   } catch (e) { must(false, `${species} ${String(e).slice(0, 300)}`); } await t.close(); }
   console.log(bad ? `NG ${bad}件` : 'すべて OK'); process.exit(bad ? 1 : 0);
