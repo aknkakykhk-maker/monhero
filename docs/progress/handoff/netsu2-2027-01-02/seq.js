@@ -1,0 +1,3 @@
+require('fs').mkdirSync(process.env.PX,{recursive:true});let i=0;
+for(const B of process.env.SEQ.split(',').map(Number)){await fresh(5); await ev((B) => BEAT_QUEST_STORE.update((x) => { const b = x.battle, n = beatQuestTurnStart({ party: x.party, boss: beatQuestStoryBossOf(B), tier: 2, equip: beatQuestEquipOf(x, true), progression: true, ch: 1 }); return { battle: { ...n, armed: true, run: { ...b.run, step: b.run.foes.length - 1, story: B } } }; }),B);
+await T(3500); await until('ally'); await calm(); await page.waitForFunction(()=>document.querySelector('.bqfl.live')&&!document.querySelector('.bqfi'),null,{timeout:15000}).catch(()=>{}); await T(1200); await page.locator('.bqp-field').screenshot({path:`${process.env.PX}/${++i}-${B}.png`});}

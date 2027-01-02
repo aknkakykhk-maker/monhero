@@ -1,0 +1,2 @@
+await fresh(5); await until('ally'); await calm(); await T(4000); await sample('idle', 4); await shot('idle');
+await ev(() => { const l = [...document.querySelectorAll('.bqp-allies .f img,.bqp-foe-art img')]; window.__info = l.map((x) => ({ a: x.getAnimations().length, t: getComputedStyle(x).translate, s: getComputedStyle(x).scale, n: x.naturalWidth, w: x.clientWidth, wi: x.hasAttribute('data-wield'), d: x.hasAttribute('data-dress'), src: x.src.slice(0, 60) })); }); console.log(JSON.stringify(await ev(() => window.__info)));

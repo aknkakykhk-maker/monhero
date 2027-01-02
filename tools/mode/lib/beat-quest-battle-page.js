@@ -14,7 +14,7 @@ module.exports = async (main) => {
     const ext = path.extname(f).toLowerCase(); res.writeHead(200, { 'Content-Type': TYPE[ext] || 'application/octet-stream' }); if (ext !== '.js') { fs.createReadStream(f).pipe(res); return; }
     res.end(fs.readFileSync(f));
   }).listen(0); await new Promise((ok) => server.once('listening', ok));
-  const browser = await require('playwright').chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, ...(BASE ? { proxy: { server: process.env.HTTPS_PROXY } } : {}), args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const browser = process.argv.includes('--webkit') ? await require('playwright').webkit.launch({}) /* iPhone と同じ種類のブラウザ。入れてある機械だけ(PLAYWRIGHT_BROWSERS_PATH) */ : await require('playwright').chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, ...(BASE ? { proxy: { server: process.env.HTTPS_PROXY } } : {}), args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   try {
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: SHOTS ? 2 : 1, hasTouch: true, isMobile: true, serviceWorkers: 'block' }); page.on('pageerror', (e) => must(false, '画面のエラー ' + String((e && e.message) || e).slice(0, 300)));
     await page.route((u) => u.hostname !== (BASE ? new URL(BASE).hostname : 'localhost') && /^https?:$/.test(u.protocol), (r) => r.abort()); await page.addInitScript(SEED, { sps: ['Mocchi', 'Tiger', 'Suezo'], book: null });

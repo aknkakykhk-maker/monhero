@@ -400,7 +400,7 @@ const beatQuestFoeImg = (foe) => {
 const BEAT_QUEST_FOE_FX = { mode: () => beatQuestFxLen() }; // 技の演出の段('full' ふつう / 'short' 短く / 'none' なし)。味方の技と同じ段を読む(39-beat-quest-aura.jsx)
 const beatQuestFoeFxMode = () => BEAT_QUEST_FOE_FX.mode();
 const BeatQuestFoeEntrance = ({ b, stage, onDone }) => {
-  const [, redraw] = React.useState(0);
+  const [, redraw] = React.useState(0), [lit, setLit] = React.useState(false); // lit … 体の絵が届いた。届くまで、目の光だけを先に出さない
   React.useEffect(() => { let on = true; if (stage.ready) void stage.ready.then(() => { if (on) redraw(1); }); return () => { on = false; }; }, []);
   const long = React.useRef(!BEAT_QUEST_FOE_MET.has(stage.no) && beatQuestFoeFxMode() === 'full').current, hit = long ? 1500 : 240;
   // 逆光が晴れたときから、戦いと同じ位置に糸を出す。縦長でも原画と糸の下端を合わせる。
@@ -411,7 +411,7 @@ const BeatQuestFoeEntrance = ({ b, stage, onDone }) => {
   return (
     <div className={`bqfi${long ? ' long' : ''}${tied ? ' tied' : ''}${b.foe.port?.no === 20 ? ' whole' : ''}`} data-beat-quest-boss-intro={long ? 'long' : 'short'} onClick={onDone}>
       <div className="ground"><i className="sky" /><i className="sun" />
-        <div className="art"><i className="pit" /><img className="dark" src={stage.art.body} alt="" draggable={false} /><img className="lit" src={stage.art.body} alt="" draggable={false} />{stage.art.glow ? <img className="eyes" src={stage.art.glow} alt="" draggable={false} /> : null}
+        <div className="art"><i className="pit" /><img className="dark" src={stage.art.body} alt="" draggable={false} /><img className="lit" src={stage.art.body} alt="" draggable={false} onLoad={() => setLit(true)} />{stage.art.glow ? <img className="eyes" src={stage.art.glow} alt="" draggable={false} style={lit ? undefined : { visibility: 'hidden' }} /> : null}
           {tied ? <BeatQuestPortSign foe={b.foe} /> : null}
         </div>
         {long ? ['s1', 's2', 's3'].map((k) => <i key={k} className={`step ${k}`}><i /><i /><i /></i>) : <i className="step s3"><i /><i /><i /></i>}
