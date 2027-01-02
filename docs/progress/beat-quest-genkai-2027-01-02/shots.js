@@ -8,11 +8,11 @@ const SEED = () => {
   put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', 'Mocchi'); put('mh_assistant_selected_v1', 'mua');
   for (const k of ['mh_intro_done', 'mh_onboarded', 'mh_tutorial_seen_v1', 'mh_battle_tutorial_seen_v1', 'mh_battle_tutorial_guide_shown_v1', 'mh_assistant_unlock_seen_v1', 'mh_update_notice_seen_v1', 'mh_rhythm_tutorial_seen_v1']) put(k, true);
   put('mh_beat_quest_open_party_v2', { members: ['Mocchi', 'Tiger', 'Suezo'].map((sp) => ({ sp, exp: 900 })) }); put('mh_beat_quest_open_starter_v2', { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] });
-  put('mh_beat_quest_open_story_v2', { v: 1, started: all, cleared: all }); put('mh_beat_quest_open_guide_v1', { v: 1, stop: true }); put('mh_beat_quest_open_farm_v1', { v: 1, shard: 1284, owed: [], mats: { stone: 31, skin: 8, straw: 20, vane: 9 } });
+  put('mh_beat_quest_open_story_v2', { v: 1, started: all, cleared: all }); put('mh_beat_quest_open_guide_v1', { v: 1, stop: true }); put('mh_beat_quest_open_farm_v1', { v: 1, shard: 1284, owed: [], mats: { stone: 31, skin: 8, straw: 20, vane: 12, note: 34, grass: 9 } });
   const w = (uid, form, rarity, tier, plus, dup, o = {}) => ({ uid, form, rarity, tier, plus, dup, ...o });
   put('mh_beat_quest_open_weapons_v3', { v: 3, gifts: ['1:spear', '2:bell', '3:axe', '3:greatsword', '4:fan', '5:gauntlet', '6:sword', '6:katana', '7:flute', '8:hammer'], items: [
-    w('m1', 'greatsword', 'N', 2, 16, 2), w('a1', 'greatsword', 'N', 2, 0, 0), w('a2', 'greatsword', 'U', 2, 4, 0), w('a3', 'greatsword', 'N', 1, 0, 0), w('a4', 'greatsword', 'R', 2, 0, 0, { lock: true }), w('a5', 'greatsword', 'N', 3, 0, 0),
-    w('m2', 'bell', 'L', 4, 30, 0, { lock: true }), w('b1', 'bell', 'R', 4, 0, 0), w('b2', 'bell', 'L', 2, 0, 0), w('m3', 'hammer', 'R', 3, 24, 10), w('m4', 'claw', 'L', 4, 93, 9), w('c1', 'claw', 'L', 4, 0, 0), w('s1', 'spear', 'N', 1, 3, 0), w('s2', 'sword', 'N', 1, 3, 0)] });
+    w('m1', 'greatsword', 'N', 2, 12, 2), w('a1', 'greatsword', 'N', 2, 0, 0), w('a2', 'greatsword', 'U', 2, 4, 0), w('a3', 'greatsword', 'N', 1, 0, 0), w('a4', 'greatsword', 'R', 2, 0, 0, { lock: true }), w('a5', 'greatsword', 'N', 3, 0, 0),
+    w('m2', 'bell', 'L', 4, 16, 0, { lock: true }), w('b1', 'bell', 'R', 4, 0, 0), w('b2', 'bell', 'L', 2, 0, 0), w('m3', 'hammer', 'R', 3, 24, 10), w('m4', 'claw', 'L', 4, 93, 9), w('c1', 'claw', 'L', 4, 0, 0), w('s1', 'spear', 'N', 4, 16, 0), w('s2', 'sword', 'N', 1, 3, 0)] });
   put('mh_beat_quest_open_wield_v3', { Mocchi: ['m1', 'm2', null, null], Tiger: ['m3', 'm4', null, null], Suezo: ['s1', 's2', null, null] });
 };
 (async () => {
@@ -27,7 +27,7 @@ const SEED = () => {
     for (let i = 0; i < 12 && await p.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && /^(確認|受け取る|閉じる|とじる|OK|あとで読む|あとで引く|スキップ)$/.test((x.innerText || '').trim())); if (b) b.click(); return !!b; }); i++) await p.waitForTimeout(250);
     await need('[data-home-fac="rhythm"]'); await need('[data-rhythm-mode-hub]'); await p.waitForSelector('[data-rhythm-hub]'); await p.evaluate(() => document.querySelector('[data-rhythm-hub-intro-ok]')?.click()); await need('[data-rhythm-hub-gear]'); await need('[data-beat-quest-farm-open]'); await p.waitForSelector('.bqg-c', { timeout: 15000 });
     await need('[data-beat-quest-grow-tab="dup"]');
-    for (const u of UIDS.split(',')) { await need(`[data-beat-quest-farm-arm="${u}"]`); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(500); await p.screenshot({ path: path.join(OUT, `${u}-${size}.jpg`), type: 'jpeg', quality: 86 });
+    for (const u of UIDS.split(',')) { const tab = u.endsWith('+') ? 'plus' : 'dup'; await need(`[data-beat-quest-grow-tab="${tab}"]`); await need(`[data-beat-quest-farm-arm="${u.replace('+', '')}"]`); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(500); await p.screenshot({ path: path.join(OUT, `${u}-${size}.jpg`), type: 'jpeg', quality: 86 });
       const over = await p.evaluate(() => [...document.querySelectorAll('.mhqg *')].filter((e) => { if (e.closest('.ms') || ![...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) return false; const g = document.createRange(); g.selectNodeContents(e); const b = g.getBoundingClientRect(); return b.width && (b.right > innerWidth + 1 || b.left < -1 || b.bottom > innerHeight + 1 || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' && !e.closest('.bqg-pick,.ms')); }).map((e) => e.textContent.slice(0, 16)).slice(0, 6)); if (over.length) console.log('はみ出し', size, u, over.join(' / ')); }
     await cx.close();
   })); await br.close(); srv.close();

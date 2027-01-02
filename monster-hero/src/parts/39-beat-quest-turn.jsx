@@ -3450,12 +3450,11 @@ const beatQuestRollInsc = (rarity, rnd = Math.random) => {
   return out;
 };
 // 鍛冶場の数字(強化・分解)。**数字はこの表だけから読む**(バランスの最終の数字が決まったら、ここだけ差し替える。いまは設計書 PLAN.md §A-3・§A-6 の値)
-//   cost[n] … +n → +(n+1) のかけら / rate[n] … その成功率(+5 までは必ず・+6 からは賭け。失敗はかけらだけ失う・r1211-018 Q1)
+//   cost[n] … +n → +(n+1) のかけら。強化は必ず成功する(社長 r1226-950。前は +6 から失敗があった)
 //   stepUp … 1段ごとに、数字の力(得の側)が伸びる割合 / salvage … 分解でもらえるかけら(レア度ごと)。強化に使ったかけらは戻らない
 const BEAT_QUEST_FORGE = Object.freeze({
   plusMax: 10, stepUp: 0.08,
   cost: Object.freeze([2, 4, 6, 8, 10, 12, 14, 16, 18, 20]),
-  rate: Object.freeze([1, 1, 1, 1, 1, 0.8, 0.7, 0.6, 0.5, 0.4]),
   salvage: Object.freeze({ N: 2, U: 4, R: 8, L: 15 }),
   // 進化(+10 の物を ★2・★3 へ。強化は +0 に戻り、鍛え直せる)。evolve[n] … ★(n+1) → ★(n+2) の費用。starUp … ★1つごとに数字の力が伸びる割合
   //   設計書は「進化の石 + かけら」とだけ決めている。石の数・かけらの数・starUp は仮の値(バランスの会話が決めたらここだけ直す)
@@ -3480,8 +3479,7 @@ const beatQuestGearForgeQuote = (it) => {
   const plus = it && Number.isFinite(it.plus) ? Math.max(0, Math.min(beatQuestGearPlusReadOf(it), Math.floor(it.plus))) : 0;
   if (plus >= max) return { plus, max, cost: 0, rate: 0 };
   const cost = BEAT_QUEST_FORGE.cost[plus] || 2 * (plus + 1);
-  const rate = BEAT_QUEST_FORGE.rate[plus] ?? (deep ? BEAT_QUEST_DEEP.rate : plus < 15 ? 0.4 : plus < 20 ? 0.35 : 0.3);
-  return { plus, max, cost, rate };
+  return { plus, max, cost, rate: 1 }; // 強化は失敗しない(社長 r1226-950)
 };
 const beatQuestArmorProfileFor = (it) => {
   const tier = beatQuestArmorTierOf(it);
@@ -3575,13 +3573,12 @@ const beatQuestItemFx = (it, grow = BEAT_QUEST_GEAR_GROW) => {
   return fx;
 };
 const beatQuestCanEnhance = (it) => { const b = it && BEAT_QUEST_GEAR_BY_ID[it.base]; return !!b && (beatQuestArmorTierOf(it) > 0 || BEAT_QUEST_PLUS_KEYS.some((k) => b.fx[k] > 0) || (Array.isArray(it.insc) && it.insc.some((x) => BEAT_QUEST_INSC_BY_ID[x.id] && BEAT_QUEST_INSC_BY_ID[x.id].fx))); };
-// 1回鍛える。返すのは { gear, mats, result: 'ok'|'fail' } か、できない時 null(上限・かけら不足・伸びる数字が無い)。rnd は 0〜1 を返す関数
-const beatQuestEnhance = (gear, mats, uid, rnd = Math.random) => {
+// 1回鍛える。返すのは { gear, mats, result: 'ok' } か、できない時 null(上限・かけら不足・伸びる数字が無い)
+const beatQuestEnhance = (gear, mats, uid) => {
   const it = gear.items.find((x) => x.uid === uid); if (!it || !beatQuestCanEnhance(it)) return null;
-  const { plus, max, cost, rate } = beatQuestGearForgeQuote(it);
+  const { plus, max, cost } = beatQuestGearForgeQuote(it);
   if (plus >= max || mats.shard < cost) return null;
-  const ok = rnd() < rate;
-  return { gear: ok ? { items: gear.items.map((x) => (x.uid === uid ? { ...x, plus: plus + 1 } : x)) } : gear, mats: { ...mats, shard: mats.shard - cost }, result: ok ? 'ok' : 'fail' };
+  return { gear: { items: gear.items.map((x) => (x.uid === uid ? { ...x, plus: plus + 1 } : x)) }, mats: { ...mats, shard: mats.shard - cost }, result: 'ok' };
 };
 // 分解できる物(付けている物・鍵のある物はできない)と、もらえるかけら
 const beatQuestSalvageGain = (it) => (it ? BEAT_QUEST_FORGE.salvage[it.rarity] || 0 : 0);

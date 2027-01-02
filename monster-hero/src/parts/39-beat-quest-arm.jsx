@@ -230,9 +230,9 @@ const BEAT_QUEST_ARM_RULE = Object.freeze({
 });
 // 1つの効果の上限(成績・レア度・重ねで伸びても、ここで止める。無敵になるのを防ぐ)
 const BEAT_QUEST_ARM_CAPS = Object.freeze({ wall: 0.85, stagger: 0.85, cover: 0.8, defUp: 0.55, atkDown: 0.55, defDown: 0.4, atkUp: 0.4, elWeak: 0.6, regen: 0.2, heal: 0.6, revive: 0.8, teamGuts: 40 });
-// 武器の育ち: 技の威力の上乗せ(レア度・強化+1・装備ランク1つ・重ね1本)。効果はレア度と重ねだけで伸びる
-//   強化の分は +10 まで 1%(plus)・+11 からは 2%(deep)。強化の主役は能力(BEAT_QUEST_ARM_STAT・社長 r1226-927)。助ける技の効き目は、威力が無いので前の 2%(deep)のまま
-const BEAT_QUEST_ARM_GROW = Object.freeze({ rarity: Object.freeze({ N: 0, U: 0.04, R: 0.08, L: 0.14 }), plus: 0.01, deep: 0.02, tier: 0.04, dup: 0.04, dupLv: 6, dupMax: 6, stars: Object.freeze([1, 3, 6]) });
+// 武器の育ち: 技の強さの上乗せ(レア度・装備ランク・凸)。強化で伸びるのは能力だけ(BEAT_QUEST_ARM_STAT・社長 r1226-948)
+//   hit … 1凸ごとの威力(%)。ふつう4・レア5・エピック6・伝説8 / dup … 1凸ごとの効果(総合力と、種類ごとの技が読む)/ plus・deep … 0凸の土台(beatQuestArmTechPlus)の数え方
+const BEAT_QUEST_ARM_GROW = Object.freeze({ rarity: Object.freeze({ N: 0, U: 0.04, R: 0.08, L: 0.14 }), plus: 0.01, deep: 0.02, tier: 0.04, dup: 0.04, dupLv: 10, dupMax: 10, hit: Object.freeze({ N: 4, U: 5, R: 6, L: 8 }), stars: Object.freeze([1, 3, 6]) });
 const BEAT_QUEST_ARM_SHARDS = Object.freeze({ N: 4, U: 8, R: 16, L: 30 }); // 分解で出るかけら
 
 // sp … 使う子(1体ごとの違いを重ねる)。空なら武器の役割の表そのまま
@@ -256,14 +256,19 @@ const beatQuestPortLegend = (w) => {
   return Object.values(BEAT_QUEST_PORT_LEGENDS).find((x) => x.form === w.form && x.uniq === w.uniq) || null;
 };
 const beatQuestArmTechRole = (t) => (t && t.armRole) || (t && t.legend && BEAT_QUEST_PORT_LEGENDS[t.legend]) || beatQuestArmRoleOf(t && t.form, t && t.by, t && t.line);
-const beatQuestArmDupLv = (w) => Math.min(BEAT_QUEST_ARM_GROW.dupLv, Math.max(0, Number(w && w.dup) || 0));
+const beatQuestArmDupLv = (w) => Math.min(w && w.week ? 6 : BEAT_QUEST_ARM_GROW.dupLv, Math.max(0, Number(w && w.dup) || 0));
 // ★(1〜4)は重ねた本数の目印。強さは重ねた本数ぶん、6本目まで伸びる(社長 r1226-903。前は5本で止まっていた)
+const beatQuestLimitMark = (x) => (x && x.form ? (x.dup > 0 ? `${x.dup}凸` : '') : x && x.star > 1 ? '★'.repeat(x.star) : ''); // 絵の左上の印。武器は凸の数・前からの防具とアクセの進化は★
 const beatQuestArmStar = (w) => 1 + BEAT_QUEST_ARM_GROW.stars.filter((n) => (Number(w && w.dup) || 0) >= n).length;
 const beatQuestArmFxUp = (w) => 1 + (BEAT_QUEST_ARM_GROW.rarity[w && w.rarity] || 0) + BEAT_QUEST_ARM_GROW.dup * beatQuestArmDupLv(w);
-const beatQuestArmPlusUp = (w) => { const p = Math.max(0, Number(w && w.plus) || 0), G = BEAT_QUEST_ARM_GROW; return w && w.week ? G.deep * p : G.plus * Math.min(10, p) + G.deep * Math.max(0, p - 10); };
+// 技の強さは、強化では変わらない(強化は能力だけ・社長 r1226-948)。前は強化に入っていた技の分を、装備ランクで決まる0凸の土台にした
+//   土台 = 前の上限(+10、ランク1つで +2)まで強化した時と同じ強さ。だから、前から持っている武器の技は弱くならない
+const beatQuestArmTechPlus = (w) => (w && w.week ? Math.max(0, Number(w.plus) || 0) : 10 + 2 * (Math.max(1, Number(w && w.tier) || 1) - 1));
+// 威力の上乗せのうち、土台(0凸の分)と、1凸ごとの 4・5・6・8%(hit)の、全員に付く 4%(dup)を超えた分
+const beatQuestArmPlusUp = (w) => { const G = BEAT_QUEST_ARM_GROW, p = beatQuestArmTechPlus(w); return w && w.week ? G.deep * p : G.plus * 10 + G.deep * (p - 10) + (((w && G.hit[w.rarity]) || 4) / 100 - G.dup) * beatQuestArmDupLv(w); };
 const beatQuestArmRankUp = (w) => BEAT_QUEST_ARM_GROW.tier * (Math.max(1, Number(w && w.tier) || 1) - 1);
 const beatQuestArmAtkUp = (w) => beatQuestArmFxUp(w) + beatQuestArmPlusUp(w) + beatQuestArmRankUp(w); // 足す順は前のまま(小数の端が変わらないように)
-const beatQuestArmHelpUp = (w) => beatQuestArmFxUp(w) + BEAT_QUEST_ARM_GROW.deep * (Number(w && w.plus) || 0) + beatQuestArmRankUp(w); // 助ける技(攻撃しない技)
+const beatQuestArmHelpUp = (w) => beatQuestArmFxUp(w) + BEAT_QUEST_ARM_GROW.deep * beatQuestArmTechPlus(w) + beatQuestArmRankUp(w); // 助ける技(攻撃しない技)
 // 体験版の承認表 e4bd52b。種族・武器・系統ごとに、効果、持続ラウンド、技ランク1〜4の [名前, 威力, ガッツ, 効果量]。
 // 持てない種類の1系統目は、持ち物で比べる時だけ使う。装備できる種類は arm-can 側で決める。
 // 新4種の効果は成績・強化に左右されない。鏡は技ランクごとに5ポイントずつ、伝説の最上位でさらに5ポイント。
@@ -428,17 +433,17 @@ const beatQuestArmRankTech = (w, sp, second = false) => {
   const rank = Math.min(4, 1 + band + offset);
   const [effect, turns] = series, [name, base, cost, value] = series[rank + 1];
   const rare = ({ N: 0, U: 8, R: 12, L: 16 })[w.rarity] || 0;
-  const grow = rare + 2 * (Number(w.plus) || 0) + 4 * beatQuestArmDupLv(w);
+  const week = !!w.week, dup = beatQuestArmDupLv(w), grow = rare + 2 * beatQuestArmTechPlus(w) + (week ? 4 * dup : 0), up5 = week ? Math.round : (n) => Math.ceil(n - 1e-9); // 5きざみは切り上げる(前の強さより下がらないように)
   const hit = rare + 100 * beatQuestArmPlusUp(w) + 4 * beatQuestArmDupLv(w); // 威力の伸び。効果・消費は grow
   const unit = ['regen', 'heal', 'longBuff', 'longWeak'].includes(effect) ? 1 : 5;
   const flat = ['reload', 'lastStand', 'crit', 'longWeak', 'longBuff', 'calm', 'teamGuts'].includes(effect);
   const cap = Math.round((BEAT_QUEST_ARM_CAPS[effect] ?? (flat ? 100 : 1)) * (flat ? 1 : 100));
-  let power = 0, amount = effect.startsWith('long') ? value : unit * Math.round(value * (100 + grow + 8 * step) / (100 * unit));
+  let power = 0, amount = effect.startsWith('long') ? value : unit * up5(value * (100 + grow + 8 * step) / (100 * unit));
   // 丸めで成長が止まらないよう、前の装備ランクとふつうの値を下限にする。支援技は消費を軽くする。
   for (let j = 0; j <= band; j++) {
     const [, p, , v] = series[Math.max(1, rank - band + j) + 1];
     if (!base) {
-      amount = Math.max(j ? amount + unit : unit, unit * Math.round(v * (100 + grow) / (100 * unit)));
+      amount = Math.max(j ? amount + unit : unit, unit * up5(v * (100 + grow) / (100 * unit)));
       continue;
     }
     for (let i = 0; i <= (j === band ? step : 3); i++) {
@@ -448,13 +453,14 @@ const beatQuestArmRankTech = (w, sp, second = false) => {
   }
   if (effect === 'reflect') amount = value + (w.rarity === 'L' && rank === 4 ? 5 : 0);
   else if (['reload', 'comboUp', 'lastStand'].includes(effect)) amount = value;
-  else amount = Math.min(cap, amount);
-  const guts = base ? cost : Math.max(5, cost - Math.round((grow + 8 * step) / 8));
+  else if (week) amount = Math.min(cap, amount);
+  else amount = Math.min(cap + dup, amount + (effect.startsWith('long') || !dup ? 0 : Math.ceil(dup * Math.max(1, value * 0.05) - 1e-9) + 1)); // 1凸ごとに元の数の5%(1ポイントより小さくしない・1凸めはもう1ポイント)。上限も1凸で1ポイント上がるので、10凸まで止まらない
+  const guts = base ? cost : Math.max(5, cost - Math.round((grow + (week ? 0 : 4 * dup) + 8 * step) / 8));
   const say = BEAT_QUEST_ARM_EFFECT_LABEL[effect](amount);
   const armRole = { [effect]: flat ? amount : amount / 100, turns, say };
   const island = !second && typeof beatQuestIslandUniqueOf === 'function' && beatQuestIslandUniqueOf(w); // 島の専用武器の働きは、1つ目の技に付く
   return { id: `wa:${w.uid}${second ? ':2' : ''}`, from: 'arm', uid: w.uid, form: w.form, by: sp, ...(line > 1 ? { line } : {}), ...(island ? { islandUq: island.ep } : {}), name, kind: 'best', dist: [], habit: '',
-    power, rank, guts, armRole, say, fxUp: 1, ...(!base ? { help: say, up: beatQuestArmHelpUp(w) } : {}) };
+    power, rank, guts, armRole, say, fxUp: 1, ...(week || !dup ? {} : { capUp: flat ? dup : dup / 100 }), ...(!base ? { help: say, up: beatQuestArmHelpUp(w) } : {}) };
 };
 const beatQuestArmTech = (w, sp = '') => {
   const rank = w && beatQuestArmTrial(sp) && !beatQuestPortLegend(w) && beatQuestArmRankTech(w, sp); if (rank) return rank; // 種族の表に行が無い武器は、下の、武器の種類ごとの技へ戻る(技が出ない・札が落ちるのを防ぐ)
@@ -489,7 +495,7 @@ const beatQuestArmRate = (p) => { const r = Number(p && typeof p === 'object' ? 
 const beatQuestArmGrade = (rate) => BEAT_QUEST_ARM_RULE.grades.find(([at]) => beatQuestArmRate(rate) + 1e-9 >= at)[1];
 const beatQuestArmFx = (t, id, rate) => {
   const R = beatQuestTechRole(t), v = R && R[id]; if (!(v > 0)) return 0;
-  return Math.min(BEAT_QUEST_ARM_CAPS[id] ?? Infinity, v * beatQuestArmGrade(rate) * (Number(t.fxUp) || 1));
+  return Math.min((BEAT_QUEST_ARM_CAPS[id] ?? Infinity) + (Number(t.capUp) || 0), v * beatQuestArmGrade(rate) * (Number(t.fxUp) || 1));
 };
 // 武器の回復量。ヒールバッチは回復・吸収に効く。復活時のライフはそのまま。
 const beatQuestArmHealUp = (st, m, id) => (st.tl ? beatQuestTalentHealUp(m) : 1) * (m?.itemFight && id !== 'revive' ? beatQuestItemsHealMul(m) : 1);
@@ -974,11 +980,17 @@ const beatQuestArmEquip = (wield, arms, key, slot, uid) => {
 };
 // 重ねる・分解に使えるか: 鍵つき・だれかが持っている武器は使えない
 const beatQuestArmFree = (w, wield) => !!w && !w.lock && !Object.values(wield || {}).some((l) => l.includes(w.uid));
-// 重ねる: 同じ種類の1本を材料にする。レア度が高い材料は2本ぶん・材料が重ねていた分も足す(育てた分を失わない)
+// 限界突破の材料にできない理由('' なら使える)。全く同じ装備だけ: 同じ種類・同じ装備ランク。レア度は同じか上(社長 r1226-942・945)
+//   系統(line)は違ってよい。専用武器は材料にしない(並びにも出さない)
+const beatQuestArmMatNo = (wield, w, x) => {
+  const order = Object.keys(BEAT_QUEST_ARM_GROW.rarity), held = Object.values(wield || {}).some((l) => l.includes(x.uid));
+  return held ? '装備中' : x.tier !== w.tier ? `ランク${BEAT_QUEST_LIMIT_ROMA[x.tier] || x.tier}` : order.indexOf(x.rarity) < order.indexOf(w.rarity) ? 'レア度が下' : x.lock ? '鍵つき' : '';
+};
+// 限界突破: 全く同じ1本を材料にする(beatQuestArmMatNo)。1本で1凸。材料の凸も足す(育てた分を失わない)
 const beatQuestArmMerge = (arms, wield, uid, matUid) => {
-  const w = arms.items.find((x) => x.uid === uid), mat = arms.items.find((x) => x.uid === matUid), order = Object.keys(BEAT_QUEST_ARM_GROW.rarity);
-  if (!w || !mat || w === mat || w.form !== mat.form || w.dup >= BEAT_QUEST_ARM_GROW.dupMax || mat.uniq || !beatQuestArmFree(mat, wield)) return { ok: false, arms }; // 専用武器は材料にしない
-  const add = (order.indexOf(mat.rarity) > order.indexOf(w.rarity) ? 2 : 1) + mat.dup;
+  const w = arms.items.find((x) => x.uid === uid), mat = arms.items.find((x) => x.uid === matUid);
+  if (!w || !mat || w === mat || w.form !== mat.form || w.dup >= BEAT_QUEST_ARM_GROW.dupMax || mat.uniq || !beatQuestArmFree(mat, wield) || beatQuestArmMatNo(wield, w, mat)) return { ok: false, arms }; // 専用武器は材料にしない
+  const add = 1 + mat.dup;
   return { ok: true, add, arms: { ...arms, items: arms.items.filter((x) => x !== mat).map((x) => (x === w ? { ...w, dup: Math.min(BEAT_QUEST_ARM_GROW.dupMax, w.dup + add) } : x)) } };
 };
 // 分解: かけらに替える(かけらを袋へ足すのは呼ぶ側)

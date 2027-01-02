@@ -13,11 +13,11 @@ const beatQuestGearSays = (it, farm) => {
 };
 // 枠の下に出す、いちばん短い1つ(割合の効果が先。無ければ決まった数)
 const beatQuestGearShort = (it, farm) => { const fx = beatQuestGearFxNow(it, farm), a = BQG_NUM_FX.find(([k]) => fx[k] > 0); return a ? bqgFxText(a[0], fx[a[0]], a[1]).replace('の成績 ', '成績').replace('のダメージ ', ' ') : (beatQuestGearSays(it, farm)[0] || ''); };
-const BeatQuestItemSheet = ({ title, data, r, art, rank = '', plus = 0, star = 1, lock = false, name, meta, m = null, holder, ops = null, go = null, onClose, children }) => (
+const BeatQuestItemSheet = ({ title, data, r, art, rank = '', plus = 0, mark = '', lock = false, name, meta, m = null, holder, ops = null, go = null, onClose, children }) => (
   <ModalSheet title={title} onClose={onClose} dataProps={{ 'data-bq-adventure-sheet': 'item', ...data }} footer={<><ModalSheetButton back onClick={onClose}>閉じる</ModalSheetButton>{go}</>}>
     <ViewCss>{BEAT_QUEST_ADVENTURE_SHEET_CSS + BQDT_CSS}</ViewCss><BeatQuestKitStyle />
     <div className={`bqdt bqk-paper r${r}`}>
-      <div className="top"><span className="pic">{art}{plus ? <i className="pl num">+{plus}</i> : null}{star > 1 ? <i className="st num">{'★'.repeat(star)}</i> : null}{rank ? <i className="tr num">{rank}</i> : null}{lock ? BQG_LOCK : null}</span>
+      <div className="top"><span className="pic">{art}{plus ? <i className="pl num">+{plus}</i> : null}{mark ? <i className="st num">{mark}</i> : null}{rank ? <i className="tr num">{rank}</i> : null}{lock ? BQG_LOCK : null}</span>
         <div className="tx nm"><b>{name}</b><p>{meta.map((x) => <span key={x}>{x}</span>)}</p><p className="who">{m ? <BeatQuestFace m={m} size={28} /> : null}<span>{holder}</span></p></div></div>
       <div className="body">{children}</div>
       {ops ? <div className="ops">{ops}</div> : null}
@@ -26,12 +26,12 @@ const BeatQuestItemSheet = ({ title, data, r, art, rank = '', plus = 0, star = 1
 );
 // 武器
 const BeatQuestArmDetail = ({ st, w, onClose, onGrow = null }) => {
-  const k = Object.keys(st.armWield).find((x) => st.armWield[x].includes(w.uid)), m = k ? st.party.members.find((x) => beatQuestMemberKey(x) === k) : null, star = beatQuestArmStar(w), u = typeof beatQuestUqOf === 'function' && beatQuestUqOf(w);
+  const k = Object.keys(st.armWield).find((x) => st.armWield[x].includes(w.uid)), m = k ? st.party.members.find((x) => beatQuestMemberKey(x) === k) : null, u = typeof beatQuestUqOf === 'function' && beatQuestUqOf(w);
   const used = beatQuestSlotWornText(st, 'arms', w.uid), [look, setLook] = React.useState('');
   const field = beatQuestFieldParty(st.party, st.starter), equip = beatQuestEquipOf(st, true), users = beatQuestArmUsersOf(st, w);
   if (look) return <BeatQuestArmLook w={w} mode={look} onEnd={() => setLook('')} />;
   return (
-    <BeatQuestItemSheet title="武器の詳細" data={{ 'data-beat-quest-arm-detail': w.uid }} onClose={onClose} r={w.rarity} art={<BeatQuestWeaponArt w={w} />} plus={w.plus} star={star} lock={w.lock} name={beatQuestArmItemName(w)}
+    <BeatQuestItemSheet title="武器の詳細" data={{ 'data-beat-quest-arm-detail': w.uid }} onClose={onClose} r={w.rarity} art={<BeatQuestWeaponArt w={w} />} plus={w.plus} mark={beatQuestLimitMark(w)} lock={w.lock} name={beatQuestArmItemName(w)}
       meta={[BEAT_QUEST_RARITY_BY_ID[w.rarity].name, beatQuestArmKindName(w), ...(w.nick ? [beatQuestArmBaseName(w)] : [])]} m={m} holder={used || (k ? `${m ? m.name || beatQuestMonName(m.sp) : 'ほかの仲間'}が装備中` : '誰も持っていない')}
       ops={onGrow ? <><BeatQuestKitSub data-beat-quest-arm-detail-lock aria-pressed={!!w.lock} onClick={() => void beatQuestArmLock(w.uid)}>{w.lock ? '鍵を外す' : '鍵をかける'}</BeatQuestKitSub><BeatQuestKitSub data-beat-quest-arm-detail-name onClick={() => setLook('name')}>名前</BeatQuestKitSub><BeatQuestKitSub data-beat-quest-arm-detail-dye onClick={() => setLook('dye')}>染める</BeatQuestKitSub></> : null}
       go={onGrow ? <ModalSheetButton kind="go" data-beat-quest-arm-detail-grow onClick={() => onGrow(w.uid)}>育てる</ModalSheetButton> : null}>
@@ -52,7 +52,7 @@ const BeatQuestStoryGearDetail = ({ st, it: raw, kind, owner, onClose, onForge =
   const used = beatQuestSlotWornText(st, 'gear', raw.uid);
   const it = { ...raw, from: 'quest' }, [sure, setSure] = React.useState(false), b = BEAT_QUEST_GEAR_BY_ID[it.base], r = bqgRealRarity(it), rank = bqgArmorRoman(it), says = beatQuestGearSays(it, st.farm), insc = (it.insc || []).filter((x) => BEAT_QUEST_INSC_BY_ID[x.id]), set = b.set ? BEAT_QUEST_SET_BY_ID[b.set] : null;
   return (
-    <BeatQuestItemSheet title="装備の詳細" data={{ 'data-beat-quest-gear-detail': b.id }} onClose={onClose} r={r} art={<BeatQuestItemArt baseId={b.id} rank={bqgRank(it)} />} rank={rank} plus={it.plus} star={it.star || 1} lock={it.lock} name={beatQuestItemName(it)}
+    <BeatQuestItemSheet title="装備の詳細" data={{ 'data-beat-quest-gear-detail': b.id }} onClose={onClose} r={r} art={<BeatQuestItemArt baseId={b.id} rank={bqgRank(it)} />} rank={rank} plus={it.plus} mark={beatQuestLimitMark(it)} lock={it.lock} name={beatQuestItemName(it)}
       meta={[BEAT_QUEST_RARITY_BY_ID[r].name, kind, ...(rank ? [`装備ランク ${rank}`] : []), ...(it.lb ? ['限界突破'] : [])]} m={owner} holder={used || (owner ? `${owner.name || beatQuestMonName(owner.sp)}が装備中` : '誰も付けていない')}
       ops={<><BeatQuestKitSub data-beat-quest-gear-lock aria-pressed={!!it.lock} onClick={() => void beatQuestSetGearLock(it.uid, !it.lock)}>{it.lock ? '鍵を外す' : '鍵をかける'}</BeatQuestKitSub>
         <BeatQuestKitSub data-beat-quest-gear-discard disabled={!!used || !!owner || !!it.lock} onClick={() => { if (!sure) { setSure(true); return; } void beatQuestDiscardGear(it.uid); onClose(); }}>{sure ? '本当に分解' : '分解'}</BeatQuestKitSub></>}

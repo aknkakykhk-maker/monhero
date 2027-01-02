@@ -49,7 +49,7 @@ ok('武器24種の全部に役割が1つずつある', forms.length === 24 && sa
 }
 { // 画面の威力は整数(窓口 12/28)。計算は小数のまま。画面の部品が t.power をそのまま書いていないか
   const raw = fs.readdirSync(path.join(__dirname, '../../monster-hero/src/parts')).filter((f) => /^39-beat-quest|^80-screen-rhythm-quest/.test(f)).filter((f) => /威力[^`'"\n]{0,40}\$?\{(?:Math\.round\()?\w+\.power/.test(fs.readFileSync(path.join(__dirname, '../../monster-hero/src/parts', f), 'utf8')));
-  const t = Z.beatQuestArmTech({ uid: 'p', form: 'spear', rarity: 'R', tier: 2, plus: 3, dup: 1 }, 'Mocchi'); ok('画面の威力は整数で、どの画面も同じ所を通す', !raw.length && t.power === 22 && Z.beatQuestPowText(t) === t.power && Z.beatQuestPowText({ ...t, power: 21.7 }) === 22, `${raw.join()} ${t.power}`); }
+  const t = Z.beatQuestArmTech({ uid: 'p', form: 'spear', rarity: 'R', tier: 2, plus: 3, dup: 1 }, 'Mocchi'); ok('画面の威力は整数で、どの画面も同じ所を通す', !raw.length && t.power === 24 && Z.beatQuestPowText(t) === t.power && Z.beatQuestPowText({ ...t, power: 21.7 }) === 22, `${raw.join()} ${t.power}`); }
 ok('役割の一言は、札に入る長さ(20字まで)', Object.values(roles).every((r) => [...r.say].length <= 20), Object.values(roles).filter((r) => [...r.say].length > 20).map((r) => r.say).join());
 
 { // 決めるボタンの字(#11232 の部品と #11224 の助ける技): 味方だけを助ける技に「攻撃する」と書かない。敵に当たる武器の技は「攻撃する」のまま
@@ -113,8 +113,8 @@ const arms = Z.beatQuestNormalizeArms({ items: [w('a'), w('b', 'bow'), w('c', 'a
   let v = Z.beatQuestArmEquip({}, arms, 'p', 0, 'a'); v = Z.beatQuestArmEquip(v, arms, 'q', 2, 'a'); ok('持ち替えると、前の持ち主から外れる', same(v, { q: [null, null, 'a', null] })); ok('外せる・無い武器や枠の外は何も変えない', same(Z.beatQuestArmEquip(v, arms, 'q', 2, null), {}) && Z.beatQuestArmEquip(v, arms, 'q', 4, 'b') === v && Z.beatQuestArmEquip(v, arms, 'q', 1, 'zz') === v);
   ok('閉じた枠の武器は使えないが、持ち方には残る', Z.beatQuestArmsOf(v, arms, 'q', 1).length === 0 && Z.beatQuestArmsOf(v, arms, 'q', 4).length === 1 && Z.beatQuestArmsOf(v, arms, 'toString').length === 0); }
 ok('枠は 第1・2・6・8話で開く(r1226-353 で2つ目を第4話から第2話へ)', same([1, 2, 3, 4, 5, 6, 7, 8, 120].map(Z.beatQuestArmSlotsAt), [1, 2, 2, 2, 2, 3, 3, 4, 4]));
-{ const m = Z.beatQuestArmMerge(arms, {}, 'c', 'd'); ok('重ねる: レア度が高い材料は2本ぶん + 材料が重ねていた分・材料だけが消える', m.ok && m.add === 3 && m.arms.items.length === arms.items.length - 1 && m.arms.items.find((x) => x.uid === 'c').dup === 3 && Z.beatQuestArmStar(m.arms.items.find((x) => x.uid === 'c')) === 3);
-  ok('重ねる: 種類がちがう・鍵つき・だれかが持っている・自分自身 は断り、何も変えない', [Z.beatQuestArmMerge(arms, {}, 'c', 'a'), Z.beatQuestArmMerge(arms, {}, 'c', 'e'), Z.beatQuestArmMerge(arms, { p: ['d', null, null, null] }, 'c', 'd'), Z.beatQuestArmMerge(arms, {}, 'c', 'c')].every((x) => !x.ok && x.arms === arms));
+{ const m = Z.beatQuestArmMerge(arms, {}, 'c', 'd'); ok('限界突破: 1本で1凸 + 材料の凸・材料だけが消える(社長 r1226-945。レア度が上でも1本は1凸)', m.ok && m.add === 2 && m.arms.items.length === arms.items.length - 1 && m.arms.items.find((x) => x.uid === 'c').dup === 2);
+  ok('限界突破: 種類がちがう・鍵つき・だれかが持っている・自分自身 は断り、何も変えない', [Z.beatQuestArmMerge(arms, {}, 'c', 'a'), Z.beatQuestArmMerge(arms, {}, 'c', 'e'), Z.beatQuestArmMerge(arms, { p: ['d', null, null, null] }, 'c', 'd'), Z.beatQuestArmMerge(arms, {}, 'c', 'c')].every((x) => !x.ok && x.arms === arms));
   const b = Z.beatQuestArmBreak(arms, {}, 'd'); ok('分解: かけらになる。鍵つき・持っている武器は断る', b.ok && b.shards === 16 && b.arms.items.length === 4 && !Z.beatQuestArmBreak(arms, {}, 'e').ok && !Z.beatQuestArmBreak(arms, { p: [null, 'a', null, null] }, 'a').ok); }
 ok('新しいキーは _v3・前の _v2 のキーに触れない', Z.BEAT_QUEST_ARMS_KEY.endsWith('_v3') && Z.BEAT_QUEST_ARM_WIELD_KEY.endsWith('_v3') && !/mh_\w+_v[12]\b|BEAT_QUEST_(WEAPONS|WIELD|WIELD_SUB)_KEY/.test(src));
 

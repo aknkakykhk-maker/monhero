@@ -1,14 +1,8 @@
-// 1凸・5凸・10凸までの日数(ふつうに遊ぶ人: 修行5回と周回5回を、狙う種類の場所で)。落ちる本数は drops.js の結果。 node bumps.js
+// 決めの形(r1226-949〜953)の日数。遊び方3通り(修行5回 + クエストバトル 5・30・100周)。先に node drops.js。 node bumps.js
+//   かけらは今の1種類のまま(12種類に分けた後の表は、分ける時に出し直す)。武器1つ・防具1つに全部使った時
 'use strict';
-const R = ['N', 'U', 'R', 'L'], NAME = { N: 'ふつう', U: 'レア', R: 'エピック', L: '伝説' }, ROMA = ['', 'Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ'];
-const ARM = { 1: [1.103, .996, .32, .028], 2: [1.307, 1.233, .4, .035], 3: [.827, .793, .259, .021], 4: [.094, .089, .031, .003] };
-const GEAR = { 1: [.85, .382, .138, .028], 2: [.69, .327, .122, .024], 3: [.369, .181, .067, .014], 4: [.039, .019, .007, .0017] };
-const MAT = { mat: 23.8, loot: 16.1 }, COST = { N: [6, 0], U: [12, 4], R: [24, 12], L: [60, 40] }, RANK = { N: 1, U: 2, R: 3, L: 4 };
-const perDay = (r, k = 1) => { const [a, b] = COST[r]; return r === 'L' ? k / 3 : Math.min(MAT.mat / a, b ? MAT.loot / b : 99) * k; }; // 伝説は大岩の鼓石5つ(第10話)も要るので、3日に1本
-const d = (n, x) => (x / n > 999 ? '999日〜' : x / n >= 10 ? Math.round(x / n) + '日' : (x / n).toFixed(1) + '日');
-const show = (title, rate) => { console.log('\n' + title); for (const r of R) for (const t of [1, 2, 3, 4]) { const n = rate(r, t); console.log(`| ${NAME[r]} ${ROMA[t]} | ${n.toFixed(2)}本 | ${[1, 5, 10].map((x) => d(n, x)).join(' | ')} |`); } };
-show('武器: 決めのとおり(拾う + 今の「作る」。作れるランクはレア度で決まる)', (r, t) => ARM[t][R.indexOf(r)] + Math.max(0, ...R.slice(R.indexOf(r)).filter((x) => RANK[x] === t).map((x) => perDay(x))));
-show('武器: 救い1(持っている装備と同じ品を「作る」)', (r, t) => ARM[t][R.indexOf(r)] + perDay(r));
-show('武器: 救い2(救い1を半分の素材で)', (r, t) => ARM[t][R.indexOf(r)] + perDay(r, 2));
-show('防具・アクセ: 決めのとおり(修行で選ぶ分だけ)', (r, t) => GEAR[t][R.indexOf(r)]);
-show('防具・アクセ: 救い2(同じ品を半分の素材で作る)', (r, t) => GEAR[t][R.indexOf(r)] + perDay(r, 2));
+const D = JSON.parse(require('fs').readFileSync(__dirname + '/drops.json')), R = ['N', 'U', 'R', 'L'], NAME = ['ふつう', 'レア', 'エピック', '伝説'], ROMA = ['', 'Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ'], PLAY = ['5周', '30周', '100周'];
+const LOOT = { N: 3, U: 5, R: 10, L: 30 }, TOP = [40, 55, 70, 100], say = (x) => (x >= 10 ? String(Math.round(x)) : x.toFixed(1));
+console.log('| | ' + TOP.map((to) => `+${to}(${(to * (to + 1)).toLocaleString()}個)`).join(' | ') + ' |'); // 2×(今+1) を足すと n(n+1)
+for (const p of PLAY) console.log(`| ${p}(1日${Math.round(D[p + 9].shard)}個) | ` + TOP.map((to) => say(to * (to + 1) / D[p + 9].shard) + '日').join(' | ') + ' |');
+for (const [kind, word] of [['arm', '武器'], ['gear', '防具・アクセ']]) { console.log(`\n${word}の10凸(同じ装備 + ボスの素材) 5周 / 30周 / 100周`); for (const r of R) console.log(`| ${NAME[R.indexOf(r)]} | ` + [1, 2, 3, 4].map((t) => PLAY.map((p) => say(10 / (D[p + 9][kind][t][R.indexOf(r)] + D[p + 9].M.skin / LOOT[r]))).join(' / ')).join(' | ') + ' |'); }

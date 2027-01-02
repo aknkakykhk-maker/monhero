@@ -51,7 +51,7 @@ const BeatQuestArmTile = ({ w, sp, holder = null, isNew = false, onClick, ...res
   <button type="button" {...rest} className={`mhqg-tile wpn r${w.rarity} bag${beatQuestArmCustom(w) ? ' cus' : ''}`} aria-label={`${beatQuestArmItemName(w)}「${beatQuestArmName(w, sp)}」`} onClick={onClick}>
     <ViewCss>{BQAD_MARK_CSS}</ViewCss><BeatQuestWeaponArt w={w} /><BeatQuestArmMarks w={w} />
     {w.plus ? <i className="pl num">+{w.plus}</i> : null}
-    {beatQuestArmStar(w) > 1 ? <i className="st num">★{beatQuestArmStar(w)}</i> : null}
+    {w.dup ? <i className="st num">{beatQuestLimitMark(w)}</i> : null}
     {w.lock ? BQG_LOCK : null}
     {holder ? <BeatQuestFace className="own" m={holder} size={32} /> : null}
     <BeatQuestRoles bare list={beatQuestKitRoles(beatQuestArmTech(w, sp))} />

@@ -167,10 +167,17 @@ const beatQuestWeaponFormsOf = (sp) => { const l = BEAT_QUEST_WEAPON_FORMS_OF[sp
 const BEAT_QUEST_WEAPON_POWER = Object.freeze({ tierUp: 0.04, plusUp: 0.02, plusBase: 10, plusStep: 2, starUp: 0.3, plusCap: 99 });
 // 第2章からの育つ道(社長 r1226-710・742「育てれば進める」)。第10話を終えて第2章が開いている人だけ、強化の上限が上がり、+10から先の成功率も上がる
 //   読む時の上限(beatQuestWeaponPlusRead)は、だれでもいつでも広い方。話の記録を読む前や、データを替えた直後でも、育てた分を切り詰めて書かないため
-const BEAT_QUEST_DEEP = Object.freeze({ after: 10, plus: 20, rate: 0.8 });
+const BEAT_QUEST_LIMIT_READ = 100; // 読む時の上限(いちばん広い +100)。レア度や凸で細かく切らない(数え違いで、育てた分を失わないため)
+const BEAT_QUEST_DEEP = Object.freeze({ after: 10, plus: 20 }); // 武器は限界突破に替えたので使わない(防具とアクセだけ)
 const beatQuestDeepNow = () => typeof beatQuestLastChapter === 'function' && beatQuestLastChapter() >= 2 && typeof beatQuestArmReachNow === 'number' && beatQuestArmReachNow > BEAT_QUEST_DEEP.after;
 const beatQuestDeepPlus = () => (beatQuestDeepNow() ? BEAT_QUEST_DEEP.plus : 0);
-const beatQuestWeaponPlusRead = (tier) => Math.min(BEAT_QUEST_WEAPON_POWER.plusCap, beatQuestWeaponPlusMax(tier) + BEAT_QUEST_DEEP.plus);
+const beatQuestWeaponPlusRead = () => BEAT_QUEST_LIMIT_READ;
+// ── 限界突破(社長 r1226-940〜953)。強化の上限は、レア度と凸の数だけで決まる(装備ランクは関係ない) ──
+//   base … 0凸の上限 / per … 1凸ごとに上がる数 / loot … 同じ装備が無い時に使う、ボスの素材の数(どの凸も同じ)
+//   今の上限より上に育てた物は、そのまま(下げない)。上限が追いつくまで、強化だけができない
+const BEAT_QUEST_LIMIT = Object.freeze({ max: 10, base: Object.freeze({ N: 10, U: 15, R: 20, L: 30 }), per: Object.freeze({ N: 3, U: 4, R: 5, L: 7 }), loot: Object.freeze({ N: 3, U: 5, R: 10, L: 30 }) });
+const beatQuestLimitTop = (rarity, dup = 0) => (Object.hasOwn(BEAT_QUEST_LIMIT.base, rarity) ? BEAT_QUEST_LIMIT.base[rarity] + BEAT_QUEST_LIMIT.per[rarity] * Math.max(0, Math.min(BEAT_QUEST_LIMIT.max, Math.floor(Number(dup)) || 0)) : 0);
+const BEAT_QUEST_LIMIT_ROMA = Object.freeze(['', 'Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ', 'Ⅸ', 'Ⅹ', 'Ⅺ', 'Ⅻ', 'ⅩⅢ', 'ⅩⅣ']);
 const beatQuestWeaponPlusMax = (tier) => { const P = BEAT_QUEST_WEAPON_POWER; return Math.min(P.plusCap, P.plusBase + P.plusStep * (Math.max(1, Math.floor(Number(tier)) || 1) - 1)); };
 
 // ── レア度で変わる物(§1-3)。id は今の装備と同じ N・U・R・L(名前と色は BEAT_GEAR_RARITIES) ──
@@ -367,26 +374,19 @@ const beatQuestWeaponFx = (w) => {
 };
 
 // ── 武器の鍛冶場(r1215-010 ④・PLAN.md §3)。強化の上限は段で決まる(1段 +10・10段 +28) ──
-//   かけら = 2 ×(今の強化 + 1)(+10 → +11 は 22)。成功率 +1〜+10 は装備の鍛冶場と同じ表(BEAT_QUEST_FORGE.rate)・+11〜+15 は 40%・+16〜+20 は 35%・+21〜 は 30%
-//   失敗はかけらだけ失う。進化(★)はその段の上限まで鍛えたら。★は強化の分だけに掛かるので、進化しても強化は戻さない(戻すと進化で弱くなる)
-const BEAT_QUEST_WEAPON_FORGE = Object.freeze({ costPer: 2, rateHi: Object.freeze([Object.freeze([15, 0.4]), Object.freeze([20, 0.35]), Object.freeze([999, 0.3])]) });
+//   かけら = 2 ×(今の強化 + 1)(+10 → +11 は 22)。強化は必ず成功する(社長 r1226-950)
+const BEAT_QUEST_WEAPON_FORGE = Object.freeze({ costPer: 2 });
 const beatQuestWeaponForgeCost = (plus) => BEAT_QUEST_WEAPON_FORGE.costPer * (Math.max(0, Math.floor(Number(plus)) || 0) + 1);
-const beatQuestWeaponForgeRate = (plus) => {
-  const n = Math.max(0, Math.floor(Number(plus)) || 0), lo = typeof BEAT_QUEST_FORGE === 'object' && BEAT_QUEST_FORGE ? BEAT_QUEST_FORGE.rate : [1, 1, 1, 1, 1, 0.8, 0.7, 0.6, 0.5, 0.4];
-  if (n < lo.length) return lo[n];
-  if (beatQuestDeepNow()) return BEAT_QUEST_DEEP.rate;
-  const hit = BEAT_QUEST_WEAPON_FORGE.rateHi.find(([to]) => n + 1 <= to); return hit ? hit[1] : 0.3;
-};
+const beatQuestWeaponForgeRate = () => 1; // 強化は失敗しない(社長 r1226-950)
 const beatQuestWeaponStarMax = 3;
 const beatQuestWeaponEvolveCost = (w) => { const star = Math.max(1, Math.floor(Number(w && w.star)) || 1); const E = typeof BEAT_QUEST_FORGE === 'object' && BEAT_QUEST_FORGE ? BEAT_QUEST_FORGE.evolve : null; return star < beatQuestWeaponStarMax && E ? E[star - 1] || null : null; };
-// 1回鍛える。{ weapons, mats, result: 'ok'|'fail' } か、できない時 null(上限・かけら不足・無い武器)
-const beatQuestWeaponEnhance = (weapons, mats, uid, rnd = Math.random) => {
+// 1回鍛える。{ weapons, mats, result: 'ok' } か、できない時 null(上限・かけら不足・無い武器)
+const beatQuestWeaponEnhance = (weapons, mats, uid) => {
   const items = (weapons && Array.isArray(weapons.items)) ? weapons.items : [];
   const w = items.find((x) => x && x.uid === uid); if (!w) return null;
   const plus = Math.max(0, Math.floor(Number(w.plus)) || 0); if (plus >= beatQuestWeaponPlusMax(beatQuestWeaponTierOf(w))) return null;
   const cost = beatQuestWeaponForgeCost(plus), have = Math.max(0, Math.floor(Number(mats && mats.shard)) || 0); if (have < cost) return null;
-  const ok = rnd() < beatQuestWeaponForgeRate(plus);
-  return { weapons: { ...weapons, items: items.map((x) => (x === w ? { ...x, plus: ok ? plus + 1 : plus } : x)) }, mats: { ...mats, shard: have - cost }, result: ok ? 'ok' : 'fail' };
+  return { weapons: { ...weapons, items: items.map((x) => (x === w ? { ...x, plus: plus + 1 } : x)) }, mats: { ...mats, shard: have - cost }, result: 'ok' };
 };
 // 進化(★+1)。その段の上限まで鍛えた武器だけ。進化の石とかけらは装備の進化と同じ表(BEAT_QUEST_FORGE.evolve)
 const beatQuestWeaponEvolve = (weapons, mats, uid) => {

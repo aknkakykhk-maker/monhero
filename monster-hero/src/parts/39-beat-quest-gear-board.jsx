@@ -83,7 +83,7 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
   const rankOf = (x) => { const v = x && !x.form ? bqgArmorRoman(x) : ''; return v ? <i className="tr num" data-bq-rank={v}>{v}</i> : null; };
   // 8つの枠(4列2段・全部同じ大きさ。社長 r1226-393「前の全部見えるのと、いいとこどりで」)。武器は枠の下に技の名前と役割の印、防具とアクセは名前と効果の短い言葉
   const cell = (s) => {
-    const x = s.at !== undefined ? s.w : s.it, D = duty[s.id], T = x && D ? kitOf(D.t) : null, star = x && x.form ? beatQuestArmStar(x) : x && x.star > 1 ? x.star : 1;
+    const x = s.at !== undefined ? s.w : s.it, D = duty[s.id], T = x && D ? kitOf(D.t) : null, mark = beatQuestLimitMark(x);
     if (!x && !s.shut) return (
       <button key={s.id} type="button" className="bqgb-g none" data-beat-quest-board-slot={s.id} data-beat-quest-board-empty aria-label={`${s.name}の${kindOf(s)}を選ぶ`} aria-pressed={foc === s.id} onClick={() => { setFoc(s.id); if (ownAny(s)) setPick(s.id); }}>
         <span className="cp">{s.name}</span><span className="tl"><em className="plus">＋</em><b>{kindOf(s)}を<wbr />選ぶ</b></span>
@@ -91,7 +91,7 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
     return (
       <button key={s.id} type="button" className={`bqgb-g${x ? ` r${rarOf(x)}` : ' none'}${s.shut ? ' shut' : ''}`} data-beat-quest-board-slot={s.id} {...(s.shut ? { 'data-beat-quest-board-shut': s.at } : {})} aria-pressed={foc === s.id} onClick={() => setFoc(s.id)}>
         <span className="cp">{s.name}</span>
-        <span className="tl">{s.shut ? <BeatQuestLock label={`${s.name}は第${BEAT_QUEST_ARM_SLOT_AT[s.at]}話で開く`} /> : x ? <><span className="ic">{art(x)}</span>{x.form ? <><ViewCss>{BQAD_MARK_CSS}</ViewCss><BeatQuestArmMarks w={x} /></> : null}{x.form && beatQuestArmBest(m.sp, x) ? <i className="bqgb-fav">得意</i> : null}{x.plus ? <i className="pl num">+{x.plus}</i> : null}{star > 1 ? <i className="st">{'★'.repeat(star)}</i> : null}{rankOf(x)}</> : null}</span>
+        <span className="tl">{s.shut ? <BeatQuestLock label={`${s.name}は第${BEAT_QUEST_ARM_SLOT_AT[s.at]}話で開く`} /> : x ? <><span className="ic">{art(x)}</span>{x.form ? <><ViewCss>{BQAD_MARK_CSS}</ViewCss><BeatQuestArmMarks w={x} /></> : null}{x.form && beatQuestArmBest(m.sp, x) ? <i className="bqgb-fav">得意</i> : null}{x.plus ? <i className="pl num">+{x.plus}</i> : null}{mark ? <i className="st">{mark}</i> : null}{rankOf(x)}</> : null}</span>
         {T && x ? <b className="nm two" data-bq-arm-names><span style={{ '--n': beatQuestNmFit(beatQuestArmItemName(x)).style['--n'] }}>{beatQuestArmItemName(x)}</span><em style={{ '--n': beatQuestNmFit(T.name).style['--n'] }}>{beatQuestNmCut(T.name)}</em></b>
           : <b className="nm">{s.shut ? `第${BEAT_QUEST_ARM_SLOT_AT[s.at]}話で開く` : beatQuestNmCut(nameOf({ ...x, plus: 0 }))}</b>}
         {s.at !== undefined ? (T ? <BeatQuestRoles list={T.roles} /> : <small />) : <small>{beatQuestGearShort(x, st.farm)}</small>}
@@ -99,7 +99,7 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
   };
   // 押した枠の中身。窓を重ねず、枠のすぐ下に出す
   const look = () => {
-    const s = slots.find((y) => y.id === foc) || slots[0], x = s.at !== undefined ? s.w : s.it, D = duty[s.id], T = D ? kitOf(D.t) : null, star = x && x.form ? beatQuestArmStar(x) : 1;
+    const s = slots.find((y) => y.id === foc) || slots[0], x = s.at !== undefined ? s.w : s.it, D = duty[s.id], T = D ? kitOf(D.t) : null, mark = x && x.form ? beatQuestLimitMark(x) : '';
     const fxs = x && !x.form ? beatQuestGearSays(x, st.farm) : [];
     if (!x && !s.shut) { const have = ownAny(s), kind = kindOf(s); return (
       <section className="bqgb-f bqk-paper none" data-beat-quest-board-look={s.id}>
@@ -110,7 +110,7 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
       </section>); }
     return (
       <section className="bqgb-f bqk-paper" data-beat-quest-board-look={s.id}>
-        <div className="tx" ref={beatQuestMoreRef}><p className="hd"><i>{s.name}</i><span>{s.shut ? '' : beatQuestNmCut(`${nameOf(x)}${star > 1 ? ` ★${star}` : ''}`)}</span></p>
+        <div className="tx" ref={beatQuestMoreRef}><p className="hd"><i>{s.name}</i><span>{s.shut ? '' : beatQuestNmCut(`${nameOf(x)}${mark ? ` ${mark}` : ''}`)}</span></p>
           {s.shut ? <b className="big">第{BEAT_QUEST_ARM_SLOT_AT[s.at]}話で開く</b>
             : s.at !== undefined ? <><p className="tn"><b>{T ? T.name : '—'}</b><BeatQuestRoles list={T ? T.roles : []} /></p><p className="say" style={JA_WRAP_STYLE}>{T ? jaWrap(T.say) : ''}</p>{T ? <p className="nu"><BeatQuestPower T={T} /><span>ガッツ <b>{T.guts}</b></span></p> : null}{x ? <p className="say" data-beat-quest-arm-stat>{beatQuestArmStatText(x).join(' ')}<BeatQuestAiLines w={x} /></p> : null}</>
               : <ul>{fxs.length ? fxs.map((v) => <li key={v}>{beatQuestFxCut(v)}</li>) : <li>能力だけが上がる</li>}</ul>}</div>

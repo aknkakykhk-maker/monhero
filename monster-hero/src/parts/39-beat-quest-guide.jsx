@@ -775,14 +775,10 @@ const beatQuestPracticeWorkshopStep = (s,f,step) => {
     }
     if(f.stage==='wait'){
       const b=f.before, r=s.forge;
-      if(!b || r?.uid!==p.uid || !(r.n>b.n) || !['ok','fail'].includes(r.result) || !q(a('data-beat-quest-farm-result',r.result)) || (q('.bql-fig img.work') || q('[data-beat-quest-force-band]'))){
+      if(!b || r?.uid!==p.uid || !(r.n>b.n) || r.result!=='ok' || !q(a('data-beat-quest-farm-result',r.result)) || (q('.bql-fig img.work') || q('[data-beat-quest-force-band]'))){
         if(q(grow+' [role="alert"]'))f.stage='cost';return null;
       }
       const nowShards=beatQuestShardTotal(s), next=f.local?'done':'grow-return';
-      if(r.result==='fail'){
-        if(!f.showCost)return d('result','[data-beat-quest-farm-result="fail"]','失敗しました。||かけらだけ減りました。',nowShards!==b.shard?'show-cost':next,true);
-        return d('shards-result',grow+' [data-beat-quest-gear-shard]','かけら '+b.shard+' → '+nowShards,next,true);
-      }
       const [stat,main]=beatQuestArmStatMain(w), diff=(b.main!==main?stat+' ＋'+b.main+' → ＋'+main:'強化 ＋'+b.plus+' → ＋'+w.plus);
       const shards=nowShards!==b.shard?'||かけら '+b.shard+' → '+nowShards:'';
       return d('result',stage+' .bql-tx .at',diff+shards,f.local?'done':'grow-return',true);

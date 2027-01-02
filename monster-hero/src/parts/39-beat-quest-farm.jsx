@@ -125,19 +125,19 @@ const beatQuestFarmLoot = (s, patch, uidOf) => {
 };
 
 // ── 育てる ──
-// 開く話(終えたら使える)。強化は第3話、重ねるは第7話、刻印を移すのは第9話
+// 開く話(終えたら使える)。強化は第3話、限界突破は第7話、刻印を移すのは第9話
 const BEAT_QUEST_FARM_OPEN = Object.freeze({ plus: 3, dup: 7, insc: 9 });
 const beatQuestFarmOpen = (story, id) => !!(story && Array.isArray(story.cleared) && story.cleared.includes(BEAT_QUEST_FARM_OPEN[id]));
-const beatQuestArmPlusMax = (w) => Math.min(BEAT_QUEST_WEAPON_POWER.plusCap, beatQuestWeaponPlusMax(beatQuestWeaponTierOf(w)) + beatQuestDeepPlus());
-// 強化を1回。{ arms, mats, result } か、できない時 null(上限・かけら不足・無い武器)。失敗はかけらだけ失う
-const beatQuestArmEnhance = (arms, mats, uid, rnd = Math.random) => {
+const beatQuestArmPlusMax = (w) => beatQuestLimitTop(w.rarity, w.dup); // 強化できる上限。これより上に育ててある武器も、その数のまま使える
+// 強化を1回(失敗しない・社長 r1226-950)。{ arms, mats, result } か、できない時 null(上限・かけら不足・無い武器)
+const beatQuestArmEnhance = (arms, mats, uid) => {
   const w = arms.items.find((x) => x.uid === uid); if (!w || w.plus >= beatQuestArmPlusMax(w)) return null;
   const cost = beatQuestWeaponForgeCost(w.plus), have = beatQuestMatNum(mats && mats.shard); if (have < cost) return null;
-  const ok = rnd() < beatQuestWeaponForgeRate(w.plus);
-  return { arms: ok ? { ...arms, items: arms.items.map((x) => (x === w ? { ...w, plus: w.plus + 1 } : x)) } : arms, mats: { ...mats, shard: have - cost }, result: ok ? 'ok' : 'fail' };
+  return { arms: { ...arms, items: arms.items.map((x) => (x === w ? { ...w, plus: w.plus + 1 } : x)) }, mats: { ...mats, shard: have - cost }, result: 'ok' };
 };
-// 重ねる材料になる武器: 同じ種類で、だれも持っていない・鍵なし・専用武器ではない。育てていない・レア度の低い物が先
-const beatQuestArmFodder = (arms, wield, w) => {
+// 同じ種類の武器を [{ x, why }] で。使える物が先。その中は、凸の少ない・レア度の低い・強化の少ない物が先
+const beatQuestArmMats = (arms, wield, w) => {
   const order = Object.keys(BEAT_QUEST_ARM_GROW.rarity);
-  return w ? arms.items.filter((x) => x !== w && x.form === w.form && !x.uniq && beatQuestArmFree(x, wield)).sort((a, b) => a.dup - b.dup || a.plus - b.plus || order.indexOf(a.rarity) - order.indexOf(b.rarity)) : [];
+  return w ? arms.items.filter((x) => x !== w && x.form === w.form && !x.uniq).map((x) => ({ x, why: beatQuestArmMatNo(wield, w, x) })).sort((a, b) => !!a.why - !!b.why || a.x.dup - b.x.dup || order.indexOf(a.x.rarity) - order.indexOf(b.x.rarity) || a.x.plus - b.x.plus) : [];
 };
+const beatQuestArmFodder = (arms, wield, w) => beatQuestArmMats(arms, wield, w).filter((m) => !m.why).map((m) => m.x);

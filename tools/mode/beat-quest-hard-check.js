@@ -31,12 +31,9 @@ const rows = (o = {}) => ({ [BAG]: { v: 1, items: [{ uid: 'g1', base: 'wood_shie
 const start = async (...a) => { const z = boot(...a); await z.BEAT_QUEST_STORE.load(); return z; };
 const arm = (z, uid = 'w1') => z.val(ARMS).items.find((x) => x.uid === uid), gear = (z, uid = 'g1') => z.S().gear.items.find((x) => x.uid === uid), left = (z, id) => (z.val(ITEMS) || {})[id] || 0, snap = (z) => JSON.stringify([ITEMS, ARMS, FARM, BAG, META].map((k) => z.disk[k]));
 const tests = {
-  async '強化の後押し: 毛玉は+20%、かがやき石は必ず成功。素材1つとかけらを払う'() {
-    const z = await start(rows()), s = z.S(); assert.equal(z.beatQuestHmRate(0.4, 'kedama'), 0.6); assert.equal(z.beatQuestHmRate(0.9, 'kedama'), 1); assert.equal(z.beatQuestHmRate(0.4, 'kagayaki'), 1);
-    const rate = (n, id) => { let ok = 0, r = 1; for (let i = 0; i < 4000; i++) { r = (r * 48271) % 2147483647; const x = z.beatQuestHmArmPlus({ ...s, mats: { ...s.mats, shard: 500 } }, 'w1', id, () => r / 2147483647); if (x.result === 'ok') ok++; } return ok / 4000; };
-    const base = 0.7, k = rate(0, 'kedama'); assert(Math.abs(k - (base + 0.2)) < 0.03 || k > base, `毛玉 ${k}`); assert.equal(rate(0, 'kagayaki'), 1);
-    assert(await z.beatQuestHmArmPlusGo('w1', 'kagayaki')); assert.equal(arm(z).plus, 7); assert.equal(left(z, 'kagayaki'), 1); assert(z.val(FARM).shard < 500); assert.equal(arm(z).unknown, 'x'); assert.equal(left(z, 'later_item'), 1);
-    const g = await z.beatQuestHmGcPlusGo('g1', 'kagayaki'); assert.equal(g.result, 'ok'); assert.equal(gear(z).plus, 6); assert.equal(left(z, 'kagayaki'), 0); assert.equal(await z.beatQuestHmArmPlusGo('w1', 'kagayaki'), false, '無い時は使えない');
+  async '強化の後押し: 強化は必ず成功するので、毛玉とかがやき石は使えず、減らない(社長 r1226-950)'() {
+    const z = await start(rows()), was = snap(z); assert.equal(z.beatQuestHmRate(0.4, 'kedama'), 0.6); assert.equal(z.beatQuestHmRate(0.4, 'kagayaki'), 1);
+    for (const id of ['kedama', 'kagayaki']) assert.equal(await z.beatQuestHmArmPlusGo('w1', id), false); assert.equal(await z.beatQuestHmGcPlusGo('g1', 'kagayaki'), null); assert.equal(snap(z), was);
   },
   async 'もう必ず成功する段・かけらが足りない時は、素材を減らさない'() {
     const z = await start(rows()), was = snap(z); assert.equal(await z.beatQuestHmArmPlusGo('w2', 'kedama'), false); assert.equal(await z.beatQuestHmArmPlusGo('w1', 'oily'), false); assert.equal(snap(z), was);
@@ -45,7 +42,7 @@ const tests = {
   async '重ねる代わり: ふつう・レアは銀、エピック・伝説は金。上限なら減らさない'() {
     const z = await start(rows()); assert(await z.beatQuestHmArmDupGo('w1')); assert.equal(arm(z).dup, 2); assert.equal(left(z, 'silver'), 1); assert(await z.beatQuestHmArmDupGo('w2')); assert.equal(arm(z, 'w2').dup, 1); assert.equal(left(z, 'gold'), 0); assert.equal(await z.beatQuestHmArmDupGo('w2'), false);
     assert(await z.beatQuestHmGcDupGo('g2')); assert.equal(z.val(FARM).gearDup.g2, 1); assert.equal(left(z, 'silver'), 0); eq(z.val(FARM).future, { keep: 1 });
-    const y = await start(rows({ [ARMS]: { v: 3, items: [{ uid: 'w1', form: 'sword', rarity: 'N', tier: 1, plus: 0, dup: 6 }] } })), w = snap(y); assert.equal(await y.beatQuestHmArmDupGo('w1'), false); assert.equal(snap(y), w);
+    const y = await start(rows({ [ARMS]: { v: 3, items: [{ uid: 'w1', form: 'sword', rarity: 'N', tier: 1, plus: 0, dup: 10 }] } })), w = snap(y); assert.equal(await y.beatQuestHmArmDupGo('w1'), false); assert.equal(snap(y), w);
   },
   async '枠を増やす: 丸太3つで1品に1回。増えた枠の刻印が効き、読み直しても残る'() {
     const three = [{ id: 'ring', v: 5 }, { id: 'start', v: 5 }, { id: 'lead', v: 5 }].map((x) => x), z = await start(rows({ [ITEMS]: { ...ALL, papas: 7 } }));

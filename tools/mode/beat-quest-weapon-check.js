@@ -471,9 +471,9 @@ const mk3 = (form, rarity) => Z.beatQuestWeaponMake({ uid: 'w1', sp: 'Mocchi', f
   const base = Z.beatQuestNormalizeWeapon({ uid: 'f1', sp: 'Pixie', form: 'staff', rarity: 'N', tier: 3, plus: 13 });
   const bag = { items: [base] }, mats = { shard: 1000, stone: 10, soul: 2, keeper: 1 };
   ok('鍛冶場: かけらは 2×(強化+1)(+10→+11 は 22)', Z.beatQuestWeaponForgeCost(0) === 2 && Z.beatQuestWeaponForgeCost(9) === 20 && Z.beatQuestWeaponForgeCost(10) === 22);
-  ok('鍛冶場: 成功率 +1〜+10 は装備の表・+11〜15 40%・+16〜20 35%・+21〜 30%', Z.beatQuestWeaponForgeRate(0) === Z.BEAT_QUEST_FORGE.rate[0] && Z.beatQuestWeaponForgeRate(9) === Z.BEAT_QUEST_FORGE.rate[9] && Z.beatQuestWeaponForgeRate(10) === 0.4 && Z.beatQuestWeaponForgeRate(14) === 0.4 && Z.beatQuestWeaponForgeRate(15) === 0.35 && Z.beatQuestWeaponForgeRate(19) === 0.35 && Z.beatQuestWeaponForgeRate(20) === 0.3 && Z.beatQuestWeaponForgeRate(27) === 0.3);
-  const r1 = Z.beatQuestWeaponEnhance(bag, mats, 'f1', () => 0), r0 = Z.beatQuestWeaponEnhance(bag, mats, 'f1', () => 0.99);
-  ok('鍛冶場: 成功で +1・失敗はかけらだけ減る・ほかの素材は残す', r1.result === 'ok' && r1.weapons.items[0].plus === 14 && r1.mats.shard === 1000 - 28 && r0.result === 'fail' && r0.weapons.items[0].plus === 13 && r0.mats.shard === 1000 - 28 && r1.mats.soul === 2 && r1.mats.keeper === 1);
+  ok('鍛冶場: 強化は、どの段も必ず成功する(社長 r1226-950)', Array.from({ length: 100 }, (_, n) => Z.beatQuestWeaponForgeRate(n)).every((x) => x === 1));
+  const r1 = Z.beatQuestWeaponEnhance(bag, mats, 'f1');
+  ok('鍛冶場: 1回で +1・ほかの素材は残す', r1.result === 'ok' && r1.weapons.items[0].plus === 14 && r1.mats.shard === 1000 - 28 && r1.mats.soul === 2 && r1.mats.keeper === 1);
   ok('鍛冶場: 段の上限(3段 +14)より上は鍛えない・かけら不足も鍛えない', Z.beatQuestWeaponEnhance(r1.weapons, mats, 'f1', () => 0) === null && Z.beatQuestWeaponEnhance(bag, { shard: 27, stone: 0 }, 'f1', () => 0) === null);
   ok('鍛冶場: 上限の前は進化しない', Z.beatQuestWeaponEvolve(bag, mats, 'f1') === null);
   const ev = Z.beatQuestWeaponEvolve(r1.weapons, mats, 'f1'), c = Z.beatQuestWeaponEvolveCost(r1.weapons.items[0]);

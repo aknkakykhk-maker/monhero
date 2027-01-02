@@ -28,7 +28,7 @@ const BEAT_QUEST_CRAFT_COST = Object.freeze({
 // 作る武器の装備ランクは、レア度に合わせる(ふつうⅠ・レアⅡ・エピックⅢ・伝説Ⅳ)。落ちる物は、レア度と別に引く(39-beat-quest-farm.jsx の beatQuestFarmArm・r1226-305)
 const BEAT_QUEST_ARM_RANK = Object.freeze({ N: 1, U: 2, R: 3, L: 4 });
 const beatQuestArmRank = (form, rarity, tier = 1) => beatQuestWeaponTierClamp(form, Math.max(tier, BEAT_QUEST_ARM_RANK[rarity] || 1));
-const BEAT_QUEST_FUSE_LOOT = 3; // 重ねる武器が無い時は、その武器のボスの素材3つが1本の代わり
+const BEAT_QUEST_FUSE_LOOT = 3; // 防具とアクセを作る方(印は切)の、ボスの素材の数。武器は BEAT_QUEST_LIMIT.loot
 
 // ── 保存の形: 足す項目だけ。壊れた値は 0・空にして読み、知らない素材は消さずに残す ──
 const beatQuestLapNum = (v, max = 1e9) => (Number.isFinite(v) && v > 0 ? Math.min(max, Math.floor(v)) : 0);
@@ -154,11 +154,11 @@ const beatQuestPortEstimate = (s, no) => {
   const days = Math.max(0, (mat.need - mat.have) / (small * d.minion.mat), (loot.need - loot.have) / (boss * d.boss.loot), (shard.need - shard.have) / (small * d.minion.shard + boss * d.boss.shard));
   return { days: Math.ceil(days), laps: Math.ceil(days * laps) };
 };
-// 素材で重ねる(同じ種類の武器が無い時)。{ arms, farm } か null
+// ボスの素材で1凸(数はレア度で変わる・社長 r1226-952・953)。{ arms, farm } か null
 const beatQuestFuseByLoot = (s, uid) => {
   const w = s.armOk && s.farmOk ? s.arms.items.find((x) => x.uid === uid) : null, ids = w && BEAT_QUEST_MAT_SETS[beatQuestFormSet(w.form)];
-  if (!ids || w.dup >= BEAT_QUEST_ARM_GROW.dupMax || (s.farm.mats[ids[1]] || 0) < BEAT_QUEST_FUSE_LOOT) return null;
-  return { arms: { ...s.arms, items: s.arms.items.map((x) => (x === w ? { ...w, dup: w.dup + 1 } : x)) }, farm: { ...s.farm, mats: beatQuestMatsAdd(s.farm.mats, { [ids[1]]: BEAT_QUEST_FUSE_LOOT }, -1) } };
+  if (!ids || w.dup >= BEAT_QUEST_ARM_GROW.dupMax || (s.farm.mats[ids[1]] || 0) < BEAT_QUEST_LIMIT.loot[w.rarity]) return null;
+  return { arms: { ...s.arms, items: s.arms.items.map((x) => (x === w ? { ...w, dup: w.dup + 1 } : x)) }, farm: { ...s.farm, mats: beatQuestMatsAdd(s.farm.mats, { [ids[1]]: BEAT_QUEST_LIMIT.loot[w.rarity] }, -1) } };
 };
 
 // ── 共有経験値 ── 隊でいちばん高い Lv まで・戻せない

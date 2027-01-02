@@ -38,7 +38,7 @@ const BEAT_QUEST_HOWTO = Object.freeze([
     { id: 'loot', name: '戦利品', pic: 'equipment', t: () => '勝つと、|戦利品を1つ|選べます。||「装備」で付けると|強くなります' },
     { id: 'arm', name: '武器の技', pic: 'gear', t: () => `武器を付けると、|その武器の技を|使えます。||武器の枠は、|第${BEAT_QUEST_ARM_SLOT_AT.slice(1).join('・')}話で|1つずつ開きます` },
     { id: 'rank', name: '装備ランク', pic: 'rank', t: () => '絵の右下の数字が|大きいほど、|強い装備です。||枠の色は|レア度です' },
-    { id: 'forge', name: '強化', pic: 'forge', t: () => `第${BEAT_QUEST_FARM_OPEN.plus}話のクリアで|開きます。|かけらを使って、|装備を強くします。||失敗すると、|かけらだけ|減ります` },
+    { id: 'forge', name: '強化', pic: 'forge', t: () => `第${BEAT_QUEST_FARM_OPEN.plus}話のクリアで|開きます。|かけらを使って、|装備を強くします。||第${BEAT_QUEST_FARM_OPEN.dup}話からは、|「限界突破」で|強化の上限が|上がります` },
     { id: 'insc', name: '刻印', pic: 'insc', t: () => `武器に付く、|特別な効果です。|◆の数で|分かります。||レア度が高いほど、|付きやすく|なります。||第${BEAT_QUEST_FARM_OPEN.insc}話のクリアで、|別の武器へ|移せます` },
     { id: 'mine', name: '名前と染色', pic: 'mine', t: () => '「持ち物」で|武器を選ぶと、|名前と色を|変えられます。||本体と飾りを、|別々に染められます。||変えた武器には、|「銘」の印が|付きます' },
   ]],

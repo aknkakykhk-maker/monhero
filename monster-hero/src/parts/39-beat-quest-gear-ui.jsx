@@ -1159,7 +1159,7 @@ const BeatQuestGearForge = ({ st: stNow, it: itNow, story, onBack }) => {
   const plus = it.plus || 0, top = typeof beatQuestGearForgeQuote === 'function' ? beatQuestGearForgeQuote(it).max : BEAT_QUEST_FORGE.plusMax;
   const max = plus >= top, can = beatQuestCanEnhance(it);
   const quote = typeof beatQuestGearForgeQuote === 'function' ? beatQuestGearForgeQuote(it) : null;
-  const cost = max ? 0 : quote ? quote.cost : BEAT_QUEST_FORGE.cost[plus], rate = max ? 0 : quote ? quote.rate : BEAT_QUEST_FORGE.rate[plus], lack = st.mats.shard < cost;
+  const cost = max ? 0 : quote ? quote.cost : BEAT_QUEST_FORGE.cost[plus], lack = st.mats.shard < cost;
   const now = beatQuestItemFx(it), next = beatQuestItemFx({ ...it, plus: plus + 1 });
   const rows = BQG_NUM_FX.filter(([k]) => now[k] > 0);
   const flash = st.forge && st.forge.uid === it.uid ? st.forge : null;
@@ -1219,10 +1219,8 @@ const BeatQuestGearForge = ({ st: stNow, it: itNow, story, onBack }) => {
             {rows.length ? rows.map(([k, label]) => <div key={k}><span>{label}</span><b className="num">+{bqgPct(now[k])}%{max || bqgPct(now[k]) === bqgPct(next[k]) ? null : <em className="up"> ▶ +{bqgPct(next[k])}%</em>}</b></div>)
               : bqgFlatRows(now, next).length ? null : <div><span>伸びる数字</span><b>なし</b></div>}
           </div>
-          {/* 周回の記録が読めない間は強化できないので、成功率と費用は出さない(上の知らせだけ) */}
-          {armorLocked ? null : !can ? <p className="mhqg-warn">この装備は、強化で伸びる数字を持っていません</p> : max || !st.farmOk ? null : ( /* 防具の記録が読めない時は上の知らせだけ(12/17 社長) */
-            <div className="mhqg-rate"><span>成功率</span><b className="num">{`${Math.round(rate * 100)}%`}</b><p>{rate >= 1 ? '失敗しません' : <>失敗しても失うのは<br />かけら {cost} だけ</>}</p></div>
-          )}
+          {/* 防具か周回の記録が読めない間は強化できないので、費用は出さない(上の知らせだけ・12/17 社長) */}
+          {armorLocked ? null : !can ? <p className="mhqg-warn">この装備は、強化で伸びる数字を持っていません</p> : null}
           {can && !max && st.farmOk ? <div className="mhqg-mats">{mat(BQG_SHARD, 'かけら', st.mats.shard, cost)}</div> : null}
           {can && !max && lack && st.farmOk ? <p className="mhqg-warn">かけらが {cost - st.mats.shard} 足りません(装備を分解するともらえます)</p> : null}
         </> : mode === 'star' ? <>
@@ -1290,7 +1288,7 @@ const BeatQuestWeaponForge = ({ st: stNow, w: wNow, story, onBack, backLabel = '
   const used = beatQuestSlotWornText(st, 'weapons', w.uid);
   const tier = beatQuestWeaponTierOf(w), top = beatQuestWeaponPlusMax(tier);
   const plus = w.plus || 0, max = plus >= top, star = w.star || 1, starMax = star >= beatQuestWeaponStarMax;
-  const cost = max ? 0 : beatQuestWeaponForgeCost(plus), rate = max ? 0 : beatQuestWeaponForgeRate(plus), lack = st.mats.shard < cost;
+  const cost = max ? 0 : beatQuestWeaponForgeCost(plus), lack = st.mats.shard < cost;
   const atk = (x) => bqgPct(beatQuestWeaponFx(x).atk);
   const [mode, setMode] = React.useState('plus'); // plus 強化 / star 進化
   const flash = st.forge && st.forge.uid === w.uid ? st.forge : null;
@@ -1347,7 +1345,6 @@ const BeatQuestWeaponForge = ({ st: stNow, w: wNow, story, onBack, backLabel = '
             <div><span>攻撃</span><b className="num">+{atk(w)}%{max ? null : <em className="up"> ▶ +{atk({ ...w, plus: plus + 1 })}%</em>}</b></div>
             <div><span>強化の上限</span><b className="num">+{top}</b></div>
           </div>
-          {max || !st.farmOk ? null : <div className="mhqg-rate"><span>成功率</span><b className="num">{`${Math.round(rate * 100)}%`}</b><p>{rate >= 1 ? '失敗しません' : <>失敗しても失うのは<br />かけら {cost} だけ</>}</p></div>}
           {max ? <p className="mhqg-note">ランクが高い武器ほど、上限も高くなります</p> : !st.farmOk ? null : <div className="mhqg-mats">{mat(BQG_SHARD, 'かけら', st.mats.shard, cost)}</div>}
           {!max && lack && st.farmOk ? <p className="mhqg-warn">かけらが {cost - st.mats.shard} 足りません(装備を分解するともらえます)</p> : null}
         </> : <>
