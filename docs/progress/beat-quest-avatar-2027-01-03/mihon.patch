@@ -1,0 +1,257 @@
+diff --git a/monster-hero/src/parts/39-beat-quest-avatar.jsx b/monster-hero/src/parts/39-beat-quest-avatar.jsx
+new file mode 100644
+index 00000000..16f7a46f
+--- /dev/null
++++ b/monster-hero/src/parts/39-beat-quest-avatar.jsx
+@@ -0,0 +1,114 @@
++// ── ビートクエスト: 装備の見た目だけを、別の装備に替える(社長 r1226-938「装備は装備で見た目のみ変えるアバター機能」) ──
++// 強さ・技・能力・持ち物は、今つけている装備のまま。替えるのは「体に着ける絵」だけ。無料で、何度でも替えられる
++//   差し替える所は2つだけ: 手に持つ武器 = BEAT_QUEST_WIELD.begin / 防具とアクセ = beatQuestWearItems。どちらも「見た目の品」を返すだけなので、本当の装備の絵は読まない
++//   技の動きは、本当の武器のまま(技の名前と動きが合う)。持つ絵だけが替わる
++const BEAT_QUEST_AVATAR_RELEASE = false; // 公開の印(社長の合図まで切)。切の間は、読まない・書かない・入口も出ない
++const beatQuestAvatarOn = () => BEAT_QUEST_AVATAR_RELEASE || (typeof window !== 'undefined' && window.__mhBeatQuestAvatar === true);
++// 見た目の番号: 武器 =「種類-装備ランク」(例 bow-9。専用は hammer-u_hammer。図鑑の met と同じ)/ 防具とアクセ =「土台-装備ランク」(例 cursed_mask-8)
++const beatQuestAvatarItem = (id) => {
++  const m = /^([a-z0-9_]+)-(\d+|[a-z]\w*)$/.exec(typeof id === 'string' ? id : ''); if (!m) return null; const n = Number(m[2]);
++  if (Object.hasOwn(BEAT_QUEST_WEAPON_FORM_BY_ID, m[1])) { const w = { uid: `look-${id}`, form: m[1], rarity: 'N', tier: n || 1, plus: 0, dup: 0, ...(n ? {} : { uniq: m[2] }) }; return (n ? n <= (BQG_WEAPON_ART[m[1]] || []).length : beatQuestUqOf(w)) ? w : null; }
++  if (!n || !beatQuestArmorProfileOf(m[1], n)) return null; const it = { uid: `look-${id}`, base: m[1], from: 'quest', rarity: BEAT_QUEST_GEAR_BY_ID[m[1]].rarity, armorTier: n }; return beatQuestWearNameOf(it) ? it : null; // 姿に出ない品は、見た目に選べない
++};
++const beatQuestAvatarIdOf = (x) => (!x ? '' : x.form ? beatQuestArmMetId(x) : x.from === 'dungeon' ? '' : `${x.base}-${beatQuestGearArtRankOf(x)}`);
++
++// ── 保存 ── どちらも新しいキー。今ある mh_* は読むだけで、書きかえない。無い・壊れている・知らない番号は「元の装備の見た目」。知らない項目は消さずに書き戻す
++//   着け方(データ1〜3ごと): { v:1, members:{ 隊員の鍵: { arm:[番号|null ×4], armor:番号|null, acc:[番号|null ×3] } } }
++//   手に入れた見た目(データ1〜3で共通): { v:1, got:{ 番号: 手に入れた中で1番高いレア度 } }
++const BEAT_QUEST_AVATAR_KEY = 'mh_beat_quest_open_avatar_v1', BEAT_QUEST_LOOKS_KEY = 'mh_beat_quest_open_looks_v1';
++const beatQuestAvatarBox = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
++const beatQuestAvatarRow = (r) => { const q = beatQuestAvatarBox(r), s = (v) => (typeof v === 'string' && v.length < 48 ? v : null), l = (v, n) => Array.from({ length: n }, (_, i) => s(Array.isArray(v) ? v[i] : null)); return { arm: l(q.arm, 4), armor: s(q.armor), acc: l(q.acc, 3) }; };
++const BEAT_QUEST_AVATAR = { at: '', raw: {}, subs: new Set() };
++const beatQuestAvatarAll = () => {
++  const A = BEAT_QUEST_AVATAR, key = beatQuestSlotKey(BEAT_QUEST_AVATAR_KEY); if (A.at === key) return beatQuestAvatarBox(A.raw.members);
++  let raw = null; try { raw = JSON.parse(window.localStorage.getItem(key)); } catch (_) { raw = null; } A.at = key; A.raw = beatQuestAvatarBox(raw); return beatQuestAvatarBox(A.raw.members);
++};
++// equip.avatar … ほかの人の隊を見る時・試着の時に渡す見た目(渡した時は、この端末の保存を読まない)
++const beatQuestAvatarOf = (key, equip = null) => { if (!beatQuestAvatarOn()) return null; const all = equip && equip.avatar !== undefined ? beatQuestAvatarBox(equip.avatar) : beatQuestAvatarAll(); return Object.hasOwn(all, key) ? beatQuestAvatarRow(all[key]) : null; };
++const beatQuestAvatarSlotGet = (row, id) => (!row ? null : id === 'armor' ? row.armor : row[id.slice(0, 3)][Number(id.slice(3))]);
++const beatQuestAvatarSlotSet = (row, id, v) => { const r = beatQuestAvatarRow(row); if (id === 'armor') r.armor = v; else r[id.slice(0, 3)][Number(id.slice(3))] = v; return r; };
++const beatQuestAvatarPut = (key, row) => {
++  const A = BEAT_QUEST_AVATAR, all = beatQuestAvatarAll(), old = Object.hasOwn(all, key) ? beatQuestAvatarBox(all[key]) : {}; A.raw = { ...A.raw, v: 1, members: { ...all, [key]: { ...old, ...beatQuestAvatarRow(row) } } };
++  void Promise.resolve(storeSet(A.at, A.raw, false)).catch(() => false); const v = { ...beatQuestWieldSee() }; BEAT_QUEST_WIELD_SEE.subs.forEach((f) => f(v)); A.subs.forEach((f) => f({})); // 出ている絵も、その場で替える(「装備の表示」と同じ合図)
++};
++// ── 差し替え ── 本当の品 x(無ければ null)→ 絵にする品。その枠に装備が無い時は、見た目も出さない
++const beatQuestAvatarLook = (equip, key, id, x) => { const r = x ? beatQuestAvatarOf(key, equip) : null, v = beatQuestAvatarSlotGet(r, id); return (v && beatQuestAvatarItem(v)) || x; };
++const beatQuestAvatarArms = (arms, equip, key) => { const row = (equip && equip.armWield && Object.hasOwn(equip.armWield, key) && equip.armWield[key]) || []; return arms.map((w) => { const i = row.indexOf(w.uid); return i < 0 ? w : { ...beatQuestAvatarLook(equip, key, `arm${i}`, w), uid: w.uid }; }); };
++// 付け替えの画面: いま替えている枠だけは、本当の装備の絵で見せる
++const beatQuestAvatarBare = (equip, key, id) => { const r = equip && beatQuestAvatarOf(key, equip); return r && beatQuestAvatarSlotGet(r, id) ? { ...equip, avatar: { [key]: beatQuestAvatarSlotSet(r, id, null) } } : equip; };
++
++// ── 隊を見る(39-beat-quest-visit.jsx) ── x … [メイン, サブ1〜3, 防具, アクセ1〜3] の見た目の番号(替えていない枠は 0)。武器・防具の欄(w・g)は本当の装備のままなので、見る人には「姿は見た目・一覧は本当の装備」で写る
++//   替えている時だけ付ける。古い版の人が読んでも、知らない x は読み飛ばして本当の装備の姿で出る。サーバーの確かめが x を通すようになるまで送らない
++const beatQuestAvatarWire = (key) => { const r = beatQuestAvatarOf(key), l = r ? [...r.arm, r.armor, ...r.acc].map((v) => v || 0) : []; return l.some(Boolean) ? { x: l } : {}; };
++const beatQuestAvatarUnwire = (ms) => Object.fromEntries(ms.map((q, i) => [`m:v${i}`, Array.isArray(q.x) ? { arm: q.x.slice(0, 4), armor: q.x[4], acc: q.x.slice(5, 8) } : null]).filter((e) => e[1]));
++// ── 選べる見た目 ── 武器は図鑑の met にもう有る。防具とアクセは土台の数しか残っていないので、got に足していく
++//   got を足す前に分解した品は、土台は分かるが装備ランクが分からない → 1番下の位の見た目を開く
++const beatQuestAvatarLooks = (st, kind) => {
++  const out = new Map(), R = BEAT_QUEST_RARITY_RANK, put = (id, rar) => { if (!id) return; const was = out.get(id); if (was === undefined || (R[rar] || 0) > (R[was] || 0)) out.set(id, rar); };
++  let saved = {}; try { saved = beatQuestAvatarBox(beatQuestAvatarBox(JSON.parse(window.localStorage.getItem(BEAT_QUEST_LOOKS_KEY))).got); } catch (_) { saved = {}; } for (const [id, rar] of Object.entries(saved)) put(id, Object.hasOwn(R, rar) ? rar : 'N');
++  for (const id of beatQuestArmsMet(st.arms)) put(id, 'N'); for (const w of st.arms.items) put(beatQuestAvatarIdOf(w), w.rarity); for (const it of st.gear.items || []) put(beatQuestAvatarIdOf(it), bqgRealRarity(it));
++  for (const base of Object.keys((st.codex && st.codex.got) || {})) if (Object.hasOwn(BEAT_QUEST_ARMOR_SERIES, base) && ![...out.keys()].some((id) => id.startsWith(`${base}-`))) put(`${base}-${beatQuestGearArtRankOf({ base, from: 'quest' })}`, 'N');
++  const seen = new Set(), forms = BEAT_QUEST_WEAPON_FORMS.map((f) => f.id), bases = BEAT_QUEST_ARMOR_BASE_IDS;
++  return [...out].map(([id, rarity]) => { const x = beatQuestAvatarItem(id); return x ? { id, rarity, x: { ...x, rarity }, kind: x.form ? 'arm' : beatQuestStoryEquipKind(x) === 'armor' ? 'armor' : 'acc', group: x.form || x.base.replace(/^(kiki_ribbon)_\w$/, '$1'), rank: x.form ? beatQuestWeaponTierOf(x) : beatQuestGearArtRankOf(x), art: x.form ? beatQuestArmPlainArt(x) : beatQuestWearNameOf(x).join() } : null; })
++    .filter((q) => q && q.kind === kind).sort((a, b) => (kind === 'arm' ? forms.indexOf(a.group) - forms.indexOf(b.group) : bases.indexOf(a.x.base) - bases.indexOf(b.x.base)) || b.rank - a.rank).filter((q) => !seen.has(q.art) && seen.add(q.art)); // 同じ絵は1つだけ
++};
++const beatQuestAvatarRaw = (x) => (x.form ? beatQuestArmBaseName(x) : beatQuestItemName(x)), beatQuestAvatarName = (x) => beatQuestNmCut(beatQuestAvatarRaw(x));
++const beatQuestAvatarGroupName = (q) => (q.x.form ? beatQuestArmKindName(q.x) : q.group === 'kiki_ribbon' ? 'リボン' : BEAT_QUEST_AVATAR_GROUPS[q.group] || BEAT_QUEST_GEAR_BY_ID[q.x.base].name);
++const BEAT_QUEST_AVATAR_GROUPS = Object.freeze({ wood_shield: '盾', leather_vest: '胸当て', traveler_scarf: '外套', sailor_vest: '闘衣', reef_shield: '壁盾', heavy_shield: '重盾', stone_pendant: '胸飾り', cursed_mask: '仮面', plain_sword: '腕章', combo_gauntlet: '手甲', drum_stick: '小太鼓', gamble_ring: '指輪', ribbon: '腕リボン', wood_bangle: '腕輪', plain_charm: 'お守り', heal_flower: '花', mu_horn: '角笛', bell_charm: '鈴守り', acorn_charm: 'どんぐり', feather_charm: '羽守り', moon_charm: '月守り', earring: '耳飾り', star_brooch: 'ブローチ', flower_crown: '花冠', twin_bell: '二刀鈴', hold_staff: '音叉', flick_wing: '羽ペン', metronome: '拍子計' });
++const BeatQuestAvatarArt = ({ x }) => (x.form ? <BeatQuestWeaponArt w={x} /> : <BeatQuestItemArt baseId={x.base} rank={bqgRank(x)} />);
++
++// ── 画面 ── ステータスの「見た目」から開く。上に今の8つの枠、まん中に今の姿、下に見た目の一覧。押したらその場で着替えて、そのまま残る(決めるボタンは無い)
++const BeatQuestAvatarFilter = ({ value, ranks, count, onApply, onClose }) => {
++  const [f, setF] = React.useState(value), tog = (k, v) => setF({ ...f, [k]: f[k].includes(v) ? f[k].filter((x) => x !== v) : [...f[k], v] });
++  return (<ModalSheet title="絞り込み" onClose={onClose} dataProps={{ 'data-beat-quest-avatar-filter': '' }} footer={<div className="mhqg-d foot2"><ModalSheetButton onClick={() => setF({ rank: [], rar: [] })}>全部外す</ModalSheetButton><ModalSheetButton kind="go" data-beat-quest-avatar-filter-go onClick={() => { onApply(f); onClose(); }}>{count(f)}個を見る</ModalSheetButton></div>}>
++    <BeatQuestGearStyle /><ViewCss>{`.bqav-f .cs .mhg-chip[aria-pressed="true"],.bqav-f .cs button[aria-pressed="true"]{outline:3px solid #fde047!important;outline-offset:-2px;color:#fde047!important}`}</ViewCss><div className="mhqg mhqg-f bqav-f" style={{ height: 'auto', background: 'none' }}>
++      <h4>装備ランク</h4><div className="cs">{ranks.map((r) => <ChipButton key={r} data-beat-quest-avatar-filter-rank={r} aria-pressed={f.rank.includes(r)} onClick={() => tog('rank', r)}>{BEAT_QUEST_WEAPON_ROMAN[r]}</ChipButton>)}</div>
++      <h4>レア度</h4><div className="cs" style={{ marginBottom: 0 }}>{BEAT_QUEST_RARITIES.map((r) => <ChipButton key={r.id} className={`rc r${r.id}`} aria-pressed={f.rar.includes(r.id)} onClick={() => tog('rar', r.id)}>{r.name}</ChipButton>)}</div>
++    </div></ModalSheet>);
++};
++const BeatQuestAvatarScreen = ({ st, first = '', onBack, backLabel = 'ステータスへ' }) => {
++  const wide = useBqgWide(), field = beatQuestFieldParty(st.party, st.starter).members, [key, setKey] = React.useState(first || beatQuestMemberKey(field[0])), [at, setAt] = React.useState('arm0'), [group, setGroup] = React.useState(''), [f, setF] = React.useState({ rank: [], rar: [] }), [sheet, setSheet] = React.useState(''), [, tick] = React.useState({});
++  React.useEffect(() => { BEAT_QUEST_AVATAR.subs.add(tick); return () => { BEAT_QUEST_AVATAR.subs.delete(tick); }; }, []);
++  const m = field.find((x) => beatQuestMemberKey(x) === key) || field[0], name = m.name || beatQuestMonName(m.sp), equip = beatQuestEquipOf(st, true), row = beatQuestAvatarOf(key), wield = (Object.hasOwn(st.armWield, key) && st.armWield[key]) || [], open = equip.armSlots || 1;
++  const bag = new Map(((equip.common && equip.common.gear && equip.common.gear.items) || st.gear.items || []).map((it) => [it.uid, it])), worn = (equip.storyEquip && equip.storyEquip.members && equip.storyEquip.members[key]) || {};
++  const slots = [...BQA_NAMES.map((n, i) => ({ id: `arm${i}`, kind: 'arm', name: n, shut: i >= open, x: i < open && wield[i] ? st.arms.items.find((w) => w.uid === wield[i]) || null : null })), { id: 'armor', kind: 'armor', name: '防具', x: bag.get(worn.armor) || null }, ...[0, 1, 2].map((i) => ({ id: `acc${i}`, kind: 'acc', name: `アクセ${i + 1}`, x: bag.get((worn.acc || [])[i]) || null }))].map((s) => { const v = s.x && beatQuestAvatarSlotGet(row, s.id), y = v ? beatQuestAvatarItem(v) : null; return { ...s, look: y, now: y || s.x }; });
++  const cur = slots.find((s) => s.id === at && s.x) || slots.find((s) => s.x) || slots[0], all = React.useMemo(() => beatQuestAvatarLooks(st, cur.kind).filter((q) => q.kind !== 'arm' || beatQuestWieldCan(m.sp, q.group)), [st, cur.kind, m.sp]) /* その子が持つ絵の無い種類(スエゾーの手甲・爪・拳当て)は並べない */, groups = [...new Map(all.map((q) => [q.group, q])).values()], hit = (q, g) => (!g.rank.length || g.rank.includes(q.rank)) && (!g.rar.length || g.rar.includes(q.rarity)), pool = all.filter((q) => !group || q.group === group), list = pool.filter((q) => hit(q, f));
++  const go = (s) => { if (!s.x) return; if (s.kind !== cur.kind) { setGroup(''); setF({ rank: [], rar: [] }); } setAt(s.id); }, put = (v) => beatQuestAvatarPut(key, beatQuestAvatarSlotSet(row, cur.id, v)), part = [...new Set([cur.x, cur.now].map(beatQuestMirrorPart).filter(Boolean))], dressed = beatQuestMirrorDress(m, equip, part), body = cur.kind === 'arm' && cur.x ? BEAT_QUEST_WIELD.hand(dressed, `wa:${cur.x.uid}`) : dressed; /* サブの枠を見ている間は、その武器を手に持たせる */
++  const pressed = cur.look ? beatQuestAvatarIdOf(cur.look) : '', changed = slots.some((s) => s.look), nf = (f.rank.length ? 1 : 0) + (f.rar.length ? 1 : 0), strip = React.useRef(null);
++  React.useEffect(() => { const el = strip.current && strip.current.querySelector('[aria-pressed="true"]'); if (el) el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [group, cur.kind]);
++  return (
++    <div data-mh-screen data-beat-quest-gear="avatar" data-wide={wide ? '1' : '0'} data-pick="2" className="mhqg bqgb bqav"><BeatQuestGearStyle /><BeatQuestKitStyle /><ViewCss>{BQG_FIT_CSS + BQGB_CSS + (wide ? BQGB_WIDE_CSS : BQGB_TALL_CSS) + BQAV_CSS + (wide ? BQAV_WIDE_CSS : '')}</ViewCss>
++      <div className="mhqg-hd"><ScreenHead title="見た目" onBack={onBack} backLabel={backLabel} compact right={beatQuestGearHeadRight(null)} /></div>
++      <div className="mhqg-who" data-beat-quest-gear-who>{field.map((x) => { const k = beatQuestMemberKey(x), nm = x.name || beatQuestMonName(x.sp); return <button key={k} type="button" aria-pressed={k === key} onClick={() => setKey(k)}><BeatQuestFace m={x} /><span><b {...beatQuestNmFit(nm)}>{nm}</b></span></button>; })}</div>
++      <main>
++        <section className="bqav-st"><img className="bg" src={BEAT_QUEST_STATUS_BG} alt="" draggable={false} />
++          <div className="mon" data-bq-room="one"><BeatQuestBody m={body} wear="keep" firm size={BEAT_QUEST_MIRROR_PX} /></div>
++          <div className="nm" data-beat-quest-avatar-now><p><i className={cur.look ? 'on' : ''}>見た目</i><b>{cur.now ? beatQuestAvatarName(cur.now) : '—'}</b></p><p><i>装備</i><span>{cur.x ? beatQuestNmCut(cur.x.form ? beatQuestArmItemName(cur.x) : beatQuestItemName(cur.x)) : '—'}</span></p></div>
++          <div className="ops"><BeatQuestKitSub data-beat-quest-status-see onClick={() => setSheet('see')}>見せる所</BeatQuestKitSub><BeatQuestKitSub data-beat-quest-avatar-all-back disabled={!changed} onClick={() => beatQuestAvatarPut(key, null)}>全部戻す</BeatQuestKitSub><BeatQuestKitSub data-beat-quest-avatar-back disabled={!cur.look} onClick={() => put(null)}>元に戻す</BeatQuestKitSub></div></section>
++        <section className="bqav-r">
++          <div className="bqgb-strip">{slots.map((s) => <figure key={s.id} className={s.now ? `r${s.now.form ? s.now.rarity : bqgRealRarity(s.now)}` : ''}><figcaption>{s.name}</figcaption>{s.shut ? <BeatQuestLock label={`${s.name}はまだ開いていない`} /> : s.x ? <button type="button" data-beat-quest-avatar-slot={s.id} className="mhqg-tile" aria-pressed={s.id === cur.id} aria-label={`${s.name}の見た目 ${beatQuestAvatarRaw(s.now)}`} onClick={() => go(s)}><span className="ic"><BeatQuestAvatarArt x={s.now} /></span>{s.look ? <i className="mei">替</i> : null}</button> : <span className="mhqg-tile none" role="img" aria-label={`${s.name}は装備なし`} />}</figure>)}</div>
++          <div className="bqav-k"><div className="ks" ref={strip}>{[null, ...groups].map((q) => <button key={q ? q.group : ''} type="button" data-beat-quest-avatar-group={q ? q.group : ''} aria-pressed={group === (q ? q.group : '')} onClick={() => setGroup(q ? q.group : '')}>{q ? <><span className="ic"><BeatQuestAvatarArt x={q.x} /></span><small>{beatQuestAvatarGroupName(q)}</small></> : <b>全部</b>}</button>)}</div>
++            <BeatQuestKitSub className={nf ? 'on' : ''} data-beat-quest-avatar-filter-open onClick={() => setSheet('filter')}>{nf ? `絞り込み ${nf}` : '絞り込み'}</BeatQuestKitSub></div>
++          <div className="bqav-g" ref={beatQuestMoreRef} data-beat-quest-avatar-list={list.length}>{list.map((q) => <button key={q.id} type="button" data-beat-quest-avatar-look={q.id} className={`mhqg-tile r${q.rarity}`} aria-pressed={q.id === pressed} aria-label={beatQuestAvatarRaw(q.x)} onClick={() => put(q.id)}><span className="ic"><BeatQuestAvatarArt x={q.x} /></span><i className="tr num">{BEAT_QUEST_WEAPON_ROMAN[q.rank]}</i></button>)}{list.length ? null : <p>この条件の見た目は、まだ持っていません</p>}</div>
++        </section>
++      </main>
++      {sheet === 'filter' ? <BeatQuestAvatarFilter value={f} ranks={[...new Set(all.map((q) => q.rank))].sort((a, b) => a - b)} count={(g) => pool.filter((q) => hit(q, g)).length} onApply={setF} onClose={() => setSheet('')} /> : null}
++      {sheet === 'see' ? <ModalSheet title="見せる所" onClose={() => setSheet('')}><BeatQuestWearPanel m={m} name={name} equip={equip} /></ModalSheet> : null}
++    </div>);
++};
++const BQAV_CSS = `
++.bqav>main{gap:5px}.bqav i,.bqav u{font-style:normal}.bqav p{margin:0}
++.bqav-st{position:relative;flex:1.15 1 0;min-height:150px;overflow:hidden;border:1px solid #826441}.bqav-st>.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 78%}
++.bqav-st .mon{position:absolute;inset:6px 92px 4px 0;container-type:size;display:flex;align-items:flex-end;justify-content:center}.bqav-st .mon img{--s:min(100cqh,118cqw);flex:none;width:var(--s);height:var(--s);max-width:none;max-height:none;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 3px #1a0d0699)}
++.bqav-st .nm{position:absolute;right:4px;top:5px;max-width:58%;padding:2px 12px 3px 6px;color:#2c1a0c;border:1px solid transparent;border-image:var(--gw-paper) 24 fill / 11px stretch}.bqav-st .nm p{display:flex;align-items:center;gap:6px;white-space:nowrap}.bqav-st .nm i{flex:none;width:42px;text-align:center;font-size:11px;line-height:16px;font-weight:900;color:#fff4de;background:#6b5233}.bqav-st .nm i.on{background:#b3261e}.bqav-st .nm b{font-size:13px;line-height:20px;font-weight:900;overflow:hidden;text-overflow:ellipsis}.bqav-st .nm span{font-size:11px;line-height:17px;font-weight:700;color:#5a4428;overflow:hidden;text-overflow:ellipsis}
++.bqav-st .ops{position:absolute;right:6px;bottom:6px;width:84px;display:grid;gap:5px}.mhqg.bqav .bqav-st .ops .bqk-btn{width:100%;height:44px;min-height:44px;padding:0;font-size:13px}
++.bqav-r{flex:1 1 0;min-height:0;min-width:0;display:flex;flex-direction:column;gap:5px}
++.bqav .bqgb-strip{--t:44px}.bqav .bqgb-strip .mhqg-tile.none{display:block;background:#1b130c80!important;border:0;border-bottom:1px dashed #ab937780;box-shadow:none}.bqav .bqgb-strip button.mhqg-tile::before{content:'';position:absolute;inset:-15px -2px 0}.bqav .bqgb-strip .mei{position:absolute;right:1px;bottom:1px;z-index:3;width:16px;height:16px;display:grid;place-items:center;font:900 10px/1 serif;color:#ffe9c4;background:#a8231b;border:1px solid #f4c65c;border-radius:3px;transform:rotate(-6deg)}
++.bqav-k{flex:none;display:grid;grid-template-columns:minmax(0,1fr) 82px;gap:6px;align-items:end}.bqav-k .ks{display:flex;gap:4px;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none}.bqav-k .ks::-webkit-scrollbar{display:none}
++.bqav-k .ks button{position:relative;flex:0 0 46px;height:48px;margin:0;padding:0;color:#ffefd2;background:#1b130cd9;border:0;border-bottom:3px solid #59422a;text-align:center}.bqav-k .ks button .ic{position:absolute;left:8px;top:1px;width:30px;height:30px}.bqav-k .ks button .ic :is(img,svg){width:100%;height:100%;object-fit:contain}.bqav-k .ks small{position:absolute;left:0;right:0;bottom:0;font-size:10px;line-height:14px;font-weight:700;white-space:nowrap;letter-spacing:-.04em}.bqav-k .ks b{font-size:13px;font-weight:900}.bqav-k .ks button[aria-pressed="true"]{color:#fff;background:#4d3f2d;border-bottom-color:#fde047}
++.mhqg.bqav .bqav-k .bqk-btn{height:46px;min-height:46px;padding:0;font-size:12px}.mhqg.bqav .bqav-k .bqk-btn.on{color:#ffe08a}
++.bqav-g{position:relative;flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px;align-content:start;padding:3px 3px 8px}.mhqg.bqav .bqav-g .mhqg-tile{position:relative;height:62px;margin:0}.bqav-g .tr{position:absolute;right:2px;bottom:2px;z-index:2;min-width:16px;padding:0 4px;text-align:center;font:900 11px/16px sans-serif;color:#fff;background:#000b;border-radius:8px}.mhqg.bqav .bqav-g .mhqg-tile[aria-pressed="true"]{outline:3px solid #fde047;outline-offset:-1px}.bqav-g>p{grid-column:1/-1;padding:16px 0;text-align:center;font-size:13px;color:#e3d0b0}
++@media(orientation:portrait) and (max-height:700px){.bqav-st{flex-basis:0;min-height:160px}.bqav .bqgb-strip{--t:38px}.bqav-st .ops{gap:3px;bottom:4px}}
++@media(max-width:345px){.bqav .bqgb-strip{--t:34px;gap:3px}.bqav-k{grid-template-columns:minmax(0,1fr) 72px}.bqav-st .ops{width:76px;right:4px}.bqav-st .mon{right:80px}.bqav-g{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.mhqg.bqav .bqav-g .mhqg-tile{height:56px}}`;
++const BQAV_WIDE_CSS = `
++.bqav>main{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1fr);gap:0 10px}.bqav-st{min-height:0}.bqav .bqgb-strip{--t:40px}.bqav-g{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}.mhqg.bqav .bqav-g .mhqg-tile{height:56px}`;
+diff --git a/monster-hero/src/parts/39-beat-quest-gear-board.jsx b/monster-hero/src/parts/39-beat-quest-gear-board.jsx
+index 07897602..3e2c5429 100644
+--- a/monster-hero/src/parts/39-beat-quest-gear-board.jsx
++++ b/monster-hero/src/parts/39-beat-quest-gear-board.jsx
+@@ -169,13 +169,13 @@ const BeatQuestGearBoard = ({ st, m, story, stats, mine, gc, gcByUid, storyLayou
+   // 着けた姿と比べ(39-beat-quest-gear-mirror.jsx)。選んだ物の中身は、ここで全部読める(一覧の行は短い)。一覧の先頭の3つは、先に着せておく
+   const mirror = () => {
+     if (!sel) return <section className="bqgb-d bqk-paper"><p className="msg">{list.length ? 'その装備は、もうありません。一覧から選び直せます。' : `${cur ? kindOf(cur) : '装備'}は、クエストの戦利品で手に入ります。`}</p></section>;
+-    const ok = !sel.no && !sel.on, x = sel.x, parts = (y) => [...new Set([now, y].map(beatQuestMirrorPart).filter(Boolean))], show = parts(x), home = beatQuestMirrorDress(m, baseGear, show), after = ok ? beatQuestMirrorDress(m, sel.gear, show) : home;
++    const ok = !sel.no && !sel.on, x = sel.x, parts = (y) => [...new Set([now, y].map(beatQuestMirrorPart).filter(Boolean))], show = parts(x), home = beatQuestMirrorDress(m, baseGear, show, cur.id), after = ok ? beatQuestMirrorDress(m, sel.gear, show, cur.id) : home;
+     const lookOf = (q) => { const a = q.wield || q.worn ? BEAT_QUEST_WIELD.look(q) : null; return a ? a.look || a.key : ''; }, hid = ok && show.some((p) => (p === 'weapon' ? !BEAT_QUEST_WIELD.shown({ ...home, tryOn: null }) : !beatQuestWearShown(key, p)));
+     const cap = (y) => { const T = isArm ? techOf(y) : null, two = isArm && y && beatQuestArmTechs(y, m.sp)[1]; return T ? <><b className="nm">{T.name}</b><span className="fl"><span data-beat-quest-mirror-rank={beatQuestTechRank(T)}>技ランク{beatQuestTechRank(T)}</span><span>威力 {beatQuestPowText(T)}</span><span>ガッツ {T.guts}</span></span><span>{beatQuestFxCut(T.say)}</span>{y ? <span className="fl" data-beat-quest-arm-stat>{beatQuestArmStatText(y).map((v) => <span key={v}>{v}</span>)}<BeatQuestAiLines w={y} short /></span> : null}{two ? <span className="fl" data-beat-quest-other-tech>{[two.name, two.help ? '支援' : `威力 ${beatQuestPowText(two)}`, `ガッツ ${two.guts}`].map((v) => <span key={v}>{v}</span>)}</span> : null}{y ? <span className="fl"><span>{rarTag(y)}{plainName(y)}</span></span> : null}</>
+       : <><b className="nm">{rarTag(y)}{y ? nameOf(y) : 'なし'}</b>{y ? <span className="fl">{(beatQuestGearSays(y, st.farm).length ? beatQuestGearSays(y, st.farm) : ['能力だけが上がる']).map((v) => <span key={v}>{beatQuestFxCut(v)}</span>)}</span> : null}</>; };
+     const P = (t, c, a) => (t ? <p key={t} className={c} {...a} style={JA_WRAP_STYLE}>{jaWrap(t)}</p> : null);
+     const msg = sel.no ? sel.tell.split('|').map((t) => P(t, 'msg', { 'data-beat-quest-board-no': '' })) : <>{bad ? <p className="msg" role="alert">{bad}</p> : null}{sel.own && sel.own.key !== key ? P(`${kid(sel.own.key)}から外して付け替える`, 'msg') : null}{P(loses(sel), 'msg', { 'data-beat-quest-board-lose': '' })}</>;
+-    const ahead = list.filter((c) => c.gear && !c.on).slice(0, 3).map((c) => beatQuestMirrorDress(m, c.gear, parts(c.x)));
++    const ahead = list.filter((c) => c.gear && !c.on).slice(0, 3).map((c) => beatQuestMirrorDress(m, c.gear, parts(c.x), cur.id));
+     return <BeatQuestMirror data-arm={isArm ? '1' : '0'} bg={beatQuestLabMode(story) ? BEAT_QUEST_LAB_BG : 'images/story-bg/forest_night.jpg'} data-beat-quest-board-detail={sel.uid || ''} label={sel.uid === null ? '外した後' : '替えた後'} ahead={ahead}
+       now={{ m: home, cap: cap(now) }} next={{ m: after, uid: sel.uid || 'none', cap: cap(x) }} hid={hid} why={sel.no ? sel.no : sel.on ? '今の装備' : beatQuestMirrorWhy({ m, now, next: x, sub: isArm && cur.at > 0, same: lookOf(home) === lookOf(after) })}
+       score={sel.no ? <span /> : <div className="vd"><BeatQuestScore label="総合力" now={sel.force.now} next={sel.on ? null : sel.force.next} />{sel.on ? null : <><i hidden data-beat-quest-force-diff={sel.force.d} /><span className="tm" data-beat-quest-force-diff={sel.team.d}>チーム<BeatQuestDelta d={sel.team.d} zero /></span></>}{isArm || sel.on ? null : <span className="mo">{[...sel.rows].filter((r) => r.d).slice(0, 4).map((r) => <span key={r.label}>{r.label}<BeatQuestDelta d={r.d} good={r.good} zero /></span>)}</span>}</div>}
+diff --git a/monster-hero/src/parts/39-beat-quest-gear-mirror.jsx b/monster-hero/src/parts/39-beat-quest-gear-mirror.jsx
+index a09ed1f7..47b956c3 100644
+--- a/monster-hero/src/parts/39-beat-quest-gear-mirror.jsx
++++ b/monster-hero/src/parts/39-beat-quest-gear-mirror.jsx
+@@ -5,7 +5,7 @@ const BEAT_QUEST_MIRROR_PX = 300; // 焼く大きさ。ほかの画面(BEAT_QUES
+ // 見える所: 武器は 'weapon'・防具とアクセは 39-beat-quest-wear-kit.jsx の部位。姿に出ない品は ''
+ const beatQuestMirrorPart = (x) => { if (!x) return ''; if (x.form) return 'weapon'; const a = typeof beatQuestWearNameOf === 'function' ? beatQuestWearNameOf(x) : null; return a ? beatQuestWearPart(a[0]) : ''; };
+ // 装備一式 gear を着けた隊員。show の部位は、「装備の表示」で消していても見せる
+-const beatQuestMirrorDress = (m, gear, show) => ({ ...beatQuestOutfit(m, gear), tryOn: show });
++const beatQuestMirrorDress = (m, gear, show, slot = '') => ({ ...beatQuestOutfit(m, slot && typeof beatQuestAvatarBare === 'function' ? beatQuestAvatarBare(gear, beatQuestMemberKey(m), slot) : gear), tryOn: show }); // slot … いま替えている枠。見た目を替えていても、本当の装備の絵で見せる
+ const beatQuestMirrorKey = (m, colors, before) => { const a = m.wield || m.worn ? BEAT_QUEST_WIELD.look(m) : null; return { arm: a, key: beatQuestArtKey('body', m.sp, colors, BEAT_QUEST_MIRROR_PX, before, a) }; };
+ // 候補に替えても姿が変わらないわけ(変わる時は '')
+ const beatQuestMirrorWhy = ({ m, now, next, sub, same }) => {
+diff --git a/monster-hero/src/parts/39-beat-quest-slots.jsx b/monster-hero/src/parts/39-beat-quest-slots.jsx
+index 6bd24c10..91b3685c 100644
+--- a/monster-hero/src/parts/39-beat-quest-slots.jsx
++++ b/monster-hero/src/parts/39-beat-quest-slots.jsx
+@@ -8,11 +8,11 @@ const BEAT_QUEST_SLOT_REPLAYS = BEAT_QUEST_SLOT_PREFIX + 'replays_v1';
+ const BEAT_QUEST_SLOT_PERKS = BEAT_QUEST_SLOT_PREFIX + 'perks_v1';
+ const BEAT_QUEST_SLOT_PRIVATE = new Set([
+   'starter_v2', 'party_v2', 'tavern_v2', 'story_v2', 'tutorial_v2', 'guide_v1', 'train_intro_v1', 'resume_v1', 'replays_v1',
+-  'wield_v2', 'wield_sub_v2', 'wield_v3', 'story_equip_v1', 'bag_loadout_v2', 'tx_v2', 'tavern_tx_v2', 'played_v1', 'perks_v1',
++  'wield_v2', 'wield_sub_v2', 'wield_v3', 'story_equip_v1', 'bag_loadout_v2', 'tx_v2', 'tavern_tx_v2', 'played_v1', 'perks_v1', 'avatar_v1',
+ ].map((s) => BEAT_QUEST_SLOT_PREFIX + s));
+ const BEAT_QUEST_SLOT_SHARED = new Set([
+   'weapons_v2', 'weapons_v3', 'bag_v2', 'bag_armor_v2', 'bag_book_v2', 'combo_v1', 'farm_v1',
+-  'weekly_v2', 'train_daily_v1', 'best_v2', 'tech_rate_v1', 'ui_v2',
++  'weekly_v2', 'train_daily_v1', 'best_v2', 'tech_rate_v1', 'ui_v2', 'looks_v1',
+ ].map((s) => BEAT_QUEST_SLOT_PREFIX + s));
+ // 公開時にも名前が変わらない成績とオプション。
+ for (const key of ['mh_beat_quest_rank_v1', 'mh_beat_quest_record_rank_v1', 'mh_beat_quest_visit_sent_v1', 'mh_beat_quest_play_v1', 'mh_beat_quest_volume_v1', 'mh_beat_quest_wield_see_v1', 'mh_beat_quest_wear_see_v1']) BEAT_QUEST_SLOT_SHARED.add(key);
+diff --git a/monster-hero/src/parts/39-beat-quest-status.jsx b/monster-hero/src/parts/39-beat-quest-status.jsx
+index 44a65a90..6a004b45 100644
+--- a/monster-hero/src/parts/39-beat-quest-status.jsx
++++ b/monster-hero/src/parts/39-beat-quest-status.jsx
+@@ -15,6 +15,7 @@ const BeatQuestStatusScreen = ({ st, story, first = '', onBack, onGear = null })
+   const set = React.useMemo(() => beatQuestArmTechSet(party, equip, at), [st, id]);
+   if (view === 'share') return <BeatQuestShareScreen backLabel="ステータスへ" st={st} first={id} wide={wide} onBack={back} />;
+   if (view === 'perk') return <BeatQuestPerkScreen backLabel="ステータスへ" st={st} story={story} first={id} wide={wide} onBack={back} />;
++  if (view === 'avatar') return <BeatQuestAvatarScreen st={st} first={id} onBack={back} />;
+   if (view === 'combo') return <BeatQuestComboList backLabel="ステータスへ" st={st} onBack={back} />;
+   const row = (Object.hasOwn(st.armWield, id) && st.armWield[id]) || [], arms = row.map((u) => st.arms.items.find((w) => w.uid === u)).filter(Boolean);
+   const X = beatQuestExOf(m.sp), best = arms.some((w) => beatQuestArmBest(m.sp, w)), shared = st.farmOk ? st.farm.exp : 0;
+@@ -34,7 +35,7 @@ const BeatQuestStatusScreen = ({ st, story, first = '', onBack, onGear = null })
+             <div className="mon" data-bq-room="one"><BeatQuestBody m={m} wear={equip} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} /></div>
+             <p className="nm" style={{ '--n': Math.max(1, beatQuestNmFit(name).style['--n']) }}><BeatQuestElementIcon el={beatQuestMemberStats(m).el} size={40} /><b>{name}</b></p>
+             <div className="ops"><BeatQuestKitSub data-beat-quest-gear-look="name" onClick={() => look('name')}>名前</BeatQuestKitSub><BeatQuestKitSub data-beat-quest-gear-look="dye" onClick={() => look('dye')}>染める</BeatQuestKitSub>
+-              {armsOn && BEAT_QUEST_WIELD.on() && (BEAT_QUEST_GRIP.has(m.sp) || (BEAT_QUEST_WEAR_IN.has && BEAT_QUEST_WEAR_IN.has(m.sp))) ? <BeatQuestKitSub data-beat-quest-status-see onClick={() => setSee(true)}>{BEAT_QUEST_WEAR_IN.Panel ? '装備の表示' : '武器の表示'}</BeatQuestKitSub> : null}</div></div>
++              {armsOn && BEAT_QUEST_WIELD.on() && (BEAT_QUEST_GRIP.has(m.sp) || (BEAT_QUEST_WEAR_IN.has && BEAT_QUEST_WEAR_IN.has(m.sp))) ? <BeatQuestKitSub data-beat-quest-status-see onClick={() => (beatQuestAvatarOn() ? setView('avatar') : setSee(true))}>{beatQuestAvatarOn() ? '見た目' : BEAT_QUEST_WEAR_IN.Panel ? '装備の表示' : '武器の表示'}</BeatQuestKitSub> : null}</div></div>
+           <div className="bqs-nums" data-beat-quest-gear-stats><BeatQuestForceCells st={st} id={id} />{BQG_STAT_ROWS.map(([k, label]) => <div key={k}><span>{label}</span><b className="num">{stats[k].toLocaleString()}</b></div>)}</div>
+           <div className="bqs-exp" data-beat-quest-status-exp><div className="lv"><span>Lv.</span><b className="num">{lv.lv}</b></div>
+             <div className="bar"><p><span>次の Lv まで</span><b className="num">{Math.max(0, lv.need - lv.into).toLocaleString()}</b></p><i><u style={{ width: `${Math.min(100, Math.round(lv.into / lv.need * 100))}%` }} /></i>{shut ? null : <p><span>共有経験値</span><b className="num">{shared.toLocaleString()}</b></p>}</div>
+diff --git a/monster-hero/src/parts/39-beat-quest-visit.jsx b/monster-hero/src/parts/39-beat-quest-visit.jsx
+index 40e9c16f..52f587c4 100644
+--- a/monster-hero/src/parts/39-beat-quest-visit.jsx
++++ b/monster-hero/src/parts/39-beat-quest-visit.jsx
+@@ -30,7 +30,7 @@ const beatQuestVisitWire = (st, story) => {
+       g: [g && g.armor, ...[0, 1, 2].map((i) => g && g.acc && g.acc[i])].map((u) => { const x = u ? items.get(u) : null; return x ? [x.base, bqvInt(x.armorTier, 99), x.rarity, bqvInt(x.plus, 999), Math.max(1, bqvInt(x.star, 99)), bqvInt(beatQuestGcDup(equip.farm || st.farm, x.uid), 999), bqvInsc(x.insc)] : 0; }),
+       h: [...(!hold.all || hold.off.includes(key) ? ['weapon'] : []), ...BEAT_QUEST_WEAR_PARTS.map(([p]) => p).filter((p) => see.all.includes(p) || off.includes(p))],
+       q: beatQuestArmTechSet(P, equip, no).list.map((t) => { const a = /^wa:([\w-]+?)(:2)?$/.exec(t.id), i = a ? row.indexOf(a[1]) : -1; return a ? (i >= 0 ? `w${i}${a[2] || ''}` : '') : t.id; }).filter((x) => BQV_TECH_RE.test(x)).slice(0, 4),
+-      k: beatQuestPerkList(perks, key, m.sp, lv).map((x) => [x.step, x.id]) };
++      k: beatQuestPerkList(perks, key, m.sp, lv).map((x) => [x.step, x.id]), ...beatQuestAvatarWire(key) };
+   }) };
+ };
+ // 中身のしるし(同じ中身を2回送らないため)
+@@ -95,7 +95,7 @@ const beatQuestVisitReadOf = (raw) => {
+     perks[key] = Object.fromEntries(bqvArr(x.k, 10).filter((p) => Array.isArray(p) && Number.isInteger(p[0]) && typeof p[1] === 'string').map((p) => [p[0], p[1]]));
+     return { m: { sp: x.s, from: `v${i}`, exp: beatQuestExpAtLv(lv), ...(bqvInt(x.a, 2) ? { aw: bqvInt(x.a, 2) } : {}), ...(name ? { name } : {}), ...(colors.some(Boolean) ? { colors } : {}) }, lv, force: bqvInt(x.f, 1e7), stats: bqvArr(x.p, 4).map((v) => bqvInt(v, 1e6)), open: Math.max(1, bqvInt(x.o, 4)), w: [0, 1, 2, 3].map((k) => w[k] || null), g, hide };
+   });
+-  const farm = { raw: { gearDup: dup } }, equip = { arms: { items: arms }, armWield: wield, armSlots: 4, farm, gear: { items }, loadout: {}, common: { gear: { items }, loadout: { dungeon: {}, quest: {} } }, storyEquip: { v: 1, importedFrom: 'bag_loadout_v2', members: worn }, talent: { perks } }, party = { members: list.map((x) => x.m), techs };
++  const farm = { raw: { gearDup: dup } }, equip = { arms: { items: arms }, armWield: wield, armSlots: 4, farm, gear: { items }, loadout: {}, common: { gear: { items }, loadout: { dungeon: {}, quest: {} } }, storyEquip: { v: 1, importedFrom: 'bag_loadout_v2', members: worn }, talent: { perks }, avatar: beatQuestAvatarUnwire(ms) }, party = { members: list.map((x) => x.m), techs };
+   list.forEach((x, i) => { // 姿: 相手が見せている部位だけを着せる。見る人の側の「装備の表示」は使わない(tryOn)
+     const d = beatQuestOutfit(x.m, equip); x.body = { ...d, ...(x.hide.includes('weapon') ? { wield: null } : {}), ...(d.worn ? { worn: d.worn.filter(([n]) => !x.hide.includes(beatQuestWearPart(n))) } : {}), tryOn: ['weapon', ...BEAT_QUEST_WEAR_PARTS.map(([p]) => p)] };
+     x.set = beatQuestArmTechSet(party, equip, i); });
+diff --git a/monster-hero/src/parts/39-beat-quest-wear-kit.jsx b/monster-hero/src/parts/39-beat-quest-wear-kit.jsx
+index d6a03447..7742e4a4 100644
+--- a/monster-hero/src/parts/39-beat-quest-wear-kit.jsx
++++ b/monster-hero/src/parts/39-beat-quest-wear-kit.jsx
+@@ -54,8 +54,8 @@ const beatQuestWearItems = (equip, key) => {
+   const bag = (equip && ((equip.common && equip.common.gear) || equip.gear)) || {}, by = new Map((Array.isArray(bag.items) ? bag.items : []).map((it) => [it.uid, it]));
+   const row = equip && equip.storyEquip && equip.storyEquip.members && equip.storyEquip.members[key], old = (equip && ((equip.common && equip.common.loadout && equip.common.loadout.quest && equip.common.loadout.quest[key]) || (equip.loadout && equip.loadout[key]))) || {};
+   const out = new Map();
+-  for (const uid of equip && equip.storyEquip ? [row && row.armor, ...((row && row.acc) || [])] : [old.chest, old.arm, old.charm, old.inst]) {
+-    const a = uid && by.has(uid) ? beatQuestWearNameOf(by.get(uid)) : null; if (a && !out.has(a[0])) out.set(...a);
++  for (const [i, uid] of (equip && equip.storyEquip ? [row && row.armor, ...((row && row.acc) || [])] : [old.chest, old.arm, old.charm, old.inst]).entries()) {
++    const it = uid && by.has(uid) ? by.get(uid) : null, a = it ? beatQuestWearNameOf(typeof beatQuestAvatarLook === 'function' ? beatQuestAvatarLook(equip, key, i ? `acc${i - 1}` : 'armor', it) : it) : null; /* 見た目だけ別の品にしている枠(39-beat-quest-avatar.jsx) */ if (a && !out.has(a[0])) out.set(...a);
+   }
+   return [...out];
+ };
+diff --git a/monster-hero/src/parts/39-beat-quest-wield.jsx b/monster-hero/src/parts/39-beat-quest-wield.jsx
+index 5ef0618c..68c35256 100644
+--- a/monster-hero/src/parts/39-beat-quest-wield.jsx
++++ b/monster-hero/src/parts/39-beat-quest-wield.jsx
+@@ -192,7 +192,7 @@ const BEAT_QUEST_WIELD = {
+   shown(m) { if (m.tryOn && m.tryOn.includes('weapon')) return true; /* 替える画面で試している間 */ const v = beatQuestWieldSee(); return v.all && !v.off.includes(beatQuestMemberKey(m)); },
+   // 戦いの始まりに、隊員へ持ち物を覚えさせる: m.wield = { hold: 1本目の技の id, by: { 技の id: [種類, 絵] } }。印が切の間は付けない
+   //   equip・key … 装備の見た目(39-beat-quest-wear-kit.jsx。印が切の間は何もしない)へ、防具とアクセを渡す時
+-  begin(m, arms, equip = null, key = '') { if (equip && beatQuestWieldOn() && typeof BEAT_QUEST_WEAR_IN === 'object' && BEAT_QUEST_WEAR_IN.begin) BEAT_QUEST_WEAR_IN.begin(m, equip, key); if (!beatQuestWieldOn() || !(Object.hasOwn(BEAT_QUEST_WIELD_KIDS, m.sp) || BEAT_QUEST_GRIP.has(m.sp)) || !arms.length) return; m.wield = { hold: `wa:${arms[0].uid}`, by: Object.fromEntries(arms.map((w) => [`wa:${w.uid}`, [w.form, w.dye ? BEAT_QUEST_ARM_DYE.art(beatQuestArmPlainArt(w), w) : bqgWeaponArt(w)]])) }; },
++  begin(m, arms, equip = null, key = '') { if (equip && beatQuestWieldOn() && typeof BEAT_QUEST_WEAR_IN === 'object' && BEAT_QUEST_WEAR_IN.begin) BEAT_QUEST_WEAR_IN.begin(m, equip, key); if (!beatQuestWieldOn() || !(Object.hasOwn(BEAT_QUEST_WIELD_KIDS, m.sp) || BEAT_QUEST_GRIP.has(m.sp)) || !arms.length) return; if (typeof beatQuestAvatarArms === 'function') arms = beatQuestAvatarArms(arms, equip, key); /* 見た目だけ別の武器にしている枠(39-beat-quest-avatar.jsx) */ m.wield = { hold: `wa:${arms[0].uid}`, by: Object.fromEntries(arms.map((w) => [`wa:${w.uid}`, [w.form, w.dye ? BEAT_QUEST_ARM_DYE.art(beatQuestArmPlainArt(w), w) : bqgWeaponArt(w)]])) }; },
+   // 装備の画面と入口: 体験版の3体に、いま付けている武器を持たせる(社長 r1223-676)。戦いと同じ焼いた絵を使う。武器なし・ほかの子は、そのままの m
+   dress(m, equip) { if (!beatQuestWieldOn() || !m || !equip || !equip.arms) return m; const x = { ...m }, key = beatQuestMemberKey(m); if (!BEAT_QUEST_GRIP.has(m.sp)) { if (typeof BEAT_QUEST_WEAR_IN !== 'object' || !BEAT_QUEST_WEAR_IN.begin) return m; BEAT_QUEST_WEAR_IN.begin(x, equip, key); return x.worn ? x : m; } /* ほかの子は、防具とアクセだけ */ this.begin(x, beatQuestArmsOf(equip.armWield, equip.arms, key, equip.armSlots || 1), equip, key); return x.wield || x.worn ? x : m; },
+   // 焼く1枚の注文: いま持つ1本に、見せる装備を足した物。装備の見た目が無い間は of と同じ
+diff --git a/monster-hero/src/parts/parts.json b/monster-hero/src/parts/parts.json
+index 2c6f8c28..c16757c5 100644
+--- a/monster-hero/src/parts/parts.json
++++ b/monster-hero/src/parts/parts.json
+@@ -630,6 +630,10 @@
+       "file": "39-beat-quest-outfit.jsx",
+       "role": "ビートクエストの「隊の1体 → 装備を着けた姿」の入口。全身を出す BeatQuestBody が必ずここを通る・お話に立つ子の姿の元 beatQuestCastMon・場面を開く前に着せておく beatQuestOutfitWarm。見せるだけで、保存・戦いの計算には触らない"
+     },
++    {
++      "file": "39-beat-quest-avatar.jsx",
++      "role": "装備の見た目だけを別の装備に替える(アバター)。印は BEAT_QUEST_AVATAR_RELEASE。強さ・技には触らない"
++    },
+     {
+       "file": "39-beat-quest-gear-mirror.jsx",
+       "role": "装備の付け替えで、候補を着けた姿をその場で大きく見せる部品 BeatQuestMirror。見せるだけで、保存・強さには触らない"
