@@ -54,6 +54,11 @@ const normal = async (browser, base) => {
   await page.evaluate(async (list) => { await MH_KEPT.del(list); }, pics.slice(0, 15).map(([p, f]) => `${p}?v=${f.v}`)); asked.length = 0;
   const done = await page.evaluate(() => ASSET_CACHE.download('beat')); r = await look(page);
   check('控えに無くても置き場にある物は、落とし直さずに控えへ戻す', done && asked.length === 0 && r.said === pics.length && r.keys === 0, `通信 ${asked.length}本・${tell(r)}`);
+  // 数えている間に、ほかの所(画面が使った絵を入れる sw.js)が足した物を落とさない
+  const mix = await page.evaluate(async () => { const k = 'images/まねの絵.webp?v=000000000000'; const keys = await MH_KEPT.rebuild(async () => { const list = await window.__real(); await MH_KEPT.add([k]); return list; }); const ok = keys.includes(k) && await MH_KEPT.has(k) && !!(await MH_KEPT.all()); await MH_KEPT.del([k]); return ok; });
+  check('控えを作り直している間に足された物も、控えに残る', mix);
+  const race = await page.evaluate(async () => { const k = (await window.__real())[0]; await MH_KEPT.rebuild(async () => { const list = await window.__real(); await MH_KEPT.del([k]); return list; }); return (await MH_KEPT.all()) === null; });
+  check('控えを作り直している間に消された時は、その控えを使わない', race); await look(page);
   // 置き場から、控えを通さずに消えた(前の版のタブの「端末から消す」・端末が消した)
   const lose = (list) => page.evaluate(async (names) => { const c = await caches.open('mh-assets-v1'); for (const [p, v] of names) await c.delete(new URL(`${encodeURI(p)}?v=${v}`, location.href).href); }, list.map(([p, f]) => [p, f.v]));
   await lose(pics.slice(0, 35)); r = await look(page); check('まとめて消えていたら、抜き取りで気づいて数え直す', right(r) && r.keys === 1, tell(r));
@@ -74,6 +79,22 @@ const normal = async (browser, base) => {
   await sw('mh-asset-prune'); const gone = async () => { const real = new Set(await page.evaluate(() => window.__real())); return [pics[0], pics[1]].every(([p, f]) => !real.has(`${p}?v=${f.v}`)) && real.has(`${pics[2][0]}?v=${pics[2][1].v}`); };
   check('公開の後の掃除は、数え直さずに古い物だけを消す', await gone() && was !== null && (await sw('spy')) === was, `数え直し ${was}→${await sw('spy')}`);
   man = full;
+  // 「用意している間」に「やめる」(点検の宿題 2027-01-02)。数え直しに3秒かかる端末のまね
+  const quit = await page.evaluate(async () => {
+    await ASSET_CACHE.remove('beat'); const all = MH_KEPT.all; MH_KEPT.all = async () => { await new Promise((r) => setTimeout(r, 3000)); return all(); };
+    const t = performance.now(), run = ASSET_CACHE.download('beat'); await new Promise((r) => setTimeout(r, 100)); const was = !!(ASSET_CACHE.job && ASSET_CACHE.job.preparing); ASSET_CACHE.cancel();
+    const ms = performance.now() - t, left = ASSET_CACHE.job, puts = (await window.__real()).length; const ok = await run; await new Promise((r) => setTimeout(r, 500)); MH_KEPT.all = all; return { was, ms: Math.round(ms), left, ok, more: (await window.__real()).length - puts };
+  });
+  check('用意の間に「やめる」を押すと、数え直しを待たずに止まり、後から取り始めない', quit.was && quit.ms < 1000 && quit.left === null && quit.ok === false && quit.more === 0, JSON.stringify(quit));
+  // 「消す」の最中に、すぐ押し直す(点検の宿題 2027-01-02)。1本消すのに50msかかる端末のまね
+  await page.evaluate(() => ASSET_CACHE.download('beat')); const again = await page.evaluate(async () => {
+    const P = Cache.prototype, d = P.delete; P.delete = async function (...a) { await new Promise((r) => setTimeout(r, 50)); return d.apply(this, a); };
+    const gone = ASSET_CACHE.remove('beat'); await new Promise((r) => setTimeout(r, 300)); void ASSET_CACHE.refreshStatus(); const ok = await ASSET_CACHE.download('beat'); await gone; P.delete = d; return ok;
+  }); r = await look(page);
+  check('「消す」の最中にすぐ押し直しても、全部入り直す', again === true && right(r) && r.said === pics.length, tell(r));
+  // ダウンロードの最中に「消す」→ 消した後に書きこまれて残らない
+  const clean = await page.evaluate(async () => { await ASSET_CACHE.remove('beat'); const run = ASSET_CACHE.download('beat'); while (!(ASSET_CACHE.job && ASSET_CACHE.job.done > 3)) await new Promise((r) => setTimeout(r, 5)); await ASSET_CACHE.remove('beat'); await run; return ASSET_CACHE.status.packs.beat.haveCount; }); r = await look(page);
+  check('ダウンロードの最中に「消す」を押しても、残らない', clean === 0 && right(r) && r.said === 0, tell(r));
   // 置き場ごと消えた(端末が空きを作った・設定で切にした)
   await page.evaluate(async () => { for (const n of await caches.keys()) await caches.delete(n); }); r = await look(page);
   check('置き場ごと消えたら、控えが残っていても「ある」と言わない', r.said === 0 && r.real === 0, tell(r));

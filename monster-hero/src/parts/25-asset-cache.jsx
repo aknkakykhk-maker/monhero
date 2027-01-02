@@ -195,7 +195,7 @@ const ASSET_CACHE = (() => {
     status = { ...status, supported: supported() };
     if (!status.supported) { emit(); return status; }
     const m = await ensureManifest();
-    let have = new Set(), read = true; counted = true;
+    let have = new Set(), read = true, recent = false; counted = true;
     try {
       // window.caches.open は無ければ空の置き場を作ってしまうので、あるときだけ開く
       if (!(await window.caches.has(ASSET_CACHE_NAME))) throw new Error('none');
@@ -203,14 +203,15 @@ const ASSET_CACHE = (() => {
       await keepFlush();
       // 控えを書けない端末(置き場がいっぱい・記録が使えない)では、この画面で前に数えた物を10分まで使う。どちらも、抜き取りで確かめてから
       const saved = (await MH_KEPT.all()) || (kept && Date.now() - keptAt < 600000 ? { keys: kept } : null);
-      if (saved && await sampled(cache, m, saved.keys)) { have = saved.keys; counted = false; }
+      // 10分のうちに全部数えていれば、控えに無い物は置き場にも無い(その後に入れた物は、控えにも足している)
+      if (saved && await sampled(cache, m, saved.keys)) { have = saved.keys; counted = Date.now() - keptAt < 600000; recent = true; }
       else have = new Set(await MH_KEPT.rebuild(async () => {
         const root = new URL('./', window.location.href).pathname.length, keys = [];
         for (const req of await cache.keys()) { const url = new URL(req.url); keys.push(`${decodeURIComponent(url.pathname.slice(root))}?v=${url.searchParams.get('v')}`); }
         return keys;
       }));
     } catch (e) { read = !!e && e.message === 'none'; }
-    if (counted) keptAt = Date.now();
+    if (!recent) keptAt = Date.now();
     kept = read ? have : null;
     const packs = {}, where = new Map();
     if (m) {
@@ -266,11 +267,13 @@ const ASSET_CACHE = (() => {
   };
 
   // ---- まとまりのダウンロード ----
-  const download = async (packId) => {
+  let running = Promise.resolve(), removing = null;
+  const runDownload = async (packId) => {
     if (job || !settings.enabled || !supported() || !ASSET_PACKS.some(p => p.id === packId && assetPackOpen(p))) return false;
     // 最初の await より前に job を置く(2つ同時に始めると、進み具合を取り合う)
     const j = job = { packId, preparing: true, total: 0, done: 0, bytesTotal: 0, bytesDone: 0, failed: 0, cancel: false, error: null };
     emit();
+    if (removing) await removing; // 消し終わるまで待つ(消えていく物を「ある」と数えないため)
     const m = await ensureManifest();
     if (!m || j.cancel) { if (job === j) job = null; emit(); return false; }
     try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {}
@@ -334,10 +337,14 @@ const ASSET_CACHE = (() => {
     await refreshStatus(true);
     return !j.cancel && !j.error && !j.failed;
   };
-  const cancel = () => { if (job) { job.cancel = true; stopInflight(); emit(); } };
-  const remove = async (packId) => {
+  // 用意の間(始めの数え直しは何秒もかかる事がある)なら、待たずにその場で終わる。後から戻ってきた runDownload は、cancel を見て何もせずに返る
+  const cancel = () => { if (job) { job.cancel = true; if (job.preparing) job = null; stopInflight(); emit(); } };
+  const download = (packId) => { const run = runDownload(packId); if (job) running = run.catch(() => {}); return run; };
+  // 消すのは1つずつ。ダウンロード中なら、取っている途中の物が終わるのを待ってから消す(消した後に書きこまれて残らないように)
+  const remove = (packId) => { const run = (removing || Promise.resolve()).then(() => runRemove(packId)), mine = run.catch(() => {}).then(() => { if (removing === mine) removing = null; }); removing = mine; return run; };
+  const runRemove = async (packId) => {
     if (!supported()) return;
-    if (job) cancel();
+    if (job) { const last = job.preparing ? null : running; cancel(); await last; }
     const m = await ensureManifest();
     kept = null;
     try {
@@ -345,9 +352,11 @@ const ASSET_CACHE = (() => {
       if (packId === 'all' || !m) {
         await MH_KEPT.drop();
         for (const req of await cache.keys()) await cache.delete(req);
+        await MH_KEPT.drop();
       } else {
         await keepFlush(); await MH_KEPT.del(filesOfPack(m, packId).map(([path, f]) => keyOf(path, f.v)));
         for (const [path, f] of filesOfPack(m, packId)) await cache.delete(absKey(path, f.v));
+        await MH_KEPT.del(filesOfPack(m, packId).map(([path, f]) => keyOf(path, f.v))); // 消している間に、ほかの所が数えて控えを作り直していても残らないように、もう1度
       }
     } catch (e) {}
     await refreshStatus(true);

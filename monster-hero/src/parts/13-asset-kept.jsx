@@ -51,19 +51,26 @@ const MH_KEPT = (() => {
   // ★消すのは、置き場から消す前。消せなければ、控えごと使えなくする
   const del = (keys) => (keys.length ? tx('readwrite', (kept, state) => { for (const k of keys) kept.delete(k); ask(state.get('s'), (s) => state.put({ ...s, dels: ((s && s.dels) || 0) + 1 }, 's')); }).catch(drop) : Promise.resolve());
   const note = (more) => tx('readwrite', (kept, state) => { ask(state.get('s'), (s) => { if (s) state.put({ ...s, ...more }, 's'); }); }).catch(() => {});
-  // list() が置き場を全部数えて返した並びで作り直す。数えている間に誰かが消した時は、控えにしない。並びはいつも返す
+  // list() が置き場を全部数えて返した並びで作り直す。並びはいつも返す。
+  // ・控えは、数え始める前に空にする。数えている間に足された物(画面が使った絵など)は、そのまま残る
+  // ・数えている間に誰かが消した時は、控えとして使わない
   const rebuild = async (list) => {
     let before = -1;
-    try { const s = (await tx('readonly', (kept, state, out) => { ask(state.get('s'), (v) => { out.s = v; }); })).s; before = (s && s.dels) || 0; } catch (e) { /* 控えが使えない端末 */ }
+    try {
+      await drop();
+      const s = (await tx('readwrite', (kept, state, out) => { kept.clear(); ask(state.get('s'), (v) => { out.s = v; }); })).s; before = (s && s.dels) || 0;
+    } catch (e) { /* 控えが使えない端末 */ }
     const keys = await list();
     if (before >= 0) try {
       const m = `${Date.now()}-${Math.random()}`, now = Date.now();
       await (await caches.open(META)).put(MARK, new Response(m));
-      await tx('readwrite', (kept, state) => { ask(state.get('s'), (s) => {
+      const r = await tx('readwrite', (kept, state, out) => { ask(state.get('s'), (s) => {
         if (((s && s.dels) || 0) !== before) return;
-        kept.clear(); for (const k of keys) kept.put(1, k);
+        for (const k of keys) kept.put(1, k);
         state.put({ dels: before, mark: m, fullAt: now, sweptAt: now, part: 0 }, 's');
+        ask(kept.getAllKeys(), (all) => { out.keys = all; });
       }); });
+      if (r.keys) return r.keys;
     } catch (e) { /* 次に要る時、また数える */ }
     return keys;
   };
