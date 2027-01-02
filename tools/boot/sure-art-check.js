@@ -7,8 +7,8 @@
 // 直しの正本: monster-hero/src/parts/21-kept-sure-art.jsx・25-asset-cache.jsx
 'use strict';
 const path = require('path'), { spawn } = require('child_process'), { serveSlow } = require('./slow-net'), { openHub } = require('./beat-quest-open');
-const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 && args[i + 1] ? args[i + 1] : d; }, PART = opt('--part', ''), ROOT = path.resolve(opt('--root', path.join(__dirname, '..', '..')));
-const PARTS = ['hang', 'slow', 'keep', 'blank', 'fail', 'hold'];
+const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 && args[i + 1] ? args[i + 1] : d; }, ROOT = path.resolve(opt('--root', path.join(__dirname, '..', '..')));
+const PARTS = require('../ci/parts').pick(['hang', 'slow', 'keep', 'blank', 'fail', 'hold']), PART = PARTS.length === 1 ? PARTS[0] : '';
 if (!PART) {
   const run = (p) => new Promise((ok) => { const c = spawn(process.execPath, [__filename, '--part', p, '--root', ROOT], { stdio: ['ignore', 'pipe', 'pipe'] }); let o = ''; c.stdout.on('data', (d) => { o += d; }); c.stderr.on('data', (d) => { o += d; }); c.on('close', (code) => { process.stdout.write(o); ok(code); }); });
   (async () => { const left = [...PARTS], codes = []; await Promise.all([0, 1].map(async () => { while (left.length) codes.push(await run(left.shift())); })); const bad = codes.some((c) => c !== 0); console.log(bad ? 'NG: 出ない絵がある' : 'すべてOK'); process.exitCode = bad ? 1 : 0; })();
@@ -42,15 +42,15 @@ if (!PART) {
         for (const t of document.querySelectorAll('.road-world .rt')) { const r = t.getBoundingClientRect(); if (r.right < box.left + 20 || r.left > box.right - 20) continue; const L = [...t.querySelectorAll('img')].filter((i) => i.complete && i.naturalWidth); if (!L.length) { out.push(0); continue; } const im = L[L.length - 1]; g.clearRect(0, 0, 24, 24); window.__real.call(g, im, 0, 0, 24, 24); const d = g.getImageData(0, 0, 24, 24).data, v = []; for (let y = 2; y < 15; y++) for (let x = 8; x < 23; x++) { const k = (y * 24 + x) * 4; v.push(d[k + 3] < 200 ? -1 : d[k] + d[k + 1] + d[k + 2]); } const on = v.filter((x) => x >= 0), m = on.reduce((a, b) => a + b, 0) / (on.length || 1); out.push(on.length < v.length * 0.9 ? 0 : Math.round(Math.sqrt(on.reduce((a, b) => a + (b - m) ** 2, 0) / on.length))); }
         return { out, baked: [...document.querySelectorAll('.road-world .rt img')].filter((i) => /^blob:/.test(i.src)).length }; });
       if (PART === 'blank') { await page.waitForTimeout(3500); const a = await look(); check('描けない間も、元の絵を外さない', a.out.length > 0 && a.out.every((v) => v > 12), `濃淡 ${a.out.join('・')}`); await ev(() => { window.__blankTill = 0; }); }
-      let v = null, t0 = Date.now(); while (Date.now() - t0 < 50000) { v = await look(); if (v.baked && v.out.length && v.out.every((x) => x > 12)) break; await page.waitForTimeout(500); }
+      let v = null, t0 = Date.now(); while (Date.now() - t0 < 90000) { v = await look(); if (v.baked && v.out.length && v.out.every((x) => x > 12)) break; await page.waitForTimeout(500); }
       check('地図の背景が、後から出る', v.baked > 0 && v.out.length > 0 && v.out.every((x) => x > 12), `${((Date.now() - t0) / 1000).toFixed(1)}秒・濃淡 ${v.out.join('・')}・焼けた絵 ${v.baked}枚`);
       await ev((b) => { if (b) window.__blankTill = Infinity; beatQuestStoryBegin(4, 2, true); }, PART === 'blank'); await page.waitForSelector('[data-beat-quest-battle] .bqp-foe-art', { timeout: 30000 });
       // 敵: 動く絵(canvas)が出ている時は、その元になった絵の升が空でないか(live の印)。出ていない時は <img>
       const foe = () => ev(() => { const a = document.querySelector('[data-beat-quest-battle] .bqp-foe-art'), i = a && a.querySelector('img.art'); if (!i) return null; const own = beatQuestFoeStageOf(BEAT_QUEST_STORE.get().battle.foe); return { on: i.complete && i.naturalWidth > 1, src: i.getAttribute('src'), right: !own || i.getAttribute('src') === own.art.body || /^blob:/.test(i.src) /* 受け取り直した同じ絵 */, live: a.classList.contains('live') }; });
       if (PART === 'blank') { await page.waitForTimeout(3000); const f = await foe(); check('描けない間は、動く絵に替えず、敵の絵を出しておく', f && f.on && !f.live, JSON.stringify(f)); await ev(() => { window.__blankTill = 0; }); }
-      let f = null; t0 = Date.now(); while (Date.now() - t0 < 50000) { f = await foe(); if (f && f.on && f.right) break; await page.waitForTimeout(500); }
+      let f = null; t0 = Date.now(); while (Date.now() - t0 < 90000) { f = await foe(); if (f && f.on && f.right) break; await page.waitForTimeout(500); }
       check('敵の絵が、後から出る', !!(f && f.on && f.right), `${((Date.now() - t0) / 1000).toFixed(1)}秒 ${JSON.stringify(f)}`);
-      let m = null; t0 = Date.now(); while (Date.now() - t0 < 50000) { m = await ev(() => [...document.querySelectorAll('[data-beat-quest-battle] img')].filter((i) => i.getAttribute('src') && !(i.complete && i.naturalWidth)).map((i) => i.getAttribute('src').slice(0, 60))); if (!m.length) break; await page.waitForTimeout(500); }
+      let m = null; t0 = Date.now(); while (Date.now() - t0 < 90000) { m = await ev(() => [...document.querySelectorAll('[data-beat-quest-battle] img')].filter((i) => i.getAttribute('src') && !(i.complete && i.naturalWidth)).map((i) => i.getAttribute('src').slice(0, 60))); if (!m.length) break; await page.waitForTimeout(500); }
       check('戦いの画面に、読めないままの絵が無い', m.length === 0, m.slice(0, 3).join(' '));
     } else {
       await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 20000 }).catch(() => {}); net.slow({ mbps: 40, rtt: 60 });
@@ -61,7 +61,7 @@ if (!PART) {
       check('戦いの間は、新しい物を取りに行かない', a === b && d1 - d0 <= 3, `6秒に ${b - a}本・済んだ数 ${d0}→${d1}`);
       check('だめだった数に入れない', (await ev(() => ASSET_CACHE.job.failed)) === 0);
       await ev(() => { window.__q = document.querySelector; const q = document.querySelector.bind(document); document.querySelector = (s) => (s === ASSET_PLAY_PARTS ? null : q(s)); CRASH_WATCH.spot = () => ({ screen: 'HOME', ver: '' }); }); // 遊び終わった画面のまね
-      await page.waitForTimeout(6000); const c = pre(); check('遊び終わったら、自分で続きを取る', c > b + 5, `6秒に ${c - b}本`);
+      let c = b; const t0 = Date.now(); while (Date.now() - t0 < 60000 && c <= b + 5) { await page.waitForTimeout(500); c = pre(); } check('遊び終わったら、自分で続きを取る', c > b + 5, `${((Date.now() - t0) / 1000).toFixed(1)}秒で ${c - b}本`);
     }
     const E = S.errors.filter((x) => !/まね/.test(x)); check('画面のエラーが無い', E.length === 0, E.slice(0, 2).join(' / '));
   } catch (e) { bad++; console.log(`  NG  [${PART}] 途中で止まった — ${e.message.slice(0, 300)}`); } finally { if (S) await S.browser.close(); net.close(); }

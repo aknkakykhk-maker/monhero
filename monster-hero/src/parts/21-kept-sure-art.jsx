@@ -108,7 +108,7 @@ const SURE_ART = (() => {
     }, n);
   };
   // 返事が来ないままの物: 遅いだけの回線と見分けるため、ほかの物も何も届かないまま QUIET_MS たった時だけ取り直す(ほかが届いている間は、残りが3枚までで LONE_MS たった時)。
-  //   1本取り直してすぐ届いたら、回線は生きているので、同じだけ待っている物も続けて取り直す。取り直しは全体で同時に1本・1枚につき3回まで
+  //   1本取り直して届いたら、回線は生きているので、同じだけ待っている物も続けて取り直す。取り直しは全体で同時に1本・1枚につき3回まで
   //   取り直しの流れも細いなら、止まっているのではなく、みんなで細い回線を分け合っている。すぐやめて、次に疑うまでを倍に延ばす
   const since = new Map(), redone = new Map(); let came = Date.now(), redo = false, quickAt = 0, patience = QUIET_MS;
   const fill = async (r, slow) => { if (!r.body || !r.body.getReader) return r.blob(); const reader = r.body.getReader(), parts = []; let n = 0; const late = setTimeout(() => { if (n < 200000) slow(); }, 5000); try { for (;;) { const { done, value } = await reader.read(); if (done) return new Blob(parts, { type: r.headers.get('content-type') || '' }); parts.push(value); n += value.length; } } finally { clearTimeout(late); } };
@@ -128,7 +128,7 @@ const SURE_ART = (() => {
     const src = old[0], stop = typeof AbortController === 'function' ? new AbortController() : null, timer = setTimeout(() => { if (stop) stop.abort(); }, LONE_MS); redo = true; redone.set(src, (redone.get(src) || 0) + 1);
     try {
       const r = await fetch(src, { cache: 'no-store', ...(stop ? { signal: stop.signal } : null) }); if (!r.ok) throw new Error(String(r.status)); // ブラウザの控えを通すと、止まっている前の分が終わるのを一緒に待ってしまう
-      const url = URL.createObjectURL(await fill(r, () => { patience = Math.min(patience * 2, 400000); if (stop) stop.abort(); })); if (Date.now() - t < 5000) quickAt = Date.now(); keep(src, url);
+      const url = URL.createObjectURL(await fill(r, () => { patience = Math.min(patience * 2, 400000); if (stop) stop.abort(); })); quickAt = Date.now(); /* 細い流れなら途中でやめているので、届いた=回線は生きている */ keep(src, url);
       for (const el of same(src)) if (!el.complete) el.src = url; // 入れ替えると、止まっていた方は取り消される
       const f = flights.get(src); if (f) { const im = await picOf(url); f.im.removeAttribute('src'); f.end(im); }
     } catch (_) { since.set(src, Date.now()); const f = flights.get(src); if (f) f.from = Date.now(); } finally { clearTimeout(timer); redo = false; }
