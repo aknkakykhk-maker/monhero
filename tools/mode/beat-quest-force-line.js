@@ -10,7 +10,7 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ?
 const PLANS = { few: { laps: 0, practice: 1 }, std: { laps: 3, practice: 3 }, many: { laps: 6, practice: 3 } };
 const READY = { rate: .8, ex: true, forge: true, perks: true, armorForge: true, between: true, learn: true, lifeFromPort: true };
 if (!isMainThread) {
-  const { jobs, tries, back, world, extra, last, train, plans = {} } = workerData;
+  const { jobs, tries, back, world, extra, last, train, plans = {}, from = 1 } = workerData;
   require('./beat-quest-port-world').use(world);
   const { journey } = require('./beat-quest-port-journey'), { Q, fight, seedOf } = require('./beat-quest-port-run');
   const out = [];
@@ -24,7 +24,7 @@ if (!isMainThread) {
       return fight(s, opt, settle);
     };
     const measure = train ? practice : (s, opt, settle) => {
-      for (let no = opt.no; no <= Math.min(last, opt.no + back); no++) {
+      for (let no = Math.max(opt.no, from); no <= Math.min(last, opt.no + back); no++) { // --from … その話から先だけを測る(くじは隊と話で決まるので、全部を一度に測った時と同じ結果になる)
         // 隊の数(1〜3体)が変わる話へは、先回りさせない
         if (no !== opt.no && opt.no < 5) break;
         for (const [at, x] of [[no, null], ...(plans[no] || []).map((x) => [`${no} 案${x.join('・')}`, x])]) {
@@ -33,6 +33,7 @@ if (!isMainThread) {
         out.push({ no: at, code, pick, k, at: opt.no, lv: list[0].level, own: no === opt.no, force: list[0].force, need: list[0].need, n: tries, win: list.filter((x) => x.win).length });
         }
       }
+      Q.measureSeed(seedOf(k, opt.no, 29)); // 測った回数で刻印のくじが進み、本人の旅まで変わるのを防ぐ(--from で測る話を分けても、同じ結果になる)
       return fight(s, opt, settle);
     };
     journey(pick, { ...READY, ...PLANS[code], ...extra, measure, measureFrom: train ? 12 : 1 }, k, last);
@@ -44,7 +45,7 @@ if (!isMainThread) {
   const { picks } = require('./beat-quest-port-journey');
   const n = Number(arg('samples', 2)), J = Number(arg('jobs', 4)), goal = Number(arg('goal', .8)), last = Number(arg('last', 20));
   const jobs = Object.keys(PLANS).flatMap((c) => Array.from({ length: n }, (_, k) => picks.map((p, i) => [c, p, k * picks.length + i])).flat());
-  const data = { tries: Number(arg('tries', 3)), back: Number(arg('back', 5)), last, train: process.argv.includes('--train'), world: JSON.parse(arg('world', '{}')), extra: JSON.parse(arg('player', '{}')), plans: JSON.parse(arg('try', '{}')) };
+  const data = { from: process.argv.includes('--train') ? 1 : Number(arg('from', 1)), tries: Number(arg('tries', 3)), back: Number(arg('back', 5)), last, train: process.argv.includes('--train'), world: JSON.parse(arg('world', '{}')), extra: JSON.parse(arg('player', '{}')), plans: JSON.parse(arg('try', '{}')) };
   // 勝つ割合 = 1 / (1 + e^-(a + b・ln 総合力))。b ≥ 0。ニュートン法に、値が飛ばないための小さな重しを付ける
   // 相棒の種類や拾った品で、同じ総合力でも勝ちやすさが違う。総合力の差は、同じ1人が育つ間の差だけで見て、全員の真ん中の線を出す
   const fit = (all) => {

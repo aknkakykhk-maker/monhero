@@ -238,8 +238,8 @@ vec3 b=k<1.5?vec3(.60,.54,.44):vec3(.80,.47,.74);b*=.72+.5*step(e.y,e.x*.6-.05)+
         tile.width = tile.height = 0;
       } else tex(img[0], 0);
     } else img.forEach(tex);
-    const n = (G + 1) * (G + 1), P = new Float32Array(n * 2), Q = new Float32Array(n * 2), I = new Uint16Array(G * G * 6); let j = 0;
-    const see = (() => { const k = document.createElement('canvas'), N = G * 4; k.width = k.height = N; const c = k.getContext('2d', { willReadFrequently: true }); for (const i of img) if (i) c.drawImage(i, 0, 0, N, N); const d = c.getImageData(0, 0, N, N).data; k.width = k.height = 1; return (x, y) => { for (let b = 0; b < 4; b++) for (let a = 0; a < 4; a++) if (d[((y * 4 + b) * N + x * 4 + a) * 4 + 3]) return true; return false; }; })(); // 絵の無い升は描かない
+    const n = (G + 1) * (G + 1), P = new Float32Array(n * 2), Q = new Float32Array(n * 2), I = new Uint16Array(G * G * 6), solid = []; let j = 0;
+    const see = (() => { const k = document.createElement('canvas'), N = G * 4; k.width = k.height = N; const c = k.getContext('2d', { willReadFrequently: true }); c.drawImage(img[0], 0, 0, N, N); const f = c.getImageData(0, 0, N, N).data; for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) if (f[((y * 4 + 1) * N + x * 4 + 1) * 4 + 3] > 250 && f[((y * 4 + 2) * N + x * 4 + 2) * 4 + 3] > 250) solid.push([x, y]); if (!solid.length) throw new Error('foe art is blank'); /* 体の絵だけで見る。光の絵と合わせて見ると、体が空でも通って、光だけの敵になる */ for (const i of img.slice(1)) if (i) c.drawImage(i, 0, 0, N, N); const d = c.getImageData(0, 0, N, N).data; k.width = k.height = 1; return (x, y) => { for (let b = 0; b < 4; b++) for (let a = 0; a < 4; a++) if (d[((y * 4 + b) * N + x * 4 + a) * 4 + 3]) return true; return false; }; })(); // 絵の無い升は描かない
     for (let y = 0; y <= G; y++) for (let x = 0; x <= G; x++) { const i = y * (G + 1) + x; Q[i * 2] = x / G; Q[i * 2 + 1] = y / G; if (x < G && y < G && see(x, y)) { I.set([i, i + 1, i + G + 1, i + 1, i + G + 2, i + G + 1], j); j += 6; } } if (!j) throw new Error('foe art is blank'); // 空の絵のまま動かすと、下の <img> まで隠れる
     const buf = (t, d, u) => { const b = gl.createBuffer(); gl.bindBuffer(t, b); gl.bufferData(t, d, u); return b; }, bp = buf(gl.ARRAY_BUFFER, P, gl.DYNAMIC_DRAW), bq = buf(gl.ARRAY_BUFFER, Q, gl.STATIC_DRAW); buf(gl.ELEMENT_ARRAY_BUFFER, I, gl.STATIC_DRAW);
     const MAX = 90, D = new Float32Array(MAX * 6), bd = buf(gl.ARRAY_BUFFER, D, gl.DYNAMIC_DRAW), bits = [], U = {}; for (const k of ['a', 'g', 'r', 'gi', 'ri', 'ch', 'cy', 'hot']) U[k] = gl.getUniformLocation(A, k); const hotB = gl.getUniformLocation(B, 'hot');
@@ -258,15 +258,17 @@ vec3 b=k<1.5?vec3(.60,.54,.44):vec3(.80,.47,.74);b*=.72+.5*step(e.y,e.x*.6-.05)+
         if (k) { gl.useProgram(B); gl.uniform3fv(hotB, hot); gl.bindBuffer(gl.ARRAY_BUFFER, bd); gl.bufferSubData(gl.ARRAY_BUFFER, 0, D.subarray(0, k * 6)); gl.enableVertexAttribArray(b0); gl.vertexAttribPointer(b0, 4, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(b1); gl.vertexAttribPointer(b1, 2, gl.FLOAT, false, 24, 16); gl.drawArrays(gl.POINTS, 0, k); }
         return true;
       },
+      // 描いた直後に呼ぶ: 体が本当に塗れたか(絵は届いても、面へ送った物が空の事がある)。体の中の24か所を見て、半分より多く塗れていればよい
+      filled() { const one = new Uint8Array(4), st = Math.max(1, Math.floor(solid.length / 24)); let all = 0, ok = 0; for (let i = 0; i < solid.length; i += st) { const [x, y] = solid[i]; gl.readPixels(Math.round(((x + .5) / G + M) / W * cv.width), Math.round((1 - ((y + .5) / G + M) / W) * cv.height), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one); all++; if (one[3]) ok++; } return ok * 2 > all; },
       free() { battleFxBoostReleaseGL(gl); },
     };
   };
   return { make, usable: () => typeof BATTLE_FX_BOOST !== 'undefined' && BATTLE_FX_BOOST.usable() };
 })();
 const BeatQuestFoePuppet = ({ art, kind, hot, mode, onReady }) => {
-  const ref = React.useRef(null), now = React.useRef(mode); now.current = mode;
+  const ref = React.useRef(null), now = React.useRef(mode), [again, setAgain] = React.useState(0); now.current = mode;
   React.useEffect(() => {
-    const cv = ref.current; let dead = false, K = null, raf = 0, last = 0, t = 0, c = 0, rg = now.current.rage, wk = now.current.weak; if (!cv) return undefined;
+    const cv = ref.current; let dead = false, K = null, raf = 0, off = null, nap = null, last = 0, t = 0, c = 0, rg = now.current.rage, wk = now.current.weak; if (!cv) return undefined;
     const load = async (u) => { if (!u) return null; const i = await SURE_ART.load(u); if (!i) throw new Error('foe art'); return i; };
     // 縦横切り替え後も前の小さい解像度を引き伸ばさない。最初の章には追加しない。
     const orient = () => {
@@ -276,17 +278,19 @@ const BeatQuestFoePuppet = ({ art, kind, hot, mode, onReady }) => {
     if (BEAT_QUEST_FOE_RIG[kind]?.port) window.addEventListener('resize', orient);
     const stop = () => {
       window.removeEventListener('resize', orient);
-      cancelAnimationFrame(raf);
+      cancelAnimationFrame(raf); if (off) off();
       if (K) { K.free(); K = null; }
     };
-    const tick = (at) => { if (dead) return; raf = requestAnimationFrame(tick); const d = at - last; if (d < 40) return; last = at; // 1秒に24コマまで(息とゆれの動きなので足りる。重さを抑える)
+    const run = () => { if (beatQuestCalmDraw) off = beatQuestCalmDraw(draw); else raf = requestAnimationFrame(tick); }; // 背景や息づかいと同じ時計で描く(別々に描くと、画面を重ね直す回数が足し算になる)
+    const tick = (at) => { if (dead) return; raf = requestAnimationFrame(tick); if (at - last >= 40) draw(at); }; // 時計の無い端末: 1秒に24コマまで
+    const draw = (at) => { if (dead) return; const d = at - last; last = at;
       const root = cv.closest('[data-beat-quest-battle]'); if (document.hidden || root && root.hasAttribute('data-bq-scene-wait')) return; // 技の場面で隠れている間は描かない
       const s = Math.min(.05, d / 1000), m = now.current, go = (a, b, r) => a + Math.max(-s * r, Math.min(s * r, b - a)); t += s * (1 + .45 * rg); c = go(c, m.charge, 1.6); rg = go(rg, m.rage, 1.2); wk = go(wk, m.weak, 1);
       if (!K.draw(t, s, { charge: c, rage: rg, weak: wk })) { dead = true; stop(); onReady(false); } };
-    Promise.all([art.body, art.glow, art.rage].map(load)).then((L) => { if (dead) return; const px = Math.min(660, Math.round(cv.clientWidth * Math.min(2, window.devicePixelRatio || 1))); if (!px) return; cv.width = cv.height = px; try { K = BEAT_QUEST_FOE_GL.make(cv, L, BEAT_QUEST_FOE_RIG[kind], hot); } catch (e) { K = null; } if (!K) return; K.draw(0, 0, { charge: 0, rage: rg, weak: wk }); onReady(true); raf = requestAnimationFrame(tick); }).catch(() => {});
-    return () => { dead = true; stop(); };
-  }, [art, kind]);
-  return <canvas ref={ref} className="puppet" aria-hidden="true" />;
+    Promise.all([art.body, art.glow, art.rage].map(load)).then((L) => { if (dead) return; const px = Math.min(660, Math.round(cv.clientWidth * Math.min(2, window.devicePixelRatio || 1))); if (!px) return; cv.width = cv.height = px; try { K = BEAT_QUEST_FOE_GL.make(cv, L, BEAT_QUEST_FOE_RIG[kind], hot); if (K) { K.draw(0, 0, { charge: 0, rage: rg, weak: wk }); if (!K.filled()) throw new Error('foe art is blank'); } } catch (e) { if (!K) { const g = cv.getContext('webgl'); if (g) battleFxBoostReleaseGL(g); } stop(); if (again < 4) nap = SURE_ART.soon(() => setAgain((n) => n + 1), again); return; } /* 体が空なら、1枚絵のまま。間をあけて、新しい面で作り直す(4回まで) */ if (!K) return; onReady(true); run(); }).catch(() => {});
+    return () => { dead = true; if (nap) nap(); stop(); onReady(false); }; // 片づけたら、1枚絵へ戻す
+  }, [art, kind, again]);
+  return <canvas key={again} ref={ref} className="puppet" aria-hidden="true" />;
 };
 // 通常技の戦場は、動かす相手を1枚の画像で受け取る。第19・20話のみ同じ線を
 // 読み込み時にその上に焼く。保持するのはこの画面内に限り各1枚、解いた後は原画へ戻す。
@@ -359,12 +363,12 @@ const BeatQuestFoeStage = ({ foe, stage, down, turn, brace = false, open = 0, li
   const PoseBox = foe.port && beatQuestPortPlans(stage.no) ? 'div' : React.Fragment;
   const back = !!pose && beatQuestIslandEpisode(stage.no) && ['wind', 'surf', 'tune', 'chord'].includes(pose[0]); // 第3章の風と波の幕・音符は、体の後ろ
   const air = pose && stage.no === 20 ? foe.port.breath || 0 : 0;
-  const [bad, lost] = useSureArtBad(stage.art.body), [live, setLive] = React.useState(false), can = React.useRef(BEAT_QUEST_FOE_GL.usable()).current;
+  const [bad, lost] = useSureArtBad(stage.art.body), [live, setLive] = React.useState(false), [drawn, setDrawn] = React.useState(false) /* 体の絵が届いた。届くまで、光だけを先に浮かせない */, can = React.useRef(BEAT_QUEST_FOE_GL.usable()).current;
   const r = foe.hp / Math.max(1, foe.hpMax), mood = down ? 'down' : r <= .25 ? 'rage weak' : r <= .5 ? 'rage' : '';
   const v = { '--hw': stage.hw, '--tall': stage.tall || 1, '--fx': `${stage.foot[0]}%`, '--fr2': `${stage.foot[1]}%`, '--fy': `${stage.foot[2]}%`, '--up': `${95.5 - stage.foot[2]}%`, '--shade': stage.art.shade ? `url('${stage.art.shade}')` : 'none' };
   return (<>
     <i className="bqfl-sun" aria-hidden="true" />
-    <div className={`bqp-foe-art bqfl ${stage.kind} ${mood}${live && !down ? ' live' : ''}${down ? '' : brace ? ' brace' : open ? ' open' : ''}`} data-beat-quest-foe-stage={stage.no} data-pose={pose?.[0]} style={v}>
+    <div className={`bqp-foe-art bqfl ${stage.kind} ${mood}${live && !down && !bad ? ' live' : ''}${down ? '' : brace ? ' brace' : open ? ' open' : ''}`} data-beat-quest-foe-stage={stage.no} data-pose={pose?.[0]} style={v}>
       {brace && !down ? <i className="kamae" aria-hidden="true"><i /><i /><i /><i /></i> : null}
       {!down ? <><i className="dust d1" /><i className="dust d2" /><i className="dust d3" /></> : null}
       <i className="shade" /><i className="foot" />
@@ -372,8 +376,8 @@ const BeatQuestFoeStage = ({ foe, stage, down, turn, brace = false, open = 0, li
       {back ? <BeatQuestPortSignal pose={pose} air={air} back /> : null}
       <PoseBox {...(PoseBox === React.Fragment ? {} : { className: 'bqpt-pose', style: air ? { '--swell': (1 + air*.025) + ' ' + (1 + air*.014) } : undefined })}>
       <div className="body">
-        <img className={`art${down ? ' down' : ''}`} src={bad ? beatQuestMonImg(foe.look || foe.sp) : stage.art.body} onLoad={foe.port ? e => beatQuestPortDressed(stage, e.currentTarget) : undefined} onError={bad ? undefined : lost} alt="" draggable={false} />
-        {!down && !bad && stage.art.glow ? <><img className="glow" src={stage.art.glow} alt="" draggable={false} />{stage.art.rage ? <img className="ragecrack" src={stage.art.rage} alt="" draggable={false} /> : null}</> : null}
+        <img className={`art${down ? ' down' : ''}`} src={bad ? beatQuestMonImg(foe.look || foe.sp) : stage.art.body} onLoad={(e) => { setDrawn(true); if (foe.port) beatQuestPortDressed(stage, e.currentTarget); }} onError={bad ? undefined : lost} alt="" draggable={false} />
+        {!down && !bad && stage.art.glow ? <><img className="glow" src={stage.art.glow} alt="" draggable={false} style={drawn ? undefined : { visibility: 'hidden' }} />{stage.art.rage ? <img className="ragecrack" src={stage.art.rage} alt="" draggable={false} style={drawn ? undefined : { visibility: 'hidden' }} /> : null}</> : null}
       </div>
       {foe.port ? <BeatQuestPortSign foe={foe} lit={lit} /> : null}
       {can && !down && !bad ? <BeatQuestFoePuppet art={stage.art} kind={stage.kind} hot={stage.hot} mode={{ charge: turn || brace ? 1 : 0, rage: r <= .5 ? 1 : 0, weak: r <= .25 ? 1 : 0 }} onReady={setLive} /> : null}
@@ -455,7 +459,7 @@ const BEAT_QUEST_FOE_STAGE_CSS = `
 .bqfl .puppet{position:absolute;left:-12%;top:-12%;width:124%;height:124%;opacity:0}
 .bqfl.live .puppet{opacity:1}.bqfl.live .body{visibility:hidden}.bqfl.live :is(.body,.body img){animation:none!important}
 .bqfl img.glow{animation:bqflGlow 3.6s ease-in-out infinite!important}
-.bqfl.rock img.glow{animation:bqflDrum 2.8s ease-out infinite!important}
+.bqfl.rock:not(.live) img.glow{animation:bqflDrum 2.8s ease-out infinite!important}
 .bqfl img.ragecrack{opacity:0;transition:opacity .8s}
 .bqfl.rage img.ragecrack{opacity:1}
 .bqfl.rage .body{animation-duration:1.9s}

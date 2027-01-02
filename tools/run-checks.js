@@ -1227,6 +1227,7 @@ const PR_COST_SEC = {
   'mode/beat-quest-ep1-flow-check.js --part Mocchi': 75,
   'mode/beat-quest-ep1-flow-check.js --part Tiger': 80,
   'mode/beat-quest-ep1-flow-check.js --part Suezo': 110,
+  'mode/beat-quest-force-line-check.js --part a14': 115, 'mode/beat-quest-force-line-check.js --part a22': 220, 'mode/beat-quest-force-line-check.js --part a30': 250, // 手元の単独 48・91・104秒に、CI の実績(通しで404秒 = 手元の2.4倍)を掛けた(2027-01-02)
   'mode/beat-quest-teach-later-check.js --part ep2-4': 110,
   'mode/beat-quest-teach-later-check.js --part ep3': 115,
   'mode/beat-quest-teach-later-check.js --part ep6': 175,

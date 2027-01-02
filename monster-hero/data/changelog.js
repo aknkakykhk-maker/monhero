@@ -51,7 +51,7 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2027-01-02 21:15", type:'update', group:'rhythm', helpId:'beat-quest', title:'装備の強化で、数字がはっきり増えるように', status:'new',
+    date: "2027-01-02 22:05", type:'update', group:'rhythm', helpId:'beat-quest', title:'装備の強化で、数字がはっきり増えるように', status:'new',
     items:[
       '武器は、強化1回ごとに能力の数字が必ず増えます。例えば、ふつうの大剣(ランクⅠ)を+10にした時の攻撃は、34 → 90 になりました。',
       '伸びる能力は武器の種類で違います。大剣・斧・杖は攻撃、鈴・笛・旗はライフ、大槌・手甲はライフと防御。短剣・爪・拳当ては、+5と+10で素早さも上がります。',
@@ -60,6 +60,14 @@ const CHANGELOG = [
       '今持っている装備にも、そのまま効きます。',
     ],
   },
+  { date:'2027-01-02 21:16', type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title:'ボスの姿が消えたまま戦う事がある不具合を直しました',
+    items:['ビートクエストのボスとの戦いで、絵の読み込みがうまくいかないと、ボスの体が消えて光だけになる事がありました。',
+      'うまくいかない時は、動かない絵でボスを出します。読み込めたら、動く姿に替わります。'] },
+  { date:'2027-01-02 21:16', type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title:'ビートクエストの技の演出とボス戦で、端末の負担を減らしました',
+    items:['技の演出の間は、後ろに隠れた戦いの画面を描かないようにしました。',
+      '一部のボスとの戦いで、見えない所の動きが続いていたのを止めました。見た目は変わりません。'] },
   { date:'2027-01-02 20:03', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestVisit', helpId:'beat-quest',
     title:'ビートクエストで、ほかの人の隊を見られるようになりました',
     items:[
