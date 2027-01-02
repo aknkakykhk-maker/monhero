@@ -173,6 +173,6 @@ const BeatQuestRecordRankSheet = ({ st, story, profile, renderBreederIcon = null
 const BeatQuestRecordRankButton = ({ st, story, rank }) => {
   const [open, setOpen] = React.useState(false), { profile = null, renderBreederIcon = null } = rank || {};
   React.useEffect(() => { void beatQuestRecordSend(story, profile); }, []);
-  return <><ViewCss>{BEAT_QUEST_RECORD_RANK_CSS}</ViewCss><PlateButton thin className="bqrr-go" data-beat-quest-record-open aria-haspopup="dialog" onClick={() => setOpen(true)}><span><b>ランキング</b><small>総合力・物語・Lv.</small></span></PlateButton>
+  return <><ViewCss>{BEAT_QUEST_RECORD_RANK_CSS}</ViewCss><PlateButton thin className="bqrr-go" data-beat-quest-record-open aria-haspopup="dialog" onClick={() => setOpen(true)}><span><b>ランキング</b><small>4つの順位</small></span></PlateButton>
     {open ? <BeatQuestRecordRankSheet st={st} story={story} profile={profile} renderBreederIcon={renderBreederIcon} onClose={() => setOpen(false)} /> : null}</>;
 };
