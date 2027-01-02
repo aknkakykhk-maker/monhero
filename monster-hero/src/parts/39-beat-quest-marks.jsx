@@ -205,10 +205,10 @@ const BEAT_QUEST_MARK_CSS = `
 .bqp-mem .marks .danger{padding:0 4px;border-radius:3px;background:#b3261e;color:#fff;font-size:10px;font-weight:900;line-height:16px}
 .bqv-camp .bqp-main:not(.bqp-wide) .bqp-party:has(.bqm) .bqp-mem .marks{height:24px;min-height:24px}
 /* ④ 条件がそろった技: 札の木が熱を持った色になり、左上に「印 +45%」の金の板。光が1回だけ走る */
-.bqv-camp .bqp-main .bqv-techs:has(.bqm-hot){row-gap:12px}.bqv-camp .bqp-main .bqv-techs:has(>.bqv-tech:nth-child(-n+2) .bqm-hot){padding-top:11px}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech[data-bq-hot]{padding-top:12px}.bqv-camp .bqv-tech[data-bq-hot]{position:relative;isolation:isolate;overflow:visible}
+.bqv-camp .bqp-main .bqv-techs:has(.bqm-hot){row-gap:8px}.bqv-camp .bqp-main .bqv-techs:has(>.bqv-tech:nth-child(-n+2) .bqm-hot){padding-top:8px}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech[data-bq-hot]{padding-top:10px}.bqv-camp .bqv-tech[data-bq-hot]{position:relative;isolation:isolate;overflow:visible}
 .bqv-tech[data-bq-hot]::before{content:'';position:absolute;z-index:-1;inset:2px;background:linear-gradient(100deg,#ff9a3a,#d9620f 50%,#a33c0a),url('images/ui/beat-quest-battle/battle-btn.png') center/100% 100%;background-blend-mode:overlay;box-shadow:inset 0 0 0 1.5px #ffbe4a,inset 0 2px 0 1.5px #ffe7a0;pointer-events:none}
 .bqv-camp .bqv-tech[data-bq-hot] :is(.mhqb-fxc,.bqp-nums strong){color:#ffe98a}
-.bqm-hot{position:absolute;z-index:2;left:-3px;top:-10px;display:flex;align-items:center;gap:2px;height:20px;padding:0 7px 0 2px;background:linear-gradient(#ffe89a 0 46%,#f2b632 46%);border:1.5px solid #4a2506;border-radius:4px;box-shadow:0 2px 0 #4a2506;color:#4a1402;font:900 14px/1 'Arial Black','Noto Sans JP',sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bqm-hot{position:absolute;z-index:2;left:-3px;top:-9px;display:flex;align-items:center;gap:2px;height:18px;padding:0 7px 0 2px;background:linear-gradient(#ffe89a 0 46%,#f2b632 46%);border:1.5px solid #4a2506;border-radius:4px;box-shadow:0 2px 0 #4a2506;color:#4a1402;font:900 14px/1 'Arial Black','Noto Sans JP',sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bqm-hot .bqm{margin:-2px 0 0 -3px}
 .bqv-tech[data-bq-hot]::after{content:'';position:absolute;inset:3px;pointer-events:none;background:linear-gradient(100deg,#fff0 40%,#fff6c8b0 50%,#fff0 60%) 130% 0/260% 100% no-repeat;animation:bqmShine .75s .25s ease-out both}
 @keyframes bqmShine{from{background-position:130% 0;opacity:1}to{background-position:-40% 0;opacity:0}}
