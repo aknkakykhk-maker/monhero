@@ -189,7 +189,7 @@ const BEAT_QUEST_MARK_CSS = `
 /* 横は、上の札の字が下まで来るので、札の中の「ランク」の行の左へ入れる */
 .bqv-camp .bqp-main.bqp-wide .bqv-techs:has(.bqm-hot){row-gap:3px;padding-top:3px}.bqp-wide .bqm-hot{position:static;order:1;flex:none;height:16px;margin:0 0 1px;padding-right:5px;font-size:12px;border-width:1px;box-shadow:0 1px 0 #4a2506}.bqp-wide .bqm-hot .bqm{--q:16px!important;margin:-1px 0 0 -2px}
 .bqv-camp .bqp-wide .bqv-tech[data-bq-hot]:not(.rest) b em:not(.n){flex:1 1 calc(100% - 22px)}.bqv-camp .bqp-wide .bqv-tech[data-bq-hot]:not(.rest) b i{order:2;flex:1 1 0;min-width:0}
-@container bqcamp (min-width:701px) and (min-aspect-ratio:1/1){.bqv-camp .bqp-main.bqp-wide .bqv-tech[data-bq-hot]:not(.rest){padding-block:2px}.bqv-camp .bqp-main.bqp-wide .bqv-tech[data-bq-hot]>.bqp-nums{margin-block:-3px -2px}.bqp-wide .bqm-hot{height:15px;margin:0}}
+@container bqcamp (min-width:701px) and (min-aspect-ratio:1/1){.bqv-camp .bqp-main.bqp-wide .bqv-tech[data-bq-hot]:not(.rest){padding-block:7px}.bqv-camp .bqp-main.bqp-wide .bqv-tech[data-bq-hot]>.bqp-nums{margin-block:-3px -2px}.bqp-wide .bqm-hot{height:15px;margin:0}}
 /* 低い横: 「ランク」の行が無いので、名前の右に小さく。印の絵は出さない(訳は下の効果の字にある) */
 @container bqcamp (max-width:700px) and (min-aspect-ratio:1/1){.bqv-camp .bqp-wide .bqv-tech[data-bq-hot]:not(.rest) b em:not(.n){flex:1 1 0}.bqp-wide .bqm-hot{height:13px;padding:0 3px;font-size:10px}.bqp-wide .bqm-hot .bqm{display:none}}
 /* 窓: 紙の上に、印・効き目・残りを1行ずつ */
