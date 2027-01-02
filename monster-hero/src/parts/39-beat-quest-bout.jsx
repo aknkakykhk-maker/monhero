@@ -211,7 +211,7 @@ const BEAT_QUEST_BOUT_GEO = new Map();
 const beatQuestBoutGeo = (sp, colors, src) => {
   const key = JSON.stringify([sp, colors, src]); if (BEAT_QUEST_BOUT_GEO.has(key)) return BEAT_QUEST_BOUT_GEO.get(key);
   const v = { ok: false, w: 1, h: 1, box: [0, 0, 1, 1], src: src || msaStandSrc(sp), tall: 60 };
-  v.job = (async () => { const im = src ? await msxFxLoadImg(src) : await msxFxDyedImg(sp, msaStandSrc(sp), colors), t = msxFxTrim(im, 64); if (!t) { BEAT_QUEST_BOUT_GEO.delete(key); return v; } t.im.width = t.im.height = 1; const z = monsterStageFit(sp, 60, 63); Object.assign(v, { w: t.w, h: t.h, box: t.box, src: im.src || v.src, tall: (z ? z.h : 60) * t.ratio, ok: true }); return v; })();
+  v.job = (async () => { const im = src ? await msxFxLoadImg(src) : await msxFxDyedImg(sp, msaStandSrc(sp), colors), t = msxFxTrim(im, 64); if (!t || t.blank) { BEAT_QUEST_BOUT_GEO.delete(key); return v; } t.im.width = t.im.height = 1; const z = monsterStageFit(sp, 60, 63); Object.assign(v, { w: t.w, h: t.h, box: t.box, src: im.src || v.src, tall: (z ? z.h : 60) * t.ratio, ok: true }); return v; })();
   BEAT_QUEST_BOUT_GEO.set(key, v); return v;
 };
 const beatQuestBoutGeos = (x) => { const c = (m) => beatQuestBoutGeo(m.sp, Array.isArray(m.colors) && m.colors.some(Boolean) ? m.colors : null, ''), M = (x.mates || []).map(c), A = c(x.me), B = beatQuestBoutGeo(x.foe.sp, null, x.foeSrc), L = [A, B, ...M]; return { A, B, M, team: !!(x.aura && x.aura.team), ok: L.every((v) => v.ok), job: Promise.all(L.map((v) => v.job)) }; };

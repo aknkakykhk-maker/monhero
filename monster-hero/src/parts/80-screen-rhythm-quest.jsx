@@ -2300,7 +2300,7 @@ const beatQuestRoadNext = () => { if (beatQuestRoadBusy || !beatQuestRoadLine.le
 const beatQuestRoadDirts = new Map(); // 章 → 土の所だけを切り出した絵(大きい元の絵を、場所ごとに何度もほどかない)
 const beatQuestRoadDirt = async (src, given) => {
   if (beatQuestRoadDirts.has(src)) return beatQuestRoadDirts.get(src);
-  const im = await SURE_ART.load(src, { limit: 20000, given }); if (!im) return null;
+  const im = await SURE_ART.load(src, { limit: 20000, given, look: true }); if (!im) return null;
   const x0 = im.naturalWidth * 0.35, y0 = im.naturalHeight * 0.72, w = im.naturalWidth * 0.3, h = im.naturalHeight * 0.26, px = Math.floor(x0), py = Math.floor(y0), cv = document.createElement('canvas');
   cv.width = Math.ceil(x0 + w) - px; cv.height = Math.ceil(y0 + h) - py; cv.getContext('2d').drawImage(im, -px, -py); im.removeAttribute('src');
   if (!SURE_ART.inked(cv, true)) { cv.width = cv.height = 1; return null; }
@@ -2311,7 +2311,7 @@ const beatQuestRoadBake = (pic, y, w, h, over, gray, flip = false, road = 1, ran
   const key = [pic, w, h, over, gray ? 'g' : 'c', flip ? 'f' : '', road].join('|');
   if (beatQuestRoadArt.has(key)) return beatQuestRoadArt.get(key);
   const dirtSrc = BEAT_QUEST_ROAD_DIRT[road] || BEAT_QUEST_ROAD_DIRT[1], bake = async ([soil, got]) => {
-    const dirt = await beatQuestRoadDirt(dirtSrc, soil), im = dirt && await SURE_ART.load(pic, { limit: 20000, given: got });
+    const dirt = await beatQuestRoadDirt(dirtSrc, soil), im = dirt && await SURE_ART.load(pic, { limit: 20000, given: got, look: true });
     if (!im) return null;
     const z = Math.min(1.6, 900 / h), W = Math.round(w * z), H = Math.round(h * z), O = over * z, c = document.createElement('canvas');
     c.width = W; c.height = H; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
@@ -2339,8 +2339,8 @@ const beatQuestRoadBake = (pic, y, w, h, over, gray, flip = false, road = 1, ran
   };
   // 焼けた絵も、画面に描ける所まで届いたかを見てから渡す(渡した後に、元の絵の <img> を外すため)
   // 受け取るのは並べて、ほどいて焼くのは1枚ずつ
-  const job = Promise.all([beatQuestRoadDirts.has(dirtSrc) ? null : SURE_ART.load(dirtSrc, { bare: true }), SURE_ART.load(pic, { bare: true })]).then((got) => new Promise((ok) => { if (!got[1]) { ok(null); return; } beatQuestRoadLine.push({ rank, job: () => bake(got), ok }); beatQuestRoadNext(); })).then(async (u) => {
-    const im = u && await SURE_ART.load(u, { limit: 8000, waits: [300] }), good = !!im && SURE_ART.inked(im); if (im) im.removeAttribute('src');
+  const job = Promise.all([beatQuestRoadDirts.has(dirtSrc) ? null : SURE_ART.load(dirtSrc), SURE_ART.load(pic)]).then((got) => new Promise((ok) => { if (!got[1]) { ok(null); return; } beatQuestRoadLine.push({ rank, job: () => bake(got), ok }); beatQuestRoadNext(); })).then(async (u) => {
+    const im = u && await SURE_ART.load(u, { limit: 8000, look: true }), good = !!im && SURE_ART.inked(im); if (im) im.removeAttribute('src');
     if (!good) { if (u) URL.revokeObjectURL(u); if (beatQuestRoadArt.get(key) === job) beatQuestRoadArt.delete(key); } return good ? u : null;
   });
   beatQuestRoadArt.set(key, job);
