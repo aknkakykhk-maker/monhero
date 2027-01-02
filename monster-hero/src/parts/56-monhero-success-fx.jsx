@@ -159,6 +159,10 @@ function MsxLiveMon({ species, colors, mood = 'calm', season, time, react, onRea
   const [atk, setAtk] = React.useState(null); // { anim, kind, name }
   const atkRun = React.useRef(0);
   const stopAtk = () => { atkRun.current++; setAtk(null); };
+  // 入れ物は作り直さない(key を変えると、中の体の絵まで作り直しになり、しぐさの始まりと終わりに、体が丸ごと消えるコマが出る。2027-01-03)。
+  //   しぐさの動きはクラスが付けば始まる。同じしぐさが続いた時だけ、動きを始めへ戻す
+  const actEl = React.useRef(null), actWas = React.useRef(act ? act.cls : '');
+  React.useLayoutEffect(() => { const e = actEl.current, cls = act ? act.cls : ''; if (e && cls && cls === actWas.current) { e.style.animation = 'none'; void e.offsetWidth; e.style.animation = ''; } actWas.current = cls; }, [act && act.n]);
   const playSkill = (kind, name) => {
     const seq = msxFxSkillSeq(species, kind, name); if (!seq.length || typeof BattleAttackMotionPreview !== 'function') return 0;
     const run = ++atkRun.current; let t = 0;
@@ -216,7 +220,7 @@ function MsxLiveMon({ species, colors, mood = 'calm', season, time, react, onRea
     <div className={`msxfx-live${still ? ' msxfx-calm' : ''}${pyoko ? ` msxfx-pyoko msxfx-py-${MSXFX_PYOKO_SLOW.includes(m) ? 'slow' : m === 'hype' ? 'fast' : 'mid'}${act && act.react ? ' msxfx-py-hold' : ''}` : ''} ${className}`} style={style} data-msxfx-mood={m} data-msxfx-act={act ? act.cls : ''} onClick={act ? skip : undefined}>
       <div className="msxfx-shadow" aria-hidden="true"/>
       <div className="msxfx-hop"><div className={`msxfx-pose msxfx-m-${m}`}>
-        <div key={act ? act.n : 'idle'} className={`msxfx-act${act ? ` msxfx-a-${act.cls}` : ''}`}>
+        <div ref={actEl} className={`msxfx-act${act ? ` msxfx-a-${act.cls}` : ''}`}>
           {art}
         </div>
       </div></div>

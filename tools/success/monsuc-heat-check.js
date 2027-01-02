@@ -10,8 +10,10 @@ const { open } = require('./monsuc-perf-run.js'), { blurred } = require('../mode
     const css = require('fs').readFileSync(require('path').resolve(__dirname, '../../monster-hero/src/parts/56-monsuc-polish.jsx'), 'utf8'), rows = (k) => [...css.matchAll(new RegExp(`^([^\\n{]*)\\.msxfx-${k}\\{filter:([^}]*)!important\\}`, 'gm'))].map((m) => [m[1].trim(), m[2].replace(/drop-shadow\([^)]*\)/g, '').trim() || 'none']), a = rows('tint'), b = rows('tone');
     must(a.length >= 3 && JSON.stringify(a) === JSON.stringify(b), `部位の上の絵の色は、下の絵と同じ決まり(${a.length}つ)`);
   }
+  // しぐさ(6〜9秒ごと・1.2秒)の時計だけを縮める
+  const fast = () => { const I = window.setInterval, T = window.setTimeout; window.setInterval = (f, d, ...a) => I(f, d >= 6200 && d <= 8700 ? 900 : d, ...a); window.setTimeout = (f, d, ...a) => T(f, d === 1200 ? 400 : d, ...a); };
   for (const species of ['Mocchi', 'Tiger', 'Pixie']) {
-  const t = await open({ throttle: 1, dsf: 1, species }), { p } = t;
+  const t = await open({ throttle: 1, dsf: 1, species, init: fast }), { p } = t;
   const press = async (re) => { await p.waitForFunction((r) => [...document.querySelectorAll('.msx button')].some((x) => new RegExp(r).test((x.innerText || '').trim()) && !x.disabled), re, { timeout: 15000 }); await p.evaluate((r) => { [...document.querySelectorAll('.msx button')].filter((x) => new RegExp(r).test((x.innerText || '').trim()) && !x.disabled).pop().click(); }, re); };
   try {
     for (const [what, re] of [['育成ホーム', '続きから'], ['トレーニングを選ぶ画面', '^トレーニング']]) {
@@ -19,6 +21,10 @@ const { open } = require('./monsuc-perf-run.js'), { blurred } = require('../mode
       const l = await p.evaluate(blurred, '.msx'); must(!l.length, `${species} ${what}: 動く体に、影を毎コマかけ直す形が無い${l.length ? `\n   ${l.join('\n   ')}` : ''}`);
       must(await p.evaluate(() => /drop-shadow/.test(getComputedStyle(document.querySelector('.msx .msxfx-tint')).filter)), `${species} ${what}: 体の影は付いている`);
     }
+    // しぐさの始まりと終わりで、体の絵を作り直さない(作り直すと、体が丸ごと消えるコマが出る。2027-01-03)
+    const g = await p.evaluate(async () => { const live = [...document.querySelectorAll('.msx .msxfx-live')].find((e) => e.getClientRects().length), q = () => [...live.querySelectorAll('.msxfx-act img')], first = q(), seen = { on: 0, off: 0, moved: 0, lost: 0 }, t0 = performance.now(); let was = '';
+      while (performance.now() - t0 < 9000 && seen.on + seen.off < 6) { await new Promise((ok) => requestAnimationFrame(ok)); const e = live.querySelector('.msxfx-act'), c = (/msxfx-a-\S+/.exec(e.className) || [''])[0]; if (c !== was) { was = c; seen[c ? 'on' : 'off']++; if (c && e.getAnimations().length) seen.moved++; } if (first.some((x) => !x.isConnected)) seen.lost++; } return { n: first.length, ...seen }; });
+    must(g.n > 0 && g.on > 1 && g.off > 1 && g.moved === g.on && !g.lost, `${species} しぐさの始まりと終わりで、体の絵を作り直さない ${JSON.stringify(g)}`);
     must(!t.errors.length, `画面のエラーが無い ${t.errors.join(' / ').slice(0, 200)}`);
   } catch (e) { must(false, `${species} ${String(e).slice(0, 300)}`); } await t.close(); }
   console.log(bad ? `NG ${bad}件` : 'すべて OK'); process.exit(bad ? 1 : 0);
