@@ -344,6 +344,8 @@ const BEAT_QUEST_BOUT = (() => {
         move(root.querySelector('.brace-stamp'), BEAT_QUEST_BRACE_STAMP, { duration: 420, delay: hit + R9.at }); move(mark, BEAT_QUEST_BRACE_STAMP, { duration: 380, delay: hit + R9.mark });
       }
       move(root, [{ opacity: 1 }, { opacity: 0 }], { duration: 160, delay: end - 170, easing: 'ease-in' });
+      // 画面いっぱいの不透明な幕なので、裏の戦いの画面は描かない(39-beat-quest-field.jsx)。消え始める少し前に戻す。途中で止める・飛ばす時は、早く戻るか、幕ごと外れて戻る
+      if (end > 700) { root.setAttribute('data-bq-full', ''); setTimeout(() => root.removeAttribute('data-bq-full'), end - 320); }
       // ライフの帯: 順に当てる技は当たった子から、連打の技は1打ごとに減らす(見せ方だけ。減る量と計算は変えない)
       const bar = (box, L) => { if (!box) return; const last = L[L.length - 1][0] + 1, w = (v) => (v >= 1 ? 'var(--a)' : `calc(var(--b) + (var(--a) - var(--b)) * ${v})`);
         move(box.querySelector('.cur'), [{ width: 'var(--b)', offset: 0 }, ...L.flatMap(([t, v], i) => [{ width: i ? w(L[i - 1][1]) : 'var(--b)', offset: t / last }, { width: w(v), offset: Math.min(1, (t + 1) / last) }])], { duration: last, delay: hit });

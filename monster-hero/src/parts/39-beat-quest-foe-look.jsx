@@ -266,7 +266,7 @@ vec3 b=k<1.5?vec3(.60,.54,.44):vec3(.80,.47,.74);b*=.72+.5*step(e.y,e.x*.6-.05)+
 const BeatQuestFoePuppet = ({ art, kind, hot, mode, onReady }) => {
   const ref = React.useRef(null), now = React.useRef(mode); now.current = mode;
   React.useEffect(() => {
-    const cv = ref.current; let dead = false, K = null, raf = 0, last = 0, t = 0, c = 0, rg = now.current.rage, wk = now.current.weak; if (!cv) return undefined;
+    const cv = ref.current; let dead = false, K = null, raf = 0, off = null, last = 0, t = 0, c = 0, rg = now.current.rage, wk = now.current.weak; if (!cv) return undefined;
     const load = async (u) => { if (!u) return null; const i = await SURE_ART.load(u); if (!i) throw new Error('foe art'); return i; };
     // 縦横切り替え後も前の小さい解像度を引き伸ばさない。最初の章には追加しない。
     const orient = () => {
@@ -276,14 +276,16 @@ const BeatQuestFoePuppet = ({ art, kind, hot, mode, onReady }) => {
     if (BEAT_QUEST_FOE_RIG[kind]?.port) window.addEventListener('resize', orient);
     const stop = () => {
       window.removeEventListener('resize', orient);
-      cancelAnimationFrame(raf);
+      cancelAnimationFrame(raf); if (off) off();
       if (K) { K.free(); K = null; }
     };
-    const tick = (at) => { if (dead) return; raf = requestAnimationFrame(tick); const d = at - last; if (d < 40) return; last = at; // 1秒に24コマまで(息とゆれの動きなので足りる。重さを抑える)
+    const run = () => { if (beatQuestCalmDraw) off = beatQuestCalmDraw(draw); else raf = requestAnimationFrame(tick); }; // 背景や息づかいと同じ時計で描く(別々に描くと、画面を重ね直す回数が足し算になる)
+    const tick = (at) => { if (dead) return; raf = requestAnimationFrame(tick); if (at - last >= 40) draw(at); }; // 時計の無い端末: 1秒に24コマまで
+    const draw = (at) => { if (dead) return; const d = at - last; last = at;
       const root = cv.closest('[data-beat-quest-battle]'); if (document.hidden || root && root.hasAttribute('data-bq-scene-wait')) return; // 技の場面で隠れている間は描かない
       const s = Math.min(.05, d / 1000), m = now.current, go = (a, b, r) => a + Math.max(-s * r, Math.min(s * r, b - a)); t += s * (1 + .45 * rg); c = go(c, m.charge, 1.6); rg = go(rg, m.rage, 1.2); wk = go(wk, m.weak, 1);
       if (!K.draw(t, s, { charge: c, rage: rg, weak: wk })) { dead = true; stop(); onReady(false); } };
-    Promise.all([art.body, art.glow, art.rage].map(load)).then((L) => { if (dead) return; const px = Math.min(660, Math.round(cv.clientWidth * Math.min(2, window.devicePixelRatio || 1))); if (!px) return; cv.width = cv.height = px; try { K = BEAT_QUEST_FOE_GL.make(cv, L, BEAT_QUEST_FOE_RIG[kind], hot); } catch (e) { K = null; } if (!K) return; K.draw(0, 0, { charge: 0, rage: rg, weak: wk }); onReady(true); raf = requestAnimationFrame(tick); }).catch(() => {});
+    Promise.all([art.body, art.glow, art.rage].map(load)).then((L) => { if (dead) return; const px = Math.min(660, Math.round(cv.clientWidth * Math.min(2, window.devicePixelRatio || 1))); if (!px) return; cv.width = cv.height = px; try { K = BEAT_QUEST_FOE_GL.make(cv, L, BEAT_QUEST_FOE_RIG[kind], hot); } catch (e) { K = null; } if (!K) return; K.draw(0, 0, { charge: 0, rage: rg, weak: wk }); onReady(true); run(); }).catch(() => {});
     return () => { dead = true; stop(); };
   }, [art, kind]);
   return <canvas ref={ref} className="puppet" aria-hidden="true" />;
@@ -455,7 +457,7 @@ const BEAT_QUEST_FOE_STAGE_CSS = `
 .bqfl .puppet{position:absolute;left:-12%;top:-12%;width:124%;height:124%;opacity:0}
 .bqfl.live .puppet{opacity:1}.bqfl.live .body{visibility:hidden}.bqfl.live :is(.body,.body img){animation:none!important}
 .bqfl img.glow{animation:bqflGlow 3.6s ease-in-out infinite!important}
-.bqfl.rock img.glow{animation:bqflDrum 2.8s ease-out infinite!important}
+.bqfl.rock:not(.live) img.glow{animation:bqflDrum 2.8s ease-out infinite!important}
 .bqfl img.ragecrack{opacity:0;transition:opacity .8s}
 .bqfl.rage img.ragecrack{opacity:1}
 .bqfl.rage .body{animation-duration:1.9s}

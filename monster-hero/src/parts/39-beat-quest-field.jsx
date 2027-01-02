@@ -26,6 +26,8 @@ const BEAT_QUEST_FIELD_CSS = `
 /* 動く層は、透けて見えない所を持たない大きさ(--cut)に切り詰める。中の絵は、切り詰める前と同じ大きさ・同じ場所(毎コマ重ね直す広さが、置いておくだけの熱になる) */
 .bqp-bg i{overflow:hidden}.bqp-bg i::before{content:'';position:absolute;left:0;right:0;height:calc(100%/var(--cut));background:inherit}.bqp-sky::before{top:0}.bqp-near::before{bottom:0}
 @media(prefers-reduced-motion:reduce){.bqp-bg i{animation:none}}
+/* 技の演出が画面いっぱいを覆っている間(39-beat-quest-bout.jsx の印)は、裏を描かない */
+[data-beat-quest-battle]:has(>.mhqs[data-bq-full])>.bqv-battle-lock{visibility:hidden}
 /* ── 味方 ── */
 .bqp-allies{position:absolute;inset:0;z-index:1;pointer-events:none}
 .bqp-allies .f{position:absolute;left:calc(var(--bq-sl,0px) + var(--l));bottom:var(--b);width:var(--w);height:var(--h);transition:left .3s ease-out,bottom .3s ease-out,height .3s ease-out,width .3s ease-out}

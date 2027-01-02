@@ -39,6 +39,10 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2027-01-02 19:59', type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title:'ビートクエストの技の演出とボス戦で、端末の負担を減らしました',
+    items:['技の演出の間は、後ろに隠れた戦いの画面を描かないようにしました。',
+      '一部のボスとの戦いで、見えない所の動きが続いていたのを止めました。見た目は変わりません。'] },
   { date:'2027-01-02 19:24', type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'ビートクエストの戦いで、端末の負担をさらに減らしました',
     items:['技を選んでいる間も、画面を細かく描き直し続けていました。背景・モンスターの息づかい・決定ボタンの光を、描き直す回数を減らして動かすようにしました。',
