@@ -39,6 +39,13 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  {
+    date: "2027-01-03 04:34", type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest', title:'装備の絵の端が、まっすぐ切れて見えるのを直しました',
+    items:[
+      'ビートクエストで、ライガーの旗・外套のすそ・モッチーの背の高い仮面などの端が、切れずに全部見えるようになりました。モンスターの大きさは変わりません。',
+      '装備ランクⅨの鈴は、下の柄を持つようにしました。今までは上の輪を持っていて、上下が逆に見えていました。',
+    ],
+  },
   { date:'2027-01-02 22:11', type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'戦いで、仲間の姿や武器が消える事がある不具合を直しました',
     items:['ビートクエストの戦いで、絵の読み込みがうまくいかないと、技の演出で仲間の体が消えたり、武器が出なくなったりする事がありました。',
