@@ -24594,7 +24594,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           onPlayFloor={(song,difficulty,config)=>{if(rhythmSettings.quietDuringPlay)RHYTHM_QUIET_MODE.enter();setRhythmPlay({song,difficulty,from:'dungeon',dungeon:config,dungeonBack:gameState});setGameState('RHYTHM_PLAY');}}/>}
         {/* 入口まとめ・ビートクエスト(2026-12-11 段1・r1211-022)。見る印 mh_beat_quest_preview_proto の端末だけ開ける */}
         {typeof BeatQuestSlotStaleNotice === 'function' && (['RHYTHM_HUB','RHYTHM_QUEST','RHYTHM_MODE_SELECT'].includes(gameState) || rhythmPlay?.dungeon?.quest || bq0MemoryRoute) && <BeatQuestSlotStaleNotice />}
-        {gameState==='RHYTHM_HUB'&&!questSwitching&&(<RhythmBeatHubScreen onBack={()=>setGameState('RHYTHM_MODE_SELECT')}
+        {gameState==='RHYTHM_HUB'&&!questSwitching&&(<RhythmBeatHubScreen onBack={()=>setGameState('RHYTHM_MODE_SELECT')} rank={{profile:{name:breederName||'名無しのブリーダー',icon:breederIcon,frame:rankingProfileFrameValue(profileFrameId)},renderBreederIcon:rankingBreederIcon}}
           onQuest={()=>setGameState('RHYTHM_QUEST')} onDungeon={()=>setGameState('RHYTHM_DUNGEON')} onEndless={()=>setGameState('RHYTHM_ENDLESS')} onOptions={()=>{setRhythmOptionsDraft(null);setRhythmOptionsBack('RHYTHM_HUB');setGameState('RHYTHM_OPTIONS');}}/>)}
         {gameState==='RHYTHM_QUEST'&&(<BeatQuestScreen onBack={()=>{setGameState(debugQuestReturn.current?'DEBUG_SETTINGS':'RHYTHM_HUB');debugQuestReturn.current=false;}}
           onPlay={(song,difficulty,config)=>{if(!beatQuestSlotCanAct(questPageOwner))return;if(rhythmSettings.quietDuringPlay)RHYTHM_QUIET_MODE.enter();setRhythmPlay({song,difficulty,from:'quest',dungeon:config});setGameState('RHYTHM_PLAY');}}/>)}

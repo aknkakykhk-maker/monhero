@@ -3802,7 +3802,7 @@ const BeatQuestTrialEnd = ({ map = false }) => (
   </div>
 );
 // ── 入口まとめの画面(戦いの舞台に連れていく3体・主役のボタン・マスモンと装備・ダンジョンと無限回廊の絵の札) ──
-const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions = null }) => {
+const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions = null, rank = null }) => { // rank … 順位に出す名前・アイコン(39-beat-quest-record-rank.jsx)
   const wide = useBeatQuestWide();
   const st = typeof useRhythmDungeonStore === 'function' ? useRhythmDungeonStore() : null;
   const week = typeof rhythmDungeonWeekKey === 'function' ? rhythmDungeonWeekKey(Date.now()) : beatQuestWeekKey();
@@ -3887,8 +3887,9 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions 
         </div>
         {/* 物語(いちばん大きい札・金のふち・いまの話)と今週のボス(名前・週替わりまでの日数)を同じ並びに */}
         {trial && hubNext ? <BeatQuestTrialEnd /> : null}
-        <div className={`mhbh-main${trial ? ' solo' : ''}`}>
+        <div className={`mhbh-main${trial && !beatQuestRecordRankOn() ? ' solo' : ''}`}>
           <PlateButton data-rhythm-hub-story className="mhbh-go" onClick={() => go('map')}><span className="mhbh-go-t"><b>物語 ▶︎</b>{nowEp ? <small><span className="mhbh-go-no">第{beatQuestLateNo(nowNo) ? nowNo : nowEp.no}話 </span><span className="mhbh-go-name">{nowEp.title}</span></small> : hubNext ? <small data-rhythm-hub-story-continue>{trial ? 'クリアした話をもう一度' : `第${hubNext}章につづく`}</small> : null}</span></PlateButton>
+          {trial && beatQuestRecordRankOn() ? <BeatQuestRecordRankButton st={q} story={story} rank={rank} /> : null}
           {trial ? null : <button type="button" data-rhythm-hub-quest data-rhythm-hub-boss-tile className="mhbh-bosstile" onClick={() => go('boss')}>
             <img src={boss.img} alt="" draggable={false} />
             <span><small>今週のボス</small><b style={{ '--n': Array.from(boss.name).length }}>{boss.name}</b><em>あと{beatQuestWeekDaysLeft()}日</em></span>

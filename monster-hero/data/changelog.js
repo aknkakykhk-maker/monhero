@@ -39,6 +39,14 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2027-01-02 09:20', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestRecordRank', helpId:'beat-quest',
+    assistantNotice:{ id:'update_notice_beat_quest_record_rank_v1', type:'content' },
+    title:'ビートクエストの順位を見られるようになりました',
+    items:['ビートクエストの入口の「ランキング」を押すと、総合力・物語・モンスターのLv.の3つの順位を見られます。',
+      '総合力は3体の合計の1番高い記録、物語はクリアした話、モンスターは1番Lv.の高い1体で比べます。',
+      '物語で同じ話まで進んだ人どうしは、総合力の高い人が上になります。',
+      '「フレンドだけ」を押すと、フレンドと自分だけの順位になります。',
+      '自分の記録は、ビートクエストの入口かランキングを開いた時に載ります。'] },
   {
     date: "2027-01-02 07:41", type:'fix', minor:true, group:'ui', title:'ホームなどを開いている間の、端末の負担を減らしました', status:'new',
     items:[

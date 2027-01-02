@@ -814,6 +814,10 @@
       "role": "ビートクエストの無限回廊の画面 BeatQuestMugenScreen(入口・3つの扉・番人の後・持ち帰った物)と、保存の窓口へ渡す所(r1226-692)。計算は 39-beat-quest-mugen.jsx"
     },
     {
+      "file": "39-beat-quest-record-rank.jsx",
+      "role": "ビートクエストの順位(総合力・物語・モンスターのLv.)の窓と、送る・読む所(r1226-822・823)。公開の印 BEAT_QUEST_RECORD_RANK_RELEASE が切の間は、画面も通信も出ない"
+    },
+    {
       "file": "39-beat-quest-attack.jsx",
       "role": "ビートクエスト: ビートアタックの計算と保存の形"
     },
