@@ -105,7 +105,8 @@ async function gameSide() {
     const body = bytesOf(byKey.get(key));
     const head = { ...cors, 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=31536000' };
     if (part && farMode !== 'norange') { // 本物の置き場も、範囲を頼むと 206 で返す(2026-12-26 確かめた)
-      const cutBody = body.subarray(part.a, part.e + 1 - (farMode === 'short' ? 100 : 0));
+      let cutBody = body.subarray(part.a, part.e + 1 - (farMode === 'short' ? 100 : 0));
+      if (farMode === 'wrongpart') { cutBody = Buffer.from(cutBody); cutBody[cutBody.length >> 1] ^= 1; }
       res.writeHead(206, { ...head, 'Content-Length': farMode === 'short' ? cutBody.length : part.e - part.a + 1 });
       if (farMode === 'stall') { res.write(cutBody.subarray(0, 5000)); return; }
       if (farMode === 'cut') { res.write(cutBody.subarray(0, 5000), () => setTimeout(() => res.destroy(), 50)); return; }
@@ -536,10 +537,21 @@ async function gameSide() {
     // 足したばかりの新曲。置き場にはまだ無く、公開物には入っている(写るのは次の毎時17分)
     farMode = '404'; songsOff = false; near.length = 0; const fresh = await play(page, await page.evaluate((s) => BGM_TRACKS.find((t) => t.src === s).id, longs[1]));
     farMode = 'ok'; songsOff = true; check('外した後: 置き場にまだ無い新曲は、公開物から読んで鳴る', fresh.got === true && near.includes(longs[1]), `${fresh.got}・${fresh.ms}ms`);
-    far.length = 0; x = await page.evaluate(async ([p, k]) => ({ got: !!(await MH_ASSET_NET.fetchResponse(p, k)) }), [pair[2], manifest.files[pair[2]].v]);
-    check('外した後: 裏の事前ダウンロードは、つながらなかったあと休む', x.got === false && far.length === 0);
-    far.length = 0; x = await page.evaluate(async ([p, k]) => { const back = MH_ASSET_NET.fetchResponse(p, k), own = MH_ASSET_NET.fetchBytes(p, k); return { back: !!(await back), own: !!(await own) }; }, [pair[4], manifest.files[pair[4]].v]);
-    check('外した後: 休んでいる裏のダウンロードと重なっても、演奏の曲は読む', x.back === false && x.own === true && far.length === 1, JSON.stringify(x));
+    // 裏の事前ダウンロード(2027-01-02 に約束を変えた。前は「1本つながらないと10分休む」で、残りの曲が全部「公開物で404 → sw.js が短い待ちで頭から」の遠回りになり、遅い回線で失敗していた)
+    const backRead = (p) => page.evaluate(async ([p, k]) => { try { const r = await MH_ASSET_NET.fetchResponse(p, k); if (!r) return { got: false, again: false }; const d = new Uint8Array(await crypto.subtle.digest('SHA-256', await r.arrayBuffer())); return { got: Array.from(d, (b) => b.toString(16).padStart(2, '0')).join('') }; } catch (e) { return { got: false, again: !!e.again }; } }, [p, manifest.files[p].v]);
+    far.length = 0; near.length = 0; x = await backRead(pair[2]);
+    check('外した後: 裏の事前ダウンロードも、ほかの曲がつながらなかったあと休まない', x.got === sha(bytesOf(pair[2])) && far.length === 1 && near.length === 0, JSON.stringify(x));
+    farMode = 'cut'; far.length = 0; near.length = 0; x = await backRead(pair[4]);
+    const halfGot = await page.evaluate(([p, k]) => MH_ASSET_NET.gotOf(p, k), [pair[4], manifest.files[pair[4]].v]);
+    check('外した後: 裏で途中で切れたら「あとで同じ道で」と返し、公開物へは回さない', x.got === false && x.again === true && near.length === 0 && halfGot > 0, `${JSON.stringify(x)}・届いた所 ${halfGot}`);
+    farMode = 'ok'; far.length = 0; x = await backRead(pair[4]);
+    check('外した後: 次は続きだけを頼み、つないだ中身は1バイトも違わない', x.got === sha(bytesOf(pair[4])) && far.length === 1 && !!far[0].part && far[0].part.a === halfGot, `${JSON.stringify(far.map((f) => f.part))}`);
+    farMode = 'cut'; await backRead(pair[5]); farMode = 'norange'; far.length = 0; x = await backRead(pair[5]);
+    check('外した後: 続きを頼んでも全部が返ってきたら、頭から受け取る(二重につながない)', x.got === sha(bytesOf(pair[5])) && far.length === 1, JSON.stringify(x));
+    farMode = 'cut'; await backRead(pair[6]); farMode = 'wrongpart'; x = await backRead(pair[6]); farMode = 'ok'; far.length = 0; const redo = await backRead(pair[6]);
+    check('外した後: つないだ中身の印が違えば使わず、次は頭から取り直す', x.got === false && x.again === true && redo.got === sha(bytesOf(pair[6])) && !far[0].part, `${JSON.stringify(x)}・${JSON.stringify(far.map((f) => f.part))}`);
+    farMode = 'ok'; far.length = 0; x = await page.evaluate(async ([p, k]) => { const back = MH_ASSET_NET.fetchResponse(p, k), own = MH_ASSET_NET.fetchBytes(p, k); return { back: !!(await back), own: !!(await own) }; }, [pair[7], manifest.files[pair[7]].v]);
+    check('外した後: 裏のダウンロードと演奏の読み込みが重なっても、1回だけ読んで両方に渡る', x.back === true && x.own === true && far.length === 1, JSON.stringify(x));
     far.length = 0; x = await read(page, kept); check('外した後: 残した曲は、休みのあいだ同じ場所から読む', x.sha === null && far.length === 0, tell(x));
     farMode = 'hang'; far.length = 0; r = await play(page, song);
     farMode = 'ok'; const r2 = await play(page, song);
