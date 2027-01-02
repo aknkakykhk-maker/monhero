@@ -1,8 +1,10 @@
 # モンヒロ｜いま何をしてる？
 
-02:10 JST 確認 · 1月3日
+02:50 JST 確認 · 1月3日
 
 ## 最新状況（以下の過去の記録より優先）
+- **1/3 02:50 JST 味方・技演出の体描画修正を配信確認**：窓口が [#11435](https://github.com/aknkakykhk-maker/monhero/pull/11435) `c9bbae67` を02:08にmain `fbb7b672` へマージ、[CI53327547693](https://github.com/aknkakykhk-maker/monhero/actions/runs/53327547693) success・[Pages53329579515](https://github.com/aknkakykhk-maker/monhero/actions/runs/53329579515) success。空の体を控えず、技演出の1枚絵へのフォールバック、モンサク共用試合の戻し、ボス登場光を体の後へ。意図的な空の型も除外。実機iPhone原因・改善は未確認。次の[担当引き継ぎ](https://github.com/aknkakykhk-maker/monhero/blob/fbb7b672ab502e14c716048f355cdf4a8f7811e7/docs/progress/handoff/netsu2-2027-01-02.md)：技の光素材の再利用は空画像を控えない・メモリ計測・上限を守る。ライガー影・モンサクの育成/トレ・未計測画面・夜の光粒は残る。演出の見た目を変える30Hz化や光の粗さは保留。
+- **別の窓口作業・未マージ**：[#11436](https://github.com/aknkakykhk-maker/monhero/pull/11436) `f254e47e`、[CI53333366891](https://github.com/aknkakykhk-maker/monhero/actions/runs/53333366891) 進行中。ビークエで曲の最初のノーツの前に停止し再開した際、助走約1.3秒を確保。途中再開・通常モンビはそのまま。12倍低速、音遅れ250ms連続停止、途中停止を含む検査を追加、元の500ms基準維持との報告。514本中513緑、残り1本は旧版でも再現との担当報告。実機未確認・最初のノーツ後に停止操作が届く時は今まで通り。連絡枝は検査順だけ、新規ぽっけ依頼なし。ぽっけによるマージ・配信なし。
 - **1/3 02:10 JST 体描画の修正版を再送信・検査中**：main `2bcc0778` 不変、[#11435](https://github.com/aknkakykhk-maker/monhero/pull/11435) 新先端 `c9bbae67` に #11434 のmainを取り込んだことを確認。[CI53327547693](https://github.com/aknkakykhk-maker/monhero/actions/runs/53327547693) 進行中、速い検査は回せなかったとの検査順報告。先のアカウント連携画面の不合格が解消したかはまだ未確認。連絡枝は検査順のみ、新規ぽっけ依頼なし。未マージ・iPhone未確認。
 - **1/3 01:50 JST 装備強化の見直しを配信確認**：main `2bcc0778` 不変、[#11434 Pages53322265379](https://github.com/aknkakykhk-maker/monhero/actions/runs/53322265379) completed / success。装備のB案の伸び・画面改善を配信、敵の数値は不変。実機・実サーバー順位は未確認。第2・3章の難度再点検と週ボスの比較・武器1本ごく一部低下の扱いは前の行参照。
 - **#11435 は窓口再検査待ち**：PR先端 `73e74cd2` 不変、[CI53321743191](https://github.com/aknkakykhk-maker/monhero/actions/runs/53321743191) failure。320幅のアカウント連携「どちらのデータで遊びますか」の窓が描かれない検査1件（単独再試験未実施）；同時検査で落ちた体表示・熱・空の体の3本は単独再試験で合格。原因未確定、実機の不具合とは断定しない。窓口の次の検査順 `c9bbae67` は送信取消、PR先端未更新。連絡枝は検査順のみ、ぽっけへの新規依頼なし。ぽっけによるマージ・公開なし。
