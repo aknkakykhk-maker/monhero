@@ -130,7 +130,7 @@ const BeatQuestExGauge = ({ m, id, ready, on, trio = false, wait = false, beat =
     <span className="tube" aria-hidden="true">{s.up && !full ? <i className="gain" style={{ '--v': v / max }} /> : null}{at > 2 ? <i className={`beam r${r}${s.up && r ? ' grow' : ''}`} style={{ '--v': s.at / max }}><i className="glow" /><i className="hue" /><i className="core" />{full ? <i className="flow" /> : null}</i> : null}{full ? null : [25, 50, 75].map((x) => <u key={x} style={{ left: `${x}%` }} />)}</span>
     {full ? <span className="zap" aria-hidden="true"><i /></span> : at > 2 ? <span className="tip" aria-hidden="true" style={{ left: `${s.at / max * 100}%` }} /> : null}
     <em>EX</em><b>{full ? (go ? <>撃つ{on ? <i className="ok"> ✓</i> : null}</> : 'MAX') : <>{at}<small>%</small></>}</b>
-    {s.up ? <span className="up" aria-hidden="true">+{Math.round(s.up)}</span> : null}{s.bang ? <span className="bang" aria-hidden="true" /> : null}{beat && beat.kind !== 'off' ? <span key={beat.key} className="beat" aria-hidden="true"><i /><u /></span> : null}
+    {s.up ? <span className="up" aria-hidden="true">+{Math.round(s.up)}</span> : null}{s.bang ? <span className="bang" aria-hidden="true" /> : null}{beat && beat.kind !== 'off' ? <span key={beat.key} className="beat" aria-hidden="true" style={{ '--zk': beatQuestExCrack(c, Math.max(1, Math.min(3, beat.n))) }}><i /><span className="run"><s /></span><u /></span> : null}
   </>);
   return go ? <button type="button" className={cls} style={style} data-beat-quest-ex-pick aria-pressed={on} aria-label={`${name}の EX を撃つ`} onClick={onPick}>{body}</button>
     : <div className={cls} style={style} data-beat-quest-ex-gauge={v} role="img" aria-label={`EX ${v}%`}>{body}</div>;
