@@ -86,10 +86,12 @@ const BeatQuestLoot = ({ st, run, adventure, title = '', lead = '戦利品を1�
   const cost = (info) => String(info.original.cost || '').replace(/体力/g, 'ライフ').split('・').filter((x) => x && x !== '—'), flat = (x) => String(x).replace(/[\s\u2060]/g, '').replace(/−/g, '-');
   const full = (info) => { const no = cost(info).map(flat); return [...new Set(says(info).flatMap((x) => String(x).split('・')))].filter((x) => x && !no.includes(flat(x))); };
   const roman = (info) => { const v = info.item ? bqgArmorRoman(info.item) : ''; return v ? <i className="tr num" data-bq-rank={v}>{v}</i> : null; };
-  const pick = (id) => { if (!ready) { jump(); return; } setBad(''); setSel(id); const c = cards.find((x) => x.id === id); if (c) beatQuestCelWarm('item', c.info.base.rarity); /* 選んだ時に、見せ場の絵と音を読んでおく */ };
+  // 並び終わる前に押したカードは、飛ばすのと同時に選ぶ(前は飛ばすだけで、もう1回押すまで「受け取る」が押せなかった)。覆いの後ろや、まだ見えていないカードは選ばない
+  const seen = (el) => { try { return Number(getComputedStyle(el).opacity) > 0.5; } catch (_) { return true; } };
+  const pick = (id, el) => { if (covered) return; if (!ready) { const on = boxed && seen(el); jump(); if (!on) return; } setBad(''); setSel(id); const c = cards.find((x) => x.id === id); if (c) beatQuestCelWarm('item', c.info.base.rarity); /* 選んだ時に、見せ場の絵と音を読んでおく */ };
   const nm = (m) => m.name || beatQuestMonName(m.sp);
   const card = (c, i) => (
-    <button key={c.id} type="button" className={`bqlo-card${blocked(c.id) ? ' no' : ''}`} style={{ '--i': i }} data-rarity={c.info.base.rarity} aria-pressed={sel === c.id} aria-label={`${c.info.rarity.name} ${c.info.base.name}`} data-beat-quest-loot={c.id} {...(c.info.w ? { 'data-beat-quest-drop-weapon': c.id } : {})} {...(dropProps ? { [dropProps]: c.id } : {})} onClick={() => pick(c.id)}>
+    <button key={c.id} type="button" className={`bqlo-card${blocked(c.id) ? ' no' : ''}`} style={{ '--i': i }} data-rarity={c.info.base.rarity} aria-pressed={sel === c.id} aria-label={`${c.info.rarity.name} ${c.info.base.name}`} data-beat-quest-loot={c.id} {...(c.info.w ? { 'data-beat-quest-drop-weapon': c.id } : {})} {...(dropProps ? { [dropProps]: c.id } : {})} onClick={(e) => pick(c.id, e.currentTarget)}>
       <span className="frame" aria-hidden="true" />{rec === c.id ? <span className="rec">おすすめ</span> : null}
       <span className="art" aria-hidden="true"><i className="star" /><i className="halo" /><i className="spark" /><span className="it"><BeatQuestResultDropArt info={c.info} /></span>{roman(c.info)}</span>
       <span className="tx"><i className="rar">{c.info.rarity.name}</i><b className="nm" data-long={String(c.info.base.name).length > 6 ? '' : undefined} style={JA_LABEL_STYLE}>{beatQuestNmCut(c.info.base.name)}</b><span className="say">{short(c.info).map((x) => <span key={x}>{x}</span>)}</span></span>

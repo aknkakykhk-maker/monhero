@@ -6,13 +6,16 @@ const root = path.resolve(__dirname, '../..');
 const part = (name) => fs.readFileSync(path.join(root, 'monster-hero/src/parts', name + '.jsx'), 'utf8');
 const screen = part('80-screen-rhythm-quest'), turn = part('39-beat-quest-turn');
 const { Q, prepare } = require('./beat-quest-measure');
-const a = screen.indexOf('const beatQuestStoryCanSkip'), b = screen.indexOf('// 相棒を書く', a);
+const a = screen.indexOf('const beatQuestStoryCanSkip'), b = screen.indexOf('const useBeatQuestStartFail', a); // 知らせを出す関数(beatQuestStartFail)まで。その先は画面の部品
 const da = turn.indexOf('const beatQuestRunDropGuard'), db = turn.indexOf('// 戦いが決まったとき:', da);
-assert(a >= 0 && b > a && da >= 0 && db > da);
+const sa = screen.indexOf('const BEAT_QUEST_SURE_TRIES'), sb = screen.indexOf('const BEAT_QUEST_NEXT_LOST', sa); // 断られた更新のやり直し(beatQuestSure)も本物を使う
+assert(a >= 0 && b > a && da >= 0 && db > da && sa >= 0 && sb > sa);
 const party = prepare({ lv: 5, noWeapon: true });
 let p = { cleared: [1, 2, 4, 12, 20], started: [2, 4] }, battle = null, seen = 0, joins = [], late = [], asked = [];
 const early = []; // 先読みを頼まれた時に、お話を何本流し終えていたか
+let refuse = 0, tries = 0; // 更新を断る回数・更新を頼まれた回数
 const box = {
+  setTimeout,
   beatQuestStoryBossOf: Q.beatQuestStoryBossOf, beatQuestRunPlan: Q.beatQuestRunPlan,
   beatQuestTurnStart: Q.beatQuestTurnStart, beatQuestRunStart: Q.beatQuestRunStart,
   beatQuestStoryLoad: async () => p, beatQuestStoryAt: (no) => ({ ch: { chapter: no > 10 ? 2 : 1 } }),
@@ -25,9 +28,9 @@ const box = {
   beatQuestSongEarly: () => { early.push(seen); }, // 最初の演奏の曲の先読み。中身は曲のくじの検査が見る。ここではお話の前に頼まれる事だけ見る
   beatQuestPlayStory: (_id, done) => { seen++; done(); },
   beatQuestLookDue: ({ before }) => (before ? late : []), beatQuestLookAskStory: (sps, _k, done) => { asked.push(...sps); late = []; done(); }, // 名前と色をまだ聞いていない子(39-beat-quest-starter.jsx)
-  BEAT_QUEST_STORE: { get: () => ({ starter: { pick: 'Mocchi' }, battle }), update: async (fn) => { const r = fn({ starter: { pick: 'Mocchi' }, battle }); if (!r) return false; battle = r.battle; return true; } },
+  BEAT_QUEST_STORE: { get: () => ({ starter: { pick: 'Mocchi' }, battle }), update: async (fn) => { tries++; if (refuse > 0) { refuse--; return false; } const r = fn({ starter: { pick: 'Mocchi' }, battle }); if (!r) return false; battle = r.battle; return true; } },
 };
-const q = vm.runInNewContext(screen.slice(a,b) + '\n' + turn.slice(da,db) + '\n({ beatQuestStoryCanSkip, beatQuestStoryEndingFirst, beatQuestResultFoeCount, beatQuestStoryBegin, beatQuestRunDropGuard, beatQuestRunDropDone })', box);
+const q = vm.runInNewContext(screen.slice(sa,sb) + '\n' + screen.slice(a,b) + '\n' + turn.slice(da,db) + '\n({ beatQuestStoryCanSkip, beatQuestStoryEndingFirst, beatQuestResultFoeCount, beatQuestStoryBegin, beatQuestRunDropGuard, beatQuestRunDropDone })', box);
 const body = (v) => JSON.parse(JSON.stringify(v));
 (async () => {
   assert(!q.beatQuestStoryCanSkip(p, 1, null));
@@ -118,6 +121,9 @@ const body = (v) => JSON.parse(JSON.stringify(v));
     }
   }
   battle = null; p = { started: [3], cleared: [1, 2, 3] };
+  // 保存が一時的に断られた時は、やり直して始まる。「できない」と答えた時(戦いの途中など)は、やり直さない
+  refuse = 1; tries = 0; assert(await q.beatQuestStoryBegin(2, 2, true)); assert(battle && tries === 2, `1回断られても始まる(${tries}回)`);
+  tries = 0; assert.equal(await q.beatQuestStoryBegin(2, 2, true), false); assert.equal(tries, 1, 'できない時は、1回でやめる'); battle = null;
   assert(await q.beatQuestStoryBegin(3, 2, true));
   assert.equal(battle.run.firstClear, false);
   for (const step of [0,1,2]) for (const won of [false,true]) {
