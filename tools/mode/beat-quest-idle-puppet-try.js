@@ -1,0 +1,16 @@
+#!/usr/bin/env node
+// ビートクエストの待機の動きの「操り人形」(39-beat-quest-idle-puppet.jsx)を、組み立てずに試す(10秒ほど)。絵を直に切り分けて、決まった時刻の形を並べる
+//   node tools/mode/beat-quest-idle-puppet-try.js <出力> <種族,…> <時刻(0〜1),…> [1辺px] [--film 秒(30コマ/秒)]
+//   しぐさはどの種族も 0.47〜0.75 あたり。継ぎ目は 1辺1500 で見る
+const fs=require('fs'),path=require('path'),{chromium}=require('playwright');const R=path.resolve(__dirname,'../../monster-hero')+'/';
+const [out,sps,ts,size='420']=process.argv.slice(2),film=process.argv.indexOf('--film');
+const src=fs.readFileSync(R+'src/parts/39-beat-quest-idle-puppet.jsx','utf8'),ally=fs.readFileSync(R+'data/images/images-ally.js','utf8');
+const img=(sp)=>{const k=sp.replace(/(?<!^)(?=[A-Z])/g,'_').toUpperCase()+'_IMG',f=new RegExp(`const ${k} = "([^"?]+)`).exec(ally)[1];return 'data:image/png;base64,'+fs.readFileSync(R+f).toString('base64');};
+(async()=>{const br=await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium')?{executablePath:'/opt/pw-browsers/chromium'}:{}),p=await br.newPage({viewport:{width:Number(size)*sps.split(',').length,height:Number(size)}});p.on('pageerror',e=>console.log('エラー',String(e)));p.on('console',m=>console.log(m.text()));
+await p.setContent('<body style="margin:0;background:#8fa0b0;display:flex"></body>');await p.addScriptTag({content:src+'\n;Object.assign(window,{beatQuestPuppetCut,beatQuestPuppetKeys});'});
+await p.evaluate(async([L,S])=>{window.AN=[];for(const [sp,url] of L){const im=new Image();im.src=url;await im.decode();const W=1000,c=document.createElement('canvas');c.width=c.height=W;const g=c.getContext('2d'),m=Math.max(im.naturalWidth,im.naturalHeight),k=W*0.94/m,o=W*0.03;g.imageSmoothingQuality='high';g.drawImage(im,o+(m-im.naturalWidth)*k/2,o+(m-im.naturalHeight)*k/2,im.naturalWidth*k,im.naturalHeight*k);
+const t0=performance.now(),cut=await beatQuestPuppetCut(sp,c,(x,y)=>[o+x*W*0.94,o+y*W*0.94]);console.log(sp,'部位',cut.parts.length,'切り分け',(performance.now()-t0).toFixed(0)+'ms','並べた絵',cut.cv.width+'x'+cut.cv.height);const keys=beatQuestPuppetKeys(sp,cut),d=document.createElement('div');d.style.cssText=`position:relative;width:${S}px;height:${S}px;overflow:hidden`;const q=document.createElement('div');q.style.cssText=`position:absolute;left:0;top:0;width:${W}px;height:${W}px;transform-origin:0 0;transform:scale(${S/W})`;d.append(q);document.body.append(d);const u=cut.cv.toDataURL();
+for(const a of cut.parts){const e=document.createElement('div'),n=cut.nodes[a.node];e.style.cssText=`position:absolute;left:${a.x}px;top:${a.y}px;width:${a.w}px;height:${a.h}px;background:url(${u}) ${-a.u}px ${-a.v}px no-repeat;transform-origin:${n.o[0]-a.x}px ${n.o[1]-a.y}px`;q.append(e);const an=e.animate(keys[a.node],{duration:10200,iterations:Infinity});an.pause();window.AN.push(an);}}},[sps.split(',').map(s=>[s,img(s)]),Number(size)]);
+await p.waitForTimeout(200);const shot=async(t,f)=>{await p.evaluate(t=>window.AN.forEach(a=>{a.currentTime=t*10200;}),t);await p.screenshot({path:f,...(/jpg$/.test(f)?{type:'jpeg',quality:92}:{})});};
+fs.mkdirSync(out,{recursive:true});if(film>0){const N=Math.round(Number(process.argv[film+1])*30);for(let i=0;i<N;i++)await shot(i/30/10.2%1,path.join(out,String(i).padStart(4,'0')+'.jpg'));}else for(const [i,t] of ts.split(',').entries())await shot(Number(t),path.join(out,`t${String(i).padStart(2,'0')}.png`));
+await br.close();})();
