@@ -80,7 +80,7 @@ const MH_KEPT = (() => {
   const DB = 'mh-asset-kept-v1', META = 'mh-assets-meta-v1', MARK = 'kept-mark', WAIT = 4000;
   let opening = null, restTill = 0;
   const open = () => opening || (opening = new Promise((ok, ng) => {
-    const q = indexedDB.open(DB, 1);
+    const q = globalThis.indexedDB.open(DB, 1);
     q.onupgradeneeded = () => { q.result.createObjectStore('kept'); q.result.createObjectStore('state'); };
     q.onsuccess = () => { const db = q.result; db.onclose = () => { opening = null; }; db.onversionchange = () => { opening = null; db.close(); }; ok(db); };
     q.onerror = () => ng(q.error);
@@ -100,9 +100,9 @@ const MH_KEPT = (() => {
     }
   };
   const ask = (q, fn) => { q.onsuccess = () => fn(q.result); };
-  const mark = async () => { if (!(await caches.has(META))) return null; const hit = await (await caches.open(META)).match(MARK); return hit ? hit.text() : null; };
+  const mark = async () => { if (!(await globalThis.caches.has(META))) return null; const hit = await (await globalThis.caches.open(META)).match(MARK); return hit ? hit.text() : null; };
   // 控えを使えなくする(次に要る時、置き場を数え直して作る)
-  const drop = async () => { if (await caches.has(META)) await (await caches.open(META)).delete(MARK); };
+  const drop = async () => { if (await globalThis.caches.has(META)) await (await globalThis.caches.open(META)).delete(MARK); };
   // { keys, state } か null。null … 控えが無い・置き場ごと消えて印が合わない・読めない
   const all = async () => {
     try {
@@ -129,7 +129,7 @@ const MH_KEPT = (() => {
     const keys = await list();
     if (before >= 0) try {
       const m = `${Date.now()}-${Math.random()}`, now = Date.now();
-      await (await caches.open(META)).put(MARK, new Response(m));
+      await (await globalThis.caches.open(META)).put(MARK, new Response(m));
       const r = await tx('readwrite', (kept, state, out) => { ask(state.get('s'), (s) => {
         if (((s && s.dels) || 0) !== before) return;
         for (const k of keys) kept.put(1, k);
