@@ -2,10 +2,11 @@
 // 社長 r1226-895「全体的に熱持ちやすいかも」。Safari は、小さい動きが1つあるだけで画面全体を毎秒60回重ね直す。重さは、ほぼ重ね直す回数で決まる(測り: docs/progress/beat-quest-calm-0102/README.md)。
 // 動きは CSS のまま。始まった動きをここで預かり、毎秒30回だけ進める。別々に進めると回数が足し算になるので、時計は1つ。
 //   1回で動く幅が画面の1画素に満たない、ゆっくりした動きだけを入れる。速い動きを入れると、かくついて見える
+//   bqxFlow … EX の満タンのゲージを流れる光 / bqxZap … 同じゲージの稲妻(8コマを順に切り替えるだけで、すべらない)/ bqxRing・bqxSpin・bqxPulse … EX を撃つ板の、光の輪・火花・字の明滅
 //   ほか(検査や撮影の道具・画面の切り替え)が動きに触ったら、預かるのをやめて、そのままにする
 //   この仕組みが無い端末では、CSS の動きが今までどおり走る
 const BEAT_QUEST_CALM_MS = 1000 / 30;
-const BEAT_QUEST_CALM_MOVES = new Set(['bqpSky', 'bqpNear', 'bqBreath', 'bqgoWait']);
+const BEAT_QUEST_CALM_MOVES = new Set(['bqpSky', 'bqpNear', 'bqBreath', 'bqgoWait', 'bqxFlow', 'bqxZap', 'bqxRing', 'bqxSpin', 'bqxPulse']);
 const beatQuestCalmStart = (doc) => {
   const held = new Map(); // 動き → こちらが最後に置いた時刻
   let timer = 0, last = 0;
