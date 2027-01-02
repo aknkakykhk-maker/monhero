@@ -293,7 +293,7 @@ const BEAT_QUEST_GRIP = {
   async onBody(cv, arm, wim, iw, ih, z, x0, y0) { // z 元の絵の1画素の大きさ・x0,y0 絵の左上。部品ごとに画面へ手を返す(まとめて焼くと、入口が一瞬引っかかる)
     const rest = () => new Promise((ok) => setTimeout(ok)), K = beatQuestGripKid(arm.sp, arm.form), [bx, by, bw, bh] = K.box, art = beatQuestWieldCv(iw * z, ih * z, (x) => x.drawImage(cv, -x0, -y0)), L = this.parts(art, wim, arm, z); await rest();
     const o = beatQuestGripBake(art, arm.sp, arm.form, L, z), p = Math.round(cv.width * BEAT_QUEST_GRIP_PAD); await rest();
-    const body = beatQuestGripCuts(K) ? beatQuestGripUnder(art, arm.sp, z, arm.form) : null;
+    const body = beatQuestGripCuts(K) ? beatQuestGripUnder(art, arm.sp, z, arm.form) : null; if (body && !SURE_ART.inked(body)) { art.width = o.cv.width = body.width = 1; return null; } // 腕を抜いた体が空(メモリが足りない時)。焼き直す
     const base9 = (x) => x.drawImage(body || cv, body ? x0 : 0, body ? y0 : 0), arm9 = (x) => x.drawImage(o.cv, x0 + (bx + o.x * bw) * z, y0 + (by + o.y * bh) * z, o.w * bw * z, o.h * bh * z), out = beatQuestWieldCv(cv.width + p * 2, cv.height + p * 2, (x) => x.translate(p, p * 2)), x9 = out.getContext('2d'); if (!(BEAT_QUEST_WEAR_IN.still && await BEAT_QUEST_WEAR_IN.still(arm, x9, base9, arm9, iw, ih, z, x0, y0))) { base9(x9); arm9(x9); } /* 装備の見た目(39-beat-quest-wear.jsx) */ art.width = o.cv.width = 1; return out;
   },
   stage(f, stand, t, A, wim, iw, ih, list) { // list へ面の絵を足す。t.im は、腕を上げる子だけ腕を抜く

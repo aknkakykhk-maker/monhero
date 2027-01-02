@@ -124,17 +124,17 @@ const beatQuestWearSideSafe = (...at) => { try { return beatQuestWearSide(...at)
 const beatQuestWearPrep = (m, arm, box, done, src) => {
   const w = beatQuestWearOf(m); if (!w) return null;
   const key = `${w.key}|${arm ? arm.key : ''}|${src}`, C = BEAT_QUEST_WEAR_PREPS; let v = C.get(key); if (v) return v;
-  C.set(key, v = { url: '' }); while (C.size > 8) { const [k0, v0] = C.entries().next().value; C.delete(k0); if (v0.url) URL.revokeObjectURL(v0.url); }
+  C.set(key, v = { url: '' }); const lose = () => { if (C.get(key) === v) C.delete(key); }; /* 読めない・体が空。控えに残さず、次に出す時に作り直す */ while (C.size > 8) { const [k0, v0] = C.entries().next().value; C.delete(k0); if (v0.url) URL.revokeObjectURL(v0.url); }
   Promise.all([msxFxLoadImg(src || msaStandSrc(m.sp)), arm ? BEAT_QUEST_WIELD.img(arm.art) : null, beatQuestWearReady(w)]).then(async ([im, wim]) => {
-    if (!im || !w.gear || (arm && !wim)) return;
+    if (!im || !w.gear || (arm && !wim) || !SURE_ART.inked(im)) { lose(); return; }
     const back = src && isMonsterAfterArt(w.sp, src) ? await beatQuestWearAfter(w, src) : null; if (src && isMonsterAfterArt(w.sp, src) && !back) return;
     const iw = back ? back.W : w.base.naturalWidth, ih = back ? back.H : w.base.naturalHeight, p = Math.round(iw * BEAT_QUEST_GRIP_PAD), K = arm && beatQuestGripKid(arm.sp, arm.form), k = K ? 420 / K.box[3] : 0.6, hold = arm && { ...arm, wear: w };
-    const o = K && beatQuestGripBake(im, arm.sp, arm.form, BEAT_QUEST_GRIP.parts(im, wim, hold, k), k), under = K && beatQuestGripCuts(K) ? beatQuestGripUnder(im, arm.sp, k, arm.form) : im, g = beatQuestWearCv(Math.round((iw + p * 2) * k), Math.round((ih + p * 2) * k));
+    const o = K && beatQuestGripBake(im, arm.sp, arm.form, BEAT_QUEST_GRIP.parts(im, wim, hold, k), k), under = K && beatQuestGripCuts(K) ? beatQuestGripUnder(im, arm.sp, k, arm.form) : im, g = beatQuestWearCv(Math.round((iw + p * 2) * k), Math.round((ih + p * 2) * k)); if (under !== im && !SURE_ART.inked(under)) { lose(); return; }
     g.scale(k, k); g.translate(p, p); g.imageSmoothingQuality = 'high';
     if (back) beatQuestWearAfterPut(g, back, () => g.drawImage(im, 0, 0, iw, ih)); else if (!(await beatQuestWearStillSafe(hold || { sp: m.sp, bare: true, wear: w }, g, (x) => x.drawImage(under, 0, 0, iw, ih), (x) => { if (o) x.drawImage(o.cv, K.box[0] + o.x * K.box[2], K.box[1] + o.y * K.box[3], o.w * K.box[2], o.h * K.box[3]); }, iw, ih, 1, 0, 0))) return;
     const [l, a, r, b] = box, bw = (r - l) * iw, bh = (b - a) * ih, bl = await new Promise((ok) => g.canvas.toBlob(ok)); g.canvas.width = 1;
     if (bl && C.get(key) === v) { Object.assign(v, { x: (-p - l * iw) / bw, y: (-p - a * ih) / bh, w: (iw + p * 2) / bw, h: (ih + p * 2) / bh, url: URL.createObjectURL(bl) }); if (done) done(); }
-  }).catch(() => {});
+  }).catch(lose);
   return v;
 };
 // 本体の差し込み口(39-beat-quest-wield-grip.jsx)へ入れる。印が切なら入れない
