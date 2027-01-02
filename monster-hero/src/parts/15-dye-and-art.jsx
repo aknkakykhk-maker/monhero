@@ -972,8 +972,8 @@ const _calculateDyeMaskAutoFit = async (bodyUrl, maskUrl) => {
 };
 const _loadExactDyeMask = (url, width, height, placement = null) => new Promise((resolve) => {
   try {
-    const image = new window.Image();
-    image.onload = () => {
+    SURE_ART.load(url).then((image) => {
+      if (!image) { resolve(null); return; }
       try {
         const canvas = document.createElement('canvas');
         canvas.width = width; canvas.height = height;
@@ -988,9 +988,7 @@ const _loadExactDyeMask = (url, width, height, placement = null) => new Promise(
         context.drawImage(image, drawX, drawY, drawWidth, drawHeight);
         resolve(context.getImageData(0, 0, width, height).data);
       } catch (_) { resolve(null); }
-    };
-    image.onerror = () => resolve(null);
-    image.src = url;
+    });
   } catch (_) { resolve(null); }
 });
 const _exactDyeMaskRegion = (pixels, offset) => {
@@ -1037,8 +1035,8 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
   if (cachedMasks) return cachedMasks;
   const promise = new Promise((resolve) => {
     try {
-      const img = new window.Image();
-      img.onload = async () => {
+      let img = null;
+      const work = async () => {
         try {
           const natW = img.naturalWidth || img.width, natH = img.naturalHeight || img.height;
           // 解析は元の解像度ではなく縮小した画像で行う。
@@ -1225,11 +1223,11 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
           resolve(urls);
         } catch (e) { resolve(null); }
       };
-      img.onerror = () => resolve(null);
-      img.src = imgUrl;
+      SURE_ART.load(imgUrl).then((im) => { img = im; if (im && SURE_ART.inked(im)) void work(); else resolve(null); });
     } catch (e) { resolve(null); }
   });
   _dyeRegionMaskCacheSet(cacheKey, promise);
+  promise.then((v) => { if (!v && _dyeRegionMaskCache.get(cacheKey) === promise) _dyeRegionMaskCache.delete(cacheKey); }); // だめだった事は控えに残さない(次に使う時に作り直す)
   return promise;
 };
 // 部位ごとの染まり方の調整。書かなければ「選んだ色の彩度でそのまま塗る」(既定)。
@@ -1553,8 +1551,8 @@ const getRecoloredImage = (imgUrl, rawColorId, baseId, regionIdx) => {
   if (cached) return cached;
   const promise = new Promise((resolve) => {
     try {
-      const img = new window.Image();
-      img.onload = async () => {
+      let img = null;
+      const work = async () => {
         try {
           const natW = img.naturalWidth || img.width;
           const natH = img.naturalHeight || img.height;
@@ -1581,11 +1579,11 @@ const getRecoloredImage = (imgUrl, rawColorId, baseId, regionIdx) => {
           resolve(canvas.toDataURL());
         } catch (e) { resolve(null); }
       };
-      img.onerror = () => resolve(null);
-      img.src = imgUrl;
+      SURE_ART.load(imgUrl).then((im) => { img = im; if (im && SURE_ART.inked(im)) void work(); else resolve(null); });
     } catch (e) { resolve(null); }
   });
   _dyeRecolorCacheSet(cacheKey, promise);
+  promise.then((v) => { if (!v && _dyeRecolorCache.get(cacheKey) === promise) _dyeRecolorCache.delete(cacheKey); }); // だめだった事は控えに残さない
   return promise;
 };
 // 部位間の既定色フォールバック: 指定した部位が「元の色」(未設定)のとき、別の部位の色をそのまま
@@ -2281,13 +2279,7 @@ const warmDyedMonsterImage = async (baseId, src, masuColors) => {
 // 焼いてしまえば、あとは小さな絵を1枚置くだけになる。
 // 染め絵・マスクは DyedMonsterImage と同じキャッシュ(getRecoloredImage / getDyeRegionMasks)から取る。
 // 読めなかったときは null を返す(呼び出し側は絵を出さないだけにする)。
-const _loadArtImage = (url) => new Promise((resolve) => {
-  if (!url || typeof window === 'undefined' || !window.Image) { resolve(null); return; }
-  const img = new window.Image();
-  img.onload = () => resolve(img);
-  img.onerror = () => resolve(null);
-  img.src = url;
-});
+const _loadArtImage = (url) => SURE_ART.load(url); // 読めない・届いても描くと空の時は、読み直す(21-sure-art.jsx)
 const _loadDyeArtImage = (url) => _loadArtImage(url); // 焼くときの読み込み(_bakeDyedMonsterCanvasRaw の中で名前を借りるため)
 const _drawContain = (ctx, img, size) => {
   const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;

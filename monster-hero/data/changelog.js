@@ -39,6 +39,11 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2027-01-02 13:44', type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title:'地図の背景や敵の絵が出ない不具合を直しました',
+    items:['ビートクエストで、地図の背景や戦いの敵の絵が、ゲームを開き直すまで出ない事がありました。読み込みに失敗しても自動で読み直し、あとから出ます。',
+      '電波が途切れた時も、つながれば絵が出ます。モンスターの染めた色や、武器と装備の絵も同じです。',
+      '設定の「ダウンロード」は、戦い・演奏・お話の間は止まり、終わると続きから自動で再開します。'] },
   { date:'2027-01-02 12:18', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestRecordRank', helpId:'beat-quest',
     title:'ビートクエストの順位に「単体総合力」が増えました',
     items:['ビートクエストの「ランキング」で「単体」を押すと、モンスター1体の総合力で比べた順位を見られます。',

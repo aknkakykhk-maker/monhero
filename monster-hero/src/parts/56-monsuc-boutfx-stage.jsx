@@ -7,7 +7,7 @@ const MSX_FX_KO_LAND = 1080;
 const msxFxKoAt = (q) => { const t = Math.max(0, q - 200), u = msxCl(t / (MSX_FX_KO_LAND - 200)), s = u < 0.62 ? 0.5 * msxO3(u / 0.62) : 0.5 + 0.5 * msxI3((u - 0.62) / 0.38); return { u: s, y: -Math.sin(Math.PI * s) * 96, spin: s * (Math.PI * 1.5), lie: q >= MSX_FX_KO_LAND }; };
 // 立ち姿(息づかい・構え)。g = ガッツ / hp = 残りライフの割合
 const msxFxStance = (t, side, g, hp) => { const ph = side === 'A' ? 0 : 870, tired = g < 15 || hp < 0.22, hot = g >= 60 && !tired, w = tired ? 1500 : hot ? 760 : 1080, u = (t + ph) / w * MSX_FX_TAU, br = Math.sin(u), d = side === 'A' ? 1 : -1, st = hot ? Math.pow(Math.max(0, Math.sin(u * 0.5)), 8) : 0; return { x: (tired ? 0 : Math.sin(u * 0.5) * 1.6) * d, y: -st * 5, r: (tired ? 0.075 + 0.015 * br : hot ? 0.035 : 0.015 + 0.008 * br) * d, sx: 1 - 0.014 * br * (tired ? 1.9 : 1) + (tired ? 0.02 : 0), sy: 1 + 0.020 * br * (tired ? 1.9 : 1) - (tired ? 0.05 : 0), hot, tired }; };
-const msxFxLoadImg = (src) => new Promise((ok) => { if (!src) { ok(null); return; } const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
+const msxFxLoadImg = (src) => SURE_ART.load(src); // 読めない・届いても描くと空の時は、少し間をあけて読み直す(21-sure-art.jsx)
 // 面へ写す間だけ広げ、写したらすぐ手放す(<img> から直に写すと、広げた絵の控えがブラウザに残り続ける)。使えない端末では <img> のまま。立ち絵には使わない(縮め方が変わり、輪郭が少し粗くなる)
 const msxFxOpen = async (im) => { if (!im || typeof window.createImageBitmap !== 'function') return im; try { return await window.createImageBitmap(im); } catch (_) { return im; } };
 // 会場の絵: <img> を通すと、広げた中身がブラウザの控えに数秒残り、試合の始まりだけメモリの山ができる。ファイルのまま受け取り、写す時に広げて、すぐ手放す。だめなら <img>
