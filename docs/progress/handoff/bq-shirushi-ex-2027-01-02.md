@@ -13,6 +13,7 @@
 作った物は全部 `claude/bq-shirushi-0102` のコミット **K = `4afdf67e16819b038f39fc5aa619c5183e2f5ea5`** に入っている。その次のコミット **R**(題「EX の演出をこの枝から外す」)で、EX の分だけを外した。
 
 - 印の PR が main に入った後に、**main から切った新しい枝で `git revert R`** を打つと、EX の分だけが全部戻る(R の番号は `git log --oneline --grep 'EX の演出をこの枝から外す'`)。squash で入って R が見つからない時は、`git fetch origin claude/bq-shirushi-0102` で取り寄せて打つ
+- R の番号は **`9eaa5484344de105c41edfe0c32ded57231526ff`**。印の枝の先端で、衝突なしに戻る事を試してある(2027-01-02)。戻すと、この引き継ぎ書と見本の置き場の README も R の前の形に戻る(この書は消える)ので、その2つは `git checkout HEAD~1 -- docs/progress/handoff/bq-shirushi-ex-2027-01-02.md docs/progress/beat-quest-marks-2027-01-02/README.md` で今の物に戻してから進める
 - K から枝を切って main を取り込むのは**だめ**。main 側の「外した」が効いて、EX のファイルが黙って消える
 - 戻した後は `node tools/build.js`
 
