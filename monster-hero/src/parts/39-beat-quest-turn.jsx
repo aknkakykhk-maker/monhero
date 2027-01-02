@@ -3505,6 +3505,7 @@ const beatQuestArmorFlatOf = (it, grow = BEAT_QUEST_GEAR_GROW) => {
     const has = profile && profile.flat && Number.isFinite(profile.flat[k]);
     if (!has && k === 'atkFlat') continue;
     const v = num(k) * lift * assist;
+    if (grow.week) { if (v || has) out[k] = Math.round(num(k) * (1 + G.plus * plus + G.star * (star - 1) + G.rarity[beatQuestArmorRarityOf(it)]) * assist); continue; } // 前の式のまま(足す順と丸めの回数もそろえる。分けて足すと、1だけ違う品が出る)
     if (v || has) out[k] = Math.round(v * mul + Math.max(least(k), v * grow.flat) * low + Math.max(least(k), v * G.plus) * high);
   }
   if (profile && profile.flat && Number.isInteger(profile.flat.spdFlat)) out.spdFlat = beatQuestGearOrderOf(profile.flat, 'spdFlat');

@@ -81,7 +81,8 @@ const beatQuestRecordSend = (story, profile, open = false, again = false) => {
 // 地図から送る(話をクリアして地図へ戻った時。社長 r1226-913)。初めての人は入口(ハブ)を通らずに次の話へ進むので、入口だけだと順位に載らない。
 // 名前・アイコンは、画面の入口(RhythmBeatHubScreen)が最初に開いた時に控えた物を使う。控えが無ければ送らない(名前を空で上書きしない)。送る間隔の決まりは入口と同じ
 const BEAT_QUEST_RECORD_PROFILE = { v: null };
-const beatQuestRecordSendFromMap = (story) => (BEAT_QUEST_RECORD_PROFILE.v ? beatQuestRecordSend(story, BEAT_QUEST_RECORD_PROFILE.v) : Promise.resolve(null));
+const beatQuestRecordSendFromMap = (story) => { void beatQuestVisitSend(story); return beatQuestRecordSendOfMap(story); }; // 隊(39-beat-quest-visit.jsx)も、順位と同じ所で送る
+const beatQuestRecordSendOfMap = (story) => (BEAT_QUEST_RECORD_PROFILE.v ? beatQuestRecordSend(story, BEAT_QUEST_RECORD_PROFILE.v) : Promise.resolve(null));
 const beatQuestRecordRow = (r) => (r && typeof r === 'object' ? { place: beatQuestRecordInt(r.place), breederId: typeof r.breeder_id === 'string' ? r.breeder_id : '', userName: String(r.user_name || '名無しのブリーダー'), icon: r.icon || null, profileFrame: r.profile_frame || null,
   force: beatQuestRecordInt(r.force), story: beatQuestRecordInt(r.story), lv: beatQuestRecordInt(r.lv), sps: (Array.isArray(r.party) ? r.party : []).filter((x) => typeof x === 'string').slice(0, 3), sp: typeof r.sp === 'string' ? r.sp : '',
   solo: { force: beatQuestRecordInt(r.solo), sp: typeof r.solo_sp === 'string' ? r.solo_sp : '', name: typeof r.solo_name === 'string' ? r.solo_name.trim() : '', lv: beatQuestRecordInt(r.solo_lv) } } : null);
@@ -132,12 +133,13 @@ const beatQuestRecordText = (kind, r) => {
 // フレンドのID。「フレンドだけ」を押した時に1回だけ読む(開いているあいだ覚えておく)。読めなければ null
 const beatQuestRecordFriends = async (self) => { try { return friendsGroup(self, await sbFetchFriendLinks(self)).friends.map((v) => v.otherId).filter(Boolean); } catch (_) { return null; } };
 const BeatQuestRecordRankSheet = ({ st, story, profile, renderBreederIcon = null, onClose }) => {
-  const [kind, setKind] = React.useState('force'), [near, setNear] = React.useState(false), [board, setBoard] = React.useState(undefined), [again, setAgain] = React.useState(0), [self, setSelf] = React.useState('');
+  const [kind, setKind] = React.useState('force'), [near, setNear] = React.useState(false), [board, setBoard] = React.useState(undefined), [again, setAgain] = React.useState(0), [self, setSelf] = React.useState(''), [visit, setVisit] = React.useState(null); // visit … 隊を見ている人
+  const box = React.useRef(null), top = React.useRef(0); React.useLayoutEffect(() => { if (!visit && box.current && top.current) box.current.scrollTop = top.current; }, [visit]);
   const friends = React.useRef(null), retry = React.useRef(false), K = BEAT_QUEST_RECORD_KINDS.find((k) => k.id === kind), now = React.useMemo(() => (story ? beatQuestRecordNow(st, story) : { force: 0, party: [], story: 0, exp: 0, lv: 0, sp: '', solo: { force: 0, sp: '', name: '', exp: 0, lv: 0 } }), [st, story]); // story が無い(題から開いた、まだ遊んでいない人)時は「—」
   React.useEffect(() => {
     let alive = true; const now2 = retry.current; retry.current = false; setBoard(undefined); // now2 … 「もう1度読み込む」を押した直後の1回だけ、休みを飛ばして送る / undefined … 読み中 / null … 読めない
     (async () => {
-      const id = (await ensureBreederId().catch(() => '')) || ''; if (!alive) return; setSelf(id);
+      const id = (await ensureBreederId().catch(() => '')) || ''; if (!alive) return; setSelf(id); void beatQuestVisitSend(story);
       await Promise.race([beatQuestRecordSend(story, profile, true, now2), new Promise((ok) => setTimeout(ok, 3000))]); if (!alive) return; // 先に送ると、今の自分の順位が出る。返事が遅い時は、3秒で待つのをやめて先に読む
       if (near && !friends.current) friends.current = await beatQuestRecordFriends(id); if (!alive) return;
       const b = near && !friends.current ? null : near && !friends.current.length ? { total: 0, rows: [], me: null, alone: true } : await beatQuestRecordFetch(kind, id, near ? friends.current : null);
@@ -145,20 +147,23 @@ const BeatQuestRecordRankSheet = ({ st, story, profile, renderBreederIcon = null
     })().catch(() => { if (alive) setBoard(null); });
     return () => { alive = false; };
   }, [kind, near, again]);
-  const me = board && board.me, why = BEAT_QUEST_RECORD_WHY[BEAT_QUEST_RECORD_REST.reason] || '', own1 = me || now, mine = beatQuestRecordText(kind, own1), face = (sp, i) => <img key={i} src={beatQuestFaceSrc(sp)} alt="" draggable={false} />, none = (sp, t, n, act, on) => <div className="none" data-beat-quest-record-none><img src={beatQuestFaceSrc(sp)} alt="" draggable={false} /><b>{t}</b>{n ? <p>{n}</p> : null}{act ? <PlateButton thin onClick={on}>{act}</PlateButton> : null}</div>;
+  const me = board && board.me, why = BEAT_QUEST_RECORD_WHY[BEAT_QUEST_RECORD_REST.reason] || '', own1 = me || now, mine = beatQuestRecordText(kind, own1), face = (sp, i) => <img key={i} src={beatQuestFaceSrc(sp)} alt="" draggable={false} />, iconOf = (r) => (renderBreederIcon ? renderBreederIcon({ userName: r.userName, icon: r.icon, profileFrame: r.profileFrame, breederId: '' }) : null), see = (r) => { top.current = box.current ? box.current.scrollTop : 0; setVisit({ id: r.breederId, name: r.userName, icon: iconOf(r), best: r.force }); }, none = (sp, t, n, act, on) => <div className="none" data-beat-quest-record-none><img src={beatQuestFaceSrc(sp)} alt="" draggable={false} /><b>{t}</b>{n ? <p>{n}</p> : null}{act ? <PlateButton thin onClick={on}>{act}</PlateButton> : null}</div>;
+  // 隊を見ている間は、順位の窓を下げておく(横に回した時、重ねる先が替わって窓の後ろに隠れるため)。戻ると、送っていた所から見せる
+  if (visit) return <BeatQuestVisitGate self={self} target={visit} st={st} story={story} from="ランキングへ" ask turn onClose={() => setVisit(null)} />;
   return (
     <ModalSheet title="ランキング" onClose={onClose} dataProps={{ 'data-bq-adventure-sheet': 'rank', 'data-bq-record-rank': '' }}>
-      <ViewCss>{BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_ADVENTURE_SHEET_CSS + BEAT_QUEST_RECORD_RANK_CSS}</ViewCss>
+      <ViewCss>{BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_ADVENTURE_SHEET_CSS + BEAT_QUEST_RECORD_RANK_CSS + (beatQuestVisitOn() ? BQV_ROW_CSS : '')}</ViewCss>
       <div className="mhqb-tsheet bqrr" data-beat-quest-record-board={board === undefined ? 'wait' : board ? 'ready' : 'error'}>
         <div className="who">{BEAT_QUEST_RECORD_KINDS.map((k) => <button key={k.id} type="button" data-beat-quest-record-tab={k.id} aria-pressed={k.id === kind} onClick={() => setKind(k.id)}><b>{k.tab}</b></button>)}</div>
         <div className="me" data-beat-quest-record-me={me ? me.place : 0}>
           <span className="big">{me ? <>{me.place.toLocaleString()}<i>位</i></> : '—'}</span>
           <p><b>あなたの順位</b>{me && board.total ? `${near ? 'フレンドと自分 ' : ''}${board.total.toLocaleString()}人中` : board === undefined ? '読み込み中' : board ? 'まだ載っていません' : '今は分かりません'}</p>
           <span className="v">{kind === 'solo' && own1.solo.sp ? <small className="mon" data-beat-quest-record-mon>{beatQuestRecordMon(own1.solo)}</small> : <small>{mine[1] || K.name}</small>}{mine[0]}</span>
+          {self && story ? <BeatQuestVisitRow id={self} name="自分" onOpen={() => see({ userName: '', ...(me || {}), ...(me && me.userName ? {} : { userName: (profile && profile.name) || '自分', icon: profile && profile.icon, profileFrame: profile && profile.frame }), breederId: self, force: me ? me.force : 0 })} /> : null}
           {board && why ? <small className="why" data-beat-quest-record-why>{why}</small> : null}
         </div>
         <div className="rg"><small>{K.same}</small><div role="group" aria-label="見る範囲">{[[false, '全体'], [true, 'フレンドだけ']].map(([v, t]) => <button key={t} type="button" data-beat-quest-record-near={v ? 1 : 0} aria-pressed={near === v} onClick={() => setNear(v)}>{t}</button>)}</div></div>
-        <div className="list">
+        <div className="list" ref={box}>
           {board === undefined ? <div className="none"><p>読み込み中</p></div>
             : !board ? none('Suezo', '読み込めませんでした', '電波の良い場所で、もう1度お試しください', 'もう1度読み込む', () => { retry.current = true; setAgain((n) => n + 1); })
               : board.soon ? none('Golem', '単体総合力は準備中です', 'もうしばらくお待ちください')
@@ -166,7 +171,7 @@ const BeatQuestRecordRankSheet = ({ st, story, profile, renderBreederIcon = null
                 : <ol className={`mhqb-rank${kind === 'solo' ? ' solo' : ''}`}>{board.rows.map((r, i) => { const t = beatQuestRecordText(kind, r), own = !!self && r.breederId === self; return (
                   <li key={r.breederId || i} data-beat-quest-record-row={r.place} className={`${own ? 'mine' : ''}${r.place <= 3 ? ' top' : ''}`}>
                     <b className="pl">{r.place}</b><span className="ic">{renderBreederIcon ? renderBreederIcon({ userName: r.userName, icon: r.icon, profileFrame: r.profileFrame, breederId: r.breederId }) : null}</span><span className="nm">{r.userName}</span>{kind === 'solo' ? <span className="mon">{beatQuestRecordMon(r.solo)}</span> : null}
-                    <span className="faces">{kind === 'force' ? r.sps.map(face) : kind === 'lv' && r.sp ? face(r.sp, 0) : kind === 'solo' && r.solo.sp ? face(r.solo.sp, 0) : null}</span><b className="sc">{t[0]}{t[1] ? <small>{t[1]}</small> : null}</b>
+                    <span className="faces">{kind === 'force' ? r.sps.map(face) : kind === 'lv' && r.sp ? face(r.sp, 0) : kind === 'solo' && r.solo.sp ? face(r.solo.sp, 0) : null}</span><b className="sc">{t[0]}{t[1] ? <small>{t[1]}</small> : null}</b>{own && !story ? null : <BeatQuestVisitRow id={r.breederId} name={r.userName} onOpen={() => see(r)} />}
                   </li>); })}</ol>}
         </div>
       </div>
@@ -176,7 +181,7 @@ const BeatQuestRecordRankSheet = ({ st, story, profile, renderBreederIcon = null
 // 入口(ハブ)の板。入口を開いた時に、上がった記録を裏で1回送る
 const BeatQuestRecordRankButton = ({ st, story, rank }) => {
   const [open, setOpen] = React.useState(false), { profile = null, renderBreederIcon = null } = rank || {};
-  React.useEffect(() => { void beatQuestRecordSend(story, profile); }, []);
+  React.useEffect(() => { void beatQuestRecordSend(story, profile); void beatQuestVisitSend(story); }, []);
   return <><ViewCss>{BEAT_QUEST_RECORD_RANK_CSS}</ViewCss><PlateButton thin className="bqrr-go" data-beat-quest-record-open aria-haspopup="dialog" onClick={() => setOpen(true)}><span><b>ランキング</b><small>4つの順位</small></span></PlateButton>
     {open ? <BeatQuestRecordRankSheet st={st} story={story} profile={profile} renderBreederIcon={renderBreederIcon} onClose={() => setOpen(false)} /> : null}</>;
 };
