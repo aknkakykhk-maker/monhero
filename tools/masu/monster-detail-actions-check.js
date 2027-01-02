@@ -40,7 +40,7 @@ const actionClass = (source.match(/const MASU_DETAIL_ACTION_CLASS = '([^']*)'/) 
 const actionMinH = Number((actionClass.match(/min-h-\[(\d+)px\]/) || [])[1] || 0);
 check('3つの操作は対象名つきのアクセシブルなタップボタン', ['を強化','をトレーニング','を染色'].every(label=>detail.includes(`aria-label={\`${'${masu.name}'}${label}\`}`))
   && (detail.match(/MASU_DETAIL_ACTION_CLASS/g)||[]).length>=3 && actionMinH>=44);
-check('トレーニングと染色のモーダルはiPhoneのSafe Area内に収まる', /<ModalSheet [^\n]*'data-training-sheet'[^\n]*label=\{`\$\{masu\.name\}のトレーニング`\}/.test(source) && /\.mh-msheet\{[^}]*padding:max\(14px,env\(safe-area-inset-top\)\)[^}]*env\(safe-area-inset-bottom\)/.test(source) && /data-dye-sheet[\s\S]{0,400}paddingBottom:'calc\(1rem \+ env\(safe-area-inset-bottom\)\)'/.test(source) && source.includes('aria-label={`${masu.name}の染色`}'));
+check('トレーニングと染色のモーダルはiPhoneのSafe Area内に収まる', /<ModalSheet [^\n]*'data-training-sheet'[^\n]*label=\{`\$\{masu\.name\}のトレーニング`\}/.test(source) && /\.mh-msheet\{[^}]*padding:max\(14px,var\(--mh-sa-top,env\(safe-area-inset-top\)\)\)[^}]*var\(--mh-sa-bottom,env\(safe-area-inset-bottom\)\)/.test(source) && /data-dye-sheet[\s\S]{0,400}paddingBottom:'calc\(1rem \+ env\(safe-area-inset-bottom\)\)'/.test(source) && source.includes('aria-label={`${masu.name}の染色`}'));
 check('限界突破・転生・合体の操作導線を追加していない', !detail.includes('限界突破する') && !detail.includes('転生する') && !detail.includes('合体する'));
 check('重トレーニングチケットは表示名だけ変更', /id:'training_ticket_l', name:"重トレーニングチケット", type:'item', emoji:"🎟️", cost:1000, bondXp:150/.test(breeder));
 

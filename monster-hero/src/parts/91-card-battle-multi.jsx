@@ -2045,7 +2045,7 @@ const CardChatPanel = ({ mode = 'pvp', onClose }) => {
             ))}
         </div>
         {mode === 'pvp' && <MultiStampPalette onSend={sendStamp} onEdit={() => setStampEdit(true)} cols={6} className="mb-2 max-h-[24vh] overflow-y-auto" />}
-        {stampEdit && <MultiStampEditor onClose={() => setStampEdit(false)} />}
+        {stampEdit && <MultiStampEditor stone="" onClose={() => setStampEdit(false)} />}
         <div className="mb-2 grid grid-cols-3 gap-1">
           {CARD_PVP_STAMPS.map((t, i) => <button key={t} type="button" data-card-chat-stamp={i} onClick={() => send(t, i)} className="min-h-[36px] rounded-lg bg-white/10 px-1 text-[12px] font-bold active:scale-[.97]">{t}</button>)}
         </div>

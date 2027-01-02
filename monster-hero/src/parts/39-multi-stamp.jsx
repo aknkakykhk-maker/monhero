@@ -305,8 +305,9 @@ function MultiStampPalette({ onSend, onEdit = null, cols = 4, wide = false, clas
     </div>
   );
 }
-// マイスタンプ(よく使う枠に並べる・顔×言葉で作る)。onShop … 買い足す売り場へ(無ければボタンを出さない)
-function MultiStampEditor({ onClose, onShop = null }) {
+// マイスタンプ(よく使う枠に並べる・顔×言葉で作る)。モンヒロビートからは紫の石、カードの対戦からは藍の石(stone="")
+//   縦は「並べる」→「作る」の順に送る。横は左右2列で、別々に送る。「入れる」と「閉じる」はいつも見える所に置く
+function MultiStampEditor({ onClose, stone = 'violet' }) {
   const st = useMultiStamp();
   const prefs = MULTI_STAMP.prefs();
   const [sel, setSel] = React.useState(0);
@@ -330,100 +331,85 @@ function MultiStampEditor({ onClose, onShop = null }) {
   const canPut = multiStampOwnsFace(st.owned, face) && multiStampOwnsWord(st.owned, word) && (word !== MULTI_STAMP_CUSTOM_ID || !!multiStampCleanText(freeText));
   const max = st.slots.length;
   return (
-    <div data-multi-stamp-editor className="fixed inset-0 z-[80] flex items-end justify-center bg-black/60 landscape:items-center" onClick={onClose}>
-      <div className="flex max-h-[96dvh] [[data-mh-view-rotation=true]_&]:max-h-[94vw] w-full max-w-[880px] flex-col overflow-hidden rounded-t-2xl border-t-2 border-cyan-400 bg-slate-950 text-white landscape:rounded-2xl landscape:border-2" style={{ paddingBottom: 'max(8px, var(--mh-sa-bottom))' }} onClick={(e) => e.stopPropagation()}>
-        <div className="flex shrink-0 items-center gap-2 px-3 pb-1 pt-2">
-          <b className="flex-1 text-[15px] text-cyan-100">😊 マイスタンプ</b>
-          {onShop && <button type="button" data-multi-stamp-shop onClick={onShop} className="min-h-[36px] rounded-xl bg-slate-800 px-2.5 text-[12px] font-black text-amber-100">🛒 買い足す</button>}
-          <button type="button" data-multi-stamp-editor-close onClick={onClose} className="min-h-[36px] rounded-xl bg-slate-800 px-2.5 text-[12px] font-black text-slate-200">✕ 閉じる</button>
-        </div>
-        <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 landscape:flex-row landscape:overflow-hidden">
-          <div data-multi-stamp-editor-left className="flex min-w-0 flex-col gap-2 landscape:min-h-0 landscape:w-[46%] landscape:shrink-0 landscape:overflow-y-auto">
-            <section className="rounded-xl border border-slate-700 bg-slate-900 p-2">
-              <p className="mb-1.5 flex items-center gap-1 text-[12px] font-black">⭐ よく使う<small className="text-[11px] text-slate-400">(並べた順にチャットへ出ます・{st.slots.filter(Boolean).length}/{max}枠)</small></p>
-              <div className="grid grid-cols-4 gap-1.5 landscape:grid-cols-5">
-                {st.slots.map((s, i) => (
-                  <button key={i} type="button" data-multi-stamp-slot={i} aria-pressed={sel === i} onClick={() => pickSlot(i)}
-                    className={`relative min-w-0 rounded-xl border p-1 text-center ${sel === i ? 'border-cyan-300 bg-cyan-500/15 ring-2 ring-cyan-300/40' : s ? 'border-white/15 bg-white/10' : 'border-dashed border-slate-600 bg-transparent'}`}>
-                    <span className="absolute left-1 top-0.5 text-[10px] font-black text-cyan-200">{i + 1}</span>
-                    {s ? <>
-                      <img src={multiStampFaceSrc(s.f) || undefined} alt="" draggable={false} loading="lazy" decoding="async" className="mx-auto block aspect-square w-full rounded-lg object-cover" />
-                      <b data-multi-stamp-word-text className="mt-0.5 block text-[10.5px] font-black leading-tight" style={MULTI_STAMP_WORD_CLAMP}>{multiStampSlotLabel(s)}</b>
-                    </> : <span className="flex aspect-[4/5] items-center justify-center text-xl text-slate-500">＋</span>}
-                  </button>
-                ))}
-              </div>
-              <div className="mt-1.5 flex gap-1.5">
-                <button type="button" data-multi-stamp-move="-1" disabled={sel <= 0} onClick={() => { if (MULTI_STAMP.move(sel, -1)) setSel(sel - 1); }} className="min-h-[36px] flex-1 rounded-lg bg-slate-800 text-[12px] font-black disabled:opacity-40">◀ 前へ</button>
-                <button type="button" data-multi-stamp-move="1" disabled={sel >= max - 1} onClick={() => { if (MULTI_STAMP.move(sel, 1)) setSel(sel + 1); }} className="min-h-[36px] flex-1 rounded-lg bg-slate-800 text-[12px] font-black disabled:opacity-40">後ろへ ▶</button>
-                <button type="button" data-multi-stamp-clear disabled={!cur} onClick={() => MULTI_STAMP.setSlot(sel, null)} className="min-h-[36px] flex-1 rounded-lg bg-slate-800 text-[12px] font-black text-rose-200 disabled:opacity-40">外す</button>
-              </div>
-            </section>
-            <section data-multi-stamp-preview className="flex items-center gap-2.5 rounded-xl border border-slate-700 bg-slate-900 p-2 landscape:order-first">
-              <MultiStampView f={face} w={word} text={multiStampCleanText(freeText)} size={76} forcePic />
-              <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                <button type="button" data-multi-stamp-put disabled={!canPut} onClick={() => MULTI_STAMP.setSlot(sel, { f: face, w: word, t: freeText })}
-                  className="min-h-[44px] rounded-xl bg-gradient-to-b from-cyan-500 to-cyan-700 px-2 text-[13px] font-black disabled:opacity-40">⭐ {sel + 1}番に入れる</button>
-                {lockNote && <p data-multi-stamp-lock-note className="text-[11px] font-black leading-snug text-amber-200" style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>🔒 {lockNote}</p>}
-              </div>
-            </section>
-            <button type="button" data-multi-stamp-pic aria-pressed={prefs.pic} onClick={() => MULTI_STAMP.setPic(!prefs.pic)}
-              className={`min-h-[38px] rounded-xl px-2 text-[12px] font-black ${prefs.pic ? 'bg-emerald-600 text-white' : 'border border-white/15 bg-slate-800 text-slate-300'}`}>
-              届いたスタンプを絵で出す {prefs.pic ? 'ON' : 'OFF(言葉だけ)'}
-            </button>
+    <ModalSheet title="マイスタンプ" stone={stone} size="full stamp" zIndex={81000} onClose={onClose} dataProps={{ 'data-multi-stamp-editor': '' }} bodyClassName="mh-st"
+      footer={<>
+        <ModalSheetButton data-multi-stamp-editor-close onClick={onClose}>閉じる</ModalSheetButton>
+        <ModalSheetButton kind="go" data-multi-stamp-put disabled={!canPut} onClick={() => MULTI_STAMP.setSlot(sel, { f: face, w: word, t: freeText })}>{sel + 1}番に入れる</ModalSheetButton>
+      </>}>
+      <div data-multi-stamp-editor-left className="mh-st-col">
+        <section className="mh-win-slab">
+          <p className="mh-win-h">よく使う<b>{st.slots.filter(Boolean).length} / {max}枠</b></p>
+          <div className="mh-st-slots">
+            {st.slots.map((s, i) => (
+              <button key={i} type="button" data-multi-stamp-slot={i} aria-pressed={sel === i} onClick={() => pickSlot(i)} className={`mh-win-pick mh-st-slot${s ? '' : ' none'}`}>
+                <i>{i + 1}</i>
+                {s ? <>
+                  <img src={multiStampFaceSrc(s.f) || undefined} alt="" draggable={false} loading="lazy" decoding="async" />
+                  <b data-multi-stamp-word-text className={multiStampSlotLabel(s).length > 5 ? 'long' : ''} style={MULTI_STAMP_WORD_CLAMP}>{multiStampSlotLabel(s)}</b>
+                </> : <span aria-label="空き">＋</span>}
+              </button>
+            ))}
           </div>
-          <section data-multi-stamp-editor-right className="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-900 p-2 landscape:min-h-0 landscape:overflow-y-auto">
-            <p className="mb-1.5 text-[12px] font-black">✏️ {sel + 1}番を作る:顔 × 言葉</p>
-            <div className="mb-1.5 grid grid-cols-2 gap-1">
+          <div className="mh-st-acts">
+            <button type="button" className="mh-win-btn" data-multi-stamp-move="-1" disabled={sel <= 0} onClick={() => { if (MULTI_STAMP.move(sel, -1)) setSel(sel - 1); }}>◀ 前へ</button>
+            <button type="button" className="mh-win-btn" data-multi-stamp-move="1" disabled={sel >= max - 1} onClick={() => { if (MULTI_STAMP.move(sel, 1)) setSel(sel + 1); }}>後ろへ ▶</button>
+            <button type="button" className="mh-win-btn" data-multi-stamp-clear disabled={!cur} onClick={() => MULTI_STAMP.setSlot(sel, null)}>外す</button>
+          </div>
+        </section>
+        <LampToggle data-multi-stamp-pic on={prefs.pic} onChange={(v) => MULTI_STAMP.setPic(v)} label="届いたスタンプを絵で出す" sub={prefs.pic ? '' : '言葉だけで出ます'} />
+      </div>
+      <section data-multi-stamp-editor-right className="mh-win-slab mh-st-make">
+        <div data-multi-stamp-preview className="mh-st-top">
+          <MultiStampView f={face} w={word} text={multiStampCleanText(freeText)} size={64} forcePic />
+          <div>
+            <p className="mh-win-h">{sel + 1}番を作る</p>
+            <div className="mh-win-tabs">
               {[['assistant', '助手'], ['monster', 'モンスター']].map(([k, label]) => (
-                <button key={k} type="button" data-multi-stamp-tab={k} aria-pressed={tab === k} onClick={() => setTab(k)}
-                  className={`min-h-[34px] rounded-lg text-[12px] font-black ${tab === k ? 'bg-cyan-600 text-white' : 'bg-slate-800 text-slate-400'}`}>{label}</button>
+                <button key={k} type="button" data-multi-stamp-tab={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{label}</button>
               ))}
             </div>
-            {tab === 'assistant' && (
-              <div className="mb-1.5 grid grid-cols-8 gap-1">
-                {MULTI_STAMP_ASSISTANT_IDS.map((id) => (
-                  <button key={id} type="button" data-multi-stamp-who={id} aria-pressed={who === id} aria-label={multiStampFaceName(`a.${id}.normal`)} onClick={() => setWho(id)}
-                    className={`min-w-0 rounded-lg p-0.5 ${who === id ? 'bg-cyan-600' : 'bg-slate-800'}`}>
-                    <img src={multiStampFaceSrc(`a.${id}.${MULTI_STAMP_START_EXPRESSION}`) || undefined} alt="" draggable={false} loading="lazy" decoding="async" className="mx-auto block aspect-square w-full rounded-full object-cover" />
-                  </button>
-                ))}
-              </div>
-            )}
-            <div className="mb-2 grid grid-cols-8 gap-1">
-              {faces.map((fid) => {
-                const own = multiStampOwnsFace(st.owned, fid);
-                return (
-                  <button key={fid} type="button" data-multi-stamp-face={fid} aria-pressed={face === fid} onClick={() => { if (own) { setFace(fid); setLockNote(''); } else lockedBuy(tab === 'assistant' ? 'この表情' : 'このモンスターの顔'); }}
-                    className={`relative min-w-0 rounded-lg border ${face === fid ? 'border-cyan-300 ring-2 ring-cyan-300/40' : 'border-white/10'} bg-white/5`}>
-                    <img src={multiStampFaceSrc(fid) || undefined} alt="" draggable={false} loading="lazy" decoding="async" className={`block aspect-square w-full rounded-lg object-cover ${own ? '' : 'opacity-30'}`} />
-                    {!own && <span aria-hidden="true" className="absolute right-0.5 top-0 text-[11px]">🔒</span>}
-                  </button>
-                );
-              })}
-            </div>
-            <div data-multi-stamp-free className={`mb-2 rounded-xl border p-2 ${word === MULTI_STAMP_CUSTOM_ID ? 'border-cyan-300 bg-cyan-500/10' : 'border-slate-700'}`}>
-              <label htmlFor="multi-stamp-free-input" className="mb-1 block text-[12px] font-black text-cyan-100">✏️ 自分で文字を打つ<small className="ml-1 text-[11px] text-slate-400">(全角{MULTI_STAMP_CUSTOM_MAX}文字まで・1行)</small></label>
-              <input id="multi-stamp-free-input" data-multi-stamp-free-input value={freeText} maxLength={MULTI_STAMP_CUSTOM_MAX} autoComplete="off" enterKeyHint="done"
-                onFocus={() => setWord(MULTI_STAMP_CUSTOM_ID)}
-                onChange={(e) => { setFreeText(e.target.value.replace(/[\u0000-\u001f\u007f-\u009f]/g, '').slice(0, MULTI_STAMP_CUSTOM_MAX)); setWord(MULTI_STAMP_CUSTOM_ID); setLockNote(''); }}
-                placeholder="例:いくぞ！" className="min-h-[44px] w-full min-w-0 rounded-xl border border-white/20 bg-slate-950 px-3 text-base font-bold text-white" />
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {MULTI_STAMP_WORDS.map((wd) => {
-                const own = multiStampOwnsWord(st.owned, wd.id);
-                return (
-                  <button key={wd.id} type="button" data-multi-stamp-word={wd.id} aria-pressed={word === wd.id} onClick={() => { if (own) { setWord(wd.id); setLockNote(''); } else lockedBuy('この言葉'); }}
-                    className={`min-h-[34px] whitespace-nowrap rounded-full px-2.5 text-[12px] font-black ${word === wd.id ? 'bg-cyan-600 text-white' : own ? 'bg-slate-800 text-slate-100' : 'bg-slate-800/60 text-slate-500'}`}>
-                    {own ? '' : '🔒'}{wd.text}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
+          </div>
+          {lockNote && <p data-multi-stamp-lock-note className="mh-st-lock" style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{lockNote}</p>}
         </div>
-      </div>
-    </div>
+        {tab === 'assistant' && (
+          <div className="mh-st-faces who">
+            {MULTI_STAMP_ASSISTANT_IDS.map((id) => (
+              <button key={id} type="button" data-multi-stamp-who={id} aria-pressed={who === id} aria-label={multiStampFaceName(`a.${id}.normal`)} onClick={() => setWho(id)}>
+                <img src={multiStampFaceSrc(`a.${id}.${MULTI_STAMP_START_EXPRESSION}`) || undefined} alt="" draggable={false} loading="lazy" decoding="async" />
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="mh-st-faces">
+          {faces.map((fid) => {
+            const own = multiStampOwnsFace(st.owned, fid);
+            return (
+              <button key={fid} type="button" data-multi-stamp-face={fid} aria-pressed={face === fid} onClick={() => { if (own) { setFace(fid); setLockNote(''); } else lockedBuy(tab === 'assistant' ? 'この表情' : 'このモンスターの顔'); }}>
+                <img src={multiStampFaceSrc(fid) || undefined} alt="" draggable={false} loading="lazy" decoding="async" className={own ? '' : 'off'} />
+                {!own && <span aria-hidden="true">🔒</span>}
+              </button>
+            );
+          })}
+        </div>
+        <div data-multi-stamp-free className={`mh-st-free${word === MULTI_STAMP_CUSTOM_ID ? ' on' : ''}`}>
+          <label htmlFor="multi-stamp-free-input">自分で文字を打つ<small>全角{MULTI_STAMP_CUSTOM_MAX}文字まで</small></label>
+          <input id="multi-stamp-free-input" data-multi-stamp-free-input value={freeText} maxLength={MULTI_STAMP_CUSTOM_MAX} autoComplete="off" enterKeyHint="done"
+            onFocus={() => setWord(MULTI_STAMP_CUSTOM_ID)}
+            onChange={(e) => { setFreeText(e.target.value.replace(/[\u0000-\u001f\u007f-\u009f]/g, '').slice(0, MULTI_STAMP_CUSTOM_MAX)); setWord(MULTI_STAMP_CUSTOM_ID); setLockNote(''); }}
+            placeholder="例:いくぞ！" />
+        </div>
+        <div className="mh-st-words">
+          {MULTI_STAMP_WORDS.map((wd) => {
+            const own = multiStampOwnsWord(st.owned, wd.id);
+            return (
+              <button key={wd.id} type="button" data-multi-stamp-word={wd.id} aria-pressed={word === wd.id} className={own ? '' : 'off'} onClick={() => { if (own) { setWord(wd.id); setLockNote(''); } else lockedBuy('この言葉'); }}>
+                {own ? '' : '🔒'}{wd.text}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+    </ModalSheet>
   );
 }
 // ビートP交換所の「スタンプ」の売り場(55-screen-breeder-market.jsx の一覧の中に置く)。
@@ -456,6 +442,6 @@ function MultiStampShopList({ points = 0, busy = false, disabled = false, openSh
         middle={<span data-multi-stamp-offer-desc className="block px-1 text-center text-[10px] font-bold leading-tight text-slate-300" style={typeof JA_WRAP_STYLE !== 'undefined' ? JA_WRAP_STYLE : undefined}>{typeof jaWrap === 'function' ? jaWrap(label.desc) : label.desc}</span>}
       />;
     })}
-    {edit && shellWindow(<MultiStampEditor onClose={() => setEdit(false)} />)}
+    {edit && <MultiStampEditor onClose={() => setEdit(false)} />}
   </>;
 }

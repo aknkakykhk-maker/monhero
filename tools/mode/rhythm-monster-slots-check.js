@@ -207,8 +207,8 @@ check('設定できない相手は押せないようにして、理由を出す'
 check('マスモンの見た目は既存の染色表示を使い回す(base64で複製しない)',
   /data-rhythm-monster-slots[\s\S]*?<DyedMonsterImage baseId=\{masu\.baseId\} src=\{masuDisplayImageUrl\(base\)\}[\s\S]*?masuColors=\{getMasuColors\(masu\)\}/.test(game));
 check('一覧は開いたときだけ組み立てる',
-  // 2026-10-01 から一覧は窓(ModalFrame)の中。開いたときだけ窓ごと組み立てる
-  /\{rhythmMonsterPickerOpen&&<ModalFrame [\s\S]{0,600}<ul data-rhythm-monster-picker/.test(game));
+  // 2026-10-01 から一覧は窓(2026-12-27 から ModalSheet)の中。開いたときだけ窓ごと組み立てる
+  /\{rhythmMonsterPickerOpen&&<ModalSheet [\s\S]{0,600}<ul data-rhythm-monster-picker/.test(game));
 
 // ── 既存を壊していない ──────────────────────────────────────────────────────
 check('既存の音ゲー保存キーはそのまま',
