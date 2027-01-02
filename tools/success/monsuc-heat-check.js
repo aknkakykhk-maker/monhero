@@ -30,6 +30,13 @@ const { open } = require('./monsuc-perf-run.js'), { blurred } = require('../mode
       const l = await p.evaluate(blurred, '.msx'); must(!l.length, `${species} ${what}: 動く体に、影を毎コマかけ直す形が無い${l.length ? `\n   ${l.join('\n   ')}` : ''}`);
       must(await p.evaluate(() => /drop-shadow/.test(getComputedStyle(document.querySelector('.msx .msxfx-tint')).filter)), `${species} ${what}: 体の影は付いている`);
     }
+    // 夜の蛍は札の列の中にあり、列が短いと1画素も見えないのに、列ごと毎コマ塗り直す。見えない間は出さない・列が伸びたら出す
+    if (species === 'Mocchi') {
+      const f = await p.evaluate(async () => { const bag = [...document.querySelectorAll('.msx button')].find((b) => /^← 戻る$/.test(b.innerText.replace(/\s+/g, ' ').trim())); if (bag) bag.click(); const until = async (q) => { for (const end = performance.now() + 9000; performance.now() < end;) { const v = q(); if (v) return v; await new Promise((ok) => setTimeout(ok, 50)); } return null; };
+        const e = await until(() => document.querySelector('.msx .v-scene.home>.v-chips')); if (!e) return null; const fly = () => getComputedStyle(e, '::before').content !== 'none', night = !!document.querySelector('.msx .v-scene.home>.bg[src*="-night."]'), kit = !!e.closest('.msx.kit'), n = e.children.length, one = fly(), more = []; while (e.children.length < 3) { const k = e.firstElementChild.cloneNode(true); more.push(k); e.append(k); } const three = fly(); more.forEach((k) => k.remove()); return { 夜: night && kit, 札: n, 今: one, 札3枚: three }; });
+      if (!f || !f.夜 || f.札 > 2) must(false, `夜の蛍を見る場面が作れない ${JSON.stringify(f)}`); else must(!f.今 && f.札3枚, `夜の蛍は、札の列が短くて見えない間は出さない ${JSON.stringify(f)}`);
+      await press('^トレーニング'); await p.waitForFunction(() => document.querySelector('.msx .msxfx-live'), null, { timeout: 15000 });
+    }
     // しぐさの始まりと終わりで、体の絵を作り直さない(作り直すと、体が丸ごと消えるコマが出る。2027-01-03)
     const g = await p.evaluate(async () => { const live = [...document.querySelectorAll('.msx .msxfx-live')].find((e) => e.getClientRects().length), q = () => [...live.querySelectorAll('.msxfx-act img')], first = q(), seen = { on: 0, off: 0, moved: 0, lost: 0 }, t0 = performance.now(); let was = '';
       while (performance.now() - t0 < 9000 && seen.on + seen.off < 6) { await new Promise((ok) => requestAnimationFrame(ok)); const e = live.querySelector('.msxfx-act'), c = (/msxfx-a-\S+/.exec(e.className) || [''])[0]; if (c !== was) { was = c; seen[c ? 'on' : 'off']++; if (c && e.getAnimations().length) seen.moved++; } if (first.some((x) => !x.isConnected)) seen.lost++; } return { n: first.length, ...seen }; });
