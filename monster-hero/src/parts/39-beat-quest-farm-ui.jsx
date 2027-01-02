@@ -78,7 +78,8 @@ const BeatQuestArmGrowScreen = ({ st: stNow, story, first = '', tab = 'plus', wi
   // 見せる技は、この武器を持てる子の1つめの技(持っている子がいれば、その子)
   const keeper = Object.keys(st.armWield).find((k) => st.armWield[k].includes(w.uid)), owner = keeper && st.party.members.find((m) => beatQuestMemberKey(m) === keeper), sp = owner && beatQuestArmCan(owner.sp, w.form) ? owner.sp : BEAT_QUEST_TRIAL_TEAM.find((x) => beatQuestArmCan(x, w.form)) || '';
   const tech = (dup) => beatQuestArmTechs({ ...w, dup }, sp)[0] || {}, eff = (dup) => { const v = Object.values(tech(dup).armRole || {})[0]; return Number.isFinite(v) ? Math.round(v <= 1.5 ? v * 100 : v) : 0; }, to = Math.min(BEAT_QUEST_LIMIT.max, w.dup + 1);
-  const limRows = [...(tech(0).power ? [['技の威力', up(w), up({ ...w, dup: to }), '+']] : []), ...(eff(0) !== eff(BEAT_QUEST_LIMIT.max) ? [['技の効果', eff(w.dup), eff(to), '']] : [])];
+  const limRows = [...(tech(0).power ? [['技の威力', `+${up(w)}%`, `+${up({ ...w, dup: to })}%`]] : []), ...(eff(0) !== eff(BEAT_QUEST_LIMIT.max) ? [['技の効果', `${eff(w.dup)}%`, `${eff(to)}%`]] : [])];
+  if (!limRows.length && tech(0).guts) limRows.push(['ガッツ', tech(w.dup).guts, tech(to).guts]); // 威力も効果も増えない技(旗)は、軽くなる消費を見せる
   const job = tab === 'dup' ? 'dup' : 'plus', res = st.forge && st.forge.uid === w.uid && st.forge.n > from && (st.forge.result === 'dup') === (job === 'dup') ? st.forge : null, canPlus = beatQuestFarmOpen(story, 'plus'), canDup = beatQuestFarmOpen(story, 'dup');
   const act = async (fn) => { if (busy) return; setBusy(true); setBad(false); const ok = await fn(); setBusy(false); setBad(!ok); setSure(''); };
   const lootId = (BEAT_QUEST_MAT_SETS[beatQuestFormSet(w.form)] || [])[1] || '', food = sure && sure !== 'melt' && sure !== 'loot' ? st.arms.items.find((x) => x.uid === sure) : null;

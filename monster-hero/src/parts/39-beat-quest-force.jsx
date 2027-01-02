@@ -38,7 +38,7 @@ const beatQuestForceNeed = (() => {
       const slots = beatQuestArmSlotsAt(no), forms = [];
       for (let k = 1; k <= Math.min(10, no); k++) forms.push(...(got || k < no ? beatQuestArmGiftsOf(k, 'before').map(([f]) => f) : []));
       const use = forms.slice(0, n * slots), plus = no <= 10 ? PLUS[no - 1] : Math.min(10, 5 + Math.floor((no - 10) / 2));
-      const arms = beatQuestNormalizeArms({ items: use.map((form, i) => ({ uid: `n${i}`, form, rarity: 'N', tier: 1, plus, dup: 0 })) });
+      const arms = beatQuestNormalizeArms({ items: use.map((form, i) => ({ uid: `n${i}`, form, rarity: 'N', tier: 1, plus, dup: 0 })) }); arms.items = arms.items.map((w) => ({ ...w, was: true })); // 技の強さは限界突破の前の数え方(beatQuestArmTechWas)
       const sumOf = (sps) => {
         const members = sps.map((sp) => ({ sp, exp })), armWield = {};
         members.forEach((m, i) => { armWield[beatQuestMemberKey(m)] = Array.from({ length: BEAT_QUEST_ARM_SLOTS }, (_, s) => (use[i + s * n] ? `n${i + s * n}` : null)); });

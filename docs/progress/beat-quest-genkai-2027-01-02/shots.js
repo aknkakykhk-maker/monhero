@@ -12,7 +12,7 @@ const SEED = () => {
   const w = (uid, form, rarity, tier, plus, dup, o = {}) => ({ uid, form, rarity, tier, plus, dup, ...o });
   put('mh_beat_quest_open_weapons_v3', { v: 3, gifts: ['1:spear', '2:bell', '3:axe', '3:greatsword', '4:fan', '5:gauntlet', '6:sword', '6:katana', '7:flute', '8:hammer'], items: [
     w('m1', 'greatsword', 'N', 2, 12, 2), w('a1', 'greatsword', 'N', 2, 0, 0), w('a2', 'greatsword', 'U', 2, 4, 0), w('a3', 'greatsword', 'N', 1, 0, 0), w('a4', 'greatsword', 'R', 2, 0, 0, { lock: true }), w('a5', 'greatsword', 'N', 3, 0, 0),
-    w('m2', 'bell', 'L', 4, 16, 0, { lock: true }), w('b1', 'bell', 'R', 4, 0, 0), w('b2', 'bell', 'L', 2, 0, 0), w('m3', 'hammer', 'R', 3, 24, 10), w('m4', 'claw', 'L', 4, 93, 9), w('c1', 'claw', 'L', 4, 0, 0), w('s1', 'spear', 'N', 4, 16, 0), w('s2', 'sword', 'N', 1, 3, 0)] });
+    w('m2', 'bell', 'L', 4, 16, 0, { lock: true }), w('b1', 'bell', 'R', 4, 0, 0), w('b2', 'bell', 'L', 2, 0, 0), w('m3', 'hammer', 'R', 3, 24, 10), w('m4', 'claw', 'L', 4, 93, 9), w('c1', 'claw', 'L', 4, 0, 0), w('s1', 'spear', 'N', 4, 16, 0), w('s2', 'flag', 'N', 1, 3, 0)] });
   put('mh_beat_quest_open_wield_v3', { Mocchi: ['m1', 'm2', null, null], Tiger: ['m3', 'm4', null, null], Suezo: ['s1', 's2', null, null] });
 };
 (async () => {

@@ -35,6 +35,7 @@ for (const [key, line] of Object.entries(before)) {
     const t = (dup, plus = 0) => techs({ uid: 'x', form, line: Number(no), rarity, tier, plus, dup }, sp)[0], l = Array.from({ length: 11 }, (_, d) => t(d)), id = Object.keys(l[0].armRole)[0];
     for (const plus of [7, 40, 100]) assert.deepEqual(t(5, plus), l[5], key + ' 強化で技が変わる');
     for (const d of [0, 3, 6]) { const [p, e, g] = was[at++]; assert(l[d].power >= p && Math.round(1e3 * l[d].armRole[id]) >= e && l[d].guts <= g, `${key} ${rarity}${tier} ${d}凸 が前より弱い`); n++; }
+    if (id === 'lastStand') for (let d = 1; d <= 10; d++) assert(l[d].guts < l[d - 1].guts, `${key} ${rarity}${tier} ${d}凸 で消費が軽くならない`);
     if (!still.includes(id)) for (let d = 1; d <= 10; d++) for (const rate of [0.5, 0.8, 1]) assert(fx(l[d], id, rate) > fx(l[d - 1], id, rate), `${key} ${rarity}${tier} ${d}凸 で効果が止まる`);
   }
 }

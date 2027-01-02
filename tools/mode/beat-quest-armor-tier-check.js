@@ -124,7 +124,7 @@ const same = (a,b,m) => assert.deepEqual(clone(a),clone(b),m);
     if(t>1) assert(Q.beatQuestItemFx(mk(t-1)).hpFlat<=low.hpFlat && Q.beatQuestItemFx(mk(t-1)).defFlat<=low.defFlat);
   }
   assert(!Q.beatQuestArmorDropMeta('no_such_base',10,'L') && Q.beatQuestArmorDropMeta('cursed_mask',10,'L') && Q.beatQuestArmorDropMeta('heavy_shield',11,'L') && Q.beatQuestArmorDropMeta('heavy_shield',14,'L') && !Q.beatQuestArmorDropMeta('heavy_shield',15,'L') && !Q.beatQuestArmorDropMeta('heavy_shield',1,'__proto__'));
-  for(const [p,c,r] of [[0,2,1],[9,20,.4],[10,22,.4],[14,30,.4],[15,32,.35],[19,40,.35],[20,42,.3],[27,56,.3],[28,0,0]]){
+  for(const [p,c,r] of [[0,2,1],[9,20,1],[10,22,1],[14,30,1],[15,32,1],[19,40,1],[20,42,1],[27,56,1],[28,0,0]]){ // 強化は失敗しない(社長 r1226-950)
     const quote=Q.beatQuestGearForgeQuote({base:'heavy_shield',armorTier:10,plus:p});
     same(quote,{plus:p,max:28,cost:c,rate:r});
   }

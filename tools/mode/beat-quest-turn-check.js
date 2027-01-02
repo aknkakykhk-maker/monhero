@@ -334,17 +334,17 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   ok('図鑑: いま持っている物も載る(図鑑のキーを足す前に拾った物)', [...Q.beatQuestCodexGot({ got: { plain_sword: 1 } }, { items: [{ uid: 'a', base: 'mu_horn' }] })].sort().join() === 'mu_horn,plain_sword');
   // 強化と分解(r1211-038・数字は BEAT_QUEST_FORGE の表だけ)
   const F = Q.BEAT_QUEST_FORGE;
-  ok('鍛冶場の表: +10 まで・費用と成功率が10段ぶん・+5 までは必ず成功・+6 からは下がっていく', F.plusMax === 10 && F.cost.length === 10 && F.rate.length === 10 && F.rate.slice(0, 5).every((x) => x === 1) && F.rate.slice(5).every((x, i, a) => x < 1 && x > 0 && (i === 0 || x < a[i - 1])) && F.cost.every((x, i, a) => x > 0 && (i === 0 || x > a[i - 1])));
+  ok('鍛冶場の表: +10 まで・費用が10段ぶん・どの段も必ず成功(社長 r1226-950)', F.plusMax === 10 && F.cost.length === 10 && Array.from({ length: 10 }, (_, plus) => Q.beatQuestEnhance({ items: [{ uid: 'r', base: 'plain_sword', plus }] }, { shard: 999 }, 'r', () => 0.99)).every((x) => x.result === 'ok') && F.cost.every((x, i, a) => x > 0 && (i === 0 || x > a[i - 1])));
   ok('素材: 新しいキー・壊れた値は 0', Q.BEAT_QUEST_MATS_KEY === 'mh_beat_quest_mats_v1' && Q.beatQuestNormalizeMats(null).shard === 0 && Q.beatQuestNormalizeMats({ shard: -3 }).shard === 0 && Q.beatQuestNormalizeMats({ shard: '9' }).shard === 0 && Q.beatQuestNormalizeMats({ shard: 12.7 }).shard === 12);
   const gp = Q.beatQuestNormalizeGear({ items: [{ uid: 'p1', base: 'plain_sword', plus: 3 }, { uid: 'p2', base: 'plain_sword', plus: 99 }, { uid: 'p3', base: 'plain_sword', plus: 'x' }, { uid: 'p4', base: 'heavy_shield', plus: 10 }, { uid: 'p5', base: 'mu_horn', lock: true }] });
   ok('強化の段: 0〜10 に整え、無い物・壊れた値は +0(項目を持たない)', gp.items[0].plus === 3 && gp.items[1].plus === 10 && !('plus' in gp.items[2]));
   ok('強化で伸びるのは得の数字だけ(引き換えの数字は伸びない)', Math.abs(Q.beatQuestItemFx(gp.items[0]).atk - 0.035) < 1e-3 && Q.beatQuestItemFx(gp.items[3]).atk === -0.04 && Math.abs(Q.beatQuestItemFx(gp.items[3]).guardUp - 0.128) < 1e-9);
   ok('装備の効き目は強化こみで足す', Math.abs(Q.beatQuestGearFx({ Mocchi: { weapon: 'p1' } }, gp, 'Mocchi').atk - 0.035) < 1e-9);
   const e1 = Q.beatQuestEnhance(gp, { shard: 100 }, 'p1', () => 0.99);
-  ok('鍛える: +5 までは必ず成功し、かけらを払う', e1 && e1.result === 'ok' && e1.gear.items[0].plus === 4 && e1.mats.shard === 100 - F.cost[3]);
+  ok('鍛える: 必ず成功し、かけらを払う', e1 && e1.result === 'ok' && e1.gear.items[0].plus === 4 && e1.mats.shard === 100 - F.cost[3]);
   const g6 = Q.beatQuestNormalizeGear({ items: [{ uid: 'q1', base: 'plain_sword', plus: 5 }] });
-  const e2 = Q.beatQuestEnhance(g6, { shard: 100 }, 'q1', () => 0.95), e3 = Q.beatQuestEnhance(g6, { shard: 100 }, 'q1', () => 0.1);
-  ok('鍛える: +6 からは賭け。失敗はかけらだけ失う(段は下がらない・装備は消えない)', e2.result === 'fail' && e2.gear.items[0].plus === 5 && e2.gear.items.length === 1 && e2.mats.shard === 100 - F.cost[5] && e3.result === 'ok' && e3.gear.items[0].plus === 6);
+  const e2 = Q.beatQuestEnhance(g6, { shard: 100 }, 'q1', () => 0.99);
+  ok('鍛える: +6 からも失敗しない', e2.result === 'ok' && e2.gear.items[0].plus === 6 && e2.gear.items.length === 1 && e2.mats.shard === 100 - F.cost[5]);
   ok('鍛える: 上限・かけら不足・伸びる数字の無い物はできない', Q.beatQuestEnhance(gp, { shard: 999 }, 'p2', () => 0) === null && Q.beatQuestEnhance(gp, { shard: 1 }, 'p1', () => 0) === null && Q.beatQuestEnhance(gp, { shard: 999 }, 'p5', () => 0) === null && !Q.beatQuestCanEnhance(gp.items[4]));
   const sv = Q.beatQuestSalvage(gp, { Mocchi: { weapon: 'p1' } }, { shard: 5 }, ['p1', 'p2', 'p4', 'p5', 'zz']);
   ok('分解: 付けている物・鍵のある物は残り、レア度ぶんのかけらが入る', sv && sv.count === 2 && sv.gained === F.salvage.N + F.salvage.R && sv.mats.shard === 5 + sv.gained && sv.gear.items.map((x) => x.uid).join() === 'p1,p3,p5' && Q.beatQuestSalvage(gp, {}, { shard: 0 }, ['p5']) === null);

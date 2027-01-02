@@ -75,8 +75,8 @@ const tests = {
     const base = rows([it('to', 'wood_shield'), it('a', 'leather_vest', { insc: [{ id: 'atk', v: 12 }] })]), sum = (z) => ({ n: z.val(BAG).items.length, plus: z.val(BAG).items[0].plus || 0, insc: z.val(BAG).items.reduce((k, x) => k + (x.insc || []).filter((y) => y.id === 'atk').length, 0), shard: z.val(FARM).shard });
     for (const [name, go] of [['作る', (z) => z.beatQuestGcCraftGo('plain_charm', 'N')], ['強化', (z) => z.beatQuestGcPlusGo('to')], ['移す', (z) => z.beatQuestGcMoveGo('a', 'atk', 'to')]]) for (let at = 0; at < 14; at++) { let n = 0, snap = null, armed = false; const z = await start(base, { fail: () => { if (armed && n++ === at) snap = { ...z0.disk }; return false; } }), z0 = z, before = sum(z); armed = true; await go(z); armed = false; if (n <= at) break; const y = await start(snap), v = sum(y); assert(v.insc === 1 && v.n >= before.n && (v.shard === before.shard || v.n > before.n || v.plus > before.plus || name === '移す'), `${name} ${at} ${JSON.stringify(v)}`); }
   },
-  async '素材で重ねる: ボスの素材3つ・6つで止まる'() {
-    const z = await start(rows([it('g1', 'heavy_shield'), it('g2', 'reef_shield', { rarity: 'R' })])); for (let i = 0; i < 6; i++) assert(await z.beatQuestGcLootGo('g1')); assert(!(await z.beatQuestGcLootGo('g1'))); eq([z.val(FARM).gearDup.g1, z.val(FARM).mats.skin], [6, 81]); assert(!(await z.beatQuestGcLootGo('g2')), '場所の無い品は、素材では重ねられない');
+  async '素材で重ねる: ボスの素材3つ・10で止まる(社長 r1226-941)'() {
+    const z = await start(rows([it('g1', 'heavy_shield'), it('g2', 'reef_shield', { rarity: 'R' })])); for (let i = 0; i < 10; i++) assert(await z.beatQuestGcLootGo('g1')); assert(!(await z.beatQuestGcLootGo('g1'))); eq([z.val(FARM).gearDup.g1, z.val(FARM).mats.skin], [10, 69]); assert(!(await z.beatQuestGcLootGo('g2')), '場所の無い品は、素材では重ねられない');
   },
   async '刻印を移す: 元の品は残る・仲間どうしだけ・消える刻印を選べる'() {
     const items = [it('to', 'wood_shield', { insc: [{ id: 'hp', v: 20 }] }), it('a', 'leather_vest', { insc: [{ id: 'atk', v: 12 }, { id: 'hp', v: 9 }] }), it('b', 'plain_charm', { insc: [{ id: 'marv', v: 20 }] }), it('c', 'heavy_shield', { lock: true, insc: [{ id: 'guard', v: 9 }] })], z = await start(rows(items));
