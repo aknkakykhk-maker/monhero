@@ -18,9 +18,9 @@ const CALLS = {
   beatQuestItemUse: '合間の道具', beatQuestItemSetPut: '隊の道具の枠',
   beatQuestArmGiftTake: '贈り物の武器', beatQuestArmGiftLate: '贈り物の武器(あとで)', beatQuestCraftGo: '武器を作る', beatQuestUqGo: '専用武器を作る', beatQuestLootFuseGo: '武器を素材で重ねる', beatQuestSharedGo: '共有経験値を分ける', beatQuestTicketCheck: '修行チケットのごほうび', beatQuestRushSettle: 'ラッシュの受け取り',
   beatQuestArmPlus: '武器の強化', beatQuestArmFuse: '武器を重ねる', beatQuestArmMelt: '武器の分解', beatQuestTakeDrop: '落とし物を受け取る', beatQuestDiscardGear: '装備を捨てる', beatQuestEnhanceGear: '装備の強化', beatQuestEvolveGear: '装備の進化', beatQuestEnhanceWeapon: '前の武器の強化', beatQuestEvolveWeapon: '前の武器の進化',
-  beatQuestAwakenMember: '覚醒', beatQuestLimitGear: '限界突破', beatQuestFuseGear: '合成', beatQuestInheritGear: '継承', beatQuestRerollGear: '作り直し', beatQuestSalvageGear: 'まとめて分解', beatQuestEndlessKeeper: '番人の石', beatQuestTurnDone: '今週のボスの魂', beatQuestAutoDo: 'クエストバトルの受け取り', beatQuestTrainBegin: '修行の回数とチケット',
-  beatQuestGcCraftGo: '防具とアクセを作る', beatQuestGcPlusGo: '防具とアクセの強化', beatQuestGcFuseGo: '防具とアクセを重ねる', beatQuestGcLootGo: '防具とアクセを素材で重ねる', beatQuestGcMoveGo: '防具とアクセの刻印を移す', beatQuestGcRerollGo: '防具とアクセの刻印を作り直す', beatQuestAiMoveGo: '武器の刻印を移す',
-  beatQuestHmArmPlusGo: '-強化素材(道具の袋と武器と周回の記録を1回で。どこで止まってもそろう事は beat-quest-hard-check.js)', beatQuestHmArmDupGo: '-同じ(beat-quest-hard-check.js)', beatQuestHmArmSlotGo: '-同じ(beat-quest-hard-check.js)', beatQuestHmArmInscGo: '-同じ(beat-quest-hard-check.js)', beatQuestHmGcPlusGo: '-同じ(beat-quest-hard-check.js)', beatQuestHmGcDupGo: '-同じ(beat-quest-hard-check.js)', beatQuestHmGcSlotGo: '-同じ(beat-quest-hard-check.js)', beatQuestHmGcInscGo: '-同じ(beat-quest-hard-check.js)',
+  beatQuestAwakenMember: '覚醒', beatQuestLimitGear: '刻印の枠', beatQuestFuseGear: '合成', beatQuestInheritGear: '継承', beatQuestRerollGear: '作り直し', beatQuestSalvageGear: 'まとめて分解', beatQuestEndlessKeeper: '番人の石', beatQuestTurnDone: '今週のボスの魂', beatQuestAutoDo: 'クエストバトルの受け取り', beatQuestTrainBegin: '修行の回数とチケット',
+  beatQuestGcCraftGo: '防具とアクセを作る', beatQuestGcPlusGo: '防具とアクセの強化', beatQuestGcLimitGo: '防具とアクセの限界突破', beatQuestGcMoveGo: '防具とアクセの刻印を移す', beatQuestGcRerollGo: '防具とアクセの刻印を作り直す', beatQuestAiMoveGo: '武器の刻印を移す',
+  beatQuestStoneArmGo: '-かがやき石(beat-quest-hard-check.js)', beatQuestHmArmDupGo: '-強化素材(道具の袋と武器と周回の記録を1回で。どこで止まってもそろう事は beat-quest-hard-check.js)', beatQuestHmArmSlotGo: '-同じ(beat-quest-hard-check.js)', beatQuestHmArmInscGo: '-同じ(beat-quest-hard-check.js)', beatQuestHmGcSlotGo: '-同じ(beat-quest-hard-check.js)', beatQuestHmGcInscGo: '-同じ(beat-quest-hard-check.js)',
   beatQuestPerkGo: '節目の能力', beatQuestStoryMark: 'お話の印',
   beatQuestTurnRest: '-今週のボスの魂と同じ beatQuestTurnResolve', beatQuestExUse: '-同じ beatQuestTurnResolve', beatQuestTurnIdle: '-同じ beatQuestTurnResolve', beatQuestFinishBattle: '-経験値と自己ベストを足すだけ(今は使っていない前の戦い)',
   beatQuestArmGrow: '-入口。中身は上の武器の3つ', beatQuestForgeApply: '-入口。中身は上の装備と前の武器', beatQuestGcDo: '-入口。中身は上の防具とアクセ', beatQuestGcGrow: '-入口。中身は上の防具とアクセ',
@@ -99,7 +99,7 @@ const STORY_WIN = (s, no) => ({ over: 'win', armed: true, dealt: 500, log: [], m
 // 名前 → [する事, 元の保存への足し, { 1回で済まない時の書き込みの回数 }]。支払いのある物は、かけらが「袋だけ・周回だけ・合わせてやっと足りる」の3とおりで回す
 const OW = 'mh_beat_quest_open_weapons_v2', PAY = 1, jobs = {
   武器を作る: [(z) => z.beatQuestCraftGo('hammer', 'U'), PAY], 武器の強化: [(z) => z.beatQuestArmPlus('a1'), PAY], 武器を重ねる: [(z) => z.beatQuestArmFuse('a1', 'a2')], 武器の分解: [(z) => z.beatQuestArmMelt('a2')], 武器を素材で重ねる: [(z) => z.beatQuestLootFuseGo('a1')],
-  装備の強化: [(z) => z.beatQuestEnhanceGear('g1'), PAY], 装備の進化: [(z) => z.beatQuestEvolveGear('g4'), PAY], 限界突破: [(z) => z.beatQuestLimitGear('g1')], 継承: [(z) => z.beatQuestInheritGear('g3', 'marv', 'g1'), PAY], 作り直し: [(z) => z.beatQuestRerollGear('g1', 'hp'), PAY],
+  装備の強化: [(z) => z.beatQuestEnhanceGear('g1'), PAY], 装備の進化: [(z) => z.beatQuestEvolveGear('g4'), PAY], 刻印の枠: [(z) => z.beatQuestLimitGear('g1')], 継承: [(z) => z.beatQuestInheritGear('g3', 'marv', 'g1'), PAY], 作り直し: [(z) => z.beatQuestRerollGear('g1', 'hp'), PAY],
   合成: [(z) => z.beatQuestFuseGear(['n1', 'n2', 'n3'], z.beatQuestFuseSlots('N')[0])], まとめて分解: [(z) => z.beatQuestSalvageGear(['n1', 'n2'])], 装備を捨てる: [(z) => z.beatQuestDiscardGear('n1')],
   覚醒: [(z) => z.beatQuestAwakenMember(z.beatQuestMemberKey(z.S().party.members[0]))], 番人の石: [(z) => z.beatQuestEndlessKeeper({ course: 'endless', cleared: 99 })],
   共有経験値を分ける: [(z) => z.beatQuestSharedGo(z.beatQuestMemberKey(z.S().party.members[1]), 20)], 修行チケットのごほうび: [(z) => z.beatQuestTicketCheck({ cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] })],
@@ -151,9 +151,9 @@ Object.assign(jobs, { '段のある防具を受け取る': [TIER], '段のある
 // 防具とアクセ・武器の刻印。作った品は段を持つので、袋と控えと周回の記録の3つに書く
 const AW = 'mh_beat_quest_open_weapons_v3', INSC = () => ({ [AW]: { v: 3, items: [arm('a1', 'spear', { rarity: 'R', insc: [{ id: 'lead', v: 6 }] }), arm('a2', 'spear', { rarity: 'R', uniq: 'later' })] } }), MADE = async (z) => { assert(await z.beatQuestGcCraftGo('leather_vest', 'R')); };
 const CRAFT = {
-  専用武器を作る: [(z) => z.beatQuestUqGo('u_hammer'), PAY], 防具とアクセを作る: [(z) => z.beatQuestGcCraftGo('heavy_shield', 'R'), PAY], 防具とアクセの強化: [(z) => z.beatQuestGcPlusGo('g1'), PAY], 防具とアクセを重ねる: [(z) => z.beatQuestGcFuseGo('g1', 'g2')], 防具とアクセを素材で重ねる: [(z) => z.beatQuestGcLootGo('g1')],
+  専用武器を作る: [(z) => z.beatQuestUqGo('u_hammer'), PAY], 防具とアクセを作る: [(z) => z.beatQuestGcCraftGo('heavy_shield', 'R'), PAY], 防具とアクセの強化: [(z) => z.beatQuestGcPlusGo('g1'), PAY],
   防具とアクセの刻印を移す: [(z) => z.beatQuestGcMoveGo('g1', 'hp', 'n1'), PAY], 防具とアクセの刻印を作り直す: [(z) => z.beatQuestGcRerollGo('g1', 'hp'), PAY], 武器の刻印を移す: [(z) => z.beatQuestAiMoveGo('a1', 'lead', 'a2'), PAY, INSC],
-  '作った防具の強化': [(z) => { z.win(); return z.beatQuestGcPlusGo(tierUid(z)); }, 'lap', null, MADE], '作った防具を材料に重ねる': [(z) => z.beatQuestGcFuseGo('g3', tierUid(z)), 0, null, MADE],
+  '作った防具の強化': [(z) => { z.win(); return z.beatQuestGcPlusGo(tierUid(z)); }, 'lap', null, MADE], 防具とアクセの限界突破: [(z) => z.beatQuestGcFuseGo(...z.S().gear.items.filter((x) => x.armorTier).map((x) => x.uid)), 0, null, async (z) => { await MADE(z); await MADE(z); }], '作った防具をボスの素材で限界突破': [(z) => z.beatQuestGcLootGo(tierUid(z)), 0, null, MADE],
 }; Object.assign(jobs, CRAFT);
 // 記録のそろい方(node tools/mode/beat-quest-commit-guard-check.js)
 const guard = async () => {

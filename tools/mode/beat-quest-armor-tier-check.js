@@ -55,7 +55,7 @@ const box = (dir, { old=false, disk=makeDisk(), fail=()=>false, enable=false, pr
       beatQuestTakeDrop, beatQuestRankScore, beatQuestGearOrderOf, beatQuestRankCondOk, beatQuestNormalizeRank, beatQuestNormalizeGear, beatQuestItemFx, beatQuestItemName,
       beatGearNormalize, beatGearQuestView, beatGearQuestApply, beatGearQuestEquip5, beatGearQuestAuto5, beatGearDungeonView, beatGearDungeonApply, beatGearPlayFx, beatGearCommonFx,
       beatQuestEnhance, beatQuestEvolve, beatQuestLimitBreak, beatQuestFuse, beatQuestSalvage, beatQuestInscBattlePct, beatQuestGearBaseFxMul, beatQuestStatsWithFx,
-      ${old ? '' : 'beatQuestArmorTierOf, beatQuestArmorRarityOf, beatQuestGearRankOf, beatQuestGearArtRankOf, BEAT_QUEST_GEAR_NAMES, beatQuestArmorProfileOf, beatQuestArmorOfferRoll, BEAT_QUEST_ARMOR_BASE_IDS, BEAT_QUEST_GEAR_BASE_RANK, beatQuestArmorDropMeta, beatQuestArmorNewDropsOn, beatQuestArmorProfileFor, beatQuestGearPlusMaxOf, beatQuestGearForgeQuote, beatGearArmorPlan, beatGearArmorRead, beatGearArmorEntries, beatGearArmorReadRecord,'}
+      ${old ? '' : 'beatQuestArmorTierOf, beatQuestArmorRarityOf, beatQuestGearRankOf, beatQuestGearArtRankOf, BEAT_QUEST_GEAR_NAMES, beatQuestArmorProfileOf, beatQuestArmorOfferRoll, BEAT_QUEST_ARMOR_BASE_IDS, BEAT_QUEST_GEAR_BASE_RANK, beatQuestArmorDropMeta, beatQuestArmorNewDropsOn, beatQuestArmorProfileFor, beatQuestGearPlusMaxOf, beatQuestGearPlusReadOf, beatQuestGearForgeQuote, beatGearArmorPlan, beatGearArmorRead, beatGearArmorEntries, beatGearArmorReadRecord,'}
     };`];
   vm.runInNewContext(sources.join('\n;\n'),context,{filename:old?'旧コード':'候補コード'});
   return { ...context.Q, disk, writes, context };
@@ -109,7 +109,7 @@ const same = (a,b,m) => assert.deepEqual(clone(a),clone(b),m);
   for(const base of ['wood_shield','leather_vest','traveler_scarf','sailor_vest','reef_shield','heavy_shield']) for(let t=1;t<=14;t++) for(const rarity of ['N','U','R','L']) {
     const mk = (tier,plus=0,star=1)=>({uid:'variant',from:'quest',...Q.beatQuestArmorDropMeta(base,tier,rarity),plus,star});
     const v=mk(t), cap=8+2*t, low=Q.beatQuestItemFx(v);
-    assert.equal(Q.beatQuestGearPlusMaxOf(v),cap);
+    assert.equal(Q.beatQuestGearPlusMaxOf(v),{N:10,U:15,R:20,L:30}[rarity]); assert.equal(Q.beatQuestGearPlusReadOf(v),cap+20); // 上限はレア度と凸(r1226-944)。袋に書いてよい数は前の版と同じ
     for(const plus of [0,3,10,cap])for(const star of [1,3]){
       const it=mk(t,plus,star), fx=Q.beatQuestItemFx(it), prof=Q.beatQuestArmorProfileFor(it);
       for(const k of ['hpFlat','defFlat']) assert.equal(fx[k],grown(prof?prof.flat[k]:baseProfile[base].flat[k]*(1+.08*(t-1)),{plus,star,rarity,main:k==='hpFlat'}));
@@ -124,9 +124,9 @@ const same = (a,b,m) => assert.deepEqual(clone(a),clone(b),m);
     if(t>1) assert(Q.beatQuestItemFx(mk(t-1)).hpFlat<=low.hpFlat && Q.beatQuestItemFx(mk(t-1)).defFlat<=low.defFlat);
   }
   assert(!Q.beatQuestArmorDropMeta('no_such_base',10,'L') && Q.beatQuestArmorDropMeta('cursed_mask',10,'L') && Q.beatQuestArmorDropMeta('heavy_shield',11,'L') && Q.beatQuestArmorDropMeta('heavy_shield',14,'L') && !Q.beatQuestArmorDropMeta('heavy_shield',15,'L') && !Q.beatQuestArmorDropMeta('heavy_shield',1,'__proto__'));
-  for(const [p,c,r] of [[0,2,1],[9,20,1],[10,22,1],[14,30,1],[15,32,1],[19,40,1],[20,42,1],[27,56,1],[28,0,0]]){ // 強化は失敗しない(社長 r1226-950)
-    const quote=Q.beatQuestGearForgeQuote({base:'heavy_shield',armorTier:10,plus:p});
-    same(quote,{plus:p,max:28,cost:c,rate:r});
+  for(const [p,c,r] of [[0,2,1],[9,20,1],[10,22,1],[14,30,1],[19,40,1],[20,0,0],[28,0,0]]){ // 強化は失敗しない(社長 r1226-950)
+    const quote=Q.beatQuestGearForgeQuote({base:'heavy_shield',rarity:'R',armorTier:10,plus:p});
+    same(quote,{plus:p,max:20,cost:c,rate:r});
   }
   console.log('OK 6種・装備ランクⅠ〜ⅩⅣ・4色・各強化と★',variants,'固定値だけ成長、既存割合と演奏は不変');
   // 防具・アクセの22系統(台帳 r1217-009): 位で体力・防御・攻撃の固定値が伸び、効き目(割合・特殊効果)・演奏は変わらない
@@ -196,14 +196,14 @@ const same = (a,b,m) => assert.deepEqual(clone(a),clone(b),m);
   const evo=box(ROOT,{disk:clone(rollbackCopy)});
   assert(await evo.BEAT_QUEST_GEAR_BAG.ready());
   assert.equal(await craft(evo,armor.uid,'evolve'),null);
-  for(let p=12;p<=20;p++)assert.equal(stateItem(await craft(evo,armor.uid),armor.uid).plus,p);
+  for(let p=12;p<=30;p++)assert.equal(stateItem(await craft(evo,armor.uid),armor.uid).plus,p); assert.equal(await craft(evo,armor.uid),null); // 伝説の0凸は +30 まで
   const e=await craft(evo,armor.uid,'evolve');
-  assert.equal(stateItem(e,armor.uid).plus,20);
+  assert.equal(stateItem(e,armor.uid).plus,30);
   assert.equal(stateItem(e,armor.uid).star,2);
   assert.equal(e.mats.stone,3);
-  assert.equal(e.mats.shard,1040);
+  assert.equal(e.mats.shard,530);
   const evReload=box(ROOT,{disk:clone(evo.disk)});
-  assert.equal(stateItem(await evReload.BEAT_QUEST_GEAR_BAG.ready(),armor.uid).plus,20);
+  assert.equal(stateItem(await evReload.BEAT_QUEST_GEAR_BAG.ready(),armor.uid).plus,30);
   assert.equal(stateItem(evReload.BEAT_QUEST_GEAR_BAG.get(),armor.uid).star,2);
   const legacy=Q.beatQuestEvolve({items:[{uid:'legacy',base:'heavy_shield',rarity:'R',plus:10}]},{shard:200,stone:2},'legacy');
   assert.equal(legacy.gear.items[0].star,2);

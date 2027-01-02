@@ -1,12 +1,12 @@
 // ── ビートクエスト: 強化素材を使う所の画面と、保存の窓口へ渡す所(社長 r1226-694)。計算は 39-beat-quest-hard.jsx ──
-//   「育てる」の札に、強化の七色毛玉・かがやき石と、重ねるのかたまり。「刻印」に、枠を増やす丸太と、作り直すエメラルド・金剛石。持っている物だけを出す
+//   「限界突破」の札に、かがやき石。「刻印」に、枠を増やす丸太と、作り直すエメラルド・金剛石。持っている物だけを出す
 const beatQuestHmForge = (s, uid, r) => { if (!r) return null; const { result = 'dup', ...patch } = r; return { ...patch, forge: { uid, result, n: ((s.forge && s.forge.n) || 0) + 1 } }; };
-const beatQuestHmArmPlusGo = (uid, id) => beatQuestArmGrow('plus', (s) => beatQuestHmForge(s, uid, beatQuestHmArmPlus(s, uid, id)));
 const beatQuestHmArmDupGo = (uid) => beatQuestArmGrow('dup', (s) => beatQuestHmForge(s, uid, beatQuestHmArmDup(s, uid)));
 const beatQuestHmArmSlotGo = (uid) => beatQuestArmGrow('insc', (s) => beatQuestHmArmSlot(s, uid));
 const beatQuestHmArmInscGo = async (uid, at, id) => { let made = null; const ok = await beatQuestArmGrow('insc', (s) => { const r = beatQuestHmArmInsc(s, uid, at, id); if (!r) return null; const { made: m, ...patch } = r; made = m; return patch; }); return ok ? { made } : null; };
-const beatQuestHmGcPlusGo = (uid, id) => beatQuestGcGrow('plus', (s) => beatQuestHmGcPlus(s, uid, id));
-const beatQuestHmGcDupGo = (uid) => beatQuestGcGrow('dup', (s) => beatQuestHmGcDup(s, uid));
+const beatQuestStoneArmGo = (uid) => beatQuestArmGrow('dup', (s) => beatQuestHmForge(s, uid, beatQuestStoneArm(s, uid)));
+const beatQuestStoneGearGo = (uid) => beatQuestGcLimitGo(uid, (s) => beatQuestStoneGear(s, uid));
+const beatQuestHmGcDupGo = (uid) => beatQuestGcLimitGo(uid, (s) => beatQuestHmGcDup(s, uid));
 const beatQuestHmGcSlotGo = (uid) => beatQuestGcGrow('insc', (s) => beatQuestHmGcSlot(s, uid));
 const beatQuestHmGcInscGo = (uid, at, id) => beatQuestGcGrow('insc', (s) => beatQuestHmGcInsc(s, uid, at, id));
 
@@ -20,17 +20,6 @@ const BQHM_CSS = `
   BQHM_WIDE_CSS = `
 .mhqg:has(.bqhm) .bqg-pick .ls,.mhqg:has(.bqhm) .bqg-pick.more .ls{max-height:58px}.bqhm button{min-height:44px;padding-block:1px}.bqc .rt:has(.pw.sl+.pw.sl+.pw.sl) .pw.sl{min-height:58px;padding-block:3px;margin-bottom:3px}`;
 const BeatQuestHmStyle = () => <ViewCss>{BQHM_CSS + (useBeatQuestWide() ? BQHM_WIDE_CSS : '')}</ViewCss>;
-// 強化に使う素材を選ぶ。もう必ず成功する段では出さない。value … 選んでいる素材の id('' なら使わない)
-const beatQuestHmBoostOf = (st, rate, id) => (id && rate < 1 && beatQuestHmHave(st, id) > 0 ? id : '');
-const BeatQuestHmBoost = ({ st, rate, value, onPick }) => {
-  const l = rate < 1 ? BEAT_QUEST_HM.boosts.filter((id) => beatQuestHmHave(st, id) > 0) : []; if (!l.length) return null;
-  return <div className={`bqhm${l.length < 2 ? ' one' : ''}`} role="group" aria-label="強化に使う素材"><BeatQuestHmStyle />{l.map((id) => <button key={id} type="button" data-beat-quest-hm={id} aria-pressed={value === id} onClick={() => onPick(value === id ? '' : id)}><img src={BEAT_QUEST_ITEM_PAINT[id]} alt="" draggable={false} /><span>{id === 'kagayaki' ? '必ず成功' : `成功 +${Math.round(BEAT_QUEST_HM.boost * 100)}%`}<small>{beatQuestHmName(id)}</small></span><em>×{beatQuestHmHave(st, id)}</em></button>)}</div>;
-};
-// 重ねる時の、同じ品の代わり
-const BeatQuestHmIngot = ({ st, rarity, on, onPick }) => {
-  const id = beatQuestHmIngot(rarity), n = beatQuestHmHave(st, id); if (!n) return null;
-  return <div className="bqhm one"><BeatQuestHmStyle /><button type="button" data-beat-quest-hm={id} aria-pressed={on} onClick={() => onPick(!on)}><img src={BEAT_QUEST_ITEM_PAINT[id]} alt="" draggable={false} /><span>{beatQuestHmName(id)}で重ねる<small>同じ品1つの代わり</small></span><em>×{n}</em></button></div>;
-};
 // 刻印の枠を増やす行(1品に1回)
 const BeatQuestHmSlot = ({ st, done, disabled, onGo }) => {
   const n = beatQuestHmHave(st, 'papas'), need = BEAT_QUEST_HM.slotCost; if (done) return <BeatQuestHmStyle />; if (!n) return null;

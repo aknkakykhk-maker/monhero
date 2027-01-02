@@ -7,7 +7,7 @@ const variables = src.slice(src.indexOf('const beatQuestPracticeGear ='), src.in
 const bag = {gear:{items:[]}}, team = {members:[{sp:'Mocchi',name:'モッチー'}]}, rows = {Mocchi:{armor:'own',acc:[null,null,null]},Tiger:{armor:null,acc:['friend',null,null]}};
 let canEquip=true, inventoryReadable=true;
 const C = vm.createContext({
-  beatQuestNoGear:()=>false, beatQuestFieldParty:p=>p, BEAT_QUEST_GEAR_BAG:{get:()=>bag},
+  beatQuestNoGear:()=>false, beatQuestFieldParty:p=>p, BEAT_QUEST_GEAR_BAG:{get:()=>bag}, beatQuestBagNow:()=>bag,
   beatQuestStoryEquipRead:()=>({ok:inventoryReadable,record:{members:rows}}),
   beatQuestStoryEquipKind:x=>x.kind,beatQuestStoryEquipChange:()=>({ok:canEquip}),
   beatQuestMemberKey:x=>x.sp,beatQuestArmsOn:s=>!!s.arms,beatQuestMonName:x=>x,

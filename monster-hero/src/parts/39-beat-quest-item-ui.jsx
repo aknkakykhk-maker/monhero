@@ -53,7 +53,7 @@ const BeatQuestStoryGearDetail = ({ st, it: raw, kind, owner, onClose, onForge =
   const it = { ...raw, from: 'quest' }, [sure, setSure] = React.useState(false), b = BEAT_QUEST_GEAR_BY_ID[it.base], r = bqgRealRarity(it), rank = bqgArmorRoman(it), says = beatQuestGearSays(it, st.farm), insc = (it.insc || []).filter((x) => BEAT_QUEST_INSC_BY_ID[x.id]), set = b.set ? BEAT_QUEST_SET_BY_ID[b.set] : null;
   return (
     <BeatQuestItemSheet title="装備の詳細" data={{ 'data-beat-quest-gear-detail': b.id }} onClose={onClose} r={r} art={<BeatQuestItemArt baseId={b.id} rank={bqgRank(it)} />} rank={rank} plus={it.plus} mark={beatQuestLimitMark(it)} lock={it.lock} name={beatQuestItemName(it)}
-      meta={[BEAT_QUEST_RARITY_BY_ID[r].name, kind, ...(rank ? [`装備ランク ${rank}`] : []), ...(it.lb ? ['限界突破'] : [])]} m={owner} holder={used || (owner ? `${owner.name || beatQuestMonName(owner.sp)}が装備中` : '誰も付けていない')}
+      meta={[BEAT_QUEST_RARITY_BY_ID[r].name, kind, ...(rank ? [`装備ランク ${rank}`] : []), ...(it.dup ? [`${it.dup}凸`] : []), ...(it.lb ? ['刻印の枠+1'] : [])]} m={owner} holder={used || (owner ? `${owner.name || beatQuestMonName(owner.sp)}が装備中` : '誰も付けていない')}
       ops={<><BeatQuestKitSub data-beat-quest-gear-lock aria-pressed={!!it.lock} onClick={() => void beatQuestSetGearLock(it.uid, !it.lock)}>{it.lock ? '鍵を外す' : '鍵をかける'}</BeatQuestKitSub>
         <BeatQuestKitSub data-beat-quest-gear-discard disabled={!!used || !!owner || !!it.lock} onClick={() => { if (!sure) { setSure(true); return; } void beatQuestDiscardGear(it.uid); onClose(); }}>{sure ? '本当に分解' : '分解'}</BeatQuestKitSub></>}
       go={onForge ? <ModalSheetButton kind="go" data-beat-quest-gear-forge-open onClick={() => { onClose(); onForge(it.uid); }}>{forgeName}</ModalSheetButton> : null}>

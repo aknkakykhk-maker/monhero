@@ -25,7 +25,7 @@ const build = (on) => new vm.Script([
   `this.q = { store: BEAT_QUEST_STORE, slot: BEAT_QUEST_SLOT, prefix: BEAT_QUEST_SLOT_PREFIX,
     text: beatQuestSlotWornText, material: beatQuestSlotMaterialText, key: beatQuestSlotKey,
     wear: beatQuestArmSet, melt: beatQuestArmMelt, fuse: beatQuestArmFuse, discard: beatQuestDiscardGear,
-    salvage: beatQuestSalvageGear, food: beatQuestGcFodder, worn: beatQuestWornLoadout, limit: beatQuestLimitFodder,
+    salvage: beatQuestSalvageGear, food: beatQuestGcFodder, mats: beatQuestGcMats, worn: beatQuestWornLoadout, limit: beatQuestLimitFodder,
     used: beatQuestSlotConsumeBlocked, pick: BEAT_QUEST_SLOT_PICK };`,
 ].join('\n;\n'));
 const open = async (disk, on = true) => {
@@ -60,8 +60,12 @@ const open = async (disk, on = true) => {
   assert.equal(q.text(state(), 'weapons', 'old'), 'データ2で装備中');
   assert.equal(q.text(state(), 'weapons', 'sub'), 'データ3で装備中');
   assert.equal(q.material(state(), 'gear', (it) => it.base === 'wood_shield'), 'データ2・3で装備中');
-  assert.equal(q.food(state(), null, 'g3').length, 0);
-  assert.deepEqual(Array.from(q.food(state(), null, 'g1'), (it) => it.uid), ['g3']);
+  { // 限界突破の材料: ほかのデータで着けている品は使えない(装備ランクつきの品だけ)
+    const d2 = new Map(disk), name = (k, n = 1) => init.key(init.prefix + k, n), ids = ['a1', 'a2', 'a3', 'a4'].map((x) => 'bqa-' + x), row = (armor) => ({ v: 1, importedFrom: 'bag_loadout_v2', members: { Mocchi: { armor, acc: [null, null, null] } } });
+    d2.set(name('bag_v2'), JSON.stringify({ v: 1, armorSeal: 'seal-1', items: ids.map((uid) => ({ uid, base: 'wood_shield', from: 'quest', rarity: 'N' })) })); d2.set(name('bag_armor_v2'), JSON.stringify({ v: 1, current: { seal: 'seal-1', items: ids.map((uid) => ({ uid, base: 'wood_shield', armorTier: 2, rarity: 'N', plus: 0, star: 1 })) } }));
+    for (const [n, uid] of [[1, ids[0]], [2, ids[1]], [3, ids[2]]]) d2.set(name('story_equip_v1', n), JSON.stringify(row(uid))); d2.delete(name('bag_loadout_v2', 3));
+    const p = await open(d2, false), s = p.store.get(), rec = row(ids[0]); assert.deepEqual(Array.from(p.mats(s, rec, ids[0]), (m) => m.x.uid + m.why), ['bqa-a4', 'bqa-a2装備中', 'bqa-a3装備中']); assert.deepEqual(Array.from(p.food(s, rec, ids[3]), (it) => it.uid), []); assert.deepEqual(Array.from(p.mats(s, null, ids[0])), [], '着け方が読めない時は使えない');
+  }
   assert.equal(q.limit(state().gear, q.worn(state()), 'g3'), null);
   assert.equal(q.limit(state().gear, q.worn(state()), 'g1').uid, 'g3');
   assert.equal(await q.melt('w1'), false);

@@ -9,8 +9,8 @@ const BEAT_QUEST_ITEM_BAG = 3;
 // 強化素材の使い道(39-beat-quest-hard.jsx)。切の間は、使う所を出さない・受け付けない・持ち物の1行の文は前のまま
 const BEAT_QUEST_HM_ON = false; // 公開の印
 const beatQuestHmOn = () => BEAT_QUEST_HM_ON === true;
-const BEAT_QUEST_HARD_SAY = Object.freeze({ kedama: '強化の成功+20%(1回)', kagayaki: '強化が1回 必ず成功', silver: '重ねる時の同じ品の代わり(ふつう・レア)', gold: '重ねる時の同じ品の代わり(エピック・伝説)', papas: '3つで刻印の枠+1', emerald: '刻印を別の種類に替える', diamond: '刻印の数を引き直す' });
-const beatQuestHardSay = (id) => (beatQuestHmOn() ? BEAT_QUEST_HARD_SAY[id] : '装備の強化素材');
+const BEAT_QUEST_HARD_SAY = Object.freeze({ kedama: '装備の強化素材', silver: '限界突破の同じ品の代わり(ふつう・レア)', gold: '限界突破の同じ品の代わり(エピック・伝説)', papas: '3つで刻印の枠+1', emerald: '刻印を別の種類に替える', diamond: '刻印の数を引き直す' });
+const beatQuestHardSay = (id) => (id === 'kagayaki' ? 'どの装備も1凸 限界突破できる' : beatQuestHmOn() ? BEAT_QUEST_HARD_SAY[id] : '装備の強化素材');
 const BEAT_QUEST_ITEMS = Object.freeze([
   ['oily', 'オイリーオイル', 'rest', 'ライフ+30%', { life: .30 }, true],
   // 悪い状態は戦いの間に残らない。次の一手を助けるガッツに振り替え、回復も付く冬美草は半量。
