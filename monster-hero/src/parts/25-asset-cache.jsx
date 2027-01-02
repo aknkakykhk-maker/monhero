@@ -127,7 +127,7 @@ const ASSET_CACHE = (() => {
   // 控えに足すのは、1秒ぶんをまとめて(1本ずつ書くと、そのぶん熱くなる)。書く前に閉じても「無い」と思うだけで、取り直す前に置き場を見る
   let noteKeys = [], noteTimer = null;
   const keepFlush = () => { clearTimeout(noteTimer); noteTimer = null; const keys = noteKeys; noteKeys = []; return MH_KEPT.add(keys); };
-  const keepNote = (key) => { noteKeys.push(key); if (!noteTimer) noteTimer = setTimeout(keepFlush, 1000); };
+  const keepNote = (key) => { if (kept) kept.add(key); noteKeys.push(key); if (!noteTimer) noteTimer = setTimeout(keepFlush, 1000); };
   // 1つ取って、ためる。戻り値: 'ok' / 'stopped'(遊び始めたので、あとで取り直す)
   const keepFile = async (cache, path, f) => {
     const ctl = new AbortController(); inflight.add(ctl); guard();
@@ -135,7 +135,7 @@ const ASSET_CACHE = (() => {
       const res = await fetchFile(path, f.v, ctl.signal);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       await cache.put(absKey(path, f.v), res);
-      keepNote(keyOf(path, f.v));
+      noteKept(path, f); keepNote(keyOf(path, f.v));
       return 'ok';
     } catch (e) { if (ctl.signal.aborted) return 'stopped'; throw e; } finally { inflight.delete(ctl); }
   };
@@ -165,6 +165,7 @@ const ASSET_CACHE = (() => {
   //   ・ダウンロードの間は数え直さない。入れた1本ぶんを noteKept で足していき、終わった時に1回だけ数える
   let kept = null;              // 置き場にある「パス?v=印」。数えた時に作る
   let inPacks = new Map();      // パス → それが入るまとまりの id
+  let keptAt = 0;               // 最後に置き場を全部数えた時刻
   let counted = false;          // kept が、いま置き場を全部数えた物か(false … 控えから読んだ物。控えに無くても、置き場にはあるかもしれない)
   let counting = null;
   // 控えを信じてよいか。まとまりごとに12本を抜き取って置き場を見る。1本でも無ければ信じない(端末が消した・前の版のタブが消した)
@@ -200,7 +201,8 @@ const ASSET_CACHE = (() => {
       if (!(await window.caches.has(ASSET_CACHE_NAME))) throw new Error('none');
       const cache = await window.caches.open(ASSET_CACHE_NAME);
       await keepFlush();
-      const saved = await MH_KEPT.all();
+      // 控えを書けない端末(置き場がいっぱい・記録が使えない)では、この画面で前に数えた物を10分まで使う。どちらも、抜き取りで確かめてから
+      const saved = (await MH_KEPT.all()) || (kept && Date.now() - keptAt < 600000 ? { keys: kept } : null);
       if (saved && await sampled(cache, m, saved.keys)) { have = saved.keys; counted = false; }
       else have = new Set(await MH_KEPT.rebuild(async () => {
         const root = new URL('./', window.location.href).pathname.length, keys = [];
@@ -208,6 +210,7 @@ const ASSET_CACHE = (() => {
         return keys;
       }));
     } catch (e) { read = !!e && e.message === 'none'; }
+    if (counted) keptAt = Date.now();
     kept = read ? have : null;
     const packs = {}, where = new Map();
     if (m) {
@@ -315,7 +318,7 @@ const ASSET_CACHE = (() => {
         open.set(path, f);
         try {
           if (await keepFile(cache, path, f) === 'stopped') { again.push(item); continue; }
-          noteKept(path, f); full += f.size;
+          full += f.size;
         } catch (e) {
           if (e && (e.name === 'QuotaExceededError' || /quota/i.test(String(e.message)))) j.error = 'quota';
           else if (retry(item, e)) continue;
@@ -336,6 +339,7 @@ const ASSET_CACHE = (() => {
     if (!supported()) return;
     if (job) cancel();
     const m = await ensureManifest();
+    kept = null;
     try {
       const cache = await window.caches.open(ASSET_CACHE_NAME);
       if (packId === 'all' || !m) {

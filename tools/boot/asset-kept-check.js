@@ -82,8 +82,10 @@ const normal = async (browser, base) => {
 // 控えを使えない端末(無い・返事をしない)でも、前と同じに動く
 const broken = async (browser, base, name, before) => {
   const { ctx, page } = await openPage(browser, base, before); const t = Date.now();
-  const ok = await page.evaluate(() => ASSET_CACHE.download('beat')), r = await look(page);
-  check(`${name}端末でも、全部入り、正しい数が出る`, ok && right(r) && r.said === pics.length && r.keys === 1, `${tell(r)}・全部で${((Date.now() - t) / 1000).toFixed(1)}秒`);
+  const first = await page.evaluate(async () => { window.__keys = 0; const ok = await ASSET_CACHE.download('beat'); return { ok, keys: window.__keys }; }), r = await look(page), ok = first.ok;
+  check(`${name}端末でも、全部入り、正しい数が出る`, ok && right(r) && r.said === pics.length && first.keys + r.keys <= 1, `ダウンロードの間の数え直し ${first.keys}回・${tell(r)}・全部で${((Date.now() - t) / 1000).toFixed(1)}秒`);
+  await page.evaluate(async () => { const c = await caches.open('mh-assets-v1'); for (const k of (await window.__real()).slice(5)) await c.delete(new URL(k, location.href).href); });
+  const after = await look(page); check(`${name}端末でも、消えていたら気づいて数え直す`, right(after) && after.keys === 1, tell(after));
   await ctx.close();
 };
 (async () => {
