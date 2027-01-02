@@ -79,9 +79,9 @@ const play = run => {
 };
 // 同じ12手を実行した結果(2027-01-02 に、剣の能力の見直し r1226-930 の数へ置き直した)。両方の経路が同時に変わっても検出する。
 const before = play(off);
-assert.equal(before.foe.hp, 98146);
+assert.equal(before.foe.hp, 98080); // 限界突破(r1226-948)で、0凸の剣の技が前の上限まで強化した強さになった分
 assert.deepEqual(before.members.map(m => [m.hp, m.guts]), [[569, 33], [469, 12], [430, 15]]);
-assert.deepEqual(before.log.map(l => l.v), [324, 93, 244, 53, 324, 93, 244, 36, 324, 93, 244, 36]);
+assert.deepEqual(before.log.map(l => l.v), [324, 93, 266, 53, 324, 93, 266, 36, 324, 93, 266, 36]);
 assert.deepEqual(before, play(on));
 console.log('OK 既存武器の戦闘結果・記録は入切で同一');
 // 各手の間で、戦闘状態を JSON で往復しても同じになること。

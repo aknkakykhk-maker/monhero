@@ -43,7 +43,7 @@ for (const [sp, count] of Object.entries({ Tiger: 27, Mocchi: 25, Suezo: 29 })) 
   for (const [key, series] of Object.entries(Q.BEAT_QUEST_ARM_TRIAL[sp])) {
     const form = key.slice(0, -1), line = Number(key.slice(-1));
     if (!Q.beatQuestArmCan(sp, form)) continue;
-    const make = (tier, rarity) => Q.beatQuestArmTechs({ uid: 'trial', form, line, tier, rarity, plus: 0, dup: 0 }, sp);
+    const make = (tier, rarity, was = false) => Q.beatQuestArmTechs({ uid: 'trial', form, line, tier, rarity, plus: 0, dup: 0, was }, sp); // was … 成長の表(威力/ガッツ)は、限界突破の前の数え方で照らす(今の伸びは beat-quest-limit-check.js)
     const ref = growth.find(([keys]) => keys.split(' ').includes(sp + '.' + key))[1].split(' ').map((x) => x.split('/').map(Number));
     let last;
     for (let tier = 1; tier <= 16; tier++) {
@@ -63,7 +63,7 @@ for (const [sp, count] of Object.entries({ Tiger: 27, Mocchi: 25, Suezo: 29 })) 
         });
       }
       if ((tier - 1) % 4) continue;
-      const t = make(tier, 'N')[0];
+      const t = make(tier, 'N', true)[0];
       assert.deepEqual([t.power, t.guts], ref[r - 1], t.name);
       assert.ok(!names.has(t.name), t.name);
       names.add(t.name);

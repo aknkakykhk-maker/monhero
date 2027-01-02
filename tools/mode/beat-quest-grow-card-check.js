@@ -1,19 +1,19 @@
 #!/usr/bin/env node
 // 「育てる」の強化の枠で、字どうしが重ならず、下のボタンが画面の中にある事を、本物の画面で確かめる(ミハリの点検 2027-01-02)。先に node tools/build.js
 //   node tools/mode/beat-quest-grow-card-check.js [--sizes 390x844,390x729,320x568,844x390,568x320] [--out <写真>]
-//   武器24種 × 4つの強さ(ふつうⅠ +0・+4・+9 / 伝説Ⅴ +17)。能力が1〜4つの武器・2けたの強化・3けたの数字まで入る。保存は検査のブラウザの中だけ
+//   武器24種 × 4つの強さ(ふつうⅠ +0・+9 / 伝説Ⅴ +17 / 伝説ⅩⅣ 10凸 +99)。能力が1〜4つの武器・2けたの強化・3けたの数字まで入る。保存は検査のブラウザの中だけ
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs'), ROOT = path.resolve(__dirname, '..', '..'), { passTitle } = require('../boot/pass-boot'), Z = require('../boot/quiet-boot-seed');
 const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : d; }, OUT = opt('--out', ''), SIZES = opt('--sizes', '390x844,390x729,320x568,844x390,568x320').split(','); if (OUT) fs.mkdirSync(OUT, { recursive: true });
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
-const FORMS = 'cannon knuckle mirror flag greatsword axe staff spear katana sword bow scythe chakram claw dagger hammer whip gauntlet stick fan baton tome bell flute'.split(' '), ROWS = opt('--rows', 'N1+0,N1+4,N1+9,L5+17').split(',').map((x) => [x[0], Number(x.slice(1).split('+')[0]), Number(x.split('+')[1])]); // --rows … 強さの4つ(レア度・装備ランク・強化)
+const FORMS = 'cannon knuckle mirror flag greatsword axe staff spear katana sword bow scythe chakram claw dagger hammer whip gauntlet stick fan baton tome bell flute'.split(' '), ROWS = opt('--rows', 'N1+0,N1+9,L5+17,L14+99*10').split(',').map((x) => { const m = /^(.)(\d+)\+(\d+)(?:\*(\d+))?$/.exec(x); return [m[1], Number(m[2]), Number(m[3]), Number(m[4] || 0)]; }), WIDE = Number(opt('--wide', '1')); // --rows … 強さの4つ(レア度・装備ランク・強化*凸) / --wide … 字の幅を何倍と見るか(CI の字体は手元より幅が広い。限界突破で「+99 → +100」まで伸びるので 1.2 でも見る)
 const SEED = ({ forms, rows }) => {
   const put = (k, v) => localStorage.setItem(k, JSON.stringify(v)), all = [1, 2, 3, 4, 5, 6, 7, 8];
   put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', 'Mocchi'); put('mh_assistant_selected_v1', 'mua');
   for (const k of ['mh_intro_done', 'mh_onboarded', 'mh_tutorial_seen_v1', 'mh_battle_tutorial_seen_v1', 'mh_battle_tutorial_guide_shown_v1', 'mh_assistant_unlock_seen_v1', 'mh_update_notice_seen_v1', 'mh_rhythm_tutorial_seen_v1']) put(k, true);
   put('mh_beat_quest_open_party_v2', { members: ['Mocchi', 'Tiger', 'Suezo'].map((sp) => ({ sp, exp: 900 })) }); put('mh_beat_quest_open_starter_v2', { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] });
   put('mh_beat_quest_open_story_v2', { v: 1, started: all, cleared: all }); put('mh_beat_quest_open_guide_v1', { v: 1, stop: true }); put('mh_beat_quest_open_farm_v1', { v: 1, shard: 9999, owed: [] });
-  put('mh_beat_quest_open_weapons_v3', { v: 3, gifts: ['1:spear', '2:bell', '3:axe', '3:greatsword', '4:fan', '5:gauntlet', '6:sword', '6:katana', '7:flute', '8:hammer'], items: forms.flatMap((form) => rows.map(([rarity, tier, plus], i) => ({ uid: `${form}${i}`, form, rarity, tier, plus, dup: 0 }))) });
+  put('mh_beat_quest_open_weapons_v3', { v: 3, gifts: ['1:spear', '2:bell', '3:axe', '3:greatsword', '4:fan', '5:gauntlet', '6:sword', '6:katana', '7:flute', '8:hammer'], items: forms.flatMap((form) => rows.map(([rarity, tier, plus, dup], i) => ({ uid: `${form}${i}`, form, rarity, tier, plus, dup }))) });
   put('mh_beat_quest_open_wield_v3', { Mocchi: ['hammer0', null, null, null] });
 };
 (async () => {
@@ -27,7 +27,7 @@ const SEED = ({ forms, rows }) => {
     await p.goto(`http://localhost:${srv.address().port}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 }); await p.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 }); await passTitle(p, { timeout: 30000 }); await p.waitForSelector('main.mh-home-scene', { timeout: 60000 });
     const need = async (q) => { await p.waitForSelector(q, { timeout: 15000 }); await p.evaluate((x) => { const b = [...document.querySelectorAll(x)].find((e) => e.offsetParent && !e.disabled); if (b) b.click(); }, q); await p.waitForTimeout(300); };
     for (let i = 0; i < 12 && await p.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && /^(確認|受け取る|閉じる|とじる|OK|あとで読む|あとで引く|スキップ)$/.test((x.innerText || '').trim())); if (b) b.click(); return !!b; }); i++) await p.waitForTimeout(250);
-    await need('[data-home-fac="rhythm"]'); await need('[data-rhythm-mode-hub]'); await p.waitForSelector('[data-rhythm-hub]'); await p.evaluate(() => document.querySelector('[data-rhythm-hub-intro-ok]')?.click()); await need('[data-rhythm-hub-gear]'); await need('[data-beat-quest-farm-open]'); await p.waitForSelector('.bqg-c', { timeout: 15000 }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(400);
+    await need('[data-home-fac="rhythm"]'); await need('[data-rhythm-mode-hub]'); await p.waitForSelector('[data-rhythm-hub]'); await p.evaluate(() => document.querySelector('[data-rhythm-hub-intro-ok]')?.click()); await need('[data-rhythm-hub-gear]'); await need('[data-beat-quest-farm-open]'); await p.waitForSelector('.bqg-c', { timeout: 15000 }); if (WIDE > 1) await p.addStyleTag({ content: `.bqg-c *{letter-spacing:${((WIDE - 1) * .6).toFixed(3)}em!important}` }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(400);
     const r = await p.evaluate(async () => {
       let caps = 0; const bad = [], rows = {}, next = () => new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));
       // 字の箱: 中の文字そのものの範囲(要素の余白は入れない)。行の高さの分の重なりは見ないので、上下は字の大きさぶんだけにする

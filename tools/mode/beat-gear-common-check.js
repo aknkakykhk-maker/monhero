@@ -11,7 +11,7 @@ let ng = 0; const ok = (name, cond, note = '') => { if (!cond) ng++; console.log
 const P = 'monster-hero/src/parts/';
 const ctx = { console };
 vm.createContext(ctx);
-vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${read(P + '39-rhythm-dungeon.jsx')}\n${read(P + '39-beat-quest-turn.jsx')}\n${read(P + '39-beat-gear-common.jsx')}
+vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${read(P + '39-rhythm-dungeon.jsx')}\n${read(P + '39-beat-quest-turn.jsx')}\n${read(P + '39-beat-quest-weapon.jsx')}\n${read(P + '39-beat-gear-common.jsx')}
 this.Z = { RHYTHM_DUNGEON_GEAR_KEY, RHYTHM_DUNGEON_LOADOUT_KEY, RHYTHM_DUNGEON_CODEX_KEY, RHYTHM_DUNGEON_RUN_KEY, BEAT_QUEST_GEAR_KEY, BEAT_QUEST_LOADOUT_KEY, BEAT_QUEST_CODEX_KEY, BEAT_QUEST_MATS_KEY,
   BEAT_GEAR_OLD_KEYS, BEAT_GEAR_COMMON_KEY, BEAT_GEAR_COMMON_LOADOUT_KEY, BEAT_GEAR_COMMON_CODEX_KEY, BEAT_GEAR_COMMON_MIGRATED_KEY, BEAT_GEAR_SLOTS,
   beatGearMigrate, beatGearMigrateValues, beatGearNormalize, beatGearNormalizeLoadout, beatGearSlotOf, beatGearPlayFx, beatGearBattleFx, beatGearPlayStats,
@@ -179,7 +179,7 @@ const mkIo = (init = {}, { fail = () => false, throwOn = '' } = {}) => {
       const c3 = { console, window: { localStorage: ls }, beatQuestOpen: () => open,
         storeGet: async (k, d) => (k in disk ? JSON.parse(JSON.stringify(disk[k])) : d), storeSet: async (k, v) => { disk[k] = JSON.parse(JSON.stringify(v)); return true; } };
       vm.createContext(c3);
-      vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${read(P + '39-rhythm-dungeon.jsx')}\n${read(P + '39-beat-quest-turn.jsx')}\n${read(P + '39-beat-gear-common.jsx')}\n${src.slice(i, j)}\nthis.S = BEAT_GEAR_COMMON;`, c3);
+      vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${read(P + '39-rhythm-dungeon.jsx')}\n${read(P + '39-beat-quest-turn.jsx')}\n${read(P + '39-beat-quest-weapon.jsx')}\n${read(P + '39-beat-gear-common.jsx')}\n${src.slice(i, j)}\nthis.S = BEAT_GEAR_COMMON;`, c3);
       return c3.S;
     };
     const done = { ...clone(io.disk) };
