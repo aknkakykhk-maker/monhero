@@ -2389,9 +2389,11 @@ const BeatQuestRoadMap = ({ road, base, ch, p, cur, setSel, starter, party, onNe
   React.useEffect(() => () => stop(), []);
   const onScroll = () => { const el = box.current; if (!el || !size.step) return; const v = Math.round((el.scrollLeft + size.vw / 2 - size.step / 2) / size.step); if (v !== view) setView(v); };
   const skip = () => { if (play) setPlay({ ...play, phase: 'go' }); else stop(); };
+  // 上の話の番号: その場所へ飛ぶだけ。クリアした話でもクエストバトルへは行かない(社長 r1226-915)。選んでいる話をもう1度押したら、横へ送った地図をそこへ戻す
+  const dotGo = (e) => { if (e === no && !play) move(idx, 500); else setSel({ ep: e }, true); };
   const m = beatQuestFieldParty(party, starter).members[0], allDone = road.every((r) => cleared.includes(base + r.ep));
   return <div className="mhbq-map-area road-map" data-beat-quest-map-area data-beat-quest-road>
-    <div className="road-dots" role="group" aria-label="話を選ぶ">{road.map((r) => { const e = base + r.ep, open = p ? beatQuestStoryOpenNo(p, e) : false, clear = cleared.includes(e); return <button key={e} type="button" aria-label={`第${beatQuestThroughNo(ch.chapter) ? e : r.ep}話`} aria-pressed={no === e} className={clear ? 'done' : open ? 'open' : 'lock'} onClick={() => setSel({ ep: e })}><b>{beatQuestThroughNo(ch.chapter) ? e : r.ep}</b></button>; })}</div>
+    <div className="road-dots" role="group" aria-label="話を選ぶ">{road.map((r) => { const e = base + r.ep, open = p ? beatQuestStoryOpenNo(p, e) : false, clear = cleared.includes(e); return <button key={e} type="button" aria-label={`第${beatQuestThroughNo(ch.chapter) ? e : r.ep}話`} aria-pressed={no === e} className={clear ? 'done' : open ? 'open' : 'lock'} onClick={() => dotGo(e)}><b>{beatQuestThroughNo(ch.chapter) ? e : r.ep}</b></button>; })}</div>
     <div className="road-view" ref={box} onScroll={onScroll} onPointerDown={skip}>
       <div className="road-world" ref={world} style={{ opacity: p ? undefined : 0, width: road.length * size.step + size.step * 0.8 }}>
         {road.map((r, i) => <BeatQuestRoadTile road={ch.chapter} key={r.ep} n={r} i={i} size={size} near={Math.abs(i - view) <= 1 || Math.abs(i - idx) <= 1} clear={cleared.includes(base + r.ep) && !(play && play.no === base + r.ep)} reveal={!!(play && play.phase === 'back' && play.no === base + r.ep)} />)}
