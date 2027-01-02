@@ -255,6 +255,8 @@ const browser = async () => {
     check(`${T}g1a: クイックの札が画面に入り、枠の中で、窓に隠れない`, mo.ok, mo.why);
     if (vp.name === '縦' && process.env.QUICK_GUIDE_SHOT_DIR) await page.screenshot({ path: path.join(process.env.QUICK_GUIDE_SHOT_DIR, 'quick-guide-g1a.png') }).catch(() => {});
     // ページが1つなので「あとで」は無い。読み込み直して、閉じずに出ていった扱いを見る
+    //   見た印は、出してから1.2秒見えていたら付く(QUICK_GUIDE_SEEN_AFTER_MS)。前は出てから約1.5秒で読み込み直していて、機械が0.3秒遅れると印の前に出ていった(2027-01-02)。1.2秒より長く見せてから出ていく
+    await page.waitForTimeout(1500);
     await boot();
     await click('button[aria-label="モンヒロバトル"]');
     await page.waitForTimeout(1500);
