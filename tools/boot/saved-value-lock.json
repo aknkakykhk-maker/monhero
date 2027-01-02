@@ -415,6 +415,7 @@
   "mh_pending_friend_link_v1",
   "mh_pending_room_link_v1",
   "mh_player_id",
+  "mh_playtime_content_v1",
   "mh_playtime_v1",
   "mh_points_base_granted",
   "mh_points_migrated",

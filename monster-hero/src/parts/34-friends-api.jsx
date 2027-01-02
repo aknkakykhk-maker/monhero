@@ -1528,3 +1528,41 @@ const sbCountIncomingFriendRequests = async (breederIdRaw) => {
     return { count: 0, names: [], friends: 0 };
   }
 };
+// ---- 遊びごとのプレイ時間(2027-01-02 r1226-883・884。控えの形と足し方は 17-playtime-content.jsx) ----
+//   置き場はサーバーの専用の表(読めるのは本人とフレンドだけ)。送るのは端末ごとの控えで、サーバーも遊びごとに大きい方を残す(2台で送っても減らない・増えすぎない)
+//   「見せる」はブリーダーごとにサーバーで持つ(2台のどちらで切っても切れる)。切ると、サーバーがフレンドへ渡さない。本人には渡す
+//   関数が無い・返事が無い時は null(ほかのフレンドの画面は今までどおり)
+const friendsPlayOn = () => typeof PLAYTIME_CONTENT_RELEASE !== 'undefined' && PLAYTIME_CONTENT_RELEASE === true;
+let _friendPlayMissing = false; // サーバーに関数が無いと分かったら、ページを閉じるまで呼ばない
+let _friendPlaySent = { text: '', at: 0 };
+const FRIEND_PLAY_SEND_MS = 110 * 1000;
+// ★関数が無い(404)のを friendsWithKey へ渡さない(friendsVoiceCall と同じ。渡すと、ほかのフレンドの通信まで古い道へ戻る)
+const friendsPlayCall = async (idRaw, name, args = {}) => {
+  const id = friendsSafeId(idRaw), none = { used: false, value: null };
+  if (!friendsPlayOn() || _friendPlayMissing || !id) return none;
+  try {
+    const got = await friendsWithKey(id, (key) => friendsRpc(name, { p_id: id, p_key: key, ...args }).catch((error) => { if (!friendsRpcMissing(error)) throw error; _friendPlayMissing = true; return null; }));
+    return _friendPlayMissing ? none : got;
+  } catch (error) { return none; }
+};
+// ミリ秒の控え → 送る形(秒) / 受け取った形(秒) → ミリ秒の控え。壊れた値は捨てる
+const friendsPlayWire = (rows) => Object.fromEntries(Object.keys(rows || {}).map((device) => { const row = normalizePlaytimeContentRow(rows[device]); return [device, { s: row.s, c: Object.fromEntries(Object.keys(row.c).map((id) => [id, Math.floor(row.c[id] / 1000)]).filter((x) => x[1] > 0)) }]; }).filter((x) => Object.keys(x[1].c).length > 0));
+const friendsPlayRow = (raw) => { const row = normalizePlaytimeContentRow(raw); return { s: row.s, c: Object.fromEntries(Object.keys(row.c).map((id) => [id, row.c[id] * 1000])) }; };
+const friendsPlayRows = (raw) => (raw && typeof raw === 'object' && !Array.isArray(raw) ? Object.fromEntries(Object.keys(raw).filter((id) => PLAYTIME_DEVICE_ID_RE.test(id)).map((id) => [id, friendsPlayRow(raw[id])])) : {});
+// いつもの知らせの後に送る。中身が同じ・前に送ってから間が無い時は送らない
+const friendsSyncPlay = async (id, rows, now = Date.now()) => {
+  const wire = friendsPlayWire(rows), text = JSON.stringify(wire);
+  if (!friendsPlayOn() || text === '{}' || text === _friendPlaySent.text || now - _friendPlaySent.at < FRIEND_PLAY_SEND_MS) return false;
+  const { used } = await friendsPlayCall(id, 'friend_play_put', { p_rows: wire });
+  if (used) _friendPlaySent = { text, at: now };
+  return used;
+};
+// 読む。{ on:自分が見せているか, mine:{ 端末: 控え }, f:{ [番号]: 控え } }。見せていない人・まだ無い人は f に入らない
+const friendsFetchPlay = async (id, ids = []) => {
+  const { used, value } = await friendsPlayCall(id, 'friend_play_list', { p_ids: ids.map(friendsSafeId).filter(Boolean).slice(0, 100) });
+  if (!used || !value || typeof value !== 'object') return null;
+  const f = {};
+  Object.keys(value.f && typeof value.f === 'object' ? value.f : {}).forEach((key) => { const other = friendsSafeId(key), row = friendsPlayRow(value.f[key]); if (other && Object.keys(row.c).length) f[other] = row; });
+  return { on: value.on !== false, mine: friendsPlayRows(value.mine), f };
+};
+const friendsSetPlayShow = async (id, on) => { const { used, value } = await friendsPlayCall(id, 'friend_play_show', { p_on: !!on }); return used && value === !!on; };

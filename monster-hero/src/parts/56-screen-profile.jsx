@@ -228,7 +228,7 @@ function ProfileScreen({
   activeAssistant, assistantBond, assistantBondLevelNow, assistantBonds, assistantCallStyle, attemptCounts,
   breederIcon, breederLevel, breederName, breederPoints, extremeBestScores, extremeClearCounts,
   finishOnboarding, gold, highScores, isEventReplayUnlocked, modeRecordFor, onboarded,
-  onboardingIcon, onboardingName, onboardingPreview, ownedItems, playtimeView, playtimeAllDevicesMs = 0, proHighScores,
+  onboardingIcon, onboardingName, onboardingPreview, ownedItems, playtimeView, playtimeAllDevicesMs = 0, playtimeContents = null, proHighScores,
   profileBattleMode, profileFrameId, ownedProfileFrames, quickHighestWaves, resolveIconUrl, selectedAssistantId, speciesChallengeProgress,
   // タクティクスバトルの記録(モードidごとに {hs,clears,waves})と、その種族チャレンジの進み具合
   tacticsRecordsOf, speciesChallengeProgressOf,
@@ -447,7 +447,18 @@ function ProfileScreen({
           })()}
           </div>
         )}
-        {page==='records'&&<details data-profile-playtime className="mb-3 rounded-xl border border-indigo-500/20 bg-indigo-950/30 px-3 py-2">
+        {/* 遊びごとのプレイ時間(2027-01-02 r1226-883)。公開の印が切の間(null)は、今までの1行のまま */}
+        {page==='records'&&playtimeContents&&<><ScreenSectionLabel>プレイ時間</ScreenSectionLabel>
+          <PlaytimeContents view={playtimeContentView(playtimeContents.rows,Math.max(playtimeView.totalMs,Number(playtimeAllDevicesMs)||0))}
+            head={<div className="pt-sum" data-profile-playtime-sum>
+              <span>合計<b>{formatPlaytime(Math.max(playtimeView.totalMs,Number(playtimeAllDevicesMs)||0))}</b></span>
+              <span>今日<b>{formatPlaytime(playtimeTodayMs(playtimeView))}</b></span>
+              <span>遊んだ日<b>{playtimeView.days}日</b></span>
+              {playtimeView.longest.day&&<span>1番長かった日<b>{formatPlaytime(playtimeView.longest.ms)}</b></span>}
+              {(Number(playtimeAllDevicesMs)||0)>playtimeView.totalMs&&<span data-profile-playtime-devices>この端末では<b>{formatPlaytime(playtimeView.totalMs)}</b></span>}
+            </div>}
+            foot={<PlaytimeShowSetting on={playtimeContents.on} onChange={playtimeContents.onShow}/>}/></>}
+        {page==='records'&&!playtimeContents&&<details data-profile-playtime className="mb-3 rounded-xl border border-indigo-500/20 bg-indigo-950/30 px-3 py-2">
           <summary className="cursor-pointer text-[11px] font-black text-indigo-200">プレイ時間の詳しい記録</summary>
           <div className="mt-2 flex flex-col items-center gap-1">
             <div className="flex items-center gap-2 text-[11px] font-black text-indigo-300">
