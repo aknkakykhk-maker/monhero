@@ -1,0 +1,8 @@
+// 外れた板(canvas)を、握り手の道筋ごとにまとめて、枚数とMBを出す
+module.exports=(ch)=>{const s=JSON.parse(ch.join(''));const M=s.snapshot.meta,N=s.nodes,E=s.edges,S=s.strings,nf=M.node_fields,ef=M.edge_fields,nl=nf.length,el=ef.length,nt=nf.indexOf('type'),nn=nf.indexOf('name'),ne=nf.indexOf('edge_count'),nd=nf.indexOf('detachedness'),ET=M.edge_types[0],cnt=N.length/nl;
+ const first=new Uint32Array(cnt+1);for(let i=0,e=0;i<cnt;i++){first[i]=e;e+=N[i*nl+ne]}first[cnt]=E.length/el;
+ const prev=new Int32Array(cnt).fill(-1),seen=new Uint8Array(cnt),q=[0];seen[0]=1;for(let h=0;h<q.length;h++){const u=q[h];for(let e=first[u];e<first[u+1];e++){const t=ET[E[e*el]];if(t==='weak')continue;if(t==='internal'&&/part of key|ephemeron/.test(S[E[e*el+1]]))continue;const v=E[e*el+2]/nl;if(!seen[v]){seen[v]=1;prev[v]=e;q.push(v)}}}
+ const from=e=>{let a=0,b=cnt;while(a<b-1){const m=(a+b)>>1;if(first[m]<=e)a=m;else b=m}return a};const G={};let tot=0,lost=0;
+ for(let i=0;i<cnt;i++){const nm=S[N[i*nl+nn]];if(N[i*nl+nd]!==2||!nm.startsWith('<canvas'))continue;const w=+(/width="(\d+)"/.exec(nm)||[0,300])[1],h=+(/height="(\d+)"/.exec(nm)||[0,150])[1],mb=w*h*4/1e6;tot+=mb;if(prev[i]<0){lost+=mb;continue}
+  const P=[];let v=i;while(v!==0){const e=prev[v],t=ET[E[e*el]];if(t==='context'||t==='property')P.unshift(S[E[e*el+1]]);v=from(e)}const k=P.slice(0,3).join(' › ');(G[k]=G[k]||{n:0,mb:0,big:0,eg:P.join('›')});G[k].n++;G[k].mb+=mb;G[k].big=Math.max(G[k].big,mb)}
+ console.log(`板の合計 ${tot.toFixed(1)}MB(道の無い物 ${lost.toFixed(1)}MB)`);Object.entries(G).sort((a,b)=>b[1].mb-a[1].mb).slice(0,24).forEach(([k,v])=>console.log(`  ${v.mb.toFixed(1)}MB ${v.n}枚 最大${v.big.toFixed(1)} ${k}   例 ${v.eg.slice(0,150)}`))};
