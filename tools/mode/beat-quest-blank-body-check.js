@@ -50,14 +50,17 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, fresh, until, c
   if (on('bout')) {
     const play = async () => {
       await until('ally'); await calm();
-      const seen = ev(() => new Promise((ok) => { const r = { bout: 0, old: 0, art: 0 }, t0 = performance.now(), f = () => { const e = document.querySelector('.mhqs:not(.bqbout-still)'); if (e && e.querySelector('.shake')) { if (e.classList.contains('bqbout')) r.bout++; else if (e.hasAttribute('data-beat-quest-scene')) { r.old++; if ([...e.querySelectorAll('img')].some((i) => i.complete && i.naturalWidth && !/bg|arm/.test(i.className) && getComputedStyle(i).visibility === 'visible')) r.art++; } } if (performance.now() - t0 < 6500) requestAnimationFrame(f); else ok(r); }; f(); }));
+      // 時間を決めず、演出が始まって消えるまでを見る。state … 出す形が決まった時の、舞台の支度('ready' できた・'wait' まだ・'bad' 組めなかった)
+      const seen = ev(() => new Promise((ok) => { const r = { bout: 0, old: 0, art: 0, state: '' }, t0 = performance.now(); let gone = 0; const f = () => { const e = document.querySelector('.mhqs:not(.bqbout-still)'), now = performance.now(); if (e && e.querySelector('.shake')) { gone = now; const bt = e.classList.contains('bqbout'), old = !bt && e.hasAttribute('data-beat-quest-scene'); if ((bt || old) && !r.state) r.state = BEAT_QUEST_BOUT.state(BEAT_QUEST_STORE.get().battle); if (bt) r.bout++; else if (old) { r.old++; if ([...e.querySelectorAll('img')].some((i) => i.complete && i.naturalWidth && !/bg|arm/.test(i.className) && getComputedStyle(i).visibility === 'visible')) r.art++; } } if (now - t0 > 30000 || (gone && !document.querySelector('.mhqs') && now - gone > 600)) ok(r); else requestAnimationFrame(f); }; f(); }));
       await ev(async () => { const b = BEAT_QUEST_STORE.get().battle, now = beatQuestTurnNow(b); await beatQuestTurnDone({ judgments: { MARVELOUS: 36, MISS: 4 }, fullCombo: false, cleared: true, precise: 36, maxCombo: 36 }, { turn: true, techId: b.members[now.i].techs[0] }); }); return seen;
     };
-    const r0 = await play(); if (!r0.bout) console.log(`SKIP: この機械では、動く演出が出ない ${JSON.stringify(r0)}`);
+    // 混んだ台では、舞台の支度が待つ上限(2.6秒)に間に合わず、決まりどおり1枚絵の演出で出る。その時だけ次の技で見直す(5回まで)。組めなかった時('bad')は、見直さず赤にする
+    const moving = async () => { let r; for (let i = 0; i < 5; i++) { r = await play(); if (r.bout || r.state !== 'wait') break; console.log(`   舞台の支度が間に合わなかったので、次の技で見直す ${JSON.stringify(r)}`); } return r; };
+    const r0 = await moving(); if (!r0.bout) console.log(`SKIP: この機械では、動く演出が出ない ${JSON.stringify(r0)}`);
     else {
       await hole({ re: BODY }); const r1 = await play(), n1 = await holes(); await hole({});
       must(n1 > 0 && !r1.bout && r1.old > 5 && r1.art > 5, `技の演出: 体が描くと空の時は、1枚絵の演出で出す ${JSON.stringify(r1)}(空にした回数 ${n1})`);
-      const r2 = await play(); must(r2.bout > 5, `技の演出: 次の技からは、また動く演出になる ${JSON.stringify(r2)}`);
+      const r2 = await moving(); must(r2.bout > 5, `技の演出: 次の技からは、また動く演出になる ${JSON.stringify(r2)}`);
     }
   }
   if (on('msx')) {
