@@ -1553,8 +1553,9 @@ const friendsPlayRows = (raw) => (raw && typeof raw === 'object' && !Array.isArr
 const friendsSyncPlay = async (id, rows, now = Date.now()) => {
   const wire = friendsPlayWire(rows), text = JSON.stringify(wire);
   if (!friendsPlayOn() || text === '{}' || text === _friendPlaySent.text || now - _friendPlaySent.at < FRIEND_PLAY_SEND_MS) return false;
+  _friendPlaySent = { ..._friendPlaySent, at: now }; // 失敗した時も、次まで同じだけ空ける(つながらない間に何度も送らない)。中身は届いた時だけ控えるので、次の回でまた送る
   const { used } = await friendsPlayCall(id, 'friend_play_put', { p_rows: wire });
-  if (used) _friendPlaySent = { text, at: now };
+  if (used) _friendPlaySent = { ..._friendPlaySent, text };
   return used;
 };
 // 読む。{ on:自分が見せているか, mine:{ 端末: 控え }, f:{ [番号]: 控え } }。見せていない人・まだ無い人は f に入らない
@@ -1563,6 +1564,12 @@ const friendsFetchPlay = async (id, ids = []) => {
   if (!used || !value || typeof value !== 'object') return null;
   const f = {};
   Object.keys(value.f && typeof value.f === 'object' ? value.f : {}).forEach((key) => { const other = friendsSafeId(key), row = friendsPlayRow(value.f[key]); if (other && Object.keys(row.c).length) f[other] = row; });
-  return { on: value.on !== false, mine: friendsPlayRows(value.mine), f };
+  return { on: typeof value.on === 'boolean' ? value.on : null, mine: friendsPlayRows(value.mine), f };
 };
-const friendsSetPlayShow = async (id, on) => { const { used, value } = await friendsPlayCall(id, 'friend_play_show', { p_on: !!on }); return used && value === !!on; };
+// 切り替えた後の本当の状態を返す(true / false)。サーバーには届いて返事だけ失われることがあるので、失敗したら読み直す。読み直せない時は null(分からない)
+const friendsSetPlayShow = async (id, on) => {
+  const { used, value } = await friendsPlayCall(id, 'friend_play_show', { p_on: !!on });
+  if (used && value === !!on) return value;
+  const play = await friendsFetchPlay(id);
+  return play ? play.on : null;
+};

@@ -45,9 +45,12 @@ const run = async (browser, port, [w, h]) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: OUT ? 2 : 1, serviceWorkers: 'block' }), page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(seed, { MY, own: SELF[MY], base: PLAY_BASE }); await page.addInitScript(quiet.quietBootSeed()); await page.addInitScript(quiet.updateNoticeSeed()); await page.addInitScript(quiet.eventStorySeed());
+  const net = { lost: false, down: false }; // lost=切り替えは届くが返事だけ失われる / down=遊びごとのプレイ時間の通信が全部つながらない
   await page.route(/^https?:\/\/(?!localhost)/, (r) => {
     const q = r.request(), url = q.url(), headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, json = (status, body) => r.fulfill({ status, headers, contentType: 'application/json', body: body === undefined ? '' : JSON.stringify(body) });
     if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers });
+    if (net.down && /rpc\/friend_play_/.test(url)) return r.abort();
+    if (net.lost && /rpc\/friend_play_show/.test(url)) { fake.handle(url, q.method(), q.postData()); return r.abort(); }
     if (/\/rest\/v1\/friend_playtime_devices/.test(url)) return q.method() === 'GET' ? json(200, devices.filter((d) => url.includes(d.breeder_id))) : json(201);
     if (/\/rest\/v1\/(rpc\/friend_|friend_codes|friend_links|friend_profiles)/.test(url) || (/\/rest\/v1\/breeder_profiles/.test(url) && q.method() === 'GET' && /in\./.test(url))) { const o = fake.handle(url, q.method(), q.postData()); return json(o.status, o.body); }
     return /\/rest\/v1\//.test(url) ? json(200, []) : r.abort();
@@ -76,6 +79,12 @@ const run = async (browser, port, [w, h]) => {
     fake.keys['p-sora'] = 'k'; const seen = (who) => fake.handle('http://x/rest/v1/rpc/friend_play_list', 'POST', JSON.stringify({ p_id: who, p_key: 'k', p_ids: ['self-user'] })).body.f['self-user'];
     ok(`${w}: 切ると、前に送った分もフレンドへ渡らない(控えは残る)`, seen('p-sora') === undefined && Object.keys(fake.play['self-user']).length === 2);
     fake.playOff.delete('self-user'); ok(`${w}: 見せている間は渡る(上の確かめが効いている)`, !!seen('p-sora')); fake.playOff.add('self-user');
+    // 返事だけ失われた時は読み直して本当の状態・まったくつながらない時は、入とも切とも言わない
+    const state = () => page.evaluate(() => (document.querySelector('[data-playtime-show]') || { dataset: {} }).dataset.playtimeShow), press = async () => { await page.evaluate(() => document.querySelector('[data-playtime-show] button').click()); await page.waitForTimeout(700); };
+    net.lost = true; await press(); ok(`${w}: 入に戻して返事だけ失われた時、読み直して「入」と出す`, !fake.playOff.has('self-user') && await state() === 'on', await state());
+    net.lost = false; net.down = true; await press(); ok(`${w}: つながらない時は、入とも切とも言い切らない`, await state() === 'unknown' && (await read()).cut.length === 0, await state());
+    await page.evaluate(() => document.querySelector('[data-playtime-show]').scrollIntoView({ block: 'end' })); await page.waitForTimeout(200); await shot('wakaranai');
+    net.down = false; await press(); ok(`${w}: 「もう1度確かめる」で、本当の状態に戻る`, await state() === 'on', await state());
     const own = await read(); ok(`${w}: 切っても、自分の記録はそのまま`, JSON.stringify(own.rows) === JSON.stringify(mine.rows));
   }
   await page.evaluate(() => document.querySelector('[data-mh-screen] .mh-screen-head button').click()); await page.waitForSelector('[data-profile-friends]');
