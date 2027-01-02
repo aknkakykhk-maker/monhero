@@ -1,6 +1,7 @@
 // 儀式の演出が、終わった後に何も残さないことを確かめる(2026-12-22 社長「その時だけならいいよ。影響ないよね？」)
 //   始まる前と、10回見た後(半分は最後まで・半分は途中で飛ばす)で、CPU・JS のメモリ・画面の部品の数・canvas の画素を比べる。演出の途中で部品ごと外れた時も見る
 //   使い方: node tools/masu/rite-after-check.js [now|new]  … now は印を切った今までの演出(比べる用。合否は出さない)
+//   裏の自動ダウンロード(起動の45秒後に始まる・25-asset-cache.jsx)は、この検査の間だけ切る。測っている途中で始まると、その見張りのタイマー(1秒に約6回)を儀式の残りと数えて赤になった(2027-01-03)
 const path = require('path'), fs = require('fs'), http = require('http'), os = require('os');
 const ROOT = path.join(__dirname, '..', '..'), look = process.argv[2] || 'new';
 let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('SKIP: playwright が無い'); process.exit(0); }
@@ -13,7 +14,7 @@ const serve = () => new Promise((ok) => { const s = http.createServer((q, r) => 
   const s = await openSession({ playwright: { chromium }, pageUrl: `http://localhost:${port}/monster-hero/index.html`, port, out, rand: () => .3, persona: 'rite-after', report }), { page } = s;
   try {
     await prepareVeteran(s);
-    await page.addInitScript((on) => { try { if (on) localStorage.setItem('mh_home_refresh_preview_proto', '1'); if (localStorage.getItem('mh_rite_after')) return; localStorage.setItem('mh_rite_after', '1'); localStorage.setItem('mh_gold', '99999999'); localStorage.setItem('mh_masu_mons', '[]'); } catch (_) { /* 種が無ければ下で止まる */ }
+    await page.addInitScript((on) => { try { if (on) localStorage.setItem('mh_home_refresh_preview_proto', '1'); if (localStorage.getItem('mh_rite_after')) return; localStorage.setItem('mh_rite_after', '1'); localStorage.setItem('mh_gold', '99999999'); localStorage.setItem('mh_masu_mons', '[]'); localStorage.setItem('mh_asset_prefetch_v1', JSON.stringify({ auto: false })); } catch (_) { /* 種が無ければ下で止まる */ }
       const raf = window.requestAnimationFrame.bind(window); window.__raf = 0; window.__tm = 0; window.requestAnimationFrame = (f) => raf((t) => { window.__raf += 1; f(t); }); for (const k of ['setInterval', 'setTimeout']) { const o = window[k].bind(window); window[k] = (f, ms, ...r) => o(typeof f === 'function' ? (...x) => { window.__tm += 1; f(...x); } : f, ms, ...r); }
       const made = window.__cv = [], create = document.createElement.bind(document); document.createElement = (n, o) => { const e = create(n, o); if (String(n).toLowerCase() === 'canvas') made.push(new WeakRef(e)); return e; }; }, look === 'new');
     await s.boot(); await s.backHome(); await s.dismissOverlays(10);

@@ -42,8 +42,15 @@ const CHANGELOG = [
   {
     date: "2027-01-03 04:34", type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest', title:'装備の絵の端が、まっすぐ切れて見えるのを直しました',
     items:[
-      'ビートクエストで、ライガーの旗・外套のすそ・モッチーの背の高い仮面などの端が、切れずに全部見えるようになりました。モンスターの大きさは変わりません。',
+      'ビートクエストで、ライガーの旗・外套のすそ・モッチーの背の高い仮面などの端が、切れずに全部見えるようになりました。',
       '装備ランクⅨの鈴は、下の柄を持つようにしました。今までは上の輪を持っていて、上下が逆に見えていました。',
+    ],
+  },
+  {
+    date: "2027-01-03 01:03", type:'fix', title:'再開してすぐ最初のノーツが来る不具合を直しました', status:'new', group:'rhythm', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    items:[
+      'ビートクエストの戦いで、曲が始まってすぐ一時停止すると、再開した時に最初のノーツまでの間が短くなる事がありました。',
+      '最初のノーツの前で止めた時は、番の始まりと同じ間をあけてから再開します。曲の途中で止めた時は、今までどおり続きから始まります。',
     ],
   },
   { date:'2027-01-02 22:11', type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',

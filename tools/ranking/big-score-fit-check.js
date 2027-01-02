@@ -28,7 +28,9 @@ async function one(port, V, w, h) {
   await p.route(/supabase\.co\/rest\/v1\/rankings\?/, (r) => { const u = decodeURIComponent(r.request().url()); const rows = /offset=[1-9]/.test(u) || r.request().method() !== 'GET' ? [] : [0, 1, 2, 3, 4].map((i) => ({ id: `i${i}`, user_name: NAMES[i], level: 120 + i, icon: 'Mocchi', difficulty: 'Normal', hero: 'Mocchi', party: [{ role: 'hero', id: 'Mocchi', name: 'モッチー' }], turns: 12, reached_wave: 10, created_at: '2026-12-20T00:00:00Z', score: scores[i] })); return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(rows) }); });
   await prepareVeteran(s);
   await p.addInitScript((v) => { try { for (const d of ['Beginner', 'Easy', 'Normal', 'Hard', 'Expert', 'Master', 'EXTREME', 'NIGHTMARE']) for (const k of ['mh_hs_', 'mh_pro_hs_', 'mh_extreme_hs_', 'mh_tactics_pro_hs_']) localStorage.setItem(k + d, JSON.stringify(v)); localStorage.setItem('mh_battle_score_shrink_migrated_v1', 'true'); } catch (e) {} }, V);
-  const look = async (name, need) => { await s.wait(700); if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `${w}x${h}-${V}-${name}.png`) }); const l = await p.evaluate(measure), bad = l.filter((x) => x.cut || x.lines > 1 || x.px < 8.5 || /e\+/.test(x.t)); check(`${tag} ${name}: 点がはみ出さず読める`, l.length >= need && bad.length === 0, bad.length ? JSON.stringify(bad.slice(0, 3)) : l.slice(0, 2).map((x) => `${x.t} ${x.px}px`).join(' / ')); return l; };
+  const look = async (name, need, down = false) => { await s.wait(700); if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `${w}x${h}-${V}-${name}.png`) }); const l = await p.evaluate(measure);
+    for (let i = 0; down && i < 40; i++) { const more = await p.evaluate(() => { const box = [...document.querySelectorAll('*')].filter((e) => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 4 && e.clientHeight > innerHeight * 0.3).sort((a, b) => b.clientHeight * b.clientWidth - a.clientHeight * a.clientWidth)[0] || document.scrollingElement, was = box.scrollTop; box.scrollTop = was + box.clientHeight * 0.6; return box.scrollTop > was + 1; }); if (!more) break; await s.wait(250); if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `${w}x${h}-${V}-${name}-${i + 1}.png`) }); l.push(...await p.evaluate(measure)); }
+    const bad = l.filter((x) => x.cut || x.lines > 1 || x.px < 8.5 || /e\+/.test(x.t)); check(`${tag} ${name}: 点がはみ出さず読める`, l.length >= need && bad.length === 0, bad.length ? JSON.stringify(bad.slice(0, 3)) : l.slice(0, 2).map((x) => `${x.t} ${x.px}px`).join(' / ')); return l; };
   const go = async (id) => { await s.backHome(); await s.dismissOverlays(10); return SCENES.find((x) => x.id === id).go(s); };
   try {
     await s.boot();
@@ -40,7 +42,8 @@ async function one(port, V, w, h) {
     await p.evaluate(() => document.querySelector('[data-ranking-kind="score"]').click()); await look('編成の詳しい情報', small ? 0 : 1);
     const full = await p.evaluate(() => { const d = document.querySelector('[role="dialog"][aria-label="編成の詳しい情報"]'); return d ? d.innerText : ''; }); check(`${tag} 詳しい情報には、全部の桁が出る`, full.includes(V.toLocaleString('en-US')));
     await p.evaluate(() => { const d = document.querySelector('[role="dialog"][aria-label="編成の詳しい情報"]'); const b = d && [...d.querySelectorAll('button')].find((e) => /閉じる/.test(e.innerText)); if (b) b.click(); });
-    await go('profile-records'); const rec = await look('プロフィールの記録', small ? 0 : 2); if (small) check(`${tag} 小さい点は、今までどおり全部の桁`, (await p.evaluate(() => document.body.innerText)).includes(V.toLocaleString('en-US')), String(rec.length));
+    await go('profile-records'); // 点の記録は画面の下の方にある(上に「プレイ時間」が並ぶ・2027-01-02 #11426)。見えている所だけでなく、いちばん下まで少しずつ送って、全部の点を測る
+    const rec = await look('プロフィールの記録', small ? 0 : 2, true); if (small) check(`${tag} 小さい点は、今までどおり全部の桁`, (await p.evaluate(() => document.body.innerText)).includes(V.toLocaleString('en-US')), String(rec.length));
     check(`${tag} 画面のエラーが無い`, errs.length === 0, errs[0] || '');
   } catch (e) { check(`${tag} 最後まで見られた`, false, String(e).split('\n')[0].slice(0, 160)); }
   try { await p.context().browser().close(); } catch (e) {}

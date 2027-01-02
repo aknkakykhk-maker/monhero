@@ -2913,7 +2913,9 @@ const Audio_ = (() => {
         durationMs:duration*1000,
         ended:()=>naturallyEnded||songTimeSeconds()>=duration,
         paused:()=>!playing&&!stopped&&!naturallyEnded,
-        pause:()=>{if(!playing||stopped)return;offsetSeconds=songTimeSeconds();playing=false;haltSource();},
+        // ビートクエストの番は、覚える位置を、鳴らし始めた位置(startAt)より前にしない。鳴り出した直後の時計は音の遅れの分だけ前を指すので、
+        // 鳴った瞬間に止めるのをくり返すと位置が下がり続け、用意した音の頭より前になって鳴らせなくなる(2027-01-03)。ふつうの演奏は今までどおり
+        pause:()=>{if(!playing||stopped)return;offsetSeconds=songTimeSeconds();if(quest)offsetSeconds=Math.max(startAt,offsetSeconds);playing=false;haltSource();},
         resume:async(questResumeCurrent=null)=>{
           if(playing||stopped||naturallyEnded)return playing;
           if(quest && typeof questResumeCurrent==='function'){
@@ -2939,6 +2941,9 @@ const Audio_ = (() => {
           if(playing||stopped||naturallyEnded)return playing;
           return startSource(offsetSeconds);
         },
+        // 止めている曲の続きを、ms の位置まで戻す(次の resume がそこから鳴らす)。先へは進めない・鳴らし始めた位置(startAt)より前へは戻さない・鳴っている間は何もしない。
+        // smoothPerf を 0 に戻すのは、なめらかにした時計が前の位置を覚えていて、戻した分だけ止まって見えるため(2027-01-02)
+        backTo:(ms)=>{const at=Math.max(startAt,Number(ms)/1000);if(playing||stopped||naturallyEnded||!(at<offsetSeconds))return false;offsetSeconds=at;smoothPerf=0;return true;},
         // 位置を ms へ移して鳴らし直す(観戦で画面とずれたときに合わせ直す。止めたあと・終わったあとは何もしない)
         seek:async(ms)=>{if(stopped)return false;const at=Math.max(0,(Number(ms)||0)/1000);if(at>=duration)return false;playing=false;naturallyEnded=false;haltSource();offsetSeconds=at;smoothPerf=0;await ensureAudioCtxRunning();await prepareAt(at);if(stopped||playing||offsetSeconds!==at)return playing;return startSource(at);},
         restart:async()=>{if(stopped)return false;playing=false;naturallyEnded=false;haltSource();offsetSeconds=0;await ensureAudioCtxRunning();await prepareAt(0);if(stopped||playing)return playing;return startSource(0);},
