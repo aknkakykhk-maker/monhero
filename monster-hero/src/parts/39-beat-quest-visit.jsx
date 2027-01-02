@@ -7,25 +7,30 @@
 const beatQuestVisitOn = () => BEAT_QUEST_VISIT_RELEASE === true && beatQuestRecordRankOn();
 const BEAT_QUEST_VISIT_KEY = 'mh_beat_quest_visit_sent_v1'; // 送った控え(データ1〜3で1つ)。{ v:1, owner, sum(中身のしるし), at }。無い・壊れていれば、もう1度送るだけ
 const BEAT_QUEST_VISIT_GAP_MS = 3 * 60 * 1000, BEAT_QUEST_VISIT_AGAIN_MS = 24 * 3600 * 1000, BEAT_QUEST_VISIT_CACHE_MS = 60 * 1000;
-// 送る・受け取る形(番号だけ)。{ v:1, t:'trial'(体験版)|'main'(本公開), m:[3体まで] }
-//   1体 = { s:種族, n:付けた名前, c:[染めの色], a:覚醒の段, l:Lv, f:総合力, p:[攻撃,防御,ライフ,素早さ], o:開いた武器の枠, w:[武器か0 ×4], g:[防具か0, アクセか0 ×3], h:[見せない部位] }
+// 送る・受け取る形(番号だけ)。{ v:2, t:'trial'(体験版)|'main'(本公開), m:[3体まで] }
+//   1体 = { s:種族, n:付けた名前, c:[染めの色], a:覚醒の段, l:Lv, f:総合力, p:[攻撃,防御,ライフ,素早さ], o:開いた武器の枠, w:[武器か0 ×4], g:[防具か0, アクセか0 ×3], h:[見せない部位], q:[戦いで使う技の並び], k:[[節目のLv, 選んだアビリティ]] }
+//   技の並び = 'w0'(0番の枠の武器の技)・'w0:2'(その武器の2つ目の技)・自分の技の番号。アビリティと刻印は、技の数に効くので、本人の画面と同じ数を出すために要る。q と k は版2で足した(版1の隊も読める)
 //   武器 = [形, 装備ランク, レア度, 強化, 重ねた数, 付けた名前, [染め], [[刻印, 数]], 技の系統, 専用の番号] / 防具・アクセ = [土台, 装備ランク, レア度, 強化, ★, 重ねた数, [[刻印, 数]]]
 //   形を替える時は、サーバーの確かめも一緒に替える(違う形は断られる)
 const bqvInt = (v, hi) => (Number.isFinite(v) ? Math.max(0, Math.min(hi, Math.floor(v))) : 0), bqvArr = (v, n) => (Array.isArray(v) ? v.slice(0, n) : []);
 // ── 送る中身を作る ──
 const bqvColors = (l, n) => bqvArr(l, n).map((c) => (typeof c === 'string' && /^[A-Za-z0-9_#:@.,-]{1,32}$/.test(c) ? c : null)), bqvInsc = (l) => bqvArr(l, 4).filter((x) => x && /^[A-Za-z0-9_]{1,24}$/.test(x.id) && Number.isFinite(x.v)).map((x) => [x.id, bqvInt(x.v, 999)]);
+const BQV_TECH_RE = /^[A-Za-z0-9_:.-]{1,48}$/;
 const bqvNick = (v) => beatQuestRecordName(beatQuestLookName(typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f-\u009f]/g, '') : ''));
 // 今の隊 → 送る形。隊が読めない時は null
 const beatQuestVisitWire = (st, story) => {
   const field = beatQuestFieldParty(st.party, st.starter).members, equip = beatQuestEquipOf(st, true), force = beatQuestForceRows(st, equip), armsOn = beatQuestArmsOn(st); if (!force.length || !(beatQuestForceTotal(force) > 0)) return null;
   const items = new Map((((equip.common && equip.common.gear) || equip.gear || {}).items || []).map((x) => [x.uid, x])), worn = (equip.storyEquip && equip.storyEquip.members) || {}, see = beatQuestWearSee(), hold = beatQuestWieldSee();
-  return { v: 1, t: beatQuestRecordRankSeason(), m: field.slice(0, 3).map((m) => {
+  const P = beatQuestFieldParty(st.party, st.starter), perks = equip.talent ? equip.talent.perks : {};
+  return { v: 2, t: beatQuestRecordRankSeason(), m: field.slice(0, 3).map((m, no) => {
     const key = beatQuestMemberKey(m), lv = beatQuestLevelOf(m.exp, m.aw).lv, s = bqgStatsOf(m, beatQuestMemberEquipFx(equip, key, m.sp, lv).fx, armsOn, equip), f = force.find((x) => x.key === key), row = (equip.arms && Object.hasOwn(equip.armWield || {}, key) && equip.armWield[key]) || [], g = Object.hasOwn(worn, key) ? worn[key] : null;
     const off = (Object.hasOwn(see.off, key) && see.off[key]) || [], open = Math.max(1, Math.min(4, beatQuestArmSlotsAt(beatQuestArmReach(story))));
     return { s: m.sp, n: bqvNick(m.name), c: bqvColors(m.colors, 8), a: bqvInt(m.aw, 9), l: Math.max(1, bqvInt(lv, 999)), f: bqvInt(f && f.v, 9999999), p: [s.atk, s.def, s.hp, s.speed].map((v) => bqvInt(v, 9999999)), o: open,
       w: [0, 1, 2, 3].map((i) => { const w = i < open && row[i] ? equip.arms.items.find((x) => x.uid === row[i]) : null; return w ? [w.form, bqvInt(w.tier, 99), w.rarity, bqvInt(w.plus, 999), bqvInt(w.dup, 999), bqvNick(w.nick), bqvColors(w.dye, 4), bqvInsc(w.insc), Math.max(1, bqvInt(w.line, 99)), typeof w.uniq === 'string' && /^[A-Za-z0-9_]{1,24}$/.test(w.uniq) ? w.uniq : ''] : 0; }),
       g: [g && g.armor, ...[0, 1, 2].map((i) => g && g.acc && g.acc[i])].map((u) => { const x = u ? items.get(u) : null; return x ? [x.base, bqvInt(x.armorTier, 99), x.rarity, bqvInt(x.plus, 999), Math.max(1, bqvInt(x.star, 99)), bqvInt(beatQuestGcDup(equip.farm || st.farm, x.uid), 999), bqvInsc(x.insc)] : 0; }),
-      h: [...(!hold.all || hold.off.includes(key) ? ['weapon'] : []), ...BEAT_QUEST_WEAR_PARTS.map(([p]) => p).filter((p) => see.all.includes(p) || off.includes(p))] };
+      h: [...(!hold.all || hold.off.includes(key) ? ['weapon'] : []), ...BEAT_QUEST_WEAR_PARTS.map(([p]) => p).filter((p) => see.all.includes(p) || off.includes(p))],
+      q: beatQuestArmTechSet(P, equip, no).list.map((t) => { const a = /^wa:([\w-]+?)(:2)?$/.exec(t.id), i = a ? row.indexOf(a[1]) : -1; return a ? (i >= 0 ? `w${i}${a[2] || ''}` : '') : t.id; }).filter((x) => BQV_TECH_RE.test(x)).slice(0, 4),
+      k: beatQuestPerkList(perks, key, m.sp, lv).map((x) => [x.step, x.id]) };
   }) };
 };
 // 中身のしるし(同じ中身を2回送らないため)
@@ -78,17 +83,19 @@ const bqvKnown = (k, ...tables) => typeof k === 'string' && tables.some((t) => O
 const bqvInscRead = (l) => bqvArr(l, 4).filter((q) => Array.isArray(q) && typeof q[0] === 'string').map((q) => ({ id: q[0], v: bqvInt(q[1], 999) }));
 const beatQuestVisitRead = (raw) => { try { return beatQuestVisitReadOf(raw); } catch (_) { return null; } }; // 知らない種族は並べず、知らない武器・品の枠は「なし」になる。読めない中身は「見られません」
 const beatQuestVisitReadOf = (raw) => {
-  if (!raw || typeof raw !== 'object' || raw.t !== beatQuestRecordRankSeason()) return null; // 体験版と本公開の隊を混ぜない
+  if (!raw || typeof raw !== 'object' || (raw.v !== 1 && raw.v !== 2) || raw.t !== beatQuestRecordRankSeason()) return null; // 体験版と本公開の隊を混ぜない
   const ms = bqvArr(raw.m, 3).filter((x) => x && typeof x === 'object' && bqvKnown(x.s, BEAT_QUEST_SPECIES, ALL_PLAYER_MONSTERS) && beatQuestSpeciesOf(x.s)); if (!ms.length) return null;
-  const arms = [], items = [], wield = {}, worn = {}, dup = {};
+  const arms = [], items = [], wield = {}, worn = {}, dup = {}, techs = {}, perks = {};
   const list = ms.map((x, i) => {
     const colors = bqvArr(x.c, 8).map((c) => (typeof c === 'string' && c.length <= 32 ? c : null)), name = beatQuestLookName(typeof x.n === 'string' ? x.n : ''), hide = bqvArr(x.h, 5), lv = Math.max(1, bqvInt(x.l, 999));
     const w = bqvArr(x.w, 4).map((a, k) => (Array.isArray(a) && BEAT_QUEST_WEAPON_FORMS.some((f) => f.id === a[0]) ? beatQuestNormalizeArm({ uid: `v${i}w${k}`, form: a[0], tier: a[1], rarity: a[2], plus: a[3], dup: a[4], nick: a[5], dye: a[6], insc: bqvInscRead(a[7]), line: a[8], ...(beatQuestUqOf({ form: a[0], uniq: a[9] }) ? { uniq: a[9] } : {}) }) : null));
     const g = [0, 1, 2, 3].map((k) => { const a = bqvArr(x.g, 4)[k], insc = Array.isArray(a) ? bqvInscRead(a[6]) : [], of = (from) => beatGearNormalizeItem({ uid: `v${i}g${k}`, base: a[0], from, armorTier: a[1], rarity: a[2], plus: a[3], star: a[4], insc, affixes: [], ...(insc.length > 2 ? { lb: true } : {}) }), it = Array.isArray(a) ? (bqvKnown(a[0], BEAT_QUEST_GEAR_BY_ID) && of('quest')) || (!(a[0] in {}) && of('dungeon')) || null : null; if (it && a[5]) dup[it.uid] = bqvInt(a[5], 99); return it; });
     const key = `m:v${i}`; arms.push(...w.filter(Boolean)); items.push(...g.filter(Boolean)); wield[key] = [0, 1, 2, 3].map((k) => (w[k] ? w[k].uid : null)); worn[key] = { armor: g[0] ? g[0].uid : null, acc: [1, 2, 3].map((k) => (g[k] ? g[k].uid : null)) };
+    const q = bqvArr(x.q, 4).filter((t) => typeof t === 'string' && BQV_TECH_RE.test(t)).map((t) => t.replace(/^w([0-3])(:2)?$/, `wa:v${i}w$1$2`)); if (q.length) techs[key] = q.some((t) => t.startsWith('wa:')) ? q : [`wa:own:${q[0]}`, ...q.slice(1)]; // 保存の並びと同じ形(beatQuestArmTechPick)。知らない技は、読む側で落ちる
+    perks[key] = Object.fromEntries(bqvArr(x.k, 10).filter((p) => Array.isArray(p) && Number.isInteger(p[0]) && typeof p[1] === 'string').map((p) => [p[0], p[1]]));
     return { m: { sp: x.s, from: `v${i}`, exp: beatQuestExpAtLv(lv), ...(bqvInt(x.a, 2) ? { aw: bqvInt(x.a, 2) } : {}), ...(name ? { name } : {}), ...(colors.some(Boolean) ? { colors } : {}) }, lv, force: bqvInt(x.f, 1e7), stats: bqvArr(x.p, 4).map((v) => bqvInt(v, 1e6)), open: Math.max(1, bqvInt(x.o, 4)), w: [0, 1, 2, 3].map((k) => w[k] || null), g, hide };
   });
-  const farm = { raw: { gearDup: dup } }, equip = { arms: { items: arms }, armWield: wield, armSlots: 4, farm, gear: { items }, loadout: {}, common: { gear: { items }, loadout: { dungeon: {}, quest: {} } }, storyEquip: { v: 1, importedFrom: 'bag_loadout_v2', members: worn } }, party = { members: list.map((x) => x.m), techs: {} };
+  const farm = { raw: { gearDup: dup } }, equip = { arms: { items: arms }, armWield: wield, armSlots: 4, farm, gear: { items }, loadout: {}, common: { gear: { items }, loadout: { dungeon: {}, quest: {} } }, storyEquip: { v: 1, importedFrom: 'bag_loadout_v2', members: worn }, talent: { perks } }, party = { members: list.map((x) => x.m), techs };
   list.forEach((x, i) => { // 姿: 相手が見せている部位だけを着せる。見る人の側の「装備の表示」は使わない(tryOn)
     const d = beatQuestOutfit(x.m, equip); x.body = { ...d, ...(x.hide.includes('weapon') ? { wield: null } : {}), ...(d.worn ? { worn: d.worn.filter(([n]) => !x.hide.includes(beatQuestWearPart(n))) } : {}), tryOn: ['weapon', ...BEAT_QUEST_WEAR_PARTS.map(([p]) => p)] };
     x.set = beatQuestArmTechSet(party, equip, i); });
