@@ -159,7 +159,7 @@ async function measure([from, to]) {
         } else if (mode !== '敵の番') need.push('.bqp-next');
         if (mode === 'ひと休み') need.push('.bqpt-aim', '[data-port-attack="的"]');
         if (mode === '弦') need.push('[data-port-attack="弦"]');
-        if (lap) need.push('.bqp-sub .tag + .tag', '.nmf.ln');
+        if (lap) need.push('.bqp-sub .bqm-row', '.nmf.ln');
         if (mode === '救出') need.push('.bqp-pred em');
         if (mode === '回復') need.push('.bqp-pred.heal');
         for (const s of need) if (!q(s)?.getBoundingClientRect().height) failures.push(label + ' 表示なし ' + s);

@@ -4,7 +4,7 @@
 //   単体   … 戦いに出る隊の中で、総合力がいちばん高い1体の、いちばん高い記録。同じ数字なら先に着いた人が上。種族・付けた名前・Lv. は、記録が伸びた時だけ一緒に替わる(社長 r1226-885)
 //   物語   … 続けてクリアした、いちばん先の話。同じ話ならチーム総合力の高い人が上(社長 r1226-861)、それも同じなら先に出した人が上(時刻はサーバーが付ける。端末の時計は使わない)
 //   Lv.    … いちばん高い1体。同じ Lv. なら経験値が多い人、それも同じなら先に着いた人が上
-// 送る: 入口(ハブ)を開いた時と、順位を開いた時だけ。まとめて1回で送り、前に送った数より上がっていなければ送らない
+// 送る: 入口(ハブ)を開いた時・話をクリアして地図へ戻った時・順位を開いた時だけ。まとめて1回で送り、前に送った数より上がっていなければ送らない
 // 読む: 順位を開いて、その種類を見た時だけ。同じ種類は1分のあいだ読み直さない
 // 体験版と本公開で記録を分ける(本公開は Lv. と物語が最初からになるため)。今ある mh_* と、今ある3つの順位の通信・保存には触れない
 const beatQuestRecordRankOn = () => BEAT_QUEST_RECORD_RANK_RELEASE === true && typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true;
@@ -78,6 +78,10 @@ const beatQuestRecordSend = (story, profile, open = false, again = false) => {
   })().catch(() => null).finally(() => { beatQuestRecordJob = null; });
   beatQuestRecordJob = job; return job;
 };
+// 地図から送る(話をクリアして地図へ戻った時。社長 r1226-913)。初めての人は入口(ハブ)を通らずに次の話へ進むので、入口だけだと順位に載らない。
+// 名前・アイコンは、画面の入口(RhythmBeatHubScreen)が最初に開いた時に控えた物を使う。控えが無ければ送らない(名前を空で上書きしない)。送る間隔の決まりは入口と同じ
+const BEAT_QUEST_RECORD_PROFILE = { v: null };
+const beatQuestRecordSendFromMap = (story) => (BEAT_QUEST_RECORD_PROFILE.v ? beatQuestRecordSend(story, BEAT_QUEST_RECORD_PROFILE.v) : Promise.resolve(null));
 const beatQuestRecordRow = (r) => (r && typeof r === 'object' ? { place: beatQuestRecordInt(r.place), breederId: typeof r.breeder_id === 'string' ? r.breeder_id : '', userName: String(r.user_name || '名無しのブリーダー'), icon: r.icon || null, profileFrame: r.profile_frame || null,
   force: beatQuestRecordInt(r.force), story: beatQuestRecordInt(r.story), lv: beatQuestRecordInt(r.lv), sps: (Array.isArray(r.party) ? r.party : []).filter((x) => typeof x === 'string').slice(0, 3), sp: typeof r.sp === 'string' ? r.sp : '',
   solo: { force: beatQuestRecordInt(r.solo), sp: typeof r.solo_sp === 'string' ? r.solo_sp : '', name: typeof r.solo_name === 'string' ? r.solo_name.trim() : '', lv: beatQuestRecordInt(r.solo_lv) } } : null);
@@ -129,7 +133,7 @@ const beatQuestRecordText = (kind, r) => {
 const beatQuestRecordFriends = async (self) => { try { return friendsGroup(self, await sbFetchFriendLinks(self)).friends.map((v) => v.otherId).filter(Boolean); } catch (_) { return null; } };
 const BeatQuestRecordRankSheet = ({ st, story, profile, renderBreederIcon = null, onClose }) => {
   const [kind, setKind] = React.useState('force'), [near, setNear] = React.useState(false), [board, setBoard] = React.useState(undefined), [again, setAgain] = React.useState(0), [self, setSelf] = React.useState('');
-  const friends = React.useRef(null), retry = React.useRef(false), K = BEAT_QUEST_RECORD_KINDS.find((k) => k.id === kind), now = React.useMemo(() => beatQuestRecordNow(st, story), [st, story]);
+  const friends = React.useRef(null), retry = React.useRef(false), K = BEAT_QUEST_RECORD_KINDS.find((k) => k.id === kind), now = React.useMemo(() => (story ? beatQuestRecordNow(st, story) : { force: 0, party: [], story: 0, exp: 0, lv: 0, sp: '', solo: { force: 0, sp: '', name: '', exp: 0, lv: 0 } }), [st, story]); // story が無い(題から開いた、まだ遊んでいない人)時は「—」
   React.useEffect(() => {
     let alive = true; const now2 = retry.current; retry.current = false; setBoard(undefined); // now2 … 「もう1度読み込む」を押した直後の1回だけ、休みを飛ばして送る / undefined … 読み中 / null … 読めない
     (async () => {

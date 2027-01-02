@@ -1027,6 +1027,10 @@
       "role": "ビートクエストの戦いの札の EX のゲージ BeatQuestExGauge・撃つ板 BeatQuestExPanel・合体技の一覧 BeatQuestComboList。計算は 39-beat-quest-ex.jsx と 39-beat-quest-combo.jsx"
     },
     {
+      "file": "39-beat-quest-marks.jsx",
+      "role": "ビートクエストの戦いの強化・弱体の印(絵・並び beatQuestMarkList・1回だけの登場)、押した時の窓 BeatQuestMarkSheet、条件がそろった技の目印 beatQuestTechHot。戦いの状態を読むだけ"
+    },
+    {
       "file": "39-beat-quest-story-stand.jsx",
       "role": "ビートクエストのお話で人物を場面に立たせる層 BeatQuestStoryStand(台本の行の stand・cut)。絵は今ある物だけ。60-app.jsx のお話の画面から呼ぶ"
     },

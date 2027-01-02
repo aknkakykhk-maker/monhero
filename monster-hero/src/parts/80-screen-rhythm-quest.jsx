@@ -2414,9 +2414,11 @@ const BeatQuestRoadMap = ({ road, base, ch, p, cur, setSel, starter, party, onNe
   React.useEffect(() => () => stop(), []);
   const onScroll = () => { const el = box.current; if (!el || !size.step) return; const v = Math.round((el.scrollLeft + size.vw / 2 - size.step / 2) / size.step); if (v !== view) setView(v); };
   const skip = () => { if (play) setPlay({ ...play, phase: 'go' }); else stop(); };
+  // 上の話の番号: その場所へ飛ぶだけ。クリアした話でもクエストバトルへは行かない(社長 r1226-915)。選んでいる話をもう1度押したら、横へ送った地図をそこへ戻す
+  const dotGo = (e) => { if (cur && cur.ep === e && !play) move(idx, 500); else setSel({ ep: e }, true); };
   const m = beatQuestFieldParty(party, starter).members[0], allDone = road.every((r) => cleared.includes(base + r.ep));
   return <div className="mhbq-map-area road-map" data-beat-quest-map-area data-beat-quest-road>
-    <div className="road-dots" role="group" aria-label="話を選ぶ">{road.map((r) => { const e = base + r.ep, open = p ? beatQuestStoryOpenNo(p, e) : false, clear = cleared.includes(e); return <button key={e} type="button" aria-label={`第${beatQuestThroughNo(ch.chapter) ? e : r.ep}話`} aria-pressed={no === e} className={clear ? 'done' : open ? 'open' : 'lock'} onClick={() => setSel({ ep: e })}><b>{beatQuestThroughNo(ch.chapter) ? e : r.ep}</b></button>; })}</div>
+    <div className="road-dots" role="group" aria-label="話を選ぶ">{road.map((r) => { const e = base + r.ep, open = p ? beatQuestStoryOpenNo(p, e) : false, clear = cleared.includes(e); return <button key={e} type="button" aria-label={`第${beatQuestThroughNo(ch.chapter) ? e : r.ep}話`} aria-pressed={no === e} className={clear ? 'done' : open ? 'open' : 'lock'} onClick={() => dotGo(e)}><b>{beatQuestThroughNo(ch.chapter) ? e : r.ep}</b></button>; })}</div>
     <div className="road-view" ref={box} onScroll={onScroll} onPointerDown={skip}>
       <div className="road-world" ref={world} style={{ opacity: p ? undefined : 0, width: road.length * size.step + size.step * 0.8 }}>
         {road.map((r, i) => <BeatQuestRoadTile road={ch.chapter} key={r.ep} n={r} i={i} size={size} rank={Math.abs(i - view)} near={Math.abs(i - view) <= 1 || Math.abs(i - idx) <= 1} clear={cleared.includes(base + r.ep) && !(play && play.no === base + r.ep)} reveal={!!(play && play.phase === 'back' && play.no === base + r.ep)} />)}
@@ -2491,6 +2493,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
     return () => { alive = false; window.removeEventListener('mh-beat-quest-story', load); };
   }, [tick]);
   React.useEffect(() => { if (p && lapOn) void beatQuestTicketCheck(p); }, [p, lapOn]);
+  React.useEffect(() => { if (p) void beatQuestRecordSendFromMap(p); }, [p]); // 進んだ記録を、裏で順位へ送る
   React.useEffect(() => { if (p) void beatQuestResumeLootGo(p).catch(() => false); }, [p]); // 前の話の終わりの戦利品を選ばずに閉じていたら、選ぶ所から
   const wide = useBeatQuestWide();
   // 見ている章(初めは、いま進めている章)。章を替えたら選んでいる場所も戻す
@@ -3548,7 +3551,7 @@ const BeatQuestTravelLanes = ({ colors }) => (
 //   目印 data-rhythm-mode-hub は外の枠に付け、押した事も枠で受ける(中のボタンを押しても、枠を押しても1回)
 //   はじめて押すまで、縁がゆっくり光る(印は遊び方の案内と同じ箱に 'mode-entry')
 const BEAT_QUEST_ENTRY_SEEN = 'mode-entry';
-const RhythmBeatHubTile = ({ onHub }) => {
+const RhythmBeatHubTile = ({ onHub, rank = null }) => { // rank … 題の「ランキング」に出す名前・アイコン
   const [title, setTitle] = React.useState(false);
   const [glow, setGlow] = React.useState(false);
   React.useEffect(() => { let alive = true; void beatQuestTutorialLoad().catch(() => null).then((v) => { if (alive) setGlow(!!v && !v.seen.includes(BEAT_QUEST_ENTRY_SEEN)); }); return () => { alive = false; }; }, []);
@@ -3563,7 +3566,7 @@ const RhythmBeatHubTile = ({ onHub }) => {
         <img className="kids" src="images/ui/beat-quest-title/kids.webp" alt="" draggable={false} />
         {glow ? <span className="glow" aria-hidden="true" data-rhythm-mode-hub-glow /> : null}
       </button>
-      {title ? <BeatQuestTitleMenu onEnter={enter} onBack={() => setTitle(false)} /> : null}
+      {title ? <BeatQuestTitleMenu onEnter={enter} rank={rank} onBack={() => setTitle(false)} /> : null}
       {beatQuestTrialOn() ? <span className="tag" data-beat-quest-trial-badge>体験版</span> : null}
     </section>
   );
@@ -3895,6 +3898,7 @@ const BeatQuestTrialEnd = ({ map = false }) => (
 );
 // ── 入口まとめの画面(戦いの舞台に連れていく3体・主役のボタン・マスモンと装備・ダンジョンと無限回廊の絵の札) ──
 const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions = null, rank = null }) => { // rank … 順位に出す名前・アイコン(39-beat-quest-record-rank.jsx)
+  if (rank && rank.profile) BEAT_QUEST_RECORD_PROFILE.v = rank.profile; // 地図から順位へ送る時の名前・アイコン
   const wide = useBeatQuestWide();
   const st = typeof useRhythmDungeonStore === 'function' ? useRhythmDungeonStore() : null;
   const week = typeof rhythmDungeonWeekKey === 'function' ? rhythmDungeonWeekKey(Date.now()) : beatQuestWeekKey();
