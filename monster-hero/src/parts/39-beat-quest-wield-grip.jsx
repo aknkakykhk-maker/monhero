@@ -181,7 +181,7 @@ const BEAT_QUEST_GRIP_FORMS = {
     spear: { wd: -88, g: 0.27, neck: 0.36, len: 0.9 }, greatsword: { arm: 58, wd: -84, g: 0.12, len: 0.6, swing: 'chop' }, axe: { arm: 60, wd: -86, g: 0.22, len: 0.5, swing: 'chop' }, flute: { wd: -72, g: 0.3, len: 0.42, swing: 'wave' }, stick: { cut: [0.5, 0.52, 0.04, 0.17, 0.2], wd: -72, g: 0.2, len: 0.36, arm: 40, swing: 'drum' },
     chakram: { arm: 60, wd: -86, g: 0.07, len: 0.3 }, bell: { wd: 90, g: 0.09, len: 0.24, arm: 38, swing: 'ring' }, gauntlet: { len: 0.205, g: 0.5, arm: 44, swing: 'punch' }, hammer: { wd: -86, g: 0.2, len: 0.46, swing: 'smash' }, sword: { wd: -78, g: 0.115, len: 0.55 },
   },
-  Tiger: { flag: { wd: -20, g: 0.05, len: 0.72 }, knuckle: { wd: 90, len: 0.205, at: [[391, 782], [610, 782]] }, sword: { wd: 7, g: 0.105, len: 0.64 }, spear: { wd: 9, g: 0.27, neck: 0.36, len: 0.78 },
+  Tiger: { flag: { wd: -20, g: 0.05, len: 0.62 /* 0.63 より長いと、布が焼いた絵の左の端で切れる */ }, knuckle: { wd: 90, len: 0.205, at: [[391, 782], [610, 782]] }, sword: { wd: 7, g: 0.105, len: 0.64 }, spear: { wd: 9, g: 0.27, neck: 0.36, len: 0.78 },
     hammer: { wd: 8, g: 0.12, len: 0.58, sl: 14, swing: 'smash' } /* 頭が大きいので、水平より下げて、目と眉にかけない */, katana: { wd: 7, g: 0.12, len: 0.64 }, dagger: { wd: 6, g: 0.18, len: 0.48 }, greatsword: { wd: 9, g: 0.12, len: 0.70 }, axe: { wd: 8, g: 0.2, len: 0.56 }, scythe: { wd: 6, g: 0.4, len: 0.74 },
     chakram: { wd: 44, g: 0.08, len: 0.34, swing: 'swing' }, bell: { wd: 90, g: 0.1, len: 0.24, swing: 'ring' }, claw: { wd: 72, len: 0.25 }, gauntlet: { wd: 80, len: 0.26 } },
   Suezo: {
