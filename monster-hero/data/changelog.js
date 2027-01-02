@@ -39,7 +39,7 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
-  { date:'2027-01-02 19:39', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestVisit', helpId:'beat-quest',
+  { date:'2027-01-02 20:03', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestVisit', helpId:'beat-quest',
     title:'ビートクエストで、ほかの人の隊を見られるようになりました',
     items:[
       'ランキングの行か、フレンドのプロフィールの「ビートクエストの隊」を押すと、その人の今の隊を見られます。',
