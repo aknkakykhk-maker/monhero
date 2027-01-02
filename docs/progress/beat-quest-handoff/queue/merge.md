@@ -288,7 +288,7 @@
 | monsuc-small7-0102 | モンサクくん14 | claude/monsuc-small7-0102 | 2150115e9d4133b957beff7d0e53bcf54cc0d7c0 | 2027-01-02 03:53 | 2027-01-02 04:33 | マージ済み | [#11410](https://github.com/aknkakykhk-maker/monhero/pull/11410) | #11410 は main に入った(735bbcc8・窓口がマージ) |
 | download-netsu-0102 | ダウンくん2 | claude/download-netsu-0102 | be1a6b530c7155fcedfe10e4125dd474ae133a9e | 2027-01-02 17:58 | 2027-01-02 18:25 | マージ済み | [#11428](https://github.com/aknkakykhk-maker/monhero/pull/11428) | マージを確かめた main 8a31f25d187789d30435f904bee6a2ec281c29fb |
 | r1226-895 | ネツくん2 | claude/bq-netsu2-0102 | 3006157abde20dda6731c0b1f05bfccaf177d4e2 | 2027-01-02 19:33 | 2027-01-02 19:33 | マージ済み | 未作成 | 戦いで技を選ぶ間の熱を減らす(毎秒30回の時計・背景の切り詰め)。手元の検査済み・社長OK r1226-935・ミハリ待ち【自動: 先端が main に入っている】 |
-| r1226-930 | ツヨサくん | claude/bq-tsuyosa-0102 | 6af9e4e34855cc6c0eda81b3d059516b39824784 | 2027-01-02 22:13 | 2027-01-02 23:18 | 処理中 | [#11434](https://github.com/aknkakykhk-maker/monhero/pull/11434) | 送信前。現在のPRの先端 5f65e9b1dee41062833a0d833ce35870f4e483e1。強化の枠の字の重なりを直した(幅1.2倍・+100でも0件)。CIの赤の直し |
+| r1226-930 | ツヨサくん | claude/bq-tsuyosa-0102 | 6dbbf711f5b62465a730c07babd21e1933839b04 | 2027-01-02 22:13 | 2027-01-03 00:38 | 処理中 | [#11434](https://github.com/aknkakykhk-maker/monhero/pull/11434) | 送信前。現在のPRの先端 6af9e4e34855cc6c0eda81b3d059516b39824784。CIの赤の直し2(横向きの強化の枠・推奨の検査を3つに分ける) |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
