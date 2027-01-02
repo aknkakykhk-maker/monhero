@@ -35,8 +35,9 @@ const run = async (browser, port, [w, h]) => {
   fake.play['self-user'] = JSON.parse(JSON.stringify(SELF));
   fake.play['p-sora'] = { [OTHER]: { s: '2027-01-03', c: { success: 11.2 * H, beat: 5.6 * H, quest: 2.25 * H, card: 0.9 * H, case: 0.7 * H, other: 1.8 * H } } };
   fake.play['p-riku'] = { [OTHER]: { s: '2027-01-03', c: { battle: 2 * H } } }; fake.playOff.add('p-riku');
+  fake.play['p-nagi'] = { [OTHER]: { s: '2027-01-03', c: { battle: 3 * H, card: 1.5 * H } } }; // 今までの合計(2時間)より、分けた分の方が大きい人
   const devices = [{ breeder_id: 'self-user', device_id: MY, base_seconds: PLAY_BASE, own_seconds: Math.round(sumOf(SELF[MY])), started_on: '2026-09-04' }, { breeder_id: 'self-user', device_id: OTHER, base_seconds: PLAY_BASE, own_seconds: Math.round(sumOf(SELF[OTHER])), started_on: '2026-09-04' }];
-  for (const [id, name, icon, sec] of [['p-sora', 'ソラマメ', 'Pixie', 88 * H], ['p-riku', 'りくがめ', 'Tiger', 51 * H]]) {
+  for (const [id, name, icon, sec] of [['p-sora', 'ソラマメ', 'Pixie', 88 * H], ['p-riku', 'りくがめ', 'Tiger', 51 * H], ['p-nagi', 'なぎさ', 'Suezo', 2 * H]]) {
     fake.db.friend_links.push({ requester_id: 'self-user', target_id: id, status: 'accepted', blocked_by: null, created_at: at(9999), updated_at: at(9999) });
     fake.db.friend_profiles.push({ breeder_id: id, place: 'home', started_on: '2026-09-01', play_seconds: sec, best_bond: 42, best_bond_mon: icon, best_power: 23456, best_power_mon: icon, message: null, records: { v: 1, battle: [], rhythm: { played: 31, songs: [], ach: [] }, collection: { masu: 24, dex: 20, dexTotal: 31 } }, favorite: { monsterId: icon, name: null, bondLevel: 42, power: 23456 }, updated_at: at(1) });
     fake.db.breeder_profiles.push({ breeder_id: id, user_name: name, icon, profile_frame: null, updated_at: at(1) });
@@ -79,7 +80,7 @@ const run = async (browser, port, [w, h]) => {
   }
   await page.evaluate(() => document.querySelector('[data-mh-screen] .mh-screen-head button').click()); await page.waitForSelector('[data-profile-friends]');
   await page.evaluate(() => document.querySelector('[data-profile-friends]').click()); await page.waitForSelector('[data-friend-row]', { timeout: 20000 }); await page.waitForTimeout(800);
-  for (const id of OFF ? ['p-sora'] : ['p-sora', 'p-riku']) {
+  for (const id of OFF ? ['p-sora'] : ['p-sora', 'p-riku', 'p-nagi']) {
     await page.evaluate((x) => document.querySelector(`[data-friend-row="${x}"]`).click(), id); await page.waitForSelector('[data-friend-fold="overview"]'); await page.waitForTimeout(900);
     await page.evaluate(() => document.querySelector('[data-friend-fold="overview"]').scrollIntoView({ block: 'start' })); await page.waitForTimeout(400);
     const his = await read();
@@ -87,7 +88,8 @@ const run = async (browser, port, [w, h]) => {
       await shot('friend');
       if (!OFF) { ok(`${w}: フレンドの詳細に、遊びごとの時間と「より前」が出て、切れない`, his && his.top === 'success' && his.before === '1月3日より前 65時間33分' && his.cut.length === 0, JSON.stringify(his));
         await page.evaluate(() => document.querySelector('[data-playtime-before]').scrollIntoView({ block: 'end' })); await page.waitForTimeout(300); await shot('friend-shita'); }
-    } else ok(`${w}: 見せない人の所には出ない`, his === null);
+    } else if (id === 'p-nagi') ok(`${w}: 分けた分の方が大きい人は、合計が足し算になり、「より前」の行は出ない`, his && his.before === '' && his.top === 'battle' && await page.evaluate(() => [...document.querySelectorAll('[data-friends-profile] dd')].some((e) => e.textContent === '4時間30分')), JSON.stringify(his));
+    else ok(`${w}: 見せない人の所には出ない`, his === null);
     await page.evaluate(() => document.querySelector('[data-friends-profile] .mh-screen-head button').click()); await page.waitForSelector('[data-friend-row]'); await page.waitForTimeout(300);
   }
   ok(`${w}: 実行時エラーが出ない`, errors.length === 0, errors.slice(0, 2).join(' / '));

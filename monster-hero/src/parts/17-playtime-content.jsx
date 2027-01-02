@@ -94,7 +94,8 @@ const playtimeContentView = (rows, totalMs) => {
   const shown = PLAYTIME_CONTENTS.filter((row) => row.id !== 'other' && playtimeContentIsOpen(row)), names = new Set(shown.map((row) => row.id));
   const counted = Object.values(sum).reduce((a, ms) => a + ms, 0), other = Object.keys(sum).reduce((a, id) => (names.has(id) ? a : a + sum[id]), 0);
   const list = shown.map((row) => ({ id: row.id, label: row.label, ms: sum[row.id] || 0 })).sort((a, b) => b.ms - a.ms);
-  const total = Number.isFinite(Number(totalMs)) ? Math.max(0, Number(totalMs)) : 0;
-  return { list: [...list, { id: 'other', label: PLAYTIME_CONTENTS.find((row) => row.id === 'other').label, ms: other }], counted, before: Math.max(0, total - counted), since };
+  // 古い控えを戻すと、今までの合計より遊びの足し算の方が大きいことがある。画面の合計(total)は大きい方(保存してある合計は書き換えない)
+  const total = Math.max(counted, Number.isFinite(Number(totalMs)) ? Number(totalMs) : 0);
+  return { list: [...list, { id: 'other', label: PLAYTIME_CONTENTS.find((row) => row.id === 'other').label, ms: other }], counted, total, before: total - counted, since };
 };
 const playtimeContentDayText = (day) => { const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(String(day || '')); return m ? `${Number(m[1])}月${Number(m[2])}日` : ''; };
