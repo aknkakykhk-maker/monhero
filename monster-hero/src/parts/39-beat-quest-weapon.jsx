@@ -9,6 +9,7 @@
 const BEAT_QUEST_WEAPONS_KEY = 'mh_beat_quest_open_weapons_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
 const BEAT_QUEST_WIELD_KEY = 'mh_beat_quest_open_wield_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
 const BEAT_QUEST_WEAPON_BAG_MAX = 120;
+const BEAT_QUEST_WEAPON_READ_MAX = 1000; // 読んでよい数。上は「受け取ってよい数」なので、超えて入っている記録も捨てずに全部見せる
 const BEAT_QUEST_WEAPON_STAGE_MAX = 9;   // 流れの段(モンヒロバトルの9段)
 const BEAT_QUEST_WEAPON_ROLE_LV_MAX = 5; // 形の技・添えの技の熟練の段(1段 +5%・5段まで)
 
@@ -548,7 +549,7 @@ const beatQuestNormalizePlainMastery = (raw) => {
 const beatQuestNormalizeWeapons = (raw) => {
   const src = raw && typeof raw === 'object' ? raw : {};
   const items = [], seen = new Set();
-  for (const x of Array.isArray(src.items) ? src.items : []) { const w = beatQuestNormalizeWeapon(x); if (w && !seen.has(w.uid) && items.length < BEAT_QUEST_WEAPON_BAG_MAX) { seen.add(w.uid); items.push(w); } }
+  for (const x of Array.isArray(src.items) ? src.items : []) { const w = beatQuestNormalizeWeapon(x); if (w && !seen.has(w.uid) && items.length < BEAT_QUEST_WEAPON_READ_MAX) { seen.add(w.uid); items.push(w); } }
   // 技の譜(分解で出る・入れ替えの素材 §5): { 形の id か添えの技の id: 数 }
   const scores = {};
   if (src.scores && typeof src.scores === 'object') for (const [k, v] of Object.entries(src.scores)) if ((BEAT_QUEST_WEAPON_FORM_BY_ID[k] || BEAT_QUEST_WEAPON_EXTRA_BY_ID[k]) && beatQuestWeaponNum(v, 0, 9999, 0) > 0) scores[k] = beatQuestWeaponNum(v, 0, 9999, 0);
@@ -644,7 +645,7 @@ const beatQuestWeaponState = (wRaw, wieldRaw, subRaw, party, readOk = true) => {
   const spOf = (k) => { const m = members.find((x) => beatQuestMemberKey(x) === k); return m ? m.sp : null; };
   const wield = beatQuestNormalizeWield(wieldRaw, weapons, spOf);
   const got = new Set(weapons.items.map((w) => w.uid));
-  const wkeep = wRaw && Array.isArray(wRaw.items) ? wRaw.items.filter((x) => x && typeof x === 'object' && !(typeof x.uid === 'string' && got.has(x.uid))).slice(0, BEAT_QUEST_WEAPON_BAG_MAX) : [];
+  const wkeep = wRaw && Array.isArray(wRaw.items) ? wRaw.items.filter((x) => x && typeof x === 'object' && !(typeof x.uid === 'string' && got.has(x.uid))) : [];
   const shape = (v) => v === null || v === undefined || (typeof v === 'object' && !Array.isArray(v));
   const wok = readOk === true && shape(wRaw) && shape(wieldRaw) && shape(subRaw) && !(wRaw && wRaw.items !== undefined && !Array.isArray(wRaw.items));
   return { weapons, wield, wsub: beatQuestNormalizeWieldSub(subRaw, weapons, wield, spOf), wkeep, wok };

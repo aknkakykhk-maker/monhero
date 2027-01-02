@@ -81,6 +81,7 @@ const BEAT_GEAR_RARITY_BY_ID = Object.freeze(Object.fromEntries(BEAT_GEAR_RARITI
 const BEAT_GEAR_RARITY_IDX = Object.freeze({ N: 0, U: 1, R: 2, L: 3 });
 
 const BEAT_GEAR_BAG_MAX = 120;        // 60 + 60(今の両方の持ち物がそのまま入る)
+const BEAT_GEAR_BAG_READ_MAX = 2000;  // 読んでよい数。受け取ってよい数(上)とは別にする: 多く入った記録を開いても、超えた分を捨てない・隠さない
 const BEAT_GEAR_PLUS_MAX = 10;        // 鍛える上限を +10 にそろえる(ダンジョンの +p は +2p として読む・Q3)
 const BEAT_GEAR_MAT_MAX = 9999999;
 const BEAT_GEAR_UID_RE = /^[\w-]{1,40}$/;
@@ -391,7 +392,7 @@ const beatGearArmorEntry = (it) => {
 const beatGearArmorEntries = (items) => items.map(beatGearArmorEntry).filter(Boolean).sort((a, b) => a.uid < b.uid ? -1 : a.uid > b.uid ? 1 : 0);
 const beatGearArmorSealOk = (seal) => typeof seal === 'string' && /^[a-z0-9-]{3,48}$/.test(seal);
 const beatGearArmorReadRecord = (raw) => {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !Array.isArray(raw.items) || raw.items.length > BEAT_GEAR_BAG_MAX) throw beatGearArmorError();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !Array.isArray(raw.items) || raw.items.length > BEAT_GEAR_BAG_READ_MAX) throw beatGearArmorError();
   if (!beatGearArmorSealOk(raw.seal) && !(raw.seal === '' && !raw.items.length)) throw beatGearArmorError();
   let previous = '';
   const items = raw.items.map((it) => {
@@ -540,7 +541,7 @@ const beatGearMatNum = (v) => (Number.isFinite(Number(v)) ? Math.max(0, Math.min
 const beatGearNormalize = (raw) => {
   const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   const seen = new Set(), items = [];
-  for (const x of Array.isArray(src.items) ? src.items : []) { const n = beatGearNormalizeItem(x); if (n && !seen.has(n.uid)) { seen.add(n.uid); items.push(n); if (items.length >= BEAT_GEAR_BAG_MAX) break; } }
+  for (const x of Array.isArray(src.items) ? src.items : []) { const n = beatGearNormalizeItem(x); if (n && !seen.has(n.uid)) { seen.add(n.uid); items.push(n); if (items.length >= BEAT_GEAR_BAG_READ_MAX) break; } }
   const m = src.mats && typeof src.mats === 'object' ? src.mats : {};
   return { v: 1, items, mats: { shard: beatGearMatNum(m.shard), stone: beatGearMatNum(m.stone), soul: beatGearMatNum(m.soul), keeper: beatGearMatNum(m.keeper) } };
 };

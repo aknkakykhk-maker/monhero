@@ -863,13 +863,13 @@ const beatQuestNormalizeArm = (raw) => {
   return { uid: raw.uid, form: raw.form, rarity: raw.rarity, tier, plus: beatQuestArmInt(raw.plus, 0, beatQuestWeaponPlusRead(tier), 0), dup: beatQuestArmInt(raw.dup, 0, BEAT_QUEST_ARM_GROW.dupMax, 0), ...(raw.lock === true ? { lock: true } : {}), ...(raw.lb === true ? { lb: true } : {}), ...(raw.isNew === true ? { isNew: true } : {}),
     ...(Array.isArray(raw.insc) && raw.insc.length ? { insc: raw.insc } : {}), ...(typeof raw.uniq === 'string' && raw.uniq ? { uniq: raw.uniq } : {}), ...(typeof raw.nick === 'string' && raw.nick.trim() ? { nick: raw.nick } : {}), ...(Array.isArray(raw.dye) && raw.dye.length ? { dye: raw.dye } : {}), ...(Number.isInteger(raw.line) && raw.line > 1 && raw.line < 100 ? { line: raw.line } : {}) }; // line … 技の系統(無ければ1つめ。知らない番号も捨てない)。刻印と専用の印は読んだまま持つ(知らない物も捨てない)。使える物だけを選ぶのは beatQuestArmInscOf・beatQuestUniqueOf
 };
-// 読めない1本は使わないが、捨てずに keep へ残して書き戻す(新しい版で足した武器を、古い版で開いて失わないため)。袋の上限を超えた分・同じ uid の2本目も同じ
+// 読めない1本は使わないが、捨てずに keep へ残して書き戻す(新しい版で足した武器を、古い版で開いて失わないため)。読んでよい数を超えた分・同じ uid の2本目も同じ
 //   raw … 読んだままの中身。遊びには範囲の中へ直した数を使い、書く時は変えていない項目を元の値で戻す(知らない項目と、上限を超えた数を落とさない)
 const beatQuestNormalizeArms = (raw) => {
   const items = [], keep = [], seen = new Set(), own = {};
   for (const x of raw && Array.isArray(raw.items) ? raw.items : []) {
     const w = beatQuestNormalizeArm(x);
-    if (w && !seen.has(w.uid) && items.length < BEAT_QUEST_WEAPON_BAG_MAX) { seen.add(w.uid); items.push(w); own[w.uid] = x; } else if (x && typeof x === 'object') keep.push(x);
+    if (w && !seen.has(w.uid) && items.length < BEAT_QUEST_WEAPON_READ_MAX) { seen.add(w.uid); items.push(w); own[w.uid] = x; } else if (x && typeof x === 'object') keep.push(x);
   }
   const { items: _items, v: _v, ...rest } = beatQuestArmBox(raw) ? raw : {};
   // gifts … お話で渡した武器の印(39-beat-quest-arm-gift.jsx)。知らない印も rest に残して書き戻す
