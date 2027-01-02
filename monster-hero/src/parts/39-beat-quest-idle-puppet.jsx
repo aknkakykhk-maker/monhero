@@ -207,7 +207,7 @@ const beatQuestPuppetFit = (sp, cut, [L, R, U]) => {
   return Math.max(0.15, Math.min(1, ...[L, R, U].map((v, i) => (out[i] > 1 ? Math.max(0, v) / out[i] : 1))));
 };
 // 地面の影の形。高く浮くほど、薄く小さく(浮いていない子は null)
-const beatQuestPuppetShade = (sp) => {
+const beatQuestPuppetShade = (sp, base = '') => { // base … 影の置き場の transform。個別の scale で動かすと、毎コマ画面の計算が走る(画面の仕事 2% → 64%)ので、transform にまとめる
   const R = beatQuestPuppetOf(sp); if (!R || !R.air) return null; const N = 60, y = Array.from({ length: N + 1 }, (_, i) => -((R.move(i / N % 1).root || {}).y || 0)), lo = Math.min(...y), wide = Math.max(0.001, Math.max(...y) - lo);
-  return y.map((v) => { const h = (v - lo) / wide; return { opacity: (1 - 0.42 * h).toFixed(3), scale: (1 - 0.2 * h).toFixed(3) }; });
+  return y.map((v) => { const h = (v - lo) / wide; return { opacity: (1 - 0.42 * h).toFixed(3), transform: `${base}scale(${(1 - 0.2 * h).toFixed(3)})` }; });
 };

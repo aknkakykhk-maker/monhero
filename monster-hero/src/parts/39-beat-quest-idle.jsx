@@ -236,8 +236,8 @@ const beatQuestIdleStart = (img, box, cut, sp, seen, again) => {
   }
   if (cut && box) for (const e of box.querySelectorAll('[data-i]')) { const q = cut.parts[Number(e.dataset.i)]; if (!q) continue; list.push(e.animate(beatQuestIdlePartKeys(q, K, side, cut.spine, bars.k ? bars.k.go(q.x + q.o[0], q.y + q.o[1]) : null), T)); soft.push(beatQuestIdleEase(e, new window.DOMMatrix(e.__bqPose || ''), 1400)); }
   const loops = [...list]; { // 浮く子の地面の影。場面が置いた影(.sh か、枠の ::before)を、体の高さに合わせる
-    const k = cut && box && cut.doll ? beatQuestPuppetShade(sp) : null, up = img.parentElement, sh = k && up && up.querySelector(':scope > .sh'), under = k && !sh && up ? getComputedStyle(up, '::before') : null;
-    try { if (sh) list.push(sh.animate(k, T)); else if (under && under.content !== 'none' && /gradient/.test(under.backgroundImage) && under.animationName === 'none') list.push(up.animate(k, { ...T, pseudoElement: '::before' })); } catch (_) { /* 影を動かせない端末では、そのまま */ }
+    const air = cut && box && cut.doll && beatQuestPuppetShade(sp), up = img.parentElement, sh = air && up && up.querySelector(':scope > .sh'), under = air && !sh && up ? getComputedStyle(up, '::before') : null, base = under && under.transform !== 'none' ? 'translateX(-50%) ' /* 枠の影は、どれも真ん中へ寄せる形 */ : '';
+    try { if (sh) { if (getComputedStyle(sh).display !== 'none') list.push(sh.animate(air, T)); } /* 出ていない影に付けると、毎コマ画面の計算が走る */ else if (under && under.content !== 'none' && /gradient/.test(under.backgroundImage) && under.animationName === 'none') list.push(up.animate(beatQuestPuppetShade(sp, base), { ...T, pseudoElement: '::before' })); } catch (_) { /* 影を動かせない端末では、そのまま */ }
   }
   list.push(...soft.filter(Boolean)); for (const a of list) { a.__bqIdle = true; a.pause(); } // 見える所に居ると分かってから動かす
   const o = { img, list, on: false, seen, gap: g, again }, end = beatQuestIdleAdd(o); let left = soft.filter(Boolean).length;
