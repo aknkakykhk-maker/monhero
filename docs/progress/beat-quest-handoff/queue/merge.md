@@ -288,7 +288,7 @@
 | monsuc-small7-0102 | モンサクくん14 | claude/monsuc-small7-0102 | 2150115e9d4133b957beff7d0e53bcf54cc0d7c0 | 2027-01-02 03:53 | 2027-01-02 04:33 | マージ済み | [#11410](https://github.com/aknkakykhk-maker/monhero/pull/11410) | #11410 は main に入った(735bbcc8・窓口がマージ) |
 | download-netsu-0102 | ダウンくん2 | claude/download-netsu-0102 | be1a6b530c7155fcedfe10e4125dd474ae133a9e | 2027-01-02 17:58 | 2027-01-02 18:25 | マージ済み | [#11428](https://github.com/aknkakykhk-maker/monhero/pull/11428) | マージを確かめた main 8a31f25d187789d30435f904bee6a2ec281c29fb |
 | r1226-895 | ネツくん2 | claude/bq-netsu2-0102 | 3006157abde20dda6731c0b1f05bfccaf177d4e2 | 2027-01-02 19:33 | 2027-01-02 19:33 | マージ済み | 未作成 | 戦いで技を選ぶ間の熱を減らす(毎秒30回の時計・背景の切り詰め)。手元の検査済み・社長OK r1226-935・ミハリ待ち【自動: 先端が main に入っている】 |
-| r1226-930 | ツヨサくん | claude/bq-tsuyosa-0102 | 5f65e9b1dee41062833a0d833ce35870f4e483e1 | 2027-01-02 22:13 | 2027-01-02 22:47 | 処理中 | [#11434](https://github.com/aknkakykhk-maker/monhero/pull/11434) | 装備の強化と装備ランクの伸び(B案)。点検OK・写真OK r1226-937。検査の差(talent-check)をミハリ89へ |
+| r1226-930 | ツヨサくん | claude/bq-tsuyosa-0102 | 0d150cdcb5d22fbb042df23804f9dec9692cb5fe | 2027-01-02 22:13 | 2027-01-02 23:05 | 処理中 | [#11434](https://github.com/aknkakykhk-maker/monhero/pull/11434) | 送信前。現在のPRの先端 5f65e9b1dee41062833a0d833ce35870f4e483e1。CI の赤(強化の枠の字の重なり)を直した版。写真OK r1226-937 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
