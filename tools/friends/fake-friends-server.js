@@ -9,10 +9,12 @@ const pairKey = (a, b) => [a, b].sort().join('|');
 //   options.closed … 表へじかに送れない環境 / options.fail … この名前の関数が500を返す / options.claim … 登録の答え(関数。無ければ、先に来た印だけ 'ok')
 //   options.split … くわしい中身(nw)を公開の表に残さない環境。無ければ、送られたまま両方に残る
 //   options.voice … 「声をかける」の関数がある環境 / options.now … 声の時計(ミリ秒を返す関数)
+//   options.play … 遊びごとのプレイ時間の関数がある環境
 // options.missingProfileExtra … friend_profiles に message / records の列がまだ無い環境(第3弾のSQL未適用)を真似る
 const createFakeFriendsServer = (options = {}) => {
   const db = { friend_codes: [], friend_links: [], friend_invites: [], friend_profiles: [], breeder_profiles: [] };
   const keys = {}, more = {}, details = {}, blocks = new Set();   // 印と、フレンドだけが読める中身({ [番号]: { [part]: { body, updated_at } } })
+  const play = {}, playOff = new Set(); // 遊びごとのプレイ時間 { [番号]: { [端末]: { s, c } } } と、見せない人
   const voices = [], voiceOff = new Set(), voiceNow = () => (options.now ? options.now() : Date.now()), jstDay = (ms) => new Date(ms + 9 * 3600000).toISOString().slice(0, 10);
   const calls = { methods: [], deletes: 0, sqlRejects: 0, rpc: [], claims: [], direct: 0 };
   // 時刻は「いま」を起点に1秒ずつ進める(招待の有効期限の判定が実際の時計で動くように)
@@ -128,6 +130,17 @@ const createFakeFriendsServer = (options = {}) => {
       });
       return { status: 200, body: { on: !voiceOff.has(me), day: d, rest: Math.max(0, 30 - voices.filter((v) => v.from === me && v.day === d).length), f } };
     }
+    // 遊びごとのプレイ時間(options.play がある環境だけ)。端末ごと・遊びごとに大きい方を残し、フレンドへは足した物だけを渡す
+    if (/^friend_play_(put|list|show)$/.test(name)) {
+      if (!options.play) return null;
+      const me = p.p_id, join = (to, row) => { Object.keys(row.c).forEach((k) => { to.c[k] = Math.max(to.c[k] || 0, row.c[k]); }); to.s = [to.s, row.s].filter(Boolean).sort()[0] || null; return to; };
+      if (name === 'friend_play_show') { if (p.p_on) playOff.delete(me); else playOff.add(me); return { status: 200, body: p.p_on }; }
+      if (name === 'friend_play_put') { play[me] = play[me] || {}; Object.keys(p.p_rows).forEach((d) => { play[me][d] = join(play[me][d] || { s: null, c: {} }, p.p_rows[d]); }); return { status: 204 }; }
+      const f = {};
+      (p.p_ids || []).forEach((id) => { const l = linkOf(me, id); if (!l || l.status !== 'accepted' || playOff.has(id) || !play[id]) return;
+        f[id] = Object.values(play[id]).reduce((a, r) => { Object.keys(r.c).forEach((k) => { a.c[k] = (a.c[k] || 0) + r.c[k]; }); a.s = [a.s, r.s].filter(Boolean).sort()[0] || null; return a; }, { s: null, c: {} }); });
+      return { status: 200, body: { on: !playOff.has(me), mine: play[me] || {}, f } };
+    }
     if (name === 'friend_details_put') {
       if (!['ev', 'bq'].includes(p.p_part)) return { status: 400, body: { code: '22023', message: 'friend_part' } };
       details[p.p_id] = { ...(details[p.p_id] || {}) };
@@ -222,7 +235,7 @@ const createFakeFriendsServer = (options = {}) => {
     const { status, body } = handle(url, options.method || 'GET', options.body || null, String((options.headers || {}).Authorization || '').replace(/^Bearer /, ''));
     return { ok: status >= 200 && status < 300, status, statusText: String(status), text: async () => (body === undefined ? '' : JSON.stringify(body)) };
   };
-  return { db, keys, details, voices, voiceOff, options, calls, handle, fetch, tick, pairKey };
+  return { db, keys, details, play, playOff, voices, voiceOff, options, calls, handle, fetch, tick, pairKey };
 };
 
 module.exports = { createFakeFriendsServer, pairKey };

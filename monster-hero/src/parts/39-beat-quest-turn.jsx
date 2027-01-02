@@ -3157,6 +3157,7 @@ const beatQuestRunNext = (st, party, equip = null) => {
 const BEAT_QUEST_GEAR_KEY = 'mh_beat_quest_gear_v1';
 const BEAT_QUEST_LOADOUT_KEY = 'mh_beat_quest_loadout_v1';
 const BEAT_QUEST_GEAR_MAX = 60;
+const BEAT_QUEST_GEAR_READ_MAX = 1000; // 読んでよい数。上は「受け取ってよい数」なので、超えて入っている記録も捨てずに全部見せる
 // 持ち物の画面の覚え(新しいキー): { sort: 'new'|'rarity'|'power', seen: [見た物の uid] }。壊れていれば既定値
 const BEAT_QUEST_UI_KEY = 'mh_beat_quest_open_ui_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
 // 図鑑(新しいキー・r1211-038): { got: { [土台の id]: 拾った数 } }。今のダンジョンの図鑑 mh_rhythm_dungeon_collection_v1 とは混ぜない。
@@ -3673,7 +3674,7 @@ const beatQuestNormalizeGear = (raw) => {
     const insc = beatQuestNormalizeInsc([...(Array.isArray(it.insc) ? it.insc : []), ...(Array.isArray(it.inscKeep) ? it.inscKeep : [])], it.lb === true), keep = beatQuestInscKeep(it, insc);
     const star = Number.isFinite(it.star) ? Math.max(1, Math.min(BEAT_QUEST_FORGE.starMax, Math.floor(it.star))) : 1;
     seen.add(it.uid); items.push({ uid: it.uid, base: b.id, rarity: beatQuestArmorRarityOf(it), ...(armorTier ? { armorTier } : {}), ...(it.lock === true ? { lock: true } : {}), ...(plus ? { plus } : {}), ...(star > 1 ? { star } : {}), ...(it.lb === true ? { lb: true } : {}), ...(insc.length ? { insc } : {}), ...(keep.length ? { inscKeep: keep } : {}) });
-    if (items.length >= BEAT_QUEST_GEAR_MAX) break;
+    if (items.length >= BEAT_QUEST_GEAR_READ_MAX) break;
   }
   return { items };
 };

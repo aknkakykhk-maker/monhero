@@ -94,7 +94,7 @@ const BeatQuestItemsSheet = ({ mode, close }) => {
             <span className="cp">{label}</span>{id ? <BeatQuestItemPicture item={BEAT_QUEST_ITEM_BY_ID[id]} /> : <em>＋</em>}<b>{id ? beatQuestItemNameWrap(BEAT_QUEST_ITEM_BY_ID[id].name) : '空き'}</b>
           </button>)}
         </div>
-        <div className="bqi-note" role="status">{note || (now ? BEAT_QUEST_ITEM_BY_ID[now].desc : slot === 'charm' ? '戦いの間、隊の全員に効く' : '戦いの合間に使える')}</div>
+        <div className="bqi-note" role="status">{note || (now ? beatQuestItemWhoSay(BEAT_QUEST_ITEM_BY_ID[now], beatQuestFieldParty(st.party, st.starter).members) || BEAT_QUEST_ITEM_BY_ID[now].desc : slot === 'charm' ? '戦いの間ずっと効く' : '戦いの合間に使える')}</div>
       </div> : null}
       {rest && who ? <div className="bqi-status">
         <BeatQuestItemsGot ids={run.itemGot} />
