@@ -6,7 +6,7 @@
 //   mhdev_playtime_content_v1 … この端末の控えだけの写し(mh_ で始めないので引き継がれない)。古い控えを戻した時に、この端末で数えた分を減らさないため
 //   ★合わせる時は、端末ごと・遊びごとに大きい方を取ってから足す。引き継ぎで同じ控えが何台にもコピーされても、二重に数えず、減りもしない
 //   ★端末のID は mhdev_playtime_device_v1 の deviceId(端末ごとに1つ・引き継がれない)を使う
-const PLAYTIME_CONTENT_RELEASE = false; // 記録の画面・フレンドの詳細に出すか。数えるのは、この印に関わらず始める(社長の合図で真)
+const PLAYTIME_CONTENT_RELEASE = true; // 記録の画面・フレンドの詳細に出すか(2027-01-02 社長 r1226-896「この形で進める」)。偽にすると、数えるだけで、送らない・読まない・出さない
 const PLAYTIME_CONTENT_KEY = 'mh_playtime_content_v1';
 const PLAYTIME_CONTENT_DEVICE_KEY = 'mhdev_playtime_content_v1';
 const PLAYTIME_CONTENT_ID_RE = /^[a-z][a-zA-Z0-9]{1,23}$/;
@@ -94,7 +94,8 @@ const playtimeContentView = (rows, totalMs) => {
   const shown = PLAYTIME_CONTENTS.filter((row) => row.id !== 'other' && playtimeContentIsOpen(row)), names = new Set(shown.map((row) => row.id));
   const counted = Object.values(sum).reduce((a, ms) => a + ms, 0), other = Object.keys(sum).reduce((a, id) => (names.has(id) ? a : a + sum[id]), 0);
   const list = shown.map((row) => ({ id: row.id, label: row.label, ms: sum[row.id] || 0 })).sort((a, b) => b.ms - a.ms);
-  const total = Number.isFinite(Number(totalMs)) ? Math.max(0, Number(totalMs)) : 0;
-  return { list: [...list, { id: 'other', label: PLAYTIME_CONTENTS.find((row) => row.id === 'other').label, ms: other }], counted, before: Math.max(0, total - counted), since };
+  // 古い控えを戻すと、今までの合計より遊びの足し算の方が大きいことがある。画面の合計(total)は大きい方(保存してある合計は書き換えない)
+  const total = Math.max(counted, Number.isFinite(Number(totalMs)) ? Number(totalMs) : 0);
+  return { list: [...list, { id: 'other', label: PLAYTIME_CONTENTS.find((row) => row.id === 'other').label, ms: other }], counted, total, before: total - counted, since };
 };
 const playtimeContentDayText = (day) => { const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(String(day || '')); return m ? `${Number(m[1])}月${Number(m[2])}日` : ''; };
