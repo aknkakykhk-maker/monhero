@@ -62,6 +62,11 @@ run(true, `
   assert.deepEqual(['rest','charm','material'].map(k => BEAT_QUEST_ITEMS.filter(x => x.kind === k).length), [15,10,7]);
   for (const v of [null, undefined, [], 5, '壊れた値']) assert.deepEqual(beatQuestNormalizeItems(v), {});
   assert.deepEqual(beatQuestNormalizeItems({ future: 7.5, oily: 120, x: -2, y: NaN, z: '1', a: Infinity }), { future: 7, oily: 99 });
+  // 型で効く相手が決まるお守りは、説明でそれが分かり、今の隊で効く仲間の名前が出る(r1226-902)。全員に効く物には出さない
+  { const say = (id, sps) => beatQuestItemWhoSay(BEAT_QUEST_ITEM_BY_ID[id], sps.map((sp) => ({ sp, name: 'な' + sp })));
+    assert.ok(BEAT_QUEST_ITEM_BY_ID.hero_badge.desc.includes('アタッカー'));
+    assert.equal(say('hero_badge', ['Mocchi', 'Tiger', 'Suezo']), '効く仲間：なMocchi・なSuezo'); assert.equal(say('hero_badge', ['Tiger']), '今の隊には、効く仲間がいない'); assert.equal(say('dino', ['Tiger']), '');
+    assert.deepEqual(BEAT_QUEST_ITEMS.filter((x) => x.effect.hero).map((x) => x.id), ['hero_badge']); }
   const b = start();
   assert.equal(beatQuestItemSpend({ battle: b, items: held }, b, 'banana', 0), null);
   for (const run of [{ ended: true }, { nextPhase: 1 }, { drop: ['a'] }, { story: 0, train: 1 }, { cond: {} }]) {
