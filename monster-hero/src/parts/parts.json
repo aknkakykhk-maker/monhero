@@ -1014,10 +1014,6 @@
       "role": "ビートクエストの戦いの札の EX のゲージ BeatQuestExGauge・撃つ板 BeatQuestExPanel・合体技の一覧 BeatQuestComboList。計算は 39-beat-quest-ex.jsx と 39-beat-quest-combo.jsx"
     },
     {
-      "file": "39-beat-quest-ex-surge.jsx",
-      "role": "ビートクエストの EX のゲージを押した時の光と音 BeatQuestExSurge(ゲージから撃つ板のモンスターへ光が集まる。重ねるほど強く、取り消すと戻る)。見た目と音だけ"
-    },
-    {
       "file": "39-beat-quest-marks.jsx",
       "role": "ビートクエストの戦いの強化・弱体の印(絵・並び beatQuestMarkList・1回だけの登場)、押した時の窓 BeatQuestMarkSheet、条件がそろった技の目印 beatQuestTechHot。戦いの状態を読むだけ"
     },

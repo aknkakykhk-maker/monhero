@@ -112,17 +112,16 @@ const useBeatQuestExRise = (id, v, wait) => {
   }, [id, v, wait]);
   return s;
 };
-// beat … 押した時の動き { key, kind: 'on' 押した / 'echo' 先に選んでいて響く / 'off' 取り消した, n 選んでいる数 }(39-beat-quest-ex-surge.jsx)
-const BeatQuestExGauge = ({ m, id, ready, on, trio = false, wait = false, beat = null, onPick }) => {
+const BeatQuestExGauge = ({ m, id, ready, on, trio = false, wait = false, onPick }) => {
   const max = BEAT_QUEST_EX_RULE.max, v = Math.max(0, Math.min(max, Math.floor(m.x || 0))), name = m.name || beatQuestMonName(m.sp), c = beatQuestExTint(m.sp), s = useBeatQuestExRise(id, v, wait), at = Math.floor(s.at), full = at >= max && m.hp > 0;
   const [all, setAll] = React.useState(() => trio && BEAT_QUEST_EX_SEEN.get(id) === max); // 3体そろった派手さは、最後の1体が満ちるのを見せてから
   React.useEffect(() => { if (!trio) { setAll(false); return undefined; } if (wait) return undefined; const t = setTimeout(() => setAll(true), 1150); return () => clearTimeout(t); }, [trio, wait]);
-  const go = ready && !!onPick, cls = `bqx-g${full ? ' full' : ''}${full && trio && all ? ' trio' : ''}${beat ? ` bt-${beat.kind}${beat.key % 2 ? ' odd' : ''}` : ''}`, style = { '--k': beat ? beat.n : undefined, '--c': c, '--z': full || at >= 70 ? beatQuestExZap(c) : 'none' };
+  const go = ready && !!onPick, cls = `bqx-g${full ? ' full' : ''}${full && trio && all ? ' trio' : ''}`, style = { '--c': c, '--z': full || at >= 70 ? beatQuestExZap(c) : 'none' };
   const body = (<>
     <span className="tube" aria-hidden="true">{s.up && !full ? <i className="gain" style={{ '--v': v / max }} /> : null}<i className="fill" style={{ '--v': s.at / max }} />{full ? null : <>{[25, 50, 75].map((x) => <u key={x} style={{ left: `${x}%` }} />)}{at > 2 ? <s style={{ left: `${s.at / max * 100}%` }} /> : null}</>}</span>
     {full ? <span className="zap" aria-hidden="true"><i /></span> : at >= 70 ? <span className="zap tip" aria-hidden="true" style={{ left: `${at}%` }}><i /></span> : null}
-    <em>EX</em><b>{full ? (go ? <>撃つ{on ? <i className="ok"> ✓</i> : null}</> : 'MAX') : <>{at}<small>%</small></>}</b>
-    {s.up ? <span className="up" aria-hidden="true">+{Math.round(s.up)}</span> : null}{s.bang ? <span className="bang" aria-hidden="true" /> : null}{beat ? <span key={beat.key} className="beat" aria-hidden="true"><i />{beat.kind === 'off' ? null : <><u /><u /></>}</span> : null}
+    <em>EX</em><b>{full ? (go ? `撃つ${on ? ' ✓' : ''}` : 'MAX') : <>{at}<small>%</small></>}</b>
+    {s.up ? <span className="up" aria-hidden="true">+{Math.round(s.up)}</span> : null}{s.bang ? <span className="bang" aria-hidden="true" /> : null}
   </>);
   return go ? <button type="button" className={cls} style={style} data-beat-quest-ex-pick aria-pressed={on} aria-label={`${name}の EX を撃つ`} onClick={onPick}>{body}</button>
     : <div className={cls} style={style} data-beat-quest-ex-gauge={v} role="img" aria-label={`EX ${v}%`}>{body}</div>;
