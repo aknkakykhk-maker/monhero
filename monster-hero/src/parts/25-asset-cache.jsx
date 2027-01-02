@@ -77,7 +77,10 @@ const ASSET_CACHE = (() => {
   let job = null;               // まとまりのダウンロード中: { packId, total, done, bytesTotal, bytesDone, failed, cancel, error }
   let status = { packs: {}, usage: null, quota: null, persisted: null, supported: false, checkedAt: 0 };
   const listeners = new Set();
-  const emit = () => { for (const fn of [...listeners]) { try { fn(); } catch (e) {} } };
+  let emitAt = 0, emitTimer = null;
+  const emit = () => { clearTimeout(emitTimer); emitTimer = null; emitAt = Date.now(); for (const fn of [...listeners]) { try { fn(); } catch (e) {} } };
+  // 進み具合の描き直しは、1秒に1回まで
+  const emitSoon = () => { if (!emitTimer) emitTimer = setTimeout(emit, Math.max(0, emitAt + 1000 - Date.now())); };
   const supported = () => typeof window !== 'undefined' && typeof window.caches !== 'undefined'
     && typeof navigator !== 'undefined' && 'serviceWorker' in navigator && window.isSecureContext !== false
     && /^https?:$/.test(window.location.protocol);
@@ -148,12 +151,31 @@ const ASSET_CACHE = (() => {
     return Object.entries(m.files).filter(([path, f]) => f.pack !== 'core' && (packId === 'all' ? assetPackOpen(assetPackOfId(f.pack)) : f.pack === packId || (cardArt && cardArt.has(path))));
   };
 
-  // 端末にあるもの(版も一覧と同じもの)を数え直す
-  const refreshStatus = async () => {
+  // 端末にあるもの(版も一覧と同じもの)を数え直す。
+  // ★数え直し(cache.keys())は重い。iPhone は置き場のファイルを全部読むので、入っている本数だけ時間がかかる。
+  //   ダウンロード中に2秒ごとに呼んでいて、たくさん入っている人ほど遅く、熱くなっていた(2027-01-02 社長「1MB増えるのに30秒から1分」)。
+  //   ・同時に走るのは1つだけ。走っている間に頼まれたら、その結果を一緒に待つ(fresh … 中身を変えた後なので、終わってからもう一度数える)
+  //   ・ダウンロードの間は数え直さない。入れた1本ぶんを noteKept で足していき、終わった時に1回だけ数える
+  let kept = null;              // 置き場にある「パス?v=印」。数えた時に作る
+  let inPacks = new Map();      // パス → それが入るまとまりの id
+  let counting = null;
+  const refreshStatus = (fresh = false) => {
+    if (job && !job.preparing && kept) { emit(); return Promise.resolve(status); }
+    if (counting) return fresh === true ? counting.then(() => refreshStatus()) : counting;
+    counting = countKept().finally(() => { counting = null; });
+    return counting;
+  };
+  const noteKept = (path, f) => {
+    const key = keyOf(path, f.v); if (!kept || kept.has(key)) return; kept.add(key);
+    const packs = { ...status.packs };
+    for (const id of inPacks.get(path) || []) if (packs[id]) packs[id] = { ...packs[id], haveCount: packs[id].haveCount + 1, haveBytes: packs[id].haveBytes + f.size };
+    status = { ...status, packs, usage: Number.isFinite(status.usage) ? status.usage + f.size : status.usage };
+  };
+  const countKept = async () => {
     status = { ...status, supported: supported() };
     if (!status.supported) { emit(); return status; }
     const m = await ensureManifest();
-    const have = new Set();
+    const have = new Set(); let read = true;
     try {
       // window.caches.open は無ければ空の置き場を作ってしまうので、あるときだけ開く
       if (!(await window.caches.has(ASSET_CACHE_NAME))) throw new Error('none');
@@ -163,18 +185,20 @@ const ASSET_CACHE = (() => {
         const path = decodeURIComponent(url.pathname.slice(new URL('./', window.location.href).pathname.length));
         have.add(`${path}?v=${url.searchParams.get('v')}`);
       }
-    } catch (e) {}
-    const packs = {};
+    } catch (e) { read = !!e && e.message === 'none'; }
+    kept = read ? have : null;
+    const packs = {}, where = new Map();
     if (m) {
       for (const p of ASSET_PACKS) {
         const files = filesOfPack(m, p.id);
         let count = 0, bytes = 0, haveCount = 0, haveBytes = 0;
         for (const [path, f] of files) {
-          count++; bytes += f.size;
+          count++; bytes += f.size; if (where.has(path)) where.get(path).push(p.id); else where.set(path, [p.id]);
           if (have.has(keyOf(path, f.v))) { haveCount++; haveBytes += f.size; }
         }
         packs[p.id] = { count, bytes, haveCount, haveBytes };
       }
+      inPacks = where;
     }
     let usage = null, quota = null, persisted = null;
     try { if (navigator.storage && navigator.storage.estimate) ({ usage = null, quota = null } = await navigator.storage.estimate()); } catch (e) {}
@@ -226,12 +250,13 @@ const ASSET_CACHE = (() => {
     if (!m || j.cancel) { if (job === j) job = null; emit(); return false; }
     try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {}
     const cache = await window.caches.open(ASSET_CACHE_NAME);
-    const files = filesOfPack(m, packId);
+    await refreshStatus(); // 何が入っているかは、始めに1回だけ数える(1つずつ探さない)
     const todo = [];
-    for (const [path, f] of files) { if (!(await cache.match(absKey(path, f.v)))) todo.push([path, f]); }
+    for (const [path, f] of filesOfPack(m, packId)) { if (kept ? !kept.has(keyOf(path, f.v)) : !(await cache.match(absKey(path, f.v)))) todo.push([path, f]); } // 数えられなかった端末だけ、1つずつ探す(全部取り直さないため)
+    if (j.cancel) { if (job === j) job = null; emit(); return false; }
     Object.assign(j, { preparing: false, total: todo.length, bytesTotal: todo.reduce((s, [, f]) => s + f.size, 0) });
     emit();
-    let next = 0, lastRecount = Date.now();
+    let next = 0;
     const again = []; // 遊び始めて途中でやめた物
     const worker = async () => {
       while (!j.cancel && !j.error && (again.length || next < todo.length)) {
@@ -239,21 +264,19 @@ const ASSET_CACHE = (() => {
         const item = again.length ? again.pop() : todo[next++], [path, f] = item;
         try {
           if (await keepFile(cache, path, f) === 'stopped') { again.push(item); continue; }
-          j.bytesDone += f.size;
+          noteKept(path, f); j.bytesDone += f.size;
         } catch (e) {
           if (e && (e.name === 'QuotaExceededError' || /quota/i.test(String(e.message)))) j.error = 'quota';
           else j.failed++;
         }
         j.done++;
-        emit();
-        // ほかのまとまり(全部など)と使っている容量の表示も、2秒ごとに数え直す
-        if (Date.now() - lastRecount > 2000) { lastRecount = Date.now(); refreshStatus(); }
+        emitSoon();
       }
     };
     // 3本ずつ並べて取る(多すぎると、遊んでいる画面の読み込みが詰まる)
     await Promise.all([worker(), worker(), worker()]);
     if (job === j) job = null;
-    await refreshStatus();
+    await refreshStatus(true);
     return !j.cancel && !j.error && !j.failed;
   };
   const cancel = () => { if (job) { job.cancel = true; stopInflight(); emit(); } };
@@ -269,7 +292,7 @@ const ASSET_CACHE = (() => {
         for (const [path, f] of filesOfPack(m, packId)) await cache.delete(absKey(path, f.v));
       }
     } catch (e) {}
-    await refreshStatus();
+    await refreshStatus(true);
   };
 
   // ---- 自動の前もって落とし ----
@@ -391,7 +414,7 @@ const ASSET_CACHE = (() => {
       settings = { ...settings, enabled: !!next, enabledChosen: true };
       save();
       if (settings.enabled) { listen(); await register(); startAuto(); } else { cancel(); autoQueue.length = 0; autoQueued.clear(); await unregister(); }
-      await refreshStatus();
+      await refreshStatus(true);
       return settings.enabled;
     },
     setAuto(next) {

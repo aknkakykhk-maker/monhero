@@ -992,6 +992,7 @@ const _loadExactDyeMask = (url, width, height, placement = null) => new Promise(
         const drawX = (width - drawWidth) / 2 + width * (placement?.x || 0) + (placement?.xPx || 0);
         const drawY = (height - drawHeight) / 2 + height * (placement?.y || 0) + (placement?.yPx || 0);
         context.drawImage(image, drawX, drawY, drawWidth, drawHeight);
+        if (!_artInked(canvas)) { resolve(null); return; }
         resolve(context.getImageData(0, 0, width, height).data);
       } catch (_) { resolve(null); }
     });
@@ -1076,6 +1077,7 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
             src = srcCtx.getImageData(0, 0, w, h).data;
           };
           readSrc();
+          if (!_artInked(srcCanvas)) { resolve(null); return; } // 届いたのに描くと空。空の型を控えに残さない
           if (DYE_V2_ON && exactMaskUrl && !debugPlacement && DYE_V2_SMOOTH_IDS[baseId]) {
             // 使える端末では裏の作業で作る(画面が止まらない・2026-12-25)。待つ間は、透明度だけ残して画素と下書きを手放す。作れなかった時だけ、下の今までのやり方で作る
             const ink = _inkOf(src); _letGoPixels(src); src = null; srcCanvas.width = srcCanvas.height = 1;
@@ -1229,7 +1231,7 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
           resolve(urls);
         } catch (e) { resolve(null); }
       };
-      _loadArtImage(imgUrl).then((im) => { img = im; if (im && _artInked(im)) void work(); else resolve(null); });
+      _loadArtImage(imgUrl).then((im) => { img = im; if (im) void work(); else resolve(null); });
     } catch (e) { resolve(null); }
   });
   _dyeRegionMaskCacheSet(cacheKey, promise);
@@ -1579,13 +1581,14 @@ const getRecoloredImage = (imgUrl, rawColorId, baseId, regionIdx) => {
           ctx.imageSmoothingEnabled = true;
           ctx.imageSmoothingQuality = 'high';
           ctx.drawImage(img, 0, 0, w, h);
+          if (!_artInked(canvas)) { resolve(null); return; } // 届いたのに描くと空。空の絵を控えに残さない
           const imgData = ctx.getImageData(0, 0, w, h);
           _recolorImageData(imgData.data, colorId, baseId, regionIdx);
           ctx.putImageData(imgData, 0, 0);
           resolve(canvas.toDataURL());
         } catch (e) { resolve(null); }
       };
-      _loadArtImage(imgUrl).then((im) => { img = im; if (im && _artInked(im)) void work(); else resolve(null); });
+      _loadArtImage(imgUrl).then((im) => { img = im; if (im) void work(); else resolve(null); });
     } catch (e) { resolve(null); }
   });
   _dyeRecolorCacheSet(cacheKey, promise);

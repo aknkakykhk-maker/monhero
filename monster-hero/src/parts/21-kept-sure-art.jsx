@@ -5,7 +5,8 @@
 //   ★遅いだけの回線で、同じ絵を二重に取らない(細い回線を自分でふさぐ)。読んでいる途中の同じ絵は1本にまとめ、待つのをやめた人がいても、読む方は続ける。
 //   ★読み直しは、絵ごとに回数を覚えて 1秒・3秒・8秒・15秒・30秒 と間を延ばし、MAX 回で止める(電波が戻った時・画面に戻った時に、また始める)
 // ・SURE_ART.load(src)        読んで <img> を返す。だめなら少し間をあけて3回まで。待つのは limit まで(出来上がりを待つ場面が止まらないように)。読めなければ null
-//     bare:true … 受け取る所まで(ほどかない)。given … それを渡すと、続きから(大きい絵を並べて受け取り、1枚ずつほどく時)
+//     look:true … ほどける所まで待ち、空でないかも見る。大きい絵を余分に1回ほどくので、ふつうは付けない(技の場面の絵に全部付けたら、遅い端末で1手目が1秒遅れた)。
+//       付けない時は、描いた側の出来上がり(焼いた絵・染めた絵)を inked で見て、空なら控えに残さない。given … 受け取ってある物を渡すと、続きから
 // ・SURE_ART.until(src, fn)   読めるまで続ける。読めたら fn を1回。戻り値は止める関数
 // ・SURE_ART.soon(fn, 回数)    間をあけて fn を1回。電波が戻った時・画面に戻った時は、待たずにすぐ。戻り値は止める関数
 // ・SURE_ART.inked(絵, 全面)   描いた物が空でないか(全面 … すき間なく塗れているか)
@@ -67,13 +68,13 @@ const SURE_ART = (() => {
     let url = ''; try { const r = await fetch(src); if (!r.ok) { if (r.status === 404) gone.add(src); return null; } url = URL.createObjectURL(await r.blob()); } catch (_) { return null; }
     const im = await picOf(url); setTimeout(() => URL.revokeObjectURL(url), 30000); return im;
   };
-  const load = (src, { limit = LIMIT_MS, bare = false, given = null } = {}) => new Promise((ok) => {
+  const load = (src, { limit = LIMIT_MS, look = false, given = null } = {}) => new Promise((ok) => {
     if (!src || typeof window === 'undefined' || !window.Image) { ok(null); return; }
     let done = false, spare = null; const end = (im) => { if (done) return; done = true; clearTimeout(last); ok(im); }, last = setTimeout(() => end(spare), limit); // 待つのはここまで。読む方は続けるので、次に頼んだ時は続きから待てる
     void (async () => {
       for (let n = 0; !done; n++) {
         const im = n ? (spare ? await again(src) : await reach(src)) : given || await reach(src); if (done) return;
-        if (im) { if (bare || await ready(im, src)) { end(im); return; } spare = im; if (count(src) > 4) break; /* 何度も空の絵は、ここでは粘らない。間をあけて頼む側に任せる */ }
+        if (im) { if (!look || await ready(im, src)) { end(im); return; } spare = im; if (count(src) > 4) break; /* 何度も空の絵は、ここでは粘らない。間をあけて頼む側に任せる */ }
         if (gone.has(src) || n >= WAITS.length) break; await wait(WAITS[n]);
       }
       end(spare);
@@ -110,12 +111,13 @@ const SURE_ART = (() => {
   // 返事が来ないままの物: 遅いだけの回線と見分けるため、ほかの物も何も届かないまま QUIET_MS たった時だけ取り直す(ほかが届いている間は、残りが3枚までで LONE_MS たった時)。
   //   1本取り直して届いたら、回線は生きているので、同じだけ待っている物も続けて取り直す。取り直しは全体で同時に1本・1枚につき3回まで
   //   取り直しの流れも細いなら、止まっているのではなく、みんなで細い回線を分け合っている。すぐやめて、次に疑うまでを倍に延ばす
-  const since = new Map(), redone = new Map(); let came = Date.now(), redo = false, quickAt = 0, patience = QUIET_MS;
-  const fill = async (r, slow) => { if (!r.body || !r.body.getReader) return r.blob(); const reader = r.body.getReader(), parts = []; let n = 0; const late = setTimeout(() => { if (n < 200000) slow(); }, 5000); try { for (;;) { const { done, value } = await reader.read(); if (done) return new Blob(parts, { type: r.headers.get('content-type') || '' }); parts.push(value); n += value.length; } } finally { clearTimeout(late); } };
+  const since = new Map(), redone = new Map(); let came = Date.now(), redo = null, restTo = 0, fails = 0, quickAt = 0, patience = QUIET_MS;
+  const HEAD_MS = 10000; // 取り直しの返事を待つ長さ・途中で何も届かなくなってから待つ長さ。電波が止まっている間に頼んだ1本で、長く待たない
+  const fill = async (r, slow, beat) => { if (!r.body || !r.body.getReader) return r.blob(); const reader = r.body.getReader(), parts = []; let n = 0; const late = setTimeout(() => { if (n < 200000) slow(); }, 5000); try { for (;;) { const { done, value } = await reader.read(); if (done) return new Blob(parts, { type: r.headers.get('content-type') || '' }); beat(); parts.push(value); n += value.length; } } finally { clearTimeout(late); } };
   try { if (typeof PerformanceObserver === 'function') new PerformanceObserver((l) => { if (l.getEntries().some((e) => e.decodedBodySize > 10000)) came = Date.now(); /* 新しい版があるかなどの、小さい問い合わせは数えない */ }).observe({ type: 'resource' }); } catch (_) { /* 分からない端末では、絵が届いた時だけを見る */ }
   const arrived = () => Math.max(came, typeof MH_LOAD_PROGRESS !== 'undefined' && MH_LOAD_PROGRESS.at ? MH_LOAD_PROGRESS.at() : 0);
   const look = async () => {
-    if (document.hidden || redo) return; const t = Date.now(), now = new Map([...flights].map(([src, f]) => [src, f.from]));
+    if (document.hidden || redo || Date.now() < restTo) return; const t = Date.now(), now = new Map([...flights].map(([src, f]) => [src, f.from]));
     for (const el of pics()) {
       if (el.complete) continue; const src = el.getAttribute('src'); if (!src || local(src) || now.has(src)) continue;
       if (got.has(src)) { el.src = got.get(src); continue; }
@@ -125,21 +127,26 @@ const SURE_ART = (() => {
     since.clear(); for (const [src, from] of now) since.set(src, from);
     const quiet = t - arrived() >= patience, old = [...now].filter(([src, from]) => t - from >= QUIET_MS && !local(src) && (redone.get(src) || 0) < 3 && (quiet || from + QUIET_MS <= quickAt || (now.size <= 3 && t - from >= LONE_MS))).sort((x, y) => x[1] - y[1])[0];
     if (!old || typeof fetch !== 'function' || !URL.createObjectURL || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
-    const src = old[0], stop = typeof AbortController === 'function' ? new AbortController() : null, timer = setTimeout(() => { if (stop) stop.abort(); }, LONE_MS); redo = true; redone.set(src, (redone.get(src) || 0) + 1);
+    const src = old[0], stop = typeof AbortController === 'function' ? new AbortController() : null, mine = { stop: () => { if (stop) stop.abort(); } }; redo = mine; let timer = 0, answered = false; const beat = () => { clearTimeout(timer); timer = setTimeout(mine.stop, HEAD_MS); }; beat();
     try {
-      const r = await fetch(src, { cache: 'no-store', ...(stop ? { signal: stop.signal } : null) }); if (!r.ok) throw new Error(String(r.status)); // ブラウザの控えを通すと、止まっている前の分が終わるのを一緒に待ってしまう
-      const url = URL.createObjectURL(await fill(r, () => { patience = Math.min(patience * 2, 400000); if (stop) stop.abort(); })); quickAt = Date.now(); /* 細い流れなら途中でやめているので、届いた=回線は生きている */ keep(src, url);
+      const r = await fetch(src, { cache: 'no-store', ...(stop ? { signal: stop.signal } : null) }); answered = true; beat(); if (!r.ok) throw new Error(String(r.status)); // ブラウザの控えを通すと、止まっている前の分が終わるのを一緒に待ってしまう
+      const url = URL.createObjectURL(await fill(r, () => { patience = Math.min(patience * 2, 400000); mine.stop(); }, beat)); fails = 0; quickAt = Date.now(); /* 細い流れなら途中でやめているので、届いた=回線は生きている */ keep(src, url);
       for (const el of same(src)) if (!el.complete) el.src = url; // 入れ替えると、止まっていた方は取り消される
       const f = flights.get(src); if (f) { const im = await picOf(url); f.im.removeAttribute('src'); f.end(im); }
-    } catch (_) { since.set(src, Date.now()); const f = flights.get(src); if (f) f.from = Date.now(); } finally { clearTimeout(timer); redo = false; }
+    } catch (_) {
+      if (redo === mine) { restTo = Date.now() + Math.min(20000, 3000 * ++fails); if (answered) redone.set(src, (redone.get(src) || 0) + 1); } // 返事も無いのは、絵でなく電波のせい。少しだけ休んで頼み直し、回数には入れない
+    } finally { clearTimeout(timer); if (redo === mine) redo = null; }
     if (quickAt > t) void look(); // 続けて、同じだけ待っている次の1枚へ
   };
-  // 画面に戻った・電波が戻った: 待たずに読み直す。裏にいた間は、待った長さに数えない
-  const wake = () => { if (document.hidden) return; came = Date.now(); quickAt = 0; patience = QUIET_MS; since.clear(); for (const f of flights.values()) f.from = Date.now(); tries.clear(); redone.clear(); for (const s of [...sleepers]) s(); };
+  // 画面に戻った・電波が戻った: 待たずに読み直す。取り直している途中の1本は、止まっている間に頼んだ物かもしれないので、やめて頼み直す。裏にいた間は、待った長さに数えない
+  let hidAt = 0; const hide = () => { if (document.hidden) hidAt = Date.now(); };
+  const wake = (e) => { if (document.hidden) return; const t = Date.now(), away = hidAt ? t - hidAt : 0; hidAt = 0;
+    for (const [src, from] of since) since.set(src, from + away); for (const f of flights.values()) f.from += away;
+    if (redo || (e && e.type === 'online')) quickAt = t; if (redo) { redo.stop(); redo = null; } restTo = fails = 0; came = t; patience = QUIET_MS; tries.clear(); redone.clear(); for (const s of [...sleepers]) s(); };
   if (typeof window !== 'undefined' && window.addEventListener && typeof document !== 'undefined' && document.addEventListener) {
     // 読めなかった時に自分で別の絵へ替える所・消す所もあるので、それが済んでから見る
     window.addEventListener('error', (e) => { const el = e.target; if (!el || el.tagName !== 'IMG') return; const src = el.getAttribute('src'); setTimeout(() => { if (el.isConnected && el.getAttribute('src') === src && el.complete && !shown(el) && el.style.display !== 'none') mend(src); }, 0); }, true);
-    window.addEventListener('online', wake); document.addEventListener('visibilitychange', wake); window.addEventListener('pageshow', wake);
+    window.addEventListener('online', wake); document.addEventListener('visibilitychange', hide); document.addEventListener('visibilitychange', wake); window.addEventListener('pageshow', wake);
     const t = setInterval(look, 2000); if (t && typeof t.unref === 'function') t.unref();
   }
   return { load, until, soon, inked, count, triesOf };
