@@ -11815,7 +11815,7 @@ const STORY_GUEST_SPEAKERS = [
   // ビートクエストの劇中の話し手「タクト」(しゃべる指揮棒の光・r1212-002)。絵はチャッピー作の原本 tools/art-sources/beat-quest/received/guests/takt/takt.png から、光の玉を真ん中に420四方を切り出した(縮めていない)。表情は1枚
   { id: 'takt', name: 'タクト', role: 'ゲスト', speakBottom: true, emoji: '✨', accent: '#f5c542', image: 'images/story-guests/takt_face.webp', expressions: [], defaultExpression: 'normal' },
   // ビートクエスト第1章の劇中の村長(r1212-002)。モッチーの絵に名札(社長の決め)
-  { id: 'npc_chief', name: '村長', role: 'ゲスト', speakBottom: true, emoji: '🌾', accent: '#a0784a', image: 'images/monster-icons/face/mocchi.png', expressions: [], defaultExpression: 'normal' },
+  { id: 'npc_chief', name: '村長', role: 'ゲスト', speakBottom: true, emoji: '🌾', accent: '#a0784a', image: 'images/story-guests/chief_face.webp', expressions: [], defaultExpression: 'normal' },
   // ビートクエスト第1章の黒い楽団の下っぱ・下っぱ隊長(r1212-001 体験版)。顔は敵の全身の絵 images/monsters/bq-blackband-member.png・bq-blackband-conductor.png から
   //   頭のまわりを、ほかの話し手の顔(kuroba_face など)と同じ寄りで正方形に切り出した(縮めていない・380四方と280四方)
   { id: 'npc_minion', name: '黒い楽団の下っぱ', role: 'ゲスト', speakBottom: true, emoji: '🎻', accent: '#8b5cf6', image: 'images/story-guests/bq_blackband_member_face.webp', expressions: [], defaultExpression: 'normal' },

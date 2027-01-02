@@ -57,5 +57,6 @@
 
 ## 測り方の注意
 
+- 道具: `tools/boot/download-webkit-measure.js`(使い方はファイルの頭)
 - Chromium と、メモリだけの置き場の WebKit では、`keys()` の重さは出ない。必ずディスクに書く WebKit で、本物の大きさの中身を入れて測る
 - この台の置き場の上限は約1.05GB。当たると `quota` ですぐ止まり、「速い」と見まちがえる
