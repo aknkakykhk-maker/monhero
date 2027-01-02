@@ -1,0 +1,35 @@
+#!/usr/bin/env node
+// ビートクエストの強化・弱体の印(39-beat-quest-marks.jsx・r1226-899)を、本体の計算と突き合わせる。通信・保存なし。
+//   node tools/mode/beat-quest-mark-check.js
+// 見張る事: 武器の技・31体の EX・合体技でかかる効果の全部に印がある / 印の絵が全部ある / 窓の文に、数字と残りがある / 条件がそろった技の % が、本当に増えるダメージと同じ / 印を読んでも戦いの状態が変わらない
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm'), babel = require('@babel/core'); const { Q, setup, start, perfOf } = require('./beat-quest-arm-balance');
+let ng = 0; const ok = (name, cond, note = '') => { if (!cond) ng++; console.log(`${cond ? 'OK' : 'NG'} ${name}${!cond && note !== '' ? ` (${note})` : ''}`); };
+const src = fs.readFileSync(path.join(__dirname, '../../monster-hero/src/parts/39-beat-quest-marks.jsx'), 'utf8'), code = babel.transformSync(src, { presets: [require.resolve('@babel/preset-react')], configFile: false, babelrc: false }).code;
+const names = ['BEAT_QUEST_FX_BY_FOE_TURN', 'BEAT_QUEST_TECH_FX', 'BEAT_QUEST_EX_RULE', 'BEAT_QUEST_SET_CHAIN', 'BEAT_QUEST_ARM_RULE', 'beatQuestTechRole', 'beatQuestElVs', 'beatQuestElOf', 'beatQuestArmHit', 'beatQuestArmOn'], lost = names.filter((n) => Q[n] === undefined);
+ok('計算の部品を読める', !lost.length, lost.join()); if (lost.length) process.exit(1);
+const M = new Function('React', ...names, `${code}\nreturn { list: beatQuestMarkList, hot: beatQuestTechHot, art: BEAT_QUEST_MARK_ART, tone: BEAT_QUEST_MARK_TONE };`)({ createElement: () => null, Fragment: 'f' }, ...names.map((n) => Q[n]));
+const clone = (x) => JSON.parse(JSON.stringify(x)), mk = (sp) => { const st = start(10, setup(10, false, sp)); st.foe.quirks = []; st.foe.hp = st.foe.hpMax = 9e7; st.queue = [0, 1, 2].map((i) => ({ who: 'ally', i })).concat({ who: 'foe', i: 0 }); st.members.forEach((m) => { m.x = 100; m.xq = 0.96; m.guts = 100; }); return st; };
+// 効果の入れ物に入っている物の数と、印の数が同じか。入れ物が増えた時(新しい効果)は、ここで落ちる
+const KNOWN = { ab: 'atkUp defUp regen', xb: 'atk take crit regen gutsRegen back bolt', ad: 'defDown atkDown elWeak', xd: 'taken atkDown confuse' }, used = new Set();
+const match = (st) => { const bad = [], has = (l, id) => { const x = l.find((y) => y.id === id); if (!x) bad.push(id); return x; };
+  const f = M.list(st, 'foe'); for (const box of ['ad', 'xd']) for (const [k, x] of Object.entries(st.foe[box] || {})) if (x.t > 0 && x.v > 0) { const y = has(f, `${box}.${k}`); if (y && y.n !== x.t) bad.push(`${box}.${k} の残り`); if (!KNOWN[box].split(' ').includes(k)) bad.push(`知らない効果 ${k}`); } if (st.foe.stag > 0) has(f, 'stag'); if (st.foeSkip) has(f, 'skip');
+  st.members.forEach((m, i) => { const l = M.list(st, i); if (!(m.hp > 0)) { if (l.length) bad.push('倒れた味方に印'); return; } for (const box of ['ab', 'xb']) for (const [k, x] of Object.entries(m[box] || {})) if (x.t > 0 && x.v > 0) { const y = has(l, `${box}.${k}`); if (y && y.n !== x.t) bad.push(`${box}.${k} の残り`); if (!KNOWN[box].split(' ').includes(k)) bad.push(`知らない効果 ${k}`); }
+    for (const [v, id] of [[m.ac && m.ac.t > 0, 'ac'], [m.sh > 0, 'sh'], [m.dodge > 0, 'dodge'], [m.counter && m.counter.length, 'counter'], [m.bare > 0, 'bare'], [m.reflect > 0, 'reflect'], [st.aw > 0, 'aw'], [st.stage && st.stage.t > 0, 'stage'], [st.bloom && st.bloom.i === i, 'bloom'], [st.relay && st.relay.on.includes(i), 'relay'], [st.flag && st.flag.active && !m.flagSaved, 'flag']]) if (v) has(l, id); l.forEach((x) => { used.add(x.ic); if (!M.art[x.ic]) bad.push(`絵が無い ${x.ic}`); if (!x.name || !x.v || !x.left) bad.push(`文が無い ${x.id}`); }); });
+  f.forEach((x) => { used.add(x.ic); if (!M.art[x.ic]) bad.push(`絵が無い ${x.ic}`); if (!x.name || !x.v || !x.left) bad.push(`文が無い ${x.id}`); }); return bad; };
+{ const bad = [], ids = Object.keys(Q.BEAT_QUEST_EX); let n = 0; for (const sp of ids) { const mates = ['Mocchi', 'Tiger', 'Suezo'].filter((x) => x !== sp).slice(0, 2), st = mk([sp, ...mates]); st.members[0].xt = true; const a = Q.beatQuestExFire(st, [0]), was = JSON.stringify(a), b = match(a); n++; if (JSON.stringify(a) !== was) bad.push(`${sp}: 状態が変わった`); if (b.length) bad.push(`${sp}: ${b.join('・')}`); } ok(`31体の真EX の効果に、全部印がある(${n}体)`, n === 31 && !bad.length, bad.slice(0, 5).join(' / ')); }
+{ const bad = []; for (const c of Q.BEAT_QUEST_COMBOS) { const sps = [...c.sps]; for (const x of ['Mocchi', 'Tiger', 'Suezo', 'Pixie']) if (sps.length < 3 && !sps.includes(x)) sps.push(x); const b = match(Q.beatQuestExFire(mk(sps), c.sps.map((_, i) => i))); if (b.length) bad.push(`${c.id}: ${b.join('・')}`); } ok(`合体技${Q.BEAT_QUEST_COMBOS.length}組の効果に、全部印がある`, !bad.length, bad.slice(0, 5).join(' / ')); }
+// 武器の技: 条件の % と、本当のダメージの比
+{ const bad = [], seen = {}; let n = 0; const dmg = (st, i, id) => { const s = clone(st); s.queue = [{ who: 'ally', i }, { who: 'foe', i: 0 }]; const l = Q.beatQuestTurnApply(s, { rate: 1, base: 1, crit: false, critForce: 0, marv: 0, full: false }, id).log.pop(); return l && l.k === 'ally' ? l.v : 0; };
+  const st0 = mk(['Mocchi', 'Tiger', 'Suezo']);
+  for (const i of [0, 1, 2]) for (const ef of ['spendBuff', 'spendWeak', 'perWeak', 'first', 'vsDefDown', 'comboUp']) for (const [buff, weak] of [[0, 0], [2, 1], [3, 3]]) {
+    const st = clone(st0), m = st.members[i], t0 = Object.values(m.wt).find((t) => t.from === 'arm' && t.power > 0) || Object.values(st.members.flatMap((x) => Object.values(x.wt))).find((t) => t.from === 'arm' && t.power > 0), id = t0.id; m.wt[id] = { ...t0, help: undefined, power: 200, armRole: { [ef]: 0.2, turns: 2, say: '' } }; if (!m.techs.includes(id)) m.techs.push(id); st.tl = null; st.armActed = false;
+    m.ab = Object.fromEntries(['atkUp', 'defUp', 'regen'].slice(0, buff).map((k) => [k, { v: 0.1, t: 2 }])); st.foe.ad = Object.fromEntries(['defDown', 'atkDown', 'elWeak'].slice(0, weak).map((k) => [k, { v: 0.1, t: 2 }])); if (ef === 'comboUp') m.fist = { id, n: 2 };
+    const h = M.hot(st, i, m.wt[id]), off = clone(st); off.members[i].wt[id].armRole = { turns: 2, say: '' }; const real = Math.round((dmg(st, i, id) / dmg(off, i, id) - 1) * 100), b = match(st); n++; if (b.length) bad.push(b.join()); if (h) seen[ef] = 1;
+    if (Math.abs((h ? h.pct : 0) - real) > 1) bad.push(`${ef} 強化${buff} 弱体${weak}: 札 ${h ? h.pct : 0}%・本当 ${real}%`);
+  } ok(`条件がそろった技の % が、本当のダメージと同じ(${n}通り・出た条件 ${Object.keys(seen).length}/6)`, !bad.length && Object.keys(seen).length === 6, bad.slice(0, 6).join(' / ')); }
+{ // 前の武器で戦う時(今週のボス)の追加効果
+  const st = mk(['Mocchi', 'Tiger', 'Suezo']), put = (ids) => ids.map((id) => ({ id, name: Q.BEAT_QUEST_TECH_FX[id].s, turns: 2, v: 10 })); st.foe.buffs = put(['atkDown', 'defDown', 'burn', 'para', 'slow', 'elWeak']); st.members[0].buffs = put(['first', 'cover', 'atkUp', 'defUp', 'regen']); st.members[0].cheer = 1.3; st.wall = 1.5;
+  ok('前の武器の追加効果にも、全部印がある', M.list(st, 'foe').length === 6 && M.list(st, 0).length === 7 && !match(st).length, `${M.list(st, 'foe').length}・${M.list(st, 0).length}`); }
+{ const st = mk(['Mocchi', 'Tiger', 'Suezo']); st.foe.ad = { defDown: { v: 0.2, t: 2 } }; const word = JSON.stringify(M.list(st, 'foe')); ok('かかっていない効果の名前は出さない', !/火傷|麻痺|鈍足/.test(word)); st.over = 'win'; ok('決着の後は印を出さない', !M.list(st, 'foe').length && !M.list(st, 0).length); }
+console.log(ng ? `NG ${ng}件` : '全部 OK'); process.exit(ng ? 1 : 0);
