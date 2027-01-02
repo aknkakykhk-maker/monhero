@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-18:50 JST 確認 · 1月2日
+19:10 JST 確認 · 1月2日
 
 ## 最新状況（以下の過去の記録より優先）
+- **1/2 19:10 JST 窓口の引き継ぎ資料を配信確認**：main `0274c480` 不変、[#11430 Pages53280446406](https://github.com/aknkakykhk-maker/monhero/actions/runs/53280446406) success（資料・台帳のみ）。窓口の作業表にネツくん2担当の端末発熱低減（待機時・背景・毎秒30回の時計）を追加、未完。ビークエの印・装備UI #11429 は検査順入り `02ecbc13`、未マージ。連絡枝に新規ぽっけ依頼なし、実機未確認。
 - **1/2 18:50 JST ダウンロード速度・取りこぼし修正を配信確認**：窓口が [#11428](https://github.com/aknkakykhk-maker/monhero/pull/11428) を main `8a31f25d` にマージ、[Pages53278127470](https://github.com/aknkakykhk-maker/monhero/actions/runs/53278127470) success。保存済み画像/曲の控えを小さい索引で管理し重い数え直しを削減、取得失敗の再試行・曲の途中再開、絵6本/大きい物2本、理由表示とダウンロード時のみWake Lock。既存キャッシュ名・キー・セーブ・順位不変との報告。WebKitGTK模擬約1GB保存済み・絵17.4MBでは #11422 の前2.6→33.6→65MB/分、設定を開く6秒→0.07秒（初回約6秒）。実機の発熱・画面点灯の負担は未確認。[担当引き継ぎ](https://github.com/aknkakykhk-maker/monhero/blob/0274c480f91c79528113b2199a0423945fc244fd/docs/progress/handoff/dev-download-2027-01-02.md) の残り：曲が全く届かず失敗連続で約1時間待つ場合の早期打切り、少量でも進む回線を壊さない点検、実機確認。別途 [#11430](https://github.com/aknkakykhk-maker/monhero/pull/11430) の引き継ぎ資料/台帳をmain `0274c480` へ反映、[Pages53280446406](https://github.com/aknkakykhk-maker/monhero/actions/runs/53280446406) は進行中。プレイ時間の[次の本番2人確認](https://github.com/aknkakykhk-maker/monhero/blob/0274c480f91c79528113b2199a0423945fc244fd/docs/progress/handoff/playtime-content-2027-01-02.md) は未実施と明記。
 - **窓口作業中**：[ #11429 ](https://github.com/aknkakykhk-maker/monhero/pull/11429) `7f634a56` 未マージ。強化/弱体の印と詳細、ボス特性10種、条件技の表示、タイトルからランキング、装備画面等を統合。担当の必須23・関連48検査合格、全CI/取り込み後の比較・順位送信の点検待ち。EXゲージ演出は別担当、未反映。連絡枝は検査順・マージ待ち表のみ、新規ぽっけ依頼はなし。
 - **1/2 17:50 JST 地図・敵絵の欠落対策とプレイ中DL停止を配信確認**：窓口が [#11422](https://github.com/aknkakykhk-maker/monhero/pull/11422) `b50d2faa` を main `dff2f062` にマージ、[Pages53271383993](https://github.com/aknkakykhk-maker/monhero/actions/runs/53271383993) success。画像読み込みを待ってから描画内容を確認、空の画像を控えず再取得、元の絵を残す。プレイ中にダウンロードを中断し再開。担当Chromium模擬検査で6秒の空描画後に復帰、1回目の取得停止から約27秒で回復、戦闘中6秒の背景DL11→0、1.5Mbpsの戦闘絵全体34.2→34.4秒。遅い回線での重複取得は共用中の読込と再試行制限で対処。実機iPhone、一般の戦闘速度向上やクラッシュ改善は未確認。連絡枝に新規ぽっけ依頼なし、ぽっけによるマージ・配信なし。
