@@ -42,7 +42,7 @@ const loadQuest = (port = false, journey = false, island = false) => vm.runInNew
     defs(part('39-beat-quest-resume'), ['beatQuestResumeDue', 'beatQuestResumeSame']),
     defs(part('80-screen-rhythm-quest'), [
       'beatQuestLastChapter', 'beatQuestPartySwap', 'BEAT_QUEST_STORY_NO_MAX', 'beatQuestStoryNormalize', 'beatQuestStoryWith', 'beatQuestTurnResolveBase',
-      'BEAT_QUEST_TRAIN_DAILY_MAX', 'beatQuestTrainDayKey', 'BEAT_QUEST_TRAIN_DAY_FLOOR', 'beatQuestTrainDayOk', 'beatQuestTrainDayUse', 'beatQuestTrainDayUsed', 'beatQuestTrainDailyOf', 'beatQuestTrainDailyLeft', 'beatQuestTrainDailySpend',
+      'BEAT_QUEST_TRAIN_DAILY_MAX', 'beatQuestTrainDayKey', 'BEAT_QUEST_TRAIN_DAY_FLOOR', 'beatQuestTrainDayOk', 'beatQuestTrainDayFar', 'beatQuestTrainDayUse', 'beatQuestTrainDayUsed', 'beatQuestTrainDailyOf', 'beatQuestTrainDailyLeft', 'beatQuestTrainDailySpend',
     ]),
     // 端末の代わりに、測定用の袋と今の話数だけを渡す。持ち物や能力の読み方は画面と共通。
     `let beatQuestArmReachNow = 1, bag = null;
