@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// ビートクエストの戦いの途中の戦利品(39-beat-quest-battle.jsx の panel)で、持ち物が満杯(60/60)の時の「受け取らない」「持ち物を減らす」を、
+// ビートクエストの戦いの途中の戦利品(39-beat-quest-battle.jsx の panel)で、持ち物が満杯(300/300)の時の「受け取らない」「持ち物を減らす」を、
 //   横画面で本当に指で押せるかを確かめる(ぽっけの頼み bq-trial-full-bag-landscape・第5章の点検 #10294 でボタンの下が切れた例)。
-//   試し用の記録だけ(撮るブラウザの中): クエストの持ち物にふつうの防具を60個 → 見る印の端末で第1話を始め、最初の手下の体力を1にして倒す →
+//   試し用の記録だけ(撮るブラウザの中): クエストの持ち物にふつうの防具を300個 → 見る印の端末で第1話を始め、最初の手下の体力を1にして倒す →
 //   遠征の途中の戦利品の画面。押すのは画面のタップ(touchscreen.tap)とふつうのスクロール(mouse.wheel)だけ。DOM の .click() と force は使わない
 //   (押す所まで進める準備 = 戦いを始める・攻撃の番まで送る所だけは関数とボタンの .click() を使う)。
 //   node tools/mode/beat-quest-full-bag-landscape-check.js [--out <フォルダ>] [--sizes 844x390,667x331,568x320]
 // 見ること(大きさごと・別の試行):
-//   ・受け取らない: 押せる(指の位置にそのボタンがある)→ 戦利品の画面が閉じて次へ進める・持ち物は60のまま(今の装備が変わらない)
-//   ・持ち物を減らす: 押せる → 分解の一覧が開く → 試し品を1つ分解する(59)→ 戦利品へ戻る(続けて押しても、勝手に受け取らない)→ 戦利品を1つ受け取れる(60)
+//   ・受け取らない: 押せる(指の位置にそのボタンがある)→ 戦利品の画面が閉じて次へ進める・持ち物は300のまま(今の装備が変わらない)
+//   ・持ち物を減らす: 押せる → 分解の一覧が開く → 試し品を1つ分解する(299)→ 戦利品へ戻る(続けて押しても、勝手に受け取らない)→ 戦利品を1つ受け取れる(300)
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs');
 const seeds = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
@@ -33,8 +33,8 @@ const BAG = () => {
   localStorage.setItem('mh_beat_quest_preview_proto', '1');
   put('mh_beat_quest_open_story_v2', { v: 1, started: [1], cleared: [] }); put('mh_beat_quest_open_starter_v2', { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] });
   put('mh_beat_quest_open_tutorial_v2', { v: 1, seen: ['ep1-pick', 'b1-pick', 'b1-dmg', 'b1-go', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'judge', 'crit', 'crit-how', 'super', 'super-how', 'b3-wear', 'b3-arm', 'b3-go', 'guts-low', 'kill-able', 'next2-spot', 'next2-go', 'next3-spot', 'next3-go', 'map-rec', 'note-hold', 'note-slide', 'note-flick', 'note-sky', 'ep1-notes', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'ep1-crit', 'ep2-guts', 'ep2-order', 'ep2-map', 'ep3-techs', 'drops', 'gear', 'element', 'train', 'weekly', 'wpn-drop', 'gear-slots', 'gear-sub', 'tech-wpn', 'wpn-up', 'forge'] });
-  // 試し品: ふつうの防具(木の腕輪)を60個。どれも付けていない・鍵なし
-  put('mh_beat_quest_open_bag_v2', { v: 1, items: Array.from({ length: 60 }, (_, i) => ({ uid: `full${i}`, base: 'wood_bangle', from: 'quest' })), mats: { shard: 0, stone: 0 } });
+  // 試し品: ふつうの防具(木の腕輪)を300個。どれも付けていない・鍵なし
+  put('mh_beat_quest_open_bag_v2', { v: 1, items: Array.from({ length: 300 }, (_, i) => ({ uid: `full${i}`, base: 'wood_bangle', from: 'quest' })), mats: { shard: 0, stone: 0 } });
   put('mh_beat_quest_open_bag_loadout_v2', { dungeon: {}, quest: {} });
 };
 (async () => {
@@ -87,7 +87,7 @@ const BAG = () => {
       for (let i = 0; i < 120 && (await page.locator('[data-rhythm-play-area]').count()); i++) await page.waitForTimeout(250);
       const atDrop = await page.waitForSelector('[data-beat-quest-result-skip]:enabled', { timeout: 20000 }).then(() => true).catch(() => false);
       const run0 = await page.evaluate(() => { const b = BEAT_QUEST_STORE.get().battle; return { step: b.run.step, last: b.run.foes.length - 1, gear: BEAT_QUEST_STORE.get().gear.items.length }; });
-      check(`${tag}: 遠征の途中(1戦目)で満杯の戦利品の画面が出る`, atDrop && run0.step < run0.last && run0.gear === 60, JSON.stringify(run0));
+      check(`${tag}: 遠征の途中(1戦目)で満杯の戦利品の画面が出る`, atDrop && run0.step < run0.last && run0.gear === 300, JSON.stringify(run0));
       if (!atDrop) { await ctx.close(); continue; }
       // 合計ダメージの札(1.6秒で消える・押すと閉じる一時的な札)が消えるのを待つ。残っていれば、人と同じく札を指で押して閉じる
       //   撃破の場面(.mhqs・data-beat-quest-scene)も同じく、終わるまで待つ(残れば指で押して閉じる)
@@ -119,15 +119,16 @@ const BAG = () => {
       if (which === 'skip') {
         await page.waitForSelector('[data-beat-quest-loot-skip-yes]', { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(300); await tapSel('[data-beat-quest-loot-skip-yes]'); await page.waitForTimeout(500); // 確かめの窓
         const after = await page.evaluate(() => { const s = BEAT_QUEST_STORE.get(); return { gear: s.gear.items.length, panel: !!document.querySelector('[data-beat-quest-result-skip]'), next: !!document.querySelector('[data-beat-quest-next]') }; });
-        check(`${tag}: 受け取らないで次へ進める(持ち物は60のまま)`, !after.panel && after.gear === 60, JSON.stringify(after));
+        check(`${tag}: 受け取らないで次へ進める(持ち物は300のまま)`, !after.panel && after.gear === 300, JSON.stringify(after));
       } else {
         const open = await page.waitForSelector('[data-beat-quest-gear-trim] [data-beat-quest-gear-item]', { timeout: 8000 }).then(() => true).catch(() => false);
         check(`${tag}: 持ち物を減らす で、分解できる品の一覧が開く`, open);
         if (open) {
           if (OUT) await page.screenshot({ path: path.join(OUT, `sheet-${tag}.png`) });
           // 窓の中も指で: 試し品を1つ選ぶ → 分解する → 窓が閉じる → 戦利品を1つ
-          const many = await page.locator('[data-beat-quest-gear-trim] [data-beat-quest-gear-item]').count();
-          check(`${tag}: 持っている60個が全部並ぶ`, many === 60, String(many));
+          // 一覧は60個ずつ足される。下まで送って全部出してから、先頭へ戻す
+          const many = await page.evaluate(async () => { const box = document.querySelector('[data-beat-quest-gear-trim] .mhqg-list'), count = () => box.querySelectorAll('[data-beat-quest-gear-item]').length; for (let i = 0, was = 0, same = 0; i < 60 && same < 6; i++) { box.scrollTop = box.scrollHeight; await new Promise((r) => setTimeout(r, 120)); const n = count(); same = n === was ? same + 1 : 0; was = n; } const n = count(); box.scrollTop = 0; await new Promise((r) => setTimeout(r, 200)); return n; });
+          check(`${tag}: 下まで送ると、持っている300個が全部並ぶ`, many === 300, String(many));
           await tapSel('[data-beat-quest-gear-trim] [data-beat-quest-gear-item]'); 
           // 「分解する」を、同じ場所で続けて3回押す。窓が閉じた後の指が「受け取る」に当たっても、選んでいたカードを勝手に受け取らない
           const go = await page.evaluate(() => { const r = document.querySelector('[data-beat-quest-gear-salv-go]:not([disabled])')?.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; });
@@ -136,12 +137,12 @@ const BAG = () => {
           const left = await page.evaluate(() => { const b = BEAT_QUEST_STORE.get().battle; return { taken: !!(b && b.run.dropTaken), cards: document.querySelectorAll('[data-beat-quest-loot-ready] [data-beat-quest-loot]').length, sel: document.querySelector('.bqlo')?.dataset.sel, go: document.querySelector('[data-beat-quest-loot-take]')?.disabled }; });
           check(`${tag}: 分解を続けて押しても、戦利品は受け取られず、選び直せる`, !!go && !left.taken && left.cards >= 3 && left.sel === '0' && left.go === true, JSON.stringify(left));
           const n1 = await page.evaluate(() => BEAT_QUEST_STORE.get().gear.items.length);
-          check(`${tag}: 試し品を1つ分解すると 59`, n1 === 59, String(n1));
+          check(`${tag}: 試し品を1つ分解すると 299`, n1 === 299, String(n1));
           check(`${tag}: 分解すると、戦利品の画面へ戻る`, !(await page.locator('[data-beat-quest-gear-trim]').count()) && !!(await page.locator('[data-beat-quest-loot-ready]').count()));
           await tapSel('[data-beat-quest-loot-ready] button'); await page.waitForTimeout(300); await tapSel('[data-beat-quest-loot-take]:enabled');
           await page.waitForTimeout(800);
           const n2 = await page.evaluate(() => ({ n: BEAT_QUEST_STORE.get().gear.items.length, taken: !!(BEAT_QUEST_STORE.get().battle.run.dropTaken) }));
-          check(`${tag}: 戦利品を1つ受け取れる(60)`, n2.n === 60 && n2.taken, JSON.stringify(n2));
+          check(`${tag}: 戦利品を1つ受け取れる(300)`, n2.n === 300 && n2.taken, JSON.stringify(n2));
         }
       }
       if (OUT) await page.screenshot({ path: path.join(OUT, `after-${tag}.png`) });

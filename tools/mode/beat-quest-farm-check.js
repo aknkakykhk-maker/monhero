@@ -57,7 +57,7 @@ const won = (z, run = {}, over = 'win') => z.store.update((s) => { const b = z.l
     const k = boot({ ...base, [A]: arms(arm('a1')), [F]: { v: 1, shard: 3, zz: { a: 1 } } }); await k.store.load(); await won(k); eq([k.val(F).shard, k.val(F).zz], [11, { a: 1 }], '知らない項目を残す');
   }
   { // 持ち物がいっぱい: 伝説でない物はかけらになり、数は増えない
-    const full = Array.from({ length: 120 }, (_, i) => arm(`b${i}`)), z = boot({ ...base, [A]: arms(...full) }); await z.store.load(); await won(z); const g = S(z).battle.run.farmGot[0]; eq([z.val(A) .items.length, z.val(F).shard], [120, 8 + g.melt]); assert(g.melt > 0);
+    const full = Array.from({ length: 300 }, (_, i) => arm(`b${i}`)), z = boot({ ...base, [A]: arms(...full) }); await z.store.load(); await won(z); const g = S(z).battle.run.farmGot[0]; eq([z.val(A) .items.length, z.val(F).shard], [300, 8 + g.melt]); assert(g.melt > 0);
   }
   { // 強化・重ねる・分解・鍵。使った分だけ減り、装備中・鍵つきは材料にならない
     const z = boot({ ...base, [A]: arms(arm('a1'), arm('a2'), arm('a3', 'spear', { lock: true }), arm('a4', 'bell', { rarity: 'R' })), [F]: { v: 1, shard: 5 } }); await z.store.load();

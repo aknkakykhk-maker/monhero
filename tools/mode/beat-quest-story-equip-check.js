@@ -19,7 +19,7 @@ const ctx={beatQuestKeyOk:(k)=>['Mocchi','Tiger','m:b01'].includes(k),beatGearSl
  beatQuestWeaponState:()=>({wok:true}), beatQuestFarmState:()=>({farmOk:true,farm:{shard:0,owed:[],raw:{}}}), beatQuestArmState:()=>({armOk:true,arms:{items:[]},armWield:{},combo:{}}), beatQuestArmWieldFit:(w)=>w,
  beatQuestArmsOn:(s)=>!!(s&&s.armOk&&s.arms&&s.arms.items.length), beatQuestArmReach:()=>1, beatQuestArmSlotsAt:()=>1, beatQuestArmReachNow:1,
  BEAT_QUEST_ARMS_KEY:'mh_beat_quest_open_weapons_v3',BEAT_QUEST_ARM_WIELD_KEY:'mh_beat_quest_open_wield_v3',BEAT_QUEST_COMBO_KEY:'mh_beat_quest_open_combo_v1',BEAT_QUEST_FARM_KEY:'mh_beat_quest_open_farm_v1', beatGearStrictGet:async()=>null, beatGearArmorStrictGet:async()=>null, beatGearQuestView:()=>({gear:bag.gear,loadout:bag.loadout.quest}),
- BEAT_QUEST_GEAR_BAG:{subscribe(){},get:()=>bag,ready:async()=>bagFail?null:bag}, beatQuestBagNow:()=>bag, beatQuestGearLift:(g)=>g, beatQuestGearLower:(_s,p)=>p,
+ BEAT_QUEST_GEAR_BAG:{subscribe(){},armorState:()=>'ok',get:()=>bag,ready:async()=>bagFail?null:bag}, beatQuestBagNow:()=>bag, beatQuestGearLift:(g)=>g, beatQuestGearLower:(_s,p)=>p, beatQuestGearWornOut:()=>false, beatQuestGearSplit:(_s,p)=>p,
  window:{localStorage:{getItem(k){ if(readFail)throw Error('模擬の読み取り失敗');return disk.has(k)?disk.get(k):null;},
  setItem(k,v){if(!k.startsWith('__mh_')) writes.push(k); if(k===key && fail>0){fail--;throw Error('模擬の容量不足');} disk.set(k,v);},removeItem:k=>disk.delete(k)}},
  BEAT_QUEST_STARTER_KEY:'mh_beat_quest_open_starter_v2',BEAT_QUEST_PARTY_KEY:'mh_beat_quest_open_party_v2',BEAT_QUEST_BEST_KEY:'mh_beat_quest_open_best_v2',BEAT_QUEST_UI_KEY:'mh_beat_quest_open_ui_v2',
