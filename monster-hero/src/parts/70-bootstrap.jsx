@@ -6011,7 +6011,7 @@ _root.render(React.createElement(MhErrorBoundary, { screen: 'root' }, React.crea
 try {
   // 静的な画面は、React の起動の画面(同じ形)が背景の絵まで出してから外す(60-app.jsx の bootArtShown が呼ぶ)。
   // 描き終わりを2コマ待ってから外すので、切り替わりで絵が抜けない。呼ばれなくても 1.2 秒で必ず外す(エラーの画面を隠し続けない)
-  const l=document.getElementById('loading');
+  let l=document.getElementById('loading'); // 外したら手放す(__mhHideStaticLoading がずっと残るので、持ったままだと部品27個が残る)
   let staticGone=false;
   // 外すときは隠すだけでなく DOM から取り除く(2026-12-10 r1210-002)。隠しただけだと、背景の絵・歩くモッチー・正面のモッチー(元の絵 4MB)が
   // HOME や戦いの画面まで残り、解いた絵の置き場を使い続ける。#loading を後で触る所(index.html の paint・読み込み失敗の画面)は、無ければ何もしない
@@ -6019,7 +6019,7 @@ try {
     // 起動の飾りの絵(背景・歩くモッチー・正面のモッチー)の URL を控え、React の起動の画面も消えたら、画面に出た絵を握る仕組みからも手放す
     const bootUrls=[];
     try{ document.querySelectorAll('.mhb img').forEach(im=>{ const u=im.currentSrc||im.getAttribute('src'); if(u) bootUrls.push(u); }); document.querySelectorAll('.mhb [style*="url("]').forEach(el=>{ const m=/url\(\s*["']?([^"')]+)/.exec(el.getAttribute('style')||''); if(m) bootUrls.push(m[1]); }); }catch(e){}
-    try{ l.querySelectorAll('img').forEach(im=>{ im.onload=null; im.removeAttribute('src'); }); l.querySelectorAll('[style*="url("]').forEach(el=>{ el.style.backgroundImage=''; }); l.remove(); }catch(e){}
+    try{ l.querySelectorAll('img').forEach(im=>{ im.onload=null; im.removeAttribute('src'); }); l.querySelectorAll('[style*="url("]').forEach(el=>{ el.style.backgroundImage=''; }); l.remove(); }catch(e){} l=null;
     const releaseBootArt=()=>{ if(document.querySelector('.mhb')){ setTimeout(releaseBootArt,1000); return; } try{ if(typeof imageKeepAlive==='object'&&imageKeepAlive.release) imageKeepAlive.release(bootUrls); }catch(e){} };
     if(bootUrls.length) setTimeout(releaseBootArt,1000); };
   window.__mhHideStaticLoading=()=>{ try{ requestAnimationFrame(()=>requestAnimationFrame(dropStatic)); }catch(e){ dropStatic(); } };
