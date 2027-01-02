@@ -22,7 +22,7 @@ ok('ふつうⅣを+10にすると、総合力が4.5%以上増える', kinds.fil
 ok('割合と刻印の上乗せは、伝説ⅩⅣを4つそろえても攻めの上限に当たらない', (() => { const m = member(W, ['stone_pendant', 'kiki_ribbon_l', 'plain_sword', 'drum_stick'].map((b) => gear(b, { armorTier: 14, rarity: 'L', plus: 10, insc: [{ id: 'atk', v: 25 }, { id: 'hp', v: 30 }, { id: 'guard', v: 15 }] }))); return m.fx.atk < J.beatQuestGearAtkMul({ atk: 9, guardUp: m.fx.guardUp }) - 1; })());
 // 見直しの前の本体で出した控えと比べる(作り方は lib/beat-quest-gear-before.js。今の本体で作り直さない)
 { const B = require('./lib/beat-quest-gear-before'), old = require('./beat-quest-gear-before.json'), now = B.force(J), who = B.people();
-  // 順位は「控えより上がった時」だけ送るので、下がる隊員がいると、新しい数が送られない。武器1本だけの隊員は数えない(0.5%まで下がる組がある)
+  // 順位は「控えより上がった時」だけ送るので、下がる隊員がいると、新しい数が送られない。武器1本だけの隊員は数えない(0.9%まで下がる組がある)
   ok(`武器を2本以上持った隊員の総合力は、見直しの前より下がらない(${now.length}人。鈴と笛の組を全部含む)`, now.length !== old.force.length ? ['控えと人数が違う'] : now.flatMap((v, k) => (v < old.force[k] ? [`${who[k][0]} Lv${who[k][1]} ${who[k][2].map((w) => `${w.form}+${w.plus}`).join('・')} ${old.force[k]}→${v}`] : [])));
   ok('点を競う所: 武器を持った隊員の能力と、技の威力・ガッツ・支える技の効き目が、見直しの前と同じ(288通り)', B.hash(B.score(J)) === old.score);
   const g = B.gear(J); ok(`今週のボス: 防具・アクセの効き目が、見直しの前と1つも変わらない(${g.length}通り)`, g.length === old.gearN && B.hash(g) === old.gear); }

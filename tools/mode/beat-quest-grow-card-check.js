@@ -39,6 +39,7 @@ const SEED = ({ forms, rows }) => {
       return { n: all.length, rows, bad, caps };
     });
     if (OUT) for (const u of ['bell2', 'hammer3', 'spear2']) { await p.evaluate((x) => document.querySelector(`[data-beat-quest-farm-arm="${x}"]`).click(), u); await p.waitForTimeout(300); await p.screenshot({ path: path.join(OUT, `${u}-${size}.jpg`), type: 'jpeg', quality: 86 }); }
+    if (!opt('--rows', '') && r.caps) r.bad.push(`上限の武器は0本のはずなのに ${r.caps}本(ボタンと字の重なりを見ていない)`); // 決まった4つの強さは、どれも強化の途中
     const good = r.n === 96 && !r.bad.length && !errs.length; if (!good) ng++; console.log(`${good ? 'OK' : 'NG'} ${size} 武器 ${r.n}本(数字の行の数ごと ${JSON.stringify(r.rows)}${r.caps ? `・上限の武器 ${r.caps}本` : ''})${r.bad.length ? ` — ${r.bad.length}件: ${r.bad.slice(0, 8).join(' / ')}` : ''}${errs.length ? ` 画面のエラー ${errs[0]}` : ''}`); await cx.close();
   };
   for (let i = 0; i < SIZES.length; i += 3) await Promise.all(SIZES.slice(i, i + 3).map((s) => one(s).catch((e) => { ng++; console.log(`NG ${s} ${String(e.message).slice(0, 200)}`); })));
