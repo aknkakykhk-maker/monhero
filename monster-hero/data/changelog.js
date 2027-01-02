@@ -39,18 +39,18 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
-  { date:'2027-01-02 18:25', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+  { date:'2027-01-02 18:48', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'ビートクエストの装備の画面を、見やすくしました',
     items:['武器の枠に、武器の名前と技の名前の両方が出ます。',
       '装備を選ぶ一覧に、レア度の名前が色つきで出ます。絵の背景と枠も、レア度の色になります。',
       '総合力の数字が枠からはみ出したり、「今の姿」「替えた後」のボタンが装備の名前に重なったりする事があったのを直しました。'] },
-  { date:'2027-01-02 18:25', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestRecordRank', helpId:'beat-quest',
+  { date:'2027-01-02 18:48', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestRecordRank', helpId:'beat-quest',
     title:'ビートクエストのランキングを、タイトルから見られるようになりました',
     items:['タイトル画面の右上の「ランキング」から、すぐに順位を見られます。今までの入口からも見られます。',
       '話をクリアしたり修行をしたりして地図へ戻ると、自分の記録が自動でランキングに載ります。今までは、入口かランキングを開くまで載りませんでした。',
       '地図の上に並ぶ話の番号を押すと、その話の場所へ移動します。クエストバトルは、下の「クエストバトル」から行けます。',
       '第3話の村長のひげが、横に広い画面でくちばしの上にずれていたのを直しました。'] },
-  { date:'2027-01-02 18:25', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+  { date:'2027-01-02 18:48', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'強化と弱体が、絵の印で分かるようになりました',
     items:['ビートクエストの戦いで、いま効いている強化と弱体が、絵の印と残りのラウンドで出ます。武器の技の効果も、全部出ます。',
       '金のふちで上にとがった印が強化、紫のふちで下にとがった印が弱体です。入りきらない分は「+2」のように数で出ます。',
