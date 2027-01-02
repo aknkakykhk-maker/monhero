@@ -33,7 +33,7 @@ const BEAT_QUEST_ITEMS = Object.freeze([
   ['danro', 'だんろ石', 'charm', '水の被ダメージ−15%', { water: .15 }],
   ['hikari', 'ひかり石', 'charm', '初期ガッツ+6', { guts: 6 }],
   ['ice', '氷のかたまり', 'charm', '炎の被ダメージ−15%', { fire: .15 }],
-  ['hero_badge', 'ヒーローバッチ', 'charm', '攻めの与ダメージ+5%', { hero: .05 }],
+  ['hero_badge', 'ヒーローバッチ', 'charm', 'アタッカーの与ダメージ+5%', { hero: .05 }],
   // ヒールは「悪役」の意味(社長)。攻めも守りも荒くなる。回復を伸ばすのは水さし。
   ['heal_badge', 'ヒールバッチ', 'charm', '与・被ダメージ+8%', { atk: .08, take: .08 }],
   ['jug_twin', 'ふたごの水さし', 'charm', '回復量+10%', { heal: .10 }],
@@ -45,6 +45,8 @@ const BEAT_QUEST_ITEMS = Object.freeze([
     ['silver', '銀のかたまり'], ['diamond', beatQuestHmOn() ? '金剛石' : 'ダイヤモンド' /* 印が切の間は前の名前のまま */], ['emerald', 'エメラルド']].map(([id, name]) => [id, name, 'material', beatQuestHardSay(id), {}]),
 ].map(([id, name, kind, desc, effect, one = false]) => Object.freeze({ id, name, kind, desc, effect: Object.freeze(effect), one, source: '冒険の戦利品' })));
 const BEAT_QUEST_ITEM_BY_ID = Object.freeze(Object.fromEntries(BEAT_QUEST_ITEMS.map((x) => [x.id, x])));
+// 効く相手が型で決まるお守り(ヒーローバッチ = アタッカーだけ)の、今の隊で効く仲間の一言。全員に効く物は ''
+const beatQuestItemWhoSay = (item, members) => { if (!item || !item.effect.hero) return ''; const who = (members || []).filter((m) => beatQuestTypeOf(m.sp).main === 'attacker').map((m) => m.name || beatQuestMonName(m.sp)); return who.length ? `効く仲間：${who.join('・')}` : '今の隊には、効く仲間がいない'; };
 const beatQuestNormalizeItems = (raw) => !raw || typeof raw !== 'object' || Array.isArray(raw) ? {} :
   Object.fromEntries(Object.entries(raw).filter(([, n]) => Number.isFinite(n) && n >= 1).map(([id, n]) => [id, Math.min(99, Math.floor(n))]));
 
