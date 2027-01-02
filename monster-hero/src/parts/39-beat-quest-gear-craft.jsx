@@ -8,6 +8,7 @@ const BEAT_QUEST_GC_ON = false; // 公開の印。保存の確かめが済むま
 const beatQuestGcOn = () => BEAT_QUEST_GC_ON === true;
 const BEAT_QUEST_GC = Object.freeze({
   rank: Object.freeze({ N: 0, U: 1, R: 2, L: 3 }),  // 作った品の装備ランク = その章でいちばん下のランク + これ
+  dupLv: 5,                                         // 重ねた分が伸びるのは5本分まで(武器は6本目まで・r1226-903。防具とアクセは決めていないので、前のまま)
   rankUp: 0.5,                                      // 装備ランクの伸びを、ビートクエストの中だけこの割合にする
   accCost: 0.5,                                     // アクセを作る素材は武器の半分(端数は切り上げ)
   dropMul: 0.5,                                     // 落ちる割合は武器の半分(武器とは別のくじ)
@@ -46,7 +47,7 @@ const beatQuestGcStar = (dup) => 1 + BEAT_QUEST_ARM_GROW.stars.filter((n) => dup
 // 数の伸び。ランクを持たない前の品は、土台の数にレア度の差が入っているので、レア度を足さない。★は前に付けた分だけ残す
 const beatQuestGcMul = (it, dup = 0) => {
   const G = BEAT_QUEST_ARM_GROW, star = Math.max(1, Math.min(BEAT_QUEST_FORGE.starMax, Math.floor(Number(it.star)) || 1));
-  return 1 + (beatQuestArmorTierOf(it) ? G.rarity[beatQuestGcRarity(it)] || 0 : 0) + G.plus * beatQuestGearForgeQuote(it).plus + G.dup * Math.min(G.dupLv, dup) + BEAT_QUEST_ARMOR_FIXED_GROWTH.star * (star - 1);
+  return 1 + (beatQuestArmorTierOf(it) ? G.rarity[beatQuestGcRarity(it)] || 0 : 0) + G.plus * beatQuestGearForgeQuote(it).plus + G.dup * Math.min(BEAT_QUEST_GC.dupLv, dup) + BEAT_QUEST_ARMOR_FIXED_GROWTH.star * (star - 1);
 };
 // 1品の刻印1つの効き目(%)。保存した値の 1/6。強化では伸びない・★は前に付けた分だけ
 const beatQuestGcInscPct = (x, it = {}) => {
