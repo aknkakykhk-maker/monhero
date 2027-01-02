@@ -2390,7 +2390,7 @@ const BeatQuestRoadMap = ({ road, base, ch, p, cur, setSel, starter, party, onNe
   const onScroll = () => { const el = box.current; if (!el || !size.step) return; const v = Math.round((el.scrollLeft + size.vw / 2 - size.step / 2) / size.step); if (v !== view) setView(v); };
   const skip = () => { if (play) setPlay({ ...play, phase: 'go' }); else stop(); };
   // 上の話の番号: その場所へ飛ぶだけ。クリアした話でもクエストバトルへは行かない(社長 r1226-915)。選んでいる話をもう1度押したら、横へ送った地図をそこへ戻す
-  const dotGo = (e) => { if (e === no && !play) move(idx, 500); else setSel({ ep: e }, true); };
+  const dotGo = (e) => { if (cur && cur.ep === e && !play) move(idx, 500); else setSel({ ep: e }, true); };
   const m = beatQuestFieldParty(party, starter).members[0], allDone = road.every((r) => cleared.includes(base + r.ep));
   return <div className="mhbq-map-area road-map" data-beat-quest-map-area data-beat-quest-road>
     <div className="road-dots" role="group" aria-label="話を選ぶ">{road.map((r) => { const e = base + r.ep, open = p ? beatQuestStoryOpenNo(p, e) : false, clear = cleared.includes(e); return <button key={e} type="button" aria-label={`第${beatQuestThroughNo(ch.chapter) ? e : r.ep}話`} aria-pressed={no === e} className={clear ? 'done' : open ? 'open' : 'lock'} onClick={() => dotGo(e)}><b>{beatQuestThroughNo(ch.chapter) ? e : r.ep}</b></button>; })}</div>
