@@ -122,6 +122,14 @@ const inPage = () => {
         full(want, await p.evaluate(() => Q.see()), '断った後');
         want(await p.evaluate(() => beatQuestSetGearLock('bqa-t0001', true)), '鍵'); want(await p.evaluate(() => Q.get(Q.BAG).items.length === 120 && Q.get(Q.BAG).items.some((x) => x.uid === 'bqa-t0297')), 'ほかのデータで着けている品は、袋の側に残る'); await w.c.close();
       }),
+      test('保存がほぼ満杯: 空きが足りなければ断って1つも変えず、6万字の空きがあれば分解と鍵ができる', async (want) => {
+        const w = await world(1); let p = await w.again(); await p.evaluate(() => BEAT_QUEST_STORE.update((s) => ({ gear: s.gear }))); const was = await p.evaluate(() => Q.see());
+        // 空きを room 字だけ残して、端末の入れ物を埋める
+        const fill = (room) => p.evaluate((left) => { localStorage.removeItem('zz_fill'); let n = 0; for (let step = 1 << 23; step >= 1; step >>= 1) { try { localStorage.setItem('zz_fill', 'x'.repeat(n + step)); n += step; } catch (_) { /* 入らない */ } } localStorage.setItem('zz_fill', 'x'.repeat(Math.max(0, n - left))); return n; }, room);
+        want((await fill(3000)) > 100000, '埋められた'); want(await p.evaluate(() => beatQuestSalvageGear(['bqa-t0001', 'bqa-t0321'], ['a7'])) === false, '空き3千字では、分解を断る'); let z = await p.evaluate(() => Q.see()); want(JSON.stringify(z) === JSON.stringify(was), '断った後、見える物も記録も前のまま');
+        await p.evaluate(() => localStorage.removeItem('zz_fill')); await fill(60000); want(await p.evaluate(() => beatQuestSetGearLock('bqa-t0322', true)), '空き6万字で、鍵'); want(await p.evaluate(() => beatQuestSalvageGear(['bqa-t0001', 'bqa-t0321'], ['a7'])), '空き6万字で、まとめて分解');
+        await p.evaluate(() => localStorage.removeItem('zz_fill')); p = await w.again(); z = await p.evaluate(() => Q.see()); full(want, z, '開き直した後', { gear: 2, arms: 1 }); await w.c.close();
+      }),
       test('分解のまとめ書きが、どの書き込みの後で落ちても、開き直せば「する前」か「した後」にそろう', async (want) => {
         const w = await world(1); let p = await w.again(); const base = await p.evaluate(() => ({ ...localStorage }));
         // 書き込みの回数を数えてから、その全部の位置で、書いた直後に落とす

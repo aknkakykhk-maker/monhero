@@ -40,6 +40,15 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2027-01-03 04:09", type:'update', group:'rhythm', helpId:'beat-quest', title:'ビートクエストの持ち物が、300個ずつに増えました', status:'new',
+    items:[
+      '武器は120本から300本に、防具とアクセサリーは合わせて60個から300個になりました。',
+      '「まとめて分解」で、武器も一緒に分解できるようになりました。第3話のクリア後に使えます。',
+      '「ふつう全部」「レア以下」は、開いている札の中だけをまとめて選びます。鍵つき・装備中の物と、強化や限界突破をした物、名前や色を変えた武器は選ばれません。',
+      '「レア度」で並べると、同じ種類が隣に並びます。',
+    ],
+  },
+  {
     date: "2027-01-03 00:12", type:'update', group:'rhythm', helpId:'beat-quest', title:'装備の「限界突破」で、強化の上限が +100 まで', status:'new',
     assistantNotice: { id:'update_notice_bq_limit_v1', type:'content' },
     items:[
