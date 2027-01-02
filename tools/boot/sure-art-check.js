@@ -57,7 +57,9 @@ if (!PART) {
       check('ダウンロードの間は、数え直さない', b[0] === a[0] && a[0] === 0, `始めに${a[0]}回・間に${b[0] - a[0]}回(${b[3] - a[3]}本入る間)`); check('1本ずつ探さない(控えの抜き取りの分だけ。まとまりごとに12本まで)', b[1] <= 48, `${b[1]}回`);
       check('進み具合の描き直しは、1秒に1回まで', b[2] - a[2] <= sec + 2, `${sec.toFixed(1)}秒に${b[2] - a[2]}回`);
       const shown = await ev(async () => { ASSET_CACHE.cancel(); const before = JSON.stringify(ASSET_CACHE.status.packs); await window.__end; return [before, JSON.stringify(ASSET_CACHE.status.packs), (await (await caches.open('mh-assets-v1')).keys()).length, ASSET_CACHE.status.packs.all.haveCount, window.__keys]; });
-      const more = JSON.parse(shown[1]).battle.haveCount - JSON.parse(shown[0]).battle.haveCount; check('足していった数と、終わりに数え直した数が合う', more >= 0 && more <= 3 && shown[2] === shown[3], `足した数との差 ${more}(止めた時に途中だった分)・置き場 ${shown[2]}本・表示 ${shown[3]}本`);
+      const lost = await ev(async () => { const real = (await (await caches.open('mh-assets-v1')).keys()).map((r) => { const u = new URL(r.url); return `${decodeURIComponent(u.pathname.slice(new URL('./', location.href).pathname.length))}?v=${u.searchParams.get('v')}`; }), a = await MH_KEPT.all(); return real.filter((k) => !a || !a.keys.has(k)); });
+      check('途中でやめても、置き場に入った物は全部控えにある(落とし直さない)', lost.length === 0, lost.slice(0, 3).join(' '));
+      const more = JSON.parse(shown[1]).battle.haveCount - JSON.parse(shown[0]).battle.haveCount; check('足していった数と、終わりに数え直した数が合う', more >= 0 && more <= await ev(() => ASSET_LINES.all) /* 同時に取っていた数まで */ && shown[2] === shown[3], `足した数との差 ${more}(止めた時に途中だった分)・置き場 ${shown[2]}本・表示 ${shown[3]}本`);
     } else if (PART !== 'hold') {
       const seen = new Map(); if (PART !== 'blank') net.rule((rel) => { if (!ART.test(rel)) return null; const n = (seen.get(rel) || 0) + 1; seen.set(rel, n); return n === 1 ? PART : null; });
       await ev((b) => { if (b) window.__blankTill = Infinity; document.querySelector('[data-rhythm-hub-story]').click(); }, PART === 'blank'); await page.waitForSelector('[data-beat-quest-road]', { timeout: 30000 }); await closeAll();

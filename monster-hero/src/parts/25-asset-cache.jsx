@@ -98,7 +98,11 @@ const ASSET_CACHE = (() => {
   const fetchFile = async (path, v, signal) => {
     const far = await MH_ASSET_NET.fetchResponse(path, v); if (far) return far;
     if (signal && signal.aborted) throw new Error('stopped');
-    return fetch(keyOf(encodeURI(path), v), { headers: { 'x-mh-prefetch': '1' }, priority: 'low', signal });
+    const res = await fetch(keyOf(encodeURI(path), v), { headers: { 'x-mh-prefetch': '1' }, priority: 'low', signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    // 全部受け取ってから返す。受け取りながら置き場へ書くと、途中でやめた時に「やめた」と返っても置き場には入っている事があり、控えとずれる
+    const bytes = await res.arrayBuffer();
+    return new Response(bytes, { status: 200, headers: { 'Content-Type': res.headers.get('Content-Type') || 'application/octet-stream', 'Content-Length': String(bytes.byteLength) } });
   };
 
   // ---- 遊んでいる間は取らない ----
@@ -135,7 +139,6 @@ const ASSET_CACHE = (() => {
     const ctl = new AbortController(); inflight.add(ctl); guard();
     try {
       const res = await fetchFile(path, f.v, ctl.signal);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       await cache.put(absKey(path, f.v), res);
       noteKept(path, f); keepNote(keyOf(path, f.v));
       return 'ok';
