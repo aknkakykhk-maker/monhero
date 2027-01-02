@@ -638,6 +638,10 @@ const createAnimationStyle = () => {
         100% { opacity:0; transform:scale(1.4); }
       }
     }
+    /* お話(画面いっぱい)の裏に隠れた画面は、動きを止めておく。閉じると続きから動く(印は 60-app.jsx の storyOpen) */
+    html[data-mh-story] :is(.mh-home-scene,[data-mh-screen],[data-beat-quest],.mhbq) *,
+    html[data-mh-story] :is(.mh-home-scene,[data-mh-screen],[data-beat-quest],.mhbq) *::before,
+    html[data-mh-story] :is(.mh-home-scene,[data-mh-screen],[data-beat-quest],.mhbq) *::after { animation-play-state:paused !important; }
     /* 味方モンスターの待機アニメ(24-battle-fx.jsx の MonsterIdleArt)。
        同じ絵を「体」と「部分(翼・しっぽ・耳・花…)」に切り抜いて重ね、部分を付け根(transform-origin)を軸に動かす。
        全体の動きは種ごとに1つ(mon-idle--hover など)。動かすのは transform だけなので、レイアウトを作り直さない。

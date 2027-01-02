@@ -430,7 +430,7 @@ const BEAT_QUEST_FOE_STAGE_CSS = `
 .bqfl-sun{position:absolute;inset:0;pointer-events:none;background:var(--bqfl-sun,radial-gradient(46% 40% at 57% 34%,#fff1b87a,#ffd98a30 55%,transparent 78%),linear-gradient(#2b1a3a70,#2b1a3a24 34%,transparent 52%),radial-gradient(90% 80% at 56% 46%,transparent 52%,#160c1c8c))}
 .bqp-foe-art.bqfl img{filter:none;animation:none}
 .bqp-foe-art.bqfl::before{left:8%;right:8%;bottom:calc(var(--up,0%) - 1.5%);height:12%;background:radial-gradient(50% 50%,#0f0806d9,#0f08067a 56%,transparent)}
-.bqfl-lit{position:absolute;inset:0;pointer-events:none;-webkit-mask:var(--art) center bottom/contain no-repeat;mask:var(--art) center bottom/contain no-repeat;background:linear-gradient(0deg,#1d1226b8 2%,#2b1a3a80 26%,#2b1a3a30 58%,transparent 78%),linear-gradient(158deg,#ffe2a066,transparent 34%);animation:bqBreath 3.1s ease-in-out infinite;transform-origin:50% 100%}
+.bqfl-lit{position:absolute;inset:0;pointer-events:none;-webkit-mask:var(--art) center bottom/contain no-repeat;mask:var(--art) center bottom/contain no-repeat;background:linear-gradient(0deg,#1d1226b8 2%,#2b1a3a80 26%,#2b1a3a30 58%,transparent 78%),linear-gradient(158deg,#ffe2a066,transparent 34%);transform-origin:50% 100%}
 .bqfl .body{position:absolute;inset:0;transform-origin:50% 96%;animation:bqflBreath 3.6s ease-in-out infinite;will-change:transform}
 .bqp-foe-art.bqfl img.spin{inset:auto;left:calc(var(--px) - var(--pw)/2);top:calc(var(--py) - var(--pw)/2);width:var(--pw)!important;height:var(--pw)!important;transform-origin:50% 50%;animation:bqflSpin 9s linear infinite!important}.bqfl.rage img.spin{animation-duration:3.4s!important}.bqfl.down img.spin{opacity:.4;animation:none!important}
 /* 大技の構え: 体が沈んで力をため、足もとが光り、手描きの炎のような気が体の後ろから立ちのぼる。4枚を順に出して、とぎれない炎にする */
