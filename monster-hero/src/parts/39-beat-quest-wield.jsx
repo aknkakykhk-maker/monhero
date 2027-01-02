@@ -62,10 +62,15 @@ const beatQuestWieldStraight = (wim, form, K, px, F = BEAT_QUEST_WIELD_FORMS[for
   let y0 = R, y1 = 0; for (let x = l; x <= r; x++) if (B[x] >= 0) { y0 = Math.min(y0, T[x]); y1 = Math.max(y1, B[x]); } y0 = Math.max(0, y0 - 2); const RH = Math.min(R, y1 + 3) - y0; gy -= y0;
   // 細くとがった先は、上の数え方(太さ4画素から)に入らず、絵の端でまっすぐ切れる。その分だけ、面を外へ広げる [左, 上, 右, 下]
   const E = [0, 0, 0, 0]; for (let x = 0; x < R; x++) if (B[x] >= 0) { if (x < l - 2) E[0] = Math.max(E[0], l - x); if (x > r + 2) E[2] = Math.max(E[2], x - r); if (T[x] < y0) E[1] = Math.max(E[1], Math.min(y0, y0 - T[x] + 2)); if (B[x] >= y0 + RH) E[3] = Math.max(E[3], Math.min(R - y0 - RH, B[x] - y0 - RH + 3)); }
-  // 鎌: 柄の下まで回りこむ刃は、柄と別に数える(柄と一緒に細くすると、刃の先が細い線になって引きずられていた)。G[x] 柄と刃の間の行
-  const G = []; if (form === 'scythe') for (let x = l; x <= r; x++) { let y = T[x]; while (y >= 0 && y < B[x] && on(x, y)) y++; if (y >= 0 && y < B[x]) { let q = y; while (q < B[x] && !on(x, q)) q++; if (q - y > 3) G[x] = (y + q) >> 1; } }
+  // 鎌: 柄の下まで回りこむ刃は、柄と別に数える(柄と一緒に細くすると、刃の先が細い線になって引きずられていた)。握る所から柄をたどり、G[x] 柄と刃の間の行・Q[x] 柄の中心
+  const G = [], Q = []; if (form === 'scythe') for (const d of [1, -1]) for (let x = gx, Y = gy + y0; x >= l && x <= r; x += d) {
+    const runs = []; for (let y = T[x], a = -1; y >= 0 && y <= B[x] + 1; y++) { const o = y <= B[x] && on(x, y); if (o && a < 0) a = y; if (!o && a >= 0) { runs.push([a, y]); a = -1; } }
+    let i = -1, n9 = 1e9; runs.forEach(([a, b], j) => { const e = Math.max(a - Y, Y - b, 0); if (e < n9) { n9 = e; i = j; } }); if (i < 0) continue;
+    const [a, b] = runs[i], next = runs.find((v, j) => j > i && v[0] - b > 3); if (b - a < th * 1.6) Y += ((a + b) / 2 - Y) * 0.3; if (next) G[x] = (b + next[0]) >> 1; Q[x] = Y - y0;
+  }
   const thin = F.neck ? Math.min(1, Math.max(F.lim || 0, F.fat * K.hw / (th * z))) : 1, k = z * px, L9 = l - 2 - E[0], Y9 = y0 - E[1], N9 = L + 4 + E[0] + E[2], R9 = RH + E[1] + E[3], g9 = gy + E[1], W = Math.ceil(N9 * k), H = Math.ceil(R9 * k), neck = l + L * F.neck, fade = L * 0.07;
-  const cv = beatQuestWieldCv(W, H, (x) => { if (thin > 0.98) { x.drawImage(t, L9, Y9, N9, R9, 0, 0, W, H); return; } for (let i = 0; i < W; i++) { const u = L9 + i / k, q = Math.max(0, Math.min(1, (u - neck) / fade)), s = thin + (1 - thin) * q * q * (3 - 2 * q); if (s < 1 && G[Math.floor(u)]) { const n9 = G[Math.floor(u)] - Y9, v = H / R9; x.drawImage(t, u, Y9, 1.4 / k, n9, i, g9 * k * (1 - s), 1.4, n9 * v * s); x.drawImage(t, u, Y9 + n9, 1.4 / k, R9 - n9, i, n9 * v, 1.4, (R9 - n9) * v); } else x.drawImage(t, u, Y9, 1.4 / k, R9, i, g9 * k * (1 - s), 1.4, H * s); } });
+  const mid = (u) => (F.true && Q[Math.floor(u)] !== undefined ? Q[Math.floor(u)] + E[1] : g9); // 細くする時の中心。true … 握る所が先から遠い鎌は、ななめの柄にそって細くする(1本の線で細くすると、刃の付け根がゆがむ)
+  const cv = beatQuestWieldCv(W, H, (x) => { if (thin > 0.98) { x.drawImage(t, L9, Y9, N9, R9, 0, 0, W, H); return; } for (let i = 0; i < W; i++) { const u = L9 + i / k, q = Math.max(0, Math.min(1, (u - neck) / fade)), s = thin + (1 - thin) * q * q * (3 - 2 * q); if (s < 1 && G[Math.floor(u)]) { const n9 = G[Math.floor(u)] - Y9, v = H / R9, g9 = mid(u); x.drawImage(t, u, Y9, 1.4 / k, n9, i, g9 * k * (1 - s), 1.4, n9 * v * s); x.drawImage(t, u, Y9 + n9, 1.4 / k, R9 - n9, i, n9 * v, 1.4, (R9 - n9) * v); } else x.drawImage(t, u, Y9, 1.4 / k, R9, i, mid(u) * k * (1 - s), 1.4, H * s); } });
   t.width = t.height = 1; return { cv, k, left: E[0] * k, top: E[1] * k, wide: Math.ceil((L + 4) * k) /* 広げる前の幅 */, gx: (gx - L9) * k, gy: g9 * k, tip: (r - gx) * z, butt: (gx - l) * z, thick: th * z * thin };
 };
 // そばに浮かせる種族(手の輪郭が無い): 置き忘れに見えないよう、自分の力で浮かせていると分かる形にする。武器のまわりのうすい光・握る所を回る光の輪・体から輪へのびる光の糸

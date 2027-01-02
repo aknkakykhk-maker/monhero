@@ -99,7 +99,7 @@ const beatQuestWearLook = (m, arm) => { const w = beatQuestWearOf(m); return w ?
 
 // ── 画面へ出す絵 ──
 // 高い仮面を着けた時に、体の大きさを決める高さ(足もとから・体の絵の1辺 = 1)。いつもの余白の所まで。高い仮面でない時は 0
-const beatQuestWearLid = (w, iw, z, y0, W) => { const K = w && BEAT_QUEST_WEAR_KIDS[w.sp], M = K ? beatQuestWearRoom(iw, K) : 0; return K && beatQuestWearRoom(iw, K, w.ranks) > M ? 1.005 - (y0 - M * z) / W : 0; };
+const beatQuestWearLid = (w, iw, z, y0, W) => { const K = w && BEAT_QUEST_WEAR_KIDS[w.sp], M = K ? beatQuestWearRoom(iw, K) : 0; return K && K.tall && (K.tall['chest-mask'] || {})[w.ranks['chest-mask']] > M ? 1.005 - (y0 - M * z) / W : 0; };
 // 武器を持たない時の1枚(回りの空きは、武器を持つ絵 BEAT_QUEST_GRIP.onBody と同じ)
 const beatQuestWearBody = async (cv, arm, src) => {
   const base = await msxFxLoadImg(src); if (!cv || !base) return null;

@@ -10,7 +10,7 @@ const BEAT_QUEST_WEAR_ON = true;
 // torso: 胴の輪かく [y, 左, 右](上から順・首の付け根→すそ) / cape: 首・肩・外のすその角・背すじのすそ / chain・arm・pin は下 / neck: 肩を包むえりの上の縁・下の縁(真ん中→腕の外側) / chin: 首元の装備の上に出し直す、あごから上
 const BEAT_QUEST_WEAR_KIDS = {
   Mocchi: {
-    face: { x: 510, ex: 139, ey: 219, rx: 29, ry: 31, w: 236, top: 48, chin: 402 }, maskRoom: { t06: 210, t07: 210, t09: 210, t10: 210, t11: 210, t12: 210, t13: 210 },
+    face: { x: 510, ex: 139, ey: 219, rx: 29, ry: 31, w: 236, top: 48, chin: 402 }, tall: { 'chest-mask': { t06: 210, t07: 210, t09: 210, t10: 210, t11: 210, t12: 210, t13: 210 }, 'chest-mantle': { t10: 210 } },
     eyes: [[371.5, 219, 29, 31], [649.5, 219, 29, 31]],
     over: ['M320 298C324 283 350 283 376 281C420 276 446 249 512 249C580 249 602 277 648 282C680 285 702 284 703 299C702 318 650 351 512 351C376 351 324 318 320 298Z'],
     torso: [[384, 322, 707], [430, 304, 728], [500, 288, 746], [600, 281, 753], [700, 285, 750], [850, 312, 726]],
@@ -62,7 +62,7 @@ const BEAT_QUEST_WEAR_KIDS = {
     chain: { x: 580, end: [852, 648], low: 800, z: 0.9, least: 104, ball: [580, 545, 289, 794] }, // ball … 鎖は玉の輪かくの中だけ [真ん中 x, y, 半径, どの高さより上か]
     // least … 飾りの真ん中を、鎖の下へ少なくともこれだけ離す(口に掛からないように)
     cord: [[308, 648], [580, 806], [852, 648]], cordDim: true,
-    arm: { one: true, S: [580, 885], H: [580, 1005], w: [62, 60], mir: 1160, shield: [4.2, -1.16, 1.06], glove: [-92, 196, 50], low: 80 }, // low … 胴着の時、足の輪・布は、すその下に見える所まで下げる
+    arm: { one: true, S: [580, 885], H: [580, 1005], w: [62, 60], mir: 1160, shield: [4.2, -1.16, 1.06], glove: [-92, 196, 50], low: 80, room: 180 }, // low … 胴着の時、足の輪・布は、すその下に見える所まで下げる
     // glove … 足が短いので、手甲だけは [始まり, 長さ, 幅の半分] で長く取る
     pin: { flower: [764, 336, 1.3, 14], plume: [410, 330, -1.12, -26], bow: [586, 284, 1.06, 3], hipR: [690, 782, 0.84, 0], hipL: [796, 708, 0.84, 0], hipM: [592, 806, 0.74, 0] }, // 左は舌に隠れるので、下げる物は2つとも右へ
     pinOn: { 'chest-vest': { hipR: [704, 772, 0.72, 0] }, 'chest-shield': { hipR: [688, 786, 0.74, 0], hipL: [592, 806, 0.74, 0], hipM: [500, 796, 0.74, 0] } }, // 胴着・盾と一緒の時
@@ -231,7 +231,7 @@ function beatQuestWearPins(gear, ranks) {
   if (out['kiki-ribbon'] && beatQuestWearSpec(gear, ranks, 'chest-mask') && !BEAT_QUEST_WEAR_MASK_LOW.has(ranks['chest-mask'])) out['kiki-ribbon'] = free.head.includes('flower') ? 'bowR' : free.head.includes('plume') ? 'bowL' : 'bowS';
   return out;
 }
-const beatQuestWearRoom = (W, K, ranks = null) => Math.round(Math.max(W * 0.12, (K && K.room) || 0, ranks && K && K.maskRoom && K.maskRoom[ranks['chest-mask']] || 0)); // 体の絵の回りの余白。room … 絵が体でいっぱいの子・maskRoom … 角や飾りが高い仮面の時だけ広げる(頭が絵の上の端にある子)
+const beatQuestWearRoom = (W, K, ranks = null) => Math.round(Math.max(W * 0.12, (K && K.room) || 0, ...(ranks && K && K.tall ? Object.entries(K.tall).map(([n, v]) => v[ranks[n]] || 0) : []))); // 体の絵の回りの余白。room … 絵が体でいっぱいの子・tall … 角が高い仮面・房の長い外套の時だけ広げる(頭と足が絵の端にある子)
 // 腕の付け根・向き(弧度)・長さの割合。side 1 = 絵の右の腕(表の S・H)/ 0 = 絵の左の腕(左右を返すか、左右で形がちがう子は arm.L)
 const beatQuestWearArm = (K, side) => { const { S, H, mir, L } = K.arm, f = side ? [S, H] : L || [[mir - S[0], S[1]], [mir - H[0], H[1]]], len = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]); return { S: f[0], H: f[1], a: Math.atan2(f[1][1] - f[0][1], f[1][0] - f[0][0]), z: !side && L ? len(...L) / len(S, H) : 1 }; };
 const beatQuestWearFine = (sp) => BEAT_QUEST_WEAR_KIDS[sp].fine || BEAT_QUEST_WEAR_FINE;

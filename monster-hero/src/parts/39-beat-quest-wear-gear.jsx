@@ -122,7 +122,7 @@ const BEAT_QUEST_WEAR_GEAR = {
   'arm-band': {
     U: { keep: [[108, 116], [126, 102], [150, 94], [196, 74], [218, 132], [192, 152], [224, 204], [186, 208], [170, 190], [130, 230], [102, 216], [118, 160], [106, 150]], at: [['o', 136, 128, 60, 0, 0.34, 0.92]] },
     t08: { keep: [[58, 78], [112, 60], [165, 42], [218, 42], [220, 112], [190, 122], [220, 175], [214, 218], [150, 218], [120, 170], [60, 228], [22, 218], [22, 160], [90, 130], [48, 122]], at: [['o', 140, 92, 60, 0.1, 0.36, 0.88]] },
-    t14: { far: 130, keep: [[16, 56], [60, 70], [105, 50], [135, 16], [165, 45], [215, 4], [228, 80], [190, 110], [236, 170], [218, 240], [185, 240], [150, 130], [118, 130], [70, 244], [30, 240], [16, 170], [80, 110], [24, 95]], at: [['o', 135, 72, 60, 0, 0.36, 0.86]] },
+    t14: { keep: [[16, 56], [60, 70], [105, 50], [135, 16], [165, 45], [215, 4], [228, 80], [190, 110], [236, 170], [218, 240], [185, 240], [150, 130], [118, 130], [70, 244], [30, 240], [16, 170], [80, 110], [24, 95]], at: [['o', 135, 72, 60, 0, 0.36, 0.86]] },
   },
 };
 
@@ -264,7 +264,7 @@ const beatQuestWearOneX = (a) => { const m = Math.abs(a), d = (m <= 1 ? m * 139 
   }
   for (const [r, v] of Object.entries(BEAT_QUEST_WEAR_CHAIN)) G['chest-pendant'][r] = { keep: v.keep, wide: v.wide, at: [...v.ch.map(([x, y, a]) => [x, y, a, 0]), ...v.o.map(([x, y, q, b, z]) => ['o', x, y, q, 0, b, z]), ...(v.to || [])] };
   for (const [r, v] of Object.entries(BEAT_QUEST_WEAR_BANGLE)) G['arm-bangle'][r] = { both: true, keep: v.keep, at: [...flip(v.r), ['o', v.o[0], v.o[1], v.o[2], 0, v.o[3], v.o[4]], ...flip(v.d), v.b] };
-  for (const [r, [x, y, z, keep]] of Object.entries(BEAT_QUEST_WEAR_BOW)) G['arm-band'][r] = { keep, ...(/^t(07|1[1-4])$/.test(r) ? { far: 130 } : null) /* リボンの先が長い物 */, at: [['o', x, y, 60, 0, 0.36, z]] };
+  for (const [r, [x, y, z, keep]] of Object.entries(BEAT_QUEST_WEAR_BOW)) G['arm-band'][r] = { keep, at: [['o', x, y, 60, 0, 0.36, z]] };
   G['arm-ring'] = {};
   for (const [r, [x, y, R, gx, gy, q]] of Object.entries(BEAT_QUEST_WEAR_RING)) {
     const l = Math.hypot(gx - x, gy - y), dx = (gx - x) / l, dy = (gy - y) / l, on = (p, d) => [x - dy * p * R + dx * d * R, y + dx * p * R + dy * d * R]; // p 輪の横・d 宝石の側
@@ -289,4 +289,6 @@ const beatQuestWearOneX = (a) => { const m = Math.abs(a), d = (m <= 1 ? m * 139 
       G[name][r] = move(P);
     }
   }
+  // 目印から遠くまで布・房・リボンが垂れる絵。描く範囲(39-beat-quest-wear.jsx の beatQuestWearWarp)を広げる。広げないと、先がまっすぐ切れる
+  for (const [name, L] of [['chest-mantle', 't10 t11 t12 t13'], ['chest-mask', 't06 t14'], ['arm-band', 't05 t06 t07 t08 t09 t10 t11 t12 t13 t14'], ['arm-ring', 't11 t14']]) for (const r of L.split(' ')) { const v = G[name][r]; for (const q of v.back ? [v.back] : v.one ? [v, v.one] : [v]) q.far = name === 'chest-mantle' ? 200 : 150; }
 })();
