@@ -1,0 +1,5 @@
+process.env.BQ_ALL31='1';const fs=require('fs'),R='/home/user/monhero/';
+const{Q}=require(R+'tools/mode/beat-quest-measure'),{rankOf}=require(R+'tools/mode/beat-quest-tech-rank');
+const b=fs.readFileSync(R+'monster-hero/src/parts/39-beat-quest-bout.jsx','utf8'),i=b.indexOf('const BEAT_QUEST_ARM_MOTION = '),M=Function(b.slice(i,b.indexOf('\n});',i)+4)+';return BEAT_QUEST_ARM_MOTION')();
+const can=fs.readFileSync(R+'monster-hero/src/parts/39-beat-quest-arm-can.jsx','utf8');const CAN=Function("const BEAT_QUEST_NEW4_ON=true;"+can.slice(0,can.indexOf('const beatQuestArmCan ='))+';return BEAT_QUEST_ARM_CAN')();
+for(const s of ['Mocchi','Tiger','Suezo']){const rk=rankOf(s);console.log('==',s,'能',JSON.stringify(CAN[s]||'全部'));for(const k in Q.BEAT_QUEST_ARM_TRIAL[s]){const S=Q.BEAT_QUEST_ARM_TRIAL[s][k],L=M[s][k]||M[s][k.slice(0,-1)]||M[s].default,ok=!CAN[s]||CAN[s].includes(k.slice(0,-1));console.log((ok?'':'×')+k,L.map((m,j)=>`${S[j+2][0]}(${S[j+2][1]})=${m}<${rk.get(m.replace('bq:',''))||'-'}>`).join(' | '))}}
