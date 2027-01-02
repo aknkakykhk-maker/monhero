@@ -3224,7 +3224,7 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx, before = false, arm = null) =
     const reach = arm ? document.createElement('canvas') : null, w = full.width; if (reach) { reach.width = reach.height = 120; try { reach.getContext('2d').drawImage(full, 0, 0, 120, 120); } catch (_) { /* 測れない時は表だけ */ } }
     const url = await beatQuestCanvasUrl(full);
     if (url && reach && typeof beatQuestBodyReachPut === 'function') beatQuestBodyReachPut(url, reach, 120 * side / w); if (reach) reach.width = 0;
-    if (url && typeof beatQuestIdleKeep === 'function') beatQuestIdleKeep(url, { sp, side, art: !before, rear: !!(arm && arm.rear), plain: info && info.plain, make, bare: () => bakeDyedMonsterCanvas({ baseId: sp, src: artSrc, masuColors: dyeOf(cs), plainPlace: true }, side) }); // 待機で揺らす時に、部位を切り分けるための作り方(39-beat-quest-idle.jsx)。ここでは何も描かない
+    if (url && typeof beatQuestIdleKeep === 'function') beatQuestIdleKeep(url, { sp, side, art: !before, rear: !!(arm && arm.rear), armed: !!arm, plain: info && info.plain, make, bare: () => bakeDyedMonsterCanvas({ baseId: sp, src: artSrc, masuColors: dyeOf(cs), plainPlace: true }, side) }); // 待機で揺らす時に、部位を切り分けるための作り方(39-beat-quest-idle.jsx)。ここでは何も描かない
     return url;
   };
   const p = beatQuestArtQueue.then(job).catch(() => null);

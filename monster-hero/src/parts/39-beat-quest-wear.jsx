@@ -595,7 +595,7 @@ async function beatQuestWearStill(arm, x, body, pic, iw, ih, z, x0, y0) {
   put(L.back, lift);
   arm.rear = !!L.back; if (arm.split && L.back) { const c = beatQuestWearCv(x.canvas.width, x.canvas.height); c.drawImage(x.canvas, 0, 0); arm.split.back = c.canvas; x.save(); x.resetTransform(); x.clearRect(0, 0, x.canvas.width, x.canvas.height); x.restore(); } // 待機で揺らすために、体の後ろの分だけを別にする(39-beat-quest-idle.jsx)
   body(x); if (!hand && !tail) front();
-  if (w.gear['chest-mask'] && K9.how === 'tongue') { const n = x.canvas, a = beatQuestWearCv(n.width, n.height, true), b = beatQuestWearCv(n.width, n.height, true), m = x.getTransform(); a.setTransform(m); b.setTransform(m); pic(a); body(b); beatQuestWearClean(a.canvas, b.canvas); x.save(); x.resetTransform(); x.drawImage(a.canvas, 0, 0); x.restore(); } else pic(x);
+  if (w.gear['chest-mask'] && K9.how === 'tongue') { const n = x.canvas, a = beatQuestWearCv(n.width, n.height, true), b = beatQuestWearCv(n.width, n.height, true), m = x.getTransform(); a.setTransform(m); b.setTransform(m); pic(a); body(b); beatQuestWearClean(a.canvas, b.canvas); x.save(); x.resetTransform(); x.drawImage(a.canvas, 0, 0); x.restore(); } else if (arm.split && 'held' in arm.split && K9.how === 'mouth') { const c = beatQuestWearCv(x.canvas.width, x.canvas.height); c.setTransform(x.getTransform()); c.imageSmoothingQuality = 'high'; pic(c); arm.split.held = c.canvas; } else pic(x); // split … 待機の動きが、くわえた武器を頭と一緒に動かすために、別の1枚で受け取る
   if (hand || tail) front();
   return true;
 }
