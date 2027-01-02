@@ -1,0 +1,1 @@
+await T(2500); for (const t of [0, 900]) { await ev((t) => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = t; } }, t); await T(300); await page.locator('.road-sign.open').scrollIntoViewIfNeeded(); await page.screenshot({ path: process.env.PX + '-' + t + '.png' }); }
