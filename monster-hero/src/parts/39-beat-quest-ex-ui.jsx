@@ -10,12 +10,12 @@ const BEAT_QUEST_EX_CSS = `
 /* 光の束(r1226-908・絵は tools/art-sources/beat-quest-ex-beam/make.py)。--v ためた割合・--r 育ちの段(0〜3)。形の絵にモンスターの色を流し、白い芯を重ねる。先はぼかして、光(.tip)を置く */
 .bqx-g .tube::before{content:'';position:absolute;inset:0;background:url('images/ui/beat-quest-fx/ex-beam-core.webp') 0 66.7%/100% 400%;opacity:.1}.bqx-g .tube i{position:absolute;inset:0}.bqx-g .beam{--x:calc(var(--v,0)*100%);-webkit-mask:linear-gradient(90deg,#000 calc(var(--x) - 15px),#0000 calc(var(--x) + 1px));mask:linear-gradient(90deg,#000 calc(var(--x) - 15px),#0000 calc(var(--x) + 1px));transform-origin:0 50%}
 .bqx-g.full .beam{-webkit-mask:none;mask:none}.bqx-g .tube .hue{background:linear-gradient(#ffffff59,#fff0 42%,#0000 62%,#0005),var(--c);-webkit-mask:url('images/ui/beat-quest-fx/ex-beam-tint.webp') 0 calc(var(--r)*100%/3)/100% 400%;mask:url('images/ui/beat-quest-fx/ex-beam-tint.webp') 0 calc(var(--r)*100%/3)/100% 400%}
-.bqx-g .tube .core{background:url('images/ui/beat-quest-fx/ex-beam-core.webp') 0 calc(var(--r)*100%/3)/100% 400%}.bqx-g .tube .glow{background:linear-gradient(#0000,var(--c) 50%,#0000);opacity:calc(.16 + .13*var(--r))}
+.bqx-g .tube .core{background:url('images/ui/beat-quest-fx/ex-beam-core.webp') 0 calc(var(--r)*100%/3)/100% 400%}.bqx-g .tube .glow{background:linear-gradient(#0000 22%,var(--c) 50%,#0000 78%);opacity:calc(.12 + .1*var(--r))}
 .bqx-g .beam.grow{animation:bqxGrow .42s ease-out both}.bqx-g .beam.r2{animation-name:bqxGrow2}.bqx-g .beam.r3{animation-name:bqxGrow3}
-.bqx-g .tube .flow{width:200%;right:auto;background:url('images/ui/beat-quest-fx/ex-beam-flow.webp') 0 0/50% 100%;animation:bqxFlow 4.4s linear infinite}
+.bqx-g .tube .flow{width:200%;right:auto;background:url('images/ui/beat-quest-fx/ex-beam-flow.webp') 0 0/50% 100%;animation:bqxFlow 3.7s linear infinite}
 .bqx-g .tube .gain{background:var(--c);opacity:.3;transform:scaleX(var(--v,0));transform-origin:0 50%}
 .bqx-g .tube u{position:absolute;top:0;bottom:0;width:1.5px;background:linear-gradient(#e9bd6c 0 16%,#0a050366 16% 84%,#e9bd6c 84%)}
-.bqx-g .tip{position:absolute;z-index:1;top:50%;width:54px;height:54px;margin:-27px 0 0 -29px;background:url('images/ui/beat-quest-fx/ex-beam-tip.webp') center/contain no-repeat,radial-gradient(closest-side,var(--c),#0000 78%);scale:calc(.62 + .17*var(--r));pointer-events:none}
+.bqx-g .tip{position:absolute;z-index:1;top:50%;width:46px;height:46px;margin:-23px 0 0 -25px;background:url('images/ui/beat-quest-fx/ex-beam-tip.webp') center/contain no-repeat,radial-gradient(closest-side,var(--c),#0000 78%);scale:calc(.62 + .17*var(--r));pointer-events:none}
 .bqx-g em,.bqx-g b{position:relative;z-index:3;flex:none;-webkit-text-stroke:3.5px #160a05;paint-order:stroke;text-shadow:0 1px 3px #160a05,0 0 5px #160a05}
 .bqx-g em{font-size:19px;font-style:italic;letter-spacing:-.5px}.bqx-g b{font-size:22px;font-variant-numeric:tabular-nums}.bqx-g b small{font-size:12px;margin-left:1px}
 .bqx-g .up{position:absolute;z-index:4;left:52%;top:-3px;translate:-50% -50%;font-size:17px;line-height:1;color:#ffe25c;-webkit-text-stroke:5px #160a05;paint-order:stroke;animation:bqxUp 1.5s ease-out both}
@@ -77,7 +77,7 @@ button.bqx-g[aria-pressed=true] .tube{box-shadow:0 0 0 2px #fff,0 0 0 5px #ffc62
 @container bqpf (max-height:150px){.bqp-main:not(.bqp-wide):is(:has(.bqx-p),[data-bqlo]) .bqp-field>:is(.bqp-allies,.bqp-foe-art,.bqp-sub:not(:has(>.big)),.bqp-order),.bqp-main:not(.bqp-wide):is(:has(.bqx-p),[data-bqlo]) .bqp-field>.bqp-sub>:not(.big){display:none}.bqp-main:not(.bqp-wide):is(:has(.bqx-p),[data-bqlo]) .bqp-field>.bqp-sub::after{content:none}}
 @container bqpf (max-height:72px){.bqp-main:not(.bqp-wide) .bqp-field>.bqp-sub{display:none}}
 @keyframes bqxFlow{from{transform:translateX(-50%)}to{transform:none}}@keyframes bqxGrow{0%{transform:scaleY(.5)}45%{transform:scaleY(1.32)}100%{transform:none}}@keyframes bqxGrow2{0%{transform:scaleY(.5)}45%{transform:scaleY(1.32)}100%{transform:none}}@keyframes bqxGrow3{0%{transform:scaleY(.5)}45%{transform:scaleY(1.32)}100%{transform:none}}@keyframes bqxPop{0%{scale:.5}38%{scale:1.5}66%{scale:.92}100%{scale:1}}@keyframes bqxPulse{to{color:#fff}}@keyframes bqxZap{to{transform:translateX(-100%)}}@keyframes bqxUp{0%{transform:translateY(16px) scale(.5);opacity:0}16%{transform:translateY(-3px) scale(1.35);opacity:1}30%,75%{transform:none;opacity:1}to{transform:translateY(-6px);opacity:0}}@keyframes bqxBang{0%{opacity:.95}to{opacity:0}}@keyframes bqxStar{0%{transform:scale(.3);opacity:1}30%{transform:scale(1.25);opacity:1}to{transform:scale(1.5);opacity:0}}@keyframes bqxSpin{to{transform:rotate(90deg) scale(1.12)}}
-@container bqcamp (max-height:655px){.bqv-camp .bqp-main:not(.bqp-wide):has(.bqx-g) .bqv-turn-cue{top:21%}.bqx-g{min-height:26px;margin-top:3px}.bqx-g em{font-size:15px}.bqx-g b{font-size:16px}.bqx-g :is(em,b){-webkit-text-stroke-width:3px}.bqx-g .up{font-size:14px}.bqx-g .tip{width:44px;height:44px;margin:-22px 0 0 -24px}.bqp-mem:has(.bqx-g) .marks{height:14px;overflow:hidden}}
+@container bqcamp (max-height:655px){.bqv-camp .bqp-main:not(.bqp-wide):has(.bqx-g) .bqv-turn-cue{top:21%}.bqx-g{min-height:26px;margin-top:3px}.bqx-g em{font-size:15px}.bqx-g b{font-size:16px}.bqx-g :is(em,b){-webkit-text-stroke-width:3px}.bqx-g .up{font-size:14px}.bqx-g .tip{width:38px;height:38px;margin:-19px 0 0 -21px}.bqp-mem:has(.bqx-g) .marks{height:14px;overflow:hidden}}
 /* 縦の低い画面: 満タンになっても隊の札の高さを変えない(変わると戦場が最大26px低くなる)。押せる広さは44pxのまま、上下の余りを前後の行に重ね、見える板(tube・zap)だけを満ちる前と同じ場所に描く */
 @container bqcamp (max-height:655px) and (max-aspect-ratio:1/1){.bqx-g.full em{font-size:17px}.bqx-g.full b{font-size:14px;letter-spacing:0}.bqp-main:not(.bqp-wide) .bqp-mem .bqx-g.full{--in:9px;margin:-5px -3px -6px}.bqx-g.full .tube,.bqx-g.full .bang{inset:var(--in,0) 0}.bqx-g.full .zap{inset:calc(var(--in,0px) - 3px) -5px}.bqp-main:not(.bqp-wide) .bqp-mem:has(.bqx-g.full) .marks{height:12px;margin-top:0;position:relative;z-index:4;pointer-events:none}}
 @container bqcamp (max-height:655px) and (max-aspect-ratio:1/1){.bqx-s{--sh:178px}.bqx-s.n3{--sh:150px}.bqx-s .tt .dm b{font-size:24px}.bqx-p>.fxs{--f:20px}.bqx-p .fxs p{min-height:22px;grid-template-columns:var(--f) minmax(0,1fr)}.bqx-p .fxs small{display:none}.bqx-p .fxs span{font-size:11px;line-height:1.2}.bqx-p .fire{--fh:46px;font-size:20px}.bqx-p .fire.n3{--fh:48px;font-size:21px}}
@@ -95,10 +95,10 @@ const beatQuestExZap = (() => {
     let r = 20261224; const rnd = () => { r = (r * 1103515245 + 12345) % 2147483648; return r / 2147483648; }; let d = '', thin = '';
     const bolt = (x0, y0, x1, y1, n, amp) => { let p = `M${x0.toFixed(1)} ${y0.toFixed(1)}`; for (let k = 1; k <= n; k++) { const t = k / n, off = k === n ? 0 : (rnd() - 0.5) * amp; p += `L${(x0 + (x1 - x0) * t + (k === n ? 0 : (rnd() - 0.5) * 5)).toFixed(1)} ${(y0 + (y1 - y0) * t + off).toFixed(1)}`; } return p; };
     for (let f = 0; f < 8; f++) { const X = f * 160, big = f < 5;
-      if (big) { const top = f % 2 === 0, a = 6 + rnd() * 20, b = 128 + rnd() * 26, y = top ? 13 : 57; d += bolt(X + a, y, X + b, y + (rnd() - 0.5) * 10, 9, 17); if (f % 3 === 0) d += bolt(X + 14 + rnd() * 20, 58, X + 120 + rnd() * 26, 12, 8, 18); }
+      if (big) { const top = f % 2 === 0, a = 6 + rnd() * 20, b = 128 + rnd() * 26, y = top ? 13 : 57; d += bolt(X + a, y, X + b, y + (rnd() - 0.5) * 10, 9, 17); }
       for (let k = 0; k < (big ? 7 : 6); k++) { const x = X + 12 + rnd() * 134, up = rnd() < 0.5, y = up ? 14 : 56; thin += bolt(x, y, x + (rnd() - 0.5) * 18, up ? 2 + rnd() * 5 : 63 + rnd() * 5, 3, 7); } }
     const line = (p, w, col, o) => `<path d="${p}" stroke="${col}" stroke-width="${w}" stroke-opacity="${o}"/>`;
-    return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="70" viewBox="0 0 1280 70" preserveAspectRatio="none"><g fill="none" stroke-linejoin="bevel">${line(d, 12, c, 0.38)}${line(d, 7, c, 0.95)}${line(d, 3, '#fff', 1)}${line(thin, 5.5, c, 0.95)}${line(thin, 2.2, '#fff', 1)}</g></svg>`)}")`;
+    return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="70" viewBox="0 0 1280 70" preserveAspectRatio="none"><g fill="none" stroke-linejoin="bevel">${line(d, 8, c, 0.3)}${line(d, 4.4, c, 0.9)}${line(d, 1.8, '#fff', 1)}${line(thin, 3.8, c, 0.9)}${line(thin, 1.5, '#fff', 1)}</g></svg>`)}")`;
   };
   return (c) => { if (!made.has(c)) made.set(c, make(c)); return made.get(c); };
 })();
@@ -114,7 +114,7 @@ const useBeatQuestExRise = (id, v, wait) => {
      set({ from, at: from, up: v - from, bang: false });
     const tick = () => { const t = Math.max(0, Math.min(1, (performance.now() - t0) / T)), at = from + (v - from) * ease(t); cur.current = at; set({ from, at, up: v - from, bang: full && t >= 1 });
       if (t < 1) { raf = requestAnimationFrame(tick); return; }
-      if (full && typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') Audio_.fgPlaySeFile(beatQuestSeFile('k-bolt-1'), { db: BEAT_QUEST_SE.master - 6, now: true });
+      if (full) beatQuestExFullSe();
       end = setTimeout(() => set({ from: v, at: v, up: 0, bang: false }), 900); };
     raf = requestAnimationFrame(tick); return () => { cancelAnimationFrame(raf); clearTimeout(end); };
   }, [id, v, wait]);

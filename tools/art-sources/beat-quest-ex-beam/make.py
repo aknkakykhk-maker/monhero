@@ -5,10 +5,11 @@
 #   ex-beam-core.webp … 同じ束の、白く光る芯と火花。上に重ねる
 #   ex-beam-flow.webp … 満タンの間、ゆっくり流れる光。左右の端がつながる
 #   ex-beam-tip.webp  … 束の先の光
+#   2つ目の引数で束の太さ: futo(前の見本)・naka・hoso。育ちは太さより、筋の数・芯の白さ・明るさで見せる(社長 r1226-946「そんなに太くないほうがいいかも」)
 import sys, math
 import numpy as np
 from PIL import Image
-OUT = sys.argv[1]
+OUT = sys.argv[1]; KIND = sys.argv[2] if len(sys.argv) > 2 else 'hoso'
 W, H, Q = 504, 156, 2              # 1段の大きさ(画面 126x39 の4倍)。Q倍で描いて縮める
 w, h = W * Q, H * Q
 X, Y = np.meshgrid(np.arange(w) / w, (np.arange(h) + .5) / h * 2 - 1)   # x 0..1 / y -1..1
@@ -78,14 +79,19 @@ def save(name, alpha, rgb=(255, 255, 255), q=86):
     Image.fromarray(im).save(f'{OUT}/{name}.webp', quality=q, method=6, alpha_quality=q)
     print(name, im.shape[1], im.shape[0])
 
-S = [stage(.36, 2, 2, .045, .34, 0, 11), stage(.62, 3, 5, .070, .40, 2, 12), stage(.88, 4, 8, .095, .46, 3, 13), stage(1.04, 5, 11, .130, .56, 5, 14)]
+# stage(振れ幅, 筋, 細い筋, 芯, 体の明るさ, 火花, 種)
+S = [stage(*a) for a in {
+    'futo': [(.36, 2, 2, .045, .34, 0, 11), (.62, 3, 5, .070, .40, 2, 12), (.88, 4, 8, .095, .46, 3, 13), (1.04, 5, 11, .130, .56, 5, 14)],
+    'naka': [(.26, 2, 1, .040, .30, 0, 11), (.40, 3, 4, .058, .42, 2, 12), (.54, 4, 7, .076, .52, 3, 13), (.64, 5, 10, .098, .62, 5, 14)],
+    'hoso': [(.18, 2, 1, .034, .30, 0, 11), (.27, 3, 3, .050, .44, 2, 12), (.35, 4, 6, .066, .56, 3, 13), (.42, 5, 9, .086, .70, 5, 14)],
+}[KIND]]; FLOW = {'futo': 1, 'naka': .66, 'hoso': .46}[KIND]
 save('ex-beam-tint', np.vstack([small(a) for a, _ in S]))
 save('ex-beam-core', np.vstack([small(b) for _, b in S]), (255, 253, 240))
 
 # 流れる光: すい星のような筋が、うねりながら3つ。端はつながる
 f = np.zeros((h, w))
 for k, (f0, a, c, L) in enumerate([(1, .62, .30, .26), (2, .74, .66, .20), (1, .40, .93, .22)]):
-    y = wave(f0, k * 2.1 + .6, a, True)
+    y = wave(f0, k * 2.1 + .6, a * FLOW, True)
     d = (c - X) % 1                                                                 # 頭から後ろへの遠さ
     m = np.clip(1 - d / L, 0, 1) ** 1.6 * np.clip(d / .012, 0, 1)
     f += m * line(y, .050 - .008 * k, .45)

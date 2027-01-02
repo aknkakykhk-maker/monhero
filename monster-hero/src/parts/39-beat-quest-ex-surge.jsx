@@ -3,9 +3,12 @@
 //   見た目と音だけ。選ぶ・撃つ・戻すのは待たせない(出ている間も押せる)。1回で終わり、キャンバスは手放す
 const BEAT_QUEST_EX_SURGE_T = Object.freeze({ go: 185, hit: 315, end: 740, off: 420 });
 const BEAT_QUEST_EX_SURGE_AT = new Map(); // モンスターがいた所(取り消した時に、そこから戻す)
-// 押した操作の中で鳴らす(iPhone)。n … いま選んでいる数。音は tools/art-sources/battle-se/beatquest-ex-up.py
-const BEAT_QUEST_EX_SURGE_SE = Object.freeze(['ex-up-1', 'ex-up-2', 'ex-up-3', 'ex-off']);
-const beatQuestExSurgeSe = (on, n) => { if (typeof Audio_ !== 'object' || !Audio_ || typeof Audio_.fgPlaySeFile !== 'function') return; Audio_.fgPlaySeFile(beatQuestSeFile(on ? `ex-up-${Math.max(1, Math.min(3, n))}` : 'ex-off'), { db: BEAT_QUEST_SE.master + (on ? 1 : 0), now: true, wanted: beatQuestSeSoon() }); };
+// 押した操作の中で鳴らす(iPhone)。n … いま選んでいる数。音は tools/art-sources/battle-se/beatquest-ex.py(当たる音の頭 = 0.30秒。hit とそろえてある)
+const BEAT_QUEST_EX_SURGE_SE = Object.freeze(['ex-up-1', 'ex-up-2', 'ex-up-3', 'ex-off', 'ex-full']);
+// 満タンになった時。2体・3体が同じ瞬間に満ちたら、1回だけ鳴らす(重なると大きくなりすぎる)
+let beatQuestExFullAt = -1e9;
+const beatQuestExFullSe = () => { const now = performance.now(); if (now - beatQuestExFullAt < 120 || typeof Audio_ !== 'object' || !Audio_ || typeof Audio_.fgPlaySeFile !== 'function') return; beatQuestExFullAt = now; Audio_.fgPlaySeFile(beatQuestSeFile('ex-full'), { db: BEAT_QUEST_SE.master + 2, now: true }); };
+const beatQuestExSurgeSe = (on, n) => { if (typeof Audio_ !== 'object' || !Audio_ || typeof Audio_.fgPlaySeFile !== 'function') return; Audio_.fgPlaySeFile(beatQuestSeFile(on ? `ex-up-${Math.max(1, Math.min(3, n))}` : 'ex-off'), { db: BEAT_QUEST_SE.master + (on ? 3 : 2), now: true, wanted: beatQuestSeSoon() }); };
 const beatQuestExGlow = (() => { const made = new Map(); return (c) => { if (!made.has(c)) { if (made.size > 8) made.clear(); const k = document.createElement('canvas'); k.width = k.height = 64; const g = k.getContext('2d'), a = g.createRadialGradient(32, 32, 0, 32, 32, 32); a.addColorStop(0, '#ffffff'); a.addColorStop(0.18, '#fff6d8'); a.addColorStop(0.42, `${c}b0`); a.addColorStop(1, `${c}00`); g.fillStyle = a; g.fillRect(0, 0, 64, 64); made.set(c, k); } return made.get(c); }; })();
 // surge … { i 隊員, on 選んだか, list 選んでいる並び(取り消した時は、残りの並び) }
 //   ゲージの中で縮んだ束が走り抜け(CSS・go まで)、右の端から飛び出して、うねりながらモンスターへ届く(hit)。先に選んでいたゲージからも一緒に飛ぶので、重ねるほど束が増える
