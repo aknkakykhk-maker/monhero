@@ -1,5 +1,7 @@
 # HANDOFF: 武器の熟練のランク5の動き(ジュクレンくん9 → 次の会話)
 
+> **続きは [5](beat-quest-jukuren-kumi-5-2027-01-02.md)**(ジュクレンくん10)。下の「残り」の攻撃の技は全部できた
+
 読む順: `CLAUDE.md` → この1枚 → 前のメモ([3](beat-quest-jukuren-kumi-3-2027-01-02.md))の「ランク5の動きの作り方」。技の名前は [NAMES.md](../beat-quest-jukuren-kumi-2027-01-02/NAMES.md)。
 
 ## いま
