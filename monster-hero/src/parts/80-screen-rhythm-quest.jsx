@@ -748,22 +748,28 @@ const beatQuestSetTechs = (sp, ids) => BEAT_QUEST_STORE.update((s) => {
   return { party: { ...s.party, techs } };
 });
 // 勝った戦いのあと、次の戦いへ(体力は持ち越し)
-//   替える更新が断られた・遅れた時は、幕を閉じたまま少し待ってやり直す。それでも進めなければ、倒した敵の板に知らせを出す(黙って前の画面へ戻さない)
-//   やり直しで2回進む事は無い: もう次の戦いが始まっていれば、beatQuestRunNext は何も変えない
-const BEAT_QUEST_NEXT_LOST = { key: '', on: null }, BEAT_QUEST_NEXT_TRIES = Object.freeze([250, 600, 1200]), BEAT_QUEST_NEXT_MS = 8000;
+// 戦いへ替える更新が断られた時(ほかの窓が保存の鍵を持っている・一時の読み書きの失敗)は、少し待ってやり直す。幕の裏で使う
+//   put(said) … 更新を1回行う。中の関数の答えは said に通す: 「できない」(null)と答えた時は、断られたのではないので、やり直さない
+//   断られた更新は何も書いていない。書けていたのに断られたと返っても、やり直しは中の関数が今の状態を見て決めるので、2回は入らない
+//   返す値 … true 替わった・false できない・null やり直しても断られた
+const BEAT_QUEST_SURE_TRIES = Object.freeze([250, 600, 1200]), BEAT_QUEST_SURE_MS = 8000;
+const beatQuestSure = async (put) => {
+  const store = BEAT_QUEST_STORE, from = Date.now();
+  for (let i = 0; ; i++) {
+    let no = false; if (await put((v) => { no = !v; return v; })) return true;
+    if (no || store !== BEAT_QUEST_STORE) return false;
+    if (i >= BEAT_QUEST_SURE_TRIES.length || Date.now() - from > BEAT_QUEST_SURE_MS) return null;
+    await new Promise((r) => setTimeout(r, BEAT_QUEST_SURE_TRIES[i])); if (store !== BEAT_QUEST_STORE) return false;
+  }
+};
+//   それでも進めなければ、倒した敵の板に知らせを出す(黙って前の画面へ戻さない)。もう次の戦いが始まっていれば、beatQuestRunNext は何も変えない
+const BEAT_QUEST_NEXT_LOST = { key: '', on: null };
 const beatQuestNextKey = (b) => (b && b.run && b.over === 'win' ? `${b.run.seed}|${b.run.step}|${b.run.nextPhase || 0}` : '');
 const beatQuestNextNote = (key) => { BEAT_QUEST_NEXT_LOST.key = key; if (typeof BEAT_QUEST_NEXT_LOST.on === 'function') BEAT_QUEST_NEXT_LOST.on(); };
 const beatQuestRunAdvance = async () => {
-  const store = BEAT_QUEST_STORE, b = store.get().battle, key = beatQuestNextKey(b), here = () => store === BEAT_QUEST_STORE;
-  const put = () => BEAT_QUEST_STORE.update((s) => (s.battle ? { battle: beatQuestRunNext(s.battle, beatQuestFieldParty(s.party, s.starter), beatQuestEquipOf(s, !!(s.battle.run?.story || s.battle.run?.train))) } : null));
-  const ok = await beatQuestCut({ foe: beatQuestCutNextFoe(b), quick: !!(b?.run?.lap || b?.run?.train), wait: 20000 }, async () => {
-    for (let i = 0, from = Date.now(); ; i++) {
-      if (await put()) return true;
-      if (!here() || !key || beatQuestNextKey(store.get().battle) !== key || i >= BEAT_QUEST_NEXT_TRIES.length || Date.now() - from > BEAT_QUEST_NEXT_MS) return false;
-      await new Promise((r) => setTimeout(r, BEAT_QUEST_NEXT_TRIES[i])); if (!here()) return false;
-    }
-  });
-  if (here()) beatQuestNextNote(!ok && key && beatQuestNextKey(store.get().battle) === key ? key : '');
+  const store = BEAT_QUEST_STORE, b = store.get().battle, key = beatQuestNextKey(b);
+  const ok = await beatQuestCut({ foe: beatQuestCutNextFoe(b), quick: !!(b?.run?.lap || b?.run?.train) }, () => beatQuestSure((said) => BEAT_QUEST_STORE.update((s) => said(s.battle ? { battle: beatQuestRunNext(s.battle, beatQuestFieldParty(s.party, s.starter), beatQuestEquipOf(s, !!(s.battle.run?.story || s.battle.run?.train))) } : null))));
+  if (store === BEAT_QUEST_STORE) beatQuestNextNote(!ok && key && beatQuestNextKey(store.get().battle) === key ? key : '');
   return ok;
 };
 // 落とし物を1つ受け取る(戦いのあと・1回だけ)。持ち物が上限なら受け取らない(勝手に外さない・ミハリの指摘)。捨ててから受け取るか、受け取らずに進む
@@ -1523,13 +1529,18 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
   const cont = rec ? await beatQuestResumeAsk(rec, no) : false;
   if (!here()) return false;
   if (rec && !cont) await BEAT_QUEST_RESUME.edit(() => null);
-  if (cont && rec.at === 'run' && await beatQuestResumeGo(rec)) return true;
+  if (cont && rec.at === 'run') {
+    const ok = await beatQuestResumeGo(rec); if (ok) return true;
+    // 保存が断られただけの時は、続きを捨てて話の始めからにしない。知らせて、もう一度選べるようにする
+    if (ok === null && here()) { beatQuestStartFail('続きを始められませんでした。', () => { void beatQuestStoryBegin(no, tier, skip, previous, replayStory).then((v) => { if (!v) beatQuestStartFail('話を始められませんでした。', () => { void beatQuestStoryBegin(no, tier, skip, previous, replayStory); }); }); }); return true; }
+  }
   // 敵の並びの種は、お話の前に決める。お話を読んでいる間に、1戦目の当たりの音を先に取り寄せる(r1226-220。戦いを開いてからだと、4G の最初の1手に間に合わない)
   const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
   const early = () => { try { if (typeof beatQuestEncounterWarm === 'function') beatQuestEncounterWarm(firstFoe(false)); beatQuestCutSeLoad(['foe', 'first']); const s = BEAT_QUEST_STORE.get(), at = beatQuestStoryAt(no); if (s.starter && beatQuestPolishOn() && beatQuestFxKit()) beatQuestFxSeLoad(beatQuestRunStart({ party: beatQuestFieldParty(s.party, s.starter), boss, tier, seed, equip: beatQuestEquipOf(s, true), progression: true, ch: at ? at.ch.chapter : 1 })); } catch (_) { /* 先に読めないだけ。戦いを開いた時に読む */ } };
   // 切り替えの演出が、始まる前に最初の敵を知るため
   const firstFoe = (direct) => { const s = BEAT_QUEST_STORE.get(), plan = beatQuestRunPlan({ party: beatQuestFieldParty(s.party, s.starter), boss, seed }); const foe = plan[direct ? plan.length - 1 : 0]; return foe ? { ...foe, cutStory: no, cutStep:0, cutRetry:!!(direct || previous || skip || cont || p.cleared.includes(no) || p.started.includes(no)) } : null; };
-  const go = (direct = false) => here() && beatQuestCut({ foe: firstFoe(direct), first: no === 1 && !direct && !p.cleared.includes(1) }, () => BEAT_QUEST_STORE.update((s) => {
+  const go = (direct = false) => here() && beatQuestCut({ foe: firstFoe(direct), first: no === 1 && !direct && !p.cleared.includes(1) }, () => beatQuestSure((said) => BEAT_QUEST_STORE.update((s) => said(fight(s, direct)))));
+  const fight = (s, direct) => {
     if (previous) {
       if (s.battle !== previous || !previous.over || !previous.run?.ended || previous.run.story !== no) return null;
       if (beatQuestStoryEndingFirst(previous) || (previous.run.drop?.length && !previous.run.dropTaken)) return null;
@@ -1550,12 +1561,14 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
     battle = beatQuestStoryFightBegin(battle);
     if (typeof BEAT_QUEST_ITEMS_ON !== 'undefined' && BEAT_QUEST_ITEMS_ON) battle = beatQuestItemDepart(s, battle);
     return { battle, last: null };
-  }));
+  };
+  // お話の後・始まりを見た話の出発は、呼んだ側がもう待っていない。始められなかったら、黙って地図へ戻さずに知らせる
+  const goTold = () => { void Promise.resolve(go(false)).catch(() => null).then((ok) => { if (!ok && here() && !BEAT_QUEST_STORE.get().battle) beatQuestStartFail('話を始められませんでした。', goTold); }); };
   // 初回で負けた話は同じ物語の戦いから。クリア済みの話だけ山場から再戦する。
   //   仲間の加入が残っていない記録なら、先に加入を保存してから
   if (previous) { const due = starter ? beatQuestStarterJoinFor(starter, no) : []; return starter && (!due.length || await beatQuestStarterJoinSave(due).catch(() => false)) ? go(beatQuestStoryCanSkip(p, no, BEAT_QUEST_STORE.get().starter)) : false; }
   if (skip) return beatQuestStoryCanSkip(p, no, starter) ? go(true) : false;
-  const started = () => { if (!here()) return; beatQuestCutHold(false,true); void beatQuestStoryMark('started', no).catch(() => null).then(() => go(false)); };
+  const started = () => { if (!here()) return; beatQuestCutHold(false,true); void beatQuestStoryMark('started', no).catch(() => null).then(goTold); };
   // 第1話で相棒を選んでいなければ(mh_beat_quest_open_starter_v2 が無い)、始まりの途中で選ぶ(最初の相棒 12/14)。
   //   前半(選ぶ行まで)→ 選ぶ画面 → 相棒と隊を書く → 後半 → 戦い。
   //   書けなかった時は後半と戦いへ進まず、選ぶ画面に戻す(別の隊で戦わせない・12/17 全員1から)。「やめる」で閉じれば次に第1話を始めた時にもう一度選ぶ
@@ -1580,7 +1593,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
   const join = beatQuestStarterJoinFor(starter, no);
   // 相棒を選んだ後、1戦目の前に閉じた時は、選んだ後のお話から(選ぶ前の場面をもう一度流さない)
   if (!replayStory && no === 1 && !p.started.includes(1) && !p.cleared.includes(1)) { early(); beatQuestSongEarly(); beatQuestPlayStory(beatQuestStoryIdOf(1, 'post'), started); return true; }
-  if (!replayStory && p.started.includes(no) && !join.length) { void go(); return true; }
+  if (!replayStory && p.started.includes(no) && !join.length) { goTold(); return true; }
   early();
   // 印を書けなくても(失敗・読めない)戦いには進む
   //   名前と色は、話の終わりで仲間になってから(beatQuestStoryEnding・12/27)
@@ -1838,7 +1851,7 @@ const beatQuestTrainBegin = async (spot, tier, lv, target, retrySeed = null) => 
   const store=BEAT_QUEST_STORE, p = await beatQuestStoryLoad();
   if (store!==BEAT_QUEST_STORE || !beatQuestTrainLevels(p, spot).includes(lv)) return false;
   const focus = beatQuestTrainFocusKey(target);
-  return beatQuestCut({ quick: true }, () => BEAT_QUEST_STORE.update((s) => {
+  const fight = (s) => {
     if (s.battle && !s.battle.over) return null;
     if (retrySeed !== null && (!s.battle || !s.battle.run || s.battle.run.seed !== retrySeed || ((s.battle.run.drop || []).length && !s.battle.run.dropTaken))) return null;
     const ch = beatQuestTrainChapter(spot);
@@ -1851,7 +1864,8 @@ const beatQuestTrainBegin = async (spot, tier, lv, target, retrySeed = null) => 
     const battle = beatQuestTurnStart({ party: beatQuestFieldParty(s.party, s.starter), boss: foes[0], tier, equip: beatQuestEquipOf(s, true), progression: true, ch });
     battle.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed, trainLv: lv, trainFocus: focus, train: spot.id, ch };
     return { battle, last: null, ...pay };
-  }));
+  };
+  return beatQuestCut({ quick: true }, () => beatQuestSure((said) => BEAT_QUEST_STORE.update((s) => said(fight(s)))));
 };
 
 // 開いたまま朝4時をまたいでも、残りの回数を今の時刻で出す。端末が眠っている間は時限が進まず、目が覚めた時に focus も来ない事があるので、画面が見えた時と1分ごとにも見る
@@ -4243,7 +4257,7 @@ const BeatQuestRunResultBody = ({ st, story, firstMode, onMap, onGear }) => {
         {!won && onGear && !beatQuestNoGear() && !pending.length ? <PlateButton thin data-beat-quest-result-gear onClick={() => close(onGear)}>装備</PlateButton> : null}
         {!pending.length && kind === 'story' && !beatQuestStoryEndingFirst(b) ? <PlateButton thin data-beat-quest-story-retry onClick={() => { void retry(); }}>もう一度戦う</PlateButton> : null}
         {retryFail ? <small role="status">もう一度始められませんでした</small> : null}
-        {!pending.length && spot && run.trainLv ? <PlateButton thin data-beat-quest-train-again disabled={!trainLeft && !st.farm.ticket} onClick={() => { void beatQuestTrainBegin(spot, b.tier, run.trainLv, run.trainFocus, run.seed); }}>{!trainLeft && st.farm.ticket ? (wide ? `チケットでもう一度（×${st.farm.ticket}）` : <>もう一度<small>チケット×{st.farm.ticket}</small></>) : wide ? `もう一度（残り${trainLeft}回）` : <>もう一度<small>残り{trainLeft}回</small></>}</PlateButton> : null}
+        {!pending.length && spot && run.trainLv ? <PlateButton thin data-beat-quest-train-again disabled={!trainLeft && !st.farm.ticket} onClick={() => { setRetryFail(false); void beatQuestTrainBegin(spot, b.tier, run.trainLv, run.trainFocus, run.seed).catch(() => false).then((ok) => { if (!ok && BEAT_QUEST_STORE.get().battle === b) setRetryFail(true); }); }}>{!trainLeft && st.farm.ticket ? (wide ? `チケットでもう一度（×${st.farm.ticket}）` : <>もう一度<small>チケット×{st.farm.ticket}</small></>) : wide ? `もう一度（残り${trainLeft}回）` : <>もう一度<small>残り{trainLeft}回</small></>}</PlateButton> : null}
         {!pending.length ? (won
           ? <PlateButton data-beat-quest-close onClick={() => close(fromMap ? onMap : null)}>{kind === 'story' && beatQuestStoryEndingFirst(b) ? '次へ ▶' : fromMap ? '地図へ ▶' : '戻る ▶'}</PlateButton>
           : <PlateButton data-beat-quest-close onClick={() => { BEAT_QUEST_MAP_AT.v = noTrainingYet ? '' : 'train'; close(onMap); }}>{noTrainingYet ? (firstMode ? '戻る ▶' : '地図へ ▶') : '修行の場へ ▶'}</PlateButton>) : null}

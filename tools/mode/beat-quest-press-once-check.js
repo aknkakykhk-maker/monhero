@@ -50,6 +50,19 @@ require('./lib/beat-quest-battle-page')(async ({ page, ev, wait, fresh, must, sh
     await fault({}); await ev(() => document.querySelector('[data-beat-quest-next]').click()); const again = await page.waitForFunction(() => { if (document.querySelector('[data-event-story]:not(.bqcut-hold *)')) return 'お話'; const b = BEAT_QUEST_STORE.get().battle; return b.run.step === 2 && !document.querySelector('[data-beat-quest-cut]') && 'ボス戦'; }, null, { timeout: 15000 }).then((h) => h.jsonValue(), () => '進まない');
     must(again === 'ボス戦' && !(await text('[data-beat-quest-next-lost]')) && await ev(() => BEAT_QUEST_STORE.get().arms.gifts.includes('3:axe')), `もう一度押すと、お話を流し直さずに進み、武器も受け取っている(${again})`);
     await through(5, { ms: 7500 }, '7.5秒かかる');
+    // 話の出発・続きから・周回も同じ(断られたまま黙って地図へ戻らない / 続きを捨てて話の始めからにしない)
+    const home = () => ev(() => BEAT_QUEST_STORE.update(() => ({ battle: null, last: null }))).then(() => wait('[data-beat-quest-map]')), failText = () => page.waitForFunction(() => (document.querySelector('[data-beat-quest-start-again]')?.closest('div')?.parentElement || {}).innerText, null, { timeout: 15000 }).then((h) => h.jsonValue(), () => '');
+    const calm = () => page.waitForFunction(() => !document.querySelector('[data-beat-quest-cut],[data-beat-quest-cut-hold],[data-event-story]'), null, { timeout: 30000 }).catch(() => {});
+    const fighting = (step) => page.waitForFunction((n) => { const b = BEAT_QUEST_STORE.get().battle; return !!b && b.run.step === n && !document.querySelector('[data-beat-quest-cut]'); }, step, { timeout: 15000 }).then(() => true, () => false);
+    await home(); await ev(() => BEAT_QUEST_RESUME.edit(() => null)); await calm();
+    await fault({ n: 2 }); await ev(() => { void beatQuestStoryBegin(5, 2); }); must(await fighting(0), '話の出発: 2回断られても、地図へ戻らずに戦いが始まる');
+    await calm(); await home(); await fault({ all: true }); await ev(() => { void beatQuestStoryBegin(5, 2); }); must(/始められませんでした/.test(await failText()), '話の出発: 断られ続けたら、地図で知らせる'); await calm(); await fault({}); await ev(() => document.querySelector('[data-beat-quest-start-again]').click()); must(await fighting(0), '知らせのボタンで、そのまま始まる');
+    // 2戦目の前まで進めて閉じた人
+    await calm(); await ev(() => BEAT_QUEST_STORE.update((s) => { const b = beatQuestRunSettle({ ...s.battle, over: 'win', foe: { ...s.battle.foe, hp: 0 } }); b.run = { ...b.run, dropTaken: 'none' }; BEAT_QUEST_SCENE_SEEN.key = beatQuestSceneKey(b); return { battle: b }; })); await ev(() => BEAT_QUEST_STORE.update((s) => ({ battle: beatQuestRunNext(s.battle, beatQuestFieldParty(s.party, s.starter), beatQuestEquipOf(s, true)) })));
+    const rec = () => ev(() => localStorage.getItem('mh_beat_quest_open_resume_v1')), had = await rec(); await home();
+    const go = async () => { await ev(() => { void beatQuestStoryBegin(5, 2); }); await wait('[data-beat-quest-resume-yes]'); await page.waitForFunction(() => !document.querySelector('[data-beat-quest-calm]')); await ev(() => document.querySelector('[data-beat-quest-resume-yes]').click()); };
+    await fault({ all: true }); await go(); must(/続きを始められませんでした/.test(await failText()) && await rec() === had && JSON.parse(had).step === 0, '続きから: 断られ続けたら知らせ、続きの記録はそのまま(話の始めからにしない)');
+    await fault({}); await ev(() => { document.querySelector('[data-beat-quest-start-again]').click(); }); await wait('[data-beat-quest-resume-yes]'); await page.waitForFunction(() => !document.querySelector('[data-beat-quest-calm]')); await ev(() => document.querySelector('[data-beat-quest-resume-yes]').click()); must(await fighting(1), '知らせのボタンで、2戦目の続きから始まる'); await calm();
   }
   if (on('train')) {
     // 時計だけを飛ばす(時限は進まない = 端末が眠っていた形)

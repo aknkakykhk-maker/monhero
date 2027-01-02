@@ -87,11 +87,11 @@ const beatQuestResumeBattle = (s, rec) => {
   const battle = { ...b, foe: { ...b.foe, hp: 0 }, over: 'win', queue: [], run: { step: rec.step, foes, exp: rec.exp, bossDealt: 0, ended: false, gained: 0, seed: rec.seed, story: rec.no, ch: at.ch.chapter, firstClear: true, settled: rec.step, farmStep: rec.step /* かけら・素材は受け取り済み */, drop: rec.drop || [], ...(rec.armorOffers ? { armorOffers: rec.armorOffers } : {}), dropTaken: '' } };
   return typeof BEAT_QUEST_ITEMS_ON !== 'undefined' && BEAT_QUEST_ITEMS_ON ? beatQuestItemRestore(s, battle) : battle;
 };
-// 続きから始める。間の場面をまだ見ていなければ、場面から。始められなければ false
+// 続きから始める。間の場面をまだ見ていなければ、場面から。始められなければ false・保存が断られ続けた時は null(続きの記録はそのまま)
 const beatQuestResumeGo = async (rec) => {
   const store=BEAT_QUEST_STORE; if (JSON.stringify(await BEAT_QUEST_RESUME.fresh()) !== JSON.stringify(rec) || store!==BEAT_QUEST_STORE) return false; // 聞いている間に、よその窓で終わった・進んだ
   if (rec.seen) { beatQuestSceneSeen.add(`${rec.no}-${rec.step ? 'boss' : 'mid'}`); }
-  const ok = await BEAT_QUEST_STORE.update((s) => { const battle = !s.battle && s.starter && !beatQuestStarterJoinFor(s.starter, rec.no).length ? beatQuestResumeBattle(s, rec) : null; return battle ? { battle, last: null } : null; });
+  const ok = await beatQuestSure((said) => BEAT_QUEST_STORE.update((s) => { const battle = !s.battle && s.starter && !beatQuestStarterJoinFor(s.starter, rec.no).length ? beatQuestResumeBattle(s, rec) : null; return said(battle ? { battle, last: null } : null); }));
   if (ok && store===BEAT_QUEST_STORE && !rec.drop) beatQuestRunGo(); // 選ぶ戦利品が残っていれば、選ぶ所から
   return ok;
 };
