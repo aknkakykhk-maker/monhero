@@ -196,7 +196,7 @@ const XmasSpecial = ({onClose,onSpecialBgm,backTo='イベント'}) => {
   const [unsaved,setUnsaved] = useState(false);
   const [hide,setHide] = useState(false);
   const [index,setIndex] = useState(false);
-  const fromList = backTo==='一覧';
+  const fromList = backTo==='一覧', [direct,setDirect] = useState(false); // direct … 思い出の一覧から、話ごとの一覧へ直に来た(戻ると、表紙をはさまず思い出の一覧へ)
   const [vol,changeVol] = useXmasSpecialVolume();
   const [volOpen,setVolOpen] = useState(false);
   const latestWrite = useRef(null);
@@ -215,7 +215,7 @@ const XmasSpecial = ({onClose,onSpecialBgm,backTo='イベント'}) => {
       if (controller.signal.aborted) return;
       setProgress(saved);
       setBook(data);
-      if (fromList && saved.last>0) setIndex(true); // 思い出の一覧から来た時は、話ごとの一覧を先に見せる
+      if (fromList && saved.last>0) { setDirect(true);setIndex(true); } // 思い出の一覧から来た時は、話ごとの一覧を先に見せる
     }).catch(()=>{if (!controller.signal.aborted) setError('読み込めませんでした。閉じて、もう1度開いてください。');});
     return ()=>{controller.abort();latestWrite.current=null;};
   },[]);
@@ -249,7 +249,7 @@ const XmasSpecial = ({onClose,onSpecialBgm,backTo='イベント'}) => {
     if (start>=pages.length) start=0;
     while (start<pages.length-1 && !xmasVisible(pages[start],ch+1,progress)) start++;
     save({chapter:ch,line:start});
-    setReading(true);setIndex(false);setHide(false);
+    setReading(true);setIndex(false);setDirect(false);setHide(false);
   };
   const move = delta => {
     let k=i+delta;
@@ -340,6 +340,7 @@ const XmasSpecial = ({onClose,onSpecialBgm,backTo='イベント'}) => {
       .fl-index{flex:1;min-height:0;overflow-y:auto;padding:12px 4px;display:flex;flex-direction:column;gap:12px}
       .fl-index>.fl-go{align-self:center;width:min(100%,340px);flex-shrink:0}
       .fl-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;align-items:start}
+      .fl-index .fl-voice{align-self:center;flex-shrink:0;padding:0 20px;font-size:13px}
       .mh-flower .fl-card{display:block;text-align:left;border-radius:12px;overflow:hidden;background:#0f1833;border:1px solid #ffffff2e;box-shadow:0 3px 0 #070c1c}
       .mh-flower .fl-card:active{transform:translateY(3px);box-shadow:none}
       .fl-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#16264a}
@@ -354,7 +355,7 @@ const XmasSpecial = ({onClose,onSpecialBgm,backTo='イベント'}) => {
     `}</style>
     {unsaved && <div role="alert">この端末にしおりを保存できません</div>}
     {(!hide || (!cg && !showInsert)) && <header aria-hidden={hide||undefined} style={hide?{visibility:'hidden'}:undefined}>
-      <button onClick={()=>reading ? setReading(false) : index ? setIndex(false) : onClose()}>← {reading||index?'表紙':backTo}へ</button>
+      <button onClick={()=>reading ? setReading(false) : index && !direct ? setIndex(false) : onClose()}>← {reading||(index && !direct)?'表紙':backTo}へ</button>
       {reading ? <>
         <span style={vol?{margin:'0 auto'}:undefined}>{book[chapter][0].split('「')[0]}</span>
         {i>0 && <button className="fl-prev" onClick={()=>move(-1)}>前へ</button>}
@@ -381,6 +382,7 @@ const XmasSpecial = ({onClose,onSpecialBgm,backTo='イベント'}) => {
               <b style={JA_LABEL_STYLE}>{jaWrap(name.slice(0,-1))}</b>
             </button>);})}
         </div>
+        <button className="fl-voice" aria-pressed={thoughts} onClick={()=>save({thoughts:!thoughts})}>心の声　{thoughts?'あり':'なし'}</button>
       </div> :
       <div className="fl-cover">
         <div className="fl-winter"/>

@@ -48,6 +48,7 @@ const one = async (browser, port, [name, [w, h], mark, n]) => {
     const bad = await page.evaluate((s) => [...document.querySelectorAll(s)].filter((c) => [c, ...c.querySelectorAll('b,small')].some((e) => e.scrollWidth > e.clientWidth + 1) || c.getBoundingClientRect().right > innerWidth).map((c) => c.innerText), q);
     check(`${T}字と札が枠からはみ出さない`, !bad.length, bad.join(' / '));
     await shot('1-list');
+    check(`${T}戻るは、表紙をはさまず思い出の一覧へ`, (await page.locator('.mh-flower header button').first().innerText()).includes('一覧へ'));
     await tap(`${q}:nth-child(2)`); await page.locator('.fl-page').waitFor({ timeout: 8000 });
     check(`${T}第2話を押すと、第2話が読める`, (await page.locator('.mh-flower header').innerText()).includes('第2話')); await shot('2-read');
     await page.locator('.fl-page').click(); await page.waitForTimeout(400);
