@@ -178,6 +178,8 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   },
   // ビートクエストの順位(総合力・物語・モンスターのLv.・r1226-822)。印の本体は 10-core の BEAT_QUEST_RECORD_RANK_RELEASE。体験版が出ている時だけ
   get beatQuestRecordRank() { return BEAT_QUEST_RECORD_RANK_RELEASE === true && this.beatQuestTrial === true; },
+  // ビートクエストの隊を見る(r1226-920)。印の本体は 10-core の BEAT_QUEST_VISIT_RELEASE。順位が出ている時だけ
+  get beatQuestVisit() { return BEAT_QUEST_VISIT_RELEASE === true && this.beatQuestRecordRank === true; },
   // クラウドに預ける(Google でつなぐ・2026-12-11 r1211-013)。印の本体は 26-cloud-auth.jsx の CLOUD_BACKUP_PUBLIC_RELEASE(あとから読み込まれるので呼ばれたときに見る)
   get cloudBackup() { try { return CLOUD_BACKUP_PUBLIC_RELEASE === true; } catch (_) { return false; } },
   // クラウドに預けるのお知らせ(更新履歴・ヘルプ)。機能はサイレント公開(r1211-024)で、お知らせはまだ出さない

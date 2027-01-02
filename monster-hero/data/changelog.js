@@ -39,6 +39,15 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2027-01-02 19:07', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestVisit', helpId:'beat-quest',
+    title:'ビートクエストで、ほかの人の隊を見られるようになりました',
+    items:[
+      'ランキングの行か、フレンドのプロフィールの「ビートクエストの隊」を押すと、その人の今の隊を見られます。',
+      '3体の姿・総合力・Lv.のほか、1体を押すと、武器・防具・アクセと技まで見られます。',
+      '自分の隊を見せる相手は、「フレンド」と「ランキングの人」を別々に切り替えられます。はじめは両方に見せます。',
+      '切り替えは、ランキングの「あなたの順位」を押した画面にあります。切っても、順位は残ります。',
+    ],
+  },
   { date:'2027-01-02 17:44', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'ビートクエストの装備の画面を、見やすくしました',
     items:['武器の枠に、武器の名前と技の名前の両方が出ます。',
