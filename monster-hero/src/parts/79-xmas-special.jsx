@@ -132,7 +132,7 @@ function xmasRestore(raw) {
 }
 // 「お話を選ぶ」の絵(各話の1枚)。まだ読み終えていない話には、表紙の絵を出す
 const xmasSpecialPics = ['ichika01','g01','ichika04','ichika07','g02','g12','ichika13','ichika14','ichika18','ichika26','g03','ichika30','g10','ichika31'];
-const xmasChapterState = (b,ch) => ch<b.last || (ch===13 && b.done) ? '読んだ' : b.front>0 ? '途中' : 'つぎのお話';
+const xmasChapterState = (b,ch) => ch<b.last || (ch===13 && b.done) ? '読んだ' : b.front>0 ? '途中' : '次のお話';
 // 連打や閉じてすぐの再開でも、前の書き込みが終わってから次のしおりを扱う。
 let xmasBookmarkWrite = Promise.resolve(true);
 async function xmasReadBookmark() {
