@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // ビートクエストの順位(チーム総合力・単体総合力・物語・モンスターのLv.)を、体験版の入口から開いて撮る(r1226-822)。
 //   node tools/mode/beat-quest-record-rank-shots.js --out <フォルダ> [--sizes 390x844,320x568,844x390]   … 大きさごとに同時に開く。約1分
+//   --title を付けると、題の右上の「ランキング」だけを試す
 // 保存データは撮るブラウザの中だけ。通信は全部止め、順位の返事だけこの道具が作る(本番のサーバーへは出ない)。公開の印は、配る JS の中だけで入にする
 'use strict';
 const path = require('path'), http = require('http'), fs = require('fs'), { passTitle } = require('../boot/pass-boot'), seeds = require('../boot/quiet-boot-seed');
@@ -49,7 +50,27 @@ const board = (body, self, scene) => {
         const ng = await page.evaluate(() => { const r = document.querySelector('[data-bq-record-rank] .mh-msheet-box') || document.querySelector('[data-rhythm-hub]'), out = []; for (const x of r.querySelectorAll('button,b,p,small,span')) { const q = x.getBoundingClientRect(); if (!q.width) continue; const t = x.textContent.trim().slice(0, 12); if (q.right > innerWidth + 1 || q.left < -1) out.push('はみ出し ' + t); if (!x.matches('.nm,.mon>span') && r.matches('.mh-msheet-box') && x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline') out.push('切れ ' + t); if (x.tagName === 'BUTTON' && r.matches('.mh-msheet-box') && q.height < 43.5) out.push('低い ' + t); } for (const li of r.querySelectorAll('.mhqb-rank li')) { const q = [...li.children].map((x) => x.getBoundingClientRect()).filter((x) => x.width && x.height); if (q.some((a, i) => q.some((b, k) => k > i && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1))) out.push('重なり ' + li.textContent.slice(0, 10)); } return [...new Set(out)].slice(0, 6); });
         must(!ng.length, `${size} ${name}${ng.length ? ' → ' + ng.join(' | ') : ''}`); await page.screenshot({ path: path.join(OUT, `${name}-${size}.jpg`), type: 'jpeg', quality: 88 }); };
       await page.goto(`http://localhost:${server.address().port}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 }); await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 60000 }); await passTitle(page, { timeout: 30000 });
-      await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 60000 }); await closeAll(); await click('[data-home-fac="rhythm"]'); await page.waitForSelector('[data-rhythm-mode-hub]'); await closeAll(); await click('[data-rhythm-mode-hub]'); await page.waitForSelector('[data-rhythm-hub]'); await closeAll(); await page.waitForTimeout(1200);
+      await page.waitForFunction(() => !!document.querySelector('main.mh-home-scene'), null, { timeout: 60000 }); await closeAll(); await click('[data-home-fac="rhythm"]'); await page.waitForSelector('[data-rhythm-mode-hub]'); await closeAll(); 
+      if (args.includes('--title')) { // 題の右上の「ランキング」(r1226-914)を、題→窓→題→入口の順に試す
+      await page.evaluate(()=>{window.__mhBeatQuestSkipOpening=false;});
+      await click('[data-rhythm-mode-hub-open]'); await page.waitForSelector('[data-beat-quest-title-rank]:not(:disabled)',{timeout:25000}); await page.waitForTimeout(3000);
+      await page.screenshot({path:path.join(OUT,`t1-${size}.png`)}); must(puts.length===0,`${size} 題を出しただけでは送らない`);
+      await page.locator('[data-beat-quest-title-rank]').tap(); await page.waitForSelector('[data-beat-quest-record-board=ready]',{timeout:15000}); await page.waitForTimeout(900);
+      must(puts.length===1,`${size} 題から開いた時に1回送る(${puts.length}) ${JSON.stringify(puts.map(p=>[p.p_row.user_name,p.p_row.story,p.p_row.force,p.p_row.lv]))}`);
+      await page.screenshot({path:path.join(OUT,`t2-${size}.png`)});
+      await page.evaluate(()=>[...document.querySelectorAll('[data-bq-record-rank] button')].find(b=>/閉じる/.test(b.innerText+(b.getAttribute('aria-label')||''))).click()); await page.waitForTimeout(500);
+      must(await page.evaluate(()=>!!document.querySelector('[data-beat-quest-title-continue]')&&!document.querySelector('[data-bq-record-rank]')),`${size} 閉じると題に戻る`);
+      await click('[data-beat-quest-title-continue]'); await page.waitForSelector('[data-rhythm-hub]',{timeout:15000}); await page.waitForTimeout(1200); must(!!(await page.$('[data-beat-quest-record-open]')),`${size} 入口にもある`); must(puts.length===1,`${size} 入口で二重に送らない`);
+      const same2=await page.evaluate(()=>{const r=beatQuestRecordNow(BEAT_QUEST_STORE.get(),{cleared:[1]});return [r.force,r.lv]}); must(same2[0]===puts[0].p_row.force&&same2[1]===puts[0].p_row.lv,`${size} 題から送った数は入口の数と同じ ${same2}`);
+      // 記録を読めない時は、見るだけ(始めたばかりの数を送らない)。酒場の入れ替えの印を壊して、開き直す
+      await page.evaluate(()=>{ for (const k of Object.keys(localStorage)) if (/record_rank_v1$/.test(k)) localStorage.removeItem(k); const own=Object.keys(localStorage).find(k=>/beat_quest_open_.*story_v2$/.test(k)).replace(/story_v2$/,''); localStorage.setItem(own+'tavern_tx_v2','{'); });
+      puts.length=0; await page.addInitScript(()=>{window.__mhBeatQuestSkipOpening=false;}); await page.reload({waitUntil:'load'}); await page.getByRole('button',{name:'TAP TO START'}).click({force:true,timeout:60000}); await passTitle(page,{timeout:30000});
+      await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),null,{timeout:60000}); await closeAll(); await click('[data-home-fac="rhythm"]'); await page.waitForSelector('[data-rhythm-mode-hub]'); await closeAll(); await page.evaluate(()=>{window.__mhBeatQuestSkipOpening=false;}); await click('[data-rhythm-mode-hub-open]');
+      await page.waitForSelector('[data-beat-quest-title-rank]:not(:disabled)',{timeout:25000}); await page.waitForTimeout(1500); await page.locator('[data-beat-quest-title-rank]').tap(); await page.waitForSelector('[data-beat-quest-record-board=ready]',{timeout:15000}); await page.waitForTimeout(900);
+      must(puts.length===0,`${size} 記録を読めない時は送らない(${puts.length}) ${await page.evaluate(()=>BEAT_QUEST_STORE.get().entryRead)}`);
+      return;
+      }
+      await click('[data-rhythm-mode-hub]'); await page.waitForSelector('[data-rhythm-hub]'); await closeAll(); await page.waitForTimeout(1200);
       if (!(await page.$('[data-rhythm-hub]'))) throw new Error('入口が無い'); await shot('0-hub');
       if (!on) throw new Error('印を入れられない'); must(puts.length === 1, `${size} 入口を開いた時に送るのは1回(${puts.length})`);
       const tabTo = async (k) => { await click(`[data-beat-quest-record-tab=${k}]`); await page.waitForTimeout(200); await ready('ready'); };
