@@ -26,6 +26,24 @@ require('./lib/beat-quest-battle-page')(async ({ page, ev, wait, fresh, must, sh
     await deal(['traveler_scarf', 'bell_charm', 'kiki_ribbon_n']); await ev(() => document.querySelectorAll('.bqlo-card')[1]?.click()); await page.waitForTimeout(150); { const z = await now(); must(!z.sel && !z.taken, `まだ見えていないカードは選ばない${z.sel ? ` — ${z.sel}` : ''}`); }
     await shot('loot');
   }
+  if (on('train')) {
+    // 時計だけを飛ばす(時限は進まない = 端末が眠っていた形)
+    await ev(() => { const R = Date, real = R.now.bind(R); window.__sh = 0; window.Date = class extends R { constructor(...a) { if (a.length) super(...a); else super(real() + window.__sh); } static now() { return real() + window.__sh; } }; window.__to = (x) => { window.__sh = R.parse(x) - real(); }; });
+    const to = (x) => ev((v) => window.__to(v), `${x}:00+09:00`), load = async () => { await ev(() => BEAT_QUEST_STORE.load().then(() => BEAT_QUEST_STORE.idle())); await page.waitForTimeout(150); };
+    const put = async (v) => { await ev(([k, x]) => localStorage.setItem(k, x), [HOOK_KEY, v]); await load(); };
+    await ev(() => BEAT_QUEST_STORE.update((s) => ({ battle: null, last: null, farm: { ...s.farm, ticket: 0 } }))); await wait('[data-beat-quest-map]');
+    const see = async () => { await ev(() => window.dispatchEvent(new CustomEvent('mh-beat-quest-bye-go', { detail: 'train' }))); await page.waitForTimeout(200); return ev(() => { const g = document.querySelector('[data-beat-quest-map-go]'); return !!g && /修行/.test(g.innerText) && !g.disabled; }); };
+    const go = () => ev(async () => { const s = Object.values(BEAT_QUEST_TRAIN_SPOTS[1])[0], p = await beatQuestStoryLoad(), ok = await beatQuestTrainBegin(s, 1, beatQuestTrainLevels(p, s)[0], ''); await BEAT_QUEST_STORE.update(() => ({ battle: null, last: null })); return ok; });
+    const drain = async () => { let n = 0; for (let i = 0; i < 6; i++) if (await go()) n++; return n; };
+    await put('null'); await to('2027-01-05T20:00'); await load(); must(await see() && await drain() === 5 && !(await see()), '1日に出発できるのは5回。使い切ると押せない');
+    await to('2027-01-06T05:10'); await ev(() => document.dispatchEvent(new Event('visibilitychange'))); await page.waitForTimeout(200); must(await see(), '開いたまま端末が眠って、朝4時をまたいだ後に画面を見ると、戻っている');
+    await put('{"day":"2027-01-20","used":5}'); must(await see() && await drain() === 5 && !(await see()), '記録が先の日付でも、今日の5回が使え、5回で終わる');
+    await to('2027-01-20T12:00'); await load(); must(!(await go()), '先に使った日の分は、その日が来ても使えない');
+    await to('2027-01-21T12:00'); await put('{"day":"x"}'); const kept = await ev((k) => localStorage.getItem(`mh_corrupt_${k}_v1`), HOOK_KEY); must(!(await go()) && kept === '{"day":"x"}', `使えない形の日は終わった事にして、元の字は控えに残す(${kept})`);
+    await to('2027-01-22T05:10'); await load(); must(await see() && await go(), '使えない形だった人も、見ていただけで、次の朝4時に戻る');
+    await ev(() => { window.__sh = 0; }); await load(); // 時計を戻す
+  }
+  // 終わりに第1話の画面へ入る(地図へ戻れない)ので、これを最後に回す
   if (on('boss')) {
     const text = (s) => ev((x) => document.querySelector(x)?.innerText.trim() || '', s);
     // 第 no 話を初めて進めている人の、2戦目に勝った所(もらう武器はまだ)
@@ -69,21 +87,5 @@ require('./lib/beat-quest-battle-page')(async ({ page, ev, wait, fresh, must, sh
     await home(); await ev(() => BEAT_QUEST_RESUME.edit(() => null)); if (!(await ev(() => BEAT_QUEST_STORE.update(() => ({ story: { v: 1, started: [1], cleared: [] } }))))) throw new Error('検査の前提を書けない');
     await fault({ all: true }); await ev(() => [...document.querySelectorAll('[data-beat-quest-map] button')].find((b) => /^クエストへ/.test(b.innerText.trim())).click()); /* 入口は、第1話を終えていない人をそのまま第1話の画面へ送る */ const first = await page.waitForSelector('[data-beat-quest-first] [data-beat-quest-first-fail]', { timeout: 15000 }).then((h) => h.innerText(), () => ''); must(/話を始められませんでした[\s\S]*もう一度始める/.test(first), `第1話の画面: 断られ続けたら、知らせとボタンが出る(${first.replace(/\s+/g, ' ') || '何も無い'})`); await calm(); await shot('first-fail');
     await fault({}); await ev(() => document.querySelector('[data-beat-quest-start-again]')?.click()); must(await fighting(0) && await ev(() => BEAT_QUEST_START_FAIL.v === null), '押すと第1話が始まり、知らせは残らない');
-  }
-  if (on('train')) {
-    // 時計だけを飛ばす(時限は進まない = 端末が眠っていた形)
-    await ev(() => { const R = Date, real = R.now.bind(R); window.__sh = 0; window.Date = class extends R { constructor(...a) { if (a.length) super(...a); else super(real() + window.__sh); } static now() { return real() + window.__sh; } }; window.__to = (x) => { window.__sh = R.parse(x) - real(); }; });
-    const to = (x) => ev((v) => window.__to(v), `${x}:00+09:00`), load = async () => { await ev(() => BEAT_QUEST_STORE.load().then(() => BEAT_QUEST_STORE.idle())); await page.waitForTimeout(150); };
-    const put = async (v) => { await ev(([k, x]) => localStorage.setItem(k, x), [HOOK_KEY, v]); await load(); };
-    await ev(() => BEAT_QUEST_STORE.update((s) => ({ battle: null, last: null, farm: { ...s.farm, ticket: 0 } }))); await wait('[data-beat-quest-map]');
-    const see = async () => { await ev(() => window.dispatchEvent(new CustomEvent('mh-beat-quest-bye-go', { detail: 'train' }))); await page.waitForTimeout(200); return ev(() => { const g = document.querySelector('[data-beat-quest-map-go]'); return !!g && /修行/.test(g.innerText) && !g.disabled; }); };
-    const go = () => ev(async () => { const s = Object.values(BEAT_QUEST_TRAIN_SPOTS[1])[0], p = await beatQuestStoryLoad(), ok = await beatQuestTrainBegin(s, 1, beatQuestTrainLevels(p, s)[0], ''); await BEAT_QUEST_STORE.update(() => ({ battle: null, last: null })); return ok; });
-    const drain = async () => { let n = 0; for (let i = 0; i < 6; i++) if (await go()) n++; return n; };
-    await put('null'); await to('2027-01-05T20:00'); await load(); must(await see() && await drain() === 5 && !(await see()), '1日に出発できるのは5回。使い切ると押せない');
-    await to('2027-01-06T05:10'); await ev(() => document.dispatchEvent(new Event('visibilitychange'))); await page.waitForTimeout(200); must(await see(), '開いたまま端末が眠って、朝4時をまたいだ後に画面を見ると、戻っている');
-    await put('{"day":"2027-01-20","used":5}'); must(await see() && await drain() === 5 && !(await see()), '記録が先の日付でも、今日の5回が使え、5回で終わる');
-    await to('2027-01-20T12:00'); await load(); must(!(await go()), '先に使った日の分は、その日が来ても使えない');
-    await to('2027-01-21T12:00'); await put('{"day":"x"}'); const kept = await ev((k) => localStorage.getItem(`mh_corrupt_${k}_v1`), HOOK_KEY); must(!(await go()) && kept === '{"day":"x"}', `使えない形の日は終わった事にして、元の字は控えに残す(${kept})`);
-    await to('2027-01-22T05:10'); await load(); must(await see() && await go(), '使えない形だった人も、見ていただけで、次の朝4時に戻る');
   }
 });
