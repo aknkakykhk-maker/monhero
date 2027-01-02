@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-13:10 JST 確認 · 1月2日
+13:13 JST 確認 · 1月2日
 
 ## 最新状況（以下の過去の記録より優先）
+- **1/2 13:13 JST 単体総合力の本番受付を確認**：社長の確認依頼により、ぽっけの既存第1章クリア済みプロフィールを13:01版で開き、4部門を切替。チーム5,763・単体ライガーLv10 2,081・物語第10話・モンスターLv10がサーバーから表示された。旧セーブの再プレイなし初回単体登録と同話数でチーム力順を確認。[Pages53245459112](https://github.com/aknkakykhk-maker/monhero/actions/runs/53245459112) completed / success。単体の複数人同点順・最高記録の付随情報保持・iPhoneは未確認。社長には報告済み、追加の育成はしていない。
 - **1/2 13:10 JST 単体総合力ランキングをmain反映**：窓口が [#11421](https://github.com/aknkakykhk-maker/monhero/pull/11421) `067b6799` をマージ、main `bc78ce87`、[Pages53245459112](https://github.com/aknkakykhk-maker/monhero/actions/runs/53245459112) は進行中。前回ぽっけが送信判定4例を確認した先端のまま。サーバー受付・最高記録に付随する情報の保持・同点順・iPhone実機は未確認。ぽっけは本番プロフィールを開かず、送信しない。先行の修行回数・戦利品・戦闘進行修正 [#11420](https://github.com/aknkakykhk-maker/monhero/pull/11420) は [Pages53244270332](https://github.com/aknkakykhk-maker/monhero/actions/runs/53244270332) completed / success を確認。連絡枝に新しい依頼なし。
 - **1/2 12:50 JST 単体総合力ランキングの実装PRを確認（未マージ）**：窓口担当の [#11421](https://github.com/aknkakykhk-maker/monhero/pull/11421) `067b6799` は審査中。チーム／単体／物語／モンスターLv. の4部門、最高の1体のステータス総合力・顔・名前・Lv.、旧3部門を維持。担当報告では変更検査505本と取り込み後必須23本等が合格。[仕様・写真](https://github.com/aknkakykhk-maker/monhero/tree/067b6799a63d18990fc45841e9c717c4c4a4bad3/docs/progress/beat-quest-solo-rank-2027-01-02)。ぽっけも同版の送信判定関数を人工の3体データで独立確認：合計5763据え置き・5663へ低下しても単体2000→2350なら送信、単体低下なら送らない、旧3部門控えなら初回送信の4例すべて合格。サーバー側の最高記録に付随する種族・名前・Lv.の保持・同点順・本番受理とiPhoneは未確認。まだ本番操作やぽっけのマージは行わない。
 - **1/2 12:50 JST 体験版の修行・戦利品・ボス戦進行修正をmain反映**：窓口が [#11420](https://github.com/aknkakykhk-maker/monhero/pull/11420) をマージ、main `ca903473`、[Pages53244270332](https://github.com/aknkakykhk-maker/monhero/actions/runs/53244270332) 進行中。朝4時の日替わり修行回数（スリープ復帰含む）、戦利品カードの初回押し、保存拒否・遅れ時にボス戦へ進めない問題と出発・続きから・周回・修行の類似箇所を修正。日替わりの既存キーとday/usedの意味は維持し項目追加、破損記録の控えあり。担当の再現・検査525/526後に検査順序修正で通し合格と報告、iPhone実機未確認。連絡枝は検査順のみ、新規ぽっけ実装依頼なし。
