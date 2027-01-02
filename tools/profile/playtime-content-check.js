@@ -79,7 +79,9 @@ b.mh.content.d[A] = { s: '2027-01-02', c: { battle: 1 } };
 check('③ 古い方と合わせても小さくならない', p.mergePlaytimeContentRows(a.rows(), b.mh.content.d)[A].c.battle === 720000);
 const early = device(A); early.boot({ s: '2027-01-02', c: { other: 15000 } });
 check('③ 読み込む前に数えた分も入る', early.state.own.c.other === 15000);
-check('③ 合計より分けた分が多い時も、これまでの分はマイナスにならない', p.playtimeContentView(both, 10).before === 0);
+const over = p.playtimeContentView(both, 10);
+check('③ 合計より分けた分が多い時は、画面の合計は分けた分の足し算・これまでの分は0', over.before === 0 && over.total === over.counted && over.total === 600000 + 60000 + 120000 + 300000 + 30000, JSON.stringify([over.total, over.before]));
+check('③ ふだんの画面の合計は、今までの合計のまま', p.playtimeContentView(both, 99999999).total === 99999999 && p.playtimeContentView({}, 'x').total === 0);
 
 // ④ 合計と同じ数え方。60-app の数える所を切り出して、偽の時計で動かす
 const from = app.indexOf('    let disposed = false;\n    let last = Date.now();'), to = app.indexOf('    (async () => {', from), tick = app.slice(from, to);

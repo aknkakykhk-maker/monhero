@@ -25635,7 +25635,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             ownedItems={ownedItems}
             playtimeView={playtimeView}
             playtimeAllDevicesMs={playtimeAllDevicesMs}
-            playtimeContents={playtimeContentInfo?{...playtimeContentInfo,onShow:async(next)=>{const ok=await friendsSetPlayShow(await ensureBreederId(),next);if(ok)setPlaytimeContentInfo(info=>info?{...info,on:next}:info);return ok;}}:null}
+            playtimeContents={playtimeContentInfo?{...playtimeContentInfo,onShow:async(next)=>{const id=await ensureBreederId(),on=next===null?((await friendsFetchPlay(id))||{on:null}).on:await friendsSetPlayShow(id,next);/* next が null … 今の状態を読み直すだけ */
+              setPlaytimeContentInfo(info=>info?{...info,on:on===null?'unknown':on}:info);return on;}}:null}
             proHighScores={proHighScores}
             profileBattleMode={profileBattleMode}
             profileFrameId={profileFrameId}

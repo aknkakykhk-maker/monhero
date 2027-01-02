@@ -104,7 +104,7 @@ const serve = () => new Promise(resolve => {
         icon: !!q('[data-profile-tile=icon]'), frame: !!q('[data-profile-tile=frame]'), message: !!q('[data-profile-message]'), fav: !!q('[data-profile-favorite-masu]'),
         stats: !!q('[data-profile-stats]'), friends: !!q('[data-profile-friends]'), friendsTop: pos('[data-profile-friends]'), vh: window.innerHeight,
         slabOk, modeN: modeIds.length, modeOnce: new Set(modeIds).size === modeIds.length, records: !!records, cols: modeLefts.length ? new Set(modeLefts).size : 0, overflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
-        frameText: (q('[data-profile-tile=frame]') || {}).textContent || '', playtime: !!q('[data-profile-playtime]'),
+        frameText: (q('[data-profile-tile=frame]') || {}).textContent || '', playtime: ((e) => !!e && ['今日', '遊んだ日'].every((w) => e.textContent.includes(w)) && /数え始め|から数えています/.test(e.textContent))(q('[data-profile-playtime-sum]') || q('[data-profile-playtime]')), // 2027-01-02 から、たたみではなく札の上の行に出る
       };
     });
     const layoutTop = await snap();

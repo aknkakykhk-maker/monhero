@@ -571,6 +571,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
             const seen = friendsPresenceText(sum ? sum.place : null, Math.max(sum ? sum.updatedAt : 0, look.lastSeenAt || 0), now, sum ? sum.records : null);
             const monName = (id) => (id && ALL_PLAYER_MONSTERS[id] ? ALL_PLAYER_MONSTERS[id].name : '');
             const fav = sum && sum.favorite ? sum.favorite : null;
+            const play = sum && sum.playSeconds != null && playOf[selected.otherId] ? playtimeContentView({ friend: playOf[selected.otherId] }, sum.playSeconds * 1000) : null; // 遊びごとのプレイ時間
             const favBase = fav ? ALL_PLAYER_MONSTERS[fav.monsterId] : null;
             const favFace = favBase ? friendsFaceIconOf(fav.monsterId) : null;
             // 記録の「たたみ」の見出し。押した行だけ開き、もう一度押すと閉じる
@@ -653,15 +654,15 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
                 {!sum && <p className="text-[11px] font-bold text-slate-400">この人はまだ記録を公開していません（ゲームを開き直すと出ます）</p>}
                 {sum && (
                   <dl className="grid grid-cols-2 gap-x-3 gap-y-2.5">
-                    {stat('プレイ時間', sum.playSeconds != null ? friendsPlaytimeText(sum.playSeconds) : '—', null, 'text-sky-200')}
+                    {stat('プレイ時間', sum.playSeconds != null ? friendsPlaytimeText(play ? play.total / 1000 : sum.playSeconds) : '—', null, 'text-sky-200')}
                     {stat('遊びはじめ', friendsDayText(sum.startedOn) || '—', sum.startedOn ? 'プレイ時間の記録開始日' : null, 'text-sky-200')}
                     {stat('最高絆Lv', sum.bestBond != null ? `Lv.${sum.bestBond}` : '—', monName(sum.bestBondMon), 'text-pink-200')}
                     {stat('最高総合力', sum.bestPower != null ? Number(sum.bestPower).toLocaleString() : '—', monName(sum.bestPowerMon), 'text-amber-200')}
                   </dl>
                 )}
               </div>
-              {sum && sum.playSeconds != null && playOf[selected.otherId] && <><div className="mt-3 mb-2"><ScreenSectionLabel>遊びごとのプレイ時間</ScreenSectionLabel></div>
-                <PlaytimeContents view={playtimeContentView({ friend: playOf[selected.otherId] }, sum.playSeconds * 1000)}/></>}
+              {play && <><div className="mt-3 mb-2"><ScreenSectionLabel>遊びごとのプレイ時間</ScreenSectionLabel></div>
+                <PlaytimeContents view={play}/></>}
               <div className="mt-3"><ScreenSectionLabel>モンヒロビートの記録</ScreenSectionLabel></div>
               <div className={`${SCREEN_PANEL_FLAT_CLASS} mt-1`}>
                 {summary.status === 'loading' && <p className="text-[11px] font-bold text-slate-400">読み込んでいます…</p>}
