@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 「おすすめの総合力」を、今の難しさから出す。準備した人(アビリティ・防具とアクセの強化・道具あり)が、その話に勝てる総合力を測る。
-//   node tools/mode/beat-quest-force-line.js [--samples 2] [--tries 3] [--goal 0.8] [--jobs 4] [--from 1] [--back 5] [--player '{"craft":true}'] [--world '{"gc":true}'] [--json out.json] [--raw raw.json]
+//   node tools/mode/beat-quest-force-line.js [--samples 2] [--tries 3] [--goal 0.8] [--jobs 4] [--from 1] [--back 5(何話先まで戦わせるか。楽な話の線は、弱い隊がいないと出ない)] [--player '{"craft":true}'] [--world '{"gc":true}'] [--json out.json] [--raw raw.json]
 //   --try '{"29":[[1,1.1],[1.1,1.05]]}' … その話の山場の敵に [ライフの倍率, 攻撃の倍率] を掛けた案を、同じ隊・同じくじで並べて測る(本体のファイルは変えない)
 //   第1話から自力で進んだ隊(育て方を3通り)に、その話と、その先の話を戦わせる。弱めの隊も入るので、総合力と勝つ割合のつながりが分かる
 //   勝てる線 … 勝つ割合が goal になる総合力(総合力の対数に対するロジスティック回帰)。敵・隊・本体のファイルは変えない

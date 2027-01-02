@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // 地図と戦いに出る推奨の総合力が、今の難しさに合っているか。準備した人を第1話から進ませて測り直し、本体の表(BEAT_QUEST_FORCE_LINE)と比べる。
-//   敵の強さ・育ち方・武器を変えて落ちたら、beat-quest-force-line.js --samples 3 で測り直して、表を直す
+//   敵の強さ・育ち方・武器を変えて落ちたら、beat-quest-force-line.js --samples 3 --back 10 で測り直して、表を直す
 'use strict';
 const { execFileSync } = require('node:child_process'), fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { Q } = require('./beat-quest-port-run');
 let ng = 0; const ok = (name, good, d = '') => { console.log((good ? 'OK ' : 'NG ') + name + (d ? ' — ' + d : '')); if (!good) ng++; };
+// --back 10 … 10話手前の弱い隊にも戦わせる。楽な話は、強い隊だけだと全部勝ってしまい、勝てる線が出ない
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bq-line-')), file = path.join(dir, 'line.json');
-execFileSync(process.execPath, [path.join(__dirname, 'beat-quest-force-line.js'), '--samples', '2', '--last', '30', '--json', file], { stdio: 'ignore' });
+execFileSync(process.execPath, [path.join(__dirname, 'beat-quest-force-line.js'), '--samples', '2', '--last', '30', '--back', '10', '--json', file], { stdio: 'ignore' });
 const rows = JSON.parse(fs.readFileSync(file, 'utf8')); fs.rmSync(dir, { recursive: true });
 const port = rows.filter((r) => r.no > 10), show = (L, f) => L.map((r) => r.no + ':' + f(r)).join(' ');
 ok('第2章からの全部の話で、勝てる線が測れた', port.length === 20 && port.every((r) => r.line));
