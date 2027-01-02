@@ -39,6 +39,14 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2027-01-02 21:16', type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title:'ボスの姿が消えたまま戦う事がある不具合を直しました',
+    items:['ビートクエストのボスとの戦いで、絵の読み込みがうまくいかないと、ボスの体が消えて光だけになる事がありました。',
+      'うまくいかない時は、動かない絵でボスを出します。読み込めたら、動く姿に替わります。'] },
+  { date:'2027-01-02 21:16', type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title:'ビートクエストの技の演出とボス戦で、端末の負担を減らしました',
+    items:['技の演出の間は、後ろに隠れた戦いの画面を描かないようにしました。',
+      '一部のボスとの戦いで、見えない所の動きが続いていたのを止めました。見た目は変わりません。'] },
   { date:'2027-01-02 20:03', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestVisit', helpId:'beat-quest',
     title:'ビートクエストで、ほかの人の隊を見られるようになりました',
     items:[
