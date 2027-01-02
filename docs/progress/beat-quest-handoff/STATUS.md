@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-15:50 JST 確認 · 1月2日
+16:10 JST 確認 · 1月2日
 
 ## 最新状況（以下の過去の記録より優先）
+- **1/2 16:10 JST 持ち物保持・6本目の重ね・ヒーローバッチの配信成功**：main `1cad942e` は不変、[#11425 のPages53261929460](https://github.com/aknkakykhk-maker/monhero/actions/runs/53261929460) completed / success。300拡張は未公開、旧版を開いたままの保存保護と2000超の書込保護は次段。iPhone実機未確認。連絡枝に新規依頼なし。
 - **1/2 15:50 JST 持ち物の過剰記録保持・武器6本目・ヒーローバッチをmain反映**：窓口が [#11425](https://github.com/aknkakykhk-maker/monhero/pull/11425) `197a20af` をマージ、main `1cad942e`、[Pages53261929460](https://github.com/aknkakykhk-maker/monhero/actions/runs/53261929460) は進行中。読み込める数と受取上限を分離（装備1000・武器1000・共通袋2000まで読込）。武器の6本目の重ねも技威力・効果+4%、既存6重ねに反映、防具・アクセは変更なし。ヒーローバッチの対象（メインがアタッカー）と現在の該当隊員表示、ヘルプ修正。300件×3データの保持・装備等の担当検査報告、[先端CI53260338405](https://github.com/aknkakykhk-maker/monhero/actions/runs/53260338405) success。iPhone実機未確認。
 - **持ち物300への拡張は次段・未公開**：[担当引き継ぎ](https://github.com/aknkakykhk-maker/monhero/blob/1cad942ebc54d77e74ca520912af5928339e92aa/docs/progress/handoff/beat-quest-mochimono-2027-01-02.md) の社長決定r1226-904は見本の承認。担当が旧版で300件の記録を開き書き込むと防具120・旧武器240に減ることを試験データで再現。保持修正が配信され古い画面の書込を守れるまで上限を変えない順序を維持。推奨追加確認：新旧2版の試験データで120超防具・240超旧武器を用意→旧版で通常書込→新しい画面で個数・鍵・装備ID・他データを照合し、縮むなら上限拡張は保留。共通袋2000超を切らず書かない点も未解決。実際の利用者の消失を確認したものではない。武器ドロップ増・ボスの選択報酬はさらに次段、別の見本承認後。画像表示修正 #11422 は `fd03217b` で未マージ、連絡枝は検査順のみ、新規ぽっけ依頼なし。
 - **1/2 15:10 JST 遊び別プレイ時間の端末内集計を配信（画面・公開はOFF）**：窓口が [#11424](https://github.com/aknkakykhk-maker/monhero/pull/11424) を main `41aa54ce` にマージ、[Pages53257295447](https://github.com/aknkakykhk-maker/monhero/actions/runs/53257295447) success。`PLAYTIME_CONTENT_RELEASE=false` を正本で確認。前からの総時間を変えず、今開いている遊び（ビークエ・事件簿等）の時間も端末ごとに記録する。2キー追加、端末ごと・遊びごとに最大値を取って合算。画面表示・フレンドへの送受信は別の公開段階。担当報告535検査合格、変更後関連検査再確認。[仕様・見本](https://github.com/aknkakykhk-maker/monhero/tree/41aa54ce2896aab8bd216845940daa41154dec2d/docs/progress/playtime-content-2027-01-02)。実機・本サーバーのフレンド非表示は未確認。公開段階には集計開始より前の時間が未分類、前面で開いていた時間（操作無しも含む）、フレンド表示初期ONと切替を案内するのが望ましい。 #11422 は修正先端 `7fcbe44d`、#11425 は `dacf9c35` の未マージを確認。連絡枝は検査順のみ、新規ぽっけ依頼なし。
