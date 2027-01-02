@@ -10,7 +10,7 @@ const BEAT_QUEST_WEAR_ON = true;
 // torso: 胴の輪かく [y, 左, 右](上から順・首の付け根→すそ) / cape: 首・肩・外のすその角・背すじのすそ / chain・arm・pin は下 / neck: 肩を包むえりの上の縁・下の縁(真ん中→腕の外側) / chin: 首元の装備の上に出し直す、あごから上
 const BEAT_QUEST_WEAR_KIDS = {
   Mocchi: {
-    face: { x: 510, ex: 139, ey: 219, rx: 29, ry: 31, w: 236, top: 48, chin: 402 },
+    face: { x: 510, ex: 139, ey: 219, rx: 29, ry: 31, w: 236, top: 48, chin: 402 }, maskRoom: { t06: 210, t07: 210, t09: 210, t10: 210, t11: 210, t12: 210, t13: 210 },
     eyes: [[371.5, 219, 29, 31], [649.5, 219, 29, 31]],
     over: ['M320 298C324 283 350 283 376 281C420 276 446 249 512 249C580 249 602 277 648 282C680 285 702 284 703 299C702 318 650 351 512 351C376 351 324 318 320 298Z'],
     torso: [[384, 322, 707], [430, 304, 728], [500, 288, 746], [600, 281, 753], [700, 285, 750], [850, 312, 726]],
@@ -115,7 +115,7 @@ function beatQuestWearWarp(im, part, pairs, W, H, M, mirror, K = 1) { // K … �
   const { A, E } = src;
   const f = beatQuestWearBend(pairs.map(([u, v, x, y]) => [x, y, u, v]));
   // 目印のある範囲だけを計算する
-  const xs = pairs.map(q => q[2]), ys = pairs.map(q => q[3]), far = 70, bx0 = Math.max(-M, Math.floor(mirror == null ? Math.min(...xs) : 2 * mirror - Math.max(...xs)) - far), bx1 = Math.min(W + M, Math.ceil(Math.max(...xs)) + far), by0 = Math.max(-M, Math.floor(Math.min(...ys)) - far), by1 = Math.min(H + M, Math.ceil(Math.max(...ys)) + far);
+  const xs = pairs.map(q => q[2]), ys = pairs.map(q => q[3]), far = part.far || 70 /* 目印の外へ描く幅。下がったリボンが長い物は広く */, bx0 = Math.max(-M, Math.floor(mirror == null ? Math.min(...xs) : 2 * mirror - Math.max(...xs)) - far), bx1 = Math.min(W + M, Math.ceil(Math.max(...xs)) + far), by0 = Math.max(-M, Math.floor(Math.min(...ys)) - far), by1 = Math.min(H + M, Math.ceil(Math.max(...ys)) + far);
   const ox = mirror == null ? bx0 : mirror, bw = bx1 - bx0, bh = by1 - by0;
   const S = 8, dw = Math.round(bw * K), dh = Math.round(bh * K), gw = Math.ceil((bx1 - ox) / S) + 2, gh = Math.ceil(bh / S) + 2, G = new Float32Array(gw * gh * 2);
   for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) { const o = f(ox + i * S, by0 + j * S); G[(j * gw + i) * 2] = o[0]; G[(j * gw + i) * 2 + 1] = o[1]; }
@@ -231,7 +231,7 @@ function beatQuestWearPins(gear, ranks) {
   if (out['kiki-ribbon'] && beatQuestWearSpec(gear, ranks, 'chest-mask') && !BEAT_QUEST_WEAR_MASK_LOW.has(ranks['chest-mask'])) out['kiki-ribbon'] = free.head.includes('flower') ? 'bowR' : free.head.includes('plume') ? 'bowL' : 'bowS';
   return out;
 }
-const beatQuestWearRoom = (W, K) => Math.round(Math.max(W * 0.12, (K && K.room) || 0)); // 体の絵の回りの余白。room … 絵が体でいっぱいの子
+const beatQuestWearRoom = (W, K, ranks = null) => Math.round(Math.max(W * 0.12, (K && K.room) || 0, ranks && K && K.maskRoom && K.maskRoom[ranks['chest-mask']] || 0)); // 体の絵の回りの余白。room … 絵が体でいっぱいの子・maskRoom … 角や飾りが高い仮面の時だけ広げる(頭が絵の上の端にある子)
 // 腕の付け根・向き(弧度)・長さの割合。side 1 = 絵の右の腕(表の S・H)/ 0 = 絵の左の腕(左右を返すか、左右で形がちがう子は arm.L)
 const beatQuestWearArm = (K, side) => { const { S, H, mir, L } = K.arm, f = side ? [S, H] : L || [[mir - S[0], S[1]], [mir - H[0], H[1]]], len = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]); return { S: f[0], H: f[1], a: Math.atan2(f[1][1] - f[0][1], f[1][0] - f[0][0]), z: !side && L ? len(...L) / len(S, H) : 1 }; };
 const beatQuestWearFine = (sp) => BEAT_QUEST_WEAR_KIDS[sp].fine || BEAT_QUEST_WEAR_FINE;
@@ -239,7 +239,7 @@ const beatQuestWearFine = (sp) => BEAT_QUEST_WEAR_KIDS[sp].fine || BEAT_QUEST_WE
 const beatQuestWearGrip = (sp, form) => (!Object.hasOwn(BEAT_QUEST_GRIP_KIDS, sp) ? {} : form ? beatQuestGripKid(sp, form) : BEAT_QUEST_GRIP_KIDS[sp]);
 // その子がその装備を着ける時に曲げる絵の一覧 { 控えの名前: 作る関数 }。重いのはここだけ
 function beatQuestWearMakes(sp, W, H, gear, ranks, k) {
-  const K = BEAT_QUEST_WEAR_KIDS[sp], warp = K.z == null ? beatQuestWearWarp : beatQuestWearFineWarp, M = beatQuestWearRoom(W, K), A = Math.max(M, K.arm.room || 0) /* 腕の物を曲げる面の余白 */, out = {}, id = (name, where, side = '') => `${sp}|${k}|${name}|${ranks[name]}|${where}|${side}`;
+  const K = BEAT_QUEST_WEAR_KIDS[sp], warp = K.z == null ? beatQuestWearWarp : beatQuestWearFineWarp, M = beatQuestWearRoom(W, K, ranks), A = Math.max(beatQuestWearRoom(W, K), K.arm.room || 0) /* 腕の物を曲げる面の余白 */, out = {}, id = (name, where, side = '') => `${sp}|${k}|${name}|${ranks[name]}|${where}|${side}|${M}`;
   const size = { face: K.face.one ? 1 : K.face.ex / 139, torso: K.torsoZ || (K.torso[2][2] - K.torso[2][1]) / 458, vest: K.vestZ || 1, chain: K.chain.z || 1, neck: K.neck.z || 1, arm: K.arm.w[1] / 46, cape: 1 }, fat = (name) => (K.arm.cuff && /gauntlet|fingerless|bangle|band|ring/.test(name) ? K.arm.glove[2] / 46 : size.arm);
   // 残りの28体(K.z がある子)だけの直し: 胴着は、わきの点を布の内側から取る(幅の広い体で、わきに透けた穴があかないように)・翼の広い首飾りは、鎖の幅に収める
   const fit = (part, where) => {
@@ -292,7 +292,7 @@ function* beatQuestWearLayersGo(sp, base, gear, ranks, { posed = base, arms = nu
   const K = BEAT_QUEST_WEAR_KIDS[sp];
   if (!BEAT_QUEST_WEAR_ON || !K || !gear) return null;
   if (!Object.keys(gear).length) return null;
-  const W = base.naturalWidth || base.width, H = base.naturalHeight || base.height, M = beatQuestWearRoom(W, K), Z = K.z || 1, V = W * Z; // V … 影・縁取りの太さのもと(体が小さい子は細く)
+  const W = base.naturalWidth || base.width, H = base.naturalHeight || base.height, M = beatQuestWearRoom(W, K, ranks), Z = K.z || 1, V = W * Z; // V … 影・縁取りの太さのもと(体が小さい子は細く)
   const sheet = () => { const g = beatQuestWearCv(Math.round((W + M * 2) * k), Math.round((H + M * 2) * k)); g.scale(k, k); g.translate(M, M); return g; };
   const lay = (g, cv) => g.drawImage(cv, -M, -M, cv.width / k, cv.height / k); // 余白つきの面どうしを重ねる
   const back = sheet(), front = sheet(), leg = K.arm.one ? sheet() : front, head = K.bloom ? sheet() : front; // head … 花に付ける子の、仮面と頭の飾り

@@ -18,7 +18,7 @@ const beatQuestMirrorWhy = ({ m, now, next, sub, same }) => {
 const beatQuestMirrorGlow = async (box, from, to) => {
   if (!box || !from || !to || from === to) return;
   try { if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
-  const img = box.querySelector('img'), N = 96, px = async (u) => { const im = await msxFxLoadImg(u); if (!im) return null; const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d', { willReadFrequently: true }), k = N / Math.max(im.naturalWidth, im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k; x.drawImage(im, (N - w) / 2, N - h, w, h); return x; };
+  const img = box.querySelector('img'), N = 96, room = (u) => { const { z, at } = beatQuestBodyReach.get(u) || { z: 1, at: [0, 0] }; return [z, (z - 1) / 2 - at[0], z - 1 - at[1]]; }, [Z, X, Y] = room(to), px = async (u) => { const [z, a, b] = room(u), im = await msxFxLoadImg(u); if (!im) return null; const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d', { willReadFrequently: true }), k = N / Z; x.drawImage(im, (X - a) * k, (Y - b) * k, z * k, z * k); return x; }; // まわりの空きが違う2枚は、体の場所でそろえて比べる
   const [a, b] = await Promise.all([px(from), px(to)]); if (!a || !b || !img || !img.isConnected || img.src !== to) return;
   const A = a.getImageData(0, 0, N, N).data, D = b.getImageData(0, 0, N, N), B = D.data; let n = 0;
   for (let i = 0; i < B.length; i += 4) { const d = Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]) + Math.abs(A[i + 3] - B[i + 3]) * 2, on = d > 70; if (on) n++; B[i] = 255; B[i + 1] = 246; B[i + 2] = 200; B[i + 3] = on ? 255 : 0; }

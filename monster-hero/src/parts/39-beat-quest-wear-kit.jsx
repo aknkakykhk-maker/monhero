@@ -101,16 +101,15 @@ const beatQuestWearLook = (m, arm) => { const w = beatQuestWearOf(m); return w ?
 // 武器を持たない時の1枚(回りの空きは、武器を持つ絵 BEAT_QUEST_GRIP.onBody と同じ)
 const beatQuestWearBody = async (cv, arm, src) => {
   const base = await msxFxLoadImg(src); if (!cv || !base) return null;
-  const W = cv.width, iw = base.naturalWidth, ih = base.naturalHeight, d = (typeof monsterArtScaleOf === 'function' && monsterArtScaleOf(arm.sp, src, 'object-contain', null)) || { scale: 1, tx: 0, ty: 0 }, z = W / Math.max(iw, ih) * d.scale, p = Math.round(W * BEAT_QUEST_GRIP_PAD);
-  const g = beatQuestWearCv(W + p * 2, W + p * 2); g.translate(p, p * 2); const body = (x) => x.drawImage(cv, 0, 0);
-  if (isMonsterAfterArt(arm.sp, src) && beatQuestWearAfterSrc(arm.sp)) { await beatQuestWearReady(arm.wear); const L = await beatQuestWearAfter(arm.wear, src); if (!L) { body(g); return g.canvas; } const x0 = W / 2 + d.tx * W - iw * z / 2, y0 = W / 2 + d.ty * W - ih * z / 2; g.translate(x0, y0); g.scale(z, z); beatQuestWearAfterPut(g, L, () => { g.save(); g.scale(1 / z, 1 / z); g.translate(-x0, -y0); body(g); g.restore(); }); return g.canvas; } // 変身後の姿
-  if (!(await beatQuestWearStillSafe(arm, g, body, () => {}, iw, ih, z, W / 2 + d.tx * W - iw * z / 2, W / 2 + d.ty * W - ih * z / 2))) body(g);
-  return g.canvas;
+  const W = cv.width, iw = base.naturalWidth, ih = base.naturalHeight, d = (typeof monsterArtScaleOf === 'function' && monsterArtScaleOf(arm.sp, src, 'object-contain', null)) || { scale: 1, tx: 0, ty: 0 }, z = W / Math.max(iw, ih) * d.scale, x0 = W / 2 + d.tx * W - iw * z / 2, y0 = W / 2 + d.ty * W - ih * z / 2, body = (x) => x.drawImage(cv, 0, 0);
+  let draw = async (g) => { if (!(await beatQuestWearStillSafe(arm, g, body, () => {}, iw, ih, z, x0, y0))) body(g); };
+  if (isMonsterAfterArt(arm.sp, src) && beatQuestWearAfterSrc(arm.sp)) { await beatQuestWearReady(arm.wear); const L = await beatQuestWearAfter(arm.wear, src); draw = (g) => { if (!L) { body(g); return; } g.translate(x0, y0); g.scale(z, z); beatQuestWearAfterPut(g, L, () => { g.save(); g.scale(1 / z, 1 / z); g.translate(-x0, -y0); body(g); g.restore(); }); }; } // 変身後の姿
+  const out = beatQuestGripSheet(await beatQuestGripFrame(W, draw)); await draw(out.getContext('2d')); return out;
 };
-// 体の後ろへ回る分(マントの背中側・背負う物)だけの1枚。W … 体の絵の大きさ。置き場所は beatQuestWearBody と同じ。無ければ null。体を切り分けて動かす場面(39-beat-quest-combo-stage.jsx)が、体の下へ敷く
-const beatQuestWearRear = async (w, W) => {
+// 体の後ろへ回る分(マントの背中側・背負う物)だけの1枚。W … 体の絵の大きさ・F … 重ねる先の1枚の枠(beatQuestGripFrame と同じ形)。無ければ null。体を切り分けて動かす場面(39-beat-quest-combo-stage.jsx)が、体の下へ敷く
+const beatQuestWearRear = async (w, W, F) => {
   const src = ALL_PLAYER_MONSTERS[w.sp].imgUrl, base = await msxFxLoadImg(src); if (!base) return null; let out = null;
-  const iw = base.naturalWidth, ih = base.naturalHeight, d = (typeof monsterArtScaleOf === 'function' && monsterArtScaleOf(w.sp, src, 'object-contain', null)) || { scale: 1, tx: 0, ty: 0 }, z = W / Math.max(iw, ih) * d.scale, p = Math.round(W * BEAT_QUEST_GRIP_PAD), g = beatQuestWearCv(W + p * 2, W + p * 2); g.translate(p, p * 2);
+  const iw = base.naturalWidth, ih = base.naturalHeight, d = (typeof monsterArtScaleOf === 'function' && monsterArtScaleOf(w.sp, src, 'object-contain', null)) || { scale: 1, tx: 0, ty: 0 }, z = W / Math.max(iw, ih) * d.scale, g = beatQuestGripSheet(F).getContext('2d');
   await beatQuestWearStillSafe({ sp: w.sp, bare: true, wear: w }, g, (x) => { const s = beatQuestWearCv(96, 96, true); s.drawImage(x.canvas, 0, 0, 96, 96); if (s.getImageData(0, 0, 96, 96).data.some((v, i) => i % 4 === 3 && v > 24)) { const c = beatQuestWearCv(x.canvas.width, x.canvas.height); c.drawImage(x.canvas, 0, 0); out = c.canvas; } }, () => {}, iw, ih, z, W / 2 + d.tx * W - iw * z / 2, W / 2 + d.ty * W - ih * z / 2);
   g.canvas.width = 1; return out;
 };
@@ -129,11 +128,12 @@ const beatQuestWearPrep = (m, arm, box, done, src) => {
     if (!im || !w.gear || (arm && !wim) || !SURE_ART.inked(im)) { lose(); return; }
     const back = src && isMonsterAfterArt(w.sp, src) ? await beatQuestWearAfter(w, src) : null; if (src && isMonsterAfterArt(w.sp, src) && !back) return;
     const iw = back ? back.W : w.base.naturalWidth, ih = back ? back.H : w.base.naturalHeight, p = Math.round(iw * BEAT_QUEST_GRIP_PAD), K = arm && beatQuestGripKid(arm.sp, arm.form), k = K ? 420 / K.box[3] : 0.6, hold = arm && { ...arm, wear: w };
-    const o = K && beatQuestGripBake(im, arm.sp, arm.form, BEAT_QUEST_GRIP.parts(im, wim, hold, k), k), under = K && beatQuestGripCuts(K) ? beatQuestGripUnder(im, arm.sp, k, arm.form) : im, g = beatQuestWearCv(Math.round((iw + p * 2) * k), Math.round((ih + p * 2) * k)); if (under !== im && beatQuestGripBare(under, arm.sp, arm.form)) { lose(); return; }
-    g.scale(k, k); g.translate(p, p); g.imageSmoothingQuality = 'high';
-    if (back) beatQuestWearAfterPut(g, back, () => g.drawImage(im, 0, 0, iw, ih)); else if (!(await beatQuestWearStillSafe(hold || { sp: m.sp, bare: true, wear: w }, g, (x) => x.drawImage(under, 0, 0, iw, ih), (x) => { if (o) x.drawImage(o.cv, K.box[0] + o.x * K.box[2], K.box[1] + o.y * K.box[3], o.w * K.box[2], o.h * K.box[3]); }, iw, ih, 1, 0, 0))) return;
+    const o = K && beatQuestGripBake(im, arm.sp, arm.form, BEAT_QUEST_GRIP.parts(im, wim, hold, k), k), under = K && beatQuestGripCuts(K) ? beatQuestGripUnder(im, arm.sp, k, arm.form) : im, pic = (x) => { if (o) x.drawImage(o.cv, K.box[0] + o.x * K.box[2], K.box[1] + o.y * K.box[3], o.w * K.box[2], o.h * K.box[3]); }; if (under !== im && beatQuestGripBare(under, arm.sp, arm.form)) { lose(); return; }
+    let on = true; const draw = async (g) => { if (back) beatQuestWearAfterPut(g, back, () => g.drawImage(im, 0, 0, iw, ih)); else on = await beatQuestWearStillSafe(hold || { sp: m.sp, bare: true, wear: w }, g, (x) => x.drawImage(under, 0, 0, iw, ih), pic, iw, ih, 1, 0, 0) && on; };
+    const V = await beatQuestGripRoom(iw, ih, [p, p, p, p], draw, pic, k), [pl, pt, pr, pb] = V ? V.map((v) => (v > p ? p + Math.ceil((v - p) * k) / k : p)) : [p, p, p, p] /* はみ出す辺だけ広げる */, g = beatQuestWearCv(Math.round((iw + pl + pr) * k), Math.round((ih + pt + pb) * k));
+    g.scale(k, k); g.translate(pl, pt); g.imageSmoothingQuality = 'high'; await draw(g); if (!on) return;
     const [l, a, r, b] = box, bw = (r - l) * iw, bh = (b - a) * ih, bl = SURE_ART.inked(g.canvas) && await new Promise((ok) => g.canvas.toBlob(ok)); g.canvas.width = 1; if (!bl) lose();
-    if (bl && C.get(key) === v) { Object.assign(v, { x: (-p - l * iw) / bw, y: (-p - a * ih) / bh, w: (iw + p * 2) / bw, h: (ih + p * 2) / bh, url: URL.createObjectURL(bl) }); if (done) done(); }
+    if (bl && C.get(key) === v) { Object.assign(v, { x: (-pl - l * iw) / bw, y: (-pt - a * ih) / bh, w: (iw + pl + pr) / bw, h: (ih + pt + pb) / bh, url: URL.createObjectURL(bl) }); if (done) done(); }
   }).catch(lose);
   return v;
 };

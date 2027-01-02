@@ -18,13 +18,14 @@ const beatQuestBodyGeo = (sp, after = false, baked = true) => {
   const d = (baked && f && typeof monsterArtScaleOf === 'function' && monsterArtScaleOf(sp, `images/${f}`, 'object-contain', null)) || { scale: 1, tx: 0, ty: 0 }, w = Math.min(1, b[4]) * d.scale, x = (q) => 0.5 + d.tx + (q - 0.5) * w;
   const out = Object.freeze({ core: x(axis), x0: x(b[0]), x1: x(b[2]) }); if (f) beatQuestBodyGeoBox.set(k, out); return out;
 };
-// 装備・武器を着けた絵が、体の絵の四角からどこまで出るか(焼いた時に1度だけ測る。絵の URL → { z: 絵の1辺 ÷ 体の1辺, x0, x1, up })
+// 装備・武器を着けた絵が、体の絵の四角からどこまで出るか(焼いた時に1度だけ測る。絵の URL → { z: 絵の1辺 ÷ 体の1辺, x0, x1, up, at: [横のずれ, 足もとの下の空き] })
+// at … 長い旗やすその分だけ、絵の中の体を横・上へ寄せて焼いた長さ(beatQuestGripFrame)。出す時に同じだけ戻すので、体の場所は変わらない
 const beatQuestBodyReach = new Map();
-const beatQuestBodyReachPut = (url, cv, side) => {
+const beatQuestBodyReachPut = (url, cv, side, at = [0, 0]) => {
   try {
-    const n = 120, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(cv, 0, 0, n, n); const d = g.getImageData(0, 0, n, n).data, z = cv.width / side, p = (z - 1) / 2; let x0 = n, x1 = 0, y0 = n;
+    const n = 120, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(cv, 0, 0, n, n); const d = g.getImageData(0, 0, n, n).data, z = cv.width / side, p = (z - 1) / 2 - at[0]; let x0 = n, x1 = 0, y0 = n;
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (d[(y * n + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x >= x1) x1 = x + 1; if (y < y0) y0 = y; }
-    c.width = 0; if (x1 > x0) beatQuestBodyReach.set(url, { z, x0: x0 / n * z - p, x1: x1 / n * z - p, up: 1 - (y0 / n * z - p * 2) });
+    c.width = 0; if (x1 > x0) beatQuestBodyReach.set(url, { z, x0: x0 / n * z - p, x1: x1 / n * z - p, up: z - at[1] - y0 / n * z, at });
   } catch (_) { /* 測れない時は、種族の表だけで決める */ }
 };
 // ── 枠の中の姿の大きさ ──
@@ -52,7 +53,7 @@ const beatQuestBodyRoomFit = (room) => {
 };
 // 芯を合わせた場所と大きさを絵へ書く。場面の CSS に消されないよう !important で書く(戦いの動きの中だけは、場面が決める)
 const beatQuestBodyPut = (im, k, dx) => {
-  const g = im.__bqBody, next = `${(g.x * k + dx).toFixed(2)}px ${g.y.toFixed(2)}px`, z = g.z * k, scale = Math.abs(z - 1) < 0.0005 ? '' : z.toFixed(4);
+  const g = im.__bqBody, next = `${(g.x * k + dx).toFixed(2)}px ${(g.y + g.low * k).toFixed(2)}px`, z = g.z * k, scale = Math.abs(z - 1) < 0.0005 ? '' : z.toFixed(4);
   if (im.__bqAt !== next || im.style.translate !== next) { im.style.setProperty('translate', next, g.firm ? 'important' : ''); im.__bqAt = next; }
   if (im.style.scale !== scale) im.style.scale = scale;
 };
@@ -78,11 +79,11 @@ const BeatQuestAnchoredBodyImage = ({ sp, anchor, className, src, style, scale, 
   const ref = React.useRef(null);
   React.useLayoutEffect(() => { if (imgRef) imgRef.current = ref.current; });
   React.useLayoutEffect(() => {
-    const img = ref.current, room = firm ? img.closest('[data-bq-room]') : null, G = beatQuestBodyGeo(sp, after, baked), A = beatQuestBodyReach.get(src), keep = bare ? { L: 0, R: 0, U: 1 } : BEAT_QUEST_BODY_RESERVE;
+    const img = ref.current, room = firm ? img.closest('[data-bq-room]') : null, G = beatQuestBodyGeo(sp, after, baked), A = beatQuestBodyReach.get(src), keep = bare ? { L: 0, R: 0, U: 1 } : BEAT_QUEST_BODY_RESERVE, [side, low] = (A && A.at) || [0, 0], up = mid && grow > 1;
     const adjust = () => {
-      const [x0, y] = beatQuestBodyArtOffset(anchor, scale, img.clientWidth, img.clientHeight, img.naturalWidth || (baked ? 1 : 0), img.naturalHeight || (baked ? 1 : 0), mirrored), x = baked && stand ? (0.5 - G.core) * Math.min(img.clientWidth, img.clientHeight) * (mirrored ? -1 : 1) : x0; // 焼いた絵は正方形なので、読み終える前から正しい所へ置く。横に細い絵は、正方形の中の芯で数える
-      if (mid && grow > 1) { img.style.objectPosition = ''; const [ox, oy] = getComputedStyle(img).objectPosition.split(' '), up = (0.5 - BEAT_QUEST_BODY_MID_FOOT / grow) * Math.min(img.clientWidth, img.clientHeight); img.style.objectPosition = `${ox} calc(${oy} - ${up.toFixed(2)}px)`; } // 箱の中で上げておくと、動きで伸び縮みしても、足もとは空きを広げる前と同じ所に来る(上げた分は、絵の上の空き)
-      img.__bqBody = { x, y, z: grow, firm, keep, flip: mirrored, L: Math.max(G.core - G.x0, A ? G.core - A.x0 : 0), R: Math.max(G.x1 - G.core, A ? A.x1 - G.core : 0), U: Math.max(keep.U, A ? A.up : 1) };
+      const [x0, y] = beatQuestBodyArtOffset(anchor, scale, img.clientWidth, img.clientHeight, img.naturalWidth || (baked ? 1 : 0), img.naturalHeight || (baked ? 1 : 0), mirrored), S = Math.min(img.clientWidth, img.clientHeight), x = side * S * (mirrored ? -1 : 1) + (baked && stand ? (0.5 - G.core) * S * (mirrored ? -1 : 1) : x0); // 焼いた絵は正方形なので、読み終える前から正しい所へ置く。横に細い絵は、正方形の中の芯で数える
+      if (up) { img.style.objectPosition = ''; const [ox, oy] = getComputedStyle(img).objectPosition.split(' '); img.style.objectPosition = `${ox} calc(${oy} - ${((0.5 - (BEAT_QUEST_BODY_MID_FOOT + low) / grow) * S).toFixed(2)}px)`; } // 箱の中で上げておくと、動きで伸び縮みしても、足もとは空きを広げる前と同じ所に来る(上げた分は、絵の上の空き)
+      img.__bqBody = { x, y, low: up ? 0 : low * S, z: grow, firm, keep, flip: mirrored, L: Math.max(G.core - G.x0, A ? G.core - A.x0 : 0), R: Math.max(G.x1 - G.core, A ? A.x1 - G.core : 0), U: Math.max(keep.U, A ? A.up : 1) };
       if (room) beatQuestBodyRoomFit(room); else beatQuestBodyPut(img, 1, 0);
     };
     adjust();
@@ -115,7 +116,8 @@ const BEAT_QUEST_MOO_ART = Object.freeze({
 // baked … ビークエで焼いた正方形の絵 / stand … じっと立つ姿(全種族の芯を合わせる)/ grow … 装備の分だけ広い絵を、同じ体の大きさで出す倍率 / bare … 装備を着けない画面(空きを取らない)
 const BeatQuestBodyImage = ({ sp, className, src, style, baked = false, mirrored = false, imgRef = null, dataForm, wield, dress, stand = false, grow = 1, firm = false, after = false, bare = false, mid = false }) => {
   const anchor = beatQuestBodyAnchor(sp, src, baked, stand, after);
-  if (!anchor && !(mid && grow !== 1)) {
+  const slid = grow !== 1 && ((beatQuestBodyReach.get(src) || {}).at || []).some(Boolean); // 体を横・上へ寄せて焼いた絵は、置く時に戻す
+  if (!anchor && !(mid && grow !== 1) && !slid) {
     const moo = Object.prototype.hasOwnProperty.call(BEAT_QUEST_MOO_ART, sp) ? BEAT_QUEST_MOO_ART[sp] : null, own = grow !== 1 ? { ...style, scale: String(grow) } : style;
     return <img ref={imgRef} data-form={dataForm} data-wield={wield} data-dress={dress} className={className} src={src} alt="" draggable={false} style={moo ? { ...own, ...moo } : own} />;
   }

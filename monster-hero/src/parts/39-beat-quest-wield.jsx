@@ -49,17 +49,24 @@ const beatQuestWieldCan = (sp, form) => beatQuestWieldOn() && (Object.hasOwn(BEA
 const beatQuestWieldCv = (w, h, f) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; if (f) f(x); return c; };
 // 手の点。back … 絵の右の手(腕をのばす技の間だけ)
 const beatQuestWieldHand = (K, back) => { if (!back) return { G: K.G, E: K.E, hand: K.hand }; if (K.R) return { ...K.R, E: K.R.E || [K.R.G[0] - (K.E[0] - K.G[0]), K.E[1]] }; if (!K.mir) return null; const m = ([x, y]) => [K.mir - x, y]; return { G: m(K.G), E: m(K.E), hand: K.hand && K.hand.map(m) }; };
+// 同じ種類でも、持つ所が違う絵。at 握る所(絵の幅・高さの割合)・th 柄の太さ(絵の画素)・size 絵の大きさ(その種類の長さの何倍か)・a 回す角度(BEAT_QUEST_WIELD_FORMS の a の代わり。口にくわえる子は mouth)
+//   bell-t09 神楽の鈴: ほかの鈴は上の輪を持ってぶら下げるが、これは下に柄がある。柄を持ち、いつもの鳴らす動きのまま、鈴が手の上に立つ。口にくわえる子は、顔に重ならないよう、鈴が横に来る
+const BEAT_QUEST_WIELD_ARTS = Object.freeze({ 'bell-t09': Object.freeze({ a: 252, mouth: -10, at: Object.freeze([0.33, 0.79]), th: 24, size: 1.7 }) });
 // 武器の絵を、軸が右向きの1本に直して、柄だけを手に合う太さまで細くする。戻り値 { cv, z 1画素の大きさ(背の高さを1とした長さ), gx, gy 握る所 }
 const beatQuestWieldStraight = (wim, form, K, px, F = BEAT_QUEST_WIELD_FORMS[form]) => {
-  const N = 256, an = F.a * Math.PI / 180, R = 384, C = R / 2;
+  const X9 = BEAT_QUEST_WIELD_ARTS[wim.bqArt] || null, N = 256, an = (X9 ? (K.how === 'mouth' ? X9.mouth : X9.a) : F.a) * Math.PI / 180, R = 384, C = R / 2;
   const t = beatQuestWieldCv(R, R, (x) => { x.translate(C, C); if (F.turn) x.scale(1, -1); x.rotate(an); if (F.cut) { const [u, v, a, b, e] = F.cut, X = (u - 0.5) * N, Y = (v - 0.5) * N; x.save(); x.translate(X, Y); x.rotate(-an); x.beginPath(); x.moveTo(-N, -a * N); x.lineTo(e * N * 0.6, -a * N); x.lineTo(e * N, -b * N); x.lineTo(N, -b * N); x.lineTo(N, b * N); x.lineTo(e * N, b * N); x.lineTo(e * N * 0.6, a * N); x.lineTo(-N, a * N); x.closePath(); x.restore(); x.clip(); } x.drawImage(wim, -N / 2, -N / 2, N, N); const I = x.getImageData(0, 0, R, R), d = I.data; for (let i = 3; i < d.length; i += 4) if (d[i] < 22) d[i] = 0; /* 絵のまわりに残ったごく薄い四角を消す */ x.putImageData(I, 0, 0); }), D = t.getContext('2d').getImageData(0, 0, R, R).data, on = (x, y) => D[(y * R + x) * 4 + 3] > 60;
   let l = R, r = 0; const T = [], B = []; for (let x = 0; x < R; x++) { let a = -1, b = -1; for (let y = 0; y < R; y++) if (on(x, y)) { if (a < 0) a = y; b = y; } T[x] = a; B[x] = b; if (b - a > 3) { l = Math.min(l, x); r = Math.max(r, x); } }
-  const L = r - l + 1, gx = Math.round(l + L * F.g), z = (K.float && !K.hand && F === BEAT_QUEST_WIELD_FORMS[form] ? beatQuestWieldLen(form, K) : F.len * K.size) / L; // 1画素 = 背の何倍か
-  let gy = 0, th = 0, n = 0; for (let x = Math.max(l, gx - 7); x <= Math.min(r, gx + 7); x++) if (B[x] > T[x]) { gy += (T[x] + B[x]) / 2; th += B[x] - T[x]; n++; } if (n) { gy /= n; th /= n; } else gy = C;
+  const L = r - l + 1, P9 = X9 && X9.at.map((v) => (v - 0.5) * N), gx = X9 ? Math.round(C + P9[0] * Math.cos(an) - P9[1] * Math.sin(an)) : Math.round(l + L * F.g), z = (K.float && !K.hand && F === BEAT_QUEST_WIELD_FORMS[form] ? beatQuestWieldLen(form, K) : F.len * K.size) / (X9 ? N / X9.size : L); // 1画素 = 背の何倍か
+  let gy = 0, th = 0, n = 0; for (let x = Math.max(l, gx - 7); x <= Math.min(r, gx + 7); x++) if (B[x] > T[x]) { gy += (T[x] + B[x]) / 2; th += B[x] - T[x]; n++; } if (n) { gy /= n; th /= n; } else gy = C; if (X9) { gy = C + P9[0] * Math.sin(an) + P9[1] * Math.cos(an); th = X9.th; }
   let y0 = R, y1 = 0; for (let x = l; x <= r; x++) if (B[x] >= 0) { y0 = Math.min(y0, T[x]); y1 = Math.max(y1, B[x]); } y0 = Math.max(0, y0 - 2); const RH = Math.min(R, y1 + 3) - y0; gy -= y0;
-  const thin = F.neck ? Math.min(1, Math.max(F.lim || 0, F.fat * K.hw / (th * z))) : 1, W = Math.ceil((L + 4) * z * px), H = Math.ceil(RH * z * px), k = z * px, neck = l + L * F.neck, fade = L * 0.07;
-  const cv = beatQuestWieldCv(W, H, (x) => { if (thin > 0.98) { x.drawImage(t, l - 2, y0, L + 4, RH, 0, 0, W, H); return; } for (let i = 0; i < W; i++) { const u = l - 2 + i / k, q = Math.max(0, Math.min(1, (u - neck) / fade)), s = thin + (1 - thin) * q * q * (3 - 2 * q); x.drawImage(t, u, y0, 1.4 / k, RH, i, gy * k * (1 - s), 1.4, H * s); } });
-  t.width = t.height = 1; return { cv, k, gx: (gx - l + 2) * k, gy: gy * k, tip: (r - gx) * z, butt: (gx - l) * z, thick: th * z * thin };
+  // 細くとがった先は、上の数え方(太さ4画素から)に入らず、絵の端でまっすぐ切れる。その分だけ、面を外へ広げる [左, 上, 右, 下]
+  const E = [0, 0, 0, 0]; for (let x = 0; x < R; x++) if (B[x] >= 0) { if (x < l - 2) E[0] = Math.max(E[0], l - x); if (x > r + 2) E[2] = Math.max(E[2], x - r); if (T[x] < y0) E[1] = Math.max(E[1], Math.min(y0, y0 - T[x] + 2)); if (B[x] >= y0 + RH) E[3] = Math.max(E[3], Math.min(R - y0 - RH, B[x] - y0 - RH + 3)); }
+  // 鎌: 柄の下まで回りこむ刃は、柄と別に数える(柄と一緒に細くすると、刃の先が細い線になって引きずられていた)。G[x] 柄と刃の間の行
+  const G = []; if (form === 'scythe') for (let x = l; x <= r; x++) { let y = T[x]; while (y >= 0 && y < B[x] && on(x, y)) y++; if (y >= 0 && y < B[x]) { let q = y; while (q < B[x] && !on(x, q)) q++; if (q - y > 3) G[x] = (y + q) >> 1; } }
+  const thin = F.neck ? Math.min(1, Math.max(F.lim || 0, F.fat * K.hw / (th * z))) : 1, k = z * px, L9 = l - 2 - E[0], Y9 = y0 - E[1], N9 = L + 4 + E[0] + E[2], R9 = RH + E[1] + E[3], g9 = gy + E[1], W = Math.ceil(N9 * k), H = Math.ceil(R9 * k), neck = l + L * F.neck, fade = L * 0.07;
+  const cv = beatQuestWieldCv(W, H, (x) => { if (thin > 0.98) { x.drawImage(t, L9, Y9, N9, R9, 0, 0, W, H); return; } for (let i = 0; i < W; i++) { const u = L9 + i / k, q = Math.max(0, Math.min(1, (u - neck) / fade)), s = thin + (1 - thin) * q * q * (3 - 2 * q); if (s < 1 && G[Math.floor(u)]) { const n9 = G[Math.floor(u)] - Y9, v = H / R9; x.drawImage(t, u, Y9, 1.4 / k, n9, i, g9 * k * (1 - s), 1.4, n9 * v * s); x.drawImage(t, u, Y9 + n9, 1.4 / k, R9 - n9, i, n9 * v, 1.4, (R9 - n9) * v); } else x.drawImage(t, u, Y9, 1.4 / k, R9, i, g9 * k * (1 - s), 1.4, H * s); } });
+  t.width = t.height = 1; return { cv, k, left: E[0] * k, top: E[1] * k, wide: Math.ceil((L + 4) * k) /* 広げる前の幅 */, gx: (gx - L9) * k, gy: g9 * k, tip: (r - gx) * z, butt: (gx - l) * z, thick: th * z * thin };
 };
 // そばに浮かせる種族(手の輪郭が無い): 置き忘れに見えないよう、自分の力で浮かせていると分かる形にする。武器のまわりのうすい光・握る所を回る光の輪・体から輪へのびる光の糸
 //   体と武器のすき間は、どの種族・どの武器でも BEAT_QUEST_FLOAT.gap(背の割合)にそろえる。色は、その種族の技の光の色
@@ -212,13 +219,13 @@ const BEAT_QUEST_WIELD = {
     t = setTimeout(go, wait); return () => { stop = true; clearTimeout(t); };
   },
   imgs: new Map(),
-  img(src) { if (!this.imgs.has(src)) { const p = src && src.includes('#dye=') ? BEAT_QUEST_ARM_DYE.load(src).then(msxFxLoadImg) : msxFxLoadImg(src); this.imgs.set(src, p); while (this.imgs.size > 12) this.imgs.delete(this.imgs.keys().next().value); /* 装備の画面でつぎつぎ替えても、ためこまない(戦いで要るのは最大12本) */ p.then((im) => { if (!im) this.imgs.delete(src); }); } return this.imgs.get(src); },
+  img(src) { if (!this.imgs.has(src)) { const p = src && src.includes('#dye=') ? BEAT_QUEST_ARM_DYE.load(src).then(msxFxLoadImg) : msxFxLoadImg(src); this.imgs.set(src, p); while (this.imgs.size > 12) this.imgs.delete(this.imgs.keys().next().value); /* 装備の画面でつぎつぎ替えても、ためこまない(戦いで要るのは最大12本) */ p.then((im) => { if (!im) this.imgs.delete(src); else im.bqArt = String(src).replace(/^.*\/|\.webp.*$/g, ''); }); } return this.imgs.get(src); },
   // 選ぶ画面: 焼いた全身の絵(正方形の canvas)へ、武器を1度だけ描き足す
   async onBody(cv, arm, src) {
     const K = BEAT_QUEST_WIELD_KIDS[arm.sp], [base, wim] = await Promise.all([msxFxLoadImg(src), this.img(arm.art)]); if (!cv || !base || !wim) return null; // 武器の絵が読めない時は、武器なしの絵を出す
     const W = cv.width, iw = base.naturalWidth, ih = base.naturalHeight, d = (typeof monsterArtScaleOf === 'function' && monsterArtScaleOf(arm.sp, src, 'object-contain', null)) || { scale: 1, tx: 0, ty: 0 }, z = W / Math.max(iw, ih) * d.scale, x0 = W / 2 + d.tx * W - iw * z / 2, y0 = W / 2 + d.ty * W - ih * z / 2;
     if (BEAT_QUEST_GRIP.has(arm.sp)) return BEAT_QUEST_GRIP.onBody(cv, arm, wim, iw, ih, z, x0, y0); const [bx, by, bw, bh] = K.box, o = beatQuestWieldBake(base, arm.sp, arm.form, wim, bh * z); if (!o) return cv; const pic = (x) => x.drawImage(o.cv, x0 + (bx + o.x * bw) * z, y0 + (by + o.y * bh) * z, o.w * bw * z, o.h * bh * z);
-    { const p = Math.round(W * BEAT_QUEST_GRIP_PAD), out = beatQuestWieldCv(W + p * 2, W + p * 2, (x) => x.translate(p, p * 2)), x = out.getContext('2d'), body = (g) => g.drawImage(cv, 0, 0); if (!(arm.wear && BEAT_QUEST_WEAR_IN.still && await BEAT_QUEST_WEAR_IN.still(arm, x, body, pic, iw, ih, z, x0, y0))) { body(x); pic(x); } o.cv.width = o.cv.height = 1; return out; } // 回りの空き(武器の先を、絵の端で切らない)は、ほかの種族の絵と同じ。装備の見た目は 39-beat-quest-wear.jsx
+    { const body = (g) => g.drawImage(cv, 0, 0), draw = async (x) => { if (!(arm.wear && BEAT_QUEST_WEAR_IN.still && await BEAT_QUEST_WEAR_IN.still(arm, x, body, pic, iw, ih, z, x0, y0))) { body(x); pic(x); } }, out = beatQuestGripSheet(await beatQuestGripFrame(W, draw, pic)); await draw(out.getContext('2d')); o.cv.width = o.cv.height = 1; return out; } // 回りの空き(武器の先を、絵の端で切らない)は、ほかの種族の絵と同じ。装備の見た目は 39-beat-quest-wear.jsx
   },
   // 技の舞台: 面へ置く絵を list へ足し、f.arm に場所を覚える。t … msxFxTrim の戻り値。場所は、置いた立ち絵の四角に対する割合
   async stage(f, stand, t, m, list) {
