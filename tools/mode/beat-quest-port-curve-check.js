@@ -43,7 +43,7 @@ for (const spot of Q.BEAT_QUEST_TRAIN_SPOTS[2]) {
     const now = Q.beatQuestStoryForce(Q.beatQuestForceNeed(lv, 3, Q.beatQuestForceGot(s.arms, lv)), lv, true, 2);
     assert.equal(Q.beatQuestTrainStartLv(levels, { ...power, now }, 2), lv);
     assert.equal(Q.beatQuestTrainStartLv(levels, { ...power, now: now - 1 }, 2), Math.max(spot.lo, lv - 1));
-    assert.equal(Q.beatQuestDanStory(b, s.arms).ratio, Q.beatQuestForceSum(b.members) / now);
+    assert.equal(Q.beatQuestDanStory(b, s.arms).ratio, Q.beatQuestForceSum(b.members) / Q.beatQuestDanForce(Q.beatQuestForceNeed(lv, 3, Q.beatQuestForceGot(s.arms, lv)), lv, true, 2)); // 譜面の段を決める数は、見せる推奨とは別
     const base = Q.beatQuestFoeStats(Q.beatQuestTrainLord(spot, lv), 2), row = Q.BEAT_QUEST_STORY_POWER[Math.min(20, lv)];
     assert(b.foe.techs.length && b.foe.techs.every(id => Q.beatQuestTechById(b.foe.sp, id)?.rank <= 3),
       '港の修行の技ランク ' + spot.id + ' Lv' + lv);

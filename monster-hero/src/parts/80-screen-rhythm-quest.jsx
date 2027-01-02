@@ -666,7 +666,7 @@ const beatQuestEquipOf = (s, adventure = false) => {
   // 物語・修行で新しい武器を持っている時は、古い武器を渡さない
   // 武器をまだ1本も持っていない時(第1話の初め)も、新しい武器と同じ式で戦う(社長 r1226-268)。前の武器を持たせている端末だけは、今までの式のまま
   const arms = adventure && (beatQuestArmsOn(s) || (!!s.armOk && !!s.arms && !Object.values(s.wield || {}).some(Boolean)));
-  return { gear: s.gear, loadout: s.loadout, ...(arms ? { arms: s.arms, farm: s.farm, armWield: s.armWield, armSlots: beatQuestArmSlotsAt(beatQuestArmReachNow) } : { weapons: s.weapons, wield: s.wield, sub: s.wsub }), ...(c && c.gear && c.loadout ? { common: c } : {}),
+  return { ...(adventure ? {} : { weekly: true }), gear: s.gear, loadout: s.loadout, ...(arms ? { arms: s.arms, farm: s.farm, armWield: s.armWield, armSlots: beatQuestArmSlotsAt(beatQuestArmReachNow) } : { weapons: s.weapons, wield: s.wield, sub: s.wsub }), ...(c && c.gear && c.loadout ? { common: c } : {}),
     ...(arms && ((typeof beatQuestAiOn === 'function' && beatQuestAiOn()) || (typeof beatQuestUqOn === 'function' && beatQuestUqOn()) || (typeof beatQuestPerkOn === 'function' && beatQuestPerkOn())) ? { talent: { perks: typeof beatQuestPerkOn === 'function' && beatQuestPerkOn() ? beatQuestPerksOf(s.farm) : {} } } : {}), // 武器の刻印・専用武器・節目の能力は、これを渡した時だけ戦いに効く(39-beat-quest-talent.jsx)
     ...(layout?.active ? { storyEquip: layout.record } : {}) };
 };
@@ -2472,7 +2472,7 @@ const BeatQuestForceNote = ({ lv, no = 0, trainCh = 0, party, starter, equip }) 
   return <dl className="mhbq-force" data-beat-quest-force={v.shift}><div className={v.low ? 'low' : ''}><dt>チーム総合力</dt><dd>{v.now.toLocaleString()}</dd></div><div><dt>推奨</dt><dd>{v.need.toLocaleString()}</dd></div><div className={tone}><dt>譜面</dt><dd className="say">{say}</dd></div>{v.come.length ? <div className="come"><dt>{v.come.join('・')}が加わった時の数字です</dt></div> : null}</dl>;
 };
 // 修行の場を開いた時の Lv: 推奨の総合力が、いまのチーム総合力を超えない、いちばん高い Lv。無ければ、その場所のいちばん低い Lv(窓口 12/26)。数え方は出発の前の札(BeatQuestForceNote)と同じ
-const beatQuestTrainStartLv = (levels, power, ch) => { if (!power) return levels[0]; let at = levels[0]; for (const lv of levels) { const need = beatQuestForceNeed(lv, power.size, beatQuestForceGot(power.arms, lv)); if ((ch === 1 || ch === 2 ? beatQuestStoryForce(need, lv, true, ch) : need) <= power.now) at = lv; } return at; };
+const beatQuestTrainStartLv = (levels, power, ch) => { if (!power) return levels[0]; let at = levels[0]; for (const lv of levels) { const need = beatQuestForceNeed(lv, power.size, beatQuestForceGot(power.arms, lv)); if (beatQuestStoryForce(need, lv, true, ch) <= power.now) at = lv; } return at; };
 const BEAT_QUEST_MAP_AT = { v: '' }; // 次に地図を開いた時に選んでおく所。'train' … 開いている修行(負けた後の「修行の場へ」)。1回で消える
 const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, last, onBack, onLap = null, onGear = null }) => {
   const farm = BEAT_QUEST_STORE.get().farm, lapOn = !!onLap && beatQuestLapOn();

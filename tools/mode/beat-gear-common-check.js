@@ -118,7 +118,7 @@ const mkIo = (init = {}, { fail = () => false, throwOn = '' } = {}) => {
   ok('演奏の顔: 楽器は持たない・腕へ読み替えた木の剣は腕の顔', same(Z.beatGearPlayFx({ from: 'quest', base: 'twin_bell', rarity: 'U' }), {}) && Z.beatGearPlayFx({ from: 'quest', base: 'plain_sword', rarity: 'N' }).score === 1);
   ok('戦いの顔: ダンジョンの物(腕 ふつう 攻撃3%・胸 エピック 体力6%・お守り 伝説 守り5%)', Z.beatGearBattleFx({ from: 'dungeon', base: 'mochi_band', rarity: 'N' }).atk === 0.03 && Z.beatGearBattleFx({ from: 'dungeon', base: 'golem_plate', rarity: 'R' }).hp === 0.06 && Z.beatGearBattleFx({ from: 'dungeon', base: 'charm_mua', rarity: 'L' }).guardUp === 0.05
     && Z.beatGearBattleFx({ from: 'dungeon', base: 'mochi_band', rarity: 'N', plus: 10 }).atk === 0.045);
-  ok('戦いの顔: ビートクエストの物は鍛えた木の剣の効果と固定攻撃', Z.beatGearBattleFx(renamed).atk === 0.056 && Z.beatGearBattleFx(renamed).atkFlat === 18);
+  ok('戦いの顔: ビートクエストの物は鍛えた木の剣の効果と固定攻撃', Z.beatGearBattleFx(renamed).atk === 0.059 && Z.beatGearBattleFx(renamed).atkFlat === 18); // 3% × 1.24(強化4段 × 6%・r1226-930)+ 刻印 2.2%
   // 上限: 伝説 +10 を3つ・刻印の強い物を並べても、今の最大を超えない
   const strong = [{ uid: 'm1', from: 'dungeon', base: 'mochi_band', rarity: 'L', plus: 10, affixes: [{ k: 'life', v: 80 }, { k: 'heal', v: 30 }] },
     { uid: 'm2', from: 'quest', base: 'cursed_mask', rarity: 'L', plus: 10 }, { uid: 'm3', from: 'dungeon', base: 'charm_mua', rarity: 'L', plus: 10, affixes: [{ k: 'life', v: 80 }, { k: 'score', v: 3 }] }];

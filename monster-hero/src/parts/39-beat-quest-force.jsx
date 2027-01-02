@@ -6,7 +6,7 @@
 // 表の数は、同じ隊で1つずつ変えて「どれだけ強い敵に勝てるか」を測って決めた(docs/progress/beat-quest-dan-894-2026-12-26/README.md)
 const BEAT_QUEST_FORCE = Object.freeze({
   bare: 0.83, each: 0.17, grow: 0.335, // 武器の倍率 = bare + 武器1本ごとに(each + grow × 威力が基準からいくつ伸びたか)。基準威力の1本で 1。種類ごとの元の威力の差も入る(窓口 12/27)
-  form: Object.freeze({ bell: 0.1, flute: 0.7 }), // 最大ライフの割合で回復する武器の上乗せ。1体が2本持っても1回だけ。鈴の回復は本数を増やしても重ならず、笛は撃った数だけ回復するので、分けて測って決めた(12/26 測り直し)
+  form: Object.freeze({ bell: 0.076, flute: 0.67 }), // 最大ライフの割合で回復する武器の上乗せ。1体が2本持っても1回だけ。鈴の回復は本数を増やしても重ならず、笛は撃った数だけ回復するので、分けて測って決めた(12/26 測り直し)
   power: 12, // ランク1の攻撃技の基準威力
   spd: 0.1, spdRef: 50,
 });
@@ -58,17 +58,24 @@ const beatQuestForceGot = (arms, no) => { const items = arms && Array.isArray(ar
 // 見せる推奨(地図の札と、その話の周回)のうち、測った線で決めた話。書いていない話(第1〜8話)と修行は、beatQuestDanForce と同じ数
 //   第9・10話 … 社長の決め(r1226-762)。前の 3,146〜3,546 は、育てていない隊で5回に4回勝てる線(約3,300・約4,700)より低かった
 //   第11話から … 準備した人(アビリティ・防具とアクセの強化・道具あり)が、成績80%で5回に4回勝てる総合力(tools/mode/beat-quest-force-line.js で測った線)。第12・14話は壁なので、前後の話より高い(社長の決め)
+//     2027-01-02 に、強さの見直し(r1226-930・敵はそのまま)の後の線へ測り直した(--samples 2 --back 10)。第2・3章は、準備した人にはどの話も楽(ほぼ100%勝つ)。本公開の前に敵を合わせ直したら、もう一度測る
 //   敵の強さを変えたら測り直して、ここを合わせる(beat-quest-force-line-check.js が見張る)
-const BEAT_QUEST_FORCE_LINE = Object.freeze({ 9: 3300, 10: 4700, 11: 7000, 12: 8300, 13: 7800, 14: 10300, 15: 8100, 16: 8400, 17: 8500, 18: 8900, 19: 9000, 20: 10600,
-  21: 10800, 22: 11600, 23: 12400, 24: 12900, 25: 13400, 26: 14000, 27: 14100, 28: 15800, 29: 16000, 30: 16500 });
+const BEAT_QUEST_FORCE_LINE = Object.freeze({ 9: 3300, 10: 4700, 11: 6700, 12: 10000, 13: 9300, 14: 10200, 15: 9400, 16: 9450, 17: 9550, 18: 9800, 19: 9850, 20: 10300,
+  21: 10400, 22: 10700, 23: 10900, 24: 11000, 25: 11300, 26: 11700, 27: 11800, 28: 12400, 29: 12700, 30: 12900 });
 // 譜面の段を決める数。見せる推奨(上の表)とは分ける: 表に合わせて、譜面がむずかしくならないようにする(窓口 2027-01-01)
 //   修行のLvは章をまたぐので、場所の章で区別する。第2章は、もらった武器と拾った装備での進み方(話数と同じLvで見積もった値との差は、後半ほど小さい)
-const beatQuestDanForce = (base, no, train = false, ch = 1) => {
+const beatQuestDanRaw = (base, no, train, ch) => {
   if (train && ch !== 1) return ch === 2 && no >= 12 && no <= 40 ? Math.round(base * 1.08) : base;
   if (!train && no >= 11 && no <= 20) return Math.round(base * (1 + (21 - no) * .0085));
   return no >= 3 && no <= (train ? 16 : 10) ? Math.round(base * (1 + (no - 2) * 0.002)) : base;
 };
-const beatQuestStoryForce = (base, no, train = false, ch = 1) => (!train && BEAT_QUEST_FORCE_LINE[no]) || beatQuestDanForce(base, no, train, ch);
+// 強さの見直し(社長 r1226-930・931: 味方だけ強く・敵はそのまま)で、基準の隊(話ごとの強化つき)の総合力が増えた分を割り戻す。[話か Lv, 譜面の段の分, 見せる推奨の分]。間は線でつなぐ
+//   譜面の段 … 強化していない人の「隊 ÷ 基準」が前と同じになる数。強化した人は、前より譜面がやさしくなる
+//   見せる推奨 … 「勝てる強さ」なので、敵が同じなら味方の数が増えても変わらない。増えた分を全部戻す
+const BEAT_QUEST_FORCE_SWELL = Object.freeze([[1, 1, 1.02], [2, 1.016, 1.025], [3, 1.016, 1.036], [4, 1.015, 1.048], [5, 1, 1.046], [6, 1, 1.057], [7, 1.008, 1.066], [8, 1.028, 1.095], [9, 1.028, 1.098], [10, 1.06, 1.142], [20, 1.06, 1.17], [40, 1.06, 1.131]]);
+const beatQuestForceSwell = (no, col) => { const L = BEAT_QUEST_FORCE_SWELL, x = Math.max(1, Number(no) || 1), k = L.findIndex((r) => r[0] >= x); return k < 0 ? L[L.length - 1][col] : k === 0 ? L[0][col] : L[k - 1][col] + (L[k][col] - L[k - 1][col]) * (x - L[k - 1][0]) / (L[k][0] - L[k - 1][0]); };
+const beatQuestDanForce = (base, no, train = false, ch = 1) => Math.round(beatQuestDanRaw(base, no, train, ch) / beatQuestForceSwell(no, 1));
+const beatQuestStoryForce = (base, no, train = false, ch = 1) => (!train && BEAT_QUEST_FORCE_LINE[no]) || Math.round(beatQuestDanRaw(base, no, train, ch) / beatQuestForceSwell(no, 2));
 // 戦いから、物語・修行の段の決め手 { ratio: 隊の総合力 ÷ 推奨, ch: 章, no: 話 } を出す。物語・修行でなければ null
 const beatQuestDanStory = (b, arms) => {
   const run = b && b.run; if (!run || !(run.story || run.train)) return null;

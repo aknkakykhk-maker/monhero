@@ -5,10 +5,12 @@
 //   (袋の1品に足すと、前の版が控えを書き直した時に消えるため。周回の記録は、知らない項目を残して書き戻す)
 //   品(袋)と、重ねた数・かけら・素材(周回の記録)は、1回の更新で一緒に返す。どこで止まっても両方そろうのは、保存の部品(beatQuestSaveKeys)が受け持つ
 const BEAT_QUEST_GC_ON = false; // 公開の印。保存の確かめが済むまで切。切の間は、作る・強くする・移すを受け付けず、戦いの数字も前のまま
+// 印を入れる前に: 作る方の強さの計算(下の「強さ」)は、2027-01-02 の強さの見直し(BEAT_QUEST_GEAR_GROW)の前の数のまま。このまま入れると今の品が弱くなるので、先にそろえる
 const beatQuestGcOn = () => BEAT_QUEST_GC_ON === true;
 const BEAT_QUEST_GC = Object.freeze({
   rank: Object.freeze({ N: 0, U: 1, R: 2, L: 3 }),  // 作った品の装備ランク = その章でいちばん下のランク + これ
   dupLv: 5,                                         // 重ねた分が伸びるのは5本分まで(武器は6本目まで・r1226-903。防具とアクセは決めていないので、前のまま)
+  plus: 0.02,                                       // 固定値の、強化1段の伸び
   rankUp: 0.5,                                      // 装備ランクの伸びを、ビートクエストの中だけこの割合にする
   accCost: 0.5,                                     // アクセを作る素材は武器の半分(端数は切り上げ)
   dropMul: 0.5,                                     // 落ちる割合は武器の半分(武器とは別のくじ)
@@ -47,22 +49,22 @@ const beatQuestGcStar = (dup) => 1 + BEAT_QUEST_ARM_GROW.stars.filter((n) => dup
 // 数の伸び。ランクを持たない前の品は、土台の数にレア度の差が入っているので、レア度を足さない。★は前に付けた分だけ残す
 const beatQuestGcMul = (it, dup = 0) => {
   const G = BEAT_QUEST_ARM_GROW, star = Math.max(1, Math.min(BEAT_QUEST_FORGE.starMax, Math.floor(Number(it.star)) || 1));
-  return 1 + (beatQuestArmorTierOf(it) ? G.rarity[beatQuestGcRarity(it)] || 0 : 0) + G.plus * beatQuestGearForgeQuote(it).plus + G.dup * Math.min(BEAT_QUEST_GC.dupLv, dup) + BEAT_QUEST_ARMOR_FIXED_GROWTH.star * (star - 1);
+  return 1 + (beatQuestArmorTierOf(it) ? G.rarity[beatQuestGcRarity(it)] || 0 : 0) + BEAT_QUEST_GC.plus * beatQuestGearForgeQuote(it).plus + G.dup * Math.min(BEAT_QUEST_GC.dupLv, dup) + BEAT_QUEST_ARMOR_FIXED_GROWTH.star * (star - 1);
 };
 // 1品の刻印1つの効き目(%)。保存した値の 1/6。強化では伸びない・★は前に付けた分だけ
 const beatQuestGcInscPct = (x, it = {}) => {
   const d = x && BEAT_QUEST_INSC_BY_ID[x.id]; if (!d || !d.fx || !Number.isFinite(x.v) || x.v <= 0) return 0;
-  return beatQuestInscBattlePct(x, { ...it, plus: 0 });
+  return beatQuestInscBattlePct(x, { ...it, plus: 0 }, BEAT_QUEST_GEAR_GROW_WEEK);
 };
 const beatQuestGcInscCap = (id) => { const d = BEAT_QUEST_INSC_BY_ID[id]; return d ? Math.round(d.max * BEAT_QUEST_INSC_BATTLE_RATE * BEAT_QUEST_GC.capMul * 10) / 10 : 0; };
 // 1品の効き目(刻印は入れない)。特別な効き目(割合)は強化で伸ばさない
 const beatQuestGcItemFx = (it, dup = 0) => {
   const b = it && BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b) return {};
   // 元の表の数には装備ランクの伸びと、レア度の小さな伸び(0・3・6・9%)が入る。レア度は N として読んで外し、武器と同じ伸び(beatQuestGcMul)を掛け直す
-  const tier = beatQuestArmorTierOf(it), flat = beatQuestArmorFlatOf({ ...it, plus: 0, star: 1, ...(tier ? { rarity: 'N' } : {}) }), C = tier ? BEAT_QUEST_RANK_CURVE[tier - 1] : 1, soft = (1 + (C - 1) * BEAT_QUEST_GC.rankUp) / C, mul = beatQuestGcMul(it, dup);
+  const tier = beatQuestArmorTierOf(it), flat = beatQuestArmorFlatOf({ ...it, plus: 0, star: 1, ...(tier ? { rarity: 'N' } : {}) }, BEAT_QUEST_GEAR_GROW_WEEK), C = tier ? BEAT_QUEST_RANK_CURVE[tier - 1] : 1, soft = (1 + (C - 1) * BEAT_QUEST_GC.rankUp) / C, mul = beatQuestGcMul(it, dup);
   const chest = beatQuestGcKind(it) === 'armor', out = { ...flat };
   for (const k of ['hpFlat', 'defFlat', 'atkFlat']) if (Number.isFinite(flat[k]) && flat[k] > 0) out[k] = Math.max(1, Math.round(flat[k] * mul * (chest && k === 'atkFlat' ? 1 : soft))); // 胸の品の攻撃は、元の表でも装備ランクで伸びない
-  const fxMul = beatQuestGearBaseFxMul({ star: it.star });
+  const fxMul = beatQuestGearBaseFxMul({ star: it.star }, BEAT_QUEST_GEAR_GROW_WEEK);
   for (const [k, v] of Object.entries(b.fx)) out[k] = BEAT_QUEST_PLUS_KEYS.includes(k) && v > 0 ? Math.round(v * fxMul * 1000) / 1000 : v;
   const profile = beatQuestArmorProfileFor(it); if (profile && profile.fx && Number.isFinite(profile.fx.hateBias)) out.hateBias = beatQuestGearOrderOf(profile.fx, 'hateBias');
   return out;
