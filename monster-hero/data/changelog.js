@@ -39,6 +39,13 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  {
+    date: "2027-01-03 01:03", type:'fix', title:'再開してすぐ最初のノーツが来る不具合を直しました', status:'new', group:'rhythm', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    items:[
+      'ビートクエストの戦いで、曲が始まってすぐ一時停止すると、再開した時に最初のノーツまでの間が短くなる事がありました。',
+      '最初のノーツの前で止めた時は、番の始まりと同じ間をあけてから再開します。曲の途中で止めた時は、今までどおり続きから始まります。',
+    ],
+  },
   { date:'2027-01-02 21:16', type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'ボスの姿が消えたまま戦う事がある不具合を直しました',
     items:['ビートクエストのボスとの戦いで、絵の読み込みがうまくいかないと、ボスの体が消えて光だけになる事がありました。',

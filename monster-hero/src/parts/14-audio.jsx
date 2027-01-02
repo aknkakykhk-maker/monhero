@@ -2939,6 +2939,9 @@ const Audio_ = (() => {
           if(playing||stopped||naturallyEnded)return playing;
           return startSource(offsetSeconds);
         },
+        // 止めている曲の続きを、ms の位置まで戻す(次の resume がそこから鳴らす)。先へは進めない・鳴らし始めた位置(startAt)より前へは戻さない・鳴っている間は何もしない。
+        // smoothPerf を 0 に戻すのは、なめらかにした時計が前の位置を覚えていて、戻した分だけ止まって見えるため(2027-01-02)
+        backTo:(ms)=>{const at=Math.max(startAt,Number(ms)/1000);if(playing||stopped||naturallyEnded||!(at<offsetSeconds))return false;offsetSeconds=at;smoothPerf=0;return true;},
         // 位置を ms へ移して鳴らし直す(観戦で画面とずれたときに合わせ直す。止めたあと・終わったあとは何もしない)
         seek:async(ms)=>{if(stopped)return false;const at=Math.max(0,(Number(ms)||0)/1000);if(at>=duration)return false;playing=false;naturallyEnded=false;haltSource();offsetSeconds=at;smoothPerf=0;await ensureAudioCtxRunning();await prepareAt(at);if(stopped||playing||offsetSeconds!==at)return playing;return startSource(at);},
         restart:async()=>{if(stopped)return false;playing=false;naturallyEnded=false;haltSource();offsetSeconds=0;await ensureAudioCtxRunning();await prepareAt(0);if(stopped||playing)return playing;return startSource(0);},
