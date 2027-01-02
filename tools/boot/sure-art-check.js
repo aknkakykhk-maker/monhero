@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 絵が1回で読めない・返事が来ない・届いても描くと空、の端末のまねで、ビートクエストの地図の背景と戦いの敵の絵が、後から必ず出るかを見る。遊んでいる間はダウンロードが止まるかも見る。
 //   node tools/boot/sure-art-check.js [--part blank|fail|hang|hold|slow|keep] [--root <版の置き場>]    付けなければ2つずつ並べて回す(約3分)
-//   blank … drawImage が、地図(戦い)を開いてから6秒のあいだ大きい絵を描かない(iPhone でメモリが足りない時。2027-01-02 の社長の写真の形)
+//   blank … drawImage が、地図(戦い)を開いてから、途中の確かめが済むまで大きい絵を描かない(iPhone でメモリが足りない時。2027-01-02 の社長の写真の形)
 //   fail … 絵の1回目の取得が切れる / hang … 絵の1回目の取得に返事が来ない / hold … ダウンロードの途中で戦いを始める
 //   slow … 0.7Mbps の細い回線。同じ絵を二重に取りに行かないか(数と量だけを見る。速さは見ない)/ keep … 描くと空のまま直らない端末。読み直しが増え続けないか
 // 直しの正本: monster-hero/src/parts/21-kept-sure-art.jsx・25-asset-cache.jsx
@@ -36,18 +36,18 @@ if (!PART) {
       check('描けないままの端末では、元の絵を出したまま', await ev(() => [...document.querySelectorAll('.road-world .rt img.raw')].some((i) => i.complete && i.naturalWidth > 0)));
     } else if (PART !== 'hold') {
       const seen = new Map(); if (PART !== 'blank') net.rule((rel) => { if (!ART.test(rel)) return null; const n = (seen.get(rel) || 0) + 1; seen.set(rel, n); return n === 1 ? PART : null; });
-      await ev((b) => { if (b) window.__blankTill = performance.now() + 6000; document.querySelector('[data-rhythm-hub-story]').click(); }, PART === 'blank'); await page.waitForSelector('[data-beat-quest-road]', { timeout: 30000 }); await closeAll();
+      await ev((b) => { if (b) window.__blankTill = Infinity; document.querySelector('[data-rhythm-hub-story]').click(); }, PART === 'blank'); await page.waitForSelector('[data-beat-quest-road]', { timeout: 30000 }); await closeAll();
       // まん中に見えている場所の、出ている絵に、景色の濃淡があるか(空のまま灰色だけを塗った絵は、のっぺりする)
       const look = () => ev(() => { const box = document.querySelector('.road-view').getBoundingClientRect(), c = document.createElement('canvas'); c.width = c.height = 24; const g = c.getContext('2d', { willReadFrequently: true }), out = [];
         for (const t of document.querySelectorAll('.road-world .rt')) { const r = t.getBoundingClientRect(); if (r.right < box.left + 20 || r.left > box.right - 20) continue; const L = [...t.querySelectorAll('img')].filter((i) => i.complete && i.naturalWidth); if (!L.length) { out.push(0); continue; } const im = L[L.length - 1]; g.clearRect(0, 0, 24, 24); window.__real.call(g, im, 0, 0, 24, 24); const d = g.getImageData(0, 0, 24, 24).data, v = []; for (let y = 2; y < 15; y++) for (let x = 8; x < 23; x++) { const k = (y * 24 + x) * 4; v.push(d[k + 3] < 200 ? -1 : d[k] + d[k + 1] + d[k + 2]); } const on = v.filter((x) => x >= 0), m = on.reduce((a, b) => a + b, 0) / (on.length || 1); out.push(on.length < v.length * 0.9 ? 0 : Math.round(Math.sqrt(on.reduce((a, b) => a + (b - m) ** 2, 0) / on.length))); }
         return { out, baked: [...document.querySelectorAll('.road-world .rt img')].filter((i) => /^blob:/.test(i.src)).length }; });
-      if (PART === 'blank') { await page.waitForTimeout(3500); const a = await look(); check('描けない間も、元の絵を外さない', a.out.length > 0 && a.out.every((v) => v > 12), `濃淡 ${a.out.join('・')}`); }
+      if (PART === 'blank') { await page.waitForTimeout(3500); const a = await look(); check('描けない間も、元の絵を外さない', a.out.length > 0 && a.out.every((v) => v > 12), `濃淡 ${a.out.join('・')}`); await ev(() => { window.__blankTill = 0; }); }
       let v = null, t0 = Date.now(); while (Date.now() - t0 < 50000) { v = await look(); if (v.baked && v.out.length && v.out.every((x) => x > 12)) break; await page.waitForTimeout(500); }
       check('地図の背景が、後から出る', v.baked > 0 && v.out.length > 0 && v.out.every((x) => x > 12), `${((Date.now() - t0) / 1000).toFixed(1)}秒・濃淡 ${v.out.join('・')}・焼けた絵 ${v.baked}枚`);
-      await ev((b) => { if (b) window.__blankTill = performance.now() + 6000; beatQuestStoryBegin(4, 2, true); }, PART === 'blank'); await page.waitForSelector('[data-beat-quest-battle] .bqp-foe-art', { timeout: 30000 });
+      await ev((b) => { if (b) window.__blankTill = Infinity; beatQuestStoryBegin(4, 2, true); }, PART === 'blank'); await page.waitForSelector('[data-beat-quest-battle] .bqp-foe-art', { timeout: 30000 });
       // 敵: 動く絵(canvas)が出ている時は、その元になった絵の升が空でないか(live の印)。出ていない時は <img>
       const foe = () => ev(() => { const a = document.querySelector('[data-beat-quest-battle] .bqp-foe-art'), i = a && a.querySelector('img.art'); if (!i) return null; const own = beatQuestFoeStageOf(BEAT_QUEST_STORE.get().battle.foe); return { on: i.complete && i.naturalWidth > 1, src: i.getAttribute('src'), right: !own || i.getAttribute('src') === own.art.body || /^blob:/.test(i.src) /* 受け取り直した同じ絵 */, live: a.classList.contains('live') }; });
-      if (PART === 'blank') { await page.waitForTimeout(3000); const f = await foe(); check('描けない間は、動く絵に替えず、敵の絵を出しておく', f && f.on && !f.live, JSON.stringify(f)); }
+      if (PART === 'blank') { await page.waitForTimeout(3000); const f = await foe(); check('描けない間は、動く絵に替えず、敵の絵を出しておく', f && f.on && !f.live, JSON.stringify(f)); await ev(() => { window.__blankTill = 0; }); }
       let f = null; t0 = Date.now(); while (Date.now() - t0 < 50000) { f = await foe(); if (f && f.on && f.right) break; await page.waitForTimeout(500); }
       check('敵の絵が、後から出る', !!(f && f.on && f.right), `${((Date.now() - t0) / 1000).toFixed(1)}秒 ${JSON.stringify(f)}`);
       let m = null; t0 = Date.now(); while (Date.now() - t0 < 50000) { m = await ev(() => [...document.querySelectorAll('[data-beat-quest-battle] img')].filter((i) => i.getAttribute('src') && !(i.complete && i.naturalWidth)).map((i) => i.getAttribute('src').slice(0, 60))); if (!m.length) break; await page.waitForTimeout(500); }
