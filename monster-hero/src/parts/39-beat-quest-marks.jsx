@@ -1,8 +1,9 @@
 // ── ビートクエストの戦いの「強化と弱体の印」(社長 r1226-899) ──
 //   ① 絵の印 + 残りラウンドを敵と味方のそばに並べる  ② 敵か味方を押すと、いま効いている物を数字つきで並べる  ③ 入った時に1回だけポンと出る  ④ 条件がそろって強くなっている技の札を目立たせる
 //   戦いの状態を読むだけ。計算・保存・順位には触れない。大きさと残りは、計算が読む入れ物(m.ab・m.xb・foe.ad・foe.xd など)からそのまま出す
+//   丸いメダル = ボスの癖(r1226-907)。いま効いていない癖は、色を落として暗くする
 //   形で見分ける: 上にとがった板 = 強化(金のふち)/ 下にとがった板 = 弱体(藤色のふち)。中の色は種類(赤 攻撃・青 守り・緑 回復・黄 ガッツ・紫 そのほか)
-const BEAT_QUEST_MARK_TONE = Object.freeze({ atk: ['#c9352b', '#8f1f1c'], def: ['#2b6bd6', '#1a4593'], heal: ['#2f9a4c', '#1b6531'], guts: ['#d98a12', '#9a5a06'], odd: ['#7d45c4', '#532a8c'], dim: ['#5a4f6e', '#3b3350'] });
+const BEAT_QUEST_MARK_TONE = Object.freeze({ atk: ['#c9352b', '#8f1f1c'], def: ['#2b6bd6', '#1a4593'], heal: ['#2f9a4c', '#1b6531'], guts: ['#d98a12', '#9a5a06'], odd: ['#7d45c4', '#532a8c'], dim: ['#5a4f6e', '#3b3350'], foe: ['#8a2f4a', '#56172c'], off: ['#544b46', '#39322e'] });
 const BQM_BAD = Object.freeze({ up: 'M12 .9 22.6 6.2V20.4Q22.6 23.1 19.9 23.1H4.1Q1.4 23.1 1.4 20.4V6.2Z', down: 'M12 23.1 22.6 17.8V3.6Q22.6.9 19.9.9H4.1Q1.4.9 1.4 3.6V17.8Z' });
 const BQM_INK = '#1b0f05', BQM_SHIELD = 'M12 5.2 18.4 7.3V13C18.4 16.9 15.6 19.3 12 20.9 8.4 19.3 5.6 16.9 5.6 13V7.3Z', BQM_HEART = 'M12 20.4C6.6 16.2 4.3 13.5 4.3 10.4A3.9 3.9 0 0 1 12 8.9 3.9 3.9 0 0 1 19.7 10.4C19.7 13.5 17.4 16.2 12 20.4Z';
 const beatQuestMarkStar = (x, y, r, k = 0.42, n = 4, turn = 0) => Array.from({ length: n * 2 }, (_, i) => { const a = Math.PI * i / n - Math.PI / 2 + turn, q = i % 2 ? r * k : r; return `${i ? 'L' : 'M'}${(x + Math.cos(a) * q).toFixed(1)} ${(y + Math.sin(a) * q).toFixed(1)}`; }).join('') + 'Z';
@@ -38,14 +39,25 @@ const BEAT_QUEST_MARK_ART = Object.freeze({
   elWeak: ['odd', <><path d="M12 2.8 19.4 9.9 12 19.6 4.6 9.9Z" fill="#ff7350" /><path d="M12 2.8 19.4 9.9H12Z" fill="#5cc2ff" stroke="none" /><path d="M19.4 9.9 12 19.6V9.9Z" fill="#62cf6c" stroke="none" /><path d="M4.6 9.9H12V19.6Z" fill="#ffd34f" stroke="none" /><path d="M13.4 4.1 10.6 9 13.4 11.8 11.2 18.2" stroke={BQM_INK} strokeWidth="2.2" fill="none" /></>],
   burn: ['atk', <><path d="M12.4 2.6C13 6.4 17.8 8.4 17.8 13A5.8 5.8 0 0 1 6.2 13C6.2 10.4 8 9.4 8.6 6.8 10 7.6 10.6 8.8 10.6 10.2 12.2 8.4 12.9 5.6 12.4 2.6Z" fill="#ffd34f" /><path d="M12.2 11.4C14.6 13.2 14.4 17.2 12 17.2S9.4 13.6 12.2 11.4Z" fill="#fff" stroke="none" /></>],
   para: ['guts', <><path d="M5.2 4 11 7.6 9.2 9.8 14.6 11.6 12.6 13.8 19 19 11 15.9 12.6 13.6 6.8 11.9 8.8 9.6Z" fill="#fff6c9" /></>],
+  // ボスの癖(丸いメダル)
+  munch: ['foe', <><path d="M12 6.4C9.2 4.6 4.6 6.4 4.6 11.4 4.6 16.4 8.2 20.4 10.4 20.2 11.4 20.1 11.6 19.6 12.4 19.6 13.4 19.6 13.6 20.1 14.6 20 16 19.8 17.6 18 18.6 15.6A3.6 3.6 0 0 1 16.4 9.2 3.4 3.4 0 0 1 17.6 7.4C15.8 5.6 13.6 5.6 12 6.4Z" fill="#ff8a6b" /><path d="M12.2 6.2C12.2 4.4 13.2 3.2 15 2.8" fill="none" strokeWidth="1.8" /></>],
+  swell: ['foe', <><circle cx="12" cy="12.6" r="5.2" fill="#ff9db8" /><path d="M12 2.2V5M12 20.2V23M1.8 12.6H4.6M19.4 12.6H22.2M4.9 5.5 6.8 7.4M19.1 5.5 17.2 7.4M4.9 19.7 6.8 17.8M19.1 19.7 17.2 17.8" stroke="#ffd34f" strokeWidth="1.9" fill="none" /><path d="M9 11.6A3.2 3.2 0 0 1 11.2 9.6" stroke="#fff" strokeWidth="1.8" fill="none" /></>],
+  shell: ['foe', <><path d="M3.8 16.4C3.8 9.8 7.2 6 12 6S20.2 9.8 20.2 16.4Z" fill="#7fd08a" /><path d="M12 6C16.8 6 20.2 9.8 20.2 16.4H12Z" fill="#4ba35c" stroke="none" /><path d="M12 6V16.4M8.9 10.2H15.1L16.8 16.4M8.9 10.2 7.2 16.4" fill="none" strokeWidth="1.4" /><path d="M2.9 16H21.1V18.8H2.9Z" fill="#ffe0ae" /></>],
+  twice: ['foe', <><path d="M4.4 9.4A8 8 0 0 1 18 7.2M19.6 15.8A8 8 0 0 1 6 18" stroke={BQM_INK} strokeWidth="5" fill="none" /><path d="M19.9 3.9V10.1H13.7ZM4.1 21.3V15.1H10.3Z" fill="#8fd8ff" /><path d="M4.4 9.4A8 8 0 0 1 18 7.2M19.6 15.8A8 8 0 0 1 6 18" stroke="#8fd8ff" strokeWidth="2.5" fill="none" /></>],
+  aimWeak: ['foe', <><path d="M2.8 12.6C5.6 8.2 8.6 6.6 12 6.6S18.4 8.2 21.2 12.6C18.4 17 15.4 18.6 12 18.6S5.6 17 2.8 12.6Z" fill="#fff" /><circle cx="12" cy="12.6" r="3.9" fill="#ffb52e" /><path d="M12 9.6V15.6" fill="none" strokeWidth="2.2" /></>],
+  steal: ['foe', <><path d="M7.6 9.2C4.6 11.4 3.8 14 4.4 16.6 5 19.2 8 20.4 12 20.4S19 19.2 19.6 16.6C20.2 14 19.4 11.4 16.4 9.2Z" fill="#d9a05c" /><path d="M7.8 4.6 10.2 5.8 12 4.4 13.8 5.8 16.2 4.6 15.4 9.2H8.6Z" fill="#ffe0ae" /><path d={beatQuestMarkStar(12, 14.8, 3.9, 0.45, 5)} fill="#ffd34f" strokeWidth="1" /></>],
+  echo: ['foe', <><path d="M4 10H7.4L12 6V19.2L7.4 15.2H4Z" fill="#fff" /><path d="M14.8 9.4A4.6 4.6 0 0 1 14.8 15.8M17.6 6.6A8.6 8.6 0 0 1 17.6 18.6" stroke={BQM_INK} strokeWidth="4.4" fill="none" /><path d="M14.8 9.4A4.6 4.6 0 0 1 14.8 15.8M17.6 6.6A8.6 8.6 0 0 1 17.6 18.6" stroke="#ffd34f" strokeWidth="2" fill="none" /></>],
+  charge: ['foe', <><path d={beatQuestMarkStar(12, 12.4, 9.4, 0.62, 9)} fill="#ff7a3c" /><path d={beatQuestMarkStar(12, 12.4, 5.9, 0.62, 9)} fill="#ffd34f" stroke="none" /><circle cx="12" cy="12.4" r="2.5" fill="#fff" stroke="none" /></>],
+  brace: ['foe', <><path d="M4.4 4.6H19.6V11.6H4.4Z" fill="#b9c4d6" /><path d="M4.4 8.2H19.6V11.6H4.4Z" fill="#8d97a8" stroke="none" /><path d="M4.4 4.6H19.6V11.6H4.4Z" fill="none" /><path d="M10.3 11.6H13.7V21H10.3Z" fill="#a8642c" /></>],
+  cheer: ['foe', <><path d="M5 10.2 15.8 5V18.6L5 14.6Z" fill="#ffd34f" /><path d="M15.8 5V18.6L19 17.4V6.4Z" fill="#fff" /><path d="M7.4 15.4 8.8 20H11.6L10.6 16.6Z" fill="#a8642c" /></>],
   spend: ['odd', <><path d={beatQuestMarkStar(9.4, 14, 5.6, 0.4)} fill="#ffd34f" /><path d="M14.6 5.2V12.6M11.4 8.6 14.6 5.2 17.8 8.6" stroke={BQM_INK} strokeWidth="5" fill="none" /><path d="M14.6 5.2V12.6M11.4 8.6 14.6 5.2 17.8 8.6" stroke="#fff" strokeWidth="2.4" fill="none" /></>],
 });
 // 印1つ。n … 右下の数(残りラウンド・回数)/ ex … EX・合体技から来た物(ふちが白く光る色)/ plain … 板なしで中の絵だけ
-const BeatQuestMark = ({ ic, bad = false, n = '', ex = false, size = 0, pop = false, hide = false, id }) => {
-  const row = BEAT_QUEST_MARK_ART[ic]; if (!row) return null; const [a, z] = BEAT_QUEST_MARK_TONE[row[0]], d = BQM_BAD[bad ? 'down' : 'up'];
-  return <span className={`bqm${pop ? ' pop' : ''}${hide ? ' hide' : ''}`} data-beat-quest-mark={id || ic} style={size ? { '--q': `${size}px` } : undefined}>
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={d} fill={a} stroke={BQM_INK} strokeWidth="1.8" strokeLinejoin="round" /><path d={bad ? 'M12 23.1 22.6 17.8V12H1.4V17.8Z' : 'M22.6 12V20.4Q22.6 23.1 19.9 23.1H4.1Q1.4 23.1 1.4 20.4V12Z'} fill={z} /><path d={d} fill="none" stroke={ex ? '#fffbe2' : bad ? '#c9a8ff' : '#ffcf4d'} strokeWidth="1.5" strokeLinejoin="round" transform="translate(12 12) scale(.93) translate(-12 -12)" />
-      <g stroke={BQM_INK} strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round">{row[1]}</g></svg>
+const BeatQuestMark = ({ ic, bad = false, n = '', ex = false, size = 0, pop = false, hide = false, off = false, id }) => {
+  const row = BEAT_QUEST_MARK_ART[ic]; if (!row) return null; const round = row[0] === 'foe', [a, z] = BEAT_QUEST_MARK_TONE[off ? 'off' : row[0]], d = BQM_BAD[bad ? 'down' : 'up'];
+  return <span className={`bqm${pop ? ' pop' : ''}${hide ? ' hide' : ''}${off ? ' off' : ''}`} data-beat-quest-mark={id || ic} style={size ? { '--q': `${size}px` } : undefined}>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{round ? <><circle cx="12" cy="12" r="11.1" fill={a} stroke={BQM_INK} strokeWidth="1.7" /><path d="M.9 12A11.1 11.1 0 0 0 23.1 12Z" fill={z} /><circle cx="12" cy="12" r="10.3" fill="none" stroke={off ? '#8b817a' : '#ff9a5c'} strokeWidth="1.5" /><circle cx="12" cy="12" r="11.1" fill="none" stroke={BQM_INK} strokeWidth="1" /></> : <><path d={d} fill={a} stroke={BQM_INK} strokeWidth="1.8" strokeLinejoin="round" /><path d={bad ? 'M12 23.1 22.6 17.8V12H1.4V17.8Z' : 'M22.6 12V20.4Q22.6 23.1 19.9 23.1H4.1Q1.4 23.1 1.4 20.4V12Z'} fill={z} /><path d={d} fill="none" stroke={ex ? '#fffbe2' : bad ? '#c9a8ff' : '#ffcf4d'} strokeWidth="1.5" strokeLinejoin="round" transform="translate(12 12) scale(.93) translate(-12 -12)" /></>}
+      <g opacity={off ? 0.42 : undefined} transform={round ? 'translate(12 12) scale(.8) translate(-12 -12.4)' : undefined} stroke={BQM_INK} strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round">{row[1]}</g></svg>
     {n !== '' ? <em className="n">{n}</em> : null}
   </span>;
 };
@@ -107,6 +119,25 @@ const beatQuestMarkList = (b, who) => {
   if (m.fx && m.fx.chain) { const n = Math.min(m.chain || 0, BEAT_QUEST_SET_CHAIN.need); if (n) add('chain', 'stage', '打楽器の組', `${BEAT_QUEST_SET_CHAIN.need}回そろうと次の技が強くなる`, { n, left: `${n}/${BEAT_QUEST_SET_CHAIN.need}回` }); }
   return out;
 };
+// ボスの癖(第1章のボス・39-beat-quest-arm.jsx の BEAT_QUEST_QUIRKS)。社長 r1226-907「最初から出す」
+//   { id, ic, name, v 中身, left 今の様子, off いま効いていないか, n }。数字は計算の表から作り、今の様子は計算と同じ関数で決める
+const beatQuestQuirkMarks = (b) => {
+  if (!b || !b.armed || b.over || !(b.foe.hp > 0) || !Array.isArray(b.foe.quirks)) return []; const Q = BEAT_QUEST_QUIRKS, f = b.foe, P = beatQuestMarkPct, low = 1 - f.hp / f.hpMax, acts = Number(f.acts) || 0, wait = (every) => every - (acts % every), next = (k) => (k === 1 ? '次の行動' : `あと${k}回`);
+  return f.quirks.filter((id) => Object.hasOwn(Q, id)).map((id) => {
+    const q = Q[id], k = q.every ? wait(q.every) : 0, ch = Math.min(Q.cheer.max, Math.max(0, Number(f.cheer) || 0)), R = {
+      munch: () => [`2ラウンドに1回 食べて動かない・その次の攻撃 +${P(q.up - 1)}`, b.round % 2 ? '食べている' : '攻撃アップ中', b.round % 2 === 1],
+      swell: () => [`ライフが減るほど攻撃アップ・最大 +${P(q.up)}`, `攻撃 +${P(q.up * low)}`, !(Math.round(q.up * low * 100) > 0)],
+      shell: () => [`被ダメージ −${P(1 - q.taken)}・防御ダウン中は無効`, beatQuestQuirkTaken(b) < 1 ? '効いている' : '無効', beatQuestQuirkTaken(b) >= 1],
+      twice: () => [`残りライフ${P(q.at)}未満で 1ラウンドに2回行動`, f.hp < f.hpMax * q.at ? '2回行動' : 'まだ', !(f.hp < f.hpMax * q.at)],
+      aimWeak: () => [`1体への攻撃は 残りライフの割合が最も低い味方を狙う・威力 +${P(q.up - 1)}`, '効いている', false],
+      steal: () => [`${q.every}回に1回 味方の強化を1種類奪い ライフ${P(q.heal)}回復`, next(k), k > 1, k],
+      echo: () => [`最も大きいダメージを与えた味方へ 反撃・最大ライフの${P(q.max)}まで`, f.top ? '次の行動' : 'まだ', !f.top],
+      charge: () => [`${q.every}回に1回 大技・威力は最大${q.big}倍`, next(k), k > 1, k],
+      brace: () => [`守りの効果か 攻撃ダウンで 受け止める・大技 −${P(1 - q.mul)}・敵の被ダメージ +${P(q.open)}`, beatQuestBraceNow(b) ? '構えている' : 'まだ', !beatQuestBraceNow(b)],
+      cheer: () => [`ラウンドごとに攻撃 +${P(q.up)}・最大 +${P(q.up * q.max)}・弱体をかけると消える`, ch ? `攻撃 +${P(q.up * ch)}` : 'まだ', !ch],
+    }[id]; const [v, left, off, n = ''] = R(); return { id: `q.${id}`, ic: id, name: q.name, v, left, off, n };
+  });
+};
 // 港と島のボスの特徴の印(文字の札の頭に付ける絵)
 const BEAT_QUEST_MARK_TRAIT = Object.freeze({ shield: ['shield', false], up: ['atkUp', false], open: ['defDown', true], down: ['atkDown', true] });
 const BeatQuestTraitMark = ({ k }) => { const t = BEAT_QUEST_MARK_TRAIT[k]; return t ? <BeatQuestMark ic={t[0]} bad={t[1]} size={17} /> : null; };
@@ -128,9 +159,9 @@ const beatQuestMarkMerge = (list) => {
   const out = []; for (const x of list) { const k = out.findIndex((y) => y.ic === x.ic && y.bad === x.bad), y = out[k]; if (!y) { out.push({ ...x, ids: [x.id] }); continue; } const long = (Number(x.n) || 0) > (Number(y.n) || 0) ? x : y; out[k] = { ...y, n: long.n, ex: long.ex, ids: [...y.ids, x.id] }; } return out;
 };
 // ① 印の並び。入りきらない時は、最後の1つ分を「+2」にする(新しく入った物は、隠れる側に回さない)
-const BeatQuestMarkRow = ({ list: all, cap, pop, children = null, className = '' }) => {
-  const list = beatQuestMarkMerge(all), popping = (x) => x.ids.some((id) => pop.pop.includes(id)), over = list.length > cap, room = over ? cap - 1 : cap, hot = list.filter(popping).slice(0, room), base = list.filter((x) => !hot.includes(x)).slice(0, room - hot.length), show = list.filter((x) => hot.includes(x) || base.includes(x));
-  return <div className={`bqm-row ${className}`} role={list.length ? 'img' : undefined} aria-label={list.length ? all.map((x) => `${x.name} ${x.v} ${x.left}`).join('、') : undefined} data-beat-quest-marks={all.length}>{children}{show.map((x) => <BeatQuestMark key={x.id} {...x} pop={popping(x)} hide={x.ids.every((id) => pop.hold.includes(id))} />)}{over ? <em className="more">+{list.length - show.length}</em> : null}</div>;
+const BeatQuestMarkRow = ({ list: all, cap: max, pop, children = null, className = '', quirks = [] }) => {
+  const list = beatQuestMarkMerge(all), cap = max - quirks.length, popping = (x) => x.ids.some((id) => pop.pop.includes(id)), over = list.length > cap, room = over ? cap - 1 : cap, hot = list.filter(popping).slice(0, room), base = list.filter((x) => !hot.includes(x)).slice(0, room - hot.length), show = list.filter((x) => hot.includes(x) || base.includes(x));
+  return <div className={`bqm-row ${className}`} role={list.length || quirks.length ? 'img' : undefined} aria-label={list.length || quirks.length ? [...quirks, ...all].map((x) => `${x.name} ${x.v} ${x.left}`).join('、') : undefined} data-beat-quest-marks={all.length}>{children}{quirks.map((x) => <BeatQuestMark key={x.id} id={x.id} ic={x.ic} off={x.off} n={x.n} pop={!x.off && pop.pop.includes(x.id)} />)}{show.map((x) => <BeatQuestMark key={x.id} {...x} pop={popping(x)} hide={x.ids.every((id) => pop.hold.includes(id))} />)}{over ? <em className="more">+{list.length - show.length}</em> : null}</div>;
 };
 
 // ④ 条件がそろって強くなっている技。{ ic, pct 今の上がり, why 短い訳, spend 使い切るか } か null
@@ -146,13 +177,13 @@ const BeatQuestHotTag = ({ hot }) => <strong className="bqm-hot" data-beat-quest
 
 // ② 押した時の窓の中身。上に敵と味方の顔を並べ、窓を閉じずに見くらべられる
 const BeatQuestMarkSheet = ({ b, who, onWho }) => {
-  const foe = who === 'foe', m = foe ? b.foe : b.members[who], list = beatQuestMarkList(b, who), nameOf = (x) => x.name || beatQuestMonName(x.sp), foeEl = b.foe.el || beatQuestElOf(b.foe.sp), el = foe ? foeEl : m.el || beatQuestElOf(m.sp), vs = foe ? '' : beatQuestElVs(el, foeEl), weak = foe ? beatQuestElWeak(foeEl) : [], hl = foe || !(m.hp > 0) ? 0 : beatQuestHateLevel(Array.isArray(b.hate) ? b.hate[who] : 0), traits = foe && b.foe.port ? beatQuestPortTraitMarks(b) : [];
+  const foe = who === 'foe', m = foe ? b.foe : b.members[who], list = beatQuestMarkList(b, who), nameOf = (x) => x.name || beatQuestMonName(x.sp), foeEl = b.foe.el || beatQuestElOf(b.foe.sp), el = foe ? foeEl : m.el || beatQuestElOf(m.sp), vs = foe ? '' : beatQuestElVs(el, foeEl), weak = foe ? beatQuestElWeak(foeEl) : [], hl = foe || !(m.hp > 0) ? 0 : beatQuestHateLevel(Array.isArray(b.hate) ? b.hate[who] : 0), traits = foe && b.foe.port ? beatQuestPortTraitMarks(b) : [], quirks = foe ? beatQuestQuirkMarks(b) : [], total = (k) => beatQuestMarkList(b, k).length + (k === 'foe' ? beatQuestQuirkMarks(b).length : 0), left = (t) => (/^あと\d/.test(t) ? <>あと<strong>{t.match(/\d+/)[0]}</strong>{t.replace(/^あと\d+/, '')}</> : t);
   const face = (x) => (typeof BeatQuestFace === 'function' && x !== b.foe ? <BeatQuestFace m={x} size={32} /> : <img src={beatQuestFaceSrc(x.look || x.sp)} alt="" />);
   return <div className="bqm-sheet" data-beat-quest-mark-sheet={who}>
-    <div className="tabs" role="group" aria-label="見る相手">{['foe', ...b.members.map((_, i) => i)].map((k) => { const x = k === 'foe' ? b.foe : b.members[k], n = beatQuestMarkList(b, k).length; return <button key={k} type="button" className={`${k === 'foe' ? 'foe' : ''}${!(x.hp > 0) ? ' down' : ''}`} aria-pressed={k === who} aria-label={`${nameOf(x)}・${n}個`} data-beat-quest-mark-tab={k} onClick={() => onWho(k)}>{face(x)}{n ? <b>{n}</b> : null}</button>; })}</div>
+    <div className="tabs" role="group" aria-label="見る相手">{['foe', ...b.members.map((_, i) => i)].map((k) => { const x = k === 'foe' ? b.foe : b.members[k], n = total(k); return <button key={k} type="button" className={`${k === 'foe' ? 'foe' : ''}${!(x.hp > 0) ? ' down' : ''}`} aria-pressed={k === who} aria-label={`${nameOf(x)}・${n}個`} data-beat-quest-mark-tab={k} onClick={() => onWho(k)}>{face(x)}{n ? <b>{n}</b> : null}</button>; })}</div>
     <p className="who"><BeatQuestEl el={el} /><b>{nameOf(m)}</b>{vs === 'good' ? <span className="good">得意</span> : vs === 'bad' ? <span className="bad">苦手</span> : null}{weak.length ? <span>苦手{weak.map((w) => <BeatQuestEl key={w} el={w} s />)}</span> : null}{hl ? <span>ヘイト<BeatQuestFlames n={hl} size={12} /></span> : null}</p>
-    {list.length || traits.length ? <ul>{traits.map((x, k) => { const t = BEAT_QUEST_MARK_TRAIT[x.k] || ['shield', false]; return <li key={`t${k}`}><BeatQuestMark ic={t[0]} bad={t[1]} size={34} /><div><small>敵の特徴</small><b>{x.t}</b></div></li>; })}
-      {list.map((x) => <li key={x.id} data-beat-quest-mark-row={x.id} className={x.bad ? 'bad' : ''}><BeatQuestMark ic={x.ic} bad={x.bad} ex={x.ex} size={34} /><div><small>{x.name}{x.ex ? <em>EX・合体技</em> : null}</small><b style={JA_LABEL_STYLE}>{x.v}</b></div><i className="left">{/^あと\d/.test(x.left) ? <>あと<strong>{x.left.match(/\d+/)[0]}</strong>{x.left.replace(/^あと\d+/, '')}</> : x.left}</i></li>)}</ul>
+    {list.length || traits.length || quirks.length ? <ul>{quirks.map((x) => <li key={x.id} data-beat-quest-mark-row={x.id} className={x.off ? 'off' : ''}><BeatQuestMark ic={x.ic} off={x.off} size={34} /><div><small>{x.name}<em className="q">ボスの癖</em></small><b className="say" style={JA_LABEL_STYLE}>{x.v}</b></div><i className="left">{left(x.left)}</i></li>)}{traits.map((x, k) => { const t = BEAT_QUEST_MARK_TRAIT[x.k] || ['shield', false]; return <li key={`t${k}`}><BeatQuestMark ic={t[0]} bad={t[1]} size={34} /><div><small>敵の特徴</small><b>{x.t}</b></div></li>; })}
+      {list.map((x) => <li key={x.id} data-beat-quest-mark-row={x.id} className={x.bad ? 'bad' : ''}><BeatQuestMark ic={x.ic} bad={x.bad} ex={x.ex} size={34} /><div><small>{x.name}{x.ex ? <em>EX・合体技</em> : null}</small><b style={JA_LABEL_STYLE}>{x.v}</b></div><i className="left">{left(x.left)}</i></li>)}</ul>
       : <p className="none">{m.hp > 0 ? 'いま効いている効果はありません' : '戦闘不能'}</p>}
   </div>;
 };
@@ -202,6 +233,7 @@ const BEAT_QUEST_MARK_CSS = `
 .bqv-camp .bqm-sheet ul{margin:0;padding:0;list-style:none}.bqv-camp .bqm-sheet li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:9px;min-height:46px;padding:5px 2px}
 .bqm-sheet li div{min-width:0}.bqm-sheet li small{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;line-height:1.3;color:#6d4f33}.bqm-sheet li small{flex-wrap:wrap;gap:0 6px}.bqm-sheet li small em{white-space:nowrap;padding:0 5px;border-radius:3px;background:#3a2413;color:#ffe25c;font-size:10px;font-style:normal;line-height:15px}
 .bqm-sheet li b{display:block;font-size:15px;font-weight:900;line-height:1.3;color:#35271b}
+.bqm-sheet li small em.q{background:#8a2f4a;color:#fff}.bqm-sheet li b.say{font-size:13px;line-height:1.4}.bqm-sheet li.off div{opacity:.66}
 .bqm-sheet li .left{font-style:normal;font-size:11px;font-weight:800;color:#5b4028;text-align:right;white-space:nowrap}.bqm-sheet li .left strong{margin:0 1px;font-size:18px;font-weight:900;color:#35271b;font-variant-numeric:tabular-nums}
 .bqv-camp .bqm-sheet .none{margin:18px 0;text-align:center;font-weight:800;color:#5b4028}
 @container bqcamp (max-width:360px){.bqv-camp .bqm-sheet li{gap:7px}.bqm-sheet li b{font-size:13px}.bqm-sheet li .left{font-size:10px}.bqm-sheet li .left strong{font-size:16px}}

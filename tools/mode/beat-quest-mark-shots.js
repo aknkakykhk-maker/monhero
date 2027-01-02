@@ -2,7 +2,7 @@
 // ビートクエストの戦いの「強化・弱体の印」と「EX のゲージを押した時」を、本物の画面で撮って確かめる。
 //   node tools/mode/beat-quest-mark-shots.js --out <フォルダ> [--size 390x844] [--name after] [--only none,two,many,cards,foe,sheet-ally,sheet-foe,ex] [--css <足すCSS>]
 //   --film <mp4> … EX のゲージを 1体 → 取り消し → 2体 → 3体 → 1体ずつ取り消し と押す所を、普通の速さ・音つきで撮る(時計を止めて30コマずつ進めるので、なめらか)。--beats 1 で、1体・2体・3体のコマも残す
-//   long … 技の名前が2行の時・
+//   kuse・kuse-off(-sheet) … ボスの癖・long … 技の名前が2行の時・
 //   none … 印なし / two … 敵と味方に2つずつ / many … 入りきらない数 / cards … 条件がそろった技 / foe … 敵の番 / sheet-* … 押した時の窓 / ex … ゲージを押した直後のコマ
 // 保存データは撮るブラウザの中だけ。通信は止める
 'use strict';
@@ -62,7 +62,12 @@ STATE.cards = STATE.two; STATE.foe = STATE.two; STATE['sheet-ally'] = STATE.many
       await tap('[data-beat-quest-pred]'); must(await page.evaluate(() => !!document.querySelector('[data-beat-quest-damage-sheet]')), 'ダメージ予測は、今までどおりの窓'); await close(); await tap('.bqv-tech:nth-child(4)'); must(await sheet() === '' && await page.evaluate(() => document.querySelector('.bqv-tech:nth-child(4)').getAttribute('aria-pressed') === 'true'), '技は、今までどおり選べる');
       await tap('[data-beat-quest-ex-pick]'); must(await sheet() === '' && await page.evaluate(() => !!document.querySelector('[data-beat-quest-ex-panel]')), 'EX のゲージは、今までどおり撃つ板'); await page.waitForTimeout(900); must(await page.evaluate(() => !document.querySelector('.bqsg')), '押した時の光は、終わると画面から消える'); return;
     }
+    const boss = (ep, more) => page.evaluate(([ep, more]) => BEAT_QUEST_STORE.update((s) => { const boss = beatQuestStoryBossOf(ep), b = beatQuestTurnStart({ party: beatQuestFieldParty(s.party, s.starter), boss, tier: 2, equip: beatQuestEquipOf(s, true), progression: true }); b.run = { step: 2, foes: [boss, boss, boss], exp: 0, bossDealt: 0, ended: false, gained: 0, seed: 7 + ep, story: ep, ch: 1 }; Object.assign(b.foe, more); b.members.forEach((m, i) => { m.x = [45, 70, 100][i]; m.xq = 0.96; }); b.queue = [0, 1, 2].map((i) => ({ who: 'ally', i })).concat({ who: 'foe', i: 0 }); BEAT_QUEST_BOSS_SEEN.key = `${b.run.seed}|${b.run.step}|${b.foe.phase || 0}`; return { battle: b, last: null }; }), [ep, more]);
     for (const n of ONLY) {
+      if (/^kuse/.test(n)) { // ボスの癖。kuse … 効いている時(第10話) / kuse-off … 防御ダウンで固い守りが無効(第3話) / kuse-sheet・kuse-off-sheet … 押した窓
+        await boss(n.includes('off') ? 3 : 10, n.includes('off') ? { ad: { defDown: { v: 0.2, t: 2 }, atkDown: { v: 0.15, t: 1 } } } : { acts: 1, ad: { atkDown: { v: 0.15, t: 2 } } }); await page.waitForTimeout(3200); if (n.includes('sheet')) { await click('[data-beat-quest-foe-marks-open]'); await page.waitForTimeout(400); }
+        await page.screenshot({ path: path.join(OUT, `${NAME}-${n}-${W}x${H}.jpg`), type: 'jpeg', quality: 86 }); if (n.includes('sheet')) await click('[data-bq-notes-sheet] [data-mh-back]'); must(await page.evaluate(() => document.querySelectorAll('.bqp-sub [data-beat-quest-mark^="q."]').length) === (n.includes('off') ? 1 : 3), `${n}: 癖の印の数`); continue;
+      }
       if (n === 'art') { // 印の絵を全部、実際の大きさ(19・22・25・34)と4倍で並べる
         await page.evaluate(() => { const box = document.createElement('div'); box.id = 'art'; box.style.cssText = 'position:fixed;inset:0;z-index:99999999;overflow:auto;background:#2b2018;color:#fff;font:700 10px sans-serif;display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:4px;padding:6px;align-content:start'; document.body.appendChild(box); const h = React.createElement;
           ReactDOM.createRoot(box).render(Object.keys(BEAT_QUEST_MARK_ART).map((ic) => { const bad = ['atkDown', 'defDown', 'stagger', 'confuse', 'stop', 'elWeak', 'burn', 'para', 'slow', 'reload'].includes(ic); return h('div', { key: ic, style: { display: 'flex', alignItems: 'center', gap: 7, background: '#4a3524', padding: 4 } }, [72, 34, 25, 19].map((z) => h(BeatQuestMark, { key: z, ic, bad, size: z, n: z < 30 ? 2 : '' }))); })); });

@@ -2773,7 +2773,7 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide, onPred, onHurt
   const kind = BEAT_QUEST_RUN_KINDS[b.foe.kind || 'boss'] || BEAT_QUEST_RUN_KINDS.boss;
   const max = Math.max(1, b.foe.hpMax), hp = Math.max(0, b.foe.hp);
   const pct = (v) => `${Math.max(0, Math.min(100, (v / max) * 100))}%`;
-  const weak = beatQuestElWeak((b.foe.el || beatQuestElOf(b.foe.sp))), marks = beatQuestPortTraitMarks(b), able = beatQuestMarkList(b, 'foe'), pop = useBeatQuestMarkPop(markKey && `${markKey}|foe`, able, quiet), timed = beatQuestBossTimed(b), sh = beatQuestPortBoss(b)?.sh > 0 ? beatQuestPortBoss(b) : null;
+  const weak = beatQuestElWeak((b.foe.el || beatQuestElOf(b.foe.sp))), marks = beatQuestPortTraitMarks(b), able = beatQuestMarkList(b, 'foe'), quirks = beatQuestQuirkMarks(b), pop = useBeatQuestMarkPop(markKey && `${markKey}|foe`, [...able, ...quirks.map((x) => ({ id: x.id, n: '', v: x.off ? 0 : 1 }))], quiet), timed = beatQuestBossTimed(b), sh = beatQuestPortBoss(b)?.sh > 0 ? beatQuestPortBoss(b) : null;
   const show = pred && !pred.heal && !pred.help;
   // 手前に立つ味方: 味方の番はその子、敵の番は狙われている子(全員に当たる技は真ん中)
   const n = b.members.length;
@@ -2818,7 +2818,7 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide, onPred, onHurt
         {timed ? <span className={`tag${b.round >= beatQuestRoundsOf(b) ? ' last' : ''}`} data-beat-quest-rounds>{b.round >= beatQuestRoundsOf(b) ? '最後' : 'ターン'} <b>{b.round}/{beatQuestRoundsOf(b)}</b></span> : null}
         {b.run && b.run.mugen && beatQuestMugenRageNow(b) ? <span className="tag last" data-beat-quest-mugen-rage>敵の攻撃 +{beatQuestMugenRageNow(b)}%</span> : null}
         {marks.map((x, k) => <span key={k} className={`tag ${x.k}`}><BeatQuestTraitMark k={x.k} />{x.t}</span>)}
-        {able.length ? <div onClick={onMarks || undefined}><BeatQuestMarkRow list={able} cap={wide ? 6 : 5} pop={pop} /></div> : null}
+        {able.length || quirks.length ? <div onClick={onMarks || undefined}><BeatQuestMarkRow list={able} quirks={quirks} cap={(wide ? 6 : 5) + (quirks.length ? 1 : 0)} pop={pop} /></div> : null}
         {b.killed && beatQuestBossOverkill(b) ? <span data-beat-quest-overkill className="tag up">撃破! 残り{Math.max(0, beatQuestRoundsOf(b) - b.round + 1)}ターンで上乗せ</span> : null}
         {stack ? next : null}
       </div>
@@ -2887,7 +2887,7 @@ const BeatQuestPolishMem = ({ m, portMark, now, foeEl, inc = null, hate = 0, aim
   );
 };
 // 戦いの画面の中身(操作の板 panel を除く)。戦いの画面と、演奏の後ろに敷く画面の両方で使う(並びが同じなので、移っても位置が動かない)
-const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cuePaused = false, exPick = [], onEx = null, onPred = null, onHurt = null, bare = false, foeAct = null, hold = null, loot = 0, gaugeSnap = false, onMarks = null }) => { // loot … 戦利品を選んでいる間は候補の数(39-beat-quest-loot.jsx)
+const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cuePaused = false, exPick = [], exBeat = null, onEx = null, onPred = null, onHurt = null, bare = false, foeAct = null, hold = null, loot = 0, gaugeSnap = false, onMarks = null }) => { // loot … 戦利品を選んでいる間は候補の数(39-beat-quest-loot.jsx)
   const wide = useBeatQuestWideView(), held = BEAT_QUEST_WIELD.hands(b, hold); // held … 選んでいる技の武器を持った隊員(絵だけ)
   const now = beatQuestTurnNow(b);
   const last = b.log.length ? b.log[b.log.length - 1] : null;
@@ -2921,7 +2921,7 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cueP
     <div className={`bqv-main bqp-main${wide ? ' bqp-wide' : ''}`} data-port-boss={beatQuestPortBoss(b)?.no} data-bqlo={loot || undefined} data-bq-turn={active ? active.who : undefined} style={backdrop}>
       <BeatQuestPolishField b={b} pred={pred} fp={fp} active={active} icons={icons} wide={wide} onPred={onPred} onHurt={onHurt} bare={bare} quiet={cuePaused} foeAct={foeAct} held={held} markKey={markKey} onMarks={onMarks ? (e) => onMarks(e, 'foe') : null} />
       <div className="bqp-party" style={{ '--n': b.members.length }}>
-        {b.members.map((m, i) => <BeatQuestMarkMem key={i} b={b} i={i} markKey={markKey} wait={cuePaused} onMarks={onMarks} portMark={beatQuestPortMemberMark(b, i)} m={m} now={!!(active && active.who === 'ally' && active.i === i)} foeEl={foeEl} inc={fp ? fp.inc[i] : null} hate={Array.isArray(b.hate) ? b.hate[i] : 0} aimed={!!fp && fp.target !== 'all' && fp.aim === i} ex={b.armed && Number.isFinite(m.x) ? { id: `${beatQuestExSeenKey(b)}|${i}`, trio: exTrio, wait: cuePaused, ready: exReady.includes(i), on: exPick.includes(i), onPick: onEx ? () => onEx(i) : null } : null} gauge={b.run ? { id: `${b.run.seed}|${b.run.step}|${b.bossId || ''}|${i}`, wait: cuePaused, snap: gaugeSnap || !b.log.length, plus: gaugePlus && m.hp > 0 && Number.isFinite(m.guts) && m.guts < beatQuestGutsMaxOf(m) && b.foe.port?.no !== 15 ? beatQuestArmGutsBack(m) : 0 } : null} />)}
+        {b.members.map((m, i) => <BeatQuestMarkMem key={i} b={b} i={i} markKey={markKey} wait={cuePaused} onMarks={onMarks} portMark={beatQuestPortMemberMark(b, i)} m={m} now={!!(active && active.who === 'ally' && active.i === i)} foeEl={foeEl} inc={fp ? fp.inc[i] : null} hate={Array.isArray(b.hate) ? b.hate[i] : 0} aimed={!!fp && fp.target !== 'all' && fp.aim === i} ex={b.armed && Number.isFinite(m.x) ? { id: `${beatQuestExSeenKey(b)}|${i}`, trio: exTrio, wait: cuePaused, ready: exReady.includes(i), on: exPick.includes(i), beat: exBeat && (exBeat.i === i ? { key: exBeat.key, kind: exBeat.on ? 'on' : 'off', n: exBeat.list.length } : exBeat.on && exBeat.list.includes(i) ? { key: exBeat.key, kind: 'echo', n: exBeat.list.length } : null), onPick: onEx ? () => onEx(i) : null } : null} gauge={b.run ? { id: `${b.run.seed}|${b.run.step}|${b.bossId || ''}|${i}`, wait: cuePaused, snap: gaugeSnap || !b.log.length, plus: gaugePlus && m.hp > 0 && Number.isFinite(m.guts) && m.guts < beatQuestGutsMaxOf(m) && b.foe.port?.no !== 15 ? beatQuestArmGutsBack(m) : 0 } : null} />)}
       </div>
       {!last && b.foe.phase === 0 ? log : null}
       {panel}
@@ -4571,7 +4571,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
         {b.foe.port ? <ViewCss>{BEAT_QUEST_PORT_BATTLE_CSS}</ViewCss> : null}
         {beatQuestIslandOn(b) ? <><ViewCss>{BEAT_QUEST_ISLAND_STAGE_CSS}</ViewCss><BeatQuestIslandVoice b={b} hold={sceneWant || scene} ending={scene} /></> : null}
         <div className="bqv-mast"><ScreenHead title={portCue ? <BeatQuestPortNotice cue={portCue} /> : 'ビートクエスト'} onBack={back} backLabel="ビートクエストへ" compact right={typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight(<><BeatQuestHowtoButton />{beatQuestVolumeHeadButton()}</>) : null} /></div>
-        <BeatQuestBattleView b={charge ? charge.view : pairBusy ? pair.lead : b} foeAct={charge ? null : foeAct} hold={charge ? (charge.kind === 'rest' && charge.who[0] ? { i: charge.who[0].i, id: '' } : null) : hold} pred={charge || exOn.length ? null : pred} exPick={exOn} onEx={notesReady && !lapUi.view ? exToggle : null} onPred={!charge && notesReady && picked ? (e) => showNote(e, { kind: 'pred', t: picked, m: mem, i: now.i, pred }) : null} onHurt={!charge && notesReady && fp && gPick === 'guard' ? (e) => showNote(e, { kind: 'hurt', fp }) : null} bare={!charge && !!foeTech && gPick !== 'guard'} loot={lootUnder && !lapUi.view ? run.drop.length : 0} panel={panel} cuePaused={!!charge || sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} gaugeSnap={!!charge} onMarks={!charge && notesReady ? (e, who) => showNote(e, { kind: 'marks', who }) : null} />
+        <BeatQuestBattleView b={charge ? charge.view : pairBusy ? pair.lead : b} foeAct={charge ? null : foeAct} hold={charge ? (charge.kind === 'rest' && charge.who[0] ? { i: charge.who[0].i, id: '' } : null) : hold} pred={charge || exOn.length ? null : pred} exPick={exOn} exBeat={surge} onEx={notesReady && !lapUi.view ? exToggle : null} onPred={!charge && notesReady && picked ? (e) => showNote(e, { kind: 'pred', t: picked, m: mem, i: now.i, pred }) : null} onHurt={!charge && notesReady && fp && gPick === 'guard' ? (e) => showNote(e, { kind: 'hurt', fp }) : null} bare={!charge && !!foeTech && gPick !== 'guard'} loot={lootUnder && !lapUi.view ? run.drop.length : 0} panel={panel} cuePaused={!!charge || sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} gaugeSnap={!!charge} onMarks={!charge && notesReady ? (e, who) => showNote(e, { kind: 'marks', who }) : null} />
       </div>
       {surge && notesReady ? <BeatQuestExSurge key={surge.key} b={b} surge={surge} onDone={() => setSurge(null)} /> : null}
       {opened ? <BeatQuestBattleNotes info={opened} b={b} onClose={() => setNote(null)} /> : null}
