@@ -93,6 +93,6 @@ WebKit・390×844・画素1倍・4秒。3つの版を同じ時間帯に交互に
 
 `node tools/mode/beat-quest-mark-shots.js --out <フォルダ> --size 390x844 --rise 1 --film <mp4>`(`--all` でコマも残す・`--root <フォルダ>` で前の版)
 
-## まだ
+## 社長の返事と続き
 
-更新履歴・ヘルプ・PR。社長が見てから。
+音は C・もっとバチバチ・枠ごと細く(r1226-957〜959)。続き: [`handoff/bq-shirushi-ex-2027-01-02.md`](../handoff/bq-shirushi-ex-2027-01-02.md)
