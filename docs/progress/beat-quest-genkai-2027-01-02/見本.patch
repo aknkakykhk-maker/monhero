@@ -1,0 +1,117 @@
+diff --git a/monster-hero/src/parts/39-beat-quest-arm.jsx b/monster-hero/src/parts/39-beat-quest-arm.jsx
+index 4bf5dafd..eaf70aad 100644
+--- a/monster-hero/src/parts/39-beat-quest-arm.jsx
++++ b/monster-hero/src/parts/39-beat-quest-arm.jsx
+@@ -232,7 +232,7 @@ const BEAT_QUEST_ARM_RULE = Object.freeze({
+ const BEAT_QUEST_ARM_CAPS = Object.freeze({ wall: 0.85, stagger: 0.85, cover: 0.8, defUp: 0.55, atkDown: 0.55, defDown: 0.4, atkUp: 0.4, elWeak: 0.6, regen: 0.2, heal: 0.6, revive: 0.8, teamGuts: 40 });
+ // 武器の育ち: 技の威力の上乗せ(レア度・強化+1・装備ランク1つ・重ね1本)。効果はレア度と重ねだけで伸びる
+ //   強化の分は +10 まで 1%(plus)・+11 からは 2%(deep)。強化の主役は能力(BEAT_QUEST_ARM_STAT・社長 r1226-927)。助ける技の効き目は、威力が無いので前の 2%(deep)のまま
+-const BEAT_QUEST_ARM_GROW = Object.freeze({ rarity: Object.freeze({ N: 0, U: 0.04, R: 0.08, L: 0.14 }), plus: 0.01, deep: 0.02, tier: 0.04, dup: 0.04, dupLv: 6, dupMax: 6, stars: Object.freeze([1, 3, 6]) });
++const BEAT_QUEST_ARM_GROW = Object.freeze({ rarity: Object.freeze({ N: 0, U: 0.04, R: 0.08, L: 0.14 }), plus: 0.01, deep: 0.02, tier: 0.04, dup: 0.04, dupLv: 6, dupMax: 10, stars: Object.freeze([1, 3, 6]) });
+ const BEAT_QUEST_ARM_SHARDS = Object.freeze({ N: 4, U: 8, R: 16, L: 30 }); // 分解で出るかけら
+ 
+ // sp … 使う子(1体ごとの違いを重ねる)。空なら武器の役割の表そのまま
+diff --git a/monster-hero/src/parts/39-beat-quest-auto-ui.jsx b/monster-hero/src/parts/39-beat-quest-auto-ui.jsx
+index 4245c944..6b8cc69a 100644
+--- a/monster-hero/src/parts/39-beat-quest-auto-ui.jsx
++++ b/monster-hero/src/parts/39-beat-quest-auto-ui.jsx
+@@ -370,7 +370,7 @@ const BeatQuestPortRoute = ({ st, story, mat, weapon, onGo, onClose }) => {
+   </ModalSheet>;
+ };
+ // insc … 刻印の札も出す。武器の画面は、武器の刻印の公開の印(39-beat-quest-arm-insc.jsx)に合わせる
+-const BeatQuestGrowTabs = ({ tab, story, onTab, insc = beatQuestAiOn() }) => (<div className="bqq-tb" role="group" aria-label="育て方">{[['plus', '強化', true, 0], ['dup', '重ねる', beatQuestFarmOpen(story, 'dup'), BEAT_QUEST_FARM_OPEN.dup], ['craft', '作る', beatQuestCraftOpen(story), BEAT_QUEST_CRAFT_OPEN.craft], ...(insc ? [['insc', '刻印', beatQuestFarmOpen(story, 'insc'), BEAT_QUEST_FARM_OPEN.insc]] : [])].map(([id, name, ok, at]) => <button key={id} type="button" data-beat-quest-grow-tab={id} aria-pressed={tab === id} disabled={!ok} onClick={() => onTab(id)}>{name}{ok ? null : <small>第{at}話で開く</small>}</button>)}</div>);
++const BeatQuestGrowTabs = ({ tab, story, onTab, insc = beatQuestAiOn() }) => (<div className="bqq-tb" role="group" aria-label="育て方">{[['plus', '強化', true, 0], ['dup', '限界突破', beatQuestFarmOpen(story, 'dup'), BEAT_QUEST_FARM_OPEN.dup], ['craft', '作る', beatQuestCraftOpen(story), BEAT_QUEST_CRAFT_OPEN.craft], ...(insc ? [['insc', '刻印', beatQuestFarmOpen(story, 'insc'), BEAT_QUEST_FARM_OPEN.insc]] : [])].map(([id, name, ok, at]) => <button key={id} type="button" data-beat-quest-grow-tab={id} aria-pressed={tab === id} disabled={!ok} onClick={() => onTab(id)}>{name}{ok ? null : <small>第{at}話で開く</small>}</button>)}</div>);
+ const BeatQuestCraftScreen = ({ story, wide = false, onBack, onTab, onKind = null, onGo = null, backLabel = beatQuestLabBack(story) }) => {
+   const lab = beatQuestLabMode(story), show = useBeatQuestLabWork(useBeatQuestStore(), !!lab), st = show.st; // 鍛えている間は、押す前の数字のまま。装備の画面が渡す値は、かけらを足した後の物なので、ここは保存の窓口から読む
+   const all = Object.values(BEAT_QUEST_FARM_SETS).flat().filter(beatQuestTrialFormOk), [form, setForm] = React.useState(all[0]), [rarity, setRarity] = React.useState('N'), [busy, setBusy] = React.useState(false), [bad, setBad] = React.useState(false), [made, setMade] = React.useState('');
+diff --git a/monster-hero/src/parts/39-beat-quest-farm-ui.jsx b/monster-hero/src/parts/39-beat-quest-farm-ui.jsx
+index 1e4b7cb0..2b1d1396 100644
+--- a/monster-hero/src/parts/39-beat-quest-farm-ui.jsx
++++ b/monster-hero/src/parts/39-beat-quest-farm-ui.jsx
+@@ -83,20 +83,19 @@ const BeatQuestArmGrowScreen = ({ st: stNow, story, first = '', tab = 'plus', wi
+   const lootId = (BEAT_QUEST_MAT_SETS[beatQuestFormSet(w.form)] || [])[1] || '', loot = !food && lootId && st.farmOk && (st.farm.mats[lootId] || 0) >= BEAT_QUEST_FUSE_LOOT;
+   const kind = beatQuestArmKindName(w), free = !used && beatQuestArmFree(w, st.armWield), can = canPlus && w.plus < top;
+   return (
+-    <div data-mh-screen data-beat-quest-gear="arms" className={`mhqg bqf bqf-${w.rarity}`}><BeatQuestGearStyle /><ViewCss>{BQF_CSS + BQQ_CSS + (wide ? BQF_WIDE_CSS : '') + BQG_GROW_CSS + (wide ? BQG_GROW_WIDE_CSS : '')}</ViewCss>
++    <div data-mh-screen data-beat-quest-gear="arms" className={`mhqg bqf bqf-${w.rarity}${job === 'dup' ? ' bqlm-on' : ''}`}><BeatQuestGearStyle /><ViewCss>{BQF_CSS + BQQ_CSS + (wide ? BQF_WIDE_CSS : '') + BQG_GROW_CSS + (wide ? BQG_GROW_WIDE_CSS : '')}</ViewCss>
+       <div className="mhqg-hd"><ScreenHead title={'育てる'} onBack={onBack} backLabel={backLabel} compact right={beatQuestGearHeadRight(<span className="mhqg-mat" data-beat-quest-gear-shard>{BQG_SHARD}<b className="num">{st.mats.shard.toLocaleString()}</b></span>)} /></div>
+       <BeatQuestGrowLeft kind="weapon" onKind={onKind}><div className={`bqf-stage${lab ? ' lab' : ''}`} data-beat-quest-lab={lab || undefined} data-beat-quest-farm-stage={w.uid}>
+         <img key={res ? res.n : 0} className={res && res.result !== 'fail' ? 'pop' : ''} src={bqgWeaponArt(w)} alt="" draggable={false} />
+-        <div className="bql-tx"><h3>{beatQuestArmItemName(w)}{w.plus ? ` +${w.plus}` : ''}</h3><p className="kd">{kind}・{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}</p><BeatQuestArmTechLine w={w} style={BQA_TL_STAGE} /><p className="st">{'★'.repeat(beatQuestArmStar(w))}<span data-beat-quest-arm-stat style={{ marginLeft: 8, color: '#fff3d6', fontSize: 13 }}>{[...beatQuestArmStatText(w, beatQuestArmStatMain(w)[0]), `威力+${up(1, beatQuestArmAtkUp(w))}%`].join(' ')}</span></p><p className="al">{beatQuestArmStatMain(w)[0]}</p><p className="at num">+{beatQuestArmStatMain(w)[1]}</p></div>
++        <div className="bql-tx"><h3>{beatQuestArmItemName(w)}{w.plus ? ` +${w.plus}` : ''}</h3><p className="kd">{kind}・{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}</p><BeatQuestArmTechLine w={w} style={BQA_TL_STAGE} /><p className="st">{w.dup}凸<span data-beat-quest-arm-stat style={{ marginLeft: 8, color: '#fff3d6', fontSize: 13 }}>{[...beatQuestArmStatText(w, beatQuestArmStatMain(w)[0]), `威力+${up(1, beatQuestArmAtkUp(w))}%`].join(' ')}</span></p><p className="al">{beatQuestArmStatMain(w)[0]}</p><p className="at num">+{beatQuestArmStatMain(w)[1]}</p></div>
+         {lab ? <BeatQuestLabCrew target={w.uid} work={show.work} result={res ? res.result : ''} n={res ? res.n : 0} can={can} lack={can && st.farmOk && st.mats.shard < cost} /> : null}
+         {res && !show.work ? <i key={`r${res.n}`} className={`bqf-res${res.result === 'fail' ? ' fail' : ''}`} data-beat-quest-farm-result={res.result}>{{ ok: '成功', fail: '失敗', dup: '重ねた' }[res.result]}</i> : null}
+       </div></BeatQuestGrowLeft>
+       <div className="bqf-rows">{onTab ? <BeatQuestGrowTabs tab={job} story={story} onTab={onTab} /> : null}{!st.farmOk ? <BeatQuestFarmBad st={st} /> : bad ? <p className="mhqg-warn" role="alert">できませんでした。もう一度お試しください。</p> : null}</div>
+-      <BeatQuestGrowPick name={`${beatQuestArmItemName(w)}${w.plus ? ` +${w.plus}` : ''}`} place="武器" count={list.length} at={w.uid}>{list.map((x) => <button key={x.uid} type="button" className={`bqf-${x.rarity}`} data-beat-quest-farm-arm={x.uid} aria-pressed={x === w} aria-label={`${beatQuestArmItemName(x)}${x.plus ? ` +${x.plus}` : ''}`} onClick={() => { setUid(x.uid); setBad(false); }}><img src={bqgWeaponArt(x)} alt="" draggable={false} loading="lazy" />{x.plus ? <i>+{x.plus}</i> : null}{beatQuestArmStar(x) > 1 ? <i className="st">{'★'.repeat(beatQuestArmStar(x))}</i> : null}</button>)}</BeatQuestGrowPick>
++      <BeatQuestGrowPick name={`${beatQuestArmItemName(w)}${w.plus ? ` +${w.plus}` : ''}`} place="武器" count={list.length} at={w.uid}>{list.map((x) => <button key={x.uid} type="button" className={`bqf-${x.rarity}`} data-beat-quest-farm-arm={x.uid} aria-pressed={x === w} aria-label={`${beatQuestArmItemName(x)}${x.plus ? ` +${x.plus}` : ''}`} onClick={() => { setUid(x.uid); setBad(false); }}><img src={bqgWeaponArt(x)} alt="" draggable={false} loading="lazy" />{x.plus ? <i>+{x.plus}</i> : null}{x.dup ? <i className="st" style={{ letterSpacing: 0 }}>{x.dup}凸</i> : null}</button>)}</BeatQuestGrowPick>
+       {job === 'plus' ? <BeatQuestGrowCard id="plus" attr="data-beat-quest-farm-row" name="強化" art={<img src={bqgWeaponArt(w)} alt="" draggable={false} />} from={`+${w.plus}`} to={canPlus && w.plus < top ? `+${w.plus + 1}` : ''} off={!canPlus ? `第${BEAT_QUEST_FARM_OPEN.plus}話で開く` : w.plus >= top ? 'この武器の上限' : ''} rows={[...beatQuestArmStatSteps(w), ['威力', `+${up(1, beatQuestArmAtkUp(w))}%`, `+${up(1, beatQuestArmAtkUp({ ...w, plus: w.plus + 1 }))}%`]]}
+           note={<BeatQuestGrowCost rate={rate} cost={cost} have={st.mats.shard} />} go={<PlateButton data-beat-quest-farm-plus disabled={busy || !st.armOk || !st.farmOk || st.mats.shard < cost} onClick={() => (show.work ? show.skip() : void act(() => show.run(() => (hm ? beatQuestHmArmPlusGo(w.uid, hm) : beatQuestArmPlus(w.uid)), undefined, { k: 'plus', plus: w.plus })))}>強化する</PlateButton>} more={canPlus && w.plus < top ? <BeatQuestHmBoost st={st} rate={rate0} value={hm} onPick={setBoost} /> : null} />
+-        : <BeatQuestGrowCard id="dup" attr="data-beat-quest-farm-row" name="重ねる" art={<img src={bar ? BEAT_QUEST_ITEM_PAINT[beatQuestHmIngot(w.rarity)] : food || !lootId ? bqgWeaponArt(food || w) : BEAT_QUEST_MAT_ART[lootId]} alt="" draggable={false} />} from={`+${w.dup}`} to={canDup && w.dup < BEAT_QUEST_ARM_GROW.dupMax ? `+${next.dup}` : ''} off={!canDup ? `第${BEAT_QUEST_FARM_OPEN.dup}話で開く` : w.dup >= BEAT_QUEST_ARM_GROW.dupMax ? 'これ以上は重ねられません' : ''} rows={[['技の威力', `+${up(1, beatQuestArmAtkUp(w))}%`, `+${up(1, beatQuestArmAtkUp(next))}%`]]}
+-          note={bar ? <>{beatQuestHmName(beatQuestHmIngot(w.rarity))}を<b>1つ</b>使う</> : food ? <><span className="k">同じ種類の{kind}を<b>1本</b>使う</span> <span className="k">★{1 + BEAT_QUEST_ARM_GROW.stars.indexOf(starAt) + 1}まで あと{starAt - w.dup}本</span></> : lootId ? <>{wornFood ? <span className="k" style={{ fontSize: 11 }}>{wornFood} </span> : null}{BEAT_QUEST_MATS[lootId]} <b className={loot ? '' : 'ng'}>{BEAT_QUEST_FUSE_LOOT}</b>/{st.farm.mats[lootId] || 0}</> : <span className="ng">{wornFood || `空いている${kind}がない`}</span>} go={<PlateButton data-beat-quest-farm-dup disabled={busy || !st.armOk || (!food && !loot && !bar)} onClick={() => setSure('dup')}>重ねる</PlateButton>} more={canDup && w.dup < BEAT_QUEST_ARM_GROW.dupMax ? <BeatQuestHmIngot st={st} rarity={w.rarity} on={bar} onPick={setIngot} /> : null} />}
++        : <BeatQuestLimitCard key={w.uid} st={st} w={w} power={(d) => up(1, beatQuestArmAtkUp({ ...w, dup: Math.min(6, d) })) + 4 * Math.max(0, d - 6)} />}
+       <div className="bqf-foot">{canPlus ? <><PlateButton thin data-beat-quest-farm-lock disabled={busy} onClick={() => void act(() => beatQuestArmLock(w.uid))}>{w.lock ? '鍵を外す' : '鍵をかける'}</PlateButton><PlateButton thin data-beat-quest-farm-melt disabled={busy || !free || !st.farmOk} onClick={() => setSure('melt')}>{used ? <span data-bq-worn style={{ fontSize: 11 }}>{used}</span> : w.lock ? '鍵つき' : free ? `分解 かけら${BEAT_QUEST_ARM_SHARDS[w.rarity]}` : '装備中'}</PlateButton></> : null}</div>
+       {sure ? <ModalSheet size="fit" title={sure === 'melt' ? '分解する？' : '重ねる？'} onClose={() => setSure('')} dataProps={{ 'data-beat-quest-farm-sure': sure }} footer={<><ModalSheetButton back disabled={busy} onClick={() => setSure('')}>キャンセル</ModalSheetButton><ModalSheetButton kind={sure === 'melt' ? 'danger' : 'go'} data-beat-quest-farm-sure-go disabled={busy} onClick={() => void act(() => (sure === 'melt' ? beatQuestArmMelt(w.uid) : show.run(() => (bar ? beatQuestHmArmDupGo(w.uid) : food ? beatQuestArmFuse(w.uid, food.uid) : beatQuestLootFuseGo(w.uid)), undefined, { k: 'dup' })))}>{sure === 'melt' ? '分解する' : '重ねる'}</ModalSheetButton></>}>
+         <p style={{ margin: 0, fontSize: 13, lineHeight: 1.7 }}>{sure === 'melt' ? `${w.uniq ? `「${beatQuestArmItemName(w)}」` : `${BEAT_QUEST_RARITY_BY_ID[w.rarity].name}の${kind}`}${w.plus ? ` +${w.plus}` : ''}を分解し、かけら${BEAT_QUEST_ARM_SHARDS[w.rarity]}を獲得します。${beatQuestArmInscOf(w).length ? '付いている刻印もなくなります。' : ''}` : food ? `材料の${BEAT_QUEST_RARITY_BY_ID[food.rarity].name}の${kind}${food.plus ? ` +${food.plus}` : ''}はなくなります。${food.plus ? '材料の強化は引きつがれません。' : ''}${beatQuestArmInscOf(food).length ? '材料の刻印もなくなります。' : ''}` : bar ? `${beatQuestHmName(beatQuestHmIngot(w.rarity))}を1つ使います。` : lootId ? `${BEAT_QUEST_MATS[lootId]}を${BEAT_QUEST_FUSE_LOOT}つ使います。` : ''}</p>
+diff --git a/monster-hero/src/parts/39-beat-quest-grow-ui.jsx b/monster-hero/src/parts/39-beat-quest-grow-ui.jsx
+index ee6edd6d..5af6eec7 100644
+--- a/monster-hero/src/parts/39-beat-quest-grow-ui.jsx
++++ b/monster-hero/src/parts/39-beat-quest-grow-ui.jsx
+@@ -60,3 +60,44 @@ const BeatQuestGrowCard = ({ id, attr, name, art, from = '', to = '', rows = [],
+ );
+ // 成功率と、かけらの使う数・持っている数
+ const BeatQuestGrowCost = ({ rate, cost, have }) => <><span className="k">成功 <b>{bqfPct(rate)}</b></span> <span className="k">かけら <b className={have < cost ? 'ng' : ''}>{cost}</b>/{have.toLocaleString()}</span></>;
++
++// ── 限界突破(見本) ──
++const BEAT_QUEST_LIMIT = Object.freeze({ max: 10, base: Object.freeze({ N: 10, U: 15, R: 20, L: 30 }), per: Object.freeze({ N: 3, U: 4, R: 5, L: 7 }) });
++const beatQuestLimitTop = (rarity, dup) => BEAT_QUEST_LIMIT.base[rarity] + BEAT_QUEST_LIMIT.per[rarity] * Math.min(BEAT_QUEST_LIMIT.max, dup);
++const BQ_LIMIT_ROMA = ['', 'Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ', 'Ⅸ', 'Ⅹ', 'Ⅺ', 'Ⅻ', 'ⅩⅢ', 'ⅩⅣ'];
++// 同じ種類の武器を、使える物から並べる。why … 使えない理由('' なら使える)
++const beatQuestLimitMats = (st, w) => { const o = ['N', 'U', 'R', 'L'], held = new Set(Object.values(st.armWield).flat().filter(Boolean));
++  return st.arms.items.filter((x) => x !== w && x.form === w.form && !x.uniq).map((x) => ({ x, why: held.has(x.uid) ? '装備中' : x.tier !== w.tier ? `ランク${BQ_LIMIT_ROMA[x.tier]}` : o.indexOf(x.rarity) < o.indexOf(w.rarity) ? 'レア度が下' : x.lock ? '鍵つき' : '' })).sort((a, b) => !!a.why - !!b.why || a.x.dup - b.x.dup || o.indexOf(a.x.rarity) - o.indexOf(b.x.rarity) || a.x.plus - b.x.plus); };
++const BQ_LIMIT_CSS = `
++.bqlm-on .bqg-pick>p{display:none}.bqlm-on .bqg-pick{padding-top:8px}.bqlm-on .bqg-pick .ls{max-height:62px}.bqlm-on .bqg-pick.more .ls{max-height:74px}
++.bqlm{display:grid;gap:7px;padding:9px 10px 10px;background:#e9d7b0 url(images/ui/beat-quest-battle/battle-party-cloth.png) center/cover;border:1px solid #826441;border-radius:8px;color:#302215;font-weight:700}
++.bqlm .bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;height:34px;padding:0 10px;border:1px solid #0c0a08;border-radius:6px;background:#2b2620 url(images/ui/beat-quest-battle/battle-command-desk.png) center/cover;box-shadow:inset 0 1px #ffffff2e,inset 0 -2px #00000080;color:#ffefd7}
++.bqlm .bar h4{margin:0;font-size:16px;line-height:1;font-weight:900;color:#ffefd7}.bqlm .bar b{font-size:20px;line-height:1;font-weight:900;color:#fde047;font-variant-numeric:tabular-nums;white-space:nowrap}
++.bqlm .pins{display:flex;justify-content:space-between;align-items:center;max-width:190px;width:100%;justify-self:end}
++.bqlm .pins i{width:13px;height:13px;transform:rotate(45deg);border:1px solid #000;background:#120e0a;box-shadow:inset 1px 1px 2px #000,0 1px #ffffff26}
++.bqlm .pins i.on{background:linear-gradient(135deg,#fff3b8 0 30%,#eab030 30% 68%,#93590f 68%);border-color:#3d2507;box-shadow:0 1px 2px #000}.bqlm .pins i.nx{border:2px solid #fde047;background:#4a3c22}
++.bqlm .nums{display:grid;grid-template-columns:minmax(0,1fr) minmax(42%,auto);align-items:end;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}.bqlm .nums p{margin:0;font-size:16px;line-height:1.1}.bqlm .nums small{display:block;font-size:13px;line-height:1.3;font-weight:700}
++.bqlm .nums em{margin-left:5px;font-style:normal;font-weight:900;color:#1d5a35;font-size:20px}.bqlm .nums .hi em{font-size:34px;line-height:1}.bqlm .nums p+p{border-left:1px solid #82644180;padding-left:8px}
++.bqlm .use{margin:0;display:flex;justify-content:space-between;align-items:baseline;font-size:13px;line-height:1.2;white-space:nowrap}.bqlm .use b{font-weight:900}.bqlm .use span{font-size:11px}.bqlm .use .ng{color:#a3281c;font-size:13px;font-weight:900}
++.bqlm .ms{display:grid;grid-auto-flow:column;grid-auto-columns:60px;gap:6px;overflow:auto hidden;scrollbar-width:none;padding-bottom:1px}.bqlm .ms::-webkit-scrollbar{display:none}
++.mhqg .bqlm .ms button{position:relative;display:grid;grid-template-rows:42px 17px;justify-items:center;width:60px;height:62px;min-height:0;padding:0;background:#2b231a;border:1px solid #3d2c1b;border-bottom:3px solid var(--fr);color:#ffefd7}
++.mhqg .bqlm .ms button[aria-pressed=true]{outline:3px solid #fde047;outline-offset:-3px;background:#4a3c22}
++.bqlm .ms img{width:40px;height:40px;object-fit:contain;align-self:center}.bqlm .ms small{font-size:11px;line-height:17px;font-weight:900;color:var(--fr);white-space:nowrap}
++.bqlm .ms i{position:absolute;right:1px;top:1px;padding:0 3px;background:#0d0905e6;color:#fff;font-size:11px;line-height:14px;font-style:normal;font-weight:900}
++.mhqg .bqlm .ms .no{background:#a08a66;border-color:#826441}.mhqg .bqlm .ms .no img{opacity:.38;filter:grayscale(1)}.mhqg .bqlm .ms .no small{color:#3b1712;background:#e7cfa6;width:100%;text-align:center}
++.mhqg .bqlm .ms .mk{background:none;border:2px dashed #826441;color:#302215}.bqlm .ms .mk span{font-size:26px;line-height:42px;font-weight:900}.mhqg .bqlm .ms .mk small{color:#302215}
++.bqlm>.mhg-plate{width:100%;height:46px;min-height:46px;font-size:16px}
++.bqlm .end{margin:0;padding:14px 0 12px;text-align:center;font-size:16px;font-weight:900}
++@media(max-width:340px){.mhqg.bqlm-on .bqg-pick{padding-top:5px}.bqlm-on .bqg-pick .ls{max-height:48px}.bqlm-on .bqg-pick.more .ls{max-height:58px}.bqlm{gap:4px;padding:5px 7px 7px}.bqlm .bar{height:28px;padding:0 8px;gap:6px}.bqlm .bar h4{font-size:13px}.bqlm .bar b{font-size:16px}.bqlm .pins{max-width:160px}.bqlm .pins i{width:11px;height:11px}.bqlm .nums p{font-size:13px}.bqlm .nums em{font-size:16px}.bqlm .nums .hi em{font-size:26px}.bqlm .nums small{font-size:11px;line-height:1.15}.mhqg .bqlm .ms button{grid-template-rows:36px 16px;height:56px}.bqlm .ms img{width:34px;height:34px}.bqlm .ms small{line-height:16px}.bqlm .ms .mk span{line-height:34px}.bqlm>.mhg-plate{height:44px;min-height:44px}}
++@media(orientation:landscape) and (max-height:480px){.bqlm{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto auto minmax(0,1fr);align-content:center;gap:6px 12px;padding:8px 10px 10px}.bqlm .bar{grid-area:1/1;grid-template-columns:minmax(0,1fr) auto}.bqlm .bar h4{display:none}.bqlm .pins{justify-self:start;max-width:none}.bqlm .pins i{width:11px;height:11px}.bqlm .nums{grid-area:2/1/4/2;grid-template-columns:1fr;align-content:center;gap:8px}.bqlm .nums p{display:flex;align-items:baseline;justify-content:space-between;gap:4px}.bqlm .nums p+p{border:0;padding:0}.bqlm .nums small{margin-right:auto}.bqlm .nums em{margin:0}.bqlm .use{grid-area:1/2;align-self:center}.bqlm .ms{grid-area:2/2}.bqlm>.mhg-plate{grid-area:3/2;height:44px;min-height:44px}.bqlm-on .bqg-pick .ls{max-height:54px}.bqlm-on .bqg-pick.more .ls{max-height:64px}.bqlm .end{grid-area:1/2/4/3;align-self:center}}
++@media(orientation:landscape) and (max-height:340px){.mhqg.bqlm-on .bqg-pick{padding-top:3px}.bqlm-on .bqg-pick .ls{max-height:44px}.bqlm-on .bqg-pick.more .ls{max-height:50px}.bqlm{gap:3px 8px;padding:4px 7px 6px}.bqlm .bar{height:22px;padding:0 6px}.bqlm .bar b{font-size:13px}.bqlm .pins i{width:8px;height:8px}.bqlm .pins i.nx{border-width:1px}.bqlm{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.bqlm .nums{gap:4px}.bqlm .nums p{display:block;text-align:left;font-size:11px}.bqlm .nums small{font-size:11px}.bqlm .nums em{font-size:13px}.bqlm .nums .hi em{font-size:20px}.bqlm .use{font-size:11px}.bqlm .use .ng{font-size:11px}.mhqg .bqlm .ms button{grid-template-rows:25px 14px;height:43px}.bqlm .ms img{width:25px;height:25px}.bqlm .ms small{line-height:14px}.bqlm .ms .mk span{font-size:18px;line-height:24px}.bqlm>.mhg-plate{height:36px;min-height:36px;font-size:13px}.bqlm .end{padding:0;font-size:13px}}`;
++const BeatQuestLimitCard = ({ st, w, power }) => {
++  const mats = beatQuestLimitMats(st, w), ok = mats.filter((m) => !m.why), [pick, setPick] = React.useState(''), use = ok.find((m) => m.x.uid === pick) || ok[0], full = w.dup >= BEAT_QUEST_LIMIT.max, kind = `${beatQuestArmKindName(w)} ${BQ_LIMIT_ROMA[w.tier]}`, to = Math.min(BEAT_QUEST_LIMIT.max, w.dup + 1);
++  return <div className="bqg-card"><ViewCss>{BQ_LIMIT_CSS}</ViewCss><section className={`bqlm bqf-${w.rarity}`}>
++    <div className="bar"><h4>限界突破</h4><div className="pins" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <i key={i} className={i < w.dup ? 'on' : i === w.dup ? 'nx' : ''} />)}</div><b>{w.dup}凸</b></div>
++    <div className="nums"><p className="hi"><small>強化の上限</small>{full ? null : `+${beatQuestLimitTop(w.rarity, w.dup)} →`}<em>+{beatQuestLimitTop(w.rarity, to)}</em></p><p><small>技の威力</small>{full ? null : `+${power(w.dup)}% →`}<em>+{power(to)}%</em></p></div>
++    {full ? <p className="end">10凸まで突破ずみ</p> : <><p className="use">{ok.length ? <><b>使う{kind}</b><span>{ok.length}本ある</span></> : <span className="ng">使える{kind}がない</span>}</p>
++    <div className="ms">{[...ok, null, ...mats.filter((m) => m.why)].map((m) => { if (!m) return <button key="mk" type="button" className="mk"><span>＋</span><small>作る</small></button>; const { x, why } = m; return <button key={x.uid} type="button" className={`bqf-${x.rarity}${why ? ' no' : ''}`} disabled={!!why} aria-pressed={!why && use && use.x === x} onClick={() => setPick(x.uid)}><img src={bqgWeaponArt(x)} alt="" draggable={false} /><small>{why || BEAT_QUEST_RARITY_BY_ID[x.rarity].name}</small>{x.plus ? <i>+{x.plus}</i> : null}</button>; })}</div>
++    <PlateButton data-beat-quest-farm-dup disabled={!use}>限界突破する</PlateButton></>}
++  </section></div>;
++};
+diff --git a/monster-hero/src/parts/39-beat-quest-weapon.jsx b/monster-hero/src/parts/39-beat-quest-weapon.jsx
+index d366db86..455beb22 100644
+--- a/monster-hero/src/parts/39-beat-quest-weapon.jsx
++++ b/monster-hero/src/parts/39-beat-quest-weapon.jsx
+@@ -170,7 +170,7 @@ const BEAT_QUEST_WEAPON_POWER = Object.freeze({ tierUp: 0.04, plusUp: 0.02, plus
+ const BEAT_QUEST_DEEP = Object.freeze({ after: 10, plus: 20, rate: 0.8 });
+ const beatQuestDeepNow = () => typeof beatQuestLastChapter === 'function' && beatQuestLastChapter() >= 2 && typeof beatQuestArmReachNow === 'number' && beatQuestArmReachNow > BEAT_QUEST_DEEP.after;
+ const beatQuestDeepPlus = () => (beatQuestDeepNow() ? BEAT_QUEST_DEEP.plus : 0);
+-const beatQuestWeaponPlusRead = (tier) => Math.min(BEAT_QUEST_WEAPON_POWER.plusCap, beatQuestWeaponPlusMax(tier) + BEAT_QUEST_DEEP.plus);
++const beatQuestWeaponPlusRead = () => 100;
+ const beatQuestWeaponPlusMax = (tier) => { const P = BEAT_QUEST_WEAPON_POWER; return Math.min(P.plusCap, P.plusBase + P.plusStep * (Math.max(1, Math.floor(Number(tier)) || 1) - 1)); };
+ 
+ // ── レア度で変わる物(§1-3)。id は今の装備と同じ N・U・R・L(名前と色は BEAT_GEAR_RARITIES) ──
