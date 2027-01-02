@@ -203,15 +203,20 @@ function MsxLiveMon({ species, colors, mood = 'calm', season, time, react, onRea
       : <img src={mon.imgUrl} alt={alt} draggable={false} style={monsterArtStyle(mon.imgUrl, { width: '100%', height: '100%', objectFit: 'contain' })}/>)
     : <span className="msxfx-emoji">{(mon && mon.emoji) || '❔'}</span>;
   const idleOk = !still && typeof withMonsterIdleArt === 'function' && (!atk || typeof monsterIdleAllowedDuring !== 'function' || monsterIdleAllowedDuring(atk.anim));
-  const idleArt = idleOk ? withMonsterIdleArt(species, img, { fill: true, own: true }) : img;
-  const art = atk ? <BattleAttackMotionPreview image={idleArt} anim={atk.anim} compact baseId={species}/> : idleArt;
+  // 色の調整と影(.msxfx-tint)は、動く入れ物の内側にかける。外側にかけると、Safari が影を毎コマぼかし直して、置いておくだけで熱くなる(2027-01-02 に測った。tools/mode/beat-quest-heat-check.js)
+  // 羽やしっぽが別々に動く種族は、重ねた全体に1回かけないと部品のふちに影が出るので、外側のまま
+  const tint = (x) => <div className="msxfx-tint" style={{ filter: `${L.mon === 'none' ? '' : L.mon} drop-shadow(0 6px 5px #0008)`.trim(), '--msxfx-rim': L.rim }}>{x}</div>;
+  const rig = idleOk && typeof monsterIdleRigOf === 'function' ? monsterIdleRigOf(species) : null;
+  const tintIn = !atk && !!rig && !rig.parts.length;
+  const idleArt = idleOk ? withMonsterIdleArt(species, tintIn ? tint(img) : img, { fill: true, own: true }) : img;
+  const art = tintIn ? idleArt : tint(atk ? <BattleAttackMotionPreview image={idleArt} anim={atk.anim} compact baseId={species}/> : idleArt);
   const fxCh = act && act.fx ? MSXFX_FX_CHAR[act.fx] : '';
   return (
     <div className={`msxfx-live${still ? ' msxfx-calm' : ''}${pyoko ? ` msxfx-pyoko msxfx-py-${MSXFX_PYOKO_SLOW.includes(m) ? 'slow' : m === 'hype' ? 'fast' : 'mid'}${act && act.react ? ' msxfx-py-hold' : ''}` : ''} ${className}`} style={style} data-msxfx-mood={m} data-msxfx-act={act ? act.cls : ''} onClick={act ? skip : undefined}>
       <div className="msxfx-shadow" aria-hidden="true"/>
       <div className="msxfx-hop"><div className={`msxfx-pose msxfx-m-${m}`}>
         <div key={act ? act.n : 'idle'} className={`msxfx-act${act ? ` msxfx-a-${act.cls}` : ''}`}>
-          <div className="msxfx-tint" style={{ filter: `${L.mon === 'none' ? '' : L.mon} drop-shadow(0 6px 5px #0008)`.trim(), '--msxfx-rim': L.rim }}>{art}</div>
+          {art}
         </div>
       </div></div>
       {atk && atk.kind === 'unique' && atk.anim && typeof SpecialMoveFx === 'function' ? <div className="msxfx-special" aria-hidden="true"><SpecialMoveFx compact slotSkill={{ slotIndex: -1, name: atk.name || msxFxSkillName(species, 'unique') || '必殺技', type: 'unique', sig: !atk.name }} attackAnim={atk.anim} mon={mon} ownerId={species}/></div> : null}
@@ -267,6 +272,7 @@ const MSXFX_CSS = `
 .msxfx-shadow{position:absolute;left:22%;right:22%;bottom:3%;height:7%;border-radius:50%;background:radial-gradient(closest-side,#0008,#0000)}
 .msxfx-hop,.msxfx-pose,.msxfx-act,.msxfx-tint{position:absolute;inset:0;transform-origin:50% 92%}
 .msxfx-tint>*{display:block;width:100%;height:100%}
+.msxfx-tint .mon-idle--rig{filter:none} /* この外側に、もっと濃い影がある。ほとんど見えない影を2枚重ねて、毎コマぼかさない */
 .msxfx-emoji{display:flex!important;align-items:center;justify-content:center;font-size:64px}
 .msxfx-hop{position:absolute;inset:0;transform-origin:50% 96%}
 .msxfx-special{position:absolute;inset:-20% -30%;pointer-events:none;z-index:2}
