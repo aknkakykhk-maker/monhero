@@ -21,8 +21,10 @@ const BEAT_QUEST_FIELD_CSS = `
 .bqp-wide .bqp-bg{inset:0;background-position:center var(--bq-bg-y,80%)}
 /* 動く背景: 空の雲をゆっくり流し、手前を少しずらす。止まった一枚絵に見せない */
 .bqp-bg i{position:absolute;background:inherit;will-change:transform}
-.bqp-sky{inset:-4% -9%;-webkit-mask-image:linear-gradient(#000 18%,transparent 46%);mask-image:linear-gradient(#000 18%,transparent 46%);animation:bqpSky 26s ease-in-out infinite alternate}
-.bqp-near{inset:0 -5% -3%;-webkit-mask-image:linear-gradient(transparent 74%,#000 94%);mask-image:linear-gradient(transparent 74%,#000 94%);transform-origin:50% 100%;animation:bqpNear 11s ease-in-out infinite alternate}
+.bqp-sky{inset:-4% -9% auto;height:calc(108%*var(--cut));--cut:.46;transform-origin:50% calc(50%/var(--cut));-webkit-mask-image:linear-gradient(#000 calc(18%/var(--cut)),transparent);mask-image:linear-gradient(#000 calc(18%/var(--cut)),transparent);animation:bqpSky 26s ease-in-out infinite alternate}
+.bqp-near{inset:auto -5% -3%;height:calc(103%*var(--cut));--cut:.26;-webkit-mask-image:linear-gradient(transparent,#000 calc(20%/var(--cut)));mask-image:linear-gradient(transparent,#000 calc(20%/var(--cut)));transform-origin:50% 100%;animation:bqpNear 11s ease-in-out infinite alternate}
+/* 動く層は、透けて見えない所を持たない大きさ(--cut)に切り詰める。中の絵は、切り詰める前と同じ大きさ・同じ場所(毎コマ重ね直す広さが、置いておくだけの熱になる) */
+.bqp-bg i{overflow:hidden}.bqp-bg i::before{content:'';position:absolute;left:0;right:0;height:calc(100%/var(--cut));background:inherit}.bqp-sky::before{top:0}.bqp-near::before{bottom:0}
 @media(prefers-reduced-motion:reduce){.bqp-bg i{animation:none}}
 /* ── 味方 ── */
 .bqp-allies{position:absolute;inset:0;z-index:1;pointer-events:none}

@@ -4086,7 +4086,7 @@ body[data-bq-scene-over] [data-beat-quest-coach]:not([data-hold]) :is(.mhbq-coac
 [data-bq-scene-wait="over"] .bqv-panel:not(.bqlop),[data-bq-scene-wait="over"] .bqv-panel:not(.bqlop) *{visibility:hidden}
 .mhqs.bqx .bqp-hurt .ouch{animation:none}
 /* 動く背景: 空の雲をゆっくり流し、手前を少しずらす。止まった一枚絵に見せない */
-@keyframes bqpSky{from{transform:translate3d(-3.5%,0,0) scale(1.05)}to{transform:translate3d(3.5%,-.6%,0) scale(1.05)}}
+@keyframes bqpSky{from{transform:translate3d(-3.5%,0,0) scale(1.05)}to{transform:translate3d(3.5%,calc(-.6%/.46),0) scale(1.05)}}
 @keyframes bqpNear{from{transform:translate3d(1.6%,0,0) scale(1.07)}to{transform:translate3d(-1.6%,0,0) scale(1.07)}}
 .bqp-stats{margin-top:10px;padding-top:8px;border-top:1px solid #8d6e49}
 .bqp-stats table{width:100%;border-collapse:collapse;font-size:13px}

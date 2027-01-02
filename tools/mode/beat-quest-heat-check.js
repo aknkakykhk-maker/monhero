@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // ビートクエスト: 置いておくだけで熱くなる形が戻っていないか(社長「全体的に熱持ちやすい」・2027-01-02)。先に node tools/build.js
 //   1. 戦いで技を選ぶ間・敵の番・地図で、止まらない動きの絵(とその外側)に影やぼかしがかかっていない
+//      ゆっくりした動きは1つの時計が毎秒30回でまとめて進め、動く背景は見える所だけの大きさ(docs/progress/beat-quest-calm-0102/README.md)
 //   2. お話の間、裏に隠れた画面の動きが止まっている。閉じると、また動く
 //   測った数字と測り方: docs/progress/beat-quest-heat-0102/README.md
 'use strict';
@@ -15,6 +16,11 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, has, fresh, unt
   await page.waitForTimeout(400); must(await sign() === 'running', 'お話を閉じると、地図の札がまた動く');
   const ready = async (who) => { await until(who); for (let i = 0; i < 6; i++) { await coach(); await page.waitForTimeout(120); } await page.waitForFunction(() => document.querySelectorAll('.bqp-allies .bqbr').length === 3 && [...document.querySelectorAll('.bqp-field img')].every((x) => x.complete), null, { timeout: 20000 }); await page.waitForTimeout(500); };
   await fresh(5); await ready('ally'); await look('戦い(技を選ぶ間)', '[data-beat-quest-battle]');
-  const n = await ev(() => document.getAnimations().filter((a) => a.animationName === 'bqBreath' && a.playState === 'running').length); must(n === 4, `敵と味方3体が、息づかいで動いている(${n}体)`);
+  // ゆっくりした動きは、1つの時計(39-beat-quest-calm.jsx)がまとめて進める。1つでも外れて自分で走ると、画面全体を毎秒60回重ね直す形に戻る
+  const calm = () => ev(async (ms) => { const pick = () => document.getAnimations().filter((a) => a.effect.target.closest('[data-beat-quest-battle]') && a.effect.getComputedTiming().iterations === Infinity), was = new Map(pick().map((a) => [a, a.currentTime])), seen = new Set(), t0 = performance.now(); while (performance.now() - t0 < ms) { await new Promise((ok) => setTimeout(ok, 4)); seen.add([...was.keys()].map((a) => Math.round(a.currentTime)).join()); } const sec = (performance.now() - t0) / 1000; return pick().filter((a) => was.has(a)).map((a) => ({ n: a.animationName, s: a.playState, v: (a.currentTime - was.get(a)) / sec / 1000, r: seen.size / sec })); }, 1500);
+  await page.waitForFunction(() => document.getAnimations().some((a) => a.animationName === 'bqgoWait' && a.effect.getComputedTiming().progress !== null), null, { timeout: 15000 }); await page.waitForTimeout(300); // 決定ボタンの光は、4秒待ってから始まる
+  const c = await calm(), names = (k) => c.filter((x) => x.n === k).length; must(names('bqBreath') === 4 && names('bqpSky') === 1 && names('bqpNear') === 1 && names('bqgoWait') === 1 && c.every((x) => x.v > 0.7 && x.v < 1.3), `敵と味方3体の息づかい・背景の空と手前・決定ボタンの光が、元の速さで動いている ${JSON.stringify(c)}`);
+  must(c.every((x) => x.s === 'paused' && x.r <= 36), `待っている間の動きは、1つの時計が毎秒30回でまとめて進めている(${c.filter((x) => x.s !== 'paused').map((x) => x.n).join('・') || `毎秒${c.length ? Math.round(c[0].r) : 0}回`})`);
+  const layer = await ev(() => { const f = document.querySelector('.bqp-field').getBoundingClientRect(); return [...document.querySelectorAll('.bqp-bg i')].reduce((m, e) => { const r = e.getBoundingClientRect(); return m + r.width * r.height; }, 0) / (f.width * f.height); }); must(layer < 1.3, `動く背景2枚は、透けて見えない所を持たない大きさ(戦場の ${layer.toFixed(2)} 倍)`);
   await ready('foe'); await look('戦い(敵の番)', '[data-beat-quest-battle]');
 });
