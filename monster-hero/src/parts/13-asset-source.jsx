@@ -45,7 +45,7 @@ const MH_ASSET_SOURCE = Object.freeze({
 // 音源がどこまで届いたか(2026-12-27 r1226-170)。読む所(下の download・14-audio.jsx の readAudioBody)が書き、演奏画面の「曲を読み込んでいます」の窓が見る。
 // size … 全部の大きさ。分からない時は 0(窓は数字を出さない)
 const MH_LOAD_PROGRESS = (() => {
-  const now = new Map(); let at = 0; // パス → { got, size } / at … 最後に何か届いた時刻(21-sure-art.jsx が、回線が生きているかを見る)
+  const now = new Map(); let at = 0; // パス → { got, size } / at … 最後に何か届いた時刻(21-kept-sure-art.jsx が、回線が生きているかを見る)
   return Object.freeze({
     set: (path, got, size) => { at = Date.now(); now.set(path, { got, size: size > 0 && size >= got ? size : 0 }); },
     drop: (path) => { now.delete(path); },

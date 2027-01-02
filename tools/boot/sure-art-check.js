@@ -4,7 +4,7 @@
 //   blank … drawImage が、地図(戦い)を開いてから6秒のあいだ大きい絵を描かない(iPhone でメモリが足りない時。2027-01-02 の社長の写真の形)
 //   fail … 絵の1回目の取得が切れる / hang … 絵の1回目の取得に返事が来ない / hold … ダウンロードの途中で戦いを始める
 //   slow … 0.7Mbps の細い回線。同じ絵を二重に取りに行かないか(数と量だけを見る。速さは見ない)/ keep … 描くと空のまま直らない端末。読み直しが増え続けないか
-// 直しの正本: monster-hero/src/parts/21-sure-art.jsx・25-asset-cache.jsx
+// 直しの正本: monster-hero/src/parts/21-kept-sure-art.jsx・25-asset-cache.jsx
 'use strict';
 const path = require('path'), { spawn } = require('child_process'), { serveSlow } = require('./slow-net'), { openHub } = require('./beat-quest-open');
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 && args[i + 1] ? args[i + 1] : d; }, PART = opt('--part', ''), ROOT = path.resolve(opt('--root', path.join(__dirname, '..', '..')));

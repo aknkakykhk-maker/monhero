@@ -970,7 +970,7 @@ const _calculateDyeMaskAutoFit = async (bodyUrl, maskUrl) => {
     scaleX:+(scaleX*100).toFixed(2), scaleY:+(scaleY*100).toFixed(2),
   };
 };
-// 絵を読む。読めない・届いても描くと空の時は、読み直す(21-sure-art.jsx)。染めの所だけを切り出して動かす道具・検査では、1回だけ読む
+// 絵を読む。読めない・届いても描くと空の時は、読み直す(21-kept-sure-art.jsx)。染めの所だけを切り出して動かす道具・検査では、1回だけ読む
 const _loadArtImage = (url) => (typeof SURE_ART === 'object' ? SURE_ART.load(url) : new Promise((resolve) => {
   if (!url || typeof window === 'undefined' || !window.Image) { resolve(null); return; }
   const img = new window.Image(); img.onload = () => resolve(img); img.onerror = () => resolve(null); img.src = url;

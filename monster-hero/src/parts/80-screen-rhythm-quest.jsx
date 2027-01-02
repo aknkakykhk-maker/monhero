@@ -3271,7 +3271,7 @@ let beatQuestArtQueue = Promise.resolve();
 const beatQuestArtDpr = () => Math.min(2, Math.max(1, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
 const beatQuestCanvasUrl = (c) => new Promise((ok) => {
   const drop = () => { try { c.width = 0; c.height = 0; } catch (e) {} };
-  if (!SURE_ART.inked(c)) { drop(); ok(null); return; } // 焼いたのに空(21-sure-art.jsx)。控えに残さず、間をあけて焼き直す
+  if (!SURE_ART.inked(c)) { drop(); ok(null); return; } // 焼いたのに空(21-kept-sure-art.jsx)。控えに残さず、間をあけて焼き直す
   try { c.toBlob((b) => { const u = b && typeof URL !== 'undefined' ? URL.createObjectURL(b) : null; drop(); ok(u); }, 'image/png'); } catch (e) { drop(); ok(null); }
 });
 // 焼く大きさの上限: 顔は 512・全身は 768(入口の立ち絵は画面の幅の半分近くに出る)

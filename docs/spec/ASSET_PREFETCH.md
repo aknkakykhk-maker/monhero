@@ -151,7 +151,7 @@
 
 ## 絵が出ないままにしない(2027-01-02)
 
-`monster-hero/src/parts/21-sure-art.jsx` の `SURE_ART`。canvas へ描いて使う絵は、`new Image()` を直に書かず、これで読む。
+`monster-hero/src/parts/21-kept-sure-art.jsx` の `SURE_ART`。canvas へ描いて使う絵は、`new Image()` を直に書かず、これで読む。
 
 - iPhone では、絵の `onload` の後でも `drawImage` が何も描かない事がある(メモリが足りない時と見ている。実機での確かめは社長の写真だけ)。
   前は、その空の絵が「できた」として控えに残り、ゲームを開き直すまで出なかった(ビートクエストの地図・動く敵の絵)
