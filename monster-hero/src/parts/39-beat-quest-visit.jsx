@@ -108,7 +108,7 @@ const bqvArt = (x) => (x.form ? <BeatQuestWeaponArt w={x} /> : <BeatQuestItemArt
 const BeatQuestVisitRarity = ({ x }) => { const id = bqvRar(x), R = BEAT_QUEST_RARITY_BY_ID[id]; return R ? <i className={`bqgb-rt r${id}`} data-bq-rarity={id}>{R.name}</i> : null; };
 const BEAT_QUEST_VISIT_BG = 'images/story-bg/bq_village_night.webp';
 
-// 隊の画面。D … 描く物(beatQuestVisitRead)/ at … 開いている1体(-1 は3体の画面)/ turn … 横画面のボタンを出すか / who … { name, icon(絵) } / mine … 自分の隊 / best … ランキングに載っている記録 / state … ok・wait・none(届いていない・見せない)・error / foot … 下に足す物(申請・見せる切り替え)
+// 隊の画面。D … 描く物(beatQuestVisitRead)/ at … 開いている1体(-1 は3体の画面)/ turn … 横画面のボタンを出すか / who … { name, face(描き終えた顔の絵) } / mine … 自分の隊 / best … ランキングに載っている記録 / state … ok・wait・none(届いていない・見せない)・error / foot … 下に足す物(申請・見せる切り替え)
 const BeatQuestVisitScreen = ({ D, at, setAt, wide, who, mine = false, best = 0, state = 'ok', from, turn = true, onBack, onRetry, foot = null }) => {
   if (D && D.list[at]) return <BeatQuestVisitOne D={D} at={at} setAt={setAt} wide={wide} turn={turn} onBack={() => setAt(-1)} />;
   const none = { wait: ['', '読み込み中', ''], none: ['Golem', '今は、隊を見られません', 'まだ届いていないか、見せない設定です'], error: ['Suezo', '読み込めませんでした', '電波の良い場所でお試しください'] }[D ? '' : state];
@@ -117,7 +117,7 @@ const BeatQuestVisitScreen = ({ D, at, setAt, wide, who, mine = false, best = 0,
       <div className="mhqg-hd"><ScreenHead title={mine ? '自分の隊' : '隊を見る'} onBack={onBack} backLabel={from} compact right={turn ? beatQuestGearHeadRight(null) : null} /></div>
       <main>
         <div className="bqv-st" data-bq-room="row"><img className="bg" src={BEAT_QUEST_VISIT_BG} alt="" draggable={false} />
-          <p className="nm"><span className="fc">{who.icon}</span><b>{who.name}</b></p>
+          <p className="nm"><span className="fc">{who.face}</span><b>{who.name}</b></p>
           {D || best ? <div className="tf"><small>{D ? 'チーム総合力' : 'ランキングの記録'}</small><b className="num">{(D ? D.force : best).toLocaleString()}</b>{D && best > 0 && best !== D.force ? <small className="bs">ランキングの記録 <i className="num">{best.toLocaleString()}</i></small> : null}</div> : null}
           {D ? D.list.map((x, i) => <button key={i} type="button" className={`mon p${i}`} tabIndex={-1} aria-hidden="true" onClick={() => setAt(i)}><BeatQuestVisitBody m={x.body} /></button>) : null}
           {none ? <div className="no" data-beat-quest-visit-none>{none[0] ? <img src={beatQuestFaceSrc(none[0])} alt="" draggable={false} /> : null}<b>{none[1]}</b>{none[2] ? <span style={JA_WRAP_STYLE}>{jaWrap(none[2])}</span> : null}{state === 'error' ? <BeatQuestKitSub onClick={onRetry}>もう1度読み込む</BeatQuestKitSub> : null}</div> : null}
@@ -173,7 +173,7 @@ const BeatQuestVisitAsk = ({ self, id }) => {
   return <div className="bqv-ft ask" data-beat-quest-visit-ask>{say ? <p role="status" style={JA_WRAP_STYLE}>{jaWrap(say)}</p> : <BeatQuestKitSub disabled={busy} onClick={() => void go()}>フレンド申請</BeatQuestKitSub>}</div>;
 };
 // 1人の隊を開く。今の画面の上に全面で重ねる(閉じると、順位・プロフィールの元の所へ戻る)
-//   target … { id, name, icon, best } / st・story … 自分の隊を出す時の元 / ask … フレンドでない人に申請のボタンを出すか
+//   target … { id, name, face(描き終えた顔の絵), best } / st・story … 自分の隊を出す時の元 / ask … フレンドでない人に申請のボタンを出すか
 const BeatQuestVisitGate = ({ self, target, st = null, story = null, from, ask = false, turn = false, onClose }) => {
   const wide = useBqgWide(), [at, setAt] = React.useState(-1); // 画面の向きが変わると、重ねる先(windowOnTop)も変わって中身が作り直される。開いていた1体は、ここで覚えておく
   const mine = target.id === self, [got, setGot] = React.useState(undefined), [again, setAgain] = React.useState(0), [other, setOther] = React.useState(false);

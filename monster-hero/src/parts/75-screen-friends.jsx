@@ -648,7 +648,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
               {/* 「🏘 家へ遊びに行く」(56-assistant-life-friend の AssistantLifeFriendProfileVisit・2026-11-08 社長)。助手ライフが開いていない人には出ない */}
               {typeof AssistantLifeFriendProfileVisit === 'function' && <AssistantLifeFriendProfileVisit friendId={selected.otherId} friendName={look.userName} autoOpen={visitId === selected.otherId} onAutoOpened={() => setVisitId('')}/>}
               {/* ビートクエストの今の隊(39-beat-quest-visit.jsx・r1226-920)。届いていない人・見せない人には出ない */}
-              <BeatQuestVisitCard self={selfId} target={{ id: selected.otherId, name: look.userName, icon: avatar(selected.otherId, 'h-full w-full', 'text-2xl'), best: 0 }}/>
+              <BeatQuestVisitCard self={selfId} target={{ id: selected.otherId, name: look.userName, face: avatar(selected.otherId, 'h-full w-full', 'text-2xl'), best: 0 }}/>
               {/* 記録は1行ずつにたたむ(2026-10-29 案B。前はタブ4つ)。押した行だけ開く。もう一度押すと閉じる */}
               {fold('overview', '遊んだ記録')}
               {profileTab === 'overview' && (<>
