@@ -2940,9 +2940,12 @@ const BEAT_QUEST_TRAVEL_CSS = `
 .road-sign{top:7%}.road-train{bottom:34%;bottom:max(4px,min(34%,calc(93% - 108px)))}/* 低い地図では、話の札(上から7%・高さ52)のすぐ下までさげる。重なると、話の題名が読めず押しにくい */.road-end{top:30%}
 .road-train b{font-size:13px!important}
 .road-world .road-sign.done{border-image-source:url('images/ui/beat-quest-battle/battle-btn-act.png');border-image-slice:32 fill}
-.road-world .road-sign.open{border-image-source:url('images/ui/beat-quest-battle/battle-threat.png');animation:roadCall 1.8s ease-in-out infinite}
+.road-world .road-sign.open{border-image:none;filter:none;animation:roadCall 1.8s ease-in-out infinite;will-change:transform}
+/* 板と影は中の1枚に描く。動く札そのものに影(drop-shadow)をかけると、Safari が毎コマぼかし直す */
+.road-world .road-sign.open::before{content:'';position:absolute;z-index:-1;inset:0;border:0 solid transparent;border-image:url('images/ui/beat-quest-battle/battle-threat.png') 24 fill / 12px / 0 stretch;filter:drop-shadow(0 4px 3px #1a100899)}
 .road-world :is(.road-sign.lock,.road-train.lock,.road-end:disabled){border-image-source:url('images/ui/beat-quest-battle/battle-btn-disabled.png')}
 .road-world :is(.road-sign,.road-train)[aria-pressed="true"]{outline:2px solid #fde047;outline-offset:1px}
+.road-world .road-sign.open[aria-pressed="true"]{outline:none}.road-world .road-sign.open[aria-pressed="true"]::before{outline:2px solid #fde047;outline-offset:1px} /* 枠も板と一緒に描いて、影を付ける */
 .road-world :is(.road-sign,.road-train,.road-end):active{transform:translate(-50%,3px)}
 @keyframes roadCall{50%{transform:translate(-50%,-5px)}}
 .road-back{position:absolute;z-index:6;left:50%;top:30%;margin:0;padding:8px 20px;transform:translateX(-50%);white-space:nowrap;color:#fff3d6;font:900 20px/1.3 "Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;border:0 solid transparent;border-image:url('images/ui/beat-quest-battle/battle-prediction.png') 24 fill / 12px / 0 stretch;pointer-events:none;animation:roadSay 1.5s ease-out both}
