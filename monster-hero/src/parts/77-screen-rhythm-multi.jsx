@@ -5903,7 +5903,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                 )}
               </div>
               {/* ビートクエスト(印が入っている端末だけ・本体が onHub を渡す): ソロライブのすぐ下(社長 12/27 r1226-227)。印が無い端末は今の並びのまま */}
-              {ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? <RhythmBeatHubTile onHub={ms.onHub} /> : null}
+              {ms.multi && ms.onDungeon && ms.onHub && typeof RhythmBeatHubTile === 'function' ? <RhythmBeatHubTile onHub={ms.onHub} rank={ms.questRank} /> : null}
               {ms.multi && <section data-mode-v2-group="multi" aria-label="みんなで遊ぶ">
                 <h2>みんなで遊ぶ</h2>
                 {/* マルチ: フリーマッチ(だれとでも)。ベテランは無くした(2026-10-03・ユーザー指示) */}

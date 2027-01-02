@@ -133,7 +133,7 @@ const beatQuestRecordText = (kind, r) => {
 const beatQuestRecordFriends = async (self) => { try { return friendsGroup(self, await sbFetchFriendLinks(self)).friends.map((v) => v.otherId).filter(Boolean); } catch (_) { return null; } };
 const BeatQuestRecordRankSheet = ({ st, story, profile, renderBreederIcon = null, onClose }) => {
   const [kind, setKind] = React.useState('force'), [near, setNear] = React.useState(false), [board, setBoard] = React.useState(undefined), [again, setAgain] = React.useState(0), [self, setSelf] = React.useState('');
-  const friends = React.useRef(null), retry = React.useRef(false), K = BEAT_QUEST_RECORD_KINDS.find((k) => k.id === kind), now = React.useMemo(() => beatQuestRecordNow(st, story), [st, story]);
+  const friends = React.useRef(null), retry = React.useRef(false), K = BEAT_QUEST_RECORD_KINDS.find((k) => k.id === kind), now = React.useMemo(() => (story ? beatQuestRecordNow(st, story) : { force: 0, party: [], story: 0, exp: 0, lv: 0, sp: '', solo: { force: 0, sp: '', name: '', exp: 0, lv: 0 } }), [st, story]); // story が無い(題から開いた、まだ遊んでいない人)時は「—」
   React.useEffect(() => {
     let alive = true; const now2 = retry.current; retry.current = false; setBoard(undefined); // now2 … 「もう1度読み込む」を押した直後の1回だけ、休みを飛ばして送る / undefined … 読み中 / null … 読めない
     (async () => {

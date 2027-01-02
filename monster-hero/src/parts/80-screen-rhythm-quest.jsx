@@ -3519,7 +3519,7 @@ const BeatQuestTravelLanes = ({ colors }) => (
 //   目印 data-rhythm-mode-hub は外の枠に付け、押した事も枠で受ける(中のボタンを押しても、枠を押しても1回)
 //   はじめて押すまで、縁がゆっくり光る(印は遊び方の案内と同じ箱に 'mode-entry')
 const BEAT_QUEST_ENTRY_SEEN = 'mode-entry';
-const RhythmBeatHubTile = ({ onHub }) => {
+const RhythmBeatHubTile = ({ onHub, rank = null }) => { // rank … 題の「ランキング」に出す名前・アイコン
   const [title, setTitle] = React.useState(false);
   const [glow, setGlow] = React.useState(false);
   React.useEffect(() => { let alive = true; void beatQuestTutorialLoad().catch(() => null).then((v) => { if (alive) setGlow(!!v && !v.seen.includes(BEAT_QUEST_ENTRY_SEEN)); }); return () => { alive = false; }; }, []);
@@ -3534,7 +3534,7 @@ const RhythmBeatHubTile = ({ onHub }) => {
         <img className="kids" src="images/ui/beat-quest-title/kids.webp" alt="" draggable={false} />
         {glow ? <span className="glow" aria-hidden="true" data-rhythm-mode-hub-glow /> : null}
       </button>
-      {title ? <BeatQuestTitleMenu onEnter={enter} onBack={() => setTitle(false)} /> : null}
+      {title ? <BeatQuestTitleMenu onEnter={enter} rank={rank} onBack={() => setTitle(false)} /> : null}
       {beatQuestTrialOn() ? <span className="tag" data-beat-quest-trial-badge>体験版</span> : null}
     </section>
   );
