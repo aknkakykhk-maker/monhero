@@ -72,6 +72,9 @@ const run = async (browser, port, [w, h]) => {
     await page.waitForSelector('[data-playtime-show]', { timeout: 8000 }); await page.evaluate(() => document.querySelector('[data-playtime-show]').scrollIntoView({ block: 'end' })); await page.waitForTimeout(300); await shot('kiroku-shita');
     await page.evaluate(() => document.querySelector('[data-playtime-show] button').click()); await page.waitForTimeout(500);
     ok(`${w}: 「フレンドに見せる」を切ると、サーバーで見せない人になる`, fake.playOff.has('self-user') && await page.evaluate(() => document.querySelector('[data-playtime-show] button').getAttribute('aria-pressed') === 'false'));
+    fake.keys['p-sora'] = 'k'; const seen = (who) => fake.handle('http://x/rest/v1/rpc/friend_play_list', 'POST', JSON.stringify({ p_id: who, p_key: 'k', p_ids: ['self-user'] })).body.f['self-user'];
+    ok(`${w}: 切ると、前に送った分もフレンドへ渡らない(控えは残る)`, seen('p-sora') === undefined && Object.keys(fake.play['self-user']).length === 2);
+    fake.playOff.delete('self-user'); ok(`${w}: 見せている間は渡る(上の確かめが効いている)`, !!seen('p-sora')); fake.playOff.add('self-user');
     const own = await read(); ok(`${w}: 切っても、自分の記録はそのまま`, JSON.stringify(own.rows) === JSON.stringify(mine.rows));
   }
   await page.evaluate(() => document.querySelector('[data-mh-screen] .mh-screen-head button').click()); await page.waitForSelector('[data-profile-friends]');

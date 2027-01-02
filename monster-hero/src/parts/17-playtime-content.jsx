@@ -6,7 +6,7 @@
 //   mhdev_playtime_content_v1 … この端末の控えだけの写し(mh_ で始めないので引き継がれない)。古い控えを戻した時に、この端末で数えた分を減らさないため
 //   ★合わせる時は、端末ごと・遊びごとに大きい方を取ってから足す。引き継ぎで同じ控えが何台にもコピーされても、二重に数えず、減りもしない
 //   ★端末のID は mhdev_playtime_device_v1 の deviceId(端末ごとに1つ・引き継がれない)を使う
-const PLAYTIME_CONTENT_RELEASE = false; // 記録の画面・フレンドの詳細に出すか。数えるのは、この印に関わらず始める(社長の合図で真)
+const PLAYTIME_CONTENT_RELEASE = true; // 記録の画面・フレンドの詳細に出すか(2027-01-02 社長 r1226-896「この形で進める」)。偽にすると、数えるだけで、送らない・読まない・出さない
 const PLAYTIME_CONTENT_KEY = 'mh_playtime_content_v1';
 const PLAYTIME_CONTENT_DEVICE_KEY = 'mhdev_playtime_content_v1';
 const PLAYTIME_CONTENT_ID_RE = /^[a-z][a-zA-Z0-9]{1,23}$/;
