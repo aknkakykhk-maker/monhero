@@ -253,13 +253,14 @@ const beatQuestSlotCommitChoice = async (n, erase, snapshot, job) => {
 // 予約済みの完了処理は発生元で beatQuestSlotIs(owner) を確認する。この関数だけでは止まらない。
 const beatQuestSlotResetScene = () => {
   // 閉じた場面を「次へ」「装備した」「既読」にしない。戦闘待機・履歴・案内の参照を先に切る。
-  beatQuestStoryAfter = null; beatQuestArmGiftFresh.clear(); beatQuestSceneSeen.clear(); beatQuestRunGoBusy = false; BEAT_QUEST_GIFT_WEAR.on = null;
+  beatQuestStoryAfter = null; beatQuestArmGiftFresh.clear(); beatQuestSceneSeen.clear(); beatQuestRunGoBusy = false; beatQuestRunToldAt = ''; BEAT_QUEST_GIFT_WEAR.on = null;
   BEAT_QUEST_STARTER_ASK.set(null); BEAT_QUEST_OPENING_ASK.set(null); BEAT_QUEST_LOOK_ASK.set(null);
   BEAT_QUEST_RESUME_ASK.set(null); BEAT_QUEST_TRIAL_BYE.set(false);
   BEAT_QUEST_START_FAIL.v = null; BEAT_QUEST_ROAD_SEEN.cleared = null;
   BEAT_QUEST_MAP_AT.v = ''; BEAT_QUEST_OPEN_AT.v = ''; BEAT_QUEST_GEAR_VIEW.v = ''; BEAT_QUEST_FIRST_LEFT.v = false;
   Object.assign(BEAT_QUEST_RETURN, { ready: 0, busy: false });
   Object.assign(BEAT_QUEST_TURN_LOST, { key: '', on: null, again: null });
+  Object.assign(BEAT_QUEST_NEXT_LOST, { key: '', on: null });
   beatQuestTrainIntroSeen = false; beatQuestArmReachNow = 1;
 
   const gate = BEAT_QUEST_PLAY_GATE.cur; BEAT_QUEST_PLAY_GATE.cur = null; beatQuestPlayGateEmit();

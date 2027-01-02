@@ -263,7 +263,7 @@ const beatQuestCelRecord = async ({ title = '最高記録', value = null, unit =
 
 // ---- 宝箱 ----
 const beatQuestCelChest = ({ tier, onOpen, onDone = null }) => {
-  const T = BEAT_QUEST_CEL_CHEST_T[tier], mode = beatQuestLvupMode(); let S = null, opened = false, dead = false; const open = () => { if (opened) return; opened = true; onOpen(); }, end = () => { if (dead) return; dead = true; if (S) S.stop(); beatQuestCelDrop('chest', tier); if (onDone) onDone(); };
+  const T = BEAT_QUEST_CEL_CHEST_T[tier], mode = beatQuestLvupMode(); let S = null, opened = false, dead = false; const open = () => { if (opened) return; opened = true; if (S) S.el.style.pointerEvents = 'none'; /* 中身が出た後は、箱が消えるまでの間も、下のカードを1回で押せる */ onOpen(); }, end = () => { if (dead) return; dead = true; if (S) S.stop(); beatQuestCelDrop('chest', tier); if (onDone) onDone(); };
   const run = async () => {
     if (!T || mode !== 'full') { open(); end(); return; } beatQuestCelWarm('chest', tier); S = beatQuestCelStage('chest', tier); if (!S) { open(); end(); return; }
     const A = BEAT_QUEST_CEL_ART, P = S.play, O = 'cubic-bezier(.15,.85,.3,1)', big = 'NURL'.indexOf(tier); S.el.setAttribute('data-beat-quest-cel-chest', tier);
