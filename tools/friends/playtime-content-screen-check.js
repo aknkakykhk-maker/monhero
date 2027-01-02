@@ -35,8 +35,9 @@ const run = async (browser, port, [w, h]) => {
   fake.play['self-user'] = JSON.parse(JSON.stringify(SELF));
   fake.play['p-sora'] = { [OTHER]: { s: '2027-01-03', c: { success: 11.2 * H, beat: 5.6 * H, quest: 2.25 * H, card: 0.9 * H, case: 0.7 * H, other: 1.8 * H } } };
   fake.play['p-riku'] = { [OTHER]: { s: '2027-01-03', c: { battle: 2 * H } } }; fake.playOff.add('p-riku');
+  fake.play['p-nagi'] = { [OTHER]: { s: '2027-01-03', c: { battle: 3 * H, card: 1.5 * H } } }; // 今までの合計(2時間)より、分けた分の方が大きい人
   const devices = [{ breeder_id: 'self-user', device_id: MY, base_seconds: PLAY_BASE, own_seconds: Math.round(sumOf(SELF[MY])), started_on: '2026-09-04' }, { breeder_id: 'self-user', device_id: OTHER, base_seconds: PLAY_BASE, own_seconds: Math.round(sumOf(SELF[OTHER])), started_on: '2026-09-04' }];
-  for (const [id, name, icon, sec] of [['p-sora', 'ソラマメ', 'Pixie', 88 * H], ['p-riku', 'りくがめ', 'Tiger', 51 * H]]) {
+  for (const [id, name, icon, sec] of [['p-sora', 'ソラマメ', 'Pixie', 88 * H], ['p-riku', 'りくがめ', 'Tiger', 51 * H], ['p-nagi', 'なぎさ', 'Suezo', 2 * H]]) {
     fake.db.friend_links.push({ requester_id: 'self-user', target_id: id, status: 'accepted', blocked_by: null, created_at: at(9999), updated_at: at(9999) });
     fake.db.friend_profiles.push({ breeder_id: id, place: 'home', started_on: '2026-09-01', play_seconds: sec, best_bond: 42, best_bond_mon: icon, best_power: 23456, best_power_mon: icon, message: null, records: { v: 1, battle: [], rhythm: { played: 31, songs: [], ach: [] }, collection: { masu: 24, dex: 20, dexTotal: 31 } }, favorite: { monsterId: icon, name: null, bondLevel: 42, power: 23456 }, updated_at: at(1) });
     fake.db.breeder_profiles.push({ breeder_id: id, user_name: name, icon, profile_frame: null, updated_at: at(1) });
@@ -44,9 +45,12 @@ const run = async (browser, port, [w, h]) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: OUT ? 2 : 1, serviceWorkers: 'block' }), page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(seed, { MY, own: SELF[MY], base: PLAY_BASE }); await page.addInitScript(quiet.quietBootSeed()); await page.addInitScript(quiet.updateNoticeSeed()); await page.addInitScript(quiet.eventStorySeed());
+  const net = { lost: false, down: false }; // lost=切り替えは届くが返事だけ失われる / down=遊びごとのプレイ時間の通信が全部つながらない
   await page.route(/^https?:\/\/(?!localhost)/, (r) => {
     const q = r.request(), url = q.url(), headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, json = (status, body) => r.fulfill({ status, headers, contentType: 'application/json', body: body === undefined ? '' : JSON.stringify(body) });
     if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers });
+    if (net.down && /rpc\/friend_play_/.test(url)) return r.abort();
+    if (net.lost && /rpc\/friend_play_show/.test(url)) { fake.handle(url, q.method(), q.postData()); return r.abort(); }
     if (/\/rest\/v1\/friend_playtime_devices/.test(url)) return q.method() === 'GET' ? json(200, devices.filter((d) => url.includes(d.breeder_id))) : json(201);
     if (/\/rest\/v1\/(rpc\/friend_|friend_codes|friend_links|friend_profiles)/.test(url) || (/\/rest\/v1\/breeder_profiles/.test(url) && q.method() === 'GET' && /in\./.test(url))) { const o = fake.handle(url, q.method(), q.postData()); return json(o.status, o.body); }
     return /\/rest\/v1\//.test(url) ? json(200, []) : r.abort();
@@ -72,11 +76,20 @@ const run = async (browser, port, [w, h]) => {
     await page.waitForSelector('[data-playtime-show]', { timeout: 8000 }); await page.evaluate(() => document.querySelector('[data-playtime-show]').scrollIntoView({ block: 'end' })); await page.waitForTimeout(300); await shot('kiroku-shita');
     await page.evaluate(() => document.querySelector('[data-playtime-show] button').click()); await page.waitForTimeout(500);
     ok(`${w}: 「フレンドに見せる」を切ると、サーバーで見せない人になる`, fake.playOff.has('self-user') && await page.evaluate(() => document.querySelector('[data-playtime-show] button').getAttribute('aria-pressed') === 'false'));
+    fake.keys['p-sora'] = 'k'; const seen = (who) => fake.handle('http://x/rest/v1/rpc/friend_play_list', 'POST', JSON.stringify({ p_id: who, p_key: 'k', p_ids: ['self-user'] })).body.f['self-user'];
+    ok(`${w}: 切ると、前に送った分もフレンドへ渡らない(控えは残る)`, seen('p-sora') === undefined && Object.keys(fake.play['self-user']).length === 2);
+    fake.playOff.delete('self-user'); ok(`${w}: 見せている間は渡る(上の確かめが効いている)`, !!seen('p-sora')); fake.playOff.add('self-user');
+    // 返事だけ失われた時は読み直して本当の状態・まったくつながらない時は、入とも切とも言わない
+    const state = () => page.evaluate(() => (document.querySelector('[data-playtime-show]') || { dataset: {} }).dataset.playtimeShow), press = async () => { await page.evaluate(() => document.querySelector('[data-playtime-show] button').click()); await page.waitForTimeout(700); };
+    net.lost = true; await press(); ok(`${w}: 入に戻して返事だけ失われた時、読み直して「入」と出す`, !fake.playOff.has('self-user') && await state() === 'on', await state());
+    net.lost = false; net.down = true; await press(); ok(`${w}: つながらない時は、入とも切とも言い切らない`, await state() === 'unknown' && (await read()).cut.length === 0, await state());
+    await page.evaluate(() => document.querySelector('[data-playtime-show]').scrollIntoView({ block: 'end' })); await page.waitForTimeout(200); await shot('wakaranai');
+    net.down = false; await press(); ok(`${w}: 「もう1度確かめる」で、本当の状態に戻る`, await state() === 'on', await state());
     const own = await read(); ok(`${w}: 切っても、自分の記録はそのまま`, JSON.stringify(own.rows) === JSON.stringify(mine.rows));
   }
   await page.evaluate(() => document.querySelector('[data-mh-screen] .mh-screen-head button').click()); await page.waitForSelector('[data-profile-friends]');
   await page.evaluate(() => document.querySelector('[data-profile-friends]').click()); await page.waitForSelector('[data-friend-row]', { timeout: 20000 }); await page.waitForTimeout(800);
-  for (const id of OFF ? ['p-sora'] : ['p-sora', 'p-riku']) {
+  for (const id of OFF ? ['p-sora'] : ['p-sora', 'p-riku', 'p-nagi']) {
     await page.evaluate((x) => document.querySelector(`[data-friend-row="${x}"]`).click(), id); await page.waitForSelector('[data-friend-fold="overview"]'); await page.waitForTimeout(900);
     await page.evaluate(() => document.querySelector('[data-friend-fold="overview"]').scrollIntoView({ block: 'start' })); await page.waitForTimeout(400);
     const his = await read();
@@ -84,7 +97,8 @@ const run = async (browser, port, [w, h]) => {
       await shot('friend');
       if (!OFF) { ok(`${w}: フレンドの詳細に、遊びごとの時間と「より前」が出て、切れない`, his && his.top === 'success' && his.before === '1月3日より前 65時間33分' && his.cut.length === 0, JSON.stringify(his));
         await page.evaluate(() => document.querySelector('[data-playtime-before]').scrollIntoView({ block: 'end' })); await page.waitForTimeout(300); await shot('friend-shita'); }
-    } else ok(`${w}: 見せない人の所には出ない`, his === null);
+    } else if (id === 'p-nagi') ok(`${w}: 分けた分の方が大きい人は、合計が足し算になり、「より前」の行は出ない`, his && his.before === '' && his.top === 'battle' && await page.evaluate(() => [...document.querySelectorAll('[data-friends-profile] dd')].some((e) => e.textContent === '4時間30分')), JSON.stringify(his));
+    else ok(`${w}: 見せない人の所には出ない`, his === null);
     await page.evaluate(() => document.querySelector('[data-friends-profile] .mh-screen-head button').click()); await page.waitForSelector('[data-friend-row]'); await page.waitForTimeout(300);
   }
   ok(`${w}: 実行時エラーが出ない`, errors.length === 0, errors.slice(0, 2).join(' / '));

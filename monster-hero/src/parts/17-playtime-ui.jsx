@@ -41,11 +41,16 @@ function PlaytimeContents({ view, head = null, foot = null }) {
     {foot}
   </section>;
 }
-// 「遊びごとのプレイ時間をフレンドに見せる」。サーバーに控えるので、2台のどちらで切っても切れる。読めない時は出さない
+// 「遊びごとのプレイ時間をフレンドに見せる」。サーバーに控えるので、2台のどちらで切っても切れる
+//   on … true / false / 'unknown'(切り替えの途中で返事が無くなり、どちらか分からない。入とも切とも言い切らない) / null(まだ読めていない。出さない)
+//   onChange(true / false) … 切り替えて、本当の状態を返す / onChange(null) … 今の状態を読み直す
 function PlaytimeShowSetting({ on, onChange }) {
   const [busy, setBusy] = React.useState(false), [fail, setFail] = React.useState(false);
-  if (typeof on !== 'boolean') return null;
-  const flip = async (next) => { if (busy) return; setBusy(true); setFail(false); const ok = await onChange(next); setBusy(false); if (!ok) setFail(true); };
-  return <div data-playtime-show className="pt-show"><LampToggle on={on} onChange={flip} disabled={busy} label="フレンドに見せる" style={{ width: '100%' }}/>
+  const unknown = on === 'unknown';
+  if (typeof on !== 'boolean' && !unknown) return null;
+  const flip = async (next) => { if (busy) return; setBusy(true); setFail(false); const now = await onChange(next); setBusy(false); setFail(next !== null && typeof now === 'boolean' && now !== next); };
+  return <div data-playtime-show={unknown ? 'unknown' : on ? 'on' : 'off'} className="pt-show">
+    {unknown ? <><PlateButton thin disabled={busy} onClick={() => flip(null)} style={{ width: '100%' }}>もう1度確かめる</PlateButton><p role="alert" style={JA_WRAP_STYLE}>{jaWrap('フレンドに見せているか、いまは分かりません。通信を確かめてください。')}</p></>
+      : <LampToggle on={on} onChange={flip} disabled={busy} label="フレンドに見せる" style={{ width: '100%' }}/>}
     {fail && <p role="alert">切り替えられませんでした。通信を確かめてください。</p>}</div>;
 }
