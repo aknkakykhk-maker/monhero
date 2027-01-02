@@ -35,6 +35,9 @@ function fixture() {
   }
   return Object.fromEntries(Object.entries(rows).map(([k, v]) => [k, JSON.stringify(v)]));
 }
+// 遊んだ時間の記録 → [印, ミリ秒] の並び
+const PLAYTIME = { mh_playtime_v1: v=>[['total',v.totalMs]], mhdev_playtime_device_v1: v=>[[v.deviceId,v.ownMs]], mhdev_playtime_content_v1: v=>Object.entries(v.c),
+  mh_playtime_content_v1: v=>Object.entries(v.d).flatMap(([d,x])=>Object.entries(x.c).map(([id,ms])=>[d+'/'+id,ms])) };
 const snapshot = p => p.evaluate(() => Object.fromEntries(Object.keys(localStorage).sort().map(k => [k,localStorage.getItem(k)])));
 // キーの追加・削除も検出。「共通だから」だけの除外はしない。操作によって本当に変わるキーをその場で明記する。
 function same(a, b, changed = [pick]) {
@@ -48,6 +51,9 @@ function same(a, b, changed = [pick]) {
     if(k==='mh_crash_watch_v1'){// 24-crash-watch: セーブではなく、全画面共通の生存時刻・画面名。
       const v=JSON.parse(b[k]||'null');assert(v&&v.v===1&&typeof v.open==='boolean'&&Number.isFinite(v.beat)&&typeof v.screen==='string','起動監視の形式が壊れた');continue;}
     if(k==='__mh_turn_mark__beat-quest-save'||k==='__mh_turn_mark__mh_expedition_v1'){assert(Number.isSafeInteger(Number(b[k]))&&Number(b[k])>=Number(a[k]||0),'排他制御の世代が戻った');continue;}
+    if(PLAYTIME[k]&&b[k]!==undefined){// 17-playtime-content・17-release: 遊んだ時間。画面を開いている間は、切り替えと関係なく増える。形が正しく、減っていないことを確かめる。
+      const was=a[k]===undefined?[]:PLAYTIME[k](JSON.parse(a[k])),now=PLAYTIME[k](JSON.parse(b[k]));assert(now.every(([,ms])=>Number.isFinite(ms)&&ms>=0),'プレイ時間の形が壊れた '+k);
+      for(const [id,ms] of was)assert((new Map(now).get(id)??-1)>=ms,'プレイ時間が減った '+k+' '+id);continue;}
     if (!changed.includes(k)&&a[k]!==b[k]) differences.push({k,before:a[k],after:b[k]});
   }assert.deepEqual(differences,[],'保存の文字が変化: '+differences.map(x=>x.k).join(' / '));
 }
