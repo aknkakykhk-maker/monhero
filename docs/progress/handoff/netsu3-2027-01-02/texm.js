@@ -1,0 +1,13 @@
+'use strict'; const R = process.env.REPO || '/home/user/monhero';
+const wear = require(R + '/tools/mode/beat-quest-wear-inject');
+require(R + '/tools/mode/lib/beat-quest-battle-page')(async ({ page, ev, fresh, until, coach }) => {
+  const calm = async () => { for (let i = 0; i < 6; i++) { await coach(); await page.waitForTimeout(120); } };
+  await ev((bag) => { const put = (k, v) => localStorage.setItem(k, JSON.stringify(v)); for (const [k, v] of Object.entries(bag)) put(k, v); put('mh_beat_quest_open_wield_v3', { Mocchi: ['a5', null, null, null], Tiger: ['a6', null, null, null], Suezo: ['a1', null, null, null] }); put('mh_beat_quest_open_party_v2', { members: ['Mocchi', 'Tiger', 'Suezo'].map((sp) => ({ sp, exp: 900 })) }); }, wear.bag('Mocchi=cursed_mask:L+heal_flower:U+kiki_ribbon_r:R;Tiger=traveler_scarf:U+ribbon:N+star_brooch:R;Suezo=wood_shield:N+heal_flower:U+mu_horn:L'));
+  await fresh(5); await until('ally'); await calm();
+  await ev(() => { window.__names = []; for (const [k, s] of Object.entries(MSX_FX_TEX)) { const f = s[2]; s[2] = (...a) => { window.__names.push(k); return f(...a); }; } });
+  const all = new Map(), turns = [];
+  for (let n = 0; n < 6; n++) { await until('ally'); await calm(); const sp = await ev((n) => { window.__names.length = 0; const b = BEAT_QUEST_STORE.get().battle, now = beatQuestTurnNow(b), id = b.members[now.i].techs[n % 2 ? 1 : 0]; void beatQuestTurnDone({ judgments: { MARVELOUS: 36, MISS: 4 }, fullCombo: false, cleared: true, precise: 36, maxCombo: 36 }, { turn: true, techId: id }); return b.members[now.i].sp + ' ' + id; }, n); await page.waitForTimeout(5000); const l = await ev(() => [...window.__names]); turns.push([sp, l]); l.forEach((k) => all.set(k, 0)); }
+  const t = await ev(async (ks) => { const o = {}; for (const k of ks) { const a = performance.now(), c = msxFxTex(k); c.getContext('2d').getImageData(0, 0, 1, 1); o[k] = [performance.now() - a, c.width * c.height * 4, SURE_ART.inked(c)]; c.width = 1; await new Promise((ok) => setTimeout(ok)); } return o; }, [...all.keys()]);
+  const seen = new Set(); for (const [sp, l] of turns) { const sum = (q) => l.filter(q).reduce((a, k) => a + t[k][0], 0).toFixed(0); console.log(sp, l.length, '枚', sum(() => true), 'ms そのうち前に作った物', l.filter((k) => seen.has(k)).length, '枚', sum((k) => seen.has(k)), 'ms'); l.forEach((k) => seen.add(k)); }
+  const v = Object.values(t); console.log('種類', v.length, '合計', (v.reduce((a, x) => a + x[1], 0) / 1e6).toFixed(1), 'MB', '空に見える', Object.keys(t).filter((k) => !t[k][2]).join()); console.log(Object.entries(t).sort((a, b) => b[1][0] - a[1][0]).slice(0, 12).map(([k, x]) => `${k} ${x[0].toFixed(1)}ms ${(x[1] / 1e6).toFixed(2)}MB`).join(' / '));
+});
