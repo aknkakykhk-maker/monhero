@@ -15,11 +15,13 @@ require('./lib/beat-quest-battle-page')(async ({ page, ev, wait, fresh, must, sh
     // 2枚目のカードが見え始めてから ms 後の、指を置く場所
     const spot = (ms) => ev((w) => new Promise((ok) => { const t = performance.now(), go = () => { const s = document.querySelector('.bqlo'), c = s && s.querySelectorAll('.bqlo-card')[1]; if (s && s.dataset.ready === '0' && c && +getComputedStyle(c).opacity > 0.9) setTimeout(() => { const r = c.getBoundingClientRect(); ok({ x: r.x + r.width / 2, y: r.y + r.height / 2, id: c.dataset.beatQuestLoot, ready: s.dataset.ready, chest: !!document.querySelector('[data-beat-quest-cel-chest]') }); }, w); else if (performance.now() - t > 9000) ok(null); else requestAnimationFrame(go); }; go(); }), ms);
     const now = () => ev(() => ({ sel: document.querySelector('.bqlo-card[aria-pressed="true"]')?.dataset.beatQuestLoot || '', go: !document.querySelector('[data-beat-quest-loot-take]').disabled, taken: BEAT_QUEST_STORE.get().battle.run.dropTaken }));
-    let chest = 0;
     for (const ms of [120, 200, 420]) { await deal(['traveler_scarf', 'bell_charm', 'kiki_ribbon_n']); const at = await spot(ms); if (!at) { must(false, '戦利品の並びが出ない'); continue; }
-      await page.touchscreen.tap(at.x, at.y); await page.waitForTimeout(150); const z = await now(); if (at.chest) chest++;
+      await page.touchscreen.tap(at.x, at.y); await page.waitForTimeout(150); const z = await now();
       must(at.ready === '0' && z.sel === at.id && z.go && !z.taken, `見えてから${ms}ms(並び終わる前${at.chest ? '・宝箱が残っている' : ''})の1回の押しで選ばれ、受け取りはしない${z.sel === at.id ? '' : ` — ${JSON.stringify([at, z])}`}`); }
-    must(chest > 0, '宝箱が残っている間の押しも見た');
+    // 宝箱が残っている間は短いので、混んだ台でも外さないよう、カードが見えたその1コマの中で、そこに有る物を押す
+    let held = null; for (let i = 0; i < 4 && !held; i++) { await deal(['traveler_scarf', 'bell_charm', 'kiki_ribbon_n']);
+      held = await ev(() => new Promise((ok) => { const t = performance.now(), go = () => { const s = document.querySelector('.bqlo'), c = s && s.querySelectorAll('.bqlo-card')[0]; if (s && s.dataset.ready === '0' && c && +getComputedStyle(c).opacity > 0.9) { if (!document.querySelector('[data-beat-quest-cel-chest]')) return ok(null); const r = c.getBoundingClientRect(), hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); hit.click(); return ok({ id: c.dataset.beatQuestLoot, hit: hit.closest('.bqlo-card')?.dataset.beatQuestLoot || '宝箱の覆い' }); } if (performance.now() - t > 9000) return ok(null); requestAnimationFrame(go); }; go(); })); }
+    await page.waitForTimeout(150); { const z = await now(); must(held && held.hit !== '宝箱の覆い' && z.sel === held.hit && z.go && !z.taken, `宝箱が残っている間も、カードを押せて選ばれる${held && z.sel ? '' : ` — ${JSON.stringify([held, z])}`}`); }
     // 宝箱が開く前の押しは、飛ばすだけ
     await deal(['traveler_scarf', 'bell_charm', 'kiki_ribbon_n']); await ev(() => document.querySelectorAll('.bqlo-card')[1]?.click()); await page.waitForTimeout(150); { const z = await now(); must(!z.sel && !z.taken, `まだ見えていないカードは選ばない${z.sel ? ` — ${z.sel}` : ''}`); }
     await shot('loot');

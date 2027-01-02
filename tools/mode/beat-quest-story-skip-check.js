@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '../..');
 const part = (name) => fs.readFileSync(path.join(root, 'monster-hero/src/parts', name + '.jsx'), 'utf8');
 const screen = part('80-screen-rhythm-quest'), turn = part('39-beat-quest-turn');
 const { Q, prepare } = require('./beat-quest-measure');
-const a = screen.indexOf('const beatQuestStoryCanSkip'), b = screen.indexOf('// 相棒を書く', a);
+const a = screen.indexOf('const beatQuestStoryCanSkip'), b = screen.indexOf('const useBeatQuestStartFail', a); // 知らせを出す関数(beatQuestStartFail)まで。その先は画面の部品
 const da = turn.indexOf('const beatQuestRunDropGuard'), db = turn.indexOf('// 戦いが決まったとき:', da);
 const sa = screen.indexOf('const BEAT_QUEST_SURE_TRIES'), sb = screen.indexOf('const BEAT_QUEST_NEXT_LOST', sa); // 断られた更新のやり直し(beatQuestSure)も本物を使う
 assert(a >= 0 && b > a && da >= 0 && db > da && sa >= 0 && sb > sa);
