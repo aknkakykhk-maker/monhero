@@ -53,20 +53,32 @@ const BEAT_QUEST_TX_KEY = 'mh_beat_quest_open_tx_v2'; // 体験版の再開で�
 const BEAT_QUEST_TRAIN_DAILY_KEY = 'mh_beat_quest_open_train_daily_v1';
 const BEAT_QUEST_TRAIN_DAILY_MAX = 5;
 const beatQuestTrainDayKey = (now) => rhythmBuddyDayKey(now);
+// 記録は { day, used } = 今の日に使った回数。記録の日付が今日より先の時(端末の時計が先の日付になっている間に使い、後で直った)は、
+//   先の日の分を log:{ 日付: 回数 } へ移し、今日は今日の分で数える。前はその先の日付まで1回も戻らなかった
+//   どの日も、その日の分は5回だけ。時計を戻したり進めたりしても、log に残る日の分は2回使えない
+//   floor … log から落とした(数えるのをやめた)いちばん後ろの日。これより前の日へ時計を戻しても、新しい分は使えない。この直しより前の日も同じ(FLOOR)
+const BEAT_QUEST_TRAIN_DAY_FLOOR = '2027-01-01', BEAT_QUEST_TRAIN_LOG_MAX = 30;
+const beatQuestTrainDayOk = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const beatQuestTrainDailyOf = (raw) => {
-  if (!raw || typeof raw.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw.day) || !Number.isSafeInteger(raw.used) || raw.used < 0) return null;
-  return { day: raw.day, used: Math.min(raw.used, BEAT_QUEST_TRAIN_DAILY_MAX) };
+  if (!raw || !beatQuestTrainDayOk(raw.day) || !Number.isSafeInteger(raw.used) || raw.used < 0) return null;
+  const log = raw.log && typeof raw.log === 'object' && !Array.isArray(raw.log) ? Object.entries(raw.log).filter(([d, n]) => d !== raw.day && beatQuestTrainDayOk(d) && Number.isSafeInteger(n) && n > 0) : [];
+  return { day: raw.day, used: Math.min(raw.used, BEAT_QUEST_TRAIN_DAILY_MAX), ...(log.length ? { log: Object.fromEntries(log.map(([d, n]) => [d, Math.min(n, BEAT_QUEST_TRAIN_DAILY_MAX)])) } : {}), ...(beatQuestTrainDayOk(raw.floor) ? { floor: raw.floor } : {}) };
 };
+// 今日の分として数える日。今日が記録より前で、もう数えるのをやめた日なら、記録の日のまま(時計を昔へ戻しても増えない)
+const beatQuestTrainDayUse = (rec, today) => (rec && today < rec.day && (today <= BEAT_QUEST_TRAIN_DAY_FLOOR || (rec.floor && today <= rec.floor)) ? rec.day : today);
+const beatQuestTrainDayUsed = (rec, day) => (!rec ? 0 : day === rec.day ? rec.used : (rec.log && rec.log[day]) || 0);
 const beatQuestTrainDailyLeft = (raw, now = Date.now()) => {
   if (raw && raw.unreadable === true) return 0;
   const rec = beatQuestTrainDailyOf(raw);
-  return BEAT_QUEST_TRAIN_DAILY_MAX - (rec && rec.day >= beatQuestTrainDayKey(now) ? rec.used : 0);
+  return BEAT_QUEST_TRAIN_DAILY_MAX - beatQuestTrainDayUsed(rec, beatQuestTrainDayUse(rec, beatQuestTrainDayKey(now)));
 };
 const beatQuestTrainDailySpend = (raw, now = Date.now()) => {
   const left = beatQuestTrainDailyLeft(raw, now);
   if (!left) return null;
-  const rec = beatQuestTrainDailyOf(raw), today = beatQuestTrainDayKey(now);
-  return { day: rec && rec.day > today ? rec.day : today, used: BEAT_QUEST_TRAIN_DAILY_MAX - left + 1 };
+  const rec = beatQuestTrainDailyOf(raw), day = beatQuestTrainDayUse(rec, beatQuestTrainDayKey(now));
+  const rows = rec ? Object.entries({ ...rec.log, [rec.day]: rec.used }).filter(([d, n]) => d !== day && n > 0).sort((a, b) => (a[0] < b[0] ? 1 : -1)) : []; // 新しい日から
+  const floor = [rec && rec.floor, ...rows.slice(BEAT_QUEST_TRAIN_LOG_MAX).map(([d]) => d)].filter(Boolean).sort().pop(), log = rows.slice(0, BEAT_QUEST_TRAIN_LOG_MAX);
+  return { day, used: BEAT_QUEST_TRAIN_DAILY_MAX - left + 1, ...(log.length ? { log: Object.fromEntries(log) } : {}), ...(floor ? { floor } : {}) };
 };
 const BEAT_QUEST_TAVERN_KEY = 'mh_beat_quest_open_tavern_v2';
 const BEAT_QUEST_STORY_KEY = 'mh_beat_quest_open_story_v2'; // 物語の進み具合。体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
@@ -161,11 +173,12 @@ const beatQuestKeepBroken = async (rows) => { for (const [k, raw, fine] of rows)
 // 記録の字が使えず、はじめからになる物(名前は知らせの文に出す)。[項目, 文に出す名前, 使える形か]
 const BEAT_QUEST_RESET_ROWS = [['story', '物語の進み具合', (v) => Array.isArray(v.cleared)], ['starter', '最初の相棒', (v) => !!beatQuestNormalizeStarter(v)], ['party', 'モンスターの経験値', (v) => Array.isArray(v.members) || !!(v.bank && typeof v.bank === 'object')]];
 const beatQuestStoredRaw = async (key) => typeof beatQuestSlotRaw === 'function' ? beatQuestSlotRaw(beatQuestSlotKey(key)) : window.storage ? (await window.storage.get(key,false))?.value : window.localStorage.getItem(key);
-// 修行の回数を読む。取れない時は unreadable(0回・書かない)。取れたのに中身が使えない時は、今日の分は終わった事にして続け(broken)、次に何かを書く時にこの形で書き直す
+// 修行の回数を読む。取れない時は unreadable(0回・書かない)。取れたのに中身が使えない時は、今日の分は終わった事にして続け(broken)、開いた時にこの形で書き直す(書かずに見るだけだと、次の日も「今日は終わった」と読み続けてしまう)
 const beatQuestTrainDailyRead = async (key) => {
   let text = null, v = null; try { text = await beatQuestStoredRaw(key); } catch (_) { return { rec: { unreadable: true }, broken: false }; }
   try { v = text == null ? null : JSON.parse(text); } catch (_) { v = undefined; }
   const rec = beatQuestTrainDailyOf(v);
+  if (!rec && v !== null && typeof stashCorruptStoreValue === 'function') stashCorruptStoreValue(typeof beatQuestSlotKey === 'function' ? beatQuestSlotKey(key) : key, text); // 書き直す前に、元の字を控えに写す
   return rec || v === null ? { rec, broken: false } : { rec: { day: beatQuestTrainDayKey(Date.now()), used: BEAT_QUEST_TRAIN_DAILY_MAX }, broken: true };
 };
 // 入り口だけ: 取得そのものの失敗は再読込を出す。取得済みの破損は退避し、以前と同じ控え・既定値を使う。
@@ -456,6 +469,8 @@ const beatQuestMakeStore = () => {
     load() {
       if (!active()) return Promise.resolve();
       chain = chain.then(() => beatQuestAlone(refresh)).catch(() => { if (state.entryRead === 'reading') { state = { ...state, entryRead: 'failed' }; emit(); } }); // 鍵を取れなかった時も「読めなかった」を出す
+      // 修行の回数の記録が使えない形だった時は、ここで書き直す。次の朝4時に戻るように(書けなければ、今までどおり次に何かを書く時)
+      chain.then(() => { if (active() && loaded && state.trainBroken) void this.update(() => (state.trainBroken ? {} : null)); });
       // 送れなかったランキングの記録を、開いたときに一度だけ送り直す(指摘9・裏で・待たない)
       chain.then(() => { if (active() && typeof beatQuestRankRetryOnce === 'function') void beatQuestRankRetryOnce(); });
       return chain;
@@ -733,7 +748,24 @@ const beatQuestSetTechs = (sp, ids) => BEAT_QUEST_STORE.update((s) => {
   return { party: { ...s.party, techs } };
 });
 // 勝った戦いのあと、次の戦いへ(体力は持ち越し)
-const beatQuestRunAdvance = () => beatQuestCut({ foe: beatQuestCutNextFoe(BEAT_QUEST_STORE.get().battle), quick: !!(BEAT_QUEST_STORE.get().battle?.run?.lap || BEAT_QUEST_STORE.get().battle?.run?.train) }, () => BEAT_QUEST_STORE.update((s) => (s.battle ? { battle: beatQuestRunNext(s.battle, beatQuestFieldParty(s.party, s.starter), beatQuestEquipOf(s, !!(s.battle.run?.story || s.battle.run?.train))) } : null)));
+//   替える更新が断られた・遅れた時は、幕を閉じたまま少し待ってやり直す。それでも進めなければ、倒した敵の板に知らせを出す(黙って前の画面へ戻さない)
+//   やり直しで2回進む事は無い: もう次の戦いが始まっていれば、beatQuestRunNext は何も変えない
+const BEAT_QUEST_NEXT_LOST = { key: '', on: null }, BEAT_QUEST_NEXT_TRIES = Object.freeze([250, 600, 1200]), BEAT_QUEST_NEXT_MS = 8000;
+const beatQuestNextKey = (b) => (b && b.run && b.over === 'win' ? `${b.run.seed}|${b.run.step}|${b.run.nextPhase || 0}` : '');
+const beatQuestNextNote = (key) => { BEAT_QUEST_NEXT_LOST.key = key; if (typeof BEAT_QUEST_NEXT_LOST.on === 'function') BEAT_QUEST_NEXT_LOST.on(); };
+const beatQuestRunAdvance = async () => {
+  const store = BEAT_QUEST_STORE, b = store.get().battle, key = beatQuestNextKey(b), here = () => store === BEAT_QUEST_STORE;
+  const put = () => BEAT_QUEST_STORE.update((s) => (s.battle ? { battle: beatQuestRunNext(s.battle, beatQuestFieldParty(s.party, s.starter), beatQuestEquipOf(s, !!(s.battle.run?.story || s.battle.run?.train))) } : null));
+  const ok = await beatQuestCut({ foe: beatQuestCutNextFoe(b), quick: !!(b?.run?.lap || b?.run?.train), wait: 20000 }, async () => {
+    for (let i = 0, from = Date.now(); ; i++) {
+      if (await put()) return true;
+      if (!here() || !key || beatQuestNextKey(store.get().battle) !== key || i >= BEAT_QUEST_NEXT_TRIES.length || Date.now() - from > BEAT_QUEST_NEXT_MS) return false;
+      await new Promise((r) => setTimeout(r, BEAT_QUEST_NEXT_TRIES[i])); if (!here()) return false;
+    }
+  });
+  if (here()) beatQuestNextNote(!ok && key && beatQuestNextKey(store.get().battle) === key ? key : '');
+  return ok;
+};
 // 落とし物を1つ受け取る(戦いのあと・1回だけ)。持ち物が上限なら受け取らない(勝手に外さない・ミハリの指摘)。捨ててから受け取るか、受け取らずに進む
 const beatQuestTakeDrop = (baseId, index, seed) => BEAT_QUEST_STORE.update((s) => {
   const b = s.battle; const run = b && b.run;
@@ -1822,6 +1854,7 @@ const beatQuestTrainBegin = async (spot, tier, lv, target, retrySeed = null) => 
   }));
 };
 
+// 開いたまま朝4時をまたいでも、残りの回数を今の時刻で出す。端末が眠っている間は時限が進まず、目が覚めた時に focus も来ない事があるので、画面が見えた時と1分ごとにも見る
 const useBeatQuestTrainDailyLeft = (daily) => {
   const [now, setNow] = React.useState(Date.now);
   React.useEffect(() => {
@@ -1831,11 +1864,11 @@ const useBeatQuestTrainDailyLeft = (daily) => {
       const t = Date.now();
       setNow((prev) => beatQuestTrainDayKey(prev) === beatQuestTrainDayKey(t) ? prev : t);
       const next = (Math.floor((t + 5 * 3600000) / 86400000) + 1) * 86400000 - 5 * 3600000;
-      timer = window.setTimeout(update, Math.max(100, next - t + 100));
+      timer = window.setTimeout(update, Math.max(100, Math.min(60000, next - t + 100)));
     };
     update();
-    window.addEventListener('focus', update);
-    return () => { window.clearTimeout(timer); window.removeEventListener('focus', update); };
+    window.addEventListener('focus', update); window.addEventListener('pageshow', update); document.addEventListener('visibilitychange', update);
+    return () => { window.clearTimeout(timer); window.removeEventListener('focus', update); window.removeEventListener('pageshow', update); document.removeEventListener('visibilitychange', update); };
   }, []);
   return beatQuestTrainDailyLeft(daily, now);
 };
