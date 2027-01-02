@@ -2,7 +2,7 @@
 // ききのリボン(社長 12/17・台帳 r1217-008)を確かめる。
 //   node tools/mode/kiki-ribbon-check.js
 // 見ること: ダンジョンは案A「押し切り」(点数 +2/+3/+4/+6%・最大ライフ 0/−20/−40/−60・減らす分は鍛えても増えない)・
-//   付け外しや呪いでライフが増えない・ビートクエストは案b「割合と固定」(攻撃 +3〜6% と 攻撃(固定) +6〜12)・
+//   付け外しや呪いでライフが増えない・ビートクエストは案b「割合と固定」(攻撃 +3〜6% と 攻撃(固定) +12〜22。2027-01-02 に +6〜12 から上げた・r1226-930)・
 //   ききのお守りは並べて残す(案1)・絵は作り直しの _v2 から作った4枚。保存キーは足さない
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -40,8 +40,8 @@ R.forEach((r, i) => {
 }
 const T = read('monster-hero/src/parts/39-beat-quest-turn.jsx');
 R.forEach((r, i) => {
-  const m = T.match(new RegExp(`id: 'kiki_ribbon_${r}', slot: 'charm', rarity: '${'NURL'[i]}', name: 'ききのリボン', flat: Object\\.freeze\\(\\{ atkFlat: (\\d+) \\}\\), fx: \\{ atk: ([0-9.]+) \\}`));
-  ok(`ビートクエスト: ききのリボン(${'NURL'[i]})は攻撃 +${3 + i}% と 攻撃(固定) +${6 + 2 * i}`, !!m && Number(m[1]) === 6 + 2 * i && Number(m[2]) === (3 + i) / 100);
+  const m = T.match(new RegExp(`id: 'kiki_ribbon_${r}', slot: 'charm', rarity: '${'NURL'[i]}', name: 'ききのリボン', flat: Object\\.freeze\\(\\{ atkFlat: (\\d+) \\}\\), weekAtk: (\\d+), fx: \\{ atk: ([0-9.]+) \\}`));
+  ok(`ビートクエスト: ききのリボン(${'NURL'[i]})は攻撃 +${3 + i}% と 攻撃(固定) +${[12, 15, 18, 22][i]}`, !!m && Number(m[1]) === [12, 15, 18, 22][i] && Number(m[2]) === 6 + 2 * i /* 今週のボスは前の数のまま */ && Number(m[3]) === (3 + i) / 100);
 });
 const G = read('monster-hero/src/parts/39-beat-quest-gear-ui.jsx');
 // 絵は位の順(台帳 r1217-009 追記1): Ⅰ〜Ⅳ はダンジョンと同じ4枚(N・U・R・L)、Ⅴ〜Ⅹ は t05〜t10。4つの土台とも同じ並び

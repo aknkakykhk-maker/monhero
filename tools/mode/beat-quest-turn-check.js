@@ -338,8 +338,8 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   ok('素材: 新しいキー・壊れた値は 0', Q.BEAT_QUEST_MATS_KEY === 'mh_beat_quest_mats_v1' && Q.beatQuestNormalizeMats(null).shard === 0 && Q.beatQuestNormalizeMats({ shard: -3 }).shard === 0 && Q.beatQuestNormalizeMats({ shard: '9' }).shard === 0 && Q.beatQuestNormalizeMats({ shard: 12.7 }).shard === 12);
   const gp = Q.beatQuestNormalizeGear({ items: [{ uid: 'p1', base: 'plain_sword', plus: 3 }, { uid: 'p2', base: 'plain_sword', plus: 99 }, { uid: 'p3', base: 'plain_sword', plus: 'x' }, { uid: 'p4', base: 'heavy_shield', plus: 10 }, { uid: 'p5', base: 'mu_horn', lock: true }] });
   ok('強化の段: 0〜10 に整え、無い物・壊れた値は +0(項目を持たない)', gp.items[0].plus === 3 && gp.items[1].plus === 10 && !('plus' in gp.items[2]));
-  ok('強化で伸びるのは得の数字だけ(引き換えの数字は伸びない)', Math.abs(Q.beatQuestItemFx(gp.items[0]).atk - 0.033) < 1e-3 && Q.beatQuestItemFx(gp.items[3]).atk === -0.04 && Math.abs(Q.beatQuestItemFx(gp.items[3]).guardUp - 0.108) < 1e-3);
-  ok('装備の効き目は強化こみで足す', Math.abs(Q.beatQuestGearFx({ Mocchi: { weapon: 'p1' } }, gp, 'Mocchi').atk - 0.033) < 1e-3);
+  ok('強化で伸びるのは得の数字だけ(引き換えの数字は伸びない)', Math.abs(Q.beatQuestItemFx(gp.items[0]).atk - 0.035) < 1e-3 && Q.beatQuestItemFx(gp.items[3]).atk === -0.04 && Math.abs(Q.beatQuestItemFx(gp.items[3]).guardUp - 0.128) < 1e-9);
+  ok('装備の効き目は強化こみで足す', Math.abs(Q.beatQuestGearFx({ Mocchi: { weapon: 'p1' } }, gp, 'Mocchi').atk - 0.035) < 1e-9);
   const e1 = Q.beatQuestEnhance(gp, { shard: 100 }, 'p1', () => 0.99);
   ok('鍛える: +5 までは必ず成功し、かけらを払う', e1 && e1.result === 'ok' && e1.gear.items[0].plus === 4 && e1.mats.shard === 100 - F.cost[3]);
   const g6 = Q.beatQuestNormalizeGear({ items: [{ uid: 'q1', base: 'plain_sword', plus: 5 }] });
@@ -393,7 +393,7 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
     for (let k = 0; k < 400; k++) for (const r of ['N', 'U', 'R', 'L']) { const x = Q.beatQuestRollInsc(r, rr), rule = Q.BEAT_QUEST_INSC_RULE[r]; cnt[r][0] = Math.min(cnt[r][0], x.length); cnt[r][1] = Math.max(cnt[r][1], x.length);
       if (new Set(x.map((y) => y.id)).size !== x.length || JSON.stringify(Q.beatQuestNormalizeInsc(x)) !== JSON.stringify(x) || !x.every((y) => { const d = Q.BEAT_QUEST_INSCS.find((z) => z.id === y.id); return d.live && y.v >= Math.floor(d.max * rule.lo) && y.v <= Math.ceil(d.max * rule.hi); })) okAll = false; }
     ok('刻印の付き方: レア度で数(ふつう 0〜1・レア 1〜2・エピック 2〜3・伝説 3)と強さの幅が決まり、種類はかぶらない', okAll && JSON.stringify(cnt) === '{"N":[0,1],"U":[1,2],"R":[2,3],"L":[3,3]}'); }
-  ok('刻印は土台の数字に足し、強化で伸びる', Math.abs(Q.beatQuestItemFx({ base: 'plain_sword', insc: [{ id: 'atk', v: 10 }, { id: 'hold', v: 20 }] }).atk - 0.047) < 1e-9 && Math.abs(Q.beatQuestItemFx({ base: 'plain_sword', plus: 5, insc: [{ id: 'atk', v: 10 }] }).atk - 0.058) < 1e-3 && Q.beatQuestItemFx({ base: 'plain_sword', insc: [{ id: 'hold', v: 20 }] }).holdUp === 0.033);
+  ok('刻印は土台の数字に足し、強化で伸びる', Math.abs(Q.beatQuestItemFx({ base: 'plain_sword', insc: [{ id: 'atk', v: 10 }, { id: 'hold', v: 20 }] }).atk - 0.047) < 1e-9 && Math.abs(Q.beatQuestItemFx({ base: 'plain_sword', plus: 5, insc: [{ id: 'atk', v: 10 }] }).atk - 0.062) < 1e-9 && Q.beatQuestItemFx({ base: 'plain_sword', insc: [{ id: 'hold', v: 20 }] }).holdUp === 0.033);
   ok('刻印のある物は、数字の力の無い土台でも鍛えられる', Q.beatQuestCanEnhance({ base: 'mu_horn', insc: [{ id: 'atk', v: 5 }] }) && !Q.beatQuestCanEnhance({ base: 'mu_horn' }));
   { const one = (t, lane) => [{ lane, type: t, j: 'EXCELLENT' }], p0 = { rate: 1, crit: false }, r = (fx, t, lane) => Q.beatQuestGearPerf(p0, fx, one(t, lane)).rate, flat = (t, lane) => r({ holdUp: 1e-9 }, t, lane);
     ok('刻印(長押し・フリック・外側レーン)は、その種類のノーツの成績にだけ足す', Math.abs(r({ holdUp: 0.2 }, 'HOLD', 2) / flat('HOLD', 2) - 1.2) < 1e-6 && Math.abs(r({ holdUp: 0.2 }, 'TAP', 2) - flat('TAP', 2)) < 1e-6 && Math.abs(r({ flickUp: 0.3 }, 'FLICK', 2) / flat('FLICK', 2) - 1.3) < 1e-6 && Math.abs(r({ outerUp: 0.25 }, 'TAP', 0) / flat('TAP', 0) - 1.25) < 1e-6 && Math.abs(r({ outerUp: 0.25 }, 'TAP', 3) - flat('TAP', 3)) < 1e-6); }
@@ -504,7 +504,7 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   {
     const F = Q.BEAT_QUEST_FORGE, one = (o) => Q.beatQuestItemFx({ base: 'mu_horn', insc: [{ id: 'atk', v: 25 }], ...o }).atk;
     ok('刻印: ★1つで +10%・強化は1段 +8%(保存25%の戦闘値は +4.2%、★3・+10 で +9%)', F.inscStarUp === 0.1 && Math.abs(one({}) - 0.042) < 1e-9 && Math.abs(one({ star: 2 }) - 0.046) < 1e-9 && Math.abs(one({ star: 3 }) - 0.05) < 1e-9 && Math.abs(one({ plus: 10, star: 3 }) - 0.09) < 1e-9);
-    ok('鍛冶: 土台の最大は1.5倍、刻印は別の式で伸びる', Math.abs(Q.beatQuestItemFx({ base: 'plain_sword', star: 3 }).atk - Math.round(0.03 * 1.15 * 1000) / 1000) < 1e-9 && Math.abs(Q.beatQuestItemFx({ base: 'plain_sword', star: 3, plus: 10, insc: [{ id: 'atk', v: 10 }] }).atk - (0.03 * 1.5 + 0.036)) < 2e-3);
+    ok('鍛冶: 土台は+10★3で1.75倍(r1226-930)、刻印は別の式で伸びる', Math.abs(Q.beatQuestItemFx({ base: 'plain_sword', star: 3 }).atk - Math.round(0.03 * 1.15 * 1000) / 1000) < 1e-9 && Math.abs(Q.beatQuestItemFx({ base: 'plain_sword', star: 3, plus: 10, insc: [{ id: 'atk', v: 10 }] }).atk - (0.03 * 1.75 + 0.036)) < 2e-3);
   }
   // 精密の技: 装備で成績を数え直しても、精密の重み(GREAT 0.85・GOOD 0.55)のまま(アストラの資料②の指摘)
   {

@@ -102,6 +102,9 @@ const same = (a,b,m) => assert.deepEqual(clone(a),clone(b),m);
     for(const [id,n] of [['stone_pendant','ひびき石の胸飾り'],['cursed_mask','楽団の呪い仮面'],['gamble_ring','興行師の賭け指輪'],['plain_sword','見習い兵の腕章'],['mu_horn','ムーの角笛']]) assert.equal(Q.beatQuestItemName({uid:'g_x',from:'quest',base:id,rarity:'N'}),n);
     console.log('OK 装備ランクつきの品は、試す端末だけに落ちる・Ⅰ〜Ⅴの名前',ids.length);
   }
+  // 2027-01-02 の見直し(社長 r1226-916・924・930 B案): 固定値は +10 まで1段 8%・+11 から 2%(いちばん大きい数字は1段で必ず1以上)。割合は強化 6%・★ 7.5%・1.8倍まで × 装備ランク 1+0.35√(位−1)
+  const grown=(v,{plus,star,rarity,main,assist=1,acc=0})=>{const w=v*assist*(1+acc),least=main?1:0;return Math.round(w*(1+.15*(star-1)+.03*'NURL'.indexOf(rarity))+Math.max(least,w*.08)*Math.min(10,plus)+Math.max(least,w*.02)*Math.max(0,plus-10));};
+  const pctOf=(v,{plus,star,t})=>Math.round(v*Math.min(1.8,1+.06*Math.min(10,plus)+.075*(star-1))*(1+.35*Math.sqrt(t-1))*1000)/1000;
   let variants=0;
   for(const base of ['wood_shield','leather_vest','traveler_scarf','sailor_vest','reef_shield','heavy_shield']) for(let t=1;t<=14;t++) for(const rarity of ['N','U','R','L']) {
     const mk = (tier,plus=0,star=1)=>({uid:'variant',from:'quest',...Q.beatQuestArmorDropMeta(base,tier,rarity),plus,star});
@@ -109,14 +112,12 @@ const same = (a,b,m) => assert.deepEqual(clone(a),clone(b),m);
     assert.equal(Q.beatQuestGearPlusMaxOf(v),cap);
     for(const plus of [0,3,10,cap])for(const star of [1,3]){
       const it=mk(t,plus,star), fx=Q.beatQuestItemFx(it), prof=Q.beatQuestArmorProfileFor(it);
-      const mul=1+.02*plus+.15*(star-1)+.03*'NURL'.indexOf(rarity);
-      assert.equal(fx.hpFlat,Math.round((prof?prof.flat.hpFlat:baseProfile[base].flat.hpFlat*(1+.08*(t-1)))*mul));
-      assert.equal(fx.defFlat,Math.round((prof?prof.flat.defFlat:baseProfile[base].flat.defFlat*(1+.08*(t-1)))*mul));
+      for(const k of ['hpFlat','defFlat']) assert.equal(fx[k],grown(prof?prof.flat[k]:baseProfile[base].flat[k]*(1+.08*(t-1)),{plus,star,rarity,main:k==='hpFlat'}));
       same({...Q.beatGearPlayFx(it)}, {...Q.beatGearPlayFx({uid:'legacy',from:'quest',base,rarity:baseProfile[base].rarity,plus:Math.min(plus,10)})});
-      for(const k of ['atk','atkFlat','guardUp']) assert.equal(fx[k],Q.beatQuestItemFx({base,plus:Math.min(plus,10),star})[k]);
+      assert.equal(fx.atkFlat,Q.beatQuestItemFx({base,plus:Math.min(plus,10),star}).atkFlat); for(const k of ['atk','guardUp']) assert.equal(fx[k],baseProfile[base].fx[k]>0?pctOf(baseProfile[base].fx[k],{plus,star,t}):baseProfile[base].fx[k]);
       if (prof && Number.isFinite(prof.flat.spdFlat)) assert.equal(fx.spdFlat,prof.flat.spdFlat);
       if (prof && Number.isFinite(prof.fx.hateBias)) assert.equal(fx.hateBias,prof.fx.hateBias);
-      assert.equal(Q.beatQuestInscBattlePct({id:'guard',v:15},it),Q.beatQuestInscBattlePct({id:'guard',v:15},{plus:Math.min(plus,10),star}));
+      assert(Math.abs(Q.beatQuestInscBattlePct({id:'guard',v:15},it)-Q.beatQuestInscBattlePct({id:'guard',v:15},{plus:Math.min(plus,10),star})*(1+.15*Math.sqrt(t-1)))<=.13,'刻印の装備ランクの伸び');
       assert.equal(Q.beatQuestNormalizeGear({items:[it]}).items[0].rarity,rarity);
       variants++;
     }
@@ -149,10 +150,10 @@ const same = (a,b,m) => assert.deepEqual(clone(a),clone(b),m);
     for(const k of ['hpFlat','defFlat','atkFlat']) if(b.flat[k]>0) assert.equal(Q.beatQuestArmorProfileOf(base,br).flat[k],b.flat[k],'今の品の数字と、その位の品の数字が違う: '+base);
     for(let t=1;t<=14;t++) for(const rarity of ['N','U','R','L']) for(const [plus,star] of [[0,1],[10,1],[8+2*t,3]]){
       const it={uid:'v',from:'quest',...Q.beatQuestArmorDropMeta(base,t,rarity),plus,star}, fx=Q.beatQuestItemFx(it);
-      const mul=1+.02*plus+.15*(star-1)+.03*'NURL'.indexOf(rarity);
       const assist=kiki.includes(base)?1.10:1; // 助手の名前の品は ×1.10(r1217-010)
-      for(const k of ['hpFlat','defFlat','atkFlat']) if(b.flat[k]>0) assert.equal(fx[k],Math.round(Math.max(1,Math.round(b.flat[k]/CURVE[br-1]*CURVE[t-1]))*mul*assist),base+k+t);
-      for(const [k,v] of Object.entries(b.fx)) if(!['hp','atk','guardUp'].includes(k)) assert.equal(fx[k],Q.beatQuestItemFx({base,plus:Math.min(plus,10),star})[k],'効き目が位で変わった: '+base+k);
+      const at=(k)=>b.flat[k]>0?Math.max(1,Math.round(b.flat[k]/CURVE[br-1]*CURVE[t-1])):0, top=['atkFlat','hpFlat','defFlat'].reduce((x,k)=>at(k)>at(x)?k:x,'atkFlat'), acc=['stone_pendant','cursed_mask'].includes(base)?0:.5*(t-1)/t; // 体の防具のほかは、固定値を装備ランクで足し増す
+      for(const k of ['hpFlat','defFlat','atkFlat']) if(b.flat[k]>0) assert.equal(fx[k],grown(at(k),{plus,star,rarity,main:k===top,assist,acc}),base+k+t);
+      for(const [k,v] of Object.entries(b.fx)) if(['hp','atk','guardUp'].includes(k)&&v>0) assert.equal(fx[k],pctOf(v,{plus,star,t}),base+k+t); else assert.equal(fx[k],Q.beatQuestItemFx({base,plus:Math.min(plus,10),star})[k],'効き目が位で変わった: '+base+k);
       same({...Q.beatGearPlayFx(it)}, {...Q.beatGearPlayFx({uid:'legacy',from:'quest',base,rarity:b.rarity,plus:Math.min(plus,10)})});
       accN++;
     }

@@ -46,8 +46,8 @@ const beatQuestAttackScore = (dealt, notes, diff) => { const n = Math.floor(Numb
 
 // ── 曲の前に1回だけ: 成績ごとの、技1回分のダメージと、大ボスの1回の攻撃で減るライフの割合を、本体の戦いの計算で出す ──
 //   敵の攻撃を受けるたびに全員のライフを戻すので、倒れた時の損得は入らない(倒れるかどうかは演奏の中で決める)
-const beatQuestAttackPower = ({ party, equip, boss, no = 10, tries = 4 }) => {
-  const A = BEAT_QUEST_ATTACK, lvs = party.members.map((m) => beatQuestLevelOf(m.exp, m.aw).lv), lv = lvs.reduce((a, b) => a + b, 0) / Math.max(1, lvs.length);
+const beatQuestAttackPower = ({ party, equip: worn, boss, no = 10, tries = 4 }) => {
+  const A = BEAT_QUEST_ATTACK, equip = { ...worn, weekly: true }, /* 点を競うので、装備の数は 2027-01-02 の見直しの前のまま */ lvs = party.members.map((m) => beatQuestLevelOf(m.exp, m.aw).lv), lv = lvs.reduce((a, b) => a + b, 0) / Math.max(1, lvs.length);
   const foe = { kind: 'boss', id: `bq_attack_${boss.id}`, sp: boss.sp, name: boss.name, hp: 1000, atk: Math.round((A.atk[0] + A.atk[1] * lv) * 1000) / 1000, lv: A.lv, speed: 60 }, sum = (l) => l.reduce((n, m) => n + Math.max(0, m.hp), 0);
   const out = { hits: [], hurts: [] };
   BEAT_QUEST_RUSH_RATES.forEach((rate, ri) => {
