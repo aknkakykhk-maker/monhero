@@ -52,7 +52,7 @@ const loadQuest = (port = false, journey = false, island = false) => vm.runInNew
        return beatQuestEquipOf(s, true);
      };
      const journeyApi = {
-       beatQuestDeepNow, beatQuestWeaponPlusRead, beatQuestGearPlusReadOf, beatQuestGearForgeQuote, beatQuestNormalizeArm, BEAT_QUEST_DEEP,
+       beatQuestWeaponPlusRead, beatQuestGearPlusReadOf, beatQuestGearForgeQuote, beatQuestNormalizeArm, beatQuestGearDupOf,
        measureSeed: (seed) => { Math.random = beatQuestRng(seed); }, beatQuestFoePower,
        beatQuestGcOn, beatQuestGcCraft, beatQuestGcList, beatQuestGcKind, beatQuestGcMake, beatQuestGcShowFx, beatQuestGcItemFx,
        beatQuestPartySwap, beatQuestArmTechRole,

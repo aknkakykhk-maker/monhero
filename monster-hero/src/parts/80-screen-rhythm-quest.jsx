@@ -344,7 +344,8 @@ const beatQuestMakeStore = () => {
     unchanged: async (k, old) => k === BEAT_QUEST_STORY_EQUIP_KEY && old === null && (await beatQuestReadStoryEquipRaw(k)) === null };
   let common = null; // まとめた形のときの、装備の見え方(書き戻しの元)。null なら今のキーのまま
   const GC_FIELDS = ['gear', 'loadout', 'codex', 'mats'];
-  const offBag = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' && BEAT_QUEST_GEAR_BAG.subscribe((c) => { if (!common || !loaded) return; const v = beatGearQuestView(c); common = v; state = { ...state, ...v }; emit(); });
+  const lift = (s) => (common ? { ...s, gear: beatQuestGearLift(common.gear, s.farm, s.farmOk) } : s); // 画面へ渡す装備は、本当の強化と凸(39-beat-quest-gear-craft.jsx)
+  const offBag = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' && BEAT_QUEST_GEAR_BAG.subscribe((c) => { if (!common || !loaded) return; const v = beatGearQuestView(c); common = v; state = lift({ ...state, ...v }); emit(); });
   // 未確定の入れ替えがあるときは、途中の編成を画面へ出さず、先に戻す。
   const checkTavern = async () => {
     try {
@@ -444,7 +445,7 @@ const beatQuestMakeStore = () => {
     // 装備・付け方・図鑑・素材はビートクエスト専用の袋から読む(共通の袋 mh_gear_common_* と前のキーは読まない・12/17 社長「ビークエでは使わせない」)
     const gc = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? await BEAT_QUEST_GEAR_BAG.ready() : null;
     const slotWorn = typeof beatQuestSlotWornRead === 'function' ? await beatQuestSlotWornRead() : null;
-    if (gc) { const v = beatGearQuestView(gc); common = v; tavernReload = false; return { slotWorn, storyEquipRaw, entryRead: 'ready', trainDaily: train.rec, trainBroken: train.broken, reset, tavern, tavernBroken, tavernPending: false, starter, story, storyOk, party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), rank: beatQuestNormalizeRank(rankRaw), ...v, ui: beatQuestNormalizeUi(uiRaw), weekly: weeklyRaw, forge: state.forge, last: state.last, battle: state.battle, ...wst, ...ast, ...fst, ...itemState, ...mugenState, ...attackState, ...(state.mugenOut ? { mugenOut: state.mugenOut } : {}) }; }
+    if (gc) { const v = beatGearQuestView(gc); common = v; tavernReload = false; return lift({ slotWorn, storyEquipRaw, entryRead: 'ready', trainDaily: train.rec, trainBroken: train.broken, reset, tavern, tavernBroken, tavernPending: false, starter, story, storyOk, party: beatQuestNormalizeParty(party), best: beatQuestNormalizeBest(best), rank: beatQuestNormalizeRank(rankRaw), ...v, ui: beatQuestNormalizeUi(uiRaw), weekly: weeklyRaw, forge: state.forge, last: state.last, battle: state.battle, ...wst, ...ast, ...fst, ...itemState, ...mugenState, ...attackState, ...(state.mugenOut ? { mugenOut: state.mugenOut } : {}) }); }
     // 専用の袋が読めない時は「読めた」ことにしない(前のキーの装備へ戻らない・既定値で上書きしない)
     throw new Error('beat quest bag unreadable');
   };
@@ -507,6 +508,7 @@ const beatQuestMakeStore = () => {
         const before = readStoryEquip ? { ...state, storyEquipRaw: await beatQuestReadStoryEquipRaw(BEAT_QUEST_STORY_EQUIP_KEY) } : rec !== undefined ? { ...state, resumeRec: rec } : state;
         let patch = tavern ? await fn(before,raw) : fn(before, bag);
         if (!patch) return false;
+        if (common && 'gear' in patch) { patch = beatQuestGearLower(state, patch); if (!patch) { emit(); return false; } } // 袋に書く数と、周回の記録の行に分ける
         if (typeof beatQuestSlotPending === 'function' && Object.keys(patch).some((f) =>
           GC_FIELDS.includes(f) || BEAT_QUEST_SLOT_SHARED.has(BEAT_QUEST_SAVE_KEYS[f])) && await beatQuestSlotPending()) return false;
         if (!tavern && state.trainBroken) patch = { trainDaily: state.trainDaily, ...patch, trainBroken: false };
@@ -601,6 +603,7 @@ const beatQuestMakeStore = () => {
         if ('armWield' in patch) state = { ...state, armWieldRaw: saveVal('armWield', patch.armWield, state.arms) };
         if ('party' in patch) state = { ...state, armWield: beatQuestArmWieldFit(state.armWield, state.arms, state.party.members) }; // 酒場で入った隊員も、使えない組は枠から外す(読み込みの時と同じ・ここでは書かない)
         if (gcPatch && Object.keys(gcPatch).length && BEAT_QUEST_GEAR_BAG.get()) { const v = beatGearQuestView(BEAT_QUEST_GEAR_BAG.get()); common = v; state = { ...state, ...v }; }
+        state = lift(state);
         if (typeof beatQuestSlotTouch === 'function' && (patch.starter || patch.story || patch.battle)) await beatQuestSlotTouch();
         seen = await look();
         emit();
@@ -661,7 +664,7 @@ let beatQuestArmReachNow = 1;
 const beatQuestArmReachNote = (p) => { if (p) { beatQuestArmReachNow = beatQuestArmReach(p); BEAT_QUEST_PALE.now = !(Array.isArray(p.cleared) && p.cleared.includes(BEAT_QUEST_PALE.story)); } return p; };
 const beatQuestEquipOf = (s, adventure = false) => {
   if (beatQuestNoGear()) return { gear: { items: [] }, loadout: {} };
-  const c = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? BEAT_QUEST_GEAR_BAG.get() : null; // 共通のキーを読んでいるときだけ物がある(写していない端末は null)
+  const c = beatQuestBagNow(s); // 共通のキーを読んでいるときだけ物がある(写していない端末は null)
   const layout = adventure ? beatQuestStoryEquipRead(s.storyEquipRaw, c) : null;
   // 物語・修行で新しい武器を持っている時は、古い武器を渡さない
   // 武器をまだ1本も持っていない時(第1話の初め)も、新しい武器と同じ式で戦う(社長 r1226-268)。前の武器を持たせている端末だけは、今までの式のまま
@@ -832,7 +835,7 @@ const beatQuestSkipDrop = (index, seed) => BEAT_QUEST_STORE.update((s) => {
 });
 // 装備中の判定には実際の全枠を使う(専用の袋の5枠)。旧4枠の表示では同種の装備が1品しか見えない。
 const beatQuestWornLoadout = (s) => {
-  const c = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? BEAT_QUEST_GEAR_BAG.get() : null;
+  const c = beatQuestBagNow(s);
   const old = (c && c.loadout ? c.loadout.quest : s.loadout) || {};
   const layout = beatQuestStoryEquipRead(s.storyEquipRaw, c);
   const out = { ...old };
@@ -860,8 +863,8 @@ const beatQuestEquip = (key, slot, uid) => BEAT_QUEST_STORE.update((s) => {
   return { loadout: beatQuestNormalizeLoadout(raw, s.gear) };
 });
 // 5枠で付ける・外す(まとめた形のときの装備の画面)。共通の付け方から全員分を組み直して渡す(4枠の見え方で畳まれた物を落とさない)
-const beatQuestEquip5 = (key, slot, uid) => BEAT_QUEST_STORE.update(() => {
-  const c = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? BEAT_QUEST_GEAR_BAG.get() : null; if (!c) return null;
+const beatQuestEquip5 = (key, slot, uid) => BEAT_QUEST_STORE.update((s) => {
+  const c = beatQuestBagNow(s); if (!c) return null;
   return { loadout: beatGearQuestEquip5(c, key, slot, uid) };
 });
 // 「おすすめで付ける」の物差し: 装備の一部(patch)を替えた時の、その1体の総合力(39-beat-quest-force.jsx)。出せない時は null
@@ -870,7 +873,7 @@ const beatQuestAutoForce = (s, key) => {
   return (patch) => { const r = beatQuestForceRows(s, { ...base, ...patch }, [m]).find((x) => x.key === key); return r ? r.v : null; };
 };
 const beatQuestEquipAuto5 = (key) => BEAT_QUEST_STORE.update((s) => {
-  const c = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? BEAT_QUEST_GEAR_BAG.get() : null; if (!c) return null;
+  const c = beatQuestBagNow(s); if (!c) return null;
   return { loadout: beatGearQuestAuto5(c, key, beatQuestAutoForce(s, key)) };
 });
 // 専用武器を持たせる・外す(メイン)。サブ武器を替える。どれも、その子が持てる種族の武器だけ(画面が絞る・正規化でも落とす)
@@ -2445,7 +2448,7 @@ const beatQuestGearRoom = (s) => {
     const free = team.filter((m, i) => Array.from({ length: n }, (_, k) => ((s.armWield || {})[keys[i]] || [])[k]).some((u) => !u));
     if (s.arms.items.some((w) => !used.has(w.uid) && free.some((m) => beatQuestArmCanUse(m.sp, w)))) return true;
   }
-  const c = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? BEAT_QUEST_GEAR_BAG.get() : null, eq = beatQuestStoryEquipRead(s.storyEquipRaw, c);
+  const c = beatQuestBagNow(s), eq = beatQuestStoryEquipRead(s.storyEquipRaw, c);
   if (!eq.ok || !eq.record) return false;
   const rows = eq.record.members, by = new Map(c.gear.items.map((x) => [x.uid, x])), worn = new Set(Object.values(rows).flatMap((r) => [r.armor, ...r.acc]).filter(Boolean));
   return c.gear.items.some((it) => !worn.has(it.uid) && keys.some((k) => {

@@ -387,7 +387,7 @@ const beatGearArmorEntry = (it) => {
   const tier = it && it.from === 'quest' ? beatQuestArmorTierOf(it) : 0;
   if (!tier) return null;
   return { uid: it.uid, base: it.base, armorTier: tier, rarity: beatQuestArmorRarityOf(it),
-    plus: beatQuestGearForgeQuote(it).plus, star: it.star || 1 };
+    plus: Math.min(beatQuestGearPlusReadOf(it), beatQuestGearForgeQuote(it).plus), star: it.star || 1 };
 };
 const beatGearArmorEntries = (items) => items.map(beatGearArmorEntry).filter(Boolean).sort((a, b) => a.uid < b.uid ? -1 : a.uid > b.uid ? 1 : 0);
 const beatGearArmorSealOk = (seal) => typeof seal === 'string' && /^[a-z0-9-]{3,48}$/.test(seal);
@@ -533,8 +533,8 @@ const beatGearNormalizeItem = (raw) => {
     return { uid: one.uid, base: one.base, from: 'dungeon', rarity: one.rarity, ...(plus ? { plus } : {}), affixes: one.affixes, ...(one.floor ? { floor: one.floor } : {}), ...lock, ...fresh };
   }
   const q = typeof beatQuestNormalizeGear === 'function' ? beatQuestNormalizeGear({ items: [{ ...raw }] }).items[0] : null; if (!q) return null;
-  const { lock: _l, ...rest } = q;
-  return { ...rest, from: 'quest', ...lock, ...fresh };
+  const { lock: _l, ...rest } = q, low = beatQuestGearPlusReadOf(q);
+  return { ...rest, ...(q.plus > low ? { plus: low } : {}), from: 'quest', ...lock, ...fresh }; // 袋には、前の版でも読める数まで
 };
 const beatGearMatNum = (v) => (Number.isFinite(Number(v)) ? Math.max(0, Math.min(BEAT_GEAR_MAT_MAX, Math.floor(Number(v)))) : 0);
 // 持ち物と素材: { v:1, items, mats:{ shard(音のかけら), stone, soul, keeper } }

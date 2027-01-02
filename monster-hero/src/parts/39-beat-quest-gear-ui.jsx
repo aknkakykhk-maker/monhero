@@ -1531,7 +1531,7 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null, trim 
   const partyInField = beatQuestFieldParty(party, st.starter).members;
   const forgeOpen = beatQuestChapterForgeOpen(story, 'plus');
   // まとめた形(共通の装備キー)のときは共通の5枠(武器・腕・胸・お守り・楽器)で見せて付ける。戦いと同じ数え方(beatQuestMemberEquipFx)
-  const gc = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? BEAT_QUEST_GEAR_BAG.get() : null;
+  const gc = beatQuestBagNow(st);
   const useAdventure = equipMode === 'adventure' && !!gc;
   const storyLayout = useAdventure ? beatQuestStoryEquipRead(st.storyEquipRaw, gc) : null;
   const storyRow = storyLayout?.record?.members?.[key];

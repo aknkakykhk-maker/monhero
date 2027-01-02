@@ -165,12 +165,7 @@ const beatQuestWeaponFormsOf = (sp) => { const l = BEAT_QUEST_WEAPON_FORMS_OF[sp
 //   武器の攻撃 = レア度 + tierUp ×(段 − 1)+ plusUp × 強化 ×(1 + starUp ×(★ − 1))。★は強化の分だけに掛ける(窓口 12/15 Q5)
 //   強化の上限 = plusBase + plusStep ×(段 − 1)(1段 +10・10段 +28)
 const BEAT_QUEST_WEAPON_POWER = Object.freeze({ tierUp: 0.04, plusUp: 0.02, plusBase: 10, plusStep: 2, starUp: 0.3, plusCap: 99 });
-// 第2章からの育つ道(社長 r1226-710・742「育てれば進める」)。第10話を終えて第2章が開いている人だけ、強化の上限が上がり、+10から先の成功率も上がる
-//   読む時の上限(beatQuestWeaponPlusRead)は、だれでもいつでも広い方。話の記録を読む前や、データを替えた直後でも、育てた分を切り詰めて書かないため
 const BEAT_QUEST_LIMIT_READ = 100; // 読む時の上限(いちばん広い +100)。レア度や凸で細かく切らない(数え違いで、育てた分を失わないため)
-const BEAT_QUEST_DEEP = Object.freeze({ after: 10, plus: 20 }); // 武器は限界突破に替えたので使わない(防具とアクセだけ)
-const beatQuestDeepNow = () => typeof beatQuestLastChapter === 'function' && beatQuestLastChapter() >= 2 && typeof beatQuestArmReachNow === 'number' && beatQuestArmReachNow > BEAT_QUEST_DEEP.after;
-const beatQuestDeepPlus = () => (beatQuestDeepNow() ? BEAT_QUEST_DEEP.plus : 0);
 const beatQuestWeaponPlusRead = () => BEAT_QUEST_LIMIT_READ;
 // ── 限界突破(社長 r1226-940〜953)。強化の上限は、レア度と凸の数だけで決まる(装備ランクは関係ない) ──
 //   base … 0凸の上限 / per … 1凸ごとに上がる数 / loot … 同じ装備が無い時に使う、ボスの素材の数(どの凸も同じ)

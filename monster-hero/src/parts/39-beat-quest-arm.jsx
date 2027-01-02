@@ -258,7 +258,7 @@ const beatQuestPortLegend = (w) => {
 const beatQuestArmTechRole = (t) => (t && t.armRole) || (t && t.legend && BEAT_QUEST_PORT_LEGENDS[t.legend]) || beatQuestArmRoleOf(t && t.form, t && t.by, t && t.line);
 const beatQuestArmDupLv = (w) => Math.min(w && w.week ? 6 : BEAT_QUEST_ARM_GROW.dupLv, Math.max(0, Number(w && w.dup) || 0));
 // ★(1〜4)は重ねた本数の目印。強さは重ねた本数ぶん、6本目まで伸びる(社長 r1226-903。前は5本で止まっていた)
-const beatQuestLimitMark = (x) => (x && x.form ? (x.dup > 0 ? `${x.dup}凸` : '') : x && x.star > 1 ? '★'.repeat(x.star) : ''); // 絵の左上の印。武器は凸の数・前からの防具とアクセの進化は★
+const beatQuestLimitMark = (x) => (x && x.dup > 0 ? `${x.dup}凸` : x && !x.form && x.star > 1 ? '★'.repeat(x.star) : ''); // 絵の左上の印。凸の数。凸の無い防具とアクセは、前からの進化の★
 const beatQuestArmStar = (w) => 1 + BEAT_QUEST_ARM_GROW.stars.filter((n) => (Number(w && w.dup) || 0) >= n).length;
 const beatQuestArmFxUp = (w) => 1 + (BEAT_QUEST_ARM_GROW.rarity[w && w.rarity] || 0) + BEAT_QUEST_ARM_GROW.dup * beatQuestArmDupLv(w);
 // 技の強さは、強化では変わらない(強化は能力だけ・社長 r1226-948)。前は強化に入っていた技の分を、装備ランクで決まる0凸の土台にした

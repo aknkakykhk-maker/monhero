@@ -5,9 +5,9 @@ const beatQuestGcReady = () => beatQuestGcOn() && beatQuestGcBagOk();
 // 物語の着け方。読めない時は null(着けている品を材料にしてしまわないよう、重ねるは止める)
 const beatQuestGcRecord = (s) => { const r = beatQuestStoryEquipRead(s.storyEquipRaw, BEAT_QUEST_GEAR_BAG.get()); return r.ok ? r.record : null; };
 // fn(状態) → { patch, 返す物 }。書けた時だけ、返す物を返す
-const beatQuestGcDo = async (fn) => {
-  if (!beatQuestGcReady()) return null; let out = null;
-  const ok = await BEAT_QUEST_STORE.update((s) => { if ((s.battle && !s.battle.over) || !beatQuestGcReady()) return null; const r = fn(s); if (!r) return null; const { made, result, ...patch } = r; out = { made, result }; return patch; });
+const beatQuestGcDo = async (fn, ready = beatQuestGcReady) => { // ready … 限界突破は、作る方の印(BEAT_QUEST_GC_ON)が切でもできる
+  if (!ready()) return null; let out = null;
+  const ok = await BEAT_QUEST_STORE.update((s) => { if ((s.battle && !s.battle.over) || !ready()) return null; const r = fn(s); if (!r) return null; const { made, result, ...patch } = r; out = { made, result }; return patch; });
   if (ok) return out;
   if (out) await BEAT_QUEST_STORE.load(); // 書けなかった後は読み直し、本当に残っている物を見せる
   return null;
@@ -16,7 +16,7 @@ const beatQuestGcCraftGo = async (item, rarity) => {
   const store=BEAT_QUEST_STORE, story = await beatQuestStoryLoad(); if (store!==BEAT_QUEST_STORE || !beatQuestCraftOpen(story, rarity)) return null;
   const uid = beatQuestArmorUidOf(beatQuestUid()); return beatQuestGcDo((s) => beatQuestGcCraft(s, item, rarity, uid));
 };
-const beatQuestGcGrow = async (id, fn, store=BEAT_QUEST_STORE) => (beatQuestFarmOpen(await beatQuestStoryLoad(), id) && store===BEAT_QUEST_STORE ? beatQuestGcDo(fn) : null);
+const beatQuestGcGrow = async (id, fn, store=BEAT_QUEST_STORE) => (beatQuestFarmOpen(await beatQuestStoryLoad(), id) && store===BEAT_QUEST_STORE ? beatQuestGcDo(fn, id === 'dup' ? beatQuestGcBagOk : beatQuestGcReady) : null);
 const beatQuestGcPlusGo = (uid) => beatQuestGcGrow('plus', (s) => beatQuestGcPlus(s, uid));
 const beatQuestGcFuseGo = (uid, matUid) => beatQuestGcGrow('dup', (s) => { const record = beatQuestGcRecord(s); return record && beatQuestGcFuse(s, record, uid, matUid); });
 const beatQuestGcLootGo = (uid) => beatQuestGcGrow('dup', (s) => beatQuestGcFuseLoot(s, uid));

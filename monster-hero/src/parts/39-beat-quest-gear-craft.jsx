@@ -40,6 +40,45 @@ const beatQuestGcDups = (farm) => { const d = farm && farm.raw && farm.raw.gearD
 const beatQuestGcDup = (farm, uid) => { const d = beatQuestGcDups(farm), n = Object.hasOwn(d, uid) ? d[uid] : 0; return Number.isFinite(n) ? Math.max(0, Math.min(BEAT_QUEST_ARM_GROW.dupMax, Math.floor(n))) : 0; };
 // uid の数を n にし、gone の分を消す。ほかの品の分・知らない項目はそのまま
 const beatQuestGcDupSet = (farm, uid, n, gone = '') => { const d = { ...beatQuestGcDups(farm) }; if (n > 0) d[uid] = n; else delete d[uid]; if (gone) delete d[gone]; return { ...farm, raw: { ...(farm.raw || {}), gearDup: d } }; };
+
+// ── 限界突破した品の、本当の強化と凸 ──
+// 袋と段の控えには、前の版でも読める数(beatQuestGearPlusReadOf)までを書く。それより上に育てた品は、本当の数を周回の記録の項目 gearPlus { 品の uid: 強化 } に持つ(前の版は、知らない項目を残して書き戻す)
+//   使うのは、袋の強化がちょうどその数の時だけ。前の版で品が消えた・作り直された後に残った行は、見ない
+//   袋と周回の記録は1回のまとめ書き(beatQuestSaveKeys)に入るので、どこで止まっても片方だけにはならない
+const beatQuestGearPlusRows = (farm) => { const d = farm && farm.raw && farm.raw.gearPlus; return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; };
+const beatQuestGearTrue = (it, farm) => {
+  if (!beatQuestArmorTierOf(it)) return it; const low = beatQuestGearPlusReadOf(it), rows = beatQuestGearPlusRows(farm), n = Object.hasOwn(rows, it.uid) ? rows[it.uid] : 0, dup = beatQuestGcDup(farm, it.uid), up = it.plus === low && Number.isFinite(n) && n > low;
+  return up || dup ? { ...it, ...(up ? { plus: Math.min(BEAT_QUEST_LIMIT_READ, Math.floor(n)) } : {}), ...(dup ? { dup } : {}) } : it;
+};
+// 持ち物({ items })を本当の数にする。周回の記録が読めない間(ok が偽)は、控えの数のまま。中身が同じなら前と同じ物を返す(画面が毎回描き直さないように)
+const BEAT_QUEST_GEAR_LIFTED = new WeakMap();
+const beatQuestGearLift = (gear, farm, ok = true) => {
+  if (!gear || !Array.isArray(gear.items) || !ok) return gear; const plus = beatQuestGearPlusRows(farm), dup = beatQuestGcDups(farm), was = BEAT_QUEST_GEAR_LIFTED.get(gear);
+  if (was && was.plus === plus && was.dup === dup) return was.out; const items = gear.items.map((it) => beatQuestGearTrue(it, farm)), out = items.some((x, i) => x !== gear.items[i]) ? { ...gear, items } : gear;
+  BEAT_QUEST_GEAR_LIFTED.set(gear, { plus, dup, out }); return out;
+};
+// 今の袋(5枠の付け方つき)を、本当の数で。袋を直に読む画面と戦いは、ここを通す
+const BEAT_QUEST_BAG_LIFTED = new WeakMap();
+const beatQuestBagNow = (s) => {
+  const c = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? BEAT_QUEST_GEAR_BAG.get() : null; if (!c || !c.gear || !s) return c;
+  const gear = beatQuestGearLift(c.gear, s.farm, s.farmOk), was = BEAT_QUEST_BAG_LIFTED.get(c); if (gear === c.gear) return c; if (was && was.gear === gear) return was; const out = { ...c, gear }; BEAT_QUEST_BAG_LIFTED.set(c, out); return out;
+};
+// 書く前: patch.gear の本当の数を、袋に書く数と周回の記録の行に分ける。消えた品・新しく入った品の行は片づける。書けない時は null
+const beatQuestGearLower = (s, patch) => {
+  if (!patch || !patch.gear || !Array.isArray(patch.gear.items)) return patch;
+  const was = new Map(s.gear.items.map((x) => [x.uid, x])), farm = patch.farm || s.farm, plus = { ...beatQuestGearPlusRows(farm) }, dup = { ...beatQuestGcDups(farm) }; let moved = false;
+  const clear = (uid) => { for (const d of [plus, dup]) if (Object.hasOwn(d, uid)) { delete d[uid]; moved = true; } };
+  const items = patch.gear.items.map((x) => {
+    const { dup: _d, ...it } = x, old = was.get(it.uid), low = beatQuestGearPlusReadOf(it), n = it.plus || 0; if (!old) clear(it.uid); was.delete(it.uid);
+    if (!old || (old.plus || 0) !== n) { if (n > low) { if (plus[it.uid] !== n) { plus[it.uid] = n; moved = true; } } else if (Object.hasOwn(plus, it.uid)) { delete plus[it.uid]; moved = true; } }
+    return n > low ? { ...it, plus: low } : it;
+  });
+  for (const uid of was.keys()) clear(uid);
+  if (!moved) return { ...patch, gear: { ...patch.gear, items } };
+  if (!s.farmOk) return items.some((x, i) => (patch.gear.items[i].plus || 0) !== (x.plus || 0)) ? null : { ...patch, gear: { ...patch.gear, items } }; // 読めない間は、行を片づけない(残っていても見ない)
+  const { gearPlus: _p, gearDup: _g, ...raw } = farm.raw || {}, some = (d) => Object.keys(d).length > 0;
+  return { ...patch, gear: { ...patch.gear, items }, farm: { ...farm, raw: { ...raw, ...(some(plus) ? { gearPlus: plus } : {}), ...(some(dup) ? { gearDup: dup } : {}) } } };
+};
 // まだ渡していない品
 const beatQuestGcOwed = (farm) => { const l = farm && farm.raw && farm.raw.gearOwed; return Array.isArray(l) ? l : []; };
 const beatQuestGcSlots = (it) => BEAT_QUEST_GC.slots + (it && it.lb === true ? 1 : 0); // lb … 枠を1つ増やした品(前の「限界突破」・パパス杉の丸太)
@@ -126,30 +165,35 @@ const beatQuestGcPlus = (s, uid, rnd = Math.random) => {
 };
 // 着けている品の uid。物語の着け方(record)と、前の4枠の着け方の両方を守る
 const beatQuestGcWorn = (s, record) => new Set([...Object.values(s.loadout || {}).flatMap((v) => Object.values(v || {})), ...Object.values((record && record.members) || {}).flatMap((r) => [r.armor, ...r.acc])].filter(Boolean));
-// 重ねる材料になる品: 同じ品で、だれも着けていない・鍵なし。育てていない・レア度の低い物が先
-const beatQuestGcFodder = (s, record, uid) => {
-  const it = s.gear.items.find((x) => x.uid === uid), order = Object.keys(BEAT_QUEST_ARM_GROW.rarity); if (!it || !beatQuestGcKind(it)) return [];
+// 限界突破の材料にできない理由('' なら使える)。決まりは武器(beatQuestArmMatNo)と同じ: 同じ種類・同じ装備ランク・レア度は同じか上(社長 r1226-942・945)
+const beatQuestGcMatNo = (worn, it, x) => {
+  const order = Object.keys(BEAT_QUEST_LIMIT.base), a = beatQuestArmorTierOf(it), b = beatQuestArmorTierOf(x);
+  return worn.has(x.uid) ? '装備中' : !b ? '前の装備' : a !== b ? `ランク${BEAT_QUEST_LIMIT_ROMA[b] || b}` : order.indexOf(beatQuestGcRarity(x)) < order.indexOf(beatQuestGcRarity(it)) ? 'レア度が下' : x.lock ? '鍵つき' : '';
+};
+// 同じ種類の品を [{ x, why }] で。使える物が先。その中は、凸の少ない・レア度の低い・強化の少ない物が先。着け方が読めない時・装備ランクの無い品は []
+const beatQuestGcMats = (s, record, uid) => {
+  const it = s.gear.items.find((x) => x.uid === uid), order = Object.keys(BEAT_QUEST_LIMIT.base); if (!record || !it || !beatQuestGcKind(it) || !beatQuestArmorTierOf(it)) return [];
   const worn = beatQuestGcWorn(s, record), other = s.slotWorn?.gear, dup = (x) => beatQuestGcDup(s.farm, x.uid);
   if (other?.failed.length) return [];
   if (other) for (const id of other.owners.keys()) worn.add(id);
-  return s.gear.items.filter((x) => x !== it && beatQuestGcItem(x.base) === beatQuestGcItem(it.base) && !x.lock && !worn.has(x.uid)).sort((a, b) => dup(a) - dup(b) || (a.plus || 0) - (b.plus || 0) || order.indexOf(beatQuestGcRarity(a)) - order.indexOf(beatQuestGcRarity(b)));
+  return s.gear.items.filter((x) => x !== it && beatQuestGcItem(x.base) === beatQuestGcItem(it.base)).map((x) => ({ x, why: beatQuestGcMatNo(worn, it, x) }))
+    .sort((a, b) => !!a.why - !!b.why || dup(a.x) - dup(b.x) || order.indexOf(beatQuestGcRarity(a.x)) - order.indexOf(beatQuestGcRarity(b.x)) || (a.x.plus || 0) - (b.x.plus || 0));
 };
-// 重ねて増える数。材料のレア度が上なら1つ多い(武器と同じ)
-const beatQuestGcDupAdd = (s, it, mat) => { const o = Object.keys(BEAT_QUEST_ARM_GROW.rarity); return (o.indexOf(beatQuestGcRarity(mat)) > o.indexOf(beatQuestGcRarity(it)) ? 2 : 1) + beatQuestGcDup(s.farm, mat.uid); };
-// 重ねる。材料は袋から消え、まだ渡していない品(gearOwed)に同じ uid が残っていれば、それも消す(後でもう一度入らないように)。{ gear, farm } か null
+const beatQuestGcFodder = (s, record, uid) => beatQuestGcMats(s, record, uid).filter((m) => !m.why).map((m) => m.x);
+// 限界突破。1つで1凸・材料の凸も足す。材料は袋から消え、まだ渡していない品(gearOwed)に同じ uid が残っていれば、それも消す(後でもう一度入らないように)。{ gear, farm } か null
 const beatQuestGcFuse = (s, record, uid, matUid) => {
-  const it = s.gear.items.find((x) => x.uid === uid), mat = beatQuestGcFodder(s, record, uid).find((x) => x.uid === matUid), have = beatQuestGcDup(s.farm, uid), max = BEAT_QUEST_ARM_GROW.dupMax;
-  if (!it || !mat || !s.farmOk || !beatQuestGcOn() || have >= max) return null;
-  const farm = beatQuestGcDupSet(s.farm, uid, Math.min(max, have + beatQuestGcDupAdd(s, it, mat)), matUid);
+  const it = s.gear.items.find((x) => x.uid === uid), mat = beatQuestGcFodder(s, record, uid).find((x) => x.uid === matUid), have = beatQuestGcDup(s.farm, uid), max = BEAT_QUEST_LIMIT.max;
+  if (!it || !mat || !s.farmOk || have >= max) return null;
+  const farm = beatQuestGcDupSet(s.farm, uid, Math.min(max, have + 1 + beatQuestGcDup(s.farm, matUid)), matUid);
   const { gearOwed: _o, ...raw } = farm.raw, owed = beatQuestGcOwed(farm).filter((x) => !(x && x.uid === matUid));
   return { gear: { items: s.gear.items.filter((x) => x.uid !== matUid) }, farm: { ...farm, raw: owed.length ? { ...raw, gearOwed: owed } : raw } };
 };
-// 同じ品が無い時: その場所のボスの素材3つを1つの代わりにする。場所の無い品(第2章からの品など)はできない
+// 同じ品が無い時: その場所のボスの素材で1凸(数はレア度で決まる・BEAT_QUEST_LIMIT.loot)。場所の無い品(第2章からの品など)はできない
 const beatQuestGcLootOf = (it) => (BEAT_QUEST_MAT_SETS[beatQuestGcSetOf(beatQuestGcItem(it.base))] || [])[1] || '';
 const beatQuestGcFuseLoot = (s, uid) => {
-  const it = s.gear.items.find((x) => x.uid === uid), id = it ? beatQuestGcLootOf(it) : '', have = beatQuestGcDup(s.farm, uid);
-  if (!id || !s.farmOk || !beatQuestGcOn() || have >= BEAT_QUEST_ARM_GROW.dupMax || ((s.farm.mats && s.farm.mats[id]) || 0) < BEAT_QUEST_FUSE_LOOT) return null;
-  return { farm: beatQuestGcDupSet({ ...s.farm, mats: beatQuestMatsAdd(s.farm.mats, { [id]: BEAT_QUEST_FUSE_LOOT }, -1) }, uid, have + 1) };
+  const it = s.gear.items.find((x) => x.uid === uid), id = it && beatQuestArmorTierOf(it) ? beatQuestGcLootOf(it) : '', have = beatQuestGcDup(s.farm, uid), need = id ? BEAT_QUEST_LIMIT.loot[beatQuestGcRarity(it)] : 0;
+  if (!id || !need || !s.farmOk || have >= BEAT_QUEST_LIMIT.max || ((s.farm.mats && s.farm.mats[id]) || 0) < need) return null;
+  return { farm: beatQuestGcDupSet({ ...s.farm, mats: beatQuestMatsAdd(s.farm.mats, { [id]: need }, -1) }, uid, have + 1) };
 };
 
 // ── 刻印を移す ──

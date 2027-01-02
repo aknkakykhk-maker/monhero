@@ -542,7 +542,7 @@ const BQ_PRACTICE = { flow: null, owner: null, visited: false, lastPage: null, a
 const beatQuestPracticeShowing = () => !!(BQ_PRACTICE.active || (BQ_PRACTICE.flow?.manual && BQ_PRACTICE.flow.stage!=='fight' && !document.querySelector('[data-beat-quest-howto]')));
 const beatQuestPracticeGear = (s, story) => {
   if (!s?.party?.members || !story?.cleared?.includes(1) || beatQuestNoGear()) return null;
-  const team = beatQuestFieldParty(s.party, s.starter).members, gc = BEAT_QUEST_GEAR_BAG.get(), layout = beatQuestStoryEquipRead(s.storyEquipRaw, gc);
+  const team = beatQuestFieldParty(s.party, s.starter).members, gc = beatQuestBagNow(s), layout = beatQuestStoryEquipRead(s.storyEquipRaw, gc);
   if (!layout.ok) return null;
   const rows = layout.record.members, used = new Set(Object.values(rows).flatMap(r => [r.armor,...r.acc]).filter(Boolean));
   // 別の仲間から奪わない。すでに装備している物も外さない。相性・系列の判定は装備画面と同じ。
@@ -916,7 +916,7 @@ const BeatQuestPracticeCoach = () => {
   React.useEffect(() => {
     let alive=true, story=null, lastS=null, lastGc=null, lastStory=null, plan=null, timer=0, prev='', ask=false;
     const readStory=()=>{ void beatQuestStoryLoad().then(v=>{ if(alive){story=v;tick();} }); };
-    const cache = s => { const gc=BEAT_QUEST_GEAR_BAG.get(); if (s!==lastS || gc!==lastGc || story!==lastStory) {lastS=s;lastStory=story;lastGc=gc;plan=beatQuestPracticeGear(s,story);} return plan; };
+    const cache = s => { const gc=beatQuestBagNow(s); if (s!==lastS || gc!==lastGc || story!==lastStory) {lastS=s;lastStory=story;lastGc=gc;plan=beatQuestPracticeGear(s,story);} return plan; };
     let cacheState=null, cacheStory=null, choices={}, tripClear=false, tripChecked=0, tripChecking=false, tripState=null, tripStory=null, tripWeek=null, tripWeekClear=false;
     const checkTrip=(s)=>{
       if (tripState!==s || tripStory!==story) {tripState=s;tripStory=story;tripClear=false;tripWeekClear=false;tripChecked=0;}

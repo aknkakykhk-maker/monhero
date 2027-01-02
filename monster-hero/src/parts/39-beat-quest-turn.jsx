@@ -1838,14 +1838,15 @@ const beatQuestGearPct = (n) => Math.round(n * 100);
 //   flat … 固定値の、強化1段の増分(+10 まで。+11 からは BEAT_QUEST_ARMOR_FIXED_GROWTH.plus)。いちばん大きい数字は、1段ごとに必ず1つ以上増える
 //   rank … アクセの固定値の、装備ランクの足し増し 1+rank×(位−1)÷位(体の防具は、表の伸びがもう大きいので足さない)
 //   pct・insc … 土台の割合と刻印の、装備ランクの伸び 1+□×√(位−1)。上の位ほどゆるやか
+//   dup … 土台の割合と刻印の、限界突破1凸の伸び(強化は能力・凸は割合と刻印と強化の上限。社長 r1226-948)
 // 今週のボス(ランキングの点になる)と、印を切ってある防具とアクセ作り(39-beat-quest-gear-craft.jsx)は、前の伸び(WEEK)のまま
-const BEAT_QUEST_GEAR_GROW = Object.freeze({ fxPlus: 0.06, fxStar: 0.075, fxMax: 1.8, flat: 0.08, rank: 0.5, pct: 0.35, insc: 0.15 });
-const BEAT_QUEST_GEAR_GROW_WEEK = Object.freeze({ week: true, fxPlus: 0.035, fxStar: 0.075, fxMax: 1.5, flat: 0.02, rank: 0, pct: 0, insc: 0 });
+const BEAT_QUEST_GEAR_GROW = Object.freeze({ fxPlus: 0.06, fxStar: 0.075, fxMax: 1.8, flat: 0.08, rank: 0.5, pct: 0.35, insc: 0.15, dup: 0.04 });
+const BEAT_QUEST_GEAR_GROW_WEEK = Object.freeze({ week: true, fxPlus: 0.035, fxStar: 0.075, fxMax: 1.5, flat: 0.02, rank: 0, pct: 0, insc: 0, dup: 0 });
 const beatQuestGearRankMul = (it, per) => 1 + per * Math.sqrt(Math.max(1, beatQuestArmorTierOf(it) || 1) - 1);
 const beatQuestGearBaseFxMul = (it, G = BEAT_QUEST_GEAR_GROW) => {
   const p = Math.max(0, Math.min(BEAT_QUEST_FORGE.plusMax, Math.floor(Number(it && it.plus)) || 0));
   const s = Math.max(0, Math.min(BEAT_QUEST_FORGE.starMax - 1, (Math.floor(Number(it && it.star)) || 1) - 1));
-  return Math.min(G.fxMax, 1 + G.fxPlus * p + G.fxStar * s) * beatQuestGearRankMul(it, G.pct);
+  return Math.min(G.fxMax, 1 + G.fxPlus * p + G.fxStar * s) * beatQuestGearRankMul(it, G.pct) * (1 + G.dup * beatQuestGearDupOf(it));
 };
 // 守り(guardUp)の積み具合 1〜1.5。ダメージの足し算の上限を下げるのに使う(守りを積むほど攻めの上限が下がる)。受けるダメージは防御の数で減る(beatQuestStatsWithFx)
 const beatQuestGuardDiv = (guardUp) => Math.min(BEAT_QUEST_GEAR_CAP.guardDiv, 1 + Math.max(0, Number.isFinite(guardUp) ? guardUp : 0));
@@ -3471,12 +3472,14 @@ const BEAT_QUEST_FORGE = Object.freeze({
 // 防具の強化費用・成功率は専用武器と同じ。旧品・ダンジョンの上限はそのまま。
 // 段が伸ばすのは体力・防御の土台だけ。攻撃・素早さ・狙われやすさ・割合・特殊効果は段/レアで増やさない。
 const BEAT_QUEST_ARMOR_FIXED_GROWTH = Object.freeze({ plus: 0.02, star: 0.15, stepFallback: 0.08, rarity: Object.freeze({ N: 0, U: 0.03, R: 0.06, L: 0.09 }) });
-const beatQuestGearPlusMaxOf = (it) => (beatQuestArmorTierOf(it) ? 10 + 2 * (beatQuestArmorTierOf(it) - 1) : BEAT_QUEST_FORGE.plusMax);
-// 読む時の上限は、第2章からの育つ道(39-beat-quest-weapon.jsx の BEAT_QUEST_DEEP)で育てた分まで
-const beatQuestGearPlusReadOf = (it) => beatQuestGearPlusMaxOf(it) + (beatQuestArmorTierOf(it) && typeof BEAT_QUEST_DEEP === 'object' ? BEAT_QUEST_DEEP.plus : 0);
+// 強化の上限は、武器と同じ表(レア度と凸・39-beat-quest-weapon.jsx の BEAT_QUEST_LIMIT)。装備ランクの無い前の品は +10 のまま(限界突破もしない)
+const beatQuestGearDupOf = (it) => (beatQuestArmorTierOf(it) && Number.isFinite(it.dup) ? Math.max(0, Math.min(BEAT_QUEST_LIMIT.max, Math.floor(it.dup))) : 0);
+const beatQuestGearPlusMaxOf = (it) => (beatQuestArmorTierOf(it) ? beatQuestLimitTop(beatQuestArmorRarityOf(it), beatQuestGearDupOf(it)) : BEAT_QUEST_FORGE.plusMax);
+// 袋と控えに書いてよい強化の数。前の版は、これを超える品が1つでもあると袋を全部読めなくなるので、**この式は変えない**。
+//   これより上に育てた品の本当の数は、周回の記録の gearPlus に持つ(39-beat-quest-gear-craft.jsx の beatQuestGearLower・beatQuestGearLift)
+const beatQuestGearPlusReadOf = (it) => (beatQuestArmorTierOf(it) ? 10 + 2 * (beatQuestArmorTierOf(it) - 1) + 20 : BEAT_QUEST_FORGE.plusMax);
 const beatQuestGearForgeQuote = (it) => {
-  const deep = beatQuestArmorTierOf(it) && typeof beatQuestDeepPlus === 'function' ? beatQuestDeepPlus() : 0, max = beatQuestGearPlusMaxOf(it) + deep;
-  const plus = it && Number.isFinite(it.plus) ? Math.max(0, Math.min(beatQuestGearPlusReadOf(it), Math.floor(it.plus))) : 0;
+  const max = beatQuestGearPlusMaxOf(it), plus = it && Number.isFinite(it.plus) ? Math.max(0, Math.min(beatQuestArmorTierOf(it) ? BEAT_QUEST_LIMIT_READ : BEAT_QUEST_FORGE.plusMax, Math.floor(it.plus))) : 0;
   if (plus >= max) return { plus, max, cost: 0, rate: 0 };
   const cost = BEAT_QUEST_FORGE.cost[plus] || 2 * (plus + 1);
   return { plus, max, cost, rate: 1 }; // 強化は失敗しない(社長 r1226-950)
@@ -3558,7 +3561,7 @@ const beatQuestInscBattlePct = (insc, it = {}, grow = BEAT_QUEST_GEAR_GROW) => {
   const d = insc && BEAT_QUEST_INSC_BY_ID[insc.id];
   if (!d || !d.fx || !Number.isFinite(insc.v) || insc.v <= 0) return 0;
   const stars = Math.max(0, Math.min(BEAT_QUEST_FORGE.starMax - 1, (Number(it && it.star) || 1) - 1));
-  const mul = beatQuestPlusMul(it && it.plus) * (1 + BEAT_QUEST_FORGE.inscStarUp * stars) * beatQuestGearRankMul(it, grow.insc);
+  const mul = beatQuestPlusMul(it && it.plus) * (1 + BEAT_QUEST_FORGE.inscStarUp * stars) * beatQuestGearRankMul(it, grow.insc) * (1 + grow.dup * beatQuestGearDupOf(it));
   return Math.round(Math.min(d.max, insc.v) * mul * BEAT_QUEST_INSC_BATTLE_RATE * 10) / 10;
 };
 // 1品の効き目(強化こみ)。grow … 伸びの表(今週のボスは BEAT_QUEST_GEAR_GROW_WEEK)
