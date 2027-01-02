@@ -1,7 +1,7 @@
 // 遊びごとのプレイ時間の見た目(2027-01-02 社長 r1226-883・884)。自分の「記録」とフレンドのプロフィールで同じ部品を使う
 //   数と並びは 17-playtime-content.jsx の playtimeContentView。1番遊んだ遊びを大きく、残りは2列の小さい札
 const PLAYTIME_UI_CSS = `
-.pt{margin:0 3px 16px}.pt-sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;margin:2px 1px 10px;color:#cdd8cb;font-size:11px;font-weight:700;line-height:1.6}.pt-sum b{margin-left:5px;color:#fff6dc;font-size:13px;font-weight:900;font-variant-numeric:tabular-nums}
+.pt{margin:0 8px 16px}.pt-sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;margin:2px 1px 10px;color:#cdd8cb;font-size:11px;font-weight:700;line-height:1.6}.pt-sum b{margin-left:5px;color:#fff6dc;font-size:13px;font-weight:900;font-variant-numeric:tabular-nums}
 .pt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 8px}
 .pt-c{position:relative;isolation:isolate;display:flex;min-width:0;min-height:62px;flex-direction:column;justify-content:flex-end;overflow:hidden;padding:6px 9px 9px;border-radius:9px;background:#1b2c26;box-shadow:0 0 0 1.5px #0a0d0c,0 0 0 3px #6f857a,0 0 0 4.5px #0a0d0c}
 .pt-c>.bg{position:absolute;z-index:-2;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}.pt-c>.cut{position:absolute;z-index:-2;right:-6px;top:50%;width:auto;height:112%;max-width:none;transform:translateY(-50%)}
@@ -14,7 +14,7 @@ const PLAYTIME_UI_CSS = `
 .pt-c.wide{grid-column:1/-1}
 .pt-before{display:flex;min-height:36px;align-items:center;justify-content:space-between;gap:8px;margin-top:11px;padding:4px 10px;border-radius:7px;background:linear-gradient(#0b1512,#16241f);box-shadow:inset 0 1px 3px #000,0 0 0 1px #47574f;color:#cdd8cb;font-size:11px;font-weight:700}.pt-before b{color:#fff6dc;font-size:13px;font-weight:900;font-variant-numeric:tabular-nums}
 .pt-show{margin-top:12px}.pt-show p{margin-top:5px;color:#cdd8cb;font-size:11px;font-weight:700;line-height:1.5}
-@media(max-width:359px){.pt{margin-inline:1px}.pt-c{padding-inline:7px}.pt-c:not(.top) b{font-size:11px}.pt-c:not(.top) strong{font-size:13px}}
+@media(max-width:359px){.pt-c{padding-inline:7px}.pt-c:not(.top) b{font-size:11px}.pt-c:not(.top) strong{font-size:13px}}
 @media(orientation:landscape) and (max-height:600px){.pt-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.pt-c.top{min-height:96px}.pt-c.wide{grid-column:auto}}
 `;
 // 1枚の札。まだ遊んでいない遊びも、同じ場所に「―」で出す
