@@ -72,6 +72,9 @@ const homeSignDive = (sign, kind, from = null) => {
     run(rig, zooming); const on = HOME_DIVE_START_MS / total, off = HOME_DIVE_COVER_MS / total; // 人物は、覆い終える時には画面の外。広い画面で端が残っても消えるように、終わりで薄くする
     run(rig, [{ opacity: .01, offset: 0 }, { opacity: .01, offset: on - .0001 }, { opacity: 1, offset: on }, { opacity: 1, offset: off * .86 }, { opacity: back ? 1 : 0, offset: off }, { opacity: back ? 1 : 0, offset: 1 }]);
   };
+  // 使い回す絵(homeDiveArt)は、片づける時に部品から外す。入れたままだと、絵 → この部品 → 動きの片づけ(clear)→ followers とつながって、前の HOME が丸ごと(部品約220個と監視)残る(2027-01-03)。
+  // 片づけは2回呼ばれる事があるので、もう次の動きが使っている絵には触らない
+  const freeArt = () => { const img = homeDiveArt[kind]; if (img && box.contains(img)) img.remove(); };
   try {
     document.body.appendChild(box);
     const back = layer(R, 1.6), img = homeDiveArt[kind], veil = document.createElement('div'), soft = (to) => { const g = `linear-gradient(${to},#0000,#000 ${F * 100}%,#000 ${100 - F * 100}%,#0000)`; return `display:block;width:100%;height:100%;-webkit-mask-image:${g};mask-image:${g}`; };
@@ -93,8 +96,8 @@ const homeSignDive = (sign, kind, from = null) => {
     });
     appear(pair, HOME_DIVE_START_MS + 34, HOME_DIVE_START_MS + 35, 1, 0);
     if (from !== null) [...moves, ...box.getAnimations({ subtree: true })].forEach((m) => { m.startTime = from; });
-  } catch (error) { moves.forEach((m) => m.cancel()); box.remove(); still(); return null; }
-  const clear = () => { moves.forEach((m) => m.cancel()); undos.forEach((u) => u && u()); box.remove(); };
+  } catch (error) { moves.forEach((m) => m.cancel()); box.remove(); freeArt(); still(); return null; }
+  const clear = () => { moves.forEach((m) => m.cancel()); undos.forEach((u) => u && u()); box.remove(); freeArt(); };
   let landed = false;
   return {
     drop: () => { still(); clear(); },

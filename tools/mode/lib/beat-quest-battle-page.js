@@ -28,7 +28,8 @@ module.exports = async (main) => {
     // 全部きれいに叩く手(曲の時計を読んで指を置く。beat-quest-turn-shots.js と同じ手)
     const TS = fs.readFileSync(path.join(__dirname, '..', 'beat-quest-turn-shots.js'), 'utf8'), a0 = TS.indexOf('const HANDS = ([from, notesIn]) => {');
     const HANDS = new Function(TS.slice(a0, TS.indexOf('\n};', a0) + 3).replace('    requestAnimationFrame(step);\n  };', '    if (area.isConnected) requestAnimationFrame(step);\n  };').replace(/^([^\n]*\n)[\s\S]*?const notes = /, "$1  const songNow = () => { const h = window.__mhTestHooks, m = h && h.rhythmSongMs ? h.rhythmSongMs() : null; return m == null ? -1e9 : m; };\n  const notes = ") + ';return HANDS')();
-    if (CPU > 1) await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: CPU });
+    // slow(12) … 途中から12倍遅くする / slow(0) … --cpu の速さへ戻す
+    const cdp = await page.context().newCDPSession(page), slow = (rate) => cdp.send('Emulation.setCPUThrottlingRate', { rate: rate || CPU }); if (CPU > 1) await slow(0);
     const has = (s) => ev((x) => !!document.querySelector(x)?.getClientRects().length, s);
     const coach = () => ev(() => { for (const s of ['[data-beat-quest-coach-next]', '[data-beat-quest-play-gate-next]', '[data-beat-quest-loot-skip-yes],body:not(:has([data-beat-quest-loot-skip-yes])) [data-beat-quest-result-skip]', '[data-beat-quest-result-next]']) document.querySelector(s)?.click(); });
     // 1手を、画面のボタンから本物の演奏で行う。叩かない(成績はここでは見ない)
@@ -41,6 +42,6 @@ module.exports = async (main) => {
     const gauge = () => ev(() => BEAT_QUEST_STORE.update((s) => ({ battle: { ...s.battle, members: s.battle.members.map((m) => ({ ...m, x: 100 })) } })));
     const shot = async (name) => { if (!SHOTS) return; fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `${name}-${W}x${H}.jpg`), type: 'jpeg', quality: 86 }); };
     const notes = () => page.waitForFunction(() => window.__mhTestHooks.rhythmSongMs && window.__mhTestHooks.rhythmSongMs() !== null, null, { timeout: 30000 }).then(() => ev(() => JSON.parse(JSON.stringify(window.__mhTestHooks.rhythmNotes())))); // 曲が動き出すのを待って、譜面を読む
-    await main({ page, must, ev, wait, click, has, coach, begin, fresh, tough, until, gauge, notes, shot, HANDS, ATK, DEF, argOf, W, H, SHOTS });
+    await main({ page, must, ev, wait, click, has, coach, begin, fresh, tough, until, gauge, notes, shot, slow, HANDS, ATK, DEF, argOf, W, H, SHOTS });
   } catch (e) { bad++; console.log('NG: ' + String((e && e.message) || e).slice(0, 500)); } finally { await browser.close(); server.close(); console.log(bad ? `NG ${bad}件` : 'すべて OK'); process.exit(bad ? 1 : 0); }
 };
