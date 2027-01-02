@@ -15,19 +15,17 @@ const BEAT_QUEST_IDLE_T = 10200;
 const BEAT_QUEST_IDLE_KINDS = Object.freeze({
   jelly: { n: 4, sx: -0.03, sy: 0.055, sway: 1.4, wob: 0.006, act: 'hop' }, breathe: { n: 3, sx: 0.014, sy: 0.048, sway: 1.5, act: 'shake' }, hop: { n: 4, sx: -0.032, sy: 0.052, sway: 1.2, wob: 0.014, act: 'tilt' },
   slab: { n: 2, sx: 0, sy: 0.00001 /* 0 にすると割り算ができない */, sway: 0.5, lift: 0.03, act: 'rock' }, // 板(モノリス)。伸び縮みさせない
-  heavy: { n: 2, sx: 0.016, sy: 0.034, sway: 1.5, act: 'stomp' }, sway: { n: 3, sx: 0.006, sy: 0.034, sway: 2.2, act: 'stretch' }, hover: { n: 3, sx: 0.008, sy: 0.03, sway: 1.2, lift: 0.035, act: 'rise' }, glide: { n: 3, sx: 0.008, sy: 0.032, sway: 1.5, lift: 0.03, act: 'rise' }, drift: { n: 2, sx: 0.004, sy: 0.02, sway: 1.3, lift: 0.035, act: 'tilt' }, swim: { n: 3, sx: -0.01, sy: 0.03, sway: 2, lift: 0.03, act: 'stretch' },
+  stamp: { n: 4, sx: -0.022, sy: 0.04, sway: 2, wob: 0.004, act: 'stamp' }, // 竜の荒さ(ミタラシ)。モッチーより硬く弾み、足を踏みならす
 });
 // しぐさ。[進み(0〜1), 値] の点をなめらかにつなぐ。ms 長さ / y 跳ねる高さ / sy 縦の伸び(横は sx。書かなければ逆へ 0.6倍) / rot 傾き / skew 上だけ左右へ / tail 部位の揺れを何倍にするか
 const BEAT_QUEST_IDLE_ACTS = Object.freeze({
   hop: { ms: 1250, y: [[0, 0], [0.22, 0], [0.43, 0.11], [0.64, 0], [1, 0]], sy: [[0, 0], [0.18, -0.11], [0.33, 0.08], [0.5, 0.02], [0.63, 0.04], [0.71, -0.14], [0.84, 0.06], [0.93, -0.02], [1, 0]] },
   shake: { ms: 1400, sy: [[0, 0], [0.16, -0.045], [0.3, -0.02], [0.74, -0.015], [0.87, 0.045], [1, 0]], rot: (u) => 1.6 * Math.sin(u * Math.PI * 2 * 6.5 + 0.9) * Math.sin(Math.PI * Math.max(0, Math.min(1, (u - 0.14) / 0.64))), skew: (u) => 5.4 * Math.sin(u * Math.PI * 2 * 6.5) * Math.sin(Math.PI * Math.max(0, Math.min(1, (u - 0.14) / 0.64))) ** 0.7, tail: [[0, 1], [0.2, 1.3], [0.8, 1.45], [1, 1]] },
   tilt: { ms: 1500, rot: [[0, 0], [0.1, -2], [0.32, 11], [0.56, 11.5], [0.74, -4.5], [0.87, 1.4], [1, 0]], sy: [[0, 0], [0.3, -0.03], [0.56, -0.04], [0.74, 0.1], [0.86, -0.04], [1, 0]] },
-  stomp: { ms: 1500, sy: [[0, 0], [0.3, 0.04], [0.5, 0.05], [0.62, -0.05], [0.75, 0.012], [1, 0]], skew: [[0, 0], [0.3, 1.6], [0.5, 1.8], [0.62, 0], [1, 0]], sx: [[0, 0], [0.5, 0.012], [0.62, 0.02], [1, 0]] },
+  stamp: { ms: 1500, y: [[0, 0], [0.1, 0.035], [0.2, 0], [0.36, 0], [0.5, 0.06], [0.64, 0], [1, 0]], sy: [[0, 0], [0.1, 0.02], [0.22, -0.07], [0.34, 0.01], [0.5, 0.03], [0.67, -0.1], [0.82, 0.03], [1, 0]], rot: [[0, 0], [0.1, 4], [0.24, 2], [0.5, -5], [0.67, -2], [1, 0]], tail: [[0, 1], [0.15, 2.6], [0.75, 2.6], [1, 1]] },
   rock: { ms: 1900, rot: [[0, 0], [0.22, -3.5], [0.5, 3], [0.74, -1.2], [1, 0]], y: [[0, 0], [0.3, 0.02], [0.6, 0.015], [1, 0]] },
-  stretch: { ms: 1500, sy: [[0, 0], [0.2, -0.04], [0.5, 0.07], [0.68, 0.06], [0.84, -0.02], [1, 0]], rot: [[0, 0], [0.5, 3], [0.68, -3], [1, 0]], tail: [[0, 1], [0.5, 1.4], [1, 1]] },
-  rise: { ms: 1500, y: [[0, 0], [0.2, -0.01], [0.5, 0.06], [0.68, 0.055], [1, 0]], sy: [[0, 0], [0.2, -0.03], [0.5, 0.03], [1, 0]], sx: [[0, 0], [0.5, 0.02], [1, 0]], tail: [[0, 1], [0.35, 1.5], [0.7, 1.4], [1, 1]] },
 });
-const BEAT_QUEST_IDLE_KIND_OF = Object.freeze({ Mitarashi: 'jelly', Monol: 'slab' }); // 本編と違う型にする子
+const BEAT_QUEST_IDLE_KIND_OF = Object.freeze({ Mitarashi: 'stamp', Monol: 'slab' }); // 本編と違う型にする子
 const beatQuestIdleKind = (sp) => { const r = typeof MONSTER_IDLE_RIGS === 'object' && Object.hasOwn(MONSTER_IDLE_RIGS, sp) ? MONSTER_IDLE_RIGS[sp] : null; return BEAT_QUEST_IDLE_KINDS[BEAT_QUEST_IDLE_KIND_OF[sp] || (r ? r.body : 'breathe')] || BEAT_QUEST_IDLE_KINDS.breathe; };
 // ── 足を止めて立つ子(四つ足など)の動き。社長 r1226-870「ライガーだけ違和感」 ──
 // 1枚のまま伸び縮みさせると、足がゴムに見える。体を横の帯に分け、feet より下は止めたまま、胸 → 首 → 頭の順に、下の帯の続きへ少しずつ動きを足す(帯の境目は、いつもつながる)
@@ -37,12 +35,6 @@ const beatQuestIdleKind = (sp) => { const r = typeof MONSTER_IDLE_RIGS === 'obje
 // 手で武器を持つ子の頭は回さない(頭の横にある武器や手が、体から離れるため)。横ずれと上下だけなら、同じ高さの物は、いっしょに動く
 const BEAT_QUEST_IDLE_SPINES = Object.freeze({
   Tiger: { s: 'beast', x: 0.5, feet: 0.645, chest: 0.545, chin: 0.452, tail: [[0.655, 0.56], [0.69, 0.567], [0.725, 0.565], [0.76, 0.555], [0.795, 0.537], [0.83, 0.513], [0.865, 0.483], [0.9, 0.45]] },
-  Golem: { s: 'heavy', x: 0.5, feet: 0.66, chest: 0.36, chin: 0.25, cut: false }, // 腕を切り分けて揺らすと、肩の境目に段が見える
-  Ham: { s: 'stand', x: 0.5, feet: 0.82, chest: 0.62, chin: 0.47 }, Pixie: { s: 'stand', x: 0.5, feet: 0.64, chest: 0.42, chin: 0.325 }, Mia: { s: 'stand', x: 0.5, feet: 0.66, chest: 0.43, chin: 0.3 }, Pandora: { s: 'stand', x: 0.5, feet: 0.68, chest: 0.43, chin: 0.32 },
-  Kyubi: { s: 'stand', x: 0.52, feet: 0.74, chest: 0.43, chin: 0.33 }, Orihime: { s: 'stand', x: 0.5, feet: 0.76, chest: 0.45, chin: 0.33 }, Eiki: { s: 'stand', x: 0.5, feet: 0.74, chest: 0.4, chin: 0.2 },
-  Zan: { s: 'stand', x: 0.5, feet: 0.66, chest: 0.44, chin: 0.28 }, Illumine: { s: 'stand', x: 0.5, feet: 0.74, chest: 0.42, chin: 0.33 }, Dreamy: { s: 'stand', x: 0.47, feet: 0.76, chest: 0.45, chin: 0.27 },
-  Undine: { s: 'swim', x: 0.5, feet: 0.8, chest: 0.42, chin: 0.255 }, Snegurochka: { s: 'swim', x: 0.5, feet: 0.8, chest: 0.46, chin: 0.285 }, Yaobikuni: { s: 'swim', x: 0.5, feet: 0.8, chest: 0.42, chin: 0.24 },
-  MelWhip: { s: 'ride', x: 0.52, feet: 0.7, chest: 0.5, chin: 0.37 }, Yggdrasil: { s: 'ride', x: 0.5, feet: 0.6, chest: 0.47, chin: 0.37 }, Melody: { s: 'ride', x: 0.5, feet: 0.86, chest: 0.66, chin: 0.5 }, Kuromy: { s: 'ride', x: 0.52, feet: 0.86, chest: 0.68, chin: 0.56 }, // 乗り物・ケーキ・いちごの下の方は止める
 });
 const beatQuestIdleSpine = (sp) => (!beatQuestPuppetOf(sp) && Object.hasOwn(BEAT_QUEST_IDLE_SPINES, sp) ? BEAT_QUEST_IDLE_SPINES[sp] : null);
 // n 息の回数・lift 頭の上がる高さ(絵の中の割合)・wide 胸の横のふくらみ・late 頭が胸に遅れる時間(くり返しの中の割合) / lean ゆっくりした体重移動(胸と首の傾き。度)・nod 首のかしげ(度) / bars 胸と首の帯の数
@@ -50,10 +42,6 @@ const beatQuestIdleSpine = (sp) => (!beatQuestPuppetOf(sp) && Object.hasOwn(BEAT
 const BEAT_QUEST_IDLE_STANDS = Object.freeze({
   // しっぽ: tail 先の振れ(度)・m 1周の往復(4回 = 1往復2.55秒)・lag 節ごとの遅れ・swing 振れの大きさ(首をふる間は控え、済んでから1回大きく。その後は止まる間)
   beast: { n: 3, lift: 0, wide: 0, /* 胸と首は伸び縮みさせない(社長 r1226-875) */ late: 0.018, lean: 2.6, nod: 0.8, bars: [3, 5], shake: 6.4, slide: 11, deep: 0, ms: 1600, tail: 32, m: 4, lag: 0.0062, swing: [[0, 0.04], [0.09, 0.5], [0.22, 0.55], [0.34, 0.4], [0.47, 0.5], [0.55, 0.2], [0.63, 0.25], [0.7, 1], [0.8, 1], [0.9, 0.05], [1, 0.04]] },
-  stand: { n: 3, lift: 0.012, wide: 0.007, late: 0.014, lean: 2, nod: 0, bars: [3, 2], shake: 0, slide: 9, deep: 1.1, ms: 1900 },
-  heavy: { n: 2, lift: 0.012, wide: 0.007, late: 0.02, lean: 1.7, nod: 0, bars: [3, 2], shake: 0, slide: 5, deep: 1.2, ms: 2300 },
-  swim: { n: 3, lift: 0.012, wide: 0.004, late: 0.03, lean: 3, nod: 0, bars: [4, 2], shake: 0, slide: 8, deep: 1, ms: 1900 },
-  ride: { n: 3, lift: 0.012, wide: 0.006, late: 0.02, lean: 2.4, nod: 0, bars: [3, 2], shake: 0, slide: 7, deep: 1, ms: 1900 },
 });
 // t(0〜1)の形。lift 持ち上がり(0〜1。深呼吸はその上) / lean 体重移動 / turn 首の傾き(度) / slide 首の横ずれ(度)
 const beatQuestIdleStandAt = (S, t0, side) => {
@@ -87,8 +75,7 @@ const beatQuestIdlePose = (K, t, side) => {
   return [(K.lift ? K.lift * (0.5 - 0.5 * Math.cos(t * K.n * pi)) * calm : 0) + (on ? beatQuestIdleTween(A.y, u) : 0), (K.sway * Math.sin(t * pi * 2) * calm + (on ? beatQuestIdleTween(A.skew, u) : 0)) * side, (on ? beatQuestIdleTween(A.rot, u) : 0) * side, 1 + b * k + sx, 1 + b + sy, on ? beatQuestIdleTween(A.tail, u, 1) : 1];
 };
 const BEAT_QUEST_IDLE_KEYS = 200; // 1本のくり返しを、いくつの形で書くか(およそ50ms に1つ。間は画面がなめらかにつなぐ)
-const BEAT_QUEST_IDLE_SWING = Object.freeze({ wag: 1.85, swing: 1.3, swingIn: 1.3, flapL: 1, flapR: 1, twitch: 1.2, bob: 1.6, cape: 1 }); // 本編の戦いの待機の、何倍に揺らすか
-const BEAT_QUEST_IDLE_CALM = Object.freeze({ Ham: 0.65, Spooky: 0.55, Kuromy: 0.5 }); // 大きく揺らすと、切り分けの境目が輪郭に1px ほどの段になって見える子は、さらに小さく
+const BEAT_QUEST_IDLE_SWING = Object.freeze({ wag: 1.85, flapL: 1.2, flapR: 1.2, cape: 1 }); // 本編の戦いの待機の、何倍に揺らすか
 
 // ── 絵の切り分け(見えている姿の分だけ・1枚につき1度) ──
 // beatQuestBakeArt が、焼いた絵の URL ごとに作り方(make)を置いていく。体の後ろの装備(マント)がある時だけ、もう1度同じ絵を作り、後ろを分けて受け取る。無ければ、出ている絵からそのまま切り分ける
@@ -143,7 +130,7 @@ const beatQuestIdleCut = async ({ sp, side, art, bare }, front, back, plain, hel
   if (back) { const b = box(back); if (b) { const q = await out(back, [W / 2, (b[1] + (b[3] - b[1]) * 0.12) * H], { anim: 'cape', dur: 1700, delay: 0, layer: 'back' }); if (q) parts.push(q); } }
   for (const [i, q] of list.entries()) {
     const m = masks[i + 1], hit = worn(m), deep = hit > 0; if (deep && (hit > 0.6 || q.layer !== 'back' || !/^(wag|flapL|flapR|twitch)$/.test(q.anim) || !await underOf())) continue; await rest(); const [c, g] = cv(); put(g, m); await rest(); { const [e, x] = cv(); x.drawImage(c, 0, 0); x.globalCompositeOperation = 'destination-out'; put(x, masks[0]); if (deep) x.drawImage(under.gear, 0, 0); hg.drawImage(e, 0, 0); e.width = 0; }
-    await rest(); g.globalCompositeOperation = 'source-in'; await beatQuestIdleLay(g, deep ? under.body : front); const o = /(-?[\d.]+)%\s+(-?[\d.]+)%/.exec(q.origin), O = at(+o[1] / 100, +o[2] / 100), P = Q && Q.tail && q.anim === 'wag' ? Q.tail.map((v9) => at(...v9)) : null, v = await (P ? slice(c, O, P, { anim: q.anim, layer: q.layer }) : out(c, O, { anim: q.anim, amp: q.amp * (BEAT_QUEST_IDLE_CALM[sp] || 1), dur: q.dur, delay: q.delay, layer: q.layer })); c.width = 0; if (v) parts.push(v); await rest();
+    await rest(); g.globalCompositeOperation = 'source-in'; await beatQuestIdleLay(g, deep ? under.body : front); const o = /(-?[\d.]+)%\s+(-?[\d.]+)%/.exec(q.origin), O = at(+o[1] / 100, +o[2] / 100), P = Q && Q.tail && q.anim === 'wag' ? Q.tail.map((v9) => at(...v9)) : null, v = await (P ? slice(c, O, P, { anim: q.anim, layer: q.layer }) : out(c, O, { anim: q.anim, amp: q.amp, dur: q.dur, delay: q.delay, layer: q.layer })); c.width = 0; if (v) parts.push(v); await rest();
   }
   if (under) under.body.width = under.gear.width = 0; if (held) { const q = await out(held, [0, 0], { anim: 'held', layer: 'held' }); if (q) parts.push(q); await rest(); } if (!parts.length && !Q) { hole.width = 0; return null; }
   const [c, g] = cv(); await beatQuestIdleLay(g, front); g.globalCompositeOperation = 'destination-out'; await beatQuestIdleLay(g, hole); hole.width = 0;
@@ -248,7 +235,11 @@ const beatQuestIdleStart = (img, box, cut, sp, seen, again) => {
     for (const e of box.querySelectorAll('[data-seg]')) { const q = cut.parts[Number(e.dataset.seg)]; if (!tails.has(q)) tails.set(q, beatQuestIdleTailKeys(F, q.tail, g ? Math.min(1, Math.max(0.2, g.r / (B.unit * px * 0.03))) : 1)); run(e, tails.get(q)[Number(e.dataset.k)]); }
   }
   if (cut && box) for (const e of box.querySelectorAll('[data-i]')) { const q = cut.parts[Number(e.dataset.i)]; if (!q) continue; list.push(e.animate(beatQuestIdlePartKeys(q, K, side, cut.spine, bars.k ? bars.k.go(q.x + q.o[0], q.y + q.o[1]) : null), T)); soft.push(beatQuestIdleEase(e, new window.DOMMatrix(e.__bqPose || ''), 1400)); }
-  const loops = [...list]; list.push(...soft.filter(Boolean)); for (const a of list) { a.__bqIdle = true; a.pause(); } // 見える所に居ると分かってから動かす
+  const loops = [...list]; { // 浮く子の地面の影。場面が置いた影(.sh か、枠の ::before)を、体の高さに合わせる
+    const k = cut && box && cut.doll ? beatQuestPuppetShade(sp) : null, up = img.parentElement, sh = k && up && up.querySelector(':scope > .sh'), under = k && !sh && up ? getComputedStyle(up, '::before') : null;
+    try { if (sh) list.push(sh.animate(k, T)); else if (under && under.content !== 'none' && /gradient/.test(under.backgroundImage) && under.animationName === 'none') list.push(up.animate(k, { ...T, pseudoElement: '::before' })); } catch (_) { /* 影を動かせない端末では、そのまま */ }
+  }
+  list.push(...soft.filter(Boolean)); for (const a of list) { a.__bqIdle = true; a.pause(); } // 見える所に居ると分かってから動かす
   const o = { img, list, on: false, seen, gap: g, again }, end = beatQuestIdleAdd(o); let left = soft.filter(Boolean).length;
   // つなぎの動きが全部済んだら、くり返す動きを作り直す。足し合わせた事のある要素は、済んだ後も毎コマ画面の計算が走り続けるため(作り直すと、画面に重ねる側だけで回り、計算は0回になる)
   for (const a of soft) if (a) a.onfinish = () => { a.cancel(); o.list = o.list.filter((v) => v !== a); if (--left) return; o.list = o.list.map((v) => { if (!loops.includes(v)) return v; const n = v.effect.target.animate(v.effect.getKeyframes().map(({ transform, easing, offset }) => ({ transform, easing, offset })), v.effect.getTiming()); n.__bqIdle = true; n.currentTime = v.currentTime; if (!o.on) n.pause(); v.cancel(); return n; }); };
