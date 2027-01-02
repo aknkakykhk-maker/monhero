@@ -196,6 +196,11 @@ function MonsterHeroGame() {
   const playtimeRef = useRef(normalizePlaytime(null));
   // この端末で遊んだぶん(端末ごとのプレイ時間。17-release…jsx の PLAYTIME_DEVICE_KEY)。読み込むまでは null
   const playtimeDeviceRef = useRef(null);
+  // 遊びごとのプレイ時間(17-playtime-content.jsx)。own=この端末の控え・id は読み込みが済むまで空(空のあいだは保存しない)
+  const playtimeContentRef = useRef({ id: '', b: '', own: { s: null, c: {} }, rest: {} });
+  const playtimeContentNowRef = useRef('other'); // いま開いている遊び
+  const [playtimeContentInfo, setPlaytimeContentInfo] = useState(null); // 記録の画面に出す控え { rows, on }。プロフィールを開いた時だけ写す
+  const playtimeTickRef = useRef(null); // 遊びが替わった時に、そこまでの分を前の遊びへ足す口
   // 端末ごとのプレイ時間の保存先。localStorage に触れない環境では null(読み書きは黙って何もしない)
   const playtimeDeviceStorage = () => { try { return window.localStorage; } catch (error) { return null; } };
   const [playtimeView, setPlaytimeView] = useState(() => normalizePlaytime(null)); // プロフィールを開いたときだけ写す
@@ -647,6 +652,10 @@ function MonsterHeroGame() {
         longest: { day: value.longest.day, ms: Math.round(value.longest.ms) },
       }, false);
       if (playtimeDeviceRef.current) savePlaytimeDevice(playtimeDeviceStorage(), playtimeDeviceRef.current);
+      if (playtimeContentRef.current.id) {
+        storeSet(PLAYTIME_CONTENT_KEY, playtimeContentSaved(playtimeContentRef.current), false);
+        savePlaytimeContentCopy(playtimeDeviceStorage(), playtimeContentRef.current);
+      }
       sinceLastSave = 0;
     };
     const accumulate = () => {
@@ -659,8 +668,10 @@ function MonsterHeroGame() {
       playtimeRef.current = advancePlaytime(playtimeRef.current, delta, now);
       sinceLastSave += delta;
       if (playtimeDeviceRef.current) playtimeDeviceRef.current = { ...playtimeDeviceRef.current, ownMs: playtimeDeviceRef.current.ownMs + delta };
+      playtimeContentRef.current = { ...playtimeContentRef.current, own: advancePlaytimeContent(playtimeContentRef.current.own, playtimeContentNowRef.current, delta, now) };
       if (sinceLastSave >= PLAYTIME_SAVE_MS) persist();
     };
+    playtimeTickRef.current = accumulate;
     const onVisibility = () => {
       if (typeof document === 'undefined') return;
       if (document.visibilityState === 'visible') last = Date.now();
@@ -678,6 +689,10 @@ function MonsterHeroGame() {
       playtimeDeviceRef.current = { ...device, ownMs: device.ownMs + Math.max(0, Number(beforeLoadMs) || 0), since: device.since || playtimeRef.current.since };
       savePlaytimeDevice(playtimeDeviceStorage(), playtimeDeviceRef.current);
       last = Date.now();
+      // 遊びごとの控え。番号を読むだけで、無ければ作らない(作るのは今までの所)
+      const contents = await storeGet(PLAYTIME_CONTENT_KEY, null, false), breederId = await storeGet(BREEDER_ID_KEY, null, false);
+      if (disposed) return;
+      playtimeContentRef.current = startPlaytimeContent({ saved: contents, copy: loadPlaytimeContentCopy(playtimeDeviceStorage()), early: playtimeContentRef.current.own, deviceId: playtimeDeviceRef.current.deviceId, breederId: typeof breederId === 'string' ? breederId.trim() : '' });
     })();
     const timer = setInterval(accumulate, PLAYTIME_TICK_MS);
     if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisibility);
@@ -693,6 +708,7 @@ function MonsterHeroGame() {
   useEffect(() => {
     if (gameState !== 'PROFILE') return;
     setPlaytimeView({ ...playtimeRef.current });
+    if (PLAYTIME_CONTENT_RELEASE) setPlaytimeContentInfo({ rows: playtimeContentRowsOf(playtimeContentRef.current), on: null });
   }, [gameState]);
   const [onboardingName, setOnboardingName] = useState('');
   const [onboardingIcon, setOnboardingIcon] = useState(null);
@@ -3275,6 +3291,7 @@ function MonsterHeroGame() {
     await sending;
     // 端末ごとのプレイ時間(2台で遊ぶ人の合計を出すため)。表がまだ無ければ何もしない
     await sbUpsertFriendPlaytimeDevice(id, playtimeDeviceRef.current);
+    await friendsSyncPlay(id, playtimeContentRowsOf(playtimeContentRef.current));
   }, [friendsActive]);
   // プロフィールを開いたら、ほかの端末のぶんも合わせた合計を取りに行く(取れなければこの端末のぶんだけを出す)
   useEffect(() => {
@@ -3285,6 +3302,8 @@ function MonsterHeroGame() {
       if (!id || cancelled) return;
       const totals = await sbFetchFriendPlaytimeTotals([id]);
       if (!cancelled) setPlaytimeAllDevicesMs((totals[friendsSafeId(id)]?.devices || 0) > 1 ? totals[friendsSafeId(id)].seconds * 1000 : 0);
+      const play = await friendsFetchPlay(id); // 遊びごとの分も、ほかの端末の控えを合わせる
+      if (!cancelled && play) setPlaytimeContentInfo({ rows: mergePlaytimeContentRows(playtimeContentRowsOf(playtimeContentRef.current), play.mine), on: play.on });
     })();
     return () => { cancelled = true; };
   }, [gameState, friendsActive]);
@@ -7727,6 +7746,10 @@ function MonsterHeroGame() {
   const lastSpecialAudioRef = useRef(null);
   // ビートクエストの画面と、そのお話を読む間か。大きさはゲームの設定のまま(r1226-414)。専用の音量を選んでいる時だけ、決めを入れる(ここ)→ 場面の曲を決める(すぐ下)→ 同じ曲が続く時だけ合わせる(その後)の順を崩さない
   const bqTitleOpen = typeof useBeatQuestTitleOpen === 'function' ? useBeatQuestTitleOpen() : false; // 題の画面(モード選びの上に出る)
+  // いま開いている遊び(遊びごとのプレイ時間)。替わったら、そこまでの分を前の遊びへ足してから切り替える。描き直しは起こさない
+  const playtimeContentId = playtimeContentOf({ screen: gameState, novel: xmasNovelOpen, success: successScreenOpen, story: bq0AudioRoute || bq0MemoryRoute, raid: isRaidJackMode(runMode), raidRhythm: !!raidRhythm, raidCard: !!cardRaidChallenge,
+    play: rhythmPlay ? rhythmPlay.from : '', endless: rhythmPlay?.dungeonBack === 'RHYTHM_ENDLESS', questTitle: bqTitleOpen, rush: !!beatRush });
+  useEffect(() => { if (playtimeContentNowRef.current === playtimeContentId) return; playtimeTickRef.current?.(); playtimeContentNowRef.current = playtimeContentId; }, [playtimeContentId]);
   const bqMixOn = typeof BEAT_QUEST_MIX !== 'undefined' && !xmasNovelOpen && (gameState === 'RHYTHM_QUEST' || gameState === 'RHYTHM_HUB' || bqTitleOpen || bq0AudioRoute || bq0MemoryRoute);
   // ビートクエスト専用の音量(r1226-337)。「ゲームに合わせる」なら null。超省エネの間は、環境音も効果音と同じに消す
   const bqVolume = typeof useBeatQuestVolume === 'function' ? useBeatQuestVolume() : null;
@@ -25609,6 +25632,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             ownedItems={ownedItems}
             playtimeView={playtimeView}
             playtimeAllDevicesMs={playtimeAllDevicesMs}
+            playtimeContents={playtimeContentInfo?{...playtimeContentInfo,onShow:async(next)=>{const ok=await friendsSetPlayShow(await ensureBreederId(),next);if(ok)setPlaytimeContentInfo(info=>info?{...info,on:next}:info);return ok;}}:null}
             proHighScores={proHighScores}
             profileBattleMode={profileBattleMode}
             profileFrameId={profileFrameId}
