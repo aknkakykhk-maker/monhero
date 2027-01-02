@@ -1,0 +1,4 @@
+const path='/home/user/monhero/tools/node_modules/playwright',pw=require(path),L=pw.chromium.launch.bind(pw.chromium),M=process.env.MUT;
+const sub={A:[/const lift = setTimeout\(\(\) => \{[\s\S]*?\}, Math\.max\(0, end - 320\)\);/,"const lift = setTimeout(() => root.removeAttribute('data-bq-full'), end - 320); move(root, [{ opacity: 1 }, { opacity: 0 }], { duration: 160, delay: end - 170, easing: 'ease-in' });"],B:[/if \(beatQuestCalmDraw\) off = beatQuestCalmDraw\(draw\);else/,'if (false) {} else'],C:[/ \|\| doc\.querySelector\('\.mhqs\[data-bq-full\]'\)/,'']}[M];let hit=0;
+pw.chromium.launch=async(o)=>{const b=await L(o),np=b.newPage.bind(b);b.newPage=async(...a)=>{const p=await np(...a);await p.route(/monster-hero\/.*\.js/,async(r)=>{const x=await r.fetch();let t=await x.text();if(sub[0].test(t)){hit++;t=t.replace(sub[0],sub[1]);}await r.fulfill({response:x,body:t});});return p;};return b;};
+process.on('exit',()=>console.log('壊した所',M,hit));

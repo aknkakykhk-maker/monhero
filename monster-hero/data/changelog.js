@@ -39,6 +39,10 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2027-01-02 22:11', type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    title:'戦いで、仲間の姿や武器が消える事がある不具合を直しました',
+    items:['ビートクエストの戦いで、絵の読み込みがうまくいかないと、技の演出で仲間の体が消えたり、武器が出なくなったりする事がありました。',
+      'うまくいかない時は、動かない絵で技を見せます。次の技からは、また動く演出に戻ります。'] },
   {
     date: "2027-01-03 01:03", type:'fix', title:'再開してすぐ最初のノーツが来る不具合を直しました', status:'new', group:'rhythm', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     items:[

@@ -1,0 +1,6 @@
+const txt = (re) => ev((p) => { const b = [...document.querySelectorAll('button')].filter((x) => x.offsetParent && !x.disabled && new RegExp(p).test(x.textContent.trim() + (x.getAttribute('aria-label') || ''))).pop(); if (b) b.click(); return b ? b.outerHTML.slice(0, 120) : null; }, re);
+await go('hub', async () => { await txt('クエストへ'); await wait('[data-rhythm-hub]'); }, 3500);
+console.log(await ev(() => [...document.querySelectorAll('[data-rhythm-hub] button')].map((b) => [...b.attributes].filter((a) => /^data-/.test(a.name)).map((a) => a.name).join(' ') + ':' + b.textContent.trim().slice(0, 14)).join(' | ')));
+await go('status', async () => { await click('[data-rhythm-hub-status]'); }); await T(300); console.log(await ev(() => [...document.querySelectorAll('button')].filter((b) => b.offsetParent).map((b) => [...b.attributes].filter((a) => /^data-/.test(a.name)).map((a) => a.name).join(' ') + ':' + b.textContent.trim().slice(0, 10)).join(' | ').slice(0, 1500)));
+console.log('戻る', await txt('戻る')); await T(1200);
+await go('gear', async () => { await click('[data-rhythm-hub-gear]'); }); console.log(await ev(() => [...document.querySelectorAll('button')].filter((b) => b.offsetParent).map((b) => [...b.attributes].filter((a) => /^data-/.test(a.name)).map((a) => a.name).join(' ') + ':' + b.textContent.trim().slice(0, 10)).join(' | ').slice(0, 2500)));
