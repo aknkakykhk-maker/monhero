@@ -173,3 +173,6 @@ const useSureArtBad = (src) => {
   React.useEffect(() => (bad ? SURE_ART.until(src, () => setLost('')) : undefined), [bad, src]);
   return [bad, () => setLost(src)];
 };
+// ビートクエストを出た時に、技のために焼いた絵をまとめて手放す(2027-01-03)。持ったままだと、HOME やほかの遊びの間も、装備を着けた3体で約60MB(画素3倍)が残っていた。
+//   焼く側が「自分の手放し方」を足しておく。呼ぶのは 60-app.jsx(ビートクエストの画面から出た時だけ。戦いと演奏の行き来では呼ばない)。次に入った時は、はじめて入った時と同じ道で焼き直す
+const BEAT_QUEST_BAKED = new Set(), beatQuestBakedFree = () => { for (const free of BEAT_QUEST_BAKED) { try { free(); } catch (_) { /* 1つが失敗しても、残りは手放す */ } } };

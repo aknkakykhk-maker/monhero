@@ -9,6 +9,9 @@
   // 上くちびるの線(舌は、この下から出る)
   const LIP = [[281, 494], [297, 509], [316, 526], [342, 551], [373, 574], [419, 597], [451, 604], [477, 606], [512, 607], [548, 606], [592, 602], [636, 592], [668, 579], [693, 565]];
   let RIG = null;
+  // 体を焼いて技の表へ入れた絵の名前。ビートクエストを出たら、体ごと手放す(21-kept-sure-art.jsx の BEAT_QUEST_BAKED)。焼いている途中なら、焼き終わってからもう1度消す
+  const HOT = new Set(), hot = (k) => { HOT.add(k); return k; };
+  if (typeof BEAT_QUEST_BAKED !== 'undefined') BEAT_QUEST_BAKED.add(() => { const R = RIG, wipe = () => { if (RIG) return; for (const k of HOT) delete T[k]; HOT.clear(); }; RIG = null; wipe(); if (R) Promise.allSettled([R.job, R.maru, R.big]).then(wipe); });
   const prep = (me) => { const worn = BEAT_QUEST_WEAR_IN.of ? BEAT_QUEST_WEAR_IN.of(me) : null, key = JSON.stringify([me.sp, me.colors || null, ...(worn ? [worn.key] : [])]); if (!RIG || RIG.key !== key) { const R = RIG = { key }; R.job = (worn ? BEAT_QUEST_WEAR_IN.ready(worn).then(() => bake(me, R, worn)) : bake(me, R)).then((ok) => { if (!ok && RIG === R) RIG = null; return ok; }); } return RIG.job; };
   const bake = async (me, RIG, worn = null /* 装備の見た目 */) => {
     try {
@@ -16,10 +19,10 @@
       const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, z = 256 / Math.max(w, h), d = msxFxCanvas(Math.round(w * z), Math.round(h * z), (x) => x.drawImage(im, 0, 0, Math.round(w * z), Math.round(h * z))), D = d.getContext('2d').getImageData(0, 0, d.width, d.height).data; let x0 = d.width, y0 = d.height, x1 = 0, y1 = 0;
       for (let y = 0; y < d.height; y++) for (let x = 0; x < d.width; x++) if (D[(y * d.width + x) * 4 + 3] > 40) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + 1); y1 = Math.max(y1, y + 1); }
       const o = { im, r: [x0 / z, y0 / z, (x1 - x0) / z, (y1 - y0) / z] }, X = beatQuestStageArt({ scene: { stage: { rigs: { Suezo: BEAT_QUEST_RIG_SUEZO } } }, team: [{ art: o }], sheets: {} }), P = {}, kit = (g) => beatQuestSuezoKit({ g, X, T: 0, pic: () => {} }), C = kit(document.createElement('canvas').getContext('2d')).tone(o, 'im'); RIG.C = C;
-      const put = (n, w9, h9, f) => { P[n] = msxFxCanvas(Math.round(w9), Math.round(h9), (x) => { x.imageSmoothingQuality = 'high'; f(x); }); T[`bqs${n}`] = [Math.round(w9), Math.round(h9), (x) => x.drawImage(P[n], 0, 0)]; };
+      const put = (n, w9, h9, f) => { P[n] = msxFxCanvas(Math.round(w9), Math.round(h9), (x) => { x.imageSmoothingQuality = 'high'; f(x); }); T[hot(`bqs${n}`)] = [Math.round(w9), Math.round(h9), (x) => x.drawImage(P[n], 0, 0)]; };
       const face = (x, v) => { x.scale(Z, Z); x.translate(-BOX[0], -BOX[1]); kit(x).suezo(o, 512, FOOT, HEAD, { ...v, noTail: true }); };
       for (const n of Object.keys(FACE)) { const up = 115.5 * (FACE[n].open || 0) /* 口をあけた分、頭が上がる(39-beat-quest-combo-r-suezo.jsx と同じ) */; put(`F_${n}`, BOX[2] * Z, BOX[3] * Z, (x) => face(x, FACE[n])); put(`U_${n}`, BOX[2] * Z, BOX[3] * Z, (x) => { x.save(); x.scale(Z, Z); x.translate(-BOX[0], -BOX[1] - up); x.beginPath(); x.moveTo(200, 150); LIP.forEach((p) => x.lineTo(...p)); x.lineTo(830, 150); x.closePath(); x.restore(); x.clip(); face(x, FACE[n]); }); }
-      RIG.K = beatQuestGripKid('Suezo', 'sword'); { const K9 = RIG.K; T.bqsTailL = [Math.ceil((K9.len * (1 + K9.cp) + 10) * 0.8), Math.ceil(K9.side * 1.6), (x) => { const v = beatQuestGripTailArt(im, K9, 0.8).cv; if (BEAT_QUEST_WEAR_IN.tail) BEAT_QUEST_WEAR_IN.tail(v, 'Suezo', K9, 0.8, { sp: 'Suezo', wear: worn }); x.drawImage(v, 0, 0); }]; } // 技の間の長いしっぽ(武器を持つ時と同じ絵)。使う技(しっぽアタック)の時だけ塗る
+      RIG.K = beatQuestGripKid('Suezo', 'sword'); { const K9 = RIG.K; T[hot('bqsTailL')] = [Math.ceil((K9.len * (1 + K9.cp) + 10) * 0.8), Math.ceil(K9.side * 1.6), (x) => { const v = beatQuestGripTailArt(im, K9, 0.8).cv; if (BEAT_QUEST_WEAR_IN.tail) BEAT_QUEST_WEAR_IN.tail(v, 'Suezo', K9, 0.8, { sp: 'Suezo', wear: worn }); x.drawImage(v, 0, 0); }]; } // 技の間の長いしっぽ(武器を持つ時と同じ絵)。使う技(しっぽアタック)の時だけ塗る
       const t = X.rig(o, 'Suezo', 'im').find((p) => p.n === 'tail'); RIG.tail = t.b; put('Tail', t.b[2] * Z, t.b[3] * Z, (x) => x.drawImage(t.cv, 0, 0, t.b[2] * Z, t.b[3] * Z));
       // キッスの顔: 目をとじ、口のあった所を体の色でうめて、すぼめた口は別の1枚(のばして動かす)
       const px = P.F_shut.getContext('2d', { willReadFrequently: true }), at9 = (X9, Y9) => { const v = px.getImageData(Math.round((X9 - BOX[0]) * Z), Math.round((Y9 - BOX[1]) * Z), 1, 1).data; return `rgb(${v[0]},${v[1]},${v[2]})`; };

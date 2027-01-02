@@ -481,6 +481,7 @@ function beatQuestWearCrop(cv, k, m, z) {
   out.imageSmoothingQuality = 'high'; out.drawImage(cv, a, b, r - a, q - b, 0, 0, (r - a) * f, (q - b) * f);
   return { cv: out.canvas, x: a / k - m, y: b / k - m, w: out.canvas.width / f / k, h: out.canvas.height / f / k };
 }
+BEAT_QUEST_BAKED.add(() => { for (const m of [BEAT_QUEST_WEAR_KEPT, BEAT_QUEST_WEAR_DRESSED, BEAT_QUEST_WEAR_STAGED]) m.clear(); });
 const BEAT_QUEST_WEAR_STAGED = new Map(), BEAT_QUEST_WEAR_AREA = { n: 0 }; // AREA … いまの舞台の面に置いた装備の絵の広さ(39-beat-quest-bout.jsx が、面が足りない時に見る)
 // 舞台を組む前の見積もり: w の絵を、いつもの細かさで面に置いた時の広さ。まだ着せた形ができていない時は 0
 const beatQuestWearSize = (w) => { const L = w && w.gear && w.sized; if (!L) return 0; if (!L.size) { const t = msxFxTrim(w.base), z = t.h / ((t.box[3] - t.box[1]) * w.base.naturalHeight); L.size = [L.back, L.front, L.leg, ...L.limb].reduce((n, v) => n + (v ? v.w * v.h : 0), 0) * z * z; } return L.size; };

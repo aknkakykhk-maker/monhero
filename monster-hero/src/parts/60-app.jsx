@@ -7632,6 +7632,8 @@ function MonsterHeroGame() {
   // 下の BGM の effect はそのあいだ曲を替えない(大会の試合の画面の「バトルの曲」も含む)。閉じたら SuccessSound が入る前の曲へ戻し、ここも鳴らし直す
   const [successScreenOpen, setSuccessScreenOpen] = useState(false);
   useEffect(() => { friendsSetSuccessOpen(successScreenOpen); }, [successScreenOpen]);
+  // ビートクエストを出たら、技のために焼いた絵を手放す(21-kept-sure-art.jsx)。地図・戦い・演奏・ビートクエストの入口の間の行き来では手放さない
+  useEffect(() => { if (!/^RHYTHM_(HUB|QUEST|PLAY)$/.test(gameState)) beatQuestBakedFree(); }, [gameState]);
   expeditionKindRef.current = expeditionKindOf(gameState, assistantLifeOpenNow, successScreenOpen); // 遠征の旅の記録(どこで遊んだか)
   const bgmKeyForState = (state, currentWave, enemyId, wavesDone, isGameOver, allowKeep = true) => {
     // 会話イベント中は画面(HOME/PROFILE)より優先してイベントBGMを鳴らす。
