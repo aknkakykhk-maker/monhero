@@ -149,9 +149,9 @@ const useBeatQuestMarkPop = (key, list, wait) => {
   const fresh = seen ? list.filter((x) => { const p = seen[x.id]; return !p || (Number.isFinite(x.n) && x.n > p[0]) || (p[1] !== x.v && !(Number(x.n) < p[0]) && x.id !== 'sh'); }).map((x) => x.id) : [];
   React.useLayoutEffect(() => {
     if (wait || !key) return undefined; if (BEAT_QUEST_MARK_SEEN.size > 24) BEAT_QUEST_MARK_SEEN.clear();
-    BEAT_QUEST_MARK_SEEN.set(key, Object.fromEntries(list.map((x) => [x.id, [Number.isFinite(x.n) ? x.n : 0, x.v]]))); if (!fresh.length) return undefined;
-    setPop(fresh); const t = setTimeout(() => setPop([]), 900); return () => clearTimeout(t);
+    BEAT_QUEST_MARK_SEEN.set(key, Object.fromEntries(list.map((x) => [x.id, [Number.isFinite(x.n) ? x.n : 0, x.v]]))); if (fresh.length) setPop(fresh); return undefined;
   }, [key, now, wait]);
+  React.useEffect(() => { if (!pop.length) return undefined; const t = setTimeout(() => setPop([]), 900); return () => clearTimeout(t); }, [pop]); // 光っている間に次の変化が来ても、必ず片づける
   return { pop, hold: wait ? fresh : [] };
 };
 // 画面の並びでは、同じ絵の印を1つにまとめる(武器の技の分と EX の分など)。残りは長い方。窓の中では1つずつ分けて見せる
@@ -173,7 +173,7 @@ const beatQuestTechHot = (b, i, t) => {
   if (!(pct > 0)) return null;
   return { pct, spend: !!(R.spendBuff || R.spendWeak), ...(R.spendBuff && H.n ? { ic: 'spend', why: `強化 ${H.n}つ` } : (R.spendWeak || R.perWeak) && H.n ? { ic: R.spendWeak ? 'spend' : 'elWeak', bad: true, why: `弱体 ${H.n}つ` } : R.vsDefDown && beatQuestArmOn(f, 'defDown') > 0 ? { ic: 'defDown', bad: true, why: '防御ダウン中' } : R.first && !b.armActed ? { ic: 'first', why: '1手目' } : { ic: 'fist', why: `連続 ${(m.fist && m.fist.n) || 1}回` }) };
 };
-const BeatQuestHotTag = ({ hot }) => <strong className="bqm-hot" data-beat-quest-tech-hot={hot.pct} aria-label={`${hot.why}で ダメージ +${hot.pct}%`}><BeatQuestMark ic={hot.ic} bad={!!hot.bad} size={18} /><span>+{hot.pct}%</span></strong>;
+const BeatQuestHotTag = ({ hot, lo = false }) => <span className={`bqm-hot${lo ? ' lo' : ''}`} data-beat-quest-tech-hot={hot.pct} aria-hidden={lo || undefined} aria-label={lo ? undefined : `${hot.why}で ダメージ +${hot.pct}%`}><BeatQuestMark ic={hot.ic} bad={!!hot.bad} size={18} /><span>+{hot.pct}%</span></span>;
 
 // ② 押した時の窓の中身。上に敵と味方の顔を並べ、窓を閉じずに見くらべられる
 const BeatQuestMarkSheet = ({ b, who, onWho }) => {
@@ -199,10 +199,11 @@ const BEAT_QUEST_MARK_CSS = `
 .bqp-sub .bqm-row{--q:25px;gap:5px;padding:1px 4px 3px 1px;cursor:pointer}.bqp-sub .bqm-row .more{color:#fff3d6;text-shadow:0 1px 2px #000,0 0 3px #000}
 .bqp-sub .tag .bqm{margin:-3px 0 -3px -4px}
 .bqp-field .bqm-foe{position:absolute;z-index:3;left:52%;right:0;top:92px;bottom:calc(var(--pb,20%) + 62px);margin:0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.bqp-field .bqm-foe:focus-visible{outline:2px solid #ffdf6b;outline-offset:-4px}
-/* 味方: 札の一番下の1行。印があっても無くても同じ高さにして、戦場の高さを動かさない */
+/* 味方: 札の一番下の1行。だれにも印が無い間は、前と同じ細い行にして、戦場の高さを取らない */
 .bqp-mem[data-beat-quest-marks-open]{cursor:pointer;-webkit-tap-highlight-color:transparent}.bqp-mem .nm .vs{flex:none;width:0;height:0;margin-left:-2px;border:4px solid transparent}.bqp-mem .nm .vs.good{border-top:0;border-bottom:7px solid #1f8a3d}.bqp-mem .nm .vs.bad{border-bottom:0;border-top:7px solid #a3231a}
-.bqv-camp .bqp-main .bqp-mem .marks{display:flex;flex-wrap:nowrap;height:24px;min-height:24px;margin:2px 0 0;overflow:visible;padding:0;border:0;background:none;font:inherit;color:inherit}.bqp-mem .marks .bqv-chip{flex:none}.bqp-mem .marks .more{color:#3a2413}
+.bqv-camp .bqp-main .bqp-mem .marks{display:flex;flex-wrap:nowrap;height:14px;min-height:14px;margin:2px 0 0;overflow:visible;padding:0;border:0;background:none;font:inherit;color:inherit}.bqp-mem .marks .bqv-chip{flex:none}.bqp-mem .marks .more{color:#3a2413}
 .bqp-mem .marks .danger{padding:0 4px;border-radius:3px;background:#b3261e;color:#fff;font-size:10px;font-weight:900;line-height:16px}
+.bqv-camp .bqp-main:not(.bqp-wide) .bqp-party:has(.bqm) .bqp-mem .marks{height:24px;min-height:24px}
 /* ④ 条件がそろった技: 札の木が熱を持った色になり、左上に「印 +45%」の金の板。光が1回だけ走る */
 .bqv-camp .bqp-main .bqv-techs:has(.bqm-hot){row-gap:12px}.bqv-camp .bqp-main .bqv-techs:has(>.bqv-tech:nth-child(-n+2) .bqm-hot){padding-top:11px}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech[data-bq-hot]{padding-top:12px}.bqv-camp .bqv-tech[data-bq-hot]{position:relative;isolation:isolate;overflow:visible}
 .bqv-tech[data-bq-hot]::before{content:'';position:absolute;z-index:-1;inset:2px;background:linear-gradient(100deg,#ff9a3a,#d9620f 50%,#a33c0a),url('images/ui/beat-quest-battle/battle-btn.png') center/100% 100%;background-blend-mode:overlay;box-shadow:inset 0 0 0 1.5px #ffbe4a,inset 0 2px 0 1.5px #ffe7a0;pointer-events:none}
@@ -213,9 +214,12 @@ const BEAT_QUEST_MARK_CSS = `
 @keyframes bqmShine{from{background-position:130% 0;opacity:1}to{background-position:-40% 0;opacity:0}}
 .bqv-camp .bqv-tech:has(.bqm-hot) .bqp-cnt[data-beat-quest-perk-boost]{right:1px;padding:0 3px;font-size:10px;letter-spacing:-.6px}
 /* 縦の低い画面と、横 */
-@container bqcamp (max-height:655px){.bqp-sub .bqm-row{--q:22px}.bqv-camp .bqp-main .bqp-mem .marks{--q:19px;height:20px;min-height:20px;margin-top:1px}.bqv-camp .bqp-main .bqp-mem .bqm-row{gap:5px}.bqm-hot{height:18px;font-size:13px}}
-/* 一番低い縦: 札を1段詰めているので、目印の分だけ札の頭を空けて、技の名前に重ねない */
-@container bqcamp (max-width:425px) and (max-height:620px){.bqv-camp .bqp-main:not(.bqp-wide) .bqv-techs:has(.bqm-hot){row-gap:4px}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech[data-bq-hot]:not(.rest){padding-top:15px}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech[data-bq-hot]:has(.two):not(.rest){padding-top:20px}.bqv-camp .bqp-main:not(.bqp-wide) .bqm-hot{top:-6px;height:17px}}
+@container bqcamp (max-height:655px){.bqp-sub .bqm-row{--q:22px}.bqv-camp .bqp-main .bqp-mem .marks{--q:18px;height:12px;min-height:12px;margin-top:1px}.bqv-camp .bqp-main:not(.bqp-wide) .bqp-party:has(.bqm) .bqp-mem .marks{height:18px;min-height:18px}.bqv-camp .bqp-main .bqp-mem .bqm-row{gap:5px}.bqm-hot{height:18px;font-size:13px}}
+@container bqcamp (max-height:655px) and (max-aspect-ratio:1/1){.bqv-camp .bqp-main:not(.bqp-wide) .bqp-mem:has(.bqx-g.full) .marks{margin-top:-2px}} /* 満タンの板は余りが3px大きいので、その分を戻して、戦場の高さを変えない */
+/* 一番低い縦: 札の高さを増やさないよう、目印は「威力・ガッツ」の行の右へ小さく入れる(印の絵は省く。訳は下の効果の字にある) */
+.bqp-nums .bqm-hot.lo{display:none}
+@container bqcamp (max-width:425px) and (max-height:620px){.bqv-camp .bqp-main:not(.bqp-wide) .bqv-techs:has(.bqm-hot){row-gap:3px;padding-top:3px}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech[data-bq-hot]:not(.rest){padding-top:2px}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech[data-bq-hot]:has(>.arm):not(.rest){padding-top:6px}.bqp-main:not(.bqp-wide) b>.bqm-hot{display:none}
+.bqp-main:not(.bqp-wide) .bqp-nums .bqm-hot.lo{display:flex;align-self:center;position:static;height:14px;padding:0 2px;border-width:1px;box-shadow:0 1px 0 #4a2506;font-size:10px;letter-spacing:-.07em}.bqp-main:not(.bqp-wide) .bqp-nums:has(.lo){gap:2px}.bqp-main:not(.bqp-wide) .bqp-nums .bqm-hot.lo .bqm{display:none}}
 .bqv-camp .bqp-main.bqp-wide .bqp-mem .marks{--q:19px;position:absolute;right:10px;top:19px;height:19px;min-height:0;margin:0}.bqp-wide .bqp-mem:has(.gn.hp) .marks{visibility:hidden}
 /* 横は、上の札の字が下まで来るので、札の中の「ランク」の行の左へ入れる */
 .bqv-camp .bqp-main.bqp-wide .bqv-techs:has(.bqm-hot){row-gap:3px;padding-top:3px}.bqp-wide .bqm-hot{position:static;order:1;flex:none;height:16px;margin:0 0 1px;padding-right:5px;font-size:12px;border-width:1px;box-shadow:0 1px 0 #4a2506}.bqp-wide .bqm-hot .bqm{--q:16px!important;margin:-1px 0 0 -2px}
