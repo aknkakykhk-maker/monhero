@@ -4462,6 +4462,9 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   };
   const [lost, setLost] = React.useState(() => BEAT_QUEST_TURN_LOST.key), [saving, setSaving] = React.useState(false);
   React.useEffect(() => { const on = () => setLost(BEAT_QUEST_TURN_LOST.key); BEAT_QUEST_TURN_LOST.on = on; on(); return () => { if (BEAT_QUEST_TURN_LOST.on === on) BEAT_QUEST_TURN_LOST.on = null; }; }, []);
+  const [stuck, setStuck] = React.useState(() => BEAT_QUEST_NEXT_LOST.key); // 次の戦いへ替えられなかった板
+  React.useEffect(() => { const on = () => setStuck(BEAT_QUEST_NEXT_LOST.key); BEAT_QUEST_NEXT_LOST.on = on; on(); return () => { if (BEAT_QUEST_NEXT_LOST.on === on) BEAT_QUEST_NEXT_LOST.on = null; }; }, []);
+  const stuckNote = stuck && stuck === beatQuestNextKey(b) ? <p role="alert" data-beat-quest-next-lost style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.5, wordBreak: 'keep-all' }}>次の戦いへ進めませんでした。<wbr />もう一度押してください</p> : null;
   const wideNow = useBeatQuestWideView(), lostHead = wideNow && !!lost && lost === sceneKey; // 横は高さに余りが無いので、知らせを見出しの行と入れ替える
   const lostNote = lost && lost === sceneKey ? <p role="alert" data-beat-quest-turn-lost style={{ flex: 'none', padding: '5px 8px', background: '#562314', color: '#fff3d7', fontSize: 13, fontWeight: 700, lineHeight: 1.35, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}><span style={wideNow ? { minWidth: 0, wordBreak: 'keep-all' } : { whiteSpace: 'nowrap' }}>{BEAT_QUEST_TURN_LOST.again && wideNow ? <>保存<wbr />できませんでした</> : 'この番を保存できませんでした'}</span>{BEAT_QUEST_TURN_LOST.again ? <button type="button" className="bqv-notes-btn" style={{ flex: 'none', whiteSpace: 'nowrap' }} data-beat-quest-turn-again disabled={saving} onClick={() => { const again = BEAT_QUEST_TURN_LOST.again; if (!again || saving) return; setSaving(true); void again().catch(() => {}).then(() => setSaving(false)); }}>もう一度保存</button> : null}</p> : null;
   const effectKnob = (info) => notesReady ? <button type="button" className="bqv-notes-btn" data-bq-battle-effect aria-haspopup="dialog" onClick={(e) => showNote(e, { kind: 'effect', ...info })}>効果</button> : null;
@@ -4479,11 +4482,11 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
             onTake={(id) => beatQuestLootTake(run, id)} onSkip={() => beatQuestSkipDrop(run.replayDropIndex, run.seed)} onDiscard={full && run.drop.some((id) => !beatQuestIsWeaponDrop(id)) ? () => setGearOpen(true) : null} />
         ) : lootWait ? <h3 data-beat-quest-over>{overTitle}</h3> : b.over && run?.nextPhase ? (<>
           <h3 data-beat-quest-over>{run.nextPhase === 1 ? 'ムー「消えるな……！」' : 'ムー「……止まれっ……！」'}</h3>
-          <p className="mhqb-num">{run.nextPhase === 1 ? 'みゅあ「むー♪ ……聞こえる？」' : 'みゅあ「お父さん、こっちだよ。」'}</p>
+          {stuckNote || <p className="mhqb-num">{run.nextPhase === 1 ? 'みゅあ「むー♪ ……聞こえる？」' : 'みゅあ「お父さん、こっちだよ。」'}</p>}
           <PlateButton data-beat-quest-next onClick={beatQuestRunGo}>立ち向かう ▶</PlateButton>
         </>) : b.over && run && !run.ended ? (<>
           <h3 data-beat-quest-over>{b.foe.name} 撃破!</h3>
-          <p className="mhqb-num">{beatQuestGotLine(run)}経験値 +{run.gained}・次の戦いの前に少し回復</p>
+          {stuckNote || <p className="mhqb-num">{beatQuestGotLine(run)}経験値 +{run.gained}・次の戦いの前に少し回復</p>}
           <BeatQuestItemRestRow b={b}><PlateButton data-beat-quest-next onClick={beatQuestRunGo}>次の戦いへ ▶</PlateButton></BeatQuestItemRestRow>
         </>) : b.over ? (<>
           <h3 data-beat-quest-over>{b.over === 'win' ? beatQuestGentleBoss(b) ? beatQuestGentleBoss(b).done : `${b.foe.name} 撃破! ${run && run.train ? '修行完了' : 'クエストクリア'}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${beatQuestRoundsOf(b)}ターン)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`}</h3>

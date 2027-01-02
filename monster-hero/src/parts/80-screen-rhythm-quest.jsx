@@ -53,20 +53,43 @@ const BEAT_QUEST_TX_KEY = 'mh_beat_quest_open_tx_v2'; // 体験版の再開で�
 const BEAT_QUEST_TRAIN_DAILY_KEY = 'mh_beat_quest_open_train_daily_v1';
 const BEAT_QUEST_TRAIN_DAILY_MAX = 5;
 const beatQuestTrainDayKey = (now) => rhythmBuddyDayKey(now);
+// 記録は { day, used } = 今の日に使った回数。記録の日付が今日より先の時(端末の時計が先の日付の間に使い、後で直った)は、
+//   先の日の分を log:{ 日付: 回数 } へ移し、今日は今日の分で数える。前はその先の日付まで1回も戻らなかった。どの日も、その日の分は5回だけ
+//   数えない日(0回): floor と FLOOR 以前 / 記録にある中で新しい日から7日より前。時計が先へ進んだだけの人は、7日を超えていても1回は今日へ戻れる(far … その時に離れた先の日)
+const BEAT_QUEST_TRAIN_DAY_FLOOR = '2027-01-01', BEAT_QUEST_TRAIN_LOG_MAX = 30, BEAT_QUEST_TRAIN_BACK_DAYS = 7;
+const beatQuestTrainDayOk = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const beatQuestTrainDailyOf = (raw) => {
-  if (!raw || typeof raw.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw.day) || !Number.isSafeInteger(raw.used) || raw.used < 0) return null;
-  return { day: raw.day, used: Math.min(raw.used, BEAT_QUEST_TRAIN_DAILY_MAX) };
+  if (!raw || !beatQuestTrainDayOk(raw.day) || !Number.isSafeInteger(raw.used) || raw.used < 0) return null;
+  const log = raw.log && typeof raw.log === 'object' && !Array.isArray(raw.log) ? Object.entries(raw.log).filter(([d, n]) => d !== raw.day && beatQuestTrainDayOk(d) && Number.isSafeInteger(n) && n > 0) : [];
+  return { day: raw.day, used: Math.min(raw.used, BEAT_QUEST_TRAIN_DAILY_MAX), ...(log.length ? { log: Object.fromEntries(log.map(([d, n]) => [d, Math.min(n, BEAT_QUEST_TRAIN_DAILY_MAX)])) } : {}), ...(beatQuestTrainDayOk(raw.floor) ? { floor: raw.floor } : {}), ...(beatQuestTrainDayOk(raw.far) ? { far: raw.far } : {}) };
 };
+// today が記録の新しい日から7日より前か
+const beatQuestTrainDayFar = (rec, today) => {
+  const top = Object.keys({ ...rec.log, [rec.day]: 1 }).filter((d) => !rec.far || rec.day >= rec.far || d < rec.far).sort().pop();
+  return Date.parse(`${top}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`) > BEAT_QUEST_TRAIN_BACK_DAYS * 86400000;
+};
+// 今日を数えてよいか
+const beatQuestTrainDayUse = (rec, today) => {
+  if (!rec || today === rec.day) return true;
+  if (rec.floor && today <= rec.floor) return false;
+  return today > rec.day || (today > BEAT_QUEST_TRAIN_DAY_FLOOR && (!rec.far || !beatQuestTrainDayFar(rec, today)));
+};
+const beatQuestTrainDayUsed = (rec, day) => (!rec ? 0 : day === rec.day ? rec.used : (rec.log && rec.log[day]) || 0);
 const beatQuestTrainDailyLeft = (raw, now = Date.now()) => {
   if (raw && raw.unreadable === true) return 0;
-  const rec = beatQuestTrainDailyOf(raw);
-  return BEAT_QUEST_TRAIN_DAILY_MAX - (rec && rec.day >= beatQuestTrainDayKey(now) ? rec.used : 0);
+  const rec = beatQuestTrainDailyOf(raw), today = beatQuestTrainDayKey(now);
+  return beatQuestTrainDayUse(rec, today) ? BEAT_QUEST_TRAIN_DAILY_MAX - beatQuestTrainDayUsed(rec, today) : 0;
 };
 const beatQuestTrainDailySpend = (raw, now = Date.now()) => {
   const left = beatQuestTrainDailyLeft(raw, now);
   if (!left) return null;
-  const rec = beatQuestTrainDailyOf(raw), today = beatQuestTrainDayKey(now);
-  return { day: rec && rec.day > today ? rec.day : today, used: BEAT_QUEST_TRAIN_DAILY_MAX - left + 1 };
+  const rec = beatQuestTrainDailyOf(raw), day = beatQuestTrainDayKey(now);
+  const rows = rec ? Object.entries({ ...rec.log, [rec.day]: rec.used }).filter(([d, n]) => d !== day && n > 0).sort((a, b) => (a[0] < b[0] ? 1 : -1)) : []; // 新しい日から
+  // 落とすのは過ぎた日だけ。先の日の分は、その日が来た時のために全部残す
+  const past = rows.filter(([d]) => d < day), log = [...rows.filter(([d]) => d > day), ...past.slice(0, BEAT_QUEST_TRAIN_LOG_MAX)];
+  const floor = [rec && rec.floor, ...past.slice(BEAT_QUEST_TRAIN_LOG_MAX).map(([d]) => d)].filter(Boolean).sort().pop();
+  const far = rec && day < rec.day && !rec.far && beatQuestTrainDayFar(rec, day) ? [rec.day, ...Object.keys(rec.log || {})].filter((d) => d > day).sort()[0] : rec && rec.far;
+  return { day, used: BEAT_QUEST_TRAIN_DAILY_MAX - left + 1, ...(log.length ? { log: Object.fromEntries(log) } : {}), ...(floor ? { floor } : {}), ...(far ? { far } : {}) };
 };
 const BEAT_QUEST_TAVERN_KEY = 'mh_beat_quest_open_tavern_v2';
 const BEAT_QUEST_STORY_KEY = 'mh_beat_quest_open_story_v2'; // 物語の進み具合。体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
@@ -161,11 +184,12 @@ const beatQuestKeepBroken = async (rows) => { for (const [k, raw, fine] of rows)
 // 記録の字が使えず、はじめからになる物(名前は知らせの文に出す)。[項目, 文に出す名前, 使える形か]
 const BEAT_QUEST_RESET_ROWS = [['story', '物語の進み具合', (v) => Array.isArray(v.cleared)], ['starter', '最初の相棒', (v) => !!beatQuestNormalizeStarter(v)], ['party', 'モンスターの経験値', (v) => Array.isArray(v.members) || !!(v.bank && typeof v.bank === 'object')]];
 const beatQuestStoredRaw = async (key) => typeof beatQuestSlotRaw === 'function' ? beatQuestSlotRaw(beatQuestSlotKey(key)) : window.storage ? (await window.storage.get(key,false))?.value : window.localStorage.getItem(key);
-// 修行の回数を読む。取れない時は unreadable(0回・書かない)。取れたのに中身が使えない時は、今日の分は終わった事にして続け(broken)、次に何かを書く時にこの形で書き直す
+// 修行の回数を読む。取れない時は unreadable(0回・書かない)。取れたのに中身が使えない時は、今日の分は終わった事にして続け(broken)、開いた時にこの形で書き直す(書かずに見るだけだと、次の日も「今日は終わった」と読み続けてしまう)
 const beatQuestTrainDailyRead = async (key) => {
   let text = null, v = null; try { text = await beatQuestStoredRaw(key); } catch (_) { return { rec: { unreadable: true }, broken: false }; }
   try { v = text == null ? null : JSON.parse(text); } catch (_) { v = undefined; }
   const rec = beatQuestTrainDailyOf(v);
+  if (!rec && v !== null && typeof stashCorruptStoreValue === 'function') stashCorruptStoreValue(typeof beatQuestSlotKey === 'function' ? beatQuestSlotKey(key) : key, text); // 書き直す前に、元の字を控えに写す
   return rec || v === null ? { rec, broken: false } : { rec: { day: beatQuestTrainDayKey(Date.now()), used: BEAT_QUEST_TRAIN_DAILY_MAX }, broken: true };
 };
 // 入り口だけ: 取得そのものの失敗は再読込を出す。取得済みの破損は退避し、以前と同じ控え・既定値を使う。
@@ -456,6 +480,8 @@ const beatQuestMakeStore = () => {
     load() {
       if (!active()) return Promise.resolve();
       chain = chain.then(() => beatQuestAlone(refresh)).catch(() => { if (state.entryRead === 'reading') { state = { ...state, entryRead: 'failed' }; emit(); } }); // 鍵を取れなかった時も「読めなかった」を出す
+      // 修行の回数の記録が使えない形だった時は、ここで書き直す。次の朝4時に戻るように(書けなければ、今までどおり次に何かを書く時)
+      chain.then(() => { if (active() && loaded && state.trainBroken) void this.update(() => (state.trainBroken ? {} : null)); });
       // 送れなかったランキングの記録を、開いたときに一度だけ送り直す(指摘9・裏で・待たない)
       chain.then(() => { if (active() && typeof beatQuestRankRetryOnce === 'function') void beatQuestRankRetryOnce(); });
       return chain;
@@ -733,7 +759,30 @@ const beatQuestSetTechs = (sp, ids) => BEAT_QUEST_STORE.update((s) => {
   return { party: { ...s.party, techs } };
 });
 // 勝った戦いのあと、次の戦いへ(体力は持ち越し)
-const beatQuestRunAdvance = () => beatQuestCut({ foe: beatQuestCutNextFoe(BEAT_QUEST_STORE.get().battle), quick: !!(BEAT_QUEST_STORE.get().battle?.run?.lap || BEAT_QUEST_STORE.get().battle?.run?.train) }, () => BEAT_QUEST_STORE.update((s) => (s.battle ? { battle: beatQuestRunNext(s.battle, beatQuestFieldParty(s.party, s.starter), beatQuestEquipOf(s, !!(s.battle.run?.story || s.battle.run?.train))) } : null)));
+// 戦いへ替える更新が断られた時(ほかの窓が保存の鍵を持っている・一時の読み書きの失敗)は、少し待ってやり直す。幕の裏で使う
+//   put(said) … 更新を1回行う。中の関数の答えは said に通す: 「できない」(null)と答えた時は、断られたのではないので、やり直さない
+//   断られた更新は何も書いていない。書けていたのに断られたと返っても、やり直しは中の関数が今の状態を見て決めるので、2回は入らない
+//   返す値 … true 替わった・false できない・null やり直しても断られた
+const BEAT_QUEST_SURE_TRIES = Object.freeze([250, 600, 1200]), BEAT_QUEST_SURE_MS = 8000;
+const beatQuestSure = async (put) => {
+  const store = BEAT_QUEST_STORE, from = Date.now();
+  for (let i = 0; ; i++) {
+    let no = false; if (await put((v) => { no = !v; return v; })) return true;
+    if (no || store !== BEAT_QUEST_STORE) return false;
+    if (i >= BEAT_QUEST_SURE_TRIES.length || Date.now() - from > BEAT_QUEST_SURE_MS) return null;
+    await new Promise((r) => setTimeout(r, BEAT_QUEST_SURE_TRIES[i])); if (store !== BEAT_QUEST_STORE) return false;
+  }
+};
+//   それでも進めなければ、倒した敵の板に知らせを出す(黙って前の画面へ戻さない)。もう次の戦いが始まっていれば、beatQuestRunNext は何も変えない
+const BEAT_QUEST_NEXT_LOST = { key: '', on: null };
+const beatQuestNextKey = (b) => (b && b.run && b.over === 'win' ? `${b.run.seed}|${b.run.step}|${b.run.nextPhase || 0}` : '');
+const beatQuestNextNote = (key) => { BEAT_QUEST_NEXT_LOST.key = key; if (typeof BEAT_QUEST_NEXT_LOST.on === 'function') BEAT_QUEST_NEXT_LOST.on(); };
+const beatQuestRunAdvance = async () => {
+  const store = BEAT_QUEST_STORE, b = store.get().battle, key = beatQuestNextKey(b);
+  const ok = await beatQuestCut({ foe: beatQuestCutNextFoe(b), quick: !!(b?.run?.lap || b?.run?.train) }, () => beatQuestSure((said) => BEAT_QUEST_STORE.update((s) => said(s.battle ? { battle: beatQuestRunNext(s.battle, beatQuestFieldParty(s.party, s.starter), beatQuestEquipOf(s, !!(s.battle.run?.story || s.battle.run?.train))) } : null))));
+  if (store === BEAT_QUEST_STORE) beatQuestNextNote(!ok && key && beatQuestNextKey(store.get().battle) === key ? key : '');
+  return ok;
+};
 // 落とし物を1つ受け取る(戦いのあと・1回だけ)。持ち物が上限なら受け取らない(勝手に外さない・ミハリの指摘)。捨ててから受け取るか、受け取らずに進む
 const beatQuestTakeDrop = (baseId, index, seed) => BEAT_QUEST_STORE.update((s) => {
   const b = s.battle; const run = b && b.run;
@@ -1475,6 +1524,7 @@ const beatQuestResultFoeCount = (run, won) => {
 };
 const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, replayStory = false) => {
   const store=BEAT_QUEST_STORE, here=()=>store===BEAT_QUEST_STORE && (typeof beatQuestSlotJob==='undefined' || !beatQuestSlotJob || beatQuestSlotJob.ready);
+  BEAT_QUEST_START_FAIL.v = null; // 始め直すので、まだ出していない前の知らせは捨てる
   const boss = beatQuestStoryBossOf(no); if (!boss) return false;
   const p = await beatQuestStoryLoad();
   if (!here()) return false;
@@ -1491,13 +1541,18 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
   const cont = rec ? await beatQuestResumeAsk(rec, no) : false;
   if (!here()) return false;
   if (rec && !cont) await BEAT_QUEST_RESUME.edit(() => null);
-  if (cont && rec.at === 'run' && await beatQuestResumeGo(rec)) return true;
+  if (cont && rec.at === 'run') {
+    const ok = await beatQuestResumeGo(rec); if (ok) return true;
+    // 保存が断られただけの時は、続きを捨てて話の始めからにしない。知らせて、もう一度選べるようにする
+    if (ok === null && here()) { beatQuestStartFail('続きを始められませんでした。', () => { void beatQuestStoryBegin(no, tier, skip, previous, replayStory).then((v) => { if (!v) beatQuestStartFail('話を始められませんでした。', () => { void beatQuestStoryBegin(no, tier, skip, previous, replayStory); }); }); }); return true; }
+  }
   // 敵の並びの種は、お話の前に決める。お話を読んでいる間に、1戦目の当たりの音を先に取り寄せる(r1226-220。戦いを開いてからだと、4G の最初の1手に間に合わない)
   const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
   const early = () => { try { if (typeof beatQuestEncounterWarm === 'function') beatQuestEncounterWarm(firstFoe(false)); beatQuestCutSeLoad(['foe', 'first']); const s = BEAT_QUEST_STORE.get(), at = beatQuestStoryAt(no); if (s.starter && beatQuestPolishOn() && beatQuestFxKit()) beatQuestFxSeLoad(beatQuestRunStart({ party: beatQuestFieldParty(s.party, s.starter), boss, tier, seed, equip: beatQuestEquipOf(s, true), progression: true, ch: at ? at.ch.chapter : 1 })); } catch (_) { /* 先に読めないだけ。戦いを開いた時に読む */ } };
   // 切り替えの演出が、始まる前に最初の敵を知るため
   const firstFoe = (direct) => { const s = BEAT_QUEST_STORE.get(), plan = beatQuestRunPlan({ party: beatQuestFieldParty(s.party, s.starter), boss, seed }); const foe = plan[direct ? plan.length - 1 : 0]; return foe ? { ...foe, cutStory: no, cutStep:0, cutRetry:!!(direct || previous || skip || cont || p.cleared.includes(no) || p.started.includes(no)) } : null; };
-  const go = (direct = false) => here() && beatQuestCut({ foe: firstFoe(direct), first: no === 1 && !direct && !p.cleared.includes(1) }, () => BEAT_QUEST_STORE.update((s) => {
+  const go = (direct = false) => here() && beatQuestCut({ foe: firstFoe(direct), first: no === 1 && !direct && !p.cleared.includes(1) }, () => beatQuestSure((said) => BEAT_QUEST_STORE.update((s) => said(fight(s, direct)))));
+  const fight = (s, direct) => {
     if (previous) {
       if (s.battle !== previous || !previous.over || !previous.run?.ended || previous.run.story !== no) return null;
       if (beatQuestStoryEndingFirst(previous) || (previous.run.drop?.length && !previous.run.dropTaken)) return null;
@@ -1518,12 +1573,14 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
     battle = beatQuestStoryFightBegin(battle);
     if (typeof BEAT_QUEST_ITEMS_ON !== 'undefined' && BEAT_QUEST_ITEMS_ON) battle = beatQuestItemDepart(s, battle);
     return { battle, last: null };
-  }));
+  };
+  // お話の後・始まりを見た話の出発は、呼んだ側がもう待っていない。始められなかったら、黙って地図へ戻さずに知らせる
+  const goTold = () => { void Promise.resolve(go(false)).catch(() => null).then((ok) => { if (ok) BEAT_QUEST_START_FAIL.v = null; else if (here() && !BEAT_QUEST_STORE.get().battle) beatQuestStartFail('話を始められませんでした。', goTold); }); };
   // 初回で負けた話は同じ物語の戦いから。クリア済みの話だけ山場から再戦する。
   //   仲間の加入が残っていない記録なら、先に加入を保存してから
   if (previous) { const due = starter ? beatQuestStarterJoinFor(starter, no) : []; return starter && (!due.length || await beatQuestStarterJoinSave(due).catch(() => false)) ? go(beatQuestStoryCanSkip(p, no, BEAT_QUEST_STORE.get().starter)) : false; }
   if (skip) return beatQuestStoryCanSkip(p, no, starter) ? go(true) : false;
-  const started = () => { if (!here()) return; beatQuestCutHold(false,true); void beatQuestStoryMark('started', no).catch(() => null).then(() => go(false)); };
+  const started = () => { if (!here()) return; beatQuestCutHold(false,true); void beatQuestStoryMark('started', no).catch(() => null).then(goTold); };
   // 第1話で相棒を選んでいなければ(mh_beat_quest_open_starter_v2 が無い)、始まりの途中で選ぶ(最初の相棒 12/14)。
   //   前半(選ぶ行まで)→ 選ぶ画面 → 相棒と隊を書く → 後半 → 戦い。
   //   書けなかった時は後半と戦いへ進まず、選ぶ画面に戻す(別の隊で戦わせない・12/17 全員1から)。「やめる」で閉じれば次に第1話を始めた時にもう一度選ぶ
@@ -1548,7 +1605,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
   const join = beatQuestStarterJoinFor(starter, no);
   // 相棒を選んだ後、1戦目の前に閉じた時は、選んだ後のお話から(選ぶ前の場面をもう一度流さない)
   if (!replayStory && no === 1 && !p.started.includes(1) && !p.cleared.includes(1)) { early(); beatQuestSongEarly(); beatQuestPlayStory(beatQuestStoryIdOf(1, 'post'), started); return true; }
-  if (!replayStory && p.started.includes(no) && !join.length) { void go(); return true; }
+  if (!replayStory && p.started.includes(no) && !join.length) { goTold(); return true; }
   early();
   // 印を書けなくても(失敗・読めない)戦いには進む
   //   名前と色は、話の終わりで仲間になってから(beatQuestStoryEnding・12/27)
@@ -1557,15 +1614,26 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
     if (!join.length) { started(); return; }
     // 1回だけやり直す。だめなら戦いを始めず、地図で知らせる。「もう一度保存」を押すと、同じ所から続ける
     const save = () => here() ? beatQuestStarterJoinSave(join).catch(() => false) : Promise.resolve(false);
-    const step = () => { void save().then((ok) => ok || save()).then((ok) => { if (!here()) return; if (ok || !beatQuestStarterJoinFor(BEAT_QUEST_STORE.get().starter, no).length) started(); else beatQuestStartFail('仲間の加入を保存できませんでした。', step); }); };
+    const step = () => { void save().then((ok) => ok || save()).then((ok) => { if (!here()) return; if (ok || !beatQuestStarterJoinFor(BEAT_QUEST_STORE.get().starter, no).length) started(); else beatQuestStartFail('仲間の加入を保存できませんでした。', step, 'もう一度保存'); }); };
     step();
   }, !p.cleared.includes(no));
   return true;
 };
 // 仲間の加入を保存できなかった時に、地図へ知らせる(仲間のいないまま戦いを始めない)
-//   again … その場でもう一度保存して、続きへ進む
+//   again … その場でもう一度やって、続きへ進む / label … そのボタンの字
+//   受け取って出すのは、地図と、第1話を終える前の画面(useBeatQuestStartFail)。話を始め直したら、前の知らせは捨てる
 const BEAT_QUEST_START_FAIL = { v: null };
-const beatQuestStartFail = (text, again) => { BEAT_QUEST_START_FAIL.v = { text, again }; if (typeof window !== 'undefined') window.dispatchEvent(new Event('mh-beat-quest-start-fail')); };
+const beatQuestStartFail = (text, again, label = 'もう一度始める') => { BEAT_QUEST_START_FAIL.v = { text, again, label }; if (typeof window !== 'undefined') window.dispatchEvent(new Event('mh-beat-quest-start-fail')); };
+const useBeatQuestStartFail = () => {
+  const take = () => { const v = BEAT_QUEST_START_FAIL.v; BEAT_QUEST_START_FAIL.v = null; return v; }, [fail, setFail] = React.useState(() => take() || false);
+  React.useEffect(() => { const on = () => { const v = take(); if (v) setFail(v); }; window.addEventListener('mh-beat-quest-start-fail', on); return () => window.removeEventListener('mh-beat-quest-start-fail', on); }, []);
+  return [fail, setFail];
+};
+// 第1話を終える前の画面(地図が無い)で、始められなかった知らせと押し直しを出す。知らせが無い時は children
+const BeatQuestFirstFail = ({ children = null }) => {
+  const [fail, setFail] = useBeatQuestStartFail(); if (!fail) return children;
+  return <div className="mhbq-first-again" data-beat-quest-first-fail role="alert"><p>{fail.text}</p><PlateButton data-beat-quest-start-again onClick={() => { setFail(false); fail.again(); }}>{fail.label}</PlateButton></div>;
+};
 // 相棒を書く(相棒のキーと隊を1つの印でまとめて確定)。左 = 相棒・中と右 = 第3話と第5話の仲間
 const beatQuestStarterSave = (sp) => BEAT_QUEST_STORE.update((s) => {
   if (s.starter || !beatQuestStarterOffer().includes(sp)) return null;
@@ -1806,7 +1874,7 @@ const beatQuestTrainBegin = async (spot, tier, lv, target, retrySeed = null) => 
   const store=BEAT_QUEST_STORE, p = await beatQuestStoryLoad();
   if (store!==BEAT_QUEST_STORE || !beatQuestTrainLevels(p, spot).includes(lv)) return false;
   const focus = beatQuestTrainFocusKey(target);
-  return beatQuestCut({ quick: true }, () => BEAT_QUEST_STORE.update((s) => {
+  const fight = (s) => {
     if (s.battle && !s.battle.over) return null;
     if (retrySeed !== null && (!s.battle || !s.battle.run || s.battle.run.seed !== retrySeed || ((s.battle.run.drop || []).length && !s.battle.run.dropTaken))) return null;
     const ch = beatQuestTrainChapter(spot);
@@ -1819,9 +1887,11 @@ const beatQuestTrainBegin = async (spot, tier, lv, target, retrySeed = null) => 
     const battle = beatQuestTurnStart({ party: beatQuestFieldParty(s.party, s.starter), boss: foes[0], tier, equip: beatQuestEquipOf(s, true), progression: true, ch });
     battle.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed, trainLv: lv, trainFocus: focus, train: spot.id, ch };
     return { battle, last: null, ...pay };
-  }));
+  };
+  return beatQuestCut({ quick: true }, () => beatQuestSure((said) => BEAT_QUEST_STORE.update((s) => said(fight(s)))));
 };
 
+// 開いたまま朝4時をまたいでも、残りの回数を今の時刻で出す。端末が眠っている間は時限が進まず、目が覚めた時に focus も来ない事があるので、画面が見えた時と1分ごとにも見る
 const useBeatQuestTrainDailyLeft = (daily) => {
   const [now, setNow] = React.useState(Date.now);
   React.useEffect(() => {
@@ -1831,11 +1901,11 @@ const useBeatQuestTrainDailyLeft = (daily) => {
       const t = Date.now();
       setNow((prev) => beatQuestTrainDayKey(prev) === beatQuestTrainDayKey(t) ? prev : t);
       const next = (Math.floor((t + 5 * 3600000) / 86400000) + 1) * 86400000 - 5 * 3600000;
-      timer = window.setTimeout(update, Math.max(100, next - t + 100));
+      timer = window.setTimeout(update, Math.max(100, Math.min(60000, next - t + 100)));
     };
     update();
-    window.addEventListener('focus', update);
-    return () => { window.clearTimeout(timer); window.removeEventListener('focus', update); };
+    window.addEventListener('focus', update); window.addEventListener('pageshow', update); document.addEventListener('visibilitychange', update);
+    return () => { window.clearTimeout(timer); window.removeEventListener('focus', update); window.removeEventListener('pageshow', update); document.removeEventListener('visibilitychange', update); };
   }, []);
   return beatQuestTrainDailyLeft(daily, now);
 };
@@ -2383,9 +2453,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
   const [trainFailed, setTrainFailed] = React.useState(false);
   const [adventureTechOpen, setAdventureTechOpen] = React.useState(false);
   const [p, setP] = React.useState(null);
-  const startFail = () => { const v = BEAT_QUEST_START_FAIL.v; BEAT_QUEST_START_FAIL.v = null; return v; };
-  const [fail, setFail] = React.useState(() => startFail() || false); // 進み具合を読めなかった(書かずにやり直しを出す)。{ text, again } なら、その文と「もう一度保存」を出す
-  React.useEffect(() => { const on = () => { const v = startFail(); if (v) setFail(v); }; window.addEventListener('mh-beat-quest-start-fail', on); return () => window.removeEventListener('mh-beat-quest-start-fail', on); }, []);
+  const [fail, setFail] = useBeatQuestStartFail(); // 進み具合を読めなかった(書かずにやり直しを出す)。{ text, again, label } なら、その文とボタンを出す
   const [tick, setTick] = React.useState(0);
   const [sel, setSel] = React.useState(null); // { ep } か { train }
   // 体験版の終わりの1枚の「修行の場」: 開いている中で、いちばん先の場所を選ぶ
@@ -2514,7 +2582,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
           <div data-beat-quest-story-fail className="mhbq-story-fail">
             <p style={{ wordBreak: 'auto-phrase' }}>{fail.text || '物語の進み具合を読み込めませんでした。'}</p>
             {fail.text ? <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 10 }}>
-              <PlateButton data-beat-quest-start-again onClick={() => { const { again } = fail; setFail(false); again(); }}>もう一度保存</PlateButton>
+              <PlateButton data-beat-quest-start-again onClick={() => { const { again } = fail; setFail(false); again(); }}>{fail.label}</PlateButton>
               <PlateButton thin data-beat-quest-start-close onClick={() => setFail(false)}>閉じる</PlateButton>
             </div> : <PlateButton onClick={() => { setFail(false); setTick((n) => n + 1); }}>もう一度読み込む</PlateButton>}
           </div>
@@ -4213,7 +4281,7 @@ const BeatQuestRunResultBody = ({ st, story, firstMode, onMap, onGear }) => {
         {!won && onGear && !beatQuestNoGear() && !pending.length ? <PlateButton thin data-beat-quest-result-gear onClick={() => close(onGear)}>装備</PlateButton> : null}
         {!pending.length && kind === 'story' && !beatQuestStoryEndingFirst(b) ? <PlateButton thin data-beat-quest-story-retry onClick={() => { void retry(); }}>もう一度戦う</PlateButton> : null}
         {retryFail ? <small role="status">もう一度始められませんでした</small> : null}
-        {!pending.length && spot && run.trainLv ? <PlateButton thin data-beat-quest-train-again disabled={!trainLeft && !st.farm.ticket} onClick={() => { void beatQuestTrainBegin(spot, b.tier, run.trainLv, run.trainFocus, run.seed); }}>{!trainLeft && st.farm.ticket ? (wide ? `チケットでもう一度（×${st.farm.ticket}）` : <>もう一度<small>チケット×{st.farm.ticket}</small></>) : wide ? `もう一度（残り${trainLeft}回）` : <>もう一度<small>残り{trainLeft}回</small></>}</PlateButton> : null}
+        {!pending.length && spot && run.trainLv ? <PlateButton thin data-beat-quest-train-again disabled={!trainLeft && !st.farm.ticket} onClick={() => { setRetryFail(false); void beatQuestTrainBegin(spot, b.tier, run.trainLv, run.trainFocus, run.seed).catch(() => false).then((ok) => { if (!ok && BEAT_QUEST_STORE.get().battle === b) setRetryFail(true); }); }}>{!trainLeft && st.farm.ticket ? (wide ? `チケットでもう一度（×${st.farm.ticket}）` : <>もう一度<small>チケット×{st.farm.ticket}</small></>) : wide ? `もう一度（残り${trainLeft}回）` : <>もう一度<small>残り{trainLeft}回</small></>}</PlateButton> : null}
         {!pending.length ? (won
           ? <PlateButton data-beat-quest-close onClick={() => close(fromMap ? onMap : null)}>{kind === 'story' && beatQuestStoryEndingFirst(b) ? '次へ ▶' : fromMap ? '地図へ ▶' : '戻る ▶'}</PlateButton>
           : <PlateButton data-beat-quest-close onClick={() => { BEAT_QUEST_MAP_AT.v = noTrainingYet ? '' : 'train'; close(onMap); }}>{noTrainingYet ? (firstMode ? '戻る ▶' : '地図へ ▶') : '修行の場へ ▶'}</PlateButton>) : null}
@@ -4564,14 +4632,14 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   //   クリアして戦いを閉じたら入口へ(入口が開く)。途中で戻ったら、入口を出さずにモード選びへ戻る(BEAT_QUEST_FIRST_LEFT)
   //   演奏から戻るとこの画面は作り直され、openAt は空になる。まだ第1話をクリアしていなければ、続きも同じ流れとして扱う
   const firstMode = openAt === 'first' || beatQuestFirstFlow(story);
-  const firstBegun = React.useRef(false);
+  const firstBegun = React.useRef(false), beginFirst = () => { void beatQuestStoryBegin(1, tier).catch(() => false).then((ok) => { if (!ok && !BEAT_QUEST_STORE.get().battle) beatQuestStartFail('話を始められませんでした。', beginFirst); }); };
   const firstHad = React.useRef(false); const [firstAgain, setFirstAgain] = React.useState(false); // 負けて戦いを閉じた(もう一度挑むを出す)
   const back = () => { if (firstMode && !(story && story.cleared.includes(1))) BEAT_QUEST_FIRST_LEFT.v = true; onBack(); };
   React.useEffect(() => {
     if (!firstMode || !story || st.battle || st.entryRead !== 'ready' || st.tavernPending || st.reset) return;
     if (story.cleared.includes(1)) { onBack(); return; }
     if (firstHad.current) { firstHad.current = false; setFirstAgain(true); return; }
-    if (!firstBegun.current) { firstBegun.current = true; void beatQuestStoryBegin(1, tier); }
+    if (!firstBegun.current) { firstBegun.current = true; beginFirst(); }
   }, [firstMode, story, !!st.battle, st.entryRead, st.tavernPending, !!st.reset]);
   React.useEffect(() => { if (firstMode && st.battle) firstHad.current = true; }, [firstMode, !!st.battle]);
   const last = showLast ? st.last : null;
@@ -4601,12 +4669,12 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
       <div data-mh-screen data-beat-quest data-beat-quest-first className="mhbq mhbq-first"><ViewCss>{BEAT_QUEST_CSS}</ViewCss>
         <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={back} backLabel="戻る" compact right={beatQuestTurnButton()} /></div>
         <BeatQuestStorySaveWarning last={st.last} />
-        {firstAgain && !st.battle ? (
+        {st.battle ? null : <BeatQuestFirstFail>{firstAgain ? (
           <div className="mhbq-first-again">
             <p>第1話{ep1 ? ` ${ep1.title}` : ''}</p>
-            <PlateButton data-beat-quest-first-again onClick={() => { setFirstAgain(false); void beatQuestStoryBegin(1, tier); }}>もう一度挑む</PlateButton>
+            <PlateButton data-beat-quest-first-again onClick={() => { setFirstAgain(false); beginFirst(); }}>もう一度挑む</PlateButton>
           </div>
-        ) : null}
+        ) : null}</BeatQuestFirstFail>}
       </div>
     );
   }

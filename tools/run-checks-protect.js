@@ -52,6 +52,7 @@ const PROTECTED_FILES = Object.freeze([
   'mode/beat-quest-commit-guard-check.js',
   'mode/beat-quest-fresh-start-check.js',
   'mode/beat-quest-loot-record-check.js',
+  'mode/beat-quest-press-once-check.js',
   'mode/beat-quest-resume-check.js',
   'mode/beat-quest-slots-check.js',
   'mode/beat-quest-two-windows-check.js',

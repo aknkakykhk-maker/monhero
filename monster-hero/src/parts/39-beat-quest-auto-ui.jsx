@@ -46,8 +46,8 @@ const beatQuestLapBegin = async (no, tier = 2, matTarget = '') => {
   const store = BEAT_QUEST_STORE, p = await beatQuestStoryLoad(), boss = beatQuestStoryBossOf(no), at = beatQuestStoryAt(no); if (store !== BEAT_QUEST_STORE || !p || !boss || !p.cleared.includes(no)) return false;
   if (matTarget && !beatQuestRockLapOpen(no, matTarget, p)) return false;
   beatQuestAutoStop();
-  return beatQuestCut({ quick: true }, () => BEAT_QUEST_STORE.update((s) => (s.battle && (!s.battle.over || (s.battle.run && s.battle.run.drop && s.battle.run.drop.length && !s.battle.run.dropTaken)) || !beatQuestLapOn(s) ? null
-    : { battle: start(s), last: null })));
+  return beatQuestCut({ quick: true }, () => beatQuestSure((said) => BEAT_QUEST_STORE.update((s) => said(s.battle && (!s.battle.over || (s.battle.run && s.battle.run.drop && s.battle.run.drop.length && !s.battle.run.dropTaken)) || !beatQuestLapOn(s) ? null
+    : { battle: start(s), last: null }))));
   function start(s) {
     const battle = beatQuestLapStart({ party: beatQuestFieldParty(s.party, s.starter), equip: beatQuestEquipOf(s, true), boss, no, ch: at ? at.ch.chapter : 1, seed: beatQuestLapSeed(), tier, matTarget });
     return typeof BEAT_QUEST_ITEMS_ON !== 'undefined' && BEAT_QUEST_ITEMS_ON ? beatQuestItemDepart(s, battle) : battle;

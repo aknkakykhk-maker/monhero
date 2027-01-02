@@ -190,7 +190,8 @@ const beatQuestCut = async (opt, swap) => {
     // 3. 替え終わって、新しい画面が1回描かれてから開く(重い端末では、その分だけ影と名前が長く残る)
     //   用意が遅い時は、暗いまま止まって見えないよう、音の波の輪を出し続ける(動きは端末まかせなので、重い仕事の間も動く)
     const busy = setTimeout(() => { for (let i = 0; i < 3; i++) put(`rg wt${i % 2 ? ' r2' : ''}`).animate([{ opacity: 0, transform: 'scale(.1)' }, { opacity: 0.8, transform: 'scale(.35)', offset: 0.25 }, { opacity: 0, transform: 'scale(1.1)' }], { duration: 1500, delay: i * 500, iterations: Infinity, easing: 'ease-out' }); }, show ? 500 : 260);
-    if (opt.slotSwitch) await job; else await Promise.race([job, new Promise((r) => setTimeout(r, 4000))]); const wait = performance.now() + 1500, there = () => opt.back || !opt.foe || !ok || !!document.querySelector('[data-beat-quest-battle]'); while (!there() && performance.now() < wait) await frame(); await frame(); await frame(); clearTimeout(busy); el.querySelectorAll('.wt').forEach((n) => n.remove());
+    //   替え終わる前に開けると、前の画面へ戻ったように見えてから急に替わる。やり直しも含めて待つ(それでも終わらない時は15秒で開く)
+    if (opt.slotSwitch) await job; else await Promise.race([job, new Promise((r) => setTimeout(r, 15000))]); const wait = performance.now() + 1500, there = () => opt.back || !opt.foe || !ok || !!document.querySelector('[data-beat-quest-battle]'); while (!there() && performance.now() < wait) await frame(); await frame(); await frame(); clearTimeout(busy); el.querySelectorAll('.wt').forEach((n) => n.remove());
     ring(Math.max(now(), T.open + 1)); const ms = Math.max(120, T.end - T.open);
     if (fg && ok) { // 影だった敵が、そのまま戦いの場所へ立つ
       const q = document.querySelector('[data-beat-quest-battle] .bqp-foe-art img'), box = (n) => { const w = n.offsetWidth, h = n.offsetHeight, k = Math.min(w / (n.naturalWidth || 1), h / (n.naturalHeight || 1)); return { w, h, k }; };
@@ -199,7 +200,7 @@ const beatQuestCut = async (opt, swap) => {
     } else if (fg) play(fg, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(1.12)' }], ms * 0.6);
     if (nm) play(nm, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(12%)' }], ms * 0.6); el.querySelectorAll('.hl,.bg').forEach((n) => play(n, [{ opacity: n.className === 'bg' ? 0.6 : 1 }, { opacity: 0 }], ms * 0.7));
     await play(dk, [{ opacity: 1 }, { opacity: 0 }], ms, { easing: 'ease-in' }).finished;
-    return ok === undefined ? job.then(() => ok) : ok; // 仕事が4秒より長くかかった時は、終わるのを待って本当の答えを返す
+    return ok === undefined ? job.then(() => ok) : ok; // 仕事が待つ時間より長くかかった時は、終わるのを待って本当の答えを返す
   } catch (_) { return once(); } finally { if (was) was.off(); if (el) el.remove(); if (el && BEAT_QUEST_CUT.on === me) BEAT_QUEST_CUT.on = null; }
 };
 // 戦いの場所の絵(次の戦いの記録と同じ引き方)。無ければ今までの戦いの背景
