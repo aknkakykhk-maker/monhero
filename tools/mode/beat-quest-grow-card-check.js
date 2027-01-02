@@ -28,7 +28,8 @@ const SEED = ({ forms, rows }) => {
     const need = async (q) => { await p.waitForSelector(q, { timeout: 15000 }); await p.evaluate((x) => { const b = [...document.querySelectorAll(x)].find((e) => e.offsetParent && !e.disabled); if (b) b.click(); }, q); await p.waitForTimeout(300); };
     for (let i = 0; i < 12 && await p.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && /^(確認|受け取る|閉じる|とじる|OK|あとで読む|あとで引く|スキップ)$/.test((x.innerText || '').trim())); if (b) b.click(); return !!b; }); i++) await p.waitForTimeout(250);
     await need('[data-home-fac="rhythm"]'); await need('[data-rhythm-mode-hub]'); await p.waitForSelector('[data-rhythm-hub]'); await p.evaluate(() => document.querySelector('[data-rhythm-hub-intro-ok]')?.click()); await need('[data-rhythm-hub-gear]'); await need('[data-beat-quest-farm-open]'); await p.waitForSelector('.bqg-c', { timeout: 15000 }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(400);
-    const r = await p.evaluate(async () => {
+    // 字の形は端末で違う。いつもの字と、数字も矢印も幅の広い字(DejaVu Sans・GitHub の台で出る字に近い)の両方で見る
+    const look = async () => p.evaluate(async () => {
       let caps = 0; const bad = [], rows = {}, next = () => new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)));
       // 字の箱: 中の文字そのものの範囲(要素の余白は入れない)。行の高さの分の重なりは見ないので、上下は字の大きさぶんだけにする
       const boxes = (root, sel) => [...root.querySelectorAll(sel)].flatMap((e) => { const t = [...e.childNodes].filter((n) => n.nodeType === 3 && n.data.trim()); if (!t.length) return []; const g = document.createRange(); g.setStart(t[0], 0); g.setEnd(t[t.length - 1], t[t.length - 1].data.length); const b = g.getBoundingClientRect(), fs = parseFloat(getComputedStyle(e).fontSize), mid = (b.top + b.bottom) / 2; return b.width ? [{ t: g.toString(), l: b.left, r: b.right, u: mid - fs * .42, d: mid + fs * .42 }] : []; });
@@ -38,6 +39,7 @@ const SEED = ({ forms, rows }) => {
         for (const b of document.querySelectorAll('[data-beat-quest-farm-plus],.bqf-foot button')) { const g = b.getBoundingClientRect(); if (g.bottom > innerHeight + .5) bad.push(`${uid}「${b.innerText.slice(0, 6)}」が下に ${(g.bottom - innerHeight).toFixed(1)}px 切れる`); } }
       return { n: all.length, rows, bad, caps };
     });
+    const r = await look(); await p.addStyleTag({ content: '.bqg-c,.bqg-c *{font-family:"DejaVu Sans",sans-serif !important}' }); await p.waitForTimeout(200); r.bad.push(...(await look()).bad.map((t) => `広い字 ${t}`));
     if (OUT) for (const u of ['bell2', 'hammer3', 'spear2']) { await p.evaluate((x) => document.querySelector(`[data-beat-quest-farm-arm="${x}"]`).click(), u); await p.waitForTimeout(300); await p.screenshot({ path: path.join(OUT, `${u}-${size}.jpg`), type: 'jpeg', quality: 86 }); }
     if (!opt('--rows', '') && r.caps) r.bad.push(`上限の武器は0本のはずなのに ${r.caps}本(ボタンと字の重なりを見ていない)`); // 決まった4つの強さは、どれも強化の途中
     const good = r.n === 96 && !r.bad.length && !errs.length; if (!good) ng++; console.log(`${good ? 'OK' : 'NG'} ${size} 武器 ${r.n}本(数字の行の数ごと ${JSON.stringify(r.rows)}${r.caps ? `・上限の武器 ${r.caps}本` : ''})${r.bad.length ? ` — ${r.bad.length}件: ${r.bad.slice(0, 8).join(' / ')}` : ''}${errs.length ? ` 画面のエラー ${errs[0]}` : ''}`); await cx.close();
