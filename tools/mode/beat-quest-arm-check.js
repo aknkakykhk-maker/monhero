@@ -85,6 +85,8 @@ ok('倒した後に、敵へ弱体を足さない', (() => { const st = mk(); st
 ok('倍率の上限は4', (() => { const st = mk(); ['baton', 'fan', 'bell', 'axe'].forEach((f) => use(st, 0, f, 1, 0, { rarity: 'L', dup: 5 })); return Z.beatQuestArmHit(st, 0, t('katana')).mul <= 4; })());
 
 // 3. 保存の形
+// 重ねる: 1本ごとに威力と効果が同じだけ伸び、6本目も止まらない(社長 r1226-903)
+ok('重ねた分は、1本目から6本目まで同じ幅で伸びる', (() => { const at = [0, 1, 2, 3, 4, 5, 6].map((dup) => Z.beatQuestArmFxUp({ rarity: 'N', dup })), G = Z.BEAT_QUEST_ARM_GROW; return at.every((v, i) => !i || Math.abs(v - at[i - 1] - G.dup) < 1e-9) && G.dupLv === G.dupMax && t('sword', { dup: 6, rarity: 'L', tier: 4 }).power > t('sword', { dup: 5, rarity: 'L', tier: 4 }).power; })());
 const w = (uid, form = 'sword', o = {}) => ({ uid, form, rarity: 'N', tier: 1, plus: 0, dup: 0, ...o });
 for (const bad of [null, undefined, 0, '', [], 'x', { items: 1 }, { items: [null, 3, 'a', []] }]) if (!same(Z.beatQuestNormalizeArms(bad).items, [])) ok(`壊れた値で落ちない ${JSON.stringify(bad)}`, false);
 { const a = Z.beatQuestNormalizeArms({ items: [w('a', 'axe', { tier: 99, plus: 9999, dup: -4, lock: 'x' }), w('a'), w('b', '未来の武器', { zzz: 1 }), w('c', 'constructor'), w('d', 'bow', { rarity: 'toString' }), w('e', 'fan', { plus: '5', dup: NaN })] });

@@ -231,7 +231,7 @@ const BEAT_QUEST_ARM_RULE = Object.freeze({
 // 1つの効果の上限(成績・レア度・重ねで伸びても、ここで止める。無敵になるのを防ぐ)
 const BEAT_QUEST_ARM_CAPS = Object.freeze({ wall: 0.85, stagger: 0.85, cover: 0.8, defUp: 0.55, atkDown: 0.55, defDown: 0.4, atkUp: 0.4, elWeak: 0.6, regen: 0.2, heal: 0.6, revive: 0.8, teamGuts: 40 });
 // 武器の育ち: 攻撃の上乗せ(レア度・強化+1・装備ランク1つ・重ね1本)。効果はレア度と重ねだけで伸びる
-const BEAT_QUEST_ARM_GROW = Object.freeze({ rarity: Object.freeze({ N: 0, U: 0.04, R: 0.08, L: 0.14 }), plus: 0.02, tier: 0.04, dup: 0.04, dupLv: 5, dupMax: 6, stars: Object.freeze([1, 3, 6]) });
+const BEAT_QUEST_ARM_GROW = Object.freeze({ rarity: Object.freeze({ N: 0, U: 0.04, R: 0.08, L: 0.14 }), plus: 0.02, tier: 0.04, dup: 0.04, dupLv: 6, dupMax: 6, stars: Object.freeze([1, 3, 6]) });
 const BEAT_QUEST_ARM_SHARDS = Object.freeze({ N: 4, U: 8, R: 16, L: 30 }); // 分解で出るかけら
 
 // sp … 使う子(1体ごとの違いを重ねる)。空なら武器の役割の表そのまま
@@ -256,7 +256,7 @@ const beatQuestPortLegend = (w) => {
 };
 const beatQuestArmTechRole = (t) => (t && t.armRole) || (t && t.legend && BEAT_QUEST_PORT_LEGENDS[t.legend]) || beatQuestArmRoleOf(t && t.form, t && t.by, t && t.line);
 const beatQuestArmDupLv = (w) => Math.min(BEAT_QUEST_ARM_GROW.dupLv, Math.max(0, Number(w && w.dup) || 0));
-// ★(1〜4)は重ねた本数の目印。強さは重ねの段(5まで)で決まる
+// ★(1〜4)は重ねた本数の目印。強さは重ねた本数ぶん、6本目まで伸びる(社長 r1226-903。前は5本で止まっていた)
 const beatQuestArmStar = (w) => 1 + BEAT_QUEST_ARM_GROW.stars.filter((n) => (Number(w && w.dup) || 0) >= n).length;
 const beatQuestArmFxUp = (w) => 1 + (BEAT_QUEST_ARM_GROW.rarity[w && w.rarity] || 0) + BEAT_QUEST_ARM_GROW.dup * beatQuestArmDupLv(w);
 const beatQuestArmAtkUp = (w) => beatQuestArmFxUp(w) + BEAT_QUEST_ARM_GROW.plus * (Number(w && w.plus) || 0) + BEAT_QUEST_ARM_GROW.tier * (Math.max(1, Number(w && w.tier) || 1) - 1);
