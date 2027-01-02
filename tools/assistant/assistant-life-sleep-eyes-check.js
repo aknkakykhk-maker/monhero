@@ -1,9 +1,7 @@
 // 寝ているときの目(2026-11-11 社長「助手ライフで寝ているときに、目を開けっぱなしの人がいる。えるびんだけそのままでいい」)
 //   node tools/assistant/assistant-life-sleep-eyes-check.js
-//   8人とも家で寝ている様子にして、寝姿が出る所に閉じた目(AssistantLifeSleepEyes)が重なっているかを見る
-//   ① 家の部屋の顔・② 地図の全身・③ 大きな部屋のベッド: みゅあ・きき・ももすけ・あつ・きゅうこ には閉じた目が付く(社長の寝顔の絵 ◯◯_sleep.PNG に差し替えたものも数える)
-//   ④ えるびん(そのまま)には付かない。ソラシドは『馬骨』の寝顔の絵 sorashido_sleep.PNG(2026-11-15 r1115-013)に差し替わるので、閉じた目に数える
-//   ⑦ ドラ(眼鏡)は眼鏡を外した顔(3の字の目)になり、外した眼鏡がそばに置かれる(2026-11-11 社長「ドラはメガネ外して…メガネ3の字に」)
+//   ① 家の寝顔と③ 大きな部屋では8人とも専用の一枚絵。眼鏡や目や布団を重ねない。
+//   ② 地図は従来の全身と閉じた目(えるびんを除く)。ドラは外した眼鏡を足もとに置く。
 //   ⑤ 顔の表と全身の表に、5人とも目の位置がある ⑥ ページのエラーが出ない
 //   ⑧ (2026-11-19 社長「寝顔があるのに、寝顔じゃない顔を無理やり寝顔にしようとしてる」)8人×着せ替え全部×(全身・顔・立ち絵)で、
 //      寝顔の絵がある絵には SVG の目を重ねない/SVG の目・眼鏡を外した顔を重ねるのは、目の位置の表を測った絵(ふだんの服の全身・顔アイコン)だけ。ずれた目を出すくらいなら出さない
@@ -72,31 +70,33 @@ const ART_ONLY = ['sorashido']; // 目の位置の表は持たず、寝顔の絵
   await page.locator('[data-home-assistant-life]').click({ timeout: 20000 });
   await page.locator('[data-assistant-life-intro]').waitFor({ state: 'detached', timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(1500);
-  const got = (sel) => page.evaluate((sel) => [...document.querySelectorAll(sel)].map(e => e.getAttribute('data-assistant-life-roomview-sleep-eyes')).sort(), sel);
   // 2026-11-11 社長の寝顔の絵(◯◯_sleep.PNG・配る絵は WebP にした ◯◯_sleep.webp)がある助手は、目を重ねるのではなく絵そのものを差し替える。その絵を出しているのも「閉じた目」に数える
   const PRE = { mua: 'myua', kiki: 'kiki', momosuke: 'momosuke', dra: 'dra', atsu: 'atsu', kyuko: 'kyuko', sorashido: 'sorashido', erubin: 'erubin' };
   const gotAll = (scope) => page.evaluate(({ scope, PRE }) => { const out = new Set(); for (const e of document.querySelectorAll(`${scope} [data-assistant-life-roomview-sleep-eyes]`)) out.add(e.getAttribute('data-assistant-life-roomview-sleep-eyes'));
     for (const img of document.querySelectorAll(`${scope} img`)) { const s = img.getAttribute('src') || ''; for (const [id, pre] of Object.entries(PRE)) if (new RegExp(`/${pre}_sleep\\.(PNG|webp)`).test(s)) out.add(id); } return [...out].sort(); }, { scope, PRE });
   const want = [...CLOSE, ...OFF, ...ART_ONLY].sort().join(',');
   const gotOff = (sel) => page.evaluate((sel) => document.querySelectorAll(sel).length, sel);
-  const house = await got('[data-assistant-life-room-face] [data-assistant-life-roomview-sleep-eyes]');
-  check('① 家の部屋の顔: 5人とソラシド(寝顔の絵)に閉じた目・ドラは眼鏡を外した顔', house.join(',') === want, house.join(','));
-  check('⑦ 家の部屋の顔: ドラは眼鏡を外した顔で、外した眼鏡が置いてある', await gotOff('[data-assistant-life-room-face="dra"] [data-assistant-life-sleep-glasses-off="dra"]') === 1 && await gotOff('[data-assistant-life-room-face="dra"] [data-assistant-life-sleep-glasses-put="dra"]') === 1);
+  const singleArt = (scope, id, part) => page.locator(scope).first().evaluate(async (root, { id, part }) => {
+    const images = root.querySelectorAll('img');
+    if (images.length !== 1 || root.querySelector('svg, [data-assistant-life-roomview-quilt], [data-assistant-life-roomview-nightstand]')) return false;
+    const img = images[0];
+    await img.decode();
+    return img.src.split('?')[0].endsWith('/life-room/' + id + '-sleep-' + part + '.webp') &&
+      (part === 'bed' ? img.naturalWidth === 660 && img.naturalHeight === 500 : img.naturalWidth === 160 && img.naturalHeight === 160);
+  }, { id, part });
+  for (const id of IDS) {
+    check('① 家の寝顔は専用の顔だけ ' + id, await singleArt('[data-assistant-life-room-face="' + id + '"]', id, 'face'));
+  }
   await page.locator('[data-assistant-life-icon="where"]').click(); await page.waitForTimeout(1800);
   const map = await gotAll('[data-assistant-life-map-fig]');
   check('② 地図の全身: 5人とソラシド(寝顔の絵)に閉じた目・ドラは眼鏡を外した顔', map.join(',') === want, map.join(','));
   check('⑦ 地図の全身: ドラの足もとに外した眼鏡', await gotOff('[data-assistant-life-map-fig] [data-assistant-life-sleep-glasses-off="dra"]') === 1 && await gotOff('[data-assistant-life-sleep-glasses-put="dra"]') >= 1);
   await page.locator('[data-assistant-life-map-back]').click(); await page.waitForTimeout(600);
-  const bed = [];
   for (const id of IDS) {
     await page.locator(`[data-assistant-life-room="${id}"]`).first().click({ timeout: 3000 }); await page.waitForTimeout(1200);
-    const g = await gotAll('[data-assistant-life-room-sheet]');
-    if (g.includes(id)) bed.push(id);
-    if (id === 'dra') check('⑦ 大きな部屋のベッド: ドラは眼鏡を外した顔で、横の台に眼鏡', await gotOff('[data-assistant-life-room-sheet] [data-assistant-life-sleep-glasses-off="dra"]') === 1 && await gotOff('[data-assistant-life-room-sheet] [data-assistant-life-roomview-nightstand="dra"] [data-assistant-life-sleep-glasses-put="dra"]') === 1);
-    else if (await gotOff('[data-assistant-life-room-sheet] [data-assistant-life-roomview-nightstand]')) check(`⑦ ${id} の部屋には眼鏡の台が出ない`, false);
+    check('③ ベッドは寝姿の一枚絵だけ ' + id, await singleArt('[data-assistant-life-room-sheet] [data-assistant-life-roomview-front="bed"]', id, 'bed'));
     await page.locator('[data-assistant-life-roomview-close]').click().catch(() => {}); await page.waitForTimeout(400);
   }
-  check('③④ 大きな部屋のベッド: 5人とソラシド(寝顔の絵)に閉じた目・ドラは眼鏡を外した顔・えるびんには付かない', [...bed].sort().join(',') === want, bed.join(','));
   check('⑥ ページのエラーが出ない', errors.length === 0, errors.slice(0, 3).join(' / '));
   await browser.close(); server.close();
   console.log(failed ? `\n${failed} 件 NG` : '\nすべて OK');
