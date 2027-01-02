@@ -92,8 +92,8 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, fresh, until, c
       }
       for (const [no, a] of Object.entries(BEAT_QUEST_STORY_BOSS_ART)) { const t = a && a.body && msxFxTrim(await msxFxLoadImg(a.body)); if (!t || t.blank) bad.push(`ボス ${no}`); else see(`ボス ${no}`, t.im, 'ボス'); }
       // ボスの腕の切り抜き(技の行が持つ型)。どのボスの絵に使っても、体は残る
-      await beatQuestFoesLoad(); const M = MSX_FX_MOVES.bqfoe || {}, L = new Set(Object.getOwnPropertyNames(M).map((k) => { try { return M[k] && M[k].limbs; } catch (_) { return null; } }).filter(Boolean)); n['ボスの腕の型'] = L.size;
-      for (const [no, a] of Object.entries(BEAT_QUEST_STORY_BOSS_ART)) { const t = msxFxTrim(await msxFxLoadImg(a.body)); let i = 0; for (const l of L) { i++; if (!SURE_ART.inked((l.cut ? l.cut(t.im, l, t.box) : msxFxCutLimb(t.im, l)).body)) bad.push(`ボス ${no} の腕の型${i}`); } }
+      for (const sp of Object.keys(ALL_PLAYER_MONSTERS)) await msxFxLoadMoves(sp).catch(() => {}); /* 敵の技の行は、元の技を読んだ後に出来る */ await beatQuestFoesLoad(); const M = MSX_FX_MOVES.bqfoe || {}, L = new Set(Object.getOwnPropertyNames(M).map((k) => { try { return M[k] && M[k].limbs; } catch (_) { return null; } }).filter(Boolean)); n['ボスの腕の型'] = L.size;
+      for (const [no, a] of Object.entries(BEAT_QUEST_STORY_BOSS_ART)) { const t = msxFxTrim(await msxFxLoadImg(a.body)); let i = 0; for (const l of L) { i++; const q = (l.cut ? l.cut(t.im, l, t.box) : msxFxCutLimb(t.im, l)).body; if (q.width > 2 /* 2画素 = わざと切り抜きを持たない型 */ && !SURE_ART.inked(q)) bad.push(`ボス ${no} の腕の型${i}`); } }
       return { bad, n };
     });
     must(!r.bad.length && r.n['立ち絵'] > 40 && r.n['ボス'] > 2 && r.n['ボスの腕の型'] > 2, `正しい絵を「空」と間違えない ${JSON.stringify(r.n)}${r.bad.length ? ` 間違えた物: ${r.bad.slice(0, 20).join('、')}` : ''}`);
