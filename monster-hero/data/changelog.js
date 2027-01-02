@@ -39,6 +39,14 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  {
+    date: "2027-01-02 10:55", type:'update', releaseFlag:'fxBundle', group:'rhythm', helpId:'beat-quest', title:'立っているモンスターが動きます', status:'new',
+    items:[
+      'ビートクエストの入口・ステータス・お話などで、立っているモッチー・ライガー・スエゾーが動くようになりました。',
+      'モッチーは跳ね、ライガーは首をふってしっぽを大きく振り、スエゾーは体をかしげます。体の後ろに下がるマントも揺れます。',
+      '設定の「バトル設定」で「待機中の動き」を止めている時と、端末の「動きを減らす」を入れている時は動きません。',
+    ],
+  },
   { date:'2027-01-02 09:20', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestRecordRank', helpId:'beat-quest',
     assistantNotice:{ id:'update_notice_beat_quest_record_rank_v1', type:'content' },
     title:'ビートクエストの順位を見られるようになりました',
@@ -51,15 +59,6 @@ const CHANGELOG = [
     date: "2027-01-02 07:41", type:'fix', minor:true, group:'ui', title:'ホームなどを開いている間の、端末の負担を減らしました', status:'new',
     items:[
       '起動の画面で回る円盤石が、画面から消えた後も裏で動き続けていたのを直しました。ホームなどを開いたままの時の、端末の仕事が減ります。',
-    ],
-  },
-  {
-    date: "2027-01-02 09:41", type:'update', releaseFlag:'fxBundle', group:'rhythm', helpId:'beat-quest', title:'立っているモンスターが、ゆっくり動きます', status:'new',
-    items:[
-      'ビートクエストの入口・ステータス・お話などで、立っているモンスターが、呼吸に合わせてゆっくり動くようになりました。',
-      'ときどき、モッチーは跳ね、ライガーは首をふってしっぽを大きく振ります。ほかのモンスターも、それぞれのしぐさをします。',
-      'ハムの耳やピクシーの羽、体の後ろに下がるマントも揺れます。',
-      '設定の「バトル設定」で「待機中の動き」を止めている時と、端末の「動きを減らす」を入れている時は動きません。',
     ],
   },
   { date:'2027-01-02 06:54', type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
