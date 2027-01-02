@@ -195,7 +195,7 @@ const MH_ASSET_NET = (() => {
       stats.far++; stats.last = 'supabase';
       okNames.push(name); queueReport();
       // ためるのは待たない(容量いっぱいなどで失敗しても、音は鳴らす)。裏の事前ダウンロードは、呼んだ側がためる(同じ曲を2回書かない)
-      if (cache && !back) cache.put(localKey(path, key), asResponse(bytes, kind)).catch(() => {});
+      if (cache && !back) cache.put(localKey(path, key), asResponse(bytes, kind)).then(() => MH_KEPT.add([`${path}?v=${key}`])).catch(() => {});
       return bytes;
     } catch (e) { MH_LOAD_PROGRESS.drop(path); if (ctl.stopped) return null; const calm = back && alone(cfg, path); ctl.again = calm && !e.onlyThis; return failed(cfg, key, e, calm); } // 遊び始めたので自分で止めた分は、だめだった数に入れない
   };

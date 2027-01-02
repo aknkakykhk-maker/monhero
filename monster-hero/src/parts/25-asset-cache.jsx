@@ -124,6 +124,10 @@ const ASSET_CACHE = (() => {
     if (guardTimer) return;
     guardTimer = setInterval(() => { if (!job && !autoBusy) { clearInterval(guardTimer); guardTimer = null; return; } if (inflight.size && playing()) { playedAt = Date.now(); stopInflight(); } }, 300);
   };
+  // 控えに足すのは、1秒ぶんをまとめて(1本ずつ書くと、そのぶん熱くなる)。書く前に閉じても「無い」と思うだけで、取り直す前に置き場を見る
+  let noteKeys = [], noteTimer = null;
+  const keepFlush = () => { clearTimeout(noteTimer); noteTimer = null; const keys = noteKeys; noteKeys = []; return MH_KEPT.add(keys); };
+  const keepNote = (key) => { noteKeys.push(key); if (!noteTimer) noteTimer = setTimeout(keepFlush, 1000); };
   // 1つ取って、ためる。戻り値: 'ok' / 'stopped'(遊び始めたので、あとで取り直す)
   const keepFile = async (cache, path, f) => {
     const ctl = new AbortController(); inflight.add(ctl); guard();
@@ -131,6 +135,7 @@ const ASSET_CACHE = (() => {
       const res = await fetchFile(path, f.v, ctl.signal);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       await cache.put(absKey(path, f.v), res);
+      keepNote(keyOf(path, f.v));
       return 'ok';
     } catch (e) { if (ctl.signal.aborted) return 'stopped'; throw e; } finally { inflight.delete(ctl); }
   };
@@ -160,7 +165,19 @@ const ASSET_CACHE = (() => {
   //   ・ダウンロードの間は数え直さない。入れた1本ぶんを noteKept で足していき、終わった時に1回だけ数える
   let kept = null;              // 置き場にある「パス?v=印」。数えた時に作る
   let inPacks = new Map();      // パス → それが入るまとまりの id
+  let counted = false;          // kept が、いま置き場を全部数えた物か(false … 控えから読んだ物。控えに無くても、置き場にはあるかもしれない)
   let counting = null;
+  // 控えを信じてよいか。まとまりごとに12本を抜き取って置き場を見る。1本でも無ければ信じない(端末が消した・前の版のタブが消した)
+  const sampled = async (cache, m, keys) => {
+    if (!m) return true;
+    const byPack = new Map();
+    for (const [path, f] of Object.entries(m.files)) if (f.size < 200000 && keys.has(keyOf(path, f.v))) { if (byPack.has(f.pack)) byPack.get(f.pack).push([path, f]); else byPack.set(f.pack, [[path, f]]); }
+    for (const list of byPack.values()) for (let i = 0; i < 12 && list.length; i++) {
+      const [[path, f]] = list.splice(Math.floor(Math.random() * list.length), 1);
+      if (!(await cache.match(absKey(path, f.v)))) return false;
+    }
+    return true;
+  };
   const refreshStatus = (fresh = false) => {
     if (job && !job.preparing && kept) { emit(); return Promise.resolve(status); }
     if (counting) return fresh === true ? counting.then(() => refreshStatus()) : counting;
@@ -177,16 +194,19 @@ const ASSET_CACHE = (() => {
     status = { ...status, supported: supported() };
     if (!status.supported) { emit(); return status; }
     const m = await ensureManifest();
-    const have = new Set(); let read = true;
+    let have = new Set(), read = true; counted = true;
     try {
       // window.caches.open は無ければ空の置き場を作ってしまうので、あるときだけ開く
       if (!(await window.caches.has(ASSET_CACHE_NAME))) throw new Error('none');
       const cache = await window.caches.open(ASSET_CACHE_NAME);
-      for (const req of await cache.keys()) {
-        const url = new URL(req.url);
-        const path = decodeURIComponent(url.pathname.slice(new URL('./', window.location.href).pathname.length));
-        have.add(`${path}?v=${url.searchParams.get('v')}`);
-      }
+      await keepFlush();
+      const saved = await MH_KEPT.all();
+      if (saved && await sampled(cache, m, saved.keys)) { have = saved.keys; counted = false; }
+      else have = new Set(await MH_KEPT.rebuild(async () => {
+        const root = new URL('./', window.location.href).pathname.length, keys = [];
+        for (const req of await cache.keys()) { const url = new URL(req.url); keys.push(`${decodeURIComponent(url.pathname.slice(root))}?v=${url.searchParams.get('v')}`); }
+        return keys;
+      }));
     } catch (e) { read = !!e && e.message === 'none'; }
     kept = read ? have : null;
     const packs = {}, where = new Map();
@@ -254,7 +274,14 @@ const ASSET_CACHE = (() => {
     const cache = await window.caches.open(ASSET_CACHE_NAME);
     await refreshStatus(); // 何が入っているかは、始めに1回だけ数える(1つずつ探さない)
     const todo = [];
-    for (const [path, f] of filesOfPack(m, packId)) { if (kept ? !kept.has(keyOf(path, f.v)) : !(await cache.match(absKey(path, f.v)))) todo.push([path, f]); } // 数えられなかった端末だけ、1つずつ探す(全部取り直さないため)
+    // 控えに無い物は、置き場も1つずつ見てから取る(無い物を探すのは軽い)。もうある物を落とし直さないため
+    for (const [path, f] of filesOfPack(m, packId)) {
+      if (j.cancel) break;
+      if (kept && kept.has(keyOf(path, f.v))) continue;
+      if (kept && counted) todo.push([path, f]);
+      else if (await cache.match(absKey(path, f.v))) { noteKept(path, f); keepNote(keyOf(path, f.v)); }
+      else todo.push([path, f]);
+    }
     if (j.cancel) { if (job === j) job = null; emit(); return false; }
     Object.assign(j, { preparing: false, total: todo.length, bytesTotal: todo.reduce((s, [, f]) => s + f.size, 0) });
     emit();
@@ -312,8 +339,10 @@ const ASSET_CACHE = (() => {
     try {
       const cache = await window.caches.open(ASSET_CACHE_NAME);
       if (packId === 'all' || !m) {
+        await MH_KEPT.drop();
         for (const req of await cache.keys()) await cache.delete(req);
       } else {
+        await keepFlush(); await MH_KEPT.del(filesOfPack(m, packId).map(([path, f]) => keyOf(path, f.v)));
         for (const [path, f] of filesOfPack(m, packId)) await cache.delete(absKey(path, f.v));
       }
     } catch (e) {}
@@ -412,6 +441,33 @@ const ASSET_CACHE = (() => {
     }
   };
 
+  // ---- 控えの見回り ----
+  // 1日に1回、一覧の7分の1ずつ、置き場と見比べる(1週間で一回り)。遊んでいる時・ダウンロード中・画面が裏の時はしない。
+  // 続けて働くのは0.03秒までにして、そのあと休む。控えにあるのに置き場に無い物が1つでもあれば、控えを捨てて、次に要る時に全部数え直す
+  const SWEEP_EVERY = 86400000, SWEEP_PARTS = 7;
+  let sweeping = false;
+  const sweep = async () => {
+    if (sweeping || !settings.enabled || !supported()) return null;
+    sweeping = true;
+    try {
+      const saved = await MH_KEPT.all(), m = saved && await ensureManifest();
+      if (!m || Date.now() - saved.state.sweptAt < SWEEP_EVERY) return null;
+      const part = (saved.state.part || 0) % SWEEP_PARTS, cache = await window.caches.open(ASSET_CACHE_NAME), found = [];
+      const files = Object.entries(m.files).filter(([, f]) => f.pack !== 'core').filter((x, i) => i % SWEEP_PARTS === part);
+      let busy = 0;
+      for (const [path, f] of files) {
+        while (job || document.hidden || held() || wanting()) { if (!settings.enabled) return null; await new Promise(r => setTimeout(r, 5000)); }
+        const key = keyOf(path, f.v), t = performance.now(), hit = await cache.match(absKey(path, f.v));
+        if (hit && !saved.keys.has(key)) found.push(key);
+        if (!hit && saved.keys.has(key) && await MH_KEPT.has(key)) { kept = null; await MH_KEPT.drop(); return { lost: key }; } // has … 見回りの間に、ほかの所が消した物は数えない
+        busy += performance.now() - t;
+        if (busy > 30) { busy = 0; await new Promise(r => setTimeout(r, 300)); }
+      }
+      await MH_KEPT.add(found); await MH_KEPT.note({ sweptAt: Date.now(), part: (part + 1) % SWEEP_PARTS });
+      return { looked: files.length, found: found.length };
+    } catch (e) { return null; } finally { sweeping = false; }
+  };
+
   let listening = false;
   const listen = () => {
     if (listening || typeof window === 'undefined') return;
@@ -437,7 +493,7 @@ const ASSET_CACHE = (() => {
       try { settings = normalizeAssetCacheSettings(JSON.parse(localStorage.getItem(ASSET_CACHE_KEY) || 'null')); } catch (e) { settings = normalizeAssetCacheSettings(null); }
       if (!supported()) return settings.enabled;
       listen();
-      if (settings.enabled) { register(); setTimeout(startAuto, 45000); }
+      if (settings.enabled) { register(); setTimeout(startAuto, 45000); setTimeout(sweep, 120000); }
       return settings.enabled;
     },
     async setEnabled(next) {
@@ -454,7 +510,7 @@ const ASSET_CACHE = (() => {
       emit();
       return settings.auto;
     },
-    refreshStatus, download, cancel, remove, noteSong,
+    refreshStatus, download, cancel, remove, noteSong, sweep,
   };
 })();
 
