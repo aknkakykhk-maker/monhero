@@ -59,8 +59,8 @@ const BeatQuestGrowCard = ({ id, attr, name, art, from = '', to = '', rows = [],
   <div className="bqg-card"><section className={`bqg-c${off ? ' off' : ''}${`${from}${to}`.length > 5 ? ' long' : ''}`} {...{ [attr]: id }}>{art}<h4>{name}</h4><p className="lvl"><span>{from}</span>{to ? <> <span>→ {to}</span></> : null}</p>
     {off ? <p className="nt">{off}</p> : <><div className={`vs${rows.length > 2 ? ` two many${rows.length > 3 ? ' four' : ''}` : rows.length > 1 ? ' two' : ''}`}>{rows.map(([k, a, b]) => <p key={k} className="v"><small>{k}</small>{a ? <><span>{a}</span><span>→</span></> : null}<em>{b}</em></p>)}</div><p className="nt">{note}</p>{go}{more}</>}</section></div>
 );
-// 成功率と、かけらの使う数・持っている数
-const BeatQuestGrowCost = ({ rate = 1, cost, have }) => <>{rate < 1 ? <><span className="k">成功 <b>{bqfPct(rate)}</b></span> </> : null}<span className="k">かけら <b className={have < cost ? 'ng' : ''}>{cost}</b>/{have.toLocaleString()}</span></>;
+// 成功率と、かけらの「持っている数 / 要る数」。数の並びは、作る・強化・限界突破・刻印のどこでもこの順(足りない時は持っている数が赤)
+const BeatQuestGrowCost = ({ rate = 1, cost, have }) => <>{rate < 1 ? <><span className="k">成功 <b>{bqfPct(rate)}</b></span> </> : null}<span className="k">かけら <b className={have < cost ? 'ng' : ''}>{have.toLocaleString()}</b> / {cost}</span></>;
 
 // ── 限界突破の札(社長 r1226-949 の見本の形) ── 金の鋲10こ = 凸の数・黄の枠 = 次の1つ。計算は 39-beat-quest-farm.jsx・39-beat-quest-weapon.jsx
 const BQ_LIMIT_CSS = `
@@ -95,7 +95,7 @@ const BeatQuestLimitCard = ({ rarity, dup, plus = 0, kind, unit = '本', rows = 
     <div className="bar"><h4>限界突破</h4><div className="pins" aria-hidden="true">{Array.from({ length: BEAT_QUEST_LIMIT.max }, (_, i) => <i key={i} className={i < dup ? 'on' : i === dup && !never ? 'nx' : ''} />)}</div><b>{dup}凸</b></div>
     <div className="nums"><p className="hi"><small>強化の上限</small>{never ? <em>+{BEAT_QUEST_FORGE.plusMax}</em> : <>{full ? null : `+${top} →`}<em>+{beatQuestLimitTop(rarity, to)}</em></>}</p><div className={`tk${rows.length ? '' : ' no'}`}>{rows.map(([k, a, b]) => <p key={k}><small>{k}</small>{full ? null : <span>{a} →</span>}<em>{b}</em></p>)}</div></div>
     {off ? <p className="end">{off}</p> : full ? <p className="end">10凸まで突破ずみ</p> : <><p className="use">{item ? <b>{item.name}を使う</b> : use ? <b>{kind}を使う</b> : <span className="ng">使える{kind}がない</span>}<span className={plus > top ? 'kp' : ''}>{plus > top ? `今の +${plus} はそのまま` : ok.length ? `${ok.length}${unit}ある` : ''}</span></p>
-      <div className="ms" role="group" aria-label="材料">{ok.map(tile)}{extra.map((x) => { const no = x.have < x.need; return <button key={x.id} type="button" className={`lt${no ? ' no' : ''}`} data-beat-quest-limit-mat={x.id} disabled={no || busy} aria-pressed={use === x.id} aria-label={`${x.name} ${x.need}こ使う・${x.have}こ持っている`} onClick={() => setPick(x.id)}>{x.art}<small>{x.need}/{x.have > 999 ? '999+' : x.have}</small></button>; })}{mats.filter((m) => m.why).map(tile)}</div>
+      <div className="ms" role="group" aria-label="材料">{ok.map(tile)}{extra.map((x) => { const no = x.have < x.need; return <button key={x.id} type="button" className={`lt${no ? ' no' : ''}`} data-beat-quest-limit-mat={x.id} disabled={no || busy} aria-pressed={use === x.id} aria-label={`${x.name} ${x.have}こ持っている・${x.need}こ使う`} onClick={() => setPick(x.id)}>{x.art}<small>{x.have > 999 ? '999+' : x.have}/{x.need}</small></button>; })}{mats.filter((m) => m.why).map(tile)}</div>
       <PlateButton data-beat-quest-farm-dup disabled={busy || !use} onClick={() => onGo(use)}>限界突破する</PlateButton></>}
   </section></div>;
 };
