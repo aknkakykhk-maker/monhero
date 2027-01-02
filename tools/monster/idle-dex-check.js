@@ -68,7 +68,7 @@ check('動く部分が無い子は、浮く・弾む以外の動き方を持つ'
 
 // --- バトルと図鑑が同じ部品を通す ---
 check('バトルは MonsterIdleArt を使う', battle.includes('<MonsterIdleArt baseId={s?.id} image={img}/>'));
-check('入口 withMonsterIdleArt は同じ MonsterIdleArt を返す', fx.includes('<MonsterIdleArt baseId={monsterId} image={image} fill={fill} own={own}/>'));
+check('入口 withMonsterIdleArt は同じ MonsterIdleArt を返す', fx.includes('<MonsterIdleArt baseId={monsterId} image={image} fill={fill} own={own} shade={shade}/>'));
 // 2026-12-20: 変身前の姿がある子(フロリエル)のため、絵の差し替え(src=formSrc・previewFormSrc)を渡すようになった
 check('図鑑の詳細の立ち絵は待機アニメ版を使い、ページのボタンの値で動かす', dex.includes('<DexMonsterIdleArt mon={mon} alt={mon.name} motion={idleMotion} colors={dexSelectedColors(masuMons, mon.id, dexColorKey)} src={formSrc}/>'));
 check('詳細のページに動かす・止めるのボタンが1つある', (dex.match(/data-dex-idle-toggle/g) || []).length === 1 && dex.includes("<DexSideLabel text={idleMotion?'⏸ 動きを止める':'▶ 動かす'}/>") && dex.includes('onClick={()=>{Audio_.se.tap();toggleIdleMotion();}}'));

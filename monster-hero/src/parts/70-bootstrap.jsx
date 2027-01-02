@@ -654,6 +654,9 @@ const createAnimationStyle = () => {
     .mon-idle__part--front { z-index:2; }
     /* 図鑑の立ち絵は大きさを持たない(w-full h-full)ので、入れ物いっぱいに広げる */
     .mon-idle--fill, .mon-idle--fill > .mon-idle__body { width:100%; height:100%; }
+    /* 部位ごとのふちと影(MonsterIdleArt の shade)。体と同じ大きさの入れ物に敷く */
+    .mon-idle__shades { position:absolute; inset:0; display:block; z-index:0; pointer-events:none; }
+    .mon-idle__shades > .mon-idle__body { width:100%; height:100%; }
     .mon-idle__part--flapL, .mon-idle__part--flapR { animation-name:monIdleFlap; animation-timing-function:cubic-bezier(.45,0,.35,1); }
     .mon-idle__part--flapR { --idle-flip:-1; }
     .mon-idle__part--swing { animation-name:monIdleSwing; }

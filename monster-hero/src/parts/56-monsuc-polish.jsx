@@ -74,9 +74,12 @@ const MSX_POL_CSS = `
 .msx.pol .v-scene .gr{height:6%;background:radial-gradient(ellipse,#05030ff2 0,#05030fb8 34%,#05030f00 72%)}
 /* 育てるモンスターは、夜や夕方でも暗くぼかさず、細い濃いふちでくっきり */
 .msx.pol .msxfx-tint{filter:drop-shadow(0 1px 0 #1a0f2e) drop-shadow(0 6px 4px #0007)!important}
+.msx.pol .msxfx-tone{filter:none!important} /* 部位の上の絵(56-monhero-success-fx.jsx)。.msxfx-tint の色の調整だけを、3つとも同じに書く */
 /* 庭の光となじませる: 夜は月の青、夕方は夕日の橙が、上のふちに細く乗る */
 .msx.pol .v-scene:has(>.bg[src*="-night."]) .msxfx-tint{filter:brightness(.92) saturate(.94) drop-shadow(0 -1px 0 #bccdffb3) drop-shadow(0 1px 0 #120a2a) drop-shadow(0 6px 4px #0008)!important}
+.msx.pol .v-scene:has(>.bg[src*="-night."]) .msxfx-tone{filter:brightness(.92) saturate(.94)!important}
 .msx.pol .v-scene:has(>.bg[src*="-evening."]) .msxfx-tint{filter:sepia(.1) saturate(1.04) drop-shadow(1px -1px 0 #ffd79ab3) drop-shadow(0 1px 0 #3a1030) drop-shadow(0 6px 4px #0007)!important}
+.msx.pol .v-scene:has(>.bg[src*="-evening."]) .msxfx-tone{filter:sepia(.1) saturate(1.04)!important}
 /* --- 枠: 光る縁をやめ、面・ふち・厚みのある板に --- */
 .msx.pol .v-band{background:#231c49;border:2px solid #0b0920;border-radius:12px;box-shadow:0 0 0 1px #6b5fa8,inset 0 1px 0 #ffffff33,inset 0 -10px 0 #0000001f}
 .msx.pol .v-band .ph{background:#b83280;border:0;border-radius:7px;box-shadow:inset 0 1px 0 #ffffff73,0 2px 0 #5b1440}

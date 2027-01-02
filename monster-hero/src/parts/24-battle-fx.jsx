@@ -1440,7 +1440,10 @@ const MONSTER_IDLE_MASK_STYLE = (url) => ({
 //   バトルの絵は幅・高さを px で持っているので要らない
 // own: 図鑑のように、その画面のボタンで動かす・止めるを決める場所。軽量表示・「待機中の動き：止める」・
 //   端末の「動きを減らす」では止めない(止めたいときは画面のボタンで1枚の絵に戻す)
-const MonsterIdleArt = ({baseId, image, fill = false, own = false}) => {
+// shade: ふちや影を付けて出す所(モンサクの庭など)。{ low: 絵を受け取って、ふちと影を付けて返す関数, top: 同じ絵に、色の調整だけを付けて返す関数 }
+//   重ねた全体にふちや影(drop-shadow)をかけると、Safari は部位が動くたびに毎コマ作り直し、置いておくだけで熱くなる(2027-01-03 に測った)。
+//   部位ごとに low を下へ敷き、部位と一緒に動かす(作るのは絵が替わった時の1回だけ)。その上に top を重ねるので、部位の境目のふちや影は隠れて見えない
+const MonsterIdleArt = ({baseId, image, fill = false, own = false, shade = null}) => {
   const rig = monsterIdleRigOf(baseId);
   const fillClass = fill ? ' mon-idle--fill' : '';
   const ownAttr = own ? 'true' : undefined;
@@ -1466,17 +1469,19 @@ const MonsterIdleArt = ({baseId, image, fill = false, own = false}) => {
     const x = 50 + artScale.scale * (Number(m[1]) - 50) + (artScale.tx || 0) * 100, y = 50 + artScale.scale * (Number(m[2]) - 50) + artScale.ty * 100;
     return `${x.toFixed(2)}% ${y.toFixed(2)}%`;
   };
-  const partNode = (part, index) => (
+  const top = shade ? shade.top : (node) => node;
+  const partNode = (wrap) => (part, index) => (
     <span key={index} className={`mon-idle__part mon-idle__part--${part.anim} mon-idle__part--${part.layer}`} aria-hidden="true"
       style={{ transformOrigin:originOf(part.origin), animationDuration:`${part.dur}ms`, animationDelay:`${part.delay}ms`, '--idle-amp':`${part.amp}deg`, '--idle-bob':`${part.amp}%` }}>
-      {layer(part.mask, {display:'block'})}
+      {wrap(layer(part.mask, {display:'block'}))}
     </span>
   );
   return (
     <span className={`mon-idle mon-idle--${rig.body} mon-idle--rig${fillClass}`} data-monster-idle={baseId} data-idle-own={ownAttr}>
-      {rig.parts.filter(p => p.layer === 'back').map(partNode)}
-      <span className="mon-idle__body">{layer(rig.bodyMask, null)}</span>
-      {rig.parts.filter(p => p.layer !== 'back').map(partNode)}
+      {shade ? <span className="mon-idle__shades" aria-hidden="true">{rig.parts.map(partNode(shade.low))}<span className="mon-idle__body">{shade.low(layer(rig.bodyMask, {display:'block'}))}</span></span> : null}
+      {rig.parts.filter(p => p.layer === 'back').map(partNode(top))}
+      <span className="mon-idle__body">{top(layer(rig.bodyMask, null))}</span>
+      {rig.parts.filter(p => p.layer !== 'back').map(partNode(top))}
     </span>
   );
 };
@@ -1488,8 +1493,8 @@ const MonsterIdleArt = ({baseId, image, fill = false, own = false}) => {
 // ・図鑑は自分のページのボタン(mh_dex_idle_motion_v1。最初は動く)だけで決める。バトルの設定・軽量表示・
 //   「動きを減らす」では止めない(own)。止めるときは enabled:false で1枚の絵に戻す
 const monsterIdleRigOf = (monsterId) => (monsterId && Object.prototype.hasOwnProperty.call(MONSTER_IDLE_RIGS, monsterId)) ? MONSTER_IDLE_RIGS[monsterId] : null;
-const withMonsterIdleArt = (monsterId, image, {enabled = true, fill = false, own = false} = {}) => (
-  enabled && monsterIdleRigOf(monsterId) ? <MonsterIdleArt baseId={monsterId} image={image} fill={fill} own={own}/> : image
+const withMonsterIdleArt = (monsterId, image, {enabled = true, fill = false, own = false, shade = null} = {}) => (
+  enabled && monsterIdleRigOf(monsterId) ? <MonsterIdleArt baseId={monsterId} image={image} fill={fill} own={own} shade={shade}/> : image
 );
 // 図鑑の攻撃アクションで、動きの最中も待機アニメを重ねてよいか。バトル(71-screen-battle.jsx)は
 // 聖光・水・歌・通常の動きでは slotArt を通して重ね、パンドラの雷だけは重ねない(分身へ絵を複製するため)。
