@@ -57,6 +57,8 @@ const ASSET_PLAY_SCREENS = new Set(['BATTLE', 'BATTLE_TUTORIAL', 'RPG_DEBUG_BATT
 const ASSET_PLAY_PARTS = '[data-beat-quest],[data-beat-quest-battle],[data-beat-quest-cap],[data-beat-quest-map],[data-event-story],[data-xmas-novel="read"],[data-msa-stagebox]';
 const ASSET_PLAY_REST_MS = 3000;  // 遊び終わってから、続きを取り始めるまで(結果の画面などの絵が先)
 // 取れなかった物を取り直すまでの間。3回続けてだめなら「取れなかった」に数える(曲は、届いた量が増えていれば数え直す=細い回線でも少しずつ進む)
+// 同時に取る数。小さい絵は1本ごとの返事待ちが長いので多めに並べ、大きい物(曲など)は回線を分け合うだけなので少なくする
+const ASSET_LINES = { all: 6, big: 2, bigFrom: 1000000 };
 const ASSET_RETRY_WAITS = [3000, 10000, 30000];
 const ASSET_WANT_MAX_MS = 10000;  // 画面の絵を待つのは、ここまで(読めない絵が1枚あるだけで、ずっと止まらないように)
 
@@ -268,11 +270,25 @@ const ASSET_CACHE = (() => {
 
   // ---- まとまりのダウンロード ----
   let running = Promise.resolve(), removing = null;
+  // 途中で終わった訳。次にダウンロードを押すか、そのまとまりを消すまで画面に出す(前は、止まって数秒で消えていた)
+  //   { packId, why: 'quota'(端末の空きが足りない)/ 'left'(届かなかった物がある), left: 残った数 }。自分で取り消した時は出さない
+  let ended = null;
+  // ダウンロードの間は、画面を消さない(消えると iPhone は通信も止める)。使えない端末では何もしない。別のアプリへ行くとブラウザが外すので、戻ったら取り直す
+  let wantAwake = false, awake = null;
+  const stayAwake = async () => {
+    if (!wantAwake || awake || document.hidden || !navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') return;
+    try {
+      const lock = await navigator.wakeLock.request('screen');
+      if (!wantAwake || awake) { lock.release().catch(() => {}); return; }
+      awake = lock; lock.addEventListener('release', () => { if (awake === lock) awake = null; });
+    } catch (e) { /* 電池の節約中など。ダウンロードは続ける */ }
+  };
+  const letSleep = () => { wantAwake = false; const lock = awake; awake = null; if (lock) lock.release().catch(() => {}); };
   const runDownload = async (packId) => {
     if (job || !settings.enabled || !supported() || !ASSET_PACKS.some(p => p.id === packId && assetPackOpen(p))) return false;
     // 最初の await より前に job を置く(2つ同時に始めると、進み具合を取り合う)
     const j = job = { packId, preparing: true, total: 0, done: 0, bytesTotal: 0, bytesDone: 0, failed: 0, cancel: false, error: null };
-    emit();
+    ended = null; emit();
     if (removing) await removing; // 消し終わるまで待つ(消えていく物を「ある」と数えないため)
     const m = await ensureManifest();
     if (!m || j.cancel) { if (job === j) job = null; emit(); return false; }
@@ -291,13 +307,15 @@ const ASSET_CACHE = (() => {
     if (j.cancel) { if (job === j) job = null; emit(); return false; }
     Object.assign(j, { preparing: false, total: todo.length, bytesTotal: todo.reduce((s, [, f]) => s + f.size, 0) });
     emit();
-    let next = 0;
+    const lines = { ...ASSET_LINES, ...(window.__mhAssetLinesTest || {}) }; // __mhAssetLinesTest … 測る道具が数を替える
+    const isBig = (item) => item[1].size >= lines.bigFrom, queue = { big: todo.filter(isBig), small: todo.filter((x) => !isBig(x)) };
     const again = []; // 遊び始めて途中でやめた物
     const later = []; // 取れなかったので、間をあけて取り直す物 { item, at }
     const tried = new Map(); // パス → { n: 続けてだめだった数, got: 届いていた量 }
-    const open = new Map();  // 始めて、まだ終わっていない物。曲の途中まで届いた分も、進み具合に足す
+    const open = new Map();  // いま取っている物
+    const waiting = new Map(); // 途中まで届いて、取り直しを待っている物。取っている物と一緒に、届いた分を進み具合に足す
     let full = 0;
-    const count = () => { let sum = full; for (const [path, f] of open) sum += Math.min(f.size, MH_ASSET_NET.gotOf(path, f.v)); const moved = sum !== j.bytesDone; j.bytesDone = sum; return moved; };
+    const count = () => { let sum = full; for (const [path, f] of [...open, ...waiting]) sum += Math.min(f.size, MH_ASSET_NET.gotOf(path, f.v)); const moved = sum !== j.bytesDone; j.bytesDone = sum; return moved; };
     const beat = setInterval(() => { if (count()) emitSoon(); }, 1000);
     const retry = (item, e) => {
       const [path, f] = item, t = tried.get(path) || { n: 0, got: 0 }, got = MH_ASSET_NET.gotOf(path, f.v);
@@ -309,30 +327,33 @@ const ASSET_CACHE = (() => {
       return true;
     };
     const pick = () => {
-      if (again.length) return again.pop();
-      const at = later.findIndex((x) => x.at <= Date.now());
-      return at >= 0 ? later.splice(at, 1)[0].item : next < todo.length ? todo[next++] : null;
+      let busy = 0; for (const f of open.values()) if (f.size >= lines.bigFrom) busy++;
+      const ok = (item) => busy < lines.big || !isBig(item);
+      const a = again.findIndex(ok); if (a >= 0) return again.splice(a, 1)[0];
+      const at = later.findIndex((x) => x.at <= Date.now() && ok(x.item));
+      return at >= 0 ? later.splice(at, 1)[0].item : (busy < lines.big && queue.big.shift()) || queue.small.shift() || null;
     };
     const worker = async () => {
       while (!j.cancel && !j.error && j.done < j.total) {
         const item = held() || wanting() ? null : pick();
         if (!item) { await new Promise(r => setTimeout(r, 500)); continue; }
         const [path, f] = item;
-        open.set(path, f);
+        waiting.delete(path); open.set(path, f);
         try {
-          if (await keepFile(cache, path, f) === 'stopped') { again.push(item); continue; }
+          if (await keepFile(cache, path, f) === 'stopped') { waiting.set(path, f); open.delete(path); again.push(item); continue; }
           full += f.size;
         } catch (e) {
           if (e && (e.name === 'QuotaExceededError' || /quota/i.test(String(e.message)))) j.error = 'quota';
-          else if (retry(item, e)) continue;
+          else if (retry(item, e)) { waiting.set(path, f); open.delete(path); continue; }
           else j.failed++;
         }
         open.delete(path); j.done++;
         count(); emitSoon();
       }
     };
-    // 3本ずつ並べて取る(多すぎると、遊んでいる画面の読み込みが詰まる)
-    try { await Promise.all([worker(), worker(), worker()]); } finally { clearInterval(beat); MH_ASSET_NET.forgetHalves(); }
+    if (todo.length) { wantAwake = true; void stayAwake(); }
+    try { await Promise.all(Array.from({ length: lines.all }, () => worker())); } finally { clearInterval(beat); letSleep(); MH_ASSET_NET.forgetHalves(); }
+    if (!j.cancel && (j.error || j.failed)) ended = { packId, why: j.error ? 'quota' : 'left', left: j.total - (j.done - j.failed) };
     if (job === j) job = null;
     await refreshStatus(true);
     return !j.cancel && !j.error && !j.failed;
@@ -346,7 +367,7 @@ const ASSET_CACHE = (() => {
     if (!supported()) return;
     if (job) { const last = job.preparing ? null : running; cancel(); await last; }
     const m = await ensureManifest();
-    kept = null;
+    kept = null; if (ended && (packId === 'all' || ended.packId === packId || ended.packId === 'all')) ended = null;
     try {
       const cache = await window.caches.open(ASSET_CACHE_NAME);
       if (packId === 'all' || !m) {
@@ -489,13 +510,14 @@ const ASSET_CACHE = (() => {
     const resume = () => scheduleAuto(3000);
     window.addEventListener('mh:song-prep-end', resume);
     window.addEventListener('mh:song-play-end', resume);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) resume(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { resume(); void stayAwake(); } });
   };
 
   return {
     get enabled() { return settings.enabled; },
     get auto() { return settings.auto; },
     get job() { return job; },
+    get ended() { return ended; },
     // 自動ダウンロードが取っている最中か(落ちたときの足あとの印 dl・24-crash-watch.jsx)
     get autoBusy() { return autoBusy; },
     get status() { return status; },

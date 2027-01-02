@@ -4,6 +4,8 @@
 //   ② 曲は続きから取る(頭から取り直さない)・公開物(GitHub Pages)へ回す遠回りをしない・端末に書くのは1回・中身は1バイトも違わない
 //   ③ 曲の途中まで届いた分も進み具合に足り、100%を超えない・数が戻らない
 //   ④ ほんとうに無い物が1つあっても終わり、残りは全部入る
+//   ⑤ 届かなかった数・端末の空きが足りずに止まった訳が残り、次に押すと消える
+//   ⑥ ダウンロードの間だけ画面を消さない(Wake Lock)。使えない端末・断られた端末でも、ダウンロードは進む
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), { createHash } = require('crypto');
 const ROOT = path.resolve(__dirname, '..', '..'), GAME = path.join(ROOT, 'monster-hero');
@@ -48,7 +50,8 @@ const store = [], nearSongs = [], nearPics = [];
   try {
     const page = await (await browser.newContext()).newPage();
     await page.addInitScript((cfg) => {
-      window.__mhAssetSourceTest = cfg; const put = Cache.prototype.put; window.__puts = [];
+      window.__mhAssetSourceTest = cfg; window.__lock = { asked: 0, held: 0, most: 0, mode: 'ok' };
+      Object.defineProperty(navigator, 'wakeLock', { configurable: true, get: () => (window.__lock.mode === 'none' ? undefined : { request: async () => { const L = window.__lock; L.asked++; if (L.mode === 'no') throw new Error('まね'); const l = new EventTarget(); L.held++; L.most = Math.max(L.most, L.held); l.release = async () => { if (l.done) return; l.done = true; L.held--; l.dispatchEvent(new Event('release')); }; return l; } }) }); const put = Cache.prototype.put; window.__puts = [];
       Cache.prototype.put = function (k, r) { window.__puts.push(decodeURIComponent(String(k.url || k))); return put.call(this, k, r); };
     }, { host: '127.0.0.1', base: farBase, report: `${farBase}report` });
     await page.goto(`http://127.0.0.1:${site.address().port}/index.html`);
@@ -70,6 +73,18 @@ const store = [], nearSongs = [], nearPics = [];
     check('③ 曲が1本も終わらない間も、進み具合が動く', mid >= 4, `本数が増えずに動いた ${mid}回`);
     check('③ 進み具合は戻らず、全部の大きさを超えない', back === 0 && Math.max(...bytes) <= r.last.bytesTotal, `戻った ${back}回・最大 ${Math.max(...bytes)}/${r.last.bytesTotal}`);
     check('④ 無い物が1つあっても終わり、取れなかった数に入る', r.ok === false && r.last.total === songs.length + pics.length && nearPics.filter((x) => x === gone).length === 2, `取れなかった ${r.last.failed}・無い物への頼み ${nearPics.filter((x) => x === gone).length}回`);
+    // ⑤⑥ は、1つ目の結果(無い物が1つ)の続き
+    const end = await page.evaluate(() => ({ ended: ASSET_CACHE.ended, lock: { ...window.__lock } }));
+    check('⑤ 届かなかった数が残る', !!end.ended && end.ended.packId === 'beat' && end.ended.why === 'left' && end.ended.left === 1, JSON.stringify(end.ended));
+    check('⑥ ダウンロードの間は画面を消さず、終わったら戻す', end.lock.most === 1 && end.lock.held === 0, JSON.stringify(end.lock));
+    const more = await page.evaluate(async () => {
+      const out = {}, real = Cache.prototype.put, L = window.__lock; await ASSET_CACHE.remove('beat'); out.cleared = ASSET_CACHE.ended;
+      L.mode = 'no'; let n = 0; Cache.prototype.put = async function (k, r) { if (/mh-|kept|manifest/.test(String(k))) return real.call(this, k, r); if (n++ >= 3) throw new DOMException('まね', 'QuotaExceededError'); return real.call(this, k, r); };
+      out.ok = await ASSET_CACHE.download('beat'); out.quota = ASSET_CACHE.ended; await new Promise((r) => setTimeout(r, 1500)); out.stay = ASSET_CACHE.ended;
+      Cache.prototype.put = real; L.mode = 'none'; const run = ASSET_CACHE.download('beat'); out.start = ASSET_CACHE.ended; while (!(ASSET_CACHE.job && ASSET_CACHE.job.done > 5)) await new Promise((r) => setTimeout(r, 5)); out.going = true; ASSET_CACHE.cancel(); await run; out.byHand = ASSET_CACHE.ended; return out;
+    });
+    check('⑤ 空きが足りずに止まった訳が残り、次に押すと消える。消した時・自分で取り消した時は出さない', more.cleared === null && more.ok === false && !!more.quota && more.quota.why === 'quota' && !!more.stay && more.start === null && more.byHand === null, JSON.stringify(more));
+    check('⑥ 画面を消さない仕組みが断られる端末・無い端末でも、ダウンロードは進む', more.going === true && more.quota.why === 'quota');
   } finally { await browser.close(); far.close(); site.close(); }
   console.log(ng ? `NG: ${ng}件` : 'OK: まとめてダウンロードは、取りこぼさずに終わる'); process.exit(ng ? 1 : 0);
 })().catch((e) => { console.error('NG:', e.message); process.exit(1); });
