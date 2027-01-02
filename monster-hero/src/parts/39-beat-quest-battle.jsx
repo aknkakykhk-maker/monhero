@@ -1367,7 +1367,7 @@ const BeatQuestScene = ({ b, onDone, onFinalHit }) => {
   // 磨きの版は構えを短くする。動き・音・数字を同じ割合で速めるので、当たる瞬間はずれない(専用の音が溜めから1本のフロリエルはそのまま)
   const spd = polish && !floriel ? BEAT_QUEST_POLISH_SPD : 1;
   // 技の演出の共通の部品(バトル部)への継ぎ目。部品があるときだけ、当たる時刻・敵の絵・光をそちらに任せる。無い・使えないときは今までの場面のまま
-  const fxKit = polish && !portLook && last.k !== 'heal' ? beatQuestFxKit(floriel) : null;
+  const fxKit = polish && !portLook && (last.k !== 'heal' || beatQuestBoutHelp(b, last)) ? beatQuestFxKit(floriel) : null;
   const fxRef = React.useRef(null), vanish = fxKit && !onFinalHit ? beatQuestVanishPlan(b, last) : null, fall = polish ? beatQuestFallPlan(b, last) : null; // 倒した敵が消える(39-beat-quest-vanish.jsx)
   const sceneMs = polish ? (ko ? BEAT_QUEST_SCENE_KO_MS : BEAT_QUEST_SCENE_MS) / spd + BEAT_QUEST_POLISH_HOLD : ko ? BEAT_QUEST_SCENE_KO_MS : BEAT_QUEST_SCENE_MS;
   React.useLayoutEffect(() => {
@@ -4055,7 +4055,7 @@ const BEAT_QUEST_POLISH_CSS = `
 .mhqs.bqx .bqx-hide{visibility:hidden}.bqx-gate{animation:mhqsIn .16s ease-out!important}
 /* 数字は当たりに合わせて弾ける(39-beat-quest-fx.jsx が動かす)。見せ場は大きく。文字は背景に沈まない太さ */
 .mhqs.bqp.bqx .num{animation:none!important;opacity:1;transform:none!important;transform-origin:right center}
-.mhqs-foe.bqp.bqx .party .num{transform:translate(-50%,-50%)!important;transform-origin:center}
+.mhqs-foe.bqp.bqx .party .num{transform:translate(-50%,-50%)!important;transform-origin:center}.mhqs.bqp.mhqs-heal.bqx.bqbout .party .num{left:50%;top:-66cqh;transform:translate(-50%,-50%)!important;transform-origin:center}@container (orientation:landscape){.mhqs.bqp.mhqs-heal.bqx.bqbout .party .num.wd.wd{top:-67cqh;font-size:min(2.9cqw,6cqh)}}
 .mhqs.bqp.bqx[data-bq-tier="3"] .hit-readout .num{font-size:min(36cqw,calc(158cqw / var(--bqp-n)),36cqh)}
 .mhqs.bqp.bqx .critlbl{animation:none!important;opacity:1}
 .mhqs.bqp.bqx .critlbl b{font-size:min(12.5cqw,50px)!important;line-height:1.02!important;font-weight:900;color:#fff2a8;-webkit-text-stroke:7px #5a1206;text-shadow:0 3px 0 #2a0803,0 5px 8px #000a}
@@ -4409,7 +4409,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   const chargePrev = React.useRef(b), [chargeOn, setCharge] = React.useState(null), charge = !fxOn ? null : chargeOn && chargeOn.key === sceneKey ? chargeOn : chargePrev.current !== b ? beatQuestChargeOf(chargePrev.current, b, sceneKey) : null;
   React.useLayoutEffect(() => { chargePrev.current = b; if (charge && charge !== chargeOn) setCharge(charge); });
   const sceneEx = !!(sceneLog && sceneLog.k === 'ex'); // EX と合体技は、専用の場面(39-beat-quest-ex-show.jsx)
-  const sceneSkip = !!beatQuestPortMoveLook(b, sceneLog) || !sceneLog || sceneEx || sceneLog.k === 'heal' || beatQuestIsHelp(sceneLog) || sceneLog.k === 'rest' || (!!beatQuestFlorielScene(b, sceneLog) && !(fxOn && BEAT_QUEST_BOUT.of(b)));
+  const sceneSkip = !!beatQuestPortMoveLook(b, sceneLog) || !sceneLog || sceneEx || ((sceneLog.k === 'heal' || beatQuestIsHelp(sceneLog)) && !(fxOn && beatQuestBoutHelp(b, sceneLog))) || sceneLog.k === 'rest' || (!!beatQuestFlorielScene(b, sceneLog) && !(fxOn && BEAT_QUEST_BOUT.of(b)));
   // 決着の場面の間は、画面の外側に出る案内の輪も隠す。body に印を付ける(:has で画面全体を調べる書き方は、演奏まで重さが残る)
   const overScene = !!(fxOn && (sceneWant || scene) && b.over);
   React.useLayoutEffect(() => { if (!overScene) return undefined; document.body.setAttribute('data-bq-scene-over', ''); return () => document.body.removeAttribute('data-bq-scene-over'); }, [overScene]);

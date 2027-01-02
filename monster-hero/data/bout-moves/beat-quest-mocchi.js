@@ -1131,5 +1131,7 @@
       if (side < 0 || S.fin || S.res === 'evade') return; const e = msxPr(q, UP, 300), f = msxEz(msxPr(q, 930, POSE + 10 - 930)), K = sky9(S, 0), T9 = slot(S, 0), E = [T9[0] + d * h * 0.36, T9[1] - h * 1.05], x = msxLp(msxLp(gx, heapX(S), msxEz(e)), E[0], f), y = msxLp(msxLp(gy, K[1] - h * 0.2, msxO3(e)), E[1], f); torus(c, S, H9, x, y, msxLp(msxLp(Z9, 2.6, e), 1, f), msxLp(0.5, 1, e), (q - UP) / 70 * d); }
   })();
 
+  // 味方を助ける技(beat-quest-jkhelp-mocchi.js)が、同じ体と花を使う
+  BQ_FX_KIT.mocchi = { prep, self, doll, world, tube, at, spr, petals, puff: dust, boom, TEX, FLORA, REST_L, REST_R, sky, WHOLE, rig: () => RIG };
   for (const n of Object.keys(OWN).filter((k) => !k.startsWith('M・'))) { const R = { ...OWN[n], ...pull9(n), ...(RX9[n] ? { rxArm: RX9[n] } : {}), ...(CAM9[n] ? { camArm: CAM9[n] } : {}), ...(NUM9[n] ? { bqNum: NUM9[n] } : {}), ...(SE9[n] ? { seArm: SE9[n] } : {}), ...late(n, (BASE[n] || OWN[n]).path), p: [...arm9(n, OWN[n].p), veil(OWN[n].k)] }, r = OWN[`M・${n}`]; M[`bq:Mocchi・${n}`] = R; M[`bq:Mitarashi・${n}`] = SLAM9[n] ? { ...R, rxArm: null, camArm: null, seArm: null, numVArm: R.numV ? Object.fromEntries(Object.keys(typeof BEAT_QUEST_WIELD_FORMS === 'object' ? BEAT_QUEST_WIELD_FORMS : {}).map((f) => [f, R.numV])) : null } /* 体で押しつぶす技: 相手のつぶれ方・カメラ・音も、素の技のまま */ : R; if (r) M[`bq:Mocchi・${n}・丸`] = { ...r, ...(LAG9[n] ? { ...late(n, r.path), lag: MARU9[n] || LAG9[n], lagBare: 0 } : {}), p: [...r.p, veil(r.k, 90, 60, r.from)] }; /* 丸い形の版。武器の技(手に持つ)は、全身の版のまま。選ぶのは 39-beat-quest-bout.jsx の BEAT_QUEST_BOUT_MARU */ }
 })();
