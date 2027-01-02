@@ -2,14 +2,15 @@
 # ビートクエストの EX のゲージの音(社長 r1226-946「音しょぼくない？」で作り直し)。1つの音でなく、層を重ねる
 #   python3 tools/art-sources/battle-se/beatquest-ex.py <出す先> [A|B|C|all]
 #   ex-up-1〜3 = 押した時(1体・2体・3体)/ ex-off = 取り消し / ex-full = 満タン
-#   流れ(r1226-947): ギュイン(0.03〜0.35秒・左から右へたまる)→ バチバチッ(端に着いた 0.35秒から3回)→ 当たる(0.56秒・低い衝撃 + 金属か結晶 + 残響)
+#   流れ(r1226-947): ギュイン(0.03〜0.35秒・左から右へたまる)→ バチバチバチバチッ(端に着いた 0.35秒から 0.12秒おきに、1体4回・2体5回・3体6回。r1226-959「もっとバチバチ」)→ 当たる(0.56秒・低い衝撃 + 金属か結晶 + 残響)
 #   1 → 2 → 3体で、低音・重ねる数・残響が増える。高さはレ → ミ → ラで、3つ目に落ち着く
 #   A … 重く迫力 / B … きらびやか / C … 電気とエネルギー
 #   材料: ゲームに入っている se-bq-*(出どころは全部 CC0 = beatquest/*-sources.json。rise・low-*・g-bolt は自作)と、ここで計算して作る音だけ
 import json, os, subprocess, sys, tempfile, wave
 import numpy as np
 SR, FULL, HIT = 44100, .350, .560                # 束が端に着く・光がモンスターに届く(秒)。39-beat-quest-ex-surge.jsx の BEAT_QUEST_EX_SURGE_T と同じ
-CRACK = ((.350, .105), (.507, .105), (.664, .06))  # バチ・バチ・バチッ(絵の稲妻と同じ時刻・長さ)
+CRACK = {k: tuple((.350 + .12 * j, .08) for j in range(3 + k)) for k in (1, 2, 3)}  # バチ・バチ・バチ・バチッ(絵の稲妻 BEAT_QUEST_EX_SPARK_AT と同じ時刻・長さ)
+PAN = (-.4, .4, -.2, .3, -.5, 0)
 PHONE = 'highpass=f=350,highpass=f=350,'          # スマホの小さいスピーカーで残る所だけの大きさを測る時
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..')); AUDIO = os.path.join(ROOT, 'monster-hero', 'audio')
 OK = {'rise', 'low-1', 'low-2', 'low-3', 'g-bolt'}
@@ -97,9 +98,9 @@ def gyuin(f0, f1, kind, k):                      # ギュイン: 始め速く上
     lo, mid, hi = band(x, 60, 500), band(x, 250, 1800), band(x, 900, {'A': 5000, 'B': 11000, 'C': 8000}[kind]); y = lo * (1 - q) * 1.1 + mid * np.sin(np.pi * np.clip(q, 0, 1)) ** .7 * 1.1 + hi * q ** 2 * 1.5
     return fade(y / np.abs(y).max() * (.30 + .70 * q) * np.where(u > FULL - .04, np.exp(-(u - FULL + .04) / .025), 1), .012, .01)
 def bachi(m, k, db, pitch, wet=.6, low=True):    # バチバチッ: 火花の粒と、短い放電。重ねるほど粒が増える
-    for j, (t, L) in enumerate(CRACK):
-        g = db - 2.5 * j; m.add(fade(rec('h-bolt-s', pitch * (1 + .12 * j))[:S(L + .06)], .0005, .05), t, g, wet=wet, pan=(-.35, .35, 0)[j]); m.add(fade(rec('k-bolt-1', pitch * 1.25)[:S(L)], .0005, .04), t, g - 3 + k, wet=wet * .6)
-        for i in range(4 + 3 * k): s_ = rec('g-bolt', pitch * (.9 + R.random()))[S(.03 * R.random()):][:S(.010 + .022 * R.random())]; m.add(fade(s_, .0004, .006), t + L * R.random() ** 1.4, g - 5 + 5 * R.random(), wet=wet, pan=R.random() * 1.5 - .75)
+    for j, (t, L) in enumerate(CRACK[k]):
+        g = db - .8 * j + (4 if t > HIT else 0); m.add(fade(rec('h-bolt-s', pitch * (1 + .07 * (j % 4)))[:S(L + .06)], .0005, .05), t, g, wet=wet, pan=PAN[j]); m.add(fade(rec('k-bolt-1', pitch * 1.25)[:S(L)], .0005, .04), t, g - 3 + k, wet=wet * .6)
+        for i in range(6 + 4 * k): s_ = rec('g-bolt', pitch * (.9 + R.random()))[S(.03 * R.random()):][:S(.010 + .022 * R.random())]; m.add(fade(s_, .0004, .006), t + L * R.random() ** 1.4, g - 5 + 5 * R.random(), wet=wet, pan=R.random() * 1.5 - .75)
         if low: m.add(boom(260, 90, .03), t, g - 5, wet=.2)
 
 def heavy(k):
@@ -119,7 +120,7 @@ def kira(k):
     N = 7 + 3 * k                                # ハープのように駆け上がる粒(間隔は絵の進み方に合わせて、始め速い)
     for j in range(N): m.add(glass(f * [1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8][int(j * 9.99 / N)], .07, .6), .03 + .30 * (1 - (1 - j / (N - 1)) ** .45), -14 + 5 * j / N + .5 * k, wet=.8, pan=.5 * (-1) ** j)
     bachi(m, k, -15 + 1.5 * k, 1.35, wet=.9, low=False)
-    for j, (t, L) in enumerate(CRACK):           # 結晶がはじける
+    for j, (t, L) in enumerate(CRACK[k][:3]):    # 結晶がはじける
         m.add(fade(rec('h-ice-s', 1.05 + .15 * j)[:S(.16)], .0005, .08), t, -10 + k - 2 * j, wet=1, pan=(-.3, .3, 0)[j]); m.add(glass(f * (4, 5, 6)[j], .06, 1), t, -13 + k, wet=1)
     m.into(swell(glass(f * 2, .3)[:S(.25)] + .6 * rec('h-ice-l')[:S(.25)], HIT - FULL, .8, 500, 9000), HIT, -10 + k)
     m.add(boom(190, 62 if k < 3 else 55, .10 + .05 * k), HIT, -5 + 1.5 * k, wet=.1); m.add(rec('low-1', 1.1), HIT, -12 + 2 * k, wet=.1)
@@ -134,7 +135,7 @@ def denki(k):
     m = Mix(SEC[k]); f = ROOT_F[k] / 2; n = S(FULL); p = np.arange(n) / n; g = gyuin(f * .7, f * 5, 'C', k)
     m.add(g, .03, -10 + k, wet=.35); m.add(g * wob(len(g), 24, 85, .9), .03, -13 + k, wet=.3); m.add(air(FULL, 400, 1800, 1800, 10000) * p ** 1.5 * wob(n, 30, 90, .6), 0, -13 + k, wet=.4)
     for j in range(6 + 3 * k): c = rec('g-bolt', 1 + R.random() * .9)[S(.05 * R.random()):][:S(.012 + .02 * R.random())]; m.add(fade(c, .001, .008), .04 + .29 * R.random() ** .7, -17 + 5 * R.random() + k, wet=.5, pan=R.random() * 1.2 - .6)
-    bachi(m, k, -3 + 1.3 * k, 1.0); m.add(fade(rec('h-bolt-l', 1.2)[:S(.20)], .0005, .1), FULL, -8 + k, wet=.6)
+    bachi(m, k, .5 + 1.3 * k, 1.0); m.add(fade(rec('h-bolt-l', 1.2)[:S(.20)], .0005, .1), FULL, -8 + k, wet=.6)
     z = S(.13); m.add(fade(drive(osc(260 + 4200 * np.exp(-np.arange(z) / SR / .03)), 1.5), .002, .03), HIT - .13, -13 + k, wet=.4); m.add(fade(rec('h-beam-l', 1.1)[:S(.25)], .01, .15), HIT - .12, -14 + k, wet=.5)
     m.add(boom(210, 52 if k < 3 else 46, .12 + .06 * k), HIT, -2 + 1.2 * k, wet=.08); m.add(rec(f'low-{k}', 1.15), HIT, -8 + k, wet=.1)
     m.add(rec('k-bolt-1', 1.06 - .06 * k), HIT, 0 + k, wet=.6); m.add(rec('h-bolt-l', 1.1 - .08 * k), HIT, -1 + 1.3 * k, wet=.8); m.add(rec('k-beam-2', 1.0), HIT, -3 + k, wet=.6); m.add(die(rec('boss-slam', 1.15), .14), HIT, -5 + k, wet=.6)
@@ -155,7 +156,7 @@ def full(kind):                                  # 満タン: 束が端に届い
     m = Mix(1.05)
     if kind == 'A': m.add(boom(150, 58, .13), 0, -3, wet=.1).add(rec('boss-slam', 1.3), 0, -6, wet=1).add(rec('crit-ring', .9), 0, -11, wet=1).add(chord([D, D * 1.5, D * 2], .8, .2, 90, 2200), 0, -11, wet=.8)
     if kind == 'B': [m.add(glass(f, .28, 1), .05 * j, -8 + j, wet=1, pan=.3 * (-1) ** j) for j, f in enumerate((587.3, 880, 1174.7, 1760))]; m.add(boom(170, 70, .08), .15, -9).add(rec('h-ice-s', 1.0), .15, -14, wet=1).add(chord([D * 2, D * 3, D * 4], .8, .22, 200, 5000), .15, -14, wet=1)
-    if kind == 'C': m.add(boom(180, 60, .10), 0, -5).add(rec('k-bolt-1', 1.15), 0, -5, wet=.7).add(rec('h-bolt-s', 1.1), 0, -10, wet=.7).add(drive(chord([D, D * 1.5, D * 2], .8, .2, 110, 3600) * 1.5, 1.6), 0, -11, wet=.8); [m.add(fade(rec('g-bolt', 1.2 + .1 * j)[:S(.04)], .001, .02), .1 + .06 * j, -18 - j, wet=1, pan=.5 * (-1) ** j) for j in range(5)]
+    if kind == 'C': m.add(boom(180, 60, .10), 0, -5).add(rec('k-bolt-1', 1.15), 0, -5, wet=.7).add(rec('h-bolt-s', 1.1), 0, -10, wet=.7).add(drive(chord([D, D * 1.5, D * 2], .8, .2, 110, 3600) * 1.5, 1.6), 0, -11, wet=.8); [(m.add(fade(rec('h-bolt-s', 1.05 + .1 * j)[:S(.1)], .0005, .05), .12 * j, -5 - j, wet=.6, pan=PAN[j]), [m.add(fade(rec('g-bolt', 1 + R.random())[:S(.03)], .001, .012), .12 * j + .07 * R.random(), -10 - j, wet=.7, pan=R.random() - .5) for _ in range(6)]) for j in range(3)]
     return m.out(.8, .34, -18.0, -3)
 KIND = {'A': heavy, 'B': kira, 'C': denki}
 if __name__ == '__main__':

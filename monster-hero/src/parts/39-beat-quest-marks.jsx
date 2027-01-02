@@ -215,7 +215,6 @@ const BEAT_QUEST_MARK_CSS = `
 .bqv-camp .bqv-tech:has(.bqm-hot) .bqp-cnt[data-beat-quest-perk-boost]{right:1px;padding:0 3px;font-size:10px;letter-spacing:-.6px}
 /* 縦の低い画面と、横 */
 @container bqcamp (max-height:655px){.bqp-sub .bqm-row{--q:22px}.bqv-camp .bqp-main .bqp-mem .marks{--q:18px;height:12px;min-height:12px;margin-top:1px}.bqv-camp .bqp-main:not(.bqp-wide) .bqp-party:has(.bqm) .bqp-mem .marks{height:18px;min-height:18px}.bqv-camp .bqp-main .bqp-mem .bqm-row{gap:5px}.bqm-hot{height:18px;font-size:13px}}
-@container bqcamp (max-height:655px) and (max-aspect-ratio:1/1){.bqv-camp .bqp-main:not(.bqp-wide) .bqp-mem:has(.bqx-g.full) .marks{margin-top:-2px}} /* 満タンの板は余りが3px大きいので、その分を戻して、戦場の高さを変えない */
 /* 一番低い縦: 札の高さを増やさないよう、目印は「威力・ガッツ」の行の右へ小さく入れる(印の絵は省く。訳は下の効果の字にある) */
 .bqp-nums .bqm-hot.lo{display:none}
 @container bqcamp (max-width:425px) and (max-height:620px){.bqv-camp .bqp-main:not(.bqp-wide) .bqv-techs:has(.bqm-hot){row-gap:3px;padding-top:3px}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech[data-bq-hot]:not(.rest){padding-top:2px}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech[data-bq-hot]:has(>.arm):not(.rest){padding-top:6px}.bqp-main:not(.bqp-wide) b>.bqm-hot{display:none}
