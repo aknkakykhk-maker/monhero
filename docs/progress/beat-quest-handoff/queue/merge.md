@@ -286,6 +286,7 @@
 | monsuc-fuse-choice-1230-pokke | ♪ぽっけ♪ | chatgpt/monsuc-fuse-choice-1230 | 51f6884632990567ed35d18e546f6d4ae3d1792f | 2026-12-30 11:45 | 2026-12-30 12:14 | 保留 | [#11310](https://github.com/aknkakykhk-maker/monhero/pull/11310) | 標準の表示数を保ち、3〜6体／行へ変更可能。名前8文字は1行。窓口点検待ち・下書き、マージ公開禁止。 |
 | arm-build-1230 | コーデックス（武器） | codex-bq-arm-trial-1230 | 76747fe48933efefb3d4a7bf42592eace7fa5603 | 2026-12-30 21:01 | 2026-12-30 21:48 | 保留 | [#11315](https://github.com/aknkakykhk-maker/monhero/pull/11315) | [再提出・検査・写真・勝率](../requests/arm-build-1230/review/REPORT.md)　正式検査598本すべて合格。第7話は全快補助なしで2画面とも敗北。#11317 統合済み。マージは窓口 |
 | monsuc-small7-0102 | モンサクくん14 | claude/monsuc-small7-0102 | 2150115e9d4133b957beff7d0e53bcf54cc0d7c0 | 2027-01-02 03:53 | 2027-01-02 04:33 | マージ済み | [#11410](https://github.com/aknkakykhk-maker/monhero/pull/11410) | #11410 は main に入った(735bbcc8・窓口がマージ) |
+| download-netsu-0102 | ダウンくん2 | claude/download-netsu-0102 | be1a6b530c7155fcedfe10e4125dd474ae133a9e | 2027-01-02 17:58 | 2027-01-02 17:58 | 準備済み | 未作成 | データが多いとダウンロードが遅く重くなるのを直す・取りこぼしを自動で取り直す。手元の関係する検査は通過。ミハリ87の点検待ち |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
