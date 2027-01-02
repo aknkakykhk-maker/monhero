@@ -226,7 +226,7 @@ const beatQuestIdleStart = (img, box, cut, sp, seen, again) => {
   const both = beatQuestIdleSpine(sp) || beatQuestPuppetOf(sp) ? [] /* 足を止めて立つ子は、全体は動かさない。切り分けができるまでは、止まって待つ。変わらない動きも付けない(付けると、毎コマ画面の計算が走る) */ : [img, box].filter(Boolean), list = both.map((el) => el.animate(keys, T)), soft = [];
   { const m = new window.DOMMatrix(was === undefined ? base === 'none' ? '' : base : was); for (const el of both) soft.push(beatQuestIdleEase(el, m, 700)); }
   if (cut && box && cut.doll) { // 操り人形
-    const D9 = cut.doll, room = g ? g.t / Math.max(1, beatQuestPuppetOf(sp).high * D9.unit * g.S / cut.W) : 1, K9 = beatQuestPuppetKeys(sp, D9, Math.min(1, Math.max(0.4, room)));
+    const D9 = cut.doll, z9 = /matrix\(-/.test(img.__bqBase || '') /* 左右を返して出している */, k9 = g ? cut.W / Math.max(1, S * z) : 1, fit = g ? beatQuestPuppetFit(sp, D9, [(z9 ? g.r : g.l) * k9, (z9 ? g.l : g.r) * k9, g.t * k9]) : 1, K9 = beatQuestPuppetKeys(sp, D9, fit); img.__bqFit = fit;
     for (const e of box.querySelectorAll('[data-node]')) { const k = K9[e.dataset.node]; if (k.every((v) => v.transform === k[0].transform)) continue; /* 動かない部位には何も付けない(変わらない動きは、毎コマ画面の計算が走る) */ list.push(e.animate(k, T)); soft.push(beatQuestIdleEase(e, new window.DOMMatrix(e.__bqPose || ''), 1400)); }
   }
   const bars = {}; if (cut && box && cut.spine) { // 帯・しっぽの節・くわえた武器

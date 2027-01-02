@@ -12,7 +12,7 @@
 //   lose … 切り口のまわりの、となりの部位と混ざった色を消してから塗る時の太さ(ふちの線の濃い絵)
 //   fill … 手前の部位が動いた時に見える、体の側の隠れた所(under と同じ書き方)。色はその子の絵から拾うので、染めた色にも付いてくる
 //   air 浮いている子。地面の影を、高く浮くほど薄く小さくする
-//   o 体ごと動く時の軸 / high 立ち姿より上へ出る量 / rest 残りの体が付く部位の名前 / move(t) … くり返し(0〜1)の中の形。{ 部位: { r 度, x, y }, 節のある部位: { r: (k) => 度 } }
+//   o 体ごと動く時の軸 / rest 残りの体が付く部位の名前 / move(t) … くり返し(0〜1)の中の形。{ 部位: { r 度, x, y }, 節のある部位: { r: (k) => 度 } }
 const BEAT_QUEST_PUPPET_KEYS = 340; // 1本のくり返しを、いくつの形で書くか(30ms に1つ。するどい動きも丸まらない)
 const beatQuestPuppetWave = (t, n, ph = 0) => Math.sin((t * n + ph) * Math.PI * 2);
 const beatQuestPuppetTween = (P, u) => { if (u <= P[0][0]) return P[0][1]; for (let i = 1; i < P.length; i++) if (u < P[i][0]) { const [a, p] = P[i - 1], [b, q] = P[i], v = (u - a) / (b - a); return p + (q - p) * v * v * (3 - 2 * v); } return P[P.length - 1][1]; };
@@ -21,7 +21,7 @@ const BEAT_QUEST_PUPPETS = (() => {
   return {
     // 岩。形は絶対に変えない。肩とひじの石の切れ目で分ける。両腕を少し持ち上げて、ずんと下ろし、頭を低くしてにらむ
     Golem: {
-      o: [0.5, 0.9], high: 0.015, lose: 0.01,
+      o: [0.5, 0.9], lose: 0.01,
       parts: [
         { k: 'foreL', arm: 1, up: 'armL', z: -2, o: [0.25, 0.445], in: [[0, 0.424], [0.2, 0.424], [0.215, 0.4285], [0.312, 0.4215], [0.335, 0.43], [0.34, 0.55], [0.31, 0.75], [0.25, 0.82], [0, 0.82]], under: [[[[0.19, 0.405], [0.325, 0.4], [0.325, 0.44], [0.19, 0.44]], [0.245, 0.431]]] },
         { k: 'foreR', arm: 1, up: 'armR', z: -2, o: [0.747, 0.445], in: [[1, 0.424], [0.8, 0.424], [0.785, 0.4265], [0.69, 0.4165], [0.664, 0.43], [0.66, 0.55], [0.69, 0.75], [0.75, 0.82], [1, 0.82]], under: [[[[0.81, 0.405], [0.675, 0.395], [0.675, 0.44], [0.81, 0.44]], [0.735, 0.424]]] },
@@ -41,7 +41,7 @@ const BEAT_QUEST_PUPPETS = (() => {
     },
     // 人魚。足もとは無く、体ごと水に浮く。腰から尾びれの先へ、遅れて波が伝わる。上半身はほぼ立てたまま。髪の先と腕が水にゆれる
     Undine: {
-      air: 1, o: [0.49, 0.42], high: 0.045,
+      air: 1, o: [0.49, 0.42],
       parts: [
         { k: 'tail', up: 'root', z: 1, o: [0.483, 0.56], in: [[0.4025, 0.545], [0.562, 0.545], [0.562, 0.6], [0.557, 0.64], [0.62, 0.74], [0.82, 0.74], [0.82, 1], [0.34, 1], [0.34, 0.62], [0.4025, 0.59]], chain: [[0.483, 0.56], [0.482, 0.605], [0.486, 0.65], [0.497, 0.692], [0.518, 0.73], [0.547, 0.762], [0.58, 0.787], [0.617, 0.806]] },
         { k: 'armL', arm: 1, up: 'root', z: 2, o: [0.421, 0.335], in: [[0.411, 0.3175], [0.4005, 0.343], [0.392, 0.362], [0.3765, 0.384], [0.36, 0.412], [0.3445, 0.444], [0.3305, 0.475], [0.32, 0.495], [0.319, 0.518], [0.3225, 0.532], [0.333, 0.5345], [0.342, 0.5315], [0.349, 0.531], [0.3575, 0.525], [0.3625, 0.5125], [0.371, 0.5105], [0.379, 0.502], [0.3835, 0.485], [0.3885, 0.465], [0.3925, 0.447], [0.4065, 0.41], [0.4195, 0.372], [0.428, 0.35], [0.4355, 0.341], [0.43, 0.334], [0.42, 0.328]] },
@@ -63,7 +63,7 @@ const BEAT_QUEST_PUPPETS = (() => {
     },
     // 封印されていた刃の化け物。腕を組んで、ほとんど動かない。たまに一瞬だけ、刃の腕がひらいて、顔がするどく動く。刃はひじの球で回る
     Zan: {
-      o: [0.5, 0.92], high: 0.015,
+      o: [0.5, 0.92],
       parts: [
         { k: 'bladeL', up: 'root', z: 1, o: [0.226, 0.333], in: [[0, 0.26], [0.19, 0.29], [0.2, 0.3015], [0.215, 0.3035], [0.2275, 0.3115], [0.2125, 0.3205], [0.229, 0.3435], [0.2515, 0.3415], [0.262, 0.35], [0.27, 0.4], [0.32, 0.6], [0.32, 0.9], [0, 0.9]] },
         { k: 'bladeR', up: 'root', z: 1, o: [0.774, 0.333], in: [[1, 0.26], [0.81, 0.29], [0.8, 0.3015], [0.785, 0.3035], [0.7725, 0.3115], [0.7875, 0.3205], [0.771, 0.3435], [0.7485, 0.3415], [0.738, 0.35], [0.73, 0.4], [0.68, 0.6], [0.68, 0.9], [1, 0.9]] },
@@ -80,7 +80,7 @@ const BEAT_QUEST_PUPPETS = (() => {
     },
     // 手品師のおばけ。足が無く、体ごとふわふわ浮く。頭をかしげ、帽子をちょこんと浮かせて、かぶり直す
     Ghost: {
-      air: 1, o: [0.5, 0.7], lose: 0.014, high: 0.1,
+      air: 1, o: [0.5, 0.7], lose: 0.014,
       parts: [
         { k: 'hat', up: 'head', z: 4, o: [0.5, 0.34], back: [2.9, [[0.31, 0.36], [0.36, 0.3], [0.5, 0.29], [0.64, 0.3], [0.69, 0.36], [0.66, 0.406], [0.62, 0.413], [0.56, 0.418], [0.5, 0.4195], [0.44, 0.418], [0.38, 0.413], [0.33, 0.4045]], [0.33, 0.4], [[[0.315, 0.35], [0.36, 0.3], [0.5, 0.288], [0.64, 0.3], [0.685, 0.35], [0.67, 0.3965], [0.62, 0.4055], [0.56, 0.4105], [0.5, 0.412], [0.44, 0.4105], [0.38, 0.4055], [0.325, 0.3965]], [0.3, 0.37]], [0.5, 0.35, 0.128, 0.056, [0.3655, 0.337]]], in: [[0, 0], [1, 0], [1, 0.4536], [0.6562, 0.4536], [0.6527, 0.4272], [0.6465, 0.4052], [0.6386, 0.3832], [0.6298, 0.3612], [0.6188, 0.3399], [0.6078, 0.328], [0.5792, 0.3192], [0.544, 0.3135], [0.5, 0.3122], [0.4648, 0.3131], [0.4296, 0.3166], [0.3988, 0.3236], [0.3737, 0.3342], [0.3636, 0.348], [0.3526, 0.3656], [0.3438, 0.3876], [0.3372, 0.4065], [0.3328, 0.436], [0.3297, 0.4598], [0, 0.4598]] },
         { k: 'handL', arm: 1, up: 'root', z: 2, o: [0.385, 0.66], in: [[0.2715, 0.705], [0.2795, 0.668], [0.302, 0.643], [0.345, 0.6335], [0.378, 0.642], [0.4025, 0.6605], [0.4225, 0.692], [0.4235, 0.717], [0.4075, 0.748], [0.381, 0.777], [0.35, 0.788], [0.322, 0.784], [0.295, 0.762], [0.278, 0.733]] },
@@ -101,7 +101,7 @@ const BEAT_QUEST_PUPPETS = (() => {
     },
     // 小さな格闘家。両足で構え、小さなステップで弾んで、左右の腕を1回ずつ軽く出す。耳がおくれて付いてくる。足(すねから下)は、その場で踏みかえる
     Ham: {
-      o: [0.505, 0.9], rest: 'body', high: 0.03,
+      o: [0.505, 0.9], rest: 'body',
       parts: [
         { k: 'body', o: [0.505, 0.84], up: 'root', empty: true },
         { k: 'legL', up: null, z: -3, o: [0.41, 0.93], in: [[0.3, 0.8425], [0.385, 0.8405], [0.42, 0.8385], [0.4515, 0.8235], [0.4635, 0.813], [0.4685, 0.8], [0.476, 0.789], [0.49, 0.787], [0.505, 0.789], [0.505, 1], [0.3, 1]], under: [[[[0.37, 0.8], [0.49, 0.75], [0.5, 0.8], [0.47, 0.86], [0.37, 0.86]], [0.43, 0.855]]] },
@@ -184,20 +184,27 @@ const beatQuestPuppetCut = async (sp, front, at, { skip = null, back = null, bar
   layers.push({ node: R.rest || 'root', z: 0, c: body, x: 0, y: 0 });
   if (back) { const n = 64, [s, g] = beatQuestPuppetCv(n, n); g.drawImage(back, 0, 0, n, n); const d = g.getImageData(0, 0, n, n).data; let t = n, b = 0; for (let i = 0; i < n * n; i++) if (d[i * 4 + 3] > 8) { const Y = (i / n) | 0; if (Y < t) t = Y; if (Y > b) b = Y; } s.width = 0; if (b > t) { const [c, f] = beatQuestPuppetCv(W, H); f.drawImage(back, 0, 0); nodes.cape = { o: [at(0.5, 0)[0], (t + (b - t) * 0.12) / n * H], up: R.rest || 'root' }; layers.push({ node: 'cape', z: -9, c, x: 0, y: 0 }); await rest(); } }
   // 絵のある所だけに詰めて、1枚に並べる(絵の読み込みを1回にする)
-  for (const L of layers) { const n = 64, [s, g] = beatQuestPuppetCv(n, n); g.drawImage(L.c, 0, 0, n, n); const d = g.getImageData(0, 0, n, n).data; let l = n, t = n, r = 0, b = 0; for (let i = 0; i < n * n; i++) if (d[i * 4 + 3] > 1) { const X = i % n, Y = (i / n) | 0; if (X < l) l = X; if (X >= r) r = X + 1; if (Y < t) t = Y; if (Y >= b) b = Y + 1; } s.width = 0; if (r <= l) { L.w = 0; continue; } const kx = L.c.width / n, ky = L.c.height / n; L.sx = Math.max(0, Math.floor((l - 1) * kx)); L.sy = Math.max(0, Math.floor((t - 1) * ky)); L.w = Math.min(L.c.width, Math.ceil((r + 1) * kx)) - L.sx; L.h = Math.min(L.c.height, Math.ceil((b + 1) * ky)) - L.sy; }
+  for (const L of layers) { const n = 64, [s, g] = beatQuestPuppetCv(n, n); g.drawImage(L.c, 0, 0, n, n); const d = g.getImageData(0, 0, n, n).data; let l = n, t = n, r = 0, b = 0; const E9 = [[1, 0], [-1, 0], [0, -1], [0.8, -1], [-0.8, -1]].map(([p, q]) => [p, q, -1e9, 0, 0]); /* いちばん先の点(左右・上・斜め上) */ for (let i = 0; i < n * n; i++) if (d[i * 4 + 3] > 1) { const X = i % n, Y = (i / n) | 0; if (X < l) l = X; if (X >= r) r = X + 1; if (Y < t) t = Y; if (Y >= b) b = Y + 1; if (d[i * 4 + 3] > 60) for (const e of E9) { const v = X * e[0] + Y * e[1]; if (v > e[2]) { e[2] = v; e[3] = X + 0.5; e[4] = Y + 0.5; } } } s.width = 0; L.ext = E9.filter((e) => e[2] > -1e9).map((e) => [L.x + e[3] * L.c.width / n, L.y + e[4] * L.c.height / n]); if (r <= l) { L.w = 0; continue; } const kx = L.c.width / n, ky = L.c.height / n; L.sx = Math.max(0, Math.floor((l - 1) * kx)); L.sy = Math.max(0, Math.floor((t - 1) * ky)); L.w = Math.min(L.c.width, Math.ceil((r + 1) * kx)) - L.sx; L.h = Math.min(L.c.height, Math.ceil((b + 1) * ky)) - L.sy; }
   const use = layers.filter((L) => L.w > 0), wide = Math.max(W, ...use.map((L) => L.w)); let u = 0, v = 0, row = 0; for (const L of [...use].sort((a, b) => b.h - a.h)) { if (u && u + L.w > wide) { u = 0; v += row + 2; row = 0; } L.u = u; L.v = v; u += L.w + 2; row = Math.max(row, L.h); }
   const [cv, g] = beatQuestPuppetCv(wide, v + row); for (const L of use) { g.drawImage(L.c, L.sx, L.sy, L.w, L.h, L.u, L.v, L.w, L.h); L.c.width = 0; }
-  return { cv, W, unit, nodes, parts: use.sort((a, b) => a.z - b.z).map((L) => ({ node: L.node, x: L.x + L.sx, y: L.y + L.sy, w: L.w, h: L.h, u: L.u, v: L.v })) };
+  return { cv, W, unit, nodes, parts: use.sort((a, b) => a.z - b.z).map((L) => ({ node: L.node, x: L.x + L.sx, y: L.y + L.sy, w: L.w, h: L.h, u: L.u, v: L.v, ext: L.ext })) };
 };
 // ── 動き ── 1周の全部の形。fit … 枠までの空きが足りない時に、全体の動きを小さくする倍率。戻り値 { 部位: [{ transform }] }。軸はその部位の付け根
+const beatQuestPuppetPose = (sp, cut, t, fit = 1) => { // t の形。(部位) => [付け根の今の場所 x, y, 傾き(度)]
+  const M = beatQuestPuppetOf(sp).move(t), done = {}, rad = Math.PI / 180;
+  const go = (k) => { if (done[k]) return done[k]; const n = cut.nodes[k], [name, j] = k.split('.'), m = M[name] || (name === 'cape' ? { r: 1.3 * beatQuestPuppetWave(t, 2, -0.12) + 0.5 * beatQuestPuppetWave(t, 3, 0.1) } : {}), r = (typeof m.r === 'function' ? m.r(Number(j)) : m.r || 0) * fit, dx = (j && j !== '0' ? 0 : m.x || 0) * cut.unit * fit, dy = (j && j !== '0' ? 0 : m.y || 0) * cut.unit * fit; if (!n.up || !cut.nodes[n.up]) return (done[k] = [n.o[0] + dx, n.o[1] + dy, r]); const [X, Y, a] = go(n.up), o = cut.nodes[n.up].o, c = Math.cos(a * rad), s = Math.sin(a * rad), x = n.o[0] - o[0] + dx, y = n.o[1] - o[1] + dy; return (done[k] = [X + x * c - y * s, Y + x * s + y * c, a + r]); };
+  return go;
+};
 const beatQuestPuppetKeys = (sp, cut, fit = 1) => {
-  const R = beatQuestPuppetOf(sp), N = BEAT_QUEST_PUPPET_KEYS, names = Object.keys(cut.nodes), out = Object.fromEntries(names.map((k) => [k, []])), rad = Math.PI / 180;
-  for (let i = 0; i <= N; i++) {
-    const M = R.move(i / N % 1), done = {}; // 部位 → [付け根の今の場所 x, y, 傾き(度)]
-    const go = (k) => { if (done[k]) return done[k]; const n = cut.nodes[k], [name, j] = k.split('.'), m = M[name] || (name === 'cape' ? { r: 1.3 * beatQuestPuppetWave(i / N, 2, -0.12) + 0.5 * beatQuestPuppetWave(i / N, 3, 0.1) } : {}), r = (typeof m.r === 'function' ? m.r(Number(j)) : m.r || 0) * fit, dx = (j && j !== '0' ? 0 : m.x || 0) * cut.unit * fit, dy = (j && j !== '0' ? 0 : m.y || 0) * cut.unit * fit; if (!n.up || !cut.nodes[n.up]) return (done[k] = [n.o[0] + dx, n.o[1] + dy, r]); const [X, Y, a] = go(n.up), o = cut.nodes[n.up].o, c = Math.cos(a * rad), s = Math.sin(a * rad), x = n.o[0] - o[0] + dx, y = n.o[1] - o[1] + dy; return (done[k] = [X + x * c - y * s, Y + x * s + y * c, a + r]); };
-    for (const k of names) { const [x, y, a] = go(k), o = cut.nodes[k].o; out[k].push({ transform: `translate(${(x - o[0]).toFixed(2)}px,${(y - o[1]).toFixed(2)}px) rotate(${a.toFixed(3)}deg)` }); }
-  }
+  const N = BEAT_QUEST_PUPPET_KEYS, names = Object.keys(cut.nodes), out = Object.fromEntries(names.map((k) => [k, []]));
+  for (let i = 0; i <= N; i++) { const go = beatQuestPuppetPose(sp, cut, i / N % 1, fit); for (const k of names) { const [x, y, a] = go(k), o = cut.nodes[k].o; out[k].push({ transform: `translate(${(x - o[0]).toFixed(2)}px,${(y - o[1]).toFixed(2)}px) rotate(${a.toFixed(3)}deg)` }); } }
   return out;
+};
+// 枠の中に収まる動きの大きさ(0.15〜1)。room … 止まった形の左・右・上の、枠までの空き(絵の画素)。部位の先(ext)が1周のどこでも出ない倍率にする
+const beatQuestPuppetFit = (sp, cut, [L, R, U]) => {
+  const all = cut.parts.flatMap((q) => q.ext.map(([x, y]) => [q.node, x, y])), l = Math.min(...all.map((v) => v[1])), r = Math.max(...all.map((v) => v[1])), u = Math.min(...all.map((v) => v[2])); let out = [0, 0, 0];
+  for (let i = 0; i < 68; i++) { const go = beatQuestPuppetPose(sp, cut, i / 68); for (const [k, x, y] of all) { const [X, Y, a] = go(k), o = cut.nodes[k].o, c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180), dx = x - o[0], dy = y - o[1], nx = X + dx * c - dy * s, ny = Y + dx * s + dy * c; out = [Math.max(out[0], l - nx), Math.max(out[1], nx - r), Math.max(out[2], u - ny)]; } }
+  return Math.max(0.15, Math.min(1, ...[L, R, U].map((v, i) => (out[i] > 1 ? Math.max(0, v) / out[i] : 1))));
 };
 // 地面の影の形。高く浮くほど、薄く小さく(浮いていない子は null)
 const beatQuestPuppetShade = (sp) => {
