@@ -204,12 +204,13 @@ function MsxLiveMon({ species, colors, mood = 'calm', season, time, react, onRea
     : <span className="msxfx-emoji">{(mon && mon.emoji) || '❔'}</span>;
   const idleOk = !still && typeof withMonsterIdleArt === 'function' && (!atk || typeof monsterIdleAllowedDuring !== 'function' || monsterIdleAllowedDuring(atk.anim));
   // 色の調整と影(.msxfx-tint)は、動く入れ物の内側にかける。外側にかけると、Safari が影を毎コマぼかし直して、置いておくだけで熱くなる(2027-01-02 に測った。tools/mode/beat-quest-heat-check.js)
-  // 羽やしっぽが別々に動く種族は、重ねた全体に1回かけないと部品のふちに影が出るので、外側のまま
+  // 羽やしっぽが別々に動く種族は、ふちと影を部位ごとに分けて下に敷く(24-battle-fx.jsx の MonsterIdleArt の shade)。技を出す間は、体ごと動くので外側に1回
   const tint = (x) => <div className="msxfx-tint" style={{ filter: `${L.mon === 'none' ? '' : L.mon} drop-shadow(0 6px 5px #0008)`.trim(), '--msxfx-rim': L.rim }}>{x}</div>;
   const rig = idleOk && typeof monsterIdleRigOf === 'function' ? monsterIdleRigOf(species) : null;
   const tintIn = !atk && !!rig && !rig.parts.length;
-  const idleArt = idleOk ? withMonsterIdleArt(species, tintIn ? tint(img) : img, { fill: true, own: true }) : img;
-  const art = tintIn ? idleArt : tint(atk ? <BattleAttackMotionPreview image={idleArt} anim={atk.anim} compact baseId={species}/> : idleArt);
+  const apart = !atk && !!rig && rig.parts.length > 0;
+  const idleArt = idleOk ? withMonsterIdleArt(species, tintIn ? tint(img) : img, { fill: true, own: true, shade: apart ? { low: tint, top: (x) => <div className="msxfx-tone" style={{ filter: L.mon }}>{x}</div> } : null }) : img;
+  const art = apart ? <div className="msxfx-parts">{idleArt}</div> : tintIn ? idleArt : tint(atk ? <BattleAttackMotionPreview image={idleArt} anim={atk.anim} compact baseId={species}/> : idleArt);
   const fxCh = act && act.fx ? MSXFX_FX_CHAR[act.fx] : '';
   return (
     <div className={`msxfx-live${still ? ' msxfx-calm' : ''}${pyoko ? ` msxfx-pyoko msxfx-py-${MSXFX_PYOKO_SLOW.includes(m) ? 'slow' : m === 'hype' ? 'fast' : 'mid'}${act && act.react ? ' msxfx-py-hold' : ''}` : ''} ${className}`} style={style} data-msxfx-mood={m} data-msxfx-act={act ? act.cls : ''} onClick={act ? skip : undefined}>
@@ -270,9 +271,9 @@ const MSXFX_CSS = `
 .msxfx-light{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;z-index:1}
 .msxfx-live{position:relative;height:100%;aspect-ratio:1/1;max-width:100%;margin:0 auto;-webkit-tap-highlight-color:transparent}
 .msxfx-shadow{position:absolute;left:22%;right:22%;bottom:3%;height:7%;border-radius:50%;background:radial-gradient(closest-side,#0008,#0000)}
-.msxfx-hop,.msxfx-pose,.msxfx-act,.msxfx-tint{position:absolute;inset:0;transform-origin:50% 92%}
-.msxfx-tint>*{display:block;width:100%;height:100%}
-.msxfx-tint .mon-idle--rig{filter:none} /* この外側に、もっと濃い影がある。ほとんど見えない影を2枚重ねて、毎コマぼかさない */
+.msxfx-hop,.msxfx-pose,.msxfx-act,.msxfx-tint,.msxfx-tone,.msxfx-parts{position:absolute;inset:0;transform-origin:50% 92%}
+:is(.msxfx-tint,.msxfx-tone,.msxfx-parts)>*{display:block;width:100%;height:100%}
+:is(.msxfx-tint,.msxfx-parts) .mon-idle--rig{filter:none} /* この外側か部位ごとの下の絵に、もっと濃い影がある。ほとんど見えない影を2枚重ねて、毎コマぼかさない */
 .msxfx-emoji{display:flex!important;align-items:center;justify-content:center;font-size:64px}
 .msxfx-hop{position:absolute;inset:0;transform-origin:50% 96%}
 .msxfx-special{position:absolute;inset:-20% -30%;pointer-events:none;z-index:2}
