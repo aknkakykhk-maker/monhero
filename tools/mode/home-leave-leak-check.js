@@ -73,8 +73,11 @@ const seed = () => {
         // 本物の押し方で入る(飛び込む動きは、指が触れた時に絵の支度をする)
         await until((s) => !!document.querySelector(s), door, 8000, `入口が無い(${door})`); await page.locator(door).first().tap({ timeout: 10000 });
         await until((m) => (m ? !!document.querySelector(m) : !document.querySelector('main.mh-home-scene')), mark || null, 20000, '先の画面が出ない'); await T(900); await closeAll();
+        // HOME を残したまま上に載る画面(モンヒロサクセス・助手ライフ)では、裏の HOME の動きが止まっている。小さい印が1つ動くだけで、画面全体を毎秒60回描き直すため
+        const go = () => page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && a.effect && a.effect.target && a.effect.target.closest('main.mh-home-scene') && a.effect.getComputedTiming().iterations === Infinity).length), under = () => page.evaluate(() => !!document.querySelector('main.mh-home-scene'));
+        const probe = mark && await under(); if (probe) { await page.evaluate(() => { const c = document.createElement('style'), e = document.createElement('i'); c.textContent = '@keyframes mhLeakProbe{to{opacity:.5}}'; e.style.cssText = 'position:absolute;width:9px;height:9px;animation:mhLeakProbe 1s infinite'; e.append(c); e.id = 'mh-leak-probe'; document.querySelector('main.mh-home-scene').append(e); }); await T(400); const n = await go(); check(`${name}: 裏に隠れた HOME の動きが止まっている`, !n, `${n}個動いている`); }
         for (const s of path2) { await until((x) => { const e = document.querySelector(x); if (e) e.click(); return !!e; }, s, 15000, `押せない(${s})`); await T(900); await closeAll(); }
-        await back(mark); await look(name);
+        await back(mark); if (probe) { check(`${name}: 戻ると HOME の動きがまた動く`, (await go()) > 0); await page.evaluate(() => document.getElementById('mh-leak-probe')?.remove()); } await look(name);
       } catch (e) { check(`${name}: 行って戻れる`, false, String((e && e.message) || e).split('\n')[0].slice(0, 400)); boot = false; }
     }
   };

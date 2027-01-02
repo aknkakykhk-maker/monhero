@@ -642,6 +642,10 @@ const createAnimationStyle = () => {
     html[data-mh-story] :is(.mh-home-scene,[data-mh-screen],[data-beat-quest],.mhbq) *,
     html[data-mh-story] :is(.mh-home-scene,[data-mh-screen],[data-beat-quest],.mhbq) *::before,
     html[data-mh-story] :is(.mh-home-scene,[data-mh-screen],[data-beat-quest],.mhbq) *::after { animation-play-state:paused !important; }
+    /* 透けない全画面の裏に隠れた HOME も、同じように止めておく(印は 41-screen-ui.jsx の useHomeCovered)。助手ライフの地図も .mh-home-scene を使うので、main だけにかける */
+    html[data-mh-home-covered] main.mh-home-scene *,
+    html[data-mh-home-covered] main.mh-home-scene *::before,
+    html[data-mh-home-covered] main.mh-home-scene *::after { animation-play-state:paused !important; }
     /* 味方モンスターの待機アニメ(24-battle-fx.jsx の MonsterIdleArt)。
        同じ絵を「体」と「部分(翼・しっぽ・耳・花…)」に切り抜いて重ね、部分を付け根(transform-origin)を軸に動かす。
        全体の動きは種ごとに1つ(mon-idle--hover など)。動かすのは transform だけなので、レイアウトを作り直さない。

@@ -14,6 +14,15 @@ const { open } = require('./monsuc-perf-run.js'), { blurred } = require('../mode
   const fast = () => { const I = window.setInterval, T = window.setTimeout; window.setInterval = (f, d, ...a) => I(f, d >= 6200 && d <= 8700 ? 900 : d, ...a); window.setTimeout = (f, d, ...a) => T(f, d === 1200 ? 400 : d, ...a); };
   for (const species of ['Mocchi', 'Tiger', 'Pixie']) {
   const t = await open({ throttle: 1, dsf: 1, species, init: fast }), { p } = t;
+  // 裏に隠れた HOME の動きを止めている(小さい印が1つ動くだけで、画面全体を毎秒60回描き直す)。HOME に動く物が無い時のために、わざと1つ足して見る
+  if (species === 'Mocchi') {
+    const moving = () => p.evaluate(async () => { let e = document.getElementById('mh-heat-probe'); if (!e) { const c = document.createElement('style'); c.textContent = '@keyframes mhHeatProbe{to{transform:translateY(-3px)}}'; document.head.append(c); e = document.createElement('i'); e.id = 'mh-heat-probe'; e.style.cssText = 'position:absolute;width:9px;height:9px;animation:mhHeatProbe 1.6s infinite'; document.querySelector('main.mh-home-scene').append(e); } const all = () => document.getAnimations().filter((a) => a.effect && a.effect.target && a.effect.target.closest('main.mh-home-scene') && a.effect.getComputedTiming().iterations === Infinity), was = new Map(all().map((a) => [a, a.currentTime])); await new Promise((ok) => setTimeout(ok, 300)); return { n: all().length, go: all().filter((a) => was.has(a) && was.get(a) !== a.currentTime).map((a) => a.animationName) }; });
+    const soon = async (ok) => { let v; for (const end = Date.now() + 8000; Date.now() < end;) { v = await moving(); if (ok(v)) break; } return v; };
+    const over = await soon((v) => v.n && !v.go.length); must(over.n > 0 && !over.go.length, `モンヒロサクセスを開いている間、裏の HOME の動きは止まっている ${JSON.stringify(over)}`);
+    await p.evaluate(() => { [...document.querySelectorAll('.msx button')].find((b) => /ホームへ戻る/.test(b.innerText)).click(); }); await p.waitForFunction(() => !document.querySelector('.msx-wrap'), null, { timeout: 15000 });
+    const back = await soon((v) => v.go.includes('mhHeatProbe')); must(back.go.includes('mhHeatProbe'), `閉じると、HOME の動きが続きから動く ${JSON.stringify(back)}`);
+    await p.evaluate(() => document.querySelector('[data-home-monhero-success]').click()); await p.waitForSelector('.msx-wrap', { timeout: 15000 });
+  }
   const press = async (re) => { await p.waitForFunction((r) => [...document.querySelectorAll('.msx button')].some((x) => new RegExp(r).test((x.innerText || '').trim()) && !x.disabled), re, { timeout: 15000 }); await p.evaluate((r) => { [...document.querySelectorAll('.msx button')].filter((x) => new RegExp(r).test((x.innerText || '').trim()) && !x.disabled).pop().click(); }, re); };
   try {
     for (const [what, re] of [['育成ホーム', '続きから'], ['トレーニングを選ぶ画面', '^トレーニング']]) {

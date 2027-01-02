@@ -1330,6 +1330,7 @@ function AssistantLifeQuickChip({ quickRun, onStop, onStart, land }) {
 }
 function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = null, bondLevelOf = null, furnItems = null, onGiveFurn = null, onGiveSolo = null, quickRun = null, onQuickRunStop = null, onQuickRunStart = null, quickRunStrip = null, onHomeRefreshNavigate = null }) {
   const st = useAssistantLifeNow(metIds);
+  useHomeCovered(assistantLifeEnabled() && st.loaded && st.open);
   const diary = useAssistantLifeDiary();
   const peerSt = (typeof useAssistantPeerState === 'function') ? useAssistantPeerState() : null;
   const land = useAssistantLifeLand();

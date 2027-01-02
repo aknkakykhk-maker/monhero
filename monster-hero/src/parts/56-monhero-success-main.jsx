@@ -394,6 +394,7 @@ const msxDbgUk3Read = () => { try { return localStorage.getItem(MSX_DBG_UK3_KEY)
 const msxDbgUk3Write = (on) => { try { if (on) localStorage.setItem(MSX_DBG_UK3_KEY, '1'); else localStorage.removeItem(MSX_DBG_UK3_KEY); } catch (_) {} };
 
 function MonheroSuccessScreen({ onClose, onFarm = null, callNameOf, bondLvOf, debug = false, startView = null, onHomeRefreshNavigate = null, homeLabel = 'ホームへ戻る' }) {
+  useHomeCovered();
   const [view, setView] = useState('loading');
   const [data, setData] = useState(null);
   const [run, setRunState] = useState(null);

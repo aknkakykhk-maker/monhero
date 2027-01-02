@@ -37,6 +37,14 @@
 // 画面の根。管理系の画面はすべてこれを使う。
 //   <div data-mh-screen className={SCREEN_SHELL_CLASS}>
 // data-mh-screen は横画面の組み替えの目印なので、一覧を持つ画面では必ず付ける。
+// HOME の上に、透けない全画面(モンヒロサクセス・助手ライフ)を重ねている間、裏に隠れた HOME の動きを止めておく(2027-01-03)。
+//   見えない小さい印が1つ動くだけで、上の画面が止まっていても、画面全体を毎秒60回描き直していた。閉じると続きから動く(止める決まりは 70-bootstrap.jsx の data-mh-home-covered)
+const homeCover = { n: 0 };
+const useHomeCovered = (on = true) => React.useLayoutEffect(() => {
+  if (!on) return undefined;
+  const root = document.documentElement; homeCover.n += 1; root.setAttribute('data-mh-home-covered', '');
+  return () => { homeCover.n -= 1; if (homeCover.n <= 0) { homeCover.n = 0; root.removeAttribute('data-mh-home-covered'); } };
+}, [!!on]);
 const SCREEN_SHELL_CLASS = 'mh-screen-shell flex-1 flex flex-col h-full min-h-0 p-4';
 
 // 画面の中に置くパネル(囲み)の型。角丸・枠線・背景はここだけで決める。
