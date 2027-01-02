@@ -2466,6 +2466,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
     return () => { alive = false; window.removeEventListener('mh-beat-quest-story', load); };
   }, [tick]);
   React.useEffect(() => { if (p && lapOn) void beatQuestTicketCheck(p); }, [p, lapOn]);
+  React.useEffect(() => { if (p) void beatQuestRecordSendFromMap(p); }, [p]); // 進んだ記録を、裏で順位へ送る
   React.useEffect(() => { if (p) void beatQuestResumeLootGo(p).catch(() => false); }, [p]); // 前の話の終わりの戦利品を選ばずに閉じていたら、選ぶ所から
   const wide = useBeatQuestWide();
   // 見ている章(初めは、いま進めている章)。章を替えたら選んでいる場所も戻す
@@ -3865,6 +3866,7 @@ const BeatQuestTrialEnd = ({ map = false }) => (
 );
 // ── 入口まとめの画面(戦いの舞台に連れていく3体・主役のボタン・マスモンと装備・ダンジョンと無限回廊の絵の札) ──
 const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions = null, rank = null }) => { // rank … 順位に出す名前・アイコン(39-beat-quest-record-rank.jsx)
+  if (rank && rank.profile) BEAT_QUEST_RECORD_PROFILE.v = rank.profile; // 地図から順位へ送る時の名前・アイコン
   const wide = useBeatQuestWide();
   const st = typeof useRhythmDungeonStore === 'function' ? useRhythmDungeonStore() : null;
   const week = typeof rhythmDungeonWeekKey === 'function' ? rhythmDungeonWeekKey(Date.now()) : beatQuestWeekKey();
