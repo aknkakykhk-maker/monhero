@@ -457,7 +457,7 @@ function ProfileScreen({
               <span>今日<b>{formatPlaytime(playtimeTodayMs(playtimeView))}</b></span>
               <span>遊んだ日<b>{playtimeView.days}日</b></span>
               {playtimeView.longest.day&&<span>1番長かった日<b>{formatPlaytime(playtimeView.longest.ms)}</b></span>}
-              {playtimeView.since&&<span>数え始め<b>{friendsDayText(playtimeView.since)}</b></span>}
+              <span>数え始め<b>{friendsDayText(playtimeView.since)||'いま'}</b></span>
               {(Number(playtimeAllDevicesMs)||0)>playtimeView.totalMs&&<span data-profile-playtime-devices>この端末では<b>{formatPlaytime(playtimeView.totalMs)}</b></span>}
             </div>}
             foot={<PlaytimeShowSetting on={playtimeContents.on} onChange={playtimeContents.onShow}/>}/></>}
