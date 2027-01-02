@@ -5,6 +5,7 @@
 // 1種族の表(場所は、どれも絵(正方形)の中の割合):
 //   parts … 切り分ける部位。上から順に絵を取っていく。in 取る範囲の多角形 / o 付け根 / up 親の部位(親と一緒に動く。'root' 体ごと・null 地面に止まったまま)
 //           z 重なりの順(体は 0。小さいほど後ろ)/ under 取った絵を広げておく所 [多角形, 色を拾う場所, ふちの線の色を拾う場所] の並び(手前の物の下へもぐらせて、境目にすき間を出さない)
+//           m 取る範囲を多角形(in)でなく、本編の戦いの待機の切り分け(MONSTER_IDLE_RIGS の部位の番号)で決める。付け根の重なりは体にも残る(whole なら残さない。手前にある花など)
 //           arm 武器を持つと形が変わる部位(腕)。変わっている時は切り分けず、体に残す
 //           chain 付け根から先へ、節の曲がる所の点(節ごとに、前の節の続きとして曲がる)
 //   back … [重なりの順, 多角形, 色を拾う場所] その部位の裏側(帽子の内側など)を、もっと後ろに1枚置く
@@ -124,7 +125,7 @@ const BEAT_QUEST_PUPPETS = (() => {
     },
   };
 })();
-const beatQuestPuppetOf = (sp) => (Object.hasOwn(BEAT_QUEST_PUPPETS, sp) ? BEAT_QUEST_PUPPETS[sp] : null);
+const beatQuestPuppetOf = (sp) => (Object.hasOwn(BEAT_QUEST_PUPPETS, sp) ? BEAT_QUEST_PUPPETS[sp] : Object.hasOwn(BEAT_QUEST_PUPPETS_MORE, sp) ? BEAT_QUEST_PUPPETS_MORE[sp] : null);
 
 // ── 切り分け ──
 const beatQuestPuppetCv = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return [c, c.getContext('2d')]; };
@@ -149,16 +150,21 @@ const beatQuestPuppetHalf = (P, [x, y, c, s, d, way]) => { const f = ([X, Y]) =>
 // bare … 装備の無い体の絵(色を拾う所。仮面などの色を拾わない)
 // back … 体の後ろの装備(マント)だけの絵。体と一緒に動く部位 'cape' になる
 // front … 焼いた絵(canvas)・at(x, y) 割合 → 画素・skip(多角形) その部位が、武器を持ち上げるなどで形が変わっていれば true(切り分けない)・rest 画面へ手を返す
+// masks … 本編の切り分けの絵 { body 体, parts: [部位…], put(g, 絵) 焼いた絵の中の場所へ描く }(m の部位がある子だけ)。skip には、多角形の代わりに部位の絵が渡る
 // 戻り値 { cv 全部の部位を並べた1枚, parts [{ node, x, y, w, h 絵の中の四角, u, v 並べた絵の中の場所 }](後ろから順), nodes { 名前: { o, up } } }
-const beatQuestPuppetCut = async (sp, front, at, { skip = null, back = null, bare = null, rest = async () => {} } = {}) => {
+const beatQuestPuppetCut = async (sp, front, at, { skip = null, back = null, bare = null, masks = null, rest = async () => {} } = {}) => {
   const R = beatQuestPuppetOf(sp), W = front.width, H = front.height, px = (P) => P.map((p) => at(...p)), unit = at(1, 0)[0] - at(0, 0)[0], [body, bg] = beatQuestPuppetCv(W, H), nodes = { root: { o: at(...R.o), up: null } }, layers = []; bg.drawImage(front, 0, 0); await rest();
   const off = new Set(), cuts = []; // cuts … ここまでに切った形
   for (const q of R.parts) {
     if (q.empty) { nodes[q.k] = { o: at(...q.o), up: q.up }; continue; }
-    if (off.has(q.up) || (q.arm && skip && skip(px(q.in)))) { off.add(q.k); continue; } // 動かさない部位は、体に残す(子の部位も)
-    const P = px(q.in), all = [...P, ...(q.under || []).flatMap((v) => px(v[0]))], [x, y, w, h] = beatQuestPuppetBox(all, W, H, 4); if (!(w > 0 && h > 0)) continue;
-    const [c, g] = beatQuestPuppetCv(w, h); g.translate(-x, -y); g.save(); beatQuestPuppetPath(g, P); g.clip(); g.drawImage(body, 0, 0); g.restore(); g.setTransform(1, 0, 0, 1, 0, 0);
-    bg.save(); bg.globalCompositeOperation = 'destination-out'; beatQuestPuppetPath(bg, P); bg.fill(); bg.restore(); cuts.push(P); await rest();
+    const M = q.m === undefined ? null : masks && masks.parts[q.m]; if (q.m !== undefined && !M) { off.add(q.k); continue; }
+    if (off.has(q.up) || (skip && skip(M || px(q.in), !!q.arm))) { off.add(q.k); continue; } // 動かさない部位は、体に残す(子の部位も)
+    const P = M ? [[0, 0], [W, 0], [W, H], [0, H]] : px(q.in), all = [...P, ...(q.under || []).flatMap((v) => px(v[0]))], [x, y, w, h] = beatQuestPuppetBox(all, W, H, 4); if (!(w > 0 && h > 0)) continue;
+    const [c, g] = beatQuestPuppetCv(w, h);
+    if (M) { masks.put(g, M); g.globalCompositeOperation = 'source-in'; g.drawImage(front, 0, 0); g.globalCompositeOperation = 'source-over'; await rest(); const [e, f] = beatQuestPuppetCv(W, H); masks.put(f, M); if (!q.whole) { f.globalCompositeOperation = 'destination-out'; masks.put(f, masks.body); } bg.save(); bg.globalCompositeOperation = 'destination-out'; bg.drawImage(e, 0, 0); bg.restore(); e.width = 0; await rest(); } else {
+      g.translate(-x, -y); g.save(); beatQuestPuppetPath(g, P); g.clip(); g.drawImage(body, 0, 0); g.restore(); g.setTransform(1, 0, 0, 1, 0, 0);
+      bg.save(); bg.globalCompositeOperation = 'destination-out'; beatQuestPuppetPath(bg, P); bg.fill(); bg.restore(); cuts.push(P); await rest();
+    }
     for (const [B, tone, line] of q.under || []) { beatQuestPuppetUnder(c, [px(B).map(([X, Y]) => [X - x, Y - y]), tone && at(...tone), line && at(...line)], unit, front, x, y, q.lose ? [cuts.map((v) => v.map(([X, Y]) => [X - x, Y - y])), unit * q.lose] : null, bare || front); await rest(); }
     if (q.back) { const B = px(q.back[1]), [X, Y, w9, h9] = beatQuestPuppetBox(B, W, H, 2), [e, f] = beatQuestPuppetCv(w9, h9); f.translate(-X, -Y); f.fillStyle = beatQuestPuppetTone(bare || front, at(...q.back[2])); beatQuestPuppetPath(f, B); f.fill(); layers.push({ node: q.k, z: q.back[0], c: e, x: X, y: Y }); }
     if (!q.chain) { nodes[q.k] = { o: at(...q.o), up: q.up }; layers.push({ node: q.k, z: q.z, c, x, y }); continue; }

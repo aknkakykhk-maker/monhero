@@ -614,6 +614,10 @@
       "role": "ビートクエストの待機の動きの、種族ごとの操り人形(r1226-875)。絵を伸び縮みさせず、部位(頭・腕・尾・耳・帽子)を継ぎ目で切り分けて付け根で動かす。表 BEAT_QUEST_PUPPETS・切り分け beatQuestPuppetCut・動き beatQuestPuppetKeys。39-beat-quest-idle.jsx が使う"
     },
     {
+      "file": "39-beat-quest-idle-puppet-more.jsx",
+      "role": "ビートクエストの待機の動きの、操り人形の表のつづき BEAT_QUEST_PUPPETS_MORE(見本5体のほかの種族)。書き方は 39-beat-quest-idle-puppet.jsx の頭"
+    },
+    {
       "file": "39-beat-quest-idle.jsx",
       "role": "ビートクエストの、じっと立つ姿の待機の動き(r1226-850)。足もとを止めた息と、尻尾・耳・羽・マントの揺れ。絵の切り分けは焼く時に1度だけ。見せるだけで、保存・戦いの計算には触らない"
     },
