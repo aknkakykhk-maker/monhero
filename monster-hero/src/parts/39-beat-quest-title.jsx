@@ -215,8 +215,7 @@ const BQ_TITLE_CSS = `
 @media(prefers-reduced-motion:reduce){.bqtt *{animation-duration:.01s!important;animation-delay:0s!important}}
 `;
 const bqtLoad = (map, into, loaded = null) => Promise.all(Object.entries(map).map(([k, src]) => new Promise((ok) => {
-  if (into[k]) { ok(); return; } const im = new Image(); let done = false; const end = (v) => { if (done) return; done = true; if (v) into[k] = v; ok(!!v); if (v && loaded) loaded(k); };
-  im.onload = () => end(im); im.onerror = () => end(null); im.src = src;
+  if (into[k]) { ok(); return; } void SURE_ART.load(src).then((v) => { if (v) into[k] = v; ok(!!v); if (v && loaded) loaded(k); });
 })));
 const bqtReduced = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
 // cont … 続きがある人に出す言葉('第3話から' など)。空なら「はじめる」。trip … 旅の絵を流す時だけ真。onDone … 閉じる時に1回だけ呼ぶ

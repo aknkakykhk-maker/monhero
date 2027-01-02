@@ -45,11 +45,12 @@ const MH_ASSET_SOURCE = Object.freeze({
 // 音源がどこまで届いたか(2026-12-27 r1226-170)。読む所(下の download・14-audio.jsx の readAudioBody)が書き、演奏画面の「曲を読み込んでいます」の窓が見る。
 // size … 全部の大きさ。分からない時は 0(窓は数字を出さない)
 const MH_LOAD_PROGRESS = (() => {
-  const now = new Map(); // パス → { got, size }
+  const now = new Map(); let at = 0; // パス → { got, size } / at … 最後に何か届いた時刻(21-kept-sure-art.jsx が、回線が生きているかを見る)
   return Object.freeze({
-    set: (path, got, size) => { now.set(path, { got, size: size > 0 && size >= got ? size : 0 }); },
+    set: (path, got, size) => { at = Date.now(); now.set(path, { got, size: size > 0 && size >= got ? size : 0 }); },
     drop: (path) => { now.delete(path); },
     of: (path) => now.get(path) || null,
+    at: () => at,
   });
 })();
 
@@ -108,8 +109,8 @@ const MH_ASSET_NET = (() => {
   const failure = (reason, onlyThis = false) => { const e = new Error(`asset source: ${reason}`); e.reason = reason; e.onlyThis = onlyThis; return e; };
   // note(届いた量, 全部の大きさ) … 届くたびに呼ぶ
   // range({ from, to }・to は含まない)を渡すと、その所だけを頼む。返り値は { bytes, whole }(whole … 曲の全部が届いた)
-  const download = async (cfg, name, key, range = null, note = null) => {
-    const abort = new AbortController();
+  const download = async (cfg, name, key, range = null, note = null, ctl = null) => {
+    const abort = new AbortController(); if (ctl) ctl.abort = abort;
     let timer = null, timedOut = false;
     const arm = (ms) => { clearTimeout(timer); timer = setTimeout(() => { timedOut = true; abort.abort(); }, ms); };
     try {
@@ -158,7 +159,7 @@ const MH_ASSET_NET = (() => {
   };
   const resting = (key) => serverOff || badKeys.has(key) || Date.now() < restUntil;
 
-  const load = async (cfg, path, key, back) => {
+  const load = async (cfg, path, key, back, ctl) => {
     const kind = kindOf(path), name = `${key}.${kind.ext}`;
     // 端末の置き場が返事をしない端末がある。そこで固まらないように、待つ長さを決めておく
     let cache = null, waiting = null;
@@ -171,15 +172,16 @@ const MH_ASSET_NET = (() => {
     if (kept === 'late' && !alone(cfg, path)) { stats.last = 'cache-late'; return null; }
     if (kept && kept !== 'late') { stats.cached++; stats.last = 'cache'; return kept; }
     if (serverOff || (resting(key) && (back || !alone(cfg, path)))) return null; // 裏の事前ダウンロード(back)は、戻り先が無い曲でも休む
+    if (ctl.stopped) return null;
     MH_LOAD_PROGRESS.drop(path); // 前に読み終えた時の数字を、返事が来るまで見せない
     try {
-      const { bytes } = await download(cfg, name, key, null, (got, size) => MH_LOAD_PROGRESS.set(path, got, size));
+      const { bytes } = await download(cfg, name, key, null, (got, size) => MH_LOAD_PROGRESS.set(path, got, size), ctl);
       stats.far++; stats.last = 'supabase';
       okNames.push(name); queueReport();
       // ためるのは待たない(容量いっぱいなどで失敗しても、音は鳴らす)
       if (cache) cache.put(localKey(path, key), asResponse(bytes, kind)).catch(() => {});
       return bytes;
-    } catch (e) { MH_LOAD_PROGRESS.drop(path); return failed(cfg, key, e); }
+    } catch (e) { MH_LOAD_PROGRESS.drop(path); return ctl.stopped ? null : failed(cfg, key, e); } // 遊び始めたので自分で止めた分は、だめだった数に入れない
   };
 
   const waitsOf = (cfg, path) => (alone(cfg, path) ? { ...cfg, ...cfg.alone } : cfg);
@@ -191,7 +193,8 @@ const MH_ASSET_NET = (() => {
     ask();
     let entry = running.get(key);
     if (!entry) {
-      entry = { users: 0, back, job: load(cfg, path, key, back).finally(() => running.delete(key)) };
+      const ctl = { abort: null, stopped: false };
+      entry = { users: 0, back, ctl, job: load(cfg, path, key, back, ctl).finally(() => running.delete(key)) };
       running.set(key, entry);
     }
     entry.users++;
@@ -205,6 +208,8 @@ const MH_ASSET_NET = (() => {
     const bytes = await fetchBytes(path, key, true);
     return bytes ? asResponse(bytes, kindOf(path)) : null;
   };
+  // 裏の事前ダウンロードが取っている途中の物を止める(遊び始めた時)。演奏などが一緒に待っている物は止めない
+  const stopBack = () => { for (const e of running.values()) if (e.back && e.users < 2) { e.ctl.stopped = true; if (e.ctl.abort) e.ctl.abort.abort(); } };
   // 曲の一部(from から to の手前まで)だけを読む。返り値は { bytes, whole } か null(null なら、呼んだ側が GitHub Pages から読む)。
   // 端末にためた曲から切り出すのは呼んだ側(14-audio.jsx の fetchAudioPart)がする。ここで読んだ一部は、端末にはためない
   // 数の知らせは曲1本の大きさで数えられるので、一部を読むたびに送ると何倍にもなる。partCount ごとに1本とする
@@ -223,5 +228,5 @@ const MH_ASSET_NET = (() => {
       return got;
     } catch (e) { return failed(cfg, key, e); }
   };
-  return { fetchBytes, fetchPart, fetchResponse, alone: (path) => alone(setting(), path), stats: () => ({ ...stats, serverOff, resting: Date.now() < restUntil }) };
+  return { fetchBytes, fetchPart, fetchResponse, stopBack, alone: (path) => alone(setting(), path), stats: () => ({ ...stats, serverOff, resting: Date.now() < restUntil }) };
 })();

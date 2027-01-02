@@ -252,6 +252,8 @@ function ProfileScreen({
   // 助手どうしの差し入れ・友情のしるし(持っている数 { gift, token } と、使う操作。使えたら2人のひとことの台本を返す)
   peerItems = null, onUsePeerItem = null,
 }) {
+  // プレイ時間の合計。名刺・記録で同じ数を出す(ほかの端末の分も入れた合計と、遊びごとの足し算の大きい方)
+  const playBaseMs = Math.max(playtimeView.totalMs, Number(playtimeAllDevicesMs) || 0), playView = playtimeContents ? playtimeContentView(playtimeContents.rows, playBaseMs) : null, playTotalMs = playView ? playView.total : playBaseMs;
   // モンヒロビートの実績。曲の記録はモンヒロビートを開くまで読み込まれないので、ここで保存から直接読む
   const [rhythmAchRows, setRhythmAchRows] = React.useState([]);
   // 仲良し度のごほうび一覧を開いているか(画面の中だけの状態。保存しない)
@@ -296,7 +298,7 @@ function ProfileScreen({
           <div className="flex min-h-[56px] flex-col items-center justify-center px-1 py-1.5 text-center">
             <span className="flex items-center gap-1 text-[11px] font-bold text-slate-400"><Timer size={11}/>プレイ時間</span>
             {/* ほかの端末でも遊んでいれば、その合計を出す(2026-10-06。この端末のぶんだけだと、端末を替えたときに減って見えた) */}
-            <span className="text-[13px] font-black text-white tabular-nums">{formatPlaytime(Math.max(playtimeView.totalMs, Number(playtimeAllDevicesMs) || 0))}</span>
+            <span className="text-[13px] font-black text-white tabular-nums">{formatPlaytime(playTotalMs)}</span>
           </div>
         </div>
 );
@@ -330,7 +332,7 @@ function ProfileScreen({
             <div className="text-[10px] text-slate-400 text-center mt-1.5">名前もアイコンも、あとからこの画面でいつでも変えられます</div>
           </div>);
         })()}
-        {page==='top'&&fresh&&<RefreshProfileTop {...{ breederIcon, breederName, breederLevel, expText, profileFrameId, resolveIconUrl, amounts, favoriteMasu, friendsEnabled, profileMessage, onCardShareGo, onOpenIconPicker, onOpenNameEdit, onOpenMessageEditor, onOpenFavoritePicker, highScores, rhythmAchRows, assistantBonds, assistantChoices, setPage, friendRequestCount, friendVoiceCount, onOpenFriends, onOpenItems, ownedItems, onOpenEventReplayList, isEventReplayUnlocked, activeAssistant }} playMs={Math.max(playtimeView.totalMs, Number(playtimeAllDevicesMs) || 0)}/>}
+        {page==='top'&&fresh&&<RefreshProfileTop {...{ breederIcon, breederName, breederLevel, expText, profileFrameId, resolveIconUrl, amounts, favoriteMasu, friendsEnabled, profileMessage, onCardShareGo, onOpenIconPicker, onOpenNameEdit, onOpenMessageEditor, onOpenFavoritePicker, highScores, rhythmAchRows, assistantBonds, assistantChoices, setPage, friendRequestCount, friendVoiceCount, onOpenFriends, onOpenItems, ownedItems, onOpenEventReplayList, isEventReplayUnlocked, activeAssistant }} playMs={playTotalMs}/>}
         {page==='top'&&!fresh&&<div data-profile-top><div className="min-w-0">
         {/* ① 名刺: アイコン・名前・Lv・XP を横に並べて、画面の高さを食わないようにする。
             アイコンを押すと選択画面、名前を押すと書き換え。フレームを選んでいるときだけ、もとから付いている紫の縁を消して二重に見せない */}
@@ -449,12 +451,13 @@ function ProfileScreen({
         )}
         {/* 遊びごとのプレイ時間(2027-01-02 r1226-883)。公開の印が切の間(null)は、今までの1行のまま */}
         {page==='records'&&playtimeContents&&<><ScreenSectionLabel>プレイ時間</ScreenSectionLabel>
-          <PlaytimeContents view={playtimeContentView(playtimeContents.rows,Math.max(playtimeView.totalMs,Number(playtimeAllDevicesMs)||0))}
+          <PlaytimeContents view={playView}
             head={<div className="pt-sum" data-profile-playtime-sum>
-              <span>合計<b>{formatPlaytime(Math.max(playtimeView.totalMs,Number(playtimeAllDevicesMs)||0))}</b></span>
+              <span>合計<b>{formatPlaytime(playTotalMs)}</b></span>
               <span>今日<b>{formatPlaytime(playtimeTodayMs(playtimeView))}</b></span>
               <span>遊んだ日<b>{playtimeView.days}日</b></span>
               {playtimeView.longest.day&&<span>1番長かった日<b>{formatPlaytime(playtimeView.longest.ms)}</b></span>}
+              <span>数え始め<b>{friendsDayText(playtimeView.since)||'いま'}</b></span>
               {(Number(playtimeAllDevicesMs)||0)>playtimeView.totalMs&&<span data-profile-playtime-devices>この端末では<b>{formatPlaytime(playtimeView.totalMs)}</b></span>}
             </div>}
             foot={<PlaytimeShowSetting on={playtimeContents.on} onChange={playtimeContents.onShow}/>}/></>}

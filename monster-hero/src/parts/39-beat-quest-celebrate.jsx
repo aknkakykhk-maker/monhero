@@ -52,7 +52,7 @@ const BEAT_QUEST_CEL_SE = Object.freeze({
 const beatQuestCelFile = (n) => (/^(su|xmas)-/.test(n) ? `audio/se-${n}.mp3` : beatQuestSeFile(n));
 const beatQuestCelSe = (n, db) => { try { if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') void Audio_.fgPlaySeFile(beatQuestCelFile(n), { db: db + BEAT_QUEST_SE.master, now: true, wanted: beatQuestSeSoon() }); } catch (_) { /* 鳴らなくても進む */ } };
 const BEAT_QUEST_CEL_PIC = new Map(); // 絵の控え。場面が終わったら手放す(古い端末で持ち続けない)
-const beatQuestCelPic = (src) => { let i = BEAT_QUEST_CEL_PIC.get(src); if (!i) { i = new Image(); i.decoding = 'async'; i.src = src; if (i.decode) i.ready = i.decode().then(() => { i.fine = true; }, () => {}); else i.ready = Promise.resolve(); BEAT_QUEST_CEL_PIC.set(src, i); } return i; };
+const beatQuestCelPic = (src) => { let i = BEAT_QUEST_CEL_PIC.get(src); if (!i) { i = new Image(); i.decoding = 'async'; i.src = src; if (i.decode) i.ready = i.decode().then(() => { i.fine = true; }, () => {}); else i.ready = Promise.resolve(); BEAT_QUEST_CEL_PIC.set(src, i); i.onerror = () => { if (BEAT_QUEST_CEL_PIC.get(src) === i) BEAT_QUEST_CEL_PIC.delete(src); }; /* 読めなかった物は、次に使う時に読み直す */ } return i; };
 // 場面で使う絵の並び。その段階に要る物だけ読む
 const BEAT_QUEST_CEL_BITS = Object.freeze({ item: { N: [], U: ['blue'], R: ['pink'], L: ['gold', 'star', 'feather'] }, chest: { N: ['gold'], U: ['gold'], R: ['gold', 'pink'], L: ['gold', 'star', 'red'] } });
 const beatQuestCelArts = (what, tier) => { const A = BEAT_QUEST_CEL_ART; return [...(what === 'chest' ? [...A.chest[tier], A.rays[tier]] : ['ring', 'rays', 'frame', 'stand'].map((k) => A[k][tier])), ...BEAT_QUEST_CEL_BITS[what][tier].map((k) => A.bit[k])]; };

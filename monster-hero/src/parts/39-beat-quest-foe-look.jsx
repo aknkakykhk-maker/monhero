@@ -240,7 +240,7 @@ vec3 b=k<1.5?vec3(.60,.54,.44):vec3(.80,.47,.74);b*=.72+.5*step(e.y,e.x*.6-.05)+
     } else img.forEach(tex);
     const n = (G + 1) * (G + 1), P = new Float32Array(n * 2), Q = new Float32Array(n * 2), I = new Uint16Array(G * G * 6); let j = 0;
     const see = (() => { const k = document.createElement('canvas'), N = G * 4; k.width = k.height = N; const c = k.getContext('2d', { willReadFrequently: true }); for (const i of img) if (i) c.drawImage(i, 0, 0, N, N); const d = c.getImageData(0, 0, N, N).data; k.width = k.height = 1; return (x, y) => { for (let b = 0; b < 4; b++) for (let a = 0; a < 4; a++) if (d[((y * 4 + b) * N + x * 4 + a) * 4 + 3]) return true; return false; }; })(); // 絵の無い升は描かない
-    for (let y = 0; y <= G; y++) for (let x = 0; x <= G; x++) { const i = y * (G + 1) + x; Q[i * 2] = x / G; Q[i * 2 + 1] = y / G; if (x < G && y < G && see(x, y)) { I.set([i, i + 1, i + G + 1, i + 1, i + G + 2, i + G + 1], j); j += 6; } }
+    for (let y = 0; y <= G; y++) for (let x = 0; x <= G; x++) { const i = y * (G + 1) + x; Q[i * 2] = x / G; Q[i * 2 + 1] = y / G; if (x < G && y < G && see(x, y)) { I.set([i, i + 1, i + G + 1, i + 1, i + G + 2, i + G + 1], j); j += 6; } } if (!j) throw new Error('foe art is blank'); // 空の絵のまま動かすと、下の <img> まで隠れる
     const buf = (t, d, u) => { const b = gl.createBuffer(); gl.bindBuffer(t, b); gl.bufferData(t, d, u); return b; }, bp = buf(gl.ARRAY_BUFFER, P, gl.DYNAMIC_DRAW), bq = buf(gl.ARRAY_BUFFER, Q, gl.STATIC_DRAW); buf(gl.ELEMENT_ARRAY_BUFFER, I, gl.STATIC_DRAW);
     const MAX = 90, D = new Float32Array(MAX * 6), bd = buf(gl.ARRAY_BUFFER, D, gl.DYNAMIC_DRAW), bits = [], U = {}; for (const k of ['a', 'g', 'r', 'gi', 'ri', 'ch', 'cy', 'hot']) U[k] = gl.getUniformLocation(A, k); const hotB = gl.getUniformLocation(B, 'hot');
     const a0 = gl.getAttribLocation(A, 'p'), a1 = gl.getAttribLocation(A, 'q'), b0 = gl.getAttribLocation(B, 'p'), b1 = gl.getAttribLocation(B, 'k'); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0);
@@ -267,7 +267,7 @@ const BeatQuestFoePuppet = ({ art, kind, hot, mode, onReady }) => {
   const ref = React.useRef(null), now = React.useRef(mode); now.current = mode;
   React.useEffect(() => {
     const cv = ref.current; let dead = false, K = null, raf = 0, last = 0, t = 0, c = 0, rg = now.current.rage, wk = now.current.weak; if (!cv) return undefined;
-    const load = (u) => new Promise((ok, ng) => { if (!u) { ok(null); return; } const i = new Image(); i.onload = () => ok(i); i.onerror = ng; i.src = u; });
+    const load = async (u) => { if (!u) return null; const i = await SURE_ART.load(u); if (!i) throw new Error('foe art'); return i; };
     // 縦横切り替え後も前の小さい解像度を引き伸ばさない。最初の章には追加しない。
     const orient = () => {
       const p = Math.min(660, Math.round(cv.clientWidth * Math.min(2, window.devicePixelRatio || 1)));
@@ -321,6 +321,7 @@ const beatQuestPortDressed = (stage, src) => {
   g.imageSmoothingQuality = 'high';
   g.scale(.64,.64);
   g.drawImage(src,0,0,1000,1000);
+  if (!SURE_ART.inked(cv)) { SURE_ART.count(stage.art.body); /* 受け取れているのに描けない時も、間を延ばしていく */ stage.pending = true; cv.width = cv.height = 1; SURE_ART.until(stage.art.body, (im) => { stage.pending = false; beatQuestPortDressed(stage, im); }); return; } // 届いたのに描くと空。線だけの絵を控えに残さない
   g.lineCap = 'butt'; // 端は体の線で切れて、裏へ回って見える
   g.lineJoin = 'round';
   if (stage.no === 19) for (const [d, body] of BEAT_QUEST_PORT_STRANDS.flat()) { g.save(); if (body) g.clip(new Path2D(body)); beatQuestPortInk(g, d, BEAT_QUEST_PORT_FINE); g.restore(); }
@@ -358,7 +359,7 @@ const BeatQuestFoeStage = ({ foe, stage, down, turn, brace = false, open = 0, li
   const PoseBox = foe.port && beatQuestPortPlans(stage.no) ? 'div' : React.Fragment;
   const back = !!pose && beatQuestIslandEpisode(stage.no) && ['wind', 'surf', 'tune', 'chord'].includes(pose[0]); // 第3章の風と波の幕・音符は、体の後ろ
   const air = pose && stage.no === 20 ? foe.port.breath || 0 : 0;
-  const [bad, setBad] = React.useState(false), [live, setLive] = React.useState(false), can = React.useRef(BEAT_QUEST_FOE_GL.usable()).current;
+  const [bad, lost] = useSureArtBad(stage.art.body), [live, setLive] = React.useState(false), can = React.useRef(BEAT_QUEST_FOE_GL.usable()).current;
   const r = foe.hp / Math.max(1, foe.hpMax), mood = down ? 'down' : r <= .25 ? 'rage weak' : r <= .5 ? 'rage' : '';
   const v = { '--hw': stage.hw, '--tall': stage.tall || 1, '--fx': `${stage.foot[0]}%`, '--fr2': `${stage.foot[1]}%`, '--fy': `${stage.foot[2]}%`, '--up': `${95.5 - stage.foot[2]}%`, '--shade': stage.art.shade ? `url('${stage.art.shade}')` : 'none' };
   return (<>
@@ -371,7 +372,7 @@ const BeatQuestFoeStage = ({ foe, stage, down, turn, brace = false, open = 0, li
       {back ? <BeatQuestPortSignal pose={pose} air={air} back /> : null}
       <PoseBox {...(PoseBox === React.Fragment ? {} : { className: 'bqpt-pose', style: air ? { '--swell': (1 + air*.025) + ' ' + (1 + air*.014) } : undefined })}>
       <div className="body">
-        <img className={`art${down ? ' down' : ''}`} src={bad ? beatQuestMonImg(foe.look || foe.sp) : stage.art.body} onLoad={foe.port ? e => beatQuestPortDressed(stage, e.currentTarget) : undefined} onError={() => setBad(true)} alt="" draggable={false} />
+        <img className={`art${down ? ' down' : ''}`} src={bad ? beatQuestMonImg(foe.look || foe.sp) : stage.art.body} onLoad={foe.port ? e => beatQuestPortDressed(stage, e.currentTarget) : undefined} onError={bad ? undefined : lost} alt="" draggable={false} />
         {!down && !bad && stage.art.glow ? <><img className="glow" src={stage.art.glow} alt="" draggable={false} />{stage.art.rage ? <img className="ragecrack" src={stage.art.rage} alt="" draggable={false} /> : null}</> : null}
       </div>
       {foe.port ? <BeatQuestPortSign foe={foe} lit={lit} /> : null}

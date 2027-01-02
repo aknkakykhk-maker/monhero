@@ -70,7 +70,7 @@ const BeatQuestGrow = ({ grow, bg, onDone, onOut = null }) => {
   // モンスターの絵(焼き上がった1枚・装備を着けた姿。その前の元の絵は、まわりの空きの分だけ体が小さく、替わる時に跳んで見える。焼けない時は0.9秒で元の絵のまま)と光の絵がそろい、画面の切り替えの幕が開き始めたら始める。遅い時は1.7秒で始める
   const art = React.useRef({});
   React.useEffect(() => {
-    const arts = beatQuestLvupArts(); let dead = false, t = 0; beatQuestLvupWarm(); arts.forEach(([k, s]) => { const i = new Image(); i.onload = () => { art.current[k] = i; }; i.src = s; }); const from = performance.now();
+    const arts = beatQuestLvupArts(); let dead = false, t = 0; beatQuestLvupWarm(); arts.forEach(([k, s]) => { void SURE_ART.load(s).then((i) => { if (i) art.current[k] = i; }); }); const from = performance.now();
     const look = () => { if (dead) return; try { const I = ref.current ? [...ref.current.querySelectorAll('.art img,.art canvas')] : [], ok = I.length && I.every((x) => x.tagName === 'CANVAS' || (x.dataset.dress !== 'wait' && x.complete && x.naturalWidth > 1 && x.getAttribute('src') !== BEAT_QUEST_BLANK_IMG && (/^(blob|data):/.test(x.src) || performance.now() - from > 900))) && arts.every(([k]) => art.current[k]); const dk = document.querySelector('[data-beat-quest-cut] .dk'), open = !dk || (dk.getAnimations && dk.getAnimations().length > 0); if ((ok && open) || performance.now() - from > 1700) setOn(true); else t = setTimeout(look, 40); } catch (_) { setOn(true); } }; look();
     return () => { dead = true; clearTimeout(t); };
   }, []);
