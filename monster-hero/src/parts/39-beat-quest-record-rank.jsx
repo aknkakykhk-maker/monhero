@@ -11,7 +11,7 @@ const beatQuestRecordRankOn = () => BEAT_QUEST_RECORD_RANK_RELEASE === true && t
 const beatQuestRecordRankSendOn = () => beatQuestRecordRankOn() && globalThis.__mhBeatQuestFull !== true && !beatQuestPortTryOn();
 const beatQuestRecordRankSeason = () => (BEAT_QUEST_TRIAL === true ? 'trial' : 'main');
 const BEAT_QUEST_RECORD_RANK_KEY = 'mh_beat_quest_record_rank_v1'; // 送った控え(データ1〜3で1つ)。{ v:1, season, owner, force, story, exp, at }
-const BEAT_QUEST_RECORD_RANK_GAP_MS = 10 * 60 * 1000, BEAT_QUEST_RECORD_RANK_CACHE_MS = 60 * 1000, BEAT_QUEST_RECORD_RANK_FRIENDS = 200;
+const BEAT_QUEST_RECORD_RANK_GAP_MS = 10 * 60 * 1000, BEAT_QUEST_RECORD_RANK_CACHE_MS = 60 * 1000, BEAT_QUEST_RECORD_RANK_FRIENDS = 200, BEAT_QUEST_RECORD_RANK_REST_MS = 10 * 60 * 1000;
 const BEAT_QUEST_RECORD_KINDS = Object.freeze([
   Object.freeze({ id: 'force', tab: '総合力', name: 'チーム総合力', same: '同じ数字なら、先に出した人が上' }),
   Object.freeze({ id: 'story', tab: '物語', name: '物語の進み', same: '同じ話なら、総合力の高い人が上' }),
@@ -46,18 +46,27 @@ const beatQuestRecordCall = async (name, body) => { // 落ちない(失敗は nu
 };
 const BEAT_QUEST_RECORD_CACHE = new Map(); // 種類と範囲 → { at, board }
 let beatQuestRecordJob = null;
-// 記録を送る。上がっていなければ何もしない。失敗しても遊びは止めず、次に開いた時にもう一度
-const beatQuestRecordSend = (story, profile, open = false) => {
+// 断られた・届かなかった時は、10分休んでから送り直す(入口や種類を開くたびに送らない)。この起動の間だけ覚える。reason … 断られた訳(届かなかった時は '')。順位の窓に出す
+const BEAT_QUEST_RECORD_REST = { until: 0, reason: '' };
+const BEAT_QUEST_RECORD_WHY = Object.freeze({ locked: '別の端末の記録なので、この端末からは載せられません', over_cap: '今の記録は載せられませんでした', bad: '今の記録は載せられませんでした' });
+// 名前。半分に切れた絵文字が混ざると、送る中身ごと断られるので落とす
+const beatQuestRecordName = (v) => Array.from(String(v || '')).filter((c) => !/^[\ud800-\udfff]$/.test(c)).slice(0, 40).join('');
+// 記録を送る。上がっていなければ何もしない。失敗しても遊びは止めない。again … 「もう1度読み込む」を押した時(届かなかっただけなら、休まずに送る)
+const beatQuestRecordSend = (story, profile, open = false, again = false) => {
   if (!beatQuestRecordRankSendOn() || !story) return Promise.resolve(null);
   if (beatQuestRecordJob) return beatQuestRecordJob;
+  const R = BEAT_QUEST_RECORD_REST; if (Date.now() < R.until && !(again && !R.reason)) return Promise.resolve(null);
   const store = BEAT_QUEST_STORE, slot = beatQuestSlotToken(); if (!beatQuestSlotCanAct(slot)) return Promise.resolve(null);
   const job = (async () => {
     const me = await masmonPvpSelf(true); if (!me) return null;
-    const season = beatQuestRecordRankSeason(), sent = beatQuestNormalizeRecordSent(await storeGet(BEAT_QUEST_RECORD_RANK_KEY, null, false)), now = beatQuestRecordNow(store.get(), story);
+    const season = beatQuestRecordRankSeason(), sent = beatQuestNormalizeRecordSent(await storeGet(BEAT_QUEST_RECORD_RANK_KEY, null, false));
+    if (store !== BEAT_QUEST_STORE || !beatQuestSlotCanAct(slot)) return null; // 待っている間にデータ1〜3を替えた時は送らない(話と総合力が別のデータの物にならないように)
+    const now = beatQuestRecordNow(store.get(), story);
     if (!beatQuestRecordNeed(now, sent, { season, owner: me.owner, open })) return null;
     const p = profile || {}, same = sent.season === season && sent.owner === me.owner;
-    const res = await beatQuestRecordCall('beat_quest_record_put', { p_owner: me.owner, p_key: me.key, p_row: { season, force: now.force, party: now.party, story: now.story, exp: now.exp, lv: now.lv, sp: now.sp, user_name: String(p.name || '').slice(0, 40), icon: p.icon || '', profile_frame: p.frame || '' } });
-    if (!res || res.ok !== true) return res;
+    const res = await beatQuestRecordCall('beat_quest_record_put', { p_owner: me.owner, p_key: me.key, p_row: { season, force: now.force, party: now.party, story: now.story, exp: now.exp, lv: now.lv, sp: now.sp, user_name: beatQuestRecordName(p.name), icon: p.icon || '', profile_frame: p.frame || '' } });
+    const done = !!res && res.ok === true; Object.assign(R, { until: done ? 0 : Date.now() + BEAT_QUEST_RECORD_RANK_REST_MS, reason: done ? '' : String((res && res.reason) || '') });
+    if (!done) return res;
     BEAT_QUEST_RECORD_CACHE.clear();
     const most = (k) => Math.max(now[k], same ? sent[k] : 0);
     await storeSet(BEAT_QUEST_RECORD_RANK_KEY, { v: 1, season, owner: me.owner, force: most('force'), story: most('story'), exp: most('exp'), at: Date.now() }, false);
@@ -83,6 +92,7 @@ const BEAT_QUEST_RECORD_RANK_CSS = `
 .bqrr .me .big{font-size:32px;line-height:36px;font-weight:900;color:#7a2c1b;font-variant-numeric:tabular-nums;white-space:nowrap}.bqrr .me .big i{font-size:16px;font-style:normal}
 .bqrr .me p{margin:0;min-width:0;font-size:11px;line-height:16px;font-weight:700;color:var(--bqs-muted)}.bqrr .me p b{display:block;font-size:13px;line-height:18px;color:var(--bqs-ink);white-space:nowrap}
 .bqrr .me .v{text-align:right;font-size:20px;line-height:24px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}.bqrr .me .v small{display:block;font-size:11px;line-height:16px;font-weight:700;color:var(--bqs-muted)}
+.bqrr .me .why{grid-column:1/-1;font-size:11px;line-height:16px;font-weight:700;color:#7a2c1b;word-break:auto-phrase}
 .bqrr .rg{display:flex;align-items:center;justify-content:space-between;gap:8px}.bqrr .rg small{font-size:11px;line-height:16px;font-weight:700;color:var(--bqs-muted);word-break:auto-phrase}
 .bqrr .rg div{flex:none;display:flex;padding:1px;background:#4b3b2e}.bqrr .rg button{min-height:44px;min-width:44px;padding:0 10px;border:1px solid transparent;background:#33251875;color:#ffeed0;font:inherit;font-size:13px;font-weight:900;white-space:nowrap}.bqrr .rg button[aria-pressed=true]{border-color:#c8a476;background:#301f15;text-decoration:underline;text-decoration-color:#c8a476;text-underline-offset:2px}
 .bqrr .list{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#705137 #dabc8d}
@@ -112,14 +122,14 @@ const BeatQuestRecordRankSheet = ({ st, story, profile, renderBreederIcon = null
     let alive = true; setBoard(undefined); // undefined … 読み中 / null … 読めない
     (async () => {
       const id = (await ensureBreederId().catch(() => '')) || ''; if (!alive) return; setSelf(id);
-      await Promise.race([beatQuestRecordSend(story, profile, true), new Promise((ok) => setTimeout(ok, 3000))]); if (!alive) return; // 先に送ると、今の自分の順位が出る。返事が遅い時は、3秒で待つのをやめて先に読む
+      await Promise.race([beatQuestRecordSend(story, profile, true, again > 0), new Promise((ok) => setTimeout(ok, 3000))]); if (!alive) return; // 先に送ると、今の自分の順位が出る。返事が遅い時は、3秒で待つのをやめて先に読む
       if (near && !friends.current) friends.current = await beatQuestRecordFriends(id); if (!alive) return;
       const b = near && !friends.current ? null : near && !friends.current.length ? { total: 0, rows: [], me: null, alone: true } : await beatQuestRecordFetch(kind, id, near ? friends.current : null);
       if (alive) setBoard(b);
     })().catch(() => { if (alive) setBoard(null); });
     return () => { alive = false; };
   }, [kind, near, again]);
-  const me = board && board.me, mine = beatQuestRecordText(kind, me || now), face = (sp, i) => <img key={i} src={beatQuestFaceSrc(sp)} alt="" draggable={false} />, none = (sp, t, n, act, on) => <div className="none" data-beat-quest-record-none><img src={beatQuestFaceSrc(sp)} alt="" draggable={false} /><b>{t}</b>{n ? <p>{n}</p> : null}{act ? <PlateButton thin onClick={on}>{act}</PlateButton> : null}</div>;
+  const me = board && board.me, why = BEAT_QUEST_RECORD_WHY[BEAT_QUEST_RECORD_REST.reason] || '', mine = beatQuestRecordText(kind, me || now), face = (sp, i) => <img key={i} src={beatQuestFaceSrc(sp)} alt="" draggable={false} />, none = (sp, t, n, act, on) => <div className="none" data-beat-quest-record-none><img src={beatQuestFaceSrc(sp)} alt="" draggable={false} /><b>{t}</b>{n ? <p>{n}</p> : null}{act ? <PlateButton thin onClick={on}>{act}</PlateButton> : null}</div>;
   return (
     <ModalSheet title="ランキング" onClose={onClose} dataProps={{ 'data-bq-adventure-sheet': 'rank', 'data-bq-record-rank': '' }}>
       <ViewCss>{BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_ADVENTURE_SHEET_CSS + BEAT_QUEST_RECORD_RANK_CSS}</ViewCss>
@@ -129,12 +139,13 @@ const BeatQuestRecordRankSheet = ({ st, story, profile, renderBreederIcon = null
           <span className="big">{me ? <>{me.place.toLocaleString()}<i>位</i></> : '—'}</span>
           <p><b>あなたの順位</b>{me && board.total ? `${near ? 'フレンドと自分 ' : ''}${board.total.toLocaleString()}人中` : board === undefined ? '読み込み中' : board ? 'まだ載っていません' : '今は分かりません'}</p>
           <span className="v"><small>{mine[1] || K.name}</small>{mine[0]}</span>
+          {board && why ? <small className="why" data-beat-quest-record-why>{why}</small> : null}
         </div>
         <div className="rg"><small>{K.same}</small><div role="group" aria-label="見る範囲">{[[false, '全体'], [true, 'フレンドだけ']].map(([v, t]) => <button key={t} type="button" data-beat-quest-record-near={v ? 1 : 0} aria-pressed={near === v} onClick={() => setNear(v)}>{t}</button>)}</div></div>
         <div className="list">
           {board === undefined ? <div className="none"><p>読み込み中</p></div>
             : !board ? none('Suezo', '読み込めませんでした', '電波の良い場所で、もう1度お試しください', 'もう1度読み込む', () => setAgain((n) => n + 1))
-              : !board.rows.length ? (near ? none('Tiger', board.alone ? 'まだフレンドがいません' : 'フレンドの記録はまだありません', board.alone ? 'ホームの「フレンド」から申請できます' : '', '全体の順位を見る', () => setNear(false)) : none('Mocchi', 'まだ記録がありません', '物語を進めると名前が載ります'))
+              : !board.rows.length ? (near ? none('Tiger', board.alone ? 'まだフレンドがいません' : 'フレンドの記録はまだありません', board.alone ? 'ホームの「フレンド」から申請できます' : '', '全体の順位を見る', () => setNear(false)) : BEAT_QUEST_RECORD_REST.reason === 'closed' ? none('Golem', 'ランキングは準備中です', 'もうしばらくお待ちください') : none('Mocchi', 'まだ記録がありません', '物語を進めると名前が載ります'))
                 : <ol className="mhqb-rank">{board.rows.map((r, i) => { const t = beatQuestRecordText(kind, r), own = !!self && r.breederId === self; return (
                   <li key={r.breederId || i} data-beat-quest-record-row={r.place} className={`${own ? 'mine' : ''}${r.place <= 3 ? ' top' : ''}`}>
                     <b className="pl">{r.place}</b><span className="ic">{renderBreederIcon ? renderBreederIcon({ userName: r.userName, icon: r.icon, profileFrame: r.profileFrame, breederId: r.breederId }) : null}</span><span className="nm">{r.userName}</span>

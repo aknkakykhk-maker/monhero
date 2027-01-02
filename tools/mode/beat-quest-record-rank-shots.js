@@ -12,6 +12,7 @@ const LONG = '超絶最強無敵ブリーダー伝説の勇者モッチー使い
 const board = (body, self, scene) => {
   const kind = body.p_kind, row = (i, name, o = {}) => ({ place: i + 1, breeder_id: `t${i}`, user_name: name, icon: ICONS[i % 6], profile_frame: null, force: 9840 - i * 173, party: ['Mocchi', 'Tiger', 'Suezo'], story: i < 24 ? 10 : 9, lv: 41 - Math.floor(i / 2), sp: ['Tiger', 'Mocchi', 'Suezo'][i % 3], at: new Date(Date.UTC(2027, 0, 3, 1) + i * 5400000).toISOString(), ...o });
   const all = Array.from({ length: 50 }, (_, i) => row(i, scene === 'long' && i % 3 === 1 ? LONG : NAMES[i % 16])), me = (place) => ({ ...row(place - 1, scene === 'long' ? LONG : 'テスト'), place, breeder_id: self, force: 5213, story: kind === 'story' ? 10 : 7, lv: 18, sp: 'Mocchi', icon: 'Mocchi', ...(scene === 'top' ? { force: 9512 } : {}) });
+  if (scene === 'locked') return { ok: true, total: 348, rows: all, me: null };
   if (scene === 'zero') return { ok: true, total: 0, rows: [], me: null };
   if (body.p_ids) { const rows = [0, 3, 6].map((i, k) => ({ ...all[i], place: k + 1 })); rows.push({ ...me(4) }); return { ok: true, total: 4, rows, me: rows[3] }; }
   if (scene === 'top') { const rows = all.slice(); rows[2] = me(3); return { ok: true, total: 348, rows, me: rows[2] }; }
@@ -23,7 +24,7 @@ const board = (body, self, scene) => {
     const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
     const t = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' }[path.extname(f).toLowerCase()] || 'application/octet-stream';
     res.writeHead(200, { 'Content-Type': t }); if (path.extname(f) !== '.js') { fs.createReadStream(f).pipe(res); return; }
-    res.end(fs.readFileSync(f, 'utf8').replace(/BEAT_QUEST_RECORD_RANK_RELEASE ?= ?(false|!1)/, () => { on++; return 'BEAT_QUEST_RECORD_RANK_RELEASE = true'; }).replace(/BEAT_QUEST_RECORD_RANK_CACHE_MS ?= ?60 ?\* ?1000/, 'BEAT_QUEST_RECORD_RANK_CACHE_MS = 0'));
+    res.end(fs.readFileSync(f, 'utf8').replace(/BEAT_QUEST_RECORD_RANK_RELEASE ?= ?(false|!1)/, () => { on++; return 'BEAT_QUEST_RECORD_RANK_RELEASE = true'; }).replace(/BEAT_QUEST_RECORD_RANK_REST_MS ?= ?10 ?\* ?60 ?\* ?1000/, 'BEAT_QUEST_RECORD_RANK_REST_MS = 0').replace(/BEAT_QUEST_RECORD_RANK_CACHE_MS ?= ?60 ?\* ?1000/, 'BEAT_QUEST_RECORD_RANK_CACHE_MS = 0'));
   }).listen(0); await new Promise((ok) => server.once('listening', ok));
   const { chromium } = require('playwright'), browser = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const run = async (size) => {
@@ -32,7 +33,7 @@ const board = (body, self, scene) => {
     try {
       page.on('pageerror', (e) => must(false, `${size} 画面のエラー ${String((e && e.message) || e).slice(0, 300)}`));
       await page.route(/supabase\.co/, (r) => { const u = r.request().url(), body = () => JSON.parse(r.request().postData() || '{}');
-        if (/beat_quest_record_put/.test(u)) { puts.push(body()); self = body().p_owner; return scene === 'down' ? r.abort() : gone(r) || r.fulfill({ json: scene === 'closed' ? { ok: false, reason: 'closed' } : { ok: true } }); }
+        if (/beat_quest_record_put/.test(u)) { puts.push(body()); self = body().p_owner; return scene === 'down' ? r.abort() : gone(r) || r.fulfill({ json: scene === 'closed' || scene === 'locked' ? { ok: false, reason: scene } : { ok: true } }); }
         if (/beat_quest_record_board/.test(u)) { reads.push(body()); return scene === 'down' ? r.abort() : gone(r) || r.fulfill({ json: board(body(), self, scene === 'closed' ? 'zero' : scene) }); }
         if (/friend_links/.test(u)) return r.fulfill({ json: scene === 'alone' ? [] : [0, 3, 6].map((i) => ({ requester_id: self, target_id: `t${i}`, status: 'accepted', updated_at: '2027-01-01T00:00:00Z' })) });
         return r.abort(); });
@@ -54,7 +55,8 @@ const board = (body, self, scene) => {
       await click('[data-beat-quest-record-near="1"]'); await page.waitForTimeout(200); await ready('ready'); await shot('4-friend'); await close();
       await open('top'); await shot('5-me-in-list'); await close(); await open('long'); await shot('6-long-name'); await close(); await open('zero'); await shot('7-zero'); await close();
       await open('alone'); await click('[data-beat-quest-record-near="1"]'); await page.waitForTimeout(200); await ready('ready'); await shot('8-no-friend'); await close(); await open('down', 'error'); await shot('9-offline'); await close();
-      await page.evaluate(() => localStorage.removeItem('mh_beat_quest_record_rank_v1')); const n0 = puts.length; await open('closed'); must(puts.length === n0 + 1 && !(await page.evaluate(() => localStorage.getItem('mh_beat_quest_record_rank_v1'))), `${size} 受付が閉じている: 控えを書かず、0人の画面が出る`); await shot('10-closed'); await close();
+      await page.evaluate(() => localStorage.removeItem('mh_beat_quest_record_rank_v1')); const n0 = puts.length; await open('closed'); must(puts.length === n0 + 1 && !(await page.evaluate(() => localStorage.getItem('mh_beat_quest_record_rank_v1'))), `${size} 受付が閉じている: 控えを書かず、準備中と出る`); await shot('10-closed'); await close();
+      await open('locked'); must(await page.evaluate(() => /別の端末/.test(document.querySelector('[data-beat-quest-record-why]')?.textContent || '')), `${size} 別の端末の鍵: 訳が出る`); await shot('12-locked'); await close();
       await open('none', 'error'); await shot('11-no-function'); must(await page.evaluate(() => !!document.querySelector('[data-beat-quest-record-none] button')), `${size} 関数が無い: もう1度読み込むを押せる`); await close();
       await open('hang', 'wait'); await click('[data-beat-quest-record-tab=story]'); await ready('wait'); const t0 = Date.now(); await ready('error'); must(Date.now() - t0 < 14000, `${size} 返事が来ない: 待っても止まらず、読み込めない画面になる(${Math.round((Date.now() - t0) / 1000)}秒)`); await close();
       await page.waitForSelector('[data-bq-record-rank]', { state: 'detached' }); await click('[data-rhythm-hub-story]'); await page.waitForSelector('.mhbq-map'); must(true, `${size} 返事が来ない間も、物語へ進める`);
