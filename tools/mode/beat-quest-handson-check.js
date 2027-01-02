@@ -85,13 +85,13 @@ ok('装備後の技数と名前は本物の一覧から読む。控えに2つ目
   assert.ok(!C.skillText(['なくなる技'],['新しい技']).includes('＋'));assert.ok(!C.skillText(after,after).includes('＋'));
 });
 ok('強化中・古い結果・別の武器には結果を出さない。実際の失敗はかけらだけ、成功は攻撃の実増分',()=>{
-  const stage='[data-beat-quest-farm-stage="b"]', grow='[data-beat-quest-gear="arms"]', seen=new Set([grow,stage]);C.document={querySelector:s=>seen.has(s)?{}:null};C.beatQuestArmAtkUp=w=>1+w.plus*.05;
-  const f={kind:'upgrade',stage:'wait',p:{uid:'b'},before:{n:1,shard:24,plus:4,atk:20}},step=(...x)=>x;
+  const stage='[data-beat-quest-farm-stage="b"]', grow='[data-beat-quest-gear="arms"]', seen=new Set([grow,stage]);C.document={querySelector:s=>seen.has(s)?{}:null};C.beatQuestArmStatMain=w=>['攻撃',20+w.plus*3];
+  const f={kind:'upgrade',stage:'wait',p:{uid:'b'},before:{n:1,shard:24,plus:4,main:32}},step=(...x)=>x;
   const r={...ws,forge:{uid:'b',n:2,result:'fail'}};assert.equal(C.wsStep(r,f,step),null);
   seen.add('[data-beat-quest-farm-result="fail"]');assert.equal(C.wsStep({...r,forge:{...r.forge,n:1}},f,step),null);assert.equal(C.wsStep({...r,forge:{...r.forge,uid:'a'}},f,step),null);
   for(const mark of ['.bql-fig img.work','[data-beat-quest-force-band]']){seen.add(mark);assert.equal(C.wsStep(r,f,step),null);seen.delete(mark);}
   assert.equal(C.wsStep(r,f,step)[2],'失敗しました。||かけらだけ減りました。');
-  assert.equal(C.wsStep(r,{...f,showCost:true},step)[2],'かけら 24 → 12');seen.add('[data-beat-quest-farm-result="ok"]');assert.equal(C.wsStep({...r,forge:{...r.forge,result:'ok'}},f,step)[2],'攻撃 ＋20% → ＋25%||かけら 24 → 12');
+  assert.equal(C.wsStep(r,{...f,showCost:true},step)[2],'かけら 24 → 12');seen.add('[data-beat-quest-farm-result="ok"]');assert.equal(C.wsStep({...r,forge:{...r.forge,result:'ok'}},f,step)[2],'攻撃 ＋32 → ＋35||かけら 24 → 12');
 });
 
 // 第4便: クリアした話と今週の相手。途中の保存は見て確かめるだけで、開始や精算を代わりに呼ばない。

@@ -20,6 +20,6 @@ const button = cut('data-beat-quest-train-again disabled', '</PlateButton>');
 assert(/wide \? `チケットでもう一度（×/.test(button) && /<small>チケット×/.test(button) && /wide \? `もう一度（残り/.test(button) && /<small>残り/.test(button), '縦では残りの数を2行目に分ける(1行だと縦320・390で隣のボタンにかかる)');
 assert(/\[data-beat-quest-train-again\] small\{display:block/.test(src), '残りの数の行の見た目が無い');
 // 修行の場を開いた時の Lv: 推奨が、いまの総合力を超えない、いちばん高い Lv。無ければ、いちばん低い Lv。総合力が分からない時も、いちばん低い Lv
-const startLv = vm.runInNewContext(`const beatQuestForceGot = () => true, beatQuestForceNeed = (lv) => lv * 100;${cut('const beatQuestTrainStartLv =', '\n')};beatQuestTrainStartLv`), L = [4, 5, 6, 7];
+const startLv = vm.runInNewContext(`const beatQuestForceGot = () => true, beatQuestForceNeed = (lv) => lv * 100, beatQuestStoryForce = (base) => base;${cut('const beatQuestTrainStartLv =', '\n')};beatQuestTrainStartLv`), L = [4, 5, 6, 7];
 for (const [now, want] of [[0, 4], [399, 4], [400, 4], [599, 5], [600, 6], [9999, 7]]) assert.equal(startLv(L, now ? { now, size: 3, arms: null } : null), want, `総合力 ${now} の時の始まりの Lv`);
 console.log(`OK: 修行の後の案内 ${n}通り(修行の場 ${all.length}か所)`);

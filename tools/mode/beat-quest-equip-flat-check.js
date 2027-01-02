@@ -101,7 +101,7 @@ for (const [from, bases] of all) for (const b of bases) {
     }
     assert.deepEqual(without(fx), plain(b.fx), '土台の割合・効果: ' + b.id);
     assert.deepEqual(fixed(fx), fixed(Q.beatQuestItemFx(oldItem)), '旧装備でも同じ固定値: ' + b.id);
-    for (const [k, v] of Object.entries(b.fx)) near(next[k], canScale(k, v) ? at(v * 1.5) : v, '土台は1.5倍まで、引き換え・特殊効果は不変: ' + b.id);
+    for (const [k, v] of Object.entries(b.fx)) near(next[k], canScale(k, v) ? at(v * 1.75) : v, '土台は+10★3で1.75倍(上限1.8倍)、引き換え・特殊効果は不変: ' + b.id);
   } else {
     const face = { arm: ['atk', [3, 4, 5, 6]], chest: ['hp', [4, 5, 6, 8]], charm: ['guardUp', [2, 3, 4, 5]] }[slot];
     assert(face, '不明な演奏装備の枠: ' + b.id);
@@ -131,8 +131,9 @@ assert.equal(knownCount, 14, 'Questの既存14種が残る');
 const itemCount = matrix.length;
 const maxPct = (id, v) => Q.beatQuestInscBattlePct({ id, v }, { plus: 10, star: 3 });
 assert.deepEqual([maxPct('atk',25), maxPct('hp',30), maxPct('guard',15), maxPct('marv',40), maxPct('full',50)], [9, 10.8, 5.4, 14.4, 18]);
+// 大盾の守り 8% × 1.75(強化 6%×10・★ 7.5%×2)+ 刻印 5.4%
 const slab = Q.beatQuestItemFx({base:'heavy_shield', plus:10, star:3, insc:[{id:'guard',v:15}]});
-near(slab.guardUp, 0.174); near(slab.atk, -0.04);
+near(slab.guardUp, 0.194); near(slab.atk, -0.04);
 if (B) {
   const p = Q.beatQuestRng(1392), q = B.beatQuestRng(1392);
   for (let i = 0; i < 1000; i++) assert.deepEqual(plain(Q.beatQuestRollInsc('NURL'[i % 4], p)), plain(B.beatQuestRollInsc('NURL'[i % 4], q)), '刻印の抽選・保存値を変えない');
