@@ -1,8 +1,10 @@
 # モンヒロ｜いま何をしてる？
 
-03:10 JST 確認 · 1月3日
+03:50 JST 確認 · 1月3日
 
 ## 最新状況（以下の過去の記録より優先）
+- **1/3 03:50 JST 演奏再開対策は修正版のCI待ち**：main `fbb7b672` 不変、[#11436](https://github.com/aknkakykhk-maker/monhero/pull/11436) 新先端 `53eeb606`、[CI53340564733](https://github.com/aknkakykhk-maker/monhero/actions/runs/53340564733) queued。前回赤4本のうち演奏再開の通常側を直したとの担当報告。残り3本も、HOME入口で再利用絵から旧画面・監視が残る問題の片づけ、神殿検査で裏の自動DLタイマーを数えない設定、プロフィール記録を下まで送って得点を測る検査に変更。合格幅不変との報告だが新先端のCI・実機は未確認、未マージ。
+- **別の窓口作業・モンサク育成画面の負荷軽減**：[#11437](https://github.com/aknkakykhk-maker/monhero/pull/11437) 先端 `f77e58c0`、[CI53339168271](https://github.com/aknkakykhk-maker/monhero/actions/runs/53339168271) failure。検査10台中9台合格、shard4はモンビーからHOMEに戻る残留部品の検査が赤（#11436の関連修正前）。担当のWebKit計測ではライガー育成ホーム223→156〜172%、トレ243→154〜167%、ピクシー育成222→164〜182%、トレ231→162〜185%（旧1回、新3回）。24種の部位別の影・縁処理、しぐさの入れ物を維持。しぐさ切替時の1コマ消失はパンドラ74→3%、ライガー67→7%と残存もあり、技演出の開始/終了は未計測。実機の発熱・改善は未確認。窓口再検査待ち。連絡枝は検査順のみ、新規ぽっけ依頼なし。ぽっけによるマージ・配信なし。
 - **1/3 03:10 JST 演奏再開対策はCI不合格**：main `fbb7b672`・[#11436](https://github.com/aknkakykhk-maker/monhero/pull/11436) 先端 `f254e47e` 不変。[CI53333366891](https://github.com/aknkakykhk-maker/monhero/actions/runs/53333366891) failure。単独再試験でも、演奏の再開offsetの検査・モンビからHOMEへ戻った後のDOM/監視数・神殿演出後タイマー数・プロフィール巨大得点の枠外が赤。周回の操作とタイトル初回音は単独再試験で合格。原因未確定、再開仕様の意図した変更と既存の通常演奏への影響を区別した点検が必要。窓口の再検査待ち、未マージ。連絡枝は前回ぽっけ更新から変化なし、新規依頼なし。実機未確認。
 - **1/3 02:50 JST 味方・技演出の体描画修正を配信確認**：窓口が [#11435](https://github.com/aknkakykhk-maker/monhero/pull/11435) `c9bbae67` を02:08にmain `fbb7b672` へマージ、[CI53327547693](https://github.com/aknkakykhk-maker/monhero/actions/runs/53327547693) success・[Pages53329579515](https://github.com/aknkakykhk-maker/monhero/actions/runs/53329579515) success。空の体を控えず、技演出の1枚絵へのフォールバック、モンサク共用試合の戻し、ボス登場光を体の後へ。意図的な空の型も除外。実機iPhone原因・改善は未確認。次の[担当引き継ぎ](https://github.com/aknkakykhk-maker/monhero/blob/fbb7b672ab502e14c716048f355cdf4a8f7811e7/docs/progress/handoff/netsu2-2027-01-02.md)：技の光素材の再利用は空画像を控えない・メモリ計測・上限を守る。ライガー影・モンサクの育成/トレ・未計測画面・夜の光粒は残る。演出の見た目を変える30Hz化や光の粗さは保留。
 - **別の窓口作業・未マージ**：[#11436](https://github.com/aknkakykhk-maker/monhero/pull/11436) `f254e47e`、[CI53333366891](https://github.com/aknkakykhk-maker/monhero/actions/runs/53333366891) 進行中。ビークエで曲の最初のノーツの前に停止し再開した際、助走約1.3秒を確保。途中再開・通常モンビはそのまま。12倍低速、音遅れ250ms連続停止、途中停止を含む検査を追加、元の500ms基準維持との報告。514本中513緑、残り1本は旧版でも再現との担当報告。実機未確認・最初のノーツ後に停止操作が届く時は今まで通り。連絡枝は検査順だけ、新規ぽっけ依頼なし。ぽっけによるマージ・配信なし。
