@@ -3367,6 +3367,9 @@ function MonsterHeroGame() {
   // イベント回想のジャンル(2026-11-23 案B)。窓の中だけの状態で保存しない
   const [eventReplayGenreId, setEventReplayGenreId] = useState(null);
   const [eventReplay, setEventReplay] = useState(null);
+  // お話が画面いっぱいに出ている間の印。裏に隠れた画面の動きを止める(70-bootstrap.jsx の html[data-mh-story])。見えない札が1枚動いているだけで、画面全体を毎コマ重ね直していた
+  const storyOpen = !!eventReplay;
+  useEffect(() => { if (!storyOpen) return undefined; const root = document.documentElement; root.setAttribute('data-mh-story', ''); return () => root.removeAttribute('data-mh-story'); }, [storyOpen]);
   const [newyearScreen, setNewyearScreen] = useState(null); // お正月のおみくじの画面。null / 'draw'(引く)/ 'view'(バフを見返す)/ 'preview'(デバッグの見本。保存しない)。82-newyear-omikuji.jsx
   const newyear = useNewyear();
   // お話の締め(終わりの札)が出ていないときは、音を元に戻す(札のあいだだけ小さくする。閉じ方を問わず戻す)
