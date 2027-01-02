@@ -261,9 +261,9 @@ const beatQuestArmDupLv = (w) => Math.min(BEAT_QUEST_ARM_GROW.dupLv, Math.max(0,
 const beatQuestArmStar = (w) => 1 + BEAT_QUEST_ARM_GROW.stars.filter((n) => (Number(w && w.dup) || 0) >= n).length;
 const beatQuestArmFxUp = (w) => 1 + (BEAT_QUEST_ARM_GROW.rarity[w && w.rarity] || 0) + BEAT_QUEST_ARM_GROW.dup * beatQuestArmDupLv(w);
 const beatQuestArmPlusUp = (w) => { const p = Math.max(0, Number(w && w.plus) || 0), G = BEAT_QUEST_ARM_GROW; return w && w.week ? G.deep * p : G.plus * Math.min(10, p) + G.deep * Math.max(0, p - 10); };
-const beatQuestArmRankUp = (w) => beatQuestArmFxUp(w) + BEAT_QUEST_ARM_GROW.tier * (Math.max(1, Number(w && w.tier) || 1) - 1);
-const beatQuestArmAtkUp = (w) => beatQuestArmRankUp(w) + beatQuestArmPlusUp(w);
-const beatQuestArmHelpUp = (w) => beatQuestArmRankUp(w) + BEAT_QUEST_ARM_GROW.deep * Math.max(0, Number(w && w.plus) || 0); // 助ける技(攻撃しない技)
+const beatQuestArmRankUp = (w) => BEAT_QUEST_ARM_GROW.tier * (Math.max(1, Number(w && w.tier) || 1) - 1);
+const beatQuestArmAtkUp = (w) => beatQuestArmFxUp(w) + beatQuestArmPlusUp(w) + beatQuestArmRankUp(w); // 足す順は前のまま(小数の端が変わらないように)
+const beatQuestArmHelpUp = (w) => beatQuestArmFxUp(w) + BEAT_QUEST_ARM_GROW.deep * (Number(w && w.plus) || 0) + beatQuestArmRankUp(w); // 助ける技(攻撃しない技)
 // 体験版の承認表 e4bd52b。種族・武器・系統ごとに、効果、持続ラウンド、技ランク1〜4の [名前, 威力, ガッツ, 効果量]。
 // 持てない種類の1系統目は、持ち物で比べる時だけ使う。装備できる種類は arm-can 側で決める。
 // 新4種の効果は成績・強化に左右されない。鏡は技ランクごとに5ポイントずつ、伝説の最上位でさらに5ポイント。

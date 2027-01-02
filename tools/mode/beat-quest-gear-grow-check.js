@@ -20,13 +20,12 @@ ok('ふつうのランクⅣは、同じ品のレアⅠ(刻印1つ)より強い'
 ok('同じ装備ランクなら、レア度の高い方が強い', kinds.flatMap((k) => [1, 4, 9, 14].filter((t) => !(one(k, 'N', t) < one(k, 'U', t) && one(k, 'U', t) < one(k, 'R', t) && one(k, 'R', t) < one(k, 'L', t))).map((t) => `${k} ${t}`)));
 ok('ふつうⅣを+10にすると、総合力が4.5%以上増える', kinds.filter((k) => !(one(k, 'N', 4, 10) - one(k, 'N', 4) >= F(W) * 0.045)).map((k) => `${k} ${one(k, 'N', 4, 10) - one(k, 'N', 4)}`));
 ok('割合と刻印の上乗せは、伝説ⅩⅣを4つそろえても攻めの上限に当たらない', (() => { const m = member(W, ['stone_pendant', 'kiki_ribbon_l', 'plain_sword', 'drum_stick'].map((b) => gear(b, { armorTier: 14, rarity: 'L', plus: 10, insc: [{ id: 'atk', v: 25 }, { id: 'hp', v: 30 }, { id: 'guard', v: 15 }] }))); return m.fx.atk < J.beatQuestGearAtkMul({ atk: 9, guardUp: m.fx.guardUp }) - 1; })());
-// 点を競う所は前の数のまま。前の本体(2027-01-02 の dff2f062)で出した数
-{ const crypto = require('crypto'), out = [];
-  for (const base of Object.keys(J.BEAT_QUEST_GEAR_BY_ID)) for (const tier of [0, 1, 2, 4, 7, 14]) for (const plus of [0, 3, 10, 14]) for (const star of [1, 3]) for (const rarity of ['N', 'L']) {
-    const x = { uid: tier ? 'bqa-x' : 'x', from: 'quest', base, plus, star, insc: [{ id: 'atk', v: 20 }, { id: 'outer', v: 11 }], ...(tier ? { armorTier: tier, rarity } : {}) }, m = { sp: 'Tiger', exp: 500 };
-    out.push(JSON.stringify(Object.entries(J.beatQuestTurnStart({ party: { members: [m], bank: {}, techs: {} }, boss: J.beatQuestStoryBossOf(1), tier: 2, equip: { weekly: true, gear: { items: [x] }, loadout: {}, common: { gear: { items: [x] }, loadout: { quest: { [J.beatQuestMemberKey(m)]: { [J.beatGearSlotOf(x)]: x.uid } } } } } }).members[0].fx || {}).sort()));
-  }
-  ok('今週のボス: 防具・アクセの効き目が、見直しの前と1つも変わらない(3,072通り)', out.length === 3072 && crypto.createHash('sha256').update(out.join('\n')).digest('hex').startsWith('85a461f09ea60933')); }
+// 見直しの前の本体で出した控えと比べる(作り方は lib/beat-quest-gear-before.js。今の本体で作り直さない)
+{ const B = require('./lib/beat-quest-gear-before'), old = require('./beat-quest-gear-before.json'), now = B.force(J), who = B.people();
+  // 順位は「控えより上がった時」だけ送るので、下がる隊員がいると、新しい数が送られない。武器1本だけの隊員は数えない(0.5%まで下がる組がある)
+  ok(`武器を2本以上持った隊員の総合力は、見直しの前より下がらない(${now.length}人。鈴と笛の組を全部含む)`, now.length !== old.force.length ? ['控えと人数が違う'] : now.flatMap((v, k) => (v < old.force[k] ? [`${who[k][0]} Lv${who[k][1]} ${who[k][2].map((w) => `${w.form}+${w.plus}`).join('・')} ${old.force[k]}→${v}`] : [])));
+  ok('点を競う所: 武器を持った隊員の能力と、技の威力・ガッツ・支える技の効き目が、見直しの前と同じ(288通り)', B.hash(B.score(J)) === old.score);
+  const g = B.gear(J); ok(`今週のボス: 防具・アクセの効き目が、見直しの前と1つも変わらない(${g.length}通り)`, g.length === old.gearN && B.hash(g) === old.gear); }
 { const old = { greatsword: [26, 0, 0, -4], bell: [10, 28, 0, 0], cannon: [10, 0, 0, -4], gauntlet: [14, 20, 10, -4] };
   ok('ビートアタック: 武器の能力は前の元の数と1段3%のまま', Object.entries(old).filter(([f, r]) => { const s = stat({ ...arm(f, { plus: 10, tier: 3, rarity: 'R' }), week: true }), up = 1 + .5 + .3 + .3; return !(s.atk === Math.round(r[0] * up) && s.hp === Math.round(r[1] * up) && s.def === Math.round(r[2] * up) && s.spd === r[3]); }).map(([f]) => f)); }
 console.log(ng ? `\nNG ${ng}件` : '\nすべて OK'); process.exit(ng ? 1 : 0);
