@@ -8,23 +8,27 @@
 const BEAT_QUEST_CALM_MS = 1000 / 30;
 const BEAT_QUEST_CALM_MOVES = new Set(['bqpSky', 'bqpNear', 'bqBreath', 'bqgoWait', 'bqxFlow', 'bqxZap', 'bqxRing', 'bqxSpin', 'bqxPulse']);
 const beatQuestCalmStart = (doc) => {
-  const held = new Map(); // 動き → こちらが最後に置いた時刻
+  const held = new Map(), draws = new Set(); // 動き → こちらが最後に置いた時刻 / 一緒に描く絵(山場の敵の人形)
   let timer = 0, last = 0;
+  const story = () => doc.documentElement.hasAttribute('data-mh-story');
   const mine = (a, t) => a.playState === 'paused' && Number.isFinite(a.currentTime) && Math.abs(a.currentTime - t) < 1 && !!a.effect && !!a.effect.target && a.effect.target.isConnected;
   const tick = () => {
     const now = performance.now(), d = Math.min(100, now - last); last = now;
-    if (doc.hidden || doc.documentElement.hasAttribute('data-mh-story')) return; // 見えない間と、お話の間は止める(70-bootstrap.jsx の html[data-mh-story] と同じ)
+    if (doc.hidden || story() || doc.querySelector('.mhqs[data-bq-full]')) return; // 見えない間・お話の間(70-bootstrap.jsx の html[data-mh-story] と同じ)・技の演出が画面を覆っている間は止める
     for (const [a, t] of held) { if (!mine(a, t)) held.delete(a); else { a.currentTime = t + d; held.set(a, t + d); } }
-    if (!held.size) { clearInterval(timer); timer = 0; }
+    for (const f of draws) f(now);
+    if (!held.size && !draws.size) { clearInterval(timer); timer = 0; }
   };
+  const wake = () => { if (!timer) { last = performance.now(); timer = setInterval(tick, BEAT_QUEST_CALM_MS); } };
   doc.addEventListener('animationstart', (e) => {
     if (!BEAT_QUEST_CALM_MOVES.has(e.animationName) || !e.target || typeof e.target.getAnimations !== 'function') return;
     for (const a of e.target.getAnimations({ subtree: !!e.pseudoElement })) {
-      if (a.animationName !== e.animationName || a.playState !== 'running' || !a.effect || a.effect.target !== e.target || (a.effect.pseudoElement || '') !== (e.pseudoElement || '')) continue;
+      if (a.animationName !== e.animationName || !(a.playState === 'running' || (a.playState === 'paused' && story())) || held.has(a) || !a.effect || a.effect.target !== e.target || (a.effect.pseudoElement || '') !== (e.pseudoElement || '')) continue;
       const t = a.currentTime; if (!Number.isFinite(t)) continue;
       a.pause(); a.currentTime = t; held.set(a, t);
     }
-    if (held.size && !timer) { last = performance.now(); timer = setInterval(tick, BEAT_QUEST_CALM_MS); }
+    if (held.size) wake();
   });
+  return (f) => { draws.add(f); wake(); return () => { draws.delete(f); }; }; // 同じ時計で描く。戻り値 … やめる
 };
-if (typeof document !== 'undefined' && typeof document.getAnimations === 'function' && typeof performance !== 'undefined') beatQuestCalmStart(document);
+const beatQuestCalmDraw = typeof document !== 'undefined' && typeof document.getAnimations === 'function' && typeof performance !== 'undefined' ? beatQuestCalmStart(document) : null; // 無い端末では null(呼ぶ側が自分の時計で描く)
