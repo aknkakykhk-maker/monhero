@@ -1,0 +1,4 @@
+await fresh(5); await ev(() => BEAT_QUEST_STORE.update((x) => { const b = x.battle, n = beatQuestTurnStart({ party: x.party, boss: beatQuestStoryBossOf(10), tier: 2, equip: beatQuestEquipOf(x, true), progression: true, ch: 1 }); return { battle: { ...n, armed: true, run: { ...b.run, step: b.run.foes.length - 1, story: 10 } } }; }));
+await T(4500); await until('ally'); await calm(); await T(2500); await sample('boss', 4); await shot('boss'); 
+await ev(() => BEAT_QUEST_STORE.update(() => ({ battle: null }))); await T(800);
+await ev(() => { void window.mhBeatQuestPlayStory(beatQuestStoryIdOf(5, 'start')); }); await T(5000); for (let i = 0; i < 6; i++) { await ev(() => document.querySelector('[data-event-story] [data-story-sheet]')?.click()); await T(900); } await T(1500); await sample('story', 4); await shot('story');
