@@ -14,6 +14,7 @@ const pairKey = (a, b) => [a, b].sort().join('|');
 const createFakeFriendsServer = (options = {}) => {
   const db = { friend_codes: [], friend_links: [], friend_invites: [], friend_profiles: [], breeder_profiles: [] };
   const keys = {}, more = {}, details = {}, blocks = new Set();   // 印と、フレンドだけが読める中身({ [番号]: { [part]: { body, updated_at } } })
+  const party = {}; // ビートクエストの隊 { [番号]: { body, friend, rank } }
   const play = {}, playOff = new Set(); // 遊びごとのプレイ時間 { [番号]: { [端末]: { s, c } } } と、見せない人
   const voices = [], voiceOff = new Set(), voiceNow = () => (options.now ? options.now() : Date.now()), jstDay = (ms) => new Date(ms + 9 * 3600000).toISOString().slice(0, 10);
   const calls = { methods: [], deletes: 0, sqlRejects: 0, rpc: [], claims: [], direct: 0 };
@@ -130,6 +131,16 @@ const createFakeFriendsServer = (options = {}) => {
       });
       return { status: 200, body: { on: !voiceOff.has(me), day: d, rest: Math.max(0, 30 - voices.filter((v) => v.from === me && v.day === d).length), f } };
     }
+    // ビートクエストの隊(options.party がある環境だけ)。見せない・届いていない・ブロック中は、どれも同じ返事(body が null)
+    if (/^beat_quest_party_(put|get|show)$/.test(name)) {
+      if (!options.party) return null;
+      const me = p.p_id, mine = party[me] || { body: null, friend: true, rank: true };
+      if (name === 'beat_quest_party_put') { party[me] = { ...mine, body: p.p_body }; return { status: 200, body: { ok: true } }; }
+      if (name === 'beat_quest_party_show') { const now = party[me] = { ...mine, friend: p.p_friend === null ? mine.friend : p.p_friend, rank: p.p_rank === null ? mine.rank : p.p_rank }; return { status: 200, body: { ok: true, friend: now.friend, rank: now.rank } }; }
+      if (p.p_other === me) return { status: 200, body: { ok: true, ...mine } };
+      const l = linkOf(me, p.p_other), his = party[p.p_other], ok = his && !(l && l.status === 'blocked') && (l && l.status === 'accepted' ? his.friend : his.rank);
+      return { status: 200, body: { ok: true, body: ok ? his.body : null } };
+    }
     // 遊びごとのプレイ時間(options.play がある環境だけ)。端末ごと・遊びごとに大きい方を残し、フレンドへは足した物だけを渡す
     if (/^friend_play_(put|list|show)$/.test(name)) {
       if (!options.play) return null;
@@ -235,7 +246,7 @@ const createFakeFriendsServer = (options = {}) => {
     const { status, body } = handle(url, options.method || 'GET', options.body || null, String((options.headers || {}).Authorization || '').replace(/^Bearer /, ''));
     return { ok: status >= 200 && status < 300, status, statusText: String(status), text: async () => (body === undefined ? '' : JSON.stringify(body)) };
   };
-  return { db, keys, details, play, playOff, voices, voiceOff, options, calls, handle, fetch, tick, pairKey };
+  return { db, keys, details, party, play, playOff, voices, voiceOff, options, calls, handle, fetch, tick, pairKey };
 };
 
 module.exports = { createFakeFriendsServer, pairKey };

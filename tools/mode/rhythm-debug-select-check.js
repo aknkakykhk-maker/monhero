@@ -60,9 +60,10 @@ const selectSong=(page,songId)=>page.evaluate((songId)=>{
 // 演奏と関係なく時間で書き直す値は突き合わせから外す。ゲームの記録ではない:
 //   mhdev_*        … 遊んでいるあいだ15秒ごとに書き直す診断用の印(50-error-boundary.jsx)
 //   mh_playtime_v1 … 画面が見えているあいだ数えて60秒ごとに保存する「遊んだ時間」(どの画面にいても増える)
+//   mh_playtime_content_v1 … 上と同じ数え方の、遊びごとの「遊んだ時間」(2027-01-02 r1226-883・17-playtime-content.jsx)。これも時間だけで増え、演奏の記録ではない
 //   mh_screen_trail_v1 … 画面の出来事の記録(最近30件・2026-11-07 #4832・10-core.jsx の MH_SCREEN_TRAIL)。演奏を始めた・画面を離れたなどを、どの演奏でも残す診断の記録で、
 //                        遊びの保存値(自己ベスト・クリア回数・実績・ビートP・ミッション)ではない。ここで見たいのは遊びの保存値が変わらないことなので、比べる対象から外す(2026-11-11)
-const snapshot=page=>page.evaluate(()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^mhdev_/.test(k)||k==='mh_playtime_v1'||k==='mh_screen_trail_v1'||k==='mh_crash_watch_v1'||k==='__mh_turn_mark__mh_expedition_v1')continue;o[k]=localStorage.getItem(k);}return o;}).then(o=>({...o,mh_expedition_v1:require('../boot/quiet-boot-seed').expeditionWithoutTime(o.mh_expedition_v1)})); // 遠征は、時間のぶんと、保存の順番の印(__mh_turn_mark__)だけ見ない(試し演奏で周が増えたら落ちる)
+const snapshot=page=>page.evaluate(()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^mhdev_/.test(k)||k==='mh_playtime_v1'||k==='mh_playtime_content_v1'||k==='mh_screen_trail_v1'||k==='mh_crash_watch_v1'||k==='__mh_turn_mark__mh_expedition_v1')continue;o[k]=localStorage.getItem(k);}return o;}).then(o=>({...o,mh_expedition_v1:require('../boot/quiet-boot-seed').expeditionWithoutTime(o.mh_expedition_v1)})); // 遠征は、時間のぶんと、保存の順番の印(__mh_turn_mark__)だけ見ない(試し演奏で周が増えたら落ちる)
 
 (async()=>{
   const browser=await playwright.chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:['--autoplay-policy=no-user-gesture-required']});

@@ -171,6 +171,7 @@
   "mh_beat_quest_preview_proto",
   "mh_beat_quest_rank_v1",
   "mh_beat_quest_record_rank_v1",
+  "mh_beat_quest_visit_sent_v1",
   "mh_beat_quest_open_resume_v1",
   "mh_beat_quest_open_starter_v2",
   "mh_beat_quest_open_story_equip_v1",
