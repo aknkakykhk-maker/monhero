@@ -1,16 +1,17 @@
 #!/usr/bin/env node
 // 絵が1回で読めない・返事が来ない・届いても描くと空、の端末のまねで、ビートクエストの地図の背景と戦いの敵の絵が、後から必ず出るかを見る。遊んでいる間はダウンロードが止まるかも見る。
-//   node tools/boot/sure-art-check.js [--part blank|fail|hang|hold|slow|keep|outage|online|count] [--root <版の置き場>]    付けなければ2つずつ並べて回す(約3分)
+//   node tools/boot/sure-art-check.js [--part blank|fail|hang|hold|slow|keep|outage|online|late|count] [--root <版の置き場>]    付けなければ2つずつ並べて回す(約3分)
 //   blank … drawImage が、地図(戦い)を開いてから、途中の確かめが済むまで大きい絵を描かない(iPhone でメモリが足りない時。2027-01-02 の社長の写真の形)
 //   fail … 絵の1回目の取得が切れる / hang … 絵の1回目の取得に返事が来ない / hold … ダウンロードの途中で戦いを始める
 //   slow … 0.7Mbps の細い回線。同じ絵を二重に取りに行かないか(数と量だけを見る。速さは見ない)/ keep … 描くと空のまま直らない端末。読み直しが増え続けないか
 //   outage … 絵の返事が40秒だけ来ない。戻ったら長く待たずに出るか / online … その間に「電波が戻った」の知らせが来たら、すぐ頼み直すか
+//   late … 1回目の返事は来ず、そのあとも返事の頭に14秒かかる回線。待つ長さを延ばして、いつかは出るか
 //   count … ダウンロードの間に、置き場の数え直し(iPhone では、入っている本数だけ重い)をしないか・数が本当と合うか
 // 直しの正本: monster-hero/src/parts/21-kept-sure-art.jsx・25-asset-cache.jsx
 'use strict';
 const path = require('path'), { spawn } = require('child_process'), { serveSlow } = require('./slow-net'), { openHub } = require('./beat-quest-open');
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 && args[i + 1] ? args[i + 1] : d; }, ROOT = path.resolve(opt('--root', path.join(__dirname, '..', '..')));
-const PARTS = require('../ci/parts').pick(['hang', 'slow', 'keep', 'blank', 'fail', 'hold', 'outage', 'online', 'count']), PART = PARTS.length === 1 ? PARTS[0] : '';
+const PARTS = require('../ci/parts').pick(['hang', 'slow', 'keep', 'blank', 'fail', 'hold', 'outage', 'online', 'late', 'count']), PART = PARTS.length === 1 ? PARTS[0] : '';
 if (!PART) {
   const run = (p) => new Promise((ok) => { const c = spawn(process.execPath, [__filename, '--part', p, '--root', ROOT], { stdio: ['ignore', 'pipe', 'pipe'] }); let o = ''; c.stdout.on('data', (d) => { o += d; }); c.stderr.on('data', (d) => { o += d; }); c.on('close', (code) => { process.stdout.write(o); ok(code); }); });
   (async () => { const left = [...PARTS], codes = []; await Promise.all([0, 1].map(async () => { while (left.length) codes.push(await run(left.shift())); })); const bad = codes.some((c) => c !== 0); console.log(bad ? 'NG: 出ない絵がある' : 'すべてOK'); process.exitCode = bad ? 1 : 0; })();
@@ -43,15 +44,22 @@ if (!PART) {
       const seen = await page.waitForFunction(() => [...document.querySelectorAll('.road-world .rt img')].some((i) => i.complete && i.naturalWidth > 0), null, { timeout: 120000, polling: 300 }).then(() => true, () => false), at = sec();
       // 前は146〜149秒かかった(返事の頭を90秒待っていた)。遅い台の分を足しても、そこまでは延びない長さで見る
       check(PART === 'online' ? '電波が戻った知らせで、すぐ頼み直して出る' : '返事が戻ったら、地図の背景が出る', seen && at < (PART === 'online' ? 60 : 95), `開いてから${at}秒(返事は40秒で戻した)`);
+    } else if (PART === 'late') {
+      const seen = new Map(); net.rule((rel) => { if (!ART.test(rel)) return null; const n = (seen.get(rel) || 0) + 1; seen.set(rel, n); return n === 1 ? 'hang' : null; }); net.slow({ rtt: 14000 }); const t0 = Date.now();
+      await ev(() => document.querySelector('[data-rhythm-hub-story]').click()); await page.waitForSelector('[data-beat-quest-road]', { timeout: 60000 });
+      const ok = await page.waitForFunction(() => [...document.querySelectorAll('.road-world .rt img')].some((i) => i.complete && i.naturalWidth > 0), null, { timeout: 110000, polling: 300 }).then(() => true, () => false);
+      check('返事の頭に14秒かかる回線でも、地図の背景が出る', ok, `開いてから${Math.round((Date.now() - t0) / 1000)}秒`);
     } else if (PART === 'count') {
       await ev(() => { window.__keys = 0; window.__match = 0; const P = Cache.prototype, k = P.keys, m = P.match; P.keys = function (...a) { window.__keys++; return k.apply(this, a); }; P.match = function (...a) { window.__match++; return m.apply(this, a); }; });
       const five = await ev(async () => { await Promise.all([1, 2, 3, 4, 5].map(() => ASSET_CACHE.refreshStatus())); return window.__keys; }); check('数え直しは、重なって頼まれても1つだけ', five === 1, `${five}回`);
       await ev(() => { window.__keys = window.__match = window.__draw = 0; ASSET_CACHE.subscribe(() => { window.__draw++; }); window.__end = ASSET_CACHE.download('battle'); }); await page.waitForFunction(() => ASSET_CACHE.job && ASSET_CACHE.job.done > 30, null, { timeout: 60000 });
       const a = await ev(() => [window.__keys, window.__match, window.__draw, ASSET_CACHE.job.done]), t = Date.now(); await page.waitForTimeout(7000); await ev(() => ASSET_CACHE.refreshStatus()); const b = await ev(() => [window.__keys, window.__match, window.__draw, ASSET_CACHE.job.done]), sec = (Date.now() - t) / 1000;
-      check('ダウンロードの間は、数え直さない', b[0] === a[0] && a[0] === 1, `始めに${a[0]}回・間に${b[0] - a[0]}回(${b[3] - a[3]}本入る間)`); check('1本ずつ探さない', b[1] === 0, `${b[1]}回`);
+      check('ダウンロードの間は、数え直さない', b[0] === a[0] && a[0] === 0, `始めに${a[0]}回・間に${b[0] - a[0]}回(${b[3] - a[3]}本入る間)`); check('1本ずつ探さない(控えの抜き取りの分だけ。まとまりごとに12本まで)', b[1] <= 48, `${b[1]}回`);
       check('進み具合の描き直しは、1秒に1回まで', b[2] - a[2] <= sec + 2, `${sec.toFixed(1)}秒に${b[2] - a[2]}回`);
       const shown = await ev(async () => { ASSET_CACHE.cancel(); const before = JSON.stringify(ASSET_CACHE.status.packs); await window.__end; return [before, JSON.stringify(ASSET_CACHE.status.packs), (await (await caches.open('mh-assets-v1')).keys()).length, ASSET_CACHE.status.packs.all.haveCount, window.__keys]; });
-      const more = JSON.parse(shown[1]).battle.haveCount - JSON.parse(shown[0]).battle.haveCount; check('足していった数と、終わりに数え直した数が合う', more >= 0 && more <= 3 && shown[2] === shown[3], `足した数との差 ${more}(止めた時に途中だった分)・置き場 ${shown[2]}本・表示 ${shown[3]}本`);
+      const lost = await ev(async () => { const real = (await (await caches.open('mh-assets-v1')).keys()).map((r) => { const u = new URL(r.url); return `${decodeURIComponent(u.pathname.slice(new URL('./', location.href).pathname.length))}?v=${u.searchParams.get('v')}`; }), a = await MH_KEPT.all(); return real.filter((k) => !a || !a.keys.has(k)); });
+      check('途中でやめても、置き場に入った物は全部控えにある(落とし直さない)', lost.length === 0, lost.slice(0, 3).join(' '));
+      const more = JSON.parse(shown[1]).battle.haveCount - JSON.parse(shown[0]).battle.haveCount; check('足していった数と、終わりに数え直した数が合う', more >= 0 && more <= await ev(() => ASSET_LINES.all) /* 同時に取っていた数まで */ && shown[2] === shown[3], `足した数との差 ${more}(止めた時に途中だった分)・置き場 ${shown[2]}本・表示 ${shown[3]}本`);
     } else if (PART !== 'hold') {
       const seen = new Map(); if (PART !== 'blank') net.rule((rel) => { if (!ART.test(rel)) return null; const n = (seen.get(rel) || 0) + 1; seen.set(rel, n); return n === 1 ? PART : null; });
       await ev((b) => { if (b) window.__blankTill = Infinity; document.querySelector('[data-rhythm-hub-story]').click(); }, PART === 'blank'); await page.waitForSelector('[data-beat-quest-road]', { timeout: 30000 }); await closeAll();

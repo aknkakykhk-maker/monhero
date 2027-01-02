@@ -95,7 +95,8 @@ function AssetDownloadPage({ onBack }) {
           const st = packs[pack.id] || { count: 0, bytes: 0, haveCount: 0, haveBytes: 0 };
           const complete = st.count > 0 && st.haveCount >= st.count;
           const running = job && job.packId === pack.id;
-          const pct = running
+          const ended = !job && !complete && asset.ended && asset.ended.packId === pack.id ? asset.ended : null;
+          const pct = running && !job.preparing
             ? (job.bytesTotal > 0 ? Math.floor(job.bytesDone / job.bytesTotal * 100) : 100)
             : (st.bytes > 0 ? Math.floor(st.haveBytes / st.bytes * 100) : 0);
           return (
@@ -112,11 +113,15 @@ function AssetDownloadPage({ onBack }) {
                 <div className={`h-full rounded-full ${complete && !running ? 'bg-emerald-400' : 'bg-cyan-400'}`} style={{ width: `${pct}%` }}/>
               </div>
               <p data-asset-pack-progress className="mt-1 text-[10px] font-bold text-slate-300">
-                {running
+                {running && job.preparing ? '用意しています' : running
                   ? `ダウンロード中 ${pct}%(${formatAssetMB(job.bytesDone)} / ${formatAssetMB(job.bytesTotal)})`
                   : complete ? 'この端末に入っています' : st.haveCount > 0 ? `一部が入っています(${formatAssetMB(st.haveBytes)} / ${formatAssetMB(st.bytes)})` : 'まだ入っていません'}
               </p>
-              {running && job.error === 'quota' && <p className="mt-1 text-[10px] font-bold text-amber-200">端末の空きが足りないため止まりました。</p>}
+              {ended && (
+                <p data-asset-ended={ended.why} className="mt-1 text-[11px] font-bold leading-relaxed text-amber-200" style={JA_LABEL_STYLE}>
+                  {jaWrap(ended.why === 'quota' ? '端末の空きが足りないため止まりました。空きを作ってもう一度押すと、続きから入ります。' : `${ended.left}個が届きませんでした。もう一度押すと、続きから入ります。`)}
+                </p>
+              )}
               <div className="mt-2 grid grid-cols-2 gap-2">
                 {running ? (
                   <button type="button" data-asset-cancel onClick={() => asset.cancel()} className="min-h-[48px] rounded-xl border border-white/20 bg-slate-950 px-2 text-[12px] font-black text-slate-200 active:scale-95">取り消す</button>

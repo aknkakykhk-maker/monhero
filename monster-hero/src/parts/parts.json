@@ -21,6 +21,10 @@
       "pure": true
     },
     {
+      "file": "13-asset-kept.jsx",
+      "role": "端末に入れた物の控え(MH_KEPT)。置き場 mh-assets-v1 に何が入っているかを IndexedDB に持ち、重い数え直し(cache.keys)を避ける。同じ文が sw.js にもある"
+    },
+    {
       "file": "13-asset-source.jsx",
       "role": "音源などの読み先(MH_ASSET_NET)。Supabase の置き場 game-assets を先に読み、だめなら GitHub Pages。読み先の切り替えは MH_ASSET_SOURCE.mode の1か所。資料 docs/spec/ASSET_STORAGE.md"
     },

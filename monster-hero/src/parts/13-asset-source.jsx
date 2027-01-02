@@ -59,6 +59,14 @@ const MH_ASSET_NET = (() => {
   const running = new Map();    // 印 → { job, users }。選曲時の前もって落としと演奏の読み込みが重なっても1回だけ取る
   const badKeys = new Set();    // 中身の印が違った物・置き場にまだ無い物(この起動のあいだは試さない)
   let restUntil = 0, serverOff = false;
+  // 途中で切れた曲の、届いた所まで。印 → { bytes, size }。次に頼まれた時は続きだけを頼む(2027-01-02。前は捨てて頭から取り直し、細い回線で進まなかった)。
+  // 持つのは6曲・24MBまで(古い物から捨てる)。つないだ後に印を照合し、違えば捨てて頭から
+  const halves = new Map(), HALF_MAX = 6, HALF_BYTES = 24e6;
+  const keepHalf = (key, buf, n, size) => {
+    halves.delete(key); halves.set(key, { bytes: buf.slice(0, n), size });
+    let sum = 0; for (const h of halves.values()) sum += h.bytes.length;
+    for (const [k, h] of halves) { if (halves.size <= HALF_MAX && sum <= HALF_BYTES) break; halves.delete(k); sum -= h.bytes.length; }
+  };
   const stats = { far: 0, cached: 0, fail: 0, last: '' };
 
   // 検査は window.__mhAssetSourceTest で読み先を差し替える
@@ -111,21 +119,25 @@ const MH_ASSET_NET = (() => {
   // range({ from, to }・to は含まない)を渡すと、その所だけを頼む。返り値は { bytes, whole }(whole … 曲の全部が届いた)
   const download = async (cfg, name, key, range = null, note = null, ctl = null) => {
     const abort = new AbortController(); if (ctl) ctl.abort = abort;
-    let timer = null, timedOut = false;
+    let timer = null, timedOut = false, half = range ? null : halves.get(key) || null, buf = null, n = 0, size = 0;
+    const from = range || (half ? { from: half.bytes.length, to: half.size } : null);
     const arm = (ms) => { clearTimeout(timer); timer = setTimeout(() => { timedOut = true; abort.abort(); }, ms); };
     try {
       arm(cfg.headMs);
       // 余計な見出しは付けない(付けると、別の場所からの読み込みの下調べ(OPTIONS)が1往復増える。Range は、決まりでは下調べの要らない見出し)
       // 控えは「ふつう」で読む。曲は1年の控えが付くので取り直さない。「無い」という返事は覚えさせない(強い控えで読むと、後から写した曲もずっと「無い」になる)
-      const res = await fetch(`${cfg.base}${name}`, { cache: 'default', credentials: 'omit', signal: abort.signal, ...(range ? { headers: { Range: `bytes=${range.from}-${range.to - 1}` } } : {}) });
-      if (!res.ok) throw failure('http', res.status === 400 || res.status === 404); // 置き場に無い物は 400 で返る
+      const res = await fetch(`${cfg.base}${name}`, { cache: 'default', credentials: 'omit', signal: abort.signal, ...(from ? { headers: { Range: `bytes=${from.from}-${from.to - 1}` } } : {}) });
+      if (!res.ok) { if (res.status === 416) halves.delete(key); throw failure('http', res.status === 400 || res.status === 404); } // 置き場に無い物は 400 で返る
+      if (half && res.status !== 206) half = null; // 続きを頼んでも全部が返った時は、頭から受け取る
+      if (!range) halves.delete(key);              // ここから先は buf が持つ
       arm(cfg.stallMs);
       let bytes;
       if (res.body && res.body.getReader) {
         // 受け皿は1つだけ作って書き足す(細切れをためてからつなぐと、終わりに曲2本ぶんのメモリが要る。14-audio.jsx の readAudioBody と同じ)
-        const reader = res.body.getReader(), size = Number(res.headers.get('content-length'));
-        let buf = new Uint8Array(size > 0 && size <= 67108864 ? size : 1048576), n = 0;
-        if (note) note(0, size);
+        const reader = res.body.getReader(); size = half ? half.size : Number(res.headers.get('content-length'));
+        buf = new Uint8Array(size > 0 && size <= 67108864 ? size : 1048576);
+        if (half) { buf.set(half.bytes); n = half.bytes.length; }
+        if (note) note(n, size);
         for (;;) {
           const { done, value } = await reader.read();
           if (done) break;
@@ -135,25 +147,29 @@ const MH_ASSET_NET = (() => {
           if (note) note(n, size);
         }
         bytes = n === buf.length ? buf.buffer : buf.slice(0, n).buffer;
-      } else bytes = await res.arrayBuffer();
+      } else if (half) throw failure('net'); // 続きをつなげない端末では、次から頭で取り直す
+      else bytes = await res.arrayBuffer();
       clearTimeout(timer);
       // 一部だけの返事は、印の照合ができないので長さを見る(置き場の名前が中身の印なので、別の版の中身は返らない)
       if (range && res.status === 206) {
         if (bytes.byteLength !== range.to - range.from) throw failure('net');
         return { bytes, whole: false };
       }
-      if ((await digestKey(bytes)) !== key) throw failure('hash', true);
+      buf = null; // 届き終わった。ここから先でだめになっても、途中の分としては残さない
+      if ((await digestKey(bytes)) !== key) throw failure('hash', !half); // つないだ物が違う時は、その曲を見限らず頭から取り直す
       return { bytes, whole: true };
     } catch (e) {
+      if (!range && buf && n > 0 && n < size) keepHalf(key, buf, n, size);
       throw (e && e.reason) ? e : failure(timedOut ? 'timeout' : 'net');
     } finally { clearTimeout(timer); }
   };
 
-  const failed = (cfg, key, e) => {
+  // 戻り先の無い曲を裏で取っている時(back)は、1本だめでも全体を休ませない。間をあけて取り直すのは、呼んだ側(25-asset-cache.jsx)がする
+  const failed = (cfg, key, e, calm = false) => {
     stats.fail++; stats.last = e.reason;
     const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
     if (e.onlyThis) badKeys.add(key); // その曲だけ。ほかの曲は休ませない
-    else if (!offline) restUntil = Date.now() + cfg.restMs;
+    else if (!offline && !calm) restUntil = Date.now() + cfg.restMs;
     if (!offline) { ngReasons.push(e.reason); queueReport(); }
     return null;
   };
@@ -171,43 +187,49 @@ const MH_ASSET_NET = (() => {
     clearTimeout(waiting);
     if (kept === 'late' && !alone(cfg, path)) { stats.last = 'cache-late'; return null; }
     if (kept && kept !== 'late') { stats.cached++; stats.last = 'cache'; return kept; }
-    if (serverOff || (resting(key) && (back || !alone(cfg, path)))) return null; // 裏の事前ダウンロード(back)は、戻り先が無い曲でも休む
+    if (serverOff || (resting(key) && !alone(cfg, path)) || (back && badKeys.has(key))) return null; // 戻り先が無い曲は休まない。置き場に無いと分かった曲は、裏では公開物の側を見る
     if (ctl.stopped) return null;
     MH_LOAD_PROGRESS.drop(path); // 前に読み終えた時の数字を、返事が来るまで見せない
     try {
       const { bytes } = await download(cfg, name, key, null, (got, size) => MH_LOAD_PROGRESS.set(path, got, size), ctl);
       stats.far++; stats.last = 'supabase';
       okNames.push(name); queueReport();
-      // ためるのは待たない(容量いっぱいなどで失敗しても、音は鳴らす)
-      if (cache) cache.put(localKey(path, key), asResponse(bytes, kind)).catch(() => {});
+      // ためるのは待たない(容量いっぱいなどで失敗しても、音は鳴らす)。裏の事前ダウンロードは、呼んだ側がためる(同じ曲を2回書かない)
+      if (cache && !back) cache.put(localKey(path, key), asResponse(bytes, kind)).then(() => MH_KEPT.add([`${path}?v=${key}`])).catch(() => {});
       return bytes;
-    } catch (e) { MH_LOAD_PROGRESS.drop(path); return ctl.stopped ? null : failed(cfg, key, e); } // 遊び始めたので自分で止めた分は、だめだった数に入れない
+    } catch (e) { MH_LOAD_PROGRESS.drop(path); if (ctl.stopped) return null; const calm = back && alone(cfg, path); ctl.again = calm && !e.onlyThis; return failed(cfg, key, e, calm); } // 遊び始めたので自分で止めた分は、だめだった数に入れない
   };
 
   const waitsOf = (cfg, path) => (alone(cfg, path) ? { ...cfg, ...cfg.alone } : cfg);
   const ask = () => { if (!asked) { asked = true; sendReport(true); } };
   // 中身(ArrayBuffer)を返す。null なら、呼んだ側が今までどおり GitHub Pages から読む
-  const fetchBytes = async (path, key, back = false) => {
+  // told … 裏の事前ダウンロードが渡す入れ物。「あとで同じ道で取り直せばよい」時に again が立つ
+  const fetchBytes = async (path, key, back = false, told = null) => {
     const cfg = waitsOf(setting(), path);
     if (!wants(cfg, path, key)) return null;
     ask();
     let entry = running.get(key);
     if (!entry) {
-      const ctl = { abort: null, stopped: false };
+      const ctl = { abort: null, stopped: false, again: false };
       entry = { users: 0, back, ctl, job: load(cfg, path, key, back, ctl).finally(() => running.delete(key)) };
       running.set(key, entry);
     }
     entry.users++;
-    const bytes = await entry.job;
-    if (!bytes && entry.back && !back && !serverOff && alone(cfg, path)) return fetchBytes(path, key); // 休んでいる裏のダウンロードに相乗りして読めなかった時は、自分で読みに行く
+    const bytes = await entry.job; if (told) told.again = entry.ctl.again;
+    if (!bytes && entry.back && !back && !serverOff && alone(cfg, path)) return fetchBytes(path, key); // 裏のダウンロードに相乗りして読めなかった時は、自分で読みに行く
     // 音に戻す処理(decodeAudioData)は渡した中身を空にするので、何人かで分けるときは写しを渡す
     return bytes && entry.users > 1 ? bytes.slice(0) : bytes;
   };
-  // 事前ダウンロード用。ためる形(Response)で返す
+  // 事前ダウンロード用。ためる形(Response)で返す。ためるのは呼んだ側。
+  // null … 公開物の側を見る / again の付いた失敗 … 戻り先の無い曲が届かなかった(公開物へ回しても 404 で、sw.js が短い待ち時間で頭から取る遠回りになるだけ)
   const fetchResponse = async (path, key) => {
-    const bytes = await fetchBytes(path, key, true);
+    const told = {}, bytes = await fetchBytes(path, key, true, told);
+    if (!bytes && told.again) { const e = new Error('asset source: later'); e.again = true; throw e; }
     return bytes ? asResponse(bytes, kindOf(path)) : null;
   };
+  // いままでに届いた量(取っている途中か、途中で切れて持っている分)
+  const gotOf = (path, key) => { const now = running.has(key) && MH_LOAD_PROGRESS.of(path), half = halves.get(key); return Math.max(now ? now.got : 0, half ? half.bytes.length : 0); };
+  const forgetHalves = () => halves.clear(); // ダウンロードを取り消した時。持っていたメモリを返す
   // 裏の事前ダウンロードが取っている途中の物を止める(遊び始めた時)。演奏などが一緒に待っている物は止めない
   const stopBack = () => { for (const e of running.values()) if (e.back && e.users < 2) { e.ctl.stopped = true; if (e.ctl.abort) e.ctl.abort.abort(); } };
   // 曲の一部(from から to の手前まで)だけを読む。返り値は { bytes, whole } か null(null なら、呼んだ側が GitHub Pages から読む)。
@@ -228,5 +250,5 @@ const MH_ASSET_NET = (() => {
       return got;
     } catch (e) { return failed(cfg, key, e); }
   };
-  return { fetchBytes, fetchPart, fetchResponse, stopBack, alone: (path) => alone(setting(), path), stats: () => ({ ...stats, serverOff, resting: Date.now() < restUntil }) };
+  return { fetchBytes, fetchPart, fetchResponse, stopBack, gotOf, forgetHalves, alone: (path) => alone(setting(), path), stats: () => ({ ...stats, serverOff, resting: Date.now() < restUntil }) };
 })();
