@@ -270,11 +270,7 @@ const beatQuestAuraOf = (list, short = false, risen = '', hue = '', lag = 0, tra
   };
 };
 // 味方へかける技の立ち位置: 左に3体(かけた子が手前)・右の奥に敵
-const beatQuestAuraPlace = (W, H, g, boss, help = false) => {
-  if (help && window.__mhBqHelpPlan === 'B') { // 案B: 味方3体だけを、正面から大きく。敵は写さない
-    const land = W > H, G = Math.round(H * (land ? 0.90 : 0.70)), box = W * (land ? 0.22 : 0.44), tall = H * (land ? 0.60 : 0.30), size = (v) => Math.min(tall, box * v.h / v.w), dx = W * (land ? 0.21 : 0.29);
-    return { A: W / 2, B: W * 3, hA: size(g.A), hB: H * 0.3, c: W / 2, G, all: g.M.map((v, i) => ({ id: `A${i + 1}`, x: W / 2 + (i ? dx : -dx), y: -H * (land ? 0.06 : 0.045), h: size(v) * (land ? 0.90 : 0.80), at: 90 * (i + 1), calm: true })).reverse() };
-  }
+const beatQuestAuraPlace = (W, H, g, boss) => {
   const land = W > H, G = Math.round(H * (land ? 0.88 : 0.72)), wide = (v, h) => h * v.w / v.h, box = W * (land ? 0.17 : 0.3), tall = H * (land ? 0.42 : 0.21), size = (v) => Math.min(tall, box * v.h / v.w), hA = size(g.A), hB = Math.min(H * (land ? 0.6 : 0.3), W * (land ? 0.3 : 0.42) * g.B.h / g.B.w) * (boss ? 1 : 0.86);
   const x0 = W * (land ? 0.27 : 0.33), dx = W * (land ? 0.13 : 0.2), up = H * (land ? 0.12 : 0.055);
   return { A: x0, B: W - wide(g.B, hB) / 2 - W * 0.01, hA, hB, c: W / 2, G, all: g.M.map((v, i) => ({ id: `A${i + 1}`, x: x0 + (i ? dx : -dx), y: -up * (i ? 1.5 : 1), h: size(v) * (i ? 0.88 : 0.93), at: 90 * (i + 1), calm: true })).reverse() };

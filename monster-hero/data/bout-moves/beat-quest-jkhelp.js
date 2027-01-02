@@ -42,5 +42,19 @@
   const fitX = (V, x, z) => { const e = V.eye || { z: 1, tx: 0 }; return Math.min(z, 2 * (x - (4 - e.tx) / e.z), 2 * ((V.W - 4 - e.tx) / e.z - x)); };
   // 光が弧をえがいて A → B へ飛ぶ。u 0〜1 = 頭の場所・up = 山の高さ
   const ribbon = (c, A, B, up, u, w, [c0, c1], tail = 0.42) => { if (u <= 0 || u >= 1 + tail) return; const at = (v) => [msxLp(A[0], B[0], v), msxLp(A[1], B[1], v) - Math.sin(Math.PI * Math.pow(v, 0.8)) * up], a = Math.max(0, u - tail), b = Math.min(1, u), P = Array.from({ length: 13 }, (_, i) => at(msxLp(a, b, i / 12))); add(c, () => { msxStrip(c, P, 1, w * 1.5, 'halo', 0, 1, c0); msxStrip(c, P, 1, w * 0.6, 'halo', 0, 1, c1); if (u < 1) { const [x, y] = P[12]; msxPic(c, 'orb', x, y, w * 2.6, 0.9, 0, 1, 1, c0); msxPic(c, 'orb', x, y, w * 1.4, 1, 0, 1, 1, c1); msxPic(c, 'aqGlint', x, y, w * 1.7, 1, u * 5); } }); msxStrip(c, P, 0.4, w * 0.16, 'flat', 0, 1); };
-  BQ_FX_KIT.jkhelp = { team, ribbon, fitX, add, grad, lie, kit: () => K };
+  // ---- 場面の背景 ---- 空(たての色の帯)・遠くの景色・地面を、舞台の会場の上へかぶせる。u = 出た割合 0〜1
+  //   line … 地平線の高さ。仲間は少し奥(上)に立つので、その足もとより上に置く。land … 地面の絵(横に3枚ならべる)・back = [絵, 幅と高さの割合(横 / 縦), 下へ沈める割合]
+  const SKY = (L) => [16, 256, (x) => { const g = x.createLinearGradient(0, 0, 0, 256); L.forEach(([p, k]) => g.addColorStop(p, k)); x.fillStyle = g; x.fillRect(0, 0, 16, 256); }];
+  const LAND = ([c0, c1, c2], [s0, s1, s2], n = 420, f = null) => [260, 260, (x) => { const g = x.createLinearGradient(0, 0, 0, 260); g.addColorStop(0, c0); g.addColorStop(0.35, c1); g.addColorStop(1, c2); x.fillStyle = g; x.fillRect(0, 0, 260, 260); for (let i = 0; i < n; i++) { const Y = 260 * Math.pow(H(i * 3), 1.3), X = 260 * H(i * 7), w = (3 + 26 * Y / 260) * (0.4 + H(i * 5)), h9 = 1 + 4.2 * Y / 260; x.fillStyle = [s0, s1, s2][i % 3]; for (const o of [0, X > 200 ? -260 : 260]) { x.beginPath(); x.ellipse(X + o, Y, w, h9 * (0.5 + 0.6 * H(i * 11)), 0, 0, 7); x.fill(); } } if (f) f(x); }];
+  const lineY = (S) => S.G - S.H * (S.W > S.H ? 0.15 : 0.085) / (S.cz || 1);
+  const place = (c, S, u, { sky, land, back = null, a = 1 }) => { if (u <= 0.01) return; const z = 1 / (S.cz || 1), W = (S.vr - S.vl) * 1.16, x0 = (S.vl + S.vr) / 2 - W / 2, y = lineY(S), top = S.G - S.H * 1.05 * z, H9 = S.H * 0.66 * z; c.save(); c.a *= u * a; c.img(sky, x0, top, W, y - top + 2, [0, 0, 1, 1]); if (back) { const [k, r, d] = back, w = Math.max(W, S.H * 0.9 * z), h = w * r; c.img(k, x0 + W / 2 - w / 2, y - h * (1 - d), w, h, [0, 0, 1, 1]); } const n = S.H > S.W ? 1 : 3; /* 模様を、たてや横に引きのばさない数 */ for (let i = 0; i < n; i++) c.img(land, x0 + i * W / n, y, W / n + 1, H9, [0, 0, 1, 1]); c.restore(); };
+  // 2つの輪の弧(声・こだま)。an = 進む向き
+  T.jkArc = [120, 320, (x) => { const one = (w, a, b) => { x.fillStyle = `rgba(255,255,255,${a})`; x.shadowColor = '#fff'; x.shadowBlur = b; x.beginPath(); x.moveTo(22, 10); x.quadraticCurveTo(22 + 90 + w, 160, 22, 310); x.quadraticCurveTo(22 + 90 - w, 160, 22, 10); x.fill(); }; one(16, 0.35, 14); one(8, 0.95, 6); x.shadowBlur = 0; }];
+  // 立ち絵の顔の場所 [x, y, 顔の高さ]。i 0 = 出す子・1 左・2 右。まっすぐ立っている所で決める / 敵は foeFace
+  const face = (V, x, i) => { const o = V.at(i ? `${V.sd[0]}${i}` : V.sd), m = i ? x.mates[i - 1] : x.me, [fx, fy, fh] = beatQuestBoutFaceOf(m); return [o.x - (o.p.x || 0) + (V.at(V.od).x > V.at(V.sd).x ? -1 : 1) * (fx - 0.5) * o.w /* 左に立つ味方は、立ち絵を裏返して敵の方を向く */, o.y - o.h * (1 - fy), fh * o.h, o]; };
+  const foeTop = (V) => { const o = V.at(V.od); return [o.x, Math.max(V.H * 0.12, o.y - o.h * 1.02), o]; }; // 頭のすぐ上
+  const foeFace = (V, x) => { const o = V.at(V.od), [fx, fy, fh] = beatQuestBoutFaceOf(x.foe); return [o.x + (fx - 0.5) * o.w, o.y - o.h * (1 - fy), fh * o.h, o]; };
+  // 「びくっ」「はっ」の短い光の筋。an = まん中の向き
+  const gasp = (c, x, y, z, a, an = -Math.PI / 2, col = '#ffe27a') => { if (a <= 0.02) return; for (let i = -1; i < 2; i++) { const v = an + i * 0.42; msxNeedle(c, x, y, v, z * 0.35, z * (i ? 0.85 : 1), z * 0.11, a, col); msxNeedle(c, x, y, v, z * 0.40, z * (i ? 0.78 : 0.93), z * 0.05, a, '#ffffff'); } };
+  BQ_FX_KIT.jkhelp = { team, ribbon, fitX, add, grad, lie, kit: () => K, SKY, LAND, lineY, place, face, foeFace, foeTop, gasp };
 })();

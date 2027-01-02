@@ -84,11 +84,11 @@ const BEAT_QUEST_BOUT_OWN = Object.freeze({
   Tiger: ['beat-quest-tiger', '体当たり ひっかき ワンツー かみつき コンビネーション 雷撃 超雷撃 雷撃コンボ 落雷共鳴 冷気弾 ブリザード 突き刺し 終狼咆哮 影撃 空中回転アタック ライジングブースト 氷雷突殺 火の粉蹴り 焔の大狼 月割り一文字 終狼氷刃 餓狼月食 流星大突き刺し 稲妻千裂爪 万雷山割り 月輪大回転 影撃乱舞 群狼連携斬 大氷河城壁 無制限ワンツー'.split(' ')], // 終わりの3つは、熟練の技のランク5(モッチー・スエゾーも同じ)
   Mocchi: ['beat-quest-mocchi', 'もんた もちき ガッチョ ガッチャー 超ガッチョ さくら吹雪 枝垂ざくら 宵闇ざくら ぺろりん ローリンモッチ 超ローリンモッチ もっちゃん もっさま もっさまん モッチ砲 大モッチ砲 超モッチ砲 超ガッチョ千発 もんた祭り大花火 もっさま山くずし 天下満開ざくら 月までモッチ砲 もちき流れ星 満月もっちゃん 大横綱もっさん 天地割りガッチャー 無限ローリンモッチ'.split(' ')],
   Mitarashi: ['beat-quest-mocchi', 'もんた もちき ガッチョ ガッチャー 超ガッチョ さくら吹雪 枝垂ざくら 宵闇ざくら ローリンモッチ 超ローリンモッチ もっちゃん もっさま もっさまん モッチ砲 大モッチ砲 超モッチ砲'.split(' ')], // ぺろりんは、口をあける絵が無いので今までのまま
-  Suezo: ['beat-quest-suezo', 'ツバはき しっぽアタック テレパシー かみつき キッス なめる 熱視線 ベロビンタ 歌う 食う 超熱視線 サイコキネシス クロノキネシス ラブインパクト 目玉はき流星群 瞬間移動なめ回し 大目玉熱視線 マッハしっぽドリル 電光石火かみつき サイコ大観覧車 真剣勝負ベロビンタ 永遠クロノキネシス'.split(' ')], // テレポートは守りの技なので、この場面では出ない
+  Suezo: ['beat-quest-suezo', 'ツバはき しっぽアタック テレパシー かみつき キッス なめる 熱視線 ベロビンタ 歌う 食う 超熱視線 サイコキネシス クロノキネシス ラブインパクト 目玉はき流星群 瞬間移動なめ回し 大目玉熱視線 マッハしっぽドリル 電光石火かみつき サイコ大観覧車 真剣勝負ベロビンタ 永遠クロノキネシス ラブラブインパクト 行方不明テレポート フルコース食う'.split(' ')], // テレポートは守りの技なので、この場面では出ない
 });
 // 熟練の技のランク5のうち、味方を助ける技(敵へは当てない)。仲間3体と敵の並ぶ舞台で、自分の動きを出す。動きは data/bout-moves/beat-quest-jkhelp*.js(名前は 'bq:種族・技の名前・助')。ここに無い助ける技は、今までの場面のまま
-const BEAT_QUEST_BOUT_JKHELP = Object.freeze({ Mocchi: ['春らんまんぺろりん'] });
-const beatQuestBoutHelp = (b, last) => { if (window.__mhBqHelpPlan === 'now') return ''; const m = b && last && (last.k === 'heal' || beatQuestIsHelp(last)) ? b.members[last.i] : null, g = m && Object.hasOwn(BEAT_QUEST_BOUT_JKHELP, m.sp) && BEAT_QUEST_JUKUREN_TECH_ID.exec(String(last.id || '')), n = g && g[2] === '5' ? beatQuestJukurenTech(m.sp, g[1], 5).name : ''; return n && BEAT_QUEST_BOUT_JKHELP[m.sp].includes(n) ? n : ''; };
+const BEAT_QUEST_BOUT_JKHELP = Object.freeze({ Mocchi: ['春らんまんぺろりん', 'さくら大吹雪'], Tiger: ['天地大共鳴', '狼王咆哮'], Suezo: ['全宇宙テレパシー', '宇宙まで歌う', '夢の中までキッス'] });
+const beatQuestBoutHelp = (b, last) => { const m = b && last && (last.k === 'heal' || beatQuestIsHelp(last)) ? b.members[last.i] : null, g = m && Object.hasOwn(BEAT_QUEST_BOUT_JKHELP, m.sp) && BEAT_QUEST_JUKUREN_TECH_ID.exec(String(last.id || '')), n = g && g[2] === '5' ? beatQuestJukurenTech(m.sp, g[1], 5).name : ''; return n && BEAT_QUEST_BOUT_JKHELP[m.sp].includes(n) ? n : ''; };
 const beatQuestBoutOwnFile = (v) => { if (v && v[1].endsWith('・助')) return 'beat-quest-jkhelp'; const O = v && Object.hasOwn(BEAT_QUEST_BOUT_OWN, v[0]) ? BEAT_QUEST_BOUT_OWN[v[0]] : null; return O && v[1].startsWith(`bq:${v[0]}・`) ? O[0] : ''; };
 // 敵の技と、ボスの体の部品(beat-quest-foe-body.js。敵の技の行にかぶせるので、後に読む)と、仕上げの技(beat-quest-foe-shiage.js)
 const beatQuestFoesLoad = () => msxFxLoadFile('beat-quest-foes').then((ok) => (ok ? msxFxLoadFile('beat-quest-foe-body').then(() => msxFxLoadFile('beat-quest-foe-shiage')).then(() => ok) : ok));
@@ -220,7 +220,7 @@ const beatQuestBoutGeo = (sp, colors, src) => {
 const beatQuestBoutGeos = (x) => { const c = (m) => beatQuestBoutGeo(m.sp, Array.isArray(m.colors) && m.colors.some(Boolean) ? m.colors : null, ''), M = (x.mates || []).map(c), A = c(x.me), B = beatQuestBoutGeo(x.foe.sp, null, x.foeSrc), L = [A, B, ...M]; return { A, B, M, team: !!(x.aura && x.aura.team), help: !!x.help, ok: L.every((v) => v.ok), job: Promise.all(L.map((v) => v.job)) }; };
 // 立ち位置: 左に味方・右に敵。敵は体の差を縮めつつ、少し大きく。横幅に収める
 const beatQuestBoutPlace = (W, H, g, far, boss) => {
-  if (g.team) return beatQuestAuraPlace(W, H, g, boss, g.help);
+  if (g.team) return beatQuestAuraPlace(W, H, g, boss);
   if (g.M && g.M.length) return beatQuestBoutPlaceAll(W, H, g, boss);
   const land = W > H, G = Math.round(H * (land ? 0.9 : 0.72)), T = land ? H * 0.5 : Math.min(H * 0.32, W * 0.68), m = Math.sqrt(g.A.tall * g.B.tall), wide = (k, h) => h * g[k].w / g[k].h;
   let hA = T * Math.pow(g.A.tall / m, 0.4), hB = T * Math.pow(g.B.tall / m, 0.4) * (boss ? 1.28 : 1.1); const gap = W * (land ? 0.14 : far ? 0.08 : -0.03), z = Math.min(1, (W * (land ? 0.8 : 0.99) - gap) / (wide('A', hA) + wide('B', hB)), H * (land ? 0.66 : 0.43) / Math.max(hA, hB)); hA *= z; hB *= z;
