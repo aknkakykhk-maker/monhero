@@ -98,13 +98,15 @@ const beatQuestWearSoon = async (m) => {
 const beatQuestWearLook = (m, arm) => { const w = beatQuestWearOf(m); return w ? { ...(arm || { sp: m.sp, bare: true, key: '' }), wear: w, look: `${arm ? arm.key : ''}!${w.key}` } : arm; };
 
 // ── 画面へ出す絵 ──
+// 高い仮面を着けた時に、体の大きさを決める高さ(足もとから・体の絵の1辺 = 1)。いつもの余白の所まで。高い仮面でない時は 0
+const beatQuestWearLid = (w, iw, z, y0, W) => { const K = w && BEAT_QUEST_WEAR_KIDS[w.sp], M = K ? beatQuestWearRoom(iw, K) : 0; return K && beatQuestWearRoom(iw, K, w.ranks) > M ? 1.005 - (y0 - M * z) / W : 0; };
 // 武器を持たない時の1枚(回りの空きは、武器を持つ絵 BEAT_QUEST_GRIP.onBody と同じ)
 const beatQuestWearBody = async (cv, arm, src) => {
   const base = await msxFxLoadImg(src); if (!cv || !base) return null;
   const W = cv.width, iw = base.naturalWidth, ih = base.naturalHeight, d = (typeof monsterArtScaleOf === 'function' && monsterArtScaleOf(arm.sp, src, 'object-contain', null)) || { scale: 1, tx: 0, ty: 0 }, z = W / Math.max(iw, ih) * d.scale, x0 = W / 2 + d.tx * W - iw * z / 2, y0 = W / 2 + d.ty * W - ih * z / 2, body = (x) => x.drawImage(cv, 0, 0);
   let draw = async (g) => { if (!(await beatQuestWearStillSafe(arm, g, body, () => {}, iw, ih, z, x0, y0))) body(g); };
   if (isMonsterAfterArt(arm.sp, src) && beatQuestWearAfterSrc(arm.sp)) { await beatQuestWearReady(arm.wear); const L = await beatQuestWearAfter(arm.wear, src); draw = (g) => { if (!L) { body(g); return; } g.translate(x0, y0); g.scale(z, z); beatQuestWearAfterPut(g, L, () => { g.save(); g.scale(1 / z, 1 / z); g.translate(-x0, -y0); body(g); g.restore(); }); }; } // 変身後の姿
-  const out = beatQuestGripSheet(await beatQuestGripFrame(W, draw)); await draw(out.getContext('2d')); return out;
+  const out = beatQuestGripSheet(await beatQuestGripFrame(W, draw), beatQuestWearLid(arm.wear, iw, z, y0, W)); await draw(out.getContext('2d')); return out;
 };
 // 体の後ろへ回る分(マントの背中側・背負う物)だけの1枚。W … 体の絵の大きさ・F … 重ねる先の1枚の枠(beatQuestGripFrame と同じ形)。無ければ null。体を切り分けて動かす場面(39-beat-quest-combo-stage.jsx)が、体の下へ敷く
 const beatQuestWearRear = async (w, W, F) => {
@@ -139,6 +141,6 @@ const beatQuestWearPrep = (m, arm, box, done, src) => {
 };
 // 本体の差し込み口(39-beat-quest-wield-grip.jsx)へ入れる。印が切なら入れない
 if (BEAT_QUEST_WEAR_ON && typeof BEAT_QUEST_WEAR_IN === 'object') Object.assign(BEAT_QUEST_WEAR_IN, { area: BEAT_QUEST_WEAR_AREA, size: beatQuestWearSize,
-  has: (sp) => Object.hasOwn(BEAT_QUEST_WEAR_KIDS, sp), begin: beatQuestWearBegin, of: beatQuestWearOf, ready: beatQuestWearReady, soon: beatQuestWearSoon, look: beatQuestWearLook, body: beatQuestWearBody, rear: beatQuestWearRear, prep: beatQuestWearPrep, Panel: BeatQuestWearPanel,
+  lid: beatQuestWearLid, has: (sp) => Object.hasOwn(BEAT_QUEST_WEAR_KIDS, sp), begin: beatQuestWearBegin, of: beatQuestWearOf, ready: beatQuestWearReady, soon: beatQuestWearSoon, look: beatQuestWearLook, body: beatQuestWearBody, rear: beatQuestWearRear, prep: beatQuestWearPrep, Panel: BeatQuestWearPanel,
   still: beatQuestWearStillSafe, stage: beatQuestWearStageSafe, side: beatQuestWearSideSafe, tail: beatQuestWearTail,
 });

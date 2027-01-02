@@ -3316,7 +3316,7 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx, before = false, arm = null) =
     let full = typeof bakeDyedMonsterCanvas === 'function' ? await bakeDyedMonsterCanvas({ baseId: sp, src: artSrc, masuColors: dyeOf(cs), plainPlace: true }, side) : null;
     if (full && arm && !SURE_ART.inked(full)) { full.width = full.height = 0; return null; } // 体が空のまま武器や装備を重ねると、出来上がりは空に見えず、武器だけが浮いた絵が控えに残る。重ねる前に見て、だめなら焼き直す
     if (full && arm) { const plain = full; full = await (arm.bare ? BEAT_QUEST_WEAR_IN.body(plain, arm, artSrc) /* 武器なしで装備だけ */ : BEAT_QUEST_WIELD.onBody(plain, arm, artSrc)); if (full !== plain) { plain.width = 0; plain.height = 0; } }
-    if (full && arm && typeof beatQuestBodyReachPut === 'function') { const side9 = side, cv = full, w = cv.width, reach = document.createElement('canvas'); reach.width = reach.height = 120; try { reach.getContext('2d').drawImage(cv, 0, 0, 120, 120); } catch (_) { /* 測れない時は表だけ */ } const url = await beatQuestCanvasUrl(cv); if (url) beatQuestBodyReachPut(url, reach, 120 * side9 / w, (cv.bqAt || [0, 0]).map((v) => v / side9)); reach.width = 0; return url; }
+    if (full && arm && typeof beatQuestBodyReachPut === 'function') { const side9 = side, cv = full, w = cv.width, reach = document.createElement('canvas'); reach.width = reach.height = 120; try { reach.getContext('2d').drawImage(cv, 0, 0, 120, 120); } catch (_) { /* 測れない時は表だけ */ } const url = await beatQuestCanvasUrl(cv); if (url) beatQuestBodyReachPut(url, reach, 120 * side9 / w, (cv.bqAt || [0, 0]).map((v, i) => (i < 2 ? v / side9 : v))); reach.width = 0; return url; }
     return full ? beatQuestCanvasUrl(full) : null;
   };
   // 順番に焼く。1枚が遅い・止まった時は、20秒で後ろの絵へ順番を譲る(その絵は焼き続け、できた所で出る)

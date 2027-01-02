@@ -303,7 +303,8 @@ const beatQuestGripFrame = async (W, draw, arm = null) => {
   const p = Math.round(W * BEAT_QUEST_GRIP_PAD), V = await beatQuestGripRoom(W, W, [p, p * 2, p, 0], draw, arm); if (!V) return { side: W + p * 2, x: p, y: p * 2, at: [0, 0] };
   const [l, t, r, b] = V.map((v) => Math.max(0, v)), n = Math.max(W + p * 2, W + l + r, W + t + b), side = n + (n - W) % 2, x = Math.max(l, Math.min(p, side - W - r)); return { side, x, y: side - W - b, at: [(side - W) / 2 - x, b] };
 };
-const beatQuestGripSheet = (F) => { const c = beatQuestWieldCv(F.side, F.side, (x) => x.translate(F.x, F.y)); c.bqAt = F.at; return c; };
+//   lid … 高い仮面を着けた時だけ、体の大きさを決める高さ(39-beat-quest-body-place.jsx の fit)
+const beatQuestGripSheet = (F, lid = 0) => { const c = beatQuestWieldCv(F.side, F.side, (x) => x.translate(F.x, F.y)); c.bqAt = F.at && [...F.at, lid]; return c; };
 // 横の画面だけ: 武器の技の間、体と武器が画面から出る分だけ、描く場所を戻す(高く跳ぶ技で大槌が上へ・駆け抜けた後に剣の先が右へ出ていた)。当たって0.6秒からは元の動きへ戻す
 //   c 舞台の筆(行列が画面の座標に合っている所で呼ぶ)・draw(筆) 同じ物を描く。はかるだけの筆で1度なぞり、[横, 縦] にずらす量を返す
 const beatQuestGripFit = (c, q, draw, body) => {
@@ -318,7 +319,7 @@ const BEAT_QUEST_GRIP = {
     const rest = () => new Promise((ok) => setTimeout(ok)), K = beatQuestGripKid(arm.sp, arm.form), [bx, by, bw, bh] = K.box, art = beatQuestWieldCv(iw * z, ih * z, (x) => x.drawImage(cv, -x0, -y0)), L = this.parts(art, wim, arm, z); await rest();
     const o = beatQuestGripBake(art, arm.sp, arm.form, L, z); await rest();
     const body = beatQuestGripCuts(K) ? beatQuestGripUnder(art, arm.sp, z, arm.form) : null; if (body && beatQuestGripBare(body, arm.sp, arm.form)) { art.width = o.cv.width = body.width = 1; return null; } // 腕を抜いた体が空(メモリが足りない時)。焼き直す
-    const base9 = (x) => x.drawImage(body || cv, body ? x0 : 0, body ? y0 : 0), arm9 = (x) => x.drawImage(o.cv, x0 + (bx + o.x * bw) * z, y0 + (by + o.y * bh) * z, o.w * bw * z, o.h * bh * z), draw = async (x) => { if (!(BEAT_QUEST_WEAR_IN.still && await BEAT_QUEST_WEAR_IN.still(arm, x, base9, arm9, iw, ih, z, x0, y0))) { base9(x); arm9(x); } }, out = beatQuestGripSheet(await beatQuestGripFrame(cv.width, draw, arm9)); await draw(out.getContext('2d')); /* 装備の見た目(39-beat-quest-wear.jsx) */ art.width = o.cv.width = 1; return out;
+    const base9 = (x) => x.drawImage(body || cv, body ? x0 : 0, body ? y0 : 0), arm9 = (x) => x.drawImage(o.cv, x0 + (bx + o.x * bw) * z, y0 + (by + o.y * bh) * z, o.w * bw * z, o.h * bh * z), draw = async (x) => { if (!(BEAT_QUEST_WEAR_IN.still && await BEAT_QUEST_WEAR_IN.still(arm, x, base9, arm9, iw, ih, z, x0, y0))) { base9(x); arm9(x); } }, lid = BEAT_QUEST_WEAR_IN.lid ? BEAT_QUEST_WEAR_IN.lid(arm.wear, iw, z, y0, cv.width) : 0, out = beatQuestGripSheet(await beatQuestGripFrame(cv.width, draw, arm9), lid && Math.max(lid, 1 - (y0 + (by + o.y * bh) * z) / cv.width)); await draw(out.getContext('2d')); /* 装備の見た目(39-beat-quest-wear.jsx) */ art.width = o.cv.width = 1; return out;
   },
   stage(f, stand, t, A, wim, iw, ih, list) { // list へ面の絵を足す。t.im は、腕を上げる子だけ腕を抜く
     const K = beatQuestGripKid(A.sp, A.form), [bx, by, bw, bh] = K.box, [l, a, r, b] = t.box, W = (r - l) * iw, H = (b - a) * ih, k = t.h / H, L = this.parts(stand, wim, A, k), o = beatQuestGripBake(stand, A.sp, A.form, L, k), n = K.how;
