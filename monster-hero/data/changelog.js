@@ -39,6 +39,10 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
+  { date:'2027-01-02 10:19', type:'update', group:'other', status:'new',
+    title:'クリスマス特別編を、1話ずつ選んで読めるようになりました',
+    items:['プロフィールの「思い出」→「期間イベント」→「聖夜の名探偵」からクリスマス特別編を開くと、読んだ話が絵つきで1話ずつ並びます。',
+      '途中まで読んだ人は「つづきから」で、読みかけの所から読めます。前の話を読み返しても、読みかけの所は消えません。'] },
   { date:'2027-01-02 09:20', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestRecordRank', helpId:'beat-quest',
     assistantNotice:{ id:'update_notice_beat_quest_record_rank_v1', type:'content' },
     title:'ビートクエストの順位を見られるようになりました',
