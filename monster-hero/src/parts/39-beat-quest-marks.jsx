@@ -43,11 +43,11 @@ const BEAT_QUEST_MARK_ART = Object.freeze({
 // 印1つ。n … 右下の数(残りラウンド・回数)/ ex … EX・合体技から来た物(ふちが白く光る色)/ plain … 板なしで中の絵だけ
 const BeatQuestMark = ({ ic, bad = false, n = '', ex = false, size = 0, pop = false, hide = false, id }) => {
   const row = BEAT_QUEST_MARK_ART[ic]; if (!row) return null; const [a, z] = BEAT_QUEST_MARK_TONE[row[0]], d = BQM_BAD[bad ? 'down' : 'up'];
-  return <i className={`bqm${pop ? ' pop' : ''}${hide ? ' hide' : ''}`} data-beat-quest-mark={id || ic} style={size ? { '--q': `${size}px` } : undefined}>
+  return <span className={`bqm${pop ? ' pop' : ''}${hide ? ' hide' : ''}`} data-beat-quest-mark={id || ic} style={size ? { '--q': `${size}px` } : undefined}>
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={d} fill={a} stroke={BQM_INK} strokeWidth="1.8" strokeLinejoin="round" /><path d={bad ? 'M12 23.1 22.6 17.8V12H1.4V17.8Z' : 'M22.6 12V20.4Q22.6 23.1 19.9 23.1H4.1Q1.4 23.1 1.4 20.4V12Z'} fill={z} /><path d={d} fill="none" stroke={ex ? '#fffbe2' : bad ? '#c9a8ff' : '#ffcf4d'} strokeWidth="1.5" strokeLinejoin="round" transform="translate(12 12) scale(.93) translate(-12 -12)" />
       <g stroke={BQM_INK} strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round">{row[1]}</g></svg>
-    {n !== '' ? <b>{n}</b> : null}
-  </i>;
+    {n !== '' ? <em className="n">{n}</em> : null}
+  </span>;
 };
 
 // ── いま効いている物を1つの並びにする ──
@@ -123,10 +123,14 @@ const useBeatQuestMarkPop = (key, list, wait) => {
   }, [key, now, wait]);
   return { pop, hold: wait ? fresh : [] };
 };
+// 画面の並びでは、同じ絵の印を1つにまとめる(武器の技の分と EX の分など)。残りは長い方。窓の中では1つずつ分けて見せる
+const beatQuestMarkMerge = (list) => {
+  const out = []; for (const x of list) { const k = out.findIndex((y) => y.ic === x.ic && y.bad === x.bad), y = out[k]; if (!y) { out.push({ ...x, ids: [x.id] }); continue; } const long = (Number(x.n) || 0) > (Number(y.n) || 0) ? x : y; out[k] = { ...y, n: long.n, ex: long.ex, ids: [...y.ids, x.id] }; } return out;
+};
 // ① 印の並び。入りきらない時は、最後の1つ分を「+2」にする(新しく入った物は、隠れる側に回さない)
-const BeatQuestMarkRow = ({ list, cap, pop, children = null, className = '' }) => {
-  const over = list.length > cap, room = over ? cap - 1 : cap, hot = list.filter((x) => pop.pop.includes(x.id)).slice(0, room), base = list.filter((x) => !hot.includes(x)).slice(0, room - hot.length), show = list.filter((x) => hot.includes(x) || base.includes(x));
-  return <div className={`bqm-row ${className}`} role={list.length ? 'img' : undefined} aria-label={list.length ? list.map((x) => `${x.name} ${x.v} ${x.left}`).join('、') : undefined} data-beat-quest-marks={list.length}>{children}{show.map((x) => <BeatQuestMark key={x.id} {...x} pop={pop.pop.includes(x.id)} hide={pop.hold.includes(x.id)} />)}{over ? <em className="more">+{list.length - show.length}</em> : null}</div>;
+const BeatQuestMarkRow = ({ list: all, cap, pop, children = null, className = '' }) => {
+  const list = beatQuestMarkMerge(all), popping = (x) => x.ids.some((id) => pop.pop.includes(id)), over = list.length > cap, room = over ? cap - 1 : cap, hot = list.filter(popping).slice(0, room), base = list.filter((x) => !hot.includes(x)).slice(0, room - hot.length), show = list.filter((x) => hot.includes(x) || base.includes(x));
+  return <div className={`bqm-row ${className}`} role={list.length ? 'img' : undefined} aria-label={list.length ? all.map((x) => `${x.name} ${x.v} ${x.left}`).join('、') : undefined} data-beat-quest-marks={all.length}>{children}{show.map((x) => <BeatQuestMark key={x.id} {...x} pop={popping(x)} hide={x.ids.every((id) => pop.hold.includes(id))} />)}{over ? <em className="more">+{list.length - show.length}</em> : null}</div>;
 };
 
 // ④ 条件がそろって強くなっている技。{ ic, pct 今の上がり, why 短い訳, spend 使い切るか } か null
@@ -154,8 +158,8 @@ const BeatQuestMarkSheet = ({ b, who, onWho }) => {
 };
 const BEAT_QUEST_MARK_CSS = `
 .bqm{--b:calc(var(--q,22px) * .54);position:relative;flex:none;display:block;width:var(--q,22px);height:var(--q,22px);font-style:normal}
-.bqm svg{display:block;width:100%;height:100%;overflow:visible}
-.bqm b{position:absolute;right:-3px;bottom:-3px;font:900 var(--b)/1 'Arial Black','Noto Sans JP',sans-serif;letter-spacing:-.04em;color:#fff;-webkit-text-stroke:3px #1b0f05;paint-order:stroke;font-variant-numeric:tabular-nums}
+.bqm svg{display:block!important;flex:none!important;width:100%!important;height:100%!important;overflow:visible}
+.bqm .n{position:absolute;font-style:normal!important;right:-3px;bottom:-3px;font:900 var(--b)/1 'Arial Black','Noto Sans JP',sans-serif;letter-spacing:-.04em;color:#fff;-webkit-text-stroke:3px #1b0f05;paint-order:stroke;font-variant-numeric:tabular-nums}
 .bqm.hide{visibility:hidden}.bqm.pop{z-index:2;animation:bqmPop .52s cubic-bezier(.2,1.5,.4,1) both}.bqm.pop::after{content:'';position:absolute;inset:-5px;border:2px solid #fff3b8;border-radius:50%;animation:bqmRing .52s ease-out both;pointer-events:none}
 @keyframes bqmPop{0%{transform:scale(.2);opacity:0}45%{transform:scale(1.5);opacity:1}100%{transform:none}}@keyframes bqmRing{0%{transform:scale(.4);opacity:0}30%{opacity:1}100%{transform:scale(1.55);opacity:0}}
 .bqm-row{display:flex;align-items:center;gap:6px;min-width:0}
@@ -169,21 +173,25 @@ const BEAT_QUEST_MARK_CSS = `
 .bqv-camp .bqp-main .bqp-mem .marks{display:flex;flex-wrap:nowrap;height:24px;min-height:24px;margin:2px 0 0;overflow:visible;padding:0;border:0;background:none;font:inherit;color:inherit}.bqp-mem .marks .bqv-chip{flex:none}.bqp-mem .marks .more{color:#3a2413}
 .bqp-mem .marks .danger{padding:0 4px;border-radius:3px;background:#b3261e;color:#fff;font-size:10px;font-weight:900;line-height:16px}
 /* ④ 条件がそろった技: 札の木が熱を持った色になり、左上に「印 +45%」の金の板。光が1回だけ走る */
-.bqv-camp .bqp-main .bqv-techs:has(.bqm-hot){row-gap:12px}.bqv-camp .bqp-main .bqv-techs:has(>.bqv-tech:nth-child(-n+2)>.bqm-hot){padding-top:11px}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech[data-bq-hot]{padding-top:12px}.bqv-camp .bqv-tech[data-bq-hot]{position:relative;isolation:isolate;overflow:visible}
+.bqv-camp .bqp-main .bqv-techs:has(.bqm-hot){row-gap:12px}.bqv-camp .bqp-main .bqv-techs:has(>.bqv-tech:nth-child(-n+2) .bqm-hot){padding-top:11px}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech[data-bq-hot]{padding-top:12px}.bqv-camp .bqv-tech[data-bq-hot]{position:relative;isolation:isolate;overflow:visible}
 .bqv-tech[data-bq-hot]::before{content:'';position:absolute;z-index:-1;inset:2px;background:linear-gradient(100deg,#ff9a3a,#d9620f 50%,#a33c0a),url('images/ui/beat-quest-battle/battle-btn.png') center/100% 100%;background-blend-mode:overlay;box-shadow:inset 0 0 0 1.5px #ffbe4a,inset 0 2px 0 1.5px #ffe7a0;pointer-events:none}
 .bqv-camp .bqv-tech[data-bq-hot] :is(.mhqb-fxc,.bqp-nums strong){color:#ffe98a}
 .bqm-hot{position:absolute;z-index:2;left:-3px;top:-10px;display:flex;align-items:center;gap:2px;height:20px;padding:0 7px 0 2px;background:linear-gradient(#ffe89a 0 46%,#f2b632 46%);border:1.5px solid #4a2506;border-radius:4px;box-shadow:0 2px 0 #4a2506;color:#4a1402;font:900 14px/1 'Arial Black','Noto Sans JP',sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bqm-hot .bqm{margin:-2px 0 0 -3px}
 .bqv-tech[data-bq-hot]::after{content:'';position:absolute;inset:3px;pointer-events:none;background:linear-gradient(100deg,#fff0 40%,#fff6c8b0 50%,#fff0 60%) 130% 0/260% 100% no-repeat;animation:bqmShine .75s .25s ease-out both}
 @keyframes bqmShine{from{background-position:130% 0;opacity:1}to{background-position:-40% 0;opacity:0}}
-.bqv-camp .bqv-tech:has(>.bqm-hot) .bqp-cnt[data-beat-quest-perk-boost]{right:1px;padding:0 3px;font-size:10px;letter-spacing:-.6px}
+.bqv-camp .bqv-tech:has(.bqm-hot) .bqp-cnt[data-beat-quest-perk-boost]{right:1px;padding:0 3px;font-size:10px;letter-spacing:-.6px}
 /* 縦の低い画面と、横 */
 @container bqcamp (max-height:655px){.bqp-sub .bqm-row{--q:22px}.bqv-camp .bqp-main .bqp-mem .marks{--q:19px;height:20px;min-height:20px;margin-top:1px}.bqv-camp .bqp-main .bqp-mem .bqm-row{gap:5px}.bqm-hot{height:18px;font-size:13px}}
 /* 一番低い縦: 札を1段詰めているので、目印の分だけ札の頭を空けて、技の名前に重ねない */
-@container bqcamp (max-width:425px) and (max-height:620px){.bqv-camp .bqp-main:not(.bqp-wide) .bqv-techs:has(.bqm-hot){row-gap:4px}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech[data-bq-hot]:not(.rest){padding-top:10px}.bqv-camp .bqp-main:not(.bqp-wide) .bqm-hot{top:-7px;height:17px}}
+@container bqcamp (max-width:425px) and (max-height:620px){.bqv-camp .bqp-main:not(.bqp-wide) .bqv-techs:has(.bqm-hot){row-gap:4px}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech[data-bq-hot]:not(.rest){padding-top:15px}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech[data-bq-hot]:has(.two):not(.rest){padding-top:20px}.bqv-camp .bqp-main:not(.bqp-wide) .bqm-hot{top:-6px;height:17px}}
 .bqv-camp .bqp-main.bqp-wide .bqp-mem .marks{--q:19px;position:absolute;right:10px;top:19px;height:19px;min-height:0;margin:0}.bqp-wide .bqp-mem:has(.gn.hp) .marks{visibility:hidden}
-/* 横は、上の札の字が下まで来るので、字の無い右の角に付ける(アビリティの印がある時は左のまま) */
-.bqv-camp .bqp-main.bqp-wide .bqv-techs:has(.bqm-hot){row-gap:6px}.bqp-wide .bqv-tech:not(:has(>.bqp-cnt))>.bqm-hot{left:auto;right:-2px;top:-11px;height:18px;font-size:13px}
+/* 横は、上の札の字が下まで来るので、札の中の「ランク」の行の左へ入れる */
+.bqv-camp .bqp-main.bqp-wide .bqv-techs:has(.bqm-hot){row-gap:3px;padding-top:3px}.bqp-wide .bqm-hot{position:static;order:1;flex:none;height:16px;margin:0 0 1px;padding-right:5px;font-size:12px;border-width:1px;box-shadow:0 1px 0 #4a2506}.bqp-wide .bqm-hot .bqm{--q:16px!important;margin:-1px 0 0 -2px}
+.bqv-camp .bqp-wide .bqv-tech[data-bq-hot]:not(.rest) b em:not(.n){flex:1 1 calc(100% - 22px)}.bqv-camp .bqp-wide .bqv-tech[data-bq-hot]:not(.rest) b i{order:2;flex:1 1 0;min-width:0}
+@container bqcamp (min-width:701px) and (min-aspect-ratio:1/1){.bqv-camp .bqp-main.bqp-wide .bqv-tech[data-bq-hot]:not(.rest){padding-block:2px}.bqv-camp .bqp-main.bqp-wide .bqv-tech[data-bq-hot]>.bqp-nums{margin-block:-3px -2px}.bqp-wide .bqm-hot{height:15px;margin:0}}
+/* 低い横: 「ランク」の行が無いので、名前の右に小さく。印の絵は出さない(訳は下の効果の字にある) */
+@container bqcamp (max-width:700px) and (min-aspect-ratio:1/1){.bqv-camp .bqp-wide .bqv-tech[data-bq-hot]:not(.rest) b em:not(.n){flex:1 1 0}.bqp-wide .bqm-hot{height:13px;padding:0 3px;font-size:10px}.bqp-wide .bqm-hot .bqm{display:none}}
 /* 窓: 紙の上に、印・効き目・残りを1行ずつ */
 .bqm-sheet .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:7px 0 2px}
 .bqm-sheet .tabs button{position:relative;display:grid;place-items:center;min-height:46px;padding:0;border:0;border-bottom:3px solid #8d6e4966;background:#b9986a33;cursor:pointer}.bqm-sheet .tabs button.down{opacity:.5}

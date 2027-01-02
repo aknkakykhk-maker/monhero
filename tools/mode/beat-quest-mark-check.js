@@ -8,7 +8,7 @@ let ng = 0; const ok = (name, cond, note = '') => { if (!cond) ng++; console.log
 const src = fs.readFileSync(path.join(__dirname, '../../monster-hero/src/parts/39-beat-quest-marks.jsx'), 'utf8'), code = babel.transformSync(src, { presets: [require.resolve('@babel/preset-react')], configFile: false, babelrc: false }).code;
 const names = ['BEAT_QUEST_FX_BY_FOE_TURN', 'BEAT_QUEST_TECH_FX', 'BEAT_QUEST_EX_RULE', 'BEAT_QUEST_SET_CHAIN', 'BEAT_QUEST_ARM_RULE', 'beatQuestTechRole', 'beatQuestElVs', 'beatQuestElOf', 'beatQuestArmHit', 'beatQuestArmOn'], lost = names.filter((n) => Q[n] === undefined);
 ok('計算の部品を読める', !lost.length, lost.join()); if (lost.length) process.exit(1);
-const M = new Function('React', ...names, `${code}\nreturn { list: beatQuestMarkList, hot: beatQuestTechHot, art: BEAT_QUEST_MARK_ART, tone: BEAT_QUEST_MARK_TONE };`)({ createElement: () => null, Fragment: 'f' }, ...names.map((n) => Q[n]));
+const M = new Function('React', ...names, `${code}\nreturn { list: beatQuestMarkList, merge: beatQuestMarkMerge, hot: beatQuestTechHot, art: BEAT_QUEST_MARK_ART, tone: BEAT_QUEST_MARK_TONE };`)({ createElement: () => null, Fragment: 'f' }, ...names.map((n) => Q[n]));
 const clone = (x) => JSON.parse(JSON.stringify(x)), mk = (sp) => { const st = start(10, setup(10, false, sp)); st.foe.quirks = []; st.foe.hp = st.foe.hpMax = 9e7; st.queue = [0, 1, 2].map((i) => ({ who: 'ally', i })).concat({ who: 'foe', i: 0 }); st.members.forEach((m) => { m.x = 100; m.xq = 0.96; m.guts = 100; }); return st; };
 // 効果の入れ物に入っている物の数と、印の数が同じか。入れ物が増えた時(新しい効果)は、ここで落ちる
 const KNOWN = { ab: 'atkUp defUp regen', xb: 'atk take crit regen gutsRegen back bolt', ad: 'defDown atkDown elWeak', xd: 'taken atkDown confuse' }, used = new Set();
@@ -31,5 +31,8 @@ const match = (st) => { const bad = [], has = (l, id) => { const x = l.find((y) 
 { // 前の武器で戦う時(今週のボス)の追加効果
   const st = mk(['Mocchi', 'Tiger', 'Suezo']), put = (ids) => ids.map((id) => ({ id, name: Q.BEAT_QUEST_TECH_FX[id].s, turns: 2, v: 10 })); st.foe.buffs = put(['atkDown', 'defDown', 'burn', 'para', 'slow', 'elWeak']); st.members[0].buffs = put(['first', 'cover', 'atkUp', 'defUp', 'regen']); st.members[0].cheer = 1.3; st.wall = 1.5;
   ok('前の武器の追加効果にも、全部印がある', M.list(st, 'foe').length === 6 && M.list(st, 0).length === 7 && !match(st).length, `${M.list(st, 'foe').length}・${M.list(st, 0).length}`); }
+{ // 画面の並びでは、同じ絵の印は1つ・残りは長い方。窓の中は分けたまま
+  const st = mk(['Mocchi', 'Tiger', 'Suezo']); st.foe.ad = { defDown: { v: 0.2, t: 2 }, atkDown: { v: 0.1, t: 2 } }; st.foe.xd = { taken: { v: 0.3, t: 2 }, atkDown: { v: 0.2, t: 3 } }; const l = M.list(st, 'foe'), m = M.merge(l);
+  ok('同じ種類の印は1つにまとまり、残りは長い方', l.length === 4 && m.length === 2 && m.find((x) => x.ic === 'atkDown').n === 3 && m.find((x) => x.ic === 'defDown').n === 2 && m.every((x) => x.ids.length === 2), JSON.stringify(m.map((x) => [x.ic, x.n]))); }
 { const st = mk(['Mocchi', 'Tiger', 'Suezo']); st.foe.ad = { defDown: { v: 0.2, t: 2 } }; const word = JSON.stringify(M.list(st, 'foe')); ok('かかっていない効果の名前は出さない', !/火傷|麻痺|鈍足/.test(word)); st.over = 'win'; ok('決着の後は印を出さない', !M.list(st, 'foe').length && !M.list(st, 0).length); }
 console.log(ng ? `NG ${ng}件` : '全部 OK'); process.exit(ng ? 1 : 0);

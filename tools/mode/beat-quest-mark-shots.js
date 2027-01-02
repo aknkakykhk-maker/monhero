@@ -2,6 +2,7 @@
 // ビートクエストの戦いの「強化・弱体の印」と「EX のゲージを押した時」を、本物の画面で撮って確かめる。
 //   node tools/mode/beat-quest-mark-shots.js --out <フォルダ> [--size 390x844] [--name after] [--only none,two,many,cards,foe,sheet-ally,sheet-foe,ex] [--css <足すCSS>]
 //   --film <mp4> … EX のゲージを 1体 → 取り消し → 2体 → 3体 → 1体ずつ取り消し と押す所を、普通の速さ・音つきで撮る(時計を止めて30コマずつ進めるので、なめらか)。--beats 1 で、1体・2体・3体のコマも残す
+//   long … 技の名前が2行の時・
 //   none … 印なし / two … 敵と味方に2つずつ / many … 入りきらない数 / cards … 条件がそろった技 / foe … 敵の番 / sheet-* … 押した時の窓 / ex … ゲージを押した直後のコマ
 // 保存データは撮るブラウザの中だけ。通信は止める
 'use strict';
@@ -17,7 +18,7 @@ const STATE = {
   two: { foe: { ad: { defDown: { v: 0.2, t: 2 }, atkDown: { v: 0.15, t: 2 } } }, m: { 0: { ab: { atkUp: { v: 0.25, t: 2 } }, xb: { crit: { v: 40, t: 3 } } }, 1: { ab: { atkUp: { v: 0.25, t: 2 }, defUp: { v: 0.2, t: 1 } } }, 2: { ab: { atkUp: { v: 0.25, t: 2 }, regen: { v: 0.1, t: 2 } } } } },
   many: { st: { aw: 0.35, stage: { v: 8, t: 3 } }, foe: { stag: 0.5, ad: { defDown: { v: 0.2, t: 2 }, atkDown: { v: 0.15, t: 2 }, elWeak: { v: 0.25, t: 3 } }, xd: { taken: { v: 0.3, t: 2 }, atkDown: { v: 0.25, t: 3 }, confuse: { v: 1, t: 3 } } }, m: { 0: { ab: { atkUp: { v: 0.25, t: 2 }, defUp: { v: 0.2, t: 1 }, regen: { v: 0.1, t: 2 } }, xb: { atk: { v: 0.5, t: 3 }, crit: { v: 40, t: 3 }, bolt: { v: 0.4, t: 3, n: 2 } }, sh: 240 }, 1: { ab: { atkUp: { v: 0.25, t: 2 }, defUp: { v: 0.2, t: 1 }, regen: { v: 0.1, t: 2 } }, ac: { v: 0.5, t: 2 }, dodge: 2, counter: [{ p: 40, n: 2, q: 0.9 }], reflect: 0.3 }, 2: { ab: { atkUp: { v: 0.25, t: 2 }, defUp: { v: 0.2, t: 1 }, regen: { v: 0.1, t: 2 } }, xb: { take: { v: 0.3, t: 3 }, gutsRegen: { v: 10, t: 3 }, back: { v: 0.5, t: 3 }, regen: { v: 0.08, t: 2 } } } } },
 };
-STATE.cards = STATE.two; STATE.foe = STATE.two; STATE['sheet-ally'] = STATE.many; STATE['sheet-foe'] = STATE.many; STATE.ex = STATE.two; const FILM = opt('--film', '');
+STATE.cards = STATE.two; STATE.foe = STATE.two; STATE['sheet-ally'] = STATE.many; STATE['sheet-foe'] = STATE.many; STATE.ex = STATE.two; STATE.long = STATE.two; const FILM = opt('--film', '');
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': TYPE[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }); await new Promise((ok) => srv.listen(0, ok));
   const br = await chromium.launch({ ...(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}), args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); let bad = 0; const must = (ok, t) => { if (!ok) bad++; console.log(`  ${ok ? 'OK' : 'NG'} ${W}x${H} ${t}`); };
@@ -68,7 +69,10 @@ STATE.cards = STATE.two; STATE.foe = STATE.two; STATE['sheet-ally'] = STATE.many
         await page.waitForTimeout(300); await page.screenshot({ path: path.join(OUT, `art-${W}x${H}.png`) }); await page.evaluate(() => document.getElementById('art').remove()); continue;
       }
       await set(STATE[n], n === 'foe', n === 'ex' ? [100, 100, 100] : [45, 70, 100]); await page.waitForTimeout(n === 'none' ? 2600 : 1700);
+      if (n === 'long') { await page.evaluate(() => BEAT_QUEST_STORE.update((s) => { const b = JSON.parse(JSON.stringify(s.battle)); const m = b.members[0]; Object.values(m.wt || {}).forEach((t) => { if (t.from === 'arm') t.name = '終わらぬ冬よ万花に還れ'; }); return { battle: b, last: null }; })); await page.waitForTimeout(900); }
       if (n === 'sheet-ally') await click('[data-beat-quest-mem] button.marks'); if (n === 'sheet-foe') await click('[data-beat-quest-foe-marks-open]'); if (/^sheet/.test(n)) await page.waitForTimeout(350);
+      // 「+25%」の目印が、どの札の字(自分の名前・上の札の効果)にも重なっていないか
+      const hit = await page.evaluate(() => { const T = [...document.querySelectorAll('.bqm-hot')].map((x) => x.getBoundingClientRect()), out = []; document.querySelectorAll('.bqv-tech').forEach((c) => { const w = document.createTreeWalker(c, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (!n.textContent.trim() || n.parentElement.closest('.bqm-hot')) continue; const g = document.createRange(); g.selectNodeContents(n); for (const r of g.getClientRects()) { const px = parseFloat(getComputedStyle(n.parentElement).fontSize) * (r.height > 0 ? 1 : 0), mid = (r.top + r.bottom) / 2, top = mid - px / 2, bot = mid + px / 2; for (const t of T) if (r.width && r.right > t.left + 1 && r.left < t.right - 1 && bot > t.top + 1 && top < t.bottom - 1) out.push(n.textContent.trim()); } } }); return [...new Set(out)]; }); must(!hit.length, `${n}: 目印が字に重ならない ${hit.join('・')}`);
       await page.screenshot({ path: path.join(OUT, `${NAME}-${n}-${W}x${H}.jpg`), type: 'jpeg', quality: 86 });
       if (/^sheet/.test(n)) await click('[data-bq-notes-sheet] [data-mh-back]');
       const over = await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-mem],.bqp-plate,.bqp-sub,.bqv-tech')].filter((x) => { const r = x.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight + 1); }).map((x) => x.className)); must(!over.length, `${n}: はみ出しなし ${over.join()}`);
