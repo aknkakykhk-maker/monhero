@@ -4055,7 +4055,7 @@ const BEAT_QUEST_POLISH_CSS = `
 .mhqs.bqx .bqx-hide{visibility:hidden}.bqx-gate{animation:mhqsIn .16s ease-out!important}
 /* 数字は当たりに合わせて弾ける(39-beat-quest-fx.jsx が動かす)。見せ場は大きく。文字は背景に沈まない太さ */
 .mhqs.bqp.bqx .num{animation:none!important;opacity:1;transform:none!important;transform-origin:right center}
-.mhqs-foe.bqp.bqx .party .num{transform:translate(-50%,-50%)!important;transform-origin:center}.mhqs.bqp.mhqs-heal.bqx.bqbout .party .num{left:50%;top:-66cqh;transform:translate(-50%,-50%)!important;transform-origin:center}@container (orientation:landscape){.mhqs.bqp.mhqs-heal.bqx.bqbout .party .num.wd.wd{top:-67cqh;font-size:min(2.9cqw,6cqh)}}
+.mhqs-foe.bqp.bqx .party .num{transform:translate(-50%,-50%)!important;transform-origin:center}.mhqs.bqp.mhqs-heal.bqx.bqbout .party .num{left:50%;top:-66cqh;transform:translate(-50%,-50%)!important;transform-origin:center}@container (orientation:landscape){.mhqs.bqp.mhqs-heal.bqx.bqbout .party .num.wd.wd{left:61%;top:-70cqh;font-size:min(2.9cqw,6cqh)}}
 .mhqs.bqp.bqx[data-bq-tier="3"] .hit-readout .num{font-size:min(36cqw,calc(158cqw / var(--bqp-n)),36cqh)}
 .mhqs.bqp.bqx .critlbl{animation:none!important;opacity:1}
 .mhqs.bqp.bqx .critlbl b{font-size:min(12.5cqw,50px)!important;line-height:1.02!important;font-weight:900;color:#fff2a8;-webkit-text-stroke:7px #5a1206;text-shadow:0 3px 0 #2a0803,0 5px 8px #000a}
