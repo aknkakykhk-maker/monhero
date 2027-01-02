@@ -39,11 +39,15 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
-  { date:'2027-01-02 11:01', type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+  { date:'2027-01-02 11:59', type:'fix', group:'rhythm', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     title:'修行の回数が戻らない事があるなど、3つを直しました',
     items:['ビートクエストで、次の日の朝4時を過ぎても、修行の回数が0回のまま戻らない事がありました。朝4時に5回へ戻ります。',
       '戦利品を選ぶ画面で、カードを1回押しても「受け取る」が押せない事がありました。カードが見えたら、1回で選べます。',
       'ボスの前のお話で「戦いへ」を押した後、前の戦いの「撃破!」の画面に戻る事がありました。そのままボス戦へ進みます。進めなかった時は知らせが出て、もう一度押すと進めます。'] },
+  { date:'2027-01-02 10:19', type:'update', group:'other', status:'new',
+    title:'クリスマス特別編を、1話ずつ選んで読めるようになりました',
+    items:['プロフィールの「思い出」→「期間イベント」→「聖夜の名探偵」からクリスマス特別編を開くと、読んだ話が絵つきで1話ずつ並びます。',
+      '途中まで読んだ人は「つづきから」で、読みかけの所から読めます。前の話を読み返しても、読みかけの所は消えません。'] },
   { date:'2027-01-02 09:20', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestRecordRank', helpId:'beat-quest',
     assistantNotice:{ id:'update_notice_beat_quest_record_rank_v1', type:'content' },
     title:'ビートクエストの順位を見られるようになりました',
