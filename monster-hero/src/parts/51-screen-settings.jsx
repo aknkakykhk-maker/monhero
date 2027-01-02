@@ -118,7 +118,7 @@ function AssetDownloadPage({ onBack }) {
                   : complete ? 'この端末に入っています' : st.haveCount > 0 ? `一部が入っています(${formatAssetMB(st.haveBytes)} / ${formatAssetMB(st.bytes)})` : 'まだ入っていません'}
               </p>
               {ended && (
-                <p data-asset-ended={ended.why} className="mt-1 text-[11px] font-bold leading-relaxed text-amber-200">
+                <p data-asset-ended={ended.why} className="mt-1 text-[11px] font-bold leading-relaxed text-amber-200" style={JA_LABEL_STYLE}>
                   {jaWrap(ended.why === 'quota' ? '端末の空きが足りないため止まりました。空きを作ってもう一度押すと、続きから入ります。' : `${ended.left}個が届きませんでした。もう一度押すと、続きから入ります。`)}
                 </p>
               )}
