@@ -16,7 +16,7 @@ const BEAT_QUEST_JUKUREN_GAIN = Object.freeze({
   rate: Object.freeze([[0.95, 1.5], [0.8, 1.2], [0.6, 1], [0, 0.7]]), auto: 1, // 演奏の成績の上乗せ。オートは上乗せなし
   sim: Object.freeze({ minion: 2, boss: 4 }), // 戦いを1回ずつ回さない遊び(ビートラッシュ・ビートアタック・山場だけの再戦の道中)で使ったとみなす技の数
 });
-// 熟練の技の名前(1行 = 武器の種類と、技ランク1〜5)。社長が見るまで仮。決まり(社長 r1226-862・866): その種族のもともとの技から育っていく・同じ育ち方を繰り返さない・9字まで・今ある技と同じ名前を使わない(tools/mode/beat-quest-jukuren-names-check.js が見る)。表に無い種族は「刀の技 ランク1」の形で出す
+// 熟練の技の名前(1行 = 武器の種類と、技ランク1〜5)。社長の決まり(r1226-871)。変える時は社長に聞く。決まり(社長 r1226-862・866): その種族のもともとの技から育っていく・同じ育ち方を繰り返さない・9字まで・今ある技と同じ名前を使わない(tools/mode/beat-quest-jukuren-names-check.js が見る)。表に無い種族は「刀の技 ランク1」の形で出す
 const BEAT_QUEST_JUKUREN_NAMES = Object.freeze(Object.fromEntries(Object.entries({
   Mocchi: `stick もんたトントン|往復もんた|どんどこもんた|わっしょいもんた|もんた祭り大花火
 hammer こづちもっちゃん|はずむもっちゃん|ぺったんもっちゃん|どっすんもっちゃん|満月もっちゃん
