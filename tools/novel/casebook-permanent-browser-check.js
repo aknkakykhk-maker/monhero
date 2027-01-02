@@ -99,9 +99,9 @@ async function one(browser, tk, pk, [W, H]) {
       await page.locator('[data-event-replay-genre="event"]').click(); await page.locator('[data-event-replay-group="xmas"]').click();
       const row = page.locator('[data-event-replay-open="xmas_special_2026"]');
       if (check(`${T}過去イベントに特別編が並び、開ける`, await row.waitFor({ timeout: 6000 }).then(() => true, () => false))) {
-        await row.scrollIntoViewIfNeeded(); await shot('replay'); await row.click(); await page.locator('.mh-flower .fl-go').waitFor({ timeout: 15000 }); await page.waitForTimeout(700); await shot('special');
-        const go = await page.locator('.mh-flower .fl-go').innerText(), back = await page.locator('.mh-flower header button').first().innerText();
-        check(`${T}特別編のしおりが残っている`, go === (pk === 'mid' ? 'つづきから' : '読みはじめる') && /一覧へ/.test(back), `${go} / ${back}`);
+        await row.scrollIntoViewIfNeeded(); await shot('replay'); await row.click(); await page.locator(p.special ? '.mh-flower [data-xmas-special-index]' : '.mh-flower .fl-go').waitFor({ timeout: 15000 }); /* 思い出から開くと、読んだ話が1話ずつ並ぶ(2027-01-02 社長) */ await page.waitForTimeout(700); await shot('special');
+        const chapters = await page.locator('[data-xmas-special-chapter]').count(), resume = page.locator(p.special ? '[data-xmas-special-resume]' : '.mh-flower .fl-go'), go = (await resume.count()) ? await resume.innerText() : '', back = await page.locator('.mh-flower header button').first().innerText();
+        check(`${T}特別編のしおりが残っている`, chapters === (p.special ? p.special.last + 1 : 0) && go === (!p.special ? '読みはじめる' : pk === 'mid' ? `第${p.special.last + 1}話のつづきから` : '') && /一覧へ/.test(back), `${chapters}話 / ${go} / ${back}`);
         await page.locator('.mh-flower header button').first().click();
         check(`${T}特別編を閉じると同じ一覧へ戻る`, await row.waitFor({ timeout: 6000 }).then(() => true, () => false) && (await snap()).mh_xmas_special_2026_v1 === start.mh_xmas_special_2026_v1);
         // 序章など、ほかのお話も終わったら誰でも読める
