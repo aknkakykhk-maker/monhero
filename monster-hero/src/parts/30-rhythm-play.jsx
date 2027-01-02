@@ -486,6 +486,8 @@ const RHYTHM_AUDIO_RECHECK_MS=120; // 3・2・1 のあと、曲の確かめを�
 const RHYTHM_AUDIO_STUCK_MS=1500; // 鳴らしてからこの長さ、曲の時計が 0 のままなら、鳴っていないとみなして確かめる
 // ポーズから戻るときの数え方。開始のときの READY は要らない(もう構えている)ので 3→2→1 だけ
 const RHYTHM_RESUME_COUNTDOWN_STEPS=Object.freeze(['3','2','1']);
+// ビートクエストの番の始まりから最初のノーツまでの、いつもの助走(ms)。区間の頭(atMs)は最初のノーツの約1.3秒前にある
+const QUEST_RESUME_LEAD_MS=1300;
 // 一時停止の窓。ボタンは「金具の板」(41-game-buttons.jsx の .mhgx)。止めているあいだは、演奏中の表示(曲名・点・時間・ライフ)を隠す。
 // 同じ中身が窓にあり、横画面では字が重なっていた(2026-12-22)。横は左に曲、右にボタンの2列(回した横にも効くよう data-pause-wide で決める)
 const RHYTHM_PAUSE_CSS=`[data-rhythm-hud],[data-rhythm-song-clock]{visibility:hidden!important}
@@ -3503,7 +3505,7 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
    ★飛ばすのは描くことだけ。判定は指の入力のたびに曲の時刻で決めているので変わらない。
      取り逃しのMISSや長押しの終わりも、次に描くフレーム(8ms後)でいつもどおり数える */
 const powerSave=settings.frameRateMode!=='DEVICE';const stagePulseOn=rhythmFxStageLevel(settings,rhythmStageLevel(settings))!=='SIMPLE'&&rhythmFxOn(settings,'timingLight',rhythmStageLevel(settings)!=='SIMPLE');let prevFrameMs=0,avgFrameMs=1000/60,lastDrawnMs=0;
-const tick=(frameNowMs)=>{RHYTHM_PERF.frame(frameNowMs);RHYTHM_GESTURE_RUNTIME.invalidateAreaRect();if(RHYTHM_TOUCH_BRIDGE.hasPending()&&touchSweepRef.current)touchSweepRef.current();const run=runRef.current;if(!run||run.finished||run.paused)return;
+const tick=(frameNowMs)=>{RHYTHM_PERF.frame(frameNowMs);RHYTHM_GESTURE_RUNTIME.invalidateAreaRect();if(RHYTHM_TOUCH_BRIDGE.hasPending()&&touchSweepRef.current)touchSweepRef.current();const run=runRef.current;if(!run||run.finished||(run.paused&&!run._paintPaused))return;run._paintPaused=false;
 if(run._touchLife)rhythmLifeFrame(run._touchLife,frameNowMs);
 /* ★ここでプレイエリアの箱を先に測っておく形は、2026-09-25に入れて26日にやめた。毎フレームの最初の時点で
    配置の計算がたまっていることが多く、測るたびにその場で計算させていた(8秒で560ms。タップのときだけ測る
@@ -4209,12 +4211,24 @@ if(!questAudioCurrent)setTimeout(async()=>{
     // 曲の前の幕のあいだも同じ(まだ曲が鳴っていない)
     if(songIntroRef.current)return;
     if(!run||run.finished||run.paused)return;RHYTHM_NOTE_SE_RUNTIME.holdStopAll(.03);run.activePointers.clear();run.standbyPointers?.clear();run.activeTouchInputs?.clear();run.outsideStartInputs?.clear();run.inputFeedbackState?.clear();run.activePointerFeedback?.clear();run.activePointerSkyFeedback?.clear();liveTouchSkySubLanesRef.current=[];setPressedLanes([]);run.notes.forEach(note=>{if(note.type==='HOLD'&&note.activePointerId!==null)note.activePointerId=-1;});setPausedSongMs(Math.max(0,Number(run.audio.songTimeMs())||0));run.paused=true;stopFrame();run.audio.pause();setView(v=>({...v,status:'paused'}));};
+  /* ビートクエストの番を、最初のノーツの前で止めた時は、いつもの助走(QUEST_RESUME_LEAD_MS)がある所まで曲を戻してから再開する。
+     遅い端末では、止める操作が鳴り出しのあとに届いて助走が先に流れ、再開すると0.2〜0.7秒で最初のノーツが来ていた(2027-01-02)。
+     戻すのは、どのノーツもまだ叩いていなくて、曲の時刻も最初のノーツの前の時だけ。曲の途中で止めた時と、ふつうの演奏は、止めた所から続ける。
+     数えている間に見えるノーツも、戻した位置で1コマだけ描き直す(描き直さないと、鳴り出した時にノーツが上へ飛ぶ) */
+  const questBackBeforeFirst=run=>{
+    if(!dungeonRef.current?.quest?.turn||typeof run.audio.backTo!=='function'||!run.notes.length)return;
+    if(run.notes.some(note=>note.done||note.holdJudgment||note.activePointerId!==null))return;
+    const first=run.notes.reduce((m,note)=>Math.min(m,Number(note.timeMs)),Infinity);
+    if(!Number.isFinite(first)||!(run.audio.songTimeMs()<first)||!run.audio.backTo(first-QUEST_RESUME_LEAD_MS))return;
+    run._paintPaused=true;scheduleTick();
+  };
   /* 再開は 3→2→1 と数えてから(開始のカウントダウンと同じ部品を使い、READYだけ省く)。
      数えているあいだに画面を離れた・リスタートした(generationが変わった)ら鳴らさない。
      2度押しで数えが2本走らないよう resumingRef で止める */
   const resume=async()=>{
     const run=runRef.current;if(!run||run.finished||!run.paused||resumingRef.current)return;
     const generation=generationRef.current;resumingRef.current=true;setResumeCountdown(true);
+    questBackBeforeFirst(run);
     // 今回の復帰対策は物語の番だけ。修行・週ボス・通常演奏の再開は変えない。
     const quest=dungeonRef.current?.quest;
     if(quest?.turn && Number(quest.ep)>0){
