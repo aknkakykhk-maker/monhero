@@ -26,4 +26,4 @@ const beatQuestCalmStart = (doc) => {
     if (held.size && !timer) { last = performance.now(); timer = setInterval(tick, BEAT_QUEST_CALM_MS); }
   });
 };
-if (typeof document !== 'undefined' && typeof performance !== 'undefined' && typeof Element !== 'undefined' && Element.prototype.getAnimations) beatQuestCalmStart(document);
+if (typeof document !== 'undefined' && typeof document.getAnimations === 'function' && typeof performance !== 'undefined') beatQuestCalmStart(document);
