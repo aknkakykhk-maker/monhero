@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-16:55 JST 確認 · 1月2日
+17:50 JST 確認 · 1月2日
 
 ## 最新状況（以下の過去の記録より優先）
+- **1/2 17:50 JST 地図・敵絵の欠落対策とプレイ中DL停止を配信確認**：窓口が [#11422](https://github.com/aknkakykhk-maker/monhero/pull/11422) `b50d2faa` を main `dff2f062` にマージ、[Pages53271383993](https://github.com/aknkakykhk-maker/monhero/actions/runs/53271383993) success。画像読み込みを待ってから描画内容を確認、空の画像を控えず再取得、元の絵を残す。プレイ中にダウンロードを中断し再開。担当Chromium模擬検査で6秒の空描画後に復帰、1回目の取得停止から約27秒で回復、戦闘中6秒の背景DL11→0、1.5Mbpsの戦闘絵全体34.2→34.4秒。遅い回線での重複取得は共用中の読込と再試行制限で対処。実機iPhone、一般の戦闘速度向上やクラッシュ改善は未確認。連絡枝に新規ぽっけ依頼なし、ぽっけによるマージ・配信なし。
 - **1/2 16:55 JST 遊び別プレイ時間の表示・フレンド表示を配信確認**：窓口が [#11426](https://github.com/aknkakykhk-maker/monhero/pull/11426) `cd2bc2a9` を main `ded1ce45` にマージ、[Pages53267114680](https://github.com/aknkakykhk-maker/monhero/actions/runs/53267114680) success。正本 `PLAYTIME_CONTENT_RELEASE=true`。プロフィール→記録／フレンド→遊んだ記録に表示。表の画面を開いている時間（無操作も含む）、以前の分は一括、事件簿は通常分、思い出からのクリスマス特別編はその他。内訳のフレンド公開は初期ON、本人記録の切替OFF後は相手が開き直すと過去内訳も非表示、合計は表示し本人の保存値は不変となる設計。通信切断時の再確認あり。担当検査は模擬サーバー、実サーバー2名とiPhone未確認。窓口の推奨確認：テスト用フレンド2人でON→OFF→相手が再読込し内訳なし・合計あり・本人記録維持。旧保存合計が内訳合計より小さい試験データではOFF後に表示合計が変わる可能性、保存値と表示値を区別。[仕様・写真](https://github.com/aknkakykhk-maker/monhero/tree/ded1ce4545804e89f2e6f2f7e1ed9e321d942932/docs/progress/playtime-content-2027-01-02)。#11422は検査順入りだが未マージ。新規ぽっけ実装依頼なし、ぽっけによるマージ・公開なし。
 - **1/2 16:10 JST 持ち物保持・6本目の重ね・ヒーローバッチの配信成功**：main `1cad942e` は不変、[#11425 のPages53261929460](https://github.com/aknkakykhk-maker/monhero/actions/runs/53261929460) completed / success。300拡張は未公開、旧版を開いたままの保存保護と2000超の書込保護は次段。iPhone実機未確認。連絡枝に新規依頼なし。
 - **1/2 15:50 JST 持ち物の過剰記録保持・武器6本目・ヒーローバッチをmain反映**：窓口が [#11425](https://github.com/aknkakykhk-maker/monhero/pull/11425) `197a20af` をマージ、main `1cad942e`、[Pages53261929460](https://github.com/aknkakykhk-maker/monhero/actions/runs/53261929460) は進行中。読み込める数と受取上限を分離（装備1000・武器1000・共通袋2000まで読込）。武器の6本目の重ねも技威力・効果+4%、既存6重ねに反映、防具・アクセは変更なし。ヒーローバッチの対象（メインがアタッカー）と現在の該当隊員表示、ヘルプ修正。300件×3データの保持・装備等の担当検査報告、[先端CI53260338405](https://github.com/aknkakykhk-maker/monhero/actions/runs/53260338405) success。iPhone実機未確認。
