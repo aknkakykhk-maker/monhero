@@ -47,4 +47,7 @@
 
 ## 検査の結果
 
-`node tools/run-checks.js --changed`(`774ab63c` の形で回した物): 回している途中。458本が緑・赤は0本。終わったらここを書き直す
+`node tools/run-checks.js --changed` を `774ab63c`(この後は資料だけを直した)で回した: **482本が全部緑**(赤0・時間切れ0・飛ばし0)。1回目に落ちた2本も緑。
+
+- GitHub の CI で回る90本・撮り比べ(`tools/browser/visual-compare-check.js`)・夜だけの重い検査2本は、まだ回していない
+- ミハリの確認は**要る**と出ている(新しい部品 `39-beat-quest-ex-surge.jsx` を足したため)
