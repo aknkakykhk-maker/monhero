@@ -1263,7 +1263,7 @@
       "role": "画面: マーケット(BREEDER_MARKET)。購入と交換は MonsterHeroGame 側に残し、props で受ける"
     },
     {
-      "file": "56-playtime-ui.jsx",
+      "file": "17-playtime-ui.jsx",
       "role": "遊びごとのプレイ時間の見た目(PlaytimeContents・フレンドに見せる切り替え)。プロフィールの記録とフレンドのプロフィールで使う"
     },
     {
