@@ -62,6 +62,12 @@ const board = (body, self, scene) => {
       must(await page.evaluate(()=>!!document.querySelector('[data-beat-quest-title-continue]')&&!document.querySelector('[data-bq-record-rank]')),`${size} 閉じると題に戻る`);
       await click('[data-beat-quest-title-continue]'); await page.waitForSelector('[data-rhythm-hub]',{timeout:15000}); await page.waitForTimeout(1200); must(!!(await page.$('[data-beat-quest-record-open]')),`${size} 入口にもある`); must(puts.length===1,`${size} 入口で二重に送らない`);
       const same2=await page.evaluate(()=>{const r=beatQuestRecordNow(BEAT_QUEST_STORE.get(),{cleared:[1]});return [r.force,r.lv]}); must(same2[0]===puts[0].p_row.force&&same2[1]===puts[0].p_row.lv,`${size} 題から送った数は入口の数と同じ ${same2}`);
+      // 記録を読めない時は、見るだけ(始めたばかりの数を送らない)。酒場の入れ替えの印を壊して、開き直す
+      await page.evaluate(()=>{ for (const k of Object.keys(localStorage)) if (/record_rank_v1$/.test(k)) localStorage.removeItem(k); const own=Object.keys(localStorage).find(k=>/beat_quest_open_.*story_v2$/.test(k)).replace(/story_v2$/,''); localStorage.setItem(own+'tavern_tx_v2','{'); });
+      puts.length=0; await page.addInitScript(()=>{window.__mhBeatQuestSkipOpening=false;}); await page.reload({waitUntil:'load'}); await page.getByRole('button',{name:'TAP TO START'}).click({force:true,timeout:60000}); await passTitle(page,{timeout:30000});
+      await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),null,{timeout:60000}); await closeAll(); await click('[data-home-fac="rhythm"]'); await page.waitForSelector('[data-rhythm-mode-hub]'); await closeAll(); await page.evaluate(()=>{window.__mhBeatQuestSkipOpening=false;}); await click('[data-rhythm-mode-hub-open]');
+      await page.waitForSelector('[data-beat-quest-title-rank]:not(:disabled)',{timeout:25000}); await page.waitForTimeout(1500); await page.locator('[data-beat-quest-title-rank]').tap(); await page.waitForSelector('[data-beat-quest-record-board=ready]',{timeout:15000}); await page.waitForTimeout(900);
+      must(puts.length===0,`${size} 記録を読めない時は送らない(${puts.length}) ${await page.evaluate(()=>BEAT_QUEST_STORE.get().entryRead)}`);
       return;
       }
       await click('[data-rhythm-mode-hub]'); await page.waitForSelector('[data-rhythm-hub]'); await closeAll(); await page.waitForTimeout(1200);

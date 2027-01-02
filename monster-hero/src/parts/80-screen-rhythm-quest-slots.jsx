@@ -12,7 +12,7 @@ const useBeatQuestTitleOpen = () => {
 };
 // 題の右上の「ランキング」(社長 r1226-914)。入口の「ランキング」と同じ窓を出す。
 // 記録と進み具合を読み終えてから開く(読む前に開くと、始めたばかりの数を送ってしまう)。遊んだデータが無い人は、見るだけ(story を渡さないので送らない)
-const BeatQuestTitleRank = ({ rows, rank, disabled }) => {
+const BeatQuestTitleRank = ({ rows, onRows, rank, disabled }) => {
   const [open, setOpen] = React.useState(null), wait = React.useRef(false), alive = React.useRef(true); // open … { st, story }
   React.useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   if (!beatQuestTrialForm() || !beatQuestRecordRankOn()) return null;
@@ -20,7 +20,12 @@ const BeatQuestTitleRank = ({ rows, rank, disabled }) => {
     if (wait.current) return; wait.current = true;
     try {
       const now = (rows || []).find((r) => r.n === beatQuestSlotCurrent());
-      let story = null; if (now && now.used) { await BEAT_QUEST_STORE.load(); story = await beatQuestStoryLoad(); }
+      let story = null; const store = BEAT_QUEST_STORE;
+      if (now && now.used) {
+        await store.load(); story = await beatQuestStoryLoad();
+        if (store !== BEAT_QUEST_STORE || store.get().entryRead !== 'ready' || store.get().tavernPending || store.get().reset) story = null; // 読めなかった・待つ間にデータが替わった時は、見るだけ(始めたばかりの数を送らない)
+        const fresh = await beatQuestSlotRows().catch(() => null); if (alive.current && fresh) onRows(fresh); // 読み込みが書きかけの印を片づける事がある。「つづきから」が断られないように控えを取り直す
+      }
       if (alive.current) setOpen({ st: BEAT_QUEST_STORE.get(), story: story && Array.isArray(story.cleared) && story.cleared.length ? story : null });
     } catch (_) { if (alive.current) setOpen({ st: BEAT_QUEST_STORE.get(), story: null }); } finally { wait.current = false; }
   };
@@ -63,7 +68,7 @@ const BeatQuestTitleMenu = ({ onEnter, onBack, rank = null }) => {
       </div> : <PlateButton data-beat-quest-title-new data-beat-quest-opening-go disabled={working} onClick={() => vacant ? void choose(vacant) : more('full')}>はじめから</PlateButton>}
     </>}
   </>;
-  const node = <><BeatQuestTitle instant={instant} trip={false} trial={beatQuestTrialOn()} menu={controls} top={<BeatQuestTitleRank rows={rows} rank={rank} disabled={working} />} onBack={() => { if (!busy.current) onBack(); }} onDone={onEnter} />
+  const node = <><BeatQuestTitle instant={instant} trip={false} trial={beatQuestTrialOn()} menu={controls} top={<BeatQuestTitleRank rows={rows} onRows={setRows} rank={rank} disabled={working} />} onBack={() => { if (!busy.current) onBack(); }} onDone={onEnter} />
     {purpose && <BeatQuestSlotScreen purpose={purpose} onClose={() => setPurpose('')} onSelect={(row) => { setPurpose(''); void choose(row); }} />}
   </>;
   return ReactDOM.createPortal(node, box);
