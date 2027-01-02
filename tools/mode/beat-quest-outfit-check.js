@@ -13,6 +13,7 @@ const SAID = [
   ['39-beat-quest-gear-mirror.jsx', '"keep"', 1, '替える画面の試着(候補を着けた m を作って渡している)'],
   ['39-beat-quest-gear-board.jsx', '{baseGear}', 1, '工房の、いま見ている装備一式'], ['39-beat-quest-gear-ui.jsx', '{baseGear}', 1, '装備の画面の、いま見ている装備一式'],
   ['39-beat-quest-status.jsx', '{equip}', 1, 'ステータスの装備一式'], ['39-beat-quest-wear-kit.jsx', '{equip}', 1, '「装備の表示」の窓の装備一式'],
+  ['39-beat-quest-visit.jsx', "{!tight && (m.wield || m.worn) ? 'keep' : 'off'}", 1, 'ほかの人の隊を見る画面。相手の装備を着けた m を作って渡している(39-beat-quest-visit.jsx の beatQuestVisitRead)'],
   ['39-beat-quest-battle.jsx', '{wear}', 1, '戦いの部品 BeatQuestSceneArt(ふつうは戦いの始まりに着けた姿)'], ['39-beat-quest-lvup.jsx', '{null}', 2, 'レベルアップ。戦いの隊員でない m なので、今の装備を着ける'],
 ];
 // 戦いの隊員(戦いの始まりに着けた m)だけを渡している所。ほかの m を渡すなら wear={null} を書く

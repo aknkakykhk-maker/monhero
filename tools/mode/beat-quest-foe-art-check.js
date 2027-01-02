@@ -4,8 +4,8 @@
 //   1枚絵の読み直しの間に人形だけ片づいて、「人形が出ている」印が残り、敵が丸ごと消える事もあった。
 'use strict';
 require('./lib/beat-quest-battle-page')(async ({ page, must, ev, fresh }) => {
-  const box = { wait: 0 }, BODY = /boss\/3\.webp/;
-  await page.route(BODY, async (r) => { if (box.wait) await new Promise((ok) => setTimeout(ok, box.wait)); return r.continue(); });
+  let open = null; const box = { gate: new Promise((ok) => { open = ok; }) }, BODY = /boss\/3\.webp/;
+  await page.route(BODY, async (r) => { await box.gate; return r.continue(); });
   // 届いたのに空の形(iPhone でメモリが足りない時)。flat … 2D へ写すと空 / tex … WebGL へ送ると空。残りの回数だけ空にする
   await ev(() => { const H = window.__hole = { flat: 0, tex: 0 }, body = (i) => i instanceof HTMLImageElement && i.naturalWidth === 1000 && !i.isConnected;
     const d = CanvasRenderingContext2D.prototype.drawImage; CanvasRenderingContext2D.prototype.drawImage = function (i, ...a) { if (H.flat > 0 && body(i) && this.canvas.width === 160) { H.flat--; return undefined; } return d.call(this, i, ...a); };
@@ -17,8 +17,8 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, fresh }) => {
   const watch = async (ms) => { const out = [], t0 = Date.now(); while (Date.now() - t0 < ms) { const v = await look(); if (v) out.push({ t: Date.now() - t0, ...v }); await page.waitForTimeout(60); } return out; };
   const hole = (o) => ev((o) => Object.assign(window.__hole, o), o);
   // 体の絵が遅い(控えに入る前の、いちばん初めに見る)
-  box.wait = 2500; await meet(); const slow = await watch(4000); box.wait = 0; const before = slow.filter((v) => !v.arrived);
-  must(before.length > 5 && before.every((v) => !v.glow && !v.live), `体の絵が遅い時、光だけが先に浮かない(届く前に ${before.length}回見た)`);
+  await meet(); const before = await watch(1800); open(); // 放すまで、体の絵は届かない(時間で遅らせると、機械が混んだ時に見る前に届く)
+  must(before.length > 2 && before.every((v) => !v.arrived && !v.glow && !v.live), `体の絵が遅い時、光だけが先に浮かない(届く前に ${before.length}回見た)`);
   // ふつうに届く時は、人形に替わる。替わらない機械(WebGL なし)では、見る物が無い
   await meet(); const ok = await page.waitForSelector('.bqfl.live', { timeout: 15000 }).then(() => true, () => false);
   if (!ok) { console.log('SKIP: この機械では、山場の敵の人形が出ない(WebGL なし)'); return; }

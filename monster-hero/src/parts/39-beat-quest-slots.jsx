@@ -15,7 +15,7 @@ const BEAT_QUEST_SLOT_SHARED = new Set([
   'weekly_v2', 'train_daily_v1', 'best_v2', 'tech_rate_v1', 'ui_v2',
 ].map((s) => BEAT_QUEST_SLOT_PREFIX + s));
 // 公開時にも名前が変わらない成績とオプション。
-for (const key of ['mh_beat_quest_rank_v1', 'mh_beat_quest_record_rank_v1', 'mh_beat_quest_play_v1', 'mh_beat_quest_volume_v1', 'mh_beat_quest_wield_see_v1', 'mh_beat_quest_wear_see_v1']) BEAT_QUEST_SLOT_SHARED.add(key);
+for (const key of ['mh_beat_quest_rank_v1', 'mh_beat_quest_record_rank_v1', 'mh_beat_quest_visit_sent_v1', 'mh_beat_quest_play_v1', 'mh_beat_quest_volume_v1', 'mh_beat_quest_wield_see_v1', 'mh_beat_quest_wear_see_v1']) BEAT_QUEST_SLOT_SHARED.add(key);
 if (typeof BEAT_QUEST_ITEMS_ON !== 'undefined' && BEAT_QUEST_ITEMS_ON) {
   BEAT_QUEST_SLOT_SHARED.add(BEAT_QUEST_ITEMS_KEY);
   BEAT_QUEST_SLOT_PRIVATE.add(BEAT_QUEST_ITEM_RUN_KEY);
