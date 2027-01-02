@@ -28,14 +28,30 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, has, fresh, unt
   await ev(() => document.documentElement.removeAttribute('data-mh-story')); await ready('ally'); const freed = (await calm()).filter((x) => x.n !== 'bqgoWait');
   must(held.filter((x) => x.n === 'bqBreath').length === 4 && held.every((x) => Math.abs(x.v) < 0.05), `お話の印の間は、戦いの動きが止まっている ${JSON.stringify(held.map((x) => [x.n, x.v]))}`);
   must(freed.filter((x) => x.n === 'bqBreath').length === 4 && freed.every((x) => x.s === 'paused' && x.v > 0.7 && x.v < 1.3), `お話の印の間に始まった戦いも、印が外れると1つの時計で動く ${JSON.stringify(freed.map((x) => [x.n, x.s, x.v]))}`);
-  // 技の演出: 不透明な幕が覆っている間だけ裏を描かない。幕が薄くなる時には、もう戻っている
-  await ev(() => { const R = window.__cover = []; const f = () => { const e = [...document.querySelectorAll('.mhqs')].pop(), b = document.querySelector('.bqp-field'); if (b) R.push([e ? +getComputedStyle(e).opacity : 0, getComputedStyle(b).visibility]); window.__coverId = requestAnimationFrame(f); }; f(); });
-  await ev(async () => { const b = BEAT_QUEST_STORE.get().battle, now = beatQuestTurnNow(b); await beatQuestTurnDone({ judgments: { MARVELOUS: 36, MISS: 4 }, fullCombo: false, cleared: true, precise: 36, maxCombo: 36 }, { turn: true, techId: b.members[now.i].techs[0] }); });
-  await page.waitForSelector('.mhqs[data-bq-full]', { timeout: 20000 }); await page.waitForFunction(() => !document.querySelector('.mhqs'), null, { timeout: 20000 }); await page.waitForTimeout(300);
-  const cov = await ev(() => { cancelAnimationFrame(window.__coverId); return window.__cover; }), dark = cov.filter((x) => x[1] === 'hidden');
-  must(dark.length > 5 && dark.every((x) => x[0] === 1) && cov[cov.length - 1][1] === 'visible', `技の演出の幕が覆っている間だけ、裏の戦いの画面を描かない(${dark.length}コマ・幕の濃さ ${Math.min(...dark.map((x) => x[0]))}〜)`);
+  // 技の演出: 不透明な幕が覆っている間だけ裏を描かない。幕が薄くなる時には、もう戻っている。覆っている間は、裏の動きの時計も止まる
+  const veil = async (late) => {
+    await until('ally'); for (let i = 0; i < 6; i++) { await coach(); await page.waitForTimeout(120); }
+    await ev((late) => { const R = window.__cover = []; const f = () => { const e = [...document.querySelectorAll('.mhqs')].pop(), b = document.querySelector('.bqp-field'), a = document.getAnimations().find((x) => x.animationName === 'bqpSky'); if (b) R.push([e ? +getComputedStyle(e).opacity : 0, getComputedStyle(b).visibility, a ? Math.round(a.currentTime) : -1]); window.__coverId = requestAnimationFrame(f); }; f();
+      // late 'timer' … タイマーだけが0.6秒遅れる / 'stall' … 幕が薄くなる頃に、画面ごと0.6秒固まる
+      const S = window.__late = { st: window.setTimeout, on: late }; if (late === 'timer') window.setTimeout = (g, ms, ...a) => S.st.call(window, g, ms > 900 ? ms + 600 : ms, ...a);
+      if (late === 'stall') { const w = () => { const e = document.querySelector('.mhqs[data-bq-full]'); if (!e) { requestAnimationFrame(w); return; } S.st.call(window, () => { const t = performance.now(); while (performance.now() - t < 600); }, Math.max(0, window.__coverMs - 120)); }; w(); }
+      const k = new MutationObserver(() => { const on = !!document.querySelector('.mhqs[data-bq-full]'); if (on && !S.t0) S.t0 = performance.now(); if (!on && S.t0 && !S.ms) S.ms = performance.now() - S.t0; }); k.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-bq-full'] }); S.k = k; }, late);
+    await ev(async () => { const b = BEAT_QUEST_STORE.get().battle, now = beatQuestTurnNow(b); await beatQuestTurnDone({ judgments: { MARVELOUS: 36, MISS: 4 }, fullCombo: false, cleared: true, precise: 36, maxCombo: 36 }, { turn: true, techId: b.members[now.i].techs[0] }); });
+    await page.waitForSelector('.mhqs[data-bq-full]', { timeout: 20000 }); await page.waitForFunction(() => !document.querySelector('.mhqs'), null, { timeout: 20000 }); await page.waitForTimeout(300);
+    return ev(() => { cancelAnimationFrame(window.__coverId); const S = window.__late; window.setTimeout = S.st; S.k.disconnect(); if (!S.on) window.__coverMs = S.ms; return window.__cover; });
+  };
+  for (const [late, what] of [['', ''], ['timer', '(タイマーが0.6秒遅れた時)'], ['stall', '(画面が0.6秒固まった時)']]) {
+    const cov = await veil(late), dark = cov.filter((x) => x[1] === 'hidden');
+    must(dark.length > 5 && dark.every((x) => x[0] === 1) && cov[cov.length - 1][1] === 'visible', `技の演出の幕が覆っている間だけ、裏の戦いの画面を描かない${what}(${dark.length}コマ・幕の濃さ ${Math.min(...dark.map((x) => x[0]))}〜)`);
+    if (!late) { const t = dark.slice(3).map((x) => x[2]); must(t.length > 3 && t[0] >= 0 && t.every((x) => x === t[0]), `幕が覆っている間は、裏の動きの時計も止まっている(${t[0]}〜${t[t.length - 1]})`); }
+  }
   // 山場の敵: 動く人形に替わった後、見えない元の絵の動きが残っていない
   await ev(() => BEAT_QUEST_STORE.update((x) => { const b = x.battle, n = beatQuestTurnStart({ party: x.party, boss: beatQuestStoryBossOf(10), tier: 2, equip: beatQuestEquipOf(x, true), progression: true, ch: 1 }); return { battle: { ...n, armed: true, run: { ...b.run, step: b.run.foes.length - 1, story: 10 } } }; }));
   await page.waitForSelector('.bqfl.rock', { timeout: 20000 }); const live = await page.waitForSelector('.bqfl.rock.live', { timeout: 15000 }).then(() => true, () => false);
-  if (!live) console.log('SKIP: この機械では、山場の敵の人形が出ない(WebGL なし)'); else { await until('ally'); await page.waitForTimeout(600); const lost = await ev(() => document.getAnimations().filter((a) => { const t = a.effect.target; return a.playState === 'running' && a.effect.getComputedTiming().iterations === Infinity && t.closest('.bqp-field') && !t.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true }); }).map((a) => a.animationName)); must(!lost.length, `山場の敵: 見えない絵の動きが残っていない${lost.length ? `(${lost.join('・')})` : ''}`); }
+  if (!live) console.log('SKIP: この機械では、山場の敵の人形が出ない(WebGL なし)'); else { await until('ally'); await page.waitForTimeout(600); const lost = await ev(() => document.getAnimations().filter((a) => { const t = a.effect.target; return a.playState === 'running' && a.effect.getComputedTiming().iterations === Infinity && t.closest('.bqp-field') && !t.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true }); }).map((a) => a.animationName)); must(!lost.length, `山場の敵: 見えない絵の動きが残っていない${lost.length ? `(${lost.join('・')})` : ''}`);
+    // 人形は、背景と同じ時計の同じ回で描く。自分の時計で描くと、画面を重ね直す回数が足し算になる
+    const beat = await ev(async () => { const c = document.querySelector('.bqfl .puppet'), gl = c.getContext('webgl'), P = Animation.prototype, d = Object.getOwnPropertyDescriptor(P, 'currentTime'), r = { all: 0, same: 0 }; let on = false, seen = false;
+      Object.defineProperty(P, 'currentTime', { ...d, set(v) { on = true; seen = false; queueMicrotask(() => { on = false; }); d.set.call(this, v); } }); const o = gl.drawElements; gl.drawElements = function (...a) { r.all++; if (on && !seen) { r.same++; seen = true; } return o.apply(this, a); };
+      await new Promise((ok) => setTimeout(ok, 1500)); delete gl.drawElements; Object.defineProperty(P, 'currentTime', d); return r; });
+    must(beat.all > 8 && beat.same === beat.all, `山場の敵の人形は、背景と同じ時計で描いている(${beat.all}回のうち ${beat.same}回)`); }
 });
