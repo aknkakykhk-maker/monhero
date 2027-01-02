@@ -26,6 +26,7 @@ node tools/ctx.js brief               いまの状態
 - `monster-hero/src/parts/21-first-*`
 - `monster-hero/src/parts/21-kept-*`
 - `monster-hero/src/parts/21-ring-*`
+- `monster-hero/src/parts/21-sure-*`
 - `monster-hero/src/parts/23-rpg-debug.jsx`
 - `monster-hero/src/parts/25-*`
 - `monster-hero/src/parts/26-*`

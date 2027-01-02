@@ -5,20 +5,21 @@ const beatQuestIslandGoal = (no) => no === 30 ? '大波を鎮めた' : beatQuest
 // 水の効果の左上の波。技の面でも同じ1コマを使う。読めない場合も手前の鈴だけを対象にする。
 const beatQuestIslandPrepareWave = (stage) => {
   if (typeof Image !== 'function' || typeof document === 'undefined') return;
-  const sheet = new Image();
   let done;
   stage.wait = true;
   stage.ready = new Promise((ok) => { done = () => { stage.wait = false; ok(); }; }); // 登場の画面が、用意できた時に描き直す
-  sheet.onerror = done;
-  sheet.onload = () => {
+  // 読めない・描くと空の時は、手前の鈴のまま始めて、読めた所で波に替える
+  const retry = () => { done(); SURE_ART.until(BEAT_QUEST_ISLAND_ART.wave, cut); };
+  const cut = (sheet) => {
     try {
       const cv = document.createElement('canvas');
       cv.width = 210; cv.height = 247;
       cv.getContext('2d').drawImage(sheet, 0, 0, 210, 247, 0, 0, 210, 247);
+      if (!SURE_ART.inked(cv)) { retry(); return; }
       cv.toBlob((blob) => { if (blob) stage.art.body = URL.createObjectURL(blob); done(); });
     } catch (_) { done(); /* 鈴のまま */ }
   };
-  sheet.src = BEAT_QUEST_ISLAND_ART.wave;
+  void SURE_ART.load(BEAT_QUEST_ISLAND_ART.wave).then((im) => { if (im) cut(im); else retry(); });
 };
 const beatQuestIslandStage = (foe) => {
   const no = foe.port.no;
