@@ -142,9 +142,9 @@ const beatGearBattlePlusMul = (plus) => 1 + 0.05 * Math.max(0, Math.min(BEAT_GEA
 const BEAT_GEAR_PLAY_SCALE = Object.freeze(['life', 'drop', 'claw', 'marvHeal', 'chainHeal']); // ダンジョンの決まった効果で鍛えて伸びる物(今の rhythmDungeonGearStats と同じ)
 
 // 1品の戦いの顔(ビートクエストの効き目の形 { atk, hp, guardUp, ... })。武器・楽器を含む
-const beatGearBattleFx = (it) => {
+const beatGearBattleFx = (it, grow) => { // grow … ビートクエスト生まれの物の伸びの表(無ければ今の伸び)
   const b = beatGearBaseOf(it); if (!b) return {};
-  if (it.from === 'quest') return typeof beatQuestItemFx === 'function' ? beatQuestItemFx(it) : {};
+  if (it.from === 'quest') return typeof beatQuestItemFx === 'function' ? beatQuestItemFx(it, grow) : {};
   const face = BEAT_GEAR_BATTLE_FACE[beatGearSlotOf(it)]; if (!face) return {};
   const v = face.v[BEAT_GEAR_RARITY_IDX[it.rarity] || 0];
   return { ...BEAT_GEAR_DUNGEON_BATTLE_FLAT[b.id], [face.fx]: Math.round((v / 100) * beatGearBattlePlusMul(it.plus) * 1000) / 1000 };
@@ -254,7 +254,7 @@ const beatQuestStoryEquipFx = (c, record, key, noWeapon = false, itemFx = beatGe
   return { ...out };
 };
 
-const beatGearCommonFx = (c, memberKey, noWeapon = false) => {
+const beatGearCommonFx = (c, memberKey, noWeapon = false, grow = undefined) => {
   const fx = {};
   const slots = c && c.loadout && c.loadout.quest && c.loadout.quest[memberKey] ? c.loadout.quest[memberKey] : {};
   const byUid = new Map((c && c.gear && Array.isArray(c.gear.items) ? c.gear.items : []).map((it) => [it.uid, it]));
@@ -264,7 +264,7 @@ const beatGearCommonFx = (c, memberKey, noWeapon = false) => {
   for (const id of BEAT_GEAR_SLOT_IDS) {
     if (id === 'weapon' && noWeapon) continue;
     const it = byUid.get(slots[id]); if (!it || beatGearSlotOf(it) !== id) continue;
-    for (const [k, v] of Object.entries(beatGearBattleFx(it))) add(k, v);
+    for (const [k, v] of Object.entries(beatGearBattleFx(it, grow))) add(k, v);
     const b = it.from === 'quest' && typeof BEAT_QUEST_GEAR_BY_ID === 'object' ? BEAT_QUEST_GEAR_BY_ID[it.base] : null;
     if (b && b.set) (sets[b.set] = sets[b.set] || new Set()).add(b.id);
   }

@@ -1833,13 +1833,19 @@ const BEAT_QUEST_GEAR_CAP = Object.freeze({ atk: 1.4, atkGuarded: 1.0, guardDiv:
 // 道具でノーツを数え直す補正。技(精密など)の重みはそのまま。
 const BEAT_QUEST_GEAR_NOTE_FACE = Object.freeze({ outer: 1.15, inner: 0.85, hold: 1.16, holdTap: 0.92, flick: 1.16, flickOther: 0.94 });
 const beatQuestGearPct = (n) => Math.round(n * 100);
-// 通常装備の土台の割合だけ。強化と★の増分は滑らかに足し、+10★3 のときでも基礎の1.5倍まで。
-const BEAT_QUEST_GEAR_BASE_FX_GROWTH = Object.freeze({ plus: 0.035, star: 0.075, max: 1.5 });
-const beatQuestGearBaseFxMul = (it) => {
-  const G = BEAT_QUEST_GEAR_BASE_FX_GROWTH;
+// 防具・アクセの伸び(社長 r1226-916・924・930 B案「装備ランクと強化で、数字がはっきり増える」)。数字はこの表だけ。読む時に計算するので、保存する物は無い
+//   fxPlus・fxStar・fxMax … 通常装備の土台の割合(攻撃 +3% など)の、強化1段・★1つの増分と上限(基礎の何倍まで)
+//   flat … 固定値の、強化1段の増分(+10 まで。+11 からは BEAT_QUEST_ARMOR_FIXED_GROWTH.plus)。いちばん大きい数字は、1段ごとに必ず1つ以上増える
+//   rank … アクセの固定値の、装備ランクの足し増し 1+rank×(位−1)÷位(体の防具は、表の伸びがもう大きいので足さない)
+//   pct・insc … 土台の割合と刻印の、装備ランクの伸び 1+□×√(位−1)。上の位ほどゆるやか
+// 今週のボス(ランキングの点になる)と、印を切ってある防具とアクセ作り(39-beat-quest-gear-craft.jsx)は、前の伸び(WEEK)のまま
+const BEAT_QUEST_GEAR_GROW = Object.freeze({ fxPlus: 0.06, fxStar: 0.075, fxMax: 1.8, flat: 0.08, rank: 0.5, pct: 0.35, insc: 0.15 });
+const BEAT_QUEST_GEAR_GROW_WEEK = Object.freeze({ week: true, fxPlus: 0.035, fxStar: 0.075, fxMax: 1.5, flat: 0.02, rank: 0, pct: 0, insc: 0 });
+const beatQuestGearRankMul = (it, per) => 1 + per * Math.sqrt(Math.max(1, beatQuestArmorTierOf(it) || 1) - 1);
+const beatQuestGearBaseFxMul = (it, G = BEAT_QUEST_GEAR_GROW) => {
   const p = Math.max(0, Math.min(BEAT_QUEST_FORGE.plusMax, Math.floor(Number(it && it.plus)) || 0));
   const s = Math.max(0, Math.min(BEAT_QUEST_FORGE.starMax - 1, (Math.floor(Number(it && it.star)) || 1) - 1));
-  return Math.min(G.max, 1 + G.plus * p + G.star * s);
+  return Math.min(G.fxMax, 1 + G.fxPlus * p + G.fxStar * s) * beatQuestGearRankMul(it, G.pct);
 };
 // 守り(guardUp)の積み具合 1〜1.5。ダメージの足し算の上限を下げるのに使う(守りを積むほど攻めの上限が下がる)。受けるダメージは防御の数で減る(beatQuestStatsWithFx)
 const beatQuestGuardDiv = (guardUp) => Math.min(BEAT_QUEST_GEAR_CAP.guardDiv, 1 + Math.max(0, Number.isFinite(guardUp) ? guardUp : 0));
@@ -1896,10 +1902,11 @@ const beatQuestMemberEquipFx = (equip, key, sp, lv) => {
   const noWeapon = !!wpn || !!(equip && equip.arms);
   const lo = noWeapon && equip.loadout && equip.loadout[key] ? { ...equip.loadout, [key]: { ...equip.loadout[key], weapon: '' } } : equip && equip.loadout;
   // まとめた形(共通の5枠・equip.common)のときは、武器・腕・胸・お守り・楽器の5枠から数える(ダンジョン生まれの物は戦いの顔で効く)
+  const grow = equip && equip.weekly ? BEAT_QUEST_GEAR_GROW_WEEK : BEAT_QUEST_GEAR_GROW; // 今週のボスとビートアタックは前の伸びのまま(ランキングの点が変わるため)
   const fx = equip?.storyEquip && equip.common && typeof beatQuestStoryEquipFx === 'function'
     ? equip.arms && typeof beatQuestGcOn === 'function' && beatQuestGcOn() ? beatQuestGcEquipFx(equip.common, equip.storyEquip, key, noWeapon, equip.farm) // 新しい武器の時は、防具とアクセも新しい育ち方で数える
-    : beatQuestStoryEquipFx(equip.common, equip.storyEquip, key, noWeapon)
-    : equip && equip.common && typeof beatGearCommonFx === 'function' ? { ...beatGearCommonFx(equip.common, key, noWeapon) } : equip ? { ...beatQuestGearFx(lo, equip.gear, key) } : {};
+    : beatQuestStoryEquipFx(equip.common, equip.storyEquip, key, noWeapon, (it) => beatGearBattleFx(it, grow))
+    : equip && equip.common && typeof beatGearCommonFx === 'function' ? { ...beatGearCommonFx(equip.common, key, noWeapon, grow) } : equip ? { ...beatQuestGearFx(lo, equip.gear, key, grow) } : {};
   if (wpn) for (const [k, v] of Object.entries(beatQuestWeaponFx(wpn))) if (Number.isFinite(v) && v) fx[k] = (fx[k] || 0) + v;
   // 形の傾き(メインだけ・r1216-001 Q14-2)
   if (wpn && typeof beatQuestWeaponLeanOf === 'function') { const L = beatQuestWeaponLeanOf(wpn.form); for (const [k, v] of [['leanAtk', L.atk], ['leanDef', L.def], ['leanHp', L.hp], ['leanSpd', L.spd]]) if (v) fx[k] = v; }
@@ -3209,10 +3216,10 @@ const BEAT_QUEST_GEAR_BASES = Object.freeze([
   Object.freeze({ id: 'metronome', slot: 'inst', rarity: 'U', name: '記録所の拍子計', flat: Object.freeze({ atkFlat: 8, hpFlat: 18 }), fx: { atk: 0.03 }, gain: '攻撃 +3%', cost: '', set: 'perc' }),
   // ききのリボン(社長 12/17・台帳 r1217-008・案b「割合と固定」): お守りの枠の攻めの品。レア度ごとに1つずつ(名前と絵が同じ・絵は images/accessory/kiki-ribbon-*.webp)。
   //   ダンジョンにも同じ名前と絵の品がある(39-rhythm-dungeon.jsx・点数が上がる)
-  Object.freeze({ id: 'kiki_ribbon_n', slot: 'charm', rarity: 'N', name: 'ききのリボン', flat: Object.freeze({ atkFlat: 6 }), fx: { atk: 0.03 }, gain: '攻撃 +3%', cost: '' }),
-  Object.freeze({ id: 'kiki_ribbon_u', slot: 'charm', rarity: 'U', name: 'ききのリボン', flat: Object.freeze({ atkFlat: 8 }), fx: { atk: 0.04 }, gain: '攻撃 +4%', cost: '' }),
-  Object.freeze({ id: 'kiki_ribbon_r', slot: 'charm', rarity: 'R', name: 'ききのリボン', flat: Object.freeze({ atkFlat: 10 }), fx: { atk: 0.05 }, gain: '攻撃 +5%', cost: '' }),
-  Object.freeze({ id: 'kiki_ribbon_l', slot: 'charm', rarity: 'L', name: 'ききのリボン', flat: Object.freeze({ atkFlat: 12 }), fx: { atk: 0.06 }, gain: '攻撃 +6%', cost: '' }),
+  Object.freeze({ id: 'kiki_ribbon_n', slot: 'charm', rarity: 'N', name: 'ききのリボン', flat: Object.freeze({ atkFlat: 12 }), weekAtk: 6, fx: { atk: 0.03 }, gain: '攻撃 +3%', cost: '' }),
+  Object.freeze({ id: 'kiki_ribbon_u', slot: 'charm', rarity: 'U', name: 'ききのリボン', flat: Object.freeze({ atkFlat: 15 }), weekAtk: 8, fx: { atk: 0.04 }, gain: '攻撃 +4%', cost: '' }),
+  Object.freeze({ id: 'kiki_ribbon_r', slot: 'charm', rarity: 'R', name: 'ききのリボン', flat: Object.freeze({ atkFlat: 18 }), weekAtk: 10, fx: { atk: 0.05 }, gain: '攻撃 +5%', cost: '' }),
+  Object.freeze({ id: 'kiki_ribbon_l', slot: 'charm', rarity: 'L', name: 'ききのリボン', flat: Object.freeze({ atkFlat: 22 }), weekAtk: 12, fx: { atk: 0.06 }, gain: '攻撃 +6%', cost: '' }),
 ]);
 // 物語・修行の章別の落とし物。従来の土台の表に混ぜず、週ボス・合成の抽選をそのままにする。
 // chapter … 初めて落ちる章。胸・腕は旧4枠の「飾り」で読めるようにし、共通5枠では各部位に分ける。
@@ -3272,7 +3279,7 @@ const beatQuestAdventureGearOffer = (choices, chapter, rnd) => {
 };
 // 防具・アクセは系統ごとに装備ランクⅠ〜ⅩⅣの品を持つ（r1217-009）。
 // Ⅺ〜ⅩⅣの素材は霧銀・夜晶・共鳴・朝光。既存の品名はそのまま。
-//   効き目(割合・特殊効果)は系統の個性で位では変えない。素早さ・狙われやすさも位で伸ばさない。強化・★・レア度は beatQuestArmorFlatOf
+//   割合と刻印は位で少し伸びる(BEAT_QUEST_GEAR_GROW)。特殊効果は系統の個性で位では変えない。素早さ・狙われやすさも位で伸ばさない。強化・★・レア度は beatQuestArmorFlatOf
 const BEAT_QUEST_RANK_MATS = Object.freeze({
   M: Object.freeze(['木', '鉄', '銀', '金', '宝玉', 'ミスリル', '竜', '星鉄', '暁', '天響', '霧銀', '夜晶', '共鳴', '朝光']),
   LV: Object.freeze(['布', '革', '銀', '金', '宝玉', 'ミスリル', '竜鱗', '星鉄', '暁', '天響', '霧銀', '夜晶', '共鳴', '朝光']),
@@ -3360,6 +3367,7 @@ const BEAT_QUEST_ARMOR_SERIES = Object.freeze({
   flick_wing: beatQuestGearSeries('flick_wing', 1, beatQuestRankNames('M', 'フリック羽ペン', 'flick_wing')),
   metronome: beatQuestGearSeries('metronome', 1, beatQuestRankNames('M', '拍子計', 'metronome')),
 });
+const BEAT_QUEST_CHEST_BASES = Object.freeze(['wood_shield', 'leather_vest', 'traveler_scarf', 'sailor_vest', 'reef_shield', 'heavy_shield', 'stone_pendant', 'cursed_mask']); // 体の防具(胸の枠)。ほかはアクセ
 const BEAT_QUEST_ARMOR_BASE_IDS = Object.freeze(Object.keys(BEAT_QUEST_ARMOR_SERIES));
 const beatQuestArmorProfileOf = (base, tier) => {
   if (typeof base !== 'string' || !Object.hasOwn(BEAT_QUEST_ARMOR_SERIES, base) || !Number.isSafeInteger(tier) || tier < 1) return null;
@@ -3479,22 +3487,26 @@ const beatQuestArmorProfileFor = (it) => {
   const tier = beatQuestArmorTierOf(it);
   return tier && typeof beatQuestArmorProfileOf === 'function' ? beatQuestArmorProfileOf(it.base, tier) : null;
 };
-const beatQuestArmorFlatOf = (it) => {
+const beatQuestArmorFlatOf = (it, grow = BEAT_QUEST_GEAR_GROW) => {
   const b = it && BEAT_QUEST_GEAR_BY_ID[it.base];
   if (!b) return {};
-  const tier = beatQuestArmorTierOf(it);
-  if (!tier) return { ...b.flat };
+  const tier = beatQuestArmorTierOf(it), weekAtk = grow.week && b.weekAtk; // weekAtk … 前の元の数(元の数を上げた品だけ)
+  if (!tier) return { ...b.flat, ...(weekAtk ? { atkFlat: weekAtk } : {}) };
   const profile = beatQuestArmorProfileFor(it);
   const G = BEAT_QUEST_ARMOR_FIXED_GROWTH, { plus } = beatQuestGearForgeQuote(it);
   const star = Number.isInteger(it.star) ? Math.max(1, Math.min(BEAT_QUEST_FORGE.starMax, it.star)) : 1;
-  const mul = 1 + G.plus * plus + G.star * (star - 1) + G.rarity[beatQuestArmorRarityOf(it)];
+  const mul = 1 + G.star * (star - 1) + G.rarity[beatQuestArmorRarityOf(it)], low = Math.min(10, plus), high = plus - low;
+  const acc = !BEAT_QUEST_CHEST_BASES.includes(it.base), lift = acc ? 1 + grow.rank * (tier - 1) / tier : 1;
+  const num = (k) => { const has = profile && profile.flat && Number.isFinite(profile.flat[k]); return weekAtk && k === 'atkFlat' ? Math.round(weekAtk * BEAT_QUEST_RANK_CURVE[tier - 1]) : has ? profile.flat[k] : (b.flat[k] || 0) * (1 + G.stepFallback * (tier - 1)); };
+  const main = grow.week ? '' : ['atkFlat', 'hpFlat', 'defFlat'].reduce((x, k) => (num(k) > num(x) ? k : x), 'atkFlat'), least = (k) => (k === main ? 1 : 0);
   const out = { ...b.flat }, assist = profile && profile.assist ? BEAT_QUEST_RANK_ASSIST_MUL : 1;
   // 体力・防御は位で伸びる。攻撃は位の表に持つ系統(アクセ)だけ伸び、胸の6系統の攻撃は系統の個性のまま
   for (const k of ['hpFlat', 'defFlat', 'atkFlat']) {
     const has = profile && profile.flat && Number.isFinite(profile.flat[k]);
     if (!has && k === 'atkFlat') continue;
-    const v = has ? profile.flat[k] : (b.flat[k] || 0) * (1 + G.stepFallback * (tier - 1));
-    if (v || has) out[k] = Math.round(v * mul * assist);
+    const v = num(k) * lift * assist;
+    if (grow.week) { if (v || has) out[k] = Math.round(num(k) * (1 + G.plus * plus + G.star * (star - 1) + G.rarity[beatQuestArmorRarityOf(it)]) * assist); continue; } // 前の式のまま(足す順と丸めの回数もそろえる。分けて足すと、1だけ違う品が出る)
+    if (v || has) out[k] = Math.round(v * mul + Math.max(least(k), v * grow.flat) * low + Math.max(least(k), v * G.plus) * high);
   }
   if (profile && profile.flat && Number.isInteger(profile.flat.spdFlat)) out.spdFlat = beatQuestGearOrderOf(profile.flat, 'spdFlat');
   return out;
@@ -3544,22 +3556,22 @@ const beatQuestPlusMul = (plus) => 1 + BEAT_QUEST_FORGE.stepUp * Math.max(0, Mat
 // 刻印は持ち物に書いた値をそのまま保持し、戦闘へ換算する時だけひかえめにする。
 // 装備の比較表示にも同じ換算を使う。無効な刻印や効果未実装の刻印は 0 (%)。
 const BEAT_QUEST_INSC_BATTLE_RATE = 1 / 6;
-const beatQuestInscBattlePct = (insc, it = {}) => {
+const beatQuestInscBattlePct = (insc, it = {}, grow = BEAT_QUEST_GEAR_GROW) => {
   const d = insc && BEAT_QUEST_INSC_BY_ID[insc.id];
   if (!d || !d.fx || !Number.isFinite(insc.v) || insc.v <= 0) return 0;
   const stars = Math.max(0, Math.min(BEAT_QUEST_FORGE.starMax - 1, (Number(it && it.star) || 1) - 1));
-  const mul = beatQuestPlusMul(it && it.plus) * (1 + BEAT_QUEST_FORGE.inscStarUp * stars);
+  const mul = beatQuestPlusMul(it && it.plus) * (1 + BEAT_QUEST_FORGE.inscStarUp * stars) * beatQuestGearRankMul(it, grow.insc);
   return Math.round(Math.min(d.max, insc.v) * mul * BEAT_QUEST_INSC_BATTLE_RATE * 10) / 10;
 };
-// 1品の効き目(強化こみ)
-const beatQuestItemFx = (it) => {
+// 1品の効き目(強化こみ)。grow … 伸びの表(今週のボスは BEAT_QUEST_GEAR_GROW_WEEK)
+const beatQuestItemFx = (it, grow = BEAT_QUEST_GEAR_GROW) => {
   const b = it && BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b) return {};
-  const mul = beatQuestGearBaseFxMul(it), fx = beatQuestArmorFlatOf(it);
+  const mul = beatQuestGearBaseFxMul(it, grow), fx = beatQuestArmorFlatOf(it, grow);
   for (const [k, v] of Object.entries(b.fx)) fx[k] = BEAT_QUEST_PLUS_KEYS.includes(k) && v > 0 ? Math.round(v * mul * 1000) / 1000 : v;
   const profile = beatQuestArmorProfileFor(it);
   if (profile && profile.fx && Number.isFinite(profile.fx.hateBias)) fx.hateBias = beatQuestGearOrderOf(profile.fx, 'hateBias');
   // 刻印は換算してから土台の数字に足す(強化・進化は換算の中)。
-  for (const x of Array.isArray(it.insc) ? it.insc : []) { const d = BEAT_QUEST_INSC_BY_ID[x.id]; if (d && d.fx) fx[d.fx] = Math.round(((fx[d.fx] || 0) + beatQuestInscBattlePct(x, it) / 100) * 1000) / 1000; }
+  for (const x of Array.isArray(it.insc) ? it.insc : []) { const d = BEAT_QUEST_INSC_BY_ID[x.id]; if (d && d.fx) fx[d.fx] = Math.round(((fx[d.fx] || 0) + beatQuestInscBattlePct(x, it, grow) / 100) * 1000) / 1000; }
   return fx;
 };
 const beatQuestCanEnhance = (it) => { const b = it && BEAT_QUEST_GEAR_BY_ID[it.base]; return !!b && (beatQuestArmorTierOf(it) > 0 || BEAT_QUEST_PLUS_KEYS.some((k) => b.fx[k] > 0) || (Array.isArray(it.insc) && it.insc.some((x) => BEAT_QUEST_INSC_BY_ID[x.id] && BEAT_QUEST_INSC_BY_ID[x.id].fx))); };
@@ -3710,14 +3722,14 @@ const beatQuestSetsOn = (loadout, gear, memberKey) => {
 // 効き目のうち、重ねると足す物(ほかは付けた物の値)。共通の5枠(39-beat-gear-common.jsx の beatGearCommonFx)も同じ決まりで数える
 const BEAT_QUEST_FX_SUM_KEYS = Object.freeze(['atk', 'hp', 'atkFlat', 'hpFlat', 'defFlat', 'spdFlat', 'hateBias', 'drop', 'foeHurt', 'guardUp', 'holdUp', 'flickUp', 'outerUp', 'marvUp', 'fullUp', 'greatUp', 'tapUp', 'gutsStart', 'gutsCap', 'gutsRound', 'lifeRound']);
 // 隊員1体が付けている装備の効き目をまとめる(数は足し、ほかは付けた物の値)。セットの効き目もここで足す
-const beatQuestGearFx = (loadout, gear, memberKey) => {
+const beatQuestGearFx = (loadout, gear, memberKey, grow = BEAT_QUEST_GEAR_GROW) => {
   const slots = (loadout && loadout[memberKey]) || {};
   const byUid = new Map((gear && gear.items ? gear.items : []).map((it) => [it.uid, it]));
   const fx = {};
   const add = (k, v) => { fx[k] = BEAT_QUEST_FX_SUM_KEYS.includes(k) ? (fx[k] || 0) + v : v; };
   for (const s of BEAT_QUEST_GEAR_SLOTS) {
     const it = byUid.get(slots[s.id]); const b = it && BEAT_QUEST_GEAR_BY_ID[it.base]; if (!b) continue;
-    for (const [k, v] of Object.entries(beatQuestItemFx(it))) add(k, v);
+    for (const [k, v] of Object.entries(beatQuestItemFx(it, grow))) add(k, v);
   }
   for (const on of beatQuestSetsOn(loadout, gear, memberKey)) {
     const d = BEAT_QUEST_SET_BY_ID[on.id];
