@@ -56,6 +56,8 @@ const ASSET_RECENT_SONG_LIMIT = 12;
 const ASSET_PLAY_SCREENS = new Set(['BATTLE', 'BATTLE_TUTORIAL', 'RPG_DEBUG_BATTLE', 'CARD_BATTLE', 'CARD_PACK_OPEN', 'RHYTHM_PLAY', 'RHYTHM_MASU_BEAT', 'RHYTHM_MULTI']);
 const ASSET_PLAY_PARTS = '[data-beat-quest],[data-beat-quest-battle],[data-beat-quest-cap],[data-beat-quest-map],[data-event-story],[data-xmas-novel="read"],[data-msa-stagebox]';
 const ASSET_PLAY_REST_MS = 3000;  // 遊び終わってから、続きを取り始めるまで(結果の画面などの絵が先)
+// 取れなかった物を取り直すまでの間。3回続けてだめなら「取れなかった」に数える(曲は、届いた量が増えていれば数え直す=細い回線でも少しずつ進む)
+const ASSET_RETRY_WAITS = [3000, 10000, 30000];
 const ASSET_WANT_MAX_MS = 10000;  // 画面の絵を待つのは、ここまで(読めない絵が1枚あるだけで、ずっと止まらないように)
 
 const normalizeAssetCacheSettings = (raw) => {
@@ -233,25 +235,48 @@ const ASSET_CACHE = (() => {
     emit();
     let next = 0, lastRecount = Date.now();
     const again = []; // 遊び始めて途中でやめた物
+    const later = []; // 取れなかったので、間をあけて取り直す物 { item, at }
+    const tried = new Map(); // パス → { n: 続けてだめだった数, got: 届いていた量 }
+    const open = new Map();  // 始めて、まだ終わっていない物。曲の途中まで届いた分も、進み具合に足す
+    let full = 0;
+    const count = () => { let sum = full; for (const [path, f] of open) sum += Math.min(f.size, MH_ASSET_NET.gotOf(path, f.v)); const moved = sum !== j.bytesDone; j.bytesDone = sum; return moved; };
+    const beat = setInterval(() => { if (count()) emit(); }, 1000);
+    const retry = (item, e) => {
+      const [path, f] = item, t = tried.get(path) || { n: 0, got: 0 }, got = MH_ASSET_NET.gotOf(path, f.v);
+      if (got > t.got) { t.got = got; t.n = 0; }
+      const gone = /^HTTP 4/.test(String(e && e.message)); // 無いと言われた物は、1回だけ確かめ直す
+      if (t.n >= (gone ? 1 : ASSET_RETRY_WAITS.length) && navigator.onLine !== false) return false; // つながっていない間は、数えずに待つ
+      later.push({ item, at: Date.now() + ASSET_RETRY_WAITS[Math.min(t.n, ASSET_RETRY_WAITS.length - 1)] });
+      t.n++; tried.set(path, t);
+      return true;
+    };
+    const pick = () => {
+      if (again.length) return again.pop();
+      const at = later.findIndex((x) => x.at <= Date.now());
+      return at >= 0 ? later.splice(at, 1)[0].item : next < todo.length ? todo[next++] : null;
+    };
     const worker = async () => {
-      while (!j.cancel && !j.error && (again.length || next < todo.length)) {
-        if (held() || wanting()) { await new Promise(r => setTimeout(r, 500)); continue; }
-        const item = again.length ? again.pop() : todo[next++], [path, f] = item;
+      while (!j.cancel && !j.error && j.done < j.total) {
+        const item = held() || wanting() ? null : pick();
+        if (!item) { await new Promise(r => setTimeout(r, 500)); continue; }
+        const [path, f] = item;
+        open.set(path, f);
         try {
           if (await keepFile(cache, path, f) === 'stopped') { again.push(item); continue; }
-          j.bytesDone += f.size;
+          full += f.size;
         } catch (e) {
           if (e && (e.name === 'QuotaExceededError' || /quota/i.test(String(e.message)))) j.error = 'quota';
+          else if (retry(item, e)) continue;
           else j.failed++;
         }
-        j.done++;
-        emit();
+        open.delete(path); j.done++;
+        count(); emit();
         // ほかのまとまり(全部など)と使っている容量の表示も、2秒ごとに数え直す
         if (Date.now() - lastRecount > 2000) { lastRecount = Date.now(); refreshStatus(); }
       }
     };
     // 3本ずつ並べて取る(多すぎると、遊んでいる画面の読み込みが詰まる)
-    await Promise.all([worker(), worker(), worker()]);
+    try { await Promise.all([worker(), worker(), worker()]); } finally { clearInterval(beat); MH_ASSET_NET.forgetHalves(); }
     if (job === j) job = null;
     await refreshStatus();
     return !j.cancel && !j.error && !j.failed;
@@ -275,6 +300,7 @@ const ASSET_CACHE = (() => {
   // ---- 自動の前もって落とし ----
   const autoQueue = [];
   const autoQueued = new Set();
+  const autoTried = new Map(); // 届かなかった曲 → 取り直した数(1回の起動に3回まで)
   let autoTimer = null, autoBusy = false, autoSpent = 0;
   const connectionKind = () => {
     const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
@@ -310,7 +336,11 @@ const ASSET_CACHE = (() => {
         try {
           if (await keepFile(cache, path, f) === 'stopped') { autoQueue.unshift(path); break; }
           autoSpent += f.size;
-        } catch (e) { if (/^HTTP /.test(String(e && e.message))) continue; break; }
+        } catch (e) {
+          if (/^HTTP /.test(String(e && e.message))) continue;
+          const n = autoTried.get(path) || 0; if (e && e.again && n < 3) { autoTried.set(path, n + 1); autoQueue.push(path); }
+          break;
+        }
         // 1つずつ、間をあけて取る(通信を占有しない)
         await new Promise(r => setTimeout(r, 600));
       }

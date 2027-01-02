@@ -117,6 +117,14 @@
 - 曲の音源は、ドライバーくんの `loadBuffer` が `audio/…mp3?v=<AUDIO_CACHE_KEYS>` で取る。SW の鍵も同じ形なので、
   前もって入れた曲はそのまま当たる。`14-audio.jsx` と `30-rhythm-play.jsx` はこの仕組みからは触らない。
 
+## まとめてダウンロードの取り直し(2027-01-02)
+
+- 届かなかった物は、同じダウンロードの中で 3・10・30秒あけて取り直す(`ASSET_RETRY_WAITS`)。続けて3回だめなら「取れなかった」に数える。
+  無いと言われた物(HTTP 4xx)は1回だけ確かめ直す。つながっていない間(`navigator.onLine === false`)は数えずに待つ
+- 曲は続きから取る(`ASSET_STORAGE.md`)。届いた量が増えていれば、だめだった数を0に戻す(細い回線でも少しずつ進む)
+- 進み具合 `job.bytesDone` には、曲の途中まで届いた分も足す(1秒ごと)
+- 検査: `node tools/boot/download-retry-check.js`
+
 ## iPhone(Safari・ホーム画面に追加したアプリ)の容量と消される場合
 
 調べた結果(WebKit「Updates to Storage Policy」、MDN「Storage quotas and eviction criteria」、2026-10-11):
