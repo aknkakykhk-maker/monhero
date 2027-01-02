@@ -25,22 +25,25 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, fresh, until, c
     await fresh(5); await until('ally'); await calm();
   }
   if (on('wear')) {
+    let sp9 = 'Mocchi'; // いま見ている子
     // kind … arm 武器だけの1枚 / wear 武器と装備を着けた1枚 / full 選ぶ画面の全身
-    const one = (kind, ms) => ev(async ([kind, ms]) => {
-      const m = BEAT_QUEST_STORE.get().battle.members.find((x) => x.sp === 'Mocchi'), C = [0, 0, 1, 1], arm = BEAT_QUEST_WIELD.look(m, (m.techs || [])[0]), src = msaStandSrc('Mocchi'); if (!arm || !arm.art) return { none: true };
-      if (kind === 'full') { const p = beatQuestBakeArt('body', 'Mocchi', [], 300, false, arm), u = await Promise.race([p, new Promise((ok) => setTimeout(() => ok(''), ms))]); await new Promise((ok) => setTimeout(ok, 30)); return { url: !!u, kept: [...beatQuestArtCache.values()].includes(p) }; }
+    const one = (kind, ms) => ev(async ([kind, ms, sp]) => {
+      const m = BEAT_QUEST_STORE.get().battle.members.find((x) => x.sp === sp), C = [0, 0, 1, 1], arm = BEAT_QUEST_WIELD.look(m, (m.techs || [])[0]), src = msaStandSrc(sp); if (!arm || !arm.art) return { none: true };
+      if (kind === 'full') { const p = beatQuestBakeArt('body', sp, [], 300, false, arm), u = await Promise.race([p, new Promise((ok) => setTimeout(() => ok(''), ms))]); await new Promise((ok) => setTimeout(ok, 30)); return { url: !!u, kept: [...beatQuestArtCache.values()].includes(p) }; }
       const ask = () => (kind === 'arm' ? BEAT_QUEST_WIELD.still(arm, C, () => {}, src) : BEAT_QUEST_WEAR_IN.prep(m, arm, C, () => {}, src)), v = ask(); if (!v) return { none: true };
       for (let t = 0; t < ms && !v.url; t += 50) await new Promise((ok) => setTimeout(ok, 50)); return { url: !!v.url, kept: (kind === 'arm' ? [...BEAT_QUEST_WIELD.stills.values()] : [...BEAT_QUEST_WEAR_PREPS.values()]).includes(v) };
-    }, [kind, ms]);
+    }, [kind, ms, sp9]);
     const wipe = () => ev(() => { BEAT_QUEST_WIELD.stills.clear(); BEAT_QUEST_WEAR_PREPS.clear(); beatQuestArtCache.clear(); beatQuestArtDone.clear(); });
-    for (const [kind, what] of [['arm', '武器を持った体'], ['wear', '装備を着けた体'], ['full', '選ぶ画面の全身']]) {
+    // 武器の持ち方がちがう3体: モッチー(手。腕を抜いた体を別に描く)・スエゾー(しっぽ。体ごと1枚)・ライガー(口。体に武器を重ねるだけ)。後ろの2体は、元の絵を見る所だけが守っている
+    for (const [sp, kind, name] of [['Mocchi', 'モッチー'], ['Suezo', 'スエゾー'], ['Tiger', 'ライガー']].flatMap(([a, b]) => [['arm', '武器を持った体'], ['wear', '装備を着けた体'], ['full', '選ぶ画面の全身']].map(([k, w]) => [a, k, `${b}・${w}`]))) {
+      sp9 = sp; const what = name;
       for (const [how, o] of [['空', { re: kind === 'full' ? `${BODY}|^blob:|^data:` : BODY }], ['届かない', { fail: BODY }]]) {
         if (kind === 'full' && how === '届かない') continue; // 全身の読み込みは別の入口(beat-quest-foe-art-check.js・sure-art-check.js が見る)
         await wipe(); await hole(o); const a = await one(kind, 2500), n = await holes(); if (a.none) { must(false, `${what}: 控えを作る入口が見つからない`); break; }
         must(n > 0 && !a.url && !a.kept, `${what}: 体の絵が${how}時、体の無い絵を控えに残さない ${JSON.stringify(a)}(${n}回)`);
         await hole({}); const b = await one(kind, 8000); must(b.url && b.kept, `${what}: 次に描けたら、正しい絵ができて控えに入る ${JSON.stringify(b)}`);
       }
-      if (kind === 'full') continue; await wipe(); await hole({ hold: BODY }); const s = await one(kind, 700); must(!s.url, `${what}: 体の絵が遅い間は、武器や装備だけを先に出さない`); await hole({}); const e = await one(kind, 8000); must(e.url && e.kept, `${what}: 遅れて届いたら出る ${JSON.stringify(e)}`);
+      if (kind === 'full' || sp !== 'Mocchi') continue; await wipe(); await hole({ hold: BODY }); const s = await one(kind, 700); must(!s.url, `${what}: 体の絵が遅い間は、武器や装備だけを先に出さない`); await hole({}); const e = await one(kind, 8000); must(e.url && e.kept, `${what}: 遅れて届いたら出る ${JSON.stringify(e)}`);
     }
     await wipe();
   }
@@ -68,6 +71,18 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, fresh, until, c
     else {
       must(a.first && a.second, `モンサクの大会: ふつうの時は、途中の子に替わっても続く ${JSON.stringify(a)}`);
       const b = await run('[Ss]uezo'); must(b.load && b.first && b.n > 0 && !b.second, `モンサクの大会: 途中から出る子の体が空なら、今までの画面へ戻す ${JSON.stringify(b)}`);
+      // わざと切り抜きを持たない型(「なめる」など)も、ふつうの型も、ボスの舞台が組める。空と間違えると、その技だけ動く演出が出なくなる
+      const f = await ev(async () => {
+        for (const sp of Object.keys(ALL_PLAYER_MONSTERS)) await msxFxLoadMoves(sp).catch(() => {}); await beatQuestFoesLoad(); const M = MSX_FX_MOVES.bqfoe, seen = new Map(), bad = []; let none = 0;
+        for (const k of Object.getOwnPropertyNames(M)) { let L = null; try { L = M[k] && M[k].limbs; } catch (_) { /* 行でない物 */ } if (L && !seen.has(L)) seen.set(L, k); }
+        for (const [limbs, name] of seen) {
+          if (limbs.cut) { const t = msxFxTrim(await msxFxLoadImg(BEAT_QUEST_STORY_BOSS_ART[5].body)); if (limbs.cut(t.im, limbs, t.box).body.width <= 2) none++; }
+          const box = document.createElement('div'); box.innerHTML = '<canvas></canvas><div></div>'; document.body.append(box); const fr = { d: 1, act: { A: 0, B: 0 }, hp: { A: [1000], B: [1000] }, g: { A: 50, B: 50 } };
+          const g = msxFxEngine(box.querySelector('canvas'), box.lastChild, box, { venue: 'debut', teams: { A: { members: [{ species: 'Mocchi', name: '' }] }, B: { members: [{ species: 'Suezo', name: '', src: BEAT_QUEST_STORY_BOSS_ART[5].body, limbs }] } }, log: [{ ev: 'start', aMoves: [[]], bMoves: [[]] }], frames: [fr], w: 390, h: 400, shake: 0 }); if (!(await g.load())) bad.push(name); g.free(); box.remove();
+        }
+        return { bad, n: seen.size, none };
+      });
+      must(!f.bad.length && f.n > 3 && f.none > 0, `ボスの技: どの型でも舞台が組める ${JSON.stringify(f)}`);
       const c = await run('[Gg]olem'); must(!c.load && c.n > 0, `モンサクの大会: はじめの子の体が空なら、舞台を使わない ${JSON.stringify(c)}`);
     }
   }
