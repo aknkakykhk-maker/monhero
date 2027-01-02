@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ビートクエストの立ち絵の待機の動き(39-beat-quest-idle.jsx)を、全部の種族で確かめる。先に node tools/build.js
-//   node tools/mode/beat-quest-idle-shots.js --out <dir> [--size 390x844] [--bare(装備なし)] [--sets 0-10(3体ずつの組の番号)] [--zoom 5] [--gear 0〜2(装備の組をずらす)] [--arm hammer,sword,whip] [--sp Pixie,Golem,Pandora(この3体だけ)] [--loop 8(動画の元を、30コマ/秒(--rate)で loop-組/ へ。秒)] [--pose 0.15,0.6(1周の中のその所だけを撮る)] [--quick(写真を撮らず、数だけ測る)] [--soak(開いたまま・隊を何度も替えた時に、絵とメモリがたまらないか)]
+//   node tools/mode/beat-quest-idle-shots.js --out <dir> [--size 390x844] [--bare(装備なし)] [--sets 0-10(3体ずつの組の番号)] [--zoom 5] [--gear 0〜2(装備の組をずらす)] [--arm hammer,sword,whip] [--sp Pixie,Golem,Pandora(この3体だけ)] [--loop 8(動画の元を、30コマ/秒(--rate)で loop-組/ へ。秒)] [--pose 0.15,0.6(1周の中のその所だけを撮る)] [--quick(写真を撮らず、数だけ測る)] [--soak(開いたまま・隊を何度も替えた時に、絵とメモリがたまらないか)] [--ship(配信のままの印で、BEAT_QUEST_IDLE_READY の種族だけが動くか。--sets で分けて並べられる)]
 //   入口に3体ずつ立たせ、①入れ替わる前と後の絵の差 ②揺れの両はし(いちばん大きく動いた所)で、体にすき間・端の見切れ・となりとの重なりが出ないか を測り、両はしの拡大の写真を置く
 //   保存は撮るブラウザの中だけ・通信は止める
 'use strict';
@@ -69,6 +69,13 @@ const src = fs.readFileSync(path.join(__dirname, 'beat-quest-wield-place-shots.j
       await put(SETS[2]); await page.waitForTimeout(5000); const a = await see('開いた直後'); await page.waitForTimeout(25000); const b = await see('25秒そのまま');
       for (let i = 0; i < 24; i++) { await put(SETS[i % 11]); await page.waitForTimeout(700); } await put(SETS[2]); await page.waitForTimeout(5000); const c = await see('隊を24回替えた後'); for (let i = 0; i < 12; i++) { await put(SETS[i % 11]); await page.waitForTimeout(700); } await put(SETS[2]); await page.waitForTimeout(5000); const d = await see('さらに12回替えた後');
       for (const [ok, t] of [[b.js - a.js < 6 && b.anim <= a.anim && b.url === a.url, '開いたままでは増えない'], [c.refs === 3 && d.refs === 3 && d.on === 3, '動かすのは、出ている3体だけ'], [d.url <= c.url + 12 && d.js - c.js < 12, '替え続けても、たまり続けない']]) { if (!ok) bad++; console.log(`${ok ? 'OK' : 'NG'}: ${t}`); }
+    }
+    if (has('--ship')) { // 配信のままの印で、動くのは BEAT_QUEST_IDLE_READY の種族だけか。ほかは切り分けもしないか
+      await page.evaluate(() => { delete window.__mhBqIdle; }); const ready = await page.evaluate(() => [...BEAT_QUEST_IDLE_READY]), seen = {}, SPS = [...new Set(USE.flatMap(([, l]) => l))];
+      for (const [, S] of USE) { await page.evaluate((S) => BEAT_QUEST_STORE.update((x) => ({ starter: { ...x.starter, pick: S[0], joined: S.slice(1) }, party: { ...x.party, members: S.map((sp) => ({ sp, exp: 900 })) } })), S); await page.waitForTimeout(6000);
+        for (const v of await page.evaluate(() => [...document.querySelectorAll('[data-rhythm-hub-party] img[data-bq-stand-art]')].map((im) => { const o = beatQuestIdleBox.get(im.src), b = im.parentElement.querySelector('[data-bq-idle]'), e = [im, ...(b ? [b, ...b.querySelectorAll('*')] : [])]; return { sp: o && o.sp, worn: im.hasAttribute('data-wield'), cut: !!(o && o.job), moves: e.reduce((n, x) => n + x.getAnimations().filter((a) => a.__bqIdle).length, 0) }; }))) seen[v.sp] = v; }
+      const ok = SPS.every((sp) => seen[sp] && seen[sp].worn === !BARE && (seen[sp].moves > 0) === ready.includes(sp) && (ready.includes(sp) || !seen[sp].cut)); if (!ok) bad++;
+      console.log(`${ok ? 'OK' : 'NG'}: 動いたのは ${SPS.filter((sp) => seen[sp] && seen[sp].moves).join('・')} / 切り分けたのは ${SPS.filter((sp) => seen[sp] && seen[sp].cut).join('・')} / 見たのは ${SPS.length}種族のうち ${Object.keys(seen).length}${ok ? '' : ' ' + JSON.stringify(seen)}`); process.exitCode = bad ? 1 : 0; return;
     }
     for (const [n, sps] of has('--soak') || has('--cost') || has('--slow') || has('--tasks') ? [] : USE) {
       await page.evaluate(async (S) => { await BEAT_QUEST_STORE.update((x) => ({ starter: { ...x.starter, pick: S[0], joined: S.slice(1) }, party: { ...x.party, members: S.map((sp) => ({ sp, exp: 900 })) } })); }, sps);

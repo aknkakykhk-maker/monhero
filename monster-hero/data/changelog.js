@@ -40,7 +40,7 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
-    date: "2027-01-02 10:55", type:'update', releaseFlag:'fxBundle', group:'rhythm', helpId:'beat-quest', title:'立っているモンスターが動きます', status:'new',
+    date: "2027-01-02 12:14", type:'update', releaseFlag:'fxBundle', group:'rhythm', helpId:'beat-quest', title:'立っているモンスターが動きます', status:'new',
     items:[
       'ビートクエストの入口・ステータス・お話などで、立っているモッチー・ライガー・スエゾーが動くようになりました。',
       'モッチーは跳ね、ライガーは首をふってしっぽを大きく振り、スエゾーは体をかしげます。体の後ろに下がるマントも揺れます。',
