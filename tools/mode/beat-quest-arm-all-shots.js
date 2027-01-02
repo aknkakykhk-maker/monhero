@@ -33,7 +33,7 @@ const TIER = [1, 5, 9, 13]; // 装備ランク4つごとに技ランクが1つ�
     const NG = out.filter((v) => v[1]); console.log(`相棒選び ${W}x${H}: ${big}体・はみ出し ${NG.length}`, NG.map((v) => v.join(' ')).join(' / '), errs.length ? errs : ''); await br.close(); srv.close(); process.exitCode = NG.length || errs.length || big !== 31 ? 1 : 0; return;
   }
   // 一覧を、撮る行 [種族, 武器, 系統, 技ランク, 技の名前, 動き] に直す
-  let rows = await p0.evaluate((L) => L.flatMap((s) => { const [sp, key, rank] = s.split(':'), T = BEAT_QUEST_ARM_TRIAL[sp]; return Object.keys(T).filter((k) => (key === '*' ? beatQuestArmCan(sp, k.slice(0, -1)) : k === key)).flatMap((k) => [1, 2, 3, 4].filter((r) => (!rank || Number(rank) === r) && T[k][r + 1][1] > 0).map((r) => { const nm = T[k][r + 1][0], v = beatQuestBoutMoveOf(sp, nm, false, ''); return [sp, k.slice(0, -1), Number(k.slice(-1)), r, nm, v ? v[1] : '']; })); }), opt('--list', '').split(','));
+  let rows = await p0.evaluate((L) => L.flatMap((s) => { const [sp, key, rank] = s.split(':'), T = BEAT_QUEST_ARM_TRIAL[sp]; return Object.keys(T).filter((k) => (key === '*' ? beatQuestArmCan(sp, k.slice(0, -1)) : k === key)).flatMap((k) => [1, 2, 3, 4].filter((r) => (!rank || Number(rank) === r) && T[k][r + 1][1] > 0).map((r) => { const nm = T[k][r + 1][0], v = beatQuestBoutMoveOf(sp, nm, false, '', 'wa:'); return [sp, k.slice(0, -1), Number(k.slice(-1)), r, nm, v ? v[1] : '']; })); }), opt('--list', '').split(','));
   if (has('--uniq')) rows = rows.filter(([sp, , , , , mv]) => !seen.has(`${sp}/${mv}`) && seen.add(`${sp}/${mv}`)); console.log(`${rows.length}技`);
   const job = async (page, q) => {
     for (let x = q.shift(); x; x = q.shift()) {

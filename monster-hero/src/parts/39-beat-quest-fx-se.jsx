@@ -62,7 +62,7 @@ const beatQuestSeNow = (src, opts, mem, waitMs = BEAT_QUEST_SE_WAIT_MS) => {
 // 1つの技に要る音(前の場面で出る技だけ。サクセスの舞台で描ける技は空。その分は BEAT_QUEST_BOUT.seOf)
 //   late … 真なら、サクセスの舞台で描ける技でも返す(舞台が間に合わず、前の場面で出す時の音)
 const beatQuestFxSeOf = (b, m, id, late = false) => {
-  const need = new Set(), foe = m === b.foe, t = beatQuestShownTech(b, m, id); if (!t || (!late && typeof msxFxEngine === 'function' && ALL_PLAYER_MONSTERS[b.members[0].sp] && beatQuestBoutMoveOf(m.sp, t.name, foe, m.look))) return need;
+  const need = new Set(), foe = m === b.foe, t = beatQuestShownTech(b, m, id); if (!t || (!late && typeof msxFxEngine === 'function' && ALL_PLAYER_MONSTERS[b.members[0].sp] && beatQuestBoutMoveOf(m.sp, t.name, foe, m.look, id))) return need;
   ['w-2', 'w-3', 'mb-bt2-crit', 'ko-shake', ...(foe ? ['foe-wave', 'foe-hit-1', 'foe-hit-2', 'foe-hit-3'] : [])].forEach((n) => need.add(n)); const a = beatQuestFxActOf(m.sp, t.name, foe && !(beatQuestTechsOf(m.sp) || []).some((x) => x.name === t.name) ? 'bq-story-' : id, beatQuestElOf(m.sp)); if (!a) return need;
   const w = beatQuestFxWhat(a.act, t.name); for (const lv of [1, 2]) for (const n of [1, 2]) beatQuestSeHit(w, lv, n).forEach(([name]) => need.add(name));
   const bit = (w.bits || []).map((x) => BEAT_QUEST_SE.bits[x]).find(Boolean); if (bit) need.add(`bit-${bit}`); return need;

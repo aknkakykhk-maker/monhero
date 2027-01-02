@@ -81,10 +81,10 @@ const beatQuestRip = (x, P, w, sd, [glow, d0, d1, d2, m0, m1, m2, h0, h1] = BEAT
 // 味方の技を、ビートクエストだけの振り付けへ替える表 { 種族: [data/bout-moves/ のファイル, 技の名前…] }。サクセスの振り付け(公開中)は変えない。敵として出る時は、今までの振り付けのまま
 //   ファイルの中の名前は 'bq:種族・技の名前'(同じ名前の技が、ほかの子とぶつからないように)
 const BEAT_QUEST_BOUT_OWN = Object.freeze({
-  Tiger: ['beat-quest-tiger', '体当たり ひっかき ワンツー かみつき コンビネーション 雷撃 超雷撃 雷撃コンボ 落雷共鳴 冷気弾 ブリザード 突き刺し 終狼咆哮 影撃 空中回転アタック ライジングブースト 氷雷突殺 火の粉蹴り 焔の大狼'.split(' ')],
-  Mocchi: ['beat-quest-mocchi', 'もんた もちき ガッチョ ガッチャー 超ガッチョ さくら吹雪 枝垂ざくら 宵闇ざくら ぺろりん ローリンモッチ 超ローリンモッチ もっちゃん もっさま もっさまん モッチ砲 大モッチ砲 超モッチ砲 素・縦振り 素・ぺったん 素・横なぎ 素・まわし打ち 素・とび打ち 素・突き 素・こぶし 素・連打 素・げんこつ 素・どんどこ 素・はね打ち 素・輪投げ 素・もち玉 素・花びら玉'.split(' ')],
-  Mitarashi: ['beat-quest-mocchi', 'もんた もちき ガッチョ ガッチャー 超ガッチョ さくら吹雪 枝垂ざくら 宵闇ざくら ローリンモッチ 超ローリンモッチ もっちゃん もっさま もっさまん モッチ砲 大モッチ砲 超モッチ砲 素・縦振り 素・ぺったん 素・横なぎ 素・まわし打ち 素・とび打ち 素・突き 素・こぶし 素・連打 素・げんこつ 素・どんどこ 素・はね打ち 素・輪投げ 素・もち玉 素・花びら玉'.split(' ')], // ぺろりんは、口をあける絵が無いので今までのまま
-  Suezo: ['beat-quest-suezo', 'ツバはき しっぽアタック テレパシー かみつき キッス なめる 熱視線 ベロビンタ 歌う 食う 超熱視線 サイコキネシス クロノキネシス ラブインパクト 素・つつき 素・ぽん玉 素・ひとふし'.split(' ')], // テレポートは守りの技なので、この場面では出ない
+  Tiger: ['beat-quest-tiger', '体当たり ひっかき ワンツー かみつき コンビネーション 雷撃 超雷撃 雷撃コンボ 落雷共鳴 冷気弾 ブリザード 突き刺し 終狼咆哮 影撃 空中回転アタック ライジングブースト 氷雷突殺 火の粉蹴り 焔の大狼 素・二の牙 素・ほのお斬り 素・いなずま斬り 素・回り斬り 素・輪まわし'.split(' ')],
+  Mocchi: ['beat-quest-mocchi', 'もんた もちき ガッチョ ガッチャー 超ガッチョ さくら吹雪 枝垂ざくら 宵闇ざくら ぺろりん ローリンモッチ 超ローリンモッチ もっちゃん もっさま もっさまん モッチ砲 大モッチ砲 超モッチ砲 素・縦振り 素・ぺったん 素・横なぎ 素・まわし打ち 素・とび打ち 素・突き 素・こぶし 素・連打 素・げんこつ 素・どんどこ 素・はね打ち 素・輪投げ 素・もち玉 素・花びら玉 素・二段斬り 素・三つ突き 素・突進 素・まわし投げ'.split(' ')],
+  Mitarashi: ['beat-quest-mocchi', 'もんた もちき ガッチョ ガッチャー 超ガッチョ さくら吹雪 枝垂ざくら 宵闇ざくら ローリンモッチ 超ローリンモッチ もっちゃん もっさま もっさまん モッチ砲 大モッチ砲 超モッチ砲 素・縦振り 素・ぺったん 素・横なぎ 素・まわし打ち 素・とび打ち 素・突き 素・こぶし 素・連打 素・げんこつ 素・どんどこ 素・はね打ち 素・輪投げ 素・もち玉 素・花びら玉 素・二段斬り 素・三つ突き 素・突進 素・まわし投げ'.split(' ')], // ぺろりんは、口をあける絵が無いので今までのまま
+  Suezo: ['beat-quest-suezo', 'ツバはき しっぽアタック テレパシー かみつき キッス なめる 熱視線 ベロビンタ 歌う 食う 超熱視線 サイコキネシス クロノキネシス ラブインパクト 素・つつき 素・ぽん玉 素・ひとふし 素・三度切り 素・ころりん打ち 素・くるくる輪 素・ねんりき 素・ぽんぽん玉 素・二段つつき 素・とび刺し 素・とびむち 素・なめる 素・熱視線 素・ねつ光'.split(' ')], // テレポートは守りの技なので、この場面では出ない
 });
 const beatQuestBoutOwnFile = (v) => { const O = v && Object.hasOwn(BEAT_QUEST_BOUT_OWN, v[0]) ? BEAT_QUEST_BOUT_OWN[v[0]] : null; return O && v[1].startsWith(`bq:${v[0]}・`) ? O[0] : ''; };
 // 敵の技と、ボスの体の部品(beat-quest-foe-body.js。敵の技の行にかぶせるので、後に読む)と、仕上げの技(beat-quest-foe-shiage.js)
@@ -105,46 +105,48 @@ const beatQuestFoeGuardLv = (last) => (last.pre ? null : last.rate >= 90 ? 2 : l
 const BEAT_QUEST_ARM_MOTION = Object.freeze({
   Tiger: {
     knuckle: 'ワンツー 体当たり 冷気弾 ライジングブースト'.split(' '),
-    spear1: '冷気弾 体当たり 雷撃コンボ 氷雷突殺'.split(' '),
+    spear1: '冷気弾 体当たり 素・二の牙 氷雷突殺'.split(' '),
     spear2: 'ひっかき 空中回転アタック 冷気弾 突き刺し'.split(' '),
-    spear3: 'ひっかき 冷気弾 雷撃 ブリザード'.split(' '),
-    axe1: '体当たり 火の粉蹴り bq:炎撃 焔の大狼'.split(' '), // 2つめから先は、名前どおりの炎の動き(火の粉蹴り・炎撃・焔の大狼)
-    axe: '体当たり ワンツー 超雷撃 ライジングブースト'.split(' '),
+    spear3: 'ひっかき 冷気弾 素・いなずま斬り ブリザード'.split(' '),
+    axe1: '体当たり 火の粉蹴り 素・ほのお斬り 焔の大狼'.split(' '), // 2つめから先は、名前どおりの炎の動き(火の粉蹴り・ほのお斬り・焔の大狼)
+    axe: '体当たり ワンツー 素・いなずま斬り ライジングブースト'.split(' '),
     claw: 'ひっかき ワンツー コンビネーション 落雷共鳴'.split(' '),
-    katana: 'ひっかき 影撃 超雷撃 氷雷突殺'.split(' '),
-    scythe: 'かみつき 影撃 雷撃コンボ 終狼咆哮'.split(' '),
-    chakram: '冷気弾 影撃 空中回転アタック ブリザード'.split(' '),
-    greatsword: '体当たり かみつき 空中回転アタック 終狼咆哮'.split(' '),
-    dagger: 'ひっかき 影撃 雷撃コンボ 氷雷突殺'.split(' '),
+    katana: 'ひっかき 影撃 素・いなずま斬り 氷雷突殺'.split(' '),
+    scythe: 'かみつき 影撃 素・二の牙 終狼咆哮'.split(' '),
+    chakram: '冷気弾 影撃 素・輪まわし ブリザード'.split(' '),
+    greatsword: '体当たり かみつき 素・回り斬り 終狼咆哮'.split(' '),
+    dagger: 'ひっかき 影撃 素・二の牙 氷雷突殺'.split(' '),
     default: '体当たり ワンツー コンビネーション ライジングブースト'.split(' '),
   },
   Mocchi: {
     cannon: 'モッチ砲 素・もち玉 素・花びら玉 超モッチ砲'.split(' '),
     knuckle: '素・こぶし 素・連打 素・げんこつ もっさまん'.split(' '),
-    spear1: 'もんた ローリンモッチ 超ローリンモッチ 超モッチ砲'.split(' '),
-    spear2: 'もんた 素・突き モッチ砲 大モッチ砲'.split(' '),
-    spear3: '素・突き ぺろりん ローリンモッチ 超ローリンモッチ'.split(' '),
-    sword: 'もんた ガッチョ ガッチャー 超ガッチョ'.split(' '),
+    spear1: 'もんた ローリンモッチ 素・突進 超モッチ砲'.split(' '),
+    spear2: 'もんた 素・突き 素・三つ突き 大モッチ砲'.split(' '),
+    spear3: '素・突き ぺろりん 素・三つ突き 超ローリンモッチ'.split(' '),
+    sword: 'もんた ガッチョ 素・二段斬り 超ガッチョ'.split(' '),
     stick: 'もんた 素・どんどこ 素・はね打ち 宵闇ざくら'.split(' '),
-    chakram: 'ローリンモッチ 素・輪投げ 超ローリンモッチ 超モッチ砲'.split(' '),
+    chakram: 'ローリンモッチ 素・輪投げ 素・まわし投げ 超モッチ砲'.split(' '),
     hammer: '素・縦振り 素・ぺったん 素・とび打ち もっさまん'.split(' '),
     axe: 'もんた 素・縦振り 素・とび打ち もっさまん'.split(' '),
     greatsword: 'もんた 素・横なぎ 素・まわし打ち もっさまん'.split(' '),
     default: 'もんた もちき 素・まわし打ち もっさまん'.split(' '),
   },
   Suezo: {
-    cannon: 'ツバはき 素・ぽん玉 熱視線 超熱視線'.split(' '),
+    cannon: 'ツバはき 素・ぽん玉 素・ぽんぽん玉 超熱視線'.split(' '),
     mirror: 'テレパシー キッス 素・ひとふし 食う'.split(' '),
-    spear1: 'ツバはき なめる ベロビンタ 超熱視線'.split(' '),
-    spear2: 'ツバはき 素・つつき 熱視線 ベロビンタ'.split(' '),
-    spear3: 'しっぽアタック ツバはき なめる 食う'.split(' '),
-    staff: '熱視線 テレパシー サイコキネシス ラブインパクト'.split(' '),
-    sword: 'なめる しっぽアタック 熱視線 超熱視線'.split(' '),
-    whip: 'ツバはき なめる ベロビンタ 超熱視線'.split(' '),
-    dagger: 'ツバはき かみつき ベロビンタ 熱視線'.split(' '),
-    baton: 'テレパシー 素・ひとふし サイコキネシス ラブインパクト'.split(' '),
-    hammer: 'しっぽアタック かみつき サイコキネシス 食う'.split(' '),
-    chakram: 'テレパシー キッス サイコキネシス クロノキネシス'.split(' '),
+    spear1: 'ツバはき 素・なめる 素・二段つつき 超熱視線'.split(' '),
+    spear2: 'ツバはき 素・つつき 素・二段つつき ベロビンタ'.split(' '),
+    spear3: 'しっぽアタック ツバはき 素・なめる 食う'.split(' '),
+    staff1: '素・ねつ光 テレパシー 素・熱視線 ラブインパクト'.split(' '),
+    staff: '素・ねつ光 テレパシー 素・ねんりき ラブインパクト'.split(' '),
+    sword: '素・なめる しっぽアタック 素・三度切り 超熱視線'.split(' '),
+    whip: 'ツバはき 素・なめる 素・とびむち 超熱視線'.split(' '),
+    dagger: 'ツバはき かみつき 素・とび刺し 熱視線'.split(' '),
+    baton: 'テレパシー 素・ひとふし 素・ねんりき ラブインパクト'.split(' '),
+    hammer: 'しっぽアタック かみつき 素・ころりん打ち 食う'.split(' '),
+    chakram: 'テレパシー キッス 素・くるくる輪 クロノキネシス'.split(' '),
+    fan: 'しっぽアタック テレパシー 素・ねんりき クロノキネシス'.split(' '),
     default: 'しっぽアタック テレパシー 熱視線 クロノキネシス'.split(' '),
   },
 });
@@ -158,7 +160,7 @@ const beatQuestArmMotion = (sp, name) => {
   }
   return '';
 };
-const beatQuestBoutMoveOf = (sp, tech, foe, look) => { const v = beatQuestBoutMoveBase(sp, tech, foe, look), O = !foe && v && Object.hasOwn(BEAT_QUEST_BOUT_OWN, v[0]) ? BEAT_QUEST_BOUT_OWN[v[0]] : null; if (O && O[1].includes(String(tech))) return [v[0], `bq:${v[0]}・${tech}`, false]; /* 似た技を借りる名前でも、その名前の振り付けがあればそちら(氷雷突殺) */ return O && O[1].includes(v[1]) ? [v[0], `bq:${v[0]}・${v[1]}`, v[2]] : v; };
+const beatQuestBoutMoveOf = (sp, tech, foe, look, id = '') => { const v = beatQuestBoutMoveBase(sp, tech, foe, look), O = !foe && v && Object.hasOwn(BEAT_QUEST_BOUT_OWN, v[0]) ? BEAT_QUEST_BOUT_OWN[v[0]] : null; if (O && O[1].includes(String(tech)) && !(/^wa:/.test(String(id)) && v[1].startsWith('素・')) /* 武器の技ランク3は、名前が素の技と同じでも、武器で当てる素朴な動き(社長 r1226-819) */) return [v[0], `bq:${v[0]}・${tech}`, false]; /* 似た技を借りる名前でも、その名前の振り付けがあればそちら(氷雷突殺) */ return O && O[1].includes(v[1]) ? [v[0], `bq:${v[0]}・${v[1]}`, v[2]] : v; };
 const beatQuestBoutMoveBase = (sp, tech, foe, look) => {
   const trial = !foe && beatQuestArmMotion(sp, tech); if (trial) return [sp, trial, false];
   const f = MSX_FX_FAMILY[sp], t = String(tech || ''); if (foe && BEAT_QUEST_FOE_OWN.has(`${look || sp}/${t}`)) return BEAT_QUEST_FOE_FROM[`${look || sp}/${t}`] ? [BEAT_QUEST_FOE_FROM[`${look || sp}/${t}`], `bq:${t}`, true] : [sp, `bq:${BEAT_QUEST_FOE_SAME[`${look || sp}/${t}`] || t}`, false]; if (!f) { const L = Object.hasOwn(BEAT_QUEST_BOUT_LEND, t) ? BEAT_QUEST_BOUT_LEND[t] : null; return L && foe ? [L[0], L[1], true] : null; }
@@ -203,7 +205,7 @@ const beatQuestBoutOf = (b, last) => {
   if (!b || !b.foe || !last || beatQuestIsHelp(last) || (last.k !== 'ally' && last.k !== 'foe') || typeof msxFxEngine !== 'function') return null;
   const o = beatQuestFxOf(b, last), ally = last.k === 'ally', every = !ally && last.target === 'all', up = b.members.map((m, i) => i).filter((i) => (!ally && Array.isArray(last.h0) ? last.h0[i] : b.members[i].hp) > 0 && ALL_PLAYER_MONSTERS[b.members[i].sp]); /* 敵の技は、当たる前に立っていた子(この技で倒れる子も写す) */
   const front = every ? (up.includes(1) ? 1 : up[0] || 0) : ally ? last.i : Math.max(0, last.aim | 0), me = b.members[front]; if (!me || !ALL_PLAYER_MONSTERS[me.sp]) return null;
-  const mv0 = beatQuestBoutMoveOf(o.sp, o.tech, !ally, b.foe.look), mv = ally ? beatQuestBoutMaru(mv0, me, last.id) : mv0; if (!mv) return null;
+  const mv0 = beatQuestBoutMoveOf(o.sp, o.tech, !ally, b.foe.look, last.id), mv = ally ? beatQuestBoutMaru(mv0, me, last.id) : mv0; if (!mv) return null;
   // 新しい武器の技は、効果の見え方(39-beat-quest-aura.jsx)を重ねる。とどめは「撃破!」を見せる場面なので重ねない
   const aura = ally && /^wa:/.test(String(last.id || '')) && !beatQuestSceneKo(b, last) ? beatQuestAuraPick((last.fx || []).filter((k) => k !== 'longBuff' || b.members.some((m) => m.hp > 0 && Object.keys(m.ab || {}).length))) : null, /* 延ばす強化が1つも無い時は「延びた」と出さない */ rise = aura && aura.ids.includes('revive') ? Number(b.rv) : -1, rest = aura && aura.team ? up.filter((i) => i !== front).slice(0, 2) : [], side = rest.map((i) => b.members[i]);
   return { ...o, ally, me, techId: last.id, tech: last.tech, mv: o.tech, aura, risen: rest.includes(rise) ? `A${rest.indexOf(rise) + 1}` : rise === front ? 'A0' : '', sp: mv[0], name: mv[1], plain: mv[2], foe: b.foe, foeSrc: beatQuestFoeImg(b.foe), guard: ally ? null : beatQuestFoeGuardLv(last), brace: !ally && (last.quirk || []).includes('brace') /* 大技を受け止めた: 弾き返す(39-beat-quest-foe-look.jsx) */, mates: aura ? side : every ? up.filter((i) => i !== front).slice(0, 2).map((i) => b.members[i]) : [], seats: ally ? [] : [front, ...(every ? up.filter((i) => i !== front).slice(0, 2) : [])] };
@@ -295,13 +297,13 @@ const BEAT_QUEST_BOUT = (() => {
       if (!b || !b.foe || typeof msxFxLoadMoves !== 'function') return; const all = [...b.members, b.foe], names = [], own = [], maru = b.members.filter((m) => (BEAT_QUEST_BOUT_OWN[m.sp] || [])[0] === BEAT_QUEST_BOUT_OWN.Mocchi[0]).length < 2; // 丸い絵は1体分しか持てない。モッチーとミタラシが同じ組の時は、入れ替わって無駄になるので、技を出す時に焼く
       { const z = beatQuestFoeStageOf(b.foe); if (z && z.art.maru) msxFxLoadImg(z.art.maru); } // 丸くなるボスの絵(焼いてある1枚)も、先に受け取っておく
       const foeSrc = beatQuestFoeImg(b.foe); b.members.forEach((me) => { if (ALL_PLAYER_MONSTERS[me.sp]) beatQuestBoutGeos({ me, foe: b.foe, foeSrc }); }); msxFxLoadImg(beatQuestBoutBg(b));
-      all.forEach((m) => (m.techs || []).forEach((id) => { const t = beatQuestShownTech(b, m, id), v = t && beatQuestBoutMoveOf(m.sp, t.name, m === b.foe, m.look); if (v) { const w = beatQuestBoutLoad(v).then(() => { if (!here()) return; const r9 = m === b.foe ? null : maru ? beatQuestBoutMaru(v, m, id) : v, row = r9 && msxFxMoveOf(r9[0], r9[1]); if (row && row.run) beatQuestRunPics(m, row.poses, beatQuestBoutArm({ techId: id, ally: true, name: v[1] }, m, true, row)); else if (row && row.prep) row.prep(m); /* 丸くなる技は、丸い版の用意(丸い絵を焼く)まで */ }); /* 体の絵は、ここで1枚ずつ先に焼いておく(技を出す時に焼くと、遅い端末で場面が間に合わない) */ if (beatQuestBoutOwnFile(v)) own.push(w); names.push(`${MSX_FX_FAMILY[v[0]]}/${v[1]}`); } }));
-      b.members.forEach((m) => Object.keys(m.wt || {}).forEach((id) => { const t = beatQuestTechById(m.sp, id, m), v = t && beatQuestBoutMoveOf(m.sp, t.name, false, m.look); if (v) beatQuestBoutLoad(v).then(() => { if (!here()) return; const row = msxFxMoveOf(v[0], v[1]); if (row && row.run) beatQuestRunPics(m, row.poses, beatQuestBoutArm({ techId: id, ally: true, name: v[1] }, m, true, row)); }); })); // 武器の技も、体を焼く物(炎撃など)は先に
+      all.forEach((m) => (m.techs || []).forEach((id) => { const t = beatQuestShownTech(b, m, id), v = t && beatQuestBoutMoveOf(m.sp, t.name, m === b.foe, m.look, id); if (v) { const w = beatQuestBoutLoad(v).then(() => { if (!here()) return; const r9 = m === b.foe ? null : maru ? beatQuestBoutMaru(v, m, id) : v, row = r9 && msxFxMoveOf(r9[0], r9[1]); if (row && row.run) beatQuestRunPics(m, row.poses, beatQuestBoutArm({ techId: id, ally: true, name: v[1] }, m, true, row)); else if (row && row.prep) row.prep(m); /* 丸くなる技は、丸い版の用意(丸い絵を焼く)まで */ }); /* 体の絵は、ここで1枚ずつ先に焼いておく(技を出す時に焼くと、遅い端末で場面が間に合わない) */ if (beatQuestBoutOwnFile(v)) own.push(w); names.push(`${MSX_FX_FAMILY[v[0]]}/${v[1]}`); } }));
+      b.members.forEach((m) => Object.keys(m.wt || {}).forEach((id) => { const t = beatQuestTechById(m.sp, id, m), v = t && beatQuestBoutMoveOf(m.sp, t.name, false, m.look, id); if (v) beatQuestBoutLoad(v).then(() => { if (!here()) return; const row = msxFxMoveOf(v[0], v[1]); if (row && row.run) beatQuestRunPics(m, row.poses, beatQuestBoutArm({ techId: id, ally: true, name: v[1] }, m, true, row)); }); })); // 武器の技も、体を焼く物(炎撃など)は先に
       beatQuestFoeHitLoad(); Promise.all([beatQuestFoesLoad(), ...own]).then(() => { if (!here()) return; beatQuestFoeOwnSeLoad(names); beatQuestSeAfter(() => here() && MonsucBoutSe.open(names.map(beatQuestBoutSeName), true)); }); beatQuestSeAfter(() => here() && MonsucBoutSe.open(names, true)); // 鳴らすのは技と守りの音だけ。当たりの音(39-beat-quest-fx-se.jsx)を読み終えてから
     },
     // 1つの技に要る音 / どの技でも使う守りの音(ファイルの名前)。39-beat-quest-fx-se.jsx の beatQuestSePlayKeep が使う
     seOf(b, m, id) {
-      const t = beatQuestShownTech(b, m, id), v = t && typeof msxFxEngine === 'function' ? beatQuestBoutMoveOf(m.sp, t.name, m === b.foe, m.look) : null; if (!v) return [];
+      const t = beatQuestShownTech(b, m, id), v = t && typeof msxFxEngine === 'function' ? beatQuestBoutMoveOf(m.sp, t.name, m === b.foe, m.look, id) : null; if (!v) return [];
       const own = v[1].startsWith('bq:') ? (MSX_FX_MOVES.bqfoe || {})[v[1]] : null; return [...MonsucBoutSe.needOf([beatQuestBoutSeName(`${MSX_FX_FAMILY[v[0]]}/${v[1]}`)], true).map(MonsucBoutSe.src), ...((own && own.se) || []).map((x) => `audio/se-${x[1]}.mp3`), ...beatQuestHitSeNeed(v, t.name, m === b.foe, ((m.wt || {})[id] || {}).form)];
     },
     seBase: () => [...BEAT_QUEST_BRACE_REEL.se.map((v) => v[1]), ...MonsucBoutSe.needOf([], true).map(MonsucBoutSe.src), ...Object.values(BEAT_QUEST_FOE_GUARD_SE).flat().map((x) => `audio/se-${x[0]}.mp3`)],
