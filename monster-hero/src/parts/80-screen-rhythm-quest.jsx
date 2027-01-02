@@ -2294,23 +2294,36 @@ const BEAT_QUEST_ROAD_NEXT = Object.freeze({ 1: Object.freeze({ pic: 'images/sto
 const BEAT_QUEST_ROAD_DIRT = Object.freeze({ 1: 'images/story-bg/bq_wheat_maze.webp', 2: 'images/story-bg/bq2_spot_breakwater.jpg', 3: 'images/story-bg/bq3_bg_beach.jpg', 4: 'images/story-bg/bq4_bg_road.webp' });
 const BEAT_QUEST_ROAD_SEEN = { cleared: null }; // 前に地図で見た時のクリア(保存しない)。戦いから戻って増えていたら、色が戻る場面を出す
 const beatQuestRoadArt = new Map(); // key → Promise<url|null>
-const beatQuestRoadLoad = (src) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
+// 焼くのは1枚ずつ。まん中に近い場所から(rank)。届いたのに描くと空になる端末があるので、絵も土も、描いた後に中身を確かめる。空なら控えに残さず null(呼んだ側が間をあけて焼き直す)
+const beatQuestRoadLine = []; let beatQuestRoadBusy = false;
+const beatQuestRoadNext = () => { if (beatQuestRoadBusy || !beatQuestRoadLine.length) return; beatQuestRoadBusy = true; const q = beatQuestRoadLine.splice(beatQuestRoadLine.reduce((a, x, i, L) => (x.rank < L[a].rank ? i : a), 0), 1)[0]; void q.job().catch(() => null).then((v) => { beatQuestRoadBusy = false; q.ok(v); beatQuestRoadNext(); }); };
+const beatQuestRoadDirts = new Map(); // 章 → 土の所だけを切り出した絵(大きい元の絵を、場所ごとに何度もほどかない)
+const beatQuestRoadDirt = async (src, given) => {
+  if (beatQuestRoadDirts.has(src)) return beatQuestRoadDirts.get(src);
+  const im = await SURE_ART.load(src, { limit: 20000, given, look: true }); if (!im) return null;
+  const x0 = im.naturalWidth * 0.35, y0 = im.naturalHeight * 0.72, w = im.naturalWidth * 0.3, h = im.naturalHeight * 0.26, px = Math.floor(x0), py = Math.floor(y0), cv = document.createElement('canvas');
+  cv.width = Math.ceil(x0 + w) - px; cv.height = Math.ceil(y0 + h) - py; cv.getContext('2d').drawImage(im, -px, -py); im.removeAttribute('src');
+  if (!SURE_ART.inked(cv, true)) { cv.width = cv.height = 1; return null; }
+  const d = { cv, x: x0 - px, y: y0 - py, w, h }; beatQuestRoadDirts.set(src, d); return d;
+};
 // 1つの場所を焼く。w・h は出す大きさ(px)、over は左右のとなりと重なる幅。flip … 同じ場所へ戻る話は左右を返す。road … 足もとの道の章
-const beatQuestRoadBake = (pic, y, w, h, over, gray, flip = false, road = 1) => {
+const beatQuestRoadBake = (pic, y, w, h, over, gray, flip = false, road = 1, rank = 0) => {
   const key = [pic, w, h, over, gray ? 'g' : 'c', flip ? 'f' : '', road].join('|');
   if (beatQuestRoadArt.has(key)) return beatQuestRoadArt.get(key);
-  const job = (async () => {
-    const [im, dirt] = await Promise.all([beatQuestRoadLoad(pic), beatQuestRoadLoad(BEAT_QUEST_ROAD_DIRT[road] || BEAT_QUEST_ROAD_DIRT[1])]);
+  const dirtSrc = BEAT_QUEST_ROAD_DIRT[road] || BEAT_QUEST_ROAD_DIRT[1], bake = async ([soil, got]) => {
+    const dirt = await beatQuestRoadDirt(dirtSrc, soil), im = dirt && await SURE_ART.load(pic, { limit: 20000, given: got, look: true });
     if (!im) return null;
     const z = Math.min(1.6, 900 / h), W = Math.round(w * z), H = Math.round(h * z), O = over * z, c = document.createElement('canvas');
     c.width = W; c.height = H; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
     const k = Math.max(W / im.naturalWidth, H / im.naturalHeight), iw = im.naturalWidth * k, ih = im.naturalHeight * k;
     if (flip) { x.translate(W, 0); x.scale(-1, 1); }
-    x.drawImage(im, (W - iw) / 2, (H - ih) * y, iw, ih); x.setTransform(1, 0, 0, 1, 0, 0);
+    x.drawImage(im, (W - iw) / 2, (H - ih) * y, iw, ih); x.setTransform(1, 0, 0, 1, 0, 0); im.removeAttribute('src');
+    if (!SURE_ART.inked(c, true)) { c.width = c.height = 1; return null; } // 灰色の塗りやぼかしを重ねる前に見る(重ねた後では、空でも色が付く)
     // 足もとの道: どの場所でも同じ高さで続く。上のふちは草むらのようにぎざぎざにする
-    if (dirt) {
-      const d = document.createElement('canvas'); d.width = W; d.height = Math.round(H * 0.25); const g = d.getContext('2d'), sw = dirt.naturalWidth * 0.3, sh = dirt.naturalHeight * 0.26, tw = d.height * sw / sh;
-      for (let i = 0; i * tw < W; i++) { g.save(); g.translate(i * tw + (i % 2 ? tw : 0), 0); g.scale(i % 2 ? -1 : 1, 1); g.drawImage(dirt, dirt.naturalWidth * 0.35, dirt.naturalHeight * 0.72, sw, sh, 0, 0, tw + 1, d.height); g.restore(); }
+    {
+      const d = document.createElement('canvas'); d.width = W; d.height = Math.round(H * 0.25); const g = d.getContext('2d'), sw = dirt.w, sh = dirt.h, tw = d.height * sw / sh;
+      for (let i = 0; i * tw < W; i++) { g.save(); g.translate(i * tw + (i % 2 ? tw : 0), 0); g.scale(i % 2 ? -1 : 1, 1); g.drawImage(dirt.cv, dirt.x, dirt.y, sw, sh, 0, 0, tw + 1, d.height); g.restore(); }
+      if (!SURE_ART.inked(d, true)) { c.width = c.height = d.width = d.height = 1; return null; }
       g.globalCompositeOperation = 'destination-in'; g.beginPath(); g.moveTo(0, d.height); g.lineTo(0, d.height * 0.22);
       // 左右のはしで同じ高さになる波(となりの道とつながる)
       for (let i = 0; i <= 60; i++) { const u = i / 60; g.lineTo(W * u, d.height * (0.22 + 0.05 * Math.sin(u * Math.PI * 6) + 0.025 * Math.sin(u * Math.PI * 22))); }
@@ -2323,22 +2336,34 @@ const beatQuestRoadBake = (pic, y, w, h, over, gray, flip = false, road = 1) => 
     e.addColorStop(0, 'rgba(0,0,0,0)'); e.addColorStop(a, '#000'); e.addColorStop(1, '#000'); q.fillStyle = e; q.fillRect(0, 0, W, H);
     x.globalCompositeOperation = 'destination-in'; x.drawImage(m, 0, 0); x.globalCompositeOperation = 'source-over'; m.width = 1; m.height = 1;
     return new Promise((ok) => { try { c.toBlob((b) => { const u = b ? URL.createObjectURL(b) : null; c.width = 1; c.height = 1; ok(u); }, 'image/webp', 0.9); } catch (_) { c.width = 1; c.height = 1; ok(null); } });
-  })();
+  };
+  // 焼けた絵も、画面に描ける所まで届いたかを見てから渡す(渡した後に、元の絵の <img> を外すため)
+  // 受け取るのは並べて、ほどいて焼くのは1枚ずつ
+  const job = Promise.all([beatQuestRoadDirts.has(dirtSrc) ? null : SURE_ART.load(dirtSrc), SURE_ART.load(pic)]).then((got) => new Promise((ok) => { if (!got[1]) { ok(null); return; } beatQuestRoadLine.push({ rank, job: () => bake(got), ok }); beatQuestRoadNext(); })).then(async (u) => {
+    const im = u && await SURE_ART.load(u, { limit: 8000, look: true }), good = !!im && SURE_ART.inked(im); if (im) im.removeAttribute('src');
+    if (!good) { if (u) URL.revokeObjectURL(u); if (beatQuestRoadArt.get(key) === job) beatQuestRoadArt.delete(key); } return good ? u : null;
+  });
   beatQuestRoadArt.set(key, job);
   if (beatQuestRoadArt.size > 48) { const old = beatQuestRoadArt.keys().next().value; const op = beatQuestRoadArt.get(old); beatQuestRoadArt.delete(old); void op.then((u) => { if (u) URL.revokeObjectURL(u); }); }
   return job;
 };
-const BeatQuestRoadTile = ({ n, i, size, clear, reveal, near, road }) => {
-  const { step, w, h, over } = size, [art, setArt] = React.useState({});
+// いちど出た絵は、次の絵が描ける所まで届くまで外さない。焼けない間・焼けない端末では、元の絵の <img> を出したままにして、間をあけて焼き直す
+const beatQuestRoadDrop = (art) => { for (const [k, p] of beatQuestRoadArt) void p.then((u) => { if (u && (u === art.g || u === art.c) && beatQuestRoadArt.get(k) === p) beatQuestRoadArt.delete(k); }); }; // 控えの住所がもう使えない
+const BeatQuestRoadTile = ({ n, i, size, clear, reveal, near, road, rank = 0 }) => {
+  const { step, w, h, over } = size, [art, setArt] = React.useState({}), [again, setAgain] = React.useState(0), small = typeof mhSmallArt === 'function' ? mhSmallArt(n.pic) : n.pic;
   React.useEffect(() => {
-    if (!near || !h) return undefined; let alive = true;
-    void Promise.all([clear && !reveal ? null : beatQuestRoadBake(n.pic, n.y, w, h, over, true, n.flip, road), clear || reveal ? beatQuestRoadBake(n.pic, n.y, w, h, over, false, n.flip, road) : null]).then(([g, c]) => { if (alive) setArt({ g, c }); });
-    return () => { alive = false; };
-  }, [near, clear, reveal, w, h]);
+    if (!near || !h) return undefined; let alive = true, stop = null; const gray = !clear || reveal, color = clear || reveal;
+    void Promise.all([gray, color].map((on, k) => (on ? beatQuestRoadBake(n.pic, n.y, w, h, over, !k, n.flip, road, rank) : null))).then(([g, c]) => {
+      if (!alive) return; setArt((v) => ({ g: g || (gray ? v.g : null), c: c || (color ? v.c : null) }));
+      if ((gray && !g) || (color && !c)) stop = SURE_ART.soon(() => setAgain((x) => x + 1), again);
+    });
+    return () => { alive = false; if (stop) stop(); };
+  }, [near, clear, reveal, w, h, again]);
+  const showG = near && art.g && (!clear || reveal), showC = near && art.c, bad = () => { beatQuestRoadDrop(art); setArt({}); setAgain((x) => x + 1); };
   return <div className="rt" data-clear={clear ? '1' : undefined} style={{ left: i * step - over / 2, width: w, height: h }}>
-    {near && !art.g && !art.c ? <img src={n.pic} alt="" draggable={false} className={`raw${clear ? '' : ' g'}`} style={n.flip ? { transform: 'scaleX(-1)' } : undefined} /> : null}{/* 焼けるまでの間だけ、元の絵 */}
-    {near && art.g && (!clear || reveal) ? <img src={art.g} alt="" draggable={false} /> : null}
-    {near && art.c ? <img src={art.c} alt="" draggable={false} className={reveal ? 'back' : ''} /> : null}
+    {near && !showG && !showC ? <img src={n.pic} alt="" draggable={false} className={`raw${clear ? '' : ' g'}`} style={{ ...(n.flip ? { transform: 'scaleX(-1)' } : null), ...(small !== n.pic ? { background: `url("${small}") center/cover` } : null) }} /> : null}{/* 焼けるまでの間だけ、元の絵。小さい版があれば、大きい絵が届くまで下に敷く */}
+    {showG ? <img src={art.g} alt="" draggable={false} decoding="sync" onError={bad} /> : null}
+    {showC ? <img src={art.c} alt="" draggable={false} decoding="sync" onError={bad} className={reveal ? 'back' : ''} /> : null}
   </div>;
 };
 const BeatQuestRoadMap = ({ road, base, ch, p, cur, setSel, starter, party, onNextChapter }) => {
@@ -2394,7 +2419,7 @@ const BeatQuestRoadMap = ({ road, base, ch, p, cur, setSel, starter, party, onNe
     <div className="road-dots" role="group" aria-label="話を選ぶ">{road.map((r) => { const e = base + r.ep, open = p ? beatQuestStoryOpenNo(p, e) : false, clear = cleared.includes(e); return <button key={e} type="button" aria-label={`第${beatQuestThroughNo(ch.chapter) ? e : r.ep}話`} aria-pressed={no === e} className={clear ? 'done' : open ? 'open' : 'lock'} onClick={() => setSel({ ep: e })}><b>{beatQuestThroughNo(ch.chapter) ? e : r.ep}</b></button>; })}</div>
     <div className="road-view" ref={box} onScroll={onScroll} onPointerDown={skip}>
       <div className="road-world" ref={world} style={{ opacity: p ? undefined : 0, width: road.length * size.step + size.step * 0.8 }}>
-        {road.map((r, i) => <BeatQuestRoadTile road={ch.chapter} key={r.ep} n={r} i={i} size={size} near={Math.abs(i - view) <= 1 || Math.abs(i - idx) <= 1} clear={cleared.includes(base + r.ep) && !(play && play.no === base + r.ep)} reveal={!!(play && play.phase === 'back' && play.no === base + r.ep)} />)}
+        {road.map((r, i) => <BeatQuestRoadTile road={ch.chapter} key={r.ep} n={r} i={i} size={size} rank={Math.abs(i - view)} near={Math.abs(i - view) <= 1 || Math.abs(i - idx) <= 1} clear={cleared.includes(base + r.ep) && !(play && play.no === base + r.ep)} reveal={!!(play && play.phase === 'back' && play.no === base + r.ep)} />)}
         {size.step && BEAT_QUEST_ROAD_NEXT[ch.chapter] ? <BeatQuestRoadTile road={ch.chapter} n={BEAT_QUEST_ROAD_NEXT[ch.chapter]} i={road.length} size={size} near={view >= road.length - 2} clear={allDone} reveal={false} /> : null}
         {size.step ? road.map((r, i) => { const e = base + r.ep, open = p ? beatQuestStoryOpenNo(p, e) : false, clear = cleared.includes(e), on = !!(cur && cur.ep === e), info = ch.episodes.find((x) => x.no === r.ep), sp = r.train ? beatQuestTrainSpot(r.train) : null, spOpen = sp ? beatQuestTrainOpen(p, sp) : false;
           return <React.Fragment key={r.ep}>
@@ -3246,6 +3271,7 @@ let beatQuestArtQueue = Promise.resolve();
 const beatQuestArtDpr = () => Math.min(2, Math.max(1, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
 const beatQuestCanvasUrl = (c) => new Promise((ok) => {
   const drop = () => { try { c.width = 0; c.height = 0; } catch (e) {} };
+  if (!SURE_ART.inked(c)) { drop(); ok(null); return; } // 焼いたのに空(21-kept-sure-art.jsx)。控えに残さず、間をあけて焼き直す
   try { c.toBlob((b) => { const u = b && typeof URL !== 'undefined' ? URL.createObjectURL(b) : null; drop(); ok(u); }, 'image/png'); } catch (e) { drop(); ok(null); }
 });
 // 焼く大きさの上限: 顔は 512・全身は 768(入口の立ち絵は画面の幅の半分近くに出る)
@@ -3289,8 +3315,9 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx, before = false, arm = null) =
     if (full && arm && typeof beatQuestBodyReachPut === 'function') { const side9 = side, cv = full, w = cv.width, reach = document.createElement('canvas'); reach.width = reach.height = 120; try { reach.getContext('2d').drawImage(cv, 0, 0, 120, 120); } catch (_) { /* 測れない時は表だけ */ } const url = await beatQuestCanvasUrl(cv); if (url) beatQuestBodyReachPut(url, reach, 120 * side9 / w); reach.width = 0; return url; }
     return full ? beatQuestCanvasUrl(full) : null;
   };
-  const p = beatQuestArtQueue.then(job).catch(() => null);
-  beatQuestArtQueue = p.then(() => {}, () => {});
+  // 順番に焼く。1枚が遅い・止まった時は、20秒で後ろの絵へ順番を譲る(その絵は焼き続け、できた所で出る)
+  let next; const turn = beatQuestArtQueue, p = new Promise((ok) => { next = ok; }).then((w) => w);
+  beatQuestArtQueue = turn.then(() => { const w = job().catch(() => null); next(w); return Promise.race([w, new Promise((ok) => setTimeout(ok, 20000))]); }).then(() => {}, () => {});
   p.then((url) => {
     // 作り終える前に控えから外れた絵は完成表へ戻さない。古いURLの片づけは追い出した側が行う。
     if (beatQuestArtCache.get(key) !== p) return;
@@ -3374,25 +3401,28 @@ const BeatQuestBakedArt = ({ kind, m, size, className, style, centered, mirrored
   const dyed = waiting || colors.some(Boolean);
   const [got, setGot] = React.useState(() => ({ key, url: beatQuestArtDone.get(key) }));
   const last = React.useRef(null); // いま出ている絵。武器を付け替えている間は、これを出したままにする
+  const [again, setAgain] = React.useState(0); // 焼けなかった時に、間をあけて焼き直した回数
   const was = last.current && last.current.look === look && (arm || last.current.arm) ? last.current : null;
   const mine = got.key === key ? got.url : was ? undefined : beatQuestArtDone.get(key), keep = mine ? null : was;
   React.useEffect(() => {
     if (waiting) return undefined;
-    let alive = true;
+    let alive = true, stop = null;
+    const retry = () => { if (alive && !stop) stop = SURE_ART.soon(() => setAgain((n) => n + 1), again); };
     const held = last.current && last.current.look === look, swap = !!arm || held; // held … 同じ子の絵が、もう出ている
     if (beatQuestArtDone.has(key)) { const u = beatQuestArtDone.get(key), put = () => { if (alive) setGot({ key, url: u }); }; if (keep) void beatQuestArtOpen(u).then(put); else put(); return () => { alive = false; }; }
     void (async () => {
-      const plain = async (at) => { const u = await beatQuestBakeArt(kind, sp, colors, size, before); if (alive) setGot({ key: at, url: u || null }); };
+      const plain = async (at) => { const u = await beatQuestBakeArt(kind, sp, colors, size, before); if (alive) setGot((v) => (!u && v.key === at && v.url ? v : { key: at, url: u || null })); if (!u) retry(); };
       if (arm && !held && !beatQuestArtDone.has(look)) await plain(look); // まず武器なしの焼いた絵を出す(武器の絵ができるまで待たせない)
       if (!alive) return;
       const url = await beatQuestBakeArt(kind, sp, colors, size, before, arm);
       if (url && swap) await beatQuestArtOpen(url);
       if (!alive) return;
+      if (!url) retry();
       if (arm && !url) { await plain(look); return; }
       setGot({ key, url: url || null });
     })();
-    return () => { alive = false; };
-  }, [key, waiting]);
+    return () => { alive = false; if (stop) stop(); };
+  }, [key, waiting, again]);
   const url = mine || (keep ? keep.url : arm ? (got.key === look ? got.url : beatQuestArtDone.get(look)) : mine), armed = keep ? keep.arm : mine && arm ? (arm.wear ? 'wear' : 'arm') : '', inHand = keep ? keep.inHand : mine && arm ? arm.key : '';
   const imgRef = React.useRef(null);
   React.useEffect(() => { // 持ち替えた時だけ、小さくはねる(0.16秒)

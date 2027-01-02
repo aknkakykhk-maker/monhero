@@ -36,17 +36,17 @@ const beatQuestPaleOf = (b, back) => {
 };
 const beatQuestStoryBattleBgStyle = (b, back = false) => {
   const run = b?.run;
-  if (run?.mugen) return { '--bq-ch2-battle-bg': `url("${beatQuestMugenArt(run.pic)}")` };
-  if (beatQuestPaleOf(b, back)) return { '--bq-ch2-battle-bg': `url("${BEAT_QUEST_PALE.src}")` };
+  if (run?.mugen) return { '--bq-ch2-battle-bg': `url("${SURE_BG.url(beatQuestMugenArt(run.pic))}")` };
+  if (beatQuestPaleOf(b, back)) return { '--bq-ch2-battle-bg': `url("${SURE_BG.url(BEAT_QUEST_PALE.src)}")` };
   // 第3章の修行の場は、その場所の絵で戦う(第1・2章の修行は共通の草原のまま)
-  const spot = run && /^c3_/.test(run.train || '') && typeof beatQuestTrainSpot === 'function' ? beatQuestTrainSpot(run.train) : null; if (spot) return { '--bq-ch2-battle-bg': `url("${spot.pic}")`, '--bq-bg-y': '47%' /* 手前の地面が広い絵なので、横画面でも景色が入る高さに */ };
+  const spot = run && /^c3_/.test(run.train || '') && typeof beatQuestTrainSpot === 'function' ? beatQuestTrainSpot(run.train) : null; if (spot) return { '--bq-ch2-battle-bg': `url("${SURE_BG.url(spot.pic)}")`, '--bq-bg-y': '47%' /* 手前の地面が広い絵なので、横画面でも景色が入る高さに */ };
   if (!Number.isInteger(run?.story) || run.train || run.cond || typeof STORY_SCENE_IMAGES === 'undefined') return undefined;
   // 第4章以降は台本の山場の場所で3戦。仮絵を差し替える時も物語側の対応表だけを直す。
   const place = run.story >= 31 ? beatQuestStoryEpisode(run.story)?.boss?.[0]?.bg : null;
   const moved = b.foe?.kind === 'boss' || (run.step > 0 && (run.story === 14 || run.story === 18));
   const key = place ? (BEAT_QUEST_STORY_BG[place] || place) : (moved && BEAT_QUEST_STORY_BOSS_BG[run.story]) || BEAT_QUEST_STORY_BATTLE_BG[run.story];
   const src = key && STORY_SCENE_IMAGES[key];
-  return src ? { '--bq-ch2-battle-bg': `url("${src}")`, ...(BEAT_QUEST_STORY_DIM_BG.has(key) ? { '--bqfl-sun': BEAT_QUEST_STORY_DIM_LIGHT } : {}) } : undefined;
+  return src ? { '--bq-ch2-battle-bg': `url("${SURE_BG.url(src)}")`, ...(BEAT_QUEST_STORY_DIM_BG.has(key) ? { '--bqfl-sun': BEAT_QUEST_STORY_DIM_LIGHT } : {}) } : undefined;
 };
 
 // 斜体の数字の書体(10文字＋桁区切りだけの自作)。戦いのほか、レベルアップの場面(39-beat-quest-lvup.jsx)でも使う

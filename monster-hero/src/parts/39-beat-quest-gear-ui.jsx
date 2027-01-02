@@ -156,11 +156,10 @@ const bqgArmorArt = (baseId, rank = 0) => {
 };
 const BeatQuestItemArt = ({ baseId, deferArt = false, rank = 0, className = '' }) => {
   const src = bqgArmorArt(baseId, rank);
-  const [bad, setBad] = React.useState(false);
-  React.useEffect(() => { setBad(false); }, [src]);
+  const [bad, lost] = useSureArtBad(src);
   if (!src || bad) return <BeatQuestGearIcon baseId={baseId} className={className} />;
   // 並べ替えで順番が変わっても、出ていた絵を外さない(21-kept-thumb.jsx)
-  return <KeptThumb className={`wart${className ? ` ${className}` : ''}`} key={src} src={src} defer={deferArt} mark="data-bq-bag-art" lazy={false} draggable={false} onError={() => setBad(true)} />;
+  return <KeptThumb className={`wart${className ? ` ${className}` : ''}`} key={src} src={src} defer={deferArt} mark="data-bq-bag-art" lazy={false} draggable={false} onError={lost} />;
 };
 // 武器の仮の絵(SVG): 下の BQG_WEAPON_ART の絵が無い・読めないときの戻り先。形 → 今の装備の形の近い物 / レア度 → 素材と差し色
 const BQG_WEAPON_FORM_LOOK = Object.freeze({ sword: 'sword', dagger: 'dagger', stick: 'sticks', bell: 'bell', staff: 'rod', bow: 'bow', gauntlet: 'gauntlet', spear: 'fork', flute: 'leafflute', axe: 'axe',
@@ -210,10 +209,9 @@ const beatQuestArmItemName = (w) => (w && typeof w.nick === 'string' && beatQues
 // 武器の絵(札の中)。読めなかったら仮の SVG に戻す
 const BeatQuestWeaponArt = ({ w }) => {
   const src = bqgWeaponArt(w);
-  const [bad, setBad] = React.useState(false);
-  React.useEffect(() => { setBad(false); }, [src]);
+  const [bad, lost] = useSureArtBad(src);
   if (!src || bad) return <BeatQuestGearIcon look={bqgWeaponLook(w)} />;
-  return <img className="wart" src={src} alt="" draggable={false} decoding="async" onError={() => setBad(true)} />;
+  return <img className="wart" src={src} alt="" draggable={false} decoding="async" onError={lost} />;
 };
 // 持ち物の「武器」タブの並び: レア度の高い順 → 星 → 強化 → 血統の名前
 const BQG_W_RANK = Object.freeze({ L: 4, R: 3, U: 2, N: 1 });
