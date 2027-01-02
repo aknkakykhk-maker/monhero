@@ -2913,7 +2913,9 @@ const Audio_ = (() => {
         durationMs:duration*1000,
         ended:()=>naturallyEnded||songTimeSeconds()>=duration,
         paused:()=>!playing&&!stopped&&!naturallyEnded,
-        pause:()=>{if(!playing||stopped)return;offsetSeconds=songTimeSeconds();playing=false;haltSource();},
+        // ビートクエストの番は、覚える位置を、鳴らし始めた位置(startAt)より前にしない。鳴り出した直後の時計は音の遅れの分だけ前を指すので、
+        // 鳴った瞬間に止めるのをくり返すと位置が下がり続け、用意した音の頭より前になって鳴らせなくなる(2027-01-03)。ふつうの演奏は今までどおり
+        pause:()=>{if(!playing||stopped)return;offsetSeconds=quest?Math.max(startAt,songTimeSeconds()):songTimeSeconds();playing=false;haltSource();},
         resume:async(questResumeCurrent=null)=>{
           if(playing||stopped||naturallyEnded)return playing;
           if(quest && typeof questResumeCurrent==='function'){

@@ -45,6 +45,20 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, wait, click, be
       if (mid) must(Math.abs(r.back - r.held) < 150, `途中で止める(${name}): 止めた所から続く。${say}`); else must(r.first - r.back > 1200 && r.first - r.back < 1500, `鳴り出してから最初のノーツの前で止める(${name}): 再開すると、いつもの助走(約1.3秒)がある。${say}`);
       await page.waitForFunction(() => window.__mhTestHooks.rhythmSongMs && window.__mhTestHooks.rhythmSongMs() > 0 || !document.querySelector('[data-rhythm-play-area]'), null, { timeout: 30000 }); await wait('[data-beat-quest-battle]', 60000); await page.waitForTimeout(700);
     }
+    // 音の遅れが大きい端末(無線イヤホンなど・250ms)で、再開して鳴った瞬間にまた止める、を4回続けても、次の再開ができるか。鳴り出した直後の時計は遅れの分だけ前を指すので、
+    //   止めるたびに覚える位置が下がり、用意した音の頭より前になると鳴らせなくなっていた(2027-01-03 ミハリの点検)
+    if (ONLY.includes('late')) for (const [name, go] of [['物語', null], ['クエストバトル', () => beatQuestLapBegin(5, 2)]]) {
+      if (go) { await ev(() => BEAT_QUEST_STORE.update(() => ({ battle: null }))); must(await ev(go), `音の遅れ250ms・${name}を始める`); await wait('[data-beat-quest-battle]', 30000); await page.waitForFunction(() => !document.querySelector('[data-beat-quest-cut]'), null, { timeout: 30000 }); await ev(() => BEAT_QUEST_STORE.update((q) => ({ battle: { ...q.battle, foe: { ...q.battle.foe, hp: 999999, hpMax: 999999 } } }))); } else await fresh();
+      await until('ally'); await ev(() => { const P = AudioContext.prototype; if (!window.__mhLagWas) window.__mhLagWas = Object.getOwnPropertyDescriptor(P, 'outputLatency'); Object.defineProperty(P, 'outputLatency', { configurable: true, get: () => 0.25 }); window.__mhTrack = null; window.__mhHeld = [];
+        // 鳴ったら、止まるまで毎コマ「止める」を押す
+        window.__mhStop = (n) => { const f = () => { const t = window.__mhTrack; if (t && t.started()) { const b = document.querySelector('[data-rhythm-pause]'); if (b) b.click(); if (!t.started()) { window.__mhHeld[n] = t.rawSongTimeMs() - Math.min(...window.__mhTestHooks.rhythmNotes().map((x) => x.timeMs)); return; } } requestAnimationFrame(f); }; requestAnimationFrame(f); }; window.__mhStop(0); });
+      await begin(ATK, '遅れ250msで止める'); let ok = await page.waitForFunction(() => window.__mhHeld[0] !== undefined, null, { timeout: 60000 }).then(() => true, () => false);
+      for (let n = 1; ok && n <= 4; n++) { await page.waitForTimeout(150); await ev((k) => window.__mhStop(k), n); await click('[data-rhythm-pause-resume]'); ok = await page.waitForFunction((k) => window.__mhHeld[k] !== undefined, n, { timeout: 8000 }).then(() => true, () => false); }
+      if (ok) { await page.waitForTimeout(150); await click('[data-rhythm-pause-resume]'); ok = await page.waitForFunction(() => window.__mhTrack.started() && window.__mhTestHooks.rhythmSongMs() > 0, null, { timeout: 8000 }).then(() => true, () => false); }
+      const held = await ev(() => { if (window.__mhLagWas) Object.defineProperty(AudioContext.prototype, 'outputLatency', window.__mhLagWas); return window.__mhHeld.map(Math.round); });
+      must(ok && held.length === 5 && Math.min(...held) > -1300, `音の遅れ250ms(${name}): 鳴った瞬間に止めるのを4回続けても、再開できる。止めた所 ${held.join(' → ')}ms(最初のノーツを0として)`);
+      if (!ok) break; await wait('[data-beat-quest-battle]', 60000); await page.waitForTimeout(700);
+    }
     await ev(() => { Audio_.startRhythmTrack = window.__mhTrackWas; });
   }
   if (PERF) { const all = { true: [], false: [] }; await fresh(); for (let i = 0; i < PERF; i++) for (const on of [true, false]) { const r = await play('ally', on, '測る'); all[on].push(...r.frames); await fresh(); }
