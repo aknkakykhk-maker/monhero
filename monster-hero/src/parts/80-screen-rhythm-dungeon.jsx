@@ -209,6 +209,7 @@ const beatGearMakeBag = (keys, own) => {
   let c = null, retired = false; let chain = Promise.resolve(); const listeners = new Set();
   const armorKey = keys.armor || '';
   let armorBroken = false; // いまの読みで控えが合わなかった(この間は段の品を変えない)
+  let over = false; // 読んでよい数を超えて入っている。見えていない品が消えないよう、この間は書かない
   let armorStuck = false; // 書き込みの途中で戻せたと確かめられなかった(このページでは段の品を変えない・読み直しで直る)
   let armorView = { blind: false, seal: '' }; // 最後に読んだ時: 控えそのものが読めず段が見えなかったか・袋の印
   let nonce = 0;
@@ -232,6 +233,7 @@ const beatGearMakeBag = (keys, own) => {
       armorView = { blind: !saved, seal: (g && typeof g === 'object' && typeof g.armorSeal === 'string' && g.armorSeal) || '' };
     }
     const gear = beatGearNormalize(raw);
+    over = !!(g && Array.isArray(g.items) && g.items.length > BEAT_GEAR_BAG_READ_MAX);
     // 読めない品があると、次に書いた時に消える。書く前に、元の中身を控えに写す(ビートクエストの袋だけ・足すだけ)
     if (own && g && typeof g === 'object' && g.items !== undefined && !(Array.isArray(g.items) && g.items.length <= gear.items.length)) stashCorruptStoreValue(keys.gear, JSON.stringify(g));
     const state = { gear: { items: gear.items }, mats: gear.mats, loadout: beatGearNormalizeLoadout(loadout, gear), codex: beatGearNormalizeCodex(codex, gear) };
@@ -266,6 +268,7 @@ const beatGearMakeBag = (keys, own) => {
       const p = chain.then(async () => {
         if (retired || !c) return null;
         const read = await readCommon(); // 書く直前に読み直す
+        if (over) return null;
         const cur = read.state, n = fn(cur); if (!n) return null;
         let writes;
         if (armorKey && read.record) {

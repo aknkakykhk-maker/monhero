@@ -92,7 +92,7 @@ for (const bad of [null, undefined, 0, '', [], 'x', { items: 1 }, { items: [null
 { const a = Z.beatQuestNormalizeArms({ items: [w('a', 'axe', { tier: 99, plus: 9999, dup: -4, lock: 'x' }), w('a'), w('b', '未来の武器', { zzz: 1 }), w('c', 'constructor'), w('d', 'bow', { rarity: 'toString' }), w('e', 'fan', { plus: '5', dup: NaN })] });
   ok('壊れた数は範囲の中へ・同じ uid は1本・知らない武器は使わない', same(a.items.map((x) => x.uid), ['a', 'e']) && a.items[0].dup === 0 && a.items[0].tier <= 14 && !a.items[0].lock && a.items[1].plus === 0);
   const s = Z.beatQuestArmsForSave(a); ok('知らない武器は捨てずに書き戻す(何度読み書きしても同じ)', s.items.some((x) => x.zzz === 1) && same(Z.beatQuestArmsForSave(Z.beatQuestNormalizeArms(s)), s));
-  const many = Z.beatQuestNormalizeArms({ items: Array.from({ length: 130 }, (_, i) => w(`m${i}`)) }); ok('受け取ってよい数を超えて入っている分も、全部見えて、捨てない', many.items.length === 130 && 130 > Z.BEAT_QUEST_WEAPON_BAG_MAX && Z.beatQuestArmsForSave(many).items.length === 130);
+  const many = Z.beatQuestNormalizeArms({ items: Array.from({ length: 330 }, (_, i) => w(`m${i}`)) }); ok('受け取ってよい数を超えて入っている分も、全部見えて、捨てない', many.items.length === 330 && 330 > Z.BEAT_QUEST_WEAPON_BAG_MAX && Z.beatQuestArmsForSave(many).items.length === 330);
   const huge = Z.beatQuestNormalizeArms({ items: Array.from({ length: Z.BEAT_QUEST_WEAPON_READ_MAX + 30 }, (_, i) => w(`h${i}`)) }); ok('読んでよい数を超えた分も、記録には残る', huge.items.length === Z.BEAT_QUEST_WEAPON_READ_MAX && huge.keep.length === 30 && Z.beatQuestArmsForSave(huge).items.length === Z.BEAT_QUEST_WEAPON_READ_MAX + 30); }
 { // 系統(社長 r1226-304): 今ある品は1つめのまま・表に無い子や知らない番号は1つめ・番号は消さない・書ける効果だけ・一言の数字が合う
   const L = Z.BEAT_QUEST_ARM_LINES, odd = [], fxOk = new Set(Object.values(roles).flatMap((r) => Object.keys(r)));

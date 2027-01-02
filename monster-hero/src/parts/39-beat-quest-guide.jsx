@@ -569,7 +569,7 @@ const beatQuestPracticeGear = (s, story) => {
 };
 // 選ぶ画面に並んだ順(総合力の上がる順)で、だれも付けていない最初の物。案内だけが弱い物をすすめない
 const beatQuestPracticeBest = (s, p) => {
-  const layout = beatQuestStoryEquipRead(s.storyEquipRaw, BEAT_QUEST_GEAR_BAG.get()), used = new Set([...Object.values(layout.ok ? layout.record.members : {}).flatMap(r => [r.armor,...r.acc]), ...Object.values(s.armWield || {}).flat()].filter(Boolean));
+  const layout = beatQuestStoryEquipRead(s.storyEquipRaw, beatQuestBagNow(s)), used = new Set([...Object.values(layout.ok ? layout.record.members : {}).flatMap(r => [r.armor,...r.acc]), ...Object.values(s.armWield || {}).flat()].filter(Boolean));
   const free = [...document.querySelectorAll('[data-bq-practice-uid]')].filter(e => !e.disabled && !e.classList.contains('no') && !used.has(e.dataset.bqPracticeUid)), b = free.find(e => e.querySelector('.rec')) || free[0];
   return b ? b.dataset.bqPracticeUid : p.uid;
 };
@@ -581,7 +581,7 @@ const beatQuestPracticeNum = (s,key) => {
 };
 const beatQuestPracticeWorn = (s,p) => {
   if (p.slot.startsWith('arm') && p.slot !== 'armor') return s.armWield?.[p.key]?.[+p.slot.slice(3)] === p.uid;
-  const row = beatQuestStoryEquipRead(s.storyEquipRaw,BEAT_QUEST_GEAR_BAG.get()).record?.members[p.key];
+  const row = beatQuestStoryEquipRead(s.storyEquipRaw,beatQuestBagNow(s)).record?.members[p.key];
   return (p.slot==='armor' ? row?.armor : row?.acc[+p.slot.slice(3)]) === p.uid;
 };
 const beatQuestPracticeStart = (kind) => { if (!BQ_PRACTICE.owner) return false; return BQ_PRACTICE.owner(kind); };

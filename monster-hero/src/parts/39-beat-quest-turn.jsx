@@ -3164,7 +3164,7 @@ const beatQuestRunNext = (st, party, equip = null) => {
 //   持ち物の1品には lock(鍵・true のときだけ持つ)・plus(強化の段)・star(進化の★ 2〜3 のときだけ持つ)・lb(限界突破・true のときだけ持つ)・insc(刻印 [{ id, v }]・あるときだけ持つ)を足した。無い物は 鍵なし・+0・★1・まだ・刻印なし
 const BEAT_QUEST_GEAR_KEY = 'mh_beat_quest_gear_v1';
 const BEAT_QUEST_LOADOUT_KEY = 'mh_beat_quest_loadout_v1';
-const BEAT_QUEST_GEAR_MAX = 60;
+const BEAT_QUEST_GEAR_MAX = 300;
 const BEAT_QUEST_GEAR_READ_MAX = 1000; // 読んでよい数。上は「受け取ってよい数」なので、超えて入っている記録も捨てずに全部見せる
 // 持ち物の画面の覚え(新しいキー): { sort: 'new'|'rarity'|'power', seen: [見た物の uid] }。壊れていれば既定値
 const BEAT_QUEST_UI_KEY = 'mh_beat_quest_open_ui_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
@@ -3185,7 +3185,7 @@ const beatQuestCodexGot = (codex, gear) => new Set([...Object.keys((codex && cod
 const BEAT_QUEST_GEAR_SORTS = Object.freeze(['new', 'rarity', 'power']);
 const beatQuestNormalizeUi = (raw) => {
   const sort = raw && BEAT_QUEST_GEAR_SORTS.includes(raw.sort) ? raw.sort : 'new';
-  const seen = raw && Array.isArray(raw.seen) ? [...new Set(raw.seen.filter((u) => typeof u === 'string' && /^[\w-]{1,40}$/.test(u)))].slice(-400) : [];
+  const seen = raw && Array.isArray(raw.seen) ? [...new Set(raw.seen.filter((u) => typeof u === 'string' && /^[\w-]{1,40}$/.test(u)))].slice(-1200) : [];
   return { sort, seen };
 };
 const BEAT_QUEST_GEAR_SLOTS = Object.freeze([

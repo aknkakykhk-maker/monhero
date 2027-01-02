@@ -8,7 +8,8 @@
 
 const BEAT_QUEST_WEAPONS_KEY = 'mh_beat_quest_open_weapons_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
 const BEAT_QUEST_WIELD_KEY = 'mh_beat_quest_open_wield_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
-const BEAT_QUEST_WEAPON_BAG_MAX = 120;
+const BEAT_QUEST_WEAPON_BAG_MAX = 300;
+const BEAT_QUEST_WEAPON_OLD_MAX = 120; // 前の武器(血統の専用)。前の版は読みきれない分を落とすので、増やさない
 const BEAT_QUEST_WEAPON_READ_MAX = 1000; // 読んでよい数。上は「受け取ってよい数」なので、超えて入っている記録も捨てずに全部見せる
 const BEAT_QUEST_WEAPON_STAGE_MAX = 9;   // 流れの段(モンヒロバトルの9段)
 const BEAT_QUEST_WEAPON_ROLE_LV_MAX = 5; // 形の技・添えの技の熟練の段(1段 +5%・5段まで)

@@ -3,7 +3,7 @@
 const beatQuestGcBagOk = () => typeof BEAT_QUEST_GEAR_BAG !== 'undefined' && BEAT_QUEST_GEAR_BAG.armorState() === 'ok';
 const beatQuestGcReady = () => beatQuestGcOn() && beatQuestGcBagOk();
 // 物語の着け方。読めない時は null(着けている品を材料にしてしまわないよう、重ねるは止める)
-const beatQuestGcRecord = (s) => { const r = beatQuestStoryEquipRead(s.storyEquipRaw, BEAT_QUEST_GEAR_BAG.get()); return r.ok ? r.record : null; };
+const beatQuestGcRecord = (s) => { const r = beatQuestStoryEquipRead(s.storyEquipRaw, beatQuestBagNow(s)); return r.ok ? r.record : null; };
 // fn(状態) → { patch, 返す物 }。書けた時だけ、返す物を返す
 const beatQuestGcDo = async (fn, ready = beatQuestGcReady) => { // ready … 限界突破は、作る方の印(BEAT_QUEST_GC_ON)が切でもできる
   if (!ready()) return null; let out = null;

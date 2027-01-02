@@ -746,7 +746,7 @@ const BEAT_QUEST_WORKSHOP_CSS = `
 .mhqg-d .insc span{border-radius:2px;background:#28221b}
 .mhqg-d .nm b{white-space:normal;overflow:visible}
 .mhqg .mhqg-quick .mhg-seg>button{flex:0 0 66px;padding-inline:2px}
-@media (max-width:340px){.mhqg .mhqg-quick .mhg-seg>button{flex-basis:56px;padding-inline:0}.mhqg .mhqg-line .mhg-seg>button{flex-basis:64px}}
+@media (max-width:340px){.mhqg .mhqg-quick .mhg-seg>button{flex-basis:56px;padding-inline:0}.mhqg .mhqg-quick .cnt{font-size:11px}.mhqg .mhqg-line .mhg-seg>button{flex-basis:64px}}
 /* 合成の箱の板: 板の絵の下のびょうが、切れて半分だけ見えないようにする */
 .mhqg[data-beat-quest-gear=fuse] .mhqg-stage{background-size:max(130%,60vh) auto;background-position:50% 40%}
 .mhqg-forge-info{display:contents}
@@ -979,10 +979,12 @@ const BeatQuestGearCodex = ({ st, onBack, lab = '' }) => {
   );
 };
 const BQG_SORT_ITEMS = Object.freeze([{ id: 'new', label: '新しい順' }, { id: 'rarity', label: 'レア度' }, { id: 'power', label: '強さ' }]);
+// レア度の順では、同じレア度の中で同じ種類を隣に並べる(たくさん持っても、かぶりを見つけやすい)
+const BQG_BASE_AT = new Map(BEAT_QUEST_GEAR_BASES.map((b, i) => [b.id, i]));
 const bqgSorted = (items, sort) => {
-  const list = items.map((it, i) => ({ it, i, b: BEAT_QUEST_GEAR_BY_ID[it.base] }));
-  if (sort === 'rarity') list.sort((x, y) => BEAT_QUEST_RARITY_RANK[bqgRealRarity(y.it)] - BEAT_QUEST_RARITY_RANK[bqgRealRarity(x.it)] || y.i - x.i);
-  else if (sort === 'power') list.sort((x, y) => beatQuestItemScore(y.it) - beatQuestItemScore(x.it) || y.i - x.i);
+  const list = items.map((it, i) => ({ it, i, at: BQG_BASE_AT.get(it.base) || 0, v: sort === 'new' ? 0 : beatQuestItemScore(it) }));
+  if (sort === 'rarity') list.sort((x, y) => BEAT_QUEST_RARITY_RANK[bqgRealRarity(y.it)] - BEAT_QUEST_RARITY_RANK[bqgRealRarity(x.it)] || x.at - y.at || y.v - x.v || y.i - x.i);
+  else if (sort === 'power') list.sort((x, y) => y.v - x.v || y.i - x.i);
   else list.sort((x, y) => y.i - x.i);
   return list.map((x) => x.it);
 };
@@ -993,7 +995,7 @@ const bqgInvTabOf = (it) => beatQuestStoryEquipKind({ ...it, from: 'quest' }) ||
 // 持ち物に並べる今の武器の順。新しい順は、後から袋へ入った物が先
 const bqgArmsSorted = (ws, sort) => {
   const list = ws.map((w, i) => ({ w, i })), rank = (x) => BEAT_QUEST_RARITY_RANK[x.w.rarity];
-  if (sort === 'rarity') list.sort((x, y) => rank(y) - rank(x) || y.i - x.i);
+  if (sort === 'rarity') { const at = (x) => BEAT_QUEST_WEAPON_FORMS.findIndex((f) => f.id === x.w.form); list.sort((x, y) => rank(y) - rank(x) || at(x) - at(y) || beatQuestArmAtkUp(y.w) - beatQuestArmAtkUp(x.w) || y.i - x.i); }
   else if (sort === 'power') list.sort((x, y) => beatQuestArmAtkUp(y.w) - beatQuestArmAtkUp(x.w) || rank(y) - rank(x) || y.i - x.i);
   else list.sort((x, y) => y.i - x.i);
   return list.map((x) => x.w);
@@ -1479,6 +1481,7 @@ const BeatQuestGearTrim = ({ st, onClose }) => {
   React.useEffect(() => () => clearTimeout(t.current), []);
   return shellWindow(<div data-beat-quest-gear-trim={bye ? 'rest' : ''} aria-hidden={bye || undefined} style={{ position: 'absolute', inset: 0, zIndex: MODAL_Z.dialog }} onPointerDown={bye ? rest : undefined}>{bye ? null : <BeatQuestGearScreenMain trim st={st} story={st.story} onBack={() => { setBye(true); rest(); }} />}</div>);
 };
+const BQG_BAG_STEP = 60;
 const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null, trim = false }) => {
   const st = beatQuestShardView(stRaw); // かけらは、周回で拾った分も合わせて見せる
   const [equipMode, setEquipMode] = React.useState('adventure');
@@ -1511,6 +1514,14 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null, trim 
       if (observer) observer.disconnect();
       pending.forEach(load);
     }
+  });
+  // 一覧は先頭の60個から並べ、下の端が近づくたびに60個ずつ足す(300個ずつ持っても、開くのと札の切り替えが重くならない)
+  const [bagMore, setBagMore] = React.useState({ key: '', n: BQG_BAG_STEP }), bagEnd = React.useRef(null), bagWas = React.useRef('');
+  React.useLayoutEffect(() => { const root = bagRef.current, now = (root && root.dataset.bagKey) || ''; if (root && bagWas.current && now !== bagWas.current) root.scrollTop = 0; bagWas.current = now; }); // 札や並べ替えを替えたら、先頭へ戻す
+  React.useEffect(() => {
+    const end = bagEnd.current; if (!end || typeof IntersectionObserver !== 'function') return undefined;
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) setBagMore({ key: end.dataset.bagKey, n: Number(end.dataset.bagShown) + BQG_BAG_STEP }); }, { root: bagRef.current, rootMargin: '900px 0px' });
+    io.observe(end); return () => io.disconnect();
   });
   const [pick, setPick] = React.useState(''); // 選んでいる枠の id(空 = 選んでいない)
   const [tab, setTab] = React.useState('all');
@@ -1630,7 +1641,8 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null, trim 
     const arms = armsOn ? st.arms.items : [], armHeld = new Map(Object.entries(armsOn ? st.armWield : {}).flatMap(([k, l]) => l.filter(Boolean).map((u) => [u, k]))), armNew = (w) => w.isNew === true && !seen.has(w.uid), armSeen = new Set(arms.filter((w) => !armNew(w)).map((w) => w.uid));
     if (st.slotWorn) for (const uid of st.slotWorn.arms.owners.keys()) if (!armHeld.has(uid)) armHeld.set(uid, '');
     const oldIn = tab === 'weapon' || (armsOn && tab === 'all' && !bqgFilterCount(filter));
-    const armIn = (id) => !salv && (id === 'all' || id === 'weapon'); // 武器は分解できないので、分解で選ぶ間は数えない
+    const armSalv = armsOn && !trim && st.farmOk && beatQuestFarmOpen(story, 'plus'); // 武器の分解は、強化と同じ話から。戦利品の防具のために減らす時は、武器を減らしても空かないので出さない
+    const armIn = (id) => (!salv || armSalv) && (id === 'all' || id === 'weapon');
     const newIn = (id) => st.gear.items.filter((it) => !seen.has(it.uid) && (id === 'all' || invTabOf(it) === id)).length + (armIn(id) ? arms.filter(armNew).length : 0);
     // 武器(血統の専用・st.weapons)は「武器」タブに出す(装備の物とは別の持ち物。GAPS 7)
     const allW = gc ? ((st.weapons && st.weapons.items) || []) : [];
@@ -1639,15 +1651,25 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null, trim 
     const inTab = (it) => tab === 'all' || invTabOf(it) === tab;
     const armHits = (f) => (armIn(tab) ? arms.filter((w) => bqgFilterHit(f, w, armHeld, armSeen)) : []);
     const hitCount = (f) => st.gear.items.filter((it) => inTab(it) && bqgFilterHit(f, it, worn, seen)).length + armHits(f).length;
-    const list = bqgSorted(st.gear.items.filter((it) => inTab(it) && bqgFilterHit(filter, it, worn, seen)), st.ui.sort);
-    const armList = salv ? [] : bqgArmsSorted(armHits(filter), st.ui.sort);
+    const armFree = (w) => !w.lock && !armHeld.has(w.uid), canSalv = (it) => !it.lock && !worn.has(it.uid);
+    // 分解で選ぶ間は、分解できる品を先に、ふつうから順に並べる(選んだ品がすぐ見える)。鍵つきと装備中は後ろ
+    const salvOrder = (l, ok) => [...['N', 'U', 'R', 'L'].flatMap((id) => l.filter((x) => ok(x) && bqgRealRarity(x) === id)), ...l.filter((x) => !ok(x))];
+    const gearHits = st.gear.items.filter((it) => inTab(it) && bqgFilterHit(filter, it, worn, seen));
+    const list = salv ? salvOrder(bqgSorted(gearHits, 'rarity'), canSalv) : bqgSorted(gearHits, st.ui.sort);
+    const armList = salv ? salvOrder(bqgArmsSorted(armHits(filter), 'rarity'), armFree) : bqgArmsSorted(armHits(filter), st.ui.sort);
     const fCount = bqgFilterCount(filter);
-    const canSalv = (it) => !it.lock && !worn.has(it.uid);
     const salvList = salv ? st.gear.items.filter((it) => salv.has(it.uid) && canSalv(it)) : [];
-    const salvGain = salvList.reduce((a, it) => a + beatQuestSalvageGain(it), 0), salvRare = salvList.some((it) => it.rarity === 'R' || it.rarity === 'L');
-    const salvPick = (ids) => { setSalvSure(false); setSalv(new Set(st.gear.items.filter((it) => canSalv(it) && !it.plus && ids.includes(it.rarity)).map((it) => it.uid))); }; // 鍛えた物は、まとめて選ぶ時は入れない(手で選べば分解できる)
-    const salvToggle = (it) => { if (!canSalv(it)) { if (worn.has(it.uid)) setDetail(it.uid); return; } const n = new Set(salv); if (n.has(it.uid)) n.delete(it.uid); else n.add(it.uid); setSalvSure(false); setSalv(n); };
-    const salvGo = () => { if (salvRare && !salvSure) { setSalvSure(true); return; } void beatQuestSalvageGear(salvList.map((it) => it.uid)); if (trim) { onBack(); return; } setSalv(null); setSalvSure(false); };
+    const salvArms = salv && armSalv ? arms.filter((w) => salv.has(w.uid) && armFree(w)) : [], salvCount = salvList.length + salvArms.length;
+    const salvGain = salvList.reduce((a, it) => a + beatQuestSalvageGain(it), 0) + salvArms.reduce((a, w) => a + BEAT_QUEST_ARM_SHARDS[w.rarity], 0), salvRare = [...salvList, ...salvArms].some((x) => x.rarity === 'R' || x.rarity === 'L');
+    // まとめて選ぶのは、いま見ている札の物だけ。ほかの札で選んだ分は残す。手をかけた物(鍛えた・重ねた・名前や色・専用・お話の1本)は入れない(手で選べば分解できる)
+    const salvPick = (ids) => { const n = new Set(salv), put = (uid, on) => { if (on) n.add(uid); else n.delete(uid); }; setSalvSure(false);
+      st.gear.items.filter(inTab).forEach((it) => put(it.uid, canSalv(it) && !it.plus && !it.dup && ids.includes(it.rarity)));
+      if (armIn(tab)) arms.forEach((w) => put(w.uid, armFree(w) && !w.plus && !w.dup && !w.uniq && !beatQuestArmCustom(w) && !BEAT_QUEST_ARM_ANYONE.test(w.uid) && ids.includes(w.rarity)));
+      setSalv(n); };
+    const salvFlip = (uid) => { const n = new Set(salv); if (n.has(uid)) n.delete(uid); else n.add(uid); setSalvSure(false); setSalv(n); };
+    const salvToggle = (it) => { if (!canSalv(it)) { if (worn.has(it.uid)) setDetail(it.uid); return; } salvFlip(it.uid); };
+    const salvGo = () => { if (salvRare && !salvSure) { setSalvSure(true); return; } void beatQuestSalvageGear(salvList.map((it) => it.uid), salvArms.map((w) => w.uid)); if (trim) { onBack(); return; } setSalv(null); setSalvSure(false); };
+    const bagKey = JSON.stringify([tab, st.ui.sort, filter, !!salv]), bagAll = armList.length + list.length, bagN = typeof IntersectionObserver !== 'function' ? bagAll : bagMore.key === bagKey ? bagMore.n : BQG_BAG_STEP;
     const leave = () => { void beatQuestUiPatch({ seen: [...st.gear.items, ...arms].map((it) => it.uid) }); setView('loadout'); };
     // 前の武器(血統の専用・st.weapons)。今の武器を持っている間は、その下に続けて出す
     const oldWeapons = oldIn && allW.length && !salv ? (<>
@@ -1664,7 +1686,7 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null, trim 
       <div data-mh-screen data-beat-quest-gear="inv" className="mhqg"><BeatQuestGearStyle lab={beatQuestLabMode(story)} />{arms.length ? <BeatQuestKitStyle /> : null}
         <div className="mhqg-hd"><ScreenHead title={trim ? '持ち物を減らす' : salv ? 'まとめて分解' : '持ち物'} onBack={trim ? onBack : salv ? () => { setSalv(null); setSalvSure(false); } : leave} backLabel={trim ? '戦利品へ' : salv ? '持ち物へ' : beatQuestLabBack(story)} compact right={beatQuestGearHeadRight(salv ? null : <ChipButton data-beat-quest-gear-codex-open onClick={() => setView('codex')}>図鑑</ChipButton>)} /></div>
         <div className="mhqg-tabs" data-beat-quest-gear-tabs>
-          {[{ id: 'all', name: '全部' }, ...invTabs.filter((g) => !salv || g.id !== 'weapon' || cntIn(g.id))].map((g) => { const n = newIn(g.id); return <button key={g.id} type="button" aria-pressed={tab === g.id} onClick={() => setTab(g.id)}>{g.name}<small className="num">{cntIn(g.id)}</small>{n ? <i className="num">{n}</i> : null}</button>; })}
+          {[{ id: 'all', name: '全部' }, ...invTabs.filter((g) => !salv || g.id !== 'weapon' || (!trim && cntIn(g.id)))].map((g) => { const n = newIn(g.id); return <button key={g.id} type="button" aria-pressed={tab === g.id} onClick={() => setTab(g.id)}>{g.name}<small className="num">{cntIn(g.id)}</small>{n ? <i className="num">{n}</i> : null}</button>; })}
         </div>
         {salv ? (
           <div className="mhqg-quick" data-beat-quest-gear-salv-quick>
@@ -1687,26 +1709,27 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null, trim 
           </div>
         ) : null}
         </>)}
-        <div className="mhqg-list" ref={bagRef}>
+        <div className="mhqg-list" ref={bagRef} data-bag-key={bagKey}>
           {armsOn ? null : oldWeapons}
           {list.length || armList.length ? (
             <div className="mhqg-grid" data-beat-quest-gear-inv-grid>
-              {armList.map((w) => { const k = armHeld.get(w.uid), x = k && party.members.find((y) => beatQuestMemberKey(y) === k); return <BeatQuestArmTile key={w.uid} data-beat-quest-gear-inv-arm={w.uid} w={w} sp={(beatQuestArmUsersOf(st, w)[0] || {}).sp || ''} holder={x || null} isNew={armNew(w)} onClick={() => { setArmDetail(w.uid); void beatQuestUiPatch({ seen: [w.uid] }); }} />; })}
-              {list.map((it, index) => <BeatQuestGearTile key={it.uid} deferArt={index >= 12 && typeof IntersectionObserver === 'function'} data-beat-quest-gear-item={it.base} data-beat-quest-gear-uid={it.uid} it={it} owner={ownerSp(it.uid)} cmp={salv || useAdventure || mine[slotOf(it)] === it.uid ? 0 : bqgCmp(it, byUid.get(mine[slotOf(it)]))} isNew={!salv && !seen.has(it.uid)} dim={!!salv && !canSalv(it)} chk={!!salv && salv.has(it.uid) && canSalv(it)} onClick={() => { if (salv) { salvToggle(it); return; } setDetail(it.uid); void beatQuestUiPatch({ seen: [it.uid] }); }} />)}
+              {armList.slice(0, bagN).map((w) => { const k = armHeld.get(w.uid), x = k && party.members.find((y) => beatQuestMemberKey(y) === k); return <BeatQuestArmTile key={w.uid} data-beat-quest-gear-inv-arm={w.uid} w={w} sp={(beatQuestArmUsersOf(st, w)[0] || {}).sp || ''} holder={x || null} isNew={!salv && armNew(w)} dim={!!salv && !armFree(w)} chk={!!salv && salv.has(w.uid) && armFree(w)} onClick={() => { if (salv) { if (armFree(w)) salvFlip(w.uid); return; } setArmDetail(w.uid); void beatQuestUiPatch({ seen: [w.uid] }); }} />; })}
+              {list.slice(0, Math.max(0, bagN - armList.length)).map((it, index) => <BeatQuestGearTile key={it.uid} deferArt={index >= 12 && typeof IntersectionObserver === 'function'} data-beat-quest-gear-item={it.base} data-beat-quest-gear-uid={it.uid} it={it} owner={ownerSp(it.uid)} cmp={salv || useAdventure || mine[slotOf(it)] === it.uid ? 0 : bqgCmp(it, byUid.get(mine[slotOf(it)]))} isNew={!salv && !seen.has(it.uid)} dim={!!salv && !canSalv(it)} chk={!!salv && salv.has(it.uid) && canSalv(it)} onClick={() => { if (salv) { salvToggle(it); return; } setDetail(it.uid); void beatQuestUiPatch({ seen: [it.uid] }); }} />)}
+              {bagN < bagAll ? <i ref={bagEnd} data-beat-quest-gear-inv-more data-bag-key={bagKey} data-bag-shown={bagN} style={{ gridColumn: '1 / -1', height: 1, overflowAnchor: 'none' }} /> : null}
             </div>
           ) : oldWeapons ? null : <p className="mhqg-none">{fCount ? '当てはまる装備がありません' : '装備はありません。クエストの戦利品で入手できます。'}</p>}
           {armsOn ? oldWeapons : null}
         </div>
         {salv ? (
           <div className="mhqg-ft two" data-beat-quest-gear-salv-ft>
-            <span className="gain"><span className="num">{salvList.length}個</span> ▶ {BQG_SHARD}<b className="num">+{salvGain}</b></span>
-            <PlateButton tone="danger" data-beat-quest-gear-salv-go disabled={!salvList.length} onClick={salvGo}>{salvSure ? '本当に分解する' : '分解する'}</PlateButton>
+            <span className="gain"><span className="num">{salvCount}個</span> ▶ {BQG_SHARD}<b className="num">+{salvGain}</b></span>
+            <PlateButton tone="danger" data-beat-quest-gear-salv-go disabled={!salvCount} onClick={salvGo}>{salvSure ? '本当に分解する' : '分解する'}</PlateButton>
           </div>
         ) : (
           <div className="mhqg-ft two">
             <span className="gain" data-beat-quest-gear-shard>{BQG_SHARD}<b className="num">{st.mats.shard.toLocaleString()}</b></span>
             <PlateButton thin data-beat-quest-gear-fuse-open disabled={!st.gear.items.length} onClick={() => setView('fuse')}>合成</PlateButton>
-            <PlateButton thin data-beat-quest-gear-salv-open disabled={!st.gear.items.length} onClick={() => { if (armsOn && tab === 'weapon') setTab('all'); setSalv(new Set()); setSalvSure(false); }}>まとめて分解</PlateButton>
+            <PlateButton thin data-beat-quest-gear-salv-open disabled={!st.gear.items.length && !(armSalv && arms.length)} onClick={() => { if (armsOn && !armSalv && tab === 'weapon') setTab('all'); setSalv(new Set()); setSalvSure(false); }}>まとめて分解</PlateButton>
           </div>
         )}
         {filterOpen ? <BeatQuestGearFilter value={filter} count={hitCount} onApply={setFilter} onClose={() => setFilterOpen(false)} /> : null}

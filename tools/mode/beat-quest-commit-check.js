@@ -2,7 +2,7 @@
 // ビートクエストの「減らして増やす」「1回だけ受け取る」が、全部1つの部品(beatQuestSaveKeys・80-screen-rhythm-quest.jsx)を通り、
 // 書き込みのどこで止まっても「する前」か「した後」のどちらかに丸ごとそろう事を確かめる。本物の端末には書かない。
 //   node tools/mode/beat-quest-commit-check.js [する事の名前]
-//   2つの操作を続けて故障させる試しは beat-quest-commit-chain-check.js と beat-quest-commit-chain-inherit-check.js(同じファイルを「続けて」「続けて継承」で回す)・防具とアクセと武器の刻印は beat-quest-commit-craft-check.js(同じファイルを「防具とアクセ」で回す。1つが60秒を超えないように分けている)
+//   2つの操作を続けて故障させる試しは beat-quest-commit-chain-check.js と beat-quest-commit-chain-inherit-check.js(同じファイルを「続けて」「続けて継承」で回す)・防具とアクセと武器の刻印は beat-quest-commit-craft-check.js(同じファイルを「防具とアクセ」で回す。防具とアクセを130個持つ時は beat-quest-commit-bag-check.js の「袋の外」。1つが60秒を超えないように分けている)
 // 前半(見張り): 部品の外で保存を書く所があれば落ちる。BEAT_QUEST_STORE.update を呼ぶ所は下の表 CALLS にのせる。表に無い物が増えたら落ちる
 //   新しい受け取りや支払いを足したら: 表に名前を足し、値を 'する事の名前' にして、jobs に同じ名前の試しを1つ書く。減る物も増える物もなければ '-' で始まる理由を書く
 // 後半: 本物の保存の窓口と装備の袋をつなぎ、jobs の全部を、書き込みの全部の位置 × 止まり方3つで回す
@@ -100,7 +100,7 @@ const STORY_WIN = (s, no) => ({ over: 'win', armed: true, dealt: 500, log: [], m
 const OW = 'mh_beat_quest_open_weapons_v2', PAY = 1, jobs = {
   武器を作る: [(z) => z.beatQuestCraftGo('hammer', 'U'), PAY], 武器の強化: [(z) => z.beatQuestArmPlus('a1'), PAY], 武器を重ねる: [(z) => z.beatQuestArmFuse('a1', 'a2')], 武器の分解: [(z) => z.beatQuestArmMelt('a2')], 武器を素材で重ねる: [(z) => z.beatQuestLootFuseGo('a1')],
   装備の強化: [(z) => z.beatQuestEnhanceGear('g1'), PAY], 装備の進化: [(z) => z.beatQuestEvolveGear('g4'), PAY], 刻印の枠: [(z) => z.beatQuestLimitGear('g1')], 継承: [(z) => z.beatQuestInheritGear('g3', 'marv', 'g1'), PAY], 作り直し: [(z) => z.beatQuestRerollGear('g1', 'hp'), PAY],
-  合成: [(z) => z.beatQuestFuseGear(['n1', 'n2', 'n3'], z.beatQuestFuseSlots('N')[0])], まとめて分解: [(z) => z.beatQuestSalvageGear(['n1', 'n2'])], 装備を捨てる: [(z) => z.beatQuestDiscardGear('n1')],
+  合成: [(z) => z.beatQuestFuseGear(['n1', 'n2', 'n3'], z.beatQuestFuseSlots('N')[0])], まとめて分解: [(z) => z.beatQuestSalvageGear(['n1', 'n2'])], 'まとめて分解(武器も)': [(z) => z.beatQuestSalvageGear(['n1', 'n2'], ['a1', 'a2'])], 'まとめて分解(武器だけ)': [(z) => z.beatQuestSalvageGear([], ['a1', 'a2'])], 装備を捨てる: [(z) => z.beatQuestDiscardGear('n1')],
   覚醒: [(z) => z.beatQuestAwakenMember(z.beatQuestMemberKey(z.S().party.members[0]))], 番人の石: [(z) => z.beatQuestEndlessKeeper({ course: 'endless', cleared: 99 })],
   共有経験値を分ける: [(z) => z.beatQuestSharedGo(z.beatQuestMemberKey(z.S().party.members[1]), 20)], 修行チケットのごほうび: [(z) => z.beatQuestTicketCheck({ cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] })],
   贈り物の武器: [(z) => z.beatQuestArmGiftTake(1, 'before')], '贈り物の武器(あとで)': [(z) => z.beatQuestArmGiftLate({ cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] })],
@@ -155,6 +155,12 @@ const CRAFT = {
   防具とアクセの刻印を移す: [(z) => z.beatQuestGcMoveGo('g1', 'hp', 'n1'), PAY], 防具とアクセの刻印を作り直す: [(z) => z.beatQuestGcRerollGo('g1', 'hp'), PAY], 武器の刻印を移す: [(z) => z.beatQuestAiMoveGo('a1', 'lead', 'a2'), PAY, INSC],
   '作った防具の強化': [(z) => { z.win(); return z.beatQuestGcPlusGo(tierUid(z)); }, 'lap', null, MADE], 防具とアクセの限界突破: [(z) => z.beatQuestGcFuseGo(...z.S().gear.items.filter((x) => x.armorTier).map((x) => x.uid)), 0, null, async (z) => { await MADE(z); await MADE(z); }], '作った防具をボスの素材で限界突破': [(z) => z.beatQuestGcLootGo(tierUid(z)), 0, null, MADE],
 }; Object.assign(jobs, CRAFT);
+// 防具とアクセを130個持つ時。袋に入りきらない品は、周回の記録の側にある(39-beat-quest-farm.jsx の beatQuestGearSplit)
+const MANY = async (z) => { vm.runInContext('Math.random()', z.ctx); /* くじを1つ進める: 袋の印(時刻とくじ)が、開き直した後の1回目と同じにならないように */ const names = ['wood_shield', 'metronome', 'leather_vest', 'ribbon']; assert(await z.BEAT_QUEST_STORE.update((s) => ({ gear: { items: [...s.gear.items, ...Array.from({ length: 123 }, (_, i) => ({ uid: `bqa-m${String(i).padStart(3, '0')}`, base: names[i % 4], rarity: 'NNUR'[i % 4], armorTier: 1 + (i % 3) }))] } }))); assert.equal(JSON.parse(z.disk.mh_beat_quest_open_farm_v1).gearMore.length, 10); };
+const OUTER = {
+  '130個からまとめて分解(武器も)': [(z) => z.beatQuestSalvageGear([...Array.from({ length: 30 }, (_, i) => `bqa-m${String(i * 4 + 2).padStart(3, '0')}`), 'n1'], ['a1', 'a2']), 0, null, MANY],
+  '130個の時に着ける': [(z) => z.BEAT_QUEST_STORE.equipStory(z.beatQuestMemberKey(z.S().party.members[0]), 'armor', 'bqa-m122').then((r) => r.ok), 0, null, MANY],
+}; Object.assign(jobs, OUTER);
 // 記録のそろい方(node tools/mode/beat-quest-commit-guard-check.js)
 const guard = async () => {
   const PK = 'mh_beat_quest_open_party_v2', SK = 'mh_beat_quest_open_story_v2', DK = 'mh_beat_quest_open_train_daily_v1', read = (d, k) => JSON.parse(d[k] || 'null'), start = async (disk, fail, locks) => { const z = boot(disk, fail, undefined, locks); await z.BEAT_QUEST_STORE.load(); return z; }, wait = async (n) => { for (let i = 0; i < n; i++) await null; };
@@ -236,7 +242,7 @@ const HOW = { 落ちる: 0, '1回だけ書けない': 0, ずっと書けない: 
   const need = new Set(Object.values(CALLS).filter((v) => !v.startsWith('-'))); ok('表の「する事」には、どれも止まる位置の試しがある', [...need].filter((k) => !jobs[k])); let runs = 0, twice = 0, later = 0, row = 0;
   for (const [name, [go, pay, more, prep, noSeen]] of Object.entries(jobs)) {
     if (SEEN === !!noSeen) { SEEN = !noSeen; LOOKED.clear(); }
-    if (only === 'そろえ') continue; if (only === '防具とアクセ' ? !Object.hasOwn(CRAFT, name) : only ? only !== name : Object.hasOwn(CRAFT, name)) continue; const ng = [], seen = { before: 0, after: 0 }; let places = 0, soft = 0;
+    if (only === 'そろえ') continue; if (only === '防具とアクセ' ? !Object.hasOwn(CRAFT, name) : only === '袋の外' ? !Object.hasOwn(OUTER, name) : only ? only !== name : Object.hasOwn(CRAFT, name) || Object.hasOwn(OUTER, name)) continue; const ng = [], seen = { before: 0, after: 0 }; let places = 0, soft = 0;
     if (pay === 'lap') await one(0, 500); else if (!pay) await one(prep === UP ? 99999 : 500, 500); else { // 値段を測ってから、合わせてちょうど足りる分け方でも回す
       const z = boot(base(99999, 0, more ? more() : {})); await z.BEAT_QUEST_STORE.load(); if (prep) await prep(z); const had = z.beatQuestShardTotal(z.S()); await go(z); const cost = had - z.beatQuestShardTotal(z.S()); if (!(cost > 1)) ng.push(`値段が測れない(${cost})`); else for (const [b, l] of [[99999, 0], [0, 99999], [cost - 1, 1], [1, cost - 1]]) await one(b, l); }
     async function one(bagN, lapN) {

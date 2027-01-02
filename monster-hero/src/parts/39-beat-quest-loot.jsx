@@ -30,7 +30,7 @@ const beatQuestLootBest = (cards) => {
 };
 // 受け取れない理由('' なら受け取れる)。戦いの中と、話を終えた画面で同じ
 const beatQuestLootNo = (st, run, id) => (typeof BEAT_QUEST_GEAR_BAG !== 'undefined' && BEAT_QUEST_GEAR_BAG.armorState() === 'broken' && beatQuestRunArmorOffer(run, id) ? BEAT_QUEST_ARMOR_BROKEN_NOTE
-  : beatQuestIsWeaponDrop(id) ? (!st.wok ? '武器の持ち物を確かめられないため、受け取れません。' : st.weapons && Array.isArray(st.weapons.items) && st.weapons.items.length >= BEAT_QUEST_WEAPON_BAG_MAX ? '武器の持ち物が上限です。' : '')
+  : beatQuestIsWeaponDrop(id) ? (!st.wok ? '武器の持ち物を確かめられないため、受け取れません。' : st.weapons && Array.isArray(st.weapons.items) && st.weapons.items.length >= BEAT_QUEST_WEAPON_OLD_MAX ? '武器の持ち物が上限です。' : '')
   : st.gear.items.length >= BEAT_QUEST_GEAR_MAX ? `持ち物が上限(${BEAT_QUEST_GEAR_MAX}個)です。` : '');
 // 受け取る。書けて、この組が片づいた時だけ true
 const beatQuestLootTake = async (run, id) => {

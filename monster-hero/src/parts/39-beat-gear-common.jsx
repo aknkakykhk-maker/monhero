@@ -80,7 +80,7 @@ const BEAT_GEAR_RARITIES = Object.freeze([
 const BEAT_GEAR_RARITY_BY_ID = Object.freeze(Object.fromEntries(BEAT_GEAR_RARITIES.map((r) => [r.id, r])));
 const BEAT_GEAR_RARITY_IDX = Object.freeze({ N: 0, U: 1, R: 2, L: 3 });
 
-const BEAT_GEAR_BAG_MAX = 120;        // 60 + 60(今の両方の持ち物がそのまま入る)
+const BEAT_GEAR_BAG_MAX = 120;        // 60 + 60(今の両方の持ち物がそのまま入る)。ビートクエストの121個目からは、袋でなく周回の記録に置く(39-beat-quest-farm.jsx の beatQuestGearSplit)
 const BEAT_GEAR_BAG_READ_MAX = 2000;  // 読んでよい数。受け取ってよい数(上)とは別にする: 多く入った記録を開いても、超えた分を捨てない・隠さない
 const BEAT_GEAR_PLUS_MAX = 10;        // 鍛える上限を +10 にそろえる(ダンジョンの +p は +2p として読む・Q3)
 const BEAT_GEAR_MAT_MAX = 9999999;

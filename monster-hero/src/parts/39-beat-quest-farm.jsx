@@ -48,18 +48,49 @@ const beatQuestGearTrue = (it, farm) => {
   if (!beatQuestArmorTierOf(it)) return it; const low = beatQuestGearPlusReadOf(it), rows = beatQuestGearPlusRows(farm), n = Object.hasOwn(rows, it.uid) ? rows[it.uid] : 0, dup = beatQuestGcDup(farm, it.uid), up = it.plus === low && Number.isFinite(n) && n > low;
   return up || dup ? { ...it, ...(up ? { plus: Math.min(BEAT_QUEST_LIMIT_READ, Math.floor(n)) } : {}), ...(dup ? { dup } : {}) } : it;
 };
-// 持ち物({ items })を本当の数にする。周回の記録が読めない間(ok が偽)は、控えの数のまま。中身が同じなら前と同じ物を返す(画面が毎回描き直さないように)
+// ── 袋に入りきらない品(121個目から) ──
+// 前の版は、装備の袋を120個までしか読まず、書く時に残りを落とす。袋には120個までを書き、残りは周回の記録の項目 gearMore [{ at, it }] に置く(前の版は、知らない項目を残して書き戻す)
+//   at … 手に入れた順に並べた時の場所。it … 袋と同じ形の品。袋と両方に有る時は、袋の品だけを使う
+//   着けている品は袋の側に置く(前の版で開いても、外れて見えない)。この版で読めない行は、そのまま残す
+const BEAT_QUEST_GEAR_MAIN = 120;
+const beatQuestGearMoreRows = (farm) => { const d = farm && farm.raw && farm.raw.gearMore; return Array.isArray(d) ? d : []; };
+const beatQuestGearJoin = (gear, rows, asBag = false) => { // asBag … 袋の形(from つき)で並べる
+  if (!rows.length) return gear; const main = gear.items, have = new Set(main.map((x) => x.uid)), at = new Map(rows.map((r) => [r && r.it && r.it.uid, r]));
+  const add = beatQuestNormalizeGear({ items: rows.map((r) => r && r.it) }).items.filter((x) => !have.has(x.uid)).slice(0, Math.max(0, BEAT_QUEST_GEAR_READ_MAX - main.length))
+    .map((x) => ({ x: asBag ? { ...x, from: 'quest' } : x, at: Number(at.get(x.uid).at) || 0 })).sort((a, b) => a.at - b.at);
+  if (!add.length) return gear; const items = [];
+  for (let m = 0, k = 0; m < main.length || k < add.length;) items.push(k < add.length && (m >= main.length || add[k].at <= items.length) ? add[k++].x : main[m++]);
+  return { ...gear, items };
+};
+const beatQuestGearUidsIn = (v, out = []) => { if (typeof v === 'string') out.push(v); else if (v && typeof v === 'object') Object.values(v).forEach((x) => beatQuestGearUidsIn(x, out)); return out; };
+// 着け方の書き換えで、袋の外の品を着けるか(その時は、袋の側へ入れ替える)
+const beatQuestGearWornOut = (s, patch) => { const rows = beatQuestGearMoreRows(s.farm); if (!rows.length || !s.farmOk || !(patch.loadout || patch.storyEquipRaw)) return false; const on = new Set(beatQuestGearUidsIn([patch.loadout, patch.storyEquipRaw])); return rows.some((r) => r && r.it && on.has(r.it.uid)); };
+// 書く前: patch.gear(持っている品の全部)を、袋と周回の記録へ分ける。c … 今の袋。canMove … 品を動かしてよいか(段の控えが読めない間は動かさない)。置く所が無い時は null
+const beatQuestGearSplit = (s, patch, c, canMove) => {
+  const farm = patch.farm || s.farm, rows = beatQuestGearMoreRows(farm), all = patch.gear.items; if (!rows.length && all.length <= BEAT_QUEST_GEAR_MAIN) return patch;
+  const was = new Set(c.gear.items.map((x) => x.uid)), by = new Map(all.map((x) => [x.uid, x])), out = new Set(rows.map((r) => r && r.it && r.it.uid).filter((u) => !was.has(u)));
+  let main;
+  if (canMove && s.farmOk) {
+    main = new Set(); const worn = beatQuestGearUidsIn([patch.loadout, c.loadout, patch.storyEquipRaw || s.storyEquipRaw, [...(s.slotWorn && s.slotWorn.gear ? s.slotWorn.gear.owners.keys() : [])]]);
+    for (const uid of [...worn, ...all.map((x) => x.uid).filter((u) => was.has(u)), ...by.keys()]) { if (main.size >= BEAT_QUEST_GEAR_MAIN) break; if (by.has(uid)) main.add(uid); }
+  } else { main = new Set([...by.keys()].filter((u) => !out.has(u))); if (main.size > BEAT_QUEST_GEAR_MAIN && [...main].some((u) => !was.has(u))) return null; }
+  const known = new Set([...was, ...s.gear.items.map((x) => x.uid)]), more = [...rows.filter((r) => !(r && r.it && known.has(r.it.uid))), ...all.flatMap((it, at) => (main.has(it.uid) ? [] : [{ at, it }]))];
+  const next = { ...patch, gear: { ...patch.gear, items: all.filter((x) => main.has(x.uid)) } }; if (JSON.stringify(more) === JSON.stringify(rows)) return next;
+  if (!s.farmOk) return null; const { gearMore: _m, ...raw } = farm.raw || {};
+  return { ...next, farm: { ...farm, raw: { ...raw, ...(more.length ? { gearMore: more } : {}) } } };
+};
+// 持ち物({ items })を本当の数にする(袋の外に置いた品も並べる)。周回の記録が読めない間(ok が偽)は、控えの数のまま・袋の品だけ。中身が同じなら前と同じ物を返す(画面が毎回描き直さないように)
 const BEAT_QUEST_GEAR_LIFTED = new WeakMap();
-const beatQuestGearLift = (gear, farm, ok = true) => {
-  if (!gear || !Array.isArray(gear.items) || !ok) return gear; const plus = beatQuestGearPlusRows(farm), dup = beatQuestGcDups(farm), was = BEAT_QUEST_GEAR_LIFTED.get(gear);
-  if (was && was.plus === plus && was.dup === dup) return was.out; const items = gear.items.map((it) => beatQuestGearTrue(it, farm)), out = items.some((x, i) => x !== gear.items[i]) ? { ...gear, items } : gear;
-  BEAT_QUEST_GEAR_LIFTED.set(gear, { plus, dup, out }); return out;
+const beatQuestGearLift = (gear, farm, ok = true, asBag = false) => {
+  if (!gear || !Array.isArray(gear.items) || !ok) return gear; const plus = beatQuestGearPlusRows(farm), dup = beatQuestGcDups(farm), rows = beatQuestGearMoreRows(farm), more = rows.length ? rows : null, was = BEAT_QUEST_GEAR_LIFTED.get(gear);
+  if (was && was.plus === plus && was.dup === dup && was.more === more) return was.out; const joined = beatQuestGearJoin(gear, rows, asBag), items = joined.items.map((it) => beatQuestGearTrue(it, farm)), out = joined !== gear || items.some((x, i) => x !== gear.items[i]) ? { ...gear, items } : gear;
+  BEAT_QUEST_GEAR_LIFTED.set(gear, { plus, dup, more, out }); return out;
 };
 // 今の袋(5枠の付け方つき)を、本当の数で。袋を直に読む画面と戦いは、ここを通す
 const BEAT_QUEST_BAG_LIFTED = new WeakMap();
 const beatQuestBagNow = (s) => {
   const c = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? BEAT_QUEST_GEAR_BAG.get() : null; if (!c || !c.gear || !s) return c;
-  const gear = beatQuestGearLift(c.gear, s.farm, s.farmOk), was = BEAT_QUEST_BAG_LIFTED.get(c); if (gear === c.gear) return c; if (was && was.gear === gear) return was; const out = { ...c, gear }; BEAT_QUEST_BAG_LIFTED.set(c, out); return out;
+  const gear = beatQuestGearLift(c.gear, s.farm, s.farmOk, true), was = BEAT_QUEST_BAG_LIFTED.get(c); if (gear === c.gear) return c; if (was && was.gear === gear) return was; const out = { ...c, gear }; BEAT_QUEST_BAG_LIFTED.set(c, out); return out;
 };
 // 書く前: patch.gear の本当の数を、袋に書く数と周回の記録の行に分ける。消えた品・新しく入った品の行は片づける。書けない時は null
 const beatQuestGearLower = (s, patch) => {

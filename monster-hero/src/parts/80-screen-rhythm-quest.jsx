@@ -345,7 +345,11 @@ const beatQuestMakeStore = () => {
   let common = null; // まとめた形のときの、装備の見え方(書き戻しの元)。null なら今のキーのまま
   const GC_FIELDS = ['gear', 'loadout', 'codex', 'mats'];
   const lift = (s) => (common ? { ...s, gear: beatQuestGearLift(common.gear, s.farm, s.farmOk) } : s); // 画面へ渡す装備は、本当の強化と凸(39-beat-quest-gear-craft.jsx)
-  const offBag = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' && BEAT_QUEST_GEAR_BAG.subscribe((c) => { if (!common || !loaded) return; const v = beatGearQuestView(c); common = v; state = lift({ ...state, ...v }); emit(); });
+  // まとめ書きの途中(袋は新しく、周回の記録はまだ前)は画面へ出さない。袋の外に置いた品が、一瞬消えて見えるため
+  let saving = false, bagTold = null;
+  const bagSync = (c) => { if (!common || !loaded) return; if (saving) { bagTold = c; return; } const v = beatGearQuestView(c); common = v; state = lift({ ...state, ...v }); emit(); };
+  const saveKeys = async (writes, io, bagMove) => { let ok = false; saving = true; bagTold = null; try { ok = await beatQuestSaveKeys(writes, io, bagMove); return ok; } finally { saving = false; if (!ok && bagTold) bagSync(bagTold); bagTold = null; } };
+  const offBag = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' && BEAT_QUEST_GEAR_BAG.subscribe(bagSync);
   // 未確定の入れ替えがあるときは、途中の編成を画面へ出さず、先に戻す。
   const checkTavern = async () => {
     try {
@@ -503,12 +507,17 @@ const beatQuestMakeStore = () => {
         if (!wasLoaded) emit();
         const raw = tavern ? Object.fromEntries(await Promise.all(beatQuestTavernTxKeys().map(async k => [k,await beatQuestTavernStorage.get(k)]))) : null;
         // 付け替えの時だけ、同じ保存の列で持ち物と現在の付け方を確かめる。
-        const bag = readStoryEquip ? await BEAT_QUEST_GEAR_BAG.ready() : null;
+        const bag = readStoryEquip ? (await BEAT_QUEST_GEAR_BAG.ready()) && beatQuestBagNow(state) : null;
         const due = (x) => typeof beatQuestResumeDue === 'function' && beatQuestResumeDue(x); let rec = due(state.battle) ? await BEAT_QUEST_RESUME.fresh() : undefined; // 話の続きの記録(39-beat-quest-resume.jsx)
         const before = readStoryEquip ? { ...state, storyEquipRaw: await beatQuestReadStoryEquipRaw(BEAT_QUEST_STORY_EQUIP_KEY) } : rec !== undefined ? { ...state, resumeRec: rec } : state;
         let patch = tavern ? await fn(before,raw) : fn(before, bag);
         if (!patch) return false;
-        if (common && 'gear' in patch) { patch = beatQuestGearLower(state, patch); if (!patch) { emit(); return false; } } // 袋に書く数と、周回の記録の行に分ける
+        // 袋に書く数と、周回の記録の行に分ける。袋に入りきらない品は、周回の記録へ分ける。whole … 分ける前の、持っている品の全部
+        const wornIn = common && !('gear' in patch) ? beatQuestGearWornOut(state, patch) : false;
+        if (common && ('gear' in patch || wornIn)) patch = beatQuestGearLower(state, wornIn ? { ...patch, gear: state.gear } : patch);
+        const whole = common && patch && patch.gear;
+        if (whole) patch = beatQuestGearSplit(state, patch, BEAT_QUEST_GEAR_BAG.get(), BEAT_QUEST_GEAR_BAG.armorState() === 'ok');
+        if (!patch) { emit(); return false; }
         if (typeof beatQuestSlotPending === 'function' && Object.keys(patch).some((f) =>
           GC_FIELDS.includes(f) || BEAT_QUEST_SLOT_SHARED.has(BEAT_QUEST_SAVE_KEYS[f])) && await beatQuestSlotPending()) return false;
         if (!tavern && state.trainBroken) patch = { trainDaily: state.trainDaily, ...patch, trainBroken: false };
@@ -529,13 +538,13 @@ const beatQuestMakeStore = () => {
         const gcPatch = common ? Object.fromEntries(GC_FIELDS.filter((f) => f in patch).map((f) => [f, patch[f]])) : null;
         const gcBefore = common;
         if (typeof beatQuestSlotConsumeBlocked === 'function') {
-          const blocked = await beatQuestSlotConsumeBlocked(state, patch);
+          const blocked = await beatQuestSlotConsumeBlocked(state, whole ? { ...patch, gear: whole } : patch);
           if (blocked) { state = { ...state, slotWorn: blocked }; emit(); return false; }
         }
         // 袋を減らす更新は、旧枠だけでなく物語用の装備も守る。読めない時は安全側で止める。
         if (gcPatch?.gear?.items) {
-          const savedBag = BEAT_QUEST_GEAR_BAG.get();
-          const left = new Set(gcPatch.gear.items.map((it) => it.uid));
+          const savedBag = beatQuestBagNow(state);
+          const left = new Set((whole || gcPatch.gear).items.map((it) => it.uid));
           const removed = state.gear.items.filter((it) => !left.has(it.uid));
           if (removed.length) {
             const raw = await beatQuestReadStoryEquipRaw(BEAT_QUEST_STORY_EQUIP_KEY), story = beatQuestStoryEquipRead(raw, savedBag);
@@ -570,7 +579,7 @@ const beatQuestMakeStore = () => {
         // クリア済みの話と周回でも、道具だけが書けない時は、道具を外して勝ちと経験値を受け取る(保存がほぼ満杯の端末)
         let saved = false;
         if (itemSkip && !resume && !tavern) {
-          saved = await beatQuestSaveKeys(writes, io, bagMove);
+          saved = await saveKeys(writes, io, bagMove);
           if (!saved) {
             if (await beatQuestTxLeft(io)) { emit(); return false; }
             for (const k of [BEAT_QUEST_ITEMS_KEY, BEAT_QUEST_ITEM_RUN_KEY]) { const i = writes.findIndex((w) => w[0] === k); if (i >= 0) writes.splice(i, 1); }
@@ -579,12 +588,12 @@ const beatQuestMakeStore = () => {
         }
         if (resume && !writes.length && !bagMove) await BEAT_QUEST_RESUME.join(() => beatQuestSaveOne(io, resume[0], resume[1]));
         else if (resume) {
-          let ok = await BEAT_QUEST_RESUME.join(async () => await beatQuestSaveKeys([...writes, resume], io, bagMove));
+          let ok = await BEAT_QUEST_RESUME.join(async () => await saveKeys([...writes, resume], io, bagMove));
           // 進みの保存は、続きの記録だけが書けない時にも止めない。戦利品を決める時は、両方書けた時だけ進む
           //   道具は、続きの記録と一緒に書けた時だけ増える。書けない端末では、道具なしで勝ちだけを受け取る(二重に増やさない)
           if (!ok && (itemSkip || !('itemRun' in patch)) && !beatQuestResumeWait(state.battle?.run || {}) && !(await beatQuestTxLeft(io))) {
             if (itemSkip) for (const k of [BEAT_QUEST_ITEMS_KEY, BEAT_QUEST_ITEM_RUN_KEY]) { const i = writes.findIndex((w) => w[0] === k); if (i >= 0) writes.splice(i, 1); }
-            ok = await beatQuestSaveKeys(writes, io, bagMove);
+            ok = await saveKeys(writes, io, bagMove);
             if (ok && itemSkip) { patch = { ...patch, battle: itemSkip }; delete patch.items; delete patch.itemRun; }
           }
           if (!ok) { emit(); return false; }
@@ -595,7 +604,7 @@ const beatQuestMakeStore = () => {
             if (outcome === 'pending') state = { ...state, tavernPending: true };
             emit(); return false;
           }
-        } else if (saved) { /* 上で書けている */ } else if (!(await beatQuestSaveKeys(writes, io, bagMove))) { emit(); return false; }
+        } else if (saved) { /* 上で書けている */ } else if (!(await saveKeys(writes, io, bagMove))) { emit(); return false; }
         state = { ...state, ...patch };
         if (typeof beatQuestSlotWornRead === 'function' && ['wield', 'wsub', 'armWield', 'loadout', 'storyEquipRaw'].some((k) => k in patch)) {
           state = { ...state, slotWorn: await beatQuestSlotWornRead() };
@@ -791,11 +800,11 @@ const beatQuestTakeDrop = (baseId, index, seed) => BEAT_QUEST_STORE.update((s) =
   const b = s.battle; const run = b && b.run;
   if (run && !beatQuestRunDropGuard(run, index, seed)) return null;
   if (typeof beatQuestResumeChosen === 'function' && beatQuestResumeChosen(s.resumeRec, b, s.story)) return { battle: { ...b, run: beatQuestRunDropDone(run, 'skip') } }; // 記録の上で決め終えた戦い。次へ進むだけ
-  // 倒した敵の専用武器(段4)。武器の持ち物が読めた時(wok)だけ・いっぱい(BEAT_QUEST_WEAPON_BAG_MAX)なら受け取らない
+  // 倒した敵の専用武器(段4)。武器の持ち物が読めた時(wok)だけ・いっぱい(BEAT_QUEST_WEAPON_OLD_MAX)なら受け取らない
   if (typeof beatQuestIsWeaponDrop === 'function' && beatQuestIsWeaponDrop(baseId)) {
     if (!run || !Array.isArray(run.drop) || !run.drop.includes(baseId) || run.dropTaken || !s.wok) return null;
     const items = (s.weapons && Array.isArray(s.weapons.items)) ? s.weapons.items : [];
-    if (items.length >= BEAT_QUEST_WEAPON_BAG_MAX) return null;
+    if (items.length >= BEAT_QUEST_WEAPON_OLD_MAX) return null;
     const made = beatQuestWeaponFromDrop(baseId, `w${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`); if (!made) return null;
     const ins = typeof beatQuestRollInsc === 'function' ? beatQuestRollInsc(made.rarity) : [];
     const w = beatQuestNormalizeWeapon({ ...made, insc: ins, ...(made.rarity === 'L' ? { lock: true } : {}) }); if (!w) return null;
@@ -944,12 +953,17 @@ const beatQuestRerollGear = (uid, inscId) => beatQuestForgeApply('reroll', (s) =
   const r = beatQuestReroll(s.gear, s.mats, uid, inscId); if (!r) return null;
   return { gear: beatQuestNormalizeGear(r.gear), mats: beatQuestNormalizeMats(r.mats), forge: { uid, result: 'reroll', made: r.made.id, n: ((s.forge && s.forge.n) || 0) + 1 } };
 });
-// まとめて分解(付けている物・鍵のある物は残る)
-const beatQuestSalvageGear = (uids) => BEAT_QUEST_STORE.update((s) => {
-  const r = beatQuestSalvage(s.gear, beatQuestWornLoadout(s), s.mats, uids); if (!r) return null;
-  const gear = beatQuestNormalizeGear(r.gear);
-  return { gear, mats: r.mats, loadout: beatQuestNormalizeLoadout(s.loadout, gear) };
-});
+// まとめて分解(付けている物・鍵のある物は残る)。armUids … 一緒に分解する武器。かけらは、1つずつ分解した時と同じ(装備は袋へ・武器は周回の記録へ)
+//   武器は、強化と同じ話から・戦いの間はできない(beatQuestArmGrow と同じ)。武器が1本も残らない分解はしない
+const beatQuestSalvageGear = async (uids, armUids = []) => {
+  const store = BEAT_QUEST_STORE; if (armUids.length && !beatQuestFarmOpen(await beatQuestStoryLoad(), 'plus')) return false;
+  return store === BEAT_QUEST_STORE ? BEAT_QUEST_STORE.update((s) => {
+    const r = uids.length ? beatQuestSalvage(s.gear, beatQuestWornLoadout(s), s.mats, uids) : null, gear = r && beatQuestNormalizeGear(r.gear);
+    let arms = s.arms, shard = 0;
+    if (armUids.length) { if (!s.armOk || !s.farmOk || (s.battle && !s.battle.over)) return null; for (const uid of armUids) { const x = beatQuestArmBreak(arms, s.armWield, uid); if (x.ok) { arms = x.arms; shard += x.shards; } } if (!arms.items.length) return null; }
+    return r || shard ? { ...(r ? { gear, mats: r.mats, loadout: beatQuestNormalizeLoadout(s.loadout, gear) } : {}), ...(shard ? { arms, farm: { ...s.farm, shard: beatQuestMatNum(s.farm.shard + shard) } } : {}) } : null;
+  }) : false;
+};
 // 装備に鍵を掛ける・外す(鍵のある物は捨てられない)
 const beatQuestSetGearLock = (uid, on) => BEAT_QUEST_STORE.update((s) => {
   if (!s.gear.items.some((it) => it.uid === uid)) return null;
@@ -4200,7 +4214,7 @@ const BeatQuestRunResultBody = ({ st, story, firstMode, onMap, onGear }) => {
   // 防具の段の控えが読めない(専用の袋の armorState)。ほかの記録は守られているので、段の品の受け取りだけを止めて知らせる
   const armorBroken = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' && BEAT_QUEST_GEAR_BAG.armorState() === 'broken';
   const full = st.gear.items.length >= BEAT_QUEST_GEAR_MAX;
-  const wFull = !st.wok || !!(st.weapons && Array.isArray(st.weapons.items) && st.weapons.items.length >= BEAT_QUEST_WEAPON_BAG_MAX);
+  const wFull = !st.wok || !!(st.weapons && Array.isArray(st.weapons.items) && st.weapons.items.length >= BEAT_QUEST_WEAPON_OLD_MAX);
   // 表示だけ: 装備が満杯でも専用武器は別の持ち物。受け取りの判定とボタンの動きは変えない。
   const hasWeaponDrop = pending.some(beatQuestIsWeaponDrop);
   const hasGearDrop = pending.some((id) => !beatQuestIsWeaponDrop(id));

@@ -2,20 +2,20 @@
 // ビートクエストの持ち物が「受け取ってよい数」より多い記録を開いて、さわって、開き直しても、1つも消えない事を確かめる。本物の端末には書かない。
 //   node tools/mode/beat-quest-bag-over-check.js   … 先に node tools/build.js
 // データ3は、防具を作る・落とす仕組みの公開の印(BEAT_QUEST_GC_ON)を入れた形で回す(今の公開の形は1・2)
-// 見る物: 防具とアクセ(段の控えつき)300・今の武器300・前の武器300。データ1と、2・3(2・3で装備中の品も)。まとめ書きの途中で落ちた後も。
+// 見る物: 防具とアクセ(段の控えつき)330・今の武器330・前の武器330(受け取ってよい数は 300・300・120)。データ1と、2・3(2・3で装備中の品も)。まとめ書きの途中で落ちた後も。
 'use strict';
 const assert = require('node:assert/strict'), http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..');
 let pw; try { pw = require('playwright'); } catch (_) { try { pw = require(path.join(ROOT, 'tools/node_modules/playwright')); } catch (_e) { console.log('SKIP: playwright が入っていないので確かめられません'); process.exit(0); } }
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
-const N = 300, P = 'mh_beat_quest_open_';
+const N = 330, P = 'mh_beat_quest_open_';
 const GC_OFF = /(BEAT_QUEST_GC_ON\s*=\s*)(?:false|!1)/;
 const upto = (n) => Array.from({ length: n }, (_, i) => i + 1);
 
 // ページの中で動く道具。記録は、本体の部品で作った形をそのまま置く
 const inPage = () => {
   const get = (k) => JSON.parse(localStorage.getItem(k)), put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-  const P = 'mh_beat_quest_open_', BAG = P + 'bag_v2', META = P + 'bag_armor_v2', ARMS = P + 'weapons_v3', OLD = P + 'weapons_v2';
+  const P = 'mh_beat_quest_open_', BAG = P + 'bag_v2', META = P + 'bag_armor_v2', ARMS = P + 'weapons_v3', OLD = P + 'weapons_v2', FARM = P + 'farm_v1';
   window.Q = {
     get, put, BAG, META, ARMS, OLD,
     // 防具とアクセ n 個(3つに1つは段のない前の品)・武器 n 本・前の武器 n 本
@@ -27,7 +27,7 @@ const inPage = () => {
         gear.push({ ...made, from: 'quest' });
       }
       const plan = beatGearArmorPlan({ gear: { items: gear, mats: { shard: 500, stone: 5, soul: 5, keeper: 5 } }, loadout: {}, codex: {} }, BEAT_GEAR_ARMOR_EMPTY, 'seed-1', '');
-      put(BAG, plan.gear); put(META, plan.final);
+      put(BAG, plan.gear); put(META, plan.final); const { gearMore: _m, ...farm } = get(FARM); put(FARM, farm);
       const forms = ['sword', 'axe', 'bell', 'spear', 'bow'];
       put(ARMS, { v: 3, items: Array.from({ length: n }, (_, i) => ({ uid: `a${i}`, form: forms[i % forms.length], rarity: R[i % 4], tier: 1, plus: i % 3, dup: 0 })) });
       const one = beatQuestNormalizeWeapon({ uid: 'w0', sp: 'Mocchi', form: Object.keys(BEAT_QUEST_WEAPON_FORM_BY_ID)[0], rarity: 'N' });
@@ -35,9 +35,9 @@ const inPage = () => {
     },
     // 置いてある記録にある品の名前と、段の控え・画面に見えている品
     see() {
-      const s = BEAT_QUEST_STORE.get(), ids = (l) => l.map((x) => x.uid).sort(), c = BEAT_QUEST_GEAR_BAG.get();
+      const s = BEAT_QUEST_STORE.get(), ids = (l) => l.map((x) => x.uid).sort(), c = BEAT_QUEST_GEAR_BAG.get(), more = (get(FARM).gearMore || []).map((r) => r.it); // more … 袋に入りきらず、周回の記録の側にある品
       return { ready: s.entryRead, armor: BEAT_QUEST_GEAR_BAG.armorState(),
-        disk: { gear: ids(get(BAG).items), meta: ids(get(META).current.items), arms: ids(get(ARMS).items), old: ids(get(OLD).items) },
+        main: get(BAG).items.length, disk: { gear: ids([...get(BAG).items, ...more]), meta: ids([...get(META).current.items, ...more.filter((x) => x.armorTier)]), arms: ids(get(ARMS).items), old: ids(get(OLD).items) },
         show: { gear: ids(s.gear.items), arms: ids(s.arms.items), old: ids(s.weapons.items) },
         tiers: s.gear.items.filter((x) => x.armorTier).length, wield: s.armWield, worn: c && c.loadout.quest, story: s.storyEquipRaw };
     },
@@ -83,7 +83,7 @@ const inPage = () => {
 
   try {
     await Promise.all([
-      ...[1, 2, 3].map((slot) => test(`データ${slot}: 300ずつの記録を、読む → 受け取ろうとする → 分解・強化・鍵・持ち替え → 開き直す`, async (want) => {
+      ...[1, 2, 3].map((slot) => test(`データ${slot}: 330ずつの記録を、読む → 受け取ろうとする → 分解・強化・鍵・持ち替え → 開き直す`, async (want) => {
         const w = await world(slot); let p = await w.again(); full(want, await p.evaluate(() => Q.see()), '開いた時');
         want((await p.evaluate(() => Q.see())).wield.Mocchi?.[0] === 'a250', '後ろの方の武器を持ったまま');
         // 受け取りは断る(1つも増えず、1つも減らない)
@@ -102,7 +102,7 @@ const inPage = () => {
         want(await p.evaluate(() => beatQuestSalvageGear(['old2', 'bqa-t0000'])), '防具を2つ分解'); want(await p.evaluate(() => beatQuestSetGearLock('bqa-t0100', true)), '鍵');
         want(await p.evaluate(() => beatQuestArmMelt('a10')), '武器を1本分解'); want(await p.evaluate(() => beatQuestArmLock('a200', true)), '武器の鍵');
         want(await p.evaluate(() => BEAT_QUEST_STORE.update((s) => ({ weapons: { ...s.weapons, items: s.weapons.items.filter((x) => x.uid !== 'w5') } }))), '前の武器を1本減らす');
-        const less = { gear: 2, arms: 1, old: 1 }; full(want, await p.evaluate(() => Q.see()), 'さわった後', less);
+        const less = { gear: 2, arms: 1, old: 1 }; full(want, await p.evaluate(() => Q.see()), 'さわった後', less); want((await p.evaluate(() => Q.see())).main <= 120, '袋は、前の版が落とさずに読める120個まで');
         p = await w.again(); let z = await p.evaluate(() => Q.see()); full(want, z, '開き直した後', less);
         want(!z.disk.gear.includes('old2') && !z.disk.arms.includes('a10') && !z.disk.old.includes('w5'), '減らした品だけが無い');
         want(JSON.stringify(z.story).includes(wore.uid), '着けた防具が残る'); want(z.wield.Mocchi?.[0] === 'a250', '持っている武器が残る');
@@ -114,12 +114,13 @@ const inPage = () => {
         want(await p.evaluate(async () => { await BEAT_QUEST_STORE.update(() => ({ battle: { over: 'win', run: { drop: ['plain_charm'], dropTaken: '' } } })); return beatQuestTakeDrop('plain_charm'); }) === true, '50個の時は、戦利品を受け取れる');
         want((await p.evaluate(() => Q.see())).disk.gear.length === 51, '受け取った分だけ増える'); await w.c.close();
       })),
-      test('ほかのデータで着けている品は、300個の後ろの方でも分解できず、残る', async (want) => {
+      test('ほかのデータで着けている品は、330個の後ろの方でも分解できず、残る', async (want) => {
         const w = await world(1); let p = await w.again();
         await p.evaluate(() => { Q.put(beatQuestSlotKey(BEAT_QUEST_STORY_EQUIP_KEY, 2), { v: 1, importedFrom: 'bag_loadout_v2', members: { Mocchi: { armor: 'bqa-t0297', acc: [null, null, null] } } }); Q.put(beatQuestSlotKey(BEAT_QUEST_ARM_WIELD_KEY, 3), { Tiger: ['a299', null, null, null] }); });
         p = await w.again();
         want(await p.evaluate(() => beatQuestSalvageGear(['bqa-t0297'])) === false, 'データ2の防具は分解できない'); want(!(await p.evaluate(() => beatQuestArmMelt('a299'))), 'データ3の武器は分解できない');
-        full(want, await p.evaluate(() => Q.see()), '断った後'); await w.c.close();
+        full(want, await p.evaluate(() => Q.see()), '断った後');
+        want(await p.evaluate(() => beatQuestSetGearLock('bqa-t0001', true)), '鍵'); want(await p.evaluate(() => Q.get(Q.BAG).items.length === 120 && Q.get(Q.BAG).items.some((x) => x.uid === 'bqa-t0297')), 'ほかのデータで着けている品は、袋の側に残る'); await w.c.close();
       }),
       test('分解のまとめ書きが、どの書き込みの後で落ちても、開き直せば「する前」か「した後」にそろう', async (want) => {
         const w = await world(1); let p = await w.again(); const base = await p.evaluate(() => ({ ...localStorage }));

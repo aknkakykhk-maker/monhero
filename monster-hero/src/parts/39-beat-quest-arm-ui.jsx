@@ -47,8 +47,8 @@ const BeatQuestArmTechRows = ({ st, w }) => {
 };
 
 // 持ち物の一覧の武器の札。持っている仲間の顔(holder)・新着の点・何をする武器かの印(右下)。sp … その印を決めるモンスター
-const BeatQuestArmTile = ({ w, sp, holder = null, isNew = false, onClick, ...rest }) => (
-  <button type="button" {...rest} className={`mhqg-tile wpn r${w.rarity} bag${beatQuestArmCustom(w) ? ' cus' : ''}`} aria-label={`${beatQuestArmItemName(w)}「${beatQuestArmName(w, sp)}」`} onClick={onClick}>
+const BeatQuestArmTile = ({ w, sp, holder = null, isNew = false, dim = false, chk = false, onClick, ...rest }) => (
+  <button type="button" {...rest} className={`mhqg-tile wpn r${w.rarity} bag${beatQuestArmCustom(w) ? ' cus' : ''}${dim ? ' dim' : ''}`} aria-label={`${beatQuestArmItemName(w)}「${beatQuestArmName(w, sp)}」`} onClick={onClick}>
     <ViewCss>{BQAD_MARK_CSS}</ViewCss><BeatQuestWeaponArt w={w} /><BeatQuestArmMarks w={w} />
     {w.plus ? <i className="pl num">+{w.plus}</i> : null}
     {w.dup ? <i className="st num">{beatQuestLimitMark(w)}</i> : null}
@@ -56,5 +56,6 @@ const BeatQuestArmTile = ({ w, sp, holder = null, isNew = false, onClick, ...res
     {holder ? <BeatQuestFace className="own" m={holder} size={32} /> : null}
     <BeatQuestRoles bare list={beatQuestKitRoles(beatQuestArmTech(w, sp))} />
     {isNew ? <i className="dot" /> : null}
+    {chk ? <i className="chk">✓</i> : null}
   </button>
 );
