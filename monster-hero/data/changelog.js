@@ -39,8 +39,7 @@
 //   releaseFlag:'fxBundle' … 見た目・演出・音をよくしただけの物の書きため。画面には出ない。たまった所で、まとめの1件を新しく書く
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
-  // 公開の印 BEAT_QUEST_RECORD_RANK_RELEASE(10-core)が切の間は出ない。出す時に、日時をその時の時刻に直す
-  { date:'2027-01-02 08:25', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestRecordRank', helpId:'beat-quest',
+  { date:'2027-01-02 09:20', type:'update', group:'rhythm', status:'new', releaseFlag:'beatQuestRecordRank', helpId:'beat-quest',
     assistantNotice:{ id:'update_notice_beat_quest_record_rank_v1', type:'content' },
     title:'ビートクエストの順位を見られるようになりました',
     items:['ビートクエストの入口の「ランキング」を押すと、総合力・物語・モンスターのLv.の3つの順位を見られます。',

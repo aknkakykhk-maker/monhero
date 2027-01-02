@@ -117,12 +117,12 @@ const beatQuestRecordText = (kind, r) => {
 const beatQuestRecordFriends = async (self) => { try { return friendsGroup(self, await sbFetchFriendLinks(self)).friends.map((v) => v.otherId).filter(Boolean); } catch (_) { return null; } };
 const BeatQuestRecordRankSheet = ({ st, story, profile, renderBreederIcon = null, onClose }) => {
   const [kind, setKind] = React.useState('force'), [near, setNear] = React.useState(false), [board, setBoard] = React.useState(undefined), [again, setAgain] = React.useState(0), [self, setSelf] = React.useState('');
-  const friends = React.useRef(null), K = BEAT_QUEST_RECORD_KINDS.find((k) => k.id === kind), now = React.useMemo(() => beatQuestRecordNow(st, story), [st, story]);
+  const friends = React.useRef(null), retry = React.useRef(false), K = BEAT_QUEST_RECORD_KINDS.find((k) => k.id === kind), now = React.useMemo(() => beatQuestRecordNow(st, story), [st, story]);
   React.useEffect(() => {
-    let alive = true; setBoard(undefined); // undefined … 読み中 / null … 読めない
+    let alive = true; const now2 = retry.current; retry.current = false; setBoard(undefined); // now2 … 「もう1度読み込む」を押した直後の1回だけ、休みを飛ばして送る / undefined … 読み中 / null … 読めない
     (async () => {
       const id = (await ensureBreederId().catch(() => '')) || ''; if (!alive) return; setSelf(id);
-      await Promise.race([beatQuestRecordSend(story, profile, true, again > 0), new Promise((ok) => setTimeout(ok, 3000))]); if (!alive) return; // 先に送ると、今の自分の順位が出る。返事が遅い時は、3秒で待つのをやめて先に読む
+      await Promise.race([beatQuestRecordSend(story, profile, true, now2), new Promise((ok) => setTimeout(ok, 3000))]); if (!alive) return; // 先に送ると、今の自分の順位が出る。返事が遅い時は、3秒で待つのをやめて先に読む
       if (near && !friends.current) friends.current = await beatQuestRecordFriends(id); if (!alive) return;
       const b = near && !friends.current ? null : near && !friends.current.length ? { total: 0, rows: [], me: null, alone: true } : await beatQuestRecordFetch(kind, id, near ? friends.current : null);
       if (alive) setBoard(b);
@@ -144,7 +144,7 @@ const BeatQuestRecordRankSheet = ({ st, story, profile, renderBreederIcon = null
         <div className="rg"><small>{K.same}</small><div role="group" aria-label="見る範囲">{[[false, '全体'], [true, 'フレンドだけ']].map(([v, t]) => <button key={t} type="button" data-beat-quest-record-near={v ? 1 : 0} aria-pressed={near === v} onClick={() => setNear(v)}>{t}</button>)}</div></div>
         <div className="list">
           {board === undefined ? <div className="none"><p>読み込み中</p></div>
-            : !board ? none('Suezo', '読み込めませんでした', '電波の良い場所で、もう1度お試しください', 'もう1度読み込む', () => setAgain((n) => n + 1))
+            : !board ? none('Suezo', '読み込めませんでした', '電波の良い場所で、もう1度お試しください', 'もう1度読み込む', () => { retry.current = true; setAgain((n) => n + 1); })
               : !board.rows.length ? (near ? none('Tiger', board.alone ? 'まだフレンドがいません' : 'フレンドの記録はまだありません', board.alone ? 'ホームの「フレンド」から申請できます' : '', '全体の順位を見る', () => setNear(false)) : BEAT_QUEST_RECORD_REST.reason === 'closed' ? none('Golem', 'ランキングは準備中です', 'もうしばらくお待ちください') : none('Mocchi', 'まだ記録がありません', '物語を進めると名前が載ります'))
                 : <ol className="mhqb-rank">{board.rows.map((r, i) => { const t = beatQuestRecordText(kind, r), own = !!self && r.breederId === self; return (
                   <li key={r.breederId || i} data-beat-quest-record-row={r.place} className={`${own ? 'mine' : ''}${r.place <= 3 ? ' top' : ''}`}>
