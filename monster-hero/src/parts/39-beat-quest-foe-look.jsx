@@ -321,7 +321,7 @@ const beatQuestPortDressed = (stage, src) => {
   g.imageSmoothingQuality = 'high';
   g.scale(.64,.64);
   g.drawImage(src,0,0,1000,1000);
-  if (!SURE_ART.inked(cv)) { stage.pending = true; cv.width = cv.height = 1; SURE_ART.until(stage.art.body, (im) => { stage.pending = false; beatQuestPortDressed(stage, im); }); return; } // 届いたのに描くと空。線だけの絵を控えに残さない
+  if (!SURE_ART.inked(cv)) { SURE_ART.count(stage.art.body); /* 受け取れているのに描けない時も、間を延ばしていく */ stage.pending = true; cv.width = cv.height = 1; SURE_ART.until(stage.art.body, (im) => { stage.pending = false; beatQuestPortDressed(stage, im); }); return; } // 届いたのに描くと空。線だけの絵を控えに残さない
   g.lineCap = 'butt'; // 端は体の線で切れて、裏へ回って見える
   g.lineJoin = 'round';
   if (stage.no === 19) for (const [d, body] of BEAT_QUEST_PORT_STRANDS.flat()) { g.save(); if (body) g.clip(new Path2D(body)); beatQuestPortInk(g, d, BEAT_QUEST_PORT_FINE); g.restore(); }

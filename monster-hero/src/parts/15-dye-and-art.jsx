@@ -970,9 +970,15 @@ const _calculateDyeMaskAutoFit = async (bodyUrl, maskUrl) => {
     scaleX:+(scaleX*100).toFixed(2), scaleY:+(scaleY*100).toFixed(2),
   };
 };
+// 絵を読む。読めない・届いても描くと空の時は、読み直す(21-sure-art.jsx)。染めの所だけを切り出して動かす道具・検査では、1回だけ読む
+const _loadArtImage = (url) => (typeof SURE_ART === 'object' ? SURE_ART.load(url) : new Promise((resolve) => {
+  if (!url || typeof window === 'undefined' || !window.Image) { resolve(null); return; }
+  const img = new window.Image(); img.onload = () => resolve(img); img.onerror = () => resolve(null); img.src = url;
+}));
+const _artInked = (im) => typeof SURE_ART !== 'object' || SURE_ART.inked(im);
 const _loadExactDyeMask = (url, width, height, placement = null) => new Promise((resolve) => {
   try {
-    SURE_ART.load(url).then((image) => {
+    _loadArtImage(url).then((image) => {
       if (!image) { resolve(null); return; }
       try {
         const canvas = document.createElement('canvas');
@@ -1223,7 +1229,7 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
           resolve(urls);
         } catch (e) { resolve(null); }
       };
-      SURE_ART.load(imgUrl).then((im) => { img = im; if (im && SURE_ART.inked(im)) void work(); else resolve(null); });
+      _loadArtImage(imgUrl).then((im) => { img = im; if (im && _artInked(im)) void work(); else resolve(null); });
     } catch (e) { resolve(null); }
   });
   _dyeRegionMaskCacheSet(cacheKey, promise);
@@ -1579,7 +1585,7 @@ const getRecoloredImage = (imgUrl, rawColorId, baseId, regionIdx) => {
           resolve(canvas.toDataURL());
         } catch (e) { resolve(null); }
       };
-      SURE_ART.load(imgUrl).then((im) => { img = im; if (im && SURE_ART.inked(im)) void work(); else resolve(null); });
+      _loadArtImage(imgUrl).then((im) => { img = im; if (im && _artInked(im)) void work(); else resolve(null); });
     } catch (e) { resolve(null); }
   });
   _dyeRecolorCacheSet(cacheKey, promise);
@@ -2279,7 +2285,6 @@ const warmDyedMonsterImage = async (baseId, src, masuColors) => {
 // 焼いてしまえば、あとは小さな絵を1枚置くだけになる。
 // 染め絵・マスクは DyedMonsterImage と同じキャッシュ(getRecoloredImage / getDyeRegionMasks)から取る。
 // 読めなかったときは null を返す(呼び出し側は絵を出さないだけにする)。
-const _loadArtImage = (url) => SURE_ART.load(url); // 読めない・届いても描くと空の時は、読み直す(21-sure-art.jsx)
 const _loadDyeArtImage = (url) => _loadArtImage(url); // 焼くときの読み込み(_bakeDyedMonsterCanvasRaw の中で名前を借りるため)
 const _drawContain = (ctx, img, size) => {
   const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;

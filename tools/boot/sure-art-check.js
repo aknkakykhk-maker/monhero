@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // 絵が1回で読めない・返事が来ない・届いても描くと空、の端末のまねで、ビートクエストの地図の背景と戦いの敵の絵が、後から必ず出るかを見る。遊んでいる間はダウンロードが止まるかも見る。
-//   node tools/boot/sure-art-check.js [--part blank|fail|hang|hold] [--root <版の置き場>]    付けなければ4つを2つずつ並べて回す(約1分半)
+//   node tools/boot/sure-art-check.js [--part blank|fail|hang|hold|slow|keep] [--root <版の置き場>]    付けなければ2つずつ並べて回す(約3分)
 //   blank … drawImage が、地図(戦い)を開いてから6秒のあいだ大きい絵を描かない(iPhone でメモリが足りない時。2027-01-02 の社長の写真の形)
 //   fail … 絵の1回目の取得が切れる / hang … 絵の1回目の取得に返事が来ない / hold … ダウンロードの途中で戦いを始める
+//   slow … 0.7Mbps の細い回線。同じ絵を二重に取りに行かないか(数と量だけを見る。速さは見ない)/ keep … 描くと空のまま直らない端末。読み直しが増え続けないか
 // 直しの正本: monster-hero/src/parts/21-sure-art.jsx・25-asset-cache.jsx
 'use strict';
 const path = require('path'), { spawn } = require('child_process'), { serveSlow } = require('./slow-net'), { openHub } = require('./beat-quest-open');
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 && args[i + 1] ? args[i + 1] : d; }, PART = opt('--part', ''), ROOT = path.resolve(opt('--root', path.join(__dirname, '..', '..')));
-const PARTS = ['blank', 'hang', 'fail', 'hold'];
+const PARTS = ['hang', 'slow', 'keep', 'blank', 'fail', 'hold'];
 if (!PART) {
   const run = (p) => new Promise((ok) => { const c = spawn(process.execPath, [__filename, '--part', p, '--root', ROOT], { stdio: ['ignore', 'pipe', 'pipe'] }); let o = ''; c.stdout.on('data', (d) => { o += d; }); c.stderr.on('data', (d) => { o += d; }); c.on('close', (code) => { process.stdout.write(o); ok(code); }); });
   (async () => { const left = [...PARTS], codes = []; await Promise.all([0, 1].map(async () => { while (left.length) codes.push(await run(left.shift())); })); const bad = codes.some((c) => c !== 0); console.log(bad ? 'NG: 出ない絵がある' : 'すべてOK'); process.exitCode = bad ? 1 : 0; })();
@@ -18,7 +19,22 @@ if (!PART) {
     S = await openHub(net, { sw: PART === 'hold', cleared: 4 }); const { page, ev, closeAll } = S, ART = /^monster-hero\/images\/(story-bg|monsters|enemies|ui\/beat-quest-battle)\//;
     await ev(() => { const P = CanvasRenderingContext2D.prototype, real = P.drawImage; window.__real = real; window.__blankTill = 0; P.drawImage = function (im, ...a) { if (performance.now() < window.__blankTill && im instanceof HTMLImageElement && im.naturalWidth >= 400) return undefined; return real.call(this, im, ...a); }; const cb = window.createImageBitmap; if (cb) window.createImageBitmap = (im, ...a) => (performance.now() < window.__blankTill && im instanceof HTMLImageElement && im.naturalWidth >= 400 ? Promise.reject(new Error('まね')) : cb.call(window, im, ...a)); });
     // 地図は第4〜6話、敵は第4話。どれも、ここまでの画面でまだ読んでいない絵(地図を開いてから数える)
-    if (PART !== 'hold') {
+    if (PART === 'slow') {
+      net.slow({ mbps: 0.7, rtt: 300 }); const n0 = net.log.length, b0 = net.bytes, t0 = Date.now(), made = () => ev(() => window.__dyed >= window.__want);
+      // 地図を開いたまま、染めた絵を6枚いちどに頼む(細い回線をみんなで分け合うので、長いあいだ1枚も終わらない)
+      await ev(() => { document.querySelector('[data-rhythm-hub-story]').click(); window.__dyed = 0; const L = Object.entries(ALL_PLAYER_MONSTERS).filter(([, m]) => m && m.imgUrl).slice(8, 14); window.__want = L.length; for (const [id, m] of L) Promise.resolve(getRecoloredImage(m.imgUrl, 'blue', id, 0)).then((u) => { if (u) window.__dyed++; }); });
+      while (Date.now() - t0 < 95000 && !(await made())) await page.waitForTimeout(1000);
+      const count = {}; for (const x of net.log.slice(n0)) if (/^monster-hero\/images\//.test(x[1])) count[x[1]] = (count[x[1]] || 0) + 1;
+      const twice = Object.entries(count).filter(([, n]) => n > 1), more = twice.reduce((a, [, n]) => a + n - 1, 0);
+      check('染めた絵が全部できる', await made(), `${Math.round((Date.now() - t0) / 1000)}秒・${Math.round((net.bytes - b0) / 1024)}KB`);
+      // 染めは、画面が1回・裏の作業(Worker)が1回読むので、もともと1枚2回まではある(直す前も同じ)
+      check('同じ絵を3回は取りに行かない・2回の絵も、染めの分と、あと1枚まで', twice.every(([, n]) => n <= 2) && more <= 7, `絵 ${Object.keys(count).length}枚・二重 ${more}本 ${twice.slice(0, 3).map(([p, n]) => `${path.basename(p)}×${n}`).join(' ')}`);
+    } else if (PART === 'keep') {
+      await ev(() => { window.__blankTill = Infinity; document.querySelector('[data-rhythm-hub-story]').click(); }); await page.waitForSelector('[data-beat-quest-road]', { timeout: 30000 }); await page.waitForTimeout(5000);
+      const n0 = net.log.length; await page.waitForTimeout(30000); const many = {}; for (const x of net.log.slice(n0)) if (/images\//.test(x[1])) many[x[1]] = (many[x[1]] || 0) + 1; const most = Math.max(0, ...Object.values(many));
+      check('描けないままの端末でも、30秒に同じ絵を取りに行くのは12回まで', most <= 12, `いちばん多い絵 ${most}回 ${Object.entries(many).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([p, n]) => `${path.basename(p)}×${n}`).join(" ")}`);
+      check('描けないままの端末では、元の絵を出したまま', await ev(() => [...document.querySelectorAll('.road-world .rt img.raw')].some((i) => i.complete && i.naturalWidth > 0)));
+    } else if (PART !== 'hold') {
       const seen = new Map(); if (PART !== 'blank') net.rule((rel) => { if (!ART.test(rel)) return null; const n = (seen.get(rel) || 0) + 1; seen.set(rel, n); return n === 1 ? PART : null; });
       await ev((b) => { if (b) window.__blankTill = performance.now() + 6000; document.querySelector('[data-rhythm-hub-story]').click(); }, PART === 'blank'); await page.waitForSelector('[data-beat-quest-road]', { timeout: 30000 }); await closeAll();
       // まん中に見えている場所の、出ている絵に、景色の濃淡があるか(空のまま灰色だけを塗った絵は、のっぺりする)
@@ -26,15 +42,15 @@ if (!PART) {
         for (const t of document.querySelectorAll('.road-world .rt')) { const r = t.getBoundingClientRect(); if (r.right < box.left + 20 || r.left > box.right - 20) continue; const L = [...t.querySelectorAll('img')].filter((i) => i.complete && i.naturalWidth); if (!L.length) { out.push(0); continue; } const im = L[L.length - 1]; g.clearRect(0, 0, 24, 24); window.__real.call(g, im, 0, 0, 24, 24); const d = g.getImageData(0, 0, 24, 24).data, v = []; for (let y = 2; y < 15; y++) for (let x = 8; x < 23; x++) { const k = (y * 24 + x) * 4; v.push(d[k + 3] < 200 ? -1 : d[k] + d[k + 1] + d[k + 2]); } const on = v.filter((x) => x >= 0), m = on.reduce((a, b) => a + b, 0) / (on.length || 1); out.push(on.length < v.length * 0.9 ? 0 : Math.round(Math.sqrt(on.reduce((a, b) => a + (b - m) ** 2, 0) / on.length))); }
         return { out, baked: [...document.querySelectorAll('.road-world .rt img')].filter((i) => /^blob:/.test(i.src)).length }; });
       if (PART === 'blank') { await page.waitForTimeout(3500); const a = await look(); check('描けない間も、元の絵を外さない', a.out.length > 0 && a.out.every((v) => v > 12), `濃淡 ${a.out.join('・')}`); }
-      let v = null, t0 = Date.now(); while (Date.now() - t0 < 32000) { v = await look(); if (v.baked && v.out.length && v.out.every((x) => x > 12)) break; await page.waitForTimeout(500); }
+      let v = null, t0 = Date.now(); while (Date.now() - t0 < 50000) { v = await look(); if (v.baked && v.out.length && v.out.every((x) => x > 12)) break; await page.waitForTimeout(500); }
       check('地図の背景が、後から出る', v.baked > 0 && v.out.length > 0 && v.out.every((x) => x > 12), `${((Date.now() - t0) / 1000).toFixed(1)}秒・濃淡 ${v.out.join('・')}・焼けた絵 ${v.baked}枚`);
       await ev((b) => { if (b) window.__blankTill = performance.now() + 6000; beatQuestStoryBegin(4, 2, true); }, PART === 'blank'); await page.waitForSelector('[data-beat-quest-battle] .bqp-foe-art', { timeout: 30000 });
       // 敵: 動く絵(canvas)が出ている時は、その元になった絵の升が空でないか(live の印)。出ていない時は <img>
       const foe = () => ev(() => { const a = document.querySelector('[data-beat-quest-battle] .bqp-foe-art'), i = a && a.querySelector('img.art'); if (!i) return null; const own = beatQuestFoeStageOf(BEAT_QUEST_STORE.get().battle.foe); return { on: i.complete && i.naturalWidth > 1, src: i.getAttribute('src'), right: !own || i.getAttribute('src') === own.art.body || /^blob:/.test(i.src) /* 受け取り直した同じ絵 */, live: a.classList.contains('live') }; });
       if (PART === 'blank') { await page.waitForTimeout(3000); const f = await foe(); check('描けない間は、動く絵に替えず、敵の絵を出しておく', f && f.on && !f.live, JSON.stringify(f)); }
-      let f = null; t0 = Date.now(); while (Date.now() - t0 < 32000) { f = await foe(); if (f && f.on && f.right) break; await page.waitForTimeout(500); }
+      let f = null; t0 = Date.now(); while (Date.now() - t0 < 50000) { f = await foe(); if (f && f.on && f.right) break; await page.waitForTimeout(500); }
       check('敵の絵が、後から出る', !!(f && f.on && f.right), `${((Date.now() - t0) / 1000).toFixed(1)}秒 ${JSON.stringify(f)}`);
-      let m = null; t0 = Date.now(); while (Date.now() - t0 < 32000) { m = await ev(() => [...document.querySelectorAll('[data-beat-quest-battle] img')].filter((i) => i.getAttribute('src') && !(i.complete && i.naturalWidth)).map((i) => i.getAttribute('src').slice(0, 60))); if (!m.length) break; await page.waitForTimeout(500); }
+      let m = null; t0 = Date.now(); while (Date.now() - t0 < 50000) { m = await ev(() => [...document.querySelectorAll('[data-beat-quest-battle] img')].filter((i) => i.getAttribute('src') && !(i.complete && i.naturalWidth)).map((i) => i.getAttribute('src').slice(0, 60))); if (!m.length) break; await page.waitForTimeout(500); }
       check('戦いの画面に、読めないままの絵が無い', m.length === 0, m.slice(0, 3).join(' '));
     } else {
       await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 20000 }).catch(() => {}); net.slow({ mbps: 40, rtt: 60 });

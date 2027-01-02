@@ -15,7 +15,7 @@ const beatQuestIslandPrepareWave = (stage) => {
       const cv = document.createElement('canvas');
       cv.width = 210; cv.height = 247;
       cv.getContext('2d').drawImage(sheet, 0, 0, 210, 247, 0, 0, 210, 247);
-      if (!SURE_ART.inked(cv)) { retry(); return; }
+      if (!SURE_ART.inked(cv)) { SURE_ART.count(BEAT_QUEST_ISLAND_ART.wave); /* 受け取れているのに描けない時も、間を延ばしていく */ retry(); return; }
       cv.toBlob((blob) => { if (blob) stage.art.body = URL.createObjectURL(blob); done(); });
     } catch (_) { done(); /* 鈴のまま */ }
   };

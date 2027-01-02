@@ -3,7 +3,7 @@
 const { passTitle } = require('./pass-boot'), { eventStorySeed, beatQuestTutorialAllSeed } = require('./quiet-boot-seed'), path = require('path'), fs = require('fs');
 const farm = fs.readFileSync(path.join(__dirname, '..', 'mode', 'beat-quest-farm-shots.js'), 'utf8'), at = farm.indexOf('const SEED ='), SEED = eval(`(${farm.slice(at + 12, farm.indexOf('\n};', at) + 2)})`); // 保存データの元は武器の撮り道具と同じ
 async function openHub(net, { sw = true, cleared = 9 } = {}) {
-  const { chromium } = require('playwright'), browser = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--ignore-certificate-errors', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const { chromium } = require('playwright'), browser = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: [`--ignore-certificate-errors-spki-list=${net.spki}`, '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, ignoreHTTPSErrors: true, serviceWorkers: sw ? 'allow' : 'block' }), page = await ctx.newPage(), errors = [];
   page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
   await ctx.route((u) => u.hostname !== 'localhost' && /^https?:$/.test(u.protocol), (r) => r.abort()); await page.addInitScript(SEED, { sps: ['Mocchi', 'Tiger', 'Suezo'], book: null });

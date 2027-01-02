@@ -3312,8 +3312,9 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx, before = false, arm = null) =
     if (full && arm && typeof beatQuestBodyReachPut === 'function') { const side9 = side, cv = full, w = cv.width, reach = document.createElement('canvas'); reach.width = reach.height = 120; try { reach.getContext('2d').drawImage(cv, 0, 0, 120, 120); } catch (_) { /* 測れない時は表だけ */ } const url = await beatQuestCanvasUrl(cv); if (url) beatQuestBodyReachPut(url, reach, 120 * side9 / w); reach.width = 0; return url; }
     return full ? beatQuestCanvasUrl(full) : null;
   };
-  const p = beatQuestArtQueue.then(() => Promise.race([job(), new Promise((ok) => setTimeout(ok, 20000, null))])).catch(() => null); // 1枚が止まっても、後ろの絵を待たせ続けない
-  beatQuestArtQueue = p.then(() => {}, () => {});
+  // 順番に焼く。1枚が遅い・止まった時は、20秒で後ろの絵へ順番を譲る(その絵は焼き続け、できた所で出る)
+  let next; const turn = beatQuestArtQueue, p = new Promise((ok) => { next = ok; }).then((w) => w);
+  beatQuestArtQueue = turn.then(() => { const w = job().catch(() => null); next(w); return Promise.race([w, new Promise((ok) => setTimeout(ok, 20000))]); }).then(() => {}, () => {});
   p.then((url) => {
     // 作り終える前に控えから外れた絵は完成表へ戻さない。古いURLの片づけは追い出した側が行う。
     if (beatQuestArtCache.get(key) !== p) return;
