@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-04:50 JST 確認 · 1月3日
+05:10 JST 確認 · 1月3日
 
 ## 最新状況（以下の過去の記録より優先）
+- **1/3 05:10 JST モンサク育成の負荷軽減を配信確認**：main `f430856f` 不変、[#11437 Pages53348426810](https://github.com/aknkakykhk-maker/monhero/actions/runs/53348426810) completed / success。影・しぐさの表示改善、検査合格を確認。実機iPhoneの発熱・消失コマの解消は未確認。残る測定は04:50の記録のとおり。連絡枝は自分の前回更新のまま、新規依頼なし。
 - **1/3 04:50 JST 演奏再開対策を配信確認**：窓口が [#11436](https://github.com/aknkakykhk-maker/monhero/pull/11436) `53eeb606` を04:22にmain `d3865b0a` へマージ、[CI53340564733](https://github.com/aknkakykhk-maker/monhero/actions/runs/53340564733)・[Pages53345853946](https://github.com/aknkakykhk-maker/monhero/actions/runs/53345853946) success。先頭ノーツ前の再開助走、通常演奏の再開、HOME入口演出の残留部品の片づけ、神殿・プロフィール検査の修正を含む。先の赤4本を含むCI合格。実機の再開・発熱は未確認。
 - **モンサク育成画面の負荷軽減をmain反映・配信中**：窓口が [#11437](https://github.com/aknkakykhk-maker/monhero/pull/11437) `3694be64` を04:44にmain `f430856f` へマージ。[CI53346528364](https://github.com/aknkakykhk-maker/monhero/actions/runs/53346528364) success、[Pages53348426810](https://github.com/aknkakykhk-maker/monhero/actions/runs/53348426810) in_progress。旧CI赤の#11436修正を取り込んだ先端で合格。24種族の影・しぐさの表示改善と測定値は03:50の記録のとおり。実機未確認。新しい[担当引き継ぎ](https://github.com/aknkakykhk-maker/monhero/blob/f430856fc04b2cb6d4ec7e3bd332b8ee0ea4fdc7/docs/progress/handoff/netsu3-2027-01-03.md)：技の光素材再利用は効果約2%、控え約20MBとの測定で見送り。混雑台の2検査を事象待ちに（合格幅維持）、モンサク他場面の未計測、夜粒・装備工房/修行結果/クエストバトル/タイトル等の負荷を次に点検。HOME残留検査は引き継ぎ記載後に #11436 で修正済み、なお次の確認は実機や現行先端で行う。連絡枝は検査順のみ、新規ぽっけ依頼なし。ぽっけによるマージ・公開なし。
 - **1/3 03:50 JST 演奏再開対策は修正版のCI待ち**：main `fbb7b672` 不変、[#11436](https://github.com/aknkakykhk-maker/monhero/pull/11436) 新先端 `53eeb606`、[CI53340564733](https://github.com/aknkakykhk-maker/monhero/actions/runs/53340564733) queued。前回赤4本のうち演奏再開の通常側を直したとの担当報告。残り3本も、HOME入口で再利用絵から旧画面・監視が残る問題の片づけ、神殿検査で裏の自動DLタイマーを数えない設定、プロフィール記録を下まで送って得点を測る検査に変更。合格幅不変との報告だが新先端のCI・実機は未確認、未マージ。
