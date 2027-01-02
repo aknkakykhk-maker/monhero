@@ -259,6 +259,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
   const [groups, setGroups] = React.useState({ friends: [], incoming: [], outgoing: [], blocked: [] });
   const [profiles, setProfiles] = React.useState({});
   const [summaries, setSummaries] = React.useState({});     // フレンドに見せる情報(いまの場所・プレイ時間・最高絆Lvなど)
+  const [playOf, setPlayOf] = React.useState({});           // 遊びごとのプレイ時間。開いた人の分だけ読む。見せていない人・読めない時は無い
   const [codeInput, setCodeInput] = React.useState('');
   const [busy, setBusy] = React.useState(false);
   const [inviteTry, setInviteTry] = React.useState(0);   // 招待リンクの相手をもう1度確かめた回数
@@ -501,6 +502,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
     setSelected(view);
     setProfileTab('overview');
     setSummary({ status: 'loading', entry: null });
+    friendsFetchPlay(selfId, [view.otherId]).then((got) => { if (aliveRef.current && got) setPlayOf((cur) => ({ ...cur, [view.otherId]: got.f[view.otherId] || null })); });
     const entry = await sbFetchFriendRhythmSummary(view.otherId);
     if (aliveRef.current) setSummary({ status: 'done', entry });
   };
@@ -658,6 +660,8 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
                   </dl>
                 )}
               </div>
+              {sum && sum.playSeconds != null && playOf[selected.otherId] && <><div className="mt-3 mb-2"><ScreenSectionLabel>遊びごとのプレイ時間</ScreenSectionLabel></div>
+                <PlaytimeContents view={playtimeContentView({ friend: playOf[selected.otherId] }, sum.playSeconds * 1000)}/></>}
               <div className="mt-3"><ScreenSectionLabel>モンヒロビートの記録</ScreenSectionLabel></div>
               <div className={`${SCREEN_PANEL_FLAT_CLASS} mt-1`}>
                 {summary.status === 'loading' && <p className="text-[11px] font-bold text-slate-400">読み込んでいます…</p>}
