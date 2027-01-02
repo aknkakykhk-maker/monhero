@@ -127,6 +127,20 @@
 - 進み具合 `job.bytesDone` には、曲の途中まで届いた分も足す(1秒ごと)
 - 検査: `node tools/boot/download-retry-check.js`
 
+## 入れた物の控え(2027-01-02)
+
+- **`cache.keys()` は、たくさん入っている人の端末で呼ばない。** WebKit(iPhone と同じ仕組み)では中身を全部読む。約1GBで1回6秒・CPUも6秒(パソコンの数)。
+  ダウンロード中に2秒ごとに呼んでいて、3MB/分まで落ち、CPU を使いきっていた(数: [`docs/progress/speed/download-heat-2027-01-02.md`](../progress/speed/download-heat-2027-01-02.md))
+- 何が入っているかは `MH_KEPT`(`13-asset-kept.jsx` と `sw.js` に同じ文)が、IndexedDB の `mh-asset-kept-v1` に持つ。置き場 `mh-assets-v1` の名前・中身・鍵は変えない。控えが使えない端末では、前と同じに数える
+- **「無い物を、ある」と言わない方に倒す**
+  - 足すのは置き場へ書いた後・消すのは置き場から消す前(消せなければ控えごと使わない)。**置き場へ書く・消す所を足したら、控えも一緒に直す**
+  - 置き場ごと消えたら、`mh-assets-meta-v1` の印 `kept-mark` も消えるので、控えは使われない
+  - 読むたびに、まとまりごとに12本を抜き取って置き場を見る。1本でも無ければ全部数え直す
+  - 1日に1回、一覧の7分の1を置き場と見比べる(`sweep`。遊んでいる時・ダウンロード中・画面が裏の時はしない)
+- 控えに無い物は、取る前に置き場も見る(無い物を探すのは軽い)。もうある物を落とし直さない
+- 公開の後の掃除(`sw.js` の `pruneCache`)も控えで見る。全部数えるのは、控えが無い時と、前に数えてから30日たった時だけ
+- 検査: `node tools/boot/asset-kept-check.js`
+
 ## iPhone(Safari・ホーム画面に追加したアプリ)の容量と消される場合
 
 調べた結果(WebKit「Updates to Storage Policy」、MDN「Storage quotas and eviction criteria」、2026-10-11):
