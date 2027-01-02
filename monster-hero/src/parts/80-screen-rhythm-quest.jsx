@@ -3220,7 +3220,7 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx, before = false, arm = null) =
       try { full.width = 0; full.height = 0; } catch (e) {}
       return ctx ? beatQuestCanvasUrl(out) : null;
     }
-    const info = arm && typeof beatQuestIdleHas === 'function' && !before && beatQuestIdleHas(sp) ? { plain: null } : null, full = await make(null, info); if (!full) return null;
+    const info = arm && typeof beatQuestIdleHas === 'function' && !before && beatQuestIdleMode(sp) && beatQuestIdleHas(sp) ? { plain: null } : null, full = await make(null, info); if (!full) return null;
     const reach = arm ? document.createElement('canvas') : null, w = full.width; if (reach) { reach.width = reach.height = 120; try { reach.getContext('2d').drawImage(full, 0, 0, 120, 120); } catch (_) { /* 測れない時は表だけ */ } }
     const url = await beatQuestCanvasUrl(full);
     if (url && reach && typeof beatQuestBodyReachPut === 'function') beatQuestBodyReachPut(url, reach, 120 * side / w); if (reach) reach.width = 0;

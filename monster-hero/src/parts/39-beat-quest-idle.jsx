@@ -6,7 +6,8 @@
 // 動かすのは transform だけ(Web Animations)。芯の置き場と大きさは translate・scale の個別の指定なので、ぶつからない
 // 止める時: 画面の外・上に窓が重なった時・画面を閉じている時・端末の「動きを減らす」・設定の「待機中の動き」が止める・場面の側に動きがある絵(戦い・跳ねる所)
 const BEAT_QUEST_STAND_IDLE = 'B'; // '' 止める / 'A' 息だけ / 'B' 息と揺れ(窓口が B に決めた)
-const beatQuestIdleMode = () => (typeof window !== 'undefined' && typeof window.__mhBqIdle === 'string' ? window.__mhBqIdle : BEAT_QUEST_STAND_IDLE);
+const BEAT_QUEST_IDLE_READY = Object.freeze(['Mocchi', 'Tiger', 'Suezo']); // 動きができて、社長の OK が出た種族だけを動かす。ほかは止まったまま(切り分けもしない)
+const beatQuestIdleMode = (sp) => (typeof window !== 'undefined' && typeof window.__mhBqIdle === 'string' ? window.__mhBqIdle /* 道具で見る時は、全部の種族 */ : BEAT_QUEST_IDLE_READY.includes(sp) ? BEAT_QUEST_STAND_IDLE : '');
 // 1体の動きは、BEAT_QUEST_IDLE_T の長さの1本のくり返しにまとめる: 息(n 回)+ 体重移動 + 1回のしぐさ(社長 r1226-867「待機モーション地味だね」)。並びの3体は3分の1ずつずらすので、しぐさは同時にならない
 //   動きを足し合わせる(composite)形にしないわけ … 一度でも足し合わせると、済んだ後も毎コマ画面の計算が残る
 // 型は本編の待機(MONSTER_IDLE_RIGS の body)と同じ分け方。n 息の回数 / sx・sy 吸った時の横・縦の伸び(体の大きさに対して) / sway 体重移動(足もとを止めて、上だけ左右へ。度) / wob 息の後のぷるん / lift 宙に浮く子の上下 / act しぐさ
@@ -48,7 +49,7 @@ const beatQuestIdleSpine = (sp) => (!beatQuestPuppetOf(sp) && Object.hasOwn(BEAT
 // しぐさ … ms 長さ・shake 首を左右に2回ふる時の傾き(度)・slide 首の横ずれ(度)・deep 深呼吸(lift の何倍、さらに上がるか) / carry 切り分けた部位を、体の帯に付いて動かす
 const BEAT_QUEST_IDLE_STANDS = Object.freeze({
   // しっぽ: tail 先の振れ(度)・m 1周の往復(4回 = 1往復2.55秒)・lag 節ごとの遅れ・swing 振れの大きさ(首をふる間は控え、済んでから1回大きく。その後は止まる間)
-  beast: { n: 3, lift: 0.0175, wide: 0.014, late: 0.018, lean: 2.6, nod: 0.8, bars: [3, 5], shake: 6.4, slide: 11, deep: 0, ms: 1600, tail: 32, m: 4, lag: 0.0062, swing: [[0, 0.04], [0.09, 0.5], [0.22, 0.55], [0.34, 0.4], [0.47, 0.5], [0.55, 0.2], [0.63, 0.25], [0.7, 1], [0.8, 1], [0.9, 0.05], [1, 0.04]] },
+  beast: { n: 3, lift: 0, wide: 0, /* 胸と首は伸び縮みさせない(社長 r1226-875) */ late: 0.018, lean: 2.6, nod: 0.8, bars: [3, 5], shake: 6.4, slide: 11, deep: 0, ms: 1600, tail: 32, m: 4, lag: 0.0062, swing: [[0, 0.04], [0.09, 0.5], [0.22, 0.55], [0.34, 0.4], [0.47, 0.5], [0.55, 0.2], [0.63, 0.25], [0.7, 1], [0.8, 1], [0.9, 0.05], [1, 0.04]] },
   stand: { n: 3, lift: 0.012, wide: 0.007, late: 0.014, lean: 2, nod: 0, bars: [3, 2], shake: 0, slide: 9, deep: 1.1, ms: 1900 },
   heavy: { n: 2, lift: 0.012, wide: 0.007, late: 0.02, lean: 1.7, nod: 0, bars: [3, 2], shake: 0, slide: 5, deep: 1.2, ms: 2300 },
   swim: { n: 3, lift: 0.012, wide: 0.004, late: 0.03, lean: 3, nod: 0, bars: [4, 2], shake: 0, slide: 8, deep: 1, ms: 1900 },
@@ -199,7 +200,7 @@ const beatQuestIdleAdd = (o) => { beatQuestIdleAll.add(o); beatQuestIdleSteady =
 const beatQuestIdlePartKeys = (q, K, side, spine = null, go = null) => Array.from({ length: BEAT_QUEST_IDLE_KEYS + 1 }, (_, i) => {
   const t = i / BEAT_QUEST_IDLE_KEYS, P = spine ? [0, 0, 0, 1, 1, 1] : beatQuestIdlePose(K, t, side), m = q.anim === 'cape' ? K.n * 2 : Math.max(2, Math.round(BEAT_QUEST_IDLE_T / (q.dur * 1.5))), w = (t * m + q.delay / q.dur) % 1, A = (q.amp || 0) * (BEAT_QUEST_IDLE_SWING[q.anim] || 1) * P[5], at9 = go ? `translate(${go[i][0].toFixed(2)}px,${go[i][1].toFixed(2)}px) ` : '', turn = (d, more = '') => `${at9}rotate(${d.toFixed(2)}deg)${more || ' scaleX(1)'}`, wave = Math.sin(w * Math.PI * 2);
   let transform;
-  if (q.anim === 'cape' && spine) { const S = spine.S, p = beatQuestIdleStandAt(S, t - 0.022, side), up = p.lift * S.lift * spine.unit * 0.8; transform = `translateY(${(-up).toFixed(2)}px) skewX(${(1.5 * Math.sin((t * S.n - 0.12) * Math.PI * 2) * side - p.lean * 0.35 - p.slide * 0.3).toFixed(2)}deg) scale(${(1 + 0.016 * p.lift).toFixed(4)},${(1 + up / Math.max(1, q.h - q.o[1])).toFixed(4)})`; } // 肩に付いて上がり、すそは床に残る
+  if (q.anim === 'cape' && spine) { const S = spine.S, p = beatQuestIdleStandAt(S, t - 0.022, side), up = p.lift * S.lift * spine.unit * 0.8; transform = `translateY(${(-up).toFixed(2)}px) skewX(${(1.5 * Math.sin((t * S.n - 0.12) * Math.PI * 2) * side - p.lean * 0.35 - p.slide * 0.3).toFixed(2)}deg) scale(${(1 + S.wide * p.lift).toFixed(4)},${(1 + up / Math.max(1, q.h - q.o[1])).toFixed(4)})`; } // 肩に付いて上がり、すそは床に残る
   else if (q.anim === 'cape') { const back = beatQuestIdlePose(K, (t + 1 - 0.018) % 1, side); transform = `skewX(${(3.4 * Math.sin(t * K.n * Math.PI * 2) * side - (P[1] - back[1]) * 1.6).toFixed(2)}deg) scaleX(${(1 + 0.02 * wave + Math.max(0, back[0] - P[0]) * 1.5).toFixed(4)})`; } // 体の動きに、少し遅れて付いてくる
   else if (q.anim === 'flapL' || q.anim === 'flapR') { const v = 0.5 - 0.5 * Math.cos(w * Math.PI * 2); transform = turn(A * (v - 0.2) * (q.anim === 'flapR' ? -1 : 1), ` scaleX(${(1 - 0.05 * v).toFixed(3)})`); }
   else if (q.anim === 'twitch') { const u = (w - 0.7) / 0.3, v = u > 0 ? Math.sin(u * Math.PI * 2) * Math.sin(u * Math.PI) : 0; transform = turn(A * v); }
@@ -232,8 +233,8 @@ const beatQuestIdleStart = (img, box, cut, sp, seen, again) => {
   const g = img.__bqGap, S = Math.min(img.clientWidth, img.clientHeight), z = parseFloat(img.style.scale) || 1, side = g && g.l + g.L * g.S < g.r + g.R * g.S ? 1 : -1, all = Array.from({ length: BEAT_QUEST_IDLE_KEYS + 1 }, (_, i) => beatQuestIdlePose(K, i / BEAT_QUEST_IDLE_KEYS, side)), base = img.__bqBase, b = base && base !== 'none' ? `${base} ` : '', rad = Math.PI / 180;
   const lean = (q) => Math.tan(q[1] * rad) + Math.sin(q[2] * rad), wide = Math.max(...all.map((q) => q[3])) - 1, edge = (v, p, out) => (g ? Math.min(1, Math.max(0, v) / Math.max(0.01, (p * wide + Math.max(0, ...all.map((q) => out * lean(q))) * 0.7) * g.S)) : 1), fl = edge(g && g.l, g && g.L, -1), fr = edge(g && g.r, g && g.R, 1), fx = Math.min(fl, fr), room9 = g ? Math.max(0, g.t) / g.S : 9, U9 = g ? g.U : 1,
     // 天井までの空きが足りない時は、上へ伸びる代わりに、足りない分だけ低い形から息をする(low)。残りの空きで伸び(fs)・跳ねる(fy)。先が枠の上で切れず、動きも消えない
-    low = Math.max(0, Math.min(K.sy, K.sy + (K.wob || 0) - room9 / U9)), fs = Math.min(1, Math.max(0.1, room9 / U9 / Math.max(0.001, ...all.map((q) => q[4] - 1 - low)))), fy = Math.min(1, Math.max(0.02, Math.min(...all.map((q) => { const v = q[4] - 1 - low; return q[0] > 0.001 ? (room9 - (v > 0 ? v * fs : v) * U9) / q[0] : 1; })))), way = (v) => v * (v < 0 ? fl : fr);
-  const keys = all.map((q) => ({ transform: `${b}translateY(${(-q[0] * fy * S / z).toFixed(2)}px) skewX(${-way(q[1]).toFixed(3)}deg) rotate(${way(q[2]).toFixed(3)}deg) scale(${(q[3] > 1 ? 1 + (q[3] - 1) * fx : q[3]).toFixed(4)},${(q[4] - low > 1 ? 1 + (q[4] - low - 1) * fs : q[4] - low).toFixed(4)})` }));
+    low = Math.max(0, Math.min(K.sy, K.sy + (K.wob || 0) - room9 / U9)), fs = Math.min(1, Math.max(0.1, room9 / U9 / Math.max(0.001, ...all.map((q) => q[4] - 1 - low)))), fy = Math.min(1, Math.max(0.02, Math.min(...all.map((q) => { const v = q[4] - 1 - low; return q[0] > 0.001 ? (room9 - (v > 0 ? v * fs : v) * U9) / q[0] : 1; })))), way = (v) => v * (v < 0 ? fl : fr), dip = (v) => (g && g.dip ? Math.max(-g.dip[0], Math.min(g.dip[1], v)) : v); // dip … 長い武器の先が、足もとの線より下がって名前に掛からない角度まで
+  const keys = all.map((q) => ({ transform: `${b}translateY(${(-q[0] * fy * S / z).toFixed(2)}px) skewX(${-way(q[1]).toFixed(3)}deg) rotate(${dip(way(q[2])).toFixed(3)}deg) scale(${(q[3] > 1 ? 1 + (q[3] - 1) * fx : q[3]).toFixed(4)},${(q[4] - low > 1 ? 1 + (q[4] - low - 1) * fs : q[4] - low).toFixed(4)})` }));
   const both = beatQuestIdleSpine(sp) || beatQuestPuppetOf(sp) ? [] /* 足を止めて立つ子は、全体は動かさない。切り分けができるまでは、止まって待つ。変わらない動きも付けない(付けると、毎コマ画面の計算が走る) */ : [img, box].filter(Boolean), list = both.map((el) => el.animate(keys, T)), soft = [];
   { const m = new window.DOMMatrix(was === undefined ? base === 'none' ? '' : base : was); for (const el of both) soft.push(beatQuestIdleEase(el, m, 700)); }
   if (cut && box && cut.doll) { // 操り人形
@@ -255,7 +256,7 @@ const beatQuestIdleStart = (img, box, cut, sp, seen, again) => {
 // いつもの1枚の後ろに置く部品。切り分けができるまでは、息だけ
 // wait … 装備を着せている途中。その間は動かさず、切り分けも頼まない(着いた姿が出るのを遅らせないため)
 const BeatQuestIdleArt = ({ imgRef, sp, src, cuttable, wait, mirrored }) => {
-  const mode = wait ? '' : beatQuestIdleMode(), boxRef = React.useRef(null), [cut, setCut] = React.useState(null), [on, setOn] = React.useState(null), now = cut && cut.src === src ? cut : null, ready = now && on === now, ask = React.useRef(null), seen = React.useRef(false), [fit, setFit] = React.useState(0);
+  const mode = wait ? '' : beatQuestIdleMode(sp), boxRef = React.useRef(null), [cut, setCut] = React.useState(null), [on, setOn] = React.useState(null), now = cut && cut.src === src ? cut : null, ready = now && on === now, ask = React.useRef(null), seen = React.useRef(false), [fit, setFit] = React.useState(0);
   React.useEffect(() => { // 見えたら、切り分けを頼む
     if (mode !== 'B' || !cuttable) return undefined; const rec = beatQuestIdleBox.get(src); if (!rec) return undefined; let alive = true, asked = false; rec.refs++;
     ask.current = () => { if (asked) return; asked = true; void beatQuestIdleAsk(src).then(async (c) => { if (!c || !alive) return; await beatQuestIdleOpen(c); if (alive) setCut({ src, ...c }); }); };
