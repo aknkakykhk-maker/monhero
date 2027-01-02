@@ -6,10 +6,10 @@
 const { execFileSync } = require('node:child_process'), fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { Q } = require('./beat-quest-port-run');
 let ng = 0; const ok = (name, good, d = '') => { console.log((good ? 'OK ' : 'NG ') + name + (d ? ' — ' + d : '')); if (!good) ng++; };
-const RANGE = { a14: [1, 14], a22: [15, 22], a30: [23, 30] }, PARTS = require('../ci/parts').pick(['a14', 'a22', 'a30']);
-// --back 10 … 10話手前の弱い隊にも戦わせる。楽な話は、強い隊だけだと全部勝ってしまい、勝てる線が出ない
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bq-line-')), rows = PARTS.flatMap((k) => { const file = path.join(dir, `${k}.json`), [from, last] = RANGE[k];
-  execFileSync(process.execPath, [path.join(__dirname, 'beat-quest-force-line.js'), '--samples', '2', '--from', String(from), '--last', String(last), '--back', '10', '--json', file], { stdio: 'ignore' }); return JSON.parse(fs.readFileSync(file, 'utf8')); });
+const RANGE = { a14: [1, 14], a22: [15, 22], a30: [23, 30, 18] }, PARTS = require('../ci/parts').pick(['a14', 'a22', 'a30']);
+// --back 10 … 10話手前の弱い隊にも戦わせる。楽な話は、強い隊だけだと全部勝ってしまい、勝てる線が出ない。第23話からは、限界突破で隊が強くなり10話手前でも負けないので、18話手前まで(2027-01-03)
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bq-line-')), rows = PARTS.flatMap((k) => { const file = path.join(dir, `${k}.json`), [from, last, back = 10] = RANGE[k];
+  execFileSync(process.execPath, [path.join(__dirname, 'beat-quest-force-line.js'), '--samples', '2', '--from', String(from), '--last', String(last), '--back', String(back), '--json', file], { stdio: 'ignore' }); return JSON.parse(fs.readFileSync(file, 'utf8')); });
 fs.rmSync(dir, { recursive: true }); const want = PARTS.flatMap((k) => Array.from({ length: RANGE[k][1] - RANGE[k][0] + 1 }, (_, i) => RANGE[k][0] + i));
 ok('分けた話が、1つも欠けずに測れた', rows.map((r) => r.no).join() === want.join(), `${want[0]}〜${want.at(-1)}話`);
 const port = rows.filter((r) => r.no > 10), show = (L, f) => L.map((r) => r.no + ':' + f(r)).join(' ');
