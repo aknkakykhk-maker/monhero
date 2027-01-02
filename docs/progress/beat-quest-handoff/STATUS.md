@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-01:50 JST 確認 · 1月3日
+02:10 JST 確認 · 1月3日
 
 ## 最新状況（以下の過去の記録より優先）
+- **1/3 02:10 JST 体描画の修正版を再送信・検査中**：main `2bcc0778` 不変、[#11435](https://github.com/aknkakykhk-maker/monhero/pull/11435) 新先端 `c9bbae67` に #11434 のmainを取り込んだことを確認。[CI53327547693](https://github.com/aknkakykhk-maker/monhero/actions/runs/53327547693) 進行中、速い検査は回せなかったとの検査順報告。先のアカウント連携画面の不合格が解消したかはまだ未確認。連絡枝は検査順のみ、新規ぽっけ依頼なし。未マージ・iPhone未確認。
 - **1/3 01:50 JST 装備強化の見直しを配信確認**：main `2bcc0778` 不変、[#11434 Pages53322265379](https://github.com/aknkakykhk-maker/monhero/actions/runs/53322265379) completed / success。装備のB案の伸び・画面改善を配信、敵の数値は不変。実機・実サーバー順位は未確認。第2・3章の難度再点検と週ボスの比較・武器1本ごく一部低下の扱いは前の行参照。
 - **#11435 は窓口再検査待ち**：PR先端 `73e74cd2` 不変、[CI53321743191](https://github.com/aknkakykhk-maker/monhero/actions/runs/53321743191) failure。320幅のアカウント連携「どちらのデータで遊びますか」の窓が描かれない検査1件（単独再試験未実施）；同時検査で落ちた体表示・熱・空の体の3本は単独再試験で合格。原因未確定、実機の不具合とは断定しない。窓口の次の検査順 `c9bbae67` は送信取消、PR先端未更新。連絡枝は検査順のみ、ぽっけへの新規依頼なし。ぽっけによるマージ・公開なし。
 - **1/3 01:10 JST 装備強化の見直しをmain反映・配信中**：窓口が [#11434](https://github.com/aknkakykhk-maker/monhero/pull/11434) 修正版 `6dbbf711` を01:07にmain `2bcc0778` へマージ、[先端CI53320314812](https://github.com/aknkakykhk-maker/monhero/actions/runs/53320314812) success、[Pages53322265379](https://github.com/aknkakykhk-maker/monhero/actions/runs/53322265379) in_progress。強化と装備ランクのB案(22:50の内容)・強化表示を反映。先行の検査不合格の修正版で全CI合格、実機・本サーバーの順位/現在の隊の動作は未確認。週ボスの比較・第2/3章の再調整課題・武器1本ごく一部の総合力低下は22:50行のとおり。公開後の実際の総合力は再計算されるため前の順位記録と区別。
